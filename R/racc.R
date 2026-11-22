@@ -12,7 +12,19 @@
 #' standard errors, so `confint()` takes no other level; fit again with
 #' the `level` wanted. [sarml()] stores no interval, and its `confint()`
 #' is the normal one, estimate plus or minus the quantile times the
-#' standard error, at any `level`.
+#' standard error, at any `level`:
+#' \deqn{\hat\beta_j \pm z_{(1 + c)/2}\, \mathrm{se}(\hat\beta_j),}{beta_j
+#' +/- z_((1 + c) / 2) se(beta_j),}
+#' with \eqn{\hat\beta_j}{beta_j} the estimate of term \eqn{j},
+#' \eqn{\mathrm{se}(\hat\beta_j)}{se(beta_j)} its standard error, \eqn{c}
+#' the level and \eqn{z_q} the \eqn{q} quantile of the standard normal
+#' distribution.
+#'
+#' Errors: an object with no table of estimates (not a complete fit); a
+#' `parm` naming a term the fit does not have; a `level` that is not one
+#' number strictly between 0 and 1, or, for a fit that stored its
+#' intervals, not the fit's own level; `vcov()` of a fit that stored no
+#' covariance matrix; `nobs()` of a fit that records no count of rows.
 #'
 #' [ppmlcf()] (bootstrap) and [rdloc()] (one estimate by two methods)
 #' store no covariance matrix, so they have no `vcov()`. The matrix of
