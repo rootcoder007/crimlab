@@ -1,11 +1,15 @@
 #' Spatial regression: lag, error and combined models
 #'
-#' Fits the spatial lag model `y = rho W y + X beta + e`, the spatial error
-#' model `y = X beta + u` with `u = lambda W u + e`, or both at once (`"sac"`,
-#' one weights matrix for both), with normal errors, by maximum likelihood
-#' (Ord 1975; Anselin 1988): the likelihood is concentrated in `rho` or
-#' `lambda` and maximised by Brent's method on `(-1 / m, 1 / m)`, `m` the
-#' largest row sum of `W` (which bounds its spectral radius), with `log
+#' Fits the spatial lag model, the spatial error model, or both at once
+#' (`"sac"`, one weights matrix \eqn{W} for both),
+#' \deqn{y = \rho W y + X \beta + e, \qquad y = X \beta + u,\; u = \lambda
+#'   W u + e, \qquad y = \rho W y + X \beta + u,\; u = \lambda W u + e,}{y
+#'   = rho W y + X beta + e; y = X beta + u, u = lambda W u + e; y = rho W
+#'   y + X beta + u, u = lambda W u + e,}
+#' with \eqn{e \sim N(0, \sigma^2 I)}{e ~ N(0, sigma^2 I)}, by maximum
+#' likelihood (Ord 1975; Anselin 1988): the likelihood is concentrated in
+#' `rho` or `lambda` and maximised by Brent's method on `(-1 / m, 1 / m)`,
+#' `m` the largest row sum of `W` (which bounds its spectral radius), with `log
 #' |I - rho W|` from a dense LU factorisation, so the cost grows as `n^3` per
 #' evaluation (at most 5000 units). The combined model is maximised over
 #' both parameters by Nelder and Mead's simplex. Standard errors come from
@@ -44,6 +48,10 @@
 #'   `w`.
 #' @references Anselin, L. (1988). *Spatial Econometrics: Methods and
 #'   Models*. Kluwer, Dordrecht. \doi{10.1007/978-94-015-7799-1}
+#'
+#'   Ord, K. (1975). Estimation methods for models of spatial interaction.
+#'   *Journal of the American Statistical Association*, 70(349), 120-126.
+#'   \doi{10.1080/01621459.1975.10480272}
 #'
 #'   Kelejian, H. H. and Prucha, I. R. (1998). A generalized spatial
 #'   two-stage least squares procedure for estimating a spatial
@@ -89,17 +97,24 @@ print.sarml <- function(x, ...) {
 
 #' Direct, indirect and total effects of a spatial lag model
 #'
-#' In a model with a spatial lag of the outcome, `y = rho W y + X beta + W X`
-#' `theta + e`, a change in covariate `k` at every unit moves the outcomes
-#' by `S_k = (I - rho W)^-1 (beta_k` `I + theta_k W)`: the mean of its
-#' diagonal is the direct effect, the mean row sum the total, and their
+#' In a model with a spatial lag of the outcome,
+#' \eqn{y = \rho W y + X \beta + W X \theta + e}{y = rho W y + X beta + W X
+#' theta + e}, a change in covariate \eqn{k} at every unit moves the
+#' outcomes by
+#' \deqn{S_k = (I - \rho W)^{-1} (\beta_k I + \theta_k W):}{S_k = (I - rho
+#'   W)^-1 (beta_k I + theta_k W):}
+#' the direct effect is \eqn{\mathrm{tr}(S_k) / n}{tr(S_k) / n}, the total
+#' \eqn{1^\top S_k 1 / n}{1' S_k 1 / n} (the mean row sum), and their
 #' difference the indirect effect, the spillover to other units (LeSage
 #' and Pace 2009). An analysis that reads `beta_k` alone can report "no
 #' effect" where the effect is all spillover. With row-standardised
-#' weights the total is `(beta_k + theta_k) / (1 - rho)`, proved in Lean:
+#' weights the total is \eqn{(\beta_k + \theta_k) / (1 - \rho)}{(beta_k +
+#' theta_k) / (1 - rho)}, proved in Lean:
 #' see `proof("spill")`. Standard errors are by the delta method in `rho`,
 #' `beta_k` and `theta_k`, with the exact derivatives
-#' `d (I - rho W)^-1 / d rho =` `(I - rho W)^-1 W (I - rho` `W)^-1`. The effects
+#' \eqn{\partial (I - \rho W)^{-1} / \partial \rho = (I - \rho W)^{-1} W
+#' (I - \rho W)^{-1}}{d (I - rho W)^-1 / d rho = (I - rho W)^-1 W (I - rho
+#' W)^-1}. The effects
 #' are those of
 #' `spatialreg::impacts()`, which gives simulated rather than delta-method
 #' standard errors.
@@ -145,12 +160,16 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 
 #' Global Moran's I with its inference
 #'
-#' Moran's (1950) I of values on units with spatial weights `w`: with `z =
-#' x - mean(x)`, `I = n / S0 sum_ij w_ij z_i` `z_j / sum z_i^2`, its
-#' expectation `-1 / (n - 1)` and its variance under normality and under
+#' Moran's (1950) I of values on units with spatial weights \eqn{w_{ij}}:
+#' with \eqn{z_i = x_i - \bar x}{z_i = x_i - mean(x)} and
+#' \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum w_ij},
+#' \deqn{I = \frac{n}{S_0} \frac{\sum_{ij} w_{ij} z_i z_j}{\sum_i z_i^2},}{I
+#'   = n / S0 sum_ij w_ij z_i z_j / sum z_i^2,}
+#' its expectation \eqn{-1 / (n - 1)} and its variance under normality and under
 #' randomisation (Cliff and Ord 1981), the z statistics and their upper
 #' normal tails (positive autocorrelation: neighbours alike), and, with
-#' `nsim > 0`, the permutation p-value `(1 + #{I* >= I}) / (nsim + 1)`, the
+#' `nsim > 0`, the permutation p-value \eqn{(1 + \#\{I^* \ge I\}) /
+#' (\mathrm{nsim} + 1)}{(1 + #{I* >= I}) / (nsim + 1)}, the
 #' values shuffled over the units from `seed`. These are the statistics of
 #' `spdep::moran.test()` and `spdep::moran.mc()`. Given a matrix or data
 #' frame, each column is tested on the same weights: one row per category
@@ -178,9 +197,10 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #'   Spatial Data Analysis with R*, 2nd ed., sec. 9.3. Springer.
 #'   \doi{10.1007/978-1-4614-7618-4}
 #'
-#'   Laniyonu (2017), on policing practices in gentrifying neighbourhoods,
-#'   uses Moran's I as here, to establish that areal residuals are
-#'   spatially dependent.
+#'   Laniyonu, A. (2018). Coffee shops and street stops: policing
+#'   practices in gentrifying neighborhoods. *Urban Affairs Review*,
+#'   54(5), 898-930. \doi{10.1177/1078087416689728} (uses Moran's I as
+#'   here, to establish that areal residuals are spatially dependent).
 #' @examples
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
@@ -198,9 +218,12 @@ gmoran <- function(x, w, nsim = 0, seed = NULL) {
 #' Bivariate Moran's I
 #'
 #' Whether high values of one variable sit next to high values of another
-#' (Wartenberg 1985): with `zx` and `zy`
-#' the centred values, `I = n / S0 sum_ij w_ij zx_i` `zy_j / sqrt(sum zx^2 sum`
-#' `zy^2)`, which is Moran's I ([gmoran()]) when `y` is `x` (proved in
+#' (Wartenberg 1985): with \eqn{z^x}{zx} and \eqn{z^y}{zy} the centred
+#' values,
+#' \deqn{I_{xy} = \frac{n}{S_0} \frac{\sum_{ij} w_{ij} z^x_i z^y_j}{
+#'   \sqrt{\sum_i (z^x_i)^2 \sum_i (z^y_i)^2}},}{I = n / S0 sum_ij w_ij zx_i
+#'   zy_j / sqrt(sum zx^2 sum zy^2),}
+#' which is Moran's I ([gmoran()]) when `y` is `x` (proved in
 #' Lean: see `proof("bvmor")`) and, with row-standardised weights,
 #' `spdep::moran_bv()`'s statistic. Inference is by permutation: `y`'s
 #' values are shuffled over the units `nsim` times from `seed` while `x`
