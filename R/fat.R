@@ -210,6 +210,146 @@ rsfac <- function(x, by, cut = NULL) {
   out
 }
 
+#' Round amounts and amounts just under a limit
+#'
+#' Two screens of the amounts of a ledger, of all of it or of each subset
+#' (an employee's expense claims, a branch's cash deposits). The round
+#' number test: invented amounts are round more often than real ones, so
+#' the share of amounts that are multiples of 10, 100 or 1000 is set
+#' against the share a smooth spread of amounts gives. The limit test: an
+#' amount kept just under an approval limit, or cash deposits kept under
+#' the reporting threshold (10,000 dollars for a large cash transaction
+#' report under Canada's Proceeds of Crime (Money Laundering) and
+#' Terrorist Financing Act; "structuring" under 31 U.S.C. 5324 in the
+#' United States) piles amounts up just below the limit and thins them out
+#' above it. Either is a reason to look at the amounts flagged, not a
+#' finding: prices, fees and limits that people respect honestly make
+#' round amounts and gaps of their own.
+#'
+#' The round number test. The amounts are recorded to `dp` decimals; an
+#' amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})} is
+#' a multiple of \eqn{m 10^{dp}}. When the amounts are spread smoothly
+#' over many multiples of \eqn{m}, each is one with probability
+#' \eqn{p_0 = 1 / (m 10^{dp})}, so with \eqn{k} multiples among \eqn{n}
+#' amounts the p-value is the upper binomial tail
+#' \eqn{P(K \ge k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}.
+#'
+#' The limit test, with a limit \eqn{L} and a band of width \eqn{w}:
+#' \eqn{n_b} amounts in \eqn{[L - w, L)} and \eqn{n_a} in
+#' \eqn{[L, L + w)}. A smooth density gives about as many in each narrow
+#' band, so the p-value is \eqn{P(B \ge n_b)},
+#' \eqn{B \sim \mathrm{Binomial}(n_b + n_a, 1/2)} (`NA` with both
+#' bands empty). The band is `w`, a
+#' tenth of the limit by default (9,000 to 9,999.99 under 10,000): a choice
+#' of the analyst, not a rule of law; a band too wide holds the slope of
+#' the density as well. The density test of McCrary (2008), [rddens()]
+#' with its own binsize and bandwidth on the logarithms of the amounts at
+#' \eqn{\log L} (amounts spread over orders of magnitude have a smooth
+#' density on that scale, and a gap on either), asks the same of the whole
+#' spread of the amounts: \eqn{\theta}, the log of the density just above
+#' the limit less the log just below, is negative when amounts are held
+#' under it; its p-value is two-sided. It is `NA` where the density
+#' cannot be estimated (fewer than 10 amounts, or a side of the limit with
+#' too few bins).
+#'
+#' Errors: `x` not numeric; `by` not `NULL` or of the length of `x`; no
+#' positive amount; `dp` not a whole number from 0 to 6; `mult` not
+#' positive whole numbers; `lim` not `NULL` or one positive number; `w`
+#' not `NULL` or one positive number.
+#'
+#' @param x The amounts: numbers; amounts that are not positive and
+#'   finite, and those whose subset is missing, are set aside.
+#' @param by `NULL` (the whole ledger), or the subset of each amount:
+#'   labels, one per amount.
+#' @param lim `NULL`, or the limit for the limit test.
+#' @param w `NULL` (a tenth of `lim`), or the width of the bands below and
+#'   above the limit.
+#' @param dp The decimals the amounts are recorded to (2: cents).
+#' @param mult The multiples of the round number test.
+#' @return A list: `round`, a data frame with a row per subset and
+#'   multiple: `group` (`NA` without `by`), `mult`, `n`, `k`, `share`,
+#'   `exp` and `p`; `lim`, `NULL` without `lim`, else a data frame with a
+#'   row per subset: `group`, `lim`, `w`, `below`, `above`, `p`, `theta`,
+#'   `se` and `pd` (the density test's p-value).
+#' @references
+#'   Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques
+#'   for Forensic Accounting Investigations*. Wiley. ISBN 9780470890462.
+#'   \doi{10.1002/9781118386798}
+#'
+#'   Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic
+#'   Accounting, Auditing, and Fraud Detection*. Wiley. ISBN
+#'   9781118152850. \doi{10.1002/9781119203094}
+#'
+#'   McCrary, J. (2008). Manipulation of the running variable in the
+#'   regression discontinuity design: a density test. *Journal of
+#'   Econometrics*, 142(2), 698-714. \doi{10.1016/j.jeconom.2007.05.005}
+#'
+#'   Proceeds of Crime (Money Laundering) and Terrorist Financing Act,
+#'   S.C. 2000, c. 17 (Canada).
+#'
+#'   Financial Transactions and Reports Analysis Centre of Canada
+#'   (FINTRAC). *Reporting large cash transactions to FINTRAC*;
+#'   *Money laundering and terrorist financing indicators*. Compliance
+#'   guidance. <https://fintrac-canafe.canada.ca>
+#'
+#'   31 U.S.C. 5324. Structuring transactions to evade reporting
+#'   requirement prohibited (United States).
+#' @seealso [rddens()] for the density test alone; [nigtst()] for the
+#'   digits of the amounts.
+#' @examples
+#' set.seed(2)
+#' x <- round(exp(runif(3000, log(100), log(50000))), 2)
+#' # deposits held under 10,000
+#' x <- c(x, round(runif(60, 9500, 9999), 2), rep(5000, 30))
+#' r <- rndnum(x, lim = 10000)
+#' r$round
+#' r$lim
+#' try(rndnum(x, dp = 1.5))
+#' @export
+rndnum <- function(
+  x,
+  by = NULL,
+  lim = NULL,
+  w = NULL,
+  dp = 2,
+  mult = c(10, 100, 1000)
+) {
+  fn <- "rndnum"
+  if (!is.numeric(x)) {
+    .ckstop(fn, "`x` must be numeric")
+  }
+  if (!is.null(by) && length(by) != length(x)) {
+    .ckstop(fn, "`by` must have one label per amount, %d", length(x))
+  }
+  dp <- .cknum(dp, "dp", fn, min = 0, max = 6, whole = TRUE)
+  mult <- .cknum(mult, "mult", fn, scalar = FALSE, positive = TRUE,
+                 whole = TRUE)
+  if (!is.null(lim)) {
+    lim <- .cknum(lim, "lim", fn, positive = TRUE)
+    w <- if (is.null(w)) lim / 10 else .cknum(w, "w", fn, positive = TRUE)
+  }
+  g <- if (is.null(by)) rep(NA_character_, length(x)) else as.character(by)
+  x <- as.double(x)
+  k <- is.finite(x) & x > 0 & (is.null(by) | !is.na(g))
+  if (!any(k)) {
+    .ckstop(fn, "`x` holds no positive amount")
+  }
+  s <- if (is.null(by)) list(x[k]) else split(x[k], g[k])
+  gn <- if (is.null(by)) NA_character_ else names(s)
+  o <- order(gn, method = "radix")
+  s <- s[o]
+  gn <- gn[o]
+  rr <- do.call(rbind, lapply(seq_along(s), function(i) {
+    data.frame(group = gn[[i]], .fatrnd(s[[i]], dp, mult))
+  }))
+  ll <- if (!is.null(lim)) {
+    do.call(rbind, lapply(seq_along(s), function(i) {
+      data.frame(group = gn[[i]], .fatlim(s[[i]], lim, w))
+    }))
+  }
+  list(round = rr, lim = ll)
+}
+
 #' The mean absolute deviation of the second digits of the first-two
 #' digits d2 (0: set aside) from Benford's second-digit law.
 #' @noRd
@@ -286,4 +426,49 @@ rsfac <- function(x, by, cut = NULL) {
   }
   c(n, sum(v), o[[1L]], o[[2L]], o[[1L]] / o[[2L]],
     o[[1L]] / (sum(o[-1L]) / (n - 1)))
+}
+
+#' The round number test of the amounts v, one row per multiple.
+#' @noRd
+.fatrnd <- function(v, dp, mult) {
+  n <- length(v)
+  q <- round(v * 10^dp)
+  k <- vapply(mult, function(m) sum(q %% (m * 10^dp) == 0), 0)
+  p0 <- 1 / (mult * 10^dp)
+  data.frame(
+    mult = mult,
+    n = n,
+    k = k,
+    share = k / n,
+    exp = p0,
+    p = stats::pbinom(k - 1, n, p0, lower.tail = FALSE)
+  )
+}
+
+#' The limit test of the amounts v: the bands under and over lim, and the
+#' density test of their logs at log(lim) (NA where rddens() cannot estimate it).
+#' @noRd
+.fatlim <- function(v, lim, w) {
+  nb <- sum(v >= lim - w & v < lim)
+  na <- sum(v >= lim & v < lim + w)
+  d <- if (length(v) >= 10L) {
+    tryCatch(
+      rddens(log(v), cut = log(lim))[["tab"]],
+      error = function(e) NULL
+    )
+  }
+  data.frame(
+    lim = lim,
+    w = w,
+    below = nb,
+    above = na,
+    p = if (nb + na) {
+      stats::pbinom(nb - 1, nb + na, 0.5, lower.tail = FALSE)
+    } else {
+      NA_real_
+    },
+    theta = if (is.null(d)) NA_real_ else d[["theta"]],
+    se = if (is.null(d)) NA_real_ else d[["se"]],
+    pd = if (is.null(d)) NA_real_ else d[["p"]]
+  )
 }
