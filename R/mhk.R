@@ -1,23 +1,49 @@
 #' ETAS: a self-exciting process with marks and the Omori law
 #'
-#' Fits the temporal epidemic-type aftershock sequence (ETAS) model of
-#' Ogata (1988) to event times with marks (a magnitude, the number of
-#' victims, the severity of an incident): \deqn{\lambda(t) = \mu + K
-#' \sum_{t_j < t} e^{\alpha (m_j - m_0)} (t - t_j + c)^{-p},} so bigger
-#' events trigger more, and the triggering decays as a power of the time
-#' since (the modified Omori law). Without marks, or with constant ones,
-#' \eqn{\alpha} is fixed at 0 and the model is a Hawkes process with a
-#' Lomax kernel (that of [hwkfit()] with shape \eqn{p - 1} and scale
-#' \eqn{c}). The log-likelihood over `[0, hor]` is maximised with its
+#' Asks whether larger or more serious events (a magnitude, the number of
+#' victims, the severity of an incident) set off more events after them,
+#' and how slowly that effect fades. Fits the temporal epidemic-type
+#' aftershock sequence (ETAS) model of Ogata (1988) to event times with
+#' marks: \deqn{\lambda(t) = \mu + K \sum_{t_j < t} e^{\alpha (m_j - m_0)}
+#' (t - t_j + c)^{-p},}{lambda(t) = mu + K sum_(t_j < t) exp(alpha (m_j -
+#' m0)) (t - t_j + c)^(-p),} with \eqn{\mu} the background rate per unit
+#' of time, \eqn{K} the productivity, \eqn{m_j} the mark of event \eqn{j},
+#' \eqn{m_0} the reference mark (`m0`), \eqn{\alpha} the gain in
+#' triggering per unit of mark, and \eqn{c > 0} and \eqn{p > 1} the offset
+#' and power of the decay. So bigger events trigger more, and the
+#' triggering decays as a power of the time since (the modified Omori
+#' law). Without marks, or with constant ones, \eqn{\alpha} is fixed at 0
+#' and the model is a Hawkes process with a Lomax kernel (that of
+#' [hwkfit()] with shape \eqn{p - 1} and scale \eqn{c}).
+#'
+#' The log-likelihood over `[0, hor]` is \deqn{\ell = \sum_i \log
+#' \lambda(t_i) - \mu\, \mathrm{hor} - K \sum_j e^{\alpha (m_j - m_0)}
+#' \frac{c^{-(p-1)} - (\mathrm{hor} - t_j + c)^{-(p-1)}}{p - 1};}{l =
+#' sum_i log lambda(t_i) - mu hor - K sum_j exp(alpha (m_j - m0)) (c^(-(p -
+#' 1)) - (hor - t_j + c)^(-(p - 1))) / (p - 1);} it is maximised with its
 #' analytic gradient by BFGS over the logarithms of \eqn{\mu}, \eqn{K},
-#' \eqn{c} and \eqn{p - 1} (and \eqn{\alpha}), from two starts or `start`;
-#' standard errors from the numerical Hessian of the gradient. `branch` is
-#' the branching ratio \eqn{K \bar{e^{\alpha (m - m_0)}} c^{1 - p} / (p -
-#' 1)}, the mean number of events each event triggers. On data with
-#' little power-law tail the likelihood rises towards the exponential
-#' limit of the kernel (`c` and `p` growing together): the fit then stops
-#' with `conv` `FALSE`, and [hwkfit()]'s exponential kernel is the better
-#' model.
+#' \eqn{c} and \eqn{p - 1} (and \eqn{\alpha} itself), from two starts or
+#' `start`; standard errors from the numerical Hessian of the gradient.
+#' `aic` is \eqn{-2\ell + 2q}{-2 l + 2 q}, with \eqn{q} = 5 parameters,
+#' or 4 when \eqn{\alpha} is fixed. `branch` is the branching ratio
+#' \deqn{K \, \overline{e^{\alpha (m - m_0)}} \, \frac{c^{1 - p}}{p -
+#' 1},}{K mean(exp(alpha (m - m0))) c^(1 - p) / (p - 1),} the mean number
+#' of events each event triggers, with the mean taken over the observed
+#' marks; below 1 the process is stable, at 1 or above it explodes.
+#' Events at one instant do not excite each other: the sum runs over
+#' strictly earlier events; tied times are warned about.
+#'
+#' On data with little power-law tail the likelihood rises towards the
+#' exponential limit of the kernel (`c` and `p` growing together): the
+#' fit then stops with `conv` `FALSE`, and [hwkfit()]'s exponential
+#' kernel is the better model. The fit describes the timing of recorded
+#' events; it does not say which event caused which, and a branching
+#' ratio near 1 can also come from a trend or season the constant
+#' \eqn{\mu} leaves out.
+#'
+#' Errors: fewer than 10 times, times not sorted or outside `[0, hor]`, a
+#' non-finite mark, `mag` of another length than `times`, a `start` with
+#' `mu`, `k` or `c` not above 0, `p` not above 1 or `alpha` not finite.
 #'
 #' @param times Event times: numbers sorted in `[0, hor]`, at least 10.
 #' @inheritParams hwksim
@@ -56,17 +82,43 @@ print.etasf <- function(x, ...) {
 
 #' Multivariate Hawkes process: types that excite each other
 #'
-#' Fits a multivariate Hawkes process with exponential kernels to event
-#' times of several types (offence types, gangs, areas): \deqn{\lambda_c(t)
-#' = \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \, type_j = l}
-#' e^{-\beta (t - t_j)},} where \eqn{A_{cl}} is the expected number of
-#' events of type `c` triggered by one event of type `l` (retaliation
-#' between gangs, one crime type leading to another). The rates, the
-#' matrix and the shared decay `beta` (or a given one) are fitted by
-#' maximum likelihood with the analytic gradient (Ozaki's recursion, O(n
-#' k)) by BFGS over their logarithms. The process is stationary when the
-#' spectral radius `rad` of \eqn{A} is below 1; with one type it is the
-#' exponential process of [hwkfit()] with `eta` \eqn{= A}.
+#' Asks whether events of one kind raise the rate of events of another
+#' kind soon after (retaliation between gangs, one crime type leading to
+#' another). Fits a multivariate Hawkes process with exponential kernels
+#' to event times of several types (offence types, gangs, areas):
+#' \deqn{\lambda_c(t) = \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \,
+#' \mathrm{type}_j = l} e^{-\beta (t - t_j)},}{lambda_c(t) = mu_c + beta
+#' sum_l A_cl sum_(t_j < t, type_j = l) exp(-beta (t - t_j)),} with
+#' \eqn{\mu_c} the background rate of type \eqn{c}, \eqn{\beta} the decay
+#' rate shared by all pairs, and \eqn{A_{cl}} the expected number of events
+#' of type \eqn{c} triggered by one event of type \eqn{l}. The
+#' log-likelihood over `[0, hor]` is \deqn{\ell = \sum_i \log
+#' \lambda_{c_i}(t_i) - \mathrm{hor} \sum_c \mu_c - \sum_j \sum_c
+#' A_{c\,l_j} \big(1 - e^{-\beta (\mathrm{hor} - t_j)}\big),}{l = sum_i
+#' log lambda_(c_i)(t_i) - hor sum_c mu_c - sum_j sum_c A_(c, l_j) (1 -
+#' exp(-beta (hor - t_j))),} with \eqn{c_i} and \eqn{l_j} the types of
+#' events \eqn{i} and \eqn{j}. The rates, the matrix and the shared decay
+#' `beta` (or a given one) are fitted by maximum likelihood with the
+#' analytic gradient (Ozaki's recursion, O(n k)) by BFGS over their
+#' logarithms, from \eqn{\mu_c = n_c / (2\, \mathrm{hor})}{mu_c = n_c /
+#' (2 hor)} (\eqn{n_c} the events of type \eqn{c}), every \eqn{A_{cl} =
+#' 0.1} and \eqn{\beta = n / \mathrm{hor}}{beta = n / hor}, or from
+#' `start`. Standard errors come from the numerical Hessian. `aic` is
+#' \eqn{-2\ell + 2q}{-2 l + 2 q}, with \eqn{q = k + k^2}{q = k + k^2}
+#' parameters plus one when `beta` is estimated. The process is
+#' stationary when the spectral radius `rad` of \eqn{A} (its largest
+#' eigenvalue, found by power iteration) is below 1; with one type it is
+#' the exponential process of [hwkfit()] with `eta` \eqn{= A}. Events at
+#' one instant do not excite each other.
+#'
+#' An entry of \eqn{A} is a pattern in the timing of recorded events: it
+#' does not show that events of one type cause those of another, and a
+#' shared trend or season (both types rising in summer) can show up as
+#' mutual excitation.
+#'
+#' Errors: fewer than 10 times, times not sorted or outside `[0, hor]`,
+#' more than 10 types, a `beta` not above 0, a `start` with a value not
+#' above 0.
 #'
 #' @param type The type of each event: labels, at most 10 types.
 #' @inheritParams hwksim
@@ -113,19 +165,42 @@ print.mvhwk <- function(x, ...) {
 
 #' Space-time Hawkes process
 #'
+#' Asks whether crimes come in near-repeat clusters: whether one event
+#' raises the rate of events close to it in space and soon after it.
 #' Fits the self-exciting point process of crime in space and time of
 #' Mohler et al. (2011): \deqn{\lambda(t, x, y) = \mu + \eta \sum_{t_j <
-#' t} \beta e^{-\beta (t - t_j)} \phi_\sigma(x - x_j, y - y_j),} a
-#' constant background \eqn{\mu} per unit area and time over the window
-#' and, after each event, `eta` expected offspring at exponential lags
-#' (rate `beta`) and normal offsets (standard deviation `sigma`). The
-#' log-likelihood takes the spatial kernel's mass as 1 inside the window
-#' (events near its edge lose a little offspring mass outside); it is
-#' maximised with its analytic gradient by BFGS over the logarithms of
-#' `mu`, `beta`, `sigma` and the logit of `eta`, from two starts or
-#' `start`. With `par` nothing is fitted: the log-likelihood is evaluated
-#' there. `at` gives the conditional intensity at query points, from the
-#' events strictly before each. [hwksim()] simulates from a fit.
+#' t} \beta e^{-\beta (t - t_j)} \phi_\sigma(x - x_j, y - y_j),}{lambda(t,
+#' x, y) = mu + eta sum_(t_j < t) beta exp(-beta (t - t_j)) phi_sigma(x -
+#' x_j, y - y_j),} with \eqn{\phi_\sigma(u, v) = e^{-(u^2 + v^2) / (2
+#' \sigma^2)} / (2 \pi \sigma^2)}{phi_sigma(u, v) = exp(-(u^2 + v^2) / (2
+#' sigma^2)) / (2 pi sigma^2)} the circular normal density: a constant
+#' background \eqn{\mu} per unit area and time over the window and, after
+#' each event, `eta` expected offspring at exponential lags (rate `beta`)
+#' and normal offsets (standard deviation `sigma`, in the units of `x` and
+#' `y`). The log-likelihood is \deqn{\ell = \sum_i \log \lambda(t_i, x_i,
+#' y_i) - \mu\, \mathrm{hor}\, |W| - \eta \sum_j \big(1 - e^{-\beta
+#' (\mathrm{hor} - t_j)}\big),}{l = sum_i log lambda(t_i, x_i, y_i) - mu
+#' hor |W| - eta sum_j (1 - exp(-beta (hor - t_j))),} with \eqn{|W|} the
+#' area of the window (`area`): it takes the spatial kernel's mass as 1
+#' inside the window (events near its edge lose a little offspring mass
+#' outside). It is maximised with its analytic gradient by BFGS over the
+#' logarithms of `mu`, `beta`, `sigma` and the logit of `eta` (so a fit
+#' has `0 < eta < 1`), from two starts or `start`; standard errors from
+#' the numerical Hessian; `aic` is \eqn{-2\ell + 8}{-2 l + 8} (four
+#' parameters). With `par` nothing is fitted: the log-likelihood is
+#' evaluated there. `at` gives the conditional intensity at query points,
+#' from the events strictly before each. [hwksim()] simulates from a fit.
+#' Events at one instant do not excite each other.
+#'
+#' The intensity at a place is an expected rate of recorded events, a
+#' screen for where to look; it is not a statement about any person, and
+#' it inherits the gaps and biases of the records it was fitted to.
+#'
+#' Errors: fewer than 10 times, times not sorted or outside `[0, hor]`,
+#' places not finite, an event outside `win`, all events on a line
+#' without `win`, `at` without columns `t`, `x` and `y` of one length,
+#' `par` or `start` with `mu`, `beta` or `sigma` not above 0 (or a
+#' `start` with `eta` not below 1).
 #'
 #' @param x,y The places of the events: finite numbers in planar units.
 #' @param hor The end of the window in time: one positive number.
