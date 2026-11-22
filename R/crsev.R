@@ -12,6 +12,23 @@
 #' there. Beside the weighted rate the plain count rate shows whether the
 #' mix of offences moved, not only their number.
 #'
+#' For cell \eqn{c} (a unit and period) with counts \eqn{x_{co}} of
+#' offence \eqn{o}, weights \eqn{w_o} (times \eqn{s_o} with `sent`) and
+#' population \eqn{P_c},
+#' \deqn{\mathrm{sev}_c = \sum_o w_o x_{co}, \qquad \mathrm{srate}_c =
+#'   \mathrm{per} \cdot \mathrm{sev}_c / P_c, \qquad \mathrm{idx}_c = 100\,
+#'   \mathrm{srate}_c / \mathrm{srate}_b,}{sev_c = sum_o w_o x_co, srate_c =
+#'   per sev_c / P_c, idx_c = 100 srate_c / srate_b,}
+#' \eqn{b} the base row (`sev` in place of `srate` without `pop`; `idx`
+#' is `NA` when the base is 0). Statistics Canada's own index uses its
+#' published weights, updated every five years, and a fixed base year;
+#' an index from other weights is comparable only with itself.
+#'
+#' Errors: `x` below 0, or `off`, `unit`, `time`, `pop` not one value per
+#' row; `w` or `sent` below 0, unnamed and not one per offence, or missing
+#' an offence that occurs; `pop` not positive or not constant within a
+#' cell; `per` not above 0; `base` not a row of the result.
+#'
 #' @param x The counts: numbers from 0, one per row.
 #' @param off The offence of each row: labels.
 #' @param w The weight of each offence: numbers from 0, named by offence
@@ -39,6 +56,7 @@
 #'   Improvements to the Uniform Crime Reporting Survey*. Statistics
 #'   Canada, catalogue 85-004-X.
 #'   <https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001>
+#' @seealso [zcomp()] for an index of standardised counts.
 #' @examples
 #' d <- data.frame(city = rep(c("A", "B"), each = 2),
 #'                 off = rep(c("theft", "robbery"), 2),
@@ -70,6 +88,18 @@ crsev <- function(
 #' to every unit. A unit with no row for a category counts 0 there, and
 #' its standardised value is computed with that 0.
 #'
+#' With \eqn{x_{uc}} the count of unit \eqn{u} in category \eqn{c},
+#' \eqn{\bar x_c} and \eqn{s_c} its mean and standard deviation over
+#' the \eqn{m} units (divisor \eqn{m - 1}),
+#' \deqn{z_{uc} = (x_{uc} - \bar x_c) / s_c, \qquad \mathrm{comp}_u =
+#'   \sum_c w_c z_{uc}.}{z_uc = (x_uc - xbar_c) / s_c, comp_u = sum_c w_c
+#'   z_uc.}
+#' The composite ranks units against one another in this set; it has no
+#' unit, and adding or removing a unit changes every value.
+#'
+#' Errors: `x` below 0; `unit` with fewer than two units; `cat` not one
+#' label per row; `w` below 0, or unnamed and not one per category.
+#'
 #' @inheritParams crsev
 #' @param unit The unit of each row: labels, at least two units.
 #' @param cat The category of each row: labels.
@@ -80,6 +110,7 @@ crsev <- function(
 #'   and ties sharing the lowest rank); `cat`, one row per category (`cat`,
 #'   `mean`, `sd` and `w`); `z`, the matrix of standardised counts, units by
 #'   categories.
+#' @seealso [crsev()].
 #' @examples
 #' d <- data.frame(hood = rep(c("a", "b", "c"), 2),
 #'                 kind = rep(c("assault", "theft"), each = 3),
