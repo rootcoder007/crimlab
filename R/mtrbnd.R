@@ -17,17 +17,39 @@
 #'   any one sentence (the courts sentence higher-risk people more
 #'   harshly).
 #'
-#' With `P(u)` the share and `m(u)` the mean outcome of those who received
-#' sentence `u`, and outcomes between `ylo` and `yhi`, the bound on the
-#' mean under `t` is, under MTR, from `sum_{u <= t} m(u) P(u) + ylo` `P(z > t)`
-#' to `yhi P(z < t) + sum_{u >= t}` `m(u) P(u)`; under MTS, from `ylo
-#' P(z < t) + m(t) P(z >= t)` to `m(t) P(z <= t) + yhi P(z > t)`; and under
-#' both, from `sum_{u < t} m(u) P(u) + m(t)` `P(z >= t)` to
-#' `m(t) P(z <= t) + sum_{u > t}` `m(u) P(u)` (their Proposition 2). The effect
-#' of `t` against
-#' the first (mildest) sentence is bounded by the difference of the
-#' bounds, its lower end at least 0 under MTR; these differences contain
-#' the effect but need not be its sharpest bounds.
+#' With \eqn{P(u)} the (weighted) share and \eqn{m(u)} the mean outcome of
+#' those who received sentence \eqn{u}, \eqn{z} the sentence received,
+#' and outcomes between \eqn{y_{lo}}{ylo} (`ylo`) and \eqn{y_{hi}}{yhi} (`yhi`), the
+#' bound on the mean \eqn{E[y(t)]} under sentence \eqn{t} is, with no
+#' assumption, \deqn{m(t) P(t) + y_{lo} (1 - P(t)) \le E[y(t)] \le m(t)
+#' P(t) + y_{hi} (1 - P(t));}{m(t) P(t) + ylo (1 - P(t)) <= E[y(t)] <=
+#' m(t) P(t) + yhi (1 - P(t));} under MTR, \deqn{\sum_{u \le t} m(u) P(u)
+#' + y_{lo} P(z > t) \le E[y(t)] \le y_{hi} P(z < t) + \sum_{u \ge t} m(u)
+#' P(u);}{sum_(u <= t) m(u) P(u) + ylo P(z > t) <= E[y(t)] <= yhi P(z <
+#' t) + sum_(u >= t) m(u) P(u);} under MTS, \deqn{y_{lo} P(z < t) + m(t)
+#' P(z \ge t) \le E[y(t)] \le m(t) P(z \le t) + y_{hi} P(z > t);}{ylo P(z
+#' < t) + m(t) P(z >= t) <= E[y(t)] <= m(t) P(z <= t) + yhi P(z > t);}
+#' and under both, \deqn{\sum_{u < t} m(u) P(u) + m(t) P(z \ge t) \le
+#' E[y(t)] \le m(t) P(z \le t) + \sum_{u > t} m(u) P(u)}{sum_(u < t)
+#' m(u) P(u) + m(t) P(z >= t) <= E[y(t)] <= m(t) P(z <= t) + sum_(u > t)
+#' m(u) P(u)} (their Proposition 2). With \eqn{[L(t), H(t)]} the bound
+#' under \eqn{t} and \eqn{t_1} the first (mildest) sentence, the effect
+#' \eqn{E[y(t)] - E[y(t_1)]} is bounded by `atelo` \eqn{= L(t) -
+#' H(t_1)}{= L(t) - H(t1)} and `atehi` \eqn{= H(t) - L(t_1)}{= H(t) -
+#' L(t1)}, `atelo` raised to 0 under MTR (and both); these differences
+#' contain the effect but need not be its sharpest bounds.
+#'
+#' The bounds are sample estimates with no sampling error attached: with
+#' few people under a sentence its mean \eqn{m(u)} is noisy, and the
+#' bounds move with it. They are only as good as the assumptions: if
+#' harsher sentences can lower the outcome for some people (MTR fails),
+#' or the courts send lower-risk people to harsher sentences (MTS
+#' fails), the narrowed interval can miss the truth. An interval that
+#' contains 0 says the data and the assumptions cannot sign the effect.
+#'
+#' Errors: an outcome outside `[ylo, yhi]` or missing, `ylo` not below
+#' `yhi`, fewer than two sentences, a sentence with no weight, a negative
+#' weight, an unknown `assume`.
 #'
 #' @param y The outcome of each person: numbers between `ylo` and `yhi`
 #'   (0 or 1 for reconviction).
@@ -41,10 +63,12 @@
 #'   (`z`, `share`, `mean`, `lower` and `upper` of the mean outcome under
 #'   it, and `atelo`, `atehi`, the bounds on its effect against the first
 #'   sentence, `NA` for that one); `assume`; and `range`.
-#' @references Manski, C. F. and Pepper, J. V. (2000). Monotone
-#'   instrumental variables: with an application to the returns to
+#' @references
+#'   Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental
+#'   variables: with an application to the returns to
 #'   schooling. *Econometrica*, 68(4), 997-1010.
 #'   \doi{10.1111/1468-0262.00144}
+#' @seealso [sntbnd()] for two sentences.
 #' @examples
 #' set.seed(13)
 #' z <- factor(sample(c("fine", "probation", "custody"), 800, TRUE),
