@@ -27,6 +27,36 @@
 #' meaningful contact was recorded. Rows of an aggregate table enter with
 #' their counts as `w`; the people denominators then need ids.
 #'
+#' In each group the share is \eqn{k / n}, with \eqn{n} the stays (the
+#' sum of `w`) or the people with a stay in the group, and \eqn{k} those
+#' that qualify. A person with stays in two groups is counted in each.
+#' `cumul` sums a person's days over all their stays in the group
+#' (consecutive or not) and counts the person when the sum exceeds `thr`
+#' and at least one of the stays is eligible under `elig`; it ignores
+#' `excl` and the alert rule. People are counted once whatever `w` says.
+#' `lo` and `hi` are the exact (Clopper-Pearson) interval
+#' \deqn{\mathrm{lo} = B_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} =
+#' B_{1-\alpha/2}(k + 1, n - k),}{lo = qbeta(alpha / 2, k, n - k + 1), hi
+#' = qbeta(1 - alpha / 2, k + 1, n - k),} with \eqn{B_q(a, b)} the
+#' \eqn{q} quantile of the beta distribution, \eqn{\alpha = 1 -}
+#' `level`, `lo` = 0 when \eqn{k = 0} and `hi` = 1 when \eqn{k = n};
+#' they are `NA` when \eqn{n} or \eqn{k} is not a whole number
+#' (fractional weights).
+#'
+#' Sprott and Doob (2021) left out stays of one day before Table 19;
+#' drop them first to reproduce their counts. The classes rest on what
+#' the records say about hours out of cell and contact; a record that
+#' leaves out contact, or counts time in a yard alone as time out, moves
+#' a stay between classes. The result measures the placements, as
+#' recorded, against the rules; it is not a legal finding about any
+#' person or any decision.
+#'
+#' Errors: an argument without one value per stay, a negative day count
+#' or weight, `hours` without `miss` (or the reverse), `miss` outside 0
+#' to 100, `alert` together with `hours`, an alert, `elig` or `excl`
+#' value that is not `TRUE`/`FALSE`, 0/1 or `"yes"`/`"no"`, `amin` not a
+#' whole number from 1, `thr` below 0, `level` outside (0, 1).
+#'
 #' @param days The length of each stay in days: numbers from 0.
 #' @param id `NULL`, or the person of each stay: labels.
 #' @param by `NULL`, or the group of each stay: labels.
