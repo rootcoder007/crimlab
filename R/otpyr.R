@@ -29,10 +29,22 @@
 #' @param ord The order of the records for [plcvol()].
 #' @param keep The alert configurations counted by [alrtcx()].
 #' @param base The data service, for a key (see [odtab()]).
-#' @return A data frame of class `otpyr`, one row per person-year: `id`,
-#'   `year`, `n` (rows), `np` (placements), `within`, `across`, `vm`, `ac`,
-#'   `cx`, `anyal`, `gender`, `age`, `rc`; attributes `years`, `drop`,
-#'   `ord`.
+#' @return A data frame of class `otpyr`, one row per person-year: `id`
+#'   (the identifier of the release), `year` (the fiscal year), `n` (rows
+#'   of the release), `np` (placements, the sum of the column `np`),
+#'   `within`, `across` and `vm` (the changes of region within a record,
+#'   between records, and their sum, as [plcvol()] counts them), `ac`
+#'   (distinct alert configurations among `keep`), `cx` (1 when `ac` is 2
+#'   or more, else 0) and `anyal` (1 when any record carries an alert), as
+#'   [alrtcx()] counts them, `gender` and `age` (those of the person-year's
+#'   first row) and `rc` (the regional cluster). Attributes: `years` (the
+#'   fiscal years kept), `drop` (the rows dropped) and `ord`. Printing
+#'   shows, per fiscal year, the person-years and the means of `cx` and
+#'   `vm`.
+#'
+#'   The counts describe records, not people: a high volatility or
+#'   complexity is a feature of how placements were recorded in a year,
+#'   not a finding about the person behind an identifier.
 #' @inherit plcvol references
 #' @examples
 #' d <- data.frame(
