@@ -9,6 +9,35 @@
 #' quantitation follow the calibration-curve rule of ICH Q2: `k[1]` and
 #' `k[2]` (3.3 and 10) times the residual standard error over the slope.
 #'
+#' With calibrators \eqn{(x_i, y_i)}, weights \eqn{w_i} and weighted means
+#' \eqn{\bar x_w}{xbar_w}, \eqn{\bar y_w}{ybar_w}:
+#' \deqn{b = \frac{\sum_i w_i (x_i - \bar x_w)(y_i - \bar y_w)}{\sum_i w_i
+#'   (x_i - \bar x_w)^2}, \qquad a = \bar y_w - b \bar x_w, \qquad s =
+#'   \sqrt{\frac{\sum_i w_i (y_i - a - b x_i)^2}{n - 2}},}{b = sum w (x -
+#'   xbar)(y - ybar) / sum w (x - xbar)^2, a = ybar - b xbar, s = sqrt(sum w
+#'   (y - a - b x)^2 / (n - 2)),}
+#' \deqn{R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i -
+#'   \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 s}{|b|}, \qquad
+#'   \mathrm{LOQ} = \frac{k_2 s}{|b|}, \qquad \hat x = \frac{y - a}{b}.}{R2
+#'   = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s / |b|, loq = k2 s /
+#'   |b|, conc = (resp - a) / b.}
+#' An unknown is `below_lod` when \eqn{\hat x <}{conc <} LOD, `below_loq`
+#' when below LOQ, and `quantifiable` otherwise.
+#'
+#' Read the limits with care when the line is weighted: \eqn{s} is the
+#' weighted residual standard error, so LOD and LOQ are in units of
+#' concentration only with `w = "none"` (or weights without units). With
+#' `"1/x^2"` the limits do not change when the concentrations are given in
+#' other units, and with `"1/x"` they change by the square root of the
+#' factor; the ICH rule takes \eqn{\sigma} as the standard deviation of the
+#' response. A concentration read off the line is an estimate with its own
+#' error; a flag is a screen to be confirmed by the laboratory.
+#'
+#' Errors: fewer than three calibrators; `conc` not positive, `resp` not
+#' finite or of another length; weights not positive; `k` not two
+#' positive numbers; calibrators that give no line (`conc` constant or a
+#' slope of 0).
+#'
 #' @param conc The concentrations of the calibrators: positive numbers, at
 #'   least three.
 #' @param resp The response of each calibrator: finite numbers.
@@ -47,6 +76,20 @@ txcal <- function(conc, resp, w = "1/x^2", unk = NULL, k = c(3.3, 10)) {
 #' is the simple choice; with much censoring it biases the mean and the
 #' spread.
 #'
+#' With \eqn{L_i} the limit of value \eqn{x_i},
+#' \deqn{\tilde x_i = \begin{cases} f L_i & x_i < L_i, \\ x_i &
+#'   \text{otherwise,} \end{cases} \qquad f = \tfrac12,\ 1/\sqrt2 \text{ or }
+#'   1,}{imp_i = f L_i if x_i < L_i, x_i otherwise; f = 1/2, 1/sqrt(2) or
+#'   1,}
+#' and `frac` is the censored values over the measured ones. Hornung and
+#' Reed (1990) advise \eqn{L/\sqrt2}{L / sqrt(2)} for data that are not
+#' highly skewed and \eqn{L/2}{L / 2} for skewed data; with much
+#' censoring a likelihood method (a censored lognormal) is the better
+#' choice.
+#'
+#' Errors: `lod` not positive, or neither one value nor one per value; an
+#' unknown `mthd`.
+#'
 #' @param x The measured values: numbers, `NA` for not measured. A `clpre`
 #'   list from [clprep()] is taken too (the `tox-lodimp` preset): its
 #'   elements fill the arguments by name.
@@ -81,6 +124,16 @@ lodimp <- function(x, lod, mthd = "half") {
 #' above that significant, when the peripheral value is the better guide
 #' to the concentration at death.
 #'
+#' With \eqn{C} the central and \eqn{P} the peripheral concentration, the
+#' ratio is \eqn{r = C / P}{r = C / P}, `minimal` when \eqn{r \le c_1}{r
+#' <= c1}, `modest` when \eqn{c_1 < r \le c_2}{c1 < r <= c2}, and
+#' `significant` above \eqn{c_2}{c2}. The cut points are conventions for
+#' reading the ratio, not a test; the ratio varies by drug and by the
+#' interval to the autopsy (Yarema and Becker 2005).
+#'
+#' Errors: `cen` or `per` not positive; `cut` not two increasing positive
+#' numbers.
+#'
 #' @param cen,per The central and peripheral blood concentrations: positive
 #'   numbers, one per case.
 #' @param cut The two cut points of the ratio: positive, increasing.
@@ -105,6 +158,15 @@ pmrrat <- function(cen, per, cut = c(1, 2)) {
 #' (above 0) says the ethanol was taken before death; otherwise a higher
 #' alcohol above `thr` says it was (at least partly) made after death;
 #' otherwise the signals do not decide.
+#'
+#' With \eqn{h = \max(\mathrm{prop}, \mathrm{but})}{h = max(prop, but)}
+#' (the one measured when the other is `NA`), the verdict is `antemortem`
+#' when `etg` \eqn{> 0}{> 0}, else `postmortem` when \eqn{h >}{h >} `thr`,
+#' else `indeterminate` (also when nothing beyond ethanol was measured).
+#' A rule of thumb for screening a case, not a finding on its own; the
+#' interpretation rests with the toxicologist.
+#'
+#' Errors: `eth` not a number from 0; `thr` not finite.
 #'
 #' @param eth The ethanol concentration: numbers from 0, one per case.
 #' @param prop,but The n-propanol and n-butanol concentrations: numbers or
@@ -136,7 +198,17 @@ etohlr <- function(eth, prop = 0, but = 0, etg = NA, thr = 0) {
 #' literature for the analyte at hand; decomposition lowers every matrix by
 #' `stage / smax`, at most by `scap`, and water dilutes the matrices marked
 #' `dil` (blood, urine) by a further `days / dmax`, at most `dcap`. A
-#' transparent ordering, not an estimate.
+#' transparent ordering, not an estimate. The losses multiply:
+#' \deqn{\mathrm{rel}_m = \mathrm{base}_m \{1 - \min(s / s_{\max},
+#'   c_s)\} \{1 - \min(d / d_{\max}, c_d)\}^{\mathrm{dil}_m},}{rel_m =
+#'   base_m (1 - min(stage / smax, scap)) (1 - min(days / dmax,
+#'   dcap))^dil_m,}
+#' with \eqn{s} the stage, \eqn{d} the days, and \eqn{\mathrm{dil}_m}{dil_m}
+#' 1 for a matrix water dilutes and 0 otherwise. Ties keep the order of
+#' `base`.
+#'
+#' Errors: `base` below 0; `days` or `stage` below 0; `dmax` or `smax`
+#' not positive; `dcap` or `scap` outside 0 to 1.
 #'
 #' @param base The reliability of each matrix in a fresh body: numbers from
 #'   0, named by matrix.
