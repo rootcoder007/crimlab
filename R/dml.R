@@ -46,7 +46,8 @@
 #' the nuisances at their out-of-fold predictions. For `"plr"` with
 #' `"po"`, \eqn{\psi^a_i = -(d_i - \hat m_i)^2}{psia_i = -(d_i - m_i)^2}
 #' and \eqn{\psi^b_i = (y_i - \hat l_i)(d_i - \hat m_i)}{psib_i = (y_i -
-#' l_i)(d_i - m_i)}; for `"irm"` with `"ate"`, \eqn{\psi^a_i = -1}{psia_i = -1} and
+#' l_i)(d_i - m_i)}; for `"irm"` with `"ate"`, \eqn{\psi^a_i =
+#' -1}{psia_i = -1} and
 #' \deqn{\psi^b_i = \hat g_1(x_i) - \hat g_0(x_i) + \frac{d_i (y_i - \hat
 #'   g_1(x_i))}{\hat m(x_i)} - \frac{(1 - d_i)(y_i - \hat g_0(x_i))}{1 -
 #'   \hat m(x_i)}.}{psib_i = g1(x_i) - g0(x_i) + d_i (y_i - g1(x_i)) /
