@@ -320,8 +320,10 @@ test_that("fbiget() builds the documented addresses", {
     u("nibrs", "VT", "13A", 2022, 2022, "counts"),
     paste0(b, "nibrs/state/VT/13A?type=counts&from=01-2022&to=12-2022")
   )
-  expect_identical(u("shr", NULL, NULL, 2022, 2022, "counts"),
-                   paste0(b, "shr/national?type=counts&from=01-2022&to=12-2022"))
+  expect_identical(
+    u("shr", NULL, NULL, 2022, 2022, "counts"),
+    paste0(b, "shr/national?type=counts&from=01-2022&to=12-2022")
+  )
   expect_identical(
     u("property", "VT", "BUR", 2022, 2022, "counts"),
     paste0(b, "supplemental/state/VT/BUR?type=counts&from=01-2022&to=12-2022")
