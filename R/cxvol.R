@@ -14,6 +14,38 @@
 #' frame with no assumption and under monotone treatment response and
 #' selection ([mtrbnd()]).
 #'
+#' The question it answers: do person-years with complex alert profiles
+#' see more regional placement changes than comparable person-years
+#' without? In symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
+#' the mean
+#' changes (`vm`) of person-years with and without complex alerts,
+#' `crude` is \eqn{\bar v_1 / \bar v_0}{vbar1 / vbar0} on the whole
+#' sample. On the matched frame (`nm` rows), the count model is
+#' \deqn{\log E(v_{ij} \mid u_j) = \alpha + \beta \, cx_{ij} + w_{ij}'\gamma
+#'   + u_j,}{log E(v_ij | u_j) = a + b cx_ij + w_ij'g + u_j,}
+#' \eqn{w} the indicators of age group, gender and (with `yterm`) fiscal
+#' year, and \eqn{u_j} the normal random intercept of regional cluster
+#' \eqn{j} (Poisson or negative binomial, [cntmix()]); `irr` is
+#' \eqn{\exp(\hat\beta)}{exp(b)}, with `lo` and `hi` its interval from
+#' [cntmix()]. With \eqn{m_1} and \eqn{m_0} the matched means (`vm1m`,
+#' `vm0m`), \eqn{q_1} and \eqn{q_0 = 1 - q_1} the matched shares of the
+#' two groups (one half each after one-to-one matching) and \eqn{K} the
+#' largest matched count (`ymax`), the no-assumption bounds on the
+#' average effect are
+#' \deqn{[\, q_1 m_1 - q_0 m_0 - q_1 K, \ q_1 m_1 + q_0 K - q_0 m_0 \,]}{[q1
+#'   m1 - q0 m0 - q1 K, q1 m1 + q0 K - q0 m0]}
+#' (`mlo`, `mhi`; Manski 1990), and under monotone treatment response and
+#' monotone treatment selection together the bounds are \eqn{[0, m_1 -
+#' m_0]} (`bhi` the upper end; Manski and Pepper 2000). A `bhi` below 0
+#' means the data contradict the two assumptions together.
+#'
+#' Read `irr` as the ratio of expected changes, complex against not, among
+#' matched person-years of the same age group, gender and year: above 1,
+#' more changes with complex alerts. It is an association adjusted for
+#' those covariates, not the effect of alerts on any one person; alerts
+#' and placements share causes (behaviour, needs, institution) that the
+#' records do not hold, which is why the bounds are reported beside it.
+#'
 #' A single fiscal year cannot identify a year term: `by = "pool"` with one
 #' year and `yterm = TRUE` is refused; `by = "year"` drops the term in each
 #' year and says so. A sample with no complex person-year, or none without,
@@ -35,7 +67,19 @@
 #'   the rate ratio has no estimate when it has none, such as a group whose
 #'   counts on the matched frame are all 0, else `""`); `fits`, the
 #'   [cntmix()] fits; `by`; `yterm`.
-#' @inherit plcvol references
+#' @references Ruhela, V. S. (2026). Alert complexity and placement
+#'   volatility in Ontario restrictive confinement data. Major research
+#'   paper, Centre for Criminology and Sociolegal Studies, University of
+#'   Toronto.
+#'
+#'   Manski, C. F. (1990). Nonparametric bounds on treatment effects.
+#'   *American Economic Review*, 80(2), 319-323.
+#'
+#'   Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental
+#'   variables: with an application to the returns to schooling.
+#'   *Econometrica*, 68(4), 997-1010. \doi{10.1111/1468-0262.00144}
+#' @seealso [otpyr()] for the person-year table, [cbatt()], [cntmix()],
+#'   [mtrbnd()], [cxdml()], [cxyoy()]
 #' @examples
 #' set.seed(4)
 #' n <- 600
@@ -128,6 +172,21 @@ print.cxvol <- function(x, ...) {
 #' the treated (ATTE) are given, from one set of cross-fitted nuisances.
 #' The same refusals as [cxvol()] apply.
 #'
+#' With \eqn{\hat g_d(X)}{g_d(X)} the cross-fitted outcome regressions for
+#' \eqn{cx = d}, \eqn{\hat m(X)}{m(X)} the cross-fitted propensity (kept in
+#' \eqn{[trim, 1 - trim]}) and \eqn{D} the indicator of complex alerts,
+#' the ATE is the mean of the orthogonal score
+#' \deqn{\hat g_1(X) - \hat g_0(X) + \frac{D (Y - \hat g_1(X))}{\hat m(X)} -
+#'   \frac{(1 - D)(Y - \hat g_0(X))}{1 - \hat m(X)},}{g1(X) - g0(X) + D (Y -
+#'   g1(X)) / m(X) - (1 - D)(Y - g0(X)) / (1 - m(X)),}
+#' and the ATTE the solution of the score of the treated (Chernozhukov et
+#' al. 2018, sec. 5.1), both with the standard errors of [dmlx()] and
+#' intervals \eqn{\hat\theta \pm 1.96 \, se}{est +- 1.96 se}. The effects
+#' are differences in expected changes per person-year (additive), not
+#' ratios as in [cxvol()]. They rest on the covariates holding every
+#' common cause of alerts and changes, which records of this kind do not
+#' guarantee.
+#'
 #' @inheritParams cxvol
 #' @param lrn The learner of [dmlx()], for both nuisances.
 #' @param ntree The trees of a forest.
@@ -140,6 +199,7 @@ print.cxvol <- function(x, ...) {
 #'   Hansen, C., Newey, W. and Robins, J. (2018). Double/debiased machine
 #'   learning for treatment and structural parameters. *The Econometrics
 #'   Journal*, 21(1), C1-C68. \doi{10.1111/ectj.12097}
+#' @seealso [dmlx()], [cxvol()]
 #' @examples
 #' set.seed(5)
 #' n <- 400
@@ -190,9 +250,18 @@ print.cxdml <- function(x, ...) {
 #' the regional changes (`vm` summed), placements, person-years, the rates
 #' of changes per 1,000 placements and per 1,000 person-years with exact
 #' Poisson intervals, each year's share of all changes, and the percent
-#' changes from the previous year of the count and of both rates. The rate
-#' intervals are `qgamma(a/2, n)` to `qgamma(1 - a/2, n + 1)` over the
-#' exposure, so a count of 0 has lower limit 0.
+#' changes from the previous year of the count and of both rates. With
+#' \eqn{n} the year's changes, \eqn{E} its placements (or person-years)
+#' and \eqn{\alpha = 1 - level}, the rate and its exact (Garwood 1936)
+#' interval are
+#' \deqn{1000 \, \frac{n}{E}, \qquad \Big[\, 1000 \,
+#'   \frac{G^{-1}(\alpha/2; n)}{E}, \ 1000 \, \frac{G^{-1}(1 - \alpha/2;
+#'   n + 1)}{E} \,\Big],}{1000 n / E, [1000 qgamma(a/2, n) / E, 1000
+#'   qgamma(1 - a/2, n + 1) / E],}
+#' \eqn{G^{-1}(p; s)} the \eqn{p} quantile of the gamma distribution of
+#' shape \eqn{s} and scale 1, so a count of 0 has lower limit 0. The
+#' percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
+#' 1)}{100 (v_t / v_(t-1) - 1)}, `NA` in the first year.
 #'
 #' The two rates can disagree in direction: placements per person-year
 #' move too, and the placement denominator absorbs their growth.
@@ -204,7 +273,14 @@ print.cxdml <- function(x, ...) {
 #'   `vm`, `np`, `py`, `rnp`, `rnplo`, `rnphi` (per 1,000 placements),
 #'   `rpy`, `rpylo`, `rpyhi` (per 1,000 person-years), `share`, `dvm`,
 #'   `drnp`, `drpy` (percent changes from the previous year).
-#' @inherit plcvol references
+#' @references Ruhela, V. S. (2026). Alert complexity and placement
+#'   volatility in Ontario restrictive confinement data. Major research
+#'   paper, Centre for Criminology and Sociolegal Studies, University of
+#'   Toronto.
+#'
+#'   Garwood, F. (1936). Fiducial limits for the Poisson distribution.
+#'   *Biometrika*, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}
+#' @seealso [cxvol()], [otpyr()]
 #' @examples
 #' p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),
 #'                 np = rpois(180, 20) + 1)
