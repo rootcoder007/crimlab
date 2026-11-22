@@ -95,8 +95,9 @@ test_that("cumrsk() is one minus the product of the complements", {
   expect_equal(r$cumrisk, cr, tolerance = 1e-14)
   expect_equal(r$atrisk, nr, tolerance = 1e-14)
   z <- qnorm(0.975)
-  expect_equal(r$lo, 1 - (1 - cr) * exp(z * sqrt(v)), tolerance = 1e-14)
-  expect_equal(r$hi, 1 - (1 - cr) * exp(-z * sqrt(v)), tolerance = 1e-14)
+  w <- z * sqrt(v) / log(1 - cr)
+  expect_equal(r$lo, 1 - (1 - cr)^exp(w), tolerance = 1e-14)
+  expect_equal(r$hi, 1 - (1 - cr)^exp(-w), tolerance = 1e-14)
   expect_true(all(r$lo < r$cumrisk & r$cumrisk < r$hi))
   d <- cumrsk(age, ev, pop, dth = rep(0.001, 8))
   expect_true(all(is.na(d$lo)))
@@ -116,6 +117,27 @@ test_that("cumrsk() is one minus the product of the complements", {
       list("`level` must be one number", 18, 1, 10, level = 1)
     )
   )
+})
+
+test_that("cumrsk() gives the log-log interval, inside [0, 1]", {
+  # few events with S near 1: the interval on the log scale of S went
+  # below 0 here (lo -0.00079 at age 19)
+  r <- cumrsk(18:19, c(0, 3), c(500, 500))
+  expect_identical(c(r$lo[1L], r$hi[1L]), c(0, 0))
+  # survival 3.8.6, survfit(conf.type = "log-log") on 3 events among 500
+  # at risk at age 19: 1 - upper and 1 - lower
+  expect_equal(c(r$lo[2L], r$hi[2L]),
+               c(0.00193907146976335, 0.0184864716850027), tolerance = 1e-13)
+  expect_true(all(r$lo >= 0 & r$hi <= 1 & r$lo <= r$cumrisk &
+                    r$cumrisk <= r$hi))
+  # every one with an event: the point 1
+  a <- cumrsk(18:19, c(10, 0), c(10, 10), atrisk = c(10, 5))
+  expect_identical(c(a$cumrisk[1L], a$lo[1L], a$hi[1L]), c(1, 1, 1))
+  # a small cohort at any level stays inside [0, 1]
+  for (lv in c(0.5, 0.95, 0.999)) {
+    s <- cumrsk(1:6, c(1, 0, 2, 1, 5, 3), rep(20, 6), level = lv)
+    expect_true(all(s$lo >= 0 & s$hi <= 1), info = lv)
+  }
 })
 
 test_that("jpipe() divides lagged window sums", {

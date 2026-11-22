@@ -1,5 +1,12 @@
 # crimlab 0.1.0
 
+* Fixed: the interval of `cumrsk()` was Greenwood's on the log scale of
+  the survival, whose lower limit falls below 0 when there are few events
+  and the survival is near 1: `cumrsk(18:19, c(0, 3), c(500, 500))` gave
+  -0.00079 at age 19. This was so since 0.0.1. The interval is now that
+  of log(-log S) (Kalbfleisch and Prentice 2002), the one of
+  `survival::survfit(conf.type = "log-log")`, which stays inside [0, 1];
+  every interval of `cumrsk()` changes with it.
 * Fixed: an empty vector given where numbers are needed was refused as
   if it held a value that is not finite: `cllr(numeric(0), 1)` said
   "`same` must be finite numbers with no missing values." The shared

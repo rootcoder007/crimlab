@@ -174,11 +174,10 @@ SEXP C_clab_r_cumrsk(SEXP age, SEXP ev, SEXP pop, SEXP atrisk, SEXP dth, SEXP le
                   Rf_isNull(dv) ? nullptr : REAL(dv), n, h, nr, cr, REAL(vw)) != CLAB_OK) {
     fail("more first events (and deaths) than people at risk at some age.");
   }
+  clab_cumci(cr, REAL(vw), n, z, lo, hi);
   for (int i = 0; i < n; ++i) {
-    // the interval of 1 - S on the log scale of S
-    const double s = 1 - cr[i], sv = std::sqrt(REAL(vw)[i]);
-    lo[i] = std::isnan(sv) ? NA_REAL : 1 - s * std::exp(z * sv);
-    hi[i] = std::isnan(sv) ? NA_REAL : 1 - s * std::exp(-z * sv);
+    lo[i] = bj::na(lo[i]);
+    hi[i] = bj::na(hi[i]);
   }
   SEXP out = PROTECT(f.done());
   ++np;
