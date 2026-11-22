@@ -7,16 +7,34 @@
 #' [kdsurf()], which smooths the points themselves rather than values at
 #' them.
 #'
-#' @details The surface is `f(s) = sum_i a_i phi(|s -`
-#'   `s_i|) + b_0 + b_1 x + b_2 y` with the radial basis `phi(r) = r^2 log r`
-#'   (Duchon 1977); the
-#'   coefficients solve the linear system `(K + lam I) a + T b = z`, `T'a =
-#'   0`, `K` the basis between the points and `T` the rows `(1, x_i, y_i)`
-#'   (Wahba 1990, ch. 2). The compiled kernel solves it by LU decomposition
-#'   and evaluates the grid. It refuses points that all lie on one line
-#'   (the plane is not determined) and, with `lam = 0`, points that repeat
-#'   (the system is singular). `fitted` is the surface at the points, so
-#'   `resid` is 0 for `lam = 0` up to rounding.
+#' @details With points \eqn{s_i = (x_i, y_i)} and values \eqn{z_i},
+#'   \eqn{i = 1, \dots, n}{i = 1, ..., n}, the surface is
+#'   \deqn{f(s) = \sum_i a_i\, \phi(\|s - s_i\|) + b_0 + b_1 x + b_2 y,
+#'     \qquad \phi(r) = r^2 \log r}{f(s) = sum_i a_i phi(|s - s_i|) + b_0 +
+#'     b_1 x + b_2 y, phi(r) = r^2 log r}
+#'   (Duchon 1977), with \eqn{\phi(0) = 0}{phi(0) = 0}. The coefficients
+#'   solve
+#'   \deqn{(K + \lambda I)\, a + T b = z, \qquad T^\top a = 0,}{(K + lam I)
+#'     a + T b = z, T'a = 0,}
+#'   with \eqn{K_{ij} = \phi(\|s_i - s_j\|)}{K_ij = phi(|s_i - s_j|)} and
+#'   \eqn{T} the rows \eqn{(1, x_i, y_i)} (Wahba 1990, ch. 2); this is the
+#'   minimiser of \eqn{\sum_i (z_i - f(s_i))^2 + \lambda' J(f)}{sum (z_i -
+#'   f(s_i))^2 + lam' J(f)}, with \eqn{J} the bending energy (the integral
+#'   of the squared second derivatives) and \eqn{\lambda'}{lam'}
+#'   proportional to \eqn{\lambda}{lam}. \eqn{\lambda}{lam} is in the units
+#'   of \eqn{\phi}{phi}, so its useful size depends on the scale of the
+#'   coordinates: try a few values and look at `resid`. The compiled
+#'   kernel solves the system by LU decomposition and evaluates the grid.
+#'   `fitted` is the surface at the points, so `resid` is 0 for `lam = 0`
+#'   up to rounding. The grid spans the box of the points; values outside
+#'   the convex hull of the points are extrapolated and should not be read
+#'   as measured.
+#'
+#'   Errors: `x`, `y` and `z` not finite numbers of one length, or fewer
+#'   than three points; more than 4000 points; points that all lie on one
+#'   line (the plane is not determined); with `lam = 0`, points that repeat
+#'   (the system is singular); `lam` below 0; `nx` or `ny` outside 2 to
+#'   1000.
 #'
 #' @param x,y The coordinates of the points. For `print()` and `plot()`,
 #'   `x` is a `tpsurf` result.
