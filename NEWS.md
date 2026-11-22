@@ -66,6 +66,10 @@
   as before.
 * The installers `install.sh` and `install.ps1` check the release key by
   default and show each step.
+* `cntmix()` takes an exposure, `expo`, entering as the offset
+  `log(expo)`: a count per population or per person-days with a random
+  intercept per area, the model of Laniyonu and Goff (2021) fitted by
+  maximum likelihood. Without it the fit is as before.
 
 # crimlab 0.0.4
 

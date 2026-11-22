@@ -205,3 +205,49 @@ test_that("a text or factor covariate of one value is aliased, as a number", {
     list("`y` must be between 0 and", replace(y, 1, 1e308), data.frame(a), g)
   ))
 })
+
+test_that("cntmix() takes an exposure as the offset log(expo)", {
+  set.seed(7)
+  g <- rep(1:10, each = 30)
+  d <- rbinom(300, 1, 0.4)
+  pop <- round(runif(300, 200, 3000))
+  u <- rnorm(10, 0, 0.5)[g]
+  yp <- rpois(300, pop / 1000 * exp(0.2 + 0.5 * d + u))
+  yn <- rnbinom(300, size = 3, mu = pop / 1000 * exp(0.2 + 0.5 * d + u))
+  x <- data.frame(d = d)
+  # an exposure of 1 throughout is no exposure, to the last bit
+  for (fm in c("poisson", "nb")) {
+    expect_identical(cntmix(yn, x, g, fam = fm, expo = rep(1, 300)),
+                     cntmix(yn, x, g, fam = fm))
+  }
+  # one exposure c throughout moves the intercept by -log(c), nothing else
+  f1 <- cntmix(yp, x, g, fam = "poisson")
+  f4 <- cntmix(yp, x, g, fam = "poisson", expo = rep(4, 300))
+  expect_equal(f4$coef$est, f1$coef$est - c(log(4), 0), tolerance = 1e-7)
+  expect_equal(f4$coef$se, f1$coef$se, tolerance = 1e-7)
+  expect_equal(f4$sigma, f1$sigma, tolerance = 1e-7)
+  expect_equal(f4$loglik, f1$loglik, tolerance = 1e-9)
+  # against glmmTMB 1.1.14 (Laplace), y ~ d + (1 | g) + offset(log(pop)):
+  # intercept, d, their standard errors, sigma, log-likelihood (and theta)
+  fp <- cntmix(yp, x, g, fam = "poisson", expo = pop)
+  tp <- c(-6.72368346648732, 0.516707436748015, 0.146586576964187,
+          0.0723258573144953, 0.429854764880151, -537.673236689245)
+  expect_equal(unname(c(fp$coef$est, fp$coef$se, fp$sigma, fp$loglik)), tp,
+               tolerance = 1e-6)
+  fn <- cntmix(yn, x, g, fam = "nb", expo = pop)
+  expect_identical(fn$fam, "nb")
+  tn <- c(-6.76036273996191, 0.584134021060497, 0.15052857235777,
+          0.105696285820355, 0.411703860006497, 2.96859713596559,
+          -578.862572967926)
+  expect_equal(
+    unname(c(fn$coef$est, fn$coef$se, fn$sigma, fn$theta, fn$loglik)), tn,
+    tolerance = 1e-5
+  )
+  errs("cntmix", list(
+    list("`expo` must be positive", yp, x, g, expo = replace(pop, 1, 0)),
+    list("`expo` must be positive", yp, x, g, expo = -pop),
+    list("`expo` must be finite", yp, x, g, expo = replace(pop, 2, NA)),
+    list("`expo` must have one value per count", yp, x, g, expo = pop[-1]),
+    list("`expo` must be numeric", yp, x, g, expo = as.character(pop))
+  ))
+})
