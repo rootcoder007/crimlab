@@ -62,6 +62,13 @@ bndxw <- function(from, to, x, unit, w = NULL) {
 #'   application to unemployment and housing estimates. *Journal of the
 #'   American Statistical Association*, 73(361), 7-15.
 #'   \doi{10.1080/01621459.1978.10479991}
+#'
+#'   Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
+#'   use of force and injury among persons with serious mental illness.
+#'   *BMC Psychiatry*, 21, 500. \doi{10.1186/s12888-021-03510-w} (this
+#'   estimate of the adults with serious mental illness, from the National
+#'   Comorbidity Survey Replication and the American Community Survey, as
+#'   the benchmark of force and injury).
 #' @examples
 #' set.seed(1)
 #' s <- data.frame(age = runif(400, 18, 80), male = rbinom(400, 1, 0.5))
