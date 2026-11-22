@@ -85,12 +85,17 @@ bool cntreg(Ctx &c, Val &out) {
   double tot = 0.0;
   for (double e : yv.v) tot += e;
   if (!(tot > 0)) return c.fail("`y` has no events: every count is 0.");
-  if (a[1].t == Val::NUL) return c.fail("`grp` must give the group of each count.");
+  // without grp: a regression on the adjustment columns alone
+  const bool hasg = a[1].t != Val::NUL;
   Lab g;
-  CK(codes(c, a[1], "grp", sn, g));
-  if (g.g < 2) return c.fail("`grp` has one group: a rate ratio needs two.");
   int r0 = 1;
-  CK(ref(c, c["ref"], g.lev, r0));
+  if (hasg) {
+    CK(codes(c, a[1], "grp", sn, g));
+    if (g.g < 2) return c.fail("`grp` has one group: a rate ratio needs two.");
+    CK(ref(c, c["ref"], g.lev, r0));
+  } else if (c["ref"].t != Val::NUL) {
+    return c.fail("`ref` needs `grp`.");
+  }
   --r0;
   double z = 0.0, lv = 0.0;
   CK(lvl(c, z, lv));
@@ -171,7 +176,7 @@ bool cntreg(Ctx &c, Val &out) {
   }
   if (dogee) rows.push_back({"gee", 2, 1});
   std::vector<double> gsum(sat<std::size_t>(g.g), 0.0);
-  for (std::size_t i = 0; i < sn; ++i) gsum[sat<std::size_t>(g.code[i])] += yv[i];
+  for (std::size_t i = 0; hasg && i < sn; ++i) gsum[sat<std::size_t>(g.code[i])] += yv[i];
   auto est = [&](const Row &w, std::size_t j, double &b, double &s) {
     const std::size_t fo = sat<std::size_t>(w.f);
     b = ok[w.f] ? beta[fo * sp + j] : NaN;
@@ -181,7 +186,7 @@ bool cntreg(Ctx &c, Val &out) {
     s = std::sqrt(v);
   };
   std::vector<std::string> cfit, cterm, ifit, iterm;
-  std::vector<double> ce, cs, cz, cp, ii, il, ih, ip;
+  std::vector<double> ce, cs, cz, cp, cr, cl0, ch, ii, il, ih, ip;
   std::vector<int> is;
   for (const Row &w : rows) {
     for (std::size_t j = 0; j < sp; ++j) {
@@ -193,6 +198,10 @@ bool cntreg(Ctx &c, Val &out) {
       cs.push_back(na(s));
       cz.push_back(na(b / s));
       cp.push_back(std::isnan(b / s) ? NA : 2 * clab_pnorm(-std::fabs(b / s)));
+      const bool fin = !std::isnan(b) && !std::isnan(s);
+      cr.push_back(na(std::exp(b)));
+      cl0.push_back(fin ? std::exp(b - z * s) : NA);
+      ch.push_back(fin ? std::exp(b + z * s) : NA);
     }
     for (std::size_t k = 0; k < gt.size(); ++k) {
       double b = 0.0, s = 0.0;
@@ -221,6 +230,9 @@ bool cntreg(Ctx &c, Val &out) {
   fco.num("se", cs);
   fco.num("z", cz);
   fco.num("p", cp);
+  fco.num("irr", cr);
+  fco.num("lo", cl0);
+  fco.num("hi", ch);
   const int nf = dogee ? 3 : 2;
   static const char *const fl[] = {"pois", "nb", "gee"};
   std::vector<std::string> fn;
@@ -263,10 +275,15 @@ bool cntreg(Ctx &c, Val &out) {
   put(out, "irr", fi.o);
   put(out, "coef", fco.o);
   put(out, "fit", ff.o);
-  put(out, "ref", vstr(g.lev[sat<std::size_t>(r0)]));
+  put(out, "ref", hasg ? vstr(g.lev[sat<std::size_t>(r0)]) : vnum(NA));
   put(out, "n", vnum(n));
   put(out, "ncl", vnum(ncl));
   put(out, "level", vnum(lv));
+  // the likelihood-ratio test of overdispersion: half a chi-square on 1 df
+  const double lr = ok[0] && ok[1] && !std::isnan(st[0]) && !std::isnan(st[8]) ? std::fmax(2 * (st[8] - st[0]), 0.0)
+                                                                                : NA;
+  put(out, "lr", vnum(lr));
+  put(out, "plr", vnum(std::isnan(lr) ? NA : lr == 0 ? 1.0 : 0.5 * clab_pchisq(lr, 1, 0)));
   return true;
 }
 
