@@ -3,21 +3,40 @@
 #' Person-days divided by the length of a period give the average daily
 #' population (a stock: how many are held at once); divided by the people
 #' admitted or released, the average length of stay (how long each
-#' stays). The two share a numerator and `days = adp * t = people * alos`
-#' (Little's law in the words of corrections planning; Lakner 1976), so
-#' any two of people, days, average daily population and average length
-#' of stay give the rest, except days with the average daily population,
-#' which carry the same information. When the length of stay moves, the
-#' stock and the flow can move in opposite directions; `pshare` is the
-#' share of the change in days (on the log scale) that the change in
-#' people accounts for, the rest coming from the length of stay. See
-#' `proof("stkflw")`.
+#' stays). With \eqn{P} the people of a period, \eqn{D} its person-days,
+#' \eqn{t} its length in days, \eqn{A} the average daily population and
+#' \eqn{L} the average length of stay, the two share a numerator:
+#' \deqn{D = A\, t = P\, L,}{D = A t = P L,}
+#' Little's law in the words of corrections planning (Little 1961; Lakner
+#' 1976). Any two of \eqn{P}, \eqn{D}, \eqn{A} and \eqn{L} give the rest,
+#' except \eqn{D} with \eqn{A}, which carry the same information. The
+#' identity holds for a population in a steady state; over a short period
+#' with stays that start before it or run past it, `alos` is the
+#' person-days per person of the period, not the mean of completed stays.
 #'
-#' Given the releases of each period and a number of days by which every
-#' release is brought forward, `cut` is the stock that removes in a steady
-#' state, `rel * early / t` (releasing everyone six months early removes
-#' six months of releases at once), and `cutpct` that share of the average
-#' daily population.
+#' The percent changes are \eqn{100 (v_i / v_b - 1)}{100 (v_i / v_b - 1)}
+#' with \eqn{b} the first period (`base = "first"`) or the one before
+#' (`"previous"`). When the length of stay moves, the stock and the flow
+#' can move in opposite directions. Since \eqn{D_i / D_b = (P_i / P_b)(L_i
+#' / L_b)}{D_i / D_b = (P_i / P_b) (L_i / L_b)}, the share of the change in
+#' days (on the log scale) that the change in people accounts for is
+#' \deqn{\mathrm{pshare} = \frac{\log(P_i / P_b)}{\log(D_i / D_b)},}{pshare
+#'   = log(P_i / P_b) / log(D_i / D_b),}
+#' the rest coming from the length of stay (`NA` when days did not
+#' change). With `expo`, the rates are \eqn{\mathrm{per} \cdot P / E}{per
+#' P / E} (`flowrate`) and \eqn{\mathrm{per} \cdot A / E}{per A / E}
+#' (`stkrate`), \eqn{E} the population at risk. See `proof("stkflw")`.
+#'
+#' Given the releases \eqn{R} of each period and a number of days \eqn{e}
+#' by which every release is brought forward, `cut` is the stock that
+#' removes in a steady state, \eqn{R e / t}{R e / t} (releasing everyone
+#' six months early removes six months of releases at once), and `cutpct`
+#' that share of the average daily population, \eqn{100\, R e / (t
+#' A)}{100 R e / (t A)}.
+#'
+#' Errors: not exactly two of `people`, `days`, `adp` and `alos`, or
+#' `days` with `adp`; values outside the ranges below; `t`, `expo` or
+#' `prd` of the wrong length; `rel` without `early` or the reverse.
 #'
 #' @param people,days,adp,alos Two of: the people admitted or released in
 #'   each period (positive), the person-days (from 0), the average daily
@@ -106,6 +125,38 @@ stkflw <- function(
 #' short ones. A stay still open is a lower bound on its length; see
 #' [losbnd()] for the mean it bounds.
 #'
+#' With stays \eqn{x_i} counted \eqn{w_i} times (1 without `w`) and
+#' \eqn{N = \sum_i w_i}{N = sum w_i}, the mean is \eqn{\bar x = \sum_i w_i
+#' x_i / N}{xbar = sum w_i x_i / N}, the standard deviation \eqn{s} is on
+#' \eqn{N - 1}, and the interval is \eqn{\bar x \pm t_{1 - \alpha/2, N - 1}\,
+#' s / \sqrt N}{xbar +/- t(1 - alpha/2, N - 1) s / sqrt(N)}, with \eqn{1 -
+#' \alpha}{1 - alpha} the `level`; it is a rough guide when the stays are
+#' skewed. The median and quartiles are the type-7 quantiles of
+#' [stats::quantile()] of the stays repeated by their counts. A band is
+#' \eqn{(lo, hi]}{(lo, hi]}; `atmost` is the share of stays
+#' \eqn{x_i \le}{x_i <=} `thr`.
+#'
+#' The fits use the \eqn{m} stays above 0 (weighted). With \eqn{\hat\mu}{mu}
+#' and \eqn{\hat\sigma^2}{sigma^2} the mean and variance (on \eqn{m}) of
+#' \eqn{\log x}{log x}, \eqn{\hat\lambda = m / \sum x}{lambda = m / sum x}
+#' and \eqn{x_{\min}}{xmin} the smallest positive stay,
+#' \deqn{\ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) -
+#'   \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x,
+#'   \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} -
+#'   (\hat\alpha + 1) \sum \log x,}{l_LN = -sum log x - m/2 log(2 pi
+#'   sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
+#'   + m alpha log(xmin) - (alpha + 1) sum log x,}
+#' with the Pareto exponent \eqn{\hat\alpha = m / \sum \log(x /
+#' x_{\min})}{alpha = m / sum log(x / xmin)} (Clauset, Shalizi and Newman
+#' 2009, with \eqn{x_{\min}}{xmin} fixed at the smallest stay rather than
+#' chosen), and \eqn{\mathrm{AIC} = 2k - 2\ell}{AIC = 2 k - 2 l} with
+#' \eqn{k} = 2, 1 and 2 parameters; `best` marks the least AIC. AIC ranks
+#' the three laws; it does not test that any of them fits.
+#'
+#' Errors: stays not finite numbers from 0; `w` not whole numbers from 0
+#' or with a total of 0; `breaks` not increasing; `thr` below 0; `flag`
+#' not one logical per stay; `level` outside 0 to 1.
+#'
 #' @param days The stays: numbers from 0 to 2^53.
 #' @param w `NULL`, or how many stays each value stands for: whole numbers
 #'   from 0 with a positive total.
@@ -147,12 +198,27 @@ lostay <- function(
 #' From the arrival and disposition times of cases (a disposition missing
 #' or after the horizon: still pending), the time-average backlog equals
 #' the filing rate times the mean time to disposition when every case has
-#' been disposed (Little 1961): `resid` is that identity's residual, 0 up
-#' to rounding. The backlog counts each pending case to the horizon; the
-#' mean time is over the disposed cases, which understates the truth when
-#' cases are pending (see [losbnd()]). Given a target backlog, `need` is
+#' been disposed (Little 1961).
+#'
+#' With \eqn{n} cases arriving at \eqn{a_i} in the window from 0 to the
+#' horizon \eqn{h}, \eqn{d_i} the disposition, and \eqn{e_i = \min(d_i,
+#' h)}{e_i = min(d_i, h)} (\eqn{h} for a pending case),
+#' \deqn{\lambda = \frac{n}{h}, \qquad W = \frac{1}{n_d} \sum_{i\
+#'   \mathrm{disposed}} (d_i - a_i), \qquad L = \frac{1}{h} \sum_i (e_i -
+#'   a_i), \qquad \mathrm{resid} = L - \lambda W,}{rate = n / h, wait =
+#'   sum_disposed (d_i - a_i) / n_d, backlog = sum_i (e_i - a_i) / h, resid
+#'   = backlog - rate wait,}
+#' with \eqn{n_d} the disposed cases; `occup` is \eqn{\sum_i (e_i -
+#' a_i)}{sum (e_i - a_i)}, the case-time. `resid` is 0 up to rounding when
+#' no case is pending and `NA` otherwise. The backlog counts each pending
+#' case to the horizon; the mean time is over the disposed cases, which
+#' understates the truth when cases are pending (see [losbnd()]). Given a
+#' target backlog \eqn{L^*}{L*}, `need` is \eqn{L^* / \lambda}{L* / rate},
 #' the mean time to disposition that holds it at the present filing rate.
 #' See `proof("bklog")`.
+#'
+#' Errors: an arrival below 0 or after the horizon; a disposition before
+#' its arrival or infinite; `horizon` not positive; `target` below 0.
 #'
 #' @param arrive The arrival time of each case: numbers from 0.
 #' @param dispose The disposition time of each case: numbers, `NA` for one
@@ -191,12 +257,60 @@ bklog <- function(arrive, dispose, horizon = NULL, target = NULL) {
 #' cases. Published duration bands (`shares` of cases in bands starting
 #' at `floors`) bound the mean from below.
 #'
+#' With \eqn{r_t}, \eqn{d_t} and \eqn{p_t} the cases received, disposed
+#' and pending in period \eqn{t}, \eqn{w} the window and \eqn{s_t} the days
+#' of the period:
+#' \deqn{\mathrm{clear}_t = \frac{d_t}{r_t}, \quad \mathrm{net}_t = r_t -
+#'   d_t, \quad \mathrm{rclear}_t = \frac{\sum_{u = t - w + 1}^{t}
+#'   d_u}{\sum_{u = t - w + 1}^{t} r_u}, \quad \mathrm{toclear}_t =
+#'   \frac{p_t}{\bar d_t},}{clear = d / r, net = r - d, rclear = sum of d
+#'   over the window / sum of r over it, toclear = p / dbar,}
+#' with \eqn{\bar d_t}{dbar} the mean disposals over the window ending at
+#' \eqn{t} (shorter at the start; `rclear` is `NA` until the window is
+#' full). The interval of a clearance rate treats \eqn{d} and \eqn{r} as
+#' Poisson counts: with \eqn{(\pi_L, \pi_U)}{(pL, pU)} the Clopper-Pearson
+#' interval of \eqn{d} successes in \eqn{d + r} trials, it is
+#' \eqn{(\pi_L / (1 - \pi_L), \pi_U / (1 - \pi_U))}{(pL / (1 - pL), pU / (1
+#' - pU))}. Without `pend`, `cumnet` is the running sum of `net`. With
+#' `span`, the filing rate is \eqn{f_t = r_t / s_t}{frate = r / s}, the
+#' implied mean time \eqn{p_t / f_t}{impl = p / frate}, and with `mtime`
+#' \eqn{m_t}, `ratio` is \eqn{(p_t / f_t) / m_t}{impl / m} and `ltlbk` the
+#' backlog the published mean implies, \eqn{f_t m_t}{frate m}. With
+#' `shares`, `floorbd` is \eqn{\sum_j \mathrm{share}_j\, \mathrm{floor}_j /
+#' \sum_j \mathrm{share}_j}{sum share_j floor_j / sum share_j}, the mean if
+#' every case took the least time of its band.
+#'
 #' With `mix`, the counts of each outcome (conviction, withdrawal,
 #' acquittal) by period: each period's shares with Goodman's simultaneous
 #' intervals, the chi-square test that the mix is the same in every
 #' period with Cramer's V, and the Cochran-Armitage trend in each share
 #' over the periods (as [stats::prop.trend.test()]) with Holm's
-#' adjustment.
+#' adjustment. With \eqn{n_{tj}}{n_tj} the count of outcome \eqn{j} of
+#' \eqn{k} in period \eqn{t}, \eqn{N_t} the period's total and \eqn{A} the
+#' upper \eqn{\alpha / k}{alpha / k} quantile of \eqn{\chi^2_1}{chi^2(1)},
+#' Goodman's (1965) interval is
+#' \deqn{\frac{A + 2 n_{tj} \pm \sqrt{A\{A + 4 n_{tj} (N_t - n_{tj}) /
+#'   N_t\}}}{2 (N_t + A)}.}{(A + 2 n_tj +/- sqrt(A (A + 4 n_tj (N_t - n_tj)
+#'   / N_t))) / (2 (N_t + A)).}
+#' The homogeneity test is Pearson's \eqn{X^2} on the periods by the
+#' outcomes that occur (\eqn{k'} of them), on \eqn{(T - 1)(k' - 1)}{(T -
+#' 1)(k' - 1)} degrees of freedom, and \eqn{V = \sqrt{X^2 / (N \min(T - 1, k'
+#' - 1))}}{V = sqrt(X^2 / (N min(T - 1, k' - 1)))}. The trend statistic of
+#' outcome \eqn{j}, with scores \eqn{c_t} and \eqn{\hat p}{p} its overall
+#' share, is
+#' \deqn{Z^2 = \frac{\{\sum_t n_{tj} c_t - \hat p \sum_t N_t c_t\}^2}{\hat
+#'   p (1 - \hat p) \{\sum_t N_t c_t^2 - N \bar c^2\}}}{Z^2 = (sum n_tj c_t
+#'   - p sum N_t c_t)^2 / (p (1 - p) (sum N_t c_t^2 - N cbar^2))}
+#' on 1 degree of freedom (\eqn{\bar c}{cbar} weighted by \eqn{N_t}; `NA`
+#' with fewer than three periods), and `change` is the last share less the
+#' first. The tests treat the cases as independent; a significant trend is
+#' a change in the mix, not its cause.
+#'
+#' Errors: neither `recv` with `disp` nor `mix`; counts below 0 or above
+#' 2^53; `span` without `pend`, `mtime` without `span`; `span`, `shares`
+#' or `prd` of the wrong length; `floors` not increasing; a row of
+#' `shares` not summing to 1 (within 0.01); `mix` not a numeric matrix, or
+#' with a period of no case.
 #'
 #' @param recv,disp `NULL`, or the cases received and disposed in each
 #'   period: numbers from 0 to 2^53.
@@ -271,6 +385,32 @@ dktflw <- function(
 #' error and a plain, log or log-log interval, the hazard, and the median,
 #' linear within its band.
 #'
+#' With \eqn{n_j} the cases entering band \eqn{j}, from \eqn{l_j} to
+#' \eqn{u_j}, of width \eqn{h_j}, \eqn{d_j} ending and \eqn{c_j} censored
+#' in it
+#' (Cutler and Ederer 1958):
+#' \deqn{n'_j = n_j - \frac{c_j}{2}, \quad q_j = \frac{d_j}{n'_j}, \quad
+#'   S_j = \prod_{i \le j} (1 - q_i), \quad \widehat{V}(S_j) = S_j^2
+#'   \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \quad \lambda_j =
+#'   \frac{d_j}{h_j (n'_j - d_j / 2)},}{n'_j = n_j - c_j / 2, q_j = d_j /
+#'   n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
+#'   (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),}
+#' with \eqn{q_j} capped at 1 and the hazard `NA` in an open last band.
+#' With \eqn{g_j = \sqrt{\widehat V(S_j)} / S_j}{g_j = se_j / S_j} and
+#' \eqn{z} the normal quantile of the `level`, the intervals are
+#' \eqn{S_j \pm z\, \mathrm{se}_j}{S_j +/- z se_j} (`"plain"`, clipped to
+#' 0 and 1), \eqn{S_j e^{\pm z g_j}}{S_j exp(+/- z g_j)} (`"log"`, capped
+#' at 1) and \eqn{S_j^{\exp(\pm z g_j / \log S_j)}}{S_j^exp(+/- z g_j /
+#' log S_j)} (`"log-log"`, inside 0 and 1); `NA` when \eqn{S_j} is 0 or 1.
+#' The median is \eqn{l_j + h_j (S_{j-1} - 1/2) / (S_{j-1} - S_j)}{l_j +
+#' h_j (S_(j-1) - 1/2) / (S_(j-1) - S_j)} in the first band where
+#' \eqn{S_j \le 1/2}{S_j <= 1/2}. The half-case rule assumes the censored
+#' leave evenly over their band.
+#'
+#' Errors: bands not contiguous, not increasing, open other than the last,
+#' or with no case; `events` or `cens` below 0 or of the wrong length;
+#' `level` outside 0 to 1; an unknown `ci`.
+#'
 #' @param breaks The band edges, increasing (the last may be `Inf`), or
 #'   band labels as [bandx()] reads them (`"0-3"`, `"Over 12"`), contiguous.
 #' @param events The cases ending in each band: numbers from 0.
@@ -321,9 +461,26 @@ lftab <- function(breaks, events, cens = 0, level = 0.95, ci = "log-log") {
 #' each move between consecutive records of the same person, the
 #' stationary distribution of the chain (where the population would settle
 #' if the probabilities held), the share of moves that stay in their
-#' state, and the Theil index of the moves between states (0 when they
-#' spread evenly over the pairs of states, higher when a few pairs carry
-#' them).
+#' state, and the Theil index of the moves between states.
+#'
+#' With \eqn{n_{ab}}{n_ab} the moves from state \eqn{a} to \eqn{b}, the
+#' probabilities are \eqn{p_{ab} = n_{ab} / \sum_c n_{ac}}{p_ab = n_ab /
+#' sum_c n_ac}, and the stationary distribution solves \eqn{\pi P = \pi}{pi
+#' P = pi} with \eqn{\sum_a \pi_a = 1}{sum pi_a = 1} (Kemeny and Snell
+#' 1960). `stay` is \eqn{\sum_a n_{aa} / \sum_{ab} n_{ab}}{sum n_aa / sum
+#' n_ab}. With \eqn{s_{ab}}{s_ab} the share of the moves between states
+#' (\eqn{a \ne b}{a != b}) that go from \eqn{a} to \eqn{b}, and \eqn{q}
+#' the number of such pairs with at least one move,
+#' \deqn{T = \sum_{a \ne b,\ n_{ab} > 0} s_{ab} \log(q\, s_{ab})}{T =
+#'   sum_(a != b, n_ab > 0) s_ab log(q s_ab)}
+#' (Theil 1967): 0 when the moves spread evenly over the pairs that have
+#' any, up to \eqn{\log q}{log q}. Pairs with no move do not count, so
+#' moves all on one pair also give 0; read `theil` with the `count`
+#' matrix. The chain assumes the next state depends on the present one
+#' only.
+#'
+#' Errors: `state`, `id` or `time` of different lengths or missing; more
+#' than 5000 states.
 #'
 #' @param state The state of each record: labels.
 #' @param id The person (or sequence) of each record: labels. Give
