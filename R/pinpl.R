@@ -1,16 +1,23 @@
 #' Points in polygons, and the population the units cover
 #'
-#' Finds the region holding each point (a facility, a station, an
-#' incident) by the even-odd rule, a point on a boundary counting as
-#' inside; a region given as several rings (parts and holes) is one
+#' Says which region (a ward, a patrol zone, a census tract) each point
+#' lies in. Finds the region holding each point (a facility, a station,
+#' an incident) by the even-odd rule (a ray from the point crosses the
+#' region's edges an odd number of times; Shimrat 1962), a point on a
+#' boundary counting as inside; a region given as several rings (parts and holes) is one
 #' region, and a hole is any ring inside another of the same region. A
 #' point outside every region gets `NA`; one inside overlapping regions
 #' takes the first by label and `nreg` says how many hold it. Coordinates
 #' are taken as planar (longitude and latitude work for regions small
 #' enough that their edges are straight in degrees).
 #'
-#' With the regions' populations, the coverage: the population of the
-#' regions holding a unit, and its share of the total. That share is not a
+#' With the regions' populations \eqn{P_r}, the coverage: the population
+#' of the regions holding a unit, and its share of the total,
+#' \deqn{\mathrm{covshr} = \frac{\sum_{r \in U} P_r}{\sum_r P_r},}{covshr
+#' = sum_(r in U) P_r / sum_r P_r,} with \eqn{U} the regions holding at
+#' least one point (`covpop` the numerator, `totpop` the denominator,
+#' `uncpop` their difference; `popshr` is each region's \eqn{P_r / \sum
+#' P}{P_r / sum P}). That share is not a
 #' rate denominator. A region without a unit is not unserved: units serve
 #' catchments, which a location does not state, and a rate built on the
 #' regions that hold units pairs a partial denominator with a whole
@@ -19,6 +26,10 @@
 #' Polygons from a spatial file convert with, for instance,
 #' `sf::st_coordinates()`, whose columns `X`, `Y`, `L1` (ring) and `L2` or
 #' `L3` (feature) become `x`, `y`, `ring` and `id`.
+#'
+#' Errors: `poly` not a data frame of `x`, `y` (or `lon`, `lat`) and
+#' `id`, fewer than three vertices in `poly`, non-finite coordinates,
+#' `pop` not one number from 0 per region.
 #'
 #' @inheritParams kdsurf
 #' @param poly The regions: a data frame with columns `x` and `y` (or `lon`
@@ -70,13 +81,36 @@ print.pinpl <- function(x, ...) {
 #' a target unit that overlap: each source's value is split among its
 #' targets in proportion to `area`, the size of the overlap (its area, or
 #' its population for a population-weighted crosswalk), which assumes the
-#' value spread uniformly over the source. Where each source lies in one
+#' value spread uniformly over the source (areal weighting; Lam 1983):
+#' \deqn{\hat y_t = \sum_s x_s \frac{a_{st}}{\sum_{t'} a_{st'}},}{y_t =
+#' sum_s x_s a_st / sum_t' a_st',} with \eqn{x_s} the value of source
+#' \eqn{s}, \eqn{a_{st}}{a_st} the size of its overlap with target
+#' \eqn{t}, and the inner sum over the targets paired with \eqn{s} (an
+#' even split, \eqn{1 / k_s}{1 / k_s} over its \eqn{k_s} pairs, when
+#' `area` is `NULL` or all its overlaps are 0). Where each source lies in one
 #' target (a boundary version that only merges units) the result is exact
 #' aggregation and `exact` is `TRUE`; splitting a source is an
 #' approximation. A source with no pair is lost (`lost`), and each source's
 #' main target (its largest share) maps an old identifier onto the new
 #' scheme. The concentration of the result across the targets is reported
-#' as the Gini coefficient and the share of the largest `top` targets.
+#' as the Gini coefficient and the share of the largest `top` targets,
+#' \deqn{G = \frac{1}{n}\Big(n + 1 - 2 \frac{\sum_{i=1}^n C_i}{C_n}\Big),
+#' \quad \mathrm{top}_k = \frac{\sum_{i > n - k} y_{(i)}}{C_n},}{
+#' G = (n + 1 - 2 sum_i C_i / C_n) / n,
+#' top_k = (sum of the k largest) / C_n,}
+#' with
+#' \eqn{y_{(1)} \le \dots \le y_{(n)}}{y_(1) <= ... <= y_(n)} the \eqn{n}
+#' targets' values sorted and \eqn{C_i} their running sums; \eqn{G} is 0
+#' when the values are equal and near 1 when one target holds nearly all
+#' (meaningful for non-negative values; 0 when the total is 0).
+#'
+#' The split is a model, not a measurement: crime and people cluster
+#' within units, so a source split by area puts counts where nobody lives.
+#' A population-weighted `area` is usually closer.
+#'
+#' Errors: a non-finite value, no pairs, a pair naming a source not in
+#' `id`, an overlap below 0, `id` missing or with a label twice, `top`
+#' below 1.
 #'
 #' @param x The values of the source units: finite numbers.
 #' @param from,to The overlapping pairs: the source unit (a label in `id`)
