@@ -14,6 +14,19 @@
 #' is positive (1 for the judge whose decision is more often 1); with a
 #' negative one the complier share is negative and `ceff` is `NA`.
 #'
+#' In symbols, with \eqn{\bar y_z} and \eqn{\bar d_z} the (weighted) mean
+#' outcome and decision of the cases of judge \eqn{z},
+#' \deqn{\mathrm{fs} = \bar d_1 - \bar d_0, \quad \mathrm{itt} = \bar
+#' y_1 - \bar y_0, \quad \mathrm{wald} = \frac{\mathrm{itt}}{\mathrm{fs}},
+#' \quad \mathrm{ceff}(s, e) = \frac{\mathrm{wald} \cdot \mathrm{fs} + s
+#' e}{\mathrm{fs} + s},}{fs = d1 - d0, itt = y1 - y0, wald = itt / fs,
+#' ceff(s, e) = (wald fs + s e) / (fs + s),}
+#' with complier share \eqn{\mathrm{fs} + s}{fs + s}; without defiers the
+#' always-takers are \eqn{\bar d_0}{d0} and the never-takers \eqn{1 -
+#' \bar d_1}{1 - d1}. The ratio is causal only if assignment to judges is
+#' as good as random and the judge affects the outcome only through the
+#' decision (exclusion); neither is tested here.
+#'
 #' Given the decisions and outcomes of a whole population under both
 #' judges (`z = NULL`, `d` and `y` two columns each), the exact
 #' decomposition: the shares and mean effects of compliers, defiers,
@@ -38,6 +51,7 @@
 #'   `defier`); and `sens` (observed: `dsh`, `deff`, `cshare` the complier
 #'   share, `ceff` their effect) or `effects` (population: the mean effect
 #'   of each type, `NA` for an empty one).
+#' @seealso [jmono()] to check monotonicity across judges.
 #' @references
 #'   Imbens, G. W. and Angrist, J. D. (1994). Identification and
 #'   estimation of local average treatment effects. *Econometrica*, 62(2),
@@ -66,9 +80,12 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #' * With outcomes `y` in `[lo, hi]`: if judges are nested (a stricter
 #'   judge detains everyone a more lenient one detains), the outcome means
 #'   of two judges differ by at most `(hi - lo)` times the difference in
-#'   their rates. Every pair is checked; a violation refutes the nesting
-#'   of that pair. The ratio `late` is the effect on the marginal cases
-#'   between them.
+#'   their rates: \eqn{|\bar y_j - \bar y_k| \le (hi - lo)\,|\bar d_j -
+#'   \bar d_k|}{|y_j - y_k| <= (hi - lo) |d_j - d_k|}. Every pair is
+#'   checked; a violation refutes the nesting of that pair. The ratio
+#'   `late`, \eqn{(\bar y_j - \bar y_k) / (\bar d_j - \bar d_k)}{(y_j -
+#'   y_k) / (d_j - d_k)}, is the effect on the marginal cases between
+#'   them.
 #' * With groups of cases `grp`: nested judges are ordered the same way in
 #'   every group. For each pair of judges with at least `minn` cases in a
 #'   group, the stricter judge overall should not be more lenient there;
