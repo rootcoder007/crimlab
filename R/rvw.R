@@ -30,6 +30,10 @@
 #'   External Decision Makers Ensure that "An Inmate's Confinement in a
 #'   Structured Intervention Unit Is to End as Soon as Possible"?*
 #'   Schulich School of Law, Dalhousie University, 10 May 2021.
+#'
+#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#'   fiducial limits illustrated in the case of the binomial.
+#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 #' @examples
 #' days <- c(12, 40, 75, 90, 130, 150, 64, 20)
 #' first <- c(NA, 31, 48, NA, 61, NA, 33, NA)
@@ -173,6 +177,21 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
 #' they are not, a difference may be one of the cases and not of the
 #' decision makers ([jdgiv()] and [jmono()] treat that question).
 #'
+#' The test is Pearson's chi-square on the table of decisions by decision
+#' maker: with \eqn{n_j} the cases of decision maker \eqn{j}, \eqn{k_j}
+#' those decided `out`, \eqn{m} the decision makers and
+#' \eqn{\hat p = \sum_j k_j / \sum_j n_j}{p = sum k / sum n},
+#' \deqn{X^2 = \sum_j \left[\frac{(k_j - n_j \hat p)^2}{n_j \hat p} +
+#'   \frac{(n_j - k_j - n_j (1 - \hat p))^2}{n_j (1 - \hat p)}\right]}{X^2 =
+#'   sum_j [(k_j - n_j p)^2 / (n_j p) + (n_j - k_j - n_j (1 - p))^2 / (n_j
+#'   (1 - p))]}
+#' on \eqn{m - 1} degrees of freedom, with no continuity correction (`NA`
+#' when \eqn{m < 2} or \eqn{\hat p}{p} is 0 or 1). `low` counts the
+#' expected counts under 5, where the chi-square approximation is poor. The
+#' rates carry Clopper-Pearson intervals. A small p-value says the rates
+#' differ by more than chance would make them if the cases were shared at
+#' random; it is not a finding that any one decision maker decides wrongly.
+#'
 #' @param dec The decision in each case: labels.
 #' @param dm The decision maker of each case: labels.
 #' @param out The decision whose rate is compared: one of the labels of
@@ -191,6 +210,17 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
 #'   External Decision Makers Ensure that "An Inmate's Confinement in a
 #'   Structured Intervention Unit Is to End as Soon as Possible"?*
 #'   Schulich School of Law, Dalhousie University, 10 May 2021.
+#'
+#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#'   fiducial limits illustrated in the case of the binomial.
+#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+#'
+#'   Pearson, K. (1900). On the criterion that a given system of deviations
+#'   from the probable in the case of a correlated system of variables is
+#'   such that it can be reasonably supposed to have arisen from random
+#'   sampling. *The London, Edinburgh, and Dublin Philosophical Magazine
+#'   and Journal of Science*, 50(302), 157-175.
+#'   \doi{10.1080/14786440009463897}
 #' @examples
 #' dm <- rep(c("a", "b", "c", "d"), c(30, 28, 25, 4))
 #' dec <- rep(c("remain", "remove", "remain", "remove", "remain", "remove",
