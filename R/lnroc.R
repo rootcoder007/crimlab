@@ -16,6 +16,21 @@
 #' target-absent lineup then counts, divided by `size` (the rate at which
 #' an innocent suspect would be picked in a fair lineup).
 #'
+#' With \eqn{N_{TP}}{N_TP} and \eqn{N_{TA}}{N_TA} the target-present and
+#' target-absent lineups of a procedure, \eqn{S_{TP}(c)}{S_TP(c)} the
+#' suspect identifications at confidence \eqn{c} or above in the first and
+#' \eqn{S_{TA}(c)}{S_TA(c)} those of the innocent suspect in the second (or
+#' every identification over `size`), \deqn{\mathrm{hr}(c) =
+#' \frac{S_{TP}(c)}{N_{TP}}, \quad \mathrm{far}(c) =
+#' \frac{S_{TA}(c)}{N_{TA}}, \quad \mathrm{dr}(c) =
+#' \frac{\mathrm{hr}(c)}{\mathrm{far}(c)},}{
+#' hr(c) = S_TP(c) / N_TP, far(c) = S_TA(c) / N_TA, dr(c) = hr(c) / far(c),}
+#' and with the points
+#' \eqn{(f_0, h_0) = (0, 0), (f_1, h_1), \dots}{(f_0, h_0) = (0, 0), (f_1,
+#' h_1), ...} in order of falling cut, cut at \eqn{F} = `far`,
+#' \deqn{\mathrm{pauc} = \sum_r \tfrac12 (f_r - f_{r-1}) (h_r +
+#' h_{r-1}).}{pauc = sum_r (f_r - f_(r-1)) (h_r + h_(r-1)) / 2.}
+#'
 #' * `roc`: the hit rate `hr`, false alarm rate `far` and diagnosticity
 #'   ratio `dr = hr / far` at each cut.
 #' * `pauc`: the partial area under the curve from a false alarm rate of 0
@@ -36,8 +51,15 @@
 #'   3 are: with `size`, `size * pauc` is on their scale.
 #' * `cac`: the confidence-accuracy characteristic (Mickes 2015): at each
 #'   confidence level alone, the share of suspect identifications that are
-#'   correct, `hr / (hr + far)` of that level, which assumes guilty and
-#'   innocent suspects equally common.
+#'   correct, \eqn{\mathrm{acc} = h_c / (h_c + f_c)}{acc = h_c / (h_c +
+#'   f_c)}, with \eqn{h_c} and \eqn{f_c} the hit and false alarm rates of
+#'   that level alone, which assumes guilty and innocent suspects equally
+#'   common.
+#'
+#' The curves compare procedures over many witnesses; they do not say
+#' whether one witness's identification is correct, and the accuracy of
+#' a confidence level depends on how often the police put an innocent
+#' suspect in a lineup, which the data do not show.
 #'
 #' The ROC points and the partial areas reproduce the rates of Table 3 of
 #' Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
@@ -131,23 +153,31 @@ print.lnroc <- function(x, ...) {
 #'
 #' * `psusp`, the share of the `n` who picked the suspect, and `pbin`, the
 #'   binomial chance of that many or more among the `m` if each member were
-#'   picked with chance `1 / k` (a small `pbin` is bias against the
-#'   suspect);
+#'   picked with chance `1 / k`, \eqn{\Pr(X \ge o_s)}{Pr(X >= o_s)} for
+#'   \eqn{X} binomial with size \eqn{m} and chance \eqn{1/k}, \eqn{o_s}
+#'   the suspect's choices (a small `pbin` is bias against the suspect);
 #' * `fsize`, the functional size of Wells, Leippe and Ostrom (1979), `n`
 #'   over the number who picked the suspect (`k` for a fair lineup);
-#' * `esize`, the effective size of Malpass (1981), `ka - sum |o_i - ea| /
-#'   (2 ea)`: the members nobody chose (null foils) are left out, `ka` is
+#' * `esize`, the effective size of Malpass (1981), \eqn{k_a - \sum_i |o_i
+#'   - e_a| / (2 e_a)}{ka - sum |o_i - ea| / (2 ea)}: the members nobody
+#'   chose (null foils) are left out, `ka` is
 #'   the number of members chosen at least once, `ea = m / ka`, and the sum
 #'   runs over those `ka` members; it reduces the size by how far members
 #'   are chosen below chance. `esizeb` is the same without the adjustment
 #'   (`k` and `e = m / k`, the sum over all members), the form Tredoux
 #'   (1996, Chapter 6, equation 5; 1999, p. S13) prefers because a member
 #'   can go unchosen by chance;
-#' * `etr`, the effective size `E' = 1 / (1 - I) = 1 / sum p_i^2` of
-#'   Tredoux (1998), `p_i = o_i / m`, with its interval: the large-sample
-#'   interval of `I = 1 - sum p_i^2`, whose variance is `4 (sum p^3 - (sum
-#'   p^2)^2) / m` (Agresti and Agresti 1978), with both ends taken to `1 /
-#'   (1 - I)` (Tredoux 1996, Chapter 6, equations 8, 9 and 11). `etrhi` is
+#' * `etr`, the effective size of Tredoux (1998), with \eqn{p_i = o_i /
+#'   m}, \deqn{E' = \frac{1}{1 - I} = \frac{1}{\sum_i p_i^2}, \quad
+#'   \widehat{\mathrm{Var}}(I) = \frac{4}{m}\Big[\sum_i p_i^3 - \Big(\sum_i
+#'   p_i^2\Big)^2\Big],}{
+#'   E' = 1 / (1 - I) = 1 / sum_i p_i^2,
+#'   Var(I) = 4 (sum_i p_i^3 - (sum_i p_i^2)^2) / m,}
+#'   with its interval: the
+#'   large-sample interval \eqn{I \pm z \sqrt{\mathrm{Var}(I)}}{I +/- z
+#'   sqrt(Var(I))} (Agresti and Agresti 1978), \eqn{z} the normal quantile
+#'   at `level`, with both ends taken to \eqn{1 / (1 - I)} (Tredoux 1996,
+#'   Chapter 6, equations 8, 9 and 11). `etrhi` is
 #'   `Inf` when the upper end of `I` reaches 1.
 #'
 #' The tests reproduce Tables 4.1 (p. 67), 4.2 (p. 70) and 6.6 (p. 144) of
@@ -156,6 +186,10 @@ print.lnroc <- function(x, ...) {
 #' of Table 4.2 (1, 0, 12, 12, 0, 11) has an adjusted effective size of
 #' 3.11, printed 3.17 (the unadjusted value), and the lower end of `E'` in
 #' Table 6.6 is 1 / (1 - 0.7015) = 3.350, printed 3.503.
+#'
+#' The measures describe how the lineup looks to people who know only
+#' the description; a fair score does not show that an identification by
+#' the real witness is correct.
 #'
 #' @param choice The lineup position each mock witness picked: whole
 #'   numbers from 0, 0 for a mock witness who chose no one; one member at
@@ -174,8 +208,9 @@ print.lnroc <- function(x, ...) {
 #'   \doi{10.1007/BF01044945}
 #'
 #'   Tredoux, C. G. (1996). *Evaluating the Fairness of Identification
-#'   Parades with Measures of Facial Similarity*. PhD thesis, University of
-#'   Cape Town.
+#'   Parades with Measures of Facial Similarity*. PhD thesis, Department of
+#'   Psychology, University of Cape Town.
+#'   \url{http://hdl.handle.net/11427/21840}
 #'
 #'   Tredoux, C. G. (1998). Statistical inference on measures of lineup
 #'   fairness. *Law and Human Behavior*, 22(2), 217-237.
