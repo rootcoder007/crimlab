@@ -69,6 +69,15 @@ test_that("xpimp() refuses bad input in words", {
           "nfold, fold, disc, alpha, nlam, nfin, ntree, mtry, seed."))
   e(xpimp(x, "glm", NULL),
     "xpimp: `y` must be given to fit the learners named in `f`.")
+  # the learners are refused under the name `f`, not suplrn()'s `lrns`
+  e(xpimp(x, "zzz", y), paste("xpimp: `f` must be one of \"glm\",",
+                              "\"lasso\", \"ridge\", \"enet\", \"forest\"."))
+  e(xpimp(x, c("glm", "glm"), y), "xpimp: `f` names \"glm\" twice.")
+  e(xpimp(x, rep("glm", 6), y),
+    "xpimp: `f` must name from one to five learners.")
+  e(xpale(x, "zzz", "a", y),
+    paste("xpale: `f` must be one of \"glm\", \"lasso\", \"ridge\",",
+          "\"enet\", \"forest\"."))
   e(xpimp(x, f, 1:4), "xpimp: `y` must have one value per row of `x`, 5.")
   e(xpimp(x, f, y, nrep = 0), "xpimp: `nrep` must be at least 1.")
   e(xpimp(x, f, y, loss = "l2"),

@@ -74,6 +74,10 @@ cramerv <- function(tbl, biascor = TRUE, level = 0.95) {
       )
     )
   }
+  # checked here: ctabx() would name the table `row`
+  if (!all(is.finite(tbl)) || any(tbl < 0)) {
+    .ckstop(fn, "`tbl` must hold counts: finite numbers from 0")
+  }
   x <- .clas(fn, ctabx(tbl, level = level))
   s <- x[["stat"]]
   e <- x[["expd"]]

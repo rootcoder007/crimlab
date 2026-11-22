@@ -351,10 +351,12 @@ bool mrg(Ctx &c, const Labs &L, Val &out, bool &failed) {
   double tol = 0;
   if (c.has("tol")) tol = val1(c["tol"]);
   if (!std::isfinite(tol) || tol < 0) return c.fail("`tol` must be one number from 0.");
-  const Val &p = c[c.has("pub") ? "pub" : "soucnts"];
+  // xfrvrf() names the published counts `soucnts`
+  const char *pn = c.has("pub") ? "pub" : "soucnts";
+  const Val &p = c[pn];
   bool ok = p.t == Val::OBJ && !p.a.empty() && isnum(p);
   for (std::size_t i = 0; ok && i < p.k.size(); ++i) ok = !p.k[i].empty() && p.a[i].t == Val::NUM;
-  if (!ok) return c.fail("`pub` must be a named numeric vector.");
+  if (!ok) return c.fail("`%s` must be a named numeric vector.", pn);
   const std::vector<std::string> &labs = p.k;
   const std::size_t k = labs.size();
   std::vector<double> obs(k, 0), pub(k);

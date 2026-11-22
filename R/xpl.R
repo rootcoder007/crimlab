@@ -393,6 +393,25 @@ print.xpshap <- function(x, ...) {
 .xpset <- c("fam", "nfold", "fold", "disc", "alpha", "nlam", "nfin", "ntree",
             "mtry", "seed")
 
+#' The learners named in `f` checked as suplrn() checks `lrns`, in its
+#' order, under the name `f`.
+#' @noRd
+.xplrn <- function(f, fn) {
+  lch <- c("glm", "lasso", "ridge", "enet", "forest")
+  if (length(f) > 5L) {
+    .ckstop(fn, "`f` must name from one to five learners")
+  }
+  for (j in seq_along(f)) {
+    if (!f[[j]] %in% lch) {
+      .ckstop(fn, "`f` must be one of %s",
+              paste0("\"", lch, "\"", collapse = ", "))
+    }
+    if (f[[j]] %in% f[seq_len(j - 1L)]) {
+      .ckstop(fn, "`f` names \"%s\" twice", f[[j]])
+    }
+  }
+}
+
 #' The checks the explanation functions share: x a numeric matrix, finite,
 #' its column names (x1, x2, ... where it has none); f a function or the
 #' names of learners; lctl their settings; y given for learners.
@@ -414,6 +433,7 @@ print.xpshap <- function(x, ...) {
   if (!is.function(f) && !lrn) {
     .ckstop(fn, "`f` must be a function or the names of learners of suplrn()")
   }
+  if (lrn) .xplrn(f, fn)
   k <- names(lctl)
   if (!is.list(lctl) || is.data.frame(lctl) ||
         (length(lctl) && (is.null(k) || !all(k %in% .xpset) ||
