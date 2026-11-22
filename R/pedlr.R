@@ -38,6 +38,41 @@
 #' that of [kinidx()] and [patidx()]; mutation turns an inconsistent
 #' marker from a ratio of 0 into a small positive one.
 #'
+#' In symbols, at marker \eqn{m} the likelihood of the profiles \eqn{G_m}
+#' under a tree is \deqn{L_m = \sum \prod_{f} p_{a_f} p_{b_f} \prod_{c}
+#' \prod_{s \in \{F, M\}} \tfrac12 \big(M^{(s)}_{u_s x_{cs}} + M^{(s)}_{w_s
+#' x_{cs}}\big),}{L_m = sum prod_f p_(a_f) p_(b_f) prod_c prod_(s in F, M)
+#' (M_s[u_s, x_cs] + M_s[w_s, x_cs]) / 2,} the sum over the alleles of
+#' the untyped people (and the phases of the typed), with \eqn{a_f, b_f}
+#' the two alleles of founder \eqn{f}, \eqn{p} the frequencies, and for
+#' each child \eqn{c} and parent \eqn{s} (father or mother) with alleles
+#' \eqn{u_s, w_s}, \eqn{x_{cs}}{x_cs} the allele the child received from
+#' that parent and \eqn{M^{(s)}}{M_s} that parent's mutation matrix. The
+#' matrices are \deqn{M_{ii} = 1 - r, \quad M_{ij} = \frac{r}{K - 1}
+#' \;(\texttt{"equal"}), \quad M_{ij} = r \frac{\rho^{|i - j|}}{\sum_{k \ne
+#' i} \rho^{|i - k|}} \;(\texttt{"step"}),}{M_ii = 1 - r, M_ij = r / (K -
+#' 1) ("equal"), M_ij = r range^|i - j| / sum_(k != i) range^|i - k|
+#' ("step"),} with \eqn{r} the parent's `rate`, \eqn{K} the alleles at
+#' the marker (with the one added for the rest under `"equal"`),
+#' \eqn{|i - j|} the difference of the repeat numbers of alleles \eqn{i}
+#' and \eqn{j}, and \eqn{\rho}{range} `range`; `"none"` is the identity. The ratio is \deqn{\mathrm{LR} =
+#' \prod_m \frac{L_m(\mathtt{ped})}{L_m(\mathtt{alt})},}{LR = prod_m
+#' L_m(ped) / L_m(alt),} above 1 when the profiles favour `ped`.
+#'
+#' The ratio weighs the profiles under two stated trees and frequencies;
+#' it is not the probability that a tree is true, which needs prior odds
+#' (see [lrpost()]). Wrong frequencies (a population other than the
+#' family's), relatives left out of `alt`, or a lab error can move it
+#' far, so report it with the assumptions it rests on.
+#'
+#' Errors: a tree that is not a valid pedigree (one parent missing, a
+#' parent not in the table, a person both father and mother, a cycle), a
+#' typed person not in `ped`, an allele or a locus of `geno` not in
+#' `freq`, frequencies out of range or summing above 1 (or not to 1
+#' under `"step"`), non-numeric allele labels under `"step"`, `rate` not
+#' one or two numbers from 0 to 1, `range` not strictly between 0 and 1,
+#' a marker too large for exact computation, nobody typed.
+#'
 #' @param ped The first tree: a data frame with columns `id`, `fid` and
 #'   `mid` (the person, the father, the mother), one row per person; a
 #'   founder has both parents missing, `""` or `0`. A parent must be a
@@ -77,6 +112,8 @@
 #'   Simonsson, I. and Mostad, P. (2016). Stationary mutation models.
 #'   *Forensic Science International: Genetics*, 23, 217-225.
 #'   \doi{10.1016/j.fsigen.2016.04.005}
+#' @seealso [kinidx()] and [patidx()] for single relationships, [lrpost()]
+#'   to combine a ratio with prior odds.
 #' @examples
 #' # is AF the father of C? The mother M is typed too.
 #' trio <- data.frame(id = c("AF", "M", "C"), fid = c(NA, NA, "AF"),
