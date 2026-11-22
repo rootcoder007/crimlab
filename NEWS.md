@@ -94,6 +94,17 @@
   the last period less the first over `lag`; with consecutive periods the
   rate is unchanged. Periods that are not numbers have no span, and their
   values are still taken as consecutive, as the help says.
+* Large files and poor connections. Every download (`odtab()`,
+  `srcget()`, `ovrget()` and the functions built on them) tries a request
+  again after a timeout, a lost connection or a busy server (429, 5xx),
+  with pauses that double up to a minute and the server's Retry-After;
+  a refusal (403, 404, 410) is not asked again. A file of more than one
+  chunk (8 MiB) from a server that serves byte ranges comes in chunks,
+  four at a time, each checked for its length; a download that stops is
+  continued by calling the function again, also in a later session, and
+  started over only when the server has a new version of the file. Base
+  R only: the options `crimlab.dl.chunk`, `crimlab.dl.pool`,
+  `crimlab.dl.retries` and `crimlab.dl.wait` change it (see `?odtab`).
 * Rules a table must satisfy. `valrules()` runs a list of rules on a data
   frame and returns the ones that failed, with the rows that broke them.
   The ready-made rules cover the usual checks: a value in a set
