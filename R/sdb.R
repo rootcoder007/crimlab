@@ -1,21 +1,45 @@
 #' Hot-spot dynamics: the Short-D'Orsogna-Brantingham model
 #'
 #' Simulates the model of residential burglary of Short et al. (2008) on
-#' an `n` by `n` grid of houses that wraps at its edges. Each site has an
-#' attractiveness `a0 + b`; `b` rises by `theta` with every burglary
-#' there, spreads to the four neighbours at rate `eta` and decays at rate
-#' `omega`, so that burglaries draw further burglaries (repeat and
-#' near-repeat victimisation). In the `"agent"` model offenders
-#' (`rho`, whole numbers per site) burgle with probability
-#' \eqn{1 - e^{-(a_0 + b) dt}} and leave, or else move to a neighbouring
-#' site chosen in proportion to its attractiveness; new offenders arrive
-#' at `gam` per site per unit time. In the `"pde"` model the densities
-#' follow the continuum limit, \eqn{b_t = (\eta D / z) \Delta b - \omega
-#' b + \epsilon D \rho A} and \eqn{\rho_t = (D / z)(\Delta \rho - 2 \nabla
-#' \cdot (\rho \nabla A / A)) - \rho A + \gamma} with \eqn{A = a_0 + b},
-#' by explicit Euler steps on a grid of spacing `dx`; `sup` marks sites
-#' where policing suppresses crime (no burglaries there). The step must
-#' satisfy `dt <= z dx^2 / (4 dif max(1, eta))`.
+#' an `n` by `n` grid of houses that wraps at its edges, so that
+#' burglaries draw further burglaries (repeat and near-repeat
+#' victimisation). Each site \eqn{s} has an attractiveness \eqn{A_s = a_0
+#' + B_s}{A_s = a0 + B_s}, with \eqn{B_s} the dynamic part `b`.
+#'
+#' In the `"agent"` model each offender at \eqn{s} (`rho`, whole numbers
+#' per site) burgles with probability \eqn{1 - e^{-A_s \delta t}}{1 -
+#' exp(-A_s dt)} and leaves, or else moves to one of the four neighbours
+#' \eqn{s'} with probability \eqn{A_{s'} / \sum_{s'' \sim s}
+#' A_{s''}}{A_s' / sum of the neighbours' A}. Then, with \eqn{E_s} the
+#' burglaries at \eqn{s} in the step,
+#' \deqn{B_s \leftarrow \Big\{(1 - \eta) B_s + \frac{\eta}{4} \sum_{s' \sim
+#'   s} B_{s'}\Big\} (1 - \omega\, \delta t) + \theta E_s,}{B_s <- ((1 - eta)
+#'   B_s + eta / 4 sum of the neighbours' B) (1 - omega dt) + theta E_s,}
+#' and new offenders arrive at each site as a Poisson count of mean
+#' \eqn{\gamma\, \delta t}{gam dt}.
+#'
+#' In the `"pde"` model the densities follow the continuum limit
+#' \deqn{\partial_t B = \frac{\eta D}{z} \Delta B - \omega B + \epsilon D
+#'   \rho A, \qquad \partial_t \rho = \frac{D}{z} \Big\{\Delta \rho - 2
+#'   \nabla \cdot \Big(\frac{\rho}{A} \nabla A\Big)\Big\} - \rho A +
+#'   \gamma,}{dB/dt = (eta D / z) Lap(B) - omega B + eps D rho A, drho/dt =
+#'   (D / z)(Lap(rho) - 2 div(rho grad(A) / A)) - rho A + gam,}
+#' with \eqn{D} = `dif`, \eqn{\epsilon}{eps} = `eps`, \eqn{\Delta}{Lap} the
+#' five-point Laplacian on a grid of spacing `dx` and explicit Euler steps;
+#' `sup` marks sites where policing suppresses crime (the crime rate
+#' \eqn{\rho A}{rho A} is 0 there). The step must satisfy
+#' \eqn{\delta t \le z\, \delta x^2 / (4 D \max(1, \eta))}{dt <= z dx^2 / (4
+#' dif max(1, eta))}. `tot` is the burglaries at each site (`"agent"`) or
+#' \eqn{\sum_t \rho A\, \delta t}{sum of rho A dt} (`"pde"`).
+#'
+#' The model is a stylised mechanism for how hot spots form; its constants
+#' are not estimated from data, and a simulated hot spot is not a
+#' forecast for a real place.
+#'
+#' Errors: constants outside the ranges below, or \eqn{\omega\, \delta t
+#' > 1}{omega dt > 1}; `b`, `rho` or `sup` not `n` by `n`, or below 0;
+#' for `"pde"`, a step too large for the bound above, or a field that goes
+#' below 0 during the run (take a smaller `dt`).
 #'
 #' Started at the uniform steady state [sdbthr()] gives, the `"pde"`
 #' model stays there; started near it, a mode grows or dies at the rate
@@ -104,15 +128,29 @@ print.sdbsim <- function(x, ...) {
 #' Hot-spot threshold of the Short-D'Orsogna-Brantingham model
 #'
 #' The continuum model of [sdbsim()] has one uniform steady state,
-#' \eqn{\bar b = \epsilon D \gamma / \omega}, \eqn{\bar A = a_0 + \bar b},
-#' \eqn{\bar\rho = \gamma / \bar A}. Linearised about it, a disturbance of
-#' wavenumber-squared \eqn{k} evolves by a 2 by 2 matrix whose trace is
-#' negative at every \eqn{k} and whose determinant is \eqn{P k^2 - Q k +
-#' R}, \eqn{R = \omega \bar A > 0}: a mode grows exactly when the
-#' determinant is negative. So hot spots form when \eqn{Q > 0}, that is
-#' \eqn{3 \epsilon D \bar\rho > \omega + \eta \bar A} (repeat
-#' victimisation outweighs decay and spreading), and \eqn{Q^2 > 4 P R};
-#' the fastest-growing mode is near \eqn{k^* = Q / (2 P)}. Without
+#' \deqn{\bar B = \frac{\epsilon D \gamma}{\omega}, \qquad \bar A = a_0 +
+#'   \bar B, \qquad \bar\rho = \frac{\gamma}{\bar A}.}{Bbar = eps D gam /
+#'   omega, Abar = a0 + Bbar, rhobar = gam / Abar.}
+#' Linearised about it, a disturbance of wavenumber-squared \eqn{k} evolves
+#' by the 2 by 2 matrix
+#' \deqn{M(k) = \begin{pmatrix} -\omega + \epsilon D \bar\rho - \frac{\eta
+#'   D}{z} k & \epsilon D \bar A \\ -\bar\rho + \frac{2 D \bar\rho}{z \bar A}
+#'   k & -\bar A - \frac{D}{z} k \end{pmatrix},}{M(k) = [-omega + eps D
+#'   rhobar - eta D k / z, eps D Abar; -rhobar + 2 D rhobar k / (z Abar),
+#'   -Abar - D k / z],}
+#' whose trace is negative at every \eqn{k} and whose determinant is
+#' \eqn{P k^2 - Q k + R}{P k^2 - Q k + R}, with
+#' \deqn{P = \frac{\eta D^2}{z^2}, \qquad Q = \frac{D}{z} (3 \epsilon D
+#'   \bar\rho - \omega - \eta \bar A), \qquad R = \omega \bar A > 0:}{P = eta
+#'   D^2 / z^2, Q = (D / z)(3 eps D rhobar - omega - eta Abar), R = omega
+#'   Abar > 0:}
+#' a mode grows exactly when the determinant is negative. So hot spots
+#' form when \eqn{Q > 0}, that is \eqn{3 \epsilon D \bar\rho > \omega +
+#' \eta \bar A}{3 eps D rhobar > omega + eta Abar} (repeat victimisation
+#' outweighs decay and spreading), and \eqn{Q^2 > 4 P R}{Q^2 > 4 P R} (or
+#' \eqn{Q > 0} alone when \eqn{\eta = 0}{eta = 0}); the fastest-growing
+#' mode is near \eqn{k^* = Q / (2 P)}{k* = Q / (2 P)}. `growth` is the
+#' larger real part of the eigenvalues of \eqn{M(k)}. Without
 #' reinforcement (`eps = 0`) the uniform state is stable at every
 #' wavelength (`proof("sdbthr")`). `z` places the lattice's neighbour
 #' count on both diffusion terms, as [sdbsim()] does (`z = 1` is the
@@ -125,8 +163,9 @@ print.sdbsim <- function(x, ...) {
 #'   tabulate the trace, the determinant and the growth rate.
 #' @return An object of class `sdbthr`, a list: `steady` (`b`, `a`,
 #'   `rho`); `p`, `q`, `r`, the determinant's coefficients; `thr`, the two
-#'   sides of the threshold (`lhs` \eqn{3 \epsilon D \bar\rho}, `rhs`
-#'   \eqn{\omega + \eta \bar A}); `unstable`; `kcrit`, `detcrit`,
+#'   sides of the threshold (`lhs` \eqn{3 \epsilon D \bar\rho}{3 eps D
+#'   rhobar}, `rhs` \eqn{\omega + \eta \bar A}{omega + eta Abar});
+#'   `unstable`; `kcrit`, `detcrit`,
 #'   `grcrit`, the critical mode, its determinant and growth rate (`NA`
 #'   unless `p` and `q` are positive); and `disp`, `NULL` or a data frame
 #'   (`k`, `trace`, `det`, `growth`).
