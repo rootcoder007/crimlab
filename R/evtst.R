@@ -6,15 +6,23 @@
 #' of parallel trends), and the raw mean outcome of each adoption cohort
 #' around its adoption.
 #'
-#' With `G_i` the period unit `i` is first treated and `k = t - G_i`, the
-#' model is `y_it = sum_k g_k 1(t - G_i =` `k) + adj_it'th + a_i + m_t +` `e_it`
-#' for `k` from `-leads` to `lags` but `ref`, the period left out (the one
+#' With \eqn{G_i} the period unit \eqn{i} is first treated, the model is
+#' \deqn{y_{it} = \sum_{k \ne r} \gamma_k 1(t - G_i = k) + x_{it}^\top
+#'   \theta + \alpha_i + \mu_t + \varepsilon_{it}}{y_it = sum_(k != r)
+#'   g_k 1(t - G_i = k) + x_it' theta + a_i + m_t + e_it}
+#' for \eqn{k} from `-leads` to `lags`, with \eqn{x_{it}}{x_it} the
+#' columns of `adj`, \eqn{\alpha_i}{a_i} and \eqn{\mu_t}{m_t} the unit
+#' and period effects, and \eqn{r} = `ref` the period left out (the one
 #' before adoption by default). Times beyond the window are binned into its
 #' ends (`bin = TRUE`) or their rows dropped. Units never treated have every
 #' indicator 0. The variance, the clusters and the degrees of freedom are
-#' those of [didfe()]. The pre-trend test is the Wald statistic `W =
-#' g_pre' V_pre^-1 g_pre` over the leads, reported as `F = W / q` on `q` and
-#' `G - 1` degrees of freedom.
+#' those of [didfe()]. The pre-trend test is the Wald statistic
+#' \eqn{W = \hat\gamma_{pre}^\top V_{pre}^{-1} \hat\gamma_{pre}}{W =
+#' g_pre' V_pre^-1 g_pre} over the \eqn{q} leads estimated, reported as
+#' \eqn{F = W / q} on \eqn{q} and \eqn{G - 1} degrees of freedom,
+#' \eqn{G} the clusters. A large p-value is weak comfort: a test of few
+#' leads with wide intervals passes trends that would bias the effects
+#' (Freyaldenhoven, Hansen and Shapiro 2019).
 #'
 #' With staggered adoption and effects that change over time, the lead and
 #' lag coefficients can mix in effects from other periods (Sun and Abraham
@@ -29,11 +37,14 @@
 #' With `mbar`, the effects are bounded when the trend after adoption may
 #' depart from parallel by up to `mbar` times the largest departure seen
 #' before it (the relative magnitudes of Rambachan and Roth 2023): with
-#' `D` the largest change between consecutive pre-period coefficients (the
-#' reference at 0), the bias at event time `e >= 0` is at most `(e + 1)
-#' mbar D`, so the identified set of the target (the mean effect after
-#' adoption, or the event time `target`) is its estimate `+-` the mean of
-#' `(e + 1)` times `mbar D` (`lob`, `upb`). The interval (`lo`, `hi`) draws
+#' \eqn{D = \max_k |\gamma_{k+1} - \gamma_k|}{D = max_k |g_(k+1) - g_k|}
+#' over the pre-period coefficients (the reference at 0), the bias at event
+#' time \eqn{e \ge 0}{e >= 0} is at most \eqn{(e + 1) \bar M D}{(e + 1)
+#' mbar D}, \eqn{\bar M}{mbar} = `mbar`, so the identified set of the
+#' target (the mean effect after adoption, or the event time `target`) is
+#' its estimate \eqn{\pm}{+-} the mean over its event times of
+#' \eqn{(e + 1) \bar M D}{(e + 1) mbar D} (`lob`, `upb`). The interval
+#' (`lo`, `hi`) draws
 #' the coefficients `draws` times from their normal distribution with the
 #' cluster-robust covariance, computes the bounds for each, and takes the
 #' `(1 - level) / 2` quantile of the lower and the `(1 + level) / 2`
@@ -42,6 +53,15 @@
 #' hybrid intervals of Rambachan and Roth are shorter. `brk` is the
 #' smallest `mbar` (by bisection, up to 10; `Inf` beyond) whose interval
 #' holds 0.
+#'
+#' Errors: `leads` not a whole number from 1, `lags` from 0, or the two
+#' adding to more than the rows; `ref` outside `-leads` to `lags`; `time`
+#' not whole numbers; no unit ever treated; an event time in the window
+#' with no row; `ma` not a whole number from 1; `draws` not a whole
+#' number from 100 to \eqn{2^{26}}{2^26}; `mbar` without a lead besides
+#' the reference; `target` not an estimated event time from 0; `level`
+#' not between 0 and 1; and the errors of [didfe()] for `y`, `unit`,
+#' `adj`, `clus` and `w`.
 #'
 #' @inheritParams didfe
 #' @param time The period of each row: whole numbers (a year, a month
@@ -83,6 +103,11 @@
 #'   Freyaldenhoven, S., Hansen, C. and Shapiro, J. M. (2019). Pre-event
 #'   trends in the panel event-study design. *American Economic Review*,
 #'   109(9), 3307-3338. \doi{10.1257/aer.20180609}
+#'
+#'   Rambachan, A. and Roth, J. (2023). A more credible approach to
+#'   parallel trends. *The Review of Economic Studies*, 90(5), 2555-2591.
+#'   \doi{10.1093/restud/rdad018}
+#' @seealso [didfe()] for the variance, [stgdid()] for staggered adoption.
 #' @examples
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
