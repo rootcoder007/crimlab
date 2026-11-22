@@ -21,6 +21,33 @@
 #' 'gologit2' uses to choose the parallel ones), and `lr` is the
 #' likelihood-ratio test of the fit against the proportional-odds model.
 #'
+#' In symbols, with \eqn{F(u) = 1 / (1 + e^{-u})}{F(u) = 1 / (1 +
+#' exp(-u))} and \eqn{\eta_j = \alpha_j + x^\top \beta_j}{eta_j = a_j +
+#' x'b_j} for \eqn{j = 1, \dots, M - 1}{j = 1, ..., M - 1},
+#' \deqn{P(y = 1) = 1 - F(\eta_1), \quad P(y = j) = F(\eta_{j-1}) -
+#' F(\eta_j), \quad P(y = M) = F(\eta_{M-1}),}{P(y = 1) = 1 - F(eta_1),
+#' P(y = j) = F(eta_(j-1)) - F(eta_j), P(y = M) = F(eta_(M-1)),}
+#' with \eqn{\beta_{jk} = \beta_k}{b_jk = b_k} for every \eqn{j} when
+#' covariate \eqn{k} is in `par`. A positive slope raises the chance of
+#' being above cut \eqn{j}; \eqn{e^{\beta_{jk}}}{exp(b_jk)} is the odds
+#' ratio for \eqn{y > j} per unit of covariate \eqn{k}. For a free
+#' covariate, the Wald statistic is
+#' \deqn{W = (R\hat\beta_k)^\top (R \hat V_k R^\top)^{-1} (R\hat\beta_k)}{W
+#' = (R b_k)' (R V_k R')^(-1) (R b_k)}
+#' with \eqn{\hat\beta_k}{b_k} its \eqn{M - 1} slopes, \eqn{\hat V_k}{V_k}
+#' their covariance and \eqn{R} the \eqn{M - 2} successive differences,
+#' referred to \eqn{\chi^2_{M-2}}{chi^2(M - 2)}; the likelihood-ratio
+#' statistic is \eqn{2(\ell - \ell_0)}{2 (l - l0)}, \eqn{\ell_0}{l0} the
+#' log likelihood with every covariate parallel, on \eqn{(M - 2)} times
+#' the number of free covariates degrees of freedom. Intervals are
+#' \eqn{\hat\theta \pm z_{(1 + c)/2}\,\mathrm{se}}{est +/- z se} at level
+#' \eqn{c}, and `p` is two-sided from the normal; `aic` is
+#' \eqn{-2\ell + 2q}{-2 l + 2 q}, \eqn{q} the number of parameters.
+#'
+#' A slope that differs between cuts describes the data; it does not by
+#' itself show that a tool treats people unfairly, and a difference by
+#' group may reflect variables the model leaves out.
+#'
 #' @inheritParams cemtch
 #' @inheritParams spcure
 #' @param y The name of the ordered outcome column: an ordered factor or a
@@ -39,6 +66,11 @@
 #'   `lr`, the test against proportional odds (`stat`, `df`, `p`; `NA` when
 #'   every slope is parallel); `fit` (`loglik`, `aic`, `iter`, `conv`, 1
 #'   when converged); `vcov`; `lev`; and `n`.
+#'
+#'   Errors: fewer than three levels, or a level of `lev` absent; columns
+#'   missing or not numeric or logical; `par` not among `x`; `level` not
+#'   strictly between 0 and 1; fitted probabilities that are negative at
+#'   points of the data (crossing slopes).
 #' @references
 #'   Peterson, B. and Harrell, F. E. (1990). Partial proportional odds
 #'   models for ordinal response variables. *Journal of the Royal
