@@ -24,7 +24,7 @@
 #' \eqn{B^* = v / (v + \hat S_\theta)}{B* = v / (v + S_theta)} (0 when both
 #' are 0), the shrunk value \eqn{(1 - B) y_i + B \bar y}{(1 - B) y_i + B
 #' ybar} and the fall \eqn{B (y_i - \bar y)}{B (y_i - ybar)}, with
-#' \eqn{v} = `v` (by default \eqn{\bar y}) and \eqn{B} = `b` or
+#' \eqn{v} = `v` (by default \eqn{\bar y}{ybar}) and \eqn{B} = `b` or
 #' \eqn{B^*}{B*}. `S_y` has divisor \eqn{W}, not \eqn{W - 1}. The
 #' guarantee that shrinkage does no worse holds at the true variances;
 #' with \eqn{\hat S_\theta}{S_theta} estimated from a few places it holds
