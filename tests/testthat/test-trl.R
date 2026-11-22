@@ -384,3 +384,94 @@ test_that("fct2k() refuses bad generators and responses", {
                "fct2k: `level` must be one number strictly between 0 and 1.",
                fixed = TRUE)
 })
+
+# James et al. (1996) written out cell by cell, guesses g by arms j, as
+# the 'BI' package (version 1.2.0) lays the sums out
+james <- function(x) {
+  n <- sum(x)
+  p <- t(x) / n
+  w <- matrix(c(0, 0.5, 0.5, 0), 2L)
+  pdk <- sum(p[3L, ])
+  po <- pe <- d <- 0
+  for (g in 1:2) {
+    for (j in 1:2) {
+      po <- po + w[g, j] * p[g, j] / (1 - pdk)
+      pe <- pe + w[g, j] * sum(p[g, ]) * (sum(p[, j]) - p[3L, j]) /
+        (1 - pdk)^2
+      d <- d + w[g, j] * sum(p[g, ]) * (sum(p[, j]) - p[3L, j])
+    }
+  }
+  kd <- (po - pe) / pe
+  num <- 0
+  for (g in 1:2) {
+    for (j in 1:2) {
+      ex <- 0
+      for (r in 1:2) {
+        ex <- ex + w[r, j] * sum(p[r, ]) + w[g, r] * (sum(p[, r]) - p[3L, r])
+      }
+      num <- num + p[g, j] * (1 - pdk)^2 * ((1 - pdk) * w[g, j] -
+                                              (1 + kd) * ex)^2
+    }
+  }
+  v2 <- pdk * (1 - pdk) - (1 - pdk) * (1 + kd) *
+    (pdk + (1 - pdk) * (1 + kd) / 4)
+  c((1 + pdk + (1 - pdk) * kd) / 2, sqrt((num / (4 * d^2) + v2) / n))
+}
+
+test_that("blndix() gives James' and Bang's indices", {
+  # the CRISP trial as tabulated in Bang et al. (2004, table 7)
+  x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE)
+  b <- blndix(x)
+  expect_named(b, c("index", "arm", "est", "se", "lo", "hi", "n"))
+  expect_identical(b$index, c("james", "bang", "bang"))
+  expect_identical(b$n, c(416, 281, 135))
+  expect_equal(c(b$est[[1L]], b$se[[1L]]), james(x), tolerance = 1e-12)
+  # Bang: (82 - 29) / 281 and (25 - 27) / 135
+  expect_equal(b$est[2:3], c(53 / 281, -2 / 135), tolerance = 1e-12)
+  pc <- 82 / 281
+  pw <- 29 / 281
+  expect_equal(b$se[[2L]], sqrt((pc * (1 - pc) + pw * (1 - pw) +
+                                   2 * pc * pw) / 281), tolerance = 1e-12)
+  z <- stats::qnorm(0.975)
+  expect_equal(b$lo, b$est - z * b$se, tolerance = 1e-12)
+  expect_equal(blndix(x, level = 0.9)$hi,
+               b$est + stats::qnorm(0.95) * b$se, tolerance = 1e-12)
+  # printed with 15 digits: 0.761517106842737, 0.0213600055754616
+  expect_equal(b$est[[1L]], 0.761517106842737, tolerance = 1e-14)
+  expect_equal(b$se[[1L]], 0.0213600055754616, tolerance = 1e-13)
+  y <- matrix(c(48, 4, 330, 22, 30, 319), 2, byrow = TRUE)
+  expect_equal(unlist(blndix(as.table(y))[1L, c("est", "se")]),
+               james(y), tolerance = 1e-12, ignore_attr = TRUE)
+})
+
+test_that("blndix() reads the edges of the scale", {
+  # no one knows: James 1 with no error; Bang 0
+  b <- blndix(matrix(c(0, 0, 5, 0, 0, 4), 2, byrow = TRUE))
+  expect_identical(b$est, c(1, 0, 0))
+  expect_identical(b$se, c(0, 0, 0))
+  # everyone right: James 0, Bang 1
+  r <- blndix(matrix(c(5, 0, 0, 0, 4, 0), 2, byrow = TRUE))
+  expect_equal(r$est, c(0, 1, 1))
+  # everyone wrong: Bang -1
+  expect_equal(blndix(matrix(c(0, 5, 0, 4, 0, 0), 2, byrow = TRUE))$est[2:3],
+               c(-1, -1))
+  # an empty arm
+  e <- blndix(matrix(c(3, 1, 0, 0, 0, 0), 2, byrow = TRUE))
+  expect_true(is.na(e$est[[3L]]))
+  expect_true(is.na(e$se[[3L]]))
+})
+
+test_that("blndix() refuses what is not a table of counts", {
+  m <- paste("blndix: `x` must be a 2 x 3 table of counts: arms (treatment,",
+             "control) by guesses (treatment, control, don't know).")
+  expect_error(blndix(matrix(1, 2, 2)), m, fixed = TRUE)
+  expect_error(blndix(matrix(1, 3, 2)), m, fixed = TRUE)
+  expect_error(blndix(matrix(c(1, 2, 3, 4, 5, 6.5), 2)), m, fixed = TRUE)
+  expect_error(blndix(matrix(c(1, 2, 3, 4, 5, -1), 2)), m, fixed = TRUE)
+  expect_error(blndix(matrix(c(1, 2, 3, 4, 5, NA), 2)), m, fixed = TRUE)
+  expect_error(blndix(matrix(0, 2, 3)), m, fixed = TRUE)
+  expect_error(blndix(1:6), m, fixed = TRUE)
+  expect_error(blndix(matrix(1, 2, 3), level = 1.5),
+               "blndix: `level` must be one number strictly between 0 and 1.",
+               fixed = TRUE)
+})

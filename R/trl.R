@@ -449,6 +449,110 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
   c(out, .trleff(b, y, al$effect, level))
 }
 
+#' Blinding indices of a blinded trial
+#'
+#' How well a trial kept its participants (or its assessors) from knowing
+#' their arm, from their answers to "which treatment do you think you
+#' received?": James' index for the whole trial and Bang's index for each
+#' arm. Blinding is part of the design that the CONSORT statement asks
+#' trials to report (Schulz, Altman and Moher 2010, item 11) and one of
+#' the main techniques of ICH E9 against bias (1998, sec. 2.3.1).
+#'
+#' `x` is the table of counts with one row per arm (treatment, then
+#' control) and one column per guess (treatment, control, don't know).
+#' With \eqn{P_{gj}} the share of all participants who guessed \eqn{g} in
+#' arm \eqn{j}, \eqn{P_{g+}} the share who guessed \eqn{g},
+#' \eqn{Q_j} the share of arm \eqn{j} who gave a guess, \eqn{P_{dk}} the
+#' share who did not know, and weights \eqn{w_{gj}} of 0 for a correct and
+#' 1/2 for a wrong guess, James, Bloch, Lee, Kraemer and Fuller (1996)
+#' compare the observed and expected disagreement among those who guessed,
+#' \deqn{P_o = \sum w_{gj} P_{gj} / (1 - P_{dk}), \quad
+#'   P_e = \sum w_{gj} P_{g+} Q_j / (1 - P_{dk})^2, \quad
+#'   \kappa = (P_o - P_e) / P_e,}
+#' and the index is \eqn{BI = (1 + P_{dk} + (1 - P_{dk}) \kappa) / 2}, with
+#' the large-sample variance of their paper. It runs from 0 (every guess
+#' right) through 0.5 (guesses no better than chance) to 1 (no one knows);
+#' James et al. read a value whose upper confidence limit is below 0.5 as
+#' a lack of blinding. When every answer is "don't know" the index is 1
+#' with standard error 0.
+#'
+#' Bang, Ni and Davis (2004) give an index per arm: with \eqn{n} in the
+#' arm, \eqn{p_c} the share who guessed their arm and \eqn{p_w} the share
+#' who guessed the other, \eqn{BI = p_c - p_w} and
+#' \eqn{se^2 = (p_c (1 - p_c) + p_w (1 - p_w) + 2 p_c p_w) / n}. It reads
+#' 0 as guessing at random (or not knowing), 1 as everyone right
+#' (unblinded) and -1 as everyone wrong (unblinded in the opposite
+#' direction, sometimes a sign of a strong placebo response). Intervals
+#' are normal, two-sided at `level`.
+#'
+#' The numbers agree with the 'BI' package (version 1.2.0) of M. Schwartz,
+#' which writes the table with guesses as rows. They describe beliefs
+#' about the assignment, not whether the effect estimate is biased.
+#'
+#' Errors: `x` not a 2 x 3 table of whole counts from 0 with at least one
+#' answer; `level` not strictly between 0 and 1.
+#'
+#' @param x The counts: a 2 x 3 matrix (or table), rows the arms
+#'   (treatment, control), columns the guesses (treatment, control, don't
+#'   know).
+#' @param level The level of the intervals: one number strictly between 0
+#'   and 1.
+#' @return A data frame with three rows, `index` (`"james"`, `"bang"`,
+#'   `"bang"`) and `arm` (`"all"`, `"treatment"`, `"control"`): `est`,
+#'   `se`, `lo`, `hi` and `n`, the participants it is computed on. `NA`
+#'   where an arm has no participant.
+#' @references
+#'   James, K. E., Bloch, D. A., Lee, K. K., Kraemer, H. C. and Fuller,
+#'   R. K. (1996). An index for assessing blindness in a multi-centre
+#'   clinical trial: disulfiram for alcohol cessation, a VA cooperative
+#'   study. *Statistics in Medicine*, 15(13), 1421-1434.
+#'   \doi{10.1002/(SICI)1097-0258(19960715)15:13<1421::AID-SIM266>3.0.CO;2-H}
+#'
+#'   Bang, H., Ni, L. and Davis, C. E. (2004). Assessment of blinding in
+#'   clinical trials. *Controlled Clinical Trials*, 25(2), 143-156.
+#'   \doi{10.1016/j.cct.2003.10.016}
+#'
+#'   Schulz, K. F., Altman, D. G. and Moher, D. (2010). CONSORT 2010
+#'   statement: updated guidelines for reporting parallel group randomised
+#'   trials. *BMJ*, 340, c332. \doi{10.1136/bmj.c332}
+#'
+#'   International Conference on Harmonisation (1998). *Statistical
+#'   Principles for Clinical Trials E9*. ICH Harmonised Tripartite
+#'   Guideline, Step 4, 5 February 1998.
+#' @seealso [rndalc()] for the randomisation lists; [rctanc()] for the
+#'   effect.
+#' @examples
+#' # the CRISP trial (Bang et al. 2004, table 7)
+#' x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,
+#'             dimnames = list(c("treatment", "control"),
+#'                             c("treatment", "control", "dk")))
+#' blndix(x)
+#' try(blndix(x[, 1:2]))
+#' @export
+blndix <- function(x, level = 0.95) {
+  f <- "blndix"
+  ok <- (is.matrix(x) || is.table(x)) && is.numeric(x) &&
+    identical(as.integer(dim(x)), c(2L, 3L)) && !anyNA(x) &&
+    all(is.finite(x)) && all(x >= 0) && all(x == round(x)) && sum(x) > 0
+  if (!ok) {
+    .ckstop(f, paste("`x` must be a 2 x 3 table of counts: arms (treatment,",
+                     "control) by guesses (treatment, control, don't know)"))
+  }
+  level <- .xpopen(level, "level", f)
+  x <- matrix(as.numeric(x), 2L)
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  j <- .trljm(x)
+  b <- t(vapply(1:2, function(a) .trlbng(x[a, ], a), numeric(2)))
+  est <- c(j[[1L]], b[, 1L])
+  se <- c(j[[2L]], b[, 2L])
+  n <- rowSums(x)
+  est[is.nan(est)] <- NA_real_
+  se[is.nan(se)] <- NA_real_
+  data.frame(index = c("james", "bang", "bang"),
+             arm = c("all", "treatment", "control"), est = est, se = se,
+             lo = est - z * se, hi = est + z * se, n = c(sum(n), n))
+}
+
 # 0 or 1 (or FALSE, TRUE) treatments, n of them, as doubles.
 .trl01 <- function(tr, n, what, f) {
   ok <- (is.numeric(tr) || is.logical(tr)) && length(tr) == n &&
@@ -825,7 +929,8 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
   ix <- match(ch, LETTERS[seq_len(kb)])
   if (!length(ch) || anyNA(ix) || anyDuplicated(ix)) {
     .ckstop(f, paste("the word of `gen` for factor %s must hold distinct",
-                     "letters of %s"), lhs, paste(LETTERS[seq_len(kb)], collapse = ""))
+                     "letters of %s"), lhs,
+            paste(LETTERS[seq_len(kb)], collapse = ""))
   }
   list(w = as.integer(sum(2L^(ix - 1L))), s = sg,
        txt = paste0(lhs, " = ", if (sg < 0) "-", .trlwd(sum(2L^(ix - 1L)))))
@@ -920,4 +1025,38 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
   list(se = rep(pse, m), p = rep(NA_real_, m), df = d, method = "lenth",
        me = stats::qt(1 - (1 - level) / 2, d) * pse,
        sme = stats::qt((1 + level^(1 / m)) / 2, d) * pse)
+}
+
+# James' index and its standard error from the arms-by-guesses table x.
+.trljm <- function(x) {
+  n <- sum(x)
+  if (all(x[, 1:2] == 0)) {
+    return(c(1, 0))
+  }
+  p <- t(x[, 1:2]) / n
+  pdk <- sum(x[, 3L]) / n
+  w <- matrix(c(0, 0.5, 0.5, 0), 2L)
+  pg <- rowSums(p)
+  q <- colSums(p)
+  e <- sum(w * outer(pg, q))
+  po <- sum(w * p) / (1 - pdk)
+  pe <- e / (1 - pdk)^2
+  kd <- (po - pe) / pe
+  # extra_gj = sum_r (w_rj P_r+ + w_gr Q_r)
+  ex <- matrix(rep(colSums(w * pg), each = 2L), 2L) +
+    matrix(rep(colSums(t(w) * q), 2L), 2L)
+  v1 <- sum(p * (1 - pdk)^2 * ((1 - pdk) * w - (1 + kd) * ex)^2) /
+    (4 * e^2)
+  v2 <- pdk * (1 - pdk) - (1 - pdk) * (1 + kd) *
+    (pdk + (1 - pdk) * (1 + kd) / 4)
+  c((1 + pdk + (1 - pdk) * kd) / 2, sqrt((v1 + v2) / n))
+}
+
+# Bang's index and its standard error for arm a (1 treatment, 2
+# control) from its row r of counts.
+.trlbng <- function(r, a) {
+  n <- sum(r)
+  pc <- r[[a]] / n
+  pw <- r[[3L - a]] / n
+  c(pc - pw, sqrt((pc * (1 - pc) + pw * (1 - pw) + 2 * pc * pw) / n))
 }
