@@ -84,6 +84,9 @@ bool gologt(Ctx &c, Val &out) {
   CK(cknumd(c, "level", 0.95, lvl));
   if (lvl[0] <= 0 || lvl[0] >= 1) return ckstop(c, "`level` must be strictly between 0 and 1");
   CK(cknumd(c, "maxit", 500, mi, 1, HUGE_VAL, false, true));
+  static const char *const fams[] = {"cum", "acat"};
+  int fam = 0;
+  CK(pickd(c, "fam", fams, 2, 0, fam));
   const int mx = mi[0] > 2147483647.0 ? 2147483647 : sat<int>(mi[0]);
   int np = J, fr = 0;
   for (int k = 0; k < p; ++k) {
@@ -93,7 +96,8 @@ bool gologt(Ctx &c, Val &out) {
   const std::size_t snp = sat<std::size_t>(np);
   std::vector<double> est(snp), cov(snp * snp), wd(3 * sat<std::size_t>(p)), st(3);
   const char *dom = "the likelihood could not be maximised from its start";
-  int rc = clab_gologt(yv.data(), n, M, xm.data(), p, pv.data(), mx, est.data(), cov.data(), wd.data(), st.data());
+  int rc = clab_golfit(fam, yv.data(), n, M, xm.data(), p, pv.data(), mx, est.data(), cov.data(), wd.data(),
+                       st.data());
   if (rc == CLAB_EDOM) return ckstop(c, "%s", dom);
   CK(kchk(c, rc));
   double lr[3] = {NA, NA, NA};
@@ -101,7 +105,8 @@ bool gologt(Ctx &c, Val &out) {
     const std::size_t n0 = sat<std::size_t>(J + p);
     std::vector<int> all(sat<std::size_t>(p), 1);
     std::vector<double> e0(n0), c0(n0 * n0), w0(3 * sat<std::size_t>(p)), s0(3);
-    rc = clab_gologt(yv.data(), n, M, xm.data(), p, all.data(), mx, e0.data(), c0.data(), w0.data(), s0.data());
+    rc = clab_golfit(fam, yv.data(), n, M, xm.data(), p, all.data(), mx, e0.data(), c0.data(), w0.data(),
+                     s0.data());
     if (rc == CLAB_EDOM) return ckstop(c, "%s", dom);
     CK(kchk(c, rc));
     lr[0] = std::fmax(2 * (st[0] - s0[0]), 0.0);
@@ -159,6 +164,7 @@ bool gologt(Ctx &c, Val &out) {
   put(out, "vcov", vmat(cov, np, np));
   put(out, "lev", vstrs(lv));
   put(out, "n", vnum(n));
+  if (fam == 1) put(out, "fam", vstr("acat"));
   return true;
 }
 

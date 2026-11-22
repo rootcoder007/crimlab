@@ -130,3 +130,60 @@ test_that("gocoef() lays the coefficients out by threshold", {
   expect_error(gocoef(list()), "gocoef: `object` must be a result of gologt().",
                fixed = TRUE)
 })
+
+test_that("gologt(fam = \"acat\") fits the adjacent-category logit", {
+  set.seed(7)
+  n <- 400
+  d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
+  e1 <- 0.5 + 0.8 * d$race - 0.5 * d$age
+  e2 <- -1 + 0.1 * d$race - 0.5 * d$age
+  u <- runif(n)
+  d$risk <- factor(1 + (u < plogis(e1)) + (u < plogis(e2)), 1:3,
+                   c("low", "med", "high"))
+  # VGAM 1.1.14, vglm(risk ~ race + age, acat(parallel = FALSE)) and
+  # acat(parallel = FALSE ~ race), epsilon 1e-15: coefficients in the
+  # order (Intercept):1, (Intercept):2, race:1, race:2, age:1[, age:2]
+  r <- gologt(d, "risk", c("race", "age"), fam = "acat")
+  expect_equal(r$coef$est, c(-0.125993452817181, -0.0593556950487516,
+                             0.811863016219544, -0.434493382067697,
+                             -0.433630918486796, -0.351541024053138),
+               tolerance = 1e-6)
+  expect_equal(r$coef$se, c(0.1656049521162, 0.172705107558324,
+                            0.253208812546838, 0.248090727907757,
+                            0.126926187204666, 0.128528678439342),
+               tolerance = 1e-6)
+  expect_equal(r$fit[["loglik"]], -414.87252964793, tolerance = 1e-10)
+  a <- gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
+  expect_equal(a$coef$est, c(-0.129422360291718, -0.0654232677655295,
+                             0.808859385868174, -0.436671919080148,
+                             -0.393110209556842), tolerance = 1e-6)
+  expect_equal(a$coef$se, c(0.164887483123153, 0.172448796281158,
+                            0.252345613949717, 0.24866642964353,
+                            0.0702042332264219), tolerance = 1e-6)
+  expect_equal(a$fit[["loglik"]], -414.946524069253, tolerance = 1e-10)
+  # the likelihood written out: P(y = m) = exp(S_m) / sum exp(S_l)
+  b <- r$coef$est
+  S <- cbind(0, b[1] + b[3] * d$race + b[5] * d$age)
+  S <- cbind(S, S[, 2] + b[2] + b[4] * d$race + b[6] * d$age)
+  ll <- sum(S[cbind(seq_len(n), as.integer(d$risk))] - log(rowSums(exp(S))))
+  expect_equal(r$fit[["loglik"]], ll, tolerance = 1e-12)
+  # the test against parallel slopes; VGAM's acat(parallel = TRUE) gives
+  # the log-likelihood -419.374921126026
+  expect_equal(r$lr[["stat"]], 2 * (r$fit[["loglik"]] + 419.374921126026),
+               tolerance = 1e-8)
+  expect_identical(r$lr[["df"]], 2)
+  expect_identical(r$fam, "acat")
+  expect_null(gologt(d, "risk", "race")$fam)
+  expect_output(print(a), "^gologt: adjacent-category logit, 400 rows")
+  expect_output(print(r), "against parallel slopes: LR ")
+  expect_identical(rownames(gocoef(r, "race")$est), c("low|med", "med|high"))
+  # one 0/1 covariate, slopes free: the shares within each value
+  tb <- table(d$race, d$risk)
+  a0 <- log(tb[1, -1] / tb[1, -3])
+  b1 <- log(tb[2, -1] / tb[2, -3]) - a0
+  s <- gologt(d, "risk", "race", fam = "acat")
+  expect_equal(s$coef$est, unname(c(a0, b1)), tolerance = 1e-7)
+  errs("gologt", list(
+    list("`fam` must be one of", d, "risk", "race", fam = "probit")
+  ))
+})

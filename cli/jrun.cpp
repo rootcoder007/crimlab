@@ -2137,7 +2137,7 @@ const Ent ents[] = {
     {"eofst", "z k?", eofst},
     {"tpsurf", "x y z lam? nx? ny?", tpsurf},
     {"dagcol", "from to triple?", dagcol},
-    {"gologt", "data y x par? lev? level? maxit?", gologt},
+    {"gologt", "data y x par? lev? level? maxit? fam?", gologt},
     {"gocoef", "object v?", gocoef},
     {"xpshap", "x f newx? y? nsamp? seed? lctl?", xpshap},
     {"xpale", "x f v y? nbin? lctl?", xpale},

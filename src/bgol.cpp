@@ -4,7 +4,8 @@
 // checks the arguments and passes the categories as codes from 0, the
 // covariates as a double matrix and the parallel ones as 0/1; this fits
 // the model, and the proportional-odds model when a slope is free, and
-// returns the estimates, their Wald intervals and the tests. Nothing calls
+// returns the estimates, their Wald intervals and the tests; fam 1 the
+// adjacent-category logit in place of the cumulative one. Nothing calls
 // back into the R evaluator.
 #include <cmath>
 
@@ -15,10 +16,10 @@ extern "C" double Rf_pnorm5(double, double, double, int, int);
 
 extern "C" {
 
-SEXP C_clab_r_gologt(SEXP y, SEXP M, SEXP x, SEXP par, SEXP maxit, SEXP level) {
+SEXP C_clab_r_gologt(SEXP y, SEXP M, SEXP x, SEXP par, SEXP maxit, SEXP level, SEXP fam) {
   clab::who = "gologt";
   const int n = Rf_length(y), m = Rf_asInteger(M), p = Rf_ncols(x), mi = Rf_asInteger(maxit);
-  const int J = m - 1;
+  const int J = m - 1, fm = Rf_asInteger(fam);
   int np = J, free = 0;
   for (int k = 0; k < p; ++k) {
     np += INTEGER(par)[k] ? 1 : J;
@@ -32,7 +33,7 @@ SEXP C_clab_r_gologt(SEXP y, SEXP M, SEXP x, SEXP par, SEXP maxit, SEXP level) {
   v[3] = PROTECT(Rf_allocVector(REALSXP, 3));
   v[4] = PROTECT(Rf_allocVector(REALSXP, 3));
   double *cf = REAL(v[0]), *st = REAL(v[3]), *lr = REAL(v[4]);
-  int rc = clab_gologt(INTEGER(y), n, m, REAL(x), p, INTEGER(par), mi, cf, REAL(v[1]), REAL(v[2]), st);
+  int rc = clab_golfit(fm, INTEGER(y), n, m, REAL(x), p, INTEGER(par), mi, cf, REAL(v[1]), REAL(v[2]), st);
   clab::ichk(rc);
   if (rc == CLAB_EDOM) clab::fail("%s", dom);
   clab::kchk(rc, nullptr);
@@ -47,7 +48,8 @@ SEXP C_clab_r_gologt(SEXP y, SEXP M, SEXP x, SEXP par, SEXP maxit, SEXP level) {
   }
   lr[0] = lr[1] = lr[2] = NA_REAL;
   if (free > 0) {
-    // the proportional-odds model: every slope held parallel
+    // the proportional-odds model (or its adjacent-category form): every
+    // slope held parallel
     const int n0 = J + p;
     // R's transient memory: nothing with a destructor when an error jumps
     int *all = reinterpret_cast<int *>(R_alloc(static_cast<std::size_t>(p), sizeof(int)));
@@ -55,7 +57,7 @@ SEXP C_clab_r_gologt(SEXP y, SEXP M, SEXP x, SEXP par, SEXP maxit, SEXP level) {
     double *e0 = reinterpret_cast<double *>(R_alloc(ne, sizeof(double)));
     for (int k = 0; k < p; ++k) all[k] = 1;
     double *c0 = e0 + n0, *w0 = c0 + static_cast<std::size_t>(n0) * n0, *s0 = w0 + 3 * p;
-    rc = clab_gologt(INTEGER(y), n, m, REAL(x), p, all, mi, e0, c0, w0, s0);
+    rc = clab_golfit(fm, INTEGER(y), n, m, REAL(x), p, all, mi, e0, c0, w0, s0);
     clab::ichk(rc);
     if (rc == CLAB_EDOM) clab::fail("%s", dom);
     clab::kchk(rc, nullptr);
