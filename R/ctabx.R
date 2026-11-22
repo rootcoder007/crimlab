@@ -11,15 +11,29 @@
 #'
 #' Rows or columns with no counts are dropped before the statistics (their
 #' number is `drop`), as an unused factor level carries no information;
-#' the table `tab` keeps them. Cramer's V is `sqrt(chisq / (n (k - 1)))`,
-#' `k` the smaller dimension, from the uncorrected statistic even when
+#' the table `tab` keeps them. With counts \eqn{n_{ij}}, expected counts
+#' \eqn{E_{ij} = n_{i+} n_{+j} / n},
+#' \deqn{X^2 = \sum_{ij} \frac{(n_{ij} - E_{ij})^2}{E_{ij}}, \qquad G^2 =
+#'   2 \sum_{ij} n_{ij} \log \frac{n_{ij}}{E_{ij}}, \qquad V =
+#'   \sqrt{\frac{X^2}{n (k - 1)}},}{X^2 = sum (n_ij - E_ij)^2 / E_ij,  G^2 =
+#'   2 sum n_ij log(n_ij / E_ij),  V = sqrt(X^2 / (n (k - 1))),}
+#' on \eqn{(r - 1)(c - 1)} degrees of freedom, \eqn{k} the smaller of
+#' \eqn{r} rows and \eqn{c} columns; the contingency coefficient is
+#' \eqn{\sqrt{X^2 / (X^2 + n)}}{sqrt(X^2 / (X^2 + n))} and the Pearson
+#' residuals \eqn{(n_{ij} - E_{ij}) / \sqrt{E_{ij}}}{(n_ij - E_ij) /
+#' sqrt(E_ij)}. V uses the uncorrected statistic even when
 #' `correct` is `TRUE`; its interval inverts the noncentral chi-square
-#' distribution, `sqrt(ncp / (n (k - 1)))`, as the default of
+#' distribution, \eqn{\sqrt{\lambda / (n (k - 1))}}{sqrt(ncp / (n (k -
+#' 1)))} at the limits \eqn{\lambda} of the noncentrality, as the default of
 #' `DescTools::CramerV()`; the bias-corrected V is Bergsma's. The exact
 #' test enumerates every table with the observed margins and refuses one
 #' that would take more than 1e7 tables. With `agg` other than `"n"`,
 #' `"sum"` or `"dist"` the table holds values, not counts, and the
 #' statistics are `NA`.
+#'
+#' A test says whether rows and columns are associated in these records,
+#' and V how strongly; neither says why, and records of police or court
+#' activity count what was recorded, not all that happened.
 #'
 #' @param row The row label of each record (a factor by its levels, text or
 #'   numbers by their sorted values); or a whole table: a numeric matrix or
@@ -45,12 +59,13 @@
 #'   (the contingency coefficient), `phi`, `diag`, `fp` (Fisher's p-value),
 #'   `or`, `orlo`, `orhi`; and `drop`, `agg`, `correct` and `level`.
 #' @references
-#'   Agresti, A. (2013). *Categorical Data Analysis*, 3rd ed. Wiley.
-#'   ISBN 978-0-470-46363-5.
+#'   Agresti, A. (2013). *Categorical Data Analysis*, 3rd ed. Hoboken, NJ:
+#'   Wiley. ISBN 978-0-470-46363-5.
 #'
 #'   Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
 #'   *Journal of the Korean Statistical Society*, 42(3), 323-328.
 #'   \doi{10.1016/j.jkss.2012.10.002}
+#' @seealso [cramerv()] for a table already counted.
 #' @examples
 #' # force type by weapon, one row per incident
 #' wp <- c("none", "none", "knife", "gun", "none", "knife", "gun", "none")
