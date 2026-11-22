@@ -124,7 +124,8 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' e^{-\eta_i}}, \quad \eta_i = \beta_0 + x_i' \beta, \quad \ell =
 #' \sum_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big],}{
 #' Pr(y_i = 1) = 1 / (1 + exp(-eta_i)), eta_i = b0 + x_i'b,
-#' l = sum_i (y_i eta_i - log(1 + exp(eta_i))),} by Newton's method on the design with centred columns,
+#' l = sum_i (y_i eta_i - log(1 + exp(eta_i))),}
+#' by Newton's method on the design with centred columns,
 #' the method `glm()` uses with `family = binomial()` when the columns are
 #' not collinear. Each step solves \eqn{(Z' W Z) \delta = Z' (y -
 #' \hat\pi)}{(Z'WZ) delta = Z'(y - pi)}, with \eqn{Z} the design,
