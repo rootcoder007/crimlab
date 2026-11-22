@@ -12,8 +12,13 @@
 #' of the differenced equations alone and the difference-in-Hansen test of
 #' the level instruments, with no more instruments than provinces.
 #'
-#' The model is `y_it = a_1 y_i,t-1 + ... +` `a_L y_i,t-L + x_it b + d_t +`
-#' `u_i + v_it` with `L = ylag`. Periods are the distinct values of `time` in
+#' The model is
+#' \deqn{y_{it} = \sum_{l=1}^{L} a_l \, y_{i,t-l} + x_{it}'b + d_t + u_i +
+#'   v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i +
+#'   v_it}
+#' with \eqn{L} the `ylag`, \eqn{d_t} the time effects, \eqn{u_i} the
+#' unit effect and \eqn{v_{it}} the idiosyncratic error. Periods are the
+#' distinct values of `time` in
 #' order: lags count positions in that order, and a unit without a row in
 #' a period has a gap there. A row enters the levels when the unit has the
 #' `ylag` periods before it; the transformed equation is the first
@@ -21,7 +26,11 @@
 #' the forward orthogonal deviation of a row from the mean of the unit's
 #' later rows, scaled by `sqrt(T / (T + 1))` and dated one period later
 #' (`trans = "fod"`, Arellano and Bover 1995, sec. 3; Roodman 2009, eq 21),
-#' which loses no more than the last row of a unit with gaps.
+#' \deqn{w^{\perp}_{i,t+1} = \sqrt{\frac{T_{it}}{T_{it} + 1}} \Big(w_{it} -
+#'   \frac{1}{T_{it}} \sum_{s > t} w_{is}\Big),}{w*_i,t+1 = sqrt(T_it /
+#'   (T_it + 1)) (w_it - (1 / T_it) sum_(s > t) w_is),}
+#' \eqn{T_{it}} the number of the unit's rows after \eqn{t}, which loses
+#' no more than the last row of a unit with gaps.
 #'
 #' GMM-style instruments (Roodman 2009, sec. 3.2) are made for the lagged
 #' outcome (when `ylag > 0`, first) and for the columns of `x` named in
@@ -42,7 +51,17 @@
 #' regressors in the stacked equations are dropped, and named in
 #' `dropped`.
 #'
-#' The one-step weight is `(sum_i Z_i' H_i Z_i)^-1`. With `hmat = "ab"`
+#' With \eqn{X_i}, \eqn{y_i} and \eqn{Z_i} the stacked regressors,
+#' outcomes and instruments of unit \eqn{i} (the transformed rows, and in
+#' system GMM the level rows below them), \eqn{X = (X_1', \dots, X_N')'}
+#' and so on, the estimate with weight \eqn{A} is
+#' \deqn{\hat b = (X'Z A Z'X)^{-1} X'Z A Z'y, \qquad A_1 = \Big(\sum_i
+#'   Z_i' H_i Z_i\Big)^{-1}, \qquad A_2 = \Big(\sum_i Z_i' \hat e_i \hat
+#'   e_i' Z_i\Big)^{-1},}{b = (X'Z A Z'X)^-1 X'Z A Z'y, A1 = (sum_i Z_i' H_i
+#'   Z_i)^-1, A2 = (sum_i Z_i' e_i e_i' Z_i)^-1,}
+#' \eqn{\hat e_i}{e_i} the one-step residuals; `steps` chooses
+#' \eqn{A_1} or \eqn{A_2}. The one-step weight is `(sum_i Z_i' H_i Z_i)^-1`.
+#' With `hmat = "ab"`
 #' (the default), `H_i` is what the errors' variance would be with
 #' independent, homoskedastic idiosyncratic errors and no unit effects in
 #' the level equation: `M M'` for the transformed rows (2 on the diagonal
@@ -164,7 +183,16 @@
 #' transformation and the differences, whatever `hmat`); AR(2) is the one
 #' that tests the instruments. Hansen's statistic is that of the two-step
 #' estimate, whichever step is reported, as robust overidentification
-#' tests need (Roodman 2009, sec. 2.5); Sargan's is that of the one-step
+#' tests need (Roodman 2009, sec. 2.5),
+#' \deqn{J = \Big(\sum_i Z_i' \hat e_i\Big)' A_2 \Big(\sum_i Z_i' \hat
+#'   e_i\Big), \qquad S = \frac{\hat e' Z (Z'HZ)^{-1} Z' \hat e}{s^2},}{J =
+#'   (sum_i Z_i' e_i)' A2 (sum_i Z_i' e_i), S = e'Z (Z'HZ)^-1 Z'e / s2,}
+#' both chi-squared on \eqn{m - k} degrees of freedom when the
+#' instruments are valid (\eqn{J} with the two-step residuals, \eqn{S}
+#' with the one-step ones); a small p-value says some instruments are
+#' correlated with the errors. Too many instruments weaken \eqn{J} and
+#' can give p-values near 1 that prove nothing (Roodman 2009, sec. 2.6).
+#' Sargan's is that of the one-step
 #' residuals, `e'Z (Z'HZ)^-1 Z'e / s2` with `s2` the sum of the squared one-step
 #' residuals of the transformed equation over the sum of their diagonal
 #' elements of `H` (this function's estimate of the variance; Arellano and
@@ -381,8 +409,15 @@ plot.gmmpnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' 2003, sec. 2); without serial correlation the residuals `e_it` of
 #' consecutive differences correlate at -0.5, so `e_it` is regressed on
 #' `e_i,t-1` with the variance clustered by unit, and the coefficient is
-#' tested against -0.5: `F = ((coef + 0.5) / se)^2` on 1 and `G - 1`
-#' degrees of freedom, `G` the units with a pair. A difference needs the
+#' tested against -0.5:
+#' \deqn{\Delta\hat e_{it} = \rho \, \Delta\hat e_{i,t-1} + \epsilon_{it},
+#'   \qquad F = \Big(\frac{\hat\rho + 0.5}{se(\hat\rho)}\Big)^2}{de_it = rho
+#'   de_i,t-1 + eps_it, F = ((rho + 0.5) / se(rho))^2}
+#' (\eqn{\Delta\hat e}{de} the residuals `e_it` of the differenced
+#' regression) on 1 and `G - 1` degrees of freedom, `G` the units with a
+#' pair; a small p-value says the errors in levels are serially
+#' correlated, and standard errors that assume no serial correlation are
+#' then too small. A difference needs the
 #' period before, so a gap removes two differences and the pairs that use
 #' them. Drukker does not say whether the second regression has a
 #' constant; `cons = FALSE` (the default) leaves it out, since the
@@ -445,9 +480,21 @@ print.wsctst <- function(x, ...) {
 #' the regressors averaged across units in each period (with the weights
 #' `w`) are added to each unit's regression, with the observed common
 #' factors `d_t` (a constant, with `cons = TRUE`, and the columns of `fac`).
-#' With `H = (D, ybar_w, Xbar_w)` and `M = I - H (H'H)^- H'` (eq 15, a
-#' generalized inverse), the unit estimates are `b_i = (X_i'M X_i)^-1
-#' X_i'M y_i`. The mean group estimator `CCEMG` is their mean (eq 53),
+#' With \eqn{D} the observed factors, \eqn{\bar y_{wt} = \sum_j w_j
+#' y_{jt}}{ybar_wt = sum_j w_j y_jt} and \eqn{\bar X_{wt}}{Xbar_wt} the
+#' weighted averages of period \eqn{t},
+#' \deqn{H = (D, \bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad
+#'   \hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,}{H = (D, ybar_w, Xbar_w), M =
+#'   I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,}
+#' \deqn{\hat b_{MG} = \frac{1}{N} \sum_i \hat b_i, \qquad
+#'   \widehat{Var}(\hat b_{MG}) = \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
+#'   b_i - \hat b_{MG})'}{N (N - 1)}, \qquad \hat b_P = \Big(\sum_i w_i X_i'
+#'   M X_i\Big)^{-1} \sum_i w_i X_i' M y_i}{b_MG = (1/N) sum_i b_i, Var(b_MG)
+#'   = sum_i (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)), b_P = (sum_i w_i
+#'   X_i'M X_i)^-1 sum_i w_i X_i'M y_i}
+#' (\eqn{(H'H)^{-}}{(H'H)^-} a generalized inverse, \eqn{N} the units;
+#' \eqn{M} is eq 15 of Pesaran 2006). The mean group estimator `CCEMG` is their
+#' mean (eq 53),
 #' with the nonparametric variance `sum (b_i - b_MG)(b_i -`
 #' `b_MG)' / (N (N - 1))` (eq 58). The pooled estimator `CCEP` is
 #' `(sum w_i X_i'M X_i)^-1 sum` `w_i X_i'M y_i`, the pooling weights equal to
