@@ -24,6 +24,17 @@
 #' from redrawing each group's decisions with replacement (Efron and
 #' Tibshirani 1993), the base group held.
 #'
+#' With \eqn{x_g} of the \eqn{n_g} cases of group \eqn{g} flagged,
+#' \eqn{p_g = x_g / n_g} and base group \eqn{b},
+#' \deqn{dp_g = p_g - p_b, \qquad di_g = p_g / p_b, \qquad
+#'   \exp\Big(\log di_g \pm z \sqrt{\frac{1}{x_g} - \frac{1}{n_g} +
+#'   \frac{1}{x_b} - \frac{1}{n_b}}\Big)}{dp_g = p_g - p_b, di_g = p_g /
+#'   p_b, exp(log di_g +- z sqrt(1/x_g - 1/n_g + 1/x_b - 1/n_b))}
+#' the Katz interval of `di`, and the score is
+#' \eqn{\mathrm{bas} = |dp|_{\max} \cdot G(p_1, \dots, p_k)}{bas =
+#' max|dp| G(p_1, ..., p_k)}, \eqn{G} the Gini coefficient of the groups'
+#' shares flagged, each group counted once.
+#'
 #' These numbers describe what the tool did to each group. They do not say
 #' why: a gap in shares flagged can come from a gap in the outcomes the
 #' tool was built to predict, from how those outcomes were recorded, or
@@ -77,7 +88,8 @@
 #'   across Baltimore and Chicago. \doi{10.48550/arXiv.2603.18987}
 #'
 #'   Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
-#'   Bootstrap*. Chapman and Hall. \doi{10.1007/978-1-4899-4541-9}
+#'   Bootstrap*. New York: Chapman and Hall.
+#'   \doi{10.1007/978-1-4899-4541-9}
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)
