@@ -7,9 +7,23 @@
 #' service, admissions) by exact maximum likelihood, the Kalman filter on
 #' the state-space form with the conditional-sum-of-squares fit as its
 #' start, as [stats::arima()] does by default, and forecasts `h` periods
-#' ahead with their standard errors. AIC is \eqn{-2 \log L + 2(k + 1)};
-#' BIC is \eqn{\mathrm{AIC} + (k + 1)(\log n - 2)}, \eqn{k} the ARMA
-#' coefficients.
+#' ahead with their standard errors. The model, with \eqn{B} the backshift
+#' operator and \eqn{\varepsilon_t}{e_t} white noise of variance
+#' \eqn{\sigma^2}{sigma2}, is
+#' \deqn{(1 - \phi B)(1 - B) y_t = (1 + \theta B) \varepsilon_t,}{(1 - phi
+#'   B)(1 - B) y_t = (1 + theta B) e_t,}
+#' with no mean (the series is differenced), `ar1` \eqn{= \phi}{= phi} and
+#' `ma1` \eqn{= \theta}{= theta}. AIC is \eqn{-2 \log L + 2(k + 1)}{-2 log L
+#' + 2 (k + 1)}; BIC is \eqn{\mathrm{AIC} + (k + 1)(\log n - 2)}{AIC + (k +
+#' 1)(log n - 2)}, that is \eqn{-2 \log L + (k + 1) \log n}{-2 log L + (k +
+#' 1) log n}, with \eqn{k} the ARMA coefficients. A forecast interval
+#' \eqn{\hat y \pm 1.96\, \mathrm{se}}{fc +/- 1.96 se} treats the counts as
+#' Gaussian; for small counts it can run below 0, and it does not include
+#' the error in the estimated coefficients.
+#'
+#' Errors: `y` with fewer than 24 values or not finite; `h` not a whole
+#' number from 1 to \eqn{2^{26}}{2^26}; a series that is constant once
+#' differenced; a fit that fails.
 #'
 #' @param y The counts, in time order, 24 at least.
 #' @param h The periods to forecast, at most 67108864 (2^26).
@@ -22,6 +36,7 @@
 #'   AS 154: an algorithm for exact maximum likelihood estimation of
 #'   autoregressive-moving average models by means of Kalman filtering.
 #'   *Journal of the Royal Statistical Society C*, 29(3), 311-322.
+#'   \doi{10.2307/2346910}
 #' @examples
 #' # 48 simulated months of counts
 #' set.seed(1)
@@ -38,7 +53,24 @@ arimfc <- function(y, h = 12) .sv("arimfc", list(y = y, h = h), "tsfit")
 #' and scores the forecasts against them: the mean absolute percentage
 #' error (each error over the larger of the count and 1) and the root
 #' mean square error. The model must difference the series once at
-#' least (`order[2]` or `seasonal[2]` above 0), so it has no mean.
+#' least (`order[2]` or `seasonal[2]` above 0), so it has no mean:
+#' \deqn{\phi(B) \Phi(B^s) (1 - B)^d (1 - B^s)^D y_t = \theta(B)
+#'   \Theta(B^s) \varepsilon_t,}{phi(B) Phi(B^s) (1 - B)^d (1 - B^s)^D y_t =
+#'   theta(B) Theta(B^s) e_t,}
+#' with \eqn{\phi}{phi}, \eqn{\theta}{theta}, \eqn{\Phi}{Phi},
+#' \eqn{\Theta}{Theta} polynomials of degrees \eqn{p, q, P, Q}. With
+#' \eqn{a_i} the held-out counts and \eqn{f_i} their forecasts,
+#' \deqn{\mathrm{MAPE} = \frac{100}{h} \sum_i \frac{|a_i - f_i|}{\max(a_i,
+#'   1)}, \qquad \mathrm{RMSE} = \sqrt{\frac{1}{h} \sum_i (a_i -
+#'   f_i)^2};}{mape = 100 / h sum |a_i - f_i| / max(a_i, 1), rmse =
+#'   sqrt(mean((a_i - f_i)^2));}
+#' AIC and BIC are those of [arimfc()] on the training values. One
+#' hold-out of \eqn{h} values is a rough guide to accuracy, not a
+#' guarantee.
+#'
+#' Errors: `y` with fewer than 36 values, or fewer than 24 before the last
+#' `h`; a seasonal period below 1; no differencing; orders that are not
+#' whole numbers from 0; a fit that fails.
 #'
 #' @param y The counts, in time order, 36 at least.
 #' @param h The values held out.
@@ -54,6 +86,7 @@ arimfc <- function(y, h = 12) .sv("arimfc", list(y = y, h = h), "tsfit")
 #'   AS 154: an algorithm for exact maximum likelihood estimation of
 #'   autoregressive-moving average models by means of Kalman filtering.
 #'   *Journal of the Royal Statistical Society C*, 29(3), 311-322.
+#'   \doi{10.2307/2346910}
 #' @examples
 #' set.seed(1)
 #' y <- rpois(60, 50 + 10 * sin(2 * pi * (1:60) / 12))
@@ -73,6 +106,21 @@ sarfc <- function(y, h = 12, order = c(1, 1, 1), seasonal = c(0, 1, 1, 12)) {
 #' counts between every pair of categories: whether the same places score
 #' high on both.
 #'
+#' With \eqn{c_{up}}{c_up} the count of category \eqn{p} in unit \eqn{u}
+#' of \eqn{U} units and \eqn{\bar c_p}{cbar_p} its mean over the units,
+#' \deqn{r_{pq} = \frac{\sum_u (c_{up} - \bar c_p)(c_{uq} - \bar
+#'   c_q)}{\sqrt{\sum_u (c_{up} - \bar c_p)^2 \sum_u (c_{uq} - \bar
+#'   c_q)^2}}.}{r_pq = sum_u (c_up - cbar_p)(c_uq - cbar_q) / sqrt(sum_u (c_up
+#'   - cbar_p)^2 sum_u (c_uq - cbar_q)^2).}
+#' Only units with at least one event of some category enter, so a place
+#' with no event of any kind does not count. Larger units have more of
+#' everything, which makes the correlations positive; divide by a
+#' population or area first when that is not the question. No test is
+#' given: counts of events by place are not independent.
+#'
+#' Errors: `units` not a named list of two categories at least, of
+#' character vectors; fewer than two units in all.
+#'
 #' @param units A named list, one element per category: the unit of each
 #'   event (`NA` dropped).
 #' @return A list of class `catcor`: `r` (categories by categories, `NA`
@@ -81,6 +129,7 @@ sarfc <- function(y, h = 12, order = c(1, 1, 1), seasonal = c(0, 1, 1, 12)) {
 #' @references Pearson, K. (1896). Mathematical contributions to the
 #'   theory of evolution. III. Regression, heredity, and panmixia.
 #'   *Philosophical Transactions of the Royal Society A*, 187, 253-318.
+#'   \doi{10.1098/rsta.1896.0007}
 #'
 #' @examples
 #' # simulated events of three categories in 20 areas
@@ -105,12 +154,30 @@ catcor <- function(units) {
 #' Ornstein-Uhlenbeck (Langevin) fit and simulation of a count series
 #'
 #' Treats a daily count series as a noisy mean-reverting intensity,
-#' \eqn{dX_t = \theta (\mu - X_t) dt + \sigma dW_t}: \eqn{\theta},
-#' \eqn{\mu} and \eqn{\sigma} from the least-squares regression of the
-#' first differences on the lagged values (\eqn{\theta = -b}, at least
-#' \eqn{10^{-6}}, \eqn{\mu = -a/b}, \eqn{\sigma} the residual standard
-#' deviation), then `npath` Euler-Maruyama paths of `days / dt` steps from
-#' the last value. Draws come from `seed`, as [set.seed()] takes it.
+#' \deqn{dX_t = \theta (\mu - X_t)\, dt + \sigma\, dW_t,}{dX_t = theta (mu
+#'   - X_t) dt + sigma dW_t,}
+#' with \eqn{W} a Wiener process. \eqn{\theta}{theta}, \eqn{\mu}{mu} and
+#' \eqn{\sigma}{sigma} come from the least-squares line \eqn{y_{t+1} - y_t
+#' = a + b y_t}{y_(t+1) - y_t = a + b y_t}: \eqn{\theta = -b}{theta = -b}
+#' (at least \eqn{10^{-6}}{1e-6}), \eqn{\mu = -a/b}{mu = -a / b}, and
+#' \eqn{\sigma}{sigma} the standard deviation of the residuals (on
+#' \eqn{n - 2}), the time step of `y` taken as 1. The paths follow the
+#' Euler-Maruyama scheme (Kloeden and Platen 1992)
+#' \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
+#'   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
+#' \eqn{\Delta}{dt} = `dt`, \eqn{Z_k} standard normal, from the last value:
+#' each path has \eqn{m = \max(1, \lfloor \mathrm{days} / \Delta
+#' \rfloor)}{m = max(1, floor(days / dt))} points, the first the last value
+#' of `y`, so it ends at time \eqn{(m - 1) \Delta}{(m - 1) dt}. `halflife`
+#' is \eqn{\log 2 / \theta}{log 2 / theta}, the time for a gap from
+#' \eqn{\mu}{mu} to halve. Draws come from `seed`, as [set.seed()] takes
+#' it. The model is a smooth stand-in for a count: paths can go below 0,
+#' and the quantiles are a spread of plausible levels, not a forecast
+#' interval with a stated coverage.
+#'
+#' Errors: `y` with fewer than three values or not finite; `npath` not a
+#' whole number from 1; `days` outside 0 to \eqn{10^7}{1e7}; `dt` not
+#' positive; `npath` times the steps above \eqn{10^8}{1e8}.
 #'
 #' @param y The counts, in time order, three at least.
 #' @param npath The paths.
@@ -118,8 +185,8 @@ catcor <- function(units) {
 #' @param dt The step.
 #' @inheritParams bamscl
 #' @return A list of class `ousim`: `theta`, `mu`, `sigma`, `halflife`
-#'   (\eqn{\log 2 / \theta}), `q` (the 5%, 50% and 95% points of the last
-#'   step), `paths` (paths by steps) and `n`.
+#'   (\eqn{\log 2 / \theta}{log 2 / theta}), `q` (the 5%, 50% and 95% points of
+#'   the last step), `paths` (paths by steps) and `n`.
 #' @references Uhlenbeck, G. E. and Ornstein, L. S. (1930). On the theory
 #'   of the Brownian motion. *Physical Review*, 36(5), 823-841.
 #'   \doi{10.1103/PhysRev.36.823}
@@ -141,15 +208,31 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #' Fokker-Planck evolution of a count density
 #'
 #' The density of the Ornstein-Uhlenbeck process fitted as in [ousim()],
-#' evolved by the Fokker-Planck equation \eqn{\partial_t p = -\partial_x
-#' (\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}, here with
-#' the drift taken outside the derivative as in the explicit scheme
-#' used: central differences on `ngrid` points from 0 to 1.5 times the
-#' largest count plus 1, `nstep` steps of 0.05, edges copied from their
-#' neighbours, the density kept non-negative and of total 1. It starts as
-#' a normal curve at the last count with standard deviation
-#' \eqn{\sigma + 1}. The stationary variance is \eqn{\sigma^2 / (2
-#' \theta)}.
+#' evolved by the Fokker-Planck equation
+#' \deqn{\partial_t p = -\partial_x \{\theta (\mu - x) p\} + \tfrac12
+#'   \sigma^2 \partial_x^2 p,}{dp/dt = -d/dx (theta (mu - x) p) + sigma^2 / 2
+#'   d2p/dx2,}
+#' here with the drift taken outside the derivative as in the explicit
+#' scheme used: with grid step \eqn{\delta}{dx} and time step
+#' \eqn{\tau = 0.05}{tau = 0.05},
+#' \deqn{p_i' = p_i + \tau \Big\{-\theta (\mu - x_i) \frac{p_{i+1} -
+#'   p_{i-1}}{2 \delta} + \frac{\sigma^2}{2} \frac{p_{i+1} - 2 p_i +
+#'   p_{i-1}}{\delta^2}\Big\},}{p_i' = p_i + tau (-theta (mu - x_i) (p_(i+1)
+#'   - p_(i-1)) / (2 dx) + sigma^2 / 2 (p_(i+1) - 2 p_i + p_(i-1)) / dx^2),}
+#' on `ngrid` points from 0 to 1.5 times the largest count plus 1,
+#' `nstep` steps, edges copied from their neighbours, the density kept
+#' non-negative and of total 1. It starts as a normal curve at the last
+#' count with standard deviation \eqn{\sigma + 1}{sigma + 1}. `statvar` is
+#' the stationary variance \eqn{\sigma^2 / (2 \theta)}{sigma^2 / (2
+#' theta)}. The explicit scheme is stable only when \eqn{\tau \sigma^2 /
+#' (2 \delta^2) \le 1/2}{tau sigma^2 / (2 dx^2) <= 1/2}; past that the
+#' density alternates between grid points and `peak` is not reliable, so
+#' check that quantity (or use fewer grid points) before reading the
+#' shape.
+#'
+#' Errors: `y` with fewer than three values or not finite; `ngrid` not a
+#' whole number from 3 to \eqn{2^{26}}{2^26}; `nstep` not a whole number
+#' from 0.
 #'
 #' @inheritParams ousim
 #' @param ngrid The grid points, at most 67108864 (2^26).
@@ -158,7 +241,7 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #'   `density`, `peak` (the grid point of the highest density) and
 #'   `statvar`.
 #' @references Risken, H. (1989). *The Fokker-Planck Equation*, 2nd ed.
-#'   Springer.
+#'   Springer. \doi{10.1007/978-3-642-61544-3}
 #' @examples
 #' set.seed(1)
 #' f <- fpdens(rpois(200, 20))
@@ -173,14 +256,28 @@ fpdens <- function(y, ngrid = 64, nstep = 200) {
 #'
 #' Treats yearly counts as the prey \eqn{x(t)} and their three-year
 #' trailing mean as a stand-in predator \eqn{y(t)} (an enforcement series
-#' can take its place) in \eqn{\dot x = \alpha x - \beta x y}, \eqn{\dot
-#' y = \delta x y - \gamma y}: \eqn{\alpha} is the median log growth of
-#' \eqn{x} plus 0.05, \eqn{\gamma} minus the median log growth of
-#' \eqn{y} plus 0.05, \eqn{\beta = \alpha / \mathrm{median}(y)},
-#' \eqn{\delta = \gamma / \mathrm{median}(x)}, and the linearised cycle
-#' has period \eqn{2\pi / \sqrt{\alpha\gamma}} (D'Orsogna and Perc 2015,
-#' section 3.4). The rates describe the series; they are not a fitted
-#' dynamical model.
+#' can take its place) in
+#' \deqn{\dot x = \alpha x - \beta x y, \qquad \dot y = \delta x y - \gamma
+#'   y:}{dx/dt = alpha x - beta x y, dy/dt = delta x y - gamma y:}
+#' with \eqn{x_t = \max(c_t, 1)}{x_t = max(c_t, 1)}, \eqn{c_t} the count of
+#' year \eqn{t}, \eqn{y_t} the mean
+#' of \eqn{x_{t-2}, x_{t-1}, x_t}{x_(t-2), x_(t-1), x_t} (\eqn{x_t} itself
+#' for the first two years), and \eqn{\mathrm{med}}{med} the median,
+#' \deqn{\alpha = \mathrm{med}_t \log\frac{x_{t+1}}{x_t} + 0.05, \quad
+#'   \gamma = -\mathrm{med}_t \log\frac{y_{t+1}}{y_t} + 0.05, \quad \beta =
+#'   \frac{\alpha}{\mathrm{med}(y)}, \quad \delta =
+#'   \frac{\gamma}{\mathrm{med}(x)},}{alpha = med log(x_(t+1) / x_t) + 0.05,
+#'   gamma = -med log(y_(t+1) / y_t) + 0.05, beta = alpha / med(y), delta =
+#'   gamma / med(x),}
+#' and the linearised cycle has period \eqn{2\pi / \sqrt{\alpha\gamma}}{2
+#' pi / sqrt(alpha gamma)} (D'Orsogna and Perc 2015, section 3.4), with
+#' \eqn{\alpha\gamma}{alpha gamma} floored at \eqn{10^{-6}}{1e-6}. The
+#' 0.05 offsets keep the rates positive; they are a convention, not
+#' estimated. The rates describe the series; they are not a fitted
+#' dynamical model, and the period is not a forecast of a turning point.
+#'
+#' Errors: `y` with fewer than five values or below 0; `year` of another
+#' length.
 #'
 #' @param y The yearly counts (counts below 1 count as 1), five at least.
 #' @param year `NULL` or the year of each count.
