@@ -39,6 +39,29 @@
 #' extracts them; Hare et al. 2017), in points of one spacing; [chmb()]
 #' compares the raw profiles of tool marks instead.
 #'
+#' In symbols: the cross-correlation of segment \eqn{s} (points
+#' \eqn{t \in s}{t in s} of `a`) with `b` at lag \eqn{\ell}{l} is
+#' \deqn{r_s(\ell) = \mathrm{cor}\{(a_t, b_{t + \ell}) : t \in s,\ a_t,
+#'   b_{t + \ell} \mbox{ not missing}\},}{r_s(l) = cor(a_t, b_(t + l)) over
+#'   t in s with neither missing,}
+#' and with \eqn{C_s} the candidate lags of segment \eqn{s} and
+#' \eqn{\ell^*}{l*} the congruent lag, the score is
+#' \deqn{\mathrm{CMPS} = \#\{s : \min_{c \in C_s} |c - \ell^*| \le
+#'   t_x\},}{CMPS = #{s : min over c in C_s of |c - l*| <= tx},}
+#' \eqn{t_x} = `tx`, and `scaled` is CMPS over the number of basis
+#' segments.
+#'
+#' The score measures how far two signatures agree; it is evidence about
+#' a source only through the scores of known same- and different-source
+#' pairs of the same kind, measured the same way, and it is never by
+#' itself an identification.
+#'
+#' Errors: `a` or `b` not numbers, or holding an infinite value; `len` not
+#' a whole number from 2, or longer than `a` from its first value to its
+#' last; `npeaks` not one to eight whole numbers from 1; `tx` not a whole
+#' number from 0; `full` not `TRUE` or `FALSE`; with `full = FALSE`, `b`
+#' shorter than a widened segment.
+#'
 #' @param a The comparison signature: numbers, `NA` for a missing point.
 #' @param b The reference signature, the same way.
 #' @param len The length of a basis segment in points: one whole number
@@ -68,6 +91,7 @@
 #'   Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 #'   bullet land impressions. *The Annals of Applied Statistics*, 11(4),
 #'   2332-2356. \doi{10.1214/17-AOAS1080}
+#' @seealso [chmb()] for raw tool-mark profiles.
 #' @examples
 #' set.seed(1)
 #' a <- cumsum(rnorm(600, sd = 0.5)) + sin(seq_len(600) / 9)
