@@ -28,13 +28,19 @@
 #' then the kept values that occur. The result carries an attribute
 #' `recode`: the mapping and the kept values.
 #'
+#' Errors: `x` not a vector; `map` or `vlabs` not a named character vector
+#' (every name present and not empty); `keep` not labels; an observed
+#' value that is neither mapped nor kept (in `relbl()`, a level, seen or
+#' not); with `keepna = FALSE`, a missing code.
+#'
 #' @param x The labels or codes: a vector or a factor.
 #' @param map,vlabs A named character vector: old label (or code) =
 #'   new label.
 #' @param keep Values that pass through unchanged.
 #' @param keepna `FALSE` refuses missing codes.
 #' @return `grdrcd()` and `deccodes()`: a character vector the length of
-#'   `x`. `relbl()`: a factor.
+#'   `x`, `NA` where `x` is missing, with the attribute `recode` (a list:
+#'   `mapping`, `kept`). `relbl()`: a factor with the same attribute.
 #' @seealso [grdlvls()], [declbld()], [vrfrcd()], [vrfmrg()].
 #' @examples
 #' # simulated race codes of an imported file
@@ -94,6 +100,10 @@ relbl <- function(x, map, keep = character()) {
 #' reference must be the first level, so the group every model contrast is
 #' measured against is stated rather than left to alphabetical order.
 #'
+#' Errors: `x` not a vector; `lvls` empty, not text, with a missing value
+#' or a level named twice; a value of `x` outside `lvls`; `ref` not a
+#' label, or not `lvls[1]`.
+#'
 #' @param x The labels: a vector or a factor.
 #' @param lvls The levels, a non-empty character vector without `NA`, the
 #'   reference first.
@@ -143,6 +153,10 @@ grdlvls <- function(x, lvls, ref = NULL) {
 #' (numerically when the codes are numbers). A column with neither a
 #' `labels` attribute nor `vlabs` is refused.
 #'
+#' Errors: `x` not a vector; a `labels` attribute without names; neither a
+#' `labels` attribute nor `vlabs`; `vlabs` not a named character vector; a
+#' code with no label.
+#'
 #' @param x The codes, with or without a `labels` attribute.
 #' @param vlabs `NULL`, or a named character vector code = label, used when
 #'   `x` has no `labels` attribute.
@@ -187,6 +201,9 @@ declbld <- function(x, vlabs = NULL) {
 #' observation. Encode it explicitly first, for example
 #' `as.integer(x == "treated")`.
 #'
+#' Errors: `col` not one name; `x` not an atomic vector, a factor or text,
+#' or holding a value other than 0, 1 (or `FALSE`, `TRUE`) and `NA`.
+#'
 #' @param x The column.
 #' @param col Its name, for the message.
 #' @return `TRUE`, invisibly; an error otherwise.
@@ -227,6 +244,10 @@ grdbin <- function(x, col) {
 #' the mapping does not name must be unchanged), that no row was lost or
 #' added and that missingness did not change. This is how swapped groups
 #' are caught before any model runs.
+#'
+#' Errors (the checks, in order): `orig` or `recd` not a vector; lengths
+#' that differ; missing values in different rows; an original label sent
+#' to two new ones; an original label sent elsewhere than `decl` says.
 #'
 #' @param orig,recd The column before and after the recode.
 #' @param decl The declared mapping, a named vector old = new.
@@ -284,6 +305,19 @@ vrfrcd <- function(orig, recd, decl) {
 #' A label of `x` that the published counts do not have is a failure.
 #' With `strict` (the default) a failure is an error; otherwise the check
 #' is returned with `ok` `FALSE` and its `message`.
+#'
+#' With \eqn{n_l} the count of label \eqn{l} in `x` and \eqn{P_l} its
+#' published count, the counts agree when \eqn{|n_l - P_l| \le} `tol`
+#' for every label. A permutation \eqn{\pi} of the labels is reported
+#' when \eqn{|n_l - P_{\pi(l)}| \le}{|n_l - P_pi(l)| <=} `tol` for every
+#' \eqn{l} (label \eqn{l} of `x` would read \eqn{\pi(l)}): the first one
+#' found, so where several labels have equal counts
+#' other permutations fit as well. A fitting permutation is a strong hint
+#' of swapped labels, not a proof: counts can match by chance.
+#'
+#' Errors: `x` not a vector; `tol` not one number from 0; `pub` not a
+#' named numeric vector without missing values; with `strict`, a label of
+#' `x` not in `pub`, or counts that differ.
 #'
 #' @param x The recoded labels.
 #' @param pub The published counts, a named numeric vector (label = count).
@@ -352,6 +386,10 @@ print.vrfmrg <- function(x, ...) {
 #' the source reported. When the column carries a `labels` attribute it
 #' is decoded by it ([declbld()]); otherwise by `codebook`; otherwise the
 #' values are taken as labels.
+#'
+#' Errors: `imported` not a vector; `codebook` not a named vector; and the
+#' errors of [declbld()] and [vrfmrg()]; with `strict`, value labels that
+#' disagree with `codebook`.
 #'
 #' @param imported The column as imported.
 #' @param soucnts The counts the source program reported, a named numeric
