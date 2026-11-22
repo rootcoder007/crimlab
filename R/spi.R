@@ -88,22 +88,38 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' robbery, domestic violence and fraud in the local government areas of
 #' New South Wales to the air quality index month by month.
 #'
-#' With the spatial distance `ds` (planar, or kilometres on the sphere with
-#' `lonlat`) and the time distance `dt`, the space-time distance is
-#' `d^2 = ds^2 + tau dt^2` (eq 7, the spatial scale set to 1) and the
-#' weight `w = exp(-d^2 / h^2)` (eq 8); `beta_i = (X'W_i X)^-1 X'W_i y`
-#' (eq 5). Without `t` (or with `tau = 0`) it is geographically weighted
-#' regression. The cross-validation score is `sum (y_i - y_(-i))^2` (eq
-#' 9), the leave-one-out prediction from the fit at `i` without
-#' observation `i` (computed as `e_i / (1 - S_ii)`, `S` the hat matrix).
-#' Kuo and Putra choose `tau` and the bandwidth `h` by cross-validation or
-#' by "the corrected Akaike information criterion" without giving it; the
-#' `aicc` here is the one of the GWR literature, `n log(RSS / n) + n log(2 pi)`
-#' `+ n (n + tr S) / (n - 2 - tr` `S)`. Give several values of `h` and
-#' `tau` and the pair with the smallest `crit` is fitted; all are in
-#' `grid`. The local standard errors are `sigma^2` times the diagonal of
-#' `(X'W_iX)^-1 X'W_i^2 X (X'W_iX)^-1`, `sigma^2 = RSS / (n - 2 tr S`
-#' `+ tr S'S)`.
+#' With the spatial distance \eqn{d_s}{ds} (planar, or kilometres on the
+#' sphere with `lonlat`) and the time distance \eqn{d_t}{dt} between
+#' observations \eqn{i} and \eqn{j},
+#' \deqn{d_{ij}^2 = d_s^2 + \tau d_t^2, \qquad w_{ij} = \exp(-d_{ij}^2 /
+#'   h^2), \qquad \hat\beta_i = (X^\top W_i X)^{-1} X^\top W_i
+#'   y}{d_ij^2 = ds^2 + tau dt^2, w_ij = exp(-d_ij^2 / h^2), beta_i = (X'W_i
+#'   X)^-1 X'W_i y}
+#' (eqs 5, 7 and 8, the spatial scale set to 1), with \eqn{W_i =
+#' \mathrm{diag}(w_{i1}, \dots, w_{in})}{W_i = diag(w_i1, ..., w_in)}.
+#' Without `t` (or with `tau = 0`) it is geographically weighted
+#' regression. With \eqn{S} the hat matrix (row \eqn{i} is \eqn{x_i^\top
+#' (X^\top W_i X)^{-1} X^\top W_i}{x_i'(X'W_i X)^-1 X'W_i}) and \eqn{e_i}
+#' the residuals, the scores are
+#' \deqn{\mathrm{CV} = \sum_i \Big(\frac{e_i}{1 - S_{ii}}\Big)^2, \qquad
+#'   \mathrm{AICc} = n \log\frac{\mathrm{RSS}}{n} + n \log(2\pi) + n
+#'   \frac{n + \mathrm{tr} S}{n - 2 - \mathrm{tr} S}}{CV = sum (e_i / (1 -
+#'   S_ii))^2, AICc = n log(RSS / n) + n log(2 pi) + n (n + tr S) / (n - 2 -
+#'   tr S)}
+#' (the CV score is eq 9, the leave-one-out residual from the fit at
+#' \eqn{i} without observation \eqn{i}). Kuo and Putra choose `tau` and
+#' the bandwidth `h` by cross-validation or by "the corrected Akaike
+#' information criterion" without giving it; the `aicc` here is the one
+#' of the GWR literature. Give several values of `h` and `tau` and the pair
+#' with the smallest `crit` is fitted; all are in `grid`. The local
+#' standard errors are the roots of the diagonal of
+#' \deqn{\hat\sigma^2 (X^\top W_i X)^{-1} X^\top W_i^2 X (X^\top W_i
+#'   X)^{-1}, \qquad \hat\sigma^2 = \frac{\mathrm{RSS}}{n - 2\,
+#'   \mathrm{tr} S + \mathrm{tr}(S^\top S)}.}{sigma^2 (X'W_iX)^-1 X'W_i^2 X
+#'   (X'W_iX)^-1, sigma^2 = RSS / (n - 2 tr S + tr S'S).}
+#' They ignore the choice of the bandwidth, so local tests from them are
+#' too optimistic; maps of local coefficients describe the data and are
+#' not separate findings for each place.
 #'
 #' @param y The outcome: finite numbers.
 #' @param x The regressors: a numeric matrix or data frame, one row per
@@ -196,9 +212,16 @@ print.gtwreg <- function(x, ...) {
 #' Support is the share of observations holding both sides; confidence,
 #' the support over that of the left-hand side (its coverage); lift, the
 #' confidence over the support of the right-hand side, 1 for a side that
-#' tells nothing of the other. Two levels of one variable never occur
-#' together, so no rule joins them, and a pair of levels never observed
-#' together is no rule.
+#' tells nothing of the other. With \eqn{N} observations,
+#' \deqn{\mathrm{supp}(a \Rightarrow b) = \frac{N_{ab}}{N}, \quad
+#'   \mathrm{conf} = \frac{N_{ab}}{N_a}, \quad \mathrm{cov} =
+#'   \frac{N_a}{N}, \quad \mathrm{lift} = \frac{N_{ab} N}{N_a N_b},}{supp =
+#'   N_ab / N, conf = N_ab / N_a, cov = N_a / N, lift = N_ab N / (N_a N_b),}
+#' with \eqn{N_{ab}}{N_ab} the observations holding both levels and
+#' \eqn{N_a}, \eqn{N_b} each (for \eqn{\{\} \Rightarrow b}{{} => b},
+#' \eqn{N_a = N}). A rule is an association in these data, not a cause. Two
+#' levels of one variable never occur together, so no rule joins them, and a
+#' pair of levels never observed together is no rule.
 #'
 #' @param x,y The two variables: factors (their levels, in order) or
 #'   vectors (their sorted values), one value per observation, no `NA`.
