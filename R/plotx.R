@@ -9,11 +9,24 @@
 #' `target`; areas outside the outer limits are drawn in a second colour
 #' and a second shape, and labelled when `area` is given.
 #'
-#' @details The funnel limits at expected count \eqn{E} and level \eqn{p} are
+#' @details With the \eqn{n} values sorted, \eqn{x_{(1)} \le \dots \le
+#'   x_{(n)}}{x_(1) <= ... <= x_(n)}, the Lorenz curve joins the origin to
+#'   the points \deqn{\Big(\frac{i}{n}, \; \frac{\sum_{j \le i}
+#'   x_{(j)}}{\sum_j x_{(j)}}\Big), \quad i = 1, \dots, n;}{(i / n, sum_(j
+#'   <= i) x_(j) / sum_j x_(j)), i = 1, ..., n;} it lies on the diagonal
+#'   when every unit holds the same and bows below it as the total
+#'   concentrates in fewer units (Lorenz 1905). A curve that hugs the
+#'   lower right means a few units (places, people) account for most of
+#'   the total.
+#'
+#'   The funnel limits at expected count \eqn{E} and level \eqn{p} are
 #'   the Poisson quantiles \eqn{q_{(1-p)/2}} and \eqn{q_{(1+p)/2}} of a count
 #'   with mean `target` \eqn{E}, divided by \eqn{E}; they are drawn through
 #'   the areas' own expected counts. An area with either count missing is
-#'   dropped whole.
+#'   dropped whole. An area outside the limits is one to look at, not one
+#'   shown to perform worse: expected counts rest on a model, and with many
+#'   areas some fall outside by chance (one in twenty outside 95 per cent
+#'   limits).
 #'
 #' @param x For `plotlrnz()`, non-negative values, one per unit, or a data
 #'   frame with columns `pop` and `share` (a Lorenz curve already computed,
@@ -34,7 +47,12 @@
 #'   a curve given as a frame); for `plotfnl()` a data frame with `area`,
 #'   `observed`, `expected`, `ratio` and `outside` (beyond the outer
 #'   limits).
-#' @references Spiegelhalter, D. J. (2005). Funnel plots for comparing
+#' @references
+#'   Lorenz, M. O. (1905). Methods of measuring the concentration of
+#'   wealth. *Publications of the American Statistical Association*,
+#'   9(70), 209-219. \doi{10.1080/15225437.1905.10503443}
+#'
+#'   Spiegelhalter, D. J. (2005). Funnel plots for comparing
 #'   institutional performance. *Statistics in Medicine*, 24(8), 1185-1202.
 #'   \doi{10.1002/sim.1970}
 #' @examples
@@ -121,6 +139,18 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #' concentration (Lorenz) curves of the groups with their Gini
 #' coefficients.
 #'
+#' The ridgelines and violins draw the kernel density estimate of
+#' [stats::density()] with its default Gaussian kernel, \deqn{\hat f(x) =
+#' \frac{1}{n h} \sum_{i=1}^n K\Big(\frac{x - x_i}{h}\Big),}{f(x) = sum_i
+#' K((x - x_i) / h) / (n h),} with \eqn{h} the bandwidth `bw` and \eqn{K}
+#' the standard normal density (Silverman 1986); a smaller `bw` shows more
+#' bumps, some of them noise. The distribution functions are the
+#' empirical \eqn{\hat F(x) = \#\{i : x_i \le x\} / n}{F(x) = #{i : x_i <=
+#' x} / n}: the share of values at or below \eqn{x}. Hexagonal binning
+#' (Carr et al. 1987) counts the points in each cell of a hexagonal grid,
+#' which shows where points pile up when a scatter plot would be a solid
+#' blot.
+#'
 #' @param x Numbers (non-negative for `plotgain()`).
 #' @param y For `plothex()`, numbers, one per value of `x`.
 #' @param grp `NULL` (one group) or a group per value of `x`.
@@ -136,6 +166,16 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #'   `x`, `y` and `count`, by row of hexagons and then column; for
 #'   `plotgain()` `grp`, `pop` and `share`, with the Gini per group as
 #'   attribute `gini`. Values that are not finite are left out.
+#' @references
+#'   Silverman, B. W. (1986). *Density Estimation for Statistics and Data
+#'   Analysis*. Chapman and Hall, London. Reissued by Routledge (2018).
+#'   \doi{10.1201/9781315140919}
+#'
+#'   Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J.
+#'   S. (1987). Scatterplot matrix techniques for large N. *Journal of the
+#'   American Statistical Association*, 82(398), 424-436.
+#'   \doi{10.2307/2289444}
+#' @seealso [cconc()] for the Gini coefficient and its interval.
 #' @examples
 #' set.seed(1)
 #' x <- c(rnorm(100), rnorm(100, 2))
@@ -331,6 +371,14 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #' multiples). `plotbump()` draws the rank of each series in each period
 #' (a bump chart).
 #'
+#' The horizon chart (Heer, Kong and Agrawala 2009) plots \eqn{d_t = y_t -
+#' \mathrm{median}(y)}{d_t = y_t - median(y)} of each series; with \eqn{D}
+#' the largest \eqn{|d_t|} over all series, each band covers \eqn{D /}
+#' `bands` and `band` is \eqn{\lceil |d_t| \, \mathrm{bands} / D
+#' \rceil}{ceiling(|d_t| bands / D)}, so the darkest shade marks the
+#' largest distances. The calendar shades each day by its value in nine
+#' equal steps between the least and the greatest value.
+#'
 #' @param x For `plotcal()`, dates (or text `as.Date()` reads), one per
 #'   value of `y`.
 #' @param y Numbers.
@@ -345,6 +393,11 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #'   `date`, `year`, `week`, `wday` (1 for Monday) and `y`; for the others
 #'   `grp`, `prd` and `y`, with `band` (`plothrz()`) or `rank`
 #'   (`plotbump()`).
+#' @references Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the
+#'   horizon: the effects of chart size and layering on the graphical
+#'   perception of time series visualizations. *Proceedings of the SIGCHI
+#'   Conference on Human Factors in Computing Systems*, 1303-1312.
+#'   \doi{10.1145/1518701.1518897}
 #' @examples
 #' days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")
 #' plotcal(days, seq_along(days) %% 7)
@@ -550,9 +603,17 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #'
 #' A cohort is the units first treated in the same period. Its mean in a
 #' period is over its units observed then; the moving average is over that
-#' period and the `ma - 1` before it, so the first `ma - 1` periods of a
-#' cohort have no value. With `norm`, a cohort whose period before adoption
-#' is not in the window, or is 0, has no values.
+#' period and the `ma - 1` periods before it in which the cohort is
+#' observed, so the first `ma - 1` periods of a cohort have no value. With
+#' \eqn{g} the cohort's first period and \eqn{\bar y_{g,t}}{ybar_g,t} the
+#' smoothed mean, the point drawn at \eqn{e = t - g} periods since
+#' adoption is \deqn{v_{g,e} = \bar y_{g,t} / \bar y_{g,g-1}}{v_g,e = ybar_g,t
+#' / ybar_g,g-1} with `norm`, and \eqn{\bar y_{g,t}}{ybar_g,t} without it.
+#' With `norm`, a cohort whose period before adoption is not in the
+#' window, or is 0, has no values. Paths that already part before
+#' adoption warn that a difference-in-differences comparison of these
+#' cohorts rests on a weak parallel-trends assumption; paths that move
+#' together do not prove it.
 #'
 #' @param y The outcome: numbers, one per row.
 #' @param unit,time The unit and the period of each row; `time` numbers.
