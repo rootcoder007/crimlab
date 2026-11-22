@@ -205,7 +205,7 @@ bool rsfac(Ctx &c, Val &out) {
     std::vector<double> &v = kv.second;
     double tot = 0;
     for (double a : v) tot += a;
-    std::sort(v.begin(), v.end(), std::greater<double>());
+    std::sort(v.begin(), v.end(), [](double a, double b) { return a > b; });
     const double n = static_cast<double>(v.size());
     Row w{kv.first, n, tot, v[0], NA, NA, NA};
     if (v.size() > 1) {
