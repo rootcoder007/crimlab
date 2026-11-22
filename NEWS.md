@@ -74,6 +74,12 @@
   log odds of each level against the one below with slopes free by pair
   unless named in `par`, beside the cumulative logit, still the default.
   `gocoef()` and the print method show either.
+* `cntreg()` fits a count on adjustment columns alone when `grp` is not
+  given. Its `coef` gives every term's rate ratio with its interval
+  (`irr`, `lo`, `hi`), and the result the likelihood-ratio test of
+  overdispersion, `lr`, with `plr` from half a chi-square on one degree
+  of freedom, as the Poisson model sits on the boundary of the negative
+  binomial's.
 
 # crimlab 0.0.4
 

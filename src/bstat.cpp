@@ -314,11 +314,17 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
   double tot = 0.0;
   for (int i = 0; i < n; ++i) tot += yy[i];
   clab::tot0(tot, "y", "events");
-  if (Rf_isNull(uv[1])) fail("`grp` must give the group of each count.");
-  csp::lab g = csp::codes(uv[1], "grp", n);
-  np += 2;
-  if (g.g < 2) fail("`grp` has one group: a rate ratio needs two.");
-  const int r0 = Rf_isNull(ref) ? 0 : clab::ref(ref, g.lev, g.g) - 1;
+  // without grp: a regression on the adjustment columns alone
+  const bool hasg = !Rf_isNull(uv[1]);
+  csp::lab g{R_NilValue, R_NilValue, 0};
+  if (hasg) {
+    g = csp::codes(uv[1], "grp", n);
+    np += 2;
+    if (g.g < 2) fail("`grp` has one group: a rate ratio needs two.");
+  } else if (!Rf_isNull(ref)) {
+    fail("`ref` needs `grp`.");
+  }
+  const int r0 = !hasg || Rf_isNull(ref) ? 0 : clab::ref(ref, g.lev, g.g) - 1;
   const double z = zq(level);
   const bool dogee = csp::flag(gee, "gee"), adjc = csp::flag(cadj, "cadj");
   std::vector<double> off;
@@ -419,7 +425,7 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
   const int ng = static_cast<int>(gt.size());
   // separation: a group term whose group, or the reference, has no counts
   std::vector<double> gsum(static_cast<std::size_t>(g.g), 0.0);
-  for (int i = 0; i < n; ++i) gsum[static_cast<std::size_t>(INTEGER(g.code)[i])] += yy[i];
+  for (int i = 0; hasg && i < n; ++i) gsum[static_cast<std::size_t>(INTEGER(g.code)[i])] += yy[i];
   auto est = [&](const row &w, int j, double *b, double *s) {
     const std::size_t fo = static_cast<std::size_t>(w.f), jj = static_cast<std::size_t>(j);
     *b = ok[w.f] ? beta[fo * sp + jj] : qnan;
@@ -428,10 +434,11 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
                                 : vc[fo * sp * sp + jj * sp + jj] * (w.f == 2 ? 1.0 : fc);
     *s = std::sqrt(v);
   };
-  cols cf(6);
+  cols cf(9);
   SEXP cfit = cf.str("fit", nr * p), cterm = cf.str("term", nr * p);
   double *ce = cf.dbl("est", nr * p), *cs = cf.dbl("se", nr * p), *cz = cf.dbl("z", nr * p),
-         *cp = cf.dbl("p", nr * p);
+         *cp = cf.dbl("p", nr * p), *cr = cf.dbl("irr", nr * p), *cl0 = cf.dbl("lo", nr * p),
+         *ch = cf.dbl("hi", nr * p);
   cols ir(7);
   SEXP ifit = ir.str("fit", nr * ng), iterm = ir.str("term", nr * ng);
   double *ii = ir.dbl("irr", nr * ng), *il = ir.dbl("lo", nr * ng), *ih = ir.dbl("hi", nr * ng),
@@ -448,6 +455,11 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
       cs[q] = std::isnan(s) ? NA_REAL : s;
       cz[q] = std::isnan(b / s) ? NA_REAL : b / s;
       cp[q] = std::isnan(b / s) ? NA_REAL : 2 * Rf_pnorm5(-std::fabs(b / s), 0.0, 1.0, 1, 0);
+      // the rate ratio of every term with its Wald interval, as in irr
+      const bool fin = !std::isnan(b) && !std::isnan(s);
+      cr[q] = std::isnan(b) ? NA_REAL : std::exp(b);
+      cl0[q] = fin ? std::exp(b - z * s) : NA_REAL;
+      ch[q] = fin ? std::exp(b + z * s) : NA_REAL;
     }
     for (int k = 0; k < ng; ++k) {
       const int q = a * ng + k, j = k + 1;
@@ -500,11 +512,19 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
     }
   }
   SEXP fits = PROTECT(fs.frame());
+  // the likelihood-ratio test of overdispersion, theta finite against the
+  // Poisson limit on the boundary: half a chi-square on 1 df
+  const double lr = ok[0] && ok[1] && !std::isnan(st[0]) && !std::isnan(st[8])
+                        ? std::fmax(2 * (st[8] - st[0]), 0.0)
+                        : NA_REAL;
+  const double plr = ISNA(lr) ? NA_REAL : lr == 0 ? 1.0 : 0.5 * clab_pchisq(lr, 1, 0);
   SEXP nn = PROTECT(Rf_ScalarInteger(n)), nc = PROTECT(Rf_ScalarInteger(ncl)),
-       rf = PROTECT(Rf_ScalarString(STRING_ELT(g.lev, r0))), lv = PROTECT(Rf_ScalarReal(REAL_RO(clab::dbl(level))[0]));
-  np += 5;
+       rf = PROTECT(Rf_ScalarString(hasg ? STRING_ELT(g.lev, r0) : NA_STRING)),
+       lv = PROTECT(Rf_ScalarReal(REAL_RO(clab::dbl(level))[0])), lrv = PROTECT(Rf_ScalarReal(lr)),
+       plv = PROTECT(Rf_ScalarReal(plr));
+  np += 7;
   SEXP out = PROTECT(nlist({{"irr", irr}, {"coef", coef}, {"fit", fits}, {"ref", rf},
-                            {"n", nn}, {"ncl", nc}, {"level", lv}}));
+                            {"n", nn}, {"ncl", nc}, {"level", lv}, {"lr", lrv}, {"plr", plv}}));
   ++np;
   Rf_classgets(out, PROTECT(Rf_mkString("cntreg")));
   UNPROTECT(np + 1);

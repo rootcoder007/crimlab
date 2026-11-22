@@ -176,7 +176,7 @@ test_that("refusals", {
       list("`y` has no events", c(0, 0), c(1, 2)),
       list("`y` must be at least 0", c(-1, 2), c(1, 2)),
       list("`y` must be finite", c(NA, 2), c(1, 2)),
-      list("`grp` must give the group", c(1, 2)),
+      list("`ref` needs `grp`", c(1, 2), ref = "a"),
       list("`grp` has one group", c(1, 2), c(1, 1)),
       list("`grp` must be labels", c(1, 2), c(1, NA)),
       list("`expo` must be greater than 0", c(1, 2), c(1, 2), NULL, c(0, 1)),
@@ -195,4 +195,48 @@ test_that("refusals", {
       list("`adj` must hold finite", c(1, 2), c(1, 2), matrix(NA_real_, 2, 2))
     )
   )
+})
+
+test_that("without grp, a regression on adj; rate ratios and the LR test", {
+  r <- cntreg(cn$y, adj = cn[c("x", "f")], expo = cn$e)
+  # MASS 7.3.65, glm.nb(y ~ x + f + offset(log(e)), data = cn,
+  # control = glm.control(epsilon = 1e-8, maxit = 25)), and glm(poisson)
+  expect_equal(pick(r, "nb"), c(0.500729301788319, 0.404473213881335,
+                                -0.354571684035739, -0.214960078874888),
+               tolerance = 1e-8)
+  expect_equal(pick(r, "nb", "se"), c(0.201399846000554, 0.210676426818699,
+                                      0.244410542765197, 0.261748856080838),
+               tolerance = 1e-7)
+  expect_equal(r$fit$theta[2], 1.78293978953961, tolerance = 1e-8)
+  expect_equal(r$fit$loglik, c(-217.331909127708, -187.74921646931),
+               tolerance = 1e-10)
+  expect_equal(pick(r, "pois"), c(0.489738111997827, 0.301865144307737,
+                                  -0.338756136595401, -0.207808569754904),
+               tolerance = 1e-10)
+  expect_identical(nrow(r$irr), 0L)
+  expect_identical(r$ref, NA_character_)
+  expect_identical(r$coef$term[1:4], c("intercept", "x", "f=b", "f=c"))
+  # the test of overdispersion: half a chi-square on 1 df
+  lr <- 2 * (r$fit$loglik[2] - r$fit$loglik[1])
+  expect_equal(r$lr, lr, tolerance = 1e-14)
+  expect_equal(r$plr, 0.5 * pchisq(lr, 1, lower.tail = FALSE),
+               tolerance = 1e-12)
+  expect_equal(r$lr, 59.1653853167961, tolerance = 1e-9)
+  # rate ratios with Wald intervals for every term
+  z <- qnorm(0.975)
+  expect_equal(r$coef$irr, exp(r$coef$est), tolerance = 1e-15)
+  expect_equal(r$coef$lo, exp(r$coef$est - z * r$coef$se), tolerance = 1e-15)
+  expect_equal(r$coef$hi, exp(r$coef$est + z * r$coef$se), tolerance = 1e-15)
+  # a group's coef rate ratio is the irr row's
+  g <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e)
+  i <- g$coef$term == "1"
+  expect_identical(g$coef$irr[i], g$irr$irr)
+  expect_identical(g$coef$lo[i], g$irr$lo)
+  expect_identical(g$coef$hi[i], g$irr$hi)
+  # no covariates at all: the Poisson intercept is the log of the pooled
+  # rate, sum(y) / sum(e)
+  o <- cntreg(cn$y, expo = cn$e)
+  expect_equal(pick(o, "pois"), log(sum(cn$y) / sum(cn$e)), tolerance = 1e-10)
+  expect_output(print(o), "^cntreg: 80 counts\nrate ratios")
+  expect_output(print(o), "intercept")
 })
