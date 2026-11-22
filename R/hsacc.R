@@ -18,6 +18,26 @@
 #'   recapture rate index of Levine (2008), `(n / n_prev) / (N / N_prev)`:
 #'   whether the hot cells kept their crimes better than the whole area.
 #'
+#' In symbols, with \eqn{H} the hot cells, \eqn{a = \sum_{i \in H} a_i}{a
+#' = sum of the hot areas} of total area \eqn{A}, \eqn{n = \sum_{i \in H}
+#' o_i}{n = hot crimes} of \eqn{N} crimes in the evaluation period, and
+#' \eqn{n_{\mathrm{prev}}}{n_prev} of \eqn{N_{\mathrm{prev}}}{N_prev} in
+#' the period before,
+#' \deqn{\mathrm{PAI} = \frac{n / N}{a / A}, \quad \mathrm{PEI} =
+#' \frac{n}{n_{\max}}, \quad \mathrm{RRI} = \frac{n /
+#' n_{\mathrm{prev}}}{N / N_{\mathrm{prev}}},}{PAI = (n / N) / (a / A), PEI
+#' = n / nmax, RRI = (n / n_prev) / (N / N_prev),}
+#' where \eqn{n_{\max}}{nmax} counts the crimes of the cells of highest
+#' observed density \eqn{o_i / a_i}{o_i / a_i} whose areas first reach
+#' \eqn{a} (cells tied at the cut all taken). A PAI of 1 is no better than
+#' cells picked at random; higher is better, and PAI grows as the hot area
+#' shrinks, so compare maps at the same `top`. `pai`, `pei` and `rri` are
+#' `NaN` when their denominator is 0.
+#'
+#' A hot cell is a place where crimes were recorded, not a judgement on
+#' the people who live or pass there; recorded counts follow where police
+#' look as well as where crime happens.
+#'
 #' @param pred The predicted score of each cell (higher is hotter), or
 #'   `TRUE` for the cells of a map's hot spots.
 #' @param obs The crimes of each cell in the evaluation period: numbers from
@@ -41,7 +61,13 @@
 #'   the result).
 #' @return A data frame with one row per `top`: `top`, `cells`, `area`
 #'   (hot), `ashare`, `n`, `N`, `hit`, `pai`, `nmax`, `pei` and `rri` (`NA`
-#'   without `prev`).
+#'   without `prev`): `ashare` is \eqn{a / A}, `hit` is \eqn{n / N}.
+#'
+#'   Errors: `obs` all 0 or negative; lengths that differ; an area not
+#'   positive; a `top` not above 0 and at most 1; a `ties` not one of the
+#'   three.
+#' @seealso [kdsurf()] and [prohs()] for the maps, [hsper()] for how long
+#'   hot spots last.
 #' @references
 #'   Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of hotspot
 #'   mapping for predicting spatial patterns of crime. *Security Journal*,
