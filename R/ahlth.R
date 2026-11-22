@@ -19,16 +19,21 @@
 #' \code{crfpm25()} is log-linear for all-cause mortality with the pooled
 #' cohort estimate of the WHO 2021 guideline review (Chen and Hoek 2020:
 #' RR 1.08, 95% CI 1.06-1.09, per 10 micrograms per cubic metre),
-#' \deqn{RR(z) = \exp(\ln(1.08) (z - z_{cf}) / 10)}
+#' \deqn{RR(z) = \exp(\ln(1.08) (z - z_{cf}) / 10)}{RR(z) = exp(ln(1.08)
+#'   (z - z_cf) / 10)}
 #' for \eqn{z > z_{cf}} and 1 otherwise; for the cause-specific outcomes
 #' (ischaemic heart disease, stroke) it is the Integrated Exposure-Response
 #' curve of Burnett et al. (2014, equation 1),
-#' \deqn{RR(z) = 1 + \alpha (1 - e^{-\gamma (z - z_{cf})^{\delta}}),}
+#' \deqn{RR(z) = 1 + \alpha (1 - e^{-\gamma (z - z_{cf})^{\delta}}),}{RR(z)
+#'   = 1 + alpha (1 - exp(-gamma (z - z_cf)^delta)),}
 #' with the GBD 2013 parameter triples; the IER was fitted per cause and has
 #' no all-cause form. \code{crfno2()} is the log-linear function of the WHO
 #' 2021 review (Huangfu and Atkinson 2020: RR 1.02, 95% CI 1.01-1.04, per 10
 #' micrograms per cubic metre for all-cause mortality),
-#' \deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10).}
+#' \deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10),}{RR(z) = exp(beta (z -
+#'   z_cf) / 10),}
+#' \eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the `refconc` and \eqn{\beta}
+#' the log RR per 10 micrograms per cubic metre.
 #' A vector of exposures gives the mean RR and log-RR; the per-unit
 #' relative risks are then in \code{extra$rrperunit}.
 #'
@@ -74,26 +79,52 @@
 #'   \code{alpha}, \code{gamma}, \code{delta} for the IER), \code{form}
 #'   (PM2.5 only), \code{outcome}, and \code{rrperunit}, the RR at each
 #'   exposure (\code{NULL} for one exposure).
-#' @references Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the
-#'   air: the contemporaneous relationship between air pollution and crime.
-#'   Journal of the Association of Environmental and Resource Economists
-#'   7(3), 555-585. \doi{10.1086/707127}. Herrnstadt, E., Heyes, A.,
-#'   Muehlegger, E. and Saberian, S. (2019). Air pollution as a cause of
-#'   violent crime. Working paper. Chen, J. and Hoek, G. (2020). Long-term
-#'   exposure to PM and
-#'   all-cause and cause-specific mortality: a systematic review and
-#'   meta-analysis. Environment International 143, 105974. Huangfu, P. and
-#'   Atkinson, R. (2020). Long-term exposure to NO2 and O3 and all-cause and
-#'   respiratory mortality: a systematic review and meta-analysis.
-#'   Environment International 144, 105998. Khreis, H. et al. (2017).
-#'   Exposure to traffic-related air pollution and risk of development of
-#'   childhood asthma: a systematic review and meta-analysis. Environment
-#'   International 100, 1-31. GBD 2019 Risk Factors Collaborators (2020). The
-#'   Lancet 396(10258), 1223-1249. Burnett, R. T. et al. (2014). An
+#' @references
+#'   Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the
+#'   contemporaneous relationship between air pollution and crime.
+#'   \emph{Journal of the Association of Environmental and Resource
+#'   Economists}, 7(3), 555-585. \doi{10.1086/707127}
+#'
+#'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
+#'   pollution as a cause of violent crime. Working paper. Published as
+#'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
+#'   pollution and criminal activity: microgeographic evidence from
+#'   Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
+#'   70-100. \doi{10.1257/app.20190091}
+#'
+#'   Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause
+#'   and cause-specific mortality: a systematic review and meta-analysis.
+#'   \emph{Environment International}, 143, 105974.
+#'   \doi{10.1016/j.envint.2020.105974}
+#'
+#'   Huangfu, P. and Atkinson, R. (2020). Long-term exposure to NO2 and O3
+#'   and all-cause and respiratory mortality: a systematic review and
+#'   meta-analysis. \emph{Environment International}, 144, 105998.
+#'   \doi{10.1016/j.envint.2020.105998}
+#'
+#'   Khreis, H., Kelly, C., Tate, J., Parslow, R., Lucas, K. and
+#'   Nieuwenhuijsen, M. (2017). Exposure to traffic-related air pollution
+#'   and risk of development of childhood asthma: a systematic review and
+#'   meta-analysis. \emph{Environment International}, 100, 1-31.
+#'   \doi{10.1016/j.envint.2016.11.012}
+#'
+#'   GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk
+#'   factors in 204 countries and territories, 1990-2019: a systematic
+#'   analysis for the Global Burden of Disease Study 2019. \emph{The
+#'   Lancet}, 396(10258), 1223-1249. \doi{10.1016/S0140-6736(20)30752-2}
+#'
+#'   Burnett, R. T., Pope, C. A., Ezzati, M. and others (2014). An
 #'   integrated risk function for estimating the global burden of disease
-#'   attributable to ambient fine particulate matter exposure. Environmental
-#'   Health Perspectives 122(4), 397-403. WHO (2021). Global Air Quality
-#'   Guidelines.
+#'   attributable to ambient fine particulate matter exposure.
+#'   \emph{Environmental Health Perspectives}, 122(4), 397-403.
+#'   \doi{10.1289/ehp.1307049}
+#'
+#'   World Health Organization (2021). \emph{WHO Global Air Quality
+#'   Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen
+#'   Dioxide, Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health
+#'   Organization.
+#' @seealso \code{\link{attrfrac}}, \code{\link{polbrdn}},
+#'   \code{\link{mortdisp}}
 #' @examples
 #' # All-cause mortality at an annual PM2.5 of 12 micrograms per cubic metre
 #' r <- crfpm25(12)
@@ -190,8 +221,10 @@ crfno2 <- function(expo, y = "allcause", refconc = 10, betaper10 = NULL) {
 #'
 #' @details
 #' Levin's formula (Levin 1953; Rothman, Greenland and Lash 2008, chapter
-#' 5): \deqn{PAF = p (RR - 1) / (1 + p (RR - 1)),} with \eqn{p} the
-#' proportion exposed. With everyone exposed it is \eqn{1 - 1/RR}. It
+#' 5): \deqn{PAF = \frac{p (RR - 1)}{1 + p (RR - 1)},}{PAF = p (RR - 1) / (1
+#'   + p (RR - 1)),} with \eqn{p} the
+#' proportion exposed. With everyone exposed it is \eqn{1 - 1/RR}{1 -
+#' 1/RR}. It
 #' assumes the relative risk is causal and unconfounded and that removing
 #' the exposure changes nothing else. A relative risk below 1 gives a
 #' negative fraction (the exposure protects).
@@ -218,10 +251,13 @@ crfno2 <- function(expo, y = "allcause", refconc = 10, betaper10 = NULL) {
 #'   \code{as.numeric()} gives the plain number.
 #' @seealso \code{\link{crfpm25}} for a relative risk from a concentration,
 #'   \code{\link{polbrdn}} for the attributable cases.
-#' @references Rothman, K. J., Greenland, S. and Lash, T. L. (2008). Modern
-#'   Epidemiology, 3rd ed., chapter 5. Levin, M. L. (1953). The occurrence of
-#'   lung cancer in man. Acta Unio Internationalis Contra Cancrum 9,
-#'   531-541.
+#' @references
+#'   Levin, M. L. (1953). The occurrence of lung cancer in man. \emph{Acta
+#'   Unio Internationalis Contra Cancrum}, 9, 531-541.
+#'
+#'   Rothman, K. J., Greenland, S. and Lash, T. L. (2008). \emph{Modern
+#'   Epidemiology}, 3rd ed. Philadelphia: Lippincott Williams and Wilkins.
+#'   Chapter 5.
 #' @examples
 #' attrfrac(1.5, 0.4)
 #' attrfrac(2, 1) # everyone exposed: 1 - 1/RR
@@ -271,7 +307,8 @@ print.attrfrac <- function(x, ...) {
 #'
 #' @details
 #' The BenMAP-CE health-impact function (US EPA 2018; Anenberg et al.
-#' 2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),} with \eqn{y_0}
+#' 2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),}{dY = y0 N (1 -
+#'   exp(-beta dx)),} with \eqn{y_0}
 #' the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}
 #' the log relative risk per unit of exposure and \eqn{\Delta x} the
 #' reduction. A negative \code{expdel} (an increase) gives a negative
@@ -298,11 +335,16 @@ print.attrfrac <- function(x, ...) {
 #' @return A single number: the expected cases avoided per year (negative
 #'   for an increase in exposure).
 #' @seealso \code{\link{polbrdn}}.
-#' @references US EPA (2018). Environmental Benefits Mapping and Analysis
-#'   Program - Community Edition, user manual. Anenberg, S. C. et al.
-#'   (2010). An estimate of the global burden of anthropogenic ozone and fine
+#' @references
+#'   US Environmental Protection Agency (2018). \emph{Environmental
+#'   Benefits Mapping and Analysis Program - Community Edition (BenMAP-CE):
+#'   User's Manual and Appendices}. Research Triangle Park, NC: US EPA.
+#'
+#'   Anenberg, S. C., Horowitz, L. W., Tong, D. Q. and West, J. J. (2010).
+#'   An estimate of the global burden of anthropogenic ozone and fine
 #'   particulate matter on premature human mortality using atmospheric
-#'   modeling. Environmental Health Perspectives 118(9), 1189-1195.
+#'   modeling. \emph{Environmental Health Perspectives}, 118(9), 1189-1195.
+#'   \doi{10.1289/ehp.0901220}
 #' @examples
 #' # a 10-unit cut, a million people, 800 deaths per 100,000 a year
 #' mortdisp(10, 1e6, 0.008, 0.0039)
@@ -343,8 +385,13 @@ mortdisp <- function(
 #' \code{\link{crfpm25}} or \code{\link{crfno2}} (with the reference
 #' concentration given or the pollutant's default); the attributable
 #' fraction from \code{\link{attrfrac}} with \code{expoprev}; the baseline
-#' cases \eqn{y_0 N}; and the attributable cases, their product. The result
-#' is a yearly count of deaths (or incident cases for \code{"chiast"}).
+#' cases \eqn{y_0 N}; and the attributable cases, their product:
+#' \deqn{A = PAF(RR(\bar z), p) \, y_0 N,}{A = PAF(RR(zbar), p) y0 N,}
+#' \eqn{\bar z}{zbar} the `expomean`, \eqn{p} the `expoprev`, \eqn{y_0} the
+#' `brate` and \eqn{N} the `pop`. The result is a yearly count of deaths
+#' (or incident cases for \code{"chiast"}). It rests on the relative risk
+#' being causal and transferable to this population; a burden is a
+#' modelled count, not a count of recorded deaths.
 #'
 #' Refusals: an unknown pollutant, an outcome the pollutant's CRF does not
 #' have, any input that is not a single finite non-negative number, and a
@@ -372,9 +419,11 @@ mortdisp <- function(
 #'   used), \code{pollutant}, \code{citation}, and \code{extra}, a list with
 #'   \code{rr}, \code{logrr}, \code{outcome} and \code{unit}
 #'   (\code{"deaths"} or \code{"incident cases"}).
-#' @references GBD 2019 Risk Factors Collaborators (2020). Global burden of
-#'   87 risk factors in 204 countries and territories, 1990-2019. The Lancet
-#'   396(10258), 1223-1249.
+#' @references
+#'   GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk
+#'   factors in 204 countries and territories, 1990-2019: a systematic
+#'   analysis for the Global Burden of Disease Study 2019. \emph{The
+#'   Lancet}, 396(10258), 1223-1249. \doi{10.1016/S0140-6736(20)30752-2}
 #' @examples
 #' # ambient NO2 of 25 micrograms per cubic metre over a million people
 #' b <- polbrdn(25, 1, 0.008, 1e6, poll = "NO2")
@@ -533,8 +582,10 @@ polbrdarea <- function(
 #'
 #' @details
 #' Wagstaff, Paci and van Doorslaer (1991):
-#' \deqn{CI = (2 / \mu) \, \mathrm{cov}(h_i, R_i)}
-#' with \eqn{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
+#' \deqn{CI = \frac{2}{\mu} \, \mbox{cov}(h_i, R_i) = \frac{2}{n \mu} \sum_i
+#'   (h_i - \mu)(R_i - \bar R)}{CI = (2 / mu) cov(h_i, R_i)}
+#' with \eqn{h_i} the exposure, \eqn{\mu} its mean, \eqn{R_i = (rank_i -
+#' 0.5) / n}{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
 #' incomes share their average rank, so the index does not depend on row
 #' order) and the population covariance. Negative values mean lower-income
 #' units bear more exposure. Both columns must be numeric: a factor or
@@ -559,9 +610,10 @@ polbrdarea <- function(
 #'   concentration curve: \code{population}, the cumulative population
 #'   share, poorest first, and \code{exposure}, the cumulative share of total
 #'   exposure.
-#' @references Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the
-#'   measurement of inequalities in health. Social Science and Medicine
-#'   33(5), 545-557.
+#' @references
+#'   Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the
+#'   measurement of inequalities in health. \emph{Social Science and
+#'   Medicine}, 33(5), 545-557. \doi{10.1016/0277-9536(91)90212-U}
 #' @examples
 #' d <- data.frame(exposure = c(30, 25, 20, 15, 10), income = 1:5)
 #' ci <- expconcidx(d, "exposure", "income")
