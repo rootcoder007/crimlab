@@ -9,17 +9,33 @@
 #' rises, is a hot spot that grows; a second pattern of opposite signs is
 #' a shift of crime from one set of places to another.
 #'
-#' @details Each column is centred on its mean over the periods and the
-#'   centred matrix `A` is decomposed as `A = U D V'` (Lorenz 1956;
-#'   Hannachi, Jolliffe and Stephenson 2007). The EOFs are the columns of
-#'   `V`, the series the columns of `A V = U D`, and `explained` is
-#'   `d^2 / sum(d^2)`; `sdev` is `d / sqrt(n - 1)`, the standard deviation
-#'   of each series, as [stats::prcomp()] gives it. An EOF is defined up to
+#' @details Each column is centred on its mean over the periods, and the
+#'   centred \eqn{n \times p}{n x p} matrix \eqn{A} (\eqn{n} periods,
+#'   \eqn{p} places) is decomposed as
+#'   \deqn{A = U D V^\top}{A = U D V'}
+#'   (Lorenz 1956; Hannachi, Jolliffe and Stephenson 2007), with \eqn{D}
+#'   the diagonal of singular values \eqn{d_1 \ge d_2 \ge \dots}{d_1 >=
+#'   d_2 >= ...}. The EOFs are the columns of \eqn{V}, the series the
+#'   columns of \eqn{A V = U D}, and `explained` is \eqn{d_j^2 / \sum_{t,
+#'   s} A_{ts}^2}{d_j^2 / sum(A^2)}, the share of the total sum of squares;
+#'   `sdev` is \eqn{d_j / \sqrt{n - 1}}{d_j / sqrt(n - 1)}, the standard
+#'   deviation of each series, as [stats::prcomp()] gives it. An EOF is
+#'   defined up to
 #'   its sign: each is signed so that its largest loading in absolute
 #'   value is positive. The compiled kernel finds `V` and `d` from the
 #'   eigendecomposition (cyclic Jacobi) of the smaller of `A'A` and `A A'`;
 #'   components with `d^2` below `1e-10` of the largest are dropped, so a
 #'   matrix of `n` periods has at most `n - 1` components.
+#'
+#'   EOFs describe how the variation is arranged; they are not separate
+#'   causes, and a pattern can mix two processes that share a time course.
+#'   Places with large counts dominate the decomposition of counts: use
+#'   rates, or standardise the columns first, to give places equal
+#'   weight.
+#'
+#'   Errors: `z` not a numeric matrix or data frame of numbers, with a
+#'   missing or infinite value, or with fewer than two rows; `k` not `NULL`
+#'   or one whole number from 1.
 #'
 #' @param z A numeric matrix (or a data frame of numeric columns) with no
 #'   missing values: one row per period (at least two), one column per
@@ -40,6 +56,7 @@
 #'   orthogonal functions and related techniques in atmospheric science: a
 #'   review. *International Journal of Climatology*, 27(9), 1119-1152.
 #'   \doi{10.1002/joc.1499}
+#' @seealso [stats::prcomp()].
 #' @examples
 #' set.seed(3)
 #' yr <- 1:10
