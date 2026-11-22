@@ -15,9 +15,40 @@
 #' generator. The test is Welch's t test (`test = "welch"`; with no
 #' spread in either arm the p-value is 0 when the means differ in the
 #' direction tested, else 1) or the permutation test of the difference in
-#' means with `nperm` relabellings (`"perm"`; `p = (1 + k) / (1 + nperm)`).
+#' means with `nperm` relabellings (`"perm"`; \eqn{p = (1 + k) / (1 +
+#' B)}{p = (1 + k) / (1 + B)}, with \eqn{B} = `nperm` and \eqn{k} the
+#' relabellings whose difference is at least as extreme as the observed
+#' one in the direction tested). With \eqn{\bar y_1, s_1^2, n_1}{ybar_1,
+#' s_1^2, n_1} and \eqn{\bar y_0, s_0^2, n_0}{ybar_0, s_0^2, n_0} the mean,
+#' variance and size of the treated and control arms, Welch's statistic
+#' and degrees of freedom are \deqn{t = \frac{\bar y_1 - \bar y_0}{\sqrt{a +
+#' b}}, \quad \nu = \frac{(a + b)^2}{a^2 / (n_1 - 1) + b^2 / (n_0 - 1)},
+#' \quad a = \frac{s_1^2}{n_1}, \; b = \frac{s_0^2}{n_0}.}{
+#' t = (ybar_1 - ybar_0) / sqrt(a + b),
+#' nu = (a + b)^2 / (a^2 / (n_1 - 1) + b^2 / (n_0 - 1)),
+#' a = s_1^2 / n_1, b = s_0^2 / n_0.}
+#' A trial is rejected when
+#' \eqn{p \le \alpha}{p <= alpha}. With \eqn{R} rejections in \eqn{N} =
+#' `nsim` trials, \eqn{\hat\pi = R / N}{pi = R / N}, `se` \eqn{=
+#' \sqrt{\hat\pi (1 - \hat\pi) / N}}{= sqrt(pi (1 - pi) / N)} and Wilson's
+#' interval is \deqn{\frac{\hat\pi + z^2 / (2N)}{1 + z^2 / N} \pm
+#' \frac{z \sqrt{\hat\pi (1 - \hat\pi) / N + z^2 / (4 N^2)}}{1 + z^2 /
+#' N},}{(pi + z^2 / (2N)) / (1 + z^2 / N) +/- z sqrt(pi (1 - pi) / N + z^2
+#' / (4 N^2)) / (1 + z^2 / N),} with \eqn{z} the normal quantile at
+#' `level`. At `eff = 0` the power is the test's size, which should be
+#' near `alpha`.
 #' Each design has a stream of its own made from `seed` and its place in
 #' the grid, so a design's power does not depend on the others.
+#'
+#' The simulated trial is only as good as its model: units drawn
+#' independently, with no clustering, no dropout and no non-compliance. A
+#' real trial with those features has less power than the table shows.
+#'
+#' Errors: `n` not whole numbers from 2 to 1000000, `eff` not finite,
+#' `sd` or `mu0` not above 0, `p0` or `p0 + eff` outside 0 to 1, `mu0 +
+#' eff` below 0, `ratio` not above 0 or rounding to a treated arm outside
+#' 2 to 1000000, `alpha`, `level`, `nsim` or `nperm` out of range,
+#' `nperm` too few for `alpha`.
 #'
 #' @param n The control arm sizes to try: whole numbers from 2 to 1000000.
 #' @param eff The effects to try: differences in means (in the outcome's
