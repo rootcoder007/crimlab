@@ -29,7 +29,10 @@
 #' `keep` drops the rows missing any of the columns named in `recode`; `long`
 #' stacks the two count columns named in `recode` as `count` with `with` 1 for
 #' the first; `acvm` and `pyr` reduce one row per placement to one per person
-#' and year (see Details of the returned attributes), and `acnv` does so the
+#' and year (`acvm`: `ac`, the number of distinct combinations of the three
+#' alert flags over the person's rows; `vm`, the region changes, within a
+#' row and from the person's previous row; `hiac`, `ac >= 2`; `pyr`: `np`,
+#' the placements; `nreg`, the distinct regions; `ac`), and `acnv` does so the
 #' naive way (`acn`, the most alert flags on one row; `vmany`, 1 when any row
 #' changes region; `hiacn`, `acn >= 2`); `pairb` adds `tb` (two or more of the
 #' three alert flags) and `yb` (`Number_Of_Placements` of 2 or more); `pairc`
@@ -55,6 +58,16 @@
 #' another locale the columns of a `dum` recode and the order of the
 #' person-year recipes can differ for labels that sort differently there.
 #'
+#' A preset reproduces the layout of a published analysis; it does not
+#' check that the table given is the published one. Run [prechk()] first
+#' on a table from another source.
+#'
+#' Errors: `data` given without `preset`, or not a data frame; `preset`
+#' not one name, or naming no preset; a preset table without the columns
+#' `preset`, `generic` and `arg`, or holding more than one preset;
+#' `data` missing a column the preset or a recipe reads; an unknown
+#' recipe; a label that a mapping does not cover and no `*` row.
+#'
 #' @param data The dataset: a data frame with the columns the preset names.
 #'   `NULL` (with `preset` `NULL`) lists the presets.
 #' @param preset The preset's name, as `clprep()` lists them, or a preset
@@ -66,6 +79,8 @@
 #'   with attributes `preset`, `generic`, `source`, `units`, `note` and
 #'   `drop`. Without one, a data frame of the presets: `preset`, `generic`,
 #'   `args` and `source`.
+#' @seealso [prechk()] to check a table against a preset's layout, and
+#'   [catchk()] to audit categorical columns.
 #' @examples
 #' head(clprep())
 #' # a table laid out as the published OTIS c01 table (numbers made up)
