@@ -540,7 +540,8 @@ ssdup <- function(data, same, diff = NULL) {
 }
 
 #' The limit test of the amounts v: the bands under and over lim, and the
-#' density test of their logs at log(lim) (NA where rddens() cannot estimate it).
+#' density test of their logs at log(lim) (NA where rddens() cannot
+#' estimate it).
 #' @noRd
 .fatlim <- function(v, lim, w) {
   nb <- sum(v >= lim - w & v < lim)
