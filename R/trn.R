@@ -2,24 +2,51 @@
 #'
 #' Measures the trend in a short series of counts (admissions, incidents
 #' or placements per year) three ways. The Poisson log-linear model
-#' \eqn{\log \mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t} gives the rate
-#' ratio per unit of `x`, `exp(b1)` (0.85: a fall of 15% a period), with
-#' the exposure `expo` as offset so that the trend is in the rate; when the
-#' Pearson dispersion (over `n - 2`) is above 1.5 the interval and p-value
-#' are the quasi-Poisson ones (standard error times the square root of the
-#' dispersion, the t distribution on `n - 2` degrees of freedom). The fit
-#' takes the steps of [stats::glm()]. Mann-Kendall's rank test and the
-#' Theil-Sen slope (the median of the pairwise slopes, with Sen's
-#' distribution-free interval) make no distributional assumption; the
-#' p-value is exact over every ordering of the observed values up to 8
-#' periods (ties kept) and normal with the tie and continuity corrections
-#' beyond. Negating the series negates S, so rises and falls are treated
-#' alike (`proof("trndrr")`). `yoy` holds the change on the period before,
-#' and with `seas` the
-#' totals by season are tested for equality (chi-square). Given the counts
-#' of one cycle with each season once (incidents by month of the year, by
-#' day of the week or by hour of the day), that test is the one that the
-#' counts are spread evenly over the cycle, as `chisq.test(y)`.
+#' \deqn{\log \mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t}{log mu_t = b0 +
+#'   b1 (x_t - xbar) + log e_t}
+#' gives the rate ratio per unit of `x`, \eqn{\exp(b_1)}{exp(b1)} (0.85: a
+#' fall of 15% a period), with the exposure \eqn{e_t} (`expo`) as offset
+#' so that the trend is in the rate. With the Pearson dispersion
+#' \eqn{\hat\phi = \sum_t (y_t - \hat\mu_t)^2 / \hat\mu_t / (n - 2)}{phi =
+#' sum (y_t - mu_t)^2 / mu_t / (n - 2)}, the interval is \eqn{\exp(b_1 \pm
+#' q\, \mathrm{se})}{exp(b1 +/- q se)} with \eqn{q} the normal quantile of
+#' the `level` and a normal p-value; when \eqn{\hat\phi > 1.5}{phi > 1.5}
+#' they are the quasi-Poisson ones (\eqn{\mathrm{se}}{se} times
+#' \eqn{\sqrt{\hat\phi}}{sqrt(phi)}, \eqn{q} and the p-value from Student's
+#' \eqn{t} on \eqn{n - 2}). The fit takes the steps of [stats::glm()].
+#'
+#' Mann-Kendall's rank test and the Theil-Sen slope make no
+#' distributional assumption. With \eqn{y_1, \dots, y_n}{y_1, ..., y_n} in
+#' period order, \eqn{g_u} the size of the \eqn{u}-th group of tied values
+#' and \eqn{m = n(n - 1)/2}{m = n (n - 1) / 2} pairs,
+#' \deqn{S = \sum_{i < j} \mathrm{sign}(y_j - y_i), \quad \mathrm{Var}(S) =
+#'   \frac{n(n - 1)(2n + 5) - \sum_u g_u (g_u - 1)(2 g_u + 5)}{18}, \quad
+#'   \tau = \frac{S}{m}.}{S = sum_(i < j) sign(y_j - y_i), Var(S) = (n (n -
+#'   1)(2n + 5) - sum_u g_u (g_u - 1)(2 g_u + 5)) / 18, tau = S / m.}
+#' The p-value is exact over every ordering of the observed values up to 8
+#' periods (ties kept) and otherwise normal with the continuity
+#' correction, \eqn{Z = (S - \mathrm{sign}(S)) / \sqrt{\mathrm{Var}(S)}}{Z =
+#' (S - sign(S)) / sqrt(Var(S))}. The Theil-Sen slope is the median of
+#' the \eqn{m} pairwise slopes \eqn{(y_j - y_i) / (x_j - x_i)}, the
+#' intercept the median of \eqn{y_t - \hat b x_t}{y_t - b x_t}, and Sen's
+#' (1968) interval runs from the \eqn{M_1}-th to the \eqn{M_2}-th ordered
+#' slope, \eqn{M_1 = \lfloor (m - C)/2 \rfloor}{M1 = floor((m - C) / 2)},
+#' \eqn{M_2 = \lceil (m + C)/2 \rceil + 1}{M2 = ceiling((m + C) / 2) + 1},
+#' \eqn{C = q \sqrt{\mathrm{Var}(S)}}{C = q sqrt(Var(S))}. Negating the
+#' series negates \eqn{S}, so rises and falls are treated alike
+#' (`proof("trndrr")`). The tests assume independent periods; a series
+#' with autocorrelation gives p-values that are too small (Hamed and Rao
+#' 1998).
+#'
+#' `yoy` holds the change on the period before. With `seas` the totals
+#' \eqn{N_g} of the \eqn{G} seasons are tested for equality, \eqn{X^2 =
+#' \sum_g (N_g - \bar N)^2 / \bar N}{X2 = sum_g (N_g - Nbar)^2 / Nbar} on
+#' \eqn{G - 1} degrees of freedom, \eqn{\bar N}{Nbar} the mean total; so
+#' give every season the same number of periods (and no exposure enters
+#' this test). Given the counts of one cycle with each season once
+#' (incidents by month of the year, by day of the week or by hour of the
+#' day), that test is the one that the counts are spread evenly over the
+#' cycle, as `chisq.test(y)`.
 #'
 #' When every count falls in the first or the last period the likelihood
 #' rises without bound: the rate ratio is 0 or `Inf`, with `NA` for the
@@ -95,16 +122,27 @@ print.trndrr <- function(x, ...) {
 #'
 #' Asks whether a series moved to a new level, and where. The step scan
 #' takes every split after period `k` with at least `minseg` periods on
-#' each side, and the largest between-segment sum of squares \eqn{T_k = k
-#' (n - k) / n (\bar y_a - \bar y_b)^2}; its p-value comes from the same
-#' maximum over reorderings of the series (every ordering when `n!` is at
-#' most `nperm`, giving an exact p-value; otherwise `nperm` random ones,
-#' `(1 + #{T* >= T}) / (1 + nperm)`), so it is a test of a step anywhere,
-#' not of the best split alone. Pettitt's rank test takes the split with
-#' the largest \eqn{|U_t|}, \eqn{U_t = \sum_{i \le t < j} sign(y_j -
-#' y_i)}, with its approximate p-value \eqn{2 \exp(-6 K^2 / (n^3 + n^2))}.
+#' each side, and the largest between-segment sum of squares
+#' \deqn{T = \max_k T_k, \qquad T_k = \frac{k (n - k)}{n} (\bar y_a - \bar
+#'   y_b)^2,}{T = max_k T_k, T_k = k (n - k) / n (ybar_a - ybar_b)^2,}
+#' with \eqn{\bar y_a}{ybar_a} and \eqn{\bar y_b}{ybar_b} the means before
+#' and after the split. Its p-value comes from the same maximum over
+#' reorderings of the series: every ordering when \eqn{n!} is at most
+#' `nperm`, giving the exact share of orderings with \eqn{T^* \ge T}{T* >=
+#' T}; otherwise `nperm` = \eqn{B} random ones, \eqn{p = (1 + \#\{T^* \ge
+#' T\}) / (1 + B)}{p = (1 + #{T* >= T}) / (1 + B)}. So it is a test of a
+#' step anywhere, not of the best split alone. Pettitt's rank test takes
+#' the split with the largest \eqn{|U_t|}, with
+#' \deqn{U_t = \sum_{i \le t} \sum_{j > t} \mathrm{sign}(y_j - y_i), \qquad
+#'   K = \max_t |U_t|, \qquad p \approx 2 \exp\Big(\frac{-6 K^2}{n^3 +
+#'   n^2}\Big)}{U_t = sum_(i <= t < j) sign(y_j - y_i), K = max_t |U_t|, p
+#'   = 2 exp(-6 K^2 / (n^3 + n^2))}
+#' (capped at 1; the approximation is for \eqn{p} below about 0.5).
 #' Both assume exchangeable periods under no change: a steady trend can
-#' read as a step.
+#' read as a step. A step found is a change in level, not its cause.
+#'
+#' Errors: `y` not finite or with fewer than `2 * minseg` values; `minseg`
+#' or `nperm` not a whole number from 1; `x` of another length.
 #'
 #' @param y The series, in period order: finite numbers.
 #' @param x `NULL`, or the periods (any vector, one per value): `at` then
@@ -150,14 +188,30 @@ print.stpcp <- function(x, ...) {
 #' CUSUM surveillance of counts
 #'
 #' Watches a series of counts for a rise above what is expected: the
-#' cumulative sum \eqn{s_t = \max(0, s_{t-1} + z_t - k)} of the
-#' standardised excess \eqn{z_t} raises an alarm where \eqn{s_t \ge h}.
-#' The expected counts are given (`expd`), or are the mean of the counts
-#' before `start`, the first period watched. `z` is `(y - m) / sqrt(m)`
-#' (`"std"`), Rossi's transform `(y - 3 m + 2 sqrt(y m)) / (2` `sqrt(m))`
-#' (`"rossi"`), Anscombe's `1.5 (y^(2/3) - m^(2/3)) / m^(1/6)`
-#' (`"anscombe"`) or the count itself (`"none"`, for `k` and `h` on the
-#' count scale). With `reset` the sum starts again from 0 after an alarm.
+#' cumulative sum (Page 1954)
+#' \deqn{s_t = \max(0, s_{t-1} + z_t - k), \qquad s_0 = 0,}{s_t = max(0,
+#'   s_(t-1) + z_t - k), s_0 = 0,}
+#' of the standardised excess \eqn{z_t} raises an alarm where \eqn{s_t \ge
+#' h}{s_t >= h}. The expected counts \eqn{m_t} are given (`expd`), or are
+#' the mean of the counts before `start`, the first period watched. With
+#' \eqn{y_t} the count,
+#' \deqn{z_t = \frac{y_t - m_t}{\sqrt{m_t}}, \quad z_t = \frac{y_t - 3 m_t +
+#'   2 \sqrt{y_t m_t}}{2 \sqrt{m_t}}, \quad z_t = \frac{3}{2}\,
+#'   \frac{y_t^{2/3} - m_t^{2/3}}{m_t^{1/6}}}{z = (y - m) / sqrt(m), z = (y
+#'   - 3 m + 2 sqrt(y m)) / (2 sqrt(m)), z = 1.5 (y^(2/3) - m^(2/3)) /
+#'   m^(1/6)}
+#' for `"std"`, Rossi's transform (`"rossi"`, Rossi et al. 1999) and
+#' Anscombe's (`"anscombe"`); `"none"` takes \eqn{z_t = y_t}{z_t = y_t},
+#' for `k` and `h` on the count scale. With `reset` the sum starts again
+#' from 0 after an alarm. Rossi's and Anscombe's transforms bring Poisson
+#' counts nearer to normal when \eqn{m_t} is small, so the usual choices
+#' of \eqn{k} (often 0.5) and \eqn{h} (4 or 5) on the normal scale apply.
+#' An alarm is a signal to look at the counts, not a finding that
+#' something changed.
+#'
+#' Errors: counts below 0 or not finite; `expd` not positive; neither
+#' `expd` nor `start`; `start` beyond the counts; counts before `start`
+#' all 0; `k` not finite; `h` not positive.
 #'
 #' @inheritParams ecolrg
 #' @param expd `NULL`, or the expected count of each period: positive
@@ -200,15 +254,27 @@ cusrv <- function(
 #'
 #' Correlates two series period by period: Pearson's r with Fisher's
 #' interval and the t-test p-value of [stats::cor.test()], and the
-#' cross-correlations at lags \eqn{-K..K} as [stats::ccf()] estimates them
-#' (lag `k` is the correlation of `x[t + k]` with `y[t]`; the default `K`
-#' is `ccf()`'s, `floor(10 log10(n / 2))`). Two named series are matched by
-#' name (the periods both have, in the order of `x`), so counts from two
-#' sources for the same years line up whatever years each covers. With
-#' `dif` the changes from one period to the next are correlated instead of
-#' the levels: two series that both trend correlate in level whether or
-#' not they move together. Every correlation lies in \eqn{[-1, 1]}
-#' (Cauchy-Schwarz, `proof("xcser")`).
+#' cross-correlations at lags \eqn{-K, \dots, K}{-K, ..., K} as
+#' [stats::ccf()] estimates them:
+#' \deqn{r_k = \frac{\sum_t (x_{t + k} - \bar x)(y_t - \bar y)}{\sqrt{\sum_t
+#'   (x_t - \bar x)^2 \sum_t (y_t - \bar y)^2}},}{r_k = sum_t (x_(t+k) -
+#'   xbar)(y_t - ybar) / sqrt(sum (x_t - xbar)^2 sum (y_t - ybar)^2),}
+#' the sum over the \eqn{n - |k|} pairs that exist, with the means and
+#' sums of squares over all \eqn{n} periods (so \eqn{r_k} shrinks towards
+#' 0 at long lags). The default \eqn{K} is `ccf()`'s,
+#' \eqn{\lfloor 10 \log_{10}(n / 2) \rfloor}{floor(10 log10(n / 2))}, at
+#' most \eqn{n - 1}. Fisher's interval is \eqn{\tanh(\mathrm{atanh}(r) \pm
+#' z / \sqrt{n - 3})}{tanh(atanh(r) +/- z / sqrt(n - 3))}. Two named
+#' series are matched by name (the periods both have, in the order of
+#' `x`), so counts from two sources for the same years line up whatever years
+#' each covers. With `dif` the changes from one period to the next are
+#' correlated instead of the levels: two series that both trend correlate in
+#' level whether or not they move together. Every correlation lies in \eqn{[-1,
+#' 1]} (Cauchy-Schwarz, `proof("xcser")`). A correlation between two series,
+#' even at a lag, does not show that one drives the other.
+#'
+#' Errors: series of different lengths without names; fewer than three
+#' periods in common; a constant series; `lagmax` not below the periods.
 #'
 #' @param x,y The series: finite numbers, of one length, or both named by
 #'   period. A series whose values are all the same is refused: its
