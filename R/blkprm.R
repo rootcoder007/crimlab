@@ -20,6 +20,28 @@
 #' as at least as extreme, so that arrangements equal to it in exact
 #' arithmetic are never lost to rounding.
 #'
+#' With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
+#' \eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
+#' means,
+#' \deqn{T_{\mathrm{diff}} = \bar y_1 - \bar y_0, \qquad
+#'   T_{\mathrm{strat}} = \sum_b \frac{m_b}{n} (\bar y_{1b} - \bar
+#'   y_{0b}),}{T_diff = ybar_1 - ybar_0,  T_strat = sum_b (m_b / n)
+#'   (ybar_1b - ybar_0b),}
+#' with \eqn{\bar y_1}, \eqn{\bar y_0} the means over all units. "At least
+#' as extreme" is \eqn{|T| \ge |T_{obs}|}{|T| >= |T_obs|} for
+#' `"two.sided"`, \eqn{T \ge T_{obs}}{T >= T_obs} for `"greater"` and
+#' \eqn{T \le T_{obs}}{T <= T_obs} for `"less"`. The test needs no model
+#' of the outcome: its only assumption is that treatment was assigned at
+#' random within blocks, with the numbers treated fixed. Without that
+#' design (an observational comparison), `p` is a description of how
+#' unusual the split is, not a randomisation test.
+#'
+#' Errors: `data` not a data frame; `y`, `d` or `block` not one column of
+#' it; `d` not 0 or 1, or without both treated and control units; with
+#' `"strat"`, a block without both; `stat` or `alt` not one of theirs;
+#' `exact` with more than 1000000 arrangements; `nperm` not a whole number
+#' from 1 to 10000000; `seed` out of range.
+#'
 #' @inheritParams cemtch
 #' @inheritParams ifesc
 #' @inheritParams pwrsim
@@ -38,16 +60,18 @@
 #'   least as extreme), `nblock`, `stat`, `alt`, `exact`, `dist` (the
 #'   permuted values) and `seed` (`NA` with `exact`).
 #' @references
-#'   Rosenbaum, P. R. (2002). *Observational Studies*, 2nd ed. Springer.
+#'   Rosenbaum, P. R. (2002). *Observational Studies*, 2nd ed. New York:
+#'   Springer.
 #'   \doi{10.1007/978-1-4757-3692-2}
 #'
 #'   Good, P. I. (2005). *Permutation, Parametric, and Bootstrap Tests of
-#'   Hypotheses*, 3rd ed. Springer. \doi{10.1007/b138696}
+#'   Hypotheses*, 3rd ed. New York: Springer. \doi{10.1007/b138696}
 #'
 #'   Phipson, B. and Smyth, G. K. (2010). Permutation p-values should never
 #'   be zero: calculating exact p-values when permutations are randomly
 #'   drawn. *Statistical Applications in Genetics and Molecular Biology*,
 #'   9(1), 39. \doi{10.2202/1544-6115.1585}
+#' @seealso [cemtch()] to form matched blocks.
 #' @examples
 #' set.seed(4)
 #' d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))
