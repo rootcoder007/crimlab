@@ -416,6 +416,8 @@ xfrvrf <- function(imported, soucnts, codebook = NULL, tol = 0, strict = TRUE) {
     NA
   }
   dec <- .clas("xfrvrf", .xfdec(imported, lab, codebook, soucnts))
+  # the checks of vrfmrg(), in its order, under the names of xfrvrf()
+  .mrgargs(soucnts, tol, "soucnts", "xfrvrf")
   m <- .clas("xfrvrf", vrfmrg(as.character(dec), soucnts, tol = tol,
                               strict = strict))
   ok <- isTRUE(m$ok) && !isFALSE(cbok)
@@ -493,13 +495,13 @@ print.xfrvrf <- function(x, ...) {
 
 #' The arguments `pub` and `tol` of vrfmrg() checked.
 #' @noRd
-.mrgargs <- function(pub, tol) {
+.mrgargs <- function(pub, tol, nm = "pub", fn = "vrfmrg") {
   if (!is.numeric(tol) || length(tol) != 1L || !is.finite(tol) || tol < 0) {
-    stop("vrfmrg: `tol` must be one number from 0.", call. = FALSE)
+    .ckstop(fn, "`tol` must be one number from 0")
   }
   if (!is.numeric(pub) || !length(pub) || anyNA(pub) || is.null(names(pub)) ||
         anyNA(names(pub)) || !all(nzchar(names(pub)))) {
-    stop("vrfmrg: `pub` must be a named numeric vector.", call. = FALSE)
+    .ckstop(fn, "`%s` must be a named numeric vector", nm)
   }
 }
 

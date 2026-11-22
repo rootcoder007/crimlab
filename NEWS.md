@@ -1,5 +1,15 @@
 # crimlab 0.1.0
 
+* Fixed: some functions that call others refused a bad argument under the
+  name the called function gives it, which the caller does not have:
+  `tabrpt()` said "`x` must be at least 0." for a negative count and
+  "`n` must be greater than 0." for a population of 0, `cramerv()` named
+  its table `row`, `xfrvrf()` named its published counts `pub`, and
+  `xpale()`, `xpcp()`, `xpimp()`, `xppdp()` and `xpshap()` named the
+  learners of `f` `lrns`. This was so since they were added. Each now
+  checks these arguments itself and names them as its help does: the
+  columns of `value`, `prd` and `pop` in `tabrpt()`, `tbl`, `soucnts`
+  and `f`. The command line and the bindings say the same.
 * Fixed: `yoysmry()` took the steps of its compound rate (`cagrpct`) from
   the number of values, not from the span of the periods, so a series with
   periods missing got a rate per value, not per step: 100 in 2019 and 200

@@ -326,6 +326,15 @@ test_that("dates are counted as their text, and failures are printed", {
 
 test_that("xfrvrf() refuses in its own name", {
   expect_error(xfrvrf(NULL, c(a = 1)), "^xfrvrf: ")
+  # the published counts are named as xfrvrf() names them, not `pub`
+  m <- "xfrvrf: `soucnts` must be a named numeric vector."
+  expect_error(xfrvrf(c("No", "Yes"), c(1, 2)), m, fixed = TRUE)
+  expect_error(xfrvrf(c("No", "Yes"), c(No = NA, Yes = 2)), m, fixed = TRUE)
+  expect_error(xfrvrf(c("No", "Yes"), "a"), m, fixed = TRUE)
+  expect_error(xfrvrf(c("No", "Yes"), c(No = 1, Yes = 1), tol = -1),
+               "xfrvrf: `tol` must be one number from 0.", fixed = TRUE)
+  expect_error(vrfmrg(c("No", "Yes"), c(1, 2)),
+               "vrfmrg: `pub` must be a named numeric vector.", fixed = TRUE)
 })
 
 test_that("labels to keep that are not a vector are refused in words", {

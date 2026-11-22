@@ -31,8 +31,10 @@
 #'
 #' Errors: `data` not a data frame with rows; `value`, `prd` or `pop` not
 #' the name of one column of `data`; `by` not names of columns of `data`;
-#' and the refusals of the steps (for instance a negative count, a
-#' population of 0, or `level` outside (0, 1)).
+#' a column named by `value` that is not finite numbers from 0, by `prd`
+#' not finite numbers, by `pop` not finite numbers greater than 0 (a
+#' missing value refused in each); and the refusals of the other
+#' arguments by the steps (for instance `level` outside (0, 1)).
 #'
 #' @param data The table: a data frame in long form.
 #' @param value The column of the counts: one name.
@@ -80,6 +82,11 @@ tabrpt <- function(data, value, prd, by = NULL, pop = NULL, rnd = NULL,
   .tbcol(prd, "prd", data, f)
   if (!is.null(by)) .tbcol(by, "by", data, f, many = TRUE)
   if (!is.null(pop)) .tbcol(pop, "pop", data, f)
+  # the columns are checked here, under the names of tabrpt()'s arguments:
+  # the steps would name their own (`x`, `n`)
+  .tbnum(data[[value]], "value", f, " from 0", 0)
+  .tbnum(data[[prd]], "prd", f, "")
+  if (!is.null(pop)) .tbnum(data[[pop]], "pop", f, " greater than 0", 0, TRUE)
   g <- NULL
   if (!is.null(by)) {
     g <- do.call(paste, c(unname(as.list(data[by])), sep = " / "))
@@ -142,6 +149,18 @@ print.tabrpt <- function(x, ...) {
         (!many && length(v) != 1L) || !all(v %in% names(data))) {
     .ckstop(f, "`%s` must name %s of `data`", what,
             if (many) "columns" else "one column")
+  }
+}
+
+#' A column of numbers: finite, none missing, from lo (above lo with
+#' open); `rng` says which in the message.
+#' @noRd
+.tbnum <- function(v, what, f, rng, lo = -Inf, open = FALSE) {
+  ok <- is.numeric(v) && all(is.finite(v)) &&
+    !any(if (open) v <= lo else v < lo)
+  if (!ok) {
+    .ckstop(f, paste0("`%s` must name a column of finite numbers%s with ",
+                      "no missing values"), what, rng)
   }
 }
 

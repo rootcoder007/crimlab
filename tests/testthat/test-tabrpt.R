@@ -47,3 +47,26 @@ test_that("tabrpt() refuses what it cannot read, and says so as itself", {
                "tabrpt: `pop` must name one column of `data`.", fixed = TRUE)
   expect_error(tabrpt(transform(d, n = c(1, -2, 3)), "n", "t"), "^tabrpt: ")
 })
+
+test_that("tabrpt() names its own arguments when a column is refused", {
+  d <- data.frame(t = 1:3, n = c(1, 2, 3), p = c(10, 20, 30))
+  e <- function(expr, m) expect_error(expr, paste0("tabrpt: ", m), fixed = TRUE)
+  mv <- paste("`value` must name a column of finite numbers from 0 with no",
+              "missing values.")
+  e(tabrpt(transform(d, n = c(-1, 2, 3)), "n", "t"), mv)
+  e(tabrpt(transform(d, n = c(NA, 2, 3)), "n", "t"), mv)
+  e(tabrpt(transform(d, n = c("a", "b", "c")), "n", "t"), mv)
+  e(tabrpt(transform(d, n = c(Inf, 2, 3)), "n", "t"), mv)
+  mp <- "`prd` must name a column of finite numbers with no missing values."
+  e(tabrpt(transform(d, t = c("a", "b", "c")), "n", "t"), mp)
+  e(tabrpt(transform(d, t = c(1, NA, 3)), "n", "t"), mp)
+  mo <- paste("`pop` must name a column of finite numbers greater than 0",
+              "with no missing values.")
+  e(tabrpt(transform(d, p = c(0, 20, 30)), "n", "t", pop = "p"), mo)
+  e(tabrpt(transform(d, p = c(-5, 20, 30)), "n", "t", pop = "p"), mo)
+  e(tabrpt(transform(d, p = c(NA, 20, 30)), "n", "t", pop = "p"), mo)
+  # a count of 0 is a count; the other arguments are refused by the steps
+  expect_s3_class(tabrpt(transform(d, n = c(0, 2, 3)), "n", "t"), "tabrpt")
+  e(tabrpt(d, "n", "t", level = 2),
+    "`level` must be one number strictly between 0 and 1.")
+})

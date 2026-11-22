@@ -91,4 +91,9 @@ test_that("cramerv() refuses what is not a counted two-way table", {
   # a refusal of ctabx() comes under cramerv()'s name
   expect_error(cramerv(tab, level = 2), "^cramerv: ")
   expect_error(cramerv(matrix(c(1, -2, 3, 4), 2)), "^cramerv: ")
+  # the counts are refused under the name of the table, not ctabx()'s `row`
+  m <- "cramerv: `tbl` must hold counts: finite numbers from 0."
+  expect_error(cramerv(matrix(c(1, -2, 3, 4), 2)), m, fixed = TRUE)
+  expect_error(cramerv(matrix(c(1, NA, 3, 4), 2)), m, fixed = TRUE)
+  expect_error(cramerv(matrix(c(1, Inf, 3, 4), 2)), m, fixed = TRUE)
 })

@@ -34,6 +34,20 @@ inline bool ck(Ctx &c, int &n, int &p, std::vector<double> &x, std::vector<std::
   bool lrn = f.t == Val::STR || (f.t == Val::ARR && !f.a.empty());
   for (std::size_t i = 0; f.t == Val::ARR && i < f.a.size(); ++i) lrn = lrn && f.a[i].t == Val::STR;
   if (!lrn) return ckstop(c, "`f` must be a function or the names of learners of suplrn()");
+  {
+    // the learners checked as suplrn() checks `lrns`, under the name `f`
+    static const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest"};
+    const std::vector<Val> fv = f.t == Val::ARR ? f.a : std::vector<Val>{f};
+    if (fv.size() > 5) return ckstop(c, "`f` must name from one to five learners");
+    for (std::size_t j = 0; j < fv.size(); ++j) {
+      bool in = false;
+      for (const char *q : lch) in = in || fv[j].s == q;
+      if (!in) return ckstop(c, "`f` must be one of \"glm\", \"lasso\", \"ridge\", \"enet\", \"forest\"");
+      for (std::size_t q = 0; q < j; ++q) {
+        if (fv[q].s == fv[j].s) return ckstop(c, "`f` names \"%s\" twice", fv[j].s.c_str());
+      }
+    }
+  }
   const Val &l = c["lctl"];
   bool ok = l.t == Val::NUL || (l.t == Val::ARR && l.a.empty()) || l.t == Val::OBJ;
   for (std::size_t i = 0; ok && l.t == Val::OBJ && i < l.k.size(); ++i) {

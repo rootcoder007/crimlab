@@ -44,7 +44,18 @@ bool cramerv(Ctx &c, Val &out) {
       ok = ok && (e.t == Val::NUM || e.t == Val::NUL || snum(e, z));
     }
   }
+  int dim[2] = {-1, -1};
+  ok = ok && t.a[0].t == Val::ARR && shape(t, 2, dim, 0);
   if (!ok) return ckstop(c, "`tbl` must be a two-way table of counts (a numeric matrix or a 2-d table)");
+  {
+    // checked here, as R does: ctabx() would name the table `row`
+    std::vector<double> v(sat<std::size_t>(dim[0]) * sat<std::size_t>(dim[1]), 0.0);
+    bool bad = false;
+    fill(t, 2, dim, 0, 0, 1, v, bad, true);
+    for (double e : v) {
+      if (!(e >= 0) || !std::isfinite(e)) return ckstop(c, "`tbl` must hold counts: finite numbers from 0");
+    }
+  }
   Val in = vobj();
   put(in, "row", t);
   if (c.has("level")) put(in, "level", c["level"]);

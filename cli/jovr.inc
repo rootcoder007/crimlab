@@ -612,6 +612,19 @@ bool tabrpt(Ctx &c, Val &out) {
   const bool hb = c.has("by"), hp = c.has("pop");
   if (hb) CK(names("by", true, by));
   if (hp) CK(names("pop", false, po));
+  // the columns checked under the names of tabrpt()'s arguments, as R does:
+  // the steps would name their own (`x`, `n`)
+  auto nums = [&](const char *w, const std::string &col, const char *rng, double lo, bool open) -> bool {
+    for (const Val &e : ax::fc(d, col)->a) {
+      if (e.t != Val::NUM || !std::isfinite(e.n) || (open ? e.n <= lo : e.n < lo)) {
+        return ckstop(c, "`%s` must name a column of finite numbers%s with no missing values", w, rng);
+      }
+    }
+    return true;
+  };
+  CK(nums("value", vn[0], " from 0", 0.0, false));
+  CK(nums("prd", pn[0], "", -HUGE_VAL, false));
+  if (hp) CK(nums("pop", po[0], " greater than 0", 0.0, true));
   const Val &xv = *ax::fc(d, vn[0]), &pv = *ax::fc(d, pn[0]);
   const std::size_t n = ax::nr(d);
   std::vector<std::string> g(n);
