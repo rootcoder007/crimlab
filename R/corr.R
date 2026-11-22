@@ -11,6 +11,19 @@
 #' the rate fixed over the career and replaces nobody; see [incapr()] for
 #' both. See `proof("incap")`.
 #'
+#' With \eqn{\lambda} = `lam`, \eqn{q} = `q` and \eqn{s} = `s`:
+#' \deqn{\mathrm{rate} = \frac{\lambda}{1 + \lambda q s}, \qquad
+#'   \mathrm{prev} = \frac{\lambda q s}{1 + \lambda q s}, \qquad
+#'   \mathrm{marg} = \frac{\lambda^2 q}{(1 + \lambda q s)(1 + \lambda q
+#'   (s + 1))},}{rate = lam / (1 + lam q s), prev = lam q s / (1 + lam q
+#'   s), marg = lam^2 q / ((1 + lam q s)(1 + lam q (s + 1))),}
+#' `marg` being the fall in `rate` from \eqn{s} to \eqn{s + 1}. With
+#' shares \eqn{\pi_g}, the `all` row holds \eqn{\sum_g \pi_g
+#' \lambda_g}{sum pi_g lam_g}, \eqn{\sum_g \pi_g \mathrm{rate}_g}{sum
+#' pi_g rate_g} and one minus their ratio. The rates are those of a
+#' model with assumed inputs; the result is a projection, not a measured
+#' effect of sentencing.
+#'
 #' @param lam Offending rates while free (crimes a year): positive numbers,
 #'   one per group, as a numeric vector, a 1-d table, a list of single
 #'   numbers or a one-row data frame.
@@ -50,6 +63,14 @@ incap <- function(lam, q, s, share = NULL) {
 #' therefore overstates what a sentence buys under both assumptions. See
 #' `proof("incapr")`.
 #'
+#' With \eqn{\lambda_t} the rate at career age \eqn{t} (`lam[t + 1]`),
+#' \deqn{\mathrm{prev} = \sum_{j=0}^{s-1} \lambda_{t_0 + j}, \qquad
+#'   \mathrm{net} = (1 - r)\, \mathrm{prev}, \qquad s \lambda_{t_0 + s}
+#'   \le \mathrm{prev} \le s \lambda_{t_0},}{prev = sum_(j = 0)^(s - 1)
+#'   lam_(t0 + j), net = (1 - r) prev, s lam_(t0 + s) <= prev <= s
+#'   lam_t0,}
+#' and `later` is the same sum from \eqn{t_0 + 1}{t0 + 1}.
+#'
 #' @param lam Offending rates by career age, `lam[1]` at age 0: non-negative
 #'   numbers that never increase.
 #' @param t0 The career age at which the sentence starts: a whole number
@@ -82,6 +103,15 @@ incapr <- function(lam, t0, s, r = 0) {
 #' naive score on the rule's observed releases alone always lies inside the
 #' interval, but reports one point of it as if it were known. See
 #' `proof("sellab")`.
+#'
+#' With weights \eqn{w_i}, \eqn{R} the rule's releases, \eqn{J} the
+#' judge's, \eqn{W_R = \sum_{i \in R} w_i}{W_R = sum over R of w_i} and
+#' \eqn{F = \sum_{i \in R \cap J} w_i y_i}{F = sum over R and J of w_i
+#' y_i}, the rule's failure rate lies in
+#' \deqn{\Big[\frac{F}{W_R},\ \frac{F + \sum_{i \in R \setminus J}
+#'   w_i}{W_R}\Big],}{[F / W_R, (F + sum over R not J of w_i) / W_R],}
+#' the lower end if every unobserved release would succeed and the upper
+#' if every one would fail.
 #'
 #' @param y Failures: 1 or 0 for each released defendant; values for
 #'   detained defendants are ignored and may be `NA`.
@@ -122,6 +152,12 @@ sellab <- function(y, rel, rule, w = NULL) {
 #' positive. No upper bound exists without a cap on how long the current
 #' stays will last. See `proof("losbnd")`.
 #'
+#' With \eqn{n} completed stays \eqn{t_i} and \eqn{m} open stays of
+#' elapsed time \eqn{a_j},
+#' \deqn{\mathrm{lower} = \frac{\sum_i t_i + \sum_j a_j}{n + m}, \qquad
+#'   \mathrm{bias} = \frac{m}{n + m} (\bar a - \bar t).}{lower = (sum t +
+#'   sum a) / (n + m), bias = m / (n + m) (abar - tbar).}
+#'
 #' @param done Completed stays: non-negative numbers.
 #' @param open Elapsed time of the stays still open: non-negative numbers.
 #' @return A named numeric vector: `mean` (of the completed stays), `age`
@@ -129,7 +165,7 @@ sellab <- function(y, rel, rule, w = NULL) {
 #'   the mean over all) and `bias` (`lower - mean`, the least by which the
 #'   completed mean understates when it is positive).
 #' @references Manski, C. F. (2003). *Partial Identification of Probability
-#'   Distributions*. Springer. \doi{10.1007/b97478}
+#'   Distributions*. New York: Springer. \doi{10.1007/b97478}
 #' @examples
 #' losbnd(done = c(30, 45, 60, 90, 120), open = c(100, 150, 200))
 #' @export
@@ -146,6 +182,14 @@ losbnd <- function(done, open) {
 #' the effect of one sentence against the other lies in an interval of
 #' width exactly 1 that always contains 0: observational data alone cannot
 #' even sign it. See `proof("sntbnd")`.
+#'
+#' With \eqn{P(z = k)} the weighted share given sentence \eqn{k} and
+#' \eqn{p_k} the observed rate among them, the outcome rate under
+#' sentence \eqn{k} for everyone lies in
+#' \deqn{[p_k P(z = k),\ p_k P(z = k) + 1 - P(z = k)]}{[p_k P(z = k), p_k
+#'   P(z = k) + 1 - P(z = k)]}
+#' (Manski and Nagin 1998), and the effect, treatment minus comparison,
+#' in the difference of the two intervals, of width 1.
 #'
 #' @param y Outcomes: 0 or 1 for each person.
 #' @param z Sentences: a vector with exactly two distinct values, same
@@ -189,6 +233,14 @@ sntbnd <- function(y, z, treat = NULL, w = NULL) {
 #' shows the higher period-two hazard even if it has no effect on anyone in
 #' period two: a period-by-period hazard ratio is not a causal contrast; a
 #' risk difference at a fixed follow-up is. See `proof("hzdsel")`.
+#'
+#' With \eqn{a_k} and \eqn{b_k} the period-one survival of the high- and
+#' low-risk types in arm \eqn{k}, the high-risk share among the survivors
+#' and the period-two hazard are
+#' \deqn{\sigma_k = \frac{s a_k}{s a_k + (1 - s) b_k}, \qquad \eta_k =
+#'   \sigma_k h + (1 - \sigma_k) l,}{share_k = s a_k / (s a_k + (1 - s)
+#'   b_k), haz_k = share_k h + (1 - share_k) l,}
+#' and `ratio` is \eqn{\eta_1 / \eta_0}{haz1 / haz0}.
 #'
 #' @param s The high-risk share at the start, strictly between 0 and 1.
 #' @param h The period hazard of the high-risk type: at most 1.
