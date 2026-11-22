@@ -72,6 +72,17 @@
 #'   `bytes` (of the gzip file), `sha256` (`NA` for a table that cannot be
 #'   checked) and `columns`, a list of the column names. `odtab()` the
 #'   table as a data frame.
+#' @references
+#'   National Institute of Standards and Technology (2015). *Secure Hash
+#'   Standard (SHS)*. Federal Information Processing Standards Publication
+#'   180-4, section 6.2 (SHA-256). \doi{10.6028/NIST.FIPS.180-4}
+#'
+#'   Shafranovich, Y. (2005). *Common Format and MIME Type for
+#'   Comma-Separated Values (CSV) Files*. Request for Comments 4180. RFC
+#'   Editor. \doi{10.17487/RFC4180}
+#'
+#'   Yergeau, F. (2003). *UTF-8, a transformation format of ISO 10646*.
+#'   Request for Comments 3629. RFC Editor. \doi{10.17487/RFC3629}
 #' @examples
 #' \dontrun{
 #' # needs the internet
