@@ -14,7 +14,9 @@
 #' in line type or point shape too, so a plot reads the same in grey print.
 #'
 #' @details `"okabe"` is the eight-colour set of Okabe and Ito (2008),
-#'   distinguishable under the common forms of colour-vision deficiency.
+#'   distinguishable under the common forms of colour-vision deficiency,
+#'   in the order blue, vermilion, bluish green, orange, reddish purple,
+#'   sky blue, yellow, black (the first colours contrast most).
 #'   `"diverging"` has three anchors (blue `#2166AC`, grey `#8C8C8C`,
 #'   orange-red `#D6604D`) and is used for changes and residuals;
 #'   `"sequential"` has five blues from light to dark, and `"grey"` five
@@ -40,7 +42,8 @@
 #'   list of the six options in force, invisibly when setting.
 #' @references Okabe, M. and Ito, K. (2008). Color Universal Design (CUD):
 #'   how to make figures and presentations that are friendly to colorblind
-#'   people. <https://jfly.uni-koeln.de/color/>
+#'   people. Web page, first published 20 November 2002, last modified
+#'   24 September 2008. <https://jfly.uni-koeln.de/color/>
 #' @srrstats {EA5.0} All plots share one base-graphics style set through
 #'   plotopt(), with colour-blind-safe palettes from blpal().
 #' @srrstats {EA5.0b} The default palette is black and grey, with Okabe-Ito
