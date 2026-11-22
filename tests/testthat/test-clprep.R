@@ -506,8 +506,9 @@ test_that("the Laniyonu gentrification preset feeds cntreg", {
     cntreg(as.numeric(d$stops), g,
            adj = data.frame(felony_count = as.numeric(d$felony_count),
                             calls_311_omp = as.numeric(d$calls_311_omp)),
-           expo = d$population)
+           expo = d$population, ref = "eligible")
   )
+  expect_identical(p$ref, "eligible")
   expect_error(clprep(d[-5], "laniyonu-gent-cnt"), "no column growth_rent")
 })
 
