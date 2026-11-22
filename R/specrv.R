@@ -19,10 +19,23 @@
 #' where the null holds: with `null = "perm"` the treatment is permuted
 #' across rows (for a randomised treatment); with `null = "boot"` each
 #' specification's estimate is removed from its outcome (`y - b d`) and
-#' rows are drawn with replacement. The p-value of a summary is `(1 + k) /
-#' (1 + nok)`, `k` of the `nok` usable data sets at least as extreme in
-#' the dominant direction; a bootstrap draw whose fit is singular is left
-#' out.
+#' rows are drawn with replacement. With \eqn{K} specifications, estimates
+#' \eqn{\hat b_s}{b_s}, t statistics \eqn{t_s} and two-sided p-values
+#' \eqn{p_s}, and \eqn{\sigma = \mathrm{sign}(\mathrm{median}_s \hat
+#' b_s)}{sg = sign(median b_s)} (+1 at a median of 0), the summaries are
+#' \deqn{M = \mathrm{median}_s\, \hat b_s, \qquad N = \#\{s : p_s < 1 -
+#'   \mathrm{level},\ \sigma \hat b_s > 0\}, \qquad Z = \frac{\sum_s
+#'   t_s}{\sqrt K}.}{M = median b_s, N = #{s : p_s < 1 - level, sg b_s >
+#'   0}, Z = sum t_s / sqrt(K).}
+#' The p-value of a summary is \eqn{(1 + k) / (1 + n_{ok})}{(1 + k) / (1 +
+#' nok)}, with \eqn{k} the \eqn{n_{ok}}{nok} usable null data sets whose
+#' summary is at least as extreme in the dominant direction (\eqn{\sigma
+#' M^* \ge \sigma M}{sg M* >= sg M}, \eqn{N^* \ge N}{N* >= N}, \eqn{\sigma
+#' Z^* \ge \sigma Z}{sg Z* >= sg Z}); a bootstrap draw whose fit is
+#' singular is left out. The specifications are not independent, so the
+#' count of significant ones means nothing without its null distribution;
+#' the curve shows how much the analyst's choices move the estimate, not
+#' which choice is right.
 #'
 #' @inheritParams rndalc
 #' @inheritParams plntfx
