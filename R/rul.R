@@ -221,7 +221,12 @@ print.valrules <- function(x, ...) {
 #' of normal data; Leys et al. 2013 argue for this screen over one built
 #' on the mean and the standard deviation, which the outliers themselves
 #' inflate); when the deviation is 0 (more than half the values equal)
-#' any other value fails. `rulecmpl()`: no row has a missing value.
+#' any other value fails. As a formula, with \eqn{m} the median of the
+#' values present, a value \eqn{x} passes when
+#' \deqn{|x - m| \le n \cdot 1.4826 \, \mathrm{med}_j |x_j - m|.}{|x - m|
+#'   <= n * 1.4826 * median(|x_j - m|).}
+#' A value that fails is one to check against its source, not one to
+#' delete. `rulecmpl()`: no row has a missing value.
 #' `ruledstn()`: no row repeats, over all columns or over `cols`.
 #' `rulecolcnt()`: the table has `n` columns.
 #'
