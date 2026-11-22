@@ -171,3 +171,110 @@ test_that("rndtst() refuses what it cannot test", {
                fixed = TRUE)
 })
 
+test_that("ltnsq() builds randomised Latin and Graeco-Latin squares", {
+  for (k in c(2, 3, 5, 8, 26)) {
+    s <- ltnsq(k, seed = 4)
+    expect_equal(dim(s$sq), c(k, k))
+    expect_true(all(apply(s$sq, 1L, function(r) all(sort(r) ==
+                                                     LETTERS[seq_len(k)]))))
+    expect_true(all(apply(s$sq, 2L, function(r) anyDuplicated(r) == 0L)))
+    expect_null(s$gk)
+    expect_named(s$design, c("row", "col", "trt"))
+  }
+  for (k in c(3, 4, 5, 7, 8, 9, 12, 16, 20, 24, 25)) {
+    g <- ltnsq(k, graeco = TRUE, seed = k)
+    expect_true(all(apply(g$gk, 1L, anyDuplicated) == 0L))
+    expect_true(all(apply(g$gk, 2L, anyDuplicated) == 0L))
+    # orthogonal: every pair of symbols once
+    expect_identical(anyDuplicated(paste(g$sq, g$gk)), 0L)
+    expect_named(g$design, c("row", "col", "trt", "greek"))
+  }
+  expect_identical(ltnsq(6, seed = 1), ltnsq(6, seed = 1))
+  expect_false(identical(ltnsq(6, seed = 1)$sq, ltnsq(6, seed = 2)$sq))
+  set.seed(1)
+  expect_true(ltnsq(3)$seed >= 0)
+})
+
+test_that("ltnsq() analyses a square as aov() and TukeyHSD() do", {
+  s <- ltnsq(5, seed = 1)
+  d <- s$design
+  set.seed(3)
+  d$y <- 10 + match(d$trt, LETTERS) + rnorm(25)
+  a <- ltnsq(y = d$y, row = d$row, col = d$col, trt = d$trt)
+  m <- stats::aov(y ~ factor(row) + factor(col) + trt, d)
+  ref <- summary(m)[[1L]]
+  expect_identical(a$tab$source, c("row", "col", "trt", "resid"))
+  expect_equal(a$tab$df, ref[["Df"]])
+  expect_equal(a$tab$ss, ref[["Sum Sq"]], tolerance = 1e-10)
+  expect_equal(a$tab$f[1:3], ref[["F value"]][1:3], tolerance = 1e-10)
+  expect_equal(a$tab$p[1:3], ref[["Pr(>F)"]][1:3], tolerance = 1e-10)
+  expect_equal(a$means$mean, as.vector(tapply(d$y, d$trt, mean)),
+               tolerance = 1e-12)
+  h <- stats::TukeyHSD(m, "trt")$trt
+  expect_identical(a$hsd$pair, rownames(h))
+  expect_equal(a$hsd$diff, unname(h[, "diff"]), tolerance = 1e-12)
+  # qtukey() is accurate to about 1e-6 only
+  expect_equal(a$hsd$lo, unname(h[, "lwr"]), tolerance = 1e-6)
+  expect_equal(a$hsd$hi, unname(h[, "upr"]), tolerance = 1e-6)
+  expect_equal(a$hsd$p, unname(h[, "p adj"]), tolerance = 1e-4)
+  # with Greek symbols
+  g <- ltnsq(4, graeco = TRUE, seed = 2)$design
+  g$y <- c(8, 11, 9, 14, 10, 12, 7, 13, 9, 15, 11, 10, 12, 9, 14, 8)
+  b <- ltnsq(y = g$y, row = g$row, col = g$col, trt = g$trt,
+             greek = g$greek, level = 0.9)
+  r2 <- summary(stats::aov(y ~ factor(row) + factor(col) + trt + greek,
+                           g))[[1L]]
+  expect_equal(b$tab$ss, r2[["Sum Sq"]], tolerance = 1e-10)
+  expect_identical(b$tab$df, c(3, 3, 3, 3, 3))
+  expect_identical(b$level, 0.9)
+})
+
+test_that("the studentised range agrees with ptukey()", {
+  for (a in list(c(3, 3, 12), c(4.5, 5, 12), c(2, 10, 60), c(5, 26, 3))) {
+    expect_equal(1 - (1 - .trlptk(a[[1L]], a[[2L]], a[[3L]])),
+                 stats::ptukey(a[[1L]], a[[2L]], a[[3L]]), tolerance = 2e-6)
+  }
+  expect_equal(.trlqtk(0.95, 5, 12), stats::qtukey(0.95, 5, 12),
+               tolerance = 1e-6)
+  gl <- .trlgl()
+  expect_equal(sum(gl$w), 2, tolerance = 1e-14)
+  expect_equal(sum(gl$w * gl$x^30), 2 / 31, tolerance = 1e-13)
+})
+
+test_that("ltnsq() refuses what is not a square", {
+  expect_error(ltnsq(), "ltnsq: give `k` to build a square, or `y` to",
+               fixed = TRUE)
+  expect_error(ltnsq(27), "ltnsq: `k` must be between 2 and 26.",
+               fixed = TRUE)
+  expect_error(ltnsq(4, graeco = NA),
+               "ltnsq: `graeco` must be TRUE or FALSE.", fixed = TRUE)
+  expect_error(ltnsq(2, graeco = TRUE),
+               "ltnsq: no Graeco-Latin square of order 2 exists.",
+               fixed = TRUE)
+  expect_error(ltnsq(6, graeco = TRUE),
+               "ltnsq: no Graeco-Latin square of order 6 exists.",
+               fixed = TRUE)
+  expect_error(ltnsq(10, graeco = TRUE),
+               "of order 10 exist (Bose, Shrikhande and Parker 1960)",
+               fixed = TRUE)
+  d <- ltnsq(3, seed = 1)$design
+  y <- seq_len(9)
+  expect_error(ltnsq(y = 1:8, row = 1:8, col = 1:8, trt = 1:8),
+               "ltnsq: `y` must hold k^2 values of a square of order k, k",
+               fixed = TRUE)
+  expect_error(ltnsq(y = y, row = d$row, col = d$col),
+               "ltnsq: `trt` must be labels, one per value of `y`, none",
+               fixed = TRUE)
+  expect_error(ltnsq(y = y, row = d$row, col = d$col, trt = rep(1:9, 1)),
+               "ltnsq: `trt` must hold 3 distinct labels.", fixed = TRUE)
+  expect_error(ltnsq(y = y, row = d$row, col = d$col, trt = d$row),
+               "ltnsq: the data are not a Latin square", fixed = TRUE)
+  g <- ltnsq(4, graeco = TRUE, seed = 1)$design
+  expect_error(ltnsq(y = seq_len(16), row = g$row, col = g$col, trt = g$trt,
+                     greek = g$trt),
+               "ltnsq: the data are not a Graeco-Latin square", fixed = TRUE)
+  expect_error(ltnsq(y = y, row = d$row, col = d$col, trt = d$trt,
+                     level = 0),
+               "ltnsq: `level` must be one number strictly between 0 and 1.",
+               fixed = TRUE)
+})

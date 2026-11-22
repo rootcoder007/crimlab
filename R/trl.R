@@ -186,6 +186,148 @@ rndtst <- function(
        nassign = ncol(z), seed = seed, dist = a)
 }
 
+#' Latin and Graeco-Latin squares
+#'
+#' Builds a randomised Latin square, or a Graeco-Latin square, for an
+#' experiment with two blocking factors (rows and columns: officers and
+#' shifts, districts and months), and analyses one that was run. In a
+#' Latin square of order \eqn{k} each of \eqn{k} treatments appears once
+#' in every row and every column; a Graeco-Latin square adds a second set
+#' of \eqn{k} symbols (a third blocking factor, written in lower case),
+#' each once in every row and column and once with every treatment
+#' (Montgomery 2013, ch. 4; Taback 2022, ch. 5).
+#'
+#' To build one, give `k`. The square starts as the cyclic square
+#' \eqn{L_{ij} = (i + j) \bmod k}; its rows, columns and symbols are then
+#' permuted at random (the orders of uniforms from [cunif()] at `seed`:
+#' rows, columns, Latin symbols, Greek symbols, \eqn{k} each), Fisher and
+#' Yates's way of randomising a square. A Graeco-Latin square needs two
+#' orthogonal squares. For odd \eqn{k} they are \eqn{(i + j)} and
+#' \eqn{(2i + j) \bmod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}, \eqn{i + j} and
+#' \eqn{\alpha i + j} in the field of \eqn{2^a} elements (\eqn{\alpha} the
+#' class of \eqn{x}); for \eqn{k = 2^a o} the product of the two. These
+#' cover every order from 3 to 26 that is odd or a multiple of 4. No pair
+#' exists of order 2 or 6; pairs exist of every other order (Bose,
+#' Shrikhande and Parker 1960), but those of orders 10, 14, 18, 22 and 26
+#' need constructions not built here.
+#'
+#' To analyse one, give `y` with its `row`, `col` and `trt` (and `greek`).
+#' With \eqn{\bar y} the grand mean and \eqn{\bar y_{r}}, \eqn{\bar y_{c}},
+#' \eqn{\bar y_{t}} the means of a row, a column and a treatment, each
+#' factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2} on
+#' \eqn{k - 1} degrees of freedom, and the error is what is left of the
+#' total, on \eqn{(k - 1)(k - 2)} degrees of freedom
+#' (\eqn{(k - 1)(k - 3)} with Greek symbols). Each factor is tested by
+#' \eqn{F = MS / MS_E}. Tukey's intervals for every pair of treatments are
+#' \eqn{\bar y_{t'} - \bar y_t \pm q_{1 - \alpha; k, \nu}
+#' \sqrt{MS_E / k}}, with \eqn{q} the quantile of the studentised range
+#' and \eqn{\nu} the error's degrees of freedom; the adjusted p-value is
+#' the upper tail of the range at \eqn{|\bar y_{t'} - \bar y_t| /
+#' \sqrt{MS_E / k}}. The distribution of the range is computed here by
+#' Gauss-Legendre quadrature of its double integral (16 points on each of
+#' 16 panels of \eqn{[-8, 8]} for the normal range, 32 panels for the
+#' scale), and its quantile by 60 bisections, so that every language gives
+#' the same numbers; they agree with [stats::ptukey()] to about
+#' \eqn{10^{-6}}, the accuracy of that function, and with a quadrature on
+#' four times as many points to about \eqn{10^{-12}}.
+#'
+#' Errors: neither `k` nor `y`; `k` not a whole number from 2 to 26;
+#' `graeco` not `TRUE` or `FALSE`, or a Graeco-Latin square asked of an
+#' order without one here; `y` not finite numbers whose count is a square
+#' from 9 (16 with `greek`); `row`, `col`, `trt` or `greek` not labels, one
+#' per value, or not \eqn{k} distinct ones; data that are not a Latin (or
+#' Graeco-Latin) square; `level` not strictly between 0 and 1.
+#'
+#' @param k The order of the square to build: a whole number from 2 to 26.
+#' @param y `NULL` to build a square, or the outcome of each cell of one
+#'   that was run: finite numbers.
+#' @param row,col,trt The row, the column and the treatment of each value
+#'   of `y`: labels.
+#' @param greek `NULL` or the Greek symbol of each value of `y`: labels.
+#' @param graeco `TRUE` to build a Graeco-Latin square.
+#' @param level The level of Tukey's intervals: one number strictly
+#'   between 0 and 1.
+#' @inheritParams rndtst
+#' @return To build: a list with `sq`, the square of treatments (capital
+#'   letters, a matrix), `gk`, the square of Greek symbols (lower-case
+#'   letters; `NULL` without `graeco`), `design`, a data frame with a row
+#'   per cell (`row`, `col`, `trt` and `greek`), and `seed`. To analyse: a
+#'   list with `tab`, the analysis of variance (`source`, `df`, `ss`, `ms`,
+#'   `f`, `p`); `means`, the treatment means (`trt`, `mean`); `hsd`,
+#'   Tukey's intervals for every pair (`pair`, `diff`, `lo`, `hi`, `p`);
+#'   `k`; and `level`.
+#' @references
+#'   Fisher, R. A. and Yates, F. (1934). The 6 x 6 Latin squares.
+#'   *Mathematical Proceedings of the Cambridge Philosophical Society*,
+#'   30(4), 492-507. \doi{10.1017/S0305004100012731}
+#'
+#'   Bose, R. C., Shrikhande, S. S. and Parker, E. T. (1960). Further
+#'   results on the construction of mutually orthogonal Latin squares and
+#'   the falsity of Euler's conjecture. *Canadian Journal of Mathematics*,
+#'   12, 189-203. \doi{10.4153/CJM-1960-016-5}
+#'
+#'   Montgomery, D. C. (2013). *Design and Analysis of Experiments*, 8th
+#'   ed. Wiley. ISBN 978-1-118-14692-7.
+#'
+#'   Taback, N. (2022). *Design and Analysis of Experiments and
+#'   Observational Studies using R*, ch. 5. Chapman and Hall/CRC.
+#'   \doi{10.1201/9781003033691}
+#' @seealso [rndalc()] for randomisation lists; [fct2k()] for factorial
+#'   designs.
+#' @examples
+#' s <- ltnsq(5, seed = 1)
+#' s$sq
+#' ltnsq(4, graeco = TRUE, seed = 2)$gk
+#' # analyse the square that was built, with made-up outcomes
+#' d <- s$design
+#' set.seed(3)
+#' d$y <- 10 + match(d$trt, LETTERS) + rnorm(25)
+#' a <- ltnsq(y = d$y, row = d$row, col = d$col, trt = d$trt)
+#' a$tab
+#' a$hsd
+#' try(ltnsq(6, graeco = TRUE))
+#' @export
+ltnsq <- function(
+  k = NULL,
+  y = NULL,
+  row = NULL,
+  col = NULL,
+  trt = NULL,
+  greek = NULL,
+  graeco = FALSE,
+  level = 0.95,
+  seed = NULL
+) {
+  f <- "ltnsq"
+  if (!is.null(y)) {
+    return(.trlanv(y, list(row = row, col = col, trt = trt, greek = greek),
+                   level, f))
+  }
+  if (is.null(k)) {
+    .ckstop(f, "give `k` to build a square, or `y` to analyse one")
+  }
+  k <- .cknum(k, "k", f, min = 2, max = 26, whole = TRUE)
+  graeco <- .ckflag(graeco, "graeco", f)
+  if (graeco) {
+    .trlgok(k, f)
+  }
+  seed <- .xpseed(seed, f)
+  u <- cunif(4 * k, seed)
+  p <- lapply(0:3, function(j) order(u[j * k + seq_len(k)]))
+  b <- .trlsq(k, graeco)
+  i <- rep(p[[1L]], k)
+  j <- rep(p[[2L]], each = k)
+  cell <- (j - 1L) * k + i
+  sq <- matrix(LETTERS[p[[3L]][b$l1[cell] + 1L]], k)
+  gk <- if (graeco) matrix(letters[p[[4L]][b$l2[cell] + 1L]], k)
+  d <- data.frame(row = rep(seq_len(k), k), col = rep(seq_len(k), each = k),
+                  trt = as.vector(sq))
+  if (graeco) {
+    d$greek <- as.vector(gk)
+  }
+  list(sq = sq, gk = gk, design = d, seed = seed)
+}
+
 # 0 or 1 (or FALSE, TRUE) treatments, n of them, as doubles.
 .trl01 <- function(tr, n, what, f) {
   ok <- (is.numeric(tr) || is.logical(tr)) && length(tr) == n &&
@@ -342,6 +484,181 @@ rndtst <- function(
   for (i in seq_len(60L)) {
     m <- (a + b) / 2
     if (ok(m)) b <- m else a <- m
+  }
+  (a + b) / 2
+}
+
+# An order with a Graeco-Latin square built here.
+.trlgok <- function(k, f) {
+  if (k == 2 || k == 6) {
+    .ckstop(f, "no Graeco-Latin square of order %d exists", k)
+  }
+  if (k %% 4 == 2) {
+    .ckstop(f, paste(
+      "Graeco-Latin squares of order %d exist (Bose, Shrikhande and Parker",
+      "1960) but are not built here: give an order that is odd or a",
+      "multiple of 4"
+    ), k)
+  }
+}
+
+# The two base squares (codes from 0, column-major): l1 = i + j and
+# l2 = alpha i + j, in GF(q) x Z_o with k = q o, q the power of 2 in k
+# (q = 1 without graeco: the cyclic square).
+.trlsq <- function(k, graeco) {
+  q <- 1L
+  while (graeco && k %% (2L * q) == 0L) {
+    q <- 2L * q
+  }
+  o <- k %/% q
+  i <- rep(0:(k - 1L), k)
+  j <- rep(0:(k - 1L), each = k)
+  i1 <- i %/% o
+  i2 <- i %% o
+  j1 <- j %/% o
+  j2 <- j %% o
+  list(l1 = bitwXor(i1, j1) * o + (i2 + j2) %% o,
+       l2 = bitwXor(.trlgf2(i1, q), j1) * o + (2L * i2 + j2) %% o)
+}
+
+# alpha v in GF(q), alpha the class of x, modulo x^2 + x + 1, x^3 + x + 1
+# or x^4 + x + 1.
+.trlgf2 <- function(v, q) {
+  w <- 2L * v
+  if (q > 2L) {
+    big <- w >= q
+    w[big] <- bitwXor(w[big], c(7L, 11L, 19L)[[log2(q) - 1L]])
+  }
+  w
+}
+
+# The analysis of a Latin (Graeco-Latin with greek) square.
+.trlanv <- function(y, fac, level, f) {
+  y <- .cknum(y, "y", f, scalar = FALSE)
+  n <- length(y)
+  gr <- !is.null(fac$greek)
+  k <- round(sqrt(n))
+  if (k * k != n || k < 3 + gr) {
+    .ckstop(f, "`y` must hold k^2 values of a square of order k, k from %d",
+            3L + gr)
+  }
+  if (!gr) {
+    fac$greek <- NULL
+  }
+  cd <- .trlsqok(fac, n, k, f)
+  level <- .xpopen(level, "level", f)
+  gm <- sum(y) / n
+  mu <- lapply(cd, function(x) {
+    vapply(seq_len(k), function(j) sum(y[x$c == j]), 0) / k
+  })
+  ss <- vapply(mu, function(m) k * sum((m - gm)^2), 0)
+  ss <- c(ss, max(sum((y - gm)^2) - sum(ss), 0))
+  df <- c(rep(k - 1, length(cd)), (k - 1) * (k - 2 - gr))
+  ms <- ss / df
+  fv <- ms / ms[[length(ms)]]
+  fv[[length(fv)]] <- NA_real_
+  tab <- data.frame(source = c(names(cd), "resid"), df = df, ss = ss,
+                    ms = ms, f = fv,
+                    p = stats::pf(fv, k - 1, df[[length(df)]],
+                                  lower.tail = FALSE))
+  mt <- mu[["trt"]]
+  list(tab = tab, means = data.frame(trt = cd$trt$lev, mean = mt),
+       hsd = .trlhsd(mt, cd$trt$lev, ms[[length(ms)]], k, df[[length(df)]],
+                     level),
+       k = k, level = level)
+}
+
+# The labels of a square, coded, with k of each, checked to make one.
+.trlsqok <- function(fac, n, k, f) {
+  cd <- lapply(names(fac), function(nm) {
+    x <- .trllab(fac[[nm]], nm, n, f)
+    if (length(x$lev) != k) {
+      .ckstop(f, "`%s` must hold %d distinct labels", nm, k)
+    }
+    x
+  })
+  names(cd) <- names(fac)
+  one <- function(a, b) all(tabulate((a$c - 1L) * k + b$c, k * k) == 1L)
+  pr <- utils::combn(length(cd), 2L)
+  ok <- all(vapply(seq_len(ncol(pr)), function(j) {
+    one(cd[[pr[1L, j]]], cd[[pr[2L, j]]])
+  }, TRUE))
+  if (!ok) {
+    .ckstop(f, if (length(cd) == 3L) {
+      paste("the data are not a Latin square: each cell once, each",
+            "treatment once in every row and every column")
+    } else {
+      paste("the data are not a Graeco-Latin square: each cell once, each",
+            "treatment and Greek symbol once in every row and every column,",
+            "and each pair of them once")
+    })
+  }
+  cd
+}
+
+# Tukey's intervals for every pair of the k means m (lev their labels).
+.trlhsd <- function(m, lev, mse, k, nu, level) {
+  pr <- utils::combn(k, 2L)
+  d <- m[pr[2L, ]] - m[pr[1L, ]]
+  s <- sqrt(mse / k)
+  hw <- .trlqtk(level, k, nu) * s
+  p <- vapply(abs(d) / s, function(q) 1 - .trlptk(q, k, nu), 0)
+  data.frame(pair = paste(lev[pr[2L, ]], lev[pr[1L, ]], sep = "-"),
+             diff = d, lo = d - hw, hi = d + hw, p = pmin(pmax(p, 0), 1))
+}
+
+# Gauss-Legendre nodes and weights of n points on [-1, 1]: Newton's
+# method on the Legendre polynomial from Tricomi's starting values.
+.trlgl <- function(n = 16L) {
+  x <- w <- numeric(n)
+  for (i in seq_len(n %/% 2L)) {
+    z <- cos(pi * (i - 0.25) / (n + 0.5))
+    for (it in seq_len(100L)) {
+      p1 <- 1
+      p2 <- 0
+      for (j in seq_len(n)) {
+        p3 <- p2
+        p2 <- p1
+        p1 <- ((2 * j - 1) * z * p2 - (j - 1) * p3) / j
+      }
+      pp <- n * (z * p1 - p2) / (z * z - 1)
+      z1 <- z
+      z <- z1 - p1 / pp
+      if (abs(z - z1) < 1e-15) break
+    }
+    x[[i]] <- -z
+    x[[n + 1L - i]] <- z
+    w[[i]] <- w[[n + 1L - i]] <- 2 / ((1 - z * z) * pp * pp)
+  }
+  list(x = x, w = w)
+}
+
+# The distribution function of the studentised range of k means with nu
+# degrees of freedom at q, by Gauss-Legendre quadrature: the range of k
+# normals at q s (z over 16 panels of [-8, 8]) integrated against the
+# density of s = chi_nu / sqrt(nu) (32 panels of 1 -/+ 8 / sqrt(nu)).
+.trlptk <- function(q, k, nu) {
+  gl <- .trlgl()
+  z <- rep(-8 + 0:15, each = 16L) + 0.5 * (gl$x + 1)
+  wz <- rep(0.5 * gl$w, 16L) * exp(-0.5 * z * z) / sqrt(2 * pi)
+  lo <- max(0, 1 - 8 / sqrt(nu))
+  h <- (1 + 8 / sqrt(nu) - lo) / 32
+  s <- rep(lo + h * 0:31, each = 16L) + 0.5 * h * (gl$x + 1)
+  ld <- (nu / 2) * log(nu) - lgamma(nu / 2) - (nu / 2 - 1) * log(2) +
+    (nu - 1) * log(s) - nu * s * s / 2
+  ws <- rep(0.5 * h * gl$w, 32L) * exp(ld)
+  r <- stats::pnorm(z) - stats::pnorm(outer(z, q * s, "-"))
+  sum(ws * k * colSums(wz * r^(k - 1)))
+}
+
+# The quantile at level of the studentised range: 60 bisections of
+# [0, 1000].
+.trlqtk <- function(level, k, nu) {
+  a <- 0
+  b <- 1000
+  for (i in seq_len(60L)) {
+    m <- (a + b) / 2
+    if (.trlptk(m, k, nu) < level) a <- m else b <- m
   }
   (a + b) / 2
 }
