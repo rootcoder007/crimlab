@@ -35,15 +35,29 @@
 #' is refused. A fit that fails (the optimiser stops at a non-finite
 #' likelihood) is a row with \code{converged = FALSE} and no statistics.
 #'
-#' AIC is \eqn{2k - 2\ell} and BIC \eqn{k \log n - 2\ell}. The
+#' AIC is \eqn{2p - 2\ell}{2p - 2 loglik} and BIC \eqn{p \log n -
+#' 2\ell}{p log n - 2 loglik}, \eqn{p} the parameters and \eqn{\ell}{loglik} the
+#' maximised log-likelihood; the smaller, the better the trade of fit
+#' against parameters. With \eqn{u_i = \hat F(x_{(i)})}{u_i = F(x_(i))}
+#' the fitted distribution function at the sorted values,
+#' \deqn{KS = \max_i \max\Big(\frac{i}{n} - u_i, \ u_i - \frac{i - 1}{n}\Big),
+#'   \qquad AD = -n - \frac{1}{n} \sum_{i=1}^{n} (2i - 1)\big[\log u_i +
+#'   \log(1 - u_{n+1-i})\big];}{KS = max_i max(i/n - u_i, u_i - (i - 1)/n),
+#'   AD = -n - (1/n) sum_i (2i - 1) [log u_i + log(1 - u_(n+1-i))];}
+#' for the count families `ks` is the largest \eqn{|F_n(k) - \hat F(k)|}{|Fn(k)
+#' - F(k)|} over the whole numbers \eqn{k} and `ad` is `NA`. The
 #' Kolmogorov-Smirnov and Anderson-Darling statistics use the fitted
 #' parameters, so their usual null distributions do not apply; they rank
 #' fits, they are not tests. The bootstrap resamples the data \code{nboot}
 #' times and refits; the interval is the percentile interval at
 #' \code{conflvl}. The Hill estimator uses the \code{k} largest values
-#' (default \eqn{\lfloor\sqrt n\rfloor}): \eqn{\hat\alpha = k / \sum_{i \le
-#' k} \log(x_{(n-i+1)} / x_{(n-k)})}, with the asymptotic interval
-#' \eqn{\hat\alpha (1 \pm z / \sqrt k)}.
+#' (default \eqn{\lfloor\sqrt n\rfloor}{floor(sqrt(n))}):
+#' \deqn{\hat\alpha = \frac{k}{\sum_{i=1}^{k} \log(x_{(n-i+1)} /
+#'   x_{(n-k)})},}{alpha = k / sum_(i = 1..k) log(x_(n-i+1) / x_(n-k)),}
+#' with the asymptotic interval \eqn{\hat\alpha (1 \pm z / \sqrt k)}{alpha
+#' (1 +- z / sqrt(k))}. A smaller \eqn{\hat\alpha}{alpha} is a heavier
+#' tail: below 2 the variance is infinite and means of samples are
+#' unstable.
 #'
 #' Missing values are dropped and counted (\code{nmiss}). Errors: \code{x}
 #' not numeric, an infinite value, fewer than five values, all values equal,
@@ -79,17 +93,22 @@
 #'       data used (sorted), the count dropped, whether the data are counts,
 #'       and the level.}
 #'   }
-#' @references Hill, B. M. (1975). A simple general approach to inference
-#'   about the tail of a distribution. Annals of Statistics 3, 1163-1174.
-#'   \doi{10.1214/aos/1176343247}
+#' @references
+#'   Hill, B. M. (1975). A simple general approach to inference about the
+#'   tail of a distribution. \emph{The Annals of Statistics}, 3(5),
+#'   1163-1174. \doi{10.1214/aos/1176343247}
 #'
 #'   Anderson, T. W. and Darling, D. A. (1954). A test of goodness of fit.
-#'   Journal of the American Statistical Association 49, 765-769.
-#'   \doi{10.1080/01621459.1954.10501232}
+#'   \emph{Journal of the American Statistical Association}, 49(268),
+#'   765-769. \doi{10.1080/01621459.1954.10501232}
 #'
 #'   Nelder, J. A. and Mead, R. (1965). A simplex method for function
-#'   minimization. The Computer Journal 7(4), 308-313.
+#'   minimization. \emph{The Computer Journal}, 7(4), 308-313.
 #'   \doi{10.1093/comjnl/7.4.308}
+#'
+#'   Akaike, H. (1974). A new look at the statistical model identification.
+#'   \emph{IEEE Transactions on Automatic Control}, 19(6), 716-723.
+#'   \doi{10.1109/TAC.1974.1100705}
 #' @seealso \code{\link{profcols}} for the column's summaries.
 #' @examples
 #' set.seed(1)
