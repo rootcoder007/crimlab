@@ -328,6 +328,127 @@ ltnsq <- function(
   list(sq = sq, gk = gk, design = d, seed = seed)
 }
 
+#' Two-level factorial designs and their effects
+#'
+#' Builds the \eqn{2^k} factorial design, or the \eqn{2^{k-p}} fraction
+#' given its generators, with its defining relation, aliases and
+#' resolution, and estimates the main effects and interactions from the
+#' responses (Box, Hunter and Hunter 2005, ch. 5-6; Taback 2022, ch. 6).
+#'
+#' The factors are named `A`, `B`, ... and coded -1 and +1; the runs are
+#' in standard (Yates) order, `A` changing fastest. A fraction keeps the
+#' first \eqn{k - p} factors as a full factorial and sets each added
+#' factor to the product of a word of them (`gen`, one word per added
+#' factor, such as `"ABC"` or `"E = -ABD"`). The words of the generators
+#' and all their products form the defining relation \eqn{I = \ldots};
+#' its shortest word is the design's resolution, and each estimable
+#' effect is aliased with its products with every word.
+#'
+#' With responses `y` (the runs in standard order, then again for each
+#' replicate), the effect of a column \eqn{x} of \eqn{\pm 1} is
+#' \eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}, the mean response at +1
+#' less the mean at -1 (\eqn{N} observations); it equals twice the
+#' least-squares coefficient of the coded column. With \eqn{r \ge 2}
+#' replicates of each of \eqn{R} runs, the standard error is
+#' \eqn{2 s / \sqrt{N}} with \eqn{s^2} the pooled variance within runs on
+#' \eqn{R (r - 1)} degrees of freedom, and each effect has a t test.
+#' Without replicates the \eqn{m = R - 1} effects are judged by Lenth's
+#' (1989) pseudo standard error: \eqn{s_0 = 1.5 \, \mathrm{median}
+#' |\hat\theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median} \{ |\hat\theta_j| :
+#' |\hat\theta_j| < 2.5 s_0 \}}, the margin of error
+#' \eqn{ME = t_{1 - (1 - level) / 2, m / 3} PSE} and the simultaneous
+#' margin \eqn{SME = t_{\gamma, m / 3} PSE} with
+#' \eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
+#' active, one beyond \eqn{SME} active with all the others considered
+#' together. Daniel's (1959) half-normal plot of the effects is the
+#' graphical form of the same judgement.
+#'
+#' Errors: `k` not a whole number from 2 to 15; `gen` not words of the
+#' first \eqn{k - p} factors, at most \eqn{k - 2} of them, or one naming
+#' the wrong added factor; `y` not finite numbers whose count is a
+#' multiple of the runs; `level` not strictly between 0 and 1.
+#'
+#' @param k The number of factors: a whole number from 2 to 15.
+#' @param gen `NULL` (the full factorial) or the generators of a fraction:
+#'   one word per added factor (the last factors), in the letters of the
+#'   first ones, optionally signed and named (`"D = -ABC"`).
+#' @param y `NULL`, or the responses: one per run in standard order, then
+#'   one per run for each further replicate.
+#' @param level The level of the margins of error: one number strictly
+#'   between 0 and 1.
+#' @return A list: `design`, the runs (a data frame of -1 and +1, one
+#'   column per factor); `gen`, the generators as words; `defrel`, the
+#'   defining relation (`""` for a full factorial); `res`, the resolution
+#'   (`NA` for a full factorial); `alias`, a data frame with the estimable
+#'   `effect`s and their `alias` chains; and with `y` also `eff`, a data
+#'   frame (`effect`, `est`, `se`, `t`, `p`; `se` is Lenth's pseudo
+#'   standard error and `p` is `NA` without replicates), `mean`, `df`
+#'   (\eqn{R (r - 1)}, or \eqn{m / 3} for Lenth's method), `method`
+#'   (`"replicates"` or `"lenth"`), `me` and `sme` (`NA` with replicates).
+#' @references
+#'   Box, G. E. P., Hunter, J. S. and Hunter, W. G. (2005). *Statistics
+#'   for Experimenters*, 2nd ed. Wiley. ISBN 978-0-471-71813-0.
+#'
+#'   Daniel, C. (1959). Use of half-normal plots in interpreting factorial
+#'   two-level experiments. *Technometrics*, 1(4), 311-341.
+#'   \doi{10.1080/00401706.1959.10489866}
+#'
+#'   Lenth, R. V. (1989). Quick and easy analysis of unreplicated
+#'   factorials. *Technometrics*, 31(4), 469-473.
+#'   \doi{10.1080/00401706.1989.10488595}
+#'
+#'   Taback, N. (2022). *Design and Analysis of Experiments and
+#'   Observational Studies using R*, ch. 6. Chapman and Hall/CRC.
+#'   \doi{10.1201/9781003033691}
+#' @seealso [ltnsq()] for Latin squares; [pwranv()] for the power of an
+#'   analysis of variance.
+#' @examples
+#' fct2k(3)$design
+#' # a half fraction of five factors, resolution V
+#' f <- fct2k(5, gen = "E = ABCD")
+#' f$defrel
+#' f$res
+#' head(f$alias)
+#' # an unreplicated 2^4 (filtration rates)
+#' y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+#' e <- fct2k(4, y = y)
+#' e$eff[abs(e$eff$est) > e$me, ]
+#' try(fct2k(4, gen = "AE"))
+#' @export
+fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
+  f <- "fct2k"
+  k <- .cknum(k, "k", f, min = 2, max = 15, whole = TRUE)
+  g <- .trlgen2(gen, k, f)
+  p <- length(g$m)
+  kb <- k - p
+  nr <- 2^kb
+  b <- vapply(seq_len(kb), function(j) {
+    ifelse(bitwAnd(seq_len(nr) - 1L, 2L^(j - 1L)) > 0L, 1, -1)
+  }, numeric(nr))
+  x <- cbind(b, vapply(seq_len(p), function(i) {
+    g$s[[i]] * .trlcol(b, g$w[[i]])
+  }, numeric(nr)))
+  colnames(x) <- LETTERS[seq_len(k)]
+  dg <- .trldg(g, k)
+  al <- .trlals(nr, dg, k)
+  out <- list(design = as.data.frame(x), gen = g$txt, defrel = "",
+              res = NA_integer_, alias = al)
+  if (p > 0L) {
+    out$defrel <- paste("I =", paste(dg$txt, collapse = " = "))
+    out$res <- min(.trlbits(dg$m))
+  }
+  if (is.null(y)) {
+    return(out)
+  }
+  y <- .cknum(y, "y", f, scalar = FALSE)
+  if (length(y) %% nr != 0) {
+    .ckstop(f, paste("`y` must hold one response per run (%d), or one",
+                     "per run of each replicate"), nr)
+  }
+  level <- .xpopen(level, "level", f)
+  c(out, .trleff(b, y, al$effect, level))
+}
+
 # 0 or 1 (or FALSE, TRUE) treatments, n of them, as doubles.
 .trl01 <- function(tr, n, what, f) {
   ok <- (is.numeric(tr) || is.logical(tr)) && length(tr) == n &&
@@ -661,4 +782,142 @@ ltnsq <- function(
     if (.trlptk(m, k, nu) < level) a <- m else b <- m
   }
   (a + b) / 2
+}
+
+# The generators of a fraction: for each added factor its full word m
+# (bit j for factor j + 1), its word w in the first factors, its sign s
+# and its text.
+.trlgen2 <- function(gen, k, f) {
+  if (is.null(gen)) {
+    return(list(m = integer(), w = integer(), s = numeric(),
+                txt = character()))
+  }
+  .cktxt(gen, "gen", f)
+  p <- length(gen)
+  if (!is.character(gen) || anyNA(gen) || p < 1L || p > k - 2) {
+    .ckstop(f, paste("`gen` must hold one word per added factor, from 1",
+                     "to k - 2 of them"))
+  }
+  kb <- k - p
+  w <- lapply(seq_len(p), function(i) {
+    .trlword(gen[[i]], LETTERS[[kb + i]], kb, f)
+  })
+  wm <- vapply(w, function(x) x$w, 0L)
+  list(m = bitwOr(wm, 2L^(kb + seq_len(p) - 1L)), w = wm,
+       s = vapply(w, function(x) x$s, 0), txt = vapply(w, function(x) x$txt,
+                                                         ""))
+}
+
+# One generator: "ABC", "-ABC" or "D = -ABC" (spaces ignored) for the
+# added factor lhs, in the letters of the first kb factors.
+.trlword <- function(s, lhs, kb, f) {
+  s <- gsub(" ", "", s, fixed = TRUE)
+  if (grepl("=", s, fixed = TRUE)) {
+    pt <- strsplit(s, "=", fixed = TRUE)[[1L]]
+    if (length(pt) != 2L || pt[[1L]] != lhs) {
+      .ckstop(f, "the word of `gen` for factor %s must read \"%s = ...\"",
+              lhs, lhs)
+    }
+    s <- pt[[2L]]
+  }
+  sg <- if (startsWith(s, "-")) -1 else 1
+  ch <- strsplit(sub("^[-+]", "", s), "", fixed = TRUE)[[1L]]
+  ix <- match(ch, LETTERS[seq_len(kb)])
+  if (!length(ch) || anyNA(ix) || anyDuplicated(ix)) {
+    .ckstop(f, paste("the word of `gen` for factor %s must hold distinct",
+                     "letters of %s"), lhs, paste(LETTERS[seq_len(kb)], collapse = ""))
+  }
+  list(w = as.integer(sum(2L^(ix - 1L))), s = sg,
+       txt = paste0(lhs, " = ", if (sg < 0) "-", .trlwd(sum(2L^(ix - 1L)))))
+}
+
+# The letters of a word (bit j for factor j + 1).
+.trlwd <- function(m) {
+  paste(LETTERS[which(bitwAnd(m, 2L^(0:14)) > 0L)], collapse = "")
+}
+
+# The number of letters of each word.
+.trlbits <- function(m) {
+  vapply(m, function(x) sum(bitwAnd(x, 2L^(0:14)) > 0L), 0L)
+}
+
+# The product of the columns of b that the word w names (1 for none).
+.trlcol <- function(b, w) {
+  x <- rep(1, nrow(b))
+  for (j in which(bitwAnd(w, 2L^(seq_len(ncol(b)) - 1L)) > 0L)) {
+    x <- x * b[, j]
+  }
+  x
+}
+
+# The defining relation: every product of the generators, its sign and
+# text, the products in the order of the binary count of the subsets.
+.trldg <- function(g, k) {
+  p <- length(g$m)
+  if (p == 0L) {
+    return(list(m = integer(), s = numeric(), txt = character()))
+  }
+  sub <- seq_len(2L^p - 1L)
+  m <- vapply(sub, function(u) {
+    Reduce(bitwXor, g$m[bitwAnd(u, 2L^(seq_len(p) - 1L)) > 0L], 0L)
+  }, 0L)
+  s <- vapply(sub, function(u) {
+    prod(g$s[bitwAnd(u, 2L^(seq_len(p) - 1L)) > 0L])
+  }, 0)
+  list(m = m, s = s, txt = paste0(ifelse(s < 0, "-", ""),
+                                  vapply(m, .trlwd, "")))
+}
+
+# The estimable effects (the words of the first factors in standard
+# order) and their alias chains.
+.trlals <- function(nr, dg, k) {
+  e <- seq_len(nr - 1L)
+  al <- vapply(e, function(x) {
+    if (!length(dg$m)) {
+      return("")
+    }
+    paste0(ifelse(dg$s < 0, "-", ""), vapply(bitwXor(x, dg$m), .trlwd, ""),
+           collapse = " = ")
+  }, "")
+  data.frame(effect = vapply(e, .trlwd, ""), alias = al)
+}
+
+# The effects of the responses y over the runs of the first factors b,
+# with replicates or by Lenth's pseudo standard error.
+.trleff <- function(b, y, lab, level) {
+  nr <- nrow(b)
+  n <- length(y)
+  x <- vapply(seq_len(nr - 1L), function(m) .trlcol(b, m), numeric(nr))
+  x <- matrix(x, nr)
+  est <- 2 * colSums(x[rep(seq_len(nr), n / nr), , drop = FALSE] * y) / n
+  r <- if (n > nr) .trlrep(y, nr, est, level) else .trllen(est, level)
+  c(list(eff = data.frame(effect = lab, est = est, se = r$se,
+                          t = est / r$se, p = r$p),
+         mean = sum(y) / n), r[c("df", "method", "me", "sme")])
+}
+
+# The standard error of the effects from the replicates.
+.trlrep <- function(y, nr, est, level) {
+  n <- length(y)
+  run <- rep(seq_len(nr), n / nr)
+  mu <- vapply(seq_len(nr), function(j) sum(y[run == j]), 0) / (n / nr)
+  df <- n - nr
+  se <- 2 * sqrt(sum((y - mu[run])^2) / df) / sqrt(n)
+  list(se = rep(se, length(est)),
+       p = 2 * stats::pt(-abs(est / se), df), df = df,
+       method = "replicates",
+       me = stats::qt(1 - (1 - level) / 2, df) * se, sme = NA_real_)
+}
+
+# Lenth's pseudo standard error, margin and simultaneous margin.
+.trllen <- function(est, level) {
+  m <- length(est)
+  a <- abs(est)
+  s0 <- 1.5 * stats::median(a)
+  a <- a[a < 2.5 * s0]
+  pse <- if (length(a)) 1.5 * stats::median(a) else NA_real_
+  d <- m / 3
+  list(se = rep(pse, m), p = rep(NA_real_, m), df = d, method = "lenth",
+       me = stats::qt(1 - (1 - level) / 2, d) * pse,
+       sme = stats::qt((1 + level^(1 / m)) / 2, d) * pse)
 }

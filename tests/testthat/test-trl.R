@@ -278,3 +278,109 @@ test_that("ltnsq() refuses what is not a square", {
                "ltnsq: `level` must be one number strictly between 0 and 1.",
                fixed = TRUE)
 })
+
+test_that("fct2k() builds the full design in standard order", {
+  d <- fct2k(3)$design
+  expect_named(d, c("A", "B", "C"))
+  expect_identical(d$A, rep(c(-1, 1), 4))
+  expect_identical(d$B, rep(c(-1, -1, 1, 1), 2))
+  expect_identical(d$C, rep(c(-1, 1), each = 4))
+  f <- fct2k(3)
+  expect_identical(f$defrel, "")
+  expect_identical(f$res, NA_integer_)
+  expect_identical(f$alias$effect, c("A", "B", "AB", "C", "AC", "BC", "ABC"))
+  expect_identical(nrow(fct2k(15)$design), 32768L)
+})
+
+test_that("fct2k() gives the defining relation, aliases and resolution", {
+  f <- fct2k(5, gen = "E = ABCD")
+  expect_identical(f$defrel, "I = ABCDE")
+  expect_identical(f$res, 5L)
+  expect_identical(f$design$E, with(f$design, A * B * C * D))
+  expect_identical(f$alias$alias[1:3], c("BCDE", "ACDE", "CDE"))
+  # 2^(7-3) with signs: I = ABCE = -BCDF = -ADEF = ACDG = BDEG = -ABFG
+  # = -CEFG, resolution IV
+  g <- fct2k(7, gen = c("ABC", "-BCD", "G=ACD"))
+  expect_identical(g$gen, c("E = ABC", "F = -BCD", "G = ACD"))
+  expect_identical(g$defrel, paste("I = ABCE = -BCDF = -ADEF = ACDG = BDEG",
+                                   "= -ABFG = -CEFG"))
+  expect_identical(g$res, 4L)
+  expect_identical(g$design$F, with(g$design, -B * C * D))
+  expect_identical(g$alias$alias[[3L]],
+                   "CE = -ACDF = -BDEF = BCDG = ADEG = -FG = -ABCEFG")
+  # signs and spaces are read
+  expect_identical(fct2k(4, gen = " + A B C")$gen, "D = ABC")
+})
+
+test_that("fct2k() estimates effects as lm() does, with Lenth's PSE", {
+  # filtration rates of the 2^4 pilot plant experiment (Montgomery 2013,
+  # example 6.2): A = 21.625, C = 9.875, D = 14.625, AC = -18.125,
+  # AD = 16.625
+  y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+  e <- fct2k(4, y = y)
+  ref <- 2 * stats::coef(stats::lm(y ~ A * B * C * D, e$design))[-1L]
+  ref <- ref[match(e$eff$effect, gsub(":", "", names(ref), fixed = TRUE))]
+  expect_equal(e$eff$est, unname(ref), tolerance = 1e-12)
+  expect_equal(e$eff$est[c(1L, 4L, 8L, 5L, 9L)],
+               c(21.625, 9.875, 14.625, -18.125, 16.625))
+  expect_equal(e$mean, mean(y))
+  # Lenth by hand: the median |effect| is 2.625, s0 = 3.9375; the ten
+  # effects below 2.5 s0 = 9.84375 have median 1.75, PSE = 2.625
+  expect_identical(e$method, "lenth")
+  expect_equal(e$eff$se, rep(1.5 * 1.75, 15))
+  expect_equal(e$df, 5)
+  expect_equal(e$me, stats::qt(0.975, 5) * 2.625, tolerance = 1e-12)
+  expect_equal(e$sme, stats::qt((1 + 0.95^(1 / 15)) / 2, 5) * 2.625,
+               tolerance = 1e-12)
+  expect_true(all(is.na(e$eff$p)))
+  # every effect 0: no pseudo standard error
+  expect_true(is.na(fct2k(2, y = c(1, 1, 1, 1))$me))
+})
+
+test_that("fct2k() tests effects with replicates as lm() does", {
+  y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+  yr <- c(y, y + c(1, -2, 0, 3, -1, 2, 0, -3, 1, 1, -1, 2, 0, -2, 1, 0))
+  e <- fct2k(4, y = yr, level = 0.9)
+  d <- rbind(e$design, e$design)
+  s <- summary(stats::lm(yr ~ A * B * C * D, d))$coefficients[-1L, ]
+  s <- s[match(e$eff$effect, gsub(":", "", rownames(s), fixed = TRUE)), ]
+  expect_identical(e$method, "replicates")
+  expect_equal(e$df, 16)
+  expect_equal(e$eff$est, 2 * unname(s[, 1L]), tolerance = 1e-12)
+  expect_equal(e$eff$se, 2 * unname(s[, 2L]), tolerance = 1e-12)
+  expect_equal(e$eff$t, unname(s[, 3L]), tolerance = 1e-12)
+  expect_equal(e$eff$p, unname(s[, 4L]), tolerance = 1e-10)
+  expect_equal(e$me, stats::qt(0.95, 16) * e$eff$se[[1L]], tolerance = 1e-12)
+  expect_true(is.na(e$sme))
+  # a fraction: the effects of its eight runs
+  h <- fct2k(4, gen = "ABC", y = y[1:8])
+  expect_equal(h$eff$est[[1L]],
+               mean(y[1:8][h$design$A > 0]) - mean(y[1:8][h$design$A < 0]))
+})
+
+test_that("fct2k() refuses bad generators and responses", {
+  expect_error(fct2k(1), "fct2k: `k` must be between 2 and 15.",
+               fixed = TRUE)
+  expect_error(fct2k(3, gen = c("AB", "A")),
+               paste("fct2k: `gen` must hold one word per added factor, from",
+                     "1 to k - 2 of them."), fixed = TRUE)
+  expect_error(fct2k(3, gen = NA_character_), "`gen` must hold one word",
+               fixed = TRUE)
+  expect_error(fct2k(4, gen = "AE"),
+               paste("fct2k: the word of `gen` for factor D must hold",
+                     "distinct letters of ABC."), fixed = TRUE)
+  expect_error(fct2k(4, gen = "AA"), "distinct letters", fixed = TRUE)
+  expect_error(fct2k(4, gen = "-"), "distinct letters", fixed = TRUE)
+  expect_error(fct2k(4, gen = "E = ABC"),
+               "fct2k: the word of `gen` for factor D must read \"D = ...\".",
+               fixed = TRUE)
+  expect_error(fct2k(4, gen = "D="), "must read", fixed = TRUE)
+  expect_error(fct2k(3, y = 1:7),
+               paste("fct2k: `y` must hold one response per run (8), or one",
+                     "per run of each replicate."), fixed = TRUE)
+  expect_error(fct2k(2, y = c(1, 2, NA, 4)),
+               "fct2k: `y` must be finite", fixed = TRUE)
+  expect_error(fct2k(2, y = 1:4, level = 2),
+               "fct2k: `level` must be one number strictly between 0 and 1.",
+               fixed = TRUE)
+})
