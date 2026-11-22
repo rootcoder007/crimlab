@@ -8,9 +8,10 @@
 #' (Peterson and Harrell 1990; Williams 2006, the parameterisation of
 #' 'gologit2'); a covariate named in `par` keeps one slope for all the
 #' thresholds, as in the proportional-odds model, so that `par = x` is that
-#' model. O'Connell and Laniyonu (2025) find racial disparity in a risk
-#' tool concentrated at the low-to-medium cut and absent at the
-#' medium-to-high one, which a proportional-odds fit averages away.
+#' model. A disparity between groups that sits at one cut of a banded
+#' score and not at the next is averaged away by a proportional-odds fit
+#' and shown by this one; banded actuarial risk scores, where differences
+#' by race are documented (O'Connell and Laniyonu 2025), are such a case.
 #'
 #' The parameters are estimated by maximum likelihood (quasi-Newton steps
 #' with the analytic gradient, in the compiled core), with standard errors
@@ -80,9 +81,9 @@
 #'   odds models for ordinal dependent variables. *The Stata Journal*,
 #'   6(1), 58-82. \doi{10.1177/1536867X0600600104}
 #'
-#'   O'Connell, M. and Laniyonu, A. (2025). Threshold-specific
-#'   cumulative-logit models for actuarial-risk audit. *Race and Justice*,
-#'   15(3), 428-453.
+#'   O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
+#'   assessments in Canadian federal prison. *Race and Justice*, 15(3),
+#'   428-453. \doi{10.1177/21533687231153993}
 #' @seealso [gocoef()] for the slopes by threshold.
 #' @examples
 #' set.seed(7)
