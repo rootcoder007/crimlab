@@ -9,10 +9,29 @@
 #' reason an aggregate clearance rate cannot be read as performance without
 #' the split by type. See `proof("clrsmp")`.
 #'
-#' Each part's mix term is measured from the mean of the two aggregate
-#' rates, so a part's term is negative when work moved toward a part that
-#' clears below average; the centre changes how the mix effect is shared
-#' among the parts, never its total.
+#' With \eqn{r_{Ak}}{r_Ak} and \eqn{r_{Bk}}{r_Bk} the clearance rates of
+#' type \eqn{k} (cleared over recorded), \eqn{w_{Ak}}{w_Ak} and
+#' \eqn{w_{Bk}}{w_Bk} its shares of the recorded workload, \eqn{R_A} and
+#' \eqn{R_B} the aggregate rates and \eqn{\bar R = (R_A + R_B) / 2}{Rbar =
+#' (R_A + R_B) / 2}, \deqn{\mathrm{rateeff}_k = \frac{w_{Ak} + w_{Bk}}{2}
+#' (r_{Bk} - r_{Ak}), \quad \mathrm{mixeff}_k = \Big(\frac{r_{Ak} +
+#' r_{Bk}}{2} - \bar R\Big) (w_{Bk} - w_{Ak}),}{
+#' rateeff_k = (w_Ak + w_Bk) / 2 (r_Bk - r_Ak),
+#' mixeff_k = ((r_Ak + r_Bk) / 2 - Rbar) (w_Bk - w_Ak),}
+#' and \eqn{R_B - R_A = \sum_k \mathrm{rateeff}_k + \sum_k
+#' \mathrm{mixeff}_k}{R_B - R_A = sum_k rateeff_k + sum_k mixeff_k}
+#' exactly. Each part's mix term is measured from the mean of the two
+#' aggregate rates, so a part's term is negative when work moved toward a
+#' part that clears below average; the centre changes how the mix effect
+#' is shared among the parts, never its total (the shares sum to 1 in
+#' each period).
+#'
+#' A clearance rate counts what the police recorded as cleared; a rise
+#' can come from changes in recording or charging practice as well as
+#' from more cases solved.
+#'
+#' Errors: a cleared count below 0 or a recorded count not above 0,
+#' inputs that do not match by name or length.
 #'
 #' @param clra Offences cleared in A, by type: non-negative numbers, as a
 #'   numeric vector, a 1-d table, a list of single numbers or a one-row data
@@ -54,7 +73,22 @@ clrsmp <- function(clra, reca, clrb, recb) {
 #' within a factor `gamma` of its proxy rate, and the ratio of two groups'
 #' true rates within a factor `gamma^2` of the proxy ratio. The direction of
 #' a disparity is settled only when the proxy ratio lies outside that band.
-#' See `proof("expbnd")`.
+#' With \eqn{y_g} the count and \eqn{m_g} the proxy of group \eqn{g}, and
+#' \eqn{\gamma}{gamma} = `gamma`, \deqn{\frac{y_g}{\gamma m_g} \le
+#' \mathrm{rate}_g \le \frac{\gamma\, y_g}{m_g}, \qquad
+#' \frac{\rho_g}{\gamma^2} \le \mathrm{ratio}_g \le \gamma^2 \rho_g,
+#' \quad \rho_g = \frac{y_g / m_g}{y_{ref} / m_{ref}},}{
+#' y_g / (gamma m_g) <= rate_g <= gamma y_g / m_g,
+#' rho_g / gamma^2 <= ratio_g <= gamma^2 rho_g, rho_g = (y_g / m_g) /
+#' (y_ref / m_ref),}
+#' and `sign` is 1 when \eqn{\rho_g / \gamma^2 > 1}{rho_g / gamma^2 > 1},
+#' -1 when \eqn{\gamma^2 \rho_g < 1}{gamma^2 rho_g < 1}. See
+#' `proof("expbnd")`. The counts are taken as exact; the bound says
+#' nothing about whether the recorded encounters themselves were selected
+#' by bias, the point of Knox, Lowe and Mummolo (2020).
+#'
+#' Errors: a count or proxy not above 0, `gamma` below 1, a `ref` that
+#' names no group, inputs that do not match.
 #'
 #' @param y Recorded counts by group: positive numbers, as a numeric vector,
 #'   a 1-d table, a list of single numbers or a one-row data frame.
@@ -87,13 +121,25 @@ expbnd <- function(y, m, gamma, ref = 1) {
 #' When the group a person is recorded in (an officer's perception of race,
 #' say) differs at random from the true one, with the same error rates
 #' whatever the outcome, the measured groups are mixtures of the true ones.
-#' The measured risk difference is then the true one times the factor
-#' `(se + sp - 1) p (1 - p) / (d1 d0)`, where `d1` and `d0` are the shares
-#' recorded in each group. For any sensitivity and specificity it is never
+#' With \eqn{p} the true share in group 1 and \eqn{d_1 = p\,\mathrm{se} +
+#' (1 - p)(1 - \mathrm{sp})}{d1 = p se + (1 - p)(1 - sp)} and \eqn{d_0 =
+#' 1 - d_1}{d0 = 1 - d1} the shares recorded in each group, the measured
+#' risk difference is the true one times a factor, \deqn{m_1 - m_0 =
+#' (r_1 - r_0) \frac{(\mathrm{se} + \mathrm{sp} - 1)\, p (1 - p)}{d_1
+#' d_0},}{m1 - m0 = (r1 - r0) (se + sp - 1) p (1 - p) / (d1 d0),} with
+#' \eqn{m_1 = (p\,\mathrm{se}\, r_1 + (1 - p)(1 - \mathrm{sp})\, r_0) /
+#' d_1}{m1 = (p se r1 + (1 - p)(1 - sp) r0) / d1} the risk among those
+#' recorded in group 1, and \eqn{m_0} likewise. For any sensitivity and
+#' specificity it is never
 #' larger in size than the true difference, so a disparity in recorded data
 #' understates the true one; with `se + sp >= 1` it never has the opposite
 #' sign, while with `se + sp < 1` a difference other than 0 has it. See
-#' `proof("misrd")`.
+#' `proof("misrd")`. The result assumes the error rates are the same
+#' whatever the outcome; when officers' perception depends on the
+#' encounter (a stop that ends in a search), the bias can go either way.
+#'
+#' Errors: a risk, `se` or `sp` outside 0 to 1, `prev` not strictly
+#' between 0 and 1, rates that leave a recorded group empty.
 #'
 #' @param r1 The true risk in group 1: one number from 0 to 1.
 #' @param r0 The true risk in group 0: one number from 0 to 1.
@@ -125,7 +171,21 @@ misrd <- function(r1, r0, prev, se, sp) {
 #' construction and so never positive; the excess of the first over the
 #' second is the part of the fall that selection alone does not explain. A
 #' treatment effect needs a control group selected the same way. See
-#' `proof("rtmhs")`.
+#' `proof("rtmhs")`. With \eqn{w_i} the weights, \eqn{\delta_i = x_{2i} -
+#' x_{1i}}{delta_i = x2_i - x1_i} and \eqn{c} the cut,
+#' \deqn{\mathrm{change} = \frac{\sum_{x_{1i} > c} w_i \delta_i}{\sum_{x_{1i}
+#' > c} w_i}, \quad \mathrm{sym} = \frac{\sum_{x_{1i} > c} w_i \delta_i -
+#' \sum_{x_{2i} > c} w_i \delta_i}{\sum_{x_{1i} > c} w_i + \sum_{x_{2i} > c}
+#' w_i},}{
+#' change = sum_(x1_i > c) w_i delta_i / sum_(x1_i > c) w_i,
+#' sym = (sum_(x1_i > c) w_i delta_i - sum_(x2_i > c) w_i delta_i) /
+#'       (sum_(x1_i > c) w_i + sum_(x2_i > c) w_i),}
+#' the second the selection on the first period applied to the data and
+#' its swapped copy together; `low` and `lowsym` are the same with
+#' \eqn{x < c}. Places exactly at the cut are in neither group.
+#'
+#' Errors: non-finite counts or cut, a negative weight, lengths or names
+#' that do not match, no place with weight above the cut.
 #'
 #' @param x1 Counts by place in the first period: finite numbers.
 #' @param x2 Counts by place in the second period: same length; when `x1`,
@@ -138,7 +198,8 @@ misrd <- function(r1, r0, prev, se, sp) {
 #'   mean of `x1 - x2` at places with `x2 > cut`), `sym` (the change in the
 #'   data with its swapped copy; never positive), `excess` (`change - sym`),
 #'   `low` (the mean change at places with `x1 < cut`) and `lowsym` (its
-#'   swapped-copy version; never negative). `NaN` where no place qualifies.
+#'   swapped-copy version; never negative). `mirror`, `low` and `lowsym`
+#'   are `NaN` when no place qualifies for them.
 #' @references Barnett, A. G., van der Pols, J. C. and Dobson, A. J. (2005).
 #'   Regression to the mean: what it is and how to deal with it.
 #'   *International Journal of Epidemiology*, 34(1), 215-220.
