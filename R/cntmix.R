@@ -10,6 +10,19 @@
 #' placement volatility on alert complexity with a random intercept per
 #' regional cluster.
 #'
+#' With `expo`, the exposure \eqn{t_{ij}}{t_ij} of each count (a
+#' population, person-days) enters as an offset whose coefficient is fixed
+#' at 1,
+#' \deqn{\log E[y_{ij} | u_j] = \log t_{ij} + x_{ij}'\beta + u_j,}{log
+#' E[y_ij | u_j] = log t_ij + x_ij' beta + u_j,}
+#' so that \eqn{\exp(\beta_k)}{exp(beta_k)} is a ratio of rates per unit
+#' of exposure, conditional on the cluster. Use it when the counts come
+#' from groups of different sizes: force used on a group per area and year
+#' against the group's population there, as in Laniyonu and Goff (2021).
+#' Putting \eqn{\log t}{log t} among the covariates instead estimates its
+#' slope rather than fixing it. Without `expo` every exposure is 1 and the
+#' fit is the one above.
+#'
 #' The algorithm: for given `beta`, `log sigma` (and `log theta`), each
 #' cluster's mode of the random intercept is found by Newton's method on
 #' its one-dimensional log-density, all clusters at once (`O(n)` per step,
@@ -58,6 +71,9 @@
 #'   of them with two rows or more.
 #' @param fam `"nb"` or `"poisson"`.
 #' @param w `NULL` or a weight from 0 for each count.
+#' @param expo `NULL` or the exposure of each count (population,
+#'   person-days): positive finite numbers, one per count; its logarithm is
+#'   the offset.
 #' @inheritParams cntreg
 #' @return An object of class `cntmix`, a list: `coef`, a data frame
 #'   (`term`, `est`, `se`, `z`, `p`, `irr`, `lo`, `hi`; `NA` for a term
@@ -76,6 +92,10 @@
 #'   M. (2017). glmmTMB balances speed and flexibility among packages for
 #'   zero-inflated generalized linear mixed modeling. *The R Journal*,
 #'   9(2), 378-400. \doi{10.32614/RJ-2017-066}
+#'
+#'   Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
+#'   use of force and injury among persons with serious mental illness.
+#'   *BMC Psychiatry*, 21, 500. \doi{10.1186/s12888-021-03510-w}
 #' @seealso [cntreg()] for counts without random effects, [cxvol()]
 #' @examples
 #' set.seed(2)
@@ -83,6 +103,11 @@
 #' d <- rbinom(480, 1, 0.3)
 #' y <- rpois(480, exp(-1 + 0.4 * d + rnorm(12, 0, 0.5)[g]))
 #' cntmix(y, data.frame(d = d), g, fam = "poisson")
+#' # counts per population: the offset log(expo)
+#' pop <- rep(c(800, 1500, 2600), 160)
+#' yr <- rpois(480, pop / 1000 * exp(0.3 * d + rnorm(12, 0, 0.4)[g]))
+#' cntmix(yr, data.frame(d = d), g, fam = "poisson", expo = pop)
+#' try(cntmix(yr, data.frame(d = d), g, expo = rep(0, 480)))
 #' @export
 cntmix <- function(
   y,
@@ -90,7 +115,8 @@ cntmix <- function(
   grp,
   fam = c("nb", "poisson"),
   w = NULL,
-  level = 0.95
+  level = 0.95,
+  expo = NULL
 ) {
   fn <- "cntmix"
   fam <- .ckmarg("fam", fn)
@@ -110,14 +136,16 @@ cntmix <- function(
   if (all(y == 0)) {
     .ckstop(fn, "`y` is 0 throughout: there is no rate to model")
   }
+  o <- .cmoff(expo, length(y), fn)
   e <- .cmest(X, y, w)
   Xk <- X[, e$keep, drop = FALSE]
-  b0 <- stats::glm.fit(Xk, y, w, family = stats::poisson())$coefficients
+  b0 <- stats::glm.fit(Xk, y, w, offset = o,
+                       family = stats::poisson())$coefficients
   b0[is.na(b0)] <- 0
-  fit <- .cmfit(y, Xk, g, w, fam, b0)
+  fit <- .cmfit(y, Xk, g, w, fam, b0, o)
   if (fam == "nb" && exp(fit$par[length(fit$par)]) > 1e6) {
     th <- exp(fit$par[length(fit$par)])
-    fit <- .cmfit(y, Xk, g, w, "poisson", fit$par[seq_len(ncol(Xk))])
+    fit <- .cmfit(y, Xk, g, w, "poisson", fit$par[seq_len(ncol(Xk))], o)
     fit$fam <- sprintf(
       "poisson (negative binomial theta %.3g: the Poisson limit)",
       th
@@ -213,6 +241,20 @@ print.cntmix <- function(x, ...) {
   g
 }
 
+#' The offset: log(expo), or 0 for every count without an exposure (which
+#' glm.fit() also takes for no offset, so the fit without one is unchanged).
+#' @noRd
+.cmoff <- function(expo, n, fn) {
+  if (is.null(expo)) {
+    return(rep(0, n))
+  }
+  expo <- .cknum(expo, "expo", fn, scalar = FALSE, positive = TRUE)
+  if (length(expo) != n) {
+    .ckstop(fn, "`expo` must have one value per count")
+  }
+  log(expo)
+}
+
 #' Log-density of each row and its first two derivatives in the linear
 #' predictor eta.
 #' @noRd
@@ -233,17 +275,18 @@ print.cntmix <- function(x, ...) {
 }
 
 #' Laplace approximation of the marginal log-likelihood at par = (beta,
-#' log sigma\[, log theta\]). Each cluster's log-density in its intercept is
-#' concave, so Newton's method from 0 with steps capped at 1 converges; the
+#' log sigma\[, log theta\]), with the offset off. Each cluster's
+#' log-density in its intercept is concave, so Newton's method from 0 with
+#' steps capped at 1 converges; the
 #' fixed start keeps the value a function of par alone, as the finite
 #' differences of the optimiser need. A point where it overflows is given
 #' a very low value.
 #' @noRd
-.cmlap <- function(par, y, X, g, w, fam) {
+.cmlap <- function(par, y, X, g, w, fam, off = 0) {
   p <- ncol(X)
   s2 <- exp(2 * par[p + 1L])
   th <- if (fam == "nb") exp(par[p + 2L]) else NA
-  eta0 <- drop(X %*% par[seq_len(p)])
+  eta0 <- drop(X %*% par[seq_len(p)]) + off
   u <- rep(0, max(g))
   for (it in 1:200) {
     d <- .cmll(y, eta0 + u[g], th)
@@ -260,9 +303,9 @@ print.cntmix <- function(x, ...) {
 
 #' BFGS on the outer parameters, then the Hessian.
 #' @noRd
-.cmfit <- function(y, X, g, w, fam, b0) {
+.cmfit <- function(y, X, g, w, fam, b0, off = 0) {
   par <- c(b0, 0, if (fam == "nb") 0)
-  f <- function(p) -.cmlap(p, y, X, g, w, fam)
+  f <- function(p) -.cmlap(p, y, X, g, w, fam, off)
   o <- stats::optim(
     par,
     f,
