@@ -1,15 +1,25 @@
 #' Elastic net by coordinate descent, with cross-validation
 #'
-#' Fits the lasso, ridge and elastic net path by cyclical coordinate
+#' Fits a regression that shrinks coefficients towards zero, and sets
+#' some exactly to zero, so that a model with many candidate predictors
+#' stays stable and keeps only those that help prediction. It fits the
+#' lasso, ridge and elastic net path by cyclical coordinate
 #' descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and
 #' cross-validates it over folds the caller supplies. The objective, the
 #' standardisation of the columns and the scale of `lambda` are those of
 #' 'glmnet', so that with the same `lambda` and the same folds the two give
 #' the same coefficients, up to their convergence thresholds: the gaussian
-#' family minimises `(1 / 2n) |y - a0 - x b|^2 +` `lambda pen(b)`, the
-#' binomial family the mean negative log-likelihood plus `lambda pen(b)`,
-#' with `pen(b) = sum((1 - alpha) / 2` `(s b)^2 + alpha |s b|)`, `s` the
-#' population standard deviations of the columns. For the gaussian family
+#' family minimises \deqn{\frac{1}{2n} \sum_i (y_i - a_0 - x_i' b)^2 +
+#' \lambda P(b),}{(1 / 2n) sum_i (y_i - a0 - x_i'b)^2 + lambda P(b),} the
+#' binomial family \deqn{-\frac{1}{n} \sum_i \big[y_i \eta_i - \log(1 +
+#' e^{\eta_i})\big] + \lambda P(b), \quad \eta_i = a_0 + x_i' b,}{
+#' -(1 / n) sum_i (y_i eta_i - log(1 + exp(eta_i))) + lambda P(b),
+#' eta_i = a0 + x_i'b,}
+#' with \deqn{P(b) = \sum_j \Big[\frac{1 - \alpha}{2} (s_j
+#' b_j)^2 + \alpha |s_j b_j|\Big],}{P(b) = sum_j ((1 - alpha) / 2 (s_j
+#' b_j)^2 + alpha |s_j b_j|),} \eqn{s_j} the population standard deviation
+#' of column \eqn{j} and \eqn{\alpha}{alpha} the mixing parameter `alpha`.
+#' For the gaussian family
 #' the outcome is scaled to unit variance while fitting, as 'glmnet' does.
 #' The intercept is never penalised; a constant column keeps a zero
 #' coefficient.
@@ -25,7 +35,17 @@
 #'
 #' Each coordinate step is the minimiser of its one-dimensional objective,
 #' by soft-thresholding, the proximal map of the absolute value: see
-#' `proof("enpath")`.
+#' `proof("enpath")`. In the standardised gaussian problem, with
+#' \eqn{z_j} the inner product of column \eqn{j} with the partial residual
+#' over \eqn{n}, \deqn{b_j \leftarrow \frac{S(z_j, \lambda \alpha)}{1 +
+#' \lambda (1 - \alpha)}, \quad S(z, \gamma) = \mathrm{sign}(z) (|z| -
+#' \gamma)_+.}{b_j <- S(z_j, lambda alpha) / (1 + lambda (1 - alpha)),
+#' S(z, g) = sign(z) max(|z| - g, 0).}
+#'
+#' The coefficients at a penalty chosen by cross-validation are for
+#' prediction; they are biased towards zero and come with no standard
+#' errors, and a predictor left at zero is not shown to have no effect.
+#' A risk score built on records inherits what the records leave out.
 #'
 #' The binomial fit is a proximal Newton method: iteratively reweighted
 #' least squares around coordinate descent over the active columns, with
@@ -70,6 +90,8 @@
 #'   folds, computed as 'glmnet' computes them, `lmin`, the penalty at the
 #'   minimum, and `l1se`, the largest penalty within one standard error of
 #'   it; these four are `NULL` without folds.
+#' @seealso [lgtreg()] for an unpenalised logistic fit with standard
+#'   errors.
 #' @references Friedman, J., Hastie, T. and Tibshirani, R. (2010).
 #'   Regularization paths for generalized linear models via coordinate
 #'   descent. *Journal of Statistical Software*, 33(1), 1-22.
@@ -96,10 +118,24 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 
 #' Logistic regression
 #'
-#' Maximum likelihood for a 0/1 outcome and a logit link, by Newton's
-#' method on the design with centred columns, the method `glm()` uses with
-#' `family = binomial()` when the columns are not collinear. Standard
-#' errors come from the inverse Fisher information.
+#' How the chance of a 0/1 outcome (rearrest, say) moves with the
+#' predictors, on the log-odds scale. Maximum likelihood for a 0/1
+#' outcome and a logit link, \deqn{\Pr(y_i = 1) = \frac{1}{1 +
+#' e^{-\eta_i}}, \quad \eta_i = \beta_0 + x_i' \beta, \quad \ell =
+#' \sum_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big],}{
+#' Pr(y_i = 1) = 1 / (1 + exp(-eta_i)), eta_i = b0 + x_i'b,
+#' l = sum_i (y_i eta_i - log(1 + exp(eta_i))),} by Newton's method on the design with centred columns,
+#' the method `glm()` uses with `family = binomial()` when the columns are
+#' not collinear. Each step solves \eqn{(Z' W Z) \delta = Z' (y -
+#' \hat\pi)}{(Z'WZ) delta = Z'(y - pi)}, with \eqn{Z} the design,
+#' \eqn{\hat\pi}{pi} the fitted chances and \eqn{W} the diagonal of
+#' \eqn{\hat\pi (1 - \hat\pi)}{pi (1 - pi)}. Standard errors come from
+#' the inverse Fisher information \eqn{(Z' W Z)^{-1}}{(Z'WZ)^(-1)}, and
+#' `dev` is \eqn{-2 \ell}{-2 l}. A coefficient is a change in log-odds per
+#' unit of its predictor, the others held; \eqn{e^{\beta}}{exp(b)} is the
+#' odds ratio. A predictor that separates the outcomes perfectly has no
+#' finite estimate: the fit then stops with an error (no convergence
+#' within `maxit` steps), as it does for collinear columns.
 #'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
