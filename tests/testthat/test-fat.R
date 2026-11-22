@@ -209,3 +209,53 @@ test_that("rndnum() refuses what it cannot test", {
   expect_error(rndnum(1, lim = 0), "`lim` must be positive")
   expect_error(rndnum(1, lim = 10, w = -1), "`w` must be positive")
 })
+
+test_that("ssdup() finds exact and same-same-different duplicates", {
+  p <- data.frame(
+    inv = c("A1", "A1", "A2", "B7", "B7", "C3", "B7"),
+    amt = c(500, 500, 120, 980, 980, 75, 980),
+    vendor = c("v1", "v1", "v1", "v2", "v3", "v2", "v2")
+  )
+  r <- ssdup(p, same = c("inv", "amt"), diff = "vendor")
+  expect_named(r, c("type", "grp", "row", "n", "inv", "amt", "vendor"))
+  # exact: rows 1-2 and rows 4, 7; same-same-different: rows 4, 5, 7
+  expect_identical(r[["type"]], c(rep("sss", 4), rep("ssd", 3)))
+  expect_identical(r[["grp"]], c(1L, 1L, 2L, 2L, 1L, 1L, 1L))
+  expect_identical(r[["row"]], c(1L, 2L, 4L, 7L, 4L, 5L, 7L))
+  expect_identical(r[["n"]], c(2L, 2L, 2L, 2L, 3L, 3L, 3L))
+  expect_identical(r[["vendor"]], p[["vendor"]][r[["row"]]])
+  # without diff, the exact duplicates on same only
+  r <- ssdup(p, "vendor")
+  expect_identical(unique(r[["type"]]), "sss")
+  expect_identical(r[["row"]], c(1L, 2L, 3L, 4L, 6L, 7L))
+  expect_identical(r[["grp"]], c(1L, 1L, 1L, 2L, 2L, 2L))
+})
+
+test_that("ssdup() compares as text, missing values equal", {
+  d <- data.frame(a = c(10, 10.0, NA, NA, 3), b = c("x", "y", "z", "z", "x"))
+  r <- ssdup(d, "a", "b")
+  expect_identical(r[["type"]], c("sss", "sss", "ssd", "ssd"))
+  expect_identical(r[["row"]], c(3L, 4L, 1L, 2L))
+  # a label holding the join cannot meet two labels
+  e <- data.frame(u = c("a\rb", "a"), v = c("", "b\r"))
+  expect_identical(nrow(ssdup(e, c("u", "v"))), 0L)
+  z <- ssdup(data.frame(a = 1:3, b = 1:3), "a", "b")
+  expect_identical(nrow(z), 0L)
+  expect_named(z, c("type", "grp", "row", "n", "a", "b"))
+  f <- data.frame(a = factor(c("k", "k")), b = c(1, 2))
+  expect_identical(ssdup(f, "a", "b")[["type"]], c("ssd", "ssd"))
+})
+
+test_that("ssdup() refuses what it cannot group", {
+  p <- data.frame(a = 1:2, b = 1:2)
+  expect_error(ssdup(1:3, "a"), "ssdup: `data` must be a data frame.",
+               fixed = TRUE)
+  expect_error(ssdup(p, 1), "`same` must be column names")
+  expect_error(ssdup(p, character(0)), "`same` must be column names")
+  expect_error(ssdup(p, "a", NA_character_), "`diff` must be column names")
+  expect_error(ssdup(p, "a", "a"), "in both `same` and `diff`")
+  expect_error(ssdup(p, "zz"), "ssdup: no such column(s): zz.",
+               fixed = TRUE)
+  q <- data.frame(a = 1:2, a = 1:2, check.names = FALSE)
+  expect_error(ssdup(q, "a"), "two columns named a")
+})

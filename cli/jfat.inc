@@ -349,4 +349,156 @@ bool rndnum(Ctx &c, Val &out) {
   return true;
 }
 
+// Column names given as text, none missing (null: absent).
+inline bool fatcols(Ctx &c, const char *nm, std::vector<std::string> &v) {
+  v.clear();
+  const Val &o = c[nm];
+  if (o.t == Val::STR) {
+    v.push_back(o.s);
+    return true;
+  }
+  if (o.t != Val::ARR || o.a.empty()) return false;
+  for (const Val &e : o.a) {
+    if (e.t != Val::STR) return false;
+    v.push_back(e.s);
+  }
+  return true;
+}
+
+// The key of row i over the columns at pos, as .clkey() writes it.
+inline std::string fatkey(const std::vector<Dcol> &cs, const std::vector<std::size_t> &pos, std::size_t i) {
+  std::string k;
+  for (std::size_t q = 0; q < pos.size(); ++q) {
+    if (q) k += '\r';
+    const Dcol &d = cs[pos[q]];
+    if (d.na[i]) {
+      k += "\\N";
+      continue;
+    }
+    for (char ch : d.s[i]) {
+      if (ch == '\\') k += "\\\\";
+      else if (ch == '\r') k += "\\r";
+      else k += ch;
+    }
+  }
+  return k;
+}
+
+// The rows (in order) whose key over pos occurs more than once.
+inline std::vector<std::size_t> fatdups(const std::vector<std::string> &key) {
+  std::unordered_map<std::string, int> ct;
+  for (const std::string &k : key) ++ct[k];
+  std::vector<std::size_t> r;
+  for (std::size_t i = 0; i < key.size(); ++i) {
+    if (ct[key[i]] > 1) r.push_back(i);
+  }
+  return r;
+}
+
+// The groups of rows by their keys: the group of each (from 1, in the
+// order of its first row), rows ordered by group then row; appends to
+// the result's columns.
+inline void fatgrp(const std::vector<std::string> &key, std::vector<std::size_t> rows, const char *ty, Val &tv,
+                   std::vector<double> &gv, std::vector<double> &rv, std::vector<double> &nv,
+                   std::vector<std::size_t> &all) {
+  std::unordered_map<std::string, int> at;
+  std::vector<int> g(rows.size()), size;
+  for (std::size_t q = 0; q < rows.size(); ++q) {
+    auto it = at.find(key[rows[q]]);
+    if (it == at.end()) {
+      g[q] = sat<int>(size.size()) + 1;
+      at.emplace(key[rows[q]], g[q]);
+      size.push_back(1);
+    } else {
+      g[q] = it->second;
+      ++size[sat<std::size_t>(it->second - 1)];
+    }
+  }
+  std::vector<std::size_t> o(rows.size());
+  for (std::size_t q = 0; q < o.size(); ++q) o[q] = q;
+  std::stable_sort(o.begin(), o.end(), [&g](std::size_t a, std::size_t b) { return g[a] < g[b]; });
+  for (std::size_t q : o) {
+    tv.a.push_back(vstr(ty));
+    gv.push_back(g[q]);
+    rv.push_back(static_cast<double>(rows[q] + 1));
+    nv.push_back(size[sat<std::size_t>(g[q] - 1)]);
+    all.push_back(rows[q]);
+  }
+}
+
+bool ssdup(Ctx &c, Val &out) {
+  std::vector<Dcol> cs;
+  std::size_t n = 0;
+  CK(dframe(c, c["data"], cs, n, "`data` must be a data frame"));
+  std::vector<std::string> same, diff;
+  if (!fatcols(c, "same", same)) return ckstop(c, "`same` must be column names");
+  const bool hd = c.has("diff");
+  if (hd && !fatcols(c, "diff", diff)) return ckstop(c, "`diff` must be column names, or NULL");
+  for (const std::string &a : same) {
+    for (const std::string &b : diff) {
+      if (a == b) return ckstop(c, "a column cannot be in both `same` and `diff`");
+    }
+  }
+  std::vector<std::string> both = same;
+  both.insert(both.end(), diff.begin(), diff.end());
+  std::vector<std::size_t> pa, ps, pd;
+  if (n > 0) {
+    std::string miss;
+    std::vector<std::string> seen;
+    for (const std::string &s : both) {
+      bool f = false;
+      for (const Dcol &k : cs) f = f || k.nm == s;
+      if (!f && std::find(seen.begin(), seen.end(), s) == seen.end()) {
+        miss += (miss.empty() ? "" : ", ") + s;
+        seen.push_back(s);
+      }
+    }
+    if (!miss.empty()) return ckstop(c, "no such column(s): %s", miss.c_str());
+    for (const std::string &s : both) {
+      int m = 0;
+      std::size_t at = 0;
+      for (std::size_t j = 0; j < cs.size(); ++j) {
+        if (cs[j].nm == s && !m++) at = j;
+      }
+      if (m > 1) {
+        return ckstop(c, "`data` has two columns named %s: give the columns by position, or rename one", s.c_str());
+      }
+      pa.push_back(at);
+    }
+    ps.assign(pa.begin(), pa.begin() + static_cast<std::ptrdiff_t>(same.size()));
+    pd.assign(pa.begin() + static_cast<std::ptrdiff_t>(same.size()), pa.end());
+  }
+  std::vector<std::string> ka(n), ks(n), kd(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    ka[i] = fatkey(cs, pa, i);
+    ks[i] = fatkey(cs, ps, i);
+    kd[i] = fatkey(cs, pd, i);
+  }
+  Val tv = varr();
+  std::vector<double> gv, rv, nv;
+  std::vector<std::size_t> all;
+  fatgrp(ka, fatdups(ka), "sss", tv, gv, rv, nv, all);
+  if (hd) {
+    std::vector<std::size_t> b = fatdups(ks), keep;
+    std::unordered_map<std::string, std::vector<std::string>> dv;
+    for (std::size_t i : b) {
+      std::vector<std::string> &u = dv[ks[i]];
+      if (std::find(u.begin(), u.end(), kd[i]) == u.end()) u.push_back(kd[i]);
+    }
+    for (std::size_t i : b) {
+      if (dv[ks[i]].size() > 1) keep.push_back(i);
+    }
+    fatgrp(ks, keep, "ssd", tv, gv, rv, nv, all);
+  }
+  std::vector<char> every(cs.size(), 1);
+  const Val d = subframe(cs, all, every);
+  out = vobj();
+  put(out, "type", tv);
+  put(out, "grp", vnums(gv));
+  put(out, "row", vnums(rv));
+  put(out, "n", vnums(nv));
+  for (std::size_t j = 0; j < d.k.size(); ++j) put(out, d.k[j].c_str(), d.a[j]);
+  return true;
+}
+
 }  // namespace vr
