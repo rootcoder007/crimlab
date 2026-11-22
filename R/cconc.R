@@ -16,8 +16,9 @@
 #' which for unit weights is \eqn{G = 2 \sum_i i\, x_{(i)} / (n T) - (n +
 #' 1) / n}{G = 2 sum_i i x_(i) / (n T) - (n + 1) / n}, \eqn{x_{(i)}}{x_(i)}
 #' the sorted counts and \eqn{T} their total. It splits exactly as
-#' \eqn{G = z + (1 - z) G_+}{G = z + (1 - z) G+} (`zero` and `gpos`), the share of units at zero plus the rest times the
-#' Gini of the units with events; `gnull` is the same split at the share of
+#' \eqn{G = z + (1 - z) G_+}{G = z + (1 - z) G+} (`zero` and `gpos`), the
+#' share of units at zero plus the rest times the Gini of the units with
+#' events; `gnull` is the same split at the share of
 #' zeros a Poisson process at the observed mean leaves, `exp(-mean)`. The
 #' variance over the mean (`disp`) is 1 for Poisson counts, and its excess
 #' estimates the variance of the places' underlying rates (`ivar`). The
