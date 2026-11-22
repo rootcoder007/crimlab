@@ -166,4 +166,86 @@ bool nigtst(Ctx &c, Val &out) {
   return true;
 }
 
+// The labels of a subset argument, one per amount; ok[i] false where it
+// is missing (null), as.character() of a number otherwise.
+inline bool fatlab(Ctx &c, const char *nm, std::size_t n, std::vector<std::string> &g, std::vector<int> &ok) {
+  const Val &o = c[nm];
+  if (vlen(o) != n) return ckstop(c, "`%s` must have one label per amount, %d", nm, sat<int>(n));
+  g.assign(n, std::string());
+  ok.assign(n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    const Val &e = o.t == Val::ARR ? o.a[i] : o;
+    if (e.t == Val::NUL) continue;
+    if (!lab(e, g[i])) return ckstop(c, "`%s` must be labels", nm);
+    ok[i] = 1;
+  }
+  return true;
+}
+
+bool rsfac(Ctx &c, Val &out) {
+  std::vector<double> x;
+  CK(fatx(c, "x", x));
+  std::vector<std::string> g;
+  std::vector<int> ok;
+  CK(fatlab(c, "by", x.size(), g, ok));
+  Nv cut;
+  const bool hc = c.has("cut");
+  if (hc) CK(cknum(c, c["cut"], "cut", cut, true, 1));
+  std::map<std::string, std::vector<double>> s;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    if (std::isfinite(x[i]) && x[i] > 0 && ok[i]) s[g[i]].push_back(x[i]);
+  }
+  if (s.empty()) return ckstop(c, "`x` holds no positive amount with a subset");
+  struct Row {
+    std::string g;
+    double n, tot, mx, sec, rsf, rsfm;
+  };
+  std::vector<Row> r;
+  for (auto &kv : s) {
+    std::vector<double> &v = kv.second;
+    double tot = 0;
+    for (double a : v) tot += a;
+    std::sort(v.begin(), v.end(), std::greater<double>());
+    const double n = static_cast<double>(v.size());
+    Row w{kv.first, n, tot, v[0], NA, NA, NA};
+    if (v.size() > 1) {
+      double rest = 0;
+      for (std::size_t j = 1; j < v.size(); ++j) rest += v[j];
+      w.sec = v[1];
+      w.rsf = v[0] / v[1];
+      w.rsfm = v[0] / (rest / (n - 1));
+    }
+    r.push_back(w);
+  }
+  // decreasing factor, NA last, then the labels by their bytes (std::map)
+  std::stable_sort(r.begin(), r.end(), [](const Row &a, const Row &b) {
+    if (std::isnan(a.rsf) || std::isnan(b.rsf)) return !std::isnan(a.rsf) && std::isnan(b.rsf);
+    return a.rsf > b.rsf;
+  });
+  std::vector<std::string> gs;
+  std::vector<double> n, tot, mx, sec, rsf, rsfm;
+  std::vector<int> fl;
+  for (const Row &w : r) {
+    gs.push_back(w.g);
+    n.push_back(w.n);
+    tot.push_back(w.tot);
+    mx.push_back(w.mx);
+    sec.push_back(w.sec);
+    rsf.push_back(w.rsf);
+    rsfm.push_back(w.rsfm);
+    fl.push_back(!hc || std::isnan(w.rsf) ? -1 : w.rsf > cut[0]);
+  }
+  Frame f;
+  f.str("group", gs);
+  f.num("n", n);
+  f.num("total", tot);
+  f.num("max", mx);
+  f.num("second", sec);
+  f.num("rsf", rsf);
+  f.num("rsfm", rsfm);
+  f.lgl("flag", fl.data(), fl.size());
+  out = f.o;
+  return true;
+}
+
 }  // namespace vr

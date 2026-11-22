@@ -93,3 +93,45 @@ test_that("nigtst() refuses what it cannot test", {
   expect_error(nigtst(20, top = 0), "`top` must be at least 1")
   expect_error(nigtst(20, top = 1.5), "`top` must be a whole number")
 })
+
+test_that("rsfac() gives the factors of each subset, largest first", {
+  x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
+  v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
+  r <- rsfac(x, v, cut = 5)
+  expect_named(r, c("group", "n", "total", "max", "second", "rsf", "rsfm",
+                    "flag"))
+  expect_identical(r[["group"]], c("c", "a", "b"))
+  expect_identical(r[["n"]], c(2L, 4L, 3L))
+  expect_identical(r[["total"]], c(2095, 1615, 900))
+  expect_identical(r[["second"]], c(95, 135, 300))
+  expect_equal(r[["rsf"]], c(2000 / 95, 1250 / 135, 310 / 300),
+               tolerance = 1e-12)
+  expect_equal(r[["rsfm"]],
+               c(2000 / 95, 1250 / (365 / 3), 310 / (590 / 2)),
+               tolerance = 1e-12)
+  expect_identical(r[["flag"]], c(TRUE, TRUE, FALSE))
+})
+
+test_that("rsfac() handles ties, single amounts and what it sets aside", {
+  r <- rsfac(c(5, 5, 1, -3, NA, 7, 8), c(1, 1, 2, 2, 2, NA, "z"))
+  # group 1: the largest twice gives 1; 2 and z hold one amount each
+  expect_identical(r[["group"]], c("1", "2", "z"))
+  expect_identical(r[["rsf"]], c(1, NA, NA))
+  expect_identical(r[["n"]], c(2L, 1L, 1L))
+  expect_identical(r[["max"]], c(5, 1, 8))
+  expect_true(all(is.na(r[["flag"]])))
+  # equal factors are ordered by the bytes of the subset
+  r <- rsfac(c(4, 2, 4, 2), c("b", "b", "B", "B"))
+  expect_identical(r[["group"]], c("B", "b"))
+  f <- factor(c("y", "y", "x"))
+  expect_identical(rsfac(c(1, 3, 2), f)[["group"]], c("y", "x"))
+})
+
+test_that("rsfac() refuses what it cannot compute", {
+  expect_error(rsfac("a", "b"), "rsfac: `x` must be numeric.", fixed = TRUE)
+  expect_error(rsfac(1:3, 1:2), "`by` must have one label per amount, 3")
+  expect_error(rsfac(c(-1, 0), 1:2), "no positive amount with a subset")
+  expect_error(rsfac(1:2, c(NA, NA)), "no positive amount with a subset")
+  expect_error(rsfac(1:2, 1:2, cut = 0.5), "`cut` must be at least 1")
+  expect_error(rsfac(1:2, 1:2, cut = NA), "`cut` must be finite")
+})
