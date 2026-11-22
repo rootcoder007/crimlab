@@ -55,9 +55,9 @@
 #'
 #'   Maltz, M. D. (1984). *Recidivism*. Academic Press, Orlando, FL.
 #'
-#'   Greenwood, M. (1926). The natural duration of cancer. *Reports on
-#'   Public Health and Medical Subjects*, 33, 1-26. His Majesty's
-#'   Stationery Office, London.
+#'   Greenwood, M. (1926). *A Report on the Natural Duration of Cancer*.
+#'   Reports on Public Health and Medical Subjects, 33. Ministry of
+#'   Health. His Majesty's Stationery Office, London.
 #'
 #'   Mantel, N. (1966). Evaluation of survival data and two new rank order
 #'   statistics arising in its consideration. *Cancer Chemotherapy

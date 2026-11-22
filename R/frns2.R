@@ -53,8 +53,8 @@
 #'   the names nor three probabilities from 0 that sum to 1.
 #' @references
 #'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
-#'   Statistical Genetics for Forensic Scientists*. Sinauer, Sunderland,
-#'   MA. Chapter 7.
+#'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
+#'   Sunderland, MA. Chapter 7.
 #'
 #'   Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
 #'   relatedness analysis: modern data and new challenges. *Nature Reviews
@@ -104,8 +104,8 @@ kinidx <- function(g1, g2, freq, rel = "parent") {
 #'   the probability of paternity at even prior odds.
 #' @references
 #'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
-#'   Statistical Genetics for Forensic Scientists*. Sinauer, Sunderland,
-#'   MA. Chapter 7.
+#'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
+#'   Sunderland, MA. Chapter 7.
 #' @seealso [kinidx()].
 #' @examples
 #' patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
