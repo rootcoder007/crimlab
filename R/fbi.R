@@ -4,6 +4,125 @@
 # to ask: the files and their years are read from the publisher at every
 # call.
 
+#' The FBI's bulk files of crime data
+#'
+#' Lists, and with `dir` downloads, the files of the FBI's Crime Data
+#' Explorer (its "Documents & Downloads"): the NIBRS incident files of a
+#' state and year (`"nibrs"`), the master files of the Summary Reporting
+#' System (`"srs"`: Return A, arrests, arson, cargo theft, hate crime,
+#' human trafficking, law enforcement employees, NIBRS flat files, the
+#' Supplementary Homicide Reports and the Supplement to Return A), the
+#' hate crime files (`"hate"`) and the files of Law Enforcement Officers
+#' Killed and Assaulted (`"leoka"`). `"alt"` lists, without asking the
+#' internet, the research-ready copies kept elsewhere: the series of the
+#' National Archive of Criminal Justice Data at ICPSR and Jacob Kaplan's
+#' concatenated files at openICPSR. Those need the user's own sign-in, and
+#' the package downloads none of them.
+#'
+#' The list is read at every call from the indexes the Crime Data
+#' Explorer's page reads (`assets/JSON/downloads/` and
+#' `assets/JSON/participation.json` of the web application), so a year the
+#' FBI adds is listed without a new release. A NIBRS file is listed for
+#' each year from a state's first year of NIBRS data (not before 1985, as
+#' the page lists them) to the page's publication year, less the years the
+#' page says have no data. The files themselves are on the FBI's storage
+#' behind addresses signed for 15 minutes: `url` is the address of the
+#' Explorer's service that signs one, and a download asks it first. A
+#' listed file the service does not hold is refused.
+#'
+#' The files are the FBI's, published as public information; the copies
+#' at ICPSR and openICPSR are under their own terms. Data of agencies that
+#' report part of the year, or not at all, are a known trap of these files
+#' (Maltz and Targonski 2002): read the documentation of each.
+#'
+#' Errors: `set` not one of the five; `state` not two-letter state
+#' abbreviations, or given for a set other than `"nibrs"`; `year` not
+#' whole numbers; `dir` not a folder that exists; the Explorer that
+#' cannot be reached or answers with something else; those of [srcget()].
+#'
+#' @param set `"nibrs"` (the default), `"srs"`, `"hate"`, `"leoka"` or
+#'   `"alt"`.
+#' @param state `NULL` (all), or the states of the NIBRS files: postal
+#'   abbreviations such as `"VT"`.
+#' @param year `NULL` (all), or the years.
+#' @param dir `NULL` (list only), or the folder to download the files
+#'   listed into.
+#' @inheritParams ckanres
+#' @return A data frame with a row per file: `set`, `file` (the collection:
+#'   `"incident"` for NIBRS, the master file's id, the LEOKA collection),
+#'   `state` (`NA` but for NIBRS), `year`, `key` (the file's name on the
+#'   FBI's storage), `url` and `bytes` (`NA` until downloaded); with `dir`,
+#'   also `path` and `sha256`. For `"alt"`: `title`, `publisher`, `doi`
+#'   and `url`.
+#' @references
+#'   Federal Bureau of Investigation. *Crime Data Explorer: Documents &
+#'   Downloads*. <https://cde.ucr.cjis.gov/>
+#'
+#'   Kaplan, J. (2025). *Decoding FBI Crime Data: Uniform Crime Reporting
+#'   (UCR) Program Data: An Opinionated Guide to FBI Data*.
+#'   <https://ucrbook.com/>
+#'
+#'   Maltz, M. D. and Targonski, J. (2002). A note on the use of
+#'   county-level UCR data. *Journal of Quantitative Criminology*, 18(3),
+#'   297-318. \doi{10.1023/A:1016060020848}
+#' @seealso [nibjn()] to join the tables of a NIBRS file; [fbiget()] for
+#'   the counts of the Explorer's interface; [srcget()].
+#' @examples
+#' fbiblk("alt")[, c("publisher", "doi")]
+#' \dontrun{
+#' # needs the internet
+#' f <- fbiblk("nibrs", state = "VT", year = 2022)
+#' g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())
+#' g$sha256
+#' fbiblk("srs", year = 2023)[, c("file", "key")]
+#' }
+#' try(fbiblk("srs", state = "VT"))
+#' @export
+fbiblk <- function(
+  set = c("nibrs", "srs", "hate", "leoka", "alt"),
+  state = NULL,
+  year = NULL,
+  dir = NULL,
+  over = FALSE,
+  wait = 600
+) {
+  fn <- "fbiblk"
+  set <- .ckmarg("set", fn)
+  if (!is.null(state)) {
+    if (set != "nibrs") {
+      .ckstop(fn, "`state` is for the set \"nibrs\" only")
+    }
+    if (!is.character(state) || !length(state) ||
+          !all(grepl("^[A-Za-z]{2}$", state))) {
+      .ckstop(fn, "`state` must be two-letter state abbreviations")
+    }
+  }
+  if (!is.null(year)) {
+    year <- .cknum(year, "year", fn, scalar = FALSE, whole = TRUE)
+  }
+  if (!is.null(dir) && !(is.character(dir) && length(dir) == 1L &&
+                           !is.na(dir) && dir.exists(dir))) {
+    .ckstop(fn, "`dir` must be a folder that exists")
+  }
+  if (set == "alt") {
+    return(.fbialt())
+  }
+  t <- switch(
+    set,
+    nibrs = .fbinib(fn),
+    srs = .fbisrs(fn),
+    .fbicol(if (set == "hate") "hate-crime" else "leoka", set, fn)
+  )
+  k <- (is.null(state) | t[["state"]] %in% toupper(state)) &
+    (is.null(year) | t[["year"]] %in% year)
+  t <- t[k, , drop = FALSE]
+  rownames(t) <- NULL
+  if (!is.null(dir)) {
+    t <- .fbidown(t, dir, over, wait, fn)
+  }
+  t
+}
+
 #' Join the segments of NIBRS into one table
 #'
 #' The National Incident-Based Reporting System (NIBRS) records each
@@ -263,4 +382,156 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   i <- match(d[[k]], e[[k]])
   for (nm in setdiff(names(e), names(d))) d[[nm]] <- e[[nm]][i]
   d
+}
+
+#' The web application of the Crime Data Explorer, and the address of its
+#' service that signs a download.
+#' @noRd
+.fbiapp <- "https://cde.ucr.cjis.gov/LATEST"
+
+#' The rows of the table of files.
+#' @noRd
+.fbirow <- function(set, file, state, year, key) {
+  data.frame(
+    set = rep(set, length(key)),
+    file = file,
+    state = state,
+    year = as.integer(year),
+    key = key,
+    url = sprintf("%s/s3/signedurl?key=%s", .fbiapp,
+                  vapply(key, .srenc, "", USE.NAMES = FALSE)),
+    bytes = rep(NA_real_, length(key))
+  )
+}
+
+#' One index of the web application, as lists.
+#' @noRd
+.fbijs <- function(f, fn) {
+  .srjson(paste0(.fbiapp, "/webapp/assets/JSON/", f), "the list of files", fn)
+}
+
+#' The NIBRS incident files: a state's years from its first NIBRS year
+#' (not before 1985, the page's first year) to the publication year, less
+#' the years without data.
+#' @noRd
+.fbinib <- function(fn) {
+  p <- .fbijs("participation.json", fn)
+  st <- .fbijs("states/states.json", fn)[["results"]]
+  loc <- p[["locations"]]
+  py <- p[["publication-year"]]
+  if (!is.list(loc) || !is.numeric(py) || !is.list(st)) {
+    .ckstop(fn, "the Crime Data Explorer sent a list of files it cannot read")
+  }
+  nm <- vapply(st, function(x) .srchr(x[["state_name"]]), "")
+  ab <- vapply(st, function(x) .srchr(x[["state_abbr"]]), "")
+  nm <- gsub(" ", "-", tolower(nm), fixed = TRUE)
+  r <- lapply(names(loc), function(k) {
+    n <- loc[[k]][["nibrs"]]
+    a <- ab[match(k, nm)]
+    y0 <- if (is.list(n)) suppressWarnings(as.numeric(n[["initial-year"]]))
+    if (is.na(a) || !length(y0) || is.na(y0[[1L]]) || y0[[1L]] > py) {
+      return(NULL)
+    }
+    y <- setdiff(seq(max(y0[[1L]], 1985), py), unlist(n[["no-data-years"]]))
+    if (!length(y)) {
+      return(NULL)
+    }
+    .fbirow("nibrs", "incident", a, y, sprintf("nibrs/incident/%d/%s-%d.zip",
+                                                 as.integer(y), a,
+                                                 as.integer(y)))
+  })
+  do.call(rbind, c(list(.fbirow("nibrs", character(0), character(0),
+                                integer(0), character(0))), r))
+}
+
+#' The master files of the Summary Reporting System, by year.
+#' @noRd
+.fbisrs <- function(fn) {
+  m <- Filter(is.list, .fbijs("downloads/masters.json", fn))
+  r <- lapply(m, function(x) {
+    id <- .srchr(x[["id"]])
+    y0 <- suppressWarnings(as.numeric(x[["minYear"]]))
+    y1 <- suppressWarnings(as.numeric(x[["maxYear"]]))
+    if (is.na(id) || length(y0) != 1L || length(y1) != 1L ||
+          is.na(y0) || is.na(y1) || y1 < y0) {
+      return(NULL)
+    }
+    y <- seq(y0, y1)
+    .fbirow("srs", id, NA_character_, y,
+            sprintf("master_files/%s/%s-%d.zip", id, id, as.integer(y)))
+  })
+  do.call(rbind, c(list(.fbirow("srs", character(0), character(0),
+                                integer(0), character(0))), r))
+}
+
+#' The files of a collection index (hate-crime.json, leoka.json): one per
+#' collection and year, the hate crime keys as listed, the LEOKA ones under
+#' leoka/<year>/.
+#' @noRd
+.fbicol <- function(f, set, fn) {
+  m <- .fbijs(paste0("downloads/", f, ".json"), fn)
+  cl <- Filter(is.list, m[["collections"]])
+  r <- lapply(cl, function(x) {
+    d <- Filter(function(v) is.character(v) && length(v) == 1L,
+                x[["downloads"]])
+    if (!length(d)) {
+      return(NULL)
+    }
+    k <- unlist(d, use.names = FALSE)
+    if (set == "leoka") k <- paste0("leoka/", names(d), "/", k)
+    .fbirow(set, .srchr(x[["id"]]), NA_character_,
+            suppressWarnings(as.integer(names(d))), k)
+  })
+  do.call(rbind, c(list(.fbirow(set, character(0), character(0),
+                                integer(0), character(0))), r))
+}
+
+#' The files of t downloaded into dir, each by the address the service
+#' signs for it.
+#' @noRd
+.fbidown <- function(t, dir, over, wait, fn) {
+  t[["path"]] <- file.path(dir, basename(t[["key"]]))
+  t[["sha256"]] <- NA_character_
+  for (i in seq_len(nrow(t))) {
+    s <- .srjson(t[["url"]][[i]], sprintf("the file `%s`", t[["key"]][[i]]),
+                 fn)
+    u <- if (is.list(s)) .srchr(s[[t[["key"]][[i]]]]) else NA_character_
+    if (is.na(u)) {
+      .ckstop(fn, "the FBI does not hold the file `%s`", t[["key"]][[i]])
+    }
+    g <- .clas(fn, srcget(u, t[["path"]][[i]], over = over, wait = wait))
+    t[["bytes"]][[i]] <- g[["bytes"]]
+    t[["sha256"]][[i]] <- g[["sha256"]]
+  }
+  t
+}
+
+#' The research-ready copies: NACJD's series and Kaplan's concatenated
+#' files (each DOI resolved on 2026-11-22).
+#' @noRd
+.fbialt <- function() {
+  k <- "Jacob Kaplan's Concatenated Files: "
+  u <- "Uniform Crime Reporting Program Data: "
+  uu <- "Uniform Crime Reporting (UCR) Program Data: "
+  data.frame(
+    title = c(
+      "Uniform Crime Reporting Program Data Series",
+      "National Incident-Based Reporting System (NIBRS) Series",
+      paste0(k, u, "Offenses Known and Clearances by Arrest (Return A)"),
+      paste0(k, "National Incident-Based Reporting System (NIBRS) Data"),
+      paste0(k, uu, "Arrests by Age, Sex, and Race"),
+      paste0(k, uu, "Hate Crime Data"),
+      paste0(k, uu, "Supplementary Homicide Reports (SHR)"),
+      paste0(k, u, "Law Enforcement Officers Killed and Assaulted (LEOKA)")
+    ),
+    publisher = c(rep("NACJD, ICPSR", 2L), rep("Kaplan, openICPSR", 6L)),
+    doi = c(NA, NA, paste0("10.3886/E", c(100707, 118281, 102263, 103500,
+                                         100699, 102180))),
+    url = c(
+      "https://www.icpsr.umich.edu/web/NACJD/series/57",
+      "https://www.icpsr.umich.edu/web/NACJD/series/128",
+      paste0("https://doi.org/10.3886/E", c(100707, 118281, 102263, 103500,
+                                            100699, 102180))
+    )
+  )
 }
