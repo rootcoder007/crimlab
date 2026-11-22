@@ -43,9 +43,10 @@
 #' @return A data frame of class `shrs`: the `by` columns (or `label`),
 #'   `count`, `total`, `share`, `lower` and `upper` (percent), with an
 #'   attribute `share`, a list of `count`, `by`, `total` and `conflvl`.
-#' @references Wilson EB (1927). Probable inference, the law of succession,
-#'   and statistical inference. *Journal of the American Statistical
-#'   Association* 22(158), 209--212. \doi{10.1080/01621459.1927.10502953}
+#' @references Wilson, E. B. (1927). Probable inference, the law of
+#'   succession, and statistical inference. *Journal of the American
+#'   Statistical Association*, 22(158), 209-212.
+#'   \doi{10.1080/01621459.1927.10502953}
 #' @examples
 #' # simulated stops by division
 #' stops <- data.frame(division = c("North", "South", "East"),
