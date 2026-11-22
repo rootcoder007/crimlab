@@ -141,6 +141,161 @@ wdlng <- function(
   structure(r, unparsed = nm[!ok])
 }
 
+#' Criminal careers from a person-period table
+#'
+#' The criminal career paradigm splits the volume of crime into who takes
+#' part (participation), how often those who take part offend while they
+#' are active (frequency, `lambda`), when they start (onset), how long
+#' they go on (career length) and when they stop (desistance), and asks
+#' how the offences are spread over people (Blumstein, Cohen, Roth and
+#' Visher 1986; Piquero, Farrington and Blumstein 2003). `crcar()`
+#' computes these from one row per person and period (a year, or an age),
+#' with the number of offences in the period, or 0 and 1 for none and
+#' some: the long form [wdlng()] makes from a wide panel.
+#'
+#' Per person, over the periods observed (a period with `y` missing is
+#' not observed): `onset` and `lastoff`, the periods of the first and the
+#' last offence; `career = lastoff - onset`; `active`, the periods with an
+#' offence; `total`, the offences; `lambda = total / active`, offences per
+#' active period; `gap`, the longest time between two successive periods
+#' with offences; `chronic`, `total` at least `chr` (5 by default: the
+#' "chronic" offenders of Wolfgang, Figlio and Sellin 1972 had five or
+#' more police contacts). `status` follows a stated rule: `"never"`
+#' without an offence; `"desisted"` when the last `k` periods observed
+#' (3 by default) hold no offence; `"active"` otherwise.
+#'
+#' Desistance here is a statement about the periods observed and nothing
+#' more: the data end at `last`, and a person seen to the age of 25 who
+#' has `"desisted"` by this rule may offend at 30. Desistance is a
+#' process, and a rule of `k` clean periods is one of several measures of
+#' it (Laub and Sampson 2001; Bushway, Piquero, Broidy, Cauffman and
+#' Mazerolle 2001); the share called desisters grows as `k` shrinks.
+#'
+#' For the population, by period: `n` observed, `off` with an offence,
+#' participation `prev = off / n`, cumulative participation `cum` (the
+#' share of those observed in the period who have offended in it or in an
+#' earlier observed period), `lambda`, offences per offender in the
+#' period, and `rate = prev * lambda`, offences per person, which by age
+#' is the aggregate age-crime curve (Farrington 1986). `top` is the share
+#' of all offences due to the top fractions of people, with the Gini
+#' coefficient, by [cconc()].
+#'
+#' Errors: `d` not a data frame; `id`, `time` or `y` not a column;
+#' `time` not numbers without missing values; `y` not counts from 0 (or
+#' labelled codes, or missing); a person with two rows for one period;
+#' `k` not a whole number from 1; `chr` not a number from 1; `top` not
+#' shares above 0 and at most 1.
+#'
+#' @param d The person-period table: a data frame.
+#' @param id The name of the column that identifies a person.
+#' @param y The name of the column of offences in the period: counts
+#'   from 0, or 0 and 1; `NA` for a period not observed.
+#' @param time The name of the column of periods (years or ages):
+#'   numbers.
+#' @param k The clean periods at the end of observation that make a
+#'   person a desister: a whole number from 1.
+#' @param chr The offences that make a person chronic: a number from 1.
+#' @param top The fractions of people, from the most active, whose share
+#'   of the offences is reported: numbers above 0, at most 1.
+#' @return An object of class `crcar`, a list: `per`, one row per person
+#'   in the order of their first row (`id`, `nobs`, `first`, `last`,
+#'   `ever`, `onset`, `lastoff`, `career`, `active`, `total`, `lambda`,
+#'   `gap`, `chronic`, `status`; `NA` where not defined, and all but
+#'   `nobs`, 0, `NA` for a person with no period observed); `pop`, one row
+#'   per period (`time`, `n`, `off`, `prev`, `cum`, `lambda`, `rate`);
+#'   `top` (`frac`, `units`, `share`, as [cconc()] gives it; `NULL`
+#'   without offences); `stat`, a named vector: `persons` (with a period
+#'   observed), `offenders`, `prev`, `lambda` (offences per active period,
+#'   all people), `mean` (offences per offender), `chronic` (persons),
+#'   `chrshare` (their share of the offences) and `gini`; and `k`.
+#' @references
+#'   Blumstein, A., Cohen, J., Roth, J. A. and Visher, C. A. (eds.)
+#'   (1986). *Criminal Careers and "Career Criminals"*.
+#'   National Academy Press, Washington, DC. \doi{10.17226/922}
+#'
+#'   Piquero, A. R., Farrington, D. P. and Blumstein, A. (2003). The
+#'   criminal career paradigm. *Crime and Justice*, 30, 359-506.
+#'   \doi{10.1086/652234}
+#'
+#'   Wolfgang, M. E., Figlio, R. M. and Sellin, T. (1972). *Delinquency in
+#'   a Birth Cohort*. University of Chicago Press, Chicago.
+#'   ISBN 978-0-226-90553-2.
+#'
+#'   Farrington, D. P. (1986). Age and crime. *Crime and Justice*, 7,
+#'   189-250. \doi{10.1086/449114}
+#'
+#'   Laub, J. H. and Sampson, R. J. (2001). Understanding desistance from
+#'   crime. *Crime and Justice*, 28, 1-69. \doi{10.1086/652208}
+#'
+#'   Bushway, S. D., Piquero, A. R., Broidy, L. M., Cauffman, E. and
+#'   Mazerolle, P. (2001). An empirical framework for studying desistance
+#'   as a process. *Criminology*, 39(2), 491-516.
+#'   \doi{10.1111/j.1745-9125.2001.tb00931.x}
+#' @seealso [wdlng()] for the long form; [cconc()] for the concentration;
+#'   [agemix()] for the age-crime curve of a mixture of types; [gbtrj()]
+#'   for groups of trajectories.
+#' @examples
+#' d <- data.frame(
+#'   id = rep(1:4, each = 6), age = rep(14:19, 4),
+#'   n = c(0, 1, 2, 0, 0, 0,  0, 0, 0, 0, 0, 0,
+#'         1, 3, 2, 4, 1, 2,  0, NA, 1, 0, NA, NA)
+#' )
+#' r <- crcar(d, id = "id", y = "n", time = "age", k = 2)
+#' r$per
+#' r$pop
+#' r$stat
+#' try(crcar(d, id = "id", y = "n", time = "age", k = 0))
+#' @export
+crcar <- function(
+  d,
+  id,
+  y,
+  time = "time",
+  k = 3,
+  chr = 5,
+  top = c(0.05, 0.1, 0.2)
+) {
+  fn <- "crcar"
+  a <- .crcin(d, id, y, time, fn)
+  k <- .cknum(k, "k", fn, min = 1, whole = TRUE)
+  chr <- .cknum(chr, "chr", fn, min = 1)
+  top <- .cknum(top, "top", fn, scalar = FALSE, positive = TRUE, max = 1)
+  per <- .crcper(a, k, chr)
+  tot <- per[["total"]][per[["nobs"]] > 0]
+  off <- sum(per[["ever"]], na.rm = TRUE)
+  cc <- if (sum(tot) > 0) {
+    .clas(fn, cconc(tot, fracs = top, nsim = 0))
+  }
+  chs <- per[["chronic"]] %in% TRUE
+  stat <- c(
+    persons = length(tot),
+    offenders = off,
+    prev = off / length(tot),
+    lambda = sum(tot) / sum(per[["active"]], na.rm = TRUE),
+    mean = sum(tot) / off,
+    chronic = sum(chs),
+    chrshare = sum(per[["total"]][chs]) / sum(tot),
+    gini = if (is.null(cc)) NA_real_ else cc[["stat"]][["gini"]]
+  )
+  stat[!is.finite(stat)] <- NA_real_
+  structure(
+    list(per = per, pop = .crcpop(a), top = cc[["top"]], stat = stat,
+         k = k),
+    class = "crcar"
+  )
+}
+
+#' @export
+print.crcar <- function(x, ...) {
+  s <- x[["stat"]]
+  cat("crcar: ", s[["persons"]], " persons, ", s[["offenders"]],
+      " offenders, desistance after ", x[["k"]], " clean periods\n",
+      sep = "")
+  print(s)
+  print(x[["pop"]], row.names = FALSE)
+  invisible(x)
+}
+
 # Long to wide: one row per person, one column per item and period.
 .pnlwide <- function(d, id, time, keep, sep, prefix, pos, fn) {
   .pnlcol(d, time, fn)
@@ -265,4 +420,91 @@ wdlng <- function(
     .ckstop(fn, "`%s` must be one piece of text", what)
   }
   .cktxt(x, what, fn)
+}
+
+# The person-period table of crcar() and gbtrj(): id keys, times and
+# outcomes, rows ordered by person (first appearance) and then by time.
+.crcin <- function(d, id, y, time, fn) {
+  .pnldf(d, fn)
+  for (w in c("id", "y", "time")) {
+    .pnltxt(get(w), w, fn)
+  }
+  .pnlcol(d, c(id, time, y), fn)
+  t <- d[[time]]
+  if (!is.numeric(t) || anyNA(t) || !all(is.finite(t))) {
+    .ckstop(fn, "`time` must name a column of numbers, none missing")
+  }
+  v <- .pnlcod(d[[y]])
+  if (any(v < 0, na.rm = TRUE) || !all(is.finite(v[!is.na(v)])) ||
+        (!is.numeric(d[[y]]) && anyNA(v[!is.na(d[[y]]) & d[[y]] != ""]))) {
+    .ckstop(fn, "`y` must name a column of counts from 0, or NA")
+  }
+  key <- .clkey(d[[id]])
+  if (anyDuplicated(.clkey(d[[id]], t))) {
+    .ckstop(fn, "a person has two rows for one period")
+  }
+  u <- unique(key)
+  p <- match(key, u)
+  o <- order(p, t)
+  list(id = d[[id]][!duplicated(key)], p = p[o], t = as.numeric(t[o]),
+       y = v[o], np = length(u))
+}
+
+# One row per person: the measures of crcar().
+.crcper <- function(a, k, chr) {
+  s <- split(seq_along(a[["p"]]), factor(a[["p"]], seq_len(a[["np"]])))
+  m <- vapply(s, function(i) .crc1(a[["t"]][i], a[["y"]][i], k, chr),
+              numeric(13L))
+  m <- matrix(m, nrow = 13L)
+  st <- c("never", "desisted", "active")[m[13L, ] + 1L]
+  data.frame(
+    id = a[["id"]], nobs = m[1L, ], first = m[2L, ], last = m[3L, ],
+    ever = m[4L, ] == 1, onset = m[5L, ], lastoff = m[6L, ],
+    career = m[7L, ], active = m[8L, ], total = m[9L, ], lambda = m[10L, ],
+    gap = m[11L, ], chronic = m[12L, ] == 1, status = st
+  )
+}
+
+# The measures of one person from times t (increasing) and offences v.
+.crc1 <- function(t, v, k, chr) {
+  ob <- !is.na(v)
+  t <- t[ob]
+  v <- v[ob]
+  n <- length(t)
+  if (!n) {
+    return(c(0, rep(NA_real_, 12L)))
+  }
+  of <- t[v > 0]
+  na <- length(of)
+  tot <- sum(v)
+  if (!na) {
+    return(c(n, t[[1L]], t[[n]], 0, NA, NA, NA, 0, tot, NA, NA, 0, 0))
+  }
+  lo <- of[[na]]
+  gap <- if (na > 1L) max(diff(of)) else NA_real_
+  st <- if (sum(t > lo) >= k) 1 else 2
+  c(n, t[[1L]], t[[n]], 1, of[[1L]], lo, lo - of[[1L]], na, tot,
+    tot / na, gap, as.numeric(tot >= chr), st)
+}
+
+# One row per period: participation, cumulative participation, frequency
+# and the rate of offending of crcar().
+.crcpop <- function(a) {
+  ob <- !is.na(a[["y"]])
+  t <- a[["t"]][ob]
+  v <- a[["y"]][ob]
+  p <- a[["p"]][ob]
+  # an offence at or before each row's period, within its person (rows
+  # are in time order within a person)
+  ev <- as.logical(stats::ave(as.numeric(v > 0), p, FUN = cummax))
+  tm <- sort(unique(t))
+  g <- match(t, tm)
+  n <- tabulate(g, length(tm))
+  off <- tabulate(g[v > 0], length(tm))
+  sy <- as.numeric(rowsum(v, g, reorder = TRUE))
+  data.frame(
+    time = tm, n = n, off = off, prev = off / n,
+    cum = tabulate(g[ev], length(tm)) / n,
+    lambda = ifelse(off > 0, sy / off, NA_real_), rate = sy / n
+  )
 }
