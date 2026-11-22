@@ -17,6 +17,22 @@
 #' false discovery rate of Benjamini and Hochberg (1995) over the officers
 #' tested, and `flag` marks those with `q` below `fdr`.
 #'
+#' In symbols, for officer \eqn{k} with \eqn{n_k} stops and outcome share
+#' \eqn{r_k}, and the other officers' stops \eqn{i} with weights
+#' \eqn{w_i = \hat e(x_i) / (1 - \hat e(x_i))}{w_i = e(x_i) / (1 -
+#' e(x_i))},
+#' \deqn{b_k = \frac{\sum_i w_i y_i}{\sum_i w_i}, \quad n^{*}_k =
+#' \frac{(\sum_i w_i)^2}{\sum_i w_i^2}, \quad z_k = \frac{r_k -
+#' b_k}{\sqrt{r_k(1 - r_k)/n_k + b_k(1 - b_k)/n^{*}_k}},}{b_k = sum w y /
+#' sum w, ess_k = (sum w)^2 / sum w^2, z_k = (r_k - b_k) / sqrt(r_k (1 -
+#' r_k) / n_k + b_k (1 - b_k) / ess_k),}
+#' with the two-sided normal \eqn{p_k = 2\{1 - \Phi(|z_k|)\}}{p_k = 2 (1 -
+#' Phi(|z_k|))}, and, for the \eqn{m} officers tested with p-values
+#' sorted \eqn{p_{(1)} \le \dots \le p_{(m)}}{p(1) <= ... <= p(m)},
+#' \eqn{q_{(i)} = \min_{j \ge i} \min(1, m\, p_{(j)} / j)}{q(i) = min over
+#' j >= i of min(1, m p(j) / j)}. A positive \eqn{z} means the officer's
+#' share is above the benchmark.
+#'
 #' Two options follow Ridgeway and MacDonald (2009) further:
 #'
 #' * `dr = TRUE`, the doubly robust benchmark: the propensity weights are
@@ -50,6 +66,11 @@
 #' (circumstances that separate this officer's stops from all others), is
 #' not tested (`NA`).
 #'
+#' A flag is a screen that says where to look, never a finding of bias by
+#' an officer: assignments, partners, calls dispatched and other
+#' circumstances outside `x` can produce it, and it should lead to a
+#' review of the stops, not to a conclusion.
+#'
 #' @param y The outcome of each stop: 0 or 1 (or `FALSE` or `TRUE`), such
 #'   as whether the person stopped belongs to the group of interest.
 #' @param off The officer of each stop: labels, two officers at least.
@@ -69,7 +90,9 @@
 #'   the benchmark, `ess`, its effective number of stops, `z`, `p`, `q`,
 #'   with `local` `lfdr`, and `flag`); `fdr`; `minn`; `nx`, the number of
 #'   columns of `x`; `dr`; and `null`, `NULL` without `local`, otherwise
-#'   the empirical null's `delta`, `sigma` and `p0`.
+#'   the empirical null's `delta`, `sigma` and `p0`. Printing gives the
+#'   number flagged and the table.
+#' @seealso [vodtst()] for the veil-of-darkness test of stops by daylight.
 #' @references
 #'   Ridgeway, G. and MacDonald, J. M. (2009). Doubly robust internal
 #'   benchmarking and false discovery rates for detecting racial bias in
