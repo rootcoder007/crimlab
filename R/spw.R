@@ -44,8 +44,11 @@ spwt <- function(x = NULL, y = NULL, type = "knn", k = 4, d = NULL,
 #' Geary's C
 #'
 #' Geary's (1954) contiguity ratio of values on units with spatial weights
-#' `w`: `C = (n - 1) sum w_ij (x_i -` `x_j)^2 / (2 S0 sum (x_i -` `xbar)^2)`, 1
-#' under no autocorrelation, below 1 when neighbours are alike. Its variance
+#' `w`,
+#' \deqn{C = \frac{(n - 1) \sum_{i,j} w_{ij} (x_i - x_j)^2}{2 S_0 \sum_i
+#'   (x_i - \bar x)^2}, \qquad S_0 = \sum_{i,j} w_{ij},}{C = (n - 1) sum
+#'   w_ij (x_i - x_j)^2 / (2 S0 sum (x_i - xbar)^2), S0 = sum w_ij,}
+#' 1 under no autocorrelation, below 1 when neighbours are alike. Its variance
 #' is given under normality and under randomisation (Cliff and Ord 1981),
 #' with z statistics `(1 - C) / sd` and their upper normal tails, and, with
 #' `nsim > 0`, a permutation p-value against positive autocorrelation.
@@ -79,8 +82,11 @@ gearc <- function(x, w, nsim = 0, seed = NULL) {
 #' The general G of Getis and Ord
 #'
 #' The global concentration statistic of Getis and Ord (1992) for
-#' non-negative values: `G = sum_ij w_ij x_i x_j /` `sum_{i != j} x_i x_j`,
-#' its expectation `S0 / (n (n - 1))` and variance under randomisation, the
+#' non-negative values,
+#' \deqn{G = \frac{\sum_{i \ne j} w_{ij} x_i x_j}{\sum_{i \ne j} x_i x_j},
+#'   \qquad E(G) = \frac{S_0}{n (n - 1)},}{G = sum_(i != j) w_ij x_i x_j /
+#'   sum_(i != j) x_i x_j, E(G) = S0 / (n (n - 1)),}
+#' its expectation and variance under randomisation, the
 #' z statistic, its upper normal tail (high values near high values) and,
 #' with `nsim > 0`, a permutation p-value. Unlike Moran's I and Geary's C it
 #' tells high-value clusters from low-value ones.
@@ -106,8 +112,11 @@ gorg <- function(x, w, nsim = 0, seed = NULL) {
 #' Local Moran (LISA)
 #'
 #' Anselin's (1995) local indicator of spatial association for each unit:
-#' with `z = x - mean(x)` and `m2 = mean(z^2)`, `I_i = z_i / m2 sum_j w_ij
-#' z_j`, its expectation and variance under total randomisation, the
+#' with \eqn{z_i = x_i - \bar x}{z_i = x_i - xbar} and \eqn{m_2 = \sum_i
+#' z_i^2 / n}{m2 = mean(z^2)},
+#' \deqn{I_i = \frac{z_i}{m_2} \sum_j w_{ij} z_j,}{I_i = z_i / m2 sum_j
+#'   w_ij z_j,}
+#' its expectation and variance under total randomisation, the
 #' two-sided normal p-value, and a conditional permutation p-value: unit `i`
 #' keeps its value and its neighbours' values are drawn without replacement
 #' from the others, `nsim` times from `seed`. The quadrant tells
@@ -143,7 +152,21 @@ lmorn <- function(x, w, nsim = 0, seed = NULL) {
 #' expectation from the other `n - 1` values; `G*_i` (`star = TRUE`)
 #' includes the unit itself with weight 1 and uses all `n`. Large positive
 #' values mark concentrations of high values, large negative ones of low
-#' values. With `star = TRUE` the weights are best binary (`style = "raw"`).
+#' values. With \eqn{W_i = \sum_j w_{ij}}{W_i = sum_j w_ij} and \eqn{S_{1i}
+#' = \sum_j w_{ij}^2}{S1_i = sum_j w_ij^2},
+#' \deqn{G_i = \frac{\sum_{j} w_{ij} x_j - W_i \bar x_{(i)}}{s_{(i)}
+#'   \sqrt{\{(n - 1) S_{1i} - W_i^2\} / (n - 2)}}, \qquad G^*_i =
+#'   \frac{\sum_{j} w^*_{ij} x_j - W^*_i \bar x}{s \sqrt{(n S^*_{1i} -
+#'   W_i^{*2}) / (n - 1)}},}{G_i = (sum_j w_ij x_j - W_i xbar_(i)) /
+#'   (s_(i) sqrt(((n - 1) S1_i - W_i^2) / (n - 2))), G*_i = (sum_j w*_ij
+#'   x_j - W*_i xbar) / (s sqrt((n S1*_i - W*_i^2) / (n - 1))),}
+#' with \eqn{\bar x_{(i)}}{xbar_(i)} and \eqn{s_{(i)}}{s_(i)} the mean and
+#' standard deviation (divisor \eqn{n - 1}, their number) of the values
+#' other than \eqn{x_i}, \eqn{\bar x}{xbar} and \eqn{s} (divisor \eqn{n})
+#' those of all, and \eqn{w^*}{w*} the weights with \eqn{w^*_{ii} = 1}{w*_ii
+#' = 1} added. With `star = TRUE` the weights are best binary (`style =
+#' "raw"`). The z values are screens over many overlapping neighbourhoods,
+#' not independent tests: adjust them before calling a place a hot spot.
 #'
 #' @inheritParams gearc
 #' @param star `TRUE` for G*, `FALSE` for G.
@@ -169,8 +192,14 @@ locgi <- function(x, w, star = TRUE) {
 #'
 #' The mean direction of a set of directions, the mean resultant length
 #' `R` (from 0, directions spread evenly, to 1, all the same), the circular
-#' variance `1 - R` and the circular standard deviation
-#' `sqrt(-2 log R)` (Mardia and Jupp 2000). Directions are given as angles,
+#' variance `1 - R` and the circular standard deviation (Mardia and Jupp
+#' 2000): with weights \eqn{w_i} and angles \eqn{\theta_i}{theta_i},
+#' \deqn{\bar C = \frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S =
+#'   \frac{\sum w_i \sin\theta_i}{\sum w_i}, \quad \bar\theta =
+#'   \operatorname{atan2}(\bar S, \bar C), \quad R = \sqrt{\bar C^2 + \bar
+#'   S^2}, \quad \mathrm{sd} = \sqrt{-2 \log R}.}{C = sum w cos(theta) / sum
+#'   w, S = sum w sin(theta) / sum w, theta = atan2(S, C), R = sqrt(C^2 +
+#'   S^2), sd = sqrt(-2 log R).} Directions are given as angles,
 #' or as points seen from an origin (the directions of incidents from an
 #' offender's base, say). The mean direction of points depends on the
 #' origin chosen. That `R` lies in `[0, 1]` is proved in Lean: see
