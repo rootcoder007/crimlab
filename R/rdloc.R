@@ -16,27 +16,48 @@
 #' use the sharp design in space: crime counts by distance to a
 #' restriction border, a line on each side, within a window.
 #'
-#' The fit. With `r` the running variable less `cut` and `D = 1(r >= 0)`,
-#' weighted least squares of `y` on `1, D, r, D r` with weights `K(r /
-#' h)`; the coefficient of `D` is the jump, the difference of the two
+#' Use it when a rule assigns a treatment by a threshold in a measured
+#' score (a risk score, a distance, a date) and the question is whether
+#' the outcome jumps there. The estimate is local: it holds for units near
+#' the cutoff, and it is credible only when units cannot place themselves
+#' on one side of it (see [rddens()]).
+#'
+#' The fit. With \eqn{r_i} the running variable less `cut`,
+#' \eqn{D_i = 1(r_i \ge 0)}{D_i = 1(r_i >= 0)} and \eqn{h} the bandwidth,
+#' \deqn{(\hat\alpha, \hat\tau, \hat\beta, \hat\gamma) =
+#'   \arg\min \sum_i K(r_i / h) \, (y_i - \alpha - \tau D_i - \beta r_i -
+#'   \gamma D_i r_i)^2,}{(alpha, tau, beta, gamma) = argmin sum_i K(r_i /
+#'   h) (y_i - alpha - tau D_i - beta r_i - gamma D_i r_i)^2,}
+#' and the jump \eqn{\hat\tau}{tau} is the difference of the two
 #' local-linear intercepts. Fuzzy (`trt` given): two-stage least squares
 #' of `y` on the treatment, instrumented by `D`, with `1, r, D r` and the
 #' same weights, which is the ratio of the jumps in `y` and in the
-#' treatment. Kernels (`kern`, each on `[-1, 1]`): `"tri"` (the default,
-#' `1 - |u|`, the edge kernel Imbens and Kalyanaraman recommend, p. 941),
-#' `"uni"` (a constant: a plain window, as Carrillo et al.), `"epa"`
-#' (`3/4 (1 - u^2)`).
+#' treatment. Kernels (`kern`, each on \eqn{[-1, 1]}): `"tri"` (the
+#' default, \eqn{K(u) = 1 - |u|}, the edge kernel Imbens and Kalyanaraman
+#' recommend, p. 941), `"uni"` (a constant: a plain window, as Carrillo
+#' et al.), `"epa"` (\eqn{K(u) = \frac{3}{4}(1 - u^2)}{K(u) = 3/4 (1 -
+#' u^2)}).
 #'
 #' The bandwidth (`bw`): `"ik"` (the default), the algorithm of Imbens and
 #' Kalyanaraman (2012, section 4.2, steps 1-3, equations 11-17, p.
-#' 941-943) for the outcome: a pilot `h1 = 1.84 S_X N^(-1/5)` for the
-#' density and the variances at the cutoff, a cubic with a jump for the
-#' third derivative, local quadratics within `h2` for the second
-#' derivatives, the regularisation terms `2160 sigma^2 / (N2 h2^4)`, and
-#' `h = C_K ((sigma-^2 +` `sigma+^2) / (f (dm^2 + r+ +` `r-)))^(1/5) N^(-1/5)`
-#' with `C_K = (C2 / (4 C1))^(1/5)` from the kernel's moments (their Lemma
-#' 3.1; 3.4375 for the triangle, 2.70 for the uniform on `[-1, 1]`, which
-#' is their 5.40 for the uniform on `[-1/2, 1/2]`). For a fuzzy design it
+#' 941-943) for the outcome: a pilot
+#' \eqn{h_1 = 1.84 S_X N^{-1/5}}{h1 = 1.84 S_X N^(-1/5)} (\eqn{S_X} the
+#' standard deviation of the running variable, \eqn{N} the rows) for the
+#' density \eqn{f} and the variances \eqn{\sigma_-^2}{sigma-^2},
+#' \eqn{\sigma_+^2}{sigma+^2} at the cutoff, a cubic with a jump for the
+#' third derivative, local quadratics within \eqn{h_{2,\pm}}{h2} for the
+#' second derivatives \eqn{m_\pm''}{m''}, the regularisation terms
+#' \eqn{r_\pm = 2160 \sigma_\pm^2 / (N_{2,\pm} h_{2,\pm}^4)}{r+- = 2160
+#' sigma^2 / (N2 h2^4)} (\eqn{N_{2,\pm}}{N2} the rows within
+#' \eqn{h_{2,\pm}}{h2}), and
+#' \deqn{h = C_K \left(\frac{\sigma_-^2 + \sigma_+^2}{f \,
+#'   ((m_+'' - m_-'')^2 + r_+ + r_-)}\right)^{1/5} N^{-1/5}}{h = C_K
+#'   ((sigma-^2 + sigma+^2) / (f ((m+'' - m-'')^2 + r+ + r-)))^(1/5)
+#'   N^(-1/5)}
+#' with \eqn{C_K = (C_2 / (4 C_1))^{1/5}}{C_K = (C2 / (4 C1))^(1/5)} from
+#' the kernel's moments (their Lemma 3.1; 3.4375 for the triangle, 2.70
+#' for the uniform on `[-1, 1]`, which is their 5.40 for the uniform on
+#' `[-1/2, 1/2]`). For a fuzzy design it
 #' is the outcome's bandwidth, the simplification the paper offers (p.
 #' 946); its fuzzy formula (equation 24) is not built, as the paper does
 #' not say at which bandwidth its preliminary `tau` is estimated. `"user"`:
@@ -98,6 +119,10 @@
 #'   Pollution or crime: the effect of driving restrictions on criminal
 #'   activity. *Journal of Public Economics*, 164, 50-69.
 #'   \doi{10.1016/j.jpubeco.2018.05.007}
+#'
+#'   Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in
+#'   economics. *Journal of Economic Literature*, 48(2), 281-355.
+#'   \doi{10.1257/jel.48.2.281}
 #' @seealso [rddens()], [ivfe()]
 #' @examples
 #' set.seed(5)
@@ -193,19 +218,34 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #' local-linear smoothing of the bin heights on each side with the
 #' triangle kernel.
 #'
-#' The steps, as the paper states them. The bins: `g(R) = floor((R - c) / b) b`
-#' `+ b / 2 + c` (equation 2, p. 702), so no bin straddles the cutoff,
-#' on a grid of width `b` over the support, each height the share of the
-#' rows in the bin over `b`; the binsize `b` by default `2 s n^(-1/2)`
-#' with `s` the standard deviation of the running variable (p. 705, step
-#' 1). The bandwidth `h` by default: a quartic in the bin midpoints on
-#' each side, `3.348 (s2 (b - a) / sum` `f''(X_j)^2)^(1/5)` with `s2` the
-#' quartic's mean squared error and `b - a` the side's length, averaged
-#' over the two sides (p. 705, step 2; the paper calls it a guide for
-#' subjective choice and halves it to undersmooth in its simulations, p.
-#' 702-703). The estimate: `theta = ln f+ - ln f-` from the two local-linear
-#' intercepts, with the standard error `sqrt((1 / (n h)) (24 / 5) (1`
-#' `/ f+ + 1 / f-))` (equation 5); the test uses the normal.
+#' The steps, as the paper states them. The bins:
+#' \eqn{g(R) = \lfloor (R - c) / b \rfloor b + b / 2 + c}{g(R) = floor((R -
+#' c) / b) b + b / 2 + c} (equation 2, p. 702), with \eqn{c} the cutoff,
+#' so no bin straddles the cutoff, on a grid of width \eqn{b} over the
+#' support, each height the share of the rows in the bin over \eqn{b}; the
+#' binsize by default \eqn{b = 2 s n^{-1/2}}{b = 2 s n^(-1/2)} with
+#' \eqn{s} the standard deviation of the running variable and \eqn{n} the
+#' rows (p. 705, step 1). The bandwidth by default: a quartic in the bin
+#' midpoints on each side, and
+#' \deqn{h = 3.348 \left(\frac{\hat\sigma^2 (b_{\max} - b_{\min})}{\sum_j
+#'   \hat f''(X_j)^2}\right)^{1/5}}{h = 3.348 (s2 (b - a) / sum
+#'   f''(X_j)^2)^(1/5)}
+#' with \eqn{\hat\sigma^2}{s2} the quartic's mean squared error,
+#' \eqn{b_{\max} - b_{\min}}{b - a} the side's length and
+#' \eqn{\hat f''(X_j)}{f''(X_j)} the quartic's second derivative at bin
+#' midpoint \eqn{X_j}, averaged over the two sides (p. 705, step 2; the
+#' paper calls it a guide for subjective choice and halves it to
+#' undersmooth in its simulations, p. 702-703). The estimate and its
+#' standard error (equation 5), from the two local-linear intercepts
+#' \eqn{\hat f^+}{f+} and \eqn{\hat f^-}{f-}:
+#' \deqn{\hat\theta = \ln \hat f^+ - \ln \hat f^-, \qquad
+#'   \mathrm{se} = \sqrt{\frac{1}{n h} \, \frac{24}{5}
+#'   \left(\frac{1}{\hat f^+} + \frac{1}{\hat f^-}\right)};}{theta = ln f+ -
+#'   ln f-, se = sqrt((1 / (n h)) (24 / 5) (1 / f+ + 1 / f-));}
+#' the test uses the normal. A positive \eqn{\hat\theta}{theta} is more
+#' mass just above the cutoff than just below; a small p-value is
+#' evidence of sorting around the cutoff, not proof of manipulation, and a
+#' large one does not prove its absence.
 #'
 #' @param r The running variable (numbers).
 #' @param cut The cutoff.
