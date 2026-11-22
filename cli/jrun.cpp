@@ -1694,6 +1694,8 @@ const Ent ents[] = {
     {"canast", "x", vr::canast},
     {"svypci", "est se n df? method? level? trunc?", vr::svypci},
     {"svyqual", "cv n d? cvlo? cvhi? nmin? dmin?", vr::svyqual},
+    {"altz", "wc re ebit eq ta tl sales? model?", vr::altz},
+    {"benm", "rec sales cogs ca ppe ta dep sga debt ni cfo cut?", vr::benm},
     {"vodtst", "day night ref? shift?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
