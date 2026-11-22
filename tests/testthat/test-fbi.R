@@ -166,7 +166,7 @@ fbijson <- c(
 fbimock <- function(url, what, fn) {
   k <- sub(".*/webapp/assets/JSON/", "", url)
   if (k %in% names(fbijson)) {
-    return(crimlab:::.odjson(fbijson[[k]]))
+    return(.odjson(fbijson[[k]]))
   }
   stop("no network in tests: ", url)
 }
@@ -258,4 +258,211 @@ test_that("fbiblk() refuses what it cannot list", {
   expect_error(fbiblk(dir = c("a", "b")), "`dir` must be a folder")
   local_mocked_bindings(.srjson = function(url, what, fn) list(a = 1))
   expect_error(fbiblk(), "a list of files it cannot read")
+})
+
+# Answers of the interface, cut down from those it gave for Vermont.
+cdesum <- paste0(
+  '{"offenses": {"rates": {"Vermont Offenses": {"01-2022": 18.39,',
+  ' "02-2022": 16.42}}, "actuals": {"Vermont Offenses": {"01-2022": 119,',
+  ' "02-2022": null}}}, "tooltips": {"leftYAxisHeaders":',
+  ' {"yAxisHeaderRates": "Offenses per 100,000 people"},',
+  ' "Percent of Population Coverage": {"Vermont": {"01-2022": 100,',
+  ' "02-2022": 98.83}}}, "cde_properties": {"max_data_date":',
+  ' {"UCR": "11/2026"}}}'
+)
+cdepe <- paste0(
+  '{"rates": {"Law Enforcement Employees per 1,000 People": {"2021": 2.14,',
+  ' "2022": 2.23}}, "actuals": {"Male Officers": {"2021": 969,',
+  ' "2022": 957}}}'
+)
+cdeag <- paste0(
+  '{"ESSEX": [{"ori": "VT0050000", "counties": "ESSEX", "is_nibrs": true,',
+  ' "latitude": 44.565365, "agency_name": "Essex County Sheriff\'s Office",',
+  ' "nibrs_start_date": "2011-01-01"}], "ORANGE": [{"ori": "VT0090200",',
+  ' "counties": "ORANGE", "is_nibrs": false, "latitude": null,',
+  ' "agency_name": "Bradford Police Department",',
+  ' "nibrs_start_date": null}]}'
+)
+
+# Sets FBI_API_KEY (NA unsets it) and returns the value it had.
+keyset <- function(v) {
+  old <- Sys.getenv("FBI_API_KEY", unset = NA)
+  if (is.na(v)) Sys.unsetenv("FBI_API_KEY") else Sys.setenv(FBI_API_KEY = v)
+  old
+}
+
+# A stand-in for the download: records what it was given, writes body.
+cdemock <- function(body, seen) {
+  function(url, dest, key, wait) {
+    seen$url <- url
+    seen$key <- key
+    writeBin(charToRaw(body), dest)
+    0L
+  }
+}
+
+test_that("fbiget() builds the documented addresses", {
+  u <- function(...) .fbiurl(..., fn = "fbiget")
+  b <- "https://api.usa.gov/crime/fbi/cde/"
+  expect_identical(u("summarized", "vt", "V", 2022, 2023, "counts"),
+                   paste0(b, "summarized/state/VT/V?from=01-2022&to=12-2023"))
+  expect_identical(u("summarized", NULL, "HOM", 2020, 2020, "counts"),
+                   paste0(b, "summarized/national/HOM?from=01-2020&to=12-2020"))
+  expect_identical(
+    u("arrest", "VT0090200", NULL, 2022, 2022, "totals"),
+    paste0(b, "arrest/agency/VT0090200/all?type=totals&from=01-2022&to=12-2022")
+  )
+  expect_identical(
+    u("hate", "VT", "12", 2021, 2022, "counts"),
+    paste0(b, "hate-crime/state/VT/12?type=counts&from=01-2021&to=12-2022")
+  )
+  expect_identical(
+    u("nibrs", "VT", "13A", 2022, 2022, "counts"),
+    paste0(b, "nibrs/state/VT/13A?type=counts&from=01-2022&to=12-2022")
+  )
+  expect_identical(u("shr", NULL, NULL, 2022, 2022, "counts"),
+                   paste0(b, "shr/national?type=counts&from=01-2022&to=12-2022"))
+  expect_identical(
+    u("property", "VT", "BUR", 2022, 2022, "counts"),
+    paste0(b, "supplemental/state/VT/BUR?type=counts&from=01-2022&to=12-2022")
+  )
+  expect_identical(u("pe", NULL, NULL, 2021, 2022, "counts"),
+                   paste0(b, "pe?from=2021&to=2022"))
+  expect_identical(u("pe", "VT", NULL, 2021, 2022, "counts"),
+                   paste0(b, "pe/VT?from=2021&to=2022"))
+  expect_identical(u("pe", "vt0090200", NULL, 2021, 2022, "counts"),
+                   paste0(b, "pe/VT/VT0090200?from=2021&to=2022"))
+  expect_identical(u("agency", "VT", NULL, NULL, NULL, "counts"),
+                   paste0(b, "agency/byStateAbbr/VT"))
+})
+
+test_that("fbiget() sends the key in a header and keeps it out", {
+  seen <- new.env()
+  local_mocked_bindings(.fbidl = cdemock(cdesum, seen))
+  old <- keyset("abcDEF123456")
+  on.exit(keyset(old), add = TRUE)
+  r <- fbiget("summarized", "VT", "V", from = 2022)
+  expect_identical(seen$key, "abcDEF123456")
+  expect_false(grepl("abcDEF123456", seen$url, fixed = TRUE))
+  s <- attr(r, "source")
+  expect_named(s, c("url", "fetched"))
+  expect_identical(s[["url"]], seen$url)
+  expect_false(any(grepl("abcDEF", s, fixed = TRUE)))
+  expect_match(s[["fetched"]], "^[0-9]{4}-[0-9]{2}-[0-9]{2} .* UTC$")
+  # the argument wins over the environment
+  fbiget("summarized", "VT", "V", from = 2022, key = "other_key-1")
+  expect_identical(seen$key, "other_key-1")
+})
+
+test_that("fbiget() masks the key in every refusal", {
+  k <- "abcDEF123456"
+  old <- keyset(k)
+  on.exit(keyset(old), add = TRUE)
+  fail <- function(m) function(url, dest, key, wait) stop(m, key)
+  local_mocked_bindings(
+    .fbidl = fail("cannot open URL: HTTP status was '403 Forbidden' ")
+  )
+  e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
+                error = conditionMessage)
+  expect_match(e, "refused the key (403)", fixed = TRUE)
+  expect_false(grepl(k, e, fixed = TRUE))
+  local_mocked_bindings(.fbidl = fail("HTTP status was '400 Bad Request' "))
+  e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
+                error = conditionMessage)
+  expect_match(e, "refused the request (400)", fixed = TRUE)
+  expect_false(grepl(k, e, fixed = TRUE))
+  local_mocked_bindings(.fbidl = fail("Timeout was reached, key "))
+  e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
+                error = conditionMessage)
+  expect_match(e, "did not answer within 60 seconds")
+  local_mocked_bindings(.fbidl = fail("something odd, key "))
+  e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
+                error = conditionMessage)
+  expect_match(e, "<key>", fixed = TRUE)
+  expect_false(grepl(k, e, fixed = TRUE))
+  local_mocked_bindings(.fbidl = function(url, dest, key, wait) 1L)
+  expect_error(fbiget("summarized", "VT", "V", from = 2022),
+               "could not be downloaded")
+  local_mocked_bindings(.fbidl = cdemock("<html>", new.env()))
+  expect_error(fbiget("summarized", "VT", "V", from = 2022),
+               "answered with something that is not JSON")
+  expect_identical(.fbimask("a k b k", "k"), "a <key> b <key>")
+})
+
+test_that("fbiget() flattens the series of an answer", {
+  seen <- new.env()
+  local_mocked_bindings(.fbidl = cdemock(cdesum, seen))
+  old <- keyset("abc")
+  on.exit(keyset(old), add = TRUE)
+  r <- fbiget("summarized", "VT", "V", from = 2022)
+  expect_named(r, c("table", "series", "period", "year", "month", "value"))
+  expect_identical(
+    unique(r[["table"]]),
+    c("offenses/rates", "offenses/actuals",
+      "tooltips/Percent of Population Coverage")
+  )
+  expect_identical(r[["period"]][1:2], c("01-2022", "02-2022"))
+  expect_identical(r[["year"]][1:2], c(2022L, 2022L))
+  expect_identical(r[["month"]][1:2], c(1L, 2L))
+  expect_identical(r[["value"]], c(18.39, 16.42, 119, NA, 100, 98.83))
+  local_mocked_bindings(.fbidl = cdemock(cdepe, seen))
+  p <- fbiget("pe", "VT", from = 2021, to = 2022)
+  expect_identical(p[["series"]][[3L]], "Male Officers")
+  expect_identical(p[["year"]], c(2021L, 2022L, 2021L, 2022L))
+  expect_true(all(is.na(p[["month"]])))
+  local_mocked_bindings(.fbidl = cdemock("{}", seen))
+  e <- fbiget("shr", "VT", from = 2022)
+  expect_identical(nrow(e), 0L)
+  expect_named(e, c("table", "series", "period", "year", "month", "value"))
+})
+
+test_that("fbiget() gives the agencies of a state", {
+  seen <- new.env()
+  local_mocked_bindings(.fbidl = cdemock(cdeag, seen))
+  old <- keyset("abc")
+  on.exit(keyset(old), add = TRUE)
+  a <- fbiget("agency", "VT")
+  expect_identical(a[["ori"]], c("VT0050000", "VT0090200"))
+  expect_identical(a[["is_nibrs"]], c(TRUE, FALSE))
+  expect_identical(a[["latitude"]], c(44.565365, NA))
+  expect_identical(a[["nibrs_start_date"]], c("2011-01-01", NA))
+  expect_identical(a[["agency_name"]][[1L]], "Essex County Sheriff's Office")
+  local_mocked_bindings(.fbidl = cdemock("{}", seen))
+  expect_identical(nrow(fbiget("agency", "VT")), 0L)
+})
+
+test_that("fbiget() refuses what it cannot ask", {
+  old <- keyset("abc")
+  on.exit(keyset(old), add = TRUE)
+  expect_error(fbiget("crime"), "`what` must be one of")
+  expect_error(fbiget(type = "rates"), "`type` must be one of")
+  expect_error(fbiget("summarized", "Vermont", "V", 2022), "`place` must be")
+  expect_error(fbiget("summarized", c("VT", "NY"), "V", 2022),
+               "`place` must be")
+  expect_error(fbiget("agency"), "must be a state for what = \"agency\"")
+  expect_error(fbiget("agency", "VT0090200"), "must be a state")
+  expect_error(fbiget("nibrs", "VT", from = 2022),
+               "fbiget: `offense` is needed for what = \"nibrs\".",
+               fixed = TRUE)
+  expect_error(fbiget("shr", "VT", "V", 2022), "`offense` is not used")
+  expect_error(fbiget("summarized", "VT", "VIOLENT", 2022),
+               "`offense` must be one code")
+  expect_error(fbiget("summarized", "VT", c("V", "P"), 2022),
+               "`offense` must be one code")
+  expect_error(fbiget("summarized", "VT", "V"), "`from` is needed")
+  expect_error(fbiget("summarized", "VT", "V", 22), "`from` must be between")
+  expect_error(fbiget("summarized", "VT", "V", 2022.5), "whole number")
+  expect_error(fbiget("summarized", "VT", "V", 2023, 2022),
+               "`from` must not be after `to`")
+  expect_error(fbiget("summarized", "VT", "V", 2022, wait = 0),
+               "`wait` must be one positive number")
+  keyset("")
+  expect_error(fbiget("summarized", "VT", "V", 2022),
+               "no key: set the environment variable FBI_API_KEY")
+  e <- tryCatch(fbiget("summarized", "VT", "V", 2022, key = "a b\r\nX: 1"),
+                error = conditionMessage)
+  expect_match(e, "`key` must be letters, digits, - and _ only", fixed = TRUE)
+  expect_false(grepl("X: 1", e, fixed = TRUE))
+  expect_error(fbiget("summarized", "VT", "V", 2022, key = NA_character_),
+               "no key")
 })
