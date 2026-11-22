@@ -375,7 +375,7 @@ zgem <- function(y, x, z = NULL, par, prob, off = NULL, maxit = 500,
 #'   fitted `beta`, `sig`, `prob`, `post`, `ll` and `iter`.
 #' @references Magrini, A. (2022). Assessment of agricultural sustainability
 #'   in European Union countries: a group-based multivariate trajectory
-#'   approach. *AStA Advances in Statistical Analysis*, 106.
+#'   approach. *AStA Advances in Statistical Analysis*, 106(4), 673-703.
 #'   \doi{10.1007/s10182-022-00437-9}
 #' @examples
 #' set.seed(1)
