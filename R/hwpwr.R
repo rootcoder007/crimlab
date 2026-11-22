@@ -123,6 +123,11 @@
 #'   Microsoft. Energy Meter Interface; IOCTL_BATTERY_QUERY_STATUS.
 #'
 #'   CodeCarbon documentation: Accuracy.
+#'
+#'   Khan, K. N., Hirki, M., Niemi, T., Nurminen, J. K. and Ou, Z. (2018).
+#'   RAPL in action: experiences in using RAPL for power measurements.
+#'   *ACM Transactions on Modeling and Performance Evaluation of Computing
+#'   Systems*, 3(2), 1-26. \doi{10.1145/3177754}
 #' @examples
 #' r <- hwpwr(0.5)
 #' r[, c("kind", "name", "scope", "watts", "joules", "how")]
