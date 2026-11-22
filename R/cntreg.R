@@ -7,6 +7,15 @@
 #' counts of people, placements, days or deaths in the cells of a
 #' published table and counts per person or per area.
 #'
+#' With \eqn{y_i} the count, \eqn{g(i)} its group, \eqn{x_i} the
+#' adjustment columns and \eqn{E_i} the exposure (1 without `expo`),
+#' \deqn{\log E(y_i) = \log E_i + \beta_0 + \beta_{g(i)} + x_i^\top
+#'   \gamma,}{log E(y_i) = log E_i + b_0 + b_g(i) + x_i' gamma,}
+#' \eqn{\beta_{ref} = 0}{b_ref = 0}, and the IRR of group \eqn{g} is
+#' \eqn{\exp(\beta_g)}{exp(b_g)}: the ratio of its expected rate to the
+#' reference group's at the same adjustment values. An IRR of 1.5 is a
+#' rate half as high again; 0.8 is one fifth lower.
+#'
 #' The Poisson fit takes the steps of [stats::glm()] (iteratively
 #' reweighted least squares from `y + 0.1`, stopping when the relative
 #' change of the deviance is below 1e-8), and the negative binomial fit
@@ -17,16 +26,19 @@
 #' `NA`.
 #'
 #' With `clus`, each fit also gets cluster-robust (sandwich) standard
-#' errors, rows `"poiscl"` and `"nbcl"`: `(X'WX)^-1 (sum_g U_g U_g')`
-#' `(X'WX)^-1` over the clusters' scores `U_g`, times `G / (G - 1)` for `G`
-#' clusters when `cadj` (the default of `sandwich::vcovCL()`; `cadj =
+#' errors, rows `"poiscl"` and `"nbcl"`:
+#' \deqn{V = c\, (X^\top W X)^{-1} \Big(\sum_{h=1}^{G} U_h U_h^\top\Big)
+#'   (X^\top W X)^{-1}}{V = c (X'WX)^-1 (sum_h U_h U_h') (X'WX)^-1}
+#' over the clusters' scores \eqn{U_h}, with \eqn{c = G / (G - 1)} for
+#' \eqn{G} clusters when `cadj` (the default of `sandwich::vcovCL()`; `cadj =
 #' FALSE` gives the independence GEE variance of 'geepack'). With `gee =
 #' TRUE` the Poisson model is also fitted by generalised estimating
 #' equations with an exchangeable working correlation (row `"gee"`), as
 #' `geepack::geeglm(corstr =` `"exchangeable")` estimates it.
 #'
-#' Intervals are Wald intervals on the log scale, `exp(est +- z se)`, with
-#' `z` the normal quantile for `level`. `sep` flags a ratio whose group or
+#' Intervals are Wald intervals on the log scale, \eqn{\exp(\hat\beta \pm
+#' z\, \mathrm{se})}{exp(est +- z se)}, with \eqn{z} the normal quantile
+#' for `level`. `sep` flags a ratio whose group or
 #' reference has no counts at all: the estimate then runs off towards 0 or
 #' infinity and its interval means nothing.
 #'
@@ -34,6 +46,15 @@
 #' estimating equations are those of the Poisson pseudo-likelihood, and the
 #' log-likelihood uses `lgamma(y + 1)`, where [stats::glm()] reports an
 #' infinite AIC.
+#'
+#' A rate ratio between groups describes the counts; it is not by itself
+#' a measure of unequal treatment, which depends on what the exposure and
+#' the adjustment leave out.
+#'
+#' Errors: `y` not finite numbers from 0, or all 0; `grp` not one label
+#' per count, or one group only; `adj`, `expo` or `clus` not one value per
+#' count, `expo` not positive; `clus` with one cluster; `gee = TRUE`
+#' without `clus`; `ref` not a group; `level` not between 0 and 1.
 #'
 #' @param y The counts: finite numbers from 0, not all 0; or a `clpre` list
 #'   from [clprep()], whose elements fill the arguments by name (arguments
@@ -64,7 +85,8 @@
 #'   number of clusters (0 without `clus`); and `level`.
 #' @references
 #'   Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics
-#'   with S*, 4th ed. Springer. \doi{10.1007/978-0-387-21706-2}
+#'   with S*, 4th ed. New York: Springer.
+#'   \doi{10.1007/978-0-387-21706-2}
 #'
 #'   Liang, K.-Y. and Zeger, S. L. (1986). Longitudinal data analysis using
 #'   generalized linear models. *Biometrika*, 73(1), 13-22.
@@ -73,6 +95,8 @@
 #'   Cameron, A. C. and Miller, D. L. (2015). A practitioner's guide to
 #'   cluster-robust inference. *Journal of Human Resources*, 50(2),
 #'   317-372. \doi{10.3368/jhr.50.2.317}
+#' @seealso [cntmix()] for clusters as random effects, [didfe()] for
+#'   counts in a panel.
 #' @examples
 #' # placements by group in eight institutions over three years
 #' d <- data.frame(
