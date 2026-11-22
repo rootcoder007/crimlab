@@ -177,7 +177,7 @@ smlci <- function(
 #' difference and shows what it does.
 #'
 #' The delta adjustment of a pattern-mixture model (Rubin 1977; Little
-#' 1993; National Research Council 2010, ch. 5; Cro et al. 2020): the
+#' 1993; National Research Council 2010; Cro et al. 2020): the
 #' missing outcomes of an arm are taken to have the mean of its observed
 #' outcomes shifted by \eqn{\delta}; \eqn{\delta = 0} is missing at
 #' random. With \eqn{n} units, \eqn{r} of them observed, \eqn{\pi = r /
