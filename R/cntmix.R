@@ -14,7 +14,22 @@
 #' cluster's mode of the random intercept is found by Newton's method on
 #' its one-dimensional log-density, all clusters at once (`O(n)` per step,
 #' quadratic convergence); the Laplace approximation of the marginal
-#' log-likelihood is then a sum over clusters. The outer parameters are
+#' log-likelihood is then a sum over clusters,
+#' \deqn{\ell(\beta, \sigma, \theta) \approx \sum_j \Big[\sum_{i \in j} w_{ij}
+#'   \log f(y_{ij} \mid x_{ij}'\beta + \hat u_j) - \frac{\hat u_j^2}{2
+#'   \sigma^2} - \frac{1}{2} \log \sigma^2 - \frac{1}{2} \log(-h_j)\Big],}{
+#'   l = sum_j [sum_(i in j) w_ij log f(y_ij | x_ij'b + u_j) - u_j^2 / (2
+#'   sigma^2) - log(sigma^2) / 2 - log(-h_j) / 2],}
+#' with \eqn{\hat u_j}{u_j} the mode, \eqn{h_j} the second derivative of
+#' the cluster's log-density in \eqn{u_j} there (the \eqn{2\pi} of the
+#' normal density and of the Laplace approximation cancel), and \eqn{f}
+#' the Poisson or negative binomial probability. `irr` is
+#' \eqn{\exp(\hat\beta)}{exp(b)} with the interval \eqn{\exp(\hat\beta \pm
+#' z \, se)}{exp(b +- z se)}: the ratio of expected counts per unit of the
+#' covariate within a cluster (at \eqn{u_j} fixed). `sigma` measures how
+#' much clusters differ: \eqn{\exp(\sigma)}{exp(sigma)} is the factor by
+#' which a cluster one standard deviation above the average cluster
+#' multiplies the rate. The outer parameters are
 #' maximised by BFGS from the Poisson fit without random effects, and
 #' their standard errors are from the inverse of the numerically
 #' differentiated Hessian at the maximum.
@@ -61,6 +76,7 @@
 #'   M. (2017). glmmTMB balances speed and flexibility among packages for
 #'   zero-inflated generalized linear mixed modeling. *The R Journal*,
 #'   9(2), 378-400. \doi{10.32614/RJ-2017-066}
+#' @seealso [cntreg()] for counts without random effects, [cxvol()]
 #' @examples
 #' set.seed(2)
 #' g <- rep(1:12, each = 40)
