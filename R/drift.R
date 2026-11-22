@@ -38,8 +38,14 @@ print.drftm <- function(x, ...) {
 #' spread or a change in shape.
 #'
 #' The statistic is the largest vertical gap between the two empirical
-#' distribution functions, with the asymptotic two-sided p-value
-#' \eqn{2\sum_k (-1)^{k-1} e^{-2k^2t^2}}, \eqn{t = \sqrt{n_{\mathrm{eff}}}D},
+#' distribution functions,
+#' \deqn{D = \max_v |F_x(v) - F_y(v)|, \qquad p = 2 \sum_{k=1}^{\infty}
+#'   (-1)^{k-1} e^{-2k^2t^2}, \quad t = \sqrt{n_{eff}} \, D, \quad n_{eff} =
+#'   \frac{n_x n_y}{n_x + n_y},}{D = max_v |F_x(v) - F_y(v)|, p = 2 sum_k
+#'   (-1)^(k-1) exp(-2 k^2 t^2), t = sqrt(neff) D, neff = nx ny / (nx +
+#'   ny),}
+#' \eqn{F_x} and \eqn{F_y} the empirical distribution functions, the
+#' asymptotic two-sided p-value (Smirnov 1948),
 #' computed for \eqn{t < 1} by the theta-function form, which converges
 #' there. It is accurate for moderate samples and conservative for small
 #' ones; for an exact small-sample p-value use [stats::ks.test()]. Ties are
@@ -58,6 +64,10 @@ print.drftm <- function(x, ...) {
 #'   Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit.
 #'   *Journal of the American Statistical Association*, 46(253), 68-78.
 #'   \doi{10.1080/01621459.1951.10500769}
+#'
+#'   Smirnov, N. (1948). Table for estimating the goodness of fit of
+#'   empirical distributions. *The Annals of Mathematical Statistics*,
+#'   19(2), 279-281. \doi{10.1214/aoms/1177730256}
 #' @seealso [drftpsi()], [drftchisq()], [drfthomog()].
 #' @examples
 #' set.seed(1)
@@ -92,15 +102,21 @@ drftks <- function(x, y) {
 #' open ends. When the reference has fewer than three distinct quantiles,
 #' every distinct quantile is a cut point instead.
 #'
-#' The population stability index is \eqn{\sum_i (p_i - q_i)\log(p_i/q_i)}
+#' The population stability index is
+#' \deqn{PSI = \sum_i (p_i - q_i) \log\frac{p_i}{q_i}}{PSI = sum_i (p_i - q_i)
+#'   log(p_i / q_i)}
 #' over the reference shares \eqn{p_i} and the new shares \eqn{q_i}: the
 #' symmetrised Kullback-Leibler divergence. The conventional reading, from
 #' credit-risk monitoring where it originates, is below 0.1 stable, 0.1 to
 #' 0.25 worth a look, above 0.25 a material shift; these bands are
 #' heuristics with no calibrated null distribution, and on a few hundred
 #' rows binning noise alone can exceed 0.25. The Jensen-Shannon divergence
-#' \eqn{\tfrac12 KL(p\|m) + \tfrac12 KL(q\|m)}, \eqn{m = (p+q)/2}, is
-#' bounded by \eqn{\log 2} nats, so it compares across columns with
+#' \deqn{JS = \frac{1}{2} KL(p, m) + \frac{1}{2} KL(q, m), \qquad m =
+#'   \frac{p + q}{2}, \quad KL(p, m) = \sum_i p_i \log\frac{p_i}{m_i},}{
+#'   JS = KL(p, m) / 2 + KL(q, m) / 2, m = (p + q) / 2, KL(p, m) = sum_i p_i
+#'   log(p_i / m_i),}
+#' (Lin 1991) is bounded by \eqn{\log 2}{log 2} nats, so it compares across
+#' columns with
 #' different numbers of bins, and is finite when a bin is empty on one
 #' side. Empty bins are floored at `eps` for the index only.
 #'
@@ -111,12 +127,13 @@ drftks <- function(x, y) {
 #'   of the statistic: compare runs at one `eps`.
 #' @return A named numeric vector of class `drftpsi`: `psi` and `jsdiv`,
 #'   with the inputs in the attribute `lakner`.
-#' @references Wu D, Olson DL (2010). Enterprise risk management: coping
+#' @references
+#'   Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping
 #'   with model risk in a large bank. *Journal of the Operational Research
-#'   Society* 61(2), 179--190. \doi{10.1057/jors.2008.144}
+#'   Society*, 61(2), 179-190. \doi{10.1057/jors.2008.144}
 #'
-#' Lin J (1991). Divergence measures based on the Shannon entropy. *IEEE
-#'   Transactions on Information Theory* 37(1), 145--151.
+#'   Lin, J. (1991). Divergence measures based on the Shannon entropy.
+#'   *IEEE Transactions on Information Theory*, 37(1), 145-151.
 #'   \doi{10.1109/18.61115}
 #' @seealso [drftks()].
 #' @examples
@@ -149,7 +166,8 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #' Categories present in one argument and not the other are aligned by
 #' name, so a vanished category registers as a shortfall. With \eqn{O_j}
 #' the observed counts and \eqn{E_j = N e_j / \sum e} the reference scaled
-#' to the observed total, \deqn{X^2 = \sum_j \frac{(O_j - E_j)^2}{E_j}}
+#' to the observed total, \deqn{X^2 = \sum_j \frac{(O_j - E_j)^2}{E_j}}{X2 =
+#' sum_j (O_j - E_j)^2 / E_j}
 #' over the categories with \eqn{E_j > 0}, on \eqn{k - 1} degrees of
 #' freedom; the p-value is the upper tail, computed directly. A category
 #' that occurs but which the reference gives probability zero contradicts
@@ -165,6 +183,13 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #'   `p_value` and `logpvalue` (the log of the upper tail, which keeps its
 #'   information where `p_value` underflows), with the inputs in the
 #'   attribute `lakner`.
+#' @references
+#'   Pearson, K. (1900). On the criterion that a given system of
+#'   deviations from the probable in the case of a correlated system of
+#'   variables is such that it can be reasonably supposed to have arisen
+#'   from random sampling. *The London, Edinburgh, and Dublin
+#'   Philosophical Magazine and Journal of Science*, 50(302), 157-175.
+#'   \doi{10.1080/14786440009463897}
 #' @seealso [drfthomog()], [stats::chisq.test()].
 #' @examples
 #' ref <- c(a = 50, b = 30, c = 20)
@@ -202,9 +227,12 @@ drftchisq <- function(obs, expd) {
 #' the same distribution, by Pearson's chi-square on the 2-by-k table of
 #' their counts.
 #'
-#' With pooled shares \eqn{\hat\pi_j = (x_j + y_j)/(n_x + n_y)},
+#' With pooled shares \eqn{\hat\pi_j = (x_j + y_j)/(n_x + n_y)}{pi_j = (x_j +
+#' y_j) / (nx + ny)},
 #' \deqn{X^2 = \sum_j \frac{(x_j - n_x\hat\pi_j)^2}{n_x\hat\pi_j} +
-#' \frac{(y_j - n_y\hat\pi_j)^2}{n_y\hat\pi_j}} on \eqn{k - 1} degrees of
+#' \frac{(y_j - n_y\hat\pi_j)^2}{n_y\hat\pi_j}}{X2 = sum_j (x_j - nx
+#' pi_j)^2 / (nx pi_j) + (y_j - ny pi_j)^2 / (ny pi_j)} on \eqn{k - 1}
+#' degrees of
 #' freedom. Three branches, named in the attribute `method`:
 #' `"chi-square approximation"` when every expected count is at least 5;
 #' `"Monte Carlo permutation` `(small expected counts)"` otherwise, the
@@ -229,6 +257,13 @@ drftchisq <- function(obs, expd) {
 #' @return A named numeric vector of class `drfthomog`: `statistic`, `df`,
 #'   `p_value` and `logpvalue`, with the attribute `method` and the inputs
 #'   in the attribute `lakner`.
+#' @references
+#'   Pearson, K. (1900). On the criterion that a given system of
+#'   deviations from the probable in the case of a correlated system of
+#'   variables is such that it can be reasonably supposed to have arisen
+#'   from random sampling. *The London, Edinburgh, and Dublin
+#'   Philosophical Magazine and Journal of Science*, 50(302), 157-175.
+#'   \doi{10.1080/14786440009463897}
 #' @seealso [drftchisq()], [stats::chisq.test()].
 #' @examples
 #' set.seed(1)
