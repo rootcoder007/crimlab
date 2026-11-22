@@ -38,22 +38,44 @@
 #'
 #' @details
 #' \code{pgsig()}: Briggs (1973) fits of the Pasquill-Gifford dispersion
-#' coefficients by stability class A-F, rural
-#' \code{sigmay = a_y x (1 + 0.0001 x)^(-1/2)} (urban: 0.0004) and
-#' \code{sigmaz = a_z x (1 + b_z x)^(e_z)}.
-#' \code{briggs()}: buoyancy flux \code{F = g v_s d^2 (T_s - T_a) / (4 T_s)};
-#' final rise \code{21.425 F^(3/4) / u} with \code{x_f = 49 F^(5/8)} when
-#' \code{F < 55}, else \code{38.71 F^(3/5) / u} with \code{x_f = 119 F^(2/5)},
-#' for classes A-D; \code{2.6 (F / (u s))^(1/3)} with
-#' \code{s = g (dtheta/dz) / T_a} and \code{x_f = 2.0715 u / sqrt(s)} for E
-#' and F; transitional rise \code{1.6 F^(1/3) x^(2/3) / u} before \code{x_f}
-#' (EPA ISC3).
-#' \code{gplume()}:
-#' \code{Q / (2 pi u sigmay sigmaz) exp(-y^2 / (2 sigmay^2)) V},
-#' with \code{V} the vertical term with ground reflection and, under a
-#' mixing lid, \code{nimg} pairs of image terms.
-#' \code{gspuff()}: an instantaneous release with \code{sigma_x = sigmay}
-#' evaluated at the travel distance \code{u t}.
+#' coefficients by stability class A-F,
+#' \deqn{\sigma_y = a_y x (1 + c x)^{-1/2}, \qquad \sigma_z = a_z x (1 + b_z
+#'   x)^{e_z},}{sigmay = a_y x (1 + c x)^(-1/2), sigmaz = a_z x (1 + b_z
+#'   x)^(e_z),}
+#' \eqn{x} the downwind distance in metres, \eqn{c = 0.0001} rural and
+#' 0.0004 urban, and \eqn{(a_y, a_z, b_z, e_z)} Briggs's coefficients of
+#' the class (rural A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F:
+#' 0.04, 0.016, 0.0003, -1; urban D: 0.16, 0.14, 0.0003, -1/2).
+#' \code{briggs()}: with \eqn{v_s} the exit velocity, \eqn{d} the
+#' diameter, \eqn{T_s} and \eqn{T_a} the stack and air temperatures and
+#' \eqn{u} the wind speed, the buoyancy flux and the final rise are
+#' \deqn{F = \frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \qquad \Delta h =
+#'   \frac{21.425 F^{3/4}}{u} \ (F < 55), \quad \frac{38.71 F^{3/5}}{u} \ (F
+#'   \ge 55)}{F = g v_s d^2 (T_s - T_a) / (4 T_s), dh = 21.425 F^(3/4) / u
+#'   (F < 55), 38.71 F^(3/5) / u (F >= 55)}
+#' for classes A-D, reached at \eqn{x_f = 49 F^{5/8}}{x_f = 49 F^(5/8)} or
+#' \eqn{119 F^{2/5}}{119 F^(2/5)}; for E and F, with \eqn{s = g \,
+#' (d\theta/dz) / T_a}{s = g (dtheta/dz) / T_a},
+#' \deqn{\Delta h = 2.6 \Big(\frac{F}{u s}\Big)^{1/3}, \qquad x_f =
+#'   \frac{2.0715 \, u}{\sqrt{s}};}{dh = 2.6 (F / (u s))^(1/3), x_f = 2.0715
+#'   u / sqrt(s);}
+#' before \eqn{x_f} the rise is \eqn{\min(1.6 F^{1/3} x^{2/3} / u, \Delta
+#' h)}{min(1.6 F^(1/3) x^(2/3) / u, dh)} (Briggs 1975).
+#' \code{gplume()}: at a receptor \eqn{(x, y, z)} with \eqn{x > 0},
+#' \deqn{C = \frac{Q}{2 \pi u \sigma_y \sigma_z}
+#'   \exp\Big(-\frac{y^2}{2\sigma_y^2}\Big) V, \qquad V = \sum_{j=-J}^{J}
+#'   \Big[e^{-(z - h + 2 j L)^2 / (2\sigma_z^2)} + e^{-(z + h + 2 j L)^2 /
+#'   (2\sigma_z^2)}\Big],}{C = Q / (2 pi u sigmay sigmaz) exp(-y^2 / (2
+#'   sigmay^2)) V, V = sum_(j = -J..J) [exp(-(z - h + 2 j L)^2 / (2
+#'   sigmaz^2)) + exp(-(z + h + 2 j L)^2 / (2 sigmaz^2))],}
+#' the sigmas at \eqn{x}, \eqn{h} the effective height, \eqn{L} the
+#' `mixh` and \eqn{J} the `nimg` (\eqn{J = 0}, ground reflection only,
+#' without a lid) (Turner 1970).
+#' \code{gspuff()}: with the sigmas at the travel distance \eqn{u t} and
+#' \eqn{\sigma_x = \sigma_y}{sigma_x = sigmay},
+#' \deqn{C = \frac{M}{(2\pi)^{3/2} \sigma_y^2 \sigma_z} \exp\Big(-\frac{(x -
+#'   u t)^2 + y^2}{2 \sigma_y^2}\Big) V.}{C = M / ((2 pi)^(3/2) sigmay^2
+#'   sigmaz) exp(-((x - u t)^2 + y^2) / (2 sigmay^2)) V.}
 #' \code{advdif2d()}: explicit upwind advection, central diffusion, forward
 #' Euler, zero boundaries. The explicit scheme is stable when
 #' \code{|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1} (the von
@@ -65,7 +87,12 @@
 #' solution over the same physical time rather than a numerical explosion.
 #' The separate \code{cfl} and \code{difn} are reported for reference; each
 #' below 1 is necessary, not sufficient.
-#' \code{lagrprt()}: the random walk \code{x + u dt + sqrt(2 K dt) xi}
+#' \code{lagrprt()}: the random walk
+#' \deqn{x_{k+1} = x_k + u \, \Delta t + \sqrt{2 K_x \Delta t} \, \xi_k, \qquad
+#'   y_{k+1} = y_k + v \, \Delta t + \sqrt{2 K_y \Delta t} \, \eta_k}{
+#'   x_(k+1) = x_k + u dt + sqrt(2 K_x dt) xi_k, y_(k+1) = y_k + v dt + sqrt(2
+#' K_y
+#'   dt) eta_k}
 #' (Thomson 1987) with an optional counting grid. The standard normals
 #' \code{xi} of step \code{k} (from 0) come from the splitmix64 uniform
 #' stream (Steele, Lea and Flood 2014) seeded with
@@ -149,21 +176,43 @@
 #'   with a grid, \code{concentration} (an \code{nx} by \code{ny} matrix of
 #'   particle density per unit area, summing to the share of particles
 #'   inside the grid divided by the cell area).
-#' @references Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the
-#'   air: the contemporaneous relationship between air pollution and crime.
-#'   Journal of the Association of Environmental and Resource Economists
-#'   7(3), 555-585. \doi{10.1086/707127}. Herrnstadt, E., Heyes, A.,
-#'   Muehlegger, E. and Saberian, S. (2019). Air pollution as a cause of
-#'   violent crime. Working paper. Briggs, G. A. (1973). Diffusion
-#'   estimation for small
-#'   emissions. ATDL Contribution 79. Briggs, G. A. (1975). Plume rise
-#'   predictions. American Meteorological Society. Turner, D. B. (1970).
-#'   Workbook of Atmospheric Dispersion Estimates. EPA AP-26. Seinfeld, J.
-#'   H. and Pandis, S. N. (2016). Atmospheric Chemistry and Physics, 3rd ed.
+#' @references
+#'   Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the
+#'   contemporaneous relationship between air pollution and crime.
+#'   \emph{Journal of the Association of Environmental and Resource
+#'   Economists}, 7(3), 555-585. \doi{10.1086/707127}
+#'
+#'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
+#'   pollution as a cause of violent crime. Working paper. Published as
+#'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
+#'   pollution and criminal activity: microgeographic evidence from
+#'   Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
+#'   70-100. \doi{10.1257/app.20190091}
+#'
+#'   Briggs, G. A. (1973). \emph{Diffusion Estimation for Small Emissions}.
+#'   ATDL Contribution File No. 79. Oak Ridge, TN: Atmospheric Turbulence
+#'   and Diffusion Laboratory.
+#'
+#'   Briggs, G. A. (1975). Plume rise predictions. In D. A. Haugen (ed.),
+#'   \emph{Lectures on Air Pollution and Environmental Impact Analyses},
+#'   59-111. Boston: American Meteorological Society.
+#'
+#'   Turner, D. B. (1970). \emph{Workbook of Atmospheric Dispersion
+#'   Estimates}. Publication AP-26. Cincinnati: US Environmental Protection
+#'   Agency.
+#'
+#'   Seinfeld, J. H. and Pandis, S. N. (2016). \emph{Atmospheric Chemistry
+#'   and Physics: From Air Pollution to Climate Change}, 3rd ed. Hoboken:
+#'   Wiley.
+#'
 #'   Thomson, D. J. (1987). Criteria for the selection of stochastic models
-#'   of particle trajectories in turbulent flows. Journal of Fluid Mechanics
-#'   180, 529-556. Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast
-#'   splittable pseudorandom number generators. OOPSLA 2014, 453-472.
+#'   of particle trajectories in turbulent flows. \emph{Journal of Fluid
+#'   Mechanics}, 180, 529-556. \doi{10.1017/S0022112087001940}
+#'
+#'   Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable
+#'   pseudorandom number generators. \emph{Proceedings of the 2014 ACM
+#'   International Conference on Object Oriented Programming Systems
+#'   Languages and Applications (OOPSLA)}, 453-472.
 #'   \doi{10.1145/2660193.2660195}
 #' @examples
 #' # plume widths 1 km downwind: neutral, then very stable, urban
