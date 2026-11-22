@@ -42,9 +42,9 @@
 #' - mean_T(l)) / sd_T(l), gindex = sum_b sqrt(f_1b f_Tb), ess = (sum w)^2 /
 #' sum w^2,}
 #' with \eqn{s_{\mathcal{T}}}{sd_T} the standard deviation (divisor
-#' \eqn{N_T - 1}) in the target and \eqn{f_{1b}}{f_1b}, \eqn{f_{Tb}}{f_Tb} the shares
-#' of the trial and of the target whose scores fall in bin \eqn{b} of
-#' \eqn{B} equal-width bins over the range of all the scores. The
+#' \eqn{N_T - 1}) in the target and \eqn{f_{1b}}{f_1b}, \eqn{f_{Tb}}{f_Tb}
+#' the shares of the trial and of the target whose scores fall in bin
+#' \eqn{b} of \eqn{B} equal-width bins over the range of all the scores. The
 #' weighted trial mean of a covariate in `bal` is
 #' \eqn{\sum_i w_i x_{ij} / \sum_i w_i}{sum w x / sum w} over the trial.
 #'
