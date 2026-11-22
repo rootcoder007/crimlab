@@ -362,14 +362,29 @@ print.spsir <- function(x, ...) {
 #'   \quad \theta_i = \exp(x_i^\top \beta + u_{a(i)}), \quad G(t) = \exp(c
 #'   + \rho \log t),}{S_i(t) = exp(-theta_i (1 - exp(-G(t)))), theta_i =
 #'   exp(x_i' beta + u_a(i)), G(t) = exp(c + rho log t),}
-#' whose cure fraction is \eqn{e^{-\theta_i}}{exp(-theta_i)}. Both
-#' maximise the penalised log-likelihood \eqn{\ell(\beta, \rho, u) - \tau
-#' u^\top Q u / 2}{l(beta, rho, u) - tau u'Qu / 2}, with \eqn{Q}
-#' the Laplacian of the neighbour weights, by Newton-Raphson from 0 on the
-#' analytic gradient with a Hessian by central differences, the step halved
-#' while the objective falls, until a step is below `tol` (200 iterations
-#' at most). The standard errors come from the last Hessian; the first is
-#' that of the log shape.
+#' whose cure fraction is \eqn{e^{-\theta_i}}{exp(-theta_i)}. With
+#' \eqn{d_i} the event indicator and \eqn{\eta_i = x_i^\top \beta +
+#' u_{a(i)}}{eta_i = x_i' beta + u_a(i)}, the log-likelihoods are
+#' \deqn{\ell = \sum_i d_i \{\log\rho + (\rho - 1) \log t_i + \eta_i\} -
+#'   t_i^\rho e^{\eta_i}}{l = sum_i d_i (log rho + (rho - 1) log t_i +
+#'   eta_i) - t_i^rho exp(eta_i)}
+#' for `sfrail()` and
+#' \deqn{\ell = \sum_i d_i \{\eta_i + \log\rho + c + (\rho - 1) \log t_i -
+#'   G(t_i)\} - e^{\eta_i} \{1 - e^{-G(t_i)}\}}{l = sum_i d_i (eta_i + log
+#'   rho + c + (rho - 1) log t_i - G(t_i)) - exp(eta_i) (1 - exp(-G(t_i)))}
+#' for `sfcure()` (the log of the population density \eqn{\theta_i f(t)
+#' S_i(t)}{theta_i f(t) S_i(t)} for an event and of \eqn{S_i(t)} for a
+#' censored time, \eqn{f} the Weibull density of \eqn{1 - e^{-G}}{1 -
+#' exp(-G)}). There is no intercept: the area effects \eqn{u} hold the
+#' level. Both maximise the penalised log-likelihood \eqn{\ell(\beta, \rho,
+#' u) - \tau u^\top Q u / 2}{l(beta, rho, u) - tau u'Qu / 2}, with \eqn{Q
+#' = \mathrm{diag}(W \mathbf{1}) - W}{Q = diag(rowSums(W)) - W} the
+#' Laplacian of the neighbour weights \eqn{W}, over \eqn{(\log\rho, c,
+#' \beta, u)}{(log rho, c, beta, u)} (\eqn{c} for `sfcure()` only), by
+#' Newton-Raphson from 0 on the analytic gradient with a Hessian by central
+#' differences, the step halved while the objective falls, until a step is below
+#' `tol` (200 iterations at most). The standard errors come from the last
+#' Hessian; the first is that of the log shape.
 #'
 #' @param time The times: positive numbers.
 #' @param event The events: 1 (or `TRUE`) for a failure, 0 for a censored
