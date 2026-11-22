@@ -1,6 +1,9 @@
-# Small-sample intervals of a proportion, a count or a rate, and the
-# sensitivity of a mean to outcomes missing not at random. The command
-# line and the other languages compute the same in C++ (cli/jesta.inc).
+# Estimators of effects, counts and intervals: small-sample intervals of a
+# proportion, a count or a rate; the sensitivity of a mean to outcomes
+# missing not at random; weighting, augmented weighting and matching
+# estimators of a treatment effect from given scores; and negative
+# binomial regression. The command line and the other languages compute
+# the same in C++ (cli/jesta.inc).
 
 #' Small-sample intervals for a proportion, a count or a rate
 #'
@@ -297,7 +300,7 @@ mnarsn <- function(
   arm <- .ckmarg("arm", fn)
   g <- .esmy(y, d, fn)
   z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
-  if (!is.numeric(null) || length(null) != 1L || !is.finite(null)) {
+  if (!.esok(null)) {
     .ckstop(fn, "`null` must be one number")
   }
   if (is.null(delta)) {
@@ -322,23 +325,566 @@ mnarsn <- function(
   )
 }
 
+#' Horvitz-Thompson and Hajek weighting estimators side by side
+#'
+#' The inverse-probability-weighted means of the two arms and the effect
+#' of a 0/1 treatment, from propensity scores (or weights) the user
+#' supplies, by the two weighting estimators at once: Horvitz-Thompson,
+#' each weighted sum divided by the number of units, and Hajek, each
+#' divided by the sum of its weights, with standard errors from the
+#' influence function. [cbatt()] (`est = "ipw"`) gives the Hajek estimate
+#' only, fits the scores itself from covariates when `ps` is not given and
+#' gives a bootstrap standard error; prefer this function when the scores
+#' come from elsewhere (a model fitted once, a design), when the two
+#' estimators are to be compared, or when a closed-form standard error is
+#' wanted, and [cbatt()] when the scores are to be estimated with the
+#' effect.
+#'
+#' With \eqn{n} units, the treatment \eqn{d_i}, the outcome \eqn{y_i} and
+#' the score \eqn{e_i} kept within `trim` of 0 and 1, the weights are
+#' those of [cipw()], \eqn{w_i = 1 / e_i} for the treated and \eqn{1 / (1
+#' - e_i)} for the controls. For the average effect (`"ate"`), with
+#' \eqn{a_i = d_i w_i} for the treated arm and \eqn{(1 - d_i) w_i} for the
+#' controls, Horvitz-Thompson (Horvitz and Thompson 1952) is
+#' \eqn{\hat\mu = \sum a_i y_i / n} and Hajek (1971) \eqn{\hat\mu = \sum
+#' a_i y_i / \sum a_i}. For the effect on the treated (`"att"`), the
+#' treated mean is \eqn{\sum d_i y_i / n_1} and the controls are weighted
+#' by \eqn{e_i / (1 - e_i)}, the weight less 1: divided by \eqn{n_1}
+#' (Horvitz-Thompson) or by the sum of those weights (Hajek). The effect is
+#' the treated mean less the control mean.
+#'
+#' The standard errors are \eqn{\sqrt{\sum_i \phi_i^2} / n}, with the
+#' influence function \eqn{\phi_i = a_i y_i - \hat\mu} (Horvitz-Thompson)
+#' or \eqn{a_i (y_i - \hat\mu)} (Hajek), divided by the share treated for
+#' the effect on the treated, where Horvitz-Thompson's is \eqn{(a_i y_i -
+#' d_i \hat\mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's
+#' less the controls' (Lunceford and Davidian 2004). The scores are
+#' treated as known. For the average effect, scores estimated by a
+#' correct parametric model make the weighting estimators more precise
+#' than known ones would (Hirano, Imbens and Ridder 2003; Lunceford and
+#' Davidian 2004), so these errors are then conservative; for the effect
+#' on the treated there is no such guarantee. Intervals are normal.
+#'
+#' The estimate is that of a causal effect only if the scores hold every
+#' common cause of treatment and outcome; it is a weighted comparison,
+#' not a finding about any one person.
+#'
+#' Errors: `y` not finite numbers; `d` not 0 or 1, one per unit; fewer than
+#' two units in an arm; neither or both of `ps` and `w`; `ps` outside 0 to
+#' 1 or missing; `w` below 1; `trim` not one number in (0, 0.5); `tgt` not
+#' `"ate"` or `"att"`; `level` outside (0, 1).
+#'
+#' @param y The outcome: finite numbers, one per unit.
+#' @param d The treatment: 0 or 1 (or `FALSE`, `TRUE`), one per unit,
+#'   two units in each arm at least.
+#' @param ps The propensity score of each unit, from 0 to 1; or `NULL`
+#'   with `w`.
+#' @param w The inverse probability weights of the average effect, `1 /
+#'   e` for the treated and `1 / (1 - e)` for the controls (as [cipw()]
+#'   gives them), each at least 1; or `NULL` with `ps`. Used as they are,
+#'   without `trim`.
+#' @param tgt `"ate"` (the default), the average effect, or `"att"`, the
+#'   effect on the treated.
+#' @param trim The scores are kept within `trim` of 0 and 1 (as
+#'   [cipw()] does): one number in (0, 0.5).
+#' @param level The confidence level: one number strictly between 0 and
+#'   1.
+#' @return A data frame of six rows, `method` (`"ht"`, `"hajek"`) by
+#'   `term` (`"mu1"`, `"mu0"`, and `"ate"` or `"att"`): `est`, `se`, `lo`,
+#'   `hi`.
+#' @references
+#'   Horvitz, D. G. and Thompson, D. J. (1952). A generalization of
+#'   sampling without replacement from a finite universe. *Journal of the
+#'   American Statistical Association*, 47(260), 663-685.
+#'   \doi{10.1080/01621459.1952.10483446}
+#'
+#'   Hajek, J. (1971). Comment on a paper by D. Basu. In V. P. Godambe and
+#'   D. A. Sprott (eds.), *Foundations of Statistical Inference*. Holt,
+#'   Rinehart and Winston.
+#'
+#'   Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting
+#'   via the propensity score in estimation of causal treatment effects: a
+#'   comparative study. *Statistics in Medicine*, 23(19), 2937-2960.
+#'   \doi{10.1002/sim.1903}
+#'
+#'   Hirano, K., Imbens, G. W. and Ridder, G. (2003). Efficient estimation
+#'   of average treatment effects using the estimated propensity score.
+#'   *Econometrica*, 71(4), 1161-1189. \doi{10.1111/1468-0262.00442}
+#' @seealso [cbatt()] for the Hajek estimate with the scores fitted and a
+#'   bootstrap; [cipw()] for the weights; [aipwx()] for the augmented
+#'   estimator; [smdbal()] for the balance the weights give.
+#' @examples
+#' set.seed(3)
+#' n <- 400
+#' x <- rnorm(n)
+#' ps <- plogis(0.5 * x)
+#' d <- rbinom(n, 1, ps)
+#' y <- 1 + 2 * d + x + rnorm(n)
+#' hjkipw(y, d, ps)
+#' hjkipw(y, d, ps, tgt = "att")
+#' # the same from the weights
+#' hjkipw(y, d, w = cipw(d, ps))[1:3, ]
+#' try(hjkipw(y, d))
+#' @export
+hjkipw <- function(
+  y,
+  d,
+  ps = NULL,
+  w = NULL,
+  tgt = c("ate", "att"),
+  trim = 0.01,
+  level = 0.95
+) {
+  fn <- "hjkipw"
+  tgt <- .ckmarg("tgt", fn)
+  v <- .esyd(y, d, fn)
+  y <- v[["y"]]
+  d <- v[["d"]]
+  w <- .esw(ps, w, d, trim, fn)
+  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  n <- length(y)
+  att <- tgt == "att"
+  a1 <- if (att) d else d * w
+  a0 <- if (att) (1 - d) * (w - 1) else (1 - d) * w
+  b <- if (att) d else rep(1, n)
+  pd <- if (att) sum(d) / n else 1
+  den <- if (att) sum(d) else n
+  r <- lapply(c(FALSE, TRUE), function(hj) {
+    m1 <- .eshj(a1, b, y, pd, den, hj)
+    m0 <- .eshj(a0, b, y, pd, den, hj)
+    list(m1, m0, list(est = m1[["est"]] - m0[["est"]],
+                      phi = m1[["phi"]] - m0[["phi"]]))
+  })
+  r <- c(r[[1L]], r[[2L]])
+  est <- vapply(r, function(u) u[["est"]], 0)
+  se <- vapply(r, function(u) sqrt(sum(u[["phi"]]^2)) / n, 0)
+  data.frame(
+    method = rep(c("ht", "hajek"), each = 3L),
+    term = rep(c("mu1", "mu0", tgt), 2L),
+    est = est, se = se, lo = est - z * se, hi = est + z * se
+  )
+}
+
+#' Augmented inverse probability weighting without cross-fitting
+#'
+#' The doubly robust estimate of the average effect of a 0/1 treatment:
+#' the outcome models' predicted difference, corrected by the weighted
+#' residuals, consistent when either the propensity scores or the two
+#' outcome models are right (Robins, Rotnitzky and Zhao 1994; Bang and
+#' Robins 2005; Glynn and Quinn 2010). The scores and the predictions are
+#' the user's, or are fitted here on the whole sample from covariates
+#' `x`. [dmlx()] (`model = "aipw"`) computes the same score from
+#' nuisances learned out of fold (cross-fitting) by flexible learners;
+#' prefer [dmlx()] when the nuisances are learned by machine learning or
+#' with many covariates, where fitting and evaluating on the same units
+#' biases the estimate, and this function for parametric nuisances (a
+#' logistic and a linear model) or predictions that come from elsewhere.
+#'
+#' With \eqn{w_i} the weights of [cipw()] (the score kept within `trim`
+#' of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
+#' treatment and control:
+#' \deqn{\psi_{1i} = m_{1i} + d_i w_i (y_i - m_{1i}), \quad
+#'   \psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),}
+#' the arm means are the means of \eqn{\psi_1} and \eqn{\psi_0} and the
+#' effect the mean of \eqn{\psi_1 - \psi_0}, the score of [dmlx()] with
+#' `model = "aipw"`. Each standard error is the standard deviation of its
+#' \eqn{\psi} over \eqn{\sqrt n} (the influence function, with the
+#' \eqn{n - 1} divisor of the 'AIPW' package and of [dmlx()]); intervals
+#' are normal. The default `trim`, 0.025, is that of [dmlx()] for
+#' `"aipw"`.
+#'
+#' What is not given is fitted from `x`: the score by the logistic
+#' regression of `d` on `x` ([lgtreg()]); `m1` and `m0` by least squares
+#' of `y` on `x` among the treated and among the controls (`fam =
+#' "gaussian"`) or by logistic regression (`"binomial"`), predicted for
+#' every unit. The nuisances fitted are returned.
+#'
+#' The estimate is that of a causal effect only if `x` holds every common
+#' cause of treatment and outcome; it is an estimate, not a finding about
+#' any one person.
+#'
+#' Errors: `y` not finite numbers (not 0 or 1 for `"binomial"`); `d` not 0
+#' or 1, one per unit; fewer than two units in an arm; `ps` outside 0 to
+#' 1, `m1` or `m0` not finite, one per unit; `x` missing where a nuisance
+#' is to be fitted, or not numeric columns, one row per unit, or with
+#' columns that the others explain; a logistic fit that fails; `trim` not
+#' one number in (0, 0.5); `fam` not one of the two; `level` outside (0,
+#' 1).
+#'
+#' @inheritParams hjkipw
+#' @param ps `NULL` (fitted from `x`) or the propensity score of each
+#'   unit, from 0 to 1.
+#' @param m1,m0 `NULL` (fitted from `x`) or the predicted outcome of each
+#'   unit under treatment and under control.
+#' @param x `NULL`, or the covariates: a numeric vector, matrix or data
+#'   frame of numeric columns, one row per unit; needed for every nuisance
+#'   not given.
+#' @param fam The outcome models fitted from `x`: `"gaussian"` (least
+#'   squares) or `"binomial"` (logistic, for an outcome of 0 and 1).
+#' @param trim The scores are kept within `trim` of 0 and 1: one number in
+#'   (0, 0.5).
+#' @return A list: `tab`, a data frame with rows `mu1`, `mu0`, `ate`
+#'   (`term`, `est`, `se`, `lo`, `hi`); and `ps`, `m1`, `m0`, the
+#'   nuisances used (`ps` before trimming).
+#' @references
+#'   Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1994). Estimation of
+#'   regression coefficients when some regressors are not always
+#'   observed. *Journal of the American Statistical Association*, 89(427),
+#'   846-866. \doi{10.1080/01621459.1994.10476818}
+#'
+#'   Bang, H. and Robins, J. M. (2005). Doubly robust estimation in
+#'   missing data and causal inference models. *Biometrics*, 61(4),
+#'   962-973. \doi{10.1111/j.1541-0420.2005.00377.x}
+#'
+#'   Glynn, A. N. and Quinn, K. M. (2010). An introduction to the augmented
+#'   inverse propensity weighted estimator. *Political Analysis*, 18(1),
+#'   36-56. \doi{10.1093/pan/mpp036}
+#' @seealso [dmlx()] for the cross-fitted estimate; [hjkipw()] for
+#'   weighting alone; [rcttml()] for a randomised trial.
+#' @examples
+#' set.seed(4)
+#' n <- 500
+#' x <- cbind(age = rnorm(n), prior = rpois(n, 2))
+#' d <- rbinom(n, 1, plogis(0.4 * x[, 1]))
+#' y <- 1 + 1.5 * d + x[, 1] + 0.3 * x[, 2] + rnorm(n)
+#' aipwx(y, d, x = x)$tab
+#' # a binary outcome
+#' r <- rbinom(n, 1, plogis(-1 + 0.8 * d + 0.5 * x[, 1]))
+#' aipwx(r, d, x = x, fam = "binomial")$tab
+#' try(aipwx(y, d))
+#' @export
+aipwx <- function(
+  y,
+  d,
+  ps = NULL,
+  m1 = NULL,
+  m0 = NULL,
+  x = NULL,
+  fam = c("gaussian", "binomial"),
+  trim = 0.025,
+  level = 0.95
+) {
+  fn <- "aipwx"
+  fam <- .ckmarg("fam", fn)
+  v <- .esyd(y, d, fn)
+  y <- v[["y"]]
+  d <- v[["d"]]
+  if (fam == "binomial" && !all(y %in% c(0, 1))) {
+    .ckstop(fn, "`y` must be 0 or 1 for fam \"binomial\"")
+  }
+  .estrim(trim, fn)
+  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  need <- c(ps = is.null(ps), m1 = is.null(m1), m0 = is.null(m0))
+  xm <- if (any(need)) .esxm(x, length(y), fn, names(need)[need][[1L]])
+  ps <- if (need[[1L]]) .eslgp(xm, d, fn) else .esvec(ps, "ps", y, fn, TRUE)
+  m1 <- if (need[[2L]]) .esfit(xm, y, d == 1, fam, fn) else
+    .esvec(m1, "m1", y, fn)
+  m0 <- if (need[[3L]]) .esfit(xm, y, d == 0, fam, fn) else
+    .esvec(m0, "m0", y, fn)
+  # the score of dmlx(model = "aipw") (src/dml.cpp, score()): to call
+  # once dmlx() takes `pred` without `fold`
+  w <- cipw(d, ps, trim, 1 - trim)
+  p1 <- m1 + d * w * (y - m1)
+  p0 <- m0 + (1 - d) * w * (y - m0)
+  s <- list(p1, p0, p1 - p0)
+  est <- vapply(s, mean, 0)
+  se <- vapply(s, stats::sd, 0) / sqrt(length(y))
+  list(
+    tab = data.frame(
+      term = c("mu1", "mu0", "ate"),
+      est = est, se = se, lo = est - z * se, hi = est + z * se
+    ),
+    ps = ps, m1 = m1, m0 = m0
+  )
+}
+
+#' Propensity-score matching with replacement
+#'
+#' Each treated unit is matched to the `k` controls nearest to it on the
+#' logit of the propensity score, with replacement (a control may serve
+#' several treated units), within an optional caliper, and the effect on
+#' the treated is estimated with the standard error of Abadie and Imbens
+#' (2006), which accounts for the controls used more than once. [cbatt()]
+#' (`est = "psm"`) matches greedily without replacement on the score
+#' itself, and its standard error is that of independent matched sets;
+#' prefer this function when controls are few against the treated (each
+#' treated unit then gets its nearest controls whatever the order), and
+#' [cbatt()] when a control should stand for one treated unit only. Check
+#' the balance of the matched sample with [smdbal()] and the weights `w`.
+#'
+#' With \eqn{l_i} the logit of the score, the distance of a treated unit
+#' \eqn{i} from a control \eqn{j} is \eqn{|l_i - l_j|}; \eqn{i} takes the
+#' `k` nearest controls (ties by the lower row), only those within
+#' `calip` times the standard deviation of \eqn{l} over all units when
+#' `calip` is given. Austin (2011) recommends a caliper of 0.2 standard
+#' deviations of the logit (`calip = 0.2`); a treated unit with no control
+#' within it is dropped (Rosenbaum and Rubin 1983; Stuart 2010). With
+#' \eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)} their
+#' mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
+#' \sum_i (y_i - \hat y_i(0)) / N_1}.
+#'
+#' The variance is the estimator of Abadie and Imbens (2006) for the
+#' effect on the treated in the population,
+#' \deqn{\hat V = \frac{1}{N_1^2} \left[\sum_i (y_i - \hat y_i(0) -
+#'   \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}
+#' with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i} the weight of control
+#' \eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2} (with every
+#' \eqn{k_i = M}, \eqn{K_j^2 - K'_j = K_M(j)(K_M(j) - 1) / M^2}, their
+#' form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2} from the control
+#' \eqn{l} nearest to \eqn{j} (their estimator with one match). The scores
+#' are treated as known (Abadie and Imbens 2016 adjust for estimated
+#' ones; not done here), and their theory does not cover a caliper. The
+#' interval is normal.
+#'
+#' The estimate is that of a causal effect only if the scores hold every
+#' common cause of treatment and outcome; matching compares like with
+#' like on the score, nothing more.
+#'
+#' Errors: `d` not 0 or 1; fewer than one treated unit or two controls;
+#' `ps` not strictly between 0 and 1, one per unit; `y` not finite
+#' numbers, one per unit; `k` not a whole number from 1 to the number of
+#' controls; `calip` not one positive number; no treated unit matched;
+#' `level` outside (0, 1).
+#'
+#' @param d The treatment: 0 or 1 (or `FALSE`, `TRUE`), one per unit.
+#' @param ps The propensity score of each unit, strictly between 0 and 1.
+#' @param y `NULL` (the matching only) or the outcome: finite numbers, one
+#'   per unit.
+#' @param k The controls matched to each treated unit: a whole number from
+#'   1.
+#' @param calip `NULL` (no caliper) or the caliper in standard deviations
+#'   of the logit of the score: one positive number.
+#' @inheritParams hjkipw
+#' @return A list: `res`, one row (`est`, `se`, `lo`, `hi`, `n1` the
+#'   treated matched, `n0` the controls used, `nun` the treated left
+#'   unmatched; `est` to `hi` are `NA` without `y`); `pairs`, a data frame
+#'   of the matches (`treated` and `control`, rows of the input, and
+#'   `dist`, on the logit scale); `w`, the weight of each unit (1 for a
+#'   treated unit matched, \eqn{K_j} for a control, 0 otherwise); `keep`,
+#'   `w > 0`; and `width`, the caliper on the logit scale (`NA` without
+#'   `calip`).
+#' @references
+#'   Rosenbaum, P. R. and Rubin, D. B. (1983). The central role of the
+#'   propensity score in observational studies for causal effects.
+#'   *Biometrika*, 70(1), 41-55. \doi{10.1093/biomet/70.1.41}
+#'
+#'   Abadie, A. and Imbens, G. W. (2006). Large sample properties of
+#'   matching estimators for average treatment effects. *Econometrica*,
+#'   74(1), 235-267. \doi{10.1111/j.1468-0262.2006.00655.x}
+#'
+#'   Austin, P. C. (2011). Optimal caliper widths for propensity-score
+#'   matching when estimating differences in means and differences in
+#'   proportions in observational studies. *Pharmaceutical Statistics*,
+#'   10(2), 150-161. \doi{10.1002/pst.433}
+#'
+#'   Stuart, E. A. (2010). Matching methods for causal inference: a review
+#'   and a look forward. *Statistical Science*, 25(1), 1-21.
+#'   \doi{10.1214/09-STS313}
+#' @seealso [cbatt()] for greedy matching without replacement;
+#'   [smdbal()] for the balance of the matched sample; [cemtch()] for
+#'   coarsened exact matching.
+#' @examples
+#' set.seed(5)
+#' n <- 300
+#' x <- rnorm(n)
+#' ps <- plogis(-0.8 + 0.7 * x)
+#' d <- rbinom(n, 1, ps)
+#' y <- 2 * d + x + rnorm(n)
+#' m <- psmtch(d, ps, y, k = 2, calip = 0.2)
+#' m$res
+#' head(m$pairs)
+#' smdbal(data.frame(x = x), d, w = m$w)$tab
+#' try(psmtch(d, ps, y, k = 0))
+#' @export
+psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
+  fn <- "psmtch"
+  d <- .esd(d, NULL, fn)
+  if (sum(d) < 1 || sum(1 - d) < 2) {
+    .ckstop(fn, "`d` needs one treated unit and two controls at least")
+  }
+  ps <- .esvec(ps, "ps", d, fn, TRUE, open = TRUE)
+  if (!is.null(y)) y <- .esvec(y, "y", d, fn)
+  if (!.esok(k, 1, sum(1 - d), whole = TRUE)) {
+    .ckstop(fn, "`k` must be one whole number from 1 to the controls, %d",
+            as.integer(sum(1 - d)))
+  }
+  if (!is.null(calip) && !.esok(calip, 0, Inf, open = TRUE)) {
+    .ckstop(fn, "`calip` must be one positive number")
+  }
+  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  l <- log(ps / (1 - ps))
+  wd <- if (is.null(calip)) NA_real_ else calip * stats::sd(l)
+  p <- .espair(l, d, k, wd)
+  if (!nrow(p)) {
+    .ckstop(fn, "no treated unit has a control within the caliper")
+  }
+  k <- .esmw(p, length(d))
+  w <- k[["w"]]
+  r <- if (is.null(y)) c(NA_real_, NA_real_) else
+    .esai(p, k[["kk"]], l, y, d, k[["kq"]])
+  n1 <- sum(w[d == 1] > 0)
+  list(
+    res = data.frame(
+      est = r[[1L]], se = r[[2L]], lo = r[[1L]] - z * r[[2L]],
+      hi = r[[1L]] + z * r[[2L]], n1 = n1, n0 = sum(w[d == 0] > 0),
+      nun = sum(d) - n1
+    ),
+    pairs = p, w = w, keep = w > 0, width = wd
+  )
+}
+
+#' Negative binomial regression
+#'
+#' The NB2 regression of a count on covariates, with a log link and an
+#' optional exposure, by maximum likelihood: every coefficient with its
+#' standard error, z statistic and rate ratio, the dispersion with its
+#' standard error, the log-likelihood, and the likelihood-ratio test of
+#' the negative binomial against the Poisson model. Counts of offences by
+#' area or by person are nearly always overdispersed, the Poisson standard
+#' errors too small for them (Osgood 2000). [cntreg()] fits the same model
+#' for rate ratios between the groups of a table, with clusters and GEE,
+#' and needs a group; prefer this function for a regression on numeric
+#' covariates and the full table of coefficients, and [cntreg()] for rate
+#' ratios between groups and cluster-robust errors.
+#'
+#' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}, \eqn{E_i} the exposure,
+#' and the variance \eqn{\mu_i + \alpha \mu_i^2} (Cameron and Trivedi
+#' 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The log-likelihood is
+#' \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) - \log\Gamma(\theta) -
+#'   \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} + y_i
+#'   \log\frac{\mu_i}{\theta + \mu_i}.}
+#' The fit, the same in every language: the Poisson model by iteratively
+#' reweighted least squares from \eqn{\mu = y + 0.1}; then, from the
+#' moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2},
+#' alternate one reweighted least-squares step for \eqn{\beta} (weights
+#' \eqn{\mu / (1 + \alpha\mu)}) and one Newton step for \eqn{\log
+#' \alpha}, halved until the likelihood does not fall, until no
+#' coefficient moves by more than `tol` \eqn{(1 + |\beta|)} and
+#' \eqn{\log\alpha} by more than `tol`. The standard errors of
+#' \eqn{\beta} are those of the expected information, as
+#' `MASS::glm.nb()` reports them; that of \eqn{\theta} comes from the
+#' observed information.
+#'
+#' The likelihood ratio \eqn{LR = 2(\ell_{NB} - \ell_P)} tests
+#' \eqn{\alpha = 0}, a value on the boundary of the parameter space: its
+#' p-value is half the chi-square tail on 1 degree of freedom (Lawless
+#' 1987; Cameron and Trivedi 2013). When the Poisson score of \eqn{\alpha}
+#' at 0, \eqn{\sum((y - \mu)^2 - y)}, is not positive the data show no
+#' overdispersion: \eqn{\alpha} is 0, the fit is the Poisson one and the
+#' p-value 1.
+#'
+#' Rate ratios describe associations in the data; a count regression is
+#' not by itself a causal model.
+#'
+#' Errors: `y` not whole numbers from 0, or all 0; `x` not numeric columns
+#' with one row per count, or with columns that the others explain;
+#' `expo` not positive, one per count; `tol` not one positive number;
+#' `maxit` not a whole number from 1; `level` outside (0, 1); a fit that
+#' leaves the finite range.
+#'
+#' @param y The counts: whole numbers from 0, not all 0.
+#' @param x `NULL` (an intercept only) or the covariates: a numeric
+#'   vector, matrix or data frame of numeric columns, one row per count;
+#'   an intercept is always added.
+#' @param expo `NULL` or the exposure of each count (population,
+#'   person-years): positive numbers; its logarithm is the offset.
+#' @param tol The convergence threshold: one positive number.
+#' @param maxit The most steps of each stage: a whole number from 1.
+#' @inheritParams hjkipw
+#' @return A list: `coef`, a data frame with a row per term (`term`,
+#'   `est`, `se`, `z`, `p`, `irr` the rate ratio, `lo`, `hi` its
+#'   interval); `alpha` and `sealpha`; `theta` and `setheta`; `loglik`
+#'   and `llpois`, the log-likelihoods of the two models; `lr` and `plr`,
+#'   the test; `iter`, the steps taken; `conv`, `TRUE` when the fit met
+#'   `tol`; and `n`.
+#' @references
+#'   Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of
+#'   Count Data*, 2nd ed. Cambridge University Press.
+#'   ISBN 978-1-107-01416-9. \doi{10.1017/CBO9781139013567}
+#'
+#'   Hilbe, J. M. (2011). *Negative Binomial Regression*, 2nd ed.
+#'   Cambridge University Press. ISBN 978-0-521-19815-8.
+#'   \doi{10.1017/CBO9780511973420}
+#'
+#'   Lawless, J. F. (1987). Negative binomial and mixed Poisson
+#'   regression. *Canadian Journal of Statistics*, 15(3), 209-225.
+#'   \doi{10.2307/3314912}
+#'
+#'   Osgood, D. W. (2000). Poisson-based regression analysis of aggregate
+#'   crime rates. *Journal of Quantitative Criminology*, 16(1), 21-43.
+#'   \doi{10.1023/A:1007521427059}
+#' @seealso [cntreg()] for rate ratios between groups; [grprr()] for
+#'   rates of groups without a model.
+#' @examples
+#' # burglaries in 20 areas by deprivation and a policing scheme,
+#' # households in thousands as the exposure
+#' d <- data.frame(
+#'   n = c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3),
+#'   scheme = rep(c(0, 1), 10),
+#'   dep = c(2, 5, 1, 9, 3, 4, 12, 2, 1, 8, 7, 6, 3, 11, 5, 4, 9, 2, 13,
+#'           6) / 30,
+#'   hh = c(1.2, 0.8, 1, 1.5, 0.9, 1.1, 2, 0.7, 1, 1.3, 1.4, 0.9, 0.6, 1.8,
+#'          1, 0.8, 1.2, 0.5, 2.2, 1)
+#' )
+#' r <- nbreg(d$n, d[c("scheme", "dep")], expo = d$hh)
+#' r$coef
+#' c(theta = r$theta, lr = r$lr, p = r$plr)
+#' try(nbreg(c(0, 0, 0)))
+#' @export
+nbreg <- function(
+  y,
+  x = NULL,
+  expo = NULL,
+  level = 0.95,
+  tol = 1e-10,
+  maxit = 100
+) {
+  fn <- "nbreg"
+  y <- .esvec(y, "y", NULL, fn)
+  if (any(y < 0 | y != floor(y))) {
+    .ckstop(fn, "`y` must be whole numbers from 0")
+  }
+  if (!any(y > 0)) .ckstop(fn, "`y` has no events: every count is 0")
+  n <- length(y)
+  xm <- if (is.null(x)) matrix(0, n, 0L) else .esxm(x, n, fn, "x")
+  off <- if (is.null(expo)) rep(0, n) else log(.esexpo(expo, y, fn))
+  if (!.esok(tol, 0, Inf, open = TRUE)) {
+    .ckstop(fn, "`tol` must be one positive number")
+  }
+  if (!.esok(maxit, 1, Inf, whole = TRUE)) {
+    .ckstop(fn, "`maxit` must be one whole number from 1")
+  }
+  z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
+  f <- .esnb(y, cbind(1, xm), off, tol, maxit, fn)
+  cn <- colnames(xm)
+  if (is.null(cn)) cn <- if (ncol(xm)) paste0("x", seq_len(ncol(xm)))
+  .esnbo(f, c("(Intercept)", cn), z, n)
+}
+
 #' One level, checked; the level itself.
 #' @noRd
 .eslev <- function(level, fn) {
-  if (
-    !is.numeric(level) || length(level) != 1L || !is.finite(level) ||
-      level <= 0 || level >= 1
-  ) {
+  if (!.esok(level, 0, 1, open = TRUE)) {
     .ckstop(fn, "`level` must be one number in (0, 1)")
   }
   level
 }
 
+#' TRUE when v is one finite number from lo to hi (open: strictly between;
+#' whole: a whole number).
+#' @noRd
+.esok <- function(v, lo = -Inf, hi = Inf, open = FALSE, whole = FALSE) {
+  if (!is.numeric(v) || length(v) != 1L || !is.finite(v)) {
+    return(FALSE)
+  }
+  inr <- if (open) v > lo && v < hi else v >= lo && v <= hi
+  inr && (!whole || v == floor(v))
+}
+
 #' One positive number as `per`, or the refusal.
 #' @noRd
 .esper <- function(per, fn) {
-  if (!is.numeric(per) || length(per) != 1L || !is.finite(per) ||
-        per <= 0) {
+  if (!.esok(per, 0, Inf, open = TRUE)) {
     .ckstop(fn, "`per` must be one positive number")
   }
   invisible(per)
@@ -414,21 +960,27 @@ mnarsn <- function(
                                                   n - x + 0.5)), 1)
     ),
     list(
-      vapply(seq_along(x), function(i) .esbis(x[[i]], n[[i]], a, TRUE), 0),
-      vapply(seq_along(x), function(i) .esbis(x[[i]], n[[i]], a, FALSE), 0)
+      vapply(seq_along(x), function(i) .esend(x[[i]], n[[i]], a, TRUE), 0),
+      vapply(seq_along(x), function(i) .esend(x[[i]], n[[i]], a, FALSE), 0)
     )
   )
 }
 
-#' One end of the mid-p interval of x of n by bisection (low: the lower).
+#' One end of the mid-p interval of x of n (low: the lower).
 #' @noRd
-.esbis <- function(x, n, a, low) {
+.esend <- function(x, n, a, low) {
   if (is.na(x) || is.na(n)) {
     return(NA_real_)
   }
-  if ((low && x == 0) || (!low && x == n)) {
+  if (x == (if (low) 0 else n)) {
     return(if (low) 0 else 1)
   }
+  .esbis(x, n, a, low)
+}
+
+#' The bisection of .esend() on [0, 1], until the halves meet.
+#' @noRd
+.esbis <- function(x, n, a, low) {
   l <- 0
   h <- 1
   for (k in seq_len(200L)) {
@@ -436,15 +988,20 @@ mnarsn <- function(
     if (m <= l || m >= h) {
       break
     }
-    f <- if (low) {
-      0.5 * stats::dbinom(x, n, m) +
-        stats::pbinom(x, n, m, lower.tail = FALSE)
-    } else {
-      stats::pbinom(x - 1, n, m) + 0.5 * stats::dbinom(x, n, m)
-    }
-    if (low == (f < a / 2)) l <- m else h <- m
+    if (low == (.esmf(x, n, m, low) < a / 2)) l <- m else h <- m
   }
   (l + h) / 2
+}
+
+#' The mid-p tail at p: above x (low) or below it, with half the chance
+#' of x.
+#' @noRd
+.esmf <- function(x, n, p, low) {
+  if (low) {
+    return(0.5 * stats::dbinom(x, n, p) +
+             stats::pbinom(x, n, p, lower.tail = FALSE))
+  }
+  stats::pbinom(x - 1, n, p) + 0.5 * stats::dbinom(x, n, p)
 }
 
 #' The limits of a count by method: the lower, the upper.
@@ -482,12 +1039,7 @@ mnarsn <- function(
     }
     return(list(all = y))
   }
-  if (
-    !(is.numeric(d) || is.logical(d)) || length(d) != length(y) ||
-      anyNA(d) || !all(d %in% c(0, 1))
-  ) {
-    .ckstop(fn, "`d` must be 0 or 1 (or FALSE or TRUE), one per value of `y`")
-  }
+  d <- .esd(d, length(y), fn)
   g <- list(treated = y[d == 1], control = y[d == 0])
   if (any(vapply(g, function(v) sum(!is.na(v)), 0L) < 2L)) {
     .ckstop(fn, "each arm needs two observed values at least")
@@ -577,4 +1129,370 @@ mnarsn <- function(
     return(b[[1L]])
   }
   c(b[[1L]][[1L]] - b[[2L]][[2L]], b[[1L]][[2L]] - b[[2L]][[1L]])
+}
+
+#' Finite numbers, one per value of ref (any length from 1 when ref is
+#' NULL); prob: from 0 to 1 (open: strictly between).
+#' @noRd
+.esvec <- function(v, what, ref, fn, prob = FALSE, open = FALSE) {
+  n <- if (is.null(ref)) max(1L, length(v)) else length(ref)
+  if (!is.numeric(v) || length(v) != n || !all(is.finite(v))) {
+    .ckstop(fn, "`%s` must be finite numbers, one per unit", what)
+  }
+  v <- as.numeric(v)
+  if (prob) .esprob(v, what, fn, open)
+  v
+}
+
+#' Propensities from 0 to 1 (open: strictly between), or the refusal.
+#' @noRd
+.esprob <- function(v, what, fn, open) {
+  if (open && any(v <= 0 | v >= 1)) {
+    .ckstop(fn, "`%s` must be propensities strictly between 0 and 1", what)
+  }
+  if (any(v < 0 | v > 1)) {
+    .ckstop(fn, "`%s` must be propensities from 0 to 1", what)
+  }
+  invisible(v)
+}
+
+#' A 0/1 treatment, n of them (any number from 1 when n is NULL).
+#' @noRd
+.esd <- function(d, n, fn) {
+  n <- if (is.null(n)) max(1L, length(d)) else n
+  if (!(is.numeric(d) || is.logical(d)) || length(d) != n ||
+        !all(d %in% c(0, 1))) {
+    .ckstop(fn, "`d` must be 0 or 1 (or FALSE or TRUE), one per unit")
+  }
+  as.numeric(d)
+}
+
+#' The outcome and the treatment, two units in each arm at least.
+#' @noRd
+.esyd <- function(y, d, fn) {
+  y <- .esvec(y, "y", NULL, fn)
+  d <- .esd(d, length(y), fn)
+  if (sum(d) < 2 || sum(1 - d) < 2) {
+    .ckstop(fn, "each arm needs two units at least")
+  }
+  list(y = y, d = d)
+}
+
+#' One trim in (0, 0.5), or the refusal.
+#' @noRd
+.estrim <- function(trim, fn) {
+  if (!.esok(trim, 0, 0.5, open = TRUE)) {
+    .ckstop(fn, "`trim` must be one number in (0, 0.5)")
+  }
+  invisible(trim)
+}
+
+#' The inverse probability weights of hjkipw(): w as given, or cipw() of
+#' the scores kept within trim of 0 and 1.
+#' @noRd
+.esw <- function(ps, w, d, trim, fn) {
+  .estrim(trim, fn)
+  if (is.null(ps) == is.null(w)) {
+    .ckstop(fn, "give `ps` or `w`, one of the two")
+  }
+  if (!is.null(w)) {
+    w <- .esvec(w, "w", d, fn)
+    if (any(w < 1)) {
+      .ckstop(fn, "`w` must be inverse probability weights, from 1")
+    }
+    return(w)
+  }
+  cipw(d, .esvec(ps, "ps", d, fn, TRUE), trim, 1 - trim)
+}
+
+#' One weighted mean of hjkipw() and its influence function: a the
+#' weights of the arm, b the units its normaliser counts, pd the share
+#' they are, den their number; hj: Hajek, else Horvitz-Thompson.
+#' @noRd
+.eshj <- function(a, b, y, pd, den, hj) {
+  s <- sum(a * y)
+  if (hj) {
+    mu <- s / sum(a)
+    return(list(est = mu, phi = a * (y - mu) / pd))
+  }
+  mu <- s / den
+  list(est = mu, phi = (a * y - b * mu) / pd)
+}
+
+#' Covariates as a numeric matrix, n rows; NULL is refused, naming the
+#' nuisance that needs them.
+#' @noRd
+.esxm <- function(x, n, fn, what) {
+  if (is.null(x)) {
+    .ckstop(fn, "`x` is needed to fit `%s`", what)
+  }
+  m <- .esmat(x)
+  if (!is.matrix(m) || !is.numeric(m) || nrow(m) != n ||
+        !all(is.finite(m))) {
+    .ckstop(
+      fn, "`x` must be numeric columns of finite values, one row per unit"
+    )
+  }
+  storage.mode(m) <- "double"
+  m
+}
+
+#' A data frame of numeric columns or a vector as a matrix; anything
+#' else as it is.
+#' @noRd
+.esmat <- function(m) {
+  if (is.data.frame(m) && all(vapply(m, is.numeric, NA))) m <- as.matrix(m)
+  if (is.numeric(m) && is.null(dim(m))) m <- matrix(m, ncol = 1L)
+  m
+}
+
+#' b[1] + x b[-1], column by column.
+#' @noRd
+.eslin <- function(x, b, off = 0) {
+  eta <- off + b[[1L]]
+  for (j in seq_len(ncol(x))) {
+    eta <- eta + x[, j] * b[[j + 1L]]
+  }
+  eta
+}
+
+#' The propensity of aipwx(): lgtreg() of d on x, predicted.
+#' @noRd
+.eslgp <- function(x, d, fn) {
+  b <- .clas(fn, lgtreg(x, d))[["coef"]]
+  1 / (1 + exp(-.eslin(x, b)))
+}
+
+#' An outcome model of aipwx() fitted on the rows a, predicted for all:
+#' least squares or lgtreg().
+#' @noRd
+.esfit <- function(x, y, a, fam, fn) {
+  xa <- x[a, , drop = FALSE]
+  if (fam == "binomial") {
+    b <- .clas(fn, lgtreg(xa, y[a]))[["coef"]]
+    return(1 / (1 + exp(-.eslin(x, b))))
+  }
+  xx <- cbind(1, xa)
+  l <- .eschol(crossprod(xx))
+  if (is.null(l)) {
+    .ckstop(fn, "`x` has columns that the others explain (collinear)")
+  }
+  .eslin(x, .essol(l, crossprod(xx, y[a])))
+}
+
+#' The lower Cholesky factor of a, or NULL when a pivot is not above
+#' 1e-10 of its diagonal element (columns the others explain).
+#' @noRd
+.eschol <- function(a) {
+  p <- nrow(a)
+  l <- matrix(0, p, p)
+  for (j in seq_len(p)) {
+    h <- seq_len(j - 1L)
+    s <- a[j, j] - sum(l[j, h]^2)
+    if (!(s > 1e-10 * a[j, j])) {
+      return(NULL)
+    }
+    l[j, j] <- sqrt(s)
+    for (i in seq_len(p - j) + j) {
+      l[i, j] <- (a[i, j] - sum(l[i, h] * l[j, h])) / l[j, j]
+    }
+  }
+  l
+}
+
+#' The solution of (l l') x = b.
+#' @noRd
+.essol <- function(l, b) {
+  as.vector(backsolve(t(l), forwardsolve(l, b)))
+}
+
+#' The matches of psmtch(): each treated unit (in row order) and its k
+#' nearest controls on l within wd (NA: none), ties by the lower row.
+#' @noRd
+.espair <- function(l, d, k, wd) {
+  co <- which(d == 0)
+  r <- lapply(which(d == 1), function(i) {
+    dd <- abs(l[co] - l[[i]])
+    o <- order(dd)
+    if (!is.na(wd)) o <- o[dd[o] <= wd]
+    o <- o[seq_len(min(k, length(o)))]
+    list(rep(i, length(o)), co[o], dd[o])
+  })
+  data.frame(
+    treated = unlist(lapply(r, `[[`, 1L)),
+    control = unlist(lapply(r, `[[`, 2L)),
+    dist = as.numeric(unlist(lapply(r, `[[`, 3L)))
+  )
+}
+
+#' The weights of the matches p over n units: 1 for a treated unit
+#' matched, K = sum 1 / k_i for a control; kk the k_i of each pair; kq
+#' K^2 - K' of each unit.
+#' @noRd
+.esmw <- function(p, n) {
+  kk <- tabulate(p[["treated"]], n)[p[["treated"]]]
+  kw <- k2 <- numeric(n)
+  for (q in seq_along(kk)) {
+    j <- p[["control"]][[q]]
+    kw[[j]] <- kw[[j]] + 1 / kk[[q]]
+    k2[[j]] <- k2[[j]] + 1 / kk[[q]]^2
+  }
+  list(w = as.numeric(tabulate(p[["treated"]], n) > 0) + kw, kk = kk,
+       kq = kw^2 - k2)
+}
+
+#' The effect on the treated of the matches p and its Abadie-Imbens
+#' standard error; kk the matches of each pair's treated unit, kq the
+#' K^2 - K' of each unit.
+#' @noRd
+.esai <- function(p, kk, l, y, d, kq) {
+  tr <- unique(p[["treated"]])
+  yh <- vapply(tr, function(i) {
+    mean(y[p[["control"]][p[["treated"]] == i]])
+  }, 0)
+  dif <- y[tr] - yh
+  tau <- mean(dif)
+  co <- which(d == 0)
+  v <- sum((dif - tau)^2)
+  for (j in co[kq[co] > 0]) {
+    dd <- abs(l[co] - l[[j]])
+    dd[co == j] <- Inf
+    v <- v + kq[[j]] * (y[[j]] - y[[co[which.min(dd)]]])^2 / 2
+  }
+  c(tau, sqrt(v) / length(tr))
+}
+
+#' The exposures of nbreg(): positive, one per count.
+#' @noRd
+.esexpo <- function(e, y, fn) {
+  e <- .esvec(e, "expo", y, fn)
+  if (any(e <= 0)) .ckstop(fn, "`expo` must be positive numbers")
+  e
+}
+
+#' The NB2 log-likelihood at t = log(alpha).
+#' @noRd
+.esnbll <- function(t, y, mu) {
+  th <- exp(-t)
+  sum(lgamma(y + th) - lgamma(th) - lgamma(y + 1) +
+        th * log(th / (th + mu)) + y * log(mu / (th + mu)))
+}
+
+#' The first and second derivatives of the NB2 log-likelihood in t.
+#' @noRd
+.esnbg <- function(t, y, mu) {
+  th <- exp(-t)
+  g <- sum(digamma(y + th) - digamma(th) + log(th) + 1 - log(th + mu) -
+             (y + th) / (th + mu))
+  h <- sum(trigamma(y + th) - trigamma(th) + 1 / th - 2 / (th + mu) +
+             (y + th) / (th + mu)^2)
+  c(-th * g, th^2 * h + th * g)
+}
+
+#' One Newton step on t, halved until the likelihood does not fall.
+#' @noRd
+.esnbt <- function(t, y, mu) {
+  gh <- .esnbg(t, y, mu)
+  st <- if (gh[[2L]] < 0) -gh[[1L]] / gh[[2L]] else sign(gh[[1L]])
+  l0 <- .esnbll(t, y, mu)
+  for (j in seq_len(31L)) {
+    if (isTRUE(.esnbll(t + st, y, mu) >= l0)) break
+    st <- st / 2
+  }
+  t + st
+}
+
+#' One reweighted least-squares step of the log-linear model at mu, with
+#' the weights mu / (1 + a mu): the coefficients and the factor of X'WX.
+#' @noRd
+.esnbs <- function(x, y, off, mu, a, fn) {
+  wt <- mu / (1 + a * mu)
+  l <- .eschol(crossprod(x * wt, x))
+  if (is.null(l)) {
+    .ckstop(fn, "`x` has columns that the others explain (collinear)")
+  }
+  eta <- log(mu)
+  list(b = .essol(l, crossprod(x, wt * (eta - off + (y - mu) / mu))),
+       l = l)
+}
+
+#' The means of the coefficients b, or the refusal when not finite.
+#' @noRd
+.esnbm <- function(x, b, off, fn) {
+  mu <- exp(.eslin(x[, -1L, drop = FALSE], b, off))
+  if (!all(is.finite(mu)) || any(mu <= 0)) {
+    .ckstop(fn, "no fit: the estimates leave the finite range")
+  }
+  mu
+}
+
+#' Steps of .esnbs() at alpha a (a NULL: alpha by .esnbt() between them,
+#' from t) from mu, until they settle or maxit.
+#' @noRd
+.esnbi <- function(x, y, off, mu, t, tol, maxit, fn) {
+  b <- rep(NA_real_, ncol(x))
+  cv <- FALSE
+  it <- 0L
+  while (!cv && it < maxit) {
+    it <- it + 1L
+    s <- .esnbs(x, y, off, mu, if (is.null(t)) 0 else exp(t), fn)
+    mu <- .esnbm(x, s[["b"]], off, fn)
+    tn <- if (is.null(t)) NULL else .esnbt(t, y, mu)
+    cv <- all(abs(s[["b"]] - b) <= tol * (1 + abs(b))) &&
+      (is.null(t) || abs(tn - t) <= tol)
+    cv <- isTRUE(cv)
+    b <- s[["b"]]
+    t <- tn
+  }
+  list(b = b, mu = mu, t = t, it = it, cv = cv)
+}
+
+#' The result of nbreg() from the fit f, the term names and the quantile.
+#' @noRd
+.esnbo <- function(f, cn, z, n) {
+  b <- f[["b"]]
+  se <- f[["se"]]
+  lr <- max(0, 2 * (f[["ll"]] - f[["llp"]]))
+  c(
+    list(coef = data.frame(
+      term = cn, est = b, se = se, z = b / se,
+      p = 2 * stats::pnorm(-abs(b / se)), irr = exp(b),
+      lo = exp(b - z * se), hi = exp(b + z * se)
+    )),
+    f[c("alpha", "sealpha", "theta", "setheta")],
+    list(loglik = f[["ll"]], llpois = f[["llp"]], lr = lr,
+         plr = if (lr > 0) 0.5 * stats::pchisq(lr, 1, lower.tail = FALSE)
+         else 1,
+         iter = f[["iter"]], conv = f[["conv"]], n = n)
+  )
+}
+
+#' The NB2 fit of nbreg(): Poisson, then the NB stage from the moment
+#' estimate of alpha (none when the data show no overdispersion).
+#' @noRd
+.esnb <- function(y, x, off, tol, maxit, fn) {
+  f <- .esnbi(x, y, off, y + 0.1, NULL, tol, maxit, fn)
+  llp <- sum(y * log(f[["mu"]]) - f[["mu"]] - lgamma(y + 1))
+  s0 <- sum((y - f[["mu"]])^2 - y)
+  cv <- f[["cv"]]
+  it <- f[["it"]]
+  if (s0 > 0) {
+    g <- .esnbi(x, y, off, f[["mu"]], log(s0 / sum(f[["mu"]]^2)), tol,
+                maxit, fn)
+    f <- g
+    cv <- cv && g[["cv"]]
+    it <- it + g[["it"]]
+  }
+  a <- if (s0 > 0) exp(f[["t"]]) else 0
+  mu <- f[["mu"]]
+  l <- .eschol(crossprod(x * (mu / (1 + a * mu)), x))
+  se <- sqrt(diag(chol2inv(t(l))))
+  h <- if (s0 > 0) .esnbg(f[["t"]], y, mu)[[2L]] else NA_real_
+  st <- if (!is.na(h) && h < 0) 1 / sqrt(-h) else NA_real_
+  list(
+    b = f[["b"]], se = se, alpha = a, sealpha = a * st,
+    theta = 1 / a, setheta = st / a,
+    ll = if (s0 > 0) .esnbll(f[["t"]], y, mu) else llp, llp = llp,
+    iter = it, conv = cv
+  )
 }
