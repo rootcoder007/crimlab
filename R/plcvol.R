@@ -24,6 +24,15 @@
 #' Rows missing `id`, `ra` or `rb` are dropped. The work is one ordering
 #' of the rows, `O(n log n)` for `n` rows, then one pass.
 #'
+#' The count describes how records move a person between regions; a
+#' high value can come from transfers made for the person's safety, from
+#' bed capacity, or from how regions were coded, so it is a measure of
+#' the records, not of the person's conduct.
+#'
+#' Errors: `id` not one label per record, `ra` and `rb` of different
+#' lengths, no record with `id`, `ra` and `rb` all present, an unknown
+#' `ord`.
+#'
 #' @param ra,rb The region at the time of placement and the region of the
 #'   most recent placement of each record: labels (text, factors or
 #'   numbers), compared as text.
@@ -103,7 +112,11 @@ print.plcvol <- function(x, ...) {
 #' of the flags, `(1, 0, 0)` for a mental health alert alone, coded as the
 #' text `"100"`. Alert complexity is the number of distinct configurations
 #' the person-year's records span, and `cx`, complexity of two or more, is
-#' the treatment of Ruhela (2026, Appendix H).
+#' the treatment of Ruhela (2026, Appendix H). With \eqn{c_r} the
+#' configuration of record \eqn{r} and \eqn{K} the configurations counted
+#' (`keep`, or all), \deqn{\mathrm{ac} = \big|\{c_r : r = 1, \dots, R\}
+#' \cap K\big|, \quad \mathrm{cx} = 1(\mathrm{ac} \ge 2).}{ac = |{c_r :
+#' r = 1, ..., R} and K|, cx = 1(ac >= 2).}
 #'
 #' `cx = 1` holds exactly when two records are in different
 #' configurations: a record without alerts and one with a single alert
@@ -115,6 +128,13 @@ print.plcvol <- function(x, ...) {
 #' configurations allowed. `keep` restricts the count to the
 #' configurations given (the published analysis counts the six seen in
 #' the release and ignores any other). The work is `O(n log n)`.
+#' Records with `id` or any flag missing, or with a flag in none of the
+#' accepted forms, are dropped; `anyal` looks at every configuration,
+#' counted or not.
+#'
+#' Errors: `flags` not columns of one length, `id` not one label per
+#' record, no record with `id` and every flag present, `keep` not codes
+#' with one digit per flag.
 #'
 #' @param flags The alert flags of each record: a data frame, list or
 #'   matrix with one column per flag; each value 1 / 0, `TRUE` / `FALSE`
