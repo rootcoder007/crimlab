@@ -7,7 +7,7 @@
 #' they are not (Hernan and Robins 2020, ch. 8; see [colarr()]). A
 #' collider whose causes are not adjacent is unshielded, a v-structure:
 #' the v-structures and the skeleton of a graph are what the data can
-#' tell apart (Verma and Pearl 1991).
+#' tell apart (Verma and Pearl 1990).
 #'
 #' @details The graph is given by its edges, as the network functions take
 #'   them ([ntdeg()]): `from[k] -> to[k]`. Repeated edges count once. The
