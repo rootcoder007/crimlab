@@ -10,6 +10,22 @@
 #' Sander 2013), which makes the result independent of the order. These
 #' are the clusters of `dbscan::dbscan()`, numbered the same way.
 #'
+#' In symbols, with \eqn{N_\varepsilon(p) = \{q : d(p, q) \le
+#' \varepsilon\}}{N_eps(p) = {q : d(p, q) <= eps}} (the point itself
+#' included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{
+#' |N_eps(p)| >=} `minpts`. A cluster is a set of core points joined by
+#' chains of core points each within \eqn{\varepsilon}{eps} of the next,
+#' with (when `border = TRUE`) the non-core points within
+#' \eqn{\varepsilon}{eps} of one of them.
+#'
+#' A cluster is a region of dense points under the chosen `eps` and
+#' `minpts`; other values give other clusters. It is a description of
+#' where incidents bunch, not evidence that they are linked.
+#'
+#' Errors: coordinates not of the forms [cgstat()] accepts, or not finite;
+#' `eps` not one number above 0; `minpts` not a whole number from 1;
+#' `border` not `TRUE` or `FALSE`.
+#'
 #' @inheritParams cgstat
 #' @param eps The neighbourhood radius: positive, in the unit of the
 #'   coordinates (metres when `lonlat = TRUE`).
@@ -22,11 +38,13 @@
 #' @references Ester, M., Kriegel, H.-P., Sander, J. and Xu, X. (1996). A
 #'   density-based algorithm for discovering clusters in large spatial
 #'   databases with noise. *Proceedings of the Second International
-#'   Conference on Knowledge Discovery and Data Mining*, 226-231.
+#'   Conference on Knowledge Discovery and Data Mining*, 226-231. Menlo
+#'   Park, CA: AAAI Press.
 #'
 #'   Campello, R. J. G. B., Moulavi, D. and Sander, J. (2013). Density-based
 #'   clustering based on hierarchical density estimates. *Advances in
-#'   Knowledge Discovery and Data Mining*, 160-172.
+#'   Knowledge Discovery and Data Mining* (PAKDD 2013), Lecture Notes in
+#'   Computer Science 7819, 160-172.
 #'   \doi{10.1007/978-3-642-37456-2_14}
 #' @examples
 #' set.seed(1)
