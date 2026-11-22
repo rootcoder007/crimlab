@@ -23,7 +23,7 @@
 #' \deqn{C(t) = \frac{F D k_a}{V (k_a - k_e)} (e^{-k_e s} - e^{-k_a s}),}
 #' or \eqn{F D k_e s e^{-k_e s} / V} when \eqn{k_a = k_e}; after an
 #' intravenous bolus (`"iv"`) it is \eqn{D e^{-k_e s} / V} (Gibaldi and
-#' Perrier 1982, ch. 1; Rowland and Tozer 2011). Doses add
+#' Perrier 1982). Doses add
 #' (superposition). \eqn{V} is `vd` times the body weight, or the total
 #' volume of the table when it gives one. The area under the curve to
 #' infinity is \eqn{\sum F D / (V k_e)}. The peak is the highest
@@ -96,10 +96,6 @@
 #' @references
 #'   Gibaldi, M. and Perrier, D. (1982). *Pharmacokinetics*, 2nd ed.
 #'   Marcel Dekker. ISBN 0-8247-1042-8.
-#'
-#'   Rowland, M. and Tozer, T. N. (2011). *Clinical Pharmacokinetics and
-#'   Pharmacodynamics: Concepts and Applications*, 4th ed. Lippincott
-#'   Williams & Wilkins. ISBN 978-0-7817-5009-7.
 #'
 #'   Becker, A. M., Holze, F., Grandinetti, T., Klaiber, A., Toedtli,
 #'   V. E., Kolaczynska, K. E., Duthaler, U., Varghese, N., Eckert, A.,
