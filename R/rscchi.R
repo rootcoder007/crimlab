@@ -8,21 +8,37 @@
 #' makes the cell proportions vary more than simple random sampling, and
 #' the corrections divide it by the design effects.
 #'
-#' The cell proportions `p` are weighted; Pearson's `X^2` is computed on
-#' them scaled to the number of respondents `n`, `X^2 = n sum (p_ij - p_i.`
-#' `p_.j)^2 / (p_i. p_.j)`. Their covariance `V` comes by linearisation
-#' over the first-stage units within strata, as [svymx()] reads the design
-#' (Lumley 2004). The generalised design effects `deff` are the
-#' eigenvalues of `Delta = (C' D^-1 C / n)^-1` `(C' D^-1 V D^-1 C)`, `C` a
-#' basis of the interaction contrasts and `D` the diagonal of `p` (Rao and
-#' Scott 1984). The tests: `pearson`, `X^2` on `K = (r - 1)(c - 1)`
-#' degrees of freedom, wrong under the design; `rs1`, the first-order
-#' correction `X^2 / mean(deff)` on `K`; `rs2`, the second-order
-#' (Satterthwaite) correction `X^2 / (mean(deff) (1 + a^2))` on `K / (1 +
-#' a^2)`, `a` the coefficient of variation of the design effects; and `f`,
-#' `X^2 / sum(deff)` as an F on `d0 = K / (1 + a^2)` and `d0 nu`
-#' degrees of freedom, `nu` the first-stage units less the strata, the
-#' form Thomas and Rao (1987) found to hold its level best. They agree
+#' The cell proportions \eqn{p_{ij}} are weighted, with margins
+#' \eqn{p_{i\cdot}}{p_i.} and \eqn{p_{\cdot j}}{p_.j}; Pearson's statistic
+#' is computed on them scaled to the number of respondents \eqn{n},
+#' \deqn{X^2 = n \sum_{i,j} \frac{(p_{ij} - p_{i\cdot} p_{\cdot j})^2}{
+#'   p_{i\cdot} p_{\cdot j}}.}{X^2 = n sum_ij (p_ij - p_i. p_.j)^2 / (p_i.
+#'   p_.j).}
+#' Their covariance \eqn{V} comes by linearisation over the first-stage
+#' units within strata, as [svymx()] reads the design (Lumley 2004). The
+#' generalised design effects \eqn{\delta_1, \dots, \delta_K}{delta_1, ...,
+#' delta_K} (`deff`) are the eigenvalues of
+#' \deqn{\Delta = \left(C^\top D^{-1} C / n\right)^{-1}
+#'   \left(C^\top D^{-1} V D^{-1} C\right),}{Delta = (C' D^-1 C / n)^-1
+#'   (C' D^-1 V D^-1 C),}
+#' \eqn{C} a basis of the interaction contrasts and \eqn{D} the diagonal of
+#' \eqn{p} (Rao and Scott 1984), with \eqn{K = (r - 1)(c - 1)} for an
+#' \eqn{r \times c}{r x c} table. With \eqn{\bar\delta}{dbar} their mean
+#' (`dbar`) and
+#' \eqn{a^2 = \sum_k (\delta_k - \bar\delta)^2 / (K \bar\delta^2)}{a^2 =
+#' sum (delta_k - dbar)^2 / (K dbar^2)} their squared coefficient of
+#' variation (`a2`), the tests are: `pearson`, \eqn{X^2} on \eqn{K} degrees
+#' of freedom, wrong under the design; `rs1`, the first-order correction
+#' \eqn{X^2 / \bar\delta}{X^2 / dbar} on \eqn{K}; `rs2`, the second-order
+#' (Satterthwaite) correction \eqn{X^2 / (\bar\delta (1 + a^2))}{X^2 /
+#' (dbar (1 + a^2))} on \eqn{K / (1 + a^2)}; and `f`,
+#' \eqn{X^2 / \sum_k \delta_k}{X^2 / sum(deff)} as an F on
+#' \eqn{d_0 = K / (1 + a^2)}{d0 = K / (1 + a^2)} and \eqn{d_0 \nu}{d0 nu}
+#' degrees of freedom, \eqn{\nu}{nu} the first-stage units less the
+#' strata, the form Thomas and Rao (1987) found to hold its level best.
+#' A small p-value says the two variables are associated in the
+#' population the survey represents; it does not say how strongly (read
+#' `tab`) or why. They agree
 #' with `survey::svychisq()` (`"Chisq"` for `rs1`, `"F"` for `f`).
 #'
 #' @param x,y The two variables: labels (numbers, text or a factor), one
