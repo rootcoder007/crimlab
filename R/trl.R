@@ -553,6 +553,144 @@ blndix <- function(x, level = 0.95) {
              lo = est - z * se, hi = est + z * se, n = c(sum(n), n))
 }
 
+#' Covariate-adjusted effect of a randomised trial
+#'
+#' The average effect of a two-arm randomised trial adjusted for baseline
+#' covariates in closed form: Lin's regression with treatment-by-covariate
+#' interactions and HC2 standard errors, with the unadjusted difference in
+#' means beside it, and for a 0/1 outcome the risk difference by
+#' standardisation. [rcttml()] estimates the same effect by targeted
+#' maximum likelihood (an iterative fit, with the standard error of its
+#' influence curve), and [cbatt()] with `est = "gcomp"` gives Lin's point
+#' estimate with a bootstrap standard error: prefer `rctanc()` for the
+#' analysis that regulators describe (FDA 2023) with a standard error
+#' that needs no draws, [rcttml()] when the outcome model may be far from
+#' linear or the chance of treatment is to be estimated.
+#'
+#' Lin (2013) answers Freedman's (2008) critique of regression adjustment
+#' in experiments: with \eqn{x} centred at its mean over all participants,
+#' the least-squares fit of
+#' \deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}
+#' gives in \eqn{\hat\tau} an estimate of the average effect that is
+#' consistent, and never less precise asymptotically than the difference
+#' in means, whatever the true model; its standard error is the HC2
+#' sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
+#' \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}
+#' \eqn{a_i} the element of \eqn{(Z'Z)^{-1} z_i} for \eqn{\tau}. Without
+#' covariates it is Neyman's. The unadjusted row is the difference in
+#' means with Neyman's standard error
+#' \eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}.
+#'
+#' With `fam = "binomial"` a third row standardises a logistic model of
+#' \eqn{y} on \eqn{z} and \eqn{x} (fitted by [lgtreg()]): with
+#' \eqn{\hat m_1(x)} and \eqn{\hat m_0(x)} its predictions for every
+#' participant as treated and as control, the risk difference is
+#' \eqn{\hat\Delta = \frac{1}{n} \sum (\hat m_1(x_i) - \hat m_0(x_i))}
+#' (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao, Yi and Zhao 2023),
+#' and its standard error is \eqn{\sqrt{\sum \phi_i^2} / n} with the
+#' influence function
+#' \deqn{\phi_i = \frac{z_i}{\pi} (y_i - \hat m_1) + \hat m_1 -
+#'   \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,}
+#' \eqn{\pi = n_1 / n}. The rows of Lin and of the difference in means are
+#' then risk differences too. Intervals and p-values are normal.
+#'
+#' The adjustment is pre-specified in a trial, covariates measured before
+#' randomisation (ICH E9(R1) 2019 on the estimand; FDA 2023).
+#'
+#' Errors: `y` not finite numbers, or not 0 and 1 (both) for
+#' `"binomial"`; `tr` not 0 or 1, one per value of `y`; `x` not numeric
+#' covariates, one row per value of `y`, or collinear; an arm with fewer
+#' than the covariates plus two participants; the logistic model not
+#' fitted; `level` not strictly between 0 and 1.
+#'
+#' @param y The outcome: finite numbers (0 or 1 for `"binomial"`).
+#' @param tr The arm of each participant: 0 or 1 (or `FALSE`, `TRUE`).
+#' @param x `NULL` or the baseline covariates: a numeric vector, matrix or
+#'   data frame of numeric columns, one row per participant.
+#' @param fam `"gaussian"` or `"binomial"` (a 0/1 outcome).
+#' @param level The level of the intervals: one number strictly between 0
+#'   and 1.
+#' @return A list: `tab`, a data frame with rows `lin`, `unadj` (and
+#'   `gcomp` for `"binomial"`): `method`, `est`, `se`, `lo`, `hi` and `p`;
+#'   `n1`; `n0`; `fam`; and `level`.
+#' @references
+#'   Lin, W. (2013). Agnostic notes on regression adjustments to
+#'   experimental data: reexamining Freedman's critique. *The Annals of
+#'   Applied Statistics*, 7(1), 295-318. \doi{10.1214/12-AOAS583}
+#'
+#'   Freedman, D. A. (2008). On regression adjustments to experimental
+#'   data. *Advances in Applied Mathematics*, 40(2), 180-193.
+#'   \doi{10.1016/j.aam.2006.12.003}
+#'
+#'   MacKinnon, J. G. and White, H. (1985). Some
+#'   heteroskedasticity-consistent covariance matrix estimators with
+#'   improved finite sample properties. *Journal of Econometrics*, 29(3),
+#'   305-325. \doi{10.1016/0304-4076(85)90158-7}
+#'
+#'   Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate
+#'   adjustment for two-sample treatment comparisons in randomized
+#'   clinical trials: a principled yet flexible approach. *Statistics in
+#'   Medicine*, 27(23), 4658-4677. \doi{10.1002/sim.3113}
+#'
+#'   Ye, T., Shao, J., Yi, Y. and Zhao, Q. (2023). Toward better practice
+#'   of covariate adjustment in analyzing randomized clinical trials.
+#'   *Journal of the American Statistical Association*, 118(544),
+#'   2370-2382. \doi{10.1080/01621459.2022.2049278}
+#'
+#'   U.S. Food and Drug Administration (2023). *Adjusting for Covariates
+#'   in Randomized Clinical Trials for Drugs and Biological Products*.
+#'   Guidance for Industry, May 2023 (docket FDA-2019-D-0934).
+#'
+#'   International Council for Harmonisation (2019). *Addendum on
+#'   Estimands and Sensitivity Analysis in Clinical Trials to the
+#'   Guideline on Statistical Principles for Clinical Trials E9(R1)*.
+#'   Adopted 20 November 2019.
+#' @seealso [rcttml()] for targeted maximum likelihood; [cbatt()] for
+#'   g-computation with bootstrap errors; [blndix()] for blinding.
+#' @examples
+#' set.seed(1)
+#' x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
+#' tr <- rep(0:1, 60)
+#' y <- 5 + 2 * tr + 0.1 * x[, 1] - 0.5 * x[, 2] + rnorm(120)
+#' rctanc(y, tr, x)$tab
+#' yb <- rbinom(120, 1, plogis(-1 + tr + 0.3 * x[, 2]))
+#' rctanc(yb, tr, x, fam = "binomial")$tab
+#' try(rctanc(y, tr, cbind(x, x[, 1])))
+#' @export
+rctanc <- function(
+  y,
+  tr,
+  x = NULL,
+  fam = c("gaussian", "binomial"),
+  level = 0.95
+) {
+  f <- "rctanc"
+  y <- .cknum(y, "y", f, scalar = FALSE)
+  n <- length(y)
+  tr <- .trl01(tr, n, "y", f)
+  x <- .trlx(x, n, f)
+  fam <- .ckmarg("fam", f)
+  level <- .xpopen(level, "level", f)
+  n1 <- sum(tr)
+  if (min(n1, n - n1) < ncol(x) + 2) {
+    .ckstop(f, paste("each arm needs at least %d participants (the",
+                     "covariates plus two)"), ncol(x) + 2L)
+  }
+  if (fam == "binomial" && !(all(y %in% c(0, 1)) && length(unique(y)) == 2L)) {
+    .ckstop(f, "with `fam = \"binomial\"`, `y` must be 0 or 1, both present")
+  }
+  r <- rbind(.trllin(y, tr, x, f), .trlney(y, tr))
+  if (fam == "binomial") {
+    r <- rbind(r, .trlgc(y, tr, x, f))
+  }
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  tab <- data.frame(method = c("lin", "unadj", "gcomp")[seq_len(nrow(r))],
+                    est = r[, 1L], se = r[, 2L], lo = r[, 1L] - z * r[, 2L],
+                    hi = r[, 1L] + z * r[, 2L],
+                    p = 2 * stats::pnorm(-abs(r[, 1L] / r[, 2L])))
+  list(tab = tab, n1 = n1, n0 = n - n1, fam = fam, level = level)
+}
+
 # 0 or 1 (or FALSE, TRUE) treatments, n of them, as doubles.
 .trl01 <- function(tr, n, what, f) {
   ok <- (is.numeric(tr) || is.logical(tr)) && length(tr) == n &&
@@ -1059,4 +1197,85 @@ blndix <- function(x, level = 0.95) {
   pc <- r[[a]] / n
   pw <- r[[3L - a]] / n
   c(pc - pw, sqrt((pc * (1 - pc) + pw * (1 - pw) + 2 * pc * pw) / n))
+}
+
+# Covariates as a numeric n x p matrix (n x 0 for NULL).
+.trlx <- function(x, n, f) {
+  if (is.null(x)) {
+    return(matrix(0, n, 0L))
+  }
+  if (is.data.frame(x) || is.list(x)) {
+    ok <- all(vapply(x, function(v) is.numeric(v) && !is.factor(v), TRUE))
+    x <- if (ok && length(x)) do.call(cbind, lapply(x, as.numeric))
+  }
+  ok <- is.numeric(x) && length(x) > 0L && all(is.finite(x)) &&
+    (if (is.matrix(x)) nrow(x) else length(x)) == n
+  if (!ok) {
+    .ckstop(f, paste("`x` must be NULL or finite numeric covariates (a",
+                     "vector, matrix or data frame), one row per value of",
+                     "`y`"))
+  }
+  matrix(as.numeric(x), n)
+}
+
+# The inverse of the symmetric matrix a by Cholesky's factor; collinear
+# columns (a pivot below 1e-10 of its diagonal) are refused.
+.trlchi <- function(a, f) {
+  q <- nrow(a)
+  l <- matrix(0, q, q)
+  for (j in seq_len(q)) {
+    h <- seq_len(j - 1L)
+    s <- a[j, j] - sum(l[j, h]^2)
+    if (!(s > 1e-10 * a[j, j])) {
+      .ckstop(f, "the covariates are collinear, over both arms or within one")
+    }
+    l[j, j] <- sqrt(s)
+    for (i in seq_len(q)[-seq_len(j)]) {
+      l[i, j] <- (a[i, j] - sum(l[i, h] * l[j, h])) / l[j, j]
+    }
+  }
+  chol2inv(t(l))
+}
+
+# Lin's interacted regression: the effect and its HC2 standard error.
+.trllin <- function(y, tr, x, f) {
+  n <- length(y)
+  xc <- x - rep(colSums(x) / n, each = n)
+  z <- cbind(1, tr, xc, tr * xc)
+  g <- .trlchi(crossprod(z), f)
+  b <- g %*% crossprod(z, y)
+  e <- drop(y - z %*% b)
+  a <- z %*% g
+  h <- rowSums(a * z)
+  se <- if (any(h > 1 - 1e-10)) NA_real_ else {
+    sqrt(sum(a[, 2L]^2 * e^2 / (1 - h)))
+  }
+  c(b[[2L]], se)
+}
+
+# The difference in means with Neyman's standard error.
+.trlney <- function(y, tr) {
+  a <- y[tr == 1]
+  b <- y[tr == 0]
+  c(sum(a) / length(a) - sum(b) / length(b),
+    sqrt(stats::var(a) / length(a) + stats::var(b) / length(b)))
+}
+
+# The risk difference standardised over a logistic model, with the
+# standard error of its influence function.
+.trlgc <- function(y, tr, x, f) {
+  fit <- tryCatch(lgtreg(cbind(tr, x), y), error = function(e) NULL)
+  if (is.null(fit)) {
+    .ckstop(f, paste("the logistic model cannot be fitted: collinear",
+                     "covariates, or outcomes they separate"))
+  }
+  cf <- unname(fit$coef)
+  n <- length(y)
+  e0 <- cf[[1L]] + drop(x %*% cf[-(1:2)])
+  m0 <- 1 / (1 + exp(-e0))
+  m1 <- 1 / (1 + exp(-(e0 + cf[[2L]])))
+  d <- sum(m1) / n - sum(m0) / n
+  p1 <- sum(tr) / n
+  phi <- tr / p1 * (y - m1) + m1 - (1 - tr) / (1 - p1) * (y - m0) - m0 - d
+  c(d, sqrt(sum(phi^2)) / n)
 }

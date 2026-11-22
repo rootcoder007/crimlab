@@ -475,3 +475,102 @@ test_that("blndix() refuses what is not a table of counts", {
                "blndix: `level` must be one number strictly between 0 and 1.",
                fixed = TRUE)
 })
+
+rcdat <- function() {
+  set.seed(1)
+  x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
+  tr <- rep(0:1, 60)
+  list(x = x, tr = tr,
+       y = 5 + 2 * tr + 0.1 * x[, 1] - 0.5 * x[, 2] + rnorm(120),
+       yb = rbinom(120, 1, plogis(-1 + tr + 0.3 * x[, 2])))
+}
+
+test_that("rctanc() gives Lin's estimate with the HC2 standard error", {
+  d <- rcdat()
+  r <- rctanc(d$y, d$tr, d$x)
+  expect_named(r, c("tab", "n1", "n0", "fam", "level"))
+  expect_identical(r$tab$method, c("lin", "unadj"))
+  xc <- scale(d$x, scale = FALSE)
+  m <- stats::lm(d$y ~ d$tr * xc)
+  expect_equal(r$tab$est[[1L]], unname(stats::coef(m)[[2L]]),
+               tolerance = 1e-10)
+  # HC2 by hand from lm()'s hat values and model matrix
+  z <- stats::model.matrix(m)
+  a <- z %*% solve(crossprod(z))
+  v <- sum(a[, 2L]^2 * stats::residuals(m)^2 / (1 - stats::hatvalues(m)))
+  expect_equal(r$tab$se[[1L]], sqrt(v), tolerance = 1e-10)
+  skip_if_not_installed("sandwich")
+  # sandwich 3.1-2
+  expect_equal(r$tab$se[[1L]],
+               sqrt(sandwich::vcovHC(m, type = "HC2")[2L, 2L]),
+               tolerance = 1e-10)
+})
+
+test_that("rctanc() without covariates is Neyman's difference in means", {
+  d <- rcdat()
+  r <- rctanc(d$y, d$tr == 1)
+  a <- d$y[d$tr == 1]
+  b <- d$y[d$tr == 0]
+  ney <- sqrt(stats::var(a) / 60 + stats::var(b) / 60)
+  expect_equal(r$tab$est, rep(mean(a) - mean(b), 2), tolerance = 1e-12)
+  expect_equal(r$tab$se, rep(ney, 2), tolerance = 1e-12)
+  z <- stats::qnorm(0.95)
+  r9 <- rctanc(d$y, d$tr, level = 0.9)
+  expect_equal(r9$tab$lo, r9$tab$est - z * ney, tolerance = 1e-12)
+  expect_equal(r9$tab$p, 2 * stats::pnorm(-abs(r9$tab$est / ney)),
+               tolerance = 1e-12)
+  # covariates as a data frame or a vector
+  expect_identical(rctanc(d$y, d$tr, as.data.frame(d$x))$tab,
+                   rctanc(d$y, d$tr, d$x)$tab)
+  expect_equal(rctanc(d$y, d$tr, d$x[, 1])$tab,
+               rctanc(d$y, d$tr, d$x[, 1, drop = FALSE])$tab)
+})
+
+test_that("rctanc() standardises a logistic model for a 0/1 outcome", {
+  d <- rcdat()
+  r <- rctanc(d$yb, d$tr, d$x, fam = "binomial")
+  expect_identical(r$tab$method, c("lin", "unadj", "gcomp"))
+  g <- stats::glm(d$yb ~ d$tr + d$x, family = stats::binomial(),
+                  control = stats::glm.control(epsilon = 1e-14))
+  cf <- stats::coef(g)
+  m0 <- stats::plogis(cf[[1L]] + d$x %*% cf[3:4])
+  m1 <- stats::plogis(cf[[1L]] + cf[[2L]] + d$x %*% cf[3:4])
+  dd <- mean(m1) - mean(m0)
+  phi <- d$tr / 0.5 * (d$yb - m1) + m1 -
+    (1 - d$tr) / 0.5 * (d$yb - m0) - m0 - dd
+  expect_equal(r$tab$est[[3L]], dd, tolerance = 1e-8)
+  expect_equal(r$tab$se[[3L]], sqrt(sum(phi^2)) / 120, tolerance = 1e-8)
+  expect_identical(r$fam, "binomial")
+  # without covariates it is the difference in proportions
+  u <- rctanc(d$yb, d$tr, fam = "binomial")$tab
+  expect_equal(u$est[[3L]], u$est[[2L]], tolerance = 1e-8)
+})
+
+test_that("rctanc() refuses what it cannot adjust", {
+  d <- rcdat()
+  expect_error(rctanc(d$y, d$tr, cbind(d$x, d$x[, 1])),
+               "rctanc: the covariates are collinear, over both arms or",
+               fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, d$x[1:10, ]),
+               "rctanc: `x` must be NULL or finite numeric covariates",
+               fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, data.frame(a = letters[1:20])),
+               "`x` must be NULL or finite numeric", fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, list()), "`x` must be NULL", fixed = TRUE)
+  expect_error(rctanc(1:6, c(1, 1, 0, 0, 0, 0), 1:6),
+               paste("rctanc: each arm needs at least 3 participants (the",
+                     "covariates plus two)."), fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, fam = "binomial"),
+               "rctanc: with `fam = \"binomial\"`, `y` must be 0 or 1, both",
+               fixed = TRUE)
+  expect_error(rctanc(rep(1, 120), d$tr, fam = "binomial"),
+               "both present", fixed = TRUE)
+  # outcomes separated by the arm
+  expect_error(rctanc(d$tr, d$tr, fam = "binomial"),
+               "rctanc: the logistic model cannot be fitted", fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, fam = "poisson"),
+               "rctanc: `fam` must be one of", fixed = TRUE)
+  expect_error(rctanc(d$y, d$tr, level = 0),
+               "rctanc: `level` must be one number strictly between 0 and 1.",
+               fixed = TRUE)
+})
