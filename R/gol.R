@@ -8,11 +8,14 @@
 #' (Peterson and Harrell 1990; Williams 2006, the parameterisation of
 #' 'gologit2'); a covariate named in `par` keeps one slope for all the
 #' thresholds, as in the proportional-odds model, so that `par = x` is that
-#' model. O'Connell and Laniyonu (2025) fit ordinal models whose effects
-#' vary by threshold to the banded risk scores of Canadian federal prisons
-#' and find the disadvantage of Black and Indigenous men in the offender
-#' security level larger at the low-to-medium cut than at the
-#' medium-to-high one, which a proportional-odds fit averages away.
+#' model. O'Connell and Laniyonu (2025) fit Bayesian ordinal models whose
+#' effects vary by threshold to the low, medium and high risk scores of
+#' people in Canadian federal prisons, and find the disadvantage of Black
+#' and Indigenous men in the offender security level larger at the
+#' low-to-medium threshold than at the medium-to-high one; a
+#' proportional-odds model would give a single effect for both. `gologt()`
+#' fits the cumulative form by maximum likelihood, not their Bayesian
+#' model, so its estimates are not expected to match theirs.
 #'
 #' The parameters are estimated by maximum likelihood (quasi-Newton steps
 #' with the analytic gradient, in the compiled core), with standard errors
