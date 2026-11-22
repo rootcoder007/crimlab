@@ -52,6 +52,7 @@
 #include <unistd.h>
 #endif
 
+#include "ckey.h"
 #include "crimlab.h"
 #include "dpnd.h"
 #include "dscd.h"

@@ -30,7 +30,8 @@
 #' steps.
 #'
 #' Errors: `data` not a data frame with rows; `value`, `prd` or `pop` not
-#' the name of one column of `data`; `by` not names of columns of `data`;
+#' the name of one column of `data`; `by` not names of columns of `data`,
+#' or two of its groups with one label;
 #' a column named by `value` that is not finite numbers from 0, by `prd`
 #' not finite numbers, by `pop` not finite numbers greater than 0 (a
 #' missing value refused in each); and the refusals of the other
@@ -87,10 +88,7 @@ tabrpt <- function(data, value, prd, by = NULL, pop = NULL, rnd = NULL,
   .tbnum(data[[value]], "value", f, " from 0", 0)
   .tbnum(data[[prd]], "prd", f, "")
   if (!is.null(pop)) .tbnum(data[[pop]], "pop", f, " greater than 0", 0, TRUE)
-  g <- NULL
-  if (!is.null(by)) {
-    g <- do.call(paste, c(unname(as.list(data[by])), sep = " / "))
-  }
+  g <- if (is.null(by)) NULL else .tbgrp(data, by, f)
   x <- data[[value]]
   p <- data[[prd]]
   .clas(f, {
@@ -150,6 +148,21 @@ print.tabrpt <- function(x, ...) {
     .ckstop(f, "`%s` must name %s of `data`", what,
             if (many) "columns" else "one column")
   }
+}
+
+#' The group labels of `by`, its values joined by " / ". Two groups with
+#' one label (a value holding " / ", or a missing value next to the text
+#' "NA") are refused: the steps would take them for one group.
+#' @noRd
+.tbgrp <- function(data, by, f) {
+  g <- do.call(paste, c(unname(as.list(data[by])), sep = " / "))
+  u <- !duplicated(do.call(.clkey, unname(as.list(data[by]))))
+  d <- anyDuplicated(g[u])
+  if (d) {
+    .ckstop(f, "two groups of `by` have the label %s: rename a value",
+            g[u][[d]])
+  }
+  g
 }
 
 #' A column of numbers: finite, none missing, from lo (above lo with

@@ -723,7 +723,9 @@ bool duprows(Ctx &c, Val &out) {
   }
   std::vector<std::string> key(n);
   for (std::size_t i = 0; i < n; ++i) {
-    for (std::size_t k = 0; k < pos.size(); ++k) key[i] += (k ? "\r" : "") + cs[pos[k]].s[i];
+    for (std::size_t k = 0; k < pos.size(); ++k) {
+      key[i] += (k ? "\r" : "") + ckey::esc(cs[pos[k]].s[i], cs[pos[k]].na[i]);
+    }
   }
   std::vector<std::string> lv = key;
   std::sort(lv.begin(), lv.end());

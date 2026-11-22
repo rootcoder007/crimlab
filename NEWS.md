@@ -1,5 +1,16 @@
 # crimlab 0.1.0
 
+* Fixed: `duprows()` compared rows by their values joined with a carriage
+  return, so a row `"x\ry"`, `"z"` was a duplicate of `"x"`, `"y\rz"`,
+  and a missing value one of the text `"NA"`. This was so since 0.0.1, in
+  R and on the command line. Rows are now compared by a key no value can
+  imitate. The command line had the same fault in `ruledstn()` (which R
+  checks exactly), and in the keys of `expjn()`, `smkiv()` and the other
+  air-pollution designs that R already built safely; the kernels of the
+  published tables (`scests()` and the functions on its results) keyed
+  their cells the same way. All are fixed with it. `tabrpt()` refuses two
+  groups of `by` that its labels would join into one (`"a / b"`, `"c"`
+  and `"a"`, `"b / c"`), which it used to sum together.
 * Fixed: the interval of `cumrsk()` was Greenwood's on the log scale of
   the survival, whose lower limit falls below 0 when there are few events
   and the survival is near 1: `cumrsk(18:19, c(0, 3), c(500, 500))` gave

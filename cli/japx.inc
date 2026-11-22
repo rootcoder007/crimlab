@@ -106,6 +106,13 @@ inline Cols coll(const Val &a) {
   for (const Val &e : a.a) v.push_back(vlab(e));
   return v;
 }
+// The labels of a column as fields of .clkey(): escaped, NA as \N.
+inline Cols kcol(const Val &a) {
+  Cols v;
+  v.reserve(a.a.size());
+  for (const Val &e : a.a) v.push_back(ckey::esc(vlab(e), vna(e)));
+  return v;
+}
 // The values of an argument as one array.
 inline Val asarr(const Val &o) {
   if (o.t == Val::ARR) return o;
@@ -2233,7 +2240,7 @@ bool expjn(Ctx &c, Val &out) {
     Cols k(nr(d));
     for (std::size_t j = 0; j < by.size(); ++j) {
       const Val &a = *fc(d, by[j]);
-      for (std::size_t i = 0; i < k.size(); ++i) k[i] += (j ? "\r" : "") + vlab(a.a[i]);
+      for (std::size_t i = 0; i < k.size(); ++i) k[i] += (j ? "\r" : "") + ckey::esc(vlab(a.a[i]), vna(a.a[i]));
     }
     return k;
   };
@@ -2321,9 +2328,10 @@ bool smkiv(Ctx &c, Val &out) {
     if (!pm.empty()) return ckstop(c, "give `seas`, or `day` as dates for the meteorological seasons");
     sv.assign(n, "all");
   }
-  const Cols ul = coll(*fc(d, pud[1])), dl = coll(*fc(d, pud[2]));
+  // .clkey() of the unit and the season, and of the unit and the day
+  const Cols ul = kcol(*fc(d, pud[1])), dl = kcol(*fc(d, pud[2]));
   Cols key(n);
-  for (std::size_t i = 0; i < n; ++i) key[i] = ul[i] + "\r" + sv[i];
+  for (std::size_t i = 0; i < n; ++i) key[i] = ul[i] + "\r" + ckey::esc(sv[i]);
   Cols nm = {"smoke"};
   std::vector<std::vector<double>> cols = {pl};
   if (!pm.empty()) {
@@ -2365,7 +2373,7 @@ bool smkiv(Ctx &c, Val &out) {
       if (!c.has("nbr")) return ckstop(c, "`adj = \"nbr\"` needs `nbr`, the neighbour of each row");
       Cols nb;
       CK(acol(c, d, "nbr", {1}, false, nb));
-      const Cols nl = coll(*fc(d, nb[0]));
+      const Cols nl = kcol(*fc(d, nb[0]));
       std::unordered_map<std::string, std::size_t> h;
       for (std::size_t i = 0; i < n; ++i) h.emplace(ul[i] + "\r" + dl[i], i);
       for (std::size_t i = 0; i < n; ++i) {
@@ -2550,15 +2558,16 @@ bool updwn(Ctx &c, Val &out) {
   CK(amat(c, d, wind, wd));
   if (!wx.empty()) CK(amat(c, d, wx, t));
   const Val &dc = *fc(d, day[0]);
-  const Cols dv = coll(dc);
+  const Cols dv = coll(dc), dk = kcol(dc);
   const bool tnum = isnumc(dc);
   if (se == 3 && !tnum) return ckstop(c, "`se = \"nw\"` needs a day column of numbers or dates");
-  Cols av;
+  Cols av, ak;
   if (!area.empty()) {
     av = coll(*fc(d, area[0]));
+    ak = kcol(*fc(d, area[0]));
     std::unordered_map<std::string, int> h;
     for (std::size_t i = 0; i < n; ++i) {
-      if (!h.emplace(av[i] + "\r" + dv[i], 0).second) return ckstop(c, "an area has two rows on one day");
+      if (!h.emplace(ak[i] + "\r" + dk[i], 0).second) return ckstop(c, "an area has two rows on one day");
     }
   }
   static const char *const labs[] = {"downwind", "upwind", "along", "nosource", "twosources", "onsource", "missing"};
@@ -2639,11 +2648,12 @@ bool updwn(Ctx &c, Val &out) {
       const std::size_t a = u2[i];
       rw[i] = zz(k.row[a] - 1);
       const std::string sr = std::to_string(k.src[a]);
-      g[i] = line[zz(k.src[a] - 1)] && agg ? "s\r" + sr + "\r" + std::to_string(k.side[a]) + "\r" + ring[i]
-                                            : "a\r" + (area.empty() ? std::string() : av[rw[i]]) + "\r" + sr + "\r" +
-                                                  ring[i];
-      cell[i] = g[i] + "\r" + dv[rw[i]];
-      sdy[i] = sr + "\r" + dv[rw[i]];
+      // .clkey() as R/apx.R builds them: g escaped again inside cell
+      g[i] = line[zz(k.src[a] - 1)] && agg
+                 ? "s\r" + sr + "\r" + std::to_string(k.side[a]) + "\r" + ckey::esc(ring[i])
+                 : "a\r" + (area.empty() ? std::string() : ak[rw[i]]) + "\r" + sr + "\r" + ckey::esc(ring[i]);
+      cell[i] = ckey::esc(g[i]) + "\r" + dk[rw[i]];
+      sdy[i] = sr + "\r" + dk[rw[i]];
     }
     // whether a value differs within a cell
     auto same = [&](const Cols &v) {
