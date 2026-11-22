@@ -20,6 +20,26 @@
 #' (the methods of `p.adjust()`); `nflag` counts the controls whose
 #' adjusted p-value is at most `alpha`.
 #'
+#' For each outcome \eqn{Y}, the fit is \eqn{Y = \alpha + x^\top \gamma +
+#' \beta d + \varepsilon}{Y = a + x' g + b d + e} and `est` is
+#' \eqn{\hat\beta}{b}, with the HC1 variance
+#' \eqn{\frac{n}{n - K} (X^\top X)^{-1} X^\top \mathrm{diag}(\hat e_i^2) X
+#' (X^\top X)^{-1}}{n / (n - K) (X'X)^-1 X' diag(e^2) X (X'X)^-1}, \eqn{K}
+#' the columns of \eqn{X}. Kennedy's test permutes \eqn{\tilde Y}{Yt}, the
+#' residuals of \eqn{Y} on the covariates, against \eqn{\tilde d}{dt},
+#' those of \eqn{d}, and counts in \eqn{k} the permutations whose
+#' \eqn{|\hat\beta|}{|b|} is at least the observed one.
+#'
+#' A clean result is weak evidence: a control can miss a bias that does
+#' not reach it. A flagged control says the adjustment leaves something
+#' out; it does not say how large the bias on the primary outcome is.
+#'
+#' Errors: `data` not a data frame, or with no more rows than covariates
+#' plus two; `y`, `d`, `nc` or `x` not columns of numbers, or naming the
+#' same column twice; `d` that does not vary; `se` or `adj` not one of
+#' theirs; `nperm` not a whole number from 0 to 1000000; `alpha` or
+#' `level` not strictly between 0 and 1; `seed` out of range.
+#'
 #' @inheritParams plntfx
 #' @param y `NULL` or the name of the outcome of interest (numbers).
 #' @param nc The names of the negative-control outcome columns (numbers).
@@ -52,6 +72,7 @@
 #'   Kennedy, P. E. (1995). Randomization tests in econometrics. *Journal
 #'   of Business and Economic Statistics*, 13(1), 85-94.
 #'   \doi{10.1080/07350015.1995.10524581}
+#' @seealso [blkprm()] for a randomisation test of the main effect.
 #' @examples
 #' set.seed(5)
 #' n <- 300
