@@ -37,10 +37,24 @@
 #' and Latin-1 files are decoded. An \code{income} column, when present and
 #' numeric, gives the equity stage (\code{\link{expconcidx}}).
 #'
-#' The stages: \code{\link{crfpm25}} or \code{\link{crfno2}};
-#' \code{\link{attrfrac}} with the curve's interval; \code{\link{mortdisp}}
-#' for removing the excess exposure over the exposed population, with
-#' \eqn{\beta = \log(RR) / (\bar x - x_{ref})}; and \code{\link{polbrdn}}.
+#' The stages: \code{\link{crfpm25}} or \code{\link{crfno2}}, which give
+#' the relative risk \eqn{RR} at the exposure mean \eqn{\bar x}{xbar};
+#' \code{\link{attrfrac}}, Levin's attributable fraction
+#' \deqn{PAF = \frac{p (RR - 1)}{1 + p (RR - 1)},}{PAF = p (RR - 1) /
+#'   (1 + p (RR - 1)),}
+#' with \eqn{p} the share exposed (\code{expoprev}), and its interval from
+#' the curve's interval of \eqn{RR}; \code{\link{mortdisp}} for removing the
+#' excess exposure \eqn{\Delta = \max(0, \bar x - x_{ref})}{Delta =
+#' max(0, xbar - xref)} over the exposed population, the cases
+#' \deqn{y_0 \, N p \, (1 - e^{-\beta \Delta}), \qquad
+#'   \beta = \frac{\log RR}{\max(\Delta, 10^{-9})},}{y0 N p (1 -
+#'   exp(-beta Delta)), beta = log(RR) / max(Delta, 1e-9),}
+#' with \eqn{x_{ref}}{xref} the reference concentration (\code{ref}),
+#' \eqn{y_0}{y0} the baseline rate per person-year (\code{brate} divided by
+#' 100,000) and \eqn{N} the population (\code{pop}); and
+#' \code{\link{polbrdn}}. The results are estimates of a burden in a
+#' population under the curve's assumptions, never a count of identified
+#' deaths or cases, and say nothing about any one person.
 #' The demo data are 1,000 simulated units with lognormal exposures at the
 #' scale of Toronto NO2 or PM2.5 levels and five income groups, drawn from R's
 #' generator with a fixed seed (R's own random stream is restored).
@@ -101,6 +115,17 @@
 #'   \code{NULL} without income data). \code{polrpttxt()}: a single character
 #'   string with embedded newlines, ending in a \code{STATUS:} line (or
 #'   \code{"ERROR:"} and the message for an error report).
+#' @references
+#'   Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
+#'   Internationalis Contra Cancrum*, 9, 531-541.
+#'
+#'   World Health Organization (2021). *WHO global air quality guidelines:
+#'   particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur
+#'   dioxide and carbon monoxide*. World Health Organization, Geneva.
+#'
+#'   South, N. (1998). A green field for criminology?
+#'   *Theoretical Criminology*, 2(2), 211-233.
+#'   \doi{10.1177/1362480698002002004}
 #' @seealso \code{\link{polbrdn}} and the other stage functions to run one
 #'   step on its own.
 #' @examples
