@@ -8,6 +8,21 @@
 #' Earth is taken as a sphere of mean radius `r`; distances on the
 #' ellipsoid differ by up to about 0.5 per cent.
 #'
+#' With latitudes \eqn{\varphi_1, \varphi_2}{phi1, phi2}, the difference
+#' of longitudes \eqn{\lambda}{lambda} (taken in \eqn{[-180, 180]}{[-180,
+#' 180]}) and \eqn{\Delta\varphi = \varphi_2 - \varphi_1}{dphi = phi2 -
+#' phi1},
+#' \deqn{d = r \operatorname{atan2}\Big(\sqrt{a^2 + b^2},\ \cos\Delta\varphi
+#'   - \cos\varphi_1 \cos\varphi_2 (1 - \cos\lambda)\Big),}{d = r atan2(sqrt(a^2
+#'   + b^2), cos(dphi) - cos(phi1) cos(phi2) (1 - cos(lambda))),}
+#' \eqn{a = \cos\varphi_2 \sin\lambda}{a = cos(phi2) sin(lambda)}, \eqn{b =
+#' \sin\Delta\varphi + \sin\varphi_1 \cos\varphi_2 (1 - \cos\lambda)}{b =
+#' sin(dphi) + sin(phi1) cos(phi2) (1 - cos(lambda))}: the angle between
+#' the two unit vectors, from their cross and dot products.
+#'
+#' Errors: points outside the ranges below, missing, or not paired; `r`
+#' not a positive number.
+#'
 #' @param from,to The two ends of each pair, in degrees: a matrix or data
 #'   frame with columns `lon` and `lat` (an unnamed two-column matrix is
 #'   read as longitude then latitude), or one point as `c(lon, lat)`. Both
@@ -43,6 +58,18 @@ hvdist <- function(from, to, r = 6371008.8) {
 #' centre every length is right to 3.1e-5 relative. Every planar function of
 #' the package takes the projected coordinates; those with a `lonlat`
 #' argument call this projection themselves.
+#'
+#' About the centre \eqn{(\lambda_0, \varphi_0)}{(lon0, lat0)}, with
+#' \eqn{\lambda}{lambda} the longitude difference and
+#' \eqn{\Delta\varphi = \varphi - \varphi_0}{dphi = phi - phi0} (Snyder
+#' 1987, eqs. 24-2 to 24-4, rearranged so that nothing cancels),
+#' \deqn{k' = \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0
+#'   \cos\varphi \cos\lambda}}, \quad x = r k' \cos\varphi \sin\lambda,
+#'   \quad y = r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi
+#'   \cos\lambda\}.}{k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+#'   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
+#'   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).}
+#' The point opposite the centre has no image (an error).
 #'
 #' @param x,y The points: `x` and `y` numeric vectors, or `x` a matrix or
 #'   data frame with columns named `lon` and `lat` for `eqproj()` and `x`
@@ -84,7 +111,16 @@ eqinv <- function(x, y = NULL, lon0, lat0, r = 6371008.8) {
 #' point that minimises the sum of squared distances to the points. The
 #' dispersions divide by the total weight less `k`: `k = 1` makes the
 #' squared values unbiased for the variances; `k = 2` is the convention of
-#' some crime-mapping texts; `k = 0` divides by the total weight.
+#' some crime-mapping texts; `k = 0` divides by the total weight. With
+#' weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}{W = sum w_i},
+#' \deqn{\bar x = \frac{\sum_i w_i x_i}{W}, \quad s_x = \sqrt{\frac{\sum_i
+#'   w_i (x_i - \bar x)^2}{W - k}}, \quad \mathrm{sdd} = \sqrt{\frac{\sum_i
+#'   w_i \{(x_i - \bar x)^2 + (y_i - \bar y)^2\}}{W - k}},}{xbar = sum w x /
+#'   W, sx = sqrt(sum w (x - xbar)^2 / (W - k)), sdd = sqrt(sum w ((x -
+#'   xbar)^2 + (y - ybar)^2) / (W - k)),}
+#' and likewise for \eqn{y}; the geometric and harmonic means are
+#' \eqn{\exp(\sum_i w_i \log x_i / W)}{exp(sum w log x / W)} and \eqn{W /
+#' \sum_i (w_i / x_i)}{W / sum(w / x)}.
 #' That the mean centre minimises the weighted sum of squared distances is
 #' proved in Lean: see `proof("cgstat")`.
 #'
@@ -158,9 +194,17 @@ cgmedn <- function(x, y = NULL, lonlat = FALSE) {
 #' which, unlike the median centre, does not depend on the axes. It is
 #' found by Weiszfeld's iteration with the modification of Vardi and Zhang
 #' (2000), which keeps every step defined and the sum non-increasing when
-#' an iterate lands on a data point. The optimality gap certifies the
-#' answer: it is 0 exactly at a minimiser. The minimiser is unique unless
-#' all the points lie on one line with the weight split evenly.
+#' an iterate lands on a data point:
+#' \deqn{c \leftarrow c + \Big(1 - \frac{\eta(c)}{\|R(c)\|}\Big)
+#'   \frac{R(c)}{\sum_{p_i \ne c} w_i / \|p_i - c\|}, \qquad R(c) =
+#'   \sum_{p_i \ne c} w_i \frac{p_i - c}{\|p_i - c\|},}{c <- c + (1 -
+#'   eta(c) / |R(c)|) R(c) / sum_(p_i != c) w_i / |p_i - c|, R(c) =
+#'   sum_(p_i != c) w_i (p_i - c) / |p_i - c|,}
+#' with \eqn{\eta(c)}{eta(c)} the weight of the points at \eqn{c} (0 off
+#' the data). The optimality gap \eqn{\max(\|R(c)\| - \eta(c), 0)}{max(|R(c)|
+#' - eta(c), 0)} certifies the answer: it is 0 exactly at a minimiser. The
+#' minimiser is unique unless all the points lie on one line with the weight
+#' split evenly.
 #'
 #' @inheritParams cgstat
 #' @param start `NULL` to start at the mean centre, or `c(x, y)` (in
@@ -193,7 +237,15 @@ webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
 #'
 #' The ellipse whose axes lie along the eigenvectors of the weighted
 #' covariance matrix of the points about their mean centre, with semi-axes
-#' `c` times the square roots of its eigenvalues (Wang, Shi and Miao 2015).
+#' `c` times the square roots of its eigenvalues (Wang, Shi and Miao 2015):
+#' with \eqn{\lambda_1 \ge \lambda_2}{l1 >= l2} the eigenvalues of
+#' \deqn{S = \frac{1}{W - k} \sum_i w_i \begin{pmatrix} (x_i - \bar x)^2 &
+#'   (x_i - \bar x)(y_i - \bar y) \\ (x_i - \bar x)(y_i - \bar y) & (y_i -
+#'   \bar y)^2 \end{pmatrix},}{S = sum w (dx^2, dx dy; dx dy, dy^2) / (W -
+#'   k),}
+#' \eqn{a = c \sqrt{\lambda_1}}{a = c sqrt(l1)}, \eqn{b = c
+#' \sqrt{\lambda_2}}{b = c sqrt(l2)}, and `angle` the direction of the
+#' first eigenvector.
 #' It is the ellipse of the rotated-axes formulas of Lefever (1926) and
 #' Ebdon (1988) once the same divisor is used; texts differ only in the
 #' divisor (`k`) and in the multiplier (some multiply by `sqrt(2)`). The
@@ -271,6 +323,28 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #' uncorrected, the edge. The index tests only the k-th neighbour
 #' distances, not complete spatial randomness as a whole.
 #'
+#' With \eqn{n} points in a rectangle of area \eqn{A} and perimeter
+#' \eqn{P}, \eqn{\lambda = n / A}{lambda = n / A}, and \eqn{\bar r_k}{rbar_k}
+#' the mean \eqn{k}-th neighbour distance,
+#' \deqn{E(r_k) = \frac{c_k}{\sqrt\lambda}, \quad c_1 = \frac12, \quad
+#'   c_{k+1} = c_k \frac{2k + 1}{2k}, \qquad \mathrm{sd}(r_k) =
+#'   \sqrt{\frac{k}{\pi\lambda} - E(r_k)^2}}{E(r_k) = c_k / sqrt(lambda),
+#'   c_1 = 1/2, c_(k+1) = c_k (2k + 1) / (2k), sd(r_k) = sqrt(k / (pi
+#'   lambda) - E(r_k)^2)}
+#' (Thompson 1956), `ratio` is \eqn{\bar r_k / E(r_k)}{rbar_k / E(r_k)}
+#' (below 1: clustered, above 1: regular), and for the first order
+#' \deqn{E_D = \frac{0.5}{\sqrt\lambda} + \Big(0.0514 +
+#'   \frac{0.0412}{\sqrt n}\Big) \frac{P}{n}, \qquad \mathrm{se} =
+#'   \sqrt{\frac{4 - \pi}{4 \pi \lambda n}}, \qquad z = \frac{\bar r_1 -
+#'   E}{\mathrm{se}},}{E_D = 0.5 / sqrt(lambda) + (0.0514 + 0.0412 / sqrt(n))
+#'   P / n, se = sqrt((4 - pi) / (4 pi lambda n)), z = (rbar_1 - E) / se,}
+#' with \eqn{E} the plain or Donnelly expectation (Clark and Evans 1954;
+#' Donnelly 1978). The Monte Carlo p-values are \eqn{(1 + \#\{\bar r^*
+#' \le \bar r\}) / (1 + B)}{(1 + #{rbar* <= rbar}) / (1 + B)} against
+#' clustering and \eqn{(1 + \#\{\bar r^* \ge \bar r\}) / (1 + B)}{(1 +
+#' #{rbar* >= rbar}) / (1 + B)} against regularity, over the \eqn{B} =
+#' `nsim` simulated patterns.
+#'
 #' @param x,y The points in planar coordinates (project longitude and
 #'   latitude with [eqproj()] first): `x` and `y` numeric vectors of equal
 #'   length, or `x` a matrix or data frame with columns named `x` and `y`
@@ -338,7 +412,24 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #' eroded window; `NaN` once `r` reaches half a side) and `"iso"` (Ripley's
 #' isotropic correction, each pair weighted by the inverse of the share of
 #' the circle through the other point that lies in the rectangle, computed
-#' exactly). The normalisation is `n (n - 1)`, as in spatstat.
+#' exactly). The normalisation is `n (n - 1)`, as in spatstat. With
+#' \eqn{d_{ij}}{d_ij} the distances, \eqn{b_i} the distance of point
+#' \eqn{i} to the edge and \eqn{W_{\ominus r}}{W-r} the window eroded by
+#' \eqn{r},
+#' \deqn{\hat K(r) = \frac{A}{n(n - 1)} \sum_{i \ne j} e_{ij} 1\{d_{ij} \le
+#'   r\}}{K(r) = A / (n (n - 1)) sum_(i != j) e_ij 1(d_ij <= r)}
+#' for `"none"` (\eqn{e_{ij} = 1}{e_ij = 1}) and `"iso"` (\eqn{e_{ij}}{e_ij}
+#' the inverse share of the circle about \eqn{i} through \eqn{j} inside the
+#' window);
+#' \deqn{\hat K_{b}(r) = \frac{A}{n} \frac{\sum_{i: b_i \ge r} \sum_{j \ne
+#'   i} 1\{d_{ij} \le r\}}{\#\{i: b_i \ge r\}}, \qquad \hat K_{m}(r) =
+#'   \frac{A^2}{n(n - 1) |W_{\ominus r}|} \sum_{i: b_i \ge r} \sum_{j \ne i}
+#'   1\{d_{ij} \le r\}}{K_border(r) = (A / n) sum_(b_i >= r) sum_j 1(d_ij <=
+#'   r) / #{b_i >= r}, K_modif(r) = A^2 / (n (n - 1) |W-r|) sum_(b_i >= r)
+#'   sum_j 1(d_ij <= r)}
+#' for `"border"` and `"modif"`. \eqn{\hat L = \sqrt{\hat K / \pi}}{L =
+#' sqrt(K / pi)}: above \eqn{r} means more pairs within \eqn{r} than at
+#' random (clustering at that scale), below means fewer.
 #'
 #' @inheritParams nnidx
 #' @param r The radii: non-negative numbers in strictly increasing order,
@@ -378,7 +469,12 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
 #' `nsim` patterns of as many uniform points in the rectangle, and a global
 #' Monte Carlo test on the maximum absolute deviation
 #' `T = max_r |L(r) - r|`, whose p-value `(1 + #{T_sim >= T}) / (nsim + 1)`
-#' has exact size (Ripley 1977; Diggle 2013). The pointwise envelopes are
+#' has exact size (Ripley 1977; Diggle 2013):
+#' \deqn{T = \max_r |\hat L(r) - r|, \qquad p = \frac{1 + \#\{T^*_s \ge
+#'   T\}}{B + 1},}{T = max_r |L(r) - r|, p = (1 + #{T*_s >= T}) / (B + 1),}
+#' with \eqn{T^*_s}{T*_s} the same maximum for simulated pattern \eqn{s}
+#' of \eqn{B} = `nsim`, \eqn{\hat L}{L} from the estimator `corr`, and
+#' the maximum over the radii given. The pointwise envelopes are
 #' not a test of the whole curve: each radius alone falls outside them with
 #' probability `2 / (nsim + 1)` under randomness.
 #'
@@ -410,8 +506,8 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #' Fuzzy mode
 #'
 #' For each point, the number of points (itself and coincident ones
-#' included) within distance `r` of it. With `r = 0` it counts coincident
-#' points, the mode of exact locations; with `r > 0` it is the fuzzy mode
+#' included) within distance `r` of it. With \code{r = 0} it counts coincident
+#' points, the mode of exact locations; with \code{r > 0} it is the fuzzy mode
 #' of the crime-mapping literature, a fixed-radius scan centred on each
 #' incident. Counts of nearby points overlap by design: each point counts
 #' its own neighbourhood.
@@ -501,14 +597,17 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #' hot spots). At the first order two points are linked when their distance
 #' is below the threshold: `fixd`, or the mean nearest-neighbour distance
 #' expected under complete spatial randomness in an area `area` plus `z`
-#' standard errors, `0.5 sqrt(A / m) + z sqrt((4` `- pi) A / (4 pi)) / m` for
-#' `m` units, with `z = qnorm(p)` (`p = 0.5` gives the expectation itself,
-#' smaller `p` a stricter threshold). Points with a linked neighbour are
-#' taken in decreasing number of links; each one not yet clustered takes
-#' every unclustered point linked to it; groups of at least `minpts` points
-#' are kept. Their centres of minimum distance become the units of the next
-#' order, with the threshold recomputed for their number, while at least
-#' four remain, up to `maxord` orders. The iterative reassignment some
+#' standard errors,
+#' \deqn{d^* = \frac12 \sqrt{\frac{A}{m}} + z \frac{1}{m} \sqrt{\frac{(4 -
+#'   \pi) A}{4 \pi}}}{d* = 0.5 sqrt(A / m) + z sqrt((4 - pi) A / (4 pi)) /
+#'   m}
+#' for \eqn{m} units, with \eqn{z = \Phi^{-1}(p)}{z = qnorm(p)} (`p =
+#' 0.5` gives the expectation itself, smaller `p` a stricter threshold). Points
+#' with a linked neighbour are taken in decreasing number of links; each one not
+#' yet clustered takes every unclustered point linked to it; groups of at least
+#' `minpts` points are kept. Their centres of minimum distance become the units
+#' of the next order, with the threshold recomputed for their number, while at
+#' least four remain, up to `maxord` orders. The iterative reassignment some
 #' descriptions add after the first pass is not done: its rule is not stated
 #' unambiguously.
 #'
@@ -605,7 +704,15 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #' spatial dissimilarity (the distance, or `1 / (distance + cs)` when
 #' `cs > 0`, Mantel's reciprocal transform) and their temporal one
 #' (`|t_i - t_j|`, or `1 / (|t_i - t_j| + ct)`), with a permutation test
-#' that permutes the times over the fixed locations (Mantel 1967). Drawing
+#' that permutes the times over the fixed locations (Mantel 1967):
+#' \deqn{r = \frac{\sum_{i < j} (a_{ij} - \bar a)(b_{ij} - \bar
+#'   b)}{\sqrt{\sum_{i < j} (a_{ij} - \bar a)^2 \sum_{i < j} (b_{ij} - \bar
+#'   b)^2}},}{r = sum_(i < j) (a_ij - abar)(b_ij - bbar) / sqrt(sum (a_ij -
+#'   abar)^2 sum (b_ij - bbar)^2),}
+#' with \eqn{a_{ij}}{a_ij} the spatial and \eqn{b_{ij}}{b_ij} the temporal
+#' dissimilarity of pair \eqn{(i, j)}. With the raw distances a positive
+#' \eqn{r} means events close in space are close in time; the reciprocal
+#' transforms give the near pairs the most weight. Drawing
 #' distances and intervals independently instead, as some descriptions do,
 #' does not keep the dependence among the pairs of one distance matrix and
 #' gives no test of stated size. Memory grows with the number of events,
@@ -670,7 +777,18 @@ stmavg <- function(x, y = NULL, t, span = 5, lonlat = FALSE) {
 #' `"trunc"`, the truncated negative exponential, `f = P d / dp` up to the
 #' peak `dp` and `P exp(-C (d - dp))` beyond, `par = c(P, dp, C)`; and
 #' `"table"`, values `tab` at distances `0, delta, 2 delta, ...`, linear in
-#' between and 0 beyond, `par = delta` (as [jtcal()] tabulates).
+#' between and 0 beyond, `par = delta` (as [jtcal()] tabulates). In
+#' symbols, with \eqn{\phi}{phi} the normal density,
+#' \deqn{f_{lin} = \max(0, A + B d), \quad f_{exp} = A e^{-b d}, \quad
+#'   f_{norm} = \frac{A}{s} \phi\Big(\frac{d - \mu}{s}\Big), \quad f_{ln} =
+#'   \frac{A}{d s} \phi\Big(\frac{\log d - \mu}{s}\Big),}{f_lin = max(0, A +
+#'   B d), f_exp = A exp(-b d), f_norm = A phi((d - mu) / s) / s, f_ln = A
+#'   phi((log d - mu) / s) / (d s),}
+#' \deqn{f_{trunc} = \begin{cases} P d / d_p & d \le d_p, \\ P e^{-C (d -
+#'   d_p)} & d > d_p. \end{cases}}{f_trunc = P d / dp for d <= dp, P exp(-C
+#'   (d - dp)) beyond.}
+#' The constants describe offenders in general, from solved cases; they
+#' are not a model of one person.
 #'
 #' @param d Distances: numbers from 0.
 #' @param type The form: one of the names above.
@@ -699,7 +817,13 @@ jtdecay <- function(d, type, par, tab = NULL) {
 #' sum of the logarithms, the log-likelihood of the cell as base when the
 #' decay function is the planar density of an incident about the base and
 #' the incidents are independent (O'Leary 2009), so that `prob` is the
-#' posterior over cells under a uniform prior. The sum surface is not a
+#' posterior over cells under a uniform prior: with \eqn{d_{ic}}{d_ic} the
+#' distance from incident \eqn{i} to cell \eqn{c},
+#' \deqn{S_c = \sum_i f(d_{ic}), \qquad \ell_c = \sum_i \log f(d_{ic}),
+#'   \qquad \mathrm{prob}_c = \frac{S_c}{\sum_{c'} S_{c'}} \ \text{or}\
+#'   \frac{e^{\ell_c}}{\sum_{c'} e^{\ell_{c'}}}.}{S_c = sum_i f(d_ic), l_c =
+#'   sum_i log f(d_ic), prob_c = S_c / sum S or exp(l_c) / sum exp(l).}
+#' The sum surface is not a
 #' likelihood.
 #'
 #' What this does not license: the surface ranks places to search under
@@ -746,7 +870,12 @@ jtsurf <- function(x, y = NULL, win, nx, ny, type, par, tab = NULL,
 #' A kernel density estimate of trip lengths from known offender trips,
 #' to calibrate a decay function (Levine 2009; Silverman 1986). With
 #' `refl = TRUE` the kernels are reflected at 0, so no mass falls below 0
-#' and the estimate integrates to 1 over `[0, Inf)`. Tabulated at evenly
+#' and the estimate integrates to 1 over `[0, Inf)`:
+#' \deqn{\hat f(t) = \frac{1}{h \sum_i w_i} \sum_i w_i \Big\{K\Big(\frac{t
+#'   - d_i}{h}\Big) + K\Big(\frac{t + d_i}{h}\Big)\Big\},}{f(t) = sum_i w_i
+#'   (K((t - d_i) / h) + K((t + d_i) / h)) / (h sum w),}
+#' the second term only with `refl = TRUE`, \eqn{d_i} the trip lengths and
+#' \eqn{K} the kernel `kern` with bandwidth \eqn{h}. Tabulated at evenly
 #' spaced distances it is a `"table"` decay for [jtdecay()] and [jtsurf()].
 #'
 #' @param d Trip lengths: numbers from 0.
@@ -809,7 +938,16 @@ jtacc <- function(prob, win, base) {
 #' offences; `P(O|Jtc)`, the origins of offences in the zones where the
 #' series happened; their product, Bayes' numerator with the surface as
 #' prior; and the risk, the product over `P(O)`, renormalised. Each block
-#' sums to 1. The matrix describes past solved offences and inherits their
+#' sums to 1: with \eqn{o} an origin zone, \eqn{N_{oj}}{N_oj} the solved
+#' offences from \eqn{o} to destination \eqn{j} and \eqn{D} the zones of
+#' the series (a zone named twice counts twice),
+#' \deqn{P(O)_o \propto \sum_j N_{oj}, \quad P(O \mid J)_o \propto \sum_{j
+#'   \in D} N_{oj}, \quad \mathrm{prod}_o \propto P(J)_o\, P(O \mid J)_o,
+#'   \quad \mathrm{risk}_o \propto \frac{\mathrm{prod}_o}{P(O)_o},}{P(O)_o
+#'   ~ sum_j N_oj, P(O|J)_o ~ sum_(j in D) N_oj, prod_o ~ P(J)_o P(O|J)_o,
+#'   risk_o ~ prod_o / P(O)_o,}
+#' with risk 0 where no solved offender lived. The matrix describes past
+#' solved offences and inherits their
 #' selection.
 #'
 #' @param pj The journey-to-crime value of each origin zone: numbers from
