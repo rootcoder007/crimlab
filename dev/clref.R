@@ -1688,6 +1688,15 @@ ok("drfthomog", x = c(a = 30, b = 20), y = c(a = 25, b = 25))
 ok("drfthomog", x = c(a = 1, b = 1), y = c(c = 1, d = 1))
 bad("drfthomog", x = c(a = 0), y = c(a = 3))
 
+# An empty set of numbers, refused as empty (num() of cli/jrun.cpp)
+bad("cllr", same = numeric(0), diff = 1)
+bad("cllr", same = 1, diff = numeric(0))
+bad("cllrmin", same = numeric(0), diff = 1)
+bad("lrcal", same = 1, diff = numeric(0))
+bad("lrpost", lr = numeric(0), prior = 0.5)
+bad("gtmp", p = numeric(0))
+bad("losbnd", done = numeric(0), open = 1)
+
 # Change tables out
 yt <- yoypx(c(812, 845, 790, 120, 131, 98), rep(2021:2023, 2), rep(c("Assault", "Robbery"), each = 3))
 ok("fylbl", endyear = c(2023, 2001, NA))

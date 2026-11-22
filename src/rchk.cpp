@@ -343,16 +343,18 @@ void unlab(SEXP x, const char *nm) {
 
 SEXP num(SEXP x, const char *nm, R_xlen_t len, double lo, bool open) {
   unlab(x, nm);
-  // if (!is.numeric(x) || length(x) < 1L || anyNA(x) || !all(is.finite(x)))
+  // if (!is.numeric(x) || anyNA(x) || !all(is.finite(x)))
   //   stop("`", nm, "` must be finite numbers with no missing values.")
+  // if (length(x) < 1L)
+  //   stop("`", nm, "` must have at least one value.")
   // if (!is.null(len) && length(x) != len)
   //   stop("`", nm, "` must have length ", len, ", not ", length(x), ".")
   // if (any(if (open) x <= lo else x < lo))
   //   stop("`", nm, "` must be ", "greater than " or "at least ", lo, ".")
   // as.double(x)
-  if (!isnum(x) || XLENGTH(x) < 1) {
-    fail("`%s` must be finite numbers with no missing values.", nm);
-  }
+  if (!isnum(x)) fail("`%s` must be finite numbers with no missing values.", nm);
+  // an empty vector holds no value that is not finite: it is said so
+  if (XLENGTH(x) < 1) fail("`%s` must have at least one value.", nm);
   vec(x, nm);
   SEXP v = PROTECT(dbl(x));
   const double *p = REAL_RO(v);

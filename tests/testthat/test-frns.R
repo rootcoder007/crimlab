@@ -33,3 +33,18 @@ test_that("bad forensic input stops with the argument named", {
     list("`prior`", 2, c(0.1, 0.2))
   ))
 })
+
+test_that("an empty set of ratios is refused as empty, not as non-finite", {
+  e <- function(expr, m) expect_error(expr, m, fixed = TRUE)
+  e(cllr(numeric(0), 1), "cllr: `same` must have at least one value.")
+  e(cllr(1, numeric(0)), "cllr: `diff` must have at least one value.")
+  e(cllrmin(numeric(0), 1), "cllrmin: `same` must have at least one value.")
+  e(lrcal(1, numeric(0)), "lrcal: `diff` must have at least one value.")
+  e(lrpost(numeric(0), 0.5), "lrpost: `lr` must have at least one value.")
+  e(lrpost(2, numeric(0)), "lrpost: `prior` must have at least one value.")
+  e(gtmp(numeric(0)), "gtmp: `p` must have at least one value.")
+  # what is not numbers at all keeps its message
+  m <- "cllr: `same` must be finite numbers with no missing values."
+  e(cllr(NULL, 1), m)
+  e(cllr("a", 1), m)
+})

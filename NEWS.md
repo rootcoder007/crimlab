@@ -1,5 +1,12 @@
 # crimlab 0.1.0
 
+* Fixed: an empty vector given where numbers are needed was refused as
+  if it held a value that is not finite: `cllr(numeric(0), 1)` said
+  "`same` must be finite numbers with no missing values." The shared
+  check of the compiled core and of the command line now says "`same`
+  must have at least one value.", the words the R checks use, for
+  `cllr()`, `cllrmin()`, `lrcal()`, `lrpost()`, `gtmp()` and every other
+  function whose numbers it checks. This was so since 0.0.1.
 * Fixed: some functions that call others refused a bad argument under the
   name the called function gives it, which the caller does not have:
   `tabrpt()` said "`x` must be at least 0." for a negative count and
