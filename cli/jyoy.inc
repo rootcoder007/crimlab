@@ -284,15 +284,16 @@ bool ysmry(Ctx &c, const Yt &t, double lag, Yt &s) {
       if (!g || (g->na[i] ? "NA" : g->s[i]) == k) ix.push_back(i);
     }
     std::stable_sort(ix.begin(), ix.end(), [p](std::size_t a, std::size_t b) { return p->d[a] < p->d[b]; });
-    std::vector<double> vv, cc;
+    std::vector<double> vv, cc, pp;
     std::vector<std::size_t> fin;
     for (std::size_t i : ix) {
       vv.push_back(v->na[i] ? NaN : v->d[i]);
       cc.push_back(ch->na[i] ? NaN : ch->d[i]);
+      pp.push_back(p->na[i] ? NaN : p->d[i]);
       if (!v->na[i] && !std::isnan(v->d[i])) fin.push_back(i);
     }
     double r[8];
-    clab_ysum(vv.data(), cc.data(), sat<int>(vv.size()), lag, r);
+    clab_ysum(vv.data(), cc.data(), pp.data(), sat<int>(vv.size()), lag, r);
     if (g) {
       s.c[0].s.push_back(k);
       s.c[0].d.push_back(NaN);

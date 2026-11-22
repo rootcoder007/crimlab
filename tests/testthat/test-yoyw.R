@@ -83,6 +83,51 @@ test_that("the summary equals rmoriebricklayer's", {
   expect_error(yoysmry(y, lag = 0), "one positive number")
 })
 
+test_that("the compound rate runs over the span of the periods", {
+  # a doubling over four years: 100 (2^(1/4) - 1), the standard compound
+  # annual rate
+  s <- yoysmry(yoypx(c(100, 200), c(2019, 2023)))
+  expect_equal(s$cagrpct, 18.9207115002721, tolerance = 1e-14)
+  expect_identical(s$periods, 2L)
+  # a value between, at uneven gaps, does not change the span
+  s <- yoysmry(yoypx(c(100, 150, 200), c(2019, 2020, 2023)))
+  expect_equal(s$cagrpct, 18.9207115002721, tolerance = 1e-14)
+  # missing values at the ends: the span is that of the values present
+  z <- yoypx(c(100, 150, 200), c(2019, 2020, 2023))
+  z <- rbind(z[1L, ], z)
+  z$prd[1L] <- 2018
+  z$value[1L] <- NA
+  expect_equal(yoysmry(z)$cagrpct, 18.9207115002721, tolerance = 1e-14)
+  # lag 2: steps of two years, two of them from 2019 to 2023
+  s <- yoysmry(yoypx(c(100, 121, 146.41), c(2019, 2021, 2023), lag = 2,
+                     units = "continuous"), lag = 2)
+  expect_equal(s$cagrpct, 100 * (sqrt(1.4641) - 1), tolerance = 1e-13)
+  s <- yoysmry(yoypx(c(100, 200), c(2019, 2023), lag = 2), lag = 2)
+  expect_equal(s$cagrpct, 41.4213562373095, tolerance = 1e-14)
+  # consecutive periods: the rate is the one of the count, to the last bit
+  # (the values of cli/test.tsv, written before the span was used)
+  t3 <- yoypx(c(812, 845, 790, 120, 131, 98), rep(2021:2023, 2),
+              rep(c("Assault", "Robbery"), each = 3))
+  expect_identical(yoysmry(t3)$cagrpct,
+                   c(-1.3639820379549805, -9.6303885884936093))
+  expect_identical(yoysmry(t3, lag = 2)$cagrpct,
+                   c(-2.7093596059113323, -18.333333333333336))
+  # one period: no step, no rate
+  s <- yoysmry(yoypx(5, 2020))
+  expect_true(is.na(s$cagrpct))
+  expect_identical(s$totalpct, 0)
+  # periods that are not numbers have no span: the values are counted
+  h <- data.frame(prd = c("2019", "2023"), value = c(100, 200),
+                  prev = c(NA, 100), change = c(NA, 100), pctchg = c(NA, 100),
+                  stringsAsFactors = FALSE)
+  expect_equal(yoysmry(h)$cagrpct, 100, tolerance = 1e-14)
+  h$prd <- as.Date(c("2019-01-01", "2023-01-01"))
+  expect_equal(yoysmry(h)$cagrpct, 100, tolerance = 1e-14)
+  # a missing period at an end leaves no span
+  h$prd <- c(2019, NA)
+  expect_true(is.na(yoysmry(h)$cagrpct))
+})
+
 test_that("labels change the periods shown, never the periods", {
   expect_identical(fylbl(c(2023, 2001, NA)), c("2022/23", "2000/01", NA))
   expect_identical(fylbl("2023", "-", FALSE), "2022-2023")
