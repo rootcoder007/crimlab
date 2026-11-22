@@ -24,7 +24,8 @@
 #' amounts of one size.
 #'
 #' The last-two digits test. \eqn{L(x) = \lfloor x \rfloor \bmod 100}, of
-#' the amounts of at least 10; the 100 values are expected to be equally
+#' the amounts from 10 to \eqn{2^{53}} (where doubles stop holding every
+#' whole number); the 100 values are expected to be equally
 #' frequent, and
 #' \deqn{\chi^2 = \sum_{l=0}^{99} (O_l - m / 100)^2 / (m / 100),}
 #' with \eqn{m} amounts, on 99 degrees of freedom. Invented amounts tend
@@ -58,7 +59,8 @@
 #' @param top The most duplicated amounts to return.
 #' @return A list: `conf`, a data frame of `test` (`"first"`, `"second"`,
 #'   `"firsttwo"`), `mad` and `conf` (`"close"`, `"acceptable"`,
-#'   `"marginal"` or `"nonconformity"`); `sum`, a data frame of `digit`
+#'   `"marginal"` or `"nonconformity"`; `NA` where no digit could be
+#'   read); `sum`, a data frame of `digit`
 #'   (10 to 99), `n`, `sum`, `share` and `exp` (1 / 90); `last`, a data
 #'   frame of `digit` (0 to 99), `count` and `exp`; `chisq`, a named
 #'   vector of `chisq`, `df` and `p` (`NA` with no amount of at least 10);
@@ -159,10 +161,11 @@ nigtst <- function(x, lo = 10, top = 10) {
   )
 }
 
-#' The last-two digits test of the amounts of at least 10.
+#' The last-two digits test of the amounts of at least 10 (and below
+#' 2^53, past which a double has no units digit of its own).
 #' @noRd
 .fatlast <- function(v) {
-  w <- v[v >= 10]
+  w <- v[v >= 10 & v < 2^53]
   m <- length(w)
   o <- tabulate(floor(w) %% 100 + 1, 100L)
   e <- m / 100

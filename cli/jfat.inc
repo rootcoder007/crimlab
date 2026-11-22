@@ -108,7 +108,7 @@ bool nigtst(Ctx &c, Val &out) {
   std::vector<double> ld(100), lc(100, 0);
   double m = 0;
   for (double a : v) {
-    if (a < 10) continue;
+    if (a < 10 || a >= 9007199254740992.0) continue;
     lc[static_cast<std::size_t>(std::fmod(std::floor(a), 100.0))] += 1;
     m += 1;
   }
