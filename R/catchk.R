@@ -25,6 +25,16 @@
 #' one space and ASCII letters lower case; other letters are compared as
 #' they are.
 #'
+#' The audit is a check of coding, not of the data's truth: a clean
+#' report says the values are coded as the package expects, not that they
+#' were recorded correctly.
+#'
+#' Errors: `x` not a vector, a data frame or a list of vectors, with no
+#' variables, or naming a variable twice; `ref` not levels (a vector or a
+#' list), empty, with a missing value, more than one level without names,
+#' or naming a variable that is not in `x` or naming one twice; `nmin` not
+#' a whole number from 1.
+#'
 #' @param x A vector, a data frame, or a list of vectors (each one a
 #'   variable, named by its name or position).
 #' @param ref `NULL`, or the reference level the analysis intends: one
@@ -55,6 +65,7 @@
 #'   levels, twins, value labels, likely codes, fewer than two levels seen,
 #'   or a stated reference in state `"low"`, `"empty"`, `"case"` or
 #'   `"absent"`.
+#' @seealso [clprep()] to prepare the variables once they are audited.
 #' @examples
 #' d <- data.frame(sex = c("Male", "male", "Female", "Female", NA),
 #'                 custody = c(TRUE, FALSE, TRUE, TRUE, FALSE),
