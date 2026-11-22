@@ -4,6 +4,35 @@
 #' relationship, locus by locus and overall. Loci are taken as independent;
 #' there is no allowance for mutation or coancestry. See `proof("kinidx")`.
 #'
+#' With \eqn{k_0, k_1, k_2} the probabilities that the two people share 0,
+#' 1 and 2 alleles identical by descent under the stated relationship, the
+#' index at a locus is
+#' \deqn{\mathrm{KI} = k_0 + k_1 \frac{P(G_2 \mid G_1, 1)}{P(G_2)} + k_2
+#' \frac{P(G_2 \mid G_1, 2)}{P(G_2)},}{KI = k0 + k1 P(G2 | G1, 1) / P(G2) +
+#' k2 P(G2 | G1, 2) / P(G2),}
+#' with \eqn{P(G_2)}{P(G2)} the product-rule chance of the second genotype
+#' and \eqn{P(G_2 \mid G_1, j)}{P(G2 | G1, j)} its chance given the first
+#' when \eqn{j} alleles are shared by descent. For \eqn{G_1 = ab}{G1 = ab}
+#' with frequencies \eqn{p_a, p_b}, the second ratio is
+#' \eqn{1/(2 p_a p_b)} when \eqn{G_2 = G_1} is heterozygous,
+#' \eqn{1/p_a^2} when it is the homozygote \eqn{aa}, and 0 otherwise; the
+#' first adds, for each allele of \eqn{G_1} that \eqn{G_2} carries,
+#' \eqn{1/(4 p)} (or \eqn{1/(2 p)} when \eqn{G_2} is homozygous), with
+#' \eqn{p} that allele's frequency. The named relationships use
+#' \eqn{(k_0, k_1, k_2)} = (0, 1, 0) for parent and child, (1/4, 1/2, 1/4)
+#' for full siblings, (1/2, 1/2, 0) for half siblings, grandparent or
+#' uncle, and (3/4, 1/4, 0) for first cousins. The combined index is the
+#' product over loci, \eqn{\mathrm{KI} = \prod_l \mathrm{KI}_l}{KI =
+#' prod_l KI_l}, and `post` is \eqn{\mathrm{KI} / (1 + \mathrm{KI})}{KI / (1
+#' + KI)}, the probability of the relationship when it and no relationship
+#' were equally likely beforehand.
+#'
+#' The index weighs the DNA for one relationship against one alternative;
+#' it is not the probability that the people are related, and `post`
+#' depends on prior odds of 1 that a court or analyst may not accept.
+#' Frequencies must come from a database for the relevant population; a
+#' locus with a mutation between true relatives can give an index of 0.
+#'
 #' @param g1,g2 The two genotypes: two-column matrices of allele labels, one
 #'   row per locus (row names name the loci), or two alleles for one locus.
 #' @param freq The population frequencies of the alleles of `g1`, same shape.
@@ -17,6 +46,21 @@
 #' @return A list: `locus`, a data frame with `locus` and `idx`; `log10idx`,
 #'   the base-10 logarithm of the combined index; and `post`, the probability
 #'   of the relationship at even prior odds.
+#'
+#'   Errors: genotypes or frequencies of different shapes, or loci whose
+#'   names differ; a frequency not above 0 and at most 1, or two different
+#'   frequencies for the alleles of a homozygote; a `rel` that is not one of
+#'   the names nor three probabilities from 0 that sum to 1.
+#' @references
+#'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
+#'   Statistical Genetics for Forensic Scientists*. Sinauer, Sunderland,
+#'   MA. Chapter 7.
+#'
+#'   Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
+#'   relatedness analysis: modern data and new challenges. *Nature Reviews
+#'   Genetics*, 7(10), 771-780. \doi{10.1038/nrg1960}
+#' @seealso [patidx()] for paternity with the mother typed, [gtmp()] for a
+#'   match with an unrelated person.
 #' @examples
 #' kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
 #' @export
@@ -33,6 +77,22 @@ kinidx <- function(g1, g2, freq, rel = "parent") {
 #' There is no allowance for mutation, so one inconsistent locus gives an
 #' index of 0. See `proof("patidx")`.
 #'
+#' With the mother typed, the index at a locus is
+#' \deqn{\mathrm{PI} = \frac{X}{Y}, \quad X = \tfrac{1}{4} \sum_{g \in M}
+#' \sum_{h \in F} 1(\{g, h\} = C), \quad Y = \tfrac{1}{2} \sum_{g \in M}
+#' p_{C \setminus g},}{PI = X / Y, X = (1/4) sum_(g in M) sum_(h in F)
+#' 1({g, h} = C), Y = (1/2) sum_(g in M) p(C minus g),}
+#' with \eqn{M} and \eqn{F} the two alleles of the mother and of the
+#' alleged father, \eqn{C} the child's genotype, and
+#' \eqn{p_{C \setminus g}}{p(C minus g)} the frequency of the child's
+#' other allele when the mother passes \eqn{g} (0 when \eqn{g} is not in
+#' \eqn{C}). \eqn{X} is the chance of the child's genotype given the
+#' mother and the alleged father, \eqn{Y} its chance given the mother and
+#' an unrelated man. The combined index is the product over loci and
+#' `post` is \eqn{\mathrm{PI} / (1 + \mathrm{PI})}{PI / (1 + PI)}, as for
+#' [kinidx()]. A probability of paternity at prior odds of 1 is a
+#' convention, not a finding: other priors give other values.
+#'
 #' @param child,father Genotypes: two-column matrices of allele labels, one
 #'   row per locus, or two alleles for one locus.
 #' @param freq The population frequencies of the child's alleles, same shape.
@@ -42,6 +102,11 @@ kinidx <- function(g1, g2, freq, rel = "parent") {
 #' @return A list: `locus`, a data frame with `locus` and `idx` (`NaN` where
 #'   the mother's genotype rules her out as mother); `log10idx`; and `post`,
 #'   the probability of paternity at even prior odds.
+#' @references
+#'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
+#'   Statistical Genetics for Forensic Scientists*. Sinauer, Sunderland,
+#'   MA. Chapter 7.
+#' @seealso [kinidx()].
 #' @examples
 #' patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
 #'        mother = c(12, 12))
@@ -61,12 +126,33 @@ patidx <- function(child, father, freq, mother = NULL) {
 #' With no alleles to explain and one unknown, the denominator is the chance
 #' a random person is not excluded from the mixture.
 #'
+#' With \eqn{P = \sum_i p_i} the summed frequency of the alleles in the
+#' mixture, \eqn{U} the alleles left unexplained and \eqn{x} the number of
+#' unknown contributors, the chance that \eqn{x} unrelated people carry
+#' only alleles of the mixture and between them every allele of \eqn{U}
+#' is, by inclusion and exclusion,
+#' \deqn{P_x(U) = \sum_{T \subseteq U} (-1)^{|T|} \Big(P - \sum_{j \in T}
+#' p_j\Big)^{2x},}{P_x(U) = sum_(T subset of U) (-1)^|T| (P - sum_(j in T)
+#' p_j)^(2x),}
+#' (0 when \eqn{U} has more than \eqn{2x} alleles), and
+#' \eqn{\mathrm{LR} = P_{x_p}(U_p) / P_{x_d}(U_d)}{LR = P_xp(U_p) /
+#' P_xd(U_d)} (Weir et al. 1997). Combine loci by multiplying their ratios.
+#' A mixture read without peak heights can be explained in more ways than
+#' the two accounts compared; the ratio weighs only those two.
+#'
 #' @param p The population frequencies of the alleles in the mixture: named
 #'   numbers above 0 with a sum of at most 1.
 #' @param np,nd The alleles left unexplained under the first and the second
 #'   account: names of `p` (or `character(0)`), at most 20.
 #' @param xp,xd The number of unknown contributors under each account.
-#' @return A named numeric vector: `num`, `den` and `lr`.
+#' @return A named numeric vector: `num` (\eqn{P_{x_p}(U_p)}{P_xp(U_p)}),
+#'   `den` (\eqn{P_{x_d}(U_d)}{P_xd(U_d)}) and `lr`, their ratio (`Inf` or
+#'   `NaN` when `den` is 0).
+#'
+#'   Errors: `p` unnamed, with repeated names, a value not above 0 and at
+#'   most 1, or a sum above 1; alleles that are not names of `p`, or more
+#'   than 20; a negative number of unknowns.
+#' @seealso [gtmp()] for a single-source profile.
 #' @references Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I.,
 #'   Walsh, K. A. J. and Buckleton, J. (1997). Interpreting DNA mixtures.
 #'   *Journal of Forensic Sciences*, 42(2), 213-222.
@@ -91,12 +177,29 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' person's probability of being the source goes up, not down. See
 #' `proof("dbsrch")`.
 #'
+#' With \eqn{m} the match probability, \eqn{n} the profiles searched and
+#' \eqn{N} the possible sources,
+#' \deqn{\mathrm{np} = \min(1, n m), \quad \mathrm{any} = 1 - (1 - m)^n,
+#' \quad \mathrm{post} = \frac{1}{1 + (N - n) m}.}{np = min(1, n m), any =
+#' 1 - (1 - m)^n, post = 1 / (1 + (N - n) m).}
+#' `post` assumes every one of the \eqn{N} possible sources was equally
+#' likely beforehand and that the others are unrelated to the matching
+#' person; relatives, or other evidence, change it. None of the three is
+#' the chance that the matching person is innocent of the offence.
+#'
 #' @param mp The profile match probability: one number above 0 and at most 1.
 #' @param n The number of profiles searched, the match included.
 #' @param pop `NULL`, or the number of possible sources, at least `n`.
 #' @return A named numeric vector: `np`, `any` and, when `pop` is given,
 #'   `post`.
-#' @references Balding, D. J. and Donnelly, P. (1996). Evaluating DNA profile
+#'
+#'   Errors: `mp` not above 0 and at most 1; `n` below 1; `pop` below `n`.
+#' @references
+#'   National Research Council (1996). *The Evaluation of Forensic DNA
+#'   Evidence*. National Academy Press, Washington, DC. Chapter 5.
+#'   \doi{10.17226/5141}
+#'
+#'   Balding, D. J. and Donnelly, P. (1996). Evaluating DNA profile
 #'   evidence when the suspect is identified through a database search.
 #'   *Journal of Forensic Sciences*, 41(4), 603-607.
 #'   \doi{10.1520/JFS13961J}
@@ -118,6 +221,16 @@ dbsrch <- function(mp, n, pop = NULL) {
 #' well and still report ratios that are too large or too small. See
 #' `proof("cllrmin")` and `proof("lrcal")`.
 #'
+#' With \eqn{N_s} same-source and \eqn{N_d} different-source ratios,
+#' \deqn{C_{\mathrm{llr}} = \frac{1}{2 \log 2} \Big(\frac{1}{N_s}
+#' \sum_{i} \log(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_{j} \log(1 +
+#' \mathrm{LR}_j)\Big),}{Cllr = (1 / (2 log 2)) ((1 / N_s) sum_i log(1 +
+#' 1 / LR_i) + (1 / N_d) sum_j log(1 + LR_j)),}
+#' the first sum over the same-source and the second over the
+#' different-source ratios, and `min` is the same cost of the ratios of
+#' [lrcal()]. The values are in bits: 0 is perfect, 1 is a system that
+#' always reports 1.
+#'
 #' @inheritParams cllr
 #' @return A named numeric vector: `cllr`, `min` and `cal`, with
 #'   `cllr = min + cal`.
@@ -137,6 +250,17 @@ cllrmin <- function(same, diff) {
 #' pool-adjacent-violators algorithm, keeping their order. The result can
 #' hold 0 and `Inf`: the data never contradicted those ratios. See
 #' `proof("lrcal")`.
+#'
+#' All the ratios are sorted together (ties kept as one block) and each
+#' is given the share \eqn{\hat q}{q} of same-source comparisons in its
+#' block, the blocks pooled until those shares never fall as the ratio
+#' grows (Ayer et al. 1955). The calibrated ratio is that share turned
+#' back into a ratio, with the prior odds of the set removed:
+#' \deqn{\mathrm{LR}^{\mathrm{cal}} = \frac{\hat q}{1 - \hat q}
+#' \frac{N_d}{N_s},}{LR_cal = q / (1 - q) N_d / N_s,}
+#' with \eqn{N_s} and \eqn{N_d} the numbers of same-source and
+#' different-source ratios. The calibration is fitted to these data: on
+#' the same data it flatters a system, so judge it on a separate set.
 #'
 #' @inheritParams cllr
 #' @return A list: `same` and `diff`, the calibrated ratios in the order
@@ -161,10 +285,24 @@ lrcal <- function(same, diff) {
 #' low; where each crosses 0 shows the rate of misleading evidence.
 #' `proof()` records no theorem for this plot.
 #'
+#' The curves are drawn against \eqn{\log_{10}}{log10} of the ratio: a
+#' point at \eqn{t} has height
+#' \eqn{\frac{1}{N}\#\{i : \log_{10}\mathrm{LR}_i \ge t\}}{(1 / N)
+#' #{i : log10 LR_i >= t}} over the \eqn{N} ratios of that kind. The
+#' height of the different-source curve at 0 is the rate of misleading
+#' evidence in favour of the same source; one minus the height of the
+#' same-source curve just above 0 is the rate in favour of different
+#' sources.
+#'
 #' @inheritParams cllr
 #' @param ... Passed to [graphics::plot()].
 #' @return Invisibly, a list of two data frames, `same` and `diff`, each with
 #'   `log10lr` and `share` (the share of ratios at or above it).
+#' @references Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline
+#'   for the validation of likelihood ratio methods used for forensic
+#'   evidence evaluation. *Forensic Science International*, 276, 142-153.
+#'   \doi{10.1016/j.forsciint.2016.03.048}
+#' @seealso [cllr()], [eceplt()].
 #' @srrstats {EA5.0} Curves differ by line type, not colour, and no
 #'   typeface or text size is set.
 #' @srrstats {EA5.0b} No colour is used, so colour vision does not matter.
@@ -195,10 +333,22 @@ tipplt <- function(same, diff, ...) {
 #' curves pass through the values of [cllrmin()]. `proof()` records no
 #' theorem for this plot.
 #'
+#' With prior log10 odds \eqn{o}, prior odds \eqn{O = 10^o} and prior
+#' probability \eqn{\pi = O / (1 + O)}, the empirical cross-entropy is
+#' \deqn{\mathrm{ECE}(o) = \frac{\pi}{N_s} \sum_i \log_2\Big(1 +
+#' \frac{1}{\mathrm{LR}_i O}\Big) + \frac{1 - \pi}{N_d} \sum_j
+#' \log_2(1 + \mathrm{LR}_j O),}{ECE(o) = (pi / N_s) sum_i log2(1 + 1 /
+#' (LR_i O)) + ((1 - pi) / N_d) sum_j log2(1 + LR_j O),}
+#' the first sum over the same-source and the second over the
+#' different-source ratios. `ece` uses the ratios as given, `min` those of
+#' [lrcal()], and `ref` a ratio of 1 for every comparison. At \eqn{o = 0}
+#' `ece` and `min` equal `cllr` and `min` of [cllrmin()].
+#'
 #' @inheritParams cllr
 #' @inheritParams tipplt
 #' @param lo The prior log10 odds to draw at.
-#' @return Invisibly, a data frame: `lo`, `ece`, `min` and `ref`.
+#' @return Invisibly, a data frame: `lo` (the prior log10 odds), `ece`,
+#'   `min` and `ref` (each in bits, as above).
 #' @references Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:
 #'   measuring calibration of likelihood ratios. *Forensic Science
 #'   International*, 230(1-3), 156-169. \doi{10.1016/j.forsciint.2013.04.014}
