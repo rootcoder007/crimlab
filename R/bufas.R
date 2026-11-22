@@ -8,6 +8,20 @@
 #' Bowers and Johnson 2003) does not reach the comparison. `buf` should be
 #' several times `r`.
 #'
+#' With \eqn{d_s(i)} the distance from place \eqn{i} to the nearest site
+#' and \eqn{d_c(i)} to the nearest comparison point, place \eqn{i} is
+#' treated when \eqn{d_s(i) \le r}{d_s(i) <= r}, a comparison when
+#' \eqn{d_s(i) > r}, \eqn{d_c(i) \le r}{d_c(i) <= r} and \eqn{d_s(i) >}
+#' `buf`, and excluded otherwise. A place within `r` of both a site and a
+#' comparison point is treated. Distances are straight lines in the plane
+#' of the coordinates. The assignment is a design, not a finding: whether
+#' the buffer is wide enough is a judgement about how far an effect can
+#' travel, and the counts in `n` show how many places each choice leaves.
+#'
+#' Errors: `x`, `y`, `site` or `comp` not coordinates of the forms
+#' [cgstat()] accepts, or not finite; `r` not one number above 0; `buf`
+#' below 0.
+#'
 #' @inheritParams cgstat
 #' @param site,comp The sites and the comparison points, as coordinates in
 #'   the form of `x` (longitude and latitude when `lonlat = TRUE`).
@@ -23,6 +37,7 @@
 #'   geographical displacement and diffusion of benefit effects of crime
 #'   prevention activity. *Journal of Quantitative Criminology*, 19(3),
 #'   275-301. \doi{10.1023/A:1024909009240}
+#' @seealso [cgstat()] for the forms of the coordinates.
 #' @examples
 #' set.seed(4)
 #' p <- cbind(x = runif(200, 0, 5000), y = runif(200, 0, 5000))
