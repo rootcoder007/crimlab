@@ -14,10 +14,37 @@
 #' 10"`, `"less than 10"`, `"<10"` (to 9 for whole numbers). Thousands
 #' separators are dropped. With `clsup = FALSE` a `"60+"` band starts at 61.
 #' An open top band ends at `cap`, or at `fac` times its start; an open
-#' bottom band starts at `floor`, or at 0.
+#' bottom band starts at `floor`, or at 0 (at its end, when the end is
+#' below 0).
+#'
+#' With \eqn{a} and \eqn{b} the lower and upper ends used for a band
+#' (for an open top band \eqn{b = } `cap`, or \eqn{b = f a} with \eqn{f}
+#' = `fac`), the value placed in it is \eqn{(a + b) / 2} for
+#' `"midpoint"`, \eqn{a} for `"lower"`, \eqn{b} for `"upper"` and
+#' \eqn{\sqrt{a b}}{sqrt(a b)} for `"geometric"` (the midpoint where
+#' \eqn{a \le 0}{a <= 0}). With `cnts` = \eqn{n_j}, band \eqn{j}'s value
+#' is repeated \eqn{n_j} times (rounded to a whole number). With `stat`,
+#' the statistic \eqn{T} of the expanded values is recomputed at each cap
+#' \eqn{c} in `caps`; `span` is \eqn{\max_c T(c) - \min_c T(c)}{max T(c)
+#' - min T(c)} and `relspan` is `span` over the median of \eqn{|T(c)|}.
+#' A large `relspan` means the published table cannot settle the
+#' statistic: the answer is mostly the cap that was assumed.
+#'
+#' A value placed in a band is an assumption about where the units sit,
+#' not a measurement. Grouped data and the estimators built on them are
+#' reviewed in Heitjan (1989).
+#'
+#' Errors: `x` not text or a factor, or empty; `clsup` or `intsca` not
+#' `TRUE` or `FALSE`; `rule` not one of the four; `fac` not above 0; a
+#' `cap` below the start of the open top band, or a `floor` above the end
+#' of the open bottom band; `cnts` not finite numbers from 0, one per
+#' band; with counts, a band that cannot be read and `drop = FALSE`;
+#' `stat` not a function, given without `cnts` or without an open top
+#' band, or not giving one number; `caps` not numbers.
 #'
 #' @param x The band labels: text or a factor.
-#' @param cnts `NULL`, or the number of units in each band: numbers from 0.
+#' @param cnts `NULL`, or the number of units in each band: numbers from 0
+#'   (rounded to whole numbers when the values are expanded).
 #' @param rule Where in a band its value sits: `"midpoint"`, `"lower"`,
 #'   `"upper"` or `"geometric"` (the midpoint where the lower end is 0).
 #' @param cap `NULL`, or the end assumed for an open top band.
@@ -38,6 +65,12 @@
 #'   ends used); `vals`, the expanded values (with `cnts`); `sens` (with
 #'   `stat`): a data frame of `cap` and `value`, and `span` and `relspan`
 #'   (the span over the caps, absolute and over the median absolute value).
+#'   A band that cannot be read has `NA` ends and value.
+#' @references
+#'   Heitjan, D. F. (1989). Inference from grouped continuous data: a
+#'   review. *Statistical Science*, 4(2), 164-179.
+#'   \doi{10.1214/ss/1177012601}
+#' @seealso [pbbnd()] for the bounds of rounded and suppressed cells.
 #' @examples
 #' b <- c("1-5", "6-15", "16-30", "31-60", "Over 60")
 #' n <- c(40, 25, 15, 12, 8)
@@ -100,6 +133,27 @@ bandx <- function(
 #' interval that spans 0 cannot tell a rise from a fall. See
 #' `proof("pbbnd")`.
 #'
+#' For a published count \eqn{x} rounded to base \eqn{r} = `rnd`, the
+#' true count lies in \eqn{[\max(0, x - r/2), x + r/2]}{[max(0, x - r/2),
+#' x + r/2]} for `"nearest"` and in \eqn{[\max(0, x - (r - 1)), x + (r -
+#' 1)]}{[max(0, x - (r - 1)), x + (r - 1)]} for `"random"`. A cell
+#' suppressed below \eqn{k} lies in \eqn{[0, k - 1]}. With the bounds
+#' \eqn{[L_1, U_1]} now and \eqn{[L_0, U_0]} before, the change lies in
+#' \eqn{[L_1 - U_0, U_1 - L_0]} and the percent change in
+#' \eqn{[100 (L_1 / U_0 - 1), 100 (U_1 / L_0 - 1)]}{[100 (L1 / U0 - 1),
+#' 100 (U1 / L0 - 1)]} (`NA` where the divisor is 0). With a population
+#' \eqn{P}, a rate's bounds are \eqn{\mathrm{per} \cdot L / P}{per L / P}
+#' and \eqn{\mathrm{per} \cdot U / P}{per U / P}. These are the bounds of
+#' every count the table allows, not a confidence interval: no
+#' probability is attached to the values inside.
+#'
+#' Errors: `x` or `prev` not numbers or text cells, a number below 0 or
+#' not finite, or a text cell that is neither a number nor a suppression
+#' mark; `prev` not one cell per cell of `x`; `rnd` not above 0; `kind`
+#' not one of the two; a suppressed cell with neither a `"<k"` limit nor
+#' `suplim`; `pop` or `prepop` not above 0, or not one number or one per
+#' cell; `per` not above 0.
+#'
 #' @param x The published cells: numbers from 0, or text holding numbers
 #'   (with thousands separators), `"<k"` and suppression markers.
 #' @param rnd `NULL`, or the rounding base: one number above 0.
@@ -118,6 +172,8 @@ bandx <- function(
 #'   data frame (`chglo`, `chgup` the change's bounds, `pctlo`, `pctup` the
 #'   percent change's, and with populations `ratelo`, `rateup`,
 #'   `preratelo`, `prerateup`).
+#' @seealso [yoypx()] for the change of a published series with exact
+#'   intervals, and [bandx()] for banded categories.
 #' @examples
 #' pbbnd(c("1,240", "35", "<5", "x"), rnd = 5, suplim = 10)
 #' pbbnd(c(120, 15), rnd = 5, prev = c(100, 20), pop = 5e4)
@@ -169,6 +225,41 @@ pbbnd <- function(
 #' A flag marks a change with no earlier period, an earlier period of 0,
 #' or one below `minbase`.
 #'
+#' With \eqn{x_1} the value now and \eqn{x_0} the value `lag` periods
+#' before in the same group, `change` is \eqn{x_1 - x_0} and `pctchg` is
+#' \eqn{100 (x_1 - x_0) / x_0}. For counts, the two are taken as Poisson
+#' with means \eqn{\lambda_1} and \eqn{\lambda_0}; given their sum,
+#' \eqn{x_1} is binomial with \eqn{\pi = \lambda_1 / (\lambda_1 +
+#' \lambda_0)}{pi = lambda_1 / (lambda_1 + lambda_0)} (Przyborowski and
+#' Wilenski 1940). The Clopper and Pearson (1934) limits of \eqn{\pi} at
+#' level \eqn{1 - \alpha},
+#' \deqn{\pi_L = B(\alpha/2; x_1, x_0 + 1), \quad
+#'   \pi_U = B(1 - \alpha/2; x_1 + 1, x_0),}{pi_L = B(alpha/2; x_1, x_0 + 1),
+#'   pi_U = B(1 - alpha/2; x_1 + 1, x_0),}
+#' with \eqn{B(q; a, b)} the \eqn{q} quantile of the beta distribution
+#' (\eqn{\pi_L = 0} when \eqn{x_1 = 0}, \eqn{\pi_U = 1} when
+#' \eqn{x_0 = 0}), give `pctlo` and `pctup` as
+#' \eqn{100 (\pi / (1 - \pi) - 1)}{100 (pi / (1 - pi) - 1)}, an upper end
+#' of `Inf` when \eqn{\pi_U = 1}. `p` is the exact two-sided binomial
+#' p-value of \eqn{\pi = 1/2} (no change), as [stats::binom.test()]. The
+#' interval and the test assume the two periods have the same exposure
+#' (population, length): for a change in rate, compare rates, not counts.
+#' `padj` adjusts the p-values of all the changes together, by `adj`
+#' (Benjamini and Hochberg 1995 for the default `"BH"`). With `rnd`,
+#' `envlo` to `envpup` are the bounds of [pbbnd()] on the change, and
+#' `cpctlo`, `cpctup` the wider of the exact interval and that envelope.
+#'
+#' A significant change says the count moved by more than chance alone
+#' would make likely; it does not say why. A flagged row (a small or zero
+#' base) gives a percent change that is unstable or undefined.
+#'
+#' Errors: `x` not numbers (counts from 0 for `"count"`); `prd` not one
+#' number per row; `by` not one label per row; `lag` not above 0;
+#' `minbase` below 0; `level` or `alpha` not between 0 and 1; `units`,
+#' `kind` or `adj` not one of theirs; `rnd` not above 0, or given with
+#' `units` other than `"count"`; a period and the one before adding up to
+#' more than \eqn{2^{53}}{2^53}.
+#'
 #' @param x The values: counts from 0, or numbers (`units` other than
 #'   `"count"`).
 #' @param prd The period of each row: numbers (a year, a month index); the
@@ -188,7 +279,25 @@ pbbnd <- function(
 #'   `change`, `pctchg` (`ppchg` for percentages), `flag`; for counts also
 #'   `pctlo`, `pctup`, `p`, `padj`, `signif`, and with `rnd` `envlo`,
 #'   `envup`, `envplo`, `envpup` (the envelope of the change and of the
-#'   percent change) and `cpctlo`, `cpctup`.
+#'   percent change) and `cpctlo`, `cpctup` (the percent change interval
+#'   that covers both). `pctchg`, `pctlo` and `pctup` are in percent;
+#'   `flag` is `NA` where nothing is flagged.
+#' @references
+#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#'   fiducial limits illustrated in the case of the binomial.
+#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+#'
+#'   Przyborowski, J. and Wilenski, H. (1940). Homogeneity of results in
+#'   testing samples from Poisson series. *Biometrika*, 31(3-4), 313-323.
+#'   \doi{10.1093/biomet/31.3-4.313}
+#'
+#'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+#'   discovery rate: a practical and powerful approach to multiple
+#'   testing. *Journal of the Royal Statistical Society: Series B
+#'   (Methodological)*, 57(1), 289-300.
+#'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
+#' @seealso [pbbnd()] for the bounds of rounded cells, [stats::binom.test()]
+#'   and [stats::p.adjust()].
 #' @examples
 #' d <- data.frame(year = rep(2019:2023, 2),
 #'                 svc = rep(c("A", "B"), each = 5),
