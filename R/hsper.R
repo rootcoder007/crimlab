@@ -13,6 +13,19 @@
 #' persistence that tells chronic hot spots from flare-ups (Weisburd,
 #' Bushway, Lum and Yang 2004).
 #'
+#' In symbols, with \eqn{H_t} the hot cells of period \eqn{t},
+#' \deqn{k = \lceil \mathrm{top} \cdot m \rceil, \quad
+#' \mathrm{jacc}_t = \frac{|H_t \cap H_{t-1}|}{|H_t \cup H_{t-1}|},}{k =
+#' ceiling(top m), jacc_t = |H_t and H_(t-1)| / |H_t or H_(t-1)|,}
+#' so a Jaccard overlap of 1 means the same cells were hot in both
+#' periods and 0 that none was. `nhalf` is the smallest number of cells,
+#' taken from the busiest, whose incidents reach half the period's; a
+#' small `shalf` means the incidents are concentrated in few places.
+#'
+#' The grid and the `top` share are choices: other cell sizes or origins
+#' can move a hot spot across cell edges. A hot cell describes recorded
+#' incidents, not the people of the place.
+#'
 #' @inheritParams cgstat
 #' @param prd The period of each incident: labels (a year, a month, a
 #'   quarter), taken in sorted order (a factor in the order of its levels),
@@ -33,10 +46,12 @@
 #'   per active cell: its centre `x`, `y` (in degrees when `lonlat =
 #'   TRUE`), `n`, `nhot` and `run`; `hot`, a logical matrix of cells by
 #'   periods; `cell`, each incident's cell (a row of `cells`); and `k`.
+#'   Printing shows the table of periods.
 #' @references Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004).
 #'   Trajectories of crime at places: a longitudinal study of street
 #'   segments in the city of Seattle. *Criminology*, 42(2), 283-322.
 #'   \doi{10.1111/j.1745-9125.2004.tb00521.x}
+#' @seealso [hsacc()] for how well a map of hot spots predicts.
 #' @examples
 #' set.seed(1)
 #' n <- 600
