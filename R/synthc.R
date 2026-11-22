@@ -4,18 +4,45 @@
 #' before the policy, as its counterfactual after; with the placebo test
 #' that runs the same method on every comparison unit.
 #'
-#' The weights solve `min_w sum_{t < T0} (y_1t -` `sum_j w_j y_jt)^2` over
-#' `w_j >= 0`, `sum_j w_j = 1`, the periods before adoption `T0`. The
-#' problem is the nearest point of a convex hull to the origin, solved
-#' exactly by Wolfe's minimum-norm-point algorithm. The effect in each
-#' period is the gap `y_1t - sum_j w_j y_jt`. For inference each
-#' comparison unit in turn is treated as if it had adopted, with the
-#' others as its donors; the ratio of the root mean squared gap after
-#' adoption to that before ranks the treated unit among the placebos, and
-#' `p` is `(1 + the placebos with a` `ratio at least the treated`
-#' `unit's) / (1 + the placebos)` (Abadie, Diamond and Hainmueller 2010). The
-#' weights
-#' match the outcomes before adoption only, not separate predictors.
+#' With \eqn{y_{1t}}{y_1t} the treated unit's outcome in period \eqn{t},
+#' \eqn{y_{jt}}{y_jt} that of comparison unit \eqn{j = 1, \dots, J}{j = 1,
+#' ..., J}, and \eqn{T_0} the periods before adoption, the weights solve
+#' \deqn{\hat w = \arg\min_{w} \sum_{t \le T_0} \Big(y_{1t} - \sum_j w_j
+#'   y_{jt}\Big)^2 \quad \text{subject to } w_j \ge 0, \ \sum_j w_j = 1.}{w
+#'   = argmin sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 subject to w_j >= 0,
+#'   sum_j w_j = 1.}
+#' The problem is the nearest point of a convex hull to the origin, solved
+#' exactly by Wolfe's (1976) minimum-norm-point algorithm. The weights
+#' match the outcomes before adoption only, not separate predictors. The
+#' effect in each period is the gap \eqn{\hat\alpha_t = y_{1t} - \sum_j
+#' \hat w_j y_{jt}}{gap_t = y_1t - sum_j w_j y_jt}, and the fit is
+#' summarised by the root mean squared gap before and after adoption,
+#' \deqn{\mathrm{rmspe}_{pre} = \Big(\frac{1}{T_0} \sum_{t \le T_0}
+#'   \hat\alpha_t^2\Big)^{1/2}, \qquad \mathrm{rmspe}_{post} =
+#'   \Big(\frac{1}{T_1} \sum_{t > T_0} \hat\alpha_t^2\Big)^{1/2}, \qquad r =
+#'   \frac{\mathrm{rmspe}_{post}}{\mathrm{rmspe}_{pre}},}{rmspepre =
+#'   sqrt(mean_(t <= T0) gap_t^2), rmspepost = sqrt(mean_(t > T0) gap_t^2),
+#'   ratio = rmspepost / rmspepre,}
+#' with \eqn{T_1} the periods after. For inference each comparison unit in
+#' turn is treated as if it had adopted, with the other \eqn{J - 1} as its
+#' donors, giving its ratio \eqn{r_j}; the placebo \eqn{p}-value (Abadie,
+#' Diamond and Hainmueller 2010) is
+#' \deqn{p = \frac{1 + \#\{j : r_j \ge r\}}{1 + J}.}{p = (1 + #{j : r_j >=
+#'   r}) / (1 + J).}
+#' A placebo whose weights cannot be solved counts as below the treated
+#' unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
+#' with few comparison units the test cannot reject at the usual levels.
+#'
+#' A good fit before adoption is needed for the gap after it to mean
+#' anything: read `rmspepre` against the size of the effect. The method
+#' assumes the treated unit lies within the range of the comparison units
+#' (the weights cannot extrapolate) and that no comparison unit was itself
+#' affected by the policy.
+#'
+#' Errors: an unbalanced panel; no treated unit or more than one; fewer
+#' than two comparison units; an adoption period that is not a period of
+#' `time` after the first; weights that cannot be solved (degenerate
+#' paths).
 #'
 #' @inheritParams evtst
 #' @param time The period of each row: numbers; a balanced panel.
@@ -37,6 +64,8 @@
 #'
 #'   Wolfe, P. (1976). Finding the nearest point in a polytope.
 #'   *Mathematical Programming*, 11, 128-149. \doi{10.1007/BF01580381}
+#' @seealso [sdidx()] for several treated units adopting together,
+#'   [stgdid()] for adoption at different times.
 #' @examples
 #' d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
 #' i <- match(d$town, LETTERS)
@@ -77,23 +106,59 @@ print.synthc <- function(x, ...) {
 #' so that they predict the comparison units' level after, and the
 #' difference in differences taken with both weights.
 #'
-#' With `N0` comparison units, `N1` treated, `T0` periods before adoption
-#' and `T1` after, the unit weights solve `min (1/T0) sum_{t <= T0} (w0`
-#' `+ sum_j w_j y_jt -` `ybar_1t)^2 + zeta^2 ||w||^2` over the simplex, with
-#' `zeta = (N1 T1)^(1/4) sigma` and `sigma` the standard deviation of the
-#' comparison units' first differences before adoption; the time weights
-#' solve the same problem across comparison units, predicting each unit's
-#' mean after adoption from its periods before, with `zeta = 1e-6 sigma`.
-#' The estimate is `(ybar_1,post - sum_t l_t` `ybar_1t) - sum_j w_j`
-#' `(ybar_j,post - sum_t l_t` `y_jt)`. The weights are the exact solutions of
-#' these convex problems (Wolfe's minimum-norm point); the 'synthdid'
-#' package runs Frank-Wolfe steps and then sparsifies, so its estimate
-#' differs slightly. The standard error is the placebo one when one unit
-#' is treated (a comparison unit drawn at random treated as if adopting,
-#' the weights solved again, `reps` times; `sqrt((reps - 1) / reps)` times
-#' the standard deviation), and otherwise the jackknife over units with
-#' the weights held (Arkhangelsky et al. 2021, algorithms 3 and 4; `NA`
-#' when one comparison unit carries all the weight).
+#' With \eqn{N_0} comparison units, \eqn{N_1} treated, \eqn{T_0} periods
+#' before adoption and \eqn{T_1} after, \eqn{\bar y_{1t}}{ybar_1t} the
+#' treated units' mean in period \eqn{t} and \eqn{y_{jt}}{y_jt} comparison
+#' unit \eqn{j}'s outcome, the unit weights solve
+#' \deqn{(\hat\omega_0, \hat\omega) = \arg\min \frac{1}{T_0} \sum_{t \le
+#'   T_0} \Big(\omega_0 + \sum_j \omega_j y_{jt} - \bar y_{1t}\Big)^2 +
+#'   \zeta^2 \|\omega\|^2, \qquad \zeta = (N_1 T_1)^{1/4} \hat\sigma,}{min
+#'   (1/T0) sum_(t <= T0) (w0 + sum_j w_j y_jt - ybar_1t)^2 + zeta^2
+#'   ||w||^2, zeta = (N1 T1)^(1/4) sigma,}
+#' over \eqn{\omega}{w} on the simplex (\eqn{\omega_j \ge 0}{w_j >= 0},
+#' \eqn{\sum_j \omega_j = 1}{sum w_j = 1}) with a free intercept
+#' \eqn{\omega_0}{w0}, and \eqn{\hat\sigma}{sigma} the standard deviation
+#' (on \eqn{N_0 (T_0 - 1) - 1}{N0 (T0 - 1) - 1}) of the comparison units'
+#' first differences before adoption. The time weights solve the same
+#' problem across comparison units, predicting each unit's mean after
+#' adoption \eqn{\bar y_{j,post}}{ybar_j,post} from its periods before:
+#' \deqn{\min \frac{1}{N_0} \sum_j \Big(\lambda_0 + \sum_{t \le T_0}
+#'   \lambda_t y_{jt} - \bar y_{j,post}\Big)^2 + \zeta_\lambda^2
+#'   \|\lambda\|^2, \qquad \zeta_\lambda = 10^{-6} \hat\sigma,}{min (1/N0)
+#'   sum_j (l0 + sum_(t <= T0) l_t y_jt - ybar_j,post)^2 + zl^2 ||l||^2, zl
+#'   = 1e-6 sigma,}
+#' over \eqn{\lambda}{l} on the simplex. The estimate is
+#' \deqn{\hat\tau = \Big(\bar y_{1,post} - \sum_t \hat\lambda_t \bar
+#'   y_{1t}\Big) - \sum_j \hat\omega_j \Big(\bar y_{j,post} - \sum_t
+#'   \hat\lambda_t y_{jt}\Big).}{tau = (ybar_1,post - sum_t l_t ybar_1t) -
+#'   sum_j w_j (ybar_j,post - sum_t l_t y_jt).}
+#' The weights are the exact solutions of these convex problems (Wolfe's
+#' minimum-norm point); the 'synthdid' package runs Frank-Wolfe steps and
+#' then sparsifies, so its estimate differs slightly.
+#'
+#' The standard error is the placebo one when one unit is treated
+#' (Arkhangelsky et al. 2021, algorithm 4): a comparison unit drawn at
+#' random is treated as if adopting, the rest its comparison, the weights
+#' solved again, \eqn{B} = `reps` times, and
+#' \eqn{\mathrm{se} = \{(B - 1)/B\}^{1/2} s_B}{se = sqrt((B - 1) / B) s_B},
+#' with \eqn{s_B} the standard deviation of the placebo estimates (draws
+#' whose weights fail are dropped). Otherwise it is the jackknife over the
+#' \eqn{N = N_0 + N_1} units with the weights held (algorithm 3): dropping
+#' unit \eqn{i}, renormalising the remaining \eqn{\hat\omega}{w}, gives
+#' \eqn{\hat\tau_{(i)}}{tau_(i)}, and \eqn{\mathrm{se}^2 = \frac{N - 1}{N}
+#' \sum_i (\hat\tau_{(i)} - \bar\tau)^2}{se^2 = (N - 1) / N sum_i (tau_(i)
+#' - mean(tau_(.)))^2}; `NA` when one comparison unit carries all the
+#' weight. The interval is \eqn{\hat\tau \pm z_{1 - \alpha/2}
+#' \mathrm{se}}{tau +/- z(1 - alpha/2) se}, with \eqn{1 - \alpha}{1 -
+#' alpha} the `level`. The placebo standard error
+#' assumes the comparison units are exchangeable with the treated one;
+#' with few comparison units it is rough.
+#'
+#' Errors: an unbalanced panel; no treated unit; treated units with
+#' different adoption periods; fewer than two comparison units; an
+#' adoption period that is not a period of `time` after the first;
+#' weights that cannot be solved; `reps` not a whole number from 2;
+#' `level` outside 0 to 1.
 #'
 #' @inheritParams synthc
 #' @param first The period each row's unit is first treated, one period for
@@ -110,6 +175,8 @@ print.synthc <- function(x, ...) {
 #'   Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. and
 #'   Wager, S. (2021). Synthetic difference-in-differences. *American
 #'   Economic Review*, 111(12), 4088-4118. \doi{10.1257/aer.20190159}
+#' @seealso [synthc()] for one treated unit with a placebo test,
+#'   [stgdid()] for adoption at different times.
 #' @examples
 #' d <- expand.grid(year = 2010:2024, town = LETTERS[1:10])
 #' i <- match(d$town, LETTERS)
