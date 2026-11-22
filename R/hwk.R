@@ -9,22 +9,40 @@
 #' background.
 #'
 #' The intensity is \deqn{\lambda(t) = \nu(t) + \eta \sum_{t_j < t} g(t -
-#' t_j)} over the window `[0, hor]`, with a normalised kernel `g`:
+#' t_j)}{lambda(t) = nu(t) + eta sum_(t_j < t) g(t - t_j)} over the window
+#' `[0, hor]`, with a normalised kernel `g` (it integrates to 1, so
+#' \eqn{\eta} is the mean number of events one event triggers):
 #' exponential (`"exp"`, rate `beta`: a Markovian process), Weibull
 #' (`"weibull"`, `shape` and `scale`) or Lomax (`"lomax"`, the power-law
-#' kernel of seismology's modified Omori law, `shape` and `scale`, density
-#' `shape / scale (1 + t /` `scale)^-(shape + 1)`). The baseline is constant
-#' (`"const"`, \eqn{\nu = e^{a_0}}) or a log-linear trend with one cycle of
-#' length `per` (`"cycle"`, \eqn{\nu(t) = \exp(a_0 + a_1 t / hor + a_2
-#' \sin(2 \pi t / per) + a_3 \cos(2 \pi t / per))}), whose integral is taken
+#' kernel of seismology's modified Omori law, `shape` and `scale`),
+#' \deqn{g(t) = \beta e^{-\beta t}, \quad g(t) = \frac{k}{s}
+#' \Big(\frac{t}{s}\Big)^{k-1} e^{-(t/s)^k}, \quad g(t) = \frac{k}{s}
+#' \Big(1 + \frac{t}{s}\Big)^{-(k+1)},}{g(t) = beta exp(-beta t), g(t) =
+#' (k / s) (t / s)^(k - 1) exp(-(t / s)^k), g(t) = (k / s) (1 + t /
+#' s)^(-(k + 1)),}
+#' with \eqn{k} the shape and \eqn{s} the scale. The baseline is constant
+#' (`"const"`, \eqn{\nu = e^{a_0}}{nu = exp(a0)}) or a log-linear trend
+#' with one cycle of length `per` (`"cycle"`), \deqn{\nu(t) = \exp\Big(a_0
+#' + a_1 \frac{t}{\mathrm{hor}} + a_2 \sin\frac{2 \pi t}{\mathrm{per}} +
+#' a_3 \cos\frac{2 \pi t}{\mathrm{per}}\Big),}{nu(t) = exp(a0 + a1 t / hor
+#' + a2 sin(2 pi t / per) + a3 cos(2 pi t / per)),} whose integral is taken
 #' by Simpson's rule on steps of at most `per / 16`. The log-likelihood is
-#' \eqn{\sum_i \log \lambda(t_i) - \int_0^{hor} \lambda}; it is maximised
+#' \deqn{\ell = \sum_i \log \lambda(t_i) - \int_0^{\mathrm{hor}}
+#' \lambda(t)\, dt;}{l = sum_i log lambda(t_i) - integral_0^hor lambda(t)
+#' dt;} it is maximised
 #' with its analytic gradient by BFGS over the baseline terms, the logit of
 #' `eta` (so `0 < eta < 1`) and the logarithms of the kernel parameters.
 #' The exponential kernel is fitted from two starts and the better optimum
 #' kept; the others from their own start and from the exponential fit (the
 #' shape-1 member). Standard errors come from the inverse of the numerical
-#' Hessian of the analytic gradient.
+#' Hessian of the analytic gradient. `aic` is \eqn{-2\ell + 2q}{-2 l + 2
+#' q} and `bic` \eqn{-2\ell + q \log n}{-2 l + q log n}, with \eqn{q} the
+#' parameters and \eqn{n} the events.
+#'
+#' A branching ratio near 1 can also come from a baseline that changes
+#' more than the model allows (a trend or season left out), so compare
+#' baselines before reading `eta` as contagion. The fit describes the
+#' timing of recorded events; it does not say which event caused which.
 #'
 #' Several kernels or baselines fit every combination: `cmp` compares them
 #' (the exponential kernel against the others is the comparison of a
@@ -32,8 +50,8 @@
 #' is returned. `branch` holds the arithmetic of the branching process:
 #' a cluster started by one background event has `1 / (1 - eta)` events on
 #' average, a constant baseline \eqn{\nu} gives the stationary rate
-#' \eqn{\nu / (1 - eta)}, and the share of events that are triggered is
-#' `eta` (`proof("hwkfit")`).
+#' \eqn{\nu / (1 - \eta)}{nu / (1 - eta)}, and the share of events that
+#' are triggered is `eta` (`proof("hwkfit")`).
 #'
 #' Events at one instant do not excite each other: the sum runs over
 #' strictly earlier events. Times recorded to a resolution (dates, whole
@@ -73,7 +91,7 @@
 #'
 #'   Ozaki, T. (1979). Maximum likelihood estimation of Hawkes'
 #'   self-exciting point processes. *Annals of the Institute of Statistical
-#'   Mathematics*, 31, 145-155. \doi{10.1007/BF02480272}
+#'   Mathematics*, 31(1), 145-155. \doi{10.1007/BF02480272}
 #'
 #'   Mohler, G. O., Short, M. B., Brantingham, P. J., Schoenberg, F. P. and
 #'   Tita, G. E. (2011). Self-exciting point process modeling of crime.
@@ -117,8 +135,10 @@ print.hwkfit <- function(x, ...) {
 #' Hawkes process: time-rescaling residuals
 #'
 #' Transforms event times by the compensator of a Hawkes process,
-#' \eqn{\Lambda(t) = \int_0^t \lambda}: under the model the gaps
-#' \eqn{\tau_i = \Lambda(t_i) - \Lambda(t_{i-1})} (with \eqn{t_0 = 0}) are
+#' \eqn{\Lambda(t) = \int_0^t \lambda}{Lambda(t) = integral_0^t lambda}:
+#' under the model the gaps \eqn{\tau_i = \Lambda(t_i) -
+#' \Lambda(t_{i-1})}{tau_i = Lambda(t_i) - Lambda(t_(i-1))} (with
+#' \eqn{t_0 = 0}) are
 #' independent standard exponentials, so `u = 1 - exp(-tau)` are uniform
 #' on `[0, 1]`. The Kolmogorov-Smirnov test compares `u` with the uniform,
 #' with R's exact p-value below 100 events without ties and the limiting
