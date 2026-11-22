@@ -7,6 +7,13 @@
 #' dissimilar values become with distance, the first step of kriging:
 #' rates of a crime, a disease or a survey outcome measured at places.
 #'
+#' In symbols, with \eqn{N(h)} the pairs \eqn{(i, j)} whose distance falls
+#' in the bin centred at \eqn{h},
+#' \deqn{\hat\gamma(h) = \frac{1}{2 |N(h)|} \sum_{(i,j) \in N(h)} (v_i -
+#' v_j)^2.}{gamma(h) = (1 / (2 |N(h)|)) sum over N(h) of (v_i - v_j)^2.}
+#' A semivariance that keeps rising with distance, as in the example,
+#' points to a trend (see [trsurf()]) rather than to spatial dependence.
+#'
 #' @inheritParams cgstat
 #' @param v The values: finite numbers, one per point.
 #' @param nbins The number of distance bins: one whole number from 1 to
@@ -41,6 +48,19 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' variance of the values and a quarter of the largest distance. The
 #' covariance matrix gets `1e-8` of the variance on its diagonal so that
 #' it stays positive definite.
+#'
+#' With nugget \eqn{c_0}, partial sill \eqn{c_1} and range \eqn{a}, the
+#' semivariance at distance \eqn{h > 0} is \eqn{\gamma(h) = c_0 + c_1
+#' s(h)}{gamma(h) = c0 + c1 s(h)} (0 at \eqn{h = 0}), with
+#' \deqn{s(h) = \tfrac{3}{2}\tfrac{h}{a} - \tfrac{1}{2}\big(\tfrac{h}{a}\big)^3
+#' \ (h < a),\ 1\ (h \ge a); \quad s(h) = 1 - e^{-h/a}; \quad s(h) = 1
+#' - e^{-(h/a)^2}}{s(h) = 1.5 h / a - 0.5 (h / a)^3 for h < a, 1 beyond
+#' (spherical); 1 - exp(-h / a) (exponential); 1 - exp(-(h / a)^2)
+#' (Gaussian)}
+#' for the spherical, exponential and Gaussian models; the covariance is
+#' \eqn{c_0 + c_1 - \gamma(h)}{c0 + c1 - gamma(h)}. For the exponential
+#' and Gaussian models `range` is a scale: the semivariance reaches 95%
+#' of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
 #'
 #' @inheritParams vgemp
 #' @param model `"exponential"`, `"spherical"` or `"gaussian"`.
@@ -84,6 +104,16 @@ print.vgfit <- function(x, ...) {
 #' exponential model is fitted by weighted least squares to the 15-bin
 #' [vgemp()] semivariogram with the weights `np / h^2` of Cressie (1985),
 #' which is fast but rougher than [vgfit()].
+#'
+#' The prediction at \eqn{s_0} is \eqn{\hat Z(s_0) = \sum_i \lambda_i
+#' Z(s_i)}{Z(s0) = sum_i l_i Z(s_i)}, the weights solving
+#' \deqn{\sum_j \lambda_j \gamma(s_i - s_j) + m = \gamma(s_i - s_0), \quad
+#' \sum_j \lambda_j = 1,}{sum_j l_j gamma(s_i - s_j) + m = gamma(s_i -
+#' s0), sum_j l_j = 1,}
+#' with \eqn{m} the Lagrange multiplier, and the kriging variance is
+#' \eqn{\sigma^2(s_0) = \sum_i \lambda_i \gamma(s_i - s_0) + m}{sum_i l_i
+#' gamma(s_i - s0) + m}. The variance assumes the variogram known: it
+#' leaves out the error of estimating it.
 #'
 #' @inheritParams vgemp
 #' @param at The prediction locations: a matrix or data frame of two
