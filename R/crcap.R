@@ -2,20 +2,33 @@
 #'
 #' How many offenders, victims or incidents no list records, from the
 #' overlap of two or three lists (police records, hospital records, a
-#' survey). With two lists the Lincoln-Petersen estimate `n1 n2 / m`
-#' assumes the lists are independent; when being on one list changes the
-#' odds of being on the other by at most a factor `kappa`, the truth lies
-#' within `[n1 n2 / (kappa m), kappa n1` `n2 / m]` (`lower`, `upper`), and no
-#' data can narrow that box. Chapman's estimate `(n1 + 1)(n2 + 1) /
-#' (m + 1) - 1` is nearly unbiased, with Seber's standard error.
+#' survey). With \eqn{n_1} and \eqn{n_2} on the two lists and \eqn{m} on
+#' both, the Lincoln-Petersen estimate \eqn{\hat N = n_1 n_2 / m}{N = n1
+#' n2 / m} (Lincoln 1930) assumes the lists are independent; when being on
+#' one list changes the odds of being on the other by at most a factor
+#' \eqn{\kappa} = `kappa`, the truth lies within
+#' \eqn{[n_1 n_2 / (\kappa m), \kappa n_1 n_2 / m]}{[n1 n2 / (kappa m),
+#' kappa n1 n2 / m]} (`lower`, `upper`), and no data can narrow that box.
+#' Chapman's estimate and Seber's standard error are
+#' \deqn{\tilde N = \frac{(n_1 + 1)(n_2 + 1)}{m + 1} - 1, \qquad
+#'   \mathrm{se} = \sqrt{\frac{(n_1 + 1)(n_2 + 1)(n_1 - m)(n_2 - m)}{(m +
+#'   1)^2 (m + 2)}}.}{N = (n1 + 1)(n2 + 1) / (m + 1) - 1, se = sqrt((n1 +
+#'   1)(n2 + 1)(n1 - m)(n2 - m) / ((m + 1)^2 (m + 2))).}
 #'
 #' With three lists the seven observed cells identify the never-listed cell
 #' only under an assumption on the three-way interaction of a log-linear
-#' model: with none, it is `m100 m010 m001 m111 / (m110` `m101 m011)`, and a
-#' three-way log interaction `t` multiplies it by `exp(-t)`; `int` gives
+#' model: with none, it is
+#' \deqn{\hat m_{000} = \frac{m_{100}\, m_{010}\, m_{001}\, m_{111}}{m_{110}\,
+#'   m_{101}\, m_{011}},}{m000 = m100 m010 m001 m111 / (m110 m101 m011),}
+#' and a three-way log interaction \eqn{t} multiplies it by
+#' \eqn{e^{-t}}{exp(-t)}; `int` gives
 #' that sensitivity. The pairwise estimates are given beside it, each at
 #' least the number seen on either of its two lists (`floor`). See
 #' `proof("crcap")`.
+#'
+#' Every estimate assumes a closed population (no one joins or leaves
+#' between the lists) and that each person is matched correctly across
+#' them; the dark number it gives is a model's figure, not a count.
 #'
 #' @param x `c(n1, n2, m)`, the sizes of two lists and their overlap
 #'   (named so or in that order), or the seven cells of three lists, named
@@ -32,6 +45,10 @@
 #'   `petersen`, `chapman`) and `sens` (with `int`: `int`, `missing`,
 #'   `total`), otherwise `NULL`.
 #' @references
+#'   Lincoln, F. C. (1930). *Calculating Waterfowl Abundance on the Basis
+#'   of Banding Returns*. Circular 118. Washington, DC: United States
+#'   Department of Agriculture.
+#'
 #'   Chapman, D. G. (1951). Some properties of the hypergeometric
 #'   distribution with applications to zoological sample censuses.
 #'   *University of California Publications in Statistics*, 1, 131-160.
@@ -95,7 +112,7 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #'   (with `k`: `incid`, `offen`, `ratio`, `extra`, `lower`, `upper`); the
 #'   parts not asked for are `NULL`.
 #' @references Manski, C. F. (2003). *Partial Identification of Probability
-#'   Distributions*. Springer. \doi{10.1007/b97478}
+#'   Distributions*. New York: Springer. \doi{10.1007/b97478}
 #' @examples
 #' dkfig(v = c(0.12, 0.08), r = 0.03, amax = 0.01, bmax = 0.2, thr = 0.15)
 #' dkfig(va = 900, ra = 300, rb = 450, lam = 0.5)
