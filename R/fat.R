@@ -131,6 +131,85 @@ nigtst <- function(x, lo = 10, top = 10) {
   )
 }
 
+#' Relative size factor of the largest amount in each subset
+#'
+#' For each vendor, payee or employee, the largest amount divided by the
+#' next largest: the relative size factor of Nigrini (2011). An amount
+#' many times the subset's usual size is an error of entry (a misplaced
+#' decimal point), a payment to the wrong account, or a fraud slipped in
+#' among honest ones; a vendor with one large invoice among small ones
+#' stands out here although its invoice is small beside the ledger's
+#' largest. A large factor is a reason to read the invoice, not a finding.
+#'
+#' Within a subset of \eqn{n} positive amounts with largest \eqn{x_{(1)}}
+#' and next largest \eqn{x_{(2)}} (equal to it when the largest occurs
+#' twice),
+#' \deqn{RSF = x_{(1)} / x_{(2)}, \qquad
+#'   RSF_m = x_{(1)} / \bar{x}_{-(1)},}
+#' with \eqn{\bar{x}_{-(1)}} the mean of the \eqn{n - 1} amounts other than
+#' the largest. Both are `NA` for a subset of one amount. The rows come in
+#' decreasing order of \eqn{RSF} (`NA` last; equal factors by subset, in
+#' the order of their bytes). The book sets no single cut-off: give `cut`
+#' to flag the subsets above it.
+#'
+#' Errors: `x` not numeric; `by` not of the length of `x`; no positive
+#' amount with a subset; `cut` not `NULL` or one number from 1.
+#'
+#' @param x The amounts: numbers; amounts that are not positive and
+#'   finite, and those whose subset is missing, are set aside.
+#' @param by The subset of each amount: labels (numbers, text or a factor),
+#'   one per amount.
+#' @param cut `NULL` (the default), or the factor above which a subset is
+#'   flagged.
+#' @return A data frame with a row per subset: `group`, `n`, `total` (the
+#'   sum of its amounts), `max`, `second`, `rsf`, `rsfm` and `flag`
+#'   (`TRUE` above `cut`; `NA` without `cut` or without a factor).
+#' @references
+#'   Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques
+#'   for Forensic Accounting Investigations*. Wiley. ISBN 9780470890462.
+#'   \doi{10.1002/9781118386798}
+#' @seealso [nigtst()] for the digits of the amounts; [outtst()] and
+#'   [mahaoutl()] for outliers of a measurement.
+#' @examples
+#' x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
+#' v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
+#' rsfac(x, v, cut = 5)
+#' try(rsfac(x, v[-1]))
+#' @export
+rsfac <- function(x, by, cut = NULL) {
+  fn <- "rsfac"
+  if (!is.numeric(x)) {
+    .ckstop(fn, "`x` must be numeric")
+  }
+  if (length(by) != length(x)) {
+    .ckstop(fn, "`by` must have one label per amount, %d", length(x))
+  }
+  if (!is.null(cut)) {
+    cut <- .cknum(cut, "cut", fn, min = 1)
+  }
+  g <- as.character(by)
+  x <- as.double(x)
+  k <- is.finite(x) & x > 0 & !is.na(g)
+  if (!any(k)) {
+    .ckstop(fn, "`x` holds no positive amount with a subset")
+  }
+  s <- split(x[k], g[k])
+  r <- vapply(s, .fatrsf, numeric(6L))
+  out <- data.frame(
+    group = names(s),
+    n = as.integer(r[1L, ]),
+    total = r[2L, ],
+    max = r[3L, ],
+    second = r[4L, ],
+    rsf = r[5L, ],
+    rsfm = r[6L, ],
+    flag = if (is.null(cut)) NA else r[5L, ] > cut
+  )
+  out <- out[order(-out[["rsf"]], out[["group"]], method = "radix"), ]
+  rownames(out) <- NULL
+  out
+}
+
 #' The mean absolute deviation of the second digits of the first-two
 #' digits d2 (0: set aside) from Benford's second-digit law.
 #' @noRd
@@ -194,4 +273,17 @@ nigtst <- function(x, lo = 10, top = 10) {
     count = cnt[o],
     share = cnt[o] / length(v)
   )
+}
+
+#' The count, total, largest, next largest and the two factors of the
+#' amounts of one subset.
+#' @noRd
+.fatrsf <- function(v) {
+  n <- length(v)
+  o <- sort(v, decreasing = TRUE)
+  if (n < 2L) {
+    return(c(n, sum(v), o[[1L]], NA, NA, NA))
+  }
+  c(n, sum(v), o[[1L]], o[[2L]], o[[1L]] / o[[2L]],
+    o[[1L]] / (sum(o[-1L]) / (n - 1)))
 }
