@@ -1,8 +1,11 @@
 #' Co-offending graph from an incident table
 #'
-#' The one-mode projection of offenders onto incidents: two offenders are
-#' joined when they are recorded in the same incident, and the weight of
-#' the tie is the number of incidents they share. An offender recorded
+#' Turns a table of who was recorded in which incident into a network of
+#' who offended with whom. It is the one-mode projection of offenders onto
+#' incidents: two offenders are joined when they are recorded in the same
+#' incident, and the weight of the tie is the number of incidents they
+#' share, \eqn{w_{ab} = |I_a \cap I_b|}{w_ab = |I_a and I_b|} with
+#' \eqn{I_a} the set of incidents of offender \eqn{a}. An offender recorded
 #' twice in one incident counts once there. Offenders who never offend
 #' with anyone appear in `nodes` but in no edge; give `nodes` to the
 #' network functions to keep them as isolated nodes.
@@ -13,12 +16,19 @@
 #' first in `off`. Labels are compared as text (`as.character()`; a factor
 #' by its labels).
 #'
+#' A tie is a shared record, not proof of a shared offence or of a
+#' relationship: arrest and charging practice decide who is recorded
+#' together, and a network built from police records is a lead for
+#' further inquiry, not a finding about any person.
+#'
 #' @param inc Incident identifiers, one per row: a vector of labels with no
 #'   missing values.
 #' @param off Offender identifiers, one per row: labels, same length.
 #' @return A list: `edges`, a data frame with `from`, `to` (offender
 #'   labels) and `w` (incidents shared), and `nodes`, every offender in
 #'   order of first appearance.
+#' @seealso [ntdeg()] and the other network functions, which take
+#'   `edges` and `nodes`.
 #' @references Reiss, A. J. (1988). Co-offending and criminal careers.
 #'   *Crime and Justice*, 10, 117-170. \doi{10.1086/449145}
 #' @examples
@@ -48,6 +58,13 @@ coofg <- function(inc, off) {
 #'   `wdeg` counts edges or their weight.
 #' * A missing value in any argument is an error.
 #'
+#' Undirected, the degree of node \eqn{v} is \eqn{d_v = |N(v)|}{d_v =
+#' |N(v)|}, the count of its distinct neighbours \eqn{N(v)}, and its
+#' strength is \eqn{s_v = \sum_{u \in N(v)} w_{uv}}{s_v = sum_(u in N(v))
+#' w_uv}, with \eqn{w_{uv}} the merged weight of the tie; directed, `in`
+#' and `out` count the distinct senders and receivers and `win` and `wout`
+#' sum the weights of the ties in and out.
+#'
 #' @param from,to Labels of the two ends of each edge: vectors of the same
 #'   length (zero when `nodes` gives every node) with no missing values.
 #' @param w `NULL`, or one positive weight per edge (a tie's strength, such
@@ -72,9 +89,17 @@ ntdeg <- function(from, to, w = NULL, nodes = NULL, dir = FALSE) {
 
 #' Betweenness of each node
 #'
-#' The sum, over pairs of other nodes, of the share of their shortest paths
-#' that pass through the node (Freeman 1977), by Brandes' algorithm in
-#' O(nodes x edges) time. Paths are counted in steps: weights are tie
+#' How often a node lies on the shortest paths between other nodes: a
+#' high score marks a go-between whose removal would lengthen or cut
+#' paths. The betweenness of node \eqn{v} is the sum, over pairs of other
+#' nodes, of the share of their shortest paths that pass through it
+#' (Freeman 1977), \deqn{C_B(v) = \sum_{s \ne v \ne t}
+#' \frac{\sigma_{st}(v)}{\sigma_{st}},}{C_B(v) = sum_(s != v != t)
+#' sigma_st(v) / sigma_st,} with \eqn{\sigma_{st}}{sigma_st} the number of
+#' shortest paths from \eqn{s} to \eqn{t} and
+#' \eqn{\sigma_{st}(v)}{sigma_st(v)} the number of them through \eqn{v}
+#' (a pair with no path adds 0), by Brandes' algorithm in O(nodes x
+#' edges) time. Paths are counted in steps: weights are tie
 #' strengths, not lengths, and are not taken. An undirected pair is counted
 #' once. Graph rules as in [ntdeg()].
 #'
@@ -99,8 +124,19 @@ ntbtw <- function(from, to, nodes = NULL, dir = FALSE, norm = FALSE) {
 
 #' Closeness of each node
 #'
-#' Distances are counted in steps (weights are not taken), along edges'
-#' directions when `dir = TRUE` (out-distances). A disconnected graph is
+#' How near a node is to the others, in steps along the ties. With
+#' \eqn{d(v, u)} the length of the shortest path from \eqn{v} to \eqn{u}
+#' and \eqn{R(v)} the other nodes \eqn{v} reaches, \deqn{\mathrm{cls}(v) =
+#' \frac{1}{\sum_{u \in R(v)} d(v, u)}, \quad \mathrm{ncls}(v) =
+#' \frac{|R(v)|}{\sum_{u \in R(v)} d(v, u)}, \quad \mathrm{hrm}(v) =
+#' \sum_{u \ne v} \frac{1}{d(v, u)},}{
+#' cls(v) = 1 / sum_(u in R(v)) d(v, u),
+#' ncls(v) = |R(v)| / sum_(u in R(v)) d(v, u),
+#' hrm(v) = sum_(u != v) 1 / d(v, u),}
+#' where in `hrm` a node not reached adds 0 (Freeman 1978;
+#' Marchiori and Latora 2000). Distances are counted in steps (weights are
+#' not taken), along edges' directions when `dir = TRUE`
+#' (out-distances). A disconnected graph is
 #' handled in the two standard ways, both returned: `cls` and `ncls` count
 #' only the nodes a node reaches (as `igraph::closeness()` does), so a node
 #' close to the few it reaches scores high; `hrm`, the harmonic centrality,
@@ -127,9 +163,13 @@ ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
 
 #' Eigenvector centrality of each node
 #'
-#' The leading eigenvector of the (weighted) adjacency matrix of the
-#' undirected graph, scaled to a maximum of 1 (Bonacich 1972). It is found
-#' by power iteration on `A + c I`, `c` the largest weight, which has the
+#' Scores a node high when it is tied to nodes that themselves score
+#' high: well connected to the well connected. The scores are the leading
+#' eigenvector of the (weighted) adjacency matrix \eqn{A} of the
+#' undirected graph, \deqn{A x = \lambda x, \quad \max_v x_v = 1,}{A x =
+#' lambda x, max_v x_v = 1,} with \eqn{\lambda} the largest eigenvalue
+#' (`value`) and \eqn{x_v} the score of node \eqn{v} (Bonacich 1972). It
+#' is found by power iteration on `A + c I`, `c` the largest weight, which has the
 #' same eigenvectors and whose leading eigenvalue is strictly dominant even
 #' on a bipartite graph (a co-offending network between two roles, a star),
 #' where plain power iteration oscillates. The iteration starts from 1 for
@@ -178,7 +218,8 @@ ntevc <- function(from, to, w = NULL, nodes = NULL, tol = 1e-13,
 #'   \doi{10.1016/0378-8733(83)90028-X}
 #'
 #'   Batagelj, V. and Zaversnik, M. (2003). An O(m) algorithm for cores
-#'   decomposition of networks. \doi{10.48550/arXiv.cs/0310049}
+#'   decomposition of networks. arXiv preprint cs/0310049.
+#'   \doi{10.48550/arXiv.cs/0310049}
 #' @examples
 #' ntcore(c(1, 1, 1, 2, 2, 3, 4), c(2, 3, 4, 3, 4, 4, 5))
 #' @export
@@ -233,7 +274,8 @@ ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
 #'   `q`, its modularity; `levels`, the levels that moved a node.
 #' @references Blondel, V. D., Guillaume, J.-L., Lambiotte, R. and
 #'   Lefebvre, E. (2008). Fast unfolding of communities in large networks.
-#'   *Journal of Statistical Mechanics*, P10008.
+#'   *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10),
+#'   P10008.
 #'   \doi{10.1088/1742-5468/2008/10/P10008}
 #' @examples
 #' e <- c(1, 1, 2, 4, 4, 5, 3)
@@ -246,9 +288,14 @@ ntlvn <- function(from, to, w = NULL, nodes = NULL, res = 1, seed = NULL) {
 
 #' Modularity of a partition
 #'
-#' `Q = sum over communities of` `in / 2m - res (tot / 2m)^2`, where `in` is
-#' the weight of edges inside the community (counted from both ends),
-#' `tot` the summed strength of its nodes and `2m` the total strength
+#' How much more weight falls inside the communities of a partition than
+#' chance would put there, given each node's strength:
+#' \deqn{Q = \sum_c \Big[\frac{\mathrm{in}_c}{2m} - \gamma
+#' \Big(\frac{\mathrm{tot}_c}{2m}\Big)^2\Big],}{Q = sum_c [in_c / (2m) -
+#' gamma (tot_c / (2m))^2],} where \eqn{\mathrm{in}_c}{in_c} is the weight
+#' of edges inside community \eqn{c} (counted from both ends),
+#' \eqn{\mathrm{tot}_c}{tot_c} the summed strength of its nodes, \eqn{2m}
+#' the total strength and \eqn{\gamma}{gamma} the resolution `res`
 #' (Newman and Girvan 2004), on the undirected, weighted graph. At `res =
 #' 1` it lies between -1/2 and 1 (`proof("ntmod")`). `NaN` for a graph
 #' without edges. Graph rules as in [ntdeg()].
@@ -272,8 +319,10 @@ ntmod <- function(from, to, memb, w = NULL, nodes = NULL, res = 1) {
 
 #' Brokerage roles
 #'
-#' Counts, for each node v, the two-paths `i -> v -> j` with `i != j` and
-#' no tie `i -> j` (v brokers between them), by the roles of Gould and
+#' Counts how often each node stands between two others who have no tie
+#' of their own, by the groups the three belong to. For each node v it
+#' counts the two-paths `i -> v -> j` with `i != j` and no tie `i -> j`
+#' (v brokers between them), by the roles of Gould and
 #' Fernandez (1989), given each node's group: `coord` (coordinator: i, v
 #' and j in one group), `itin` (itinerant: i and j in one group, v in
 #' another), `repr` (representative: v in i's group, j outside), `gate`
@@ -301,13 +350,20 @@ ntbrk <- function(from, to, grp, nodes = NULL, dir = FALSE) {
 
 #' Cheeger bounds on a network's bottleneck
 #'
-#' The conductance of a set of nodes S is the weight of the edges leaving
-#' it over the smaller of its volume and that of the rest (volume: summed
-#' strength); the graph's conductance h is the least over all sets, a
-#' measure of how cleanly the network splits in two. Finding h is hard,
-#' but the second-smallest eigenvalue `lambda2` of the normalised Laplacian
-#' `I - D^-1/2 A D^-1/2` brackets it: `lambda2 / 2 <= h <= sqrt(2` `lambda2)`
-#' (Cheeger's inequality; the lower half is `proof("ntchg")`).
+#' Says how cleanly a network splits in two: a small value means a
+#' bottleneck, a few ties holding two parts together. The conductance of
+#' a set of nodes \eqn{S} is \deqn{\phi(S) = \frac{w(S, \bar S)}{\min\{
+#' \mathrm{vol}(S), \mathrm{vol}(\bar S)\}},}{phi(S) = w(S, S') / min(vol(S),
+#' vol(S')),} with \eqn{w(S, \bar S)}{w(S, S')} the weight of the edges
+#' leaving it, \eqn{\bar S}{S'} the rest of the nodes and
+#' \eqn{\mathrm{vol}}{vol} the summed strength; the graph's conductance
+#' \eqn{h} is the least \eqn{\phi(S)}{phi(S)} over all sets. Finding
+#' \eqn{h} is hard, but the second-smallest eigenvalue \eqn{\lambda_2}{lambda2}
+#' (`lambda2`) of the normalised Laplacian \eqn{I - D^{-1/2} A
+#' D^{-1/2}}{I - D^(-1/2) A D^(-1/2)}, with \eqn{D} the diagonal of the
+#' strengths, brackets it (Cheeger's inequality; the lower half is
+#' `proof("ntchg")`): \deqn{\frac{\lambda_2}{2} \le h \le \sqrt{2
+#' \lambda_2}.}{lambda2 / 2 <= h <= sqrt(2 lambda2).}
 #' The sweep over the eigenvector finds a set whose conductance (`sweep`)
 #' is at most `sqrt(2 lambda2)`; h is at most `sweep`.
 #'
@@ -322,6 +378,7 @@ ntbrk <- function(from, to, grp, nodes = NULL, dir = FALSE) {
 #' @return A list: `bound`, a named vector `lambda2`, `lower`
 #'   (`lambda2 / 2`), `upper` (`sqrt(2 lambda2)`) and `sweep`; `set`, the
 #'   labels of the sweep set; `iter`; `conv`.
+#' @seealso [ntlvn()] to find the communities on either side.
 #' @references Chung, F. R. K. (1997). *Spectral Graph Theory*. CBMS
 #'   Regional Conference Series in Mathematics 92. American Mathematical
 #'   Society. \doi{10.1090/cbms/092}
