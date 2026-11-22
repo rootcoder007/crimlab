@@ -631,6 +631,24 @@ bool tabrpt(Ctx &c, Val &out) {
   for (std::size_t i = 0; i < n; ++i) {
     for (std::size_t j = 0; j < by.size(); ++j) g[i] += (j ? " / " : "") + ax::vlab(ax::fc(d, by[j])->a[i]);
   }
+  {
+    // two groups with one label are refused, as R does: the steps would
+    // take them for one group
+    std::vector<std::string> kl, ll;
+    for (std::size_t i = 0; hb && i < n; ++i) {
+      std::string k;
+      for (std::size_t j = 0; j < by.size(); ++j) {
+        const Val &e = ax::fc(d, by[j])->a[i];
+        k += (j ? "\r" : "") + ckey::esc(ax::vlab(e), ax::vna(e));
+      }
+      if (std::find(kl.begin(), kl.end(), k) != kl.end()) continue;
+      if (std::find(ll.begin(), ll.end(), g[i]) != ll.end()) {
+        return ckstop(c, "two groups of `by` have the label %s: rename a value", g[i].c_str());
+      }
+      kl.push_back(k);
+      ll.push_back(g[i]);
+    }
+  }
   auto arg = [&](Val &a, const char *k) {
     if (c.has(k)) put(a, k, c[k]);
   };

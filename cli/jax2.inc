@@ -648,7 +648,7 @@ bool ccross(Ctx &c, Val &out) {
   }
   // the strata: place, year and month, and weekday
   const std::size_t n = nr(d);
-  const Cols ul = coll(*fc(d, yud[1]));
+  const Cols ul = kcol(*fc(d, yud[1]));  // .clkey() fields
   const std::vector<double> dv = colv(*fc(d, yud[2]));
   Cols st(n), ym(n);
   for (std::size_t i = 0; i < n; ++i) {

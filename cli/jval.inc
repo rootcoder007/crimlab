@@ -665,7 +665,7 @@ int rlrun(const Val &r, int k, const std::vector<Dcol> &cs, std::size_t n, std::
     if (have.empty()) return 0;
     std::vector<std::string> key(n);
     for (std::size_t i = 0; i < n; ++i) {
-      for (const Dcol *d : have) key[i] += rlkey(*d, i) + '\x1f';
+      for (const Dcol *d : have) key[i] += ckey::esc(rlkey(*d, i)) + '\r';
     }
     rldup(key, ok);
     return 1;

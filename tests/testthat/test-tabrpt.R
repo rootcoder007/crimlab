@@ -48,6 +48,20 @@ test_that("tabrpt() refuses what it cannot read, and says so as itself", {
   expect_error(tabrpt(transform(d, n = c(1, -2, 3)), "n", "t"), "^tabrpt: ")
 })
 
+test_that("tabrpt() refuses two groups that would share one label", {
+  d <- data.frame(t = rep(1:3, 2), g1 = rep(c("a / b", "a"), each = 3),
+                  g2 = rep(c("c", "b / c"), each = 3), n = 1:6,
+                  stringsAsFactors = FALSE)
+  expect_error(tabrpt(d, "n", "t", by = c("g1", "g2")),
+               paste("tabrpt: two groups of `by` have the label a / b / c:",
+                     "rename a value."), fixed = TRUE)
+  d <- data.frame(t = rep(1:3, 2), g = rep(c(NA, "NA"), each = 3), n = 1:6,
+                  stringsAsFactors = FALSE)
+  expect_error(tabrpt(d, "n", "t", by = "g"),
+               "tabrpt: two groups of `by` have the label NA: rename a value.",
+               fixed = TRUE)
+})
+
 test_that("tabrpt() names its own arguments when a column is refused", {
   d <- data.frame(t = 1:3, n = c(1, 2, 3), p = c(10, 20, 30))
   e <- function(expr, m) expect_error(expr, paste0("tabrpt: ", m), fixed = TRUE)

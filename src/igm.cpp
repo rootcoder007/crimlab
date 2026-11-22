@@ -238,7 +238,7 @@ V f_scests(const Cx &c) {
     for (const std::string &d : dims) dl.push_back(lab(*col(x, d)));
     for (std::size_t r = 0; r < n; ++r) {
       std::string k;
-      for (std::size_t j = 0; j < dl.size(); ++j) k += (j ? "\r" : "") + (dl[j].na[r] ? std::string("NA") : dl[j].s[r]);
+      for (std::size_t j = 0; j < dl.size(); ++j) k += (j ? "\r" : "") + ckey::esc(dl[j].s[r], dl[j].na[r]);
       key[r] = k;
     }
   }
@@ -246,7 +246,7 @@ V f_scests(const Cx &c) {
   std::map<std::string, std::size_t> ekey;
   for (std::size_t r = 0; r < n; ++r) {
     if (role[r] != "estimate") continue;
-    const std::string k = key[r] + "\r" + lb[r];
+    const std::string k = key[r] + "\r" + ckey::esc(lb[r]);
     if (ekey.count(k)) return stop("`x` has two estimates for one cell and measure of the table");
     ekey[k] = e.size();
     e.push_back(r);
@@ -264,7 +264,7 @@ V f_scests(const Cx &c) {
     }
     double hits = 0, cnt = 0;
     for (std::size_t t : i) {
-      const auto f = ekey.find(key[t] + "\r" + cn);
+      const auto f = ekey.find(key[t] + "\r" + ckey::esc(cn));
       const double ev = f == ekey.end() ? na() : value[e[f->second]];
       const double bv = value[t];
       bool ok = std::isfinite(ev) && std::isfinite(bv);
@@ -353,7 +353,7 @@ V f_scests(const Cx &c) {
   for (const auto &b : bound) {
     for (std::size_t r = 0; r < n; ++r) {
       if (lb[r] != b.first) continue;
-      const auto f = ekey.find(key[r] + "\r" + b.second.second);
+      const auto f = ekey.find(key[r] + "\r" + ckey::esc(b.second.second));
       if (f == ekey.end()) continue;
       const std::string &ro = b.second.first;
       if (ro == "lower") lo[f->second] = value[r];

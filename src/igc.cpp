@@ -358,7 +358,9 @@ V f_profshr(const Cx &c) {
   std::vector<std::size_t> a, b;
   std::map<std::string, std::size_t> kb;
   auto key = [&](std::size_t j) {
-    return dguid[j] + "\r" + geo[j] + "\r" + res[j] + "\r" + gen[j] + "\r" + age[j] + "\r" + grp[j];
+    using ckey::esc;
+    return esc(dguid[j]) + "\r" + esc(geo[j]) + "\r" + esc(res[j]) + "\r" + esc(gen[j]) + "\r" + esc(age[j]) + "\r" +
+           esc(grp[j]);
   };
   for (std::size_t j = 0; j < chaid.size(); ++j) {
     if (chaid[j] == nid) a.push_back(j);

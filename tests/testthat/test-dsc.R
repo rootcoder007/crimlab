@@ -239,6 +239,25 @@ test_that("duprows() groups the reference duplicates", {
   expect_message(duprows(dr), "Duplicated rows")
 })
 
+test_that("duprows() does not take rows that differ for the same row", {
+  # the old key joined the values with a carriage return: these met
+  d <- data.frame(a = c("x\ry", "x", "x\ry"), b = c("z", "y\rz", "z"),
+                  stringsAsFactors = FALSE)
+  r <- duprows(d, quiet = TRUE)
+  expect_identical(r$a, c("x\ry", "x\ry"))
+  expect_identical(r$dupe_count, c(2L, 2L))
+  # a missing value is not the text "NA"; an empty text is a value
+  d <- data.frame(a = c(NA, "NA", "", "", NA), stringsAsFactors = FALSE)
+  r <- duprows(d, quiet = TRUE)
+  expect_identical(r$a, c("", "", NA, NA))
+  expect_identical(r$dupe_count, c(2L, 2L, 2L, 2L))
+  # line breaks and backslashes are values like any other
+  d <- data.frame(a = c("p\nq", "p\\r", "p\nq", "p\r"),
+                  stringsAsFactors = FALSE)
+  r <- duprows(d, quiet = TRUE)
+  expect_identical(r$a, c("p\nq", "p\nq"))
+})
+
 test_that("profcols() profiles as the reference does", {
   utf8()
   set.seed(9)

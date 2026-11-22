@@ -1206,9 +1206,9 @@ duprows <- function(data, cols = NULL, quiet = FALSE) {
       }
       match(cc, names(data))
     }
-    key <- do.call(paste, c(lapply(pos, function(i) {
-      as.character(data[[i]])
-    }), sep = "\r"))
+    # .clkey(): a label holding the join, or the text "NA", is no longer
+    # the same row as another
+    key <- do.call(.clkey, lapply(pos, function(i) as.character(data[[i]])))
     lv <- sort(unique(key))
     r <- .Call(C_clab_r_dups, match(key, lv), length(lv))
     out <- data[r[[1L]], , drop = FALSE]
