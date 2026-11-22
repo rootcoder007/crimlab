@@ -14,15 +14,38 @@
 #' `psiminn` values (on fewer, binning noise alone crosses the usual
 #' bands). A column that cannot be tested (all missing on one side, one
 #' category, of a type that is neither numbers nor labels) has `flag`
-#' `NA`, and `note` says why. Missing values are left out of each test;
-#' `nref` and `ncur` are the counts that entered it.
+#' `NA`, and `note` says why. Missing values (and, in a numeric column,
+#' infinite ones) are left out of each test; `nref` and `ncur` are the
+#' counts that entered it. In symbols, column \eqn{c} is flagged when
+#' \deqn{p_c < \alpha \quad \mbox{or} \quad \Big(PSI_c > \psi \ \mbox{and}
+#'   \ \min(n^{ref}_c, n^{cur}_c) \ge n_{min}\Big),}{p_c < alpha or (PSI_c >
+#'   psithr and min(nref_c, ncur_c) >= psiminn),}
+#' \eqn{p_c} the p-value of its test, \eqn{PSI_c} its population
+#' stability index (numeric columns only), \eqn{\psi} the `psithr` and
+#' \eqn{n_{min}}{psiminn} the `psiminn`.
 #'
 #' Many columns mean many tests: at `alpha` 0.01, one column in a hundred
 #' is flagged on unchanged data by the tests alone. `drftcal()` measures
 #' this for the table at hand: it splits `data` at random into two halves
 #' `n` times, runs `drfttab()` on each pair, and reports the share of
 #' splits on which each column, and any column, was flagged. Each half has
-#' half the rows, so the rates describe a comparison at that size.
+#' half the rows (\eqn{\lfloor m/2 \rfloor}{floor(m/2)} of the
+#' \eqn{m} rows drawn at random, the other half the rest), so the rates
+#' describe a comparison at
+#' that size. With \eqn{f_{cb}}{f_cb} 1 when column \eqn{c} is flagged on split
+#' \eqn{b} (an untestable column counts 0), \eqn{B} the splits (`n`) and
+#' \eqn{C} the shared columns,
+#' \deqn{far_c = \frac{1}{B} \sum_{b=1}^{B} f_{cb}, \qquad anyflag =
+#'   \frac{1}{B} \sum_{b=1}^{B} 1\Big\{\sum_c f_{cb} > 0\Big\}, \qquad
+#'   alphafam = \frac{\alpha}{C}.}{far_c = (1/B) sum_b f_cb, anyflag = (1/B)
+#'   sum_b 1{sum_c f_cb > 0}, alphafam = alpha / C.}
+#' With independent columns `anyflag` would be near \eqn{1 - (1 -
+#' \alpha)^C}{1 - (1 - alpha)^C}; positively correlated columns usually
+#' give less. A `far`
+#' well above `alpha` says the column's screen fires on its own noise (a
+#' few distinct values, heavy ties), and its flags on real releases should
+#' be discounted. A flag is a prompt to look at the column, not proof
+#' that the data or the process behind it changed.
 #'
 #' Both functions exist in every language of the package. One branch is
 #' R's alone: a column of labels with an expected count below 5 gets its
