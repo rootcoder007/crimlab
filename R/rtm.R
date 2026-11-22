@@ -76,6 +76,22 @@ hitscr <- function(s, home) {
 #' `family = poisson()` does; a layer that the others explain is aliased,
 #' its coefficient `NA`.
 #'
+#' The model: with \eqn{y_i} the count of cell \eqn{i} and \eqn{z_{il}} its
+#' value on layer \eqn{l},
+#' \deqn{y_i \sim \mathrm{Poisson}(\mu_i), \qquad \log \mu_i = \beta_0 +
+#'   \sum_l \beta_l z_{il},}{y_i ~ Poisson(mu_i), log mu_i = b0 + sum_l b_l
+#'   z_il,}
+#' the relative risk value of layer \eqn{l} is \eqn{e^{\beta_l}}{exp(b_l)},
+#' with the Wald interval \eqn{e^{\beta_l \mp z\,\mathrm{se}_l}}{exp(b_l -+
+#' z se_l)}, and the relative risk of a cell is
+#' \eqn{\mathrm{rr}_i = \prod_l (e^{\beta_l})^{z_{il}}}{rr_i = prod_l
+#' exp(b_l)^z_il} (aliased layers left out); `score` is
+#' \eqn{\mathrm{rr}_i / \min_j \mathrm{rr}_j}{rr_i / min rr}. A cell with a
+#' score of 4 has four times the expected count of the least risky cell,
+#' all else in the model equal. The scores rank places by their features,
+#' not people; a high score is a reason to look at a place, and the counts
+#' are of recorded crime, which follows where police look.
+#'
 #' @param y The crime counts of the cells: numbers from 0, not all 0.
 #' @param lay The layers: columns with one value per cell (`cell` `NULL`),
 #'   or a list of feature coordinates, a two-column matrix for each layer.
@@ -99,6 +115,7 @@ hitscr <- function(s, home) {
 #'   modeling: brokering criminological theory and GIS methods for crime
 #'   forecasting. *Justice Quarterly*, 28(2), 360-381.
 #'   \doi{10.1080/07418825.2010.486037}
+#' @seealso [hitscr()] to score a profile against known homes.
 #' @examples
 #' rtmfit(c(1, 2, 4, 8, 3, 5), list(bars = c(0, 1, 0, 1, 0, 1),
 #'                                  stops = c(0, 0, 1, 1, 1, 0)))
