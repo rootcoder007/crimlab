@@ -1,8 +1,11 @@
 #' Offending chosen under certainty and severity of sanction
 #'
-#' An offender picks the level of offending `x` from a menu to maximise the
-#' benefit less the expected sanction, `ben - p * sanc`, with the sanction
-#' increasing in `x`. For any shape of the benefit (no concavity, no
+#' An offender picks the level of offending \eqn{x} from a menu to
+#' maximise the benefit less the expected sanction,
+#' \deqn{x^*(p) = \arg\max_x \{B(x) - p\, S(x)\},}{xopt(p) = argmax_x
+#'   (B(x) - p S(x)),}
+#' \eqn{B} = `ben`, \eqn{S} = `sanc` increasing in \eqn{x}, \eqn{p} the
+#' certainty (Becker 1968). For any shape of the benefit (no concavity, no
 #' smoothness) the chosen level never rises with the certainty `p`, and
 #' never rises when the sanction schedule grows faster: convexity buys a
 #' unique and smooth response, not its direction. Gives the chosen level at
@@ -31,16 +34,20 @@ detrsp <- function(x, ben, sanc, p) {
 
 #' Which deterrence effects a design identifies
 #'
-#' For the response `y = b0 + b1 p + b2 s + b3 c` to the certainty `p`,
-#' severity `s` and celerity (delay) `c` of the sanction regimes observed,
+#' For the response \eqn{y = \beta_0 + \beta_1 p + \beta_2 s + \beta_3
+#' c}{y = b0 + b1 p + b2 s + b3 c} to the certainty \eqn{p}, severity
+#' \eqn{s} and celerity (delay) \eqn{c} of the sanction regimes observed,
 #' a dimension that never varies has no identified coefficient, and the
 #' coefficients are identified exactly when the design `(1, p, s, c)` has
 #' full rank. Gives the rank and, for each dimension, whether its effect is
 #' identified given the others (full rank, or the rank falls without it).
 #' With `log = TRUE` the design is `(1, log p, log s, c)`: the expected
-#' cost of an offence `p s exp(-rho c)` is linear on that scale, and with a
-#' response `y` the ratio of the celerity to the certainty coefficient,
-#' `-b3 / b1`, is the discount rate `rho` the response implies.
+#' cost of an offence \eqn{p s e^{-\rho c}}{p s exp(-rho c)} has the log
+#' \eqn{\log p + \log s - \rho c}{log p + log s - rho c}, linear on that
+#' scale, so a response to the expected cost has \eqn{\beta_3 = -\rho
+#' \beta_1}{b3 = -rho b1}, and \eqn{-\beta_3 / \beta_1}{-b3 / b1} is the
+#' discount rate \eqn{\rho} the response implies. The rate is identified
+#' only under that model of the response.
 #'
 #' @param p,s,c The certainty, severity and delay of each regime: finite
 #'   numbers, one per regime (`p` and `s` positive with `log = TRUE`).
@@ -76,8 +83,11 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #'
 #' Replicator dynamics of a rock-paper-scissors game of three strategies
 #' (criminals, citizens, inspectors), each beating the next with stake
-#' `a`: `x_i' = a x_i (x_{i+1} - x_{i+2})`. The centroid is the only
-#' interior rest point and `x1 x2 x3` is conserved, so the shares circle
+#' \eqn{a}:
+#' \deqn{\dot x_i = a\, x_i (x_{i+1} - x_{i+2}),}{x_i' = a x_i (x_(i+1) -
+#'   x_(i+2)),}
+#' indices taken modulo 3. The centroid is the only interior rest point
+#' and \eqn{x_1 x_2 x_3} is conserved, so the shares circle
 #' the centroid for ever and more inspection does not steadily lower crime
 #' (D'Orsogna and Perc 2015). Integrated by fourth-order Runge-Kutta; the
 #' drift of the invariant measures the integration error.
@@ -109,7 +119,10 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #' criminals (P) and inspectors (O), against C, P, O: C earns (1, 0, 1),
 #' P earns (T, 0, T - 1) for the temptation `T`, O earns `1 - g` whatever
 #' it meets for the inspection cost `g`. Discrete replicator steps
-#' `x += rate * x * (f - mean f)` (negative shares set to 0, the shares
+#' \eqn{x_k \leftarrow x_k + \eta\, x_k (f_k - \bar f)}{x_k <- x_k + rate
+#' x_k (f_k - fbar)}, \eqn{f_k} the payoff of strategy \eqn{k} against the
+#' current shares, \eqn{\bar f = \sum_k x_k f_k}{fbar = sum x_k f_k} and
+#' \eqn{\eta} = `rate` (negative shares set to 0, the shares
 #' normalised) run from `x0` at each point of a grid of temptations and
 #' costs; the final shares map the phases of the game, the criminals'
 #' share standing for the crime rate.
@@ -145,7 +158,12 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #' Two causes of arrest with prevalences `a` and `e`, independent in the
 #' population, and a background cause of prevalence `bg`; a person is
 #' arrested when any is present. Among arrestees the two causes are no
-#' longer independent: their odds ratio is exactly `bg`, below 1, and the
+#' longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
+#' \eqn{c_{10} \propto a (1 - e)}{c10 ~ a (1 - e)}, \eqn{c_{01} \propto
+#' (1 - a) e}{c01 ~ (1 - a) e} and \eqn{c_{00} \propto (1 - a)(1 - e)
+#' b}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
+#' \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
+#' `bg`, below 1, and the
 #' negative association grows as arrests for other reasons become rare.
 #' Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 #' 8.2).
@@ -160,7 +178,7 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #'   neither (`c00`).
 #' @references
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
-#'   Chapman and Hall/CRC.
+#'   Boca Raton: Chapman and Hall/CRC.
 #'   <https://miguelhernan.org/whatifbook>
 #' @examples
 #' colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
