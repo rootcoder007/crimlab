@@ -10,6 +10,19 @@
 #' Each row is closed to sum 1 after `ps` is added to every part, so that a
 #' part below the detection limit (0) has a log.
 #'
+#' With \eqn{x_{i1}, \dots, x_{id}}{x_i1, ..., x_id} the closed parts of
+#' row \eqn{i} (after the pseudocount) and \eqn{g_i} their geometric mean,
+#' \deqn{\mathrm{clr}_j = \log\frac{x_{ij}}{g_i}, \qquad \mathrm{ilr}_j =
+#'   \sqrt{\frac{j}{j + 1}}\, \log\frac{(x_{i1} \cdots x_{ij})^{1/j}}{x_{i,j +
+#'   1}}, \quad j = 1, \dots, d - 1.}{clr_j = log(x_ij / g_i), ilr_j =
+#'   sqrt(j / (j + 1)) log(gm(x_i1, ..., x_ij) / x_i,j+1), j = 1, ..., d -
+#'   1.}
+#' The clr coordinates of a row sum to 0, so they are singular as a set of
+#' predictors; the ilr ones are not. A large `ps` moves the small parts:
+#' keep it well below the smallest part measured. Errors: `x` with fewer
+#' than two parts, or with values below 0 or not finite; `ps` below 0; an
+#' unknown `type`.
+#'
 #' @param x The compositions: a numeric matrix or data frame of numbers
 #'   from 0, one row per sample and one column per part, at least two
 #'   parts.
@@ -47,6 +60,24 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #' extremely strong support. The ratio measures support, not the
 #' probability that a hypothesis is true.
 #'
+#' The measurements \eqn{x_1, \dots, x_n}{x_1, ..., x_n} are taken as
+#' independent, so
+#' \deqn{\ell_k = \sum_i \Big\{\log \phi\Big(\frac{x_i -
+#'   m_{ki}}{s_{ki}}\Big) - \log s_{ki}\Big\}, \qquad \mathrm{LR} =
+#'   \exp(\ell_1 - \ell_2),}{l_k = sum_i
+#'   (log phi((x_i - m_ki) / s_ki) - log s_ki), LR = exp(l1 - l2),}
+#' with \eqn{\phi}{phi} the standard normal density. The bands, on
+#' \eqn{a = |\log_{10} \mathrm{LR}|}{a = |log10 LR|}, are: no support
+#' either way at \eqn{a = 0}{a = 0}, weak for \eqn{0 < a \le 1}{0 < a <=
+#' 1}, moderate to 2, moderately strong to 3, strong to 4, very strong to
+#' 6, extremely strong above 6, for H1 when \eqn{\mathrm{LR} > 1}{LR > 1}
+#' and for H2 when below. The ratio is only as good as the two models:
+#' their means and spreads must come from reference data, not from the
+#' case, and correlated measurements count the same evidence twice.
+#'
+#' Errors: `x` not finite; `m1` or `m2` not finite; `s1` or `s2` not
+#' positive; a parameter neither one number nor one per measurement.
+#'
 #' @param x The measurements: finite numbers.
 #' @param m1,s1 The mean and standard deviation of a measurement under H1:
 #'   one number each or one per measurement (`s1` positive).
@@ -80,6 +111,22 @@ preslr <- function(x, m1, s1, m2, s2) {
 #' the column `mummified` of `absorb` is also the change in the chance of
 #' mummifying that the preservation makes. With `steps` above 0 one path
 #' is drawn from `start`.
+#'
+#' With \eqn{k} transient stages, \eqn{a = \mathrm{decay}(1 -
+#' \mathrm{pres})}{a = decay (1 - pres)} and \eqn{u = \mathrm{mum} \cdot
+#' \mathrm{pres}}{u = mum pres}, each transient stage stays with
+#' probability \eqn{1 - a - u}, advances with \eqn{a} and mummifies with
+#' \eqn{u}. With \eqn{Q} the transient block of `P` and \eqn{R} its
+#' columns into the two absorbing states (Kemeny and Snell 1960),
+#' \deqn{N = (I - Q)^{-1}, \qquad B = N R, \qquad t = N \mathbf{1},}{N = (I
+#'   - Q)^-1, absorb = N R, time = N 1,}
+#' so `N[i, j]` is the expected visits to stage \eqn{j} from \eqn{i}.
+#' The probabilities are chosen by the user, not estimated from data: the
+#' chain is a way to reason about the stages, not a dating method.
+#'
+#' Errors: `pres` or `mum` outside 0 to 1; `decay` not above 0 or above
+#' 1; \eqn{a + u = 0}{a + u = 0} (no stage is ever left); `states` not
+#' distinct labels; `start` not a stage; `steps` outside its range.
 #'
 #' @param pres The preservation: one number from 0 to 1.
 #' @param decay The chance to advance a stage without preservation: one
@@ -122,6 +169,33 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #' towards 0 by the method of moments: `tau2` is the variance between the
 #' group means beyond what the noise explains.
 #'
+#' With \eqn{X} the design (an intercept and the columns of `x`, \eqn{p}
+#' terms), \eqn{s^2} the least-squares residual variance on \eqn{n - p}
+#' (the variance of `y` when the fit is exact), prior means \eqn{m_0} and
+#' \eqn{D = \mathrm{diag}(1 / \mathrm{psd}^2)}{D = diag(1 / psd^2)}, the
+#' posterior of the coefficients is normal with
+#' \deqn{\Sigma = (X^\top X / s^2 + D)^{-1}, \qquad \mu = \Sigma (X^\top y /
+#'   s^2 + D m_0);}{Sigma = (X'X / s^2 + D)^-1, mu = Sigma (X'y / s^2 + D
+#'   m0);}
+#' `mean` is \eqn{\mu}{mu}, `sd` the root of the diagonal of
+#' \eqn{\Sigma}{Sigma}, the interval \eqn{\mu \pm z_{1 - \alpha/2}\,
+#' \mathrm{sd}}{mu +/- z(1 - alpha/2) sd} and `ppos`
+#' \eqn{\Phi(\mu / \mathrm{sd})}{Phi(mu / sd)}. With groups, \eqn{r_j} is
+#' the mean residual from the posterior mean fit in group \eqn{j} of
+#' \eqn{n_j} cases, \eqn{J} the groups, and
+#' \deqn{\tau^2 = \max\Big(0, \frac{1}{J - 1} \sum_j (r_j - \bar r)^2 -
+#'   \frac{1}{J} \sum_j \frac{s^2}{n_j}\Big), \qquad \lambda_j =
+#'   \frac{\tau^2}{\tau^2 + s^2 / n_j},}{tau2 = max(0, var(r_j) - mean(s^2 /
+#'   n_j)), lambda_j = tau2 / (tau2 + s^2 / n_j),}
+#' with `pooled` the shrunk group effect \eqn{\lambda_j r_j}{lambda_j r_j}.
+#' Fixing the noise variance at its estimate makes the intervals a little
+#' narrow in small samples; the prior matters most when the data are few.
+#'
+#' Errors: `y` or `x` not finite, fewer than two cases, or `x` with
+#' another number of rows; a design that is not of full rank; `pm` or
+#' `psd` neither one number nor one per term, or `psd` not positive;
+#' `grp` with fewer than two groups; `level` outside 0 to 1.
+#'
 #' @param y The outcome: finite numbers, at least two cases. A `clpre` list
 #'   from [clprep()] is taken too (the `taph-*` presets): its elements fill
 #'   the arguments by name.
@@ -139,6 +213,7 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #'   standard deviation); `sigma`, the noise standard deviation; `tau2`;
 #'   `groups`, `NULL` or a data frame with one row per group (`group`, `n`,
 #'   `raw` the mean residual, `shrink` the factor, `pooled` the shrunk
+#'   group effect \eqn{\lambda_j r_j}{lambda_j r_j}, to add to the
 #'   intercept); `fitted`; `level`.
 #' @references
 #'   Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.
