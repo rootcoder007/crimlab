@@ -15,12 +15,22 @@
 #' \code{var()} takes them, so values far from zero keep their digits.
 #' Memory stays constant in the number of blocks.
 #'
-#' The state is \eqn{(n, \bar{x}, M_2, M_3, M_4)} with
-#' \eqn{M_k = \sum (x_i - \bar{x})^k}. \code{smrystat()} reports the sample
-#' variance \eqn{M_2 / (n - 1)}, the moment skewness
-#' \eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}} and the excess kurtosis
-#' \eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3} (the biased moment estimators,
-#' without small-sample correction). \code{NA} values are dropped from every
+#' The state is \eqn{(n, \bar{x}, M_2, M_3, M_4)}{(n, xbar, M2, M3, M4)}
+#' with \eqn{M_k = \sum (x_i - \bar{x})^k}{M_k = sum (x_i - xbar)^k}. Two
+#' states \eqn{A} and \eqn{B} merge, with \eqn{\delta = \bar x_B - \bar
+#' x_A}{d = xbar_B - xbar_A} and \eqn{n = n_A + n_B}, as
+#' \deqn{\bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} +
+#'   M_{2B} + \delta^2 \frac{n_A n_B}{n},}{xbar = xbar_A + d n_B / n, M2 =
+#'   M2_A + M2_B + d^2 n_A n_B / n,}
+#' \deqn{M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} +
+#'   3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},}{M3 = M3_A + M3_B + d^3 n_A
+#'   n_B (n_A - n_B) / n^2 + 3 d (n_A M2_B - n_B M2_A) / n,}
+#' and \eqn{M_4} in the same way. \code{smrystat()} reports the sample
+#' variance \eqn{M_2 / (n - 1)}{M2 / (n - 1)}, the moment skewness
+#' \eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}}{g1 = (M3 / n) / (M2 / n)^(3/2)} and
+#' the excess kurtosis \eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3}{g2 = (M4 / n) /
+#' (M2 / n)^2 - 3} (the biased moment estimators, without small-sample
+#' correction). \code{NA} values are dropped from every
 #' block. Undefined quantities are \code{NaN}: the mean for \eqn{n = 0}, the
 #' variance for \eqn{n < 2}, the skewness for \eqn{n < 3} and the kurtosis
 #' for \eqn{n < 4}, and both shape statistics for a constant column.
@@ -125,7 +135,9 @@ print.onlsmry <- function(x, ...) {
 #'
 #' @details
 #' The first \code{k} items fill the reservoir; item \eqn{i > k} then
-#' replaces a uniformly chosen slot with probability \eqn{k / i}, so after
+#' replaces a uniformly chosen slot with probability \eqn{k / i} (a draw
+#' \eqn{t} uniform on \eqn{1, \dots, i}{1, ..., i} replaces slot \eqn{t}
+#' when \eqn{t \le k}{t <= k}), so after
 #' \eqn{n} items every item is in the sample with probability \eqn{k / n}
 #' (Vitter 1985). The positions are returned sorted.
 #'
@@ -195,8 +207,14 @@ rsvsmp <- function(x, k, seed = 42L) {
 #' Each value is hashed and the first \code{p} bits pick one of
 #' \eqn{m = 2^p} registers; the register keeps the longest run of leading
 #' zeros (plus one) seen in the remaining bits. The estimate is the
-#' bias-corrected harmonic mean \eqn{\alpha_m m^2 / \sum_j 2^{-M_j}} of
-#' Flajolet et al. (2007).
+#' bias-corrected harmonic mean of Flajolet et al. (2007),
+#' \deqn{\hat N = \frac{\alpha_m m^2}{\sum_j 2^{-M_j}}, \qquad \alpha_m =
+#'   \frac{0.7213}{1 + 1.079 / m}}{N = alpha_m m^2 / sum_j 2^(-M_j), alpha_m
+#'   = 0.7213 / (1 + 1.079 / m)}
+#' (0.673, 0.697 and 0.709 for \eqn{m} = 16, 32 and 64), with \eqn{M_j}
+#' the register values. When \eqn{\hat N \le 2.5 m}{N <= 2.5 m} and
+#' \eqn{V > 0} registers are 0, linear counting \eqn{m \log(m / V)}{m
+#' log(m / V)} is used instead.
 #'
 #' The estimate carries a relative standard error of about
 #' \code{1.04 / sqrt(2^p)}, so 0.8% at the default. It is an estimate:
@@ -227,7 +245,9 @@ rsvsmp <- function(x, k, seed = 42L) {
 #'   values.
 #' @references Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007).
 #'   HyperLogLog: the analysis of a near-optimal cardinality estimation
-#'   algorithm. Analysis of Algorithms 2007, 137-156.
+#'   algorithm. *Discrete Mathematics and Theoretical Computer Science*,
+#'   DMTCS Proceedings vol. AH (Analysis of Algorithms 2007), 137-156.
+#'   \doi{10.46298/dmtcs.3545}
 #' @examples
 #' set.seed(1)
 #' x <- sample(1:5000, 200000, replace = TRUE) # simulated
