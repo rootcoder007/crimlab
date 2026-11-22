@@ -211,22 +211,11 @@ fbiblk <- function(
 ) {
   fn <- "fbiblk"
   set <- .ckmarg("set", fn)
-  if (!is.null(state)) {
-    if (set != "nibrs") {
-      .ckstop(fn, "`state` is for the set \"nibrs\" only")
-    }
-    if (!is.character(state) || !length(state) ||
-          !all(grepl("^[A-Za-z]{2}$", state))) {
-      .ckstop(fn, "`state` must be two-letter state abbreviations")
-    }
-  }
+  .fbistate(state, set, fn)
   if (!is.null(year)) {
     year <- .cknum(year, "year", fn, scalar = FALSE, whole = TRUE)
   }
-  if (!is.null(dir) && !(is.character(dir) && length(dir) == 1L &&
-                           !is.na(dir) && dir.exists(dir))) {
-    .ckstop(fn, "`dir` must be a folder that exists")
-  }
+  .fbidir(dir, fn)
   if (set == "alt") {
     return(.fbialt())
   }
@@ -507,6 +496,40 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   d
 }
 
+#' The states of fbiblk(): NULL, or two-letter abbreviations for NIBRS.
+#' @noRd
+.fbistate <- function(state, set, fn) {
+  if (is.null(state)) {
+    return(invisible(NULL))
+  }
+  if (set != "nibrs") {
+    .ckstop(fn, "`state` is for the set \"nibrs\" only")
+  }
+  if (!is.character(state) || !length(state) ||
+        !all(grepl("^[A-Za-z]{2}$", state))) {
+    .ckstop(fn, "`state` must be two-letter state abbreviations")
+  }
+  invisible(NULL)
+}
+
+#' The folder of fbiblk(): NULL, or one that exists.
+#' @noRd
+.fbidir <- function(dir, fn) {
+  ok <- is.null(dir) ||
+    (is.character(dir) && length(dir) == 1L && !is.na(dir) && dir.exists(dir))
+  if (!ok) {
+    .ckstop(fn, "`dir` must be a folder that exists")
+  }
+  invisible(NULL)
+}
+
+#' One number of an index (a year), NA when it is not one.
+#' @noRd
+.fbinum <- function(v) {
+  v <- suppressWarnings(as.numeric(v))
+  if (length(v) == 1L) v else NA_real_
+}
+
 #' The web application of the Crime Data Explorer, and the address of its
 #' service that signs a download.
 #' @noRd
@@ -549,22 +572,27 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   ab <- vapply(st, function(x) .srchr(x[["state_abbr"]]), "")
   nm <- gsub(" ", "-", tolower(nm), fixed = TRUE)
   r <- lapply(names(loc), function(k) {
-    n <- loc[[k]][["nibrs"]]
-    a <- ab[match(k, nm)]
-    y0 <- if (is.list(n)) suppressWarnings(as.numeric(n[["initial-year"]]))
-    if (is.na(a) || !length(y0) || is.na(y0[[1L]]) || y0[[1L]] > py) {
-      return(NULL)
-    }
-    y <- setdiff(seq(max(y0[[1L]], 1985), py), unlist(n[["no-data-years"]]))
-    if (!length(y)) {
-      return(NULL)
-    }
-    .fbirow("nibrs", "incident", a, y, sprintf("nibrs/incident/%d/%s-%d.zip",
-                                                 as.integer(y), a,
-                                                 as.integer(y)))
+    .fbiloc(loc[[k]][["nibrs"]], ab[match(k, nm)], py)
   })
   do.call(rbind, c(list(.fbirow("nibrs", character(0), character(0),
                                 integer(0), character(0))), r))
+}
+
+#' The NIBRS files of one state (abbreviation a, its entry n of the
+#' participation index) up to the publication year py.
+#' @noRd
+.fbiloc <- function(n, a, py) {
+  y0 <- if (is.list(n)) .fbinum(n[["initial-year"]]) else NA_real_
+  if (anyNA(c(a, y0)) || y0 > py) {
+    return(NULL)
+  }
+  y <- setdiff(seq(max(y0, 1985), py), unlist(n[["no-data-years"]]))
+  if (!length(y)) {
+    return(NULL)
+  }
+  y <- as.integer(y)
+  .fbirow("nibrs", "incident", a, y,
+          sprintf("nibrs/incident/%d/%s-%d.zip", y, a, y))
 }
 
 #' The master files of the Summary Reporting System, by year.
@@ -573,10 +601,9 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   m <- Filter(is.list, .fbijs("downloads/masters.json", fn))
   r <- lapply(m, function(x) {
     id <- .srchr(x[["id"]])
-    y0 <- suppressWarnings(as.numeric(x[["minYear"]]))
-    y1 <- suppressWarnings(as.numeric(x[["maxYear"]]))
-    if (is.na(id) || length(y0) != 1L || length(y1) != 1L ||
-          is.na(y0) || is.na(y1) || y1 < y0) {
+    y0 <- .fbinum(x[["minYear"]])
+    y1 <- .fbinum(x[["maxYear"]])
+    if (anyNA(c(id, y0, y1)) || y1 < y0) {
       return(NULL)
     }
     y <- seq(y0, y1)
@@ -666,9 +693,12 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 #' The address of a request of fbiget(), its arguments checked.
 #' @noRd
 .fbiurl <- function(what, place, offense, from, to, type, fn) {
-  pl <- .fbiplace(place, what, fn)
+  pl <- .fbiplace(place, fn)
   off <- .fbioff(offense, what, fn)
   if (what == "agency") {
+    if (is.na(pl[["st"]]) || !is.na(pl[["ori"]])) {
+      .ckstop(fn, "`place` must be a state for what = \"agency\"")
+    }
     return(sprintf("%s/agency/byStateAbbr/%s", .fbiapiurl, pl[["st"]]))
   }
   y <- .fbiyears(from, to, fn)
@@ -696,7 +726,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 #' place as a state (st) and an agency (ori), NA where not given; an ORI
 #' gives its state, its first two letters.
 #' @noRd
-.fbiplace <- function(place, what, fn) {
+.fbiplace <- function(place, fn) {
   st <- NA_character_
   ori <- NA_character_
   if (!is.null(place)) {
@@ -712,9 +742,6 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
         "ORI (\"VT0090200\"), or NULL"
       ))
     }
-  }
-  if (what == "agency" && (is.na(st) || !is.na(ori))) {
-    .ckstop(fn, "`place` must be a state for what = \"agency\"")
   }
   c(st = st, ori = ori)
 }
@@ -734,8 +761,8 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
     }
     .ckstop(fn, "`offense` is needed for what = \"%s\"", what)
   }
-  if (!is.character(offense) || length(offense) != 1L || is.na(offense) ||
-        !grepl("^([A-Za-z0-9*]{1,4}|all)$", offense)) {
+  ok <- is.character(offense) && length(offense) == 1L
+  if (!ok || !grepl("^([A-Za-z0-9*]{1,4}|all)$", offense)) {
     .ckstop(fn, "`offense` must be one code of the interface, such as \"V\"")
   }
   offense
