@@ -27,8 +27,11 @@
 #' that form; Widmark's own means were 0.68 and 0.55. With `height`, `r`
 #' is the factor of Seidl, Jensen and Alt (2000), which follows the body
 #' water of a person of that weight and height:
-#' `0.31608 - 0.004821 W + 0.004632 H` for men and
-#' `0.31223 - 0.006446 W + 0.004466 H` for women, `H` in centimetres.
+#' \deqn{r_{men} = 0.31608 - 0.004821 W + 0.004632 H, \qquad r_{women} =
+#'   0.31223 - 0.006446 W + 0.004466 H,}{r(men) = 0.31608 - 0.004821 W +
+#'   0.004632 H, r(women) = 0.31223 - 0.006446 W + 0.004466 H,}
+#' \eqn{W} in kilograms (a weight in pounds is converted at 0.45359237 kg
+#' a pound) and \eqn{H} in centimetres.
 #' Give `r` to use another. `beta` 0.015 is the usual mean; reported
 #' rates run from 0.010 to 0.025.
 #'
@@ -136,7 +139,10 @@ ebac <- function(
 #' The number of standard drinks in `vol` millilitres of a beverage of
 #' `abv` per cent alcohol by volume: the grams of ethanol (the volume of
 #' ethanol times its density, 0.789 g per mL at 20 degrees Celsius) over
-#' the grams a country calls one drink. Countries differ by a factor of
+#' the grams a country calls one drink,
+#' \deqn{drinks = \frac{vol \times (abv / 100) \times 0.789}{g},}{drinks =
+#'   vol (abv / 100) 0.789 / g,}
+#' \eqn{g} the grams of the standard. Countries differ by a factor of
 #' two and more (Kalinowski and Humphreys 2016), so a count of drinks
 #' means nothing without the standard it was counted in.
 #'
