@@ -30,7 +30,7 @@
 #'   group and period, and `m`);
 #' * `"ssm"`, the average effect when the outcome is observed only where
 #'   `s` is 1, missing at random given `d` and `x` (Bia, Huber and Laffers
-#'   2023; nuisances `pi = P(s = 1 | d, x)`, `m`, `g0`, `g1`);
+#'   2024; nuisances `pi = P(s = 1 | d, x)`, `m`, `g0`, `g1`);
 #' * `"aipw"` and `"tmle"`, the average effect of a 0/1 treatment from the
 #'   nuisances of `"irm"`: augmented inverse probability weighting, with the
 #'   standard error of the 'AIPW' package (the standard deviation of the
@@ -41,12 +41,42 @@
 #' when either nuisance is right, and the estimate is the root of the
 #' empirical score: see `proof("dmlx")`.
 #'
-#' The estimate solves the mean of the score over all folds (DoubleML's
-#' `"dml2"`); its variance is `mean(psi^2) / mean(psi_a)^2 / n`, or, with
+#' Every score is linear in the parameter, \eqn{\psi_i(\theta) =
+#' \psi^a_i \theta + \psi^b_i}{psi_i(theta) = psia_i theta + psib_i}, with
+#' the nuisances at their out-of-fold predictions. For `"plr"` with
+#' `"po"`, \eqn{\psi^a_i = -(d_i - \hat m_i)^2}{psia_i = -(d_i - m_i)^2}
+#' and \eqn{\psi^b_i = (y_i - \hat l_i)(d_i - \hat m_i)}{psib_i = (y_i -
+#' l_i)(d_i - m_i)}; for `"irm"` with `"ate"`, \eqn{\psi^a_i = -1}{psia_i = -1} and
+#' \deqn{\psi^b_i = \hat g_1(x_i) - \hat g_0(x_i) + \frac{d_i (y_i - \hat
+#'   g_1(x_i))}{\hat m(x_i)} - \frac{(1 - d_i)(y_i - \hat g_0(x_i))}{1 -
+#'   \hat m(x_i)}.}{psib_i = g1(x_i) - g0(x_i) + d_i (y_i - g1(x_i)) /
+#'   m(x_i) - (1 - d_i)(y_i - g0(x_i)) / (1 - m(x_i)).}
+#' The estimate is \eqn{\hat\theta = -\sum_i \psi^b_i / \sum_i
+#' \psi^a_i}{theta = -sum(psib) / sum(psia)} over all folds (DoubleML's
+#' `"dml2"`), and its variance
+#' \eqn{n^{-1} \overline{\psi^2} / \overline{\psi^a}^2}{mean(psi^2) /
+#' mean(psia)^2 / n}, or, with
 #' clusters (one-way, models `"plr"` and `"pliv"`), the cluster-robust form
 #' of Chiang et al. (2022). With several repetitions of the folds (columns
 #' of `fold`), the estimate is the median over repetitions and the
-#' variance the median of `var + (theta_r - theta)^2`.
+#' variance the median of \eqn{\hat\sigma_r^2 + (\hat\theta_r -
+#' \hat\theta)^2}{var_r + (theta_r - theta)^2}.
+#'
+#' The estimate is causal only under the model's own assumptions (no
+#' unmeasured confounding given `x` for `"plr"` and `"irm"`, a valid
+#' instrument for `"pliv"` and `"iivm"`, parallel trends for `"did"`);
+#' flexible learners do not remove the need for them. Results depend on
+#' the folds: report several repetitions.
+#'
+#' Errors: `x` with fewer than four rows or no column; `y` not one number
+#' per row (finite where `s` is 1 for `"ssm"`); `d`, `z`, `s` or `t` not
+#' of the form the model needs; `model`, `score`, `lrn` or `lrnd` not one
+#' of theirs, or a `score` the model does not take; `fold` not one row per
+#' row, not finite, not numbering the same folds in every column; `clu`
+#' with a model other than `"plr"` and `"pliv"`, or folds not constant
+#' within clusters; `nlam`, `nfin`, `nstk` or `trim` out of range; `pred`
+#' of the wrong shape or not finite; a learner that fails on a training
+#' set.
 #'
 #' @param y The outcome: one number per row of `x` (for `"did"`, the
 #'   change between the periods; for `"ssm"`, `NA` allowed where `s` is 0).
@@ -138,7 +168,7 @@
 #'   difference-in-differences models. *The Econometrics Journal*, 23(2),
 #'   177-191. \doi{10.1093/ectj/utaa001}
 #'
-#'   Bia, M., Huber, M. and Laffers, L. (2023). Double machine learning for
+#'   Bia, M., Huber, M. and Laffers, L. (2024). Double machine learning for
 #'   sample selection models. *Journal of Business and Economic
 #'   Statistics*, 42(3), 958-969. \doi{10.1080/07350015.2023.2271071}
 #'
