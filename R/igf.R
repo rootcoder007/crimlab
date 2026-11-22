@@ -666,7 +666,8 @@ format.commidx <- function(x, ...) {
 #' \doi{10.22459/caepr38.11.2016.05}
 #'
 #' Walter M, Andersen C (2013). Indigenous Statistics: A Quantitative Research
-#' Methodology. Left Coast Press. \doi{10.4324/9781315426570}
+#' Methodology. Left Coast Press, Walnut Creek, CA. Reissued by Routledge,
+#' New York, 2016. \doi{10.4324/9781315426570}
 #' @examples
 #' # your own table: made-up percentages for two communities, with limits
 #' own <- data.frame(
