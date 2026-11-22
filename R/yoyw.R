@@ -113,8 +113,17 @@ fylbl <- function(endyear, sep = "/", short = TRUE) {
 #'
 #' The series are put in period order first. `totalpct` and `cagrpct` are
 #' `NA` unless the first value is positive (a compound rate out of zero
-#' does not exist); `cagrpct` is \eqn{100((last/first)^{1/s} - 1)} with
-#' \eqn{s} = (values - 1) / `lag` steps.
+#' does not exist). With \eqn{v_1}{v1} and \eqn{v_m}{vm} the first and the
+#' last value present and \eqn{m} the number of values present,
+#' \deqn{\mathrm{totalpct} = 100 \left(\frac{v_m}{v_1} - 1\right), \qquad
+#'   \mathrm{cagrpct} = 100 \left(\left(\frac{v_m}{v_1}\right)^{1/s}
+#'   - 1\right), \qquad s = \frac{m - 1}{\mathrm{lag}},}{totalpct =
+#'   100 (vm / v1 - 1), cagrpct = 100 ((vm / v1)^(1/s) - 1), s = (m - 1) /
+#'   lag,}
+#' and \eqn{s} counts the values, not the span of the periods: the rate is
+#' per step only when the periods are consecutive (2019 and 2023 alone give
+#' \eqn{s = 1}). `cagrpct` is `NA` when \eqn{s = 0} (one value). `up`,
+#' `down` and `flat` count the changes above, below and equal to 0.
 #'
 #' @inheritParams yoylbl
 #' @param lag The periods per step, the `lag` the table was made with.
