@@ -350,6 +350,100 @@ rndnum <- function(
   list(round = rr, lim = ll)
 }
 
+#' Same-same-same and same-same-different duplicate transactions
+#'
+#' Duplicate payments: the same invoice paid twice, or paid once to each
+#' of two vendors. The same-same-same test finds the transactions equal on
+#' every column of `same` and `diff` (exact duplicates); the
+#' same-same-different test finds those equal on the columns of `same`
+#' (the amount, the date, the invoice number) that differ on a column of
+#' `diff` (the vendor), the pattern of Nigrini (2011) and of the duplicate
+#' tests of the IIA's guide (2009). A group is a reason to pull the
+#' invoices: recurring charges, instalments and split deliveries make
+#' honest duplicates.
+#'
+#' Two values are equal when they are equal as text (`as.character()`), so
+#' 10 and 10.0 are equal and two missing values are equal, as in
+#' [duprows()], which finds the rows. A same-same-different group is a
+#' group of rows equal on `same` in which `diff` takes at least two
+#' values; it may hold an exact duplicate as well, which is then in both
+#' kinds of group.
+#'
+#' Errors: `data` not a data frame; `same` not column names; `diff` not
+#' `NULL` or column names; a column in both; those of [duprows()] (a
+#' column `data` does not have, or has twice).
+#'
+#' @param data The transactions: a data frame with a row per transaction.
+#' @param same The columns on which the rows of a group are equal.
+#' @param diff `NULL` (only the exact duplicates on `same`), or the
+#'   columns on which a same-same-different group differs.
+#' @return A data frame: `type` (`"sss"` or `"ssd"`), `grp` (the group,
+#'   from 1 within each type in the order of its first row), `row` (the
+#'   row of `data`), `n` (the rows of the group), then the columns of
+#'   `data`; the same-same-same groups first, each group's rows together
+#'   in order. No rows when there is no duplicate.
+#' @references
+#'   Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques
+#'   for Forensic Accounting Investigations*. Wiley. ISBN 9780470890462.
+#'   \doi{10.1002/9781118386798}
+#'
+#'   The Institute of Internal Auditors (2009). *Global Technology Audit
+#'   Guide (GTAG) 13: Fraud Prevention and Detection in an Automated
+#'   World*. Altamonte Springs, FL: The IIA.
+#'
+#'   Association of Certified Fraud Examiners. *Fraud Examiners Manual*.
+#'   Austin, TX: ACFE (updated continuously). <https://www.acfe.com/FEM>
+#' @seealso [duprows()] for duplicated rows of any table; [rsfac()] for
+#'   amounts out of size for a vendor.
+#' @examples
+#' p <- data.frame(
+#'   inv = c("A1", "A1", "A2", "B7", "B7", "C3"),
+#'   amt = c(500, 500, 120, 980, 980, 75),
+#'   date = c("2024-03-01", "2024-03-01", "2024-03-02", "2024-03-05",
+#'            "2024-03-05", "2024-03-06"),
+#'   vendor = c("v1", "v1", "v1", "v2", "v3", "v2")
+#' )
+#' ssdup(p, same = c("inv", "amt", "date"), diff = "vendor")
+#' try(ssdup(p, same = "total"))
+#' @export
+ssdup <- function(data, same, diff = NULL) {
+  fn <- "ssdup"
+  if (!is.data.frame(data)) {
+    .ckstop(fn, "`data` must be a data frame")
+  }
+  ok <- function(v) is.character(v) && length(v) && !anyNA(v)
+  if (!ok(same)) {
+    .ckstop(fn, "`same` must be column names")
+  }
+  if (!is.null(diff) && !ok(diff)) {
+    .ckstop(fn, "`diff` must be column names, or NULL")
+  }
+  if (length(intersect(same, diff))) {
+    .ckstop(fn, "a column cannot be in both `same` and `diff`")
+  }
+  d <- data
+  rn <- ".row"
+  while (rn %in% names(d)) rn <- paste0(rn, "_")
+  d[[rn]] <- seq_len(nrow(d))
+  a <- .clas(fn, duprows(d, c(same, diff), quiet = TRUE))[[rn]]
+  b <- integer(0)
+  if (!is.null(diff)) {
+    b <- .clas(fn, duprows(d, same, quiet = TRUE))[[rn]]
+    ks <- .fatkey(data, b, same)
+    kd <- .fatkey(data, b, diff)
+    # the distinct values of diff in each group of same
+    us <- unique(ks)
+    nd <- tabulate(match(ks[!duplicated(.clkey(ks, kd))], us), length(us))
+    b <- b[nd[match(ks, us)] > 1L]
+  }
+  out <- rbind(
+    .fatgrp(data, a, c(same, diff), "sss"),
+    .fatgrp(data, b, same, "ssd")
+  )
+  rownames(out) <- NULL
+  out
+}
+
 #' The mean absolute deviation of the second digits of the first-two
 #' digits d2 (0: set aside) from Benford's second-digit law.
 #' @noRd
@@ -470,5 +564,29 @@ rndnum <- function(
     theta = if (is.null(d)) NA_real_ else d[["theta"]],
     se = if (is.null(d)) NA_real_ else d[["se"]],
     pd = if (is.null(d)) NA_real_ else d[["p"]]
+  )
+}
+
+#' One key per row of `rows` of data over the columns cols.
+#' @noRd
+.fatkey <- function(data, rows, cols) {
+  do.call(.clkey, lapply(cols, function(k) data[[k]][rows]))
+}
+
+#' The rows of data in groups of equal keys on cols: type, the group (in
+#' the order of its first row), the row, the group's size, then data.
+#' @noRd
+.fatgrp <- function(data, rows, cols, type) {
+  rows <- sort(rows)
+  k <- .fatkey(data, rows, cols)
+  g <- match(k, unique(k))
+  o <- order(g, rows)
+  data.frame(
+    type = rep(type, length(rows)),
+    grp = g[o],
+    row = rows[o],
+    n = tabulate(g)[g[o]],
+    data[rows[o], , drop = FALSE],
+    check.names = FALSE
   )
 }
