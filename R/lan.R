@@ -171,11 +171,14 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' (`nnet::multinom()`) written in other coefficients: the log odds of
 #' level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}. A
 #' covariate that separates two neighbouring levels has no finite estimate:
-#' the fit then stops at `maxit` with `conv` 0.
+#' the information matrix becomes singular on the way to it and the fit is
+#' refused ([bayord()]'s priors keep such estimates finite). `conv` is 0
+#' when the steps have not settled within `maxit`.
 #'
 #' Errors: those of [gologt()] for `data`, `y`, `x`, `par` and `lev`;
 #' `level` outside (0, 1); `maxit` not a whole number from 1 to 10000; an
-#' information matrix that is not positive definite (collinear columns).
+#' information matrix that is not positive definite (collinear columns, or
+#' levels of `y` that the covariates separate).
 #'
 #' @inheritParams gologt
 #' @param maxit The most Newton steps.
@@ -415,10 +418,11 @@ lmspd <- function(y, x, w, int = TRUE) {
 #'
 #' This is a compact sampler written for these models, not a replacement
 #' for Stan or 'brms'. Its time grows with the number of rows times the
-#' number of coefficients times the leapfrog steps: about half a minute
-#' for 10,000 rows, 10 coefficients and the default iterations in R, less
-#' from the command line. Predicted probabilities with credible intervals
-#' come from [goprob()] on a fit with `keep = TRUE`.
+#' number of coefficients times the leapfrog steps: in R, about half a
+#' minute for 3,000 rows and 6 coefficients and about two minutes for
+#' 10,000 rows and 10 coefficients with the default iterations (measured
+#' on one core of a laptop). Predicted probabilities with credible
+#' intervals come from [goprob()] on a fit with `keep = TRUE`.
 #'
 #' Errors: those of [gologt()] for `data`, `y`, `x`, `par` and `lev`;
 #' `fam` not one of the two; `psd` not one positive number; `chains`,
@@ -627,7 +631,7 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
 # positive.
 .lanll <- function(pr, yc) {
   lp <- pr[["p"]][cbind(seq_along(yc), yc)]
-  if (!all(lp > 0)) {
+  if (!isTRUE(all(lp > 0))) {
     return(-Inf)
   }
   sum(log(lp))
@@ -780,7 +784,8 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   l <- .lanch(h)
   if (is.null(l)) {
     .ckstop(f, paste("the information matrix is not positive definite:",
-                     "collinear columns in `x`"))
+                     "collinear columns in `x`, or levels of `y` that the",
+                     "covariates separate"))
   }
   l
 }
