@@ -316,7 +316,8 @@ bool notvec(Ctx &c, const char *nm) {
 bool num(Ctx &c, const Val &o, const char *nm, Dv &d, std::int64_t len = -1, double lo = -HUGE_VAL,
          bool open = false) {
   const Got g = readd(o, d);
-  if (g == NOTNUM || d.n() < 1) return c.fail("`%s` must be finite numbers with no missing values.", nm);
+  if (g == NOTNUM) return c.fail("`%s` must be finite numbers with no missing values.", nm);
+  if (d.n() < 1) return c.fail("`%s` must have at least one value.", nm);
   if (g == MATRIX) return notvec(c, nm);
   if (d.n() > INT_MAX) return c.fail("`%s` is too long for crimlab: more than %d values.", nm, INT_MAX);
   for (double x : d.v) {

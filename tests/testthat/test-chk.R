@@ -3,7 +3,7 @@
 
 test_that("the number check names the argument and the rule broken", {
   expect_identical(incap(c(1L, 2L), 0.5, 1)[["lam"]], c(1, 2))
-  expect_error(losbnd(numeric(0), 1), "`done` must be finite")
+  expect_error(losbnd(numeric(0), 1), "`done` must have at least one value")
   expect_error(losbnd(c(1, Inf), 1), "`done` must be finite")
   expect_error(losbnd("1", 1), "`done` must be finite")
   expect_error(rtmhs(c(1, 2, 3), c(1, 2), 0), "length 3, not 2")
