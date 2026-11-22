@@ -13,7 +13,25 @@
 #' ward, ward fixed effects and time effects, and ward population as the
 #' offset. It serves any count by place and period against any exposure.
 #'
-#' The model is `E(y | x) = exp(x'b + a_i +` `g_t + log(expo))`. Poisson
+#' The model is
+#' \deqn{E(y_{it} \mid x_{it}) = \mu_{it} = \exp(x_{it}'b + a_i + g_t +
+#'   \log expo_{it}),}{E(y_it | x_it) = mu_it = exp(x_it'b + a_i + g_t +
+#'   log(expo_it)),}
+#' \eqn{a_i} the place and \eqn{g_t} the day effects, and the estimate
+#' solves the Poisson score equations
+#' \eqn{\sum_{i,t} (y_{it} - \hat\mu_{it}) \, (x_{it}, d_{it}) = 0}{sum
+#' (y_it - mu_it) (x_it, d_it) = 0}, \eqn{d_{it}}{d_it} the indicators of
+#' the effects. With \eqn{\tilde X}{X} the regressors demeaned by the
+#' effects with weights \eqn{\hat\mu}{mu}, \eqn{W = \mbox{diag}(\hat\mu)}{W =
+#' diag(mu)} and \eqn{s_g = \sum_{(i,t) \in g} (y_{it} -
+#' \hat\mu_{it}) \tilde x_{it}}{s_g = sum_(it in g) (y_it - mu_it) x_it} the
+#' score of cluster \eqn{g}, the clustered variance is
+#' \deqn{\hat V = c \, (\tilde X' W \tilde X)^{-1} \Big(\sum_g s_g
+#'   s_g'\Big) (\tilde X' W \tilde X)^{-1},}{V = c (X'WX)^-1 (sum_g s_g
+#'   s_g') (X'WX)^-1,}
+#' \eqn{c} the small-sample factor `ssc` below. \eqn{\exp(b_k)}{exp(b_k)}
+#' is the rate ratio per unit of regressor \eqn{k}; \eqn{100 (e^{b_k} -
+#' 1)}{100 (exp(b_k) - 1)} the percent change. Poisson
 #' pseudo-maximum likelihood (Santos Silva and Tenreyro 2006) needs only
 #' that mean to be right: the counts need not be Poisson, their variance
 #' need not equal their mean, and zero counts are kept (a regression of
@@ -168,10 +186,11 @@
 #'   Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional
 #'   Poisson models: a flexible alternative to conditional logistic case
 #'   cross-over analysis. *BMC Medical Research Methodology*, 14, 122.
+#'   \doi{10.1186/1471-2288-14-122}
 #'
 #'   Santos Silva, J. M. C. and Tenreyro, S. (2010). On the existence of
 #'   the maximum likelihood estimates in Poisson regression. *Economics
-#'   Letters*, 107(3), 310-312. \doi{10.1016/j.econlet.2010.02.020}
+#'   Letters*, 107(2), 310-312. \doi{10.1016/j.econlet.2010.02.020}
 #'
 #'   Correia, S., Guimaraes, P. and Zylkin, T. (2020). Fast Poisson
 #'   estimation with high-dimensional fixed effects. *The Stata Journal*,
@@ -191,15 +210,18 @@
 #'
 #'   Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2018). Polluted
 #'   morality: air pollution predicts criminal activity and unethical
-#'   behavior. *Psychological Science*. \doi{10.1177/0956797617735807}
+#'   behavior. *Psychological Science*, 29(3), 340-355.
+#'   \doi{10.1177/0956797617735807}
 #'
 #'   Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2020). Air
 #'   pollution, state anxiety, and unethical behavior: a meta-analytic
-#'   review. *Psychological Science*. \doi{10.1177/0956797620924765}
+#'   review. *Psychological Science*, 31(6), 748-755.
+#'   \doi{10.1177/0956797620924765}
 #'
-#'   Heck, D. W., Thielmann, I., Klein, S. A. and others (2020). On the
-#'   limited generality of air pollution and anxiety as causal
-#'   determinants of unethical behavior. *Psychological Science*.
+#'   Heck, D. W., Thielmann, I., Klein, S. A. and Hilbig, B. E. (2020). On
+#'   the limited generality of air pollution and anxiety as causal
+#'   determinants of unethical behavior: commentary on Lu, Lee, Gino, and
+#'   Galinsky (2018). *Psychological Science*, 31(6), 741-747.
 #'   \doi{10.1177/0956797619866627}
 #' @seealso [ivfe()], [ppmlcf()], [plcday()], [expjn()]
 #' @examples
