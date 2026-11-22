@@ -81,8 +81,9 @@
 #'
 #' The mechanism. Laboratory and field studies in psychology report that
 #' polluted air raises anxiety and unethical behaviour (Lu et al. 2018),
-#' summarised in a meta-analysis (Lu et al. 2020); a replication found the
-#' effect limited in generality (Heck et al. 2020). These are experiments
+#' summarised in a meta-analysis (Lu et al. 2020); a commentary with new
+#' studies argued that the effect is limited in generality (Heck et al.
+#' 2020). These are experiments
 #' and a meta-analysis, not estimators: they motivate the designs here and
 #' are cited as their mechanism literature and its critique.
 #'
