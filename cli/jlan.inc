@@ -1196,7 +1196,8 @@ bool lmspd(Ctx &c, Val &out) {
   Vec t(n);
   for (std::size_t q = 0; q < n; ++q) t[q] = e[q] * e[q];
   const double ee = ln::rs(t);
-  if (!(ee > 0)) return ckstop(c, "the fit leaves no residual: `y` is a combination of `x`");
+  for (std::size_t q = 0; q < n; ++q) t[q] = yv.v[q] * yv.v[q];
+  if (!(ee > 1e-20 * ln::rs(t))) return ckstop(c, "the fit leaves no residual: `y` is a combination of `x`");
   // the traces (.lantr())
   Vec wx(n * k), wtx(n * k), xc0(n);
   for (std::size_t j = 0; j < k; ++j) {

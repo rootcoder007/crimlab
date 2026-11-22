@@ -171,9 +171,10 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' (`nnet::multinom()`) written in other coefficients: the log odds of
 #' level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}. A
 #' covariate that separates two neighbouring levels has no finite estimate:
-#' the information matrix becomes singular on the way to it and the fit is
-#' refused ([bayord()]'s priors keep such estimates finite). `conv` is 0
-#' when the steps have not settled within `maxit`.
+#' its coefficient runs off with a vast standard error and `conv` 0 (the
+#' steps have not settled within `maxit`), or the fit is refused once the
+#' information matrix is numerically singular. [bayord()]'s priors keep
+#' such estimates finite.
 #'
 #' Errors: those of [gologt()] for `data`, `y`, `x`, `par` and `lev`;
 #' `level` outside (0, 1); `maxit` not a whole number from 1 to 10000; an
@@ -349,7 +350,7 @@ lmspd <- function(y, x, w, int = TRUE) {
   o <- .lanols(y, x1, f)
   e <- o[["e"]]
   ee <- sum(e * e)
-  if (!(ee > 0)) {
+  if (!(ee > 1e-20 * sum(y * y))) {
     .ckstop(f, "the fit leaves no residual: `y` is a combination of `x`")
   }
   tr <- .lantr(w, x1, o[["xi"]], n)
@@ -393,9 +394,10 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' that maximum likelihood would send to infinity.
 #'
 #' The sampler is Hamiltonian Monte Carlo (Neal 2011) on the coefficients
-#' standardised at the posterior mode: the mode \eqn{m} and the inverse
-#' \eqn{\Sigma} of the information matrix plus the prior precision there
-#' are found by Newton's method as in [acatlg()], \eqn{\theta = m + Lz} with
+#' standardised at the posterior mode: the mode \eqn{m} is found by
+#' Newton's method as in [acatlg()] (with the expected information for the
+#' cumulative family), \eqn{\Sigma} is the inverse of the information plus
+#' the prior precision there, \eqn{\theta = m + Lz} with
 #' \eqn{LL' = \Sigma}, and the leapfrog runs in \eqn{z} with the step
 #' \eqn{\epsilon = \min(1, P^{-1/4})} (\eqn{P} coefficients) times a
 #' uniform factor from 0.8 to 1.2 drawn at each iteration, and
@@ -443,7 +445,7 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' @return An object of class `bayord`, a list: `coef`, one row per
 #'   parameter (`term`, `thr` as in [gologt()], `est` the posterior mean,
 #'   `med`, `sd`, `lo`, `hi`, `rhat`, `ess`); `mode`, the posterior mode
-#'   (`est`, `se` from the curvature there); `vcov`, the posterior
+#'   (`est`, and `se` from the information there); `vcov`, the posterior
 #'   covariance; `fit` (`acc`, the share of proposals accepted after
 #'   warm-up; `div`, the rejected impossible trajectories; `eps`, `steps`,
 #'   `chains`, `iter`, `warm`, `psd`, `seed`); `lev`; `n`; `fam`; and with
