@@ -72,8 +72,8 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0) {
 #' system that separates the two kinds perfectly grow without bound. See
 #' `proof("cllr")` and [cllrmin()].
 #'
-#' With \eqn{N_s} same-source ratios \eqn{\mathrm{LR}_i} and \eqn{N_d}
-#' different-source ratios \eqn{\mathrm{LR}_j},
+#' With \eqn{N_s} same-source ratios \eqn{\mathrm{LR}_i}{LR_i} and \eqn{N_d}
+#' different-source ratios \eqn{\mathrm{LR}_j}{LR_j},
 #' \deqn{C_{\mathrm{llr}} = \frac{1}{2} \Big(\frac{1}{N_s} \sum_i
 #' \log_2(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_j \log_2(1 +
 #' \mathrm{LR}_j)\Big).}{Cllr = (1/2) ((1 / N_s) sum_i log2(1 + 1 / LR_i)
@@ -108,7 +108,7 @@ cllr <- function(same, diff) {
 #' fallacy. See `proof("lrpost")`.
 #'
 #' By Bayes' rule in odds form, posterior odds are prior odds times the
-#' ratio, so with \eqn{\pi} the prior and \eqn{\mathrm{LR}} the ratio,
+#' ratio, so with \eqn{\pi} the prior and \eqn{\mathrm{LR}}{LR} the ratio,
 #' \deqn{P = \frac{\pi\,\mathrm{LR}}{\pi\,\mathrm{LR} + 1 - \pi} =
 #' \frac{1}{1 + (1 - \pi) / (\pi\,\mathrm{LR})}.}{P = pi LR / (pi LR + 1
 #' - pi) = 1 / (1 + (1 - pi) / (pi LR)).}
