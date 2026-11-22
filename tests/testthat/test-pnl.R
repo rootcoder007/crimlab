@@ -310,3 +310,16 @@ test_that("gbtrj() refuses what it cannot fit", {
   d$y <- NA
   expect_error(gbtrj(d, "id", "y", "t"), "`y` has no observed value")
 })
+
+test_that("gbtrj() reports a degenerate fit without standard errors", {
+  # two people and three groups: one group is empty from the start
+  r <- gbtrj(data.frame(id = 1:2, t = 1, y = c(0, 0)), "id", "y", "t",
+             k = 3, deg = 0)
+  expect_identical(r[["groups"]][["share"]][[2L]], 0)
+  expect_true(all(is.na(r[["groups"]][["se"]])))
+  expect_true(all(is.na(r[["coef"]][["se"]])))
+  # one observation: no spread to start log sigma from
+  r <- gbtrj(data.frame(id = 1, t = 1, y = 1), "id", "y", "t", k = 1,
+             deg = 0, model = "cnorm", lo = 0, hi = 2)
+  expect_identical(r[["coef"]][["term"]], c("b0", "logsigma"))
+})
