@@ -8,14 +8,31 @@
 #' \deqn{risk(u) = \sum_j \frac{1}{1 + d_j / cell} \cdot \frac{1}{1 +
 #' (at - t_j) / tunit}}{risk(u) = sum_j 1 / (1 + d_j / cell) * 1 / (1 + (at -
 #' t_j) / tunit)}
-#' over the incidents `j` of the `tw` time units before `at` whose distance
-#' `d_j` from the cell's centre is at most `bw` (in the paper, cells of 50
+#' over the incidents \eqn{j} with times \eqn{t_j} in \eqn{[at - tw,
+#' at)}{[at - tw, at)} whose distance \eqn{d_j} from the centre of cell
+#' \eqn{u} is at most `bw` (an incident just outside `win` still raises
+#' the cells near the edge) (in the paper, cells of 50
 #' metres, 400 metres, two months, distances in cells and ages in weeks).
 #' The `top` share of the cells with the highest risk are the hot cells,
 #' and the incidents of the following `ahead` time units test them: the
 #' share of those incidents that fell in hot cells (the hit rate) and that
 #' share over the hot cells' share of the area, the predictive accuracy
-#' index of Chainey, Tompson and Uhlig (2008).
+#' index of Chainey, Tompson and Uhlig (2008): \deqn{\mathrm{hit} =
+#' \frac{h}{N}, \quad \mathrm{area} = \frac{c_h}{C}, \quad \mathrm{pai} =
+#' \frac{h / N}{c_h / C},}{hit = h / N, area = c_h / C, pai = (h / N) /
+#' (c_h / C),} with \eqn{N} the incidents in \eqn{[at, at + ahead)}{[at,
+#' at + ahead)} inside `win`, \eqn{h} those in hot cells, \eqn{c_h} the
+#' hot cells and \eqn{C} all cells. A PAI of 1 is what cells picked at
+#' random give; higher is better. Cells with no risk are never hot, so
+#' fewer than `top` of the cells can be.
+#'
+#' The map forecasts where recorded incidents are likely; it says nothing
+#' about any person in a hot cell, and patrols sent to hot cells record
+#' more there, which can make the next forecast look better than it is.
+#'
+#' Errors: non-finite places or times, `cell`, `bw`, `tw` or `tunit` not
+#' above 0, `top` outside (0, 1], `ahead` below 0, a grid of more than
+#' 1e8 cells.
 #'
 #' @inheritParams kdsurf
 #' @param t The time of each incident (days, say): finite numbers.
