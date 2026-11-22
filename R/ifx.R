@@ -25,6 +25,21 @@
 #' adoption (event time `e`, 0 the first treated period; the effects
 #' before adoption are the fit's in-sample gaps).
 #'
+#' In symbols, the model of the untreated outcome is
+#' \deqn{y_{it}(0) = x_{it}^\top \beta + \mu + \alpha_i + \xi_t +
+#' \lambda_i^\top f_t + \varepsilon_{it},}{y_it(0) = x_it'b + mu +
+#' alpha_i + xi_t + lambda_i'f_t + e_it,}
+#' and, with \eqn{\hat y_{it}(0)}{y0_it} its fitted value, \eqn{a_i} the
+#' adoption period of treated unit \eqn{i} and \eqn{\mathcal{D}}{D} the
+#' treated unit-periods,
+#' \deqn{\widehat{\mathrm{ATT}} = \frac{1}{|\mathcal{D}|}
+#' \sum_{(i,t) \in \mathcal{D}} \{y_{it} - \hat y_{it}(0)\}, \quad
+#' \widehat{\mathrm{ATT}}_e = \frac{1}{n_e} \sum_{i: a_i + e \le T}
+#' \{y_{i, a_i + e} - \hat y_{i, a_i + e}(0)\},}{ATT = mean over treated
+#' unit-periods of (y - y0); ATT_e = mean over the n_e treated units seen
+#' at event time e of (y - y0),}
+#' with \eqn{n_e} the treated units observed at event time \eqn{e}.
+#'
 #' `r = NULL` chooses the number of factors from 0 to `rmax` by the
 #' cross-validation of Xu (2017, sec. 3.1, algorithm 1): each treated
 #' unit's pre-adoption periods are left out one at a time, the loadings
@@ -39,7 +54,16 @@
 #' treated unit or with no more control units than `r` fail and are left
 #' out. With few treated units Xu (2017)
 #' prefers a parametric bootstrap that resamples residuals, which is not
-#' built here. Rows of a unit drawn twice enter twice.
+#' built here. Rows of a unit drawn twice enter twice. `se` is the
+#' standard deviation of the fitted draws; `stat` is `est / se`, `p` its
+#' two-sided normal p-value and `lo`, `hi` the normal interval
+#' \eqn{\mathrm{est} \pm z_{(1 + c)/2}\, \mathrm{se}}{est +/- z se} at
+#' level \eqn{c}.
+#'
+#' The estimate is causal only if, given the factors, the covariates and
+#' the unit and time effects, adoption is unrelated to the untreated
+#' outcome; a pre-adoption gap far from 0 in `eff` warns that the model
+#' does not fit the treated units before adoption.
 #'
 #' Barber (2026) estimates the effect of the New York City congestion
 #' charge on fine particles, traffic speeds and arrests with the
