@@ -926,8 +926,12 @@ print.gbtrj <- function(x, ...) {
 .gbsolve <- function(A, b) {
   n <- length(b)
   for (c in seq_len(n)) {
-    p <- c - 1L + which.max(abs(A[c:n, c]))
-    if (!is.finite(A[p, c]) || abs(A[p, c]) < 1e-300) {
+    cl <- abs(A[c:n, c])
+    if (!all(is.finite(cl))) {
+      return(NULL)
+    }
+    p <- c - 1L + which.max(cl)
+    if (cl[[p - c + 1L]] < 1e-300) {
       return(NULL)
     }
     if (p != c) {
