@@ -974,6 +974,7 @@ fixed <- list(
   SuicideRisk_Alert = c("No", "Yes", "no", "No", "Yes", "no", "1", "No"),
   SuicideWatch_Alert = c("No", "No", "Yes", "No", "yes", "No", "No", "Yes"),
   Gender = c("Female", "Male", "Male", "Female", "Male", "Female", "Male", "Male"),
+  gender = c("female", "male", "male", "female", "male", "female", "male", "male"),
   Age_Category = c("18 to 49", "50 and over", "18 to 49", "18 to 49", "50 and over", "18 to 49",
                    "50 and over", "18 to 49"),
   Number_Of_Placements = c(1, 2, 3, 1, 2, 1, 4, 1),
