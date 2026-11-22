@@ -34,6 +34,21 @@
 #'   weighted means equal the treated means exactly; the ATT is the treated
 #'   mean less the weighted control mean.
 #'
+#' For the ATE, with propensity \eqn{e_i = P(d_i = 1 \mid x_i)}{e_i =
+#' P(d_i = 1 | x_i)}, the IPW estimate is
+#' \deqn{\hat\tau = \frac{\sum_i d_i y_i / e_i}{\sum_i d_i / e_i} -
+#'   \frac{\sum_i (1 - d_i) y_i / (1 - e_i)}{\sum_i (1 - d_i) / (1 -
+#'   e_i)},}{tau = sum(d y / e) / sum(d / e) - sum((1 - d) y / (1 - e)) /
+#'   sum((1 - d) / (1 - e)),}
+#' the other targets changing the weights as listed. Entropy balancing
+#' chooses control weights \eqn{w_i \propto \exp(\lambda^\top x_i)}{w_i
+#' proportional to exp(l' x_i)} with \eqn{\sum_{d_i = 0} w_i x_i =
+#' \bar x_1}{sum over controls of w_i x_i = xbar_1}, \eqn{\sum w_i = 1}.
+#'
+#' Every estimator here assumes no unmeasured confounding given `x` and
+#' overlap (each unit could have been in either arm); check the second
+#' with [smdbal()]. Neither assumption is tested by the estimate.
+#'
 #' Standard errors (but `"psm"`) are the standard deviations over `reps`
 #' bootstrap samples of the units, with the propensity fitted again in
 #' each; intervals are normal.
@@ -70,8 +85,8 @@
 #'   \doi{10.1093/pan/mpr025}
 #'
 #'   Imbens, G. W. and Rubin, D. B. (2015). *Causal Inference for
-#'   Statistics, Social, and Biomedical Sciences*. Cambridge University
-#'   Press. \doi{10.1017/CBO9781139025751}
+#'   Statistics, Social, and Biomedical Sciences*. Cambridge: Cambridge
+#'   University Press. \doi{10.1017/CBO9781139025751}
 #'
 #'   Austin, P. C. (2011). An introduction to propensity score methods for
 #'   reducing the effects of confounding in observational studies.
@@ -110,8 +125,9 @@ print.cbatt <- function(x, ...) {
 #' a verdict by a threshold; and the overlap of the propensity between the
 #' arms.
 #'
-#' The standardised mean difference is `(m1 - m0) / sqrt((s1^2 +` `s0^2) / 2)`
-#' (Imbens and Rubin 2015): means weighted by `w` when given, the
+#' The standardised mean difference is
+#' \eqn{(m_1 - m_0) / \sqrt{(s_1^2 + s_0^2) / 2}}{(m1 - m0) / sqrt((s1^2 +
+#' s0^2) / 2)} (Imbens and Rubin 2015): means weighted by `w` when given, the
 #' standard deviations always those of the unweighted arms, as 'cobalt'
 #' computes it by default, so that weighting moves only the numerator. The
 #' variance ratio is `s1^2 / s0^2`, weighted when `w` is given (with the
@@ -134,8 +150,8 @@ print.cbatt <- function(x, ...) {
 #'   `max0`, `out`, `wmax`); `bal`; `ovl`; and `thr`.
 #' @references
 #'   Imbens, G. W. and Rubin, D. B. (2015). *Causal Inference for
-#'   Statistics, Social, and Biomedical Sciences*. Cambridge University
-#'   Press. \doi{10.1017/CBO9781139025751}
+#'   Statistics, Social, and Biomedical Sciences*. Cambridge: Cambridge
+#'   University Press. \doi{10.1017/CBO9781139025751}
 #'
 #'   Cole, S. R. and Hernan, M. A. (2008). Constructing inverse probability
 #'   weights for marginal structural models. *American Journal of
@@ -168,14 +184,19 @@ print.smdbal <- function(x, ...) {
 #' would need with both the treatment and the outcome to explain away an
 #' estimate; and that of the confidence limit nearer the null.
 #'
-#' For a risk ratio `RR >= 1` the E-value is `RR + sqrt(RR (RR - 1))`; a
-#' ratio below 1 is inverted first. An odds or hazard ratio is a risk ratio
-#' when the outcome is rare (`rare = TRUE`); otherwise an odds ratio is
-#' taken to `sqrt(OR)` and a hazard ratio to `(1 - 0.5^sqrt(HR)) / (1 -`
-#' `0.5^sqrt(1 / HR))`. A standardised mean difference `d` is taken to
-#' `exp(0.91 d)`, its limits to `exp(0.91 d -+ 1.78 sd)` from its standard
-#' error `sd`. The limit's E-value is 1 when the interval holds the null.
-#' These are the conversions of the 'EValue' package.
+#' For a risk ratio \eqn{RR \ge 1}{RR >= 1} the E-value is
+#' \deqn{E = RR + \sqrt{RR (RR - 1)};}{E = RR + sqrt(RR (RR - 1));}
+#' a ratio below 1 is inverted first. An odds or hazard ratio is a risk
+#' ratio when the outcome is rare (`rare = TRUE`); otherwise an odds ratio
+#' is taken to \eqn{\sqrt{OR}}{sqrt(OR)} and a hazard ratio to
+#' \eqn{(1 - 0.5^{\sqrt{HR}}) / (1 - 0.5^{\sqrt{1 / HR}})}{(1 -
+#' 0.5^sqrt(HR)) / (1 - 0.5^sqrt(1 / HR))}. A standardised mean difference
+#' \eqn{d} is taken to \eqn{\exp(0.91 d)}{exp(0.91 d)}, its limits to
+#' \eqn{\exp(0.91 d \mp 1.78\, \mathrm{sd})}{exp(0.91 d -+ 1.78 sd)} from
+#' its standard error `sd`. A large E-value says only a strong confounder
+#' could explain the estimate away; it does not show that none exists.
+#' The limit's E-value is 1 when the interval holds the null. These are
+#' the conversions of the 'EValue' package.
 #'
 #' Against a true value other than the null (`true`, on the scale of `est`
 #' and converted as it is), the estimate and its limits are divided by it
