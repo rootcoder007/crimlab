@@ -27,12 +27,17 @@
 #' }
 #'
 #' @details
-#' Coverage is \code{C = W z / A}: sweep width times track length over the
-#' area searched (for a parallel sweep, \code{W / S}). The lateral range
-#' curves are: definite range, \code{p(x) = 1} for \code{|x| <= W / 2};
-#' M-Beta, \code{p(x) = m} for \code{|x| <= W / (2 m)}; inverse cube,
-#' \code{p(x) = 1 - exp(-W^2 / (4 pi x^2))}. Each has area \code{W}, the
-#' sweep width. \code{swpwdth()} integrates by the trapezoid rule.
+#' Coverage is \eqn{C = W z / A}: sweep width \eqn{W} times track length
+#' \eqn{z} over the area searched \eqn{A} (for a parallel sweep at track
+#' spacing \eqn{S}, \eqn{C = W / S}). The lateral range curves, the chance
+#' \eqn{p(x)} of detecting the object at distance \eqn{x} from the track,
+#' are: definite range, \eqn{p(x) = 1} for \eqn{|x| \le W / 2}{|x| <= W /
+#' 2}; M-Beta, \eqn{p(x) = m} for \eqn{|x| \le W / (2 m)}{|x| <= W / (2
+#' m)}; inverse cube,
+#' \deqn{p(x) = 1 - \exp\left(-\frac{W^2}{4 \pi x^2}\right),}{p(x) = 1 -
+#'   exp(-W^2 / (4 pi x^2)),}
+#' and 0 elsewhere. Each has area \eqn{\int p(x)\,dx = W}{integral of p =
+#' W}, the sweep width. \code{swpwdth()} integrates by the trapezoid rule.
 #'
 #' With \code{navsd > 0}, \code{ltrlrng()} gives the expected curve seen
 #' through a normal cross-track navigation error: the convolution of the
@@ -41,10 +46,11 @@
 #' deviations either side) for the inverse cube. Its area is still
 #' \code{W}; the curve is lower and wider.
 #'
-#' \code{srchpod()}: random search \code{1 - exp(-C)}; definite range
-#' \code{min(C, 1)}; inverse cube parallel sweep
-#' \code{erf(sqrt(pi) C / 2)} (Koopman 1956); M-Beta parallel sweep
-#' \code{C} for \code{C < M} and \code{1 - (1 - M)^(C / M)} above it
+#' \code{srchpod()}: random search \eqn{1 - e^{-C}}{1 - exp(-C)}; definite
+#' range \eqn{\min(C, 1)}{min(C, 1)}; inverse cube parallel sweep
+#' \eqn{\mathrm{erf}(\sqrt{\pi} C / 2)}{erf(sqrt(pi) C / 2)} (Koopman 1956);
+#' M-Beta parallel sweep \eqn{C} for \eqn{C < M} and
+#' \eqn{1 - (1 - M)^{C / M}}{1 - (1 - M)^(C / M)} above it
 #' (Frost 1996, equation 5-11), which is exact wherever the tracks overlap
 #' a whole number of times.
 #'
@@ -52,18 +58,23 @@
 #' \code{npts} points) the probability that at least one of the tracks
 #' \code{-ntrk, ..., ntrk} detects the object; for the inverse cube model
 #' the tracks beyond \code{ntrk} are added in closed form from
-#' \code{sum_k 1 / (x - k S)^2 = (pi / S)^2 / sin^2(pi x / S)}. With
+#' \eqn{\sum_k (x - k S)^{-2} = (\pi / S)^2 / \sin^2(\pi x / S)}{sum_k 1
+#' / (x - k S)^2 = (pi / S)^2 / sin^2(pi x / S)}. With
 #' \code{navsd > 0} the lateral range curve is averaged over a normal
 #' cross-track error (40-point Gauss-Hermite quadrature, nodes by the
 #' Golub-Welsch method). Without navigation error the inverse cube result
 #' equals \code{srchpod(W / S, "invcube")}.
 #'
 #' \code{srchscs()}: the probability of success is
-#' \code{POS = sum(POC * POD)}; after an unsuccessful search the
-#' containment probabilities become \code{POC (1 - POD) / (1 - POS)}
-#' (Bayes). With several searches (\code{pod} a matrix, one row per search)
+#' \eqn{\mathrm{POS} = \sum_i \mathrm{POC}_i \mathrm{POD}_i}{POS = sum(POC *
+#' POD)} over the areas \eqn{i}; after an unsuccessful search the
+#' containment probabilities become
+#' \eqn{\mathrm{POC}_i (1 - \mathrm{POD}_i) / (1 - \mathrm{POS})}{POC (1 -
+#' POD) / (1 - POS)} (Bayes). With several searches (\code{pod} a matrix,
+#' one row per search)
 #' the update is applied in turn and the cumulative POD is
-#' \code{1 - prod(1 - POD)} per area. When a search is certain to succeed
+#' \eqn{1 - \prod_s (1 - \mathrm{POD}_s)}{1 - prod(1 - POD)} over the
+#' searches \eqn{s}, per area. When a search is certain to succeed
 #' (\code{POS = 1}) the update is undefined: it is returned as \code{NA},
 #' with a warning.
 #'
@@ -80,13 +91,20 @@
 #'
 #' \code{optcrcsrch()}: with effort (track length) \code{L}, the optimal
 #' search of a circular normal datum covers a disc of radius
-#' \code{R = (4 sigma^2 W L / pi)^(1/4)}, and succeeds with probability
-#' \code{1 - (1 + u) exp(-u)}, \code{u = R^2 / (2 sigma^2)} (Koopman 1957).
+#' \deqn{R = \left(\frac{4 \sigma^2 W L}{\pi}\right)^{1/4},}{R = (4
+#'   sigma^2 W L / pi)^(1/4),}
+#' and succeeds with probability \eqn{1 - (1 + u) e^{-u}}{1 - (1 + u)
+#' exp(-u)}, \eqn{u = R^2 / (2 \sigma^2)}{u = R^2 / (2 sigma^2)} (Koopman
+#' 1957).
 #'
 #' \code{opteffort()}: under random search detection the optimal effort in
-#' cell \code{i} is \code{z_i = (A_i / W) log(r_i / lambda)} where
-#' \code{r_i = POC_i W / A_i} exceeds \code{lambda}, and 0 elsewhere; the
-#' Lagrange multiplier \code{lambda} is found by bisection on its logarithm
+#' cell \eqn{i} of area \eqn{A_i} is
+#' \deqn{z_i = \frac{A_i}{W} \log\frac{r_i}{\lambda}, \qquad r_i =
+#'   \frac{\mathrm{POC}_i W}{A_i},}{z_i = (A_i / W) log(r_i / lambda), r_i
+#'   = POC_i W / A_i,}
+#' where \eqn{r_i > \lambda}{r_i > lambda}, and 0 elsewhere; the
+#' Lagrange multiplier \eqn{\lambda}{lambda} is found by bisection on its
+#' logarithm
 #' so that the efforts add up to \code{effort} (Stone 1975, chapter 2). It
 #' assumes random search detection in every cell (the exponential POD
 #' curve, \code{srchpod(model = "random")}), the conservative choice when
