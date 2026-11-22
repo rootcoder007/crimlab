@@ -47,8 +47,9 @@
 #'   ignores `seas` and `adj` (their smoke days are the plume column as
 #'   given). Their machine-learned gridded smoke PM2.5 is a data product
 #'   to be supplied as a column, not rebuilt here.
-#' * `by`: with a group (place and month), the counts of smoke days and
-#'   the means of the rest per group, Burkhardt et al.'s county-month
+#' * `by`: with a group (place and month), the counts of smoke days and of
+#'   each density class, and the means of `bg` and `spm`, per group (rows
+#'   in the order the groups first appear), Burkhardt et al.'s county-month
 #'   instrument, "the number of days a county is affected by a fire smoke
 #'   plume in a given month" (p. 10).
 #'
@@ -57,6 +58,26 @@
 #' (give the density classes in `dens` and use their indicators), and
 #' instead of a plume overhead count the days a county lies downwind of a
 #' plume ([dwnexp()]).
+#'
+#' In symbols, with \eqn{h_{it}} the plume indicator and \eqn{p_{it}} the
+#' PM2.5 of place \eqn{i} on day \eqn{t}, \eqn{s} the season of day
+#' \eqn{t}, and \eqn{\bar p_{is}}{mean_is} and \eqn{s_{is}}{sd_is} the mean and
+#' the
+#' standard deviation (divisor \eqn{n - 1}) of \eqn{p} over the days of
+#' place \eqn{i} and season \eqn{s} with \eqn{h = 0} (two at least, or an
+#' error), the adjusted indicator is
+#' \deqn{S_{it} = h_{it} \, 1\{p_{it} > \bar p_{is} + z \, s_{is}\}}{S_it =
+#'   h_it 1{p_it > mean_is + z sd_is}}
+#' (`"own"`); `"nbr"` gives row \eqn{(i, t)} the \eqn{S} of its neighbour
+#' on the same day, and `"raw"` keeps \eqn{S_{it} = h_{it}}. Smoke PM2.5
+#' is \eqn{spm_{it} = S_{it} \max(p_{it} - b_{it}, 0)}{spm_it = S_it
+#' max(p_it - b_it, 0)}, with \eqn{b_{it}} the place-season mean or
+#' median of the days without a plume; with `cf = "childs"`,
+#' \deqn{b_{it} = \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \
+#'   |y(u) - y(t)| \le 1\}, \qquad spm_{it} = h_{it} \max(p_{it} -
+#'   b_{it}, 0),}{b_it = median{p_iu : h_iu = 0, m(u) = m(t),
+#'   |y(u) - y(t)| <= 1}, spm_it = h_it max(p_it - b_it, 0),}
+#' \eqn{m(u)} and \eqn{y(u)} the calendar month and year of day \eqn{u}.
 #'
 #' The instrument must move the exposure (a first stage, see [ivfe()]) and
 #' change the outcome only through it: smoke may also keep people indoors
@@ -98,7 +119,7 @@
 #'   188-205. \doi{10.1080/21606544.2019.1630014}
 #'
 #'   Kircheis, L. (2026). Wildfire smoke increases assaults: evidence from
-#'   Seattle. *Environmental Research Letters*, 21, 044020.
+#'   Seattle. *Environmental Research Letters*, 21(4), 044020.
 #'   \doi{10.1088/1748-9326/ae436c}
 #'
 #'   Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on
@@ -172,6 +193,23 @@ smkiv <- function(
 #' and weekend effects and errors clustered by city and day of the year
 #' (p. 11 and table 3); [ppmlfe()] absorbs one or two sets of effects, so
 #' give others as columns of `ctrl`.
+#'
+#' With \eqn{e_{it} = 1\{x_{it} > thr\}}{e_it = 1{x_it > thr}} the exposure of
+#' place \eqn{i}
+#' on day \eqn{t}, the run is
+#' \deqn{r_{it} = e_{it} \, (1 + r_{i,t-\delta}),}{r_it = e_it (1 +
+#'   r_i,t-step),}
+#' \eqn{\delta}{step} the `step`, with \eqn{r_{i,t-\delta} = 0}{r_i,t-step = 0}
+#' when place
+#' \eqn{i} has no row on day \eqn{t - \delta}{t - step}. `runfx()` fits
+#' \deqn{\log E(y_{it}) = \sum_{k=1}^{c-1} \beta_k 1\{r_{it} = k\} +
+#'   \beta_c 1\{r_{it} \ge c\} + w_{it}'\gamma + \mbox{effects}}{
+#'   log E(y_it) = sum_k<c b_k 1{r_it = k} + b_c 1{r_it >= c} + w_it'g
+#'   + effects}
+#' with \eqn{c} the `cap` and \eqn{w} the `ctrl` columns (the identity
+#' link with [ivfe()]); \eqn{\exp(\beta_k)}{exp(b_k)} is the rate ratio of the
+#' \eqn{k}-th exposed day in a row against an unexposed day. Missing
+#' exposures and two rows of one place on one day are refused.
 #'
 #' @inheritParams smkiv
 #' @inheritParams dosebin
@@ -275,7 +313,18 @@ print.runfx <- function(x, ...) {
 #' similar estimates (footnote 29). Its test uses the fit's covariance, so
 #' it allows for clusters spanning levels. Neither paper reports a test of
 #' equality; it is the Wald test of `b_1 = b_2 = ... = b_K` on `K - 1`
-#' degrees of freedom.
+#' degrees of freedom:
+#' \deqn{W = (R b)' (R V R')^{-1} (R b), \qquad (R b)_j = b_j - b_{j+1},
+#'   \ j = 1, \dots, K - 1,}{W = (R b)' (R V R')^-1 (R b), (R b)_j = b_j -
+#'   b_(j+1),}
+#' with \eqn{b} the \eqn{K} effects in the sorted order of the levels and
+#' \eqn{V} their covariance (the fit's covariance with `"inter"`; the
+#' diagonal of the squared standard errors with `"split"`), referred to
+#' the chi-squared distribution on \eqn{K - 1} degrees of freedom. When
+#' \eqn{R V R'}{R V R'} has rank below \eqn{K - 1} (a cluster-robust covariance
+#' with too few clusters) the test is not computed: `NA`, with a warning.
+#' A small p-value says the effects differ between levels; it does not say
+#' why (the levels may differ in more than the moderator).
 #'
 #' @inheritParams dosebin
 #' @param var The name of the exposure (a regressor `x` or endogenous
@@ -396,6 +445,26 @@ print.hetfx <- function(x, ...) {
 #' interquartile range, `100 (exp(b IQR) - 1)`. Their weighted quantile sum
 #' regression and air quality score are not built.
 #'
+#' The model: with \eqn{y_{it}} the count of place \eqn{i} on day \eqn{t}
+#' and \eqn{s(i, t)} its stratum,
+#' \deqn{\log E(y_{it}) = \alpha_{s(i,t)} + x_{it}'\beta, \qquad
+#'   \bar x_{it} = \frac{1}{k} \sum_{j=0}^{k-1} x_{i,t-j}}{log E(y_it) =
+#'   a_s(i,t) + x_it'b, xbar_it = (1/k) sum_j=0..k-1 x_i,t-j}
+#' the second the moving average that replaces each column of `ma`
+#' (a column of `lagv` is replaced by \eqn{x_{i,t-L}}, \eqn{L} the
+#' `lag`, before the average is taken). \eqn{\exp(\beta)}{exp(b)} is the rate
+#' ratio per unit of exposure, and \eqn{100(\exp(\beta \Delta) - 1)}{100 (exp(b
+#' D) - 1)} the
+#' percent change per \eqn{\Delta}{D} units (an interquartile range, say).
+#' A spline of \eqn{d} degrees of freedom in `ns` has \eqn{d + 1} knots,
+#' at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d} and the
+#' maximum (the knots of `splines::ns(x, df = d)`), written in the
+#' restricted cubic basis of [jntx()], which spans the same functions.
+#' Exposures in a stratum are compared with each other only, so anything
+#' constant within a stratum (season, the trend across months, a place's
+#' fixed traits) cannot bias \eqn{\beta}; what varies by day within a
+#' month (weather, holidays) must be among the controls.
+#'
 #' The choices: `strat = "ymw"` (place, year, month and weekday) or `"ym"`
 #' (place, year and month, the plain time-stratified design); `ma`, the
 #' columns to replace by their mean over the day and the `k - 1` days
@@ -454,6 +523,7 @@ print.hetfx <- function(x, ...) {
 #'   Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional
 #'   Poisson models: a flexible alternative to conditional logistic case
 #'   cross-over analysis. *BMC Medical Research Methodology*, 14, 122.
+#'   \doi{10.1186/1471-2288-14-122}
 #'
 #'   Burkhardt, J., Bayham, J., Wilson, A., Carter, E., Berman, J. D.,
 #'   O'Dell, K., Ford, B., Fischer, E. V. and Pierce, J. R. (2019). The
@@ -552,6 +622,36 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #' `ma` for the lag01 averages, and the fixed effects of [ppmlfe()] for
 #' the paper's spline of calendar time and day of week (or give them in
 #' `...`).
+#'
+#' The basis: with knots \eqn{t_1 < \dots < t_k} at fixed quantiles of
+#' the exposure (3 knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5:
+#' 0.05, 0.275, 0.5, 0.725, 0.95; Harrell 2015, sec. 2.4.6), the
+#' restricted cubic spline of \eqn{x} is \eqn{x} and, for \eqn{j = 1,
+#' \dots, k - 2},
+#' \deqn{B_j(x) = \frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3 \frac{t_k -
+#'   t_j}{t_k - t_{k-1}} + (x - t_k)_+^3 \frac{t_{k-1} - t_j}{t_k -
+#'   t_{k-1}}}{(t_k - t_1)^2},}{B_j(x) = [(x - t_j)+^3 - (x - t_(k-1))+^3
+#'   (t_k - t_j) / (t_k - t_(k-1)) + (x - t_k)+^3 (t_(k-1) - t_j) / (t_k -
+#'   t_(k-1))] / (t_k - t_1)^2,}
+#' \eqn{u_+ = \max(u, 0)}, linear beyond the outer knots. With
+#' \eqn{a(x_1)} and \eqn{c(x_2)} the two bases (\eqn{k_1 - 1} and
+#' \eqn{k_2 - 1} columns), the regressors are \eqn{f(x_1, x_2) = (a, c,
+#' a \otimes c)}{f(x1, x2) = (a, c, a x c)}, every product of a column of
+#' one with a column of the other, and \eqn{\log E(y) = f(x_1, x_2)'\beta
+#' + \dots}{log E(y) = f(x1, x2)'b + ...}. Each reported effect is a change of
+#' the linear predictor
+#' between two points,
+#' \deqn{\hat\Delta = (f(u, w) - f(u_0, w_0))'\hat\beta, \qquad
+#'   se = \sqrt{d' V d}, \ d = f(u, w) - f(u_0, w_0),}{Delta = (f(u, w) -
+#'   f(u0, w0))'b, se = sqrt(d' V d),}
+#' with the interval \eqn{\hat\Delta \pm 1.96 \, se}{Delta +- 1.96 se} and `rr`
+#' \eqn{=
+#' \exp(\hat\Delta)}{= exp(Delta)}: in `cond`, \eqn{u} and \eqn{u_0} the `p1`
+#' quantiles of \eqn{x_1} and \eqn{w = w_0} each `p2` quantile of
+#' \eqn{x_2}; in `surf`, each grid point against `ref`. `test` is the Wald
+#' test that the \eqn{(k_1 - 1)(k_2 - 1)} product coefficients (one with
+#' `"linear"`) are all 0; a small p-value says the effect of one exposure
+#' changes with the level of the other.
 #'
 #' @inheritParams dosebin
 #' @param y The name of the count column.
@@ -682,6 +782,24 @@ print.jntx <- function(x, ...) {
 #' reference bin's (a straight line through the reference), on the number
 #' of bins less two degrees of freedom.
 #'
+#' In symbols, with \eqn{K} bins, reference bin \eqn{r} and \eqn{m_j}
+#' the median exposure of bin \eqn{j}, the model is
+#' \deqn{\log E(y) = \sum_{j \ne r} \beta_j 1\{x \in \mbox{bin } j\} +
+#'   \dots}{log E(y) = sum_j!=r b_j 1{x in bin j} + ...}
+#' (the identity link with [ivfe()]); \eqn{\exp(\beta_j)}{exp(b_j)} is the rate
+#' ratio of bin \eqn{j} against the reference. `all` tests \eqn{\beta_j =
+#' 0}{b_j = 0} for every \eqn{j \ne r} (\eqn{K - 1} degrees of freedom);
+#' `linear` tests
+#' \deqn{\frac{\beta_j}{m_j - m_r} = \frac{\beta_{j_1}}{m_{j_1} - m_r}}{b_j
+#'   / (m_j - m_r) = b_j1 / (m_j1 - m_r)}
+#' for every other bin \eqn{j}, \eqn{j_1} the first bin that is not the
+#' reference (\eqn{K - 2} degrees of freedom). Both are
+#' \eqn{W = (R\beta)'(RVR')^{-1}(R\beta)}{W = (R b)' (R V R')^-1 (R b)} against
+#' the chi-squared
+#' distribution, as in [hetfx()]. A small `linear` p-value says the
+#' effect is not a straight line in the exposure (a threshold, a
+#' plateau); it says nothing on where the bend is.
+#'
 #' @param data A data frame.
 #' @param y The name of the outcome column.
 #' @param var The name of the exposure column.
@@ -779,6 +897,16 @@ print.dosebin <- function(x, ...) {
 #' Corrections that use the correlation of the estimates (Romano-Wolf) are
 #' not offered.
 #'
+#' With the \eqn{m} p-values sorted, \eqn{p_{(1)} \le \dots \le
+#' p_{(m)}}, the adjusted values are
+#' \deqn{\tilde p_{(i)}^{\mbox{Holm}} = \max_{j \le i} \min\{1, (m - j + 1)
+#'   p_{(j)}\}, \qquad \tilde p_{(i)}^{\mbox{BH}} = \min_{j \ge i}
+#'   \min\{1, m \, p_{(j)} / j\},}{p~_(i)(Holm) = max_j<=i min(1, (m - j
+#'   + 1) p_(j)), p~_(i)(BH) = min_j>=i min(1, m p_(j) / j),}
+#' and \eqn{\min(1, m p_i)}{min(1, m p_i)} for Bonferroni. Reject at level
+#' \eqn{\alpha}{alpha}
+#' the outcomes with `padj` below \eqn{\alpha}{alpha}.
+#'
 #' @inheritParams dosebin
 #' @param ys The names of the outcome columns, one fit each.
 #' @param term The coefficient reported (the exposure).
@@ -801,6 +929,12 @@ print.dosebin <- function(x, ...) {
 #'
 #'   Holm, S. (1979). A simple sequentially rejective multiple test
 #'   procedure. *Scandinavian Journal of Statistics*, 6(2), 65-70.
+#'
+#'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+#'   discovery rate: a practical and powerful approach to multiple
+#'   testing. *Journal of the Royal Statistical Society: Series B
+#'   (Methodological)*, 57(1), 289-300.
+#'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #' @seealso [hetfx()], [ppmlfe()]
 #' @examples
 #' set.seed(12)
