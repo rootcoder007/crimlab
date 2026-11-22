@@ -12,7 +12,24 @@
 #' treatment and the count (by `conf` on the logit and on the log mean):
 #' ignorability given the observed covariates then fails.
 #'
-#' The estimators: `crude`, the Poisson rate ratio of `cx` alone; `mixed`,
+#' Person-year \eqn{i} falls in cluster \eqn{c(i)}, drawn uniformly from
+#' the `ncl`, with intercept \eqn{u_c \sim N(0, \sigma^2)}{u_c ~ N(0,
+#' sigma^2)}, \eqn{\sigma} = `sdcl`; its age group is 18 to 24, 25 to 49
+#' or 50+ with chances 0.15, 0.74 and 0.11, it is male with chance 0.9,
+#' and \eqn{z_i \sim N(0, 1)}{z_i ~ N(0, 1)} is the unobserved trait. With
+#' \eqn{\gamma} = `conf`,
+#' \deqn{\mathrm{logit}\, P(x_i = 1) = -2 + 0.3\, a_i + 0.2\, m_i +
+#'   0.5\, u_{c(i)} + \gamma z_i,}{logit P(x_i = 1) = -2 + 0.3 a_i +
+#'   0.2 m_i + 0.5 u_c(i) + gamma z_i,}
+#' \deqn{\log \mu_i = b_0 + \beta x_i + 0.2\, o_i - 0.1\, m_i +
+#'   u_{c(i)} + \gamma z_i,}{log mu_i = b0 + beta x_i + 0.2 o_i - 0.1 m_i +
+#'   u_c(i) + gamma z_i,}
+#' with \eqn{x_i} the treatment `cx`, \eqn{a_i} and \eqn{o_i} 1 for the
+#' groups 18 to 24 and 50+, \eqn{m_i} 1 for male; the count is negative
+#' binomial with mean \eqn{\mu_i} and variance \eqn{\mu_i +
+#' \mu_i^2 / \theta}{mu_i + mu_i^2 / theta}, \eqn{\theta} = `theta`.
+#'
+#' The estimators: `crude`, the Poisson log rate ratio of `cx` alone; `mixed`,
 #' [cntmix()] on the full table with the covariates (log rate ratio,
 #' Wald interval); `matched`, [cntmix()] on the frame matched as in
 #' [cxvol()]. The target is `beta`, the log rate ratio given the covariates
@@ -21,14 +38,29 @@
 #' `sd`, `rmse`, and `cover`, the share of 95% intervals holding `beta`
 #' (`NA` for `crude`, which reports no interval). Each replicate is a
 #' fresh table from `seed`; a fit that fails is left out and counted.
+#' Over the \eqn{R} fitted replicates with estimates
+#' \eqn{\hat\beta_r}{b_r}:
+#' \eqn{\mathrm{bias} = \bar{\hat\beta} - \beta}{bias = mean(b_r) -
+#' beta}, `sd` the standard deviation of the \eqn{\hat\beta_r}{b_r} (divisor
+#' \eqn{R - 1}) and \eqn{\mathrm{rmse} = \sqrt{R^{-1} \sum_r
+#' (\hat\beta_r - \beta)^2}}{rmse = sqrt(mean((b_r - beta)^2))}.
+#'
+#' The results hold for this model only. They show how the estimators
+#' behave when the model is true (or, with `conf`, wrong in one known
+#' way); they do not show that the model fits a real table.
+#'
+#' Errors: `reps`, `n` or `ncl` not whole numbers in their ranges; `beta`,
+#' `b0`, `conf` or `sdcl` out of their ranges; `theta` not above 0; `seed`
+#' not one whole number.
 #'
 #' @param reps The replicates: a whole number from 1 to 10000000.
 #' @param n The person-years of each table: a whole number from 50 to
 #'   10000000.
 #' @param beta The log rate ratio of `cx`, from -20 to 20.
-#' @param ncl,sdcl The clusters and the standard deviation of their
-#'   intercepts.
-#' @param theta The negative binomial dispersion.
+#' @param ncl,sdcl The clusters (a whole number from 2 to `n / 10`) and the
+#'   standard deviation of their intercepts (from 0 to 10).
+#' @param theta The negative binomial dispersion (the size): above 0; a
+#'   larger value is closer to Poisson.
 #' @param b0 The intercept of the log mean, from -20 to 20.
 #' @param conf 0, or the effect of the unobserved trait, from -20 to 20.
 #' @param seed The seed of the whole run, set once before the first table is
@@ -36,7 +68,14 @@
 #'   was.
 #' @return An object of class `cxsim`, a list: `res`, one row per estimator
 #'   (`est`, `bias`, `sd`, `rmse`, `cover`, `ok` the replicates fitted);
-#'   `draws`, every replicate's estimates; and the settings.
+#'   `draws`, every replicate's estimates (`est` the estimator, `b` the
+#'   log rate ratio, `lo` and `hi` its 95% interval); and the settings
+#'   `beta`, `n`, `reps` and `conf`.
+#' @references Ruhela, V. S. (2026). Alert complexity and placement
+#'   volatility in Ontario restrictive confinement data. Major research
+#'   paper, Centre for Criminology and Sociolegal Studies, University of
+#'   Toronto.
+#' @seealso [cxvol()] for the analysis, [cntmix()] for the mixed model.
 #' @examples
 #' cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
 #' @export
