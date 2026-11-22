@@ -174,9 +174,9 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' @param x Numeric (or logical) vector.
 #' @return A named numeric vector: `mean`, `variance`, `skewness` and
 #'   `kurtosis`.
-#' @references Joanes DN, Gill CA (1998). Comparing measures of sample
-#'   skewness and kurtosis. *Journal of the Royal Statistical Society:
-#'   Series D (The Statistician)* 47(1), 183--189.
+#' @references Joanes, D. N. and Gill, C. A. (1998). Comparing measures
+#'   of sample skewness and kurtosis. *Journal of the Royal Statistical
+#'   Society: Series D (The Statistician)*, 47(1), 183-189.
 #'   \doi{10.1111/1467-9884.00122}
 #' @seealso [csdev()], [cqnt()], [cmad()].
 #' @examples
@@ -227,11 +227,12 @@ cmom <- function(x) {
 #' @return `cqnt()`: a numeric vector the length of `probs`, named as
 #'   [stats::quantile()] names it. `cmed()`, `cmad()`, `ciqr()`: a number.
 #'   `ctkyfnc()`: a named numeric vector, `lower` and `upper`.
-#' @references Hyndman RJ, Fan Y (1996). Sample quantiles in statistical
-#'   packages. *The American Statistician* 50(4), 361--365.
+#' @references Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in
+#'   statistical packages. *The American Statistician*, 50(4), 361-365.
 #'   \doi{10.1080/00031305.1996.10473566}
 #'
-#' Tukey JW (1977). *Exploratory Data Analysis*. Addison-Wesley.
+#'   Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley,
+#'   Reading, MA.
 #' @seealso [cmom()], [ctrmmean()].
 #' @examples
 #' x <- c(2, 4, 4, 4, 5, 5, 7, 9)
@@ -395,9 +396,9 @@ cwtd <- function(x, w) {
 #' @param x,y Numeric (or logical) vectors of the same length.
 #' @return `cspr()`: a number in \eqn{[-1, 1]}. `cmidrk()`: the rank of
 #'   each value, the length of `x`.
-#' @references Spearman C (1904). The proof and measurement of association
-#'   between two things. *The American Journal of Psychology* 15(1),
-#'   72--101. \doi{10.2307/1412159}
+#' @references Spearman, C. (1904). The proof and measurement of
+#'   association between two things. *The American Journal of
+#'   Psychology*, 15(1), 72-101. \doi{10.2307/1412159}
 #' @seealso [ccorr()].
 #' @examples
 #' x <- c(1, 2, 3, 4, 5)
@@ -493,8 +494,9 @@ ccovm <- function(x) {
 #' @param seed The seed of the core's generator, one whole number from 0,
 #'   below \eqn{2^{53}}.
 #' @return A numeric vector of `B` replicate means.
-#' @references Efron B, Tibshirani RJ (1993). *An Introduction to the
-#'   Bootstrap*. Chapman and Hall.
+#' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
+#'   the Bootstrap*. Chapman and Hall, New York.
+#'   \doi{10.1201/9780429246593}
 #' @examples
 #' set.seed(1)
 #' x <- stats::rnorm(50, mean = 5)
@@ -533,9 +535,9 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #'   `NA` allowed.
 #' @param trimlo,trimhi The clamp bounds, `0 < trimlo < trimhi < 1`.
 #' @return The weights, the length of `treat`.
-#' @references Rosenbaum PR, Rubin DB (1983). The central role of the
-#'   propensity score in observational studies for causal effects.
-#'   *Biometrika* 70(1), 41--55. \doi{10.1093/biomet/70.1.41}
+#' @references Rosenbaum, P. R. and Rubin, D. B. (1983). The central role
+#'   of the propensity score in observational studies for causal effects.
+#'   *Biometrika*, 70(1), 41-55. \doi{10.1093/biomet/70.1.41}
 #' @seealso [cwtd()].
 #' @examples
 #' cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9))
@@ -618,8 +620,10 @@ cgamcdf <- function(shape, x) {
 #' @param seed The seed, one whole number from 0, below \eqn{2^{53}} (so
 #'   that it is exact as a double).
 #' @return A numeric vector of `n` values in [0, 1).
-#' @references Steele GL, Lea D, Flood CH (2014). Fast splittable
-#'   pseudorandom number generators. *OOPSLA 2014*, 453--472.
+#' @references Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast
+#'   splittable pseudorandom number generators. *Proceedings of the 2014
+#'   ACM International Conference on Object Oriented Programming Systems
+#'   Languages and Applications (OOPSLA)*, 453-472.
 #'   \doi{10.1145/2660193.2660195}
 #' @examples
 #' cunif(3, 42)
