@@ -70,7 +70,12 @@ SEXP C_clab_r_prim(SEXP op, SEXP x, SEXP y, SEXP a) {
     }
     case 21: clab_chig(px, REAL(y), n, vec(3)); break;
     case 22: clab_chih(px, REAL(y), n, vec(4)); break;
-    case 23: clab_ysum(px, REAL(y), n, pa[0], vec(8)); break;
+    case 23: {
+      // a = lag, then the periods of the rows when they are numbers
+      const double *prd = Rf_xlength(a) > 1 ? pa + 1 : nullptr;
+      clab_ysum(px, REAL(y), prd, n, pa[0], vec(8));
+      break;
+    }
     default: {
       double *o = vec(n);
       for (int i = 0; i < n; ++i) o[i] = clab_pgamma(px[i], pa[0], 1);

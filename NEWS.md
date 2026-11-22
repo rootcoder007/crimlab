@@ -1,5 +1,14 @@
 # crimlab 0.1.0
 
+* Fixed: `yoysmry()` took the steps of its compound rate (`cagrpct`) from
+  the number of values, not from the span of the periods, so a series with
+  periods missing got a rate per value, not per step: 100 in 2019 and 200
+  in 2023 gave 100 percent a year in place of 18.92. This was so since
+  0.0.1, in R, on the command line and in every binding, and in the
+  summary of `yoyjs()` and the cards of `yoyhtml()`. The steps are now
+  the last period less the first over `lag`; with consecutive periods the
+  rate is unchanged. Periods that are not numbers have no span, and their
+  values are still taken as consecutive, as the help says.
 * Rules a table must satisfy. `valrules()` runs a list of rules on a data
   frame and returns the ones that failed, with the rows that broke them.
   The ready-made rules cover the usual checks: a value in a set

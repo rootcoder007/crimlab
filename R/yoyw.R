@@ -114,19 +114,25 @@ fylbl <- function(endyear, sep = "/", short = TRUE) {
 #' The series are put in period order first. `totalpct` and `cagrpct` are
 #' `NA` unless the first value is positive (a compound rate out of zero
 #' does not exist). With \eqn{v_1}{v1} and \eqn{v_m}{vm} the first and the
-#' last value present and \eqn{m} the number of values present,
+#' last value present and \eqn{t_1}{t1} and \eqn{t_m}{tm} their periods,
 #' \deqn{\mathrm{totalpct} = 100 \left(\frac{v_m}{v_1} - 1\right), \qquad
 #'   \mathrm{cagrpct} = 100 \left(\left(\frac{v_m}{v_1}\right)^{1/s}
-#'   - 1\right), \qquad s = \frac{m - 1}{\mathrm{lag}},}{totalpct =
-#'   100 (vm / v1 - 1), cagrpct = 100 ((vm / v1)^(1/s) - 1), s = (m - 1) /
-#'   lag,}
-#' and \eqn{s} counts the values, not the span of the periods: the rate is
-#' per step only when the periods are consecutive (2019 and 2023 alone give
-#' \eqn{s = 1}). `cagrpct` is `NA` when \eqn{s = 0} (one value). `up`,
-#' `down` and `flat` count the changes above, below and equal to 0.
+#'   - 1\right), \qquad s = \frac{t_m - t_1}{\mathrm{lag}},}{totalpct =
+#'   100 (vm / v1 - 1), cagrpct = 100 ((vm / v1)^(1/s) - 1), s = (tm - t1)
+#'   / lag,}
+#' so \eqn{s} is the span of the periods in steps of `lag`, whatever
+#' periods are missing between: a doubling from 2019 to 2023 is
+#' \eqn{s = 4} and \eqn{100 (2^{1/4} - 1) = 18.92}{100 (2^(1/4) - 1) =
+#' 18.92} percent a step. When the periods are not numbers (a table built
+#' by hand with dates or labels) they have no span, and
+#' \eqn{s = (m - 1) / \mathrm{lag}}{s = (m - 1) / lag} with \eqn{m} the
+#' number of values present: the values are taken as consecutive.
+#' `cagrpct` is `NA` when \eqn{s = 0} (one value) or a period is missing.
+#' `up`, `down` and `flat` count the changes above, below and equal to 0.
 #'
 #' @inheritParams yoylbl
-#' @param lag The periods per step, the `lag` the table was made with.
+#' @param lag The periods per step, in the units of the periods: the `lag`
+#'   the table was made with.
 #' @return A data frame of class `yoysmry`: `group` (for a grouped table),
 #'   `from`, `to`, `first`, `last`, `totalpct`, `cagrpct`, `periods`, `up`,
 #'   `down` and `flat`.
@@ -152,7 +158,10 @@ yoysmry <- function(x, lag = 1) {
   rows <- lapply(unique(g), function(k) {
     i <- which(g == k)
     i <- i[order(d$prd[i], method = "radix")]
-    r <- .pcall(23L, as.numeric(d$value[i]), as.numeric(chg[i]), lag)
+    # the periods go to the kernel when they are numbers: the steps are
+    # their span; other periods have no span and the values are counted
+    pr <- if (is.numeric(d$prd)) as.numeric(d$prd[i])
+    r <- .pcall(23L, as.numeric(d$value[i]), as.numeric(chg[i]), c(lag, pr))
     fin <- i[!is.na(d$value[i])]
     out <- data.frame(
       from = if (length(fin)) d$prd[fin[1L]] else NA,

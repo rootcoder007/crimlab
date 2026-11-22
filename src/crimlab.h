@@ -3912,13 +3912,15 @@ void clab_psi(const double *p, const double *q, int k, double eps, double *out);
 void clab_chig(const double *o, const double *e, int k, double *out);
 void clab_chih(const double *x, const double *y, int k, double *out);
 /* The summary of one series of a change table (prim.cpp): v the values
- * and chg the changes of its n rows in period order (NaN missing), lag
- * the periods per step. out[8]: the first and the last value, the change
- * from the first to the last in percent, the compound rate per step in
- * percent ((last / first)^(1 / steps) - 1, steps = (values - 1) / lag;
- * NaN unless the first value is positive), the number of values, and the
- * changes above, below and at 0. */
-void clab_ysum(const double *v, const double *chg, int n, double lag, double *out);
+ * and chg the changes of its n rows in period order (NaN missing), prd
+ * their periods (NULL when the periods are not numbers), lag the periods
+ * per step. out[8]: the first and the last value, the change from the
+ * first to the last in percent, the compound rate per step in percent
+ * ((last / first)^(1 / steps) - 1, steps = (period of the last value -
+ * period of the first) / lag, or (values - 1) / lag when prd is NULL;
+ * NaN unless the first value is positive and steps above 0), the number
+ * of values, and the changes above, below and at 0. */
+void clab_ysum(const double *v, const double *chg, const double *prd, int n, double lag, double *out);
 /* ------------------------------------------------------------------------
  * The footprint of a computation (fp.cpp, fpdat.cpp).
  * ------------------------------------------------------------------------ */
