@@ -21,8 +21,23 @@ struct cdat {
 // NaN outside idx); false when the fit fails (separation).
 bool pscore(const cdat &c, const std::vector<int> &idx, std::vector<double> &e);
 
-// Hajek-normalised inverse probability weighting: tgt 0 ATE, 1 ATT, 2 ATC.
-double ipw(const cdat &c, const std::vector<int> &idx, const std::vector<double> &e, int tgt);
+// Inverse probability weighting: tgt 0 ATE, 1 ATT, 2 ATC; each arm's
+// weighted sum over its weights (Hajek, norm) or over the number of target
+// units, n, n1 or n0 (Horvitz-Thompson).
+double ipw(const cdat &c, const std::vector<int> &idx, const std::vector<double> &e, int tgt,
+           bool norm = true);
+
+// The influence-function standard error of ipw() on all n units with the
+// propensities e taken as known (Lunceford and Davidian 2004): sqrt(sum
+// phi_i^2) / n, phi the treated arm's less the controls', each a_i (y_i -
+// mu) / pd (Hajek) or (a_i y_i - b_i mu) / pd (Horvitz-Thompson), a_i the
+// arm's weight, b_i 1 for a unit its normaliser counts, pd the share of
+// target units.
+double ipwif(const cdat &c, const std::vector<double> &e, int tgt, bool norm);
+
+// The standard deviation of the n values v (divisor n - 1), the scale of
+// a caliper.
+double calsd(const std::vector<double> &v, int n);
 
 // g-computation: least squares of y on x in each arm, the mean difference
 // of the two predictions over the target units; NaN when a fit fails.
@@ -39,8 +54,22 @@ double subcl(const cdat &c, const std::vector<int> &idx, const std::vector<doubl
 // decreasing propensity, within cal (0: none). Out: the pairs (mt focal,
 // mc match) and, per matched focal unit, the treated less the control
 // (mean of its matches). Returns the matched focal units.
+// With repl, matching with replacement: every focal unit takes its k
+// nearest units whatever earlier units took. e is the scale of the
+// distance (the propensity, or its logit).
 int psm(const cdat &c, const std::vector<double> &e, int tgt, int k, double cal,
-        std::vector<int> &mt, std::vector<int> &mc, std::vector<double> &dif);
+        std::vector<int> &mt, std::vector<int> &mc, std::vector<double> &dif, bool repl = false);
+
+// The Abadie-Imbens (2006) standard error of the matching estimate of
+// psm() (pairs mt, mc; dif per matched focal unit, mean tau), on the
+// scale e: sqrt(sum (dif - tau)^2 + sum_j (K_j^2 - K'_j) s_j^2) / m over
+// the units j of the other arm, K_j = sum of 1 / k_i over the focal units
+// i it matches (k_i their matches), K'_j the sum of 1 / k_i^2, s_j^2 =
+// (y_j - y_l)^2 / 2 with l the nearest other unit of j's arm. Out: w (n),
+// 1 for a matched focal unit, K_j for the other arm, else 0.
+double psmai(const cdat &c, const std::vector<double> &e, int tgt, const std::vector<int> &mt,
+             const std::vector<int> &mc, const std::vector<double> &dif, double tau,
+             std::vector<double> &w);
 
 // Entropy balancing for the ATT (Hainmueller 2012): w (n), 1 for the
 // treated and, for the controls of idx, weights summing to the number of

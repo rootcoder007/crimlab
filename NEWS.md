@@ -80,6 +80,13 @@
   overdispersion, `lr`, with `plr` from half a chi-square on one degree
   of freedom, as the Poisson model sits on the boundary of the negative
   binomial's.
+* `cbatt()` options: `norm = FALSE`, the Horvitz-Thompson form of
+  inverse probability weighting; `se = "if"`, its influence-function
+  standard error with the scores taken as known; `w`, weights of the
+  average effect in place of the scores; `x` may be left out when the
+  scores or weights are given; `repl = TRUE`, matching with replacement
+  with the standard error of Abadie and Imbens and the match weights;
+  `calsc = "logit"`, distance and caliper on the logit of the score.
 
 # crimlab 0.0.4
 

@@ -87,6 +87,19 @@ std::vector<double> given(SEXP ps, int n) {
   return e;
 }
 
+// Propensities from inverse probability weights of the average effect: 1
+// / w for the treated, 1 - 1 / w for the controls; each w above 1.
+std::vector<double> fromw(SEXP w, const std::vector<double> &d, int n) {
+  SEXP p = PROTECT(clab::num(w, "w", n));
+  std::vector<double> e(REAL(p), REAL(p) + n);
+  UNPROTECT(1);
+  for (int i = 0; i < n; ++i) {
+    if (!(e[z(i)] > 1)) fail("`w` must be inverse probability weights, each above 1.");
+    e[z(i)] = d[z(i)] > 0.5 ? 1 / e[z(i)] : 1 - 1 / e[z(i)];
+  }
+  return e;
+}
+
 const char *const sepmsg =
     "the logistic propensity has no finite fit (a covariate separates the arms); give `ps`.";
 
@@ -99,11 +112,15 @@ extern "C" {
 //'   a data frame or one vector.
 //' @noRd
 SEXP C_clab_r_cbatt(SEXP y, SEXP d, SEXP x, SEXP est, SEXP tgt, SEXP ps, SEXP k, SEXP calip,
-                    SEXP nsub, SEXP reps, SEXP seed, SEXP level) {
+                    SEXP nsub, SEXP reps, SEXP seed, SEXP level, SEXP norm, SEXP sety, SEXP w,
+                    SEXP repl, SEXP calsc) {
   clab::who = "cbatt";
   static const char *const eo[] = {"ipw", "gcomp", "sub", "psm", "ebal"};
   static const char *const to[] = {"ate", "att", "atc"};
+  static const char *const so[] = {"boot", "if"}, *const co[] = {"ps", "logit"};
   const int me = csp::pick(est, "est", eo, 5), tg = csp::pick(tgt, "tgt", to, 3);
+  const int sm = csp::pick(sety, "se", so, 2), lg = csp::pick(calsc, "calsc", co, 2);
+  const bool nrm = csp::flag(norm, "norm"), rp = csp::flag(repl, "repl");
   const int kk = clab::whole(k, "k", 1), ns = clab::whole(nsub, "nsub", 2);
   const int nr = clab::whole(reps, "reps", 0);
   const double lv = clab::one(level, "level", 0.0, 1.0);
@@ -112,26 +129,33 @@ SEXP C_clab_r_cbatt(SEXP y, SEXP d, SEXP x, SEXP est, SEXP tgt, SEXP ps, SEXP k,
   const int n = clab::xlen(yv, "y");
   std::vector<double> dv = arms(d, n), xv;
   std::vector<std::string> nm;
-  xmat(x, n, xv, nm);
+  const bool gv = !Rf_isNull(ps) || !Rf_isNull(w);
+  if (!Rf_isNull(x)) {
+    xmat(x, n, xv, nm);
+  } else if (!gv || me == 1 || me == 4) {
+    fail("`x` must give the covariates (\"ipw\", \"sub\" and \"psm\" do without them given `ps` or `w`).");
+  }
   if (me == 4 && tg != 1) fail("entropy balancing (`est = \"ebal\"`) estimates the ATT only.");
   if (me == 3 && tg == 0) fail("matching (`est = \"psm\"`) estimates the ATT or the ATC.");
+  if (!Rf_isNull(ps) && !Rf_isNull(w)) fail("give `ps` or `w`, not both.");
+  if (sm == 1 && me != 0) fail("`se = \"if\"` is for `est = \"ipw\"`.");
   pev::cdat c{REAL(yv), dv.data(), xv.data(), n, static_cast<int>(nm.size())};
   std::vector<int> all(z(n));
   for (int i = 0; i < n; ++i) all[z(i)] = i;
   // the propensity, for the estimators that use it
-  const bool need = me == 0 || me == 2 || me == 3, own = need && Rf_isNull(ps);
+  const bool need = me == 0 || me == 2 || me == 3, own = need && !gv;
   std::vector<double> e(z(n), kutil::nan());
   if (own) {
     if (!pev::pscore(c, all, e)) fail("%s", sepmsg);
   } else if (need) {
-    e = given(ps, n);
+    e = Rf_isNull(w) ? given(ps, n) : fromw(w, dv, n);
   }
-  std::vector<double> w;
+  std::vector<double> wt;
   // one estimate on the units idx (a bootstrap sample has repeats)
   auto one = [&](const std::vector<int> &idx, std::vector<double> &ee) {
     if (own && &ee != &e && !pev::pscore(c, idx, ee)) return kutil::nan();
     switch (me) {
-      case 0: return pev::ipw(c, idx, ee, tg);
+      case 0: return pev::ipw(c, idx, ee, tg, nrm);
       case 1: return pev::gcomp(c, idx, tg);
       case 2: return pev::subcl(c, idx, ee, tg, ns);
       default: {
@@ -144,22 +168,27 @@ SEXP C_clab_r_cbatt(SEXP y, SEXP d, SEXP x, SEXP est, SEXP tgt, SEXP ps, SEXP k,
   SEXP mt = R_NilValue;
   int np = 1;
   if (me == 3) {
+    // the scale of the distance and the caliper: the propensity or its logit
+    std::vector<double> lgv;
+    if (lg) {
+      lgv.resize(z(n));
+      for (int i = 0; i < n; ++i) lgv[z(i)] = std::log(e[z(i)] / (1 - e[z(i)]));
+    }
+    const std::vector<double> &sc = lg ? lgv : e;
     double cal = 0.0;
     if (!Rf_isNull(calip)) {
-      double m = 0.0, s = 0.0;
-      for (double v : e) m += v / n;
-      for (double v : e) s += (v - m) * (v - m) / (n - 1);
-      cal = clab::one(calip, "calip", 0.0, R_PosInf) * std::sqrt(s);
+      const double sd = pev::calsd(sc, n);
+      cal = clab::one(calip, "calip", 0.0, R_PosInf) * sd;
     }
     std::vector<int> ft, fc;
     std::vector<double> dif;
-    const int m = pev::psm(c, e, tg, kk, cal, ft, fc, dif);
+    const int m = pev::psm(c, sc, tg, kk, cal, ft, fc, dif, rp);
     if (m < 2) fail("fewer than two units were matched within the caliper.");
     double s = 0.0, ss = 0.0;
     for (double v : dif) s += v / m;
     for (double v : dif) ss += (v - s) * (v - s) / (m - 1);
     b = s;
-    se = std::sqrt(ss / m);
+    se = rp ? pev::psmai(c, sc, tg, ft, fc, dif, b, wt) : std::sqrt(ss / m);
     std::vector<double> sd = dif;
     std::sort(sd.begin(), sd.end());
     med = m % 2 ? sd[z(m / 2)] : 0.5 * (sd[z(m / 2 - 1)] + sd[z(m / 2)]);
@@ -179,18 +208,20 @@ SEXP C_clab_r_cbatt(SEXP y, SEXP d, SEXP x, SEXP est, SEXP tgt, SEXP ps, SEXP k,
            "the balancing weights do not exist.");
     }
     if (me == 0 || me == 4) {
-      w.assign(z(n), 1.0);
+      wt.assign(z(n), 1.0);
       if (me == 4) {
-        pev::ebal(c, all, w);
+        pev::ebal(c, all, wt);
       } else {
         for (int i = 0; i < n; ++i) {
           const double p = e[z(i)];
-          w[z(i)] = dv[z(i)] > 0.5 ? (tg == 0 ? 1 / p : tg == 1 ? 1 : (1 - p) / p)
-                                   : (tg == 0 ? 1 / (1 - p) : tg == 1 ? p / (1 - p) : 1);
+          wt[z(i)] = dv[z(i)] > 0.5 ? (tg == 0 ? 1 / p : tg == 1 ? 1 : (1 - p) / p)
+                                    : (tg == 0 ? 1 / (1 - p) : tg == 1 ? p / (1 - p) : 1);
         }
       }
     }
-    if (nr > 0) {
+    if (sm == 1) {
+      se = pev::ipwif(c, e, tg, nrm);
+    } else if (nr > 0) {
       kutil::rng g(csp::seed(seed));
       kutil::ksum s1, s2;
       double kq = 0;
@@ -228,9 +259,9 @@ SEXP C_clab_r_cbatt(SEXP y, SEXP d, SEXP x, SEXP est, SEXP tgt, SEXP ps, SEXP k,
   SEXP pv = PROTECT(Rf_allocVector(REALSXP, n));
   std::copy(e.begin(), e.end(), REAL(pv));
   SEXP wv = R_NilValue;
-  if (!w.empty()) {
+  if (!wt.empty()) {
     wv = PROTECT(Rf_allocVector(REALSXP, n));
-    std::copy(w.begin(), w.end(), REAL(wv));
+    std::copy(wt.begin(), wt.end(), REAL(wv));
     ++np;
   }
   SEXP e1 = PROTECT(Rf_mkString(eo[me])), t1 = PROTECT(Rf_mkString(to[tg])),

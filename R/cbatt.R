@@ -53,6 +53,48 @@
 #' bootstrap samples of the units, with the propensity fitted again in
 #' each; intervals are normal.
 #'
+#' Options (each off by default, so the results above are unchanged):
+#' * `norm = FALSE` gives the Horvitz-Thompson form of `"ipw"`: each arm's
+#'   weighted sum of outcomes divided by the number of target units
+#'   (\eqn{n}, \eqn{n_1} or \eqn{n_0} for the ATE, ATT, ATC) instead of
+#'   by the sum of its weights, \eqn{\hat\mu_1 = \sum_i a_i y_i / n}{mu1
+#'   = sum(a y) / n} rather than \eqn{\sum_i a_i y_i / \sum_i a_i}{sum(a
+#'   y) / sum(a)} (Horvitz and Thompson 1952). It is unbiased for known
+#'   propensities but varies more; the Hajek form is the usual choice.
+#' * `se = "if"` (with `"ipw"`) replaces the bootstrap by the
+#'   influence-function standard error with the propensities taken as
+#'   known (Lunceford and Davidian 2004), \eqn{\sqrt{\sum_i \phi_i^2} /
+#'   n}{sqrt(sum(phi^2)) / n} with \eqn{\phi_i = \phi_{1i} -
+#'   \phi_{0i}}{phi = phi1 - phi0}, each arm's \eqn{\phi_i = a_i (y_i -
+#'   \hat\mu) / p}{a (y - mu) / p} (Hajek) or \eqn{(a_i y_i - b_i \hat\mu)
+#'   / p}{(a y - b mu) / p} (Horvitz-Thompson), \eqn{a_i}{a} the arm's
+#'   weight, \eqn{b_i}{b} 1 for a target unit and \eqn{p} the share of
+#'   target units (1 for the ATE). For the ATE with propensities fitted by
+#'   a correct model it is conservative; given `ps` from elsewhere, it is
+#'   the error of the design. `reps` is then not used.
+#' * `w` gives inverse probability weights of the average effect (`1 / e`
+#'   for the treated, `1 / (1 - e)` for the controls, each above 1) in
+#'   place of `ps`; the propensities are recovered from them.
+#' * `x` may be `NULL` for `"ipw"`, `"sub"` and `"psm"` when `ps` or `w`
+#'   is given: the covariates are then not needed.
+#' * `repl = TRUE` matches with replacement (`"psm"`): every focal unit
+#'   takes its `k` nearest units whatever the others took. The standard
+#'   error is then that of Abadie and Imbens (2006) for the population
+#'   effect, \eqn{\sqrt{\sum_i (\hat\tau_i - \hat\tau)^2 + \sum_j (K_j^2
+#'   - K'_j) \hat\sigma_j^2} / m}{sqrt(sum (tau_i - tau)^2 + sum_j (K_j^2 -
+#'   K'_j) s_j^2) / m} over the \eqn{m} matched focal units and the units
+#'   \eqn{j} of the other arm, \eqn{K_j}{K_j} the sum of \eqn{1 / k_i} over
+#'   the focal units that \eqn{j} matches (\eqn{k_i} their number of
+#'   matches), \eqn{K'_j}{K'_j} the sum of \eqn{1 / k_i^2}, and
+#'   \eqn{\hat\sigma_j^2 = (y_j - y_l)^2 / 2}{s_j^2 = (y_j - y_l)^2 / 2},
+#'   \eqn{l} the nearest other unit of \eqn{j}'s arm (as
+#'   `Matching::Match(replace = TRUE, Var.calc = 1, sample = FALSE)`);
+#'   `w` returns the match weights, 1 for a matched focal unit and
+#'   \eqn{K_j}{K_j} for the others. The scores are taken as known.
+#' * `calsc = "logit"` measures the matching distance and the caliper's
+#'   standard deviation on the logit of the propensity, as Austin (2011)
+#'   advises (a caliper of 0.2 standard deviations of the logit).
+#'
 #' A `clpre` list from [clprep()] may be given as `y`: its elements fill
 #' the arguments by name (the `otis-*-cbatt` presets).
 #'
@@ -60,7 +102,8 @@
 #' @param d The treatment: 0 or 1 (or `FALSE` or `TRUE`), two units in each
 #'   arm at least.
 #' @param x The covariates: a numeric matrix, a data frame or list of
-#'   numeric columns, or one numeric vector, one row per unit.
+#'   numeric columns, or one numeric vector, one row per unit; or `NULL`
+#'   for `"ipw"`, `"sub"` and `"psm"` with `ps` or `w`.
 #' @param est `"ipw"`, `"gcomp"`, `"sub"`, `"psm"` or `"ebal"`.
 #' @param tgt `"ate"`, `"att"` or `"atc"`.
 #' @param ps `NULL` or the propensity of each unit, strictly between 0 and
@@ -73,11 +116,27 @@
 #' @param seed The seed of the bootstrap: `NULL` to draw it from R's
 #'   generator, or a whole number from 0.
 #' @param level The confidence level of the normal interval.
+#' @param norm `TRUE` for the Hajek form of `"ipw"`, `FALSE` for
+#'   Horvitz-Thompson.
+#' @param se `"boot"` or, for `"ipw"`, `"if"`: the influence-function
+#'   standard error.
+#' @param w `NULL` or inverse probability weights of the average effect,
+#'   each above 1, in place of `ps`.
+#' @param repl `TRUE` to match with replacement (`"psm"`), with the
+#'   Abadie-Imbens standard error.
+#' @param calsc `"ps"` or `"logit"`: the scale of the matching distance and
+#'   of the caliper.
 #' @return An object of class `cbatt`, a list: `res`, one row (`est`, `se`,
 #'   `lo`, `hi`, `med`, `n1`, `n0`); `ps`, the propensities (`NA` for
 #'   `"gcomp"` and `"ebal"`); `w`, the weights (`"ipw"`, `"ebal"`; else
-#'   `NULL`); `match` (`"psm"`: the rows of each `focal` unit and its
-#'   `match`; else `NULL`); `est`; `tgt`; and `level`.
+#'   `NULL`; with `repl`, the match weights); `match` (`"psm"`: the rows of
+#'   each `focal` unit and its `match`; else `NULL`); `est`; `tgt`; and
+#'   `level`.
+#'
+#'   Errors, besides those of each argument: `"ebal"` with a target other
+#'   than the ATT; `"psm"` for the ATE; both `ps` and `w`; `se = "if"`
+#'   with an estimator other than `"ipw"`; no `x` where it is needed; `w`
+#'   not above 1; fewer than two units matched.
 #' @references
 #'   Hainmueller, J. (2012). Entropy balancing for causal effects: a
 #'   multivariate reweighting method to produce balanced samples in
@@ -92,6 +151,20 @@
 #'   reducing the effects of confounding in observational studies.
 #'   *Multivariate Behavioral Research*, 46(3), 399-424.
 #'   \doi{10.1080/00273171.2011.568786}
+#'
+#'   Horvitz, D. G. and Thompson, D. J. (1952). A generalization of
+#'   sampling without replacement from a finite universe. *Journal of the
+#'   American Statistical Association*, 47(260), 663-685.
+#'   \doi{10.1080/01621459.1952.10483446}
+#'
+#'   Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting
+#'   via the propensity score in estimation of causal treatment effects: a
+#'   comparative study. *Statistics in Medicine*, 23(19), 2937-2960.
+#'   \doi{10.1002/sim.1903}
+#'
+#'   Abadie, A. and Imbens, G. W. (2006). Large sample properties of
+#'   matching estimators for average treatment effects. *Econometrica*,
+#'   74(1), 235-267. \doi{10.1111/j.1468-0262.2006.00655.x}
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(400), 200)
@@ -100,15 +173,23 @@
 #' cbatt(y, d, x, reps = 99, seed = 1)$res
 #' cbatt(y, d, x, est = "ebal", tgt = "att", reps = 99, seed = 1)$res
 #' cbatt(y, d, x, est = "psm", tgt = "att", calip = 0.2)$res
+#' # given scores: Horvitz-Thompson with the influence-function error, and
+#' # matching with replacement on the logit
+#' e <- plogis(x[, 1])
+#' cbatt(y, d, ps = e, norm = FALSE, se = "if")$res
+#' cbatt(y, d, ps = e, est = "psm", tgt = "att", repl = TRUE,
+#'       calsc = "logit", calip = 0.2)$res
+#' try(cbatt(y, d, ps = e, est = "gcomp"))
 #' @export
-cbatt <- function(y, d, x, est = "ipw", tgt = "ate", ps = NULL, k = 1,
+cbatt <- function(y, d, x = NULL, est = "ipw", tgt = "ate", ps = NULL, k = 1,
                   calip = NULL, nsub = 5, reps = 499, seed = NULL,
-                  level = 0.95) {
+                  level = 0.95, norm = TRUE, se = "boot", w = NULL,
+                  repl = FALSE, calsc = "ps") {
   if (inherits(y, "clpre")) {
     return(.prep(cbatt, y, match.call(), parent.frame()))
   }
   .Call(C_clab_r_cbatt, y, d, x, est, tgt, ps, k, calip, nsub, reps, seed,
-        level)
+        level, norm, se, w, repl, calsc)
 }
 
 #' @export
@@ -142,6 +223,8 @@ print.cbatt <- function(x, ...) {
 #' regression of `d` on `x` unless `ps` gives it.
 #'
 #' @inheritParams cbatt
+#' @param x The covariates: a numeric matrix, a data frame or list of
+#'   numeric columns, or one numeric vector, one row per unit.
 #' @param w `NULL` or weights from 0, one per unit (from [cbatt()], say).
 #' @param thr The threshold of the verdict: one positive number.
 #' @return An object of class `smdbal`, a list: `tab`, one row per
