@@ -744,7 +744,7 @@ test_that("every exported function answers one valid call in its shape", {
            "reads")),
     list(quote(catchk(c("a", "b"))), c("ok", "nmin", "vars", "levels")),
     list(quote(cntreg(c(3, 5, 9, 4), c(1, 1, 2, 2))),
-         c("irr", "coef", "fit", "ref", "n", "ncl", "level")),
+         c("irr", "coef", "fit", "ref", "n", "ncl", "level", "lr", "plr")),
     list(quote(grprr(c(3, 5), c(10, 20))),
          c("rates", "cmp", "ref", "type", "per", "level")),
     list(quote(dastd(c(3, 5), c(10, 20), c("a", "b"), std = c(1, 1))),
