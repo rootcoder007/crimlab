@@ -135,3 +135,77 @@ test_that("rsfac() refuses what it cannot compute", {
   expect_error(rsfac(1:2, 1:2, cut = 0.5), "`cut` must be at least 1")
   expect_error(rsfac(1:2, 1:2, cut = NA), "`cut` must be finite")
 })
+
+test_that("rndnum() counts round amounts against the binomial", {
+  x <- c(100, 250, 999.99, 30, 12.5, -10, NA)
+  r <- rndnum(x, lim = 1000)
+  expect_named(r, c("round", "lim"))
+  rd <- r[["round"]]
+  expect_named(rd, c("group", "mult", "n", "k", "share", "exp", "p"))
+  expect_true(all(is.na(rd[["group"]])))
+  expect_identical(rd[["mult"]], c(10, 100, 1000))
+  expect_identical(rd[["n"]], c(5L, 5L, 5L))
+  # multiples of 10: 100, 250, 30; of 100: 100; of 1000: none
+  expect_identical(rd[["k"]], c(3, 1, 0))
+  expect_identical(rd[["exp"]], c(1e-3, 1e-4, 1e-5))
+  p <- 1e-3
+  expect_equal(
+    rd[["p"]][[1L]],
+    10 * p^3 * (1 - p)^2 + 5 * p^4 * (1 - p) + p^5,
+    tolerance = 1e-12
+  )
+  expect_equal(rd[["p"]][[2L]], 1 - (1 - 1e-4)^5, tolerance = 1e-12)
+  expect_identical(rd[["p"]][[3L]], 1)
+  # the limit: 999.99 in [900, 1000), none in [1000, 1100)
+  li <- r[["lim"]]
+  expect_identical(li[["w"]], 100)
+  expect_identical(c(li[["below"]], li[["above"]]), c(1L, 0L))
+  expect_identical(li[["p"]], 0.5)
+  expect_true(is.na(li[["theta"]]))
+  # amounts recorded in whole units
+  expect_identical(rndnum(c(10, 15, 20), dp = 0, mult = 10)[["round"]][["k"]],
+                   2)
+  expect_null(rndnum(c(10, 15))[["lim"]])
+})
+
+test_that("rndnum() tests the density of the logs at the limit", {
+  set.seed(2)
+  x <- round(exp(runif(3000, log(100), log(50000))), 2)
+  x <- c(x, round(runif(60, 9500, 9999), 2))
+  li <- rndnum(x, lim = 10000, w = 500)[["lim"]]
+  d <- rddens(log(x), cut = log(10000))[["tab"]]
+  expect_equal(li[["theta"]], d[["theta"]], tolerance = 1e-12)
+  expect_equal(li[["se"]], d[["se"]], tolerance = 1e-12)
+  expect_equal(li[["pd"]], d[["p"]], tolerance = 1e-12)
+  nb <- sum(x >= 9500 & x < 10000)
+  na <- sum(x >= 10000 & x < 10500)
+  expect_identical(c(li[["below"]], li[["above"]]), c(nb, na))
+  expect_equal(li[["p"]], pbinom(nb - 1, nb + na, 0.5, lower.tail = FALSE),
+               tolerance = 1e-12)
+  expect_true(li[["theta"]] < 0)
+})
+
+test_that("rndnum() gives a row per subset, by the bytes of the labels", {
+  r <- rndnum(c(100, 250, 999.99, 30, 7), by = c("b", "a", "a", "b", NA),
+              lim = 1000, mult = 100)
+  expect_identical(r[["round"]][["group"]], c("a", "b"))
+  expect_identical(r[["round"]][["k"]], c(0, 1))
+  expect_identical(r[["round"]][["n"]], c(2L, 2L))
+  expect_identical(r[["lim"]][["group"]], c("a", "b"))
+  expect_identical(r[["lim"]][["below"]], c(1L, 0L))
+  # both bands empty
+  expect_true(is.na(r[["lim"]][["p"]][[2L]]))
+})
+
+test_that("rndnum() refuses what it cannot test", {
+  expect_error(rndnum("a"), "rndnum: `x` must be numeric.", fixed = TRUE)
+  expect_error(rndnum(1:3, by = 1:2), "`by` must have one label per amount")
+  expect_error(rndnum(c(0, -1)), "`x` holds no positive amount")
+  expect_error(rndnum(1:2, by = c(NA, NA)), "no positive amount")
+  expect_error(rndnum(1, dp = 1.5), "`dp` must be a whole number")
+  expect_error(rndnum(1, dp = 7), "`dp` must be between 0 and 6")
+  expect_error(rndnum(1, mult = c(10, -1)), "`mult` must be positive")
+  expect_error(rndnum(1, mult = 2.5), "`mult` must be a whole number")
+  expect_error(rndnum(1, lim = 0), "`lim` must be positive")
+  expect_error(rndnum(1, lim = 10, w = -1), "`w` must be positive")
+})

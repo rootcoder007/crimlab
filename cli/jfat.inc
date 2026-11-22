@@ -248,4 +248,105 @@ bool rsfac(Ctx &c, Val &out) {
   return true;
 }
 
+bool rndnum(Ctx &c, Val &out) {
+  std::vector<double> x;
+  CK(fatx(c, "x", x));
+  const bool hb = c.has("by");
+  std::vector<std::string> g;
+  std::vector<int> ok(x.size(), 1);
+  if (hb) CK(fatlab(c, "by", x.size(), g, ok));
+  Nv dp, mult, lim, w;
+  CK(cknumd(c, "dp", 2, dp, 0, 6, false, true));
+  if (c.has("mult")) {
+    CK(cknum(c, c["mult"], "mult", mult, false, -HUGE_VAL, HUGE_VAL, true, true));
+  } else {
+    mult.v = {10, 100, 1000};
+  }
+  const bool hl = c.has("lim");
+  if (hl) {
+    CK(cknum(c, c["lim"], "lim", lim, true, -HUGE_VAL, HUGE_VAL, true));
+    if (c.has("w")) {
+      CK(cknum(c, c["w"], "w", w, true, -HUGE_VAL, HUGE_VAL, true));
+    } else {
+      w.v = {lim[0] / 10};
+    }
+  }
+  std::map<std::string, std::vector<double>> s;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    if (std::isfinite(x[i]) && x[i] > 0 && ok[i]) s[hb ? g[i] : std::string()].push_back(x[i]);
+  }
+  if (s.empty()) return ckstop(c, "`x` holds no positive amount");
+  const double pw = std::pow(10.0, dp[0]);
+  Val rg = varr(), lg = varr();
+  std::vector<double> rm, rn, rk, rs, re, rp, ll, lw, lb, la, lp, lt, lse, lpd;
+  for (const auto &kv : s) {
+    const std::vector<double> &v = kv.second;
+    const double n = static_cast<double>(v.size());
+    for (double m : mult.v) {
+      double k = 0;
+      for (double a : v) k += std::fmod(std::nearbyint(a * pw), m * pw) == 0;
+      const double p0 = 1 / (m * pw);
+      rg.a.push_back(hb ? vstr(kv.first) : Val());
+      rm.push_back(m);
+      rn.push_back(n);
+      rk.push_back(k);
+      rs.push_back(k / n);
+      re.push_back(p0);
+      rp.push_back(clab_pbinom(k - 1, n, p0, 0));
+    }
+    if (!hl) continue;
+    const double L = lim[0], W = w[0];
+    double nb = 0, na = 0;
+    for (double a : v) {
+      nb += a >= L - W && a < L;
+      na += a >= L && a < L + W;
+    }
+    double st[7], th = NA, se = NA, pd = NA;
+    if (v.size() >= 10) {
+      std::vector<double> lv(v.size());
+      for (std::size_t i = 0; i < v.size(); ++i) lv[i] = std::log(v[i]);
+      if (clab_mccr(lv.data(), sat<int>(lv.size()), std::log(L), 0, 0, st) == CLAB_OK) {
+        th = st[0];
+        se = st[1];
+        pd = 2 * clab_pnorm(-std::fabs(st[0] / st[1]));
+      }
+    }
+    lg.a.push_back(hb ? vstr(kv.first) : Val());
+    ll.push_back(L);
+    lw.push_back(W);
+    lb.push_back(nb);
+    la.push_back(na);
+    lp.push_back(nb + na > 0 ? clab_pbinom(nb - 1, nb + na, 0.5, 0) : NA);
+    lt.push_back(th);
+    lse.push_back(se);
+    lpd.push_back(pd);
+  }
+  Frame fr;
+  fr.add("group", rg);
+  fr.num("mult", rm);
+  fr.num("n", rn);
+  fr.num("k", rk);
+  fr.num("share", rs);
+  fr.num("exp", re);
+  fr.num("p", rp);
+  out = vobj();
+  put(out, "round", fr.o);
+  if (hl) {
+    Frame fl;
+    fl.add("group", lg);
+    fl.num("lim", ll);
+    fl.num("w", lw);
+    fl.num("below", lb);
+    fl.num("above", la);
+    fl.num("p", lp);
+    fl.num("theta", lt);
+    fl.num("se", lse);
+    fl.num("pd", lpd);
+    put(out, "lim", fl.o);
+  } else {
+    put(out, "lim", Val());
+  }
+  return true;
+}
+
 }  // namespace vr
