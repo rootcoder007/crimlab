@@ -3080,6 +3080,11 @@ int clab_agepan(const double *ya, const double *yb, int n, int nperm, double see
  * exceed the cohort. */
 int clab_cumrsk(const double *age, const double *e, const double *pop, const double *atrisk,
                 const double *dth, int n, double *h, double *nr, double *cr, double *v);
+/* The interval of the cumulative risks cr of clab_cumrsk() from the
+ * variances v of log survival it gives, at the normal quantile z: the
+ * interval of log(-log S), S = 1 - cr, which stays inside [0, 1]; NaN
+ * where v is NaN, the point where S is 1 or 0 (lcr.cpp). */
+void clab_cumci(const double *cr, const double *v, int n, double z, double *lo, double *hi);
 
 /* Rates between pipeline stages with a lag (jpipe): num, den, n counts
  * from 0 in time order; win >= 1, lag >= 0. Out, n each: onum, the sum of

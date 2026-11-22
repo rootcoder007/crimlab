@@ -497,6 +497,8 @@ ok("cumrsk", age = c(10, 15, 20, 25), ev = c(5, 20, 15, 5), pop = c(1000, 1000, 
 ok("cumrsk", age = c(10, 15, 20, 25), ev = c(5, 20, 15, 5), pop = c(1000, 1000, 950, 900), atrisk = c(990, 970, 930, 900),
    dth = c(0.001, 0.002, 0.002, 0.003), level = 0.9)
 bad("cumrsk", age = c(2, 1), ev = c(1, 1), pop = c(10, 10))
+ok("cumrsk", age = 18:19, ev = c(0, 3), pop = c(500, 500))
+ok("cumrsk", age = 18:19, ev = c(10, 0), pop = c(10, 10), atrisk = c(10, 5))
 ok("jpipe", num = c(5, 6, 7, 8, 6, 5), den = c(10, 12, 11, 15, 12, 10), win = 3)
 ok("jpipe", num = c(5, 6, 7, 8, 6, 5), den = c(10, 12, 11, 15, 12, 10), win = 2, lag = 1, grp = c("a", "b", "a", "b", "a", "b"))
 
