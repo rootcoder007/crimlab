@@ -8,11 +8,15 @@
 #' events at all, and a Poisson process at the same mean already leaves
 #' many units at zero (Bernasco and Steenbeek 2017).
 #'
-#' The Gini coefficient here is the population form, `1 - sum p (L[i-1] +
-#' L[i])` over the units in ascending order (`p` a unit's share of the
-#' units, `L` the cumulative share of the total), which for unit weights is
-#' `2 sum i x[(i)] / (n T) - (n` `+ 1) / n`. It splits exactly as `zero +
-#' (1 - zero) gpos`, the share of units at zero plus the rest times the
+#' The Gini coefficient here is the population form
+#' \deqn{G = 1 - \sum_i p_i (L_{i-1} + L_i)}{G = 1 - sum_i p_i (L_(i-1) +
+#'   L_i)}
+#' over the units in ascending order (\eqn{p_i} a unit's share of the
+#' units, \eqn{L_i} the cumulative share of the total, \eqn{L_0 = 0}),
+#' which for unit weights is \eqn{G = 2 \sum_i i\, x_{(i)} / (n T) - (n +
+#' 1) / n}{G = 2 sum_i i x_(i) / (n T) - (n + 1) / n}, \eqn{x_{(i)}}{x_(i)}
+#' the sorted counts and \eqn{T} their total. It splits exactly as
+#' \eqn{G = z + (1 - z) G_+}{G = z + (1 - z) G+} (`zero` and `gpos`), the share of units at zero plus the rest times the
 #' Gini of the units with events; `gnull` is the same split at the share of
 #' zeros a Poisson process at the observed mean leaves, `exp(-mean)`. The
 #' variance over the mean (`disp`) is 1 for Poisson counts, and its excess
@@ -21,6 +25,10 @@
 #' Poisson counts chance alone can produce a Gini up to `1 / sqrt(2 mean)`
 #' (`nullb`); the simulated null gives its distribution. See
 #' `proof("cconc")`.
+#'
+#' A high Gini says the events sit in few units; with few events per unit
+#' it can come from chance alone, so read it beside `gnull` and the
+#' simulated null before calling places "hot".
 #'
 #' Given the place of each event in order (`x` as labels), the counts are
 #' per place, and `grow` follows the number of distinct places as events
