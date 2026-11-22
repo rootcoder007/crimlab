@@ -4,11 +4,17 @@
 #' Hoehle 2007) for a series of counts: at each time `t` the reference counts
 #' are the `w` before it (`acty = TRUE`) and, in each of the `b` years before,
 #' the `2 w + 1` counts around the same time of year (`freq` counts per
-#' year); missing counts are left out. With `s` their sum and `n` their
-#' number, the posterior predictive distribution of the count at `t` under
-#' a Poisson model with a flat prior is negative binomial of size `s + 0.5`
-#' and probability `n / (n + 1)`; its `1 - alpha` quantile is the upper
-#' bound, and a count above it raises an alarm. The same series may be
+#' year); missing counts are left out. With \eqn{s} their sum and \eqn{n}
+#' their number, the posterior predictive distribution of the count
+#' \eqn{x_t} under a Poisson model with a flat (Jeffreys) prior is
+#' \deqn{x_t \sim \mathrm{NegBin}\left(\mathrm{size} = s + \tfrac12,\;
+#'   \mathrm{prob} = \frac{n}{n + 1}\right),}{x_t ~ NegBin(size = s + 1/2,
+#'   prob = n / (n + 1)),}
+#' as [stats::qnbinom()] names its parameters; its \eqn{1 - \alpha}{1 -
+#' alpha} quantile is the upper bound `ub`, and a count above it raises an
+#' alarm. An alarm says the count is unusual against its own past, a
+#' reason to look at the records, not evidence of a cause. The same series
+#' may be
 #' calls for service, emergency visits or reported crimes of one kind.
 #'
 #' @param x The counts: numbers from 0, `NA` for a missing count.
@@ -102,8 +108,11 @@ kerexp <- function(x, y = NULL, src, h, w = NULL, kern = "gaussian") {
 #' The Leroux precision matrix
 #'
 #' The precision of the area effects in the model of Leroux, Lei and
-#' Breslow (2000), `tau (rho Q + (1 - rho) I)`, with `Q = D - W` the
-#' Laplacian of the neighbour weights: independent effects at `rho = 0`,
+#' Breslow (2000),
+#' \deqn{\tau \left(\rho Q + (1 - \rho) I\right), \qquad Q = D - W,}{tau
+#'   (rho Q + (1 - rho) I), Q = D - W,}
+#' with \eqn{W} the neighbour weights, \eqn{D} the diagonal of their row
+#' sums and \eqn{Q} the Laplacian: independent effects at `rho = 0`,
 #' the intrinsic conditional autoregression at `rho = 1`.
 #'
 #' @param w The neighbours: [spwt()]'s list, an spdep `listw` or an
@@ -127,12 +136,17 @@ lerprc <- function(w, rho, tau = 1) {
 
 #' The BYM2 area structure
 #'
-#' The scaled structure of the BYM2 model of Riebler et al. (2016): the
-#' generalised inverse `G` of the Laplacian `Q` of the neighbour weights
-#' (from its eigenvalues above `tol` times the largest), the scaling
-#' factor `s`, the geometric mean of the diagonal of `G`, so that the
+#' The scaled structure of the BYM2 model of Riebler et al. (2016), the
+#' reparametrised model of Besag, York and Mollie (1991): the generalised
+#' inverse \eqn{G} of the Laplacian \eqn{Q = D - W} of the neighbour
+#' weights (from its eigenvalues above `tol` times the largest), the
+#' scaling factor
+#' \eqn{s = \exp\left(\frac1n \sum_i \log G_{ii}\right)}{s = exp(mean(log
+#' diag(G)))}, the geometric mean of the diagonal of \eqn{G}, so that the
 #' structured effect has a generalised variance of 1, and the covariance
-#' of the area effects `((1 - phi) I + phi G / s) / tau`. The graph must be
+#' of the area effects
+#' \deqn{\frac{1}{\tau}\left((1 - \phi) I + \phi \frac{G}{s}\right).}{((1 -
+#'   phi) I + phi G / s) / tau.} The graph must be
 #' connected and every area must have a neighbour.
 #'
 #' @inheritParams lerprc
@@ -145,6 +159,10 @@ lerprc <- function(w, rho, tau = 1) {
 #'   An intuitive Bayesian spatial model for disease mapping that accounts
 #'   for scaling. *Statistical Methods in Medical Research*, 25(4),
 #'   1145-1165. \doi{10.1177/0962280216660421}
+#'
+#'   Besag, J., York, J. and Mollie, A. (1991). Bayesian image restoration,
+#'   with two applications in spatial statistics. *Annals of the Institute
+#'   of Statistical Mathematics*, 43(1), 1-20. \doi{10.1007/BF00116466}
 #' @examples
 #' w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))
 #' bym2sc(w, 2, 0.4)$scale
@@ -162,7 +180,20 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #' reweighted least squares; negative binomial, alternating Newton steps on
 #' the score of `theta` with reweighted fits of the coefficients; or
 #' zero-inflated Poisson (Lambert 1992) by EM, the zero part logistic on an
-#' intercept and the columns of `z`.
+#' intercept and the columns of `z`. With \eqn{e_i} the expected count of
+#' area \eqn{i} and \eqn{x_i} its covariates (an intercept first),
+#' \deqn{\log \mu_i = \log e_i + x_i^\top \beta,}{log mu_i = log e_i + x_i'
+#'   beta,}
+#' so that \eqn{e^{\beta_k}}{exp(beta_k)} multiplies the standardised
+#' ratio \eqn{\mu_i / e_i} per unit of covariate \eqn{k}. The negative
+#' binomial has variance \eqn{\mu_i + \mu_i^2 / \theta}{mu_i + mu_i^2 /
+#' theta}, as `MASS::glm.nb()` (whose estimates it reproduces); the
+#' zero-inflated Poisson has
+#' \eqn{P(Y_i = 0) = \pi_i + (1 - \pi_i) e^{-\mu_i}}{P(Y_i = 0) = pi_i + (1
+#' - pi_i) exp(-mu_i)} with \eqn{\mathrm{logit}\, \pi_i = z_i^\top
+#' \gamma}{logit pi_i = z_i' gamma} (`zcoef`). The coefficients describe
+#' areas, not the people in them: reading them as effects on individuals
+#' is the ecological fallacy.
 #'
 #' @param y The counts: numbers from 0.
 #' @param e The expected counts: positive numbers, one per count.
@@ -254,10 +285,17 @@ spbias <- function(d, b, ub = -10) {
 #' The metapopulation SIR model
 #'
 #' The deterministic SIR model on patches (Keeling and Rohani 2008, sec.
-#' 7.3): the force of infection on patch `i` is `beta sum_j C_ij I_j /
-#' N_j` with the coupling `C = (1 - kappa) I + kappa W~`, `W~` the
-#' row-standardised neighbour weights, so that a share `kappa` of the
-#' pressure comes from neighbours; recovery is at rate `gamma`. Integrated
+#' 7.3). With \eqn{S_i}, \eqn{I_i}, \eqn{R_i} and \eqn{N_i} the
+#' susceptible, infected, recovered and population of patch \eqn{i},
+#' \deqn{\frac{dS_i}{dt} = -\lambda_i S_i, \quad \frac{dI_i}{dt} =
+#'   \lambda_i S_i - \gamma I_i, \quad \frac{dR_i}{dt} = \gamma I_i, \quad
+#'   \lambda_i = \beta \sum_j C_{ij} \frac{I_j}{N_j},}{dS_i/dt = -lambda_i
+#'   S_i, dI_i/dt = lambda_i S_i - gamma I_i, dR_i/dt = gamma I_i,
+#'   lambda_i = beta sum_j C_ij I_j / N_j,}
+#' with the coupling \eqn{C = (1 - \kappa) I + \kappa \tilde W}{C = (1 -
+#' kappa) I + kappa W~}, \eqn{\tilde W}{W~} the row-standardised neighbour
+#' weights, so that a share \eqn{\kappa}{kappa} of the pressure comes from
+#' neighbours; \eqn{R_0 = \beta / \gamma}{R0 = beta / gamma}. Integrated
 #' by the classical fourth-order Runge-Kutta method in steps of `dt`. The
 #' same equations describe the spread of an outbreak of violence between
 #' neighbourhoods in contagion models.
@@ -315,13 +353,18 @@ print.spsir <- function(x, ...) {
 #' Spatial frailty and cure models
 #'
 #' `sfrail()` fits the Weibull proportional hazards model with log-frailties
-#' of the areas under an intrinsic conditional autoregression,
-#' `h(t) = rho t^(rho - 1) exp(x` `beta + u_area)` (Banerjee, Wall and Carlin
-#' 2003);
+#' of the areas under an intrinsic conditional autoregression (Banerjee,
+#' Wall and Carlin 2003), for subject \eqn{i} in area \eqn{a(i)},
+#' \deqn{h_i(t) = \rho t^{\rho - 1} \exp(x_i^\top \beta + u_{a(i)});}{h_i(t)
+#'   = rho t^(rho - 1) exp(x_i' beta + u_a(i));}
 #' `sfcure()` the promotion-time cure model (Chen, Ibrahim and Sinha 1999),
-#' `S(t) = exp(-theta (1 -` `exp(-G(t))))`, `theta = exp(x beta + u_area)` and
-#' `G(t) = exp(c + rho log t)`, whose cure fraction is `exp(-theta)`. Both
-#' maximise the penalised likelihood, the penalty `tau u'Qu / 2` with `Q`
+#' \deqn{S_i(t) = \exp\left(-\theta_i \left(1 - e^{-G(t)}\right)\right),
+#'   \quad \theta_i = \exp(x_i^\top \beta + u_{a(i)}), \quad G(t) = \exp(c
+#'   + \rho \log t),}{S_i(t) = exp(-theta_i (1 - exp(-G(t)))), theta_i =
+#'   exp(x_i' beta + u_a(i)), G(t) = exp(c + rho log t),}
+#' whose cure fraction is \eqn{e^{-\theta_i}}{exp(-theta_i)}. Both
+#' maximise the penalised log-likelihood \eqn{\ell(\beta, \rho, u) - \tau
+#' u^\top Q u / 2}{l(beta, rho, u) - tau u'Qu / 2}, with \eqn{Q}
 #' the Laplacian of the neighbour weights, by Newton-Raphson from 0 on the
 #' analytic gradient with a Hessian by central differences, the step halved
 #' while the objective falls, until a step is below `tol` (200 iterations
@@ -441,9 +484,11 @@ summary.sfcure <- function(object, ...) {
 #' `v` on an intercept and `x` by forward selection, so that the residuals
 #' lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and
 #' Griffith 2007). The Moran eigenvectors are the eigenvectors of the
-#' symmetrised weights `(W + W') / 2` orthogonal to the constant (computed
-#' in the Helmert basis), each with Moran's I `n / S0 lambda`; the
-#' candidates are those with Moran's I above `-1 / (n - 1)` (`"positive"`,
+#' symmetrised weights \eqn{(W + W^\top) / 2}{(W + W') / 2} orthogonal to
+#' the constant (computed in the Helmert basis), each with Moran's I
+#' \eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k} its
+#' eigenvalue and \eqn{S_0} the sum of the weights; the candidates are
+#' those with Moran's I above \eqn{-1 / (n - 1)} (`"positive"`,
 #' the usual choice), below it, or all. Selection by `method`: `"moran"`
 #' takes the vector that most reduces the absolute residual Moran's I until
 #' it is below `tol`; `"aic"` and `"press"` (the leave-one-out prediction
