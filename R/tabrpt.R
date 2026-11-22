@@ -17,7 +17,22 @@
 #' above 0, [trndrr()] of its totals by period (over its population by
 #' period with `pop`). A group is the combination of its `by` columns,
 #' labelled with them joined by `" / "`. The refusals and warnings of the
-#' steps are given under the name `tabrpt`.
+#' steps are given under the name `tabrpt`. Without `by` the trend is
+#' listed under the name `"all"`.
+#'
+#' The p-values of the changes are adjusted together, over every group and
+#' period, so that with `adj = "BH"` (the default) the expected share of
+#' false alarms among the changes marked is at most `alpha` (Benjamini and
+#' Hochberg 1995). A change that is marked is a change in the counts that
+#' chance alone explains poorly; it says nothing about why the counts
+#' moved (a change in recording, in policy or in the population counts as
+#' much as a change in behaviour). Read the formulas on the pages of the
+#' steps.
+#'
+#' Errors: `data` not a data frame with rows; `value`, `prd` or `pop` not
+#' the name of one column of `data`; `by` not names of columns of `data`;
+#' and the refusals of the steps (for instance a negative count, a
+#' population of 0, or `level` outside (0, 1)).
 #'
 #' @param data The table: a data frame in long form.
 #' @param value The column of the counts: one name.
@@ -37,6 +52,14 @@
 #'   `rates` (the [grprr()] result, `NULL` without `pop`) and `trend` (a
 #'   list of [trndrr()] results named by group, `NULL` for a group too
 #'   short to test).
+#' @references
+#'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+#'   discovery rate: a practical and powerful approach to multiple
+#'   testing. *Journal of the Royal Statistical Society: Series B
+#'   (Methodological)*, 57(1), 289-300.
+#'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
+#' @seealso The steps: [catchk()], [yoypx()], [grprr()], [trndrr()];
+#'   [pbbnd()] for the rounding envelope.
 #' @examples
 #' d <- data.frame(year = rep(2019:2023, 2),
 #'                 svc = rep(c("A", "B"), each = 5),
