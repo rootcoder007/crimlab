@@ -353,7 +353,15 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #' assaults near each monitor on ozone, instrumented by a westerly wind,
 #' with monitor and time fixed effects and errors clustered by monitor and
 #' by date. Without `endo` and `inst` it is least squares with the fixed
-#' effects.
+#' effects. In symbols, with \eqn{\tilde y}{y}, \eqn{\tilde X}{X} (the
+#' endogenous columns and the controls) and \eqn{\tilde Z}{Z} (the excluded
+#' instruments and the controls) demeaned by the fixed effects,
+#' \deqn{\hat b = (\tilde X' P_Z \tilde X)^{-1} \tilde X' P_Z \tilde y,
+#'   \qquad P_Z = \tilde Z (\tilde Z'\tilde Z)^{-1} \tilde Z',}{b = (X'P_Z
+#'   X)^-1 X'P_Z y, P_Z = Z (Z'Z)^-1 Z',}
+#' the effect of one unit of exposure on the outcome among the places and
+#' days whose exposure the instrument moves (a local effect when effects
+#' differ between them).
 #'
 #' What an instrument must satisfy, in plain words. Relevance: it moves the
 #' exposure, after the fixed effects and controls. Exclusion: it changes
@@ -532,7 +540,7 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #'
 #'   Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix
 #'   estimation with spatially dependent panel data. *Review of Economics
-#'   and Statistics*, 80(4), 549-560.
+#'   and Statistics*, 80(4), 549-560. \doi{10.1162/003465398557825}
 #'
 #'   Carrillo, P. E., Lopez-Luzuriaga, A. and Malik, A. S. (2018).
 #'   Pollution or crime: the effect of driving restrictions on criminal
