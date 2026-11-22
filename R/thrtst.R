@@ -7,8 +7,13 @@
 #' * The outcome (hit-rate) test of Knowles, Persico and Todd (2001): if
 #'   officers search whenever the chance of finding something is high
 #'   enough, a group searched on less evidence shows a lower hit rate. The
-#'   hit rate of each group is compared with the reference group's
-#'   (difference, Wald standard error, z and two-sided p) and all groups
+#'   hit rate \eqn{h_g = H_g / S_g}{h_g = H_g / S_g} of each group
+#'   (\eqn{H_g} hits in \eqn{S_g} searches) is compared with the
+#'   reference group's by
+#'   \eqn{z = (h_g - h_0) / \sqrt{h_g (1 - h_g) / S_g + h_0 (1 - h_0) /
+#'   S_0}}{z = (h_g - h_0) / sqrt(h_g (1 - h_g) / S_g + h_0 (1 - h_0) /
+#'   S_0)} (difference, unpooled Wald standard error, z and two-sided
+#'   normal p), and all groups
 #'   together by Pearson's chi-square of hits and misses among the
 #'   searched. A hit rate can differ between groups that face the same
 #'   threshold when their risks are spread differently (the problem of
