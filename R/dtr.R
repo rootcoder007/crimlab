@@ -86,11 +86,16 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #' \eqn{a}:
 #' \deqn{\dot x_i = a\, x_i (x_{i+1} - x_{i+2}),}{x_i' = a x_i (x_(i+1) -
 #'   x_(i+2)),}
-#' indices taken modulo 3. The centroid is the only interior rest point
-#' and \eqn{x_1 x_2 x_3} is conserved, so the shares circle
-#' the centroid for ever and more inspection does not steadily lower crime
-#' (D'Orsogna and Perc 2015). Integrated by fourth-order Runge-Kutta; the
-#' drift of the invariant measures the integration error.
+#' indices taken modulo 3. The centroid is the only
+#' interior rest point and `x1 x2 x3` is conserved (Hofbauer and Sigmund
+#' 1998), so the shares circle the centroid for ever and inspectors do not
+#' settle crime at a lower level. The cycle (criminals beat citizens,
+#' citizens beat inspectors, inspectors beat criminals) is the one that
+#' emerges on a lattice in the spatial inspection game of Perc, Donnay and
+#' Helbing (2013), reviewed by D'Orsogna and Perc (2015); there it arises
+#' from the payoffs and the spatial structure, while here it is imposed
+#' on a population without space. Integrated by fourth-order Runge-Kutta;
+#' the drift of the invariant measures the integration error.
 #'
 #' @param a The stake: one finite number, not 0.
 #' @param x The starting shares: three numbers from 0 summing to 1.
@@ -105,6 +110,14 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #'   D'Orsogna, M. R. and Perc, M. (2015). Statistical physics of crime: a
 #'   review. *Physics of Life Reviews*, 12, 1-21.
 #'   \doi{10.1016/j.plrev.2014.11.001}
+#'
+#'   Hofbauer, J. and Sigmund, K. (1998). *Evolutionary Games and
+#'   Population Dynamics*. Cambridge University Press.
+#'   \doi{10.1017/CBO9781139173179}
+#'
+#'   Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
+#'   crime as system-immanent collective behavior. *PLoS ONE*, 8(10),
+#'   e76063. \doi{10.1371/journal.pone.0076063}
 #' @examples
 #' g <- inspg(1, c(0.5, 0.3, 0.2), steps = 200)
 #' g$drift
@@ -115,10 +128,19 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 
 #' Phase diagram of the inspection game
 #'
-#' The inspection game of Helbing et al. (2010) with cooperators (C),
-#' criminals (P) and inspectors (O), against C, P, O: C earns (1, 0, 1),
-#' P earns (T, 0, T - 1) for the temptation `T`, O earns `1 - g` whatever
-#' it meets for the inspection cost `g`. Discrete replicator steps
+#' A well-mixed version of the inspection game of criminals, inspectors
+#' and ordinary people (Perc, Donnay and Helbing 2013), here with
+#' cooperators (C, the ordinary people), criminals (P) and inspectors
+#' (O): against C, P, O, C earns (1, 0, 1), P earns (T, 0, T - 1) for the
+#' temptation `T`, O earns `1 - g` whatever it meets for the inspection
+#' cost `g`. The criminals' payoffs are the source's with the fine as the
+#' unit (its relative temptation); the others are simplified: an ordinary
+#' person loses 1, not `T`, to a criminal, and an inspector gets no reward
+#' for meeting one. The source plays the game on a lattice, each player
+#' imitating a neighbour by the Fermi rule, and its phases (cycles of
+#' dominance, abrupt transitions) come from that spatial structure; the
+#' steps here have no space, so the phases they map are not the
+#' source's. Discrete replicator steps
 #' \eqn{x_k \leftarrow x_k + \eta\, x_k (f_k - \bar f)}{x_k <- x_k + rate
 #' x_k (f_k - fbar)}, \eqn{f_k} the payoff of strategy \eqn{k} against the
 #' current shares, \eqn{\bar f = \sum_k x_k f_k}{fbar = sum x_k f_k} and
@@ -138,10 +160,9 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #'   O (matrices, one row per temptation and one column per cost); `temp`
 #'   and `cost`.
 #' @references
-#'   Helbing, D., Szolnoki, A., Perc, M. and Szabo, G. (2010). Punish, but
-#'   not too hard: how costly punishment spreads in the spatial public goods
-#'   game. *New Journal of Physics*, 12, 083005.
-#'   \doi{10.1088/1367-2630/12/8/083005}
+#'   Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
+#'   crime as system-immanent collective behavior. *PLoS ONE*, 8(10),
+#'   e76063. \doi{10.1371/journal.pone.0076063}
 #' @examples
 #' ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
 #'              steps = 200)
