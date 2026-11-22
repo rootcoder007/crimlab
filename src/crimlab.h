@@ -4861,6 +4861,28 @@ int clab_ulcate(const double *x, int n, int p, const double *y, const double *d,
 int clab_gologt(const int *y, int n, int M, const double *x, int p, const int *par, int maxit, double *est,
                 double *cov, double *wd, double *st);
 
+/* clab_golfit: clab_gologt for the family fam: 0 the cumulative logit
+ * above (clab_gologt is clab_golfit with fam 0), 1 the adjacent-category
+ * logit, log(P(y = j + 1) / P(y = j)) = a_j + x b_j for j < M - 1, fitted
+ * on clab_acatll's likelihood with the covariance from its analytic
+ * Hessian. The arguments, the layout of est, cov, wd and st, and the
+ * return codes are those of clab_gologt. */
+int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, const int *par, int maxit,
+                double *est, double *cov, double *wd, double *st);
+
+/* clab_acatll: the log-likelihood of the adjacent-category logit
+ * (gologt(fam = "acat"), acatlg()) at the parameters u, laid out as
+ * clab_gologt's est (np = M - 1 intercepts a_j, then each covariate's
+ * slope, or its M - 1 slopes, by par), y (n) in 0 to M - 1 (M from 2), x
+ * (n x p, column-major). With eta_j = a_j + x b_j, S_0 = 0 and S_m =
+ * eta_0 + ... + eta_(m-1), P(y = m) = exp(S_m) / sum_l exp(S_l). Out: ll;
+ * g (np), its gradient, from d l / d eta_j = 1[y > j] - P(y > j), and h
+ * (np x np, column-major), its Hessian, from d2 l / d eta_j d eta_k =
+ * -(P(y > max(j, k)) - P(y > j) P(y > k)), each when not null. The
+ * likelihood is concave. CLAB_EARG for a y out of range. */
+int clab_acatll(const int *y, int n, int M, const double *x, int p, const int *par, const double *u, double *ll,
+                double *g, double *h);
+
 /* ------------------------------------------------------------------------
  * Experiments and trials: randomisation, permutation tests, power,
  * falsification and robustness, transporting trial effects (rnd.cpp and

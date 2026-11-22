@@ -70,6 +70,10 @@
   `log(expo)`: a count per population or per person-days with a random
   intercept per area, the model of Laniyonu and Goff (2021) fitted by
   maximum likelihood. Without it the fit is as before.
+* `gologt()` fits the adjacent-category logit with `fam = "acat"`, the
+  log odds of each level against the one below with slopes free by pair
+  unless named in `par`, beside the cumulative logit, still the default.
+  `gocoef()` and the print method show either.
 
 # crimlab 0.0.4
 

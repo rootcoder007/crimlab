@@ -46,6 +46,31 @@
 #' \eqn{c}, and `p` is two-sided from the normal; `aic` is
 #' \eqn{-2\ell + 2q}{-2 l + 2 q}, \eqn{q} the number of parameters.
 #'
+#' With `fam = "acat"` the model is the adjacent-category logit instead
+#' (Agresti 2010): each pair of neighbouring levels has its own
+#' log odds,
+#' \deqn{\log\frac{P(y = j + 1)}{P(y = j)} = \alpha_j + x^\top\beta_j,
+#' \quad j = 1, \dots, M - 1,}{log(P(y = j + 1) / P(y = j)) = a_j + x'b_j,
+#' j = 1, ..., M - 1,}
+#' so that, with \eqn{S_1 = 0}{S_1 = 0} and \eqn{S_m = \sum_{j < m}
+#' (\alpha_j + x^\top\beta_j)}{S_m = sum over j < m of (a_j + x'b_j)},
+#' \eqn{P(y = m) = e^{S_m} / \sum_l e^{S_l}}{P(y = m) = exp(S_m) / sum_l
+#' exp(S_l)}. Here \eqn{e^{\beta_{jk}}}{exp(b_jk)} is the odds ratio of
+#' level \eqn{j + 1} against level \eqn{j} per unit of covariate
+#' \eqn{k}, and \eqn{-\alpha_j}{-a_j} is the threshold \eqn{\tau_j}{tau_j}
+#' of the form \eqn{x^\top\beta_j - \tau_j}{x'b_j - tau_j}. The
+#' probabilities are positive for every \eqn{x}, so slopes that differ by
+#' threshold never cross, and the likelihood is concave; with every slope
+#' free the model is the baseline-category (multinomial) logit
+#' reparameterised, its coefficients of level \eqn{m} the sums of the
+#' \eqn{\alpha_j}{a_j} and \eqn{\beta_j}{b_j} below it. `par` holds a
+#' slope equal across the pairs, `wald` and `lr` test the same equality,
+#' and the covariance is the inverse of the analytic Hessian. The two
+#' families are different models: their coefficients are on different
+#' scales and are not to be compared with each other. Use `"acat"` when a
+#' study reports adjacent-category effects, as the figures of O'Connell and
+#' Laniyonu (2025) appear to, or when a free cumulative fit crosses.
+#'
 #' A slope that differs between cuts describes the data; it does not by
 #' itself show that a tool treats people unfairly, and a difference by
 #' group may reflect variables the model leaves out.
@@ -61,13 +86,16 @@
 #'   slope for every threshold).
 #' @param lev `NULL`, or the levels of the outcome from lowest to highest,
 #'   each present in the data; needed for text.
+#' @param fam `"cum"`, the cumulative logit, or `"acat"`, the
+#'   adjacent-category logit.
 #' @return An object of class `gologt`, a list: `coef`, one row per
 #'   parameter (`term`, `thr` the threshold, as `"low|med"`, or `"all"` for
 #'   a parallel slope; `est`, `se`, `z`, `p`, `lo`, `hi`); `wald`, one row
 #'   per covariate (`term`, `stat`, `df`, `p`; `NA` for a parallel one);
 #'   `lr`, the test against proportional odds (`stat`, `df`, `p`; `NA` when
 #'   every slope is parallel); `fit` (`loglik`, `aic`, `iter`, `conv`, 1
-#'   when converged); `vcov`; `lev`; and `n`.
+#'   when converged); `vcov`; `lev`; `n`; and, for `fam = "acat"` only,
+#'   `fam`, `"acat"` (the cumulative fit has no `fam`, as before).
 #'
 #'   Errors: fewer than three levels, or a level of `lev` absent; columns
 #'   missing or not numeric or logical; `par` not among `x`; `level` not
@@ -85,6 +113,9 @@
 #'   O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 #'   assessments in Canadian federal prison. *Race and Justice*, 15(3),
 #'   428-453. \doi{10.1177/21533687231153993}
+#'
+#'   Agresti, A. (2010). *Analysis of Ordinal Categorical Data*, 2nd ed.
+#'   Wiley. \doi{10.1002/9780470594001}
 #' @seealso [gocoef()] for the slopes by threshold.
 #' @examples
 #' set.seed(7)
@@ -97,10 +128,14 @@
 #'                  c("low", "med", "high"))
 #' r <- gologt(d, "risk", c("race", "age"), par = "age")
 #' r
+#' # the adjacent-category logit
+#' gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
+#' try(gologt(d, "risk", "race", fam = "probit"))
 #' @export
 gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
-                   maxit = 500) {
+                   maxit = 500, fam = c("cum", "acat")) {
   f <- "gologt"
+  fam <- .ckmarg("fam", f)
   dd <- .axdat(data, f)
   .axcols(dd, y, "y", f, n = 1L)
   .axcols(dd, x, "x", f)
@@ -116,21 +151,18 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
                   whole = TRUE)
   M <- length(lv)
   pv <- as.integer(x %in% par)
-  k <- .Call(C_clab_r_gologt, yc, M, xm, pv, min(maxit, 2147483647), level)
-  lb <- paste(lv[-M], lv[-1L], sep = "|")
-  term <- c(rep("(Intercept)", M - 1L),
-            unlist(lapply(seq_along(x), function(j) {
-              rep(x[j], if (pv[j] == 1L) 1L else M - 1L)
-            })))
-  thr <- c(lb, unlist(lapply(pv, function(v) if (v == 1L) "all" else lb)))
+  k <- .Call(C_clab_r_gologt, yc, M, xm, pv, min(maxit, 2147483647), level,
+             as.integer(fam == "acat"))
+  tt <- .goterm(x, pv, lv)
+  term <- tt$term
+  thr <- tt$thr
   cf <- k$coef
   nm <- paste(term, thr, sep = ":")
   v <- k$vcov
   dimnames(v) <- list(nm, nm)
   fit <- k$fit
   n <- length(yc)
-  structure(
-    list(coef = data.frame(term = term, thr = thr, est = cf[, 1L],
+  out <- list(coef = data.frame(term = term, thr = thr, est = cf[, 1L],
                            se = cf[, 2L], z = cf[, 3L], p = cf[, 4L],
                            lo = cf[, 5L], hi = cf[, 6L]),
          wald = data.frame(term = x, stat = k$wald[1L, ], df = k$wald[2L, ],
@@ -138,9 +170,9 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
          lr = c(stat = k$lr[1L], df = k$lr[2L], p = k$lr[3L]),
          fit = c(loglik = fit[1L], aic = -2 * fit[1L] + 2 * nrow(cf),
                  iter = fit[2L], conv = fit[3L]),
-         vcov = v, lev = as.character(lv), n = n),
-    class = "gologt"
-  )
+         vcov = v, lev = as.character(lv), n = n)
+  if (fam == "acat") out$fam <- "acat"
+  structure(out, class = "gologt")
 }
 
 #' @rdname gologt
@@ -148,14 +180,17 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' @export
 print.gologt <- function(x, ...) {
   f <- x[["fit"]]
-  cat("gologt: generalised ordered logit, ", x[["n"]], " rows, ",
+  ac <- identical(x[["fam"]], "acat")
+  cat("gologt: ", if (ac) "adjacent-category" else "generalised ordered",
+      " logit, ", x[["n"]], " rows, ",
       length(x[["lev"]]), " levels; log-likelihood ",
       format(signif(f[["loglik"]], 6)),
       if (f[["conv"]] != 1) " (not converged)", "\n", sep = "")
   print(x[["coef"]], row.names = FALSE)
   l <- x[["lr"]]
   if (!is.na(l[["stat"]])) {
-    cat("against proportional odds: LR ", format(signif(l[["stat"]], 4)),
+    cat(if (ac) "against parallel slopes" else "against proportional odds",
+        ": LR ", format(signif(l[["stat"]], 4)),
         " on ", l[["df"]], " df, p ", format(signif(l[["p"]], 3)), "\n",
         sep = "")
   }
@@ -168,7 +203,9 @@ print.gologt <- function(x, ...) {
 #' threshold of the outcome, one column per term, so that a covariate's
 #' slopes can be read across the cuts of the scale (a parallel covariate
 #' repeats its one slope), with their standard errors and, for the free
-#' covariates, the Wald test that the slopes are equal.
+#' covariates, the Wald test that the slopes are equal. For a fit with
+#' `fam = "acat"` the rows are the pairs of neighbouring levels and the
+#' slopes the log odds ratios of each level against the one below.
 #'
 #' @param object A result of [gologt()].
 #' @param v `NULL` for every term, or the names of terms: `"(Intercept)"`
@@ -243,6 +280,20 @@ gocoef <- function(object, v = NULL) {
     .ckstop(f, "column `%s` must have at least three levels", y)
   }
   lv
+}
+
+#' The term and threshold label of each parameter: the M - 1 intercepts,
+#' then each covariate's one slope (thr "all", when pv is 1) or M - 1.
+#' @noRd
+.goterm <- function(x, pv, lv) {
+  M <- length(lv)
+  lb <- paste(lv[-M], lv[-1L], sep = "|")
+  term <- c(rep("(Intercept)", M - 1L),
+            unlist(lapply(seq_along(x), function(j) {
+              rep(x[j], if (pv[j] == 1L) 1L else M - 1L)
+            })))
+  thr <- c(lb, unlist(lapply(pv, function(v) if (v == 1L) "all" else lb)))
+  list(term = term, thr = thr)
 }
 
 #' The parallel terms: NULL, or columns of x, each once.

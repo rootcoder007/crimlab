@@ -7,7 +7,10 @@
 // threshold or one for all (held parallel). Fitted by maximum likelihood
 // (quasi-Newton steps with the analytic gradient), with the covariance
 // from the Hessian and, for each covariate not held parallel, the Wald
-// test that its slopes are equal across the thresholds.
+// test that its slopes are equal across the thresholds. With fam 1 the
+// adjacent-category logit instead, log(P(y = j + 1) / P(y = j)) = a_j +
+// x b_j, whose likelihood, gradient and Hessian are clab_acatll(), the one
+// place that computes them (gologt(fam = "acat") and acatlg() call it).
 #include <cmath>
 #include <cstdint>
 #include <vector>
@@ -70,11 +73,108 @@ double nll(const double *u, double *g, void *ctx) {
   return std::isfinite(v) ? v : HUGE_VAL;
 }
 
+// The negative log-likelihood of the adjacent-category logit and its
+// gradient (clab_acatll); HUGE_VAL where it is not finite.
+double nlla(const double *u, double *g, void *ctx) {
+  const gm &m = *static_cast<const gm *>(ctx);
+  double ll = 0.0;
+  if (clab_acatll(m.y, m.n, m.M, m.x, m.p, m.par, u, &ll, g, nullptr) != CLAB_OK || !std::isfinite(ll)) {
+    return HUGE_VAL;
+  }
+  if (g != nullptr) {
+    for (int k = 0; k < m.off[m.p]; ++k) g[k] = -g[k];
+  }
+  return -ll;
+}
+
+// The covariance of the adjacent-category fit: the inverse of minus the
+// analytic Hessian (all NaN when it is not positive definite).
+int acov(const gm &m, const double *est, double *cov) {
+  const int np = m.off[m.p];
+  double ll = 0.0;
+  int rc = clab_acatll(m.y, m.n, m.M, m.x, m.p, m.par, est, &ll, nullptr, cov);
+  if (rc != CLAB_OK) return rc;
+  for (i64 q = 0; q < static_cast<i64>(np) * np; ++q) cov[q] = -cov[q];
+  if (qn::spdinv(cov, np) != 0) {
+    for (i64 q = 0; q < static_cast<i64>(np) * np; ++q) cov[q] = kutil::nan();
+  }
+  return CLAB_OK;
+}
+
 }  // namespace
 
+int clab_acatll(const int *y, int n, int M, const double *x, int p, const int *par, const double *u, double *ll,
+                double *g, double *h) CLAB_TRY {
+  if (n < 1 || M < 2 || p < 0) return CLAB_EARG;
+  const int J = M - 1;
+  // the parameter of each covariate's slope at threshold j: off[k] + (par[k] ? 0 : j)
+  std::vector<int> off(static_cast<std::size_t>(p) + 1);
+  off[0] = J;
+  for (int k = 0; k < p; ++k) off[static_cast<std::size_t>(k) + 1] = off[static_cast<std::size_t>(k)] + (par[k] ? 1 : J);
+  const int np = off[static_cast<std::size_t>(p)];
+  if (g != nullptr) {
+    for (int k = 0; k < np; ++k) g[k] = 0.0;
+  }
+  if (h != nullptr) {
+    for (i64 q = 0; q < static_cast<i64>(np) * np; ++q) h[q] = 0.0;
+  }
+  std::vector<double> S(static_cast<std::size_t>(M)), G(static_cast<std::size_t>(J));
+  kutil::ksum s;
+  for (int i = 0; i < n; ++i) {
+    if (y[i] < 0 || y[i] >= M) return CLAB_EARG;
+    // S_m = eta_0 + ... + eta_(m-1), the log of P(y = m) / P(y = 0)
+    S[0] = 0.0;
+    double mx = 0.0;
+    for (int j = 0; j < J; ++j) {
+      double e = u[j];
+      for (int k = 0; k < p; ++k) e += u[off[static_cast<std::size_t>(k)] + (par[k] ? 0 : j)] * x[static_cast<i64>(k) * n + i];
+      S[static_cast<std::size_t>(j) + 1] = S[static_cast<std::size_t>(j)] + e;
+      mx = std::fmax(mx, S[static_cast<std::size_t>(j) + 1]);
+    }
+    double z = 0.0;
+    for (int m = 0; m < M; ++m) z += std::exp(S[static_cast<std::size_t>(m)] - mx);
+    const double lz = mx + std::log(z);
+    s.add(S[static_cast<std::size_t>(y[i])] - lz);
+    if (g == nullptr && h == nullptr) continue;
+    // G_j = P(y > j), summed from the top
+    double up = 0.0;
+    for (int j = J - 1; j >= 0; --j) {
+      up += std::exp(S[static_cast<std::size_t>(j) + 1] - lz);
+      G[static_cast<std::size_t>(j)] = up;
+    }
+    for (int j = 0; j < J; ++j) {
+      // the parameters of eta_j and their coefficients: a_j, then x_ik
+      const double r = (y[i] > j ? 1.0 : 0.0) - G[static_cast<std::size_t>(j)];
+      for (int a = -1; a < p; ++a) {
+        const int ia = a < 0 ? j : off[static_cast<std::size_t>(a)] + (par[a] ? 0 : j);
+        const double xa = a < 0 ? 1.0 : x[static_cast<i64>(a) * n + i];
+        if (g != nullptr) g[ia] += r * xa;
+        if (h == nullptr) continue;
+        for (int l = 0; l < J; ++l) {
+          const double c = -(G[static_cast<std::size_t>(j > l ? j : l)] - G[static_cast<std::size_t>(j)] *
+                                                                            G[static_cast<std::size_t>(l)]);
+          for (int b = -1; b < p; ++b) {
+            const int ib = b < 0 ? l : off[static_cast<std::size_t>(b)] + (par[b] ? 0 : l);
+            const double xb = b < 0 ? 1.0 : x[static_cast<i64>(b) * n + i];
+            h[static_cast<i64>(ib) * np + ia] += c * xa * xb;
+          }
+        }
+      }
+    }
+  }
+  *ll = s.val();
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
 int clab_gologt(const int *y, int n, int M, const double *x, int p, const int *par, int maxit, double *est,
-                double *cov, double *wd, double *st) CLAB_TRY {
-  if (n < 2 || M < 3 || p < 0 || maxit < 1) return CLAB_EARG;
+                double *cov, double *wd, double *st) {
+  return clab_golfit(0, y, n, M, x, p, par, maxit, est, cov, wd, st);
+}
+
+int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, const int *par, int maxit,
+                double *est, double *cov, double *wd, double *st) CLAB_TRY {
+  if (n < 2 || M < 3 || p < 0 || maxit < 1 || fam < 0 || fam > 1) return CLAB_EARG;
   const int J = M - 1;
   std::vector<int> off(static_cast<std::size_t>(p) + 1), cnt(static_cast<std::size_t>(M), 0);
   off[0] = J;
@@ -94,22 +194,31 @@ int clab_gologt(const int *y, int n, int M, const double *x, int p, const int *p
   }
   const int np = off[static_cast<std::size_t>(p)];
   // start: the intercepts at the logits of the shares above each
-  // threshold, every slope 0
+  // threshold (adjacent categories: the log ratios of the shares of
+  // neighbouring levels, the fit without covariates), every slope 0
   for (int k = 0; k < np; ++k) est[k] = 0.0;
   double above = n;
   for (int j = 0; j < J; ++j) {
     above -= cnt[static_cast<std::size_t>(j)];
-    est[j] = std::log(above / (n - above));
+    est[j] = fam == 1 ? std::log(static_cast<double>(cnt[static_cast<std::size_t>(j) + 1]) /
+                                 cnt[static_cast<std::size_t>(j)])
+                      : std::log(above / (n - above));
   }
   gm m{y, x, n, M, p, off.data(), par};
   std::vector<double> w(static_cast<std::size_t>(np) * np + 5 * static_cast<std::size_t>(np));
   double fv = 0.0;
   int it = 0;
-  const int c = qn::min(np, est, nll, &m, maxit, 1e-8, &fv, &it, w.data(), static_cast<double>(n) * (p + 2));
+  const int c = qn::min(np, est, fam == 1 ? nlla : nll, &m, maxit, 1e-8, &fv, &it, w.data(),
+                        static_cast<double>(n) * (p + 2));
   if (kutil::stop(0.0)) return CLAB_EINTR;
   if (c < 0 || !std::isfinite(fv)) return CLAB_EDOM;
-  std::vector<double> hw(3 * static_cast<std::size_t>(np));
-  qn::hcov(np, est, nll, &m, cov, hw.data());
+  if (fam == 1) {
+    const int rc = acov(m, est, cov);
+    if (rc != CLAB_OK) return rc;
+  } else {
+    std::vector<double> hw(3 * static_cast<std::size_t>(np));
+    qn::hcov(np, est, nll, &m, cov, hw.data());
+  }
   // the Wald test that a covariate's J slopes are equal: the J - 1
   // differences from the first, D b, against D V D'
   const int q = J - 1;
