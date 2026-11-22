@@ -44,9 +44,11 @@
 #'   Inference* (2nd ed.). Cambridge: Cambridge University Press.
 #'   \doi{10.1017/CBO9780511803161}
 #'
-#'   Verma, T. and Pearl, J. (1991). Equivalence and synthesis of causal
+#'   Verma, T. and Pearl, J. (1990). Equivalence and synthesis of causal
 #'   models. *Proceedings of the Sixth Conference on Uncertainty in
-#'   Artificial Intelligence*, 255-268.
+#'   Artificial Intelligence*, 255-270. Reprinted in *Probabilistic and
+#'   Causal Inference: The Works of Judea Pearl* (2022), 221-236.
+#'   \doi{10.1145/3501714.3501732}
 #'
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
 #'   Boca Raton: Chapman and Hall/CRC.
