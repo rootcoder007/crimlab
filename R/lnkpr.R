@@ -15,10 +15,34 @@
 #' model then scores every pair, including those with an unsolved crime:
 #' `prob` is the estimated chance that the two are linked.
 #'
+#' For crimes \eqn{i} and \eqn{j} with behaviour sets \eqn{M_i} and
+#' \eqn{M_j}, the measures and the model are \deqn{d_{ij} = \|p_i - p_j\|,
+#' \quad \Delta_{ij} = |t_i - t_j|, \quad J_{ij} = \frac{|M_i \cap
+#' M_j|}{|M_i \cup M_j|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) =
+#' \beta_0 + \beta_1 d_{ij} + \beta_2 \Delta_{ij} + \beta_3 J_{ij},}{
+#' d_ij = |p_i - p_j|, dt_ij = |t_i - t_j|,
+#' J_ij = |M_i and M_j| / |M_i or M_j|,
+#' logit Pr(linked) = b0 + b1 d_ij + b2 dt_ij + b3 J_ij,}
+#' with \eqn{p_i} the place (Euclidean distance, in the units of `x`) and
+#' the model fitted as [lgtreg()] fits it (no \eqn{J} term without `mo`). Each
+#' AUC is the Mann-Whitney statistic \deqn{\mathrm{AUC} = \frac{R_1 - n_1
+#' (n_1 + 1) / 2}{n_1 n_0},}{AUC = (R_1 - n_1 (n_1 + 1) / 2) / (n_1 n_0),}
+#' with \eqn{n_1} and \eqn{n_0} the linked and unlinked pairs and
+#' \eqn{R_1} the sum of the linked pairs' midranks, ranking by
+#' \eqn{-d}, \eqn{-\Delta}{-dt}, \eqn{J} or the linear predictor (ties
+#' count one half).
+#'
 #' The probabilities are those of the pairs in the data: series with many
 #' crimes give many linked pairs, and the share linked among pairs depends
 #' on how many series there are. The AUC of the model is in-sample and so
-#' optimistic.
+#' optimistic. Pairs from the same series are not independent, so the
+#' standard errors of `coef` are too small. A high `prob` is a lead for an
+#' analyst to check, not evidence that one person committed both crimes.
+#'
+#' Errors: fewer than two crimes or more than 3000, places or times not
+#' finite, `series` or `mo` not one per crime, `mo` not 0/1, solved
+#' crimes without both linked and unlinked pairs, or with pairs the
+#' measures separate perfectly (no finite logistic fit).
 #'
 #' @inheritParams kdsurf
 #' @param t The time of each crime (days, say): finite numbers.
@@ -32,6 +56,7 @@
 #'   (`i`, `j`, their rows, `dist`, `dt`, `jac`, `linked`, `NA` when either
 #'   is unsolved, and `prob`); `dev`, the model's deviance; and `nmo`, the
 #'   number of behaviours.
+#' @seealso [lgtreg()], [lnroc()].
 #' @references Bennell, C. and Canter, D. V. (2002). Linking commercial
 #'   burglaries by modus operandi: tests using regression and ROC analysis.
 #'   *Science & Justice*, 42(3), 153-164.
