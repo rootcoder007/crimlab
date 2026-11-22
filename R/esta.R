@@ -672,6 +672,10 @@ aipwx <- function(
 #'   matching estimators for average treatment effects. *Econometrica*,
 #'   74(1), 235-267. \doi{10.1111/j.1468-0262.2006.00655.x}
 #'
+#'   Abadie, A. and Imbens, G. W. (2016). Matching on the estimated
+#'   propensity score. *Econometrica*, 84(2), 781-807.
+#'   \doi{10.3982/ECTA11293}
+#'
 #'   Austin, P. C. (2011). Optimal caliper widths for propensity-score
 #'   matching when estimating differences in means and differences in
 #'   proportions in observational studies. *Pharmaceutical Statistics*,
