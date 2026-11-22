@@ -177,6 +177,14 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #' the local statistics, which add up to `S0 I` with row-standardised
 #' weights.
 #'
+#' The expectation, variances and permutations treat `x` as raw values.
+#' Residuals of a regression are not: their null moments depend on the
+#' design, and they are not exchangeable over the units. On residuals,
+#' `i` is still Moran's I, but `e`, the variances, the z statistics and
+#' the p-values (`pperm` included) are approximate; [lmspd()] tests the
+#' residuals of a least-squares fit with the moments of regression
+#' residuals, and gives the Lagrange multiplier tests.
+#'
 #' @param x The values: finite numbers, one per unit; or a matrix or data
 #'   frame with one column per variable.
 #' @param w The weights: [spwt()]'s list, an spdep `listw` object, or an `n
@@ -199,8 +207,9 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #'
 #'   Laniyonu, A. (2018). Coffee shops and street stops: policing
 #'   practices in gentrifying neighborhoods. *Urban Affairs Review*,
-#'   54(5), 898-930. \doi{10.1177/1078087416689728} (uses Moran's I as
-#'   here, to establish that areal residuals are spatially dependent).
+#'   54(5), 898-930. \doi{10.1177/1078087416689728} (Moran's I and robust
+#'   Lagrange multiplier tests on the residuals of a least-squares fit of
+#'   stops by census tract, which lead to spatial Durbin models).
 #' @examples
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
