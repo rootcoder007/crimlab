@@ -14,9 +14,10 @@
 #' \eqn{d_s(i) > r}, \eqn{d_c(i) \le r}{d_c(i) <= r} and \eqn{d_s(i) >}
 #' `buf`, and excluded otherwise. A place within `r` of both a site and a
 #' comparison point is treated. Distances are straight lines in the plane
-#' of the coordinates. The assignment is a design, not a finding: whether
-#' the buffer is wide enough is a judgement about how far an effect can
-#' travel, and the counts in `n` show how many places each choice leaves.
+#' of the coordinates (projected to metres when `lonlat = TRUE`). The
+#' assignment is a design, not a finding: whether the buffer is wide
+#' enough is a judgement about how far an effect can travel, and the
+#' counts in `n` show how many places each choice leaves.
 #'
 #' Errors: `x`, `y`, `site` or `comp` not coordinates of the forms
 #' [cgstat()] accepts, or not finite; `r` not one number above 0; `buf`
