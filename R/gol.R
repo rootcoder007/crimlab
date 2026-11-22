@@ -8,10 +8,11 @@
 #' (Peterson and Harrell 1990; Williams 2006, the parameterisation of
 #' 'gologit2'); a covariate named in `par` keeps one slope for all the
 #' thresholds, as in the proportional-odds model, so that `par = x` is that
-#' model. A disparity between groups that sits at one cut of a banded
-#' score and not at the next is averaged away by a proportional-odds fit
-#' and shown by this one; banded actuarial risk scores, where differences
-#' by race are documented (O'Connell and Laniyonu 2025), are such a case.
+#' model. O'Connell and Laniyonu (2025) fit ordinal models whose effects
+#' vary by threshold to the banded risk scores of Canadian federal prisons
+#' and find the disadvantage of Black and Indigenous men in the offender
+#' security level larger at the low-to-medium cut than at the
+#' medium-to-high one, which a proportional-odds fit averages away.
 #'
 #' The parameters are estimated by maximum likelihood (quasi-Newton steps
 #' with the analytic gradient, in the compiled core), with standard errors
