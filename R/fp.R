@@ -236,10 +236,14 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #'
 #' \strong{Modelled} (\code{mthd = "model"}): the Green Algorithms formula
 #' (Lannelongue, Grealey and Inouye 2021),
-#' \deqn{E = t \,(P_{cpu}\, u + M\, P_{mem})\, PUE}
-#' with \eqn{t} the running time, \eqn{P_{cpu}} the CPU's thermal design
+#' \deqn{E = \frac{t}{1000} \,(P_{cpu}\, u + M\, P_{mem})\, PUE, \qquad CO_2
+#'   = E \cdot I,}{E = t (P_cpu u + M P_mem) PUE / 1000, CO2 = E I,}
+#' \eqn{E} in kWh, with \eqn{t} the running time in hours, \eqn{P_{cpu}} the
+#' CPU's thermal design
 #' power in watts, \eqn{u} its utilisation, \eqn{M} the memory in GB,
-#' \eqn{P_{mem} = 0.3725} W/GB and \eqn{PUE} the data-centre overhead. When
+#' \eqn{P_{mem} = 0.3725} W/GB, \eqn{PUE} the data-centre overhead and
+#' \eqn{I} the carbon intensity of the grid in gCO2e/kWh
+#' ([co2int()]). When
 #' the CPU's power is unknown (\code{cpupwrw = NULL}) the fallback is
 #' codecarbon's: 50\% of a constant 85 W, that is 42.5 W charged for the whole
 #' running time whatever the measured utilisation (the utilisation is still
@@ -361,14 +365,15 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #'   \code{note} (how the energy was taken, or why it was not counted). The
 #'   print method shows a short summary.
 #' @references Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green
-#'   Algorithms: quantifying the carbon footprint of computation. Advanced
-#'   Science 8(12), 2100707. \doi{10.1002/advs.202100707}
+#'   Algorithms: quantifying the carbon footprint of computation.
+#'   \emph{Advanced Science}, 8(12), 2100707. \doi{10.1002/advs.202100707}
 #'
 #'   Courty, B. et al. (2024). CodeCarbon: estimate and track carbon
 #'   emissions from machine learning computing. \doi{10.5281/zenodo.4658424}
 #'
 #'   Lacoste, A., Luccioni, A., Schmidt, V. and Dandres, T. (2019).
-#'   Quantifying the carbon emissions of machine learning. arXiv:1910.09700.
+#'   Quantifying the carbon emissions of machine learning. arXiv preprint.
+#'   \doi{10.48550/arXiv.1910.09700}
 #' @seealso \code{\link{co2int}}, \code{\link{raplok}}, \code{\link{fpeqv}}.
 #' @examples
 #' fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
@@ -519,8 +524,9 @@ print.co2fp <- function(x, ...) {
 #' the \code{co2eg} of \code{\link{co2fp}} easier to read in a report.
 #'
 #' @details
-#' The conversions are plain divisions: \eqn{\mathrm{km} = g / 175} and
-#' \eqn{\mathrm{tree\ months} = g / 917}. Both factors are averages and the
+#' The conversions are plain divisions: \eqn{km = g / 175}{km = g / 175}
+#' and \eqn{\mbox{tree-months} = g / 917}{tree-months = g / 917}, \eqn{g}
+#' the grams of CO2-equivalent. Both factors are averages and the
 #' comparisons are illustrations, not offsets: a tree-month is the carbon one
 #' mature tree takes up in a month, not a promise that planting one cancels
 #' the emission. Errors when \code{co2eg} is not a single finite, non-negative
@@ -535,8 +541,19 @@ print.co2fp <- function(x, ...) {
 #'   kilometres), \code{treemon} (numeric) and \code{sources} (named character
 #'   vector, \code{car} and \code{tree}, naming each factor's source).
 #' @references Green Algorithms data v3.1, context table: car factor from
-#'   Helmers et al. (2019) Atmospheric Environment and UK BEIS 2019 conversion
-#'   factors; tree sequestration from Bernal et al. (2018) via the same table.
+#'   Helmers et al. (2019) and the UK BEIS 2019 conversion factors; tree
+#'   sequestration from Bernal et al. (2018) via the same table.
+#'
+#'   Helmers, E., Leitao, J., Tietge, U. and Butler, T. (2019).
+#'   CO2-equivalent emissions from European passenger vehicles in the years
+#'   1995-2015 based on real-world use: assessing the climate benefit of
+#'   the European "diesel boom". \emph{Atmospheric Environment}, 198,
+#'   122-132. \doi{10.1016/j.atmosenv.2018.10.039}
+#'
+#'   Bernal, B., Murray, L. T. and Pearson, T. R. H. (2018). Global carbon
+#'   dioxide removal rates from forest landscape restoration activities.
+#'   \emph{Carbon Balance and Management}, 13, 22.
+#'   \doi{10.1186/s13021-018-0110-8}
 #' @seealso \code{\link{co2fp}}
 #' @examples
 #' fpeqv(1200)
