@@ -4,6 +4,128 @@
 # to ask: the files and their years are read from the publisher at every
 # call.
 
+#' Counts from the FBI's Crime Data Explorer
+#'
+#' Asks the interface (API) of the FBI's Crime Data Explorer for counts
+#' and rates of crime by month, of the nation, a state or an agency, and
+#' returns them as a tidy table. `what` is one of the interface's groups:
+#' `"summarized"` (offenses and clearances of the Summary Reporting
+#' System), `"arrest"`, `"hate"` (hate crime by bias), `"nibrs"` (offenses
+#' of the National Incident-Based Reporting System), `"shr"` (expanded
+#' homicide data), `"property"` (expanded property data, the supplement to
+#' Return A), `"pe"` (police employees, by year) and `"agency"` (the
+#' agencies of a state, with their ORI codes).
+#'
+#' The interface needs a key: a free one from api.data.gov
+#' (<https://api.data.gov/signup/>), given as `key` or, better, in the
+#' environment variable `FBI_API_KEY` (in `~/.Renviron`). The key is sent
+#' as the `X-Api-Key` header, never in the address; it is not printed,
+#' not kept, and not in any message or in the `source` attribute.
+#'
+#' The offense codes are those of the interface's documentation (its
+#' OpenAPI description on the Explorer's "API" page): for `"summarized"`
+#' `"V"` (violent crime), `"P"` (property crime), `"HOM"`, `"RPE"`,
+#' `"ROB"`, `"ASS"`, `"BUR"`, `"LAR"`, `"MVT"`, `"ARS"`; for `"arrest"`
+#' `"all"` or an arrest offense code (`"11"` murder and nonnegligent
+#' homicide, ...); for `"hate"` `"all"` or a bias code (`"12"` anti-Black
+#' or African American, ...); for `"nibrs"` a NIBRS offense code (`"13A"`
+#' aggravated assault, `"23H"` all other larceny, ...); for `"property"`
+#' an expanded property offense code. `"arrest"` and `"hate"` take
+#' `"all"` when `offense` is `NULL`. A code the interface does not know is
+#' refused by it (400).
+#'
+#' The answer is a set of series, each a value by month (`"01-2022"`) or
+#' by year: its rows are flattened to `table` (where the series sits in
+#' the answer, as `"offenses/rates"` or `"actuals"`), `series` (its name,
+#' as `"Vermont Offenses"`), `period`, `year`, `month` and `value`. Rates
+#' are per 100,000 people, as the answer's own headers say, and the
+#' answer carries the population covered by the reporting agencies
+#' (`"tooltips/Percent of Population Coverage"`, `"populations/..."`):
+#' a count of a state where agencies do not all report is a count of
+#' those that do (Maltz and Targonski 2002).
+#'
+#' Errors: `what` or `type` not one of the choices; `place` not a state
+#' abbreviation or an ORI, or not a state for `"agency"`; `offense` missing
+#' where it is needed, given where it is not used, or not a code; `from`
+#' or `to` not a year of four digits, or `from` after `to`; no key, or a
+#' key that is not letters, digits, - and _; the interface that refuses
+#' the key (403) or the request (400), cannot be reached or answers with
+#' something that is not JSON.
+#'
+#' @param what The group of the interface: `"summarized"` (the default),
+#'   `"arrest"`, `"hate"`, `"nibrs"`, `"shr"`, `"property"`, `"pe"` or
+#'   `"agency"`.
+#' @param place `NULL` (the nation), a state's postal abbreviation
+#'   (`"VT"`) or an agency's ORI (`"VT0090200"`, as `"agency"` lists).
+#' @param offense The offense (or bias) code, as above.
+#' @param from,to The first and last years (`to` is `from` by default);
+#'   not used for `"agency"`.
+#' @param type `"counts"` (the default) or `"totals"`, for the groups that
+#'   take it.
+#' @param key The api.data.gov key; `NULL` reads `FBI_API_KEY`.
+#' @param wait The seconds to wait for the answer.
+#' @return A data frame: for `"agency"` a row per agency with the fields
+#'   the interface gives (`ori`, `agency_name`, `agency_type_name`,
+#'   `counties`, `is_nibrs`, `nibrs_start_date`, `latitude`, `longitude`,
+#'   ...); otherwise `table`, `series`, `period`, `year`, `month` (`NA` for
+#'   a year) and `value`. The attribute `source` holds `url` (without the
+#'   key) and `fetched` (the time, UTC).
+#' @references
+#'   Federal Bureau of Investigation. *Crime Data Explorer*, and its API
+#'   documentation (the "API" page of the Explorer).
+#'   <https://cde.ucr.cjis.gov/>
+#'
+#'   api.data.gov. *API key usage*. <https://api.data.gov/docs/>
+#'
+#'   Maltz, M. D. and Targonski, J. (2002). A note on the use of
+#'   county-level UCR data. *Journal of Quantitative Criminology*, 18(3),
+#'   297-318. \doi{10.1023/A:1016060020848}
+#'
+#'   Kaplan, J. (2025). *Decoding FBI Crime Data: Uniform Crime Reporting
+#'   (UCR) Program Data: An Opinionated Guide to FBI Data*.
+#'   <https://ucrbook.com/>
+#' @seealso [fbiblk()] for the bulk files; [nibjn()] to join NIBRS tables;
+#'   [srcls()] for other publishers.
+#' @examples
+#' \dontrun{
+#' # needs the internet and a key in FBI_API_KEY
+#' v <- fbiget("summarized", "VT", "V", from = 2022)
+#' head(v)
+#' attr(v, "source")
+#' a <- fbiget("agency", "VT")
+#' fbiget("pe", "VT", from = 2020, to = 2022)
+#' }
+#' try(fbiget("nibrs", "VT", from = 2022))
+#' @export
+fbiget <- function(
+  what = c("summarized", "arrest", "hate", "nibrs", "shr", "property", "pe",
+           "agency"),
+  place = NULL,
+  offense = NULL,
+  from = NULL,
+  to = from,
+  type = c("counts", "totals"),
+  key = NULL,
+  wait = 60
+) {
+  fn <- "fbiget"
+  what <- .ckmarg("what", fn)
+  type <- .ckmarg("type", fn)
+  url <- .fbiurl(what, place, offense, from, to, type, fn)
+  key <- .fbikey(key, fn)
+  if (!is.numeric(wait) || length(wait) != 1L || !is.finite(wait) ||
+        wait <= 0) {
+    .ckstop(fn, "`wait` must be one positive number of seconds")
+  }
+  j <- .fbiapi(url, key, wait, fn)
+  out <- if (what == "agency") .fbiags(j) else .fbitidy(j)
+  attr(out, "source") <- c(
+    url = url,
+    fetched = format(Sys.time(), "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")
+  )
+  out
+}
+
 #' The FBI's bulk files of crime data
 #'
 #' Lists, and with `dir` downloads, the files of the FBI's Crime Data
@@ -534,4 +656,246 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
                                             100699, 102180))
     )
   )
+}
+
+#' The interface's address, without the key.
+#' @noRd
+.fbiapiurl <- "https://api.usa.gov/crime/fbi/cde"
+
+#' The address of a request of fbiget(), its arguments checked.
+#' @noRd
+.fbiurl <- function(what, place, offense, from, to, type, fn) {
+  pl <- .fbiplace(place, what, fn)
+  off <- .fbioff(offense, what, fn)
+  if (what == "agency") {
+    return(sprintf("%s/agency/byStateAbbr/%s", .fbiapiurl, pl[["st"]]))
+  }
+  y <- .fbiyears(from, to, fn)
+  if (what == "pe") {
+    p <- if (is.na(pl[["st"]])) "" else paste0("/", pl[["st"]])
+    if (!is.na(pl[["ori"]])) p <- paste0(p, "/", pl[["ori"]])
+    return(sprintf("%s/pe%s?from=%d&to=%d", .fbiapiurl, p, y[[1L]],
+                   y[[2L]]))
+  }
+  where <- if (!is.na(pl[["ori"]])) {
+    paste0("agency/", pl[["ori"]])
+  } else if (!is.na(pl[["st"]])) {
+    paste0("state/", pl[["st"]])
+  } else {
+    "national"
+  }
+  grp <- c(summarized = "summarized", arrest = "arrest", hate = "hate-crime",
+           nibrs = "nibrs", shr = "shr", property = "supplemental")[[what]]
+  q <- sprintf("from=01-%d&to=12-%d", y[[1L]], y[[2L]])
+  if (what != "summarized") q <- paste0("type=", type, "&", q)
+  path <- if (is.na(off)) where else paste0(where, "/", off)
+  sprintf("%s/%s/%s?%s", .fbiapiurl, grp, path, q)
+}
+
+#' place as a state (st) and an agency (ori), NA where not given; an ORI
+#' gives its state, its first two letters.
+#' @noRd
+.fbiplace <- function(place, what, fn) {
+  st <- NA_character_
+  ori <- NA_character_
+  if (!is.null(place)) {
+    ok <- is.character(place) && length(place) == 1L && !is.na(place)
+    if (ok && grepl("^[A-Za-z]{2}$", place)) {
+      st <- toupper(place)
+    } else if (ok && grepl("^[A-Za-z]{2}[A-Za-z0-9]{7}$", place)) {
+      ori <- toupper(place)
+      st <- substr(ori, 1L, 2L)
+    } else {
+      .ckstop(fn, paste(
+        "`place` must be a state abbreviation (\"VT\") or an agency's",
+        "ORI (\"VT0090200\"), or NULL"
+      ))
+    }
+  }
+  if (what == "agency" && (is.na(st) || !is.na(ori))) {
+    .ckstop(fn, "`place` must be a state for what = \"agency\"")
+  }
+  c(st = st, ori = ori)
+}
+
+#' The offense code of a request (NA where the group takes none).
+#' @noRd
+.fbioff <- function(offense, what, fn) {
+  if (what %in% c("shr", "pe", "agency")) {
+    if (!is.null(offense)) {
+      .ckstop(fn, "`offense` is not used for what = \"%s\"", what)
+    }
+    return(NA_character_)
+  }
+  if (is.null(offense)) {
+    if (what %in% c("arrest", "hate")) {
+      return("all")
+    }
+    .ckstop(fn, "`offense` is needed for what = \"%s\"", what)
+  }
+  if (!is.character(offense) || length(offense) != 1L || is.na(offense) ||
+        !grepl("^([A-Za-z0-9*]{1,4}|all)$", offense)) {
+    .ckstop(fn, "`offense` must be one code of the interface, such as \"V\"")
+  }
+  offense
+}
+
+#' The first and last years, four digits each, from <= to.
+#' @noRd
+.fbiyears <- function(from, to, fn) {
+  if (is.null(from)) {
+    .ckstop(fn, "`from` is needed: the first year")
+  }
+  from <- .cknum(from, "from", fn, min = 1000, max = 9999, whole = TRUE)
+  to <- .cknum(to, "to", fn, min = 1000, max = 9999, whole = TRUE)
+  if (from > to) {
+    .ckstop(fn, "`from` must not be after `to`")
+  }
+  as.integer(c(from, to))
+}
+
+#' The key: key, or the environment variable FBI_API_KEY; letters,
+#' digits, - and _ only (it goes in a header), never echoed.
+#' @noRd
+.fbikey <- function(key, fn) {
+  if (is.null(key)) {
+    key <- Sys.getenv("FBI_API_KEY", "")
+  }
+  if (!is.character(key) || length(key) != 1L || is.na(key) || !nzchar(key)) {
+    .ckstop(fn, paste(
+      "no key: set the environment variable FBI_API_KEY, or give `key`",
+      "(a free key from https://api.data.gov/signup/)"
+    ))
+  }
+  if (!grepl("^[A-Za-z0-9_-]+$", key)) {
+    .ckstop(fn, "`key` must be letters, digits, - and _ only")
+  }
+  key
+}
+
+#' text with every occurrence of the key replaced by <key>.
+#' @noRd
+.fbimask <- function(text, key) gsub(key, "<key>", text, fixed = TRUE)
+
+#' url downloaded to dest with the key in the X-Api-Key header (the
+#' download itself, apart so that a test can stand in for it).
+#' @noRd
+.fbidl <- function(url, dest, key, wait) {
+  to <- suppressWarnings(as.numeric(getOption("timeout", 60))[1L])
+  old <- options(timeout = max(wait, to, na.rm = TRUE))
+  on.exit(options(old), add = TRUE)
+  h <- c(
+    "User-Agent" = paste0("crimlab/", utils::packageVersion("crimlab"),
+                          " (+https://crimlab.dev)"),
+    "X-Api-Key" = key
+  )
+  utils::download.file(url, dest, mode = "wb", quiet = TRUE, headers = h)
+}
+
+#' The JSON the interface answers at url, as lists; every failure refuses
+#' in fn's name with the key masked.
+#' @noRd
+.fbiapi <- function(url, key, wait, fn) {
+  tmp <- tempfile("clfbi")
+  on.exit(unlink(tmp), add = TRUE)
+  rc <- tryCatch(
+    .fbidl(url, tmp, key, wait),
+    error = function(e) e,
+    warning = function(w) w
+  )
+  if (inherits(rc, "condition") || !identical(as.integer(rc), 0L)) {
+    m <- if (inherits(rc, "condition")) .fbimask(conditionMessage(rc), key)
+    .ckstop(fn, "%s", .fbiwhy(if (is.null(m)) "" else m, url, wait))
+  }
+  tryCatch(
+    .odjson(readBin(tmp, "raw", file.size(tmp))),
+    error = function(e) {
+      .ckstop(fn, "api.usa.gov answered with something that is not JSON")
+    }
+  )
+}
+
+#' A failed request in words: the key refused (403), the request refused
+#' (400), else as .odwhy() says it.
+#' @noRd
+.fbiwhy <- function(m, url, wait) {
+  if (grepl("status was '403|Forbidden", m)) {
+    return(paste(
+      "api.usa.gov refused the key (403): check FBI_API_KEY, or ask for",
+      "a key at https://api.data.gov/signup/"
+    ))
+  }
+  if (grepl("status was '400|Bad Request", m)) {
+    return(sprintf(paste(
+      "api.usa.gov refused the request (400): an offense, place or year",
+      "it does not serve, at %s"
+    ), url))
+  }
+  .odwhy(m, url, "the data", wait)
+}
+
+#' The series of an answer as rows: where each sits, its name, the period
+#' (and its year and month) and the value. Text leaves (headers, dates of
+#' refresh) are left out.
+#' @noRd
+.fbitidy <- function(j) {
+  r <- .fbiwalk(j, character(0))
+  out <- if (length(r)) {
+    do.call(rbind, r)
+  } else {
+    data.frame(table = character(0), series = character(0),
+               period = character(0), value = numeric(0))
+  }
+  p <- out[["period"]]
+  mm <- grepl("^[0-9]{2}-[0-9]{4}$", p)
+  out[["year"]] <- suppressWarnings(as.integer(ifelse(mm, substr(p, 4L, 7L),
+                                                      p)))
+  out[["month"]] <- ifelse(mm, as.integer(substr(p, 1L, 2L)), NA_integer_)
+  rownames(out) <- NULL
+  out[c("table", "series", "period", "year", "month", "value")]
+}
+
+#' The leaves of x under path: a named list of numbers (or nulls) is a
+#' series; a named list of lists is walked into.
+#' @noRd
+.fbiwalk <- function(x, path) {
+  if (!is.list(x) || is.null(names(x)) || !length(x)) {
+    return(list())
+  }
+  num <- vapply(x, function(v) is.null(v) || (is.numeric(v) &&
+                                                length(v) == 1L), NA)
+  if (all(num) && length(path)) {
+    v <- vapply(x, function(z) if (is.null(z)) NA_real_ else z, 0)
+    return(list(data.frame(
+      table = paste(path[-length(path)], collapse = "/"),
+      series = path[[length(path)]],
+      period = names(x),
+      value = unname(v)
+    )))
+  }
+  unlist(lapply(names(x), function(k) .fbiwalk(x[[k]], c(path, k))),
+         recursive = FALSE)
+}
+
+#' The agencies of an answer of agency/byStateAbbr: a row per agency, a
+#' column per field (numbers, TRUE or FALSE, or text).
+#' @noRd
+.fbiags <- function(j) {
+  a <- Filter(is.list, unlist(unname(Filter(is.list, j)), recursive = FALSE))
+  f <- unique(unlist(lapply(a, names)))
+  cols <- lapply(f, function(k) {
+    v <- lapply(a, function(x) x[[k]])
+    one <- vapply(v, function(z) length(z) == 1L, NA)
+    v[!one] <- list(NA)
+    if (all(vapply(v, function(z) is.numeric(z) || is.na(z), NA))) {
+      as.numeric(unlist(v))
+    } else if (all(vapply(v, function(z) is.logical(z), NA))) {
+      as.logical(unlist(v))
+    } else {
+      vapply(v, function(z) if (is.na(z)) NA_character_ else .srchr(z), "")
+    }
+  })
+  out <- as.data.frame(stats::setNames(cols, f), stringsAsFactors = FALSE)
+  if (!length(f)) out <- data.frame(ori = character(0))
+  out
 }
