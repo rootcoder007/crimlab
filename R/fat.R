@@ -116,7 +116,10 @@ nigtst <- function(x, lo = 10, top = 10) {
   lab <- c("close", "acceptable", "marginal", "nonconformity")
   conf[["conf"]] <- vapply(
     seq_len(3L),
-    function(i) lab[[1L + sum(conf[["mad"]][[i]] >= cut[[i]])]],
+    function(i) {
+      m <- conf[["mad"]][[i]]
+      if (is.na(m)) NA_character_ else lab[[1L + sum(m >= cut[[i]])]]
+    },
     ""
   )
   c(
