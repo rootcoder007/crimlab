@@ -59,10 +59,13 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' gives the mean and mean squared step and the mean cosine and sine of
 #' the turns; the expected squared displacement after `k` moves is
 #' Kareiva and Shigesada's for symmetric turning (mean sine 0),
-#' `k E l^2 + 2 (E l)^2 c / (1 -` `c) (k - (1 - c^k) / (1 - c))`, next to the
-#' observed
-#' mean over every start. The walk is then continued `nsim` times for `h`
-#' steps from the last location and heading, each turn and step drawn
+#' \deqn{E(R_k^2) = k\, E(l^2) + 2 (E l)^2 \frac{c}{1 - c} \Big(k - \frac{1 -
+#'   c^k}{1 - c}\Big),}{E(R_k^2) = k E(l^2) + 2 (E l)^2 c / (1 - c) (k - (1
+#'   - c^k) / (1 - c)),}
+#' with \eqn{l} the step length and \eqn{c} the mean cosine of the turns
+#' (the limit as \eqn{c \to 1}{c -> 1} for straight walks), next to the
+#' observed mean over every start. The walk is then continued `nsim` times for
+#' `h` steps from the last location and heading, each turn and step drawn
 #' independently and uniformly from the observed ones (an empirical
 #' correlated random walk), and the simulated positions summarise where
 #' the next events may fall. It describes movement; it does not identify
@@ -105,14 +108,24 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #' incidents dense only because people are dense there are not called a
 #' cluster. In [nnhclu()] the threshold is the mean nearest-neighbour
 #' distance under complete spatial randomness plus `z` standard errors,
-#' `0.5 sqrt(A / n) + z sqrt((4` `- pi) A / (4 pi)) / n`, which is
-#' `f / sqrt(lambda)` with `lambda = n / A` and
-#' `f = 0.5 + z sqrt((4 - pi) /` `(4 pi n))`. Here the uniform intensity is
-#' replaced by the intensity the `n` incidents would have if they followed
-#' the baseline: `lambda_i = n b(p_i) / B`, where `b` is the normal-kernel
-#' density (bandwidth `h`) of the baseline units with sizes `bw` and `B` is
-#' their total, and two incidents `i` and `j` are linked when
-#' `|p_i - p_j| < f /` `sqrt((lambda_i + lambda_j) /` `2)`. Taking the mean of
+#' \eqn{0.5 \sqrt{A / n} + z \sqrt{(4 - \pi) A / (4 \pi)} / n}{0.5 sqrt(A /
+#' n) + z sqrt((4 - pi) A / (4 pi)) / n}, which is \eqn{f /
+#' \sqrt\lambda}{f / sqrt(lambda)} with \eqn{\lambda = n / A}{lambda = n /
+#' A} and \eqn{f = 0.5 + z \sqrt{(4 - \pi) / (4 \pi n)}}{f = 0.5 + z sqrt((4
+#' - pi) / (4 pi n))}. Here the uniform intensity is replaced by the
+#' intensity the \eqn{n} incidents would have if they followed the
+#' baseline:
+#' \deqn{\lambda_i = \frac{n\, b(p_i)}{B}, \qquad b(p) = \sum_q
+#'   \frac{s_q}{2 \pi h^2} \exp\Big(-\frac{\|p - q\|^2}{2 h^2}\Big),}{lambda_i
+#'   = n b(p_i) / B, b(p) = sum_q s_q exp(-|p - q|^2 / (2 h^2)) / (2 pi
+#'   h^2),}
+#' the normal-kernel density of the baseline units \eqn{q} with sizes
+#' \eqn{s_q} (`bw`) and total \eqn{B}, and two incidents \eqn{i} and
+#' \eqn{j} are linked when
+#' \deqn{\|p_i - p_j\| < \frac{f}{\sqrt{(\lambda_i + \lambda_j) / 2}}}{|p_i
+#'   - p_j| < f / sqrt((lambda_i + lambda_j) / 2)}
+#' (always, when both intensities are 0: far from every baseline unit
+#' any pair counts as close). Taking the mean of
 #' the two intensities is this function's reading of "the threshold at the
 #' pair's baseline density" (the published description does not say how
 #' the two ends combine); a uniform baseline gives back [nnhclu()]'s
