@@ -421,10 +421,10 @@ ssdup <- function(data, same, diff = NULL) {
   if (length(intersect(same, diff))) {
     .ckstop(fn, "a column cannot be in both `same` and `diff`")
   }
-  d <- data
   rn <- ".row"
-  while (rn %in% names(d)) rn <- paste0(rn, "_")
-  d[[rn]] <- seq_len(nrow(d))
+  while (rn %in% names(data)) rn <- paste0(rn, "_")
+  # cbind() keeps the names of data as they are, twins included
+  d <- cbind(data, stats::setNames(data.frame(seq_len(nrow(data))), rn))
   a <- .clas(fn, duprows(d, c(same, diff), quiet = TRUE))[[rn]]
   b <- integer(0)
   if (!is.null(diff)) {
@@ -578,6 +578,10 @@ ssdup <- function(data, same, diff = NULL) {
 #' @noRd
 .fatgrp <- function(data, rows, cols, type) {
   rows <- sort(rows)
+  k <- .fatkey(data, rows, cols)
+  # duprows() joins the values with a carriage return: a label holding
+  # one can pair rows that differ, which their own keys part again
+  rows <- rows[k %in% k[duplicated(k)]]
   k <- .fatkey(data, rows, cols)
   g <- match(k, unique(k))
   o <- order(g, rows)
