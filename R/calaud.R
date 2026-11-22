@@ -28,12 +28,32 @@
 #' the areas, `nperm` times; `between` tests all groups at once by the
 #' between-group sum of squares of the gaps (the gaps sum to 0).
 #'
+#' With \eqn{R_j} and \eqn{Q_j} the risk and outcome ranks of area
+#' \eqn{j} of \eqn{m}, the gap is \eqn{g_j = Q_j - R_j}, Spearman's
+#' statistic \eqn{S = \sum_j (R_j - Q_j)^2}, \eqn{\rho} the Pearson
+#' correlation of the ranks (equal to \eqn{1 - 6 S / (m^3 - m)} without
+#' ties) and \eqn{t = \rho \sqrt{(m - 2) / (1 - \rho^2)}}{t = rho sqrt((m
+#' - 2) / (1 - rho^2))} on \eqn{m - 2} degrees of freedom. With \eqn{m_h}
+#' the areas of group \eqn{h} and \eqn{\bar g_h}{gbar_h} their mean gap,
+#' `between` is \eqn{SS = \sum_h m_h \bar g_h^2}{SS = sum_h m_h
+#' gbar_h^2}. A group's `p` is \eqn{(1 + G) / (1 + B)}, \eqn{B} = `nperm`
+#' and \eqn{G} the permutations whose group sum of gaps is at least the
+#' observed one in absolute value; `between`'s `p` is the same with
+#' \eqn{SS}.
+#'
 #' The audit compares the algorithm with the records, not with crime: a
 #' recorded outcome follows where the police looked as well as what
 #' happened, so a group's areas can look over-predicted because their
 #' incidents were recorded less, or under-predicted because they were
 #' recorded more (see [fairsim()]). A gap says the two orders disagree for
 #' that group's areas; it does not say which order is right or why.
+#'
+#' Errors: neither a data frame of the columns nor `risk`, `outcome` and
+#' `group`; a data frame without the four columns; no record; arguments
+#' of different lengths, or `risk` or `outcome` not finite; fewer than
+#' three areas; `population` not positive, not one value within an area,
+#' not one per record or per area, naming an area twice or missing one;
+#' `nperm` not a whole number from 0; `seed` out of range.
 #'
 #' @param area The area of each record: labels; or a data frame with
 #'   columns `area`, `risk`, `outcome`, `group` and optionally
@@ -62,12 +82,16 @@
 #'
 #'   Best, D. J. and Roberts, D. E. (1975). Algorithm AS 89: the upper tail
 #'   probabilities of Spearman's rho. *Journal of the Royal Statistical
-#'   Society, Series C*, 24(3), 377-379. \doi{10.2307/2347111}
+#'   Society, Series C (Applied Statistics)*, 24(3), 377-379.
+#'   \doi{10.2307/2347111}
 #'
 #'   Lacherade, P., Szabo, B., Krikava, J. and Aeby, M. (2021).
 #'   Predictive policing in the City of Chicago. Group project, Decoding
 #'   Biases in AI, Sciences Po.
 #'   <https://github.com/marquito95/Predictive-policing-Chicago>
+#' @seealso [scrdsp()] for the spread of the scores themselves,
+#'   [fairsim()] for recorded outcomes that follow enforcement, and
+#'   [stats::cor.test()].
 #' @examples
 #' set.seed(3)
 #' d <- fairsim(4000, nareas = 24, bias = 0.5, seed = 1)
@@ -98,6 +122,22 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #' needs two or more cases and some spread in every group, and is `NaN`
 #' otherwise.
 #'
+#' With \eqn{k} groups, \eqn{n_h} cases, means \eqn{\bar x_h}{xbar_h} and
+#' variances \eqn{s_h^2} in group \eqn{h}, \eqn{n} cases in all and the
+#' pooled variance \eqn{s_p^2 = \sum_h (n_h - 1) s_h^2 / (n - k)}{s_p^2 =
+#' sum_h (n_h - 1) s_h^2 / (n - k)}, a gap to the reference \eqn{r} has
+#' interval \eqn{\bar x_h - \bar x_r \pm t_{n - k}\, s_p \sqrt{1/n_h +
+#' 1/n_r}}{xbar_h - xbar_r +- t_(n - k) s_p sqrt(1/n_h + 1/n_r)}. Welch's
+#' statistic, with \eqn{w_h = n_h / s_h^2}, \eqn{W = \sum_h w_h}{W = sum_h
+#' w_h}, \eqn{\tilde x = \sum_h w_h \bar x_h / W}{xtilde = sum_h w_h
+#' xbar_h / W} and \eqn{\Lambda = \sum_h (1 - w_h / W)^2 / (n_h - 1)}{
+#' Lambda = sum_h (1 - w_h / W)^2 / (n_h - 1)}, is
+#' \deqn{F_W = \frac{\sum_h w_h (\bar x_h - \tilde x)^2 / (k - 1)}{1 + 2
+#'   (k - 2) \Lambda / (k^2 - 1)}}{F_W = [sum_h w_h (xbar_h - xtilde)^2 /
+#'   (k - 1)] / [1 + 2 (k - 2) Lambda / (k^2 - 1)]}
+#' on \eqn{k - 1} and \eqn{(k^2 - 1) / (3 \Lambda)}{(k^2 - 1) / (3
+#' Lambda)} degrees of freedom, as [stats::oneway.test()] gives it.
+#'
 #' A gap in mean scores is not by itself a sign of bias: a score built to
 #' predict an outcome differs between groups whose rates of that outcome
 #' differ. Read it with [calaud()], which compares the scores with what was
@@ -115,6 +155,7 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #'   (`NaN` for the reference); `anova` and `welch`, named vectors `f`,
 #'   `df1`, `df2` and `p`; `spread` (the largest mean minus the smallest);
 #'   `ref`.
+#' @seealso [calaud()], [fair()], [stats::oneway.test()].
 #' @references Welch, B. L. (1951). On the comparison of several mean
 #'   values: an alternative approach. *Biometrika*, 38(3-4), 330-336.
 #'   \doi{10.1093/biomet/38.3-4.330}
