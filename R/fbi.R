@@ -75,7 +75,8 @@
 #'   documentation (the "API" page of the Explorer).
 #'   <https://cde.ucr.cjis.gov/>
 #'
-#'   api.data.gov. *API key usage*. <https://api.data.gov/docs/>
+#'   api.data.gov. *Developer Manual*.
+#'   <https://api.data.gov/docs/developer-manual/>
 #'
 #'   Maltz, M. D. and Targonski, J. (2002). A note on the use of
 #'   county-level UCR data. *Journal of Quantitative Criminology*, 18(3),
