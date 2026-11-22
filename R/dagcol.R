@@ -17,6 +17,18 @@
 #'   refuses a graph with a cycle (Kahn's algorithm), a self-loop
 #'   included.
 #'
+#'   In symbols, \eqn{(a, c, b)} with \eqn{a \ne b} is a collider when
+#'   \eqn{a \to c}{a -> c} and \eqn{b \to c}{b -> c} are edges; it is
+#'   shielded when \eqn{a \to b}{a -> b} or \eqn{b \to a}{b -> a} is an
+#'   edge too. Each unordered pair of causes is listed once.
+#'
+#'   The list is a property of the graph given, which is an assumption
+#'   about causes; the data do not check it.
+#'
+#'   Errors: `from` and `to` not labels of one length with at least one
+#'   edge, or with missing values; a cycle or a self-loop; `triple` not
+#'   three labels of nodes of the graph.
+#'
 #' @param from,to The labels of the cause and the effect of each edge:
 #'   vectors of the same length (at least one edge) with no missing values.
 #' @param triple `NULL` or three labels of nodes, `a`, `c` and `b`: whether
@@ -29,7 +41,7 @@
 #'   repeats are merged; and `query`, `NULL` or for `triple` the logical
 #'   values `collider` and `shielded`.
 #' @references Pearl, J. (2009). *Causality: Models, Reasoning, and
-#'   Inference* (2nd ed.). Cambridge University Press.
+#'   Inference* (2nd ed.). Cambridge: Cambridge University Press.
 #'   \doi{10.1017/CBO9780511803161}
 #'
 #'   Verma, T. and Pearl, J. (1991). Equivalence and synthesis of causal
@@ -37,8 +49,9 @@
 #'   Artificial Intelligence*, 255-268.
 #'
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
-#'   Chapman and Hall/CRC.
+#'   Boca Raton: Chapman and Hall/CRC.
 #'   <https://miguelhernan.org/whatifbook>
+#' @seealso [colarr()] for the bias of conditioning on a collider.
 #' @examples
 #' # offending and mental illness both raise the chance of arrest; a study
 #' # of arrestees conditions on the collider "arrest"
