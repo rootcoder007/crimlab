@@ -118,7 +118,7 @@ rshl(d, gam = c(1, 1.5, 2))
 
 ## Colliders of a directed acyclic graph
 
-`dagcol()`: `dagcol()` lists the colliders of a causal graph: every pair of causes `a -> c <- b` of a common effect `c`. Conditioning on a collider (or on a consequence of it), as a study of arrestees or of convicted people does, opens a path between its causes and makes them associated when they are not (Hernan and Robins 2020, ch. 8; see `colarr()`). A collider whose causes are not adjacent is unshielded, a v-structure: the v-structures and the skeleton of a graph are what the data can tell apart (Verma and Pearl 1991).
+`dagcol()`: `dagcol()` lists the colliders of a causal graph: every pair of causes `a -> c <- b` of a common effect `c`. Conditioning on a collider (or on a consequence of it), as a study of arrestees or of convicted people does, opens a path between its causes and makes them associated when they are not (Hernan and Robins 2020, ch. 8; see `colarr()`). A collider whose causes are not adjacent is unshielded, a v-structure: the v-structures and the skeleton of a graph are what the data can tell apart (Verma and Pearl 1990).
 
 ```{r dagcol}
 # offending and mental illness both raise the chance of arrest; a study
