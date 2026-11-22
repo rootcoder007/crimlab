@@ -555,10 +555,12 @@
   Durbin-Watson statistic, leverage, studentised residuals and Cook's
   distance) and the expected count, or a new month's, at given weather.
 
-* Preset `laniyonu-gent-cnt`: the tract layout of Laniyonu (2018), stops
-  on the three-level gentrification factor (the `gent` recipe) with the
-  population as the offset and the crime and 311 controls, for
-  `cntreg()`.
+* Preset `laniyonu-gent-cnt`: a count-model adaptation of the tract
+  design of Laniyonu (2018), whose own models are spatial Durbin models
+  of the logged stops per resident: stops on the three-level
+  gentrification factor (the `gent` recipe, eligible tracts that did not
+  gentrify the reference) with the population as the offset and the crime
+  and 311 controls, for `cntreg()`.
 
 * New: `dagcol()`, the colliders of a directed acyclic graph given by its
   edges, shielded or not (v-structures), and whether a given triple is
