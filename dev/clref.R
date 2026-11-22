@@ -2864,6 +2864,26 @@ ok("svyqual", cv = 20, n = 30, d = 60, dmin = 100)
 bad("svyqual", cv = -1, n = 10)
 bad("svyqual", cv = 10, n = 10, cvlo = 40)
 bad("svyqual", cv = c(1, 2), n = c(1, 2, 3))
+# scores of financial statements (R/fac.R)
+ok("altz", wc = c(120, 40), re = c(300, 180), ebit = c(90, -15), eq = c(800, 150), ta = c(1000, 950),
+  tl = c(400, 700), sales = c(1100, 900))
+ok("altz", wc = c(120, 40), re = c(300, 180), ebit = c(90, -15), eq = c(800, 150), ta = c(1000, 950),
+  tl = c(400, 700), sales = c(1100, 900), model = "private")
+ok("altz", wc = 120, re = 300, ebit = 90, eq = 600, ta = 1000, tl = 400, model = "nonmfg")
+ok("altz", wc = c(120, NA, 5, 7), re = 300, ebit = 90, eq = 600, ta = c(1000, 1000, 0, 500), tl = c(400, 400, 400, -1),
+  sales = 10)
+bad("altz", wc = 120, re = 300, ebit = 90, eq = 600, ta = 1000, tl = 400)
+bad("altz", wc = c(1, 2), re = c(1, 2, 3), ebit = 90, eq = 600, ta = 1000, tl = 400, sales = 1)
+bad("altz", wc = "a", re = 300, ebit = 90, eq = 600, ta = 1000, tl = 400, sales = 1)
+bad("altz", wc = 120, re = 300, ebit = 90, eq = 600, ta = 1000, tl = 400, sales = 1, model = "bank")
+ok("benm", rec = c(100, 130, 210), sales = c(1000, 1150, 1500), cogs = c(600, 700, 980), ca = c(400, 450, 620),
+  ppe = c(300, 320, 330), ta = c(900, 1000, 1300), dep = c(30, 31, 28), sga = c(150, 170, 200),
+  debt = c(350, 400, 600), ni = c(80, 95, 160), cfo = c(85, 80, 40))
+ok("benm", rec = c(100, 130, 210), sales = c(1000, 0, 1500), cogs = c(600, 700, 980), ca = c(400, 450, 620),
+  ppe = c(300, 320, 330), ta = c(900, 1000, 1300), dep = c(30, NA, 28), sga = c(150, 170, 200),
+  debt = c(350, 400, 600), ni = c(80, 95, 160), cfo = c(85, 80, 40), cut = -2.22)
+bad("benm", rec = 1, sales = 1, cogs = 1, ca = 1, ppe = 1, ta = 1, dep = 1, sga = 1, debt = 1, ni = 1, cfo = 1)
+bad("benm", rec = c(1, 2), sales = 1, cogs = 1, ca = 1, ppe = 1, ta = 1, dep = 1, sga = 1, debt = 1, ni = 1, cfo = 1)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

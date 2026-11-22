@@ -8928,3 +8928,37 @@ def svyqual(cv: Any, n: Any, d: Any = None, cvlo: Any = 16.6, cvhi: Any = 33.3, 
     ['acceptable', 'marginal', 'unacceptable']
     """
     return jcall("svyqual", cv=cv, n=n, d=d, cvlo=cvlo, cvhi=cvhi, nmin=nmin, dmin=dmin)
+
+
+def altz(wc: Any, re: Any, ebit: Any, eq: Any, ta: Any, tl: Any, sales: Any = None,
+         model: Any = "public") -> Any:
+    """Altman Z-score of financial distress.
+
+    The arguments and the result are those of R's ``altz()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = altz(wc=120, re=300, ebit=90, eq=600, ta=1000, tl=400, model="nonmfg")
+    >>> round(r["z"], 3), r["zone"]
+    (3.945, 'safe')
+    """
+    return jcall("altz", wc=wc, re=re, ebit=ebit, eq=eq, ta=ta, tl=tl, sales=sales, model=model)
+
+def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, sga: Any, debt: Any,
+         ni: Any, cfo: Any, cut: Any = -1.78) -> Any:
+    """Beneish M-score of earnings manipulation.
+
+    The arguments and the result are those of R's ``benm()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = benm(rec=[100, 130], sales=[1000, 1150], cogs=[600, 700], ca=[400, 450],
+    ...          ppe=[300, 320], ta=[900, 1000], dep=[30, 31], sga=[150, 170],
+    ...          debt=[350, 400], ni=[80, 95], cfo=[85, 80])
+    >>> round(r["m"], 4), r["flag"]
+    (-2.1336, False)
+    """
+    return jcall("benm", rec=rec, sales=sales, cogs=cogs, ca=ca, ppe=ppe, ta=ta, dep=dep, sga=sga,
+                 debt=debt, ni=ni, cfo=cfo, cut=cut)

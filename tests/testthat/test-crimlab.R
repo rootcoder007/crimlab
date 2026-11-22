@@ -1080,7 +1080,12 @@ test_that("every exported function answers one valid call in its shape", {
     list(quote(cudit(matrix(0, 1, 8))), c("total", "level")),
     list(quote(canast(matrix(0, 1, 6))), c("total", "level")),
     list(quote(svypci(0.1, 0.02, 100)), c("est", "lo", "hi", "neff")),
-    list(quote(svyqual(10, 50)), NULL)
+    list(quote(svyqual(10, 50)), NULL),
+    list(quote(altz(1, 1, 1, 1, 1, 1, 1)), c("z", "zone")),
+    list(
+      quote(benm(1:2, 1:2, 2:1, 1:2, 1:2, 3:4, 1:2, 1:2, 1:2, 1:2, 1:2)),
+      c("m", "flag", "dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi")
+    )
   )
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")
   expect_setequal(unique(fns), setdiff(getNamespaceExports("crimlab"), spx))
