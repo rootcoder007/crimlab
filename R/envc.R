@@ -17,14 +17,27 @@
 #' per head, population density, area per unit of emission, emission per
 #' unit of GDP, GDP per head, people per unemployed person and the
 #' unemployed (see the example). The factor values themselves, the rates
-#' of the identity, are returned in `fac`.
+#' of the identity, are returned in `fac`. In symbols,
+#' \deqn{y = \prod_{j=1}^{m+1} f_j, \qquad f_1 = \frac{y}{q_1}, \ f_j =
+#'   \frac{q_{j-1}}{q_j} \ (1 < j \le m), \ f_{m+1} = q_m.}{y = f_1 ...
+#'   f_(m+1), f_1 = y / q_1, f_j = q_(j-1) / q_j, f_(m+1) = q_m.}
 #'
 #' With `type = "time"` the change of each unit between consecutive
-#' periods of `at` is `y_T - y_O = sum_j L(y_T,` `y_O) ln(f_jT / f_jO)` (eqs
-#' 2-3), `L(a, b) = (a - b) / (ln a - ln b)` the logarithmic mean; a unit
-#' missing either period is left out. With `type = "space"` each unit of
+#' periods \eqn{O} and \eqn{T} of `at` is (eqs 2-3)
+#' \deqn{y_T - y_O = \sum_{j} L(y_T, y_O) \ln\frac{f_{jT}}{f_{jO}}, \qquad
+#'   L(a, b) = \frac{a - b}{\ln a - \ln b}, \ L(a, a) = a,}{y_T - y_O =
+#'   sum_j L(y_T, y_O) ln(f_jT / f_jO), L(a, b) = (a - b) / (ln a - ln b),
+#'   L(a, a) = a,}
+#' the \eqn{j}-th term being factor \eqn{j}'s contribution and
+#' \eqn{L} the logarithmic mean (Ang 2005); a unit missing either period
+#' is left out. A positive contribution says the change in that factor
+#' pushed the count up; the identity is arithmetic, so a contribution is
+#' an accounting share, not a causal effect of the factor. With `type =
+#' "space"` each unit of
 #' each period in `at` is set against a reference region of the same
-#' period (eqs 4-5): with `ref = "mean"`, the region whose count and
+#' period (eqs 4-5), the same sum with \eqn{y_T} and \eqn{f_{jT}}{f_jT} those
+#' of the unit and \eqn{y_O} and \eqn{f_{jO}}{f_jO} those of the reference: with
+#' `ref = "mean"`, the region whose count and
 #' quantities are the means over the units present, so its count is the
 #' average count Duan et al. benchmark against; with `ref = "gmean"`, the
 #' geometric means. Duan et al. do not say how the reference region's
@@ -97,6 +110,10 @@
 #'   spatiotemporal patterns and driving factors of environmental
 #'   pollution crimes in China. *Humanities and Social Sciences
 #'   Communications*. \doi{10.1057/s41599-026-08766-9}
+#'
+#'   Ang, B. W. (2005). The LMDI approach to decomposition analysis: a
+#'   practical guide. *Energy Policy*, 33(7), 867-871.
+#'   \doi{10.1016/j.enpol.2003.10.010}
 #'
 #'   Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023).
 #'   Digging into waste: an analysis of waste crime in the Italian
@@ -172,7 +189,10 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #' factors, the simple slopes of one driver at values of the other (p.
 #' 23), and the Jarque-Bera test of the residuals (p. 25).
 #'
-#' The model is `y_it = sum_j b_j x_itj + a_i` `+ m_t + e_it`, fitted by least
+#' The model is
+#' \deqn{y_{it} = \sum_j b_j x_{itj} + a_i + m_t + e_{it}}{y_it = sum_j b_j
+#'   x_itj + a_i + m_t + e_it}
+#' (\eqn{a_i} the unit and \eqn{m_t} the period effects), fitted by least
 #' squares after the within transformation (the kernel of [didfe()], so an
 #' unbalanced panel is fine); with `int = c("a", "b")` the column `a:b`,
 #' the product of `a` and `b`, is added to `x`. The variance is CR1 by
@@ -195,7 +215,22 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #' al.'s points. `r2` is `1 - RSS / TSS` of the full model (unit and period
 #' effects counted as fitted), `r2w` the within R-squared. The Jarque-Bera
 #' statistic is `n / 6 (S^2 + (K - 3)^2 / 4)` of the residuals, with
-#' moments divided by `n`, on two degrees of freedom.
+#' moments divided by `n`, on two degrees of freedom (Jarque and Bera
+#' 1980). In symbols, with \eqn{m} the value of `int[2]` and \eqn{V} the
+#' coefficients' variance,
+#' \deqn{\beta_j = b_j \frac{s_{x_j}}{s_y}, \quad VIF_j = \frac{1}{1 -
+#'   R_j^2}, \quad \mbox{slope}(m) = b_a + b_{ab} m, \quad se^2 = V_{aa} +
+#'   m^2 V_{ab,ab} + 2 m V_{a,ab},}{beta_j = b_j s_xj / s_y, VIF_j = 1 / (1
+#'   - R2_j), slope(m) = b_a + b_ab m, se^2 = V_aa + m^2 V_ab,ab + 2 m
+#'   V_a,ab,}
+#' \deqn{JB = \frac{n}{6}\Big(S^2 + \frac{(K - 3)^2}{4}\Big), \qquad S =
+#'   \frac{m_3}{m_2^{3/2}}, \ K = \frac{m_4}{m_2^2},}{JB = n / 6 (S^2 + (K
+#'   - 3)^2 / 4), S = m3 / m2^(3/2), K = m4 / m2^2,}
+#' \eqn{m_r} the \eqn{r}-th central moment of the residuals (divisor
+#' \eqn{n}); `p` is \eqn{\exp(-JB/2)}{exp(-JB / 2)}, the chi-squared tail
+#' on 2 degrees of freedom. A simple slope says how much the count moves
+#' per unit of `int[1]` where `int[2]` is \eqn{m}; with a linear model of
+#' a count, fitted values can fall below 0.
 #'
 #' Duan et al.'s model is linear in a count. For a Poisson or negative
 #' binomial model with the same effects see [didfe()] (binary treatment)
@@ -241,6 +276,12 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #'   Melhim, S. (2026). From air quality to public safety: rethinking crime
 #'   dynamics and social costs of pollution in the United States. *Journal
 #'   of Environmental Health*, 89(3), 18-25. \doi{10.70387/001c.171786}
+#'
+#'   Jarque, C. M. and Bera, A. K. (1980). Efficient tests for normality,
+#'   homoscedasticity and serial independence of regression residuals.
+#'   *Economics Letters*, 6(3), 255-259.
+#'   \doi{10.1016/0165-1765(80)90024-5}
+#' @seealso [didfe()], [cntreg()], [pcdtst()], [gmmpnl()], [olsdx()]
 #' @examples
 #' # 30 provinces over 8 years: cases on the case rate, the unemployment
 #' # rate and their product, simulated
@@ -310,10 +351,16 @@ plot.fepnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' the residuals of their waste-crime models before deciding a spatial
 #' model is not needed. For each pair of units the correlation `rho_ab` of
 #' their values over the `T_ab` periods they share, about the means over
-#' those periods; `CD = sum sqrt(T_ab) rho_ab /` `sqrt(m)` over the `m`
-#' pairs, which for a balanced panel of `N` units and `T` periods is
-#' `sqrt(2 T / (N (N - 1))) sum rho_ab`, standard normal under no
-#' dependence. Pairs that share fewer than two periods, or along which a
+#' those periods;
+#' \deqn{CD = \frac{1}{\sqrt{m}} \sum_{a < b} \sqrt{T_{ab}} \,
+#'   \hat\rho_{ab}}{CD = sum_(a < b) sqrt(T_ab) rho_ab / sqrt(m)}
+#' over the \eqn{m} pairs, which for a balanced panel of \eqn{N} units
+#' and \eqn{T} periods is \eqn{\sqrt{2T / (N (N - 1))} \sum
+#' \hat\rho_{ab}}{sqrt(2 T / (N (N - 1))) sum rho_ab}, standard normal
+#' under no dependence (Pesaran 2021). A large \eqn{|CD|}{|CD|} says the units
+#' move together (a common shock, a spatial spill-over); positive and
+#' negative correlations can cancel in \eqn{CD}, which `absrho` shows. Pairs
+#' that share fewer than two periods, or along which a
 #' unit does not vary, are left out. This is the statistic of
 #' `plm::pcdtest(test = "cd")`. For dependence between neighbours rather
 #' than across all pairs, use [gmoran()] on each period's residuals, as
@@ -330,6 +377,11 @@ plot.fepnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #'   Digging into waste: an analysis of waste crime in the Italian
 #'   provinces. *Regional Studies*, 57(7), 1367-1379.
 #'   \doi{10.1080/00343404.2022.2135697}
+#'
+#'   Pesaran, M. H. (2021). General diagnostic tests for cross-sectional
+#'   dependence in panels. *Empirical Economics*, 60(1), 13-50.
+#'   \doi{10.1007/s00181-020-01875-7}
+#' @seealso [fepnl()], [gmoran()], [gmmpnl()]
 #' @examples
 #' set.seed(3)
 #' d <- expand.grid(year = 2009:2017, prov = paste0("p", 1:20))
@@ -369,14 +421,30 @@ pcdtst <- function(x, unit, time) {
 #' `cook` Cook's distance `sres^2 h / (k (1 - h))`: the values of
 #' [stats::rstandard()], [stats::rstudent()], [stats::hatvalues()] and
 #' [stats::cooks.distance()]. Without the constant, `r2` and `f` are about
-#' 0, as [stats::summary.lm()] has them.
+#' 0, as [stats::summary.lm()] has them. In symbols, with \eqn{e_i} the
+#' residuals, \eqn{s^2 = \sum e_i^2 / (n - k)}{s^2 = sum e_i^2 / (n - k)},
+#' \eqn{h_i} the leverage
+#' and \eqn{X} the design,
+#' \deqn{dw = \frac{\sum_{i=2}^{n} (e_i - e_{i-1})^2}{\sum_{i=1}^{n} e_i^2},
+#'   \qquad r_i = \frac{e_i}{s \sqrt{1 - h_i}}, \qquad D_i = \frac{r_i^2
+#'   h_i}{k (1 - h_i)},}{dw = sum_(i>1) (e_i - e_(i-1))^2 / sum e_i^2, r_i =
+#'   e_i / (s sqrt(1 - h_i)), D_i = r_i^2 h_i / (k (1 - h_i)),}
+#' \eqn{r_i} the `sres` (Durbin and Watson 1950; Cook 1977). A `dw` near
+#' 2 says no first-order serial correlation; well below 2, positive
+#' correlation, which makes the standard errors too small.
 #'
 #' At each point of `at` (a row of predictor values), `fit` is the fitted
 #' value and `se` the standard error of the mean of rows with those values
 #' (`pred = "mean"`: the estimate the paper gives, with its interval, for a
 #' month of 35 degrees, 74 per cent humidity and 25 days of haze), or of
 #' one new row (`pred = "new"`, which adds the residual variance: a
-#' prediction interval).
+#' prediction interval): with \eqn{x_0} the point (and 1 for the
+#' constant), \eqn{\hat y_0 = x_0'\hat b}{fit = x0'b} and
+#' \eqn{se = s \sqrt{x_0'(X'X)^{-1}x_0}}{se = s sqrt(x0'(X'X)^-1 x0)}, or
+#' \eqn{s \sqrt{1 + x_0'(X'X)^{-1}x_0}}{s sqrt(1 + x0'(X'X)^-1 x0)} for a
+#' new row, the interval \eqn{\hat y_0 \pm t_{n-k} \, se}{fit +- t se}.
+#' A weather-crime association in monthly counts is an association
+#' across months, not the effect of a hot day on any person.
 #'
 #' The paper's cut-offs are the arguments of `print()`, which counts the
 #' rows and predictors beyond them: Cook's distance above 1, leverage from
@@ -418,8 +486,16 @@ pcdtst <- function(x, unit, time) {
 #' @references
 #'   Algahtany, M., Kumar, L. and Barclay, E. (2022). A tested method for
 #'   assessing and predicting weather-crime associations. *Environmental
-#'   Science and Pollution Research*, 29, 75013-75030.
+#'   Science and Pollution Research*, 29(49), 75013-75030.
 #'   \doi{10.1007/s11356-022-20440-6}
+#'
+#'   Durbin, J. and Watson, G. S. (1950). Testing for serial correlation in
+#'   least squares regression. I. *Biometrika*, 37(3-4), 409-428.
+#'   \doi{10.1093/biomet/37.3-4.409}
+#'
+#'   Cook, R. D. (1977). Detection of influential observation in linear
+#'   regression. *Technometrics*, 19(1), 15-18.
+#'   \doi{10.1080/00401706.1977.10489493}
 #' @examples
 #' # 84 months of weather and assaults, simulated
 #' set.seed(4)
