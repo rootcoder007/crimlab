@@ -129,3 +129,133 @@ test_that("nibjn() refuses what it cannot join", {
   d[["NIBRS_VICTIM_OFFENSE"]][["offense_id"]] <- NULL
   expect_error(nibjn(d), "the table `victim_offense` has no column")
 })
+
+# The indexes of the Crime Data Explorer, cut down from those it served.
+fbijson <- c(
+  "participation.json" = paste0(
+    '{"publication-year": 2025, "locations": {',
+    '"united-states": {"srs": true, "nibrs": true},',
+    '"vermont": {"srs": true, "nibrs": {"initial-year": 2022}},',
+    '"new-york": {"srs": true, "nibrs": {"initial-year": 1980,',
+    ' "no-data-years": [1986, 1987]}},',
+    '"oregon": {"srs": true, "nibrs": {"initial-year": 2030}},',
+    '"atlantis": {"srs": false, "nibrs": {"initial-year": 2020}}}}'
+  ),
+  "states/states.json" = paste0(
+    '{"results": [{"state_name": "Vermont", "state_abbr": "VT"},',
+    '{"state_name": "New York", "state_abbr": "NY"},',
+    '{"state_name": "Oregon", "state_abbr": "OR"}]}'
+  ),
+  "downloads/masters.json" = paste0(
+    '[{"id": "reta", "text": "Return A", "minYear": 2023, "maxYear": 2025},',
+    '{"id": "shr", "minYear": 2025, "maxYear": 2025},',
+    '{"id": "bad", "minYear": 2025}]'
+  ),
+  "downloads/hate-crime.json" = paste0(
+    '{"years": {"minYear": 2024, "maxYear": 2025}, "collections": [{"id":',
+    ' "hatecrime", "downloads": {"2024": "additional-datasets/hate-crime/',
+    'hate_crime_2024.zip", "2025": "additional-datasets/hate-crime/',
+    'hate_crime_2025.zip"}}]}'
+  ),
+  "downloads/leoka.json" = paste0(
+    '{"collections": [{"id": "feloniously-killed", "downloads": {"2023":',
+    ' "LEOKA-Felonious-2023.zip"}}, {"id": "empty", "downloads": {}}]}'
+  )
+)
+
+fbimock <- function(url, what, fn) {
+  k <- sub(".*/webapp/assets/JSON/", "", url)
+  if (k %in% names(fbijson)) {
+    return(crimlab:::.odjson(fbijson[[k]]))
+  }
+  stop("no network in tests: ", url)
+}
+
+test_that("fbiblk() lists the NIBRS files from the participation index", {
+  local_mocked_bindings(.srjson = fbimock)
+  f <- fbiblk()
+  expect_named(f, c("set", "file", "state", "year", "key", "url", "bytes"))
+  # Vermont 2022-2025; New York from 1985 less 1986 and 1987; Oregon's
+  # first year is after the publication year; Atlantis is no state
+  ny <- setdiff(1985:2025, c(1986, 1987))
+  expect_identical(f[["state"]], c(rep("VT", 4), rep("NY", length(ny))))
+  expect_identical(f[["year"]], c(2022:2025, ny))
+  expect_identical(f[["key"]][[1L]], "nibrs/incident/2022/VT-2022.zip")
+  expect_identical(
+    f[["url"]][[1L]],
+    paste0("https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=",
+           "nibrs%2Fincident%2F2022%2FVT-2022.zip")
+  )
+  expect_true(all(is.na(f[["bytes"]])))
+  g <- fbiblk(state = c("vt", "NY"), year = c(1985, 2023))
+  expect_identical(g[["key"]], c("nibrs/incident/2023/VT-2023.zip",
+                                 "nibrs/incident/1985/NY-1985.zip",
+                                 "nibrs/incident/2023/NY-2023.zip"))
+  expect_identical(nrow(fbiblk(state = "TX")), 0L)
+})
+
+test_that("fbiblk() lists the master, hate crime and LEOKA files", {
+  local_mocked_bindings(.srjson = fbimock)
+  s <- fbiblk("srs")
+  expect_identical(s[["key"]], c("master_files/reta/reta-2023.zip",
+                                 "master_files/reta/reta-2024.zip",
+                                 "master_files/reta/reta-2025.zip",
+                                 "master_files/shr/shr-2025.zip"))
+  expect_true(all(is.na(s[["state"]])))
+  expect_identical(fbiblk("srs", year = 2024)[["file"]], "reta")
+  h <- fbiblk("hate")
+  expect_identical(h[["year"]], c(2024L, 2025L))
+  expect_identical(h[["key"]][[2L]],
+                   "additional-datasets/hate-crime/hate_crime_2025.zip")
+  l <- fbiblk("leoka")
+  expect_identical(l[["key"]], "leoka/2023/LEOKA-Felonious-2023.zip")
+  expect_identical(l[["file"]], "feloniously-killed")
+})
+
+test_that("fbiblk() downloads by the signed address, or refuses", {
+  src <- tempfile(fileext = ".zip")
+  writeBin(charToRaw("PK not a real zip"), src)
+  dir <- tempfile("fbiblk")
+  dir.create(dir)
+  sign <- function(url, what, fn) {
+    if (grepl("/s3/signedurl", url, fixed = TRUE)) {
+      k <- utils::URLdecode(sub(".*key=", "", url))
+      if (grepl("2025", k)) return(list())
+      return(stats::setNames(list(paste0("file://", src)), k))
+    }
+    fbimock(url, what, fn)
+  }
+  local_mocked_bindings(.srjson = sign)
+  g <- fbiblk("leoka", dir = dir)
+  expect_identical(g[["path"]], file.path(dir, "LEOKA-Felonious-2023.zip"))
+  expect_identical(g[["bytes"]], file.size(src))
+  expect_match(g[["sha256"]], "^[0-9a-f]{64}$")
+  expect_true(file.exists(g[["path"]]))
+  expect_error(fbiblk("leoka", dir = dir), "exists; `over = TRUE`")
+  expect_identical(fbiblk("leoka", dir = dir, over = TRUE)[["sha256"]],
+                   g[["sha256"]])
+  expect_error(fbiblk("srs", year = 2025, dir = dir),
+               "the FBI does not hold the file `master_files/reta/")
+})
+
+test_that("fbiblk() lists the research-ready copies without the network", {
+  a <- fbiblk("alt")
+  expect_named(a, c("title", "publisher", "doi", "url"))
+  expect_identical(nrow(a), 8L)
+  expect_identical(a[["doi"]][[4L]], "10.3886/E118281")
+  expect_true(all(startsWith(a[["url"]], "https://")))
+  expect_true(all(nchar(a[["url"]]) <= 72L))
+})
+
+test_that("fbiblk() refuses what it cannot list", {
+  expect_error(fbiblk("cius"), "`set` must be one of")
+  expect_error(fbiblk("srs", state = "VT"),
+               "fbiblk: `state` is for the set \"nibrs\" only.", fixed = TRUE)
+  expect_error(fbiblk(state = "Vermont"), "two-letter state abbreviations")
+  expect_error(fbiblk(state = 5), "two-letter state abbreviations")
+  expect_error(fbiblk(year = 2022.5), "`year` must be a whole number")
+  expect_error(fbiblk(dir = tempfile()), "`dir` must be a folder that exists")
+  expect_error(fbiblk(dir = c("a", "b")), "`dir` must be a folder")
+  local_mocked_bindings(.srjson = function(url, what, fn) list(a = 1))
+  expect_error(fbiblk(), "a list of files it cannot read")
+})
