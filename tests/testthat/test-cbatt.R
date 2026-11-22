@@ -204,3 +204,66 @@ test_that("cbatt(), smdbal() and evlx() refuse what they cannot do", {
   expect_error(evlx(2, sd = 1), "standardised difference")
   expect_error(evlx(-1), "est")
 })
+
+test_that("cbatt() options: Horvitz-Thompson, IF errors, weights, repl", {
+  set.seed(11)
+  n <- 300
+  x <- rnorm(n)
+  e <- plogis(0.4 * x)
+  d <- rbinom(n, 1, e)
+  y <- 1 + 2 * d + x + rnorm(n)
+  # the estimates and influence-function errors written out in base R
+  # (the formulas of the help page), for ATE, ATT, ATC, HT then Hajek
+  want <- list(
+    ate = c(2.47250221258846, 0.289655151547908, 1.8815862110027,
+            0.170630955626805),
+    att = c(2.14716137466291, 0.216023428858168, 1.83968354690287,
+            0.15636166871308),
+    atc = c(2.89794792372187, 0.475278077767959, 1.92855945096038,
+            0.192996702511489)
+  )
+  for (t in names(want)) {
+    h <- cbatt(y, d, ps = e, tgt = t, norm = FALSE, se = "if")$res
+    j <- cbatt(y, d, ps = e, tgt = t, se = "if")$res
+    expect_equal(c(h$est, h$se, j$est, j$se), want[[t]], tolerance = 1e-12,
+                 info = t)
+  }
+  # defaults unchanged: x is not needed with ps, norm = TRUE is the default
+  a <- cbatt(y, d, cbind(x), ps = e, reps = 0)
+  expect_identical(cbatt(y, d, ps = e, reps = 0), a)
+  expect_identical(cbatt(y, d, cbind(x), ps = e, reps = 0, norm = TRUE), a)
+  # the weights of the average effect give the same estimate
+  w <- ifelse(d == 1, 1 / e, 1 / (1 - e))
+  expect_equal(cbatt(y, d, w = w, reps = 0)$res$est, a$res$est,
+               tolerance = 1e-12)
+  # matching on the logit without a caliper takes the same matches
+  m0 <- cbatt(y, d, ps = e, est = "psm", tgt = "att")
+  m1 <- cbatt(y, d, ps = e, est = "psm", tgt = "att", calsc = "logit")
+  expect_identical(m1$match, m0$match)
+  # with replacement: Matching 4.10.15, Match(y, d, X = qlogis(e),
+  # estimand = "ATT", M = k, replace = TRUE, ties = TRUE, Var.calc = 1,
+  # distance.tolerance = 0, sample = FALSE): estimate and se
+  ai <- list(c(1.96083602257723, 0.131404086154387),
+             c(1.95440237934616, 0.124779427908376))
+  for (k in 1:2) {
+    r <- cbatt(y, d, ps = e, est = "psm", tgt = "att", k = k, repl = TRUE,
+               calsc = "logit")
+    expect_equal(c(r$res$est, r$res$se), ai[[k]], tolerance = 1e-12)
+    # each treated unit's matches weigh 1 in all
+    expect_equal(sum(r$w[d == 0]), sum(d), tolerance = 1e-12)
+    expect_identical(r$w[d == 1], rep(1, sum(d)))
+  }
+  expect_null(m0$w)
+  errs("cbatt", list(
+    list("give `ps` or `w`, not both", y, d, ps = e, w = w),
+    list("`se = \"if\"` is for `est = \"ipw\"`", y, d, ps = e, est = "sub",
+         se = "if"),
+    list("`x` must give the covariates", y, d),
+    list("`x` must give the covariates", y, d, ps = e, est = "gcomp"),
+    list("`w` must be inverse probability weights", y, d,
+         w = replace(w, 1, 1)),
+    list("`se` must be one of", y, d, ps = e, se = "hc2"),
+    list("`calsc` must be one of", y, d, ps = e, est = "psm", tgt = "att",
+         calsc = "probit")
+  ))
+})

@@ -776,6 +776,14 @@ ok("cbatt", y = cy, d = cd, x = data.frame(a = cx[, 1], b = cx[, 2]), est = "eba
 ok("cbatt", y = cy, d = cd, x = cx, est = "psm", tgt = "att", calip = 0.5)
 ok("cbatt", y = cy, d = cd, x = cx, est = "gcomp", reps = 0, level = 0.9)
 bad("cbatt", y = cy, d = cd, x = cx, est = "ebal", tgt = "ate")
+ok("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), norm = FALSE, se = "if")
+ok("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), tgt = "att", se = "if")
+ok("cbatt", y = cy, d = cd, w = ifelse(cd == 1, 2.5, 1.5), reps = 0)
+ok("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), est = "psm", tgt = "att", repl = TRUE, calsc = "logit", k = 2)
+ok("cbatt", y = cy, d = cd, x = cx, est = "psm", tgt = "atc", calsc = "logit", calip = 0.2)
+bad("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), w = rep(2, length(cy)))
+bad("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), est = "gcomp")
+bad("cbatt", y = cy, d = cd, ps = plogis(cx[, 1] / 2), est = "sub", se = "if")
 
 # Surveys
 set.seed(40)
