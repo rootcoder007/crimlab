@@ -5,7 +5,7 @@
 # A download that serves `pages` (address -> text); any other address fails
 # as a download does.
 web <- function(pages, seen = NULL) {
-  function(url, dest, wait, what, fn) {
+  function(url, dest, wait, what, fn, ...) {
     if (!is.null(seen)) {
       seen[["url"]] <- c(seen[["url"]], url)
     }

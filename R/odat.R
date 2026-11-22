@@ -60,6 +60,28 @@
 #' an error or does not answer in time (60 seconds for the manifest, 600
 #' for a table, or `getOption("timeout")` if longer).
 #'
+#' @section Large files and poor connections:
+#' Downloads made by `odtab()`, [srcget()], [ovrget()] and the other
+#' functions that fetch data take care of themselves. A request that
+#' times out, loses its connection or meets a busy server (429 or 5xx)
+#' is tried again, after a pause that doubles each time, with some
+#' randomness, up to a minute (longer if the server asks for it with
+#' Retry-After); a request the server refuses outright (400, 401, 403,
+#' 404, 410) is not. A file of more than one chunk (8 MiB) from a server
+#' that serves byte ranges is fetched in chunks, four at a time, into
+#' part files beside the destination (named `.crimlab-*`); each is
+#' checked for its length, and the file appears only when all are there
+#' and joined. When a download stops (an error, a lost connection,
+#' `Ctrl-C`), calling the function again continues it: the chunks
+#' already complete are kept, also in a later session, unless the server
+#' now serves another version of the file (another ETag or size), which
+#' is then fetched from the start. Four options change this:
+#' `crimlab.dl.chunk` (bytes in a chunk; `Inf` or `0` for no chunks),
+#' `crimlab.dl.pool` (chunks at once, 1 to 8; 1 for one after the
+#' other), `crimlab.dl.retries` (tries after the first, default 5) and
+#' `crimlab.dl.wait` (the longest pause in seconds, default 60), as in
+#' `options(crimlab.dl.chunk = Inf)`.
+#'
 #' @param key A table's key, as `odls()` lists it.
 #' @param cols The names of the columns to keep, or `NULL` (all).
 #' @param refresh `TRUE` downloads the table again even when the cache
@@ -239,7 +261,8 @@ odls <- function(
   on.exit(unlink(tmp), add = TRUE)
   key <- d[["key"]]
   url <- sprintf("%s/%s/%s.csv.gz", base, d[["db"]], d[["table"]])
-  .odget(url, tmp, 600, sprintf("`%s`", key), fn)
+  .odget(url, tmp, 600, sprintf("`%s`", key), fn,
+         size = .odfld(list(d), "bytes_gz", NA_real_))
   have <- .odhash(tmp, fn)
   if (have != want) {
     want <- .odsha(.odent(.odman(base, fn), key, base, fn))
@@ -385,45 +408,371 @@ odls <- function(
 }
 
 #' url downloaded to dest, sent with a User-Agent the service accepts
-#' from a package, waiting up to wait seconds (or the session's longer
-#' timeout, restored afterwards). Any failure deletes dest and refuses
-#' in fn's name, saying what the service answered.
+#' from a package and any other headers, waiting up to wait seconds (or
+#' the session's longer timeout, restored afterwards). With size not NULL
+#' (the size the caller expects, or NA) a file of more than one chunk is
+#' fetched in ranges where the server serves them (.odparts()), else in
+#' one stream (.odone()). A failed request is tried again (.odagain());
+#' a final failure deletes dest and refuses in fn's name, saying what the
+#' server answered. sleep makes the pauses (tests pass their own).
 #' @noRd
-.odget <- function(url, dest, wait, what, fn) {
+.odget <- function(url, dest, wait, what, fn, size = NULL, headers = NULL,
+                   sleep = Sys.sleep) {
   to <- suppressWarnings(as.numeric(getOption("timeout", 60))[1L])
   old <- options(timeout = max(wait, to, na.rm = TRUE))
   on.exit(options(old), add = TRUE)
-  ua <- c(
+  hdr <- c(
     "User-Agent" = paste0(
       "crimlab/", utils::packageVersion("crimlab"),
       " (+https://crimlab.dev)"
+    ),
+    headers
+  )
+  o <- .odopt()
+  web <- grepl("^https?://", url) && isTRUE(capabilities("libcurl")[[1L]])
+  if (web && !is.null(size) && !isTRUE(size <= o$chunk)) {
+    h <- .odhead(url, hdr)
+    ok <- !is.null(h) && h$status < 300 && h$ranges && is.na(h$enc) &&
+      isTRUE(h$len > o$chunk)
+    if (ok && .odparts(url, dest, h, hdr, what, fn, o, sleep)) {
+      return(invisible(dest))
+    }
+  }
+  .odone(url, dest, hdr, what, fn, o, sleep)
+}
+
+#' The download options (see odtab(), "Large files and poor connections")
+#' with their defaults: chunk in bytes (Inf: no chunks), pool the
+#' requests at once (1 to 8), tries per request and the longest pause.
+#' @noRd
+.odopt <- function() {
+  get <- function(nm, def) {
+    v <- suppressWarnings(as.numeric(getOption(nm, def))[1L])
+    if (is.na(v) || v < 0) def else floor(v)
+  }
+  ch <- get("crimlab.dl.chunk", 8388608)
+  list(
+    chunk = if (ch > 0) ch else Inf,
+    pool = min(max(get("crimlab.dl.pool", 4), 1), 8),
+    tries = min(get("crimlab.dl.retries", 5), 100) + 1,
+    wait = get("crimlab.dl.wait", 60)
+  )
+}
+
+#' url in one stream to dest by download.file(), tried again on a failure
+#' .odagain() allows; the last failure refuses in fn's name.
+#' @noRd
+.odone <- function(url, dest, hdr, what, fn, o, sleep) {
+  for (i in seq_len(o$tries)) {
+    rc <- tryCatch(
+      utils::download.file(url, dest, mode = "wb", quiet = !interactive(),
+                           headers = hdr),
+      error = function(e) e,
+      warning = function(w) w
     )
-  )
-  rc <- tryCatch(
-    utils::download.file(url, dest, mode = "wb", quiet = !interactive(),
-                         headers = ua),
-    error = function(e) e,
-    warning = function(w) w
-  )
-  if (inherits(rc, "condition") || !identical(as.integer(rc), 0L)) {
+    if (!inherits(rc, "condition") && identical(as.integer(rc), 0L)) {
+      return(invisible(dest))
+    }
     unlink(dest)
     m <- if (inherits(rc, "condition")) conditionMessage(rc) else ""
-    .ckstop(fn, "%s", .odwhy(m, url, what, getOption("timeout")))
+    if (i == o$tries || !.odagain(m, url)) break
+    sleep(.odpause(i, m, url, hdr, o))
   }
-  invisible(dest)
+  .ckstop(fn, "%s%s", .odwhy(m, url, what, getOption("timeout")),
+          if (i > 1L) sprintf("; stopped after %d attempts", i) else "")
+}
+
+#' url fetched in ranges of o$chunk bytes, o$pool at a time, into part
+#' files beside dest (.odplan()), then joined into dest. A part of the
+#' right length is kept, also by an earlier call, so a call after an
+#' interruption fetches only what is missing; a short part is fetched
+#' again whole (a range continuing it would need a second file and a
+#' second join for a few MB at most). FALSE when the server sends more
+#' than a range (it ignores ranges): the caller then uses one stream.
+#' @noRd
+.odparts <- function(url, dest, h, hdr, what, fn, o, sleep) {
+  p <- .odplan(url, dest, h, o)
+  want <- p$to - p$from + 1
+  tries <- integer(length(want))
+  repeat {
+    got <- .odsz(p$part)
+    .odsay(sum(got[got == want]), h$len)
+    todo <- which(got != want)
+    if (!length(todo)) break
+    b <- todo[seq_len(min(o$pool, length(todo)))]
+    m <- .odpull(url, p$part[b], p$from[b], p$to[b], hdr)
+    got <- .odsz(p$part[b])
+    if (any(got > want[b])) {
+      unlink(c(p$part, p$side))
+      return(FALSE)
+    }
+    m[got != want[b] & !nzchar(m)] <- "the server sent less than asked for"
+    bad <- which(nzchar(m))
+    if (!length(bad)) next
+    unlink(p$part[b[bad]])
+    tries[b[bad]] <- tries[b[bad]] + 1L
+    done <- sum(want[.odsz(p$part) == want])
+    .odstop(m[bad], tries[b[bad]], url, what, fn, o, p, c(done, h$len))
+    sleep(.odpause(max(tries[b[bad]]), m[bad][[1L]], url, hdr, o))
+  }
+  .odjoin(p, dest, h$len, fn)
+  TRUE
+}
+
+#' The parts of url for dest: their files (a name from the address, in
+#' dest's folder), first and last bytes, and the side file that says
+#' which version of the file they hold (address, size, chunk, ETag or
+#' Last-Modified). Parts of another version, or kept without a tag to
+#' tell, are deleted first: parts of two versions are never joined.
+#' @noRd
+.odplan <- function(url, dest, h, o) {
+  dir <- dirname(dest)
+  id <- paste(.Call(C_clab_r_sha256, charToRaw(enc2utf8(url))),
+              collapse = "")
+  pre <- file.path(dir, paste0(".crimlab-", substr(id, 1L, 16L)))
+  side <- paste0(pre, ".txt")
+  from <- seq(0, by = o$chunk, length.out = ceiling(h$len / o$chunk))
+  now <- c(url, sprintf("%.0f", c(h$len, o$chunk)), h$tag)
+  was <- tryCatch(readLines(side, warn = FALSE), error = function(e) "",
+                  warning = function(w) "")
+  if (is.na(h$tag) || !identical(was, now)) {
+    old <- list.files(dir, sprintf("^\\.crimlab-%s\\.[0-9]+$",
+                                   substr(id, 1L, 16L)), all.files = TRUE)
+    unlink(c(side, file.path(dir, old)))
+    if (!is.na(h$tag)) writeLines(now, side)
+  }
+  list(pre = pre, side = side, part = sprintf("%s.%d", pre, seq_along(from)),
+       from = from, to = pmin(from + o$chunk, h$len) - 1)
+}
+
+#' The sizes of files, -1 for one that does not exist.
+#' @noRd
+.odsz <- function(f) {
+  s <- file.size(f)
+  s[is.na(s)] <- -1
+  s
+}
+
+#' The refusal after failed parts (messages m, tries n so far), or
+#' nothing when each may be tried again. A refusal that is final (404,
+#' 403, ...) deletes the parts; one after the last try keeps them and
+#' says how far the download got (at: bytes done and in all).
+#' @noRd
+.odstop <- function(m, n, url, what, fn, o, p, at) {
+  why <- function(x) .odwhy(x, url, what, getOption("timeout"))
+  again <- vapply(m, .odagain, NA, url = url, USE.NAMES = FALSE)
+  if (!all(again)) {
+    unlink(c(p$part, p$side))
+    .ckstop(fn, "%s", why(m[!again][[1L]]))
+  }
+  if (any(n >= o$tries)) {
+    .ckstop(
+      fn,
+      "%s; stopped after %d attempts; call again to continue from %s of %s MB",
+      why(m[n >= o$tries][[1L]]), max(n), sprintf("%.1f", at[[1L]] / 1e6),
+      sprintf("%.1f", at[[2L]] / 1e6)
+    )
+  }
+  invisible()
+}
+
+#' The parts joined in order into dest, through a file beside it that is
+#' renamed only when its length is the server's n; the parts are then
+#' deleted, or kept when the length is wrong.
+#' @noRd
+.odjoin <- function(p, dest, n, fn) {
+  tmp <- paste0(p$pre, ".join")
+  on.exit(unlink(tmp), add = TRUE)
+  .odcat(p$part, tmp)
+  got <- file.size(tmp)
+  if (!isTRUE(got == n)) {
+    .ckstop(
+      fn,
+      paste(
+        "the parts in %s add up to %s bytes where the server serves %s;",
+        "they are kept: call again, or delete %s.* to start over"
+      ),
+      dirname(dest), format(got), format(n), basename(p$pre)
+    )
+  }
+  if (!file.rename(tmp, dest)) {
+    .ckstop(fn, "the download could not be put in place as %s", dest)
+  }
+  unlink(c(p$part, p$side))
+  .odsay(n, n, TRUE)
+}
+
+#' The files parts written one after the other into out, 1 MB at a time.
+#' @noRd
+.odcat <- function(parts, out) {
+  to <- file(out, "wb")
+  on.exit(close(to), add = TRUE)
+  for (f in parts) {
+    from <- file(f, "rb")
+    repeat {
+      b <- readBin(from, "raw", 1048576L)
+      if (!length(b)) break
+      writeBin(b, to)
+    }
+    close(from)
+  }
+}
+
+#' Whether a request that failed with message m is tried again: over
+#' http(s), on a timeout, a connection error, 429 or 5xx; not on another
+#' 4xx (400, 401, 403, 404, 410) nor on a failure that gives no reason.
+#' @noRd
+.odagain <- function(m, url) {
+  if (!grepl("^https?://", url) || !nzchar(m)) {
+    return(FALSE)
+  }
+  st <- .odst(m)
+  is.na(st) || st == "429" || startsWith(st, "5")
+}
+
+#' The pause before try i + 1 after message m: 1, 2, 4, ... seconds up to
+#' o$wait, each times a random 0.5 to 1 (so clients that failed together
+#' do not come back together), or the server's Retry-After (up to ten
+#' minutes) after 429 or 503 when it is longer.
+#' @noRd
+.odpause <- function(i, m, url, hdr, o) {
+  w <- min(o$wait, 2^(i - 1)) * (0.5 + .odjit() / 2)
+  if (.odst(m) %in% c("429", "503")) {
+    h <- .odhead(url, hdr)
+    a <- if (is.null(h)) NA else h$after
+    if (!is.na(a)) w <- max(w, min(a, 600))
+  }
+  w
+}
+
+#' One uniform number from a fresh seed, the session's random numbers
+#' left as they were.
+#' @noRd
+.odjit <- function() {
+  e <- globalenv()
+  old <- if (exists(".Random.seed", e, inherits = FALSE)) {
+    get(".Random.seed", e)
+  }
+  on.exit(
+    if (is.null(old)) {
+      rm(".Random.seed", envir = e)
+    } else {
+      assign(".Random.seed", old, envir = e)
+    },
+    add = TRUE
+  )
+  if (!is.null(old)) rm(".Random.seed", envir = e)
+  stats::runif(1L)
+}
+
+#' A line saying how much of n bytes is done, in interactive sessions;
+#' end closes the line.
+#' @noRd
+.odsay <- function(done, n, end = FALSE) {
+  if (interactive()) {
+    message(sprintf("\r%.1f of %.1f MB", done / 1e6, n / 1e6),
+            appendLF = end)
+  }
+  invisible()
+}
+
+#' The headers of url as a HEAD request gets them (curlGetHeaders(), with
+#' the User-Agent of hdr; it sends no other header): status, length,
+#' whether it serves byte ranges, ETag (else Last-Modified),
+#' Content-Encoding and Retry-After. NULL when there is no answer.
+#' @noRd
+.odhead <- function(url, hdr) {
+  old <- options(HTTPUserAgent = hdr[["User-Agent"]])
+  on.exit(options(old), add = TRUE)
+  h <- tryCatch(
+    suppressWarnings(curlGetHeaders(
+      url,
+      timeout = as.integer(getOption("timeout"))
+    )),
+    error = function(e) NULL
+  )
+  if (is.null(h)) NULL else .odhdr(h)
+}
+
+#' The fields of .odhead() from the header lines h of curlGetHeaders()
+#' (the last response's, after redirects) and their status.
+#' @noRd
+.odhdr <- function(h) {
+  st <- attr(h, "status")
+  h <- h[seq.int(max(c(1L, grep("^HTTP/", h))), length(h))]
+  f <- function(k) {
+    v <- grep(sprintf("^%s:", k), h, ignore.case = TRUE, value = TRUE)
+    if (length(v)) trimws(sub("^[^:]*:", "", v[[1L]])) else NA_character_
+  }
+  num <- function(k) suppressWarnings(as.numeric(f(k)))
+  tag <- f("etag")
+  list(status = st, len = num("content-length"),
+       ranges = identical(tolower(f("accept-ranges")), "bytes"),
+       tag = if (is.na(tag)) f("last-modified") else tag,
+       enc = f("content-encoding"), after = num("retry-after"))
+}
+
+#' Bytes from[k] to to[k] of url into dest[k], all k at once: one libcurl
+#' connection each, each sending its own Range header (download.file()
+#' sends the same headers with every address), read in turn 256 KB at a
+#' time, so the transfers run side by side. A reply longer than its range
+#' is cut one block past it. The message of each failure, "" for none.
+#' @noRd
+.odpull <- function(url, dest, from, to, hdr) {
+  n <- length(dest)
+  m <- character(n)
+  cs <- fs <- vector("list", n)
+  on.exit(for (x in c(cs, fs)) if (!is.null(x)) close(x), add = TRUE)
+  for (k in seq_len(n)) {
+    r <- .odopen(url, c(hdr, Range = sprintf("bytes=%.0f-%.0f", from[k],
+                                             to[k])))
+    if (is.character(r)) {
+      m[k] <- r
+    } else {
+      cs[[k]] <- r
+      fs[[k]] <- file(dest[k], "wb")
+    }
+  }
+  left <- to - from + 1
+  live <- !nzchar(m)
+  while (any(live)) {
+    for (k in which(live)) {
+      b <- tryCatch(readBin(cs[[k]], "raw", 262144L), error = conditionMessage)
+      if (is.character(b)) {
+        m[k] <- b
+        live[k] <- FALSE
+        next
+      }
+      writeBin(b, fs[[k]])
+      left[k] <- left[k] - length(b)
+      live[k] <- length(b) > 0L && left[k] >= 0
+    }
+  }
+  m
+}
+
+#' A libcurl connection to url sending hdr, opened; or the message of the
+#' failure (the warning that names the status, else the error).
+#' @noRd
+.odopen <- function(url, hdr) {
+  w <- ""
+  tryCatch(
+    withCallingHandlers(
+      base::url(url, "rb", method = "libcurl", headers = hdr),
+      warning = function(x) {
+        w <<- conditionMessage(x)
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) if (nzchar(w)) w else conditionMessage(e)
+  )
 }
 
 #' A failed download in words, from download.file()'s message m.
 #' @noRd
 .odwhy <- function(m, url, what, wait) {
   host <- sub("^(https?://[^/]*).*$", "\\1", url)
-  st <- regmatches(m, regexec("status was '([0-9]{3})", m))[[1L]][2L]
-  if (is.na(st)) {
-    words <- c("Not Found" = "404", Forbidden = "403", Gone = "410",
-               "Too Many" = "429", Unavailable = "503")
-    hit <- vapply(names(words), grepl, NA, x = m, fixed = TRUE)
-    st <- if (any(hit)) words[[which(hit)[1L]]] else NA_character_
-  }
+  st <- .odst(m)
   if (grepl("timeout|timed out", m, ignore.case = TRUE)) {
     return(sprintf("%s did not answer within %s seconds; try again later",
                    host, format(wait)))
@@ -445,6 +794,20 @@ odls <- function(
               if (nzchar(m)) m else "no reason given")
     }
   )
+}
+
+#' The HTTP status in download.file()'s or url()'s message m, from its
+#' number or its words; NA when it names none.
+#' @noRd
+.odst <- function(m) {
+  st <- regmatches(m, regexec("status was '([0-9]{3})", m))[[1L]][2L]
+  if (is.na(st)) {
+    words <- c("Not Found" = "404", Forbidden = "403", Gone = "410",
+               "Too Many" = "429", Unavailable = "503")
+    hit <- vapply(names(words), grepl, NA, x = m, fixed = TRUE)
+    st <- if (any(hit)) words[[which(hit)[1L]]] else NA_character_
+  }
+  st
 }
 
 #' JSON text (or its bytes) as lists, by the reader of the core (src/json.h,

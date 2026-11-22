@@ -72,6 +72,10 @@
 #' does not have; a `dest` that is not one file path, or that exists
 #' without `over = TRUE`; a `key` `srcls()` does not list.
 #'
+#' @section Large files and poor connections:
+#' `srcget()` tries a failed request again and fetches a large file in
+#' chunks that a later call continues; see this section of [odtab()].
+#'
 #' @param portal The address of a CKAN portal, such as
 #'   `"https://data.ontario.ca"`.
 #' @param id A dataset's identifier on its portal: a CKAN package name or
@@ -268,7 +272,7 @@ srcget <- function(url, dest, over = FALSE, wait = 600) {
   over <- .ckflag(over, "over", fn)
   .srdest(dest, wait, over, fn)
   tmp <- paste0(dest, ".part")
-  .odget(url, tmp, wait, "the file", fn)
+  .odget(url, tmp, wait, "the file", fn, size = NA)
   if (!file.rename(tmp, dest)) {
     unlink(tmp)
     .ckstop(fn, "%s could not be written", dest)
