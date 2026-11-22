@@ -209,6 +209,9 @@ print.freqtbl <- function(x, ...) {
 #'   (character, the column names), \code{correlation} (numeric, in
 #'   \eqn{[-1, 1]} or \code{NA}) and \code{nprs} (integer); the method is in
 #'   \code{attr(, "method")}.
+#' @references Spearman, C. (1904). The proof and measurement of
+#'   association between two things. \emph{The American Journal of
+#'   Psychology}, 15(1), 72-101. \doi{10.2307/1412159}
 #' @seealso \code{\link{topcors}} for just the strongest.
 #' @examples
 #' set.seed(1)
@@ -623,7 +626,8 @@ clncolnms <- function(
 #' marginal ranges and outside the cloud.
 #'
 #' With centre \eqn{c} and scatter matrix \eqn{S}, the squared distance of
-#' row \eqn{x} is \deqn{d^2 = (x - c)^\top S^{-1} (x - c).} Under
+#' row \eqn{x} is \deqn{d^2 = (x - c)^\top S^{-1} (x - c).}{d^2 = (x - c)'
+#'   S^-1 (x - c).} Under
 #' multivariate normality the squared distance is chi-square on \code{p}
 #' degrees of freedom (the number of numeric columns), which gives the
 #' p-value and the cut-off.
@@ -670,8 +674,8 @@ clncolnms <- function(
 #'   settings. The print method shows the number of flagged rows and the ten
 #'   most distant.
 #' @references Mahalanobis, P. C. (1936). On the generalised distance in
-#'   statistics. Proceedings of the National Institute of Sciences of India
-#'   2(1), 49-55.
+#'   statistics. \emph{Proceedings of the National Institute of Sciences
+#'   of India}, 2(1), 49-55.
 #' @seealso \code{\link{topcors}}, \code{\link{mcartst}}.
 #' @examples
 #' set.seed(1)
@@ -901,9 +905,13 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' unrelated to the values, then each pattern's observed-variable means should
 #' agree with the overall estimates, up to sampling error. The statistic sums
 #' those disagreements, \deqn{d^2 = \sum_j n_j (\bar{x}_j - \hat{\mu}_j)'
-#' \hat{\Sigma}_j^{-1} (\bar{x}_j - \hat{\mu}_j),} over the variables
-#' observed in pattern \eqn{j}, and is compared with a chi-square
-#' distribution on \eqn{\sum_j p_j - p} degrees of freedom.
+#' \hat{\Sigma}_j^{-1} (\bar{x}_j - \hat{\mu}_j),}{d^2 = sum_j n_j (xbar_j -
+#' mu_j)' Sigma_j^-1 (xbar_j - mu_j),} with \eqn{n_j} the rows of pattern
+#' \eqn{j}, \eqn{\bar x_j}{xbar_j} their means of the \eqn{p_j} variables
+#' observed in it, and \eqn{\hat\mu_j}{mu_j} and
+#' \eqn{\hat\Sigma_j}{Sigma_j} the parts of the overall estimates for those
+#' variables, and is compared with a chi-square distribution on
+#' \eqn{\sum_j p_j - p}{sum_j p_j - p} degrees of freedom (Little 1988).
 #'
 #' The overall \eqn{\hat\mu} and \eqn{\hat\Sigma} are the MAXIMUM-LIKELIHOOD
 #' estimates under multivariate normality WITH the missing data, obtained by
@@ -952,13 +960,14 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #'   pattern was skipped, else \code{NA}). With complete data \code{df} is 0
 #'   and \code{p_value} is \code{NA} -- there is nothing to test.
 #' @references Little, R. J. A. (1988). A test of missing completely at
-#'   random for multivariate data with missing values. Journal of the
-#'   American Statistical Association 83(404), 1198-1202.
+#'   random for multivariate data with missing values. \emph{Journal of the
+#'   American Statistical Association}, 83(404), 1198-1202.
 #'   \doi{10.1080/01621459.1988.10478722}
 #'
-#'   Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood
-#'   from incomplete data via the EM algorithm. Journal of the Royal
-#'   Statistical Society B 39(1), 1-38.
+#'   Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum
+#'   likelihood from incomplete data via the EM algorithm. \emph{Journal of
+#'   the Royal Statistical Society, Series B}, 39(1), 1-22.
+#'   \doi{10.1111/j.2517-6161.1977.tb01600.x}
 #' @seealso \code{\link{misspat}} for the patterns themselves,
 #'   \code{\link{misssmry}} for the rates.
 #' @examples
@@ -1391,10 +1400,16 @@ print.profcols <- function(x, ...) {
 #' reporting each group distinctly rather than as one pooled figure.
 #'
 #' @details With estimates \eqn{y_g}, standard errors \eqn{s_g} from the
-#' published intervals and weights \eqn{w_g = 1/s_g^2}, Cochran's \eqn{Q =
-#' \sum w_g (y_g - \bar y_w)^2} has a chi-squared distribution on \eqn{G - 1}
-#' degrees of freedom when the groups share one value, and \eqn{I^2 = \max(0,
-#' (Q - (G-1))/Q)} is the share of the spread that is real rather than
+#' published intervals and weights \eqn{w_g = 1/s_g^2},
+#' \deqn{s_g = \frac{hi_g - lo_g}{2 z}, \qquad \bar y_w = \frac{\sum_g w_g
+#'   y_g}{\sum_g w_g}, \qquad Q = \sum_g w_g (y_g - \bar y_w)^2, \qquad I^2
+#'   = \max\Big(0, \frac{Q - (G - 1)}{Q}\Big),}{s_g = (hi_g - lo_g) / (2 z),
+#'   ybar_w = sum w_g y_g / sum w_g, Q = sum w_g (y_g - ybar_w)^2, I2 =
+#'   max(0, (Q - (G - 1)) / Q),}
+#' \eqn{z} the normal quantile of `conflvl` (the intervals are read as
+#' symmetric normal ones). Cochran's \eqn{Q} has a chi-squared
+#' distribution on \eqn{G - 1} degrees of freedom when the groups share
+#' one value, and \eqn{I^2} is the share of the spread that is real rather than
 #' sampling error (Higgins and Thompson 2002). A pooled figure is a weighted
 #' mean of different populations whenever \eqn{I^2} is large; a
 #' population-weighted total also depends on how many people are in each
@@ -1425,8 +1440,8 @@ print.profcols <- function(x, ...) {
 #'   \code{leftout} (the rows not used) and \code{conflvl}. \code{print()}
 #'   shows it.
 #' @references Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying
-#'   heterogeneity in a meta-analysis. Statistics in Medicine 21(11),
-#'   1539-1558. \doi{10.1002/sim.1186}
+#'   heterogeneity in a meta-analysis. \emph{Statistics in Medicine},
+#'   21(11), 1539-1558. \doi{10.1002/sim.1186}
 #' @examples
 #' # your own table: made-up numbers, with the pooled row named
 #' own <- data.frame(
