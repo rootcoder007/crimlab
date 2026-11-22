@@ -432,8 +432,8 @@ odls <- function(
   web <- grepl("^https?://", url) && isTRUE(capabilities("libcurl")[[1L]])
   if (web && !is.null(size) && !isTRUE(size <= o$chunk)) {
     h <- .odhead(url, hdr)
-    ok <- !is.null(h) && h$status < 300 && h$ranges && is.na(h$enc) &&
-      isTRUE(h$len > o$chunk)
+    ok <- !is.null(h) && isTRUE(h$status < 300) && h$ranges &&
+      is.na(h$enc) && isTRUE(h$len > o$chunk)
     if (ok && .odparts(url, dest, h, hdr, what, fn, o, sleep)) {
       return(invisible(dest))
     }
