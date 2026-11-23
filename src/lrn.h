@@ -224,6 +224,65 @@ void bstrun(const double *x, int n, const int *ncat, double f0, int ntree,
             const int *cs, const int *lft, const int *rgt, const double *val,
             double *f);
 
+// svmfit(): C-classification with the radial kernel, y in {-1, 1}, a bound
+// c[i] for each row; eps the tolerance of the maximal violating pair.
+struct SvmIn {
+  const double *x;
+  int n, p;
+  const int *y;
+  const double *c;
+  double gamma, eps;
+  int maxit;
+};
+struct SvmOut {
+  double rho = 0.0, obj = 0.0;
+  int iter = 0, conv = 0;
+  std::vector<int> sv;        // the rows with alpha > 0
+  std::vector<double> coef;   // y_i alpha_i at them
+  std::vector<double> dec;    // n: the decision values of the rows
+};
+int svmfit(const SvmIn &in, SvmOut &o);
+// sum_q coef_q K(x_sv[q], z_k) - rho at the nz rows of z
+void svmrun(const double *x, int n, int p, const int *sv, int ns, const double *coef, double rho, double gamma,
+            const double *z, int nz, double *dec);
+
+// mlpfit(): one hidden layer of h logistic units; ent 1: logistic output
+// and entropy, 0: linear output and squares; w0 the starting weights
+// (h (p + 2) + 1 of them, in the order of 'nnet').
+struct MlpIn {
+  const double *x;
+  int n, p, h, ent;
+  const double *y, *w, *w0;
+  double decay;
+  int maxit;
+  double abstol, reltol;
+};
+struct MlpOut {
+  std::vector<double> wts, fit;
+  double value = 0.0;
+  int iter = 0, conv = 0;
+};
+int mlpfit(const MlpIn &in, MlpOut &o);
+void mlprun(int p, int h, int ent, const double *w, const double *z, int nz, double *f);
+
+// bartfx(): Bayesian additive regression trees; bin 1: y is 0/1 (probit).
+struct BartIn {
+  const double *x;
+  int n, p;
+  const double *y, *w;
+  int bin, ntree, ndpost, nskip, numcut;
+  double base, power, k, nu, q, sigest;
+  unsigned int seed;
+  const double *xt;
+  int nt;
+};
+struct BartOut {
+  std::vector<double> ftr, fte, sig;  // draws: ndpost x n, ndpost x nt (row by row), ndpost
+  double off = 0.0;
+  long acc = 0;
+};
+int bartfx(const BartIn &in, BartOut &o);
+
 }  // namespace lrx
 
 #endif

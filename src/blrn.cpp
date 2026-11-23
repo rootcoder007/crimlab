@@ -262,3 +262,113 @@ SEXP C_clab_r_sgbsp(SEXP x, SEXP ncat, SEXP f0, SEXP ntree, SEXP off, SEXP var, 
 }
 
 }  // extern "C"
+
+extern "C" {
+
+// svmfit(): y -1/1 (integer), c the bound of each row; ctl: maxit
+SEXP C_clab_r_svmfit(SEXP x, SEXP y, SEXP c, SEXP gamma, SEXP eps, SEXP maxit) {
+  using namespace blrn;
+  clab::who = "svmfit";
+  int np = 0;
+  const lrx::SvmIn in = {REAL_RO(x), nr(x), nc(x), INTEGER_RO(y), REAL_RO(c), d1(gamma), d1(eps), i1(maxit)};
+  lrx::SvmOut *o = held<lrx::SvmOut>(&np);
+  clab::kchk(lrx::svmfit(in, *o), nullptr);
+  static const char *const nm[] = {"rho", "obj", "iter", "conv", "sv", "coef", "dec"};
+  SEXP r = lst(7, nm, &np);
+  SET_VECTOR_ELT(r, 0, Rf_ScalarReal(o->rho));
+  SET_VECTOR_ELT(r, 1, Rf_ScalarReal(o->obj));
+  SET_VECTOR_ELT(r, 2, Rf_ScalarInteger(o->iter));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarLogical(o->conv));
+  SET_VECTOR_ELT(r, 4, iv(o->sv, 1, &np));
+  SET_VECTOR_ELT(r, 5, dv(o->coef, &np));
+  SET_VECTOR_ELT(r, 6, dv(o->dec, &np));
+  UNPROTECT(np);
+  return r;
+}
+
+// the decision values at z; sv from 1
+SEXP C_clab_r_svmp(SEXP x, SEXP sv, SEXP coef, SEXP rho, SEXP gamma, SEXP z) {
+  clab::who = "svmfit";
+  const std::vector<int> s = blrn::z0(sv);
+  SEXP d = PROTECT(Rf_allocVector(REALSXP, Rf_nrows(z)));
+  lrx::svmrun(REAL_RO(x), Rf_nrows(x), Rf_ncols(x), s.data(), static_cast<int>(s.size()), REAL_RO(coef), Rf_asReal(rho),
+              Rf_asReal(gamma), REAL_RO(z), Rf_nrows(z), REAL(d));
+  UNPROTECT(1);
+  return d;
+}
+
+// mlpfit(): ctl: h, ent, maxit; tol: abstol, reltol
+SEXP C_clab_r_mlpfit(SEXP x, SEXP y, SEXP w, SEXP w0, SEXP ctl, SEXP decay, SEXP tol) {
+  using namespace blrn;
+  clab::who = "mlpfit";
+  int np = 0;
+  const int *c = INTEGER_RO(ctl);
+  const lrx::MlpIn in = {REAL_RO(x), nr(x), nc(x), c[0], c[1], REAL_RO(y), REAL_RO(w), REAL_RO(w0), d1(decay), c[2],
+                         REAL_RO(tol)[0], REAL_RO(tol)[1]};
+  lrx::MlpOut *o = held<lrx::MlpOut>(&np);
+  clab::kchk(lrx::mlpfit(in, *o), nullptr);
+  static const char *const nm[] = {"wts", "fit", "value", "iter", "conv"};
+  SEXP r = lst(5, nm, &np);
+  SET_VECTOR_ELT(r, 0, dv(o->wts, &np));
+  SET_VECTOR_ELT(r, 1, dv(o->fit, &np));
+  SET_VECTOR_ELT(r, 2, Rf_ScalarReal(o->value));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarInteger(o->iter));
+  SET_VECTOR_ELT(r, 4, Rf_ScalarLogical(o->conv));
+  UNPROTECT(np);
+  return r;
+}
+
+SEXP C_clab_r_mlpp(SEXP p, SEXP h, SEXP ent, SEXP w, SEXP z) {
+  clab::who = "mlpfit";
+  SEXP f = PROTECT(Rf_allocVector(REALSXP, Rf_nrows(z)));
+  lrx::mlprun(Rf_asInteger(p), Rf_asInteger(h), Rf_asInteger(ent), REAL_RO(w), REAL_RO(z), Rf_nrows(z), REAL(f));
+  UNPROTECT(1);
+  return f;
+}
+
+// bartfx(): ctl: bin, ntree, ndpost, nskip, numcut; par: base, power, k,
+// nu, q, sigest; xt NULL or the rows to forecast
+SEXP C_clab_r_bartfx(SEXP x, SEXP y, SEXP w, SEXP ctl, SEXP par, SEXP seed, SEXP xt) {
+  using namespace blrn;
+  clab::who = "bartfx";
+  int np = 0;
+  const int *c = INTEGER_RO(ctl);
+  const double *a = REAL_RO(par);
+  const int n = nr(x), nt = Rf_isNull(xt) ? 0 : nr(xt);
+  const lrx::BartIn in = {REAL_RO(x), n, nc(x), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2], c[3], c[4], a[0], a[1], a[2],
+                          a[3], a[4], a[5], static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), dp(xt), nt};
+  lrx::BartOut *o = held<lrx::BartOut>(&np);
+  clab::kchk(lrx::bartfx(in, *o), nullptr);
+  static const char *const nm[] = {"ftr", "fte", "sig", "off", "acc"};
+  SEXP r = lst(5, nm, &np);
+  // draws as ndpost x n matrices (the kernel keeps them draw by draw)
+  std::vector<double> a1(o->ftr.size()), a2(o->fte.size());
+  const int nd = c[2];
+  for (int d = 0; d < nd; ++d) {
+    for (int i = 0; i < n; ++i) a1[static_cast<std::size_t>(i) * nd + d] = o->ftr[static_cast<std::size_t>(d) * n + i];
+    for (int i = 0; i < nt; ++i) a2[static_cast<std::size_t>(i) * nd + d] = o->fte[static_cast<std::size_t>(d) * nt + i];
+  }
+  SET_VECTOR_ELT(r, 0, dm(a1, nd, n, &np));
+  SET_VECTOR_ELT(r, 1, dm(a2, nd, nt, &np));
+  SET_VECTOR_ELT(r, 2, dv(o->sig, &np));
+  SET_VECTOR_ELT(r, 3, Rf_ScalarReal(o->off));
+  SET_VECTOR_ELT(r, 4, Rf_ScalarReal(static_cast<double>(o->acc)));
+  UNPROTECT(np);
+  return r;
+}
+
+}  // extern "C"
+
+extern "C" {
+
+// n uniform draws on [0, 1) of the package's generator from seed
+SEXP C_clab_r_lrnunif(SEXP n, SEXP seed) {
+  const int m = Rf_asInteger(n);
+  SEXP u = PROTECT(Rf_allocVector(REALSXP, m));
+  kutil::rng g(static_cast<std::uint64_t>(std::fmod(Rf_asReal(seed), 4294967296.0)) * 1000003ULL + 29ULL);
+  for (int i = 0; i < m; ++i) REAL(u)[i] = g.unif();
+  UNPROTECT(1);
+  return u;
+}
+
+}  // extern "C"
