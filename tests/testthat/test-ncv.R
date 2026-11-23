@@ -691,7 +691,7 @@ test_that("prevalence: one interview in the year, the methods differ", {
   expect_equal(w$vict, g1 * (vic / f1), tolerance = 1e-14)
   # a person seen three times in a year is refused
   expect_error(ncvrt(f$inc, rbind(f$pop, pvp("p1", 1, 1570)), est = "prev"),
-               "person p1 has 3 interviews in 2021")
+               "1 person has more than two interviews in 2021")
 })
 
 test_that("prevalence: OVAM reproduces the 2021 steps of NCJ 308745", {
@@ -979,4 +979,38 @@ test_that("a repeated interview of `pop` is refused", {
   # a repeated record of weight 0 is no interview
   p4 <- rbind(s$pop, transform(s$pop[1L, ], WGTPERCY = 0))
   expect_identical(ncvrt(s$inc, p4), ncvrt(s$inc, s$pop))
+})
+
+test_that("prevalence checks the years asked and names no respondent", {
+  # 2016: person p1 interviewed three times; 2022: one interview each
+  per <- do.call(rbind, lapply(c(2016, 2022), function(y) {
+    data.frame(IDHH = paste0("h", 1:8), IDPER = paste0("p", 1:8),
+               YEARQ = y + 0.1, WGTPERCY = 1000 + 10 * (1:8),
+               V2117 = rep(1:2, each = 4), V2118 = rep(1:2, 4))
+  }))
+  per <- rbind(per, transform(per[c(1, 1), ], YEARQ = 2016 + c(0.2, 0.3)))
+  inc <- data.frame(IDHH = "h3", IDPER = "p3", YEARQ = c(2016.1, 2022.1),
+                    WGTVICCY = 2000, V4016 = 1, V4017 = 1, V4018 = NA,
+                    V4019 = NA, V4529 = 14, V4022 = 3)
+  p22 <- per[floor(per$YEARQ) == 2022, ]
+  for (m in c("old", "ovam")) {
+    r <- ncvrt(inc, per, year = 2022, est = "prev", prev = m)
+    q <- ncvrt(inc, p22, year = 2022, est = "prev", prev = m)
+    # the victimisation of 2016 has no interview in the cut file
+    attr(r, "unmatched") <- attr(q, "unmatched") <- NULL
+    expect_identical(r, q)
+  }
+  # one victim of weight 1030 among 8 persons of total weight 8360
+  expect_equal(ncvrt(inc, per, year = 2022, est = "prev", prev = "old")$prev,
+               100 * 1030 / 8360, tolerance = 1e-14)
+  e <- tryCatch(ncvrt(inc, per, est = "prev"), error = conditionMessage)
+  expect_identical(e, paste("ncvrt: 1 person has more than two interviews",
+                            "in 2016: prevalence counts one or two."))
+  expect_false(grepl("p1", e, fixed = TRUE))
+  per2 <- rbind(per, transform(per[c(2, 2), ], YEARQ = 2016 + c(0.2, 0.3)))
+  expect_error(ncvdf(inc, per2, 2016, 2022, est = "prev",
+                     ygrp = c(2016, 2026)),
+               "ncvdf: 2 persons have more than two interviews in 2016")
+  # the rate takes any number of interviews
+  expect_identical(ncvrt(inc, per, year = 2016)$n, 10)
 })

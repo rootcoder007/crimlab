@@ -717,8 +717,8 @@ struct Ncvd {
   std::vector<double> w, yr, vw, nv, va, wv, tis;
   std::vector<Val> st, ps;
   std::vector<std::string> g, pk;
-  std::vector<int> h2, pv;
-  bool by = false;
+  std::vector<int> h2, pv, m3;
+  bool by = false, pers = true;
 };
 
 // The options of .ncvdat() (.ncvpo()): the incident weights ie, the
@@ -828,35 +828,44 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
   const std::vector<double> tv = po.oiam ? pcods(pop[tis]) : std::vector<double>();
   std::map<std::string, std::size_t> pid;
   std::vector<std::size_t> u, cnt;
-  std::vector<std::string> idl;
   for (std::size_t j = 0; j < pos.size(); ++j) {
     const std::size_t q = pos[j];
     const auto f = fw.find(kp[q]);
     d.wv.push_back(f == fw.end() ? 0.0 : f->second);
     d.h2.push_back(std::round(10 * (yq[q] - std::floor(yq[q]))) >= 3);
     d.tis.push_back(po.oiam ? tv[q] : NA);
-    std::string id;
-    lab(pop[ks[0]][q], id);
     d.pk.push_back(pkey(pop[ks[0]][q]) + "\r" + rfmt7(d.yr[j]));
     const auto e = pid.emplace(d.pk[j], pid.size());
-    if (e.second) {
-      cnt.push_back(0);
-      idl.push_back(id);
-    }
+    if (e.second) cnt.push_back(0);
     u.push_back(e.first->second);
     cnt[e.first->second] += 1;
   }
-  for (std::size_t k = 0; k < cnt.size(); ++k) {
-    if (cnt[k] <= 2) continue;
-    std::size_t j = 0;
-    while (u[j] != k) ++j;
-    return ckstop(c, "%s %s has %d interviews in %s: prevalence counts one or two", pers ? "person" : "household",
-                  idl[k].c_str(), sat<int>(cnt[k]), rfmt7(d.yr[j]).c_str());
-  }
+  d.pers = pers;
   std::vector<int> vk(cnt.size(), 0);
   for (std::size_t j = 0; j < pos.size(); ++j) vk[u[j]] = vk[u[j]] || d.nv[j] > 0;
-  for (std::size_t j = 0; j < pos.size(); ++j) d.pv.push_back(vk[u[j]]);
+  for (std::size_t j = 0; j < pos.size(); ++j) {
+    d.pv.push_back(vk[u[j]]);
+    d.m3.push_back(cnt[u[j]] > 2);
+  }
   return true;
+}
+
+// .ncvpck(): the refusal of a prevalence over the interviews s when
+// persons (or households) have more than two of them in a year: how many
+// in the first such year, never who they are.
+inline bool ncvpck(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s) {
+  std::vector<std::string> ks;
+  double t = 0;
+  for (std::size_t q : s) {
+    if (!d.m3[q]) continue;
+    if (ks.empty()) t = d.yr[q];
+    if (d.yr[q] == t) ks.push_back(d.pk[q]);
+  }
+  if (ks.empty()) return true;
+  std::sort(ks.begin(), ks.end());
+  const int k = sat<int>(std::unique(ks.begin(), ks.end()) - ks.begin());
+  return ckstop(c, "%d %s%s more than two interviews in %s: prevalence counts one or two", k,
+                d.pers ? "person" : "household", k == 1 ? " has" : "s have", rfmt7(t).c_str());
 }
 
 // The years of one estimate and its label: a year (pool false) or the
@@ -1326,6 +1335,7 @@ inline bool ncvpwf(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, int
 // .ncvpv1(): a prevalence of the interviews s.
 inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Val &st, const Nunit &u,
                    const Nopt &o, Nrows &r) {
+  CK(ncvpck(c, d, s));
   std::vector<double> pw;
   CK(ncvpwf(c, d, s, o.prev, pw));
   std::vector<double> y;
@@ -1686,7 +1696,10 @@ bool ncvdf(Ctx &c, Val &out) {
   }
   const std::string la = ncvlab(a), lb = ncvlab(b);
   std::vector<double> y, w;
-  if (kind == 2) CK(ncvpwf(c, d, s, prev, w));
+  if (kind == 2) {
+    CK(ncvpck(c, d, s));
+    CK(ncvpwf(c, d, s, prev, w));
+  }
   for (std::size_t j = 0; j < s.size(); ++j) {
     const std::size_t q = s[j];
     if (kind == 2) {
