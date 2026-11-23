@@ -81,6 +81,11 @@
 #' itself show that a tool treats people unfairly, and a difference by
 #' group may reflect variables the model leaves out.
 #'
+#' Errors: fewer than three levels, or a level of `lev` absent; columns
+#' missing or not numeric or logical; `par` not among `x`; `level` not
+#' strictly between 0 and 1; fitted probabilities that are negative at
+#' points of the data (crossing slopes).
+#'
 #' @inheritParams cemtch
 #' @inheritParams spcure
 #' @param y The name of the ordered outcome column: an ordered factor or a
@@ -102,11 +107,6 @@
 #'   every slope is parallel); `fit` (`loglik`, `aic`, `iter`, `conv`, 1
 #'   when converged); `vcov`; `lev`; `n`; and, for `fam = "acat"` only,
 #'   `fam`, `"acat"` (the cumulative fit has no `fam`, as before).
-#'
-#'   Errors: fewer than three levels, or a level of `lev` absent; columns
-#'   missing or not numeric or logical; `par` not among `x`; `level` not
-#'   strictly between 0 and 1; fitted probabilities that are negative at
-#'   points of the data (crossing slopes).
 #' @references
 #'   Peterson, B. and Harrell, F. E. (1990). Partial proportional odds
 #'   models for ordinal response variables. *Journal of the Royal

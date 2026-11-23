@@ -53,11 +53,6 @@ per covariate (\code{term}, \code{stat}, \code{df}, \code{p}; \code{NA} for a pa
 every slope is parallel); \code{fit} (\code{loglik}, \code{aic}, \code{iter}, \code{conv}, 1
 when converged); \code{vcov}; \code{lev}; \code{n}; and, for \code{fam = "acat"} only,
 \code{fam}, \code{"acat"} (the cumulative fit has no \code{fam}, as before).
-
-Errors: fewer than three levels, or a level of \code{lev} absent; columns
-missing or not numeric or logical; \code{par} not among \code{x}; \code{level} not
-strictly between 0 and 1; fitted probabilities that are negative at
-points of the data (crossing slopes).
 }
 \description{
 An ordered outcome (a risk level, a charge's seriousness, a sentence
@@ -141,6 +136,11 @@ estimates and standard errors.
 A slope that differs between cuts describes the data; it does not by
 itself show that a tool treats people unfairly, and a difference by
 group may reflect variables the model leaves out.
+
+Errors: fewer than three levels, or a level of \code{lev} absent; columns
+missing or not numeric or logical; \code{par} not among \code{x}; \code{level} not
+strictly between 0 and 1; fitted probabilities that are negative at
+points of the data (crossing slopes).
 }
 \examples{
 set.seed(7)
