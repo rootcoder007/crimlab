@@ -75,9 +75,9 @@ standard error of the fit at \eqn{x} with basis row \eqn{b} is
 \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
 lambda D'D)^-1 b)}: the usual one for \code{"ns"} (\eqn{\lambda = 0}) and the
 Bayesian one of a penalised fit for \code{"ps"}, whose intervals hold their level
-on average over \code{x} (Wood 2017, section 6.10). The intervals use Student's t
-on \eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
-the range of \code{x}; a natural spline goes on as a straight line.
+on average over \code{x} (Nychka 1988; Wood 2017, section 6.10). The intervals use
+Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined
+outside the range of \code{x}; a natural spline goes on as a straight line.
 
 Errors: \code{y} or \code{x} not finite numbers of one length; too few points
 for the basis (\code{n} must be above its functions, \code{k} or \code{nseg + 3});
@@ -112,6 +112,10 @@ Springer. \doi{10.1007/978-3-319-19425-7}
 Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
 functions. \emph{Numerische Mathematik}, 31(4), 377-403.
 \doi{10.1007/BF01404567}
+
+Nychka, D. (1988). Bayesian confidence intervals for smoothing
+splines. \emph{Journal of the American Statistical Association}, 83(404),
+1134-1143. \doi{10.1080/01621459.1988.10478711}
 
 Wood, S. N. (2017). \emph{Generalized Additive Models: An Introduction
 with R}, 2nd ed. Chapman and Hall/CRC. \doi{10.1201/9781315370279}

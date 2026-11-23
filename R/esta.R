@@ -782,7 +782,8 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' The likelihood ratio \eqn{LR = 2(\ell_{NB} - \ell_P)} tests
 #' \eqn{\alpha = 0}, a value on the boundary of the parameter space: its
 #' p-value is half the chi-square tail on 1 degree of freedom (Lawless
-#' 1987; Cameron and Trivedi 2013). When the Poisson score of \eqn{\alpha}
+#' 1987; Cameron and Trivedi 2013; the general result is Self and Liang
+#' 1987). When the Poisson score of \eqn{\alpha}
 #' at 0, \eqn{\sum((y - \mu)^2 - y)}, is not positive the data show no
 #' overdispersion: \eqn{\alpha} is 0, the fit is the Poisson one and the
 #' p-value 1.
@@ -829,6 +830,11 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #'   Osgood, D. W. (2000). Poisson-based regression analysis of aggregate
 #'   crime rates. *Journal of Quantitative Criminology*, 16(1), 21-43.
 #'   \doi{10.1023/A:1007521427059}
+#'
+#'   Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
+#'   likelihood estimators and likelihood ratio tests under nonstandard
+#'   conditions. *Journal of the American Statistical Association*,
+#'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
 #' @seealso [cntreg()] for rate ratios between groups; [grprr()] for
 #'   rates of groups without a model.
 #' @examples

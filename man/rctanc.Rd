@@ -50,8 +50,8 @@ sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
   V(tau) = sum_i a_i^2 e_i^2 / (1 - h_i),}
 \eqn{a_i} the element for \eqn{\tau} of \eqn{(Z'Z)^{-1} Z_i},
 \eqn{Z} the design matrix of the fit and \eqn{Z_i} its \eqn{i}th row.
-Without covariates it is Neyman's. The unadjusted row is the difference in
-means with Neyman's standard error
+Without covariates it is Neyman's (Samii and Aronow 2012). The unadjusted row
+is the difference in means with Neyman's standard error
 \eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}.
 
 With \code{fam = "binomial"} a third row standardises a logistic model of
@@ -101,6 +101,11 @@ MacKinnon, J. G. and White, H. (1985). Some
 heteroskedasticity-consistent covariance matrix estimators with
 improved finite sample properties. \emph{Journal of Econometrics}, 29(3),
 305-325. \doi{10.1016/0304-4076(85)90158-7}
+
+Samii, C. and Aronow, P. M. (2012). On equivalencies between
+design-based and regression-based variance estimators for randomized
+experiments. \emph{Statistics & Probability Letters}, 82(2), 365-370.
+\doi{10.1016/j.spl.2011.10.024}
 
 Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate
 adjustment for two-sample treatment comparisons in randomized
