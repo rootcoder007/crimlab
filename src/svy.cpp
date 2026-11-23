@@ -15,7 +15,7 @@
 namespace pev {
 
 double svar(const double *u, int n, const int *st, int nst, const int *ps, int nps,
-            const double *fpc) {
+            const double *fpc, int lonely) {
   // the PSU totals, and each stratum's PSUs and their mean total
   std::vector<double> tot(static_cast<std::size_t>(nps), 0.0), sm(static_cast<std::size_t>(nst), 0.0),
       nh(static_cast<std::size_t>(nst), 0.0);
@@ -28,17 +28,27 @@ double svar(const double *u, int n, const int *st, int nst, const int *ps, int n
     sm[static_cast<std::size_t>(sp[static_cast<std::size_t>(a)])] += tot[static_cast<std::size_t>(a)];
     nh[static_cast<std::size_t>(sp[static_cast<std::size_t>(a)])] += 1.0;
   }
+  // the mean of all the PSU totals: the centre of a lone PSU under
+  // lonely = "adjust"
+  kutil::ksum g;
+  for (int a = 0; a < nps; ++a) g.add(tot[static_cast<std::size_t>(a)]);
+  const double gm = nps > 0 ? g.val() / nps : 0.0;
   kutil::ksum v;
   std::vector<double> ss(static_cast<std::size_t>(nst), 0.0);
   for (int a = 0; a < nps; ++a) {
     const std::size_t h = static_cast<std::size_t>(sp[static_cast<std::size_t>(a)]);
-    const double dlt = tot[static_cast<std::size_t>(a)] - sm[h] / nh[h];
+    const double ctr = nh[h] > 1 ? sm[h] / nh[h] : gm;
+    const double dlt = tot[static_cast<std::size_t>(a)] - ctr;
     ss[h] += dlt * dlt;
   }
   for (int h = 0; h < nst; ++h) {
     const std::size_t q = static_cast<std::size_t>(h);
     const double f = fpc ? nh[q] / fpc[q] : 0.0;
-    v.add((1.0 - f) * nh[q] / (nh[q] - 1.0) * ss[q]);
+    if (nh[q] > 1) {
+      v.add((1.0 - f) * nh[q] / (nh[q] - 1.0) * ss[q]);
+    } else if (lonely == 2) {
+      v.add((1.0 - f) * ss[q]);
+    }
   }
   return v.val();
 }

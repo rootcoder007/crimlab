@@ -3145,7 +3145,7 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
 
 def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any = None,
           stat: Any = "mean", den: Any = None, by: Any = None, ref: Any = None,
-          level: Any = 0.95) -> Any:
+          level: Any = 0.95, lonely: Any = "fail") -> Any:
     """Design-based estimates from a complex survey.
 
     The arguments and the result are those of R's ``svymx()``: see its help
@@ -3164,7 +3164,7 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
     ['est', 'cmp', 'des', 'stat', 'level']
     """
     return jcall("svymx", y=y, w=w, strata=strata, psu=psu, fpc=fpc, stat=stat, den=den, by=by,
-                  ref=ref, level=level)
+                  ref=ref, level=level, lonely=lonely)
 
 
 def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True) -> Any:
@@ -8572,7 +8572,7 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
 
 
 def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
-           fpc: Any = None) -> Any:
+           fpc: Any = None, lonely: Any = "fail") -> Any:
     """Rao-Scott chi-square test for a survey table.
 
     The arguments and the result are those of R's ``rscchi()``: see its help
@@ -8584,7 +8584,7 @@ def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
     >>> r["test"]["test"], len(r["deff"])
     (['pearson', 'rs1', 'rs2', 'f'], 1)
     """
-    return jcall("rscchi", x=x, y=y, w=w, strata=strata, psu=psu, fpc=fpc)
+    return jcall("rscchi", x=x, y=y, w=w, strata=strata, psu=psu, fpc=fpc, lonely=lonely)
 
 
 def mipmm(data: Any, y: Any, x: Any = None, m: Any = 5, k: Any = 5, maxit: Any = 5,

@@ -718,7 +718,7 @@ SEXP C_clab_r_specrv(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP)
 SEXP C_clab_r_gensw(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_trnsp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rcttml(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-SEXP C_clab_r_rscchi(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_rscchi(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_mipmm(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_idwint(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_gtwreg(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -765,7 +765,7 @@ SEXP C_clab_r_dfgof(SEXP, SEXP, SEXP);
 SEXP C_clab_r_dfboot(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dfhill(SEXP, SEXP, SEXP);
 // Survey estimates (bsvy.cpp).
-SEXP C_clab_r_svymx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_svymx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The custody, court and published-table families (bsev.cpp and siblings).
 SEXP C_clab_r_crsev(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_zcomp(SEXP, SEXP, SEXP, SEXP);
@@ -1177,7 +1177,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_gensw", fn<&C_clab_r_gensw>(), 5},
     {"C_clab_r_trnsp", fn<&C_clab_r_trnsp>(), 8},
     {"C_clab_r_rcttml", fn<&C_clab_r_rcttml>(), 11},
-    {"C_clab_r_rscchi", fn<&C_clab_r_rscchi>(), 6},
+    {"C_clab_r_rscchi", fn<&C_clab_r_rscchi>(), 7},
     {"C_clab_r_mipmm", fn<&C_clab_r_mipmm>(), 10},
     {"C_clab_r_idwint", fn<&C_clab_r_idwint>(), 11},
     {"C_clab_r_gtwreg", fn<&C_clab_r_gtwreg>(), 8},
@@ -1215,7 +1215,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_dfgof", fn<&C_clab_r_dfgof>(), 3},
     {"C_clab_r_dfboot", fn<&C_clab_r_dfboot>(), 4},
     {"C_clab_r_dfhill", fn<&C_clab_r_dfhill>(), 3},
-    {"C_clab_r_svymx", fn<&C_clab_r_svymx>(), 10},
+    {"C_clab_r_svymx", fn<&C_clab_r_svymx>(), 11},
     {"C_clab_r_crsev", fn<&C_clab_r_crsev>(), 9},
     {"C_clab_r_zcomp", fn<&C_clab_r_zcomp>(), 4},
     {"C_clab_r_cconc", fn<&C_clab_r_cconc>(), 7},

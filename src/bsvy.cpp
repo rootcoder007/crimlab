@@ -27,8 +27,10 @@ extern "C" {
 //'   one length.
 //' @noRd
 SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, SEXP den,
-                    SEXP by, SEXP ref, SEXP level) {
+                    SEXP by, SEXP ref, SEXP level, SEXP lonely) {
   clab::who = "svymx";
+  static const char *const lo[] = {"fail", "certainty", "adjust"};
+  const int lon = Rf_isNull(lonely) ? 0 : csp::pick(lonely, "lonely", lo, 3);
   static const char *const so[] = {"mean", "total", "prop", "ratio", "var"};
   const int sk = csp::pick(stat, "stat", so, 5);
   const double lv = clab::one(level, "level", 0.0, 1.0);
@@ -86,7 +88,7 @@ SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, 
     for (int a : sp) nh[z(a)] += 1.0;
   }
   for (double v : nh) {
-    if (v < 2) fail("a stratum has one first-stage unit: its variance cannot be estimated.");
+    if (v < 2 && lon == 0) fail("a stratum has one first-stage unit: its variance cannot be estimated.");
   }
   std::vector<double> fv;
   if (!Rf_isNull(fpc)) {
@@ -154,7 +156,7 @@ SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, 
          *ch = c.dbl("hi", nd), *cv = c.dbl("cv", nd), *cn = c.dbl("n", nd);
   double *cdf = c.dbl("df", nd);
   for (int d = 0; d < nd; ++d) {
-    const double se = std::sqrt(pev::svar(u.data() + z(d) * z(n), n, st.data(), nst, ps.data(), nps, fp));
+    const double se = std::sqrt(pev::svar(u.data() + z(d) * z(n), n, st.data(), nst, ps.data(), nps, fp, lon));
     SET_STRING_ELT(cd, d, Rf_isNull(dlev) ? Rf_mkChar("all") : STRING_ELT(dlev, d));
     ce[d] = th[z(d)];
     cs[d] = se;
@@ -176,7 +178,7 @@ SEXP C_clab_r_svymx(SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP stat, 
     for (int d = 0, q = 0; d < nd; ++d) {
       if (d == r0) continue;
       for (int i = 0; i < n; ++i) ud[z(i)] = u[z(d) * z(n) + z(i)] - u[z(r0) * z(n) + z(i)];
-      const double se = std::sqrt(pev::svar(ud.data(), n, st.data(), nst, ps.data(), nps, fp));
+      const double se = std::sqrt(pev::svar(ud.data(), n, st.data(), nst, ps.data(), nps, fp, lon));
       SET_STRING_ELT(kd, q, STRING_ELT(dlev, d));
       kf[q] = th[z(d)] - th[z(r0)];
       ks[q] = se;

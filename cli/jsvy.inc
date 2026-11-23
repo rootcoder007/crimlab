@@ -7,6 +7,9 @@ bool svymx(Ctx &c, Val &out) {
   static const char *const so[] = {"mean", "total", "prop", "ratio", "var"};
   int sk = 0;
   CK(pickd(c, "stat", so, 5, 0, sk));
+  static const char *const lo[] = {"fail", "certainty", "adjust"};
+  int lon = 0;
+  CK(pickd(c, "lonely", lo, 3, 0, lon));
   double lv = 0.0;
   CK(oned(c, "level", 0.95, 0.0, 1.0, lv));
   CK(isvec(c, c["y"], "y"));
@@ -62,7 +65,7 @@ bool svymx(Ctx &c, Val &out) {
     for (int a : sp) nh[zz(a)] += 1.0;
   }
   for (double v : nh) {
-    if (v < 2) return c.fail("a stratum has one first-stage unit: its variance cannot be estimated.");
+    if (v < 2 && lon == 0) return c.fail("a stratum has one first-stage unit: its variance cannot be estimated.");
   }
   std::vector<double> fv;
   if (c.has("fpc")) {
@@ -127,7 +130,7 @@ bool svymx(Ctx &c, Val &out) {
   std::vector<std::string> cd;
   std::vector<double> cs, cl, ch, cv, cdf;
   for (int d = 0; d < nd; ++d) {
-    const double se = std::sqrt(pev::svar(u.data() + zz(d) * sn, n, st.data(), nst, ps.data(), nps, fp));
+    const double se = std::sqrt(pev::svar(u.data() + zz(d) * sn, n, st.data(), nst, ps.data(), nps, fp, lon));
     cd.push_back(hb ? dlev[zz(d)] : "all");
     cs.push_back(se);
     cl.push_back(th[zz(d)] - tq * se);
@@ -151,7 +154,7 @@ bool svymx(Ctx &c, Val &out) {
     for (int d = 0; d < nd; ++d) {
       if (d == r0) continue;
       for (std::size_t i = 0; i < sn; ++i) ud[i] = u[zz(d) * sn + i] - u[zz(r0) * sn + i];
-      const double se = std::sqrt(pev::svar(ud.data(), n, st.data(), nst, ps.data(), nps, fp));
+      const double se = std::sqrt(pev::svar(ud.data(), n, st.data(), nst, ps.data(), nps, fp, lon));
       kd.push_back(dlev[zz(d)]);
       kf.push_back(th[zz(d)] - th[zz(r0)]);
       ks.push_back(se);

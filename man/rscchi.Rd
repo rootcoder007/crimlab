@@ -5,7 +5,15 @@
 \alias{print.rscchi}
 \title{Rao-Scott chi-square test for a survey table}
 \usage{
-rscchi(x, y, w = NULL, strata = NULL, psu = NULL, fpc = NULL)
+rscchi(
+  x,
+  y,
+  w = NULL,
+  strata = NULL,
+  psu = NULL,
+  fpc = NULL,
+  lonely = c("fail", "certainty", "adjust")
+)
 
 \method{print}{rscchi}(x, ...)
 }
@@ -23,6 +31,9 @@ each respondent: labels.}
 
 \item{fpc}{\code{NULL} or the number of first-stage units in the population
 of each respondent's stratum (constant within strata).}
+
+\item{lonely}{What a stratum with one first-stage unit does to the
+variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}.}
 
 \item{...}{Not used by \code{print()}.}
 }
