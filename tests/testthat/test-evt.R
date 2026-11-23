@@ -1229,3 +1229,207 @@ test_that("coxreg: a published model applied without refitting", {
          cxx, at = 1, newx = data.frame(x = 1, a = NA_real_))
   ))
 })
+
+# ---- rskval: bands, intervals at cuts, a time horizon, the formulas -----
+
+test_that("rskval: the documented formulas with counts, from their text", {
+  s <- c(0.2, 0.2, 0.5, 0.5, 0.5, 0.7, 0.9, 0.3, 0.6, 0.6)
+  y <- c(0, 1, 0, 1, 1, 0, 1, 0, 0, 1)
+  w <- c(3, 1, 2, 4, 1, 2, 5, 6, 1, 2)
+  r <- rskval(s, y, w = w, bins = 3, cut = 0.5, cuts = c(0.3, 0.6),
+              cost = 3, level = 0.9)
+  i1 <- which(y == 1)
+  i0 <- which(y == 0)
+  m <- sum(w[i1])
+  n <- sum(w[i0])
+  psi <- outer(s[i1], s[i0], function(a, b) (a > b) + 0.5 * (a == b))
+  A <- sum(outer(w[i1], w[i0]) * psi) / (m * n)
+  v10 <- drop(psi %*% w[i0]) / n
+  v01 <- drop(w[i1] %*% psi) / m
+  va <- sum(w[i1] * (v10 - A)^2) / (m - 1) / m +
+    sum(w[i0] * (v01 - A)^2) / (n - 1) / n
+  expect_equal(c(r$auc$n1, r$auc$n0, r$auc$auc, r$auc$se),
+               c(m, n, A, sqrt(va)), tolerance = 1e-13)
+  h <- qnorm(0.95) * sqrt(va) / (A * (1 - A))
+  expect_equal(c(r$auc$lo, r$auc$hi), plogis(qlogis(A) + c(-h, h)))
+  # the bins: ceiling(bins c / N - 1e-9), c the cases at or below
+  N <- sum(w)
+  cnt <- vapply(s, function(v) sum(w[s <= v]), 0)
+  b <- ceiling(3 * cnt / N - 1e-9)
+  b <- match(b, sort(unique(b)))
+  nb <- tapply(w, b, sum)
+  pb <- tapply(w * s, b, sum) / nb
+  ob <- tapply(w * y, b, sum) / nb
+  expect_equal(r$tab$n, as.numeric(nb))
+  expect_equal(r$tab$pred, as.numeric(pb))
+  expect_equal(r$tab$obs, as.numeric(ob))
+  x <- as.numeric(nb * ob)
+  expect_equal(r$tab$lo, qbeta(0.05, x, nb - x + 1), ignore_attr = TRUE)
+  expect_equal(r$tab$hi, qbeta(0.95, x + 1, nb - x), ignore_attr = TRUE)
+  o <- m / N
+  bs <- sum(w * (s - y)^2) / N
+  expect_equal(unlist(r$brier[-1], use.names = FALSE),
+               c(bs, sum(nb * (pb - ob)^2) / N, sum(nb * (ob - o)^2) / N,
+                 o * (1 - o), o, 1 - bs / (o * (1 - o))))
+  E <- as.numeric(nb * pb)
+  expect_equal(c(r$cal$ece, r$cal$mce, r$cal$hl, r$cal$oe),
+               c(sum(nb * abs(ob - pb)) / N, max(abs(ob - pb)),
+                 sum((x - E)^2 / (E * (1 - E / nb))), m / sum(w * s)))
+  expect_equal(r$cal$hlp, pchisq(r$cal$hl, 1, lower.tail = FALSE))
+  # the calibration regressions: the likelihood equations hold
+  lp <- qlogis(s)
+  ph <- plogis(r$cal$int + r$cal$slope * lp)
+  expect_lt(max(abs(c(sum(w * (y - ph)), sum(w * (y - ph) * lp)))), 1e-8)
+  X <- cbind(1, lp)
+  se <- sqrt(diag(solve(crossprod(X * (w * ph * (1 - ph)), X))))
+  expect_equal(c(r$cal$intlo, r$cal$slopehi),
+               c(r$cal$int - qnorm(0.95) * se[[1]],
+                 r$cal$slope + qnorm(0.95) * se[[2]]), tolerance = 1e-8)
+  expect_lt(abs(sum(w * (y - plogis(r$cal$citl + lp)))), 1e-8)
+  # the cut: positive above it
+  tp <- sum(w[s > 0.5 & y == 1])
+  fp <- sum(w[s > 0.5 & y == 0])
+  tn <- sum(w[s <= 0.5 & y == 0])
+  fn <- sum(w[s <= 0.5 & y == 1])
+  t1 <- r$thr
+  expect_equal(c(t1$tp, t1$fp, t1$tn, t1$fn), c(tp, fp, tn, fn))
+  expect_equal(c(t1$sens, t1$spec, t1$ppv, t1$npv),
+               c(tp / (tp + fn), tn / (tn + fp), tp / (tp + fp),
+                 tn / (tn + fn)))
+  expect_equal(c(t1$senslo, t1$senshi),
+               c(qbeta(0.05, tp, fn + 1), qbeta(0.95, tp + 1, fn)))
+  expect_equal(c(t1$npvlo, t1$npvhi),
+               c(qbeta(0.05, tn, fn + 1), qbeta(0.95, tn + 1, fn)))
+  expect_equal(t1$cerr, (3 * fn + fp) / (3 * (tp + fn) + fp + tn))
+  # the bands
+  bd <- r$band
+  expect_identical(bd$band, c("<= 0.3", "(0.3, 0.6]", "> 0.6"))
+  k <- findInterval(s, c(0.3, 0.6), left.open = TRUE) + 1
+  expect_equal(bd$n, as.numeric(tapply(w, k, sum)))
+  expect_equal(bd$obs, as.numeric(tapply(w * y, k, sum) / tapply(w, k, sum)))
+  expect_equal(bd$hi[1L], qbeta(0.95, 1 + 1, 10 - 1))
+  # the paired variance is DeLong's L S L' for L = (1, -1)
+  s2 <- c(0.4, 0.1, 0.6, 0.3, 0.8, 0.2, 0.7, 0.5, 0.9, 0.35)
+  q <- rskval(s, y, w = w, score2 = s2)$pair
+  p2 <- outer(s2[i1], s2[i0], function(a, b) (a > b) + 0.5 * (a == b))
+  A2 <- sum(outer(w[i1], w[i0]) * p2) / (m * n)
+  d10 <- v10 - drop(p2 %*% w[i0]) / n
+  d01 <- v01 - drop(w[i1] %*% p2) / m
+  vd <- sum(w[i1] * (d10 - (A - A2))^2) / (m - 1) / m +
+    sum(w[i0] * (d01 - (A - A2))^2) / (n - 1) / n
+  expect_equal(c(q$dif, q$se), c(A - A2, sqrt(vd)), tolerance = 1e-13)
+})
+
+test_that("rskval: values of the mapping of the risk-tool papers", {
+  s <- c(0, 0, 0, 1, 1, 2, 2, 2, 3, 3)
+  y <- c(0, 0, 1, 0, 1, 1, 0, 1, 1, 1)
+  r <- rskval(plogis(-2 + s), y)
+  expect_equal(r$cal$ece, 0.2142391, tolerance = 1e-6)
+  expect_equal(r$auc$auc, 0.7708333, tolerance = 1e-6)
+  # the mean over cases of |p - rate of the cases with that score|
+  expect_equal(r$cal$ece, mean(abs(plogis(-2 + s) - ave(y, s))))
+  b <- rskval(c(0.1, 0.2, 0.7, 0.3, 0.6), c(0, 0, 1, 0, 1))$brier
+  expect_equal(c(b$brier, b$zero, b$unc, b$scaled),
+               c(0.078, 0.4, 0.24, 0.675))
+})
+
+test_that("rskval: the outcome by a horizon, dropped or weighted", {
+  tm <- c(1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8, 9)
+  ev <- c(1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1)
+  p <- c(0.8, 0.3, 0.6, 0.7, 0.2, 0.5, 0.4, 0.6, 0.1, 0.3, 0.2, 0.4)
+  # by time 5: events at 1, 2, 3, 4; followed past 5, or to 5 exactly
+  # without an event: rows 7 to 12; censored before: rows 2 and 5
+  y <- c(1, NA, 1, 1, NA, 1, 0, 0, 0, 0, 0, 0)
+  k <- !is.na(y)
+  d <- rskval(p, time = tm, event = ev, at = 5, cens = "drop")
+  expect_equal(d[c("auc", "brier", "cal", "tab")],
+               rskval(p[k], y[k])[c("auc", "brier", "cal", "tab")])
+  expect_identical(c(d$at, d$cens), c("5", "drop"))
+  expect_output(print(d), "outcome by time 5 \\(drop\\)")
+  # G just before u. Censoring at 2: the event at 2 goes first, so 9
+  # later rows and the censored one are at risk; at 4: 6 later rows
+  # and the censored one
+  g2 <- 1 - 1 / 10
+  g4 <- g2 * (1 - 1 / 7)
+  w <- c(1, 0, 1, 1 / g2, 0, 1 / g2, rep(1 / g4, 6))
+  r <- rskval(p, time = tm, event = ev, at = 5)
+  i1 <- which(k & y == 1)
+  i0 <- which(k & y == 0)
+  psi <- outer(p[i1], p[i0], function(a, b) (a > b) + 0.5 * (a == b))
+  A <- sum(outer(w[i1], w[i0]) * psi) / (sum(w[i1]) * sum(w[i0]))
+  expect_equal(r$auc$auc, A, tolerance = 1e-13)
+  expect_equal(r$auc$n1, sum(w[i1]))
+  expect_equal(r$brier$brier, sum(w[k] * (p[k] - y[k])^2) / sum(w[k]))
+  expect_equal(r$cal$oe, sum(w[i1]) / sum(w[k] * p[k]))
+  # the weights sum to the cases: nobody is lost
+  expect_equal(r$n, 12)
+  # estimated weights: no standard errors, intervals or tests
+  expect_true(all(is.na(r$auc[c("se", "lo", "hi")])))
+  expect_true(all(is.na(r$cal[c("intlo", "slopehi", "hl", "hlp")])))
+  expect_true(all(is.na(r$tab[c("lo", "hi")])))
+  expect_false(is.na(r$cal$slope))
+  t1 <- rskval(p, time = tm, event = ev, at = 5, cut = 0.45, cuts = 0.45,
+               grp = rep(c("a", "b"), 6))
+  expect_true(all(is.na(t1$thr[c("senslo", "npvhi")])))
+  expect_true(all(is.na(t1$band[c("lo", "hi")])))
+  expect_true(all(is.na(t1$dif[c("se", "z", "p")])))
+  expect_equal(t1$thr$sens[1L], sum(w[i1][p[i1] > 0.45]) / sum(w[i1]))
+  # nobody censored before the horizon: both methods are the plain one
+  a <- rskval(p, time = tm, event = ev, at = 1.5)
+  b <- rskval(p, as.numeric(tm <= 1.5 & ev == 1))
+  expect_equal(a$auc, b$auc)
+  expect_false(is.na(a$auc$se) && !is.na(b$auc$se))
+  # counts enter the censoring estimate as repeated rows
+  cnt <- c(2, 1, 1, 3, 2, 1, 1, 2, 1, 1, 2, 1)
+  i <- rep(seq_along(tm), cnt)
+  x1 <- rskval(p, time = tm, event = ev, at = 5, w = cnt)
+  x2 <- rskval(p[i], time = tm[i], event = ev[i], at = 5)
+  expect_equal(x1$auc, x2$auc, tolerance = 1e-12)
+  expect_equal(x1$brier, x2$brier, tolerance = 1e-12)
+  errs("rskval", list(
+    list("give `y`, or `time`, `event` and `at` without `y`", p,
+         time = tm, event = ev),
+    list("give `y`, or `time`, `event` and `at` without `y`", p,
+         y = ev, time = tm, event = ev, at = 5),
+    list("`at` must be a single number", p, time = tm, event = ev,
+         at = c(1, 2)),
+    list("`at` must be positive", p, time = tm, event = ev, at = 0),
+    list("`time` must be at least 0", p, time = -tm, event = ev, at = 5),
+    list("`event` must be 0 or 1", p, time = tm, event = ev + 1, at = 5),
+    list("`time` must have one value per row, 12", p, time = tm[-1],
+         event = ev[-1], at = 5),
+    list("`y` must hold both outcomes", p, time = tm, event = ev,
+         at = 0.5),
+    list("`cens` must be one of", p, time = tm, event = ev, at = 5,
+         cens = "km"),
+    list("`cuts` must be increasing", p, ev, cuts = c(0.5, 0.2))
+  ))
+})
+
+test_that("rskval: weighting recovers what dropping loses", {
+  set.seed(3)
+  n <- 4000
+  lp <- rnorm(n)
+  tt <- rexp(n, 0.3 * exp(lp))
+  cc <- pmin(rexp(n, 0.25), 4)
+  p <- 1 - exp(-0.6 * exp(lp))
+  full <- rskval(p, as.numeric(tt <= 2))
+  ip <- rskval(p, time = pmin(tt, cc), event = tt <= cc, at = 2)
+  dr <- rskval(p, time = pmin(tt, cc), event = tt <= cc, at = 2,
+               cens = "drop")
+  expect_lt(abs(ip$cal$oe - full$cal$oe), 0.03)
+  expect_gt(dr$cal$oe - full$cal$oe, 0.06)
+  expect_lt(abs(ip$auc$auc - full$auc$auc), 0.01)
+  expect_lt(abs(ip$brier$brier - full$brier$brier), 0.005)
+  skip_if_not_installed("prodlim")
+  tm <- pmin(tt, cc)[1:300]
+  ev <- as.numeric(tt <= cc)[1:300]
+  G <- prodlim::prodlim(prodlim::Hist(tm, ev) ~ 1, reverse = TRUE)
+  gm <- function(u) stats::predict(G, times = u - 1e-9)
+  y1 <- ev == 1 & tm <= 2
+  w <- ifelse(y1, 1 / vapply(tm, gm, 0), ifelse(tm > 2, 1 / gm(2), 0))
+  r <- rskval(p[1:300], time = tm, event = ev, at = 2)
+  expect_equal(r$brier$brier, sum(w * (p[1:300] - y1)^2) / sum(w),
+               tolerance = 1e-10)
+  expect_equal(r$auc$n1, sum(w[y1]), tolerance = 1e-10)
+})

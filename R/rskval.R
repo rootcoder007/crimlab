@@ -7,41 +7,81 @@
 #' gives the area under the ROC curve with DeLong's variance, overall and
 #' by group, the test that two groups' areas are equal, the paired test
 #' of two scores on the same cases, the Brier score with Murphy's
-#' decomposition, the calibration intercept and slope, calibration in the
-#' large, the expected and maximum calibration errors, the
-#' Hosmer-Lemeshow statistic and the table behind a calibration plot. A
-#' score that is a level (1 to K) gets the area and the outcome rate at
-#' each level with an exact interval.
+#' decomposition and its reference values, the calibration intercept and
+#' slope, calibration in the large, the expected and maximum calibration
+#' errors, the Hosmer-Lemeshow statistic, the table behind a calibration
+#' plot, the outcome rates in risk bands, and sensitivity, specificity
+#' and the predictive values at given cuts with a cost-weighted error.
+#' The outcome is given as 0/1, or as a time and an event indicator with
+#' a horizon. Report the table at the cut in use as well as the area:
+#' discrimination alone does not show the costs of the two kinds of
+#' error (Berk 2019, sec. 5.4).
 #'
-#' **Discrimination.** With \eqn{m} cases that had the outcome and
-#' \eqn{n} that did not, the area is the Mann-Whitney statistic
-#' \deqn{\hat A = \frac{1}{m n} \sum_{i} \sum_{j} \psi(s_i, s_j), \qquad
-#'   \psi = 1 \ (s_i > s_j),\ \tfrac12 \ (s_i = s_j),\ 0 \ (s_i < s_j),}{
-#'   A = sum_i sum_j psi(s_i, s_j) / (m n), psi = 1 if s_i > s_j, 1/2 if
-#'   s_i = s_j, 0 if s_i < s_j,}
-#' the chance that a case with the outcome scores above one without it
-#' (Hanley and McNeil 1982). With \eqn{V_{10,i}}{V10_i} the mean of
-#' \eqn{\psi}{psi} over \eqn{j} and \eqn{V_{01,j}}{V01_j} its mean over
-#' \eqn{i}, DeLong, DeLong and Clarke-Pearson (1988) estimate
+#' @section Setting and notation:
+#' Case \eqn{i = 1, \dots, N}{i = 1, ..., N} has the score \eqn{s_i}
+#' (higher means more risk), the outcome \eqn{y_i \in \{0, 1\}}{y_i in
+#' {0, 1}}, a count \eqn{w_i > 0} (`w`, 1 when not given: the number of
+#' identical cases the row stands for) and a group. Sums over cases are
+#' weighted by \eqn{w_i} throughout, so every result is that of the rows
+#' repeated \eqn{w_i} times; \eqn{m = \sum_i w_i y_i}{m = sum_i w_i y_i}
+#' cases have the outcome, \eqn{n = \sum_i w_i (1 - y_i)}{n = sum_i w_i
+#' (1 - y_i)} do not, \eqn{N = m + n}. When every score lies in 0 to 1
+#' (or `prob = TRUE`) it is read as a probability \eqn{p_i = s_i} of the
+#' outcome. Everything is computed for all cases (`grp` `"all"`) and
+#' again within each group. The scores are taken as fixed, the outcomes
+#' as independent draws.
+#'
+#' @section Discrimination:
+#' The estimand is \eqn{A = P(s_i > s_j) + \frac12 P(s_i = s_j)}{A =
+#' P(s_i > s_j) + P(s_i = s_j) / 2} for a random case \eqn{i} with the
+#' outcome and \eqn{j} without. Its estimate is the Mann-Whitney
+#' statistic (Hanley and McNeil 1982)
+#' \deqn{\hat A = \frac{1}{m n} \sum_{i : y_i = 1} \sum_{j : y_j = 0}
+#'   w_i w_j\, \psi(s_i, s_j), \qquad \psi(a, b) = \begin{cases} 1 & a >
+#'   b \\ \tfrac12 & a = b \\ 0 & a < b. \end{cases}}{A^ = sum_(i : y_i =
+#'   1) sum_(j : y_j = 0) w_i w_j psi(s_i, s_j) / (m n), psi(a, b) = 1
+#'   if a > b, 1/2 if a = b, 0 if a < b.}
+#' With the components
+#' \deqn{V_{10,i} = \frac1n \sum_{j : y_j = 0} w_j\, \psi(s_i, s_j),
+#'   \qquad V_{01,j} = \frac1m \sum_{i : y_i = 1} w_i\, \psi(s_i,
+#'   s_j),}{V10_i = sum_(j : y_j = 0) w_j psi(s_i, s_j) / n, V01_j =
+#'   sum_(i : y_i = 1) w_i psi(s_i, s_j) / m,}
+#' DeLong, DeLong and Clarke-Pearson (1988) estimate
 #' \deqn{\widehat{\mathrm{var}}(\hat A) = \frac{S_{10}}{m} +
-#'   \frac{S_{01}}{n},}{var(A) = S10 / m + S01 / n,}
-#' \eqn{S_{10}}{S10} and \eqn{S_{01}}{S01} the sample variances of the
-#' \eqn{V_{10,i}}{V10_i} and the \eqn{V_{01,j}}{V01_j}. The interval is
-#' on the logit scale, \eqn{\mathrm{logit}\,\hat A \pm z\,\mathrm{se} /
-#' \{\hat A (1 - \hat A)\}}{logit(A) +/- z se / (A (1 - A))}. Two groups
-#' are independent samples, so the variance of the difference of their
-#' areas is the sum of the two (`dif`); for two scores on the same cases
-#' (`score2`) the variance of the difference is that formula applied to
-#' the differences of the two scores' \eqn{V_{10}}{V10} and
-#' \eqn{V_{01}}{V01} (`pair`). The area does not depend on the base
-#' rate, but it is not a measure of fairness by itself: groups can have
-#' equal areas and unequal error rates at any cut ([fair()]).
+#'   \frac{S_{01}}{n}, \quad S_{10} = \frac{\sum_{i : y_i = 1} w_i
+#'   (V_{10,i} - \hat A)^2}{m - 1}, \quad S_{01} = \frac{\sum_{j : y_j =
+#'   0} w_j (V_{01,j} - \hat A)^2}{n - 1}}{var(A^) = S10 / m + S01 / n,
+#'   S10 = sum_(i : y_i = 1) w_i (V10_i - A^)^2 / (m - 1), S01 = sum_(j :
+#'   y_j = 0) w_j (V01_j - A^)^2 / (n - 1)}
+#' (`NA` unless \eqn{m > 1} and \eqn{n > 1}). The interval is on the
+#' logit scale,
+#' \deqn{\mathrm{expit}\Big(\mathrm{logit}\,\hat A \pm z_{(1 +
+#'   level)/2}\, \frac{\mathrm{se}}{\hat A (1 - \hat A)}\Big),}{
+#'   expit(logit(A^) +/- z se / (A^ (1 - A^))),}
+#' `NA` when \eqn{\hat A}{A^} is 0 or 1. Two groups \eqn{g, h} are
+#' independent samples: `dif` gives \eqn{\hat A_g - \hat A_h}{A^_g -
+#' A^_h} with standard error \eqn{(\widehat{\mathrm{var}}_g +
+#' \widehat{\mathrm{var}}_h)^{1/2}}{sqrt(var_g + var_h)} and a
+#' two-sided normal test of equal areas. For a second score on the same
+#' cases (`score2`), `pair` gives \eqn{\hat A_1 - \hat A_2}{A^_1 -
+#' A^_2} with the variance above computed from the differences
+#' \eqn{V^{(1)}_{10,i} - V^{(2)}_{10,i}}{V10(1)_i - V10(2)_i} and
+#' \eqn{V^{(1)}_{01,j} - V^{(2)}_{01,j}}{V01(1)_j - V01(2)_j} centred
+#' at the difference of the areas, which is DeLong's \eqn{L S L^\top}{L
+#' S L'} for the contrast \eqn{L = (1, -1)}, and the normal test. The
+#' sums are taken over the sorted distinct scores with cumulative
+#' counts, in order \eqn{N \log N}{N log N} (the midrank identity of
+#' Sun and Xu 2014); no matrix of pairs is formed. The area does not
+#' depend on the base rate, and it is not a measure of fairness by
+#' itself: groups can have equal areas and unequal error rates at any
+#' cut.
 #'
-#' **Brier score.** For probabilities \eqn{p_i}, \eqn{\mathrm{BS} =
-#' \frac1N \sum_i (p_i - y_i)^2}{BS = sum_i (p_i - y_i)^2 / N} (Brier
-#' 1950). With the cases in bins \eqn{b} of \eqn{n_b} cases, mean score
-#' \eqn{\bar p_b}{pbar_b} and outcome rate \eqn{\bar o_b}{obar_b}, and
-#' \eqn{\bar o}{obar} the overall rate, Murphy (1973) splits it into
+#' @section Brier score:
+#' For probabilities, \eqn{\mathrm{BS} = \frac1N \sum_i w_i (p_i -
+#' y_i)^2}{BS = sum_i w_i (p_i - y_i)^2 / N} (Brier 1950). With the
+#' cases in bins \eqn{b} of \eqn{n_b} cases, mean score \eqn{\bar
+#' p_b}{pbar_b} and outcome rate \eqn{\bar o_b}{obar_b}, and \eqn{\bar
+#' o = m / N}{obar = m / N}, Murphy (1973) splits it into
 #' \deqn{\mathrm{rel} = \frac1N \sum_b n_b (\bar p_b - \bar o_b)^2,
 #'   \quad \mathrm{res} = \frac1N \sum_b n_b (\bar o_b - \bar o)^2,
 #'   \quad \mathrm{unc} = \bar o (1 - \bar o),}{rel = sum_b n_b (pbar_b -
@@ -51,61 +91,170 @@
 #' \mathrm{unc}}{BS = rel - res + unc} exactly when every bin holds one
 #' value of the score (at most `bins` distinct values); with more
 #' values the bins pool neighbouring scores and the identity holds for
-#' the binned score only. `scaled` is \eqn{1 - \mathrm{BS} /
+#' the binned score only. Two reference forecasts stand beside it:
+#' `unc` is the Brier score of the cohort rate \eqn{\bar o}{obar} given
+#' to everyone, and `zero`, equal to \eqn{\bar o}{obar}, that of the
+#' forecast 0 for everyone. `scaled` is \eqn{1 - \mathrm{BS} /
 #' \mathrm{unc}}{1 - BS / unc}, the share of the uncertainty the score
-#' removes (0 for the base rate given to everyone).
+#' removes (0 for the cohort rate, negative for a worse forecast).
 #'
-#' **Calibration.** The logistic regression of the outcome on
-#' \eqn{\mathrm{logit}\,p}{logit(p)} (Cox 1958) has intercept 0 and
-#' slope 1 for a calibrated score; a slope below 1 says the scores are
-#' too extreme. `citl`, calibration in the large, is the intercept with
-#' the slope fixed at 1; `oe` the outcomes observed over those expected,
-#' \eqn{\sum y_i / \sum p_i}{sum(y) / sum(p)}. The intervals are Wald
-#' intervals. These are `NA` when a score is exactly 0 or 1 or the
-#' regression has no finite maximum. The expected and the maximum
-#' calibration errors are the mean, weighted by \eqn{n_b}, and the
-#' largest of \eqn{|\bar o_b - \bar p_b|}{|obar_b - pbar_b|} over the
-#' bins. The Hosmer-Lemeshow statistic is \eqn{\sum_b (O_b - E_b)^2 /
-#' \{E_b (1 - E_b / n_b)\}}{sum_b (O_b - E_b)^2 / (E_b (1 - E_b /
-#' n_b))} on the number of bins less 2 degrees of freedom; it depends on
-#' the bins, has little power in small samples and rejects trivial
-#' miscalibration in large ones, and its reference distribution assumes
-#' the score was fitted to these cases: read it with the slope and the
+#' @section Calibration:
+#' The model \eqn{\mathrm{logit}\, P(y_i = 1) = a + b\,
+#' \mathrm{logit}\, p_i}{logit P(y_i = 1) = a + b logit(p_i)} (Cox 1958)
+#' has \eqn{a = 0}, \eqn{b = 1} for a calibrated score; \eqn{b < 1}
+#' says the scores are too extreme. `int` and `slope` are the
+#' maximum-likelihood estimates (Newton-Raphson from 0 until every
+#' coefficient moves by less than 1e-10, at most 100 steps), with Wald
+#' intervals \eqn{\hat a \pm z\, \mathrm{se}}{a^ +/- z se} from the
+#' inverse information \eqn{(X^\top W X)^{-1}}{(X' W X)^-1}, \eqn{W =
+#' \mathrm{diag}\{w_i \hat\pi_i (1 - \hat\pi_i)\}}{W = diag(w_i pi_i (1
+#' - pi_i))}. `citl`, calibration in the large, is \eqn{\hat a}{a^}
+#' with \eqn{b} fixed at 1 (an offset). `oe` is \eqn{\sum_i w_i y_i /
+#' \sum_i w_i p_i}{sum_i w_i y_i / sum_i w_i p_i}, observed over
+#' expected. The three regressions are `NA` when a score is exactly 0
+#' or 1 or the likelihood has no finite maximum (separation). On the
+#' bins,
+#' \deqn{\mathrm{ece} = \frac1N \sum_b n_b |\bar o_b - \bar p_b|, \qquad
+#'   \mathrm{mce} = \max_b |\bar o_b - \bar p_b|, \qquad \mathrm{hl} =
+#'   \sum_b \frac{(O_b - E_b)^2}{E_b (1 - E_b / n_b)},}{ece = sum_b n_b
+#'   |obar_b - pbar_b| / N, mce = max_b |obar_b - pbar_b|, hl = sum_b
+#'   (O_b - E_b)^2 / (E_b (1 - E_b / n_b)),}
+#' with \eqn{O_b = n_b \bar o_b}{O_b = n_b obar_b} and \eqn{E_b = n_b
+#' \bar p_b}{E_b = n_b pbar_b}; with at most `bins` distinct scores
+#' `ece` is the mean over cases of the gap between a score and the
+#' outcome rate of the cases that share it. The Hosmer-Lemeshow
+#' statistic `hl` is referred to the chi-square distribution on the
+#' number of bins less 2 degrees of freedom (`hldf`; `hlp` is `NA` below
+#' 1); a bin predicted exactly 0 or 1 adds 0 when it is right and
+#' infinity when not. That reference distribution was derived for a
+#' model fitted to the same cases by deciles of risk; the statistic
+#' depends on the bins, has little power in small samples and rejects
+#' trivial miscalibration in large ones: read it with the slope and the
 #' table, not alone.
 #'
-#' **Bins.** With at most `bins` distinct scores every distinct score is
-#' a bin (the levels of a tool). Otherwise the cases are cut into
-#' `bins` groups of equal size in order of the score, a case going to
-#' the group \eqn{\lceil \mathrm{bins} \cdot c / N \rceil}{ceiling(bins
-#' c / N)} with \eqn{c} the number of cases at or below its score, so
-#' that equal scores stay together. The interval of a bin's outcome
-#' rate is the exact one of Clopper and Pearson (1934).
+#' @section Bins, bands and cuts:
+#' With at most `bins` distinct scores every distinct score is a bin
+#' (the levels of a tool). Otherwise a case goes to bin \eqn{\lceil
+#' \mathrm{bins} \cdot c_i / N - 10^{-9} \rceil}{ceiling(bins c_i / N -
+#' 1e-9)}, \eqn{c_i} the number of cases with a score at or below its
+#' own, so that the bins hold about equal numbers and equal scores stay
+#' together; empty bins are dropped. `tab` gives per bin the cases, the
+#' outcomes, the mean score and the outcome rate. With `cuts` \eqn{k_1
+#' < \dots < k_K}{k_1 < ... < k_K}, `band` gives the same for the risk
+#' bands \eqn{s \le k_1}{s <= k_1}, \eqn{k_1 < s \le k_2}{k_1 < s <=
+#' k_2}, ..., \eqn{s > k_K} (low, medium, high). The interval of a rate
+#' of \eqn{x} outcomes in \eqn{n} cases is the exact one of Clopper and
+#' Pearson (1934),
+#' \deqn{\mathrm{lo} = B^{-1}(\alpha / 2;\ x,\ n - x + 1), \qquad
+#'   \mathrm{hi} = B^{-1}(1 - \alpha / 2;\ x + 1,\ n - x),}{lo =
+#'   qbeta(alpha / 2, x, n - x + 1), hi = qbeta(1 - alpha / 2, x + 1, n
+#'   - x),}
+#' \eqn{B^{-1}}{qbeta} the quantile of the beta distribution and
+#' \eqn{\alpha = 1 - level}{alpha = 1 - level} (0 at \eqn{x = 0}, 1 at
+#' \eqn{x = n}).
 #'
-#' **Cuts.** With `cut`, a case is predicted to have the outcome when
-#' its score is above the cut (as in [fair()]), and `thr` gives, per
-#' group and cut, the four counts, the sensitivity \eqn{TP / (TP +
-#' FN)}, specificity \eqn{TN / (TN + FP)} and the predictive values
-#' \eqn{TP / (TP + FP)} and \eqn{TN / (TN + FN)}, and the cost-weighted
-#' error
+#' With `cut`, a case is predicted to have the outcome when \eqn{s_i >
+#' k} (as in [fair()]). `thr` gives per group and cut the counts
+#' \eqn{TP, FP, TN, FN}, the sensitivity \eqn{TP / (TP + FN)}, the
+#' specificity \eqn{TN / (TN + FP)}, the positive and negative
+#' predictive values \eqn{TP / (TP + FP)} and \eqn{TN / (TN + FN)},
+#' each with its exact interval, and the cost-weighted error
 #' \deqn{\mathrm{cerr} = \frac{c\, FN + FP}{c\, (TP + FN) + FP + TN},}{
 #'   cerr = (c FN + FP) / (c (TP + FN) + FP + TN),}
 #' the share of cases misclassified when a missed outcome weighs
 #' \eqn{c} = `cost` times a false alarm (Berk 2019); with `cost = 1` it
-#' is the error rate. [fair()] adds intervals and ratios between groups
-#' at one cut.
+#' is the error rate. The predictive values depend on the base rate of
+#' these cases. The table read both ways for any number of classes,
+#' and the choice of a cut for a cost ratio, are the business of
+#' \code{cnftab()} and \code{cstcut()}; [fair()] compares the rates
+#' between groups.
 #'
-#' `w` are counts: a row of weight 3 stands for three cases, so that a
-#' table of risk level by outcome can be given as its cells; the result
-#' is that of the expanded rows. They are not survey weights: no design
-#' enters the variances. The areas and DeLong's components are computed
-#' from the cumulative counts at the sorted distinct scores, in order
-#' \eqn{n \log n}{n log n} (the midrank identity of Sun and Xu 2014),
-#' with no matrix of pairs. Missing values are refused.
+#' @section Outcome by a time horizon:
+#' With `time` \eqn{t_i}, `event` \eqn{\delta_i}{delta_i} and one
+#' horizon `at` \eqn{= \tau}{= tau} in place of `y`, the outcome is
+#' \eqn{y_i = 1} for an event by the horizon (\eqn{\delta_i = 1}{delta_i
+#' = 1}, \eqn{t_i \le \tau}{t_i <= tau}) and \eqn{y_i = 0} for a case
+#' still followed at the horizon without one (\eqn{t_i > \tau}{t_i >
+#' tau}, or \eqn{t_i = \tau}{t_i = tau} and censored). A case censored
+#' before the horizon has no known outcome.
+#'
+#' `cens = "drop"` leaves those cases out and proceeds as above, as
+#' Fazel et al. (2016) did. The cases kept are not a random sample:
+#' every early event is kept while early censored cases, most of whom
+#' would have had no event, are not, so the outcome rate is too high and
+#' the calibration measures are biased towards "predicts too little";
+#' the area is affected less. The variances are those of the cases
+#' kept.
+#'
+#' `cens = "ipcw"` (the default) weights each case with a known outcome
+#' by the inverse of its probability of not being censored first (Graf
+#' et al. 1999; Uno et al. 2007): with the Kaplan-Meier estimate of
+#' remaining uncensored just before \eqn{u},
+#' \deqn{\hat G(u-) = \prod_{c < u} \Big(1 - \frac{q_c}{r_c}\Big),
+#'   \qquad r_c = \sum_i w_i 1\{t_i > c\} + \sum_i w_i 1\{t_i = c,\
+#'   \delta_i = 0\},}{G(u-) = prod_(c < u) (1 - q_c / r_c), r_c = sum_i
+#'   w_i 1(t_i > c) + sum_i w_i 1(t_i = c, delta_i = 0),}
+#' over the distinct censoring times \eqn{c}, \eqn{q_c} the (weighted)
+#' number censored at \eqn{c} (events at a time come before censorings
+#' at it), the count of case \eqn{i} becomes
+#' \deqn{w_i^* = \frac{w_i}{\hat G(t_i-)} \ (y_i = 1), \qquad w_i^* =
+#'   \frac{w_i}{\hat G(\tau-)} \ (y_i = 0),}{w*_i = w_i / G(t_i-) for
+#'   y_i = 1, w*_i = w_i / G(tau-) for y_i = 0,}
+#' and every estimate above is computed with \eqn{w^*}{w*} (the area is
+#' then the cumulative/dynamic area at \eqn{\tau}{tau}; the Brier score
+#' is that of Graf et al.). \eqn{\hat G}{G} is estimated from all cases
+#' together, whatever their group or score. The estimates are
+#' consistent when censoring is unrelated to the event time, the score
+#' and the group. The formulas for standard errors, intervals and tests
+#' above do not hold for estimated weights, so they are returned as
+#' `NA` whenever a weight differs from 1 (no case censored before an
+#' event or the horizon: then the two methods agree and the variances
+#' stand); use `cens = "drop"` or resampling for them. `n`, `n1`, `n0`
+#' and the counts of the tables are then sums of \eqn{w^*}{w*}.
+#'
+#' @section By group:
+#' With `grp` every table is computed within each group as well. One
+#' use is the check of Kleinberg et al. (2018) on whether strict and
+#' lenient decision-makers select on things a score does not see: fit
+#' a model on the cases released by the most lenient group of
+#' decision-makers, predict for held-out released cases, and give
+#' `rskval()` those predictions, their outcomes and the leniency group
+#' as `grp`. If stricter groups screened out risk the score misses,
+#' their released cases fail less often than predicted, `oe` below 1
+#' and `citl` below 0, the more so the stricter the group; equal
+#' calibration across the groups says they did not. The comparison is
+#' of calibration within released cases only and takes the cases as
+#' allotted to decision-makers as good as at random.
+#'
+#' @section Assumptions and limits:
+#' The cases are independent; `w` are counts, not sampling weights, and
+#' no survey design enters any variance. DeLong's variance is
+#' asymptotic. Calibration of a score on the cases it was fitted to is
+#' optimistic. The measures describe the score on these cases; they say
+#' nothing about any one person scored. Not offered: time-dependent
+#' areas over a range of horizons, decision curves, smoothed
+#' calibration curves.
+#'
+#' @section Edge cases:
+#' Missing values are refused. `y` must hold both outcomes overall; a
+#' group with one outcome only gets `NA` for the measures that need
+#' both. Equal scores count one half in the area; all scores equal
+#' gives 0.5. Groups are ordered by their labels sorted in the C
+#' locale. A score that is not a probability (a level 1 to K) gets the
+#' area, `tab`, `band` and `thr`; `brier` and `cal` are `NULL`.
+#'
+#' @section Relation to other software:
+#' `auc`, its variance and the tests are those of `pROC::auc()`,
+#' `pROC::var(method = "delong")` and `pROC::roc.test(method =
+#' "delong")`, paired and unpaired (pROC's default interval is
+#' symmetric, not on the logit scale). `int`, `slope` and `citl` are
+#' `stats::glm(y ~ qlogis(p), binomial)` and `glm(y ~ offset(qlogis(p)),
+#' binomial)`. The intervals of rates are `stats::binom.test()`'s.
 #'
 #' @param score The score of each case: finite numbers, none missing;
 #'   higher means more risk.
 #' @param y The outcome of each case: 0 or 1 (or `FALSE` or `TRUE`),
-#'   both present.
+#'   both present; `NULL` when `time`, `event` and `at` give it.
 #' @param grp `NULL` or the group of each case: labels.
 #' @param w `NULL` or the number of cases each row stands for: positive
 #'   numbers.
@@ -113,8 +262,16 @@
 #'   with `score` by the paired test.
 #' @param bins The number of bins: one whole number from 2.
 #' @param cut `NULL` or the cuts at which to classify: finite numbers.
+#' @param cuts `NULL` or the limits between risk bands: increasing
+#'   finite numbers.
 #' @param cost The cost of a missed outcome relative to a false alarm:
 #'   one positive number.
+#' @param time,event,at `NULL`, or the time of each case (finite
+#'   numbers from 0), whether it ended in the event (1 or `TRUE`) or was
+#'   censored (0 or `FALSE`), and the horizon (one positive number): the
+#'   outcome is the event by `at`.
+#' @param cens With a horizon, `"ipcw"` (the default) to weight for the
+#'   cases censored before it, or `"drop"` to leave them out.
 #' @param prob `NULL` (the score is taken as a probability when every
 #'   value lies in 0 to 1), or `TRUE` or `FALSE` to say whether it is
 #'   one. The Brier score and the calibration measures are computed for
@@ -128,16 +285,20 @@
 #'   otherwise one row per pair of groups (`g1`, `g2`, `dif`, the first
 #'   area less the second, `se`, `z`, `p`); `pair`, `NULL` without
 #'   `score2`, otherwise (`grp`, `auc1`, `auc2`, `dif`, `se`, `z`, `p`);
-#'   `brier` (`grp`, `brier`, `rel`, `res`, `unc`, `scaled`) and `cal`
-#'   (`grp`, `int`, `intlo`, `inthi`, `slope`, `slopelo`, `slopehi`,
-#'   `citl`, `citllo`, `citlhi`, `oe`, `ece`, `mce`, `hl`, `hldf`,
-#'   `hlp`), both `NULL` when the score is not a probability; `tab`, one
-#'   row per group and bin (`grp`, `bin`, `n`, `events`, `pred`, the mean
-#'   score, `obs`, the outcome rate, `lo`, `hi`); `thr`, `NULL` without
-#'   `cut`, otherwise one row per group and cut (`grp`, `cut`, `tp`, `fp`,
-#'   `tn`, `fn`, `sens`, `spec`, `ppv`, `npv`, `cerr`); and `n`, `prob`,
-#'   `bins`, `cost` and `level`. A measure that cannot be computed in a
-#'   group (one outcome only) is `NA`.
+#'   `brier` (`grp`, `brier`, `rel`, `res`, `unc`, `zero`, `scaled`) and
+#'   `cal` (`grp`, `int`, `intlo`, `inthi`, `slope`, `slopelo`,
+#'   `slopehi`, `citl`, `citllo`, `citlhi`, `oe`, `ece`, `mce`, `hl`,
+#'   `hldf`, `hlp`), both `NULL` when the score is not a probability;
+#'   `tab`, one row per group and bin (`grp`, `bin`, `n`, `events`,
+#'   `pred`, the mean score, `obs`, the outcome rate, `lo`, `hi`);
+#'   `thr`, `NULL` without `cut`, otherwise one row per group and cut
+#'   (`grp`, `cut`, `tp`, `fp`, `tn`, `fn`, then `sens`, `spec`, `ppv`
+#'   and `npv` each followed by its interval, as `senslo`, `senshi`, and
+#'   `cerr`); `band`, `NULL` without `cuts`, otherwise one row per group
+#'   and band (`grp`, `band`, `n`, `events`, `pred`, `obs`, `lo`, `hi`);
+#'   and `n`, `prob`, `bins`, `cost`, `at`, `cens` (both `NULL` without
+#'   a horizon) and `level`. A measure that cannot be computed in a
+#'   group is `NA`.
 #' @references
 #'   Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the
 #'   area under a receiver operating characteristic (ROC) curve.
@@ -147,6 +308,11 @@
 #'   Comparing the areas under two or more correlated receiver operating
 #'   characteristic curves: a nonparametric approach. *Biometrics*,
 #'   44(3), 837-845. \doi{10.2307/2531595}
+#'
+#'   Sun, X. and Xu, W. (2014). Fast implementation of DeLong's algorithm
+#'   for comparing the areas under correlated receiver operating
+#'   characteristic curves. *IEEE Signal Processing Letters*, 21(11),
+#'   1389-1393. \doi{10.1109/LSP.2014.2337313}
 #'
 #'   Brier, G. W. (1950). Verification of forecasts expressed in terms of
 #'   probability. *Monthly Weather Review*, 78(1), 1-3.
@@ -165,25 +331,41 @@
 #'   Theory and Methods*, 9(10), 1043-1069.
 #'   \doi{10.1080/03610928008827941}
 #'
+#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#'   fiducial limits illustrated in the case of the binomial.
+#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+#'
+#'   Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999).
+#'   Assessment and comparison of prognostic classification schemes for
+#'   survival data. *Statistics in Medicine*, 18(17-18), 2529-2545.
+#'
+#'   Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating
+#'   prediction rules for t-year survivors with censored regression
+#'   models. *Journal of the American Statistical Association*,
+#'   102(478), 527-537.
+#'
 #'   Steyerberg, E. W., Vickers, A. J., Cook, N. R., Gerds, T., Gonen,
 #'   M., Obuchowski, N., Pencina, M. J. and Kattan, M. W. (2010).
 #'   Assessing the performance of prediction models: a framework for
 #'   traditional and novel measures. *Epidemiology*, 21(1), 128-138.
 #'   \doi{10.1097/EDE.0b013e3181c30fb2}
 #'
-#'   Sun, X. and Xu, W. (2014). Fast implementation of DeLong's algorithm
-#'   for comparing the areas under correlated receiver operating
-#'   characteristic curves. *IEEE Signal Processing Letters*, 21(11),
-#'   1389-1393. \doi{10.1109/LSP.2014.2337313}
+#'   Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein,
+#'   P., Larsson, H. and Mallett, S. (2016). Prediction of violent
+#'   reoffending on release from prison: derivation and external
+#'   validation of a scalable tool. *The Lancet Psychiatry*, 3(6),
+#'   535-543. \doi{10.1016/S2215-0366(16)00103-6}
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
-#'   Justice Settings*. Springer, Cham.
+#'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #'
-#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
-#'   fiducial limits illustrated in the case of the binomial.
-#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
+#'   Mullainathan, S. (2018). Human decisions and machine predictions.
+#'   *The Quarterly Journal of Economics*, 133(1), 237-293.
+#'   \doi{10.1093/qje/qjx032}
 #' @seealso [fair()] and [fairdf()] for error rates at one cut by group,
-#'   [lnroc()] for lineup ROC curves.
+#'   [coxreg()] for the risks of a Cox model by a horizon, [lnroc()] for
+#'   lineup ROC curves.
 #' @examples
 #' set.seed(3)
 #' n <- 500
@@ -191,7 +373,7 @@
 #' lp <- rnorm(n, -0.5)
 #' y <- rbinom(n, 1, plogis(lp))
 #' p <- plogis(1.4 * lp + 0.2) # too extreme, and too high
-#' r <- rskval(p, y, grp = g)
+#' r <- rskval(p, y, grp = g, cut = 0.5, cuts = c(0.2, 0.5))
 #' r
 #' r$cal[1, c("int", "slope", "citl", "oe")]
 #' op <- par(no.readonly = TRUE)
@@ -202,28 +384,56 @@
 #'              w = c(120, 90, 60, 20, 10, 25, 40, 35), cut = 2:3,
 #'              cost = 5)
 #' lv$tab
-#' lv$thr
+#' lv$thr[c("cut", "sens", "spec", "ppv", "npv", "cerr")]
+#' # the outcome by day 365 from follow-up times
+#' tt <- rexp(n, 0.002 * exp(lp))
+#' cc <- runif(n, 100, 900)
+#' rskval(1 - exp(-0.002 * 365 * exp(lp)), time = pmin(tt, cc),
+#'        event = tt <= cc, at = 365)$cal[c("oe", "slope")]
+#' # calibration by leniency group: the strict judges also see `u`
+#' m <- 3000
+#' len <- sample(c("lenient", "middle", "strict"), m, TRUE)
+#' x <- rnorm(m)
+#' u <- rnorm(m)
+#' fail <- rbinom(m, 1, plogis(-1 + x + u))
+#' out <- ifelse(len == "strict", x + u, x) <
+#'   c(lenient = 1.5, middle = 0.7, strict = 0.7)[len]
+#' fit <- glm(fail ~ x, binomial, subset = out & len == "lenient")
+#' ph <- predict(fit, data.frame(x), type = "response")
+#' rskval(ph[out], fail[out], grp = len[out])$cal[c("grp", "oe", "citl")]
 #' try(rskval(c(0.1, 0.2), c(1, 1)))
 #' @export
 rskval <- function(
   score,
-  y,
+  y = NULL,
   grp = NULL,
   w = NULL,
   score2 = NULL,
   bins = 10,
   cut = NULL,
+  cuts = NULL,
   cost = 1,
+  time = NULL,
+  event = NULL,
+  at = NULL,
+  cens = c("ipcw", "drop"),
   prob = NULL,
   level = 0.95
 ) {
   fn <- "rskval"
-  d <- .rvin(score, y, grp, w, score2, prob, fn)
+  cens <- .ckmarg("cens", fn)
+  hz <- .rvhor(y, time, event, at, w, cens, fn)
+  d <- .rvin(score, y, grp, w, score2, prob, hz, fn)
   bins <- .cknum(bins, "bins", fn, min = 2, whole = TRUE)
   if (!is.null(cut)) cut <- .cknum(cut, "cut", fn, scalar = FALSE)
+  if (!is.null(cuts)) {
+    cuts <- .cknum(cuts, "cuts", fn, scalar = FALSE)
+    if (is.unsorted(cuts, strictly = TRUE)) {
+      .ckstop(fn, "`cuts` must be increasing")
+    }
+  }
   cost <- .cknum(cost, "cost", fn, positive = TRUE)
-  d[["cut"]] <- cut
-  d[["cost"]] <- cost
+  d[c("cut", "cuts", "cost")] <- list(cut, cuts, cost)
   level <- .evlev(level, fn)
   z <- stats::qnorm(1 - (1 - level) / 2)
   lab <- c("all", d[["glev"]])
@@ -237,22 +447,27 @@ rskval <- function(
     r
   }
   auc <- bind("auc")
-  structure(
-    list(
-      auc = auc[setdiff(names(auc), "var")],
-      dif = if (length(lab) > 1L) .rvdif(auc[-1L, ]),
-      pair = bind("pair"), brier = bind("brier"), cal = bind("cal"),
-      tab = bind("tab"), thr = bind("thr"), n = sum(d[["w"]]),
-      prob = d[["prob"]], bins = bins, cost = cost, level = level
-    ),
-    class = "rskval"
+  r <- list(
+    auc = auc[setdiff(names(auc), "var")],
+    dif = if (length(lab) > 1L) .rvdif(auc[-1L, ]),
+    pair = bind("pair"), brier = bind("brier"), cal = bind("cal"),
+    tab = bind("tab"), thr = bind("thr"), band = bind("band"),
+    n = sum(d[["w"]]), prob = d[["prob"]], bins = bins, cost = cost,
+    at = at, cens = if (!is.null(at)) cens, level = level
   )
+  if (d[["noci"]]) r <- .rvnoci(r)
+  structure(r, class = "rskval")
 }
 
 #' @export
 print.rskval <- function(x, ...) {
-  cat("rskval: ", format(x[["n"]]), " cases; area under the ROC curve (",
-      format(100 * x[["level"]]), "% intervals)\n", sep = "")
+  cat("rskval: ", format(x[["n"]]), " cases",
+      if (!is.null(x[["at"]])) {
+        paste0(", outcome by time ", format(x[["at"]]), " (", x[["cens"]],
+               ")")
+      },
+      "; area under the ROC curve (", format(100 * x[["level"]]),
+      "% intervals)\n", sep = "")
   print(x[["auc"]], row.names = FALSE)
   if (!is.null(x[["dif"]])) {
     cat("difference of areas between groups:\n")
@@ -266,6 +481,10 @@ print.rskval <- function(x, ...) {
     cat("at the cuts (cost of a missed outcome ", format(x[["cost"]]),
         "):\n", sep = "")
     print(x[["thr"]], row.names = FALSE)
+  }
+  if (!is.null(x[["band"]])) {
+    cat("risk bands:\n")
+    print(x[["band"]], row.names = FALSE)
   }
   if (!is.null(x[["brier"]])) {
     cat("Brier score:\n")
@@ -311,14 +530,16 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' The arguments of rskval(), checked.
 #' @noRd
-.rvin <- function(score, y, grp, w, score2, prob, fn) {
+.rvin <- function(score, y, grp, w, score2, prob, hz, fn) {
   s <- .cknum(score, "score", fn, scalar = FALSE)
   n <- length(s)
-  yy <- .ev01(y, "y", n, fn)
-  wt <- if (is.null(w)) rep(1, n) else .evnum(w, "w", n, fn, positive = TRUE)
-  if (all(yy == 1) || all(yy == 0)) {
-    .ckstop(fn, "`y` must hold both outcomes, 0 and 1")
+  if (is.null(hz)) {
+    yy <- .ev01(y, "y", n, fn)
+    hz <- list(y = yy, keep = rep(TRUE, n), hw = rep(1, n), noci = FALSE)
+  } else if (length(hz[["y"]]) != n) {
+    .ckstop(fn, "`time` must have one value per row, %d", n)
   }
+  wt <- if (is.null(w)) rep(1, n) else .evnum(w, "w", n, fn, positive = TRUE)
   s2 <- if (!is.null(score2)) .evnum(score2, "score2", n, fn)
   gr <- list(code = rep(1L, n), lev = character())
   if (!is.null(grp)) gr <- .eblab(grp, "grp", fn, n)
@@ -328,8 +549,72 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   } else if (.ckflag(prob, "prob", fn) && !in01) {
     .ckstop(fn, "`score` must lie in 0 to 1 to be a probability (`prob`)")
   }
-  list(s = as.numeric(s), y = yy, w = wt, s2 = s2, g = gr[["code"]],
-       glev = gr[["lev"]], prob = prob)
+  k <- hz[["keep"]]
+  yy <- hz[["y"]][k]
+  if (all(yy == 1) || all(yy == 0)) {
+    .ckstop(fn, "`y` must hold both outcomes, 0 and 1")
+  }
+  list(s = as.numeric(s)[k], y = yy, w = (wt * hz[["hw"]])[k], s2 = s2[k],
+       g = gr[["code"]][k], glev = gr[["lev"]], prob = prob,
+       noci = hz[["noci"]])
+}
+
+#' The outcome by the horizon `at` from times and events: 1 for an
+#' event by `at`, 0 for a row still followed at `at` without one; a
+#' row censored before `at` is left out (keep). hw: the inverse of the
+#' probability of being uncensored, 1 with cens = "drop"; noci: some
+#' weight is not 1, so the variances do not apply. NULL without a
+#' horizon.
+#' @noRd
+.rvhor <- function(y, time, event, at, w, cens, fn) {
+  if (is.null(time) && is.null(event) && is.null(at)) {
+    return(NULL)
+  }
+  if (!is.null(y) || is.null(time) || is.null(event) || is.null(at)) {
+    .ckstop(fn, "give `y`, or `time`, `event` and `at` without `y`")
+  }
+  t <- .cknum(time, "time", fn, scalar = FALSE, min = 0)
+  n <- length(t)
+  e <- .ev01(event, "event", n, fn)
+  at <- .cknum(at, "at", fn, positive = TRUE)
+  wt <- if (is.null(w)) rep(1, n) else .evnum(w, "w", n, fn, positive = TRUE)
+  y1 <- e == 1 & t <= at
+  y0 <- t > at | (t == at & e == 0)
+  hw <- rep(1, n)
+  if (cens == "ipcw") {
+    # the Kaplan-Meier estimate of staying uncensored, events before
+    # censorings at one time; G(u-) is its value just before u
+    cs <- sort(unique(t[e == 0]))
+    m <- .evtab(match(t[e == 0], cs), wt[e == 0], length(cs))
+    o <- order(t)
+    lt <- c(0, cumsum(wt[o]))[findInterval(cs, t[o], left.open = TRUE) + 1L]
+    ie <- e == 1 & t %in% cs
+    # at risk of censoring at c: later times, and the censored at c
+    nr <- sum(wt) - lt - .evtab(match(t[ie], cs), wt[ie], length(cs))
+    g <- c(1, cumprod(1 - m / nr))
+    gm <- function(u) g[findInterval(u, cs, left.open = TRUE) + 1L]
+    hw <- ifelse(y1, 1 / gm(t), 1 / gm(at))
+  }
+  keep <- y1 | y0
+  list(y = as.numeric(y1), keep = keep, hw = hw,
+       noci = any(hw[keep] != 1))
+}
+
+#' Without the variances: the results under inverse-probability
+#' weights keep their estimates only.
+#' @noRd
+.rvnoci <- function(r) {
+  blank <- list(auc = c("se", "lo", "hi"), dif = c("se", "z", "p"),
+                pair = c("se", "z", "p"),
+                cal = c("intlo", "inthi", "slopelo", "slopehi", "citllo",
+                        "citlhi", "hl", "hldf", "hlp"),
+                tab = c("lo", "hi"), band = c("lo", "hi"),
+                thr = c("senslo", "senshi", "speclo", "spechi", "ppvlo",
+                        "ppvhi", "npvlo", "npvhi"))
+  for (k in names(blank)) {
+    if (!is.null(r[[k]])) r[[k]][blank[[k]]] <- NA_real_
+  }
+  r
 }
 
 #' The mean of psi over the other outcome for each row: V10 for a row
@@ -382,7 +667,14 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   b <- .rvbin(s, w, bins)
   r[["tab"]] <- .rvtab(b, s, y, w, g, level)
   if (!is.null(d[["cut"]])) {
-    r[["thr"]] <- .rvthr(s, y, w, g, d[["cut"]], d[["cost"]])
+    r[["thr"]] <- .rvthr(s, y, w, g, d[["cut"]], d[["cost"]], level)
+  }
+  if (!is.null(d[["cuts"]])) {
+    b <- findInterval(s, d[["cuts"]], left.open = TRUE) + 1L
+    bd <- .rvtab(b, s, y, w, g, level, length(d[["cuts"]]) + 1L)
+    names(bd)[2L] <- "band"
+    bd[["band"]] <- .rvblab(d[["cuts"]])
+    r[["band"]] <- bd
   }
   if (d[["prob"]]) {
     r[["brier"]] <- .rvbrier(r[["tab"]], s, y, w, g)
@@ -391,9 +683,33 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   r
 }
 
+#' The exact (Clopper-Pearson) interval of x successes in n at level:
+#' a list of lo and hi (NA where n is 0).
+#' @noRd
+.rvcp <- function(x, n, level) {
+  a <- 1 - level
+  ok <- n > 0
+  lo <- hi <- rep(NA_real_, length(x))
+  lo[ok] <- ifelse(x[ok] > 0,
+                   stats::qbeta(a / 2, x[ok], n[ok] - x[ok] + 1), 0)
+  hi[ok] <- ifelse(x[ok] < n[ok],
+                   stats::qbeta(1 - a / 2, x[ok] + 1, n[ok] - x[ok]), 1)
+  list(lo = lo, hi = hi)
+}
+
+#' The labels of the bands cut at `cuts`.
+#' @noRd
+.rvblab <- function(cuts) {
+  f <- format(cuts, trim = TRUE)
+  k <- length(f)
+  c(paste0("<= ", f[1L]),
+    if (k > 1L) paste0("(", f[-k], ", ", f[-1L], "]"),
+    paste0("> ", f[k]))
+}
+
 #' The classification of the rows at each cut (positive above it).
 #' @noRd
-.rvthr <- function(s, y, w, g, cut, cost) {
+.rvthr <- function(s, y, w, g, cut, cost, level) {
   m <- vapply(cut, function(k) {
     pos <- s > k
     c(sum(w[pos & y == 1]), sum(w[pos & y == 0]), sum(w[!pos & y == 0]),
@@ -403,10 +719,16 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   fp <- m[2L, ]
   tn <- m[3L, ]
   fn <- m[4L, ]
+  se <- .rvcp(tp, tp + fn, level)
+  sp <- .rvcp(tn, tn + fp, level)
+  pp <- .rvcp(tp, tp + fp, level)
+  np <- .rvcp(tn, tn + fn, level)
   data.frame(
     grp = g, cut = cut, tp = tp, fp = fp, tn = tn, fn = fn,
-    sens = tp / (tp + fn), spec = tn / (tn + fp), ppv = tp / (tp + fp),
-    npv = tn / (tn + fn),
+    sens = tp / (tp + fn), senslo = se[["lo"]], senshi = se[["hi"]],
+    spec = tn / (tn + fp), speclo = sp[["lo"]], spechi = sp[["hi"]],
+    ppv = tp / (tp + fp), ppvlo = pp[["lo"]], ppvhi = pp[["hi"]],
+    npv = tn / (tn + fn), npvlo = np[["lo"]], npvhi = np[["hi"]],
     cerr = (cost * fn + fp) / (cost * (tp + fn) + fp + tn)
   )
 }
@@ -473,16 +795,13 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' The table of the bins.
 #' @noRd
-.rvtab <- function(b, s, y, w, g, level) {
-  nb <- max(b)
+.rvtab <- function(b, s, y, w, g, level, nb = max(b)) {
   n <- .evtab(b, w, nb)
   ev <- .evtab(b, w * y, nb)
-  a <- 1 - level
-  lo <- ifelse(ev > 0, stats::qbeta(a / 2, ev, n - ev + 1), 0)
-  hi <- ifelse(ev < n, stats::qbeta(1 - a / 2, ev + 1, n - ev), 1)
+  ci <- .rvcp(ev, n, level)
   data.frame(grp = g, bin = seq_along(n), n = n, events = ev,
              pred = .evtab(b, w * s, nb) / n, obs = ev / n,
-             lo = lo, hi = hi)
+             lo = ci[["lo"]], hi = ci[["hi"]])
 }
 
 #' The Brier score and Murphy's decomposition on the bins of tab.
@@ -496,7 +815,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     grp = g, brier = bs,
     rel = sum(tab[["n"]] * (tab[["pred"]] - tab[["obs"]])^2) / N,
     res = sum(tab[["n"]] * (tab[["obs"]] - ob)^2) / N, unc = unc,
-    scaled = if (unc > 0) 1 - bs / unc else NA_real_
+    zero = ob, scaled = if (unc > 0) 1 - bs / unc else NA_real_
   )
 }
 
