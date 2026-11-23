@@ -3203,6 +3203,7 @@ bad("ncvrt", inc = ni, pop = np, year = 1999)
 p4 <- data.frame(id = rep(1:4, each = 3), t = rep(1:3, 4), y = c(0, 0, 1, 0, 1, 0, 2, 3, 4, 5, 3, 4))
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 0)
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 1, model = "zip", starts = 2)
+ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 1, deg = 1, model = "zip")
 ok("gbtrj", d = transform(p4, y = as.numeric(y > 1)), id = "id", y = "y", time = "t", k = 2, deg = 1,
    model = "logit")
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 1, model = "cnorm", lo = 0, hi = 5)

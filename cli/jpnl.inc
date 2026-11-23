@@ -1109,14 +1109,58 @@ inline std::vector<double> gbhalf(F f, const std::vector<double> &th, const std:
   return th;
 }
 
-// .gbm(): the M-step.
-inline void gbm(const Gb &m, Gpar &p, const std::vector<std::vector<double>> &tau) {
+// .gbnd(): -h positive definite, its Cholesky factor with positive pivots.
+inline bool gbnd(const std::vector<std::vector<double>> &h) {
+  const std::size_t n = h.size();
+  std::vector<std::vector<double>> L(n, std::vector<double>(n, 0.0));
+  for (std::size_t j = 0; j < n; ++j) {
+    for (std::size_t i = j; i < n; ++i) {
+      double s = -h[i][j];
+      for (std::size_t a = 0; a < j; ++a) s = s - L[i][a] * L[j][a];
+      if (i == j) {
+        if (!(s > 0)) return false;
+        L[j][j] = std::sqrt(s);
+      } else {
+        L[i][j] = s / L[j][j];
+      }
+    }
+  }
+  return true;
+}
+
+// .gbstep(): h st = g, with h - c I in place of h for "zip" where -h is
+// not positive definite.
+inline bool gbstep(std::vector<std::vector<double>> h, const std::vector<double> &g, bool zip,
+                   std::vector<double> &st) {
+  const std::size_t n = g.size();
+  bool fin = true;
+  for (const std::vector<double> &r : h) {
+    for (double e : r) fin = fin && std::isfinite(e);
+  }
+  if (zip && fin) {
+    double c = 0, dm = 0;
+    for (std::size_t a = 0; a < n; ++a) dm = std::fmax(dm, std::fabs(h[a][a]));
+    for (int i = 0; i <= 60; ++i) {
+      std::vector<std::vector<double>> hc = h;
+      for (std::size_t a = 0; a < n; ++a) hc[a][a] = h[a][a] - c;
+      if (gbnd(hc)) break;
+      c = i == 0 ? 1e-4 * std::fmax(dm, 1.0) : 10 * c;
+    }
+    for (std::size_t a = 0; a < n; ++a) h[a][a] = h[a][a] - c;
+  }
+  return gbsolve(h, g, st);
+}
+
+// .gbm(): the M-step; true when a group took no step although the step
+// promised more than tol.
+inline bool gbm(const Gb &m, Gpar &p, const std::vector<std::vector<double>> &tau, double tol) {
   const std::size_t k = tau.size(), q = sat<std::size_t>(m.q);
   for (std::size_t j = 0; j < k; ++j) {
     long double s = 0;
     for (double e : tau[j]) s += e;
     p.pi[j] = static_cast<double>(s) / m.n;
   }
+  bool stall = false;
   for (std::size_t j = 0; j < k; ++j) {
     const std::vector<double> w = gbw(m, tau, j);
     std::vector<double> th = p.b[j];
@@ -1124,13 +1168,15 @@ inline void gbm(const Gb &m, Gpar &p, const std::vector<std::vector<double>> &ta
     std::vector<double> g, st;
     std::vector<std::vector<double>> h;
     const double q0 = gbq(m, p, j, th, w, &g, &h);
-    const bool ok = gbsolve(h, g, st);
-    th = gbhalf([&](const std::vector<double> &v) { return gbq(m, p, j, v, w, nullptr, nullptr); }, th,
-                ok ? &st : nullptr, q0);
-    p.b[j].assign(th.begin(), th.begin() + sat<std::ptrdiff_t>(q));
-    if (m.model == 1) p.g[j] = th[q];
+    const bool ok = gbstep(h, g, m.model == 1, st);
+    const std::vector<double> v = gbhalf(
+        [&](const std::vector<double> &x) { return gbq(m, p, j, x, w, nullptr, nullptr); }, th,
+        ok ? &st : nullptr, q0);
+    if (ok && v == th && -gbs(g, st) > tol * (std::fabs(q0) + tol)) stall = true;
+    p.b[j].assign(v.begin(), v.begin() + sat<std::ptrdiff_t>(q));
+    if (m.model == 1) p.g[j] = v[q];
   }
-  if (m.model != 3) return;
+  if (m.model != 3) return stall;
   // .gbsig(): one Newton step on log sigma
   auto qf = [&](double phi, double *out) {
     out[0] = out[1] = out[2] = 0;
@@ -1153,6 +1199,7 @@ inline void gbm(const Gb &m, Gpar &p, const std::vector<std::vector<double>> &ta
       },
       {p.phi}, s[2] < 0 ? &st : nullptr, s[0]);
   p.phi = v[0];
+  return stall;
 }
 
 // .gbstart(): start s.
@@ -1207,6 +1254,7 @@ struct Gbfit {
   std::vector<std::vector<double>> tau;
   double ll = 0;
   int iter = 0, conv = 0, start = 0;
+  bool stall = false;
 };
 
 // .gbem(): the iterations from a start.
@@ -1216,10 +1264,10 @@ inline Gbfit gbem(const Gb &m, int k, int s, int maxit, double tol) {
   double llo = -HUGE_VAL, ll = 0;
   int it = 1;
   for (; it <= maxit; ++it) {
-    gbm(m, f.p, f.tau);
+    f.stall = gbm(m, f.p, f.tau, tol);
     ll = gbe(m, f.p, f.tau);
     if (it > 1 && std::fabs(ll - llo) <= tol * (std::fabs(llo) + tol)) {
-      f.conv = 1;
+      f.conv = f.stall ? 0 : 1;
       break;
     }
     llo = ll;
@@ -1533,6 +1581,11 @@ bool gbtrj(Ctx &c, Val &out) {
       best = std::move(f);
       have = true;
     }
+  }
+  if (best.stall && best.conv == 0) {
+    c.warn.push_back(std::string(c.fn) +
+                     ": no step raised the log-likelihood although its gradient is not zero; the fit is not a "
+                     "maximum (`conv` is 0).");
   }
   gbout(m, best, a, out);
   return true;

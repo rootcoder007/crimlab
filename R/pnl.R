@@ -331,9 +331,16 @@ print.crcar <- function(x, ...) {
 #' \eqn{\pi_j} to the mean posterior probability of the group, takes one
 #' Newton step on each group's weighted log-likelihood (halved until it
 #' does not fall), then for `"cnorm"` one on \eqn{\log \sigma}, and
-#' computes the posterior probabilities (E-step). It stops when the
-#' log-likelihood changes by at most `tol` times its size, or after
-#' `maxit` iterations (`conv` says which). The start with the largest
+#' computes the posterior probabilities (E-step). For `"zip"`, whose
+#' log-likelihood is not concave in \eqn{\beta_j} and \eqn{\gamma_j}
+#' together, a Hessian \eqn{H} that is not negative definite is shifted
+#' to \eqn{H - cI}, with \eqn{c} the first of \eqn{10^{-4}},
+#' \eqn{10^{-3}}, ... times its largest absolute diagonal element (at
+#' least 1) that makes it so, and the step goes uphill. It stops when the
+#' log-likelihood changes by at most `tol` times its size (`conv` 1), or
+#' after `maxit` iterations (`conv` 0); `conv` is also 0, with a warning,
+#' when it stops because no step was taken although one promised a gain
+#' above `tol`. The start with the largest
 #' log-likelihood is kept. Standard errors are from the observed
 #' information, the Hessian of the log-likelihood by central differences
 #' of its gradient (the gradient by the identity of Louis 1982, the
@@ -475,6 +482,11 @@ gbtrj <- function(
     f <- .gbem(m, k, .gbstart(m, k, s), maxit, tol)
     f[["start"]] <- s
     if (is.null(best) || f[["ll"]] > best[["ll"]]) best <- f
+  }
+  if (best[["stall"]] && best[["conv"]] == 0) {
+    warning(fn, ": no step raised the log-likelihood although its gradient ",
+            "is not zero; the fit is not a maximum (`conv` is 0).",
+            call. = FALSE)
   }
   .gbout(m, best, a)
 }
@@ -869,23 +881,71 @@ print.gbtrj <- function(x, ...) {
 }
 
 # The M-step: the shares, one Newton step for each group (halved until the
-# weighted log-likelihood does not fall), and one for log sigma.
-.gbm <- function(m, par, tau) {
+# weighted log-likelihood does not fall), and one for log sigma. stall:
+# a group took no step although the step promised more than tol.
+.gbm <- function(m, par, tau, tol) {
   k <- ncol(tau)
   par[["pi"]] <- colSums(tau) / m[["n"]]
   q <- m[["q"]]
+  zp <- par[["kind"]] == "zip"
+  par[["stall"]] <- FALSE
   for (j in seq_len(k)) {
     w <- tau[m[["pi"]], j]
-    th <- c(par[["b"]][, j], if (par[["kind"]] == "zip") par[["g"]][[j]])
+    th <- c(par[["b"]][, j], if (zp) par[["g"]][[j]])
     r <- .gbq(m, par, j, th, w)
-    st <- .gbsolve(r[["h"]], r[["g"]])
-    th <- .gbhalf(function(v) .gbq(m, par, j, v, w, FALSE)[["q"]], th, st,
-                  r[["q"]])
-    par[["b"]][, j] <- th[seq_len(q)]
-    if (par[["kind"]] == "zip") par[["g"]][[j]] <- th[[q + 1L]]
+    st <- .gbstep(r[["h"]], r[["g"]], zp)
+    v <- .gbhalf(function(v) .gbq(m, par, j, v, w, FALSE)[["q"]], th, st,
+                 r[["q"]])
+    if (!is.null(st) && identical(v, th) &&
+          -sum(r[["g"]] * st) > tol * (abs(r[["q"]]) + tol)) {
+      par[["stall"]] <- TRUE
+    }
+    par[["b"]][, j] <- v[seq_len(q)]
+    if (zp) par[["g"]][[j]] <- v[[q + 1L]]
   }
   if (par[["kind"]] == "cnorm") par <- .gbsig(m, par, tau)
   par
+}
+
+# st with h st = g, th - st the Newton step. The zero-inflated
+# log-likelihood is not concave in b and gamma together: where -h is not
+# positive definite, h - c I in its place, c from 1e-4 times the largest
+# |h_ii| (at least 1e-4) up by tens until it is, so th - st goes uphill.
+.gbstep <- function(h, g, zip) {
+  if (zip && all(is.finite(h))) {
+    n <- length(g)
+    c <- 0
+    for (i in 0:60) {
+      if (.gbnd(h - c * diag(n))) {
+        break
+      }
+      c <- if (i == 0L) 1e-4 * max(abs(diag(h)), 1) else 10 * c
+    }
+    h <- h - c * diag(n)
+  }
+  .gbsolve(h, g)
+}
+
+# TRUE when -h is positive definite: its Cholesky factor has positive
+# pivots.
+.gbnd <- function(h) {
+  n <- nrow(h)
+  L <- matrix(0, n, n)
+  for (j in seq_len(n)) {
+    for (i in j:n) {
+      s <- -h[i, j]
+      for (p in seq_len(j - 1L)) s <- s - L[i, p] * L[j, p]
+      if (i == j) {
+        if (!(s > 0)) {
+          return(FALSE)
+        }
+        L[j, j] <- sqrt(s)
+      } else {
+        L[i, j] <- s / L[j, j]
+      }
+    }
+  }
+  TRUE
 }
 
 # One Newton step on log sigma, all groups together.
@@ -1000,16 +1060,17 @@ print.gbtrj <- function(x, ...) {
   llo <- -Inf
   conv <- 0
   for (it in seq_len(maxit)) {
-    par <- .gbm(m, par, tau)
+    par <- .gbm(m, par, tau, tol)
     e <- .gbe(m, par)
     tau <- e[["tau"]]
     if (it > 1L && abs(e[["ll"]] - llo) <= tol * (abs(llo) + tol)) {
-      conv <- 1
+      conv <- if (par[["stall"]]) 0 else 1
       break
     }
     llo <- e[["ll"]]
   }
-  list(par = par, tau = tau, ll = e[["ll"]], iter = it, conv = conv)
+  list(par = par, tau = tau, ll = e[["ll"]], iter = it, conv = conv,
+       stall = par[["stall"]])
 }
 
 # The parameters as one vector: each group's b (and gamma), log sigma,

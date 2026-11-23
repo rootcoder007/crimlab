@@ -96,9 +96,16 @@ log of the standard deviation of \code{y}. Each iteration sets
 \eqn{\pi_j} to the mean posterior probability of the group, takes one
 Newton step on each group's weighted log-likelihood (halved until it
 does not fall), then for \code{"cnorm"} one on \eqn{\log \sigma}, and
-computes the posterior probabilities (E-step). It stops when the
-log-likelihood changes by at most \code{tol} times its size, or after
-\code{maxit} iterations (\code{conv} says which). The start with the largest
+computes the posterior probabilities (E-step). For \code{"zip"}, whose
+log-likelihood is not concave in \eqn{\beta_j} and \eqn{\gamma_j}
+together, a Hessian \eqn{H} that is not negative definite is shifted
+to \eqn{H - cI}, with \eqn{c} the first of \eqn{10^{-4}},
+\eqn{10^{-3}}, ... times its largest absolute diagonal element (at
+least 1) that makes it so, and the step goes uphill. It stops when the
+log-likelihood changes by at most \code{tol} times its size (\code{conv} 1), or
+after \code{maxit} iterations (\code{conv} 0); \code{conv} is also 0, with a warning,
+when it stops because no step was taken although one promised a gain
+above \code{tol}. The start with the largest
 log-likelihood is kept. Standard errors are from the observed
 information, the Hessian of the log-likelihood by central differences
 of its gradient (the gradient by the identity of Louis 1982, the

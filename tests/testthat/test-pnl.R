@@ -279,6 +279,45 @@ test_that("gbtrj() fits the zero-inflated, logit and censored models", {
   expect_equal(exp(one[["coef"]][["est"]]), mean(d$n), tolerance = 1e-10)
 })
 
+test_that("gbtrj() climbs where the zero-inflated Hessian is indefinite", {
+  set.seed(7)
+  age <- 12:24
+  lam <- list(low = exp(-2 + 0 * age), peak = exp(1 - 0.08 * (age - 17)^2))
+  d <- do.call(rbind, lapply(1:30, function(i) {
+    data.frame(id = i, age = age,
+               n = rpois(13, lam[[if (i <= 20) "low" else "peak"]]))
+  }))
+  z <- gbtrj(d, "id", "n", "age", k = 1, deg = 1, model = "zip")
+  # the same likelihood maximised by optim(), x = (age - 18) / 6
+  x <- (d$age - 18) / 6
+  nll <- function(p) {
+    la <- exp(p[[1L]] + p[[2L]] * x)
+    om <- stats::plogis(p[[3L]])
+    -sum(ifelse(d$n == 0, log(om + (1 - om) * exp(-la)),
+                log(1 - om) + stats::dpois(d$n, la, log = TRUE)))
+  }
+  o <- stats::optim(c(0, 0, 0), nll, method = "BFGS",
+                    control = list(reltol = 1e-14, maxit = 1000))
+  expect_lt(abs(z[["stat"]][["loglik"]] + o[["value"]]), 1e-6)
+  expect_equal(z[["coef"]][["est"]], o[["par"]], tolerance = 1e-5)
+  se <- sqrt(diag(solve(stats::optimHess(o[["par"]], nll))))
+  expect_equal(z[["coef"]][["se"]], se, tolerance = 1e-4)
+  expect_identical(z[["stat"]][["conv"]], 1)
+  # -h is not positive definite: the shifted step still goes uphill
+  h <- matrix(c(-2, 1, 1, 3), 2)
+  expect_false(.gbnd(h))
+  expect_true(.gbnd(-diag(2)))
+  g <- c(1, -2)
+  expect_gt(-sum(g * .gbstep(h, g, TRUE)), 0)
+  expect_identical(.gbstep(-diag(2), g, TRUE), -g)
+  # no step taken where one promises a gain: not converged, and said so
+  local_mocked_bindings(.gbhalf = function(f, th, st, q0) th)
+  expect_warning(s <- gbtrj(d, "id", "n", "age", k = 1, deg = 1,
+                            model = "zip"),
+                 "no step raised the log-likelihood")
+  expect_identical(s[["stat"]][["conv"]], 0)
+})
+
 test_that("gbtrj() helpers cope with what cannot be solved", {
   expect_null(.gbsolve(matrix(0, 2, 2), c(1, 1)))
   expect_null(.gbsolve(matrix(c(NA, 1, 1, 1), 2), c(1, 1)))
