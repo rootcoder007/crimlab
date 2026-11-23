@@ -682,6 +682,7 @@ bad("hwkfit", times = c(1, 2), hor = 100)
 ok("trndrr", y = c(402, 377, 390, 368, 331, 310, 305), x = 2017:2023)
 ok("trndrr", y = c(20, 25, 30, 33), expo = c(1000, 1500, 2500, 2600), alt = "up", level = 0.9)
 ok("trndrr", y = c(5, 9, 7, 4, 6, 10, 8, 5), seas = rep(1:4, 2))
+ok("trndrr", y = c(5, 9, 7, 4, 6, 10, 8, 5, 7, 6, 9, 11, 4, 8, 6, 5, 7, 9, 10, 6, 8, 7, 5, 9), seas = rep(1:12, 2))
 ok("trndrr", y = c(0, 0, 5))
 bad("trndrr", y = c(1, 2))
 ok("cusrv", y = c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12), start = 6)
@@ -1192,6 +1193,7 @@ ok("ibench", y = iby, off = ibo, x = data.frame(night = ibx), minn = 5, dr = TRU
 bad("ibench", y = iby, off = ibo, minn = 5, local = TRUE)
 ok("ibench", y = c(1, 0, 1, 1, 0, 0, 1, 0, 1), off = c("a", "a", "a", "a", "b", "b", "b", "b", "c"), minn = 2,
    fdr = 0.1)
+ok("ibench", y = rep(c(1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0), 6), off = rep(c("a", "b", "c", "d", "e", "f"), each = 12), x = cbind(p2 = rep(c(0, 0, 1, 1, 0, 0), each = 12), p3 = rep(c(0, 0, 0, 0, 1, 1), each = 12)), minn = 5)
 bad("ibench", y = c(1, 0), off = c("a", "a"))
 
 # Eyewitness lineups
