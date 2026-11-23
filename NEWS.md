@@ -170,6 +170,16 @@
   years of statements, with its eight indices.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
+* Fixed: `didfe()` with two units in a design with unit and period
+  effects printed a clustered standard error of about 1e-17 and a
+  p-value near 0: the scores of the two clusters cancel exactly, so CR1
+  is 0 by construction. A clustered variance that vanishes against the
+  classical one is now `NA` (with its interval and test), with a
+  warning, in R and on the command line.
+* Fixed: `chomap()` and `smmap()` stopped with "Invalid graphics path"
+  on an area whose rings end with a separator row of `NA` (what
+  `rbind(ring, NA)` in a loop builds); such rows at the start or end are
+  now ignored, as the command line did.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

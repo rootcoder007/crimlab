@@ -293,6 +293,11 @@ double ctlmean(const pevr::pan &pn, const int *d, const double *w) {
   return NA_REAL;
 }
 
+const char *const vanish =
+    "the cluster-robust variance vanishes (the scores of the clusters cancel, as with two"
+    " units in a design with unit and period effects): the standard error, interval and "
+    "test of each term it touches are NA; wcbx() or more clusters are needed.";
+
 const char *const absorbed =
     "the fit failed: a regressor is constant within units and periods (the fixed effects "
     "absorb it), or the regressors are collinear.";
@@ -430,6 +435,7 @@ SEXP C_clab_r_didfe(SEXP y, SEXP unit, SEXP time, SEXP trt, SEXP adj, SEXP clus,
   }
   const fit f = run(m, all);
   if (!f.ok) fail("%s", absorbed);
+  if (fm == 0 && std::isnan(f.v[0])) Rf_warningcall(R_NilValue, "%s: %s", clab::who, vanish);
   SEXP co = PROTECT(ctab(f, x, 0, p, fm > 0, lv));
   ++np;
   // leave one treated unit out at a time
