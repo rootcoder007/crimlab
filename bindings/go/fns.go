@@ -1939,8 +1939,8 @@ func Roemer(args string) (string, error) { return Jrun("roemer", args) }
 // Fdrep runs fdrep() of the R package (arguments: x grp lambda? narm?; ? marks an optional one).
 func Fdrep(args string) (string, error) { return Jrun("fdrep", args) }
 
-// Ladder runs ladder() of the R package (arguments: loss eta?; ? marks an optional one).
-func Ladder(args string) (string, error) { return Jrun("ladder", args) }
+// Ladrbd runs ladrbd() of the R package (arguments: loss eta?; ? marks an optional one).
+func Ladrbd(args string) (string, error) { return Jrun("ladrbd", args) }
 
 // Selftest runs selftest() of the R package (no arguments; ? marks an optional one).
 func Selftest(args string) (string, error) { return Jrun("selftest", args) }

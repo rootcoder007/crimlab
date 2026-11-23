@@ -298,10 +298,10 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
     return jcall("fdrep", x=x, grp=grp, lambda_=lambda_, narm=narm)
 
 
-def ladder(loss: Any, eta: Any = 0.01) -> Any:
+def ladrbd(loss: Any, eta: Any = 0.01) -> Any:
     r"""The Ladder leaderboard.
 
-    The arguments and the result are those of R's ``ladder()``.
+    The arguments and the result are those of R's ``ladrbd()``.
 
     Notes
     -----
@@ -311,7 +311,7 @@ def ladder(loss: Any, eta: Any = 0.01) -> Any:
 
     Examples
     --------
-    >>> ladder([0.30, 0.29, 0.295, 0.25, 0.249, 0.20])["best"]
+    >>> ladrbd([0.30, 0.29, 0.295, 0.25, 0.249, 0.20])["best"]
     0.2
     """
-    return jcall("ladder", loss=loss, eta=eta)
+    return jcall("ladrbd", loss=loss, eta=eta)

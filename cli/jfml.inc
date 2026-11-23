@@ -2,7 +2,7 @@
 //
 // gelbd() (R/gelbd.R), mdpath() (R/mdpath.R), cfair() (R/cfair.R),
 // ldasrc() (R/ldasrc.R), fbloop() (R/fbloop.R), rcours() (R/rcours.R),
-// roemer() (R/roemer.R), fdrep() (R/fdrep.R) and ladder() (R/ladder.R)
+// roemer() (R/roemer.R), fdrep() (R/fdrep.R) and ladrbd() (R/ladrbd.R)
 // for clab_jrun(): the R code in C++, with its checks in its words.
 // Differences from R, by design:
 //  - labels are sorted numerically when all are numbers, otherwise byte by
@@ -2201,9 +2201,9 @@ bool fdrep(Ctx &c, Val &out) {
   return true;
 }
 
-// ---- ladder --------------------------------------------------------------
+// ---- ladrbd --------------------------------------------------------------
 
-bool ladder(Ctx &c, Val &out) {
+bool ladrbd(Ctx &c, Val &out) {
   Dv L;
   CK(num(c, c["loss"], "loss", L));
   double eta = 0.01;

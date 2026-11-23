@@ -256,7 +256,7 @@ reference:
       - rcours
       - roemer
       - fdrep
-      - ladder
+      - ladrbd
       - fbloop
   - title: Plots
     desc: A plot() method for every result with something to draw, the
