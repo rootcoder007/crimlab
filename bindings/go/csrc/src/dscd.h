@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The text work of data description between the arguments and the
 // results, shared by the R binding (bdscd.cpp) and clab_jrun()

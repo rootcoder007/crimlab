@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The 2021 Census Indigenous Population Profile read as published
 // (cnsprof), shares with intervals that carry the long-form sample and

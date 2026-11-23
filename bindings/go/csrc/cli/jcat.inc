@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Categorical integrity (R/catg.R) for clab_jrun(), with the checks and
 // words of R. JSON carries no value labels: declbld() and xfrvrf() take

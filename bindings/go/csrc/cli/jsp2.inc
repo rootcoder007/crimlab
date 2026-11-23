@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Spatial weights and the statistics built on them (src/bsp2.cpp), the
 // directional mean, head-bang smoothing, the correlated random walk and

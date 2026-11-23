@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, forensics: the congruent matching profile segments (CMPS)
 // score of two bullet land signatures (Chen et al. 2019), with the rules

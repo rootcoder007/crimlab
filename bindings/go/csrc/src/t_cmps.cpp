@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Self-test of clab_cmpsc (src/cmps.cpp): a signature against a shifted
 // copy of itself finds the shift and counts every segment that can reach

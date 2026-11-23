@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Statistics Canada's published tables read as published (quality flags
 // kept, suppressed cells never imputed), compared group by group, the

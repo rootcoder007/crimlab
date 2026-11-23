@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of the learners (src/learn.cpp): the ridge closed form, the
 // optimality (Karush-Kuhn-Tucker) conditions of every fit on the path,

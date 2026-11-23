@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, counts over time and across categories: ARIMA and seasonal
 // ARIMA forecasts by exact maximum likelihood (the Kalman filter of

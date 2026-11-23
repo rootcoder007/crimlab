@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // cramerv() (R/crv.R), drfttab() and drftcal() (R/drtab.R), valrules()
 // with its ready-made rules (R/rul.R), and the alcohol and drug use

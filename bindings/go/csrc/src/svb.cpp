@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, Bayesian scaling and ideal points: Bayesian Aldrich-McKelvey
 // (Hare et al. 2015), Bayesian metric MDS and unfolding (Bakker and Poole

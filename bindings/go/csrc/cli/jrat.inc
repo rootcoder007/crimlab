@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Counts, rates and tables (src/bstat.cpp): count regression, rates by
 // group, direct and indirect standardisation, and contingency tables.
