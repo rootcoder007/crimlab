@@ -55,3 +55,4 @@ olsdx	1e-11	0	the columns are centred and scaled before the fit: Cook's distance
 bbscal	1e-10	1e-13	a weight near 7e-4 beside weights near 0.8: with the extended precision of x87 (32-bit x86 without SSE2) its thirteenth digit differs, 1.1e-12 relative
 fmtgrid	1e-12	1e-15	the grid of eceplt is made by adding steps: on x87 a point near 0.05 differs by 4e-16
 gbtrj	1e-10	0	the standard errors come from the Hessian by central differences of the gradient, which carries its rounding: se and z differ by 1.4e-13 relative, and p, a tail probability of z, by 9.1e-12 where z is 7.9 (a p of 1.9e-15)
+panatt	1e-9	0	the balance smd1 after weighting is a difference of weighted means that cancels to about 1e-4 of their size, weighted by an iterated logistic fit: its last digits are rounding (3e-12 relative between builds)
