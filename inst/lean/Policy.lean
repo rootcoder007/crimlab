@@ -19,6 +19,9 @@
     * Least squares on one regressor leaves residuals orthogonal to it;
       the meat of a heteroskedasticity-robust variance, sum e^2 x x', has
       quadratic forms that are not negative.
+    * Cost curves (cstcrv()): the trapezoid area of a curve that stays on
+      the diagonal is 1/2, so its area against the diagonal is 0; with
+      costs from 0 and normalised gains in [0, 1] the area lies in [0, 1].
 -/
 import Mathlib
 
@@ -102,5 +105,35 @@ theorem hc_meat_psd {p : ℕ} (x : Fin n → Fin p → ℝ) (e : Fin n → ℝ) 
     exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
   rw [h]
   exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+/-- cstcrv(): when the normalised gain equals the normalised cost at every
+point (a priority that ignores the covariates, or constant priorities), the
+trapezoid area from (0, 0) to (1, 1) is 1/2, so the area against the
+diagonal is 0. -/
+theorem trap_diag (x : ℕ → ℝ) (n : ℕ) (h0 : x 0 = 0) (h1 : x n = 1) :
+    ∑ j ∈ Finset.range n, (x (j + 1) - x j) * ((x (j + 1) + x j) / 2) - 1 / 2 = 0 := by
+  have e : ∀ j, (x (j + 1) - x j) * ((x (j + 1) + x j) / 2) =
+      x (j + 1) ^ 2 / 2 - x j ^ 2 / 2 := fun j => by ring
+  simp_rw [e]
+  rw [Finset.sum_range_sub (fun j => x j ^ 2 / 2), h0, h1]
+  norm_num
+
+/-- cstcrv(): with costs not negative (x non-decreasing from 0 to 1) and
+every normalised gain in [0, 1], the trapezoid area lies in [0, 1], so the
+reported area lies in [-1/2, 1/2]. Negative effect scores can take the
+normalised gains outside [0, 1]; then this bound does not apply. -/
+theorem trap_mem (x y : ℕ → ℝ) (n : ℕ) (h0 : x 0 = 0) (h1 : x n = 1)
+    (hx : ∀ j, x j ≤ x (j + 1)) (hy : ∀ j, 0 ≤ y j ∧ y j ≤ 1) :
+    0 ≤ ∑ j ∈ Finset.range n, (x (j + 1) - x j) * ((y (j + 1) + y j) / 2) ∧
+      ∑ j ∈ Finset.range n, (x (j + 1) - x j) * ((y (j + 1) + y j) / 2) ≤ 1 := by
+  constructor
+  · refine Finset.sum_nonneg fun j _ => mul_nonneg (sub_nonneg.2 (hx j)) ?_
+    linarith [(hy j).1, (hy (j + 1)).1]
+  · calc ∑ j ∈ Finset.range n, (x (j + 1) - x j) * ((y (j + 1) + y j) / 2)
+        ≤ ∑ j ∈ Finset.range n, (x (j + 1) - x j) := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          have := sub_nonneg.2 (hx j)
+          nlinarith [(hy j).2, (hy (j + 1)).2]
+      _ = 1 := by rw [Finset.sum_range_sub, h0, h1]; ring
 
 end Crimlab.Policy
