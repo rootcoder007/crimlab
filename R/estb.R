@@ -361,6 +361,8 @@ clssmp <- function(
 #'
 #' Errors: `y` not numeric, with an infinite value, shorter than 3, or
 #' with fewer than 3 (level) or 4 (trend) values that are not missing;
+#' with all its values equal when `var` is estimated (the likelihood
+#' then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0);
 #' `model` not one of the two; `var` not 2 (level) or 3 (trend) numbers
 #' from 0 with the first above 0; `h` not a whole number from 0 to
 #' 100000; `level` outside (0, 1).
@@ -429,6 +431,10 @@ kalfl <- function(
   s2 <- sum((ok - sum(ok) / length(ok))^2) / (length(ok) - 1)
   p0 <- 1e6 * (if (s2 > 0) s2 else 1)
   ml <- is.null(v)
+  # all innovations 0: the likelihood grows without bound as eps goes to 0
+  if (ml && all(ok == ok[[1L]])) {
+    .ckstop(fn, "`y` must not be constant when `var` is estimated")
+  }
   if (ml) {
     v <- .ebml(y, tr, ok[[1L]], p0)
   }
