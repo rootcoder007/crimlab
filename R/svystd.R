@@ -41,8 +41,9 @@
 #' freedom (first-stage units less strata).
 #'
 #' With `rep`, the replicate weights of [svyrep()] (whose arguments
-#' `type`, `mean`, `fay`, `scale`, `rscales` and `ctr` pass through
-#' `...`), or `type = "jkn"` without `rep`, every \eqn{\hat R_g}{R_g},
+#' `type`, `mean`, `fay`, `scale`, `rscales`, `ctr`, `id` and `key` pass
+#' through `...`: `mean = 12` for mean bootstrap weights of 12 samples),
+#' or `type = "jkn"` without `rep`, every \eqn{\hat R_g}{R_g},
 #' difference and ratio is computed again with each replicate and its
 #' variance is that of [svyrep()]; a replicate in which a cell has no
 #' denominator is left out.
@@ -67,7 +68,8 @@
 #' Errors: `y` not numeric; `w` not finite numbers from 0; `strat` or
 #' `grp` not labels; `std` not positive numbers named by the levels of
 #' `strat` (the names missing or unknown are listed); an empty cell; a
-#' stratum with one first-stage unit; `fpc` as [svymx()] refuses it; `rep`
+#' stratum with one first-stage unit under `lonely = "fail"`; `fpc` as
+#' [svymx()] refuses it; `lonely` or `fpc` with replicates; `rep`
 #' and its options as [svyrep()] refuses them; `per` not positive; `ref`
 #' not a group; `df` below 1; `level` outside 0 to 1.
 #'
@@ -95,13 +97,17 @@
 #'   position; the first by default.
 #' @param empty `"stop"` to refuse a group with an empty cell, `"renorm"`
 #'   to rescale its shares over the cells it has.
+#' @param lonely What a design stratum with one first-stage unit does to
+#'   the variance by linearisation: `"fail"`, `"certainty"` (no variance
+#'   from it) or `"adjust"` (its total centred at the mean of all units'
+#'   totals), as in [svyreg()].
 #' @param df `NULL` or the degrees of freedom: one number from 1.
 #' @param level The confidence level of the intervals: one number strictly
 #'   between 0 and 1.
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `den`,
 #'   `strat` or `grp`.
 #' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
-#'   `scale`, `rscales` and `ctr` of [svyrep()].
+#'   `scale`, `rscales`, `ctr`, `id` and `key` of [svyrep()].
 #' @return An object of class `svystd`, a list: `est`, one row per group
 #'   (`grp`, `est` the standardised rate times `per`, `se`, `lo`, `hi`,
 #'   `cv` in percent, `n` the respondents, `df`); `cmp`, each group
@@ -146,6 +152,7 @@ svystd <- function(
   per = 1,
   ref = NULL,
   empty = c("stop", "renorm"),
+  lonely = c("fail", "certainty", "adjust"),
   df = NULL,
   level = 0.95,
   narm = FALSE,
@@ -153,6 +160,7 @@ svystd <- function(
 ) {
   fn <- "svystd"
   empty <- .ckmarg("empty", fn)
+  lonely <- .ckmarg("lonely", fn)
   level <- .xpopen(level, "level", fn)
   per <- .cknum(per, "per", fn, positive = TRUE)
   df <- .srdf(df, fn)
@@ -162,10 +170,9 @@ svystd <- function(
   r0 <- .srref(ref, d[["gl"]], fn, "group")
   n <- length(d[["w"]])
   jk <- is.null(rep) && identical(ro[["type"]], "jkn")
-  des <- if (is.null(rep) && !jk) .sgdsg(n, strata, psu, fpc, fn)
+  des <- if (is.null(rep) && !jk) .sgdsg(n, strata, psu, fpc, fn, lonely)
   o <- if (!is.null(rep) || jk) {
-    if (!is.null(fpc)) .ckstop(fn, "`fpc` is not used with replicates")
-    do.call(.srdes, c(list(rep, d[["w"]], strata, psu, fn), ro))
+    .sgrdes(rep, d[["w"]], strata, psu, fpc, lonely, ro, fn)
   }
   f <- .ssfit(d, sh, d[["w"]], empty, fn)
   v <- if (is.null(o)) .sstay(f, d, des, r0) else .ssrep(f, d, sh, o, r0, empty)

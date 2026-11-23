@@ -18,6 +18,7 @@ svystd(
   per = 1,
   ref = NULL,
   empty = c("stop", "renorm"),
+  lonely = c("fail", "certainty", "adjust"),
   df = NULL,
   level = 0.95,
   narm = FALSE,
@@ -62,6 +63,11 @@ position; the first by default.}
 \item{empty}{\code{"stop"} to refuse a group with an empty cell, \code{"renorm"}
 to rescale its shares over the cells it has.}
 
+\item{lonely}{What a design stratum with one first-stage unit does to
+the variance by linearisation: \code{"fail"}, \code{"certainty"} (no variance
+from it) or \code{"adjust"} (its total centred at the mean of all units'
+totals), as in \code{\link[=svyreg]{svyreg()}}.}
+
 \item{df}{\code{NULL} or the degrees of freedom: one number from 1.}
 
 \item{level}{The confidence level of the intervals: one number strictly
@@ -71,7 +77,7 @@ between 0 and 1.}
 \code{strat} or \code{grp}.}
 
 \item{...}{With \code{rep} (or for \code{type = "jkn"}): \code{type}, \code{mean}, \code{fay},
-\code{scale}, \code{rscales} and \code{ctr} of \code{\link[=svyrep]{svyrep()}}.}
+\code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} of \code{\link[=svyrep]{svyrep()}}.}
 }
 \value{
 An object of class \code{svystd}, a list: \code{est}, one row per group
@@ -127,8 +133,9 @@ difference of 0 by Student's \eqn{t} on the design's degrees of
 freedom (first-stage units less strata).
 
 With \code{rep}, the replicate weights of \code{\link[=svyrep]{svyrep()}} (whose arguments
-\code{type}, \code{mean}, \code{fay}, \code{scale}, \code{rscales} and \code{ctr} pass through
-\code{...}), or \code{type = "jkn"} without \code{rep}, every \eqn{\hat R_g}{R_g},
+\code{type}, \code{mean}, \code{fay}, \code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} pass
+through \code{...}: \code{mean = 12} for mean bootstrap weights of 12 samples),
+or \code{type = "jkn"} without \code{rep}, every \eqn{\hat R_g}{R_g},
 difference and ratio is computed again with each replicate and its
 variance is that of \code{\link[=svyrep]{svyrep()}}; a replicate in which a cell has no
 denominator is left out.
@@ -153,7 +160,8 @@ unit in the variance (counted in \code{nna}); otherwise it is refused. \code{w},
 Errors: \code{y} not numeric; \code{w} not finite numbers from 0; \code{strat} or
 \code{grp} not labels; \code{std} not positive numbers named by the levels of
 \code{strat} (the names missing or unknown are listed); an empty cell; a
-stratum with one first-stage unit; \code{fpc} as \code{\link[=svymx]{svymx()}} refuses it; \code{rep}
+stratum with one first-stage unit under \code{lonely = "fail"}; \code{fpc} as
+\code{\link[=svymx]{svymx()}} refuses it; \code{lonely} or \code{fpc} with replicates; \code{rep}
 and its options as \code{\link[=svyrep]{svyrep()}} refuses them; \code{per} not positive; \code{ref}
 not a group; \code{df} below 1; \code{level} outside 0 to 1.
 }

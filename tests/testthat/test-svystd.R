@@ -159,3 +159,27 @@ test_that("bad input is refused in words", {
   expect_error(f(pop, level = 2), "`level`")
   expect_error(svystd(d$v, d$w, d$age, den = d$age), "`den` must be numeric")
 })
+
+test_that("strata of one unit and mean bootstrap weights", {
+  st <- ifelse(d$block == 18, "lone", ifelse(d$block == 17, "lone2",
+                                             d$region))
+  f <- function(...) {
+    svystd(d$v, d$w, d$age, d$sex, c(a1 = 3, a2 = 5, a3 = 2), st, d$block,
+           ...)$est$se
+  }
+  expect_error(f(), "a stratum has one first-stage unit")
+  # stored: survey 4.5, svystandardize() with survey.lonely.psu set
+  expect_equal(f(lonely = "certainty"),
+               c(0.0407258285503, 0.0367296911049), tolerance = 1e-10)
+  expect_equal(f(lonely = "adjust"),
+               c(0.0487093803459, 0.0422374583698), tolerance = 1e-10)
+  expect_error(f(lonely = "adjust", rep = RW), "not used with replicates")
+  a <- svystd(d$v, d$w, d$age, d$sex, pop, rep = RW)
+  b <- svystd(d$v, d$w, d$age, d$sex, pop, rep = RW, mean = 12)
+  expect_equal(c(b$est$se, b$cmp$se), sqrt(12) * c(a$est$se, a$cmp$se),
+               tolerance = 1e-13)
+  tab <- data.frame(RW[180:1, ], key = 180:1)
+  k <- svystd(d$v, d$w, d$age, d$sex, pop, rep = tab, mean = 12, id = 1:180,
+              key = "key")
+  expect_identical(k$est, b$est)
+})

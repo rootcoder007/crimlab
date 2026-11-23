@@ -13,6 +13,7 @@ svyreg(
   fpc = NULL,
   rep = NULL,
   fam = c("gaussian", "binomial", "poisson"),
+  lonely = c("fail", "certainty", "adjust"),
   expo = NULL,
   df = NULL,
   level = 0.95,
@@ -45,6 +46,9 @@ of each respondent's stratum (constant within strata).}
 \item{fam}{\code{"gaussian"} (linear), \code{"binomial"} (logistic) or
 \code{"poisson"} (log-linear).}
 
+\item{lonely}{What a stratum with one first-stage unit does to the
+variance by linearisation: \code{"fail"}, \code{"certainty"} or \code{"adjust"}.}
+
 \item{expo}{For \code{"poisson"}: \code{NULL} or the exposure of each
 respondent, positive numbers; its logarithm is the offset.}
 
@@ -63,7 +67,7 @@ number.}
 \code{expo}.}
 
 \item{...}{With \code{rep} (or for \code{type = "jkn"}): \code{type}, \code{mean}, \code{fay},
-\code{scale}, \code{rscales} and \code{ctr} of \code{\link[=svyrep]{svyrep()}}.}
+\code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} of \code{\link[=svyrep]{svyrep()}}.}
 }
 \value{
 An object of class \code{svyreg}, a list: \code{coef}, one row per
@@ -111,14 +115,26 @@ estimates of \code{survey::svyglm()} (Lumley 2004). Without \code{strata} and
 \code{psu} each respondent is a unit: the heteroskedasticity-robust
 variance with the factor \eqn{n / (n - 1)}.
 
+A stratum with one first-stage unit has no variance of its own:
+\code{lonely = "fail"} refuses it; \code{"certainty"} gives it none (the unit
+taken as sampled with certainty); \code{"adjust"} centres its total at the
+mean of all the units' totals,
+\eqn{(U_{h1} - \bar U)(U_{h1} - \bar U)'}{(U_h1 - Ubar)(U_h1 -
+Ubar)'}, a conservative choice. These are the 'survey' package's
+\code{survey.lonely.psu} options of the same names. They arise when the
+file is a subset of the sample (victims only, say); with the whole
+file at hand, run the subset as rows of weight 0 instead, which keeps
+every unit.
+
 With \code{rep}, the replicate weights of \code{\link[=svyrep]{svyrep()}}, or \code{type = "jkn"} and
 no \code{rep} (the stratified jackknife built from \code{strata} and \code{psu}), the
 model is fitted again with each replicate and
 \deqn{\widehat V(\hat\beta) = c \sum_r s_r (\hat\beta_r - \hat\beta)
   (\hat\beta_r - \hat\beta)',}{V = c sum_r s_r (beta_r - beta)(beta_r -
   beta)',}
-\eqn{c} and \eqn{s_r} as in \code{\link[=svyrep]{svyrep()}}, whose arguments \code{type}, \code{mean},
-\code{fay}, \code{scale}, \code{rscales} and \code{ctr} pass through \code{...}. A replicate
+\eqn{c} and \eqn{s_r} as in \code{\link[=svyrep]{svyrep()}}, whose arguments \code{type}, \code{mean}
+(12 for mean bootstrap weights of 12 samples each), \code{fay}, \code{scale},
+\code{rscales}, \code{ctr}, \code{id} and \code{key} pass through \code{...}. A replicate
 whose fit fails (no convergence, or a singular \eqn{A}) is left out and
 counted in \code{rdrop}.
 
@@ -149,7 +165,8 @@ Errors: \code{y} not numeric, not 0 and 1 for \code{"binomial"}, or negative for
 value; \code{w} not finite numbers from 0, or all 0; \code{expo} not positive, or
 given with another family than \code{"poisson"}; columns of \code{x} that are
 linearly dependent; fewer complete rows than coefficients; a stratum
-with one first-stage unit; \code{fpc} not constant within a stratum or below
+with one first-stage unit under \code{lonely = "fail"}; \code{lonely} or \code{fpc}
+with replicates; \code{fpc} not constant within a stratum or below
 the units sampled; \code{rep} or its options as \code{\link[=svyrep]{svyrep()}} refuses them;
 separation; \code{df} below 1; \code{level} outside 0 to 1.
 }

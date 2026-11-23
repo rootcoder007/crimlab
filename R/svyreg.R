@@ -32,14 +32,26 @@
 #' `psu` each respondent is a unit: the heteroskedasticity-robust
 #' variance with the factor \eqn{n / (n - 1)}.
 #'
+#' A stratum with one first-stage unit has no variance of its own:
+#' `lonely = "fail"` refuses it; `"certainty"` gives it none (the unit
+#' taken as sampled with certainty); `"adjust"` centres its total at the
+#' mean of all the units' totals,
+#' \eqn{(U_{h1} - \bar U)(U_{h1} - \bar U)'}{(U_h1 - Ubar)(U_h1 -
+#' Ubar)'}, a conservative choice. These are the 'survey' package's
+#' `survey.lonely.psu` options of the same names. They arise when the
+#' file is a subset of the sample (victims only, say); with the whole
+#' file at hand, run the subset as rows of weight 0 instead, which keeps
+#' every unit.
+#'
 #' With `rep`, the replicate weights of [svyrep()], or `type = "jkn"` and
 #' no `rep` (the stratified jackknife built from `strata` and `psu`), the
 #' model is fitted again with each replicate and
 #' \deqn{\widehat V(\hat\beta) = c \sum_r s_r (\hat\beta_r - \hat\beta)
 #'   (\hat\beta_r - \hat\beta)',}{V = c sum_r s_r (beta_r - beta)(beta_r -
 #'   beta)',}
-#' \eqn{c} and \eqn{s_r} as in [svyrep()], whose arguments `type`, `mean`,
-#' `fay`, `scale`, `rscales` and `ctr` pass through `...`. A replicate
+#' \eqn{c} and \eqn{s_r} as in [svyrep()], whose arguments `type`, `mean`
+#' (12 for mean bootstrap weights of 12 samples each), `fay`, `scale`,
+#' `rscales`, `ctr`, `id` and `key` pass through `...`. A replicate
 #' whose fit fails (no convergence, or a singular \eqn{A}) is left out and
 #' counted in `rdrop`.
 #'
@@ -70,7 +82,8 @@
 #' value; `w` not finite numbers from 0, or all 0; `expo` not positive, or
 #' given with another family than `"poisson"`; columns of `x` that are
 #' linearly dependent; fewer complete rows than coefficients; a stratum
-#' with one first-stage unit; `fpc` not constant within a stratum or below
+#' with one first-stage unit under `lonely = "fail"`; `lonely` or `fpc`
+#' with replicates; `fpc` not constant within a stratum or below
 #' the units sampled; `rep` or its options as [svyrep()] refuses them;
 #' separation; `df` below 1; `level` outside 0 to 1.
 #'
@@ -88,6 +101,8 @@
 #' @param rep `NULL` or the replicate weights, as in [svyrep()].
 #' @param fam `"gaussian"` (linear), `"binomial"` (logistic) or
 #'   `"poisson"` (log-linear).
+#' @param lonely What a stratum with one first-stage unit does to the
+#'   variance by linearisation: `"fail"`, `"certainty"` or `"adjust"`.
 #' @param expo For `"poisson"`: `NULL` or the exposure of each
 #'   respondent, positive numbers; its logarithm is the offset.
 #' @param df `NULL` or the degrees of freedom of the tests and intervals:
@@ -100,7 +115,7 @@
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `x` or
 #'   `expo`.
 #' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
-#'   `scale`, `rscales` and `ctr` of [svyrep()].
+#'   `scale`, `rscales`, `ctr`, `id` and `key` of [svyrep()].
 #' @return An object of class `svyreg`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `t`, `p`, `lo`, `hi`, and `or`, the
 #'   odds ratio, for `"binomial"` or `irr`, the rate ratio, for
@@ -151,6 +166,7 @@ svyreg <- function(
   fpc = NULL,
   rep = NULL,
   fam = c("gaussian", "binomial", "poisson"),
+  lonely = c("fail", "certainty", "adjust"),
   expo = NULL,
   df = NULL,
   level = 0.95,
@@ -161,6 +177,7 @@ svyreg <- function(
 ) {
   fn <- "svyreg"
   fam <- .ckmarg("fam", fn)
+  lonely <- .ckmarg("lonely", fn)
   level <- .xpopen(level, "level", fn)
   df <- .srdf(df, fn)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
@@ -169,10 +186,9 @@ svyreg <- function(
   d <- .sgdat(y, x, w, expo, fam, narm, fn)
   n <- length(d[["w"]])
   jk <- is.null(rep) && identical(ro[["type"]], "jkn")
-  des <- if (is.null(rep) && !jk) .sgdsg(n, strata, psu, fpc, fn)
+  des <- if (is.null(rep) && !jk) .sgdsg(n, strata, psu, fpc, fn, lonely)
   o <- if (!is.null(rep) || jk) {
-    if (!is.null(fpc)) .ckstop(fn, "`fpc` is not used with replicates")
-    do.call(.srdes, c(list(rep, d[["w"]], strata, psu, fn), ro))
+    .sgrdes(rep, d[["w"]], strata, psu, fpc, lonely, ro, fn)
   }
   u <- d[["use"]]
   ft <- .srfit(d[["X"]], d[["y"]], d[["w"]][u], d[["off"]], fam, tol, maxit)
@@ -195,10 +211,22 @@ print.svyreg <- function(x, ...) {
   invisible(x)
 }
 
+#' The replicate design of svyreg() and svystd(), which take neither
+#' `fpc` nor a `lonely` other than "fail" with replicates.
+#' @noRd
+.sgrdes <- function(rep, w, strata, psu, fpc, lonely, ro, fn) {
+  if (!is.null(fpc)) .ckstop(fn, "`fpc` is not used with replicates")
+  if (lonely != "fail") {
+    .ckstop(fn, "`lonely` is for the variance by linearisation: %s",
+            "it is not used with replicates")
+  }
+  do.call(.srdes, c(list(rep, w, strata, psu, fn), ro))
+}
+
 #' The replicate options given through `...`: named, and known.
 #' @noRd
 .srdots <- function(a, fn) {
-  ok <- c("type", "mean", "fay", "scale", "rscales", "ctr")
+  ok <- c("type", "mean", "fay", "scale", "rscales", "ctr", "id", "key")
   nm <- names(a)
   if (length(a) && (is.null(nm) || !all(nm %in% ok))) {
     .ckstop(fn, "`...` takes the replicate options %s only",
@@ -308,8 +336,8 @@ print.svyreg <- function(x, ...) {
 #' .srpsu() with the factor (1 - f_h) n_h / (n_h - 1) of each stratum and
 #' the degrees of freedom; fpc checked in the words of svymx().
 #' @noRd
-.sgdsg <- function(n, strata, psu, fpc, fn) {
-  u <- .srpsu(n, strata, psu, fn)
+.sgdsg <- function(n, strata, psu, fpc, fn, lonely = "fail") {
+  u <- .srpsu(n, strata, psu, fn, lonely)
   nh <- u[["nh"]]
   f <- rep(0, length(nh))
   if (!is.null(fpc)) {
@@ -327,7 +355,8 @@ print.svyreg <- function(x, ...) {
     }
     f <- nh / as.vector(lo)
   }
-  u[["fac"]] <- (1 - f) * nh / (nh - 1)
+  u[["fac"]] <- (1 - f) * ifelse(nh > 1, nh / (nh - 1), 1)
+  u[["adj"]] <- lonely == "adjust"
   u[["df"]] <- as.numeric(length(u[["h"]]) - length(nh))
   u
 }
@@ -339,8 +368,13 @@ print.svyreg <- function(x, ...) {
   h <- des[["h"]]
   Up <- rowsum(U, des[["pi"]], reorder = TRUE)
   Uh <- rowsum(Up, h, reorder = TRUE)
-  Uc <- Up - Uh[h, , drop = FALSE] / des[["nh"]][h]
-  crossprod(Uc * sqrt(des[["fac"]][h]))
+  ce <- Uh[h, , drop = FALSE] / des[["nh"]][h]
+  lone <- which(des[["nh"]][h] == 1)
+  if (isTRUE(des[["adj"]]) && length(lone)) {
+    # a stratum of one unit: centred at the mean of all the units' totals
+    ce[lone, ] <- rep(colSums(Up) / nrow(Up), each = length(lone))
+  }
+  crossprod((Up - ce) * sqrt(des[["fac"]][h]))
 }
 
 #' The lower Cholesky factor of A, or NULL when A is not positive
