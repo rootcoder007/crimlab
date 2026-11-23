@@ -80,6 +80,17 @@ reference:
       - lwss
       - chmb
       - cmpsc
+  - title: Forensic accounting
+    desc: Scores of financial statements (Altman's Z and Beneish's M) and
+      tests of the digits and amounts in ledgers and invoices; the first
+      digits by Benford's law are bdig() and bnft().
+    contents:
+      - altz
+      - benm
+      - nigtst
+      - rsfac
+      - rndnum
+      - ssdup
   - title: Eyewitness identification
     desc: ROC curves of lineup procedures, partial areas, diagnosticity and
       confidence-accuracy, and the fairness of a lineup.
@@ -176,6 +187,7 @@ reference:
       - dirmn
       - gstr
       - sptst
+      - lmspd
   - title: Risk tools and predictive policing
     desc: Fairness metrics of a binary risk tool by group; differences
       between groups with intervals, over time and place;
@@ -234,6 +246,8 @@ reference:
       - sirex
       - ctabx
       - cramerv
+      - smlci
+      - nbreg
   - title: Police-reported crime
     desc: Severity-weighted crime indices and composite indices of standardised
       counts; Benford screens of reported figures and agencies that report
@@ -274,6 +288,10 @@ reference:
       - pscred
       - gologt
       - gocoef
+      - jdgdsp
+      - acatlg
+      - goprob
+      - bayord
   - title: Life course and the justice pipeline
     desc: Age-crime curves of a mixture of types, the cumulative risk of a first
       event by age, and lagged rates between stages; group-based
@@ -285,6 +303,9 @@ reference:
       - jpipe
       - zgll
       - mvtll
+      - wdlng
+      - crcar
+      - gbtrj
   - title: Segregation and the Mandela Rules
     desc: Placements that meet the Mandela Rules' limits on solitary
       confinement, by group and denominator; whether a review due by a set
@@ -337,6 +358,10 @@ reference:
       - gensw
       - trnsp
       - rcttml
+      - hjkipw
+      - aipwx
+      - psmtch
+      - mnarsn
   - title: Indigenous health and wellbeing
     desc: First Nations, Metis and Inuit health, mental health and wellbeing
       from Statistics Canada's published tables, read as published and
@@ -383,6 +408,11 @@ reference:
       - falsctl
       - plntfx
       - specrv
+      - rndtst
+      - ltnsq
+      - fct2k
+      - blndix
+      - rctanc
   - title: Policy evaluation
     desc: Difference in differences with fixed effects, event studies,
       staggered adoption, synthetic controls and synthetic difference in
@@ -418,6 +448,8 @@ reference:
       - mvhwk
       - sthwk
       - aorwt
+      - kalfl
+      - splfit
   - title: Deterrence
     desc: Offending under the certainty and severity of sanction, what a
       design identifies, the inspection game and its phases, and the
@@ -438,6 +470,10 @@ reference:
       - svypci
       - svyqual
       - rscchi
+      - strsmp
+      - clssmp
+      - ncvjn
+      - ncvrt
   - title: Proofs
     contents:
       - proof
@@ -677,6 +713,8 @@ reference:
       - stddrk
       - hvydrk
       - auditc
+      - pkconc
+      - psydose
   - title: Shares
     desc: Each count as a share of its total, with Wilson intervals that stay inside 0 to 100.
     contents:
@@ -821,6 +859,9 @@ reference:
       - indiex
       - ckanres
       - ovrget
+      - fbiget
+      - fbiblk
+      - nibjn
   - title: Placement volatility and alert complexity
     desc: Counts of regional changes and of alert configurations per
       person-year of a restrictive confinement release, the person-year table

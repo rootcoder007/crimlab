@@ -1,5 +1,123 @@
 # crimlab 0.1.0
 
+* Small counts and missing outcomes. `smlci()` gives the intervals that
+  keep their level when counts are small: for a proportion Wilson's,
+  Clopper and Pearson's exact, Agresti and Coull's, the Jeffreys and the
+  mid-p interval; for a count or a rate per exposure Garwood's exact
+  interval and Byar's approximation. `mnarsn()` asks how far outcomes
+  lost to follow-up would have to differ from those observed before a
+  mean, or a difference between two arms, changes its conclusion: the
+  delta adjustment of a pattern-mixture model over a grid of shifts,
+  the tipping points at which the interval reaches the null, and the
+  worst-case bounds of Manski when the outcome has known limits.
+* More estimators of a treatment effect from given scores, beside
+  `cbatt()` and `dmlx()`. `hjkipw()` gives the Horvitz-Thompson and the
+  Hajek weighting estimates side by side, with influence-function
+  standard errors. `aipwx()` is augmented inverse probability weighting
+  without cross-fitting, from nuisances given or fitted on the whole
+  sample. `psmtch()` matches each treated unit to its nearest controls
+  on the logit of the score, with replacement and an optional caliper,
+  with the standard error of Abadie and Imbens.
+* Negative binomial regression. `nbreg()` fits the NB2 model of a count
+  on covariates, with an exposure: every coefficient with its rate
+  ratio, the dispersion, and the likelihood-ratio test against Poisson;
+  `cntreg()` stays the function for rate ratios between groups.
+* Sampling designs, a state-space smoother, splines and the disparity
+  between judges, in every language. `strsmp()` shares a sample among
+  strata (in proportion, by Neyman's rule, at least cost, or equally,
+  with a minimum per stratum) and draws it from a seed; `clssmp()` draws
+  clusters with equal chance or in proportion to size, then units within
+  them, and gives the design effect of an intracluster correlation. Both
+  return the weights and finite-population corrections that `svymx()`
+  takes, and a seed gives the same rows in R and on the command line.
+  `kalfl()` filters and smooths a series by the local level or local
+  linear trend model, gaps allowed, with the variances given or estimated
+  by maximum likelihood, and forecasts with intervals. `splfit()` fits a
+  natural cubic spline, or a P-spline smoothed by generalised
+  cross-validation, with pointwise intervals. `jdgdsp()` measures how far
+  judges who receive cases as if at random differ in a decision: rates
+  with intervals, the Cochran-Mantel-Haenszel and permutation tests within
+  strata, the spread net of the noise of caseloads, shrunken rates, and
+  whether the gap between two groups of defendants differs across judges.
+* Experiments and trials, in every language. `rndtst()` is the
+  randomisation test of a completely randomised, paired or blocked
+  experiment, exact when the assignments are few and drawn otherwise, with
+  the interval for a constant effect that the test gives when inverted.
+  `ltnsq()` builds randomised Latin and Graeco-Latin squares and analyses
+  one, with Tukey's intervals. `fct2k()` builds two-level factorials and
+  their fractions, with the defining relation, aliases and resolution, and
+  estimates the effects, by Lenth's pseudo standard error when there are no
+  replicates. `blndix()` gives James' and Bang's blinding indices of a
+  blinded trial. `rctanc()` adjusts a trial's effect for baseline
+  covariates by Lin's regression with HC2 errors, and gives the risk
+  difference by standardisation. `pkconc()` follows the concentration of a
+  substance in plasma by the one-compartment model, with published
+  parameters for psilocin, LSD, MDMA and ketamine where the sources give
+  them; `psydose()` lists the doses of psilocybin and LSD in published
+  studies, with conversions.
+* Tests of transactions, in every language. `nigtst()` adds to the
+  Benford screens of `bnft()` Nigrini's summation, last-two digits and
+  number duplication tests and the conformity labels of the mean absolute
+  deviation for the first, second and first-two digits. `rsfac()` gives
+  the relative size factor of the largest amount of each vendor, payee or
+  employee. `rndnum()` counts round amounts against a smooth spread and
+  amounts just under an approval or reporting limit, with the density
+  test of `rddens()` at the limit. `ssdup()` finds the same-same-same and
+  same-same-different duplicate payments. Each is a screen that says
+  which records to read, not a finding.
+* The FBI's crime data. `fbiget()` asks the interface of the Crime Data
+  Explorer for monthly counts and rates of the nation, a state or an
+  agency (offenses and clearances, arrests, hate crime, NIBRS offenses,
+  expanded homicide and property data, police employees, the agencies of
+  a state), with a free api.data.gov key read from `FBI_API_KEY` and sent
+  only as a header. `fbiblk()` lists the bulk files of the Explorer (the
+  NIBRS file of each state and year, the master files of the Summary
+  Reporting System, hate crime and LEOKA), read from the Explorer at
+  every call, downloads them with their SHA-256, and points to the
+  research-ready copies at NACJD and openICPSR. `nibjn()` joins the
+  segments of a NIBRS file at the incident, the offense or the victim,
+  with the names of the offenses and counts of the rows left unmatched.
+* Panels of people and the victimisation survey. `wdlng()` turns a panel
+  released wide (`DESTROY_CY14`, `ASSAULT_CY15`, ... as in the recidivism
+  file of the NLSY97, ICPSR 34562) into one row per person and period, and
+  back, reading the ICPSR labelled codes as numbers. `crcar()` gives the
+  criminal career of each person (onset, frequency, career length, gaps,
+  desistance by a stated rule that says what the end of observation
+  allows) and of the population (participation, frequency and the
+  age-crime curve by period, the share of offences of the most active).
+  `gbtrj()` fits the group-based trajectory model (Poisson, zero-inflated
+  Poisson, logit, censored normal) by a deterministic EM, with BIC,
+  average posterior probabilities, odds of correct classification and
+  entropy for choosing the number of groups. `ncvjn()` joins the household,
+  person and incident files of the National Crime Victimization Survey on
+  their keys with the series count of BJS, and `ncvrt()` gives
+  victimisation rates per 1,000 persons or households by year and domain,
+  with Taylor standard errors on the pseudo-strata and half-samples, as
+  BJS's guide to direct variance estimation sets out.
+* Ordered outcomes as the risk-score literature reports them. `acatlg()`
+  fits the adjacent-category logit, with slopes free by threshold or held
+  equal (`par`), the Wald tests of equal slopes and the likelihood-ratio
+  test against equal slopes; its help says when to prefer it to the
+  cumulative `gologt()`. `goprob()` gives, after `gologt()`, `acatlg()`,
+  `bayord()` or `lgtreg()`, the probability of each level at chosen
+  covariate profiles and the differences (in percentage points) and
+  ratios between profiles, with delta-method or simulated intervals.
+  `bayord()` fits either model in a Bayesian way, by Hamiltonian Monte
+  Carlo driven by `cunif()`, so that a seed gives the same draws in every
+  language, with the split R-hat and effective sample size of each
+  parameter. Together they give the structure of the tables and figures
+  of O'Connell and Laniyonu (2023).
+* Spatial dependence after least squares. `lmspd()` gives Moran's I of
+  the residuals with its exact moments under the regression, the
+  Lagrange multiplier tests of a spatial error and a spatial lag, their
+  robust forms and the joint test, the diagnostics that choose between
+  `sarml()`'s models; they equal `spdep::lm.morantest()` and
+  `spdep::lm.RStests()`.
+* Scores of financial statements. `altz()` is Altman's Z-score of
+  financial distress, in its forms for public manufacturers, private
+  firms and non-manufacturers, with the zone each score falls in;
+  `benm()` is Beneish's M-score of earnings manipulation from two
+  years of statements, with its eight indices.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the

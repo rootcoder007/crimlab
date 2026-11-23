@@ -647,9 +647,13 @@ more than a citation shows.
   leave-one-out and permutation checks) follow the designs of Professor
   Ángela Zorro Medina's studies of criminal procedure reform (Zorro Medina
   2020; Acosta, Mejia and Zorro Medina 2023).
-* The generalised ordered logit (`gologt()`) follows O'Connell and
-  Laniyonu (2025), and the test of spatial dependence in areal residuals
-  the use Professor Ayobami Laniyonu (2017) made of Moran's I.
+* `gologt()` fits ordinal logits whose slopes may differ by threshold,
+  cumulative or adjacent-category; `acatlg()` and `bayord()` fit the
+  adjacent-category form by maximum likelihood and by posterior draws, the
+  form O'Connell and Laniyonu (2025) use for risk-assessment levels in
+  Canadian federal prisons. The tests of spatial dependence in areal
+  residuals (`gmoran()`, `lmspd()`) follow the use Professor Ayobami
+  Laniyonu (2018) made of Moran's I and of Lagrange multiplier tests.
 * The stock and flow measures of a custodial population (`stkflw()`:
   average daily population, average length of stay and the identity that
   ties them) are those of Lakner's *A Manual of Statistical Sampling

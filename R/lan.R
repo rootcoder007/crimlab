@@ -247,7 +247,7 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' Whether the residuals of an ordinary least-squares fit to areal data
 #' (census tracts, police precincts) are spatially dependent, and whether a
 #' spatial lag of the outcome or a spatial error would account for it: the
-#' diagnostics Laniyonu (2017) runs before fitting a spatial Durbin model of
+#' diagnostics Laniyonu (2018) runs before fitting a spatial Durbin model of
 #' stops in gentrifying neighbourhoods ([sarml()] fits that model).
 #'
 #' With \eqn{e} the residuals of \eqn{y} on \eqn{X} (\eqn{n} units,
@@ -275,7 +275,7 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' degree of freedom; and `sarma` \eqn{=} `rlmlag` \eqn{+} `lmerr`, on 2,
 #' of both at once. These are the statistics of `spdep::lm.RStests()`
 #' (`RSerr`, `RSlag`, `adjRSerr`, `adjRSlag`, `SARMA`). When both robust
-#' tests reject, as in Laniyonu (2017), neither simple model suffices and
+#' tests reject, as in Laniyonu (2018), neither simple model suffices and
 #' a model with both lags, such as the spatial Durbin model, is the usual
 #' next step.
 #'
@@ -314,7 +314,7 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #'   *Journal of the Royal Statistical Society Series B*, 42(1), 107-108.
 #'   \doi{10.1111/j.2517-6161.1980.tb01108.x}
 #'
-#'   Laniyonu, A. (2017). Coffee shops and street stops: policing
+#'   Laniyonu, A. (2018). Coffee shops and street stops: policing
 #'   practices in gentrifying neighborhoods. *Urban Affairs Review*, 54(5),
 #'   898-930. \doi{10.1177/1078087416689728}
 #' @seealso [gmoran()] for Moran's I of a variable; [sarml()] and
