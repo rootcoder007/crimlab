@@ -36,10 +36,11 @@ struct Smix {
 // encounters (their eqs 2-4): ordinary -b Nc, inspector g Nc - 4 a,
 // criminal b No + (b - 1) Ni. The inspector pays the cost a at every
 // encounter, as their text defines it (r - c with a criminal, -c else);
-// eq 3 as printed, g Nc - a, does not reproduce their Fig. 3, this does.
+// eq 3 as printed, g Nc - a (once), does not reproduce their Fig. 3.
 struct Perc {
   int L;
   double a, b, g;
+  int once;
   std::vector<int> s;
   int nb(int i, int k) const {
     const int r = i % L, c = i / L;
@@ -53,7 +54,7 @@ struct Perc {
     for (int k = 0; k < 4; ++k) ++n[s[static_cast<std::size_t>(nb(i, k))]];
     const int v = s[static_cast<std::size_t>(i)];
     if (v == 0) return -b * n[1];
-    if (v == 2) return g * n[1] - 4 * a;
+    if (v == 2) return g * n[1] - (once ? a : 4 * a);
     return b * n[0] + (b - 1) * n[2];
   }
 };
@@ -248,8 +249,8 @@ int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, dou
 } CLAB_CATCH(CLAB_ENOMEM)
 
 int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, double K, int L,
-                 int steps, const double *x0, double seed, double *shr, int *lat) CLAB_TRY {
-  if (nt < 1 || ng < 1 || steps < 0 || L < 2) return CLAB_EARG;
+                 int once, int steps, const double *x0, double seed, double *shr, int *lat) CLAB_TRY {
+  if (nt < 1 || ng < 1 || steps < 0 || L < 2 || once < 0 || once > 1) return CLAB_EARG;
   if (!kutil::pos(K) || !std::isfinite(gam) || !(seed >= 0 && seed < 18446744073709551616.0)) return CLAB_EDOM;
   const double s0 = x0[0] + x0[1] + x0[2];
   if (!kutil::nonneg(x0[0]) || !kutil::nonneg(x0[1]) || !kutil::nonneg(x0[2]) || !(s0 > 0)) {
@@ -264,7 +265,7 @@ int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, d
   const int n = L * L;
   const double p0 = x0[0] / s0, p1 = (x0[0] + x0[1]) / s0;
   Smix r{static_cast<std::uint64_t>(seed)};
-  Perc w{L, 0, 0, gam, std::vector<int>(static_cast<std::size_t>(n))};
+  Perc w{L, 0, 0, gam, once, std::vector<int>(static_cast<std::size_t>(n))};
   std::size_t at = 0;
   for (int j = 0; j < ng; ++j) {
     for (int i = 0; i < nt; ++i, ++at) {

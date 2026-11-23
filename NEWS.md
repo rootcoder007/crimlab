@@ -231,6 +231,10 @@
   each step and the final lattices; every draw comes from `cunif()` at
   `seed`, so a run is the same in every language. The well-mixed game
   stays the default, its results as before.
+  `pay` picks the inspectors' payoff: `"each"` (the default) charges
+  the inspection cost at each of the four encounters, the form that
+  reproduces the paper's Fig. 3; `"once"` charges it once, as the
+  paper's equation 3 is printed.
 
 # crimlab 0.0.4
 
