@@ -36,11 +36,12 @@
   finite start variance instead), with the variances given or estimated
   by maximising the diffuse likelihood, and forecasts with intervals.
   `splfit()` fits a natural cubic spline, or a P-spline smoothed by
-  generalised cross-validation, with pointwise intervals. `jdgdsp()` measures how far
-  judges who receive cases as if at random differ in a decision: rates
-  with intervals, the Cochran-Mantel-Haenszel and permutation tests within
-  strata, the spread net of the noise of caseloads, shrunken rates, and
-  whether the gap between two groups of defendants differs across judges.
+  generalised cross-validation, with pointwise intervals. `jdgdsp()`
+  measures how far judges who receive cases as if at random differ in a
+  decision: rates with intervals, the Cochran-Mantel-Haenszel and
+  permutation tests within strata, the spread net of the noise of
+  caseloads, shrunken rates, and whether the gap between two groups of
+  defendants differs across judges.
 * Experiments and trials, in every language. `rndtst()` is the
   randomisation test of a completely randomised, paired or blocked
   experiment, exact when the assignments are few and drawn otherwise, with
