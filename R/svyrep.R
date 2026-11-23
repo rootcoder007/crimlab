@@ -358,7 +358,7 @@ svyrep <- function(
   e <- .srest(d, o, stat, q, df, fn)
   nr <- ncol(o[["W"]])
   out <- list(
-    est = .srtab(e, d, stat, ci, level, thr),
+    est = .svrtab(e, d, stat, ci, level, thr),
     cmp = .srcmp(e, d, o, r0, df, level),
     des = data.frame(type = o[["type"]], nrep = nr, ctr = o[["ctr"]],
                      mean = o[["mean"]], fay = o[["fay"]],
@@ -771,7 +771,7 @@ print.svyrep <- function(x, ...) {
 
 #' The table est of svyrep().
 #' @noRd
-.srtab <- function(e, d, stat, ci, level, thr) {
+.svrtab <- function(e, d, stat, ci, level, thr) {
   a <- 1 - level
   th <- e[["th0"]]
   se <- e[["se"]]
