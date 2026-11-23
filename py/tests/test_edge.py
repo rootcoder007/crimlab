@@ -24,6 +24,8 @@ from crimlab import (
     lrcal,
     lrpost,
     mixlr,
+    ncvpc,
+    ncvst,
     orrisk,
     patidx,
     rtmhs,
@@ -284,3 +286,27 @@ def test_z_is_two_labels_and_treat_is_never_chosen_by_sorting():
     with pytest.raises(ValueError, match="no missing"):
         sntbnd([0, 1], ["a", math.nan])
     assert sntbnd([0, 1], ["", "a"], treat="")["term"] == ["a", "", "effect"]
+
+
+def ncvtoy():
+    """Four interviews, two strata of two first-stage units, and four
+    violent victimisations of equal weight coded 1, 2, 3, 1."""
+    pop = {"IDPER": ["p1", "p2", "p3", "p4"], "IDHH": ["h1", "h2", "h3", "h4"],
+           "YEARQ": [2021.1] * 4, "WGTPERCY": [1000] * 4, "V2117": [1, 1, 2, 2],
+           "V2118": [1, 2, 1, 2], "AREA": ["A"] * 4}
+    inc = {"IDPER": pop["IDPER"], "IDHH": pop["IDHH"], "YEARQ": [2021.1] * 4,
+           "WGTVICCY": [2000] * 4, "V4016": [1] * 4, "V4017": [1] * 4, "V4018": [None] * 4,
+           "V4019": [None] * 4, "V4529": [17] * 4, "V4022": [3] * 4, "V4399": [1, 2, 3, 1]}
+    return inc, pop
+
+
+def test_ncvpc_and_ncvst_take_several_codes():
+    inc, pop = ncvtoy()
+    # one code: 2 of 4; two codes: 3 of 4; a code given twice counts once
+    assert ncvpc(inc, pop, "V4399")["pc"][0] == pytest.approx(50.0, abs=1e-12)
+    assert ncvpc(inc, pop, "V4399", val=[1, 2])["pc"][0] == pytest.approx(75.0, abs=1e-12)
+    assert ncvpc(inc, pop, "V4399", val=(2, 3, 3))["pc"][0] == pytest.approx(50.0, abs=1e-12)
+    r = ncvst(inc, pop, "AREA", est="pc", chr="V4399", val=[1, 2])
+    assert r["est"]["pc"][0] == pytest.approx(75.0, abs=1e-12)
+    with pytest.raises(ValueError, match="`val`"):
+        ncvpc(inc, pop, "V4399", val=["a"])

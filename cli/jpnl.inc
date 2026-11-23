@@ -1588,8 +1588,11 @@ bool ncvpc(Ctx &c, Val &out) {
   std::string chr;
   CK(pnltxt(c, "chr", nullptr, chr));
   Nv v;
-  CK(cknumd(c, "val", 1, v));
-  if (c.has("val")) CK(cknum(c, c["val"], "val", v, false));
+  if (c.has("val")) {
+    CK(cknum(c, c["val"], "val", v, false));
+  } else {
+    v.v.assign(1, 1.0);
+  }
   Npo po;
   po.ie = est == 1;
   return ncvest(c, o, &chr, &v.v, po, out);
@@ -2058,8 +2061,11 @@ bool ncvst(Ctx &c, Val &out) {
   if (o.kind == 2) {
     if (!c.has("chr")) return ckstop(c, "`chr` is needed for est = \"pc\"");
     CK(pnltxt(c, "chr", nullptr, chr));
-    CK(cknumd(c, "val", 1, val));
-    if (c.has("val")) CK(cknum(c, c["val"], "val", val, false));
+    if (c.has("val")) {
+      CK(cknum(c, c["val"], "val", val, false));
+    } else {
+      val.v.assign(1, 1.0);
+    }
   }
   Val cv, rs;
   Ncrit cc, cr, cb;
