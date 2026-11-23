@@ -175,8 +175,9 @@ test_that("ltnsq() builds randomised Latin and Graeco-Latin squares", {
   for (k in c(2, 3, 5, 8, 26)) {
     s <- ltnsq(k, seed = 4)
     expect_equal(dim(s$sq), c(k, k))
-    expect_true(all(apply(s$sq, 1L, function(r) all(sort(r) ==
-                                                     LETTERS[seq_len(k)]))))
+    expect_true(all(apply(s$sq, 1L, function(r) {
+      all(sort(r) == LETTERS[seq_len(k)])
+    })))
     expect_true(all(apply(s$sq, 2L, function(r) anyDuplicated(r) == 0L)))
     expect_null(s$gk)
     expect_named(s$design, c("row", "col", "trt"))
@@ -314,8 +315,8 @@ test_that("fct2k() gives the defining relation, aliases and resolution", {
 
 test_that("fct2k() estimates effects as lm() does, with Lenth's PSE", {
   # filtration rates of the 2^4 pilot plant experiment (Montgomery 2013,
-  # example 6.2): A = 21.625, C = 9.875, D = 14.625, AC = -18.125,
-  # AD = 16.625
+  # example 6.2): the effects A 21.625, C 9.875, D 14.625, AC -18.125 and
+  # AD 16.625
   y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
   e <- fct2k(4, y = y)
   ref <- 2 * stats::coef(stats::lm(y ~ A * B * C * D, e$design))[-1L]

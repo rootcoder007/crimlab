@@ -829,10 +829,14 @@ rctanc <- function(
     v <- .trlrk(y - d * tr, cd)
     .trlp(.trlT(z, v, w), .trlT(tr == 1, v, w), max(abs(v)), cc)[[k]]
   }
-  lo <- if (alt == "less") -Inf else {
+  lo <- if (alt == "less") {
+    -Inf
+  } else {
     .trlbis(function(d) pk(d, 1L) > al, -h, h, -Inf)
   }
-  hi <- if (alt == "greater") Inf else {
+  hi <- if (alt == "greater") {
+    Inf
+  } else {
     .trlbis(function(d) pk(d, 2L) <= al, -h, h, Inf)
   }
   c(lo, hi)
@@ -1247,7 +1251,9 @@ rctanc <- function(
   e <- drop(y - z %*% b)
   a <- z %*% g
   h <- rowSums(a * z)
-  se <- if (any(h > 1 - 1e-10)) NA_real_ else {
+  se <- if (any(h > 1 - 1e-10)) {
+    NA_real_
+  } else {
     sqrt(sum(a[, 2L]^2 * e^2 / (1 - h)))
   }
   c(b[[2L]], se)

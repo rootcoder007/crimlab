@@ -55,7 +55,8 @@
 #' ("step"),} with \eqn{r} the parent's `rate`, \eqn{K} the alleles at
 #' the marker (with the one added for the rest under `"equal"`),
 #' \eqn{|i - j|} the difference of the repeat numbers of alleles \eqn{i}
-#' and \eqn{j}, and \eqn{\rho}{range} `range`; `"none"` is the identity. The ratio is \deqn{\mathrm{LR} =
+#' and \eqn{j}, and \eqn{\rho}{range} `range`; `"none"` is the identity. The
+#' ratio is \deqn{\mathrm{LR} =
 #' \prod_m \frac{L_m(\mathtt{ped})}{L_m(\mathtt{alt})},}{LR = prod_m
 #' L_m(ped) / L_m(alt),} above 1 when the profiles favour `ped`.
 #'

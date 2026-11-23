@@ -165,10 +165,11 @@ test_that("the deterrence functions refuse bad input", {
 ins_ref <- function(b, a, g, k, n, steps, x0, seed, once = FALSE,
                     nu = 1e5) {
   u <- cunif(nu, seed)
-  at <- 0L
+  cnt <- new.env()
+  cnt$at <- 0L
   nx <- function() {
-    at <<- at + 1L
-    u[[at]]
+    cnt$at <- cnt$at + 1L
+    u[[cnt$at]]
   }
   p <- cumsum(x0) / sum(x0)
   s <- vapply(seq_len(n * n), function(i) {

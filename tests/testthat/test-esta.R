@@ -7,11 +7,11 @@ test_that("smlci() gives the exact intervals of stats", {
   cp <- smlci(2, 40, method = "cp")
   expect_named(cp, c("x", "est", "lo", "hi"))
   expect_equal(cp[["est"]], 0.05)
-  # binom.test(2, 40)$conf.int
+  # the interval of stats' binom.test for 2 of 40
   expect_equal(c(cp[["lo"]], cp[["hi"]]),
                c(0.00611364659935084, 0.169196863959418), tolerance = 1e-12)
   g <- smlci(4)
-  # poisson.test(4)$conf.int
+  # the interval of stats' poisson.test for a count of 4
   expect_equal(c(g[["lo"]], g[["hi"]]),
                c(1.08986537362633, 10.2415886754037), tolerance = 1e-12)
   expect_identical(g[["est"]], 4)

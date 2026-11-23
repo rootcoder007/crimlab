@@ -19,7 +19,8 @@
 #'
 #' With \eqn{P(u)} the (weighted) share and \eqn{m(u)} the mean outcome of
 #' those who received sentence \eqn{u}, \eqn{z} the sentence received,
-#' and outcomes between \eqn{y_{lo}}{ylo} (`ylo`) and \eqn{y_{hi}}{yhi} (`yhi`), the
+#' and outcomes between \eqn{y_{lo}}{ylo} (`ylo`) and \eqn{y_{hi}}{yhi}
+#' (`yhi`), the
 #' bound on the mean \eqn{E[y(t)]} under sentence \eqn{t} is, with no
 #' assumption, \deqn{m(t) P(t) + y_{lo} (1 - P(t)) \le E[y(t)] \le m(t)
 #' P(t) + y_{hi} (1 - P(t));}{m(t) P(t) + ylo (1 - P(t)) <= E[y(t)] <=
