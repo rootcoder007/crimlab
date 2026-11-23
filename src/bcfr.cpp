@@ -11,7 +11,9 @@
 
 #include "cfr.h"
 
-namespace {
+// named, not anonymous: the unity build (src/Makevars) puts this file in
+// one unit with others
+namespace bcfr {
 
 const char *const names[] = {"p", "off", "var", "thr", "lc", "rc", "st", "imp", "reg"};
 
@@ -59,7 +61,7 @@ bool unlist(SEXP l, cfr::forest &f) {
   return cfr::valid(f);
 }
 
-}  // namespace
+}  // namespace bcfr
 
 extern "C" {
 
@@ -87,18 +89,18 @@ SEXP C_clab_r_cfrfit(SEXP x, SEXP y, SEXP w, SEXP par) {
     out = PROTECT(Rf_allocVector(VECSXP, 9));
     ++np;
     SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(f.p));
-    SET_VECTOR_ELT(out, 1, ivec(f.off));
-    SET_VECTOR_ELT(out, 2, ivec(f.var));
-    SET_VECTOR_ELT(out, 3, dvec(f.thr));
-    SET_VECTOR_ELT(out, 4, ivec(f.lc));
-    SET_VECTOR_ELT(out, 5, ivec(f.rc));
-    SET_VECTOR_ELT(out, 6, dvec(f.st));
-    SET_VECTOR_ELT(out, 7, dvec(f.imp));
+    SET_VECTOR_ELT(out, 1, bcfr::ivec(f.off));
+    SET_VECTOR_ELT(out, 2, bcfr::ivec(f.var));
+    SET_VECTOR_ELT(out, 3, bcfr::dvec(f.thr));
+    SET_VECTOR_ELT(out, 4, bcfr::ivec(f.lc));
+    SET_VECTOR_ELT(out, 5, bcfr::ivec(f.rc));
+    SET_VECTOR_ELT(out, 6, bcfr::dvec(f.st));
+    SET_VECTOR_ELT(out, 7, bcfr::dvec(f.imp));
     SET_VECTOR_ELT(out, 8, Rf_ScalarInteger(f.reg));
   }
   SEXP nm = PROTECT(Rf_allocVector(STRSXP, 9));
   ++np;
-  for (int i = 0; i < 9; ++i) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+  for (int i = 0; i < 9; ++i) SET_STRING_ELT(nm, i, Rf_mkChar(bcfr::names[i]));
   Rf_setAttrib(out, R_NamesSymbol, nm);
   UNPROTECT(np);
   return out;
@@ -113,7 +115,7 @@ SEXP C_clab_r_cfrprd(SEXP fit, SEXP x) {
   bool ok = false;
   {
     cfr::forest f;
-    ok = unlist(fit, f) && f.p == Rf_ncols(x);
+    ok = bcfr::unlist(fit, f) && f.p == Rf_ncols(x);
     if (ok) cfr::predict(f, REAL(x), m, REAL(out), REAL(out) + m);
   }
   UNPROTECT(1);
