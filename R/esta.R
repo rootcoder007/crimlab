@@ -114,7 +114,8 @@
 #'   \doi{10.1214/ss/1009213286}
 #'
 #'   Berry, G. and Armitage, P. (1995). Mid-P confidence intervals: a
-#'   brief review. *The Statistician*, 44(4), 417. \doi{10.2307/2348891}
+#'   brief review. *The Statistician*, 44(4), 417-423.
+#'   \doi{10.2307/2348891}
 #'
 #'   Rothman, K. J. and Boice, J. D. Jr. (1979). *Epidemiologic Analysis
 #'   with a Programmable Calculator*. NIH Publication 79-1649. US

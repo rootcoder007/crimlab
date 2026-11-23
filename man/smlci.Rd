@@ -140,7 +140,8 @@ for a binomial proportion. \emph{Statistical Science}, 16(2), 101-133.
 \doi{10.1214/ss/1009213286}
 
 Berry, G. and Armitage, P. (1995). Mid-P confidence intervals: a
-brief review. \emph{The Statistician}, 44(4), 417. \doi{10.2307/2348891}
+brief review. \emph{The Statistician}, 44(4), 417-423.
+\doi{10.2307/2348891}
 
 Rothman, K. J. and Boice, J. D. Jr. (1979). \emph{Epidemiologic Analysis
 with a Programmable Calculator}. NIH Publication 79-1649. US
