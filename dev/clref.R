@@ -4372,7 +4372,7 @@ bad("prxaud", x = px, y = py, grp = rep(1, 40))
 bad("prxaud", x = cbind(px, d = 2 * px$q), y = py, grp = pa, lrn = "logit")
 # The reference cases of the forensic functions of 0.1.0 (lrfpp, hapmp,
 # lrverb, lrdec, sslr, scrlr, lrperf, bbxerr, hwex, betaw, ncpost, ncntst,
-# sclr, alfreq, dvisc) for cli/test.tsv, in the form of dev/clref.R (ok(): a
+# semilr, alfreq, dvisc) for cli/test.tsv, in the form of dev/clref.R (ok(): a
 # call and its result; bad(): a call and its refusal): to be read by
 # dev/clref.R after its own cases, or pasted into it. Draws need `seed`.
 
@@ -4474,7 +4474,7 @@ ok("betaw", dose = rbind(c(0, 1, 2, 1, 0), c(0, 1, 2, 2, 0), c(2, 1, 0, 0, 1),
 bad("betaw")
 bad("betaw", dose = matrix(c(0, 3), 2))
 
-# ncpost, ncntst, sclr, alfreq, dvisc
+# ncpost, ncntst, semilr, alfreq, dvisc
 mx <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
                  allele = c(14, 15, 16, 17, 16, 17, 18))
 fq <- data.frame(locus = rep(c("D3", "vWA"), c(5, 4)),
@@ -4494,15 +4494,15 @@ ok("ncntst", mix = mx, freq = fq, ref = rf, poi = "S", known = "V", xp = 1,
 ok("ncntst", mix = mx, freq = fq, ref = rf, poi = "S", known = "V", xp = 1,
    xd = 2, emax = 1, nsim = 2000, seed = 5)
 bad("ncntst", mix = mx, freq = fq, ref = rf, poi = "S", known = "V", xd = 0)
-ok("sclr", alle = data.frame(locus = "L", allele = "a"),
+ok("semilr", alle = data.frame(locus = "L", allele = "a"),
    freq = data.frame(locus = "L", allele = c("a", "b"), freq = c(0.1, 0.2)),
    ref = data.frame(id = "S", locus = "L", a1 = "a", a2 = "b"), hp = "S",
    nc = 1, d = 0.3, pc = 0.05)
-ok("sclr", alle = mx[1:4, ], freq = fq, ref = rf, hp = c("V", "S"), nc = 2,
+ok("semilr", alle = mx[1:4, ], freq = fq, ref = rf, hp = c("V", "S"), nc = 2,
    hd = "V", d = 0.1, pc = 0.02, theta = 0.02)
-ok("sclr", alle = mx[-7, ], freq = fq, ref = rf, hp = c("V", "S"), nc = 3,
+ok("semilr", alle = mx[-7, ], freq = fq, ref = rf, hp = c("V", "S"), nc = 3,
    hd = "V", d = 0.2)
-bad("sclr", alle = data.frame(locus = "K", allele = "a"), freq = fq, ref = rf,
+bad("semilr", alle = data.frame(locus = "K", allele = "a"), freq = fq, ref = rf,
     hp = "S", nc = 1)
 ok("alfreq", prof = data.frame(locus = "L", a1 = "a", a2 = "b"),
    cnt = data.frame(locus = "L", allele = c("a", "b", "c"),

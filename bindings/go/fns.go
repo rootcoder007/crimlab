@@ -1885,8 +1885,8 @@ func Ncpost(args string) (string, error) { return Jrun("ncpost", args) }
 // Ncntst runs ncntst() of the R package (arguments: mix freq ref poi known? xp? xd? nsim? seed? level? emax?; ? marks an optional one).
 func Ncntst(args string) (string, error) { return Jrun("ncntst", args) }
 
-// Sclr runs sclr() of the R package (arguments: alle freq ref? hp? nc hd? d? pc? theta?; ? marks an optional one).
-func Sclr(args string) (string, error) { return Jrun("sclr", args) }
+// Semilr runs semilr() of the R package (arguments: alle freq ref? hp? nc hd? d? pc? theta?; ? marks an optional one).
+func Semilr(args string) (string, error) { return Jrun("semilr", args) }
 
 // Alfreq runs alfreq() of the R package (arguments: prof cnt theta? a? q? nsim? seed?; ? marks an optional one).
 func Alfreq(args string) (string, error) { return Jrun("alfreq", args) }

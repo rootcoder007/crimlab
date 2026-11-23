@@ -280,7 +280,7 @@
   false-positive rate), `hapmp()` (Y-STR and mtDNA haplotypes), `alfreq()`
   (Dirichlet uncertainty of a match probability), `hwex()` (exact and
   permutation Hardy-Weinberg tests), `betaw()` (allele-matching theta and
-  kinship), `sclr()` (semi-continuous mixture ratio with drop-out and
+  kinship), `semilr()` (semi-continuous mixture ratio with drop-out and
   drop-in), `ncpost()` (posterior on the number of contributors),
   `ncntst()` (non-contributor test), `dvisc()` (kinship screen of remains
   against relatives), `sslr()` (specific-source normal ratio), `scrlr()`

@@ -324,11 +324,11 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
                  nsim=nsim, seed=seed, level=level, emax=emax)
 
 
-def sclr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None, hd: Any = None,
+def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None, hd: Any = None,
          d: Any = 0.1, pc: Any = 0.05, theta: Any = 0) -> Any:
     r"""Semi-continuous mixture likelihood ratio with drop-out and drop-in.
 
-    The arguments and the result are those of R's ``sclr()``.
+    The arguments and the result are those of R's ``semilr()``.
 
     Notes
     -----
@@ -345,10 +345,10 @@ def sclr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None, 
     >>> a = {"locus": ["L"], "allele": ["a"]}
     >>> f = {"locus": ["L", "L"], "allele": ["a", "b"], "freq": [0.1, 0.2]}
     >>> r = {"id": ["S"], "locus": ["L"], "a1": ["a"], "a2": ["b"]}
-    >>> round(sclr(alle=a, freq=f, ref=r, hp="S", nc=1, d=0.3, pc=0.05)['lr'], 4)
+    >>> round(semilr(alle=a, freq=f, ref=r, hp="S", nc=1, d=0.3, pc=0.05)['lr'], 4)
     4.4413
     """
-    return jcall("sclr", alle=alle, freq=freq, ref=ref, hp=hp, nc=nc, hd=hd, d=d, pc=pc,
+    return jcall("semilr", alle=alle, freq=freq, ref=ref, hp=hp, nc=nc, hd=hd, d=d, pc=pc,
                  theta=theta)
 
 

@@ -2489,7 +2489,7 @@ test_that("every exported function answers one valid call in its shape", {
           "seed", "locus")
     ),
     list(
-      quote(sclr(alle = structure(list(locus = "L", allele = "a"),
+      quote(semilr(alle = structure(list(locus = "L", allele = "a"),
         class = "data.frame", row.names = c(NA,
         -1L)), freq = structure(list(locus = c("L", "L"), allele = c("a",
         "b"), freq = c(0.1, 0.2)), class = "data.frame", row.names = c(NA,

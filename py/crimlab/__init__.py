@@ -571,7 +571,7 @@ from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
 from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
 from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, polval, ratetc
 from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rerank
-from ._fra import alfreq, bbxerr, betaw, dvisc, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, sclr, scrlr, sslr
+from ._fra import alfreq, bbxerr, betaw, dvisc, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, scrlr, semilr, sslr
 from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, mdpath, rcours, roemer
 from ._out import Ece, Record, Table, Tip, Vector
@@ -613,7 +613,7 @@ __all__ = [
     "lrverb",
     "ncntst",
     "ncpost",
-    "sclr",
+    "semilr",
     "scrlr",
     "sslr",
     "cntrct",
