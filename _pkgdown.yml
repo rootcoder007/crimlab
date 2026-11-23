@@ -53,6 +53,7 @@ reference:
       - ibench
       - dspbm
       - dyadrt
+      - vodprp
   - title: Forensics
     desc: DNA match statistics, the weight and calibration of likelihood
       ratios, kinship, paternity, pedigrees with mutation, mixtures (by the
@@ -471,6 +472,8 @@ reference:
       - splfit
       - coxreg
       - cmprk
+      - itsreg
+      - sndcmp
   - title: Deterrence
     desc: Offending under the certainty and severity of sanction, what a
       design identifies, the inspection game and its phases, and the
@@ -555,6 +558,8 @@ reference:
       - prpmap
       - eofst
       - tpsurf
+      - locqt
+      - snapln
   - title: Search and rescue
     desc: Koopman's search theory as search and rescue planning uses it -
       lateral range curves and sweep width, the probability of detection
