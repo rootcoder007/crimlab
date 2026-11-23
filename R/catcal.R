@@ -56,6 +56,21 @@
 #' are given instead of `m`, \eqn{\hat m_i = \hat e_i \hat m_{1i} + (1 -
 #' \hat e_i) \hat m_{0i}}{m_i = e_i m_1i + (1 - e_i) m_0i}.
 #'
+#' @section From doubly robust scores:
+#' Given `score` (\eqn{\Gamma_i = \Gamma_{i1} - \Gamma_{i0}}{G_i = G_i1 -
+#' G_i0}, the effect scores of [polval()], with \eqn{E[\Gamma_i \mid X_i]
+#' = \tau(X_i)}{E[G_i | X_i] = tau(X_i)}), the regression is instead
+#' \deqn{\Gamma_i = \alpha\, \bar\tau + \beta\, (\hat\tau_i - \bar\tau)
+#'   + \varepsilon_i}{G_i = alpha tbar + beta (tau_i - tbar) + eps_i}
+#' (no intercept; \eqn{Z} has rows \eqn{(\bar\tau, \hat\tau_i -
+#' \bar\tau)}{(tbar, tau_i - tbar)} and \eqn{r_i = \Gamma_i}{r_i =
+#' G_i}), the doubly robust form of the best linear predictor of
+#' Chernozhukov et al. (2025) and of the projection of [blproj()] on the
+#' prediction. The estimands, the HC3 covariance, the tests and the
+#' intervals are as above; \eqn{\alpha = \beta = 1}{alpha = beta = 1}
+#' when \eqn{\hat\tau_i = \tau(X_i)}{tau_i = tau(X_i)}. It does not
+#' reproduce `grf::test_calibration()`, which uses the residual form.
+#'
 #' @section Relation to 'grf':
 #' With a causal forest's `Y.hat`, `W.hat` and out-of-bag predictions
 #' the coefficients, standard errors and p-values equal those of
@@ -66,16 +81,21 @@
 #' Missing values are refused. Predictions that are all equal, or all
 #' 0, leave a column of zeros and are refused by name (`dif`, `mean`).
 #'
-#' @param y The outcome: one finite number per row.
-#' @param d The treatment received: 0 or 1 per row.
+#' @param y The outcome: one finite number per row. Not needed with
+#'   `score`.
+#' @param d The treatment received: 0 or 1 per row. Not needed with
+#'   `score`.
 #' @param tau The predicted effect of each row, out of fold.
 #' @param m `NULL`, or the predicted outcome of each row given its
 #'   covariates alone, out of fold.
 #' @param ps The probability of treatment of each row (one number for a
-#'   trial), above 0 and below 1.
+#'   trial), above 0 and below 1. Not needed with `score`.
 #' @param m1 With `m0`, in place of `m`: the predicted outcome of each
 #'   row if treated.
 #' @param m0 The predicted outcome of each row if untreated.
+#' @param score `NULL`, or doubly robust scores: an n x 2 matrix
+#'   (untreated, treated) or a vector of effect scores; `y`, `d`, `m`,
+#'   `ps`, `m1` and `m0` are then not used.
 #' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `catcal`, a list: `coef`, a data frame
 #'   with rows `mean` (the mean prediction) and `dif` (the differential
@@ -102,10 +122,17 @@
 #' tau <- 2 * x + rnorm(n, sd = 0.2)  # stands for an out-of-fold fit
 #' catcal(y, d, tau, m = 2 * x, ps = 0.5)
 #' @export
-catcal <- function(y, d, tau, m = NULL, ps, m1 = NULL, m0 = NULL,
-                   level = 0.95) {
+catcal <- function(y = NULL, d = NULL, tau, m = NULL, ps = NULL,
+                   m1 = NULL, m0 = NULL, score = NULL, level = 0.95) {
   fn <- "catcal"
   lv <- .pqlv(level, fn)
+  if (!is.null(score)) {
+    g <- .pqdf(fn, NULL, NULL, NULL, NULL, NULL, score)
+    tau <- .pqvec(tau, "tau", fn, length(g))
+    tb <- mean(tau)
+    return(.pqcal(fn, cbind(mean = tb, dif = tau - tb), g, tb, lv))
+  }
+  if (is.null(ps)) .ckstop(fn, "`ps` must be given, or `score`")
   y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
   n <- length(y)
   d <- .pqvec(d, "d", fn, n)
@@ -123,8 +150,14 @@ catcal <- function(y, d, tau, m = NULL, ps, m1 = NULL, m0 = NULL,
   }
   m <- .pqvec(m, "m", fn, n)
   tb <- mean(tau)
-  z <- cbind(mean = tb * (d - ps), dif = (tau - tb) * (d - ps))
-  f <- .pqols(fn, z, y - m)
+  .pqcal(fn, cbind(mean = tb * (d - ps), dif = (tau - tb) * (d - ps)),
+         y - m, tb, lv)
+}
+
+# The calibration regression of r on the two columns of z, no intercept.
+.pqcal <- function(fn, z, r, tb, lv) {
+  n <- nrow(z)
+  f <- .pqols(fn, z, r)
   tv <- as.vector(f$coef / f$se)
   q <- stats::qt(1 - (1 - lv) / 2, f$df)
   cf <- data.frame(term = colnames(z), est = as.vector(f$coef),

@@ -95,3 +95,22 @@ test_that("catcal: refusals", {
   expect_output(print(catcal(y, d, c(1, 1, 3, 3), m = 0, ps = 0.5)),
                 "catcal: calibration of predicted effects, 4 rows")
 })
+
+test_that("catcal: from doubly robust scores, four rows by hand", {
+  # tau = (1, 1, 3, 3), mean 2: Z rows (2, -1), (2, -1), (2, 1), (2, 1);
+  # G = (1, 2, 3, 6): Z'Z = diag(16, 4), Z'G = (24, 6), alpha = beta =
+  # 1.5; residuals (-.5, .5, -1.5, 1.5), leverages 1/2; HC3 =
+  # diag(1/16, 1/4) [80 32; 32 20] diag(1/16, 1/4)
+  g <- c(1, 2, 3, 6)
+  r <- catcal(tau = c(1, 1, 3, 3), score = g)
+  expect_equal(r$coef$est, c(1.5, 1.5), tolerance = 1e-13)
+  expect_equal(unname(r$vcov), matrix(c(0.3125, 0.5, 0.5, 1.25), 2),
+               tolerance = 1e-13)
+  expect_equal(r$coef$p, pt(-1.5 / sqrt(c(0.3125, 1.25)), 2),
+               tolerance = 1e-13)
+  expect_identical(r$tbar, 2)
+  expect_equal(catcal(tau = c(1, 1, 3, 3), score = cbind(0, g))$coef,
+               r$coef)
+  expect_error(catcal(tau = c(1, 1, 1, 1), score = g), "`dif`")
+  expect_error(catcal(c(1, 2), c(0, 1), c(1, 2)), "`ps` must be given")
+})
