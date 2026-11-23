@@ -1347,6 +1347,26 @@ inline bool ncvpwf(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, int
   return true;
 }
 
+// .ncvnod(): the years of the interviews s in which V2117 or V2118 is
+// missing, sorted.
+inline std::vector<double> ncvnod(const Ncvd &d, const std::vector<std::size_t> &s) {
+  std::vector<double> y;
+  std::string l;
+  for (std::size_t q : s) {
+    if (!lab(d.st[q], l) || !lab(d.ps[q], l)) y.push_back(d.yr[q]);
+  }
+  std::sort(y.begin(), y.end());
+  y.erase(std::unique(y.begin(), y.end()), y.end());
+  return y;
+}
+// .ncvnds(): the refusal of a test or a criterion over such years.
+inline bool ncvnds(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s) {
+  const std::vector<double> nd = ncvnod(d, s);
+  if (nd.empty()) return true;
+  return ckstop(c, "V2117 or V2118 is missing in interviews of %s: no standard error can be computed for them",
+                ncvlab(nd).c_str());
+}
+
 // .ncvpv1(): a prevalence of the interviews s.
 inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Val &st, const Nunit &u,
                    const Nopt &o, Nrows &r) {
@@ -1570,6 +1590,62 @@ inline bool ncvpc1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
   return true;
 }
 
+// .ncvpt(): the rows of an estimate whose design variables are missing:
+// the estimates of each domain without svymx(); no standard error,
+// interval or degrees of freedom, and a flag by the count only.
+inline bool ncvpt(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Nunit &u, const Nopt &o,
+                  Nrows &r) {
+  const std::size_t n = s.size();
+  std::vector<std::string> g(n, "all");
+  std::vector<double> w(n), num(n), den(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (d.by) g[i] = d.g[s[i]];
+    w[i] = d.w[s[i]];
+    num[i] = o.kind == 4 ? d.va[s[i]] : d.vw[s[i]];
+  }
+  if (o.kind == 2) {
+    CK(ncvpck(c, d, s));
+    CK(ncvpwf(c, d, s, o.prev, w));
+    for (std::size_t i = 0; i < n; ++i) num[i] = w[i] * d.pv[s[i]];
+  }
+  for (std::size_t i = 0; i < n; ++i) den[i] = o.kind == 4 ? d.vw[s[i]] : w[i];
+  std::vector<std::string> lev = g;
+  std::sort(lev.begin(), lev.end());
+  lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
+  for (const std::string &l : lev) {
+    long double a = 0, b = 0, nv = 0, cnt = 0;
+    std::vector<std::string> ks;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (g[i] != l) continue;
+      a += num[i];
+      b += den[i];
+      nv += d.nv[s[i]];
+      cnt += 1;
+      if (o.kind == 2 && d.pv[s[i]]) ks.push_back(d.pk[s[i]]);
+    }
+    const double sa = static_cast<double>(a), sb = static_cast<double>(b);
+    double nvic = static_cast<double>(nv);
+    if (o.kind == 2) {
+      std::sort(ks.begin(), ks.end());
+      nvic = static_cast<double>(std::unique(ks.begin(), ks.end()) - ks.begin());
+    }
+    r.head(u, l);
+    r.est.push_back(o.kind == 0 ? 1000 * (sa / sb) : o.kind == 2 || o.kind == 4 ? 100 * (sa / sb) : sa);
+    r.se.push_back(NA);
+    r.lo.push_back(NA);
+    r.hi.push_back(NA);
+    r.cv.push_back(NA);
+    r.rse.push_back(NA);
+    r.vt.push_back(sa);
+    r.sv.push_back(NA);
+    r.nv.push_back(nvic);
+    r.n.push_back(static_cast<double>(cnt));
+    r.df.push_back(NA);
+    r.fl.push_back(nvic <= 10 ? 1 : -1);
+  }
+  return true;
+}
+
 // ncvrt() and ncvpc() (R/ncv.R): each estimate of .ncvset(), by .ncvone().
 inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vector<double> *val, const Npo &po,
                    Val &out) {
@@ -1579,6 +1655,7 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
   CK(ncvset(c, d, us));
   Nrows r;
   bool pool = false;
+  std::vector<double> nod;
   for (const Nunit &u : us) {
     pool = u.pool;
     std::vector<std::size_t> s;
@@ -1586,9 +1663,21 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
       if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
     }
     CK(ncvtwo(c, s.size(), u.pool ? u.lab : rfmt7(u.year)));
+    const std::vector<double> nd = ncvnod(d, s);
+    if (!nd.empty()) {
+      nod.insert(nod.end(), nd.begin(), nd.end());
+      CK(ncvpt(c, d, s, u, o, r));
+      continue;
+    }
     Val st;
     CK(ncvst(c, d, s, u.yrs, o.yg, st));
     CK(o.kind == 4 ? ncvpc1(c, d, s, st, u, o, r) : ncvrt1(c, d, s, st, u, o, r));
+  }
+  if (!nod.empty()) {
+    std::sort(nod.begin(), nod.end());
+    nod.erase(std::unique(nod.begin(), nod.end()), nod.end());
+    c.warn.push_back(std::string(c.fn) + ": V2117 or V2118 is missing in interviews of " + ncvlab(nod) +
+                     ": the estimates with them have no standard error");
   }
   static const char *const kn[] = {"rate", "total", "prev", "incident", "pc"};
   Frame f;
@@ -1690,6 +1779,7 @@ bool ncvdf(Ctx &c, Val &out) {
     if (in(ys, d.yr[q])) s.push_back(q);
   }
   CK(ncvtwo(c, s.size(), ncvlab(ys)));
+  CK(ncvnds(c, d, s));
   Val st;
   CK(ncvst(c, d, s, ys, yg, st));
   std::vector<std::pair<std::string, std::string>> prs;
@@ -2163,6 +2253,7 @@ bool ncvst(Ctx &c, Val &out) {
       if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
     }
     CK(ncvtwo(c, s.size(), u.lab));
+    CK(ncvnds(c, d, s));
     Val st;
     CK(ncvsts(c, d, s, u.yrs, o, st));
     Nrows x;

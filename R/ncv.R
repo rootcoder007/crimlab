@@ -199,7 +199,15 @@ ncvjn <- function(
 #' and its standard error by 1,000. BJS's design variables `V2117` and
 #' `V2118` are not available for the first half of 1993 or for 2016 (Tapp
 #' and Coen 2025, Methodology; Berg and Tapp 2024): no direct standard
-#' error can be computed for those periods from them. [ncvgvf()] gives
+#' error can be computed for those periods from them. An estimate with
+#' an interview whose `V2117` or `V2118` is missing is therefore given
+#' alone: `se`, `lo`, `hi`, `cv` and `df` are `NA`, and `flag` is `TRUE`
+#' for 10 or fewer victimisations and `NA` otherwise (the relative
+#' standard error is not known); a warning names the years and the
+#' attribute `"note"` holds its text, and the other estimates of the call
+#' are not affected, so that a series over 1993 to today is one call. BJS
+#' itself publishes those years with standard errors that do not come
+#' from the design variables. [ncvgvf()] gives
 #' one from the parameters of a generalised variance function (`a`, `b`,
 #' `c`; its bundled ones are those published for 1993 to 2014).
 #'
@@ -455,7 +463,8 @@ ncvjn <- function(
 #'   of victims and its standard error), `nvic` (the victims of the
 #'   sample), `n`, `df` and `flag`. Attribute `"unmatched"`, the
 #'   victimisations of the type with no interview of positive weight to
-#'   carry them (left out).
+#'   carry them (left out); attribute `"note"`, when a year lacks the
+#'   design variables, the text of the warning that names it.
 #' @references
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
@@ -552,10 +561,7 @@ ncvrt <- function(
   o$prev <- .ckmarg("prev", fn)
   d <- .ncvdat(inc, pop, type, by, abroad, cap, fn,
                opt = .ncvpo(o$kind, o$prev, tis, fn))
-  us <- .ncvset(d, year, pool, fn)
-  r <- do.call(rbind, lapply(us, function(u) .ncvone(d, u, o, fn)))
-  row.names(r) <- NULL
-  structure(r, unmatched = d$out)
+  .ncvrun(d, .ncvset(d, year, pool, fn), o, fn)
 }
 
 #' Percentages of NCVS victimisations with a characteristic
@@ -586,7 +592,9 @@ ncvrt <- function(
 #' half-sample that keeps none of a small domain's victimisations has no
 #' percentage, and the standard error is then `NaN`: Fay's coefficient
 #' above 0 keeps every unit in every half-sample, the reason BJS uses it
-#' for rare outcomes (Tapp and Coen 2025, Methodology).
+#' for rare outcomes (Tapp and Coen 2025, Methodology). A year whose
+#' interviews lack `V2117` or `V2118` (2016, and part of 1993) has its
+#' percentage without a standard error, with a warning, as in [ncvrt()].
 #'
 #' The interval is the logit-transform interval of Williams et al. (2015,
 #' section 4.1): with \eqn{s} the standard error of \eqn{\hat p}{phat}, \eqn{z =
@@ -701,10 +709,7 @@ ncvpc <- function(
   val <- .cknum(val, "val", fn, scalar = FALSE)
   d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val,
                list(ie = est == "incident"))
-  us <- .ncvset(d, year, pool, fn)
-  r <- do.call(rbind, lapply(us, function(u) .ncvone(d, u, o, fn)))
-  row.names(r) <- NULL
-  structure(r, unmatched = d$out)
+  .ncvrun(d, .ncvset(d, year, pool, fn), o, fn)
 }
 
 #' Test of the difference between two NCVS estimates
@@ -753,7 +758,9 @@ ncvpc <- function(
 #' Errors: those of [ncvrt()]; `a` or `b` not whole numbers; `grp` without
 #' `by`, or not one or two labels; `a` and `b` sharing a year for the same
 #' group (an estimate compared with itself); an estimate without an
-#' interview of positive weight.
+#' interview of positive weight; a year whose interviews lack `V2117` or
+#' `V2118` (2016, and part of 1993: there is no standard error to test
+#' with).
 #'
 #' @param a,b The years of the two estimates: one year each, or the years
 #'   pooled for each.
@@ -836,6 +843,7 @@ ncvdf <- function(
   ys <- sort(union(a, b))
   s <- d$yr %in% ys
   .ncvtwo(sum(s), .ncvlab(ys), fn)
+  .ncvnds(d, s, fn)
   st <- .ncvst(d, s, ys, ygrp, fn)
   prs <- .ncvprs(d$g[s], grp, by)
   same <- vapply(prs, function(p) identical(p[[1L]], p[[2L]]), NA)
@@ -1304,7 +1312,8 @@ ncvgvf <- function(
 #' per period when they differ. Interviews whose area is missing stay in
 #' the design and have no row.
 #'
-#' Errors: those of [ncvrt()] and [ncvpc()]; `by` missing or no area code;
+#' Errors: those of [ncvrt()] and [ncvpc()]; a year whose interviews lack
+#' `V2117` or `V2118`; `by` missing or no area code;
 #' `chr` missing for `est = "pc"`; `cov` or `rsp` not a data frame with
 #' their columns, a weight or count not a number, a control or eligible
 #' count not positive, more respondents than eligible; `cvmax` not
@@ -2034,10 +2043,87 @@ ncvplt <- function(
   }
 }
 
+# The years of the interviews s in which V2117 or V2118 is missing.
+.ncvnod <- function(d, s) {
+  sort(unique(d[["yr"]][s & (is.na(d[["st"]]) | is.na(d[["ps"]]))]))
+}
+
+# The refusal of a test or a criterion over such years.
+.ncvnds <- function(d, s, fn) {
+  nd <- .ncvnod(d, s)
+  if (length(nd)) {
+    .ckstop(fn, "V2117 or V2118 is missing in interviews of %s: %s",
+            .ncvlab(nd), "no standard error can be computed for them")
+  }
+}
+
+# The estimates us of ncvrt() or ncvpc(), by .ncvone(), with the
+# victimisations left out; those of years without design variables are
+# named in a warning and in the attribute "note".
+.ncvrun <- function(d, us, o, fn) {
+  rs <- lapply(us, function(u) .ncvone(d, u, o, fn))
+  nd <- sort(unique(unlist(lapply(rs, attr, "nod"))))
+  r <- do.call(rbind, rs)
+  row.names(r) <- NULL
+  attr(r, "nod") <- NULL
+  attr(r, "unmatched") <- d[["out"]]
+  if (length(nd)) {
+    m <- sprintf("V2117 or V2118 is missing in interviews of %s: the %s",
+                 .ncvlab(nd), "estimates with them have no standard error")
+    attr(r, "note") <- m
+    warning(fn, ": ", m, call. = FALSE)
+  }
+  r
+}
+
+# The rows of an estimate (the interviews s, the years of u) whose design
+# variables are missing: the estimates of each domain, the sums of
+# .ncvrt1(), .ncvpc1() and .ncvpv1() without svymx(); no standard error,
+# interval or degrees of freedom, and a flag by the count only.
+.ncvpt <- function(d, s, u, o, fn) {
+  s <- which(s)
+  k <- o[["kind"]]
+  g <- if (is.null(d[["g"]])) rep("all", length(s)) else d[["g"]][s]
+  lev <- sort(unique(g), method = "radix")
+  sm <- function(x) {
+    vapply(lev, function(l) sum(x[g == l]), 0, USE.NAMES = FALSE)
+  }
+  w <- d[["w"]][s]
+  num <- if (k == "pc") d[["va"]][s] else d[["vw"]][s]
+  if (k == "prev") {
+    .ncvpck(d, s, fn)
+    w <- .ncvpwf(d, s, o[["prev"]], fn)
+    num <- w * d[["pv"]][s]
+  }
+  den <- if (k == "pc") d[["vw"]][s] else w
+  out <- .ncvhd(u, lev, !is.null(d[["g"]]))
+  out[[k]] <- switch(k, rate = 1000 * (sm(num) / sm(den)),
+                     pc = , prev = 100 * (sm(num) / sm(den)), sm(num))
+  out[c("se", "lo", "hi", "cv")] <- NA_real_
+  if (k %in% c("pc", "prev")) out[["rse"]] <- NA_real_
+  nv <- sm(d[["nv"]][s])
+  if (k == "prev") {
+    out[["vict"]] <- sm(num)
+    out[["sev"]] <- NA_real_
+    nv <- vapply(lev, function(l) {
+      as.numeric(length(unique(d[["pk"]][s][g == l & d[["pv"]][s]])))
+    }, 0, USE.NAMES = FALSE)
+  }
+  out[["nvic"]] <- nv
+  if (k != "pc") out[["n"]] <- sm(rep(1, length(s)))
+  out[["df"]] <- NA_real_
+  out[["flag"]] <- ifelse(nv <= 10, TRUE, NA)
+  out
+}
+
 # The rows of one estimate (the years of u) of ncvrt() or ncvpc().
 .ncvone <- function(d, u, o, fn) {
   s <- d[["yr"]] %in% u[["yrs"]]
   .ncvtwo(sum(s), format(u[["lab"]]), fn)
+  nd <- .ncvnod(d, s)
+  if (length(nd)) {
+    return(structure(.ncvpt(d, s, u, o, fn), nod = nd))
+  }
   st <- .ncvst(d, s, u[["yrs"]], o[["ygrp"]], fn)
   if (o[["kind"]] == "pc") {
     return(.ncvpc1(d, s, st, u, o, fn))
@@ -2587,6 +2673,7 @@ ncvplt <- function(
 .ncvsa <- function(d, u, o, fn) {
   s <- d[["yr"]] %in% u[["yrs"]]
   .ncvtwo(sum(s), format(u[["lab"]]), fn)
+  .ncvnds(d, s, fn)
   st <- .ncvsts(d, s, u[["yrs"]], o[["ygrp"]], fn)
   r <- if (o[["kind"]] == "pc") {
     .ncvpc1(d, s, st, u, o, fn)
