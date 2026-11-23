@@ -13,78 +13,178 @@
 #' the variance that is heterogeneity, the test that there is none, and
 #' the pooled probit for comparison.
 #'
-#' For person \eqn{i} in period \eqn{t},
+#' @section Setting and notation:
+#' Person \eqn{i = 1, \dots, n}{i = 1, ..., n} is seen in periods
+#' \eqn{t}; \eqn{y_{it} \in \{0, 1\}}{y_it in {0, 1}} is the outcome,
+#' \eqn{x_{it}}{x_it} the covariates (`x`), \eqn{y_{i0}}{y_i0} the
+#' person's first observed outcome and \eqn{T_i} the set of the
+#' person's periods that enter (below), \eqn{N = \sum_i |T_i|}{N = sum_i
+#' |T_i|}. The model is
 #' \deqn{y_{it} = 1\{\gamma y_{i,t-1} + x_{it}^\top \beta + c_i +
-#'   e_{it} > 0\}, \qquad e_{it} \sim N(0, 1),}{y_it = 1(gamma y_i,t-1 +
-#'   x_it' beta + c_i + e_it > 0), e_it ~ N(0, 1),}
-#' and, because the first outcome \eqn{y_{i0}}{y_i0} of a person seen
-#' part-way through a career depends on \eqn{c_i} too, the person's
+#'   e_{it} > 0\}, \qquad e_{it} \sim N(0, 1) \ \mbox{independent},}{
+#'   y_it = 1(gamma y_i,t-1 + x_it' beta + c_i + e_it > 0), e_it ~ N(0,
+#'   1) independent,}
+#' with a person effect \eqn{c_i}. Because the first outcome of a
+#' person seen part-way through a career depends on \eqn{c_i} too, the
 #' effect is modelled given it (Wooldridge 2005):
 #' \deqn{c_i = a_0 + a_1 y_{i0} + \bar x_i^\top a_2 + \sigma u_i, \qquad
 #'   u_i \sim N(0, 1),}{c_i = a_0 + a_1 y_i0 + xbar_i' a_2 + sigma u_i,
 #'   u_i ~ N(0, 1),}
-#' \eqn{\bar x_i}{xbar_i} the person's means of the covariates over the
-#' periods that enter the likelihood (the periods after the first, as
-#' Rabe-Hesketh and Skrondal 2013 advise: means that include the first
-#' period bias the estimates in short panels). The likelihood of a
-#' person is
-#' \deqn{L_i = \int \prod_t \Phi\{(2 y_{it} - 1)(z_{it}^\top \theta +
-#'   \sigma u)\}\, \phi(u)\, du,}{L_i = integral of prod_t Phi((2 y_it -
-#'   1)(z_it' theta + sigma u)) phi(u) du,}
-#' \eqn{z_{it}}{z_it} holding the lagged outcome, the covariates, the
-#' constant, \eqn{y_{i0}}{y_i0} and the means. The integral is computed
-#' by adaptive Gauss-Hermite quadrature with `nq` points, centred and
-#' scaled at the mode of each person's integrand (Liu and Pierce 1994),
-#' and the likelihood maximised by Newton-Raphson with analytic
-#' derivatives from the pooled probit. `se` comes from the observed
-#' information; `rse` is the sandwich with the persons as clusters.
-#' After the fit one Newton step is taken with `2 nq` points: `qchk` is
-#' the largest change of an estimate in units of its standard error, and
-#' a warning is given when it passes 0.01 (raise `nq`).
-#'
+#' \eqn{\bar x_i}{xbar_i} the person's means of the covariates over
+#' \eqn{T_i} (the periods after the first, as Rabe-Hesketh and Skrondal
+#' 2013 advise: means that include the first period bias the estimates
+#' in short panels). Writing \eqn{z_{it} = (y_{i,t-1}, x_{it}, 1,
+#' y_{i0}, \bar x_i)}{z_it = (y_i,t-1, x_it, 1, y_i0, xbar_i)} and
+#' \eqn{\theta = (\gamma, \beta, a_0, a_1, a_2)}{theta = (gamma, beta,
+#' a_0, a_1, a_2)}, the parameters are \eqn{\theta}{theta} (rows `lag`,
+#' the covariates, `(Intercept)`, `y0`, `m.<covariate>` of `coef`) and
+#' \eqn{\sigma \ge 0}{sigma >= 0} (row `sigma`), the standard deviation
+#' of the person effect on the scale on which the error has variance 1.
 #' The coefficients are on the scale of the latent index given the
-#' person's effect. The average partial effect of the lagged outcome,
-#' comparable with a pooled probit or a linear probability model, is
-#' \deqn{\mathrm{APE} = \frac1N \sum_{i,t} \Big[\Phi\Big(\frac{\hat\gamma
-#'   + m_{it}}{\sqrt{1 + \hat\sigma^2}}\Big) - \Phi\Big(\frac{m_{it}}{
-#'   \sqrt{1 + \hat\sigma^2}}\Big)\Big],}{APE = mean over i,t of
-#'   Phi((gamma + m_it) / sqrt(1 + sigma^2)) - Phi(m_it / sqrt(1 +
-#'   sigma^2)),}
-#' \eqn{m_{it}}{m_it} the rest of the index, with a delta-method
-#' standard error (the covariates taken as fixed). `rho`,
-#' \eqn{\hat\sigma^2 / (1 + \hat\sigma^2)}{sigma^2 / (1 + sigma^2)}, is
-#' the share of the variance of the composite error that is the
-#' person's. The likelihood-ratio test of \eqn{\sigma = 0}{sigma = 0}
-#' compares the fit with the pooled probit on the same columns; the
-#' value is on the boundary, so the statistic is referred to an equal
-#' mixture of a point mass at 0 and a chi-square on 1 degree of freedom
-#' (Self and Liang 1987): `plr` is half the chi-square tail. A lag
-#' coefficient that falls from the pooled probit (`pool`) to the
-#' random-effects fit is the part of the apparent state dependence that
-#' heterogeneity explains.
+#' person effect; dividing by \eqn{\sqrt{1 + \sigma^2}}{sqrt(1 +
+#' sigma^2)} gives the population-averaged scale of a pooled probit.
 #'
-#' **Which rows enter.** The periods must be equally spaced (the
-#' smallest gap between two distinct times is the period). A row enters
-#' when its outcome and covariates are observed and the same person's
-#' outcome one period earlier is observed. \eqn{y_{i0}}{y_i0} is the
-#' person's first observed outcome, whenever that is, so panels may be
-#' unbalanced at either end. After a gap (a missing period) the next
-#' row has no lagged outcome and is left out; the rows after it enter
-#' again, with the same \eqn{y_{i0}}{y_i0}: the gap is taken as
-#' unrelated to the outcome. A person with no row that enters is
-#' dropped (`ndrop`). A mean \eqn{\bar x}{xbar} (or
-#' \eqn{y_{i0}}{y_i0}) that is constant or a linear combination of the
-#' other columns (the mean of a covariate that does not change over
-#' time, of a period indicator in a balanced panel) is left out and
-#' named in `notes`.
+#' @section Estimator:
+#' \eqn{(\hat\theta, \hat\sigma)}{(theta^, sigma^)} maximise the
+#' log-likelihood \eqn{\ell = \sum_i \log L_i}{l = sum_i log L_i},
+#' \deqn{L_i(\theta, \sigma) = \int_{-\infty}^{\infty} \prod_{t \in T_i}
+#'   \Phi\{q_{it} (z_{it}^\top \theta + \sigma u)\}\, \phi(u)\, du,
+#'   \qquad q_{it} = 2 y_{it} - 1,}{L_i(theta, sigma) = integral of
+#'   prod_(t in T_i) Phi(q_it (z_it' theta + sigma u)) phi(u) du, q_it =
+#'   2 y_it - 1,}
+#' \eqn{\Phi}{Phi} and \eqn{\phi}{phi} the standard normal distribution
+#' and density. The integral is computed by adaptive Gauss-Hermite
+#' quadrature (Liu and Pierce 1994): with \eqn{\hat u_i}{u^_i} the mode
+#' in \eqn{u} of the logarithm of the integrand \eqn{f_i(u)}, \eqn{\hat
+#' s_i = \{-\partial^2 \log f_i(\hat u_i) / \partial u^2\}^{-1/2}}{s^_i
+#' = (-d2 log f_i(u^_i) / du2)^(-1/2)}, and \eqn{(a_k, \omega_k)}{(a_k,
+#' omega_k)}, \eqn{k = 1, \dots, nq}{k = 1, ..., nq}, the nodes and
+#' weights of the Gauss-Hermite rule for the weight \eqn{e^{-a^2}}{
+#' exp(-a^2)},
+#' \deqn{L_i \approx \sqrt2\, \hat s_i \sum_{k=1}^{nq} \omega_k\,
+#'   e^{a_k^2}\, f_i(\hat u_i + \sqrt2\, \hat s_i a_k).}{L_i ~ sqrt(2)
+#'   s^_i sum_(k=1)^nq omega_k exp(a_k^2) f_i(u^_i + sqrt(2) s^_i a_k).}
+#' `loglik` is this approximation at the estimates. `pool` is the
+#' probit of \eqn{y_{it}}{y_it} on the same \eqn{z_{it}}{z_it} with
+#' \eqn{\sigma = 0}{sigma = 0} (its log-likelihood is `loglik0`).
 #'
-#' The model takes the person's effect as normal and independent of the
-#' covariates given the first outcome and the means; state dependence is
-#' identified from that assumption and from the functional form, and a
-#' positive \eqn{\gamma}{gamma} for recorded events (arrests) may be the
+#' @section Variance and intervals:
+#' With \eqn{g_i} the score of person \eqn{i} and \eqn{H} the Hessian
+#' of \eqn{\ell}{l} in \eqn{(\theta, \sigma)}{(theta, sigma)}, computed
+#' analytically at the quadrature nodes (the nodes held fixed),
+#' \deqn{\mathrm{var} = (-H)^{-1}, \qquad \mathrm{rvar} = (-H)^{-1}
+#'   \Big(\sum_i g_i g_i^\top\Big) (-H)^{-1},}{var = (-H)^-1, rvar =
+#'   (-H)^-1 (sum_i g_i g_i') (-H)^-1,}
+#' the inverse observed information and the sandwich with the persons
+#' as clusters (no small-sample factor). `se` and `rse` are the square
+#' roots of their diagonals; `z`, `p` (two-sided normal) and the
+#' interval \eqn{\hat\theta_k \pm z_{(1 + level)/2}\,
+#' \mathrm{se}_k}{theta^_k +/- z se_k} use `se`. For `sigma` no `z` or
+#' `p` is given (the value 0 is on the boundary; see the test below),
+#' and its interval is the Wald interval on the natural scale, not
+#' truncated at 0.
+#'
+#' @section Average partial effect and the share of heterogeneity:
+#' With \eqn{m_{it} = z_{it}^\top \hat\theta - \hat\gamma
+#' y_{i,t-1}}{m_it = z_it' theta^ - gamma^ y_i,t-1}, the index without
+#' the lag, the effect of the lagged outcome on the probability of the
+#' outcome, averaged over the person effect and over the rows, is
+#' \deqn{\widehat{\mathrm{APE}} = \frac1N \sum_i \sum_{t \in T_i}
+#'   \Big[\Phi\Big(\frac{\hat\gamma + m_{it}}{\sqrt{1 +
+#'   \hat\sigma^2}}\Big) - \Phi\Big(\frac{m_{it}}{\sqrt{1 +
+#'   \hat\sigma^2}}\Big)\Big],}{APE = mean over i, t of Phi((gamma^ +
+#'   m_it) / sqrt(1 + sigma^2)) - Phi(m_it / sqrt(1 + sigma^2)),}
+#' with standard errors \eqn{(\nabla^\top V \nabla)^{1/2}}{sqrt(grad' V
+#' grad)} by the delta method, \eqn{\nabla}{grad} the gradient of the
+#' expression in \eqn{(\theta, \sigma)}{(theta, sigma)} with the
+#' covariates taken as fixed and \eqn{V} `var` (`se`) or `rvar`
+#' (`rse`); the interval is \eqn{\pm z\,\mathrm{se}}{+/- z se}. `pool`
+#' of `ape` is the same expression at the pooled probit (\eqn{\sigma =
+#' 0}{sigma = 0}). `rho` is \eqn{\hat\sigma^2 / (1 + \hat\sigma^2)}{
+#' sigma^2 / (1 + sigma^2)}, the share of the variance of \eqn{\sigma
+#' u_i + e_{it}}{sigma u_i + e_it} that is the person's, equal to the
+#' correlation of that composite error between two periods.
+#'
+#' @section Test of no heterogeneity:
+#' \eqn{H_0: \sigma = 0}{H0: sigma = 0} against \eqn{\sigma > 0}{sigma >
+#' 0} by the likelihood-ratio statistic `lr` \eqn{= 2 (\ell -
+#' \ell_0)}{= 2 (l - l0)} (taken as 0 if negative), \eqn{\ell_0}{l0}
+#' the pooled probit's. The null value is on the boundary of the
+#' parameter space, so the asymptotic reference distribution is the
+#' equal mixture of a point mass at 0 and a chi-square on 1 degree of
+#' freedom (Self and Liang 1987): `plr` is \eqn{\frac12 P(\chi^2_1 >
+#' lr)}{P(chisq_1 > lr) / 2}, and 1 when `lr` is 0. A lag coefficient
+#' that falls from the pooled probit (`pool`) to this fit is the part
+#' of the apparent state dependence that heterogeneity explains.
+#'
+#' @section Algorithm:
+#' The pooled probit is fitted by Newton-Raphson from 0. The
+#' random-effects likelihood is maximised by Newton-Raphson from the
+#' pooled coefficients times \eqn{\sqrt{1.25}}{sqrt(1.25)} and
+#' \eqn{\sigma = 0.5}{sigma = 0.5}, in \eqn{\sigma}{sigma} itself (the
+#' likelihood is even in it; the absolute value is reported). At each
+#' evaluation the modes \eqn{\hat u_i}{u^_i} are found by Newton's
+#' method (at most 50 steps, to 1e-10) and the score and Hessian are
+#' computed analytically with the nodes held fixed. A step is halved,
+#' up to 20 times, while it lowers the likelihood, unless its largest
+#' element is below 0.001, when it is taken whole; where \eqn{-H} is
+#' not positive definite the outer product of the scores replaces it.
+#' The iterations end when the largest element of a step is below
+#' `tol` (`conv` 1), after `maxit` steps, or when no step raises the
+#' likelihood (`conv` 0, with a warning). One evaluation costs of the
+#' order of \eqn{N \cdot nq \cdot p^2}{N nq p^2} operations for \eqn{p}
+#' parameters. After the fit one Newton step is computed with \eqn{2\,
+#' nq}{2 nq} points: `qchk` is the largest change of an estimate in
+#' units of its standard error, and a warning is given when it passes
+#' 0.01 (raise `nq`).
+#'
+#' @section Which rows enter:
+#' The periods must be equally spaced: the smallest gap between two
+#' distinct values of `time` is the period, and every time must be a
+#' whole number of periods from the first. A row enters (is in
+#' \eqn{T_i}) when its outcome and covariates are observed and the same
+#' person's outcome one period earlier is observed. \eqn{y_{i0}}{y_i0}
+#' is the person's first observed outcome, whenever that is, so panels
+#' may be unbalanced at either end. After a gap (a missing period, or
+#' an outcome that is `NA`) the next row has no lagged outcome and is
+#' left out; the rows after it enter again, with the same
+#' \eqn{y_{i0}}{y_i0} and person effect: the gap is taken as unrelated
+#' to the outcome. A person with no row that enters is dropped
+#' (`ndrop`). A mean \eqn{\bar x}{xbar} (or \eqn{y_{i0}}{y_i0}) that is
+#' constant or a linear combination of the other columns (the mean of a
+#' covariate that does not change over time, of a period indicator in
+#' a balanced panel) is left out and named in `notes`.
+#'
+#' @section Assumptions:
+#' Given \eqn{y_{i0}}{y_i0} and \eqn{\bar x_i}{xbar_i} the person effect
+#' is normal with constant variance and independent of the covariates
+#' in every period (strict exogeneity: no feedback from past outcomes
+#' to later covariates); the errors are independent standard normal;
+#' the dynamics are of first order with a coefficient common to all
+#' persons. State dependence is identified from these assumptions and
+#' the functional form: a wrong distribution of the person effect, or
+#' serially correlated errors, shows up as state dependence. A positive
+#' \eqn{\gamma}{gamma} for recorded events (arrests) may be the
 #' recording (surveillance of known people) rather than behaviour.
 #' Heckman's (1981) own estimator, a separate equation for the first
-#' period, is not offered.
+#' period, is not offered (Stewart 2007 applies both).
+#'
+#' @section Edge cases:
+#' Missing outcomes and covariates mark rows as not observed; missing
+#' `id` or `time`, two rows of a person in one period, and unequal
+#' spacing are refused. A lagged outcome that is the same in every row,
+#' a constant covariate, or a covariate that is a linear combination of
+#' earlier ones is refused, naming it; so is a pooled probit without a
+#' finite maximum (an outcome predicted perfectly). When \eqn{\hat
+#' \sigma}{sigma^} is 0 or close to it the fit is the pooled probit and
+#' the standard error of `sigma` means little.
+#'
+#' @section Relation to other software:
+#' The estimates are those of a random-intercept probit of the outcome
+#' on \eqn{z_{it}}{z_it}: `lme4::glmer(y ~ lag + x + y0 + mx + (1 | id),
+#' family = binomial("probit"), nAGQ = nq)` gives them to the tolerance
+#' of its optimiser. It is the model that Stata's `xtprobit, re` fits
+#' to the same columns (not compared here).
 #'
 #' @param d A data frame in long form, one row per person and period.
 #' @param id The name of the column that identifies the person.

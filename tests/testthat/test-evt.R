@@ -1540,3 +1540,112 @@ test_that("cmprk: Gray's score and covariance, term by term", {
                unname(cmprsk::cuminc(tm, cs, gp)$Tests[, "stat"]),
                tolerance = 1e-10)
 })
+
+# ---- dynprb: the documented formulas, computed from their text ----------
+
+test_that("dynprb: information, sandwich and delta method by differences", {
+  d <- dpsim(60, 5, seed = 4)
+  r <- dynprb(d, "id", "y", "wave", "x", nq = 30)
+  e <- d[d$wave > 1, ]
+  e$lag <- d$y[d$wave < 5]
+  e$y0 <- d$y[d$wave == 1][e$id]
+  e$mx <- ave(e$x, e$id)
+  Z <- cbind(e$lag, e$x, 1, e$y0, e$mx)
+  q <- 2 * e$y - 1
+  rows <- split(seq_len(nrow(e)), e$id)
+  # log L_i by stats::integrate(), the integral of the help page
+  lli <- function(par) {
+    eta <- drop(Z %*% par[1:5])
+    vapply(rows, function(i) {
+      f <- function(u) {
+        vapply(u, function(v) prod(pnorm(q[i] * (eta[i] + par[6] * v))),
+               0) * dnorm(u)
+      }
+      log(stats::integrate(f, -Inf, Inf, rel.tol = 1e-11,
+                           abs.tol = 0)$value)
+    }, 0)
+  }
+  b <- r$coef$est
+  expect_equal(r$stat[["loglik"]], sum(lli(b)), tolerance = 1e-8)
+  h <- 1e-3
+  g <- vapply(1:6, function(k) {
+    u <- replace(numeric(6), k, h)
+    (lli(b + u) - lli(b - u)) / (2 * h)
+  }, numeric(60))
+  # the scores sum to 0 at the maximum
+  expect_lt(max(abs(colSums(g))), 1e-3)
+  H <- matrix(0, 6, 6)
+  l0 <- sum(lli(b))
+  for (j in 1:6) {
+    for (k in j:6) {
+      uj <- replace(numeric(6), j, h)
+      uk <- replace(numeric(6), k, h)
+      H[j, k] <- H[k, j] <- if (j == k) {
+        (sum(lli(b + uj)) - 2 * l0 + sum(lli(b - uj))) / h^2
+      } else {
+        (sum(lli(b + uj + uk)) - sum(lli(b + uj - uk)) -
+           sum(lli(b - uj + uk)) + sum(lli(b - uj - uk))) / (4 * h^2)
+      }
+    }
+  }
+  V <- solve(-H)
+  expect_equal(r$var, V, ignore_attr = TRUE, tolerance = 2e-3)
+  expect_equal(r$coef$se, sqrt(diag(V)), tolerance = 1e-3)
+  expect_equal(r$rvar, V %*% crossprod(g) %*% V, ignore_attr = TRUE,
+               tolerance = 5e-3)
+  # the average partial effect and its delta-method standard errors
+  ape <- function(par) {
+    m <- drop(Z %*% par[1:5]) - par[1] * Z[, 1]
+    s <- sqrt(1 + par[6]^2)
+    mean(pnorm((par[1] + m) / s) - pnorm(m / s))
+  }
+  gr <- vapply(1:6, function(k) {
+    u <- replace(numeric(6), k, 1e-6)
+    (ape(b + u) - ape(b - u)) / 2e-6
+  }, 0)
+  expect_equal(r$ape[["est"]], ape(b), tolerance = 1e-12)
+  expect_equal(r$ape[["se"]], sqrt(sum(gr * (r$var %*% gr))),
+               tolerance = 1e-6)
+  expect_equal(r$ape[["rse"]], sqrt(sum(gr * (r$rvar %*% gr))),
+               tolerance = 1e-6)
+  expect_equal(unname(r$ape[c("lo", "hi")]),
+               r$ape[["est"]] + c(-1, 1) * qnorm(0.975) * r$ape[["se"]])
+  expect_equal(r$ape[["pool"]], ape(c(r$pool$est, 0)), tolerance = 1e-12)
+  expect_equal(r$coef$rse, sqrt(diag(r$rvar)), ignore_attr = TRUE)
+  expect_equal(r$coef$p[1:5], 2 * pnorm(-abs(b[1:5] / r$coef$se[1:5])))
+  # the pooled probit: the likelihood equations of the probit hold
+  bp <- r$pool$est
+  lam <- q * dnorm(drop(Z %*% bp)) / pnorm(q * drop(Z %*% bp))
+  expect_lt(max(abs(colSums(lam * Z))), 1e-8)
+  expect_equal(r$stat[["loglik0"]],
+               sum(pnorm(q * drop(Z %*% bp), log.p = TRUE)))
+})
+
+test_that("dynprb: the quadrature rule of the help page", {
+  # one person, by hand: mode, scale, nodes and weights
+  y <- c(1, 0, 1, 1)
+  eta <- c(0.3, -0.2, 0.5, 0.1)
+  sg <- 0.9
+  q <- 2 * y - 1
+  lf <- function(u) {
+    vapply(u, function(v) sum(pnorm(q * (eta + sg * v), log.p = TRUE)), 0) +
+      dnorm(u, log = TRUE)
+  }
+  o <- stats::optimize(lf, c(-5, 5), maximum = TRUE, tol = 1e-12)
+  uh <- o$maximum
+  d2 <- (lf(uh + 1e-4) - 2 * lf(uh) + lf(uh - 1e-4)) / 1e-8
+  sh <- 1 / sqrt(-d2)
+  ev <- environment(dynprb)
+  gh <- ev$.dpgh(15)
+  # the rule integrates polynomials against exp(-a^2)
+  expect_equal(sum(gh$w), sqrt(pi), tolerance = 1e-12)
+  expect_equal(sum(gh$w * gh$x^2), sqrt(pi) / 2, tolerance = 1e-12)
+  expect_equal(sum(gh$w * gh$x^4), 3 * sqrt(pi) / 4, tolerance = 1e-12)
+  L <- sqrt(2) * sh * sum(gh$w * exp(gh$x^2) *
+                            exp(lf(uh + sqrt(2) * sh * gh$x)))
+  ex <- stats::integrate(function(u) exp(lf(u)), -Inf, Inf,
+                         rel.tol = 1e-12)$value
+  expect_equal(L, ex, tolerance = 1e-9)
+  a <- list(y = y, Z = cbind(eta), p = rep(1L, 4), n = 1L)
+  expect_equal(ev$.dpll(a, c(1, sg), gh)$ll, log(ex), tolerance = 1e-9)
+})
