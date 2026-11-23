@@ -1421,6 +1421,7 @@ ok("scests", x = data.frame(GEO = "Canada", g = rep(c("A", "B"), each = 3),
                                               "High 95% confidence interval"), 2),
                            VALUE = c(47.1, 45.2, 49, 50.3, 48.1, 52.5), STATUS = ""))
 bad("scests", x = data.frame(GEO = "Canada", Statistics = c("Percent", "Percent"), VALUE = c(1, 2)))
+ok("scests", x = data.frame(GEO = "Canada", g = rep(c("A", "B"), each = 2), Statistics = c("Percent", "Standard error", "Percent", "Coefficient of variation"), UOM = "Percent", VALUE = c(2, 3, 95, 30), STATUS = ""))
 ioc <- data.frame(group = rep(c("Nation A", "Everyone else"), each = 4),
                   rating = rep(c("Poor", "Fair", "Good", "Excellent"), 2), pct = c(10, 25, 40, 25, 6, 20, 44, 30),
                   lo = c(7, 21, 35, 21, 5, 18, 42, 28), hi = c(13, 29, 45, 29, 7, 22, 46, 32))

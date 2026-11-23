@@ -811,3 +811,22 @@ test_that("the warnings of the table functions start with their name", {
     "^stdprev: 1 interval\\(s\\) do not contain their estimate"
   )
 })
+
+test_that("scests() keeps the computed limits of a percentage in [0, 100]", {
+  d <- data.frame(GEO = "Canada", g = rep(c("A", "B"), each = 2),
+                  Statistics = c("Percent", "Standard error", "Percent",
+                                 "Coefficient of variation"),
+                  UOM = "Percent", VALUE = c(2, 3, 95, 30), STATUS = "",
+                  stringsAsFactors = FALSE)
+  z <- qnorm(0.975)
+  sg <- sqrt(log(1 + 0.3^2))
+  e <- scests(d)
+  expect_identical(e$cisou, c("se", "cv"))
+  expect_equal(e$lower, c(0, 95 * exp(-z * sg)), tolerance = 1e-12)
+  expect_equal(e$upper, c(2 + z * 3, 100), tolerance = 1e-12)
+  # another unit is left as it is
+  d$UOM <- "Rate"
+  e <- scests(d)
+  expect_equal(e$lower, c(2 - z * 3, 95 * exp(-z * sg)), tolerance = 1e-12)
+  expect_equal(e$upper, c(2 + z * 3, 95 * exp(z * sg)), tolerance = 1e-12)
+})

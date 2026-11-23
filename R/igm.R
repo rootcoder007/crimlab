@@ -35,7 +35,10 @@
 #' \eqn{e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})}, which stay positive however
 #' large \eqn{c} is; a standard error \eqn{s} the limits \eqn{e \mp z s}; the
 #' column \code{cisou} says which (\code{"published"}, \code{"cv"} or
-#' \code{"se"}). Published limits that do not contain their own estimate (it
+#' \code{"se"}). When the unit of measure (\code{UOM}) of the estimate
+#' starts with "Percent", the limits computed so are cut at 0 and 100, the
+#' range of a percentage; other units are left as they are, and so are
+#' published limits. Published limits that do not contain their own estimate (it
 #' happens: a 100% with limits 85.5 to 98.6 in table 41-10-0012) are kept as
 #' published and marked \code{"inconsistent"}; every comparison of the family
 #' warns and leaves such a row out. A limit is matched to a measure when it fits
