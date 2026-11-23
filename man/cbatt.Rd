@@ -161,7 +161,11 @@ a correct model it is conservative; given \code{ps} from elsewhere, it is
 the error of the design. \code{reps} is then not used.
 \item \code{w} gives inverse probability weights of the average effect (\code{1 / e}
 for the treated, \code{1 / (1 - e)} for the controls, each above 1) in
-place of \code{ps}; the propensities are recovered from them.
+place of \code{ps}; the propensities are recovered from them. A weight of
+exactly 1 is a propensity of 1 or 0, which \code{ps} refuses as well: the
+logit of such a unit is infinite (\code{calsc = "logit"}), and it has no
+counterpart in the other arm. \code{\link[=hjkipw]{hjkipw()}} uses its weights as they are
+and so accepts 1.
 \item \code{x} may be \code{NULL} for \code{"ipw"}, \code{"sub"} and \code{"psm"} when \code{ps} or \code{w}
 is given: the covariates are then not needed.
 \item \code{repl = TRUE} matches with replacement (\code{"psm"}): every focal unit
