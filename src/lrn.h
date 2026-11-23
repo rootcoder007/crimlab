@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// The tree learners of libcrimlab and the other learners added with them
+// (classification and regression trees, classification forests,
+// stochastic gradient boosting, support vector machines, multilayer
+// perceptrons, Bayesian additive regression trees). The kernels are C++:
+// results of unknown size come back in vectors, so a failed allocation
+// throws and the boundary of the caller answers (CLAB_TRY in the JSON
+// entry, the entry points of glue.cpp in R). Each returns CLAB_OK,
+// CLAB_EARG, CLAB_EDOM or CLAB_EINTR. One thread, and every random draw
+// from kutil::rng, so a seed gives the same result on every platform.
+//
+// A matrix of predictors is column-major doubles; ncat[j] is 0 for a
+// numeric column and the number of levels L of a categorical one, whose
+// values are the level codes 0..L-1 (any other value: a level not seen).
+#ifndef CLAB_LRN_H
+#define CLAB_LRN_H
+
+#include <cstdint>
+#include <vector>
+
+#include "kutil.h"
+
+namespace lrx {
+
+// The columns of a matrix coded for the split search. A numeric column j
+// with u distinct values keeps them (ex[j] = 1; the code of a value is
+// its rank, 0..u-1) when maxb < 1 or u <= maxb; otherwise it keeps maxb - 1
+// or fewer cut points at its order statistics (ex[j] = 0; the code of a
+// value is the number of cut points below it). A split "codes <= a to
+// the left" is then a split "x <= thr(j, a, b)" of the values, b the next
+// code present. A categorical column (ex[j] = 2) is coded by its levels.
+struct Cod {
+  int n = 0, p = 0;
+  std::vector<int> c;     // n p codes, column-major
+  std::vector<double> v;  // column j: v[off[j]..off[j + 1])
+  std::vector<int> off;   // p + 1
+  std::vector<int> nc;    // levels of column j (0: numeric)
+  std::vector<char> ex;
+  int nb(int j) const { return ex[j] == 2 ? nc[j] : off[j + 1] - off[j] + (ex[j] ? 0 : 1); }
+  // the cut between the codes a < b of column j: the midpoint of the two
+  // values (the lower value when the midpoint rounds to the upper one), or
+  // the upper edge of bin a
+  double thr(int j, int a, int b) const {
+    const double *q = v.data() + off[j];
+    if (!ex[j]) return q[a];
+    const double m = q[a] + 0.5 * (q[b] - q[a]);
+    return m < q[b] ? m : q[a];
+  }
+};
+// CLAB_EDOM for a categorical value outside 0..L-1.
+int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o);
+
+// What a split is judged on. crit 0: Gini, 1: entropy (K classes, cls the
+// class of each row); 2: the sum of squares of y. wt: the weight of each
+// row; ct: the rows each row stands for (nullptr: one), which the least
+// size of a child counts. maxcat: with more than two classes, a
+// categorical column with at most maxcat levels present in a node is
+// split by the best of all divisions of them into two sets; with more, by
+// the best cut of the levels ordered by the share of each class in turn.
+struct Tgt {
+  int crit, K;
+  const int *cls;
+  const double *y, *wt;
+  const int *ct;
+  int maxcat;
+};
+// The sums a node keeps: the weight of each class, or (w, wy, wyy).
+inline int nst(const Tgt &t) { return t.crit == 2 ? 3 : t.K; }
+void stat(const Tgt &t, const int *idx, int lo, int hi, double *s, int *cnt);
+// The impurity mass of a node with sums s: W - sum_k s_k^2 / W (Gini),
+// -sum_k s_k log(s_k / W) (entropy), wyy - wy^2 / w (squares).
+double imp(const Tgt &t, const double *s);
+
+struct Wk {
+  std::vector<double> hw, lf, rt, key;
+  std::vector<int> hn, tch, ord;
+};
+void wkinit(const Cod &cd, const Tgt &t, Wk &w);
+
+// A split of column j. Numeric: rows with code <= a go left, b the next
+// code present. Categorical (cat): lv[c] is 1 for a level that goes left,
+// 0 for one that goes right, 2 for one the node does not hold. gain: the
+// decrease of the impurity mass.
+struct Spl {
+  double gain = 0.0;
+  int j = -1, a = 0, b = 0;
+  bool cat = false;
+  std::vector<unsigned char> lv;
+};
+// The best split of the rows idx[lo..hi) on column j, each child holding
+// at least minb rows, kept in sp when its gain passes sp.gain by more than
+// tol (so of equal splits the first found stays). s, cnt: the sums and the
+// rows of the node.
+void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
+           int minb, const double *s, int cnt, double tol, Spl &sp, Wk &w);
+// idx[lo..hi) with the rows that go left first, in their order; returns
+// where the rest starts.
+int part(const Cod &cd, int *idx, int lo, int hi, const Spl &sp);
+
+// Splits as a model keeps them. A node splits on column var (-1: a leaf)
+// at cut, or, when cat >= 0, by the block of 1 + L flags at cs[cat]: the
+// first for a level not seen, then one per level, 1 for left. A level the
+// node did not hold when it was split goes where most of its rows went.
+inline bool goleft(double xv, double cut, int cat, const int *cs, int L) {
+  if (cat < 0) return xv <= cut;
+  const int c = xv >= 0.0 && xv < L ? static_cast<int>(xv) : -1;
+  return cs[cat + c + 1] != 0;
+}
+// The block of a categorical split appended to cs; returns its offset.
+int catblk(const Spl &sp, int L, bool lbig, std::vector<int> &cs);
+
+// cartr(): a classification or regression tree.
+struct CartIn {
+  const double *x;
+  int n, p;
+  const int *ncat;
+  int reg;              // 1: regression on y; 0: classes cls in 0..K-1
+  int K;
+  const int *cls;
+  const double *y;
+  const double *w;      // case weights, positive
+  const double *prior;  // K, summing to 1
+  const double *loss;   // K x K, loss[k + K j]: true k forecast as j
+  int crit;             // 0 Gini, 1 entropy
+  int minsplit, minb, maxdepth, maxcat;
+  double cp;
+  int nf;               // folds (0: no cross-validation)
+  const int *fold;      // the fold of each row, 0..nf-1
+};
+struct CartOut {
+  // the nodes in depth-first order, the left child of node i at i + 1
+  std::vector<double> id, cut, wt, risk, cmpl, gain, yval, cnt;
+  std::vector<int> var, rgt, n, cat, cs;
+  // the table of nested subtrees
+  std::vector<double> cp, rel, xerr, xstd;
+  std::vector<int> nsplit;
+};
+int cart(const CartIn &in, CartOut &o);
+// The node each row of x (n rows) reaches in the subtree kept at
+// complexity cp (a node is split further while its cmpl > cp).
+void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,
+             const double *cut, const int *cat, const int *cs, const int *rgt,
+             const double *cmpl, double cp, int *node);
+
+}  // namespace lrx
+
+#endif
