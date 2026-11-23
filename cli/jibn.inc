@@ -67,6 +67,24 @@ bool ibench(Ctx &c, Val &out) {
                   "middle of the officers' z statistics.");
   }
   CK(kchk(c, rc));
+  int nr = 0, nf = 0;
+  for (int j = 0; j < no; ++j) {
+    const int k = ok[zz(j)];
+    const double s = res[zz(j)];
+    if (k == 2) ++nr;
+    if (k == 0 && s >= mn && s < static_cast<double>(n)) ++nf;
+  }
+  if (nr) {
+    c.warn.push_back(std::string(c.fn) + ": " + std::to_string(nr) +
+                     " officer(s) have stops that the circumstances separate (places or hours they never "
+                   "work): their propensities were fitted with a ridge penalty of 1e-6 on the slopes, which "
+                   "gives the other officers' stops in those circumstances a weight of 0 to within 1e-6.");
+  }
+  if (nf) {
+    c.warn.push_back(std::string(c.fn) + ": " + std::to_string(nf) +
+                     " officer(s) with `minn` stops or more were not tested: the propensity or outcome "
+                   "regression did not converge.");
+  }
   Frame t;
   t.str("off", o.lev);
   static const char *const cn[] = {"n", "rate", "bench", "ess", "z", "p", "q", "lfdr"};

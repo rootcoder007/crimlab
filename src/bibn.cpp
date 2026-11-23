@@ -73,6 +73,22 @@ SEXP C_clab_r_ibench(SEXP y, SEXP off, SEXP x, SEXP minn, SEXP fdr, SEXP dr, SEX
   bj::kc(rc, ulf ? "the local false discovery rate could not be estimated: the null could not be fitted to the "
                    "middle of the officers' z statistics."
                  : "the kernel refused the input.");
+  int nr = 0, nf = 0;
+  for (int j = 0; j < no; ++j) {
+    const int k = ok[static_cast<std::size_t>(j)];
+    const double s = res[static_cast<std::size_t>(j)];
+    if (k == 2) ++nr;
+    if (k == 0 && s >= mn && s < n) ++nf;
+  }
+  if (nr) {
+    Rf_warningcall(R_NilValue, "%s: %d officer(s) have stops that the circumstances separate (places or hours they never "
+                   "work): their propensities were fitted with a ridge penalty of 1e-6 on the slopes, which "
+                   "gives the other officers' stops in those circumstances a weight of 0 to within 1e-6.", clab::who, nr);
+  }
+  if (nf) {
+    Rf_warningcall(R_NilValue, "%s: %d officer(s) with `minn` stops or more were not tested: the propensity or outcome "
+                   "regression did not converge.", clab::who, nf);
+  }
   bj::cols t(11, no);
   t.put("off", o.lev);
   static const char *const cn[] = {"n", "rate", "bench", "ess", "z", "p", "q", "lfdr"};

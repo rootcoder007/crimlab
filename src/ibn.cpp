@@ -56,8 +56,13 @@ void csolve(const double *L, int k, double *b) {
 // (column-major) with weights w, by Newton steps from 0; coef (k); the
 // Cholesky factor of the information at the solution in L (k x k).
 // false when it does not converge in 100 steps or the information is
-// singular.
-bool wlogit(const double *z, const double *y, const double *w, int n, int k, double *coef, double *L) {
+// singular. lam > 0 adds the ridge penalty lam/2 times the sum of squares
+// of coef[1..k-1] (not the intercept) to minus the log-likelihood. tol:
+// the largest relative Newton step at convergence (1e-7 for the small
+// ridge of a separated fit, whose information is too ill conditioned for
+// steps below 1e-8 in double precision).
+bool wlogit(const double *z, const double *y, const double *w, int n, int k, double *coef, double *L,
+            double lam = 0.0, double tol = 1e-10) {
   std::vector<double> g(static_cast<std::size_t>(k)), eta(static_cast<std::size_t>(n));
   for (int j = 0; j < k; ++j) coef[j] = 0.0;
   for (int it = 0; it < 100; ++it) {
@@ -73,6 +78,10 @@ bool wlogit(const double *z, const double *y, const double *w, int n, int k, dou
         for (int m = j; m < k; ++m) L[j * k + m] += v * zj * z[static_cast<std::size_t>(m) * n + i];
       }
     }
+    for (int j = 1; j < k; ++j) {
+      g[static_cast<std::size_t>(j)] -= lam * coef[j];
+      L[j * k + j] += lam;
+    }
     if (!chol(L, k)) return false;
     std::vector<double> d(g);
     csolve(L, k, d.data());
@@ -82,7 +91,7 @@ bool wlogit(const double *z, const double *y, const double *w, int n, int k, dou
       mx = std::fmax(mx, std::fabs(d[static_cast<std::size_t>(j)]) / (1 + std::fabs(coef[j])));
       if (!std::isfinite(coef[j])) return false;
     }
-    if (mx < 1e-10) {
+    if (mx < tol) {
       // the information at the solution
       for (std::size_t c = 0; c < static_cast<std::size_t>(k) * static_cast<std::size_t>(k); ++c) L[c] = 0.0;
       for (int i = 0; i < n; ++i) {
@@ -95,6 +104,7 @@ bool wlogit(const double *z, const double *y, const double *w, int n, int k, dou
           }
         }
       }
+      for (int j = 1; j < k; ++j) L[j * k + j] += lam;
       return chol(L, k);
     }
   }
@@ -354,6 +364,9 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
   const std::size_t un = static_cast<std::size_t>(n), up1 = static_cast<std::size_t>(p) + 1;
   std::vector<double> d(un), cf(up1), se(up1), w(2 * up1 * up1 + 4 * up1);
   std::vector<int> iw(un);
+  // the design (1, x) and unit weights of the penalised propensity fit,
+  // made when first needed
+  std::vector<double> Zp, one, Lp;
   // the doubly robust fit: the design (1, officer, x), weights
   const int kd = p + 2;
   std::vector<double> Z(dr ? un * static_cast<std::size_t>(kd) : 0), wt(dr ? un : 0), bd(static_cast<std::size_t>(kd)),
@@ -379,7 +392,24 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
     double dev = 0.0;
     const int rc = clab_lgtreg(x, n, p, d.data(), 1e-10, 50, cf.data(), se.data(), &dev, w.data(), iw.data());
     if (rc == CLAB_EINTR) return rc;
-    if (rc != CLAB_OK) continue;
+    bool rdg = false;
+    if (rc != CLAB_OK && p > 0) {
+      // the circumstances separate the officer's stops (indicators of
+      // places or hours the officer never works): the likelihood has no
+      // maximum, its supremum gives such stops a propensity of 0. A ridge
+      // penalty of 1e-6 on the slopes finds a fit whose weights are 0 to
+      // within 1e-6 there and are otherwise those of the fit without them.
+      if (Zp.empty()) {
+        Zp.assign(un * up1, 1.0);
+        std::copy(x, x + un * static_cast<std::size_t>(p), Zp.begin() + static_cast<std::ptrdiff_t>(un));
+        one.assign(un, 1.0);
+        Lp.assign(up1 * up1, 0.0);
+      }
+      if (!wlogit(Zp.data(), d.data(), one.data(), n, p + 1, cf.data(), Lp.data(), 1e-6, 1e-7)) continue;
+      rdg = true;
+    } else if (rc != CLAB_OK) {
+      continue;
+    }
     kutil::ksum sw, sw2, swy;
     for (int i = 0; i < n; ++i) {
       double eta = cf[0];
@@ -402,7 +432,7 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
         res[4 * no + o] = (r - b) / std::sqrt(v);
         res[5 * no + o] = std::erfc(std::fabs(res[4 * no + o]) / std::sqrt(2.0));
       }
-      ok[o] = 1;
+      ok[o] = rdg ? 2 : 1;
       continue;
     }
     // doubly robust: the weighted logistic regression of y on the
@@ -415,7 +445,7 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
       Z[un + static_cast<std::size_t>(i)] = d[static_cast<std::size_t>(i)];
       for (int j = 0; j < p; ++j) Z[static_cast<std::size_t>(j + 2) * un + i] = x[static_cast<std::size_t>(j) * un + i];
     }
-    if (!wlogit(Z.data(), y, wt.data(), n, kd, bd.data(), Ld.data())) continue;
+    if (!wlogit(Z.data(), y, wt.data(), n, kd, bd.data(), Ld.data(), rdg ? 1e-6 : 0.0, rdg ? 1e-7 : 1e-10)) continue;
     std::vector<double> gc(static_cast<std::size_t>(kd), 0.0), M(static_cast<std::size_t>(kd) * kd, 0.0);
     double m1 = 0, m0 = 0;
     for (int i = 0; i < n; ++i) {
@@ -453,7 +483,7 @@ int clab_ibench(const double *y, const int *off, const double *x, int n, int p, 
       res[4 * no + o] = te / std::sqrt(v);
       res[5 * no + o] = std::erfc(std::fabs(res[4 * no + o]) / std::sqrt(2.0));
     }
-    ok[o] = 1;
+    ok[o] = rdg ? 2 : 1;
   }
   // Benjamini-Hochberg over the officers with a p-value
   std::vector<int> ix;
