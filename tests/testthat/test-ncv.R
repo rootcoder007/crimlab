@@ -1038,3 +1038,14 @@ test_that("the time-in-sample column of the OIAM is checked", {
   expect_identical(ncvrt(f$inc, f$pop, est = "prev", tis = "BAD"),
                    ncvrt(f$inc, f$pop, est = "prev"))
 })
+
+test_that("prevalence does not depend on the order of the incident file", {
+  # one victim with two victimisations of weights 3000 and 3400 in one
+  # interview, three non-victims: the victim's OVAM weight is 3400 / 2
+  p <- pvp(paste0("p", 1:4), 1, 1000, 1, c(1, 1, 2, 2))
+  i <- rbind(pvi("p1", 1, 3000, 17), pvi("p1", 1, 3400, 11))
+  a <- ncvrt(i, p, est = "prev")
+  expect_identical(a, ncvrt(i[2:1, ], p, est = "prev"))
+  expect_identical(a$vict, 1700)
+  expect_equal(a$prev, 42.5, tolerance = 1e-14)
+})

@@ -709,8 +709,8 @@ inline std::vector<std::string> ncvkey(const Ptab &d, const std::vector<std::str
 // (.ncvdat()): weight, collection year, V2117 and V2118 as given, group,
 // the series-adjusted weights and counts of the victimisations of the
 // type, and (with chr) the weights of those with the characteristic.
-// With the prevalence (.ncvpvd()): the WGTVICCY wv of each interview's
-// first victimisation of the type, the person (or household) and year
+// With the prevalence (.ncvpvd()): the largest WGTVICCY wv of each
+// interview's victimisations of the type, the person (or household) and year
 // pk, the second half of the year h2, the time in sample tis and the
 // person's being a victim pv.
 struct Ncvd {
@@ -824,7 +824,9 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
   // .ncvpvd(): what the prevalence weights need
   std::map<std::string, double> fw;
   for (std::size_t i = 0; i < inc.n; ++i) {
-    if (keep[i]) fw.emplace(ki[i], wv[i]);
+    if (!keep[i]) continue;
+    const auto e = fw.emplace(ki[i], wv[i]);
+    if (!e.second && wv[i] > e.first->second) e.first->second = wv[i];
   }
   const std::vector<double> tv = po.oiam ? pcods(pop[tis]) : std::vector<double>();
   std::map<std::string, std::size_t> pid;
