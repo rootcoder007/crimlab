@@ -1242,7 +1242,8 @@ test_that("every exported function answers one valid call in its shape", {
           V2118 = rep(c(1, 1, 2, 2), 4), V3018 = rep(1:2, 8)
         )
       )),
-      c("year", "rate", "se", "lo", "hi", "cv", "nvic", "n", "df", "flag")
+      c("year", "rate", "se", "lo", "hi", "cv", "nvic", "n", "N", "df",
+        "flag")
     ),
     list(
       quote(ncvpc(
@@ -1265,7 +1266,8 @@ test_that("every exported function answers one valid call in its shape", {
         ),
         "V4399"
       )),
-      c("year", "pc", "se", "lo", "hi", "cv", "rse", "nvic", "df", "flag")
+      c("year", "pc", "se", "lo", "hi", "cv", "rse", "nvic", "df", "flag",
+        "zero")
     ),
     list(
       quote(ncvdf(
