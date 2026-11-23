@@ -85,7 +85,7 @@ test_that("pinpl() and arwt() refuse bad input in words", {
     list("not in `id`", c(a = 1), "b", "P"),
     list("`from` must hold at least one pair", c(a = 1), character(0),
          character(0)),
-    list("`x` must be finite numbers", numeric(0), "a", "P",
+    list("`x` must have at least one value", numeric(0), "a", "P",
          id = character(0)),
     list("`area`", c(a = 1), "a", "P", area = -1),
     list("`top`", c(a = 1), "a", "P", top = 0)

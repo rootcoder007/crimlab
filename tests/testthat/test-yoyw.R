@@ -327,7 +327,10 @@ test_that("yoyjs() summarises with the lag it is given", {
   # 10 percent a year over 2019-2023, 21 percent a step of two years
   expect_identical(j1, yoyjs(t2, pretty = FALSE, lag = 1))
   expect_true(grepl('"cagrpct":10', j1, fixed = TRUE))
-  expect_true(grepl('"cagrpct":21', j2, fixed = TRUE))
+  # 21 to the last digit of a double (1.4641^(1/2) - 1 times 100)
+  g <- regmatches(j2, regexpr('"cagrpct":[0-9.e+-]+', j2))
+  expect_equal(as.numeric(sub('"cagrpct":', "", g, fixed = TRUE)), 21,
+               tolerance = 1e-13)
   expect_error(yoyjs(t2, lag = 0),
                "yoyjs: `lag` must be one positive number.", fixed = TRUE)
 })

@@ -250,7 +250,7 @@ test_that("the spatial functions refuse bad input in words", {
   errs("spill", list(
     list("give a sarml", NULL),
     list("in an error model", sarml(d$y, d$x, d$w, model = "error")),
-    list("`b` must be finite numbers", NULL, d$w, 0.4, numeric(0)),
+    list("`b` must have at least one value", NULL, d$w, 0.4, numeric(0)),
     list("at least 2 units", NULL, matrix(0, 1, 1), 0.4, 1),
     list("must be the list spwt", NULL, list(1), 0.4, 1),
     list("singular", NULL, d$W, 1, 1),

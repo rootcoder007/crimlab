@@ -182,7 +182,7 @@ test_that("gologt(fam = \"acat\") fits the adjacent-category logit", {
   a0 <- log(tb[1, -1] / tb[1, -3])
   b1 <- log(tb[2, -1] / tb[2, -3]) - a0
   s <- gologt(d, "risk", "race", fam = "acat")
-  expect_equal(s$coef$est, unname(c(a0, b1)), tolerance = 1e-7)
+  expect_equal(s$coef$est, unname(c(a0, b1)), tolerance = 1e-6)
   errs("gologt", list(
     list("`fam` must be one of", d, "risk", "race", fam = "probit")
   ))

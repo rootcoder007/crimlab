@@ -419,10 +419,17 @@ inline long xcgap(const std::vector<std::string> &nm) {
     t.push_back(v);
   }
   if (t.size() < 2) return -1;
-  const double d0 = t[1] - t[0];
+  // the step of the series is its smallest one: a longer step is the gap,
+  // wherever it comes (2019, 2021, 2022 has it first)
+  double d0 = t[1] - t[0];
   for (std::size_t i = 1; i < t.size(); ++i) {
     const double d = t[i] - t[i - 1];
-    if (!(d > 0) || std::fabs(d - d0) > 1e-9 * std::fabs(d0)) return static_cast<long>(i);
+    if (!(d > 0)) return static_cast<long>(i);
+    if (d < d0) d0 = d;
+  }
+  for (std::size_t i = 1; i < t.size(); ++i) {
+    const double d = t[i] - t[i - 1];
+    if (std::fabs(d - d0) > 1e-9 * std::fabs(d0)) return static_cast<long>(i);
   }
   return -1;
 }
