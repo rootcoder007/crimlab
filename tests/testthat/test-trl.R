@@ -6,7 +6,7 @@
 # every assignment of n1 treated among n, by brute force
 brute <- function(y, n1, f) {
   cb <- utils::combn(length(y), n1)
-  apply(cb, 2L, function(i) f(i))
+  apply(cb, 2L, f)
 }
 
 test_that("rndtst() enumerates a completely randomised design", {
@@ -130,7 +130,7 @@ test_that("rndtst() draws assignments when there are too many", {
   # each draw keeps the number treated
   set.seed(9)
   s <- rndtst(y, tr, stat = "rank", nperm = 200)
-  expect_true(s$seed >= 0)
+  expect_gte(s$seed, 0)
   # too few draws to reject: the ends are infinite
   one <- rndtst(y, tr, nperm = 1, seed = 1)
   expect_identical(c(one$tab$lo, one$tab$hi), c(-Inf, Inf))
@@ -174,7 +174,7 @@ test_that("rndtst() refuses what it cannot test", {
 test_that("ltnsq() builds randomised Latin and Graeco-Latin squares", {
   for (k in c(2, 3, 5, 8, 26)) {
     s <- ltnsq(k, seed = 4)
-    expect_equal(dim(s$sq), c(k, k))
+    expect_identical(dim(s$sq), as.integer(c(k, k)))
     expect_true(all(apply(s$sq, 1L, function(r) {
       all(sort(r) == LETTERS[seq_len(k)])
     })))
@@ -193,7 +193,7 @@ test_that("ltnsq() builds randomised Latin and Graeco-Latin squares", {
   expect_identical(ltnsq(6, seed = 1), ltnsq(6, seed = 1))
   expect_false(identical(ltnsq(6, seed = 1)$sq, ltnsq(6, seed = 2)$sq))
   set.seed(1)
-  expect_true(ltnsq(3)$seed >= 0)
+  expect_gte(ltnsq(3)$seed, 0)
 })
 
 test_that("ltnsq() analyses a square as aov() and TukeyHSD() do", {
@@ -205,7 +205,7 @@ test_that("ltnsq() analyses a square as aov() and TukeyHSD() do", {
   m <- stats::aov(y ~ factor(row) + factor(col) + trt, d)
   ref <- summary(m)[[1L]]
   expect_identical(a$tab$source, c("row", "col", "trt", "resid"))
-  expect_equal(a$tab$df, ref[["Df"]])
+  expect_identical(a$tab$df, ref[["Df"]])
   expect_equal(a$tab$ss, ref[["Sum Sq"]], tolerance = 1e-10)
   expect_equal(a$tab$f[1:3], ref[["F value"]][1:3], tolerance = 1e-10)
   expect_equal(a$tab$p[1:3], ref[["Pr(>F)"]][1:3], tolerance = 1e-10)
@@ -324,12 +324,12 @@ test_that("fct2k() estimates effects as lm() does, with Lenth's PSE", {
   expect_equal(e$eff$est, unname(ref), tolerance = 1e-12)
   expect_equal(e$eff$est[c(1L, 4L, 8L, 5L, 9L)],
                c(21.625, 9.875, 14.625, -18.125, 16.625))
-  expect_equal(e$mean, mean(y))
+  expect_equal(e$mean, mean(y), tolerance = 1e-12)
   # Lenth by hand: the median |effect| is 2.625, s0 = 3.9375; the ten
   # effects below 2.5 s0 = 9.84375 have median 1.75, PSE = 2.625
   expect_identical(e$method, "lenth")
-  expect_equal(e$eff$se, rep(1.5 * 1.75, 15))
-  expect_equal(e$df, 5)
+  expect_equal(e$eff$se, rep(1.5 * 1.75, 15), tolerance = 1e-12)
+  expect_identical(e$df, 5)
   expect_equal(e$me, stats::qt(0.975, 5) * 2.625, tolerance = 1e-12)
   expect_equal(e$sme, stats::qt((1 + 0.95^(1 / 15)) / 2, 5) * 2.625,
                tolerance = 1e-12)
@@ -346,7 +346,7 @@ test_that("fct2k() tests effects with replicates as lm() does", {
   s <- summary(stats::lm(yr ~ A * B * C * D, d))$coefficients[-1L, ]
   s <- s[match(e$eff$effect, gsub(":", "", rownames(s), fixed = TRUE)), ]
   expect_identical(e$method, "replicates")
-  expect_equal(e$df, 16)
+  expect_identical(e$df, 16L)
   expect_equal(e$eff$est, 2 * unname(s[, 1L]), tolerance = 1e-12)
   expect_equal(e$eff$se, 2 * unname(s[, 2L]), tolerance = 1e-12)
   expect_equal(e$eff$t, unname(s[, 3L]), tolerance = 1e-12)
@@ -356,7 +356,8 @@ test_that("fct2k() tests effects with replicates as lm() does", {
   # a fraction: the effects of its eight runs
   h <- fct2k(4, gen = "ABC", y = y[1:8])
   expect_equal(h$eff$est[[1L]],
-               mean(y[1:8][h$design$A > 0]) - mean(y[1:8][h$design$A < 0]))
+               mean(y[1:8][h$design$A > 0]) - mean(y[1:8][h$design$A < 0]),
+               tolerance = 1e-12)
 })
 
 test_that("fct2k() refuses bad generators and responses", {
@@ -452,10 +453,10 @@ test_that("blndix() reads the edges of the scale", {
   expect_identical(b$se, c(0, 0, 0))
   # everyone right: James 0, Bang 1
   r <- blndix(matrix(c(5, 0, 0, 0, 4, 0), 2, byrow = TRUE))
-  expect_equal(r$est, c(0, 1, 1))
+  expect_equal(r$est, c(0, 1, 1), tolerance = 1e-12)
   # everyone wrong: Bang -1
   expect_equal(blndix(matrix(c(0, 5, 0, 4, 0, 0), 2, byrow = TRUE))$est[2:3],
-               c(-1, -1))
+               c(-1, -1), tolerance = 1e-12)
   # an empty arm
   e <- blndix(matrix(c(3, 1, 0, 0, 0, 0), 2, byrow = TRUE))
   expect_true(is.na(e$est[[3L]]))
@@ -524,7 +525,7 @@ test_that("rctanc() without covariates is Neyman's difference in means", {
   expect_identical(rctanc(d$y, d$tr, as.data.frame(d$x))$tab,
                    rctanc(d$y, d$tr, d$x)$tab)
   expect_equal(rctanc(d$y, d$tr, d$x[, 1])$tab,
-               rctanc(d$y, d$tr, d$x[, 1, drop = FALSE])$tab)
+               rctanc(d$y, d$tr, d$x[, 1, drop = FALSE])$tab, tolerance = 1e-12)
 })
 
 test_that("rctanc() standardises a logistic model for a 0/1 outcome", {

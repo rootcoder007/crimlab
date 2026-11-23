@@ -191,7 +191,7 @@ test_that("blkprm() returns the arrangements behind dist", {
     r <- blkprm(d, "y", "t", "b", exact = ex, nperm = 200, seed = 5,
                 ci = TRUE)
     expect_identical(dim(r$z), c(13L, as.integer(r$nperm)))
-    expect_true(is.logical(r$z))
+    expect_type(r$z, "logical")
     a <- apply(r$z, 2L, function(z) mean(d$y[z]) - mean(d$y[!z]))
     expect_equal(r$dist, a, tolerance = 1e-12)
     # each block keeps its treated count

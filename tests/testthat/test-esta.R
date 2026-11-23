@@ -29,7 +29,8 @@ test_that("smlci() gives Wilson, Agresti-Coull and Jeffreys by formula", {
                tolerance = 1e-12)
   # the same code as svypci() at the sample size
   s <- svypci(0.25, 0.01, 20, method = "wilson")
-  expect_equal(c(w[["lo"]], w[["hi"]]), c(s[["lo"]], s[["hi"]]))
+  expect_equal(c(w[["lo"]], w[["hi"]]), c(s[["lo"]], s[["hi"]]),
+               tolerance = 1e-12)
   a <- smlci(5, 20, method = "ac")
   nt <- 20 + z^2
   pt <- (5 + z^2 / 2) / nt
@@ -41,9 +42,10 @@ test_that("smlci() gives Wilson, Agresti-Coull and Jeffreys by formula", {
   expect_identical(smlci(20, 20, method = "ac")[["hi"]], 1)
   j <- smlci(c(0, 5, 20), 20, method = "jeffreys")
   expect_equal(j[["lo"]], c(0, stats::qbeta(0.025, 5.5, 15.5),
-                            stats::qbeta(0.025, 20.5, 0.5)))
+                            stats::qbeta(0.025, 20.5, 0.5)), tolerance = 1e-12)
   expect_equal(j[["hi"]], c(stats::qbeta(0.975, 0.5, 20.5),
-                            stats::qbeta(0.975, 5.5, 15.5), 1))
+                            stats::qbeta(0.975, 5.5, 15.5), 1),
+               tolerance = 1e-12)
 })
 
 test_that("smlci() finds the mid-p ends", {
@@ -77,10 +79,10 @@ test_that("smlci() gives Byar's limits and rates per exposure", {
   # close to the exact interval
   expect_equal(b[["hi"]][[2L]], smlci(4)[["hi"]], tolerance = 1e-3)
   r <- smlci(4, expo = 18250, per = 1e5)
-  expect_equal(r[["est"]], 4 / 18250 * 1e5)
+  expect_equal(r[["est"]], 4 / 18250 * 1e5, tolerance = 1e-12)
   expect_equal(r[["lo"]], 1.08986537362633 * 1e5 / 18250, tolerance = 1e-12)
   pc <- smlci(c(0, 3), 25, per = 100)
-  expect_equal(pc[["est"]], c(0, 12))
+  expect_equal(pc[["est"]], c(0, 12), tolerance = 1e-12)
   expect_lt(abs(pc[["lo"]][[1L]]), 1e-12)
 })
 
@@ -88,7 +90,8 @@ test_that("smlci() recycles, passes NA and checks the level", {
   v <- smlci(c(1, NA, 3), 10, method = "cp")
   expect_true(all(is.na(v[2L, c("est", "lo", "hi")])))
   expect_identical(v[["x"]], c(1, NA, 3))
-  expect_equal(v[3L, "lo"], smlci(3, 10, method = "cp")[["lo"]])
+  expect_equal(v[3L, "lo"], smlci(3, 10, method = "cp")[["lo"]],
+               tolerance = 1e-12)
   expect_true(all(is.na(smlci(NA_real_, 5, method = "midp")[c("lo", "hi")])))
   w90 <- smlci(3, 10, level = 0.9)
   w95 <- smlci(3, 10)
@@ -130,7 +133,8 @@ test_that("mnarsn() shifts the missing mean by delta", {
   expect_equal(r[["tab"]][["se"]], sqrt(v0 + 0.021 * c(25, 0, 25)),
                tolerance = 1e-12)
   expect_equal(r[["tab"]][["lo"]],
-               r[["tab"]][["est"]] - stats::qnorm(0.975) * r[["tab"]][["se"]])
+               r[["tab"]][["est"]] - stats::qnorm(0.975) * r[["tab"]][["se"]],
+               tolerance = 1e-12)
   expect_equal(r[["pobs"]], c(treated = 0.7, control = 0.8))
   c0 <- mnarsn(y, d, delta = 5, arm = "control")[["tab"]]
   expect_equal(c0[["est"]], e0 - 0.2 * 5, tolerance = 1e-12)
@@ -145,7 +149,7 @@ test_that("mnarsn() shifts the missing mean by delta", {
                tolerance = 1e-12)
   # the default grid: the observed sd, by quarters
   expect_equal(mnarsn(y)[["tab"]][["delta"]],
-               stats::sd(yo) * seq(-1, 1, by = 0.25))
+               stats::sd(yo) * seq(-1, 1, by = 0.25), tolerance = 1e-12)
 })
 
 test_that("mnarsn() puts an end of the interval on the null at a tip", {
@@ -180,7 +184,7 @@ test_that("mnarsn() gives the worst-case bounds through mtrbnd()", {
   expect_identical(r[["pobs"]], c(all = 0.75))
   # nothing missing: the bounds meet at the mean
   expect_equal(mnarsn(c(0, 1, 1), lim = c(0, 1))[["bounds"]],
-               c(lower = 2 / 3, upper = 2 / 3))
+               c(lower = 2 / 3, upper = 2 / 3), tolerance = 1e-12)
   expect_true(all(is.na(mnarsn(y, d)[["bounds"]])))
 })
 
@@ -232,7 +236,8 @@ test_that("hjkipw() gives Horvitz-Thompson and Hajek with their IF", {
   se <- vapply(list(f1, f0, f1 - f0, g1, g0, g1 - g0),
                function(f) sqrt(sum(f^2)) / ni, 0)
   expect_equal(h[["se"]], se, tolerance = 1e-12)
-  expect_equal(h[["lo"]], h[["est"]] - stats::qnorm(0.975) * h[["se"]])
+  expect_equal(h[["lo"]], h[["est"]] - stats::qnorm(0.975) * h[["se"]],
+               tolerance = 1e-12)
   # the same from the weights of cipw()
   expect_equal(hjkipw(yi, di, w = cipw(di, pe)), h, tolerance = 1e-12)
 })
@@ -251,7 +256,7 @@ test_that("hjkipw() gives the effect on the treated", {
   f0 <- (r * yi - di * ht0) / p1
   g0 <- r * (yi - hj0) / p1
   expect_equal(a[["se"]][c(3L, 6L)],
-               c(sqrt(sum((f1 - f0)^2)), sqrt(sum((f1 - g0)^2))) / ni,
+               sqrt(c(sum((f1 - f0)^2), sum((f1 - g0)^2))) / ni,
                tolerance = 1e-12)
 })
 
@@ -268,7 +273,7 @@ test_that("hjkipw() trims the scores as cipw() does", {
   h <- hjkipw(c(1, 2, 3, 4, 5, 6), c(1, 1, 0, 0, 1, 0), p, trim = 0.1)
   q <- c(0.1, 0.5, 0.9, 0.5, 0.3, 0.7)
   expect_equal(h, hjkipw(c(1, 2, 3, 4, 5, 6), c(1, 1, 0, 0, 1, 0), q,
-                         trim = 0.1))
+                         trim = 0.1), tolerance = 1e-12)
 })
 
 test_that("hjkipw() refuses what it cannot compute", {
@@ -381,9 +386,10 @@ test_that("psmtch() matches the nearest controls within the caliper", {
   expect_equal(sort(p[["dist"]][p[["treated"]] == i]),
                sort(dd)[1:2], tolerance = 1e-12)
   # the weights: 1 per treated unit matched, the controls' sum to it
-  expect_equal(sum(m[["w"]][dm == 0]), m[["res"]][["n1"]])
+  expect_equal(sum(m[["w"]][dm == 0]), m[["res"]][["n1"]], tolerance = 1e-12)
   expect_identical(m[["keep"]], m[["w"]] > 0)
-  expect_equal(m[["res"]][["nun"]] + m[["res"]][["n1"]], sum(dm))
+  expect_identical(m[["res"]][["nun"]] + m[["res"]][["n1"]],
+                   as.numeric(sum(dm)))
   # without an outcome, the matching only
   s <- psmtch(dm, pm, k = 2, calip = 0.2)
   expect_true(is.na(s[["res"]][["est"]]))
@@ -428,15 +434,19 @@ test_that("nbreg() equals glm.nb() of MASS", {
   expect_equal(r[["loglik"]], -46.129702217528, tolerance = 1e-10)
   # glm(poisson)'s log-likelihood
   expect_equal(r[["llpois"]], -62.7279082908113, tolerance = 1e-10)
-  expect_equal(r[["lr"]], 2 * (r[["loglik"]] - r[["llpois"]]))
+  expect_equal(r[["lr"]], 2 * (r[["loglik"]] - r[["llpois"]]),
+               tolerance = 1e-12)
   expect_equal(r[["plr"]], 0.5 * stats::pchisq(r[["lr"]], 1,
-                                               lower.tail = FALSE))
-  expect_equal(r[["alpha"]], 1 / r[["theta"]])
-  expect_equal(r[["sealpha"]], r[["setheta"]] / r[["theta"]]^2)
+                                               lower.tail = FALSE),
+               tolerance = 1e-12)
+  expect_equal(r[["alpha"]], 1 / r[["theta"]], tolerance = 1e-12)
+  expect_equal(r[["sealpha"]], r[["setheta"]] / r[["theta"]]^2,
+               tolerance = 1e-12)
   cf <- r[["coef"]]
-  expect_equal(cf[["irr"]], exp(cf[["est"]]))
-  expect_equal(cf[["lo"]], exp(cf[["est"]] - stats::qnorm(0.975) * cf[["se"]]))
-  expect_equal(cf[["z"]], cf[["est"]] / cf[["se"]])
+  expect_equal(cf[["irr"]], exp(cf[["est"]]), tolerance = 1e-12)
+  expect_equal(cf[["lo"]], exp(cf[["est"]] - stats::qnorm(0.975) * cf[["se"]]),
+               tolerance = 1e-12)
+  expect_equal(cf[["z"]], cf[["est"]] / cf[["se"]], tolerance = 1e-12)
   expect_true(r[["conv"]])
   expect_identical(r[["n"]], 20L)
   # the search ends at the maximum in alpha, not a rounding short of it:

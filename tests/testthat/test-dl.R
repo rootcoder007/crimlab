@@ -327,12 +327,13 @@ test_that("one stream is tried again on a timeout, not on a 404", {
     writeLines("x", destfile)
     0L
   }, .package = "utils")
-  waits <- numeric()
+  got <- new.env()
+  got$waits <- numeric()
   o <- list(tries = 6, wait = 60)
   .odone("https://x.test/f", file.path(d, "a"), c("User-Agent" = "t"),
-         "the file", "srcget", o, function(s) waits <<- c(waits, s))
+         "the file", "srcget", o, function(s) got$waits <- c(got$waits, s))
   expect_identical(n$n, 3L)
-  expect_length(waits, 2L)
+  expect_length(got$waits, 2L)
   local_mocked_bindings(download.file = function(url, destfile, ...) {
     n$n <- n$n + 1L
     stop("cannot open URL: HTTP status was '404 Not Found'")
@@ -380,7 +381,8 @@ test_that("the pause leaves the session's random numbers alone", {
   set.seed(1)
   j <- .odjit()
   expect_identical(stats::runif(2), a)
-  expect_true(j >= 0 && j <= 1)
+  expect_gte(j, 0)
+  expect_lte(j, 1)
   rm(".Random.seed", envir = globalenv())
   .odjit()
   expect_false(exists(".Random.seed", globalenv(), inherits = FALSE))

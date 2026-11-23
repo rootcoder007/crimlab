@@ -220,7 +220,7 @@ test_that("fbiblk() downloads by the signed address, or refuses", {
   sign <- function(url, what, fn) {
     if (grepl("/s3/signedurl", url, fixed = TRUE)) {
       k <- utils::URLdecode(sub(".*key=", "", url))
-      if (grepl("2025", k)) return(list())
+      if (grepl("2025", k, fixed = TRUE)) return(list())
       return(stats::setNames(list(paste0("file://", src)), k))
     }
     fbimock(url, what, fn)

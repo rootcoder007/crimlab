@@ -27,7 +27,7 @@ test_that("pkconc() follows Bateman's function for one oral dose", {
   expect_gt(p$tbelow, tm)
   expect_identical(p$par$route, "oral")
   expect_true(is.na(p$par$sub))
-  expect_equal(p$par$vol, 140)
+  expect_equal(p$par$vol, 140, tolerance = 1e-12)
   # pounds
   expect_equal(pkconc(2, 50, weight = 70 / 0.45359237, f = 0.8, vd = 2,
                       tabs = 0.5, thalf = 3, unit = "lb")$conc$conc,
@@ -74,12 +74,13 @@ test_that("pkconc() fills the published parameters", {
   p <- pkconc(1, 100, sub = "lsd")
   expect_equal(p$conc$conc, bateman(1, 100, 1, 46, 1.4, log(2) / 2.6),
                tolerance = 1e-12)
-  expect_equal(p$par$tabs, log(2) / 1.4)
+  expect_equal(p$par$tabs, log(2) / 1.4, tolerance = 1e-12)
   expect_identical(p$par$vol, 46)
   # 100 micrograms: Dolder et al. report 1.3 ng/mL at 1.4 h and an AUC of
   # 8.1 ng h/mL (geometric means)
   expect_equal(p$auc, 8.1, tolerance = 0.02)
-  expect_equal(pkconc(1, 100, sub = "lsd", thalf = 3)$par$thalf, 3)
+  expect_equal(pkconc(1, 100, sub = "lsd", thalf = 3)$par$thalf, 3,
+               tolerance = 1e-12)
   # ketamine: F 0.17 by mouth, half-life 186 min (Clements et al. 1982)
   k <- pkconc(1, 100, weight = 70, sub = "ket", vd = 3, tabs = 0.5)
   expect_identical(k$par$f, 0.17)
@@ -140,16 +141,17 @@ test_that("psydose() gives the studies' doses and conversions", {
   expect_null(d$mush)
   w <- psydose(weight = 85)$tab
   expect_equal(w$atwt[1:7], c(0.3 * 85, 0.45 * 85, 0.6 * 85, 25,
-                              20 * 85 / 70, 30 * 85 / 70, 25))
-  expect_equal(w$perkg, w$atwt / 85)
+                              20 * 85 / 70, 30 * 85 / 70, 25),
+               tolerance = 1e-12)
+  expect_equal(w$perkg, w$atwt / 85, tolerance = 1e-12)
   expect_equal(psydose(weight = 85 / 0.45359237, unit = "lb")$tab$atwt,
                w$atwt, tolerance = 1e-12)
   expect_equal(psydose(weight = 60, dose = c(25, 30))$conv$perkg,
-               c(25, 30) / 60)
+               c(25, 30) / 60, tolerance = 1e-12)
   # 0.1% to 2% of the dry weight (Beug and Bigwood 1982)
   m <- psydose(mush = c(1, 3.5))$mush
   expect_equal(m$lo, c(1, 3.5))
-  expect_equal(m$hi, c(20, 70))
+  expect_equal(m$hi, c(20, 70), tolerance = 1e-12)
 })
 
 test_that("psydose() refuses what it cannot convert", {
