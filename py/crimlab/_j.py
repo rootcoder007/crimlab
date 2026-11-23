@@ -9497,6 +9497,40 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
                  rho=rho, level=level, ci=ci, year=year, set=set, crime=crime, table=table)
 
 
+def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
+          chr: Any = None, val: Any = 1, pool: Any = None, abroad: Any = False,
+          cap: Any = 10, level: Any = 0.95, cvmax: Any = 50, nmin: Any = 10,
+          ci: Any = "log", ygrp: Any = None, cov: Any = None, rsp: Any = None,
+          rrmin: Any = 70, rbmax: Any = None, test: Any = False) -> Any:
+    """NCVS estimates for states and other areas, with BJS's evaluation criteria.
+
+    The arguments and the result are those of R's ``ncvst()``: see its help
+    page. Several pools are a list of lists of years (or a dict of them);
+    ``cov`` and ``rsp`` are tables, dicts of columns.
+
+    Examples
+    --------
+    >>> pop = {"IDPER": ["p%d" % i for i in range(1, 17)],
+    ...        "IDHH": ["h%d" % i for i in range(1, 17)],
+    ...        "YEARQ": [2017.1] * 8 + [2018.1] * 8,
+    ...        "WGTPERCY": [900, 1100, 1000, 1200, 800, 1000, 1300, 700] * 2,
+    ...        "V2117": [1, 1, 1, 1, 2, 2, 2, 2] * 2, "V2118": [1, 1, 2, 2] * 4,
+    ...        "AREA": ["A", "B"] * 8}
+    >>> inc = {"IDPER": ["p1", "p4", "p6", "p9", "p14"], "IDHH": ["h1", "h4", "h6", "h9", "h14"],
+    ...        "YEARQ": [2017.1] * 3 + [2018.1] * 2, "WGTVICCY": [1800, 2400, 2000, 1900, 2500],
+    ...        "V4016": [1] * 5, "V4017": [1] * 5, "V4018": [None] * 5, "V4019": [None] * 5,
+    ...        "V4529": [17, 11, 5, 20, 1], "V4022": [3] * 5}
+    >>> r = ncvst(inc, pop, "AREA", test=True)
+    >>> [round(x, 4) for x in r["est"]["rate"]], r["est"]["vrd"]
+    ([462.5, 862.5], ['pause', 'flag'])
+    >>> round(r["cmp"]["diff"][0], 4), round(r["cmp"]["p"][0], 4)
+    (-400.0, 0.6914)
+    """
+    return jcall("ncvst", inc=inc, pop=pop, by=by, type=type, est=est, chr=chr, val=val,
+                 pool=pool, abroad=abroad, cap=cap, level=level, cvmax=cvmax, nmin=nmin,
+                 ci=ci, ygrp=ygrp, cov=cov, rsp=rsp, rrmin=rrmin, rbmax=rbmax, test=test)
+
+
 def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
           model: Any = "poisson", lo: Any = None, hi: Any = None, starts: Any = 1,
           maxit: Any = 500, tol: Any = 1e-10) -> Any:
