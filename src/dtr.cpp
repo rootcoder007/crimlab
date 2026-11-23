@@ -6,11 +6,57 @@
 // (clab_colarr).
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
 
 namespace {
+
+// The uniforms of clab_unif() (splitmix64) at seed, one after another:
+// the k-th draw is clab_unif(seed, k + 1)[k].
+struct Smix {
+  std::uint64_t x;
+  double u() {
+    x += 0x9E3779B97F4A7C15ULL;
+    std::uint64_t z = x;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    return static_cast<double>(z >> 11) * 0x1.0p-53;
+  }
+  // an index in [0, m): floor(u m), kept below m
+  int below(int m) { return std::min(m - 1, static_cast<int>(u() * m)); }
+};
+
+// The spatial inspection game of Perc, Donnay and Helbing (2013) on an L
+// by L torus (site r + L c, four neighbours), strategies 0 ordinary, 1
+// criminal, 2 inspector. The payoff of a site summed over its four
+// encounters (their eqs 2-4): ordinary -b Nc, inspector g Nc - 4 a,
+// criminal b No + (b - 1) Ni. The inspector pays the cost a at every
+// encounter, as their text defines it (r - c with a criminal, -c else);
+// eq 3 as printed, g Nc - a, does not reproduce their Fig. 3, this does.
+struct Perc {
+  int L;
+  double a, b, g;
+  std::vector<int> s;
+  int nb(int i, int k) const {
+    const int r = i % L, c = i / L;
+    if (k == 0) return (r + L - 1) % L + L * c;
+    if (k == 1) return (r + 1) % L + L * c;
+    if (k == 2) return r + L * ((c + L - 1) % L);
+    return r + L * ((c + 1) % L);
+  }
+  double pay(int i) const {
+    int n[3] = {0, 0, 0};
+    for (int k = 0; k < 4; ++k) ++n[s[static_cast<std::size_t>(nb(i, k))]];
+    const int v = s[static_cast<std::size_t>(i)];
+    if (v == 0) return -b * n[1];
+    if (v == 2) return g * n[1] - 4 * a;
+    return b * n[0] + (b - 1) * n[2];
+  }
+};
 
 // The rank of the columns of the n by 4 matrix X (column-major) flagged in
 // use, by modified Gram-Schmidt into q (n by 4); r (4 by 4) the triangle.
@@ -196,6 +242,61 @@ int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, dou
       }
       const long long at = static_cast<long long>(j) * nt + i;
       for (int r = 0; r < 3; ++r) out[r * cells + at] = x[r];
+    }
+  }
+  return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, double K, int L,
+                 int steps, const double *x0, double seed, double *shr, int *lat) CLAB_TRY {
+  if (nt < 1 || ng < 1 || steps < 0 || L < 2) return CLAB_EARG;
+  if (!kutil::pos(K) || !std::isfinite(gam) || !(seed >= 0 && seed < 18446744073709551616.0)) return CLAB_EDOM;
+  const double s0 = x0[0] + x0[1] + x0[2];
+  if (!kutil::nonneg(x0[0]) || !kutil::nonneg(x0[1]) || !kutil::nonneg(x0[2]) || !(s0 > 0)) {
+    return CLAB_EDOM;
+  }
+  for (int i = 0; i < nt; ++i) {
+    if (!std::isfinite(T[i])) return CLAB_EDOM;
+  }
+  for (int j = 0; j < ng; ++j) {
+    if (!std::isfinite(g[j])) return CLAB_EDOM;
+  }
+  const int n = L * L;
+  const double p0 = x0[0] / s0, p1 = (x0[0] + x0[1]) / s0;
+  Smix r{static_cast<std::uint64_t>(seed)};
+  Perc w{L, 0, 0, gam, std::vector<int>(static_cast<std::size_t>(n))};
+  std::size_t at = 0;
+  for (int j = 0; j < ng; ++j) {
+    for (int i = 0; i < nt; ++i, ++at) {
+      w.a = g[j];
+      w.b = T[i];
+      int cnt[3] = {0, 0, 0};
+      for (int q = 0; q < n; ++q) {
+        const double u = r.u();
+        const int v = u < p0 ? 0 : (u < p1 ? 1 : 2);
+        w.s[static_cast<std::size_t>(q)] = v;
+        ++cnt[v];
+      }
+      double *o = shr + at * 3 * (static_cast<std::size_t>(steps) + 1);
+      for (int k = 0; k <= steps; ++k) {
+        // one full step: n random sequential updates, the neighbour y
+        // of a random x adopting x's strategy by the Fermi rule (eq 5)
+        for (int e = 0; k > 0 && e < n && cnt[0] != n && cnt[1] != n && cnt[2] != n; ++e) {
+          if ((e & 4095) == 0 && kutil::stop(4096.0 * 20)) return CLAB_EINTR;
+          const int x = r.below(n), y = w.nb(x, r.below(4));
+          const int sx = w.s[static_cast<std::size_t>(x)], sy = w.s[static_cast<std::size_t>(y)];
+          if (sx == sy) continue;
+          const double q = 1 / (1 + std::exp((w.pay(y) - w.pay(x)) / K));
+          if (r.u() < q) {
+            w.s[static_cast<std::size_t>(y)] = sx;
+            --cnt[sy];
+            ++cnt[sx];
+          }
+        }
+        const std::size_t m = static_cast<std::size_t>(steps) + 1;
+        for (int v = 0; v < 3; ++v) o[static_cast<std::size_t>(v) * m + static_cast<std::size_t>(k)] = cnt[v] / double(n);
+      }
+      if (lat) std::copy(w.s.begin(), w.s.end(), lat + at * static_cast<std::size_t>(n));
     }
   }
   return CLAB_OK;

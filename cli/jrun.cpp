@@ -1841,7 +1841,7 @@ const Ent ents[] = {
     {"detrsp", "x ben sanc p", detrsp},
     {"dtrid", "p s c y? log? rho?", dtrid},
     {"inspg", "a x steps? dt?", inspg},
-    {"insphs", "temp? cost? steps? rate? x0?", insphs},
+    {"insphs", "temp? cost? steps? rate? x0? model? rew? noise? size? seed?", insphs},
     {"colarr", "a e bg", colarr},
     {"crsev", "x off w unit? time? pop? per? base? sent?", crsev},
     {"zcomp", "x unit cat w?", zcomp},

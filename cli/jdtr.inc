@@ -128,6 +128,62 @@ std::vector<double> rseq(double from, double to, int n) {
   return v;
 }
 
+// insphs(model = "perc"): C_clab_r_insperc of src/bdtr.cpp in C++.
+bool insperc(Ctx &c, const Dv &tv, const Dv &gv, int ns, const Dv &xv, Val &out) {
+  const int nt = sat<int>(tv.n()), ng = sat<int>(gv.n());
+  double gm = 0.0, k = 0.0;
+  CK(oned(c, "rew", 0.5, 0.0, HUGE_VAL, gm));
+  CK(oned(c, "noise", 0.5, 0.0, HUGE_VAL, k));
+  if (!(k > 0)) return c.fail("`noise` must be positive.");
+  int L = 0;
+  CK(wholed(c, "size", 200, 2, L));
+  unsigned int sd = 0;
+  CK(seed(c, sd));
+  const double cl = static_cast<double>(nt) * ng;
+  if (cl * L * L > 1e8 || cl * (ns + 1.0) * 3 > 1e8) {
+    return c.fail("the lattices or the shares over time of the grid exceed 1e8 values.");
+  }
+  const std::size_t nc = sat<std::size_t>(nt) * sat<std::size_t>(ng), m = sat<std::size_t>(ns) + 1,
+                    nn = sat<std::size_t>(L) * sat<std::size_t>(L);
+  std::vector<double> sh(3 * m * nc), last(nc), tr(3 * m * nc);
+  std::vector<int> lat(nn * nc);
+  clab_insperc(tv.p(), nt, gv.p(), ng, gm, k, L, ns, xv.p(), sd, sh.data(), lat.data());
+  static const int at[3] = {1, 0, 2};
+  static const char *const on[] = {"crime", "coop", "insp"};
+  out = vobj();
+  for (int q = 0; q < 3; ++q) {
+    for (std::size_t j = 0; j < nc; ++j) last[j] = sh[(3 * j + sat<std::size_t>(at[q])) * m + m - 1];
+    put(out, on[q], vmat(last.data(), nt, ng));
+  }
+  put(out, "temp", vauto(tv.v));
+  put(out, "cost", vauto(gv.v));
+  // traj[step][strategy][cell] and lattice[row][col][cell], as R's arrays
+  Val tj = varr(), la = varr();
+  for (std::size_t k2 = 0; k2 < m; ++k2) {
+    Val st = varr();
+    for (int q = 0; q < 3; ++q) {
+      Val cv = varr();
+      for (std::size_t j = 0; j < nc; ++j) cv.a.push_back(vnum(sh[(3 * j + sat<std::size_t>(at[q])) * m + k2]));
+      st.a.push_back(cv);
+    }
+    tj.a.push_back(st);
+  }
+  for (int r = 0; r < L; ++r) {
+    Val row = varr();
+    for (int q = 0; q < L; ++q) {
+      Val cv = varr();
+      const std::size_t i = sat<std::size_t>(r) + sat<std::size_t>(L) * sat<std::size_t>(q);
+      for (std::size_t j = 0; j < nc; ++j) cv.a.push_back(vnum(lat[j * nn + i] + 1));
+      row.a.push_back(cv);
+    }
+    la.a.push_back(row);
+  }
+  put(out, "traj", tj);
+  put(out, "lattice", la);
+  put(out, "seed", vnum(sd));
+  return true;
+}
+
 bool insphs(Ctx &c, Val &out) {
   Dv tv, gv, xv;
   Val dt = vnums(rseq(0.05, 1.8, 20)), dg = vnums(rseq(0.05, 1.2, 20)), dx = varr();
@@ -142,6 +198,10 @@ bool insphs(Ctx &c, Val &out) {
   CK(oned(c, "rate", 0.05, 0.0, HUGE_VAL, r));
   CK(num(c, c.has("x0") ? c["x0"] : dx, "x0", xv, 3, 0.0));
   if (!(xv[0] + xv[1] + xv[2] > 0)) return c.fail("`x0` must have a positive sum.");
+  static const char *const mdl[] = {"mixed", "perc"};
+  int md = 0;
+  CK(pickd(c, "model", mdl, 2, 0, md));
+  if (md == 1) return insperc(c, tv, gv, ns, xv, out);
   const std::size_t cells = sat<std::size_t>(nt) * sat<std::size_t>(ng);
   std::vector<double> o(3 * cells);
   clab_insphs(tv.p(), nt, gv.p(), ng, ns, r, xv.p(), o.data());

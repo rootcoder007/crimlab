@@ -192,6 +192,76 @@ SEXP C_clab_r_insphs(SEXP temp, SEXP cost, SEXP steps, SEXP rate, SEXP x0) {
   return bj::named(out, on);
 }
 
+SEXP C_clab_r_insperc(SEXP temp, SEXP cost, SEXP steps, SEXP x0, SEXP rew, SEXP noise, SEXP size,
+                      SEXP seed) {
+  clab::who = "insphs";
+  SEXP tv = PROTECT(bj::nums(temp, "temp"));
+  SEXP gv = PROTECT(bj::nums(cost, "cost"));
+  const int nt = bj::len(tv, "temp"), ng = bj::len(gv, "cost");
+  if (static_cast<double>(nt) * ng > 1e7) fail("`temp` and `cost` make more than 1e7 cells.");
+  const int ns = clab::whole(steps, "steps", 0);
+  SEXP xv = PROTECT(three(x0, "x0"));
+  if (!(REAL(xv)[0] + REAL(xv)[1] + REAL(xv)[2] > 0)) fail("`x0` must have a positive sum.");
+  const double gm = clab::one(rew, "rew", 0.0, R_PosInf);
+  const double k = clab::one(noise, "noise", 0.0, R_PosInf);
+  if (!(k > 0)) fail("`noise` must be positive.");
+  const int L = clab::whole(size, "size", 2);
+  const double sd = clab::one(seed, "seed", 0.0, 2147483647.0);
+  const double cells = static_cast<double>(nt) * ng;
+  if (cells * L * L > 1e8 || cells * (ns + 1.0) * 3 > 1e8) {
+    fail("the lattices or the shares over time of the grid exceed 1e8 values.");
+  }
+  const R_xlen_t nc = static_cast<R_xlen_t>(nt) * ng, m = ns + 1, nn = static_cast<R_xlen_t>(L) * L;
+  std::vector<double> sh(static_cast<std::size_t>(3 * m * nc));
+  std::vector<int> lat(static_cast<std::size_t>(nn * nc));
+  clab::ichk(clab_insperc(REAL(tv), nt, REAL(gv), ng, gm, k, L, ns, REAL(xv), sd, sh.data(), lat.data()));
+  SEXP rn = PROTECT(vlab(REAL(tv), nt)), cn = PROTECT(vlab(REAL(gv), ng));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 8));
+  // the kernel's order is ordinary, criminal, inspector; the result's
+  // crime, coop, insp: the last shares, the shares after each step
+  static const int at[3] = {1, 0, 2};
+  std::vector<double> last(static_cast<std::size_t>(nc));
+  for (int c = 0; c < 3; ++c) {
+    for (R_xlen_t q = 0; q < nc; ++q) last[static_cast<std::size_t>(q)] = sh[static_cast<std::size_t>((3 * q + at[c]) * m + ns)];
+    SEXP mm = bfx::dmat(nt, ng, last.data());
+    SET_VECTOR_ELT(out, c, mm);
+    bfx::dnm(mm, rn, cn);
+  }
+  SET_VECTOR_ELT(out, 3, tv);
+  SET_VECTOR_ELT(out, 4, gv);
+  SEXP tr = PROTECT(Rf_allocVector(REALSXP, 3 * m * nc));
+  for (R_xlen_t q = 0; q < nc; ++q) {
+    for (int c = 0; c < 3; ++c) {
+      std::copy_n(sh.data() + (3 * q + at[c]) * m, m, REAL(tr) + (3 * q + c) * m);
+    }
+  }
+  SEXP dm = PROTECT(Rf_allocVector(INTSXP, 3));
+  INTEGER(dm)[0] = static_cast<int>(m);
+  INTEGER(dm)[1] = 3;
+  INTEGER(dm)[2] = static_cast<int>(nc);
+  Rf_setAttrib(tr, R_DimSymbol, dm);
+  SEXP tdn = PROTECT(Rf_allocVector(VECSXP, 3));
+  static const char *const sn[] = {"crime", "coop", "insp"};
+  SEXP snm = Rf_allocVector(STRSXP, 3);
+  SET_VECTOR_ELT(tdn, 1, snm);
+  for (int c = 0; c < 3; ++c) SET_STRING_ELT(snm, c, Rf_mkChar(sn[c]));
+  Rf_setAttrib(tr, R_DimNamesSymbol, tdn);
+  SET_VECTOR_ELT(out, 5, tr);
+  // the final lattices: 1 ordinary (coop), 2 criminal, 3 inspector
+  SEXP la = PROTECT(Rf_allocVector(INTSXP, nn * nc));
+  for (R_xlen_t i = 0; i < nn * nc; ++i) INTEGER(la)[i] = lat[static_cast<std::size_t>(i)] + 1;
+  SEXP ld = PROTECT(Rf_allocVector(INTSXP, 3));
+  INTEGER(ld)[0] = L;
+  INTEGER(ld)[1] = L;
+  INTEGER(ld)[2] = static_cast<int>(nc);
+  Rf_setAttrib(la, R_DimSymbol, ld);
+  SET_VECTOR_ELT(out, 6, la);
+  SET_VECTOR_ELT(out, 7, Rf_ScalarReal(sd));
+  static const char *const on[] = {"crime", "coop", "insp", "temp", "cost", "traj", "lattice", "seed"};
+  UNPROTECT(11);
+  return bj::named(out, on);
+}
+
 SEXP C_clab_r_colarr(SEXP a, SEXP e, SEXP bg) {
   clab::who = "colarr";
   SEXP a0 = PROTECT(bj::nums(a, "a")), e0 = PROTECT(bj::nums(e, "e"));

@@ -224,6 +224,13 @@
   difference statistics and by bisection for ranks, with the one-sided
   p-values that go with it and the arrangements behind `dist`. Without
   them the results are as before.
+* `insphs()` plays, with `model = "perc"`, the spatial inspection game
+  of Perc, Donnay and Helbing (2013): ordinary people, criminals and
+  inspectors on a square lattice with periodic boundaries, imitating
+  neighbours by the Fermi rule in random sequence, with the shares after
+  each step and the final lattices; every draw comes from `cunif()` at
+  `seed`, so a run is the same in every language. The well-mixed game
+  stays the default, its results as before.
 
 # crimlab 0.0.4
 
