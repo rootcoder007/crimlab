@@ -388,7 +388,7 @@ bool mkrule(Ctx &c, int k, Val &out) {
   if (k <= RMAD) CK(rlstr(c, "col", col));
   static const char *const sv[] = {"warning", "fatal"};
   int si = 0;
-  CK(pickd(c, "sev", sv, 2, 0, si));
+  CK(ckarg(c, "sev", {"warning", "fatal"}, si));
   bool napass = true;
   const bool hasna = k == RIN || k == RBTW || k == RRX || k == RMAD;
   if (hasna) CK(flagj(c, "napass", true, napass));
@@ -770,9 +770,8 @@ inline double adone(const Val &o) {
 inline double adat(const std::vector<double> &v, std::size_t i) { return v.size() == 1 ? v[0] : v[i]; }
 
 bool ebac(Ctx &c, Val &out) {
-  static const char *const un[] = {"kg", "lb"};
   int u = 0;
-  CK(pickd(c, "unit", un, 2, 0, u));
+  CK(ckarg(c, "unit", {"kg", "lb"}, u));
   std::vector<double> d, w, h(1, 0.0), r;
   CK(adnum(c, "drinks", d));
   CK(adnum(c, "weight", w));
@@ -845,10 +844,9 @@ bool ebac(Ctx &c, Val &out) {
 }
 
 bool stddrk(Ctx &c, Val &out) {
-  static const char *const sd[] = {"ca", "us", "uk", "au", "who"};
   static const double gs[] = {13.45, 14, 8, 10, 10};
   int s = 0;
-  CK(pickd(c, "std", sd, 5, 0, s));
+  CK(ckarg(c, "std", {"ca", "us", "uk", "au", "who"}, s));
   std::vector<double> v, a;
   CK(adnum(c, "vol", v));
   CK(adnum(c, "abv", a));
@@ -1107,9 +1105,8 @@ bool lrdg(Ctx &c, Val &out) { return adxflag(c, out, 2, 3, false); }
 // svypci() and svyqual() (R/svyci.R).
 
 bool svypci(Ctx &c, Val &out) {
-  static const char *const ms[] = {"beta", "wilson", "logit", "wald"};
   int m = 0;
-  CK(pickd(c, "method", ms, 4, 0, m));
+  CK(ckarg(c, "method", {"beta", "wilson", "logit", "wald"}, m));
   bool trunc = true;
   CK(flagj(c, "trunc", true, trunc));
   std::vector<double> est, se, n, df;
@@ -1245,7 +1242,7 @@ inline bool facnum(Ctx &c, const char *const *nm, int n, bool rec, std::vector<s
 bool altz(Ctx &c, Val &out) {
   static const char *const ms[] = {"public", "private", "nonmfg"};
   int m = 0;
-  CK(pickd(c, "model", ms, 3, 0, m));
+  CK(ckarg(c, "model", {"public", "private", "nonmfg"}, m));
   if (m != 2 && !c.has("sales")) return ckstop(c, "`sales` is needed for model \"%s\"", ms[m]);
   static const char *const nm[] = {"wc", "re", "ebit", "eq", "ta", "tl", "sales"};
   std::vector<std::vector<double>> a;

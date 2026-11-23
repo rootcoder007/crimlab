@@ -92,7 +92,8 @@ bool smlci(Ctx &c, Val &out) {
   static const char *const ms[] = {"wilson", "cp", "ac", "jeffreys", "midp", "garwood", "byar"};
   const bool hn = c.has("n"), he = c.has("expo");
   int m = 0;
-  CK(pickd(c, "method", ms, 7, hn ? 0 : 5, m));
+  CK(ckarg(c, "method", std::vector<std::string>(ms, ms + 7), m));
+  if (!c.has("method")) m = hn ? 0 : 5;
   const bool bin = m < 5;
   if (bin && !hn) return ckstop(c, "method \"%s\" is for a proportion: give `n`", ms[m]);
   if (!bin && hn) return ckstop(c, "method \"%s\" is for a count: leave `n` out", ms[m]);
@@ -198,9 +199,8 @@ inline void esbnd1(const std::vector<double> &y, double ylo, double yhi, double 
 }
 
 bool mnarsn(Ctx &c, Val &out) {
-  static const char *const as[] = {"treated", "control", "both"};
   int arm = 0;
-  CK(pickd(c, "arm", as, 3, 0, arm));
+  CK(ckarg(c, "arm", {"treated", "control", "both"}, arm));
   std::vector<double> y;
   CK(adnum(c, "y", y));
   for (double v : y) {
@@ -534,7 +534,7 @@ inline double eshj(const std::vector<double> &a, const std::vector<double> &b, c
 bool hjkipw(Ctx &c, Val &out) {
   static const char *const tg[] = {"ate", "att"};
   int t = 0;
-  CK(pickd(c, "tgt", tg, 2, 0, t));
+  CK(ckarg(c, "tgt", {"ate", "att"}, t));
   std::vector<double> y, d;
   CK(esyd(c, y, d));
   const std::size_t n = y.size();
@@ -624,9 +624,8 @@ inline bool esfit(Ctx &c, const std::vector<double> &x, std::size_t n, int p, co
 }
 
 bool aipwx(Ctx &c, Val &out) {
-  static const char *const fm[] = {"gaussian", "binomial"};
   int fam = 0;
-  CK(pickd(c, "fam", fm, 2, 0, fam));
+  CK(ckarg(c, "fam", {"gaussian", "binomial"}, fam));
   std::vector<double> y, d;
   CK(esyd(c, y, d));
   const std::size_t n = y.size();
