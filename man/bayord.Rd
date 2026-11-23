@@ -69,7 +69,7 @@ one column per parameter.
 The ordered-outcome models of \code{\link[=acatlg]{acatlg()}} (\code{fam = "acat"}, the default)
 and \code{\link[=gologt]{gologt()}} (\code{fam = "cum"}), each slope free by threshold unless
 named in \code{par}, fitted in a Bayesian way: the model O'Connell and
-Laniyonu (2023) fit to the security levels and reintegration scores of
+Laniyonu (2025) fit to the security levels and reintegration scores of
 people in Canadian federal prison, with race and gender effects that
 differ at the low-to-medium and the medium-to-high threshold. The two
 families are those of Bürkner and Vuorre (2019), whose tutorial sets out
@@ -143,7 +143,7 @@ goprob(b, data.frame(black = 0:1, agec = 0))$ratio
 try(bayord(d, "osl", "black", psd = 0))
 }
 \references{
-O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 assessments in Canadian federal prison. \emph{Race and Justice}, 15(3),
 428-453. \doi{10.1177/21533687231153993}
 

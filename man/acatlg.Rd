@@ -53,7 +53,7 @@ the slopes are to vary by threshold: its probabilities are positive for
 every \code{x}, where a cumulative model with free slopes can give a level a
 negative probability. Prefer the cumulative model when the scale is a
 continuous quantity cut into bands and the question is about a cut
-(Agresti 2010). O'Connell and Laniyonu (2023) fit threshold-specific
+(Agresti 2010). O'Connell and Laniyonu (2025) fit threshold-specific
 ordinal logits to risk scores; their paper says only "ordinal logistic
 regression", but the predicted probabilities it publishes follow from
 its coefficients under the adjacent-category form, not the cumulative
@@ -108,7 +108,7 @@ try(acatlg(d, "risk", "sex"))
 Agresti, A. (2010). \emph{Analysis of Ordinal Categorical Data} (2nd ed.).
 Wiley. \doi{10.1002/9780470594001}
 
-O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 assessments in Canadian federal prison. \emph{Race and Justice}, 15(3),
 428-453. \doi{10.1177/21533687231153993}
 }
