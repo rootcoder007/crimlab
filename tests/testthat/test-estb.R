@@ -205,8 +205,11 @@ test_that("kalfl() matches the hand computation of three points", {
   f3 <- a3 + p3 / (p3 + 1) * (2 - a3)
   expect_equal(k$states$pred, c(1, a2, a3), tolerance = 1e-12)
   expect_equal(k$states$filt[[3L]], f3, tolerance = 1e-12)
-  # the last smoothed state is the last filtered one
-  expect_equal(k$states$smo[[3L]], f3, tolerance = 1e-12)
+  # the last smoothed state is the last filtered one of the exact diffuse
+  # start: 1 with variance 1 after y1, then 7 / 3 and 51 / 24; the start
+  # of 1e6 is 1e-6 away
+  expect_equal(k$states$smo[[3L]], 51 / 24, tolerance = 1e-12)
+  expect_equal(k$states$smo[[3L]], f3, tolerance = 1e-5)
   ll <- -0.5 * (2 * log(2 * pi) + log(p2 + 1) + (3 - a2)^2 / (p2 + 1) +
                   log(p3 + 1) + (2 - a3)^2 / (p3 + 1))
   expect_equal(k$loglik, ll, tolerance = 1e-12)
@@ -243,6 +246,45 @@ test_that("kalfl() predicts through missing values", {
   # a constant series has a variance of 0; the start takes 1e6
   expect_equal(kalfl(rep(5, 6), var = c(1, 1))$states$smo, rep(5, 6),
                tolerance = 1e-12)
+})
+
+# The exact smoothed means and variances of a diffuse start: the joint
+# posterior of all states, its precision D' W D + Z' Z / eps inverted (D
+# the differences of the states, W the inverse variances of the steps, no
+# prior on the first state).
+kpost <- function(y, v, tr) {
+  n <- length(y)
+  ob <- which(!is.na(y))
+  s <- if (tr) 2L else 1L
+  tm <- if (tr) matrix(c(1, 0, 1, 1), 2L) else matrix(1)
+  D <- diag(s * n)
+  for (t in 2:n) {
+    D[s * (t - 1L) + seq_len(s), s * (t - 2L) + seq_len(s)] <- -tm
+  }
+  W <- diag(c(rep(0, s), rep(1 / v[1L + seq_len(s)], n - 1L)))
+  Z <- matrix(0, length(ob), s * n)
+  Z[cbind(seq_along(ob), s * (ob - 1L) + 1L)] <- 1
+  pv <- solve(t(D) %*% W %*% D + crossprod(Z) / v[[1L]])
+  m <- pv %*% crossprod(Z, y[ob]) / v[[1L]]
+  i <- s * (seq_len(n) - 1L)
+  list(smo = m[i + 1L], sse = sqrt(diag(pv)[i + 1L]),
+       sslope = if (tr) m[i + 2L], ssse = if (tr) sqrt(diag(pv)[i + 2L]))
+}
+
+test_that("kalfl() smooths as the exact posterior of a diffuse start", {
+  # 1e6 var(y) as the start variance cancelled in P - P N P: ssse at the
+  # first two times was 0.76470 and 0.70675
+  for (y in list(yk, c(NA, 48, NA, NA, 61, NA, 58, 63, NA, 66))) {
+    k <- kalfl(y, "trend", var = c(9, 1, 0.1), h = 0)$states
+    e <- kpost(y, c(9, 1, 0.1), TRUE)
+    for (v in names(e)) expect_equal(k[[v]], e[[v]], tolerance = 1e-8)
+    k <- kalfl(y, var = c(9, 2), h = 0)$states
+    e <- kpost(y, c(9, 2), FALSE)
+    expect_equal(k$smo, e$smo, tolerance = 1e-8)
+    expect_equal(k$sse, e$sse, tolerance = 1e-8)
+  }
+  e <- kpost(yk, c(9, 1, 0.1), TRUE)
+  expect_equal(e$ssse[1:2], c(0.67100, 0.60455), tolerance = 1e-5)
 })
 
 test_that("kalfl() refuses what it cannot filter", {

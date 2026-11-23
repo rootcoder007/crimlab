@@ -317,7 +317,13 @@ clssmp <- function(
 #' variance. The filter starts, as [stats::StructTS()] does, from the
 #' first observation with slope 0 and a variance of \eqn{10^6} times the
 #' variance of the series (\eqn{10^6} when it is 0) for each state: an
-#' approximately diffuse start. The log-likelihood is
+#' approximately diffuse start. The smoother takes the exact diffuse start
+#' (Durbin and Koopman 2012, sections 5.2 and 5.3), the limit of that
+#' start as its variance grows: from the large finite variance the
+#' smoothed variances at the first times would be the small difference
+#' of two large numbers, wrong in their leading digits. The two starts
+#' give filtered and smoothed states that differ by about the variances
+#' over the start variance. The log-likelihood is
 #' \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 / F_t)} over the
 #' observations after the first one (level) or two (trend), the
 #' approximate diffuse likelihood (Harvey 1989, section 3.4).
@@ -427,7 +433,7 @@ kalfl <- function(
     v <- .ebml(y, tr, ok[[1L]], p0)
   }
   f <- .ebkf(y, v, ok[[1L]], p0, tr)
-  sm <- .ebkfs(f)
+  sm <- .ebkfs(y, v, tr)
   z <- stats::qnorm(1 - (1 - level) / 2)
   nm <- if (tr) c("eps", "eta", "zeta") else c("eps", "eta")
   list(
@@ -1142,47 +1148,106 @@ jdgdsp <- function(
   list(x = x, f = fb, moved = moved)
 }
 
-#' The backward step of the smoother (Durbin and Koopman 2012, section
-#' 4.4): r (2) and N (n11, n12, n22) at t - 1 from those at t.
+#' The product of 2 x 2 matrices a b, each c(m11, m21, m12, m22).
 #' @noRd
-.ebbk <- function(r, nn, a, e, f) {
-  if (is.na(e)) {
-    return(c(r[[1L]], r[[1L]] + r[[2L]], nn[[1L]], nn[[1L]] + nn[[2L]],
-             nn[[1L]] + nn[[2L]] + nn[[2L]] + nn[[3L]]))
-  }
-  l11 <- 1 - (a[[3L]] + a[[4L]]) / f
-  l21 <- -(a[[4L]] / f)
-  m11 <- nn[[1L]] * l11 + nn[[2L]] * l21
-  m12 <- nn[[1L]] + nn[[2L]]
-  m21 <- nn[[2L]] * l11 + nn[[3L]] * l21
-  m22 <- nn[[2L]] + nn[[3L]]
-  c(e / f + (l11 * r[[1L]] + l21 * r[[2L]]), r[[1L]] + r[[2L]],
-    l11 * m11 + l21 * m21 + 1 / f, l11 * m12 + l21 * m22, m12 + m22)
+.ebmm <- function(a, b) {
+  c(a[[1L]] * b[[1L]] + a[[3L]] * b[[2L]],
+    a[[2L]] * b[[1L]] + a[[4L]] * b[[2L]],
+    a[[1L]] * b[[3L]] + a[[3L]] * b[[4L]],
+    a[[2L]] * b[[3L]] + a[[4L]] * b[[4L]])
 }
 
-#' The smoothed states and variances: rows (level, its variance, slope,
-#' its variance).
+#' The transpose of a 2 x 2 matrix.
 #' @noRd
-.ebkfs <- function(f) {
-  n <- nrow(f[["fl"]])
-  r <- c(0, 0)
-  nn <- c(0, 0, 0)
-  out <- matrix(0, n, 4L)
-  for (t in rev(seq_len(n))) {
-    a <- f[["a"]][t, ]
-    b <- .ebbk(r, nn, a, f[["fl"]][t, 1L], f[["fl"]][t, 2L])
-    r <- b[1:2]
-    nn <- b[3:5]
-    s11 <- a[[3L]] * nn[[1L]] + a[[4L]] * nn[[2L]]
-    s12 <- a[[3L]] * nn[[2L]] + a[[4L]] * nn[[3L]]
-    s21 <- a[[4L]] * nn[[1L]] + a[[5L]] * nn[[2L]]
-    s22 <- a[[4L]] * nn[[2L]] + a[[5L]] * nn[[3L]]
-    out[t, ] <- c(
-      a[[1L]] + a[[3L]] * r[[1L]] + a[[4L]] * r[[2L]],
-      a[[3L]] - (s11 * a[[3L]] + s12 * a[[4L]]),
-      a[[2L]] + a[[4L]] * r[[1L]] + a[[5L]] * r[[2L]],
-      a[[5L]] - (s21 * a[[4L]] + s22 * a[[5L]])
-    )
+.ebtt <- function(a) a[c(1L, 3L, 2L, 4L)]
+
+#' The product of a 2 x 2 matrix and a vector.
+#' @noRd
+.ebmv <- function(a, x) {
+  c(a[[1L]] * x[[1L]] + a[[3L]] * x[[2L]],
+    a[[2L]] * x[[1L]] + a[[4L]] * x[[2L]])
+}
+
+#' a' b c for 2 x 2 matrices.
+#' @noRd
+.ebq3 <- function(a, b, c) .ebmm(.ebtt(a), .ebmm(b, c))
+
+#' The exact diffuse filter for the smoother (Durbin and Koopman 2012,
+#' section 5.2): the variance of the initial state is kappa Pi, kappa to
+#' infinity, until the first value (level) or two (trend) fix the state.
+#' Per time: the predicted state a, the parts ps and pd (Pi) of its
+#' variance, the innovation e (0 where y is missing), L0 and L1, w (1 / F
+#' after the diffuse times) and f1, f2 (at an observed diffuse time).
+#' @noRd
+.ebdf <- function(y, v, tr) {
+  tm <- c(1, 0, 1, 1)
+  q <- c(v[[2L]], 0, 0, v[[3L]])
+  a <- c(0, 0)
+  pd <- c(1, 0, 0, if (tr) 1 else 0)
+  ps <- c(0, 0, 0, 0)
+  d <- if (tr) 2L else 1L
+  seen <- 0L
+  out <- vector("list", length(y))
+  for (t in seq_along(y)) {
+    s <- list(a = a, ps = ps, pd = pd, e = 0, w = 0, f1 = 0, f2 = 0,
+              l0 = tm, l1 = c(0, 0, 0, 0))
+    k0 <- c(0, 0)
+    if (!is.na(y[[t]])) {
+      s[["e"]] <- y[[t]] - a[[1L]]
+      if (seen < d) {
+        s[["f1"]] <- 1 / pd[[1L]]
+        s[["f2"]] <- -(ps[[1L]] + v[[1L]]) * s[["f1"]] * s[["f1"]]
+        k0 <- c(pd[[1L]] + pd[[2L]], pd[[2L]]) * s[["f1"]]
+        u <- ps[1:2] * s[["f1"]] + pd[1:2] * s[["f2"]]
+        s[["l1"]] <- c(-(u[[1L]] + u[[2L]]), -u[[2L]], 0, 0)
+        seen <- seen + 1L
+      } else {
+        s[["w"]] <- 1 / (ps[[1L]] + v[[1L]])
+        k0 <- c(ps[[1L]] + ps[[2L]], ps[[2L]]) * s[["w"]]
+      }
+      s[["l0"]] <- c(1 - k0[[1L]], -k0[[2L]], 1, 1)
+    }
+    a <- c(a[[1L]] + a[[2L]], a[[2L]]) + k0 * s[["e"]]
+    tp <- .ebmm(tm, pd)
+    ps <- .ebmm(tp, .ebtt(s[["l1"]])) +
+      .ebmm(.ebmm(tm, ps), .ebtt(s[["l0"]])) + q
+    pd <- if (seen >= d) c(0, 0, 0, 0) else .ebmm(tp, .ebtt(s[["l0"]]))
+    out[[t]] <- s
+  }
+  out
+}
+
+#' The smoothed states and variances, rows (level, its variance, slope,
+#' its variance): the backward recursions of Durbin and Koopman (2012,
+#' sections 4.4 and 5.3) on the exact diffuse filter, which subtract no
+#' two numbers of the size of a large start variance.
+#' @noRd
+.ebkfs <- function(y, v, tr) {
+  st <- .ebdf(y, v, tr)
+  r0 <- c(0, 0)
+  r1 <- c(0, 0)
+  n0 <- c(0, 0, 0, 0)
+  n1 <- n0
+  n2 <- n0
+  out <- matrix(0, length(y), 4L)
+  for (t in rev(seq_along(y))) {
+    s <- st[[t]]
+    l0 <- s[["l0"]]
+    l1 <- s[["l1"]]
+    e <- s[["e"]]
+    r1 <- c(e * s[["f1"]], 0) + .ebmv(.ebtt(l0), r1) + .ebmv(.ebtt(l1), r0)
+    r0 <- c(e * s[["w"]], 0) + .ebmv(.ebtt(l0), r0)
+    n2 <- c(s[["f2"]], 0, 0, 0) + .ebq3(l0, n2, l0) + .ebq3(l0, n1, l1) +
+      .ebq3(l1, .ebtt(n1), l0) + .ebq3(l1, n0, l1)
+    n1 <- c(s[["f1"]], 0, 0, 0) + .ebq3(l0, n1, l0) + .ebq3(l1, n0, l0)
+    n0 <- c(s[["w"]], 0, 0, 0) + .ebq3(l0, n0, l0)
+    ps <- s[["ps"]]
+    pd <- s[["pd"]]
+    m <- s[["a"]] + .ebmv(ps, r0) + .ebmv(pd, r1)
+    c1 <- .ebmm(pd, .ebmm(n1, ps))
+    vv <- ps - .ebmm(ps, .ebmm(n0, ps)) - .ebtt(c1) - c1 -
+      .ebmm(pd, .ebmm(n2, pd))
+    out[t, ] <- c(m[[1L]], vv[[1L]], m[[2L]], vv[[4L]])
   }
   out
 }
