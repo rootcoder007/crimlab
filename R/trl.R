@@ -199,8 +199,12 @@ rndtst <- function(
 #' To build one, give `k`. The square starts as the cyclic square
 #' \eqn{L_{ij} = (i + j) \bmod k}; its rows, columns and symbols are then
 #' permuted at random (the orders of uniforms from [cunif()] at `seed`:
-#' rows, columns, Latin symbols, Greek symbols, \eqn{k} each), Fisher and
-#' Yates's way of randomising a square. A Graeco-Latin square needs two
+#' rows, columns, Latin symbols, Greek symbols, \eqn{k} each). The result
+#' is a random square isotopic to the cyclic one, the usual practical
+#' randomisation; for \eqn{k \ge 4} it is not a uniform draw from all the
+#' Latin squares of order \eqn{k} (at \eqn{k = 4}, the 144 squares of the
+#' Klein group are never drawn; Fisher and Yates 1934 enumerate the
+#' squares of order 6). A Graeco-Latin square needs two
 #' orthogonal squares. For odd \eqn{k} they are \eqn{(i + j)} and
 #' \eqn{(2i + j) \bmod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}, \eqn{i + j} and
 #' \eqn{\alpha i + j} in the field of \eqn{2^a} elements (\eqn{\alpha} the
