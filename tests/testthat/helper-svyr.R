@@ -1,4 +1,4 @@
-# The data of the tests of svyrep(), svyreg(), svystd() and panatt():
+# The data of the tests of svyrep(), svyglr(), svystd() and panatt():
 # the stratified cluster sample of helper-svy.R with an age band, a sex,
 # an exposure and outcomes for the three regressions; 30 rescaled
 # bootstrap replicates of its weights (Rao and Wu 1988: n_h - 1 blocks

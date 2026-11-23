@@ -111,7 +111,7 @@ For \eqn{t \ge 2}{t >= 2} and \eqn{i \in E_t}{i in E_t},
 \deqn{\sum_{i \in E_t} b_i x_i \big(R_{it} -
   \operatorname{expit}(x_i^\top \gamma)\big) = 0}{sum_(i in E_t) b_i
   x_i (R_it - expit(x_i' gamma)) = 0}
-(the weighted logistic regression of \code{\link[=svyreg]{svyreg()}}, by its algorithm,
+(the weighted logistic regression of \code{\link[=svyglr]{svyglr()}}, by its algorithm,
 with tolerance \eqn{10^{-10}}{1e-10} and at most 50 iterations;
 columns that are 0 among those eligible are dropped; when everyone or
 no one responds, \eqn{p_{it}}{p_it} is that rate and the coefficients
@@ -293,5 +293,5 @@ ISBN 978-0-471-48900-9.
 \code{\link[=wdlng]{wdlng()}} for the person-period form, \code{\link[=cipw]{cipw()}} and
 \code{\link[=smdbal]{smdbal()}} for weights from a propensity already estimated,
 \code{\link[=mnarsn]{mnarsn()}} for the sensitivity of a comparison to outcomes missing
-not at random, \code{\link[=svyreg]{svyreg()}}.
+not at random, \code{\link[=svyglr]{svyglr()}}.
 }

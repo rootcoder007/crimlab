@@ -39,7 +39,7 @@
 #' \deqn{\sum_{i \in E_t} b_i x_i \big(R_{it} -
 #'   \operatorname{expit}(x_i^\top \gamma)\big) = 0}{sum_(i in E_t) b_i
 #'   x_i (R_it - expit(x_i' gamma)) = 0}
-#' (the weighted logistic regression of [svyreg()], by its algorithm,
+#' (the weighted logistic regression of [svyglr()], by its algorithm,
 #' with tolerance \eqn{10^{-10}}{1e-10} and at most 50 iterations;
 #' columns that are 0 among those eligible are dropped; when everyone or
 #' no one responds, \eqn{p_{it}}{p_it} is that rate and the coefficients
@@ -226,7 +226,7 @@
 #' @seealso [wdlng()] for the person-period form, [cipw()] and
 #'   [smdbal()] for weights from a propensity already estimated,
 #'   [mnarsn()] for the sensitivity of a comparison to outcomes missing
-#'   not at random, [svyreg()].
+#'   not at random, [svyglr()].
 #' @examples
 #' set.seed(1)
 #' n <- 300

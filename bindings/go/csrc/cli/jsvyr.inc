@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// svyrep() (R/svyrep.R), svyreg() (R/svyreg.R), svystd() (R/svystd.R) and
+// svyrep() (R/svyrep.R), svyglr() (R/svyglr.R), svystd() (R/svystd.R) and
 // panatt() (R/panatt.R) for clab_jrun(): the R code in C++, with its
 // checks in its words. A data frame is an object of columns; a factor has
 // no levels in JSON, so labels are always sorted byte by byte (R sorts the
-// levels of a text column in its locale). The warning of svyreg() for a
+// levels of a text column in its locale). The warning of svyglr() for a
 // fit that did not converge is the result's "warnings".
 // Included after jpnl.inc (Ptab, pnldf), jsar.inc (ckstop, cknum, ckarg),
 // jdsc.inc (flagj), jxpr.inc (xopen) and jx.inc (Frame, na).
@@ -334,7 +334,7 @@ inline bool srdes(Ctx &c, const std::vector<double> &w, Srd &o) {
 }
 
 // Whether the replicate machinery is asked for: rep given, or type "jkn"
-// without it (svyreg() and svystd()).
+// without it (svyglr() and svystd()).
 inline bool srwant(Ctx &c) {
   if (c.has("rep")) return true;
   const Val &t = c["type"];
@@ -849,7 +849,7 @@ inline double srcell(const Val &e) {
   return snum(e, t) ? t : NaN;
 }
 
-// x of svyreg(): a data frame (an object of columns) or a numeric matrix
+// x of svyglr(): a data frame (an object of columns) or a numeric matrix
 // (an array of rows; columns V1, V2, ...), n rows.
 inline bool srxcols(const Val &o, std::size_t n, Srcols &x) {
   x = Srcols();
@@ -1059,7 +1059,7 @@ inline std::vector<double> srsand(const std::vector<double> &A, const std::vecto
   return V;
 }
 
-bool svyreg(Ctx &c, Val &out) {
+bool svyglr(Ctx &c, Val &out) {
   static const std::vector<std::string> fo = {"gaussian", "binomial", "poisson"};
   int fam = 0, lonely = 0;
   CK(ckarg(c, "fam", fo, fam));
@@ -1167,7 +1167,7 @@ bool svyreg(Ctx &c, Val &out) {
     if (!ft.hasAi) {
       return ckstop(c, "the columns of `x` are linearly dependent (with the intercept, given the weights)");
     }
-    c.warn.push_back("svyreg: the fit did not converge in " + std::to_string(maxit) + " iterations.");
+    c.warn.push_back("svyglr: the fit did not converge in " + std::to_string(maxit) + " iterations.");
   }
   std::vector<double> V;
   double dfd = NA;

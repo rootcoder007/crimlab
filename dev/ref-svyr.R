@@ -1,5 +1,5 @@
 # The stored reference values of tests/testthat/test-svyrep.R,
-# test-svyreg.R, test-svystd.R and test-panatt.R, from the 'survey'
+# test-svyglr.R, test-svystd.R and test-panatt.R, from the 'survey'
 # package and stats::glm() on the data of tests/testthat/helper-svyr.R.
 # From the package root:
 #   Rscript dev/ref-svyr.R

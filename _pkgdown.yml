@@ -575,7 +575,7 @@ reference:
       - ncvst
       - ncvplt
       - svyrep
-      - svyreg
+      - svyglr
       - svystd
       - panatt
   - title: Proofs

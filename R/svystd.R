@@ -63,7 +63,7 @@
 #'   \hat\rho_g z_{ri}}{\hat R_r},}{z_gi - z_ri and (z_gi - rho_g z_ri) /
 #'   R_r,}
 #' and the same variance formula. A design stratum with one first-stage
-#' unit is treated by `lonely` as in [svyreg()].
+#' unit is treated by `lonely` as in [svyglr()].
 #'
 #' @section Variance from replicate weights:
 #' With `rep`, the replicate weights of [svyrep()] (whose arguments
@@ -166,7 +166,7 @@
 #' @param lonely What a design stratum with one first-stage unit does to
 #'   the variance by linearisation: `"fail"`, `"certainty"` (no variance
 #'   from it) or `"adjust"` (its total centred at the mean of all units'
-#'   totals), as in [svyreg()].
+#'   totals), as in [svyglr()].
 #' @param df `NULL` or the degrees of freedom: one number from 1.
 #' @param level The confidence level of the intervals: one number strictly
 #'   between 0 and 1.

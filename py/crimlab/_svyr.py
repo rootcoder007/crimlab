@@ -122,7 +122,7 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
                  cvlo=cvlo, cvhi=cvhi, nmin=nmin, dmin=dmin)
 
 
-def svyreg(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = None,
+def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = None,
            fpc: Any = None, rep: Any = None, fam: Any = "gaussian", lonely: Any = "fail",
            expo: Any = None, df: Any = None, level: Any = 0.95, tol: Any = 1e-10,
            maxit: Any = 50, narm: Any = False, type: Any = None, mean: Any = None,
@@ -130,7 +130,7 @@ def svyreg(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
            id: Any = None, key: Any = None) -> Any:
     r"""Regression with design-based standard errors.
 
-    The arguments and the result are those of R's ``svyreg()``: see its help
+    The arguments and the result are those of R's ``svyglr()``: see its help
     page. ``x`` is a dict of columns; the replicate options R passes through
     ``...`` (``type``, ``mean``, ``fay``, ``scale``, ``rscales``, ``ctr``,
     ``id``, ``key``) are arguments here. Text and logical columns enter as
@@ -210,13 +210,13 @@ def svyreg(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
     Examples
     --------
-    >>> r = svyreg(y=[2.1, 2.9, 4.2, 4.8, 6.1, 7.2, 1.8, 3.5, 3.9, 5.5, 6.0, 6.6],
+    >>> r = svyglr(y=[2.1, 2.9, 4.2, 4.8, 6.1, 7.2, 1.8, 3.5, 3.9, 5.5, 6.0, 6.6],
     ...            x={"x": [1, 2, 3, 4, 5, 6] * 2}, w=[2, 3, 2, 4, 3, 3, 5, 4, 6, 5, 4, 6],
     ...            strata=[1] * 6 + [2] * 6, psu=[1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6])
     >>> [round(v, 4) for v in r['coef']['est']], [round(v, 4) for v in r['coef']['se']]
     ([1.1197, 0.9722], [0.1088, 0.0491])
     """
-    return jcall("svyreg", y=y, x=x, w=w, strata=strata, psu=psu, fpc=fpc, rep=rep, fam=fam,
+    return jcall("svyglr", y=y, x=x, w=w, strata=strata, psu=psu, fpc=fpc, rep=rep, fam=fam,
                  lonely=lonely, expo=expo, df=df, level=level, tol=tol, maxit=maxit, narm=narm,
                  type=type, mean=mean, fay=fay, scale=scale, rscales=rscales, ctr=ctr, id=id,
                  key=key)
@@ -254,7 +254,7 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
     1} \sum_j (Z_{hj} - \bar Z_h)^2` with :math:`Z_{hj}` their totals over
     first-stage unit :math:`(h, j)`. The difference uses :math:`z_{gi} -
     z_{ri}` and the ratio :math:`(z_{gi} - \hat\rho_g z_{ri}) / \hat R_r`.
-    ``lonely`` as in ``svyreg``. With replicates each quantity is recomputed
+    ``lonely`` as in ``svyglr``. With replicates each quantity is recomputed
     per replicate and its variance is that of ``svyrep``.
 
     Intervals and tests. :math:`\hat R_g \pm t_{1 - \alpha / 2, d} \sqrt{\hat
@@ -322,7 +322,7 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     Weights. ``"logit"``: :math:`p_{it} = \operatorname{expit}(x_i^\top
     \hat\gamma_t)`, :math:`\hat\gamma_t` solving :math:`\sum_{E_t} b_i x_i
     (R_{it} - \operatorname{expit}(x_i^\top \gamma)) = 0` (Newton's method of
-    ``svyreg``, tolerance :math:`10^{-10}`, at most 50 iterations).
+    ``svyglr``, tolerance :math:`10^{-10}`, at most 50 iterations).
     ``"class"``: :math:`p_{it}` the :math:`b`-weighted response rate of the
     person's cell of ``x``. :math:`A_{it} = \prod_{s = 2}^{t} \bar r_s /
     p_{is}` (monotone) or :math:`\bar r_t / p_{it}`, :math:`\bar r_s =

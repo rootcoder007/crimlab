@@ -175,12 +175,12 @@
   with variances from replicate weights (bootstrap, mean bootstrap with its
   factor, BRR, Fay, JK1, JKn, or any scale), by domain with differences and
   ratios, the unweighted counts and a release grade; without replicates it
-  builds the stratified jackknife. `svyreg()` fits linear, logistic and
+  builds the stratified jackknife. `svyglr()` fits linear, logistic and
   Poisson regressions with design-based standard errors (linearisation or
   replicates) and Wald tests; `svystd()` gives directly standardised rates
   with design-based errors and their differences and ratios; `panatt()`
   gives panel attrition weights, diagnostics and worst-case bounds.
-  `svyreg()` and `svystd()` take `lonely` for strata of one first-stage
+  `svyglr()` and `svystd()` take `lonely` for strata of one first-stage
   unit.
 * Three regression models for court and police decisions. `mnlogt()` fits
   the multinomial (baseline-category) logit of an unordered outcome (the

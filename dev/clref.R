@@ -3402,7 +3402,7 @@ bad("gbtrj", d = p4, id = "id", y = "y", time = "t", model = "logit")
 ok("gbtrj", d = transform(p4, y = as.numeric(y > 1)), id = "id", y = "y", time = "t", k = 2, deg = 1,
    model = "logit", maxit = 2)
 bad("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 5, deg = 0)
-# The reference cases of svyrep(), svyreg(), svystd() and panatt() for
+# The reference cases of svyrep(), svyglr(), svystd() and panatt() for
 # cli/test.tsv, in the form of dev/clref.R (ok(): a call and its result;
 # bad(): a call and its refusal): to be read by dev/clref.R after its own
 # cases, or pasted into it.
@@ -3473,37 +3473,37 @@ s12 <- data.frame(st = rep(1:2, each = 6), psu = rep(1:6, each = 2),
                   e = c(1, 2, 1.5, 2, 1, 2.5, 1, 1.5, 2, 1, 3, 1.5), stringsAsFactors = FALSE)
 # delete-one-unit replicates of the six units, as one group
 J12 <- sapply(1:6, function(k) s12$w * ifelse(s12$psu == k, 0, 6 / 5))
-ok("svyreg", y = s12$z, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu)
-ok("svyreg", y = s12$y, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fam = "binomial")
-ok("svyreg", y = s12$n, x = s12[c("x", "f")], w = s12$w, strata = s12$st, psu = s12$psu,
+ok("svyglr", y = s12$z, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu)
+ok("svyglr", y = s12$y, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fam = "binomial")
+ok("svyglr", y = s12$n, x = s12[c("x", "f")], w = s12$w, strata = s12$st, psu = s12$psu,
    fam = "poisson", expo = s12$e, level = 0.9)
-ok("svyreg", y = s12$z, x = s12[c("x", "f")], w = s12$w, strata = s12$st, psu = s12$psu,
+ok("svyglr", y = s12$z, x = s12[c("x", "f")], w = s12$w, strata = s12$st, psu = s12$psu,
    fpc = rep(c(10, 20), each = 6))
-ok("svyreg", y = s12$z, x = s12[c("f", "x")], w = s12$w)
-ok("svyreg", y = s12$z, w = s12$w, strata = s12$st, psu = s12$psu)
-ok("svyreg", y = s12$y, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fam = "binomial",
+ok("svyglr", y = s12$z, x = s12[c("f", "x")], w = s12$w)
+ok("svyglr", y = s12$z, w = s12$w, strata = s12$st, psu = s12$psu)
+ok("svyglr", y = s12$y, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fam = "binomial",
    type = "jkn")
-ok("svyreg", y = s12$n, x = s12["x"], w = s12$w, rep = J12, fam = "poisson", type = "jk1", df = 4)
-ok("svyreg", y = c(NA, s12$z[-1]), x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu,
+ok("svyglr", y = s12$n, x = s12["x"], w = s12$w, rep = J12, fam = "poisson", type = "jk1", df = 4)
+ok("svyglr", y = c(NA, s12$z[-1]), x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu,
    narm = TRUE)
-ok("svyreg", y = s12$z, x = s12["x"], w = c(0, s12$w[-1]), strata = s12$st, psu = s12$psu)
-ok("svyreg", y = s12$y, x = s12["x"], w = s12$w, fam = "binomial", maxit = 2)
+ok("svyglr", y = s12$z, x = s12["x"], w = c(0, s12$w[-1]), strata = s12$st, psu = s12$psu)
+ok("svyglr", y = s12$y, x = s12["x"], w = s12$w, fam = "binomial", maxit = 2)
 st3 <- c(rep(1, 6), rep(2, 4), 3, 3)
-ok("svyreg", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, lonely = "certainty")
-ok("svyreg", y = s12$y, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, fam = "binomial",
+ok("svyglr", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, lonely = "certainty")
+ok("svyglr", y = s12$y, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, fam = "binomial",
    lonely = "adjust", fpc = c(rep(9, 6), rep(8, 4), 5, 5))
-ok("svyreg", y = s12$z, x = s12["x"], w = s12$w, rep = J12, mean = 12)
-bad("svyreg", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu)
-bad("svyreg", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, lonely = "adjust",
+ok("svyglr", y = s12$z, x = s12["x"], w = s12$w, rep = J12, mean = 12)
+bad("svyglr", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu)
+bad("svyglr", y = s12$z, x = s12["x"], w = s12$w, strata = st3, psu = s12$psu, lonely = "adjust",
     type = "jkn")
-bad("svyreg", y = c(0, 0, 0, 1, 1, 1), x = data.frame(x = 1:6), fam = "binomial")
-bad("svyreg", y = s12$z, x = data.frame(a = s12$x, b = 2 * s12$x))
-bad("svyreg", y = s12$z, x = s12["x"], expo = s12$e)
-bad("svyreg", y = s12$z, x = s12["x"], strata = s12$st, psu = s12$st)
-bad("svyreg", y = s12$z, x = s12["x"], fam = "binomial")
-bad("svyreg", y = s12$z, x = s12[1:5, "x", drop = FALSE])
-bad("svyreg", y = s12$z, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fpc = rep(2, 12))
-bad("svyreg", y = s12$z, x = s12["x"], w = s12$w, rep = J12, fpc = rep(9, 12))
+bad("svyglr", y = c(0, 0, 0, 1, 1, 1), x = data.frame(x = 1:6), fam = "binomial")
+bad("svyglr", y = s12$z, x = data.frame(a = s12$x, b = 2 * s12$x))
+bad("svyglr", y = s12$z, x = s12["x"], expo = s12$e)
+bad("svyglr", y = s12$z, x = s12["x"], strata = s12$st, psu = s12$st)
+bad("svyglr", y = s12$z, x = s12["x"], fam = "binomial")
+bad("svyglr", y = s12$z, x = s12[1:5, "x", drop = FALSE])
+bad("svyglr", y = s12$z, x = s12["x"], w = s12$w, strata = s12$st, psu = s12$psu, fpc = rep(2, 12))
+bad("svyglr", y = s12$z, x = s12["x"], w = s12$w, rep = J12, fpc = rep(9, 12))
 
 # Standardised rates
 age12 <- rep(c("y", "o"), 6)

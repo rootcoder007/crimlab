@@ -66,7 +66,7 @@ to rescale its shares over the cells it has.}
 \item{lonely}{What a design stratum with one first-stage unit does to
 the variance by linearisation: \code{"fail"}, \code{"certainty"} (no variance
 from it) or \code{"adjust"} (its total centred at the mean of all units'
-totals), as in \code{\link[=svyreg]{svyreg()}}.}
+totals), as in \code{\link[=svyglr]{svyglr()}}.}
 
 \item{df}{\code{NULL} or the degrees of freedom: one number from 1.}
 
@@ -159,7 +159,7 @@ Lumley 2010). The difference and the ratio have the influence values
   \hat\rho_g z_{ri}}{\hat R_r},}{z_gi - z_ri and (z_gi - rho_g z_ri) /
   R_r,}
 and the same variance formula. A design stratum with one first-stage
-unit is treated by \code{lonely} as in \code{\link[=svyreg]{svyreg()}}.
+unit is treated by \code{lonely} as in \code{\link[=svyglr]{svyglr()}}.
 }
 
 \section{Variance from replicate weights}{
