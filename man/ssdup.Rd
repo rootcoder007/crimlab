@@ -65,7 +65,7 @@ Guide (GTAG) 13: Fraud Prevention and Detection in an Automated
 World}. Altamonte Springs, FL: The IIA.
 
 Association of Certified Fraud Examiners. \emph{Fraud Examiners Manual}.
-Austin, TX: ACFE (updated continuously). \url{https://www.acfe.com/FEM}
+Austin, TX: ACFE (updated continuously). \url{https://www.acfe.com/}
 }
 \seealso{
 \code{\link[=duprows]{duprows()}} for duplicated rows of any table; \code{\link[=rsfac]{rsfac()}} for
