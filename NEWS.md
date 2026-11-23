@@ -1,5 +1,12 @@
 # crimlab 0.1.0
 
+* Fixed: `xcser(dif = TRUE)` took the changes of named series in the
+  order of their common periods, so a change over a gap (2019 to 2021,
+  when one series lacks 2020) was correlated as a change from one period
+  to the next. This was so since 0.0.1. When the names are numbers it now
+  refuses common periods that are not evenly spaced; evenly spaced
+  periods, unnamed series and names that are not numbers give the same
+  result as before.
 * Fixed: `scests()` computed the limits of an estimate from its standard
   error or coefficient of variation without regard to its unit, so the
   limits of a percentage could fall below 0 or above 100. This was so

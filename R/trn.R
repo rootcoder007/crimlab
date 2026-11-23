@@ -276,6 +276,13 @@ cusrv <- function(
 #' Errors: series of different lengths without names; fewer than three
 #' periods in common; a constant series; `lagmax` not below the periods.
 #'
+#' The changes and the lags are taken in the order of the values, so they
+#' are per period only when the periods are consecutive. When the names
+#' are numbers (years, say), `dif = TRUE` refuses common periods that are
+#' not evenly spaced (2019, 2020, 2022): a change over a gap is not a
+#' change from one period to the next. Unnamed series, and names that are
+#' not numbers, are taken as consecutive.
+#'
 #' @param x,y The series: finite numbers, of one length, or both named by
 #'   period. A series whose values are all the same is refused: its
 #'   correlation with anything, at every lag, is undefined (0 / 0;

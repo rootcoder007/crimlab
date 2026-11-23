@@ -7,6 +7,7 @@
 // Nothing calls back into the R evaluator.
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -613,6 +614,27 @@ SEXP C_clab_r_cusrv(SEXP y, SEXP expd, SEXP start, SEXP k, SEXP h, SEXP trans, S
                    {"alarm", al}});
 }
 
+// The common periods, when their names are all numbers (years, say):
+// the first pair whose step differs from the first step (or is not
+// positive), as its two names; none (-1) when evenly spaced or when a
+// name is not a number (no span then: the differences are taken in order).
+static long xcgap(const std::vector<std::string> &nm) {
+  std::vector<double> t;
+  for (const std::string &s : nm) {
+    char *e = nullptr;
+    const double v = std::strtod(s.c_str(), &e);
+    if (s.empty() || e == s.c_str() || *e != '\0' || !std::isfinite(v)) return -1;
+    t.push_back(v);
+  }
+  if (t.size() < 2) return -1;
+  const double d0 = t[1] - t[0];
+  for (std::size_t i = 1; i < t.size(); ++i) {
+    const double d = t[i] - t[i - 1];
+    if (!(d > 0) || std::fabs(d - d0) > 1e-9 * std::fabs(d0)) return static_cast<long>(i);
+  }
+  return -1;
+}
+
 SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
   clab::who = "xcser";
   prot p;
@@ -641,6 +663,16 @@ SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
     b.assign(REAL(yv), REAL(yv) + XLENGTH(yv));
   }
   if (csp::flag(dif, "dif")) {
+    // a change over a gap is not a change from one period to the next
+    if (!Rf_isNull(common)) {
+      std::vector<std::string> nm;
+      for (R_xlen_t i = 0; i < XLENGTH(common); ++i) nm.push_back(CHAR(STRING_ELT(common, i)));
+      const long g = xcgap(nm);
+      if (g > 0) {
+        fail("`dif = TRUE` needs evenly spaced periods: the common periods go from %s to %s.",
+             nm[static_cast<std::size_t>(g - 1)].c_str(), nm[static_cast<std::size_t>(g)].c_str());
+      }
+    }
     for (std::size_t i = a.empty() ? 0 : a.size() - 1; i > 0; --i) {
       a[i] -= a[i - 1];
       b[i] -= b[i - 1];
