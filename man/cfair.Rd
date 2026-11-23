@@ -169,5 +169,5 @@ Machine Learning: Limitations and Opportunities}. MIT Press.
 \url{https://fairmlbook.org}
 }
 \seealso{
-\code{\link[=mdpath]{mdpath()}}, \code{\link[=dagcol]{dagcol()}}, \code{\link[=xpcp]{xpcp()}}.
+\code{\link[=medpth]{medpth()}}, \code{\link[=dagcol]{dagcol()}}, \code{\link[=xpcp]{xpcp()}}.
 }

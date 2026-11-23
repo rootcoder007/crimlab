@@ -205,5 +205,5 @@ Machine Learning: Limitations and Opportunities}. MIT Press.
 }
 \seealso{
 \code{\link[=oaxbd]{oaxbd()}} for the Oaxaca-Blinder split of a gap in means,
-\code{\link[=mdpath]{mdpath()}} for direct and indirect effects.
+\code{\link[=medpth]{medpth()}} for direct and indirect effects.
 }

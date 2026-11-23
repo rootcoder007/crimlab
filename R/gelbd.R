@@ -136,7 +136,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [oaxbd()] for the Oaxaca-Blinder split of a gap in means,
-#'   [mdpath()] for direct and indirect effects.
+#'   [medpth()] for direct and indirect effects.
 #' @examples
 #' set.seed(1)
 #' n <- 400

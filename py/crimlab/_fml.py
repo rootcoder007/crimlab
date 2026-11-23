@@ -69,12 +69,12 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
                  clus=clus, level=level, nboot=nboot, seed=seed, narm=narm)
 
 
-def mdpath(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None,
+def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None,
            mval: Any = None, est: Any = "plug", w: Any = None, level: Any = 0.95, nboot: Any = 0,
            seed: Any = None, narm: Any = False) -> Any:
     r"""Controlled and natural direct and indirect effects of a group.
 
-    The arguments and the result are those of R's ``mdpath()``: see its help
+    The arguments and the result are those of R's ``medpth()``: see its help
     page.
 
     Notes
@@ -112,12 +112,12 @@ def mdpath(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
 
     Examples
     --------
-    >>> r = mdpath(y=[1, 0, 1, 1, 0, 1, 1, 0], a=[0, 0, 0, 0, 1, 1, 1, 1],
+    >>> r = medpth(y=[1, 0, 1, 1, 0, 1, 1, 0], a=[0, 0, 0, 0, 1, 1, 1, 1],
     ... m=["u", "v", "u", "v", "u", "v", "u", "v"])
     >>> list(r)[:2]
     ['eff', 'assum']
     """
-    return jcall("mdpath", y=y, a=a, m=m, x=x, n=n, ref=ref, mval=mval, est=est, w=w,
+    return jcall("medpth", y=y, a=a, m=m, x=x, n=n, ref=ref, mval=mval, est=est, w=w,
                  level=level, nboot=nboot, seed=seed, narm=narm)
 
 

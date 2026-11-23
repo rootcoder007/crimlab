@@ -2570,7 +2570,7 @@ test_that("every exported function answers one valid call in its shape", {
           "nboot", "nfail")
     ),
     list(
-      quote(mdpath(y = c(1, 0, 1, 1, 0, 1, 0, 1), a = c(0, 0, 0,
+      quote(medpth(y = c(1, 0, 1, 1, 0, 1, 0, 1), a = c(0, 0, 0,
         0, 1, 1, 1, 1), m = c("u", "u", "v", "v", "u", "u",
         "u", "u"))),
       c("eff", "assum", "cells", "ref", "est", "n", "ndrop", "nboot",

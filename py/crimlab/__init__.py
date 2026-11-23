@@ -573,7 +573,7 @@ from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, pol
 from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rernkr
 from ._fra import alfreq, bbxerr, betaw, dviscr, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, scrlr, semilr, sslr
 from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
-from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, mdpath, rcours, roemer
+from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, medpth, rcours, roemer
 from ._out import Ece, Record, Table, Tip, Vector
 from ._pol import clrsmp, expbnd, misrd, rtmhs, sqrtlw
 from ._proof import proof
@@ -591,7 +591,7 @@ __all__ = [
     "gelbd",
     "ladrbd",
     "ldasrc",
-    "mdpath",
+    "medpth",
     "rcours",
     "roemer",
     "adhpmi",

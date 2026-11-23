@@ -1,4 +1,4 @@
-# mdpath(): the Berkeley admissions of Barocas, Hardt and Narayanan (2023,
+# medpth(): the Berkeley admissions of Barocas, Hardt and Narayanan (2023,
 # Table 5.1) against the mediation formula written out by hand and the
 # map's values; delta-method variances in closed form; the regression
 # forms against lm(); agreement of the two estimators on a saturated
@@ -11,9 +11,9 @@ bk <- list(
   dep = rep(LETTERS[1:6], 2)
 )
 
-test_that("mdpath: Berkeley 1973, natural effects by hand and the map", {
-  r <- mdpath(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men")
-  expect_s3_class(r, "mdpath")
+test_that("medpth: Berkeley 1973, natural effects by hand and the map", {
+  r <- medpth(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men")
+  expect_s3_class(r, "medpth")
   am <- bk$app[1:6]
   aw <- bk$app[7:12]
   pm <- bk$rate[1:6]
@@ -39,11 +39,11 @@ test_that("mdpath: Berkeley 1973, natural effects by hand and the map", {
   expect_equal(r$eff$pm[r$eff$effect == "nie1"], e[["nie1"]] / e[["te"]])
   expect_identical(r$ref, "men")
   expect_equal(r$n, sum(bk$app))
-  expect_output(print(r), "mdpath: plug, 4486 people, reference group men")
+  expect_output(print(r), "medpth: plug, 4486 people, reference group men")
 })
 
-test_that("mdpath: delta-method variances in closed form", {
-  r <- mdpath(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men")
+test_that("medpth: delta-method variances in closed form", {
+  r <- medpth(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men")
   am <- bk$app[1:6]
   aw <- bk$app[7:12]
   pm <- bk$rate[1:6]
@@ -64,12 +64,12 @@ test_that("mdpath: delta-method variances in closed form", {
                                      pm[1] * (1 - pm[1]) / am[1]),
                tolerance = 1e-12)
   z <- qnorm(0.95)
-  r9 <- mdpath(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men",
+  r9 <- medpth(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men",
                level = 0.9)
   expect_equal(r9$eff$hi, r9$eff$est + z * r9$eff$se)
 })
 
-test_that("mdpath: a covariate, the formula by hand", {
+test_that("medpth: a covariate, the formula by hand", {
   set.seed(5)
   n <- 3000
   cc <- sample(c("p", "q"), n, TRUE, prob = c(0.4, 0.6))
@@ -77,7 +77,7 @@ test_that("mdpath: a covariate, the formula by hand", {
   m <- rbinom(n, 1, plogis(-0.5 + a + (cc == "q"))) +
     rbinom(n, 1, 0.3)
   y <- rbinom(n, 1, plogis(-1 + 0.5 * a + 0.4 * m - 0.3 * (cc == "q")))
-  r <- mdpath(y, a, m, x = cc)
+  r <- medpth(y, a, m, x = cc)
   mu <- tapply(y, list(a, m, cc), mean)
   pr <- prop.table(table(a, m, cc), c(1, 3))
   pc <- prop.table(table(cc))
@@ -91,18 +91,18 @@ test_that("mdpath: a covariate, the formula by hand", {
   expect_equal(r$eff$est[r$eff$effect == "cde"],
                vapply(1:3, function(j) sum(pc * (mu[2, j, ] - mu[1, j, ])),
                       0), tolerance = 1e-12)
-  ro <- mdpath(rev(y), rev(a), rev(m), x = rev(cc))
+  ro <- medpth(rev(y), rev(a), rev(m), x = rev(cc))
   expect_equal(ro$eff, r$eff, tolerance = 1e-12)
 })
 
-test_that("mdpath: regression forms against lm()", {
+test_that("medpth: regression forms against lm()", {
   set.seed(8)
   n <- 500
   g <- sample(c("r", "s", "t"), n, TRUE)
   c1 <- rnorm(n)
   m <- 1 + 0.8 * (g == "s") - 0.5 * (g == "t") + 0.3 * c1 + rnorm(n)
   y <- 2 + 0.4 * (g == "s") + 0.6 * m + 0.2 * m * (g == "s") + c1 + rnorm(n)
-  r <- mdpath(y, g, m, x = c1, est = "reg", mval = c(0, 2))
+  r <- medpth(y, g, m, x = c1, est = "reg", mval = c(0, 2))
   fo <- coef(lm(y ~ g * m + c1))
   fm <- coef(lm(m ~ g + c1))
   b <- fm[1] + fm["c1"] * mean(c1)
@@ -132,39 +132,39 @@ test_that("mdpath: regression forms against lm()", {
   expect_identical(names(r$coef), c("out", "med"))
 })
 
-test_that("mdpath: plug and reg agree on a saturated binary model", {
+test_that("medpth: plug and reg agree on a saturated binary model", {
   set.seed(3)
   n <- 400
   a <- rbinom(n, 1, 0.5)
   m <- rbinom(n, 1, 0.3 + 0.4 * a)
   y <- rnorm(n, 1 + a + m + a * m)
-  rp <- mdpath(y, a, m)
-  rr <- mdpath(y, a, m, est = "reg", mval = 0:1)
+  rp <- medpth(y, a, m)
+  rr <- medpth(y, a, m, est = "reg", mval = 0:1)
   expect_equal(rp$eff$est, rr$eff$est, tolerance = 1e-10)
 })
 
-test_that("mdpath: empty cells, missing values, bootstrap, refusals", {
+test_that("medpth: empty cells, missing values, bootstrap, refusals", {
   y <- c(1, 0, 1, 1, 0, 1, 0, 1)
   a <- c(0, 0, 0, 0, 1, 1, 1, 1)
   m <- c("u", "u", "v", "v", "u", "u", "u", "u")
-  expect_warning(r <- mdpath(y, a, m), "a = 1, m = v")
+  expect_warning(r <- medpth(y, a, m), "a = 1, m = v")
   expect_true(is.na(r$eff$est[r$eff$effect == "nde0"]))
   expect_false(is.na(r$eff$est[r$eff$effect == "te"]))
-  expect_error(mdpath(c(y, NA), c(a, 1), c(m, "u")), "narm = TRUE")
-  rn <- suppressWarnings(mdpath(c(y, NA), c(a, 1), c(m, "u"), narm = TRUE))
+  expect_error(medpth(c(y, NA), c(a, 1), c(m, "u")), "narm = TRUE")
+  rn <- suppressWarnings(medpth(c(y, NA), c(a, 1), c(m, "u"), narm = TRUE))
   expect_identical(rn$ndrop, 1L)
   set.seed(1)
   adm <- round(bk$app * bk$rate)
-  b1 <- mdpath(adm, bk$sex, bk$dep, n = bk$app, nboot = 30, seed = 4)
-  expect_identical(b1, mdpath(adm, bk$sex, bk$dep, n = bk$app, nboot = 30,
+  b1 <- medpth(adm, bk$sex, bk$dep, n = bk$app, nboot = 30, seed = 4)
+  expect_identical(b1, medpth(adm, bk$sex, bk$dep, n = bk$app, nboot = 30,
                               seed = 4))
   expect_true(all(b1$eff$lo < b1$eff$hi))
-  expect_error(mdpath(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app + 0.5,
+  expect_error(medpth(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app + 0.5,
                       nboot = 3), "whole weights")
-  expect_error(mdpath(y, rep(1, 8), m), "at least two groups")
-  expect_error(mdpath(y, a, m, n = rep(0, 8)), "counts from 0 to `n`")
-  expect_error(mdpath(y, a, m, est = "ipw"), "must be one of")
-  expect_error(mdpath(y, a, m, mval = "w"), "names no level")
-  expect_error(mdpath(y, a, m, est = "reg"), "numeric")
-  expect_error(mdpath(y, a, m, ref = 5), "names no group")
+  expect_error(medpth(y, rep(1, 8), m), "at least two groups")
+  expect_error(medpth(y, a, m, n = rep(0, 8)), "counts from 0 to `n`")
+  expect_error(medpth(y, a, m, est = "ipw"), "must be one of")
+  expect_error(medpth(y, a, m, mval = "w"), "names no level")
+  expect_error(medpth(y, a, m, est = "reg"), "numeric")
+  expect_error(medpth(y, a, m, ref = 5), "names no group")
 })

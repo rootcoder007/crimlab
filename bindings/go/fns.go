@@ -1918,8 +1918,8 @@ func Dtamet(args string) (string, error) { return Jrun("dtamet", args) }
 // Gelbd runs gelbd() of the R package (arguments: y grp x keep? blocks? base? w? clus? level? nboot? seed? narm?; ? marks an optional one).
 func Gelbd(args string) (string, error) { return Jrun("gelbd", args) }
 
-// Mdpath runs mdpath() of the R package (arguments: y a m x? n? ref? mval? est? w? level? nboot? seed? narm?; ? marks an optional one).
-func Mdpath(args string) (string, error) { return Jrun("mdpath", args) }
+// Medpth runs medpth() of the R package (arguments: y a m x? n? ref? mval? est? w? level? nboot? seed? narm?; ? marks an optional one).
+func Medpth(args string) (string, error) { return Jrun("medpth", args) }
 
 // Cfair runs cfair() of the R package (arguments: data dag a f to? paths? link? tol? nboot? seed? level? narm?; ? marks an optional one).
 func Cfair(args string) (string, error) { return Jrun("cfair", args) }

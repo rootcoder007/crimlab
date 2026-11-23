@@ -1,4 +1,4 @@
-# Helpers shared by gelbd(), mdpath(), cfair(), ldasrc(), fbloop(),
+# Helpers shared by gelbd(), medpth(), cfair(), ldasrc(), fbloop(),
 # rcours(), roemer(), fdrep() and ladrbd(): labels, reference groups,
 # numeric columns, weighted least squares with influence functions, and
 # normal and percentile intervals. Every refusal names the function.
