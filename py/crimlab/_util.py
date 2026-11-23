@@ -385,7 +385,7 @@ def jnum(x: Any) -> Any:
     return x
 
 
-def jcall(fn: str, **kw: Any) -> Any:
+def jcall(fn: str, /, **kw: Any) -> Any:
     """fn of the R package through clab_jrun(), with the arguments given
     (None: left out); the result as Python objects (crimlab._out.wrap)."""
     from ._out import wrap
