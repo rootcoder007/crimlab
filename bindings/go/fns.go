@@ -82,7 +82,7 @@ func Altz(args string) (string, error) { return Jrun("altz", args) }
 // Benm runs benm() of the R package (arguments: rec sales cogs ca ppe ta dep sga debt ni cfo cut?; ? marks an optional one).
 func Benm(args string) (string, error) { return Jrun("benm", args) }
 
-// Smlci runs smlci() of the R package (arguments: x n? expo? method? level? per?; ? marks an optional one).
+// Smlci runs smlci() of the R package (arguments: x? n? expo? method? level? per?; ? marks an optional one).
 func Smlci(args string) (string, error) { return Jrun("smlci", args) }
 
 // Mnarsn runs mnarsn() of the R package (arguments: y d? delta? arm? lim? null? level?; ? marks an optional one).
