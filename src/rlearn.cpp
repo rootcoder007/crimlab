@@ -369,6 +369,32 @@ SEXP bin(SEXP v, const char *nm, int n) {
   return a;
 }
 
+// The arm means of dmlx(arm = TRUE): a data frame of term, est, se
+SEXP armtab(int md, int sc, SEXP yv, SEXP dv, SEXP pr, int n, const int *fv,
+            int nf, double tr) {
+  double a[4];
+  double *w = rl::dalloc(2.0 * nf);
+  const int rc = clab_dmlarm(md, sc, REAL_RO(yv), REAL_RO(dv), REAL_RO(pr), n, fv,
+                             nf, tr, a, w);
+  if (rc == CLAB_EDOM) fail("no arm mean: a mean is not finite.");
+  kchk(rc, nullptr);
+  SEXP tb = PROTECT(Rf_allocVector(VECSXP, 3));
+  SEXP tm = Rf_allocVector(STRSXP, 2);
+  SET_VECTOR_ELT(tb, 0, tm);
+  SET_STRING_ELT(tm, 0, Rf_mkChar("mu1"));
+  SET_STRING_ELT(tm, 1, Rf_mkChar("mu0"));
+  for (int c = 0; c < 2; ++c) {
+    SEXP v = Rf_allocVector(REALSXP, 2);
+    SET_VECTOR_ELT(tb, c + 1, v);
+    REAL(v)[0] = a[c];
+    REAL(v)[1] = a[2 + c];
+  }
+  static const char *const tnm[] = {"term", "est", "se"};
+  clab::frame(tb, tnm);
+  UNPROTECT(1);
+  return tb;
+}
+
 }  // namespace
 
 extern "C" {
@@ -378,12 +404,29 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
                    SEXP alpha, SEXP nlam, SEXP nfin, SEXP tol, SEXP scr,
                    SEXP hon, SEXP ntree, SEXP mtry,
                    SEXP trim, SEXP clu, SEXP pred, SEXP stk, SEXP nstk,
-                   SEXP disc, SEXP seed) {
+                   SEXP disc, SEXP seed, SEXP arm) {
   clab::who = "dmlx";
   const int md = rl::pick(model, "model", mdl, 9);
+  // with the nuisances given, x is not read and may be NULL; fold NULL is
+  // one fold of every row
+  const bool nox = Rf_isNull(x) && !Rf_isNull(pred);
+  const bool onef = Rf_isNull(fold) && !Rf_isNull(pred);
+  clab::lgl(arm, "arm", 1);
+  const int am = LOGICAL_RO(arm)[0];
+  if (am && md != 2 && md != 4 && md != 5) {
+    fail("`arm` is for models \"irm\", \"aipw\" and \"tmle\".");
+  }
   int n, p;
-  SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
-  if (n < 4 || p < 1) fail("`x` must have at least four rows and one column.");
+  SEXP xv;
+  if (nox) {
+    n = clab::xlen(y, "y");
+    p = 0;
+    xv = PROTECT(R_NilValue);
+    if (n < 4) fail("`y` must have at least four values.");
+  } else {
+    xv = PROTECT(rl::mat(x, "x", &n, &p));
+    if (n < 4 || p < 1) fail("`x` must have at least four rows and one column.");
+  }
   // s: the selection indicator (ssm) or the period (didcs)
   SEXP sv = PROTECT(md == 8 ? bin(s, "s", n) : (md == 7 ? bin(t, "t", n) : R_NilValue));
   SEXP yv;
@@ -423,15 +466,16 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
   // folds: a vector, or a matrix with one column per repetition
   SEXP fd = Rf_getAttrib(fold, R_DimSymbol);
   const int nrep = TYPEOF(fd) == INTSXP && XLENGTH(fd) == 2 ? INTEGER_RO(fd)[1] : 1;
-  if (nrep < 1 || clab::xlen(fold, "fold") != static_cast<R_xlen_t>(n) * nrep) {
+  if (!onef && (nrep < 1 || clab::xlen(fold, "fold") != static_cast<R_xlen_t>(n) * nrep)) {
     fail("`fold` must have one row per row of `x`.");
   }
-  if (!clab::isnum(fold)) fail("`fold` must be finite numbers with no missing values.");
-  SEXP fdb = PROTECT(clab::dbl(fold));
+  if (!onef && !clab::isnum(fold)) fail("`fold` must be finite numbers with no missing values.");
+  SEXP fdb = PROTECT(onef ? R_NilValue : clab::dbl(fold));
   SEXP col = PROTECT(Rf_allocVector(REALSXP, n));
-  int nf = 0;
+  int nf = onef ? 1 : 0;
   int *fv = rl::ialloc(static_cast<double>(n) * nrep);
-  for (int r = 0; r < nrep; ++r) {
+  if (onef) std::memset(fv, 0, sizeof(int) * n);
+  for (int r = 0; !onef && r < nrep; ++r) {
     std::memcpy(REAL(col), REAL_RO(fdb) + static_cast<R_xlen_t>(r) * n, sizeof(double) * n);
     int k;
     const int *f = rl::folds(col, "fold", n, &k);
@@ -516,6 +560,7 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
     tr = REAL_RO(num(trim, "trim", 1, 0.0))[0];
     if (tr >= 0.5) fail("`trim` must be below 0.5.");
   }
+  if (am && nrk > 1) fail("`arm` needs one column of `fold`.");
   const int k = clab_dmlxk(md, sc);
   SEXP pr;
   int fit = 1;
@@ -541,14 +586,15 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
     fit = 0;
   }
   std::int64_t niw;
-  const std::int64_t nw = clab_dmlxsz(md, n, p, nf, nrk, &ly, &ld, &niw);
+  // no columns (x NULL): the scratch of one, never used by a learner
+  const std::int64_t nw = clab_dmlxsz(md, n, p > 0 ? p : 1, nf, nrk, &ly, &ld, &niw);
   double *w = rl::dalloc(static_cast<double>(nw));
   int *iw = rl::ialloc(static_cast<double>(niw));
   SEXP est = PROTECT(Rf_allocVector(REALSXP, 2 + 2 * static_cast<R_xlen_t>(nrk)));
   SEXP psia = PROTECT(Rf_allocMatrix(REALSXP, n, nrk));
   SEXP psib = PROTECT(Rf_allocMatrix(REALSXP, n, nrk));
   double *ps = rl::dalloc(2.0 * n * nrk);
-  const int rc = clab_dmlx(md, sc, REAL_RO(xv), n, p, REAL_RO(yv), REAL_RO(dv),
+  const int rc = clab_dmlx(md, sc, nox ? nullptr : REAL_RO(xv), n, p, REAL_RO(yv), REAL_RO(dv),
                           Rf_isNull(zv) ? nullptr : REAL_RO(zv),
                           Rf_isNull(sv) ? nullptr : REAL_RO(sv), fv, nf, nrk,
                           cv, nc, nc2, &ly, &ld, tr, fit, REAL(pr), REAL(est), ps, w, iw);
@@ -576,14 +622,15 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
   }
   static const char *const rnm[] = {"coef", "se"};
   clab::frame(reps, rnm);
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 6));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, am ? 7 : 6));
+  if (am) SET_VECTOR_ELT(out, 6, armtab(md, sc, yv, dv, pr, n, fv, nf, tr));
   SET_VECTOR_ELT(out, 0, Rf_ScalarReal(REAL_RO(est)[0]));
   SET_VECTOR_ELT(out, 1, Rf_ScalarReal(REAL_RO(est)[1]));
   SET_VECTOR_ELT(out, 2, reps);
   SET_VECTOR_ELT(out, 3, psia);
   SET_VECTOR_ELT(out, 4, psib);
   SET_VECTOR_ELT(out, 5, pr);
-  static const char *const onm[] = {"coef", "se", "reps", "psia", "psib", "pred"};
+  static const char *const onm[] = {"coef", "se", "reps", "psia", "psib", "pred", "arm"};
   UNPROTECT(13);
   return clab::nlist(out, onm);
 }

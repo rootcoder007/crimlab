@@ -87,6 +87,12 @@
   scores or weights are given; `repl = TRUE`, matching with replacement
   with the standard error of Abadie and Imbens and the match weights;
   `calsc = "logit"`, distance and caliper on the logit of the score.
+* `dmlx()` takes nuisances fitted elsewhere without folds or covariates:
+  with `pred` given, `fold = NULL` puts every row in one fold (the share
+  treated for `"atte"` is then the whole sample's) and `x` may be left
+  out. `arm = TRUE` adds the mean outcome under each arm with its
+  standard error for `"irm"`, `"aipw"` and `"tmle"`. Without them the
+  results are as before.
 
 # crimlab 0.0.4
 

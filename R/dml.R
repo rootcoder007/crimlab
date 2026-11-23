@@ -79,15 +79,46 @@
 #' of the wrong shape or not finite; a learner that fails on a training
 #' set.
 #'
+#' With `arm = TRUE` the effect is split into the mean outcome under
+#' treatment and under control, whose difference is `coef`. For the
+#' average effect (`"irm"` with `"ate"`, `"aipw"`), with \eqn{g_0},
+#' \eqn{g_1} the outcome regressions and \eqn{m} the propensity,
+#' \deqn{\psi_{1i} = g_{1i} + d_i (y_i - g_{1i}) / m_i, \quad
+#'   \psi_{0i} = g_{0i} + (1 - d_i) (y_i - g_{0i}) / (1 - m_i),}
+#' each mean the mean of its \eqn{\psi}; for the effect on the treated
+#' (`"atte"`), with \eqn{q} the treated share of the row's fold,
+#' \deqn{\mu_1 = \frac{\sum_i d_i y_i / q_i}{\sum_i d_i / q_i}, \quad
+#'   \mu_0 = \frac{\sum_i \{d_i g_{0i} + m_i (1 - d_i) (y_i - g_{0i}) /
+#'   (1 - m_i)\} / q_i}{\sum_i d_i / q_i},}
+#' the mean among the treated and the mean they would have had untreated.
+#' Each standard error is the effect's rule applied to the arm's score
+#' (the standard deviation over \eqn{\sqrt n} for `"aipw"`, as [aipwx()]
+#' and the 'AIPW' package). For `"tmle"` the means are the plug-in means
+#' of the fluctuated outcome predictions, each with the standard deviation
+#' of its arm's influence function.
+#'
+#' Nuisances learned elsewhere (or on the whole sample, as [aipwx()] fits
+#' them) go in `pred`; `fold = NULL` and `x = NULL` then give the closed
+#' form on all rows. The cross-fitted estimate needs the folds: without
+#' them, predictions fitted on the same rows they are evaluated on can
+#' bias the estimate when the learners are flexible.
+#'
+#' Errors, beyond each argument's own: `fold` or `x` `NULL` without
+#' `pred`; `arm = TRUE` for another model or with several columns of
+#' `fold`; an arm mean that is not finite.
+#'
 #' @param y The outcome: one number per row of `x` (for `"did"`, the
 #'   change between the periods; for `"ssm"`, `NA` allowed where `s` is 0).
 #' @param d The treatment: numbers (`"plr"`, `"pliv"`) or 0 and 1.
-#' @param x The covariates: a numeric matrix, one row per observation.
+#' @param x The covariates: a numeric matrix, one row per observation;
+#'   may be `NULL` when `pred` is given (no learner then reads it).
 #' @param model One of `"plr"`, `"pliv"`, `"irm"`, `"iivm"`, `"aipw"`,
 #'   `"tmle"`, `"did"`, `"didcs"`, `"ssm"`.
 #' @param fold The fold of each row, whole numbers from 1 to the number of
 #'   folds (at least 2), each used; or a matrix of them, one column per
-#'   repetition of the cross-fitting.
+#'   repetition of the cross-fitting. With `pred` given, `NULL` puts every
+#'   row in one fold: for `"atte"` the treated share is then that of the
+#'   whole sample.
 #' @param z The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL`.
 #' @param s For `"ssm"`, 1 where the outcome is observed and 0 where not.
 #' @param t For `"didcs"`, the period of each row, 0 or 1.
@@ -146,11 +177,16 @@
 #'   repetitions). The estimate is then a closed form of these.
 #' @param seed The seed of the inner folds and of the forests: one number,
 #'   at least 0.
+#' @param arm `TRUE` to add the mean outcome under each arm, with its
+#'   standard error (models `"irm"`, `"aipw"` and `"tmle"`, one column of
+#'   `fold`); see Details.
 #' @return A list: `coef` and `se`, the estimate and its standard error;
 #'   `reps`, a data frame with each repetition's `coef` and `se`; `psia`
 #'   and `psib`, the score elements (one column per repetition; the
 #'   estimate solves `mean(psia * coef + psib) = 0`); `pred`, the
-#'   out-of-fold predictions, an array named by nuisance.
+#'   out-of-fold predictions, an array named by nuisance; with `arm =
+#'   TRUE`, `arm`, a data frame with rows `mu1` and `mu0` (`term`, `est`,
+#'   `se`).
 #' @references Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
 #'   Hansen, C., Newey, W. and Robins, J. (2018). Double/debiased machine
 #'   learning for treatment and structural parameters. *The Econometrics
@@ -185,14 +221,21 @@
 #' fold <- sample(rep(1:5, length.out = n))
 #' r <- dmlx(y, d, x, "plr", fold, lrn = "glm", lrnd = "glm")
 #' c(r$coef, r$se)
+#' # the arm means from given nuisances, all rows one fold
+#' dt <- rbinom(n, 1, plogis(x[, 1]))
+#' yt <- dt + x[, 1] + rnorm(n)
+#' pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
+#' dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)$arm
+#' try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
 #' @export
-dmlx <- function(y, d, x, model = "plr", fold, z = NULL, s = NULL, t = NULL,
+dmlx <- function(y, d, x = NULL, model = "plr", fold = NULL, z = NULL,
+                 s = NULL, t = NULL,
                  score = NULL, lrn = "lasso", lrnd = lrn, alpha = 0.5,
                  nlam = 100, nfin = 5, tol = 1e-7, scr = TRUE, hon = FALSE,
                  ntree = 500, mtry = NULL, trim = NULL, clu = NULL,
                  pred = NULL, stk = c("glm", "lasso", "forest"), nstk = 5,
-                 disc = FALSE, seed = 1) {
+                 disc = FALSE, seed = 1, arm = FALSE) {
   .Call(C_clab_r_dmlx, y, d, x, model, fold, z, s, t, score, lrn, lrnd,
         alpha, nlam, nfin, tol, scr, hon, ntree, mtry, trim, clu, pred, stk,
-        nstk, disc, seed)
+        nstk, disc, seed, arm)
 }
