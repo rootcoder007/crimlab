@@ -314,6 +314,10 @@ print.dstfit <- function(x, ...) {
   }
   kk <- if (is.null(k)) floor(sqrt(n)) else .dfk(k, n, f)
   h <- .Call(C_clab_r_dfhill, x, as.integer(kk), conflvl)
+  if (is.na(h[1L])) {
+    warning(f, ": the ", kk, " largest values equal the value below them: ",
+            "no Hill estimate.", call. = FALSE)
+  }
   list(k = as.integer(kk), alpha = h[1L], lower = h[2L], upper = h[3L])
 }
 

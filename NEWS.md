@@ -1,5 +1,10 @@
 # crimlab 0.1.0
 
+* Fixed: the Hill estimate of `dstfit()` was `Inf` when the `k` largest
+  values all equal the value below them (heavy ties at the top): there is
+  no spread above the threshold to estimate a tail from. This was so
+  since 0.0.1. It is now `NA`, with a warning, in R and on the command
+  line.
 * Fixed: the `cumul` denominator of `mndla()` added up the days of every
   stay, also of those where `excl` records contact meeting the rules
   (which are not solitary confinement) and those `elig` leaves out, so a
