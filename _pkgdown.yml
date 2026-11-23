@@ -214,6 +214,7 @@ reference:
       - xpcp
       - xppdp
       - xpimp
+      - rskval
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of
@@ -318,6 +319,7 @@ reference:
       - wdlng
       - crcar
       - gbtrj
+      - dynprb
   - title: Segregation and the Mandela Rules
     desc: Placements that meet the Mandela Rules' limits on solitary
       confinement, by group and denominator; whether a review due by a set
@@ -467,6 +469,8 @@ reference:
       - aorwt
       - kalfl
       - splfit
+      - coxreg
+      - cmprk
   - title: Deterrence
     desc: Offending under the certainty and severity of sanction, what a
       design identifies, the inspection game and its phases, and the
