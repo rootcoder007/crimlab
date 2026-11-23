@@ -204,9 +204,9 @@ ncvgvf(10554559, year = list(2010:2012), set = "property",
 head(ncvgvf(table = TRUE)$par)
 }
 \references{
-Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. \emph{Users' Guide
-to the National Crime Victimization Survey (NCVS) Generalized
-Variance Functions}. RTI International, for the Bureau of Justice
+Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (n.d.).
+\emph{Users' Guide to the National Crime Victimization Survey (NCVS)
+Generalized Variance Functions}. RTI International, for the Bureau of Justice
 Statistics, Washington, DC. Appendices B (GVF parameters, 1993-2014)
 and C (2-year correlations, 1993-2014, tables C-1 to C-4).
 

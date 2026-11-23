@@ -186,7 +186,7 @@ caller's choice, with no paths or file handling in the package.
 
 ```
 
-![A Tippett plot drawn by crimlab](tipplt.svg)
+![A Tippett plot drawn by crimlab](https://raw.githubusercontent.com/rootcoder007/crimlab/main/py/tipplt.svg)
 
 The other plots of the package are drawn by `plotsvg()`: it takes the name
 of a plot function and a dict of that function's arguments, runs it, and
