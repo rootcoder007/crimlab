@@ -1902,6 +1902,12 @@ summary.updwn <- function(object, ...) {
 #' are compared as text, so a day given as a date in one table must be a
 #' date in the other.
 #'
+#' Errors: `expo` or `outc` not a data frame; `by` not names, or with
+#' duplicates; a key column missing from either table, or with missing
+#' values; `expo` with no column besides the keys; a column other than the
+#' keys in both tables; duplicate keys in either table; no outcome row
+#' with an exposure.
+#'
 #' @param expo The exposure table: a data frame with the key columns and
 #'   one or more value columns.
 #' @param outc The outcome table: a data frame with the key columns.
