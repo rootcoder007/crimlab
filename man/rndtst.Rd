@@ -50,12 +50,12 @@ enumerated); \code{nassign} (the assignments used); \code{seed} (\code{NA} with
 \description{
 The randomisation test of a two-arm experiment that was completely
 randomised, paired or randomised in blocks, with the interval for a
-constant effect that the test gives when inverted. \code{\link[=blkprm]{blkprm()}} gives the
-test within blocks alone, drawing with its own generator and with the
-two-sided p-value of \eqn{|T^*| \ge |T|}; prefer \code{rndtst()} for the
-interval, the rank statistic, or a two-sided p-value that agrees with
-the interval (twice the smaller one-sided one), and \code{\link[=blkprm]{blkprm()}} for the
-plain difference in means over all units of a blocked design.
+constant effect that the test gives when inverted. \code{\link[=blkprm]{blkprm()}} runs the
+same test on a data frame: with every assignment enumerated, its
+\code{stat = "strat"} and \code{"rank"} with \code{ci = TRUE} give the statistic and
+interval of \code{stat = "diff"} and \code{"rank"} here, and twice the smaller of
+its \code{pone} is the two-sided \code{p} here; its own \code{p} counts
+\eqn{|T^*| \ge |T|}, and it draws assignments with another generator.
 }
 \details{
 The test of Fisher (1935) and Pitman (1937) for an experiment that

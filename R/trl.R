@@ -6,12 +6,12 @@
 #'
 #' The randomisation test of a two-arm experiment that was completely
 #' randomised, paired or randomised in blocks, with the interval for a
-#' constant effect that the test gives when inverted. [blkprm()] gives the
-#' test within blocks alone, drawing with its own generator and with the
-#' two-sided p-value of \eqn{|T^*| \ge |T|}; prefer `rndtst()` for the
-#' interval, the rank statistic, or a two-sided p-value that agrees with
-#' the interval (twice the smaller one-sided one), and [blkprm()] for the
-#' plain difference in means over all units of a blocked design.
+#' constant effect that the test gives when inverted. [blkprm()] runs the
+#' same test on a data frame: with every assignment enumerated, its
+#' `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic and
+#' interval of `stat = "diff"` and `"rank"` here, and twice the smaller of
+#' its `pone` is the two-sided `p` here; its own `p` counts
+#' \eqn{|T^*| \ge |T|}, and it draws assignments with another generator.
 #'
 #' The test of Fisher (1935) and Pitman (1937) for an experiment that
 #' assigned a treatment at random: the statistic is recomputed for every
@@ -550,13 +550,12 @@ blndix <- function(x, level = 0.95) {
 #' covariates in closed form: Lin's regression with treatment-by-covariate
 #' interactions and HC2 standard errors, with the unadjusted difference in
 #' means beside it, and for a 0/1 outcome the risk difference by
-#' standardisation. [rcttml()] estimates the same effect by targeted
-#' maximum likelihood (an iterative fit, with the standard error of its
-#' influence curve), and [cbatt()] with `est = "gcomp"` gives Lin's point
-#' estimate with a bootstrap standard error: prefer `rctanc()` for the
-#' analysis that regulators describe (FDA 2023) with a standard error
-#' that needs no draws, [rcttml()] when the outcome model may be far from
-#' linear or the chance of treatment is to be estimated.
+#' standardisation. [rcttml()] with `inter = TRUE, se = "hc2"` gives the
+#' same Lin estimate and HC2 error in its `gcomp` row, beside the targeted
+#' maximum likelihood estimate; `rctanc()` gives it in closed form without
+#' fitting that estimate, as the regulators' guidance describes (FDA
+#' 2023), and [cbatt()] with `est = "gcomp"` gives Lin's point estimate
+#' with a bootstrap standard error.
 #'
 #' Lin (2013) answers Freedman's (2008) critique of regression adjustment
 #' in experiments: with \eqn{x} centred at its mean over all participants,

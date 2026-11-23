@@ -47,13 +47,12 @@ of a 0/1 treatment, from propensity scores (or weights) the user
 supplies, by the two weighting estimators at once: Horvitz-Thompson,
 each weighted sum divided by the number of units, and Hajek, each
 divided by the sum of its weights, with standard errors from the
-influence function. \code{\link[=cbatt]{cbatt()}} (\code{est = "ipw"}) gives the Hajek estimate
-only, fits the scores itself from covariates when \code{ps} is not given and
-gives a bootstrap standard error; prefer this function when the scores
-come from elsewhere (a model fitted once, a design), when the two
-estimators are to be compared, or when a closed-form standard error is
-wanted, and \code{\link[=cbatt]{cbatt()}} when the scores are to be estimated with the
-effect.
+influence function. \code{\link[=cbatt]{cbatt()}} (\code{est = "ipw"}) gives either estimate on
+its own, with the same numbers from the same \code{ps}: Hajek by default,
+Horvitz-Thompson with \code{norm = FALSE}, and this standard error with
+\code{se = "if"} (a bootstrap one by default); it also fits the scores from
+covariates when \code{ps} is not given. This function gives both estimates
+and the two arm means side by side from given scores.
 }
 \details{
 With \eqn{n} units, the treatment \eqn{d_i}, the outcome \eqn{y_i} and

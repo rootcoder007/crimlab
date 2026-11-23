@@ -29,13 +29,12 @@ The average effect of a two-arm randomised trial adjusted for baseline
 covariates in closed form: Lin's regression with treatment-by-covariate
 interactions and HC2 standard errors, with the unadjusted difference in
 means beside it, and for a 0/1 outcome the risk difference by
-standardisation. \code{\link[=rcttml]{rcttml()}} estimates the same effect by targeted
-maximum likelihood (an iterative fit, with the standard error of its
-influence curve), and \code{\link[=cbatt]{cbatt()}} with \code{est = "gcomp"} gives Lin's point
-estimate with a bootstrap standard error: prefer \code{rctanc()} for the
-analysis that regulators describe (FDA 2023) with a standard error
-that needs no draws, \code{\link[=rcttml]{rcttml()}} when the outcome model may be far from
-linear or the chance of treatment is to be estimated.
+standardisation. \code{\link[=rcttml]{rcttml()}} with \verb{inter = TRUE, se = "hc2"} gives the
+same Lin estimate and HC2 error in its \code{gcomp} row, beside the targeted
+maximum likelihood estimate; \code{rctanc()} gives it in closed form without
+fitting that estimate, as the regulators' guidance describes (FDA
+2023), and \code{\link[=cbatt]{cbatt()}} with \code{est = "gcomp"} gives Lin's point estimate
+with a bootstrap standard error.
 }
 \details{
 Lin (2013) answers Freedman's (2008) critique of regression adjustment

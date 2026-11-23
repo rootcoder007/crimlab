@@ -332,13 +332,12 @@ mnarsn <- function(
 #' supplies, by the two weighting estimators at once: Horvitz-Thompson,
 #' each weighted sum divided by the number of units, and Hajek, each
 #' divided by the sum of its weights, with standard errors from the
-#' influence function. [cbatt()] (`est = "ipw"`) gives the Hajek estimate
-#' only, fits the scores itself from covariates when `ps` is not given and
-#' gives a bootstrap standard error; prefer this function when the scores
-#' come from elsewhere (a model fitted once, a design), when the two
-#' estimators are to be compared, or when a closed-form standard error is
-#' wanted, and [cbatt()] when the scores are to be estimated with the
-#' effect.
+#' influence function. [cbatt()] (`est = "ipw"`) gives either estimate on
+#' its own, with the same numbers from the same `ps`: Hajek by default,
+#' Horvitz-Thompson with `norm = FALSE`, and this standard error with
+#' `se = "if"` (a bootstrap one by default); it also fits the scores from
+#' covariates when `ps` is not given. This function gives both estimates
+#' and the two arm means side by side from given scores.
 #'
 #' With \eqn{n} units, the treatment \eqn{d_i}, the outcome \eqn{y_i} and
 #' the score \eqn{e_i} kept within `trim` of 0 and 1, the weights are
@@ -474,11 +473,13 @@ hjkipw <- function(
 #' Robins 2005; Glynn and Quinn 2010). The scores and the predictions are
 #' the user's, or are fitted here on the whole sample from covariates
 #' `x`. [dmlx()] (`model = "aipw"`) computes the same score from
-#' nuisances learned out of fold (cross-fitting) by flexible learners;
-#' prefer [dmlx()] when the nuisances are learned by machine learning or
-#' with many covariates, where fitting and evaluating on the same units
-#' biases the estimate, and this function for parametric nuisances (a
-#' logistic and a linear model) or predictions that come from elsewhere.
+#' nuisances learned out of fold (cross-fitting) by flexible learners, and
+#' with the predictions given (`pred`, `fold = NULL`, `arm = TRUE`) the
+#' same estimates and standard errors as here; this function also fits
+#' the parametric nuisances (a logistic and a linear model) itself.
+#' Prefer cross-fitting when the nuisances are learned by machine learning
+#' or with many covariates, where fitting and evaluating on the same units
+#' biases the estimate.
 #'
 #' With \eqn{w_i} the weights of [cipw()] (the score kept within `trim`
 #' of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
@@ -581,8 +582,8 @@ aipwx <- function(
     .esvec(m1, "m1", y, fn)
   m0 <- if (need[[3L]]) .esfit(xm, y, d == 0, fam, fn) else
     .esvec(m0, "m0", y, fn)
-  # the score of dmlx(model = "aipw") (src/dml.cpp, score()): to call
-  # once dmlx() takes `pred` without `fold`
+  # the score of dmlx(model = "aipw") (src/dml.cpp, score()), which gives
+  # the same numbers with `pred`, `fold = NULL` and `arm = TRUE`
   w <- cipw(d, ps, trim, 1 - trim)
   p1 <- m1 + d * w * (y - m1)
   p0 <- m0 + (1 - d) * w * (y - m0)
@@ -605,12 +606,11 @@ aipwx <- function(
 #' several treated units), within an optional caliper, and the effect on
 #' the treated is estimated with the standard error of Abadie and Imbens
 #' (2006), which accounts for the controls used more than once. [cbatt()]
-#' (`est = "psm"`) matches greedily without replacement on the score
-#' itself, and its standard error is that of independent matched sets;
-#' prefer this function when controls are few against the treated (each
-#' treated unit then gets its nearest controls whatever the order), and
-#' [cbatt()] when a control should stand for one treated unit only. Check
-#' the balance of the matched sample with [smdbal()] and the weights `w`.
+#' (`est = "psm"`) matches greedily without replacement on the score by
+#' default; with `tgt = "att", repl = TRUE, calsc = "logit"` (and the same
+#' `k`) it gives this estimate and standard error, without the `pairs`
+#' table and the weights returned here. Check the balance of the matched
+#' sample with [smdbal()] and the weights `w`.
 #'
 #' With \eqn{l_i} the logit of the score, the distance of a treated unit
 #' \eqn{i} from a control \eqn{j} is \eqn{|l_i - l_j|}; \eqn{i} takes the
