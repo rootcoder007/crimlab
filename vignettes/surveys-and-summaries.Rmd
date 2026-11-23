@@ -162,16 +162,16 @@ ncvjn(inc, per, hh, unit = "person")
 try(ncvjn(inc, unit = "person"))
 ```
 
-## Victimisation rates from the NCVS, the way BJS computes them
+## Victimisation rates and totals from the NCVS, the way BJS computes them
 
-`ncvrt()`: The rate of a type of crime per 1,000 persons aged 12 or older (personal crimes) or per 1,000 households (property crimes), by collection year and by a characteristic of the victim, with standard errors that respect the survey's design (Bureau of Justice Statistics 2017).
+`ncvrt()`: The rate of a type of crime per 1,000 persons aged 12 or older (personal crimes) or per 1,000 households (property crimes), or the number of victimisations, by collection year (or pooled years) and by a characteristic of the victim, with standard errors that respect the survey's design, intervals and the reliability flag of the Bureau of Justice Statistics (BJS).
 
 ```{r ncvrt}
 set.seed(3)
 np <- 400
 pop <- data.frame(
   IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
-  seq_len(np)), YEARQ = rep(c(2021.1, 2022.1), each = np / 2),
+  seq_len(np)), YEARQ = rep(c(2009.1, 2010.1), each = np / 2),
   WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:10, length.out = np),
   V2118 = rep(1:2, each = 10, length.out = np),
   V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
@@ -182,9 +182,109 @@ inc <- data.frame(
   WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
   V4019 = NA, V4529 = sample(c(1:23, 31:59), 60, TRUE), V4022 = 3
 )
+# the rate per 1,000 with the log interval, which stays above 0
 ncvrt(inc, pop, "violent")
-ncvrt(inc, pop, "violent", by = "V3018", year = 2022)
+ncvrt(inc, pop, "violent", by = "V3018", year = 2010)
+# the two years pooled, the number of victimisations by replication
+ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
 try(ncvrt(inc, pop, "burglary"))
+```
+
+## Percentages of NCVS victimisations with a characteristic
+
+`ncvpc()`: The percentage of the victimisations of a type of crime that have a characteristic (reported to the police, committed with a weapon), by collection year (or pooled years) and by a characteristic of the victim, with its Taylor or replication standard error, the logit interval and the reliability flag of the Bureau of Justice Statistics.
+
+```{r ncvpc}
+set.seed(3)
+np <- 400
+pop <- data.frame(
+  IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+  seq_len(np)), YEARQ = 2010.1, WGTPERCY = runif(np, 800, 1600),
+  V2117 = rep(1:10, length.out = np),
+  V2118 = rep(1:2, each = 10, length.out = np),
+  V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
+)
+v <- sample(np, 80)
+inc <- data.frame(
+  IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = 2010.1,
+  WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+  V4019 = NA, V4529 = sample(1:20, 80, TRUE), V4022 = 3,
+  V4399 = sample(c("(1) Yes", "(2) No"), 80, TRUE)
+)
+# the percentage of violent victimisations reported to the police
+ncvpc(inc, pop, "V4399", 1)
+ncvpc(inc, pop, "V4399", 1, by = "V3018")
+```
+
+## Test of the difference between two NCVS estimates
+
+`ncvdf()`: Whether two victimisation rates or totals of the National Crime Victimization Survey differ: two years, two poolings of years, or two groups of victims in the same years, with the covariance of the two estimates taken from the design.
+
+```{r ncvdf}
+set.seed(3)
+np <- 600
+pop <- data.frame(
+  IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+  seq_len(np)), YEARQ = rep(c(2004.1, 2005.1, 2011.1), each = np / 3),
+  WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:10, length.out = np),
+  V2118 = rep(1:2, each = 10, length.out = np),
+  V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
+)
+v <- sample(np, 90)
+inc <- data.frame(
+  IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
+  WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+  V4019 = NA, V4529 = sample(1:20, 90, TRUE), V4022 = 3
+)
+# 2004 and 2005 share their first-stage units; 2011 is independent
+ncvdf(inc, pop, 2004, 2005)
+ncvdf(inc, pop, c(2004, 2005), 2011, est = "total")
+ncvdf(inc, pop, 2011, 2011, by = "V3018",
+      grp = c("(1) Male", "(2) Female"))
+```
+
+## NCVS standard errors from generalised variance functions
+
+`ncvgvf()`: The standard error, interval and relative standard error of a published victimisation total, percentage or rate of the National Crime Victimization Survey from the parameters of its generalised variance functions (GVFs), single-year or pooled, and the GVF test of the difference between two estimates. It works on summary numbers: no microdata.
+
+```{r ncvgvf}
+# violent victimisations in 2012, the overall personal-crime parameters
+ncvgvf(6842593, a = -0.00025343, b = 6439, c = 3.704)
+# 2011 against 2012, two consecutive years: rho = 0.11
+ncvgvf(c(5812523, 6842593), a = c(-0.00060211, -0.00025343),
+       b = c(2439, 6439), c = c(9.511, 3.704), test = TRUE, rho = 0.11)
+# household burglaries of 2010 to 2012, pooled
+ncvgvf(10554559, a = list(c(-0.00020353, -0.00028723, -0.00020722)),
+       b = list(c(2450, 4182, 2345)), c = list(c(2.035, 2.809, 2.116)),
+       rhoy = 0.14)
+# the rate of simple assault in 2012 per 1,000 persons
+ncvgvf(18.2, 261996322, b = 6439, c = 3.704, est = "rate")
+```
+
+## Plots of NCVS estimates: trends and comparisons of methods
+
+`ncvplt()`: Two plots of the results of `ncvrt()`, `ncvpc()`, `ncvgvf()` and `ncvdf()`: the estimates over the years with their intervals, the figure of BJS's bulletins, and the comparison of two methods' relative standard errors or p-values against the line of equality, the figure of the evaluation of direct variance estimation.
+
+```{r ncvplt}
+set.seed(3)
+np <- 600
+pop <- data.frame(
+  IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+  seq_len(np)), YEARQ = rep(2009:2011 + 0.1, each = np / 3),
+  WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:10, length.out = np),
+  V2118 = rep(1:2, each = 10, length.out = np),
+  V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
+)
+v <- sample(np, 90)
+inc <- data.frame(
+  IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
+  WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+  V4019 = NA, V4529 = sample(1:20, 90, TRUE), V4022 = 3
+)
+r <- ncvrt(inc, pop, by = "V3018")
+ncvplt(r)
+# Taylor against replication, as in exhibit 2.3A
+ncvplt(r, ncvrt(inc, pop, by = "V3018", var = "brr"), type = "cmp")
 ```
 
 # Summary statistics

@@ -174,7 +174,7 @@ spsamp(s, 5, seed = 1)
 
 ## Bayes outbreak detection
 
-`bayout()`: The Bayes detector of `surveillance::algo.bayes()` (Riebler 2004; Hoehle 2007) for a series of counts: at each time `t` the reference counts are the `w` before it (`acty = TRUE`) and, in each of the `b` years before, the 2 w + 1 counts around the same time of year (`freq` counts per year); missing counts are left out. With s their sum and n their number, the posterior predictive distribution of the count x_t under a Poisson model with a flat (Jeffreys) prior is
+`bayout()`: The Bayes detector of `surveillance::algo.bayes()` (Riebler 2004; Hoehle 2007) for a series of counts: at each time `t` the reference counts are the `w` before it (`acty = TRUE`) and, in each of the `b` years before, the 2 w + 1 counts around the same time of year (`freq` counts per year); missing counts are left out.
 
 ```{r bayout}
 bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)
@@ -209,7 +209,7 @@ lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
 
 ## The BYM2 area structure
 
-`bym2sc()`: The scaled structure of the BYM2 model of Riebler et al. (2016), the reparametrised model of Besag, York and Mollie (1991): the generalised inverse G of the Laplacian Q = D - W of the neighbour weights (from its eigenvalues above `tol` times the largest), the scaling factor s = exp(mean(log diag(G))), the geometric mean of the diagonal of G, so that the structured effect has a generalised variance of 1, and the covariance of the area effects
+`bym2sc()`: The BYM2 area structure
 
 ```{r bym2sc}
 w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))
