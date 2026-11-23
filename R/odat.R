@@ -237,7 +237,7 @@ odls <- function(
 }
 
 #' The SHA-256 of a file, in lower-case hex.
-#' ponytail: the whole file is read at once, so up to 2^31 - 1 bytes; hash
+#' note: the whole file is read at once, so up to 2^31 - 1 bytes; hash
 #' in chunks if a table's gzip file ever outgrows that.
 #' @noRd
 .odhash <- function(path, fn) {

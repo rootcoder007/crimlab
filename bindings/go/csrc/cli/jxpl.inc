@@ -4,7 +4,7 @@
 // Outside R the function is the learners named by f, fitted to x and y by
 // suplrn() with the settings of lctl, and called once on all the rows a
 // method asks for.
-// ponytail: the rows reach suplrn() as JSON values, some 100 bytes a
+// note: the rows reach suplrn() as JSON values, some 100 bytes a
 // cell; a design near the 2^26 values allowed needs gigabytes, call
 // clab_stack() on the doubles if that size matters.
 

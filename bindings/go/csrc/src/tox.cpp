@@ -108,7 +108,7 @@ int clab_mtxrel(const double *base, const int *dil, int n, double days, double s
     rel[i] = base[i] * sp * (dil[i] ? dp : 1.0);
     ord[i] = i;
   }
-  // ponytail: insertion sort, stable; a body has ten specimen matrices
+  // note: insertion sort, stable; a body has ten specimen matrices
   for (int i = 1; i < n; ++i) {
     const int k = ord[i];
     int j = i;

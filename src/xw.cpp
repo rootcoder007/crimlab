@@ -25,7 +25,7 @@ int clab_bndxw(const double *x, const int *u, int n, const int *from, const int 
     bw[s] = -1;
   }
   for (int t = 0; t < nt; ++t) out[t] = 0;
-  // ponytail: the sources' totals in out's place would save ns doubles;
+  // note: the sources' totals in out's place would save ns doubles;
   // wsum doubles as the scratch until the links are read
   for (int i = 0; i < n; ++i) {
     if (u[i] >= 0) wsum[u[i]] += x[i];

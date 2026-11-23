@@ -528,7 +528,7 @@ void line(const string &s, size_t i, size_t *a, size_t *b) {
 
 // A line that looks like a heading: one to eight words, the first
 // starting with a capital, no digit, not ending in a stop or a comma.
-// ponytail: a heuristic; a section of a layout it misjudges is cut short
+// note: a heuristic; a section of a layout it misjudges is cut short
 // or runs on, and a schema can avoid sections for such fields.
 bool heading(const string &l) {
   if (l.empty()) return false;

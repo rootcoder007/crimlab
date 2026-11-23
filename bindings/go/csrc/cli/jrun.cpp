@@ -391,7 +391,7 @@ bool lgl(Ctx &c, const Val &o, const char *nm, std::int64_t n, std::vector<int> 
 // The group names: those of the first argument given as an object. Every
 // other argument given as an object is put in their order and must name
 // the same groups. Null entries are arguments left out.
-// ponytail: quadratic matching, fine for the group counts these methods see
+// note: quadratic matching, fine for the group counts these methods see
 bool align(Ctx &c, std::vector<std::pair<const char *, Dv *>> as, std::vector<std::string> &g) {
   g.clear();
   const char *gn = nullptr;

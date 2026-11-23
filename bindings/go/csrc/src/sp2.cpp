@@ -314,7 +314,7 @@ int clab_rnnhcl(const double *x, const double *y, int n, const double *bx,
     thr[i] = lam[i] > 0.0 ? f / std::sqrt(lam[i]) : std::numeric_limits<double>::infinity();
   }
   // links: d_ij below the threshold at the mean of the two intensities
-  // ponytail: O(n^2) pair scan; a grid needs a bound on the largest threshold
+  // note: O(n^2) pair scan; a grid needs a bound on the largest threshold
   int *deg = iwork, *ord = iwork + n, *asg = iwork + 2 * n, *mem = iwork + 3 * n;
   for (int i = 0; i < n; ++i) deg[i] = 0;
   auto linked = [&](int i, int j) {

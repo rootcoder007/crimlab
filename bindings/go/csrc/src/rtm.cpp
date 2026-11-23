@@ -24,7 +24,7 @@ int clab_crchyp(const double *x, const double *y, int n, const double *hx, const
                 int nh, double *st, int *pair, int *mar) CLAB_TRY {
   if (n < 2 || nh < 0) return CLAB_EARG;
   if (!fin(x, n) || !fin(y, n) || !fin(hx, nh) || !fin(hy, nh)) return CLAB_EDOM;
-  // ponytail: O(n^2) pairs; a series has tens of sites, not thousands
+  // note: O(n^2) pairs; a series has tens of sites, not thousands
   double best = -1.0;
   int bi = 0, bj = 1;
   for (int i = 0; i < n; ++i) {
