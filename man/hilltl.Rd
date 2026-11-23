@@ -29,16 +29,37 @@ tail values and an estimate inside the search interval \verb{[1.0001, 25]})
 and \code{method}.
 }
 \description{
-The exponent \code{alpha} of a power-law tail, \code{P(X = k)} proportional to
-\code{k^-alpha} above a threshold \code{xmin}, as when a few people account for
-most repeat placements or most steps of an offender's path are short and
-a few very long (Clauset, Shalizi and Newman 2009). For counts the
+The exponent \code{alpha} of a power-law tail, \eqn{P(X = k)} proportional
+to \eqn{k^{-\alpha}}{k^-alpha} above a threshold \code{xmin}, as when a few
+people account for most repeat placements or most steps of an
+offender's path are short and a few very long (Clauset, Shalizi and
+Newman 2009). For counts the
 maximum likelihood estimate of the discrete law is the default, its
-normalising constant the Hurwitz zeta function \code{zeta(alpha, xmin)};
-\code{approx = TRUE} gives the closed form with \code{xmin - 1/2}, and \code{discrete = FALSE} the continuous Hill estimator \verb{1 + n / sum log(x / xmin)} for
-measurements such as distances. \code{ks} is the Kolmogorov-Smirnov distance
-between the tail and the fitted law: an exponent is only as good as that
-fit. The values at or below 0 are left out.
+normalising constant the Hurwitz zeta function
+\eqn{\zeta(\alpha, x_{min})}{zeta(alpha, xmin)}; \code{approx = TRUE} gives
+the closed form with \eqn{x_{min} - 1/2}{xmin - 1/2}, and \code{discrete = FALSE} the continuous Hill estimator for measurements such as
+distances. \code{ks} is the Kolmogorov-Smirnov distance between the tail and
+the fitted law: an exponent is only as good as that fit. The values at
+or below 0 are left out.
+}
+\details{
+With \eqn{x_1, \dots, x_n}{x_1, ..., x_n} the values at or above
+\eqn{x_{min}}{xmin}: for counts \eqn{\hat\alpha}{alpha} maximises
+\deqn{\ell(\alpha) = -n \log \zeta(\alpha, x_{min}) - \alpha \sum_i
+  \log x_i}{l(alpha) = -n log zeta(alpha, xmin) - alpha sum log x}
+on \eqn{[1.0001, 25]}, \eqn{\zeta(\alpha, x_{min}) = \sum_{k \ge 0} (k
++ x_{min})^{-\alpha}}{zeta(alpha, xmin) = sum_k (k + xmin)^-alpha},
+with standard error \eqn{1 / \sqrt{-\ell''(\hat\alpha)}}{1 /
+sqrt(-l''(alpha))}, the second derivative taken by a central
+difference of step \eqn{10^{-4}}{1e-4}. \code{approx = TRUE} gives
+\eqn{\hat\alpha = 1 + n / \sum_i \log(x_i / (x_{min} - 1/2))}{alpha = 1
++ n / sum log(x / (xmin - 1/2))} and \code{discrete = FALSE}
+\eqn{\hat\alpha = 1 + n / \sum_i \log(x_i / x_{min})}{alpha = 1 + n /
+sum log(x / xmin)} (Hill 1975), each with standard error
+\eqn{(\hat\alpha - 1) / \sqrt n}{(alpha - 1) / sqrt(n)}. \code{ks} is
+\eqn{\max_x |S(x) - P(x)|}{max |S(x) - P(x)|} over the tail values,
+\eqn{S} the empirical and \eqn{P} the fitted distribution function of
+the tail (Clauset, Shalizi and Newman 2009, section 3).
 }
 \examples{
 set.seed(4)
