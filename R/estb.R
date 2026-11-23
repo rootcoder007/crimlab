@@ -771,11 +771,27 @@ splfit <- function(
 #' who made both decisions (decision makers nested in strata, or a decision
 #' constant within each stratum).
 #'
+#' Leniency groups (`q`; Kleinberg et al. 2018, section IV.B): in each
+#' stratum the judges are ordered by their rate of `d = 1`, largest first
+#' (equal rates by the judge's label in byte order), and the judge in
+#' position \eqn{p} of \eqn{J} gets group \eqn{\lceil q p / J \rceil}{
+#' ceiling(q p / J)}: quantiles of judges, not of cases. A stratum with
+#' fewer than `q` judges gets no groups (`NA`). This is the rule
+#' [cntrct()], [rernkr()], [jdgbal()] and [jdgdm()] apply when they are
+#' not given `len`, with one weight per case, so `len` here can be passed
+#' to them. `loo` is the leave-one-out leniency of each case, the rate of
+#' its judge in its stratum over the judge's other cases there,
+#' \eqn{(D_{jc} - d_i) / (n_{jc} - 1)}{(D_jc - d_i) / (n_jc - 1)} (`NA` for
+#' a judge with one case in the stratum), the instrument of the
+#' judge-leniency designs (see [jdgiv()]).
+#'
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned at random (court by month, say): labels.
 #' @param grp `NULL`, or the group of each defendant: labels, two groups.
 #' @param nperm The permutations of the test: one whole number from 0 (no
 #'   permutation test).
+#' @param q `NULL`, or the number of leniency groups of judges within each
+#'   stratum: one whole number from 2 (5 for quintiles).
 #' @inheritParams rndalc
 #' @inheritParams ppmlfe
 #' @inheritParams jmono
@@ -789,7 +805,9 @@ splfit <- function(
 #'   a row per judge (`judge`, `n1`, `n2`, `r1`, `r2`, `gap`, `se`) and
 #'   `gaptest`, one row (`q`, `df`, `p`, `tau2`, `pooled` the weighted
 #'   mean gap), else `NULL` for both; and `seed` (`NULL` without
-#'   permutations).
+#'   permutations). With `q`, also `lgrp`, a data frame with a row per
+#'   stratum and judge (`strata`, `judge`, `n`, `rate`, `len` the group),
+#'   `len`, the group of each case, and `loo`, its leave-one-out leniency.
 #' @references
 #'   Anderson, J. M., Kling, J. R. and Stith, K. (1999). Measuring
 #'   interjudge sentencing disparity: before and after the federal
@@ -839,9 +857,13 @@ jdgdsp <- function(
   grp = NULL,
   nperm = 0,
   seed = NULL,
-  level = 0.95
+  level = 0.95,
+  q = NULL
 ) {
   fn <- "jdgdsp"
+  if (!is.null(q)) {
+    q <- .cknum(q, "q", fn, min = 2, max = 1e6, whole = TRUE)
+  }
   j <- .eblab(judge, "judge", fn)
   n <- length(j[["code"]])
   d <- .ebbin(d, n, fn)
@@ -869,7 +891,7 @@ jdgdsp <- function(
   pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
   jt <- .ebjtab(j[["lev"]], m, level)
   gp <- if (!is.null(g)) .ebgap(j, g, d)
-  list(
+  out <- list(
     judges = jt[["tab"]],
     test = data.frame(q = st[["q"]], df = st[["df"]], p = st[["p"]],
                       pperm = pp, nperm = nperm),
@@ -877,6 +899,33 @@ jdgdsp <- function(
     gap = gp[["tab"]],
     gaptest = gp[["test"]],
     seed = if (nperm > 0) seed
+  )
+  if (!is.null(q)) {
+    out <- c(out, .ebleni(j, s, d, q))
+  }
+  out
+}
+
+#' The leniency groups of jdgdsp(q = ): .j2len() (the rule of cntrct(),
+#' rernkr(), jdgbal() and jdgdm()) with one weight per case and cells of
+#' q decision makers at least; the table by stratum and judge, the group
+#' of each case and its judge's release rate in its stratum without it.
+#' @noRd
+.ebleni <- function(j, s, d, q) {
+  n <- length(d)
+  l <- .j2len(j[["code"]], d, s[["code"]], rep(1, n), q, q)
+  k <- (s[["code"]] - 1L) * length(j[["lev"]]) + j[["code"]]
+  u <- sort(unique(k))
+  m <- match(k, u)
+  nn <- tabulate(m, length(u))
+  rr <- rowsum(as.double(d), m, reorder = TRUE)[, 1L]
+  f <- match(seq_along(u), m)
+  list(
+    lgrp = data.frame(strata = s[["lev"]][s[["code"]][f]],
+                      judge = j[["lev"]][j[["code"]][f]], n = nn,
+                      rate = rr / nn, len = l[["g"]][f]),
+    len = l[["g"]],
+    loo = ifelse(nn[m] > 1, (rr[m] - d) / (nn[m] - 1), NA_real_)
   )
 }
 

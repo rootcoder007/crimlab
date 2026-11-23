@@ -296,6 +296,43 @@ test_that("kalfl() refuses to estimate the variances of a constant series", {
                "`y` must not be constant when `var` is estimated")
 })
 
+test_that("jdgdsp(q = ) gives the leniency groups of cntrct()", {
+  set.seed(9)
+  n <- 300
+  jd <- sample(paste0("j", 1:12), n, TRUE)
+  ct <- ifelse(jd %in% paste0("j", 1:6), "c1", "c2")
+  rt <- c(j1 = 0.9, j2 = 0.8, j3 = 0.7, j4 = 0.6, j5 = 0.5, j6 = 0.4,
+          j7 = 0.85, j8 = 0.75, j9 = 0.65, j10 = 0.55, j11 = 0.45,
+          j12 = 0.35)
+  d <- rbinom(n, 1, rt[jd])
+  r <- jdgdsp(jd, d, strata = ct, q = 3)
+  # by hand: in each cell the six judges by their rate, two per group
+  for (cc in c("c1", "c2")) {
+    i <- ct == cc
+    rr <- tapply(d[i], jd[i], mean)
+    o <- names(rr)[order(-rr, names(rr), method = "radix")]
+    e <- stats::setNames(ceiling(3 * seq_along(o) / 6 - 1e-9), o)
+    g <- r$lgrp[r$lgrp$strata == cc, ]
+    expect_equal(g$len, unname(e[g$judge]))
+    expect_equal(g$rate, as.vector(rr[g$judge]), tolerance = 1e-15)
+    expect_equal(r$len[i], unname(e[jd[i]]))
+  }
+  # leave one out by hand
+  k <- which(jd == "j1")[1:3]
+  a <- which(jd == "j1" & ct == "c1")
+  expect_equal(r$loo[k], (sum(d[a]) - d[k]) / (length(a) - 1),
+               tolerance = 1e-15)
+  # the same groups as the shared rule of cntrct() and the other three
+  h <- crimlab:::.j2len(match(jd, sort(unique(jd), method = "radix")), d,
+                        match(ct, c("c1", "c2")), rep(1, n), 3, 3)
+  expect_identical(as.integer(r$len), h$g)
+  # a cell with fewer than q judges: no groups
+  z <- jdgdsp(jd, d, strata = ct, q = 7)
+  expect_true(all(is.na(z$len)))
+  expect_null(jdgdsp(jd, d, strata = ct)$len)
+  expect_error(jdgdsp(jd, d, q = 1), "`q`")
+})
+
 test_that("kalfl() refuses a series whose squares under- or overflow", {
   y <- c(1, 2, 4, 3)
   msg <- "`y` must have its largest absolute value between 1e-60 and 1e60"

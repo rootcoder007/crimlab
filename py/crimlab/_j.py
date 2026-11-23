@@ -9150,7 +9150,7 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
 
 
 def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any = 0,
-           seed: Any = None, level: Any = 0.95) -> Any:
+           seed: Any = None, level: Any = 0.95, q: Any = None) -> Any:
     """Disparity between decision-makers assigned cases as if at random.
 
     The arguments and the result are those of R's ``jdgdsp()``: see its help
@@ -9163,7 +9163,7 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
     (0.555556, [1.0])
     """
     return jcall("jdgdsp", judge=judge, d=d, strata=strata, grp=grp, nperm=nperm, seed=seed,
-                 level=level)
+                 level=level, q=q)
 
 
 def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "two.sided",
