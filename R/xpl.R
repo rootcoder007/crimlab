@@ -8,6 +8,16 @@
 #' model reliance). Each column is shuffled `nrep` times and the mean and
 #' the standard deviation of the increases are reported.
 #'
+#' With \eqn{\ell(e) = e^2} (`"se"`) or \eqn{|e|} (`"ae"`), the loss of
+#' predictions \eqn{\hat f} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
+#' f_i)}{L = mean of l(y_i - f_i)}. With \eqn{L_0} the loss at `x` and
+#' \eqn{L_{jr}} after shuffle \eqn{r} of column \eqn{j}, each repetition
+#' gives \eqn{L_{jr} - L_0} (or \eqn{L_{jr} / L_0} with `ratio`), and
+#' `imp` and `sd` are their mean and standard deviation (divisor
+#' \eqn{nrep - 1}) over the \eqn{nrep} shuffles. A large value means the
+#' tool leans on the input; it does not mean the input causes the outcome,
+#' and two correlated inputs can each look unimportant.
+#'
 #' `f` is the prediction function: an R function that takes a numeric
 #' matrix with the columns of `x` and returns one prediction per row, or
 #' the names of learners of the package, fitted to `x` and `y` by
@@ -53,6 +63,7 @@
 #'   but many are useful: learning a variable's importance by studying an
 #'   entire class of prediction models simultaneously. *Journal of Machine
 #'   Learning Research*, 20(177), 1-81.
+#'   <https://jmlr.org/papers/v20/18-760.html>
 #' @seealso [xppdp()], [xpale()], [xpcp()] and [xpshap()] for the shape of
 #'   an input's effect; [fair()] and [calaud()] for the audit of a risk
 #'   tool's scores.
@@ -116,7 +127,9 @@ print.xpimp <- function(x, ...) {
 #' `g` in every row. It is
 #' the effect of the input averaged over the data, as a risk tool's user
 #' would read it; where the input is correlated with the others it averages
-#' over combinations the data never hold, which [xpale()] avoids.
+#' over combinations the data never hold, which [xpale()] avoids:
+#' \deqn{pd(g) = \frac{1}{n} \sum_{i=1}^n \hat f(x_{i,-v}, x_v = g).}{pd(g)
+#'   = mean over i of f(x_i with column v set to g).}
 #'
 #' The grid is `grid` values of the column, evenly spaced from its minimum
 #' to its maximum (`gtype = "even"`) or at its quantiles
@@ -198,7 +211,7 @@ print.xppdp <- function(x, ...) {
 #'   \doi{10.1080/10618600.2014.907095}
 #'
 #'   Biecek, P. and Burzykowski, T. (2021). *Explanatory Model Analysis*.
-#'   Chapman and Hall/CRC, New York, ch. 10.
+#'   Chapman and Hall/CRC, New York, ch. 10. \doi{10.1201/9780429027192}
 #' @examples
 #' set.seed(3)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
@@ -255,6 +268,17 @@ print.xpcp <- function(x, ...) {
 #' taken as linear within each interval, is 0: the centring of the
 #' authors' 'ALEPlot'. The rows are written and the effects accumulated in
 #' the compiled core; `f` is called once on all the rows.
+#'
+#' With edges \eqn{z_0 < \ldots < z_K}, \eqn{N_k} the rows in interval
+#' \eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)} the prediction at row
+#' \eqn{i} with the input set to \eqn{z},
+#' \deqn{eff_k = \frac{1}{|N_k|} \sum_{i \in N_k} [\hat f(x_i; z_k) -
+#'   \hat f(x_i; z_{k-1})], \quad A_k = \sum_{l \le k} eff_l,}{eff_k =
+#'   mean over i in N_k of (f(x_i; z_k) - f(x_i; z_(k-1))), A_k = sum_(l <=
+#'   k) eff_l,}
+#' \eqn{A_0 = 0}, and `ale` is \eqn{A_k - \frac{1}{n} \sum_l |N_l|
+#' (A_{l-1} + A_l) / 2}{A_k - sum_l |N_l| (A_(l-1) + A_l) / 2 / n}; an
+#' empty interval has \eqn{eff = 0}.
 #'
 #' @inheritParams xppdp
 #' @param nbin The intervals asked for: one whole number from 1 to
@@ -320,7 +344,18 @@ print.xpale <- function(x, ...) {
 #' `j` too taken from `w`. The value is the mean over `nsamp` samples, its
 #' standard error their standard deviation over `sqrt(nsamp)`. Over all the
 #' inputs the values add up, in expectation, to the person's prediction
-#' less the mean prediction over `x`.
+#' less the mean prediction over `x`. In symbols, for sample \eqn{t} with
+#' order \eqn{\pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
+#' person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}
+#' and \eqn{w_t}'s elsewhere, and \eqn{b_2} the same with \eqn{j} from
+#' \eqn{w_t}; then
+#' \deqn{\hat\phi_j = \frac{1}{M} \sum_{t=1}^M [\hat f(b_1) - \hat
+#'   f(b_2)], \quad se_j = s / \sqrt{M},}{phi_j = mean over t of (f(b_1) -
+#'   f(b_2)), se_j = s / sqrt(M),}
+#' \eqn{M} = `nsamp`, \eqn{s} the standard deviation of the \eqn{M}
+#' differences. A value describes the tool's arithmetic for this person,
+#' not a reason in the world: correlated inputs share credit in ways that
+#' depend on the reference data.
 #'
 #' The orders and rows are drawn in the compiled core from `seed`, the same
 #' on every platform; `f` is called once on all the rows.
@@ -344,7 +379,7 @@ print.xpale <- function(x, ...) {
 #'
 #'   Shapley, L. S. (1953). A value for n-person games. In Kuhn, H. W. and
 #'   Tucker, A. W. (eds), *Contributions to the Theory of Games II*,
-#'   307-317. Princeton University Press.
+#'   307-318. Princeton University Press. \doi{10.1515/9781400881970-018}
 #' @examples
 #' set.seed(5)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
