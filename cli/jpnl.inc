@@ -1221,7 +1221,7 @@ inline double ncvcv(double e, double s) { return e == 0 ? NA : 100 * s / std::fa
 
 // The rows of ncvrt() and ncvpc(), column by column.
 struct Nrows {
-  std::vector<double> yr, est, se, lo, hi, cv, rse, vt, sv, nv, n, df;
+  std::vector<double> yr, est, se, lo, hi, cv, rse, vt, sv, nv, n, pn, df;
   std::vector<std::string> pl, g;
   std::vector<int> fl;
   void head(const Nunit &u, const std::string &dom) {
@@ -1485,6 +1485,11 @@ inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
     r.sv.push_back(sv[k]);
     r.nv.push_back(nv);
     r.n.push_back(ncvcell(e, "n", k));
+    long double pn = 0;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+      if (!d.by || g[i] == dom[k]) pn += pw[i];
+    }
+    r.pn.push_back(static_cast<double>(pn));
     r.df.push_back(df);
     r.fl.push_back(std::isnan(rs) || rs > o.cvmax || nv <= 10);
   }
@@ -1523,10 +1528,13 @@ inline bool ncvrt1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
   if (c.has("level")) lv = num1(c["level"], 0.95);
   const double m = rt ? 1000 : 1;
   for (std::size_t k = 0; k < dom.size(); ++k) {
-    long double nv = 0;
+    long double nv = 0, pn = 0;
     for (std::size_t j = 0; j < s.size(); ++j) {
-      if (!d.by || g[j] == dom[k]) nv += d.nv[s[j]];
+      if (d.by && g[j] != dom[k]) continue;
+      nv += d.nv[s[j]];
+      pn += w[j];
     }
+    r.pn.push_back(static_cast<double>(pn));
     const double df = ncvcell(e, "df", k), es = m * th[k], ss = m * se[k];
     const double q = clab_qt(0.5 + lv / 2, df, 1);
     double lo = 0, hi = 0;
@@ -1651,12 +1659,13 @@ inline bool ncvpt(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, cons
   std::sort(lev.begin(), lev.end());
   lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
   for (const std::string &l : lev) {
-    long double a = 0, b = 0, nv = 0, cnt = 0;
+    long double a = 0, b = 0, nv = 0, cnt = 0, pn = 0;
     std::vector<std::string> ks;
     for (std::size_t i = 0; i < n; ++i) {
       if (g[i] != l) continue;
       a += num[i];
       b += den[i];
+      pn += w[i];
       nv += d.nv[s[i]];
       cnt += 1;
       if (o.kind == 2 && d.pv[s[i]]) ks.push_back(d.pk[s[i]]);
@@ -1678,6 +1687,7 @@ inline bool ncvpt(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, cons
     r.sv.push_back(NA);
     r.nv.push_back(nvic);
     r.n.push_back(static_cast<double>(cnt));
+    r.pn.push_back(static_cast<double>(pn));
     r.df.push_back(NA);
     r.fl.push_back(nvic <= 10 ? 1 : -1);
   }
@@ -1736,7 +1746,10 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
     f.num("sev", r.sv);
   }
   f.num("nvic", r.nv);
-  if (o.kind != 4) f.num("n", r.n);
+  if (o.kind != 4) {
+    f.num("n", r.n);
+    f.num("N", r.pn);
+  }
   f.num("df", r.df);
   f.lgl("flag", r.fl.data(), r.fl.size());
   out = f.o;

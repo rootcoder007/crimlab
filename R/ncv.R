@@ -475,10 +475,15 @@ ncvjn <- function(
 #'   (or `pool`, the label of the years), `group` (with `by`), `rate` per
 #'   1,000 (or `total` or `incident`), `se`, `lo` and `hi`, `cv` (percent),
 #'   `nvic` (the victimisations in the estimate, with their series), `n`
-#'   (the interviews), `df` and `flag`; for `est = "prev"`, `prev`
-#'   (percent), `se`, `lo`, `hi`, `cv`, `rse`, `vict` and `sev` (the number
-#'   of victims and its standard error), `nvic` (the victims of the
-#'   sample), `n`, `df` and `flag`. Attribute `"unmatched"`, the
+#'   (the interviews), `N` (the estimated population of the domain, the
+#'   sum of the weights of its interviews: persons aged 12 or older, or
+#'   households; for pooled years the sum over the years, to be divided by
+#'   their number for an annual average; the \eqn{\hat N}{N} that
+#'   [ncvgvf()] takes for a rate), `df` and `flag`; for `est = "prev"`,
+#'   `prev` (percent), `se`, `lo`, `hi`, `cv`, `rse`, `vict` and `sev` (the
+#'   number of victims and its standard error), `nvic` (the victims of the
+#'   sample), `n`, `N` (the sum of the prevalence weights), `df` and
+#'   `flag`. Attribute `"unmatched"`, the
 #'   victimisations of the type with no interview of positive weight to
 #'   carry them (left out); attribute `"note"`, when a year lacks the
 #'   design variables, the text of the warning that names it.
@@ -1988,6 +1993,9 @@ ncvplt <- function(
     as.numeric(length(unique(pk[i])))
   }, 0))
   out[["n"]] <- e[["n"]]
+  out[["N"]] <- unname(vapply(dom, function(k) {
+    sum(pw[if (is.null(g)) TRUE else g == k])
+  }, 0))
   out[["df"]] <- e[["df"]]
   out[["flag"]] <- is.na(out[["rse"]]) | out[["rse"]] > o[["cvmax"]] |
     out[["nvic"]] <= 10
@@ -2149,7 +2157,10 @@ ncvplt <- function(
     }, 0, USE.NAMES = FALSE)
   }
   out[["nvic"]] <- nv
-  if (k != "pc") out[["n"]] <- sm(rep(1, length(s)))
+  if (k != "pc") {
+    out[["n"]] <- sm(rep(1, length(s)))
+    out[["N"]] <- sm(w)
+  }
   out[["df"]] <- NA_real_
   out[["flag"]] <- ifelse(nv <= 10, TRUE, NA)
   out
@@ -2213,6 +2224,9 @@ ncvplt <- function(
   out[["cv"]] <- cv
   out[["nvic"]] <- unname(nv)
   out[["n"]] <- e[["n"]]
+  out[["N"]] <- unname(vapply(e[["dom"]], function(k) {
+    sum(w[if (is.null(g)) TRUE else g == k])
+  }, 0))
   out[["df"]] <- e[["df"]]
   out[["flag"]] <- is.na(cv) | cv > o[["cvmax"]] | out[["nvic"]] <= 10
   out
@@ -2775,6 +2789,7 @@ ncvplt <- function(
   } else {
     .ncvrt1(d, s, st, u, o, fn)
   }
+  r[["N"]] <- NULL
   ny <- length(u[["yrs"]])
   if (o[["kind"]] == "total") {
     for (k in c("total", "se", "lo", "hi")) r[[k]] <- r[[k]] / ny
