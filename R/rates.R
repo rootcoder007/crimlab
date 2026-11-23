@@ -68,6 +68,9 @@
 #' `"prop"`; `per` not one positive number; `level` not strictly between 0
 #' and 1.
 #'
+#' Swapping the groups changes the sign of the rate difference:
+#' `proof("grprr")`.
+#'
 #' @param x The events: numbers from 0; or a `clpre` list from [clprep()].
 #' @param n The exposure (person-time, population) of each row for rates,
 #'   or the trials for proportions: positive numbers; `NULL` for one trial
@@ -163,6 +166,9 @@ grprr <- function(
 #' positive weight; `std` negative, all 0, or not matching the strata; and
 #' the errors of [grprr()] for the counts and exposures.
 #'
+#' A directly standardised rate lies between the smallest and the largest
+#' stratum rate: `proof("dastd")`.
+#'
 #' @param strat The stratum of each row: labels.
 #' @param std The standard population (or weights) of each stratum:
 #'   numbers from 0 with a positive sum, named by stratum or in the order of
@@ -245,6 +251,9 @@ dastd <- function(
 #' Errors: `grp` missing; a group with an expected count of 0 (a stratum
 #' rate of 0, or no exposure); `rates` negative or not matching the
 #' strata; and the errors of [grprr()] for the counts and exposures.
+#'
+#' The empirical Bayes ratio is a weighted mean of the observed ratio and the
+#' prior mean: `proof("sirex")`.
 #'
 #' @param rates `NULL` for the stratum rates pooled over all groups, or the
 #'   reference rate of each stratum: numbers from 0, named by stratum or in

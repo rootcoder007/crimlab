@@ -82,6 +82,8 @@ A single fiscal year cannot identify a year term: \code{by = "pool"} with one
 year and \code{yterm = TRUE} is refused; \code{by = "year"} drops the term in each
 year and says so. A sample with no complex person-year, or none without,
 is refused, naming it.
+
+\code{proof("cxvol")} names the machine-checked theorems behind this measure.
 }
 \examples{
 set.seed(4)

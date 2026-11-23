@@ -63,6 +63,10 @@
 #' is the intercept's when the zeros are where the column is 0); and an
 #' estimate whose variance from the Hessian is not a positive number.
 #'
+#' `exp(beta)` is a ratio of rates with the other terms and the cluster held fixed,
+#' and the negative binomial variance exceeds the Poisson one:
+#' `proof("cntmix")`.
+#'
 #' @param y The counts: whole numbers from 0.
 #' @param x The covariates: a data frame (factors and text enter as
 #'   indicators of each level but the first) or a numeric matrix, one row

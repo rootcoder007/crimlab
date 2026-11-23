@@ -74,6 +74,9 @@
 #' count, `expo` not positive; `clus` with one cluster; `gee = TRUE`
 #' without `clus`; `ref` not a group; `level` not between 0 and 1.
 #'
+#' Swapping the groups inverts the rate ratio and its interval:
+#' `proof("cntreg")` (rr_swap, ci_swap).
+#'
 #' @param y The counts: finite numbers from 0, not all 0; or a `clpre` list
 #'   from [clprep()], whose elements fill the arguments by name (arguments
 #'   given here override them).

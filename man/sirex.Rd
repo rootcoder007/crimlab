@@ -71,6 +71,9 @@ about the group's conduct or about anyone in it.
 Errors: \code{grp} missing; a group with an expected count of 0 (a stratum
 rate of 0, or no exposure); \code{rates} negative or not matching the
 strata; and the errors of \code{\link[=grprr]{grprr()}} for the counts and exposures.
+
+The empirical Bayes ratio is a weighted mean of the observed ratio and the
+prior mean: \code{proof("sirex")}.
 }
 \examples{
 d <- data.frame(area = rep(c("N", "S", "E"), each = 2),

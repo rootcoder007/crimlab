@@ -132,6 +132,9 @@ Errors: \code{y} not finite numbers from 0, or all 0; \code{grp} not one label
 per count, or one group only; \code{adj}, \code{expo} or \code{clus} not one value per
 count, \code{expo} not positive; \code{clus} with one cluster; \code{gee = TRUE}
 without \code{clus}; \code{ref} not a group; \code{level} not between 0 and 1.
+
+Swapping the groups inverts the rate ratio and its interval:
+\code{proof("cntreg")} (rr_swap, ci_swap).
 }
 \examples{
 # placements by group in eight institutions over three years

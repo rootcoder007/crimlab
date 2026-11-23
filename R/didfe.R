@@ -88,6 +88,9 @@
 #' constant within units; `calip` below 0; no treated unit with a match;
 #' `level` not between 0 and 1.
 #'
+#' The two-way fixed-effects coefficient of a 2 x 2 design is the difference of
+#' differences, and unit and period effects cancel in it: `proof("didfe")`.
+#'
 #' @param y The outcome: finite numbers, one per row (counts from 0 for
 #'   `fam = "pois"` or `"nb"`).
 #' @param unit The unit of each row: labels.

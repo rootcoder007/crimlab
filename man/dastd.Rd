@@ -68,6 +68,9 @@ difference the variance \eqn{v_g + v_0}. Rates, limits, \code{var} (times
 Errors: a group with two rows for one stratum, or none for a stratum of
 positive weight; \code{std} negative, all 0, or not matching the strata; and
 the errors of \code{\link[=grprr]{grprr()}} for the counts and exposures.
+
+A directly standardised rate lies between the smallest and the largest
+stratum rate: \code{proof("dastd")}.
 }
 \examples{
 d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),
