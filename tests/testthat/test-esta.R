@@ -439,6 +439,11 @@ test_that("nbreg() equals glm.nb() of MASS", {
   expect_equal(cf[["z"]], cf[["est"]] / cf[["se"]])
   expect_true(r[["conv"]])
   expect_identical(r[["n"]], 20L)
+  # the search ends at the maximum in alpha, not a rounding short of it:
+  # the score in log(alpha) at the fit is zero (4.7e-8 when the step was
+  # halved on a fall of the likelihood in its last digits)
+  mu <- exp(.eslin(cbind(x2, x1), cf[["est"]], log(en)))
+  expect_lt(abs(.esnbg(log(r[["alpha"]]), yn, mu)[[1L]]), 1e-10)
   # an intercept only, and a vector as x
   r0 <- nbreg(yn)
   expect_equal(r0[["coef"]][["est"]], 1.53686721959926, tolerance = 1e-10)
