@@ -1186,12 +1186,11 @@ inline double pkc1(double t, const Pkp& p, bool der) {
     double v = 0;
     if (p.iv)
       v = c0 * std::exp(-p.ke * s) * (der ? -p.ke : 1);
-    else if (p.ka == p.ke)
-      v = c0 * p.ke * std::exp(-p.ke * s) * (der ? 1 - p.ke * s : s);
-    else if (der)
-      v = c0 * p.ka / (p.ka - p.ke) * (p.ka * std::exp(-p.ka * s) - p.ke * std::exp(-p.ke * s));
-    else
-      v = c0 * p.ka / (p.ka - p.ke) * (std::exp(-p.ke * s) - std::exp(-p.ka * s));
+    else {
+      // -exp(-ke s) h, h = expm1(-(ka - ke) s) / (ka - ke), as in R
+      const double dk = p.ka - p.ke, h = dk == 0 ? -s : std::expm1(-dk * s) / dk;
+      v = c0 * p.ka * std::exp(-p.ke * s) * (der ? p.ka * h + 1 : -h);
+    }
     out += v;
   }
   return out;
@@ -1199,7 +1198,7 @@ inline double pkc1(double t, const Pkp& p, bool der) {
 inline double pktm1(const Pkp& p) {
   if (p.iv) return 0;
   if (p.ka == p.ke) return 1 / p.ke;
-  return std::log(p.ka / p.ke) / (p.ka - p.ke);
+  return std::log1p((p.ka - p.ke) / p.ke) / (p.ka - p.ke);
 }
 
 bool pkconc(Ctx& c, Val& out) {
