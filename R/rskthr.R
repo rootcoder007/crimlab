@@ -104,11 +104,13 @@
   }
   g <- .rkgrp(grp, fn, n)
   if (!is.null(y) && crit != "use") {
-    v <- if (crit == "fpr") 0L else 1L
-    hit <- tapply(y == v, g, any)
-    if (!all(hit)) {
-      .ckstop(fn, "group %s has no case with y = %d: its %s is undefined",
-              levels(g)[!hit][1L], v, crit)
+    vs <- switch(crit, fpr = 0L, tpr = , opp = 1L, 0:1)
+    for (v in vs) {
+      hit <- tapply(y == v, g, any)
+      if (!all(hit)) {
+        .ckstop(fn, "group %s has no case with y = %d: its %s is undefined",
+                levels(g)[!hit][1L], v, if (v == 0L) "fpr" else "tpr")
+      }
     }
   }
   list(s = s, y = y, g = g, n = n)
@@ -155,10 +157,14 @@
 #' (`crit = "fpr"`), true positive rate (`"tpr"`, equality of opportunity
 #' in the sense of Hardt, Price and Srebro 2016) or share flagged (`"use"`,
 #' a detention quota such as the judges' detention rate for the group,
-#' Kleinberg et al. 2018, sec. V.B) equals a target. Returns the cut and
-#' the probability for each group, each case's probability of being
-#' flagged, and the table of fairness measures by group under the new rule
-#' and under the one common cut.
+#' Kleinberg et al. 2018, sec. V.B) equals a target; or the randomised
+#' rules of least expected cost under equal opportunity (`"opp"`) or
+#' equalised odds (`"odds"`), the post-processing of Hardt, Price and
+#' Srebro (2016) over the convex hulls of the groups' ROC curves. Returns
+#' the rules, each case's probability of being flagged, the groups' ROC
+#' points, the cost and its price against each group's own best cut, and
+#' the table of fairness measures by group under the new rule and under
+#' the one common cut.
 #'
 #' @section Setting and notation:
 #' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} have a score \eqn{s_i}
@@ -207,6 +213,46 @@
 #' cases pooled, so that the new rule matches the pooled rate in every
 #' group.
 #'
+#' @section Equal opportunity and equalised odds at least cost:
+#' With `crit = "opp"` or `"odds"` the target is not stated but chosen.
+#' In group \eqn{g}, the ROC points of the cuts, \eqn{(f_{gj}, t_{gj}) =
+#' (FP_{gj} / N_g, TP_{gj} / P_g)}{(f_gj, t_gj) = (FP_gj / N_g, TP_gj /
+#' P_g)} for the rules flagging the \eqn{j} highest distinct scores
+#' (\eqn{j = 0} flags nobody, the last everybody), span a convex hull
+#' \eqn{H_g}; a rule that draws one of these cuts at random with
+#' probabilities \eqn{w_{gj}}{w_gj} attains every point of \eqn{H_g} and
+#' nothing else among rules that use the score and the group only through
+#' cuts. The expected cost of rates \eqn{(f_g, t_g)} in every group is
+#' \deqn{C = \sum_g \left[ N_g f_g + \lambda P_g (1 - t_g) \right],}{C =
+#'   sum_g [N_g f_g + l P_g (1 - t_g)],}
+#' with \eqn{\lambda}{l} = `ratio`. Equalised odds asks for a common point
+#' \eqn{(f, t) \in \bigcap_g H_g}{(f, t) in the intersection of the H_g},
+#' and then \eqn{C = N f + \lambda P (1 - t)}{C = N f + l P (1 - t)}: since
+#' each hull contains the diagonal and lies between its lower hull
+#' \eqn{L_g} and upper hull \eqn{U_g}, the intersection is \eqn{\{(f, t):
+#' \max_g L_g(f) \le t \le \min_g U_g(f)\}}{{(f, t): max_g L_g(f) <= t <=
+#' min_g U_g(f)}} for every \eqn{f \in [0, 1]}{f in [0, 1]}, so the best
+#' point is \eqn{t = U(f) = \min_g U_g(f)}{t = U(f) = min_g U_g(f)} with
+#' \eqn{f} minimising \eqn{N f - \lambda P U(f)}{N f - l P U(f)}, a convex
+#' piecewise-linear function whose breaks are the abscissae of the hull
+#' vertices and of the crossings of two groups' upper hulls: all of them
+#' are evaluated, and the result is the exact optimum of the linear
+#' programme of Hardt, Price and Srebro (2016) on the empirical hulls,
+#' found without a solver. A group whose upper hull passes through the
+#' point mixes two adjacent vertices; any other mixes its upper and lower
+#' hull at \eqn{f} (at most four cuts). Equal opportunity asks only for a
+#' common \eqn{t}: each group then takes the least \eqn{f_g} on its upper
+#' hull at \eqn{t}, the total \eqn{\sum_g N_g f_g(t) + \lambda P (1 -
+#' t)}{sum_g N_g f_g(t) + l P (1 - t)} is convex and piecewise linear in
+#' \eqn{t} with breaks at the ordinates of the upper hull vertices, all of
+#' which are evaluated. Ties go to the smallest \eqn{f} (odds) or
+#' \eqn{t} (opp). The mixture reported is one of possibly several that
+#' give the same rates.
+#'
+#' `cost` gives, per case, the expected cost of the rule (`con`), the
+#' cost of each group's own least-cost cut (`unc`, a vertex of its path)
+#' and their difference (`price`), for every `crit`.
+#'
 #' @section The tables:
 #' `tab` (the rule by group) and `tab0` (the common cut, \eqn{\pi_i =
 #' \mathbf{1}\{s_i > c\}}{pi_i = 1{s_i > c}}) give for each group, in
@@ -235,13 +281,14 @@
 #' \eqn{O(n \log n)}{O(n log n)}.
 #'
 #' @section What it does not do:
-#' It does not equalise two rates at once: equalised odds (equal
-#' \eqn{\mathrm{tpr}_g}{tpr_g} and \eqn{\mathrm{fpr}_g}{fpr_g}) needs
-#' mixtures of two cuts on the convex hull of each group's ROC curve
-#' (Hardt, Price and Srebro 2016), which is not implemented here. It does
-#' not choose the target, which is a policy decision, and does not draw
-#' the randomised flags: `p` gives the probabilities. For the best
-#' accuracy within a tolerated gap see [fairfr()].
+#' It does not choose a stated target, which is a policy decision, and
+#' does not draw the randomised flags: `p` gives the probabilities. The
+#' rates and costs are those of the cases given, without intervals (a
+#' bootstrap that repeats the choice in each resample is not provided).
+#' Rules are mixtures of cuts on the score within group: a derived
+#' predictor that reverses the score is not considered. For the best
+#' accuracy within a tolerated gap, and the comparison of policies, see
+#' [fairfr()].
 #'
 #' @param score The score of each case: finite numbers, higher meaning
 #'   higher risk.
@@ -249,21 +296,36 @@
 #'   be `NULL` with `crit = "use"`.
 #' @param grp The group of each case: labels, no missing values.
 #' @param crit The rate made equal to the target: `"fpr"`, `"tpr"` or
-#'   `"use"` (the share flagged).
+#'   `"use"` (the share flagged); or `"opp"` (equal opportunity) or
+#'   `"odds"` (equalised odds) at least cost, where `target` is not used.
 #' @param target `NULL`, one rate in \[0, 1\] for all groups, or one per
 #'   group (in the order of the groups, or named by them).
 #' @param cut The common cut whose pooled rate is the default target and
 #'   whose table is `tab0`.
+#' @param ratio The cost of a false negative relative to a false positive,
+#'   \eqn{\lambda}{l}: a positive number.
 #' @return A list of class `"eqthr"`:
 #'   \item{rule}{A data frame with one row per group: `group`, `target`,
-#'     `cut` (\eqn{t_g}), `q` (\eqn{q_g}).}
+#'     `cut` (\eqn{t_g}), `q` (\eqn{q_g}); `NULL` for `"opp"` and
+#'     `"odds"`.}
+#'   \item{mix}{For `"opp"` and `"odds"`, a data frame with one row per
+#'     group and cut used: `group`, `cut` (flag when the score exceeds
+#'     it), `w` (its probability), `fpr`, `tpr` (of that cut); otherwise
+#'     `NULL`.}
 #'   \item{p}{Each case's probability of being flagged, in the order
 #'     given.}
 #'   \item{tab, tab0}{The tables by group of the rule and of the common
 #'     cut: `group`, `n`, `base`, `use`, `tpr`, `fpr`, `fnr`, `ppv`, `npv`,
 #'     `fpfn`, `fnn`, `acc`.}
-#'   \item{crit, cut}{As given.}
-#' @references Berk, R. (2019). *Machine Learning Risk Assessments in
+#'   \item{roc}{With `y`, the ROC points of every group: `group`, `cut`,
+#'     `fpr`, `tpr`, `up` and `low` (on the upper or lower hull).}
+#'   \item{cost}{With `y`, `con`, `unc`, `price` as above.}
+#'   \item{crit, cut, ratio}{As given.}
+#' @references Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness
+#'   and Machine Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org/>, ch. 3 (separation, pp. 56-60).
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in
 #'   Criminal Justice Settings*. Springer.
 #'   \doi{10.1007/978-3-030-02272-3}
 #'
@@ -288,37 +350,66 @@
 #' y <- rbinom(400, 1, ifelse(g == "a", 0.4, 0.2))
 #' s <- plogis(-1 + 2 * y + rnorm(400))
 #' eqthr(s, y, g, crit = "fpr", target = 0.1)
+#' eqthr(s, y, g, crit = "odds")$cost
 #' @export
-eqthr <- function(score, y = NULL, grp = NULL, crit = c("fpr", "tpr", "use"),
-                  target = NULL, cut = 0.5) {
+eqthr <- function(score, y = NULL, grp = NULL,
+                  crit = c("fpr", "tpr", "use", "opp", "odds"),
+                  target = NULL, cut = 0.5, ratio = 1) {
   fn <- "eqthr"
   crit <- .ckmarg("crit", fn)
   a <- .rkthra(score, y, grp, crit, fn)
   cut <- .cknum(cut, "cut", fn)
-  tg <- .rkthrt(target, cut, a, crit, fn)
+  ratio <- .cknum(ratio, "ratio", fn, positive = TRUE)
   g <- a$g
-  p <- numeric(a$n)
-  rule <- lapply(seq_along(levels(g)), function(k) {
-    i <- which(g == levels(g)[k])
-    yi <- if (is.null(a$y)) NULL else a$y[i]
-    pt <- .rkgp(a$s[i], yi, crit)
-    rk <- tg[k] * pt$mr
-    if (abs(rk - round(rk)) < 1e-9 * max(1, pt$mr)) {
-      rk <- round(rk)
-    }
-    v <- .rkrq(pt, .rktau(pt, rk, crit == "tpr"))
-    p[i] <<- .rkprq(a$s[i], v[["t"]], v[["q"]])
-    c(v[["t"]], v[["q"]])
-  })
-  rule <- do.call(rbind, rule)
+  ix <- split(seq_len(a$n), g)
+  rs <- if (!is.null(a$y)) {
+    lapply(ix, function(i) .rkroc(.rkgp(a$s[i], a$y[i], "use")))
+  }
+  if (crit %in% c("opp", "odds")) {
+    h <- .rkhpp(rs, crit, ratio)
+    mx <- .rkmix(rs, h$mix, ix, a$s, levels(g))
+    rule <- NULL
+    p <- mx$p
+  } else {
+    tg <- .rkthrt(target, cut, a, crit, fn)
+    rq <- .rkeqr(a, ix, tg, crit)
+    rule <- data.frame(group = levels(g), target = tg, cut = rq[, 1L],
+                       q = rq[, 2L], stringsAsFactors = FALSE)
+    p <- .rkprq(a$s, rq[as.integer(g), 1L], rq[as.integer(g), 2L])
+    mx <- NULL
+  }
   out <- list(
-    rule = data.frame(group = levels(g), target = tg, cut = rule[, 1L],
-                      q = rule[, 2L], stringsAsFactors = FALSE),
-    p = p, tab = .rkgtw(a$y, p, g),
-    tab0 = .rkgtw(a$y, as.numeric(a$s > cut), g), crit = crit, cut = cut
+    rule = rule, mix = mx$mix, p = p, tab = .rkgtw(a$y, p, g),
+    tab0 = .rkgtw(a$y, as.numeric(a$s > cut), g),
+    roc = if (!is.null(rs)) .rkrocdf(rs, levels(g)),
+    cost = if (!is.null(rs)) .rkcost(a$y, p, rs, ratio),
+    crit = crit, cut = cut, ratio = ratio
   )
   class(out) <- "eqthr"
   out
+}
+
+#' The cut and probability of each group for stated rates.
+#' @noRd
+.rkeqr <- function(a, ix, tg, crit) {
+  t(vapply(seq_along(ix), function(k) {
+    i <- ix[[k]]
+    yi <- if (is.null(a$y)) NULL else a$y[i]
+    pt <- .rkgp(a$s[i], yi, crit)
+    v <- .rkrq(pt, .rktau(pt, .rkrk(tg[k] * pt$mr, pt$mr), crit == "tpr"))
+    c(v[["t"]], v[["q"]])
+  }, numeric(2)))
+}
+
+#' The expected cost per case of flag probabilities p (false positives
+#' plus ratio times false negatives), that of the groups' own least-cost
+#' cuts, and the difference.
+#' @noRd
+.rkcost <- function(y, p, rs, ratio) {
+  n <- length(y)
+  con <- (sum(p * (1 - y)) + ratio * sum((1 - p) * y)) / n
+  unc <- .rkunc(rs, ratio) / n
+  data.frame(con = con, unc = unc, price = con - unc)
 }
 
 #' @param x A result of `eqthr()`.
@@ -327,11 +418,21 @@ eqthr <- function(score, y = NULL, grp = NULL, crit = c("fpr", "tpr", "use"),
 #' @rdname eqthr
 #' @export
 print.eqthr <- function(x, digits = 4, ...) {
-  cat(sprintf("Cuts by group for a stated %s\n", x$crit))
-  print(x$rule, digits = digits, row.names = FALSE)
+  if (is.null(x$rule)) {
+    cat(sprintf("Least-cost randomised rules (%s), ratio %s\n", x$crit,
+                format(x$ratio, digits = digits)))
+    print(x$mix, digits = digits, row.names = FALSE)
+  } else {
+    cat(sprintf("Cuts by group for a stated %s\n", x$crit))
+    print(x$rule, digits = digits, row.names = FALSE)
+  }
   cat("By group under these cuts:\n")
   print(x$tab, digits = digits, row.names = FALSE)
   cat(sprintf("Under the common cut %s:\n", format(x$cut, digits = digits)))
   print(x$tab0, digits = digits, row.names = FALSE)
+  if (!is.null(x$cost)) {
+    cat("Cost per case (constrained, unconstrained, price):\n")
+    print(x$cost, digits = digits, row.names = FALSE)
+  }
   invisible(x)
 }

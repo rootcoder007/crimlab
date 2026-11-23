@@ -45,6 +45,10 @@ largest difference of rates of the rule found), \code{loss} (expected
 cost per case), \code{acc}, \code{unc} (\code{TRUE} for the unconstrained row).}
 \item{rule}{A data frame with one row per gap and group: \code{delta},
 \code{group}, \code{cut}, \code{q}, \code{rate}, \code{use}, \code{tpr}, \code{fpr}, \code{ppv}.}
+\item{pol}{A data frame with one row per policy and group: \code{policy},
+\code{group}, \code{use}, \code{tpr}, \code{fpr}, \code{ppv}.}
+\item{tot}{A data frame with one row per policy: \code{policy}, \code{loss}
+(expected cost per case), \code{diff}.}
 \item{crit, ratio}{As given.}
 }
 \description{
@@ -55,7 +59,10 @@ per group (and a probability at the cut) can reach on the cases given,
 with the rules that reach it. The curve gives in numbers the trade-off
 Berk (2019, secs. 6.4 and 7.3) describes: what a stated degree of
 equality costs in errors, from \eqn{\delta = 0}{d = 0} (equal rates) to
-the unconstrained rules.
+the unconstrained rules. It also compares, with the same costs, the
+five policies of Barocas, Hardt and Narayanan (2023, sec. 3,
+"Case study: Credit scoring"): each group's own best cut, a single cut,
+demographic parity, equal opportunity and equalised odds.
 }
 \section{Setting and notation}{
 
@@ -104,6 +111,19 @@ given, and its row is marked \code{unc}. Ties: the smallest \eqn{a}, and in
 a group the rule earliest on the path (fewest flagged).
 }
 
+\section{The five policies}{
+
+\code{pol} and \code{tot} compare, with cost \eqn{FP + \lambda FN}{FP + l FN}:
+\code{maxutil}, each group's own least-cost cut (a vertex of its path, the
+first on ties); \code{single}, the one cut on all cases of least total cost
+(the cut that flags fewest on ties); \code{parity}, equal shares flagged at
+least cost among rules with one cut per group and a probability at the
+cut (the frontier above at \eqn{\delta = 0}{d = 0} with \code{crit = "use"}); \code{opp} and \code{odds}, the least-cost randomised rules over the
+groups' ROC hulls of \code{\link[=eqthr]{eqthr()}}. \code{diff} is each policy's cost minus that
+of \code{maxutil}. When a group lacks an outcome, \code{pol} and \code{tot} are
+\code{NULL}.
+}
+
 \section{Algorithm}{
 
 For \eqn{V} distinct scores in all, the search evaluates
@@ -137,8 +157,10 @@ It searches one cut per group, with a probability at that cut. Mixing
 two cuts per group reaches the convex hull of the group's ROC curve and
 can do better where the curve is not concave; that, and constraints on
 two rates at once (equalised odds, Hardt, Price and Srebro 2016), are
-not implemented. It does not refit the score: remedies before or
-within fitting (\code{\link[=eqbase]{eqbase()}}) can move the frontier itself.
+searched here (see \code{\link[=eqthr]{eqthr()}} for equalised odds at least cost). It
+does not refit the score: remedies before or within fitting
+(\code{\link[=eqbase]{eqbase()}}) can move the frontier itself; training under a fairness
+constraint is not provided.
 }
 
 \examples{
@@ -152,6 +174,10 @@ plot(r$front$gap, r$front$acc, type = "b", xlab = "gap in fpr",
      ylab = "accuracy")
 }
 \references{
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness
+and Machine Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org/}, ch. 3 (credit scoring, pp. 67-71).
+
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in
 Criminal Justice Settings}. Springer.
 \doi{10.1007/978-3-030-02272-3}

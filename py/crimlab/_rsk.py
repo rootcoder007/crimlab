@@ -318,7 +318,7 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
 
 
 def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target: Any = None,
-          cut: Any = 0.5) -> Any:
+          cut: Any = 0.5, ratio: Any = 1) -> Any:
     r"""Cut-offs by group for a common error rate or stated detention rates.
 
     A remedy applied after fitting: for each group the rule that flags the
@@ -327,7 +327,10 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     (``crit="fpr"``), true positive rate (``"tpr"``, equality of
     opportunity, Hardt, Price and Srebro 2016) or share flagged (``"use"``,
     a quota such as the judges' detention rate for the group, Kleinberg et
-    al. 2018) equals a target.
+    al. 2018) equals a target; or the randomised rules of least expected
+    cost under equal opportunity (``"opp"``) or equalised odds
+    (``"odds"``) over the convex hulls of the groups' ROC curves (Hardt,
+    Price and Srebro 2016).
 
     Parameters
     ----------
@@ -337,23 +340,30 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
         Outcomes, 0 or 1; may be left out with ``crit="use"``.
     grp : sequence
         Group of each case.
-    crit : {"fpr", "tpr", "use"}
-        The rate made equal to the target.
+    crit : {"fpr", "tpr", "use", "opp", "odds"}
+        The rate made equal to the target, or equal opportunity /
+        equalised odds at least cost (``target`` not used).
     target : float, sequence or mapping, optional
         One rate in [0, 1] for all groups, one per group (in the order of
         the sorted group labels), or a mapping from group label to rate.
         Left out: the pooled rate of the common rule ``score > cut``.
     cut : float
         The common cut of the default target and of ``tab0``.
+    ratio : float
+        Cost of a false negative relative to a false positive.
 
     Returns
     -------
     Record
-        ``rule`` (by group: ``target``, ``cut``, ``q``), ``p`` (each case's
-        probability of being flagged), ``tab`` and ``tab0`` (by group, for
-        the rule and for the common cut: ``n``, ``base``, ``use``, ``tpr``,
-        ``fpr``, ``fnr``, ``ppv``, ``npv``, ``fpfn``, ``fnn``, ``acc``, in
-        expected counts), ``crit``, ``cut``.
+        ``rule`` (by group: ``target``, ``cut``, ``q``; None for opp/odds),
+        ``mix`` (opp/odds: by group and cut used, ``cut``, ``w``, ``fpr``,
+        ``tpr``), ``p`` (each case's probability of being flagged), ``tab``
+        and ``tab0`` (by group, for the rule and for the common cut:
+        ``n``, ``base``, ``use``, ``tpr``, ``fpr``, ``fnr``, ``ppv``,
+        ``npv``, ``fpfn``, ``fnn``, ``acc``, in expected counts), ``roc``
+        (``group``, ``cut``, ``fpr``, ``tpr``, ``up``, ``low``), ``cost``
+        (per case: ``con``, ``unc``, ``price``), ``crit``, ``cut``,
+        ``ratio``.
 
     Notes
     -----
@@ -367,10 +377,19 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     positives or cases of the group. Where several points qualify, the
     last is taken for ``"fpr"`` (most true positives at that rate) and the
     first for ``"tpr"`` (fewest false positives). Rates are expectations
-    over the randomisation, computed exactly; no draw is made. Two rates
-    are not equalised at once (equalised odds needs mixtures of two cuts,
-    not implemented). The score is not refitted; the rates are those of the
-    cases given.
+    over the randomisation, computed exactly; no draw is made.
+
+    With ``"odds"``, each group's achievable rates are the convex hull
+    :math:`H_g` of its ROC points; the cost of a common point is
+    :math:`N f + \lambda P (1 - t)`, the best :math:`t` is
+    :math:`U(f) = \min_g U_g(f)` (upper hulls), and :math:`N f - \lambda P
+    U(f)` is convex piecewise linear with breaks at hull vertices and
+    crossings of two groups' hulls, all evaluated: the exact optimum of
+    the linear programme of Hardt, Price and Srebro on the empirical
+    hulls. With ``"opp"`` each group takes the least :math:`f_g` on its
+    upper hull at a common :math:`t`, minimised over the hull vertices'
+    ordinates. ``cost`` compares with each group's own least-cost cut.
+    The score is not refitted; the rates are those of the cases given.
 
     References
     ----------
@@ -392,12 +411,13 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     >>> len(r["p"])
     8
     """
-    return jcall("eqthr", score=score, y=y, grp=grp, crit=crit, target=target, cut=cut)
+    return jcall("eqthr", score=score, y=y, grp=grp, crit=crit, target=target, cut=cut,
+                 ratio=ratio)
 
 
 def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio: Any = 1,
            grid: Any = None) -> Any:
-    r"""The accuracy and fairness trade-off of cut-offs by group.
+    r"""The accuracy and fairness trade-off of cut-offs by group, and five policies compared.
 
     For each tolerated gap :math:`\delta` between groups in a chosen rate
     (false positive rate, true positive rate or share flagged), the least
@@ -426,7 +446,14 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     Record
         ``front`` (by gap: ``delta``, ``gap``, ``loss``, ``acc``, ``unc``),
         ``rule`` (by gap and group: ``delta``, ``group``, ``cut``, ``q``,
-        ``rate``, ``use``, ``tpr``, ``fpr``, ``ppv``), ``crit``, ``ratio``.
+        ``rate``, ``use``, ``tpr``, ``fpr``, ``ppv``), ``pol`` (by policy
+        and group: ``use``, ``tpr``, ``fpr``, ``ppv``), ``tot`` (by policy:
+        ``loss``, ``diff`` against ``maxutil``), ``crit``, ``ratio``. The
+        policies (Barocas, Hardt and Narayanan 2023, ch. 3): ``maxutil``
+        (each group's least-cost cut), ``single`` (one cut), ``parity``
+        (equal shares flagged, one cut per group with a probability at the
+        cut), ``opp`` and ``odds`` (as :func:`eqthr`); None when a group
+        lacks an outcome.
 
     Notes
     -----
@@ -468,7 +495,7 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     >>> r = fairfr([4, 3, 2, 1, 4, 3, 2, 1], [1, 1, 0, 0, 1, 0, 0, 0],
     ...            ["a"] * 4 + ["b"] * 4, crit="use")
     >>> list(r)
-    ['front', 'rule', 'crit', 'ratio']
+    ['front', 'rule', 'pol', 'tot', 'crit', 'ratio']
     """
     return jcall("fairfr", score=score, y=y, grp=grp, crit=crit, ratio=ratio, grid=grid)
 

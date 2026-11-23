@@ -59,7 +59,10 @@
 #' with the rules that reach it. The curve gives in numbers the trade-off
 #' Berk (2019, secs. 6.4 and 7.3) describes: what a stated degree of
 #' equality costs in errors, from \eqn{\delta = 0}{d = 0} (equal rates) to
-#' the unconstrained rules.
+#' the unconstrained rules. It also compares, with the same costs, the
+#' five policies of Barocas, Hardt and Narayanan (2023, sec. 3,
+#' "Case study: Credit scoring"): each group's own best cut, a single cut,
+#' demographic parity, equal opportunity and equalised odds.
 #'
 #' @section Setting and notation:
 #' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} have a score \eqn{s_i}, an
@@ -104,6 +107,18 @@
 #' given, and its row is marked `unc`. Ties: the smallest \eqn{a}, and in
 #' a group the rule earliest on the path (fewest flagged).
 #'
+#' @section The five policies:
+#' `pol` and `tot` compare, with cost \eqn{FP + \lambda FN}{FP + l FN}:
+#' `maxutil`, each group's own least-cost cut (a vertex of its path, the
+#' first on ties); `single`, the one cut on all cases of least total cost
+#' (the cut that flags fewest on ties); `parity`, equal shares flagged at
+#' least cost among rules with one cut per group and a probability at the
+#' cut (the frontier above at \eqn{\delta = 0}{d = 0} with `crit =
+#' "use"`); `opp` and `odds`, the least-cost randomised rules over the
+#' groups' ROC hulls of [eqthr()]. `diff` is each policy's cost minus that
+#' of `maxutil`. When a group lacks an outcome, `pol` and `tot` are
+#' `NULL`.
+#'
 #' @section Algorithm:
 #' For \eqn{V} distinct scores in all, the search evaluates
 #' \eqn{O(V)} windows, each in \eqn{O(V)} time: \eqn{O(V^2)} per value of
@@ -130,8 +145,10 @@
 #' two cuts per group reaches the convex hull of the group's ROC curve and
 #' can do better where the curve is not concave; that, and constraints on
 #' two rates at once (equalised odds, Hardt, Price and Srebro 2016), are
-#' not implemented. It does not refit the score: remedies before or
-#' within fitting ([eqbase()]) can move the frontier itself.
+#' searched here (see [eqthr()] for equalised odds at least cost). It
+#' does not refit the score: remedies before or within fitting
+#' ([eqbase()]) can move the frontier itself; training under a fairness
+#' constraint is not provided.
 #'
 #' @param score The score of each case: finite numbers, higher meaning
 #'   higher risk.
@@ -148,8 +165,16 @@
 #'     cost per case), `acc`, `unc` (`TRUE` for the unconstrained row).}
 #'   \item{rule}{A data frame with one row per gap and group: `delta`,
 #'     `group`, `cut`, `q`, `rate`, `use`, `tpr`, `fpr`, `ppv`.}
+#'   \item{pol}{A data frame with one row per policy and group: `policy`,
+#'     `group`, `use`, `tpr`, `fpr`, `ppv`.}
+#'   \item{tot}{A data frame with one row per policy: `policy`, `loss`
+#'     (expected cost per case), `diff`.}
 #'   \item{crit, ratio}{As given.}
-#' @references Berk, R. (2019). *Machine Learning Risk Assessments in
+#' @references Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness
+#'   and Machine Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org/>, ch. 3 (credit scoring, pp. 67-71).
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in
 #'   Criminal Justice Settings*. Springer.
 #'   \doi{10.1007/978-3-030-02272-3}
 #'
@@ -190,8 +215,9 @@ fairfr <- function(score, y = NULL, grp = NULL,
   rows <- lapply(dl, function(d) .rkfrrow(ps, ix, d, ratio, crit, a, g))
   front <- do.call(rbind, lapply(rows, `[[`, 1L))
   front$unc <- dl == d0
+  pl <- .rkpol(a, ix, ratio)
   out <- list(front = front, rule = do.call(rbind, lapply(rows, `[[`, 2L)),
-              crit = crit, ratio = ratio)
+              pol = pl$pol, tot = pl$tot, crit = crit, ratio = ratio)
   class(out) <- "fairfr"
   out
 }
@@ -219,6 +245,54 @@ fairfr <- function(score, y = NULL, grp = NULL,
   )
 }
 
+#' The five policies of Barocas, Hardt and Narayanan (2023, sec. 3.11)
+#' by group and in total: NULL when a group lacks an outcome.
+#' @noRd
+.rkpol <- function(a, ix, ratio) {
+  y <- a$y
+  if (!all(vapply(ix, function(i) length(unique(y[i])) == 2L, TRUE))) {
+    return(list(pol = NULL, tot = NULL))
+  }
+  s <- a$s
+  g <- a$g
+  rs <- lapply(ix, function(i) .rkroc(.rkgp(s[i], y[i], "use")))
+  own <- vapply(rs, function(r) {
+    r$cut[which.min(r$fp + ratio * (r$np - r$tp))]
+  }, 0)
+  u <- c(sort(unique(s), decreasing = TRUE), -Inf)
+  cs <- vapply(u, function(t) {
+    sum((s > t) * (1 - y)) + ratio * sum((s <= t) * y)
+  }, 0)
+  pu <- lapply(ix, function(i) {
+    p <- .rkgp(s[i], y[i], "use")
+    p$cv <- p$fp + ratio * (p$np - p$tp)
+    p
+  })
+  r0 <- .rkfr1(pu, 0, ratio)
+  par <- t(mapply(.rkrq, pu, r0$tau))
+  hp <- function(cr) {
+    .rkmix(rs, .rkhpp(rs, cr, ratio)$mix, ix, s, levels(g))$p
+  }
+  gi <- as.integer(g)
+  ps <- list(
+    maxutil = as.numeric(s > own[gi]),
+    single = as.numeric(s > u[which.min(cs)]),
+    parity = .rkprq(s, par[gi, "t"], par[gi, "q"]), opp = hp("opp"),
+    odds = hp("odds")
+  )
+  pol <- do.call(rbind, lapply(names(ps), function(k) {
+    tb <- .rkgtw(y, ps[[k]], g)
+    data.frame(policy = k, tb[, c("group", "use", "tpr", "fpr", "ppv")],
+               stringsAsFactors = FALSE)
+  }))
+  ls <- vapply(ps, function(p) {
+    (sum(p * (1 - y)) + ratio * sum((1 - p) * y)) / length(y)
+  }, 0)
+  list(pol = pol, tot = data.frame(policy = names(ps), loss = unname(ls),
+                                   diff = unname(ls - ls[[1L]]),
+                                   stringsAsFactors = FALSE))
+}
+
 #' @param x A result of `fairfr()`.
 #' @param digits The number of significant digits printed.
 #' @param ... Not used.
@@ -228,5 +302,9 @@ print.fairfr <- function(x, digits = 4, ...) {
   cat(sprintf("Least cost (ratio %s) by tolerated gap in %s\n",
               format(x$ratio, digits = digits), x$crit))
   print(x$front, digits = digits, row.names = FALSE)
+  if (!is.null(x$tot)) {
+    cat("Policies:\n")
+    print(x$tot, digits = digits, row.names = FALSE)
+  }
   invisible(x)
 }

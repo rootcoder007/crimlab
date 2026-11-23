@@ -1033,7 +1033,7 @@ Val gtabw(const std::vector<int> &y, const std::vector<double> &p, const std::ve
 // groups, and a case of the criterion's class in every group.
 bool thra(Ctx &c, int crit, bool ny, std::vector<double> &s, std::vector<int> &y, std::vector<int> &g,
           std::vector<std::string> &glev) {
-  static const char *const cn[] = {"fpr", "tpr", "use"};
+  static const char *const cn[] = {"fpr", "tpr", "use", "opp", "odds"};
   CK(scrv(c, c["score"], "score", 0, s));
   const std::size_t n = s.size();
   y.clear();
@@ -1042,14 +1042,17 @@ bool thra(Ctx &c, int crit, bool ny, std::vector<double> &s, std::vector<int> &y
   if (!c.has("grp")) return c.fail("`grp` must be a vector of labels, one per case.");
   CK(grpv(c, n, g, glev));
   if (!y.empty() && crit != 2) {
-    const int v = crit == 0 ? 0 : 1;
-    std::vector<char> hit(glev.size(), 0);
-    for (std::size_t i = 0; i < n; ++i) {
-      if (y[i] == v) hit[sat<std::size_t>(g[i])] = 1;
-    }
-    for (std::size_t q = 0; q < glev.size(); ++q) {
-      if (!hit[q]) {
-        return c.fail("group %s has no case with y = %d: its %s is undefined.", glev[q].c_str(), v, cn[crit]);
+    for (int v = 0; v <= 1; ++v) {
+      if ((v == 0 && (crit == 1 || crit == 3)) || (v == 1 && crit == 0)) continue;
+      std::vector<char> hit(glev.size(), 0);
+      for (std::size_t i = 0; i < n; ++i) {
+        if (y[i] == v) hit[sat<std::size_t>(g[i])] = 1;
+      }
+      for (std::size_t q = 0; q < glev.size(); ++q) {
+        if (!hit[q]) {
+          return c.fail("group %s has no case with y = %d: its %s is undefined.", glev[q].c_str(), v,
+                        v == 0 ? "fpr" : "tpr");
+        }
       }
     }
   }
@@ -1116,50 +1119,6 @@ std::vector<std::size_t> grows(const std::vector<int> &g, int q) {
   return r;
 }
 
-bool eqthr(Ctx &c, Val &out) {
-  static const char *const cn[] = {"fpr", "tpr", "use"};
-  int crit = 0;
-  CK(pickd(c, "crit", cn, 3, 0, crit));
-  std::vector<double> s;
-  std::vector<int> y, g;
-  std::vector<std::string> glev;
-  CK(thra(c, crit, true, s, y, g, glev));
-  double cut = 0.5;
-  CK(numd(c, "cut", 0.5, -HUGE_VAL, HUGE_VAL, cut));
-  std::vector<double> tg;
-  CK(thrt(c, crit, cut, s, y, glev, tg));
-  const std::size_t n = s.size(), G = glev.size();
-  std::vector<double> p(n, 0.0), p0(n), tc(G), tq(G);
-  for (std::size_t q = 0; q < G; ++q) {
-    const std::vector<std::size_t> ix = grows(g, sat<int>(q));
-    std::vector<double> sg;
-    std::vector<int> yg;
-    for (std::size_t i : ix) {
-      sg.push_back(s[i]);
-      if (!y.empty()) yg.push_back(y[i]);
-    }
-    const Gp pt = gpath(sg, y.empty() ? nullptr : &yg, crit);
-    double rk = tg[q] * pt.mr;
-    if (std::fabs(rk - std::round(rk)) < 1e-9 * std::max(1.0, pt.mr)) rk = std::round(rk);
-    double tp = 0.0, fp = 0.0;
-    grq(pt, gtau(pt, rk, crit == 1), tc[q], tq[q], tp, fp);
-    for (std::size_t i : ix) p[i] = (s[i] > tc[q] ? 1.0 : 0.0) + (s[i] == tc[q] ? tq[q] : 0.0);
-  }
-  for (std::size_t i = 0; i < n; ++i) p0[i] = s[i] > cut ? 1.0 : 0.0;
-  out = vobj();
-  Frame f;
-  f.str("group", glev);
-  f.num("target", tg);
-  f.num("cut", tc);
-  f.num("q", tq);
-  put(out, "rule", f.o);
-  put(out, "p", unbox(vnums(p)));
-  put(out, "tab", gtabw(y, p, g, glev));
-  put(out, "tab0", gtabw(y, p0, g, glev));
-  put(out, "crit", vstr(cn[crit]));
-  put(out, "cut", vnum(cut));
-  return true;
-}
 
 // fairfr(): the cost FP + ratio FN at position tau of a group's path.
 double gcost(const Gp &p, double tau, double np, double ratio) {
@@ -1233,128 +1192,6 @@ std::vector<double> fr1(const std::vector<Gp> &ps, const std::vector<double> &np
   return tau;
 }
 
-bool fairfr(Ctx &c, Val &out) {
-  static const char *const cn[] = {"fpr", "tpr", "use"};
-  int crit = 0;
-  CK(pickd(c, "crit", cn, 3, 0, crit));
-  std::vector<double> s;
-  std::vector<int> y, g;
-  std::vector<std::string> glev;
-  CK(thra(c, crit, false, s, y, g, glev));
-  bool hr = false;
-  double ratio = 1.0;
-  CK(posd(c, "ratio", hr, ratio));
-  if (!hr) ratio = 1.0;
-  std::vector<double> grid;
-  const bool hg = c.has("grid");
-  if (hg) {
-    CK(scrv(c, c["grid"], "grid", 0, grid));
-    for (double x : grid) {
-      if (x < 0 || x > 1) return c.fail("`grid` must be between 0 and 1.");
-    }
-  }
-  const std::size_t n = s.size(), G = glev.size();
-  std::vector<Gp> ps;
-  std::vector<double> np(G, 0.0), nn(G, 0.0), ng(G, 0.0);
-  for (std::size_t q = 0; q < G; ++q) {
-    std::vector<double> sg;
-    std::vector<int> yg;
-    for (std::size_t i : grows(g, sat<int>(q))) {
-      sg.push_back(s[i]);
-      yg.push_back(y[i]);
-      ng[q] += 1;
-      (y[i] ? np : nn)[q] += 1;
-    }
-    ps.push_back(gpath(sg, &yg, crit));
-  }
-  // one row: delta, gap, loss, acc, and the rule by group
-  struct Row {
-    double d, gap, loss, acc;
-    std::vector<double> t, q, rate, use, tpr, fpr, ppv;
-  };
-  auto row = [&](double d) {
-    Row r;
-    r.d = d;
-    const std::vector<double> tau = fr1(ps, np, d >= 1 ? 1.0 : d, ratio);
-    double sfp = 0.0, sfn = 0.0, mx = -HUGE_VAL, mn = HUGE_VAL;
-    for (std::size_t q = 0; q < G; ++q) {
-      double t, qq, tp, fp;
-      grq(ps[q], tau[q], t, qq, tp, fp);
-      const double rt = crit == 0 ? fp / nn[q] : crit == 1 ? tp / np[q] : (tp + fp) / ng[q];
-      r.t.push_back(t);
-      r.q.push_back(qq);
-      r.rate.push_back(rt);
-      r.use.push_back((tp + fp) / ng[q]);
-      r.tpr.push_back(tp / np[q]);
-      r.fpr.push_back(fp / nn[q]);
-      r.ppv.push_back(tp / (tp + fp));
-      sfp += fp;
-      sfn += np[q] - tp;
-      mx = std::max(mx, rt);
-      mn = std::min(mn, rt);
-    }
-    r.gap = mx - mn;
-    r.loss = (sfp + ratio * sfn) / static_cast<double>(n);
-    r.acc = 1 - (sfp + sfn) / static_cast<double>(n);
-    return r;
-  };
-  const double d0 = row(1.0).gap;
-  std::vector<double> dl;
-  if (hg) {
-    dl = grid;
-  } else {
-    for (int k = 0; k < 11; ++k) dl.push_back(k == 10 ? d0 : k * (d0 / 10.0));
-  }
-  dl.push_back(d0);
-  std::vector<double> du;
-  for (double x : dl) {
-    if (std::find(du.begin(), du.end(), x) == du.end()) du.push_back(x);
-  }
-  std::vector<double> fd, fg, fl, fa, rd, rc, rq, rr, ru, rt, rf, rp;
-  std::vector<int> fu;
-  std::vector<std::string> rg;
-  for (double d : du) {
-    const Row r = row(d);
-    fd.push_back(d);
-    fg.push_back(r.gap);
-    fl.push_back(r.loss);
-    fa.push_back(r.acc);
-    fu.push_back(d == d0);
-    for (std::size_t q = 0; q < G; ++q) {
-      rd.push_back(d);
-      rg.push_back(glev[q]);
-      rc.push_back(r.t[q]);
-      rq.push_back(r.q[q]);
-      rr.push_back(r.rate[q]);
-      ru.push_back(r.use[q]);
-      rt.push_back(r.tpr[q]);
-      rf.push_back(r.fpr[q]);
-      rp.push_back(r.ppv[q]);
-    }
-  }
-  out = vobj();
-  Frame f;
-  f.num("delta", fd);
-  f.num("gap", fg);
-  f.num("loss", fl);
-  f.num("acc", fa);
-  f.lgl("unc", fu.data(), fu.size());
-  put(out, "front", f.o);
-  Frame h;
-  h.num("delta", rd);
-  h.str("group", rg);
-  h.num("cut", rc);
-  h.num("q", rq);
-  h.num("rate", rr);
-  h.num("use", ru);
-  h.num("tpr", rt);
-  h.num("fpr", rf);
-  h.num("ppv", rp);
-  put(out, "rule", h.o);
-  put(out, "crit", vstr(cn[crit]));
-  put(out, "ratio", vnum(ratio));
-  return true;
-}
 
 // .rkx(): the predictors as a column-major n x d matrix with names; a
 // data frame (an object of columns) keeps its names, a matrix (an array
@@ -1796,6 +1633,583 @@ bool rskslm(Ctx &c, Val &out) {
   put(out, "auc", vnum(slmauc(r.z, y)));
   put(out, "ece", vnum(a.lgt ? slmece(r.z, y) : NaN));
   put(out, "cv", cv);
+  return true;
+}
+
+// .rkroc(): a group's ROC points (counts of the path's vertices), cuts,
+// and the upper and lower hull chains (monotone chain on the counts).
+struct Roc {
+  std::vector<double> cut, fp, tp;
+  std::vector<std::size_t> up, lo;
+  double nn = 0.0, np = 0.0;
+};
+
+Roc mkroc(const Gp &p, double nn, double np) {
+  Roc r;
+  r.cut = p.u;
+  r.cut.push_back(-HUGE_VAL);
+  r.fp = p.fp;
+  r.tp = p.tp;
+  r.nn = nn;
+  r.np = np;
+  auto ch = [&](double sgn) {
+    std::vector<std::size_t> h;
+    for (std::size_t k = 0; k < r.fp.size(); ++k) {
+      while (h.size() >= 2) {
+        const std::size_t a = h[h.size() - 2], b = h.back();
+        const double cr = (r.fp[b] - r.fp[a]) * (r.tp[k] - r.tp[a]) - (r.tp[b] - r.tp[a]) * (r.fp[k] - r.fp[a]);
+        if (sgn * cr >= 0) h.pop_back();
+        else break;
+      }
+      h.push_back(k);
+    }
+    return h;
+  };
+  r.up = ch(1.0);
+  r.lo = ch(-1.0);
+  return r;
+}
+
+// A mixture of a group's rules: point indices and weights; t or f the
+// count it reaches.
+struct Mx {
+  std::vector<std::size_t> i;
+  std::vector<double> w;
+  double v = 0.0;
+};
+
+// .rkhat(): the point of chain h at false positive count f.
+Mx hat(const Roc &r, const std::vector<std::size_t> &h, double f, bool up) {
+  Mx m;
+  std::size_t best = h.size();
+  for (std::size_t k = 0; k < h.size(); ++k) {
+    if (r.fp[h[k]] == f && (best == h.size() || (up ? r.tp[h[k]] > r.tp[h[best]] : r.tp[h[k]] < r.tp[h[best]]))) {
+      best = k;
+    }
+  }
+  if (best < h.size()) {
+    m.i = {h[best]};
+    m.w = {1.0};
+    m.v = r.tp[h[best]];
+    return m;
+  }
+  std::size_t k = 0;
+  for (std::size_t j = 0; j < h.size(); ++j) {
+    if (r.fp[h[j]] < f) k = j;
+  }
+  const double a = (f - r.fp[h[k]]) / (r.fp[h[k + 1]] - r.fp[h[k]]);
+  m.i = {h[k], h[k + 1]};
+  m.w = {1 - a, a};
+  m.v = r.tp[h[k]] + a * (r.tp[h[k + 1]] - r.tp[h[k]]);
+  return m;
+}
+
+// .rkhinv(): the least false positive count on the upper hull at true
+// positive count t.
+Mx hinv(const Roc &r, double t) {
+  const std::vector<std::size_t> &h = r.up;
+  std::size_t k = 0;
+  while (k < h.size() && r.tp[h[k]] < t) ++k;
+  if (k == h.size()) k = h.size() - 1;
+  Mx m;
+  if (r.tp[h[k]] == t || k == 0) {
+    m.i = {h[k]};
+    m.w = {1.0};
+    m.v = r.fp[h[k]];
+    return m;
+  }
+  const double a = (t - r.tp[h[k - 1]]) / (r.tp[h[k]] - r.tp[h[k - 1]]);
+  m.i = {h[k - 1], h[k]};
+  m.w = {1 - a, a};
+  m.v = r.fp[h[k - 1]] + a * (r.fp[h[k]] - r.fp[h[k - 1]]);
+  return m;
+}
+
+// .rkfirst(): the first index of the least value, ties within 1e-12
+// relative.
+std::size_t first(const std::vector<double> &v) {
+  double mn = HUGE_VAL;
+  for (double x : v) mn = std::min(mn, x);
+  const double tl = mn + 1e-12 * std::max(1.0, std::fabs(mn));
+  for (std::size_t k = 0; k < v.size(); ++k) {
+    if (v[k] <= tl) return k;
+  }
+  return 0;
+}
+
+// .rkx2(): the abscissa where two non-vertical segments cross, inside both.
+bool x2(const double *x1, const double *y1, const double *xb, const double *yb, double &x) {
+  if (x1[1] == x1[0] || xb[1] == xb[0]) return false;
+  const double m1 = (y1[1] - y1[0]) / (x1[1] - x1[0]), m2 = (yb[1] - yb[0]) / (xb[1] - xb[0]);
+  if (m1 == m2) return false;
+  x = ((yb[0] - m2 * xb[0]) - (y1[0] - m1 * x1[0])) / (m1 - m2);
+  return x >= std::max(x1[0], xb[0]) && x <= std::min(x1[1], xb[1]);
+}
+
+// .rkhpp(): least-cost mixtures under equal opportunity (odds false) or
+// equalised odds.
+std::vector<Mx> hpp(const std::vector<Roc> &rs, bool odds, double ratio) {
+  double N = 0.0, P = 0.0;
+  for (const Roc &r : rs) {
+    N += r.nn;
+    P += r.np;
+  }
+  std::vector<Mx> mix;
+  if (!odds) {
+    std::vector<double> cand;
+    for (const Roc &r : rs) {
+      for (std::size_t k : r.up) cand.push_back(r.tp[k] / r.np);
+    }
+    std::sort(cand.begin(), cand.end());
+    cand.erase(std::unique(cand.begin(), cand.end()), cand.end());
+    std::vector<double> cst;
+    for (double t : cand) {
+      double s = 0.0;
+      for (const Roc &r : rs) s += hinv(r, rkrk(t * r.np, r.np)).v;
+      cst.push_back(s + ratio * P * (1 - t));
+    }
+    const double t = cand[first(cst)];
+    for (const Roc &r : rs) mix.push_back(hinv(r, rkrk(t * r.np, r.np)));
+    return mix;
+  }
+  std::vector<std::vector<double>> sx, sy;
+  std::vector<double> cand{0.0, 1.0};
+  for (const Roc &r : rs) {
+    std::vector<double> a, b;
+    for (std::size_t k : r.up) {
+      a.push_back(r.fp[k] / r.nn);
+      b.push_back(r.tp[k] / r.np);
+      cand.push_back(r.fp[k] / r.nn);
+    }
+    sx.push_back(a);
+    sy.push_back(b);
+  }
+  for (std::size_t a = 0; a + 1 < rs.size(); ++a) {
+    for (std::size_t b = a + 1; b < rs.size(); ++b) {
+      for (std::size_t i = 0; i + 1 < sx[a].size(); ++i) {
+        for (std::size_t j = 0; j + 1 < sx[b].size(); ++j) {
+          double x = 0.0;
+          if (x2(&sx[a][i], &sy[a][i], &sx[b][j], &sy[b][j], x)) cand.push_back(x);
+        }
+      }
+    }
+  }
+  std::sort(cand.begin(), cand.end());
+  cand.erase(std::unique(cand.begin(), cand.end()), cand.end());
+  cand.erase(std::remove_if(cand.begin(), cand.end(), [](double x) { return x < 0 || x > 1; }), cand.end());
+  auto uf = [&](double f) {
+    double m = HUGE_VAL;
+    for (const Roc &r : rs) m = std::min(m, hat(r, r.up, rkrk(f * r.nn, r.nn), true).v / r.np);
+    return m;
+  };
+  std::vector<double> h;
+  for (double f : cand) h.push_back(N * f - ratio * P * uf(f));
+  const double f = cand[first(h)], t = uf(f);
+  for (const Roc &r : rs) {
+    Mx a = hat(r, r.up, rkrk(f * r.nn, r.nn), true);
+    if (std::fabs(a.v - t * r.np) <= 1e-9 * std::max(1.0, r.np)) {
+      mix.push_back(a);
+      continue;
+    }
+    const Mx b = hat(r, r.lo, rkrk(f * r.nn, r.nn), false);
+    const double al = (t * r.np - b.v) / (a.v - b.v);
+    for (double &w : a.w) w *= al;
+    for (std::size_t k = 0; k < b.i.size(); ++k) {
+      a.i.push_back(b.i[k]);
+      a.w.push_back((1 - al) * b.w[k]);
+    }
+    mix.push_back(a);
+  }
+  return mix;
+}
+
+// .rkmix(): the rules used by group (merged, zero weights dropped) as a
+// frame, and each case's probability p.
+Val gmix(const std::vector<Roc> &rs, const std::vector<Mx> &mix, const std::vector<int> &g, const std::vector<double> &s,
+         const std::vector<std::string> &glev, std::vector<double> &p) {
+  std::vector<std::string> gc;
+  std::vector<double> cc, wc, fc, tc;
+  p.assign(s.size(), 0.0);
+  for (std::size_t q = 0; q < rs.size(); ++q) {
+    std::map<std::size_t, double> w;
+    for (std::size_t k = 0; k < mix[q].i.size(); ++k) w[mix[q].i[k]] += mix[q].w[k];
+    for (const auto &e : w) {
+      if (!(e.second > 0)) continue;
+      gc.push_back(glev[q]);
+      cc.push_back(rs[q].cut[e.first]);
+      wc.push_back(e.second);
+      fc.push_back(rs[q].fp[e.first] / rs[q].nn);
+      tc.push_back(rs[q].tp[e.first] / rs[q].np);
+      for (std::size_t i = 0; i < s.size(); ++i) {
+        if (g[i] == sat<int>(q) && s[i] > rs[q].cut[e.first]) p[i] += e.second;
+      }
+    }
+  }
+  Frame f;
+  f.str("group", gc);
+  f.num("cut", cc);
+  f.num("w", wc);
+  f.num("fpr", fc);
+  f.num("tpr", tc);
+  return f.o;
+}
+
+// .rkrocdf(): the ROC points of every group with their hull flags.
+Val rocdf(const std::vector<Roc> &rs, const std::vector<std::string> &glev) {
+  std::vector<std::string> gc;
+  std::vector<double> cc, fc, tc;
+  std::vector<int> uc, lc;
+  for (std::size_t q = 0; q < rs.size(); ++q) {
+    const Roc &r = rs[q];
+    for (std::size_t j = 0; j < r.fp.size(); ++j) {
+      gc.push_back(glev[q]);
+      cc.push_back(r.cut[j]);
+      fc.push_back(r.fp[j] / r.nn);
+      tc.push_back(r.tp[j] / r.np);
+      uc.push_back(std::find(r.up.begin(), r.up.end(), j) != r.up.end());
+      lc.push_back(std::find(r.lo.begin(), r.lo.end(), j) != r.lo.end());
+    }
+  }
+  Frame f;
+  f.str("group", gc);
+  f.num("cut", cc);
+  f.num("fpr", fc);
+  f.num("tpr", tc);
+  f.lgl("up", uc.data(), uc.size());
+  f.lgl("low", lc.data(), lc.size());
+  return f.o;
+}
+
+// .rkunc(): the sum of each group's least cost FP + ratio FN.
+double unc(const std::vector<Roc> &rs, double ratio) {
+  double s = 0.0;
+  for (const Roc &r : rs) {
+    double m = HUGE_VAL;
+    for (std::size_t j = 0; j < r.fp.size(); ++j) m = std::min(m, r.fp[j] + ratio * (r.np - r.tp[j]));
+    s += m;
+  }
+  return s;
+}
+
+// The expected cost per case of flag probabilities p.
+double pcost(const std::vector<int> &y, const std::vector<double> &p, double ratio) {
+  double c = 0.0;
+  for (std::size_t i = 0; i < y.size(); ++i) c += y[i] ? ratio * (1 - p[i]) : p[i];
+  return c / static_cast<double>(y.size());
+}
+
+// The ROC of every group (paths of crit "use").
+std::vector<Roc> rocs(const std::vector<double> &s, const std::vector<int> &y, const std::vector<int> &g,
+                      std::size_t G) {
+  std::vector<Roc> rs;
+  for (std::size_t q = 0; q < G; ++q) {
+    std::vector<double> sg;
+    std::vector<int> yg;
+    double nn = 0.0, np = 0.0;
+    for (std::size_t i : grows(g, sat<int>(q))) {
+      sg.push_back(s[i]);
+      yg.push_back(y[i]);
+      (y[i] ? np : nn) += 1;
+    }
+    rs.push_back(mkroc(gpath(sg, &yg, 2), nn, np));
+  }
+  return rs;
+}
+
+bool eqthr(Ctx &c, Val &out) {
+  static const char *const cn[] = {"fpr", "tpr", "use", "opp", "odds"};
+  int crit = 0;
+  CK(pickd(c, "crit", cn, 5, 0, crit));
+  std::vector<double> s;
+  std::vector<int> y, g;
+  std::vector<std::string> glev;
+  CK(thra(c, crit, true, s, y, g, glev));
+  double cut = 0.5;
+  CK(numd(c, "cut", 0.5, -HUGE_VAL, HUGE_VAL, cut));
+  bool hr = false;
+  double ratio = 1.0;
+  CK(posd(c, "ratio", hr, ratio));
+  if (!hr) ratio = 1.0;
+  const std::size_t n = s.size(), G = glev.size();
+  std::vector<Roc> rs;
+  if (!y.empty()) rs = rocs(s, y, g, G);
+  std::vector<double> p(n, 0.0), p0(n);
+  Val rule, mix;
+  if (crit >= 3) {
+    mix = gmix(rs, hpp(rs, crit == 4, ratio), g, s, glev, p);
+  } else {
+    std::vector<double> tg;
+    CK(thrt(c, crit, cut, s, y, glev, tg));
+    std::vector<double> tc(G), tq(G);
+    for (std::size_t q = 0; q < G; ++q) {
+      const std::vector<std::size_t> ix = grows(g, sat<int>(q));
+      std::vector<double> sg;
+      std::vector<int> yg;
+      for (std::size_t i : ix) {
+        sg.push_back(s[i]);
+        if (!y.empty()) yg.push_back(y[i]);
+      }
+      const Gp pt = gpath(sg, y.empty() ? nullptr : &yg, crit);
+      double tp = 0.0, fp = 0.0;
+      grq(pt, gtau(pt, rkrk(tg[q] * pt.mr, pt.mr), crit == 1), tc[q], tq[q], tp, fp);
+      for (std::size_t i : ix) p[i] = (s[i] > tc[q] ? 1.0 : 0.0) + (s[i] == tc[q] ? tq[q] : 0.0);
+    }
+    Frame f;
+    f.str("group", glev);
+    f.num("target", tg);
+    f.num("cut", tc);
+    f.num("q", tq);
+    rule = f.o;
+  }
+  for (std::size_t i = 0; i < n; ++i) p0[i] = s[i] > cut ? 1.0 : 0.0;
+  out = vobj();
+  put(out, "rule", rule);
+  put(out, "mix", mix);
+  put(out, "p", unbox(vnums(p)));
+  put(out, "tab", gtabw(y, p, g, glev));
+  put(out, "tab0", gtabw(y, p0, g, glev));
+  Val cost;
+  if (!y.empty()) {
+    const double con = pcost(y, p, ratio), un = unc(rs, ratio) / static_cast<double>(n);
+    Frame f;
+    f.num("con", std::vector<double>{con});
+    f.num("unc", std::vector<double>{un});
+    f.num("price", std::vector<double>{con - un});
+    cost = f.o;
+  }
+  put(out, "roc", y.empty() ? Val() : rocdf(rs, glev));
+  put(out, "cost", cost);
+  put(out, "crit", vstr(cn[crit]));
+  put(out, "cut", vnum(cut));
+  put(out, "ratio", vnum(ratio));
+  return true;
+}
+
+// .rkpol(): the five policies by group and in total; false when a group
+// lacks an outcome.
+bool pol(const std::vector<double> &s, const std::vector<int> &y, const std::vector<int> &g,
+         const std::vector<std::string> &glev, double ratio, Val &pv, Val &tv) {
+  const std::size_t n = s.size(), G = glev.size();
+  std::vector<double> np(G, 0.0), ng(G, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    ng[sat<std::size_t>(g[i])] += 1;
+    np[sat<std::size_t>(g[i])] += y[i];
+  }
+  for (std::size_t q = 0; q < G; ++q) {
+    if (np[q] == 0 || np[q] == ng[q]) return false;
+  }
+  const std::vector<Roc> rs = rocs(s, y, g, G);
+  static const char *const pn[] = {"maxutil", "single", "parity", "opp", "odds"};
+  std::vector<std::vector<double>> ps(5, std::vector<double>(n, 0.0));
+  // each group's own least-cost cut
+  for (std::size_t q = 0; q < G; ++q) {
+    const Roc &r = rs[q];
+    std::size_t b = 0;
+    for (std::size_t j = 1; j < r.fp.size(); ++j) {
+      if (r.fp[j] + ratio * (r.np - r.tp[j]) < r.fp[b] + ratio * (r.np - r.tp[b])) b = j;
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+      if (g[i] == sat<int>(q)) ps[0][i] = s[i] > r.cut[b] ? 1.0 : 0.0;
+    }
+  }
+  // one cut for all
+  std::vector<double> u(s);
+  std::sort(u.begin(), u.end(), std::greater<double>());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  u.push_back(-HUGE_VAL);
+  double bc = HUGE_VAL, bu = 0.0;
+  for (double t : u) {
+    double cs = 0.0;
+    for (std::size_t i = 0; i < n; ++i) cs += y[i] ? (s[i] <= t ? ratio : 0.0) : (s[i] > t ? 1.0 : 0.0);
+    if (cs < bc) {
+      bc = cs;
+      bu = t;
+    }
+  }
+  for (std::size_t i = 0; i < n; ++i) ps[1][i] = s[i] > bu ? 1.0 : 0.0;
+  // demographic parity among cuts with a probability at the cut
+  std::vector<Gp> pu;
+  for (std::size_t q = 0; q < G; ++q) {
+    std::vector<double> sg;
+    std::vector<int> yg;
+    for (std::size_t i : grows(g, sat<int>(q))) {
+      sg.push_back(s[i]);
+      yg.push_back(y[i]);
+    }
+    pu.push_back(gpath(sg, &yg, 2));
+  }
+  const std::vector<double> tau = fr1(pu, np, 0.0, ratio);
+  for (std::size_t q = 0; q < G; ++q) {
+    double t, qq, tp, fp;
+    grq(pu[q], tau[q], t, qq, tp, fp);
+    for (std::size_t i = 0; i < n; ++i) {
+      if (g[i] == sat<int>(q)) ps[2][i] = (s[i] > t ? 1.0 : 0.0) + (s[i] == t ? qq : 0.0);
+    }
+  }
+  gmix(rs, hpp(rs, false, ratio), g, s, glev, ps[3]);
+  gmix(rs, hpp(rs, true, ratio), g, s, glev, ps[4]);
+  std::vector<std::string> pc, gc, tn;
+  std::vector<double> uc, tc, fc, vc, ls, df;
+  for (int k = 0; k < 5; ++k) {
+    std::vector<double> a(G * 4, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+      const std::size_t q = sat<std::size_t>(g[i]) * 4;
+      a[q + (y[i] ? 0 : 1)] += ps[k][i];
+      a[q + (y[i] ? 2 : 3)] += 1;
+    }
+    for (std::size_t q = 0; q < G; ++q) {
+      const double tp = a[q * 4], fp = a[q * 4 + 1], P = a[q * 4 + 2], N = a[q * 4 + 3];
+      pc.push_back(pn[k]);
+      gc.push_back(glev[q]);
+      uc.push_back((tp + fp) / (P + N));
+      tc.push_back(tp / P);
+      fc.push_back(fp / N);
+      vc.push_back(tp / (tp + fp));
+    }
+    tn.push_back(pn[k]);
+    ls.push_back(pcost(y, ps[k], ratio));
+    df.push_back(ls.back() - ls[0]);
+  }
+  Frame f;
+  f.str("policy", pc);
+  f.str("group", gc);
+  f.num("use", uc);
+  f.num("tpr", tc);
+  f.num("fpr", fc);
+  f.num("ppv", vc);
+  pv = f.o;
+  Frame h;
+  h.str("policy", tn);
+  h.num("loss", ls);
+  h.num("diff", df);
+  tv = h.o;
+  return true;
+}
+
+bool fairfr(Ctx &c, Val &out) {
+  static const char *const cn[] = {"fpr", "tpr", "use"};
+  int crit = 0;
+  CK(pickd(c, "crit", cn, 3, 0, crit));
+  std::vector<double> s;
+  std::vector<int> y, g;
+  std::vector<std::string> glev;
+  CK(thra(c, crit, false, s, y, g, glev));
+  bool hr = false;
+  double ratio = 1.0;
+  CK(posd(c, "ratio", hr, ratio));
+  if (!hr) ratio = 1.0;
+  std::vector<double> grid;
+  const bool hg = c.has("grid");
+  if (hg) {
+    CK(scrv(c, c["grid"], "grid", 0, grid));
+    for (double x : grid) {
+      if (x < 0 || x > 1) return c.fail("`grid` must be between 0 and 1.");
+    }
+  }
+  const std::size_t n = s.size(), G = glev.size();
+  std::vector<Gp> ps;
+  std::vector<double> np(G, 0.0), nn(G, 0.0), ng(G, 0.0);
+  for (std::size_t q = 0; q < G; ++q) {
+    std::vector<double> sg;
+    std::vector<int> yg;
+    for (std::size_t i : grows(g, sat<int>(q))) {
+      sg.push_back(s[i]);
+      yg.push_back(y[i]);
+      ng[q] += 1;
+      (y[i] ? np : nn)[q] += 1;
+    }
+    ps.push_back(gpath(sg, &yg, crit));
+  }
+  // one row: delta, gap, loss, acc, and the rule by group
+  struct Row {
+    double d, gap, loss, acc;
+    std::vector<double> t, q, rate, use, tpr, fpr, ppv;
+  };
+  auto row = [&](double d) {
+    Row r;
+    r.d = d;
+    const std::vector<double> tau = fr1(ps, np, d >= 1 ? 1.0 : d, ratio);
+    double sfp = 0.0, sfn = 0.0, mx = -HUGE_VAL, mn = HUGE_VAL;
+    for (std::size_t q = 0; q < G; ++q) {
+      double t, qq, tp, fp;
+      grq(ps[q], tau[q], t, qq, tp, fp);
+      const double rt = crit == 0 ? fp / nn[q] : crit == 1 ? tp / np[q] : (tp + fp) / ng[q];
+      r.t.push_back(t);
+      r.q.push_back(qq);
+      r.rate.push_back(rt);
+      r.use.push_back((tp + fp) / ng[q]);
+      r.tpr.push_back(tp / np[q]);
+      r.fpr.push_back(fp / nn[q]);
+      r.ppv.push_back(tp / (tp + fp));
+      sfp += fp;
+      sfn += np[q] - tp;
+      mx = std::max(mx, rt);
+      mn = std::min(mn, rt);
+    }
+    r.gap = mx - mn;
+    r.loss = (sfp + ratio * sfn) / static_cast<double>(n);
+    r.acc = 1 - (sfp + sfn) / static_cast<double>(n);
+    return r;
+  };
+  const double d0 = row(1.0).gap;
+  std::vector<double> dl;
+  if (hg) {
+    dl = grid;
+  } else {
+    for (int k = 0; k < 11; ++k) dl.push_back(k == 10 ? d0 : k * (d0 / 10.0));
+  }
+  dl.push_back(d0);
+  std::vector<double> du;
+  for (double x : dl) {
+    if (std::find(du.begin(), du.end(), x) == du.end()) du.push_back(x);
+  }
+  std::vector<double> fd, fg, fl, fa, rd, rc, rq, rr, ru, rt, rf, rp;
+  std::vector<int> fu;
+  std::vector<std::string> rg;
+  for (double d : du) {
+    const Row r = row(d);
+    fd.push_back(d);
+    fg.push_back(r.gap);
+    fl.push_back(r.loss);
+    fa.push_back(r.acc);
+    fu.push_back(d == d0);
+    for (std::size_t q = 0; q < G; ++q) {
+      rd.push_back(d);
+      rg.push_back(glev[q]);
+      rc.push_back(r.t[q]);
+      rq.push_back(r.q[q]);
+      rr.push_back(r.rate[q]);
+      ru.push_back(r.use[q]);
+      rt.push_back(r.tpr[q]);
+      rf.push_back(r.fpr[q]);
+      rp.push_back(r.ppv[q]);
+    }
+  }
+  out = vobj();
+  Frame f;
+  f.num("delta", fd);
+  f.num("gap", fg);
+  f.num("loss", fl);
+  f.num("acc", fa);
+  f.lgl("unc", fu.data(), fu.size());
+  put(out, "front", f.o);
+  Frame h;
+  h.num("delta", rd);
+  h.str("group", rg);
+  h.num("cut", rc);
+  h.num("q", rq);
+  h.num("rate", rr);
+  h.num("use", ru);
+  h.num("tpr", rt);
+  h.num("fpr", rf);
+  h.num("ppv", rp);
+  put(out, "rule", h.o);
+  Val pv, tv;
+  if (!pol(s, y, g, glev, ratio, pv, tv)) pv = tv = Val();
+  put(out, "pol", pv);
+  put(out, "tot", tv);
+  put(out, "crit", vstr(cn[crit]));
+  put(out, "ratio", vnum(ratio));
   return true;
 }
 
