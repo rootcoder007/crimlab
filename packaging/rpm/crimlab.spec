@@ -59,8 +59,16 @@ make -C cli check WERROR=
 
 %changelog
 * Sat Nov 21 2026 rootcoder007 <278967282+rootcoder007@users.noreply.github.com> - 0.1.0-1
-- Rules a table must satisfy, drift of a whole table and Cramer's V, in every language
-- The notice of a newer release is off unless asked for
+- Small counts and missing outcomes; more estimators of a treatment effect from given scores; negative binomial regression
+- Sampling designs, a state-space smoother, splines and the disparity between judges; experiments and trials; tests of transactions
+- The FBI's crime data (in R); panels of people over time
+- The National Crime Victimization Survey as BJS estimates it: rates, totals, prevalence, incidents, percentages, tests of differences, generalised variance functions, and estimates for states and other areas
+- Ordered outcomes as the risk-score literature reports them; spatial dependence after least squares; scores of financial statements
+- Large files and poor connections; data from its publisher (in R)
+- Rules a table must satisfy; drift of a whole table; Cramer's V
+- Alcohol and drug use; intervals for a survey proportion; presets for two public files of Health Canada
+- New options of cntmix, gologt, cntreg, cbatt, dmlx, rcttml, blkprm, insphs and yoyjs, and the corrections listed in the NEWS of 0.1.0
+- The notice of a newer release is off unless asked for; the installers check the release key by default
 
 * Fri Nov 20 2026 rootcoder007 <278967282+rootcoder007@users.noreply.github.com> - 0.0.4-1
 - The loader and thread libraries are named at the link, for C libraries that keep them outside libc
