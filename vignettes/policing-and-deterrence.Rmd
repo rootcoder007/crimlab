@@ -43,7 +43,7 @@ clrsmp(clra = c(minor = 90, serious = 20), reca = c(100, 50),
 
 ## Rates and disparities when exposure is measured by a proxy
 
-`expbnd()`: Recorded counts (stops, searches, uses of force) are rates per unit of exposure to police, and exposure is seldom observed. If each group's true exposure lies within a factor `gamma` of an observed proxy (residents, drivers on the road, calls for service), each group's true rate lies within a factor `gamma` of its proxy rate, and the ratio of two groups' true rates within a factor `gamma^2` of the proxy ratio. The direction of a disparity is settled only when the proxy ratio lies outside that band. See `proof("expbnd")`.
+`expbnd()`: Recorded counts (stops, searches, uses of force) are rates per unit of exposure to police, and exposure is seldom observed. If each group's true exposure lies within a factor `gamma` of an observed proxy (residents, drivers on the road, calls for service), each group's true rate lies within a factor `gamma` of its proxy rate, and the ratio of two groups' true rates within a factor `gamma^2` of the proxy ratio. The direction of a disparity is settled only when the proxy ratio lies outside that band.
 
 ```{r expbnd}
 expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)
@@ -51,7 +51,7 @@ expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)
 
 ## Risk difference when group membership is misrecorded
 
-`misrd()`: When the group a person is recorded in (an officer's perception of race, say) differs at random from the true one, with the same error rates whatever the outcome, the measured groups are mixtures of the true ones. The measured risk difference is then the true one times the factor (se + sp - 1) p (1 - p) / (d1 d0), where `d1` and `d0` are the shares recorded in each group. For any sensitivity and specificity it is never larger in size than the true difference, so a disparity in recorded data understates the true one; with `se + sp >= 1` it never has the opposite sign, while with `se + sp < 1` a difference other than 0 has it. See `proof("misrd")`.
+`misrd()`: When the group a person is recorded in (an officer's perception of race, say) differs at random from the true one, with the same error rates whatever the outcome, the measured groups are mixtures of the true ones.
 
 ```{r misrd}
 misrd(r1 = 0.3, r0 = 0.1, prev = 0.4, se = 0.8, sp = 0.9)
@@ -107,7 +107,7 @@ plot(res)
 
 ## Repeat victimisation: how often the same targets are victimised again
 
-`rptvic()`: Asks how much crime falls on targets (people, households, addresses, businesses) already victimised, and how soon a repeat follows. From one record per incident with the target's identifier (and its date):
+`rptvic()`: Asks how much crime falls on targets (people, households, addresses, businesses) already victimised, and how soon a repeat follows.
 
 ```{r rptvic}
 set.seed(8)
@@ -145,7 +145,7 @@ rptc(unit = c("a", "a", "b", "b", "b"), year = c(2020, 2021, 2020, 2021,
 
 ## Offending chosen under certainty and severity of sanction
 
-`detrsp()`: An offender picks the level of offending `x` from a menu to maximise the benefit less the expected sanction, `ben - p * sanc`, with the sanction increasing in `x`. For any shape of the benefit (no concavity, no smoothness) the chosen level never rises with the certainty `p`, and never rises when the sanction schedule grows faster: convexity buys a unique and smooth response, not its direction. Gives the chosen level at each certainty; of tied optima (within `1e-12`), the largest.
+`detrsp()`: Offending chosen under certainty and severity of sanction
 
 ```{r detrsp}
 x <- 0:10
@@ -155,7 +155,7 @@ detrsp(x, ben = 3 * sqrt(x) - (x %% 3 == 0), sanc = x^1.5,
 
 ## Which deterrence effects a design identifies
 
-`dtrid()`: For the response y = b0 + b1 p + b2 s + b3 c to the certainty `p`, severity `s` and celerity (delay) `c` of the sanction regimes observed, a dimension that never varies has no identified coefficient, and the coefficients are identified exactly when the design (1, p, s, c) has full rank. Gives the rank and, for each dimension, whether its effect is identified given the others (full rank, or the rank falls without it). With `log = TRUE` the design is (1, log p, log s, c): the expected cost of an offence p s exp(-rho c) is linear on that scale, and with a response `y` the ratio of the celerity to the certainty coefficient, `-b3 / b1`, is the discount rate `rho` the response implies.
+`dtrid()`: For the response y = b0 + b1 p + b2 s + b3 c to the certainty p, severity s and celerity (delay) c of the sanction regimes observed, a dimension that never varies has no identified coefficient, and the coefficients are identified exactly when the design (1, p, s, c) has full rank. Gives the rank and, for each dimension, whether its effect is identified given the others (full rank, or the rank falls without it). With `log = TRUE` the design is (1, log p, log s, c): the expected cost of an offence p s exp(-rho c) has the log log p + log s - rho c, linear on that scale, so a response to the expected cost has b3 = -rho b1, and -b3 / b1 is the discount rate rho the response implies. The rate is identified only under that model of the response.
 
 ```{r dtrid}
 # certainty varied at fixed severity and celerity
@@ -170,7 +170,7 @@ dtrid(p, s, c, y, log = TRUE)$disc
 
 ## The criminal, citizen and inspector game
 
-`inspg()`: Replicator dynamics of a rock-paper-scissors game of three strategies (criminals, citizens, inspectors), each beating the next with stake `a`: x_i' = a x_i (x_{i+1} - x_{i+2}). The centroid is the only interior rest point and x1 x2 x3 is conserved, so the shares circle the centroid for ever and more inspection does not steadily lower crime (D'Orsogna and Perc 2015). Integrated by fourth-order Runge-Kutta; the drift of the invariant measures the integration error.
+`inspg()`: The criminal, citizen and inspector game
 
 ```{r inspg}
 g <- inspg(1, c(0.5, 0.3, 0.2), steps = 200)
@@ -179,7 +179,7 @@ g$drift
 
 ## Phase diagram of the inspection game
 
-`insphs()`: The inspection game of Helbing et al. (2010) with cooperators (C), criminals (P) and inspectors (O), against C, P, O: C earns (1, 0, 1), P earns (T, 0, T - 1) for the temptation `T`, O earns `1 - g` whatever it meets for the inspection cost `g`. Discrete replicator steps x += rate * x * (f - mean f) (negative shares set to 0, the shares normalised) run from `x0` at each point of a grid of temptations and costs; the final shares map the phases of the game, the criminals' share standing for the crime rate.
+`insphs()`: A well-mixed version of the inspection game of criminals, inspectors and ordinary people (Perc, Donnay and Helbing 2013), here with cooperators (C, the ordinary people), criminals (P) and inspectors (O): against C, P, O, C earns (1, 0, 1), P earns (T, 0, T - 1) for the temptation `T`, O earns `1 - g` whatever it meets for the inspection cost `g`. The criminals' payoffs are the source's with the fine as the unit (its relative temptation); the others are simplified: an ordinary person loses 1, not `T`, to a criminal, and an inspector gets no reward for meeting one. The source plays the game on a lattice, each player imitating a neighbour by the Fermi rule, and its phases (cycles of dominance, abrupt transitions) come from that spatial structure; the steps here have no space, so the phases they map are not the source's. Discrete replicator steps x_k <- x_k + rate x_k (f_k - fbar), f_k the payoff of strategy k against the current shares, fbar = sum x_k f_k and eta = `rate` (negative shares set to 0, the shares normalised) run from `x0` at each point of a grid of temptations and costs; the final shares map the phases of the game, the criminals' share standing for the crime rate.
 
 ```{r insphs}
 ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
@@ -194,7 +194,7 @@ try(insphs(0.4, 0.85, model = "perc", noise = 0))
 
 ## Collider bias of arrest data
 
-`colarr()`: Two causes of arrest with prevalences `a` and `e`, independent in the population, and a background cause of prevalence `bg`; a person is arrested when any is present. Among arrestees the two causes are no longer independent: their odds ratio is exactly `bg`, below 1, and the negative association grows as arrests for other reasons become rare. Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
+`colarr()`: Two causes of arrest with prevalences `a` and `e`, independent in the population, and a background cause of prevalence b_g (`bg`); a person is arrested when any is present. Among arrestees the two causes are no longer independent: with c11 ~ a e, c10 ~ a (1 - e), c01 ~ (1 - a) e and c00 ~ (1 - a)(1 - e) bg, their odds ratio c11 c00 / (c10 c01) is exactly b_g, below 1, and the negative association grows as arrests for other reasons become rare. Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
 
 ```{r colarr}
 colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))

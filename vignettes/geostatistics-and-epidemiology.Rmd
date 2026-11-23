@@ -174,7 +174,7 @@ spsamp(s, 5, seed = 1)
 
 ## Bayes outbreak detection
 
-`bayout()`: The Bayes detector of `surveillance::algo.bayes()` (Riebler 2004; Hoehle 2007) for a series of counts: at each time `t` the reference counts are the `w` before it (`acty = TRUE`) and, in each of the `b` years before, the 2 w + 1 counts around the same time of year (`freq` counts per year); missing counts are left out. With `s` their sum and `n` their number, the posterior predictive distribution of the count at `t` under a Poisson model with a flat prior is negative binomial of size `s + 0.5` and probability `n / (n + 1)`; its `1 - alpha` quantile is the upper bound, and a count above it raises an alarm. The same series may be calls for service, emergency visits or reported crimes of one kind.
+`bayout()`: The Bayes detector of `surveillance::algo.bayes()` (Riebler 2004; Hoehle 2007) for a series of counts: at each time `t` the reference counts are the `w` before it (`acty = TRUE`) and, in each of the `b` years before, the 2 w + 1 counts around the same time of year (`freq` counts per year); missing counts are left out. With s their sum and n their number, the posterior predictive distribution of the count x_t under a Poisson model with a flat (Jeffreys) prior is
 
 ```{r bayout}
 bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)
@@ -201,7 +201,7 @@ kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),
 
 ## The Leroux precision matrix
 
-`lerprc()`: The precision of the area effects in the model of Leroux, Lei and Breslow (2000), tau (rho Q + (1 - rho) I), with `Q = D - W` the Laplacian of the neighbour weights: independent effects at `rho = 0`, the intrinsic conditional autoregression at `rho = 1`.
+`lerprc()`: The Leroux precision matrix
 
 ```{r lerprc}
 lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
@@ -209,7 +209,7 @@ lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
 
 ## The BYM2 area structure
 
-`bym2sc()`: The scaled structure of the BYM2 model of Riebler et al. (2016): the generalised inverse `G` of the Laplacian `Q` of the neighbour weights (from its eigenvalues above `tol` times the largest), the scaling factor `s`, the geometric mean of the diagonal of `G`, so that the structured effect has a generalised variance of 1, and the covariance of the area effects ((1 - phi) I + phi G / s) / tau. The graph must be connected and every area must have a neighbour.
+`bym2sc()`: The scaled structure of the BYM2 model of Riebler et al. (2016), the reparametrised model of Besag, York and Mollie (1991): the generalised inverse G of the Laplacian Q = D - W of the neighbour weights (from its eigenvalues above `tol` times the largest), the scaling factor s = exp(mean(log diag(G))), the geometric mean of the diagonal of G, so that the structured effect has a generalised variance of 1, and the covariance of the area effects
 
 ```{r bym2sc}
 w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))
@@ -231,7 +231,7 @@ ecolrg(y, e, x)
 
 ## Eigenvector spatial filtering
 
-`evfilt()`: Adds Moran eigenvectors of the neighbour weights to the regression of `v` on an intercept and `x` by forward selection, so that the residuals lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and Griffith 2007). The Moran eigenvectors are the eigenvectors of the symmetrised weights (W + W') / 2 orthogonal to the constant (computed in the Helmert basis), each with Moran's I n / S0 lambda; the candidates are those with Moran's I above `-1 / (n - 1)` (`"positive"`, the usual choice), below it, or all. Selection by `method`: `"moran"` takes the vector that most reduces the absolute residual Moran's I until it is below `tol`; `"aic"` and `"press"` (the leave-one-out prediction error) while they fall; `"r2"` while R-squared rises by `tol` or more. At least two residual degrees of freedom are kept.
+`evfilt()`: Adds Moran eigenvectors of the neighbour weights to the regression of `v` on an intercept and `x` by forward selection, so that the residuals lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and Griffith 2007). The Moran eigenvectors are the eigenvectors of the symmetrised weights (W + W') / 2 orthogonal to the constant (computed in the Helmert basis), each with Moran's I (n / S0) lambda_k, lambda_k its eigenvalue and S_0 the sum of the weights; the candidates are those with Moran's I above -1 / (n - 1) (`"positive"`, the usual choice), below it, or all. Selection by `method`: `"moran"` takes the vector that most reduces the absolute residual Moran's I until it is below `tol`; `"aic"` and `"press"` (the leave-one-out prediction error) while they fall; `"r2"` while R-squared rises by `tol` or more. At least two residual degrees of freedom are kept.
 
 ```{r evfilt}
 w <- 1 * (abs(outer(1:8, 1:8, "-")) == 1)
@@ -241,7 +241,7 @@ evfilt(v, w, method = "aic")
 
 ## The metapopulation SIR model
 
-`spsir()`: The deterministic SIR model on patches (Keeling and Rohani 2008, sec. 7.3): the force of infection on patch `i` is beta sum_j C_ij I_j / N_j with the coupling C = (1 - kappa) I + kappa W~, W~ the row-standardised neighbour weights, so that a share `kappa` of the pressure comes from neighbours; recovery is at rate `gamma`. Integrated by the classical fourth-order Runge-Kutta method in steps of `dt`. The same equations describe the spread of an outbreak of violence between neighbourhoods in contagion models.
+`spsir()`: The deterministic SIR model on patches (Keeling and Rohani 2008, sec. 7.3).
 
 ```{r spsir}
 w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
@@ -251,7 +251,7 @@ spsir(c(10, 0, 0), w, rep(1000, 3), beta = 0.6, gamma = 0.2,
 
 ## Spatial frailty and cure models
 
-`sfrail()`, `sfcure()`: `sfrail()` fits the Weibull proportional hazards model with log-frailties of the areas under an intrinsic conditional autoregression, h(t) = rho t^(rho - 1) exp(x beta + u_area) (Banerjee, Wall and Carlin 2003); `sfcure()` the promotion-time cure model (Chen, Ibrahim and Sinha 1999), S(t) = exp(-theta (1 - exp(-G(t)))), theta = exp(x beta + u_area) and G(t) = exp(c + rho log t), whose cure fraction is `exp(-theta)`. Both maximise the penalised likelihood, the penalty tau u'Qu / 2 with `Q` the Laplacian of the neighbour weights, by Newton-Raphson from 0 on the analytic gradient with a Hessian by central differences, the step halved while the objective falls, until a step is below `tol` (200 iterations at most). The standard errors come from the last Hessian; the first is that of the log shape.
+`sfrail()`, `sfcure()`: Spatial frailty and cure models
 
 ```{r sfrail}
 # simulated survival times in three areas

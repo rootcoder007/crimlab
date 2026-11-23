@@ -55,7 +55,7 @@ plot(r)
 
 ## Fairness of a lineup from mock witnesses
 
-`lnsize()`: Asks whether a lineup singles out its suspect. People who never saw the crime (mock witnesses) read the witness's description and pick the lineup member who fits it best; in a fair lineup of `k` they pick each member about equally often. A choice of 0 records a mock witness who chose no one. With `n` mock witnesses, `m` of whom chose a member, and `o_i` the choices of member `i`:
+`lnsize()`: Asks whether a lineup singles out its suspect. People who never saw the crime (mock witnesses) read the witness's description and pick the lineup member who fits it best; in a fair lineup of `k` they pick each member about equally often. A choice of 0 records a mock witness who chose no one.
 
 ```{r lnsize}
 # 40 mock witnesses, a lineup of six, the suspect in position 3
@@ -72,7 +72,7 @@ plot(res)
 
 ## Calibration line of an assay
 
-`txcal()`: Fits the calibration line of a quantitative assay (the response, an analyte to internal standard peak-area ratio say, against the known concentration of each calibrator) by weighted least squares, and reads unknown samples off it. Weights `1/x^2` or `1/x` keep the precise low calibrators from being swamped by the high ones, as is usual when the error grows with the concentration. The limits of detection and of quantitation follow the calibration-curve rule of ICH Q2: `k[1]` and `k[2]` (3.3 and 10) times the residual standard error over the slope.
+`txcal()`: Fits the calibration line of a quantitative assay (the response, an analyte to internal standard peak-area ratio say, against the known concentration of each calibrator) by weighted least squares, and reads unknown samples off it. Weights `1/x^2` or `1/x` keep the precise low calibrators from being swamped by the high ones, as is usual when the error grows with the concentration.
 
 ```{r txcal}
 conc <- c(5, 10, 25, 50, 100, 250)
@@ -178,7 +178,7 @@ try(ebac(4, 0, 2))
 
 ## Standard drinks in a volume of a beverage
 
-`stddrk()`: The number of standard drinks in `vol` millilitres of a beverage of `abv` per cent alcohol by volume: the grams of ethanol (the volume of ethanol times its density, 0.789 g per mL at 20 degrees Celsius) over the grams a country calls one drink. Countries differ by a factor of two and more (Kalinowski and Humphreys 2016), so a count of drinks means nothing without the standard it was counted in.
+`stddrk()`: Standard drinks in a volume of a beverage
 
 ```{r stddrk}
 # a 341 mL bottle of 5% beer, a 142 mL glass of 12% wine, 43 mL of 40%
