@@ -136,6 +136,8 @@ bool lgtreg(Ctx &c, Val &out) {
   CK(num(c, c["y"], "y", yv, n));
   CK(ychk(c, yv, true, "y"));
   if (n <= p + 1) return c.fail("`x` needs more rows than columns plus one.");
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   Dv th;
   Val d1;
   CK(num(c, arg(c, "tol", d1, 1e-10), "tol", th, 1, 0.0, true));
@@ -145,7 +147,8 @@ bool lgtreg(Ctx &c, Val &out) {
   std::vector<double> w(2 * q * q + 4 * q), cf(q), se(q);
   std::vector<int> iw(sat<std::size_t>(n));
   double dev = 0.0;
-  const int rc = clab_lgtreg(xv.data(), n, p, yv.p(), th[0], mi, cf.data(), se.data(), &dev, w.data(), iw.data());
+  const int rc = clab_lgtregw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, th[0], mi, cf.data(), se.data(),
+                              &dev, w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("no fit: collinear columns, or separated outcomes (no convergence within `maxit` steps).");
   }
@@ -314,13 +317,26 @@ bool dmlx(Ctx &c, Val &out) {
     else if (md == 6 || md == 7) CK(pick(c, c["score"], "score", s67, 2, sc));
     else return c.fail("`score` must be NULL for model \"%s\".", dmdl[md]);
   }
-  // folds: a vector, or a matrix with one column per repetition
-  const Val &fo = c["fold"];
+  // folds: a vector, or a matrix with one column per repetition; none
+  // without pred: five dealt from seed as suplrn() deals them (.dmlfold())
+  Val dfo;
+  if (!onef && !c.has("fold")) {
+    const Val &sv0 = c["seed"];
+    const double sd = !c.has("seed") ? 1 : (isnum(sv0) && vlen(sv0) == 1 ? dbl(sv0)[0] : -1);
+    if (n >= 5 && std::isfinite(sd) && sd >= 0) {
+      std::vector<int> f(sn), iw(sn + 1);
+      CK(kchk(c, clab_kfold(n, 5, static_cast<unsigned int>(std::fmod(sd, 4294967296.0)), f.data(), iw.data())));
+      dfo = varr();
+      for (int e : f) dfo.a.push_back(vnum(e + 1));
+    }
+  }
+  const bool dflt = dfo.t == Val::ARR;
+  const Val &fo = dflt ? dfo : c["fold"];
   int fdim[2] = {-1, -1};
   const bool fm = fo.t == Val::ARR && !fo.a.empty() && fo.a[0].t == Val::ARR && shape(fo, 2, fdim, 0);
   const int nrep = fm ? fdim[1] : 1;
   // clab::xlen() in R refuses NULL first
-  if (!onef && !c.has("fold")) return c.fail("`fold` must be a vector, got NULL.");
+  if (!onef && !dflt && !c.has("fold")) return c.fail("`fold` must be a vector, got NULL.");
   if (!onef && (nrep < 1 || (fm ? fdim[0] : sat<int>(vlen(fo))) != n)) {
     return c.fail("`fold` must have one row per row of `x`.");
   }

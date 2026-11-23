@@ -941,8 +941,11 @@ bool rscchi(Ctx &c, Val &out) {
     for (std::size_t i = 0; i < sn; ++i) sp[zz(ps[i])] = st[i];
     for (int a : sp) nh[zz(a)] += 1.0;
   }
+  static const char *const lo[] = {"fail", "certainty", "adjust"};
+  int lon = 0;
+  CK(pickd(c, "lonely", lo, 3, 0, lon));
   for (double v : nh) {
-    if (v < 2) return c.fail("a stratum has one first-stage unit: its variance cannot be estimated.");
+    if (v < 2 && lon == 0) return c.fail("a stratum has one first-stage unit: its variance cannot be estimated.");
   }
   std::vector<double> fv;
   if (c.has("fpc")) {
@@ -960,7 +963,7 @@ bool rscchi(Ctx &c, Val &out) {
   }
   const int K = (lx.g - 1) * (ly.g - 1);
   std::vector<double> tab(zz(lx.g) * zz(ly.g)), test(16), dlt(zz(K)), aux(3);
-  const int rc = clab_rscchi(lx.code.data(), ly.code.data(), lx.g, ly.g, n, wv.data(), st.data(), nst, ps.data(),
+  const int rc = clab_rscchi(lx.code.data(), ly.code.data(), lx.g, ly.g, n, wv.data(), st.data(), lon, nst, ps.data(),
                              nps, fv.empty() ? nullptr : fv.data(), tab.data(), test.data(), dlt.data(), aux.data());
   if (rc == CLAB_EDOM) return c.fail("the design effects cannot be found: a margin of the table, or its variance, is 0.");
   if (rc != CLAB_OK) return kerr(c, "rscchi", rc);

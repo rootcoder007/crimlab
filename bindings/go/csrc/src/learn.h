@@ -20,6 +20,8 @@ struct Dat {
   const double *y;
   const int *idx;
   int m;
+  // the weight of each of the n rows, or none (every row 1); read by glm()
+  const double *w = nullptr;
 };
 
 // Scratch for path(): doubles; and p ints.

@@ -537,6 +537,14 @@ bool xcser(Ctx &c, Val &out) {
 }
 
 bool kmrec(Ctx &c, Val &out) {
+  const bool hw = c.has("w");
+  if (hw) {
+    if (c.has("unit")) return c.fail("`w` is not read with `unit`: give one row per event time.");
+    const std::size_t nt = vlen(c["time"]);
+    for (const char *a : {"event", "grp"}) {
+      if (c.has(a) && vlen(c[a]) != nt) return c.fail("`%s` must have one value per row of `time`.", a);
+    }
+  }
   Dv tv;
   CK(num(c, c["time"], "time", tv, -1, 0.0));
   const std::size_t s0 = tv.n();
@@ -560,6 +568,21 @@ bool kmrec(Ctx &c, Val &out) {
       CK(bin01(c, c["event"], "event", s0, ev));
     }
     for (std::size_t i = 0; i < s0; ++i) gr.push_back(hg ? gl.code[i] : 0);
+    if (hw) {
+      // each row repeated w times (.kmw())
+      std::vector<std::size_t> rp;
+      CK(fwts(c, s0, rp));
+      std::vector<double> t2;
+      std::vector<int> e2, g2;
+      for (std::size_t i : rp) {
+        t2.push_back(t[i]);
+        e2.push_back(ev[i]);
+        g2.push_back(gr[i]);
+      }
+      t.swap(t2);
+      ev.swap(e2);
+      gr.swap(g2);
+    }
   } else {
     if (c.has("event")) return c.fail("`event` is not read with `unit`: the gaps are the events.");
     Lab u;

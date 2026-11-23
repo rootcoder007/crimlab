@@ -531,6 +531,37 @@ bool vodtst(Ctx &c, Val &out) {
   put(out, "ratio", vnums(ra));
   put(out, "sign", vints(sg));
   if (has) put(out, "adj", vnums(adj));
+  if (!c.has("level")) return true;
+  // Woolf's interval of the odds ratio and its Wald test (R/disp.R)
+  Dv lv;
+  CK(num(c, c["level"], "level", lv, 1));
+  const double level = lv[0];
+  if (!(level > 0 && level < 1)) return c.fail("`level` must be one number in (0, 1).");
+  const double z = clab_qnorm(1 - (1 - level) / 2);
+  const std::size_t r = sat<std::size_t>(i - 1);
+  std::vector<double> se(un, NA), lo(un, NA), hi(un, NA), pv(un, NA), alo(un, NA), ahi(un, NA);
+  for (std::size_t k = 0; k < un; ++k) {
+    const double s = std::sqrt(1 / d[k] + 1 / d[r] + 1 / ni[k] + 1 / ni[r]);
+    if (k == r || !std::isfinite(s)) continue;
+    const double l = std::log(ra[k]);
+    se[k] = s;
+    lo[k] = std::exp(l - z * s);
+    hi[k] = std::exp(l + z * s);
+    pv[k] = 2 * clab_pnorm(-std::fabs(l) / s);
+    if (has) {
+      const double f = ra[k] / adj[k];
+      alo[k] = lo[k] / f;
+      ahi[k] = hi[k] / f;
+    }
+  }
+  put(out, "se", vnums(se));
+  put(out, "lo", vnums(lo));
+  put(out, "hi", vnums(hi));
+  put(out, "p", vnums(pv));
+  if (has) {
+    put(out, "adjlo", vnums(alo));
+    put(out, "adjhi", vnums(ahi));
+  }
   return true;
 }
 
@@ -1300,8 +1331,30 @@ bool sellab(Ctx &c, Val &out) {
   CK(wts(c, w, n));
   if (!pos(w, &rel)) return c.fail("the judge released nobody.");
   if (!pos(w, &rule)) return c.fail("the rule releases nobody.");
+  // .ckmarg("per"): "released" or "all"
+  int pa = 0;
+  if (c.has("per")) {
+    const Val &pv = c["per"];
+    const Val &p1 = pv.t == Val::ARR && pv.a.size() == 1 ? pv.a[0] : pv;
+    if (p1.t == Val::STR && p1.s == "all") {
+      pa = 1;
+    } else if (!(p1.t == Val::STR && p1.s == "released")) {
+      return c.fail("`per` must be one of \"released\", \"all\", not \"%s\".", p1.t == Val::STR ? p1.s.c_str() : "?");
+    }
+  }
   double r[6];
   CK(kchk(c, clab_sellab(yv.data(), rel.data(), rule.data(), w.p(), sat<int>(n), r)));
+  if (pa == 1) {
+    // per defendant heard: the rates over the weight of everyone
+    double sw = 0, sr = 0, sj = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      sw += w[i];
+      if (rule[i]) sr += w[i];
+      if (rel[i]) sj += w[i];
+    }
+    r[0] *= sj / sw;
+    for (int k = 2; k < 5; ++k) r[k] *= sr / sw;
+  }
   static const char *const nm[] = {"obs", "unobs", "lower", "upper", "width", "naive"};
   out = nvec(6, nm, r);
   return true;
@@ -1585,6 +1638,26 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 }
 
 #include "jx.inc"
+
+// .kmw(): the rows repeated by their frequencies w (kmrec(), rptvic()),
+// whole numbers from 1, one per row; rep holds the row of each copy.
+bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
+  const Val &o = c["w"];
+  bool ok = isnum(o) && vlen(o) == n;
+  const std::vector<double> w = ok ? dbl(o) : std::vector<double>();
+  double s = 0;
+  for (std::size_t i = 0; ok && i < n; ++i) {
+    ok = std::isfinite(w[i]) && w[i] >= 1 && w[i] == std::floor(w[i]);
+    if (ok) s += w[i];
+  }
+  if (!ok) return c.fail("`w` must be whole numbers from 1, one per row.");
+  if (s > 2147483647.0) return c.fail("`w` must add up to at most 2147483647.");
+  rep.clear();
+  rep.reserve(static_cast<std::size_t>(s));
+  for (std::size_t i = 0; i < n; ++i) rep.insert(rep.end(), static_cast<std::size_t>(w[i]), i);
+  return true;
+}
+
 #include "jfair.inc"
 #include "jtrace.inc"
 #include "jaor.inc"
@@ -1728,7 +1801,7 @@ const Ent ents[] = {
     {"clssmp", "cluster nclus m? frac? size? msize? rho? seed?", vr::clssmp},
     {"kalfl", "y model? var? h? level? init?", vr::kalfl},
     {"splfit", "y x type? k? nseg? lambda? newx? level?", vr::splfit},
-    {"jdgdsp", "judge d strata? grp? nperm? seed? level?", vr::jdgdsp},
+    {"jdgdsp", "judge d strata? grp? nperm? seed? level? q?", vr::jdgdsp},
     {"rndtst", "y tr block? stat? alt? level? nperm? seed?", vr::rndtst},
     {"ltnsq", "k? y? row? col? trt? greek? graeco? level? seed?", vr::ltnsq},
     {"fct2k", "k gen? y? level?", vr::fct2k},
@@ -1752,7 +1825,7 @@ const Ent ents[] = {
     {"acatlg", "data y x par? lev? level? maxit?", vr::acatlg},
     {"lmspd", "y x w int?", vr::lmspd},
     {"bayord", "data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?", vr::bayord},
-    {"vodtst", "day night ref? shift?", vodtst},
+    {"vodtst", "day night ref? shift? level?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
     {"dspbm", "pop contact force ref?", dspbm},
@@ -1774,7 +1847,7 @@ const Ent ents[] = {
     {"rtmhs", "x1 x2 cut w?", rtmhs},
     {"incap", "lam q s share?", incap},
     {"incapr", "lam t0 s r?", incapr},
-    {"sellab", "y rel rule w?", sellab},
+    {"sellab", "y rel rule w? per?", sellab},
     {"losbnd", "done open", losbnd},
     {"sntbnd", "y z treat? w?", sntbnd},
     {"hzdsel", "s h l surh surl", hzdsel},
@@ -1875,7 +1948,7 @@ const Ent ents[] = {
     {"tpbhm", "y x grp? pm? psd? level?", tpbhm},
     {"dirsim", "n alpha total? seed?", dirsim},
     {"enpath", "x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr?", enpath},
-    {"lgtreg", "x y tol? maxit?", lgtreg},
+    {"lgtreg", "x y tol? maxit? w?", lgtreg},
     {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?", rfor},
     {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?", cartr},
     {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
@@ -1911,14 +1984,14 @@ const Ent ents[] = {
     {"stkflw", "people? days? adp? alos? t? prd? from? to? expo? per? base? rel? early?", stkflw},
     {"bklog", "arrive dispose horizon? target?", bklog},
     {"trnmat", "state id time?", trnmat},
-    {"lftab", "breaks events cens? level? ci?", lftab},
+    {"lftab", "breaks events? cens? level? ci? q?", lftab},
     {"bandx", "x cnts? rule? cap? fac? floor? clsup? intsca? drop?", bandx},
     {"pbbnd", "x rnd? kind? suplim? supmar? prev? pop? prepop? per?", pbbnd},
     {"hwkfit", "times hor kernel? base? per? start? res? seed? maxit?", hwkfit},
     {"trndrr", "y x? expo? seas? alt? level?", trndrr},
     {"cusrv", "y expd? start? k? h? trans? reset?", cusrv},
     {"xcser", "x y lagmax? dif? level?", xcser},
-    {"kmrec", "time event? grp? unit? end? level?", kmrec},
+    {"kmrec", "time event? grp? unit? end? level? w?", kmrec},
     {"hypq", "lam pref mu? queue? tt?", hypq},
     {"sdbsim", "n steps mode? a0? omega? eta? gam? theta? dt? b? rho? dx? dif? eps? z? sup? seed?", sdbsim},
     {"sdbthr", "a0 omega eps dif gam eta z? k?", sdbthr},
@@ -1931,7 +2004,7 @@ const Ent ents[] = {
     {"synthc", "y unit time first plac?", synthc},
     {"sdidx", "y unit time first reps? seed? level?", sdidx},
     {"cbatt", "y d x? est? tgt? ps? k? calip? nsub? reps? seed? level? norm? se? w? repl? calsc?", cbatt},
-    {"svymx", "y w? strata? psu? fpc? stat? den? by? ref? level?", svymx},
+    {"svymx", "y w? strata? psu? fpc? stat? den? by? ref? level? lonely?", svymx},
     {"wcbx", "y unit time trt? adj? clus? mthd? reps? wtype? ties? stat? ntrt? adopt? eff? alpha? power? seed? level?", wcbx},
     {"wystep", "obs null", wystep},
     {"dmlx", "y d x? model? fold? z? s? t? score? lrn? lrnd? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? trim? clu? pred? stk? nstk? disc? seed? arm?", dmlx},
@@ -2014,7 +2087,7 @@ const Ent ents[] = {
     {"ibench", "y off x? minn? fdr? dr? local?", ibench},
     {"lnroc", "tp pick conf proc? size? far? nboot? seed? level?", lnroc},
     {"lnsize", "choice k? susp? level?", lnsize},
-    {"rptvic", "id t? pop? brk?", rptvic},
+    {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},
     {"bayout", "x freq? b? w? acty? alpha? at?", bayout},
     {"bufexp", "x y? src r w? lonlat?", bufexp},
@@ -2216,7 +2289,7 @@ const Ent ents[] = {
     {"gensw", "data s x target? trim? bins?", ax::gensw},
     {"trnsp", "data y d s x target? trim? nboot? level? seed?", ax::trnsp},
     {"rcttml", "data y d x? fam? inter? g? gx? gbound? bounds? qbound? level? se?", ax::rcttml},
-    {"rscchi", "x y w? strata? psu? fpc?", ax::rscchi},
+    {"rscchi", "x y w? strata? psu? fpc? lonely?", ax::rscchi},
     {"mipmm", "data y x? m? k? maxit? ridge? fy? fx? level? seed?", ax::mipmm},
     {"ifesc", "data y d unit time x? r? rmax? se? nboot? seed? level? tol? maxit?", ax::ifesc},
     {"updwn", "data y ax ay day wind src area? tol? band? dist? twin? agg? norm? wx? se? ssc? clus? lag? nboot? seed? offs? level?", ax::updwn},

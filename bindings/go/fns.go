@@ -112,7 +112,7 @@ func Kalfl(args string) (string, error) { return Jrun("kalfl", args) }
 // Splfit runs splfit() of the R package (arguments: y x type? k? nseg? lambda? newx? level?; ? marks an optional one).
 func Splfit(args string) (string, error) { return Jrun("splfit", args) }
 
-// Jdgdsp runs jdgdsp() of the R package (arguments: judge d strata? grp? nperm? seed? level?; ? marks an optional one).
+// Jdgdsp runs jdgdsp() of the R package (arguments: judge d strata? grp? nperm? seed? level? q?; ? marks an optional one).
 func Jdgdsp(args string) (string, error) { return Jrun("jdgdsp", args) }
 
 // Rndtst runs rndtst() of the R package (arguments: y tr block? stat? alt? level? nperm? seed?; ? marks an optional one).
@@ -184,7 +184,7 @@ func Lmspd(args string) (string, error) { return Jrun("lmspd", args) }
 // Bayord runs bayord() of the R package (arguments: data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?; ? marks an optional one).
 func Bayord(args string) (string, error) { return Jrun("bayord", args) }
 
-// Vodtst runs vodtst() of the R package (arguments: day night ref? shift?; ? marks an optional one).
+// Vodtst runs vodtst() of the R package (arguments: day night ref? shift? level?; ? marks an optional one).
 func Vodtst(args string) (string, error) { return Jrun("vodtst", args) }
 
 // Orrisk runs orrisk() of the R package (arguments: or rate share; ? marks an optional one).
@@ -250,7 +250,7 @@ func Incap(args string) (string, error) { return Jrun("incap", args) }
 // Incapr runs incapr() of the R package (arguments: lam t0 s r?; ? marks an optional one).
 func Incapr(args string) (string, error) { return Jrun("incapr", args) }
 
-// Sellab runs sellab() of the R package (arguments: y rel rule w?; ? marks an optional one).
+// Sellab runs sellab() of the R package (arguments: y rel rule w? per?; ? marks an optional one).
 func Sellab(args string) (string, error) { return Jrun("sellab", args) }
 
 // Losbnd runs losbnd() of the R package (arguments: done open; ? marks an optional one).
@@ -553,7 +553,7 @@ func Dirsim(args string) (string, error) { return Jrun("dirsim", args) }
 // Enpath runs enpath() of the R package (arguments: x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr?; ? marks an optional one).
 func Enpath(args string) (string, error) { return Jrun("enpath", args) }
 
-// Lgtreg runs lgtreg() of the R package (arguments: x y tol? maxit?; ? marks an optional one).
+// Lgtreg runs lgtreg() of the R package (arguments: x y tol? maxit? w?; ? marks an optional one).
 func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 
 // Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?; ? marks an optional one).
@@ -661,7 +661,7 @@ func Bklog(args string) (string, error) { return Jrun("bklog", args) }
 // Trnmat runs trnmat() of the R package (arguments: state id time?; ? marks an optional one).
 func Trnmat(args string) (string, error) { return Jrun("trnmat", args) }
 
-// Lftab runs lftab() of the R package (arguments: breaks events cens? level? ci?; ? marks an optional one).
+// Lftab runs lftab() of the R package (arguments: breaks events? cens? level? ci? q?; ? marks an optional one).
 func Lftab(args string) (string, error) { return Jrun("lftab", args) }
 
 // Bandx runs bandx() of the R package (arguments: x cnts? rule? cap? fac? floor? clsup? intsca? drop?; ? marks an optional one).
@@ -682,7 +682,7 @@ func Cusrv(args string) (string, error) { return Jrun("cusrv", args) }
 // Xcser runs xcser() of the R package (arguments: x y lagmax? dif? level?; ? marks an optional one).
 func Xcser(args string) (string, error) { return Jrun("xcser", args) }
 
-// Kmrec runs kmrec() of the R package (arguments: time event? grp? unit? end? level?; ? marks an optional one).
+// Kmrec runs kmrec() of the R package (arguments: time event? grp? unit? end? level? w?; ? marks an optional one).
 func Kmrec(args string) (string, error) { return Jrun("kmrec", args) }
 
 // Hypq runs hypq() of the R package (arguments: lam pref mu? queue? tt?; ? marks an optional one).
@@ -721,7 +721,7 @@ func Sdidx(args string) (string, error) { return Jrun("sdidx", args) }
 // Cbatt runs cbatt() of the R package (arguments: y d x? est? tgt? ps? k? calip? nsub? reps? seed? level? norm? se? w? repl? calsc?; ? marks an optional one).
 func Cbatt(args string) (string, error) { return Jrun("cbatt", args) }
 
-// Svymx runs svymx() of the R package (arguments: y w? strata? psu? fpc? stat? den? by? ref? level?; ? marks an optional one).
+// Svymx runs svymx() of the R package (arguments: y w? strata? psu? fpc? stat? den? by? ref? level? lonely?; ? marks an optional one).
 func Svymx(args string) (string, error) { return Jrun("svymx", args) }
 
 // Wcbx runs wcbx() of the R package (arguments: y unit time trt? adj? clus? mthd? reps? wtype? ties? stat? ntrt? adopt? eff? alpha? power? seed? level?; ? marks an optional one).
@@ -970,7 +970,7 @@ func Lnroc(args string) (string, error) { return Jrun("lnroc", args) }
 // Lnsize runs lnsize() of the R package (arguments: choice k? susp? level?; ? marks an optional one).
 func Lnsize(args string) (string, error) { return Jrun("lnsize", args) }
 
-// Rptvic runs rptvic() of the R package (arguments: id t? pop? brk?; ? marks an optional one).
+// Rptvic runs rptvic() of the R package (arguments: id t? pop? brk? w?; ? marks an optional one).
 func Rptvic(args string) (string, error) { return Jrun("rptvic", args) }
 
 // Wdqx runs wdqx() of the R package (arguments: a b c; ? marks an optional one).
@@ -1576,7 +1576,7 @@ func Trnsp(args string) (string, error) { return Jrun("trnsp", args) }
 // Rcttml runs rcttml() of the R package (arguments: data y d x? fam? inter? g? gx? gbound? bounds? qbound? level? se?; ? marks an optional one).
 func Rcttml(args string) (string, error) { return Jrun("rcttml", args) }
 
-// Rscchi runs rscchi() of the R package (arguments: x y w? strata? psu? fpc?; ? marks an optional one).
+// Rscchi runs rscchi() of the R package (arguments: x y w? strata? psu? fpc? lonely?; ? marks an optional one).
 func Rscchi(args string) (string, error) { return Jrun("rscchi", args) }
 
 // Mipmm runs mipmm() of the R package (arguments: data y x? m? k? maxit? ridge? fy? fx? level? seed?; ? marks an optional one).
