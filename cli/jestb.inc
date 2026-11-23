@@ -1117,6 +1117,13 @@ inline Val eshet(const std::vector<double> &g, const std::vector<double> &vv) {
   return f.o;
 }
 
+}  // namespace vr
+namespace jd2 {
+inline void len(const std::vector<int> &dm, const std::vector<double> &rel, const std::vector<int> &cell,
+                const std::vector<double> &w, int q, int minj, std::vector<int> &g, int &nbad);
+}  // namespace jd2
+namespace vr {
+
 bool jdgdsp(Ctx &c, Val &out) {
   Lab j, s, g;
   CK(eslab(c, "judge", 0, j));
@@ -1295,6 +1302,57 @@ bool jdgdsp(Ctx &c, Val &out) {
     put(out, "gaptest", Val());
   }
   put(out, "seed", nperm > 0 ? vnum(seed) : Val());
+  if (c.has("q")) {
+    // .ebleni(): leniency groups by the rule of cntrct() (jd2::len()) with
+    // one weight per case and cells of q decision makers at least
+    Nv qv;
+    CK(cknumd(c, "q", 5, qv, 2, 1e6, false, true));
+    const int qq = sat<int>(qv[0]);
+    std::vector<int> dm(n), cl(n), gl;
+    std::vector<double> rel(n), w1(n, 1.0);
+    for (std::size_t i = 0; i < n; ++i) {
+      dm[i] = j.code[i] + 1;
+      cl[i] = s.code[i] + 1;
+      rel[i] = d[i];
+    }
+    int nbad = 0;
+    jd2::len(dm, rel, cl, w1, qq, qq, gl, nbad);
+    // one row per stratum and judge, in that order
+    std::vector<long long> k(n);
+    for (std::size_t i = 0; i < n; ++i) k[i] = static_cast<long long>(s.code[i]) * static_cast<long long>(nj) + j.code[i];
+    std::vector<long long> u(k);
+    std::sort(u.begin(), u.end());
+    u.erase(std::unique(u.begin(), u.end()), u.end());
+    std::vector<double> un(u.size(), 0.0), ur(u.size(), 0.0), ug(u.size(), NA);
+    std::vector<std::size_t> m(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      m[i] = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), k[i]) - u.begin());
+      un[m[i]] += 1;
+      ur[m[i]] += d[i];
+      ug[m[i]] = gl[i] > 0 ? gl[i] : NA;
+    }
+    std::vector<std::string> us, uj;
+    std::vector<double> rt;
+    for (std::size_t a = 0; a < u.size(); ++a) {
+      us.push_back(s.lev[sat<std::size_t>(u[a] / static_cast<long long>(nj))]);
+      uj.push_back(j.lev[sat<std::size_t>(u[a] % static_cast<long long>(nj))]);
+      rt.push_back(ur[a] / un[a]);
+    }
+    Frame fl;
+    fl.str("strata", us);
+    fl.str("judge", uj);
+    fl.num("n", un);
+    fl.num("rate", rt);
+    fl.num("len", ug);
+    put(out, "lgrp", fl.o);
+    std::vector<double> lc(n), lo(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      lc[i] = gl[i] > 0 ? gl[i] : NA;
+      lo[i] = un[m[i]] > 1 ? (ur[m[i]] - d[i]) / (un[m[i]] - 1) : NA;
+    }
+    put(out, "len", vnums(lc));
+    put(out, "loo", vnums(lo));
+  }
   return true;
 }
 

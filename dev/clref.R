@@ -4809,6 +4809,12 @@ gx <- matrix(c(0.2, -1.1, 0.5, 1.7, -0.3, 0.9, -1.4, 0.1, 1.2, -0.6, 0.8, -0.2),
 gy <- c(0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0)
 ok("lgtreg", x = gx, y = gy, w = ifelse(gy == 1, 2.5, 1))
 bad("lgtreg", x = gx, y = gy, w = rep(0, 12))
+# jdgdsp(q = ): leniency groups within strata
+jq <- rep(paste0("j", 1:8), each = 5)
+dq <- c(1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1)
+ok("jdgdsp", judge = jq, d = dq, strata = rep(c("a", "b"), each = 20), q = 2)
+ok("jdgdsp", judge = jq, d = dq, q = 3)
+bad("jdgdsp", judge = jq, d = dq, q = 1)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

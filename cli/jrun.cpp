@@ -1779,7 +1779,7 @@ const Ent ents[] = {
     {"clssmp", "cluster nclus m? frac? size? msize? rho? seed?", vr::clssmp},
     {"kalfl", "y model? var? h? level? init?", vr::kalfl},
     {"splfit", "y x type? k? nseg? lambda? newx? level?", vr::splfit},
-    {"jdgdsp", "judge d strata? grp? nperm? seed? level?", vr::jdgdsp},
+    {"jdgdsp", "judge d strata? grp? nperm? seed? level? q?", vr::jdgdsp},
     {"rndtst", "y tr block? stat? alt? level? nperm? seed?", vr::rndtst},
     {"ltnsq", "k? y? row? col? trt? greek? graeco? level? seed?", vr::ltnsq},
     {"fct2k", "k gen? y? level?", vr::fct2k},

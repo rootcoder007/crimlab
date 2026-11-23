@@ -11,7 +11,8 @@ jdgdsp(
   grp = NULL,
   nperm = 0,
   seed = NULL,
-  level = 0.95
+  level = 0.95,
+  q = NULL
 )
 }
 \arguments{
@@ -31,6 +32,9 @@ permutation test).}
 or a whole number from 0 to 2147483647.}
 
 \item{level}{The confidence level of the intervals.}
+
+\item{q}{\code{NULL}, or the number of leniency groups of judges within each
+stratum: one whole number from 2 (5 for quintiles).}
 }
 \value{
 A list: \code{judges}, a data frame with a row per judge in sorted
@@ -43,7 +47,9 @@ that of the shrunken effects); with \code{grp}, \code{gap}, a data frame with
 a row per judge (\code{judge}, \code{n1}, \code{n2}, \code{r1}, \code{r2}, \code{gap}, \code{se}) and
 \code{gaptest}, one row (\code{q}, \code{df}, \code{p}, \code{tau2}, \code{pooled} the weighted
 mean gap), else \code{NULL} for both; and \code{seed} (\code{NULL} without
-permutations).
+permutations). With \code{q}, also \code{lgrp}, a data frame with a row per
+stratum and judge (\code{strata}, \code{judge}, \code{n}, \code{rate}, \code{len} the group),
+\code{len}, the group of each case, and \code{loo}, its leave-one-out leniency.
 }
 \description{
 How much judges (or officers, adjudicators) differ in the rate of a
@@ -134,6 +140,20 @@ from 0 to 1000000; \code{seed} not a whole number from 0 to 2147483647;
 the test has 0 degrees of freedom: no stratum holds two decision makers
 who made both decisions (decision makers nested in strata, or a decision
 constant within each stratum).
+
+Leniency groups (\code{q}; Kleinberg et al. 2018, section IV.B): in each
+stratum the judges are ordered by their rate of \code{d = 1}, largest first
+(equal rates by the judge's label in byte order), and the judge in
+position \eqn{p} of \eqn{J} gets group \eqn{\lceil q p / J \rceil}{
+ceiling(q p / J)}: quantiles of judges, not of cases. A stratum with
+fewer than \code{q} judges gets no groups (\code{NA}). This is the rule
+\code{\link[=cntrct]{cntrct()}}, \code{\link[=rernkr]{rernkr()}}, \code{\link[=jdgbal]{jdgbal()}} and \code{\link[=jdgdm]{jdgdm()}} apply when they are
+not given \code{len}, with one weight per case, so \code{len} here can be passed
+to them. \code{loo} is the leave-one-out leniency of each case, the rate of
+its judge in its stratum over the judge's other cases there,
+\eqn{(D_{jc} - d_i) / (n_{jc} - 1)}{(D_jc - d_i) / (n_jc - 1)} (\code{NA} for
+a judge with one case in the stratum), the instrument of the
+judge-leniency designs (see \code{\link[=jdgiv]{jdgiv()}}).
 }
 \examples{
 set.seed(8)
