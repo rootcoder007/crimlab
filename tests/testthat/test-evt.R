@@ -449,3 +449,210 @@ test_that("cmprk: order, labels, one cause, edge cases", {
   ))
   expect_error(plot(r, stack = NA), "cmprk: `stack` must be TRUE or FALSE")
 })
+
+# ---- rskval -------------------------------------------------------------
+
+rvs <- c(0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9)
+rvy <- c(0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1)
+rv2 <- c(0.3, 0.1, 0.2, 0.6, 0.2, 0.5, 0.4, 0.4, 0.9, 0.3, 0.6, 0.7)
+
+test_that("rskval: area, DeLong's variance, Brier, calibration", {
+  r <- rskval(rvs, rvy, bins = 3)
+  expect_s3_class(r, "rskval")
+  a <- r$auc
+  expect_identical(a$grp, "all")
+  expect_equal(c(a$n, a$n1, a$n0), c(12, 6, 6))
+  # 28 of the 36 pairs are in order
+  expect_equal(a$auc, 28 / 36, tolerance = 1e-14)
+  expect_equal(a$se, 0.144871164560059, tolerance = 1e-12)
+  # V10 and V01 by hand
+  v10 <- c(2, 4, 5, 5, 6, 6) / 6
+  v01 <- c(6, 6, 5, 5, 4, 2) / 6
+  expect_equal(a$se^2, var(v10) / 6 + var(v01) / 6, tolerance = 1e-13)
+  h <- qnorm(0.975) * a$se / (a$auc * (1 - a$auc))
+  expect_equal(c(a$lo, a$hi), plogis(qlogis(a$auc) + c(-h, h)))
+  b <- r$brier
+  expect_equal(b$brier, mean((rvs - rvy)^2), tolerance = 1e-14)
+  expect_equal(b$brier, 0.194791666666667, tolerance = 1e-12)
+  expect_equal(c(b$rel, b$res, b$unc),
+               c(0.00130208333333333, 0.0416666666666667, 0.25),
+               tolerance = 1e-12)
+  expect_equal(b$scaled, 1 - b$brier / 0.25)
+  k <- r$cal
+  # stats::glm(y ~ qlogis(p), binomial) and with offset(qlogis(p))
+  expect_equal(c(k$int, k$slope, k$citl),
+               c(0.161023132465218, 1.05416473733621, 0.15082042659128),
+               tolerance = 1e-8)
+  expect_equal(c(k$intlo, k$inthi, k$slopelo, k$slopehi),
+               c(-1.16366988430064, 1.48571614923108, -0.328086585971324,
+                 2.43641606064374), tolerance = 1e-7)
+  expect_equal(k$oe, sum(rvy) / sum(rvs))
+  # tertiles: O = 1, 2, 3 and E = 0.85, 1.8, 3
+  expect_equal(r$tab$events, c(1, 2, 3))
+  expect_equal(r$tab$n * r$tab$pred, c(0.85, 1.8, 3))
+  expect_equal(k$hl, 0.0740174857821917, tolerance = 1e-12)
+  expect_equal(k$hl, sum((c(1, 2, 3) - c(0.85, 1.8, 3))^2 /
+                           (c(0.85, 1.8, 3) * (1 - c(0.85, 1.8, 3) / 4))))
+  expect_equal(k$hldf, 1)
+  expect_equal(k$hlp, 0.785574695129866, tolerance = 1e-10)
+  expect_equal(k$ece, mean(abs(c(0.25, 0.5, 0.75) - c(0.2125, 0.45, 0.75))))
+  expect_equal(k$mce, 0.05)
+  # exact intervals of the rates
+  bt <- stats::binom.test(1, 4)$conf.int
+  expect_equal(c(r$tab$lo[1L], r$tab$hi[1L]), as.numeric(bt))
+  expect_output(print(r), "rskval: 12 cases")
+})
+
+test_that("rskval: the paired test and the groups", {
+  r <- rskval(rvs, rvy, score2 = rv2)
+  # the paired DeLong test of roc.test() in pROC
+  expect_equal(r$pair$z, -0.10358384880813, tolerance = 1e-10)
+  expect_equal(r$pair$p, 0.917499605490513, tolerance = 1e-10)
+  expect_equal(c(r$pair$auc1, r$pair$auc2),
+               c(0.777777777777778, 0.791666666666667), tolerance = 1e-12)
+  # a score against itself: no difference, no variance
+  s <- rskval(rvs, rvy, score2 = rvs)$pair
+  expect_identical(c(s$dif, s$se), c(0, 0))
+  g <- rep(c("a", "b"), 6)
+  q <- rskval(rvs, rvy, grp = g)
+  expect_identical(q$auc$grp, c("all", "a", "b"))
+  a <- rskval(rvs[g == "a"], rvy[g == "a"])
+  expect_equal(q$auc[2L, -1L], a$auc[1L, -1L], ignore_attr = TRUE)
+  expect_equal(q$brier[2L, -1L], a$brier[1L, -1L], ignore_attr = TRUE)
+  expect_equal(q$dif$dif, q$auc$auc[2L] - q$auc$auc[3L])
+  expect_equal(q$dif$se, sqrt(q$auc$se[2L]^2 + q$auc$se[3L]^2))
+  expect_equal(q$dif$p, 2 * pnorm(-abs(q$dif$dif / q$dif$se)))
+  expect_identical(c(q$dif$g1, q$dif$g2), c("a", "b"))
+  # three groups: three pairs; factor labels as text
+  q3 <- rskval(rvs, rvy, grp = factor(rep(c("u", "v", "w"), 4)))
+  expect_identical(paste(q3$dif$g1, q3$dif$g2), c("u v", "u w", "v w"))
+  # the order of the rows does not matter
+  o <- c(7, 3, 12, 1, 9, 5, 2, 11, 4, 8, 6, 10)
+  p <- rskval(rvs[o], rvy[o], grp = g[o], score2 = rv2[o])
+  f <- rskval(rvs, rvy, grp = g, score2 = rv2)
+  for (k in c("auc", "dif", "pair", "brier", "cal", "tab")) {
+    expect_equal(p[[k]], f[[k]], tolerance = 1e-10)
+  }
+  # reversing the score reverses the area
+  expect_equal(rskval(-rvs, rvy)$auc$auc, 1 - 28 / 36)
+})
+
+test_that("rskval: counts, levels, ties and degenerate groups", {
+  set.seed(4)
+  n <- 400
+  lp <- rnorm(n)
+  y <- rbinom(n, 1, plogis(lp - 0.3))
+  p <- pmin(pmax(round(plogis(1.3 * lp + rnorm(n, 0, 0.5)), 2), 0.01),
+            0.99)
+  g <- c("a", "b")[1 + seq_len(n) %% 2]
+  r <- rskval(p, y, g)
+  tb <- aggregate(cnt ~ p + y + g, data.frame(p, y, g, cnt = 1), sum)
+  w <- rskval(tb$p, tb$y, tb$g, w = tb$cnt)
+  for (k in c("auc", "dif", "brier", "cal", "tab")) {
+    expect_equal(w[[k]], r[[k]], tolerance = 1e-9)
+  }
+  expect_equal(w$n, n)
+  # the bins hold equal scores together and about n / bins cases
+  expect_identical(nrow(r$tab), 30L)
+  expect_true(all(abs(r$tab$n[r$tab$grp == "all"] - 40) <= 12))
+  expect_equal(sum(r$tab$n[r$tab$grp == "all"]), n)
+  expect_equal(r$cal$ece[1L], with(r$tab[1:10, ],
+                                   sum(n * abs(obs - pred)) / 400))
+  # at most `bins` distinct scores: Murphy's identity is exact
+  q <- c(0.1, 0.3, 0.5, 0.8)[1 + seq_len(n) %% 4]
+  b <- rskval(q, y)$brier
+  expect_equal(b$brier, b$rel - b$res + b$unc, tolerance = 1e-13)
+  # levels of a tool: no Brier score, rates by level
+  lv <- rskval(1 + seq_len(n) %% 4, y)
+  expect_false(lv$prob)
+  expect_null(lv$brier)
+  expect_null(lv$cal)
+  expect_equal(lv$tab$pred, c(1, 2, 3, 4))
+  expect_equal(lv$tab$obs,
+               as.numeric(tapply(y, 1 + seq_len(n) %% 4, mean)))
+  expect_error(rskval(1 + seq_len(n) %% 4, y, prob = TRUE),
+               "`score` must lie in 0 to 1")
+  expect_null(rskval(q, y, prob = FALSE)$brier)
+  # every score the same: area one half
+  expect_equal(rskval(rep(0.4, 6), c(0, 1, 0, 1, 1, 0))$auc$auc, 0.5)
+  # perfect separation: area 1, no interval, no finite calibration slope
+  s <- rskval(c(0.1, 0.2, 0.8, 0.9), c(0, 0, 1, 1))
+  expect_equal(s$auc$auc, 1)
+  expect_equal(s$auc$se, 0)
+  expect_true(is.na(s$auc$lo) && is.na(s$cal$slope))
+  # a group with one outcome only: NA, not an error
+  o <- rskval(c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7), c(0, 1, 0, 1, 1, 1),
+              grp = c("a", "a", "a", "a", "b", "b"))
+  expect_true(is.na(o$auc$auc[3L]))
+  expect_true(all(is.na(o$dif[c("dif", "se", "z", "p")])))
+  # scores of exactly 0 or 1: no logit, the rest stays
+  z <- rskval(c(0, 0.5, 1, 0.5), c(0, 1, 1, 0))
+  expect_true(is.na(z$cal$int))
+  expect_equal(z$brier$brier, 0.125)
+  expect_equal(z$cal$hl, 0)
+  pf <- tempfile(fileext = ".pdf")
+  grDevices::pdf(pf)
+  on.exit({
+    grDevices::dev.off()
+    unlink(pf)
+  })
+  expect_identical(names(plot(r)), names(r$tab))
+  expect_identical(nrow(plot(lv)), 4L)
+})
+
+test_that("rskval: agrees with pROC and glm on synthetic data", {
+  skip_if_not_installed("pROC")
+  set.seed(5)
+  n <- 500
+  lp <- rnorm(n)
+  y <- rbinom(n, 1, plogis(lp - 0.3))
+  p <- round(plogis(1.3 * lp + rnorm(n, 0, 0.5)), 2) * 0.98 + 0.01
+  p2 <- plogis(lp + rnorm(n))
+  g <- c("a", "b", "c")[1 + seq_len(n) %% 3]
+  r <- rskval(p, y, g, score2 = p2)
+  ro <- pROC::roc(y, p, quiet = TRUE, direction = "<")
+  r2 <- pROC::roc(y, p2, quiet = TRUE, direction = "<")
+  expect_equal(r$auc$auc[1L], as.numeric(pROC::auc(ro)),
+               tolerance = 1e-12)
+  expect_equal(r$auc$se[1L]^2, pROC::var(ro, method = "delong"),
+               tolerance = 1e-10)
+  tt <- pROC::roc.test(ro, r2, method = "delong", paired = TRUE)
+  expect_equal(r$pair$z[1L], unname(tt$statistic), tolerance = 1e-9)
+  expect_equal(r$pair$p[1L], tt$p.value, tolerance = 1e-9)
+  ra <- pROC::roc(y[g == "a"], p[g == "a"], quiet = TRUE, direction = "<")
+  rb <- pROC::roc(y[g == "b"], p[g == "b"], quiet = TRUE, direction = "<")
+  tu <- pROC::roc.test(ra, rb, method = "delong", paired = FALSE)
+  expect_equal(r$dif$z[1L], unname(tu$statistic), tolerance = 1e-9)
+  m <- stats::glm(y ~ qlogis(p), stats::binomial())
+  expect_equal(c(r$cal$int[1L], r$cal$slope[1L]), unname(coef(m)),
+               tolerance = 1e-6)
+  se <- sqrt(diag(vcov(m)))
+  expect_equal(r$cal$slopehi[1L], unname(coef(m)[2L] + qnorm(0.975) *
+                                           se[2L]), tolerance = 1e-5)
+  m0 <- stats::glm(y ~ offset(qlogis(p)), stats::binomial())
+  expect_equal(r$cal$citl[1L], unname(coef(m0)), tolerance = 1e-6)
+})
+
+test_that("rskval: refusals", {
+  errs("rskval", list(
+    list("`score` must have at least one value", numeric(), numeric()),
+    list("`score` must be finite, with no missing values", c(0.1, NA),
+         c(0, 1)),
+    list("`y` must be 0 or 1", c(0.1, 0.2), c(0, 2)),
+    list("`y` must be 0 or 1", c(0.1, 0.2), c(0, NA)),
+    list("`y` must have one value per row, 2", c(0.1, 0.2), c(0, 1, 1)),
+    list("`y` must hold both outcomes", c(0.1, 0.2), c(1, 1)),
+    list("`w` must be positive", c(0.1, 0.2), c(0, 1), w = c(1, 0)),
+    list("`w` must have one value per row, 2", c(0.1, 0.2), c(0, 1),
+         w = 1),
+    list("`score2` must have one value per row, 2", c(0.1, 0.2), c(0, 1),
+         score2 = 0.1),
+    list("`grp` must be labels", c(0.1, 0.2), c(0, 1), grp = c("a", NA)),
+    list("`bins` must be at least 2", c(0.1, 0.2), c(0, 1), bins = 1),
+    list("`bins` must be a whole number", c(0.1, 0.2), c(0, 1),
+         bins = 2.5),
+    list("`prob` must be TRUE or FALSE", c(0.1, 0.2), c(0, 1), prob = 1),
+    list("`level` must be one number strictly between 0 and 1",
+         c(0.1, 0.2), c(0, 1), level = 95)
+  ))
+})
