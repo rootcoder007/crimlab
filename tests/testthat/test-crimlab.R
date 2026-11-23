@@ -1295,6 +1295,27 @@ test_that("every exported function answers one valid call in its shape", {
       c("est", "a", "b", "c", "se", "lo", "hi", "cv")
     ),
     list(
+      quote(ncvst(
+        data.frame(
+          IDPER = c("p1", "p4", "p6", "p9", "p12", "p14"),
+          IDHH = c("h1", "h4", "h6", "h9", "h12", "h14"),
+          YEARQ = rep(c(2021.1, 2022.1), each = 3),
+          WGTVICCY = c(1800, 2400, 2000, 1900, 2500, 2100),
+          V4016 = 1, V4017 = 1, V4018 = NA, V4019 = NA,
+          V4529 = c(17, 11, 56, 20, 1, 40), V4022 = 3
+        ),
+        data.frame(
+          IDPER = paste0("p", 1:16), IDHH = paste0("h", 1:16),
+          YEARQ = rep(c(2021.1, 2022.1), each = 8),
+          WGTPERCY = c(900, 1100, 1000, 1200, 800, 1000, 1300, 700),
+          V2117 = rep(rep(1:2, each = 4), 2),
+          V2118 = rep(c(1, 1, 2, 2), 4), AREA = rep(c("A", "B"), 8)
+        ),
+        "AREA"
+      )),
+      c("est", "cov", "rsp", "cmp")
+    ),
+    list(
       quote(ncvplt(data.frame(year = 2020:2021, rate = 1:2, lo = 0:1,
                               hi = 2:3))),
       c("x", "series", "y", "lo", "hi", "flag")
