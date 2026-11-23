@@ -58,3 +58,5 @@ gbtrj	1e-10	0	the standard errors come from the Hessian by central differences o
 panatt	1e-9	0	the balance smd1 after weighting is a difference of weighted means that cancels to about 1e-4 of their size, weighted by an iterated logistic fit: its last digits are rounding (3e-12 relative between builds)
 mnlogt	1e-10	0	p is a tail probability of z: an error of 1e-14 in z gives 5e-12 in a p of 1e-21
 mlvlgt	1e-10	1e-14	vcov is the inverse of the Hessian of the adaptive quadrature likelihood at the fitted point (5e-12 relative between builds); stab.dmax is a difference of two fits that agree to 7e-8 and cancels
+coxreg	1e-10	1e-12	risk-set sums are differences of cumulative sums over the rows sorted by time; with late entry they lose digits, and Schoenfeld and score residuals that are zero up to rounding are that rounding: about 1e-14 for a covariate of size 50, of either sign
+dynprb	1e-9	1e-13	Newton-Raphson to a step of 1e-8 with the persons' modes iterated to 1e-10; the Gauss-Hermite rule here comes from Newton's method on the recurrence, in R from eigenvalues, both exact to rounding
