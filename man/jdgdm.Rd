@@ -40,7 +40,7 @@ case.}
 
 \item{cells}{The cells of \code{jhat}: a whole number from 1.}
 
-\item{alpha}{The bound's factor of \code{\link[=rerank]{rerank()}}: one number from 1.}
+\item{alpha}{The bound's factor of \code{\link[=rernkr]{rernkr()}}: one number from 1.}
 
 \item{rmax}{\code{NULL}, or the most lenient release rate in each bin:
 \code{bins} numbers from 0 to 1.}
@@ -79,7 +79,7 @@ A model of the decisions themselves, \eqn{\hat J(x)}{J(x)}: the
 predicted probability of release from the characteristics, fitted to
 the decisions only (never the outcomes), averages away the
 decision-makers' inconsistency. \code{jdgdm()} compares four release rules
-at the decision-makers' release rate, each scored by \code{\link[=rerank]{rerank()}}'s
+at the decision-makers' release rate, each scored by \code{\link[=rernkr]{rernkr()}}'s
 imputation: the decision-makers themselves, the predicted
 decision-maker (release the highest \eqn{\hat J}{J}), the predicted
 decision-maker's groups of cases ranked by mean predicted risk, and
@@ -95,7 +95,7 @@ w_i}, decisions \eqn{r_i}, outcomes \eqn{y_i} (seen when \eqn{r_i =
 fitted on other cases (cross-fitted, say). The decision-makers'
 release rate is \eqn{R_j}. For a score \eqn{u}, \eqn{C[u]} is the
 outcome rate per case heard of the rule that releases by \eqn{u} from
-the lowest up to \eqn{R_j}, scored as in \code{\link[=rerank]{rerank()}} at the factor
+the lowest up to \eqn{R_j}, scored as in \code{\link[=rernkr]{rernkr()}} at the factor
 \code{alpha} (1: selection on observables).
 }
 
@@ -127,20 +127,20 @@ deviation \eqn{\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}}{sqrt(sum w
 
 \section{Variance}{
 
-None is computed; \code{\link[=rerank]{rerank()}} gives intervals for each \eqn{C} by
+None is computed; \code{\link[=rernkr]{rernkr()}} gives intervals for each \eqn{C} by
 resampling decision-makers. A share is a ratio of differences and is
 unstable when \eqn{C_j - C_d} is small.
 }
 
 \section{Algorithm}{
 
-Four sorts and the imputation of \code{\link[=rerank]{rerank()}}, \eqn{O(n \log n)}{O(n
+Four sorts and the imputation of \code{\link[=rernkr]{rernkr()}}, \eqn{O(n \log n)}{O(n
 log n)}.
 }
 
 \section{Assumptions}{
 
-Those of \code{\link[=rerank]{rerank()}}; and \eqn{\hat J}{J} only approximates the
+Those of \code{\link[=rernkr]{rernkr()}}; and \eqn{\hat J}{J} only approximates the
 decision-makers' rule, so the decomposition is approximate (as the
 paper says). The shares are descriptive, not causal.
 }
@@ -169,5 +169,5 @@ Mullainathan, S. (2018). Human decisions and machine predictions.
 \doi{10.1093/qje/qjx032}
 }
 \seealso{
-\code{\link[=rerank]{rerank()}}, \code{\link[=cntrct]{cntrct()}}, \code{\link[=suplrn]{suplrn()}} to fit the two models.
+\code{\link[=rernkr]{rernkr()}}, \code{\link[=cntrct]{cntrct()}}, \code{\link[=suplrn]{suplrn()}} to fit the two models.
 }

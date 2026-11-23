@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Decisions against rules (R/jdg2.R, R/flgcmp.R, R/lckbox.R, R/jdgbal.R,
-// R/cntrct.R, R/rerank.R, R/jdgdm.R, R/prxaud.R) for clab_jrun(): the R
+// R/cntrct.R, R/rernkr.R, R/jdgdm.R, R/prxaud.R) for clab_jrun(): the R
 // code in C++, with its checks in its words. Labels are sorted byte by
 // byte (JSON has no factor levels); a missing value is null. Every draw
 // is the stream of cunif() (clab_unif), so a seed gives R's result.
@@ -991,7 +991,7 @@ bool jdgbal(Ctx &c, Val &out) {
 }
 
 // ------------------------------------------------------------------
-// The inputs of cntrct(), rerank() and jdgdm() (.j2in()).
+// The inputs of cntrct(), rernkr() and jdgdm() (.j2in()).
 
 struct In {
   std::size_t n0 = 0, n = 0;  // cases given, kept
@@ -1392,7 +1392,7 @@ bool cntrct(Ctx &c, Val &out) {
 }
 
 // ------------------------------------------------------------------
-// rerank() and jdgdm()
+// rernkr() and jdgdm()
 
 struct Bud {
   std::vector<int> b;
@@ -1480,7 +1480,7 @@ inline void knots(const Dvec &w, const Dvec &rel, const Dvec &sc, const Dvec &co
   }
 }
 
-// One evaluation of rerank(): rows per alpha (columns as R's).
+// One evaluation of rernkr(): rows per alpha (columns as R's).
 inline void rr1(const Dvec &w, const Dvec &rel, const Dvec &y, const Dvec &v, const Dvec &sc, const Dvec &al, int nb,
                 const Dvec &rmax, const std::vector<char> &rg, const std::vector<char> &rule, bool hr,
                 std::vector<Dvec> &cols) {
@@ -1672,7 +1672,7 @@ inline std::vector<char> refmask(Ctx &c, const In &I) {
   return rg;
 }
 
-bool rerank(Ctx &c, Val &out) {
+bool rernkr(Ctx &c, Val &out) {
   const std::size_t n = vlen(c["rel"]);
   Ym imp;
   CK(impm(c, "imp", n, imp));

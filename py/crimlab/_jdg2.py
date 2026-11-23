@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Decisions against rules (R/flgcmp.R, R/lckbox.R, R/jdgbal.R, R/cntrct.R,
-R/rerank.R, R/jdgdm.R, R/prxaud.R), through clab_jrun().
+R/rernkr.R, R/jdgdm.R, R/prxaud.R), through clab_jrun().
 
 Each function takes the arguments of the R function of its name, with the
 same defaults (None stands for an argument left out, R's default), checks
@@ -142,7 +142,7 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
                  level=level, narm=narm)
 
 
-def rerank(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
+def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
            alpha: Any = None, rmax: Any = None, bins: Any = 100, len: Any = None,  # noqa: A002
            dm: Any = None, strata: Any = None, q: Any = 5, minj: Any = None,
            by: Any = None, w: Any = None, nboot: Any = 0, seed: Any = None,
@@ -163,13 +163,13 @@ def rerank(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
 
     Examples
     --------
-    >>> r = rerank(y=[1, 0, 0, 0, 0, 1, 0, None, None, None], rel=[True] * 7 + [False] * 3,
+    >>> r = rernkr(y=[1, 0, 0, 0, 0, 1, 0, None, None, None], rel=[True] * 7 + [False] * 3,
     ...            risk=[0.1, 0.11, 0.12, 0.13, 0.14, 0.8, 0.9, 0.3, 0.5, 0.95],
     ...            alpha=[1, 2, "Inf"])
     >>> [round(v, 6) for v in r["tab"]["crel"]]
     [0.18, 0.26, 0.3]
     """
-    return jcall("rerank", y=y, rel=rel, risk=risk, imp=imp, rule=rule, alpha=alpha,
+    return jcall("rernkr", y=y, rel=rel, risk=risk, imp=imp, rule=rule, alpha=alpha,
                  rmax=rmax, bins=bins, len=len, dm=dm, strata=strata, q=q, minj=minj, by=by,
                  w=w, nboot=nboot, seed=seed, level=level, narm=narm)
 
@@ -183,7 +183,7 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
     Notes
     -----
     Four outcome rates at the decision-makers' release rate, each scored as
-    by ``rerank``: :math:`C_j` (the decision-makers), :math:`C_J` (release
+    by ``rernkr``: :math:`C_j` (the decision-makers), :math:`C_J` (release
     the highest predicted release probability), :math:`C_G` (cells of it
     ordered by mean risk), :math:`C_d` (release by risk). Shares:
     :math:`(C_j - C_J)/(C_j - C_d)`, :math:`(C_J - C_G)/(C_j - C_d)`,

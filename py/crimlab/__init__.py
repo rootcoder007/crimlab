@@ -570,7 +570,7 @@ from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
 from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
 from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
 from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, polval, ratetc
-from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rerank
+from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rernkr
 from ._fra import alfreq, bbxerr, betaw, dviscr, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, scrlr, semilr, sslr
 from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, mdpath, rcours, roemer
@@ -622,7 +622,7 @@ __all__ = [
     "jdgdm",
     "lckbox",
     "prxaud",
-    "rerank",
+    "rernkr",
     "blproj",
     "catcal",
     "cateq",

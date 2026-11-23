@@ -240,7 +240,7 @@ the cases) is this package's.
 
 \section{Relation to other functions}{
 
-\code{\link[=rerank]{rerank()}} evaluates a rule that may release cases the decision-maker
+\code{\link[=rernkr]{rernkr()}} evaluates a rule that may release cases the decision-maker
 detained, under an imputation and a sensitivity bound; \code{\link[=sellab]{sellab()}}
 gives the assumption-free interval for such a rule; \code{\link[=jdgdsp]{jdgdsp()}}
 measures the disparity between decision-makers; \code{\link[=jdgdm]{jdgdm()}} uses the
@@ -271,5 +271,5 @@ of the 23rd ACM SIGKDD International Conference on Knowledge Discovery
 and Data Mining}, 275-284. \doi{10.1145/3097983.3098066}
 }
 \seealso{
-\code{\link[=rerank]{rerank()}}, \code{\link[=sellab]{sellab()}}, \code{\link[=jdgbal]{jdgbal()}}, \code{\link[=jdgdsp]{jdgdsp()}}, \code{\link[=jdgdm]{jdgdm()}}.
+\code{\link[=rernkr]{rernkr()}}, \code{\link[=sellab]{sellab()}}, \code{\link[=jdgbal]{jdgbal()}}, \code{\link[=jdgdsp]{jdgdsp()}}, \code{\link[=jdgdm]{jdgdm()}}.
 }

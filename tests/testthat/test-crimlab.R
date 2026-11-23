@@ -2374,7 +2374,7 @@ test_that("every exported function answers one valid call in its shape", {
           "nout", "ncell", "ndrop", "nboot", "level", "seed")
     ),
     list(
-      quote(rerank(y = c(1, 0, 0, 0, 0, 1, 0, NA, NA, NA), rel = c(TRUE,
+      quote(rernkr(y = c(1, 0, 0, 0, 0, 1, 0, NA, NA, NA), rel = c(TRUE,
         TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE
         ), risk = c(0.1, 0.11, 0.12, 0.13, 0.14, 0.8, 0.9,
         0.3, 0.5, 0.95), alpha = c(1, 2, Inf))),

@@ -176,7 +176,7 @@ marks the outcome as unknown.
 \section{Relation to other functions}{
 
 \code{\link[=fair]{fair()}} gives the error rates of one score at one cut by group;
-\code{\link[=sellab]{sellab()}}, \code{\link[=cntrct]{cntrct()}} and \code{\link[=rerank]{rerank()}} evaluate a release rule built on
+\code{\link[=sellab]{sellab()}}, \code{\link[=cntrct]{cntrct()}} and \code{\link[=rernkr]{rernkr()}} evaluate a release rule built on
 a score when outcomes are seen only for the released.
 }
 
@@ -202,5 +202,5 @@ Machine Learning: Limitations and Opportunities}. MIT Press.
 \url{https://fairmlbook.org/}
 }
 \seealso{
-\code{\link[=fair]{fair()}}, \code{\link[=sellab]{sellab()}}, \code{\link[=cntrct]{cntrct()}}, \code{\link[=rerank]{rerank()}}.
+\code{\link[=fair]{fair()}}, \code{\link[=sellab]{sellab()}}, \code{\link[=cntrct]{cntrct()}}, \code{\link[=rernkr]{rernkr()}}.
 }

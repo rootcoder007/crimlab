@@ -1,4 +1,4 @@
-# Helpers shared by flgcmp(), lckbox(), jdgbal(), cntrct(), rerank(),
+# Helpers shared by flgcmp(), lckbox(), jdgbal(), cntrct(), rernkr(),
 # jdgdm() and prxaud(): evaluation of a rule against decision-makers when
 # outcomes are seen only for the cases they released.
 
@@ -263,7 +263,7 @@
   (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
 }
 
-#' The inputs shared by cntrct(), rerank() and jdgdm(): outcomes (known
+#' The inputs shared by cntrct(), rernkr() and jdgdm(): outcomes (known
 #' where `rel` is TRUE; others set to 0), decisions, one score, weights,
 #' the labels of decision-makers and cells as codes, and the leniency
 #' groups of .j2grp() formed on the cases kept. A missing `len` only puts

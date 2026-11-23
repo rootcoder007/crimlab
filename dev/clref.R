@@ -4245,7 +4245,7 @@ bad("mcnnm", y = c(pqp$y, 1), unit = c(pqp$unit, 1), time = c(pqp$time, 1),
     trt = c(pqp$trt, 0))
 bad("mcnnm", y = pqp$y, unit = pqp$unit, time = pqp$time, trt = pqp$trt,
     lam = 0)
-# The reference cases of flgcmp(), lckbox(), jdgbal(), cntrct(), rerank(),
+# The reference cases of flgcmp(), lckbox(), jdgbal(), cntrct(), rernkr(),
 # jdgdm() and prxaud() for cli/test.tsv, in the form of dev/clref.R (ok():
 # a call and its result; bad(): a call and its refusal): to be read by
 # dev/clref.R after its own cases, or pasted into it. Every case that
@@ -4319,31 +4319,31 @@ bad("cntrct", y = cy, rel = crel, pri = cpri, len = clen, nboot = 5,
     seed = 1)
 bad("cntrct", y = cy, rel = crel, pri = cpri, len = clen, ref = "z")
 
-# rerank: the hand example, sellab's bound, budgets, outcomes, by
+# rernkr: the hand example, sellab's bound, budgets, outcomes, by
 ry <- c(1, 0, 0, 0, 0, 1, 0, NA, NA, NA)
 rrel <- c(rep(TRUE, 7), FALSE, FALSE, FALSE)
 rrisk <- c(0.1, 0.11, 0.12, 0.13, 0.14, 0.8, 0.9, 0.3, 0.5, 0.95)
-ok("rerank", y = ry, rel = rrel, risk = rrisk, alpha = c(1, 2, Inf))
-ok("rerank", y = ry, rel = rrel, risk = rrisk, rule = rrisk < 0.6,
+ok("rernkr", y = ry, rel = rrel, risk = rrisk, alpha = c(1, 2, Inf))
+ok("rernkr", y = ry, rel = rrel, risk = rrisk, rule = rrisk < 0.6,
    alpha = Inf)
 by <- c(0, 1, NA, NA, NA, 0, NA, NA, NA, NA)
 brel <- c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, FALSE)
 bimp <- c(0.1, 0.1, 0.2, 0.3, 0.4, 0.6, 0.6, 0.7, 0.8, 0.9)
-ok("rerank", y = by, rel = brel, risk = (1:10) / 10, imp = bimp,
+ok("rernkr", y = by, rel = brel, risk = (1:10) / 10, imp = bimp,
    rule = c(rep(TRUE, 7), rep(FALSE, 3)), alpha = c(1, 3), bins = 2,
    rmax = c(0.6, 0.2))
-ok("rerank", y = by, rel = brel, risk = (1:10) / 10, imp = bimp,
+ok("rernkr", y = by, rel = brel, risk = (1:10) / 10, imp = bimp,
    alpha = 3, bins = 2, len = c("a", "a", "b", "b", "b", "a", "b", "a",
                                 "b", "b"))
-ok("rerank", y = data.frame(fta = ry, arr = c(0, 0, 1, 0, 0, 0, 1, NA, NA,
+ok("rernkr", y = data.frame(fta = ry, arr = c(0, 0, 1, 0, 0, 0, 1, NA, NA,
                                             NA)),
    rel = rrel, risk = rrisk, imp = cbind(rrisk, rrisk / 2), alpha = c(1, 2),
    by = rep(c("j1", "j2"), 5))
-ok("rerank", y = ry, rel = rrel, risk = rrisk, alpha = c(1, Inf),
+ok("rernkr", y = ry, rel = rrel, risk = rrisk, alpha = c(1, Inf),
    dm = rep(c("d1", "d2", "d3"), length.out = 10), nboot = 15, seed = 7)
-bad("rerank", y = ry, rel = rrel, risk = rrisk, alpha = 0.5)
-bad("rerank", y = ry, rel = rrel, risk = rrisk, rmax = 0.5)
-bad("rerank", y = ry, rel = rrel, risk = rrisk, imp = rrisk * 2)
+bad("rernkr", y = ry, rel = rrel, risk = rrisk, alpha = 0.5)
+bad("rernkr", y = ry, rel = rrel, risk = rrisk, rmax = 0.5)
+bad("rernkr", y = ry, rel = rrel, risk = rrisk, imp = rrisk * 2)
 
 # jdgdm: the hand example
 dy <- c(1, 0, 0, NA, NA, NA)

@@ -1840,8 +1840,8 @@ func Jdgbal(args string) (string, error) { return Jrun("jdgbal", args) }
 // Cntrct runs cntrct() of the R package (arguments: y rel pri len? dm? strata? q? minj? ref? grp? bins? w? nboot? seed? level? narm?; ? marks an optional one).
 func Cntrct(args string) (string, error) { return Jrun("cntrct", args) }
 
-// Rerank runs rerank() of the R package (arguments: y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?; ? marks an optional one).
-func Rerank(args string) (string, error) { return Jrun("rerank", args) }
+// Rernkr runs rernkr() of the R package (arguments: y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?; ? marks an optional one).
+func Rernkr(args string) (string, error) { return Jrun("rernkr", args) }
 
 // Jdgdm runs jdgdm() of the R package (arguments: y rel risk jhat imp? cells? alpha? rmax? bins? len? dm? strata? q? minj? nq? w? narm?; ? marks an optional one).
 func Jdgdm(args string) (string, error) { return Jrun("jdgdm", args) }
