@@ -12,10 +12,13 @@
 #include <cstdint>
 #include <cmath>
 #include <initializer_list>
+#include <new>
+#include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
 #include "learn.h"
+#include "lrn.h"
 
 namespace {
 
@@ -31,6 +34,7 @@ inline double clip(double v, double lo, double hi) {
 // test rows of a fold (3n) and its learners' ints.
 std::int64_t lw(const clab_lrn &l, int n, int p) {
   if (l.kind == 0) return std::int64_t{2} * (p + 1) + lrn::gwork(p) + n;
+  if (l.kind == 4 || l.kind == 5) return n;
   if (l.kind == 2) return lrn::fwork(n, p, n) + n;
   if (l.kind == 3) {
     std::int64_t m = 0;
@@ -44,7 +48,7 @@ std::int64_t lw(const clab_lrn &l, int n, int p) {
   return static_cast<std::int64_t>(l.nlam) * (p + 4) + lrn::cvwork(n, p, l.nlam, l.nfold) + n;
 }
 std::int64_t liw(const clab_lrn &l, int n, int p) {
-  if (l.kind == 0) return 0;
+  if (l.kind == 0 || l.kind == 4 || l.kind == 5) return 0;
   if (l.kind == 2) return lrn::fiwork(n, p, n);
   if (l.kind == 3) {
     std::int64_t m = 0;
@@ -70,8 +74,8 @@ int lok(const clab_lrn &l, bool top) {
     }
     return CLAB_OK;
   }
-  if (l.kind < 0 || l.kind > 2 || (l.kind == 1 && (l.nlam < 1 || l.nfold < 2)) ||
-      (l.kind == 2 && l.ntree < 1))
+  if (l.kind < 0 || l.kind > 5 || l.kind == 3 || (l.kind == 1 && (l.nlam < 1 || l.nfold < 2)) ||
+      ((l.kind == 2 || l.kind == 5) && l.ntree < 1))
     return CLAB_EARG;
   if (!(l.alpha >= 0.0 && l.alpha <= 1.0) || (l.kind == 1 && !(l.tol > 0.0))) return CLAB_EDOM;
   return CLAB_OK;
@@ -303,6 +307,48 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
   }
   const lrn::Dat d = {x, n, p, y, tr, mt};
   double *eta = w;
+  if (l.kind == 4 || l.kind == 5) {
+    // the tree of cartr() (a regression tree of y: its leaf means are the
+    // probabilities for fam 1; minsplit 20, minbkt 7, cp 0.01) or the
+    // boosting of sgbst() (gaussian, or binomial for fam 1; ntree trees of
+    // 3 splits, shrinkage 0.1, half the rows per tree, minnode 10), on
+    // copies of the training and test rows; kernels that allocate, so an
+    // allocation failure is reported as CLAB_EARG
+    try {
+      const std::size_t P = static_cast<std::size_t>(p);
+      std::vector<double> xs(static_cast<std::size_t>(mt) * P), xt(static_cast<std::size_t>(me) * P),
+          ys(static_cast<std::size_t>(mt)), ws(static_cast<std::size_t>(mt), 1.0);
+      for (int j = 0; j < p; ++j) {
+        for (int i = 0; i < mt; ++i) xs[static_cast<std::size_t>(j) * mt + i] = x[static_cast<std::int64_t>(j) * n + tr[i]];
+        for (int i = 0; i < me; ++i) xt[static_cast<std::size_t>(j) * me + i] = x[static_cast<std::int64_t>(j) * n + te[i]];
+      }
+      for (int i = 0; i < mt; ++i) ys[i] = y[tr[i]];
+      std::vector<int> nc(P, 0);
+      if (l.kind == 4) {
+        const lrx::CartIn in = {xs.data(), mt, p, nc.data(), 1, 0, nullptr, ys.data(), ws.data(), nullptr, nullptr,
+                                0, 20, 7, 30, 10, 0.01, 0, nullptr};
+        lrx::CartOut o;
+        const int rc = lrx::cart(in, o);
+        if (rc != CLAB_OK) return rc;
+        std::vector<int> at(static_cast<std::size_t>(me));
+        lrx::cartrun(xt.data(), me, nc.data(), static_cast<int>(o.var.size()), o.var.data(), o.cut.data(),
+                     o.cat.data(), o.cs.data(), o.rgt.data(), o.cmpl.data(), o.cp.back(), at.data());
+        for (int i = 0; i < me; ++i) out[te[i]] = o.yval[at[i]];
+        return CLAB_OK;
+      }
+      const lrx::BstIn in = {xs.data(), mt, p, nc.data(), fam == 1 ? 1 : 0, 0.5, ys.data(), ws.data(), l.ntree, 3, 10,
+                             10, 0.1, 0.5, seed, 0, nullptr};
+      lrx::BstOut o;
+      const int rc = lrx::sgbst(in, o);
+      if (rc != CLAB_OK) return rc;
+      lrx::bstrun(xt.data(), me, nc.data(), o.f0, l.ntree, o.m.off.data(), o.m.var.data(), o.m.cut.data(),
+                  o.m.cat.data(), o.m.cs.data(), o.m.lft.data(), o.m.rgt.data(), o.m.val.data(), eta);
+      for (int i = 0; i < me; ++i) out[te[i]] = fam == 1 ? expit(eta[i]) : eta[i];
+      return CLAB_OK;
+    } catch (const std::bad_alloc &) {
+      return CLAB_EARG;
+    }
+  }
   if (l.kind == 2) {
     // the forest's mean is already a probability for a 0/1 target; the
     // smallest node left unsplit defaults to ranger's 5 and 10

@@ -559,6 +559,24 @@ func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 // Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?; ? marks an optional one).
 func Rfor(args string) (string, error) { return Jrun("rfor", args) }
 
+// Cartr runs cartr() of the R package (arguments: x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?; ? marks an optional one).
+func Cartr(args string) (string, error) { return Jrun("cartr", args) }
+
+// Rfcls runs rfcls() of the R package (arguments: x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?; ? marks an optional one).
+func Rfcls(args string) (string, error) { return Jrun("rfcls", args) }
+
+// Sgbst runs sgbst() of the R package (arguments: x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?; ? marks an optional one).
+func Sgbst(args string) (string, error) { return Jrun("sgbst", args) }
+
+// Svmfit runs svmfit() of the R package (arguments: x y cost? gamma? cw? w? eps? maxit? newx?; ? marks an optional one).
+func Svmfit(args string) (string, error) { return Jrun("svmfit", args) }
+
+// Mlpfit runs mlpfit() of the R package (arguments: x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?; ? marks an optional one).
+func Mlpfit(args string) (string, error) { return Jrun("mlpfit", args) }
+
+// Bartfx runs bartfx() of the R package (arguments: x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed?; ? marks an optional one).
+func Bartfx(args string) (string, error) { return Jrun("bartfx", args) }
+
 // Crchyp runs crchyp() of the R package (arguments: x y home?; ? marks an optional one).
 func Crchyp(args string) (string, error) { return Jrun("crchyp", args) }
 
@@ -1710,6 +1728,219 @@ func Polrpttxt(args string) (string, error) { return Jrun("polrpttxt", args) }
 
 // Vrfpol runs vrfpol() of the R package (arguments: poll y? reg? years? demo? expcsv? expomean? expoprev? ref? brate? basrateper? pop? rare? hirate?; ? marks an optional one).
 func Vrfpol(args string) (string, error) { return Jrun("vrfpol", args) }
+
+// Svyrep runs svyrep() of the R package (arguments: y w rep? stat? den? by? ref? type? mean? fay? scale? rscales? strata? psu? id? key? ctr? q? ci? df? level? narm? cvlo? cvhi? nmin? dmin?; ? marks an optional one).
+func Svyrep(args string) (string, error) { return Jrun("svyrep", args) }
+
+// Svyreg runs svyreg() of the R package (arguments: y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?; ? marks an optional one).
+func Svyreg(args string) (string, error) { return Jrun("svyreg", args) }
+
+// Svystd runs svystd() of the R package (arguments: y w? strat? grp? std? strata? psu? fpc? rep? den? per? ref? empty? lonely? df? level? narm? type? mean? fay? scale? rscales? ctr? id? key?; ? marks an optional one).
+func Svystd(args string) (string, error) { return Jrun("svystd", args) }
+
+// Panatt runs panatt() of the R package (arguments: d id time resp? x? y? base? meth? mono? trim? stab? rng? level?; ? marks an optional one).
+func Panatt(args string) (string, error) { return Jrun("panatt", args) }
+
+// Mnlogt runs mnlogt() of the R package (arguments: data y x ref? clus? w? at? level? maxit?; ? marks an optional one).
+func Mnlogt(args string) (string, error) { return Jrun("mnlogt", args) }
+
+// Mlvlgt runs mlvlgt() of the R package (arguments: y x grp w? nq? at? level?; ? marks an optional one).
+func Mlvlgt(args string) (string, error) { return Jrun("mlvlgt", args) }
+
+// Qntreg runs qntreg() of the R package (arguments: y x tau? se? nboot? clus? w? seed? level?; ? marks an optional one).
+func Qntreg(args string) (string, error) { return Jrun("qntreg", args) }
+
+// Coxreg runs coxreg() of the R package (arguments: time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?; ? marks an optional one).
+func Coxreg(args string) (string, error) { return Jrun("coxreg", args) }
+
+// Cmprk runs cmprk() of the R package (arguments: time cause grp? cens? w? level?; ? marks an optional one).
+func Cmprk(args string) (string, error) { return Jrun("cmprk", args) }
+
+// Rskval runs rskval() of the R package (arguments: score y? grp? w? score2? bins? cut? cuts? cost? time? event? at? cens? prob? alt? level?; ? marks an optional one).
+func Rskval(args string) (string, error) { return Jrun("rskval", args) }
+
+// Dynprb runs dynprb() of the R package (arguments: d id y time? x? nq? level? maxit? tol?; ? marks an optional one).
+func Dynprb(args string) (string, error) { return Jrun("dynprb", args) }
+
+// Vodprp runs vodprp() of the R package (arguments: date time grp lat lon tz? ref? win? zen? drop? k? dow? by? x? clus? level?; ? marks an optional one).
+func Vodprp(args string) (string, error) { return Jrun("vodprp", args) }
+
+// Itsreg runs itsreg() of the R package (arguments: y t? at? expo? seas? harm? per? ctl? cexpo? mthd? lag? k? level?; ? marks an optional one).
+func Itsreg(args string) (string, error) { return Jrun("itsreg", args) }
+
+// Sndcmp runs sndcmp() of the R package (arguments: y per? mthd? type? ns? nt? nl? ni? no? robust? sdeg? tdeg? ldeg? sjump? tjump? ljump? start?; ? marks an optional one).
+func Sndcmp(args string) (string, error) { return Jrun("sndcmp", args) }
+
+// Locqt runs locqt() of the R package (arguments: area type? w? ref? pop? ci? level?; ? marks an optional one).
+func Locqt(args string) (string, error) { return Jrun("locqt", args) }
+
+// Snapln runs snapln() of the R package (arguments: x y? seg? maxd? lonlat?; ? marks an optional one).
+func Snapln(args string) (string, error) { return Jrun("snapln", args) }
+
+// Cnftab runs cnftab() of the R package (arguments: y pred grp? loss? base? level? nboot? seed?; ? marks an optional one).
+func Cnftab(args string) (string, error) { return Jrun("cnftab", args) }
+
+// Cstcut runs cstcut() of the R package (arguments: score y ratio? cap? grp? mthd? level? nboot? seed?; ? marks an optional one).
+func Cstcut(args string) (string, error) { return Jrun("cstcut", args) }
+
+// Eqbase runs eqbase() of the R package (arguments: y grp target? ref? w? pred? pred2?; ? marks an optional one).
+func Eqbase(args string) (string, error) { return Jrun("eqbase", args) }
+
+// Eqthr runs eqthr() of the R package (arguments: score y? grp? crit? target? cut? ratio?; ? marks an optional one).
+func Eqthr(args string) (string, error) { return Jrun("eqthr", args) }
+
+// Fairfr runs fairfr() of the R package (arguments: score y? grp? crit? ratio? grid?; ? marks an optional one).
+func Fairfr(args string) (string, error) { return Jrun("fairfr", args) }
+
+// Rskslm runs rskslm() of the R package (arguments: x y size? cmax? imax? c0? loss? wpos? exact? maxenum? fold?; ? marks an optional one).
+func Rskslm(args string) (string, error) { return Jrun("rskslm", args) }
+
+// Tripod runs tripod() of the R package (arguments: ans? type?; ? marks an optional one).
+func Tripod(args string) (string, error) { return Jrun("tripod", args) }
+
+// Polval runs polval() of the R package (arguments: y? d? pol pol2? m1? m0? ps? score? cost? level?; ? marks an optional one).
+func Polval(args string) (string, error) { return Jrun("polval", args) }
+
+// Blproj runs blproj() of the R package (arguments: x? y? d? m1? m0? ps? score? level?; ? marks an optional one).
+func Blproj(args string) (string, error) { return Jrun("blproj", args) }
+
+// Cateq runs cateq() of the R package (arguments: tau fold? y? d? m1? m0? ps? score? q? nrep? seed? level?; ? marks an optional one).
+func Cateq(args string) (string, error) { return Jrun("cateq", args) }
+
+// Catcal runs catcal() of the R package (arguments: y? d? tau m? ps? m1? m0? score? level?; ? marks an optional one).
+func Catcal(args string) (string, error) { return Jrun("catcal", args) }
+
+// Ratetc runs ratetc() of the R package (arguments: pri y? d? m1? m0? ps? score? q? nboot? seed? level?; ? marks an optional one).
+func Ratetc(args string) (string, error) { return Jrun("ratetc", args) }
+
+// Poltr runs poltr() of the R package (arguments: x y? d? m1? m0? ps? score? cost? depth? minnode? bins?; ? marks an optional one).
+func Poltr(args string) (string, error) { return Jrun("poltr", args) }
+
+// Cstcrv runs cstcrv() of the R package (arguments: pri y? d? m1? m0? ps? score? cost? q? nboot? seed? level?; ? marks an optional one).
+func Cstcrv(args string) (string, error) { return Jrun("cstcrv", args) }
+
+// Cfrst runs cfrst() of the R package (arguments: y? d? x fold m? ps? score? newx? ntree? mtry? minnode? frac? hon? imb? trim? seed? level?; ? marks an optional one).
+func Cfrst(args string) (string, error) { return Jrun("cfrst", args) }
+
+// Ctrhon runs ctrhon() of the R package (arguments: x y? d? m1? m0? ps? score? split? frac? depth? minnode? seed? level?; ? marks an optional one).
+func Ctrhon(args string) (string, error) { return Jrun("ctrhon", args) }
+
+// Mcnnm runs mcnnm() of the R package (arguments: y unit time trt lam? nlam? nfold? tol? maxit? seed?; ? marks an optional one).
+func Mcnnm(args string) (string, error) { return Jrun("mcnnm", args) }
+
+// Flgcmp runs flgcmp() of the R package (arguments: a b y top? obs? w? more? grp? strata? nperm? seed? narm?; ? marks an optional one).
+func Flgcmp(args string) (string, error) { return Jrun("flgcmp", args) }
+
+// Lckbox runs lckbox() of the R package (arguments: n? clus? time? after? hold? parts? seed?; ? marks an optional one).
+func Lckbox(args string) (string, error) { return Jrun("lckbox", args) }
+
+// Jdgbal runs jdgbal() of the R package (arguments: idx len? strata? dm? rel? q? minj? nperm? seed? narm?; ? marks an optional one).
+func Jdgbal(args string) (string, error) { return Jrun("jdgbal", args) }
+
+// Cntrct runs cntrct() of the R package (arguments: y rel pri len? dm? strata? q? minj? ref? grp? bins? w? nboot? seed? level? narm?; ? marks an optional one).
+func Cntrct(args string) (string, error) { return Jrun("cntrct", args) }
+
+// Rerank runs rerank() of the R package (arguments: y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?; ? marks an optional one).
+func Rerank(args string) (string, error) { return Jrun("rerank", args) }
+
+// Jdgdm runs jdgdm() of the R package (arguments: y rel risk jhat imp? cells? alpha? rmax? bins? len? dm? strata? q? minj? nq? w? narm?; ? marks an optional one).
+func Jdgdm(args string) (string, error) { return Jrun("jdgdm", args) }
+
+// Prxaud runs prxaud() of the R package (arguments: x y grp drop? lrn? nfold? cut? ntree? seed? nperm? strata? narm?; ? marks an optional one).
+func Prxaud(args string) (string, error) { return Jrun("prxaud", args) }
+
+// Lrfpp runs lrfpp() of the R package (arguments: m f fn?; ? marks an optional one).
+func Lrfpp(args string) (string, error) { return Jrun("lrfpp", args) }
+
+// Hapmp runs hapmp() of the R package (arguments: x n theta? mthd? level?; ? marks an optional one).
+func Hapmp(args string) (string, error) { return Jrun("hapmp", args) }
+
+// Lrverb runs lrverb() of the R package (arguments: lr scale?; ? marks an optional one).
+func Lrverb(args string) (string, error) { return Jrun("lrverb", args) }
+
+// Lrdec runs lrdec() of the R package (arguments: lr prior rl? alpha? astar?; ? marks an optional one).
+func Lrdec(args string) (string, error) { return Jrun("lrdec", args) }
+
+// Sslr runs sslr() of the R package (arguments: eu es mu cb cu cs?; ? marks an optional one).
+func Sslr(args string) (string, error) { return Jrun("sslr", args) }
+
+// Scrlr runs scrlr() of the R package (arguments: x same diff mthd? bw? level?; ? marks an optional one).
+func Scrlr(args string) (string, error) { return Jrun("scrlr", args) }
+
+// Lrperf runs lrperf() of the R package (arguments: same diff p0? k? level?; ? marks an optional one).
+func Lrperf(args string) (string, error) { return Jrun("lrperf", args) }
+
+// Bbxerr runs bbxerr() of the R package (arguments: truth call examiner? pos? neg? inc? level? nboot? seed? narm?; ? marks an optional one).
+func Bbxerr(args string) (string, error) { return Jrun("bbxerr", args) }
+
+// Hwex runs hwex() of the R package (arguments: geno nsim? seed? narm?; ? marks an optional one).
+func Hwex(args string) (string, error) { return Jrun("hwex", args) }
+
+// Betaw runs betaw() of the R package (arguments: cnt? dose? narm?; ? marks an optional one).
+func Betaw(args string) (string, error) { return Jrun("betaw", args) }
+
+// Ncpost runs ncpost() of the R package (arguments: mix freq ref? known? xmax? prior?; ? marks an optional one).
+func Ncpost(args string) (string, error) { return Jrun("ncpost", args) }
+
+// Ncntst runs ncntst() of the R package (arguments: mix freq ref poi known? xp? xd? nsim? seed? level? emax?; ? marks an optional one).
+func Ncntst(args string) (string, error) { return Jrun("ncntst", args) }
+
+// Sclr runs sclr() of the R package (arguments: alle freq ref? hp? nc hd? d? pc? theta?; ? marks an optional one).
+func Sclr(args string) (string, error) { return Jrun("sclr", args) }
+
+// Alfreq runs alfreq() of the R package (arguments: prof cnt theta? a? q? nsim? seed?; ? marks an optional one).
+func Alfreq(args string) (string, error) { return Jrun("alfreq", args) }
+
+// Dvisc runs dvisc() of the R package (arguments: rem refs freq rel; ? marks an optional one).
+func Dvisc(args string) (string, error) { return Jrun("dvisc", args) }
+
+// Cnsamp runs cnsamp() of the R package (arguments: z n thr? a? b? loss? nc? prob?; ? marks an optional one).
+func Cnsamp(args string) (string, error) { return Jrun("cnsamp", args) }
+
+// Ewacc runs ewacc() of the R package (arguments: x p1 p2 a1 level? narm?; ? marks an optional one).
+func Ewacc(args string) (string, error) { return Jrun("ewacc", args) }
+
+// Glsmch runs glsmch() of the R package (arguments: k r nsd? rsd? mthd? level? log? sim?; ? marks an optional one).
+func Glsmch(args string) (string, error) { return Jrun("glsmch", args) }
+
+// Adhpmi runs adhpmi() of the R package (arguments: temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?; ? marks an optional one).
+func Adhpmi(args string) (string, error) { return Jrun("adhpmi", args) }
+
+// Blfeat runs blfeat() of the R package (arguments: a? b? scr? maxlag?; ? marks an optional one).
+func Blfeat(args string) (string, error) { return Jrun("blfeat", args) }
+
+// Gmmubm runs gmmubm() of the R package (arguments: bg kn q g? tau? init? maxit? tol? vfl? seed?; ? marks an optional one).
+func Gmmubm(args string) (string, error) { return Jrun("gmmubm", args) }
+
+// Dtamet runs dtamet() of the R package (arguments: tp fn tn fp method? level? nq?; ? marks an optional one).
+func Dtamet(args string) (string, error) { return Jrun("dtamet", args) }
+
+// Gelbd runs gelbd() of the R package (arguments: y grp x keep? blocks? base? w? clus? level? nboot? seed? narm?; ? marks an optional one).
+func Gelbd(args string) (string, error) { return Jrun("gelbd", args) }
+
+// Mdpath runs mdpath() of the R package (arguments: y a m x? n? ref? mval? est? w? level? nboot? seed? narm?; ? marks an optional one).
+func Mdpath(args string) (string, error) { return Jrun("mdpath", args) }
+
+// Cfair runs cfair() of the R package (arguments: data dag a f to? paths? link? tol? nboot? seed? level? narm?; ? marks an optional one).
+func Cfair(args string) (string, error) { return Jrun("cfair", args) }
+
+// Ldasrc runs ldasrc() of the R package (arguments: pred y grp eps? loss? disp? cut? base? cost? nboot? seed? level? narm?; ? marks an optional one).
+func Ldasrc(args string) (string, error) { return Jrun("ldasrc", args) }
+
+// Fbloop runs fbloop() of the R package (arguments: lambda days? prior? fix? nrep? seed? level?; ? marks an optional one).
+func Fbloop(args string) (string, error) { return Jrun("fbloop", args) }
+
+// Rcours runs rcours() of the R package (arguments: x w b? t? act? lo? hi? step? cost? grp? maxcomb?; ? marks an optional one).
+func Rcours(args string) (string, error) { return Jrun("rcours", args) }
+
+// Roemer runs roemer() of the R package (arguments: y type effort? probs? w? nboot? seed? level? narm?; ? marks an optional one).
+func Roemer(args string) (string, error) { return Jrun("roemer", args) }
+
+// Fdrep runs fdrep() of the R package (arguments: x grp lambda? narm?; ? marks an optional one).
+func Fdrep(args string) (string, error) { return Jrun("fdrep", args) }
+
+// Ladder runs ladder() of the R package (arguments: loss eta?; ? marks an optional one).
+func Ladder(args string) (string, error) { return Jrun("ladder", args) }
 
 // Selftest runs selftest() of the R package (no arguments; ? marks an optional one).
 func Selftest(args string) (string, error) { return Jrun("selftest", args) }
