@@ -314,36 +314,84 @@ clssmp <- function(
 #' the whole series, is that of the fixed-interval smoother of Rauch,
 #' Tung and Striebel (1965), computed by the backward recursion of Durbin
 #' and Koopman (2012, section 4.4), which needs no inverse of a state
-#' variance. The filter starts, as [stats::StructTS()] does, from the
-#' first observation with slope 0 and a variance of \eqn{10^6} times the
-#' variance of the series (\eqn{10^6} when it is 0) for each state: an
-#' approximately diffuse start. The smoother takes the exact diffuse start
-#' (Durbin and Koopman 2012, sections 5.2 and 5.3), the limit of that
-#' start as its variance grows: from the large finite variance the
-#' smoothed variances at the first times would be the small difference
-#' of two large numbers, wrong in their leading digits. The two starts
-#' give filtered and smoothed states that differ by about the variances
-#' over the start variance. The log-likelihood is
-#' \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 / F_t)} over the
-#' observations after the first one (level) or two (trend), the
-#' approximate diffuse likelihood (Harvey 1989, section 3.4).
+#' variance.
 #'
-#' Without `var` the variances are estimated by maximum likelihood with
-#' \eqn{\sigma^2_\varepsilon} concentrated out: for ratios
-#' \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and \eqn{q_\zeta})
-#' the filter is run with \eqn{\sigma^2_\varepsilon = 1}, and
-#' \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the \eqn{m}
-#' observations of the likelihood divided by \eqn{m} (Harvey 1989,
-#' section 3.4). The search is over \eqn{\log_{10}} of the ratios from
+#' The start, `init`. `"exact"`, the default, is the exact diffuse
+#' initialisation (Durbin and Koopman 2012, chapter 5; Koopman 1997): the
+#' first state has mean 0 and variance \eqn{\kappa I} with \eqn{\kappa \to
+#' \infty}, nothing known of the first level and slope. The variances are
+#' then \eqn{P_t = \kappa P_{\infty,t} + P_{*,t}} and \eqn{F_t = \kappa
+#' F_{\infty,t} + F_{*,t}}, \eqn{F_{\infty,t} = P_{\infty,t,11}}, and the
+#' filter of section 5.2 follows both parts until \eqn{P_\infty} of the
+#' filtered state is 0: after the first value that is not missing for the
+#' level, after the second for the trend (\eqn{d = 1} or 2 values), later
+#' when the first values are missing. The diffuse times are those up to
+#' that value: there \eqn{F_{\infty,t} > 0}. After them the filter is the
+#' usual one, and every filtered state is the exact mean and variance of
+#' the state given the values up to \eqn{t} under a flat prior on the
+#' first state (for the level the generalised least squares fit of the
+#' level at \eqn{t}): at the first value the filtered level is that
+#' value, with variance \eqn{\sigma^2_\varepsilon}. The smoother runs on
+#' the same filter (section 5.3), so its last state is the last filtered
+#' one.
+#'
+#' Under `"exact"` some columns of `states` are `NA`, where the quantity
+#' has no finite variance: `pred`, `predse` and `resid` at the diffuse
+#' times (the variance of the prediction of \eqn{y_t} grows as
+#' \eqn{\kappa F_{\infty,t}}); `filt` and `fse` at the times before the
+#' first value and, for the trend, at the missing times between the
+#' first and the second value (the level there moves with the unknown
+#' slope); `slope` and `slse` at every time before the second value.
+#' With the first two values observed: `pred` is `NA` at \eqn{t = 1}
+#' (level) or \eqn{t = 1, 2} (trend), and `slope` at \eqn{t = 1}.
+#'
+#' Its log-likelihood is the diffuse log-likelihood of Durbin and Koopman
+#' (2012, section 7.2.2), over the \eqn{m} values that are not missing,
+#' \deqn{\log L_d = -\frac{m}{2} \log 2\pi - \frac12 \sum_{t \in D}
+#'   \log F_{\infty,t} - \frac12 \sum_{t \notin D} \left(\log F_t +
+#'   \frac{v_t^2}{F_t}\right),}{log Ld = -m/2 log(2 pi) - 1/2 sum[t in D]
+#'   log Finf[t] - 1/2 sum[t not in D] (log F[t] + v[t]^2 / F[t]),}
+#' \eqn{D} the \eqn{d} values of the diffuse times (where
+#' \eqn{F_{\infty,t} > 0}); the constant counts all \eqn{m}. It is the
+#' limit of \eqn{\log L_\kappa + \frac{d}{2} \log \kappa}, with
+#' \eqn{L_\kappa} the likelihood of the start of variance \eqn{\kappa I},
+#' and for the level it is the restricted likelihood of the \eqn{m - 1}
+#' differences of successive values less \eqn{\frac12 \log 2\pi}.
+#'
+#' `"approx"` is the start of the earlier versions, which
+#' [stats::StructTS()] takes too, kept to reproduce their results: the
+#' filter starts from the first value with slope 0 and a variance of
+#' \eqn{10^6} times the variance of the series (\eqn{10^6} when it is 0)
+#' for each state, and no column is `NA` but `resid` at missing times. Its
+#' log-likelihood is \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 /
+#' F_t)} over the values after the first \eqn{d}, the approximate diffuse
+#' likelihood (Harvey 1989, section 3.4). Its filtered states differ from
+#' the exact ones by about the variances over the start variance. The
+#' smoother takes the exact diffuse start under both: from the large
+#' finite variance the smoothed variances at the first times would be the
+#' small difference of two large numbers, wrong in their leading digits.
+#'
+#' Without `var` the variances are estimated by maximising that
+#' log-likelihood, with \eqn{\sigma^2_\varepsilon} concentrated out: for
+#' ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
+#' \eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
+#' and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the
+#' \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m - d}
+#' (Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
+#' variances). The search is over \eqn{\log_{10}} of the ratios from
 #' -6 to 3: a grid by 0.5, then a compass search from its best point
 #' (each ratio moved up and down by a step, halved when no move helps,
 #' from 0.25 down to \eqn{10^{-7}}), the same steps in R and on the
 #' command line. A ratio at -6 is a level (or slope) that does not move;
-#' at 3, one that follows the data.
+#' at 3, one that follows the data. The AIC is \eqn{-2 \log L + 2k}, of
+#' the log-likelihood of `init`, with \eqn{k} the variances (2 or 3) and,
+#' under `"exact"`, the \eqn{d} diffuse elements of the start, which
+#' Durbin and Koopman (2012, section 7.4) count with the parameters.
 #'
 #' The forecasts carry on the last predicted state \eqn{a_{n+1}},
-#' \eqn{P_{n+1}}: \eqn{h} steps ahead the forecast is
-#' \eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
+#' \eqn{P_{n+1}} of the filter of `init` (under `"exact"` the exact mean
+#' and variance of the state given the series): \eqn{h} steps ahead
+#' the forecast is \eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
 #' \eqn{P_{n+h,11} + \sigma^2_\varepsilon}, where
 #' \deqn{P_{n+j+1} = T P_{n+j} T' + \mathrm{diag}(\sigma^2_\eta,
 #'   \sigma^2_\zeta), \quad T = \begin{pmatrix} 1 & 1 \\ 0 & 1
@@ -363,9 +411,9 @@ clssmp <- function(
 #' with fewer than 3 (level) or 4 (trend) values that are not missing;
 #' with all its values equal when `var` is estimated (the likelihood
 #' then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0);
-#' `model` not one of the two; `var` not 2 (level) or 3 (trend) numbers
-#' from 0 with the first above 0; `h` not a whole number from 0 to
-#' 100000; `level` outside (0, 1).
+#' `model` or `init` not one of the two; `var` not 2 (level) or 3
+#' (trend) numbers from 0 with the first above 0; `h` not a whole
+#' number from 0 to 100000; `level` outside (0, 1).
 #'
 #' @param y The series, in time order: numbers, `NA` for a missing one.
 #' @param model `"level"` (the default) or `"trend"`.
@@ -374,16 +422,22 @@ clssmp <- function(
 #'   also \eqn{\sigma^2_\zeta}.
 #' @param h The periods to forecast: one whole number from 0.
 #' @param level The confidence level of the forecast intervals.
+#' @param init The start of the filter: `"exact"` (the default), the
+#'   exact diffuse start, or `"approx"`, a start variance of \eqn{10^6}
+#'   times the variance of the series, as in earlier versions.
 #' @return A list: `states`, a data frame with a row per time (`t`, `y`,
 #'   `pred` the one-step forecast of `y` and `predse` its standard error,
 #'   `resid` the standardised innovation \eqn{v_t / \sqrt{F_t}} (`NA`
-#'   where `y` is missing), `filt` and `fse` the filtered level and its
+#'   where `y` is missing; under `"exact"` these and the filtered
+#'   columns are also `NA` where the start leaves them undefined, as
+#'   above), `filt` and `fse` the filtered level and its
 #'   standard error, `smo` and `sse` the smoothed level and its standard
 #'   error, and for `"trend"` `slope`, `slse`, `sslope` and `ssse`, the
 #'   filtered and smoothed slope); `fc`, a data frame of the forecasts
 #'   (`h`, `fc`, `se`, `lo`, `hi`); `par`, the variances (`eps`, `eta`
 #'   and for `"trend"` `zeta`); `loglik`; `aic`, \eqn{-2 \log L + 2k}
-#'   with \eqn{k} the variances; `ml`, `TRUE` when they were estimated;
+#'   with \eqn{k} the variances and under `"exact"` the \eqn{d} diffuse
+#'   elements; `ml`, `TRUE` when they were estimated;
 #'   and `model`.
 #' @references
 #'   Kalman, R. E. (1960). A new approach to linear filtering and
@@ -398,6 +452,11 @@ clssmp <- function(
 #'   Space Methods*, 2nd ed. Oxford University Press.
 #'   \doi{10.1093/acprof:oso/9780199641178.001.0001}
 #'
+#'   Koopman, S. J. (1997). Exact initial Kalman filtering and smoothing
+#'   for nonstationary time series models. *Journal of the American
+#'   Statistical Association*, 92(440), 1630-1638.
+#'   \doi{10.1080/01621459.1997.10473685}
+#'
 #'   Harvey, A. C. (1989). *Forecasting, Structural Time Series Models and
 #'   the Kalman Filter*. Cambridge University Press.
 #'   \doi{10.1017/CBO9781107049994}
@@ -411,6 +470,8 @@ clssmp <- function(
 #' head(k$states)
 #' k$fc
 #' kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
+#' # the start of earlier versions
+#' kalfl(y, h = 3, init = "approx")$par
 #' try(kalfl(y, var = c(0, 1)))
 #' @export
 kalfl <- function(
@@ -418,10 +479,12 @@ kalfl <- function(
   model = c("level", "trend"),
   var = NULL,
   h = 12,
-  level = 0.95
+  level = 0.95,
+  init = c("exact", "approx")
 ) {
   fn <- "kalfl"
   model <- .ckmarg("model", fn)
+  init <- .ckmarg("init", fn)
   tr <- model == "trend"
   y <- .eby(y, tr, fn)
   v <- .ebvar(var, tr, fn)
@@ -429,7 +492,8 @@ kalfl <- function(
   .eblev(level, fn)
   ok <- y[!is.na(y)]
   s2 <- sum((ok - sum(ok) / length(ok))^2) / (length(ok) - 1)
-  p0 <- 1e6 * (if (s2 > 0) s2 else 1)
+  # NULL: the exact diffuse start
+  p0 <- if (init == "approx") 1e6 * (if (s2 > 0) s2 else 1)
   ml <- is.null(v)
   # all innovations 0: the likelihood grows without bound as eps goes to 0
   if (ml && all(ok == ok[[1L]])) {
@@ -447,7 +511,7 @@ kalfl <- function(
     fc = .ebfc(f, v, h, z),
     par = stats::setNames(v[seq_along(nm)], nm),
     loglik = f[["ll"]],
-    aic = -2 * f[["ll"]] + 2 * length(nm),
+    aic = -2 * f[["ll"]] + 2 * (length(nm) + f[["w"]]),
     ml = ml,
     model = model
   )
@@ -1069,9 +1133,13 @@ jdgdsp <- function(
 #' The filter over y with variances v = c(eps, eta, zeta), from the first
 #' value y1 and prior variance p0: the predicted states a (n + 1 rows),
 #' the filter rows fl (v, f, f1, f2, q11, q12, q22), the log-likelihood
-#' ll and, for the concentrated likelihood, s2 and llc.
+#' ll and, for the concentrated likelihood, s2 and llc; w, the diffuse
+#' elements counted in the AIC. p0 NULL: the exact diffuse filter.
 #' @noRd
 .ebkf <- function(y, v, y1, p0, tr) {
+  if (is.null(p0)) {
+    return(.ebxf(y, v, tr))
+  }
   n <- length(y)
   a <- matrix(0, n + 1L, 5L)
   fl <- matrix(0, n, 7L)
@@ -1096,7 +1164,88 @@ jdgdsp <- function(
   }
   s2 <- sv / m
   list(a = a, fl = fl, ll = -0.5 * ll, s2 = s2,
-       llc = -0.5 * (m * (log(2 * pi) + 1 + log(s2)) + sf))
+       llc = -0.5 * (m * (log(2 * pi) + 1 + log(s2)) + sf), w = 0L)
+}
+
+#' One time of the exact diffuse filter from the time s of .ebdf(): the
+#' row (v, F, filtered level and slope, q11, q12, q22) of .ebkf(), with NA
+#' where it is not defined. dif: a diffuse time (F_inf > 0); done: the
+#' diffuse period over after this time (P_inf of the filtered state 0).
+#' @noRd
+.ebxf1 <- function(s, yt, v, dif, done) {
+  a <- s[["a"]]
+  ps <- s[["ps"]]
+  q <- c(a, ps[[1L]], ps[[2L]], ps[[4L]])
+  if (!is.na(yt)) {
+    # P_* + c2 M M' - g M_*' - M_* g', with the gain g = M / F_inf, M =
+    # P_inf Z' and c2 = F_* / F_inf^2 at a diffuse time; g = M / F, M =
+    # P_* Z' and c2 = 1 / F after (P_* - M M' / F)
+    ms <- ps[1:2]
+    if (dif) {
+      mi <- s[["pd"]][1:2]
+      g <- mi * s[["f1"]]
+      c2 <- -s[["f2"]]
+    } else {
+      mi <- ms
+      g <- ms * s[["w"]]
+      c2 <- s[["w"]]
+    }
+    q <- c(a + g * s[["e"]],
+           ps[[1L]] + c2 * mi[[1L]] * mi[[1L]] - 2 * g[[1L]] * ms[[1L]],
+           ps[[2L]] + c2 * mi[[1L]] * mi[[2L]] - g[[1L]] * ms[[2L]] -
+             g[[2L]] * ms[[1L]],
+           ps[[4L]] + c2 * mi[[2L]] * mi[[2L]] - 2 * g[[2L]] * ms[[2L]])
+  }
+  f <- if (dif) NA_real_ else ps[[1L]] + v[[1L]]
+  e <- if (dif || is.na(yt)) NA_real_ else s[["e"]]
+  # the level is fixed at an observed time; the slope only after d
+  if (!done && is.na(yt)) q[c(1L, 3L)] <- NA_real_
+  if (!done) q[c(2L, 5L)] <- NA_real_
+  c(e, f, q)
+}
+
+#' The filter of .ebkf() from the exact diffuse start (Durbin and Koopman
+#' 2012, sections 5.2 and 7.2.2): the diffuse log-likelihood, its
+#' diffuse times taking -log(F_inf) / 2, and the concentrated one, with
+#' eps out of the m terms after them.
+#' @noRd
+.ebxf <- function(y, v, tr) {
+  st <- .ebdf(y, v, tr)
+  n <- length(y)
+  a <- matrix(NA_real_, n + 1L, 5L)
+  fl <- matrix(NA_real_, n, 7L)
+  d <- if (tr) 2L else 1L
+  seen <- 0L
+  m <- 0L
+  ld <- 0
+  ll <- 0
+  sv <- 0
+  sf <- 0
+  for (t in seq_len(n)) {
+    s <- st[[t]]
+    dif <- seen < d
+    ob <- !is.na(y[[t]])
+    seen <- seen + ob
+    fl[t, ] <- .ebxf1(s, y[[t]], v, dif, seen >= d)
+    if (!dif) a[t, ] <- c(s[["a"]], s[["ps"]][c(1L, 2L, 4L)])
+    if (!ob) next
+    if (dif) {
+      ld <- ld + (log(2 * pi) + log(s[["pd"]][[1L]]))
+      next
+    }
+    m <- m + 1L
+    e2 <- fl[t, 1L] * fl[t, 1L] / fl[t, 2L]
+    ll <- ll + (log(2 * pi) + log(fl[t, 2L]) + e2)
+    sv <- sv + e2
+    sf <- sf + log(fl[t, 2L])
+  }
+  q <- fl[n, 3:7]
+  a[n + 1L, ] <- c(q[[1L]] + q[[2L]], q[[2L]],
+                   q[[3L]] + q[[4L]] + q[[4L]] + q[[5L]] + v[[2L]],
+                   q[[4L]] + q[[5L]], q[[5L]] + v[[3L]])
+  s2 <- sv / m
+  list(a = a, fl = fl, ll = -0.5 * (ld + ll), s2 = s2,
+       llc = -0.5 * (ld + m * (log(2 * pi) + 1 + log(s2)) + sf), w = d)
 }
 
 #' The concentrated log-likelihood at log10 ratios x.

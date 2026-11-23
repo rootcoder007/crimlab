@@ -366,15 +366,20 @@ bool clssmp(Ctx &c, Val &out) {
 
 // The filter of kalfl(): a, the predicted states (a1, a2, p11, p12, p22)
 // of times 1 to n + 1; fl, per time (v, f, f1, f2, q11, q12, q22); the
-// log-likelihood and the concentrated one.
+// log-likelihood and the concentrated one; w, the diffuse elements of the
+// AIC. p0 NA: the exact diffuse filter, esxf().
 struct Esk {
   std::vector<double> a, fl;
   double ll = 0, s2 = 0, llc = 0;
+  int w = 0;
 };
 
 constexpr double estpi = 2 * 3.141592653589793;
 
+inline Esk esxf(const std::vector<double> &y, const double *v, bool tr);
+
 inline Esk eskf(const std::vector<double> &y, const double *v, double y1, double p0, bool tr) {
+  if (std::isnan(p0)) return esxf(y, v, tr);
   const std::size_t n = y.size();
   Esk k;
   k.a.assign((n + 1) * 5, 0.0);
@@ -528,6 +533,89 @@ inline std::vector<Esd> esdf(const std::vector<double> &y, const double *v, bool
   return out;
 }
 
+// .ebxf1(): one time of the exact diffuse filter, the row of eskf() with
+// NA where it is not defined.
+inline void esxf1(const Esd &s, double yt, const double *v, bool dif, bool done, double *r) {
+  const Esv &a = s.a;
+  const Es2 &ps = s.ps;
+  double q[5] = {a[0], a[1], ps[0], ps[1], ps[3]};
+  if (!std::isnan(yt)) {
+    // P_* + c2 M M' - g M_*' - M_* g' (see .ebxf1())
+    const Esv ms = {ps[0], ps[1]};
+    Esv mi = ms, g;
+    double c2;
+    if (dif) {
+      mi = {s.pd[0], s.pd[1]};
+      g = {mi[0] * s.f1, mi[1] * s.f1};
+      c2 = -s.f2;
+    } else {
+      g = {ms[0] * s.w, ms[1] * s.w};
+      c2 = s.w;
+    }
+    q[0] = a[0] + g[0] * s.e;
+    q[1] = a[1] + g[1] * s.e;
+    q[2] = ps[0] + c2 * mi[0] * mi[0] - 2 * g[0] * ms[0];
+    q[3] = ps[1] + c2 * mi[0] * mi[1] - g[0] * ms[1] - g[1] * ms[0];
+    q[4] = ps[3] + c2 * mi[1] * mi[1] - 2 * g[1] * ms[1];
+  }
+  r[0] = dif || std::isnan(yt) ? NA : s.e;
+  r[1] = dif ? NA : ps[0] + v[0];
+  // the level is fixed at an observed time; the slope only after d
+  if (!done && std::isnan(yt)) q[0] = q[2] = NA;
+  if (!done) q[1] = q[4] = NA;
+  for (int j = 0; j < 5; ++j) r[2 + j] = q[j];
+}
+
+// .ebxf(): the filter of eskf() from the exact diffuse start, with the
+// diffuse log-likelihood.
+inline Esk esxf(const std::vector<double> &y, const double *v, bool tr) {
+  const std::vector<Esd> st = esdf(y, v, tr);
+  const std::size_t n = y.size();
+  Esk k;
+  k.a.assign((n + 1) * 5, NA);
+  k.fl.assign(n * 7, NA);
+  const int d = tr ? 2 : 1;
+  int seen = 0, m = 0;
+  double ld = 0, ll = 0, sv = 0, sf = 0;
+  for (std::size_t t = 0; t < n; ++t) {
+    const Esd &s = st[t];
+    const bool dif = seen < d, ob = !std::isnan(y[t]);
+    seen += ob;
+    double *r = &k.fl[t * 7];
+    esxf1(s, y[t], v, dif, seen >= d, r);
+    if (!dif) {
+      double *at = &k.a[t * 5];
+      at[0] = s.a[0];
+      at[1] = s.a[1];
+      at[2] = s.ps[0];
+      at[3] = s.ps[1];
+      at[4] = s.ps[3];
+    }
+    if (!ob) continue;
+    if (dif) {
+      ld = ld + (std::log(estpi) + std::log(s.pd[0]));
+      continue;
+    }
+    ++m;
+    const double e2 = r[0] * r[0] / r[1];
+    ll = ll + (std::log(estpi) + std::log(r[1]) + e2);
+    sv = sv + e2;
+    sf = sf + std::log(r[1]);
+  }
+  const double *q = &k.fl[(n - 1) * 7 + 2];
+  double *nx = &k.a[n * 5];
+  nx[0] = q[0] + q[1];
+  nx[1] = q[1];
+  nx[2] = q[2] + q[3] + q[3] + q[4] + v[1];
+  nx[3] = q[3] + q[4];
+  nx[4] = q[4] + v[2];
+  k.s2 = sv / m;
+  k.ll = -0.5 * (ld + ll);
+  k.llc = -0.5 * (ld + m * (std::log(estpi) + 1 + std::log(k.s2)) + sf);
+  k.w = d;
+  return k;
+}
+
 // .ebkfs(): the smoothed states and variances, per time (level, its
 // variance, slope, its variance).
 inline std::vector<double> eskfs(const std::vector<double> &y, const double *v, bool tr) {
@@ -557,9 +645,10 @@ inline std::vector<double> eskfs(const std::vector<double> &y, const double *v, 
 }
 
 bool kalfl(Ctx &c, Val &out) {
-  static const char *const md[] = {"level", "trend"};
-  int mo = 0;
+  static const char *const md[] = {"level", "trend"}, *const ini[] = {"exact", "approx"};
+  int mo = 0, in = 0;
   CK(espick(c, "model", md, 2, mo));
+  CK(espick(c, "init", ini, 2, in));
   const bool tr = mo == 1;
   std::vector<double> y;
   CK(adnum(c, "y", y));
@@ -598,18 +687,18 @@ bool kalfl(Ctx &c, Val &out) {
   const double mu = lsum(ok) / static_cast<double>(ok.size());
   std::vector<double> dv;
   for (double e : ok) dv.push_back((e - mu) * (e - mu));
-  const double s2 = lsum(dv) / (static_cast<double>(ok.size()) - 1), p0 = 1e6 * (s2 > 0 ? s2 : 1);
+  const double s2 = lsum(dv) / (static_cast<double>(ok.size()) - 1), p0 = in == 1 ? 1e6 * (s2 > 0 ? s2 : 1) : NA;
   if (ml) esml(y, tr, ok[0], p0, v);
   const Esk k = eskf(y, v, ok[0], p0, tr);
   const std::size_t n = y.size();
   const std::vector<double> sm = eskfs(y, v, tr);
-  auto rt = [](double x) { return std::sqrt(std::fmax(x, 0.0)); };
+  auto rt = [](double x) { return std::isnan(x) ? NA : std::sqrt(std::fmax(x, 0.0)); };
   std::vector<double> tt, pr, ps, rs, fi, fs, so, ss, sl, sls, ssl, ssls;
   for (std::size_t t = 0; t < n; ++t) {
     const double *fl = &k.fl[t * 7];
     tt.push_back(static_cast<double>(t) + 1);
     pr.push_back(k.a[t * 5]);
-    ps.push_back(std::sqrt(fl[1]));
+    ps.push_back(std::isnan(fl[1]) ? NA : std::sqrt(fl[1]));
     rs.push_back(std::isnan(fl[0]) ? NA : fl[0] / std::sqrt(fl[1]));
     fi.push_back(fl[2]);
     fs.push_back(rt(fl[4]));
@@ -667,7 +756,7 @@ bool kalfl(Ctx &c, Val &out) {
   put(out, "fc", ff.o);
   put(out, "par", nvec(pn, v));
   put(out, "loglik", vnum(k.ll));
-  put(out, "aic", vnum(-2 * k.ll + 2 * static_cast<double>(pn.size())));
+  put(out, "aic", vnum(-2 * k.ll + 2 * static_cast<double>(pn.size() + sat<std::size_t>(k.w))));
   put(out, "ml", vbool(ml));
   put(out, "model", vstr(md[mo]));
   return true;

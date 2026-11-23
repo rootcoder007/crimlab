@@ -260,6 +260,13 @@
   are all equal, where every result was `NaN` (and the command line
   wrote some as 0): its likelihood grows without bound as the variances
   go to 0. With `var` given such a series is filtered as before.
+* `kalfl()` starts its filter from the exact diffuse initialisation
+  (Durbin and Koopman 2012, chapter 5), its new default `init = "exact"`:
+  the filtered states, the forecasts, the diffuse log-likelihood and the
+  variances estimated by maximising it are exact, the prediction is `NA`
+  where the start leaves it undefined, and the last smoothed state is
+  the last filtered one. `init = "approx"` gives the numbers of the
+  previous version, from a start variance of 1e6 var(y).
 * `fct2k(y = )` takes the effects by Yates's algorithm, the fast
   Walsh-Hadamard transform of the run totals, and no longer builds the
   matrix of all contrasts: with 15 factors that matrix alone took 8 GB,
