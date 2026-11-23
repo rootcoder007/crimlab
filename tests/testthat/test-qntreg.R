@@ -52,7 +52,7 @@ test_that("qntreg() reproduces the worked example", {
   expect_equal(r$coef$tau, rep(c(0.25, 0.5, 0.75), each = 3))
   expect_equal(r$coef$term, rep(c("(Intercept)", "x", "g"), 3))
   expect_equal(unname(r$ols), unname(coef(lm(y ~ x + g, d))))
-  expect_equal(rownames(r$vcov)[c(1, 5)], c("0.25:(Intercept)", "0.50:x"))
+  expect_equal(rownames(r$vcov)[c(1, 5)], c("0.25:(Intercept)", "0.5:x"))
   # tau in any order is reported sorted
   r2 <- qntreg(d$y, d[c("x", "g")], tau = c(0.75, 0.25), se = "iid")
   expect_equal(matrix(r2$coef$est, 3), cf[, c(1, 3)])

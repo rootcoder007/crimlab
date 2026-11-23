@@ -275,6 +275,13 @@ test_that("mlvlgt() weights are case weights; order is immaterial", {
   expect_equal(r5$coef$est, r$coef$est, tolerance = 1e-8)
   expect_equal(r5$coef$se, r$coef$se, tolerance = 1e-7)
   expect_equal(r5$sigma, r$sigma, tolerance = 1e-7)
+  # groups are reported in the order of their labels' bytes: J..., j...
+  lb <- paste0(ifelse(d$g %% 2 == 0, "J", "j"), d$g)
+  r6 <- mlvlgt(d$y, d["x"], lb, w = d$w, nq = 5)
+  expect_equal(r6$re$grp, sort(unique(lb), method = "radix"))
+  expect_equal(r6$re$grp, as.character(mlvlgt(d$y, d["x"], factor(lb),
+                                              w = d$w, nq = 5)$re$grp))
+  expect_equal(r6$coef$est, r$coef$est, tolerance = 1e-8)
   m <- match(paste0("j", r$re$grp), r5$re$grp)
   expect_equal(r5$re$mean[m], r$re$mean, tolerance = 1e-7)
 })

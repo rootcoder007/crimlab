@@ -276,7 +276,9 @@ must have two rows and there must be two groups. When the steps take
 note. A covariate that separates the outcome in the logistic
 regression is refused by name, as is a column of the design that is
 constant or a combination of the others. Groups are reported in the
-sorted order of their labels.
+sorted order of their labels (text, and the labels of a factor, in the
+order of their bytes, as \code{sort(method = "radix")}); the levels of a
+text covariate are in that order too, the first its reference.
 }
 
 \section{Other software}{

@@ -310,6 +310,9 @@ test_that("mnlogt() takes factors, text and logicals as covariates", {
   # an unused level of a factor is no column
   d$ag <- factor(d$area, c("north", "south", "west", "east"))
   expect_equal(mnlogt(d, "out", c("age", "ag"))$coef$est, a$coef$est)
+  # text levels are in the order of their bytes in every locale: B, a
+  d$cs <- ifelse(d$area == "north", "a", "B")
+  expect_equal(mnlogt(d, "out", "cs")$coef$term[2], "csa")
   d$nl <- d$night == 1
   expect_equal(mnlogt(d, "out", "nl")$coef$est,
                mnlogt(d, "out", "night")$coef$est)

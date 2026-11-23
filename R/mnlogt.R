@@ -152,7 +152,9 @@
 #' (`n` counts the rows used). A category with no row is dropped with a
 #' note; with two categories the fit is the logistic regression. The
 #' categories are the levels of a factor in their order, else the sorted
-#' distinct values; a factor covariate's first level is its reference. A
+#' distinct values (text in the order of its bytes, as `sort(method =
+#' "radix")`, the same in every locale); a factor covariate's first level
+#' is its reference, a text covariate's its first value in that order. A
 #' column of the design that is constant or a combination of the others
 #' is refused by name. When a covariate separates a category from the
 #' reference (completely, or but for ties) the likelihood has no maximum
@@ -317,7 +319,7 @@ print.mnlogt <- function(x, ...) {
   names(x) <- nm
   xl <- lapply(x, function(v) {
     if (is.factor(v)) levels(droplevels(v))
-    else if (is.character(v)) sort(unique(v))
+    else if (is.character(v)) sort(unique(v), method = "radix")
   })
   .mdlbld(x, xl, fn, what)
 }
@@ -424,7 +426,11 @@ print.mnlogt <- function(x, ...) {
   if (!is.atomic(yv) && !is.factor(yv)) {
     .ckstop(f, "column `%s` must be a factor, text or numbers", y)
   }
-  all <- if (is.factor(yv)) levels(yv) else as.character(sort(unique(yv)))
+  all <- if (is.factor(yv)) {
+    levels(yv)
+  } else {
+    as.character(sort(unique(yv), method = "radix"))
+  }
   s <- as.character(yv)
   lev <- all[all %in% s]
   notes <- if (length(lev) < length(all)) {
