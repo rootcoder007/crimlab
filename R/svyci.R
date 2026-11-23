@@ -12,24 +12,38 @@
 #' for one of the three others here instead.
 #'
 #' The first two put the design into an effective sample size, the size
-#' of a simple random sample with the same variance,
-#' `ne = p (1 - p) / se^2`, corrected for the degrees of freedom of the
-#' design (Korn and Graubard 1998):
-#' `ne* = ne (t(n - 1) / t(df))^2`, with `t()` the quantile of Student's t
-#' at the level. With `trunc`, the default, `ne*` is never above `n`, as
+#' of a simple random sample with the same variance, corrected for the
+#' degrees of freedom of the design (Korn and Graubard 1998): with
+#' \eqn{\hat p}{p} the estimate, \eqn{s} its standard error and
+#' \eqn{t_\nu}{t(nu)} the \eqn{1 - \alpha/2}{1 - alpha/2} quantile of
+#' Student's t on \eqn{\nu}{nu} degrees of freedom (\eqn{1 - \alpha}{1 -
+#' alpha} the level),
+#' \deqn{n_e = \frac{\hat p (1 - \hat p)}{s^2}, \qquad n_e^* = n_e
+#'   \left(\frac{t_{n-1}}{t_{df}}\right)^2.}{ne = p (1 - p) / s^2, ne* =
+#'   ne (t(n - 1) / t(df))^2.}
+#' With `trunc`, the default, `ne*` is never above `n`, as
 #' Korn and Graubard and SAS have it; `survey::svyciprop()` does not
 #' truncate, and `trunc = FALSE` gives its interval. An estimate of
 #' exactly 0 or 1, or a standard error of 0, has no effective size of its
 #' own and takes `n`.
 #'
-#' `"beta"`: the Clopper-Pearson interval at `ne*` with `p ne*` events, by
-#' beta quantiles (Korn and Graubard 1998): the "modified Clopper-Pearson"
-#' interval. `"wilson"`: the Wilson score interval at `ne*` with the
-#' normal quantile: the "modified Wilson" interval (Dean and Pagano 2015).
-#' `"logit"`: the Wald interval of `log(p / (1 - p))`, with standard error
-#' `se / (p (1 - p))` and Student's t on `df`, taken back to a proportion;
-#' it does not exist at 0 or 1. `"wald"`: `p` plus and minus the t
-#' quantile times `se`, the interval [svymx()] gives.
+#' `"beta"`: the Clopper-Pearson interval at `ne*` with
+#' \eqn{x^* = \hat p\, n_e^*}{x* = p ne*} events, by beta quantiles (Korn
+#' and Graubard 1998): the "modified Clopper-Pearson" interval,
+#' \deqn{\left[B(\alpha/2;\, x^*, n_e^* - x^* + 1),\; B(1 - \alpha/2;\,
+#'   x^* + 1, n_e^* - x^*)\right],}{[B(alpha/2; x*, ne* - x* + 1), B(1 -
+#'   alpha/2; x* + 1, ne* - x*)],}
+#' \eqn{B(q; a, b)} the \eqn{q} quantile of the beta distribution, 0
+#' below when \eqn{x^* = 0}{x* = 0} and 1 above when \eqn{x^* =
+#' n_e^*}{x* = ne*}. `"wilson"`: the Wilson score interval of [smlci()]
+#' at `ne*` with the normal quantile: the "modified Wilson" interval (Dean
+#' and Pagano 2015). `"logit"`: the Wald interval of the log odds, taken
+#' back to a proportion,
+#' \deqn{\mathrm{expit}\left(\mathrm{logit}\,\hat p \pm \frac{t_{df}\,
+#'   s}{\hat p (1 - \hat p)}\right);}{expit(logit(p) +/- t(df) s / (p (1
+#'   - p)));}
+#' it does not exist at 0 or 1. `"wald"`: \eqn{\hat p \pm t_{df}\, s}{p
+#' +/- t(df) s}, the interval [svymx()] gives.
 #'
 #' Health Canada's guides to the Canadian surveys of alcohol and drug use
 #' recommend, in this order, the modified Wilson, the modified
