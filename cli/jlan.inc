@@ -1003,10 +1003,16 @@ inline Vec cmean(const Vec &x, std::size_t n, std::size_t m) {
   return cm;
 }
 // sum((v - c)^2), R's sum().
+// Each square is a double before it joins the sum, as rs() of a vector of
+// them would have it; no vector, whose destructor gcc 16 reports once this
+// is inlined (-Wfree-nonheap-object).
 inline double sdev(const Vec &v, double c) {
-  Vec t(v.size());
-  for (std::size_t i = 0; i < v.size(); ++i) t[i] = (v[i] - c) * (v[i] - c);
-  return rs(t);
+  long double s = 0;
+  for (double e : v) {
+    const double q = (e - c) * (e - c);
+    s += q;
+  }
+  return static_cast<double>(s);
 }
 // R-hat of chains in columns (.lanr0()).
 inline double rhat0(const Vec &x, std::size_t n, std::size_t m) {
