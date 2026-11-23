@@ -20,8 +20,8 @@ Documentation, guides and every function: <https://crimlab.dev/>.
 
 Statistical Toolkit for Criminology and Sociolegal Research: the Python package binds the same
 compiled kernels as the R package crimlab (`../src`), with the same
-function names, the same argument names and the same results. Every
-number in the parity tests (`tests/data/ref.json`, written by
+function names (but those in R only), the same argument names and the
+same results. Every number in the parity tests (`tests/data/ref.json`, written by
 `dev/pyref.R` from the R package) is bit-for-bit what R returns; the
 functions that reach the kernels through `clab_jrun()`, the JSON entry of
 the command-line program, are checked against `../cli/test.tsv`
@@ -375,6 +375,8 @@ argument of the wrong kind. A failed allocation is a `MemoryError`.
     returned in the result as ``warnings``, a list of its messages, not
     raised; attributes R sets beside a result (a class, a centre) are not
     returned, nor the row and column names of a matrix.
+17. The functions that are in R only (see the R-only list in the
+    repository's README.md) have no Python counterpart.
 
 ## Development
 
@@ -396,8 +398,8 @@ Adding a function: its entry point in `ext/clab.cpp` (one function and one
 line in the method table), its wrapper with a docstring in `crimlab/`, its
 name in `__all__` and `_clab.pyi`, and its cases in `dev/pyref.R`.
 
-A documentation site is left to the maintainer; the docstrings follow the
-numpydoc layout, so Sphinx with `numpydoc` or `napoleon` can render them.
+The docstrings follow the numpydoc layout, so Sphinx with `numpydoc` or
+`napoleon` can render them.
 
 ## Citation
 
