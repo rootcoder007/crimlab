@@ -421,7 +421,7 @@
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
 #' @seealso [fair()] and [fairdf()] for error rates at one cut by group,
-#'   [coxreg()] for the risks of a Cox model by a horizon, [lnroc()] for
+#'   [coxphr()] for the risks of a Cox model by a horizon, [lnroc()] for
 #'   lineup ROC curves.
 #' @examples
 #' set.seed(3)

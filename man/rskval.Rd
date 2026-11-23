@@ -531,6 +531,6 @@ Mullainathan, S. (2018). Human decisions and machine predictions.
 }
 \seealso{
 \code{\link[=fair]{fair()}} and \code{\link[=fairdf]{fairdf()}} for error rates at one cut by group,
-\code{\link[=coxreg]{coxreg()}} for the risks of a Cox model by a horizon, \code{\link[=lnroc]{lnroc()}} for
+\code{\link[=coxphr]{coxphr()}} for the risks of a Cox model by a horizon, \code{\link[=lnroc]{lnroc()}} for
 lineup ROC curves.
 }

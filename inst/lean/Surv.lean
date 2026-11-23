@@ -1,7 +1,7 @@
 /-
   crimlab: inst/lean/Surv.lean
 
-  Hazard regression and competing risks (coxreg(), cmprk()).
+  Hazard regression and competing risks (coxphr(), cmprk()).
 
     * For one event time with d events whose covariates sum to c and a
       risk set of covariates x, the Breslow term c b - d log sum exp(x b)

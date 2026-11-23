@@ -3627,7 +3627,7 @@ bad("qntreg", y = qny, x = qnx, se = "iid", clus = rep(1:2, 6))
 bad("qntreg", y = qny, x = qnx, nboot = 1, seed = 1)
 bad("qntreg", y = qny[1:3], x = qnx[1:3, ], se = "iid")
 bad("qntreg", y = qny, x = qnx, se = "iid", w = rep(0, 12))
-# The reference cases of coxreg(), cmprk(), rskval() and dynprb() for
+# The reference cases of coxphr(), cmprk(), rskval() and dynprb() for
 # cli/test.tsv, in the form of dev/clref.R (ok(): a call and its result;
 # bad(): a call and its refusal): to be read by dev/clref.R after its own
 # cases, or pasted into it.
@@ -3689,40 +3689,40 @@ bad("rskval", score = sc, y = yy, cens = "km")
 cxt <- c(2, 3, 3, 5, 6, 7, 8, 8, 9, 12)
 cxe <- c(1, 1, 0, 1, 1, 0, 1, 1, 0, 1)
 cxx <- data.frame(x = c(1, 0, 1, 1, 0, 0, 1, 0, 0, 1), a = c(30, 25, 41, 22, 35, 50, 28, 33, 45, 38))
-ok("coxreg", time = cxt, event = cxe, x = cxx)
-ok("coxreg", time = cxt, event = cxe, x = cxx, ties = "breslow", level = 0.9)
-ok("coxreg", time = cxt, event = cxe, x = cxx, strata = rep(c("s", "t"), 5))
-ok("coxreg", time = cxt, event = cxe, x = cxx, clus = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
+ok("coxphr", time = cxt, event = cxe, x = cxx)
+ok("coxphr", time = cxt, event = cxe, x = cxx, ties = "breslow", level = 0.9)
+ok("coxphr", time = cxt, event = cxe, x = cxx, strata = rep(c("s", "t"), 5))
+ok("coxphr", time = cxt, event = cxe, x = cxx, clus = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
    w = c(1, 2, 1, 1, 3, 1, 2, 1, 1, 1))
-ok("coxreg", time = cxt, event = cxe, x = cxx["a"], start = c(0, 1, 0, 2, 0, 1, 3, 0, 4, 2))
-ok("coxreg", time = cxt, event = cxe, x = cxx, at = c(5, 8))
-ok("coxreg", time = cxt, event = cxe, x = cxx, at = c(4, 10),
+ok("coxphr", time = cxt, event = cxe, x = cxx["a"], start = c(0, 1, 0, 2, 0, 1, 3, 0, 4, 2))
+ok("coxphr", time = cxt, event = cxe, x = cxx, at = c(5, 8))
+ok("coxphr", time = cxt, event = cxe, x = cxx, at = c(4, 10),
    newx = data.frame(x = c(1, 0), a = c(30, 40)))
-ok("coxreg", time = cxt, event = c(1, 1, 0, 1, 1, 0, 1, 1, 0, 1) == 1,
+ok("coxphr", time = cxt, event = c(1, 1, 0, 1, 1, 0, 1, 1, 0, 1) == 1,
    x = data.frame(g = c("lo", "hi", "mid", "hi", "lo", "mid", "lo", "mid", "hi", "lo"),
                   b = c(TRUE, FALSE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE, TRUE),
                   stringsAsFactors = FALSE))
-ok("coxreg", time = cxt, event = cxe, x = cxx$a)
-ok("coxreg", time = cxt, event = cxe, x = cxx, coef = c(x = -1, a = -0.2))
-ok("coxreg", time = cxt, event = cxe, x = cxx, coef = c(a = -0.2, x = -1), at = c(3, 9),
+ok("coxphr", time = cxt, event = cxe, x = cxx$a)
+ok("coxphr", time = cxt, event = cxe, x = cxx, coef = c(x = -1, a = -0.2))
+ok("coxphr", time = cxt, event = cxe, x = cxx, coef = c(a = -0.2, x = -1), at = c(3, 9),
    base = data.frame(time = c(2, 5, 9), haz = c(0.1, 0.5, 2)))
-ok("coxreg", time = cxt, event = cxe, x = cxx, maxit = 2)
-ok("coxreg", time = c(4, 4, 4, 2, 2, 7, 7, 7, 7, 1), event = c(1, 1, 0, 1, 1, 1, 1, 0, 1, 0),
+ok("coxphr", time = cxt, event = cxe, x = cxx, maxit = 2)
+ok("coxphr", time = c(4, 4, 4, 2, 2, 7, 7, 7, 7, 1), event = c(1, 1, 0, 1, 1, 1, 1, 0, 1, 0),
    x = data.frame(u = c(0.5, -1, 2, 0, 1.5, -0.5, 1, 0, 0.25, 3)))
-bad("coxreg", time = cxt, event = rep(0, 10), x = cxx)
-bad("coxreg", time = cxt, event = cxe, x = data.frame(x = cxx$x, y = 2 * cxx$x))
-bad("coxreg", time = cxt, event = cxe, x = data.frame(k = rep(1, 10)))
-bad("coxreg", time = cxt, event = cxe, x = cxx, strata = rep(1:2, each = 5),
+bad("coxphr", time = cxt, event = rep(0, 10), x = cxx)
+bad("coxphr", time = cxt, event = cxe, x = data.frame(x = cxx$x, y = 2 * cxx$x))
+bad("coxphr", time = cxt, event = cxe, x = data.frame(k = rep(1, 10)))
+bad("coxphr", time = cxt, event = cxe, x = cxx, strata = rep(1:2, each = 5),
     clus = rep(1, 10))
-bad("coxreg", time = cxt, event = cxe, x = cxx, start = cxt)
-bad("coxreg", time = cxt, event = cxe, x = cxx, ties = "exact")
-bad("coxreg", time = cxt, event = cxe, x = cxx, coef = c(-1, 2))
-bad("coxreg", time = cxt, event = cxe, x = cxx, coef = c(x = -1, q = 2))
-bad("coxreg", time = cxt, event = cxe, x = cxx, base = data.frame(time = 1, haz = 1))
-bad("coxreg", time = cxt, event = cxe, x = cxx, coef = c(x = -1, a = -0.2),
+bad("coxphr", time = cxt, event = cxe, x = cxx, start = cxt)
+bad("coxphr", time = cxt, event = cxe, x = cxx, ties = "exact")
+bad("coxphr", time = cxt, event = cxe, x = cxx, coef = c(-1, 2))
+bad("coxphr", time = cxt, event = cxe, x = cxx, coef = c(x = -1, q = 2))
+bad("coxphr", time = cxt, event = cxe, x = cxx, base = data.frame(time = 1, haz = 1))
+bad("coxphr", time = cxt, event = cxe, x = cxx, coef = c(x = -1, a = -0.2),
     base = data.frame(time = c(1, 2), haz = c(1, 0.5)))
-bad("coxreg", time = cxt, event = cxe, x = data.frame(x = c(NA, cxx$x[-1])))
-bad("coxreg", time = cxt[-1], event = cxe, x = cxx)
+bad("coxphr", time = cxt, event = cxe, x = data.frame(x = c(NA, cxx$x[-1])))
+bad("coxphr", time = cxt[-1], event = cxe, x = cxx)
 
 # Dynamic random-effects probit
 set.seed(5)

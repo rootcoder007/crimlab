@@ -2274,7 +2274,7 @@ const Ent ents[] = {
     {"mnlogt", "data y x ref? clus? w? at? level? maxit?", vr::mnlogt},
     {"mlvlgt", "y x grp w? nq? at? level?", vr::mlvlgt},
     {"qntreg", "y x tau? se? nboot? clus? w? seed? level?", vr::qntreg},
-    {"coxreg", "time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?", ev::coxreg},
+    {"coxphr", "time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?", ev::coxphr},
     {"cmprk", "time cause grp? cens? w? level?", ev::cmprk},
     {"rskval", "score y? grp? w? score2? bins? cut? cuts? cost? time? event? at? cens? prob? alt? level?", ev::rskval},
     {"dynprb", "d id y time? x? nq? level? maxit? tol?", ev::dynprb},

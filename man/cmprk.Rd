@@ -181,7 +181,7 @@ within a group; the records are independent. \code{w} are counts, not
 sampling weights. The cumulative incidence describes what happened,
 the cause-specific hazard how fast: a group may have a lower
 incidence of one ending only because another ending removes its
-members sooner. For cause-specific hazards fit \code{\link[=coxreg]{coxreg()}} with the
+members sooner. For cause-specific hazards fit \code{\link[=coxphr]{coxphr()}} with the
 other causes as censored. Regression on the subdistribution hazard
 (Fine and Gray 1999) is not offered.
 }
@@ -239,6 +239,6 @@ Statistical Association}, 94(446), 496-509.
 \doi{10.1080/01621459.1999.10474144}
 }
 \seealso{
-\code{\link[=kmrec]{kmrec()}} for one kind of ending, \code{\link[=coxreg]{coxreg()}} for
+\code{\link[=kmrec]{kmrec()}} for one kind of ending, \code{\link[=coxphr]{coxphr()}} for
 cause-specific hazards.
 }

@@ -565,7 +565,7 @@ from ._j import (
 from ._frns import cllr, cllrmin, dbsrch, eceplt, gtmp, kinidx, lrcal, lrpost, mixlr, patidx, tipplt
 from ._svyr import panatt, svyreg, svyrep, svystd
 from ._mdl import mlvlgt, mnlogt, qntreg
-from ._evt import cmprk, coxreg, dynprb, rskval
+from ._evt import cmprk, coxphr, dynprb, rskval
 from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
 from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
 from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
@@ -653,7 +653,7 @@ __all__ = [
     "sndcmp",
     "vodprp",
     "cmprk",
-    "coxreg",
+    "coxphr",
     "dynprb",
     "rskval",
     "mlvlgt",

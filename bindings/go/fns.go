@@ -1750,8 +1750,8 @@ func Mlvlgt(args string) (string, error) { return Jrun("mlvlgt", args) }
 // Qntreg runs qntreg() of the R package (arguments: y x tau? se? nboot? clus? w? seed? level?; ? marks an optional one).
 func Qntreg(args string) (string, error) { return Jrun("qntreg", args) }
 
-// Coxreg runs coxreg() of the R package (arguments: time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?; ? marks an optional one).
-func Coxreg(args string) (string, error) { return Jrun("coxreg", args) }
+// Coxphr runs coxphr() of the R package (arguments: time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?; ? marks an optional one).
+func Coxphr(args string) (string, error) { return Jrun("coxphr", args) }
 
 // Cmprk runs cmprk() of the R package (arguments: time cause grp? cens? w? level?; ? marks an optional one).
 func Cmprk(args string) (string, error) { return Jrun("cmprk", args) }

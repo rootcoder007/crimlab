@@ -3,7 +3,7 @@
 #' How the hazard of an event (a first arrest, a reconviction, the end of
 #' a placement, the disposition of a case) differs with covariates, with
 #' no assumption about the shape of the hazard over time (Cox 1972).
-#' `coxreg()` maximises the partial likelihood with Efron's or Breslow's
+#' `coxphr()` maximises the partial likelihood with Efron's or Breslow's
 #' treatment of tied event times, within strata when asked, for durations
 #' or for `(start, time]` intervals (left truncation, covariates that
 #' change over time), with weights, and returns the coefficients and
@@ -249,7 +249,7 @@
 #' is `survival::cox.zph(fit, transform = "km", terms = FALSE)`, `conc`
 #' is `survival::concordance(fit)`, `sch` is `residuals(fit,
 #' "schoenfeld")`, and `base` is `survival::basehaz(fit, centered =
-#' FALSE)`. `coxph` stops at a relative change of 1e-9, `coxreg()` at
+#' FALSE)`. `coxph` stops at a relative change of 1e-9, `coxphr()` at
 #' `tol` = 1e-12, so the last digits differ.
 #'
 #' @param time The time to the event or to the end of observation:
@@ -286,7 +286,7 @@
 #'   1.
 #' @param tol The relative change of the log-likelihood that ends the
 #'   iterations: one positive number.
-#' @return An object of class `coxreg`, a list: `coef`, one row per
+#' @return An object of class `coxphr`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `z`, `p`, `hr`, `lo`, `hi`, the
 #'   last three the hazard ratio and its interval); `loglik`, a named
 #'   vector (`null`, `fit`); `test`, the tests that every coefficient is
@@ -351,20 +351,20 @@
 #' tt <- rexp(n, 0.01 * exp(0.7 * prior - 0.03 * (age - 30)))
 #' cens <- runif(n, 50, 400)
 #' d <- data.frame(prior, age)
-#' r <- coxreg(pmin(tt, cens), tt <= cens, d)
+#' r <- coxphr(pmin(tt, cens), tt <= cens, d)
 #' r
 #' r$zph
 #' # the risk of an event within 100 and 200 days, 25 years old, a prior
-#' coxreg(pmin(tt, cens), tt <= cens, d, at = c(100, 200),
+#' coxphr(pmin(tt, cens), tt <= cens, d, at = c(100, 200),
 #'        newx = data.frame(prior = 1, age = 25))$risk
 #' # a published model applied as it stands: no refit
-#' f <- coxreg(pmin(tt, cens), tt <= cens, d,
+#' f <- coxphr(pmin(tt, cens), tt <= cens, d,
 #'             coef = c(prior = 0.7, age = -0.03), at = 200)
 #' f$conc
 #' head(f$risk)
-#' try(coxreg(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
+#' try(coxphr(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
 #' @export
-coxreg <- function(
+coxphr <- function(
   time,
   event,
   x,
@@ -381,7 +381,7 @@ coxreg <- function(
   maxit = 30,
   tol = 1e-12
 ) {
-  fn <- "coxreg"
+  fn <- "coxphr"
   ties <- .ckmarg("ties", fn)
   d <- .cxin(time, event, x, strata, clus, start, w, coef, fn)
   level <- .evlev(level, fn)
@@ -405,9 +405,9 @@ coxreg <- function(
 }
 
 #' @export
-print.coxreg <- function(x, ...) {
+print.coxphr <- function(x, ...) {
   cat(
-    "coxreg: ", x[["n"]], " rows, ", x[["nevent"]], " events",
+    "coxphr: ", x[["n"]], " rows, ", x[["nevent"]], " events",
     if (x[["ncl"]] > 0L) paste0(", ", x[["ncl"]], " clusters"),
     "; ", x[["ties"]], " ties",
     if (x[["frozen"]]) "; coefficients as given",
@@ -582,7 +582,7 @@ print.coxreg <- function(x, ...) {
   0L
 }
 
-#' The arguments of coxreg(), checked.
+#' The arguments of coxphr(), checked.
 #' @noRd
 .cxin <- function(time, event, x, strata, clus, start, w, coef, fn) {
   t1 <- .cknum(time, "time", fn, scalar = FALSE, min = 0)
@@ -1136,7 +1136,7 @@ print.coxreg <- function(x, ...) {
     tie = tie)
 }
 
-#' The result of coxreg().
+#' The result of coxphr().
 #' @noRd
 .cxout <- function(d, s, f, level, ties) {
   ft <- f[["f"]]
@@ -1184,7 +1184,7 @@ print.coxreg <- function(x, ...) {
       conv = if (frozen) NA_integer_ else f[["conv"]], frozen = frozen,
       ties = ties, level = level
     ),
-    class = "coxreg"
+    class = "coxphr"
   )
 }
 
