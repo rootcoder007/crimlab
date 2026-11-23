@@ -160,3 +160,31 @@ test_that("more columns of x than the work arrays allow are refused", {
   expect_error(ibench(rep(0:1, 4), rep(c("a", "b"), each = 4), x),
                "ibench: `x` must have at most 8190 columns.", fixed = TRUE)
 })
+
+test_that("officers who work in one place only are benchmarked on that place", {
+  # the precinct indicators separate each officer's stops: the propensity
+  # of a stop elsewhere is 0 in the limit of the likelihood, so the
+  # benchmark is the share among the other officers' stops in the same
+  # precinct, and its effective size their number
+  set.seed(4)
+  n <- 8000
+  pr <- sample(1:8, n, TRUE)
+  off <- paste0("p", pr, "o", sample(1:5, n, TRUE))
+  y <- rbinom(n, 1, 0.2 + 0.03 * pr)
+  xp <- sapply(2:8, function(k) as.numeric(pr == k))
+  expect_warning(r <- ibench(y, off, xp)$tab,
+                 "ibench: 40 officer(s) have stops that the circumstances",
+                 fixed = TRUE)
+  same <- vapply(r$off, function(o) {
+    k <- pr[match(o, off)]
+    mean(y[pr == k & off != o])
+  }, 0)
+  ness <- vapply(r$off, function(o) {
+    sum(pr == pr[match(o, off)] & off != o)
+  }, 0)
+  expect_equal(r$bench, unname(same), tolerance = 1e-6)
+  expect_equal(r$ess, unname(ness), tolerance = 1e-5)
+  expect_false(anyNA(r$z))
+  rd <- suppressWarnings(ibench(y, off, xp, dr = TRUE)$tab)
+  expect_equal(rd$bench, unname(same), tolerance = 1e-5)
+})
