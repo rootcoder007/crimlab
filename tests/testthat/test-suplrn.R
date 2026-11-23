@@ -115,7 +115,7 @@ test_that("suplrn refuses bad input", {
     list("at least four rows", matrix(1:3, 3), 1:3),
     list("`fam` must be one of", d$x, d$y, fam = "pois"),
     list("names \"glm\" twice", d$x, d$y, lrns = c("glm", "glm")),
-    list("from one to five", d$x, d$y, lrns = character()),
+    list("from one to seven", d$x, d$y, lrns = character()),
     list("`lrns` must be one of", d$x, d$y, lrns = "stack"),
     list("`nfold` must be at most", d$x, d$y, nfold = 21),
     list("`newx` must have the 4 columns", d$x, d$y, newx = matrix(1, 2, 3)),
@@ -163,4 +163,28 @@ test_that("suplrn() refuses more inner folds than rows", {
   expect_error(suplrn(x, rnorm(20), nfin = 1e9),
                "suplrn: `nfin` must be at most the 20 rows of `x`.",
                fixed = TRUE)
+})
+
+test_that("suplrn takes the tree of cartr() and the boosting of sgbst()", {
+  set.seed(3)
+  n <- 120
+  x <- matrix(rnorm(n * 3), n)
+  y <- x[, 1] + 2 * (x[, 2] > 0) + rnorm(n, sd = 0.3)
+  fold <- rep(1:3, 40)
+  s <- suplrn(x, y, lrns = c("cart", "boost"), fold = fold, ntree = 30)
+  expect_identical(colnames(s$oof), c("cart", "boost"))
+  # the tree of each fold is cartr() fitted on the other folds
+  for (k in 1:3) {
+    tr <- fold != k
+    t <- cartr(x[tr, ], y[tr], minsplit = 20, minbkt = 7, cp = 0.01)
+    expect_equal(unname(s$oof[fold == k, "cart"]),
+                 unname(predict(t, x[!tr, ])), tolerance = 1e-12)
+  }
+  expect_true(all(is.finite(s$oof[, "boost"])))
+  # 30 boosted trees of a step in x2 explain most of the variance
+  expect_lt(s$risk[["boost"]], 0.5 * var(y))
+  expect_error(suplrn(x, y, lrns = c("cart", "cart")), "names \"cart\" twice")
+  b <- suplrn(x, as.numeric(y > 1), fam = "binomial", lrns = "boost",
+              fold = fold, ntree = 10)
+  expect_true(all(b$oof > 0 & b$oof < 1))
 })

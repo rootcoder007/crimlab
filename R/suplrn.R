@@ -49,7 +49,8 @@
 #'   missing values.
 #' @inheritParams enpath
 #' @param lrns The learners to stack, each named once: from `"glm"`,
-#'   `"lasso"`, `"ridge"`, `"enet"` and `"forest"`, as in [dmlx()].
+#'   `"lasso"`, `"ridge"`, `"enet"`, `"forest"`, `"cart"` and `"boost"`, as in
+#'   [dmlx()].
 #' @param nfold The number of folds when `fold` is `NULL`: one whole number
 #'   from 2 to the rows of `x`.
 #' @param fold `NULL` to draw the folds from `seed` (a shuffle of the rows
@@ -64,8 +65,8 @@
 #'   the number of penalties on each elastic net path, as in [dmlx()].
 #' @param nfin The number of inner folds that choose the penalty of the
 #'   elastic net, at least 2 and at most the rows of `x`.
-#' @param ntree The number of trees of `"forest"`: a whole number, at least
-#'   1.
+#' @param ntree The number of trees of `"forest"` and of `"boost"`: a whole
+#'   number, at least 1.
 #' @param mtry The columns tried at each split of `"forest"`: `NULL` for
 #'   the default of [dmlx()], or a whole number.
 #' @param seed The seed of the folds, the inner folds and the forests: one
