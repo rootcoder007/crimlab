@@ -166,6 +166,9 @@ func Ncvdf(args string) (string, error) { return Jrun("ncvdf", args) }
 // Ncvgvf runs ncvgvf() of the R package (arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
 func Ncvgvf(args string) (string, error) { return Jrun("ncvgvf", args) }
 
+// Ncvst runs ncvst() of the R package (arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test?; ? marks an optional one).
+func Ncvst(args string) (string, error) { return Jrun("ncvst", args) }
+
 // Gbtrj runs gbtrj() of the R package (arguments: d id y time? k? deg? model? lo? hi? starts? maxit? tol?; ? marks an optional one).
 func Gbtrj(args string) (string, error) { return Jrun("gbtrj", args) }
 
