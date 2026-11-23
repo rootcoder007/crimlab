@@ -178,6 +178,7 @@ f <- tempfile(fileext = ".csv")
 utils::write.csv(data.frame(exposure = c(12, 18, 25, 31, 9), income = 1:5),
                  f, row.names = FALSE)
 vrfpol("no2", expcsv = f)$pipeline$equity$concidx
+unlink(f)
 
 # A rate per person-year passed as per 100,000 fails an assumption ...
 bad <- vrfpol("no2", expomean = 20, expoprev = 1, brate = 0.008)
