@@ -612,3 +612,312 @@ test_that("ncvplt() draws the trend and the comparison it returns", {
                fixed = TRUE)
   expect_error(drw(ncvplt(1, type = "cmp")), "`x` must be a result")
 })
+
+# Prevalence (Berg and Tapp 2024; Berzofsky, Zimmer and Krebs 2024) and
+# incidents. The files are built from the examples of NCJ 308745.
+pvp <- function(id, q, w, st = 1, ps = 1) {
+  data.frame(IDPER = id, IDHH = id, YEARQ = 2021 + q / 10, WGTPERCY = w,
+             WGTHHCY = w, V2117 = st, V2118 = ps)
+}
+pvi <- function(id, q, wv, toc, n16 = 1, ser = 1) {
+  data.frame(IDPER = id, IDHH = id, YEARQ = 2021 + q / 10, WGTVICCY = wv,
+             V4016 = n16, V4017 = ser, V4018 = NA, V4019 = NA, V4529 = toc,
+             V4022 = 3)
+}
+# 308745, tables 1 and 2 (section 1.3.1.1): five victims interviewed
+# twice, WGTVICCY twice WGTPERCY; four non-victims.
+ideal <- function() {
+  pop <- rbind(pvp("p1", c(2, 4), 1570, 1, 1), pvp("p2", c(1, 3), 1545, 1, 2),
+               pvp("p3", c(2, 4), 1780, 2, 1), pvp("p4", c(2, 4), 1668, 2, 2),
+               pvp("p5", c(1, 3), 1615, 1, 1),
+               pvp(rep(paste0("n", 1:4), each = 2), rep(c(1, 3), 4), 1000,
+                   rep(1:2, each = 4), rep(1:2, 4)))
+  inc <- rbind(pvi("p1", 2, 3140, 5), pvi("p1", 4, 3140, 11),
+               pvi("p2", 1, 3090, 1), pvi("p3", 4, 3560, 17),
+               pvi("p4", 2, 3336, 17), pvi("p4", 2, 3336, 11),
+               pvi("p5", 1, 3230, 5))
+  list(pop = pop, inc = inc)
+}
+
+test_that("prevalence: OVAM and the old method agree in the ideal case", {
+  f <- ideal()
+  # table 3, ideal: 22,832 victimisations, 16,356 victims by both
+  expect_equal(ncvrt(f$inc, f$pop, est = "total")$total, 22832)
+  o <- ncvrt(f$inc, f$pop, est = "prev", prev = "old")
+  v <- ncvrt(f$inc, f$pop, est = "prev")
+  expect_named(v, c("year", "prev", "se", "lo", "hi", "cv", "rse", "vict",
+                    "sev", "nvic", "n", "df", "flag"))
+  expect_equal(o$vict, 16356, tolerance = 1e-14)
+  expect_equal(v$vict, 16356, tolerance = 1e-14)
+  expect_equal(v$prev, 100 * 16356 / (16356 + 8000), tolerance = 1e-14)
+  expect_identical(v$nvic, 5)
+  # the variance: svymx() of the indicator with the weights, by hand
+  pv <- as.numeric(f$pop$IDPER %in% paste0("p", 1:5))
+  r <- svymx(pv, f$pop$WGTPERCY, as.character(f$pop$V2117),
+             as.character(f$pop$V2118))
+  expect_equal(v$se, 100 * r$est$se, tolerance = 1e-14)
+})
+
+test_that("prevalence: one interview in the year, the methods differ", {
+  f <- ideal()
+  pop <- f$pop[!(f$pop$IDPER == "p2" & f$pop$YEARQ == 2021.3), ]
+  # table 3, one interview: 14,811 victims by the old method
+  o <- ncvrt(f$inc, pop, est = "prev", prev = "old")
+  expect_equal(o$vict, 14811, tolerance = 1e-14)
+  # OVAM: p2 starts at 3090 / 2 on its one interview; the persons with
+  # one victimisation (p2, p3, p5) have WGTVICCY 3090 + 3560 + 3230 and
+  # initial weights 1545 + 2 * 1780 + 2 * 1615, so every victim is scaled
+  # by f1 and the non-victims by f2
+  f1 <- (3090 + 3560 + 3230) / (1545 + 2 * 1780 + 2 * 1615)
+  vic <- f1 * (2 * 1570 + 1545 + 2 * 1780 + 2 * 1668 + 2 * 1615)
+  tot <- 14811 + 8000
+  f2 <- (tot - vic) / 8000
+  v <- ncvrt(f$inc, pop, est = "prev")
+  expect_equal(v$vict, vic, tolerance = 1e-14)
+  expect_equal(v$prev, 100 * vic / tot, tolerance = 1e-14)
+  pw <- ifelse(pop$IDPER %in% c("p1", "p4"), pop$WGTPERCY * f1,
+               ifelse(pop$IDPER == "p2", 1545 * f1, ifelse(
+                 grepl("^p", pop$IDPER), pop$WGTPERCY * f1,
+                 pop$WGTPERCY * f2)))
+  expect_equal(sum(pw), tot, tolerance = 1e-14)
+  r <- svymx(as.numeric(grepl("^p", pop$IDPER)), pw,
+             as.character(pop$V2117), as.character(pop$V2118))
+  expect_equal(v$se, 100 * r$est$se, tolerance = 1e-13)
+  # a series of 6 makes p2 a victim of six: out of f1's persons
+  inc <- f$inc
+  inc[inc$IDPER == "p2", c("V4016", "V4017")] <- c(6, 2)
+  g1 <- (3560 + 3230) / (2 * 1780 + 2 * 1615)
+  w <- ncvrt(inc, pop, est = "prev")
+  expect_equal(w$vict, g1 * (vic / f1), tolerance = 1e-14)
+  # a person seen three times in a year is refused
+  expect_error(ncvrt(f$inc, rbind(f$pop, pvp("p1", 1, 1570)), est = "prev"),
+               "person p1 has 3 interviews in 2021")
+})
+
+test_that("prevalence: OVAM reproduces the 2021 steps of NCJ 308745", {
+  # section 5.2: the sums of tables 13 to 16 carried by a few persons. A,
+  # one interview, B two, one victimisation each: WGTVICCY 1,242,460 and
+  # 1,331,606 give the sums 2,574,066 (WGTVICCY) and 1,952,836
+  # (PREV_WGT0); C, two victimisations in one interview, 373,160.
+  nw <- 276453869 / 4
+  pop <- rbind(pvp("A", 1, 600000, 1, 1), pvp("B", c(1, 3), 845406.5, 1, 2),
+               pvp("C", 2, 443890, 2, 1),
+               pvp(paste0("N", 1:4), 1, nw, c(1, 1, 2, 2), c(1, 2, 1, 2)))
+  inc <- rbind(pvi("A", 1, 1242460, 17), pvi("B", 1, 1331606, 17),
+               pvi("C", 2, 746320, 17), pvi("C", 2, 746320, 11))
+  o <- ncvrt(inc, pop, est = "prev", prev = "old")
+  v <- ncvrt(inc, pop, est = "prev")
+  expect_equal(o$vict, 2734703, tolerance = 1e-14)
+  expect_equal(round(o$prev, 2), 0.98)
+  f1 <- 2574066 / 1952836
+  expect_equal(round(f1, 5), 1.31812)
+  expect_equal(v$vict, 2574066 + 373160 * f1, tolerance = 1e-14)
+  # the report prints 3,065,934 victims
+  expect_equal(round(v$vict), 3065934)
+  expect_equal(round((279188572 - v$vict) / 276453869, 5), 0.9988)
+  expect_equal(round(v$prev, 2), 1.10)
+})
+
+test_that("prevalence: OIAM reproduces the 2021 steps of NCJ 308745", {
+  # section 5.3: the weights of the response groups and of the times in
+  # sample (table 17) shared out in proportion, one person per group and
+  # time
+  vg <- c(g1 = 387251, g3 = 90625, g4 = 880980, g5 = 813437, g7 = 562411)
+  ng <- c(g2 = 55477263, g6 = 172580175, g8 = 48396432)
+  vt <- c(1183583, 728396, 280533, 164694, 167879, 139632, 69986)
+  pt <- c(83344585, 62440858, 36706316, 30119546, 28420237, 22560763,
+          15596267)
+  nt <- pt - vt
+  pop <- NULL
+  inc <- NULL
+  k <- 0
+  for (g in c(names(vg), names(ng))) {
+    for (t in 1:7) {
+      k <- k + 1
+      id <- paste0(g, "t", t)
+      w <- if (g %in% names(vg)) vg[[g]] * vt[[t]] / sum(vt) else
+        ng[[g]] * nt[[t]] / sum(nt)
+      q <- switch(g, g1 = , g2 = 1, g7 = , g8 = 3, c(1, 3))
+      p <- pvp(id, q, w / length(q), k %% 2 + 1, (k %/% 2) %% 2 + 1)
+      p$TIS <- t
+      pop <- rbind(pop, p)
+      iq <- switch(g, g1 = 1, g3 = c(1, 3), g4 = 1, g5 = 3, g7 = 3, NULL)
+      for (h in iq) inc <- rbind(inc, pvi(id, h, 1, 17))
+    }
+  }
+  expect_error(ncvrt(inc, pop, est = "prev", prev = "oiam"),
+               "`tis` must name the time-in-sample column")
+  v <- ncvrt(inc, pop, est = "prev", prev = "oiam", tis = "TIS")
+  o <- ncvrt(inc, pop, est = "prev", prev = "old")
+  # the groups sum to 2,734,704, table 17 to the 2,734,703 printed
+  t1 <- sum(vg)
+  expect_equal(o$vict, t1, tolerance = 1e-14)
+  p2 <- 813437 / (813437 + 172580175)
+  p8 <- 880980 / (880980 + 172580175)
+  oi <- (t1 + p2 * 55477263 + p8 * 48396432) / t1
+  expect_equal(oi, 1.1851, tolerance = 1e-4)
+  vt <- vt * t1 / sum(vt)
+  r <- vt * oi / (nt + vt * oi)
+  bf <- mean(r[2:7]) / r[[1L]]
+  expect_equal(round(bf, 3), 0.486)
+  vic <- oi * (sum(vt[2:7]) + bf * vt[[1L]])
+  expect_equal(v$vict, vic, tolerance = 1e-10)
+  expect_equal(round(vic / 1e3), 2520)
+  expect_equal(round(v$prev, 2), 0.90)
+  expect_equal(round((sum(pt) - vic) / sum(nt), 4), 1.0008)
+})
+
+test_that("prevalence: the old method of tables 9 to 11 of NCJ 308745", {
+  # section 5.1: the incidents of table 9 (a WGTSERIES above 1 a series),
+  # violent ones coded 17, others 21; the interviews of table 11
+  id <- c(4, 4, 5, 5, 6, 6, 7, 8, 8, 99, 99, 100, 101, 101, 102, 102, 198,
+          198, 199, 199, 200, 200, 201, 530, 530, 531, 531, 532, 532, 533,
+          533, 933, 933, 944, 945, 946, 946, 1099, 1099, 1100, 1100, 1101,
+          1101)
+  qq <- c(1, 3, 2, 4, 1, 3, 4, 1, 3, 2, 4, 4, 1, 3, 1, 3, 2, 4, 1, 3, 1, 3,
+          1, 2, 4, 2, 4, 1, 3, 2, 4, 1, 3, 1, 3, 2, 4, 1, 3, 2, 4, 2, 4)
+  w <- c(1601.3, 1601.3, 876.2, 876.2, 965.7, 965.7, 1387.4, 1401.1, 1401.1,
+         1202.8, 1202.8, 1532.7, 589.2, 589.2, 1687.3, 1687.3, 999.4, 999.4,
+         962.8, 962.8, 1234.5, 1234.5, 987.6, 521.2, 521.2, 1895.1, 1895.1,
+         1591.8, 1591.8, 753.6, 753.6, 963.2, 963.2, 1345.3, 741.8, 852.3,
+         852.3, 1099.1, 1099.1, 344.3, 344.3, 1206.9, 1206.9)
+  pop <- pvp(paste0("P", id), qq, w, rep(1:2, length.out = 43),
+             rep(c(1, 1, 2, 2), length.out = 43))
+  ti <- data.frame(
+    id = c(5, 5, 5, 100, 100, 100, 100, 199, 199, 199, 531, 531, 531, 531,
+           531, 944, 944, 1100, 1100, 1100, 1100),
+    q = c(2, 2, 4, 4, 4, 4, 4, 1, 1, 3, 2, 2, 4, 4, 4, 1, 1, 2, 2, 4, 4),
+    vio = c(1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0),
+    ws = c(2, 1, 1, 3, 1, 1, 2, 2, 1, 2, 2, 3, 2, 1, 1, 1, 2, 1, 2, 2, 1))
+  inc <- pvi(paste0("P", ti$id), ti$q, 1, ifelse(ti$vio == 1, 17, 21),
+             ti$ws, ifelse(ti$ws > 1, 2, 1))
+  o <- ncvrt(inc, pop, est = "prev", prev = "old", type = "personal")
+  v <- ncvrt(inc, pop, est = "prev", prev = "old")
+  # table 11: VICTIMY is 1 for persons 5, 100, 199 and 531 only
+  vy <- 2 * 876.2 + 1532.7 + 2 * 962.8 + 2 * 1895.1
+  expect_equal(v$vict, vy, tolerance = 1e-14)
+  expect_equal(v$prev, 100 * vy / sum(w), tolerance = 1e-14)
+  expect_identical(v$nvic, 4)
+  # with personal theft, persons 944 and 1100 are victims too
+  expect_equal(o$vict, vy + 1345.3 + 2 * 344.3, tolerance = 1e-14)
+  # table 10: VICTIMQ, the series-adjusted violent victimisations
+  r <- ncvrt(inc, pop, est = "total")
+  expect_equal(r$total, 3 + 1 + 2 + 3 + 1)
+})
+
+test_that("prevalence: pools, domains, replication and the test", {
+  f <- ideal()
+  pop <- rbind(f$pop, transform(f$pop, YEARQ = YEARQ + 1))
+  pop$SEX <- rep(1:2, length.out = nrow(pop))
+  inc <- rbind(f$inc, transform(f$inc[1:3, ], YEARQ = YEARQ + 1))
+  a <- ncvrt(inc, pop, est = "prev", year = 2021)
+  b <- ncvrt(inc, pop, est = "prev", year = 2022)
+  p <- ncvrt(inc, pop, est = "prev", pool = 2021:2022,
+             ygrp = c(2016, 2026))
+  expect_equal(p$vict, a$vict + b$vict, tolerance = 1e-14)
+  expect_equal(p$prev, 100 * p$vict / sum(pop$WGTPERCY), tolerance = 1e-14)
+  g <- ncvrt(inc, pop, est = "prev", by = "SEX", year = 2021)
+  expect_equal(sum(g$vict), a$vict, tolerance = 1e-14)
+  # replication with the old method: the ratio of the weighted indicator
+  # to the weights, replicated as for a percentage
+  s <- pop$YEARQ < 2022
+  o <- ncvrt(inc, pop, est = "prev", prev = "old", year = 2021,
+             var = "brr", fay = 0.5)
+  vi <- as.numeric(grepl("^p", pop$IDPER[s]))
+  se <- crimlab:::.ncvbrr(pop$WGTPERCY[s] * vi, pop$WGTPERCY[s], NULL, "all",
+                          o$prev / 100, as.character(pop$V2117[s]),
+                          as.character(pop$V2118[s]), 0.5, "x")
+  expect_equal(o$se, 100 * se, tolerance = 1e-13)
+  d <- ncvdf(inc, pop, 2021, 2022, est = "prev", ygrp = c(2016, 2026))
+  expect_equal(d$ea, a$prev, tolerance = 1e-14)
+  expect_equal(d$eb, b$prev, tolerance = 1e-14)
+  expect_equal(d$diff, a$prev - b$prev, tolerance = 1e-13)
+  expect_equal(d$z, abs(d$diff) / d$se, tolerance = 1e-14)
+  w <- ncvrt(inc, pop, est = "prev", year = 2021, ci = "wald")
+  q <- stats::qt(0.975, w$df)
+  expect_equal(c(w$lo, w$hi), w$prev + c(-1, 1) * q * w$se,
+               tolerance = 1e-14)
+})
+
+test_that("incidents: the incident weight of NCJ 251442", {
+  f <- ideal()
+  inc <- f$inc
+  expect_error(ncvrt(inc, f$pop, est = "incident"),
+               "no column SERIES_IWEIGHT, the incident weight of a personal")
+  # two victims in p4's two incidents: half the weight each
+  inc$SERIES_IWEIGHT <- inc$WGTVICCY / c(1, 1, 1, 1, 2, 2, 1)
+  r <- ncvrt(inc, f$pop, est = "incident")
+  expect_named(r, c("year", "incident", "se", "lo", "hi", "cv", "nvic", "n",
+                    "df", "flag"))
+  expect_equal(r$incident, 22832 - 3336, tolerance = 1e-15)
+  # a property crime without the column takes the series weight
+  h <- rbind(f$inc[1:2, ], pvi("p3", 4, 4000, 56, 12, 2))
+  h$V4018 <- NA
+  t <- ncvrt(h, f$pop, "property", est = "incident")
+  expect_equal(t$incident, 40000, tolerance = 1e-15)
+  inc$V4399 <- c(1, 2, 1, 1, 1, 2, 2)
+  p <- ncvpc(inc, f$pop, "V4399", est = "incident")
+  expect_equal(p$pc, 100 * (3140 + 3090 + 3560 + 1668) / (22832 - 3336),
+               tolerance = 1e-14)
+})
+
+test_that("ncvgvf() holds the published parameters and correlations", {
+  g <- ncvgvf(table = TRUE)
+  expect_identical(nrow(g$par), 88L)
+  expect_identical(sort(unique(g$par$year)), as.numeric(1993:2014))
+  expect_true(all(table(g$par$year) == 4L))
+  expect_true(all(g$par$a < 0))
+  neg <- g$par[g$par$b < 0, c("year", "set", "b")]
+  expect_identical(neg$year, c(1997, 2000, 2001, 2003))
+  expect_identical(neg$b, c(-526, -1921, -793, -197))
+  expect_identical(g$par$a[g$par$year == 2013 & g$par$set == "pdom"],
+                   -0.001118)
+  expect_identical(g$par$b[g$par$year == 2008 & g$par$set == "pdom"], 5025)
+  expect_identical(dim(g$rho), c(42L, 25L))
+  expect_identical(g$rho[g$rho$crime == "burglary", "2011-2012"], 0.14)
+  expect_identical(g$rho[g$rho$crime == "violent", "2014-2015"], 0.101)
+  expect_identical(g$rho[g$rho$crime == "pta", "2013-2015"], 0)
+  # examples 1, 2 and 3 of the guide from the tables
+  expect_equal(ncvgvf(6842593, year = 2012, set = "person")$se,
+               ncvgvf(6842593, a = -0.00025343, b = 6439, c = 3.704)$se,
+               tolerance = 1e-15)
+  t <- ncvgvf(c(5812523, 6842593), year = 2011:2012, set = "person",
+              crime = "violent", test = TRUE)
+  expect_equal(round(t$z, 3), 2.298)
+  e3 <- ncvgvf(10554559, year = list(2010:2012), set = "property",
+               crime = "burglary")
+  expect_equal(round(e3$se, 2), 291449.33)
+  # example 4: 2007-2009 pooled with the 2008-2009 correlation (0.31)
+  e4 <- ncvgvf(3 * 3484566.33, year = list(2007:2009), set = "property",
+               crime = "burglary")
+  # printed 112,251.30: 0.02 above, the guide's rounding
+  expect_equal(e4$se / 3, 112251.30, tolerance = 1e-6)
+  z <- ncvgvf(c(10554559, 3 * 3484566.33), year = list(2010:2012, 2007:2009),
+              set = "property", crime = "burglary", test = TRUE)
+  expect_equal(round(z$z, 3), 0.226)
+  # NCJ 251442, appendix F, illustrations 1 to 4
+  expect_equal(round(ncvgvf(400000, a = -0.00020489, b = 3510,
+                            c = 2.048)$se), 43466)
+  expect_equal(round(ncvgvf(26, 42e6, b = 3105, c = 2.282,
+                            est = "rate")$se / 1000, 4), 0.0018)
+  i3 <- ncvgvf(c(2.2, 2.1), c(130e6, 140e6), b = 3682, c = 13.251,
+               est = "rate", test = TRUE)
+  expect_equal(round(c(i3$sea, i3$seb, i3$se), 3), c(0.420, 0.397, 0.578))
+  expect_equal(round(ncvgvf(5.4e6, year = 2014, set = "person")$se), 327958)
+  i4 <- ncvgvf(c(5.4e6, 5e6), a = c(-0.00050049, -0.000482),
+               b = c(4230, 4840), c = c(7.914, 7.618), year = 2014:2015,
+               crime = "violent", test = TRUE)
+  expect_equal(round(c(i4$seb, i4$se)), c(311964, 429198))
+  # given values win; the refusals
+  expect_identical(ncvgvf(1e6, year = 2012, set = "person", b = 1)$b, 1)
+  expect_error(ncvgvf(1, year = 2015, set = "person"),
+               "no GVF parameters are bundled for 2015 .*ICPSR")
+  expect_error(ncvgvf(1:2, year = 2011:2012, set = "person", test = TRUE),
+               "`crime` is needed for the correlation of 2011-2012")
+  expect_error(ncvgvf(1, year = 2012), "`set` must be one of")
+  expect_error(ncvgvf(1, year = 2012, set = "person", crime = "x"),
+               "`crime` must be a row")
+  expect_identical(ncvgvf(1:2, year = c(2004, 2008), set = "person",
+                          test = TRUE)$p, ncvgvf(1:2, year = c(2004, 2008),
+                          set = "person", test = TRUE, rho = 0)$p)
+})
