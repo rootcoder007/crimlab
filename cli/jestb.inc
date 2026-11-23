@@ -684,6 +684,18 @@ bool kalfl(Ctx &c, Val &out) {
   if (ml && std::all_of(ok.begin(), ok.end(), [&](double e) { return e == ok[0]; })) {
     return ckstop(c, "`y` must not be constant when `var` is estimated");
   }
+  // .ebline(): the values that are not missing exactly on a line
+  if (ml && tr) {
+    std::vector<double> ix;
+    for (std::size_t t = 0; t < y.size(); ++t) {
+      if (!std::isnan(y[t])) ix.push_back(static_cast<double>(t) + 1);
+    }
+    bool line = true;
+    for (std::size_t j = 0; line && j < ok.size(); ++j) {
+      line = (ok[j] - ok[0]) * (ix[1] - ix[0]) == (ok[1] - ok[0]) * (ix[j] - ix[0]);
+    }
+    if (line) return ckstop(c, "`y` must not lie on a straight line when `var` is estimated for the trend model");
+  }
   const double mu = lsum(ok) / static_cast<double>(ok.size());
   std::vector<double> dv;
   for (double e : ok) dv.push_back((e - mu) * (e - mu));

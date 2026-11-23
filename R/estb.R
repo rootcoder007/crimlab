@@ -410,10 +410,12 @@ clssmp <- function(
 #' Errors: `y` not numeric, with an infinite value, shorter than 3, or
 #' with fewer than 3 (level) or 4 (trend) values that are not missing;
 #' with all its values equal when `var` is estimated (the likelihood
-#' then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0);
-#' `model` or `init` not one of the two; `var` not 2 (level) or 3
-#' (trend) numbers from 0 with the first above 0; `h` not a whole
-#' number from 0 to 100000; `level` outside (0, 1).
+#' then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0),
+#' or for the trend with its values on a straight line (each innovation
+#' after the first two values is 0); `model` or `init` not one of the
+#' two; `var` not 2 (level) or 3 (trend) numbers from 0 with the first
+#' above 0; `h` not a whole number from 0 to 100000; `level` outside
+#' (0, 1).
 #'
 #' @param y The series, in time order: numbers, `NA` for a missing one.
 #' @param model `"level"` (the default) or `"trend"`.
@@ -498,6 +500,10 @@ kalfl <- function(
   # all innovations 0: the likelihood grows without bound as eps goes to 0
   if (ml && all(ok == ok[[1L]])) {
     .ckstop(fn, "`y` must not be constant when `var` is estimated")
+  }
+  if (ml && tr && .ebline(y)) {
+    .ckstop(fn, paste("`y` must not lie on a straight line when `var` is",
+                      "estimated for the trend model"))
   }
   if (ml) {
     v <- .ebml(y, tr, ok[[1L]], p0)
@@ -1246,6 +1252,15 @@ jdgdsp <- function(
   s2 <- sv / m
   list(a = a, fl = fl, ll = -0.5 * (ld + ll), s2 = s2,
        llc = -0.5 * (ld + m * (log(2 * pi) + 1 + log(s2)) + sf), w = d)
+}
+
+#' TRUE when the values of y that are not missing lie exactly on a line.
+#' @noRd
+.ebline <- function(y) {
+  i <- which(!is.na(y))
+  u <- y[i]
+  all((u - u[[1L]]) * (i[[2L]] - i[[1L]]) ==
+        (u[[2L]] - u[[1L]]) * (i - i[[1L]]))
 }
 
 #' The concentrated log-likelihood at log10 ratios x.
