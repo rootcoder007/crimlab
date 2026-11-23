@@ -1,5 +1,10 @@
 # crimlab 0.1.0
 
+* Fixed: the Theil index of `trnmat()` counted only the pairs of states
+  with a move, so moves that all fell on one pair gave 0, the value of
+  moves spread evenly. This was so since 0.0.1, in R and on the command
+  line. It now runs over all k (k - 1) pairs of states, as Theil (1967)
+  defines it: 0 for moves spread evenly, log(k (k - 1)) for one pair.
 * Fixed: the bootstrap of `stgdid()` drew every unit, also those treated
   from the first period that the estimate leaves out. With
   `mthd = "wool"` they entered each draw as untreated comparisons, so the

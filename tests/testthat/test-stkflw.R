@@ -482,9 +482,17 @@ test_that("trnmat() counts moves and finds the stationary distribution", {
   p <- off[off > 0] / sum(off)
   expect_equal(
     r$summ[["theil"]],
-    sum(p * log(p * length(p))),
+    sum(p * log(p * length(off))),
     tolerance = 1e-13
   )
+  # every move on one pair: log(k (k - 1)), here k = 3 states; one move on
+  # each of the six pairs: 0
+  one <- trnmat(c(rbind(rep("N", 9), rep("E", 9)), "W", "W"),
+                c(rep(1:9, each = 2), 10, 10))
+  expect_equal(one$summ[["theil"]], log(6), tolerance = 1e-15)
+  six <- trnmat(c("N", "E", "E", "W", "W", "N", "N", "W", "W", "E", "E", "N"),
+                rep(1:6, each = 2))
+  expect_equal(six$summ[["theil"]], 0, tolerance = 1e-15)
   expect_output(print(r), "moves")
   # row order without times; no moves at all
   n <- trnmat(c("a", "b", "a"), c(1, 1, 1))

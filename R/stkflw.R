@@ -482,6 +482,14 @@ lftab <- function(breaks, events, cens = 0, level = 0.95, ci = "log-log") {
 #' Errors: `state`, `id` or `time` of different lengths or missing; more
 #' than 5000 states.
 #'
+#' With \eqn{s_{ab}}{s_ab} the share of the moves between states that go
+#' from \eqn{a} to \eqn{b \ne a}{b != a} and \eqn{k} the number of states,
+#' \deqn{\mathrm{theil} = \sum_{a \ne b} s_{ab} \log\left(k (k - 1)
+#'   s_{ab}\right),}{theil = sum over a != b of s_ab log(k (k - 1) s_ab),}
+#' over all \eqn{k (k - 1)} pairs, with \eqn{0 \log 0 = 0} (Theil 1967):
+#' 0 when every pair carries the same share, \eqn{\log(k (k - 1))}{log(k
+#' (k - 1))} when one pair carries them all.
+#'
 #' @param state The state of each record: labels.
 #' @param id The person (or sequence) of each record: labels. Give
 #'   `paste(id, year)` to keep the moves within a year.
