@@ -25,6 +25,33 @@ test_that("sntbnd names its terms and divides the observed rates in R", {
   expect_identical(s[["term"]], c("b", "a", "effect"))
 })
 
+test_that("sellab(per = \"all\") gives the rates per defendant heard", {
+  y <- c(1, 0, NA, 0, 1, NA)
+  rel <- c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE)
+  rule <- c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE)
+  w <- c(1, 2, 1, 1, 3, 2)
+  s <- sellab(y, rel, rule, w = w, per = "all")
+  # by hand: W = 10; the rule releases 1, 3, 4, 6, of which 3 and 6 were
+  # detained (weight 3); F = 1 (case 1); the judge's failures 1 + 3 = 4
+  expect_equal(s[["lower"]], 1 / 10, tolerance = 1e-15)
+  expect_equal(s[["upper"]], 4 / 10, tolerance = 1e-15)
+  expect_equal(s[["width"]], 3 / 10, tolerance = 1e-15)
+  expect_equal(s[["obs"]], 4 / 10, tolerance = 1e-15)
+  r <- sellab(y, rel, rule, w = w)
+  expect_identical(s[c("unobs", "naive")], r[c("unobs", "naive")])
+  # the crime rate of rernkr() at alpha = Inf, per case heard
+  set.seed(8)
+  n <- 300
+  risk <- runif(n)
+  rl <- runif(n) < 0.8 - 0.5 * risk
+  yy <- rbinom(n, 1, risk)
+  m <- risk < 0.55
+  a <- sellab(yy, rl, m, per = "all")
+  k <- rernkr(ifelse(rl, yy, NA), rl, risk, rule = m, alpha = Inf)$tab
+  expect_equal(a[["upper"]], k$crule[1L], tolerance = 1e-12)
+  expect_error(sellab(y, rel, rule, per = "each"), "`per`")
+})
+
 test_that("corrections functions stop on bad input, naming the argument", {
   errs("incap", list(
     list("`lam`", 0, 0.1, 1),

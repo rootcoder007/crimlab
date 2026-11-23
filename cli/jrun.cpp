@@ -1331,8 +1331,30 @@ bool sellab(Ctx &c, Val &out) {
   CK(wts(c, w, n));
   if (!pos(w, &rel)) return c.fail("the judge released nobody.");
   if (!pos(w, &rule)) return c.fail("the rule releases nobody.");
+  // .ckmarg("per"): "released" or "all"
+  int pa = 0;
+  if (c.has("per")) {
+    const Val &pv = c["per"];
+    const Val &p1 = pv.t == Val::ARR && pv.a.size() == 1 ? pv.a[0] : pv;
+    if (p1.t == Val::STR && p1.s == "all") {
+      pa = 1;
+    } else if (!(p1.t == Val::STR && p1.s == "released")) {
+      return c.fail("`per` must be one of \"released\", \"all\", not \"%s\".", p1.t == Val::STR ? p1.s.c_str() : "?");
+    }
+  }
   double r[6];
   CK(kchk(c, clab_sellab(yv.data(), rel.data(), rule.data(), w.p(), sat<int>(n), r)));
+  if (pa == 1) {
+    // per defendant heard: the rates over the weight of everyone
+    double sw = 0, sr = 0, sj = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      sw += w[i];
+      if (rule[i]) sr += w[i];
+      if (rel[i]) sj += w[i];
+    }
+    r[0] *= sj / sw;
+    for (int k = 2; k < 5; ++k) r[k] *= sr / sw;
+  }
   static const char *const nm[] = {"obs", "unobs", "lower", "upper", "width", "naive"};
   out = nvec(6, nm, r);
   return true;
@@ -1825,7 +1847,7 @@ const Ent ents[] = {
     {"rtmhs", "x1 x2 cut w?", rtmhs},
     {"incap", "lam q s share?", incap},
     {"incapr", "lam t0 s r?", incapr},
-    {"sellab", "y rel rule w?", sellab},
+    {"sellab", "y rel rule w? per?", sellab},
     {"losbnd", "done open", losbnd},
     {"sntbnd", "y z treat? w?", sntbnd},
     {"hzdsel", "s h l surh surl", hzdsel},
