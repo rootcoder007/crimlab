@@ -859,7 +859,7 @@ nbreg <- function(
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
   z <- stats::qnorm(1 - (1 - .eslev(level, fn)) / 2)
-  f <- .esnb(y, cbind(1, xm), off, tol, maxit, fn)
+  f <- .esnbf(y, cbind(1, xm), off, tol, maxit, fn)
   cn <- colnames(xm)
   if (is.null(cn)) cn <- if (ncol(xm)) paste0("x", seq_len(ncol(xm)))
   .esnbo(f, c("(Intercept)", cn), z, n)
@@ -1474,7 +1474,7 @@ nbreg <- function(
 #' The NB2 fit of nbreg(): Poisson, then the NB stage from the moment
 #' estimate of alpha (none when the data show no overdispersion).
 #' @noRd
-.esnb <- function(y, x, off, tol, maxit, fn) {
+.esnbf <- function(y, x, off, tol, maxit, fn) {
   f <- .esnbi(x, y, off, y + 0.1, NULL, tol, maxit, fn)
   llp <- sum(y * log(f[["mu"]]) - f[["mu"]] - lgamma(y + 1))
   s0 <- sum((y - f[["mu"]])^2 - y)
