@@ -46,6 +46,17 @@
 #' for a total it is the linearisation variance of [svymx()] exactly. A
 #' first-stage unit label is read within its stratum.
 #'
+#' The replicate weights may sit in their own table: with `id`, the
+#' identifier of each respondent, `rep` is a data frame holding a column
+#' of identifiers (`key`; its first column by default) and is put in the
+#' order of `id`; its other rows are not used. Memory: `rep` is held once
+#' as a matrix of doubles (8 bytes per respondent and replicate: 290 MB
+#' for 36,180 respondents and 1,000 replicates; a data frame, or a table
+#' matched by `id`, is copied into that matrix once) and the replicate
+#' estimates of every domain come from two matrix products with it,
+#' without a copy per domain or per replicate; only `"quantile"` works
+#' replicate by replicate.
+#'
 #' A replicate in which a domain has no weight (or a ratio no denominator)
 #' has no \eqn{\hat\theta_r}{theta_r}: it is left out of the sum and of
 #' \eqn{R} for that domain, and `nrep` reports the replicates used.
@@ -63,11 +74,28 @@
 #' / (\hat p (1 - \hat p)))}{expit(logit(p) +/- t sqrt(V) / (p (1 - p)))},
 #' which stays inside 0 to 1. `cv` is \eqn{100 \sqrt{\widehat V} /
 #' |\hat\theta|}{100 sqrt(V) / |theta|} and `qual` the grade of
-#' [svyqual()] at its default thresholds, from `cv` and the unweighted
-#' count (for a proportion, the respondents with the characteristic and
-#' those in the domain). A difference between domains takes the variance of
-#' \eqn{\hat\theta_{gr} - \hat\theta_{ar}}{theta_gr - theta_ar} over the
-#' replicates directly, so the covariance of the two domains counts.
+#' [svyqual()] at the thresholds `cvlo`, `cvhi`, `nmin` and `dmin`, from
+#' `cv` and the unweighted counts `n` and `d` of the table: for a
+#' proportion the respondents with the characteristic and those in the
+#' domain; for a ratio those with a numerator and with a denominator
+#' other than 0; for a mean, a total or a quantile the respondents of the
+#' domain (`d` is `NA`). Agencies' release rules are set on these counts
+#' (a denominator under 30, say: `dmin = 30`). A difference between
+#' domains takes the variance of \eqn{\hat\theta_{gr} -
+#' \hat\theta_{ar}}{theta_gr - theta_ar} over the replicates directly, so
+#' the covariance of the two domains counts; so does their ratio
+#' \eqn{\hat\theta_g / \hat\theta_a}{theta_g / theta_a}, whose interval
+#' is made on the log scale, \eqn{\exp(\log \hat\rho \pm t\,
+#' \mathrm{se}(\hat\rho) / \hat\rho)}{exp(log(rho) +/- t se(rho) / rho)}.
+#' A mean, a proportion or a ratio is computed whole in each replicate,
+#' its denominator included: an adjustment for item non-response made
+#' within each replicate weight is carried into the variance.
+#'
+#' A mean bootstrap read as an ordinary one (`mean` left at 1) gives a
+#' standard error too small by \eqn{\sqrt{C}}{sqrt(C)}: `des` reports the
+#' factors used, and `note` says so whenever `type = "boot"` ran with
+#' `mean = 1`. The number of samples per replicate is in the survey's
+#' user guide.
 #'
 #' The centred sum divided by \eqn{R - 1} (the 'survey' package's
 #' `"bootstrap"`) is `type = "other"`, `scale = 1 / (R - 1)`,
@@ -76,7 +104,8 @@
 #' Missing values: `w`, `rep`, `strata` and `psu` must be complete. With
 #' `narm = TRUE` the rows with a missing `y`, `den` or `by` are dropped
 #' (in every replicate, as a domain is) and counted in `nna`; otherwise
-#' they are refused.
+#' they are refused. Codes that stand for no answer (-8, 98, 99, say) are
+#' numbers here: set them to `NA` first.
 #'
 #' Errors: `y` not numeric, or with no complete row; `w` not finite
 #' numbers from 0, or of another length; `rep` not a numeric matrix or
@@ -88,7 +117,10 @@
 #' another `type`; `rscales` not one number from 0 per replicate; `mean`
 #' below 1; `fay` outside 0 to 1; `q` outside 0 to 1; negative weights
 #' with `"quantile"`; a domain with no weight; `ref` not a domain; `df`
-#' below 1; `level` outside 0 to 1.
+#' below 1; `level` outside 0 to 1; `id` missing, repeated or without a
+#' row in `rep`, identifiers of `rep` missing or repeated, `key` not a
+#' column of `rep` or given without `id`; the thresholds as [svyqual()]
+#' refuses them.
 #'
 #' @param y The analysis variable: numbers, one per respondent (0 or 1
 #'   for `"prop"`).
@@ -112,6 +144,11 @@
 #' @param strata,psu Without `rep`: the stratum and the first-stage unit
 #'   of each respondent (labels; `NULL` for one stratum, or each
 #'   respondent a unit), from which the stratified jackknife is built.
+#' @param id `NULL` or the identifier of each respondent (labels, none
+#'   missing or repeated), by which the rows of the data frame `rep` are
+#'   matched.
+#' @param key With `id`: the name of the identifier column of `rep`; its
+#'   first column by default.
 #' @param ctr The centre of the squares: `"est"`, the estimate, or
 #'   `"mean"`, the mean of the replicate estimates.
 #' @param q For `"quantile"`, the share: one number strictly between 0 and
@@ -121,13 +158,20 @@
 #' @param level The confidence level of the intervals: one number strictly
 #'   between 0 and 1.
 #' @param narm `TRUE` to drop the rows with a missing `y`, `den` or `by`.
+#' @param cvlo,cvhi,nmin,dmin The thresholds of `qual`, as in [svyqual()]:
+#'   the coefficients of variation (percent) up to which an estimate is
+#'   acceptable and marginal, and the fewest unweighted observations in
+#'   `n` and in `d`.
 #' @return An object of class `svyrep`, a list: `est`, one row per domain
 #'   (`dom`, `est`, `se`, `lo`, `hi`, `cv` the coefficient of variation in
-#'   percent, `n` the respondents, `df`, `nrep` the replicates used,
-#'   `qual` the grade of [svyqual()]); `cmp`, each domain against the
-#'   reference (`dom`, `diff`, `se`, `stat`, `p`; `NULL` without `by`);
-#'   `des`, one row (`type`, `nrep` the replicates given or built, `ctr`);
-#'   `stat`; `level`; and `nna`, the rows dropped as missing.
+#'   percent, `n` and `d` the unweighted counts behind the numerator and
+#'   the denominator, `df`, `nrep` the replicates used, `qual` the grade
+#'   of [svyqual()]); `cmp`, each domain against the reference (`dom`,
+#'   `diff`, `se`, `stat`, `p`, and `ratio`, `rlo`, `rhi`; `NULL` without
+#'   `by`); `des`, one row (`type`, `nrep` the replicates given or built,
+#'   `ctr`, `mean`, `fay`, `scale` the factor \eqn{c} at all replicates);
+#'   `stat`; `level`; `nna`, the rows dropped as missing; and `note`, text
+#'   on the factor used (empty unless `type = "boot"` with `mean = 1`).
 #' @references
 #'   Rao, J. N. K. and Wu, C. F. J. (1988). Resampling inference with
 #'   complex survey data. *Journal of the American Statistical
@@ -153,14 +197,22 @@
 #' @examples
 #' set.seed(1)
 #' n <- 200
-#' d <- data.frame(use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
+#' d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
 #'                 sex = rep(c("f", "m"), n / 2))
 #' # 40 bootstrap replicates: rescaled resampling of the respondents
 #' bw <- sapply(1:40, function(r) {
 #'   d$w * tabulate(sample(n, n - 1, TRUE), n) * n / (n - 1)
 #' })
 #' svyrep(d$use, d$w, bw, stat = "prop", ci = "logit")
+#' # the rates of two domains, their difference and their ratio
 #' svyrep(d$use, d$w, bw, stat = "prop", by = d$sex)$cmp
+#' # mean bootstrap weights (each the mean of 12 samples) need mean = 12;
+#' # here in a table of their own, matched by an identifier
+#' mb <- data.frame(id = rev(d$id), (bw[n:1, ] - d$w[n:1]) / sqrt(12) +
+#'                    d$w[n:1])
+#' svyrep(d$use, d$w, mb, stat = "prop", mean = 12, id = d$id)$est
+#' # an agency's release rule: at least 30 in the denominator
+#' svyrep(d$use, d$w, bw, stat = "prop", by = d$sex, dmin = 30)$est
 #' # no replicates: the jackknife from strata and first-stage units
 #' st <- rep(1:4, each = 50)
 #' ps <- rep(1:20, each = 10)
@@ -182,12 +234,18 @@ svyrep <- function(
   rscales = NULL,
   strata = NULL,
   psu = NULL,
+  id = NULL,
+  key = NULL,
   ctr = c("est", "mean"),
   q = 0.5,
   ci = c("t", "logit"),
   df = NULL,
   level = 0.95,
-  narm = FALSE
+  narm = FALSE,
+  cvlo = 16.6,
+  cvhi = 33.3,
+  nmin = 10,
+  dmin = 50
 ) {
   fn <- "svyrep"
   stat <- .ckmarg("stat", fn)
@@ -198,23 +256,27 @@ svyrep <- function(
   level <- .xpopen(level, "level", fn)
   q <- .xpopen(q, "q", fn)
   df <- .srdf(df, fn)
+  thr <- list(cvlo = cvlo, cvhi = cvhi, nmin = nmin, dmin = dmin)
+  .svythr(thr, fn)
   d <- .srdat(y, w, den, by, stat, narm, fn)
-  o <- .srdes(rep, w, strata, psu, fn, type, mean, fay, scale, rscales, ctr)
-  if (is.null(rep)) o[["type"]] <- "jkn"
-  o[["W"]] <- o[["W"]][d[["keep"]], , drop = FALSE]
-  if (stat == "quantile" && any(o[["W"]] < 0)) {
+  o <- .srdes(rep, d[["w"]], strata, psu, fn, type, mean, fay, scale,
+              rscales, ctr, id, key)
+  if (stat == "quantile" && min(o[["W"]]) < 0) {
     .ckstop(fn, "`stat = \"quantile\"` needs replicate weights from 0")
   }
   r0 <- .srref(ref, d[["lev"]], fn)
   e <- .srest(d, o, stat, q, df, fn)
+  nr <- ncol(o[["W"]])
   out <- list(
-    est = .srtab(e, d, stat, ci, level),
-    cmp = .srcmp(e, d, o, r0, df),
-    des = data.frame(type = o[["type"]], nrep = ncol(o[["W"]]),
-                     ctr = o[["ctr"]]),
+    est = .srtab(e, d, stat, ci, level, thr),
+    cmp = .srcmp(e, d, o, r0, df, level),
+    des = data.frame(type = o[["type"]], nrep = nr, ctr = o[["ctr"]],
+                     mean = o[["mean"]], fay = o[["fay"]],
+                     scale = .srfac(o, nr), stringsAsFactors = FALSE),
     stat = stat,
     level = level,
-    nna = d[["nna"]]
+    nna = d[["nna"]],
+    note = .srnote(o)
   )
   class(out) <- "svyrep"
   out
@@ -224,12 +286,26 @@ svyrep <- function(
 print.svyrep <- function(x, ...) {
   g <- x[["des"]]
   cat("svyrep: ", x[["stat"]], ", ", g[["nrep"]], " replicates (",
-      g[["type"]], ")", if (x[["nna"]] > 0) {
+      g[["type"]], if (g[["type"]] == "boot") {
+        paste0(", mean = ", format(g[["mean"]]))
+      }, ")", if (x[["nna"]] > 0) {
         paste0(", ", x[["nna"]], " rows dropped as missing")
       }, "\n", sep = "")
   print(x[["est"]], row.names = FALSE)
   if (!is.null(x[["cmp"]])) print(x[["cmp"]], row.names = FALSE)
+  if (length(x[["note"]])) cat("note: ", x[["note"]], "\n", sep = "")
   invisible(x)
+}
+
+#' The note of a bootstrap taken as an ordinary one.
+#' @noRd
+.srnote <- function(o) {
+  if (o[["type"]] != "boot" || o[["mean"]] != 1) {
+    return(character(0))
+  }
+  paste("`mean = 1`: the replicates were read as an ordinary bootstrap;",
+        "mean bootstrap weights, each the mean of C samples, need",
+        "`mean = C`, or the standard errors are too small by sqrt(C)")
 }
 
 #' `df` of the survey functions: NULL, or one number from 1.
@@ -255,9 +331,10 @@ print.svyrep <- function(x, ...) {
   as.character(v)
 }
 
-#' The data of svyrep(): y, the weights, the denominator and the domains
-#' of the complete rows (keep), the domain labels sorted as the compiled
-#' code sorts them, and the rows dropped.
+#' The data of svyrep(): y, the weights and the denominator of every row
+#' (0 in the rows left out), keep, the complete rows, k, the domain of
+#' each row among lev (sorted as the compiled code sorts them; NA in the
+#' rows left out), and the rows dropped.
 #' @noRd
 .srdat <- function(y, w, den, by, stat, narm, fn) {
   narm <- .ckflag(narm, "narm", fn)
@@ -280,13 +357,17 @@ print.svyrep <- function(x, ...) {
   }
   g <- .srlab(by, n, "by", fn, na = TRUE)
   keep <- .srkeep(list(y = y, den = den, by = g), n, narm, fn)
-  y <- y[keep]
-  if (stat == "prop" && !all(y %in% c(0, 1))) {
+  if (stat == "prop" && !all(y[keep] %in% c(0, 1))) {
     .ckstop(fn, "`stat = \"prop\"` needs `y` of 0 and 1")
   }
-  g <- if (is.null(g)) rep("all", length(y)) else g[keep]
-  list(y = y, w = w[keep], x = as.numeric(den)[keep], g = g,
-       lev = sort(unique(g), method = "radix"), keep = keep,
+  if (is.null(g)) g <- rep("all", n)
+  lev <- sort(unique(g[keep]), method = "radix")
+  k <- match(g, lev)
+  k[!keep] <- NA
+  x <- if (is.null(den)) rep(1, n) else as.numeric(den)
+  y[!keep] <- 0
+  x[!keep] <- 0
+  list(y = y, w = as.vector(w), x = x, k = k, lev = lev, keep = keep,
        nna = n - sum(keep), by = !is.null(by))
 }
 
@@ -315,7 +396,8 @@ print.svyrep <- function(x, ...) {
 #' when the replicates were built here.
 #' @noRd
 .srdes <- function(rep, w, strata, psu, fn, type = NULL, mean = 1, fay = 0,
-                   scale = NULL, rscales = NULL, ctr = NULL) {
+                   scale = NULL, rscales = NULL, ctr = NULL, id = NULL,
+                   key = NULL) {
   tp <- c("boot", "brr", "fay", "jk1", "jkn", "other")
   type <- .ckarg(type, tp, "type", fn)
   ctr <- .ckarg(ctr, c("est", "mean"), "ctr", fn)
@@ -332,14 +414,50 @@ print.svyrep <- function(x, ...) {
     return(list(W = j[["W"]], type = "jkn", mean = 1, fay = 0, scale = 1,
                 rs = j[["rs"]], ctr = ctr, dfd = j[["df"]]))
   }
-  W <- .srrep(rep, n, fn)
+  W <- .srrep(.srkey(rep, id, key, n, fn), n, fn)
   rs <- .srrs(type, scale, rscales, ncol(W), fn)
   list(W = W, type = type, mean = mean, fay = fay,
        scale = if (type == "other") scale else 1, rs = rs, ctr = ctr,
        dfd = NULL)
 }
 
-#' The replicate weights as a matrix, checked.
+#' The replicate weights in the order of the identifiers id: rep as it
+#' is without id, or the rows of the data frame rep matched by its
+#' column key (the first by default), that column left out.
+#' @noRd
+.srkey <- function(rep, id, key, n, fn) {
+  if (is.null(id)) {
+    if (!is.null(key)) .ckstop(fn, "`key` names a column matched by `id`")
+    return(rep)
+  }
+  if (is.factor(id)) id <- as.character(id)
+  if (!is.atomic(id) || length(id) != n || anyNA(id) || anyDuplicated(id)) {
+    .ckstop(fn, "`id` must be one identifier per value of `y`, %s",
+            "none missing or repeated")
+  }
+  if (!is.data.frame(rep) || ncol(rep) < 2L) {
+    .ckstop(fn, "with `id`, `rep` must be a data frame with a column %s",
+            "of identifiers")
+  }
+  if (is.null(key)) key <- names(rep)[[1L]]
+  if (!is.character(key) || length(key) != 1L || !key %in% names(rep)) {
+    .ckstop(fn, "`key` must name the identifier column of `rep`")
+  }
+  k <- as.character(rep[[key]])
+  if (anyNA(k) || anyDuplicated(k)) {
+    .ckstop(fn, "the identifiers of `rep` (column %s) must not be %s", key,
+            "missing or repeated")
+  }
+  m <- match(as.character(id), k)
+  if (anyNA(m)) {
+    .ckstop(fn, "%d of the identifiers `id` have no row in `rep`: %s",
+            sum(is.na(m)), toString(utils::head(id[is.na(m)], 5L)))
+  }
+  rep[m, names(rep) != key, drop = FALSE]
+}
+
+#' The replicate weights as a matrix of doubles, checked column by
+#' column (no copy of a numeric matrix without names).
 #' @noRd
 .srrep <- function(rep, n, fn) {
   if (is.data.frame(rep)) {
@@ -353,14 +471,18 @@ print.svyrep <- function(x, ...) {
     .ckstop(fn, "`rep` has %d rows and `w` %d weights", nrow(rep), n)
   }
   if (ncol(rep) < 2L) .ckstop(fn, "`rep` must hold two replicates or more")
-  if (!all(is.finite(rep))) {
-    .ckstop(fn, "`rep` must be finite, with no missing values")
+  for (j in seq_len(ncol(rep))) {
+    v <- rep[, j]
+    if (!all(is.finite(v))) {
+      .ckstop(fn, "`rep` must be finite, with no missing values")
+    }
+    if (!any(v != 0)) {
+      .ckstop(fn, "replicate %d of `rep` is 0 throughout", j)
+    }
   }
-  z <- which(colSums(rep != 0) == 0)
-  if (length(z)) {
-    .ckstop(fn, "replicate %d of `rep` is 0 throughout", z[[1L]])
-  }
-  unname(rep) + 0
+  if (!is.null(dimnames(rep))) dimnames(rep) <- NULL
+  if (!is.double(rep)) storage.mode(rep) <- "double"
+  rep
 }
 
 #' The factor of each of the nr replicates: rscales for "jkn" and
@@ -387,11 +509,12 @@ print.svyrep <- function(x, ...) {
 }
 
 #' The first-stage units of a design: pi, the unit of each row (in order
-#' of appearance), h the stratum of each unit, nh the units per stratum.
-#' A unit label is read within its stratum; a stratum of one unit is
-#' refused in the words of svymx().
+#' of appearance), h the stratum of each unit, nh the units per stratum,
+#' st the stratum of each row. A unit label is read within its stratum; a
+#' stratum of one unit is refused in the words of svymx() unless lonely
+#' says otherwise.
 #' @noRd
-.srpsu <- function(n, strata, psu, fn) {
+.srpsu <- function(n, strata, psu, fn, lonely = "fail") {
   st <- .srlab(strata, n, "strata", fn)
   if (is.null(st)) st <- rep("1", n)
   ps <- .srlab(psu, n, "psu", fn)
@@ -401,7 +524,7 @@ print.svyrep <- function(x, ...) {
   hs <- st[match(up, pk)]
   h <- match(hs, unique(hs))
   nh <- tabulate(h)
-  if (any(nh < 2L)) {
+  if (any(nh < 2L) && lonely == "fail") {
     .ckstop(fn, "a stratum has one first-stage unit: %s",
             "its variance cannot be estimated")
   }
@@ -422,7 +545,8 @@ print.svyrep <- function(x, ...) {
     f[u[["pi"]] == r] <- 0
     w * f
   }, w)
-  list(W = W, rs = (nh[h] - 1) / nh[h], df = as.numeric(length(h) - length(nh)))
+  list(W = W, rs = (nh[h] - 1) / nh[h],
+       df = as.numeric(length(h) - length(nh)))
 }
 
 #' The weighted quantile q of y: the smallest value whose share of the
@@ -440,19 +564,41 @@ print.svyrep <- function(x, ...) {
   y[k][i][[which(cw >= q * tot - 1e-12 * tot)[[1L]]]]
 }
 
-#' The statistic for each column of the weights W (rows: the domain's):
-#' NA where it is undefined.
+#' The statistic in each domain (columns) for each column of the weights
+#' W (rows): two matrix products with W, which is not copied; a quantile
+#' replicate by replicate. NA where it is undefined.
 #' @noRd
-.srth <- function(stat, y, x, W, q) {
-  th <- switch(
-    stat,
-    total = drop(crossprod(W, y)),
-    ratio = drop(crossprod(W, y)) / drop(crossprod(W, x)),
-    quantile = apply(W, 2L, function(v) .srq(y, v, q)),
-    drop(crossprod(W, y)) / colSums(W)
-  )
+.srth <- function(stat, d, W, q) {
+  ng <- length(d[["lev"]])
+  i <- which(d[["keep"]])
+  if (stat == "quantile") {
+    th <- vapply(seq_len(ng), function(k) {
+      j <- i[d[["k"]][i] == k]
+      yj <- d[["y"]][j]
+      vapply(seq_len(ncol(W)), function(r) .srq(yj, W[j, r], q), 0)
+    }, numeric(ncol(W)))
+    return(matrix(th, ncol(W), ng))
+  }
+  ind <- matrix(0, length(d[["keep"]]), ng)
+  ind[cbind(i, d[["k"]][i])] <- 1
+  th <- crossprod(W, ind * d[["y"]])
+  if (stat != "total") th <- th / crossprod(W, ind * d[["x"]])
   th[!is.finite(th)] <- NA_real_
   th
+}
+
+#' The factor c of the replicate variance at r replicates.
+#' @noRd
+.srfac <- function(o, r) {
+  switch(
+    o[["type"]],
+    boot = o[["mean"]] / r,
+    brr = 1 / r,
+    fay = 1 / (r * (1 - o[["fay"]])^2),
+    jk1 = (r - 1) / r,
+    jkn = 1,
+    other = o[["scale"]]
+  )
 }
 
 #' The replicate variance of the estimates th0 from th, their replicate
@@ -466,19 +612,10 @@ print.svyrep <- function(x, ...) {
   if (r < 2L) {
     return(list(v = matrix(NA_real_, k, k), r = r))
   }
-  c0 <- switch(
-    o[["type"]],
-    boot = o[["mean"]] / r,
-    brr = 1 / r,
-    fay = 1 / (r * (1 - o[["fay"]])^2),
-    jk1 = (r - 1) / r,
-    jkn = 1,
-    other = o[["scale"]]
-  )
   e <- th[ok, , drop = FALSE]
   ce <- if (o[["ctr"]] == "est") th0 else colMeans(e)
   e <- (e - rep(ce, each = r)) * sqrt(o[["rs"]][ok])
-  list(v = c0 * crossprod(e), r = r)
+  list(v = .srfac(o, r) * crossprod(e), r = r)
 }
 
 #' The reference: the position of the label or position ref among lev.
@@ -500,30 +637,32 @@ print.svyrep <- function(x, ...) {
 }
 
 #' The estimates of svyrep() by domain: th0, TH (replicates by domains),
-#' se, the replicates used, the degrees of freedom and the counts.
+#' se, the replicates used, the degrees of freedom and the unweighted
+#' counts n and d behind the numerator and the denominator.
 #' @noRd
 .srest <- function(d, o, stat, q, df, fn) {
   lev <- d[["lev"]]
-  TH <- matrix(NA_real_, ncol(o[["W"]]), length(lev))
-  th0 <- se <- nr <- n <- n1 <- numeric(length(lev))
-  for (k in seq_along(lev)) {
-    i <- d[["g"]] == lev[[k]]
-    th0[[k]] <- .srth(stat, d[["y"]][i], d[["x"]][i],
-                      matrix(d[["w"]][i]), q)
-    if (is.na(th0[[k]])) {
-      .ckstop(fn, "%s has no %s: its estimate is undefined",
-              if (d[["by"]]) paste("domain", lev[[k]]) else "the sample",
-              if (stat == "ratio") "denominator" else "weight")
-    }
-    TH[, k] <- .srth(stat, d[["y"]][i], d[["x"]][i],
-                     o[["W"]][i, , drop = FALSE], q)
-    v <- .srvar(TH[, k, drop = FALSE], th0[[k]], o)
-    se[[k]] <- sqrt(v[["v"]][[1L]])
-    nr[[k]] <- v[["r"]]
-    n[[k]] <- sum(i)
-    n1[[k]] <- sum(d[["y"]][i] == 1)
+  th0 <- as.vector(.srth(stat, d, matrix(d[["w"]]), q))
+  if (anyNA(th0)) {
+    .ckstop(fn, "%s has no %s: its estimate is undefined",
+            if (d[["by"]]) {
+              paste("domain", lev[[which(is.na(th0))[[1L]]]])
+            } else {
+              "the sample"
+            },
+            if (stat == "ratio") "denominator" else "weight")
   }
-  list(th0 = th0, TH = TH, se = se, nr = nr, n = n, n1 = n1,
+  TH <- .srth(stat, d, o[["W"]], q)
+  v <- lapply(seq_along(lev), function(k) {
+    .srvar(TH[, k, drop = FALSE], th0[[k]], o)
+  })
+  nr <- vapply(v, function(a) a[["r"]], 0)
+  cnt <- function(u) tabulate(d[["k"]][d[["keep"]] & u], length(lev))
+  all <- rep(TRUE, length(d[["keep"]]))
+  frac <- stat %in% c("prop", "ratio")
+  list(th0 = th0, TH = TH, se = vapply(v, function(a) sqrt(a[["v"]][[1L]]), 0),
+       nr = nr, n = cnt(if (frac) d[["y"]] != 0 else all),
+       d = if (frac) cnt(d[["x"]] != 0) else rep(NA_integer_, length(lev)),
        df = .srdfs(df, o, nr))
 }
 
@@ -542,7 +681,7 @@ print.svyrep <- function(x, ...) {
 
 #' The table est of svyrep().
 #' @noRd
-.srtab <- function(e, d, stat, ci, level) {
+.srtab <- function(e, d, stat, ci, level, thr) {
   a <- 1 - level
   th <- e[["th0"]]
   se <- e[["se"]]
@@ -557,32 +696,44 @@ print.svyrep <- function(x, ...) {
     list(th - tq * se, th + tq * se)
   }
   cv <- .ncvcv(th, se)
-  prop <- stat == "prop"
   data.frame(
     dom = d[["lev"]], est = th, se = se, lo = lim[[1L]], hi = lim[[2L]],
-    cv = cv, n = e[["n"]], df = e[["df"]], nrep = e[["nr"]],
-    qual = svyqual(cv, if (prop) e[["n1"]] else e[["n"]],
-                   if (prop) e[["n"]]),
+    cv = cv, n = e[["n"]], d = e[["d"]], df = e[["df"]], nrep = e[["nr"]],
+    qual = svyqual(cv, e[["n"]], if (!anyNA(e[["d"]])) e[["d"]],
+                   thr[["cvlo"]], thr[["cvhi"]], thr[["nmin"]],
+                   thr[["dmin"]]),
     stringsAsFactors = FALSE
   )
 }
 
-#' The table cmp of svyrep(): each domain against the reference r0.
+#' The table cmp of svyrep(): each domain against the reference r0, by
+#' difference and by ratio.
 #' @noRd
-.srcmp <- function(e, d, o, r0, df) {
+.srcmp <- function(e, d, o, r0, df, level) {
   lev <- d[["lev"]]
   if (length(lev) < 2L) {
     return(NULL)
   }
   k <- setdiff(seq_along(lev), r0)
-  df0 <- e[["th0"]][k] - e[["th0"]][[r0]]
-  v <- lapply(seq_along(k), function(j) {
-    .srvar(e[["TH"]][, k[[j]], drop = FALSE] - e[["TH"]][, r0], df0[[j]], o)
-  })
-  se <- vapply(v, function(a) sqrt(a[["v"]][[1L]]), 0)
-  dd <- .srdfs(df, o, vapply(v, function(a) a[["r"]], 0))
-  st <- df0 / se
-  data.frame(dom = lev[k], diff = df0, se = se, stat = st,
-             p = suppressWarnings(2 * stats::pt(-abs(st), dd)),
+  th <- e[["th0"]]
+  TH <- e[["TH"]]
+  one <- function(tr, t0) {
+    tr[!is.finite(tr)] <- NA_real_
+    v <- .srvar(matrix(tr), t0, o)
+    c(sqrt(v[["v"]][[1L]]), .srdfs(df, o, v[["r"]]))
+  }
+  df0 <- th[k] - th[[r0]]
+  rt <- th[k] / th[[r0]]
+  rt[!is.finite(rt)] <- NA_real_
+  a <- vapply(seq_along(k), function(j) {
+    c(one(TH[, k[[j]]] - TH[, r0], df0[[j]]),
+      one(TH[, k[[j]]] / TH[, r0], rt[[j]]))
+  }, numeric(4L))
+  st <- df0 / a[1L, ]
+  tq <- suppressWarnings(stats::qt(0.5 + level / 2, a[4L, ]))
+  h <- ifelse(is.finite(rt) & rt > 0, tq * a[3L, ] / rt, NA_real_)
+  data.frame(dom = lev[k], diff = df0, se = a[1L, ], stat = st,
+             p = suppressWarnings(2 * stats::pt(-abs(st), a[2L, ])),
+             ratio = rt, rlo = rt * exp(-h), rhi = rt * exp(h),
              stringsAsFactors = FALSE)
 }

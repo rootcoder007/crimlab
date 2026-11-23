@@ -105,3 +105,18 @@ raw <- weighted.mean(y3, e$bw[k])
 p("pan", c(coef(m3), weighted.mean(y3, w3), raw, cc,
            length(w3) * sum(w3^2) / sum(w3)^2, cc * raw, cc * raw + 1 - cc,
            sum(w3), w3[1:3]))
+# strata of one first-stage unit: survey's lonely.psu choices
+d$st2 <- ifelse(d$block == 18, "lone", ifelse(d$block == 17, "lone2",
+                                              d$region))
+d$N2 <- ifelse(d$st2 %in% c("lone", "lone2"), 4, d$N)
+for (lp in c("certainty", "adjust")) {
+  options(survey.lonely.psu = lp)
+  dl <- svydesign(ids = ~block, strata = ~st2, weights = ~w, data = d)
+  dlf <- svydesign(ids = ~block, strata = ~st2, weights = ~w, fpc = ~N2,
+                   data = d)
+  b <- svyby(~v, ~sex, svystandardize(dl, by = ~age, over = ~sex,
+                                      population = c(a1 = 3, a2 = 5, a3 = 2)),
+             svymean)
+  p(lp, c(SE(svyglm(yg ~ a + sex, dl)), SE(svymean(~y, dl)),
+          SE(svymean(~y, dlf)), SE(b)))
+}

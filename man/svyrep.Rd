@@ -19,12 +19,18 @@ svyrep(
   rscales = NULL,
   strata = NULL,
   psu = NULL,
+  id = NULL,
+  key = NULL,
   ctr = c("est", "mean"),
   q = 0.5,
   ci = c("t", "logit"),
   df = NULL,
   level = 0.95,
-  narm = FALSE
+  narm = FALSE,
+  cvlo = 16.6,
+  cvhi = 33.3,
+  nmin = 10,
+  dmin = 50
 )
 }
 \arguments{
@@ -63,6 +69,13 @@ replicate: numbers from 0, one per column of \code{rep}.}
 of each respondent (labels; \code{NULL} for one stratum, or each
 respondent a unit), from which the stratified jackknife is built.}
 
+\item{id}{\code{NULL} or the identifier of each respondent (labels, none
+missing or repeated), by which the rows of the data frame \code{rep} are
+matched.}
+
+\item{key}{With \code{id}: the name of the identifier column of \code{rep}; its
+first column by default.}
+
 \item{ctr}{The centre of the squares: \code{"est"}, the estimate, or
 \code{"mean"}, the mean of the replicate estimates.}
 
@@ -77,15 +90,23 @@ respondent a unit), from which the stratified jackknife is built.}
 between 0 and 1.}
 
 \item{narm}{\code{TRUE} to drop the rows with a missing \code{y}, \code{den} or \code{by}.}
+
+\item{cvlo, cvhi, nmin, dmin}{The thresholds of \code{qual}, as in \code{\link[=svyqual]{svyqual()}}:
+the coefficients of variation (percent) up to which an estimate is
+acceptable and marginal, and the fewest unweighted observations in
+\code{n} and in \code{d}.}
 }
 \value{
 An object of class \code{svyrep}, a list: \code{est}, one row per domain
 (\code{dom}, \code{est}, \code{se}, \code{lo}, \code{hi}, \code{cv} the coefficient of variation in
-percent, \code{n} the respondents, \code{df}, \code{nrep} the replicates used,
-\code{qual} the grade of \code{\link[=svyqual]{svyqual()}}); \code{cmp}, each domain against the
-reference (\code{dom}, \code{diff}, \code{se}, \code{stat}, \code{p}; \code{NULL} without \code{by});
-\code{des}, one row (\code{type}, \code{nrep} the replicates given or built, \code{ctr});
-\code{stat}; \code{level}; and \code{nna}, the rows dropped as missing.
+percent, \code{n} and \code{d} the unweighted counts behind the numerator and
+the denominator, \code{df}, \code{nrep} the replicates used, \code{qual} the grade
+of \code{\link[=svyqual]{svyqual()}}); \code{cmp}, each domain against the reference (\code{dom},
+\code{diff}, \code{se}, \code{stat}, \code{p}, and \code{ratio}, \code{rlo}, \code{rhi}; \code{NULL} without
+\code{by}); \code{des}, one row (\code{type}, \code{nrep} the replicates given or built,
+\code{ctr}, \code{mean}, \code{fay}, \code{scale} the factor \eqn{c} at all replicates);
+\code{stat}; \code{level}; \code{nna}, the rows dropped as missing; and \code{note}, text
+on the factor used (empty unless \code{type = "boot"} with \code{mean = 1}).
 }
 \description{
 Means, totals, proportions, ratios and quantiles from a survey whose
@@ -135,6 +156,17 @@ the stratum's other units by \eqn{n_h / (n_h - 1)}, and
 for a total it is the linearisation variance of \code{\link[=svymx]{svymx()}} exactly. A
 first-stage unit label is read within its stratum.
 
+The replicate weights may sit in their own table: with \code{id}, the
+identifier of each respondent, \code{rep} is a data frame holding a column
+of identifiers (\code{key}; its first column by default) and is put in the
+order of \code{id}; its other rows are not used. Memory: \code{rep} is held once
+as a matrix of doubles (8 bytes per respondent and replicate: 290 MB
+for 36,180 respondents and 1,000 replicates; a data frame, or a table
+matched by \code{id}, is copied into that matrix once) and the replicate
+estimates of every domain come from two matrix products with it,
+without a copy per domain or per replicate; only \code{"quantile"} works
+replicate by replicate.
+
 A replicate in which a domain has no weight (or a ratio no denominator)
 has no \eqn{\hat\theta_r}{theta_r}: it is left out of the sum and of
 \eqn{R} for that domain, and \code{nrep} reports the replicates used.
@@ -152,11 +184,28 @@ collapsed into it: give \code{df} from the survey's guide. For a proportion
 / (\hat p (1 - \hat p)))}{expit(logit(p) +/- t sqrt(V) / (p (1 - p)))},
 which stays inside 0 to 1. \code{cv} is \eqn{100 \sqrt{\widehat V} /
 |\hat\theta|}{100 sqrt(V) / |theta|} and \code{qual} the grade of
-\code{\link[=svyqual]{svyqual()}} at its default thresholds, from \code{cv} and the unweighted
-count (for a proportion, the respondents with the characteristic and
-those in the domain). A difference between domains takes the variance of
-\eqn{\hat\theta_{gr} - \hat\theta_{ar}}{theta_gr - theta_ar} over the
-replicates directly, so the covariance of the two domains counts.
+\code{\link[=svyqual]{svyqual()}} at the thresholds \code{cvlo}, \code{cvhi}, \code{nmin} and \code{dmin}, from
+\code{cv} and the unweighted counts \code{n} and \code{d} of the table: for a
+proportion the respondents with the characteristic and those in the
+domain; for a ratio those with a numerator and with a denominator
+other than 0; for a mean, a total or a quantile the respondents of the
+domain (\code{d} is \code{NA}). Agencies' release rules are set on these counts
+(a denominator under 30, say: \code{dmin = 30}). A difference between
+domains takes the variance of \eqn{\hat\theta_{gr} -
+\hat\theta_{ar}}{theta_gr - theta_ar} over the replicates directly, so
+the covariance of the two domains counts; so does their ratio
+\eqn{\hat\theta_g / \hat\theta_a}{theta_g / theta_a}, whose interval
+is made on the log scale, \eqn{\exp(\log \hat\rho \pm t\,
+\mathrm{se}(\hat\rho) / \hat\rho)}{exp(log(rho) +/- t se(rho) / rho)}.
+A mean, a proportion or a ratio is computed whole in each replicate,
+its denominator included: an adjustment for item non-response made
+within each replicate weight is carried into the variance.
+
+A mean bootstrap read as an ordinary one (\code{mean} left at 1) gives a
+standard error too small by \eqn{\sqrt{C}}{sqrt(C)}: \code{des} reports the
+factors used, and \code{note} says so whenever \code{type = "boot"} ran with
+\code{mean = 1}. The number of samples per replicate is in the survey's
+user guide.
 
 The centred sum divided by \eqn{R - 1} (the 'survey' package's
 \code{"bootstrap"}) is \code{type = "other"}, \code{scale = 1 / (R - 1)},
@@ -165,7 +214,8 @@ The centred sum divided by \eqn{R - 1} (the 'survey' package's
 Missing values: \code{w}, \code{rep}, \code{strata} and \code{psu} must be complete. With
 \code{narm = TRUE} the rows with a missing \code{y}, \code{den} or \code{by} are dropped
 (in every replicate, as a domain is) and counted in \code{nna}; otherwise
-they are refused.
+they are refused. Codes that stand for no answer (-8, 98, 99, say) are
+numbers here: set them to \code{NA} first.
 
 Errors: \code{y} not numeric, or with no complete row; \code{w} not finite
 numbers from 0, or of another length; \code{rep} not a numeric matrix or
@@ -177,19 +227,30 @@ stratum with one first-stage unit; \code{stat = "prop"} with \code{y} other than
 another \code{type}; \code{rscales} not one number from 0 per replicate; \code{mean}
 below 1; \code{fay} outside 0 to 1; \code{q} outside 0 to 1; negative weights
 with \code{"quantile"}; a domain with no weight; \code{ref} not a domain; \code{df}
-below 1; \code{level} outside 0 to 1.
+below 1; \code{level} outside 0 to 1; \code{id} missing, repeated or without a
+row in \code{rep}, identifiers of \code{rep} missing or repeated, \code{key} not a
+column of \code{rep} or given without \code{id}; the thresholds as \code{\link[=svyqual]{svyqual()}}
+refuses them.
 }
 \examples{
 set.seed(1)
 n <- 200
-d <- data.frame(use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
+d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
                 sex = rep(c("f", "m"), n / 2))
 # 40 bootstrap replicates: rescaled resampling of the respondents
 bw <- sapply(1:40, function(r) {
   d$w * tabulate(sample(n, n - 1, TRUE), n) * n / (n - 1)
 })
 svyrep(d$use, d$w, bw, stat = "prop", ci = "logit")
+# the rates of two domains, their difference and their ratio
 svyrep(d$use, d$w, bw, stat = "prop", by = d$sex)$cmp
+# mean bootstrap weights (each the mean of 12 samples) need mean = 12;
+# here in a table of their own, matched by an identifier
+mb <- data.frame(id = rev(d$id), (bw[n:1, ] - d$w[n:1]) / sqrt(12) +
+                   d$w[n:1])
+svyrep(d$use, d$w, mb, stat = "prop", mean = 12, id = d$id)$est
+# an agency's release rule: at least 30 in the denominator
+svyrep(d$use, d$w, bw, stat = "prop", by = d$sex, dmin = 30)$est
 # no replicates: the jackknife from strata and first-stage units
 st <- rep(1:4, each = 50)
 ps <- rep(1:20, each = 10)
