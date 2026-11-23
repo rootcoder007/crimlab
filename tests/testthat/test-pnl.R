@@ -67,6 +67,16 @@ test_that("wdlng() goes back to wide", {
   expect_identical(w2[["v_CY1"]], c(1L, NA))
 })
 
+test_that("wdlng() reads the codes of each period's column", {
+  # one period in labelled codes, the other in numbers
+  w <- data.frame(pid = 1:3, A_CY14 = c("(0) No", "(1) Yes", ""),
+                  A_CY15 = c(1, 0, NA))
+  l <- wdlng(w, "pid")
+  expect_identical(l[["A"]], c(0, 1, 1, 0, NA, NA))
+  expect_identical(wdlng(w, "pid", codes = FALSE)[["A"]],
+                   c("(0) No", "1", "(1) Yes", "0", "", NA))
+})
+
 test_that("wdlng() refuses what it cannot reshape", {
   d <- wide()
   expect_error(wdlng(list(a = 1), "a"), "`d` must be a data frame")

@@ -134,9 +134,9 @@ wdlng <- function(
   for (v in unique(it)) {
     col <- rep(NA, n * k)
     for (s in which(it == v)) {
-      col[(seq_len(n) - 1L) * k + at[[s]]] <- .pnlv(d[[src[[s]]]])
+      col[(seq_len(n) - 1L) * k + at[[s]]] <- .pnlcodes(d[[src[[s]]]], codes)
     }
-    r[[v]] <- .pnlcodes(col, codes)
+    r[[v]] <- col
   }
   structure(r, unparsed = nm[!ok])
 }
