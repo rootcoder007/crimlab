@@ -123,9 +123,9 @@ Durbin, J. and Koopman, S. J. (2012). \emph{Time Series Analysis by State
 Space Methods}, 2nd ed. Oxford University Press.
 \doi{10.1093/acprof:oso/9780199641178.001.0001}
 
-Harvey, A. C. (1990). \emph{Forecasting, Structural Time Series Models and
-the Kalman Filter}. Cambridge University Press (first published
-1989). \doi{10.1017/CBO9781107049994}
+Harvey, A. C. (1989). \emph{Forecasting, Structural Time Series Models and
+the Kalman Filter}. Cambridge University Press.
+\doi{10.1017/CBO9781107049994}
 }
 \seealso{
 \code{\link[=arimfc]{arimfc()}} for an ARIMA forecast; \code{\link[=trndrr]{trndrr()}} for a test of
