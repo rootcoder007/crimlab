@@ -310,9 +310,21 @@ test_that("pooled years share their units within a Year Group", {
 
 test_that("pooled years outside the Year Groups are refused", {
   s <- tiny(c(2015, 2016))
-  expect_error(ncvrt(s$inc, s$pop, pool = 2015:2016),
-               "year 2016 is in no Year Group of `ygrp` (1993 to 2015)",
+  expect_error(ncvrt(s$inc, s$pop, pool = 2015:2016,
+                     ygrp = c(1993, 1997, 2006, 2016)),
+               paste("year 2016 is in no Year Group of `ygrp` (1993 to",
+                     "2015): give `ygrp` with a group that holds it,",
+                     "c(1993, 1997, 2006, 2016, Inf) for the years from",
+                     "2016 on as one group"), fixed = TRUE)
+  # by default the years from 2016 on are a fourth group
+  expect_identical(ncvrt(s$inc, s$pop, pool = 2015:2016),
+                   ncvrt(s$inc, s$pop, pool = 2015:2016,
+                         ygrp = c(1993, 1997, 2006, 2016, 2026)))
+  expect_error(ncvrt(s$inc, s$pop, pool = 2015:2016, ygrp = c(2016, Inf)),
+               "year 2015 is in no Year Group of `ygrp` (2016 on)",
                fixed = TRUE)
+  expect_error(ncvrt(s$inc, s$pop, pool = 2015:2016, ygrp = c(Inf, 2016)),
+               "`ygrp` must be finite")
   g <- ncvrt(s$inc, s$pop, pool = 2015:2016,
              ygrp = c(1993, 1997, 2006, 2016, 2026))
   one <- ncvrt(s$inc, s$pop, est = "total")
@@ -492,7 +504,7 @@ test_that("ncvdf() compares two groups and every group", {
                "`grp` must be one or two groups")
   expect_error(ncvdf(s$inc, s$pop, 2004, 2005, by = "V3018", grp = "x"),
                "group x has no interview of positive weight in 2004")
-  expect_error(ncvdf(s$inc, s$pop, 2004, 2016),
+  expect_error(ncvdf(s$inc, s$pop, 2004, 2016, ygrp = c(1993, 2016)),
                "year 2016 is in no Year Group")
   expect_error(ncvdf(s$inc, s$pop, 2004.5, 2005), "`a` must be a whole")
 })
@@ -1371,4 +1383,18 @@ test_that("ncvdf(est = \"pc\") tests two percentages of one linearisation", {
   expect_true(all(is.nan(unlist(n[5:12]))))
   expect_error(ncvdf(d$inc, d$per, 2022, 2023, est = "pc"),
                "`chr` is needed for est = \"pc\"")
+})
+
+test_that("the years from 2016 on are one Year Group by default", {
+  # 2022 and 2023 on the same units: the test of the bulletins runs
+  # without `ygrp`, with the covariance of the shared units
+  d <- jkd()
+  x <- ncvdf(d$inc, d$per, 2022, 2023)
+  expect_identical(x, ncvdf(d$inc, d$per, 2022, 2023, ygrp = c(2016, 2030)))
+  expect_true(x$se^2 != x$sea^2 + x$seb^2)
+  # two groups: the years are independent
+  y <- ncvdf(d$inc, d$per, 2022, 2023, ygrp = c(2016, 2023, Inf))
+  expect_equal(y$se^2, y$sea^2 + y$seb^2, tolerance = 1e-13)
+  expect_identical(nrow(ncvrt(d$inc, d$per, pool = 2022:2023)), 1L)
+  expect_identical(nrow(ncvpc(d$inc, d$per, "V4399", pool = 2022:2023)), 1L)
 })

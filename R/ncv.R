@@ -220,14 +220,21 @@ ncvjn <- function(
 #' written `group:V2117`, with `V2118` within them (Williams et al. 2015,
 #' exhibits 2.2A and 2.2.2A; Shook-Sa, Couzens and Berzofsky 2015,
 #' section 2.1). `ygrp` gives the first year of each Year Group and, last,
-#' the year after the last one: its default `c(1993, 1997, 2006, 2016)` is
-#' the three groups of the sources, 1993 to 1996 (Williams et al.; the
-#' guide's design variables start in 1994), 1997 to 2005 and 2006 to 2015
-#' (the guide, section 2.1, which places 2013 to 2015 in the third group).
-#' The sources give no group for the years from 2016 on, when a new sample
-#' of first-stage units was phased in: a pooled estimate with such a year
-#' is refused unless `ygrp` is given with boundaries the user takes from
-#' the survey's documentation. A single year needs no Year Group.
+#' the year after the last one, `Inf` for a last group without an end.
+#' Its default `c(1993, 1997, 2006, 2016, Inf)` is the three groups of
+#' the sources, 1993 to 1996 (Williams et al.; the guide's design
+#' variables start in 1994), 1997 to 2005 and 2006 to 2015 (the guide,
+#' section 2.1, which places 2013 to 2015 in the third group), and the
+#' years from 2016 on as one further group. BJS defines no Year Group
+#' after 2015 in the guides held here (the guide to direct variance
+#' estimation and the evaluation, both of 2015): the fourth group is this
+#' package's reading, that the sample of first-stage units phased in from
+#' 2016 is one design, so that its years share their units and are
+#' correlated. Give `ygrp` to say otherwise: more boundaries where the
+#' survey's documentation of a later year names a new sample, or
+#' `c(1993, 1997, 2006, 2016)` to have the pooled years from 2016 on
+#' refused. A year in no group is refused with the `ygrp` to give. A
+#' single year needs no Year Group.
 #'
 #' `var = "brr"` gives the standard error by balanced repeated replication
 #' (Williams et al. 2015, section 2.2.3): each half-sample takes one of the
@@ -468,7 +475,8 @@ ncvjn <- function(
 #'   not flagged: 30 by default.
 #' @param ci `"log"` (the default) or `"wald"`.
 #' @param ygrp The first year of each Year Group and the year after the
-#'   last: increasing whole numbers.
+#'   last: increasing whole numbers, the last `Inf` for a group without
+#'   an end.
 #' @inheritParams ncvjn
 #' @inheritParams svymx
 #' @return A data frame with a row per year (or pool) and domain: `year`
@@ -575,7 +583,7 @@ ncvrt <- function(
   fay = 0,
   cvmax = 30,
   ci = c("log", "wald"),
-  ygrp = c(1993, 1997, 2006, 2016),
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
   tis = NULL
 ) {
@@ -757,7 +765,7 @@ ncvpc <- function(
   var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
-  ygrp = c(1993, 1997, 2006, 2016),
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
   est = c("vic", "incident"),
   na = c("denominator", "drop")
 ) {
@@ -918,7 +926,7 @@ ncvdf <- function(
   est = c("rate", "total", "prev", "incident", "pc"),
   abroad = FALSE,
   cap = 10,
-  ygrp = c(1993, 1997, 2006, 2016),
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
   tis = NULL,
   var = c("tsl", "jkn"),
@@ -1300,7 +1308,7 @@ ncvgvf <- function(
 #' and percentages and the same standard errors where the rules coincide
 #' (one year, or years of one Year Group): the guide's strata are the
 #' pseudo-strata of the years pooled with no Year Group (section 4.3.1),
-#' where [ncvrt()] refuses a pool from 2016 on without `ygrp`; a total is
+#' where [ncvrt()] takes the years from 2016 on as one Year Group; a total is
 #' the annual average, the series-adjusted weight divided by the number of
 #' years (section 4.4, p. 17), where [ncvrt()] gives the total over the
 #' years; the relative standard error is \eqn{100 s / \hat\theta}{100 s /
@@ -1801,9 +1809,14 @@ ncvplt <- function(
   list(level = level, fay = fay, cvmax = cvmax, ygrp = .ncvyg(ygrp, fn))
 }
 
-# The Year Groups: the first year of each and the year after the last.
+# The Year Groups: the first year of each and the year after the last,
+# Inf for a last group without an end.
 .ncvyg <- function(ygrp, fn) {
-  y <- .cknum(ygrp, "ygrp", fn, scalar = FALSE, whole = TRUE)
+  open <- is.numeric(ygrp) && length(ygrp) > 1L &&
+    ygrp[[length(ygrp)]] %in% Inf
+  y <- .cknum(if (open) ygrp[-length(ygrp)] else ygrp, "ygrp", fn,
+              scalar = FALSE, whole = TRUE)
+  if (open) y <- c(y, Inf)
   if (length(y) < 2L || any(diff(y) <= 0)) {
     .ckstop(fn, "`ygrp` must be two or more increasing years")
   }
@@ -2156,9 +2169,16 @@ ncvplt <- function(
   k <- findInterval(yrs, ygrp)
   out <- which(k < 1L | k >= length(ygrp))
   if (length(out)) {
-    .ckstop(fn, "year %s is in no Year Group of `ygrp` (%s to %s)",
-            format(yrs[[out[[1L]]]]), format(ygrp[[1L]]),
-            format(ygrp[[length(ygrp)]] - 1))
+    top <- ygrp[[length(ygrp)]]
+    .ckstop(fn, "year %s is in no Year Group of `ygrp` (%s): give `ygrp` %s",
+            format(yrs[[out[[1L]]]]),
+            if (is.finite(top)) {
+              sprintf("%s to %s", format(ygrp[[1L]]), format(top - 1))
+            } else {
+              sprintf("%s on", format(ygrp[[1L]]))
+            },
+            paste("with a group that holds it, c(1993, 1997, 2006, 2016,",
+                  "Inf) for the years from 2016 on as one group"))
   }
   k <- k[match(d[["yr"]][s], yrs)]
   ifelse(is.na(st), NA_character_, paste(k, st, sep = ":"))

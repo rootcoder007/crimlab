@@ -129,7 +129,8 @@ test_that("ncvst() gives the guide's rates, totals and percentages", {
 
 test_that("ncvst() keeps the guide's strata where ncvrt() needs Year Groups", {
   f <- stx()
-  expect_error(ncvrt(f$inc, f$pop, by = "AREA", pool = 2017:2019),
+  expect_error(ncvrt(f$inc, f$pop, by = "AREA", pool = 2017:2019,
+                     ygrp = c(1993, 1997, 2006, 2016)),
                "year 2017 is in no Year Group")
   a <- ncvst(f$inc, f$pop, "AREA")$est
   b <- ncvst(f$inc, f$pop, "AREA", ygrp = c(2016, 2026))$est
