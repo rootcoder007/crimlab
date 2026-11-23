@@ -3060,3 +3060,4 @@ ladrbd	{"loss":[0.5,0.47999999999999998,0.46999999999999997,0.44,0.4450000000000
 ladrbd	{"loss":0.10000000000000001,"eta":0}	!ladrbd: `eta` must be positive.
 fbloop	{"lambda":[0.10000000000000001,1.5]}	!fbloop: `lambda` must be between 0 and 1.
 fbloop	{"lambda":[0.10000000000000001,0.20000000000000001],"days":0}	!fbloop: `days` must be between 1 and 1e+07.
+kalfl	{"y":[9.9999999999999998e-201,2e-200,3.9999999999999999e-200,2.9999999999999999e-200]}	!kalfl: `y` must have its largest absolute value between 1e-60 and 1e60: rescale it.

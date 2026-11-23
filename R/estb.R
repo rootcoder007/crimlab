@@ -412,6 +412,11 @@ clssmp <- function(
 #'
 #' Errors: `y` not numeric, with an infinite value, shorter than 3, or
 #' with fewer than 3 (level) or 4 (trend) values that are not missing;
+#' with its largest absolute value outside \eqn{[10^{-60}, 10^{60}]}{[1e-60,
+#' 1e60]} (other than all 0), where the squares of the series and the
+#' variances would under- or overflow: the model is equivariant in scale
+#' (\eqn{c y} has variances \eqn{c^2 \sigma^2}{c^2 sigma^2} and states
+#' \eqn{c a_t}{c a_t}), so rescale the series and scale the results back;
 #' with all its values equal when `var` is estimated (the likelihood
 #' then grows without bound as \eqn{\sigma^2_\varepsilon}{s2_eps} goes to 0),
 #' or for the trend with its values on a straight line (each innovation
@@ -1105,6 +1110,12 @@ jdgdsp <- function(
     .ckstop(fn, "`y` must have at least %d values that are not missing", need)
   }
   y[is.nan(y)] <- NA_real_
+  # squares of the series and its variances under- or overflow beyond this
+  m <- max(abs(y), na.rm = TRUE)
+  if (m > 0 && (m < 1e-60 || m > 1e60)) {
+    .ckstop(fn, paste("`y` must have its largest absolute value between",
+                      "1e-60 and 1e60: rescale it"))
+  }
   y
 }
 
