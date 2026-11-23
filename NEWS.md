@@ -227,6 +227,11 @@
   the last period less the first over `lag`; with consecutive periods the
   rate is unchanged. Periods that are not numbers have no span, and their
   values are still taken as consecutive, as the help says.
+* `gbtrj(model = "zip")` no longer stops at its starting values and
+  calls them converged: where the zero-inflated log-likelihood is not
+  concave the Newton step is taken on a shifted Hessian, so that it goes
+  uphill, and a fit that stops because no step could be taken has `conv`
+  0 and a warning.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),
