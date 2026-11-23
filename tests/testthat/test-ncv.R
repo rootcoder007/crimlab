@@ -360,7 +360,8 @@ test_that("BRR gives Taylor's variance of a total, and by hand", {
   p3$V2118[[2L]] <- 3
   expect_error(ncvrt(s$inc, p3, var = "brr"),
                paste("`var = \"brr\"` needs two first-stage units in every",
-                     "stratum: stratum 1 has 3"), fixed = TRUE)
+                     "stratum: stratum 1 has 3; `var = \"jkn\"` takes any",
+                     "number from two"), fixed = TRUE)
 })
 
 test_that("a stratum of one first-stage unit is refused", {
@@ -1127,4 +1128,96 @@ test_that("a year without design variables has its estimate alone", {
   d$per$V2118[d$per$YEARQ > 2022] <- NA
   expect_warning(ncvrt(d$inc, d$per), "interviews of 2016+2022",
                  fixed = TRUE)
+})
+
+# A design with strata of two and of three first-stage units, the same
+# units in two years.
+jkd <- function() {
+  i <- 1:30
+  one <- data.frame(
+    IDPER = sprintf("p%02d", i), IDHH = sprintf("h%02d", i),
+    WGTPERCY = 1000 + 37 * ((i * 7) %% 11), V2117 = rep(1:3, each = 10),
+    V2118 = c(1, 1, 1, 2, 2, 2, 3, 3, 3, 3, rep(1:2, each = 5),
+              1, 1, 2, 2, 2, 3, 3, 3, 3, 3),
+    sex = rep(c("m", "f", "f"), 10), area = rep(c("A", "B", "C", "A", "B"), 6)
+  )
+  per <- rbind(cbind(one, YEARQ = 2022.1), cbind(one, YEARQ = 2023.1))
+  v <- c(2, 5, 8, 11, 14, 17, 21, 26, 29, 33, 34, 40, 47, 52, 58)
+  inc <- data.frame(
+    IDPER = per$IDPER[v], IDHH = per$IDHH[v], YEARQ = per$YEARQ[v],
+    WGTVICCY = 2 * per$WGTPERCY[v] + 10 * seq_along(v), V4016 = 1, V4017 = 1,
+    V4018 = NA, V4019 = NA,
+    V4529 = c(17, 11, 5, 20, 1, 14, 17, 13, 12, 17, 5, 11, 20, 14, 1),
+    V4022 = 3, V4399 = c(1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 2)
+  )
+  list(per = per, inc = inc)
+}
+
+# The stratified delete-one jackknife by hand (Wolter 2007, chapter 4):
+# replicate (h, j) leaves unit j of stratum h out and gives the other
+# units of the stratum n_h / (n_h - 1); the variance of est(factors) is
+# sum_h (n_h - 1) / n_h sum_j (theta_hj - theta)^2.
+jknv <- function(est, st, ps) {
+  th <- est(rep(1, length(st)))
+  v <- 0
+  for (h in unique(st)) {
+    u <- unique(ps[st == h])
+    for (j in u) {
+      f <- ifelse(st == h, ifelse(ps == j, 0, length(u) / (length(u) - 1)), 1)
+      v <- v + (length(u) - 1) / length(u) * (est(f) - th)^2
+    }
+  }
+  v
+}
+
+test_that("var = \"jkn\" is the stratified jackknife, by hand and survey", {
+  d <- jkd()
+  q <- d$per[d$per$YEARQ < 2023, ]
+  w <- q$WGTPERCY
+  vw <- numeric(30)
+  vw[c(2, 5, 8, 11, 14, 17, 21, 26, 29)] <- d$inc$WGTVICCY[1:9]
+  # the constants: survey 4.5, as.svrepdesign(svydesign(ids = ~V2118,
+  # strata = ~V2117, weights = ~WGTPERCY, nest = TRUE), type = "JKn",
+  # mse = TRUE), svymean(), svytotal(), svyratio(), svyby() and
+  # svycontrast() on the person file with the victimisation weights
+  r <- ncvrt(d$inc, d$per, year = 2022, var = "jkn")
+  t <- ncvrt(d$inc, d$per, year = 2022)
+  expect_identical(r[c("rate", "nvic", "n", "df")],
+                   t[c("rate", "nvic", "n", "df")])
+  expect_equal(r$se, 117.413797423625, tolerance = 1e-13)
+  expect_equal(r$se, 1000 * sqrt(jknv(function(f) sum(f * vw) / sum(f * w),
+                                      q$V2117, q$V2118)), tolerance = 1e-13)
+  expect_equal(r$cv, 100 * r$se / r$rate, tolerance = 1e-14)
+  expect_equal(ncvrt(d$inc, d$per, year = 2022, var = "jkn", by = "sex")$se,
+               c(143.519846913263, 0), tolerance = 1e-13)
+  # a total: the jackknife is Taylor's variance
+  tt <- ncvrt(d$inc, d$per, year = 2022, var = "jkn", est = "total")
+  expect_equal(tt$se, 4804.70311257626, tolerance = 1e-13)
+  expect_equal(tt$se, ncvrt(d$inc, d$per, year = 2022, est = "total")$se,
+               tolerance = 1e-12)
+  expect_equal(ncvpc(d$inc, d$per, "V4399", year = 2022, var = "jkn")$se,
+               20.3692765988061, tolerance = 1e-13)
+  p <- ncvrt(d$inc, d$per, year = 2022, var = "jkn", est = "prev",
+             prev = "old")
+  expect_equal(c(p$se, p$sev), c(5.70219604115842, 2329.76243424088),
+               tolerance = 1e-13)
+  x <- ncvdf(d$inc, d$per, 2022, 2023, ygrp = c(2016, 2030), var = "jkn")
+  expect_equal(c(x$se, x$sea, x$seb),
+               c(145.551389158601, 117.413797423625, 106.338489424853),
+               tolerance = 1e-13)
+  expect_equal(x$z, abs(x$diff) / x$se, tolerance = 1e-15)
+  expect_identical(x$diff, ncvdf(d$inc, d$per, 2022, 2023,
+                                 ygrp = c(2016, 2030))$diff)
+  s <- ncvst(d$inc, d$per, "area", pool = 2022, var = "jkn", test = TRUE)
+  expect_equal(s$est$se, c(411.709458396675, 284.712463592084,
+                           299.021523768946), tolerance = 1e-13)
+  expect_equal(s$cmp$se[[1L]], 631.377287248452, tolerance = 1e-13)
+  expect_equal(s$cmp$t, s$cmp$diff / s$cmp$se, tolerance = 1e-15)
+  expect_equal(s$cmp$p, 2 * pt(-abs(s$cmp$t), 5), tolerance = 1e-15)
+  # balanced repeated replication cannot take three units, and says so
+  expect_error(ncvrt(d$inc, d$per, year = 2022, var = "brr"),
+               "stratum 1 has 3; `var = \"jkn\"` takes any number from two",
+               fixed = TRUE)
+  expect_error(ncvdf(d$inc, d$per, 2022, 2023, var = "brr"),
+               "`var` must be one of")
 })
