@@ -609,6 +609,7 @@ bad("jmono", judge = c("a", "b"), d = c(0, 1), w = c(0, 0))
 set.seed(34)
 md <- data.frame(id = sample(1:15, 30, TRUE), yr = sample(2021:2022, 30, TRUE), days = rgeom(30, 0.08) + 1)
 ok("mndla", days = md$days, id = md$id, by = md$yr)
+ok("mndla", days = c(10, 10), id = c(1, 1), excl = c(TRUE, TRUE))
 ok("mndla", days = c(5, 20, 30), hours = c(1, 1.5, 3), miss = c(100, 100, 40))
 ok("mndla", days = c(3, 8, 20, 25), alert = data.frame(a = c(TRUE, FALSE, TRUE, TRUE), b = c("yes", "no", "no", "yes")), amin = 1,
    elig = c(1, 1, 0, 1), thr = 10, level = 0.9)

@@ -12,7 +12,8 @@
 #' * `people`: the share of people with at least one qualifying
 #'   placement;
 #' * `cumul`: the share of people whose days in segregation add up to more
-#'   than `thr`.
+#'   than `thr`, counting the stays that may qualify: not those `excl`
+#'   marks (contact meeting the rules), nor those `elig` leaves out.
 #'
 #' With only the length of each stay, a stay qualifies when it is longer
 #' than `thr` days, and with `alert`, also when it carries at least `amin`
