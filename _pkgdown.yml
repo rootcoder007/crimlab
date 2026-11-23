@@ -249,6 +249,15 @@ reference:
       - tripod
       - flgcmp
       - prxaud
+      - gelbd
+      - mdpath
+      - cfair
+      - ldasrc
+      - rcours
+      - roemer
+      - fdrep
+      - ladder
+      - fbloop
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of

@@ -11,14 +11,14 @@ from pathlib import Path
 import pytest
 
 import crimlab
-from crimlab import _j, _evt, _fra, _frb, _jdg2, _lrn, _mdl, _plc, _pq, _rsk, _svyr
+from crimlab import _j, _evt, _fml, _fra, _frb, _jdg2, _lrn, _mdl, _plc, _pq, _rsk, _svyr
 
 # the modules of the functions that reach the kernels through clab_jrun()
-MODS = (_j, _evt, _fra, _frb, _jdg2, _lrn, _mdl, _plc, _pq, _rsk, _svyr)
+MODS = (_j, _evt, _fml, _fra, _frb, _jdg2, _lrn, _mdl, _plc, _pq, _rsk, _svyr)
 # the functions of those modules that Python computes itself
 NATIVE = {"optbs"}
 # the functions of those modules on the bridge
-NJ = 609
+NJ = 618
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
