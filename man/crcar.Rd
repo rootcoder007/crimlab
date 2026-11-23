@@ -55,10 +55,10 @@ Per person, over the periods observed (a period with \code{y} missing is
 not observed): \code{onset} and \code{lastoff}, the periods of the first and the
 last offence; \code{career = lastoff - onset}; \code{active}, the periods with an
 offence; \code{total}, the offences; \code{lambda = total / active}, offences per
-period with an offence; \code{gap}, the longest time between two successive periods
-with offences; \code{chronic}, \code{total} at least \code{chr} (5 by default: the
-"chronic" offenders of Wolfgang, Figlio and Sellin 1972 had five or
-more police contacts). \code{status} follows a stated rule: \code{"never"}
+period with an offence; \code{gap}, the longest time between two successive
+periods with offences; \code{chronic}, \code{total} at least \code{chr} (5 by
+default: the "chronic" offenders of Wolfgang, Figlio and Sellin 1972
+had five or more police contacts). \code{status} follows a stated rule: \code{"never"}
 without an offence; \code{"desisted"} when the last \code{k} periods observed
 (3 by default) hold no offence; \code{"active"} otherwise. In symbols, with
 \eqn{y_{it}}{y_it} the offences of person \eqn{i} in observed period
