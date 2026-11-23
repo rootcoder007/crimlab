@@ -237,9 +237,11 @@ reference:
       - ruleinset
   - title: Counts, rates and tables
     desc: Rate ratios from count regression with exposure and clusters;
-      rates and proportions by group with exact and approximate intervals;
-      direct and indirect standardisation; cross-tabulation with tests
-      and measures of association.
+      negative binomial regression on covariates; rates and proportions by
+      group with exact and approximate intervals; small-count intervals
+      for proportions, counts and rates; direct and indirect
+      standardisation; cross-tabulation with tests and measures of
+      association.
     contents:
       - cntreg
       - grprr
@@ -280,8 +282,11 @@ reference:
       - yoypx
       - tabrpt
   - title: Courts and sentencing
-    desc: The judge-leniency instrument and its monotonicity, and sentences
-      against a mandatory minimum.
+    desc: The judge-leniency instrument and its monotonicity, the
+      dispersion of decisions across judges, sentences against a mandatory
+      minimum, and ordered outcomes (cumulative and adjacent-category
+      logits, Bayesian or by maximum likelihood, with predicted
+      probabilities).
     contents:
       - jdgiv
       - jmono
@@ -295,8 +300,11 @@ reference:
       - bayord
   - title: Life course and the justice pipeline
     desc: Age-crime curves of a mixture of types, the cumulative risk of a first
-      event by age, and lagged rates between stages; group-based
-      trajectory models (zero-inflated Poisson and multivariate normal).
+      event by age, and lagged rates between stages; wide panels to
+      person-period form, criminal careers, and group-based trajectory
+      models (Poisson, zero-inflated Poisson, logit and censored normal by
+      `gbtrj()`; zero-inflated Poisson and multivariate normal by `zgll()`
+      and `mvtll()`).
     contents:
       - agemix
       - cumrsk
@@ -346,8 +354,10 @@ reference:
   - title: Causal estimates
     desc: Double machine learning by cross-fitting, with the learners above;
       augmented inverse probability weighting and targeted maximum
-      likelihood from the same nuisances; Rosenbaum bounds on the
-      sensitivity of a matched comparison.
+      likelihood from the same nuisances; weighting, augmented weighting
+      and matching from given propensity scores; sensitivity to outcomes
+      missing not at random; Rosenbaum bounds on the sensitivity of a
+      matched comparison.
     contents:
       - dmlx
       - ulcate
@@ -397,7 +407,9 @@ reference:
       - trccmpl
       - trcprog
   - title: Experiments
-    desc: Randomisation lists, permutation tests within blocks, power by
+    desc: Randomisation tests and their intervals, Latin squares,
+      two-level factorials, blinding indices, covariate adjustment of a
+      trial, randomisation lists, permutation tests within blocks, power by
       formula and by simulation, falsification with negative-control
       outcomes, the recovery of planted effects and the specification
       curve.
@@ -430,7 +442,8 @@ reference:
   - title: Time, contagion and operations
     desc: Self-exciting processes, trends and change points in series,
       recurrence, hot-spot dynamics and patrol queues; aoristic weights of
-      events known only within an interval.
+      events known only within an interval; the Kalman filter and smoother
+      of a local level or trend, and spline regression.
     contents:
       - hwkfit
       - hwkres
@@ -464,8 +477,11 @@ reference:
   - title: Surveys
     desc: Design-based means, totals, proportions, ratios and variances by
       domain from stratified, clustered and weighted samples; intervals
-      for a proportion that hold near 0 and 1; and the release quality of
-      an estimate.
+      for a proportion that hold near 0 and 1; the release quality of an
+      estimate; sample allocation and drawing (stratified, clustered); and
+      the National Crime Victimization Survey (files joined, rates,
+      totals, prevalence and incidents, percentages, tests of differences,
+      generalised variance functions and plots).
     contents:
       - svymx
       - svypci
@@ -701,7 +717,9 @@ reference:
     desc: A blood alcohol concentration from what was drunk (Widmark, with
       the body-water factors the Canadian surveys use), standard drinks by
       country, heavy drinking and the low-risk guideline, and the scores of
-      the AUDIT, the DAST-10, the CUDIT-R and the ASSIST.
+      the AUDIT, the DAST-10, the CUDIT-R and the ASSIST; plasma
+      concentrations by the one-compartment model and the doses of
+      published studies.
     contents:
       - ebac
       - stddrk
@@ -839,7 +857,8 @@ reference:
       and data straight from its publisher, police services, statistical
       agencies and open data portals in Canada, the United States, the
       United Kingdom, Europe and Australia, found where the portal says it
-      is now.
+      is now; the FBI's Crime Data Explorer (interface and bulk files) and
+      the joins of NIBRS segments.
     contents:
       - odtab
       - indtabs
