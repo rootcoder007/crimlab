@@ -198,6 +198,9 @@
 * `jdgdsp()` warns when its test has 0 degrees of freedom (decision
   makers nested in strata, or a decision constant within each stratum),
   where it returned `q`, `df` and `p` as `NA` and 0 without a word.
+* Fixed: `rndnum()` gave three base-R warnings on amounts too large for
+  their last digits to be held; amounts of 2^53 / 10^dp or more are now
+  refused in words, in R and on the command line.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

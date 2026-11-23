@@ -3177,6 +3177,7 @@ ok("rndnum", x = c(round(exp(seq(log(100), log(50000), length.out = 400)), 2), s
 bad("rndnum", x = 1, dp = 7)
 bad("rndnum", x = 1, mult = 2.5)
 bad("rndnum", x = 1, lim = 0)
+bad("rndnum", x = c(1e15, 2e15, 1e300))
 ok("ssdup", data = data.frame(inv = c("A1", "A1", "A2", "B7", "B7", "C3", "B7"), amt = c(500, 500, 120, 980, 980, 75, 980), vendor = c("v1", "v1", "v1", "v2", "v3", "v2", "v2")), same = c("inv", "amt"), diff = "vendor")
 ok("ssdup", data = data.frame(a = c(10, 10, NA, NA, 3), b = c("x", "y", "z", "z", "x")), same = "a", diff = "b")
 ok("ssdup", data = data.frame(a = 1:3, b = 1:3), same = "a", diff = "b")

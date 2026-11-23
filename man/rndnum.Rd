@@ -74,7 +74,8 @@ too few bins).
 Errors: \code{x} not numeric; \code{by} not \code{NULL} or of the length of \code{x}; no
 positive amount; \code{dp} not a whole number from 0 to 6; \code{mult} not
 positive whole numbers; \code{lim} not \code{NULL} or one positive number; \code{w}
-not \code{NULL} or one positive number.
+not \code{NULL} or one positive number; an amount of \eqn{2^{53} / 10^{dp}}{2^53 /
+10^dp} or more, whose last digits a double does not hold.
 }
 \examples{
 set.seed(2)
