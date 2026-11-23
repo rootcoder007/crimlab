@@ -37,8 +37,9 @@
 #' `V4017` is 1 or 8, `V4018` 2 or 8, or `V4019` 1 or 8 (Shook-Sa,
 #' Couzens and Berzofsky 2015, appendix A; Lauritsen et al. 2012). With
 #' the concatenated file of ICPSR 38604, `wser` equals its `SERIES_WEIGHT`;
-#' its `SERIES_IWEIGHT`, when present, is kept as `winc`. `year` is the
-#' collection year, the year of `YEARQ`.
+#' its `SERIES_IWEIGHT`, when present, is kept as `winc`. For
+#' `unit = "person"` and `"household"`, `year` is the collection year,
+#' the year of `YEARQ`; the incident unit has no `year` column.
 #'
 #' Coded variables may be numbers or the labelled text of the ICPSR
 #' exports (`"(1) 1-5 incidents (not a \"series\")"`): the number in
