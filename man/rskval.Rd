@@ -19,6 +19,7 @@ rskval(
   at = NULL,
   cens = c("ipcw", "drop"),
   prob = NULL,
+  alt = NULL,
   level = 0.95
 )
 }
@@ -60,6 +61,11 @@ value lies in 0 to 1), or \code{TRUE} or \code{FALSE} to say whether it is
 one. The Brier score and the calibration measures are computed for
 probabilities only.}
 
+\item{alt}{\code{NULL} or another measure of the same cases (a count or
+any number, such as later contacts, days in custody, a need):
+finite numbers, one per case. Its mean is given by bin of the score
+and group (\code{alt}, \code{altdif}): the label-choice audit below.}
+
 \item{level}{The confidence level of the intervals: one number
 strictly between 0 and 1.}
 }
@@ -82,7 +88,12 @@ area less the second, \code{se}, \code{z}, \code{p}); \code{pair}, \code{NULL} w
 and \code{npv} each followed by its interval, as \code{senslo}, \code{senshi}, and
 \code{cerr}); \code{band}, \code{NULL} without \code{cuts}, otherwise one row per group
 and band (\code{grp}, \code{band}, \code{n}, \code{events}, \code{pred}, \code{obs}, \code{lo}, \code{hi});
-and \code{n}, \code{prob}, \code{bins}, \code{cost}, \code{at}, \code{cens} (both \code{NULL} without
+\code{alt}, \code{NULL} without \code{alt}, otherwise one row per group and bin
+of \code{tab} for all cases (\code{grp}, \code{bin}, \code{n}, \code{mean}, \code{se}, \code{lo},
+\code{hi}); \code{altdif}, \code{NULL} without \code{alt} or \code{grp}, otherwise one row
+per pair of groups and bin (\code{bin}, \code{g1}, \code{g2}, \code{dif}, the first
+mean less the second, \code{se}, \code{z}, \code{p}); and \code{n}, \code{prob}, \code{bins},
+\code{cost}, \code{at}, \code{cens} (both \code{NULL} without
 a horizon) and \code{level}. A measure that cannot be computed in a
 group is \code{NA}.
 }
@@ -328,6 +339,45 @@ of calibration within released cases only and takes the cases as
 allotted to decision-makers as good as at random.
 }
 
+\section{Label choice}{
+
+A score is validated against the outcome it was built to predict,
+and that outcome is a choice of label: a recorded rearrest stands for
+offending, a cost of care for a need. Where the label is recorded
+more often for one group than the target is (more patrols, more
+contact), a score can be calibrated for the label in every group and
+not for the target (Obermeyer et al. 2019; Barocas, Hardt and
+Narayanan 2023, ch. 2). Two checks follow. (1) Validate the same
+score against each candidate label in turn, \code{rskval(p, y = rearrest, grp = g)} and \code{rskval(p, y = reconviction, grp = g)}, and compare
+\code{cal} (\code{oe}, \code{citl}) and \code{tab} by group: calibration that holds by
+group for one label and not for the other says the groups differ in
+how the two labels relate. (2) Give a measure that is not 0/1 as
+\code{alt}. With the bins \eqn{b} of the score for all cases (those of
+\code{tab} for group \code{"all"}) and \eqn{a_i} the measure, \code{alt} gives for
+all cases and for each group \eqn{g} in each bin the count
+\eqn{n_{gb} = \sum_{i \in g, b} w_i}{n_gb = sum_(i in g, b) w_i},
+the mean and its standard error
+\deqn{\bar a_{gb} = \frac{1}{n_{gb}} \sum_{i \in g, b} w_i a_i,
+  \qquad \mathrm{se}_{gb} = \Big(\frac{\sum_{i \in g, b} w_i (a_i -
+  \bar a_{gb})^2}{(n_{gb} - 1)\, n_{gb}}\Big)^{1/2}}{abar_gb =
+  sum_(i in g, b) w_i a_i / n_gb, se_gb = sqrt(sum_(i in g, b) w_i
+  (a_i - abar_gb)^2 / ((n_gb - 1) n_gb))}
+(the mean \code{NA} in an empty cell, the standard error \code{NA} unless
+\eqn{n_{gb} > 1}{n_gb > 1}) and the normal interval \eqn{\bar a_{gb}
+\pm z\, \mathrm{se}_{gb}}{abar_gb +/- z se_gb}. \code{altdif} gives
+\eqn{\bar a_{gb} - \bar a_{hb}}{abar_gb - abar_hb} for each pair of
+groups in each bin, with standard error \eqn{(\mathrm{se}_{gb}^2 +
+\mathrm{se}_{hb}^2)^{1/2}}{sqrt(se_gb^2 + se_hb^2)} and a two-sided
+normal test (independent groups; one test per bin, no correction for
+their number). A higher mean of the other measure in one group at the
+same score is the pattern Obermeyer et al. found: at equal risk
+scores one group was sicker. The comparison holds the score fixed,
+not the cases: it does not say why the measures differ, and a measure
+recorded with the same bias as the label repeats it. With weights
+from a horizon (\code{cens = "ipcw"}) the standard errors are \code{NA} as
+above.
+}
+
 \section{Assumptions and limits}{
 
 The cases are independent; \code{w} are counts, not sampling weights, and
@@ -381,6 +431,17 @@ tt <- rexp(n, 0.002 * exp(lp))
 cc <- runif(n, 100, 900)
 rskval(1 - exp(-0.002 * 365 * exp(lp)), time = pmin(tt, cc),
        event = tt <= cc, at = 365)$cal[c("oe", "slope")]
+# label choice: the same score against rearrest and against
+# reconviction, and a count of later contacts by score bin and group
+grp <- sample(c("a", "b"), n, TRUE)
+off <- rbinom(n, 1, plogis(lp))
+rearr <- pmax(off, rbinom(n, 1, ifelse(grp == "b", 0.25, 0.05)))
+conv <- off * rbinom(n, 1, 0.8)
+cont <- rpois(n, exp(0.5 + lp + 0.6 * (grp == "b")))
+ph <- plogis(lp)
+rskval(ph, rearr, grp = grp)$cal[c("grp", "oe", "citl")]
+rskval(ph, conv, grp = grp)$cal[c("grp", "oe", "citl")]
+rskval(ph, off, grp = grp, bins = 4, alt = cont)$altdif
 # calibration by leniency group: the strict judges also see `u`
 m <- 3000
 len <- sample(c("lenient", "middle", "strict"), m, TRUE)
@@ -433,6 +494,15 @@ fiducial limits illustrated in the case of the binomial.
 Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999).
 Assessment and comparison of prognostic classification schemes for
 survival data. \emph{Statistics in Medicine}, 18(17-18), 2529-2545.
+
+Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019).
+Dissecting racial bias in an algorithm used to manage the health of
+populations. \emph{Science}, 366(6464), 447-453.
+\doi{10.1126/science.aax2342}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and
+Machine Learning: Limitations and Opportunities}. MIT Press,
+Cambridge, MA.
 
 Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating
 prediction rules for t-year survivors with censored regression

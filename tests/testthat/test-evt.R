@@ -1661,3 +1661,47 @@ test_that("rskval: separation leaves the calibration line NA", {
   expect_equal(r$citl, unname(coef(f)), tolerance = 1e-8)
   expect_equal(r$citl, 0.109144464957391, tolerance = 1e-9)
 })
+
+test_that("rskval: alt, the other measure by bin and group, by hand", {
+  s <- c(0.1, 0.2, 0.2, 0.4, 0.5, 0.5, 0.7, 0.8, 0.9, 0.9)
+  y <- c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1)
+  g <- c("a", "b", "a", "b", "a", "b", "a", "b", "a", "b")
+  a <- c(2, 5, 1, 4, 3, 7, 2, 6, 4, 8)
+  w <- c(1, 2, 1, 1, 3, 1, 1, 2, 1, 1)
+  r <- rskval(s, y, grp = g, bins = 3, alt = a, w = w)
+  # the bins are those of tab for all cases: 4, 5 and 5 cases
+  b <- c(1, 1, 1, 2, 2, 2, 3, 3, 3, 3)
+  expect_equal(r$tab$n[r$tab$grp == "all"], c(4, 5, 5))
+  for (k in c("all", "a", "b")) {
+    for (j in 1:3) {
+      i <- b == j & (k == "all" | g == k)
+      n <- sum(w[i])
+      m <- sum(w[i] * a[i]) / n
+      se <- sqrt(sum(w[i] * (a[i] - m)^2) / ((n - 1) * n))
+      o <- r$alt[r$alt$grp == k & r$alt$bin == j, ]
+      expect_equal(c(o$n, o$mean, o$se, o$lo, o$hi),
+                   c(n, m, se, m - qnorm(0.975) * se, m + qnorm(0.975) * se))
+    }
+  }
+  # bin 1: a holds 0.1 (2) and 0.2 (1); b holds 0.2 twice (5)
+  expect_equal(r$alt$mean[r$alt$grp == "a"][1], 1.5)
+  expect_equal(r$alt$mean[r$alt$grp == "b"][1], 5)
+  d <- r$altdif
+  ma <- r$alt[r$alt$grp == "a", ]
+  mb <- r$alt[r$alt$grp == "b", ]
+  expect_equal(d$dif, ma$mean - mb$mean)
+  expect_equal(d$se, sqrt(ma$se^2 + mb$se^2))
+  expect_equal(d$p, 2 * pnorm(-abs(d$dif / d$se)))
+  expect_equal(c(d$g1[1], d$g2[1]), c("a", "b"))
+  # rows with counts are the rows repeated
+  i <- rep(seq_along(s), w)
+  e <- rskval(s[i], y[i], grp = g[i], bins = 3, alt = a[i])
+  expect_equal(e$alt, r$alt)
+  # without groups no altdif; a horizon with weights blanks the errors
+  expect_null(rskval(s, y, alt = a)$altdif)
+  h <- rskval(s, time = c(1, 9, 2, 3, 8, 9, 1, 2, 7, 9),
+              event = c(1, 0, 1, 0, 1, 0, 1, 1, 0, 1), at = 5, alt = a)
+  expect_true(all(is.na(h$alt$se)) && all(!is.na(h$alt$mean)))
+  expect_error(rskval(s, y, alt = a[-1]), "`alt` must have one value per row")
+  expect_error(rskval(s, y, alt = c(NA, a[-1])), "`alt` must be finite")
+})
