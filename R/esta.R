@@ -900,8 +900,15 @@ nbreg <- function(
 #' Numbers or NA, at least one, none infinite.
 #' @noRd
 .esnv <- function(v, what, fn) {
-  if (!is.numeric(v) || !length(v)) {
+  # NA alone is logical: a missing number all the same
+  if (is.logical(v) && length(v) && all(is.na(v))) {
+    v <- as.numeric(v)
+  }
+  if (!is.numeric(v)) {
     .ckstop(fn, "`%s` must be numeric", what)
+  }
+  if (!length(v)) {
+    .ckstop(fn, "`%s` must have at least one value", what)
   }
   v <- as.numeric(v)
   if (any(is.infinite(v))) {

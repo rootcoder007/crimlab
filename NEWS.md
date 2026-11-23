@@ -255,6 +255,10 @@
   half-lives are close but not equal: with `thalf` 1e-14 above `tabs`
   the concentration was 0.36 percent off and the peak time 1.3 percent.
   The difference of the two exponentials is now taken by `expm1()`.
+* `smlci(NA, n)` gives a missing interval, as the help says `NA` is
+  allowed, where it refused the logical `NA` as not numeric; on the
+  command line `x` given as null is that `NA`. An empty `x`, `n` or
+  `expo` is refused as having no value.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

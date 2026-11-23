@@ -1704,7 +1704,7 @@ const Ent ents[] = {
     {"svyqual", "cv n d? cvlo? cvhi? nmin? dmin?", vr::svyqual},
     {"altz", "wc re ebit eq ta tl sales? model?", vr::altz},
     {"benm", "rec sales cogs ca ppe ta dep sga debt ni cfo cut?", vr::benm},
-    {"smlci", "x n? expo? method? level? per?", vr::smlci},
+    {"smlci", "x? n? expo? method? level? per?", vr::smlci},
     {"mnarsn", "y d? delta? arm? lim? null? level?", vr::mnarsn},
     {"hjkipw", "y d ps? w? tgt? trim? level?", vr::hjkipw},
     {"aipwx", "y d ps? m1? m0? x? fam? trim? level?", vr::aipwx},
