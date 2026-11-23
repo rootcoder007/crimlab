@@ -144,8 +144,8 @@ wdlng <- function(
 #' Criminal careers from a person-period table
 #'
 #' The criminal career paradigm splits the volume of crime into who takes
-#' part (participation), how often those who take part offend while they
-#' are active (frequency, `lambda`), when they start (onset), how long
+#' part (participation), how often those who take part offend
+#' (frequency), when they start (onset), how long
 #' they go on (career length) and when they stop (desistance), and asks
 #' how the offences are spread over people (Blumstein, Cohen, Roth and
 #' Visher 1986; Piquero, Farrington and Blumstein 2003). `crcar()`
@@ -157,12 +157,24 @@ wdlng <- function(
 #' not observed): `onset` and `lastoff`, the periods of the first and the
 #' last offence; `career = lastoff - onset`; `active`, the periods with an
 #' offence; `total`, the offences; `lambda = total / active`, offences per
-#' active period; `gap`, the longest time between two successive periods
+#' period with an offence; `gap`, the longest time between two successive periods
 #' with offences; `chronic`, `total` at least `chr` (5 by default: the
 #' "chronic" offenders of Wolfgang, Figlio and Sellin 1972 had five or
 #' more police contacts). `status` follows a stated rule: `"never"`
 #' without an offence; `"desisted"` when the last `k` periods observed
-#' (3 by default) hold no offence; `"active"` otherwise.
+#' (3 by default) hold no offence; `"active"` otherwise. In symbols, with
+#' \eqn{y_{it}}{y_it} the offences of person \eqn{i} in observed period
+#' \eqn{t} and \eqn{a_i}{a_i} the number of observed periods with
+#' \eqn{y_{it} > 0}{y_it > 0}:
+#' \deqn{\mathrm{total}_i = \sum_t y_{it}, \quad \mathrm{lambda}_i =
+#'   \frac{\mathrm{total}_i}{a_i}, \quad \mathrm{career}_i =
+#'   \mathrm{lastoff}_i - \mathrm{onset}_i.}{total = sum_t y_it, lambda =
+#'   total / a, career = lastoff - onset.}
+#' `lambda` is thus offences per period with an offence, not per period
+#' of the career: it leaves out the periods between onset and the last
+#' offence that hold none. The individual frequency of Blumstein et al.
+#' (1986) is a rate per unit of time active in the career, which counts
+#' those periods too; compare the two only with that difference in mind.
 #'
 #' Desistance here is a statement about the periods observed and nothing
 #' more: the data end at `last`, and a person seen to the age of 25 who
@@ -176,7 +188,14 @@ wdlng <- function(
 #' share of those observed in the period who have offended in it or in an
 #' earlier observed period), `lambda`, offences per offender in the
 #' period, and `rate = prev * lambda`, offences per person, which by age
-#' is the aggregate age-crime curve (Farrington 1986). `top` is the share
+#' is the aggregate age-crime curve (Farrington 1986). With \eqn{n_t}
+#' persons observed in period \eqn{t} and \eqn{o_t} of them offending,
+#' \deqn{\mathrm{prev}_t = \frac{o_t}{n_t}, \quad \mathrm{lambda}_t =
+#'   \frac{\sum_i y_{it}}{o_t}, \quad \mathrm{rate}_t = \mathrm{prev}_t\,
+#'   \mathrm{lambda}_t = \frac{\sum_i y_{it}}{n_t},}{prev = o / n, lambda =
+#'   sum y / o, rate = prev lambda = sum y / n,}
+#' the split of the aggregate rate into participation and frequency of
+#' Blumstein et al. (1986). `top` is the share
 #' of all offences due to the top fractions of people, with the Gini
 #' coefficient, by [cconc()].
 #'
@@ -205,9 +224,10 @@ wdlng <- function(
 #'   per period (`time`, `n`, `off`, `prev`, `cum`, `lambda`, `rate`);
 #'   `top` (`frac`, `units`, `share`, as [cconc()] gives it; `NULL`
 #'   without offences); `stat`, a named vector: `persons` (with a period
-#'   observed), `offenders`, `prev`, `lambda` (offences per active period,
-#'   all people), `mean` (offences per offender), `chronic` (persons),
-#'   `chrshare` (their share of the offences) and `gini`; and `k`.
+#'   observed), `offenders`, `prev`, `lambda` (offences per period with
+#'   an offence, all people), `mean` (offences per offender), `chronic`
+#'   (persons), `chrshare` (their share of the offences) and `gini`; and
+#'   `k`.
 #' @references
 #'   Blumstein, A., Cohen, J., Roth, J. A. and Visher, C. A. (eds.)
 #'   (1986). *Criminal Careers and "Career Criminals"*.
