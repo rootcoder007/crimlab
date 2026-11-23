@@ -233,7 +233,8 @@ void trans(tk &t) {
   const double pw[3] = {0.5, 0.25, 0.25};
   tk_veq(t, "trnmat.pi", pi, pw, 3, 1e-15);
   tk_eq(t, "trnmat.stay", st[1], 0.25, 0);
-  tk_eq(t, "trnmat.theil", st[2], 0, 1e-15);
+  // three moves on three of the six ordered pairs: log(6 / 3)
+  tk_eq(t, "trnmat.theil", st[2], 0.69314718055994531, 1e-15);
   // a state never left; two closed classes; no moves
   const int f1[1] = {0}, t1[1] = {1}, f2[2] = {0, 1};
   clab_trnmat(f1, t1, 1, 2, c, p, pi, st, wk);
