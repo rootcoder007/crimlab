@@ -102,7 +102,7 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
   ls <- unique(lc)
   rows <- lapply(seq_along(ls), function(j) {
     i <- lc == ls[j]
-    .hwone(a1[i], a2[i], nsim, seed + j - 1)
+    .hwex1(a1[i], a2[i], nsim, seed + j - 1)
   })
   out <- data.frame(locus = ls, do.call(rbind, rows))
   out[["mthd"]] <- c("mono", "exact", "perm")[out[["mthd"]]]
@@ -120,7 +120,7 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
 
 #' One marker: n, alleles, heterozygotes, expected, p, se, method code.
 #' @noRd
-.hwone <- function(a1, a2, nsim, seed) {
+.hwex1 <- function(a1, a2, nsim, seed) {
   al <- sort(unique(c(a1, a2)))
   x <- match(a1, al)
   y <- match(a2, al)
