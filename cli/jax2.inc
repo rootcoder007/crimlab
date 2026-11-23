@@ -312,9 +312,8 @@ inline Val awald(Ctx &c, const std::vector<double> &b, const std::vector<double>
   const int rk = qrank(mq, q, q, 1e-7, piv);
   Frame f;
   if (rk < q) {
-    // .axwald() warns without a function name
-    c.warn.push_back("the joint test of " + std::to_string(q) + " restrictions is not computed: the covariance has rank " +
-                     std::to_string(rk) + " (too few clusters for it).");
+    wrn(c, "the joint test of " + std::to_string(q) + " restrictions is not computed: the covariance has rank " +
+           std::to_string(rk) + " (too few clusters for it).");
     f.num("stat", {NA});
     f.num("df", {static_cast<double>(q)});
     f.num("p", {NA});
