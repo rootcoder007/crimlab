@@ -317,3 +317,17 @@ test_that("a table of no rows has no summary, and no summary in JSON", {
   expect_error(yoysmry(y), "^yoysmry: `x` has no rows")
   expect_type(yoyjs(y), "character")
 })
+
+test_that("yoyjs() summarises with the lag it is given", {
+  t2 <- yoypx(c(100, 121, 146.41), c(2019, 2021, 2023), lag = 2,
+              units = "continuous")
+  j1 <- yoyjs(t2, pretty = FALSE)
+  j2 <- yoyjs(t2, pretty = FALSE, lag = 2)
+  # the default is unchanged; with lag 2 the summary is yoysmry(t2, 2):
+  # 10 percent a year over 2019-2023, 21 percent a step of two years
+  expect_identical(j1, yoyjs(t2, pretty = FALSE, lag = 1))
+  expect_true(grepl('"cagrpct":10', j1, fixed = TRUE))
+  expect_true(grepl('"cagrpct":21', j2, fixed = TRUE))
+  expect_error(yoyjs(t2, lag = 0),
+               "yoyjs: `lag` must be one positive number.", fixed = TRUE)
+})

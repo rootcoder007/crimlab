@@ -2093,7 +2093,7 @@ const Ent ents[] = {
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
-    {"yoyjs", "x file? digits? pretty? meta?", yoyjs},
+    {"yoyjs", "x file? digits? pretty? meta? lag?", yoyjs},
     {"yoytsv", "x file? digits? na? meta? comment?", yoytsv},
     {"yoycsv", "x file? digits? na? meta? comment?", yoycsv},
     {"yoysmry", "x lag?", yoysmry},

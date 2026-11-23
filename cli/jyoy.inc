@@ -347,13 +347,15 @@ bool yoyjs(Ctx &c, Val &out) {
     ypctround(t, d);
   }
   CK(ymeta(c, m));
+  double lag = 1;
+  CK(ylag(c, lag));
   const bool chg = t.get("prd") && t.get("value") && t.get("prev") && t.get("change") &&
                    (t.get("pctchg") || t.get("ppchg"));
   std::vector<std::pair<std::string, std::string>> kv;
   if (!m.empty()) kv.emplace_back("meta", yjs1s(m));
   if (chg) {
     Yt s;
-    CK(ysmry(c, t, 1, s));
+    CK(ysmry(c, t, lag, s));
     kv.emplace_back("summary", yjsrows(s, pretty, 2));
   }
   kv.emplace_back("rows", yjsrows(t, pretty, 2));

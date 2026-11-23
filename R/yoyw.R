@@ -213,6 +213,8 @@ print.yoysmry <- function(x, ...) {
 #' @param comment The comment mark of the `meta` line.
 #' @param pretty `TRUE` indents the JSON.
 #' @param align `TRUE` pads the Markdown columns to a common width.
+#' @param lag `yoyjs()`: the periods per step of the table, for its summary
+#'   ([yoysmry()]), as [yoyhtml()] takes it.
 #' @return The text when `file` is `NULL`, otherwise the path written,
 #'   invisibly.
 #' @seealso [yoywr()], [yoyhtml()].
@@ -244,15 +246,19 @@ yoytsv <- function(x, file = NULL, digits = NULL, na = "", meta = NULL,
 
 #' @rdname yoycsv
 #' @export
-yoyjs <- function(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL) {
+yoyjs <- function(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL,
+                  lag = 1) {
   file <- .cksfx(.yfile(file, "yoyjs"), "json")
   pretty <- .yflag(pretty, "pretty", "yoyjs")
   d <- .yexp(x, digits, "yoyjs")
   m <- .ymeta(meta, "yoyjs")
+  .ylag(lag, "yoyjs")
   ok <- all(c("prd", "value", "prev", "change") %in% names(d)) &&
     any(c("pctchg", "ppchg") %in% names(d))
   # a table of no rows has no summary (yoysmry() refuses it)
-  sm <- if (ok && length(d[["prd"]])) as.data.frame(unclass(yoysmry(d)))
+  sm <- if (ok && length(d[["prd"]])) {
+    as.data.frame(unclass(yoysmry(d, lag)))
+  }
   ind <- if (pretty) 2L else NULL
   parts <- c(
     if (length(m)) c("meta", .yjs1(m)),
