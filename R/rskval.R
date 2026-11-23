@@ -112,8 +112,9 @@
 #' with \eqn{b} fixed at 1 (an offset). `oe` is \eqn{\sum_i w_i y_i /
 #' \sum_i w_i p_i}{sum_i w_i y_i / sum_i w_i p_i}, observed over
 #' expected. The three regressions are `NA` when a score is exactly 0
-#' or 1 or the likelihood has no finite maximum (separation). On the
-#' bins,
+#' or 1 or the likelihood has no finite maximum (separation: taken as a
+#' coefficient past 30 in absolute value, or an information matrix that
+#' is not positive definite). On the bins,
 #' \deqn{\mathrm{ece} = \frac1N \sum_b n_b |\bar o_b - \bar p_b|, \qquad
 #'   \mathrm{mce} = \max_b |\bar o_b - \bar p_b|, \qquad \mathrm{hl} =
 #'   \sum_b \frac{(O_b - E_b)^2}{E_b (1 - E_b / n_b)},}{ece = sum_b n_b
@@ -833,7 +834,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     }
     st <- drop(v %*% crossprod(X, w * (y - p)))
     b <- b + st
-    if (!all(is.finite(b)) || max(abs(b)) > 1e6) {
+    if (!all(is.finite(b)) || max(abs(b)) > 30) {
       return(NULL)
     }
     if (max(abs(st)) < 1e-10) {

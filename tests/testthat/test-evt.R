@@ -1649,3 +1649,15 @@ test_that("dynprb: the quadrature rule of the help page", {
   a <- list(y = y, Z = cbind(eta), p = rep(1L, 4), n = 1L)
   expect_equal(ev$.dpll(a, c(1, sg), gh)$ll, log(ex), tolerance = 1e-9)
 })
+
+test_that("rskval: separation leaves the calibration line NA", {
+  p <- c(0.1, 0.2, 0.7, 0.3, 0.6)
+  y <- c(0, 0, 1, 0, 1)
+  r <- rskval(p, y)$cal
+  # the scores order the outcomes perfectly: no finite maximum
+  expect_true(is.na(r$int) && is.na(r$slope) && is.na(r$intlo))
+  # calibration in the large still has one: an intercept with an offset
+  f <- suppressWarnings(glm(y ~ 1, binomial, offset = qlogis(p)))
+  expect_equal(r$citl, unname(coef(f)), tolerance = 1e-8)
+  expect_equal(r$citl, 0.109144464957391, tolerance = 1e-9)
+})
