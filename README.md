@@ -716,8 +716,8 @@ linking with GPL-2 software.
 ## Python and other languages
 
 `py/` holds a Python package, also named crimlab, that compiles the same
-kernels from `src/` and gives the same functions, argument names and
-results; its tests check every number against the R package. It has no
+kernels from `src/` and gives the same functions (but those in R only,
+below), argument names and results; its tests check every number against the R package. It has no
 runtime dependencies. Install it from a clone with `pip install ./py`; see
 `py/README.md` for how inputs are matched by name and the few differences
 from R.
@@ -731,12 +731,14 @@ most functions of the Python package. It holds every exported function
 of the R package but those that are in R only: the tables of the open
 data service and data from its publisher (`odtab()`, `odls()`,
 `indtabs()`, `indiex()`, `ckanres()`, `ckanls()`, `socres()`, `arcres()`,
-`scres()`, `srcls()`, `srcurl()`, `srcget()`, `ovrget()`), a rule that
-holds an R function (`rul()`), and the functions of placement
-volatility and alert complexity (`plcvol()`, `alrtcx()`, `otpyr()`,
-`cntmix()`, `cxvol()`, `cxdml()`, `cxyoy()`, `cxsim()`). `plot()` of a
-result is R's as well; the plot functions return the data they draw
-everywhere. `crimlab -l` lists the functions it holds and
+`scres()`, `srcls()`, `srcurl()`, `srcget()`, `ovrget()`, `fbiget()`,
+`fbiblk()`), the joins of the NIBRS segments and of the NCVS files
+(`nibjn()`, `ncvjn()`), a rule that holds an R function (`rul()`), the
+functions of placement volatility and alert complexity (`plcvol()`,
+`alrtcx()`, `otpyr()`, `cntmix()`, `cxvol()`, `cxdml()`, `cxyoy()`,
+`cxsim()`), the release check `updchk()` (also in Python), and
+`ncvplt()`. `plot()` of a result is R's as well; the other plot
+functions return the data they draw in every language. `crimlab -l` lists the functions it holds and
 their arguments, and `cli/test.tsv` holds the values the R package gives
 for them (`dev/clref.R`), which every front end is tested against. A
 warning R would give is returned in the result as `warnings`, an array of
