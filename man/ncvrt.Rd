@@ -2,7 +2,7 @@
 % Please edit documentation in R/ncv.R
 \name{ncvrt}
 \alias{ncvrt}
-\title{Victimisation rates from the NCVS, the way BJS computes them}
+\title{Victimisation rates and totals from the NCVS, the way BJS computes them}
 \usage{
 ncvrt(
   inc,
@@ -12,7 +12,14 @@ ncvrt(
   year = NULL,
   abroad = FALSE,
   cap = 10,
-  level = 0.95
+  level = 0.95,
+  est = c("rate", "total"),
+  pool = NULL,
+  var = c("tsl", "brr"),
+  fay = 0,
+  cvmax = 30,
+  ci = c("log", "wald"),
+  ygrp = c(1993, 1997, 2006, 2016)
 )
 }
 \arguments{
@@ -29,7 +36,8 @@ codes.}
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
 domains (sex, age group, region).}
 
-\item{year}{\code{NULL} (every collection year of \code{pop}) or the years.}
+\item{year}{\code{NULL} (every collection year of \code{pop}) or the years, each
+estimated on its own.}
 
 \item{abroad}{\code{TRUE} keeps the victimisations outside the United
 States.}
@@ -38,44 +46,146 @@ States.}
 from 6, 10 by default (BJS since 2012).}
 
 \item{level}{The confidence level of the intervals.}
+
+\item{est}{\code{"rate"} (the default) or \code{"total"}, the number of
+victimisations.}
+
+\item{pool}{\code{NULL}, or the years to pool: a vector of years (one
+estimate) or a list of them (one estimate each, named by the list's
+names or else by their years, \code{"2009-2011"}).}
+
+\item{var}{\code{"tsl"} (Taylor linearisation, the default) or \code{"brr"}
+(balanced repeated replication).}
+
+\item{fay}{Fay's coefficient \eqn{k} for \code{var = "brr"}: from 0
+(included, the default) to 1 (excluded).}
+
+\item{cvmax}{The largest percent relative standard error of an estimate
+not flagged: 30 by default.}
+
+\item{ci}{\code{"log"} (the default) or \code{"wald"}.}
+
+\item{ygrp}{The first year of each Year Group and the year after the
+last: increasing whole numbers.}
 }
 \value{
-A data frame with a row per year and domain: \code{year}, \code{group}
-(with \code{by}), \code{rate} per 1,000, \code{se}, \code{lo} and \code{hi} (the symmetric
-interval \eqn{rate \pm t \cdot se}, Student's t on the design's
-degrees of freedom, not cut at 0: for a rare crime or a small domain
-\code{lo} can be below 0), \code{cv} (percent), \code{nvic} (the
-victimisations in the numerator, with their series), \code{n} (the
+A data frame with a row per year (or pool) and domain: \code{year}
+(or \code{pool}, the label of the years), \code{group} (with \code{by}), \code{rate} per
+1,000 (or \code{total}), \code{se}, \code{lo} and \code{hi}, \code{cv} (percent), \code{nvic} (the
+victimisations in the estimate, with their series), \code{n} (the
 interviews), \code{df} and \code{flag}; attribute \code{"unmatched"}, the
 victimisations of the type with no interview of positive weight to
 carry them (left out).
 }
 \description{
 The rate of a type of crime per 1,000 persons aged 12 or older
-(personal crimes) or per 1,000 households (property crimes), by
-collection year and by a characteristic of the victim, with standard
-errors that respect the survey's design (Bureau of Justice Statistics
-2017).
+(personal crimes) or per 1,000 households (property crimes), or the
+number of victimisations, by collection year (or pooled years) and by a
+characteristic of the victim, with standard errors that respect the
+survey's design, intervals and the reliability flag of the Bureau of
+Justice Statistics (BJS).
 }
 \details{
 With \eqn{v_l} the series-adjusted victimisation weight of victimisation
 \eqn{l} (\code{WGTVICCY} times the series count, see \code{\link[=ncvjn]{ncvjn()}}) and
 \eqn{w_i} the weight of person or household interview \eqn{i}
-(\code{WGTPERCY} or \code{WGTHHCY}), the rate of crime \eqn{C} in domain
-\eqn{D} is
-\deqn{R_{C,D} = 1000 \frac{\sum_{l \in C, D} v_l}{\sum_{i \in D}
-  w_i}}{R = 1000 sum(v) / sum(w)}
-(Shook-Sa, Couzens and Berzofsky 2015, section 3.1.3). For the
-variance it is written as the weighted mean of
-\eqn{y_i = \sum_{l \in i, C} v_l / w_i} over the interviews, the
-victimisations moved onto the person or household record that reported
-them, and the mean's standard error is computed by Taylor
-linearisation with the pseudo-stratum \code{V2117} as stratum and the
-half-sample code \code{V2118} as first-stage unit, as the guide sets out:
-\code{\link[=svymx]{svymx()}} does it, with the year's interviews of positive weight as the
-sample and the groups of \code{by} as domains. Each year is estimated on
-its own, so the year groups the guide adds for pooled years are not
-needed.
+(\code{WGTPERCY} or \code{WGTHHCY}), the total and the rate of crime \eqn{C} in
+domain \eqn{D} are
+\deqn{\hat t_{C,D} = \sum_{l \in C, D} v_l, \qquad R_{C,D} = 1000
+  \frac{\sum_{l \in C, D} v_l}{\sum_{i \in D} w_i}}{t = sum(v), R =
+  1000 sum(v) / sum(w)}
+(Shook-Sa, Couzens and Berzofsky 2015, sections 3.1.1 and 3.1.3). The
+victimisations are first moved onto the interview that reported them,
+the four steps of the guide's section 2.2: those of the type (and in
+the United States) are picked, summed per interview with their series
+counts, the sums merged onto the person or household file (0 for an
+interview without any), and divided by the interview's weight, the
+victimisation adjustment factor of its section 2.2.4 times the count.
+With \eqn{y_i = \sum_{l \in i, C} v_l}{y_i = sum of the v of
+interview i}, \eqn{x_i = w_i} and \eqn{X = \sum_{i \in D} w_i}{X = sum
+of the w of D}, the linearised values of the rate are \eqn{z_i = (y_i -
+R x_i) / X}{z_i = (y_i - R x_i) / X} inside the domain and 0 outside it,
+those of the total \eqn{z_i = y_i}; with \eqn{Z_{hj}}{Z_hj} the sum of
+the \eqn{z_i} of first-stage unit \eqn{j} of stratum \eqn{h} and
+\eqn{\bar Z_h}{Zbar_h} their mean over its \eqn{n_h} units, the Taylor
+variance is
+\deqn{V_{TSL} = \sum_h \frac{n_h}{n_h - 1} \sum_{j = 1}^{n_h} (Z_{hj} -
+  \bar Z_h)^2}{V = sum_h n_h / (n_h - 1) sum_j (Z_hj - Zbar_h)^2}
+(Williams et al. 2015, section 2.2.2), the pseudo-stratum \code{V2117} as
+stratum and the half-sample \code{V2118} as first-stage unit: \code{\link[=svymx]{svymx()}}
+computes it, with the interviews of positive weight as the sample and
+the groups of \code{by} as domains, so that no first-stage unit is dropped
+(the guide's section 3). The incident file carries no record of a
+first-stage unit where nobody was victimised, which is why the guide
+adds dummy records for totals (its section 2.1); here the person or
+household file supplies every unit. The rate multiplies the estimate
+and its standard error by 1,000.
+
+Pooled years (\code{pool}, each element the years of one estimate) are
+estimated together: the total over the years, and the rate of all their
+victimisations over all their interviews (an average annual rate). The
+same first-stage units are used for every year of a Year Group, so the
+years of a group are correlated and those of different groups are
+independent: the strata are then the pairs (Year Group, \code{V2117}),
+written \code{group:V2117}, with \code{V2118} within them (Williams et al. 2015,
+exhibits 2.2A and 2.2.2A; Shook-Sa, Couzens and Berzofsky 2015,
+section 2.1). \code{ygrp} gives the first year of each Year Group and, last,
+the year after the last one: its default \code{c(1993, 1997, 2006, 2016)} is
+the three groups of the sources, 1993 to 1996 (Williams et al.; the
+guide's design variables start in 1994), 1997 to 2005 and 2006 to 2015
+(the guide, section 2.1, which places 2013 to 2015 in the third group).
+The sources give no group for the years from 2016 on, when a new sample
+of first-stage units was phased in: a pooled estimate with such a year
+is refused unless \code{ygrp} is given with boundaries the user takes from
+the survey's documentation. A single year needs no Year Group.
+
+\code{var = "brr"} gives the standard error by balanced repeated replication
+(Williams et al. 2015, section 2.2.3): each half-sample takes one of the
+two first-stage units of every stratum, the weights of that unit are
+multiplied by \eqn{2 - k} and those of the other by \eqn{k}, the
+estimate is computed again on each of the \eqn{G} half-samples, and
+\deqn{V_{BRR} = \frac{1}{G (1 - k)^2} \sum_{g = 1}^{G} (\hat\theta_g -
+  \hat\theta)^2.}{V = sum_g (theta_g - theta)^2 / (G (1 - k)^2).}
+With \eqn{k = 0} (\code{fay = 0}, the default) the weights are doubled and
+set to zero and \eqn{V_{BRR}} is the formula of Williams et al.; a
+\eqn{k} between 0 and 1 is Fay's method, which BJS uses (Tapp and Coen
+2025, Methodology; Wolter 2007, chapter 3). The sources name Fay's
+method but no coefficient, so the default is the construction they
+write out. The half-samples are in full orthogonal balance: with the
+\eqn{H} strata in the order they first appear and \eqn{G} the smallest
+power of 2 above \eqn{H}, half-sample \eqn{g} takes the first unit of
+stratum \eqn{h} (in the order the units first appear) when
+\eqn{(-1)^{b(g - 1, h)} = 1}{(-1)^b(g - 1, h) = 1}, \eqn{b(g - 1, h)}
+the number of bits that \eqn{g - 1} and \eqn{h} share, the entry of
+row \eqn{g} and column \eqn{h + 1} of Sylvester's Hadamard matrix of
+order \eqn{G} (Wolter 2007, chapter 3). The half-samples come from
+\code{V2117} and \code{V2118} (or the strata of the Year Groups), as Williams et
+al. built them, so no replicate weights are needed; every stratum must
+have exactly two first-stage units. For a total, BRR and Taylor give
+the same variance.
+
+\code{flag} marks an estimate BJS would call unreliable: a percent relative
+standard error \code{cv} above \code{cvmax}, or 10 or fewer victimisations in the
+estimate (\code{nvic}), counted with their series as the guide prescribes
+(Shook-Sa, Couzens and Berzofsky 2015, section 4). The default \code{cvmax = 30} is the rule Williams et al. (2015, section 3.3) and the guide
+(sections 4.1 and 4.3) recommend; \code{cvmax = 50} gives the rule printed in
+BJS's bulletins ("Estimate is based on 10 or fewer sample cases, or
+coefficient of variation is greater than 50\%", Tapp and Coen 2025).
+The guide also recommends that an estimate that rounds to 0 at the
+digits shown not be displayed (BJS prints a dash, section 4): the
+result is a plain data frame, so that rule is left to the table that
+shows it.
+
+The interval: with \eqn{q} the quantile of Student's t at \code{level} on
+the design's degrees of freedom \code{df} (first-stage units less strata;
+BJS and Williams et al. use the normal 1.96),
+\code{ci = "log"} (the default) is the log-transform interval Williams et
+al. (2015, section 4) recommend for rates and totals,
+\deqn{\hat\theta \exp(-q\, s / \hat\theta), \qquad \hat\theta \exp(q\, s
+  / \hat\theta),}{theta exp(-q s / theta), theta exp(q s / theta),}
+\eqn{s} the standard error: never below 0, and a point at 0 for an
+estimate of 0. \code{ci = "wald"} is \eqn{\hat\theta \pm q s}{theta +/- q
+s}, which for a rare crime or a small domain can go below 0.
 
 The types of crime are those of BJS, from the type-of-crime code
 \code{V4529} (BJS, "NCVS type of crime" recodes): \code{"violent"} (codes 1 to
@@ -90,31 +200,28 @@ trespassing (31-33), \code{"mvt"} motor vehicle theft (40, 41) and
 (\code{V4022} 1) are left out, as in BJS's reports (Thompson and Tapp
 2023), unless \code{abroad = TRUE}.
 
-\code{flag} marks an estimate BJS would call unreliable: a relative
-standard error above 30 percent, or 10 or fewer victimisations in the
-numerator counted with their series (Shook-Sa, Couzens and Berzofsky
-2015, section 4.3).
-
-BJS's published standard errors come from replicate weights (Fay's
-balanced repeated replication), which the public file does not carry,
-or from generalised variance functions, whose parameters the guide
-gives for 1993 to 2012 only; the Taylor standard errors here are the
-direct method the public file supports (evaluated by Williams et al.
-2014), and differ from the published ones in the second digit. Rates
-are estimates of a survey of victims' reports, not counts of crime
-(Lohr 2019).
+The Taylor standard errors from the public file are the direct method
+Williams et al. (2015) evaluated and recommend; BJS's bulletins give
+standard errors from replicate weights or from generalised variance
+functions (\code{\link[=ncvgvf]{ncvgvf()}}), which differ from these in the second digit.
+Rates are estimates of a survey of victims' reports, not counts of
+crime (Lohr 2019).
 
 Errors: a table that is not a data frame or lacks a column needed;
 \code{type} not one of the names nor codes of one kind; \code{by} not a column
-of \code{pop}; \code{year} not numbers; no interview of positive weight in a
-year; and those of \code{\link[=svymx]{svymx()}}.
+of \code{pop}; \code{year} not numbers; \code{year} and \code{pool} both given; no
+interview of positive weight in a year or pool; a pooled year outside
+the Year Groups of \code{ygrp}, or \code{ygrp} not increasing whole numbers;
+\code{fay} outside 0 (included) to 1 (excluded); \code{cvmax} not positive; with
+\code{var = "brr"}, a stratum without exactly two first-stage units; and
+those of \code{\link[=svymx]{svymx()}} (a stratum with one first-stage unit among them).
 }
 \examples{
 set.seed(3)
 np <- 400
 pop <- data.frame(
   IDPER = sprintf("p\%03d", seq_len(np)), IDHH = sprintf("h\%03d",
-  seq_len(np)), YEARQ = rep(c(2021.1, 2022.1), each = np / 2),
+  seq_len(np)), YEARQ = rep(c(2009.1, 2010.1), each = np / 2),
   WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:10, length.out = np),
   V2118 = rep(1:2, each = 10, length.out = np),
   V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
@@ -125,8 +232,11 @@ inc <- data.frame(
   WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
   V4019 = NA, V4529 = sample(c(1:23, 31:59), 60, TRUE), V4022 = 3
 )
+# the rate per 1,000 with the log interval, which stays above 0
 ncvrt(inc, pop, "violent")
-ncvrt(inc, pop, "violent", by = "V3018", year = 2022)
+ncvrt(inc, pop, "violent", by = "V3018", year = 2010)
+# the two years pooled, the number of victimisations by replication
+ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
 try(ncvrt(inc, pop, "burglary"))
 }
 \references{
@@ -136,10 +246,16 @@ Estimation}. NCJ 249474. Bureau of Justice Statistics, Washington,
 DC.
 
 Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,
-M., Smiley-McDonald, H. and Krebs, C. (2014). \emph{Evaluation of Direct
+M., Smiley-McDonald, H. and Krebs, C. (2015). \emph{Evaluation of Direct
 Variance Estimation, Estimate Reliability, and Confidence Intervals
-for the National Crime Victimization Survey}. Report prepared for the
-Bureau of Justice Statistics, Washington, DC.
+for the National Crime Victimization Survey}. NCJ 249242. Bureau of
+Justice Statistics, Washington, DC.
+
+Tapp, S. N. and Coen, E. J. (2025). \emph{Criminal Victimization, 2024}.
+NCJ 310547. Bureau of Justice Statistics, Washington, DC.
+
+Wolter, K. M. (2007). \emph{Introduction to Variance Estimation}, 2nd ed.
+Springer. \doi{10.1007/978-0-387-35099-8}
 
 Lauritsen, J. L., Owens, J. G., Planty, M., Rand, M. R. and Truman,
 J. L. (2012). \emph{Methods for Counting High-Frequency Repeat
@@ -149,13 +265,12 @@ Victimizations in the National Crime Victimization Survey}. NCJ
 Thompson, A. and Tapp, S. N. (2023). \emph{Criminal Victimization, 2022}.
 NCJ 307089. Bureau of Justice Statistics, Washington, DC.
 
-Bureau of Justice Statistics (2017). \emph{National Crime Victimization
-Survey, 2016: Technical Documentation}. NCJ 251442. Washington, DC.
-
 Lohr, S. L. (2019). \emph{Measuring Crime: Behind the Statistics}.
 Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780429201189}
 }
 \seealso{
-\code{\link[=ncvjn]{ncvjn()}} to join the files; \code{\link[=svymx]{svymx()}} for the variance;
-\code{\link[=svypci]{svypci()}} and \code{\link[=svyqual]{svyqual()}} for intervals and release rules.
+\code{\link[=ncvjn]{ncvjn()}} to join the files; \code{\link[=ncvpc]{ncvpc()}} for percentages,
+\code{\link[=ncvdf]{ncvdf()}} for the test of a difference, \code{\link[=ncvgvf]{ncvgvf()}} for generalised
+variance functions and \code{\link[=ncvplt]{ncvplt()}} to draw the results; \code{\link[=svymx]{svymx()}} for
+the variance.
 }
