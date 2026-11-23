@@ -12,7 +12,7 @@
 #' classification, a sentence band) or of a 0/1 outcome, the probability of
 #' each level for chosen kinds of person, and how two of them compare: the
 #' difference in percentage points and the ratio ("1.67 times as likely").
-#' O'Connell and Laniyonu (2023) report their models of risk scores this
+#' O'Connell and Laniyonu (2025) report their models of risk scores this
 #' way: the probability of a low, medium and high score for White, Black and
 #' Indigenous men and women at the mean age, and ratios of those
 #' probabilities between groups.
@@ -82,7 +82,7 @@
 #'   `d` (percentage points), `se`, `lo`, `hi`. `ratio`, the same with `r`
 #'   in place of `d`.
 #' @references
-#'   O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+#'   O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 #'   assessments in Canadian federal prison. *Race and Justice*, 15(3),
 #'   428-453. \doi{10.1177/21533687231153993}
 #'
@@ -150,7 +150,7 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' every `x`, where a cumulative model with free slopes can give a level a
 #' negative probability. Prefer the cumulative model when the scale is a
 #' continuous quantity cut into bands and the question is about a cut
-#' (Agresti 2010). O'Connell and Laniyonu (2023) fit threshold-specific
+#' (Agresti 2010). O'Connell and Laniyonu (2025) fit threshold-specific
 #' ordinal logits to risk scores; their paper says only "ordinal logistic
 #' regression", but the predicted probabilities it publishes follow from
 #' its coefficients under the adjacent-category form, not the cumulative
@@ -194,7 +194,7 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #'   Agresti, A. (2010). *Analysis of Ordinal Categorical Data* (2nd ed.).
 #'   Wiley. \doi{10.1002/9780470594001}
 #'
-#'   O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+#'   O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 #'   assessments in Canadian federal prison. *Race and Justice*, 15(3),
 #'   428-453. \doi{10.1177/21533687231153993}
 #' @seealso [gologt()] for the cumulative model; [goprob()] for predicted
@@ -381,7 +381,7 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' The ordered-outcome models of [acatlg()] (`fam = "acat"`, the default)
 #' and [gologt()] (`fam = "cum"`), each slope free by threshold unless
 #' named in `par`, fitted in a Bayesian way: the model O'Connell and
-#' Laniyonu (2023) fit to the security levels and reintegration scores of
+#' Laniyonu (2025) fit to the security levels and reintegration scores of
 #' people in Canadian federal prison, with race and gender effects that
 #' differ at the low-to-medium and the medium-to-high threshold. The two
 #' families are those of Bürkner and Vuorre (2019), whose tutorial sets out
@@ -455,7 +455,7 @@ lmspd <- function(y, x, w, int = TRUE) {
 #'   `keep`, `draws`, a matrix of one row per draw (chain after chain) and
 #'   one column per parameter.
 #' @references
-#'   O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+#'   O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 #'   assessments in Canadian federal prison. *Race and Justice*, 15(3),
 #'   428-453. \doi{10.1177/21533687231153993}
 #'

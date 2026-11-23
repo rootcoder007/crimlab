@@ -38,7 +38,7 @@ After a fit of an ordered outcome (a risk level, a security
 classification, a sentence band) or of a 0/1 outcome, the probability of
 each level for chosen kinds of person, and how two of them compare: the
 difference in percentage points and the ratio ("1.67 times as likely").
-O'Connell and Laniyonu (2023) report their models of risk scores this
+O'Connell and Laniyonu (2025) report their models of risk scores this
 way: the probability of a low, medium and high score for White, Black and
 Indigenous men and women at the mean age, and ratios of those
 probabilities between groups.
@@ -110,7 +110,7 @@ goprob(f, at, nsim = 500, seed = 1)$ratio
 try(goprob(f, data.frame(black = 1)))
 }
 \references{
-O'Connell, S. and Laniyonu, A. (2023). Race, gender, and risk
+O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
 assessments in Canadian federal prison. \emph{Race and Justice}, 15(3),
 428-453. \doi{10.1177/21533687231153993}
 

@@ -106,7 +106,7 @@
   Carlo driven by `cunif()`, so that a seed gives the same draws in every
   language, with the split R-hat and effective sample size of each
   parameter. Together they give the structure of the tables and figures
-  of O'Connell and Laniyonu (2023).
+  of O'Connell and Laniyonu (2025).
 * Spatial dependence after least squares. `lmspd()` gives Moran's I of
   the residuals with its exact moments under the regression, the
   Lagrange multiplier tests of a spatial error and a spatial lag, their
