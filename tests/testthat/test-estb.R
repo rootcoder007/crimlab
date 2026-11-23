@@ -183,7 +183,7 @@ test_that("kalfl() matches KalmanRun() and KalmanSmooth() of stats", {
               P = matrix(p0), Pn = matrix(p0))
   kr <- stats::KalmanRun(yk, mod, nit = 0)
   ks <- stats::KalmanSmooth(yk, mod, nit = 0)
-  k <- kalfl(yk, var = c(9, 2), h = 0)
+  k <- kalfl(yk, var = c(9, 2), h = 0, init = "approx")
   # the start is nearly diffuse: 1e6 var(y) cancels to about 1e-10
   expect_equal(k$states$filt, kr$states[, 1L], tolerance = 1e-9)
   expect_equal(k$states$smo, ks$smooth[, 1L], tolerance = 1e-9)
@@ -194,7 +194,7 @@ test_that("kalfl() matches KalmanRun() and KalmanSmooth() of stats", {
 
 test_that("kalfl() matches the hand computation of three points", {
   # y = 1, 3, 2; eps = eta = 1; a1 = 1, P1 = 1e6 var(y) = 1e6
-  k <- kalfl(c(1, 3, 2), var = c(1, 1), h = 1)
+  k <- kalfl(c(1, 3, 2), var = c(1, 1), h = 1, init = "approx")
   p <- 1e6
   q1 <- p / (p + 1)
   p2 <- q1 + 1
@@ -219,7 +219,8 @@ test_that("kalfl() matches the hand computation of three points", {
 })
 
 test_that("kalfl() estimates the variances as StructTS() does", {
-  k <- kalfl(yk)
+  # the start of StructTS(): init = "approx"
+  k <- kalfl(yk, init = "approx")
   s <- stats::StructTS(yk, "level")
   expect_true(k$ml)
   expect_equal(unname(k$par), unname(s$coef[c(2L, 1L)]), tolerance = 1e-4)
@@ -295,6 +296,210 @@ test_that("kalfl() refuses to estimate the variances of a constant series", {
                "`y` must not be constant when `var` is estimated")
 })
 
+# The state at t under a flat prior on the first state, from y[1:t]: the
+# generalised least squares fit of y_s = mu_t - (t - s) nu_t + u_s, s <= t
+# observed, u_s = eps_s - sum(eta_k, k = s..t-1) + sum((k - s + 1) zeta_k,
+# k = s..t-1) (the backward form of the model); the state, its
+# covariance. A flat prior on the first state is one on the state at t.
+kgls <- function(y, v, tr, t) {
+  s <- which(!is.na(y[seq_len(t)]))
+  x <- cbind(rep(1, length(s)), if (tr) -(t - s))
+  k <- seq_len(t - 1L)
+  g1 <- outer(s, k, function(a, b) -(b >= a))
+  g2 <- outer(s, k, function(a, b) (b >= a) * (b - a + 1))
+  vv <- diag(v[[1L]], length(s)) + v[[2L]] * tcrossprod(g1) +
+    (if (tr) v[[3L]] else 0) * tcrossprod(g2)
+  pv <- solve(crossprod(x, solve(vv, x)))
+  list(m = drop(pv %*% crossprod(x, solve(vv, y[s]))), v = pv)
+}
+
+# The filtered states by kgls() at every t where they are defined: the
+# level needs a value (level) and for the trend two values, or one at t;
+# the slope two values. Then the one-step predictions from y[1:(t - 1)].
+kfilt <- function(y, v, tr) {
+  n <- length(y)
+  o <- matrix(NA_real_, n, 6L)
+  for (t in seq_len(n)) {
+    no <- sum(!is.na(y[seq_len(t)]))
+    if (no >= 1L + tr) {
+      e <- kgls(y, v, tr, t)
+      o[t, 1:2] <- c(e$m[[1L]], sqrt(e$v[[1L]]))
+      if (tr) o[t, 3:4] <- c(e$m[[2L]], sqrt(e$v[[4L]]))
+    } else if (no >= 1L && !is.na(y[[t]])) {
+      o[t, 1:2] <- c(y[[t]], sqrt(v[[1L]]))
+    }
+    if (no - (!is.na(y[[t]])) >= 1L + tr) {
+      e <- kgls(replace(y, t, NA), v, tr, t)
+      o[t, 5:6] <- c(e$m[[1L]], sqrt(e$v[[1L]] + v[[1L]]))
+    }
+  }
+  o
+}
+
+ys3 <- list(yk, c(NA, 48, NA, NA, 61, NA, 58, 63, NA, 66),
+            c(52, 48, 55, 61, 58, 63, 70, 66, 74, 71, 78, 80))
+
+test_that("kalfl() filters as the exact posterior of a flat start", {
+  for (y in ys3) {
+    for (tr in c(FALSE, TRUE)) {
+      v <- if (tr) c(9, 1, 0.1) else c(9, 2)
+      k <- kalfl(y, if (tr) "trend" else "level", var = v, h = 0)$states
+      e <- kfilt(y, v, tr)
+      # NA at the same times, the values to rounding
+      expect_equal(k$filt, e[, 1L], tolerance = 1e-9)
+      expect_equal(k$fse, e[, 2L], tolerance = 1e-9)
+      expect_equal(k$pred, e[, 5L], tolerance = 1e-9)
+      expect_equal(k$predse, e[, 6L], tolerance = 1e-9)
+      if (tr) {
+        expect_equal(k$slope, e[, 3L], tolerance = 1e-9)
+        expect_equal(k$slse, e[, 4L], tolerance = 1e-9)
+      }
+      expect_identical(is.na(k$resid), is.na(k$pred) | is.na(y))
+      # the last smoothed state is the last filtered one
+      n <- length(y)
+      expect_equal(k$smo[[n]], k$filt[[n]], tolerance = 1e-12)
+      expect_equal(k$sse[[n]], k$fse[[n]], tolerance = 1e-12)
+      if (tr) {
+        expect_equal(k$sslope[[n]], k$slope[[n]], tolerance = 1e-12)
+        expect_equal(k$ssse[[n]], k$slse[[n]], tolerance = 1e-12)
+      }
+    }
+  }
+  # t = 1: the level is y1 with variance eps; the prediction undefined
+  k <- kalfl(yk, var = c(9, 2), h = 0)$states
+  expect_identical(k$filt[[1L]], 52)
+  expect_equal(k$fse[[1L]], 3, tolerance = 1e-15)
+  expect_true(is.na(k$pred[[1L]]) && is.na(k$predse[[1L]]))
+  tr <- kalfl(ys3[[2L]], "trend", var = c(9, 1, 0.1), h = 0)$states
+  expect_identical(which(is.na(tr$pred)), 1:5)
+  expect_identical(which(is.na(tr$filt)), c(1L, 3L, 4L))
+  expect_identical(which(is.na(tr$slope)), 1:4)
+})
+
+# The diffuse log-likelihood in closed form: y (the values observed) =
+# X a1 + u, u ~ N(0, V) given the first state a1, which is diffuse
+# (variance kappa I); the limit of the log-likelihood + (d / 2) log kappa
+# is -m / 2 log(2 pi) - log|V| / 2 - log|X' V^-1 X| / 2 - r' V^-1 r / 2,
+# r the residual of the generalised least squares fit, m the values.
+kforw <- function(y, v, tr) {
+  s <- which(!is.na(y))
+  k <- seq_len(length(y) - 1L)
+  g1 <- outer(s, k, function(a, b) (b < a) + 0)
+  g2 <- outer(s, k, function(a, b) (b < a - 1) * (a - 1 - b))
+  vv <- diag(v[[1L]], length(s)) + v[[2L]] * tcrossprod(g1) +
+    (if (tr) v[[3L]] else 0) * tcrossprod(g2)
+  list(x = cbind(rep(1, length(s)), if (tr) s - 1), v = vv, y = y[s])
+}
+kdll <- function(y, v, tr) {
+  f <- kforw(y, v, tr)
+  vi <- solve(f$v)
+  a <- crossprod(f$x, vi %*% f$x)
+  b <- solve(a, crossprod(f$x, vi %*% f$y))
+  r <- f$y - f$x %*% b
+  # c1: the error of the limit, log L + d / 2 log kappa - log Ld = -c1 /
+  # kappa + O(1 / kappa^2), c1 = (tr(A^-1) + b' b) / 2, A = X' V^-1 X
+  # (from log|I + kappa A| and the quadratic form in (A + I / kappa)^-1)
+  structure(-0.5 * (length(f$y) * log(2 * pi) +
+                      c(determinant(f$v)$modulus) + c(determinant(a)$modulus) +
+                      sum(r * (vi %*% r))),
+            c1 = (sum(diag(solve(a))) + sum(b^2)) / 2)
+}
+# The log-likelihood of a start of variance kappa I with mean 0.
+kkap <- function(y, v, tr, kap) {
+  f <- kforw(y, v, tr)
+  sg <- f$v + kap * tcrossprod(f$x)
+  ch <- chol(sg)
+  z <- backsolve(ch, f$y, transpose = TRUE)
+  -0.5 * (length(f$y) * log(2 * pi) + 2 * sum(log(diag(ch))) + sum(z^2))
+}
+
+test_that("kalfl() gives the diffuse log-likelihood", {
+  for (y in ys3) {
+    for (tr in c(FALSE, TRUE)) {
+      v <- if (tr) c(9, 1, 0.1) else c(9, 2)
+      k <- kalfl(y, if (tr) "trend" else "level", var = v, h = 0)
+      l <- kdll(y, v, tr)
+      c1 <- attr(l, "c1")
+      l <- c(l)
+      expect_equal(k$loglik, l, tolerance = 1e-10)
+      # the variances and the d diffuse elements
+      expect_equal(k$aic, -2 * l + 2 * (if (tr) 5 else 3), tolerance = 1e-10)
+      for (kap in 10^(7:9)) {
+        d <- kkap(y, v, tr, kap) + (1 + tr) / 2 * log(kap) - k$loglik
+        # the limit in kappa: what is left after -c1 / kappa is of order
+        # (c1 / kappa)^2, and the factorisation of kappa X X' + V, whose
+        # elements grow as kappa t^2, rounds by about 1e-14 kappa
+        expect_lt(abs(d + c1 / kap), (c1 / kap)^2 + 1e-14 * kap)
+      }
+    }
+  }
+  # level: the restricted likelihood of the m - 1 differences of
+  # successive values observed, less log(2 pi) / 2 (the constant takes
+  # all m values; the determinant of the differences D D' is m, which
+  # cancels |X' X| = m)
+  for (y in ys3) {
+    f <- kforw(y, c(9, 2), FALSE)
+    m <- length(f$y)
+    dd <- diff(diag(m))
+    sg <- dd %*% f$v %*% t(dd)
+    z <- dd %*% f$y
+    rl <- -0.5 * ((m - 1) * log(2 * pi) + c(determinant(sg)$modulus) +
+                    sum(z * solve(sg, z)))
+    k <- kalfl(y, var = c(9, 2), h = 0)
+    expect_equal(k$loglik, rl - 0.5 * log(2 * pi), tolerance = 1e-10)
+  }
+  # three points by hand: F_inf = 1 at t = 1, then F = 3, 8 / 3
+  k <- kalfl(c(1, 3, 2), var = c(1, 1), h = 1)
+  ll <- -0.5 * (3 * log(2 * pi) + log(3) + 4 / 3 + log(8 / 3) +
+                  (1 / 9) / (8 / 3))
+  expect_equal(k$loglik, ll, tolerance = 1e-14)
+  expect_equal(k$states$filt, c(1, 7 / 3, 51 / 24), tolerance = 1e-14)
+  expect_equal(k$states$smo[[3L]], 51 / 24, tolerance = 1e-14)
+})
+
+test_that("kalfl() maximises the diffuse log-likelihood", {
+  for (tr in c(FALSE, TRUE)) {
+    for (y in ys3[c(1L, 3L)]) {
+      k <- kalfl(y, if (tr) "trend" else "level", h = 0)
+      expect_equal(k$loglik, c(kdll(y, k$par, tr)), tolerance = 1e-10)
+      # by optim() on log eps and the log10 ratios, in the box of the
+      # search (-6 to 3); for the trend the maximum is at its corner -6
+      # (at ratios 0 the likelihood is 4e-5 higher)
+      nl <- function(p) {
+        v <- exp(p[[1L]]) * c(1, 10^p[-1L])
+        # far from the maximum V can be singular to rounding
+        tryCatch(-c(kdll(y, v, tr)), error = function(e) 1e10)
+      }
+      lo <- c(-30, rep(-6, 1L + tr))
+      hi <- c(30, rep(3, 1L + tr))
+      st <- list(c(log(k$par[[1L]]), log10(k$par[-1L] / k$par[[1L]])),
+                 c(log(stats::var(y, na.rm = TRUE)), rep(-1, 1L + tr)))
+      best <- -Inf
+      for (p0 in st) {
+        o <- stats::optim(p0, nl, method = "L-BFGS-B", lower = lo,
+                          upper = hi, control = list(factr = 10))
+        best <- max(best, -o$value)
+      }
+      expect_equal(k$loglik, best, tolerance = 1e-6)
+    }
+  }
+})
+
+test_that("kalfl() forecasts as the posterior h steps ahead", {
+  for (tr in c(FALSE, TRUE)) {
+    for (y in ys3) {
+      v <- if (tr) c(9, 1, 0.1) else c(9, 2)
+      k <- kalfl(y, if (tr) "trend" else "level", var = v, h = 4)$fc
+      n <- length(y)
+      for (j in 1:4) {
+        e <- kgls(c(y, rep(NA, j)), v, tr, n + j)
+        expect_equal(k$fc[[j]], e$m[[1L]], tolerance = 1e-9)
+        expect_equal(k$se[[j]]^2, e$v[[1L]] + v[[1L]], tolerance = 1e-9)
+      }
+    }
+  }
+})
+
 test_that("kalfl() refuses what it cannot filter", {
   expect_error(kalfl("a"), "`y` must be numeric")
   expect_error(kalfl(c(1, Inf, 2)), "no infinite value")
@@ -307,6 +512,7 @@ test_that("kalfl() refuses what it cannot filter", {
                fixed = TRUE)
   expect_error(kalfl(yk, level = 1), "`level` must be one number in")
   expect_error(kalfl(yk, model = "arima"), "`model` must be one of")
+  expect_error(kalfl(yk, init = "kappa"), "`init` must be one of")
 })
 
 xs <- c(1:20, 22, 25, 30)

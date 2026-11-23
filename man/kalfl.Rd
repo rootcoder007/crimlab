@@ -4,7 +4,14 @@
 \alias{kalfl}
 \title{Kalman filter and smoother of a local level or local linear trend}
 \usage{
-kalfl(y, model = c("level", "trend"), var = NULL, h = 12, level = 0.95)
+kalfl(
+  y,
+  model = c("level", "trend"),
+  var = NULL,
+  h = 12,
+  level = 0.95,
+  init = c("exact", "approx")
+)
 }
 \arguments{
 \item{y}{The series, in time order: numbers, \code{NA} for a missing one.}
@@ -18,18 +25,25 @@ also \eqn{\sigma^2_\zeta}.}
 \item{h}{The periods to forecast: one whole number from 0.}
 
 \item{level}{The confidence level of the forecast intervals.}
+
+\item{init}{The start of the filter: \code{"exact"} (the default), the
+exact diffuse start, or \code{"approx"}, a start variance of \eqn{10^6}
+times the variance of the series, as in earlier versions.}
 }
 \value{
 A list: \code{states}, a data frame with a row per time (\code{t}, \code{y},
 \code{pred} the one-step forecast of \code{y} and \code{predse} its standard error,
 \code{resid} the standardised innovation \eqn{v_t / \sqrt{F_t}} (\code{NA}
-where \code{y} is missing), \code{filt} and \code{fse} the filtered level and its
+where \code{y} is missing; under \code{"exact"} these and the filtered
+columns are also \code{NA} where the start leaves them undefined, as
+above), \code{filt} and \code{fse} the filtered level and its
 standard error, \code{smo} and \code{sse} the smoothed level and its standard
 error, and for \code{"trend"} \code{slope}, \code{slse}, \code{sslope} and \code{ssse}, the
 filtered and smoothed slope); \code{fc}, a data frame of the forecasts
 (\code{h}, \code{fc}, \code{se}, \code{lo}, \code{hi}); \code{par}, the variances (\code{eps}, \code{eta}
 and for \code{"trend"} \code{zeta}); \code{loglik}; \code{aic}, \eqn{-2 \log L + 2k}
-with \eqn{k} the variances; \code{ml}, \code{TRUE} when they were estimated;
+with \eqn{k} the variances and under \code{"exact"} the \eqn{d} diffuse
+elements; \code{ml}, \code{TRUE} when they were estimated;
 and \code{model}.
 }
 \description{
@@ -55,36 +69,84 @@ state (from the observations up to \eqn{t}). The smoothed state, from
 the whole series, is that of the fixed-interval smoother of Rauch,
 Tung and Striebel (1965), computed by the backward recursion of Durbin
 and Koopman (2012, section 4.4), which needs no inverse of a state
-variance. The filter starts, as \code{\link[stats:StructTS]{stats::StructTS()}} does, from the
-first observation with slope 0 and a variance of \eqn{10^6} times the
-variance of the series (\eqn{10^6} when it is 0) for each state: an
-approximately diffuse start. The smoother takes the exact diffuse start
-(Durbin and Koopman 2012, sections 5.2 and 5.3), the limit of that
-start as its variance grows: from the large finite variance the
-smoothed variances at the first times would be the small difference
-of two large numbers, wrong in their leading digits. The two starts
-give filtered and smoothed states that differ by about the variances
-over the start variance. The log-likelihood is
-\eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 / F_t)} over the
-observations after the first one (level) or two (trend), the
-approximate diffuse likelihood (Harvey 1989, section 3.4).
+variance.
 
-Without \code{var} the variances are estimated by maximum likelihood with
-\eqn{\sigma^2_\varepsilon} concentrated out: for ratios
-\eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and \eqn{q_\zeta})
-the filter is run with \eqn{\sigma^2_\varepsilon = 1}, and
-\eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the \eqn{m}
-observations of the likelihood divided by \eqn{m} (Harvey 1989,
-section 3.4). The search is over \eqn{\log_{10}} of the ratios from
+The start, \code{init}. \code{"exact"}, the default, is the exact diffuse
+initialisation (Durbin and Koopman 2012, chapter 5; Koopman 1997): the
+first state has mean 0 and variance \eqn{\kappa I} with \eqn{\kappa \to
+\infty}, nothing known of the first level and slope. The variances are
+then \eqn{P_t = \kappa P_{\infty,t} + P_{*,t}} and \eqn{F_t = \kappa
+F_{\infty,t} + F_{*,t}}, \eqn{F_{\infty,t} = P_{\infty,t,11}}, and the
+filter of section 5.2 follows both parts until \eqn{P_\infty} of the
+filtered state is 0: after the first value that is not missing for the
+level, after the second for the trend (\eqn{d = 1} or 2 values), later
+when the first values are missing. The diffuse times are those up to
+that value: there \eqn{F_{\infty,t} > 0}. After them the filter is the
+usual one, and every filtered state is the exact mean and variance of
+the state given the values up to \eqn{t} under a flat prior on the
+first state (for the level the generalised least squares fit of the
+level at \eqn{t}): at the first value the filtered level is that
+value, with variance \eqn{\sigma^2_\varepsilon}. The smoother runs on
+the same filter (section 5.3), so its last state is the last filtered
+one.
+
+Under \code{"exact"} some columns of \code{states} are \code{NA}, where the quantity
+has no finite variance: \code{pred}, \code{predse} and \code{resid} at the diffuse
+times (the variance of the prediction of \eqn{y_t} grows as
+\eqn{\kappa F_{\infty,t}}); \code{filt} and \code{fse} at the times before the
+first value and, for the trend, at the missing times between the
+first and the second value (the level there moves with the unknown
+slope); \code{slope} and \code{slse} at every time before the second value.
+With the first two values observed: \code{pred} is \code{NA} at \eqn{t = 1}
+(level) or \eqn{t = 1, 2} (trend), and \code{slope} at \eqn{t = 1}.
+
+Its log-likelihood is the diffuse log-likelihood of Durbin and Koopman
+(2012, section 7.2.2), over the \eqn{m} values that are not missing,
+\deqn{\log L_d = -\frac{m}{2} \log 2\pi - \frac12 \sum_{t \in D}
+  \log F_{\infty,t} - \frac12 \sum_{t \notin D} \left(\log F_t +
+  \frac{v_t^2}{F_t}\right),}{log Ld = -m/2 log(2 pi) - 1/2 sum[t in D]
+  log Finf[t] - 1/2 sum[t not in D] (log F[t] + v[t]^2 / F[t]),}
+\eqn{D} the \eqn{d} values of the diffuse times (where
+\eqn{F_{\infty,t} > 0}); the constant counts all \eqn{m}. It is the
+limit of \eqn{\log L_\kappa + \frac{d}{2} \log \kappa}, with
+\eqn{L_\kappa} the likelihood of the start of variance \eqn{\kappa I},
+and for the level it is the restricted likelihood of the \eqn{m - 1}
+differences of successive values less \eqn{\frac12 \log 2\pi}.
+
+\code{"approx"} is the start of the earlier versions, which
+\code{\link[stats:StructTS]{stats::StructTS()}} takes too, kept to reproduce their results: the
+filter starts from the first value with slope 0 and a variance of
+\eqn{10^6} times the variance of the series (\eqn{10^6} when it is 0)
+for each state, and no column is \code{NA} but \code{resid} at missing times. Its
+log-likelihood is \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 /
+F_t)} over the values after the first \eqn{d}, the approximate diffuse
+likelihood (Harvey 1989, section 3.4). Its filtered states differ from
+the exact ones by about the variances over the start variance. The
+smoother takes the exact diffuse start under both: from the large
+finite variance the smoothed variances at the first times would be the
+small difference of two large numbers, wrong in their leading digits.
+
+Without \code{var} the variances are estimated by maximising that
+log-likelihood, with \eqn{\sigma^2_\varepsilon} concentrated out: for
+ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
+\eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
+and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the
+\eqn{m - d} values after the first \eqn{d}, divided by \eqn{m - d}
+(Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
+variances). The search is over \eqn{\log_{10}} of the ratios from
 -6 to 3: a grid by 0.5, then a compass search from its best point
 (each ratio moved up and down by a step, halved when no move helps,
 from 0.25 down to \eqn{10^{-7}}), the same steps in R and on the
 command line. A ratio at -6 is a level (or slope) that does not move;
-at 3, one that follows the data.
+at 3, one that follows the data. The AIC is \eqn{-2 \log L + 2k}, of
+the log-likelihood of \code{init}, with \eqn{k} the variances (2 or 3) and,
+under \code{"exact"}, the \eqn{d} diffuse elements of the start, which
+Durbin and Koopman (2012, section 7.4) count with the parameters.
 
 The forecasts carry on the last predicted state \eqn{a_{n+1}},
-\eqn{P_{n+1}}: \eqn{h} steps ahead the forecast is
-\eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
+\eqn{P_{n+1}} of the filter of \code{init} (under \code{"exact"} the exact mean
+and variance of the state given the series): \eqn{h} steps ahead
+the forecast is \eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
 \eqn{P_{n+h,11} + \sigma^2_\varepsilon}, where
 \deqn{P_{n+j+1} = T P_{n+j} T' + \mathrm{diag}(\sigma^2_\eta,
   \sigma^2_\zeta), \quad T = \begin{pmatrix} 1 & 1 \\ 0 & 1
@@ -104,9 +166,9 @@ Errors: \code{y} not numeric, with an infinite value, shorter than 3, or
 with fewer than 3 (level) or 4 (trend) values that are not missing;
 with all its values equal when \code{var} is estimated (the likelihood
 then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0);
-\code{model} not one of the two; \code{var} not 2 (level) or 3 (trend) numbers
-from 0 with the first above 0; \code{h} not a whole number from 0 to
-100000; \code{level} outside (0, 1).
+\code{model} or \code{init} not one of the two; \code{var} not 2 (level) or 3
+(trend) numbers from 0 with the first above 0; \code{h} not a whole
+number from 0 to 100000; \code{level} outside (0, 1).
 }
 \examples{
 # monthly burglaries, with two months missing
@@ -116,6 +178,8 @@ k$par
 head(k$states)
 k$fc
 kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
+# the start of earlier versions
+kalfl(y, h = 3, init = "approx")$par
 try(kalfl(y, var = c(0, 1)))
 }
 \references{
@@ -130,6 +194,11 @@ estimates of linear dynamic systems. \emph{AIAA Journal}, 3(8),
 Durbin, J. and Koopman, S. J. (2012). \emph{Time Series Analysis by State
 Space Methods}, 2nd ed. Oxford University Press.
 \doi{10.1093/acprof:oso/9780199641178.001.0001}
+
+Koopman, S. J. (1997). Exact initial Kalman filtering and smoothing
+for nonstationary time series models. \emph{Journal of the American
+Statistical Association}, 92(440), 1630-1638.
+\doi{10.1080/01621459.1997.10473685}
 
 Harvey, A. C. (1989). \emph{Forecasting, Structural Time Series Models and
 the Kalman Filter}. Cambridge University Press.

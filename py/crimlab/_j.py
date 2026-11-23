@@ -9113,19 +9113,22 @@ def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any 
 
 
 def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
-          level: Any = 0.95) -> Any:
+          level: Any = 0.95, init: Any = "exact") -> Any:
     """Kalman filter and smoother of a local level or local linear trend.
 
     The arguments and the result are those of R's ``kalfl()``: see its help
-    page.
+    page. The exact diffuse start (``init="exact"``) leaves the first
+    prediction undefined: None.
 
     Examples
     --------
     >>> r = kalfl(y=[1, 3, 2, 4, 6, 5], var=[1, 1], h=1)
-    >>> round(r["fc"]["fc"][0], 6), round(r["loglik"], 6)
-    (4.986111, -9.843488)
+    >>> r["states"]["pred"][:2], round(r["fc"]["fc"][0], 6), round(r["loglik"], 6)
+    ([None, 1.0], 4.986111, -10.762427)
+    >>> round(kalfl(y=[1, 3, 2, 4, 6, 5], var=[1, 1], h=1, init="approx")["loglik"], 6)
+    -9.843488
     """
-    return jcall("kalfl", y=y, model=model, var=var, h=h, level=level)
+    return jcall("kalfl", y=y, model=model, var=var, h=h, level=level, init=init)
 
 
 def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_: Any = None,
