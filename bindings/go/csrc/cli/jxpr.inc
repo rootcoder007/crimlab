@@ -981,7 +981,8 @@ bool rscchi(Ctx &c, Val &out) {
   out = vobj();
   put(out, "tab", vmat(tab, lx.g, ly.g));
   put(out, "test", f.o);
-  put(out, "deff", vnums(dlt));
+  // one design effect (a 2 x 2 table) is one number, as R gives it
+  put(out, "deff", dlt.size() == 1 ? vnum(dlt[0]) : vnums(dlt));
   put(out, "dbar", vnum(aux[0]));
   put(out, "a2", vnum(aux[1]));
   put(out, "des", nvec(4, dn, dv));
