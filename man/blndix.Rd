@@ -33,7 +33,8 @@ the main techniques of ICH E9 against bias (1998, sec. 2.3.1).
 control) and one column per guess (treatment, control, don't know).
 With \eqn{P_{gj}} the share of all participants who guessed \eqn{g} in
 arm \eqn{j}, \eqn{P_{g+}} the share who guessed \eqn{g},
-\eqn{Q_j} the share of arm \eqn{j} who gave a guess, \eqn{P_{dk}} the
+\eqn{Q_j = \sum_g P_{gj}} the share of all participants who are in arm
+\eqn{j} and gave a guess, \eqn{P_{dk}} the
 share who did not know, and weights \eqn{w_{gj}} of 0 for a correct and
 1/2 for a wrong guess, James, Bloch, Lee, Kraemer and Fuller (1996)
 compare the observed and expected disagreement among those who guessed,
