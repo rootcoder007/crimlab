@@ -165,10 +165,12 @@ small counts take their square roots or logs first.
 Errors: \code{y} not numeric, with an infinite value, shorter than 3, or
 with fewer than 3 (level) or 4 (trend) values that are not missing;
 with all its values equal when \code{var} is estimated (the likelihood
-then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0);
-\code{model} or \code{init} not one of the two; \code{var} not 2 (level) or 3
-(trend) numbers from 0 with the first above 0; \code{h} not a whole
-number from 0 to 100000; \code{level} outside (0, 1).
+then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0),
+or for the trend with its values on a straight line (each innovation
+after the first two values is 0); \code{model} or \code{init} not one of the
+two; \code{var} not 2 (level) or 3 (trend) numbers from 0 with the first
+above 0; \code{h} not a whole number from 0 to 100000; \code{level} outside
+(0, 1).
 }
 \examples{
 # monthly burglaries, with two months missing

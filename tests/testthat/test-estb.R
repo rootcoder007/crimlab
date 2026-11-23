@@ -296,6 +296,24 @@ test_that("kalfl() refuses to estimate the variances of a constant series", {
                "`y` must not be constant when `var` is estimated")
 })
 
+test_that("kalfl() refuses a series on a line for the trend model", {
+  # every innovation after the first two values is 0 whatever the
+  # variances: the likelihood grows without bound as eps goes to 0
+  msg <- paste("`y` must not lie on a straight line when `var` is",
+               "estimated for the trend model")
+  for (init in c("exact", "approx")) {
+    expect_error(kalfl(1:6, "trend", init = init), msg, fixed = TRUE)
+    expect_error(kalfl(c(2, NA, 6, 8, 10, 12), "trend", init = init), msg,
+                 fixed = TRUE)
+    s <- kalfl(1:6, "trend", var = c(1, 1, 1), h = 0, init = init)$states
+    expect_equal(s$filt[6:5], c(6, 5), tolerance = 1e-5)
+  }
+  expect_error(kalfl(c(NA, 3, 5, 7, 9)), NA)
+  expect_error(kalfl(c(1, 2, 3, 4, 5, 7), "trend"), NA)
+  e <- kalfl(1:6, "trend", var = c(1, 1, 1), h = 0)
+  expect_equal(e$states$resid[3:6], rep(0, 4), tolerance = 1e-15)
+})
+
 # The state at t under a flat prior on the first state, from y[1:t]: the
 # generalised least squares fit of y_s = mu_t - (t - s) nu_t + u_s, s <= t
 # observed, u_s = eps_s - sum(eta_k, k = s..t-1) + sum((k - s + 1) zeta_k,

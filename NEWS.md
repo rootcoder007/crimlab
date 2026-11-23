@@ -267,6 +267,9 @@
   where the start leaves it undefined, and the last smoothed state is
   the last filtered one. `init = "approx"` gives the numbers of the
   previous version, from a start variance of 1e6 var(y).
+* `kalfl(model = "trend")` refuses to estimate the variances of a series
+  on a straight line, whose likelihood grows without bound as eps goes
+  to 0.
 * `fct2k(y = )` takes the effects by Yates's algorithm, the fast
   Walsh-Hadamard transform of the run totals, and no longer builds the
   matrix of all contrasts: with 15 factors that matrix alone took 8 GB,
