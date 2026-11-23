@@ -187,6 +187,9 @@ ncvrt(inc, pop, "violent")
 ncvrt(inc, pop, "violent", by = "V3018", year = 2010)
 # the two years pooled, the number of victimisations by replication
 ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
+# the percentage of persons victimised, and the method before 2023
+ncvrt(inc, pop, "violent", est = "prev", year = 2010)
+ncvrt(inc, pop, "violent", est = "prev", year = 2010, prev = "old")
 try(ncvrt(inc, pop, "burglary"))
 ```
 
@@ -218,7 +221,7 @@ ncvpc(inc, pop, "V4399", 1, by = "V3018")
 
 ## Test of the difference between two NCVS estimates
 
-`ncvdf()`: Whether two victimisation rates or totals of the National Crime Victimization Survey differ: two years, two poolings of years, or two groups of victims in the same years, with the covariance of the two estimates taken from the design.
+`ncvdf()`: Whether two victimisation rates, totals, prevalences or numbers of incidents of the National Crime Victimization Survey differ: two years, two poolings of years, or two groups of victims in the same years, with the covariance of the two estimates taken from the design.
 
 ```{r ncvdf}
 set.seed(3)
@@ -239,6 +242,7 @@ inc <- data.frame(
 # 2004 and 2005 share their first-stage units; 2011 is independent
 ncvdf(inc, pop, 2004, 2005)
 ncvdf(inc, pop, c(2004, 2005), 2011, est = "total")
+ncvdf(inc, pop, 2004, 2011, est = "prev")
 ncvdf(inc, pop, 2011, 2011, by = "V3018",
       grp = c("(1) Male", "(2) Female"))
 ```
@@ -259,6 +263,13 @@ ncvgvf(10554559, a = list(c(-0.00020353, -0.00028723, -0.00020722)),
        rhoy = 0.14)
 # the rate of simple assault in 2012 per 1,000 persons
 ncvgvf(18.2, 261996322, b = 6439, c = 3.704, est = "rate")
+# the same from the bundled tables
+ncvgvf(6842593, year = 2012, set = "person")
+ncvgvf(c(5812523, 6842593), year = 2011:2012, set = "person",
+       crime = "violent", test = TRUE)
+ncvgvf(10554559, year = list(2010:2012), set = "property",
+       crime = "burglary")
+head(ncvgvf(table = TRUE)$par)
 ```
 
 ## Plots of NCVS estimates: trends and comparisons of methods
