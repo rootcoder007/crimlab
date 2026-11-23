@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for the environmental-crime kernels (env.cpp): the
 // LMDI contributions of two-factor identities by hand, their sum, the

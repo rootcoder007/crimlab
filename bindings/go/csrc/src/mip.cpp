@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Multiple imputation by predictive mean matching (crimlab.h, mipmm()):
 // van Buuren (2018, sec. 3.4 and ch. 4). Each of m chains starts the

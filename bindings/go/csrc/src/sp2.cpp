@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, more spatial methods: the nearest-neighbour index under
 // Manhattan distance, head-bang smoothing, the correlated random walk of a

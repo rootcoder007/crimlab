@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Self-exciting point processes and series (src/btm.cpp): the residuals
 // and simulation of a Hawkes process, and change points in a series.

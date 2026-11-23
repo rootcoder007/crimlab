@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of src/fp.cpp: the table lookups, and the energy of runs worked by
 // hand from the Green Algorithms formula and codecarbon's fallbacks.

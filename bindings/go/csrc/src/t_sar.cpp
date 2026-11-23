@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of src/sar.cpp: closed forms of search theory (Koopman 1956, 1957;
 // Frost 1996) and the refusals of the kernels.

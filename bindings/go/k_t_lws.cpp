@@ -1,3 +1,3 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Made by tools/vendor.sh; do not edit.
 #include "csrc/src/t_lws.cpp"

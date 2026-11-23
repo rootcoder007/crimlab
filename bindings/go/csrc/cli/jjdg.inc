@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Courts (src/bjdg.cpp): judge designs as instruments, and the share of
 // sentences at a mandatory minimum.

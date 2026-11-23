@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for clab_kmrec (src/kmr.cpp): the Kaplan-Meier curve,
 // Greenwood's sum and the median by hand, and the log-rank statistic of

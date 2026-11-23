@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // smlci(), mnarsn(), hjkipw(), aipwx(), psmtch() and nbreg() (R/esta.R)
 // for clab_jrun(): the same numbers in the same order of operations. The Wilson and Clopper-Pearson limits

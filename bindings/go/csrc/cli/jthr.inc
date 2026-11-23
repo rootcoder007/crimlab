@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of discrimination in searches (src/bthr.cpp): hit rates, the
 // threshold model and the rank order of officer groups.

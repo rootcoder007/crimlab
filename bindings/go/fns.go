@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 // Made by tools/vendor.sh from the table of cli/jrun.cpp; do not edit.
 

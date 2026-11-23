@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for clab_lwss (src/lws.cpp). Built only with
 // the self-test (selftest.cpp).

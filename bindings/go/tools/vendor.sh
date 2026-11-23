@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Copies the kernels (every .cpp and .h of ../../src that does not include
 # R's headers, the rule py/setup.py follows) and cli/jrun.cpp with its
 # headers into csrc/, writes one k_<file>.cpp per source that includes
@@ -20,10 +20,10 @@ cp "$top/cli/jrun.cpp" "$top/cli/jrun.h" "$top"/cli/*.inc "$here/csrc/cli/"
 for f in "$here"/csrc/src/*.cpp "$here/csrc/cli/jrun.cpp"; do
   d=$(basename "$(dirname "$f")")
   b=$(basename "$f" .cpp)
-  printf '// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception\n// Made by tools/vendor.sh; do not edit.\n#include "csrc/%s/%s.cpp"\n' "$d" "$b" > "$here/k_$b.cpp"
+  printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Made by tools/vendor.sh; do not edit.\n#include "csrc/%s/%s.cpp"\n' "$d" "$b" > "$here/k_$b.cpp"
 done
 {
-  printf '// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception\n\n'
+  printf '// SPDX-License-Identifier: GPL-3.0-or-later\n\n'
   printf '// Made by tools/vendor.sh from the table of cli/jrun.cpp; do not edit.\n\n'
   printf 'package crimlab\n'
   awk -F'"' '

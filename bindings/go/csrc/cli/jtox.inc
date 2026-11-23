@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Forensic toxicology (src/btox.cpp): calibration lines, values below the
 // limit of detection, postmortem redistribution, ethanol after death and

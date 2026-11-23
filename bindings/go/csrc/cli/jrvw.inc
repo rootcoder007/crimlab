@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Reviews, entitlements and decision makers (R/rvw.R): whether a review
 // due by a set day was held, on how many days of a stay an entitlement was

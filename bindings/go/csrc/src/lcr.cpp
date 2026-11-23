@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, the life course and the justice pipeline: the age-crime
 // curve of a mixture of latent types (clab_agemix) and its panel test

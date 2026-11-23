@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Self-test of the corrections kernels: incapacitation, careers, selective
 // labels, spell lengths, sentence-effect bounds, hazards after depletion.

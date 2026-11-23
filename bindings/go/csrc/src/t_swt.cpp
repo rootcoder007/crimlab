@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of the spatial weights (src/swt.cpp), the autocorrelation
 // statistics (src/lsa.cpp) and the directional mean: brute force, dense

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Generalisability weights and diagnostics (crimlab.h, gensw()): the
 // chance of being in the trial given the covariates (the sampling score,

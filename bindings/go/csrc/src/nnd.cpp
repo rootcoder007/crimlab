@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, distance analysis: the nearest-neighbour index of Clark and
 // Evans with Donnelly's edge correction, k-order nearest-neighbour

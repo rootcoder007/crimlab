@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, custody and courts as stocks and flows: person-days,
 // average daily population and length of stay (clab_stkflw), the

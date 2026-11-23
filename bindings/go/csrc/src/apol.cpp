@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Air pollution: Pasquill-Gifford dispersion coefficients (Briggs 1973),
 // Briggs plume rise (Briggs 1975; EPA ISC3), the Gaussian plume and puff

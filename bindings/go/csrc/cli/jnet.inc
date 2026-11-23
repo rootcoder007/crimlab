@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Networks (src/bind.cpp): degree, betweenness, closeness, eigenvector,
 // cores, components, Louvain communities, modularity, brokerage, the

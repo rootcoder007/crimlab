@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for the series kernels (src/trn.cpp): Mann-Kendall's S,
 // its variance and exact p-value by hand (with ties), the Theil-Sen slope,
