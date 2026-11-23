@@ -227,6 +227,44 @@
 #' of calibration within released cases only and takes the cases as
 #' allotted to decision-makers as good as at random.
 #'
+#' @section Label choice:
+#' A score is validated against the outcome it was built to predict,
+#' and that outcome is a choice of label: a recorded rearrest stands for
+#' offending, a cost of care for a need. Where the label is recorded
+#' more often for one group than the target is (more patrols, more
+#' contact), a score can be calibrated for the label in every group and
+#' not for the target (Obermeyer et al. 2019; Barocas, Hardt and
+#' Narayanan 2023, ch. 2). Two checks follow. (1) Validate the same
+#' score against each candidate label in turn, `rskval(p, y = rearrest,
+#' grp = g)` and `rskval(p, y = reconviction, grp = g)`, and compare
+#' `cal` (`oe`, `citl`) and `tab` by group: calibration that holds by
+#' group for one label and not for the other says the groups differ in
+#' how the two labels relate. (2) Give a measure that is not 0/1 as
+#' `alt`. With the bins \eqn{b} of the score for all cases (those of
+#' `tab` for group `"all"`) and \eqn{a_i} the measure, `alt` gives for
+#' all cases and for each group \eqn{g} in each bin the count
+#' \eqn{n_{gb} = \sum_{i \in g, b} w_i}{n_gb = sum_(i in g, b) w_i},
+#' the mean and its standard error
+#' \deqn{\bar a_{gb} = \frac{1}{n_{gb}} \sum_{i \in g, b} w_i a_i,
+#'   \qquad \mathrm{se}_{gb} = \Big(\frac{\sum_{i \in g, b} w_i (a_i -
+#'   \bar a_{gb})^2}{(n_{gb} - 1)\, n_{gb}}\Big)^{1/2}}{abar_gb =
+#'   sum_(i in g, b) w_i a_i / n_gb, se_gb = sqrt(sum_(i in g, b) w_i
+#'   (a_i - abar_gb)^2 / ((n_gb - 1) n_gb))}
+#' (the mean `NA` in an empty cell, the standard error `NA` unless
+#' \eqn{n_{gb} > 1}{n_gb > 1}) and the normal interval \eqn{\bar a_{gb}
+#' \pm z\, \mathrm{se}_{gb}}{abar_gb +/- z se_gb}. `altdif` gives
+#' \eqn{\bar a_{gb} - \bar a_{hb}}{abar_gb - abar_hb} for each pair of
+#' groups in each bin, with standard error \eqn{(\mathrm{se}_{gb}^2 +
+#' \mathrm{se}_{hb}^2)^{1/2}}{sqrt(se_gb^2 + se_hb^2)} and a two-sided
+#' normal test (independent groups; one test per bin, no correction for
+#' their number). A higher mean of the other measure in one group at the
+#' same score is the pattern Obermeyer et al. found: at equal risk
+#' scores one group was sicker. The comparison holds the score fixed,
+#' not the cases: it does not say why the measures differ, and a measure
+#' recorded with the same bias as the label repeats it. With weights
+#' from a horizon (`cens = "ipcw"`) the standard errors are `NA` as
+#' above.
+#'
 #' @section Assumptions and limits:
 #' The cases are independent; `w` are counts, not sampling weights, and
 #' no survey design enters any variance. DeLong's variance is
@@ -277,6 +315,10 @@
 #'   value lies in 0 to 1), or `TRUE` or `FALSE` to say whether it is
 #'   one. The Brier score and the calibration measures are computed for
 #'   probabilities only.
+#' @param alt `NULL` or another measure of the same cases (a count or
+#'   any number, such as later contacts, days in custody, a need):
+#'   finite numbers, one per case. Its mean is given by bin of the score
+#'   and group (`alt`, `altdif`): the label-choice audit below.
 #' @param level The confidence level of the intervals: one number
 #'   strictly between 0 and 1.
 #' @return An object of class `rskval`, a list of data frames with the
@@ -297,7 +339,12 @@
 #'   and `npv` each followed by its interval, as `senslo`, `senshi`, and
 #'   `cerr`); `band`, `NULL` without `cuts`, otherwise one row per group
 #'   and band (`grp`, `band`, `n`, `events`, `pred`, `obs`, `lo`, `hi`);
-#'   and `n`, `prob`, `bins`, `cost`, `at`, `cens` (both `NULL` without
+#'   `alt`, `NULL` without `alt`, otherwise one row per group and bin
+#'   of `tab` for all cases (`grp`, `bin`, `n`, `mean`, `se`, `lo`,
+#'   `hi`); `altdif`, `NULL` without `alt` or `grp`, otherwise one row
+#'   per pair of groups and bin (`bin`, `g1`, `g2`, `dif`, the first
+#'   mean less the second, `se`, `z`, `p`); and `n`, `prob`, `bins`,
+#'   `cost`, `at`, `cens` (both `NULL` without
 #'   a horizon) and `level`. A measure that cannot be computed in a
 #'   group is `NA`.
 #' @references
@@ -339,6 +386,15 @@
 #'   Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999).
 #'   Assessment and comparison of prognostic classification schemes for
 #'   survival data. *Statistics in Medicine*, 18(17-18), 2529-2545.
+#'
+#'   Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019).
+#'   Dissecting racial bias in an algorithm used to manage the health of
+#'   populations. *Science*, 366(6464), 447-453.
+#'   \doi{10.1126/science.aax2342}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
+#'   Machine Learning: Limitations and Opportunities*. MIT Press,
+#'   Cambridge, MA.
 #'
 #'   Uno, H., Cai, T., Tian, L. and Wei, L. J. (2007). Evaluating
 #'   prediction rules for t-year survivors with censored regression
@@ -391,6 +447,17 @@
 #' cc <- runif(n, 100, 900)
 #' rskval(1 - exp(-0.002 * 365 * exp(lp)), time = pmin(tt, cc),
 #'        event = tt <= cc, at = 365)$cal[c("oe", "slope")]
+#' # label choice: the same score against rearrest and against
+#' # reconviction, and a count of later contacts by score bin and group
+#' grp <- sample(c("a", "b"), n, TRUE)
+#' off <- rbinom(n, 1, plogis(lp))
+#' rearr <- pmax(off, rbinom(n, 1, ifelse(grp == "b", 0.25, 0.05)))
+#' conv <- off * rbinom(n, 1, 0.8)
+#' cont <- rpois(n, exp(0.5 + lp + 0.6 * (grp == "b")))
+#' ph <- plogis(lp)
+#' rskval(ph, rearr, grp = grp)$cal[c("grp", "oe", "citl")]
+#' rskval(ph, conv, grp = grp)$cal[c("grp", "oe", "citl")]
+#' rskval(ph, off, grp = grp, bins = 4, alt = cont)$altdif
 #' # calibration by leniency group: the strict judges also see `u`
 #' m <- 3000
 #' len <- sample(c("lenient", "middle", "strict"), m, TRUE)
@@ -419,12 +486,13 @@ rskval <- function(
   at = NULL,
   cens = c("ipcw", "drop"),
   prob = NULL,
+  alt = NULL,
   level = 0.95
 ) {
   fn <- "rskval"
   cens <- .ckmarg("cens", fn)
   hz <- .rvhor(y, time, event, at, w, cens, fn)
-  d <- .rvin(score, y, grp, w, score2, prob, hz, fn)
+  d <- .rvin(score, y, grp, w, score2, prob, hz, alt, fn)
   bins <- .cknum(bins, "bins", fn, min = 2, whole = TRUE)
   if (!is.null(cut)) cut <- .cknum(cut, "cut", fn, scalar = FALSE)
   if (!is.null(cuts)) {
@@ -453,6 +521,10 @@ rskval <- function(
     dif = if (length(lab) > 1L) .rvdif(auc[-1L, ]),
     pair = bind("pair"), brier = bind("brier"), cal = bind("cal"),
     tab = bind("tab"), thr = bind("thr"), band = bind("band"),
+    alt = if (!is.null(d[["alt"]])) .rvalt(d, bins, z),
+    altdif = if (!is.null(d[["alt"]]) && length(lab) > 2L) {
+      .rvaltd(d, bins, z)
+    },
     n = sum(d[["w"]]), prob = d[["prob"]], bins = bins, cost = cost,
     at = at, cens = if (!is.null(at)) cens, level = level
   )
@@ -531,7 +603,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' The arguments of rskval(), checked.
 #' @noRd
-.rvin <- function(score, y, grp, w, score2, prob, hz, fn) {
+.rvin <- function(score, y, grp, w, score2, prob, hz, alt, fn) {
   s <- .cknum(score, "score", fn, scalar = FALSE)
   n <- length(s)
   if (is.null(hz)) {
@@ -542,6 +614,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   }
   wt <- if (is.null(w)) rep(1, n) else .evnum(w, "w", n, fn, positive = TRUE)
   s2 <- if (!is.null(score2)) .evnum(score2, "score2", n, fn)
+  al <- if (!is.null(alt)) .evnum(alt, "alt", n, fn)
   gr <- list(code = rep(1L, n), lev = character())
   if (!is.null(grp)) gr <- .eblab(grp, "grp", fn, n)
   in01 <- all(s >= 0 & s <= 1)
@@ -556,6 +629,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     .ckstop(fn, "`y` must hold both outcomes, 0 and 1")
   }
   list(s = as.numeric(s)[k], y = yy, w = (wt * hz[["hw"]])[k], s2 = s2[k],
+       alt = al[k],
        g = gr[["code"]][k], glev = gr[["lev"]], prob = prob,
        noci = hz[["noci"]])
 }
@@ -610,6 +684,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                 cal = c("intlo", "inthi", "slopelo", "slopehi", "citllo",
                         "citlhi", "hl", "hldf", "hlp"),
                 tab = c("lo", "hi"), band = c("lo", "hi"),
+                alt = c("se", "lo", "hi"), altdif = c("se", "z", "p"),
                 thr = c("senslo", "senshi", "speclo", "spechi", "ppvlo",
                         "ppvhi", "npvlo", "npvhi"))
   for (k in names(blank)) {
@@ -882,4 +957,57 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     NA_real_
   }
   o
+}
+
+#' The count, mean and standard error of the other measure of the rows
+#' of group k (0: all) in each bin of the score for all cases.
+#' @noRd
+.rvam <- function(d, b, k, nb) {
+  t(vapply(seq_len(nb), function(j) {
+    i <- b == j & (k == 0L | d[["g"]] == k)
+    w <- d[["w"]][i]
+    a <- d[["alt"]][i]
+    n <- sum(w)
+    m <- if (n > 0) sum(w * a) / n else NA_real_
+    se <- if (n > 1) sqrt(sum(w * (a - m)^2) / (n - 1) / n) else NA_real_
+    c(n, m, se)
+  }, numeric(3)))
+}
+
+#' The table `alt`.
+#' @noRd
+.rvalt <- function(d, bins, z) {
+  b <- .rvbin(d[["s"]], d[["w"]], bins)
+  nb <- max(b)
+  lab <- c("all", d[["glev"]])
+  r <- do.call(rbind, lapply(seq_along(lab), function(k) {
+    m <- .rvam(d, b, k - 1L, nb)
+    data.frame(grp = lab[k], bin = seq_len(nb), n = m[, 1L], mean = m[, 2L],
+               se = m[, 3L], lo = m[, 2L] - z * m[, 3L],
+               hi = m[, 2L] + z * m[, 3L])
+  }))
+  row.names(r) <- NULL
+  r
+}
+
+#' The table `altdif`: every pair of groups in each bin.
+#' @noRd
+.rvaltd <- function(d, bins, z) {
+  b <- .rvbin(d[["s"]], d[["w"]], bins)
+  nb <- max(b)
+  K <- length(d[["glev"]])
+  m <- lapply(seq_len(K), function(k) .rvam(d, b, k, nb))
+  ij <- which(upper.tri(diag(K)), arr.ind = TRUE)
+  ij <- ij[order(ij[, 1L], ij[, 2L]), , drop = FALSE]
+  r <- do.call(rbind, lapply(seq_len(nrow(ij)), function(q) {
+    a <- m[[ij[q, 1L]]]
+    e <- m[[ij[q, 2L]]]
+    df <- a[, 2L] - e[, 2L]
+    se <- sqrt(a[, 3L]^2 + e[, 3L]^2)
+    data.frame(bin = seq_len(nb), g1 = d[["glev"]][ij[q, 1L]],
+               g2 = d[["glev"]][ij[q, 2L]], dif = df, se = se, z = df / se,
+               p = 2 * stats::pnorm(-abs(df / se)))
+  }))
+  row.names(r) <- NULL
+  r
 }

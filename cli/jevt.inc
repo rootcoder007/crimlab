@@ -28,6 +28,9 @@ inline double qlg(double p) { return std::log(p / (1 - p)); }
 inline double lpn(double z) { return z > 0 ? std::log1p(-pn(-z)) : std::log(pn(z)); }
 inline double ldn(double z) { return -z * z / 2 - 0.91893853320467274178; }
 
+// the two-sided normal p-value of z; NA and NaN pass through as R gives them
+inline double p2(double z) { return std::isnan(z) ? z : 2 * pn(-std::fabs(z)); }
+
 inline double sum(const Vd &x) { return nsum(x.data(), x.size()); }
 
 // .evinv(): the inverse of a symmetric positive definite p by p matrix
@@ -470,10 +473,10 @@ bool cmprk(Ctx &c, Val &out) {
 // ---- rskval ------------------------------------------------------------
 
 struct Rvd {
-  Vd s, y, w, s2;
+  Vd s, y, w, s2, alt;
   std::vector<int> g;  // from 0
   std::vector<std::string> glev;
-  bool prob = false, noci = false, has2 = false;
+  bool prob = false, noci = false, has2 = false, hasa = false;
   Vd cut, cuts;
   double cost = 1;
 };
@@ -565,6 +568,9 @@ inline bool rvin(Ctx &c, const Rvh &h, Rvd &d) {
   if (c.has("w")) CK(evnum(c, "w", n, true, wt));
   d.has2 = c.has("score2");
   if (d.has2) CK(evnum(c, "score2", n, false, s2));
+  Vd al;
+  d.hasa = c.has("alt");
+  if (d.hasa) CK(evnum(c, "alt", n, false, al));
   std::vector<int> gc(n, 0);
   if (c.has("grp")) {
     Lb gr;
@@ -591,6 +597,7 @@ inline bool rvin(Ctx &c, const Rvh &h, Rvd &d) {
     d.y.push_back(y[i]);
     d.w.push_back(wt[i] * hw[i]);
     if (d.has2) d.s2.push_back(s2[i]);
+    if (d.hasa) d.alt.push_back(al[i]);
     d.g.push_back(gc[i]);
   }
   if (a1 || a0) return ckstop(c, "`y` must hold both outcomes, 0 and 1");
@@ -988,6 +995,23 @@ inline void rvone(const Rvd &d, int grp, const std::string &g, int bins, double 
   o.chlp.push_back(df >= 1 ? pchi(hl, df) : NA);
 }
 
+// .rvam(): count, mean and standard error of alt for group k (-1: all)
+// in bin j of b.
+inline void rvam(const Rvd &d, const std::vector<int> &b, int k, int j, double &n, double &m, double &se) {
+  Vd w, a;
+  for (std::size_t i = 0; i < d.s.size(); ++i) {
+    if (b[i] != j || (k >= 0 && d.g[i] != k)) continue;
+    w.push_back(d.w[i]);
+    a.push_back(d.alt[i]);
+  }
+  n = sum(w);
+  Vd wa(w.size()), e(w.size());
+  for (std::size_t i = 0; i < w.size(); ++i) wa[i] = w[i] * a[i];
+  m = n > 0 ? sum(wa) / n : NA;
+  for (std::size_t i = 0; i < w.size(); ++i) e[i] = w[i] * (a[i] - m) * (a[i] - m);
+  se = n > 1 ? std::sqrt(sum(e) / (n - 1) / n) : NA;
+}
+
 bool rskval(Ctx &c, Val &out) {
   int cens = 0;
   CK(ckarg(c, "cens", {"ipcw", "drop"}, cens));
@@ -1152,6 +1176,70 @@ bool rskval(Ctx &c, Val &out) {
     put(out, "band", f.o);
   } else {
     put(out, "band", Val());
+  }
+  if (d.hasa) {
+    const std::vector<int> b = rvbin(d.s, d.w, bins);
+    int nb = 0;
+    for (int k : b) nb = std::max(nb, k + 1);
+    const std::size_t G = d.glev.size();
+    std::vector<Vd> N(G + 1, Vd(nb)), Mn(G + 1, Vd(nb)), Se(G + 1, Vd(nb));
+    std::vector<std::string> ag;
+    Vd ab, an, am, as, al, ah;
+    for (std::size_t k = 0; k <= G; ++k) {
+      for (int j = 0; j < nb; ++j) {
+        rvam(d, b, sat<int>(k) - 1, j, N[k][sat<std::size_t>(j)], Mn[k][sat<std::size_t>(j)], Se[k][sat<std::size_t>(j)]);
+        const double m = Mn[k][sat<std::size_t>(j)], se = Se[k][sat<std::size_t>(j)];
+        ag.push_back(k == 0 ? std::string("all") : d.glev[k - 1]);
+        ab.push_back(j + 1);
+        an.push_back(N[k][sat<std::size_t>(j)]);
+        am.push_back(m);
+        as.push_back(se);
+        al.push_back(m - z * se);
+        ah.push_back(m + z * se);
+      }
+    }
+    Frame f;
+    f.str("grp", ag);
+    f.num("bin", ab);
+    f.num("n", an);
+    f.num("mean", am);
+    f.num("se", blank(as));
+    f.num("lo", blank(al));
+    f.num("hi", blank(ah));
+    put(out, "alt", f.o);
+    if (G > 1) {
+      std::vector<std::string> g1, g2;
+      Vd db, df, se, zz, pp;
+      for (std::size_t i = 1; i <= G; ++i) {
+        for (std::size_t k = i + 1; k <= G; ++k) {
+          for (int j = 0; j < nb; ++j) {
+            const std::size_t q = sat<std::size_t>(j);
+            const double f1 = Mn[i][q] - Mn[k][q], s1 = std::sqrt(Se[i][q] * Se[i][q] + Se[k][q] * Se[k][q]);
+            db.push_back(j + 1);
+            g1.push_back(d.glev[i - 1]);
+            g2.push_back(d.glev[k - 1]);
+            df.push_back(f1);
+            se.push_back(s1);
+            zz.push_back(f1 / s1);
+            pp.push_back(p2(f1 / s1));
+          }
+        }
+      }
+      Frame e;
+      e.num("bin", db);
+      e.str("g1", g1);
+      e.str("g2", g2);
+      e.num("dif", df);
+      e.num("se", blank(se));
+      e.num("z", blank(zz));
+      e.num("p", blank(pp));
+      put(out, "altdif", e.o);
+    } else {
+      put(out, "altdif", Val());
+    }
+  } else {
+    put(out, "alt", Val());
+    put(out, "altdif", Val());
   }
   put(out, "n", vnum(sum(d.w)));
   put(out, "prob", vbool(d.prob));
@@ -1985,7 +2073,6 @@ inline bool cxin(Ctx &c, Cxd &d) {
   return true;
 }
 
-inline double p2(double z) { return std::isnan(z) ? NA : 2 * pn(-std::fabs(z)); }
 
 bool coxreg(Ctx &c, Val &out) {
   int ties = 0;

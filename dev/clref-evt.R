@@ -121,3 +121,11 @@ bad("dynprb", d = dpd[dpd$wave == 2, ], id = "id", y = "y", time = "wave")
 bad("dynprb", d = rbind(dpd, dpd[1, ]), id = "id", y = "y", time = "wave")
 bad("dynprb", d = dpd, id = "id", y = "y", time = "wave", nq = 1)
 bad("dynprb", d = dpd, id = 1, y = "y", time = "wave")
+
+# rskval: the other measure by bin and group (label choice)
+ok("rskval", score = c(0.1, 0.2, 0.2, 0.4, 0.5, 0.5, 0.7, 0.8, 0.9, 0.9),
+   y = c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1), grp = rep(c("a", "b"), 5), bins = 3,
+   alt = c(2, 5, 1, 4, 3, 7, 2, 6, 4, 8), w = c(1, 2, 1, 1, 3, 1, 1, 2, 1, 1))
+ok("rskval", score = sc, y = yy, grp = gg, bins = 2, alt = seq_along(sc)^2)
+ok("rskval", score = sc, time = tm8, event = ev8, at = 5, alt = tm8)
+bad("rskval", score = sc, y = yy, alt = 1:3)
