@@ -1010,6 +1010,29 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #' (G - 1)`, `G` the clusters (rows for `"hc1"`); `"none"` does not.
 #' Tests use the normal.
 #'
+#' In symbols, with \eqn{\eta_i = \log o_i + x_i'b}, the residual is
+#' \eqn{u_i = y_i e^{-\eta_i} - 1}{u_i = y_i exp(-eta_i) - 1} (`"mult"`) or
+#' \eqn{u_i = y_i - e^{\eta_i}}{u_i = y_i - exp(eta_i)} (`"add"`), the
+#' moments \eqn{g(b) = \sum_i z_i u_i(b)}{g(b) = sum_i z_i u_i(b)} and
+#' \eqn{G = \partial g / \partial b'}{G = dg / db'}, and each step solves
+#' \deqn{\hat b = \arg\min_b \; g(b)' W g(b), \quad W_1 = (Z'Z)^{-1}, \quad
+#'   W_2 = \hat S^{-1}, \quad \hat S = \sum_c (Z_c'u_c)(Z_c'u_c)',}{b =
+#'   argmin g(b)' W g(b), W_1 = (Z'Z)^-1, W_2 = S^-1, S = sum_c (Z_c' u_c)
+#'   (Z_c' u_c)',}
+#' the sum over clusters \eqn{c} (single rows for `"hc1"`, so that
+#' \eqn{\hat S = \sum_i u_i^2 z_i z_i'}{S = sum_i u_i^2 z_i z_i'}: the
+#' form quoted above for the additive residual, with the multiplicative
+#' residual in its place for `"mult"`). Then
+#' \deqn{V = (G'\hat S^{-1}G)^{-1} \; (two, iter), \quad V = (G'WG)^{-1}
+#'   G'W\hat S W G (G'WG)^{-1} \; (one),}{V = (G' S^-1 G)^-1 (two, iter), V
+#'   = (G'WG)^-1 G'W S W G (G'WG)^-1 (one),}
+#' times \eqn{G_c / (G_c - 1)} for `ssc = "G"`, and \eqn{J = g(\hat b)'
+#' \hat S^{-1} g(\hat b)}{J = g(b)' S^-1 g(b)} on \eqn{q - k} degrees of
+#' freedom, \eqn{q} the moment conditions and \eqn{k} the coefficients
+#' (with the effects in both, the excluded instruments less the endogenous
+#' columns). A small J p-value says the instruments disagree; a large one
+#' does not show they are valid.
+#'
 #' Hansen's J. The criterion `g'S^-1 g` at the two-step (or iterated)
 #' estimate, chi-squared on the number of instruments less the number of
 #' endogenous columns when they are valid (Mullahy 1997, p. 590); not
@@ -1063,6 +1086,7 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #'   Windmeijer, F. A. G. and Santos Silva, J. M. C. (1997). Endogeneity in
 #'   count data models: an application to demand for health care. *Journal
 #'   of Applied Econometrics*, 12(3), 281-294.
+#'   \doi{10.1002/(SICI)1099-1255(199705)12:3<281::AID-JAE436>3.0.CO;2-1}
 #' @seealso [ppmlcf()], [ppmlfe()], [ivfe()]
 #' @examples
 #' # simulated: an unmeasured shock v multiplies the mean and moves the
