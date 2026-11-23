@@ -242,7 +242,7 @@ plot(res)
 
 ## Age-period-cohort model by the intrinsic estimator
 
-`apcie()`: Asks how much of the change in a rate (arrests, imprisonment, victimisation per head) over the years belongs to age, to the period and to the generation (cohort) people were born into. From a table of counts by age group (rows) and period (columns), with equal widths, and the population at risk in each cell, the Poisson log-linear model
+`apcie()`: Asks how much of the change in a rate (arrests, imprisonment, victimisation per head) over the years belongs to age, to the period and to the generation (cohort) people were born into.
 
 ```{r apcie}
 # arrests by five-year age group (rows) and five-year period (columns)

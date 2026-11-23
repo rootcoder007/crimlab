@@ -224,7 +224,7 @@ hilltl(k, xmin = 1)
 
 ## Capture-recapture estimates of a hidden population
 
-`crcap()`: How many offenders, victims or incidents no list records, from the overlap of two or three lists (police records, hospital records, a survey). With n_1 and n_2 on the two lists and m on both, the Lincoln-Petersen estimate N = n1 n2 / m (Lincoln 1930) assumes the lists are independent; when being on one list changes the odds of being on the other by at most a factor kappa = `kappa`, the truth lies within [n1 n2 / (kappa m), kappa n1 n2 / m] (`lower`, `upper`), and no data can narrow that box. Chapman's estimate and Seber's standard error are
+`crcap()`: How many offenders, victims or incidents no list records, from the overlap of two or three lists (police records, hospital records, a survey). With n_1 and n_2 on the two lists and m on both, the Lincoln-Petersen estimate N = n1 n2 / m (Lincoln 1930) assumes the lists are independent; when being on one list changes the odds of being on the other by at most a factor kappa = `kappa`, the truth lies within [n1 n2 / (kappa m), kappa n1 n2 / m] (`lower`, `upper`), and no data can narrow that box.
 
 ```{r crcap}
 crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)

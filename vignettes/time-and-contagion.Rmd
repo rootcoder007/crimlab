@@ -69,7 +69,7 @@ hwksim(c(a0 = log(0.01), eta = 0.5, beta = 1), 50,
 
 ## Trend in a series: rate ratio, Mann-Kendall and Theil-Sen
 
-`trndrr()`: Measures the trend in a short series of counts (admissions, incidents or placements per year) three ways. The Poisson log-linear model
+`trndrr()`: Measures the trend in a short series of counts (admissions, incidents or placements per year) three ways.
 
 ```{r trndrr}
 y <- c(402, 377, 390, 368, 331, 310, 305)
@@ -87,7 +87,7 @@ plot(res)
 
 ## Change point: a step in a series and Pettitt's test
 
-`stpcp()`: Asks whether a series moved to a new level, and where. The step scan takes every split after period `k` with at least `minseg` periods on each side, and the largest between-segment sum of squares
+`stpcp()`: Asks whether a series moved to a new level, and where.
 
 ```{r stpcp}
 stpcp(c(100, 104, 98, 60, 63, 58), x = 2018:2023)
@@ -96,7 +96,7 @@ stpcp(c(100, 104, 98, 101, 97, 60, 63, 58, 61, 59), nperm = 999, seed = 1)
 
 ## CUSUM surveillance of counts
 
-`cusrv()`: Watches a series of counts for a rise above what is expected: the cumulative sum (Page 1954)
+`cusrv()`: CUSUM surveillance of counts
 
 ```{r cusrv}
 y <- c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12)
@@ -141,7 +141,7 @@ plot(res)
 
 ## Split-population (cure) model of recidivism
 
-`spcure()`: Asks two questions that an ordinary survival model runs together: what share of people released will ever be reconvicted, and how soon those who are reconvicted fail. A Kaplan-Meier curve of time to reconviction levels off well above 0: many released people never fail, however long they are followed. Schmidt and Witte (1989) model this with a split population: person i would eventually fail with chance
+`spcure()`: Asks two questions that an ordinary survival model runs together: what share of people released will ever be reconvicted, and how soon those who are reconvicted fail. A Kaplan-Meier curve of time to reconviction levels off well above 0: many released people never fail, however long they are followed.
 
 ```{r spcure}
 set.seed(10)
@@ -175,7 +175,7 @@ plot(res)
 
 ## Square-root law of response distance
 
-`sqrtlw()`: Kolesar and Blum's square-root law: with available units spread like a random (Poisson) pattern over a region of area `area`, the mean distance from a call to the nearest available unit is
+`sqrtlw()`: Square-root law of response distance
 
 ```{r sqrtlw}
 sqrtlw(100, 4)
@@ -288,7 +288,7 @@ try(splfit(y, age, "ps", newx = 70))
 
 ## ARIMA(1,1,1) forecast of a count series
 
-`arimfc()`: Fits ARIMA(1,1,1) to a series of counts (monthly incidents, calls for service, admissions) by exact maximum likelihood, the Kalman filter on the state-space form with the conditional-sum-of-squares fit as its start, as `stats::arima()` does by default, and forecasts `h` periods ahead with their standard errors. The model, with B the backshift operator and e_t white noise of variance sigma2, is
+`arimfc()`: Fits ARIMA(1,1,1) to a series of counts (monthly incidents, calls for service, admissions) by exact maximum likelihood, the Kalman filter on the state-space form with the conditional-sum-of-squares fit as its start, as `stats::arima()` does by default, and forecasts `h` periods ahead with their standard errors.
 
 ```{r arimfc}
 # 48 simulated months of counts
@@ -319,7 +319,7 @@ ousim(y, npath = 20, days = 30)$q
 
 ## Fokker-Planck evolution of a count density
 
-`fpdens()`: The density of the Ornstein-Uhlenbeck process fitted as in `ousim()`, evolved by the Fokker-Planck equation \partial_t p = -\partial_x (theta (mu - x) p) + \frac{1}{2} sigma^2 \partial_x^2 p. The scheme is explicit and conservative on `ngrid` points x_i from 0 to 1.5 times the largest count plus 1 (step d): the flux between neighbours is
+`fpdens()`: Fokker-Planck evolution of a count density
 
 ```{r fpdens}
 set.seed(1)
@@ -329,7 +329,7 @@ f$peak
 
 ## Lotka-Volterra rates of a yearly count series
 
-`lvfit()`: Treats yearly counts as the prey x(t) and their three-year trailing mean as a stand-in predator y(t) (an enforcement series can take its place) in
+`lvfit()`: Lotka-Volterra rates of a yearly count series
 
 ```{r lvfit}
 lvfit(c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)$period

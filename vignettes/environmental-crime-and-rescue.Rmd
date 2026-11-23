@@ -87,7 +87,7 @@ plot(r)
 
 ## Pesaran's CD test of cross-sectional dependence in a panel
 
-`pcdtst()`: Whether the residuals (or any variable) of a unit-by-period panel move together across units, the test Andreatta et al. (2023, p. 1376) run on the residuals of their waste-crime models before deciding a spatial model is not needed. For each pair of units the correlation `rho_ab` of their values over the `T_ab` periods they share, about the means over those periods;
+`pcdtst()`: Whether the residuals (or any variable) of a unit-by-period panel move together across units, the test Andreatta et al. (2023, p. 1376) run on the residuals of their waste-crime models before deciding a spatial model is not needed.
 
 ```{r pcdtst}
 set.seed(3)

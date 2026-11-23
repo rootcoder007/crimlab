@@ -33,7 +33,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Elastic net by coordinate descent, with cross-validation
 
-`enpath()`: Fits a regression that shrinks coefficients towards zero, and sets some exactly to zero, so that a model with many candidate predictors stays stable and keeps only those that help prediction. It fits the lasso, ridge and elastic net path by cyclical coordinate descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and cross-validates it over folds the caller supplies. The objective, the standardisation of the columns and the scale of `lambda` are those of 'glmnet', so that with the same `lambda` and the same folds the two give the same coefficients, up to their convergence thresholds: the gaussian family minimises
+`enpath()`: Fits a regression that shrinks coefficients towards zero, and sets some exactly to zero, so that a model with many candidate predictors stays stable and keeps only those that help prediction. It fits the lasso, ridge and elastic net path by cyclical coordinate descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and cross-validates it over folds the caller supplies.
 
 ```{r enpath}
 set.seed(1)

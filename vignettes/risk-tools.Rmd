@@ -96,7 +96,7 @@ lipaud(h, dist(x), lip = 0.2)
 
 ## A true base rate behind a noisily recorded one
 
-`nsbnd()`: A recorded outcome is often a proxy: a rearrest for a reoffence, a recorded crime for one committed. With false-positive noise `a`, the chance a case without the outcome is recorded with it, and false-negative noise `b`, the chance a case with it is not, a true base rate p is recorded as
+`nsbnd()`: A recorded outcome is often a proxy: a rearrest for a reoffence, a recorded crime for one committed.
 
 ```{r nsbnd}
 # rearrest rates of two groups; up to 10% false positives, 20% missed
@@ -109,7 +109,7 @@ nsbnd(0.4 * 0.8 + 0.6 * 0.1, a = c(0.1, 0.1), b = c(0.2, 0.2))$bnd
 
 ## The false positive rate the other rates imply
 
-`impfpr()`: Chouldechova's (2017) identity: in any confusion table, the false positive rate is
+`impfpr()`: The false positive rate the other rates imply
 
 ```{r impfpr}
 # the same ppv and fnr, different base rates: different fpr
@@ -174,7 +174,7 @@ fair(s, y, g)$met
 
 ## Sampling Shapley values of single predictions
 
-`xpshap()`: Shares out one person's prediction among the inputs: the Shapley value of input `j` is its contribution averaged over every order in which the inputs could be revealed, the inputs not yet revealed taking values from the rows of `x` (the reference data). Strumbelj and Kononenko (2014) estimate it by sampling: each sample draws an order of the inputs and a row `w` of `x`, and takes the prediction at the person's values on `j` and the inputs before it (`w`'s on the rest) less the prediction with `j` too taken from `w`. The value is the mean over `nsamp` samples, its standard error their standard deviation over `sqrt(nsamp)`. Over all the inputs the values add up, in expectation, to the person's prediction less the mean prediction over `x`. In symbols, for sample t with order pi_t and reference row w_t, let b_1 take the person's values on j and the inputs before it in pi_t and w_t's elsewhere, and b_2 the same with j from w_t; then
+`xpshap()`: Shares out one person's prediction among the inputs: the Shapley value of input `j` is its contribution averaged over every order in which the inputs could be revealed, the inputs not yet revealed taking values from the rows of `x` (the reference data). Strumbelj and Kononenko (2014) estimate it by sampling: each sample draws an order of the inputs and a row `w` of `x`, and takes the prediction at the person's values on `j` and the inputs before it (`w`'s on the rest) less the prediction with `j` too taken from `w`. The value is the mean over `nsamp` samples, its standard error their standard deviation over `sqrt(nsamp)`. Over all the inputs the values add up, in expectation, to the person's prediction less the mean prediction over `x`.
 
 ```{r xpshap}
 set.seed(5)

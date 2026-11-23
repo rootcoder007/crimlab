@@ -47,7 +47,7 @@ plot(k)
 
 ## Kernel intensity surface of incidents
 
-`kdsurf()`: Where incidents cluster: the intensity
+`kdsurf()`: Kernel intensity surface of incidents
 
 ```{r kdsurf}
 set.seed(1)
@@ -112,7 +112,7 @@ plot(s)
 
 ## Space-time scan statistic of incidents
 
-`kscan()`: Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman, Assuncao and Mostashari 2005), which needs the incidents alone, no population: cylinders are circles of radius <code>r</code> about each distinct incident location times windows [s, s + tw) that start at each distinct incident time. A cylinder holding c incidents, of n_C in its circle (at any time) and n_W in its window (anywhere), of n in all, expects e = n_C n_W / n when place and time are independent, and scores the Poisson log-likelihood ratio
+`kscan()`: Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman, Assuncao and Mostashari 2005), which needs the incidents alone, no population: cylinders are circles of radius <code>r</code> about each distinct incident location times windows [s, s + tw) that start at each distinct incident time.
 
 ```{r kscan}
 set.seed(1)
@@ -177,7 +177,7 @@ plot(f)
 
 ## Direct, indirect and total effects of a spatial lag model
 
-`spill()`: In a model with a spatial lag of the outcome, y = rho W y + X beta + W X theta + e, a change in covariate k at every unit moves the outcomes by
+`spill()`: Direct, indirect and total effects of a spatial lag model
 
 ```{r spill}
 set.seed(2)
@@ -188,7 +188,7 @@ spill(w = w, rho = 0.4, b = c(gent = 0.1), th = 0.3)
 
 ## Cross-type K function and the segregation test
 
-`crossk()`: Whether incidents of one type (`i`) have incidents of another (`j`) near them more than independence gives: the cross-type K function
+`crossk()`: Cross-type K function and the segregation test
 
 ```{r crossk}
 set.seed(1)
