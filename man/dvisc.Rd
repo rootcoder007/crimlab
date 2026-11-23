@@ -19,7 +19,8 @@ dvisc(rem, refs, freq, rel)
 character vector named by the ids of \code{refs}, or one value for all.}
 }
 \value{
-A data frame, one row per pair, by decreasing index: \code{rem},
+A data frame, one row per pair, by decreasing index (ties
+by \code{rem}, then \code{ref}, in byte order): \code{rem},
 \code{ref}, \code{rel}, \code{nloc}, \code{log10lr}, \code{lr} and \code{nfp}.
 
 Errors: profiles not in that form; an unknown relationship or a

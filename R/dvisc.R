@@ -49,7 +49,8 @@
 #'   `allele` and `freq`; every allele of `rem` must be listed.
 #' @param rel The relationship of each reference to the person sought: a
 #'   character vector named by the ids of `refs`, or one value for all.
-#' @return A data frame, one row per pair, by decreasing index: `rem`,
+#' @return A data frame, one row per pair, by decreasing index (ties
+#'   by `rem`, then `ref`, in byte order): `rem`,
 #'   `ref`, `rel`, `nloc`, `log10lr`, `lr` and `nfp`.
 #'
 #'   Errors: profiles not in that form; an unknown relationship or a
@@ -108,7 +109,8 @@ dvisc <- function(rem, refs, freq, rel) {
                   rel = unname(rel[names(rf)[pr$j]]), nloc = m[, 1L],
                   log10lr = m[, 2L], lr = 10^m[, 2L])
   d[["nfp"]] <- pmin(nrow(d), nrow(d) / d[["lr"]])
-  d <- d[order(-d[["log10lr"]], d[["rem"]], d[["ref"]]), ]
+  d <- d[order(-d[["log10lr"]], d[["rem"]], d[["ref"]], method = "radix"),
+         ]
   rownames(d) <- NULL
   d
 }

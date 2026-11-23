@@ -5,7 +5,7 @@
 test_that("hwex gives p = 0.1998 for AA 1, Aa 8, aa 1", {
   g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
                   a2 = c("a", rep("b", 8), "b"))
-  r <- hwex(g)
+  r <- hwex(g)$tab
   # tables with h = 0, 2, ..., 10 heterozygotes given 10 a and 10 b
   h <- seq(0, 10, 2)
   pr <- factorial(10) * factorial(10)^2 * 2^h /
@@ -31,7 +31,7 @@ test_that("hwex permutation p-value agrees with all pairings", {
   a1 <- c("a", "a", "b", "b", "c", "a")
   a2 <- c("a", "a", "b", "b", "c", "b")
   g <- data.frame(locus = "M", a1 = a1, a2 = a2)
-  r <- hwex(g, nsim = 5000, seed = 3)
+  r <- hwex(g, nsim = 5000, seed = 3)$tab
   # every perfect matching of the 12 alleles, equally likely
   al <- c(a1, a2)
   key <- function(p) {
@@ -61,13 +61,13 @@ test_that("hwex permutation p-value agrees with all pairings", {
 test_that("hwex handles markers, a single allele and missing values", {
   g <- data.frame(locus = c("A", "A", "B", "B"), a1 = c(1, 1, 5, 6),
                   a2 = c(1, 1, 6, 6))
-  r <- hwex(g, seed = 1)
+  r <- hwex(g, seed = 1)$tab
   expect_identical(r[["locus"]], c("A", "B"))
   expect_identical(r[["mthd"]], c("mono", "exact"))
   expect_equal(r[["p"]][1], 1)
   g[2, "a2"] <- NA
   expect_error(hwex(g), "hwex: missing alleles", fixed = TRUE)
-  expect_identical(hwex(g, narm = TRUE, seed = 1)[["n"]], c(1, 2))
+  expect_identical(hwex(g, narm = TRUE, seed = 1)$tab[["n"]], c(1, 2))
   expect_error(hwex(data.frame(x = 1)), "hwex: `geno` must be a data frame",
                fixed = TRUE)
 })

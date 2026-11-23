@@ -19,9 +19,9 @@ from 0 to 2147483647.}
 \item{narm}{\code{TRUE} to drop rows with a missing allele.}
 }
 \value{
-A data frame, one row per marker: \code{locus}, \code{n}, \code{nall} (alleles
-seen), \code{het}, \code{ehet}, \code{p}, \code{se} (0 when exact) and \code{mthd} (\code{"exact"},
-\code{"perm"} or \code{"mono"}); with the attribute \code{seed}.
+A list: \code{tab}, a data frame with one row per marker: \code{locus},
+\code{n}, \code{nall} (alleles seen), \code{het}, \code{ehet}, \code{p}, \code{se} (0 when exact) and
+\code{mthd} (\code{"exact"}, \code{"perm"} or \code{"mono"}); and \code{seed}, the seed used.
 
 Errors: \code{geno} not such a data frame; missing alleles without \code{narm}.
 }

@@ -56,9 +56,9 @@
 #' @param seed `NULL` (one is drawn from R's generator) or a whole number
 #'   from 0 to 2147483647.
 #' @param narm `TRUE` to drop rows with a missing allele.
-#' @return A data frame, one row per marker: `locus`, `n`, `nall` (alleles
-#'   seen), `het`, `ehet`, `p`, `se` (0 when exact) and `mthd` (`"exact"`,
-#'   `"perm"` or `"mono"`); with the attribute `seed`.
+#' @return A list: `tab`, a data frame with one row per marker: `locus`,
+#'   `n`, `nall` (alleles seen), `het`, `ehet`, `p`, `se` (0 when exact) and
+#'   `mthd` (`"exact"`, `"perm"` or `"mono"`); and `seed`, the seed used.
 #'
 #'   Errors: `geno` not such a data frame; missing alleles without `narm`.
 #' @references
@@ -106,8 +106,7 @@ hwex <- function(geno, nsim = 10000, seed = NULL, narm = FALSE) {
   })
   out <- data.frame(locus = ls, do.call(rbind, rows))
   out[["mthd"]] <- c("mono", "exact", "perm")[out[["mthd"]]]
-  attr(out, "seed") <- seed
-  out
+  list(tab = out, seed = seed)
 }
 
 #' The log of Levene's probability of a table of genotype codes, less its

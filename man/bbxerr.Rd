@@ -42,7 +42,8 @@ from 0 to 2147483647.}
 A list: \code{rate}, a data frame (\code{kind} \code{"fpr"}/\code{"fnr"}, \code{x}, \code{n},
 \code{est}, \code{lo}, \code{hi}, \code{up}, and \code{blo}, \code{bhi} with resampling); \code{lr}, a data
 frame (\code{kind} \code{"lr+"}/\code{"lr-"}, \code{est}, \code{lo}, \code{hi}, \code{meth}); \code{cat}, a data
-frame (\code{call}, \code{mated}, \code{nonmated}, \code{lr}, \code{lo}, \code{hi}); \code{inc}; \code{seed}
+frame (\code{call}, in byte order, \code{mated}, \code{nonmated}, \code{lr}, \code{lo}, \code{hi});
+\code{inc}; \code{seed}
 (\code{NULL} without resampling).
 
 Errors: lengths that differ; a truth that is not logical or 0/1; no

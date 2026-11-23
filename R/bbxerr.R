@@ -79,7 +79,8 @@
 #' @return A list: `rate`, a data frame (`kind` `"fpr"`/`"fnr"`, `x`, `n`,
 #'   `est`, `lo`, `hi`, `up`, and `blo`, `bhi` with resampling); `lr`, a data
 #'   frame (`kind` `"lr+"`/`"lr-"`, `est`, `lo`, `hi`, `meth`); `cat`, a data
-#'   frame (`call`, `mated`, `nonmated`, `lr`, `lo`, `hi`); `inc`; `seed`
+#'   frame (`call`, in byte order, `mated`, `nonmated`, `lr`, `lo`, `hi`);
+#'   `inc`; `seed`
 #'   (`NULL` without resampling).
 #'
 #'   Errors: lengths that differ; a truth that is not logical or 0/1; no
@@ -229,7 +230,7 @@ bbxerr <- function(truth, call, examiner = NULL, pos = "id", neg = "excl",
 #' The likelihood ratio of every category of conclusion.
 #' @noRd
 .bbcat <- function(t, cl, z) {
-  lv <- sort(unique(cl))
+  lv <- sort(unique(cl), method = "radix")
   nm <- sum(t)
   nn <- sum(!t)
   r <- vapply(lv, function(k) {
@@ -243,7 +244,7 @@ bbxerr <- function(truth, call, examiner = NULL, pos = "id", neg = "excl",
 #' Percentile limits of the FPR and FNR over resamples of examiners.
 #' @noRd
 .bbboot <- function(d, pos, neg, inc, nboot, seed, al) {
-  ex <- sort(unique(d[["e"]]))
+  ex <- sort(unique(d[["e"]]), method = "radix")
   k <- length(ex)
   rows <- split(seq_along(d[["e"]]), factor(d[["e"]], ex))
   u <- cunif(nboot * k, seed)
