@@ -37,12 +37,21 @@ int clab_txcal(const double *x, const double *y, const double *w, int n, const d
     rss.add(w[i] * e * e);
   }
   const double s = std::sqrt(rss.val() / (n - 2));
+  // the limits take the standard deviation of the response (ICH Q2(R2)
+  // 3.2.3.3) at the lowest calibrator, s / sqrt(w) there: with weights s
+  // is in response units only where w = 1, so s itself would make the
+  // limits no concentration (1/x^2: a pure number). Unweighted, sl = s.
+  int lo = 0;
+  for (int i = 1; i < n; ++i) {
+    if (x[i] < x[lo]) lo = i;
+  }
+  const double sl = s / std::sqrt(w[lo]);
   st[0] = a;
   st[1] = b;
   st[2] = 1 - rss.val() / syy.val();  // syy > 0: the slope is not 0
   st[3] = s;
-  st[4] = klod * s / std::fabs(b);
-  st[5] = kloq * s / std::fabs(b);
+  st[4] = klod * sl / std::fabs(b);
+  st[5] = kloq * sl / std::fabs(b);
   for (int j = 0; j < nu; ++j) {
     xh[j] = (u[j] - a) / b;
     flag[j] = std::isnan(xh[j]) ? -1 : xh[j] < st[4] ? 0 : xh[j] < st[5] ? 1 : 2;

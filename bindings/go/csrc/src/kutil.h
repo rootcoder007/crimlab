@@ -142,6 +142,13 @@ double qnbin(double a, double s, double p);
 // check (the command-line program) never true. Defined in kutil.cpp.
 bool stop(double w);
 
+// The digamma and trigamma functions for x > 0 (NaN otherwise): the
+// recurrence up to x >= 10, then the asymptotic series to the x^-12 term
+// (error below 1e-14). Defined in cnt.cpp, where the negative binomial
+// fits use them; for any kernel that needs them.
+double digam(double x);
+double trigam(double x);
+
 // In-place heapsort of a[0..n) under the strict order less(a, b): no
 // recursion, O(n log n), the same order on every platform.
 template <class T, class L>

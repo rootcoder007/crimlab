@@ -306,10 +306,9 @@ bool cumrsk(Ctx &c, Val &out) {
                   nr.data(), cr.data(), vw.data()) != CLAB_OK) {
     return c.fail("more first events (and deaths) than people at risk at some age.");
   }
+  clab_cumci(cr.data(), vw.data(), sat<int>(N), z, lo.data(), hi.data());
   for (std::size_t i = 0; i < N; ++i) {
-    const double s = 1 - cr[i], sv = std::sqrt(vw[i]);
-    lo[i] = std::isnan(sv) ? NA : 1 - s * std::exp(z * sv);
-    hi[i] = std::isnan(sv) ? NA : 1 - s * std::exp(-z * sv);
+    if (std::isnan(lo[i])) lo[i] = hi[i] = NA;
   }
   Frame f;
   f.num("age", av.v);

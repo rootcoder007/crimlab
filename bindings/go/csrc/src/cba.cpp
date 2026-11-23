@@ -42,22 +42,75 @@ bool pscore(const cdat &c, const std::vector<int> &idx, std::vector<double> &e) 
   return true;
 }
 
-double ipw(const cdat &c, const std::vector<int> &idx, const std::vector<double> &e, int tgt) {
-  // tgt: 0 ATE, 1 ATT, 2 ATC; Hajek-normalised in each arm
+namespace {
+
+// The weight of unit i in its arm for the target tgt.
+double ipwt(const cdat &c, int i, double p, int tgt) {
+  if (c.d[i] > 0.5) return tgt == 0 ? 1.0 / p : tgt == 1 ? 1.0 : (1.0 - p) / p;
+  return tgt == 0 ? 1.0 / (1.0 - p) : tgt == 1 ? p / (1.0 - p) : 1.0;
+}
+
+}  // namespace
+
+double ipw(const cdat &c, const std::vector<int> &idx, const std::vector<double> &e, int tgt, bool norm) {
+  // tgt: 0 ATE, 1 ATT, 2 ATC; Hajek-normalised in each arm (norm), else
+  // over the target units (Horvitz-Thompson)
   kutil::ksum s1, w1, s0, w0;
+  double n1 = 0, n0 = 0;
   for (int i : idx) {
     const double p = e[z(i)];
     if (c.d[i] > 0.5) {
       const double w = tgt == 0 ? 1.0 / p : tgt == 1 ? 1.0 : (1.0 - p) / p;
       s1.add(w * c.y[i]);
       w1.add(w);
+      n1 += 1;
     } else {
       const double w = tgt == 0 ? 1.0 / (1.0 - p) : tgt == 1 ? p / (1.0 - p) : 1.0;
       s0.add(w * c.y[i]);
       w0.add(w);
+      n0 += 1;
     }
   }
-  return s1.val() / w1.val() - s0.val() / w0.val();
+  if (norm) return s1.val() / w1.val() - s0.val() / w0.val();
+  const double den = tgt == 0 ? n1 + n0 : tgt == 1 ? n1 : n0;
+  return s1.val() / den - s0.val() / den;
+}
+
+double ipwif(const cdat &c, const std::vector<double> &e, int tgt, bool norm) {
+  kutil::ksum s1, w1, s0, w0;
+  double n1 = 0;
+  for (int i = 0; i < c.n; ++i) {
+    const double w = ipwt(c, i, e[z(i)], tgt);
+    if (c.d[i] > 0.5) {
+      s1.add(w * c.y[i]);
+      w1.add(w);
+      n1 += 1;
+    } else {
+      s0.add(w * c.y[i]);
+      w0.add(w);
+    }
+  }
+  const double n = c.n, n0 = n - n1;
+  const double den = tgt == 0 ? n : tgt == 1 ? n1 : n0, pd = den / n;
+  const double m1 = norm ? s1.val() / w1.val() : s1.val() / den, m0 = norm ? s0.val() / w0.val() : s0.val() / den;
+  kutil::ksum ss;
+  for (int i = 0; i < c.n; ++i) {
+    const bool t = c.d[i] > 0.5;
+    const double a = ipwt(c, i, e[z(i)], tgt), a1 = t ? a : 0.0, a0 = t ? 0.0 : a;
+    const double b = tgt == 0 ? 1.0 : tgt == 1 ? (t ? 1.0 : 0.0) : (t ? 0.0 : 1.0);
+    const double f1 = norm ? a1 * (c.y[i] - m1) : a1 * c.y[i] - b * m1;
+    const double f0 = norm ? a0 * (c.y[i] - m0) : a0 * c.y[i] - b * m0;
+    const double f = (f1 - f0) / pd;
+    ss.add(f * f);
+  }
+  return std::sqrt(ss.val()) / n;
+}
+
+double calsd(const std::vector<double> &v, int n) {
+  double m = 0.0, s = 0.0;
+  for (double x : v) m += x / n;
+  for (double x : v) s += (x - m) * (x - m) / (n - 1);
+  return std::sqrt(s);
 }
 
 double gcomp(const cdat &c, const std::vector<int> &idx, int tgt) {
@@ -123,7 +176,7 @@ double subcl(const cdat &c, const std::vector<int> &idx, const std::vector<doubl
 }
 
 int psm(const cdat &c, const std::vector<double> &e, int tgt, int k, double cal,
-        std::vector<int> &mt, std::vector<int> &mc, std::vector<double> &dif) {
+        std::vector<int> &mt, std::vector<int> &mc, std::vector<double> &dif, bool repl) {
   // greedy, without replacement, the focal units (treated for the ATT,
   // controls for the ATC) in decreasing propensity, each taking its k
   // nearest free units of the other arm within cal (absolute propensity;
@@ -150,6 +203,10 @@ int psm(const cdat &c, const std::vector<double> &e, int tgt, int k, double cal,
       used[z(best)] = 1;
       got.push_back(best);
     }
+    // with replacement the units taken are free again for the next one
+    if (repl) {
+      for (int j : got) used[z(j)] = 0;
+    }
     if (got.empty()) continue;
     double m = 0.0;
     for (int j : got) {
@@ -161,6 +218,38 @@ int psm(const cdat &c, const std::vector<double> &e, int tgt, int k, double cal,
     dif.push_back(foc > 0.5 ? c.y[i] - m : m - c.y[i]);
   }
   return static_cast<int>(dif.size());
+}
+
+double psmai(const cdat &c, const std::vector<double> &e, int, const std::vector<int> &mt,
+             const std::vector<int> &mc, const std::vector<double> &dif, double tau,
+             std::vector<double> &w) {
+  // k_i, the matches of each focal unit, then K_j and K'_j of the others
+  std::vector<double> ki(z(c.n), 0.0), K(z(c.n), 0.0), K2(z(c.n), 0.0);
+  for (int i : mt) ki[z(i)] += 1;
+  for (std::size_t q = 0; q < mt.size(); ++q) {
+    const double r = 1.0 / ki[z(mt[q])];
+    K[z(mc[q])] += r;
+    K2[z(mc[q])] += r * r;
+  }
+  kutil::ksum v;
+  for (double x : dif) v.add((x - tau) * (x - tau));
+  w.assign(z(c.n), 0.0);
+  for (int j = 0; j < c.n; ++j) {
+    if (ki[z(j)] > 0) w[z(j)] = 1.0;
+    if (K[z(j)] > 0) w[z(j)] = K[z(j)];
+    const double kq = K[z(j)] * K[z(j)] - K2[z(j)];
+    if (!(kq > 0)) continue;
+    // the conditional variance of j from its nearest unit in the same arm
+    int best = -1;
+    for (int l = 0; l < c.n; ++l) {
+      if (l == j || (c.d[l] > 0.5) != (c.d[j] > 0.5)) continue;
+      if (best < 0 || std::fabs(e[z(l)] - e[z(j)]) < std::fabs(e[z(best)] - e[z(j)])) best = l;
+    }
+    if (best < 0) continue;
+    const double dy = c.y[j] - c.y[best];
+    v.add(kq * dy * dy / 2);
+  }
+  return std::sqrt(v.val()) / static_cast<double>(dif.size());
 }
 
 bool ebal(const cdat &c, const std::vector<int> &idx, std::vector<double> &w) {

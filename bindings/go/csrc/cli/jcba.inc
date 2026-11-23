@@ -167,6 +167,13 @@ bool cbatt(Ctx &c, Val &out) {
   int me = 0, tg = 0, kk = 0, ns = 0, nr = 0;
   CK(pickd(c, "est", eo, 5, 0, me));
   CK(pickd(c, "tgt", to, 3, 0, tg));
+  static const char *const so[] = {"boot", "if"}, *const co[] = {"ps", "logit"};
+  int sm = 0, lg = 0;
+  CK(pickd(c, "se", so, 2, 0, sm));
+  CK(pickd(c, "calsc", co, 2, 0, lg));
+  bool nrm = true, rp = false;
+  CK(flagd(c, "norm", true, nrm));
+  CK(flagd(c, "repl", false, rp));
   CK(wholed(c, "k", 1, 1, kk));
   CK(wholed(c, "nsub", 5, 2, ns));
   CK(wholed(c, "reps", 499, 0, nr));
@@ -189,31 +196,47 @@ bool cbatt(Ctx &c, Val &out) {
   if (cn1 < 2 || n - cn1 < 2) return c.fail("`d` must have two treated and two untreated units at least.");
   std::vector<double> xv;
   std::vector<std::string> nm;
-  CK(cxmat(c, c["x"], sn, xv, nm));
+  const bool gv = c.has("ps") || c.has("w");
+  if (c.has("x")) {
+    CK(cxmat(c, c["x"], sn, xv, nm));
+  } else if (!gv || me == 1 || me == 4) {
+    return c.fail("`x` must give the covariates (\"ipw\", \"sub\" and \"psm\" do without them given `ps` or `w`).");
+  }
   if (me == 4 && tg != 1) return c.fail("entropy balancing (`est = \"ebal\"`) estimates the ATT only.");
   if (me == 3 && tg == 0) return c.fail("matching (`est = \"psm\"`) estimates the ATT or the ATC.");
+  if (c.has("ps") && c.has("w")) return c.fail("give `ps` or `w`, not both.");
+  if (sm == 1 && me != 0) return c.fail("`se = \"if\"` is for `est = \"ipw\"`.");
   pev::cdat cd{yv.p(), dv.data(), xv.data(), n, sat<int>(nm.size())};
   std::vector<int> all(sn);
   for (int i = 0; i < n; ++i) all[sat<std::size_t>(i)] = i;
-  const bool need = me == 0 || me == 2 || me == 3, own = need && !c.has("ps");
+  const bool need = me == 0 || me == 2 || me == 3, own = need && !gv;
   std::vector<double> e(sn, NaN);
   if (own) {
     if (!pev::pscore(cd, all, e)) {
       return c.fail("the logistic propensity has no finite fit (a covariate separates the arms); give `ps`.");
     }
-  } else if (need) {
+  } else if (need && !c.has("w")) {
     Dv p;
     CK(num(c, c["ps"], "ps", p, n));
     e = p.v;
     for (double v : e) {
       if (!(v > 0 && v < 1)) return c.fail("`ps` must be propensities strictly between 0 and 1.");
     }
+  } else if (need) {
+    // from inverse probability weights of the average effect, each above 1
+    Dv p;
+    CK(num(c, c["w"], "w", p, n));
+    e = p.v;
+    for (std::size_t i = 0; i < sn; ++i) {
+      if (!(e[i] > 1)) return c.fail("`w` must be inverse probability weights, each above 1.");
+      e[i] = dv[i] > 0.5 ? 1 / e[i] : 1 - 1 / e[i];
+    }
   }
   std::vector<double> w;
   auto one1 = [&](const std::vector<int> &idx, std::vector<double> &ee) {
     if (own && &ee != &e && !pev::pscore(cd, idx, ee)) return NaN;
     switch (me) {
-      case 0: return pev::ipw(cd, idx, ee, tg);
+      case 0: return pev::ipw(cd, idx, ee, tg, nrm);
       case 1: return pev::gcomp(cd, idx, tg);
       case 2: return pev::subcl(cd, idx, ee, tg, ns);
       default: {
@@ -225,23 +248,29 @@ bool cbatt(Ctx &c, Val &out) {
   double b = NA, se = NA, med = NA;
   Val mt;
   if (me == 3) {
+    // the scale of the distance and the caliper: the propensity or its logit
+    std::vector<double> lgv;
+    if (lg) {
+      lgv.resize(sn);
+      for (std::size_t i = 0; i < sn; ++i) lgv[i] = std::log(e[i] / (1 - e[i]));
+    }
+    const std::vector<double> &sc = lg ? lgv : e;
     double cal = 0.0;
     if (c.has("calip")) {
-      double m = 0.0, s = 0.0, k1 = 0.0;
-      for (double v : e) m += v / n;
-      for (double v : e) s += (v - m) * (v - m) / (n - 1);
+      const double sd = pev::calsd(sc, n);
+      double k1 = 0.0;
       CK(one(c, c["calip"], "calip", 0.0, Inf, k1));
-      cal = k1 * std::sqrt(s);
+      cal = k1 * sd;
     }
     std::vector<int> ft, fc;
     std::vector<double> dif;
-    const int m = pev::psm(cd, e, tg, kk, cal, ft, fc, dif);
+    const int m = pev::psm(cd, sc, tg, kk, cal, ft, fc, dif, rp);
     if (m < 2) return c.fail("fewer than two units were matched within the caliper.");
     double s = 0.0, ss = 0.0;
     for (double v : dif) s += v / m;
     for (double v : dif) ss += (v - s) * (v - s) / (m - 1);
     b = s;
-    se = std::sqrt(ss / m);
+    se = rp ? pev::psmai(cd, sc, tg, ft, fc, dif, b, w) : std::sqrt(ss / m);
     std::vector<double> sd = dif;
     std::sort(sd.begin(), sd.end());
     med = m % 2 ? sd[sat<std::size_t>(m / 2)] : 0.5 * (sd[sat<std::size_t>(m / 2 - 1)] + sd[sat<std::size_t>(m / 2)]);
@@ -271,7 +300,9 @@ bool cbatt(Ctx &c, Val &out) {
         }
       }
     }
-    if (nr > 0) {
+    if (sm == 1) {
+      se = pev::ipwif(cd, e, tg, nrm);
+    } else if (nr > 0) {
       unsigned int sd = 0;
       CK(seed(c, sd));
       kutil::rng g(sd);

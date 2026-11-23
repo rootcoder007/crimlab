@@ -95,8 +95,8 @@ bool mndla(Ctx &c, Val &out) {
   if (c.has("w")) CK(num(c, c["w"], "w", wv, n, 0.0));
   std::vector<double> ow(7 * (sat<std::size_t>(ng) + 1));
   std::vector<int> oi(2 * sn);
-  clab_mndtab(cls, idc, gcode.data(), dv.p(), wv.n() ? wv.p() : nullptr, he ? el : nullptr, n, ng, th, ow.data(),
-              oi.data());
+  clab_mndtab(cls, idc, gcode.data(), dv.p(), wv.n() ? wv.p() : nullptr, he ? el : nullptr, hx ? ex : nullptr, n, ng,
+              th, ow.data(), oi.data());
   const int nd = idc ? 3 : 1, g0 = hb ? 0 : 1;
   static const char *const dn[] = {"stays", "people", "cumul"};
   const double a = 1 - lv;

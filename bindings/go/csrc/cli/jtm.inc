@@ -406,13 +406,43 @@ bool cusrv(Ctx &c, Val &out) {
   return true;
 }
 
+// The common periods, when their names are all numbers (years, say):
+// the first pair whose step differs from the first step (or is not
+// positive), as its two names; none (-1) when evenly spaced or when a
+// name is not a number (no span then: the differences are taken in order).
+inline long xcgap(const std::vector<std::string> &nm) {
+  std::vector<double> t;
+  for (const std::string &s : nm) {
+    char *e = nullptr;
+    const double v = std::strtod(s.c_str(), &e);
+    if (s.empty() || e == s.c_str() || *e != '\0' || !std::isfinite(v)) return -1;
+    t.push_back(v);
+  }
+  if (t.size() < 2) return -1;
+  // the step of the series is its smallest one: a longer step is the gap,
+  // wherever it comes (2019, 2021, 2022 has it first)
+  double d0 = t[1] - t[0];
+  for (std::size_t i = 1; i < t.size(); ++i) {
+    const double d = t[i] - t[i - 1];
+    if (!(d > 0)) return static_cast<long>(i);
+    if (d < d0) d0 = d;
+  }
+  for (std::size_t i = 1; i < t.size(); ++i) {
+    const double d = t[i] - t[i - 1];
+    if (std::fabs(d - d0) > 1e-9 * std::fabs(d0)) return static_cast<long>(i);
+  }
+  return -1;
+}
+
 bool xcser(Ctx &c, Val &out) {
   Dv xv, yv;
   CK(num(c, c["x"], "x", xv));
   CK(num(c, c["y"], "y", yv));
   std::vector<double> a, b;
   Val common;
-  if (!xv.nm.empty() && !yv.nm.empty()) {
+  std::vector<std::string> nmc;
+  const bool named = !xv.nm.empty() && !yv.nm.empty();
+  if (named) {
     std::vector<std::string> cm;
     for (std::size_t i = 0; i < xv.n(); ++i) {
       for (std::size_t j = 0; j < yv.n(); ++j) {
@@ -425,6 +455,7 @@ bool xcser(Ctx &c, Val &out) {
       }
     }
     common = unbox(vstrs(cm));
+    nmc = cm;
   } else {
     if (xv.n() != yv.n()) return c.fail("`x` and `y` must have one length, or names to match them by.");
     a = xv.v;
@@ -433,6 +464,12 @@ bool xcser(Ctx &c, Val &out) {
   bool dif = false;
   CK(flagd(c, "dif", false, dif));
   if (dif) {
+    // a change over a gap is not a change from one period to the next
+    const long g = named ? xcgap(nmc) : -1;
+    if (g > 0) {
+      return c.fail("`dif = TRUE` needs evenly spaced periods: the common periods go from %s to %s.",
+                    nmc[sat<std::size_t>(g - 1)].c_str(), nmc[sat<std::size_t>(g)].c_str());
+    }
     for (std::size_t i = a.empty() ? 0 : a.size() - 1; i > 0; --i) {
       a[i] -= a[i - 1];
       b[i] -= b[i - 1];

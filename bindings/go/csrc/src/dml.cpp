@@ -412,6 +412,54 @@ double root(const double *pa, const double *pb, int n) {
   return -sb / sa;
 }
 
+// The fluctuation of the tmle package (see score(), model 5): the range
+// of y, the logit of Q scaled to it, and eps of each arm.
+struct Tmf {
+  double a, ab, qlo, qhi, eps[2];
+  double lq(double q) const {
+    const double u = clip((clip(q, qlo, qhi) - a) / ab, 5e-4, 1.0 - 5e-4);
+    return std::log(u / (1.0 - u));
+  }
+  // the fluctuated prediction of arm `arm` from q, g its bounded score
+  double q(double q0, int arm, double g) const {
+    return a + ab * expit(lq(q0) + eps[arm] / g);
+  }
+};
+
+Tmf tmfit(const double *y, const double *d, const double *p0, const double *p1,
+          const double *p2, int n, double trim) {
+  Tmf t{};
+  double b = y[0];
+  t.a = y[0];
+  for (int i = 1; i < n; ++i) {
+    t.a = std::fmin(t.a, y[i]);
+    b = std::fmax(b, y[i]);
+  }
+  const double a = t.a;
+  t.ab = b - a;
+  t.qlo = a - 0.01 * std::fabs(a);
+  t.qhi = b + 0.01 * std::fabs(b);
+  const double ab = t.ab;
+  for (int arm = 0; arm < 2; ++arm) {
+    const double *q = arm == 0 ? p0 : p1;
+    // the score in eps is decreasing; Newton from 0, 100 steps at most
+    for (int it = 0; it < 100; ++it) {
+      double u = 0.0, h = 0.0;
+      for (int i = 0; i < n; ++i) {
+        if (d[i] != arm) continue;
+        const double g = std::fmax(arm == 1 ? p2[i] : 1.0 - p2[i], trim);
+        const double c = 1.0 / g, e = expit(t.lq(q[i]) + t.eps[arm] * c);
+        u += c * ((y[i] - a) / ab - e);
+        h += c * c * e * (1.0 - e);
+      }
+      const double st = u / h;
+      t.eps[arm] += st;
+      if (std::fabs(st) <= 1e-13 * (1.0 + std::fabs(t.eps[arm]))) break;
+    }
+  }
+  return t;
+}
+
 // The score elements psi_a, psi_b of one repetition from its predictions
 // (pr: k columns of n), and theta and its variance as DoubleML computes
 // them (dml2): theta = -mean(psi_b) / mean(psi_a), var = mean(psi^2) /
@@ -627,39 +675,11 @@ int score(int model, int sc, const double *y, const double *d,
       // kept in [5e-4, 1 - 5e-4]; g bounded below by trim; one logistic
       // fluctuation per arm (the two clever covariates have disjoint
       // support), solved by Newton's method.
-      double a = y[0], b = y[0];
-      for (int i = 1; i < n; ++i) {
-        a = std::fmin(a, y[i]);
-        b = std::fmax(b, y[i]);
-      }
-      const double ab = b - a, qlo = a - 0.01 * std::fabs(a), qhi = b + 0.01 * std::fabs(b);
-      auto lq = [&](double q) {
-        const double u = clip((clip(q, qlo, qhi) - a) / ab, 5e-4, 1.0 - 5e-4);
-        return std::log(u / (1.0 - u));
-      };
-      double eps[2] = {0.0, 0.0};
-      for (int arm = 0; arm < 2; ++arm) {
-        const double *q = arm == 0 ? p0 : p1;
-        // the score in eps is decreasing; Newton from 0, 100 steps at most
-        for (int it = 0; it < 100; ++it) {
-          double u = 0.0, h = 0.0;
-          for (int i = 0; i < n; ++i) {
-            if (d[i] != arm) continue;
-            const double g = std::fmax(arm == 1 ? p2[i] : 1.0 - p2[i], trim);
-            const double c = 1.0 / g, e = expit(lq(q[i]) + eps[arm] * c);
-            u += c * ((y[i] - a) / ab - e);
-            h += c * c * e * (1.0 - e);
-          }
-          const double st = u / h;
-          eps[arm] += st;
-          if (std::fabs(st) <= 1e-13 * (1.0 + std::fabs(eps[arm]))) break;
-        }
-      }
+      const Tmf t = tmfit(y, d, p0, p1, p2, n, trim);
       double m1 = 0.0, m0 = 0.0;
       for (int i = 0; i < n; ++i) {
         const double g1 = std::fmax(p2[i], trim), g0 = std::fmax(1.0 - p2[i], trim);
-        const double q1 = a + ab * expit(lq(p1[i]) + eps[1] / g1);
-        const double q0 = a + ab * expit(lq(p0[i]) + eps[0] / g0);
+        const double q1 = t.q(p1[i], 1, g1), q0 = t.q(p0[i], 0, g0);
         const double qa = d[i] == 1.0 ? q1 : q0;
         pa[i] = -1.0;
         // the influence function, plus the estimate (added below)
@@ -756,8 +776,9 @@ int clab_dmlx(int model, int sc, const double *x, int n, int p,
              const int *clu, int nc, int nc2, const clab_lrn *ly,
              const clab_lrn *ld, double trim, int fit, double *pred,
              double *est, double *psi, double *work, int *iwork) CLAB_TRY {
-  if (model < 0 || model > 8 || sc < 0 || sc > 1 || n < 2 || p < 1 ||
-      nf < 2 || nf > n || nrep < 1 || (clu != nullptr && (model > 1 || nc < 2)) ||
+  // with the nuisances given (fit 0), x is not read and one fold is allowed
+  if (model < 0 || model > 8 || sc < 0 || sc > 1 || n < 2 || p < (fit ? 1 : 0) ||
+      nf < (fit ? 2 : 1) || nf > n || nrep < 1 || (clu != nullptr && (model > 1 || nc < 2)) ||
       (nc2 != 0 && (clu == nullptr || nc2 < 2 || nrep != 1)))
     return CLAB_EARG;
   const int nw = nc2 > 0 ? 2 : 1;  // two-way: fold and clu hold two columns
@@ -848,6 +869,87 @@ int clab_dmlx(int model, int sc, const double *x, int n, int p,
   kutil::hsort(t, nrep, [](double a, double b) { return a < b; });
   const double md = nrep % 2 ? t[nrep / 2] : 0.5 * (t[nrep / 2 - 1] + t[nrep / 2]);
   est[1] = std::sqrt(md / sf);
+  return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_dmlarm(int model, int sc, const double *y, const double *d,
+                const double *pred, int n, const int *fold, int nf, double trim,
+                double *out, double *work) CLAB_TRY {
+  if (!(model == 2 || model == 4 || model == 5) || sc < 0 || sc > (model == 2 ? 1 : 0) ||
+      n < 2 || nf < 1 || nf > n)
+    return CLAB_EARG;
+  for (int i = 0; i < n; ++i) {
+    if (fold[i] < 0 || fold[i] >= nf) return CLAB_EARG;
+  }
+  if (!(trim >= 0.0 && trim < 0.5)) return CLAB_EDOM;
+  const double *p0 = pred, *p1 = pred + n, *p2 = pred + std::int64_t{2} * n;
+  if (model == 5) {
+    // the plug-in means of the fluctuated predictions, and the standard
+    // deviation of each arm's influence function, as score() for the effect
+    const Tmf t = tmfit(y, d, p0, p1, p2, n, trim);
+    double m[2] = {0.0, 0.0}, mu[2] = {0.0, 0.0}, v[2] = {0.0, 0.0};
+    for (int pass = 0; pass < 3; ++pass) {
+      for (int i = 0; i < n; ++i) {
+        const double g1 = std::fmax(p2[i], trim), g0 = std::fmax(1.0 - p2[i], trim);
+        const double q1 = t.q(p1[i], 1, g1), q0 = t.q(p0[i], 0, g0);
+        const double e[2] = {(1.0 - d[i]) / g0 * (y[i] - q0) + q0 - m[0],
+                             d[i] / g1 * (y[i] - q1) + q1 - m[1]};
+        for (int a = 0; a < 2; ++a) {
+          if (pass == 0) m[a] += (a == 1 ? q1 : q0) / n;
+          else if (pass == 1) mu[a] += e[a] / n;
+          else v[a] += (e[a] - mu[a]) * (e[a] - mu[a]);
+        }
+      }
+    }
+    out[0] = m[1];
+    out[1] = std::sqrt(v[1] / (n - 1) / n);
+    out[2] = m[0];
+    out[3] = std::sqrt(v[0] / (n - 1) / n);
+    return std::isfinite(out[0] + out[1] + out[2] + out[3]) ? CLAB_OK : CLAB_EDOM;
+  }
+  // the treated share of each fold (the effect on the treated)
+  double *ph = work, *cnt = work + nf;
+  for (int k = 0; k < nf; ++k) ph[k] = cnt[k] = 0.0;
+  for (int i = 0; i < n; ++i) {
+    ph[fold[i]] += d[i];
+    cnt[fold[i]] += 1.0;
+  }
+  // psi_a, and the psi_b of each arm (the effect's psi_b is b1 - b0)
+  auto term = [&](int i, double &a, double &b1, double &b0) {
+    const double m = clip(p2[i], trim, 1.0 - trim);
+    if (sc == 0) {
+      a = -1.0;
+      b1 = p1[i] + d[i] * (y[i] - p1[i]) / m;
+      b0 = p0[i] + (1.0 - d[i]) * (y[i] - p0[i]) / (1.0 - m);
+    } else {
+      const double q = ph[fold[i]] / cnt[fold[i]];
+      a = -d[i] / q;
+      b1 = d[i] * y[i] / q;
+      b0 = d[i] * p0[i] / q + m * (1.0 - d[i]) * (y[i] - p0[i]) / (q * (1.0 - m));
+    }
+  };
+  double sa = 0.0, s1 = 0.0, s0 = 0.0, a, b1, b0;
+  for (int i = 0; i < n; ++i) {
+    term(i, a, b1, b0);
+    sa += a;
+    s1 += b1;
+    s0 += b0;
+  }
+  const double mu1 = -s1 / sa, mu0 = -s0 / sa;
+  if (!std::isfinite(mu1) || !std::isfinite(mu0)) return CLAB_EDOM;
+  double v1 = 0.0, v0 = 0.0;
+  for (int i = 0; i < n; ++i) {
+    term(i, a, b1, b0);
+    v1 += (a * mu1 + b1) * (a * mu1 + b1);
+    v0 += (a * mu0 + b0) * (a * mu0 + b0);
+  }
+  // AIPW: var(IC) / n with the n - 1 divisor; IRM: DoubleML's form
+  const double ma = sa / n;
+  const double f = model == 4 ? 1.0 / (n - 1) / n : 1.0 / n / (ma * ma) / n;
+  out[0] = mu1;
+  out[1] = std::sqrt(v1 * f);
+  out[2] = mu0;
+  out[3] = std::sqrt(v0 * f);
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 

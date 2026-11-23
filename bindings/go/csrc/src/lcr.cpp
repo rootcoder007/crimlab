@@ -113,6 +113,24 @@ int clab_cumrsk(const double *age, const double *e, const double *pop, const dou
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
+void clab_cumci(const double *cr, const double *v, int n, double z, double *lo, double *hi) CLAB_TRY {
+  for (int i = 0; i < n; ++i) {
+    // the interval of log(-log S) (Kalbfleisch and Prentice 2002), with
+    // Greenwood's variance v of log S: S^exp(+-z sqrt(v) / log S), inside
+    // [0, 1] at any S; at S = 1 (no event yet) and S = 0 it is the point
+    const double s = 1 - cr[i], sv = std::sqrt(v[i]);
+    if (std::isnan(sv)) {
+      lo[i] = hi[i] = kutil::nan();
+    } else if (s >= 1 || s <= 0) {
+      lo[i] = hi[i] = cr[i];
+    } else {
+      const double w = z * sv / std::log(s);
+      lo[i] = 1 - std::pow(s, std::exp(w));
+      hi[i] = 1 - std::pow(s, std::exp(-w));
+    }
+  }
+} CLAB_CATCHV
+
 int clab_jpipe(const double *num, const double *den, int n, int win, int lag, double *onum,
                double *oden, double *rate) CLAB_TRY {
   if (n < 0 || win < 1 || lag < 0) return CLAB_EARG;

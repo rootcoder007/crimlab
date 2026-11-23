@@ -368,7 +368,7 @@ V f_healchg(const Cx &c) {
     if (gone(q[j])) est[j] = na();
   }
   std::vector<std::string> key(g.size());
-  for (std::size_t j = 0; j < g.size(); ++j) key[j] = g[j] + "\r" + ind[j];
+  for (std::size_t j = 0; j < g.size(); ++j) key[j] = ckey::esc(g[j]) + "\r" + ckey::esc(ind[j]);
   std::vector<std::size_t> k1, k2;
   for (std::size_t j = 0; j < pr.size(); ++j) {
     if (pr[j] == from) k1.push_back(j);
