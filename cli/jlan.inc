@@ -1188,6 +1188,11 @@ bool lmspd(Ctx &c, Val &out) {
   CK(cknum(c, asmat(c["x"]), "x", xv, false));
   bool in = true;
   CK(flagd(c, "int", true, in));
+  // int = NULL or NA is refused in R: a null that is given is not the
+  // default here
+  for (const std::string &k : c.in->k) {
+    if (k == "int" && !c.has("int")) return ckstop(c, "`int` must be TRUE or FALSE");
+  }
   const std::size_t n = yv.n(), xr = xv.nr < 0 ? xv.n() : zz(xv.nr), xc = xv.nr < 0 ? 1 : zz(xv.nc);
   if (xr != n) return ckstop(c, "`x` must have one row per value of `y`, %d", sat<int>(n));
   const std::size_t k = xc + (in ? 1 : 0);
