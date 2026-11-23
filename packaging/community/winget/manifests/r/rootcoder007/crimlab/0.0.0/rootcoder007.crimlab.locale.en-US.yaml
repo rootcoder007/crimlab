@@ -9,7 +9,7 @@ PublisherSupportUrl: https://github.com/rootcoder007/crimlab/issues
 Author: Vansh Singh Ruhela
 PackageName: crimlab
 PackageUrl: https://crimlab.dev/
-License: Apache-2.0 WITH LLVM-exception
+License: GPL-3.0-or-later
 LicenseUrl: https://github.com/rootcoder007/crimlab/blob/v0.0.0/LICENSE
 ShortDescription: Statistical toolkit for criminology and sociolegal research
 Description: |-
