@@ -798,7 +798,9 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' @inheritParams hjkipw
 #' @return A list: `coef`, a data frame with a row per term (`term`,
 #'   `est`, `se`, `z`, `p`, `irr` the rate ratio, `lo`, `hi` its
-#'   interval); `alpha` and `sealpha`; `theta` and `setheta`; `loglik`
+#'   interval); `alpha` and `sealpha`; `theta` and `setheta` (with no
+#'   overdispersion `alpha` is 0, `theta` is `Inf` and both standard
+#'   errors are `NA`); `loglik`
 #'   and `llpois`, the log-likelihoods of the two models; `lr` and `plr`,
 #'   the test; `iter`, the steps taken; `conv`, `TRUE` when the fit met
 #'   `tol`; and `n`.

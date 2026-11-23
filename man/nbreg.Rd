@@ -26,7 +26,9 @@ person-years): positive numbers; its logarithm is the offset.}
 \value{
 A list: \code{coef}, a data frame with a row per term (\code{term},
 \code{est}, \code{se}, \code{z}, \code{p}, \code{irr} the rate ratio, \code{lo}, \code{hi} its
-interval); \code{alpha} and \code{sealpha}; \code{theta} and \code{setheta}; \code{loglik}
+interval); \code{alpha} and \code{sealpha}; \code{theta} and \code{setheta} (with no
+overdispersion \code{alpha} is 0, \code{theta} is \code{Inf} and both standard
+errors are \code{NA}); \code{loglik}
 and \code{llpois}, the log-likelihoods of the two models; \code{lr} and \code{plr},
 the test; \code{iter}, the steps taken; \code{conv}, \code{TRUE} when the fit met
 \code{tol}; and \code{n}.
