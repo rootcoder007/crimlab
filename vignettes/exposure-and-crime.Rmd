@@ -188,7 +188,7 @@ plot(f)
 
 ## The parts of a fitted regression
 
-`racc()`: The fits of `ppmlfe()`, `ivfe()`, `ppmlcf()`, `expgmm()`, `fepnl()`, `gmmpnl()`, `didfe()`, `rdloc()` and `sarml()` are lists, and the usual accessors read them: `coef()` gives the estimates by term, `confint()` their intervals, `vcov()` the covariance matrix of the estimates and `nobs()` the rows the fit used.
+`?racc`: The fits of `ppmlfe()`, `ivfe()`, `ppmlcf()`, `expgmm()`, `fepnl()`, `gmmpnl()`, `didfe()`, `rdloc()` and `sarml()` are lists, and the usual accessors read them: `coef()` gives the estimates by term, `confint()` their intervals, `vcov()` the covariance matrix of the estimates and `nobs()` the rows the fit used.
 
 ```{r racc}
 set.seed(1)

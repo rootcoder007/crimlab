@@ -55,6 +55,11 @@ d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))
 d$y <- d$site + 0.8 * d$t + rnorm(24, sd = 0.5)
 blkprm(d, "y", "t", "site", nperm = 999, seed = 1)
 blkprm(d[1:12, ], "y", "t", "site", stat = "strat", exact = TRUE)$p
+# the interval, in aligned ranks
+r <- blkprm(d[1:12, ], "y", "t", "site", stat = "rank", exact = TRUE,
+            ci = TRUE)
+c(r$ci, r$pone)
+try(blkprm(d, "y", "t", "site", nperm = 1e6, ci = TRUE))
 ```
 
 ## Power of the one-way analysis of variance
@@ -118,6 +123,89 @@ s <- specrv(d, c("arrest", "charge"), "t", opt = c("age", "prior",
             "male"), nsim = 200, seed = 1)
 s
 head(s$spec)
+```
+
+## Randomisation test and interval for two arms
+
+`rndtst()`: The randomisation test of a two-arm experiment that was completely randomised, paired or randomised in blocks, with the interval for a constant effect that the test gives when inverted. `blkprm()` runs the same test on a data frame: with every assignment enumerated, its `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic and interval of `stat = "diff"` and `"rank"` here, and twice the smaller of its `pone` is the two-sided `p` here; its own `p` counts |T^*| >= |T|, and it draws assignments with another generator.
+
+```{r rndtst}
+# ten units, five treated: 252 assignments, all enumerated
+y <- c(12, 15, 9, 14, 18, 7, 10, 8, 11, 6)
+tr <- c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0)
+rndtst(y, tr)$tab
+# six pairs (64 assignments)
+rndtst(c(5, 3, 6, 4, 9, 6, 4, 4, 7, 5, 8, 5), rep(c(1, 0), 6),
+       block = rep(1:6, each = 2), stat = "rank")$tab
+# more assignments than nperm: drawn
+set.seed(2)
+z <- rep(0:1, 20)
+rndtst(rnorm(40) + 0.5 * z, z, nperm = 999, seed = 3)$tab
+try(rndtst(y, rep(1, 10)))
+```
+
+## Latin and Graeco-Latin squares
+
+`ltnsq()`: Builds a randomised Latin square, or a Graeco-Latin square, for an experiment with two blocking factors (rows and columns: officers and shifts, districts and months), and analyses one that was run. In a Latin square of order k each of k treatments appears once in every row and every column; a Graeco-Latin square adds a second set of k symbols (a third blocking factor, written in lower case), each once in every row and column and once with every treatment (Montgomery 2013, ch. 4; Taback 2022, ch. 5).
+
+```{r ltnsq}
+s <- ltnsq(5, seed = 1)
+s$sq
+ltnsq(4, graeco = TRUE, seed = 2)$gk
+# analyse the square that was built, with made-up outcomes
+d <- s$design
+set.seed(3)
+d$y <- 10 + match(d$trt, LETTERS) + rnorm(25)
+a <- ltnsq(y = d$y, row = d$row, col = d$col, trt = d$trt)
+a$tab
+a$hsd
+try(ltnsq(6, graeco = TRUE))
+```
+
+## Two-level factorial designs and their effects
+
+`fct2k()`: Builds the 2^k factorial design, or the 2^{k-p} fraction given its generators, with its defining relation, aliases and resolution, and estimates the main effects and interactions from the responses (Box, Hunter and Hunter 2005, ch. 5-6; Taback 2022, ch. 6).
+
+```{r fct2k}
+fct2k(3)$design
+# a half fraction of five factors, resolution V
+f <- fct2k(5, gen = "E = ABCD")
+f$defrel
+f$res
+head(f$alias)
+# an unreplicated 2^4 (filtration rates)
+y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+e <- fct2k(4, y = y)
+e$eff[abs(e$eff$est) > e$me, ]
+try(fct2k(4, gen = "AE"))
+```
+
+## Blinding indices of a blinded trial
+
+`blndix()`: How well a trial kept its participants (or its assessors) from knowing their arm, from their answers to "which treatment do you think you received?": James' index for the whole trial and Bang's index for each arm. Blinding is part of the design that the CONSORT statement asks trials to report (Schulz, Altman and Moher 2010, item 11) and one of the main techniques of ICH E9 against bias (1998, sec. 2.3.1).
+
+```{r blndix}
+# the CRISP trial (Bang et al. 2004, table 7)
+x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,
+            dimnames = list(c("treatment", "control"),
+                            c("treatment", "control", "dk")))
+blndix(x)
+try(blndix(x[, 1:2]))
+```
+
+## Covariate-adjusted effect of a randomised trial
+
+`rctanc()`: The average effect of a two-arm randomised trial adjusted for baseline covariates in closed form: Lin's regression with treatment-by-covariate interactions and HC2 standard errors, with the unadjusted difference in means beside it, and for a 0/1 outcome the risk difference by standardisation. `rcttml()` with inter = TRUE, se = "hc2" gives the same Lin estimate and HC2 error in its `gcomp` row, beside the targeted maximum likelihood estimate; `rctanc()` gives it in closed form without fitting that estimate, as the regulators' guidance describes (FDA 2023), and `cbatt()` with `est = "gcomp"` gives Lin's point estimate with a bootstrap standard error.
+
+```{r rctanc}
+set.seed(1)
+x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
+tr <- rep(0:1, 60)
+y <- 5 + 2 * tr + 0.1 * x[, 1] - 0.5 * x[, 2] + rnorm(120)
+rctanc(y, tr, x)$tab
+yb <- rbinom(120, 1, plogis(-1 + tr + 0.3 * x[, 2]))
+rctanc(yb, tr, x, fam = "binomial")$tab
+try(rctanc(y, tr, cbind(x, x[, 1])))
 ```
 
 # Policy evaluation

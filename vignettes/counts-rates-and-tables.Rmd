@@ -46,11 +46,16 @@ d <- data.frame(
 cntreg(d$n, d$female, adj = d["year"], clus = d$inst)
 # rates: a count per person-days of exposure
 cntreg(c(5, 12), c("a", "b"), expo = c(1000, 1500))
+# no group: rate ratios of the adjustment columns, and the test of
+# overdispersion
+r <- cntreg(d$n, adj = d[c("female", "year")])
+r$coef[r$coef$fit == "nb", ]
+c(r$lr, r$plr)
+try(cntreg(d$n, adj = d["year"], ref = "a"))
 ```
 
 ```{r cntreg-plot}
-res <- cntreg(c(5, 12), c("a", "b"), expo = c(1000, 1500))
-plot(res)
+plot(r)
 ```
 
 ## Rates and proportions by group: ratios and differences
@@ -143,6 +148,44 @@ cramerv(tab, biascor = FALSE)[["v"]]
 # independence: the corrected V is 0
 cramerv(matrix(c(10, 20, 10, 20), 2))[["v"]]
 try(cramerv(1:4))
+```
+
+## Small-sample intervals for a proportion, a count or a rate
+
+`smlci()`: Confidence intervals that keep their level when the counts are small: for a proportion of `x` events in `n` trials, and for a count `x` of events, or the rate `x / expo` when an exposure (person-years, a population) is given. The usual interval, the estimate plus and minus a multiple of its standard error, covers far less often than it claims when `x` is small or near `n` (Brown, Cai and DasGupta 2001); a few deaths in custody, the escapes of one year or the complaints against one unit are such counts. Every argument is vectorised.
+
+```{r smlci}
+# 2 escapes in 40 transfers: five intervals
+for (m in c("wilson", "cp", "ac", "jeffreys", "midp")) {
+  print(smlci(2, 40, method = m))
+}
+# as percentages, for several units at once
+smlci(c(0, 3, 12), c(25, 25, 60), per = 100)
+# 4 deaths in custody over 18,250 person-years, per 100,000
+smlci(4, expo = 18250, per = 1e5)
+smlci(4, expo = 18250, per = 1e5, method = "byar")
+try(smlci(5, 4))
+```
+
+## Negative binomial regression
+
+`nbreg()`: The NB2 regression of a count on covariates, with a log link and an optional exposure, by maximum likelihood: every coefficient with its standard error, z statistic and rate ratio, the dispersion with its standard error, the log-likelihood, and the likelihood-ratio test of the negative binomial against the Poisson model. Counts of offences by area or by person are nearly always overdispersed, the Poisson standard errors too small for them (Osgood 2000). `cntreg()` fits the same model for rate ratios between the groups of a table, with clusters and GEE, and needs a group; prefer this function for a regression on numeric covariates and the full table of coefficients, and `cntreg()` for rate ratios between groups and cluster-robust errors.
+
+```{r nbreg}
+# burglaries in 20 areas by deprivation and a policing scheme,
+# households in thousands as the exposure
+d <- data.frame(
+  n = c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3),
+  scheme = rep(c(0, 1), 10),
+  dep = c(2, 5, 1, 9, 3, 4, 12, 2, 1, 8, 7, 6, 3, 11, 5, 4, 9, 2, 13,
+          6) / 30,
+  hh = c(1.2, 0.8, 1, 1.5, 0.9, 1.1, 2, 0.7, 1, 1.3, 1.4, 0.9, 0.6, 1.8,
+         1, 0.8, 1.2, 0.5, 2.2, 1)
+)
+r <- nbreg(d$n, d[c("scheme", "dep")], expo = d$hh)
+r$coef
+c(theta = r$theta, lr = r$lr, p = r$plr)
+try(nbreg(c(0, 0, 0)))
 ```
 
 # Concentration

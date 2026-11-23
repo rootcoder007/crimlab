@@ -196,3 +196,66 @@ try(srcurl("nowhere"))
 ## End(Not run)
 try(ovrget(0, tempfile()))
 ```
+
+## Counts from the FBI's Crime Data Explorer
+
+`fbiget()`: Asks the interface (API) of the FBI's Crime Data Explorer for counts and rates of crime by month, of the nation, a state or an agency, and returns them as a tidy table. `what` is one of the interface's groups: `"summarized"` (offenses and clearances of the Summary Reporting System), `"arrest"`, `"hate"` (hate crime by bias), `"nibrs"` (offenses of the National Incident-Based Reporting System), `"shr"` (expanded homicide data), `"property"` (expanded property data, the supplement to Return A), `"pe"` (police employees, by year) and `"agency"` (the agencies of a state, with their ORI codes).
+
+```{r fbiget}
+## Not run:
+##D # needs the internet and a key in FBI_API_KEY
+##D v <- fbiget("summarized", "VT", "V", from = 2022)
+##D head(v)
+##D attr(v, "source")
+##D a <- fbiget("agency", "VT")
+##D fbiget("pe", "VT", from = 2020, to = 2022)
+## End(Not run)
+try(fbiget("nibrs", "VT", from = 2022))
+```
+
+## The FBI's bulk files of crime data
+
+`fbiblk()`: Lists, and with `dir` downloads, the files of the FBI's Crime Data Explorer (its "Documents & Downloads"): the NIBRS incident files of a state and year (`"nibrs"`), the master files of the Summary Reporting System (`"srs"`: Return A, arrests, arson, cargo theft, hate crime, human trafficking, law enforcement employees, NIBRS flat files, the Supplementary Homicide Reports and the Supplement to Return A), the hate crime files (`"hate"`) and the files of Law Enforcement Officers Killed and Assaulted (`"leoka"`). `"alt"` lists, without asking the internet, the research-ready copies kept elsewhere: the series of the National Archive of Criminal Justice Data at ICPSR and Jacob Kaplan's concatenated files at openICPSR. Those need the user's own sign-in, and the package downloads none of them.
+
+```{r fbiblk}
+fbiblk("alt")[, c("publisher", "doi")]
+## Not run:
+##D # needs the internet
+##D f <- fbiblk("nibrs", state = "VT", year = 2022)
+##D g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())
+##D g$sha256
+##D fbiblk("srs", year = 2023)[, c("file", "key")]
+## End(Not run)
+try(fbiblk("srs", state = "VT"))
+```
+
+## Join the segments of NIBRS into one table
+
+`nibjn()`: The National Incident-Based Reporting System (NIBRS) records each incident in segments: the incident, its offenses, victims, offenders, arrestees and property, each a table of the FBI's bulk files for a state and year (`fbiblk()`). `nibjn()` joins them into one table at the unit of the analysis, with the names of the offenses, and counts the rows that did not find their partner. Counts at one unit do not carry to another: an incident with two offenses and three victims is one incident, two offenses and, by the victim-offense table, as many victim-offense pairs as the agency linked; the FBI's README in each download warns not to assume that every offense of an incident has every victim.
+
+```{r nibjn}
+tabs <- list(
+  NIBRS_incident = data.frame(incident_id = c(1, 2), agency_id = 7,
+                              incident_hour = c(12, 3)),
+  NIBRS_OFFENSE = data.frame(offense_id = c(11, 12, 21),
+                             incident_id = c(1, 1, 2),
+                             offense_code = c("13A", "290", "23H")),
+  NIBRS_OFFENSE_TYPE = data.frame(
+    offense_code = c("13A", "23H", "290"),
+    offense_name = c("Aggravated Assault", "All Other Larceny",
+                     "Destruction/Damage/Vandalism of Property"),
+    crime_against = c("Person", "Property", "Property"),
+    offense_category_name = c("Assault Offenses",
+                              "Larceny/Theft Offenses",
+                              "Destruction/Damage/Vandalism of Property")
+  ),
+  NIBRS_VICTIM = data.frame(victim_id = c(101, 201),
+                            incident_id = c(1, 2), age_num = c(34, 61)),
+  NIBRS_VICTIM_OFFENSE = data.frame(victim_id = c(101, 101, 201),
+                                    offense_id = c(11, 12, 21))
+)
+nibjn(tabs)
+nibjn(tabs, "victim")
+nibjn(tabs, "incident")
+try(nibjn(tabs[-1]))
+```

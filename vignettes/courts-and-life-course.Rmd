@@ -103,6 +103,9 @@ d$risk <- factor(1 + (u < plogis(e1)) + (u < plogis(e2)), 1:3,
                  c("low", "med", "high"))
 r <- gologt(d, "risk", c("race", "age"), par = "age")
 r
+# the adjacent-category logit
+gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
+try(gologt(d, "risk", "race", fam = "probit"))
 ```
 
 ## The slopes of a generalised ordered logit by threshold
@@ -117,6 +120,93 @@ u <- runif(n)
 d$risk <- 1 + (u < plogis(0.5 + 0.8 * d$race)) +
   (u < plogis(-1 + 0.1 * d$race - 0.3 * d$age))
 gocoef(gologt(d, "risk", c("race", "age")), "race")
+```
+
+## Disparity between decision-makers assigned cases as if at random
+
+`jdgdsp()`: How much judges (or officers, adjudicators) differ in the rate of a yes-or-no decision (detention, a custodial sentence, a search) when the cases reach them as if at random within cells of court and period: each one's rate with an interval, the test that all decide alike, the spread of their effects net of the noise of their caseloads, shrunken rates, and, by a group of defendants, whether the gap between groups differs from one judge to the next.
+
+```{r jdgdsp}
+set.seed(8)
+n <- 1500
+cell <- sample(sprintf("court%d-q%d", rep(1:3, 4), rep(1:4, each = 3)),
+               n, TRUE)
+judge <- paste0(substr(cell, 1, 6), "-j", sample(1:3, n, TRUE))
+race <- sample(c("black", "white"), n, TRUE)
+len <- 0.3 + 0.05 * (substr(judge, 9, 9) == "1")
+d <- rbinom(n, 1, len + 0.04 * (race == "black"))
+r <- jdgdsp(judge, d, strata = cell, grp = race, nperm = 199, seed = 1)
+r$test
+r$spread
+head(r$judges)
+r$gaptest
+try(jdgdsp(judge, d, grp = rep("a", n)))
+```
+
+## The adjacent-category logit model
+
+`acatlg()`: The adjacent-category logit compares each level of an ordered outcome with the level just below it:
+
+```{r acatlg}
+set.seed(5)
+n <- 500
+d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
+e1 <- 0.4 + 0.7 * d$race - 0.3 * d$age
+e2 <- -1 + 0.1 * d$race - 0.3 * d$age
+u <- runif(n)
+p1 <- 1 / (1 + exp(e1) + exp(e1 + e2))
+p3 <- exp(e1 + e2) * p1
+d$risk <- factor(1 + (u > p1) + (u > 1 - p3), 1:3,
+                 c("low", "med", "high"))
+r <- acatlg(d, "risk", c("race", "age"), par = "age")
+r$coef
+r$wald
+try(acatlg(d, "risk", "sex"))
+```
+
+## Predicted probabilities of an ordered outcome at profiles
+
+`goprob()`: After a fit of an ordered outcome (a risk level, a security classification, a sentence band) or of a 0/1 outcome, the probability of each level for chosen kinds of person, and how two of them compare: the difference in percentage points and the ratio ("1.67 times as likely"). O'Connell and Laniyonu (2025) report their models of risk scores this way: the probability of a low, medium and high score for White, Black and Indigenous men and women at the mean age, and ratios of those probabilities between groups.
+
+```{r goprob}
+set.seed(3)
+n <- 600
+d <- data.frame(black = rbinom(n, 1, 0.3), female = rbinom(n, 1, 0.2),
+                agec = rnorm(n))
+e1 <- 0.6 + 0.5 * d$black - 0.8 * d$female
+e2 <- -1.8 + 0.1 * d$black - 0.3 * d$female
+u <- runif(n)
+p1 <- 1 / (1 + exp(e1) + exp(e1 + e2))
+p3 <- exp(e1 + e2) * p1
+d$risk <- factor(1 + (u > p1) + (u > 1 - p3), 1:3,
+                 c("low", "medium", "high"))
+f <- acatlg(d, "risk", c("black", "female", "agec"), par = "agec")
+at <- data.frame(black = c(0, 1, 0), female = c(0, 0, 1), agec = 0)
+goprob(f, at)
+goprob(f, at, nsim = 500, seed = 1)$ratio
+try(goprob(f, data.frame(black = 1)))
+```
+
+## Bayesian ordinal regression with threshold-varying effects
+
+`bayord()`: The ordered-outcome models of `acatlg()` (`fam = "acat"`, the default) and `gologt()` (`fam = "cum"`), each slope free by threshold unless named in `par`, fitted in a Bayesian way: the model O'Connell and Laniyonu (2025) fit to the security levels and reintegration scores of people in Canadian federal prison, with race and gender effects that differ at the low-to-medium and the medium-to-high threshold. The two families are those of Bürkner and Vuorre (2019), whose tutorial sets out when each fits.
+
+```{r bayord}
+set.seed(4)
+n <- 300
+d <- data.frame(black = rbinom(n, 1, 0.4), agec = rnorm(n))
+e1 <- 0.5 + 0.6 * d$black
+e2 <- -1 + 0.1 * d$black
+u <- runif(n)
+p1 <- 1 / (1 + exp(e1) + exp(e1 + e2))
+p3 <- exp(e1 + e2) * p1
+d$osl <- factor(1 + (u > p1) + (u > 1 - p3), 1:3,
+                c("low", "medium", "high"))
+b <- bayord(d, "osl", c("black", "agec"), par = "agec", iter = 200,
+            warm = 100, chains = 2, seed = 1, keep = TRUE)
+b$coef
+goprob(b, data.frame(black = 0:1, agec = 0))$ratio
+try(bayord(d, "osl", "black", psd = 0))
 ```
 
 # Life course and the justice pipeline
@@ -215,4 +305,58 @@ y[1:20, , 1] <- y[1:20, , 1] + 3
 b <- array(c(0, 0, 0, 0, 3, 0, 0, 0), c(2, 2, 2))
 s <- array(diag(2), c(2, 2, 2))
 mvtem(y, x, b, s, prob = c(0.5, 0.5))$prob
+```
+
+## Reshape a wide panel to one row per person and period, and back
+
+`wdlng()`: A panel survey is often released wide: one row per person and one column per item and period, the period written in the column's name, as `DESTROY_CY14`, `ASSAULT_CY15` (an item, a separator `"_"`, a prefix `"CY"` and the period, here the calendar year in which the respondent was 14 and 15 in the recidivism file of the National Longitudinal Survey of Youth 1997, ICPSR 34562). `wdlng()` turns such a table into one row per person and period, with one column per item: the form that `crcar()` and `gbtrj()` take. With `long = FALSE` it does the reverse.
+
+```{r wdlng}
+d <- data.frame(
+  PUBID = 1:3, SEX = c("(1) Male", "(2) Female", "(1) Male"),
+  DESTROY_CY14 = c("(0) No", "(1) Yes", ""),
+  DESTROY_CY15 = c("(1) Yes", "(0) No", "(0) No"),
+  ASSAULT_CY15 = c("(0) No", "", "(1) Yes")
+)
+l <- wdlng(d, id = "PUBID", keep = "SEX")
+l
+attr(wdlng(d, id = "PUBID"), "unparsed")
+wdlng(l, id = "PUBID", keep = "SEX", long = FALSE)
+try(wdlng(d, id = "ID"))
+```
+
+## Criminal careers from a person-period table
+
+`crcar()`: The criminal career paradigm splits the volume of crime into who takes part (participation), how often those who take part offend while they are active (frequency, `lambda`), when they start (onset), how long they go on (career length) and when they stop (desistance), and asks how the offences are spread over people (Blumstein, Cohen, Roth and Visher 1986; Piquero, Farrington and Blumstein 2003). `crcar()` computes these from one row per person and period (a year, or an age), with the number of offences in the period, or 0 and 1 for none and some: the long form `wdlng()` makes from a wide panel.
+
+```{r crcar}
+d <- data.frame(
+  id = rep(1:4, each = 6), age = rep(14:19, 4),
+  n = c(0, 1, 2, 0, 0, 0,  0, 0, 0, 0, 0, 0,
+        1, 3, 2, 4, 1, 2,  0, NA, 1, 0, NA, NA)
+)
+r <- crcar(d, id = "id", y = "n", time = "age", k = 2)
+r$per
+r$pop
+r$stat
+try(crcar(d, id = "id", y = "n", time = "age", k = 0))
+```
+
+## Group-based trajectory model
+
+`gbtrj()`: Finds a few groups of people who follow a similar course over age or time, and the polynomial course of each: the group-based trajectory model (Nagin and Land 1993; Nagin 1999, 2005), a finite mixture in which person i belongs to group j with probability pi_j and, within the group, the outcomes at the periods t are independent with a mean that is a polynomial of degree `deg` in time,
+
+```{r gbtrj}
+set.seed(7)
+age <- 12:24
+lam <- list(low = exp(-2 + 0 * age), peak = exp(1 - 0.08 * (age - 17)^2))
+d <- do.call(rbind, lapply(1:60, function(i) {
+  g <- if (i <= 40) "low" else "peak"
+  data.frame(id = i, age = age, n = rpois(length(age), lam[[g]]))
+}))
+r <- gbtrj(d, id = "id", y = "n", time = "age", k = 2, deg = 2)
+r$groups
+r$stat[c("loglik", "bic", "entropy")]
+head(r$post)
+try(gbtrj(d, id = "id", y = "n", time = "age", k = 2, deg = 9))
 ```
