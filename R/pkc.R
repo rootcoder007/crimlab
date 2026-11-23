@@ -401,13 +401,13 @@ psydose <- function(weight = NULL, dose = NULL, mush = NULL,
     c0 <- p$f * p$amt[[j]] / p$vol
     v <- if (p$iv) {
       c0 * exp(-p$ke * s) * (if (der) -p$ke else 1)
-    } else if (p$ka == p$ke) {
-      c0 * p$ke * exp(-p$ke * s) * (if (der) 1 - p$ke * s else s)
-    } else if (der) {
-      c0 * p$ka / (p$ka - p$ke) * (p$ka * exp(-p$ka * s) -
-                                     p$ke * exp(-p$ke * s))
     } else {
-      c0 * p$ka / (p$ka - p$ke) * (exp(-p$ke * s) - exp(-p$ka * s))
+      # (exp(-ke s) - exp(-ka s)) / (ka - ke) as -exp(-ke s) h, with h =
+      # expm1(-(ka - ke) s) / (ka - ke), -s in the limit: no cancellation
+      # when the two rates are close
+      dk <- p$ka - p$ke
+      h <- if (dk == 0) -s else expm1(-dk * s) / dk
+      c0 * p$ka * exp(-p$ke * s) * (if (der) p$ka * h + 1 else -h)
     }
     out[on] <- out[on] + v
   }
@@ -421,7 +421,7 @@ psydose <- function(weight = NULL, dose = NULL, mush = NULL,
   } else if (p$ka == p$ke) {
     1 / p$ke
   } else {
-    log(p$ka / p$ke) / (p$ka - p$ke)
+    log1p((p$ka - p$ke) / p$ke) / (p$ka - p$ke)
   }
 }
 

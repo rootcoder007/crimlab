@@ -37,6 +37,22 @@ test_that("pkconc() follows Bateman's function for one oral dose", {
   expect_equal(e$conc$conc, 50 / 140 * ke * 2 * exp(-ke * 2),
                tolerance = 1e-12)
   expect_equal(e$tmax, 1 / ke, tolerance = 1e-10)
+  # nearly equal rates, d = ka - ke: (exp(-ke t) - exp(-ka t)) / d is
+  # t exp(-ke t) (1 - d t / 2 + (d t)^2 / 6 - ...), and the peak
+  # log(ka / ke) / d is (1 - r / 2 + r^2 / 3 - ...) / ke with r = d / ke;
+  # the difference of the two exponentials lost 0.36 percent at 1e-14
+  tt <- c(1, 2)
+  for (rel in c(1e-14, 1e-6)) {
+    ka <- log(2) / 2
+    ke <- log(2) / (2 * (1 + rel))
+    dk <- ka - ke
+    n <- pkconc(tt, 10, weight = 70, f = 1, vd = 1, tabs = 2,
+                thalf = 2 * (1 + rel))
+    expect_equal(n$conc$conc, 10 / 70 * ka * tt * exp(-ke * tt) *
+                   (1 - dk * tt / 2 + (dk * tt)^2 / 6), tolerance = 1e-14)
+    r <- dk / ke
+    expect_equal(n$tmax, (1 - r / 2 + r^2 / 3) / ke, tolerance = 1e-12)
+  }
 })
 
 test_that("pkconc() adds doses and gives the intravenous bolus", {

@@ -251,6 +251,10 @@
   joins the periods of an item: an item in codes in one period and in
   numbers in another (`"(1) Yes"`, then `1`) stayed text, the codes
   unread; it now becomes numbers.
+* `pkconc()` keeps its precision when the absorption and elimination
+  half-lives are close but not equal: with `thalf` 1e-14 above `tabs`
+  the concentration was 0.36 percent off and the peak time 1.3 percent.
+  The difference of the two exponentials is now taken by `expm1()`.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),
