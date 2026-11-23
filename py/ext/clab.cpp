@@ -499,9 +499,10 @@ Got readb(PyObject *o, std::vector<int> &b) {
 void num(PyObject *o, const char *nm, Dv &d, Py_ssize_t len = -1,
          double lo = -HUGE_VAL, bool open = false) {
   const Got g = readd(o, d);
-  if (g == NOTNUM || d.n < 1) {
-    fail(g == NOTNUM, "`%s` must be finite numbers with no missing values.", nm);
-  }
+  if (g == NOTNUM) fail(true, "`%s` must be finite numbers with no missing values.", nm);
+  // an empty vector holds no value that is not finite: it is said so, as
+  // the R binding (src/rchk.cpp) and the command line do
+  if (d.n < 1) fail(false, "`%s` must have at least one value.", nm);
   if (g == MATRIX) notvec(nm);
   for (Py_ssize_t i = 0; i < d.n; ++i) {
     if (!std::isfinite(d[i])) fail(false, "`%s` must be finite numbers with no missing values.", nm);
