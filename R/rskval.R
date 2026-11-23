@@ -81,10 +81,26 @@
 #' that equal scores stay together. The interval of a bin's outcome
 #' rate is the exact one of Clopper and Pearson (1934).
 #'
+#' **Cuts.** With `cut`, a case is predicted to have the outcome when
+#' its score is above the cut (as in [fair()]), and `thr` gives, per
+#' group and cut, the four counts, the sensitivity \eqn{TP / (TP +
+#' FN)}, specificity \eqn{TN / (TN + FP)} and the predictive values
+#' \eqn{TP / (TP + FP)} and \eqn{TN / (TN + FN)}, and the cost-weighted
+#' error
+#' \deqn{\mathrm{cerr} = \frac{c\, FN + FP}{c\, (TP + FN) + FP + TN},}{
+#'   cerr = (c FN + FP) / (c (TP + FN) + FP + TN),}
+#' the share of cases misclassified when a missed outcome weighs
+#' \eqn{c} = `cost` times a false alarm (Berk 2019); with `cost = 1` it
+#' is the error rate. [fair()] adds intervals and ratios between groups
+#' at one cut.
+#'
 #' `w` are counts: a row of weight 3 stands for three cases, so that a
 #' table of risk level by outcome can be given as its cells; the result
 #' is that of the expanded rows. They are not survey weights: no design
-#' enters the variances. Missing values are refused.
+#' enters the variances. The areas and DeLong's components are computed
+#' from the cumulative counts at the sorted distinct scores, in order
+#' \eqn{n \log n}{n log n} (the midrank identity of Sun and Xu 2014),
+#' with no matrix of pairs. Missing values are refused.
 #'
 #' @param score The score of each case: finite numbers, none missing;
 #'   higher means more risk.
@@ -96,6 +112,9 @@
 #' @param score2 `NULL` or a second score of the same cases, compared
 #'   with `score` by the paired test.
 #' @param bins The number of bins: one whole number from 2.
+#' @param cut `NULL` or the cuts at which to classify: finite numbers.
+#' @param cost The cost of a missed outcome relative to a false alarm:
+#'   one positive number.
 #' @param prob `NULL` (the score is taken as a probability when every
 #'   value lies in 0 to 1), or `TRUE` or `FALSE` to say whether it is
 #'   one. The Brier score and the calibration measures are computed for
@@ -114,9 +133,11 @@
 #'   `citl`, `citllo`, `citlhi`, `oe`, `ece`, `mce`, `hl`, `hldf`,
 #'   `hlp`), both `NULL` when the score is not a probability; `tab`, one
 #'   row per group and bin (`grp`, `bin`, `n`, `events`, `pred`, the mean
-#'   score, `obs`, the outcome rate, `lo`, `hi`); and `n`, `prob`, `bins`
-#'   and `level`. A measure that cannot be computed in a group (one
-#'   outcome only) is `NA`.
+#'   score, `obs`, the outcome rate, `lo`, `hi`); `thr`, `NULL` without
+#'   `cut`, otherwise one row per group and cut (`grp`, `cut`, `tp`, `fp`,
+#'   `tn`, `fn`, `sens`, `spec`, `ppv`, `npv`, `cerr`); and `n`, `prob`,
+#'   `bins`, `cost` and `level`. A measure that cannot be computed in a
+#'   group (one outcome only) is `NA`.
 #' @references
 #'   Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the
 #'   area under a receiver operating characteristic (ROC) curve.
@@ -150,6 +171,14 @@
 #'   traditional and novel measures. *Epidemiology*, 21(1), 128-138.
 #'   \doi{10.1097/EDE.0b013e3181c30fb2}
 #'
+#'   Sun, X. and Xu, W. (2014). Fast implementation of DeLong's algorithm
+#'   for comparing the areas under correlated receiver operating
+#'   characteristic curves. *IEEE Signal Processing Letters*, 21(11),
+#'   1389-1393. \doi{10.1109/LSP.2014.2337313}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
+#'   Justice Settings*. Springer, Cham.
+#'
 #'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 #'   fiducial limits illustrated in the case of the binomial.
 #'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
@@ -169,8 +198,11 @@
 #' plot(r)
 #' par(op)
 #' # a tool with four levels, given as a table of counts
-#' rskval(c(1, 2, 3, 4, 1, 2, 3, 4), rep(0:1, each = 4),
-#'        w = c(120, 90, 60, 20, 10, 25, 40, 35))$tab
+#' lv <- rskval(c(1, 2, 3, 4, 1, 2, 3, 4), rep(0:1, each = 4),
+#'              w = c(120, 90, 60, 20, 10, 25, 40, 35), cut = 2:3,
+#'              cost = 5)
+#' lv$tab
+#' lv$thr
 #' try(rskval(c(0.1, 0.2), c(1, 1)))
 #' @export
 rskval <- function(
@@ -180,12 +212,18 @@ rskval <- function(
   w = NULL,
   score2 = NULL,
   bins = 10,
+  cut = NULL,
+  cost = 1,
   prob = NULL,
   level = 0.95
 ) {
   fn <- "rskval"
   d <- .rvin(score, y, grp, w, score2, prob, fn)
   bins <- .cknum(bins, "bins", fn, min = 2, whole = TRUE)
+  if (!is.null(cut)) cut <- .cknum(cut, "cut", fn, scalar = FALSE)
+  cost <- .cknum(cost, "cost", fn, positive = TRUE)
+  d[["cut"]] <- cut
+  d[["cost"]] <- cost
   level <- .evlev(level, fn)
   z <- stats::qnorm(1 - (1 - level) / 2)
   lab <- c("all", d[["glev"]])
@@ -204,8 +242,8 @@ rskval <- function(
       auc = auc[setdiff(names(auc), "var")],
       dif = if (length(lab) > 1L) .rvdif(auc[-1L, ]),
       pair = bind("pair"), brier = bind("brier"), cal = bind("cal"),
-      tab = bind("tab"), n = sum(d[["w"]]), prob = d[["prob"]],
-      bins = bins, level = level
+      tab = bind("tab"), thr = bind("thr"), n = sum(d[["w"]]),
+      prob = d[["prob"]], bins = bins, cost = cost, level = level
     ),
     class = "rskval"
   )
@@ -223,6 +261,11 @@ print.rskval <- function(x, ...) {
   if (!is.null(x[["pair"]])) {
     cat("score against score2, paired:\n")
     print(x[["pair"]], row.names = FALSE)
+  }
+  if (!is.null(x[["thr"]])) {
+    cat("at the cuts (cost of a missed outcome ", format(x[["cost"]]),
+        "):\n", sep = "")
+    print(x[["thr"]], row.names = FALSE)
   }
   if (!is.null(x[["brier"]])) {
     cat("Brier score:\n")
@@ -296,10 +339,8 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 .rvpsi <- function(s, y, w) {
   u <- sort(unique(s))
   j <- match(s, u)
-  a <- as.numeric(tapply(w * y, factor(j, seq_along(u)), sum))
-  b <- as.numeric(tapply(w * (1 - y), factor(j, seq_along(u)), sum))
-  a[is.na(a)] <- 0
-  b[is.na(b)] <- 0
+  a <- .evtab(j, w * y, length(u))
+  b <- .evtab(j, w * (1 - y), length(u))
   m <- sum(a)
   n <- sum(b)
   v10 <- (cumsum(b) - b / 2) / n
@@ -340,11 +381,34 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   }
   b <- .rvbin(s, w, bins)
   r[["tab"]] <- .rvtab(b, s, y, w, g, level)
+  if (!is.null(d[["cut"]])) {
+    r[["thr"]] <- .rvthr(s, y, w, g, d[["cut"]], d[["cost"]])
+  }
   if (d[["prob"]]) {
     r[["brier"]] <- .rvbrier(r[["tab"]], s, y, w, g)
     r[["cal"]] <- .rvcal(r[["tab"]], s, y, w, g, z)
   }
   r
+}
+
+#' The classification of the rows at each cut (positive above it).
+#' @noRd
+.rvthr <- function(s, y, w, g, cut, cost) {
+  m <- vapply(cut, function(k) {
+    pos <- s > k
+    c(sum(w[pos & y == 1]), sum(w[pos & y == 0]), sum(w[!pos & y == 0]),
+      sum(w[!pos & y == 1]))
+  }, numeric(4))
+  tp <- m[1L, ]
+  fp <- m[2L, ]
+  tn <- m[3L, ]
+  fn <- m[4L, ]
+  data.frame(
+    grp = g, cut = cut, tp = tp, fp = fp, tn = tn, fn = fn,
+    sens = tp / (tp + fn), spec = tn / (tn + fp), ppv = tp / (tp + fp),
+    npv = tn / (tn + fn),
+    cerr = (cost * fn + fp) / (cost * (tp + fn) + fp + tn)
+  )
 }
 
 #' The interval of an area on the logit scale (NA at 0, 1 or no se).
@@ -401,7 +465,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   if (length(u) <= bins) {
     return(j)
   }
-  wu <- as.numeric(tapply(w, factor(j, seq_along(u)), sum))
+  wu <- .evtab(j, w, length(u))
   cw <- cumsum(wu)
   b <- pmin(pmax(ceiling(bins * cw / cw[length(cw)] - 1e-9), 1), bins)
   match(b, unique(b))[j]
@@ -410,14 +474,14 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' The table of the bins.
 #' @noRd
 .rvtab <- function(b, s, y, w, g, level) {
-  f <- factor(b, seq_len(max(b)))
-  n <- as.numeric(tapply(w, f, sum))
-  ev <- as.numeric(tapply(w * y, f, sum))
+  nb <- max(b)
+  n <- .evtab(b, w, nb)
+  ev <- .evtab(b, w * y, nb)
   a <- 1 - level
   lo <- ifelse(ev > 0, stats::qbeta(a / 2, ev, n - ev + 1), 0)
   hi <- ifelse(ev < n, stats::qbeta(1 - a / 2, ev + 1, n - ev), 1)
   data.frame(grp = g, bin = seq_along(n), n = n, events = ev,
-             pred = as.numeric(tapply(w * s, f, sum)) / n, obs = ev / n,
+             pred = .evtab(b, w * s, nb) / n, obs = ev / n,
              lo = lo, hi = hi)
 }
 
