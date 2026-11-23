@@ -25,7 +25,7 @@ abbreviations such as \code{"VT"}.}
 \item{dir}{\code{NULL} (list only), or the folder to download the files
 listed into.}
 
-\item{over}{\code{TRUE} replaces \code{dest} when it exists.}
+\item{over}{\code{TRUE} replaces a file already in \code{dir}.}
 
 \item{wait}{The seconds to wait for the file (\code{getOption("timeout")}
 when that is longer).}

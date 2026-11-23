@@ -170,6 +170,7 @@ fbiget <- function(
 #' @param year `NULL` (all), or the years.
 #' @param dir `NULL` (list only), or the folder to download the files
 #'   listed into.
+#' @param over `TRUE` replaces a file already in `dir`.
 #' @inheritParams ckanres
 #' @return A data frame with a row per file: `set`, `file` (the collection:
 #'   `"incident"` for NIBRS, the master file's id, the LEOKA collection),
