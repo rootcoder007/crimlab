@@ -15,6 +15,10 @@
       outcome's range.
     * An attrition weight, the product of 1 / p over the waves with p in
       (0, 1], is at least 1 and does not fall from one wave to the next.
+    * Bootstrap optimism (optbs(), from the specification): when every
+      replicate's fit does at least as well on its resample as on the
+      original rows the optimism is not negative and the corrected
+      performance at most the apparent one; with no difference it is 0.
 -/
 import Mathlib
 
@@ -149,5 +153,23 @@ range of the outcome. -/
 theorem manski_width (pi ybar L U : ℝ) :
     (pi * ybar + (1 - pi) * U) - (pi * ybar + (1 - pi) * L) = (1 - pi) * (U - L) := by
   ring
+
+/-- optbs() (from the specification): when the fit of every replicate b
+performs at least as well on its own resample, bt b, as on the original
+rows, og b, the optimism, the mean of bt b - og b, is not negative, and the
+corrected performance, apparent less optimism, is at most the apparent. -/
+theorem optim_nonneg {B : ℕ} (hB : 0 < B) (bt og : Fin B → ℝ) (a : ℝ)
+    (h : ∀ b, og b ≤ bt b) :
+    0 ≤ (∑ b, (bt b - og b)) / B ∧ a - (∑ b, (bt b - og b)) / B ≤ a := by
+  have : 0 ≤ (∑ b, (bt b - og b)) / B :=
+    div_nonneg (Finset.sum_nonneg fun b _ => sub_nonneg.2 (h b)) (by positivity)
+  exact ⟨this, by linarith⟩
+
+/-- optbs() (from the specification): when each replicate's fit performs
+alike on its resample and on the original rows, as a model that cannot
+overfit does in expectation, the corrected performance is the apparent. -/
+theorem optim_zero {B : ℕ} (bt og : Fin B → ℝ) (a : ℝ) (h : ∀ b, og b = bt b) :
+    a - (∑ b, (bt b - og b)) / B = a := by
+  simp [h]
 
 end Crimlab.Risk
