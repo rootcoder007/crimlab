@@ -31,10 +31,12 @@
   return the weights and finite-population corrections that `svymx()`
   takes, and a seed gives the same rows in R and on the command line.
   `kalfl()` filters and smooths a series by the local level or local
-  linear trend model, gaps allowed, with the variances given or estimated
-  by maximum likelihood, and forecasts with intervals. `splfit()` fits a
-  natural cubic spline, or a P-spline smoothed by generalised
-  cross-validation, with pointwise intervals. `jdgdsp()` measures how far
+  linear trend model, gaps allowed, from the exact diffuse start of
+  Durbin and Koopman (2012, chapter 5) (`init = "approx"` takes a large
+  finite start variance instead), with the variances given or estimated
+  by maximising the diffuse likelihood, and forecasts with intervals.
+  `splfit()` fits a natural cubic spline, or a P-spline smoothed by
+  generalised cross-validation, with pointwise intervals. `jdgdsp()` measures how far
   judges who receive cases as if at random differ in a decision: rates
   with intervals, the Cochran-Mantel-Haenszel and permutation tests within
   strata, the spread net of the noise of caseloads, shrunken rates, and
@@ -88,22 +90,22 @@
   `gbtrj()` fits the group-based trajectory model (Poisson, zero-inflated
   Poisson, logit, censored normal) by a deterministic EM, with BIC,
   average posterior probabilities, odds of correct classification and
-  entropy for choosing the number of groups. `ncvjn()` joins the household,
-  person and incident files of the National Crime Victimization Survey on
-  their keys with the series count of BJS, and `ncvrt()` gives
-  victimisation rates per 1,000 persons or households by year and domain,
-  with Taylor standard errors on the pseudo-strata and half-samples, as
-  BJS's guide to direct variance estimation sets out.
+  entropy for choosing the number of groups.
 * The National Crime Victimization Survey as BJS's guides and its
-  evaluation of direct variance estimation estimate it. `ncvrt()` gives
-  the number of victimisations as well as the rate (`est`); pools years,
+  evaluation of direct variance estimation estimate it. `ncvjn()` joins
+  the household, person and incident files on their keys with the series
+  count of BJS. `ncvrt()` gives victimisation rates per 1,000 persons or
+  households, or the number of victimisations (`est`), by year and
+  domain, with Taylor standard errors on the pseudo-strata (`V2117`) and
+  first-stage units (`V2118`), as BJS's guide to direct variance
+  estimation sets out; pools years,
   with the strata of the Year Groups so that years of one group are
   correlated (`pool`, `ygrp`); gives standard errors by balanced repeated
   replication with Fay's coefficient (`var`, `fay`); flags by a bound on
   the relative standard error (`cvmax`, 30 as the evaluation recommends,
   50 for the rule of the bulletins); and gives the log-transform interval,
-  which stays above 0, by default (`ci = "log"`; until now Wald's, which
-  `ci = "wald"` keeps). `ncvpc()` gives the percentage of victimisations
+  which stays above 0, by default (`ci = "log"`; `ci = "wald"` gives the
+  symmetric interval). `ncvpc()` gives the percentage of victimisations
   with a characteristic, with the logit interval and the flag on the
   relative standard error of its log. `ncvdf()` tests the difference
   between two years, two poolings or two groups, with the covariance the
@@ -256,56 +258,6 @@
   the last period less the first over `lag`; with consecutive periods the
   rate is unchanged. Periods that are not numbers have no span, and their
   values are still taken as consecutive, as the help says.
-* `gbtrj(model = "zip")` no longer stops at its starting values and
-  calls them converged: where the zero-inflated log-likelihood is not
-  concave the Newton step is taken on a shifted Hessian, so that it goes
-  uphill, and a fit that stops because no step could be taken has `conv`
-  0 and a warning.
-* The smoothed standard errors of `kalfl()` were wrong at the first
-  times of the trend model, by up to 17 percent at the second one,
-  because the large start variance cancelled in the smoother. The
-  smoother now takes the exact diffuse start (Durbin and Koopman 2012,
-  chapter 5) and equals the exact posterior; the filter, the forecasts
-  and the log-likelihood are unchanged, and the smoothed states move by
-  about the variances over the start variance.
-* `kalfl()` refuses to estimate the variances of a series whose values
-  are all equal, where every result was `NaN` (and the command line
-  wrote some as 0): its likelihood grows without bound as the variances
-  go to 0. With `var` given such a series is filtered as before.
-* `kalfl()` starts its filter from the exact diffuse initialisation
-  (Durbin and Koopman 2012, chapter 5), its new default `init = "exact"`:
-  the filtered states, the forecasts, the diffuse log-likelihood and the
-  variances estimated by maximising it are exact, the prediction is `NA`
-  where the start leaves it undefined, and the last smoothed state is
-  the last filtered one. `init = "approx"` gives the numbers of the
-  previous version, from a start variance of 1e6 var(y).
-* `kalfl(model = "trend")` refuses to estimate the variances of a series
-  on a straight line, whose likelihood grows without bound as eps goes
-  to 0.
-* `fct2k(y = )` takes the effects by Yates's algorithm, the fast
-  Walsh-Hadamard transform of the run totals, and no longer builds the
-  matrix of all contrasts: with 15 factors that matrix alone took 8 GB,
-  twice over. The effects are the same.
-* `wdlng()` reads the labelled codes of each period's column before it
-  joins the periods of an item: an item in codes in one period and in
-  numbers in another (`"(1) Yes"`, then `1`) stayed text, the codes
-  unread; it now becomes numbers.
-* `pkconc()` keeps its precision when the absorption and elimination
-  half-lives are close but not equal: with `thalf` 1e-14 above `tabs`
-  the concentration was 0.36 percent off and the peak time 1.3 percent.
-  The difference of the two exponentials is now taken by `expm1()`.
-* `smlci(NA, n)` gives a missing interval, as the help says `NA` is
-  allowed, where it refused the logical `NA` as not numeric; on the
-  command line `x` given as null is that `NA`. An empty `x`, `n` or
-  `expo` is refused as having no value.
-* `nbreg()` says that no finite fit exists when a covariate separates
-  the zero counts and its coefficient runs off to infinity, where it
-  called the columns of `x` collinear.
-* The Wilson interval of `smlci()` starts at exactly 0 when `x` is 0 and
-  ends at exactly 1 when `x` is `n`, as its formula gives; rounding left
-  6e-18.
-* `crcar()` refuses counts that are not whole numbers, as `gbtrj()` does
-  for its count models; `y = 0.5` was taken as half an offence.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),
