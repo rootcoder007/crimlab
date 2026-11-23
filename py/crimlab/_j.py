@@ -9441,7 +9441,8 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
 
 def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = None,
           grp: Any = None, est: Any = "rate", abroad: Any = False, cap: Any = 10,
-          ygrp: Any = None, prev: Any = "ovam", tis: Any = None) -> Any:
+          ygrp: Any = None, prev: Any = "ovam", tis: Any = None,
+          var: Any = "tsl") -> Any:
     """Test of the difference between two NCVS estimates.
 
     The arguments and the result are those of R's ``ncvdf()``: see its help
@@ -9463,7 +9464,7 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     (225.0, 0.471)
     """
     return jcall("ncvdf", inc=inc, pop=pop, a=a, b=b, type=type, by=by, grp=grp, est=est,
-                 abroad=abroad, cap=cap, ygrp=ygrp, prev=prev, tis=tis)
+                 abroad=abroad, cap=cap, ygrp=ygrp, prev=prev, tis=tis, var=var)
 
 
 def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = None,
@@ -9501,7 +9502,8 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
           chr: Any = None, val: Any = 1, pool: Any = None, abroad: Any = False,
           cap: Any = 10, level: Any = 0.95, cvmax: Any = 50, nmin: Any = 10,
           ci: Any = "log", ygrp: Any = None, cov: Any = None, rsp: Any = None,
-          rrmin: Any = 70, rbmax: Any = None, test: Any = False) -> Any:
+          rrmin: Any = 70, rbmax: Any = None, test: Any = False,
+          var: Any = "tsl") -> Any:
     """NCVS estimates for states and other areas, with BJS's evaluation criteria.
 
     The arguments and the result are those of R's ``ncvst()``: see its help
@@ -9528,7 +9530,8 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
     """
     return jcall("ncvst", inc=inc, pop=pop, by=by, type=type, est=est, chr=chr, val=val,
                  pool=pool, abroad=abroad, cap=cap, level=level, cvmax=cvmax, nmin=nmin,
-                 ci=ci, ygrp=ygrp, cov=cov, rsp=rsp, rrmin=rrmin, rbmax=rbmax, test=test)
+                 ci=ci, ygrp=ygrp, cov=cov, rsp=rsp, rrmin=rrmin, rbmax=rbmax, test=test,
+                 var=var)
 
 
 def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,

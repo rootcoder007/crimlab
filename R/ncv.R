@@ -264,6 +264,21 @@ ncvjn <- function(
 #' d_h^2}{V_TSL = sum_h 2 * 2 (d_h / 2)^2 = sum_h d_h^2} (Wolter 2007,
 #' chapter 3).
 #'
+#' `var = "jkn"` is the stratified delete-one jackknife, for the files
+#' whose strata do not all have two first-stage units (from 2017 on some
+#' pseudo-strata have three, and balanced half-samples cannot be formed):
+#' replicate \eqn{(h, j)} leaves first-stage unit \eqn{j} of stratum
+#' \eqn{h} out and multiplies the weights of the other units of the
+#' stratum by \eqn{n_h / (n_h - 1)}, the estimate is computed again on
+#' each, \eqn{\hat\theta_{(hj)}}{theta_(hj)}, and
+#' \deqn{V_{JK} = \sum_h \frac{n_h - 1}{n_h} \sum_{j = 1}^{n_h}
+#'   (\hat\theta_{(hj)} - \hat\theta)^2}{V = sum_h (n_h - 1) / n_h sum_j
+#'   (theta_(hj) - theta)^2}
+#' (Wolter 2007, chapter 4; Rust and Rao 1996), about the estimate of the
+#' whole sample. It takes any number of units from two in a stratum, and
+#' for a total it is the Taylor variance exactly. For the prevalence the
+#' weights are built again in each replicate, as with `"brr"`.
+#'
 #' `flag` marks an estimate BJS would call unreliable: a percent relative
 #' standard error `cv` above `cvmax`, or 10 or fewer victimisations in the
 #' estimate (`nvic`), counted with their series as the guide prescribes
@@ -414,7 +429,8 @@ ncvjn <- function(
 #' interview of positive weight in a year or pool; a pooled year outside
 #' the Year Groups of `ygrp`, or `ygrp` not increasing whole numbers;
 #' `fay` outside 0 (included) to 1 (excluded); `cvmax` not positive; with
-#' `var = "brr"`, a stratum without exactly two first-stage units; and
+#' `var = "brr"`, a stratum without exactly two first-stage units (the
+#' message names `var = "jkn"`); and
 #' those of [svymx()] (a stratum with one first-stage unit among them).
 #'
 #' @param inc The incident file: `IDHH`, `IDPER`, `YEARQ`, `WGTVICCY`,
@@ -443,8 +459,9 @@ ncvjn <- function(
 #' @param pool `NULL`, or the years to pool: a vector of years (one
 #'   estimate) or a list of them (one estimate each, named by the list's
 #'   names or else by their years, `"2009-2011"`).
-#' @param var `"tsl"` (Taylor linearisation, the default) or `"brr"`
-#'   (balanced repeated replication).
+#' @param var `"tsl"` (Taylor linearisation, the default), `"brr"`
+#'   (balanced repeated replication) or `"jkn"` (the stratified
+#'   delete-one jackknife).
 #' @param fay Fay's coefficient \eqn{k} for `var = "brr"`: from 0
 #'   (included, the default) to 1 (excluded).
 #' @param cvmax The largest percent relative standard error of an estimate
@@ -482,6 +499,10 @@ ncvjn <- function(
 #'
 #'   Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed.
 #'   Springer. \doi{10.1007/978-0-387-35099-8}
+#'
+#'   Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex
+#'   surveys using replication techniques. *Statistical Methods in Medical
+#'   Research*, 5(3), 283-310.
 #'
 #'   Berg, E. and Tapp, S. N. (2024). *A New Measure of Prevalence for the
 #'   National Crime Victimization Survey*. NCJ 307554. Bureau of Justice
@@ -545,7 +566,7 @@ ncvrt <- function(
   level = 0.95,
   est = c("rate", "total", "prev", "incident"),
   pool = NULL,
-  var = c("tsl", "brr"),
+  var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
   ci = c("log", "wald"),
@@ -587,7 +608,9 @@ ncvrt <- function(
 #' linearised values of the ratio are \eqn{z_i = (y_i - \hat p x_i) /
 #' \sum_D x_i}{z_i = (y_i - p x_i) / sum_D x} in the domain and 0 outside
 #' it, and their Taylor variance is that of [ncvrt()] (Williams et al.
-#' 2015, section 2.2.2), here by [svymx()]. `var = "brr"`, `pool` and the
+#' 2015, section 2.2.2), here by [svymx()]. `var = "brr"`, `var = "jkn"`
+#' (a replicate that keeps none of a domain's victimisations gives `NaN`
+#' there too), `pool` and the
 #' Year Groups `ygrp` are those of [ncvrt()]. With `fay = 0` a
 #' half-sample that keeps none of a small domain's victimisations has no
 #' percentage, and the standard error is then `NaN`: Fay's coefficient
@@ -694,7 +717,7 @@ ncvpc <- function(
   cap = 10,
   level = 0.95,
   pool = NULL,
-  var = c("tsl", "brr"),
+  var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
   ygrp = c(1993, 1997, 2006, 2016),
@@ -766,6 +789,10 @@ ncvpc <- function(
 #'   pooled for each.
 #' @param grp `NULL`, or with `by` the group compared (one label) or the
 #'   groups of `a` and of `b` (two labels).
+#' @param var `"tsl"` (the default), the Taylor variance of the
+#'   difference, or `"jkn"`, the stratified delete-one jackknife of
+#'   [ncvrt()]: the difference is computed again in each replicate, so
+#'   the covariance of the two estimates is in it.
 #' @inheritParams ncvrt
 #' @return A data frame with a row per comparison: `a` and `b` (the labels
 #'   of the years), `ga` and `gb` (the groups, with `by`), `ea` and `eb`
@@ -825,11 +852,13 @@ ncvdf <- function(
   cap = 10,
   ygrp = c(1993, 1997, 2006, 2016),
   prev = c("ovam", "old", "oiam"),
-  tis = NULL
+  tis = NULL,
+  var = c("tsl", "jkn")
 ) {
   fn <- "ncvdf"
   kind <- .ckmarg("est", fn)
   prev <- .ckmarg("prev", fn)
+  o <- list(kind = kind, prev = prev, var = .ckmarg("var", fn))
   ygrp <- .ncvyg(ygrp, fn)
   a <- sort(unique(.cknum(a, "a", fn, scalar = FALSE, whole = TRUE)))
   b <- sort(unique(.cknum(b, "b", fn, scalar = FALSE, whole = TRUE)))
@@ -854,7 +883,7 @@ ncvdf <- function(
   w <- if (kind == "prev") .ncvpwf(d, which(s), prev, fn) else d[["w"]][s]
   y <- if (kind == "prev") as.numeric(d[["pv"]][s]) else d[["vw"]][s] / w
   r <- lapply(prs, function(p) {
-    .ncvdf1(d, s, st, a, b, p, kind, y, w, fn)
+    .ncvdf1(d, s, st, a, b, p, o, y, w, fn)
   })
   r <- do.call(rbind, r)
   row.names(r) <- NULL
@@ -1349,6 +1378,11 @@ ncvgvf <- function(
 #' @param rbmax `NULL` (relative bias not assessed) or the largest absolute
 #'   percent relative bias not flagged.
 #' @param test `TRUE` to test the differences between areas and periods.
+#' @param var `"tsl"` (the default, the guide's linearisation) or
+#'   `"jkn"`, the stratified delete-one jackknife of [ncvrt()], for the
+#'   standard errors and the tests (the difference again in each replicate
+#'   of the stacked file; \eqn{t} and \eqn{p} on the same degrees of
+#'   freedom).
 #' @inheritParams ncvrt
 #' @return A list. `est`, a data frame with a row per period and area:
 #'   `pool` (the label of the years), `group` (the area), `rate`, `total`
@@ -1442,7 +1476,8 @@ ncvst <- function(
   rsp = NULL,
   rrmin = 70,
   rbmax = NULL,
-  test = FALSE
+  test = FALSE,
+  var = c("tsl", "jkn")
 ) {
   fn <- "ncvst"
   if (missing(by) || is.null(by)) {
@@ -1452,6 +1487,7 @@ ncvst <- function(
   kind <- .ckmarg("est", fn)
   ci <- .ckmarg("ci", fn)
   o <- .ncvsop(fn, kind, ci, level, cvmax, nmin, rrmin, rbmax, ygrp)
+  o[["var"]] <- .ckmarg("var", fn)
   test <- .ckflag(test, "test", fn)
   if (o[["kind"]] == "pc") {
     if (is.null(chr)) .ckstop(fn, "`chr` is needed for est = \"pc\"")
@@ -1926,7 +1962,7 @@ ncvplt <- function(
   dom <- e[["dom"]]
   se <- e[["se"]]
   sv <- tt[["se"]]
-  if (o[["var"]] == "brr") {
+  if (o[["var"]] != "tsl") {
     b <- .ncvpvb(d, s, st, ps, o, y, g, dom, e[["est"]], tt[["est"]], fn)
     se <- b[[1L]]
     sv <- b[[2L]]
@@ -1960,9 +1996,9 @@ ncvplt <- function(
 
 # The replication standard errors of the prevalences th and numbers of
 # victims tv of the domains dom: the prevalence weights built again from
-# the weights of each half-sample.
+# the weights of each half-sample or jackknife replicate.
 .ncvpvb <- function(d, s, st, ps, o, y, g, dom, th, tv, fn) {
-  h <- .ncvhs(st, ps, o[["fay"]], fn)
+  h <- .ncvhs(st, ps, o[["fay"]], fn, o[["var"]])
   ng <- nrow(h[["fr"]])
   e <- vapply(seq_len(ng), function(r) {
     pw <- .ncvpwy(d, s, o[["prev"]], h[["fr"]][r, h[["pi"]]])
@@ -1972,10 +2008,13 @@ ncvplt <- function(
     }))
   }, numeric(2L * length(dom)))
   e <- matrix(e, ncol = ng)
-  dv <- ng * (1 - o[["fay"]])^2
   odd <- seq(1L, nrow(e), 2L)
-  list(sqrt(rowSums((e[odd, , drop = FALSE] - th)^2) / dv),
-       sqrt(rowSums((e[odd + 1L, , drop = FALSE] - tv)^2) / dv))
+  rv <- function(m, t) {
+    vapply(seq_along(t), function(i) {
+      sqrt(.ncvrv(m[i, ], t[[i]], h, o[["fay"]]))
+    }, 0)
+  }
+  list(rv(e[odd, , drop = FALSE], th), rv(e[odd + 1L, , drop = FALSE], tv))
 }
 
 # The years of each estimate: every year of the data or of `year`, each
@@ -2153,9 +2192,9 @@ ncvplt <- function(
   e <- r[["est"]]
   se <- e[["se"]]
   cv <- e[["cv"]]
-  if (o[["var"]] == "brr") {
+  if (o[["var"]] != "tsl") {
     se <- .ncvbrr(d[["vw"]][s], if (rt) w, g, e[["dom"]], e[["est"]], st,
-                  d[["ps"]][s], o[["fay"]], fn)
+                  d[["ps"]][s], o[["fay"]], fn, o[["var"]])
     cv <- .ncvcv(e[["est"]], se)
   }
   nv <- if (is.null(g)) {
@@ -2203,9 +2242,9 @@ ncvplt <- function(
     i <- match(lev[ok], e[["dom"]])
     th[ok] <- e[["est"]][i]
     se[ok] <- e[["se"]][i]
-    if (o[["var"]] == "brr") {
+    if (o[["var"]] != "tsl") {
       se[ok] <- .ncvbrr(va, vw, g, lev[ok], th[ok], st, d[["ps"]][s],
-                        o[["fay"]], fn)
+                        o[["fay"]], fn, o[["var"]])
     }
   } else {
     e <- .clas(fn, svymx(numeric(length(w)), w, st, d[["ps"]][s],
@@ -2281,31 +2320,50 @@ ncvplt <- function(
   r
 }
 
-# The standard errors by balanced repeated replication (Williams et al.
-# 2015, section 2.2.3) of the totals of num (den NULL) or the ratios of
-# num to den in the domains lev of g (NULL: one domain), whose estimates
-# are th: the half-samples of .ncvfr() on the strata st and first-stage
-# units ps, Fay's coefficient fay.
-.ncvbrr <- function(num, den, g, lev, th, st, ps, fay, fn) {
-  hs <- .ncvhs(st, ps, fay, fn)
-  pi <- hs[["pi"]]
-  fr <- hs[["fr"]]
-  ng <- nrow(fr)
+# The standard errors by replication of the totals of num (den NULL) or
+# the ratios of num to den in the domains lev of g (NULL: one domain),
+# whose estimates are th: balanced repeated replication (Williams et al.
+# 2015, section 2.2.3; Fay's coefficient fay) or the stratified
+# delete-one jackknife (Wolter 2007, chapter 4), by the replicates of
+# .ncvhs() on the strata st and first-stage units ps.
+.ncvbrr <- function(num, den, g, lev, th, st, ps, fay, fn, var = "brr") {
+  hs <- .ncvhs(st, ps, fay, fn, var)
   vapply(seq_along(lev), function(k) {
     s <- if (is.null(g)) TRUE else g == lev[[k]]
-    tn <- as.vector(rowsum(num * s, pi))
-    td <- if (!is.null(den)) as.vector(rowsum(den * s, pi))
-    tg <- vapply(seq_len(ng), function(r) {
-      x <- sum(fr[r, ] * tn)
-      if (is.null(den)) x else x / sum(fr[r, ] * td)
-    }, 0)
-    sqrt(sum((tg - th[[k]])^2) / (ng * (1 - fay)^2))
+    sqrt(.ncvrv(.ncvrg(num, den, s, hs), th[[k]], hs, fay))
   }, 0)
 }
 
-# The half-samples of the strata st and first-stage units ps: fr, the
-# factors of the units (.ncvfr()), and pi, the unit of each interview.
-.ncvhs <- function(st, ps, fay, fn) {
+# The estimate of the domain s in each replicate of hs: the total of num,
+# or its ratio to the total of den.
+.ncvrg <- function(num, den, s, hs) {
+  fr <- hs[["fr"]]
+  tn <- as.vector(rowsum(num * s, hs[["pi"]]))
+  td <- if (!is.null(den)) as.vector(rowsum(den * s, hs[["pi"]]))
+  vapply(seq_len(nrow(fr)), function(r) {
+    x <- sum(fr[r, ] * tn)
+    if (is.null(den)) x else x / sum(fr[r, ] * td)
+  }, 0)
+}
+
+# The variance of the estimate th from its replicates tg: that of the G
+# half-samples with Fay's coefficient, or the jackknife's, each
+# replicate with the weight sc of its stratum, both about th.
+.ncvrv <- function(tg, th, hs, fay) {
+  if (is.null(hs[["sc"]])) {
+    return(sum((tg - th)^2) / (nrow(hs[["fr"]]) * (1 - fay)^2))
+  }
+  sum(hs[["sc"]] * (tg - th)^2)
+}
+
+# The replicates of the strata st and first-stage units ps: fr, the
+# factors of the units (columns) in each replicate (rows), and pi, the
+# unit of each interview. var "brr": the half-samples of .ncvfr(). var
+# "jkn": replicate r leaves out unit r and gives the other units of its
+# stratum, of n_h units, the factor n_h / (n_h - 1); sc is its weight in
+# the variance, (n_h - 1) / n_h (svymx() has refused a stratum of one
+# unit before this is reached).
+.ncvhs <- function(st, ps, fay, fn, var = "brr") {
   pk <- .clkey(st, ps)
   up <- unique(pk)
   pi <- match(pk, up)
@@ -2313,10 +2371,17 @@ ncvplt <- function(
   sk <- unique(hs)
   h <- match(hs, sk)
   m <- tabulate(h, length(sk))
+  if (var == "jkn") {
+    np <- length(h)
+    fr <- ifelse(outer(h, h, "=="), matrix((m / (m - 1))[h], np, np), 1)
+    diag(fr) <- 0
+    return(list(fr = fr, pi = pi, sc = ((m - 1) / m)[h]))
+  }
   b <- which(m != 2L)
   if (length(b)) {
-    .ckstop(fn, "`var = \"brr\"` needs two first-stage units in every %s",
-            sprintf("stratum: stratum %s has %d", sk[[b[[1L]]]], m[[b[[1L]]]]))
+    .ckstop(fn, "`var = \"brr\"` needs two first-stage units in every %s%s",
+            sprintf("stratum: stratum %s has %d", sk[[b[[1L]]]], m[[b[[1L]]]]),
+            "; `var = \"jkn\"` takes any number from two")
   }
   list(fr = .ncvfr(h, length(sk), fay), pi = pi)
 }
@@ -2353,8 +2418,10 @@ ncvplt <- function(
 
 # One test of ncvdf(): the estimate of the years a (group p[1]) against
 # that of b (group p[2]), as two domains of one svymx() over the
-# interviews s, the values y with the weights w.
-.ncvdf1 <- function(d, s, st, a, b, p, kind, y, w, fn) {
+# interviews s, the values y with the weights w; with o$var "jkn" the
+# standard errors are those of the jackknife (.ncvdfj()).
+.ncvdf1 <- function(d, s, st, a, b, p, o, y, w, fn) {
+  kind <- o[["kind"]]
   yr <- d[["yr"]][s]
   g <- d[["g"]][s]
   ina <- yr %in% a & (if (is.null(g)) TRUE else g == p[[1L]])
@@ -2383,15 +2450,43 @@ ncvplt <- function(
     out[["ga"]] <- p[[1L]]
     out[["gb"]] <- p[[2L]]
   }
+  se <- c(e[["se"]][[ia]], e[["se"]][[ib]], k[["se"]][[kc]])
+  if (o[["var"]] == "jkn") {
+    se <- .ncvdfj(d, s, st, ina, inb, o, y, w,
+                  c(e[["est"]][[ia]], e[["est"]][[ib]]), fn)
+  }
   out[["ea"]] <- m * e[["est"]][[ia]]
-  out[["sea"]] <- m * e[["se"]][[ia]]
+  out[["sea"]] <- m * se[[1L]]
   out[["eb"]] <- m * e[["est"]][[ib]]
-  out[["seb"]] <- m * e[["se"]][[ib]]
+  out[["seb"]] <- m * se[[2L]]
   out[["diff"]] <- m * k[["diff"]][[kc]]
-  out[["se"]] <- m * k[["se"]][[kc]]
+  out[["se"]] <- m * se[[3L]]
   out[["z"]] <- abs(out[["diff"]]) / out[["se"]]
   out[["p"]] <- 2 * stats::pnorm(-out[["z"]])
   out
+}
+
+# The jackknife standard errors of the estimates th of the domains ina
+# and inb of ncvdf() and of their difference: each replicate's estimates
+# from its totals, or for the prevalence from the weights built again.
+.ncvdfj <- function(d, s, st, ina, inb, o, y, w, th, fn) {
+  hs <- .ncvhs(st, d[["ps"]][s], 0, fn, "jkn")
+  if (o[["kind"]] == "prev") {
+    q <- which(s)
+    r <- vapply(seq_len(nrow(hs[["fr"]])), function(i) {
+      pw <- .ncvpwy(d, q, o[["prev"]], hs[["fr"]][i, hs[["pi"]]])
+      c(sum(pw[ina] * y[ina]) / sum(pw[ina]),
+        sum(pw[inb] * y[inb]) / sum(pw[inb]))
+    }, numeric(2L))
+    ta <- r[1L, ]
+    tb <- r[2L, ]
+  } else {
+    den <- if (o[["kind"]] == "rate") w
+    ta <- .ncvrg(d[["vw"]][s], den, ina, hs)
+    tb <- .ncvrg(d[["vw"]][s], den, inb, hs)
+  }
+  sqrt(c(.ncvrv(ta, th[[1L]], hs, 0), .ncvrv(tb, th[[2L]], hs, 0),
+         .ncvrv(ta - tb, th[[1L]] - th[[2L]], hs, 0)))
 }
 
 # The bundled GVF tables (dev/ncvgvf.R): par, the parameters by year and
@@ -2882,9 +2977,27 @@ ncvplt <- function(
   i1 <- match("a", e[["dom"]])
   i2 <- match("b", e[["dom"]])
   kc <- match("a", c2[["dom"]])
-  v <- c(m * e[["est"]][[i1]], m * e[["se"]][[i1]], m * e[["est"]][[i2]],
-         m * e[["se"]][[i2]], m * c2[["diff"]][[kc]], m * c2[["se"]][[kc]],
-         c2[["stat"]][[kc]], e[["df"]][[1L]], c2[["p"]][[kc]])
+  se <- c(e[["se"]][[i1]], e[["se"]][[i2]], c2[["se"]][[kc]])
+  tt <- c2[["stat"]][[kc]]
+  pv <- c2[["p"]][[kc]]
+  if (o[["var"]] == "jkn") {
+    # the jackknife of the stacked file: its replicates leave out a unit
+    # in both periods
+    hs <- .ncvhs(st, d[["ps"]][j], 0, fn, "jkn")
+    num <- switch(k, rate = d[["vw"]][j], total = d[["vw"]][j] / ny,
+                  pc = d[["va"]][j])
+    dn <- switch(k, rate = w, total = NULL, pc = d[["vw"]][j])
+    ta <- .ncvrg(num, dn, lab == "a", hs)
+    tb <- .ncvrg(num, dn, lab == "b", hs)
+    th <- c(e[["est"]][[i1]], e[["est"]][[i2]])
+    se <- sqrt(c(.ncvrv(ta, th[[1L]], hs, 0), .ncvrv(tb, th[[2L]], hs, 0),
+                 .ncvrv(ta - tb, th[[1L]] - th[[2L]], hs, 0)))
+    tt <- c2[["diff"]][[kc]] / se[[3L]]
+    pv <- 2 * stats::pt(-abs(tt), e[["df"]][[1L]])
+  }
+  v <- c(m * e[["est"]][[i1]], m * se[[1L]], m * e[["est"]][[i2]],
+         m * se[[2L]], m * c2[["diff"]][[kc]], m * se[[3L]], tt,
+         e[["df"]][[1L]], pv)
   out[nm] <- as.list(v)
   out
 }
