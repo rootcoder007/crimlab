@@ -202,6 +202,22 @@
   standard errors, Wald tests that slopes are equal across quantiles, the
   R1 of Koenker and Machado, and a plot of a coefficient against the
   quantile.
+* Durations, risks and careers. `coxreg()` fits the Cox
+  proportional-hazards model (Efron or Breslow ties, strata, (start, time]
+  rows, weights, a clustered sandwich) with its tests, the test of
+  proportional hazards, Harrell's concordance, the baseline hazard and
+  absolute risks by given times, and applies a published model (`coef =`,
+  `base =`) without refitting. `cmprk()` gives cumulative incidence when a
+  case can end in several ways, with its standard error and Gray's test
+  between groups. `rskval()` validates a risk score: the area under the ROC
+  curve with DeLong's variance by group and paired, the Brier score with
+  its references, calibration intercept, slope, calibration in the large
+  and calibration errors, rates in risk bands and at cuts with a
+  cost-weighted error, outcomes by a time horizon with censoring weights,
+  and a second measure of the cases by score bin and group (`alt =`) for
+  the audit of the choice of label. `dynprb()` separates state dependence
+  from heterogeneity with the dynamic random-effects probit (Wooldridge's
+  initial conditions, adaptive quadrature).
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period
