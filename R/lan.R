@@ -135,7 +135,10 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' with the level just below it:
 #' \deqn{\log\{P(y = j + 1) / P(y = j)\} = a_j + x'b_j, \quad
 #'   j = 1, \dots, M - 1.}
-#' [gologt()] instead compares all the levels above a cut with all those at
+#' It is the model of [gologt()] with `fam = "acat"`, which gives the same
+#' estimates and standard errors; here it is fitted by Newton's method,
+#' `fit` adds `bic`, and the result has class `acatlg`. [gologt()] by
+#' default instead compares all the levels above a cut with all those at
 #' or below it, \eqn{P(y > j) = F(a_j + x'b_j)} (the cumulative logit).
 #' With slopes free by threshold the two have as many parameters but
 #' answer different questions. An adjacent-category slope is the change in
