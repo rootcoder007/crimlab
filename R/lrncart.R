@@ -524,6 +524,7 @@ print.cartr <- function(x, digits = 4L, ...) {
 #' @rdname cartr
 #' @export
 plot.cartr <- function(x, digits = 3L, ...) {
+  .pck(x, "cartr", c("tree", "mdl", "cp"))
   d <- x$tree
   s <- .cartsub(x$mdl, x$cp)
   k <- which(s$keep)

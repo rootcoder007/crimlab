@@ -207,6 +207,7 @@ print.cstcrv <- function(x, ...) {
 #'   cumulative cost, `"share"` against the share treated.
 #' @export
 plot.cstcrv <- function(x, by = c("cost", "share"), ...) {
+  .pck(x, "cstcrv", c("curve", "tot"))
   by <- .ckarg(by, c("cost", "share"), "by", "cstcrv")
   t <- x[["curve"]]
   h <- if (by == "cost") t$cost else t$q

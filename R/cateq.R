@@ -204,6 +204,7 @@ print.cateq <- function(x, ...) {
 #' @rdname cateq
 #' @export
 plot.cateq <- function(x, ...) {
+  .pck(x, "cateq", "grp")
   g <- x[["grp"]]
   graphics::plot(g$group, g$est, ylim = range(g$lo, g$hi), pch = 19,
                  xaxt = "n", xlab = "Group by predicted effect",

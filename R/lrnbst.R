@@ -422,6 +422,7 @@ print.sgbst <- function(x, digits = 4L, ...) {
 #' @rdname sgbst
 #' @export
 plot.sgbst <- function(x, ...) {
+  .pck(x, "sgbst", "dev")
   y <- cbind(x$dev)
   if (!is.null(x$cvpath)) {
     k <- which(x$cvtab$nsplit == x$nsplit & x$cvtab$shr == x$shr)[1L]

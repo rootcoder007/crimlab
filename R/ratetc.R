@@ -189,6 +189,7 @@ print.ratetc <- function(x, ...) {
 #' @rdname ratetc
 #' @export
 plot.ratetc <- function(x, ...) {
+  .pck(x, "ratetc", "toc")
   t <- x[["toc"]]
   yl <- range(0, t$est, t$lo, t$hi, na.rm = TRUE)
   graphics::plot(t$q, t$est, type = "b", pch = 19, ylim = yl,
