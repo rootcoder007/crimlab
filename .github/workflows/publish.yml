@@ -125,7 +125,7 @@ jobs:
           prj="home:$U"
           # the package page, written at every release so that it says what
           # the package says now
-          printf '<package name="crimlab" project="%s"><title>Statistical Toolkit for Criminology and Sociolegal Research</title><description>Statistical methods for courts, corrections, policing, forensic science and crime places: the shared library libcrimlab and the crimlab command, which runs every function of the R and Python packages crimlab on JSON or CSV input.</description><url>https://github.com/rootcoder007/crimlab</url></package>\n' "$prj" > meta.xml
+          printf '<package name="crimlab" project="%s"><title>Statistical Toolkit for Criminology and Sociolegal Research</title><description>Statistical methods for courts, corrections, policing, forensic science and crime places: the shared library libcrimlab and the crimlab command, which runs the functions of the R package crimlab, all but those in R only, on JSON or CSV input.</description><url>https://github.com/rootcoder007/crimlab</url></package>\n' "$prj" > meta.xml
           osc meta pkg "$prj" crimlab -F meta.xml
           # the project page, shared with the other packages: a title and a
           # description when it has none (never fatal: the build is what matters)

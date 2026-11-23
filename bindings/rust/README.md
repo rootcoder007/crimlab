@@ -23,12 +23,13 @@ packages [crimlab](https://github.com/rootcoder007/crimlab), compiled into
 the crate by its build script with the `cc` crate (a C++17 compiler is all
 it needs). No other dependencies.
 
-Every function of the Python package is here under its R name. It takes
-its named arguments as a JSON object and returns its result as JSON, with
-the names, checks and results of the R and Python packages: a data frame
-is an object of columns, a named vector an object of numbers, a missing
-value `null`, and a number JSON cannot hold `"NaN"`, `"Inf"` or `"-Inf"`.
-A JSON object given for a per-group argument names the groups.
+Every function of the command-line program is here (the R package's,
+except those the repository's `README.md` lists as R only) under its R
+name. It takes its named arguments as a JSON object and returns its result
+as JSON, with the names, checks and results of the R and Python packages:
+a data frame is an object of columns, a named vector an object of numbers,
+a missing value `null`, and a number JSON cannot hold `"NaN"`, `"Inf"` or
+`"-Inf"`. A JSON object given for a per-group argument names the groups.
 
 ```rust
 fn main() -> crimlab::Result<()> {
