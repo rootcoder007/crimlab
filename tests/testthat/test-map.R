@@ -245,3 +245,18 @@ test_that("prpmap() refuses what it cannot draw", {
   expect_error(prpmap(x, x, 1:4, col = "nocolour"),
                "prpmap: `col` must be colours.", fixed = TRUE)
 })
+
+test_that("chomap() and smmap() drop separator rows at the ends of a ring list", {
+  pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  sq <- cbind(c(0, 1, 1, 0, 0), c(0, 0, 1, 1, 0))
+  e <- c(NA, NA)
+  ref <- chomap(list(a = rbind(sq, e, sq + 3), b = sq + 1), c(1, 2))
+  got <- chomap(list(a = rbind(e, sq, e, e, sq + 3, e), b = rbind(sq + 1, e)),
+                c(1, 2))
+  expect_identical(got, ref)
+  s <- smmap(list(a = rbind(sq, e), b = sq + 1), cbind(x = 1:2, y = 2:3))
+  expect_identical(s$bbox, c(0, 2, 0, 2))
+  expect_error(chomap(list(a = rbind(e, e), b = sq), 1:2),
+               "chomap: `polys[[1]]` must be", fixed = TRUE)
+})

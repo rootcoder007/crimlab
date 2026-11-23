@@ -38,7 +38,8 @@
 #'
 #' @param polys A list of areas, each a numeric matrix of two columns (x
 #'   and y) with at least three points; the rings of one area are separated
-#'   by a row of `NA`. Names, when given, label the areas.
+#'   by a row of `NA` (rows of `NA` at the start or end are ignored). Names,
+#'   when given, label the areas.
 #' @param v Numbers, one per area.
 #' @param brk The number of classes (a whole number from 1 to 9), or the
 #'   breaks themselves (increasing numbers covering the finite values of
@@ -78,7 +79,7 @@ chomap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
   mn <- .pmain(main, "Choropleth", f)
   op <- .ppar(mar = c(0.5, 0.5, 3, 0.5))
   on.exit(graphics::par(op), add = TRUE)
-  .mdraw(polys, fl$col, b$br, fl$pal, bb, mn, TRUE, ...)
+  .mdraw(p$polys, fl$col, b$br, fl$pal, bb, mn, TRUE, ...)
   invisible(list(
     areas = data.frame(area = p$lab, v = v, cls = b$cls, col = fl$col,
                        stringsAsFactors = FALSE),
@@ -129,7 +130,7 @@ smmap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
   na <- length(polys)
   for (j in seq_along(prd)) {
     i <- (j - 1L) * na + seq_len(na)
-    .mdraw(polys, fl$col[i], b$br, fl$pal, bb, prd[j], j == length(prd),
+    .mdraw(p$polys, fl$col[i], b$br, fl$pal, bb, prd[j], j == length(prd),
            ...)
   }
   graphics::mtext(mn, outer = TRUE, line = 0.5, cex = 1.05)
@@ -310,6 +311,14 @@ prpmap <- function(x, y = NULL, v, rmax = NULL, ..., main = NULL,
   }
   for (i in seq_along(polys)) {
     m <- polys[[i]]
+    if (is.matrix(m) && ncol(m) == 2L && nrow(m)) {
+      # leading, trailing and repeated separator rows carry no ring
+      na <- is.na(m[, 1L]) & is.na(m[, 2L])
+      run <- cumsum(!na)
+      m <- m[!na | (c(FALSE, !na[-length(na)]) & run < max(run)), ,
+             drop = FALSE]
+      polys[[i]] <- m
+    }
     ok <- is.matrix(m) && is.numeric(m) && ncol(m) == 2L &&
       !any(is.infinite(m)) && identical(is.na(m[, 1L]), is.na(m[, 2L])) &&
       sum(!is.na(m[, 1L])) >= 3L
@@ -321,7 +330,8 @@ prpmap <- function(x, y = NULL, v, rmax = NULL, ..., main = NULL,
   }
   list(x = unlist(lapply(polys, function(m) c(m[, 1L], NA)), FALSE, FALSE),
        y = unlist(lapply(polys, function(m) c(m[, 2L], NA)), FALSE, FALSE),
-       lab = if (is.null(names(polys))) seq_along(polys) else names(polys))
+       lab = if (is.null(names(polys))) seq_along(polys) else names(polys),
+       polys = polys)
 }
 
 #' The breaks and the class of each value (NA when not finite), from the

@@ -18,7 +18,8 @@ chomap(
 \arguments{
 \item{polys}{A list of areas, each a numeric matrix of two columns (x
 and y) with at least three points; the rings of one area are separated
-by a row of \code{NA}. Names, when given, label the areas.}
+by a row of \code{NA} (rows of \code{NA} at the start or end are ignored). Names,
+when given, label the areas.}
 
 \item{v}{Numbers, one per area.}
 
