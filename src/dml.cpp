@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, causal: double machine learning by cross-fitting
 // (Chernozhukov et al. 2018, doi:10.1111/ectj.12097). One engine fits

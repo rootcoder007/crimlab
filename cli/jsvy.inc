@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Survey estimates (src/bsvy.cpp): means, totals, proportions, ratios and
 // variances under strata, clusters and weights, by domain.

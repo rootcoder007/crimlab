@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of src/spc.cpp: with the censored followed far beyond every
 // failure the exponential cure model has a closed form, the share failing

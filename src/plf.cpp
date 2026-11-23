@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Planted effects (crimlab.h, plntfx()): the outcome is shuffled, which
 // removes whatever association it had with the treatment and the

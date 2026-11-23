@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, eyewitness lineups: the receiver operating characteristic of
 // identifications by confidence, its partial area, the diagnosticity ratio

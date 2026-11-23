@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of search theory for search and rescue (src/sar.cpp).
 // The R wrappers (R/sar.R) check the arguments; these call the kernels and

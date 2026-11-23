@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, spatial weights: k nearest neighbours and distance bands of
 // planar points, found on a uniform grid of cells, and the weights of a

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, forensics: Benford digit screens. Leading digits extracted
 // exactly (no truncation of a rounded product), zeros and non-finite values

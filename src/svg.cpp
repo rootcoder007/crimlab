@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab: a line chart as a standalone SVG document, the picture of the
 // plots of every binding (tipplt, eceplt). No allocation: the document is

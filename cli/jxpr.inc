@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The experiments, the trials and the survey tests (src/rnd.cpp and the
 // kernels after it) for clab_jrun(): the R wrappers in C++, with their

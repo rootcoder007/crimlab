@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.rootcoder007.crimlab;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // More plots of R/plotx.R for clab_jrun(), as in jplt.inc: nothing is
 // drawn, and each returns the rows the R function returns invisibly, with

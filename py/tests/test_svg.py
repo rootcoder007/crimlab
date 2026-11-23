@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The plots as SVG of our own (src/svg.cpp, clab_svgln)."""
 
 import math

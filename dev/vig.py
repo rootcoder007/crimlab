@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Writes the guides in vignettes/ from the help pages, one guide per group
 of families of _pkgdown.yml, so that every exported function is shown once,
 with the example of its help page and, where the package draws its result,

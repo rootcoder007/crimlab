@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.rootcoder007.crimlab;
 
 /** The tests, with no test framework: java ... Tests; exit status 1 on a failure. */

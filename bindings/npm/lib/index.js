@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // crimlab: Statistical Toolkit for Criminology and Sociolegal Research. Every function of the R
 // and Python packages crimlab, by its R name, from the C++ kernels built

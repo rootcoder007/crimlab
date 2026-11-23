@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, hot spots: the kernel intensity surface with edge
 // corrections, DBSCAN clusters, the persistence of hot grid cells over

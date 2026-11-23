@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, durations: the Kaplan-Meier estimate by group with
 // Greenwood's variance and log-scale intervals, the median, and the

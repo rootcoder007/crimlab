@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Inference with few clusters (src/bwcb.cpp): the wild cluster bootstrap,
 // randomisation of adoption periods, design power, and the Westfall-Young

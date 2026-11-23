@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, displacement and diffusion of benefits: the weighted
 // displacement quotient of Bowers and Johnson (2003) and the gross, net

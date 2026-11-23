@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Environmental crime and dynamic panels for clab_jrun(): lmdix(),
 // fepnl(), pcdtst() and olsdx() (src/benv.cpp) with their checks in their order

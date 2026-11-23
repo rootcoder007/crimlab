@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the spatial epidemiology methods
 // (src/sep.cpp). Each reads its points through csp::xy() and its weights

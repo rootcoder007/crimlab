@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the age-period-cohort model (apcie, src/apc.cpp):
 // it checks the arguments, calls the kernel and builds the R result.

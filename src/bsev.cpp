@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the severity and composite indices (crsev,
 // zcomp): each checks its arguments, calls the kernel and builds the R

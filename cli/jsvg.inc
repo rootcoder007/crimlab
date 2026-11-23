@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // plotsvg() for clab_jrun(): the plots of R/plotx.R drawn outside R. It
 // runs the plot function named by `plot` on `args` (that function's own

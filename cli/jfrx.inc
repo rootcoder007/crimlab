@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // pedlr(), gmixlr() and cmpsc() for clab_jrun(): the shapes of the
 // arguments are checked here in the words of the R binding

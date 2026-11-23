@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the bounds under monotone treatment response and
 // selection (mtrbnd, src/mtr.cpp). Nothing calls back into the R

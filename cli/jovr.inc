@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Sentencing arithmetic, synthetic example data, published tables and
 // the coding of police oversight reports (src/psc.cpp, src/sfx.cpp,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for clab_ctabx and clab_fshx (src/tab.cpp): a 2 x 2
 // table by hand, Fisher's p-value by direct summation over the support,

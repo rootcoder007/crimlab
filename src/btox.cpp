@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of forensic toxicology (txcal, lodimp, pmrrat,
 // etohlr, mtxrel): each checks its arguments, calls the kernel and builds

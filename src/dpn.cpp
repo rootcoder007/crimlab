@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Dynamic and heterogeneous panels (crimlab.h): linear GMM on a stacked
 // panel (one-step and two-step, the robust and the Windmeijer-corrected

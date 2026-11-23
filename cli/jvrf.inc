@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // vrfpol() and polrpttxt() of R/vrfp.R for clab_jrun().
 //

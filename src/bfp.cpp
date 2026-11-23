@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the footprint family (src/fp.cpp). The R wrappers
 // (R/fp.R) check the arguments and read the counters; these look up the

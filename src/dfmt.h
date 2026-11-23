@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Shortest round-trip decimal text for a double, without the C library:
 // the fewest significant digits that read back as the same double (when

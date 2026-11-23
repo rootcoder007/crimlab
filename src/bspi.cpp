@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of idwint(), gtwreg(), asrule(), ifesc() and
 // cemtch() (src/idw.cpp, src/gtw.cpp, src/arl.cpp, src/ifx.cpp,

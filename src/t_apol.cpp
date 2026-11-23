@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of src/apol.cpp: the dispersion formulas and the health side by
 // hand, and the refusals of the kernels.

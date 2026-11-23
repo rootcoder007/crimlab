@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Audits of risk scores (src/bdos.cpp): calibration across areas and the
 // spread of scores between groups.

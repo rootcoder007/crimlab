@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The host side of crimlab.wasm (build.sh): the WASI preview 1 functions
 // it imports. It sees no files, no environment and no network: standard
