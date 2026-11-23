@@ -18,7 +18,9 @@ def clrsmp(clra: Vec, reca: Vec, clrb: Vec, recb: Vec) -> Record:
     less, and a mix effect, from the workload moving between types that
     clear at different rates (Kitagawa's decomposition); the two always add
     up to the change. Each part's mix term is measured from the mean of the
-    two aggregate rates. See ``proof("clrsmp")``.
+    two aggregate rates. ``rateeff`` and ``mixeff`` are Kitagawa's split
+    with midpoint weights, not the natural direct and indirect effects of
+    a causal model: for those, see ``medpth()``. See ``proof("clrsmp")``.
 
     Parameters
     ----------
