@@ -1683,6 +1683,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jjdg2.inc"
 #include "jfra.inc"
 #include "jfrb.inc"
+#include "jfml.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2328,6 +2329,15 @@ const Ent ents[] = {
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
     {"dtamet", "tp fn tn fp method? level? nq?", fb::dtamet},
+    {"gelbd", "y grp x keep? blocks? base? w? clus? level? nboot? seed? narm?", vr::gelbd},
+    {"mdpath", "y a m x? n? ref? mval? est? w? level? nboot? seed? narm?", vr::mdpath},
+    {"cfair", "data dag a f to? paths? link? tol? nboot? seed? level? narm?", vr::cfair},
+    {"ldasrc", "pred y grp eps? loss? disp? cut? base? cost? nboot? seed? level? narm?", vr::ldasrc},
+    {"fbloop", "lambda days? prior? fix? nrep? seed? level?", vr::fbloop},
+    {"rcours", "x w b? t? act? lo? hi? step? cost? grp? maxcomb?", vr::rcours},
+    {"roemer", "y type effort? probs? w? nboot? seed? level? narm?", vr::roemer},
+    {"fdrep", "x grp lambda? narm?", vr::fdrep},
+    {"ladder", "loss eta?", vr::ladder},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };

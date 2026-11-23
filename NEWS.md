@@ -303,6 +303,17 @@
   the bivariate random-effects model or nonparametrically; `bnet()`
   computes exactly in small discrete Bayesian networks; `abcbf()`
   estimates a Bayes factor by approximate Bayesian computation.
+* Nine functions from Barocas, Hardt and Narayanan's *Fairness and Machine
+  Learning* (2023): `gelbd()` (Gelbach decomposition of a group
+  coefficient), `mdpath()` (natural and controlled direct and indirect
+  effects; on the book's Berkeley table its natural effects are 0.0759 and
+  -0.1337, which `clrsmp()`'s Kitagawa split is not), `cfair()`
+  (counterfactual and path-specific fairness under a linear causal model),
+  `ldasrc()` (a less discriminatory alternative among candidate models),
+  `fbloop()` (the runaway feedback loop of predictive policing), `rcours()`
+  (recourse for a linear or points score), `roemer()` (Roemer's equality of
+  opportunity), `fdrep()` (Feldman's repair of features) and `ladder()`
+  (the Ladder leaderboard).
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period
