@@ -52,7 +52,8 @@ the variance of a proportion for the officer and, for the benchmark,
 that of a proportion over its effective number of stops, \verb{(sum w)^2 / sum w^2}. With many officers some will stand out by chance: \code{q} is the
 false discovery rate of Benjamini and Hochberg (1995) over the officers
 tested, and \code{flag} marks those with \code{q} below \code{fdr}.
-
+}
+\details{
 When the circumstances separate an officer's stops (indicator columns
 of places or hours the officer never works, the usual case for an
 officer who works in one precinct), the likelihood of the propensity
@@ -60,13 +61,13 @@ model has no maximum: its supremum gives the stops in those
 circumstances a propensity of 0. The fit is then repeated with the
 ridge penalty \eqn{10^{-6} \lVert \beta \rVert^2 / 2}{1e-6 |beta|^2 / 2}
 on the slopes (not the intercept), whose weights are 0 to within
-\eqn{10^{-6}}{1e-6} there and otherwise within about 1e-6 (relative) of those of the limit, so the
+\eqn{10^{-6}}{1e-6} there and otherwise within about 1e-6 (relative)
+of those of the limit, so the
 benchmark is the share among the other officers' stops in the same
 circumstances; a warning gives the number of officers so fitted (and
 the doubly robust outcome regression uses the same penalty for them).
 Officers whose fits still fail are not tested, also with a warning.
-}
-\details{
+
 In symbols, for officer \eqn{k} with \eqn{n_k} stops and outcome share
 \eqn{r_k}, and the other officers' stops \eqn{i} with weights
 \eqn{w_i = \hat e(x_i) / (1 - \hat e(x_i))}{w_i = e(x_i) / (1 -
