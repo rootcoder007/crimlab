@@ -108,7 +108,7 @@ test_that("ncvrt() gives the rate of BJS and svymx()'s standard error", {
   s <- survey()
   r <- ncvrt(s$inc, s$pop, "violent")
   expect_named(r, c("year", "rate", "se", "lo", "hi", "cv", "nvic", "n",
-                    "df", "flag"))
+                    "N", "df", "flag"))
   expect_identical(r[["year"]], c(2021, 2022))
   for (t in 1:2) {
     h <- byhand(s, 2020 + t, 1:20)
@@ -230,7 +230,7 @@ test_that("ncvrt() gives the Taylor variance of the guide, by hand", {
   expect_identical(r$df, 2)
   t <- ncvrt(s$inc, s$pop, "violent", est = "total")
   expect_named(t, c("year", "total", "se", "lo", "hi", "cv", "nvic", "n",
-                    "df", "flag"))
+                    "N", "df", "flag"))
   expect_equal(t$total, sum(y), tolerance = 1e-15)
   expect_equal(t$se, sqrt(tslv(y, st, ps)), tolerance = 1e-14)
   expect_equal(t$cv, 100 * t$se / t$total, tolerance = 1e-14)
@@ -281,7 +281,7 @@ test_that("pooled years share their units within a Year Group", {
   w <- s$pop$WGTPERCY
   p <- ncvrt(s$inc, s$pop, "violent", pool = 2004:2005)
   expect_named(p, c("pool", "rate", "se", "lo", "hi", "cv", "nvic", "n",
-                    "df", "flag"))
+                    "N", "df", "flag"))
   expect_identical(p$pool, "2004-2005")
   rr <- sum(y) / sum(w)
   expect_equal(p$rate, 1000 * rr, tolerance = 1e-15)
@@ -647,7 +647,7 @@ test_that("prevalence: OVAM and the old method agree in the ideal case", {
   o <- ncvrt(f$inc, f$pop, est = "prev", prev = "old")
   v <- ncvrt(f$inc, f$pop, est = "prev")
   expect_named(v, c("year", "prev", "se", "lo", "hi", "cv", "rse", "vict",
-                    "sev", "nvic", "n", "df", "flag"))
+                    "sev", "nvic", "n", "N", "df", "flag"))
   expect_equal(o$vict, 16356, tolerance = 1e-14)
   expect_equal(v$vict, 16356, tolerance = 1e-14)
   expect_equal(v$prev, 100 * 16356 / (16356 + 8000), tolerance = 1e-14)
@@ -849,7 +849,7 @@ test_that("incidents: the incident weight of NCJ 251442", {
   inc$SERIES_IWEIGHT <- inc$WGTVICCY / c(1, 1, 1, 1, 2, 2, 1)
   r <- ncvrt(inc, f$pop, est = "incident")
   expect_named(r, c("year", "incident", "se", "lo", "hi", "cv", "nvic", "n",
-                    "df", "flag"))
+                    "N", "df", "flag"))
   expect_equal(r$incident, 22832 - 3336, tolerance = 1e-15)
   # a property crime without the column takes the series weight
   h <- rbind(f$inc[1:2, ], pvi("p3", 4, 4000, 56, 12, 2))
@@ -1024,7 +1024,7 @@ test_that("the time-in-sample column of the OIAM is checked", {
   f$pop$HALF <- f$pop$TIS + 0.5
   expect_named(ncvrt(f$inc, f$pop, est = "prev", prev = "oiam", tis = "TIS"),
                c("year", "prev", "se", "lo", "hi", "cv", "rse", "vict",
-                 "sev", "nvic", "n", "df", "flag"))
+                 "sev", "nvic", "n", "N", "df", "flag"))
   for (k in c("TXT", "BAD", "HALF")) {
     expect_error(ncvrt(f$inc, f$pop, est = "prev", prev = "oiam", tis = k),
                  sprintf("ncvrt: column %s of `pop` (`tis`) must hold the %s",
@@ -1220,4 +1220,32 @@ test_that("var = \"jkn\" is the stratified jackknife, by hand and survey", {
                fixed = TRUE)
   expect_error(ncvdf(d$inc, d$per, 2022, 2023, var = "brr"),
                "`var` must be one of")
+})
+
+test_that("ncvrt() returns the estimated population of each domain", {
+  s <- survey()
+  u <- s$pop$WGTPERCY > 0
+  yr <- floor(s$pop$YEARQ)
+  r <- ncvrt(s$inc, s$pop)
+  expect_equal(r$N, c(sum(s$pop$WGTPERCY[u & yr == 2021]),
+                      sum(s$pop$WGTPERCY[u & yr == 2022])), tolerance = 1e-15)
+  # the rate is 1000 times the total over it, and ncvgvf() takes it
+  expect_equal(r$rate, 1000 * ncvrt(s$inc, s$pop, est = "total")$total / r$N,
+               tolerance = 1e-14)
+  g <- ncvrt(s$inc, s$pop, by = "V3018", year = 2022, est = "total")
+  expect_equal(g$N, as.vector(tapply(s$pop$WGTPERCY[yr == 2022],
+                                     s$pop$V3018[yr == 2022], sum)),
+               tolerance = 1e-15)
+  # pooled years: the sum over the years; households for a property crime
+  p <- ncvrt(s$inc, s$pop, pool = 2021:2022, ygrp = c(2016, 2030))
+  expect_equal(p$N, sum(r$N), tolerance = 1e-15)
+  expect_equal(ncvrt(s$inc, s$pop, "property")$N,
+               c(sum(s$pop$WGTHHCY[yr == 2021]),
+                 sum(s$pop$WGTHHCY[yr == 2022])), tolerance = 1e-15)
+  # the prevalence weights sum to the same population
+  v <- ncvrt(s$inc, s$pop[yr == 2022, ], est = "prev")
+  expect_equal(v$N, r$N[[2L]], tolerance = 1e-13)
+  expect_equal(v$prev, 100 * v$vict / v$N, tolerance = 1e-13)
+  # not in ncvst(), whose columns are those of the state-level guide
+  expect_false("N" %in% names(ncvst(s$inc, s$pop, "V3018")$est))
 })
