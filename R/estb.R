@@ -605,7 +605,8 @@ splfit <- function(
 #' under equal treatment.
 #'
 #' The test of equal treatment within strata is the generalised
-#' Cochran-Mantel-Haenszel statistic \eqn{Q = u' V^{-} u} with
+#' Cochran-Mantel-Haenszel statistic (Landis, Heyman and Koch 1978)
+#' \eqn{Q = u' V^{-} u} with
 #' \eqn{u = O - E} and \eqn{V = \sum_s \frac{D_s (n_s - D_s)}{n_s^2 (n_s
 #' - 1)} (n_s\, \mathrm{diag}(n_{\cdot s}) - n_{\cdot s} n_{\cdot s}')},
 #' the hypergeometric variance of the judges' decisions given the margins
@@ -708,6 +709,11 @@ splfit <- function(
 #'   Fischman, J. B. (2014). Measuring inconsistency, indeterminacy, and
 #'   error in adjudication. *American Law and Economics Review*, 16(1),
 #'   40-85. \doi{10.1093/aler/aht011}
+#'
+#'   Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial
+#'   association in three-way contingency tables: a review and discussion
+#'   of alternative tests. *International Statistical Review*, 46(3),
+#'   237-254.
 #' @seealso [jmono()], [jdgiv()], [outtst()], [ebshr()].
 #' @examples
 #' set.seed(8)

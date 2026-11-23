@@ -82,7 +82,8 @@ factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2} on
 \eqn{k - 1} degrees of freedom, and the error is what is left of the
 total, on \eqn{(k - 1)(k - 2)} degrees of freedom
 (\eqn{(k - 1)(k - 3)} with Greek symbols). Each factor is tested by
-\eqn{F = MS / MS_E}. Tukey's intervals for every pair of treatments are
+\eqn{F = MS / MS_E}. Tukey's intervals for every pair of treatments
+(Montgomery 2013, ch. 3) are
 \eqn{\bar y_{t'} - \bar y_t \pm q_{1 - \alpha; k, \nu}
 \sqrt{MS_E / k}}, with \eqn{q} the quantile of the studentised range
 and \eqn{\nu} the error's degrees of freedom; the adjusted p-value is
