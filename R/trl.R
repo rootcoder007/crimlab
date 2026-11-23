@@ -531,15 +531,8 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #' @export
 blndix <- function(x, level = 0.95) {
   f <- "blndix"
-  ok <- (is.matrix(x) || is.table(x)) && is.numeric(x) &&
-    identical(as.integer(dim(x)), c(2L, 3L)) && !anyNA(x) &&
-    all(is.finite(x)) && all(x >= 0) && all(x == round(x)) && sum(x) > 0
-  if (!ok) {
-    .ckstop(f, paste("`x` must be a 2 x 3 table of counts: arms (treatment,",
-                     "control) by guesses (treatment, control, don't know)"))
-  }
+  x <- .trlbtab(x, f)
   level <- .xpopen(level, "level", f)
-  x <- matrix(as.numeric(x), 2L)
   z <- stats::qnorm(1 - (1 - level) / 2)
   j <- .trljm(x)
   b <- t(vapply(1:2, function(a) .trlbng(x[a, ], a), numeric(2)))
@@ -1167,6 +1160,21 @@ rctanc <- function(
   list(se = rep(pse, m), p = rep(NA_real_, m), df = d, method = "lenth",
        me = stats::qt(1 - (1 - level) / 2, d) * pse,
        sme = stats::qt((1 + level^(1 / m)) / 2, d) * pse)
+}
+
+# The table of blndix() as a 2 x 3 matrix of numbers, or the refusal: a
+# matrix or table of numbers; 2 x 3 with none missing; whole counts from
+# 0 with one answer at least.
+.trlbtab <- function(x, f) {
+  ok <- (is.matrix(x) || is.table(x)) && is.numeric(x)
+  ok <- ok && identical(as.integer(dim(x)), c(2L, 3L)) && !anyNA(x)
+  ok <- ok && all(is.finite(x)) && all(x >= 0)
+  ok <- ok && all(x == round(x)) && sum(x) > 0
+  if (!ok) {
+    .ckstop(f, paste("`x` must be a 2 x 3 table of counts: arms (treatment,",
+                     "control) by guesses (treatment, control, don't know)"))
+  }
+  matrix(as.numeric(x), 2L)
 }
 
 # James' index and its standard error from the arms-by-guesses table x.
