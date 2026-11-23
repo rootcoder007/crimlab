@@ -1732,8 +1732,8 @@ func Vrfpol(args string) (string, error) { return Jrun("vrfpol", args) }
 // Svyrep runs svyrep() of the R package (arguments: y w rep? stat? den? by? ref? type? mean? fay? scale? rscales? strata? psu? id? key? ctr? q? ci? df? level? narm? cvlo? cvhi? nmin? dmin?; ? marks an optional one).
 func Svyrep(args string) (string, error) { return Jrun("svyrep", args) }
 
-// Svyreg runs svyreg() of the R package (arguments: y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?; ? marks an optional one).
-func Svyreg(args string) (string, error) { return Jrun("svyreg", args) }
+// Svyglr runs svyglr() of the R package (arguments: y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?; ? marks an optional one).
+func Svyglr(args string) (string, error) { return Jrun("svyglr", args) }
 
 // Svystd runs svystd() of the R package (arguments: y w? strat? grp? std? strata? psu? fpc? rep? den? per? ref? empty? lonely? df? level? narm? type? mean? fay? scale? rscales? ctr? id? key?; ? marks an optional one).
 func Svystd(args string) (string, error) { return Jrun("svystd", args) }

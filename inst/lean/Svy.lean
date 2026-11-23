@@ -2,7 +2,7 @@
   crimlab: inst/lean/Svy.lean
 
   Design-based estimation (svymx(), ncvrt(), ncvpc(), ncvdf(), ncvgvf(),
-  svyrep(), svyreg(), svystd(), clssmp(), strsmp()).
+  svyrep(), svyglr(), svystd(), clssmp(), strsmp()).
 
     * The linearised values of a weighted mean, w (y - mu) / sum w, and of a
       ratio, w (y - R x) / sum w x, total 0 over the domain; so do those of

@@ -563,7 +563,7 @@ from ._j import (
     tabrpt,
 )
 from ._frns import cllr, cllrmin, dbsrch, eceplt, gtmp, kinidx, lrcal, lrpost, mixlr, patidx, tipplt
-from ._svyr import panatt, svyreg, svyrep, svystd
+from ._svyr import panatt, svyglr, svyrep, svystd
 from ._mdl import mlvlgt, mnlogt, qntreg
 from ._evt import cmprk, coxphr, dynprb, rskval
 from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
@@ -660,7 +660,7 @@ __all__ = [
     "mnlogt",
     "qntreg",
     "panatt",
-    "svyreg",
+    "svyglr",
     "svyrep",
     "svystd",
     "updchk",

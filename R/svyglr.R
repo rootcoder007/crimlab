@@ -211,7 +211,7 @@
 #'   `expo`.
 #' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
 #'   `scale`, `rscales`, `ctr`, `id` and `key` of [svyrep()].
-#' @return An object of class `svyreg`, a list: `coef`, one row per
+#' @return An object of class `svyglr`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `t`, `p`, `lo`, `hi`, and `or`, the
 #'   odds ratio, for `"binomial"` or `irr`, the rate ratio, for
 #'   `"poisson"`); `vcov`, the variance matrix of the coefficients;
@@ -245,14 +245,14 @@
 #'                 sex = sample(c("f", "m"), n, TRUE),
 #'                 w = runif(n, 50, 150))
 #' d$victim <- rbinom(n, 1, plogis(-0.5 - 0.02 * (d$age - 40)))
-#' svyreg(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
+#' svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
 #'        fam = "binomial")
 #' # the same by the stratified jackknife
-#' svyreg(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
+#' svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
 #'        fam = "binomial", type = "jkn")$coef
-#' try(svyreg(d$victim, d["age"], d$w, d$region, d$region))
+#' try(svyglr(d$victim, d["age"], d$w, d$region, d$region))
 #' @export
-svyreg <- function(
+svyglr <- function(
   y,
   x = NULL,
   w = NULL,
@@ -270,7 +270,7 @@ svyreg <- function(
   narm = FALSE,
   ...
 ) {
-  fn <- "svyreg"
+  fn <- "svyglr"
   fam <- .ckmarg("fam", fn)
   lonely <- .ckmarg("lonely", fn)
   level <- .xpopen(level, "level", fn)
@@ -297,8 +297,8 @@ svyreg <- function(
 }
 
 #' @export
-print.svyreg <- function(x, ...) {
-  cat("svyreg: ", x[["fam"]], ", ", x[["n"]], " respondents, ", x[["df"]],
+print.svyglr <- function(x, ...) {
+  cat("svyglr: ", x[["fam"]], ", ", x[["n"]], " respondents, ", x[["df"]],
       " degrees of freedom (", x[["var"]], ")",
       if (!x[["conv"]]) "; not converged", "\n", sep = "")
   print(x[["coef"]], row.names = FALSE, digits = 4)
@@ -306,7 +306,7 @@ print.svyreg <- function(x, ...) {
   invisible(x)
 }
 
-#' The replicate design of svyreg() and svystd(), which take neither
+#' The replicate design of svyglr() and svystd(), which take neither
 #' `fpc` nor a `lonely` other than "fail" with replicates.
 #' @noRd
 .sgrdes <- function(rep, w, strata, psu, fpc, lonely, ro, fn) {
@@ -330,7 +330,7 @@ print.svyreg <- function(x, ...) {
   a
 }
 
-#' The data of svyreg(): the design matrix X, y and the offset of the
+#' The data of svyglr(): the design matrix X, y and the offset of the
 #' rows in the fit (use: complete, with a positive weight), the weights
 #' of every row, asg (the column of x behind each column of X) and the
 #' names of the terms.
@@ -427,7 +427,7 @@ print.svyreg <- function(x, ...) {
   list(X = X[, k, drop = FALSE], asg = asg[k], tm = tm)
 }
 
-#' The design of svyreg() and svystd() for linearisation: the units of
+#' The design of svyglr() and svystd() for linearisation: the units of
 #' .srpsu() with the factor (1 - f_h) n_h / (n_h - 1) of each stratum and
 #' the degrees of freedom; fpc checked in the words of svymx().
 #' @noRd
@@ -616,7 +616,7 @@ print.svyreg <- function(x, ...) {
        df = if (is.null(o[["dfd"]])) v[["r"]] - 1 else o[["dfd"]])
 }
 
-#' The result of svyreg().
+#' The result of svyglr().
 #' @noRd
 .sgout <- function(ft, v, d, df, level, fam, how) {
   if (is.null(df)) df <- v[["df"]]
@@ -638,7 +638,7 @@ print.svyreg <- function(x, ...) {
               n = length(d[["y"]]), df = df, conv = ft[["conv"]],
               iter = ft[["iter"]], fam = fam, var = how,
               rdrop = v[["rdrop"]], nna = d[["nna"]], level = level)
-  class(out) <- "svyreg"
+  class(out) <- "svyglr"
   out
 }
 

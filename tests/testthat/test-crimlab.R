@@ -1330,7 +1330,7 @@ test_that("every exported function answers one valid call in its shape", {
       c("est", "cmp", "des", "stat", "level", "nna", "note")
     ),
     list(
-      quote(svyreg(y = c(2.1, 2.9, 4.2, 4.8, 6.1, 7.2, 1.8, 3.5,
+      quote(svyglr(y = c(2.1, 2.9, 4.2, 4.8, 6.1, 7.2, 1.8, 3.5,
         3.9, 5.5, 6, 6.6), w = c(2, 3, 2, 4, 3, 3, 5, 4, 6,
         5, 4, 6), strata = c(1L, 1L, 1L, 1L, 1L, 1L, 2L, 2L,
         2L, 2L, 2L, 2L), psu = c(1L, 1L, 2L, 2L, 3L, 3L, 4L,

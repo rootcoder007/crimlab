@@ -282,7 +282,7 @@
 #'   Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed.
 #'   Springer. \doi{10.1007/978-0-387-35099-8}
 #' @seealso [svymx()] for strata and first-stage units by linearisation,
-#'   [svyreg()] and [svystd()], which take the same replicate weights,
+#'   [svyglr()] and [svystd()], which take the same replicate weights,
 #'   [svypci()] and [svyqual()].
 #' @examples
 #' set.seed(1)

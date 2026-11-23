@@ -380,6 +380,6 @@ Springer. \doi{10.1007/978-0-387-35099-8}
 }
 \seealso{
 \code{\link[=svymx]{svymx()}} for strata and first-stage units by linearisation,
-\code{\link[=svyreg]{svyreg()}} and \code{\link[=svystd]{svystd()}}, which take the same replicate weights,
+\code{\link[=svyglr]{svyglr()}} and \code{\link[=svystd]{svystd()}}, which take the same replicate weights,
 \code{\link[=svypci]{svypci()}} and \code{\link[=svyqual]{svyqual()}}.
 }
