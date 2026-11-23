@@ -76,8 +76,10 @@ person, case, incident, transaction or interview):
 * Places: where incidents centre and how far they spread, whether they
   cluster more than chance, where the hot spots are, whether places close
   together have similar rates (Geary's C, the Getis-Ord G, local Moran),
-  whether incidents close in space are close in time, and where to search
-  first for the base of a series.
+  whether incidents close in space are close in time, where to search
+  first for the base of a series, and which spatial model the residuals
+  of a regression call for, by Moran's I and the Lagrange multiplier
+  tests (`lmspd()`).
 * Methods from the forensic and sociolegal literature: the fairness of a
   risk tool by group, the weight of glass and other trace evidence, when
   an event known only within a window happened, whether reported figures
@@ -89,7 +91,9 @@ person, case, incident, transaction or interview):
   their ratios and differences, exact and approximate intervals and
   over-representation (`grprr()`); directly standardised rates
   (`dastd()`); observed over expected counts with funnel limits and
-  empirical Bayes shrinkage (`sirex()`).
+  empirical Bayes shrinkage (`sirex()`); negative binomial regression of
+  a count on covariates with an exposure, its rate ratios and the test
+  against Poisson (`nbreg()`).
 * Tables: cross-tabulation of records or of an aggregate table's counts,
   with chi-square and likelihood-ratio tests, Fisher's exact test,
   Cramer's V with its interval, and the share on the diagonal (`ctabx()`);
@@ -103,7 +107,10 @@ person, case, incident, transaction or interview):
 * Series: the trend in a count series as a rate ratio, by Mann-Kendall
   and Theil-Sen, by period and season (`trndrr()`); step changes and
   Pettitt's test (`stpcp()`); CUSUM surveillance (`cusrv()`); the
-  correlation of two series at lags (`xcser()`).
+  correlation of two series at lags (`xcser()`); the level and slope of
+  a noisy series by the Kalman filter and smoother, gaps allowed, with
+  forecasts (`kalfl()`); and a smooth curve by a natural or a penalised
+  spline (`splfit()`).
 * Durations: Kaplan-Meier curves, medians and the log-rank test, of
   durations or of the gaps between repeat events (`kmrec()`).
 * Patrol operations: Larson's hypercube queue (`hypq()`) and the
@@ -156,11 +163,21 @@ person, case, incident, transaction or interview):
 * Courts: what a judge-leniency design identifies and how far it rests on
   monotonicity (`jdgiv()`), whether judges' leniency rankings hold across
   pairs and groups of cases (`jmono()`), and how sentences sit against a
-  mandatory minimum (`mmshr()`).
+  mandatory minimum (`mmshr()`); how far judges who receive comparable
+  cases differ in a decision, and whether a gap between two groups of
+  defendants differs across judges (`jdgdsp()`); and ordered outcomes
+  such as risk levels, by the cumulative or the adjacent-category logit,
+  by maximum likelihood or by posterior draws, with predicted
+  probabilities at chosen profiles (`gologt()`, `acatlg()`, `bayord()`,
+  `goprob()`).
 * Life course and the pipeline: what an aggregate age-crime curve can and
   cannot say about types of offenders (`agemix()`), the cumulative risk of a
   first arrest or admission by age (`cumrsk()`), and rates between stages of
-  the justice system with a lag (`jpipe()`).
+  the justice system with a lag (`jpipe()`); a panel released wide
+  turned into one row per person and period (`wdlng()`), criminal
+  careers (participation, frequency, onset, career length, and
+  desistance by a stated rule; `crcar()`) and group-based trajectories
+  (`gbtrj()`).
 * Segregation: how many placements, and how many people, meet the Mandela
   Rules' definitions of solitary confinement and prolonged solitary
   confinement, by year or region and under each denominator (`mndla()`).
@@ -205,12 +222,53 @@ person, case, incident, transaction or interview):
   Clopper-Pearson, modified Wilson or logit, `svypci()`), and the release
   quality of an estimate by its counts and coefficient of variation
   (`svyqual()`), beside the design-based estimates of `svymx()`.
+* Small counts and missing outcomes: intervals for a proportion, a count
+  or a rate when the counts are small, exact (Clopper-Pearson, Garwood)
+  and approximate (Wilson, Agresti-Coull, Jeffreys, mid-p, Byar)
+  (`smlci()`), and how far outcomes lost to follow-up would have to differ
+  from those observed before a mean, or a difference between two arms,
+  changes its conclusion (`mnarsn()`).
+* Effects from given propensity scores: the Horvitz-Thompson and Hajek
+  weighting estimates side by side (`hjkipw()`), augmented inverse
+  probability weighting (`aipwx()`) and nearest-neighbour matching on the
+  score with the standard error of Abadie and Imbens (`psmtch()`), beside
+  `cbatt()` and `dmlx()`.
+* Samples: a sample shared among strata and drawn from a seed
+  (`strsmp()`), and clusters drawn with equal chance or in proportion to
+  size, then units within them, with the design effect (`clssmp()`); both
+  return the weights `svymx()` takes.
+* The National Crime Victimization Survey, as the Bureau of Justice
+  Statistics estimates it: the household, person and incident files
+  joined with the series count (`ncvjn()`); rates, numbers of
+  victimisations and of incidents, and the share of people victimised,
+  by year, pooled years and group, with Taylor or replication standard
+  errors, intervals and BJS's reliability flag (`ncvrt()`); the
+  percentage of victimisations with a characteristic (`ncvpc()`); tests
+  of the difference between years or groups (`ncvdf()`); standard errors
+  from the published generalised variance functions (`ncvgvf()`); and the
+  trend figure of BJS's bulletins and the comparison of two methods
+  (`ncvplt()`).
+* Experiments and trials: the randomisation test with the interval it
+  gives when inverted (`rndtst()`), Latin and Graeco-Latin squares
+  (`ltnsq()`), two-level factorials and their fractions (`fct2k()`), the
+  blinding indices of James and of Bang (`blndix()`), and a trial's effect
+  adjusted for baseline covariates by Lin's regression (`rctanc()`).
+* Forensic accounting: Altman's Z and Beneish's M scores of financial
+  statements (`altz()`, `benm()`), Nigrini's digit tests beside the
+  Benford screens (`nigtst()`, `bdig()`, `bnft()`), the relative size
+  factor (`rsfac()`), round amounts and amounts just under a limit
+  (`rndnum()`) and duplicate payments (`ssdup()`): screens that say which
+  records to read, not findings.
 * Alcohol and drug use: a blood alcohol concentration from what was
   drunk, by Widmark's formula with fixed factors or the body-water
   factors the Canadian surveys use (`ebac()`), standard drinks by country
   (`stddrk()`), heavy drinking and the low-risk guideline (`hvydrk()`,
   `lrdg()`), and the scores of the AUDIT, the DAST-10, the CUDIT-R and
-  the ASSIST (`auditc()`, `dast10()`, `cudit()`, `canast()`).
+  the ASSIST (`auditc()`, `dast10()`, `cudit()`, `canast()`); and the
+  average course of a substance in plasma after one or more doses by the
+  one-compartment model, with published parameters for psilocin, LSD,
+  MDMA and ketamine (`pkconc()`, an estimate, not a measurement of a
+  person), and the doses of published studies (`psydose()`).
 * Drift between releases: whether a new release of a published table
   still looks like the last, column by column (`drfttab()`; `drftks()`,
   `drftpsi()`, `drfthomog()`, `drftchisq()` for one column), and how often
@@ -223,7 +281,9 @@ person, case, incident, transaction or interview):
   wrote (`srcget()`), a director's report of Ontario's Special
   Investigations Unit by its number (`ovrget()`), and the Indigenous
   health and census tables of the open data service (`indtabs()`,
-  `indiex()`). In R.
+  `indiex()`), and the FBI's Crime Data Explorer, by its interface with a
+  free key (`fbiget()`) and its bulk files (`fbiblk()`), with the
+  segments of a NIBRS file joined (`nibjn()`). In R.
 * The footprint of the analysis itself: the energy a computation used and
   its emissions on the local grid, offline, with what was assumed rather
   than measured (`co2fp()`, `raplok()`, `co2int()`, `co2inttab()`,
