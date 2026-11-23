@@ -1049,3 +1049,82 @@ test_that("prevalence does not depend on the order of the incident file", {
   expect_identical(a$vict, 1700)
   expect_equal(a$prev, 42.5, tolerance = 1e-14)
 })
+
+# The files of the coverage sweep: n persons a year, strata 1 to 4 of two
+# first-stage units, one violent victimisation of person p3 a year; the
+# years `nay` without V2117.
+swp <- function(years, nay = NULL, n = 40) {
+  per <- do.call(rbind, lapply(years, function(y) {
+    data.frame(IDHH = paste0("h", 1:n), IDPER = paste0("p", 1:n),
+               YEARQ = y + 0.1, WGTPERCY = 1000 + 10 * (1:n),
+               V2117 = rep(1:4, length.out = n),
+               V2118 = rep(rep(1:2, each = 4), length.out = n),
+               sex = rep(c("m", "f", "f"), length.out = n))
+  }))
+  per$V2117[floor(per$YEARQ) %in% nay] <- NA
+  inc <- data.frame(IDHH = "h3", IDPER = "p3", YEARQ = years + 0.1,
+                    WGTVICCY = 2000, V4016 = 1, V4017 = 1, V4018 = NA,
+                    V4019 = NA, V4529 = 14, V4022 = 3, V4399 = 1)
+  list(per = per, inc = inc)
+}
+
+test_that("a year without design variables has its estimate alone", {
+  d <- swp(c(2016, 2022), 2016)
+  full <- swp(c(2016, 2022))
+  m <- paste("ncvrt: V2117 or V2118 is missing in interviews of 2016: the",
+             "estimates with them have no standard error")
+  expect_warning(r <- ncvrt(d$inc, d$per), m, fixed = TRUE)
+  expect_identical(attr(r, "note"), sub("ncvrt: ", "", m, fixed = TRUE))
+  f <- ncvrt(full$inc, full$per)
+  expect_null(attr(f, "note"))
+  # 2022 as with every design variable; 2016: 1000 * 2000 / sum of weights
+  attr(r, "note") <- NULL
+  expect_identical(r[2L, ], f[2L, ])
+  expect_identical(names(r), names(f))
+  expect_equal(r$rate[[1L]], 1000 * 2000 / sum(1000 + 10 * (1:40)),
+               tolerance = 1e-15)
+  expect_identical(unlist(r[1L, c("se", "lo", "hi", "cv", "df")],
+                          use.names = FALSE), rep(NA_real_, 5))
+  expect_identical(r$nvic[[1L]], 1)
+  expect_identical(r$n[[1L]], 40)
+  expect_identical(r$flag, c(TRUE, TRUE))
+  # the year alone, a total by domain in the order of the full design
+  expect_warning(g <- ncvrt(d$inc, d$per, by = "sex", year = 2016,
+                            est = "total"), "interviews of 2016")
+  fg <- ncvrt(full$inc, full$per, by = "sex", year = 2016, est = "total")
+  expect_identical(g$group, fg$group)
+  expect_identical(g$total, c(2000, 0))
+  expect_identical(g$total, fg$total)
+  expect_identical(g$n, fg$n)
+  # eleven victimisations or more: the flag is not known
+  i12 <- d$inc[rep(1L, 12), ]
+  i12$IDPER <- paste0("p", 1:12)
+  expect_warning(b <- ncvrt(i12, d$per, year = 2016), "2016")
+  expect_identical(b$flag, NA)
+  expect_identical(b$nvic, 12)
+  # a pool with the year, the percentage and the prevalence
+  expect_warning(p <- ncvrt(d$inc, d$per, pool = c(2016, 2022),
+                            ygrp = c(2016, 2026)), "2016")
+  expect_equal(p$rate, 1000 * 4000 / (2 * sum(1000 + 10 * (1:40))),
+               tolerance = 1e-15)
+  expect_true(is.na(p$se))
+  expect_warning(q <- ncvpc(d$inc, d$per, "V4399"), "ncvpc: V2117 or V2118")
+  expect_identical(q$pc, c(100, 100))
+  expect_identical(is.na(q$se), c(TRUE, FALSE))
+  expect_warning(v <- ncvrt(d$inc, d$per, est = "prev", prev = "old",
+                            var = "brr"), "2016")
+  fv <- ncvrt(full$inc, full$per, est = "prev", prev = "old", var = "brr")
+  expect_identical(v[c("prev", "vict", "nvic", "n")],
+                   fv[c("prev", "vict", "nvic", "n")])
+  expect_identical(is.na(v$sev), c(TRUE, FALSE))
+  expect_identical(names(v), names(fv))
+  # a test or a state-level criterion needs the standard error
+  expect_error(ncvdf(d$inc, d$per, 2016, 2022, ygrp = c(2016, 2026)),
+               paste("ncvdf: V2117 or V2118 is missing in interviews of",
+                     "2016: no standard error can be computed for them"))
+  expect_error(ncvst(d$inc, d$per, "sex"),
+               "ncvst: V2117 or V2118 is missing in interviews of 2016")
+  d$per$V2118[d$per$YEARQ > 2022] <- NA
+  expect_warning(ncvrt(d$inc, d$per), "interviews of 2016+2022",
+                 fixed = TRUE)
+})
