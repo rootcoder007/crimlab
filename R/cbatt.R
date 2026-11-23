@@ -74,7 +74,11 @@
 #'   the error of the design. `reps` is then not used.
 #' * `w` gives inverse probability weights of the average effect (`1 / e`
 #'   for the treated, `1 / (1 - e)` for the controls, each above 1) in
-#'   place of `ps`; the propensities are recovered from them.
+#'   place of `ps`; the propensities are recovered from them. A weight of
+#'   exactly 1 is a propensity of 1 or 0, which `ps` refuses as well: the
+#'   logit of such a unit is infinite (`calsc = "logit"`), and it has no
+#'   counterpart in the other arm. [hjkipw()] uses its weights as they are
+#'   and so accepts 1.
 #' * `x` may be `NULL` for `"ipw"`, `"sub"` and `"psm"` when `ps` or `w`
 #'   is given: the covariates are then not needed.
 #' * `repl = TRUE` matches with replacement (`"psm"`): every focal unit
