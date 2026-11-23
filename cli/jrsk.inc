@@ -1161,4 +1161,199 @@ bool eqthr(Ctx &c, Val &out) {
   return true;
 }
 
+// fairfr(): the cost FP + ratio FN at position tau of a group's path.
+double gcost(const Gp &p, double tau, double np, double ratio) {
+  double t, q, tp, fp;
+  grq(p, tau, t, q, tp, fp);
+  return fp + ratio * (np - tp);
+}
+
+// .rkrk(): a count rounded to the nearest whole when within rounding
+// error of it.
+double rkrk(double k, double m) {
+  return std::fabs(k - std::round(k)) < 1e-9 * std::max(1.0, m) ? std::round(k) : k;
+}
+
+// .rkbest(): the first least-cost position of a group whose rate lies in
+// [lo, hi].
+void gbest(const Gp &p, double np, double lo, double hi, double ratio, double &tau, double &cost) {
+  const double ta = gtau(p, rkrk(lo * p.mr, p.mr), true), tb = gtau(p, rkrk(hi * p.mr, p.mr), false);
+  tau = ta;
+  cost = gcost(p, ta, np, ratio);
+  for (std::size_t v = 0; v < p.rr.size(); ++v) {
+    const double dv = static_cast<double>(v);
+    if (dv > ta && dv < tb) {
+      const double cv = p.fp[v] + ratio * (np - p.tp[v]);
+      if (cv < cost) {
+        cost = cv;
+        tau = dv;
+      }
+    }
+  }
+  const double cb = gcost(p, tb, np, ratio);
+  if (cb < cost) {
+    cost = cb;
+    tau = tb;
+  }
+}
+
+// .rkfr1(): the least total cost with every rate in [a, a + d], over the
+// candidate a; each group's position.
+std::vector<double> fr1(const std::vector<Gp> &ps, const std::vector<double> &np, double d, double ratio) {
+  const std::size_t G = ps.size();
+  std::vector<double> tau(G);
+  double c = 0.0;
+  if (d >= 1) {
+    for (std::size_t q = 0; q < G; ++q) gbest(ps[q], np[q], 0.0, 1.0, ratio, tau[q], c);
+    return tau;
+  }
+  std::vector<double> a{0.0, 1 - d};
+  for (const Gp &p : ps) {
+    for (double r : p.rr) {
+      a.push_back(r / p.mr);
+      a.push_back(r / p.mr - d);
+    }
+  }
+  std::sort(a.begin(), a.end());
+  a.erase(std::unique(a.begin(), a.end()), a.end());
+  double best = HUGE_VAL, ab = 0.0;
+  for (double x : a) {
+    if (x < 0 || x > 1 - d) continue;
+    double f = 0.0, t = 0.0;
+    for (std::size_t q = 0; q < G; ++q) {
+      gbest(ps[q], np[q], x, x + d, ratio, t, c);
+      f += c;
+    }
+    if (f < best) {
+      best = f;
+      ab = x;
+    }
+  }
+  for (std::size_t q = 0; q < G; ++q) gbest(ps[q], np[q], ab, ab + d, ratio, tau[q], c);
+  return tau;
+}
+
+bool fairfr(Ctx &c, Val &out) {
+  static const char *const cn[] = {"fpr", "tpr", "use"};
+  int crit = 0;
+  CK(pickd(c, "crit", cn, 3, 0, crit));
+  std::vector<double> s;
+  std::vector<int> y, g;
+  std::vector<std::string> glev;
+  CK(thra(c, crit, false, s, y, g, glev));
+  bool hr = false;
+  double ratio = 1.0;
+  CK(posd(c, "ratio", hr, ratio));
+  if (!hr) ratio = 1.0;
+  std::vector<double> grid;
+  const bool hg = c.has("grid");
+  if (hg) {
+    CK(scrv(c, c["grid"], "grid", 0, grid));
+    for (double x : grid) {
+      if (x < 0 || x > 1) return c.fail("`grid` must be between 0 and 1.");
+    }
+  }
+  const std::size_t n = s.size(), G = glev.size();
+  std::vector<Gp> ps;
+  std::vector<double> np(G, 0.0), nn(G, 0.0), ng(G, 0.0);
+  for (std::size_t q = 0; q < G; ++q) {
+    std::vector<double> sg;
+    std::vector<int> yg;
+    for (std::size_t i : grows(g, sat<int>(q))) {
+      sg.push_back(s[i]);
+      yg.push_back(y[i]);
+      ng[q] += 1;
+      (y[i] ? np : nn)[q] += 1;
+    }
+    ps.push_back(gpath(sg, &yg, crit));
+  }
+  // one row: delta, gap, loss, acc, and the rule by group
+  struct Row {
+    double d, gap, loss, acc;
+    std::vector<double> t, q, rate, use, tpr, fpr, ppv;
+  };
+  auto row = [&](double d) {
+    Row r;
+    r.d = d;
+    const std::vector<double> tau = fr1(ps, np, d >= 1 ? 1.0 : d, ratio);
+    double sfp = 0.0, sfn = 0.0, mx = -HUGE_VAL, mn = HUGE_VAL;
+    for (std::size_t q = 0; q < G; ++q) {
+      double t, qq, tp, fp;
+      grq(ps[q], tau[q], t, qq, tp, fp);
+      const double rt = crit == 0 ? fp / nn[q] : crit == 1 ? tp / np[q] : (tp + fp) / ng[q];
+      r.t.push_back(t);
+      r.q.push_back(qq);
+      r.rate.push_back(rt);
+      r.use.push_back((tp + fp) / ng[q]);
+      r.tpr.push_back(tp / np[q]);
+      r.fpr.push_back(fp / nn[q]);
+      r.ppv.push_back(tp / (tp + fp));
+      sfp += fp;
+      sfn += np[q] - tp;
+      mx = std::max(mx, rt);
+      mn = std::min(mn, rt);
+    }
+    r.gap = mx - mn;
+    r.loss = (sfp + ratio * sfn) / static_cast<double>(n);
+    r.acc = 1 - (sfp + sfn) / static_cast<double>(n);
+    return r;
+  };
+  const double d0 = row(1.0).gap;
+  std::vector<double> dl;
+  if (hg) {
+    dl = grid;
+  } else {
+    for (int k = 0; k < 11; ++k) dl.push_back(k == 10 ? d0 : k * (d0 / 10.0));
+  }
+  dl.push_back(d0);
+  std::vector<double> du;
+  for (double x : dl) {
+    if (std::find(du.begin(), du.end(), x) == du.end()) du.push_back(x);
+  }
+  std::vector<double> fd, fg, fl, fa, rd, rc, rq, rr, ru, rt, rf, rp;
+  std::vector<int> fu;
+  std::vector<std::string> rg;
+  for (double d : du) {
+    const Row r = row(d);
+    fd.push_back(d);
+    fg.push_back(r.gap);
+    fl.push_back(r.loss);
+    fa.push_back(r.acc);
+    fu.push_back(d == d0);
+    for (std::size_t q = 0; q < G; ++q) {
+      rd.push_back(d);
+      rg.push_back(glev[q]);
+      rc.push_back(r.t[q]);
+      rq.push_back(r.q[q]);
+      rr.push_back(r.rate[q]);
+      ru.push_back(r.use[q]);
+      rt.push_back(r.tpr[q]);
+      rf.push_back(r.fpr[q]);
+      rp.push_back(r.ppv[q]);
+    }
+  }
+  out = vobj();
+  Frame f;
+  f.num("delta", fd);
+  f.num("gap", fg);
+  f.num("loss", fl);
+  f.num("acc", fa);
+  f.lgl("unc", fu.data(), fu.size());
+  put(out, "front", f.o);
+  Frame h;
+  h.num("delta", rd);
+  h.str("group", rg);
+  h.num("cut", rc);
+  h.num("q", rq);
+  h.num("rate", rr);
+  h.num("use", ru);
+  h.num("tpr", rt);
+  h.num("fpr", rf);
+  h.num("ppv", rp);
+  put(out, "rule", h.o);
+  put(out, "crit", vstr(cn[crit]));
+  put(out, "ratio", vnum(ratio));
+  return true;
+}
+
 }  // namespace rk

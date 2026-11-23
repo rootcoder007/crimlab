@@ -75,3 +75,19 @@ bad("eqthr", score = ts, y = c(0, 1, 1, 1, 1, 1, 1, 1), grp = tg)
 bad("eqthr", score = ts, y = ty, grp = tg, target = 1.5)
 bad("eqthr", score = ts, y = ty, grp = tg, target = c(0.1, 0.2, 0.3))
 bad("eqthr", score = ts, y = ty)
+
+# fairfr()
+fs <- rep(4:1, 2)
+fy <- c(1, 1, 0, 0, 1, 0, 0, 0)
+fg <- rep(c("a", "b"), each = 4)
+ok("fairfr", score = fs, y = fy, grp = fg, crit = "use")
+ok("fairfr", score = c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7, 0.5, 0.5, 0.1, 0.9),
+   y = c(0, 1, 1, 1, 0, 1, 0, 1, 0, 1), grp = c("x", "y", "z", "x", "y", "z", "x", "y", "z", "x"),
+   crit = "tpr", ratio = 2, grid = c(0, 0.25, 0.5))
+ok("fairfr", score = c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7, 0.5, 0.5, 0.1, 0.9),
+   y = c(0, 1, 1, 1, 0, 1, 0, 1, 0, 1), grp = rep(c("u", "v"), each = 5))
+ok("fairfr", score = fs, y = fy, grp = rep("a", 8))
+bad("fairfr", score = fs, grp = fg)
+bad("fairfr", score = fs, y = fy, grp = fg, ratio = 0)
+bad("fairfr", score = fs, y = fy, grp = fg, grid = c(0, 2))
+bad("fairfr", score = fs, y = c(1, 1, 1, 1, 1, 0, 0, 0), grp = fg)
