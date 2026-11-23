@@ -38,7 +38,7 @@ test_that("the worked example is reproduced by hand", {
   expect_identical(r$est$df, 3)
   expect_equal(r$est$hi, r$est$est + qt(0.975, 3) * r$est$se,
                tolerance = 1e-14)
-  expect_output(print(r), "4 replicates \\(boot\\)")
+  expect_output(print(r), "4 replicates \\(boot, mean = 1\\)")
 })
 
 test_that("every type agrees with the stored values of survey", {
@@ -266,4 +266,127 @@ test_that("what cannot be estimated is refused in words", {
                "the sample has no denominator")
   expect_error(svyrep(c(NA_real_, NA), c(1, 1), R8[1:2, ], narm = TRUE),
                "no complete row is left")
+})
+
+test_that("mean bootstrap weights need their factor, and the result says", {
+  r1 <- svyrep(d$v, d$w, RW, stat = "prop")
+  r12 <- svyrep(d$v, d$w, RW, stat = "prop", mean = 12)
+  expect_equal(r12$est$se, sqrt(12) * r1$est$se, tolerance = 1e-14)
+  expect_match(r1$note, "`mean = 1`: the replicates were read as an ordinary")
+  expect_identical(r12$note, character(0))
+  expect_output(print(r1), "note: `mean = 1`")
+  expect_identical(c(r12$des$mean, r12$des$scale), c(12, 12 / 30))
+  expect_equal(svyrep(d$v, d$w, RW, type = "fay", fay = 0.3)$des$scale,
+               1 / (30 * 0.49), tolerance = 1e-14)
+  expect_identical(svyrep(d$v, d$w, RW, type = "jk1")$note, character(0))
+  skip_if_not_installed("survey")
+  mk <- function(...) {
+    suppressWarnings(survey::svrepdesign(
+      data = d, weights = ~w, repweights = RW, combined.weights = TRUE,
+      mse = TRUE, ...
+    ))
+  }
+  # Statistics Canada's mean bootstrap of 12: Fay's 0.7113248654
+  f <- survey::SE(survey::svymean(~v, mk(type = "Fay", rho = 0.7113248654)))
+  expect_equal(r12$est$se, as.numeric(f), tolerance = 1e-9)
+  b <- survey::SE(survey::svymean(~v, mk(type = "bootstrap",
+                                         scale = 12 / 30)))
+  expect_equal(r12$est$se, as.numeric(b), tolerance = 1e-12)
+})
+
+test_that("replicate weights in a table of their own are matched by id", {
+  id <- sprintf("p%03d", 1:180)
+  set.seed(8)
+  o <- sample(180)
+  tab <- data.frame(RW[o, ], pid = id[o])
+  a <- svyrep(d$y, d$w, RW, by = d$region)
+  b <- svyrep(d$y, d$w, tab, by = d$region, id = id, key = "pid")
+  expect_identical(a, b)
+  # the first column by default; rows of other persons are not used
+  tab2 <- rbind(data.frame(pid = "zz", RW[1, , drop = FALSE]),
+                data.frame(pid = id[o], RW[o, ]))
+  expect_identical(svyrep(d$y, d$w, tab2, by = d$region, id = id), a)
+  expect_identical(svyrep(d$y, d$w, tab2, id = factor(id))$est,
+                   svyrep(d$y, d$w, RW)$est)
+  expect_error(svyrep(d$y, d$w, tab2[-(2:4), ], id = id),
+               "3 of the identifiers `id` have no row in `rep`: p")
+  expect_error(svyrep(d$y, d$w, rbind(tab2, tab2[5, ]), id = id),
+               "identifiers of `rep` \\(column pid\\) must not be missing or")
+  expect_error(svyrep(d$y, d$w, tab2, id = c(id[-1], id[2])),
+               "`id` must be one identifier per value of `y`")
+  expect_error(svyrep(d$y, d$w, tab2, id = id, key = "who"),
+               "`key` must name the identifier column")
+  expect_error(svyrep(d$y, d$w, RW, id = id), "`rep` must be a data frame")
+  expect_error(svyrep(d$y, d$w, RW, key = "pid"), "matched by `id`")
+})
+
+test_that("the unweighted counts and the release thresholds", {
+  p <- svyrep(d$v, d$w, RW, stat = "prop", by = d$region)$est
+  expect_identical(p$n, as.integer(tapply(d$v, d$region, sum)))
+  expect_identical(p$d, c(60L, 60L, 60L))
+  m <- svyrep(d$y, d$w, RW, by = d$region)$est
+  expect_identical(m$n, c(60L, 60L, 60L))
+  expect_true(all(is.na(m$d)))
+  rt <- svyrep(d$y, d$w, RW, stat = "ratio", den = d$x)$est
+  expect_identical(c(rt$n, rt$d), c(sum(d$y != 0), 180L))
+  # a rule on the denominator, and one on the numerator
+  expect_identical(
+    svyrep(d$v, d$w, RW, stat = "prop", by = d$region, dmin = 61)$est$qual,
+    rep("unacceptable", 3)
+  )
+  q <- svyrep(d$v, d$w, RW, stat = "prop", by = d$region, nmin = 18,
+              cvhi = 99, cvlo = 98)$est
+  expect_identical(q$qual, ifelse(q$n < 18, "unacceptable", "acceptable"))
+  expect_identical(
+    q$qual, svyqual(q$cv, q$n, q$d, cvlo = 98, cvhi = 99, nmin = 18)
+  )
+  expect_error(svyrep(d$v, d$w, RW, cvlo = 50), "svyrep: `cvlo` must not")
+  expect_error(svyrep(d$v, d$w, RW, nmin = -1), "svyrep: `nmin` must be")
+})
+
+test_that("ratios of domains, and denominators redone in each replicate", {
+  r <- svyrep(d$v, d$w, RW, stat = "prop", by = d$sex)
+  pr <- function(w, s) sum(w * d$v * (d$sex == s)) / sum(w * (d$sex == s))
+  tr <- apply(RW, 2, pr, "m") / apply(RW, 2, pr, "f")
+  t0 <- pr(d$w, "m") / pr(d$w, "f")
+  se <- sqrt(sum((tr - t0)^2) / 30)
+  expect_equal(r$cmp$ratio, t0, tolerance = 1e-14)
+  h <- qt(0.975, 29) * se / t0
+  expect_equal(c(r$cmp$rlo, r$cmp$rhi), t0 * exp(c(-h, h)),
+               tolerance = 1e-12)
+  # item non-response adjusted within each replicate: the replicate
+  # weights of the item's respondents are rescaled to the replicate's
+  # total, replicate by replicate; a proportion among them is computed
+  # whole in each replicate, so its variance is unchanged, while the
+  # total carries the adjustment
+  it <- d$y
+  it[d$block %in% c(2, 9)] <- NA
+  k <- !is.na(it)
+  adj <- sweep(RW, 2, colSums(RW) / colSums(RW[k, ]), `*`)
+  wa <- d$w * sum(d$w) / sum(d$w[k])
+  a <- svyrep(as.numeric(it > 2), wa, adj, stat = "prop", narm = TRUE)$est
+  b <- svyrep(as.numeric(it > 2), d$w, RW, stat = "prop", narm = TRUE)$est
+  expect_equal(c(a$est, a$se), c(b$est, b$se), tolerance = 1e-13)
+  ta <- svyrep(as.numeric(it > 2), wa, adj, stat = "total", narm = TRUE)$est
+  tb <- colSums(adj[k, ] * (it[k] > 2))
+  expect_equal(ta$se, sqrt(sum((tb - ta$est)^2) / 30), tolerance = 1e-13)
+  expect_false(isTRUE(all.equal(
+    ta$se, svyrep(as.numeric(it > 2), d$w, RW, stat = "total",
+                  narm = TRUE)$est$se
+  )))
+})
+
+test_that("200 replicates of 5,000 rows are quick", {
+  set.seed(1)
+  n <- 5000
+  W <- matrix(runif(n * 200, 0, 2), n)
+  y <- rbinom(n, 1, 0.3)
+  g <- sample(letters[1:8], n, TRUE)
+  tm <- system.time(r <- svyrep(y, rowMeans(W), W, stat = "prop", by = g))
+  expect_lt(tm[["elapsed"]], 5)
+  expect_identical(nrow(r$est), 8L)
+  k <- g == "c"
+  tr <- colSums(W[k, ] * y[k]) / colSums(W[k, ])
+  expect_equal(r$est$se[3], sqrt(sum((tr - r$est$est[3])^2) / 200),
+               tolerance = 1e-12)
 })
