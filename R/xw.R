@@ -10,6 +10,18 @@
 #' disaggregates. `map` also gives each source's main target, the column to
 #' add to a table keyed by the source areas.
 #'
+#' With \eqn{X_s} the total of the records of source \eqn{s} and
+#' \eqn{w_{st}} the share of the link from \eqn{s} to \eqn{t},
+#' \deqn{V_t = \sum_{links\ (s,t)} w_{st} X_s, \quad wsum_s = \sum_t
+#'   w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t
+#'   w_st;}
+#' a source with \eqn{wsum_s \ne 1} loses or double-counts part of its
+#' value. Area weights assume the counts are spread evenly over a source,
+#' which crime rarely is: a crosswalked count is an estimate.
+#'
+#' Errors: link and record vectors of different lengths, negative or
+#' non-finite `w`, non-finite `x`.
+#'
 #' @param from,to The correspondence: the source and target area of each
 #'   link, labels. A `clpre` list from [clprep()] is taken too (as `from`):
 #'   its elements fill the arguments by name.
@@ -47,6 +59,15 @@ bndxw <- function(from, to, x, unit, w = NULL) {
 #' on the scale of the survey's (shares of an area for indicators read as
 #' the probability of the indicator, a plug-in that assumes the model
 #' holds within areas).
+#'
+#' With \eqn{\hat\beta} the logistic fit and \eqn{a_k} the covariates of
+#' area \eqn{k}, \deqn{rate_k = \frac{1}{1 + \exp(-\hat\beta_0 -
+#'   a_k'\hat\beta)}, \quad expo_k = rate_k \, pop_k.}{rate_k = 1 / (1 +
+#'   exp(-b0 - a_k' b)), expo_k = rate_k pop_k.}
+#' Putting area shares into a model fitted to individuals ignores the
+#' spread of the covariates within an area (\eqn{E[g(x)] \ne g(E[x])}{E
+#' g(x) != g(E x)} for the logistic \eqn{g}), so the rates are a plug-in
+#' approximation; `se` describes the survey fit, not the area rates.
 #'
 #' @param y The trait of each survey respondent: 0 or 1, both present.
 #' @param x The respondents' covariates: a numeric matrix or data frame,
