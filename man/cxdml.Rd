@@ -52,6 +52,22 @@ covariates gender, age group, regional cluster and (pooled, with
 the treated (ATTE) are given, from one set of cross-fitted nuisances.
 The same refusals as \code{\link[=cxvol]{cxvol()}} apply.
 }
+\details{
+With \eqn{\hat g_d(X)}{g_d(X)} the cross-fitted outcome regressions for
+\eqn{cx = d}, \eqn{\hat m(X)}{m(X)} the cross-fitted propensity (kept in
+\eqn{[trim, 1 - trim]}) and \eqn{D} the indicator of complex alerts,
+the ATE is the mean of the orthogonal score
+\deqn{\hat g_1(X) - \hat g_0(X) + \frac{D (Y - \hat g_1(X))}{\hat m(X)} -
+  \frac{(1 - D)(Y - \hat g_0(X))}{1 - \hat m(X)},}{g1(X) - g0(X) + D (Y -
+  g1(X)) / m(X) - (1 - D)(Y - g0(X)) / (1 - m(X)),}
+and the ATTE the solution of the score of the treated (Chernozhukov et
+al. 2018, sec. 5.1), both with the standard errors of \code{\link[=dmlx]{dmlx()}} and
+intervals \eqn{\hat\theta \pm 1.96 \, se}{est +- 1.96 se}. The effects
+are differences in expected changes per person-year (additive), not
+ratios as in \code{\link[=cxvol]{cxvol()}}. They rest on the covariates holding every
+common cause of alerts and changes, which records of this kind do not
+guarantee.
+}
 \examples{
 set.seed(5)
 n <- 400
@@ -67,4 +83,7 @@ Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
 Hansen, C., Newey, W. and Robins, J. (2018). Double/debiased machine
 learning for treatment and structural parameters. \emph{The Econometrics
 Journal}, 21(1), C1-C68. \doi{10.1111/ectj.12097}
+}
+\seealso{
+\code{\link[=dmlx]{dmlx()}}, \code{\link[=cxvol]{cxvol()}}
 }

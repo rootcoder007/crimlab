@@ -26,9 +26,13 @@ leading eigenvalue; \code{iter}, the steps taken; \code{conv}, whether the
 tolerance was met.
 }
 \description{
-The leading eigenvector of the (weighted) adjacency matrix of the
-undirected graph, scaled to a maximum of 1 (Bonacich 1972). It is found
-by power iteration on \verb{A + c I}, \code{c} the largest weight, which has the
+Scores a node high when it is tied to nodes that themselves score
+high: well connected to the well connected. The scores are the leading
+eigenvector of the (weighted) adjacency matrix \eqn{A} of the
+undirected graph, \deqn{A x = \lambda x, \quad \max_v x_v = 1,}{A x =
+lambda x, max_v x_v = 1,} with \eqn{\lambda} the largest eigenvalue
+(\code{value}) and \eqn{x_v} the score of node \eqn{v} (Bonacich 1972). It
+is found by power iteration on \verb{A + c I}, \code{c} the largest weight, which has the
 same eigenvectors and whose leading eigenvalue is strictly dominant even
 on a bipartite graph (a co-offending network between two roles, a star),
 where plain power iteration oscillates. The iteration starts from 1 for

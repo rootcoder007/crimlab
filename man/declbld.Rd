@@ -27,6 +27,10 @@ listed in.
 The levels of the result are the labels in the order of their codes
 (numerically when the codes are numbers). A column with neither a
 \code{labels} attribute nor \code{vlabs} is refused.
+
+Errors: \code{x} not a vector; a \code{labels} attribute without names; neither a
+\code{labels} attribute nor \code{vlabs}; \code{vlabs} not a named character vector; a
+code with no label.
 }
 \examples{
 x <- structure(c(2, 1, 3, 2), labels = c(Female = 1, Male = 2, Other = 3))

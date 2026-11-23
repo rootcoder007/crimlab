@@ -59,7 +59,18 @@ and the inputs before it (\code{w}'s on the rest) less the prediction with
 \code{j} too taken from \code{w}. The value is the mean over \code{nsamp} samples, its
 standard error their standard deviation over \code{sqrt(nsamp)}. Over all the
 inputs the values add up, in expectation, to the person's prediction
-less the mean prediction over \code{x}.
+less the mean prediction over \code{x}. In symbols, for sample \eqn{t} with
+order \eqn{\pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
+person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}
+and \eqn{w_t}'s elsewhere, and \eqn{b_2} the same with \eqn{j} from
+\eqn{w_t}; then
+\deqn{\hat\phi_j = \frac{1}{M} \sum_{t=1}^M [\hat f(b_1) - \hat
+  f(b_2)], \quad se_j = s / \sqrt{M},}{phi_j = mean over t of (f(b_1) -
+  f(b_2)), se_j = s / sqrt(M),}
+\eqn{M} = \code{nsamp}, \eqn{s} the standard deviation of the \eqn{M}
+differences. A value describes the tool's arithmetic for this person,
+not a reason in the world: correlated inputs share credit in ways that
+depend on the reference data.
 }
 \details{
 The orders and rows are drawn in the compiled core from \code{seed}, the same
@@ -78,5 +89,5 @@ Information Systems}, 41(3), 647-665. \doi{10.1007/s10115-013-0679-x}
 
 Shapley, L. S. (1953). A value for n-person games. In Kuhn, H. W. and
 Tucker, A. W. (eds), \emph{Contributions to the Theory of Games II},
-307-317. Princeton University Press.
+307-318. Princeton University Press. \doi{10.1515/9781400881970-018}
 }

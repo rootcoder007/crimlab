@@ -44,6 +44,33 @@ period) are taken as they are with one stratum and a rate of 1:
 \verb{sirex(obs, expd, rep(1,} \verb{length(obs)), area, rates =} \verb{1)} gives each
 area's ratio, its exact interval, the funnel limits at its expected count
 and the shrunk ratio.
+
+With \eqn{\rho_s} the rate of stratum \eqn{s} (\code{rates}, or the events
+over the exposure of the stratum pooled over every group), group
+\eqn{g} has the expected count \eqn{E_g = \sum_s n_{gs} \rho_s} and the
+ratio \eqn{\mathrm{SIR}_g = O_g / E_g}{SIR_g = O_g / E_g}, \eqn{O_g} its
+events. The exact interval is Garwood's Poisson interval of \eqn{O_g}
+over \eqn{E_g}; the funnel limits are the \eqn{\alpha/2} and
+\eqn{1 - \alpha/2} quantiles of a Poisson count of mean \eqn{E_g} over
+\eqn{E_g}, and \code{out} marks a ratio outside them. Marshall's moment
+estimates of the gamma prior are
+\deqn{\mu = \frac{\sum_g O_g}{\sum_g E_g}, \qquad
+  \sigma^2 = \frac{\sum_g E_g (\mathrm{SIR}_g - \mu)^2}{\sum_g E_g} -
+  \frac{\mu}{\bar E},}{mu = sum O / sum E, sigma^2 = sum E_g (SIR_g -
+  mu)^2 / sum E - mu / Ebar,}
+with \eqn{\bar E}{Ebar} the mean expected count; and, with
+\eqn{a = \mu / \sigma^2} and \eqn{\nu = \mu^2 / \sigma^2}, the shrunk
+ratio is \eqn{(O_g + \nu) / (E_g + a)}, of which the share
+\eqn{a / (E_g + a)} (\code{shr}) is the prior's. When
+\eqn{\sigma^2 \le 0} every shrunk ratio is \eqn{\mu} and \code{shr} is 1.
+
+A ratio above 1 or outside the funnel marks a group with more recorded
+events than the strata predict; it is a reason to look, not a finding
+about the group's conduct or about anyone in it.
+
+Errors: \code{grp} missing; a group with an expected count of 0 (a stratum
+rate of 0, or no exposure); \code{rates} negative or not matching the
+strata; and the errors of \code{\link[=grprr]{grprr()}} for the counts and exposures.
 }
 \examples{
 d <- data.frame(area = rep(c("N", "S", "E"), each = 2),
@@ -56,4 +83,16 @@ sirex(d$x, d$n, d$age, d$area)
 Marshall, R. J. (1991). Mapping disease and mortality rates using
 empirical Bayes estimators. \emph{Journal of the Royal Statistical Society,
 Series C}, 40(2), 283-294. \doi{10.2307/2347593}
+
+Spiegelhalter, D. J. (2005). Funnel plots for comparing institutional
+performance. \emph{Statistics in Medicine}, 24(8), 1185-1202.
+\doi{10.1002/sim.1970}
+
+Breslow, N. E. and Day, N. E. (1987). \emph{Statistical Methods in Cancer
+Research, Volume II: The Design and Analysis of Cohort Studies}. IARC
+Scientific Publications No. 82. International Agency for Research on
+Cancer, Lyon. Chapter 2, standardised ratios.
+}
+\seealso{
+\code{\link[=dastd]{dastd()}}, \code{\link[=grprr]{grprr()}}.
 }

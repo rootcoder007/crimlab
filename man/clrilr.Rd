@@ -30,6 +30,20 @@ first \code{i} parts with part \code{i + 1}), on which the usual methods apply.
 Each row is closed to sum 1 after \code{ps} is added to every part, so that a
 part below the detection limit (0) has a log.
 }
+\details{
+With \eqn{x_{i1}, \dots, x_{id}}{x_i1, ..., x_id} the closed parts of
+row \eqn{i} (after the pseudocount) and \eqn{g_i} their geometric mean,
+\deqn{\mathrm{clr}_j = \log\frac{x_{ij}}{g_i}, \qquad \mathrm{ilr}_j =
+  \sqrt{\frac{j}{j + 1}}\, \log\frac{(x_{i1} \cdots x_{ij})^{1/j}}{x_{i,j +
+  1}}, \quad j = 1, \dots, d - 1.}{clr_j = log(x_ij / g_i), ilr_j =
+  sqrt(j / (j + 1)) log(gm(x_i1, ..., x_ij) / x_i,j+1), j = 1, ..., d -
+  1.}
+The clr coordinates of a row sum to 0, so they are singular as a set of
+predictors; the ilr ones are not. A large \code{ps} moves the small parts:
+keep it well below the smallest part measured. Errors: \code{x} with fewer
+than two parts, or with values below 0 or not finite; \code{ps} below 0; an
+unknown \code{type}.
+}
 \examples{
 x <- rbind(c(Ca = 60, P = 25, Fe = 10, Zn = 5),
            c(Ca = 80, P = 12, Fe = 6, Zn = 2))

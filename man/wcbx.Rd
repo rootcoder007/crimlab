@@ -106,7 +106,13 @@ and \code{2^G <= reps} every sign pattern is enumerated. The interval collects
 the \code{b0} not rejected at \code{1 - level}, by bisection with the same draws;
 with Rademacher weights the smallest attainable p-value is \code{2 / 2^G}, so
 with four clusters nothing is rejected at 5\% and the interval is the
-whole line: the honest answer.
+whole line: the honest answer. In symbols, with \eqn{t} the observed
+CR1 statistic for \eqn{b_0}, \eqn{t^*_r} that of draw \eqn{r} of
+\eqn{R},
+\deqn{p = \frac{1}{R} \sum_r 1(|t^*_r| \ge |t|) \;
+  (ties = count), \quad p = \frac{1}{R} \sum_r 1(|t^*_r| > |t|) \;
+  (ties = strict).}{p = #(|t*_r| >= |t|) / R ("count"), p = #(|t*_r| >
+  |t|) / R ("strict").}
 
 \code{mthd = "perm"} shuffles the adoption period of each cluster (all its
 units adopt together; never is a period too) among the clusters,

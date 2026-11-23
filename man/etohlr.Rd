@@ -31,6 +31,16 @@ made only by a living body. So for each case: ethyl glucuronide present
 alcohol above \code{thr} says it was (at least partly) made after death;
 otherwise the signals do not decide.
 }
+\details{
+With \eqn{h = \max(\mathrm{prop}, \mathrm{but})}{h = max(prop, but)}
+(the one measured when the other is \code{NA}), the verdict is \code{antemortem}
+when \code{etg} \eqn{> 0}{> 0}, else \code{postmortem} when \eqn{h >}{h >} \code{thr},
+else \code{indeterminate} (also when nothing beyond ethanol was measured).
+A rule of thumb for screening a case, not a finding on its own; the
+interpretation rests with the toxicologist.
+
+Errors: \code{eth} not a number from 0; \code{thr} not finite.
+}
 \examples{
 etohlr(c(0.8, 0.5, 0.3), prop = c(0, 0.02, NA), etg = c(1.1, NA, NA))
 }

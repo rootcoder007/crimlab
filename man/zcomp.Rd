@@ -31,9 +31,25 @@ summed with weights. A category whose counts do not vary contributes 0
 to every unit. A unit with no row for a category counts 0 there, and
 its standardised value is computed with that 0.
 }
+\details{
+With \eqn{x_{uc}} the count of unit \eqn{u} in category \eqn{c},
+\eqn{\bar x_c} and \eqn{s_c} its mean and standard deviation over
+the \eqn{m} units (divisor \eqn{m - 1}),
+\deqn{z_{uc} = (x_{uc} - \bar x_c) / s_c, \qquad \mathrm{comp}_u =
+  \sum_c w_c z_{uc}.}{z_uc = (x_uc - xbar_c) / s_c, comp_u = sum_c w_c
+  z_uc.}
+The composite ranks units against one another in this set; it has no
+unit, and adding or removing a unit changes every value.
+
+Errors: \code{x} below 0; \code{unit} with fewer than two units; \code{cat} not one
+label per row; \code{w} below 0, or unnamed and not one per category.
+}
 \examples{
 d <- data.frame(hood = rep(c("a", "b", "c"), 2),
                 kind = rep(c("assault", "theft"), each = 3),
                 n = c(5, 9, 1, 30, 22, 41))
 zcomp(d$n, d$hood, d$kind)
+}
+\seealso{
+\code{\link[=crsev]{crsev()}}.
 }

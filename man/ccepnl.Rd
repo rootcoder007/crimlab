@@ -97,8 +97,21 @@ loadings, correlated with the regressors: the dependent variable and
 the regressors averaged across units in each period (with the weights
 \code{w}) are added to each unit's regression, with the observed common
 factors \code{d_t} (a constant, with \code{cons = TRUE}, and the columns of \code{fac}).
-With \verb{H = (D, ybar_w, Xbar_w)} and \verb{M = I - H (H'H)^- H'} (eq 15, a
-generalized inverse), the unit estimates are \verb{b_i = (X_i'M X_i)^-1 X_i'M y_i}. The mean group estimator \code{CCEMG} is their mean (eq 53),
+With \eqn{D} the observed factors, \eqn{\bar y_{wt} = \sum_j w_j
+y_{jt}}{ybar_wt = sum_j w_j y_jt} and \eqn{\bar X_{wt}}{Xbar_wt} the
+weighted averages of period \eqn{t},
+\deqn{H = (D, \bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad
+  \hat b_i = (X_i' M X_i)^{-1} X_i' M y_i,}{H = (D, ybar_w, Xbar_w), M =
+  I - H (H'H)^- H', b_i = (X_i'M X_i)^-1 X_i'M y_i,}
+\deqn{\hat b_{MG} = \frac{1}{N} \sum_i \hat b_i, \qquad
+  \widehat{Var}(\hat b_{MG}) = \frac{\sum_i (\hat b_i - \hat b_{MG})(\hat
+  b_i - \hat b_{MG})'}{N (N - 1)}, \qquad \hat b_P = \Big(\sum_i w_i X_i'
+  M X_i\Big)^{-1} \sum_i w_i X_i' M y_i}{b_MG = (1/N) sum_i b_i, Var(b_MG)
+  = sum_i (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)), b_P = (sum_i w_i
+  X_i'M X_i)^-1 sum_i w_i X_i'M y_i}
+(\eqn{(H'H)^{-}}{(H'H)^-} a generalized inverse, \eqn{N} the units;
+\eqn{M} is eq 15 of Pesaran 2006). The mean group estimator \code{CCEMG} is their
+mean (eq 53),
 with the nonparametric variance \verb{sum (b_i - b_MG)(b_i -}
 \verb{b_MG)' / (N (N - 1))} (eq 58). The pooled estimator \code{CCEP} is
 \verb{(sum w_i X_i'M X_i)^-1 sum} \verb{w_i X_i'M y_i}, the pooling weights equal to

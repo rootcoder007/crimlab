@@ -60,7 +60,11 @@ without the sales ratio:
 \deqn{Z'' = 6.56 X_1 + 3.26 X_2 + 6.72 X_3 + 1.05 X_4,}
 distress below 1.10 and safe above 2.60. The three models, their
 weights and their zones are set out in Altman et al. (2017). Between
-the two cut-offs the score decides nothing: the "grey" zone.
+the two cut-offs the score decides nothing: the "grey" zone. A score
+equal to the lower cut-off is grey and one equal to the upper cut-off is
+grey too. The emerging-market score of Altman (2005) adds a constant
+3.25 to \eqn{Z''} and has zones of its own; this function does not add
+it.
 
 The score is a screen. It was fitted to firms of one country and
 period, and a low score is a reason to read the accounts, not a finding
@@ -90,6 +94,10 @@ Altman, E. I., Iwanicz-Drozdowska, M., Laitinen, E. K. and Suvas, A.
 review and empirical analysis of Altman's Z-score model. \emph{Journal
 of International Financial Management & Accounting}, 28(2), 131-171.
 \doi{10.1111/jifm.12053}
+
+Altman, E. I. (2005). An emerging market credit scoring system for
+corporate bonds. \emph{Emerging Markets Review}, 6(4), 311-323.
+\doi{10.1016/j.ememar.2005.09.007}
 }
 \seealso{
 \code{\link[=benm]{benm()}} for the score of earnings manipulation.

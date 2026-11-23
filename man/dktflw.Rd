@@ -67,12 +67,60 @@ cases. Published duration bands (\code{shares} of cases in bands starting
 at \code{floors}) bound the mean from below.
 }
 \details{
+With \eqn{r_t}, \eqn{d_t} and \eqn{p_t} the cases received, disposed
+and pending in period \eqn{t}, \eqn{w} the window and \eqn{s_t} the days
+of the period:
+\deqn{\mathrm{clear}_t = \frac{d_t}{r_t}, \quad \mathrm{net}_t = r_t -
+  d_t, \quad \mathrm{rclear}_t = \frac{\sum_{u = t - w + 1}^{t}
+  d_u}{\sum_{u = t - w + 1}^{t} r_u}, \quad \mathrm{toclear}_t =
+  \frac{p_t}{\bar d_t},}{clear = d / r, net = r - d, rclear = sum of d
+  over the window / sum of r over it, toclear = p / dbar,}
+with \eqn{\bar d_t}{dbar} the mean disposals over the window ending at
+\eqn{t} (shorter at the start; \code{rclear} is \code{NA} until the window is
+full). The interval of a clearance rate treats \eqn{d} and \eqn{r} as
+Poisson counts: with \eqn{(\pi_L, \pi_U)}{(pL, pU)} the Clopper-Pearson
+interval of \eqn{d} successes in \eqn{d + r} trials, it is
+\eqn{(\pi_L / (1 - \pi_L), \pi_U / (1 - \pi_U))}{(pL / (1 - pL), pU / (1
+- pU))}. Without \code{pend}, \code{cumnet} is the running sum of \code{net}. With
+\code{span}, the filing rate is \eqn{f_t = r_t / s_t}{frate = r / s}, the
+implied mean time \eqn{p_t / f_t}{impl = p / frate}, and with \code{mtime}
+\eqn{m_t}, \code{ratio} is \eqn{(p_t / f_t) / m_t}{impl / m} and \code{ltlbk} the
+backlog the published mean implies, \eqn{f_t m_t}{frate m}. With
+\code{shares}, \code{floorbd} is \eqn{\sum_j \mathrm{share}_j\, \mathrm{floor}_j /
+\sum_j \mathrm{share}_j}{sum share_j floor_j / sum share_j}, the mean if
+every case took the least time of its band.
+
 With \code{mix}, the counts of each outcome (conviction, withdrawal,
 acquittal) by period: each period's shares with Goodman's simultaneous
 intervals, the chi-square test that the mix is the same in every
 period with Cramer's V, and the Cochran-Armitage trend in each share
 over the periods (as \code{\link[stats:prop.trend.test]{stats::prop.trend.test()}}) with Holm's
-adjustment.
+adjustment. With \eqn{n_{tj}}{n_tj} the count of outcome \eqn{j} of
+\eqn{k} in period \eqn{t}, \eqn{N_t} the period's total and \eqn{A} the
+upper \eqn{\alpha / k}{alpha / k} quantile of \eqn{\chi^2_1}{chi^2(1)},
+Goodman's (1965) interval is
+\deqn{\frac{A + 2 n_{tj} \pm \sqrt{A\{A + 4 n_{tj} (N_t - n_{tj}) /
+  N_t\}}}{2 (N_t + A)}.}{(A + 2 n_tj +/- sqrt(A (A + 4 n_tj (N_t - n_tj)
+  / N_t))) / (2 (N_t + A)).}
+The homogeneity test is Pearson's \eqn{X^2} on the periods by the
+outcomes that occur (\eqn{k'} of them), on \eqn{(T - 1)(k' - 1)}{(T -
+1)(k' - 1)} degrees of freedom, and \eqn{V = \sqrt{X^2 / (N \min(T - 1, k'
+- 1))}}{V = sqrt(X^2 / (N min(T - 1, k' - 1)))}. The trend statistic of
+outcome \eqn{j}, with scores \eqn{c_t} and \eqn{\hat p}{p} its overall
+share, is
+\deqn{Z^2 = \frac{\{\sum_t n_{tj} c_t - \hat p \sum_t N_t c_t\}^2}{\hat
+  p (1 - \hat p) \{\sum_t N_t c_t^2 - N \bar c^2\}}}{Z^2 = (sum n_tj c_t
+  - p sum N_t c_t)^2 / (p (1 - p) (sum N_t c_t^2 - N cbar^2))}
+on 1 degree of freedom (\eqn{\bar c}{cbar} weighted by \eqn{N_t}; \code{NA}
+with fewer than three periods), and \code{change} is the last share less the
+first. The tests treat the cases as independent; a significant trend is
+a change in the mix, not its cause.
+
+Errors: neither \code{recv} with \code{disp} nor \code{mix}; counts below 0 or above
+2^53; \code{span} without \code{pend}, \code{mtime} without \code{span}; \code{span}, \code{shares}
+or \code{prd} of the wrong length; \code{floors} not increasing; a row of
+\code{shares} not summing to 1 (within 0.01); \code{mix} not a numeric matrix, or
+with a period of no case.
 }
 \examples{
 dktflw(recv = c(120, 130, 125, 140), disp = c(110, 135, 120, 150),

@@ -22,6 +22,10 @@ converted: \code{as.numeric()} on a factor returns the level indices (1, 2,
 observation. Encode it explicitly first, for example
 \code{as.integer(x == "treated")}.
 }
+\details{
+Errors: \code{col} not one name; \code{x} not an atomic vector, a factor or text,
+or holding a value other than 0, 1 (or \code{FALSE}, \code{TRUE}) and \code{NA}.
+}
 \examples{
 grdbin(c(0, 1, 1, NA), "custody")
 try(grdbin(factor(c("no", "yes")), "custody"))

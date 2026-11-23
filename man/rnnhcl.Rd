@@ -66,14 +66,24 @@ threshold distance adjusted for a baseline population at risk, so that
 incidents dense only because people are dense there are not called a
 cluster. In \code{\link[=nnhclu]{nnhclu()}} the threshold is the mean nearest-neighbour
 distance under complete spatial randomness plus \code{z} standard errors,
-\verb{0.5 sqrt(A / n) + z sqrt((4} \verb{- pi) A / (4 pi)) / n}, which is
-\code{f / sqrt(lambda)} with \code{lambda = n / A} and
-\verb{f = 0.5 + z sqrt((4 - pi) /} \verb{(4 pi n))}. Here the uniform intensity is
-replaced by the intensity the \code{n} incidents would have if they followed
-the baseline: \verb{lambda_i = n b(p_i) / B}, where \code{b} is the normal-kernel
-density (bandwidth \code{h}) of the baseline units with sizes \code{bw} and \code{B} is
-their total, and two incidents \code{i} and \code{j} are linked when
-\verb{|p_i - p_j| < f /} \verb{sqrt((lambda_i + lambda_j) /} \verb{2)}. Taking the mean of
+\eqn{0.5 \sqrt{A / n} + z \sqrt{(4 - \pi) A / (4 \pi)} / n}{0.5 sqrt(A /
+n) + z sqrt((4 - pi) A / (4 pi)) / n}, which is \eqn{f /
+\sqrt\lambda}{f / sqrt(lambda)} with \eqn{\lambda = n / A}{lambda = n /
+A} and \eqn{f = 0.5 + z \sqrt{(4 - \pi) / (4 \pi n)}}{f = 0.5 + z sqrt((4
+- pi) / (4 pi n))}. Here the uniform intensity is replaced by the
+intensity the \eqn{n} incidents would have if they followed the
+baseline:
+\deqn{\lambda_i = \frac{n\, b(p_i)}{B}, \qquad b(p) = \sum_q
+  \frac{s_q}{2 \pi h^2} \exp\Big(-\frac{\|p - q\|^2}{2 h^2}\Big),}{lambda_i
+  = n b(p_i) / B, b(p) = sum_q s_q exp(-|p - q|^2 / (2 h^2)) / (2 pi
+  h^2),}
+the normal-kernel density of the baseline units \eqn{q} with sizes
+\eqn{s_q} (\code{bw}) and total \eqn{B}, and two incidents \eqn{i} and
+\eqn{j} are linked when
+\deqn{\|p_i - p_j\| < \frac{f}{\sqrt{(\lambda_i + \lambda_j) / 2}}}{|p_i
+  - p_j| < f / sqrt((lambda_i + lambda_j) / 2)}
+(always, when both intensities are 0: far from every baseline unit
+any pair counts as close). Taking the mean of
 the two intensities is this function's reading of "the threshold at the
 pair's baseline density" (the published description does not say how
 the two ends combine); a uniform baseline gives back \code{\link[=nnhclu]{nnhclu()}}'s

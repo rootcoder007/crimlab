@@ -24,7 +24,10 @@ A numeric vector: standard drinks.
 The number of standard drinks in \code{vol} millilitres of a beverage of
 \code{abv} per cent alcohol by volume: the grams of ethanol (the volume of
 ethanol times its density, 0.789 g per mL at 20 degrees Celsius) over
-the grams a country calls one drink. Countries differ by a factor of
+the grams a country calls one drink,
+\deqn{drinks = \frac{vol \times (abv / 100) \times 0.789}{g},}{drinks =
+  vol (abv / 100) 0.789 / g,}
+\eqn{g} the grams of the standard. Countries differ by a factor of
 two and more (Kalinowski and Humphreys 2016), so a count of drinks
 means nothing without the standard it was counted in.
 }

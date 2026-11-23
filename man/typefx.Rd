@@ -62,6 +62,16 @@ and is uniformly more powerful than Bonferroni), \code{"bonferroni"},
 Corrections that use the correlation of the estimates (Romano-Wolf) are
 not offered.
 
+With the \eqn{m} p-values sorted, \eqn{p_{(1)} \le \dots \le
+p_{(m)}}, the adjusted values are
+\deqn{\tilde p_{(i)}^{\mbox{Holm}} = \max_{j \le i} \min\{1, (m - j + 1)
+  p_{(j)}\}, \qquad \tilde p_{(i)}^{\mbox{BH}} = \min_{j \ge i}
+  \min\{1, m \, p_{(j)} / j\},}{p~_(i)(Holm) = max_j<=i min(1, (m - j
+  + 1) p_(j)), p~_(i)(BH) = min_j>=i min(1, m p_(j) / j),}
+and \eqn{\min(1, m p_i)}{min(1, m p_i)} for Bonferroni. Reject at level
+\eqn{\alpha}{alpha}
+the outcomes with \code{padj} below \eqn{\alpha}{alpha}.
+
 \code{plot()} draws the effect on each outcome with its interval,
 the adjusted p-value beside the outcome's name, and returns the rows
 drawn.
@@ -89,6 +99,12 @@ paper. \doi{10.2139/ssrn.6906621}
 
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 65-70.
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+discovery rate: a practical and powerful approach to multiple
+testing. \emph{Journal of the Royal Statistical Society: Series B
+(Methodological)}, 57(1), 289-300.
+\doi{10.1111/j.2517-6161.1995.tb02031.x}
 }
 \seealso{
 \code{\link[=hetfx]{hetfx()}}, \code{\link[=ppmlfe]{ppmlfe()}}

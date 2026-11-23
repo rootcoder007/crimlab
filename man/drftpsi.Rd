@@ -35,15 +35,21 @@ removed, and the interior quantiles become right-closed cut points with
 open ends. When the reference has fewer than three distinct quantiles,
 every distinct quantile is a cut point instead.
 
-The population stability index is \eqn{\sum_i (p_i - q_i)\log(p_i/q_i)}
+The population stability index is
+\deqn{PSI = \sum_i (p_i - q_i) \log\frac{p_i}{q_i}}{PSI = sum_i (p_i - q_i)
+  log(p_i / q_i)}
 over the reference shares \eqn{p_i} and the new shares \eqn{q_i}: the
 symmetrised Kullback-Leibler divergence. The conventional reading, from
 credit-risk monitoring where it originates, is below 0.1 stable, 0.1 to
 0.25 worth a look, above 0.25 a material shift; these bands are
 heuristics with no calibrated null distribution, and on a few hundred
 rows binning noise alone can exceed 0.25. The Jensen-Shannon divergence
-\eqn{\tfrac12 KL(p\|m) + \tfrac12 KL(q\|m)}, \eqn{m = (p+q)/2}, is
-bounded by \eqn{\log 2} nats, so it compares across columns with
+\deqn{JS = \frac{1}{2} KL(p, m) + \frac{1}{2} KL(q, m), \qquad m =
+  \frac{p + q}{2}, \quad KL(p, m) = \sum_i p_i \log\frac{p_i}{m_i},}{
+  JS = KL(p, m) / 2 + KL(q, m) / 2, m = (p + q) / 2, KL(p, m) = sum_i p_i
+  log(p_i / m_i),}
+(Lin 1991) is bounded by \eqn{\log 2}{log 2} nats, so it compares across
+columns with
 different numbers of bins, and is finite when a bin is empty on one
 side. Empty bins are floored at \code{eps} for the index only.
 }
@@ -58,12 +64,12 @@ drftpsi(ref, stats::rnorm(500, mean = 1), bins = 4, eps = 0.01)
 try(drftpsi(ref, ref, bins = 1))
 }
 \references{
-Wu D, Olson DL (2010). Enterprise risk management: coping
+Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping
 with model risk in a large bank. \emph{Journal of the Operational Research
-Society} 61(2), 179--190. \doi{10.1057/jors.2008.144}
+Society}, 61(2), 179-190. \doi{10.1057/jors.2008.144}
 
-Lin J (1991). Divergence measures based on the Shannon entropy. \emph{IEEE
-Transactions on Information Theory} 37(1), 145--151.
+Lin, J. (1991). Divergence measures based on the Shannon entropy.
+\emph{IEEE Transactions on Information Theory}, 37(1), 145-151.
 \doi{10.1109/18.61115}
 }
 \seealso{

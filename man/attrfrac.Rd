@@ -40,8 +40,10 @@ does.
 }
 \details{
 Levin's formula (Levin 1953; Rothman, Greenland and Lash 2008, chapter
-5): \deqn{PAF = p (RR - 1) / (1 + p (RR - 1)),} with \eqn{p} the
-proportion exposed. With everyone exposed it is \eqn{1 - 1/RR}. It
+5): \deqn{PAF = \frac{p (RR - 1)}{1 + p (RR - 1)},}{PAF = p (RR - 1) / (1
+  + p (RR - 1)),} with \eqn{p} the
+proportion exposed. With everyone exposed it is \eqn{1 - 1/RR}{1 -
+1/RR}. It
 assumes the relative risk is causal and unconfounded and that removing
 the exposure changes nothing else. A relative risk below 1 gives a
 negative fraction (the exposure protects).
@@ -62,10 +64,12 @@ attrfrac(0.8, 0.5) # protective
 try(attrfrac(1.5, 40))
 }
 \references{
-Rothman, K. J., Greenland, S. and Lash, T. L. (2008). Modern
-Epidemiology, 3rd ed., chapter 5. Levin, M. L. (1953). The occurrence of
-lung cancer in man. Acta Unio Internationalis Contra Cancrum 9,
-531-541.
+Levin, M. L. (1953). The occurrence of lung cancer in man. \emph{Acta
+Unio Internationalis Contra Cancrum}, 9, 531-541.
+
+Rothman, K. J., Greenland, S. and Lash, T. L. (2008). \emph{Modern
+Epidemiology}, 3rd ed. Philadelphia: Lippincott Williams and Wilkins.
+Chapter 5.
 }
 \seealso{
 \code{\link{crfpm25}} for a relative risk from a concentration,

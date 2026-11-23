@@ -36,7 +36,20 @@ coefficients act on the standardised ratio: Poisson by iteratively
 reweighted least squares; negative binomial, alternating Newton steps on
 the score of \code{theta} with reweighted fits of the coefficients; or
 zero-inflated Poisson (Lambert 1992) by EM, the zero part logistic on an
-intercept and the columns of \code{z}.
+intercept and the columns of \code{z}. With \eqn{e_i} the expected count of
+area \eqn{i} and \eqn{x_i} its covariates (an intercept first),
+\deqn{\log \mu_i = \log e_i + x_i^\top \beta,}{log mu_i = log e_i + x_i'
+  beta,}
+so that \eqn{e^{\beta_k}}{exp(beta_k)} multiplies the standardised
+ratio \eqn{\mu_i / e_i} per unit of covariate \eqn{k}. The negative
+binomial has variance \eqn{\mu_i + \mu_i^2 / \theta}{mu_i + mu_i^2 /
+theta}, as \code{MASS::glm.nb()} (whose estimates it reproduces); the
+zero-inflated Poisson has
+\eqn{P(Y_i = 0) = \pi_i + (1 - \pi_i) e^{-\mu_i}}{P(Y_i = 0) = pi_i + (1
+- pi_i) exp(-mu_i)} with \eqn{\mathrm{logit}\, \pi_i = z_i^\top
+\gamma}{logit pi_i = z_i' gamma} (\code{zcoef}). The coefficients describe
+areas, not the people in them: reading them as effects on individuals
+is the ecological fallacy.
 }
 \examples{
 # simulated counts and expected counts

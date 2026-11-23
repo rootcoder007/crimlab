@@ -74,6 +74,28 @@ are drawn from the package's generator and \code{p = (1 + k) / (1 + nperm)},
 2010). Values within \verb{1e-9 (|T| + max|y|)} of the observed \code{T} count
 as at least as extreme, so that arrangements equal to it in exact
 arithmetic are never lost to rounding.
+
+With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
+\eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
+means,
+\deqn{T_{\mathrm{diff}} = \bar y_1 - \bar y_0, \qquad
+  T_{\mathrm{strat}} = \sum_b \frac{m_b}{n} (\bar y_{1b} - \bar
+  y_{0b}),}{T_diff = ybar_1 - ybar_0,  T_strat = sum_b (m_b / n)
+  (ybar_1b - ybar_0b),}
+with \eqn{\bar y_1}, \eqn{\bar y_0} the means over all units. "At least
+as extreme" is \eqn{|T| \ge |T_{obs}|}{|T| >= |T_obs|} for
+\code{"two.sided"}, \eqn{T \ge T_{obs}}{T >= T_obs} for \code{"greater"} and
+\eqn{T \le T_{obs}}{T <= T_obs} for \code{"less"}. The test needs no model
+of the outcome: its only assumption is that treatment was assigned at
+random within blocks, with the numbers treated fixed. Without that
+design (an observational comparison), \code{p} is a description of how
+unusual the split is, not a randomisation test.
+
+Errors: \code{data} not a data frame; \code{y}, \code{d} or \code{block} not one column of
+it; \code{d} not 0 or 1, or without both treated and control units; with
+\code{"strat"}, a block without both; \code{stat} or \code{alt} not one of theirs;
+\code{exact} with more than 1000000 arrangements; \code{nperm} not a whole number
+from 1 to 10000000; \code{seed} out of range.
 }
 \examples{
 set.seed(4)
@@ -83,14 +105,18 @@ blkprm(d, "y", "t", "site", nperm = 999, seed = 1)
 blkprm(d[1:12, ], "y", "t", "site", stat = "strat", exact = TRUE)$p
 }
 \references{
-Rosenbaum, P. R. (2002). \emph{Observational Studies}, 2nd ed. Springer.
+Rosenbaum, P. R. (2002). \emph{Observational Studies}, 2nd ed. New York:
+Springer.
 \doi{10.1007/978-1-4757-3692-2}
 
 Good, P. I. (2005). \emph{Permutation, Parametric, and Bootstrap Tests of
-Hypotheses}, 3rd ed. Springer. \doi{10.1007/b138696}
+Hypotheses}, 3rd ed. New York: Springer. \doi{10.1007/b138696}
 
 Phipson, B. and Smyth, G. K. (2010). Permutation p-values should never
 be zero: calculating exact p-values when permutations are randomly
 drawn. \emph{Statistical Applications in Genetics and Molecular Biology},
 9(1), 39. \doi{10.2202/1544-6115.1585}
+}
+\seealso{
+\code{\link[=cemtch]{cemtch()}} to form matched blocks.
 }

@@ -21,7 +21,7 @@ numbers from 0 with a positive sum, named by stratum or in the order of
 the strata (a factor's levels, or the sorted labels).}
 
 \item{ref}{The reference group: a label or a position; the first group
-by default.}
+by default. Only with \code{grp}.}
 
 \item{per}{The rates and differences are given per \code{per} units of \code{n}
 (1e5 for rates per 100,000, 100 for percentages): one positive number.}
@@ -40,7 +40,34 @@ The rate each group would have with the stratum make-up (age bands,
 say) of a standard population: the sum over strata of the standard's
 weights times the group's stratum rates. The interval is Fay and Feuer's
 gamma interval; the ratio of two standardised rates has a log-normal
-interval and their difference a normal one.
+interval and their difference a normal one. Use it to compare groups
+whose make-up differs (an older population, say); the standardised rate
+is a summary for comparison, not a rate any group observed.
+}
+\details{
+With \eqn{w_s} the standard's weight of stratum \eqn{s} over the sum of
+the weights, and \eqn{x_{gs}} and \eqn{n_{gs}} the events and exposure
+of group \eqn{g} in it, the rate and its variance are
+\deqn{y_g = \sum_s \frac{w_s}{n_{gs}} x_{gs}, \qquad
+  v_g = \sum_s \left(\frac{w_s}{n_{gs}}\right)^2 x_{gs},}{y_g = sum_s
+  (w_s / n_gs) x_gs, v_g = sum_s (w_s / n_gs)^2 x_gs,}
+and, with \eqn{m_g = \max_s w_s / n_{gs}}{m_g = max_s w_s / n_gs} and
+\eqn{\chi^2_q(k)}{chisq(q; k)} the \eqn{q} quantile of a chi-squared
+distribution on \eqn{k} degrees of freedom, Fay and Feuer's interval is
+\deqn{\left[\frac{v_g}{2 y_g} \chi^2_{\alpha/2}\left(\frac{2 y_g^2}{v_g}
+  \right),\; \frac{v_g + m_g^2}{2 (y_g + m_g)} \chi^2_{1-\alpha/2}
+  \left(\frac{2 (y_g + m_g)^2}{v_g + m_g^2}\right)\right]}{[v_g / (2
+  y_g) chisq(alpha/2; 2 y_g^2 / v_g), (v_g + m_g^2) / (2 (y_g + m_g))
+  chisq(1 - alpha/2; 2 (y_g + m_g)^2 / (v_g + m_g^2))]}
+(lower limit 0 when \eqn{y_g = 0}). The ratio \eqn{y_g / y_0} has the
+interval \eqn{(y_g / y_0) \exp(\mp z \sqrt{v_g / y_g^2 + v_0 / y_0^2})}{
+(y_g / y_0) exp(-+ z sqrt(v_g / y_g^2 + v_0 / y_0^2))} and the
+difference the variance \eqn{v_g + v_0}. Rates, limits, \code{var} (times
+\code{per} squared) and differences are given per \code{per}.
+
+Errors: a group with two rows for one stratum, or none for a stratum of
+positive weight; \code{std} negative, all 0, or not matching the strata; and
+the errors of \code{\link[=grprr]{grprr()}} for the counts and exposures.
 }
 \examples{
 d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),
@@ -54,4 +81,7 @@ Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for directly
 standardized rates: a method based on the gamma distribution.
 \emph{Statistics in Medicine}, 16(7), 791-801.
 \doi{10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#}
+}
+\seealso{
+\code{\link[=grprr]{grprr()}}, \code{\link[=sirex]{sirex()}}.
 }

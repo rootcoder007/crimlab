@@ -47,6 +47,15 @@ are merged.
 
 Rows missing \code{id}, \code{ra} or \code{rb} are dropped. The work is one ordering
 of the rows, \verb{O(n log n)} for \code{n} rows, then one pass.
+
+The count describes how records move a person between regions; a
+high value can come from transfers made for the person's safety, from
+bed capacity, or from how regions were coded, so it is a measure of
+the records, not of the person's conduct.
+
+Errors: \code{id} not one label per record, \code{ra} and \code{rb} of different
+lengths, no record with \code{id}, \code{ra} and \code{rb} all present, an unknown
+\code{ord}.
 }
 \examples{
 ra <- c("East", "East", "West", "North", "North")

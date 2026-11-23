@@ -7,9 +7,9 @@
 dmlx(
   y,
   d,
-  x,
+  x = NULL,
   model = "plr",
-  fold,
+  fold = NULL,
   z = NULL,
   s = NULL,
   t = NULL,
@@ -30,7 +30,8 @@ dmlx(
   stk = c("glm", "lasso", "forest"),
   nstk = 5,
   disc = FALSE,
-  seed = 1
+  seed = 1,
+  arm = FALSE
 )
 }
 \arguments{
@@ -39,14 +40,17 @@ change between the periods; for \code{"ssm"}, \code{NA} allowed where \code{s} i
 
 \item{d}{The treatment: numbers (\code{"plr"}, \code{"pliv"}) or 0 and 1.}
 
-\item{x}{The covariates: a numeric matrix, one row per observation.}
+\item{x}{The covariates: a numeric matrix, one row per observation;
+may be \code{NULL} when \code{pred} is given (no learner then reads it).}
 
 \item{model}{One of \code{"plr"}, \code{"pliv"}, \code{"irm"}, \code{"iivm"}, \code{"aipw"},
 \code{"tmle"}, \code{"did"}, \code{"didcs"}, \code{"ssm"}.}
 
 \item{fold}{The fold of each row, whole numbers from 1 to the number of
 folds (at least 2), each used; or a matrix of them, one column per
-repetition of the cross-fitting.}
+repetition of the cross-fitting. With \code{pred} given, \code{NULL} puts every
+row in one fold: for \code{"atte"} the treated share is then that of the
+whole sample.}
 
 \item{z}{The instrument (\code{"pliv"}; 0 and 1 for \code{"iivm"}), else \code{NULL}.}
 
@@ -126,13 +130,18 @@ weights summing to 1.}
 
 \item{seed}{The seed of the inner folds and of the forests: one number,
 at least 0.}
+
+\item{arm}{\code{TRUE} to add the mean outcome under each arm, with its
+standard error (models \code{"irm"}, \code{"aipw"} and \code{"tmle"}, one column of
+\code{fold}); see Details.}
 }
 \value{
 A list: \code{coef} and \code{se}, the estimate and its standard error;
 \code{reps}, a data frame with each repetition's \code{coef} and \code{se}; \code{psia}
 and \code{psib}, the score elements (one column per repetition; the
 estimate solves \code{mean(psia * coef + psib) = 0}); \code{pred}, the
-out-of-fold predictions, an array named by nuisance.
+out-of-fold predictions, an array named by nuisance; with \code{arm = TRUE}, \code{arm}, a data frame with rows \code{mu1} and \code{mu0} (\code{term}, \code{est},
+\code{se}).
 }
 \description{
 Estimates a causal parameter from orthogonal scores whose nuisance
@@ -166,7 +175,7 @@ of 'DoubleML' for 'Python' (Sant'Anna and Zhao 2020; Chang 2020);
 group and period, and \code{m});
 \item \code{"ssm"}, the average effect when the outcome is observed only where
 \code{s} is 1, missing at random given \code{d} and \code{x} (Bia, Huber and Laffers
-2023; nuisances \code{pi = P(s = 1 | d, x)}, \code{m}, \code{g0}, \code{g1});
+2024; nuisances \code{pi = P(s = 1 | d, x)}, \code{m}, \code{g0}, \code{g1});
 \item \code{"aipw"} and \code{"tmle"}, the average effect of a 0/1 treatment from the
 nuisances of \code{"irm"}: augmented inverse probability weighting, with the
 standard error of the 'AIPW' package (the standard deviation of the
@@ -178,12 +187,71 @@ The partialling-out score is Neyman-orthogonal, the AIPW term is unbiased
 when either nuisance is right, and the estimate is the root of the
 empirical score: see \code{proof("dmlx")}.
 
-The estimate solves the mean of the score over all folds (DoubleML's
-\code{"dml2"}); its variance is \code{mean(psi^2) / mean(psi_a)^2 / n}, or, with
+Every score is linear in the parameter, \eqn{\psi_i(\theta) =
+\psi^a_i \theta + \psi^b_i}{psi_i(theta) = psia_i theta + psib_i}, with
+the nuisances at their out-of-fold predictions. For \code{"plr"} with
+\code{"po"}, \eqn{\psi^a_i = -(d_i - \hat m_i)^2}{psia_i = -(d_i - m_i)^2}
+and \eqn{\psi^b_i = (y_i - \hat l_i)(d_i - \hat m_i)}{psib_i = (y_i -
+l_i)(d_i - m_i)}; for \code{"irm"} with \code{"ate"}, \eqn{\psi^a_i =
+-1}{psia_i = -1} and
+\deqn{\psi^b_i = \hat g_1(x_i) - \hat g_0(x_i) + \frac{d_i (y_i - \hat
+  g_1(x_i))}{\hat m(x_i)} - \frac{(1 - d_i)(y_i - \hat g_0(x_i))}{1 -
+  \hat m(x_i)}.}{psib_i = g1(x_i) - g0(x_i) + d_i (y_i - g1(x_i)) /
+  m(x_i) - (1 - d_i)(y_i - g0(x_i)) / (1 - m(x_i)).}
+The estimate is \eqn{\hat\theta = -\sum_i \psi^b_i / \sum_i
+\psi^a_i}{theta = -sum(psib) / sum(psia)} over all folds (DoubleML's
+\code{"dml2"}), and its variance
+\eqn{n^{-1} \overline{\psi^2} / \overline{\psi^a}^2}{mean(psi^2) /
+mean(psia)^2 / n}, or, with
 clusters (one-way, models \code{"plr"} and \code{"pliv"}), the cluster-robust form
 of Chiang et al. (2022). With several repetitions of the folds (columns
 of \code{fold}), the estimate is the median over repetitions and the
-variance the median of \code{var + (theta_r - theta)^2}.
+variance the median of \eqn{\hat\sigma_r^2 + (\hat\theta_r -
+\hat\theta)^2}{var_r + (theta_r - theta)^2}.
+
+The estimate is causal only under the model's own assumptions (no
+unmeasured confounding given \code{x} for \code{"plr"} and \code{"irm"}, a valid
+instrument for \code{"pliv"} and \code{"iivm"}, parallel trends for \code{"did"});
+flexible learners do not remove the need for them. Results depend on
+the folds: report several repetitions.
+
+Errors: \code{x} with fewer than four rows or no column; \code{y} not one number
+per row (finite where \code{s} is 1 for \code{"ssm"}); \code{d}, \code{z}, \code{s} or \code{t} not
+of the form the model needs; \code{model}, \code{score}, \code{lrn} or \code{lrnd} not one
+of theirs, or a \code{score} the model does not take; \code{fold} not one row per
+row, not finite, not numbering the same folds in every column; \code{clu}
+with a model other than \code{"plr"} and \code{"pliv"}, or folds not constant
+within clusters; \code{nlam}, \code{nfin}, \code{nstk} or \code{trim} out of range; \code{pred}
+of the wrong shape or not finite; a learner that fails on a training
+set.
+
+With \code{arm = TRUE} the effect is split into the mean outcome under
+treatment and under control, whose difference is \code{coef}. For the
+average effect (\code{"irm"} with \code{"ate"}, \code{"aipw"}), with \eqn{g_0},
+\eqn{g_1} the outcome regressions and \eqn{m} the propensity,
+\deqn{\psi_{1i} = g_{1i} + d_i (y_i - g_{1i}) / m_i, \quad
+  \psi_{0i} = g_{0i} + (1 - d_i) (y_i - g_{0i}) / (1 - m_i),}
+each mean the mean of its \eqn{\psi}; for the effect on the treated
+(\code{"atte"}), with \eqn{q} the treated share of the row's fold,
+\deqn{\mu_1 = \frac{\sum_i d_i y_i / q_i}{\sum_i d_i / q_i}, \quad
+  \mu_0 = \frac{\sum_i \{d_i g_{0i} + m_i (1 - d_i) (y_i - g_{0i}) /
+  (1 - m_i)\} / q_i}{\sum_i d_i / q_i},}
+the mean among the treated and the mean they would have had untreated.
+Each standard error is the effect's rule applied to the arm's score
+(the standard deviation over \eqn{\sqrt n} for \code{"aipw"}, as \code{\link[=aipwx]{aipwx()}}
+and the 'AIPW' package). For \code{"tmle"} the means are the plug-in means
+of the fluctuated outcome predictions, each with the standard deviation
+of its arm's influence function.
+
+Nuisances learned elsewhere (or on the whole sample, as \code{\link[=aipwx]{aipwx()}} fits
+them) go in \code{pred}; \code{fold = NULL} and \code{x = NULL} then give the closed
+form on all rows. The cross-fitted estimate needs the folds: without
+them, predictions fitted on the same rows they are evaluated on can
+bias the estimate when the learners are flexible.
+
+Errors, beyond each argument's own: \code{fold} or \code{x} \code{NULL} without
+\code{pred}; \code{arm = TRUE} for another model or with several columns of
+\code{fold}; an arm mean that is not finite.
 }
 \examples{
 set.seed(1)
@@ -194,6 +262,12 @@ y <- 0.5 * d + x[, 1] - x[, 2] + rnorm(n)
 fold <- sample(rep(1:5, length.out = n))
 r <- dmlx(y, d, x, "plr", fold, lrn = "glm", lrnd = "glm")
 c(r$coef, r$se)
+# the arm means from given nuisances, all rows one fold
+dt <- rbinom(n, 1, plogis(x[, 1]))
+yt <- dt + x[, 1] + rnorm(n)
+pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
+dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)$arm
+try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
 }
 \references{
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
@@ -214,7 +288,7 @@ Chang, N.-C. (2020). Double/debiased machine learning for
 difference-in-differences models. \emph{The Econometrics Journal}, 23(2),
 177-191. \doi{10.1093/ectj/utaa001}
 
-Bia, M., Huber, M. and Laffers, L. (2023). Double machine learning for
+Bia, M., Huber, M. and Laffers, L. (2024). Double machine learning for
 sample selection models. \emph{Journal of Business and Economic
 Statistics}, 42(3), 958-969. \doi{10.1080/07350015.2023.2271071}
 

@@ -23,12 +23,17 @@ between 0 and 1.}
 A list: \code{scale}, \code{ginv} and \code{cov}.
 }
 \description{
-The scaled structure of the BYM2 model of Riebler et al. (2016): the
-generalised inverse \code{G} of the Laplacian \code{Q} of the neighbour weights
-(from its eigenvalues above \code{tol} times the largest), the scaling
-factor \code{s}, the geometric mean of the diagonal of \code{G}, so that the
+The scaled structure of the BYM2 model of Riebler et al. (2016), the
+reparametrised model of Besag, York and Mollie (1991): the generalised
+inverse \eqn{G} of the Laplacian \eqn{Q = D - W} of the neighbour
+weights (from its eigenvalues above \code{tol} times the largest), the
+scaling factor
+\eqn{s = \exp\left(\frac1n \sum_i \log G_{ii}\right)}{s = exp(mean(log
+diag(G)))}, the geometric mean of the diagonal of \eqn{G}, so that the
 structured effect has a generalised variance of 1, and the covariance
-of the area effects \verb{((1 - phi) I + phi G / s) / tau}. The graph must be
+of the area effects
+\deqn{\frac{1}{\tau}\left((1 - \phi) I + \phi \frac{G}{s}\right).}{((1 -
+  phi) I + phi G / s) / tau.} The graph must be
 connected and every area must have a neighbour.
 }
 \examples{
@@ -40,6 +45,10 @@ Riebler, A., Sorbye, S. H., Simpson, D. and Rue, H. (2016).
 An intuitive Bayesian spatial model for disease mapping that accounts
 for scaling. \emph{Statistical Methods in Medical Research}, 25(4),
 1145-1165. \doi{10.1177/0962280216660421}
+
+Besag, J., York, J. and Mollie, A. (1991). Bayesian image restoration,
+with two applications in spatial statistics. \emph{Annals of the Institute
+of Statistical Mathematics}, 43(1), 1-20. \doi{10.1007/BF00116466}
 }
 \seealso{
 Other spatial epidemiology:

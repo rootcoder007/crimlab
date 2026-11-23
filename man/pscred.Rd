@@ -28,8 +28,13 @@ at most one and a half days (s. 719(3.1)). With the sentence imposed,
 the time left to serve after the credit is given too.
 }
 \details{
-The credit is \code{days * ratio}, in days, unrounded: courts state the
-credit they grant (s. 719(3.3)) and round it in their own way. A ratio
+With \eqn{d} the days held, \eqn{\rho}{ratio} the credit per day and
+\eqn{S} the sentence in days, \deqn{\mathrm{credit} = \rho\, d, \quad
+\mathrm{remain} = \max(S - \rho\, d, 0), \quad 0 \le \rho \le
+1.5,}{credit = ratio d, remain = max(S - ratio d, 0), 0 <= ratio <=
+1.5,} in days, unrounded: courts give reasons for the credit
+(s. 719(3.2)), state it in the record (s. 719(3.3)) and round it in
+their own way. A ratio
 of 1.5 is the enhanced credit that R v. Summers (2014) holds is
 generally available to an offender denied bail, because time held
 before sentence earns no remission and no parole eligibility; a ratio
@@ -37,13 +42,23 @@ below 1 is a court's choice to give less than the maximum. Any further
 mitigation for harsh conditions of custody is a matter of the sentence,
 not of this arithmetic. The time left is the sentence less the credit,
 and nothing when the credit is the larger.
+
+The function does the arithmetic of the statute for a ratio the user
+supplies; whether enhanced credit is justified in a case is for the
+court, and the result is not legal advice. It does not model remission,
+parole or statutory release on the time left.
+
+Errors: \code{days} or \code{sentence} below 0 or not finite, \code{ratio} outside 0
+to 1.5, \code{ratio} or \code{sentence} neither one value nor one per value of
+\code{days}.
 }
 \examples{
 pscred(c(10, 30, 45))
 pscred(c(10, 30, 45), ratio = c(1, 1.5, 1.5), sentence = 60)
 }
 \references{
-Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1) and (3.3).
+Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1), (3.2) and
+(3.3).
 
 R. v. Summers, 2014 SCC 26, [2014] 1 S.C.R. 575.
 }

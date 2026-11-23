@@ -27,7 +27,16 @@ Block 2011): \code{P(Jtc)}, the surface; \code{P(O)}, the origins of all solved
 offences; \code{P(O|Jtc)}, the origins of offences in the zones where the
 series happened; their product, Bayes' numerator with the surface as
 prior; and the risk, the product over \code{P(O)}, renormalised. Each block
-sums to 1. The matrix describes past solved offences and inherits their
+sums to 1: with \eqn{o} an origin zone, \eqn{N_{oj}}{N_oj} the solved
+offences from \eqn{o} to destination \eqn{j} and \eqn{D} the zones of
+the series (a zone named twice counts twice),
+\deqn{P(O)_o \propto \sum_j N_{oj}, \quad P(O \mid J)_o \propto \sum_{j
+  \in D} N_{oj}, \quad \mathrm{prod}_o \propto P(J)_o\, P(O \mid J)_o,
+  \quad \mathrm{risk}_o \propto \frac{\mathrm{prod}_o}{P(O)_o},}{P(O)_o
+  ~ sum_j N_oj, P(O|J)_o ~ sum_(j in D) N_oj, prod_o ~ P(J)_o P(O|J)_o,
+  risk_o ~ prod_o / P(O)_o,}
+with risk 0 where no solved offender lived. The matrix describes past
+solved offences and inherits their
 selection.
 }
 \examples{

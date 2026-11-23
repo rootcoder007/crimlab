@@ -48,6 +48,19 @@ is positive (1 for the judge whose decision is more often 1); with a
 negative one the complier share is negative and \code{ceff} is \code{NA}.
 }
 \details{
+In symbols, with \eqn{\bar y_z} and \eqn{\bar d_z} the (weighted) mean
+outcome and decision of the cases of judge \eqn{z},
+\deqn{\mathrm{fs} = \bar d_1 - \bar d_0, \quad \mathrm{itt} = \bar
+y_1 - \bar y_0, \quad \mathrm{wald} = \frac{\mathrm{itt}}{\mathrm{fs}},
+\quad \mathrm{ceff}(s, e) = \frac{\mathrm{wald} \cdot \mathrm{fs} + s
+e}{\mathrm{fs} + s},}{fs = d1 - d0, itt = y1 - y0, wald = itt / fs,
+ceff(s, e) = (wald fs + s e) / (fs + s),}
+with complier share \eqn{\mathrm{fs} + s}{fs + s}; without defiers the
+always-takers are \eqn{\bar d_0}{d0} and the never-takers \eqn{1 -
+\bar d_1}{1 - d1}. The ratio is causal only if assignment to judges is
+as good as random and the judge affects the outcome only through the
+decision (exclusion); neither is tested here.
+
 Given the decisions and outcomes of a whole population under both
 judges (\code{z = NULL}, \code{d} and \code{y} two columns each), the exact
 decomposition: the shares and mean effects of compliers, defiers,
@@ -70,4 +83,7 @@ estimation of local average treatment effects. \emph{Econometrica}, 62(2),
 de Chaisemartin, C. (2017). Tolerating defiance? Local average
 treatment effects without monotonicity. \emph{Quantitative Economics},
 8(2), 367-396. \doi{10.3982/QE601}
+}
+\seealso{
+\code{\link[=jmono]{jmono()}} to check monotonicity across judges.
 }

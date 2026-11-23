@@ -48,6 +48,26 @@ the same size, and Nigrini's mean absolute deviation. A departure from
 Benford's law is a reason to look, not a finding of fabrication: many
 honest data sets (bounded amounts, assigned numbers) do not follow it.
 }
+\details{
+With \eqn{nd} digits the prefixes run over \eqn{d = 10^{nd-1}, \ldots,
+10^{nd} - 1}{d = 10^(nd-1), ..., 10^nd - 1} (\eqn{k = 9 \cdot
+10^{nd-1}}{k = 9 10^(nd-1)} cells), \eqn{P(d) = \log_{10}(1 + 1/d)}{P(d)
+= log10(1 + 1/d)}, \eqn{O_d} the observed counts of the \eqn{m} digits
+used and \eqn{E_d = m P(d)}:
+\deqn{X^2 = \sum_d \frac{(O_d - E_d)^2}{E_d}, \quad
+  p = P(\chi^2_{k-1} \ge X^2), \quad
+  MAD = \frac{1}{k} \sum_d |O_d / m - P(d)|.}{X2 = sum_d (O_d - E_d)^2 /
+  E_d, p = P(chisq_(k-1) >= X2), MAD = sum_d |O_d / m - P(d)| / k.}
+The Monte Carlo p-value draws \code{nsim} samples of \eqn{m} Benford prefixes,
+\eqn{\lfloor 10^{nd - 1 + u} \rfloor}{floor(10^(nd - 1 + u))} with
+\eqn{u} uniform, and is \eqn{(1 + \#\{X^{2*} \ge X^2\}) / (nsim +
+1)}{(1 + #(X2* >= X2)) / (nsim + 1)} (North, Curtis and Sham 2002).
+Nigrini (2012) gives conformity ranges for the MAD of the first digit
+and of the first two digits.
+
+Errors: \code{nd} or \code{dp} out of range, an unknown \code{sgn}, \code{dig} values that
+are not \code{nd}-digit numbers (or 0), \code{nsim} not a whole number from 0.
+}
 \examples{
 set.seed(1)
 x <- exp(runif(500, 0, 10))
@@ -61,4 +81,9 @@ Benford, F. (1938). The law of anomalous numbers.
 Nigrini, M. J. (2012). \emph{Benford's Law: Applications for Forensic
 Accounting, Auditing, and Fraud Detection}. Wiley.
 \doi{10.1002/9781119203094}
+
+North, B. V., Curtis, D. and Sham, P. C. (2002). A note on the
+calculation of empirical p values from Monte Carlo procedures. \emph{The
+American Journal of Human Genetics}, 71(2), 439-441.
+\doi{10.1086/341527}
 }

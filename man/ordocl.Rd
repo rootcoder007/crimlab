@@ -39,7 +39,7 @@ ordocl(Y, ndim = 1, maxit = 20)$correct
 Hare, C., Liu, T.-P. and Lupton, R. N. (2018). What
 Ordered Optimal Classification reveals about ideological structure,
 cleavages, and polarization in the American mass public. \emph{Public
-Choice}, 176(1), 57-78.
+Choice}, 176(1-2), 57-78. \doi{10.1007/s11127-018-0540-6}
 }
 \seealso{
 Other scaling:

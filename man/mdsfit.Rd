@@ -16,7 +16,10 @@ when every eigenvalue is 0).
 \description{
 Mardia's criterion: the share of each dimension, its eigenvalue (0 when
 negative) over the sum of the absolute values of all eigenvalues, and
-the cumulative shares.
+the cumulative shares:
+\deqn{f_k = \frac{\max(\lambda_k, 0)}{\sum_l |\lambda_l|}, \quad
+  c_k = \sum_{l \le k} f_l.}{f_k = max(lambda_k, 0) / sum_l
+  |lambda_l|, c_k = sum_(l <= k) f_l.}
 }
 \examples{
 mdsfit(c(4, 2, 1, 0.5))
@@ -24,7 +27,7 @@ mdsfit(c(4, 2, 1, 0.5))
 \references{
 Mardia, K. V. (1978). Some properties of classical
 multi-dimensional scaling. \emph{Communications in Statistics - Theory and
-Methods}, 7(13), 1233-1241.
+Methods}, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
 }
 \seealso{
 Other scaling:

@@ -33,15 +33,38 @@ noncentral F distribution; or, given the power wanted, the smallest
 whole \code{n} per group that reaches it.
 }
 \details{
-The statistic has \code{df1 = k - 1} and \code{df2 = k (n - 1)} degrees of
-freedom and noncentrality \verb{ncp = k n f^2} (Cohen 1988, ch. 8); the
-power is the chance that it passes \code{fcrit}, the upper \code{alpha} quantile
+The statistic has \eqn{\nu_1 = k - 1}{df1 = k - 1} and \eqn{\nu_2 = k
+(n - 1)}{df2 = k (n - 1)} degrees of freedom and noncentrality
+\eqn{\lambda = k n f^2}{ncp = k n f^2} (Cohen 1988, ch. 8), with
+\eqn{f = \sigma_m / \sigma}{f = sigma_m / sigma}, \eqn{\sigma_m}{sigma_m}
+the standard deviation of the group means about their mean (divisor
+\eqn{k}) and \eqn{\sigma}{sigma} the common standard deviation. The
+power is the chance that it passes \code{fcrit} \eqn{c = F_{1 - \alpha;
+\nu_1, \nu_2}}{c = qf(1 - alpha, df1, df2)}, the upper \code{alpha} quantile
 of the central F. The noncentral upper tail is the Poisson mixture of
-beta upper tails (Johnson, Kotz and Balakrishnan 1995, ch. 30). With
+beta upper tails (Johnson, Kotz and Balakrishnan 1995, ch. 30),
+\deqn{\mathrm{power} = \sum_{j=0}^\infty \frac{e^{-\lambda/2}
+(\lambda/2)^j}{j!} \Big[1 - I_x\Big(\frac{\nu_1}{2} + j,
+\frac{\nu_2}{2}\Big)\Big], \quad x = \frac{\nu_1 c}{\nu_1 c +
+\nu_2},}{power = sum_j exp(-ncp/2) (ncp/2)^j / j! (1 - I_x(df1/2 + j,
+df2/2)), x = df1 c / (df1 c + df2),} with \eqn{I_x} the regularised
+incomplete beta function; it equals \verb{pf(fcrit, df1, df2, ncp,}
+\verb{lower.tail = FALSE)}. With
 \code{power}, \code{n} is searched over the whole numbers from 2 to 10000000;
 where no such \code{n} reaches it (\code{f = 0}, or too small an effect) the row
 is \code{NA} from \code{df2} on. Cohen's conventions are 0.1, 0.25 and 0.4 for a
 small, medium and large effect.
+
+The calculation assumes equal group sizes, normal outcomes with a
+common variance and independent observations; clustered data (cases
+within officers or courts) need a design effect first. Cohen's labels
+are conventions, not a judgement of what effect matters in a given
+field.
+
+Errors: \code{k} not a whole number from 2 to 1000000, \code{n} not above 1 or
+above 10000000, \code{f} below 0, \code{alpha} not strictly between 0 and 1,
+\code{power} not above \code{alpha} and below 1, both or neither of \code{n} and
+\code{power}.
 }
 \examples{
 pwranv(3, n = c(20, 40, 60), f = 0.25)
@@ -49,8 +72,9 @@ pwranv(4, f = c(0.1, 0.25, 0.4), power = 0.8)
 }
 \references{
 Cohen, J. (1988). \emph{Statistical Power Analysis for the Behavioral
-Sciences}, 2nd ed. Lawrence Erlbaum. \doi{10.4324/9780203771587}
+Sciences}, 2nd ed. Lawrence Erlbaum, Hillsdale, NJ. Reissued by
+Routledge (2013). \doi{10.4324/9780203771587}
 
 Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). \emph{Continuous
-Univariate Distributions}, vol. 2, 2nd ed. Wiley.
+Univariate Distributions}, vol. 2, 2nd ed. Wiley, New York.
 }

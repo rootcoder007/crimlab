@@ -39,6 +39,15 @@ the effect of one sentence against the other lies in an interval of
 width exactly 1 that always contains 0: observational data alone cannot
 even sign it. See \code{proof("sntbnd")}.
 }
+\details{
+With \eqn{P(z = k)} the weighted share given sentence \eqn{k} and
+\eqn{p_k} the observed rate among them, the outcome rate under
+sentence \eqn{k} for everyone lies in
+\deqn{[p_k P(z = k),\ p_k P(z = k) + 1 - P(z = k)]}{[p_k P(z = k), p_k
+  P(z = k) + 1 - P(z = k)]}
+(Manski and Nagin 1998), and the effect, treatment minus comparison,
+in the difference of the two intervals, of width 1.
+}
 \examples{
 set.seed(1)
 z <- sample(c("community", "custody"), 500, TRUE, c(0.6, 0.4))

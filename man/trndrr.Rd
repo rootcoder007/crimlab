@@ -37,26 +37,53 @@ fitted counts; \code{n}, \code{alt} and \code{level}.
 \description{
 Measures the trend in a short series of counts (admissions, incidents
 or placements per year) three ways. The Poisson log-linear model
-\eqn{\log \mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t} gives the rate
-ratio per unit of \code{x}, \code{exp(b1)} (0.85: a fall of 15\% a period), with
-the exposure \code{expo} as offset so that the trend is in the rate; when the
-Pearson dispersion (over \code{n - 2}) is above 1.5 the interval and p-value
-are the quasi-Poisson ones (standard error times the square root of the
-dispersion, the t distribution on \code{n - 2} degrees of freedom). The fit
-takes the steps of \code{\link[stats:glm]{stats::glm()}}. Mann-Kendall's rank test and the
-Theil-Sen slope (the median of the pairwise slopes, with Sen's
-distribution-free interval) make no distributional assumption; the
-p-value is exact over every ordering of the observed values up to 8
-periods (ties kept) and normal with the tie and continuity corrections
-beyond. Negating the series negates S, so rises and falls are treated
-alike (\code{proof("trndrr")}). \code{yoy} holds the change on the period before,
-and with \code{seas} the
-totals by season are tested for equality (chi-square). Given the counts
-of one cycle with each season once (incidents by month of the year, by
-day of the week or by hour of the day), that test is the one that the
-counts are spread evenly over the cycle, as \code{chisq.test(y)}.
+\deqn{\log \mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t}{log mu_t = b0 +
+  b1 (x_t - xbar) + log e_t}
+gives the rate ratio per unit of \code{x}, \eqn{\exp(b_1)}{exp(b1)} (0.85: a
+fall of 15\% a period), with the exposure \eqn{e_t} (\code{expo}) as offset
+so that the trend is in the rate. With the Pearson dispersion
+\eqn{\hat\phi = \sum_t (y_t - \hat\mu_t)^2 / \hat\mu_t / (n - 2)}{phi =
+sum (y_t - mu_t)^2 / mu_t / (n - 2)}, the interval is \eqn{\exp(b_1 \pm
+q\, \mathrm{se})}{exp(b1 +/- q se)} with \eqn{q} the normal quantile of
+the \code{level} and a normal p-value; when \eqn{\hat\phi > 1.5}{phi > 1.5}
+they are the quasi-Poisson ones (\eqn{\mathrm{se}}{se} times
+\eqn{\sqrt{\hat\phi}}{sqrt(phi)}, \eqn{q} and the p-value from Student's
+\eqn{t} on \eqn{n - 2}). The fit takes the steps of \code{\link[stats:glm]{stats::glm()}}.
 }
 \details{
+Mann-Kendall's rank test and the Theil-Sen slope make no
+distributional assumption. With \eqn{y_1, \dots, y_n}{y_1, ..., y_n} in
+period order, \eqn{g_u} the size of the \eqn{u}-th group of tied values
+and \eqn{m = n(n - 1)/2}{m = n (n - 1) / 2} pairs,
+\deqn{S = \sum_{i < j} \mathrm{sign}(y_j - y_i), \quad \mathrm{Var}(S) =
+  \frac{n(n - 1)(2n + 5) - \sum_u g_u (g_u - 1)(2 g_u + 5)}{18}, \quad
+  \tau = \frac{S}{m}.}{S = sum_(i < j) sign(y_j - y_i), Var(S) = (n (n -
+  1)(2n + 5) - sum_u g_u (g_u - 1)(2 g_u + 5)) / 18, tau = S / m.}
+The p-value is exact over every ordering of the observed values up to 8
+periods (ties kept) and otherwise normal with the continuity
+correction, \eqn{Z = (S - \mathrm{sign}(S)) / \sqrt{\mathrm{Var}(S)}}{Z =
+(S - sign(S)) / sqrt(Var(S))}. The Theil-Sen slope is the median of
+the \eqn{m} pairwise slopes \eqn{(y_j - y_i) / (x_j - x_i)}, the
+intercept the median of \eqn{y_t - \hat b x_t}{y_t - b x_t}, and Sen's
+(1968) interval runs from the \eqn{M_1}-th to the \eqn{M_2}-th ordered
+slope, \eqn{M_1 = \lfloor (m - C)/2 \rfloor}{M1 = floor((m - C) / 2)},
+\eqn{M_2 = \lceil (m + C)/2 \rceil + 1}{M2 = ceiling((m + C) / 2) + 1},
+\eqn{C = q \sqrt{\mathrm{Var}(S)}}{C = q sqrt(Var(S))}. Negating the
+series negates \eqn{S}, so rises and falls are treated alike
+(\code{proof("trndrr")}). The tests assume independent periods; a series
+with autocorrelation gives p-values that are too small (Hamed and Rao
+1998).
+
+\code{yoy} holds the change on the period before. With \code{seas} the totals
+\eqn{N_g} of the \eqn{G} seasons are tested for equality, \eqn{X^2 =
+\sum_g (N_g - \bar N)^2 / \bar N}{X2 = sum_g (N_g - Nbar)^2 / Nbar} on
+\eqn{G - 1} degrees of freedom, \eqn{\bar N}{Nbar} the mean total; so
+give every season the same number of periods (and no exposure enters
+this test). Given the counts of one cycle with each season once
+(incidents by month of the year, by day of the week or by hour of the
+day), that test is the one that the counts are spread evenly over the
+cycle, as \code{chisq.test(y)}.
+
 When every count falls in the first or the last period the likelihood
 rises without bound: the rate ratio is 0 or \code{Inf}, with \code{NA} for the
 rest of its row, and a warning. Sen's interval needs enough periods:

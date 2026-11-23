@@ -42,6 +42,17 @@ stay visible over them, and filled half-transparent. The radii, the
 drawing order and the box (widened by \code{rmax} on every side so the
 circles fit) are computed by the compiled kernel; R only draws.
 }
+\details{
+In symbols, the radius of point \eqn{i} is
+\deqn{r_i = r_{\max} \sqrt{v_i / \max_j v_j},}{r_i = rmax sqrt(v_i /
+max_j v_j),}
+with \eqn{r_{\max}}{rmax} the argument \code{rmax} and the maximum over the
+values that are not missing, so the area \eqn{\pi r_i^2}{pi r_i^2} is
+proportional to \eqn{v_i}. When every value is 0, every radius is 0.
+Readers tend to judge circle areas as smaller than they are, so large
+differences look smaller on the map than in the numbers; print the
+values alongside when they matter.
+}
 \examples{
 x <- c(0, 4, 1, 3, 2)
 y <- c(0, 1, 3, 4, 2)

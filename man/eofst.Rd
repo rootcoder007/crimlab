@@ -38,17 +38,33 @@ rises, is a hot spot that grows; a second pattern of opposite signs is
 a shift of crime from one set of places to another.
 }
 \details{
-Each column is centred on its mean over the periods and the
-centred matrix \code{A} is decomposed as \verb{A = U D V'} (Lorenz 1956;
-Hannachi, Jolliffe and Stephenson 2007). The EOFs are the columns of
-\code{V}, the series the columns of \verb{A V = U D}, and \code{explained} is
-\code{d^2 / sum(d^2)}; \code{sdev} is \code{d / sqrt(n - 1)}, the standard deviation
-of each series, as \code{\link[stats:prcomp]{stats::prcomp()}} gives it. An EOF is defined up to
+Each column is centred on its mean over the periods, and the
+centred \eqn{n \times p}{n x p} matrix \eqn{A} (\eqn{n} periods,
+\eqn{p} places) is decomposed as
+\deqn{A = U D V^\top}{A = U D V'}
+(Lorenz 1956; Hannachi, Jolliffe and Stephenson 2007), with \eqn{D}
+the diagonal of singular values \eqn{d_1 \ge d_2 \ge \dots}{d_1 >=
+  d_2 >= ...}. The EOFs are the columns of \eqn{V}, the series the
+columns of \eqn{A V = U D}, and \code{explained} is \eqn{d_j^2 / \sum_{t,
+  s} A_{ts}^2}{d_j^2 / sum(A^2)}, the share of the total sum of squares;
+\code{sdev} is \eqn{d_j / \sqrt{n - 1}}{d_j / sqrt(n - 1)}, the standard
+deviation of each series, as \code{\link[stats:prcomp]{stats::prcomp()}} gives it. An EOF is
+defined up to
 its sign: each is signed so that its largest loading in absolute
 value is positive. The compiled kernel finds \code{V} and \code{d} from the
 eigendecomposition (cyclic Jacobi) of the smaller of \verb{A'A} and \verb{A A'};
 components with \code{d^2} below \code{1e-10} of the largest are dropped, so a
 matrix of \code{n} periods has at most \code{n - 1} components.
+
+EOFs describe how the variation is arranged; they are not separate
+causes, and a pattern can mix two processes that share a time course.
+Places with large counts dominate the decomposition of counts: use
+rates, or standardise the columns first, to give places equal
+weight.
+
+Errors: \code{z} not a numeric matrix or data frame of numbers, with a
+missing or infinite value, or with fewer than two rows; \code{k} not \code{NULL}
+or one whole number from 1.
 }
 \examples{
 set.seed(3)
@@ -68,4 +84,7 @@ Hannachi, A., Jolliffe, I. T. and Stephenson, D. B. (2007). Empirical
 orthogonal functions and related techniques in atmospheric science: a
 review. \emph{International Journal of Climatology}, 27(9), 1119-1152.
 \doi{10.1002/joc.1499}
+}
+\seealso{
+\code{\link[stats:prcomp]{stats::prcomp()}}.
 }

@@ -20,9 +20,24 @@ Fits ARIMA(1,1,1) to a series of counts (monthly incidents, calls for
 service, admissions) by exact maximum likelihood, the Kalman filter on
 the state-space form with the conditional-sum-of-squares fit as its
 start, as \code{\link[stats:arima]{stats::arima()}} does by default, and forecasts \code{h} periods
-ahead with their standard errors. AIC is \eqn{-2 \log L + 2(k + 1)};
-BIC is \eqn{\mathrm{AIC} + (k + 1)(\log n - 2)}, \eqn{k} the ARMA
-coefficients.
+ahead with their standard errors. The model, with \eqn{B} the backshift
+operator and \eqn{\varepsilon_t}{e_t} white noise of variance
+\eqn{\sigma^2}{sigma2}, is
+\deqn{(1 - \phi B)(1 - B) y_t = (1 + \theta B) \varepsilon_t,}{(1 - phi
+  B)(1 - B) y_t = (1 + theta B) e_t,}
+with no mean (the series is differenced), \code{ar1} \eqn{= \phi}{= phi} and
+\code{ma1} \eqn{= \theta}{= theta}. AIC is \eqn{-2 \log L + 2(k + 1)}{-2 log L
++ 2 (k + 1)}; BIC is \eqn{\mathrm{AIC} + (k + 1)(\log n - 2)}{AIC + (k +
+1)(log n - 2)}, that is \eqn{-2 \log L + (k + 1) \log n}{-2 log L + (k +
+1) log n}, with \eqn{k} the ARMA coefficients. A forecast interval
+\eqn{\hat y \pm 1.96\, \mathrm{se}}{fc +/- 1.96 se} treats the counts as
+Gaussian; for small counts it can run below 0, and it does not include
+the error in the estimated coefficients.
+}
+\details{
+Errors: \code{y} with fewer than 24 values or not finite; \code{h} not a whole
+number from 1 to \eqn{2^{26}}{2^26}; a series that is constant once
+differenced; a fit that fails.
 }
 \examples{
 # 48 simulated months of counts
@@ -38,6 +53,7 @@ Gardner, G., Harvey, A. C. and Phillips, G. D. A. (1980). Algorithm
 AS 154: an algorithm for exact maximum likelihood estimation of
 autoregressive-moving average models by means of Kalman filtering.
 \emph{Journal of the Royal Statistical Society C}, 29(3), 311-322.
+\doi{10.2307/2346910}
 }
 \seealso{
 Other counts over time:

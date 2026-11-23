@@ -26,6 +26,25 @@ same-source curve high to the right of 0 and the different-source curve
 low; where each crosses 0 shows the rate of misleading evidence.
 \code{proof()} records no theorem for this plot.
 }
+\details{
+The curves are drawn against \eqn{\log_{10}}{log10} of the ratio: a
+point at \eqn{t} has height
+\eqn{\frac{1}{N}\#\{i : \log_{10}\mathrm{LR}_i \ge t\}}{(1 / N)
+#{i : log10 LR_i >= t}} over the \eqn{N} ratios of that kind. The
+height of the different-source curve at 0 is the rate of misleading
+evidence in favour of the same source; one minus the height of the
+same-source curve just above 0 is the rate in favour of different
+sources.
+}
 \examples{
 tipplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
+}
+\references{
+Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline
+for the validation of likelihood ratio methods used for forensic
+evidence evaluation. \emph{Forensic Science International}, 276, 142-153.
+\doi{10.1016/j.forsciint.2016.03.048}
+}
+\seealso{
+\code{\link[=cllr]{cllr()}}, \code{\link[=eceplt]{eceplt()}}.
 }

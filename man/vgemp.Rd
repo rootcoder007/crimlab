@@ -40,6 +40,14 @@ in each of \code{nbins} equal bins of \verb{(0, cutoff]} (the first bin closed a
 dissimilar values become with distance, the first step of kriging:
 rates of a crime, a disease or a survey outcome measured at places.
 }
+\details{
+In symbols, with \eqn{N(h)} the pairs \eqn{(i, j)} whose distance falls
+in the bin centred at \eqn{h},
+\deqn{\hat\gamma(h) = \frac{1}{2 |N(h)|} \sum_{(i,j) \in N(h)} (v_i -
+v_j)^2.}{gamma(h) = (1 / (2 |N(h)|)) sum over N(h) of (v_i - v_j)^2.}
+A semivariance that keeps rising with distance, as in the example,
+points to a trend (see \code{\link[=trsurf]{trsurf()}}) rather than to spatial dependence.
+}
 \examples{
 # simulated values with a trend from west to east
 set.seed(1)

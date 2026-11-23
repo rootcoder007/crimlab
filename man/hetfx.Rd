@@ -61,7 +61,18 @@ that this "joint regression including quantile interactions" gives
 similar estimates (footnote 29). Its test uses the fit's covariance, so
 it allows for clusters spanning levels. Neither paper reports a test of
 equality; it is the Wald test of \code{b_1 = b_2 = ... = b_K} on \code{K - 1}
-degrees of freedom.
+degrees of freedom:
+\deqn{W = (R b)' (R V R')^{-1} (R b), \qquad (R b)_j = b_j - b_{j+1},
+  \ j = 1, \dots, K - 1,}{W = (R b)' (R V R')^-1 (R b), (R b)_j = b_j -
+  b_(j+1),}
+with \eqn{b} the \eqn{K} effects in the sorted order of the levels and
+\eqn{V} their covariance (the fit's covariance with \code{"inter"}; the
+diagonal of the squared standard errors with \code{"split"}), referred to
+the chi-squared distribution on \eqn{K - 1} degrees of freedom. When
+\eqn{R V R'}{R V R'} has rank below \eqn{K - 1} (a cluster-robust covariance
+with too few clusters) the test is not computed: \code{NA}, with a warning.
+A small p-value says the effects differ between levels; it does not say
+why (the levels may differ in more than the moderator).
 
 \code{plot()} draws the effect of each level with its interval, the
 p-value of the test of equal effects in the axis title, and returns

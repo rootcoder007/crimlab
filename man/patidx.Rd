@@ -29,7 +29,32 @@ from the father; without it the index is the parent-child \code{\link[=kinidx]{k
 There is no allowance for mutation, so one inconsistent locus gives an
 index of 0. See \code{proof("patidx")}.
 }
+\details{
+With the mother typed, the index at a locus is
+\deqn{\mathrm{PI} = \frac{X}{Y}, \quad X = \tfrac{1}{4} \sum_{g \in M}
+\sum_{h \in F} 1(\{g, h\} = C), \quad Y = \tfrac{1}{2} \sum_{g \in M}
+p_{C \setminus g},}{PI = X / Y, X = (1/4) sum_(g in M) sum_(h in F)
+1({g, h} = C), Y = (1/2) sum_(g in M) p(C minus g),}
+with \eqn{M} and \eqn{F} the two alleles of the mother and of the
+alleged father, \eqn{C} the child's genotype, and
+\eqn{p_{C \setminus g}}{p(C minus g)} the frequency of the child's
+other allele when the mother passes \eqn{g} (0 when \eqn{g} is not in
+\eqn{C}). \eqn{X} is the chance of the child's genotype given the
+mother and the alleged father, \eqn{Y} its chance given the mother and
+an unrelated man. The combined index is the product over loci and
+\code{post} is \eqn{\mathrm{PI} / (1 + \mathrm{PI})}{PI / (1 + PI)}, as for
+\code{\link[=kinidx]{kinidx()}}. A probability of paternity at prior odds of 1 is a
+convention, not a finding: other priors give other values.
+}
 \examples{
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
        mother = c(12, 12))
+}
+\references{
+Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
+Statistical Genetics for Forensic Scientists}. Sinauer Associates,
+Sunderland, MA. Chapter 7.
+}
+\seealso{
+\code{\link[=kinidx]{kinidx()}}.
 }

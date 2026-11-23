@@ -28,7 +28,8 @@ model; for \code{print()}, an object of class \code{gensw}.}
 \item{...}{Not used by \code{print()}.}
 }
 \value{
-An object of class \code{gensw}, a list: \code{ps} and \code{w}, one per row;
+An object of class \code{gensw}, a list: \code{ps} (the score
+\eqn{e_i}) and \code{w} (the weight, 0 outside the trial), one per row;
 \code{coef}, the sampling model's coefficients; \code{diag}, a named vector
 (\code{ntrial}, \code{ntarget}, \code{smd}, \code{dmean}, \code{gindex}, \code{ess}); \code{bal}, a data
 frame (\code{var}, \code{target}, \code{trial}, \code{wtrial}, \code{smd}, \code{wsmd}); and
@@ -61,6 +62,38 @@ effective number of trial units under the weights. \code{bal} gives each
 covariate's mean in the target and in the trial, unweighted and
 weighted, with the standardised differences from the target (over its
 standard deviation in the target).
+
+In symbols, with \eqn{S_i} the trial indicator, \eqn{x_i} the
+covariates, \eqn{\hat\beta}{b} the maximum-likelihood logistic fit and
+\eqn{t} the trim,
+\deqn{e_i = \min\{1 - t, \max[t, \mathrm{logit}^{-1}(\hat\beta_0 +
+x_i^\top \hat\beta)]\},}{e_i = min(1 - t, max(t, plogis(b0 + x_i'b))),}
+and a trial unit's weight is \eqn{w_i = 1 / e_i} (generalise) or
+\eqn{w_i = (1 - e_i) / e_i} (transport). With \eqn{\mathcal{T}}{T} the
+target rows (\eqn{N_T} of them), \eqn{n_1} the trial units and
+\eqn{\ell_i = \mathrm{logit}(e_i)}{l_i = logit(e_i)},
+\deqn{\mathrm{smd} = \frac{\bar\ell_{\mathrm{trial}} -
+\bar\ell_{\mathcal{T}}}{s_{\mathcal{T}}(\ell)}, \quad
+\mathrm{gindex} = \sum_{b=1}^{B} \sqrt{f_{1b} f_{Tb}}, \quad
+\mathrm{ess} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2},}{smd = (mean_trial(l)
+- mean_T(l)) / sd_T(l), gindex = sum_b sqrt(f_1b f_Tb), ess = (sum w)^2 /
+sum w^2,}
+with \eqn{s_{\mathcal{T}}}{sd_T} the standard deviation (divisor
+\eqn{N_T - 1}) in the target and \eqn{f_{1b}}{f_1b}, \eqn{f_{Tb}}{f_Tb}
+the shares of the trial and of the target whose scores fall in bin
+\eqn{b} of \eqn{B} equal-width bins over the range of all the scores. The
+weighted trial mean of a covariate in \code{bal} is
+\eqn{\sum_i w_i x_{ij} / \sum_i w_i}{sum w x / sum w} over the trial.
+
+The weights remove differences in the covariates of the model only. A
+low index, a large \code{smd} or a small \code{ess} says the trial covers part
+of the target poorly; the weights then rest on few units, and an
+estimate carried to the target is fragile.
+
+Errors: \code{s} not 0 or 1, or all one value; \code{s} among \code{x}; columns that
+are missing or not numbers; \code{trim} outside \eqn{[0, 0.5)}; \code{bins} not a
+whole number from 1 to 10000; covariates that separate the trial from
+the rest or are collinear (the sampling model cannot be fitted).
 }
 \examples{
 set.seed(8)
@@ -93,4 +126,8 @@ transportability. In Zubizarreta, J. R., Stuart, E. A., Small, D. S.
 and Rosenbaum, P. R. (eds), \emph{Handbook of Matching and Weighting
 Adjustments for Causal Inference}, ch. 3. Chapman and Hall/CRC.
 \doi{10.1201/9781003102670}
+}
+\seealso{
+\code{\link[=trnsp]{trnsp()}} for the effect carried to the target with these
+weights.
 }

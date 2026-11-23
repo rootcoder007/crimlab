@@ -92,6 +92,26 @@ models (two exposures in \code{x}), reporting percent changes per
 interquartile range, \verb{100 (exp(b IQR) - 1)}. Their weighted quantile sum
 regression and air quality score are not built.
 
+The model: with \eqn{y_{it}} the count of place \eqn{i} on day \eqn{t}
+and \eqn{s(i, t)} its stratum,
+\deqn{\log E(y_{it}) = \alpha_{s(i,t)} + x_{it}'\beta, \qquad
+  \bar x_{it} = \frac{1}{k} \sum_{j=0}^{k-1} x_{i,t-j}}{log E(y_it) =
+  a_s(i,t) + x_it'b, xbar_it = (1/k) sum_j=0..k-1 x_i,t-j}
+the second the moving average that replaces each column of \code{ma}
+(a column of \code{lagv} is replaced by \eqn{x_{i,t-L}}, \eqn{L} the
+\code{lag}, before the average is taken). \eqn{\exp(\beta)}{exp(b)} is the rate
+ratio per unit of exposure, and \eqn{100(\exp(\beta \Delta) - 1)}{100 (exp(b
+D) - 1)} the
+percent change per \eqn{\Delta}{D} units (an interquartile range, say).
+A spline of \eqn{d} degrees of freedom in \code{ns} has \eqn{d + 1} knots,
+at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d} and the
+maximum (the knots of \code{splines::ns(x, df = d)}), written in the
+restricted cubic basis of \code{\link[=jntx]{jntx()}}, which spans the same functions.
+Exposures in a stratum are compared with each other only, so anything
+constant within a stratum (season, the trend across months, a place's
+fixed traits) cannot bias \eqn{\beta}; what varies by day within a
+month (weather, holidays) must be among the controls.
+
 The choices: \code{strat = "ymw"} (place, year, month and weekday) or \code{"ym"}
 (place, year and month, the plain time-stratified design); \code{ma}, the
 columns to replace by their mean over the day and the \code{k - 1} days
@@ -159,6 +179,7 @@ warm months in the United States. \emph{Environmental Research},
 Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional
 Poisson models: a flexible alternative to conditional logistic case
 cross-over analysis. \emph{BMC Medical Research Methodology}, 14, 122.
+\doi{10.1186/1471-2288-14-122}
 
 Burkhardt, J., Bayham, J., Wilson, A., Carter, E., Berman, J. D.,
 O'Dell, K., Ford, B., Fischer, E. V. and Pierce, J. R. (2019). The

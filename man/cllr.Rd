@@ -15,6 +15,8 @@ numbers.}
 }
 \value{
 One number, the cost in bits.
+
+Errors: either set empty, or a ratio that is not a positive number.
 }
 \description{
 Scores a set of likelihood ratios against the truth. Ratios from
@@ -23,6 +25,18 @@ comparisons small. The cost is 1 for a system that always answers 1. It
 is above 0 for any set of ratios, and tends to 0 as the ratios of a
 system that separates the two kinds perfectly grow without bound. See
 \code{proof("cllr")} and \code{\link[=cllrmin]{cllrmin()}}.
+}
+\details{
+With \eqn{N_s} same-source ratios \eqn{\mathrm{LR}_i}{LR_i} and \eqn{N_d}
+different-source ratios \eqn{\mathrm{LR}_j}{LR_j},
+\deqn{C_{\mathrm{llr}} = \frac{1}{2} \Big(\frac{1}{N_s} \sum_i
+\log_2(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_j \log_2(1 +
+\mathrm{LR}_j)\Big).}{Cllr = (1/2) ((1 / N_s) sum_i log2(1 + 1 / LR_i)
++ (1 / N_d) sum_j log2(1 + LR_j)).}
+A same-source ratio below 1 or a different-source ratio above 1 adds
+more than 1 bit; a value above 1 overall means the ratios do worse
+than reporting 1. \code{\link[=cllrmin]{cllrmin()}} splits the cost into discrimination and
+calibration.
 }
 \examples{
 cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))

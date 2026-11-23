@@ -21,8 +21,9 @@ cntreg(
 from \code{\link[=clprep]{clprep()}}, whose elements fill the arguments by name (arguments
 given here override them).}
 
-\item{grp}{The group of each count: labels (a factor by its levels, text
-or numbers by their sorted values), at least two groups.}
+\item{grp}{\code{NULL} (a regression on \code{adj} alone) or the group of each
+count: labels (a factor by its levels, text or numbers by their sorted
+values), at least two groups.}
 
 \item{adj}{\code{NULL} or adjustment columns: a data frame or list of columns,
 a numeric matrix, or one vector, one value per count. Factor, text and
@@ -36,7 +37,7 @@ population): positive numbers; its logarithm is the offset.}
 year): labels, at least two clusters.}
 
 \item{ref}{The reference group: a label or a position; the first group
-by default.}
+by default. Only with \code{grp}.}
 
 \item{gee}{\code{TRUE} to fit the exchangeable GEE as well (needs \code{clus}).}
 
@@ -50,10 +51,13 @@ between 0 and 1.}
 An object of class \code{cntreg}, a list: \code{irr}, a data frame with one
 row per fit and group (\code{fit}, \code{term}, \code{irr}, \code{lo}, \code{hi}, \code{p}, \code{sep});
 \code{coef}, every coefficient of every fit on the log scale (\code{fit},
-\code{term}, \code{est}, \code{se}, \code{z}, \code{p}); \code{fit}, one row per model (\code{fit},
+\code{term}, \code{est}, \code{se}, \code{z}, \code{p}) with its rate ratio and interval
+(\code{irr}, \code{lo}, \code{hi}); \code{fit}, one row per model (\code{fit},
 \code{loglik}, \code{aic}, \code{theta}, \code{setheta}, \code{alpha}, \code{iter}, \code{conv}, \code{rank});
-\code{ref}, the reference group; \code{n}, the number of counts; \code{ncl}, the
-number of clusters (0 without \code{clus}); and \code{level}.
+\code{ref}, the reference group (\code{NA} without \code{grp}); \code{n}, the number of
+counts; \code{ncl}, the number of clusters (0 without \code{clus}); \code{level};
+\code{lr} and \code{plr}, the likelihood-ratio test of overdispersion (\code{NA} when
+the negative binomial fit failed).
 }
 \description{
 Fits a log-linear model of a count on a group, with adjustment
@@ -64,6 +68,15 @@ counts of people, placements, days or deaths in the cells of a
 published table and counts per person or per area.
 }
 \details{
+With \eqn{y_i} the count, \eqn{g(i)} its group, \eqn{x_i} the
+adjustment columns and \eqn{E_i} the exposure (1 without \code{expo}),
+\deqn{\log E(y_i) = \log E_i + \beta_0 + \beta_{g(i)} + x_i^\top
+  \gamma,}{log E(y_i) = log E_i + b_0 + b_g(i) + x_i' gamma,}
+\eqn{\beta_{ref} = 0}{b_ref = 0}, and the IRR of group \eqn{g} is
+\eqn{\exp(\beta_g)}{exp(b_g)}: the ratio of its expected rate to the
+reference group's at the same adjustment values. An IRR of 1.5 is a
+rate half as high again; 0.8 is one fifth lower.
+
 The Poisson fit takes the steps of \code{\link[stats:glm]{stats::glm()}} (iteratively
 reweighted least squares from \code{y + 0.1}, stopping when the relative
 change of the deviance is below 1e-8), and the negative binomial fit
@@ -74,14 +87,35 @@ determines, say) is aliased and dropped, as R does: its coefficients are
 \code{NA}.
 
 With \code{clus}, each fit also gets cluster-robust (sandwich) standard
-errors, rows \code{"poiscl"} and \code{"nbcl"}: \verb{(X'WX)^-1 (sum_g U_g U_g')}
-\verb{(X'WX)^-1} over the clusters' scores \code{U_g}, times \code{G / (G - 1)} for \code{G}
-clusters when \code{cadj} (the default of \code{sandwich::vcovCL()}; \code{cadj = FALSE} gives the independence GEE variance of 'geepack'). With \code{gee = TRUE} the Poisson model is also fitted by generalised estimating
+errors, rows \code{"poiscl"} and \code{"nbcl"}:
+\deqn{V = c\, (X^\top W X)^{-1} \Big(\sum_{h=1}^{G} U_h U_h^\top\Big)
+  (X^\top W X)^{-1}}{V = c (X'WX)^-1 (sum_h U_h U_h') (X'WX)^-1}
+over the clusters' scores \eqn{U_h}, with \eqn{c = G / (G - 1)} for
+\eqn{G} clusters when \code{cadj} (the default of \code{sandwich::vcovCL()}; \code{cadj = FALSE} gives the independence GEE variance of 'geepack'). With \code{gee = TRUE} the Poisson model is also fitted by generalised estimating
 equations with an exchangeable working correlation (row \code{"gee"}), as
 \verb{geepack::geeglm(corstr =} \verb{"exchangeable")} estimates it.
 
-Intervals are Wald intervals on the log scale, \verb{exp(est +- z se)}, with
-\code{z} the normal quantile for \code{level}. \code{sep} flags a ratio whose group or
+Without \code{grp} the model is a regression of the count on the adjustment
+columns alone (an intercept when there are none): \code{irr} then has no
+rows, \code{ref} is \code{NA}, and the rate ratios are those of \code{coef}, which
+gives, for every term of every fit, \eqn{\exp(\hat\beta)}{exp(b)} and
+its interval.
+
+\code{lr} is the likelihood-ratio statistic of overdispersion,
+\eqn{LR = 2(\ell_{NB} - \ell_{P})}{LR = 2 (l_NB - l_P)}, the
+negative binomial log-likelihood against the Poisson one. The Poisson
+model is the negative binomial at \eqn{1/\theta = 0}{1 / theta = 0},
+on the boundary of the parameter space, so its null distribution is the
+half-and-half mixture of a point mass at 0 and \eqn{\chi^2_1}{chi^2(1)}
+(Self and Liang 1987; Cameron and Trivedi 2013), and \code{plr} is
+\eqn{\frac12 P(\chi^2_1 > LR)}{P(chi^2(1) > LR) / 2} (1 when
+\eqn{LR = 0}{LR = 0}). A small \code{plr} says the counts vary more than a
+Poisson model allows, and the negative binomial rows are the ones to
+read.
+
+Intervals are Wald intervals on the log scale, \eqn{\exp(\hat\beta \pm
+z\, \mathrm{se})}{exp(est +- z se)}, with \eqn{z} the normal quantile
+for \code{level}. \code{sep} flags a ratio whose group or
 reference has no counts at all: the estimate then runs off towards 0 or
 infinity and its interval means nothing.
 
@@ -89,6 +123,15 @@ Counts need not be whole numbers (a median duration, say): the
 estimating equations are those of the Poisson pseudo-likelihood, and the
 log-likelihood uses \code{lgamma(y + 1)}, where \code{\link[stats:glm]{stats::glm()}} reports an
 infinite AIC.
+
+A rate ratio between groups describes the counts; it is not by itself
+a measure of unequal treatment, which depends on what the exposure and
+the adjustment leave out.
+
+Errors: \code{y} not finite numbers from 0, or all 0; \code{grp} not one label
+per count, or one group only; \code{adj}, \code{expo} or \code{clus} not one value per
+count, \code{expo} not positive; \code{clus} with one cluster; \code{gee = TRUE}
+without \code{clus}; \code{ref} not a group; \code{level} not between 0 and 1.
 }
 \examples{
 # placements by group in eight institutions over three years
@@ -101,16 +144,36 @@ d <- data.frame(
 cntreg(d$n, d$female, adj = d["year"], clus = d$inst)
 # rates: a count per person-days of exposure
 cntreg(c(5, 12), c("a", "b"), expo = c(1000, 1500))
+# no group: rate ratios of the adjustment columns, and the test of
+# overdispersion
+r <- cntreg(d$n, adj = d[c("female", "year")])
+r$coef[r$coef$fit == "nb", ]
+c(r$lr, r$plr)
+try(cntreg(d$n, adj = d["year"], ref = "a"))
 }
 \references{
 Venables, W. N. and Ripley, B. D. (2002). \emph{Modern Applied Statistics
-with S}, 4th ed. Springer. \doi{10.1007/978-0-387-21706-2}
+with S}, 4th ed. New York: Springer.
+\doi{10.1007/978-0-387-21706-2}
 
 Liang, K.-Y. and Zeger, S. L. (1986). Longitudinal data analysis using
 generalized linear models. \emph{Biometrika}, 73(1), 13-22.
 \doi{10.1093/biomet/73.1.13}
 
+Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
+likelihood estimators and likelihood ratio tests under nonstandard
+conditions. \emph{Journal of the American Statistical Association},
+82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
+
+Cameron, A. C. and Trivedi, P. K. (2013). \emph{Regression Analysis of
+Count Data}, 2nd ed. Cambridge University Press.
+\doi{10.1017/CBO9781139013567}
+
 Cameron, A. C. and Miller, D. L. (2015). A practitioner's guide to
 cluster-robust inference. \emph{Journal of Human Resources}, 50(2),
 317-372. \doi{10.3368/jhr.50.2.317}
+}
+\seealso{
+\code{\link[=cntmix]{cntmix()}} for clusters as random effects, \code{\link[=didfe]{didfe()}} for
+counts in a panel.
 }

@@ -23,6 +23,18 @@ pool-adjacent-violators algorithm, keeping their order. The result can
 hold 0 and \code{Inf}: the data never contradicted those ratios. See
 \code{proof("lrcal")}.
 }
+\details{
+All the ratios are sorted together (ties kept as one block) and each
+is given the share \eqn{\hat q}{q} of same-source comparisons in its
+block, the blocks pooled until those shares never fall as the ratio
+grows (Ayer et al. 1955). The calibrated ratio is that share turned
+back into a ratio, with the prior odds of the set removed:
+\deqn{\mathrm{LR}^{\mathrm{cal}} = \frac{\hat q}{1 - \hat q}
+\frac{N_d}{N_s},}{LR_cal = q / (1 - q) N_d / N_s,}
+with \eqn{N_s} and \eqn{N_d} the numbers of same-source and
+different-source ratios. The calibration is fitted to these data: on
+the same data it flatters a system, so judge it on a separate set.
+}
 \examples{
 lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 }

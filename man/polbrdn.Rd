@@ -66,8 +66,13 @@ The steps are: the relative risk at \code{expomean} from
 \code{\link{crfpm25}} or \code{\link{crfno2}} (with the reference
 concentration given or the pollutant's default); the attributable
 fraction from \code{\link{attrfrac}} with \code{expoprev}; the baseline
-cases \eqn{y_0 N}; and the attributable cases, their product. The result
-is a yearly count of deaths (or incident cases for \code{"chiast"}).
+cases \eqn{y_0 N}; and the attributable cases, their product:
+\deqn{A = PAF(RR(\bar z), p) \, y_0 N,}{A = PAF(RR(zbar), p) y0 N,}
+\eqn{\bar z}{zbar} the \code{expomean}, \eqn{p} the \code{expoprev}, \eqn{y_0} the
+\code{brate} and \eqn{N} the \code{pop}. The result is a yearly count of deaths
+(or incident cases for \code{"chiast"}). It rests on the relative risk
+being causal and transferable to this population; a burden is a
+modelled count, not a count of recorded deaths.
 
 Refusals: an unknown pollutant, an outcome the pollutant's CRF does not
 have, any input that is not a single finite non-negative number, and a
@@ -86,7 +91,8 @@ polbrdn(30, 1, 0.012, 5e5, y = "chiast")$extra$unit
 try(polbrdn(40, 1, 0.008, 1e6, poll = "O3"))
 }
 \references{
-GBD 2019 Risk Factors Collaborators (2020). Global burden of
-87 risk factors in 204 countries and territories, 1990-2019. The Lancet
-396(10258), 1223-1249.
+GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk
+factors in 204 countries and territories, 1990-2019: a systematic
+analysis for the Global Burden of Disease Study 2019. \emph{The
+Lancet}, 396(10258), 1223-1249. \doi{10.1016/S0140-6736(20)30752-2}
 }

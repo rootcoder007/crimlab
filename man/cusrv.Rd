@@ -38,14 +38,31 @@ A data frame, one row per period watched: \code{i}, its position;
 }
 \description{
 Watches a series of counts for a rise above what is expected: the
-cumulative sum \eqn{s_t = \max(0, s_{t-1} + z_t - k)} of the
-standardised excess \eqn{z_t} raises an alarm where \eqn{s_t \ge h}.
-The expected counts are given (\code{expd}), or are the mean of the counts
-before \code{start}, the first period watched. \code{z} is \code{(y - m) / sqrt(m)}
-(\code{"std"}), Rossi's transform \verb{(y - 3 m + 2 sqrt(y m)) / (2} \verb{sqrt(m))}
-(\code{"rossi"}), Anscombe's \code{1.5 (y^(2/3) - m^(2/3)) / m^(1/6)}
-(\code{"anscombe"}) or the count itself (\code{"none"}, for \code{k} and \code{h} on the
-count scale). With \code{reset} the sum starts again from 0 after an alarm.
+cumulative sum (Page 1954)
+\deqn{s_t = \max(0, s_{t-1} + z_t - k), \qquad s_0 = 0,}{s_t = max(0,
+  s_(t-1) + z_t - k), s_0 = 0,}
+of the standardised excess \eqn{z_t} raises an alarm where \eqn{s_t \ge
+h}{s_t >= h}. The expected counts \eqn{m_t} are given (\code{expd}), or are
+the mean of the counts before \code{start}, the first period watched. With
+\eqn{y_t} the count,
+\deqn{z_t = \frac{y_t - m_t}{\sqrt{m_t}}, \quad z_t = \frac{y_t - 3 m_t +
+  2 \sqrt{y_t m_t}}{2 \sqrt{m_t}}, \quad z_t = \frac{3}{2}\,
+  \frac{y_t^{2/3} - m_t^{2/3}}{m_t^{1/6}}}{z = (y - m) / sqrt(m), z = (y
+  - 3 m + 2 sqrt(y m)) / (2 sqrt(m)), z = 1.5 (y^(2/3) - m^(2/3)) /
+  m^(1/6)}
+for \code{"std"}, Rossi's transform (\code{"rossi"}, Rossi et al. 1999) and
+Anscombe's (\code{"anscombe"}); \code{"none"} takes \eqn{z_t = y_t}{z_t = y_t},
+for \code{k} and \code{h} on the count scale. With \code{reset} the sum starts again
+from 0 after an alarm. Rossi's and Anscombe's transforms bring Poisson
+counts nearer to normal when \eqn{m_t} is small, so the usual choices
+of \eqn{k} (often 0.5) and \eqn{h} (4 or 5) on the normal scale apply.
+An alarm is a signal to look at the counts, not a finding that
+something changed.
+}
+\details{
+Errors: counts below 0 or not finite; \code{expd} not positive; neither
+\code{expd} nor \code{start}; \code{start} beyond the counts; counts before \code{start}
+all 0; \code{k} not finite; \code{h} not positive.
 }
 \examples{
 y <- c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12)

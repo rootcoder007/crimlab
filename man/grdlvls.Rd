@@ -23,6 +23,11 @@ declared order, and refuses any value outside them. A declared
 reference must be the first level, so the group every model contrast is
 measured against is stated rather than left to alphabetical order.
 }
+\details{
+Errors: \code{x} not a vector; \code{lvls} empty, not text, with a missing value
+or a level named twice; a value of \code{x} outside \code{lvls}; \code{ref} not a
+label, or not \code{lvls[1]}.
+}
 \examples{
 grdlvls(c("Male", "Female", "Male"), c("Male", "Female"), ref = "Male")
 try(grdlvls(c("Male", "Female", "X"), c("Male", "Female")))

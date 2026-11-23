@@ -57,22 +57,53 @@ Plants effects of known size in the real data and checks that the
 analysis finds them: the outcome is shuffled across rows, which removes
 whatever association it had with the treatment and the covariates
 while keeping its distribution, an effect \code{eff} is added to the treated
-(\verb{y* = shuffled y + eff d}), and the analysis is run again, \code{nrep}
-times for each effect. An analysis that is biased, or whose intervals
-are too narrow, shows it here on data where the truth is known, a
-positive control in the sense of Lipsitch, Tchetgen Tchetgen and Cohen
-(2010).
+(\eqn{y^*_i = y_{\pi(i)} + \delta d_i}{y*_i = y_pi(i) + eff d_i}, with
+\eqn{\pi} a random permutation of the rows and \eqn{\delta}{eff} the
+planted effect), and the analysis is run again, \code{nrep} times for each
+effect. An analysis that is biased, or whose intervals are too narrow,
+shows it here on data where the truth is known: a positive control,
+the counterpart of the negative controls of Lipsitch, Tchetgen
+Tchetgen and Cohen (2010).
 }
 \details{
 The analysis is the coefficient of \code{d} in the least squares fit of the
 outcome on an intercept, \code{x} and \code{d}, with a classical or HC1 standard
-error and Student's t interval at \code{level}, as \code{\link[=falsctl]{falsctl()}} fits it. For
-each effect: \code{mean} and \code{sd} of the estimates, \code{bias = mean - eff},
-\code{rmse} (about \code{eff}), \code{cover} (the share of intervals holding \code{eff}),
-\code{rej} (the share rejecting 0 at \code{1 - level}), and \code{ok}, whether \verb{|bias|}
-is at most \code{tol}. By default \code{tol} is three Monte Carlo standard errors
-of the mean, \verb{3 sd / sqrt(nrep)}. One shuffle serves every effect, and
+error and Student's t interval at \code{level}, as \code{\link[=falsctl]{falsctl()}} fits it. With
+\eqn{\tilde d}{d~} and \eqn{\tilde y}{y~} the residuals of \code{d} and of
+the outcome on the intercept and \code{x} (Frisch-Waugh-Lovell), \eqn{e} the
+residuals of the fit and \eqn{q} the coefficients (\code{x}, the intercept
+and \code{d}), \deqn{\hat\beta = \frac{\sum_i \tilde d_i \tilde
+y_i}{\sum_i \tilde d_i^2}, \quad V_{iid} = \frac{\sum_i e_i^2 / (n -
+q)}{\sum_i \tilde d_i^2}, \quad V_{hc1} = \frac{n}{n - q}
+\frac{\sum_i \tilde d_i^2 e_i^2}{(\sum_i \tilde d_i^2)^2},}{
+b = sum_i d~_i y~_i / sum_i d~_i^2,
+V_iid = (sum_i e_i^2 / (n - q)) / sum_i d~_i^2,
+V_hc1 = n / (n - q) sum_i d~_i^2 e_i^2 / (sum_i d~_i^2)^2,}
+and the interval \eqn{\hat\beta \pm t_{n - q} \sqrt V}{b +/- t_(n -
+q) sqrt(V)}. For
+each effect, over the \eqn{R} = \code{nrep} estimates \eqn{\hat\beta_r}{b_r}:
+\code{mean} \eqn{\bar\beta}{bbar} and \code{sd} (divisor \eqn{R - 1}) of the
+estimates, \code{bias} \eqn{= \bar\beta - \delta}{= bbar - eff}, \code{rmse}
+\eqn{= \sqrt{\sum_r (\hat\beta_r - \delta)^2 / R}}{= sqrt(sum_r (b_r -
+eff)^2 / R)}, \code{cover} (the share of intervals holding \code{eff}), \code{rej}
+(the share rejecting 0 at \code{1 - level}: the power at \code{eff}, the size at
+0), and \code{ok}, whether \verb{|bias|} is at most \code{tol}. By default \code{tol} is
+three Monte Carlo standard errors of the mean, \eqn{3\, \mathrm{sd} /
+\sqrt R}{3 sd / sqrt(R)} (Morris, White and Crowther 2019). One
+shuffle serves every effect, and
 the shuffles come from the package's generator.
+
+The check is a necessary condition, not proof of a sound analysis:
+shuffling breaks every link between the outcome and the covariates, so
+confounding that lives in those links is absent from the planted data.
+A failed check (bias or coverage off) shows a problem in the estimator
+or its standard error; a passed one does not rule out confounding in
+the real data.
+
+Errors: \code{y}, \code{d} or \code{x} not naming numeric columns of \code{data}, or naming
+one column twice, a \code{d} that does not vary or is a combination of \code{x},
+no more rows than covariates plus two, \code{eff} not finite numbers,
+\code{nrep}, \code{level} or \code{tol} out of range.
 }
 \examples{
 set.seed(6)

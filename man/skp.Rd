@@ -32,6 +32,28 @@ is significant at \code{alpha}, judged against \code{nsim} simulated samples of
 independent normal values with the known variance (a test of exact size
 under that null).
 }
+\details{
+For a segment of \eqn{k} sorted values with mean \eqn{\bar v}, the
+split after the \eqn{i}-th value has between-groups sum of squares
+\eqn{B_i = k C_i^2 / (i (k - i))}{B_i = k C_i^2 / (i (k - i))}, with
+\eqn{C_i = \sum_{l \le i} (v_l - \bar v)}{C_i = sum_(l <= i) (v_l -
+vbar)}; \eqn{B_0 = \max_i B_i}{B_0 = max_i B_i} (the first maximum on
+ties) and the statistic is
+\deqn{\lambda = \frac{\pi}{2 (\pi - 2)} \frac{B_0}{\sigma^2},}{lambda =
+  pi / (2 (pi - 2)) B_0 / sigma^2,}
+\eqn{\sigma^2 = } \code{s2}. The split is made when \eqn{(1 + \#\{\lambda^*
+\ge \lambda\}) / (nsim + 1) \le \alpha}{(1 + #(lambda* >= lambda)) /
+(nsim + 1) <= alpha}, \eqn{\lambda^*} computed on \eqn{k} independent
+normal values of variance \eqn{\sigma^2}; the two parts are then
+examined in turn. Scott and Knott compare \eqn{\lambda} with a
+chi-square law on \eqn{k / (\pi - 2)} degrees of freedom; the
+simulation replaces that approximation. Two fragments in one group are
+consistent with a common source; the grouping does not say they share
+one.
+
+Errors: non-finite \code{x}, \code{s2} not positive, \code{alpha} outside (0, 1),
+\code{nsim} below 1.
+}
 \examples{
 set.seed(1)
 x <- c(rnorm(5, 1.5180, 4e-5), rnorm(5, 1.5195, 4e-5))

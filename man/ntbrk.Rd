@@ -23,8 +23,10 @@ A data frame: \code{node}, \code{grp} (as text), \code{coord}, \code{itin}, \cod
 \code{gate}, \code{liais} and \code{total}.
 }
 \description{
-Counts, for each node v, the two-paths \code{i -> v -> j} with \code{i != j} and
-no tie \code{i -> j} (v brokers between them), by the roles of Gould and
+Counts how often each node stands between two others who have no tie
+of their own, by the groups the three belong to. For each node v it
+counts the two-paths \code{i -> v -> j} with \code{i != j} and no tie \code{i -> j}
+(v brokers between them), by the roles of Gould and
 Fernandez (1989), given each node's group: \code{coord} (coordinator: i, v
 and j in one group), \code{itin} (itinerant: i and j in one group, v in
 another), \code{repr} (representative: v in i's group, j outside), \code{gate}

@@ -61,11 +61,24 @@ against its expected count, with exact Poisson control limits around
 and a second shape, and labelled when \code{area} is given.
 }
 \details{
+With the \eqn{n} values sorted, \eqn{x_{(1)} \le \dots \le
+  x_{(n)}}{x_(1) <= ... <= x_(n)}, the Lorenz curve joins the origin to
+the points \deqn{\Big(\frac{i}{n}, \; \frac{\sum_{j \le i}
+  x_{(j)}}{\sum_j x_{(j)}}\Big), \quad i = 1, \dots, n;}{(i / n, sum_(j
+  <= i) x_(j) / sum_j x_(j)), i = 1, ..., n;} it lies on the diagonal
+when every unit holds the same and bows below it as the total
+concentrates in fewer units (Lorenz 1905). A curve that hugs the
+lower right means a few units (places, people) account for most of
+the total.
+
 The funnel limits at expected count \eqn{E} and level \eqn{p} are
 the Poisson quantiles \eqn{q_{(1-p)/2}} and \eqn{q_{(1+p)/2}} of a count
 with mean \code{target} \eqn{E}, divided by \eqn{E}; they are drawn through
 the areas' own expected counts. An area with either count missing is
-dropped whole.
+dropped whole. An area outside the limits is one to look at, not one
+shown to perform worse: expected counts rest on a model, and with many
+areas some fall outside by chance (one in twenty outside 95 per cent
+limits).
 }
 \examples{
 plotlrnz(c(0, 0, 1, 1, 2, 3, 8, 25))
@@ -73,6 +86,10 @@ plotfnl(obs = c(4, 20, 50, 2), expd = c(5, 22, 40, 20),
         area = c("a", "b", "c", "d"))
 }
 \references{
+Lorenz, M. O. (1905). Methods of measuring the concentration of
+wealth. \emph{Publications of the American Statistical Association},
+9(70), 209-219. \doi{10.1080/15225437.1905.10503443}
+
 Spiegelhalter, D. J. (2005). Funnel plots for comparing
 institutional performance. \emph{Statistics in Medicine}, 24(8), 1185-1202.
 \doi{10.1002/sim.1970}

@@ -30,7 +30,13 @@ answered at once by each unit (rows) from each atom (columns);
 \code{queue}; \code{pfull}, the probability that every unit is busy; \code{lq} and
 \code{wq}, the mean queue and wait (0 for \code{"loss"}); \code{rho}, the calls over
 what the units can serve; \code{travel}, \code{NULL} or the mean travel time
-overall (\code{mean}) and by atom (\code{atom}).
+overall (\code{mean}) and by atom (\code{atom}). Printing shows the workloads
+and the summary figures.
+
+Errors: a call rate not positive; an order that does not list each
+unit once; more than 10 units; \code{mu} not positive; with \code{"wait"},
+\eqn{\rho \ge 1}{rho >= 1}; travel times not a matrix of one row per
+unit and one column per atom.
 }
 \description{
 Larson's hypercube model of patrol cars: calls arrive from each atom
@@ -46,6 +52,35 @@ wait, and with travel times the mean response travel time. Whatever the
 orders, the number of busy units follows Erlang's loss or delay system.
 The noisy-OR chance that patrols detect an event is \code{\link[=nordet]{nordet()}}.
 }
+\details{
+In symbols, with \eqn{B} a set of busy units, \eqn{\lambda_j} the call
+rate of atom \eqn{j}, \eqn{\Lambda = \sum_j \lambda_j}{Lambda = sum_j
+lambda_j} and \eqn{u_j(B)} the first unit of atom \eqn{j}'s order not
+in \eqn{B}, the chain moves from \eqn{B} to \eqn{B \cup \{u_j(B)\}}{B
++ u_j(B)} at rate \eqn{\lambda_j} and from \eqn{B} to \eqn{B \setminus
+\{u\}}{B - u} at rate \eqn{\mu} for each busy \eqn{u}. The probabilities
+\eqn{\pi_B}{p_B} solve the balance equations \eqn{\pi Q = 0}{p Q = 0},
+\eqn{\sum_B \pi_B = 1}{sum p_B = 1} (\eqn{Q} the generator), by
+elimination. Then the workload of unit \eqn{u} is \eqn{\sum_{B \ni u}
+\pi_B}{sum of p_B over B holding u}, the share of calls from \eqn{j}
+answered by \eqn{u} is \eqn{\sum_{B: u_j(B) = u} \lambda_j \pi_B /
+\Lambda}{sum over B with u_j(B) = u of lambda_j p_B / Lambda}, and with
+\eqn{\rho = \Lambda / (n\mu)}{rho = Lambda / (n mu)},
+\deqn{L_q = \pi_{\mathrm{full}} \frac{\rho}{1 - \rho}, \quad W_q =
+\frac{L_q}{\Lambda}}{L_q = p_full rho / (1 - rho), W_q = L_q / Lambda}
+for \code{"wait"}, where the full state leaves at rate \eqn{n\mu(1 -
+\rho)}{n mu (1 - rho)} in all. For \code{"loss"},
+\eqn{\pi_{\mathrm{full}}}{p_full} is Erlang's loss formula
+\eqn{B(n, \Lambda/\mu)}{B(n, Lambda / mu)}. The mean travel time is
+\eqn{\sum_{u,j} f_{uj} \tau_{uj} / \sum_{u,j} f_{uj}}{sum f_uj tt_uj /
+sum f_uj} over the calls answered at once (\eqn{f_{uj}}{f_uj} the shares
+\code{disp}, \eqn{\tau_{uj}}{tt_uj} the travel times), and by atom the same
+within each column.
+
+The model assumes Poisson calls, exponential service times of one mean
+for every unit and call, and dispatch by fixed orders; it is a planning
+tool for comparing beat designs, not a forecast of a given shift.
+}
 \examples{
 pref <- rbind(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
 tt <- matrix(c(2, 5, 8, 6, 3, 7, 9, 6, 2, 7, 8, 3), 3)
@@ -56,4 +91,7 @@ Larson, R. C. (1974). A hypercube queuing model for facility location
 and redistricting in urban emergency services. \emph{Computers and
 Operations Research}, 1(1), 67-95.
 \doi{10.1016/0305-0548(74)90076-8}
+}
+\seealso{
+\code{\link[=sqrtlw]{sqrtlw()}} for response distance, \code{\link[=nordet]{nordet()}}.
 }

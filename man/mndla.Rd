@@ -71,7 +71,8 @@ region), with three denominators that answer different questions:
 \item \code{people}: the share of people with at least one qualifying
 placement;
 \item \code{cumul}: the share of people whose days in segregation add up to more
-than \code{thr}.
+than \code{thr}, counting the stays that may qualify: not those \code{excl}
+marks (contact meeting the rules), nor those \code{elig} leaves out.
 }
 
 With only the length of each stay, a stay qualifies when it is longer
@@ -86,6 +87,36 @@ torture (class 2) beyond.
 proxy for the absence of contact) and \code{excl} removes those where
 meaningful contact was recorded. Rows of an aggregate table enter with
 their counts as \code{w}; the people denominators then need ids.
+
+In each group the share is \eqn{k / n}, with \eqn{n} the stays (the
+sum of \code{w}) or the people with a stay in the group, and \eqn{k} those
+that qualify. A person with stays in two groups is counted in each.
+\code{cumul} sums a person's days over all their stays in the group
+(consecutive or not) and counts the person when the sum exceeds \code{thr}
+and at least one of the stays is eligible under \code{elig}; it ignores
+\code{excl} and the alert rule. People are counted once whatever \code{w} says.
+\code{lo} and \code{hi} are the exact (Clopper-Pearson) interval
+\deqn{\mathrm{lo} = B_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} =
+B_{1-\alpha/2}(k + 1, n - k),}{lo = qbeta(alpha / 2, k, n - k + 1), hi
+= qbeta(1 - alpha / 2, k + 1, n - k),} with \eqn{B_q(a, b)} the
+\eqn{q} quantile of the beta distribution, \eqn{\alpha = 1 -}
+\code{level}, \code{lo} = 0 when \eqn{k = 0} and \code{hi} = 1 when \eqn{k = n};
+they are \code{NA} when \eqn{n} or \eqn{k} is not a whole number
+(fractional weights).
+
+Sprott and Doob (2021) left out stays of one day before Table 19;
+drop them first to reproduce their counts. The classes rest on what
+the records say about hours out of cell and contact; a record that
+leaves out contact, or counts time in a yard alone as time out, moves
+a stay between classes. The result measures the placements, as
+recorded, against the rules; it is not a legal finding about any
+person or any decision.
+
+Errors: an argument without one value per stay, a negative day count
+or weight, \code{hours} without \code{miss} (or the reverse), \code{miss} outside 0
+to 100, \code{alert} together with \code{hours}, an alert, \code{elig} or \code{excl}
+value that is not \code{TRUE}/\code{FALSE}, 0/1 or \code{"yes"}/\code{"no"}, \code{amin} not a
+whole number from 1, \code{thr} below 0, \code{level} outside (0, 1).
 }
 \examples{
 set.seed(6)

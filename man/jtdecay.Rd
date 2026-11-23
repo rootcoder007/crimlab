@@ -29,7 +29,18 @@ and Levine (2009): \code{"linear"}, \verb{f = max(0, A + B d)}, \code{par = c(A,
 \code{"trunc"}, the truncated negative exponential, \verb{f = P d / dp} up to the
 peak \code{dp} and \verb{P exp(-C (d - dp))} beyond, \code{par = c(P, dp, C)}; and
 \code{"table"}, values \code{tab} at distances \verb{0, delta, 2 delta, ...}, linear in
-between and 0 beyond, \code{par = delta} (as \code{\link[=jtcal]{jtcal()}} tabulates).
+between and 0 beyond, \code{par = delta} (as \code{\link[=jtcal]{jtcal()}} tabulates). In
+symbols, with \eqn{\phi}{phi} the normal density,
+\deqn{f_{lin} = \max(0, A + B d), \quad f_{exp} = A e^{-b d}, \quad
+  f_{norm} = \frac{A}{s} \phi\Big(\frac{d - \mu}{s}\Big), \quad f_{ln} =
+  \frac{A}{d s} \phi\Big(\frac{\log d - \mu}{s}\Big),}{f_lin = max(0, A +
+  B d), f_exp = A exp(-b d), f_norm = A phi((d - mu) / s) / s, f_ln = A
+  phi((log d - mu) / s) / (d s),}
+\deqn{f_{trunc} = \begin{cases} P d / d_p & d \le d_p, \\ P e^{-C (d -
+  d_p)} & d > d_p. \end{cases}}{f_trunc = P d / dp for d <= dp, P exp(-C
+  (d - dp)) beyond.}
+The constants describe offenders in general, from solved cases; they
+are not a model of one person.
 }
 \examples{
 jtdecay(c(0, 0.5, 1, 2, 5), type = "trunc", par = c(1, 0.5, 0.8))

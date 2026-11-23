@@ -24,9 +24,17 @@ nodes.}
 A data frame: \code{node}, \code{btw}.
 }
 \description{
-The sum, over pairs of other nodes, of the share of their shortest paths
-that pass through the node (Freeman 1977), by Brandes' algorithm in
-O(nodes x edges) time. Paths are counted in steps: weights are tie
+How often a node lies on the shortest paths between other nodes: a
+high score marks a go-between whose removal would lengthen or cut
+paths. The betweenness of node \eqn{v} is the sum, over pairs of other
+nodes, of the share of their shortest paths that pass through it
+(Freeman 1977), \deqn{C_B(v) = \sum_{s \ne v \ne t}
+\frac{\sigma_{st}(v)}{\sigma_{st}},}{C_B(v) = sum_(s != v != t)
+sigma_st(v) / sigma_st,} with \eqn{\sigma_{st}}{sigma_st} the number of
+shortest paths from \eqn{s} to \eqn{t} and
+\eqn{\sigma_{st}(v)}{sigma_st(v)} the number of them through \eqn{v}
+(a pair with no path adds 0), by Brandes' algorithm in O(nodes x
+edges) time. Paths are counted in steps: weights are tie
 strengths, not lengths, and are not taken. An undirected pair is counted
 once. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
 }

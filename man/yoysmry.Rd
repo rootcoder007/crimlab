@@ -9,7 +9,8 @@ yoysmry(x, lag = 1)
 \arguments{
 \item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
-\item{lag}{The periods per step, the \code{lag} the table was made with.}
+\item{lag}{The periods per step, in the units of the periods: the \code{lag}
+the table was made with.}
 }
 \value{
 A data frame of class \code{yoysmry}: \code{group} (for a grouped table),
@@ -25,8 +26,22 @@ period-to-period changes went up, down or nowhere.
 \details{
 The series are put in period order first. \code{totalpct} and \code{cagrpct} are
 \code{NA} unless the first value is positive (a compound rate out of zero
-does not exist); \code{cagrpct} is \eqn{100((last/first)^{1/s} - 1)} with
-\eqn{s} = (values - 1) / \code{lag} steps.
+does not exist). With \eqn{v_1}{v1} and \eqn{v_m}{vm} the first and the
+last value present and \eqn{t_1}{t1} and \eqn{t_m}{tm} their periods,
+\deqn{\mathrm{totalpct} = 100 \left(\frac{v_m}{v_1} - 1\right), \qquad
+  \mathrm{cagrpct} = 100 \left(\left(\frac{v_m}{v_1}\right)^{1/s}
+  - 1\right), \qquad s = \frac{t_m - t_1}{\mathrm{lag}},}{totalpct =
+  100 (vm / v1 - 1), cagrpct = 100 ((vm / v1)^(1/s) - 1), s = (tm - t1)
+  / lag,}
+so \eqn{s} is the span of the periods in steps of \code{lag}, whatever
+periods are missing between: a doubling from 2019 to 2023 is
+\eqn{s = 4} and \eqn{100 (2^{1/4} - 1) = 18.92}{100 (2^(1/4) - 1) =
+18.92} percent a step. When the periods are not numbers (a table built
+by hand with dates or labels) they have no span, and
+\eqn{s = (m - 1) / \mathrm{lag}}{s = (m - 1) / lag} with \eqn{m} the
+number of values present: the values are taken as consecutive.
+\code{cagrpct} is \code{NA} when \eqn{s = 0} (one value) or a period is missing.
+\code{up}, \code{down} and \code{flat} count the changes above, below and equal to 0.
 }
 \examples{
 # simulated police-reported counts of two offences

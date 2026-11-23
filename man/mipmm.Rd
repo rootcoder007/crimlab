@@ -82,14 +82,45 @@ the draw), whose observed value it takes (van Buuren 2018, sec. 4.5;
 type 1 matching). The draws come from the package's generator.
 
 The analysis is the least squares fit of \code{fy} on an intercept and \code{fx}
-(classical variances), or, without \code{fy}, the mean of each column of
-\code{y} (variance \code{s^2 / n}). Pooled by Rubin (1987): \code{est} the mean of the
-\code{m} estimates, \code{se} the square root of \verb{T = U + (1 + 1 / m) B} (\code{U} the
-mean variance, \code{B} the variance between imputations), \code{df} that of
-Barnard and Rubin (1999) with the complete-data degrees of freedom of
-the analysis, Student's t interval and p-value, \code{riv} the relative
-increase in variance \verb{(1 + 1 / m) B / U} and \code{fmi} the fraction of
-missing information, as the \code{mice} package pools.
+(classical variances, residual variance on \eqn{\nu_c = n - p - 1}{nu_c
+= n - p - 1} degrees of freedom with \eqn{p} the predictors in \code{fx}),
+or, without \code{fy}, the mean of each column of \code{y} (variance \eqn{s^2 /
+n}{s^2 / n}, \eqn{\nu_c = n - 1}{nu_c = n - 1}). Pooled by Rubin
+(1987), with \eqn{\hat Q_l}{Q_l} and \eqn{U_l} the estimate and its
+variance in completed data set \eqn{l = 1, \dots, m}{l = 1, ..., m}:
+\deqn{\bar Q = \frac{1}{m} \sum_l \hat Q_l, \quad \bar U = \frac{1}{m}
+\sum_l U_l, \quad B = \frac{1}{m - 1} \sum_l (\hat Q_l - \bar Q)^2,
+\quad T = \bar U + \Big(1 + \frac{1}{m}\Big) B;}{Qbar = mean of Q_l,
+Ubar = mean of U_l, B = sum_l (Q_l - Qbar)^2 / (m - 1), T = Ubar + (1 +
+1/m) B;} \code{est} is \eqn{\bar Q}{Qbar} and \code{se} is \eqn{\sqrt T}{sqrt(T)}.
+With \eqn{\lambda = (1 + 1/m) B / T}{lambda = (1 + 1/m) B / T}, the
+degrees of freedom \code{df} are those of Barnard and Rubin (1999),
+\deqn{\nu = \Big(\frac{1}{\nu_{old}} + \frac{1}{\nu_{obs}}\Big)^{-1},
+\quad \nu_{old} = \frac{m - 1}{\lambda^2}, \quad \nu_{obs} =
+\frac{\nu_c + 1}{\nu_c + 3} \nu_c (1 - \lambda);}{nu = 1 / (1 /
+nu_old + 1 / nu_obs), nu_old = (m - 1) / lambda^2, nu_obs = (nu_c + 1)
+/ (nu_c + 3) nu_c (1 - lambda);} \code{lo} and \code{hi} are \eqn{\bar Q \pm
+t_{\nu} \sqrt T}{Qbar -/+ t_nu sqrt(T)} with \eqn{t_\nu}{t_nu} the
+Student quantile at \code{level}, \code{p} the two-sided p-value of \eqn{\bar Q
+/ \sqrt T}{Qbar / sqrt(T)} against \eqn{t_\nu}{t_nu}, \code{riv} the
+relative increase in variance \eqn{r = (1 + 1/m) B / \bar U}{r = (1 +
+1/m) B / Ubar} and \code{fmi} the fraction of missing information \eqn{(r +
+2 / (\nu + 3)) / (r + 1)}{(r + 2 / (nu + 3)) / (r + 1)}, as the \code{mice}
+package pools.
+
+The method assumes the values are missing at random given the columns
+used (\code{y} and \code{x}): a value whose chance of being missing depends on the
+value itself (high incomes left blank) is not repaired by imputation.
+Predictive mean matching cannot impute a value outside the observed
+range, and with few observed rows near a missing row's fitted value
+the same donors recur; check \code{fmi} (a large share means the result
+rests heavily on the imputation model) and compare a few \code{seed}s.
+
+Errors: \code{y} not naming numeric columns of \code{data}, a column named twice
+or in both \code{y} and \code{x}, a non-finite observed value, \code{fy} or \code{fx} not
+naming the columns as described, \code{m}, \code{k}, \code{maxit}, \code{ridge} or \code{level}
+out of range, or a fit that cannot be computed (no more rows than
+terms, or columns that are exact combinations of each other).
 }
 \examples{
 set.seed(11)

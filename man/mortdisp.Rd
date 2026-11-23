@@ -33,7 +33,8 @@ function used in regulatory benefit assessments.
 }
 \details{
 The BenMAP-CE health-impact function (US EPA 2018; Anenberg et al.
-2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),} with \eqn{y_0}
+2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),}{dY = y0 N (1 -
+  exp(-beta dx)),} with \eqn{y_0}
 the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}
 the log relative risk per unit of exposure and \eqn{\Delta x} the
 reduction. A negative \code{expdel} (an increase) gives a negative
@@ -59,11 +60,15 @@ mortdisp(5, 1e6, 5e-6, 0.01, rare = TRUE)
 try(mortdisp(10, 1e6, 800, 0.0039))
 }
 \references{
-US EPA (2018). Environmental Benefits Mapping and Analysis
-Program - Community Edition, user manual. Anenberg, S. C. et al.
-(2010). An estimate of the global burden of anthropogenic ozone and fine
+US Environmental Protection Agency (2018). \emph{Environmental
+Benefits Mapping and Analysis Program - Community Edition (BenMAP-CE):
+User's Manual and Appendices}. Research Triangle Park, NC: US EPA.
+
+Anenberg, S. C., Horowitz, L. W., Tong, D. Q. and West, J. J. (2010).
+An estimate of the global burden of anthropogenic ozone and fine
 particulate matter on premature human mortality using atmospheric
-modeling. Environmental Health Perspectives 118(9), 1189-1195.
+modeling. \emph{Environmental Health Perspectives}, 118(9), 1189-1195.
+\doi{10.1289/ehp.0901220}
 }
 \seealso{
 \code{\link{polbrdn}}.

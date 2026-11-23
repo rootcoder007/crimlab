@@ -22,6 +22,22 @@ where a category has none, and gives the Pearson correlations of those
 counts between every pair of categories: whether the same places score
 high on both.
 }
+\details{
+With \eqn{c_{up}}{c_up} the count of category \eqn{p} in unit \eqn{u}
+of \eqn{U} units and \eqn{\bar c_p}{cbar_p} its mean over the units,
+\deqn{r_{pq} = \frac{\sum_u (c_{up} - \bar c_p)(c_{uq} - \bar
+  c_q)}{\sqrt{\sum_u (c_{up} - \bar c_p)^2 \sum_u (c_{uq} - \bar
+  c_q)^2}}.}{r_pq = sum_u (c_up - cbar_p)(c_uq - cbar_q) / sqrt(sum_u (c_up
+  - cbar_p)^2 sum_u (c_uq - cbar_q)^2).}
+Only units with at least one event of some category enter, so a place
+with no event of any kind does not count. Larger units have more of
+everything, which makes the correlations positive; divide by a
+population or area first when that is not the question. No test is
+given: counts of events by place are not independent.
+
+Errors: \code{units} not a named list of two categories at least, of
+character vectors; fewer than two units in all.
+}
 \examples{
 # simulated events of three categories in 20 areas
 set.seed(1)
@@ -34,6 +50,7 @@ catcor(u)$r
 Pearson, K. (1896). Mathematical contributions to the
 theory of evolution. III. Regression, heredity, and panmixia.
 \emph{Philosophical Transactions of the Royal Society A}, 187, 253-318.
+\doi{10.1098/rsta.1896.0007}
 }
 \seealso{
 Other counts over time:

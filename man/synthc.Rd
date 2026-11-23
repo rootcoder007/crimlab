@@ -33,18 +33,45 @@ before the policy, as its counterfactual after; with the placebo test
 that runs the same method on every comparison unit.
 }
 \details{
-The weights solve \verb{min_w sum_\{t < T0\} (y_1t -} \verb{sum_j w_j y_jt)^2} over
-\code{w_j >= 0}, \verb{sum_j w_j = 1}, the periods before adoption \code{T0}. The
-problem is the nearest point of a convex hull to the origin, solved
-exactly by Wolfe's minimum-norm-point algorithm. The effect in each
-period is the gap \verb{y_1t - sum_j w_j y_jt}. For inference each
-comparison unit in turn is treated as if it had adopted, with the
-others as its donors; the ratio of the root mean squared gap after
-adoption to that before ranks the treated unit among the placebos, and
-\code{p} is \verb{(1 + the placebos with a} \verb{ratio at least the treated}
-\verb{unit's) / (1 + the placebos)} (Abadie, Diamond and Hainmueller 2010). The
-weights
-match the outcomes before adoption only, not separate predictors.
+With \eqn{y_{1t}}{y_1t} the treated unit's outcome in period \eqn{t},
+\eqn{y_{jt}}{y_jt} that of comparison unit \eqn{j = 1, \dots, J}{j = 1,
+..., J}, and \eqn{T_0} the periods before adoption, the weights solve
+\deqn{\hat w = \arg\min_{w} \sum_{t \le T_0} \Big(y_{1t} - \sum_j w_j
+  y_{jt}\Big)^2 \quad \text{subject to } w_j \ge 0, \ \sum_j w_j = 1.}{w
+  = argmin sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 subject to w_j >= 0,
+  sum_j w_j = 1.}
+The problem is the nearest point of a convex hull to the origin, solved
+exactly by Wolfe's (1976) minimum-norm-point algorithm. The weights
+match the outcomes before adoption only, not separate predictors. The
+effect in each period is the gap \eqn{\hat\alpha_t = y_{1t} - \sum_j
+\hat w_j y_{jt}}{gap_t = y_1t - sum_j w_j y_jt}, and the fit is
+summarised by the root mean squared gap before and after adoption,
+\deqn{\mathrm{rmspe}_{pre} = \Big(\frac{1}{T_0} \sum_{t \le T_0}
+  \hat\alpha_t^2\Big)^{1/2}, \qquad \mathrm{rmspe}_{post} =
+  \Big(\frac{1}{T_1} \sum_{t > T_0} \hat\alpha_t^2\Big)^{1/2}, \qquad r =
+  \frac{\mathrm{rmspe}_{post}}{\mathrm{rmspe}_{pre}},}{rmspepre =
+  sqrt(mean_(t <= T0) gap_t^2), rmspepost = sqrt(mean_(t > T0) gap_t^2),
+  ratio = rmspepost / rmspepre,}
+with \eqn{T_1} the periods after. For inference each comparison unit in
+turn is treated as if it had adopted, with the other \eqn{J - 1} as its
+donors, giving its ratio \eqn{r_j}; the placebo \eqn{p}-value (Abadie,
+Diamond and Hainmueller 2010) is
+\deqn{p = \frac{1 + \#\{j : r_j \ge r\}}{1 + J}.}{p = (1 + #{j : r_j >=
+  r}) / (1 + J).}
+A placebo whose weights cannot be solved counts as below the treated
+unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
+with few comparison units the test cannot reject at the usual levels.
+
+A good fit before adoption is needed for the gap after it to mean
+anything: read \code{rmspepre} against the size of the effect. The method
+assumes the treated unit lies within the range of the comparison units
+(the weights cannot extrapolate) and that no comparison unit was itself
+affected by the policy.
+
+Errors: an unbalanced panel; no treated unit or more than one; fewer
+than two comparison units; an adoption period that is not a period of
+\code{time} after the first; weights that cannot be solved (degenerate
+paths).
 }
 \examples{
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
@@ -65,4 +92,8 @@ Statistical Association}, 105(490), 493-505.
 
 Wolfe, P. (1976). Finding the nearest point in a polytope.
 \emph{Mathematical Programming}, 11, 128-149. \doi{10.1007/BF01580381}
+}
+\seealso{
+\code{\link[=sdidx]{sdidx()}} for several treated units adopting together,
+\code{\link[=stgdid]{stgdid()}} for adoption at different times.
 }

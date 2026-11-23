@@ -78,5 +78,5 @@ Graphical Statistics}, 24(1), 44-65.
 \doi{10.1080/10618600.2014.907095}
 
 Biecek, P. and Burzykowski, T. (2021). \emph{Explanatory Model Analysis}.
-Chapman and Hall/CRC, New York, ch. 10.
+Chapman and Hall/CRC, New York, ch. 10. \doi{10.1201/9780429027192}
 }

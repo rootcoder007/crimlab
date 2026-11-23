@@ -48,8 +48,14 @@ north), \code{r}, \code{var}, \code{sd}, \code{w} (the total weight) and \code{n
 \description{
 The mean direction of a set of directions, the mean resultant length
 \code{R} (from 0, directions spread evenly, to 1, all the same), the circular
-variance \code{1 - R} and the circular standard deviation
-\verb{sqrt(-2 log R)} (Mardia and Jupp 2000). Directions are given as angles,
+variance \code{1 - R} and the circular standard deviation (Mardia and Jupp
+2000): with weights \eqn{w_i} and angles \eqn{\theta_i}{theta_i},
+\deqn{\bar C = \frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S =
+  \frac{\sum w_i \sin\theta_i}{\sum w_i}, \quad \bar\theta =
+  \operatorname{atan2}(\bar S, \bar C), \quad R = \sqrt{\bar C^2 + \bar
+  S^2}, \quad \mathrm{sd} = \sqrt{-2 \log R}.}{C = sum w cos(theta) / sum
+  w, S = sum w sin(theta) / sum w, theta = atan2(S, C), R = sqrt(C^2 +
+  S^2), sd = sqrt(-2 log R).} Directions are given as angles,
 or as points seen from an origin (the directions of incidents from an
 offender's base, say). The mean direction of points depends on the
 origin chosen. That \code{R} lies in \verb{[0, 1]} is proved in Lean: see

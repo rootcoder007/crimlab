@@ -38,7 +38,7 @@ mlsmu(D, nstart = 1, maxit = 50)$stress
 }
 \references{
 Poole, K. T. (1984). Least squares metric, unidimensional
-unfolding. \emph{Psychometrika}, 49(3), 311-323.
+unfolding. \emph{Psychometrika}, 49(3), 311-323. \doi{10.1007/BF02306022}
 
 Bakker, R. and Poole, K. T. (2013). Bayesian metric
 multidimensional scaling. \emph{Political Analysis}, 21(1), 125-140.

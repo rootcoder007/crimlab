@@ -40,27 +40,59 @@ group (Oaxaca 1973; Blinder 1973), with delta-method standard errors
 (Jann 2008).
 }
 \details{
-With \code{D} the difference of the covariate means (group A minus group B,
-the constant first) and \code{Delta} the difference of the coefficients, the
-gap is exactly \verb{D'b_B + xbar_A'Delta} (explained at B's coefficients,
-\code{exp}, and unexplained, \code{unexp}), and equally \verb{D'b_A + xbar_B'Delta}
-(\code{expa}, \code{unexpa}), and \verb{D'b_B + xbar_B'Delta + D'Delta} (endowments,
-coefficients and their interaction). The two explained parts differ by
+With \eqn{\bar x_A}{xbar_A} and \eqn{\bar x_B}{xbar_B} the covariate
+means of the two groups (the constant first), \eqn{b_A} and \eqn{b_B}
+their least squares coefficients, \eqn{D = \bar x_A - \bar x_B}{D =
+xbar_A - xbar_B} and \eqn{\Delta = b_A - b_B}{Delta = b_A - b_B}, the
+gap in mean outcome \eqn{\bar y_A - \bar y_B = \bar x_A' b_A - \bar x_B'
+b_B}{ybar_A - ybar_B = xbar_A'b_A - xbar_B'b_B} is exactly
+\deqn{\bar y_A - \bar y_B = \underbrace{D' b_B}_{\mathrm{exp}} +
+\underbrace{\bar x_A' \Delta}_{\mathrm{unexp}} =
+\underbrace{D' b_A}_{\mathrm{expa}} + \underbrace{\bar x_B'
+\Delta}_{\mathrm{unexpa}} = \underbrace{D' b_B}_{\mathrm{endow}} +
+\underbrace{\bar x_B' \Delta}_{\mathrm{coef}} + \underbrace{D'
+\Delta}_{\mathrm{inter}}:}{
+gap = D'b_B + xbar_A'Delta (exp + unexp)
+    = D'b_A + xbar_B'Delta (expa + unexpa)
+    = D'b_B + xbar_B'Delta + D'Delta (endow + coef + inter):}
+explained at B's coefficients and unexplained, the same with the roles
+swapped, and endowments, coefficients and their interaction. The two
+explained parts differ by
 exactly the interaction, so how much of a gap is "explained" depends on
 which group's coefficients are taken as the standard: \code{oaxbd()} reports
-both. \code{by} splits the first decomposition by covariate; its unexplained
+both. \code{by} splits the first decomposition by covariate \eqn{j}, into
+\eqn{D_j b_{B,j}}{D_j b_B,j} (\code{exp}) and \eqn{\bar x_{A,j} \Delta_j}{xbar_A,j
+Delta_j} (\code{unexp}), with \code{shift} \eqn{= \Delta_j}{= Delta_j}; its unexplained
 lines are not identified one by one: moving a covariate's origin by \code{c}
 for everyone moves \code{c} times its \code{shift} between that line and the
 constant's, leaving the total alone (Oaxaca and Ransom 1999), and for a
 factor coded as indicators the split depends on the category left out.
 See \code{proof("oaxbd")}.
 
+For a part \eqn{u'w} built from two independent estimates \eqn{u} and
+\eqn{w} with covariance matrices \eqn{V_u} and \eqn{V_w}, the variance
+is taken as \deqn{\mathrm{Var}(u'w) \approx w' V_u w + u' V_w u,}{Var(u'w)
+~ w' V_u w + u' V_w u,} with \eqn{V(\bar x)}{V(xbar)} the covariance of
+the covariates over the group's size, \eqn{V(D)} the sum of the two
+groups' and \eqn{V(\Delta)}{V(Delta)} the sum of the two coefficient
+covariances (classical least squares variances); the gap's own standard
+error is \eqn{\sqrt{s_A^2 / n_A + s_B^2 / n_B}}{sqrt(s_A^2 / n_A + s_B^2 /
+n_B)}, with \eqn{s^2} and \eqn{n} each group's outcome variance and
+size. The intervals are \code{est} \eqn{\pm z \cdot}{+/- z} \code{se}, with
+\eqn{z} the normal quantile at \code{conf}.
+
 The standard errors treat the two groups, and the means and coefficients
-within each, as independent, and leave out a term of smaller order, as
-Jann (2008) does. The unexplained part is what the model's covariates do
+within each, as independent, and leave out the term
+\eqn{\mathrm{tr}(V_u V_w)}{tr(V_u V_w)} of smaller order, as Jann (2008)
+does. The unexplained part is what the model's covariates do
 not account for. It is not a measure of discrimination: it holds every
 influence the covariates miss, and the covariates can themselves carry
 earlier unequal treatment.
+
+Errors: outcomes or covariates not finite, a factor or text column in
+\code{x}, rows of \code{x} not matching \code{y}, \code{grp} without exactly two groups, a
+group with no more cases than coefficients, a \code{ref} that names neither
+group, \code{conf} outside (0, 1).
 }
 \examples{
 set.seed(3)

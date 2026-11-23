@@ -53,7 +53,10 @@ is. An \code{arg} of \code{recipe} derives columns first, in the order of the ro
 \code{keep} drops the rows missing any of the columns named in \code{recode}; \code{long}
 stacks the two count columns named in \code{recode} as \code{count} with \code{with} 1 for
 the first; \code{acvm} and \code{pyr} reduce one row per placement to one per person
-and year (see Details of the returned attributes), and \code{acnv} does so the
+and year (\code{acvm}: \code{ac}, the number of distinct combinations of the three
+alert flags over the person's rows; \code{vm}, the region changes, within a
+row and from the person's previous row; \code{hiac}, \code{ac >= 2}; \code{pyr}: \code{np},
+the placements; \code{nreg}, the distinct regions; \code{ac}), and \code{acnv} does so the
 naive way (\code{acn}, the most alert flags on one row; \code{vmany}, 1 when any row
 changes region; \code{hiacn}, \code{acn >= 2}); \code{pairb} adds \code{tb} (two or more of the
 three alert flags) and \code{yb} (\code{Number_Of_Placements} of 2 or more); \code{pairc}
@@ -78,6 +81,16 @@ gives the same result: \code{args}, the generic's arguments, beside \code{preset
 by its bytes, as R orders it under \code{LC_COLLATE=C}, so where R runs in
 another locale the columns of a \code{dum} recode and the order of the
 person-year recipes can differ for labels that sort differently there.
+
+A preset reproduces the layout of a published analysis; it does not
+check that the table given is the published one. Run \code{\link[=prechk]{prechk()}} first
+on a table from another source.
+
+Errors: \code{data} given without \code{preset}, or not a data frame; \code{preset}
+not one name, or naming no preset; a preset table without the columns
+\code{preset}, \code{generic} and \code{arg}, or holding more than one preset;
+\code{data} missing a column the preset or a recipe reads; an unknown
+recipe; a label that a mapping does not cover and no \code{*} row.
 }
 \examples{
 head(clprep())
@@ -99,4 +112,8 @@ mine <- data.frame(preset = "my-cnt", generic = "cntreg",
 e <- data.frame(count = c(4, 30, 6, 41), sex = c("f", "m", "f", "m"),
                 year = c(1, 1, 2, 2))
 cntreg(clprep(e, mine))
+}
+\seealso{
+\code{\link[=prechk]{prechk()}} to check a table against a preset's layout, and
+\code{\link[=catchk]{catchk()}} to audit categorical columns.
 }

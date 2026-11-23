@@ -31,6 +31,17 @@ Splits each group's disparity in force per resident, against a reference
 group, into a disparity in contact per resident times a disparity in force
 per contact. The split is a product, never a sum. See \code{proof("dspbm")}.
 }
+\details{
+With population \eqn{P_g}, contacts \eqn{C_g} and uses of force
+\eqn{F_g} of group \eqn{g}, against the reference \eqn{r},
+\deqn{\underbrace{\frac{F_g / P_g}{F_r / P_r}}_{rd} =
+  \underbrace{\frac{C_g / P_g}{C_r / P_r}}_{cd} \times
+  \underbrace{\frac{F_g / C_g}{F_r / C_r}}_{fd}.}{rd = cd x fd: (F_g /
+  P_g) / (F_r / P_r) = [(C_g / P_g) / (C_r / P_r)] [(F_g / C_g) / (F_r /
+  C_r)].}
+Which benchmark (residents, contacts) is right is a question the
+arithmetic does not settle.
+}
 \examples{
 dspbm(pop = c(a = 9000, b = 1000), contact = c(a = 900, b = 300),
       force = c(a = 9, b = 6))

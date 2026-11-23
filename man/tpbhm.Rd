@@ -31,6 +31,7 @@ probability that the coefficient is above 0, \code{prior} the prior's
 standard deviation); \code{sigma}, the noise standard deviation; \code{tau2};
 \code{groups}, \code{NULL} or a data frame with one row per group (\code{group}, \code{n},
 \code{raw} the mean residual, \code{shrink} the factor, \code{pooled} the shrunk
+group effect \eqn{\lambda_j r_j}{lambda_j r_j}, to add to the
 intercept); \code{fitted}; \code{level}.
 }
 \description{
@@ -43,6 +44,34 @@ preserves) is set through \code{pm} and \code{psd}, and the data revise it. With
 groups (cemeteries, sites) the mean residual of each group is shrunk
 towards 0 by the method of moments: \code{tau2} is the variance between the
 group means beyond what the noise explains.
+}
+\details{
+With \eqn{X} the design (an intercept and the columns of \code{x}, \eqn{p}
+terms), \eqn{s^2} the least-squares residual variance on \eqn{n - p}
+(the variance of \code{y} when the fit is exact), prior means \eqn{m_0} and
+\eqn{D = \mathrm{diag}(1 / \mathrm{psd}^2)}{D = diag(1 / psd^2)}, the
+posterior of the coefficients is normal with
+\deqn{\Sigma = (X^\top X / s^2 + D)^{-1}, \qquad \mu = \Sigma (X^\top y /
+  s^2 + D m_0);}{Sigma = (X'X / s^2 + D)^-1, mu = Sigma (X'y / s^2 + D
+  m0);}
+\code{mean} is \eqn{\mu}{mu}, \code{sd} the root of the diagonal of
+\eqn{\Sigma}{Sigma}, the interval \eqn{\mu \pm z_{1 - \alpha/2}\,
+\mathrm{sd}}{mu +/- z(1 - alpha/2) sd} and \code{ppos}
+\eqn{\Phi(\mu / \mathrm{sd})}{Phi(mu / sd)}. With groups, \eqn{r_j} is
+the mean residual from the posterior mean fit in group \eqn{j} of
+\eqn{n_j} cases, \eqn{J} the groups, and
+\deqn{\tau^2 = \max\Big(0, \frac{1}{J - 1} \sum_j (r_j - \bar r)^2 -
+  \frac{1}{J} \sum_j \frac{s^2}{n_j}\Big), \qquad \lambda_j =
+  \frac{\tau^2}{\tau^2 + s^2 / n_j},}{tau2 = max(0, var(r_j) - mean(s^2 /
+  n_j)), lambda_j = tau2 / (tau2 + s^2 / n_j),}
+with \code{pooled} the shrunk group effect \eqn{\lambda_j r_j}{lambda_j r_j}.
+Fixing the noise variance at its estimate makes the intervals a little
+narrow in small samples; the prior matters most when the data are few.
+
+Errors: \code{y} or \code{x} not finite, fewer than two cases, or \code{x} with
+another number of rows; a design that is not of full rank; \code{pm} or
+\code{psd} neither one number nor one per term, or \code{psd} not positive;
+\code{grp} with fewer than two groups; \code{level} outside 0 to 1.
 }
 \examples{
 set.seed(1)

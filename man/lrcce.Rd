@@ -30,17 +30,42 @@ The cross-sectionally augmented autoregressive distributed lag
 sec. 3.2) sets them out, from the unit estimates of \code{\link[=ccepnl]{ccepnl()}}.
 }
 \details{
-A dynamic panel \code{y_it = mu_i + sum_l} \verb{lambda_l,i y_i,t-l + sum_l}
-\verb{beta_l,i x_i,t-l + averages} \code{+ e_it} fitted unit by unit (\code{ccepnl()}
-with \code{ylag} lags of \code{y} and the lags of \code{x} as columns of its \code{x}) has
-the long-run effect of \code{x} on the steady state of \code{y}
-\verb{theta_i = sum_l beta_l,i /} \verb{(1 - sum_l lambda_l,i)} (Ditzen 2021, eq. 3
-and sec. 3.2). Each unit's \code{theta_i} is computed from its estimates;
-the mean group estimate is their mean and its variance the mean
-group variance \verb{sum_i (theta_i - mean)^2 /} \code{(N (N - 1))} (Pesaran and
-Smith 1995, as Chudik et al. 2016 apply it). The adjustment speed
-\verb{phi_i = 1 - sum_l lambda_l,i} of the error-correction form (Ditzen
-2021, sec. 3.1) is reported the same way as \code{"phi"}.
+A dynamic panel \deqn{y_{it} = \mu_i + \sum_{l=1}^{p} \lambda_{l,i}
+y_{i,t-l} + \sum_{l=0}^{q} \beta_{l,i} x_{i,t-l} + \text{averages} +
+e_{it}}{y_it = mu_i + sum_l lambda_l,i y_i,t-l + sum_l beta_l,i x_i,t-l
++ averages + e_it} fitted unit by unit (\code{ccepnl()} with \code{ylag} lags of
+\code{y} and the lags of \code{x} as columns of its \code{x}; "averages" are the
+cross-sectional means that absorb common factors) has the long-run
+effect of \code{x} on the steady state of \code{y} and the adjustment speed
+\deqn{\theta_i = \frac{\sum_l \beta_{l,i}}{1 - \sum_l \lambda_{l,i}},
+\qquad \phi_i = 1 - \sum_l \lambda_{l,i}}{
+theta_i = sum_l beta_l,i / (1 - sum_l lambda_l,i),
+phi_i = 1 - sum_l lambda_l,i}
+(Ditzen 2021, eq. 3
+and secs. 3.1 and 3.2). Each unit's \eqn{\theta_i}{theta_i} is computed
+from its estimates; the mean group estimate and its variance are
+\deqn{\bar\theta = \frac{1}{N} \sum_i \theta_i, \qquad
+\widehat{\mathrm{Var}}(\bar\theta) = \frac{\sum_i (\theta_i -
+\bar\theta)^2}{N (N - 1)}}{
+thetabar = sum_i theta_i / N,
+Var(thetabar) = sum_i (theta_i - thetabar)^2 / (N (N - 1))}
+over the \eqn{N} units
+(Pesaran and Smith 1995, as Chudik et al. 2016 apply it), with \code{z} the
+estimate over its standard error and a normal interval at \code{level}.
+\eqn{\phi_i}{phi_i} is reported the same way as \code{"phi"}; a mean
+\eqn{\phi}{phi} near 0 means slow adjustment and an unstable
+long-run effect.
+
+The long-run effect is a ratio: a unit whose lags of \code{y} sum close to
+1 has a huge \eqn{\theta_i}{theta_i} that can dominate the mean, so
+look at the unit values (attribute \code{units}) before reading the mean.
+The estimate is of an association that persists in the series; it is
+causal only under the assumptions of the underlying model.
+
+Errors: \code{object} not a fit or a matrix of unit estimates with named
+columns, fewer than two units, \code{x} or \code{ylag} naming columns that are
+not there, a fit with no lags of \code{y}, a unit whose lags of \code{y} sum to
+1, \code{level} out of range.
 
 The cross-sectionally augmented distributed lag (CS-DL) estimator of
 the same paper needs no function of its own: \code{ccepnl()} with \code{x} and
@@ -85,12 +110,13 @@ Chudik, A., Mohaddes, K., Pesaran, M. H. and Raissi, M. (2016).
 Long-run effects in large heterogeneous panel data models with
 cross-sectionally correlated errors. In \emph{Essays in Honor of Aman
 Ullah} (Advances in Econometrics, vol. 36), 85-135. Emerald.
+\doi{10.1108/S0731-905320160000036013}
 
 Pesaran, M. H. and Smith, R. (1995). Estimating long-run
 relationships from dynamic heterogeneous panels. \emph{Journal of
-Econometrics}, 68, 79-113. \doi{10.1016/0304-4076(94)01644-F}
+Econometrics}, 68(1), 79-113. \doi{10.1016/0304-4076(94)01644-F}
 
 Bailey, N., Kapetanios, G. and Pesaran, M. H. (2016). Exponent of
 cross-sectional dependence: estimation and inference. \emph{Journal of
-Applied Econometrics}, 31, 929-960. \doi{10.1002/jae.2476}
+Applied Econometrics}, 31(6), 929-960. \doi{10.1002/jae.2476}
 }

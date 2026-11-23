@@ -19,14 +19,23 @@ The false positive rates, one per triple.
 }
 \description{
 Chouldechova's (2017) identity: in any confusion table, the false
-positive rate is \code{p / (1 - p) (1 - ppv) / ppv} \code{(1 - fnr)}, from the base
-rate \code{p}, the positive predictive value \code{ppv} and the false negative
-rate \code{fnr}. So two groups whose scores are equally calibrated (the same
+positive rate is \deqn{\mathrm{fpr} = \frac{p}{1 - p} \cdot \frac{1 -
+\mathrm{ppv}}{\mathrm{ppv}} \cdot (1 - \mathrm{fnr}),}{fpr = p / (1 - p)
+* (1 - ppv) / ppv * (1 - fnr),} from the base rate \eqn{p} (the share
+with the outcome), the positive predictive value \code{ppv} (the share of
+those flagged who have the outcome) and the false negative rate \code{fnr}
+(the share of those with the outcome who are not flagged). So two
+groups whose scores are equally calibrated (the same
 \code{ppv}) and miss equally (the same \code{fnr}) but whose base rates differ
 must have different false positive rates: no score, however it is
 built, can equalise all three. The identity is arithmetic, true of any
 tool on any data; it says which equalities cannot hold together, not
 which one should give way. See \code{proof("impfpr")}.
+}
+\details{
+Errors: a base rate not strictly between 0 and 1, a \code{ppv} not above 0
+or above 1, an \code{fnr} below 0 or not below 1, lengths that do not
+match.
 }
 \examples{
 # the same ppv and fnr, different base rates: different fpr

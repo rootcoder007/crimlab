@@ -55,7 +55,33 @@ period, \code{chg} holds every change the two columns allow, and an
 interval that spans 0 cannot tell a rise from a fall. See
 \code{proof("pbbnd")}.
 }
+\details{
+For a published count \eqn{x} rounded to base \eqn{r} = \code{rnd}, the
+true count lies in \eqn{[\max(0, x - r/2), x + r/2]}{[max(0, x - r/2),
+x + r/2]} for \code{"nearest"} and in \eqn{[\max(0, x - (r - 1)), x + (r -
+1)]}{[max(0, x - (r - 1)), x + (r - 1)]} for \code{"random"}. A cell
+suppressed below \eqn{k} lies in \eqn{[0, k - 1]}. With the bounds
+\eqn{[L_1, U_1]} now and \eqn{[L_0, U_0]} before, the change lies in
+\eqn{[L_1 - U_0, U_1 - L_0]} and the percent change in
+\eqn{[100 (L_1 / U_0 - 1), 100 (U_1 / L_0 - 1)]}{[100 (L1 / U0 - 1),
+100 (U1 / L0 - 1)]} (\code{NA} where the divisor is 0). With a population
+\eqn{P}, a rate's bounds are \eqn{\mathrm{per} \cdot L / P}{per L / P}
+and \eqn{\mathrm{per} \cdot U / P}{per U / P}. These are the bounds of
+every count the table allows, not a confidence interval: no
+probability is attached to the values inside.
+
+Errors: \code{x} or \code{prev} not numbers or text cells, a number below 0 or
+not finite, or a text cell that is neither a number nor a suppression
+mark; \code{prev} not one cell per cell of \code{x}; \code{rnd} not above 0; \code{kind}
+not one of the two; a suppressed cell with neither a \code{"<k"} limit nor
+\code{suplim}; \code{pop} or \code{prepop} not above 0, or not one number or one per
+cell; \code{per} not above 0.
+}
 \examples{
 pbbnd(c("1,240", "35", "<5", "x"), rnd = 5, suplim = 10)
 pbbnd(c(120, 15), rnd = 5, prev = c(100, 20), pop = 5e4)
+}
+\seealso{
+\code{\link[=yoypx]{yoypx()}} for the change of a published series with exact
+intervals, and \code{\link[=bandx]{bandx()}} for banded categories.
 }

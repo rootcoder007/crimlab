@@ -70,23 +70,47 @@ burglaries and the mean of \code{b} at each step; and \code{mode}.
 }
 \description{
 Simulates the model of residential burglary of Short et al. (2008) on
-an \code{n} by \code{n} grid of houses that wraps at its edges. Each site has an
-attractiveness \code{a0 + b}; \code{b} rises by \code{theta} with every burglary
-there, spreads to the four neighbours at rate \code{eta} and decays at rate
-\code{omega}, so that burglaries draw further burglaries (repeat and
-near-repeat victimisation). In the \code{"agent"} model offenders
-(\code{rho}, whole numbers per site) burgle with probability
-\eqn{1 - e^{-(a_0 + b) dt}} and leave, or else move to a neighbouring
-site chosen in proportion to its attractiveness; new offenders arrive
-at \code{gam} per site per unit time. In the \code{"pde"} model the densities
-follow the continuum limit, \eqn{b_t = (\eta D / z) \Delta b - \omega
-b + \epsilon D \rho A} and \eqn{\rho_t = (D / z)(\Delta \rho - 2 \nabla
-\cdot (\rho \nabla A / A)) - \rho A + \gamma} with \eqn{A = a_0 + b},
-by explicit Euler steps on a grid of spacing \code{dx}; \code{sup} marks sites
-where policing suppresses crime (no burglaries there). The step must
-satisfy \verb{dt <= z dx^2 / (4 dif max(1, eta))}.
+an \code{n} by \code{n} grid of houses that wraps at its edges, so that
+burglaries draw further burglaries (repeat and near-repeat
+victimisation). Each site \eqn{s} has an attractiveness \eqn{A_s = a_0
++ B_s}{A_s = a0 + B_s}, with \eqn{B_s} the dynamic part \code{b}.
 }
 \details{
+In the \code{"agent"} model each offender at \eqn{s} (\code{rho}, whole numbers
+per site) burgles with probability \eqn{1 - e^{-A_s \delta t}}{1 -
+exp(-A_s dt)} and leaves, or else moves to one of the four neighbours
+\eqn{s'} with probability \eqn{A_{s'} / \sum_{s'' \sim s}
+A_{s''}}{A_s' / sum of the neighbours' A}. Then, with \eqn{E_s} the
+burglaries at \eqn{s} in the step,
+\deqn{B_s \leftarrow \Big\{(1 - \eta) B_s + \frac{\eta}{4} \sum_{s' \sim
+  s} B_{s'}\Big\} (1 - \omega\, \delta t) + \theta E_s,}{B_s <- ((1 - eta)
+  B_s + eta / 4 sum of the neighbours' B) (1 - omega dt) + theta E_s,}
+and new offenders arrive at each site as a Poisson count of mean
+\eqn{\gamma\, \delta t}{gam dt}.
+
+In the \code{"pde"} model the densities follow the continuum limit
+\deqn{\partial_t B = \frac{\eta D}{z} \Delta B - \omega B + \epsilon D
+  \rho A, \qquad \partial_t \rho = \frac{D}{z} \Big\{\Delta \rho - 2
+  \nabla \cdot \Big(\frac{\rho}{A} \nabla A\Big)\Big\} - \rho A +
+  \gamma,}{dB/dt = (eta D / z) Lap(B) - omega B + eps D rho A, drho/dt =
+  (D / z)(Lap(rho) - 2 div(rho grad(A) / A)) - rho A + gam,}
+with \eqn{D} = \code{dif}, \eqn{\epsilon}{eps} = \code{eps}, \eqn{\Delta}{Lap} the
+five-point Laplacian on a grid of spacing \code{dx} and explicit Euler steps;
+\code{sup} marks sites where policing suppresses crime (the crime rate
+\eqn{\rho A}{rho A} is 0 there). The step must satisfy
+\eqn{\delta t \le z\, \delta x^2 / (4 D \max(1, \eta))}{dt <= z dx^2 / (4
+dif max(1, eta))}. \code{tot} is the burglaries at each site (\code{"agent"}) or
+\eqn{\sum_t \rho A\, \delta t}{sum of rho A dt} (\code{"pde"}).
+
+The model is a stylised mechanism for how hot spots form; its constants
+are not estimated from data, and a simulated hot spot is not a
+forecast for a real place.
+
+Errors: constants outside the ranges below, or \eqn{\omega\, \delta t
+> 1}{omega dt > 1}; \code{b}, \code{rho} or \code{sup} not \code{n} by \code{n}, or below 0;
+for \code{"pde"}, a step too large for the bound above, or a field that goes
+below 0 during the run (take a smaller \code{dt}).
+
 Started at the uniform steady state \code{\link[=sdbthr]{sdbthr()}} gives, the \code{"pde"}
 model stays there; started near it, a mode grows or dies at the rate
 \code{\link[=sdbthr]{sdbthr()}} predicts for its wavenumber. Without offenders the

@@ -53,10 +53,16 @@ of burglary and shootings (Knox 1964; Townsley, Homel and Chaseling
 2003). Every pair of incidents within the largest distance is put in a
 band of distance, \verb{(ds[k - 1], ds[k]]}, and a band of time, \verb{(dt[l - 1], dt[l]]} (the first bands start at 0 and include it), and each cell's
 count is compared with its expectation when the times are exchangeable
-among the locations, which is exact: \verb{E = S_k T_l / P}, with \code{S_k} the
-pairs in distance band \code{k}, \code{T_l} the pairs in time band \code{l} and \code{P = n (n - 1) / 2}. Each cell has a one-sided permutation p-value, the times
-shuffled among the locations \code{nsim} times from \code{seed}, and the Poisson
-tail \code{P(X >= obs)} with the expectation as its mean, the classical Knox
+among the locations, which is exact:
+\deqn{E_{kl} = \frac{S_k T_l}{P}, \quad P = \frac{n (n - 1)}{2},}{E_kl
+= S_k T_l / P, P = n (n - 1) / 2,}
+with \eqn{S_k}{S_k} the pairs in distance band \eqn{k}, \eqn{T_l}{T_l}
+the pairs in time band \eqn{l} and \eqn{n} the incidents. A ratio
+\eqn{O_{kl} / E_{kl}}{O_kl / E_kl} above 1 means more pairs close in
+both space and time than chance gives. Each cell has a one-sided
+permutation p-value, the times shuffled among the locations \code{nsim}
+times from \code{seed}, and the Poisson tail \code{P(X >= obs)} with the
+expectation as its mean, the classical Knox
 approximation for a rare cell. Cells are tested separately: a table of
 many cells shows some small p-values by chance alone. A near-repeat
 pattern also arises when one offender commits a series; the test

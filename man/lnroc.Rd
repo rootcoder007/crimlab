@@ -70,6 +70,20 @@ target-absent lineup then counts, divided by \code{size} (the rate at which
 an innocent suspect would be picked in a fair lineup).
 }
 \details{
+With \eqn{N_{TP}}{N_TP} and \eqn{N_{TA}}{N_TA} the target-present and
+target-absent lineups of a procedure, \eqn{S_{TP}(c)}{S_TP(c)} the
+suspect identifications at confidence \eqn{c} or above in the first and
+\eqn{S_{TA}(c)}{S_TA(c)} those of the innocent suspect in the second (or
+every identification over \code{size}), \deqn{\mathrm{hr}(c) =
+\frac{S_{TP}(c)}{N_{TP}}, \quad \mathrm{far}(c) =
+\frac{S_{TA}(c)}{N_{TA}}, \quad \mathrm{dr}(c) =
+\frac{\mathrm{hr}(c)}{\mathrm{far}(c)},}{
+hr(c) = S_TP(c) / N_TP, far(c) = S_TA(c) / N_TA, dr(c) = hr(c) / far(c),}
+and with the points
+\eqn{(f_0, h_0) = (0, 0), (f_1, h_1), \dots}{(f_0, h_0) = (0, 0), (f_1,
+h_1), ...} in order of falling cut, cut at \eqn{F} = \code{far},
+\deqn{\mathrm{pauc} = \sum_r \tfrac12 (f_r - f_{r-1}) (h_r +
+h_{r-1}).}{pauc = sum_r (f_r - f_(r-1)) (h_r + h_(r-1)) / 2.}
 \itemize{
 \item \code{roc}: the hit rate \code{hr}, false alarm rate \code{far} and diagnosticity
 ratio \code{dr = hr / far} at each cut.
@@ -91,9 +105,16 @@ divided by the lineup's size as the false alarm rates of their Table
 3 are: with \code{size}, \code{size * pauc} is on their scale.
 \item \code{cac}: the confidence-accuracy characteristic (Mickes 2015): at each
 confidence level alone, the share of suspect identifications that are
-correct, \code{hr / (hr + far)} of that level, which assumes guilty and
-innocent suspects equally common.
+correct, \eqn{\mathrm{acc} = h_c / (h_c + f_c)}{acc = h_c / (h_c +
+  f_c)}, with \eqn{h_c} and \eqn{f_c} the hit and false alarm rates of
+that level alone, which assumes guilty and innocent suspects equally
+common.
 }
+
+The curves compare procedures over many witnesses; they do not say
+whether one witness's identification is correct, and the accuracy of
+a confidence level depends on how often the police put an innocent
+suspect in a lineup, which the data do not show.
 
 The ROC points and the partial areas reproduce the rates of Table 3 of
 Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas

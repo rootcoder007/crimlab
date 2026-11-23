@@ -42,6 +42,30 @@ defines fairness, and when base rates differ between groups the error
 rates and the predictive values cannot all be equal at once
 (Chouldechova 2017); the table shows which differ, not which should not.
 }
+\details{
+In group \eqn{g}, with \eqn{TP}, \eqn{FP}, \eqn{TN}, \eqn{FN} the counts
+of true and false positives and negatives and \eqn{n} the group's size,
+\deqn{acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad
+  tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad
+  npv = \frac{TN}{TN + FN},}{acc = (TP + TN) / n, tpr = TP / (TP + FN),
+  tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),}
+\eqn{fpr = 1 - tnr}, \eqn{fnr = 1 - tpr}, \eqn{ppos = (TP + FP) / n},
+\eqn{npos = TP + FP} and
+\deqn{mcc = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP + FP)(TP + FN)
+  (TN + FP)(TN + FN)}}.}{mcc = (TP TN - FP FN) / sqrt((TP + FP)(TP + FN)
+  (TN + FP)(TN + FN)).}
+Each of the first eight is a proportion \eqn{x / m}; its Wilson interval
+is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}, that
+is \eqn{c \pm h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
+\eqn{h = \frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}}{h = z / (m +
+z^2) sqrt(x (m - x) / m + z^2 / 4)}, \eqn{z} the normal quantile of
+\eqn{(1 + conf) / 2}. The ratios are plain divisions by the base group's
+value (\code{Inf} or \code{NaN} when that value is 0). The rates describe the
+tool on these cases; they say nothing about any one person scored.
+
+Errors: \code{score} not finite, \code{y} not 0 or 1, missing or mismatched
+\code{grp}, \code{cut} not one number, an unknown \code{base}, \code{conf} outside (0, 1).
+}
 \examples{
 set.seed(1)
 g <- rep(c("a", "b"), each = 100)

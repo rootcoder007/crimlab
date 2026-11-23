@@ -39,6 +39,30 @@ doing anything. That \verb{B*} lies in \verb{[0, 1]}, minimises the loss and
 never does worse than no shrinkage is proved in Lean: see
 \code{proof("ebshr")}.
 }
+\details{
+With weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}, the
+code computes
+\deqn{\bar y = \frac{1}{W} \sum_i w_i y_i, \qquad S_y = \frac{1}{W}
+  \sum_i w_i (y_i - \bar y)^2, \qquad \hat S_\theta = \max(S_y - v,
+  0),}{ybar = sum(w y) / W,  S_y = sum(w (y - ybar)^2) / W,  S_theta =
+  max(S_y - v, 0),}
+\eqn{B^* = v / (v + \hat S_\theta)}{B* = v / (v + S_theta)} (0 when both
+are 0), the shrunk value \eqn{(1 - B) y_i + B \bar y}{(1 - B) y_i + B
+ybar} and the fall \eqn{B (y_i - \bar y)}{B (y_i - ybar)}, with
+\eqn{v} = \code{v} (by default \eqn{\bar y}{ybar}) and \eqn{B} = \code{b} or
+\eqn{B^*}{B*}. \code{S_y} has divisor \eqn{W}, not \eqn{W - 1}. The
+guarantee that shrinkage does no worse holds at the true variances;
+with \eqn{\hat S_\theta}{S_theta} estimated from a few places it holds
+only approximately.
+
+The shrunk count is an estimate of a place's underlying rate, not a
+forecast that it will fall; a place whose count does not fall by \code{fall}
+after a programme is not thereby shown to have been helped or harmed.
+
+Errors: \code{y} not finite numbers, or fewer than two; \code{v} below 0; \code{w}
+not one weight from 0 per place, or with a sum of 0; \code{b} not from 0 to
+1.
+}
 \examples{
 y <- c(40, 12, 9, 25, 7, 31, 5, 18)
 s <- ebshr(y)
@@ -46,6 +70,11 @@ s
 s$est[which.max(y), ]
 }
 \references{
+James, W. and Stein, C. (1961). Estimation with quadratic loss. In
+J. Neyman (ed.), \emph{Proceedings of the Fourth Berkeley Symposium on
+Mathematical Statistics and Probability}, Vol. 1, 361-379. Berkeley:
+University of California Press.
+
 Efron, B. and Morris, C. (1975). Data analysis using Stein's
 estimator and its generalizations. \emph{Journal of the American
 Statistical Association}, 70(350), 311-319.

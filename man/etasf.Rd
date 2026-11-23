@@ -26,24 +26,51 @@ An object of class \code{etasf}, a list: \code{par}, \code{se} and \code{cov} of
 was estimated; \code{n} and \code{hor}.
 }
 \description{
-Fits the temporal epidemic-type aftershock sequence (ETAS) model of
-Ogata (1988) to event times with marks (a magnitude, the number of
-victims, the severity of an incident): \deqn{\lambda(t) = \mu + K
-\sum_{t_j < t} e^{\alpha (m_j - m_0)} (t - t_j + c)^{-p},} so bigger
-events trigger more, and the triggering decays as a power of the time
-since (the modified Omori law). Without marks, or with constant ones,
-\eqn{\alpha} is fixed at 0 and the model is a Hawkes process with a
-Lomax kernel (that of \code{\link[=hwkfit]{hwkfit()}} with shape \eqn{p - 1} and scale
-\eqn{c}). The log-likelihood over \verb{[0, hor]} is maximised with its
+Asks whether larger or more serious events (a magnitude, the number of
+victims, the severity of an incident) set off more events after them,
+and how slowly that effect fades. Fits the temporal epidemic-type
+aftershock sequence (ETAS) model of Ogata (1988) to event times with
+marks: \deqn{\lambda(t) = \mu + K \sum_{t_j < t} e^{\alpha (m_j - m_0)}
+(t - t_j + c)^{-p},}{lambda(t) = mu + K sum_(t_j < t) exp(alpha (m_j -
+m0)) (t - t_j + c)^(-p),} with \eqn{\mu} the background rate per unit
+of time, \eqn{K} the productivity, \eqn{m_j} the mark of event \eqn{j},
+\eqn{m_0} the reference mark (\code{m0}), \eqn{\alpha} the gain in
+triggering per unit of mark, and \eqn{c > 0} and \eqn{p > 1} the offset
+and power of the decay. So bigger events trigger more, and the
+triggering decays as a power of the time since (the modified Omori
+law). Without marks, or with constant ones, \eqn{\alpha} is fixed at 0
+and the model is a Hawkes process with a Lomax kernel (that of
+\code{\link[=hwkfit]{hwkfit()}} with shape \eqn{p - 1} and scale \eqn{c}).
+}
+\details{
+The log-likelihood over \verb{[0, hor]} is \deqn{\ell = \sum_i \log
+\lambda(t_i) - \mu\, \mathrm{hor} - K \sum_j e^{\alpha (m_j - m_0)}
+\frac{c^{-(p-1)} - (\mathrm{hor} - t_j + c)^{-(p-1)}}{p - 1};}{l =
+sum_i log lambda(t_i) - mu hor - K sum_j exp(alpha (m_j - m0)) (c^(-(p -
+1)) - (hor - t_j + c)^(-(p - 1))) / (p - 1);} it is maximised with its
 analytic gradient by BFGS over the logarithms of \eqn{\mu}, \eqn{K},
-\eqn{c} and \eqn{p - 1} (and \eqn{\alpha}), from two starts or \code{start};
-standard errors from the numerical Hessian of the gradient. \code{branch} is
-the branching ratio \eqn{K \bar{e^{\alpha (m - m_0)}} c^{1 - p} / (p -
-1)}, the mean number of events each event triggers. On data with
-little power-law tail the likelihood rises towards the exponential
-limit of the kernel (\code{c} and \code{p} growing together): the fit then stops
-with \code{conv} \code{FALSE}, and \code{\link[=hwkfit]{hwkfit()}}'s exponential kernel is the better
-model.
+\eqn{c} and \eqn{p - 1} (and \eqn{\alpha} itself), from two starts or
+\code{start}; standard errors from the numerical Hessian of the gradient.
+\code{aic} is \eqn{-2\ell + 2q}{-2 l + 2 q}, with \eqn{q} = 5 parameters,
+or 4 when \eqn{\alpha} is fixed. \code{branch} is the branching ratio
+\deqn{K \, \overline{e^{\alpha (m - m_0)}} \, \frac{c^{1 - p}}{p -
+1},}{K mean(exp(alpha (m - m0))) c^(1 - p) / (p - 1),} the mean number
+of events each event triggers, with the mean taken over the observed
+marks; below 1 the process is stable, at 1 or above it explodes.
+Events at one instant do not excite each other: the sum runs over
+strictly earlier events; tied times are warned about.
+
+On data with little power-law tail the likelihood rises towards the
+exponential limit of the kernel (\code{c} and \code{p} growing together): the
+fit then stops with \code{conv} \code{FALSE}, and \code{\link[=hwkfit]{hwkfit()}}'s exponential
+kernel is the better model. The fit describes the timing of recorded
+events; it does not say which event caused which, and a branching
+ratio near 1 can also come from a trend or season the constant
+\eqn{\mu} leaves out.
+
+Errors: fewer than 10 times, times not sorted or outside \verb{[0, hor]}, a
+non-finite mark, \code{mag} of another length than \code{times}, a \code{start} with
+\code{mu}, \code{k} or \code{c} not above 0, \code{p} not above 1 or \code{alpha} not finite.
 }
 \examples{
 x <- hwksim(c(log(0.3), 0.5, 0.6, 1), 800, kernel = "lomax", seed = 5)

@@ -24,15 +24,23 @@ positive number.}
 A list: \code{dist}, the mean distance; \code{const}, the constant \code{c};
 \code{avail}, the units available; \code{time}, the mean travel time (\code{NA}
 without \code{speed}).
+
+The law holds for a large region, away from its edges, with units
+spread at random; a real deployment along roads and around stations
+can be far from that. Errors: \code{area} or \code{units} not positive; \code{busy}
+outside \eqn{[0, 1)}; \code{speed} not positive.
 }
 \description{
 Kolesar and Blum's square-root law: with available units spread like a
 random (Poisson) pattern over a region of area \code{area}, the mean
-distance from a call to the nearest available unit is \eqn{c
-\sqrt{A / (u (1 - b))}} for \code{units} u of which a share \code{busy} b is busy;
-\eqn{c = 1/2} in straight lines and \eqn{\sqrt{2 \pi} / 4 \approx 0.627}
-on a rectangular street grid. Quadrupling the units halves the distance
-and scaling area and units together leaves it unchanged
+distance from a call to the nearest available unit is
+\deqn{D = c \sqrt{\frac{A}{u (1 - b)}}}{D = c sqrt(A / (u (1 - b)))}
+for \code{units} \eqn{u} of which a share \code{busy} \eqn{b} is busy;
+\eqn{c = 1/2} in straight lines and \eqn{\sqrt{2 \pi} / 4 \approx
+0.627}{sqrt(2 pi) / 4, about 0.627} on a rectangular street grid.
+The mean travel time is \eqn{D} over \code{speed}. Quadrupling the units
+halves the distance and scaling area and units together leaves it
+unchanged
 (\code{proof("sqrtlw")}). The busy share can come from \code{\link[=hypq]{hypq()}}'s workloads.
 }
 \examples{
@@ -43,4 +51,7 @@ sqrtlw(100, 8, busy = 0.3, metric = "grid", speed = 0.5)
 Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine
 response distances. \emph{Management Science}, 19(12), 1368-1378.
 \doi{10.1287/mnsc.19.12.1368}
+}
+\seealso{
+\code{\link[=hypq]{hypq()}}.
 }

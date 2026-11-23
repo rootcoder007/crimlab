@@ -30,11 +30,23 @@ O (matrices, one row per temptation and one column per cost); \code{temp}
 and \code{cost}.
 }
 \description{
-The inspection game of Helbing et al. (2010) with cooperators (C),
-criminals (P) and inspectors (O), against C, P, O: C earns (1, 0, 1),
-P earns (T, 0, T - 1) for the temptation \code{T}, O earns \code{1 - g} whatever
-it meets for the inspection cost \code{g}. Discrete replicator steps
-\verb{x += rate * x * (f - mean f)} (negative shares set to 0, the shares
+A well-mixed version of the inspection game of criminals, inspectors
+and ordinary people (Perc, Donnay and Helbing 2013), here with
+cooperators (C, the ordinary people), criminals (P) and inspectors
+(O): against C, P, O, C earns (1, 0, 1), P earns (T, 0, T - 1) for the
+temptation \code{T}, O earns \code{1 - g} whatever it meets for the inspection
+cost \code{g}. The criminals' payoffs are the source's with the fine as the
+unit (its relative temptation); the others are simplified: an ordinary
+person loses 1, not \code{T}, to a criminal, and an inspector gets no reward
+for meeting one. The source plays the game on a lattice, each player
+imitating a neighbour by the Fermi rule, and its phases (cycles of
+dominance, abrupt transitions) come from that spatial structure; the
+steps here have no space, so the phases they map are not the
+source's. Discrete replicator steps
+\eqn{x_k \leftarrow x_k + \eta\, x_k (f_k - \bar f)}{x_k <- x_k + rate
+x_k (f_k - fbar)}, \eqn{f_k} the payoff of strategy \eqn{k} against the
+current shares, \eqn{\bar f = \sum_k x_k f_k}{fbar = sum x_k f_k} and
+\eqn{\eta} = \code{rate} (negative shares set to 0, the shares
 normalised) run from \code{x0} at each point of a grid of temptations and
 costs; the final shares map the phases of the game, the criminals'
 share standing for the crime rate.
@@ -45,8 +57,7 @@ ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
 round(ph$crime, 2)
 }
 \references{
-Helbing, D., Szolnoki, A., Perc, M. and Szabo, G. (2010). Punish, but
-not too hard: how costly punishment spreads in the spatial public goods
-game. \emph{New Journal of Physics}, 12, 083005.
-\doi{10.1088/1367-2630/12/8/083005}
+Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
+crime as system-immanent collective behavior. \emph{PLoS ONE}, 8(10),
+e76063. \doi{10.1371/journal.pone.0076063}
 }

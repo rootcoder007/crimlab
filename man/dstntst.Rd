@@ -50,10 +50,16 @@ reporting each group distinctly rather than as one pooled figure.
 }
 \details{
 With estimates \eqn{y_g}, standard errors \eqn{s_g} from the
-published intervals and weights \eqn{w_g = 1/s_g^2}, Cochran's \eqn{Q =
-\sum w_g (y_g - \bar y_w)^2} has a chi-squared distribution on \eqn{G - 1}
-degrees of freedom when the groups share one value, and \eqn{I^2 = \max(0,
-(Q - (G-1))/Q)} is the share of the spread that is real rather than
+published intervals and weights \eqn{w_g = 1/s_g^2},
+\deqn{s_g = \frac{hi_g - lo_g}{2 z}, \qquad \bar y_w = \frac{\sum_g w_g
+  y_g}{\sum_g w_g}, \qquad Q = \sum_g w_g (y_g - \bar y_w)^2, \qquad I^2
+  = \max\Big(0, \frac{Q - (G - 1)}{Q}\Big),}{s_g = (hi_g - lo_g) / (2 z),
+  ybar_w = sum w_g y_g / sum w_g, Q = sum w_g (y_g - ybar_w)^2, I2 =
+  max(0, (Q - (G - 1)) / Q),}
+\eqn{z} the normal quantile of \code{conflvl} (the intervals are read as
+symmetric normal ones). Cochran's \eqn{Q} has a chi-squared
+distribution on \eqn{G - 1} degrees of freedom when the groups share
+one value, and \eqn{I^2} is the share of the spread that is real rather than
 sampling error (Higgins and Thompson 2002). A pooled figure is a weighted
 mean of different populations whenever \eqn{I^2} is large; a
 population-weighted total also depends on how many people are in each
@@ -89,6 +95,6 @@ dstntst(div, "division", "rate", "lo", "hi")
 }
 \references{
 Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying
-heterogeneity in a meta-analysis. Statistics in Medicine 21(11),
-1539-1558. \doi{10.1002/sim.1186}
+heterogeneity in a meta-analysis. \emph{Statistics in Medicine},
+21(11), 1539-1558. \doi{10.1002/sim.1186}
 }

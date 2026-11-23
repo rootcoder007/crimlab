@@ -29,6 +29,25 @@ follows the usual forensic scale on \verb{|log10 LR|}: 0 none, up to 1 weak,
 extremely strong support. The ratio measures support, not the
 probability that a hypothesis is true.
 }
+\details{
+The measurements \eqn{x_1, \dots, x_n}{x_1, ..., x_n} are taken as
+independent, so
+\deqn{\ell_k = \sum_i \Big\{\log \phi\Big(\frac{x_i -
+  m_{ki}}{s_{ki}}\Big) - \log s_{ki}\Big\}, \qquad \mathrm{LR} =
+  \exp(\ell_1 - \ell_2),}{l_k = sum_i
+  (log phi((x_i - m_ki) / s_ki) - log s_ki), LR = exp(l1 - l2),}
+with \eqn{\phi}{phi} the standard normal density. The bands, on
+\eqn{a = |\log_{10} \mathrm{LR}|}{a = |log10 LR|}, are: no support
+either way at \eqn{a = 0}{a = 0}, weak for \eqn{0 < a \le 1}{0 < a <=
+1}, moderate to 2, moderately strong to 3, strong to 4, very strong to
+6, extremely strong above 6, for H1 when \eqn{\mathrm{LR} > 1}{LR > 1}
+and for H2 when below. The ratio is only as good as the two models:
+their means and spreads must come from reference data, not from the
+case, and correlated measurements count the same evidence twice.
+
+Errors: \code{x} not finite; \code{m1} or \code{m2} not finite; \code{s1} or \code{s2} not
+positive; a parameter neither one number nor one per measurement.
+}
 \examples{
 preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)
 }

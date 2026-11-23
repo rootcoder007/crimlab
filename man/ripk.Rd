@@ -46,7 +46,24 @@ centres), \code{"modif"} (the modified border estimator, with the area of the
 eroded window; \code{NaN} once \code{r} reaches half a side) and \code{"iso"} (Ripley's
 isotropic correction, each pair weighted by the inverse of the share of
 the circle through the other point that lies in the rectangle, computed
-exactly). The normalisation is \code{n (n - 1)}, as in spatstat.
+exactly). The normalisation is \code{n (n - 1)}, as in spatstat. With
+\eqn{d_{ij}}{d_ij} the distances, \eqn{b_i} the distance of point
+\eqn{i} to the edge and \eqn{W_{\ominus r}}{W-r} the window eroded by
+\eqn{r},
+\deqn{\hat K(r) = \frac{A}{n(n - 1)} \sum_{i \ne j} e_{ij} 1\{d_{ij} \le
+  r\}}{K(r) = A / (n (n - 1)) sum_(i != j) e_ij 1(d_ij <= r)}
+for \code{"none"} (\eqn{e_{ij} = 1}{e_ij = 1}) and \code{"iso"} (\eqn{e_{ij}}{e_ij}
+the inverse share of the circle about \eqn{i} through \eqn{j} inside the
+window);
+\deqn{\hat K_{b}(r) = \frac{A}{n} \frac{\sum_{i: b_i \ge r} \sum_{j \ne
+  i} 1\{d_{ij} \le r\}}{\#\{i: b_i \ge r\}}, \qquad \hat K_{m}(r) =
+  \frac{A^2}{n(n - 1) |W_{\ominus r}|} \sum_{i: b_i \ge r} \sum_{j \ne i}
+  1\{d_{ij} \le r\}}{K_border(r) = (A / n) sum_(b_i >= r) sum_j 1(d_ij <=
+  r) / #{b_i >= r}, K_modif(r) = A^2 / (n (n - 1) |W-r|) sum_(b_i >= r)
+  sum_j 1(d_ij <= r)}
+for \code{"border"} and \code{"modif"}. \eqn{\hat L = \sqrt{\hat K / \pi}}{L =
+sqrt(K / pi)}: above \eqn{r} means more pairs within \eqn{r} than at
+random (clustering at that scale), below means fewer.
 }
 \examples{
 set.seed(1)

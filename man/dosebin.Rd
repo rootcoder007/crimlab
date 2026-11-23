@@ -77,6 +77,24 @@ proportional to the distance of each bin's median exposure from the
 reference bin's (a straight line through the reference), on the number
 of bins less two degrees of freedom.
 
+In symbols, with \eqn{K} bins, reference bin \eqn{r} and \eqn{m_j}
+the median exposure of bin \eqn{j}, the model is
+\deqn{\log E(y) = \sum_{j \ne r} \beta_j 1\{x \in \mbox{bin } j\} +
+  \dots}{log E(y) = sum_j!=r b_j 1{x in bin j} + ...}
+(the identity link with \code{\link[=ivfe]{ivfe()}}); \eqn{\exp(\beta_j)}{exp(b_j)} is the rate
+ratio of bin \eqn{j} against the reference. \code{all} tests \eqn{\beta_j =
+0}{b_j = 0} for every \eqn{j \ne r} (\eqn{K - 1} degrees of freedom);
+\code{linear} tests
+\deqn{\frac{\beta_j}{m_j - m_r} = \frac{\beta_{j_1}}{m_{j_1} - m_r}}{b_j
+  / (m_j - m_r) = b_j1 / (m_j1 - m_r)}
+for every other bin \eqn{j}, \eqn{j_1} the first bin that is not the
+reference (\eqn{K - 2} degrees of freedom). Both are
+\eqn{W = (R\beta)'(RVR')^{-1}(R\beta)}{W = (R b)' (R V R')^-1 (R b)} against
+the chi-squared
+distribution, as in \code{\link[=hetfx]{hetfx()}}. A small \code{linear} p-value says the
+effect is not a straight line in the exposure (a threshold, a
+plateau); it says nothing on where the bend is.
+
 \code{plot()} draws the effect of each bin with its interval at the
 bin's median exposure, the reference bin (0) marked, the p-values of
 the two tests in the axis title, and returns the rows drawn.

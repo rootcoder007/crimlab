@@ -55,6 +55,25 @@ them. The Poisson comparison assumes every target has the same risk, so
 it measures how far risk varies, and does not by itself tell a target's
 lasting attractiveness ("flag") from a first incident raising the risk of
 the next ("boost").
+
+With \eqn{I} the incidents, \eqn{V} the victims (targets with one
+incident or more), \eqn{N} the targets at risk (\code{pop}) and \eqn{V_k} the
+victims with exactly \eqn{k} incidents:
+\deqn{\mathrm{incid} = I / N, \quad \mathrm{prev} = V / N, \quad
+  \mathrm{conc} = I / V, \quad \mathrm{repeats} = I - V, \quad
+  \mathrm{rshare} = (I - V) / I.}{incid = I / N, prev = V / N, conc =
+  I / V, repeats = I - V, rshare = (I - V) / I.}
+The Poisson comparison uses \eqn{\lambda = I / N}{lambda = I / N}: the
+expected victims with \eqn{k} incidents are
+\eqn{N e^{-\lambda} \lambda^k / k!}{N exp(-lambda) lambda^k / k!}, the
+expected repeat victims
+\eqn{\mathrm{erep} = N (1 - e^{-\lambda} - \lambda e^{-\lambda})}{erep
+= N (1 - exp(-lambda) - lambda exp(-lambda))}, and
+\eqn{\mathrm{ratio} = \mathrm{rvict} / \mathrm{erep}}{ratio = rvict /
+erep}, with \eqn{\mathrm{rvict} = \sum_{k \ge 2} V_k}{rvict = sum of V_k
+over k >= 2}. The figures describe how recorded crime is spread over
+targets; a high count for one target is a reason for prevention there,
+not a judgement of the people at it.
 }
 \examples{
 set.seed(8)

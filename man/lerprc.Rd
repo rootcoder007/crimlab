@@ -20,8 +20,11 @@ The \verb{n x n} precision matrix.
 }
 \description{
 The precision of the area effects in the model of Leroux, Lei and
-Breslow (2000), \verb{tau (rho Q + (1 - rho) I)}, with \code{Q = D - W} the
-Laplacian of the neighbour weights: independent effects at \code{rho = 0},
+Breslow (2000),
+\deqn{\tau \left(\rho Q + (1 - \rho) I\right), \qquad Q = D - W,}{tau
+  (rho Q + (1 - rho) I), Q = D - W,}
+with \eqn{W} the neighbour weights, \eqn{D} the diagonal of their row
+sums and \eqn{Q} the Laplacian: independent effects at \code{rho = 0},
 the intrinsic conditional autoregression at \code{rho = 1}.
 }
 \examples{

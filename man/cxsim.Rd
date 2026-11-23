@@ -24,10 +24,11 @@ cxsim(
 
 \item{beta}{The log rate ratio of \code{cx}, from -20 to 20.}
 
-\item{ncl, sdcl}{The clusters and the standard deviation of their
-intercepts.}
+\item{ncl, sdcl}{The clusters (a whole number from 2 to \code{n / 10}) and the
+standard deviation of their intercepts (from 0 to 10).}
 
-\item{theta}{The negative binomial dispersion.}
+\item{theta}{The negative binomial dispersion (the size): above 0; a
+larger value is closer to Poisson.}
 
 \item{b0}{The intercept of the log mean, from -20 to 20.}
 
@@ -40,7 +41,9 @@ was.}
 \value{
 An object of class \code{cxsim}, a list: \code{res}, one row per estimator
 (\code{est}, \code{bias}, \code{sd}, \code{rmse}, \code{cover}, \code{ok} the replicates fitted);
-\code{draws}, every replicate's estimates; and the settings.
+\code{draws}, every replicate's estimates (\code{est} the estimator, \code{b} the
+log rate ratio, \code{lo} and \code{hi} its 95\% interval); and the settings
+\code{beta}, \code{n}, \code{reps} and \code{conf}.
 }
 \description{
 Draws person-year tables from the model of Ruhela (2026) and reports
@@ -56,7 +59,24 @@ treatment and the count (by \code{conf} on the logit and on the log mean):
 ignorability given the observed covariates then fails.
 }
 \details{
-The estimators: \code{crude}, the Poisson rate ratio of \code{cx} alone; \code{mixed},
+Person-year \eqn{i} falls in cluster \eqn{c(i)}, drawn uniformly from
+the \code{ncl}, with intercept \eqn{u_c \sim N(0, \sigma^2)}{u_c ~ N(0,
+sigma^2)}, \eqn{\sigma} = \code{sdcl}; its age group is 18 to 24, 25 to 49
+or 50+ with chances 0.15, 0.74 and 0.11, it is male with chance 0.9,
+and \eqn{z_i \sim N(0, 1)}{z_i ~ N(0, 1)} is the unobserved trait. With
+\eqn{\gamma} = \code{conf},
+\deqn{\mathrm{logit}\, P(x_i = 1) = -2 + 0.3\, a_i + 0.2\, m_i +
+  0.5\, u_{c(i)} + \gamma z_i,}{logit P(x_i = 1) = -2 + 0.3 a_i +
+  0.2 m_i + 0.5 u_c(i) + gamma z_i,}
+\deqn{\log \mu_i = b_0 + \beta x_i + 0.2\, o_i - 0.1\, m_i +
+  u_{c(i)} + \gamma z_i,}{log mu_i = b0 + beta x_i + 0.2 o_i - 0.1 m_i +
+  u_c(i) + gamma z_i,}
+with \eqn{x_i} the treatment \code{cx}, \eqn{a_i} and \eqn{o_i} 1 for the
+groups 18 to 24 and 50+, \eqn{m_i} 1 for male; the count is negative
+binomial with mean \eqn{\mu_i} and variance \eqn{\mu_i +
+\mu_i^2 / \theta}{mu_i + mu_i^2 / theta}, \eqn{\theta} = \code{theta}.
+
+The estimators: \code{crude}, the Poisson log rate ratio of \code{cx} alone; \code{mixed},
 \code{\link[=cntmix]{cntmix()}} on the full table with the covariates (log rate ratio,
 Wald interval); \code{matched}, \code{\link[=cntmix]{cntmix()}} on the frame matched as in
 \code{\link[=cxvol]{cxvol()}}. The target is \code{beta}, the log rate ratio given the covariates
@@ -65,7 +85,30 @@ log-link identity). Results are \code{bias} (mean estimate less \code{beta}),
 \code{sd}, \code{rmse}, and \code{cover}, the share of 95\% intervals holding \code{beta}
 (\code{NA} for \code{crude}, which reports no interval). Each replicate is a
 fresh table from \code{seed}; a fit that fails is left out and counted.
+Over the \eqn{R} fitted replicates with estimates
+\eqn{\hat\beta_r}{b_r}:
+\eqn{\mathrm{bias} = \bar{\hat\beta} - \beta}{bias = mean(b_r) -
+beta}, \code{sd} the standard deviation of the \eqn{\hat\beta_r}{b_r} (divisor
+\eqn{R - 1}) and \eqn{\mathrm{rmse} = \sqrt{R^{-1} \sum_r
+(\hat\beta_r - \beta)^2}}{rmse = sqrt(mean((b_r - beta)^2))}.
+
+The results hold for this model only. They show how the estimators
+behave when the model is true (or, with \code{conf}, wrong in one known
+way); they do not show that the model fits a real table.
+
+Errors: \code{reps}, \code{n} or \code{ncl} not whole numbers in their ranges; \code{beta},
+\code{b0}, \code{conf} or \code{sdcl} out of their ranges; \code{theta} not above 0; \code{seed}
+not one whole number.
 }
 \examples{
 cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
+}
+\references{
+Ruhela, V. S. (2026). Alert complexity and placement
+volatility in Ontario restrictive confinement data. Major research
+paper, Centre for Criminology and Sociolegal Studies, University of
+Toronto.
+}
+\seealso{
+\code{\link[=cxvol]{cxvol()}} for the analysis, \code{\link[=cntmix]{cntmix()}} for the mixed model.
 }

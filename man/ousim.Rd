@@ -19,17 +19,37 @@ ousim(y, npath = 100, days = 365, dt = 1, seed = 42)
 }
 \value{
 A list of class \code{ousim}: \code{theta}, \code{mu}, \code{sigma}, \code{halflife}
-(\eqn{\log 2 / \theta}), \code{q} (the 5\%, 50\% and 95\% points of the last
-step), \code{paths} (paths by steps) and \code{n}.
+(\eqn{\log 2 / \theta}), \code{q} (the 5\%, 50\% and 95\% points at the last
+time, \code{days}), \code{paths} (paths by the \eqn{m + 1} times) and \code{n}.
 }
 \description{
 Treats a daily count series as a noisy mean-reverting intensity,
-\eqn{dX_t = \theta (\mu - X_t) dt + \sigma dW_t}: \eqn{\theta},
-\eqn{\mu} and \eqn{\sigma} from the least-squares regression of the
-first differences on the lagged values (\eqn{\theta = -b}, at least
-\eqn{10^{-6}}, \eqn{\mu = -a/b}, \eqn{\sigma} the residual standard
-deviation), then \code{npath} Euler-Maruyama paths of \code{days / dt} steps from
-the last value. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
+\deqn{dX_t = \theta (\mu - X_t)\, dt + \sigma\, dW_t,}{dX_t = theta (mu
+  - X_t) dt + sigma dW_t,}
+with \eqn{W} a Wiener process. \eqn{\theta}{theta}, \eqn{\mu}{mu} and
+\eqn{\sigma}{sigma} come from the least-squares line \eqn{y_{t+1} - y_t
+= a + b y_t}{y_(t+1) - y_t = a + b y_t}: \eqn{\theta = -b}{theta = -b}
+(at least \eqn{10^{-6}}{1e-6}), \eqn{\mu = -a/b}{mu = -a / b}, and
+\eqn{\sigma}{sigma} the standard deviation of the residuals (on
+\eqn{n - 2}), the time step of \code{y} taken as 1. The paths follow the
+Euler-Maruyama scheme (Kloeden and Platen 1992)
+\deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
+  Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
+\eqn{\Delta}{dt} = \code{dt}, \eqn{Z_k} standard normal, from the last value:
+each path takes \eqn{m = \max(1, \lfloor \mathrm{days} / \Delta
+\rfloor)}{m = max(1, floor(days / dt))} steps and has \eqn{m + 1}
+points, the first the last value of \code{y}, the last at time
+\eqn{m \Delta}{m dt} (\code{days} when \code{dt} divides it). \code{halflife}
+is \eqn{\log 2 / \theta}{log 2 / theta}, the time for a gap from
+\eqn{\mu}{mu} to halve. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes
+it. The model is a smooth stand-in for a count: paths can go below 0,
+and the quantiles are a spread of plausible levels, not a forecast
+interval with a stated coverage.
+}
+\details{
+Errors: \code{y} with fewer than three values or not finite; \code{npath} not a
+whole number from 1; \code{days} outside 0 to \eqn{10^7}{1e7}; \code{dt} not
+positive; \code{npath} times the steps above \eqn{10^8}{1e8}.
 }
 \examples{
 set.seed(1)

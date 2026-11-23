@@ -22,6 +22,14 @@ council members) voted the same way, over the roll calls both took
 part in (Armstrong et al. 2021, section 3.2.2): the similarity matrix
 that metric scaling of a chamber starts from.
 }
+\details{
+With \eqn{M_{ij}} the votes cast by both \eqn{i} and \eqn{j},
+\deqn{a_{ij} = \frac{1}{|M_{ij}|} \sum_{k \in M_{ij}} 1(x_{ik} =
+  x_{jk}),}{a_ij = (number of k in M_ij with x_ik = x_jk) / |M_ij|,}
+and \code{mean} averages \eqn{a_{ij}} over the pairs \eqn{i < j} with a vote
+in common. High agreement between two judges says they decided alike on
+these cases, not why.
+}
 \examples{
 # five judges on eight simulated cases
 set.seed(1)
@@ -33,6 +41,7 @@ votagr(v)$agree
 Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,
 Poole, K. T. and Rosenthal, H. (2021). \emph{Analyzing Spatial Models of
 Choice and Judgment}, 2nd ed. Chapman & Hall/CRC.
+\doi{10.1201/9781315197609}
 }
 \seealso{
 Other scaling:

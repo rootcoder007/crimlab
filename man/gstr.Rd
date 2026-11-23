@@ -38,6 +38,30 @@ neighbourhood is binomial with the neighbourhood's share of the exposure
 under complete spatial randomness, so cells overhanging the study area
 neither inflate the mean nor get flagged. No threshold is applied.
 }
+\details{
+Over the \eqn{m} cells with positive exposure, with counts \eqn{x_j},
+mean \eqn{\bar x} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
+sum_j x_j^2 / m - xbar^2}, let \eqn{G_i} be the total count of the
+\eqn{W_i} cells of the neighbourhood of cell \eqn{i} (inside the grid
+and the window). The classic statistic is
+\deqn{z_i = \frac{G_i - W_i \bar x}{s \sqrt{(m W_i - W_i^2) / (m -
+  1)}},}{z_i = (G_i - W_i xbar) / (s sqrt((m W_i - W_i^2) / (m - 1))),}
+\code{pz} its two-sided normal p-value. With \eqn{N = \sum_j x_j} and
+\eqn{P_i} the neighbourhood's share of the exposure,
+\eqn{ze = (G_i - N P_i) / \sqrt{N P_i (1 - P_i)}}{ze = (G_i - N P_i) /
+sqrt(N P_i (1 - P_i))} and \code{pe} is twice the smaller exact
+Binomial\eqn{(N, P_i)} tail at \eqn{G_i}, at most 1. The permutation
+p-value keeps the cell's own count and draws its \eqn{W_i - 1}
+neighbours from the other counts: \eqn{(1 + \#\{|G^* - W_i \bar x| \ge
+|G_i - W_i \bar x|\}) / (nsim + 1)}{(1 + #(|G* - W_i xbar| >= |G_i - W_i
+xbar|)) / (nsim + 1)}. The q-values are those of Benjamini and Hochberg
+(1995) over the cells with a p-value. A flagged cell is a place to look
+at, not proof of a cause.
+
+Errors: counts that are not whole numbers from 0, negative or
+non-finite exposure, fewer than 2 cells with exposure, \code{rad} outside 0
+to 1000.
+}
 \examples{
 set.seed(1)
 m <- matrix(rpois(100, 2), 10)
@@ -53,4 +77,9 @@ association by use of distance statistics. \emph{Geographical Analysis},
 Ord, J. K. and Getis, A. (1995). Local spatial autocorrelation
 statistics: distributional issues and an application. \emph{Geographical
 Analysis}, 27(4), 286-306. \doi{10.1111/j.1538-4632.1995.tb00912.x}
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery
+rate: a practical and powerful approach to multiple testing. \emph{Journal
+of the Royal Statistical Society, Series B}, 57(1), 289-300.
+\doi{10.1111/j.2517-6161.1995.tb02031.x}
 }

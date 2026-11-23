@@ -44,9 +44,11 @@ Adds Moran eigenvectors of the neighbour weights to the regression of
 \code{v} on an intercept and \code{x} by forward selection, so that the residuals
 lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and
 Griffith 2007). The Moran eigenvectors are the eigenvectors of the
-symmetrised weights \verb{(W + W') / 2} orthogonal to the constant (computed
-in the Helmert basis), each with Moran's I \verb{n / S0 lambda}; the
-candidates are those with Moran's I above \code{-1 / (n - 1)} (\code{"positive"},
+symmetrised weights \eqn{(W + W^\top) / 2}{(W + W') / 2} orthogonal to
+the constant (computed in the Helmert basis), each with Moran's I
+\eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k} its
+eigenvalue and \eqn{S_0} the sum of the weights; the candidates are
+those with Moran's I above \eqn{-1 / (n - 1)} (\code{"positive"},
 the usual choice), below it, or all. Selection by \code{method}: \code{"moran"}
 takes the vector that most reduces the absolute residual Moran's I until
 it is below \code{tol}; \code{"aic"} and \code{"press"} (the leave-one-out prediction

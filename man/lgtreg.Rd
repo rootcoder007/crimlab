@@ -22,10 +22,25 @@ A list: \code{coef} and \code{se}, named numeric vectors with the
 intercept first, and \code{dev}, the residual deviance.
 }
 \description{
-Maximum likelihood for a 0/1 outcome and a logit link, by Newton's
-method on the design with centred columns, the method \code{glm()} uses with
-\code{family = binomial()} when the columns are not collinear. Standard
-errors come from the inverse Fisher information.
+How the chance of a 0/1 outcome (rearrest, say) moves with the
+predictors, on the log-odds scale. Maximum likelihood for a 0/1
+outcome and a logit link, \deqn{\Pr(y_i = 1) = \frac{1}{1 +
+e^{-\eta_i}}, \quad \eta_i = \beta_0 + x_i' \beta, \quad \ell =
+\sum_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big],}{
+Pr(y_i = 1) = 1 / (1 + exp(-eta_i)), eta_i = b0 + x_i'b,
+l = sum_i (y_i eta_i - log(1 + exp(eta_i))),}
+by Newton's method on the design with centred columns,
+the method \code{glm()} uses with \code{family = binomial()} when the columns are
+not collinear. Each step solves \eqn{(Z' W Z) \delta = Z' (y -
+\hat\pi)}{(Z'WZ) delta = Z'(y - pi)}, with \eqn{Z} the design,
+\eqn{\hat\pi}{pi} the fitted chances and \eqn{W} the diagonal of
+\eqn{\hat\pi (1 - \hat\pi)}{pi (1 - pi)}. Standard errors come from
+the inverse Fisher information \eqn{(Z' W Z)^{-1}}{(Z'WZ)^(-1)}, and
+\code{dev} is \eqn{-2 \ell}{-2 l}. A coefficient is a change in log-odds per
+unit of its predictor, the others held; \eqn{e^{\beta}}{exp(b)} is the
+odds ratio. A predictor that separates the outcomes perfectly has no
+finite estimate: the fit then stops with an error (no convergence
+within \code{maxit} steps), as it does for collinear columns.
 }
 \examples{
 set.seed(1)

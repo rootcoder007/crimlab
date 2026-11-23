@@ -43,6 +43,21 @@ next fall, as \code{survfit()} does), and the log-rank test between groups
 so the curve starts at most 1 and never rises (\code{proof("kmrec")}).
 }
 \details{
+In symbols, with \eqn{n_j} at risk and \eqn{d_j} events at the
+distinct times \eqn{t_j},
+\deqn{\hat S(t) = \prod_{t_j \le t} \Big(1 - \frac{d_j}{n_j}\Big),
+\quad \mathrm{se}(t) = \hat S(t) \sqrt{\sum_{t_j \le t}
+\frac{d_j}{n_j (n_j - d_j)}},}{S(t) = prod_(t_j <= t) (1 - d_j / n_j),
+se(t) = S(t) sqrt(sum_(t_j <= t) d_j / (n_j (n_j - d_j))),}
+and the interval is \eqn{\hat S(t) \exp(\pm z\, \mathrm{se}(t) / \hat
+S(t))}{S(t) exp(+/- z se(t) / S(t))}, cut at 1, with \eqn{z} the normal
+quantile of \code{level}. The log-rank statistic is
+\eqn{(O - E)^\top V^{-} (O - E)}{(O - E)' V^- (O - E)} over the groups'
+observed and expected events, on the number of groups less one degrees
+of freedom. Censoring is taken as unrelated to the risk of the event;
+a curve of recorded events (rearrests, readmissions) is a curve of what
+was recorded, not of behaviour.
+
 Durations are given directly (\code{time}, with \code{event} 0 where a duration
 was cut short), or, with \code{unit}, \code{time} holds the times of events and
 the durations are the gaps between one unit's consecutive events (time
@@ -62,5 +77,13 @@ Kaplan, E. L. and Meier, P. (1958). Nonparametric estimation from
 incomplete observations. \emph{Journal of the American Statistical
 Association}, 53(282), 457-481. \doi{10.1080/01621459.1958.10501452}
 
-Maltz, M. D. (1984). \emph{Recidivism}. Academic Press.
+Maltz, M. D. (1984). \emph{Recidivism}. Academic Press, Orlando, FL.
+
+Greenwood, M. (1926). \emph{A Report on the Natural Duration of Cancer}.
+Reports on Public Health and Medical Subjects, 33. Ministry of
+Health. His Majesty's Stationery Office, London.
+
+Mantel, N. (1966). Evaluation of survival data and two new rank order
+statistics arising in its consideration. \emph{Cancer Chemotherapy
+Reports}, 50(3), 163-170.
 }

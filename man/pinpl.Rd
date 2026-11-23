@@ -27,9 +27,11 @@ vector: \code{regions}, \code{withunit}, \code{units}, \code{totpop}, \code{covp
 \code{covshr} (\code{NA} without populations).
 }
 \description{
-Finds the region holding each point (a facility, a station, an
-incident) by the even-odd rule, a point on a boundary counting as
-inside; a region given as several rings (parts and holes) is one
+Says which region (a ward, a patrol zone, a census tract) each point
+lies in. Finds the region holding each point (a facility, a station,
+an incident) by the even-odd rule (a ray from the point crosses the
+region's edges an odd number of times; Shimrat 1962), a point on a
+boundary counting as inside; a region given as several rings (parts and holes) is one
 region, and a hole is any ring inside another of the same region. A
 point outside every region gets \code{NA}; one inside overlapping regions
 takes the first by label and \code{nreg} says how many hold it. Coordinates
@@ -37,8 +39,13 @@ are taken as planar (longitude and latitude work for regions small
 enough that their edges are straight in degrees).
 }
 \details{
-With the regions' populations, the coverage: the population of the
-regions holding a unit, and its share of the total. That share is not a
+With the regions' populations \eqn{P_r}, the coverage: the population
+of the regions holding a unit, and its share of the total,
+\deqn{\mathrm{covshr} = \frac{\sum_{r \in U} P_r}{\sum_r P_r},}{covshr
+= sum_(r in U) P_r / sum_r P_r,} with \eqn{U} the regions holding at
+least one point (\code{covpop} the numerator, \code{totpop} the denominator,
+\code{uncpop} their difference; \code{popshr} is each region's \eqn{P_r / \sum
+P}{P_r / sum P}). That share is not a
 rate denominator. A region without a unit is not unserved: units serve
 catchments, which a location does not state, and a rate built on the
 regions that hold units pairs a partial denominator with a whole
@@ -47,6 +54,10 @@ numerator, inflating it unevenly.
 Polygons from a spatial file convert with, for instance,
 \code{sf::st_coordinates()}, whose columns \code{X}, \code{Y}, \code{L1} (ring) and \code{L2} or
 \code{L3} (feature) become \code{x}, \code{y}, \code{ring} and \code{id}.
+
+Errors: \code{poly} not a data frame of \code{x}, \code{y} (or \code{lon}, \code{lat}) and
+\code{id}, fewer than three vertices in \code{poly}, non-finite coordinates,
+\code{pop} not one number from 0 per region.
 }
 \examples{
 sq <- function(x0, id) {

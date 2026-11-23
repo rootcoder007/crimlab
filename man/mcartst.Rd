@@ -50,9 +50,13 @@ Rows are grouped by their pattern of missingness. If missingness is
 unrelated to the values, then each pattern's observed-variable means should
 agree with the overall estimates, up to sampling error. The statistic sums
 those disagreements, \deqn{d^2 = \sum_j n_j (\bar{x}_j - \hat{\mu}_j)'
-\hat{\Sigma}_j^{-1} (\bar{x}_j - \hat{\mu}_j),} over the variables
-observed in pattern \eqn{j}, and is compared with a chi-square
-distribution on \eqn{\sum_j p_j - p} degrees of freedom.
+\hat{\Sigma}_j^{-1} (\bar{x}_j - \hat{\mu}_j),}{d^2 = sum_j n_j (xbar_j -
+mu_j)' Sigma_j^-1 (xbar_j - mu_j),} with \eqn{n_j} the rows of pattern
+\eqn{j}, \eqn{\bar x_j}{xbar_j} their means of the \eqn{p_j} variables
+observed in it, and \eqn{\hat\mu_j}{mu_j} and
+\eqn{\hat\Sigma_j}{Sigma_j} the parts of the overall estimates for those
+variables, and is compared with a chi-square distribution on
+\eqn{\sum_j p_j - p}{sum_j p_j - p} degrees of freedom (Little 1988).
 
 The overall \eqn{\hat\mu} and \eqn{\hat\Sigma} are the MAXIMUM-LIKELIHOOD
 estimates under multivariate normality WITH the missing data, obtained by
@@ -111,13 +115,14 @@ try(mcartst(dup))
 }
 \references{
 Little, R. J. A. (1988). A test of missing completely at
-random for multivariate data with missing values. Journal of the
-American Statistical Association 83(404), 1198-1202.
+random for multivariate data with missing values. \emph{Journal of the
+American Statistical Association}, 83(404), 1198-1202.
 \doi{10.1080/01621459.1988.10478722}
 
-Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood
-from incomplete data via the EM algorithm. Journal of the Royal
-Statistical Society B 39(1), 1-38.
+Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum
+likelihood from incomplete data via the EM algorithm. \emph{Journal of
+the Royal Statistical Society, Series B}, 39(1), 1-22.
+\doi{10.1111/j.2517-6161.1977.tb01600.x}
 }
 \seealso{
 \code{\link{misspat}} for the patterns themselves,

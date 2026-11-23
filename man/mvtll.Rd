@@ -40,6 +40,20 @@ log-likelihood and posterior memberships; \code{mvtem()} fits by EM with
 closed-form steps from the values given. A period with any missing
 indicator is left out for that unit.
 }
+\details{
+The log-likelihood is
+\deqn{LL = \sum_i \log \sum_k \pi_k \prod_t \phi_r(y_{it}; B_k' x_t,
+  S_k),}{LL = sum_i log sum_k pi_k prod_t phi_r(y_it; B_k' x_t, S_k),}
+\eqn{\phi_r} the \eqn{r}-variate normal density and the product over the
+unit's complete periods. The M-step sets \eqn{\pi_k} to the mean
+posterior \eqn{w_{ik}}, \eqn{B_k} by least squares with weights
+\eqn{w_{ik}} (one fit for all indicators, as the design is shared) and
+\eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross
+products; the stopping rule is that of \code{\link[=zgem]{zgem()}}.
+
+Errors: a covariance that is not positive definite, a weighted design
+that is singular, a residual variance that is zero to rounding.
+}
 \examples{
 set.seed(1)
 x <- cbind(1, 1:5)
@@ -52,6 +66,6 @@ mvtem(y, x, b, s, prob = c(0.5, 0.5))$prob
 \references{
 Magrini, A. (2022). Assessment of agricultural sustainability
 in European Union countries: a group-based multivariate trajectory
-approach. \emph{AStA Advances in Statistical Analysis}, 106.
+approach. \emph{AStA Advances in Statistical Analysis}, 106(4), 673-703.
 \doi{10.1007/s10182-022-00437-9}
 }

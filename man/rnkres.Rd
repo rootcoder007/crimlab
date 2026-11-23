@@ -20,12 +20,22 @@ identified (\code{NA} on the diagonal), with the estimates' names; \code{npair},
 \description{
 People (or areas, or courts) ranked by estimated scores are ordered
 correctly whatever the noise only when their estimates differ by more
-than their two interval half-widths together: below that, admissible
-errors can reverse them, above it none can. \code{rnkres()} says which pairs
+than their two interval half-widths together, \deqn{|\hat\theta_i -
+\hat\theta_j| > h_i + h_j,}{|est_i - est_j| > hw_i + hw_j,} with
+\eqn{\hat\theta_i}{est_i} the estimate and \eqn{h_i}{hw_i} the
+half-width of unit \eqn{i}: below that, admissible errors can reverse
+them, above it none can. \code{rnkres()} says which pairs
 that holds for, and the share it fails for; the resolution of the
 ranking is twice the largest half-width. A league table whose intervals
 are wide orders few of its pairs (Goldstein and Spiegelhalter 1996).
-See \code{proof("rnkres")}.
+See \code{proof("rnkres")}. The half-widths are read as hard bounds on the
+error. Two 95 per cent confidence intervals that overlap do not by themselves
+mean the two estimates differ by chance: for that question test the
+difference, which has a narrower interval than the two together.
+}
+\details{
+Errors: fewer than two estimates, a non-finite estimate, a negative
+half-width, \code{hw} of another length.
 }
 \examples{
 rnkres(c(a = 0.2, b = 0.35, c = 0.8), hw = c(0.1, 0.1, 0.05))

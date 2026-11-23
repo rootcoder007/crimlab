@@ -106,6 +106,27 @@ as Bondy, Roth and Sager (2020, equation 3, p. 565) write it, with
 (the mean of \code{exp()} of a fitted value is not \code{exp()} of the mean); it
 is offered to reproduce the paper's specification.
 
+In symbols, with \eqn{e_{it}} the endogenous column, \eqn{z_{it}} the
+instruments, \eqn{w_{it}} the controls and \eqn{\alpha}, \eqn{\gamma}
+the fixed effects, the first stage is the least-squares fit
+\deqn{e_{it} = z_{it}'\pi + w_{it}'\delta + \alpha^1_i + \gamma^1_t +
+  v_{it}, \quad \hat v_{it} = e_{it} - \hat e_{it},}{e_it = z_it' pi +
+  w_it' delta + a1_i + g1_t + v_it, vhat_it = e_it - ehat_it,}
+and the second stage is the Poisson pseudo-likelihood fit of
+\deqn{E[y_{it} | \cdot] = \exp(\log o_{it} + \beta e_{it} + w_{it}'\theta
+  + \rho \hat v_{it} + \alpha_i + \gamma_t)}{E[y_it | .] = exp(log o_it
+  + beta e_it + w_it' theta + rho vhat_it + a_i + g_t)}
+for \code{"cf"} (\eqn{\rho} is the \verb{vhat:} row; \eqn{\rho = 0} is the test of
+exogeneity), or of the same mean with \eqn{\hat e_{it}} in place of
+\eqn{e_{it}} and no \eqn{\hat v} for \code{"plug"}; \eqn{o_{it}} is \code{expo}
+(1 without it). \code{rr} is \eqn{\exp(\hat\beta)}, the rate ratio of one
+unit of exposure. With \code{se = "boot"} the standard error is the standard
+deviation of the \eqn{B} fitted draws and the interval and p-value are
+normal, \eqn{\hat\beta \pm z_{1 - (1 - level)/2} \, se}{beta +- z se};
+the full-sample fit gives the estimate. An instrumental-variable effect
+rests on the exclusion restriction (the wind, the pipes, reach crime
+only through the exposure), which the data cannot test.
+
 Standard errors (\code{se}): \code{"boot"} (the default), a cluster bootstrap that
 refits both stages on each of \code{nboot} draws of the clusters of \code{clus},
 made on the R side with R's generator (so \code{set.seed()} or \code{seed}
@@ -117,7 +138,8 @@ reproduce papers that report them. Bondy, Roth and Sager do not say how
 their second-stage errors account for the first stage. The exponential
 generalised method of moments of Mullahy (1997) and Windmeijer and
 Santos Silva (1997), which needs no first-stage model, is \code{\link[=expgmm]{expgmm()}}.
-The negative binomial second stage (\code{family = "nb"}). Feigenbaum and
+
+The negative binomial second stage (\code{family = "nb"}): Feigenbaum and
 Muller (2016, secs. 5-6 and table 2) model city homicides as negative
 binomial with the population as the exposure (\code{expo}) and instrument a
 city's use of lead pipes by its rail distance to the nearest lead
@@ -187,6 +209,15 @@ testing for nonlinear models with endogenous explanatory variables.
 Feigenbaum, J. J. and Muller, C. (2016). Lead exposure and violent
 crime in the early twentieth century. \emph{Explorations in Economic
 History}, 62, 51-86. \doi{10.1016/j.eeh.2016.03.002}
+
+Cameron, A. C. and Trivedi, P. K. (2013). \emph{Regression Analysis of
+Count Data}, 2nd ed. Cambridge University Press.
+\doi{10.1017/CBO9781139013567}
+
+Talayero, M. J., Robbins, C. R., Smith, E. R. and Santos-Burgoa, C.
+(2023). The association between lead exposure and crime: a systematic
+review. \emph{PLOS Global Public Health}, 3(8), e0002177.
+\doi{10.1371/journal.pgph.0002177}
 
 Karamik, Y. and von Graevenitz, K. (2022). Gone with the wind: the
 effect of air pollution on crime. Evidence from Germany. ZEW Mannheim

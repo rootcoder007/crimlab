@@ -37,6 +37,15 @@ shows the higher period-two hazard even if it has no effect on anyone in
 period two: a period-by-period hazard ratio is not a causal contrast; a
 risk difference at a fixed follow-up is. See \code{proof("hzdsel")}.
 }
+\details{
+With \eqn{a_k} and \eqn{b_k} the period-one survival of the high- and
+low-risk types in arm \eqn{k}, the high-risk share among the survivors
+and the period-two hazard are
+\deqn{\sigma_k = \frac{s a_k}{s a_k + (1 - s) b_k}, \qquad \eta_k =
+  \sigma_k h + (1 - \sigma_k) l,}{share_k = s a_k / (s a_k + (1 - s)
+  b_k), haz_k = share_k h + (1 - share_k) l,}
+and \code{ratio} is \eqn{\eta_1 / \eta_0}{haz1 / haz0}.
+}
 \examples{
 hzdsel(s = 0.5, h = 0.5, l = 0.1, surh = c(0.5, 0.8), surl = c(0.9, 0.9))
 }

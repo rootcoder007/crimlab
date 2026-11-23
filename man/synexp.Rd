@@ -33,6 +33,16 @@ on the scale of the survey's (shares of an area for indicators read as
 the probability of the indicator, a plug-in that assumes the model
 holds within areas).
 }
+\details{
+With \eqn{\hat\beta} the logistic fit and \eqn{a_k} the covariates of
+area \eqn{k}, \deqn{rate_k = \frac{1}{1 + \exp(-\hat\beta_0 -
+  a_k'\hat\beta)}, \quad expo_k = rate_k \, pop_k.}{rate_k = 1 / (1 +
+  exp(-b0 - a_k' b)), expo_k = rate_k pop_k.}
+Putting area shares into a model fitted to individuals ignores the
+spread of the covariates within an area (\eqn{E[g(x)] \ne g(E[x])}{E
+g(x) != g(E x)} for the logistic \eqn{g}), so the rates are a plug-in
+approximation; \code{se} describes the survey fit, not the area rates.
+}
 \examples{
 set.seed(1)
 s <- data.frame(age = runif(400, 18, 80), male = rbinom(400, 1, 0.5))
@@ -45,4 +55,11 @@ Gonzalez, M. E. and Hoza, C. (1978). Small-area estimation with
 application to unemployment and housing estimates. \emph{Journal of the
 American Statistical Association}, 73(361), 7-15.
 \doi{10.1080/01621459.1978.10479991}
+
+Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
+use of force and injury among persons with serious mental illness.
+\emph{BMC Psychiatry}, 21, 500. \doi{10.1186/s12888-021-03510-w} (this
+estimate of the adults with serious mental illness, from the National
+Comorbidity Survey Replication and the American Community Survey, as
+the benchmark of force and injury).
 }

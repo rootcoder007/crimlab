@@ -78,14 +78,16 @@ groups the groups, order by order (after Johnson 1967, as used for crime
 hot spots). At the first order two points are linked when their distance
 is below the threshold: \code{fixd}, or the mean nearest-neighbour distance
 expected under complete spatial randomness in an area \code{area} plus \code{z}
-standard errors, \verb{0.5 sqrt(A / m) + z sqrt((4} \verb{- pi) A / (4 pi)) / m} for
-\code{m} units, with \code{z = qnorm(p)} (\code{p = 0.5} gives the expectation itself,
-smaller \code{p} a stricter threshold). Points with a linked neighbour are
-taken in decreasing number of links; each one not yet clustered takes
-every unclustered point linked to it; groups of at least \code{minpts} points
-are kept. Their centres of minimum distance become the units of the next
-order, with the threshold recomputed for their number, while at least
-four remain, up to \code{maxord} orders. The iterative reassignment some
+standard errors,
+\deqn{d^* = \frac12 \sqrt{\frac{A}{m}} + z \frac{1}{m} \sqrt{\frac{(4 -
+  \pi) A}{4 \pi}}}{d* = 0.5 sqrt(A / m) + z sqrt((4 - pi) A / (4 pi)) /
+  m}
+for \eqn{m} units, with \eqn{z = \Phi^{-1}(p)}{z = qnorm(p)} (\code{p = 0.5} gives the expectation itself, smaller \code{p} a stricter threshold). Points
+with a linked neighbour are taken in decreasing number of links; each one not
+yet clustered takes every unclustered point linked to it; groups of at least
+\code{minpts} points are kept. Their centres of minimum distance become the units
+of the next order, with the threshold recomputed for their number, while at
+least four remain, up to \code{maxord} orders. The iterative reassignment some
 descriptions add after the first pass is not done: its rule is not stated
 unambiguously.
 }

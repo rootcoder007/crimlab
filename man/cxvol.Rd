@@ -46,6 +46,38 @@ frame with no assumption and under monotone treatment response and
 selection (\code{\link[=mtrbnd]{mtrbnd()}}).
 }
 \details{
+The question it answers: do person-years with complex alert profiles
+see more regional placement changes than comparable person-years
+without? In symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
+the mean
+changes (\code{vm}) of person-years with and without complex alerts,
+\code{crude} is \eqn{\bar v_1 / \bar v_0}{vbar1 / vbar0} on the whole
+sample. On the matched frame (\code{nm} rows), the count model is
+\deqn{\log E(v_{ij} \mid u_j) = \alpha + \beta \, cx_{ij} + w_{ij}'\gamma
+  + u_j,}{log E(v_ij | u_j) = a + b cx_ij + w_ij'g + u_j,}
+\eqn{w} the indicators of age group, gender and (with \code{yterm}) fiscal
+year, and \eqn{u_j} the normal random intercept of regional cluster
+\eqn{j} (Poisson or negative binomial, \code{\link[=cntmix]{cntmix()}}); \code{irr} is
+\eqn{\exp(\hat\beta)}{exp(b)}, with \code{lo} and \code{hi} its interval from
+\code{\link[=cntmix]{cntmix()}}. With \eqn{m_1} and \eqn{m_0} the matched means (\code{vm1m},
+\code{vm0m}), \eqn{q_1} and \eqn{q_0 = 1 - q_1} the matched shares of the
+two groups (one half each after one-to-one matching) and \eqn{K} the
+largest matched count (\code{ymax}), the no-assumption bounds on the
+average effect are
+\deqn{[\, q_1 m_1 - q_0 m_0 - q_1 K, \ q_1 m_1 + q_0 K - q_0 m_0 \,]}{[q1
+  m1 - q0 m0 - q1 K, q1 m1 + q0 K - q0 m0]}
+(\code{mlo}, \code{mhi}; Manski 1990), and under monotone treatment response and
+monotone treatment selection together the bounds are \eqn{[0, m_1 -
+m_0]} (\code{bhi} the upper end; Manski and Pepper 2000). A \code{bhi} below 0
+means the data contradict the two assumptions together.
+
+Read \code{irr} as the ratio of expected changes, complex against not, among
+matched person-years of the same age group, gender and year: above 1,
+more changes with complex alerts. It is an association adjusted for
+those covariates, not the effect of alerts on any one person; alerts
+and placements share causes (behaviour, needs, institution) that the
+records do not hold, which is why the bounds are reported beside it.
+
 A single fiscal year cannot identify a year term: \code{by = "pool"} with one
 year and \code{yterm = TRUE} is refused; \code{by = "year"} drops the term in each
 year and says so. A sample with no complex person-year, or none without,
@@ -67,4 +99,15 @@ Ruhela, V. S. (2026). Alert complexity and placement
 volatility in Ontario restrictive confinement data. Major research
 paper, Centre for Criminology and Sociolegal Studies, University of
 Toronto.
+
+Manski, C. F. (1990). Nonparametric bounds on treatment effects.
+\emph{American Economic Review}, 80(2), 319-323.
+
+Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental
+variables: with an application to the returns to schooling.
+\emph{Econometrica}, 68(4), 997-1010. \doi{10.1111/1468-0262.00144}
+}
+\seealso{
+\code{\link[=otpyr]{otpyr()}} for the person-year table, \code{\link[=cbatt]{cbatt()}}, \code{\link[=cntmix]{cntmix()}},
+\code{\link[=mtrbnd]{mtrbnd()}}, \code{\link[=cxdml]{cxdml()}}, \code{\link[=cxyoy]{cxyoy()}}
 }

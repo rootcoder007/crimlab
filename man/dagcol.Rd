@@ -35,7 +35,7 @@ does, opens a path between its causes and makes them associated when
 they are not (Hernan and Robins 2020, ch. 8; see \code{\link[=colarr]{colarr()}}). A
 collider whose causes are not adjacent is unshielded, a v-structure:
 the v-structures and the skeleton of a graph are what the data can
-tell apart (Verma and Pearl 1991).
+tell apart (Verma and Pearl 1990).
 }
 \details{
 The graph is given by its edges, as the network functions take
@@ -45,6 +45,18 @@ and then its \code{to}, and the colliders listed by \code{c} in that order and,
 within it, by the pair of causes in that order. The compiled kernel
 refuses a graph with a cycle (Kahn's algorithm), a self-loop
 included.
+
+In symbols, \eqn{(a, c, b)} with \eqn{a \ne b} is a collider when
+\eqn{a \to c}{a -> c} and \eqn{b \to c}{b -> c} are edges; it is
+shielded when \eqn{a \to b}{a -> b} or \eqn{b \to a}{b -> a} is an
+edge too. Each unordered pair of causes is listed once.
+
+The list is a property of the graph given, which is an assumption
+about causes; the data do not check it.
+
+Errors: \code{from} and \code{to} not labels of one length with at least one
+edge, or with missing values; a cycle or a self-loop; \code{triple} not
+three labels of nodes of the graph.
 }
 \examples{
 # offending and mental illness both raise the chance of arrest; a study
@@ -56,14 +68,19 @@ dagcol(c("a", "b", "a"), c("c", "c", "b"), triple = c("a", "c", "b"))$query
 }
 \references{
 Pearl, J. (2009). \emph{Causality: Models, Reasoning, and
-Inference} (2nd ed.). Cambridge University Press.
+Inference} (2nd ed.). Cambridge: Cambridge University Press.
 \doi{10.1017/CBO9780511803161}
 
-Verma, T. and Pearl, J. (1991). Equivalence and synthesis of causal
+Verma, T. and Pearl, J. (1990). Equivalence and synthesis of causal
 models. \emph{Proceedings of the Sixth Conference on Uncertainty in
-Artificial Intelligence}, 255-268.
+Artificial Intelligence}, 255-270. Reprinted in \emph{Probabilistic and
+Causal Inference: The Works of Judea Pearl} (2022), 221-236.
+\doi{10.1145/3501714.3501732}
 
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
-Chapman and Hall/CRC.
+Boca Raton: Chapman and Hall/CRC.
 \url{https://miguelhernan.org/whatifbook}
+}
+\seealso{
+\code{\link[=colarr]{colarr()}} for the bias of conditioning on a collider.
 }

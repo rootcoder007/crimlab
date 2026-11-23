@@ -28,8 +28,10 @@ statistic and p-value; and \code{n}.
 }
 \description{
 Transforms event times by the compensator of a Hawkes process,
-\eqn{\Lambda(t) = \int_0^t \lambda}: under the model the gaps
-\eqn{\tau_i = \Lambda(t_i) - \Lambda(t_{i-1})} (with \eqn{t_0 = 0}) are
+\eqn{\Lambda(t) = \int_0^t \lambda}{Lambda(t) = integral_0^t lambda}:
+under the model the gaps \eqn{\tau_i = \Lambda(t_i) -
+\Lambda(t_{i-1})}{tau_i = Lambda(t_i) - Lambda(t_(i-1))} (with
+\eqn{t_0 = 0}) are
 independent standard exponentials, so \code{u = 1 - exp(-tau)} are uniform
 on \verb{[0, 1]}. The Kolmogorov-Smirnov test compares \code{u} with the uniform,
 with R's exact p-value below 100 events without ties and the limiting

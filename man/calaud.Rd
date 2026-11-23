@@ -77,12 +77,32 @@ them. A group's mean gap is tested against shuffling the groups across
 the areas, \code{nperm} times; \code{between} tests all groups at once by the
 between-group sum of squares of the gaps (the gaps sum to 0).
 
+With \eqn{R_j} and \eqn{Q_j} the risk and outcome ranks of area
+\eqn{j} of \eqn{m}, the gap is \eqn{g_j = Q_j - R_j}, Spearman's
+statistic \eqn{S = \sum_j (R_j - Q_j)^2}, \eqn{\rho} the Pearson
+correlation of the ranks (equal to \eqn{1 - 6 S / (m^3 - m)} without
+ties) and \eqn{t = \rho \sqrt{(m - 2) / (1 - \rho^2)}}{t = rho sqrt((m
+- 2) / (1 - rho^2))} on \eqn{m - 2} degrees of freedom. With \eqn{m_h}
+the areas of group \eqn{h} and \eqn{\bar g_h}{gbar_h} their mean gap,
+\code{between} is \eqn{SS = \sum_h m_h \bar g_h^2}{SS = sum_h m_h
+gbar_h^2}. A group's \code{p} is \eqn{(1 + G) / (1 + B)}, \eqn{B} = \code{nperm}
+and \eqn{G} the permutations whose group sum of gaps is at least the
+observed one in absolute value; \code{between}'s \code{p} is the same with
+\eqn{SS}.
+
 The audit compares the algorithm with the records, not with crime: a
 recorded outcome follows where the police looked as well as what
 happened, so a group's areas can look over-predicted because their
 incidents were recorded less, or under-predicted because they were
 recorded more (see \code{\link[=fairsim]{fairsim()}}). A gap says the two orders disagree for
 that group's areas; it does not say which order is right or why.
+
+Errors: neither a data frame of the columns nor \code{risk}, \code{outcome} and
+\code{group}; a data frame without the four columns; no record; arguments
+of different lengths, or \code{risk} or \code{outcome} not finite; fewer than
+three areas; \code{population} not positive, not one value within an area,
+not one per record or per area, naming an area twice or missing one;
+\code{nperm} not a whole number from 0; \code{seed} out of range.
 }
 \examples{
 set.seed(3)
@@ -99,10 +119,16 @@ association between two things. \emph{American Journal of Psychology},
 
 Best, D. J. and Roberts, D. E. (1975). Algorithm AS 89: the upper tail
 probabilities of Spearman's rho. \emph{Journal of the Royal Statistical
-Society, Series C}, 24(3), 377-379. \doi{10.2307/2347111}
+Society, Series C (Applied Statistics)}, 24(3), 377-379.
+\doi{10.2307/2347111}
 
 Lacherade, P., Szabo, B., Krikava, J. and Aeby, M. (2021).
 Predictive policing in the City of Chicago. Group project, Decoding
 Biases in AI, Sciences Po.
 \url{https://github.com/marquito95/Predictive-policing-Chicago}
+}
+\seealso{
+\code{\link[=scrdsp]{scrdsp()}} for the spread of the scores themselves,
+\code{\link[=fairsim]{fairsim()}} for recorded outcomes that follow enforcement, and
+\code{\link[stats:cor.test]{stats::cor.test()}}.
 }

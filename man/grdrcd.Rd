@@ -24,7 +24,8 @@ new label.}
 }
 \value{
 \code{grdrcd()} and \code{deccodes()}: a character vector the length of
-\code{x}. \code{relbl()}: a factor.
+\code{x}, \code{NA} where \code{x} is missing, with the attribute \code{recode} (a list:
+\code{mapping}, \code{kept}). \code{relbl()}: a factor with the same attribute.
 }
 \description{
 \code{grdrcd()} recodes a categorical column by an explicit mapping from old
@@ -47,6 +48,11 @@ factor, or the sorted distinct values) must be mapped or kept; the
 levels of the result are the new labels in the order of the mapping,
 then the kept values that occur. The result carries an attribute
 \code{recode}: the mapping and the kept values.
+
+Errors: \code{x} not a vector; \code{map} or \code{vlabs} not a named character vector
+(every name present and not empty); \code{keep} not labels; an observed
+value that is neither mapped nor kept (in \code{relbl()}, a level, seen or
+not); with \code{keepna = FALSE}, a missing code.
 }
 \examples{
 # simulated race codes of an imported file

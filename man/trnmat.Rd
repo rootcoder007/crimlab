@@ -27,9 +27,35 @@ levels) from their sequence of records: the counts and probabilities of
 each move between consecutive records of the same person, the
 stationary distribution of the chain (where the population would settle
 if the probabilities held), the share of moves that stay in their
-state, and the Theil index of the moves between states (0 when they
-spread evenly over the pairs of states, higher when a few pairs carry
-them).
+state, and the Theil index of the moves between states.
+}
+\details{
+With \eqn{n_{ab}}{n_ab} the moves from state \eqn{a} to \eqn{b}, the
+probabilities are \eqn{p_{ab} = n_{ab} / \sum_c n_{ac}}{p_ab = n_ab /
+sum_c n_ac}, and the stationary distribution solves \eqn{\pi P = \pi}{pi
+P = pi} with \eqn{\sum_a \pi_a = 1}{sum pi_a = 1} (Kemeny and Snell
+1960). \code{stay} is \eqn{\sum_a n_{aa} / \sum_{ab} n_{ab}}{sum n_aa / sum
+n_ab}. With \eqn{s_{ab}}{s_ab} the share of the moves between states
+(\eqn{a \ne b}{a != b}) that go from \eqn{a} to \eqn{b}, and \eqn{q}
+the number of such pairs with at least one move,
+\deqn{T = \sum_{a \ne b,\ n_{ab} > 0} s_{ab} \log(q\, s_{ab})}{T =
+  sum_(a != b, n_ab > 0) s_ab log(q s_ab)}
+(Theil 1967): 0 when the moves spread evenly over the pairs that have
+any, up to \eqn{\log q}{log q}. Pairs with no move do not count, so
+moves all on one pair also give 0; read \code{theil} with the \code{count}
+matrix. The chain assumes the next state depends on the present one
+only.
+
+Errors: \code{state}, \code{id} or \code{time} of different lengths or missing; more
+than 5000 states.
+
+With \eqn{s_{ab}}{s_ab} the share of the moves between states that go
+from \eqn{a} to \eqn{b \ne a}{b != a} and \eqn{k} the number of states,
+\deqn{\mathrm{theil} = \sum_{a \ne b} s_{ab} \log\left(k (k - 1)
+  s_{ab}\right),}{theil = sum over a != b of s_ab log(k (k - 1) s_ab),}
+over all \eqn{k (k - 1)} pairs, with \eqn{0 \log 0 = 0} (Theil 1967):
+0 when every pair carries the same share, \eqn{\log(k (k - 1))}{log(k
+(k - 1))} when one pair carries them all.
 }
 \examples{
 r <- trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),

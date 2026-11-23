@@ -70,7 +70,10 @@ factors, the simple slopes of one driver at values of the other (p.
 23), and the Jarque-Bera test of the residuals (p. 25).
 }
 \details{
-The model is \verb{y_it = sum_j b_j x_itj + a_i} \code{+ m_t + e_it}, fitted by least
+The model is
+\deqn{y_{it} = \sum_j b_j x_{itj} + a_i + m_t + e_{it}}{y_it = sum_j b_j
+  x_itj + a_i + m_t + e_it}
+(\eqn{a_i} the unit and \eqn{m_t} the period effects), fitted by least
 squares after the within transformation (the kernel of \code{\link[=didfe]{didfe()}}, so an
 unbalanced panel is fine); with \code{int = c("a", "b")} the column \code{a:b},
 the product of \code{a} and \code{b}, is added to \code{x}. The variance is CR1 by
@@ -93,7 +96,22 @@ and the mean plus and minus one standard deviation of \code{int[2]}, Duan et
 al.'s points. \code{r2} is \code{1 - RSS / TSS} of the full model (unit and period
 effects counted as fitted), \code{r2w} the within R-squared. The Jarque-Bera
 statistic is \code{n / 6 (S^2 + (K - 3)^2 / 4)} of the residuals, with
-moments divided by \code{n}, on two degrees of freedom.
+moments divided by \code{n}, on two degrees of freedom (Jarque and Bera
+1980). In symbols, with \eqn{m} the value of \code{int[2]} and \eqn{V} the
+coefficients' variance,
+\deqn{\beta_j = b_j \frac{s_{x_j}}{s_y}, \quad VIF_j = \frac{1}{1 -
+  R_j^2}, \quad \mbox{slope}(m) = b_a + b_{ab} m, \quad se^2 = V_{aa} +
+  m^2 V_{ab,ab} + 2 m V_{a,ab},}{beta_j = b_j s_xj / s_y, VIF_j = 1 / (1
+  - R2_j), slope(m) = b_a + b_ab m, se^2 = V_aa + m^2 V_ab,ab + 2 m
+  V_a,ab,}
+\deqn{JB = \frac{n}{6}\Big(S^2 + \frac{(K - 3)^2}{4}\Big), \qquad S =
+  \frac{m_3}{m_2^{3/2}}, \ K = \frac{m_4}{m_2^2},}{JB = n / 6 (S^2 + (K
+  - 3)^2 / 4), S = m3 / m2^(3/2), K = m4 / m2^2,}
+\eqn{m_r} the \eqn{r}-th central moment of the residuals (divisor
+\eqn{n}); \code{p} is \eqn{\exp(-JB/2)}{exp(-JB / 2)}, the chi-squared tail
+on 2 degrees of freedom. A simple slope says how much the count moves
+per unit of \code{int[1]} where \code{int[2]} is \eqn{m}; with a linear model of
+a count, fitted values can fall below 0.
 
 Duan et al.'s model is linear in a count. For a Poisson or negative
 binomial model with the same effects see \code{\link[=didfe]{didfe()}} (binary treatment)
@@ -139,4 +157,12 @@ provinces. \emph{Regional Studies}, 57(7), 1367-1379.
 Melhim, S. (2026). From air quality to public safety: rethinking crime
 dynamics and social costs of pollution in the United States. \emph{Journal
 of Environmental Health}, 89(3), 18-25. \doi{10.70387/001c.171786}
+
+Jarque, C. M. and Bera, A. K. (1980). Efficient tests for normality,
+homoscedasticity and serial independence of regression residuals.
+\emph{Economics Letters}, 6(3), 255-259.
+\doi{10.1016/0165-1765(80)90024-5}
+}
+\seealso{
+\code{\link[=didfe]{didfe()}}, \code{\link[=cntreg]{cntreg()}}, \code{\link[=pcdtst]{pcdtst()}}, \code{\link[=gmmpnl]{gmmpnl()}}, \code{\link[=olsdx]{olsdx()}}
 }

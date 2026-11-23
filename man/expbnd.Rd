@@ -37,7 +37,23 @@ drivers on the road, calls for service), each group's true rate lies
 within a factor \code{gamma} of its proxy rate, and the ratio of two groups'
 true rates within a factor \code{gamma^2} of the proxy ratio. The direction of
 a disparity is settled only when the proxy ratio lies outside that band.
-See \code{proof("expbnd")}.
+With \eqn{y_g} the count and \eqn{m_g} the proxy of group \eqn{g}, and
+\eqn{\gamma}{gamma} = \code{gamma}, \deqn{\frac{y_g}{\gamma m_g} \le
+\mathrm{rate}_g \le \frac{\gamma\, y_g}{m_g}, \qquad
+\frac{\rho_g}{\gamma^2} \le \mathrm{ratio}_g \le \gamma^2 \rho_g,
+\quad \rho_g = \frac{y_g / m_g}{y_{ref} / m_{ref}},}{
+y_g / (gamma m_g) <= rate_g <= gamma y_g / m_g,
+rho_g / gamma^2 <= ratio_g <= gamma^2 rho_g, rho_g = (y_g / m_g) /
+(y_ref / m_ref),}
+and \code{sign} is 1 when \eqn{\rho_g / \gamma^2 > 1}{rho_g / gamma^2 > 1},
+-1 when \eqn{\gamma^2 \rho_g < 1}{gamma^2 rho_g < 1}. See
+\code{proof("expbnd")}. The counts are taken as exact; the bound says
+nothing about whether the recorded encounters themselves were selected
+by bias, the point of Knox, Lowe and Mummolo (2020).
+}
+\details{
+Errors: a count or proxy not above 0, \code{gamma} below 1, a \code{ref} that
+names no group, inputs that do not match.
 }
 \examples{
 expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)

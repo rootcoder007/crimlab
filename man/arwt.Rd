@@ -33,13 +33,37 @@ boundary version, say) onto another, through the pairs of a source and
 a target unit that overlap: each source's value is split among its
 targets in proportion to \code{area}, the size of the overlap (its area, or
 its population for a population-weighted crosswalk), which assumes the
-value spread uniformly over the source. Where each source lies in one
+value spread uniformly over the source (areal weighting; Lam 1983):
+\deqn{\hat y_t = \sum_s x_s \frac{a_{st}}{\sum_{t'} a_{st'}},}{y_t =
+sum_s x_s a_st / sum_t' a_st',} with \eqn{x_s} the value of source
+\eqn{s}, \eqn{a_{st}}{a_st} the size of its overlap with target
+\eqn{t}, and the inner sum over the targets paired with \eqn{s} (an
+even split, \eqn{1 / k_s}{1 / k_s} over its \eqn{k_s} pairs, when
+\code{area} is \code{NULL} or all its overlaps are 0). Where each source lies in one
 target (a boundary version that only merges units) the result is exact
 aggregation and \code{exact} is \code{TRUE}; splitting a source is an
 approximation. A source with no pair is lost (\code{lost}), and each source's
 main target (its largest share) maps an old identifier onto the new
 scheme. The concentration of the result across the targets is reported
-as the Gini coefficient and the share of the largest \code{top} targets.
+as the Gini coefficient and the share of the largest \code{top} targets,
+\deqn{G = \frac{1}{n}\Big(n + 1 - 2 \frac{\sum_{i=1}^n C_i}{C_n}\Big),
+\quad \mathrm{top}_k = \frac{\sum_{i > n - k} y_{(i)}}{C_n},}{
+G = (n + 1 - 2 sum_i C_i / C_n) / n,
+top_k = (sum of the k largest) / C_n,}
+with
+\eqn{y_{(1)} \le \dots \le y_{(n)}}{y_(1) <= ... <= y_(n)} the \eqn{n}
+targets' values sorted and \eqn{C_i} their running sums; \eqn{G} is 0
+when the values are equal and near 1 when one target holds nearly all
+(meaningful for non-negative values; 0 when the total is 0).
+}
+\details{
+The split is a model, not a measurement: crime and people cluster
+within units, so a source split by area puts counts where nobody lives.
+A population-weighted \code{area} is usually closer.
+
+Errors: a non-finite value, no pairs, a pair naming a source not in
+\code{id}, an overlap below 0, \code{id} missing or with a label twice, \code{top}
+below 1.
 }
 \examples{
 # four old units onto three new ones; unit d is split 70/30 by area

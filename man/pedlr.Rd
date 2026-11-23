@@ -78,6 +78,41 @@ whose elimination would need a table of more than 2^26 numbers is
 refused. With \code{mut = "none"} and simple relationships the ratio equals
 that of \code{\link[=kinidx]{kinidx()}} and \code{\link[=patidx]{patidx()}}; mutation turns an inconsistent
 marker from a ratio of 0 into a small positive one.
+
+In symbols, at marker \eqn{m} the likelihood of the profiles \eqn{G_m}
+under a tree is \deqn{L_m = \sum \prod_{f} p_{a_f} p_{b_f} \prod_{c}
+\prod_{s \in \{F, M\}} \tfrac12 \big(M^{(s)}_{u_s x_{cs}} + M^{(s)}_{w_s
+x_{cs}}\big),}{L_m = sum prod_f p_(a_f) p_(b_f) prod_c prod_(s in F, M)
+(M_s[u_s, x_cs] + M_s[w_s, x_cs]) / 2,} the sum over the alleles of
+the untyped people (and the phases of the typed), with \eqn{a_f, b_f}
+the two alleles of founder \eqn{f}, \eqn{p} the frequencies, and for
+each child \eqn{c} and parent \eqn{s} (father or mother) with alleles
+\eqn{u_s, w_s}, \eqn{x_{cs}}{x_cs} the allele the child received from
+that parent and \eqn{M^{(s)}}{M_s} that parent's mutation matrix. The
+matrices are \deqn{M_{ii} = 1 - r, \quad M_{ij} = \frac{r}{K - 1}
+\;(\texttt{"equal"}), \quad M_{ij} = r \frac{\rho^{|i - j|}}{\sum_{k \ne
+i} \rho^{|i - k|}} \;(\texttt{"step"}),}{M_ii = 1 - r, M_ij = r / (K -
+1) ("equal"), M_ij = r range^|i - j| / sum_(k != i) range^|i - k|
+("step"),} with \eqn{r} the parent's \code{rate}, \eqn{K} the alleles at
+the marker (with the one added for the rest under \code{"equal"}),
+\eqn{|i - j|} the difference of the repeat numbers of alleles \eqn{i}
+and \eqn{j}, and \eqn{\rho}{range} \code{range}; \code{"none"} is the identity. The ratio is \deqn{\mathrm{LR} =
+\prod_m \frac{L_m(\mathtt{ped})}{L_m(\mathtt{alt})},}{LR = prod_m
+L_m(ped) / L_m(alt),} above 1 when the profiles favour \code{ped}.
+
+The ratio weighs the profiles under two stated trees and frequencies;
+it is not the probability that a tree is true, which needs prior odds
+(see \code{\link[=lrpost]{lrpost()}}). Wrong frequencies (a population other than the
+family's), relatives left out of \code{alt}, or a lab error can move it
+far, so report it with the assumptions it rests on.
+
+Errors: a tree that is not a valid pedigree (one parent missing, a
+parent not in the table, a person both father and mother, a cycle), a
+typed person not in \code{ped}, an allele or a locus of \code{geno} not in
+\code{freq}, frequencies out of range or summing above 1 (or not to 1
+under \code{"step"}), non-numeric allele labels under \code{"step"}, \code{rate} not
+one or two numbers from 0 to 1, \code{range} not strictly between 0 and 1,
+a marker too large for exact computation, nobody typed.
 }
 \examples{
 # is AF the father of C? The mother M is typed too.
@@ -112,4 +147,8 @@ genetic analyses. \emph{Statistical Science}, 18(4), 489-514.
 Simonsson, I. and Mostad, P. (2016). Stationary mutation models.
 \emph{Forensic Science International: Genetics}, 23, 217-225.
 \doi{10.1016/j.fsigen.2016.04.005}
+}
+\seealso{
+\code{\link[=kinidx]{kinidx()}} and \code{\link[=patidx]{patidx()}} for single relationships, \code{\link[=lrpost]{lrpost()}}
+to combine a ratio with prior odds.
 }

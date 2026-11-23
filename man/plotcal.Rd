@@ -64,6 +64,15 @@ darkening shade, blue above and red below, one row per series.
 multiples). \code{plotbump()} draws the rank of each series in each period
 (a bump chart).
 }
+\details{
+The horizon chart (Heer, Kong and Agrawala 2009) plots \eqn{d_t = y_t -
+\mathrm{median}(y)}{d_t = y_t - median(y)} of each series; with \eqn{D}
+the largest \eqn{|d_t|} over all series, each band covers \eqn{D /}
+\code{bands} and \code{band} is \eqn{\lceil |d_t| \, \mathrm{bands} / D
+\rceil}{ceiling(|d_t| bands / D)}, so the darkest shade marks the
+largest distances. The calendar shades each day by its value in nine
+equal steps between the least and the greatest value.
+}
 \examples{
 days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")
 plotcal(days, seq_along(days) \%\% 7)
@@ -72,4 +81,11 @@ d$v <- c(1:6, 6:1, rep(3, 6))
 plothrz(d$v, d$year, d$area, bands = 2)
 plotmult(d$v, d$year, d$area)
 plotbump(d$v, d$year, d$area)
+}
+\references{
+Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the
+horizon: the effects of chart size and layering on the graphical
+perception of time series visualizations. \emph{Proceedings of the SIGCHI
+Conference on Human Factors in Computing Systems}, 1303-1312.
+\doi{10.1145/1518701.1518897}
 }

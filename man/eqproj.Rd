@@ -39,6 +39,19 @@ centre every length is right to 3.1e-5 relative. Every planar function of
 the package takes the projected coordinates; those with a \code{lonlat}
 argument call this projection themselves.
 }
+\details{
+About the centre \eqn{(\lambda_0, \varphi_0)}{(lon0, lat0)}, with
+\eqn{\lambda}{lambda} the longitude difference and
+\eqn{\Delta\varphi = \varphi - \varphi_0}{dphi = phi - phi0} (Snyder
+1987, eqs. 24-2 to 24-4, rearranged so that nothing cancels),
+\deqn{k' = \sqrt{\frac{2}{1 + \sin\varphi_0 \sin\varphi + \cos\varphi_0
+  \cos\varphi \cos\lambda}}, \quad x = r k' \cos\varphi \sin\lambda,
+  \quad y = r k' \{\cos\varphi_0 \sin\varphi - \sin\varphi_0 \cos\varphi
+  \cos\lambda\}.}{k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
+  cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
+  (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).}
+The point opposite the centre has no image (an error).
+}
 \examples{
 p <- eqproj(c(-79.40, -79.38, -79.35), c(43.64, 43.66, 43.65))
 p

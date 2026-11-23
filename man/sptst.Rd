@@ -35,6 +35,24 @@ p-value from multinomial resamples of each pattern; the S index is the
 share of units whose difference is not significant (1: the patterns are
 alike everywhere).
 }
+\details{
+With totals \eqn{N_a}, \eqn{N_b} over the units used and \eqn{c} =
+\code{scale}, unit \eqn{i} has \eqn{D_i = c (b_i / N_b - a_i / N_a)}. Each
+resample draws \eqn{N_a} points over the units with probabilities
+\eqn{a_i / N_a}, and \eqn{N_b} with \eqn{b_i / N_b}; with
+\eqn{\bar D_i^*} the mean of the resampled differences,
+\deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
+  1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
+Over the \eqn{E} eligible units (not empty in both) with \eqn{F}
+flagged at \eqn{p_i \le \alpha}, \eqn{S = 1 - F / E},
+\eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}} and
+\eqn{p = P(X \ge F)}, \eqn{X} Binomial\eqn{(E, \alpha)}. Units are
+tested one by one, so about \eqn{\alpha E} flags are expected when the
+patterns are alike.
+
+Errors: counts that are not whole numbers from 0, \code{nboot} below 1,
+\code{alpha} outside (0, 1), \code{scale} not positive.
+}
 \examples{
 set.seed(1)
 a <- rpois(30, 10)

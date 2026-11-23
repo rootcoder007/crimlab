@@ -41,7 +41,15 @@ major axis, in radians anticlockwise from the x axis (east), in
 \description{
 The ellipse whose axes lie along the eigenvectors of the weighted
 covariance matrix of the points about their mean centre, with semi-axes
-\code{c} times the square roots of its eigenvalues (Wang, Shi and Miao 2015).
+\code{c} times the square roots of its eigenvalues (Wang, Shi and Miao 2015):
+with \eqn{\lambda_1 \ge \lambda_2}{l1 >= l2} the eigenvalues of
+\deqn{S = \frac{1}{W - k} \sum_i w_i \begin{pmatrix} (x_i - \bar x)^2 &
+  (x_i - \bar x)(y_i - \bar y) \\ (x_i - \bar x)(y_i - \bar y) & (y_i -
+  \bar y)^2 \end{pmatrix},}{S = sum w (dx^2, dx dy; dx dy, dy^2) / (W -
+  k),}
+\eqn{a = c \sqrt{\lambda_1}}{a = c sqrt(l1)}, \eqn{b = c
+\sqrt{\lambda_2}}{b = c sqrt(l2)}, and \code{angle} the direction of the
+first eigenvector.
 It is the ellipse of the rotated-axes formulas of Lefever (1926) and
 Ebdon (1988) once the same divisor is used; texts differ only in the
 divisor (\code{k}) and in the multiplier (some multiply by \code{sqrt(2)}). The

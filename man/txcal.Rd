@@ -22,8 +22,9 @@ two positive numbers.}
 }
 \value{
 A list: \code{fit}, a named vector (\code{int} and \code{slope} of the line,
-\code{r2} the weighted R squared, \code{sigma} the residual standard error on
-\code{n - 2} degrees of freedom, \code{lod} and \code{loq} the limits); \code{unk}, \code{NULL}
+\code{r2} the weighted R squared, \code{sigma} the weighted residual standard
+error on \code{n - 2} degrees of freedom, \code{lod} and \code{loq} the limits, in
+the unit of \code{conc}); \code{unk}, \code{NULL}
 or a data frame with one row per unknown (\code{resp}, \code{conc} the
 concentration read off the line, \code{flag}: \code{below_lod}, \code{below_loq} or
 \code{quantifiable}); \code{w}, the weighting.
@@ -35,8 +36,49 @@ concentration of each calibrator) by weighted least squares, and reads
 unknown samples off it. Weights \code{1/x^2} or \code{1/x} keep the precise low
 calibrators from being swamped by the high ones, as is usual when the
 error grows with the concentration. The limits of detection and of
-quantitation follow the calibration-curve rule of ICH Q2: \code{k[1]} and
-\code{k[2]} (3.3 and 10) times the residual standard error over the slope.
+quantitation follow the rule of ICH Q2(R2), section 3.2.3.3 (based on
+the standard deviation of a linear response and a slope):
+\deqn{\mathrm{lod} = \frac{k_1 \sigma_0}{|b|}, \qquad \mathrm{loq} =
+  \frac{k_2 \sigma_0}{|b|}, \qquad \sigma_0 =
+  \frac{s}{\sqrt{w(x_0)}},}{lod = k1 s0 / |b|, loq = k2 s0 / |b|,
+  s0 = s / sqrt(w(x0)),}
+with \eqn{b} the slope, \eqn{s} the weighted residual standard error
+and \eqn{\sigma_0}{s0} the standard deviation of the response that the
+weighted line gives at the lowest calibrator \eqn{x_0}{x0}, where the
+guideline asks for it (calibrators "in the range of the DL and QL").
+Without weights \eqn{\sigma_0 = s}{s0 = s}. The limits are then
+concentrations under every weighting: they scale with the unit of
+\code{conc}.
+}
+\details{
+With calibrators \eqn{(x_i, y_i)}, weights \eqn{w_i} and weighted means
+\eqn{\bar x_w}{xbar_w}, \eqn{\bar y_w}{ybar_w}:
+\deqn{b = \frac{\sum_i w_i (x_i - \bar x_w)(y_i - \bar y_w)}{\sum_i w_i
+  (x_i - \bar x_w)^2}, \qquad a = \bar y_w - b \bar x_w, \qquad s =
+  \sqrt{\frac{\sum_i w_i (y_i - a - b x_i)^2}{n - 2}},}{b = sum w (x -
+  xbar)(y - ybar) / sum w (x - xbar)^2, a = ybar - b xbar, s = sqrt(sum w
+  (y - a - b x)^2 / (n - 2)),}
+\deqn{R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i -
+  \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 s}{|b|}, \qquad
+  \mathrm{LOQ} = \frac{k_2 s}{|b|}, \qquad \hat x = \frac{y - a}{b}.}{R2
+  = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s / |b|, loq = k2 s /
+  |b|, conc = (resp - a) / b.}
+An unknown is \code{below_lod} when \eqn{\hat x <}{conc <} LOD, \code{below_loq}
+when below LOQ, and \code{quantifiable} otherwise.
+
+Read the limits with care when the line is weighted: \eqn{s} is the
+weighted residual standard error, so LOD and LOQ are in units of
+concentration only with \code{w = "none"} (or weights without units). With
+\code{"1/x^2"} the limits do not change when the concentrations are given in
+other units, and with \code{"1/x"} they change by the square root of the
+factor; the ICH rule takes \eqn{\sigma} as the standard deviation of the
+response. A concentration read off the line is an estimate with its own
+error; a flag is a screen to be confirmed by the laboratory.
+
+Errors: fewer than three calibrators; \code{conc} not positive, \code{resp} not
+finite or of another length; weights not positive; \code{k} not two
+positive numbers; calibrators that give no line (\code{conc} constant or a
+slope of 0).
 }
 \examples{
 conc <- c(5, 10, 25, 50, 100, 250)

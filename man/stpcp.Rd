@@ -30,16 +30,28 @@ from \code{x}); \code{nperm}, the orderings used; \code{exact}; and \code{n}.
 \description{
 Asks whether a series moved to a new level, and where. The step scan
 takes every split after period \code{k} with at least \code{minseg} periods on
-each side, and the largest between-segment sum of squares \eqn{T_k = k
-(n - k) / n (\bar y_a - \bar y_b)^2}; its p-value comes from the same
-maximum over reorderings of the series (every ordering when \verb{n!} is at
-most \code{nperm}, giving an exact p-value; otherwise \code{nperm} random ones,
-\verb{(1 + #\{T* >= T\}) / (1 + nperm)}), so it is a test of a step anywhere,
-not of the best split alone. Pettitt's rank test takes the split with
-the largest \eqn{|U_t|}, \eqn{U_t = \sum_{i \le t < j} sign(y_j -
-y_i)}, with its approximate p-value \eqn{2 \exp(-6 K^2 / (n^3 + n^2))}.
+each side, and the largest between-segment sum of squares
+\deqn{T = \max_k T_k, \qquad T_k = \frac{k (n - k)}{n} (\bar y_a - \bar
+  y_b)^2,}{T = max_k T_k, T_k = k (n - k) / n (ybar_a - ybar_b)^2,}
+with \eqn{\bar y_a}{ybar_a} and \eqn{\bar y_b}{ybar_b} the means before
+and after the split. Its p-value comes from the same maximum over
+reorderings of the series: every ordering when \eqn{n!} is at most
+\code{nperm}, giving the exact share of orderings with \eqn{T^* \ge T}{T* >=
+T}; otherwise \code{nperm} = \eqn{B} random ones, \eqn{p = (1 + \#\{T^* \ge
+T\}) / (1 + B)}{p = (1 + #{T* >= T}) / (1 + B)}. So it is a test of a
+step anywhere, not of the best split alone. Pettitt's rank test takes
+the split with the largest \eqn{|U_t|}, with
+\deqn{U_t = \sum_{i \le t} \sum_{j > t} \mathrm{sign}(y_j - y_i), \qquad
+  K = \max_t |U_t|, \qquad p \approx 2 \exp\Big(\frac{-6 K^2}{n^3 +
+  n^2}\Big)}{U_t = sum_(i <= t < j) sign(y_j - y_i), K = max_t |U_t|, p
+  = 2 exp(-6 K^2 / (n^3 + n^2))}
+(capped at 1; the approximation is for \eqn{p} below about 0.5).
 Both assume exchangeable periods under no change: a steady trend can
-read as a step.
+read as a step. A step found is a change in level, not its cause.
+}
+\details{
+Errors: \code{y} not finite or with fewer than \code{2 * minseg} values; \code{minseg}
+or \code{nperm} not a whole number from 1; \code{x} of another length.
 }
 \examples{
 stpcp(c(100, 104, 98, 60, 63, 58), x = 2018:2023)

@@ -27,7 +27,12 @@ points per unit area).
 \description{
 Counts the points in an \code{nx} by \code{ny} grid of equal tiles of the
 rectangle \code{win} and tests complete spatial randomness by Pearson's
-chi-square, \code{X2 = sum (n_k - e)^2 / e} with \code{e} the mean count, on \verb{nx ny - 1} degrees of freedom: the upper tail against clustering and the
+chi-square,
+\deqn{X^2 = \sum_{k=1}^{K} \frac{(n_k - e)^2}{e}, \qquad e = n / K,}{X2 =
+  sum_k (n_k - e)^2 / e, e = n / K,}
+\eqn{n_k} the count of tile \eqn{k}, \eqn{n} the points and \eqn{K =
+n_x n_y}{K = nx ny} the tiles, on \eqn{K - 1} degrees of freedom: the
+upper tail against clustering and the
 two-sided p-value (twice the smaller tail, \code{quadrat.test()}'s default),
 which also flags regular patterns. A point on an inner tile boundary
 goes to the tile above or to its right, one on the outer edge to the
@@ -46,4 +51,7 @@ Greig-Smith, P. (1952). The use of random and contiguous
 quadrats in the study of the structure of plant communities. \emph{Annals
 of Botany}, 16(2), 293-316.
 \doi{10.1093/oxfordjournals.aob.a083317}
+}
+\seealso{
+\code{\link[=morsta]{morsta()}} on the counts, \code{\link[=ripk]{ripk()}}, \code{\link[=crossk]{crossk()}}
 }

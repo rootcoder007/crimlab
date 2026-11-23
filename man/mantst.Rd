@@ -60,7 +60,15 @@ The Pearson correlation, over all pairs of events, between their
 spatial dissimilarity (the distance, or \code{1 / (distance + cs)} when
 \code{cs > 0}, Mantel's reciprocal transform) and their temporal one
 (\verb{|t_i - t_j|}, or \verb{1 / (|t_i - t_j| + ct)}), with a permutation test
-that permutes the times over the fixed locations (Mantel 1967). Drawing
+that permutes the times over the fixed locations (Mantel 1967):
+\deqn{r = \frac{\sum_{i < j} (a_{ij} - \bar a)(b_{ij} - \bar
+  b)}{\sqrt{\sum_{i < j} (a_{ij} - \bar a)^2 \sum_{i < j} (b_{ij} - \bar
+  b)^2}},}{r = sum_(i < j) (a_ij - abar)(b_ij - bbar) / sqrt(sum (a_ij -
+  abar)^2 sum (b_ij - bbar)^2),}
+with \eqn{a_{ij}}{a_ij} the spatial and \eqn{b_{ij}}{b_ij} the temporal
+dissimilarity of pair \eqn{(i, j)}. With the raw distances a positive
+\eqn{r} means events close in space are close in time; the reciprocal
+transforms give the near pairs the most weight. Drawing
 distances and intervals independently instead, as some descriptions do,
 does not keep the dependence among the pairs of one distance matrix and
 gives no test of stated size. Memory grows with the number of events,

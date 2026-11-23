@@ -25,7 +25,7 @@ per row (proportions only).}
 the group of each row: labels.}
 
 \item{ref}{The reference group: a label or a position; the first group
-by default.}
+by default. Only with \code{grp}.}
 
 \item{type}{\code{"rate"} (events over exposure) or \code{"prop"} (a proportion).}
 
@@ -50,19 +50,48 @@ pooled: give one row per group, or one per case (0/1 outcomes with
 \code{n = 1}, the default for proportions), or anything between.
 }
 \details{
-For a rate \code{x / n} the approximate interval is \code{rate * exp(-+z / sqrt(x))} and the exact one the Poisson interval through the gamma
-quantiles, as \code{\link[stats:poisson.test]{stats::poisson.test()}}; the ratio's approximate interval
-is log-normal with variance \code{1 / x + 1 / x0}, its exact interval the
-one conditional on the total count (the Clopper-Pearson interval of \code{x / (x + x0)}, as the two-sample \code{\link[stats:poisson.test]{stats::poisson.test()}}), and the
-difference's is Wald. For a proportion the intervals are Wilson's
-score interval and the exact Clopper-Pearson one (\code{\link[stats:binom.test]{stats::binom.test()}});
-the ratio's is log-normal (Katz et al.), with no exact interval (\code{NA}),
-and the difference's is Newcombe's hybrid score interval. With a zero
-count the log-normal intervals are \code{NA}: no continuity correction is
-made.
+For group \eqn{g} write \eqn{x_g} for its events, \eqn{n_g} for its
+exposure (or trials) and \eqn{r_g = x_g / n_g} for its rate (or
+proportion); the reference group is \eqn{0}, \eqn{z} is the normal
+quantile of \code{level} and \eqn{\alpha = 1 - } \code{level}.
+
+For a rate the approximate interval is
+\eqn{r_g \exp(\mp z / \sqrt{x_g})}{r_g exp(-+ z / sqrt(x_g))} and the
+exact one Garwood's Poisson interval,
+\eqn{[G_{\alpha/2}(x_g), G_{1-\alpha/2}(x_g + 1)] / n_g}{[G(alpha/2;
+x_g), G(1 - alpha/2; x_g + 1)] / n_g} with \eqn{G_q(a)}{G(q; a)} the
+\eqn{q} quantile of a gamma distribution of shape \eqn{a} (lower limit 0
+when \eqn{x_g = 0}), as \code{\link[stats:poisson.test]{stats::poisson.test()}}. The ratio
+\eqn{R = r_g / r_0} has the log-normal interval
+\deqn{R \exp\left(\mp z \sqrt{1 / x_g + 1 / x_0}\right)}{R exp(-+ z
+  sqrt(1 / x_g + 1 / x_0))}
+and the exact interval conditional on the total count: with
+\eqn{[p_L, p_U]} the Clopper-Pearson interval of \eqn{x_g} successes in
+\eqn{x_g + x_0} trials, \eqn{[p_L n_0 / ((1 - p_L) n_g), p_U n_0 / ((1 -
+p_U) n_g)]}{[pL n_0 / ((1 - pL) n_g), pU n_0 / ((1 - pU) n_g)]}, as the
+two-sample \code{\link[stats:poisson.test]{stats::poisson.test()}}. The difference \eqn{r_g - r_0} has
+the Wald interval with variance \eqn{x_g / n_g^2 + x_0 / n_0^2}.
+
+For a proportion the approximate interval is Wilson's score interval,
+\deqn{\frac{r_g + z^2 / (2 n_g) \mp z \sqrt{r_g (1 - r_g) / n_g +
+  z^2 / (4 n_g^2)}}{1 + z^2 / n_g},}{(r_g + z^2 / (2 n_g) -+ z sqrt(r_g
+  (1 - r_g) / n_g + z^2 / (4 n_g^2))) / (1 + z^2 / n_g),}
+cut to \eqn{[0, 1]}, and the exact one Clopper-Pearson's beta-quantile
+interval (\code{\link[stats:binom.test]{stats::binom.test()}}). The ratio's interval is log-normal
+with Katz et al.'s variance
+\eqn{1 / x_g - 1 / n_g + 1 / x_0 - 1 / n_0}, with no exact interval
+(\code{NA}). The difference has Newcombe's hybrid score interval: with
+\eqn{[l_g, u_g]} and \eqn{[l_0, u_0]} the Wilson limits,
+\deqn{\left[d - \sqrt{(r_g - l_g)^2 + (u_0 - r_0)^2},\;
+  d + \sqrt{(u_g - r_g)^2 + (r_0 - l_0)^2}\right],}{[d - sqrt((r_g -
+  l_g)^2 + (u_0 - r_0)^2), d + sqrt((u_g - r_g)^2 + (r_0 - l_0)^2)],}
+\eqn{d = r_g - r_0}. With a zero count the log-normal intervals are
+\code{NA}: no continuity correction is made. Rates, limits and differences
+are multiplied by \code{per}; ratios are not.
 
 \code{rep} is a group's share of the events over its share of the exposure
-(or the trials): over 1 when the group is over-represented among the
+(or the trials), \eqn{(x_g / \sum_h x_h) / (n_g / \sum_h n_h)}{(x_g /
+sum x) / (n_g / sum n)}: over 1 when the group is over-represented among the
 events, as in a comparison of who is placed in segregation with who is
 in custody.
 
@@ -70,6 +99,18 @@ The change in a rate from one period to the next is a comparison of
 two groups: give the periods as \code{grp} and the earlier one as \code{ref}, and
 \code{ratio} is the later rate over the earlier, \code{100 (ratio - 1)} the
 percent change, with the exact interval conditional on the two counts.
+
+The intervals describe chance variation in the counts. A ratio above 1
+says the group's recorded rate is higher; it does not say why (how
+events are recorded, who is counted in the exposure, and differences in
+the groups' situations all move it), and it says nothing about any one
+person in the group.
+
+Errors: a negative, missing or infinite count; an exposure that is not
+positive and finite; \code{n} missing for rates; a count above its trials
+for proportions; \code{ref} naming no group; \code{type} not \code{"rate"} or
+\code{"prop"}; \code{per} not one positive number; \code{level} not strictly between 0
+and 1.
 }
 \examples{
 # use-of-force incidents per 1,000 contacts by perceived race
@@ -80,6 +121,18 @@ grprr(c(1, 0, 0, 1, 1, 0, 1, 1), grp = c(1, 1, 1, 1, 2, 2, 2, 2),
       type = "prop")
 }
 \references{
+Garwood, F. (1936). Fiducial limits for the Poisson distribution.
+\emph{Biometrika}, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and
+statistical inference. \emph{Journal of the American Statistical
+Association}, 22(158), 209-212.
+\doi{10.1080/01621459.1927.10502953}
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika}, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+
 Katz, D., Baptista, J., Azen, S. P. and Pike, M. C. (1978). Obtaining
 confidence intervals for the risk ratio in cohort studies.
 \emph{Biometrics}, 34(3), 469-474. \doi{10.2307/2530610}
@@ -88,4 +141,8 @@ Newcombe, R. G. (1998). Interval estimation for the difference between
 independent proportions: comparison of eleven methods. \emph{Statistics in
 Medicine}, 17(8), 873-890.
 \doi{10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}
+}
+\seealso{
+\code{\link[=dastd]{dastd()}} when the groups differ in age or another make-up;
+\code{\link[=sirex]{sirex()}} for observed against expected counts; \code{\link[=tabrpt]{tabrpt()}}.
 }

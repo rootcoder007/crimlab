@@ -28,17 +28,44 @@ matrix (rows the triggered type, columns the triggering type);
 \code{beta}; \code{rad}; \code{loglik}, \code{aic}; \code{conv}, \code{iter}; \code{n} and \code{hor}.
 }
 \description{
-Fits a multivariate Hawkes process with exponential kernels to event
-times of several types (offence types, gangs, areas): \deqn{\lambda_c(t)
-= \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \, type_j = l}
-e^{-\beta (t - t_j)},} where \eqn{A_{cl}} is the expected number of
-events of type \code{c} triggered by one event of type \code{l} (retaliation
-between gangs, one crime type leading to another). The rates, the
-matrix and the shared decay \code{beta} (or a given one) are fitted by
-maximum likelihood with the analytic gradient (Ozaki's recursion, O(n
-k)) by BFGS over their logarithms. The process is stationary when the
-spectral radius \code{rad} of \eqn{A} is below 1; with one type it is the
-exponential process of \code{\link[=hwkfit]{hwkfit()}} with \code{eta} \eqn{= A}.
+Asks whether events of one kind raise the rate of events of another
+kind soon after (retaliation between gangs, one crime type leading to
+another). Fits a multivariate Hawkes process with exponential kernels
+to event times of several types (offence types, gangs, areas):
+\deqn{\lambda_c(t) = \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \,
+\mathrm{type}_j = l} e^{-\beta (t - t_j)},}{lambda_c(t) = mu_c + beta
+sum_l A_cl sum_(t_j < t, type_j = l) exp(-beta (t - t_j)),} with
+\eqn{\mu_c} the background rate of type \eqn{c}, \eqn{\beta} the decay
+rate shared by all pairs, and \eqn{A_{cl}} the expected number of events
+of type \eqn{c} triggered by one event of type \eqn{l}. The
+log-likelihood over \verb{[0, hor]} is \deqn{\ell = \sum_i \log
+\lambda_{c_i}(t_i) - \mathrm{hor} \sum_c \mu_c - \sum_j \sum_c
+A_{c\,l_j} \big(1 - e^{-\beta (\mathrm{hor} - t_j)}\big),}{l = sum_i
+log lambda_(c_i)(t_i) - hor sum_c mu_c - sum_j sum_c A_(c, l_j) (1 -
+exp(-beta (hor - t_j))),} with \eqn{c_i} and \eqn{l_j} the types of
+events \eqn{i} and \eqn{j}. The rates, the matrix and the shared decay
+\code{beta} (or a given one) are fitted by maximum likelihood with the
+analytic gradient (Ozaki's recursion, O(n k)) by BFGS over their
+logarithms, from \eqn{\mu_c = n_c / (2\, \mathrm{hor})}{mu_c = n_c /
+(2 hor)} (\eqn{n_c} the events of type \eqn{c}), every \eqn{A_{cl} =
+0.1} and \eqn{\beta = n / \mathrm{hor}}{beta = n / hor}, or from
+\code{start}. Standard errors come from the numerical Hessian. \code{aic} is
+\eqn{-2\ell + 2q}{-2 l + 2 q}, with \eqn{q = k + k^2}{q = k + k^2}
+parameters plus one when \code{beta} is estimated. The process is
+stationary when the spectral radius \code{rad} of \eqn{A} (its largest
+eigenvalue, found by power iteration) is below 1; with one type it is
+the exponential process of \code{\link[=hwkfit]{hwkfit()}} with \code{eta} \eqn{= A}. Events at
+one instant do not excite each other.
+}
+\details{
+An entry of \eqn{A} is a pattern in the timing of recorded events: it
+does not show that events of one type cause those of another, and a
+shared trend or season (both types rising in summer) can show up as
+mutual excitation.
+
+Errors: fewer than 10 times, times not sorted or outside \verb{[0, hor]},
+more than 10 types, a \code{beta} not above 0, a \code{start} with a value not
+above 0.
 }
 \examples{
 a <- hwksim(c(log(0.3), 0.3, 1), 400, seed = 1)

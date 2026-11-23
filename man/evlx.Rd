@@ -42,14 +42,19 @@ would need with both the treatment and the outcome to explain away an
 estimate; and that of the confidence limit nearer the null.
 }
 \details{
-For a risk ratio \code{RR >= 1} the E-value is \code{RR + sqrt(RR (RR - 1))}; a
-ratio below 1 is inverted first. An odds or hazard ratio is a risk ratio
-when the outcome is rare (\code{rare = TRUE}); otherwise an odds ratio is
-taken to \code{sqrt(OR)} and a hazard ratio to \verb{(1 - 0.5^sqrt(HR)) / (1 -}
-\verb{0.5^sqrt(1 / HR))}. A standardised mean difference \code{d} is taken to
-\verb{exp(0.91 d)}, its limits to \verb{exp(0.91 d -+ 1.78 sd)} from its standard
-error \code{sd}. The limit's E-value is 1 when the interval holds the null.
-These are the conversions of the 'EValue' package.
+For a risk ratio \eqn{RR \ge 1}{RR >= 1} the E-value is
+\deqn{E = RR + \sqrt{RR (RR - 1)};}{E = RR + sqrt(RR (RR - 1));}
+a ratio below 1 is inverted first. An odds or hazard ratio is a risk
+ratio when the outcome is rare (\code{rare = TRUE}); otherwise an odds ratio
+is taken to \eqn{\sqrt{OR}}{sqrt(OR)} and a hazard ratio to
+\eqn{(1 - 0.5^{\sqrt{HR}}) / (1 - 0.5^{\sqrt{1 / HR}})}{(1 -
+0.5^sqrt(HR)) / (1 - 0.5^sqrt(1 / HR))}. A standardised mean difference
+\eqn{d} is taken to \eqn{\exp(0.91 d)}{exp(0.91 d)}, its limits to
+\eqn{\exp(0.91 d \mp 1.78\, \mathrm{sd})}{exp(0.91 d -+ 1.78 sd)} from
+its standard error \code{sd}. A large E-value says only a strong confounder
+could explain the estimate away; it does not show that none exists.
+The limit's E-value is 1 when the interval holds the null. These are
+the conversions of the 'EValue' package.
 
 Against a true value other than the null (\code{true}, on the scale of \code{est}
 and converted as it is), the estimate and its limits are divided by it

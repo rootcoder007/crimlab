@@ -46,6 +46,7 @@ cells beyond \code{k} from a tie), \code{tiedout}, \code{hotshr} (the share of
 incidents in hot cells) and \code{jacc}; \code{cells}, a data frame with one row
 per active cell: its centre \code{x}, \code{y} (in degrees when \code{lonlat = TRUE}), \code{n}, \code{nhot} and \code{run}; \code{hot}, a logical matrix of cells by
 periods; \code{cell}, each incident's cell (a row of \code{cells}); and \code{k}.
+Printing shows the table of periods.
 }
 \description{
 Counts incidents in square grid cells of side \code{cell} (from the corner
@@ -58,6 +59,20 @@ before (\code{NA} when either is empty); each cell gets the number of
 periods it was hot and its longest run of successive hot periods, the
 persistence that tells chronic hot spots from flare-ups (Weisburd,
 Bushway, Lum and Yang 2004).
+}
+\details{
+In symbols, with \eqn{H_t} the hot cells of period \eqn{t},
+\deqn{k = \lceil \mathrm{top} \cdot m \rceil, \quad
+\mathrm{jacc}_t = \frac{|H_t \cap H_{t-1}|}{|H_t \cup H_{t-1}|},}{k =
+ceiling(top m), jacc_t = |H_t and H_(t-1)| / |H_t or H_(t-1)|,}
+so a Jaccard overlap of 1 means the same cells were hot in both
+periods and 0 that none was. \code{nhalf} is the smallest number of cells,
+taken from the busiest, whose incidents reach half the period's; a
+small \code{shalf} means the incidents are concentrated in few places.
+
+The grid and the \code{top} share are choices: other cell sizes or origins
+can move a hot spot across cell edges. A hot cell describes recorded
+incidents, not the people of the place.
 }
 \examples{
 set.seed(1)
@@ -73,4 +88,7 @@ Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004).
 Trajectories of crime at places: a longitudinal study of street
 segments in the city of Seattle. \emph{Criminology}, 42(2), 283-322.
 \doi{10.1111/j.1745-9125.2004.tb00521.x}
+}
+\seealso{
+\code{\link[=hsacc]{hsacc()}} for how well a map of hot spots predicts.
 }

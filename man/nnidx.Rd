@@ -70,6 +70,29 @@ statistics ignore that nearest-neighbour distances are dependent and,
 uncorrected, the edge. The index tests only the k-th neighbour
 distances, not complete spatial randomness as a whole.
 }
+\details{
+With \eqn{n} points in a rectangle of area \eqn{A} and perimeter
+\eqn{P}, \eqn{\lambda = n / A}{lambda = n / A}, and \eqn{\bar r_k}{rbar_k}
+the mean \eqn{k}-th neighbour distance,
+\deqn{E(r_k) = \frac{c_k}{\sqrt\lambda}, \quad c_1 = \frac12, \quad
+  c_{k+1} = c_k \frac{2k + 1}{2k}, \qquad \mathrm{sd}(r_k) =
+  \sqrt{\frac{k}{\pi\lambda} - E(r_k)^2}}{E(r_k) = c_k / sqrt(lambda),
+  c_1 = 1/2, c_(k+1) = c_k (2k + 1) / (2k), sd(r_k) = sqrt(k / (pi
+  lambda) - E(r_k)^2)}
+(Thompson 1956), \code{ratio} is \eqn{\bar r_k / E(r_k)}{rbar_k / E(r_k)}
+(below 1: clustered, above 1: regular), and for the first order
+\deqn{E_D = \frac{0.5}{\sqrt\lambda} + \Big(0.0514 +
+  \frac{0.0412}{\sqrt n}\Big) \frac{P}{n}, \qquad \mathrm{se} =
+  \sqrt{\frac{4 - \pi}{4 \pi \lambda n}}, \qquad z = \frac{\bar r_1 -
+  E}{\mathrm{se}},}{E_D = 0.5 / sqrt(lambda) + (0.0514 + 0.0412 / sqrt(n))
+  P / n, se = sqrt((4 - pi) / (4 pi lambda n)), z = (rbar_1 - E) / se,}
+with \eqn{E} the plain or Donnelly expectation (Clark and Evans 1954;
+Donnelly 1978). The Monte Carlo p-values are \eqn{(1 + \#\{\bar r^*
+\le \bar r\}) / (1 + B)}{(1 + #{rbar* <= rbar}) / (1 + B)} against
+clustering and \eqn{(1 + \#\{\bar r^* \ge \bar r\}) / (1 + B)}{(1 +
+#{rbar* >= rbar}) / (1 + B)} against regularity, over the \eqn{B} =
+\code{nsim} simulated patterns.
+}
 \examples{
 set.seed(1)
 x <- runif(200)

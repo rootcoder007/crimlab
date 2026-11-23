@@ -42,7 +42,21 @@ design has one null direction, and the data fit equally well along it.
 The intrinsic estimator (Yang, Fu and Land 2004) picks the solution with
 no component along that direction, the one a principal-components
 (minimum-norm) fit gives; its covariance is the model-based one
-projected the same way. The model is fitted by the iteratively
+projected the same way. With \eqn{A} ages, \eqn{P} periods and \eqn{C
+= A + P - 1} cohorts, \eqn{b} the effect-coded coefficients (the
+intercept, then the first \eqn{A - 1} age, \eqn{P - 1} period and
+\eqn{C - 1} cohort effects) of any one solution and \eqn{V} its
+covariance, the null vector \eqn{B_0} has 0 for the intercept,
+\eqn{i - (A + 1)/2} for age \eqn{i}, \eqn{-(j - (P + 1)/2)} for period
+\eqn{j} and \eqn{k - (C + 1)/2} for cohort \eqn{k}, and
+\deqn{\hat b_{IE} = \Big(I - \frac{B_0 B_0'}{B_0'B_0}\Big) b, \qquad
+  V_{IE} = \Big(I - \frac{B_0 B_0'}{B_0'B_0}\Big) V \Big(I - \frac{B_0
+  B_0'}{B_0'B_0}\Big);}{b_IE = (I - B0 B0' / B0'B0) b, V_IE = (I - B0 B0'
+  / B0'B0) V (I - B0 B0' / B0'B0);}
+the last level of each factor is minus the sum of the others. An effect
+of 0.2 for an age group means a rate \eqn{e^{0.2}}{exp(0.2)} times the
+geometric mean over ages, the period and cohort held. The model is
+fitted by the iteratively
 reweighted least squares of \code{glm()} (as \code{\link[=cntreg]{cntreg()}} fits).
 }
 \details{
@@ -71,4 +85,7 @@ Yang, Y., Fu, W. J. and Land, K. C. (2004). A methodological
 comparison of age-period-cohort models: the intrinsic estimator and
 conventional generalized linear models. \emph{Sociological Methodology},
 34(1), 75-110. \doi{10.1111/j.0081-1750.2004.00148.x}
+}
+\seealso{
+\code{\link[=cntreg]{cntreg()}} for the Poisson fit with other designs
 }

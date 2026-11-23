@@ -23,6 +23,11 @@ the mapping does not name must be unchanged), that no row was lost or
 added and that missingness did not change. This is how swapped groups
 are caught before any model runs.
 }
+\details{
+Errors (the checks, in order): \code{orig} or \code{recd} not a vector; lengths
+that differ; missing values in different rows; an original label sent
+to two new ones; an original label sent elsewhere than \code{decl} says.
+}
 \examples{
 o <- c("M", "F", "F", NA)
 m <- c(M = "Male", F = "Female")

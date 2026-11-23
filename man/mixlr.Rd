@@ -16,7 +16,13 @@ account: names of \code{p} (or \code{character(0)}), at most 20.}
 \item{xp, xd}{The number of unknown contributors under each account.}
 }
 \value{
-A named numeric vector: \code{num}, \code{den} and \code{lr}.
+A named numeric vector: \code{num} (\eqn{P_{x_p}(U_p)}{P_xp(U_p)}),
+\code{den} (\eqn{P_{x_d}(U_d)}{P_xd(U_d)}) and \code{lr}, their ratio (\code{Inf} or
+\code{NaN} when \code{den} is 0).
+
+Errors: \code{p} unnamed, with repeated names, a value not above 0 and at
+most 1, or a sum above 1; alleles that are not names of \code{p}, or more
+than 20; a negative number of unknowns.
 }
 \description{
 The weight of a DNA mixture at one locus for one account of who
@@ -28,6 +34,20 @@ are not modelled. See \code{proof("mixlr")}.
 \details{
 With no alleles to explain and one unknown, the denominator is the chance
 a random person is not excluded from the mixture.
+
+With \eqn{P = \sum_i p_i} the summed frequency of the alleles in the
+mixture, \eqn{U} the alleles left unexplained and \eqn{x} the number of
+unknown contributors, the chance that \eqn{x} unrelated people carry
+only alleles of the mixture and between them every allele of \eqn{U}
+is, by inclusion and exclusion,
+\deqn{P_x(U) = \sum_{T \subseteq U} (-1)^{|T|} \Big(P - \sum_{j \in T}
+p_j\Big)^{2x},}{P_x(U) = sum_(T subset of U) (-1)^|T| (P - sum_(j in T)
+p_j)^(2x),}
+(0 when \eqn{U} has more than \eqn{2x} alleles), and
+\eqn{\mathrm{LR} = P_{x_p}(U_p) / P_{x_d}(U_d)}{LR = P_xp(U_p) /
+P_xd(U_d)} (Weir et al. 1997). Combine loci by multiplying their ratios.
+A mixture read without peak heights can be explained in more ways than
+the two accounts compared; the ratio weighs only those two.
 }
 \examples{
 # victim explains a and b; suspect would explain c and d
@@ -39,4 +59,7 @@ Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I.,
 Walsh, K. A. J. and Buckleton, J. (1997). Interpreting DNA mixtures.
 \emph{Journal of Forensic Sciences}, 42(2), 213-222.
 \doi{10.1520/JFS14100J}
+}
+\seealso{
+\code{\link[=gtmp]{gtmp()}} for a single-source profile.
 }

@@ -37,7 +37,11 @@ the result).}
 \value{
 A data frame with one row per \code{top}: \code{top}, \code{cells}, \code{area}
 (hot), \code{ashare}, \code{n}, \code{N}, \code{hit}, \code{pai}, \code{nmax}, \code{pei} and \code{rri} (\code{NA}
-without \code{prev}).
+without \code{prev}): \code{ashare} is \eqn{a / A}, \code{hit} is \eqn{n / N}.
+
+Errors: \code{obs} all 0 or negative; lengths that differ; an area not
+positive; a \code{top} not above 0 and at most 1; a \code{ties} not one of the
+three.
 }
 \description{
 Asks how well a map of predicted hot spots (from \code{\link[=kdsurf]{kdsurf()}},
@@ -59,6 +63,26 @@ first (Drawve 2016): 1 for a perfect map of that size;
 recapture rate index of Levine (2008), \code{(n / n_prev) / (N / N_prev)}:
 whether the hot cells kept their crimes better than the whole area.
 }
+
+In symbols, with \eqn{H} the hot cells, \eqn{a = \sum_{i \in H} a_i}{a
+= sum of the hot areas} of total area \eqn{A}, \eqn{n = \sum_{i \in H}
+o_i}{n = hot crimes} of \eqn{N} crimes in the evaluation period, and
+\eqn{n_{\mathrm{prev}}}{n_prev} of \eqn{N_{\mathrm{prev}}}{N_prev} in
+the period before,
+\deqn{\mathrm{PAI} = \frac{n / N}{a / A}, \quad \mathrm{PEI} =
+\frac{n}{n_{\max}}, \quad \mathrm{RRI} = \frac{n /
+n_{\mathrm{prev}}}{N / N_{\mathrm{prev}}},}{PAI = (n / N) / (a / A), PEI
+= n / nmax, RRI = (n / n_prev) / (N / N_prev),}
+where \eqn{n_{\max}}{nmax} counts the crimes of the cells of highest
+observed density \eqn{o_i / a_i}{o_i / a_i} whose areas first reach
+\eqn{a} (cells tied at the cut all taken). A PAI of 1 is no better than
+cells picked at random; higher is better, and PAI grows as the hot area
+shrinks, so compare maps at the same \code{top}. \code{pai}, \code{pei} and \code{rri} are
+\code{NaN} when their denominator is 0.
+
+A hot cell is a place where crimes were recorded, not a judgement on
+the people who live or pass there; recorded counts follow where police
+look as well as where crime happens.
 }
 \examples{
 set.seed(12)
@@ -79,4 +103,8 @@ utility of hotspot mapping for predicting spatial patterns of crime".
 Drawve, G. (2016). A metric comparison of predictive hot spot
 techniques and RTM. \emph{Justice Quarterly}, 33(3), 369-397.
 \doi{10.1080/07418825.2014.904393}
+}
+\seealso{
+\code{\link[=kdsurf]{kdsurf()}} and \code{\link[=prohs]{prohs()}} for the maps, \code{\link[=hsper]{hsper()}} for how long
+hot spots last.
 }

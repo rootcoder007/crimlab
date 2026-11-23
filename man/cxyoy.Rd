@@ -27,9 +27,18 @@ Appendix E, Table E15) from the person-year table: for each fiscal year
 the regional changes (\code{vm} summed), placements, person-years, the rates
 of changes per 1,000 placements and per 1,000 person-years with exact
 Poisson intervals, each year's share of all changes, and the percent
-changes from the previous year of the count and of both rates. The rate
-intervals are \code{qgamma(a/2, n)} to \code{qgamma(1 - a/2, n + 1)} over the
-exposure, so a count of 0 has lower limit 0.
+changes from the previous year of the count and of both rates. With
+\eqn{n} the year's changes, \eqn{E} its placements (or person-years)
+and \eqn{\alpha = 1 - level}, the rate and its exact (Garwood 1936)
+interval are
+\deqn{1000 \, \frac{n}{E}, \qquad \Big[\, 1000 \,
+  \frac{G^{-1}(\alpha/2; n)}{E}, \ 1000 \, \frac{G^{-1}(1 - \alpha/2;
+  n + 1)}{E} \,\Big],}{1000 n / E, [1000 qgamma(a/2, n) / E, 1000
+  qgamma(1 - a/2, n + 1) / E],}
+\eqn{G^{-1}(p; s)} the \eqn{p} quantile of the gamma distribution of
+shape \eqn{s} and scale 1, so a count of 0 has lower limit 0. The
+percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
+1)}{100 (v_t / v_(t-1) - 1)}, \code{NA} in the first year.
 }
 \details{
 The two rates can disagree in direction: placements per person-year
@@ -45,4 +54,10 @@ Ruhela, V. S. (2026). Alert complexity and placement
 volatility in Ontario restrictive confinement data. Major research
 paper, Centre for Criminology and Sociolegal Studies, University of
 Toronto.
+
+Garwood, F. (1936). Fiducial limits for the Poisson distribution.
+\emph{Biometrika}, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}
+}
+\seealso{
+\code{\link[=cxvol]{cxvol()}}, \code{\link[=otpyr]{otpyr()}}
 }

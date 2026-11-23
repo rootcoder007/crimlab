@@ -55,4 +55,8 @@ Sprott, J. B., Doob, A. N. and Iftene, A. (2021). \emph{Do Independent
 External Decision Makers Ensure that "An Inmate's Confinement in a
 Structured Intervention Unit Is to End as Soon as Possible"?}
 Schulich School of Law, Dalhousie University, 10 May 2021.
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika}, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 }

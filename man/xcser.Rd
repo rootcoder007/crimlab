@@ -27,15 +27,35 @@ An object of class \code{xcser}, a list: \code{cor} (\code{r}, \code{lo}, \code{
 \description{
 Correlates two series period by period: Pearson's r with Fisher's
 interval and the t-test p-value of \code{\link[stats:cor.test]{stats::cor.test()}}, and the
-cross-correlations at lags \eqn{-K..K} as \code{\link[stats:ccf]{stats::ccf()}} estimates them
-(lag \code{k} is the correlation of \code{x[t + k]} with \code{y[t]}; the default \code{K}
-is \code{ccf()}'s, \verb{floor(10 log10(n / 2))}). Two named series are matched by
-name (the periods both have, in the order of \code{x}), so counts from two
-sources for the same years line up whatever years each covers. With
-\code{dif} the changes from one period to the next are correlated instead of
-the levels: two series that both trend correlate in level whether or
-not they move together. Every correlation lies in \eqn{[-1, 1]}
-(Cauchy-Schwarz, \code{proof("xcser")}).
+cross-correlations at lags \eqn{-K, \dots, K}{-K, ..., K} as
+\code{\link[stats:ccf]{stats::ccf()}} estimates them:
+\deqn{r_k = \frac{\sum_t (x_{t + k} - \bar x)(y_t - \bar y)}{\sqrt{\sum_t
+  (x_t - \bar x)^2 \sum_t (y_t - \bar y)^2}},}{r_k = sum_t (x_(t+k) -
+  xbar)(y_t - ybar) / sqrt(sum (x_t - xbar)^2 sum (y_t - ybar)^2),}
+the sum over the \eqn{n - |k|} pairs that exist, with the means and
+sums of squares over all \eqn{n} periods (so \eqn{r_k} shrinks towards
+0 at long lags). The default \eqn{K} is \code{ccf()}'s,
+\eqn{\lfloor 10 \log_{10}(n / 2) \rfloor}{floor(10 log10(n / 2))}, at
+most \eqn{n - 1}. Fisher's interval is \eqn{\tanh(\mathrm{atanh}(r) \pm
+z / \sqrt{n - 3})}{tanh(atanh(r) +/- z / sqrt(n - 3))}. Two named
+series are matched by name (the periods both have, in the order of
+\code{x}), so counts from two sources for the same years line up whatever years
+each covers. With \code{dif} the changes from one period to the next are
+correlated instead of the levels: two series that both trend correlate in
+level whether or not they move together. Every correlation lies in \eqn{[-1,
+1]} (Cauchy-Schwarz, \code{proof("xcser")}). A correlation between two series,
+even at a lag, does not show that one drives the other.
+}
+\details{
+Errors: series of different lengths without names; fewer than three
+periods in common; a constant series; \code{lagmax} not below the periods.
+
+The changes and the lags are taken in the order of the values, so they
+are per period only when the periods are consecutive. When the names
+are numbers (years, say), \code{dif = TRUE} refuses common periods that are
+not evenly spaced (2019, 2020, 2022): a change over a gap is not a
+change from one period to the next. Unnamed series, and names that are
+not numbers, are taken as consecutive.
 }
 \examples{
 a <- c("2019" = 120, "2020" = 98, "2021" = 105, "2022" = 130, "2023" = 141)

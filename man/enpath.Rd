@@ -69,16 +69,26 @@ minimum, and \code{l1se}, the largest penalty within one standard error of
 it; these four are \code{NULL} without folds.
 }
 \description{
-Fits the lasso, ridge and elastic net path by cyclical coordinate
+Fits a regression that shrinks coefficients towards zero, and sets
+some exactly to zero, so that a model with many candidate predictors
+stays stable and keeps only those that help prediction. It fits the
+lasso, ridge and elastic net path by cyclical coordinate
 descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and
 cross-validates it over folds the caller supplies. The objective, the
 standardisation of the columns and the scale of \code{lambda} are those of
 'glmnet', so that with the same \code{lambda} and the same folds the two give
 the same coefficients, up to their convergence thresholds: the gaussian
-family minimises \verb{(1 / 2n) |y - a0 - x b|^2 +} \verb{lambda pen(b)}, the
-binomial family the mean negative log-likelihood plus \verb{lambda pen(b)},
-with \verb{pen(b) = sum((1 - alpha) / 2} \verb{(s b)^2 + alpha |s b|)}, \code{s} the
-population standard deviations of the columns. For the gaussian family
+family minimises \deqn{\frac{1}{2n} \sum_i (y_i - a_0 - x_i' b)^2 +
+\lambda P(b),}{(1 / 2n) sum_i (y_i - a0 - x_i'b)^2 + lambda P(b),} the
+binomial family \deqn{-\frac{1}{n} \sum_i \big[y_i \eta_i - \log(1 +
+e^{\eta_i})\big] + \lambda P(b), \quad \eta_i = a_0 + x_i' b,}{
+-(1 / n) sum_i (y_i eta_i - log(1 + exp(eta_i))) + lambda P(b),
+eta_i = a0 + x_i'b,}
+with \deqn{P(b) = \sum_j \Big[\frac{1 - \alpha}{2} (s_j
+b_j)^2 + \alpha |s_j b_j|\Big],}{P(b) = sum_j ((1 - alpha) / 2 (s_j
+b_j)^2 + alpha |s_j b_j|),} \eqn{s_j} the population standard deviation
+of column \eqn{j} and \eqn{\alpha}{alpha} the mixing parameter \code{alpha}.
+For the gaussian family
 the outcome is scaled to unit variance while fitting, as 'glmnet' does.
 The intercept is never penalised; a constant column keeps a zero
 coefficient.
@@ -95,7 +105,17 @@ binomial path.
 
 Each coordinate step is the minimiser of its one-dimensional objective,
 by soft-thresholding, the proximal map of the absolute value: see
-\code{proof("enpath")}.
+\code{proof("enpath")}. In the standardised gaussian problem, with
+\eqn{z_j} the inner product of column \eqn{j} with the partial residual
+over \eqn{n}, \deqn{b_j \leftarrow \frac{S(z_j, \lambda \alpha)}{1 +
+\lambda (1 - \alpha)}, \quad S(z, \gamma) = \mathrm{sign}(z) (|z| -
+\gamma)_+.}{b_j <- S(z_j, lambda alpha) / (1 + lambda (1 - alpha)),
+S(z, g) = sign(z) max(|z| - g, 0).}
+
+The coefficients at a penalty chosen by cross-validation are for
+prediction; they are biased towards zero and come with no standard
+errors, and a predictor left at zero is not shown to have no effect.
+A risk score built on records inherits what the records leave out.
 
 The binomial fit is a proximal Newton method: iteratively reweighted
 least squares around coordinate descent over the active columns, with
@@ -122,4 +142,8 @@ Tibshirani, R., Bien, J., Friedman, J., Hastie, T., Simon, N., Taylor,
 J. and Tibshirani, R. J. (2012). Strong rules for discarding predictors
 in lasso-type problems. \emph{Journal of the Royal Statistical Society:
 Series B}, 74(2), 245-266. \doi{10.1111/j.1467-9868.2011.01004.x}
+}
+\seealso{
+\code{\link[=lgtreg]{lgtreg()}} for an unpenalised logistic fit with standard
+errors.
 }

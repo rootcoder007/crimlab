@@ -55,6 +55,23 @@ the column \code{mummified} of \code{absorb} is also the change in the chance of
 mummifying that the preservation makes. With \code{steps} above 0 one path
 is drawn from \code{start}.
 }
+\details{
+With \eqn{k} transient stages, \eqn{a = \mathrm{decay}(1 -
+\mathrm{pres})}{a = decay (1 - pres)} and \eqn{u = \mathrm{mum} \cdot
+\mathrm{pres}}{u = mum pres}, each transient stage stays with
+probability \eqn{1 - a - u}, advances with \eqn{a} and mummifies with
+\eqn{u}. With \eqn{Q} the transient block of \code{P} and \eqn{R} its
+columns into the two absorbing states (Kemeny and Snell 1960),
+\deqn{N = (I - Q)^{-1}, \qquad B = N R, \qquad t = N \mathbf{1},}{N = (I
+  - Q)^-1, absorb = N R, time = N 1,}
+so \code{N[i, j]} is the expected visits to stage \eqn{j} from \eqn{i}.
+The probabilities are chosen by the user, not estimated from data: the
+chain is a way to reason about the stages, not a dating method.
+
+Errors: \code{pres} or \code{mum} outside 0 to 1; \code{decay} not above 0 or above
+1; \eqn{a + u = 0}{a + u = 0} (no stage is ever left); \code{states} not
+distinct labels; \code{start} not a stage; \code{steps} outside its range.
+}
 \examples{
 tpdmc(pres = 0.4)$absorb
 tpdmc(pres = 0.4, steps = 50, seed = 1)$path

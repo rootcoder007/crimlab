@@ -18,7 +18,8 @@ numbers.}
 \item{...}{Passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }
 \value{
-Invisibly, a data frame: \code{lo}, \code{ece}, \code{min} and \code{ref}.
+Invisibly, a data frame: \code{lo} (the prior log10 odds), \code{ece},
+\code{min} and \code{ref} (each in bits, as above).
 }
 \description{
 The information a set of likelihood ratios still leaves missing, across
@@ -27,6 +28,18 @@ calibration, and for a system that always reports 1. Reported ratios above
 the last curve do harm at that prior. At even prior odds the first two
 curves pass through the values of \code{\link[=cllrmin]{cllrmin()}}. \code{proof()} records no
 theorem for this plot.
+}
+\details{
+With prior log10 odds \eqn{o}, prior odds \eqn{O = 10^o} and prior
+probability \eqn{\pi = O / (1 + O)}, the empirical cross-entropy is
+\deqn{\mathrm{ECE}(o) = \frac{\pi}{N_s} \sum_i \log_2\Big(1 +
+\frac{1}{\mathrm{LR}_i O}\Big) + \frac{1 - \pi}{N_d} \sum_j
+\log_2(1 + \mathrm{LR}_j O),}{ECE(o) = (pi / N_s) sum_i log2(1 + 1 /
+(LR_i O)) + ((1 - pi) / N_d) sum_j log2(1 + LR_j O),}
+the first sum over the same-source and the second over the
+different-source ratios. \code{ece} uses the ratios as given, \code{min} those of
+\code{\link[=lrcal]{lrcal()}}, and \code{ref} a ratio of 1 for every comparison. At \eqn{o = 0}
+\code{ece} and \code{min} equal \code{cllr} and \code{min} of \code{\link[=cllrmin]{cllrmin()}}.
 }
 \examples{
 eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))

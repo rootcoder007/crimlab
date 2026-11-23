@@ -28,7 +28,12 @@ A numeric vector of densities, one per value of \code{t}.
 A kernel density estimate of trip lengths from known offender trips,
 to calibrate a decay function (Levine 2009; Silverman 1986). With
 \code{refl = TRUE} the kernels are reflected at 0, so no mass falls below 0
-and the estimate integrates to 1 over \verb{[0, Inf)}. Tabulated at evenly
+and the estimate integrates to 1 over \verb{[0, Inf)}:
+\deqn{\hat f(t) = \frac{1}{h \sum_i w_i} \sum_i w_i \Big\{K\Big(\frac{t
+  - d_i}{h}\Big) + K\Big(\frac{t + d_i}{h}\Big)\Big\},}{f(t) = sum_i w_i
+  (K((t - d_i) / h) + K((t + d_i) / h)) / (h sum w),}
+the second term only with \code{refl = TRUE}, \eqn{d_i} the trip lengths and
+\eqn{K} the kernel \code{kern} with bandwidth \eqn{h}. Tabulated at evenly
 spaced distances it is a \code{"table"} decay for \code{\link[=jtdecay]{jtdecay()}} and \code{\link[=jtsurf]{jtsurf()}}.
 }
 \examples{

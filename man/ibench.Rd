@@ -34,7 +34,8 @@ An object of class \code{ibench}, a list: \code{tab}, one row per officer
 the benchmark, \code{ess}, its effective number of stops, \code{z}, \code{p}, \code{q},
 with \code{local} \code{lfdr}, and \code{flag}); \code{fdr}; \code{minn}; \code{nx}, the number of
 columns of \code{x}; \code{dr}; and \code{null}, \code{NULL} without \code{local}, otherwise
-the empirical null's \code{delta}, \code{sigma} and \code{p0}.
+the empirical null's \code{delta}, \code{sigma} and \code{p0}. Printing gives the
+number flagged and the table.
 }
 \description{
 Asks whether an officer stops more people of a group (or searches,
@@ -53,6 +54,22 @@ false discovery rate of Benjamini and Hochberg (1995) over the officers
 tested, and \code{flag} marks those with \code{q} below \code{fdr}.
 }
 \details{
+In symbols, for officer \eqn{k} with \eqn{n_k} stops and outcome share
+\eqn{r_k}, and the other officers' stops \eqn{i} with weights
+\eqn{w_i = \hat e(x_i) / (1 - \hat e(x_i))}{w_i = e(x_i) / (1 -
+e(x_i))},
+\deqn{b_k = \frac{\sum_i w_i y_i}{\sum_i w_i}, \quad n^{*}_k =
+\frac{(\sum_i w_i)^2}{\sum_i w_i^2}, \quad z_k = \frac{r_k -
+b_k}{\sqrt{r_k(1 - r_k)/n_k + b_k(1 - b_k)/n^{*}_k}},}{b_k = sum w y /
+sum w, ess_k = (sum w)^2 / sum w^2, z_k = (r_k - b_k) / sqrt(r_k (1 -
+r_k) / n_k + b_k (1 - b_k) / ess_k),}
+with the two-sided normal \eqn{p_k = 2\{1 - \Phi(|z_k|)\}}{p_k = 2 (1 -
+Phi(|z_k|))}, and, for the \eqn{m} officers tested with p-values
+sorted \eqn{p_{(1)} \le \dots \le p_{(m)}}{p(1) <= ... <= p(m)},
+\eqn{q_{(i)} = \min_{j \ge i} \min(1, m\, p_{(j)} / j)}{q(i) = min over
+j >= i of min(1, m p(j) / j)}. A positive \eqn{z} means the officer's
+share is above the benchmark.
+
 Two options follow Ridgeway and MacDonald (2009) further:
 \itemize{
 \item \code{dr = TRUE}, the doubly robust benchmark: the propensity weights are
@@ -84,6 +101,11 @@ officers and are not in \code{x} are left in the difference. An officer with
 fewer than \code{minn} stops, or whose propensity model does not converge
 (circumstances that separate this officer's stops from all others), is
 not tested (\code{NA}).
+
+A flag is a screen that says where to look, never a finding of bias by
+an officer: assignments, partners, calls dispatched and other
+circumstances outside \code{x} can produce it, and it should lead to a
+review of the stops, not to a conclusion.
 }
 \examples{
 set.seed(2)
@@ -108,4 +130,7 @@ of the Royal Statistical Society, Series B}, 57(1), 289-300.
 Efron, B. (2004). Large-scale simultaneous hypothesis testing: the
 choice of a null hypothesis. \emph{Journal of the American Statistical
 Association}, 99(465), 96-104. \doi{10.1198/016214504000000089}
+}
+\seealso{
+\code{\link[=vodtst]{vodtst()}} for the veil-of-darkness test of stops by daylight.
 }

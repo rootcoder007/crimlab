@@ -32,6 +32,19 @@ the message says which.
 A label of \code{x} that the published counts do not have is a failure.
 With \code{strict} (the default) a failure is an error; otherwise the check
 is returned with \code{ok} \code{FALSE} and its \code{message}.
+
+With \eqn{n_l} the count of label \eqn{l} in \code{x} and \eqn{P_l} its
+published count, the counts agree when \eqn{|n_l - P_l| \le} \code{tol}
+for every label. A permutation \eqn{\pi} of the labels is reported
+when \eqn{|n_l - P_{\pi(l)}| \le}{|n_l - P_pi(l)| <=} \code{tol} for every
+\eqn{l} (label \eqn{l} of \code{x} would read \eqn{\pi(l)}): the first one
+found, so where several labels have equal counts
+other permutations fit as well. A fitting permutation is a strong hint
+of swapped labels, not a proof: counts can match by chance.
+
+Errors: \code{x} not a vector; \code{tol} not one number from 0; \code{pub} not a
+named numeric vector without missing values; with \code{strict}, a label of
+\code{x} not in \code{pub}, or counts that differ.
 }
 \examples{
 x <- rep(c("White", "Black", "Indigenous"), c(50, 30, 20))

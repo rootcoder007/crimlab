@@ -36,6 +36,14 @@ each incident. A model of who is seen, under stated assumptions; how
 patrols are actually placed and how much they see are matters of fact
 the model does not settle.
 }
+\details{
+With \eqn{k_i = \#\{j : \| x_i - o_j \| \le r\}}{k_i = #{j :
+|x_i - o_j| <= r}} the officers within \eqn{r} = \code{radius} of incident
+\eqn{i},
+\deqn{P(\mathrm{seen}_i) = 1 - (1 - p)^{k_i},}{P(seen_i) = 1 - (1 -
+  p)^k_i,}
+0 when no officer is in range.
+}
 \examples{
 set.seed(1)
 inc <- matrix(runif(20), ncol = 2)
@@ -45,5 +53,9 @@ nordet(inc, off, radius = 0.3, p = 0.7)
 \references{
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities in
 simulated patrol detection: a reproducible generative-model audit
-across Baltimore and Chicago. \doi{10.48550/arXiv.2603.18987}
+across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
+\doi{10.48550/arXiv.2603.18987}
+}
+\seealso{
+\code{\link[=fairsim]{fairsim()}}.
 }

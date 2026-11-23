@@ -18,14 +18,29 @@ A list of class \code{lvfit}: \code{alpha}, \code{beta}, \code{gamma}, \code{del
 \description{
 Treats yearly counts as the prey \eqn{x(t)} and their three-year
 trailing mean as a stand-in predator \eqn{y(t)} (an enforcement series
-can take its place) in \eqn{\dot x = \alpha x - \beta x y}, \eqn{\dot
-y = \delta x y - \gamma y}: \eqn{\alpha} is the median log growth of
-\eqn{x} plus 0.05, \eqn{\gamma} minus the median log growth of
-\eqn{y} plus 0.05, \eqn{\beta = \alpha / \mathrm{median}(y)},
-\eqn{\delta = \gamma / \mathrm{median}(x)}, and the linearised cycle
-has period \eqn{2\pi / \sqrt{\alpha\gamma}} (D'Orsogna and Perc 2015,
-section 3.4). The rates describe the series; they are not a fitted
-dynamical model.
+can take its place) in
+\deqn{\dot x = \alpha x - \beta x y, \qquad \dot y = \delta x y - \gamma
+  y:}{dx/dt = alpha x - beta x y, dy/dt = delta x y - gamma y:}
+with \eqn{x_t = \max(c_t, 1)}{x_t = max(c_t, 1)}, \eqn{c_t} the count of
+year \eqn{t}, \eqn{y_t} the mean
+of \eqn{x_{t-2}, x_{t-1}, x_t}{x_(t-2), x_(t-1), x_t} (\eqn{x_t} itself
+for the first two years), and \eqn{\mathrm{med}}{med} the median,
+\deqn{\alpha = \mathrm{med}_t \log\frac{x_{t+1}}{x_t} + 0.05, \quad
+  \gamma = -\mathrm{med}_t \log\frac{y_{t+1}}{y_t} + 0.05, \quad \beta =
+  \frac{\alpha}{\mathrm{med}(y)}, \quad \delta =
+  \frac{\gamma}{\mathrm{med}(x)},}{alpha = med log(x_(t+1) / x_t) + 0.05,
+  gamma = -med log(y_(t+1) / y_t) + 0.05, beta = alpha / med(y), delta =
+  gamma / med(x),}
+and the linearised cycle has period \eqn{2\pi / \sqrt{\alpha\gamma}}{2
+pi / sqrt(alpha gamma)} (D'Orsogna and Perc 2015, section 3.4), with
+\eqn{\alpha\gamma}{alpha gamma} floored at \eqn{10^{-6}}{1e-6}. The
+0.05 offsets keep the rates positive; they are a convention, not
+estimated. The rates describe the series; they are not a fitted
+dynamical model, and the period is not a forecast of a turning point.
+}
+\details{
+Errors: \code{y} with fewer than five values or below 0; \code{year} of another
+length.
 }
 \examples{
 lvfit(c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)$period

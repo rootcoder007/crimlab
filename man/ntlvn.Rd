@@ -52,6 +52,7 @@ ntlvn(e, f)
 \references{
 Blondel, V. D., Guillaume, J.-L., Lambiotte, R. and
 Lefebvre, E. (2008). Fast unfolding of communities in large networks.
-\emph{Journal of Statistical Mechanics}, P10008.
+\emph{Journal of Statistical Mechanics: Theory and Experiment}, 2008(10),
+P10008.
 \doi{10.1088/1742-5468/2008/10/P10008}
 }

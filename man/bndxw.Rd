@@ -37,6 +37,19 @@ within the source, an assumption). The same table read the other way
 disaggregates. \code{map} also gives each source's main target, the column to
 add to a table keyed by the source areas.
 }
+\details{
+With \eqn{X_s} the total of the records of source \eqn{s} and
+\eqn{w_{st}} the share of the link from \eqn{s} to \eqn{t},
+\deqn{V_t = \sum_{links\ (s,t)} w_{st} X_s, \quad wsum_s = \sum_t
+  w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t
+  w_st;}
+a source with \eqn{wsum_s \ne 1} loses or double-counts part of its
+value. Area weights assume the counts are spread evenly over a source,
+which crime rarely is: a crosswalked count is an estimate.
+
+Errors: link and record vectors of different lengths, negative or
+non-finite \code{w}, non-finite \code{x}.
+}
 \examples{
 # old areas a, b merge into A; c splits between A and B by area
 bndxw(from = c("a", "b", "c", "c"), to = c("A", "A", "A", "B"),

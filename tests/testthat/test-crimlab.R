@@ -1085,6 +1085,163 @@ test_that("every exported function answers one valid call in its shape", {
     list(
       quote(benm(1:2, 1:2, 2:1, 1:2, 1:2, 3:4, 1:2, 1:2, 1:2, 1:2, 1:2)),
       c("m", "flag", "dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi")
+    ),
+    list(quote(smlci(2, 40)), c("x", "est", "lo", "hi")),
+    list(quote(mnarsn(c(1, 0, NA, 1, 0))), c("tab", "tip", "bounds", "pobs")),
+    list(
+      quote(hjkipw(1:6, c(1, 1, 0, 0, 1, 0), rep(0.5, 6))),
+      c("method", "term", "est", "se", "lo", "hi")
+    ),
+    list(
+      quote(aipwx(1:6, c(1, 1, 0, 0, 1, 0), rep(0.5, 6), 1:6, 1:6)),
+      c("tab", "ps", "m1", "m0")
+    ),
+    list(
+      quote(psmtch(c(1, 0, 1, 0, 0), c(0.6, 0.5, 0.3, 0.35, 0.2))),
+      c("res", "pairs", "w", "keep", "width")
+    ),
+    list(
+      quote(nbreg(c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5))),
+      c("coef", "alpha", "sealpha", "theta", "setheta", "loglik", "llpois",
+        "lr", "plr", "iter", "conv", "n")
+    ),
+    list(
+      quote(strsmp(rep(c("a", "b"), 10), 6, seed = 1)),
+      c("alloc", "draw", "seed")
+    ),
+    list(
+      quote(clssmp(rep(c("a", "b", "c"), 4), 2, seed = 1)),
+      c("clus", "draw", "des", "seed")
+    ),
+    list(
+      quote(kalfl(c(1, 3, 2, 4), var = c(1, 1))),
+      c("states", "fc", "par", "loglik", "aic", "ml", "model")
+    ),
+    list(
+      quote(splfit(c(1, 4, 2, 5, 3, 6, 4, 8), 1:8, k = 3)),
+      c("fit", "pred", "coef", "edf", "sigma", "lambda", "gcv", "knots",
+        "type")
+    ),
+    list(
+      quote(jdgdsp(c("a", "a", "b", "b"), c(1, 0, 0, 0))),
+      c("judges", "test", "spread", "gap", "gaptest", "seed")
+    ),
+    list(
+      quote(rndtst(c(1, 3, 2, 5), c(0, 1, 0, 1))),
+      c("tab", "design", "stat", "alt", "level", "exact", "nassign", "seed",
+        "dist")
+    ),
+    list(quote(ltnsq(3, seed = 1)), c("sq", "gk", "design", "seed")),
+    list(quote(fct2k(3)), c("design", "gen", "defrel", "res", "alias")),
+    list(
+      quote(blndix(matrix(c(5, 2, 3, 1, 4, 3), 2, byrow = TRUE))),
+      c("index", "arm", "est", "se", "lo", "hi", "n")
+    ),
+    list(
+      quote(rctanc(c(1, 3, 2, 5), c(0, 1, 0, 1))),
+      c("tab", "n1", "n0", "fam", "level")
+    ),
+    list(
+      quote(pkconc(1, 100, sub = "lsd")),
+      c("conc", "tmax", "cmax", "auc", "tbelow", "par")
+    ),
+    list(quote(psydose()), c("tab", "conv", "mush")),
+    list(
+      quote(nigtst(c(10, 11, 11, 25, 99, 150))),
+      c("conf", "sum", "last", "chisq", "dup", "n")
+    ),
+    list(
+      quote(rsfac(c(1, 2, 3), c(1, 1, 2))),
+      c("group", "n", "total", "max", "second", "rsf", "rsfm", "flag")
+    ),
+    list(quote(rndnum(c(100, 250, 30))), c("round", "lim")),
+    list(
+      quote(ssdup(data.frame(a = c(1, 1), b = 1:2), "a", "b")),
+      c("type", "grp", "row", "n", "a", "b")
+    ),
+    list(
+      quote(nibjn(list(incident = data.frame(incident_id = 1)), "incident")),
+      "incident_id"
+    ),
+    list(quote(fbiblk("alt")), c("title", "publisher", "doi", "url")),
+    list(
+      quote(wdlng(data.frame(i = 1, a_CY1 = 2), "i")),
+      c("i", "time", "a")
+    ),
+    list(
+      quote(crcar(data.frame(i = 1, t = 1:2, y = c(0, 1)), "i", "y", "t")),
+      c("per", "pop", "top", "stat", "k")
+    ),
+    list(
+      quote(gbtrj(
+        data.frame(i = rep(1:2, each = 2), t = rep(1:2, 2), y = c(0, 1, 2, 3)),
+        "i", "y", "t", k = 1, deg = 0
+      )),
+      c("groups", "coef", "post", "fit", "stat", "model", "center", "scale")
+    ),
+    list(
+      quote(ncvjn(data.frame(
+        IDHH = 1, IDPER = 1, YEARQ = 2022.1, WGTVICCY = 1, V4016 = 1,
+        V4017 = 1, V4018 = NA, V4019 = NA
+      ))),
+      c("IDHH", "IDPER", "YEARQ", "WGTVICCY", "V4016", "V4017", "V4018",
+        "V4019", "wvic", "nser", "wser")
+    ),
+    list(
+      quote(acatlg(
+        data.frame(y = c(1, 2, 3, 1, 2, 3, 2, 1),
+                   a = c(1, 0, 1, 1, 0, 0, 1, 0)),
+        "y", "a"
+      )),
+      c("coef", "wald", "lr", "fit", "vcov", "lev", "n", "fam")
+    ),
+    list(
+      quote(goprob(
+        acatlg(
+          data.frame(y = c(1, 2, 3, 1, 2, 3, 2, 1),
+                     a = c(1, 0, 1, 1, 0, 0, 1, 0)),
+          "y", "a"
+        ),
+        data.frame(a = 0:1)
+      )),
+      c("prob", "diff", "ratio")
+    ),
+    list(
+      quote(lmspd(
+        c(1, 3, 2, 5, 4, 6), c(0.5, 1, 2, 2.5, 3, 4),
+        spwt(nb = list(2, c(1, 3), c(2, 4), c(3, 5), c(4, 6), 5),
+             type = "contig")
+      )),
+      c("moran", "lm", "fit")
+    ),
+    list(
+      quote(bayord(
+        data.frame(y = c(1, 2, 3, 1, 2, 3, 2, 1),
+                   a = c(1, 0, 1, 1, 0, 0, 1, 0)),
+        "y", "a", chains = 1, iter = 4, warm = 0, seed = 1
+      )),
+      c("coef", "mode", "vcov", "lev", "n", "fit", "fam")
+    ),
+    list(
+      quote(ncvrt(
+        data.frame(
+          IDPER = c("p1", "p4", "p6", "p9", "p12", "p14"),
+          IDHH = c("h1", "h4", "h6", "h9", "h12", "h14"),
+          YEARQ = rep(c(2021.1, 2022.1), each = 3),
+          WGTVICCY = c(1800, 2400, 2000, 1900, 2500, 2100),
+          V4016 = c(1, 14, 1, 998, 1, 1), V4017 = c(1, 2, 1, 2, 1, 1),
+          V4018 = NA, V4019 = c(NA, 2, NA, 2, NA, NA),
+          V4529 = c(17, 11, 56, 20, 1, 40), V4022 = c(3, 3, 3, 3, 1, 3)
+        ),
+        data.frame(
+          IDPER = paste0("p", 1:16), IDHH = paste0("h", 1:16),
+          YEARQ = rep(c(2021.1, 2022.1), each = 8),
+          WGTPERCY = c(900, 1100, 1000, 1200, 800, 1000, 1300, 700),
+          WGTHHCY = 2000 + 1:16, V2117 = rep(rep(1:2, each = 4), 2),
+          V2118 = rep(c(1, 1, 2, 2), 4), V3018 = rep(1:2, 8)
+        )
+      )),
+      c("year", "rate", "se", "lo", "hi", "cv", "nvic", "n", "df", "flag")
     )
   )
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")

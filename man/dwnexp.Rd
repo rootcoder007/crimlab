@@ -104,6 +104,41 @@ of \code{any} over the days of a county-month (their eq 1), which
 \code{stats::aggregate()} gives (see the examples). With several plumes a day,
 give each its own row with that day's period.
 
+In symbols, with \eqn{\theta_s} the direction the wind blows to at
+source \eqn{s} (\eqn{(sdir_s + 180) \bmod 360}{(sdir_s + 180) mod 360}
+with \code{from = TRUE}), \eqn{\beta(a, b)} the bearing from point \eqn{a}
+to point \eqn{b}, \eqn{d(a, b)} their distance and
+\deqn{\delta(u, v) = \min\big(|u - v| \bmod 360, \ 360 - |u - v| \bmod
+  360\big)}{delta(u, v) = min(|u - v| mod 360, 360 - |u - v| mod 360)}
+the angle between two directions (0 to 180), place \eqn{r} is reached
+by source \eqn{s} under \code{"sector"} when \eqn{d(s, r) = 0}, or when
+\eqn{d(s, r) \le rad} and \eqn{\delta(\beta(s, r), \theta_s) \le
+half}{delta(beta(s, r), theta_s) <= half}; and \code{n} is the number of a
+period's sources that reach it. Under \code{"angle"}, with \eqn{\bar s_p}{sbar_p}
+the mean of the coordinates of the \eqn{n_p} sources of period
+\eqn{p},
+\deqn{\bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s
+  \cos\theta_s\Big), \qquad angle_{rp} = \delta(\beta(\bar s_p, r),
+  \bar\theta_p), \qquad dist_{rp} = \frac{1}{k_{rp}} \sum_{s: d(s, r) >
+  0} d(s, r),}{theta_p = atan2(sum_s sin theta_s, sum_s cos theta_s),
+  angle_rp = delta(beta(sbar_p, r), theta_p), dist_rp = mean of d(s, r)
+  over the k_rp sources with d(s, r) > 0,}
+the mean of unit vectors (wind speed plays no part), \eqn{k_{rp}}{k_rp}
+the sources not at the place (with \code{wrap = FALSE} the angle is
+\eqn{|\beta - \bar\theta_p|}{|beta - theta_p|}, 0 to 360). Planar
+bearings are \eqn{\mbox{atan2}(\Delta x, \Delta y)}{atan2(dx, dy)};
+with \code{lonlat}, \eqn{\beta = \mbox{atan2}(\sin\Delta\lambda \cos\phi_1,
+\cos\phi_0 \sin\phi_1 - \sin\phi_0 \cos\phi_1
+\cos\Delta\lambda)}{beta = atan2(sin dlon cos lat1, cos lat0 sin lat1 -
+sin lat0 cos lat1 cos dlon)} and \eqn{d = 2R \arcsin\sqrt{\sin^2(\Delta\phi
+/ 2) + \cos\phi_0 \cos\phi_1 \sin^2(\Delta\lambda / 2)}}{d = 2 R
+asin(sqrt(sin^2(dlat / 2) + cos lat0 cos lat1 sin^2(dlon / 2)))}, \eqn{R
+= 6371.0088} km, \eqn{\phi}{lat} the latitudes and \eqn{\lambda}{lon} the
+longitudes of the start (0) and the end (1). The mean point \eqn{\bar
+s_p}{sbar_p} is the plain
+mean of longitudes and latitudes, close to the centre only for sources
+near one another (not across the 180th meridian).
+
 The choices the papers leave open, as arguments:
 \itemize{
 \item \code{from}: Bao and Da convert the "from-direction" to a "to-direction"

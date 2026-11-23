@@ -45,6 +45,12 @@ exposure are left out of \code{data} and counted in \code{nout} (their keys in
 \code{unout}); exposure rows without an outcome are counted in \code{nexp}. Keys
 are compared as text, so a day given as a date in one table must be a
 date in the other.
+
+Errors: \code{expo} or \code{outc} not a data frame; \code{by} not names, or with
+duplicates; a key column missing from either table, or with missing
+values; \code{expo} with no column besides the keys; a column other than the
+keys in both tables; duplicate keys in either table; no outcome row
+with an exposure.
 }
 \examples{
 ex <- data.frame(

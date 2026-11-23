@@ -24,17 +24,31 @@ without permutations) and \code{s0} (the sum of the weights); \code{NA} but \cod
 for a constant variable.
 }
 \description{
-Moran's (1950) I of values on units with spatial weights \code{w}: with \code{z = x - mean(x)}, \verb{I = n / S0 sum_ij w_ij z_i} \verb{z_j / sum z_i^2}, its
-expectation \code{-1 / (n - 1)} and its variance under normality and under
+Moran's (1950) I of values on units with spatial weights \eqn{w_{ij}}:
+with \eqn{z_i = x_i - \bar x}{z_i = x_i - mean(x)} and
+\eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum w_ij},
+\deqn{I = \frac{n}{S_0} \frac{\sum_{ij} w_{ij} z_i z_j}{\sum_i z_i^2},}{I
+  = n / S0 sum_ij w_ij z_i z_j / sum z_i^2,}
+its expectation \eqn{-1 / (n - 1)} and its variance under normality and under
 randomisation (Cliff and Ord 1981), the z statistics and their upper
 normal tails (positive autocorrelation: neighbours alike), and, with
-\code{nsim > 0}, the permutation p-value \verb{(1 + #\{I* >= I\}) / (nsim + 1)}, the
+\code{nsim > 0}, the permutation p-value \eqn{(1 + \#\{I^* \ge I\}) /
+(\mathrm{nsim} + 1)}{(1 + #{I* >= I}) / (nsim + 1)}, the
 values shuffled over the units from \code{seed}. These are the statistics of
 \code{spdep::moran.test()} and \code{spdep::moran.mc()}. Given a matrix or data
 frame, each column is tested on the same weights: one row per category
 or year, a sweep of a variable across a polygon surface. \code{\link[=lmorn]{lmorn()}} gives
 the local statistics, which add up to \verb{S0 I} with row-standardised
 weights.
+}
+\details{
+The expectation, variances and permutations treat \code{x} as raw values.
+Residuals of a regression are not: their null moments depend on the
+design, and they are not exchangeable over the units. On residuals,
+\code{i} is still Moran's I, but \code{e}, the variances, the z statistics and
+the p-values (\code{pperm} included) are approximate; \code{\link[=lmspd]{lmspd()}} tests the
+residuals of a least-squares fit with the moments of regression
+residuals, and gives the Lagrange multiplier tests.
 }
 \examples{
 set.seed(1)
@@ -56,7 +70,9 @@ Bivand, R. S., Pebesma, E. and Gomez-Rubio, V. (2013). \emph{Applied
 Spatial Data Analysis with R}, 2nd ed., sec. 9.3. Springer.
 \doi{10.1007/978-1-4614-7618-4}
 
-Laniyonu (2017), on policing practices in gentrifying neighbourhoods,
-uses Moran's I as here, to establish that areal residuals are
-spatially dependent.
+Laniyonu, A. (2018). Coffee shops and street stops: policing
+practices in gentrifying neighborhoods. \emph{Urban Affairs Review},
+54(5), 898-930. \doi{10.1177/1078087416689728} (Moran's I and robust
+Lagrange multiplier tests on the residuals of a least-squares fit of
+stops by census tract, which lead to spatial Durbin models).
 }
