@@ -2685,7 +2685,8 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
                   lonlat=lonlat)
 
 
-def lftab(breaks: Any, events: Any, cens: Any = 0, level: Any = 0.95, ci: Any = "log-log") -> Any:
+def lftab(breaks: Any, events: Any = None, cens: Any = 0, level: Any = 0.95, ci: Any = "log-log",
+          q: Any = None) -> Any:
     """Actuarial life table of grouped times.
 
     The arguments and the result are those of R's ``lftab()``: see its help
@@ -2698,7 +2699,7 @@ def lftab(breaks: Any, events: Any, cens: Any = 0, level: Any = 0.95, ci: Any = 
     >>> list(r)
     ['tab', 'median', 'ci']
     """
-    return jcall("lftab", breaks=breaks, events=events, cens=cens, level=level, ci=ci)
+    return jcall("lftab", breaks=breaks, events=events, cens=cens, level=level, ci=ci, q=q)
 
 
 def lostay(days: Any, w: Any = None, breaks: Any = None, thr: Any = None, flag: Any = None,

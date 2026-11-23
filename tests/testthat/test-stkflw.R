@@ -400,6 +400,32 @@ test_that("dktflw() refuses bad input in words", {
   )
 })
 
+test_that("lftab(q = ) builds the table from conditional probabilities", {
+  r <- lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
+             q = c(0.4, 0.3, 0.25, 1))
+  # by hand: S = 0.6, 0.42, 0.315, 0; the median in the second band
+  expect_equal(r$tab$surv, c(0.6, 0.42, 0.315, 0), tolerance = 1e-15)
+  expect_equal(r$median, 3 + 3 * 0.1 / 0.18, tolerance = 1e-14)
+  expect_equal(r$tab$hazard[1:3],
+               c(0.4 / (3 * 0.8), 0.3 / (3 * 0.85), 0.25 / (6 * 0.875)),
+               tolerance = 1e-14)
+  expect_true(is.na(r$tab$hazard[4]))
+  expect_true(all(is.na(r$tab$se)) && all(is.na(r$tab$events)))
+  # the q of a table of counts give its survival, hazard and median
+  br <- c(0, 3, 6, 12, 24, Inf)
+  e <- lftab(br, c(40, 30, 20, 10, 5), c(2, 2, 3, 3, 4))
+  f <- lftab(br, q = e$tab$q)
+  expect_equal(f$tab$surv, e$tab$surv, tolerance = 1e-14)
+  expect_equal(f$tab$hazard, e$tab$hazard, tolerance = 1e-14)
+  expect_equal(f$median, e$median, tolerance = 1e-14)
+  errs("lftab", list(
+    list("give `events` or `q`, one of the two", c(0, 1, 2)),
+    list("give `events` or `q`", c(0, 1, 2), c(1, 1), q = c(0.5, 0.5)),
+    list("`q` must be probabilities from 0 to 1", c(0, 1, 2), q = c(2, 0)),
+    list("`cens` is not read with `q`", c(0, 1, 2), cens = 1, q = c(0, 1))
+  ))
+})
+
 test_that("lftab() builds the actuarial life table", {
   br <- c(0, 3, 6, 12, 24, Inf)
   d <- c(40, 30, 20, 10, 5)
