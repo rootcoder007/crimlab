@@ -26,3 +26,4 @@
 ^LICENSE$
 ^SECURITY\.md$
 ^fuzz$
+(^|/)Rplots\.pdf$
