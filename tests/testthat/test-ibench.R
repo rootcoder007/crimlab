@@ -161,7 +161,7 @@ test_that("more columns of x than the work arrays allow are refused", {
                "ibench: `x` must have at most 8190 columns.", fixed = TRUE)
 })
 
-test_that("officers who work in one place only are benchmarked on that place", {
+test_that("officers who work in one place are benchmarked on it", {
   # the precinct indicators separate each officer's stops: the propensity
   # of a stop elsewhere is 0 in the limit of the likelihood, so the
   # benchmark is the share among the other officers' stops in the same

@@ -246,7 +246,7 @@ test_that("prpmap() refuses what it cannot draw", {
                "prpmap: `col` must be colours.", fixed = TRUE)
 })
 
-test_that("chomap() and smmap() drop separator rows at the ends of a ring list", {
+test_that("chomap() and smmap() drop separator rows at the ends", {
   pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   sq <- cbind(c(0, 1, 1, 0, 0), c(0, 0, 1, 1, 0))
