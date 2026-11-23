@@ -223,6 +223,8 @@ reference:
       - fairfr
       - rskslm
       - tripod
+      - flgcmp
+      - prxaud
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of
@@ -310,6 +312,11 @@ reference:
       - mnlogt
       - mlvlgt
       - qntreg
+      - jdgbal
+      - cntrct
+      - rerank
+      - jdgdm
+      - lckbox
   - title: Life course and the justice pipeline
     desc: Age-crime curves of a mixture of types, the cumulative risk of a first
       event by age, and lagged rates between stages; wide panels to
