@@ -38,7 +38,17 @@
 #' number reported (`V4016`), at most `cap` (10), and as 6 when the number
 #' is not known (`V4016` 997 or 998). A record is not a series when
 #' `V4017` is 1 or 8, `V4018` 2 or 8, or `V4019` 1 or 8 (Shook-Sa,
-#' Couzens and Berzofsky 2015, appendix A; Lauritsen et al. 2012). With
+#' Couzens and Berzofsky 2015, appendix A; Lauritsen et al. 2012). In
+#' symbols, the series count and the series-adjusted weight of
+#' victimisation \eqn{l} are
+#' \deqn{s_l = \begin{cases} 1 & \textrm{not a series,} \\
+#'   \min(V4016_l, \mathrm{cap}) & \textrm{a series, } V4016_l
+#'   \textrm{ known,} \\ 6 & \textrm{a series, } V4016_l \textrm{ 997,
+#'   998 or missing,} \end{cases} \qquad w^{ser}_l = \mathrm{WGTVICCY}_l
+#'   \, s_l.}{nser = 1 (not a series), min(V4016, cap) (a series, V4016
+#'   known), 6 (a series, V4016 997, 998 or missing); wser = WGTVICCY
+#'   nser.}
+#' With
 #' the concatenated file of ICPSR 38604, `wser` equals its `SERIES_WEIGHT`;
 #' its `SERIES_IWEIGHT`, when present, is kept as `winc`. For
 #' `unit = "person"` and `"household"`, `year` is the collection year,
