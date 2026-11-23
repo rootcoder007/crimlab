@@ -127,7 +127,9 @@
 #'   National Cancer Institute. SEER*Stat help: Byar approximate
 #'   confidence limits for the standardized incidence ratio.
 #' @seealso [grprr()] for rates and proportions of groups and their
-#'   ratios; [svypci()] for a proportion from a complex survey.
+#'   ratios; [svypci()] for a proportion from a complex survey;
+#'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions
+#'   across ordered groups.
 #' @examples
 #' # 2 escapes in 40 transfers: five intervals
 #' for (m in c("wilson", "cp", "ac", "jeffreys", "midp")) {
