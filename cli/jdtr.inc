@@ -5,6 +5,9 @@
 // and crime severity (src/bsev.cpp): severity-weighted counts and
 // z-score composites.
 
+// .ckarg() of jsar.inc, which jrun.cpp includes after this file.
+bool ckarg(Ctx &c, const char *nm, const std::vector<std::string> &ch, int &k);
+
 bool detrsp(Ctx &c, Val &out) {
   Dv xv, bv, sv, pv;
   CK(num(c, c["x"], "x", xv));
@@ -137,9 +140,8 @@ bool insperc(Ctx &c, const Dv &tv, const Dv &gv, int ns, const Dv &xv, Val &out)
   if (!(k > 0)) return c.fail("`noise` must be positive.");
   int L = 0;
   CK(wholed(c, "size", 200, 2, L));
-  static const char *const pays[] = {"each", "once"};
   int once = 0;
-  CK(pickd(c, "pay", pays, 2, 0, once));
+  CK(ckarg(c, "pay", {"each", "once"}, once));
   unsigned int sd = 0;
   CK(seed(c, sd));
   const double cl = static_cast<double>(nt) * ng;
@@ -201,9 +203,8 @@ bool insphs(Ctx &c, Val &out) {
   CK(oned(c, "rate", 0.05, 0.0, HUGE_VAL, r));
   CK(num(c, c.has("x0") ? c["x0"] : dx, "x0", xv, 3, 0.0));
   if (!(xv[0] + xv[1] + xv[2] > 0)) return c.fail("`x0` must have a positive sum.");
-  static const char *const mdl[] = {"mixed", "perc"};
   int md = 0;
-  CK(pickd(c, "model", mdl, 2, 0, md));
+  CK(ckarg(c, "model", {"mixed", "perc"}, md));
   if (md == 1) return insperc(c, tv, gv, ns, xv, out);
   const std::size_t cells = sat<std::size_t>(nt) * sat<std::size_t>(ng);
   std::vector<double> o(3 * cells);

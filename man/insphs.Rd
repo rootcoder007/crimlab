@@ -14,7 +14,8 @@ insphs(
   rew = 0.5,
   noise = 0.5,
   size = 200,
-  seed = NULL
+  seed = NULL,
+  pay = c("each", "once")
 )
 }
 \arguments{
@@ -44,6 +45,10 @@ from 2 (the lattices and the shares over time of the grid at most
 
 \item{seed}{For \code{"perc"}: \code{NULL} (drawn from R's generator, so
 \code{\link[=set.seed]{set.seed()}} fixes it) or a whole number from 0 to 2147483647.}
+
+\item{pay}{For \code{"perc"}: \code{"each"}, the inspection cost paid at each of
+the four encounters (\eqn{\gamma N_C - 4 \alpha}), or \code{"once"}, the
+paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}).}
 }
 \value{
 A list: \code{crime}, \code{coop} and \code{insp}, the final shares of P, C and
@@ -89,9 +94,17 @@ an ordinary person loses \eqn{\beta} to each criminal met, a criminal
 gains \eqn{\beta} from each ordinary person and pays the fine (1) to
 each inspector, and an inspector pays the cost at each encounter and
 is rewarded for each criminal met. The paper's equation 3 prints
-\eqn{\gamma N_C - \alpha}; its text charges the cost at every
-encounter, and only that reproduces its Fig. 3, so the cost is charged
-four times here. Each site starts as ordinary, criminal or inspector
+\eqn{\pi_I = \gamma N_C - \alpha}, the cost charged once; its text
+charges it at every encounter (\eqn{r - c} with a criminal, \eqn{-c}
+otherwise), which sums to the form above, as equations 2 and 4 are
+sums of its encounters. \code{pay = "each"} (the default) charges the cost
+at each of the four encounters, the form that reproduces the paper's
+Fig. 3; \code{pay = "once"} uses the equation as printed, which does not:
+with temptation 0.4 and incentive 1 on a lattice of 100 the three
+strategies keep cycling at costs 0.70, 0.85 and 0.95 (about 0.5
+ordinary, 0.2 criminals, 0.3 inspectors), where the figure has
+ordinary people extinct from 0.765 and criminals alone from 0.925.
+Each site starts as ordinary, criminal or inspector
 with the probabilities \code{x0} (C, P, O). A step is \code{size^2} updates in
 random sequence: a random player \eqn{x} and a random neighbour
 \eqn{y}; when their strategies differ, \eqn{y} takes \eqn{x}'s with

@@ -227,7 +227,7 @@ test_that("insphs() plays the lattice game of Perc et al. (2013)", {
                size = 4, seed = 2)
   expect_identical(dim(gr$crime), c(2L, 2L))
   expect_identical(dim(gr$lattice), c(4L, 4L, 4L))
-  expect_equal(gr$crime[2L, 1L], gr$traj[3L, "crime", 2L])
+  expect_equal(gr$crime[2L, 1L], unname(gr$traj[3L, "crime", 2L]))
   expect_identical(insphs(c(0.2, 0.4), c(0.5, 0.9), steps = 2,
                           model = "perc", size = 4, seed = 2), gr)
   # the default is the well-mixed game, as before
@@ -288,7 +288,8 @@ test_that("insphs() lattice matches Fig. 3 of the paper (slow)", {
 
 test_that("insphs() refuses a lattice it cannot play", {
   expect_error(insphs(0.4, 0.8, model = "perc", noise = 0, seed = 1),
-               "insphs: `noise` must be positive.", fixed = TRUE)
+               paste("insphs: `noise` must be one number strictly between",
+                     "0 and Inf."), fixed = TRUE)
   expect_error(insphs(0.4, 0.8, model = "perc", size = 1, seed = 1),
                "insphs: `size`")
   expect_error(insphs(0.4, 0.8, model = "perc", rew = -1, seed = 1),

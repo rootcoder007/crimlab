@@ -108,7 +108,7 @@ test_that("blkprm() refuses what the test cannot use", {
                "blkprm: `nperm` must be between 1 and 1e+07.", fixed = TRUE)
   expect_error(blkprm(d, "y", "t", "b", stat = "mean"),
                paste("blkprm: `stat` must be one of \"diff\", \"strat\",",
-                     "not \"mean\"."), fixed = TRUE)
+                     "\"rank\", not \"mean\"."), fixed = TRUE)
   expect_error(blkprm(d, "y", "t", "b", exact = NA),
                "blkprm: `exact` must be TRUE or FALSE.", fixed = TRUE)
 })

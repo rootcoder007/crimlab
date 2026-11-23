@@ -27,7 +27,7 @@ A list: \code{moran}, a named vector (\code{i}, \code{e}, \code{v}, \code{z}, \c
 Whether the residuals of an ordinary least-squares fit to areal data
 (census tracts, police precincts) are spatially dependent, and whether a
 spatial lag of the outcome or a spatial error would account for it: the
-diagnostics Laniyonu (2017) runs before fitting a spatial Durbin model of
+diagnostics Laniyonu (2018) runs before fitting a spatial Durbin model of
 stops in gentrifying neighbourhoods (\code{\link[=sarml]{sarml()}} fits that model).
 }
 \details{
@@ -56,7 +56,7 @@ the other kind of dependence, \code{rlmerr} \eqn{= (d_e - T d_l / nJ)^2 /
 degree of freedom; and \code{sarma} \eqn{=} \code{rlmlag} \eqn{+} \code{lmerr}, on 2,
 of both at once. These are the statistics of \code{spdep::lm.RStests()}
 (\code{RSerr}, \code{RSlag}, \code{adjRSerr}, \code{adjRSlag}, \code{SARMA}). When both robust
-tests reject, as in Laniyonu (2017), neither simple model suffices and
+tests reject, as in Laniyonu (2018), neither simple model suffices and
 a model with both lags, such as the spatial Durbin model, is the usual
 next step.
 
@@ -94,7 +94,7 @@ Burridge, P. (1980). On the Cliff-Ord test for spatial correlation.
 \emph{Journal of the Royal Statistical Society Series B}, 42(1), 107-108.
 \doi{10.1111/j.2517-6161.1980.tb01108.x}
 
-Laniyonu, A. (2017). Coffee shops and street stops: policing
+Laniyonu, A. (2018). Coffee shops and street stops: policing
 practices in gentrifying neighborhoods. \emph{Urban Affairs Review}, 54(5),
 898-930. \doi{10.1177/1078087416689728}
 }
