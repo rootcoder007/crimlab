@@ -63,7 +63,9 @@
 #' cause-specific hazards fit [coxreg()] with the other causes as
 #' censored. Regression on the subdistribution hazard (Fine and Gray
 #' 1999) is not offered. Censoring is taken as unrelated to every
-#' ending. Missing values are refused.
+#' ending. `w` are counts: a row of weight 3 stands for three identical
+#' records, and the result is that of the repeated rows. Missing values
+#' are refused.
 #'
 #' @param time The time to the ending or to the end of observation:
 #'   finite numbers from 0, none missing.
@@ -71,7 +73,10 @@
 #'   `cens` where observation stopped before any ending; at least one
 #'   ending.
 #' @param grp `NULL`, or the group of each time: labels.
-#' @param cens The label of a censored time in `cause`: one value.
+#' @param cens The label of a censored time in `cause` (`"Pending"`,
+#'   `"open"`): one value.
+#' @param w `NULL` or the number of records each row stands for:
+#'   positive numbers.
 #' @param level The confidence level: one number strictly between 0 and
 #'   1.
 #' @return An object of class `cmprk`, a list: `cif`, one row per group,
@@ -119,19 +124,20 @@
 #' par(op)
 #' try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
 #' @export
-cmprk <- function(time, cause, grp = NULL, cens = 0, level = 0.95) {
+cmprk <- function(time, cause, grp = NULL, cens = 0, w = NULL,
+                  level = 0.95) {
   fn <- "cmprk"
-  d <- .crin(time, cause, grp, cens, fn)
+  d <- .crin(time, cause, grp, cens, w, fn)
   level <- .evlev(level, fn)
   z <- stats::qnorm(1 - (1 - level) / 2)
   nc <- length(d[["clev"]])
   cif <- tot <- vector("list", length(d[["glev"]]))
   for (g in seq_along(d[["glev"]])) {
     i <- d[["g"]] == g
-    a <- .crone(d[["t"]][i], d[["k"]][i], nc)
+    a <- .crone(d[["t"]][i], d[["k"]][i], nc, d[["w"]][i])
     cif[[g]] <- .crcif(a, d[["glev"]][g], d[["clev"]], z)
     tot[[g]] <- data.frame(
-      grp = d[["glev"]][g], cause = d[["clev"]], n = sum(i),
+      grp = d[["glev"]][g], cause = d[["clev"]], n = sum(d[["w"]][i]),
       events = colSums(a[["dk"]]), cif = a[["F"]][nrow(a[["F"]]), ]
     )
   }
@@ -146,15 +152,15 @@ cmprk <- function(time, cause, grp = NULL, cens = 0, level = 0.95) {
   row.names(tot) <- NULL
   structure(
     list(cif = do.call(rbind, cif), tot = tot, test = test,
-         n = length(d[["t"]]), level = level),
+         n = sum(d[["w"]]), level = level),
     class = "cmprk"
   )
 }
 
 #' @export
 print.cmprk <- function(x, ...) {
-  cat("cmprk: ", x[["n"]], " times, ", length(unique(x[["tot"]][["cause"]])),
-      " causes\n", sep = "")
+  cat("cmprk: ", format(x[["n"]]), " times, ",
+      length(unique(x[["tot"]][["cause"]])), " causes\n", sep = "")
   print(x[["tot"]], row.names = FALSE)
   t <- x[["test"]]
   if (!is.null(t)) {
@@ -222,9 +228,10 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
 #' The arguments of cmprk(), checked: times, the cause of each as a
 #' code (0 censored), the group codes and the labels.
 #' @noRd
-.crin <- function(time, cause, grp, cens, fn) {
+.crin <- function(time, cause, grp, cens, w, fn) {
   t <- .cknum(time, "time", fn, scalar = FALSE, min = 0)
   n <- length(t)
+  wt <- if (is.null(w)) rep(1, n) else .evnum(w, "w", n, fn, positive = TRUE)
   cs <- .eblab(cause, "cause", fn, n)
   ok <- length(cens) == 1L && !is.na(cens) &&
     (is.character(cens) || is.numeric(cens) || is.logical(cens) ||
@@ -241,20 +248,31 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
   if (!is.null(grp)) gr <- .eblab(grp, "grp", fn, n)
   k <- match(cs[["lev"]][cs[["code"]]], cl, nomatch = 0L)
   list(t = as.numeric(t), k = k, clev = cl, g = gr[["code"]],
-       glev = gr[["lev"]])
+       glev = gr[["lev"]], w = wt)
+}
+
+#' The sums of the counts w at each of the positions 1 to J given by j.
+#' @noRd
+.evtab <- function(j, w, J) {
+  r <- numeric(J)
+  if (length(j)) {
+    a <- rowsum(w, j)
+    r[as.integer(rownames(a))] <- a[, 1L]
+  }
+  r
 }
 
 #' One group: at each distinct time the number at risk, the endings by
 #' cause, the Kaplan-Meier estimate before it, the incidences and their
 #' variances.
 #' @noRd
-.crone <- function(t, k, nc) {
+.crone <- function(t, k, nc, w) {
   tm <- sort(unique(t))
   J <- length(tm)
   j <- match(t, tm)
-  nr <- length(t) - c(0, cumsum(tabulate(j, J))[-J])
+  nr <- sum(w) - c(0, cumsum(.evtab(j, w, J))[-J])
   dk <- matrix(0, J, nc)
-  for (c in seq_len(nc)) dk[, c] <- tabulate(j[k == c], J)
+  for (c in seq_len(nc)) dk[, c] <- .evtab(j[k == c], w[k == c], J)
   dj <- rowSums(dk)
   S <- cumprod(1 - dj / nr)
   Sm <- c(1, S[-J])
@@ -305,9 +323,11 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
     i <- d[["g"]] == g
     j <- match(d[["t"]][i], tm)
     kk <- d[["k"]][i]
-    Y[, g] <- sum(i) - c(0, cumsum(tabulate(j, M))[-M])
-    d1[, g] <- tabulate(j[kk == k], M)
-    d2[, g] <- tabulate(j[kk != k & kk > 0L], M)
+    w <- d[["w"]][i]
+    Y[, g] <- sum(w) - c(0, cumsum(.evtab(j, w, M))[-M])
+    d1[, g] <- .evtab(j[kk == k], w[kk == k], M)
+    oth <- kk != k & kk > 0L
+    d2[, g] <- .evtab(j[oth], w[oth], M)
     q <- ifelse(Y[, g] > 0, (d1[, g] + d2[, g]) / Y[, g], 0)
     S <- cumprod(1 - q)
     Sm[, g] <- c(1, S[-M])
