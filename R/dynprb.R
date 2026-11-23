@@ -1,0 +1,608 @@
+#' Dynamic random-effects probit: state dependence against heterogeneity
+#'
+#' People who offended (or were victimised) last period are more likely
+#' to this period. Either the event itself changes what follows (state
+#' dependence: contagion in a criminal career, the boost of repeat
+#' victimisation), or the same people are at higher risk throughout
+#' (heterogeneity: the flag), and a regression on the lagged outcome
+#' alone cannot tell which (Heckman 1981; Nagin and Paternoster 2000).
+#' `dynprb()` fits the dynamic probit with a random intercept for each
+#' person by maximum likelihood, with Wooldridge's (2005) treatment of
+#' the first period, and reports the coefficient and the average partial
+#' effect of the lagged outcome net of the heterogeneity, the share of
+#' the variance that is heterogeneity, the test that there is none, and
+#' the pooled probit for comparison.
+#'
+#' For person \eqn{i} in period \eqn{t},
+#' \deqn{y_{it} = 1\{\gamma y_{i,t-1} + x_{it}^\top \beta + c_i +
+#'   e_{it} > 0\}, \qquad e_{it} \sim N(0, 1),}{y_it = 1(gamma y_i,t-1 +
+#'   x_it' beta + c_i + e_it > 0), e_it ~ N(0, 1),}
+#' and, because the first outcome \eqn{y_{i0}}{y_i0} of a person seen
+#' part-way through a career depends on \eqn{c_i} too, the person's
+#' effect is modelled given it (Wooldridge 2005):
+#' \deqn{c_i = a_0 + a_1 y_{i0} + \bar x_i^\top a_2 + \sigma u_i, \qquad
+#'   u_i \sim N(0, 1),}{c_i = a_0 + a_1 y_i0 + xbar_i' a_2 + sigma u_i,
+#'   u_i ~ N(0, 1),}
+#' \eqn{\bar x_i}{xbar_i} the person's means of the covariates over the
+#' periods that enter the likelihood (the periods after the first, as
+#' Rabe-Hesketh and Skrondal 2013 advise: means that include the first
+#' period bias the estimates in short panels). The likelihood of a
+#' person is
+#' \deqn{L_i = \int \prod_t \Phi\{(2 y_{it} - 1)(z_{it}^\top \theta +
+#'   \sigma u)\}\, \phi(u)\, du,}{L_i = integral of prod_t Phi((2 y_it -
+#'   1)(z_it' theta + sigma u)) phi(u) du,}
+#' \eqn{z_{it}}{z_it} holding the lagged outcome, the covariates, the
+#' constant, \eqn{y_{i0}}{y_i0} and the means. The integral is computed
+#' by adaptive Gauss-Hermite quadrature with `nq` points, centred and
+#' scaled at the mode of each person's integrand (Liu and Pierce 1994),
+#' and the likelihood maximised by Newton-Raphson with analytic
+#' derivatives from the pooled probit. `se` comes from the observed
+#' information; `rse` is the sandwich with the persons as clusters.
+#' After the fit one Newton step is taken with `2 nq` points: `qchk` is
+#' the largest change of an estimate in units of its standard error, and
+#' a warning is given when it passes 0.01 (raise `nq`).
+#'
+#' The coefficients are on the scale of the latent index given the
+#' person's effect. The average partial effect of the lagged outcome,
+#' comparable with a pooled probit or a linear probability model, is
+#' \deqn{\mathrm{APE} = \frac1N \sum_{i,t} \Big[\Phi\Big(\frac{\hat\gamma
+#'   + m_{it}}{\sqrt{1 + \hat\sigma^2}}\Big) - \Phi\Big(\frac{m_{it}}{
+#'   \sqrt{1 + \hat\sigma^2}}\Big)\Big],}{APE = mean over i,t of
+#'   Phi((gamma + m_it) / sqrt(1 + sigma^2)) - Phi(m_it / sqrt(1 +
+#'   sigma^2)),}
+#' \eqn{m_{it}}{m_it} the rest of the index, with a delta-method
+#' standard error (the covariates taken as fixed). `rho`,
+#' \eqn{\hat\sigma^2 / (1 + \hat\sigma^2)}{sigma^2 / (1 + sigma^2)}, is
+#' the share of the variance of the composite error that is the
+#' person's. The likelihood-ratio test of \eqn{\sigma = 0}{sigma = 0}
+#' compares the fit with the pooled probit on the same columns; the
+#' value is on the boundary, so the statistic is referred to an equal
+#' mixture of a point mass at 0 and a chi-square on 1 degree of freedom
+#' (Self and Liang 1987): `plr` is half the chi-square tail. A lag
+#' coefficient that falls from the pooled probit (`pool`) to the
+#' random-effects fit is the part of the apparent state dependence that
+#' heterogeneity explains.
+#'
+#' **Which rows enter.** The periods must be equally spaced (the
+#' smallest gap between two distinct times is the period). A row enters
+#' when its outcome and covariates are observed and the same person's
+#' outcome one period earlier is observed. \eqn{y_{i0}}{y_i0} is the
+#' person's first observed outcome, whenever that is, so panels may be
+#' unbalanced at either end. After a gap (a missing period) the next
+#' row has no lagged outcome and is left out; the rows after it enter
+#' again, with the same \eqn{y_{i0}}{y_i0}: the gap is taken as
+#' unrelated to the outcome. A person with no row that enters is
+#' dropped (`ndrop`). A mean \eqn{\bar x}{xbar} (or
+#' \eqn{y_{i0}}{y_i0}) that is constant or a linear combination of the
+#' other columns (the mean of a covariate that does not change over
+#' time, of a period indicator in a balanced panel) is left out and
+#' named in `notes`.
+#'
+#' The model takes the person's effect as normal and independent of the
+#' covariates given the first outcome and the means; state dependence is
+#' identified from that assumption and from the functional form, and a
+#' positive \eqn{\gamma}{gamma} for recorded events (arrests) may be the
+#' recording (surveillance of known people) rather than behaviour.
+#' Heckman's (1981) own estimator, a separate equation for the first
+#' period, is not offered.
+#'
+#' @param d A data frame in long form, one row per person and period.
+#' @param id The name of the column that identifies the person.
+#' @param y The name of the 0/1 outcome column (`NA` where not
+#'   observed).
+#' @param time The name of the period column: numbers, equally spaced.
+#' @param x `NULL` or the names of the covariate columns: numbers (`NA`
+#'   where not observed).
+#' @param nq The number of quadrature points: a whole number from 2 to
+#'   200.
+#' @param level The confidence level of the intervals: one number
+#'   strictly between 0 and 1.
+#' @param maxit The most Newton-Raphson iterations: a whole number from
+#'   1.
+#' @param tol The largest change of a parameter in a step that ends the
+#'   iterations: one positive number.
+#' @return An object of class `dynprb`, a list: `coef`, one row per
+#'   parameter (`term`: `lag`, the covariates, `(Intercept)`, `y0`,
+#'   `m.<covariate>` for the means and `sigma`; `est`, `se`, `rse`, `z`,
+#'   `p`, `lo`, `hi`; `z` and `p` are `NA` for `sigma`); `ape`, a named
+#'   vector for the lagged outcome (`est`, `se`, `rse`, `lo`, `hi`, and
+#'   `pool`, the same effect in the pooled probit); `pool`, the pooled
+#'   probit (`term`, `est`, `se`); `stat`, a named vector (`loglik`,
+#'   `loglik0` of the pooled probit, `lr`, `plr`, `sigma`, `rho`, `nq`,
+#'   `qchk`, `iter`, `conv` 1 when converged, `n` persons, `nobs` rows
+#'   that enter, `ndrop`); `var` and `rvar`, the variance matrices;
+#'   `notes`, text; and `level`.
+#' @references
+#'   Heckman, J. J. (1981). The incidental parameters problem and the
+#'   problem of initial conditions in estimating a discrete time-discrete
+#'   data stochastic process. In C. F. Manski and D. McFadden (eds),
+#'   *Structural Analysis of Discrete Data with Econometric
+#'   Applications*, 179-195. MIT Press, Cambridge, MA.
+#'
+#'   Wooldridge, J. M. (2005). Simple solutions to the initial conditions
+#'   problem in dynamic, nonlinear panel data models with unobserved
+#'   heterogeneity. *Journal of Applied Econometrics*, 20(1), 39-54.
+#'   \doi{10.1002/jae.770}
+#'
+#'   Stewart, M. B. (2007). The interrelated dynamics of unemployment and
+#'   low-wage employment. *Journal of Applied Econometrics*, 22(3),
+#'   511-531. \doi{10.1002/jae.922}
+#'
+#'   Rabe-Hesketh, S. and Skrondal, A. (2013). Avoiding biased versions
+#'   of Wooldridge's simple solution to the initial conditions problem.
+#'   *Economics Letters*, 120(2), 346-349.
+#'   \doi{10.1016/j.econlet.2013.05.009}
+#'
+#'   Liu, Q. and Pierce, D. A. (1994). A note on Gauss-Hermite
+#'   quadrature. *Biometrika*, 81(3), 624-629.
+#'   \doi{10.1093/biomet/81.3.624}
+#'
+#'   Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
+#'   likelihood estimators and likelihood ratio tests under nonstandard
+#'   conditions. *Journal of the American Statistical Association*,
+#'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
+#'
+#'   Nagin, D. and Paternoster, R. (2000). Population heterogeneity and
+#'   state dependence: state of the evidence and directions for future
+#'   research. *Journal of Quantitative Criminology*, 16(2), 117-144.
+#'   \doi{10.1023/A:1007502804941}
+#' @seealso [gmmpnl()] for the linear dynamic panel model, [gbtrj()] for
+#'   groups of trajectories, [rptvic()] for repeat victimisation.
+#' @examples
+#' set.seed(6)
+#' n <- 300
+#' nt <- 6
+#' a <- rnorm(n, 0, 0.8)
+#' d <- data.frame(id = rep(1:n, each = nt), wave = rep(1:nt, n),
+#'                 job = rbinom(n * nt, 1, 0.6))
+#' d$y <- 0
+#' for (i in seq_len(nrow(d))) {
+#'   lag <- if (d$wave[i] == 1) 0 else d$y[i - 1]
+#'   d$y[i] <- as.numeric(-0.8 + 0.5 * lag - 0.4 * d$job[i] + a[d$id[i]] +
+#'                          rnorm(1) > 0)
+#' }
+#' r <- dynprb(d, id = "id", y = "y", time = "wave", x = "job")
+#' r
+#' r$ape
+#' try(dynprb(d, id = "id", y = "y", time = "wave", x = "nojob"))
+#' @export
+dynprb <- function(
+  d,
+  id,
+  y,
+  time = "time",
+  x = NULL,
+  nq = 12,
+  level = 0.95,
+  maxit = 100,
+  tol = 1e-8
+) {
+  fn <- "dynprb"
+  a <- .dpin(d, id, y, time, x, fn)
+  nq <- .cknum(nq, "nq", fn, min = 2, max = 200, whole = TRUE)
+  level <- .evlev(level, fn)
+  maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
+  tol <- .cknum(tol, "tol", fn, positive = TRUE)
+  p0 <- .dppool(a[["Z"]], a[["y"]])
+  if (is.null(p0)) {
+    .ckstop(fn, paste("the pooled probit has no finite maximum: the",
+                      "outcome is predicted perfectly by the columns"))
+  }
+  f <- .dpfit(a, p0[["b"]], nq, maxit, tol)
+  f2 <- .dpll(a, f[["par"]], .dpgh(2 * nq))
+  v <- .evinv(-f[["H"]])
+  qchk <- NA_real_
+  v2 <- .evinv(-f2[["H"]])
+  if (!is.null(v) && !is.null(v2)) {
+    qchk <- max(abs(drop(v2 %*% colSums(f2[["G"]]))) / sqrt(diag(v)))
+  }
+  .dpwarn(f, v, qchk, nq, fn)
+  .dpout(a, f, v, p0, qchk, nq, level)
+}
+
+#' @export
+print.dynprb <- function(x, ...) {
+  s <- x[["stat"]]
+  cat(
+    "dynprb: ", s[["n"]], " persons, ", s[["nobs"]], " person-periods; ",
+    "log-likelihood ", format(s[["loglik"]]),
+    if (s[["conv"]] != 1) " (not converged)", "\n", sep = ""
+  )
+  print(x[["coef"]], row.names = FALSE)
+  a <- x[["ape"]]
+  cat(
+    "average partial effect of the lagged outcome ", format(a[["est"]]),
+    " (se ", format(a[["se"]]), "); pooled probit ", format(a[["pool"]]),
+    "\nshare of variance from heterogeneity ", format(s[["rho"]]),
+    "; test of none: chi-square ", format(s[["lr"]]), ", p ",
+    format(s[["plr"]]), "\n", sep = ""
+  )
+  if (length(x[["notes"]])) {
+    cat(paste0("note: ", x[["notes"]], "\n"), sep = "")
+  }
+  invisible(x)
+}
+
+#' The warnings of dynprb().
+#' @noRd
+.dpwarn <- function(f, v, qchk, nq, fn) {
+  if (!is.na(qchk) && qchk > 0.01) {
+    warning(fn, ": with ", 2 * nq, " quadrature points an estimate moves ",
+            "by ", format(signif(qchk, 2)), " standard errors; raise `nq`",
+            if (f[["conv"]] != 1L) " (`conv` is 0)", ".", call. = FALSE)
+  } else if (f[["conv"]] != 1L || is.null(v)) {
+    warning(fn, ": the likelihood was not maximised (`conv` is 0): ",
+            if (is.null(v)) {
+              "the information matrix is not positive definite."
+            } else {
+              "no step raised it, or the iterations ran out."
+            }, call. = FALSE)
+  }
+}
+
+#' The data of dynprb(): the rows that enter (y, the columns Z, the
+#' person of each row as a code from 1), the persons and the notes.
+#' @noRd
+.dpin <- function(d, id, y, time, x, fn) {
+  .pnldf(d, fn)
+  for (w in c("id", "y", "time")) {
+    .pnltxt(get(w), w, fn)
+  }
+  .dpxnm(x, c(id, time, y), fn)
+  .pnlcol(d, c(id, time, y, x), fn)
+  if (!nrow(d)) {
+    .ckstop(fn, "`d` has no rows")
+  }
+  t <- d[[time]]
+  if (!is.numeric(t) || anyNA(t) || !all(is.finite(t))) {
+    .ckstop(fn, "`time` must name a column of numbers, none missing")
+  }
+  v <- d[[y]]
+  if (!(is.numeric(v) || is.logical(v)) || !all(v %in% c(0, 1, NA))) {
+    .ckstop(fn, "`y` must name a column of 0 and 1 (or NA)")
+  }
+  if (anyNA(d[[id]])) {
+    .ckstop(fn, "`id` must have no missing values")
+  }
+  key <- .clkey(d[[id]])
+  if (anyDuplicated(.clkey(d[[id]], t))) {
+    .ckstop(fn, "a person has two rows for one period")
+  }
+  .dprows(match(key, unique(key)), .dpper(t, fn), as.numeric(v),
+          .dpx(d, x, fn), fn)
+}
+
+#' The names of the covariates: distinct, none of the other columns.
+#' @noRd
+.dpxnm <- function(x, other, fn) {
+  if (is.null(x)) {
+    return(invisible())
+  }
+  if (!is.character(x) || !length(x) || anyNA(x) || anyDuplicated(x)) {
+    .ckstop(fn, "`x` must be distinct column names")
+  }
+  if (length(intersect(x, other))) {
+    .ckstop(fn, "`x` must not name the `id`, `time` or `y` column")
+  }
+}
+
+#' The covariates as a matrix, one row per row of d.
+#' @noRd
+.dpx <- function(d, x, fn) {
+  X <- matrix(0, nrow(d), length(x), dimnames = list(NULL, x))
+  for (k in x) {
+    if (!is.numeric(d[[k]]) || any(is.infinite(d[[k]]))) {
+      .ckstop(fn, "column `%s` of `x` must be finite numbers (or NA)", k)
+    }
+    X[, k] <- d[[k]]
+  }
+  X
+}
+
+#' The period of each time as a whole number from 0.
+#' @noRd
+.dpper <- function(t, fn) {
+  u <- sort(unique(t))
+  if (length(u) < 2L) {
+    .ckstop(fn, "`time` must hold at least two periods")
+  }
+  st <- min(diff(u))
+  k <- (t - u[1L]) / st
+  if (any(abs(k - round(k)) > 1e-8)) {
+    .ckstop(fn, paste("`time` must be equally spaced periods: the",
+                      "smallest gap is %s and %s is not a multiple of it",
+                      "from %s"),
+            format(st), format(t[which.max(abs(k - round(k)))]),
+            format(u[1L]))
+  }
+  round(k)
+}
+
+#' The rows that enter and their columns. p: person codes; k: periods;
+#' y: outcomes or NA; X: covariates.
+#' @noRd
+.dprows <- function(p, k, y, X, fn) {
+  o <- order(p, k)
+  p <- p[o]
+  k <- k[o]
+  y <- y[o]
+  X <- X[o, , drop = FALSE]
+  n <- length(p)
+  prev <- c(FALSE, p[-1L] == p[-n] & k[-1L] == k[-n] + 1)
+  ylag <- c(NA, y[-n])
+  ylag[!prev] <- NA
+  ob <- !is.na(y)
+  first <- ob & !duplicated(p * ob + (!ob) * 0)
+  y0 <- rep(NA_real_, max(p))
+  y0[p[first]] <- y[first]
+  use <- ob & !is.na(ylag) & (rowSums(is.na(X)) == 0)
+  if (!any(use)) {
+    .ckstop(fn, paste("no row has its outcome, its covariates and the",
+                      "outcome of the period before observed"))
+  }
+  pu <- p[use]
+  Xu <- X[use, , drop = FALSE]
+  Xm <- Xu
+  for (j in seq_len(ncol(Xu))) Xm[, j] <- stats::ave(Xu[, j], pu)
+  if (ncol(Xm)) colnames(Xm) <- paste0("m.", colnames(Xu))
+  Z <- cbind(lag = ylag[use], Xu, y0 = y0[pu], Xm)
+  dr <- .dpdrop(Z, ncol(Xu), fn)
+  Z <- cbind(Z[, dr[["keep"]], drop = FALSE], `(Intercept)` = 1)
+  nm <- colnames(Z)
+  top <- c("lag", colnames(Xu), "(Intercept)")
+  Z <- Z[, c(top, setdiff(nm, top)), drop = FALSE]
+  list(y = y[use], Z = Z, p = match(pu, unique(pu)),
+       n = length(unique(pu)), ndrop = max(p) - length(unique(pu)),
+       notes = dr[["notes"]])
+}
+
+#' The columns of Z to keep: y0 and the means are left out when
+#' constant or dependent on the columns before them; the lagged outcome
+#' or a covariate in that state is refused.
+#' @noRd
+.dpdrop <- function(Z, nx, fn) {
+  keep <- seq_len(ncol(Z))
+  notes <- character()
+  one <- rep(1L, nrow(Z))
+  repeat {
+    j <- .evdep(Z[, keep, drop = FALSE], one)
+    if (j == 0L) break
+    nm <- colnames(Z)[keep[j]]
+    if (keep[j] == 1L) {
+      .ckstop(fn, paste("the lagged outcome is the same in every row",
+                        "that enters: nothing to estimate"))
+    }
+    if (keep[j] <= 1L + nx) {
+      .ckstop(fn, paste("column `%s` of `x` is constant or a linear",
+                        "combination of the columns before it"), nm)
+    }
+    notes <- c(notes, sprintf(
+      "%s is constant or a combination of the other columns: left out",
+      nm
+    ))
+    keep <- keep[-j]
+  }
+  list(keep = keep, notes = notes)
+}
+
+#' log Phi(z) and the derivative of it, phi(z) / Phi(z), for z cut at
+#' -35 (below it Phi underflows).
+#' @noRd
+.dpmills <- function(z) {
+  z <- pmax(z, -35)
+  lp <- stats::pnorm(z, log.p = TRUE)
+  list(lp = lp, lam = exp(stats::dnorm(z, log = TRUE) - lp))
+}
+
+#' The pooled probit of y on Z by Newton-Raphson: coefficients,
+#' variance and log-likelihood, or NULL without a finite maximum.
+#' @noRd
+.dppool <- function(Z, y) {
+  q <- 2 * y - 1
+  b <- numeric(ncol(Z))
+  ll <- -Inf
+  for (it in 1:100) {
+    eta <- drop(Z %*% b)
+    m <- .dpmills(q * eta)
+    lam <- q * m[["lam"]]
+    v <- .evinv(crossprod(Z * (lam * (lam + eta)), Z))
+    if (is.null(v)) {
+      return(NULL)
+    }
+    st <- drop(v %*% crossprod(Z, lam))
+    ll <- sum(m[["lp"]])
+    if (max(abs(st)) < 1e-10) {
+      return(list(b = b, v = v, ll = ll))
+    }
+    b <- b + st
+    if (max(abs(b)) > 30) {
+      return(NULL)
+    }
+  }
+  NULL
+}
+
+#' The Gauss-Hermite rule of n points for the weight exp(-x^2)
+#' (Golub-Welsch).
+#' @noRd
+.dpgh <- function(n) {
+  k <- seq_len(n - 1L)
+  J <- matrix(0, n, n)
+  J[cbind(k, k + 1L)] <- J[cbind(k + 1L, k)] <- sqrt(k / 2)
+  e <- eigen(J, symmetric = TRUE)
+  o <- order(e[["values"]])
+  list(x = e[["values"]][o], w = sqrt(pi) * e[["vectors"]][1L, o]^2)
+}
+
+#' The mode of each person's integrand in u and its scale there.
+#' @noRd
+.dpmode <- function(m, q, p, n, sg) {
+  u <- numeric(n)
+  h <- rep(1, n)
+  for (it in 1:50) {
+    eta <- m + sg * u[p]
+    lam <- q * .dpmills(q * eta)[["lam"]]
+    g <- sg * as.numeric(rowsum(lam, p)) - u
+    h <- sg^2 * as.numeric(rowsum(lam * (lam + eta), p)) + 1
+    st <- g / h
+    u <- u + st
+    if (max(abs(st)) < 1e-10) break
+  }
+  list(u = u, s = 1 / sqrt(h))
+}
+
+#' The log-likelihood at par (the coefficients of Z, then sigma) by
+#' adaptive Gauss-Hermite quadrature with the rule gh, the persons'
+#' scores G (one row per person) and the Hessian H, the nodes held
+#' fixed in the derivatives.
+#' @noRd
+.dpll <- function(a, par, gh) {
+  Z <- a[["Z"]]
+  p <- a[["p"]]
+  n <- a[["n"]]
+  nz <- ncol(Z)
+  sg <- par[nz + 1L]
+  q <- 2 * a[["y"]] - 1
+  m <- drop(Z %*% par[seq_len(nz)])
+  md <- .dpmode(m, q, p, n, sg)
+  K <- length(gh[["x"]])
+  U <- md[["u"]] + sqrt(2) * outer(md[["s"]], gh[["x"]])
+  eta <- m + sg * U[p, , drop = FALSE]
+  ml <- .dpmills(q * eta)
+  lam <- q * ml[["lam"]]
+  cc <- lam * (lam + eta)
+  lw <- rowsum(ml[["lp"]], p) - U^2 / 2 +
+    outer(log(sqrt(2) * md[["s"]]) - log(2 * pi) / 2,
+          log(gh[["w"]]) + gh[["x"]]^2, "+")
+  mx <- apply(lw, 1L, max)
+  li <- mx + log(rowSums(exp(lw - mx)))
+  pk <- exp(lw - li)
+  # the score of each person at each node: columns of Z, then sigma
+  S <- array(0, c(n, K, nz + 1L))
+  for (j in seq_len(nz)) S[, , j] <- rowsum(lam * Z[, j], p)
+  S[, , nz + 1L] <- rowsum(lam, p) * U
+  G <- apply(S, 3L, function(s) rowSums(pk * s))
+  dim(G) <- c(n, nz + 1L)
+  pr <- pk[p, , drop = FALSE]
+  Ur <- U[p, , drop = FALSE]
+  H <- matrix(0, nz + 1L, nz + 1L)
+  i <- seq_len(nz)
+  H[i, i] <- -crossprod(Z * rowSums(pr * cc), Z)
+  H[i, nz + 1L] <- H[nz + 1L, i] <- -colSums(Z * rowSums(pr * cc * Ur))
+  H[nz + 1L, nz + 1L] <- -sum(pr * cc * Ur^2)
+  for (j in seq_len(nz + 1L)) {
+    for (k in seq_len(j)) {
+      v <- sum(pk * S[, , j] * S[, , k]) - sum(G[, j] * G[, k])
+      H[j, k] <- H[j, k] + v
+      if (k < j) H[k, j] <- H[k, j] + v
+    }
+  }
+  list(ll = sum(li), G = G, H = H)
+}
+
+#' Newton-Raphson from the pooled probit b0 scaled to sigma 0.5; a step
+#' is halved while it lowers the likelihood, and the information is
+#' replaced by the outer product of the scores where it is not positive
+#' definite.
+#' @noRd
+.dpfit <- function(a, b0, nq, maxit, tol) {
+  gh <- .dpgh(nq)
+  par <- c(b0 * sqrt(1.25), 0.5)
+  f <- .dpll(a, par, gh)
+  iter <- 0L
+  conv <- 0L
+  while (iter < maxit && conv == 0L) {
+    iter <- iter + 1L
+    v <- .evinv(-f[["H"]])
+    if (is.null(v)) v <- .evinv(crossprod(f[["G"]]))
+    if (is.null(v)) break
+    st <- drop(v %*% colSums(f[["G"]]))
+    if (max(abs(st)) < tol) conv <- 1L
+    # near the maximum the step is taken whole: the derivatives hold the
+    # nodes fixed, so the likelihood need not rise by its last digits
+    g <- .dpstep(a, par, st, f, gh, max(abs(st)) < 1e-3)
+    if (is.null(g)) break
+    par <- g[["par"]]
+    f <- g[["f"]]
+  }
+  if (par[length(par)] < 0) {
+    k <- length(par)
+    par[k] <- -par[k]
+    f[["G"]][, k] <- -f[["G"]][, k]
+    f[["H"]][k, -k] <- -f[["H"]][k, -k]
+    f[["H"]][-k, k] <- -f[["H"]][-k, k]
+  }
+  c(f, list(par = par, iter = iter, conv = conv))
+}
+
+#' The point after the step st from par: the whole step when it is
+#' small, otherwise the first of st, st/2, ... that raises the
+#' likelihood; NULL when none does.
+#' @noRd
+.dpstep <- function(a, par, st, f, gh, small) {
+  for (h in 0:20) {
+    g <- .dpll(a, par + st, gh)
+    if (is.finite(g[["ll"]]) && (small || g[["ll"]] > f[["ll"]])) {
+      return(list(par = par + st, f = g))
+    }
+    st <- st / 2
+  }
+  NULL
+}
+
+#' The average partial effect of the lagged outcome (column 1 of Z) at
+#' the coefficients b and sigma sg, with its gradient in (b, sigma).
+#' @noRd
+.dpape <- function(Z, b, sg) {
+  sc <- 1 / sqrt(1 + sg^2)
+  m0 <- drop(Z %*% b) - b[1L] * Z[, 1L]
+  m1 <- m0 + b[1L]
+  f1 <- stats::dnorm(m1 * sc)
+  f0 <- stats::dnorm(m0 * sc)
+  gb <- colMeans((f1 - f0) * sc * Z)
+  gb[1L] <- mean(f1 * sc)
+  gs <- mean(f1 * m1 - f0 * m0) * (-sg * sc^3)
+  list(est = mean(stats::pnorm(m1 * sc) - stats::pnorm(m0 * sc)),
+       grad = c(gb, gs))
+}
+
+#' The result of dynprb().
+#' @noRd
+.dpout <- function(a, f, v, p0, qchk, nq, level) {
+  nm <- c(colnames(a[["Z"]]), "sigma")
+  k <- length(nm)
+  par <- f[["par"]]
+  if (is.null(v)) v <- matrix(NA_real_, k, k)
+  rv <- v %*% crossprod(f[["G"]]) %*% v
+  dimnames(v) <- dimnames(rv) <- list(nm, nm)
+  se <- sqrt(diag(v))
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  zs <- par / se
+  zs[k] <- NA_real_
+  co <- data.frame(term = nm, est = par, se = se, rse = sqrt(diag(rv)),
+                   z = zs, p = 2 * stats::pnorm(-abs(zs)),
+                   lo = par - z * se, hi = par + z * se)
+  ap <- .dpape(a[["Z"]], par[-k], par[k])
+  ase <- sqrt(sum(ap[["grad"]] * (v %*% ap[["grad"]])))
+  ape <- c(est = ap[["est"]], se = ase,
+           rse = sqrt(sum(ap[["grad"]] * (rv %*% ap[["grad"]]))),
+           lo = ap[["est"]] - z * ase, hi = ap[["est"]] + z * ase,
+           pool = .dpape(a[["Z"]], p0[["b"]], 0)[["est"]])
+  lr <- max(2 * (f[["ll"]] - p0[["ll"]]), 0)
+  st <- c(
+    loglik = f[["ll"]], loglik0 = p0[["ll"]], lr = lr,
+    plr = if (lr > 0) stats::pchisq(lr, 1, lower.tail = FALSE) / 2 else 1,
+    sigma = par[k], rho = par[k]^2 / (1 + par[k]^2), nq = nq,
+    qchk = qchk, iter = f[["iter"]], conv = f[["conv"]], n = a[["n"]],
+    nobs = length(a[["y"]]), ndrop = a[["ndrop"]]
+  )
+  structure(
+    list(
+      coef = co, ape = ape,
+      pool = data.frame(term = nm[-k], est = p0[["b"]],
+                        se = sqrt(diag(p0[["v"]]))),
+      stat = st, var = v, rvar = rv, notes = a[["notes"]], level = level
+    ),
+    class = "dynprb"
+  )
+}
