@@ -52,7 +52,8 @@ number of its victims (\code{nvic}, by \code{victim_offense} when given, else by
 counted from. \code{"victim"}: a row per victim-offense pair, with the
 victim's, the offense's and the incident's columns and the offense's
 name. A column whose name the table already has (\code{data_year}) is kept
-from the unit's own table.
+from the unit's own table; a pair whose victim is missing takes its
+\code{incident_id} from its offense, and so the incident's columns.
 
 The attribute \code{unmatched} counts the rows left without a partner:
 \code{incident} (rows of the unit whose incident is not in \code{incident}),

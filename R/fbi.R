@@ -277,7 +277,8 @@ fbiblk <- function(
 #' counted from. `"victim"`: a row per victim-offense pair, with the
 #' victim's, the offense's and the incident's columns and the offense's
 #' name. A column whose name the table already has (`data_year`) is kept
-#' from the unit's own table.
+#' from the unit's own table; a pair whose victim is missing takes its
+#' `incident_id` from its offense, and so the incident's columns.
 #'
 #' The attribute `unmatched` counts the rows left without a partner:
 #' `incident` (rows of the unit whose incident is not in `incident`),
@@ -495,6 +496,14 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   miss <- c(sum(is.na(match(p[["offense_id"]], o))),
             sum(is.na(match(p[["victim_id"]], vid))))
   p <- .nbadd(p, t[["victim"]], "victim_id")
+  # a pair whose victim is missing takes its incident from the offense
+  i <- match(p[["offense_id"]], o)
+  if (is.null(p[["incident_id"]])) {
+    p[["incident_id"]] <- off[["incident_id"]][i]
+  } else {
+    na <- is.na(p[["incident_id"]])
+    p[["incident_id"]][na] <- off[["incident_id"]][i[na]]
+  }
   p <- .nbadd(p, off, "offense_id")
   structure(p, miss = miss)
 }
