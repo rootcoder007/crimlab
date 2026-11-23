@@ -939,7 +939,12 @@ inline bool esnbi(Ctx &c, const std::vector<double> &x, std::size_t n, int p, co
       zz[i] = std::log(mu[i]) - off[i] + (y[i] - mu[i]) / mu[i];
     }
     escross(xx, n, sat<int>(q), wt.data(), zz.data(), a, rhs);
-    if (!eschol(a, sat<int>(q), l)) return ckstop(c, "`x` has columns that the others explain (collinear)");
+    // after the first step: weights gone to 0 where the means diverge
+    if (!eschol(a, sat<int>(q), l)) {
+      return ckstop(c, "%s",
+                    it == 1 && !ht ? "`x` has columns that the others explain (collinear)"
+                                   : "no finite fit (a covariate separates the zero counts)");
+    }
     const std::vector<double> bn = essol(l, rhs);
     const std::vector<double> eta = eslin(x, n, p, bn, off.data());
     for (std::size_t i = 0; i < n; ++i) {

@@ -1423,11 +1423,15 @@ nbreg <- function(
 #' One reweighted least-squares step of the log-linear model at mu, with
 #' the weights mu / (1 + a mu): the coefficients and the factor of X'WX.
 #' @noRd
-.esnbs <- function(x, y, off, mu, a, fn) {
+.esnbs <- function(x, y, off, mu, a, fn, first = TRUE) {
   wt <- mu / (1 + a * mu)
   l <- .eschol(crossprod(x * wt, x))
-  if (is.null(l)) {
+  if (is.null(l) && first) {
     .ckstop(fn, "`x` has columns that the others explain (collinear)")
+  }
+  # after the first step: weights gone to 0 where the means diverge
+  if (is.null(l)) {
+    .ckstop(fn, "no finite fit (a covariate separates the zero counts)")
   }
   eta <- log(mu)
   list(b = .essol(l, crossprod(x, wt * (eta - off + (y - mu) / mu))),
@@ -1453,7 +1457,8 @@ nbreg <- function(
   it <- 0L
   while (!cv && it < maxit) {
     it <- it + 1L
-    s <- .esnbs(x, y, off, mu, if (is.null(t)) 0 else exp(t), fn)
+    s <- .esnbs(x, y, off, mu, if (is.null(t)) 0 else exp(t), fn,
+                it == 1L && is.null(t))
     mu <- .esnbm(x, s[["b"]], off, fn)
     tn <- if (is.null(t)) NULL else .esnbt(t, y, mu)
     cv <- all(abs(s[["b"]] - b) <= tol * (1 + abs(b))) &&

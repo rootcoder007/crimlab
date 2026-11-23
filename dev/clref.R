@@ -3057,6 +3057,7 @@ ok("nbreg", y = c(1, 2, 1, 2, 1, 2, 1, 2), x = c(0, 0, 0, 0, 1, 1, 1, 1))
 bad("nbreg", y = c(0, 0, 0))
 bad("nbreg", y = c(1, 1.5, 2))
 bad("nbreg", y = c(1, 2, 3, 4), x = cbind(c(1, 2, 3, 4), c(1, 2, 3, 4)))
+bad("nbreg", y = c(0, 0, 0, 0, 9, 0, 0), x = c(0, 0, 0, 0, 1, 0, 0))
 # ---- estb
 ok("strsmp", strata = rep(c("a", "b", "c"), c(50, 30, 20)), n = 10, seed = 1)
 ok("strsmp", strata = rep(c("a", "b", "c"), c(50, 30, 20)), n = 12, alloc = "neyman", sd = c(1, 2, 4), seed = 5)

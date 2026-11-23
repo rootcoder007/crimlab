@@ -259,6 +259,9 @@
   allowed, where it refused the logical `NA` as not numeric; on the
   command line `x` given as null is that `NA`. An empty `x`, `n` or
   `expo` is refused as having no value.
+* `nbreg()` says that no finite fit exists when a covariate separates
+  the zero counts and its coefficient runs off to infinity, where it
+  called the columns of `x` collinear.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),
