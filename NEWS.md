@@ -247,6 +247,10 @@
   Walsh-Hadamard transform of the run totals, and no longer builds the
   matrix of all contrasts: with 15 factors that matrix alone took 8 GB,
   twice over. The effects are the same.
+* `wdlng()` reads the labelled codes of each period's column before it
+  joins the periods of an item: an item in codes in one period and in
+  numbers in another (`"(1) Yes"`, then `1`) stayed text, the codes
+  unread; it now becomes numbers.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

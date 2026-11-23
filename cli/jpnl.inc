@@ -351,10 +351,13 @@ bool wdlng(Ctx &c, Val &out) {
     for (std::size_t b = a; b < src.size(); ++b) {
       if (item[b] != item[a]) continue;
       const std::size_t s = sat<std::size_t>(std::lower_bound(tm.begin(), tm.end(), tk[b]) - tm.begin());
-      ty = std::max(ty, d.ty[src[b]]);
-      for (std::size_t i = 0; i < n; ++i) v[i * k + s] = d.col[src[b]][i];
+      // .pnlcodes() of each period's column, then the merge
+      // (text made numbers by it has no text left)
+      const Val cv = pnlcodes(d.col[src[b]], d.ty[src[b]], codes);
+      ty = std::max(ty, d.ty[src[b]] == 2 && pnlty(cv.a) != 2 ? 1 : d.ty[src[b]]);
+      for (std::size_t i = 0; i < n; ++i) v[i * k + s] = cv.a[i];
     }
-    put(out, item[a].c_str(), pnlcodes(v, ty, codes));
+    put(out, item[a].c_str(), pnlout(v, ty));
   }
   return true;
 }
