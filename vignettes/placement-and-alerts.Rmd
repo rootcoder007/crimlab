@@ -119,7 +119,7 @@ cxdml(p, lrn = "glm")
 
 ## Placement volatility events by fiscal year
 
-`cxyoy()`: The year-over-year table of placement volatility (Ruhela 2026, Appendix E, Table E15) from the person-year table: for each fiscal year the regional changes (`vm` summed), placements, person-years, the rates of changes per 1,000 placements and per 1,000 person-years with exact Poisson intervals, each year's share of all changes, and the percent changes from the previous year of the count and of both rates. The rate intervals are `qgamma(a/2, n)` to `qgamma(1 - a/2, n + 1)` over the exposure, so a count of 0 has lower limit 0.
+`cxyoy()`: The year-over-year table of placement volatility (Ruhela 2026, Appendix E, Table E15) from the person-year table: for each fiscal year the regional changes (`vm` summed), placements, person-years, the rates of changes per 1,000 placements and per 1,000 person-years with exact Poisson intervals, each year's share of all changes, and the percent changes from the previous year of the count and of both rates. With n the year's changes, E its placements (or person-years) and alpha = 1 - level, the rate and its exact (Garwood 1936) interval are
 
 ```{r cxyoy}
 p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),

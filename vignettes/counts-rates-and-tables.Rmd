@@ -79,7 +79,7 @@ plot(res)
 
 ## Directly standardised rates
 
-`dastd()`: The rate each group would have with the stratum make-up (age bands, say) of a standard population: the sum over strata of the standard's weights times the group's stratum rates. The interval is Fay and Feuer's gamma interval; the ratio of two standardised rates has a log-normal interval and their difference a normal one.
+`dastd()`: The rate each group would have with the stratum make-up (age bands, say) of a standard population: the sum over strata of the standard's weights times the group's stratum rates. The interval is Fay and Feuer's gamma interval; the ratio of two standardised rates has a log-normal interval and their difference a normal one. Use it to compare groups whose make-up differs (an older population, say); the standardised rate is a summary for comparison, not a rate any group observed.
 
 ```{r dastd}
 d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),
@@ -224,7 +224,7 @@ hilltl(k, xmin = 1)
 
 ## Capture-recapture estimates of a hidden population
 
-`crcap()`: How many offenders, victims or incidents no list records, from the overlap of two or three lists (police records, hospital records, a survey). With two lists the Lincoln-Petersen estimate n1 n2 / m assumes the lists are independent; when being on one list changes the odds of being on the other by at most a factor `kappa`, the truth lies within [n1 n2 / (kappa m), kappa n1 n2 / m] (`lower`, `upper`), and no data can narrow that box. Chapman's estimate `(n1 + 1)(n2 + 1) / (m + 1) - 1` is nearly unbiased, with Seber's standard error.
+`crcap()`: How many offenders, victims or incidents no list records, from the overlap of two or three lists (police records, hospital records, a survey). With n_1 and n_2 on the two lists and m on both, the Lincoln-Petersen estimate N = n1 n2 / m (Lincoln 1930) assumes the lists are independent; when being on one list changes the odds of being on the other by at most a factor kappa = `kappa`, the truth lies within [n1 n2 / (kappa m), kappa n1 n2 / m] (`lower`, `upper`), and no data can narrow that box. Chapman's estimate and Seber's standard error are
 
 ```{r crcap}
 crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)

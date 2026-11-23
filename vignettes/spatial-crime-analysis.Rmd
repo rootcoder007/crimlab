@@ -31,7 +31,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Knox test of near repeats
 
-`knxnr()`: Asks whether incidents close together in space also happen close together in time more often than chance gives: the near-repeat pattern of burglary and shootings (Knox 1964; Townsley, Homel and Chaseling 2003). Every pair of incidents within the largest distance is put in a band of distance, (ds[k - 1], ds[k]], and a band of time, (dt[l - 1], dt[l]] (the first bands start at 0 and include it), and each cell's count is compared with its expectation when the times are exchangeable among the locations, which is exact: E = S_k T_l / P, with `S_k` the pairs in distance band `k`, `T_l` the pairs in time band `l` and `P = n (n - 1) / 2`. Each cell has a one-sided permutation p-value, the times shuffled among the locations `nsim` times from `seed`, and the Poisson tail `P(X >= obs)` with the expectation as its mean, the classical Knox approximation for a rare cell. Cells are tested separately: a table of many cells shows some small p-values by chance alone. A near-repeat pattern also arises when one offender commits a series; the test speaks to timing, not to its cause.
+`knxnr()`: Asks whether incidents close together in space also happen close together in time more often than chance gives: the near-repeat pattern of burglary and shootings (Knox 1964; Townsley, Homel and Chaseling 2003).
 
 ```{r knxnr}
 set.seed(1)
@@ -47,7 +47,7 @@ plot(k)
 
 ## Kernel intensity surface of incidents
 
-`kdsurf()`: Where incidents cluster: the intensity lambda(u) = sum_j w_j k(u - p_j) with the product normal kernel of standard deviations `h` (along x and y), in incidents per unit area, on a regular grid or at given locations. On a grid it is the surface of `MASS::kde2d()` times the number of points, with the same default bandwidth (the normal reference 1.06 min(sd, IQR / 1.34) n^(-1/5) on each axis, a quarter of `MASS::bandwidth.nrd()`). With a study rectangle `win` the edge corrections of `spatstat.explore::density.ppp()` apply: `"uniform"` divides the intensity at `u` by `e(u)`, the share of the kernel centred at `u` inside `win` (Diggle 1985), and `"diggle"` divides each point's kernel by its own share `e(p_j)` (Jones 1993). On a grid the smallest sets of cells holding each share `cover` of the surface's mass (highest density regions, Hyndman 1996) are reported with their area: half the incidents in a few per cent of the map is concentration. The bandwidth decides how sharp the surface is and should be reported with any map.
+`kdsurf()`: Where incidents cluster: the intensity
 
 ```{r kdsurf}
 set.seed(1)
@@ -112,7 +112,7 @@ plot(s)
 
 ## Space-time scan statistic of incidents
 
-`kscan()`: Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman, Assuncao and Mostashari 2005), which needs the incidents alone, no population: cylinders are circles of radius <code>r</code> about each distinct incident location times windows [s, s + tw) that start at each distinct incident time. A cylinder holding `c` incidents, of `n_C` in its circle (at any time) and `n_W` in its window (anywhere), expects e = n_C n_W / n when place and time are independent, and scores the Poisson log-likelihood ratio c log(c / e) + (n - c) `log((n - c) / (n - e))` when `c > e`, 0 otherwise (Kulldorff 1997). The most likely cluster has the largest ratio; secondary clusters follow in order of their ratio, each the best of its circle among those whose circles overlap none chosen before. Each p-value compares the cluster's ratio with the largest ratio of the whole scan with the times shuffled among the locations `nsim` times from `seed`, so a secondary cluster's p-value is conservative. The shuffles run over the incidents in the order of their coordinates and times, so the clusters and the p-values do not depend on the order of the rows; a tie in the ratio goes to the centre first in that order. That the ratio is never negative is proved in Lean: see `proof("kscan")`. The work grows as the number of locations times `length(r)` times the distinct times times `length(tw)`, for the scan and for each permutation.
+`kscan()`: Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman, Assuncao and Mostashari 2005), which needs the incidents alone, no population: cylinders are circles of radius <code>r</code> about each distinct incident location times windows [s, s + tw) that start at each distinct incident time. A cylinder holding c incidents, of n_C in its circle (at any time) and n_W in its window (anywhere), of n in all, expects e = n_C n_W / n when place and time are independent, and scores the Poisson log-likelihood ratio
 
 ```{r kscan}
 set.seed(1)
@@ -130,7 +130,7 @@ plot(s)
 
 ## Global Moran's I with its inference
 
-`gmoran()`: Moran's (1950) I of values on units with spatial weights `w`: with `z = x - mean(x)`, I = n / S0 sum_ij w_ij z_i z_j / sum z_i^2, its expectation `-1 / (n - 1)` and its variance under normality and under randomisation (Cliff and Ord 1981), the z statistics and their upper normal tails (positive autocorrelation: neighbours alike), and, with `nsim > 0`, the permutation p-value (1 + #{I* >= I}) / (nsim + 1), the values shuffled over the units from `seed`. These are the statistics of `spdep::moran.test()` and `spdep::moran.mc()`. Given a matrix or data frame, each column is tested on the same weights: one row per category or year, a sweep of a variable across a polygon surface. `lmorn()` gives the local statistics, which add up to S0 I with row-standardised weights.
+`gmoran()`: Global Moran's I with its inference
 
 ```{r gmoran}
 set.seed(1)
@@ -144,7 +144,7 @@ gmoran(data.frame(y1 = rpois(50, 3), y2 = rpois(50, 3 + 4 * p[, 1]),
 
 ## Bivariate Moran's I
 
-`bvmor()`: Whether high values of one variable sit next to high values of another (Wartenberg 1985): with `zx` and `zy` the centred values, I = n / S0 sum_ij w_ij zx_i zy_j / sqrt(sum zx^2 sum zy^2), which is Moran's I (`gmoran()`) when `y` is `x` (proved in Lean: see `proof("bvmor")`) and, with row-standardised weights, `spdep::moran_bv()`'s statistic. Inference is by permutation: `y`'s values are shuffled over the units `nsim` times from `seed` while `x` stays, so under the null its expectation is 0. The statistic mixes the two variables' correlation at a unit with their spatial association; it is not a test of spillover from `x` to `y`.
+`bvmor()`: Bivariate Moran's I
 
 ```{r bvmor}
 set.seed(1)
@@ -156,7 +156,7 @@ bvmor(a, b, spwt(p, k = 5), nsim = 199, seed = 1)
 
 ## Spatial regression: lag, error and combined models
 
-`sarml()`: Fits the spatial lag model y = rho W y + X beta + e, the spatial error model y = X beta + u with u = lambda W u + e, or both at once (`"sac"`, one weights matrix for both), with normal errors, by maximum likelihood (Ord 1975; Anselin 1988): the likelihood is concentrated in `rho` or `lambda` and maximised by Brent's method on (-1 / m, 1 / m), `m` the largest row sum of `W` (which bounds its spectral radius), with log |I - rho W| from a dense LU factorisation, so the cost grows as `n^3` per evaluation (at most 5000 units). The combined model is maximised over both parameters by Nelder and Mead's simplex. Standard errors come from the inverse of the expected information matrix (Anselin 1988, ch. 6); these are the estimates of `spatialreg::lagsarlm()`, `errorsarlm()` and `sacsarlm()`. `durbin = TRUE` adds the lags W x of the varying columns (the spatial Durbin model, or the Durbin error model). `method = "2sls"` fits the lag model by two-stage least squares with the instruments W x and W^2 x (Kelejian and Prucha 1998), as `spatialreg::stsls()` does, without a likelihood; its standard errors divide the residual sum of squares by `n` less the coefficients.
+`sarml()`: Spatial regression: lag, error and combined models
 
 ```{r sarml}
 set.seed(1)
@@ -177,7 +177,7 @@ plot(f)
 
 ## Direct, indirect and total effects of a spatial lag model
 
-`spill()`: In a model with a spatial lag of the outcome, y = rho W y + X beta + W X `theta + e`, a change in covariate `k` at every unit moves the outcomes by S_k = (I - rho W)^-1 (beta_k I + theta_k W): the mean of its diagonal is the direct effect, the mean row sum the total, and their difference the indirect effect, the spillover to other units (LeSage and Pace 2009). An analysis that reads `beta_k` alone can report "no effect" where the effect is all spillover. With row-standardised weights the total is `(beta_k + theta_k) / (1 - rho)`, proved in Lean: see `proof("spill")`. Standard errors are by the delta method in `rho`, `beta_k` and `theta_k`, with the exact derivatives d (I - rho W)^-1 / d rho = (I - rho W)^-1 W (I - rho W)^-1. The effects are those of `spatialreg::impacts()`, which gives simulated rather than delta-method standard errors.
+`spill()`: In a model with a spatial lag of the outcome, y = rho W y + X beta + W X theta + e, a change in covariate k at every unit moves the outcomes by
 
 ```{r spill}
 set.seed(2)
@@ -188,7 +188,7 @@ spill(w = w, rho = 0.4, b = c(gent = 0.1), th = 0.3)
 
 ## Cross-type K function and the segregation test
 
-`crossk()`: Whether incidents of one type (`i`) have incidents of another (`j`) near them more than independence gives: the cross-type K function K_ij(r) = A / (n_i n_j) sum e_ab 1(d_ab <= r) over pairs of a point `a` of type `i` and a point `b` of type `j` in the rectangle `win` of area `A`, with Ripley's (1977) isotropic correction `e_ab` (the length of the circle about `a` through `b` over its length inside `win`), and `L = sqrt(K / pi)` (Lotwick and Silverman 1982). Under independence K = pi r^2. With `i` equal to `j` it is Ripley's K of that type. These are the values of `spatstat.explore::Kcross()` with `correction = "isotropic"`.
+`crossk()`: Whether incidents of one type (`i`) have incidents of another (`j`) near them more than independence gives: the cross-type K function
 
 ```{r crossk}
 set.seed(1)
@@ -208,7 +208,7 @@ plot(res)
 
 ## Quadrat count test
 
-`qdrtst()`: Counts the points in an `nx` by `ny` grid of equal tiles of the rectangle `win` and tests complete spatial randomness by Pearson's chi-square, `X2 = sum (n_k - e)^2 / e` with `e` the mean count, on nx ny - 1 degrees of freedom: the upper tail against clustering and the two-sided p-value (twice the smaller tail, `quadrat.test()`'s default), which also flags regular patterns. A point on an inner tile boundary goes to the tile above or to its right, one on the outer edge to the tile inside. These are the values of `spatstat.explore::quadrat.test()`. The counts feed `morsta()`.
+`qdrtst()`: Quadrat count test
 
 ```{r qdrtst}
 set.seed(1)
@@ -224,7 +224,7 @@ plot(q)
 
 ## Morisita's index of dispersion
 
-`morsta()`: Morisita's (1959) index of the counts in `n` equal quadrats, I = n (sum x^2 - S) / (S^2 - S) with `S` the total: 1 for a random pattern, above for clumping (`n` when all fall in one quadrat), below for an even spread. The uniform and clumped indices are the values of `I` at the `crit / 2` tails of chi-square on `n - 1` degrees of freedom, and the standardised index of Smith-Gill (1975) maps `I` onto [-1, 1] with them at `-0.5` and `0.5`; `chi = I (S - 1) + n - S` has the chi-square distribution under randomness. These are the values of `vegan::dispindmorisita()`.
+`morsta()`: Morisita's index of dispersion
 
 ```{r morsta}
 morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
@@ -232,7 +232,7 @@ morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
 
 ## Indices of residential segregation
 
-`dissix()`: The evenness of groups across areal units (Massey and Denton 1988), from a table of counts with one row per unit and one column per group: Duncan's dissimilarity D = sum |x_ik / X_k - x_il / X_l| / 2 between each pair of groups (the share of either group that would have to move for the two to be spread alike), and for each group against the rest the segregation index `IS`, Theil's entropy index `H`, Atkinson's index with shape `delta` and the Gini index. With weights `w` between the units, Morrill's (1991) adjusted `D` subtracts the weighted mean absolute difference of the pair's shares between neighbouring units, so that segregation across a boundary counts less than segregation within. Units with no one in them are left out. That `D` lies between 0 and 1 is proved in Lean: see `proof("dissix")`.
+`dissix()`: Indices of residential segregation
 
 ```{r dissix}
 x <- cbind(a = c(90, 80, 10, 5, 50), b = c(10, 20, 85, 95, 50))
@@ -248,7 +248,7 @@ plot(res)
 
 ## Points in polygons, and the population the units cover
 
-`pinpl()`: Finds the region holding each point (a facility, a station, an incident) by the even-odd rule, a point on a boundary counting as inside; a region given as several rings (parts and holes) is one region, and a hole is any ring inside another of the same region. A point outside every region gets `NA`; one inside overlapping regions takes the first by label and `nreg` says how many hold it. Coordinates are taken as planar (longitude and latitude work for regions small enough that their edges are straight in degrees).
+`pinpl()`: Says which region (a ward, a patrol zone, a census tract) each point lies in. Finds the region holding each point (a facility, a station, an incident) by the even-odd rule (a ray from the point crosses the region's edges an odd number of times; Shimrat 1962), a point on a boundary counting as inside; a region given as several rings (parts and holes) is one region, and a hole is any ring inside another of the same region. A point outside every region gets `NA`; one inside overlapping regions takes the first by label and `nreg` says how many hold it. Coordinates are taken as planar (longitude and latitude work for regions small enough that their edges are straight in degrees).
 
 ```{r pinpl}
 sq <- function(x0, id) {
@@ -267,7 +267,7 @@ plot(u)
 
 ## Crosswalk of counts between two sets of areal units
 
-`arwt()`: Moves values (counts, populations) kept on one set of units (an old boundary version, say) onto another, through the pairs of a source and a target unit that overlap: each source's value is split among its targets in proportion to `area`, the size of the overlap (its area, or its population for a population-weighted crosswalk), which assumes the value spread uniformly over the source. Where each source lies in one target (a boundary version that only merges units) the result is exact aggregation and `exact` is `TRUE`; splitting a source is an approximation. A source with no pair is lost (`lost`), and each source's main target (its largest share) maps an old identifier onto the new scheme. The concentration of the result across the targets is reported as the Gini coefficient and the share of the largest `top` targets.
+`arwt()`: Crosswalk of counts between two sets of areal units
 
 ```{r arwt}
 # four old units onto three new ones; unit d is split 70/30 by area
@@ -325,7 +325,7 @@ plot(b)
 
 ## Weighted displacement quotient: did crime move next door?
 
-`wdqx()`: Asks whether an intervention in an area pushed crime into the area around it (displacement) or reduced it there too (a diffusion of benefits). Counts before and after the intervention are needed for the treated area `a`, a buffer `b` around it and a control area `c` that neither can reach (see `bufas()` for drawing them). With subscripts 0 before and 1 after, the measures of Bowers and Johnson (2003), as Guerette (2009, Appendix B, equations 1 to 4) states them:
+`wdqx()`: Asks whether an intervention in an area pushed crime into the area around it (displacement) or reduced it there too (a diffusion of benefits). Counts before and after the intervention are needed for the treated area `a`, a buffer `b` around it and a control area `c` that neither can reach (see `bufas()` for drawing them).
 
 ```{r wdqx}
 # burglaries: treated 100 -> 60, buffer 50 -> 40, control 200 -> 180
@@ -336,7 +336,7 @@ wdqx(a = c(207, 110), b = c(178, 157), c = c(308, 318))
 
 ## Prospective hot-spotting: where the next burglaries are likely
 
-`prohs()`: Asks which places are at most risk in the coming days, given where and when crimes happened recently. Burglary risk is raised near a recent burglary for a few weeks (the near-repeat pattern), so Bowers, Johnson and Pease (2004) score each cell of a grid by the recent incidents near it, each weighted down with its distance and its age:
+`prohs()`: Asks which places are at most risk in the coming days, given where and when crimes happened recently.
 
 ```{r prohs}
 set.seed(6)
@@ -376,7 +376,7 @@ plot(r)
 
 ## Accuracy of a hot-spot map
 
-`hsacc()`: Asks how well a map of predicted hot spots (from `kdsurf()`, `prohs()`, `rtmfit()` or any score per cell) caught the crimes that followed. The hot cells are those of highest predicted score whose areas together first reach the share `top` of the study area (or the cells marked `TRUE` when `pred` is logical). Then:
+`hsacc()`: Asks how well a map of predicted hot spots (from `kdsurf()`, `prohs()`, `rtmfit()` or any score per cell) caught the crimes that followed. The hot cells are those of highest predicted score whose areas together first reach the share `top` of the study area (or the cells marked `TRUE` when `pred` is logical).
 
 ```{r hsacc}
 set.seed(12)

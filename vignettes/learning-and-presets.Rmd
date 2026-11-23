@@ -33,7 +33,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Elastic net by coordinate descent, with cross-validation
 
-`enpath()`: Fits the lasso, ridge and elastic net path by cyclical coordinate descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and cross-validates it over folds the caller supplies. The objective, the standardisation of the columns and the scale of `lambda` are those of 'glmnet', so that with the same `lambda` and the same folds the two give the same coefficients, up to their convergence thresholds: the gaussian family minimises (1 / 2n) |y - a0 - x b|^2 + lambda pen(b), the binomial family the mean negative log-likelihood plus lambda pen(b), with pen(b) = sum((1 - alpha) / 2 (s b)^2 + alpha |s b|), `s` the population standard deviations of the columns. For the gaussian family the outcome is scaled to unit variance while fitting, as 'glmnet' does. The intercept is never penalised; a constant column keeps a zero coefficient.
+`enpath()`: Fits a regression that shrinks coefficients towards zero, and sets some exactly to zero, so that a model with many candidate predictors stays stable and keeps only those that help prediction. It fits the lasso, ridge and elastic net path by cyclical coordinate descent, for a numeric (gaussian) or a 0/1 (binomial) outcome, and cross-validates it over folds the caller supplies. The objective, the standardisation of the columns and the scale of `lambda` are those of 'glmnet', so that with the same `lambda` and the same folds the two give the same coefficients, up to their convergence thresholds: the gaussian family minimises
 
 ```{r enpath}
 set.seed(1)
@@ -46,7 +46,7 @@ f$beta[, f$lambda == f$lmin]
 
 ## Logistic regression
 
-`lgtreg()`: Maximum likelihood for a 0/1 outcome and a logit link, by Newton's method on the design with centred columns, the method `glm()` uses with `family = binomial()` when the columns are not collinear. Standard errors come from the inverse Fisher information.
+`lgtreg()`: How the chance of a 0/1 outcome (rearrest, say) moves with the predictors, on the log-odds scale.
 
 ```{r lgtreg}
 set.seed(1)
@@ -69,7 +69,7 @@ mean((f$oob - y)^2)
 
 ## Stacking: the super learner
 
-`suplrn()`: Combines the learners of the package (least squares or logistic regression, the elastic net of `enpath()`, the random forest of `rfor()`) into one predictor by stacking (van der Laan, Polley and Hubbard 2007). Each learner is fitted K times, on the rows outside each fold, and predicts the fold left out; the meta-weights are the non-negative least squares fit of `y` on these cross-fitted predictions, scaled to sum to 1 (the `method.NNLS` of 'SuperLearner'). With `disc = TRUE` the stack is the discrete super learner: the one learner of least cross-validated risk. The predictions are then the weighted sum of the learners fitted on all the rows. Everything, the folds included, is computed in the compiled core and is the same for the same `seed`; with one learner the stack is that learner, bit for bit.
+`suplrn()`: Combines the learners of the package (least squares or logistic regression, the elastic net of `enpath()`, the random forest of `rfor()`) into one predictor by stacking (van der Laan, Polley and Hubbard 2007): a prediction of the outcome from the predictors that, in large samples, predicts new rows about as well as the best weighted combination of its learners.
 
 ```{r suplrn}
 set.seed(1)

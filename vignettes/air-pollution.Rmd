@@ -33,7 +33,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and particles
 
-`pgsig()`, `briggs()`, `gplume()`, `gspuff()` and others: Six standard models of how a pollutant released into the air spreads downwind, for exposure estimates around a stack, a fire or an industrial site (for example when relating air quality to health or justice outcomes by neighbourhood):
+`pgsig()`, `briggs()`, `gplume()`, `gspuff()` and others: Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and particles
 
 ```{r pgsig}
 # plume widths 1 km downwind: neutral, then very stable, urban
@@ -345,7 +345,7 @@ try(co2int("Atlantis"))
 
 ## Where is this computation running?
 
-`dtctloc()`: Finds a location code for `co2int` without any network access, in this order:
+`dtctloc()`: Where is this computation running?
 
 ```{r dtctloc}
 dtctloc()

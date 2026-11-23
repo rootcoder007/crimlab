@@ -87,7 +87,7 @@ plot(r)
 
 ## Pesaran's CD test of cross-sectional dependence in a panel
 
-`pcdtst()`: Whether the residuals (or any variable) of a unit-by-period panel move together across units, the test Andreatta et al. (2023, p. 1376) run on the residuals of their waste-crime models before deciding a spatial model is not needed. For each pair of units the correlation `rho_ab` of their values over the `T_ab` periods they share, about the means over those periods; CD = sum sqrt(T_ab) rho_ab / `sqrt(m)` over the `m` pairs, which for a balanced panel of `N` units and `T` periods is sqrt(2 T / (N (N - 1))) sum rho_ab, standard normal under no dependence. Pairs that share fewer than two periods, or along which a unit does not vary, are left out. This is the statistic of `plm::pcdtest(test = "cd")`. For dependence between neighbours rather than across all pairs, use `gmoran()` on each period's residuals, as Andreatta et al. also do.
+`pcdtst()`: Whether the residuals (or any variable) of a unit-by-period panel move together across units, the test Andreatta et al. (2023, p. 1376) run on the residuals of their waste-crime models before deciding a spatial model is not needed. For each pair of units the correlation `rho_ab` of their values over the `T_ab` periods they share, about the means over those periods;
 
 ```{r pcdtst}
 set.seed(3)
@@ -157,7 +157,7 @@ plot(a)
 
 ## Wooldridge's test for serial correlation in a panel
 
-`wsctst()`: Whether the idiosyncratic errors of a linear panel model with unit effects are serially correlated, by the test Wooldridge (2002) derives and Drukker (2003) sets out and evaluates, the test Andreatta et al. (2023, p. 1373) run on the residuals of their static models before choosing a dynamic one. The first differences of `y` are regressed on those of `x`, without a constant, which differencing removes (Drukker 2003, sec. 2); without serial correlation the residuals `e_it` of consecutive differences correlate at -0.5, so `e_it` is regressed on e_i,t-1 with the variance clustered by unit, and the coefficient is tested against -0.5: `F = ((coef + 0.5) / se)^2` on 1 and `G - 1` degrees of freedom, `G` the units with a pair. A difference needs the period before, so a gap removes two differences and the pairs that use them. Drukker does not say whether the second regression has a constant; `cons = FALSE` (the default) leaves it out, since the residuals of the first have none to absorb.
+`wsctst()`: Whether the idiosyncratic errors of a linear panel model with unit effects are serially correlated, by the test Wooldridge (2002) derives and Drukker (2003) sets out and evaluates, the test Andreatta et al. (2023, p. 1373) run on the residuals of their static models before choosing a dynamic one.
 
 ```{r wsctst}
 set.seed(8)
@@ -171,7 +171,7 @@ wsctst(d$y, d["x"], d$prov, d$year)
 
 ## Common correlated effects for panels with unobserved common factors
 
-`ccepnl()`: The common correlated effects estimators of Pesaran (2006) for a panel whose errors hold unobserved common factors with unit-specific loadings, correlated with the regressors: the dependent variable and the regressors averaged across units in each period (with the weights `w`) are added to each unit's regression, with the observed common factors `d_t` (a constant, with `cons = TRUE`, and the columns of `fac`). With H = (D, ybar_w, Xbar_w) and M = I - H (H'H)^- H' (eq 15, a generalized inverse), the unit estimates are b_i = (X_i'M X_i)^-1 X_i'M y_i. The mean group estimator `CCEMG` is their mean (eq 53), with the nonparametric variance sum (b_i - b_MG)(b_i - b_MG)' / (N (N - 1)) (eq 58). The pooled estimator `CCEP` is (sum w_i X_i'M X_i)^-1 sum w_i X_i'M y_i, the pooling weights equal to the averaging weights as Theorem 3 requires, with the variance of eqs 67-69, sum w_i^2 Psi^-1 R Psi^-1, Psi = sum w_i X_i'M X_i / T and R = sum wt_i^2 (X_i'M X_i / T) (b_i - b_MG)(b_i - b_MG)' (X_i'M X_i / T) / (N - 1), `wt_i = w_i / sqrt(mean(w^2))`. Inference is normal.
+`ccepnl()`: The common correlated effects estimators of Pesaran (2006) for a panel whose errors hold unobserved common factors with unit-specific loadings, correlated with the regressors: the dependent variable and the regressors averaged across units in each period (with the weights `w`) are added to each unit's regression, with the observed common factors `d_t` (a constant, with `cons = TRUE`, and the columns of `fac`).
 
 ```{r ccepnl}
 # 30 provinces over 12 years, one unobserved factor in y and x
@@ -206,7 +206,7 @@ plot(r)
 
 ## Search theory for search and rescue planning
 
-`ltrlrng()`, `swpwdth()`, `srchpod()`, `pswppod()` and others: The quantities a search and rescue planner works with (Koopman's search theory, as used in the U.S. Coast Guard and IAMSAR planning methods):
+`ltrlrng()`, `swpwdth()`, `srchpod()`, `pswppod()` and others: Search theory for search and rescue planning
 
 ```{r ltrlrng}
 # inverse cube detection 0.5, 1 and 2 sweep widths off the track

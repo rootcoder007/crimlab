@@ -62,7 +62,7 @@ outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
 
 ## Tests of discrimination in searches: hit rates, thresholds, rank order
 
-`thrtst()`: Asks whether the police search people of one group on less evidence than people of another. Three tests read the same counts of stops, searches and successful searches ("hits", contraband found):
+`thrtst()`: Asks whether the police search people of one group on less evidence than people of another.
 
 ```{r thrtst}
 # stops, searches and hits of two groups in four areas
@@ -128,7 +128,7 @@ dyadrt(count = outer(pop, pop) / 1000, pop = pop)
 
 ## Which labelling reproduces a reported contrast?
 
-`relchk()`: A reported odds ratio, risk ratio or risk difference depends on which group is the reference, which outcome is the event and which margin of the table holds the groups. `relchk()` recomputes the contrast from the table under every such reading and says which ones reproduce the reported value: the labelling the report states, another one, or none.
+`relchk()`: A reported odds ratio, risk ratio or risk difference depends on which group is the reference, which outcome is the event and which margin of the table holds the groups. `relchk()` recomputes the contrast from the table under every such reading and says which ones reproduce the reported value: the labelling the report states, another one, or none. Use it to check a figure in a report, a paper or a briefing note against the table it came from. A value that no reading reproduces is a reason to ask the author, not proof of an error: the table may be a different one, or the figure adjusted.
 
 ```{r relchk}
 tab <- matrix(c(20, 10, 80, 90), 2,

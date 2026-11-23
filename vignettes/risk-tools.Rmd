@@ -96,7 +96,7 @@ lipaud(h, dist(x), lip = 0.2)
 
 ## A true base rate behind a noisily recorded one
 
-`nsbnd()`: A recorded outcome is often a proxy: a rearrest for a reoffence, a recorded crime for one committed. With false-positive noise `a`, the chance a case without the outcome is recorded with it, and false-negative noise `b`, the chance a case with it is not, a true base rate `p` is recorded as pobs = p (1 - b) + (1 - p) a. Given only the boxes the noise rates lie in, `nsbnd()` gives the interval of true rates consistent with each recorded rate, and says for each pair of groups whether the order of their true rates follows from the records whatever the noise.
+`nsbnd()`: A recorded outcome is often a proxy: a rearrest for a reoffence, a recorded crime for one committed. With false-positive noise `a`, the chance a case without the outcome is recorded with it, and false-negative noise `b`, the chance a case with it is not, a true base rate p is recorded as
 
 ```{r nsbnd}
 # rearrest rates of two groups; up to 10% false positives, 20% missed
@@ -109,7 +109,7 @@ nsbnd(0.4 * 0.8 + 0.6 * 0.1, a = c(0.1, 0.1), b = c(0.2, 0.2))$bnd
 
 ## The false positive rate the other rates imply
 
-`impfpr()`: Chouldechova's (2017) identity: in any confusion table, the false positive rate is `p / (1 - p) (1 - ppv) / ppv` `(1 - fnr)`, from the base rate `p`, the positive predictive value `ppv` and the false negative rate `fnr`. So two groups whose scores are equally calibrated (the same `ppv`) and miss equally (the same `fnr`) but whose base rates differ must have different false positive rates: no score, however it is built, can equalise all three. The identity is arithmetic, true of any tool on any data; it says which equalities cannot hold together, not which one should give way. See `proof("impfpr")`.
+`impfpr()`: Chouldechova's (2017) identity: in any confusion table, the false positive rate is
 
 ```{r impfpr}
 # the same ppv and fnr, different base rates: different fpr
@@ -118,7 +118,7 @@ impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)
 
 ## Which pairs a noisy ranking orders
 
-`rnkres()`: People (or areas, or courts) ranked by estimated scores are ordered correctly whatever the noise only when their estimates differ by more than their two interval half-widths together: below that, admissible errors can reverse them, above it none can. `rnkres()` says which pairs that holds for, and the share it fails for; the resolution of the ranking is twice the largest half-width. A league table whose intervals are wide orders few of its pairs (Goldstein and Spiegelhalter 1996). See `proof("rnkres")`.
+`rnkres()`: Which pairs a noisy ranking orders
 
 ```{r rnkres}
 rnkres(c(a = 0.2, b = 0.35, c = 0.8), hw = c(0.1, 0.1, 0.05))
@@ -174,7 +174,7 @@ fair(s, y, g)$met
 
 ## Sampling Shapley values of single predictions
 
-`xpshap()`: Shares out one person's prediction among the inputs: the Shapley value of input `j` is its contribution averaged over every order in which the inputs could be revealed, the inputs not yet revealed taking values from the rows of `x` (the reference data). Strumbelj and Kononenko (2014) estimate it by sampling: each sample draws an order of the inputs and a row `w` of `x`, and takes the prediction at the person's values on `j` and the inputs before it (`w`'s on the rest) less the prediction with `j` too taken from `w`. The value is the mean over `nsamp` samples, its standard error their standard deviation over `sqrt(nsamp)`. Over all the inputs the values add up, in expectation, to the person's prediction less the mean prediction over `x`.
+`xpshap()`: Shares out one person's prediction among the inputs: the Shapley value of input `j` is its contribution averaged over every order in which the inputs could be revealed, the inputs not yet revealed taking values from the rows of `x` (the reference data). Strumbelj and Kononenko (2014) estimate it by sampling: each sample draws an order of the inputs and a row `w` of `x`, and takes the prediction at the person's values on `j` and the inputs before it (`w`'s on the rest) less the prediction with `j` too taken from `w`. The value is the mean over `nsamp` samples, its standard error their standard deviation over `sqrt(nsamp)`. Over all the inputs the values add up, in expectation, to the person's prediction less the mean prediction over `x`. In symbols, for sample t with order pi_t and reference row w_t, let b_1 take the person's values on j and the inputs before it in pi_t and w_t's elsewhere, and b_2 the same with j from w_t; then
 
 ```{r xpshap}
 set.seed(5)
@@ -209,7 +209,7 @@ xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
 
 ## Partial dependence of a prediction function on one input
 
-`xppdp()`: The average prediction when one input is set to a value for every row and the others keep their values (Friedman 2001, sec. 8.2): at each value `g` of a grid, the mean of the predictions with column `v` set to `g` in every row. It is the effect of the input averaged over the data, as a risk tool's user would read it; where the input is correlated with the others it averages over combinations the data never hold, which `xpale()` avoids.
+`xppdp()`: The average prediction when one input is set to a value for every row and the others keep their values (Friedman 2001, sec. 8.2): at each value `g` of a grid, the mean of the predictions with column `v` set to `g` in every row.
 
 ```{r xppdp}
 set.seed(2)

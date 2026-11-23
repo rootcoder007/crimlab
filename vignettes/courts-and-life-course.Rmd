@@ -90,7 +90,7 @@ pscred(c(10, 30, 45), ratio = c(1, 1.5, 1.5), sentence = 60)
 
 ## The generalised ordered logit
 
-`gologt()`: An ordered outcome (a risk level, a charge's seriousness, a sentence band) regressed on covariates without forcing each covariate to act the same way at every cut of the scale. For an outcome with levels 1, ..., M, each threshold `j < M` has its own intercept and slopes, P(y > j) = F(a_j + x b_j) with `F` the logistic distribution function (Peterson and Harrell 1990; Williams 2006, the parameterisation of 'gologit2'); a covariate named in `par` keeps one slope for all the thresholds, as in the proportional-odds model, so that `par = x` is that model. O'Connell and Laniyonu (2025) fit Bayesian ordinal models whose effects vary by threshold to the low, medium and high risk scores of people in Canadian federal prisons, and find the disadvantage of Black and Indigenous men in the offender security level larger at the low-to-medium threshold than at the medium-to-high one; a proportional-odds model would give a single effect for both. `gologt()` fits the cumulative form by maximum likelihood, not their Bayesian model, so its estimates are not expected to match theirs.
+`gologt()`: An ordered outcome (a risk level, a charge's seriousness, a sentence band) regressed on covariates without forcing each covariate to act the same way at every cut of the scale. For an outcome with levels 1, ..., M, each threshold `j < M` has its own intercept and slopes, P(y > j) = F(a_j + x b_j) with `F` the logistic distribution function (Peterson and Harrell 1990; Williams 2006, the parameterisation of 'gologit2'); a covariate named in `par` keeps one slope for all the thresholds, as in the proportional-odds model, so that `par = x` is that model. O'Connell and Laniyonu (2025) fit Bayesian ordinal models whose effects vary by threshold to the low, medium and high risk scores of people in Canadian federal prisons, and find the disadvantage of Black and Indigenous men in the offender security level larger at the low-to-medium threshold than at the medium-to-high one; a proportional-odds model would give a single effect for both. `gologt()` fits these models by maximum likelihood (the cumulative one, or with `fam = "acat"` the adjacent-category one), not their Bayesian model, so its estimates are not expected to match theirs.
 
 ```{r gologt}
 set.seed(7)
@@ -110,7 +110,7 @@ try(gologt(d, "risk", "race", fam = "probit"))
 
 ## The slopes of a generalised ordered logit by threshold
 
-`gocoef()`: The coefficients of `gologt()` laid out as a table: one row per threshold of the outcome, one column per term, so that a covariate's slopes can be read across the cuts of the scale (a parallel covariate repeats its one slope), with their standard errors and, for the free covariates, the Wald test that the slopes are equal.
+`gocoef()`: The coefficients of `gologt()` laid out as a table: one row per threshold of the outcome, one column per term, so that a covariate's slopes can be read across the cuts of the scale (a parallel covariate repeats its one slope), with their standard errors and, for the free covariates, the Wald test that the slopes are equal. For a fit with `fam = "acat"` the rows are the pairs of neighbouring levels and the slopes the log odds ratios of each level against the one below.
 
 ```{r gocoef}
 set.seed(8)
@@ -145,7 +145,7 @@ try(jdgdsp(judge, d, grp = rep("a", n)))
 
 ## The adjacent-category logit model
 
-`acatlg()`: The adjacent-category logit compares each level of an ordered outcome with the level just below it:
+`acatlg()`: The adjacent-category logit model
 
 ```{r acatlg}
 set.seed(5)
@@ -229,7 +229,7 @@ plot(r)
 
 ## Cumulative risk of a first event by age
 
-`cumrsk()`: The share of a birth cohort that has had a first arrest, conviction or prison admission by each age, from first events by age and the population: the hazard at each age is the first events over those still without one, and the cumulative risk is one minus the product of the complements, with Greenwood's interval on the log scale of the survival (Bonczar 2003; Pettit and Western 2004). With death rates the first events count only among the cohort still alive, and no interval is given.
+`cumrsk()`: The share of a birth cohort that has had a first arrest, conviction or prison admission by each age, from first events by age and the population: the hazard at each age is the first events over those still without one, and the cumulative risk is one minus the product of the complements (Bonczar 2003; Pettit and Western 2004). With death rates the first events count only among the cohort still alive, and no interval is given.
 
 ```{r cumrsk}
 cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
@@ -344,7 +344,7 @@ try(crcar(d, id = "id", y = "n", time = "age", k = 0))
 
 ## Group-based trajectory model
 
-`gbtrj()`: Finds a few groups of people who follow a similar course over age or time, and the polynomial course of each: the group-based trajectory model (Nagin and Land 1993; Nagin 1999, 2005), a finite mixture in which person i belongs to group j with probability pi_j and, within the group, the outcomes at the periods t are independent with a mean that is a polynomial of degree `deg` in time,
+`gbtrj()`: Group-based trajectory model
 
 ```{r gbtrj}
 set.seed(7)

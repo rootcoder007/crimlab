@@ -133,7 +133,7 @@ plot(f)
 
 ## Instrumental variables for a count outcome with fixed effects
 
-`ppmlcf()`: Instruments an exposure in the count model of `ppmlfe()`, in one of two ways (`how`). The first stages regress each endogenous column on the excluded instruments and the controls with the fixed effects (as in `ivfe()`). Then:
+`ppmlcf()`: Instruments an exposure in the count model of `ppmlfe()`, in one of two ways (`how`). The first stages regress each endogenous column on the excluded instruments and the controls with the fixed effects (as in `ivfe()`).
 
 ```{r ppmlcf}
 # simulated counts; the shock u raises pollution and crime together
@@ -160,7 +160,7 @@ plot(f)
 
 ## Exponential-mean GMM for a count with an endogenous exposure
 
-`expgmm()`: Estimates E(y | x) = exp(x'b + log(expo)) with some regressors endogenous, by the generalised method of moments on the first-order moment conditions alone, as Mullahy (1997) and Windmeijer and Santos Silva (1997) set it out: sum_i z_i u_i(b) = 0 with `z` the excluded instruments and the exogenous regressors. The residual (`err`):
+`expgmm()`: Estimates E(y | x) = exp(x'b + log(expo)) with some regressors endogenous, by the generalised method of moments on the first-order moment conditions alone, as Mullahy (1997) and Windmeijer and Santos Silva (1997) set it out: sum_i z_i u_i(b) = 0 with `z` the excluded instruments and the exogenous regressors.
 
 ```{r expgmm}
 # simulated: an unmeasured shock v multiplies the mean and moves the
