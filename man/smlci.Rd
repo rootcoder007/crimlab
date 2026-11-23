@@ -30,10 +30,13 @@ the count or the rate) and the interval \code{lo}, \code{hi}, on the scale of
 \code{est}. \code{NA} where an input is missing.
 }
 \description{
-Confidence intervals that keep their level when the counts are small:
-for a proportion of \code{x} events in \code{n} trials, and for a count \code{x} of
-events, or the rate \code{x / expo} when an exposure (person-years, a
-population) is given. The usual interval, the estimate plus and minus
+Confidence intervals for small counts: for a proportion of \code{x} events
+in \code{n} trials, and for a count \code{x} of events, or the rate \code{x / expo}
+when an exposure (person-years, a population) is given. The exact
+intervals, \code{"cp"} and \code{"garwood"}, cover at least as often as the
+level says; the others are approximate, their coverage near the level
+but below it at some values of the proportion or the mean. The usual
+interval, the estimate plus and minus
 a multiple of its standard error, covers far less often than it claims
 when \code{x} is small or near \code{n} (Brown, Cai and DasGupta 2001); a few
 deaths in custody, the escapes of one year or the complaints against one
