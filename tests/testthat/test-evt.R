@@ -1433,3 +1433,110 @@ test_that("rskval: weighting recovers what dropping loses", {
                tolerance = 1e-10)
   expect_equal(r$auc$n1, sum(w[y1]), tolerance = 1e-10)
 })
+
+# ---- cmprk: the documented formulas, computed from their text -----------
+
+test_that("cmprk: the variance of the incidence, term by term", {
+  r <- cmprk(c2t, c2c, c2g, w = rep(c(1, 2), 12), level = 0.9)
+  for (g in c("a", "b")) {
+    i <- c2g == g
+    w <- rep(c(1, 2), 12)[i]
+    tm <- sort(unique(c2t[i]))
+    n <- vapply(tm, function(u) sum(w[c2t[i] >= u]), 0)
+    d <- vapply(tm, function(u) sum(w[c2t[i] == u & c2c[i] != 0]), 0)
+    dk <- vapply(tm, function(u) sum(w[c2t[i] == u & c2c[i] == 1]), 0)
+    S <- cumprod(1 - d / n)
+    Sm <- c(1, S[-length(S)])
+    f <- cumsum(Sm * dk / n)
+    v <- vapply(seq_along(tm), function(J) {
+      j <- seq_len(J)
+      sum((f[J] - f[j])^2 * ifelse(n[j] > d[j],
+                                    d[j] / (n[j] * (n[j] - d[j])), 0) +
+            Sm[j]^2 * dk[j] * (n[j] - dk[j]) / n[j]^3 -
+            2 * (f[J] - f[j]) * Sm[j] * dk[j] / n[j]^2)
+    }, 0)
+    a <- r$cif[r$cif$grp == g & r$cif$cause == "1", ]
+    expect_equal(a$nrisk, n)
+    expect_equal(a$cif, f, tolerance = 1e-13)
+    expect_equal(a$se, sqrt(v), tolerance = 1e-10)
+    ok <- f > 0 & f < 1
+    e <- qnorm(0.95) * sqrt(v[ok]) / (f[ok] * log(f[ok]))
+    expect_equal(a$lo[ok], f[ok]^exp(-e), tolerance = 1e-10)
+    expect_equal(a$hi[ok], f[ok]^exp(e), tolerance = 1e-10)
+  }
+})
+
+test_that("cmprk: Gray's score and covariance, term by term", {
+  # three groups, ties of every kind
+  tm <- c(1, 2, 2, 3, 3, 3, 4, 5, 5, 6, 6, 7, 2, 2, 3, 4, 4, 5, 6, 6, 7, 8,
+          1, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9)
+  cs <- c(1, 1, 2, 1, 1, 0, 2, 1, 2, 1, 0, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 1,
+          1, 2, 1, 0, 1, 1, 2, 2, 1, 1, 0, 1)
+  gp <- rep(c("a", "b", "c"), c(12, 10, 12))
+  r <- cmprk(tm, cs, gp)
+  ut <- sort(unique(tm))
+  G <- 3
+  M <- length(ut)
+  lev <- c("a", "b", "c")
+  nn <- dk <- oo <- Sm <- Sp <- Fm <- matrix(0, M, G)
+  for (g in 1:G) {
+    i <- gp == lev[g]
+    S <- 1
+    f <- 0
+    for (j in 1:M) {
+      nn[j, g] <- sum(tm[i] >= ut[j])
+      dk[j, g] <- sum(tm[i] == ut[j] & cs[i] == 1)
+      oo[j, g] <- sum(tm[i] == ut[j] & cs[i] == 2)
+      Sm[j, g] <- S
+      Fm[j, g] <- f
+      if (nn[j, g] > 0) {
+        f <- f + S * dk[j, g] / nn[j, g]
+        S <- S * (1 - (dk[j, g] + oo[j, g]) / nn[j, g])
+      }
+      Sp[j, g] <- S
+    }
+  }
+  h <- ifelse(nn > 0 & Sm > 0, nn / Sm, 0)
+  R <- h * (1 - Fm)
+  D <- rowSums(dk)
+  dF <- D / rowSums(h)
+  F0 <- cumsum(dF)
+  dG <- dF / (1 - c(0, F0[-M]))
+  z <- colSums(dk - R * D / rowSums(R))
+  V <- matrix(0, G, G)
+  for (l in 1:G) {
+    e <- vapply(1:G, function(g) h[, g] * ((g == l) - h[, l] / rowSums(h)),
+                numeric(M))
+    cc <- apply(e * dG, 2, function(v) {
+      vapply(seq_len(M), function(j) sum(v[seq_len(M) > j]), 0)
+    })
+    b <- ifelse(Sp[, l] > 0, 1 - (1 - F0) / Sp[, l], 0)
+    ml <- Sm[, l] * rowSums(h)
+    tau <- ifelse(D <= 1, 1, ifelse(ml > 1, pmax(ml - D, 0) / (ml - 1), 0))
+    v1 <- ifelse(h[, l] > 0, dF / h[, l], 0) * tau
+    dl <- dk[, l] + oo[, l]
+    v2 <- ifelse(nn[, l] > dl,
+                 (1 - F0)^2 * oo[, l] / (nn[, l] - dl)^2 *
+                   (nn[, l] - oo[, l]) / pmax(nn[, l] - 1, 1), 0)
+    for (g in 1:G) {
+      for (k in 1:G) {
+        V[g, k] <- V[g, k] +
+          sum((e[, g] + cc[, g] * b) * (e[, k] + cc[, k] * b) * v1 +
+                cc[, g] * cc[, k] * v2)
+      }
+    }
+  }
+  st <- sum(z[1:2] * solve(V[1:2, 1:2], z[1:2]))
+  expect_equal(r$test$stat[1L], st, tolerance = 1e-10)
+  expect_equal(r$test$p[1L], pchisq(st, 2, lower.tail = FALSE))
+  # the scores sum to 0 and the statistic does not depend on the group
+  # left out
+  expect_lt(abs(sum(z)), 1e-12)
+  expect_equal(sum(z[2:3] * solve(V[2:3, 2:3], z[2:3])), st)
+  re <- cmprk(tm, cs, c(a = "z", b = "y", c = "x")[gp])
+  expect_equal(re$test$stat, r$test$stat, tolerance = 1e-10)
+  skip_if_not_installed("cmprsk")
+  expect_equal(r$test$stat,
+               unname(cmprsk::cuminc(tm, cs, gp)$Tests[, "stat"]),
+               tolerance = 1e-10)
+})
