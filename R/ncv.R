@@ -266,6 +266,101 @@ ncvjn <- function(
 #' (`V4022` 1) are left out, as in BJS's reports (Thompson and Tapp
 #' 2023), unless `abroad = TRUE`.
 #'
+#' `est = "incident"` counts incidents, criminal acts however many
+#' victims they had, rather than victimisations: each victimisation is
+#' weighted by its incident weight \eqn{u_l}, the series-adjusted
+#' victimisation weight divided by the number of persons victimised in the
+#' incident as the respondent reported it; for a property crime, whose
+#' victim is the household, the incident weight is the series-adjusted
+#' victimisation weight itself (BJS 2017, chapter 5, "Series crimes" and
+#' "Multiple victims"; Tapp and Coen 2025, Methodology). The total is
+#' \eqn{\hat t = \sum_{l \in C, D} u_l}{t = sum(u)} (BJS 2017, chapter 6,
+#' "Total crime estimates"), with the variance of a total above. The
+#' incident weight is read from `SERIES_IWEIGHT` of the incident records
+#' of the concatenated file, ICPSR 38604 (BJS's series incident weight,
+#' kept by [ncvjn()] as `winc`); without that column a property crime
+#' takes the series-adjusted victimisation weight and a personal crime is
+#' refused. `nvic` still counts the victimisations of the estimate.
+#'
+#' `est = "prev"` is the prevalence: the percentage of persons (personal
+#' crimes) or households (property crimes) victimised at least once in the
+#' year, `prev`, and their number, `vict` (with its standard error
+#' `sev`). An interview reports the type when a victimisation of the type
+#' (a series counting like any other) is attached to it; person or
+#' household \eqn{k} of a collection year is a victim, \eqn{V_k = 1}, when
+#' one of its interviews of the year (one or two, `IDPER` or `IDHH` with
+#' the year of `YEARQ`) reports it, and the indicator is put on every
+#' interview of \eqn{k} that year (Berzofsky, Zimmer and Krebs 2024,
+#' sections 1.2.1 and 5.1). With \eqn{p_i} the prevalence weight of
+#' interview \eqn{i} and \eqn{k(i)} its person or household,
+#' \deqn{\hat T_D = \sum_{i \in D} p_i V_{k(i)}, \qquad P_D = 100
+#'   \frac{\sum_{i \in D} p_i V_{k(i)}}{\sum_{i \in D} p_i}}{T = sum_D p
+#'   V, P = 100 sum_D p V / sum_D p}
+#' (the weighted sum and the weighted mean of the victim indicator, the
+#' same reference, section 5.1). `prev` chooses the weight, built on all
+#' the interviews of positive weight of each collection year (not domain
+#' by domain) for the type of crime asked; with \eqn{w_i} the person or
+#' household weight (`WGTPERCY` or `WGTHHCY`) and \eqn{v_i} the
+#' victimisation weight `WGTVICCY` of a victimisation of the type in
+#' interview \eqn{i}:
+#'
+#' - `"ovam"` (the default), the one-victimization adjustment method that
+#'   BJS uses from *Criminal Victimization, 2023* on (Berg and Tapp 2024;
+#'   Berzofsky, Zimmer and Krebs 2024, sections 3.1, 4.1.1 and 5.2): an
+#'   interview of a non-victim starts at \eqn{p^0_i = w_i}; an interview
+#'   with a victimisation at \eqn{p^0_i = v_i / 2}; the other interview of a
+#'   victim interviewed twice and victimised in one interview only takes
+#'   \eqn{v / 2} of the interview with the victimisation. Then, \eqn{O}
+#'   the victims with exactly one victimisation in the year (series
+#'   counts included, Berg and Tapp 2024, "Series adjustment") and \eqn{N}
+#'   the non-victims, the victims' weights are multiplied by \eqn{f_1 =
+#'   \sum_{l \in O} v_l / \sum_{i \in O} p^0_i}{f1 = sum_O v / sum_O p0}
+#'   (the victimisation weights of their victimisations over their initial
+#'   weights) and the non-victims' by \eqn{f_2 = (\sum_i w_i - \sum_{i
+#'   \notin N} p^1_i) / \sum_{i \in N} p^1_i}{f2 = (sum w - sum_victims
+#'   p1) / sum_N p1}, so that the weights still sum to the population.
+#' - `"old"`, the method of BJS's reports through *Criminal Victimization,
+#'   2022*: \eqn{p_i = w_i} (Berzofsky, Zimmer and Krebs 2024, section
+#'   2.2.1; Berg and Tapp 2024).
+#' - `"oiam"`, the one-interview adjustment method the same report
+#'   evaluated and did not recommend (sections 3.2 and 5.3): with the
+#'   halves of the year (quarters 1-2 and 3-4 of `YEARQ`), \eqn{\hat p_2}
+#'   the weighted share, among those interviewed in both halves and not
+#'   victimised in the first, of those victimised in the second, and
+#'   \eqn{\hat p_8} the share, among those interviewed in both and not
+#'   victimised in the second, of those victimised in the first, the
+#'   victims' weights are multiplied by \eqn{(T_1 + \hat p_2 W_2 + \hat
+#'   p_8 W_8) / T_1}{(T1 + p2 W2 + p8 W8) / T1}, \eqn{T_1} the weights of
+#'   the victims and \eqn{W_2}, \eqn{W_8} those of the non-victims
+#'   interviewed in the first or the second half only; the victims'
+#'   interviews in time in sample 1 by the bounding factor \eqn{\bar r_{2-7}
+#'   / r_1}{mean(r_2..r_7) / r_1}, \eqn{r_t} the prevalence of the
+#'   interviews in time in sample \eqn{t} with these weights; and the
+#'   non-victims' as in `"ovam"`. It needs `tis`.
+#'
+#' The documents leave three cases open, read here as follows: the
+#' victimisations of one interview carry one `WGTVICCY` (twice the
+#' interview's weight times the bounding and time-in-sample factors of
+#' the type, section 1.2.2), so the first in the file is taken; a person
+#' or household with more than two interviews in a year is refused (the
+#' groups of the method are those of one or two); when no victim has
+#' exactly one victimisation, \eqn{f_1 = 1}, and the bounding factor is 1
+#' without interviews in time in sample 1 or without a victim among them,
+#' the mean being over the times 2 to 7 present. The standard errors treat
+#' the prevalence weights as fixed: the linearised values of the ratio
+#' are \eqn{z_i = p_i (V_{k(i)} - \hat P / 100) / \sum_{i \in D} p_i}{z_i =
+#' p_i (V - P / 100) / sum_D p} in the domain, 0 outside it, and of the
+#' number \eqn{p_i V_{k(i)}}{p_i V}, with the Taylor variance above (BJS
+#' computed its prevalence standard errors by Taylor linearisation, Berg
+#' and Tapp 2024, Methodology; Berzofsky, Zimmer and Krebs 2024, table 6).
+#' With `var = "brr"` the weights are built again in each half-sample from
+#' its person, household and victimisation weights, as BJS builds its
+#' replicate prevalence weights (Berg and Tapp 2024, Methodology). The
+#' interval of `ci = "log"` is the logit interval of [ncvpc()]; `ci =
+#' "wald"` is that of BJS's report (\eqn{P \pm q s}{P +/- q s}, Berg and
+#' Tapp 2024, Methodology); `rse` and the flag are those of [ncvpc()],
+#' `nvic` there the victims of the sample.
+#'
 #' The Taylor standard errors from the public file are the direct method
 #' Williams et al. (2015) evaluated and recommend; BJS's bulletins give
 #' standard errors from replicate weights or from generalised variance
@@ -295,8 +390,14 @@ ncvjn <- function(
 #'   estimated on its own.
 #' @param abroad `TRUE` keeps the victimisations outside the United
 #'   States.
-#' @param est `"rate"` (the default) or `"total"`, the number of
-#'   victimisations.
+#' @param est `"rate"` (the default), `"total"`, the number of
+#'   victimisations, `"prev"`, the prevalence, or `"incident"`, the number
+#'   of incidents.
+#' @param prev For `est = "prev"`, the method: `"ovam"` (the default),
+#'   `"old"` or `"oiam"`.
+#' @param tis For `prev = "oiam"`, the name of the column of `pop` holding
+#'   the time in sample of the interview, 1 to 7 (the documents name no
+#'   variable: take it from the codebook of the year's file).
 #' @param pool `NULL`, or the years to pool: a vector of years (one
 #'   estimate) or a list of them (one estimate each, named by the list's
 #'   names or else by their years, `"2009-2011"`).
@@ -313,9 +414,12 @@ ncvjn <- function(
 #' @inheritParams svymx
 #' @return A data frame with a row per year (or pool) and domain: `year`
 #'   (or `pool`, the label of the years), `group` (with `by`), `rate` per
-#'   1,000 (or `total`), `se`, `lo` and `hi`, `cv` (percent), `nvic` (the
-#'   victimisations in the estimate, with their series), `n` (the
-#'   interviews), `df` and `flag`; attribute `"unmatched"`, the
+#'   1,000 (or `total` or `incident`), `se`, `lo` and `hi`, `cv` (percent),
+#'   `nvic` (the victimisations in the estimate, with their series), `n`
+#'   (the interviews), `df` and `flag`; for `est = "prev"`, `prev`
+#'   (percent), `se`, `lo`, `hi`, `cv`, `rse`, `vict` and `sev` (the number
+#'   of victims and its standard error), `nvic` (the victims of the
+#'   sample), `n`, `df` and `flag`. Attribute `"unmatched"`, the
 #'   victimisations of the type with no interview of positive weight to
 #'   carry them (left out).
 #' @references
@@ -335,6 +439,17 @@ ncvjn <- function(
 #'
 #'   Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed.
 #'   Springer. \doi{10.1007/978-0-387-35099-8}
+#'
+#'   Berg, E. and Tapp, S. N. (2024). *A New Measure of Prevalence for the
+#'   National Crime Victimization Survey*. NCJ 307554. Bureau of Justice
+#'   Statistics, Washington, DC.
+#'
+#'   Berzofsky, M., Zimmer, S. and Krebs, C. (2024). *National Crime
+#'   Victimization Survey: Prevalence Estimation Methods*. NCJ 308745. RTI
+#'   International, for the Bureau of Justice Statistics, Washington, DC.
+#'
+#'   Bureau of Justice Statistics (2017). *National Crime Victimization
+#'   Survey, 2016: Technical Documentation*. NCJ 251442. Washington, DC.
 #'
 #'   Lauritsen, J. L., Owens, J. G., Planty, M., Rand, M. R. and Truman,
 #'   J. L. (2012). *Methods for Counting High-Frequency Repeat
@@ -371,6 +486,9 @@ ncvjn <- function(
 #' ncvrt(inc, pop, "violent", by = "V3018", year = 2010)
 #' # the two years pooled, the number of victimisations by replication
 #' ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
+#' # the percentage of persons victimised, and the method before 2023
+#' ncvrt(inc, pop, "violent", est = "prev", year = 2010)
+#' ncvrt(inc, pop, "violent", est = "prev", year = 2010, prev = "old")
 #' try(ncvrt(inc, pop, "burglary"))
 #' @export
 ncvrt <- function(
@@ -382,20 +500,24 @@ ncvrt <- function(
   abroad = FALSE,
   cap = 10,
   level = 0.95,
-  est = c("rate", "total"),
+  est = c("rate", "total", "prev", "incident"),
   pool = NULL,
   var = c("tsl", "brr"),
   fay = 0,
   cvmax = 30,
   ci = c("log", "wald"),
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  prev = c("ovam", "old", "oiam"),
+  tis = NULL
 ) {
   fn <- "ncvrt"
   o <- .ncvopt(fn, level, fay, cvmax, ygrp)
   o$kind <- .ckmarg("est", fn)
   o$var <- .ckmarg("var", fn)
   o$ci <- .ckmarg("ci", fn)
-  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn)
+  o$prev <- .ckmarg("prev", fn)
+  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn,
+               opt = .ncvpo(o$kind, o$prev, tis, fn))
   us <- .ncvset(d, year, pool, fn)
   r <- do.call(rbind, lapply(us, function(u) .ncvone(d, u, o, fn)))
   row.names(r) <- NULL
@@ -461,6 +583,11 @@ ncvrt <- function(
 #' domain without a victimisation of the type has no percentage: its row
 #' holds `NaN` and is flagged.
 #'
+#' `est = "incident"` gives the percentage of incidents instead, each
+#' victimisation weighted by its incident weight (`SERIES_IWEIGHT`, see
+#' [ncvrt()]): the percentages of incidents by the characteristics of the
+#' offenders, say, of BJS's bulletins (Tapp and Coen 2025, table 11).
+#'
 #' Errors: those of [ncvrt()]; `chr` not one piece of text or not a column
 #' of `inc`; `val` not numbers.
 #'
@@ -468,6 +595,8 @@ ncvrt <- function(
 #'   characteristic (`"V4399"`, reported to the police, say).
 #' @param val The codes of `chr` that have the characteristic: numbers (a
 #'   labelled value `"(1) Yes"` is read as its code).
+#' @param est `"vic"` (the default), percentages of victimisations, or
+#'   `"incident"`, percentages of incidents.
 #' @inheritParams ncvrt
 #' @return A data frame with a row per year (or pool) and domain: `year`
 #'   (or `pool`), `group` (with `by`), `pc` (percent), `se`, `lo`, `hi`,
@@ -526,15 +655,18 @@ ncvpc <- function(
   var = c("tsl", "brr"),
   fay = 0,
   cvmax = 30,
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  est = c("vic", "incident")
 ) {
   fn <- "ncvpc"
   o <- .ncvopt(fn, level, fay, cvmax, ygrp)
   o$kind <- "pc"
   o$var <- .ckmarg("var", fn)
+  est <- .ckmarg("est", fn)
   .pnltxt(chr, "chr", fn)
   val <- .cknum(val, "val", fn, scalar = FALSE)
-  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val)
+  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val,
+               list(ie = est == "incident"))
   us <- .ncvset(d, year, pool, fn)
   r <- do.call(rbind, lapply(us, function(u) .ncvone(d, u, o, fn)))
   row.names(r) <- NULL
@@ -543,10 +675,10 @@ ncvpc <- function(
 
 #' Test of the difference between two NCVS estimates
 #'
-#' Whether two victimisation rates or totals of the National Crime
-#' Victimization Survey differ: two years, two poolings of years, or two
-#' groups of victims in the same years, with the covariance of the two
-#' estimates taken from the design.
+#' Whether two victimisation rates, totals, prevalences or numbers of
+#' incidents of the National Crime Victimization Survey differ: two
+#' years, two poolings of years, or two groups of victims in the same
+#' years, with the covariance of the two estimates taken from the design.
 #'
 #' The hypothesis is \eqn{H_0: \theta_a = \theta_b}{H0: theta_a =
 #' theta_b} against \eqn{\theta_a \neq \theta_b}{theta_a != theta_b},
@@ -578,6 +710,12 @@ ncvpc <- function(
 #' with `grp[2]` in `b`, which may be the same years (two groups of one
 #' year, as in the guide to generalised variance functions, section 3.1).
 #'
+#' `est = "prev"` compares two prevalences (percent), the domains of one
+#' linearisation with the prevalence weights of `prev` built year by year
+#' (see [ncvrt()]), as BJS's bulletins test the prevalence of one year
+#' against another ("significantly different from", Tapp and Coen 2025,
+#' figure 3); `est = "incident"` two numbers of incidents.
+#'
 #' Errors: those of [ncvrt()]; `a` or `b` not whole numbers; `grp` without
 #' `by`, or not one or two labels; `a` and `b` sharing a year for the same
 #' group (an estimate compared with itself); an estimate without an
@@ -590,7 +728,8 @@ ncvpc <- function(
 #' @inheritParams ncvrt
 #' @return A data frame with a row per comparison: `a` and `b` (the labels
 #'   of the years), `ga` and `gb` (the groups, with `by`), `ea` and `eb`
-#'   (the rates per 1,000 or totals), `sea` and `seb` (their standard
+#'   (the rates per 1,000, totals, prevalences in percent or numbers of
+#'   incidents), `sea` and `seb` (their standard
 #'   errors), `diff` (\eqn{\hat\theta_a - \hat\theta_b}{theta_a -
 #'   theta_b}), `se` (its standard error), `z` and `p`.
 #' @references
@@ -628,6 +767,7 @@ ncvpc <- function(
 #' # 2004 and 2005 share their first-stage units; 2011 is independent
 #' ncvdf(inc, pop, 2004, 2005)
 #' ncvdf(inc, pop, c(2004, 2005), 2011, est = "total")
+#' ncvdf(inc, pop, 2004, 2011, est = "prev")
 #' ncvdf(inc, pop, 2011, 2011, by = "V3018",
 #'       grp = c("(1) Male", "(2) Female"))
 #' @export
@@ -639,13 +779,16 @@ ncvdf <- function(
   type = "violent",
   by = NULL,
   grp = NULL,
-  est = c("rate", "total"),
+  est = c("rate", "total", "prev", "incident"),
   abroad = FALSE,
   cap = 10,
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  prev = c("ovam", "old", "oiam"),
+  tis = NULL
 ) {
   fn <- "ncvdf"
   kind <- .ckmarg("est", fn)
+  prev <- .ckmarg("prev", fn)
   ygrp <- .ncvyg(ygrp, fn)
   a <- sort(unique(.cknum(a, "a", fn, scalar = FALSE, whole = TRUE)))
   b <- sort(unique(.cknum(b, "b", fn, scalar = FALSE, whole = TRUE)))
@@ -654,7 +797,8 @@ ncvdf <- function(
                           length(grp) > 2L || anyNA(grp))) {
     .ckstop(fn, "`grp` must be one or two groups")
   }
-  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn)
+  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn,
+               opt = .ncvpo(kind, prev, tis, fn))
   ys <- sort(union(a, b))
   s <- d$yr %in% ys
   if (!any(s)) {
@@ -666,7 +810,11 @@ ncvdf <- function(
   if (length(intersect(a, b)) && any(same)) {
     .ckstop(fn, "`a` and `b` share years of the same group")
   }
-  r <- lapply(prs, function(p) .ncvdf1(d, s, st, a, b, p, kind, fn))
+  w <- if (kind == "prev") .ncvpwy(d, which(s), prev, 1) else d[["w"]][s]
+  y <- if (kind == "prev") as.numeric(d[["pv"]][s]) else d[["vw"]][s] / w
+  r <- lapply(prs, function(p) {
+    .ncvdf1(d, s, st, a, b, p, kind, y, w, fn)
+  })
   r <- do.call(rbind, r)
   row.names(r) <- NULL
   r
@@ -735,19 +883,55 @@ ncvdf <- function(
 #' one year, two pooled estimates, two years that are not consecutive and
 #' two types of crime (Couzens et al., section 3.1.1).
 #'
-#' The parameters (and the correlations) are published by year: the
-#' direct-variance guide prints those of 1993 to 2012 (Shook-Sa, Couzens
-#' and Berzofsky 2015, appendix B.4), and later ones come with the
-#' documentation of each year's public file. None is bundled: give the
-#' ones of the estimate.
+#' The parameters and the correlations are published by year, and those
+#' of 1993 to 2014 are bundled: with `year` (and `set`), `a`, `b` and `c`
+#' not given are those of the year and parameter set, and with `crime`,
+#' `rhoy` and `rho` not given are the 2-year correlations of the type of
+#' crime: for a pooled estimate that of its two most recent years; for
+#' the test of two single years, that of the two years, 0 for one year
+#' (two domains) and for years three or more apart, and for two years two
+#' apart 0 unless the table has the pair (the guide sets it to 0, the
+#' 2016 documentation prints those of 2012-2014 and 2013-2015); for two
+#' pooled estimates 0 (the guide's example 4). A correlation that is
+#' needed and not bundled is refused, as is a year without bundled
+#' parameters: those of the years from 2015 on are printed in the
+#' codebook of each year's file (ICPSR, National Archive of Criminal
+#' Justice Data) and must be given. Given values always win.
 #'
-#' Errors: `b` or `c` not given; `x` not numbers of 0 or more, a
+#' `table = TRUE` returns the bundled tables: `par`, a row per year and
+#' set, `year`, `set` (`"person"`, `"pdom"`, `"property"` and `"propdom"`,
+#' the overall and domain parameters of personal and of property crimes,
+#' sets 1 to 4 of the sources), `a`, `b` and `c`; and `rho`, a row per type
+#' of crime (`crime`) and a column per pair of years (`"2011-2012"`). The
+#' parameters 1993-2014 are those of appendix B of Couzens et al.
+#' (identical, for 1993 to 2012, to appendix B.4 of Shook-Sa, Couzens and
+#' Berzofsky 2015); the correlations of consecutive years 1993-2014 those
+#' of its appendix C, tables C-1 to C-4; those of 2014-2015, 2012-2014 and
+#' 2013-2015 those of appendix G of the 2016 technical documentation (BJS
+#' 2017, NCJ 251442, whose 2013-2014 column matches table C-2 and C-4).
+#' The rows of `rho`, in the order of the tables: `personal`, `violent`,
+#' `vcomp` and `vatt` (completed and attempted violence), `rsa`, `rape`,
+#' `rapec`, `rapea`, `sexasl`, `robbery`, `robc`, `robci`, `robcn`,
+#' `roba`, `robai`, `roban` (completed or attempted, with or without
+#' injury), `assault`, `aggasl`, `aggci`, `agga`, `smpasl`, `smpci`,
+#' `smpa`, `ptheft` (purse snatching or pocket picking), `ptc`, `pta`;
+#' `property`, `burglary`, `burc`, `burf`, `buru`, `bura` (completed,
+#' forcible entry, unlawful entry, attempted), `mvt`, `mvtc`, `mvta`,
+#' `theft`, `thc`, `th50`, `th249`, `th250`, `thna` (completed thefts by
+#' value), `tha`. They are works of the United States government,
+#' transcribed by the script `dev/ncvgvf.R` of the source repository and
+#' stored in the package's `presets` folder (`gvf.tsv`, `gvfrho.tsv`).
+#'
+#' Errors: `b` or `c` not given without `year`; `x` not numbers of 0 or
+#' more, a
 #' percentage above 100 or a rate above `np`; `n` missing for a
 #' percentage or a rate, or not positive; `a`, `b` or `c` not one value
 #' (or one vector of years) per estimate, or the vectors of an estimate
 #' of different lengths; `rhoy` or `rho` outside -1 to 1; `level` not
 #' strictly between 0 and 1; `test = TRUE` without exactly two
-#' estimates.
+#' estimates; `year` not whole numbers (or a list of them) one per
+#' estimate, `set` missing or not one of its four names, `crime` not a
+#' row of the table, a year or a correlation not bundled.
 #'
 #' @param x The estimates: totals, percentages (0 to 100) or rates per
 #'   `np`.
@@ -765,7 +949,16 @@ ncvdf <- function(
 #' @param rho The correlation \eqn{\hat\rho}{rho} of the test.
 #' @param level The confidence level of the interval.
 #' @param ci `"log"` (the default) or `"wald"`.
-#' @return With `test = FALSE`, a data frame with a row per estimate:
+#' @param year `NULL`, or the collection year of each estimate (one for
+#'   all), a list of the years of each pooled estimate: the year of the
+#'   bundled parameters and correlations.
+#' @param set With `year`, the parameter set of each estimate (or one for
+#'   all): `"person"`, `"pdom"`, `"property"` or `"propdom"`.
+#' @param crime With `year`, the type of crime of the correlations: a row
+#'   of the `rho` table (`"violent"`, `"burglary"`).
+#' @param table `TRUE` to return the bundled tables.
+#' @return With `table = TRUE`, a list of two data frames, `par` and `rho`.
+#'   With `test = FALSE`, a data frame with a row per estimate:
 #'   `est`, `a`, `b` and `c` (the parameters used, pooled for a pooled
 #'   estimate), `se`, `lo`, `hi` and `cv`. With `test = TRUE`, one row:
 #'   `ea`, `sea`, `eb`, `seb`, `diff` (the first less the second), `se`
@@ -774,12 +967,17 @@ ncvdf <- function(
 #'   Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. *Users' Guide
 #'   to the National Crime Victimization Survey (NCVS) Generalized
 #'   Variance Functions*. RTI International, for the Bureau of Justice
-#'   Statistics, Washington, DC.
+#'   Statistics, Washington, DC. Appendices B (GVF parameters, 1993-2014)
+#'   and C (2-year correlations, 1993-2014, tables C-1 to C-4).
 #'
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
 #'   Estimation*. NCJ 249474. Bureau of Justice Statistics, Washington,
-#'   DC.
+#'   DC. Appendix B.4.
+#'
+#'   Bureau of Justice Statistics (2017). *National Crime Victimization
+#'   Survey, 2016: Technical Documentation*. NCJ 251442. Washington, DC.
+#'   Appendices F and G.
 #'
 #'   Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,
 #'   M., Smiley-McDonald, H. and Krebs, C. (2015). *Evaluation of Direct
@@ -803,6 +1001,13 @@ ncvdf <- function(
 #'        rhoy = 0.14)
 #' # the rate of simple assault in 2012 per 1,000 persons
 #' ncvgvf(18.2, 261996322, b = 6439, c = 3.704, est = "rate")
+#' # the same from the bundled tables
+#' ncvgvf(6842593, year = 2012, set = "person")
+#' ncvgvf(c(5812523, 6842593), year = 2011:2012, set = "person",
+#'        crime = "violent", test = TRUE)
+#' ncvgvf(10554559, year = list(2010:2012), set = "property",
+#'        crime = "burglary")
+#' head(ncvgvf(table = TRUE)$par)
 #' @export
 ncvgvf <- function(
   x,
@@ -816,11 +1021,25 @@ ncvgvf <- function(
   test = FALSE,
   rho = 0,
   level = 0.95,
-  ci = c("log", "wald")
+  ci = c("log", "wald"),
+  year = NULL,
+  set = NULL,
+  crime = NULL,
+  table = FALSE
 ) {
   fn <- "ncvgvf"
-  # c() in this frame needs the argument c given: checked first
-  if (missing(b) || missing(c)) .ckstop(fn, "`b` and `c` must be given")
+  # c() in this frame needs the argument c bound: a missing one is NULL
+  if (missing(a)) a <- NULL
+  if (missing(b)) b <- NULL
+  if (missing(c)) c <- NULL
+  if (missing(rhoy)) rhoy <- NULL
+  if (missing(rho)) rho <- NULL
+  if (.ckflag(table, "table", fn)) {
+    return(.ncvgtab())
+  }
+  if (is.null(year) && (is.null(b) || is.null(c))) {
+    .ckstop(fn, "`b` and `c` must be given")
+  }
   kind <- .ckmarg("est", fn)
   ci <- .ckmarg("ci", fn)
   test <- .ckflag(test, "test", fn)
@@ -828,6 +1047,18 @@ ncvgvf <- function(
   k <- length(x)
   np <- .cknum(np, "np", fn, positive = TRUE)
   if (kind != "total") n <- .ncvgn(x, n, kind, np, fn)
+  if (!is.null(year)) {
+    p <- .ncvglk(year, set, crime, k, test && k == 2L,
+                 list(a = a, b = b, c = c), rhoy, rho, fn)
+    a <- p[["a"]]
+    b <- p[["b"]]
+    c <- p[["c"]]
+    rhoy <- p[["rhoy"]]
+    rho <- p[["rho"]]
+  }
+  if (is.null(a)) a <- 0
+  if (is.null(rhoy)) rhoy <- 0
+  if (is.null(rho)) rho <- 0
   rhoy <- .ncvrep(.cknum(rhoy, "rhoy", fn, scalar = FALSE, min = -1,
                          max = 1), k, "rhoy", fn)
   rho <- .cknum(rho, "rho", fn, min = -1, max = 1)
@@ -1070,12 +1301,13 @@ ncvplt <- function(
 
 # The interviews of positive weight of pop with what the estimates need:
 # weight w, collection year yr, pseudo-stratum st and half-sample ps as
-# text, group g (NULL without by), the series-adjusted weights vw and
-# counts nv of their victimisations of the type and, with chr, the
-# weights va of those with the characteristic; out, the victimisations of
-# the type with no interview to carry them.
+# text, group g (NULL without by), the series-adjusted weights vw (the
+# incident weights with opt$ie) and counts nv of their victimisations of
+# the type and, with chr, the weights va of those with the characteristic;
+# out, the victimisations of the type with no interview to carry them.
+# With opt$pv, what the prevalence weights need (.ncvpvd()).
 .ncvdat <- function(inc, pop, type, by, abroad, cap, fn, chr = NULL,
-                    val = NULL) {
+                    val = NULL, opt = list()) {
   cap <- .cknum(cap, "cap", fn, min = 6, whole = TRUE)
   abroad <- .ckflag(abroad, "abroad", fn)
   tc <- .ncvtype(type, fn)
@@ -1084,7 +1316,8 @@ ncvplt <- function(
   pers <- tc[["personal"]]
   ks <- if (pers) c("IDPER", "YEARQ") else c("IDHH", "YEARQ")
   wn <- if (pers) "WGTPERCY" else "WGTHHCY"
-  pop <- .ncvtab(pop, "pop", c(ks, wn, "V2117", "V2118", by), fn)
+  pop <- .ncvtab(pop, "pop", c(ks, wn, "V2117", "V2118", by, opt$tis), fn)
+  if (isTRUE(opt$ie)) inc[["wser"]] <- .ncviw(inc, pers, fn)
   keep <- .pnlcod(inc[["V4529"]]) %in% tc[["codes"]]
   if (!abroad) {
     cod <- .pnlcod(inc[["V4022"]])
@@ -1107,7 +1340,205 @@ ncvplt <- function(
     hit <- keep & .pnlcod(inc[[chr]]) %in% val
     d[["va"]] <- .ncvsum(inc[hit, , drop = FALSE], pp, ks)[["w"]]
   }
+  if (isTRUE(opt$pv)) {
+    d <- .ncvpvd(d, inc[keep, , drop = FALSE], pp, ks, opt$tis, pers, fn)
+  }
   d
+}
+
+# The options of .ncvdat() for an estimate of kind est: the incident
+# weights, or the prevalence (method prev, time in sample tis).
+.ncvpo <- function(est, prev, tis, fn) {
+  if (est != "prev") {
+    return(list(ie = est == "incident"))
+  }
+  if (prev == "oiam") {
+    if (is.null(tis)) {
+      .ckstop(fn, "`tis` must name the time-in-sample column of `pop` %s",
+              "for prev = \"oiam\"")
+    }
+    .pnltxt(tis, "tis", fn)
+  }
+  list(pv = TRUE, tis = if (prev == "oiam") tis)
+}
+
+# The incident weights of inc: SERIES_IWEIGHT (winc), or for a property
+# crime the series-adjusted victimisation weight (BJS 2017, chapter 5).
+.ncviw <- function(inc, pers, fn) {
+  if (!is.null(inc[["winc"]])) {
+    return(inc[["winc"]])
+  }
+  if (pers) {
+    .ckstop(fn, "`inc` has no column SERIES_IWEIGHT, the incident weight %s",
+            "of a personal crime (ICPSR 38604)")
+  }
+  inc[["wser"]]
+}
+
+# What the prevalence weights need, added to d: per interview the
+# WGTVICCY wv of its first victimisation of the type (0 without), the key
+# pk of its person (or household) and year, h2 its being in quarter 3 or
+# 4, tis its time in sample, and pv the person's being a victim in the
+# year; a person with more than two interviews in a year is refused.
+.ncvpvd <- function(d, ik, pp, ks, tis, pers, fn) {
+  pk <- .ncvkey(pp, ks)
+  wv <- ik[["wvic"]][match(pk, .ncvkey(ik, ks))]
+  d[["wv"]] <- ifelse(is.na(wv), 0, wv)
+  yq <- .pnlcod(pp[["YEARQ"]])
+  d[["h2"]] <- round(10 * (yq - floor(yq))) >= 3
+  d[["pk"]] <- .clkey(as.character(.pnlv(pp[[ks[[1L]]]])), d[["yr"]])
+  d[["tis"]] <- if (!is.null(tis)) .pnlcod(pp[[tis]])
+  u <- match(d[["pk"]], unique(d[["pk"]]))
+  m <- tabulate(u)
+  if (any(m > 2L)) {
+    j <- which(u == which(m > 2L)[[1L]])[[1L]]
+    .ckstop(fn, "%s %s has %d interviews in %s: prevalence counts one or two",
+            if (pers) "person" else "household",
+            as.character(.pnlv(pp[[ks[[1L]]]]))[[j]], max(m[u[[j]]]),
+            format(d[["yr"]][[j]]))
+  }
+  d[["pv"]] <- .ncvper(d[["nv"]] > 0, u) > 0
+  d
+}
+
+# The sums of x over the persons u of the interviews, per interview.
+.ncvper <- function(x, u) {
+  as.vector(rowsum(as.numeric(x), u, reorder = TRUE))[u]
+}
+
+# a / b, or z when b is not positive.
+.ncvrat <- function(a, b, z) {
+  if (b > 0) a / b else z
+}
+
+# The prevalence weights of the interviews s (Berzofsky, Zimmer and Krebs
+# 2024, sections 3.1, 3.2, 5.2 and 5.3) by method m, each collection year
+# on its own, the person and victimisation weights times f (the factors
+# of a half-sample, or 1).
+.ncvpwy <- function(d, s, m, f) {
+  out <- numeric(length(s))
+  f <- rep_len(f, length(s))
+  for (t in unique(d[["yr"]][s])) {
+    j <- which(d[["yr"]][s] == t)
+    q <- s[j]
+    out[j] <- .ncvpw1(d[["w"]][q] * f[j], d[["wv"]][q] * f[j], d[["nv"]][q],
+                      d[["pk"]][q], d[["h2"]][q], d[["tis"]][q], m)
+  }
+  out
+}
+
+# The prevalence weights of the interviews of one year: weights w,
+# victimisation weights wv, victimisations nv, persons pk, second half
+# h2, time in sample tis.
+.ncvpw1 <- function(w, wv, nv, pk, h2, tis, m) {
+  if (m == "old") {
+    return(w)
+  }
+  u <- match(pk, unique(pk))
+  iv <- nv > 0
+  vic <- .ncvper(iv, u) > 0
+  if (m == "ovam") {
+    p0 <- ifelse(vic, ifelse(iv, wv, .ncvper(wv * iv, u)) / 2, w)
+    one <- vic & .ncvper(nv, u) == 1
+    p1 <- p0 * ifelse(vic, .ncvrat(sum(wv[one & iv]), sum(p0[one]), 1), 1)
+  } else {
+    p1 <- .ncvoia(w, iv, vic, u, h2, tis)
+  }
+  ifelse(vic, p1, p1 * .ncvrat(sum(w) - sum(p1[vic]), sum(p1[!vic]), 1))
+}
+
+# The one-interview adjustment and the bounding factor of the OIAM
+# (Berzofsky, Zimmer and Krebs 2024, sections 3.2.1, 3.2.2 and 5.3).
+.ncvoia <- function(w, iv, vic, u, h2, tis) {
+  a1 <- .ncvper(!h2, u) > 0
+  a2 <- .ncvper(h2, u) > 0
+  v1 <- .ncvper(iv & !h2, u) > 0
+  v2 <- .ncvper(iv & h2, u) > 0
+  b2 <- a1 & a2
+  p2 <- .ncvrat(sum(w[b2 & !v1 & v2]), sum(w[b2 & !v1]), 0)
+  p8 <- .ncvrat(sum(w[b2 & v1 & !v2]), sum(w[b2 & !v2]), 0)
+  t1 <- sum(w[vic])
+  tu <- t1 + p2 * sum(w[a1 & !a2 & !vic]) + p8 * sum(w[a2 & !a1 & !vic])
+  p0 <- w * ifelse(vic, .ncvrat(tu, t1, 1), 1)
+  r <- vapply(1:7, function(t) {
+    k <- tis %in% t
+    .ncvrat(sum(p0[k & vic]), sum(p0[k]), NA_real_)
+  }, 0)
+  r2 <- r[-1L][!is.na(r[-1L])]
+  bf <- if (length(r2) && !is.na(r[[1L]]) && r[[1L]] > 0) {
+    sum(r2) / length(r2) / r[[1L]]
+  } else {
+    1
+  }
+  p0 * ifelse(vic & tis %in% 1, bf, 1)
+}
+
+# A prevalence of the interviews s (est = "prev" of ncvrt()): the
+# weighted mean and total of the victim indicator with the prevalence
+# weights, by svymx() or with the weights built again in each half-sample.
+.ncvpv1 <- function(d, s, st, u, o, fn) {
+  s <- which(s)
+  pw <- .ncvpwy(d, s, o[["prev"]], 1)
+  y <- as.numeric(d[["pv"]][s])
+  g <- if (!is.null(d[["g"]])) d[["g"]][s]
+  ps <- d[["ps"]][s]
+  e <- .clas(fn, svymx(y, pw, st, ps, stat = "mean", by = g,
+                       level = o[["level"]]))[["est"]]
+  tt <- .clas(fn, svymx(y, pw, st, ps, stat = "total", by = g,
+                        level = o[["level"]]))[["est"]]
+  dom <- e[["dom"]]
+  se <- e[["se"]]
+  sv <- tt[["se"]]
+  if (o[["var"]] == "brr") {
+    b <- .ncvpvb(d, s, st, ps, o, y, g, dom, e[["est"]], tt[["est"]], fn)
+    se <- b[[1L]]
+    sv <- b[[2L]]
+  }
+  out <- .ncvhd(u, dom, !is.null(g))
+  out[["prev"]] <- 100 * e[["est"]]
+  out[["se"]] <- 100 * se
+  q <- stats::qt(0.5 + o[["level"]] / 2, e[["df"]])
+  iv <- if (o[["ci"]] == "wald") {
+    .ncvci(out[["prev"]], out[["se"]], q, "wald")
+  } else {
+    .ncvlgt(out[["prev"]], out[["se"]], q)
+  }
+  out[["lo"]] <- iv[["lo"]]
+  out[["hi"]] <- iv[["hi"]]
+  out[["cv"]] <- .ncvcv(out[["prev"]], out[["se"]])
+  out[["rse"]] <- .ncvrse(out[["prev"]], out[["se"]])
+  out[["vict"]] <- tt[["est"]]
+  out[["sev"]] <- sv
+  pk <- d[["pk"]][s]
+  out[["nvic"]] <- unname(vapply(dom, function(k) {
+    i <- y > 0 & (if (is.null(g)) TRUE else g == k)
+    as.numeric(length(unique(pk[i])))
+  }, 0))
+  out[["n"]] <- e[["n"]]
+  out[["df"]] <- e[["df"]]
+  out[["flag"]] <- is.na(out[["rse"]]) | out[["rse"]] > o[["cvmax"]] |
+    out[["nvic"]] <= 10
+  out
+}
+
+# The replication standard errors of the prevalences th and numbers of
+# victims tv of the domains dom: the prevalence weights built again from
+# the weights of each half-sample.
+.ncvpvb <- function(d, s, st, ps, o, y, g, dom, th, tv, fn) {
+  h <- .ncvhs(st, ps, o[["fay"]], fn)
+  ng <- nrow(h[["fr"]])
+  e <- vapply(seq_len(ng), function(r) {
+    pw <- .ncvpwy(d, s, o[["prev"]], h[["fr"]][r, h[["pi"]]])
+    unlist(lapply(dom, function(k) {
+      i <- if (is.null(g)) rep(TRUE, length(y)) else g == k
+      c(sum(pw[i] * y[i]) / sum(pw[i]), sum(pw[i] * y[i]))
+    }))
+  }, numeric(2L * length(dom)))
+  e <- matrix(e, ncol = ng)
+  dv <- ng * (1 - o[["fay"]])^2
+  odd <- seq(1L, nrow(e), 2L)
+  list(sqrt(rowSums((e[odd, , drop = FALSE] - th)^2) / dv),
+       sqrt(rowSums((e[odd + 1L, , drop = FALSE] - tv)^2) / dv))
 }
 
 # The years of each estimate: every year of the data or of `year`, each
@@ -1174,6 +1605,9 @@ ncvplt <- function(
   st <- .ncvst(d, s, u[["yrs"]], o[["ygrp"]], fn)
   if (o[["kind"]] == "pc") {
     return(.ncvpc1(d, s, st, u, o, fn))
+  }
+  if (o[["kind"]] == "prev") {
+    return(.ncvpv1(d, s, st, u, o, fn))
   }
   .ncvrt1(d, s, st, u, o, fn)
 }
@@ -1331,6 +1765,25 @@ ncvplt <- function(
 # are th: the half-samples of .ncvfr() on the strata st and first-stage
 # units ps, Fay's coefficient fay.
 .ncvbrr <- function(num, den, g, lev, th, st, ps, fay, fn) {
+  hs <- .ncvhs(st, ps, fay, fn)
+  pi <- hs[["pi"]]
+  fr <- hs[["fr"]]
+  ng <- nrow(fr)
+  vapply(seq_along(lev), function(k) {
+    s <- if (is.null(g)) TRUE else g == lev[[k]]
+    tn <- as.vector(rowsum(num * s, pi))
+    td <- if (!is.null(den)) as.vector(rowsum(den * s, pi))
+    tg <- vapply(seq_len(ng), function(r) {
+      x <- sum(fr[r, ] * tn)
+      if (is.null(den)) x else x / sum(fr[r, ] * td)
+    }, 0)
+    sqrt(sum((tg - th[[k]])^2) / (ng * (1 - fay)^2))
+  }, 0)
+}
+
+# The half-samples of the strata st and first-stage units ps: fr, the
+# factors of the units (.ncvfr()), and pi, the unit of each interview.
+.ncvhs <- function(st, ps, fay, fn) {
   pk <- .clkey(st, ps)
   up <- unique(pk)
   pi <- match(pk, up)
@@ -1343,18 +1796,7 @@ ncvplt <- function(
     .ckstop(fn, "`var = \"brr\"` needs two first-stage units in every %s",
             sprintf("stratum: stratum %s has %d", sk[[b[[1L]]]], m[[b[[1L]]]]))
   }
-  fr <- .ncvfr(h, length(sk), fay)
-  ng <- nrow(fr)
-  vapply(seq_along(lev), function(k) {
-    s <- if (is.null(g)) TRUE else g == lev[[k]]
-    tn <- as.vector(rowsum(num * s, pi))
-    td <- if (!is.null(den)) as.vector(rowsum(den * s, pi))
-    tg <- vapply(seq_len(ng), function(r) {
-      x <- sum(fr[r, ] * tn)
-      if (is.null(den)) x else x / sum(fr[r, ] * td)
-    }, 0)
-    sqrt(sum((tg - th[[k]])^2) / (ng * (1 - fay)^2))
-  }, 0)
+  list(fr = .ncvfr(h, length(sk), fay), pi = pi)
 }
 
 # The factors of the first-stage units (columns; h their strata, the
@@ -1389,10 +1831,9 @@ ncvplt <- function(
 
 # One test of ncvdf(): the estimate of the years a (group p[1]) against
 # that of b (group p[2]), as two domains of one svymx() over the
-# interviews s.
-.ncvdf1 <- function(d, s, st, a, b, p, kind, fn) {
+# interviews s, the values y with the weights w.
+.ncvdf1 <- function(d, s, st, a, b, p, kind, y, w, fn) {
   yr <- d[["yr"]][s]
-  w <- d[["w"]][s]
   g <- d[["g"]][s]
   ina <- yr %in% a & (if (is.null(g)) TRUE else g == p[[1L]])
   inb <- !ina & yr %in% b & (if (is.null(g)) TRUE else g == p[[2L]])
@@ -1405,13 +1846,13 @@ ncvplt <- function(
             x[[3L]], .ncvlab(x[[2L]]))
   }
   lab <- ifelse(ina, "a", ifelse(inb, "b", "-"))
-  rt <- kind == "rate"
-  r <- .clas(fn, svymx(d[["vw"]][s] / w, w, st, d[["ps"]][s],
+  rt <- kind %in% c("rate", "prev")
+  r <- .clas(fn, svymx(y, w, st, d[["ps"]][s],
                        stat = if (rt) "mean" else "total", by = lab,
                        ref = "b"))
   e <- r[["est"]]
   k <- r[["cmp"]]
-  m <- if (rt) 1000 else 1
+  m <- switch(kind, rate = 1000, prev = 100, 1)
   ia <- match("a", e[["dom"]])
   ib <- match("b", e[["dom"]])
   kc <- match("a", k[["dom"]])
@@ -1429,6 +1870,94 @@ ncvplt <- function(
   out[["z"]] <- abs(out[["diff"]]) / out[["se"]]
   out[["p"]] <- 2 * stats::pnorm(-out[["z"]])
   out
+}
+
+# The bundled GVF tables (dev/ncvgvf.R): par, the parameters by year and
+# set, and rho, the 2-year correlations by type of crime and pair of years.
+.ncvgtab <- function() {
+  p <- .presets("gvf.tsv")
+  for (k in c("year", "a", "b", "c")) p[[k]] <- as.numeric(p[[k]])
+  r <- .presets("gvfrho.tsv")
+  r[-1L] <- lapply(r[-1L], as.numeric)
+  list(par = p, rho = r)
+}
+
+# The parameters (those not given) and correlations (rhoy and rho when
+# NULL) of the estimates of the years `year` from the bundled tables.
+.ncvglk <- function(year, set, crime, k, test, p, rhoy, rho, fn) {
+  yl <- if (is.list(year)) year else as.list(year)
+  yl <- lapply(yl, function(y) {
+    sort(unique(.cknum(y, "year", fn, scalar = FALSE, whole = TRUE)))
+  })
+  if (!length(yl) || (length(yl) != 1L && length(yl) != k)) {
+    .ckstop(fn, "`year` must have one year (or vector of years) %s",
+            "per estimate, or one")
+  }
+  yl <- rep_len(yl, k)
+  tb <- .ncvgtab()
+  if (any(vapply(p, is.null, NA))) {
+    sn <- c("person", "pdom", "property", "propdom")
+    if (is.null(set) || !is.character(set) || !all(set %in% sn)) {
+      .ckstop(fn, "`set` must be one of %s", toString(dQuote(sn, FALSE)))
+    }
+    st <- .ncvrep(set, k, "set", fn)
+    pk <- paste(tb$par$year, tb$par$set)
+    for (nm in names(p)[vapply(p, is.null, NA)]) {
+      p[[nm]] <- lapply(seq_len(k), function(j) {
+        i <- match(paste(yl[[j]], st[[j]]), pk)
+        if (anyNA(i)) .ncvgno(yl[[j]][is.na(i)][[1L]], fn)
+        tb$par[[nm]][i]
+      })
+    }
+  }
+  if (!is.null(crime) && !(is.character(crime) && length(crime) == 1L &&
+                             crime %in% tb$rho$crime)) {
+    .ckstop(fn, "`crime` must be a row of ncvgvf(table = TRUE)$rho %s",
+            "(\"violent\", \"burglary\")")
+  }
+  if (is.null(rhoy)) {
+    rhoy <- vapply(yl, function(y) {
+      if (length(y) < 2L) 0 else .ncvgrh(tb, crime, rev(y)[2:1], fn)
+    }, 0)
+  }
+  if (is.null(rho) && test) {
+    rho <- if (all(lengths(yl) == 1L)) {
+      .ncvgrh(tb, crime, sort(unlist(yl)), fn)
+    } else {
+      0
+    }
+  }
+  c(p, list(rhoy = rhoy, rho = rho))
+}
+
+# The refusal of a year without bundled parameters.
+.ncvgno <- function(y, fn) {
+  .ckstop(fn, "no GVF parameters are bundled for %s (1993 to 2014 are): %s",
+          format(y), paste("they are in that year's NCVS codebook (ICPSR,",
+                           "National Archive of Criminal Justice Data) and",
+                           "must be given as `a`, `b` and `c`"))
+}
+
+# The 2-year correlation of the type crime between the years y[1] <= y[2]:
+# 0 for one year and for years three or more apart, the table's value,
+# else 0 for years two apart (Couzens et al., section 3.1.1).
+.ncvgrh <- function(tb, crime, y, fn) {
+  if (y[[1L]] == y[[2L]] || y[[2L]] - y[[1L]] >= 3) {
+    return(0)
+  }
+  pr <- paste(format(y[[1L]]), format(y[[2L]]), sep = "-")
+  if (!(pr %in% names(tb$rho))) {
+    if (y[[2L]] - y[[1L]] == 2) {
+      return(0)
+    }
+    .ckstop(fn, "no 2-year correlation is bundled for %s: %s", pr,
+            "it is in the year's NCVS codebook and must be given")
+  }
+  if (is.null(crime)) {
+    .ckstop(fn, "`crime` is needed for the correlation of %s, or give it",
+            pr)
+  }
+  tb$rho[[pr]][[match(crime, tb$rho$crime)]]
 }
 
 # The bases of percentages and rates for ncvgvf(), and x within its range.
@@ -1512,7 +2041,7 @@ ncvplt <- function(
 # intervals, a flagged one marked "!".
 .ncvtrd <- function(x, fn, main, col, pal, ...) {
   tn <- intersect(c("year", "pool"), names(x))
-  vn <- intersect(c("rate", "total", "pc"), names(x))
+  vn <- intersect(c("rate", "total", "pc", "prev", "incident"), names(x))
   if (!is.data.frame(x) || !length(tn) || !length(vn) ||
         !all(c("lo", "hi") %in% names(x))) {
     .ckstop(fn, "`x` must be a result of ncvrt() or ncvpc() for %s",
@@ -1528,9 +2057,11 @@ ncvplt <- function(
   k <- nlevels(gf)
   cl <- .pcols(k, col, pal, fn)
   ttl <- c(rate = "Victimization rate", total = "Number of victimizations",
-           pc = "Percent of victimizations")[[vn[[1L]]]]
+           pc = "Percent of victimizations", prev = "Prevalence",
+           incident = "Number of incidents")[[vn[[1L]]]]
   yl <- c(rate = "Rate per 1,000", total = "Victimizations",
-          pc = "Percent")[[vn[[1L]]]]
+          pc = "Percent", prev = "Percent victimized",
+          incident = "Incidents")[[vn[[1L]]]]
   op <- .ppar()
   on.exit(graphics::par(op), add = TRUE)
   xs <- .pxfrm(x[[tn[[1L]]]], .prange(v, lo, hi), .pmain(main, ttl, fn),

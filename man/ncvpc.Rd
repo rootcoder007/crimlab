@@ -19,7 +19,8 @@ ncvpc(
   var = c("tsl", "brr"),
   fay = 0,
   cvmax = 30,
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  est = c("vic", "incident")
 )
 }
 \arguments{
@@ -68,6 +69,9 @@ not flagged: 30 by default.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers.}
+
+\item{est}{\code{"vic"} (the default), percentages of victimisations, or
+\code{"incident"}, percentages of incidents.}
 }
 \value{
 A data frame with a row per year (or pool) and domain: \code{year}
@@ -134,6 +138,11 @@ plain percent relative standard error of \eqn{P}, which these sources
 set aside for percentages because it grows without bound near 0. A
 domain without a victimisation of the type has no percentage: its row
 holds \code{NaN} and is flagged.
+
+\code{est = "incident"} gives the percentage of incidents instead, each
+victimisation weighted by its incident weight (\code{SERIES_IWEIGHT}, see
+\code{\link[=ncvrt]{ncvrt()}}): the percentages of incidents by the characteristics of the
+offenders, say, of BJS's bulletins (Tapp and Coen 2025, table 11).
 
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{chr} not one piece of text or not a column
 of \code{inc}; \code{val} not numbers.
