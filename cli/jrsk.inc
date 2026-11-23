@@ -932,4 +932,233 @@ bool eqbase(Ctx &c, Val &out) {
   return true;
 }
 
+// .rkgp(): the path of the rules "flag when s > t, and with probability q
+// when s == t" of one group, vertex j flagging the j highest distinct
+// scores; rr the reference count of crit (0 fpr, 1 tpr, 2 use).
+struct Gp {
+  std::vector<double> u, tp, fp, rr;
+  double mr = 0.0;
+};
+
+Gp gpath(const std::vector<double> &s, const std::vector<int> *y, int crit) {
+  Gp p;
+  p.u = s;
+  std::sort(p.u.begin(), p.u.end(), std::greater<double>());
+  p.u.erase(std::unique(p.u.begin(), p.u.end()), p.u.end());
+  const std::size_t m = p.u.size();
+  std::vector<double> pos(m, 0.0), neg(m, 0.0);
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const std::size_t j =
+        sat<std::size_t>(std::lower_bound(p.u.begin(), p.u.end(), s[i], std::greater<double>()) - p.u.begin());
+    if (y == nullptr || (*y)[i]) pos[j] += 1;
+    else neg[j] += 1;
+  }
+  p.tp.assign(1, 0.0);
+  p.fp.assign(1, 0.0);
+  for (std::size_t j = 0; j < m; ++j) {
+    p.tp.push_back(p.tp.back() + pos[j]);
+    p.fp.push_back(p.fp.back() + neg[j]);
+  }
+  for (std::size_t j = 0; j <= m; ++j) {
+    p.rr.push_back(crit == 0 ? p.fp[j] : crit == 1 ? p.tp[j] : p.tp[j] + p.fp[j]);
+  }
+  p.mr = p.rr.back();
+  return p;
+}
+
+// .rktau(): the first (lo) or last position along the path where the
+// reference count equals k.
+double gtau(const Gp &p, double k, bool lo) {
+  const std::vector<double> &r = p.rr;
+  const std::size_t m = r.size() - 1;
+  if (lo) {
+    std::size_t j = 0;
+    while (j < m && r[j] < k) ++j;
+    if (j == 0 || r[j] == k) return static_cast<double>(j);
+    return static_cast<double>(j - 1) + (k - r[j - 1]) / (r[j] - r[j - 1]);
+  }
+  std::size_t j = m;
+  while (j > 0 && r[j] > k) --j;
+  if (j == m || r[j] == k) return static_cast<double>(j);
+  return static_cast<double>(j) + (k - r[j]) / (r[j + 1] - r[j]);
+}
+
+// .rkrq(): the cut, the probability at the cut and the counts tp, fp at
+// position tau.
+void grq(const Gp &p, double tau, double &t, double &q, double &tp, double &fp) {
+  const std::size_t m = p.u.size();
+  const std::size_t j = sat<std::size_t>(std::floor(tau));
+  q = tau - static_cast<double>(j);
+  t = j >= m ? -HUGE_VAL : p.u[j];
+  tp = q == 0 ? p.tp[j] : p.tp[j] + q * (p.tp[j + 1] - p.tp[j]);
+  fp = q == 0 ? p.fp[j] : p.fp[j] + q * (p.fp[j + 1] - p.fp[j]);
+}
+
+// .rkgtw(): the table by group of a rule that flags case i with
+// probability p_i, in expected counts (y empty: n and use only).
+Val gtabw(const std::vector<int> &y, const std::vector<double> &p, const std::vector<int> &g,
+          const std::vector<std::string> &glev) {
+  const std::size_t G = glev.size();
+  std::vector<double> c5(G * 5, 0.0);
+  for (std::size_t i = 0; i < p.size(); ++i) {
+    const std::size_t q = sat<std::size_t>(g[i]) * 5;
+    c5[q] += 1;
+    if (y.empty()) {
+      c5[q + 1] += p[i];
+      continue;
+    }
+    c5[q + (y[i] ? 1 : 2)] += p[i];
+    c5[q + (y[i] ? 4 : 3)] += 1 - p[i];
+  }
+  static const char *const nm[] = {"n", "base", "use", "tpr", "fpr", "fnr", "ppv", "npv", "fpfn", "fnn", "acc"};
+  std::vector<double> col[11];
+  for (std::size_t q = 0; q < G; ++q) {
+    const double n = c5[q * 5], tp = c5[q * 5 + 1], fp = c5[q * 5 + 2], tn = c5[q * 5 + 3], fn = c5[q * 5 + 4];
+    if (y.empty()) {
+      const double v[11] = {n, NaN, tp / n, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN};
+      for (std::size_t k = 0; k < 11; ++k) col[k].push_back(v[k]);
+      continue;
+    }
+    const double v[11] = {n,              (tp + fn) / n,  (tp + fp) / n, tp / (tp + fn), fp / (fp + tn), fn / (tp + fn),
+                          tp / (tp + fp), tn / (tn + fn), fp / fn,       fn / n,         (tp + tn) / n};
+    for (std::size_t k = 0; k < 11; ++k) col[k].push_back(v[k]);
+  }
+  Frame f;
+  f.str("group", glev);
+  for (std::size_t k = 0; k < 11; ++k) f.num(nm[k], col[k]);
+  return f.o;
+}
+
+// .rkthra(): scores, outcomes (none allowed for crit "use" when ny),
+// groups, and a case of the criterion's class in every group.
+bool thra(Ctx &c, int crit, bool ny, std::vector<double> &s, std::vector<int> &y, std::vector<int> &g,
+          std::vector<std::string> &glev) {
+  static const char *const cn[] = {"fpr", "tpr", "use"};
+  CK(scrv(c, c["score"], "score", 0, s));
+  const std::size_t n = s.size();
+  y.clear();
+  if (!c.has("y") && !(ny && crit == 2)) return c.fail("`y` must be given for crit = \"%s\".", cn[crit]);
+  if (c.has("y")) CK(binv(c, c["y"], "y", n, false, y));
+  if (!c.has("grp")) return c.fail("`grp` must be a vector of labels, one per case.");
+  CK(grpv(c, n, g, glev));
+  if (!y.empty() && crit != 2) {
+    const int v = crit == 0 ? 0 : 1;
+    std::vector<char> hit(glev.size(), 0);
+    for (std::size_t i = 0; i < n; ++i) {
+      if (y[i] == v) hit[sat<std::size_t>(g[i])] = 1;
+    }
+    for (std::size_t q = 0; q < glev.size(); ++q) {
+      if (!hit[q]) {
+        return c.fail("group %s has no case with y = %d: its %s is undefined.", glev[q].c_str(), v, cn[crit]);
+      }
+    }
+  }
+  return true;
+}
+
+// .rkthrt(): the target rate of each group.
+bool thrt(Ctx &c, int crit, double cut, const std::vector<double> &s, const std::vector<int> &y,
+          const std::vector<std::string> &glev, std::vector<double> &tg) {
+  const std::size_t G = glev.size();
+  if (!c.has("target")) {
+    double a = 0.0, b = 0.0;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+      const double f = s[i] > cut ? 1.0 : 0.0;
+      if (crit == 2) {
+        a += f;
+        b += 1;
+      } else if ((crit == 0) == (y[i] == 0)) {
+        a += f;
+        b += 1;
+      }
+    }
+    tg.assign(G, a / b);
+    return true;
+  }
+  const Val &o = c["target"];
+  std::vector<double> v;
+  std::vector<std::string> key;
+  if (o.t == Val::OBJ) {
+    Val arr = varr();
+    arr.a = o.a;
+    CK(scrv(c, arr, "target", 0, v));
+    key = o.k;
+  } else {
+    CK(scrv(c, o, "target", 0, v));
+  }
+  for (double x : v) {
+    if (x < 0 || x > 1) return c.fail("`target` must be between 0 and 1.");
+  }
+  if (v.size() == 1) {
+    tg.assign(G, v[0]);
+    return true;
+  }
+  if (v.size() != G) {
+    return c.fail("`target` must be one rate or one per group (%d), not %d.", sat<int>(G), sat<int>(v.size()));
+  }
+  tg = v;
+  if (!key.empty()) {
+    for (std::size_t q = 0; q < G; ++q) {
+      const auto it = std::find(key.begin(), key.end(), glev[q]);
+      if (it == key.end()) return c.fail("`target` has no rate for group %s.", glev[q].c_str());
+      tg[q] = v[sat<std::size_t>(it - key.begin())];
+    }
+  }
+  return true;
+}
+
+// The cases of group q.
+std::vector<std::size_t> grows(const std::vector<int> &g, int q) {
+  std::vector<std::size_t> r;
+  for (std::size_t i = 0; i < g.size(); ++i) {
+    if (g[i] == q) r.push_back(i);
+  }
+  return r;
+}
+
+bool eqthr(Ctx &c, Val &out) {
+  static const char *const cn[] = {"fpr", "tpr", "use"};
+  int crit = 0;
+  CK(pickd(c, "crit", cn, 3, 0, crit));
+  std::vector<double> s;
+  std::vector<int> y, g;
+  std::vector<std::string> glev;
+  CK(thra(c, crit, true, s, y, g, glev));
+  double cut = 0.5;
+  CK(numd(c, "cut", 0.5, -HUGE_VAL, HUGE_VAL, cut));
+  std::vector<double> tg;
+  CK(thrt(c, crit, cut, s, y, glev, tg));
+  const std::size_t n = s.size(), G = glev.size();
+  std::vector<double> p(n, 0.0), p0(n), tc(G), tq(G);
+  for (std::size_t q = 0; q < G; ++q) {
+    const std::vector<std::size_t> ix = grows(g, sat<int>(q));
+    std::vector<double> sg;
+    std::vector<int> yg;
+    for (std::size_t i : ix) {
+      sg.push_back(s[i]);
+      if (!y.empty()) yg.push_back(y[i]);
+    }
+    const Gp pt = gpath(sg, y.empty() ? nullptr : &yg, crit);
+    double rk = tg[q] * pt.mr;
+    if (std::fabs(rk - std::round(rk)) < 1e-9 * std::max(1.0, pt.mr)) rk = std::round(rk);
+    double tp = 0.0, fp = 0.0;
+    grq(pt, gtau(pt, rk, crit == 1), tc[q], tq[q], tp, fp);
+    for (std::size_t i : ix) p[i] = (s[i] > tc[q] ? 1.0 : 0.0) + (s[i] == tc[q] ? tq[q] : 0.0);
+  }
+  for (std::size_t i = 0; i < n; ++i) p0[i] = s[i] > cut ? 1.0 : 0.0;
+  out = vobj();
+  Frame f;
+  f.str("group", glev);
+  f.num("target", tg);
+  f.num("cut", tc);
+  f.num("q", tq);
+  put(out, "rule", f.o);
+  put(out, "p", unbox(vnums(p)));
+  put(out, "tab", gtabw(y, p, g, glev));
+  put(out, "tab0", gtabw(y, p0, g, glev));
+  put(out, "crit", vstr(cn[crit]));
+  put(out, "cut", vnum(cut));
+  return true;
+}
+
 }  // namespace rk

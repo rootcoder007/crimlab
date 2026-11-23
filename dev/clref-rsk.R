@@ -55,3 +55,23 @@ bad("eqbase", y = ey, grp = eg, target = 0.3, ref = "a")
 bad("eqbase", y = ey, grp = eg, ref = "d")
 bad("eqbase", y = ey, grp = eg, target = 1)
 bad("eqbase", y = c(0, 2), grp = c("a", "b"))
+
+# eqthr()
+ts <- c(0.9, 0.7, 0.3, 0.1, 0.8, 0.6, 0.4, 0.2)
+ty <- c(1, 0, 1, 0, 1, 1, 0, 0)
+tg <- rep(c("a", "b"), each = 4)
+ok("eqthr", score = ts, grp = tg, crit = "use", target = c(0.25, 0.5))
+ok("eqthr", score = ts, y = ty, grp = tg, crit = "fpr", target = 0.5)
+ok("eqthr", score = ts, y = ty, grp = tg, crit = "tpr", target = 0.5)
+ok("eqthr", score = ts, y = ty, grp = tg, cut = 0.35)
+ok("eqthr", score = c(1, 1, 1, 2, 2, 2), y = c(0, 0, 1, 0, 1, 1), grp = rep("a", 6),
+   target = 0.5)
+ok("eqthr", score = c(1, 1, 1, 2, 2, 2), y = c(0, 0, 1, 0, 1, 1), grp = rep("a", 6),
+   target = 1)
+ok("eqthr", score = c(1, 1, 1, 2, 2, 2), y = c(0, 0, 1, 0, 1, 1), grp = rep("a", 6),
+   crit = "use", target = 0.3)
+bad("eqthr", score = ts, grp = tg)
+bad("eqthr", score = ts, y = c(0, 1, 1, 1, 1, 1, 1, 1), grp = tg)
+bad("eqthr", score = ts, y = ty, grp = tg, target = 1.5)
+bad("eqthr", score = ts, y = ty, grp = tg, target = c(0.1, 0.2, 0.3))
+bad("eqthr", score = ts, y = ty)
