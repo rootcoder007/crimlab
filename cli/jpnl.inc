@@ -987,12 +987,17 @@ inline bool ncvset(Ctx &c, const Ncvd &d, std::vector<Nunit> &us) {
 // .ncvyg(): the Year Groups.
 inline bool ncvyg(Ctx &c, std::vector<double> &yg) {
   if (!c.has("ygrp")) {
-    yg = {1993, 1997, 2006, 2016};
+    yg = {1993, 1997, 2006, 2016, HUGE_VAL};
     return true;
   }
+  // a last "Inf" (JSON has no infinity): a last group without an end
+  Val o = c["ygrp"];
+  const bool open = o.t == Val::ARR && o.a.size() > 1 && o.a.back().t == Val::STR && o.a.back().s == "Inf";
+  if (open) o.a.pop_back();
   Nv d;
-  CK(cknum(c, c["ygrp"], "ygrp", d, false, -HUGE_VAL, HUGE_VAL, false, true));
+  CK(cknum(c, o, "ygrp", d, false, -HUGE_VAL, HUGE_VAL, false, true));
   yg = d.v;
+  if (open) yg.push_back(HUGE_VAL);
   bool up = yg.size() >= 2;
   for (std::size_t i = 1; i < yg.size(); ++i) up = up && yg[i] - yg[i - 1] > 0;
   if (!up) return ckstop(c, "`ygrp` must be two or more increasing years");
@@ -1008,8 +1013,11 @@ inline bool ncvst(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, cons
     for (std::size_t j = 0; j < yrs.size(); ++j) {
       k[j] = sat<int>(std::upper_bound(yg.begin(), yg.end(), yrs[j]) - yg.begin());
       if (k[j] < 1 || k[j] >= sat<int>(yg.size())) {
-        return ckstop(c, "year %s is in no Year Group of `ygrp` (%s to %s)", rfmt7(yrs[j]).c_str(),
-                      rfmt7(yg[0]).c_str(), rfmt7(yg.back() - 1).c_str());
+        const std::string rng = std::isfinite(yg.back()) ? rfmt7(yg[0]) + " to " + rfmt7(yg.back() - 1)
+                                                         : rfmt7(yg[0]) + " on";
+        return ckstop(c, "year %s is in no Year Group of `ygrp` (%s): give `ygrp` with a group that holds it, "
+                         "c(1993, 1997, 2006, 2016, Inf) for the years from 2016 on as one group",
+                      rfmt7(yrs[j]).c_str(), rng.c_str());
       }
     }
   }
