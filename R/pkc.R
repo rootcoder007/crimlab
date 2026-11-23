@@ -416,7 +416,11 @@ psydose <- function(weight = NULL, dose = NULL, mush = NULL,
 
 # The time from a dose to the single-dose peak.
 .pktm1 <- function(p) {
-  if (p$iv) 0 else if (p$ka == p$ke) 1 / p$ke else {
+  if (p$iv) {
+    0
+  } else if (p$ka == p$ke) {
+    1 / p$ke
+  } else {
     log(p$ka / p$ke) / (p$ka - p$ke)
   }
 }

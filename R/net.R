@@ -169,7 +169,8 @@ ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
 #' undirected graph, \deqn{A x = \lambda x, \quad \max_v x_v = 1,}{A x =
 #' lambda x, max_v x_v = 1,} with \eqn{\lambda} the largest eigenvalue
 #' (`value`) and \eqn{x_v} the score of node \eqn{v} (Bonacich 1972). It
-#' is found by power iteration on `A + c I`, `c` the largest weight, which has the
+#' is found by power iteration on `A + c I`, `c` the largest weight, which has
+#' the
 #' same eigenvectors and whose leading eigenvalue is strictly dominant even
 #' on a bipartite graph (a co-offending network between two roles, a star),
 #' where plain power iteration oscillates. The iteration starts from 1 for

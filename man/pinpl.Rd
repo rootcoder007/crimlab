@@ -31,7 +31,8 @@ Says which region (a ward, a patrol zone, a census tract) each point
 lies in. Finds the region holding each point (a facility, a station,
 an incident) by the even-odd rule (a ray from the point crosses the
 region's edges an odd number of times; Shimrat 1962), a point on a
-boundary counting as inside; a region given as several rings (parts and holes) is one
+boundary counting as inside; a region given as several rings (parts and
+holes) is one
 region, and a hole is any ring inside another of the same region. A
 point outside every region gets \code{NA}; one inside overlapping regions
 takes the first by label and \code{nreg} says how many hold it. Coordinates

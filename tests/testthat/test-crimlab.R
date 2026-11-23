@@ -1084,7 +1084,8 @@ test_that("every exported function answers one valid call in its shape", {
     list(quote(altz(1, 1, 1, 1, 1, 1, 1)), c("z", "zone")),
     list(
       quote(benm(1:2, 1:2, 2:1, 1:2, 1:2, 3:4, 1:2, 1:2, 1:2, 1:2, 1:2)),
-      c("m", "flag", "dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi")
+      c("m", "flag", "dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata",
+        "lvgi")
     ),
     list(quote(smlci(2, 40)), c("x", "est", "lo", "hi")),
     list(quote(mnarsn(c(1, 0, NA, 1, 0))), c("tab", "tip", "bounds", "pobs")),

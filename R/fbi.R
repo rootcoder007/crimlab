@@ -890,8 +890,9 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   if (!is.list(x) || is.null(names(x)) || !length(x)) {
     return(list())
   }
-  num <- vapply(x, function(v) is.null(v) || (is.numeric(v) &&
-                                                length(v) == 1L), NA)
+  num <- vapply(x, function(v) {
+    is.null(v) || (is.numeric(v) && length(v) == 1L)
+  }, NA)
   if (all(num) && length(path)) {
     v <- vapply(x, function(z) if (is.null(z)) NA_real_ else z, 0)
     return(list(data.frame(
