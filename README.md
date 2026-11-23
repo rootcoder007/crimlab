@@ -31,7 +31,8 @@ from each family.
 
 ## Input data
 
-The functions work on summary data, not on raw records:
+Most functions work on summary data; others take records (one row per
+person, case, incident, transaction or interview):
 
 * counts by group: stops, searches, uses of force, offences recorded and
   cleared, residents, offenders and victims;
