@@ -4,7 +4,7 @@
 \alias{vodtst}
 \title{Veil-of-darkness test}
 \usage{
-vodtst(day, night = NULL, ref = 1, shift = NULL)
+vodtst(day, night = NULL, ref = 1, shift = NULL, level = NULL)
 }
 \arguments{
 \item{day}{Stops by group in daylight: non-negative numbers, as a numeric
@@ -23,12 +23,16 @@ a factor by its label) or by position in \code{day} as given.}
 
 \item{shift}{\code{NULL}, or one positive number per group: daylight exposure
 over darkness exposure, in the forms of \code{day}, matched by name.}
+
+\item{level}{\code{NULL} (the default: no interval), or the confidence level
+of the intervals: one number strictly between 0 and 1.}
 }
 \value{
 A data frame with one row per group, in the order of \code{day}:
 \code{group}, \code{ref} (\code{TRUE} for the reference group), \code{shday},
 \code{shnight}, \code{ratio}, \code{sign} (the sign of \code{shday - shnight})
-and, when \code{shift} is given, \code{adj}.
+and, when \code{shift} is given, \code{adj}; with \code{level}, also \code{se} (of the
+log ratio), \code{lo}, \code{hi} and \code{p}, and with \code{shift} \code{adjlo} and \code{adjhi}.
 }
 \description{
 Compares each group's share of stops made in daylight, when a driver's
@@ -51,6 +55,27 @@ and \code{shday}, \code{shnight} are \eqn{D_g / \sum D} and \eqn{N_g / \sum N}.
 A ratio above 1 is consistent with the group being stopped more when
 it can be seen; it is a screen of a pattern of stops, not a finding
 about any officer or stop.
+
+With \code{level}, the ratio is an odds ratio of the two-by-two table of
+group \eqn{g} and the reference by daylight and darkness, and its
+interval is that of Woolf (1955), treating the counts as independent
+Poisson (or the table as multinomial) counts:
+\deqn{\widehat{\mathrm{se}}_g = \sqrt{\frac{1}{D_g} + \frac{1}{D_r} +
+  \frac{1}{N_g} + \frac{1}{N_r}}, \qquad
+  \exp\left(\log \mathrm{ratio}_g \pm z_{1 - \alpha/2}
+  \widehat{\mathrm{se}}_g\right),}{se_g = sqrt(1/D_g + 1/D_r + 1/N_g +
+  1/N_r), exp(log ratio_g +- z se_g),}
+with \eqn{z_{1-\alpha/2}}{z} the normal quantile at \code{level}, and \code{p} the
+two-sided Wald test of \eqn{\mathrm{ratio}_g = 1}{ratio_g = 1},
+\eqn{2 \Phi(-|\log \mathrm{ratio}_g| / \widehat{\mathrm{se}}_g)}{2
+Phi(-|log ratio_g| / se_g)}, asymptotic (large counts). \code{shift} is taken
+as known, so \code{adjlo}, \code{adjhi} are \code{lo}, \code{hi} divided by
+\eqn{\sigma_g / \sigma_r}{shift_g / shift_r}. The reference row, and a
+group with no daylight stops (its ratio 0), have \code{NA} there. The test
+assumes stops independent of one another; stops clustered by officer
+or place make the interval too narrow. Clock-time adjustment and the
+restriction to the inter-twilight window (Grogger and Ridgeway 2006)
+are not done here: they come before the counts (see \code{\link[=vodprp]{vodprp()}}).
 }
 \examples{
 vodtst(day = c(white = 600, black = 400),
@@ -59,10 +84,16 @@ vodtst(day = c(white = 600, black = 400),
 stops <- data.frame(day = c(600, 400), night = c(700, 300),
                     row.names = c("white", "black"))
 vodtst(stops)
+# with Woolf's interval and test
+vodtst(stops, level = 0.95)
 }
 \references{
 Grogger, J. and Ridgeway, G. (2006). Testing for racial
 profiling in traffic stops from behind a veil of darkness. \emph{Journal of
 the American Statistical Association}, 101(475), 878-887.
 \doi{10.1198/016214506000000168}
+
+Woolf, B. (1955). On estimating the relation between blood group and
+disease. \emph{Annals of Human Genetics}, 19(4), 251-253.
+\doi{10.1111/j.1469-1809.1955.tb01348.x}
 }

@@ -531,6 +531,37 @@ bool vodtst(Ctx &c, Val &out) {
   put(out, "ratio", vnums(ra));
   put(out, "sign", vints(sg));
   if (has) put(out, "adj", vnums(adj));
+  if (!c.has("level")) return true;
+  // Woolf's interval of the odds ratio and its Wald test (R/disp.R)
+  Dv lv;
+  CK(num(c, c["level"], "level", lv, 1));
+  const double level = lv[0];
+  if (!(level > 0 && level < 1)) return c.fail("`level` must be one number in (0, 1).");
+  const double z = clab_qnorm(1 - (1 - level) / 2);
+  const std::size_t r = sat<std::size_t>(i - 1);
+  std::vector<double> se(un, NA), lo(un, NA), hi(un, NA), pv(un, NA), alo(un, NA), ahi(un, NA);
+  for (std::size_t k = 0; k < un; ++k) {
+    const double s = std::sqrt(1 / d[k] + 1 / d[r] + 1 / ni[k] + 1 / ni[r]);
+    if (k == r || !std::isfinite(s)) continue;
+    const double l = std::log(ra[k]);
+    se[k] = s;
+    lo[k] = std::exp(l - z * s);
+    hi[k] = std::exp(l + z * s);
+    pv[k] = 2 * clab_pnorm(-std::fabs(l) / s);
+    if (has) {
+      const double f = ra[k] / adj[k];
+      alo[k] = lo[k] / f;
+      ahi[k] = hi[k] / f;
+    }
+  }
+  put(out, "se", vnums(se));
+  put(out, "lo", vnums(lo));
+  put(out, "hi", vnums(hi));
+  put(out, "p", vnums(pv));
+  if (has) {
+    put(out, "adjlo", vnums(alo));
+    put(out, "adjhi", vnums(ahi));
+  }
   return true;
 }
 
@@ -1752,7 +1783,7 @@ const Ent ents[] = {
     {"acatlg", "data y x par? lev? level? maxit?", vr::acatlg},
     {"lmspd", "y x w int?", vr::lmspd},
     {"bayord", "data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?", vr::bayord},
-    {"vodtst", "day night ref? shift?", vodtst},
+    {"vodtst", "day night ref? shift? level?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
     {"dspbm", "pop contact force ref?", dspbm},

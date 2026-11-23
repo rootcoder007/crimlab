@@ -12,6 +12,47 @@ test_that("vodtst and dyadrt label what they return", {
   expect_identical(r[["vic"]][2], "a")
 })
 
+test_that("vodtst(level = ) gives Woolf's interval and the Wald test", {
+  day <- c(w = 600, b = 400, a = 90)
+  night <- c(w = 700, b = 300, a = 0.5 + 99.5)
+  r <- vodtst(day, night, level = 0.9)
+  # independent: the interaction of a Poisson log-linear model of the
+  # four cells of each group and the reference has the same estimate and
+  # Wald standard error (both are the log odds ratio of the table)
+  for (g in c("b", "a")) {
+    cnt <- c(day[["w"]], night[["w"]], day[[g]], night[[g]])
+    grp <- factor(c(0, 0, 1, 1))
+    dk <- factor(c(0, 1, 0, 1))
+    f <- summary(stats::glm(cnt ~ grp * dk, family = stats::poisson(),
+                            control = list(epsilon = 1e-12, maxit = 100)))
+    b <- f$coefficients[4L, 1:2] * c(-1, 1)
+    k <- match(g, r$group)
+    expect_equal(log(r$ratio[k]), b[[1L]], tolerance = 1e-8)
+    expect_equal(r$se[k], b[[2L]], tolerance = 1e-8)
+    expect_equal(r$lo[k], exp(b[[1L]] - stats::qnorm(0.95) * b[[2L]]),
+                 tolerance = 1e-8)
+    expect_equal(r$p[k], 2 * stats::pnorm(-abs(b[[1L]]) / b[[2L]]),
+                 tolerance = 1e-8)
+  }
+  # by hand: 1/600 + 1/400 + 1/700 + 1/300
+  expect_equal(r$se[2], sqrt(1 / 600 + 1 / 400 + 1 / 700 + 1 / 300),
+               tolerance = 1e-12)
+  expect_true(all(is.na(unlist(r[1L, c("se", "lo", "hi", "p")]))))
+  # shift is taken as known: the interval divided by its ratio
+  s <- vodtst(day, night, shift = c(w = 1, b = 1.2, a = 1), level = 0.9)
+  expect_equal(s$adjlo, r$lo / c(1, 1.2, 1), tolerance = 1e-12)
+  expect_equal(s$adjhi, r$hi / c(1, 1.2, 1), tolerance = 1e-12)
+  # no daylight stops: ratio 0, no interval
+  z <- vodtst(c(x = 5, y = 0), c(x = 4, y = 3), level = 0.95)
+  expect_true(is.na(z$se[2]) && is.na(z$lo[2]))
+  # the one-table form gives the same
+  t <- data.frame(night = night, day = day, row.names = names(day))
+  expect_equal(vodtst(t, level = 0.9), r, tolerance = 1e-12)
+  expect_identical(names(vodtst(day, night)),
+                   c("group", "ref", "shday", "shnight", "ratio", "sign"))
+  expect_error(vodtst(day, night, level = 1), "`level` must be one number")
+})
+
 test_that("orrisk: the relative risk sits between 1 and the odds ratio", {
   # Crimlab.RelRisk.or_overstates; rr is formed in R
   for (or in c(0.05, 0.5, 1, 3, 400)) {
