@@ -151,6 +151,14 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #' interval or one shorter than `lo` seconds, its whole weight goes to the
 #' start's bin; one of at least `hi` seconds is spread evenly over all bins.
 #'
+#' An event \eqn{i} with interval \eqn{[f_i, e_i)}, of a length from `lo`
+#' to below `hi` seconds, gives bin \eqn{b} the weight
+#' \deqn{w_{ib} = \frac{|[f_i, e_i) \cap B_b|}{e_i - f_i},}{w_ib = |[f_i,
+#'   e_i) and B_b| / (e_i - f_i),}
+#' \eqn{B_b} the instants whose local clock time falls in bin \eqn{b} of
+#' any period and \eqn{|\cdot|}{|.|} a length of time; `tot` is
+#' \eqn{\sum_i w_{ib}}{sum_i w_ib} (Ratcliffe 2002).
+#'
 #' @param from,to The start and end of each event's interval: date-times
 #'   (POSIXct) or seconds since 1970-01-01 UTC; `NA` allowed as above, not
 #'   infinite values.

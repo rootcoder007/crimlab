@@ -59,6 +59,15 @@ rules: an event with no \code{from} is left out; with no \code{to}, a reversed
 interval or one shorter than \code{lo} seconds, its whole weight goes to the
 start's bin; one of at least \code{hi} seconds is spread evenly over all bins.
 }
+\details{
+An event \eqn{i} with interval \eqn{[f_i, e_i)}, of a length from \code{lo}
+to below \code{hi} seconds, gives bin \eqn{b} the weight
+\deqn{w_{ib} = \frac{|[f_i, e_i) \cap B_b|}{e_i - f_i},}{w_ib = |[f_i,
+  e_i) and B_b| / (e_i - f_i),}
+\eqn{B_b} the instants whose local clock time falls in bin \eqn{b} of
+any period and \eqn{|\cdot|}{|.|} a length of time; \code{tot} is
+\eqn{\sum_i w_{ib}}{sum_i w_ib} (Ratcliffe 2002).
+}
 \examples{
 f <- as.POSIXct(c("2024-03-04 22:00", "2024-03-05 09:30"), tz = "UTC")
 t <- as.POSIXct(c("2024-03-05 02:00", "2024-03-05 10:30"), tz = "UTC")
