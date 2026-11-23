@@ -17,7 +17,8 @@ rcttml(
   gbound = 0.01,
   bounds = NULL,
   qbound = 0.005,
-  level = 0.95
+  level = 0.95,
+  se = c("none", "hc2", "if")
 )
 
 \method{print}{rcttml}(x, ...)
@@ -53,6 +54,9 @@ every outcome, that put a continuous outcome on \verb{[0, 1]}.}
 \item{level}{The level of the intervals: one number strictly between 0
 and 1.}
 
+\item{se}{The standard error of the \code{gcomp} row: \code{"none"}, \code{"hc2"}
+(\code{fam = "gaussian"} only) or \code{"if"}.}
+
 \item{...}{Not used by \code{print()}.}
 }
 \value{
@@ -84,6 +88,24 @@ the influence curve, \code{sd(IC) / sqrt(n)}. The table also gives the
 plug-in of the unfluctuated \code{Q} (\code{gcomp}, without a standard error) and
 the difference in means (\code{unadj}, with the unpooled standard error);
 intervals and p-values are normal.
+
+\code{se} gives the \code{gcomp} row a standard error. \code{"hc2"} (continuous
+outcome) is the HC2 sandwich of the least-squares fit (MacKinnon and
+White 1985): with \eqn{\hat e_i} the residuals, \eqn{h_i} the hat values
+and \eqn{a_i} the weight of participant \eqn{i} in the estimate (a
+combination of the coefficients: that of \code{d}, plus those of \code{d} times
+each covariate at the covariate's mean with \code{inter = TRUE}),
+\deqn{\widehat{V} = \sum_i a_i^2 \hat e_i^2 / (1 - h_i);}
+with \code{inter = TRUE} this is Lin's (2013) estimate and error. \code{"if"}
+(either outcome) is the influence function of the g-computation
+(Tsiatis, Davidian, Zhang and Lu 2008), with \eqn{Q_1}, \eqn{Q_0} the
+unfluctuated predictions and \eqn{g} the chance of treatment used,
+\deqn{\phi_i = \frac{d_i}{g_i} (y_i - Q_{1i}) + Q_{1i} -
+  \frac{1 - d_i}{1 - g_i} (y_i - Q_{0i}) - Q_{0i} - \hat\Delta,}
+standard error \eqn{\sqrt{\sum \phi_i^2} / n}. Prefer \code{"hc2"} for a
+continuous outcome analysed by regression, as regulators describe it
+(FDA 2023), and \code{"if"} for the standardised risk difference of a 0/1
+outcome. The default \code{"none"} leaves the row without one, as before.
 }
 \examples{
 set.seed(10)
@@ -94,6 +116,10 @@ d$days <- 30 - 6 * d$t + 3 * d$prior - 0.1 * d$age + rnorm(n, sd = 4)
 rcttml(d, "days", "t", c("prior", "age"))
 d$rearrest <- rbinom(n, 1, plogis(-1 - 0.6 * d$t + 0.4 * d$prior))
 rcttml(d, "rearrest", "t", "prior", fam = "binomial")$tab
+# standard errors for the g-computation row
+rcttml(d, "days", "t", c("prior", "age"), inter = TRUE, se = "hc2")$tab
+rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "if")$tab
+try(rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "hc2"))
 }
 \references{
 Moore, K. L. and van der Laan, M. J. (2009). Covariate adjustment in
@@ -109,4 +135,22 @@ outcome. \emph{The International Journal of Biostatistics}, 6(1), 26.
 van der Laan, M. J. and Rubin, D. (2006). Targeted maximum likelihood
 learning. \emph{The International Journal of Biostatistics}, 2(1), 11.
 \doi{10.2202/1557-4679.1043}
+
+Lin, W. (2013). Agnostic notes on regression adjustments to
+experimental data: reexamining Freedman's critique. \emph{The Annals of
+Applied Statistics}, 7(1), 295-318. \doi{10.1214/12-AOAS583}
+
+MacKinnon, J. G. and White, H. (1985). Some
+heteroskedasticity-consistent covariance matrix estimators with
+improved finite sample properties. \emph{Journal of Econometrics}, 29(3),
+305-325. \doi{10.1016/0304-4076(85)90158-7}
+
+Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate
+adjustment for two-sample treatment comparisons in randomized
+clinical trials: a principled yet flexible approach. \emph{Statistics in
+Medicine}, 27(23), 4658-4677. \doi{10.1002/sim.3113}
+
+U.S. Food and Drug Administration (2023). \emph{Adjusting for Covariates
+in Randomized Clinical Trials for Drugs and Biological Products}.
+Guidance for Industry, May 2023 (docket FDA-2019-D-0934).
 }

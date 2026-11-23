@@ -10,11 +10,13 @@ blkprm(
   y,
   d,
   block,
-  stat = c("diff", "strat"),
+  stat = c("diff", "strat", "rank"),
   alt = c("two.sided", "greater", "less"),
   nperm = 2000,
   exact = FALSE,
-  seed = NULL
+  seed = NULL,
+  ci = FALSE,
+  level = 0.95
 )
 
 \method{print}{blkprm}(x, ...)
@@ -29,8 +31,9 @@ both present.}
 
 \item{block}{The name of the block column (labels).}
 
-\item{stat}{\code{"diff"} (the difference in means) or \code{"strat"} (the
-block-weighted mean of the blocks' differences).}
+\item{stat}{\code{"diff"} (the difference in means), \code{"strat"} (the
+block-weighted mean of the blocks' differences) or \code{"rank"} (\code{"strat"}
+in aligned ranks).}
 
 \item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
 higher) or \code{"less"}.}
@@ -43,6 +46,12 @@ higher) or \code{"less"}.}
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647; not used with \code{exact}.}
 
+\item{ci}{\code{TRUE} for the interval of a constant effect and the
+arrangements.}
+
+\item{level}{The level of the interval: one number strictly between 0
+and 1.}
+
 \item{x}{An object of class \code{blkprm}.}
 
 \item{...}{Not used by \code{print()}.}
@@ -51,7 +60,10 @@ or a whole number from 0 to 2147483647; not used with \code{exact}.}
 An object of class \code{blkprm}, a list: \code{est} (the observed
 statistic), \code{p}, \code{nperm} (the arrangements used), \code{nge} (those at
 least as extreme), \code{nblock}, \code{stat}, \code{alt}, \code{exact}, \code{dist} (the
-permuted values) and \code{seed} (\code{NA} with \code{exact}).
+permuted values) and \code{seed} (\code{NA} with \code{exact}); with \code{ci = TRUE}
+also \code{ci} (\code{lo}, \code{hi}), \code{level}, \code{pone} (the one-sided p-values
+\code{greater} and \code{less}) and \code{z}, a logical matrix with a column per
+arrangement in the order of \code{dist}, \code{TRUE} for the units it treats.
 }
 \description{
 The randomisation test of a treatment effect in a blocked (or
@@ -74,6 +86,34 @@ are drawn from the package's generator and \code{p = (1 + k) / (1 + nperm)},
 2010). Values within \verb{1e-9 (|T| + max|y|)} of the observed \code{T} count
 as at least as extreme, so that arrangements equal to it in exact
 arithmetic are never lost to rounding.
+
+\code{stat = "rank"} is \code{"strat"} on the aligned ranks of Hodges and Lehmann
+(1962): the ranks over all units (ties averaged) of \eqn{y} less its
+block's mean, the plain ranks with one block, so that the test is the
+Wilcoxon rank-sum test without blocks and resists outlying outcomes.
+
+\code{ci = TRUE} inverts the test into an interval for a constant additive
+effect \eqn{\tau}: the values of \eqn{\tau} for which the outcomes
+with \eqn{\tau} taken from the treated, \eqn{y_i - \tau d_i}, are not
+rejected under the same arrangements (Rosenbaum 2002, ch. 2), by each
+one-sided test at \eqn{(1 - level) / 2} (\code{alt = "two.sided"}) or by the
+one of \code{alt} at \eqn{1 - level}, the other end then infinite. Each
+one-sided p-value is \eqn{(c + k) / (M + c)} over the \eqn{M}
+arrangements, \eqn{c} 0 when they are enumerated and 1 when drawn. For
+\code{"diff"} and \code{"strat"} the statistic of \eqn{y - \tau d} under an
+arrangement \eqn{\pi} is \eqn{A_\pi - \tau B_\pi} (\eqn{A_\pi} that
+of \eqn{y}, \eqn{B_\pi} that of \eqn{d}, at most 1), so the ends are
+order statistics of
+\deqn{\tau_\pi = (A_\pi - T) / (B_\pi - 1)}
+over the arrangements other than the observed one, exactly; for
+\code{"rank"} they are found by 60 bisections between \eqn{\pm 2 (\max y -
+\min y)}. An end is infinite when too few arrangements exist to reject
+any effect there. The interval goes with the one-sided p-values
+\code{pone}, not with \code{p} (which counts \eqn{|T^*| \ge |T|}): twice the
+smaller of \code{pone} is the two-sided p-value that agrees with it.
+
+Errors, beyond each argument's own: \code{ci = TRUE} with the units times
+the arrangements above 10000000 (every arrangement is kept).
 
 With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
 \eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
@@ -103,6 +143,11 @@ d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))
 d$y <- d$site + 0.8 * d$t + rnorm(24, sd = 0.5)
 blkprm(d, "y", "t", "site", nperm = 999, seed = 1)
 blkprm(d[1:12, ], "y", "t", "site", stat = "strat", exact = TRUE)$p
+# the interval, in aligned ranks
+r <- blkprm(d[1:12, ], "y", "t", "site", stat = "rank", exact = TRUE,
+            ci = TRUE)
+c(r$ci, r$pone)
+try(blkprm(d, "y", "t", "site", nperm = 1e6, ci = TRUE))
 }
 \references{
 Rosenbaum, P. R. (2002). \emph{Observational Studies}, 2nd ed. New York:
@@ -116,6 +161,10 @@ Phipson, B. and Smyth, G. K. (2010). Permutation p-values should never
 be zero: calculating exact p-values when permutations are randomly
 drawn. \emph{Statistical Applications in Genetics and Molecular Biology},
 9(1), 39. \doi{10.2202/1544-6115.1585}
+
+Hodges, J. L. and Lehmann, E. L. (1962). Rank methods for combination
+of independent experiments in analysis of variance. \emph{The Annals of
+Mathematical Statistics}, 33(2), 482-497. \doi{10.1214/aoms/1177704575}
 }
 \seealso{
 \code{\link[=cemtch]{cemtch()}} to form matched blocks.
