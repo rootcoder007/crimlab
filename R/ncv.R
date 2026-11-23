@@ -667,20 +667,32 @@ ncvrt <- function(
 #' [ncvrt()]): the percentages of incidents by the characteristics of the
 #' offenders, say, of BJS's bulletins (Tapp and Coen 2025, table 11).
 #'
+#' With `val = NULL` the percentages of a year and domain are those of one
+#' distribution: with `na = "drop"` they sum to 100, with `na =
+#' "denominator"` to 100 less the share of the victimisations without a
+#' code. Each has its own standard error; a code that no victimisation of
+#' a domain carries has 0 there.
+#'
 #' Errors: those of [ncvrt()]; `chr` not one piece of text or not a column
-#' of `inc`; `val` not numbers.
+#' of `inc`; `val` not numbers; with `val = NULL`, no code of `chr` in
+#' the victimisations of the type.
 #'
 #' @param chr The name of the column of `inc` that holds the
 #'   characteristic (`"V4399"`, reported to the police, say).
 #' @param val The codes of `chr` that have the characteristic: numbers (a
-#'   labelled value `"(1) Yes"` is read as its code).
+#'   labelled value `"(1) Yes"` is read as its code). `NULL` (or `"all"`,
+#'   the form the command line and the other languages take) gives the
+#'   whole distribution: the percentage of each code found in the
+#'   victimisations of the type, one after the other.
 #' @param est `"vic"` (the default), percentages of victimisations, or
 #'   `"incident"`, percentages of incidents.
 #' @param na `"denominator"` (the default): a victimisation whose `chr`
 #'   is missing stays in the denominator; `"drop"`: it is left out.
 #' @inheritParams ncvrt
-#' @return A data frame with a row per year (or pool) and domain: `year`
-#'   (or `pool`), `group` (with `by`), `pc` (percent), `se`, `lo`, `hi`,
+#' @return A data frame with a row per year (or pool) and domain (and,
+#'   with `val = NULL`, per code, in the column `val` after the year):
+#'   `year` (or `pool`), `group` (with `by`), `pc` (percent), `se`, `lo`,
+#'   `hi`,
 #'   `cv`, `rse`, `nvic` (the victimisations of the denominator, with
 #'   their series), `df` and `flag`; attribute `"unmatched"` as for
 #'   [ncvrt()].
@@ -720,6 +732,8 @@ ncvrt <- function(
 #' # the percentage of violent victimisations reported to the police
 #' ncvpc(inc, pop, "V4399", 1)
 #' ncvpc(inc, pop, "V4399", 1, by = "V3018")
+#' # every code of the column in one call
+#' ncvpc(inc, pop, "V4399", val = NULL)
 #' @export
 ncvpc <- function(
   inc,
@@ -747,10 +761,20 @@ ncvpc <- function(
   est <- .ckmarg("est", fn)
   na <- .ckmarg("na", fn)
   .pnltxt(chr, "chr", fn)
-  val <- .cknum(val, "val", fn, scalar = FALSE)
+  all <- is.null(val) || identical(val, "all")
+  val <- if (!all) .cknum(val, "val", fn, scalar = FALSE)
   d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val,
                list(ie = est == "incident", na = na))
-  .ncvrun(d, .ncvset(d, year, pool, fn), o, fn)
+  us <- .ncvset(d, year, pool, fn)
+  if (!all) {
+    return(.ncvrun(d, us, o, fn))
+  }
+  cd <- sort(unique(d[["ic"]][!is.na(d[["ii"]]) & !is.na(d[["ic"]])]))
+  if (!length(cd)) {
+    .ckstop(fn, "column %s of `inc` holds no code in the victimisations %s",
+            chr, "of the type")
+  }
+  .ncvrun(d, us, o, fn, cd)
 }
 
 #' Test of the difference between two NCVS estimates
@@ -1724,7 +1748,18 @@ ncvplt <- function(
     n[[i[[j]]]] <- n[[i[[j]]]] + inc[["nser"]][[j]]
     w[[i[[j]]]] <- w[[i[[j]]]] + inc[["wser"]][[j]]
   }
-  list(n = n, w = w, out = sum(!ok))
+  list(n = n, w = w, out = sum(!ok), i = i)
+}
+
+# Per interview of d, the weights of its victimisations whose code of
+# chr is among v, summed in the incidents' order.
+.ncvva <- function(d, v) {
+  i <- d[["ii"]]
+  w <- numeric(length(d[["w"]]))
+  for (j in which(!is.na(i) & d[["ic"]] %in% v)) {
+    w[[i[[j]]]] <- w[[i[[j]]]] + d[["iw"]][[j]]
+  }
+  w
 }
 
 # The checks shared by ncvrt() and ncvpc(): level (svymx() checks it),
@@ -1749,7 +1784,9 @@ ncvplt <- function(
 # weight w, collection year yr, pseudo-stratum st and half-sample ps as
 # text, group g (NULL without by), the series-adjusted weights vw (the
 # incident weights with opt$ie) and counts nv of their victimisations of
-# the type and, with chr, the weights va of those with the characteristic;
+# the type and, with chr, the weights va of those with the characteristic
+# (and per victimisation of the type its interview ii, weight iw and code
+# ic, for .ncvva());
 # out, the victimisations of the type with no interview to carry them.
 # With opt$pv, what the prevalence weights need (.ncvpvd()).
 .ncvdat <- function(inc, pop, type, by, abroad, cap, fn, chr = NULL,
@@ -1799,8 +1836,10 @@ ncvplt <- function(
     d[["g"]] <- g
   }
   if (!is.null(chr)) {
-    hit <- keep & .pnlcod(inc[[chr]]) %in% val
-    d[["va"]] <- .ncvsum(inc[hit, , drop = FALSE], pp, ks)[["w"]]
+    d[["ii"]] <- s[["i"]]
+    d[["iw"]] <- inc[["wser"]][keep]
+    d[["ic"]] <- .pnlcod(inc[[chr]])[keep]
+    if (!is.null(val)) d[["va"]] <- .ncvva(d, val)
   }
   if (isTRUE(opt$pv)) {
     d <- .ncvpvd(d, inc[keep, , drop = FALSE], pp, ks, opt$tis, pers)
@@ -2121,10 +2160,21 @@ ncvplt <- function(
 
 # The estimates us of ncvrt() or ncvpc(), by .ncvone(), with the
 # victimisations left out; those of years without design variables are
-# named in a warning and in the attribute "note".
-.ncvrun <- function(d, us, o, fn) {
-  rs <- lapply(us, function(u) .ncvone(d, u, o, fn))
-  nd <- sort(unique(unlist(lapply(rs, attr, "nod"))))
+# named in a warning and in the attribute "note". With the codes cd, each
+# estimate once per code, the code in the column val.
+.ncvrun <- function(d, us, o, fn, cd = NULL) {
+  rs <- list()
+  nd <- NULL
+  for (u in us) {
+    for (v in if (is.null(cd)) list(NULL) else as.list(cd)) {
+      if (!is.null(v)) d[["va"]] <- .ncvva(d, v)
+      r <- .ncvone(d, u, o, fn)
+      nd <- c(nd, attr(r, "nod"))
+      if (!is.null(v)) r <- cbind(r[1L], val = v, r[-1L])
+      rs[[length(rs) + 1L]] <- r
+    }
+  }
+  nd <- sort(unique(nd))
   r <- do.call(rbind, rs)
   row.names(r) <- NULL
   attr(r, "nod") <- NULL
