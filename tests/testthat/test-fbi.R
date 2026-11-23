@@ -75,10 +75,12 @@ test_that("nibjn() joins at the incident and at the victim", {
   expect_identical(v[["victim_id"]], c(101, 101, 102, 201, 999))
   expect_identical(v[["offense_code"]], c("13A", "290", "13A", "23H", "13A"))
   expect_identical(v[["age_num"]], c(34, 34, 8, 61, NA))
-  expect_identical(v[["agency_id"]], c(7, 7, 7, 7, NA))
+  # victim 999 is missing: its pair takes incident 1 from offense 11
+  expect_identical(v[["incident_id"]], c(1, 1, 1, 2, 1))
+  expect_identical(v[["agency_id"]], c(7, 7, 7, 7, 7))
   expect_identical(
     attr(v, "unmatched"),
-    c(incident = 1L, offense = 0L, victim = 1L, label = 1L, segment = 1L)
+    c(incident = 0L, offense = 0L, victim = 1L, label = 1L, segment = 1L)
   )
   # data_year is the victim's own
   expect_identical(sum(names(v) == "data_year"), 1L)
