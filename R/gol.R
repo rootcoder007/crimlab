@@ -14,8 +14,9 @@
 #' and Indigenous men in the offender security level larger at the
 #' low-to-medium threshold than at the medium-to-high one; a
 #' proportional-odds model would give a single effect for both. `gologt()`
-#' fits the cumulative form by maximum likelihood, not their Bayesian
-#' model, so its estimates are not expected to match theirs.
+#' fits these models by maximum likelihood (the cumulative one, or with
+#' `fam = "acat"` the adjacent-category one), not their Bayesian model, so
+#' its estimates are not expected to match theirs.
 #'
 #' The parameters are estimated by maximum likelihood (quasi-Newton steps
 #' with the analytic gradient, in the compiled core), with standard errors
@@ -73,6 +74,8 @@
 #' scales and are not to be compared with each other. Use `"acat"` when a
 #' study reports adjacent-category effects, as the figures of O'Connell and
 #' Laniyonu (2025) appear to, or when a free cumulative fit crosses.
+#' [acatlg()] fits the same adjacent-category model, with the same
+#' estimates and standard errors.
 #'
 #' A slope that differs between cuts describes the data; it does not by
 #' itself show that a tool treats people unfairly, and a difference by

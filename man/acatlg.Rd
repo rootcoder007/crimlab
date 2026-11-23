@@ -38,7 +38,10 @@ The adjacent-category logit compares each level of an ordered outcome
 with the level just below it:
 \deqn{\log\{P(y = j + 1) / P(y = j)\} = a_j + x'b_j, \quad
   j = 1, \dots, M - 1.}
-\code{\link[=gologt]{gologt()}} instead compares all the levels above a cut with all those at
+It is the model of \code{\link[=gologt]{gologt()}} with \code{fam = "acat"}, which gives the same
+estimates and standard errors; here it is fitted by Newton's method,
+\code{fit} adds \code{bic}, and the result has class \code{acatlg}. \code{\link[=gologt]{gologt()}} by
+default instead compares all the levels above a cut with all those at
 or below it, \eqn{P(y > j) = F(a_j + x'b_j)} (the cumulative logit).
 With slopes free by threshold the two have as many parameters but
 answer different questions. An adjacent-category slope is the change in
