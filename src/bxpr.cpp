@@ -177,15 +177,15 @@ SEXP C_clab_r_trnsp(SEXP x, SEXP y, SEXP d, SEXP s, SEXP gen, SEXP trim, SEXP nb
 }
 
 SEXP C_clab_r_rcttml(SEXP x, SEXP y, SEXP d, SEXP bin, SEXP inter, SEXP gx, SEXP g, SEXP gbound, SEXP bounds,
-                     SEXP qbound) {
+                     SEXP qbound, SEXP se) {
   clab::who = "rcttml";
   const int n = Rf_length(y), p = Rf_ncols(x);
   SEXP v[2];
   v[0] = PROTECT(Rf_allocVector(REALSXP, 6));
   v[1] = PROTECT(Rf_allocVector(REALSXP, 3));
-  kc(clab_rcttml(REAL(x), n, p, REAL(y), INTEGER(d), Rf_asLogical(bin), Rf_asLogical(inter), Rf_asLogical(gx),
-                 Rf_asReal(g), Rf_asReal(gbound), REAL(bounds)[0], REAL(bounds)[1], Rf_asReal(qbound), REAL(v[0]),
-                 REAL(v[1])),
+  kc(clab_rcttmls(REAL(x), n, p, REAL(y), INTEGER(d), Rf_asLogical(bin), Rf_asLogical(inter), Rf_asLogical(gx),
+                  Rf_asReal(g), Rf_asReal(gbound), REAL(bounds)[0], REAL(bounds)[1], Rf_asReal(qbound),
+                  Rf_asInteger(se), REAL(v[0]), REAL(v[1])),
      "the outcome or treatment model cannot be fitted: the covariates are collinear, or separate the outcome or "
      "the arms.");
   static const char *const nms[] = {"out", "aux"};

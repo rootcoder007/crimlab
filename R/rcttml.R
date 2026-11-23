@@ -22,6 +22,24 @@
 #' the difference in means (`unadj`, with the unpooled standard error);
 #' intervals and p-values are normal.
 #'
+#' `se` gives the `gcomp` row a standard error. `"hc2"` (continuous
+#' outcome) is the HC2 sandwich of the least-squares fit (MacKinnon and
+#' White 1985): with \eqn{\hat e_i} the residuals, \eqn{h_i} the hat values
+#' and \eqn{a_i} the weight of participant \eqn{i} in the estimate (a
+#' combination of the coefficients: that of `d`, plus those of `d` times
+#' each covariate at the covariate's mean with `inter = TRUE`),
+#' \deqn{\widehat{V} = \sum_i a_i^2 \hat e_i^2 / (1 - h_i);}
+#' with `inter = TRUE` this is Lin's (2013) estimate and error. `"if"`
+#' (either outcome) is the influence function of the g-computation
+#' (Tsiatis, Davidian, Zhang and Lu 2008), with \eqn{Q_1}, \eqn{Q_0} the
+#' unfluctuated predictions and \eqn{g} the chance of treatment used,
+#' \deqn{\phi_i = \frac{d_i}{g_i} (y_i - Q_{1i}) + Q_{1i} -
+#'   \frac{1 - d_i}{1 - g_i} (y_i - Q_{0i}) - Q_{0i} - \hat\Delta,}
+#' standard error \eqn{\sqrt{\sum \phi_i^2} / n}. Prefer `"hc2"` for a
+#' continuous outcome analysed by regression, as regulators describe it
+#' (FDA 2023), and `"if"` for the standardised risk difference of a 0/1
+#' outcome. The default `"none"` leaves the row without one, as before.
+#'
 #' @param data A data frame, one row per participant of the trial.
 #' @param y The name of the outcome column (numbers; 0 or 1 for
 #'   `"binomial"`).
@@ -39,6 +57,8 @@
 #' @param bounds `NULL` (the range of `y`) or two numbers, below and above
 #'   every outcome, that put a continuous outcome on `[0, 1]`.
 #' @param qbound The bound of the scaled `Q`, above 0 and below 0.5.
+#' @param se The standard error of the `gcomp` row: `"none"`, `"hc2"`
+#'   (`fam = "gaussian"` only) or `"if"`.
 #' @return An object of class `rcttml`, a list: `tab`, a data frame with
 #'   rows `tmle`, `gcomp` and `unadj` (`method`, `est`, `se`, `lo`, `hi`,
 #'   `p`); `eps`, the fluctuation; `g`, the smallest and largest chance of
@@ -57,6 +77,24 @@
 #'   van der Laan, M. J. and Rubin, D. (2006). Targeted maximum likelihood
 #'   learning. *The International Journal of Biostatistics*, 2(1), 11.
 #'   \doi{10.2202/1557-4679.1043}
+#'
+#'   Lin, W. (2013). Agnostic notes on regression adjustments to
+#'   experimental data: reexamining Freedman's critique. *The Annals of
+#'   Applied Statistics*, 7(1), 295-318. \doi{10.1214/12-AOAS583}
+#'
+#'   MacKinnon, J. G. and White, H. (1985). Some
+#'   heteroskedasticity-consistent covariance matrix estimators with
+#'   improved finite sample properties. *Journal of Econometrics*, 29(3),
+#'   305-325. \doi{10.1016/0304-4076(85)90158-7}
+#'
+#'   Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate
+#'   adjustment for two-sample treatment comparisons in randomized
+#'   clinical trials: a principled yet flexible approach. *Statistics in
+#'   Medicine*, 27(23), 4658-4677. \doi{10.1002/sim.3113}
+#'
+#'   U.S. Food and Drug Administration (2023). *Adjusting for Covariates
+#'   in Randomized Clinical Trials for Drugs and Biological Products*.
+#'   Guidance for Industry, May 2023 (docket FDA-2019-D-0934).
 #' @examples
 #' set.seed(10)
 #' n <- 300
@@ -66,6 +104,10 @@
 #' rcttml(d, "days", "t", c("prior", "age"))
 #' d$rearrest <- rbinom(n, 1, plogis(-1 - 0.6 * d$t + 0.4 * d$prior))
 #' rcttml(d, "rearrest", "t", "prior", fam = "binomial")$tab
+#' # standard errors for the g-computation row
+#' rcttml(d, "days", "t", c("prior", "age"), inter = TRUE, se = "hc2")$tab
+#' rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "if")$tab
+#' try(rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "hc2"))
 #' @export
 rcttml <- function(
   data,
@@ -79,7 +121,8 @@ rcttml <- function(
   gbound = 0.01,
   bounds = NULL,
   qbound = 0.005,
-  level = 0.95
+  level = 0.95,
+  se = c("none", "hc2", "if")
 ) {
   f <- "rcttml"
   dd <- .axdat(data, f)
@@ -98,9 +141,13 @@ rcttml <- function(
   qbound <- .cknum(qbound, "qbound", f, positive = TRUE)
   if (qbound >= 0.5) .ckstop(f, "`qbound` must be below 0.5")
   level <- .xpopen(level, "level", f)
+  se <- .ckmarg("se", f)
+  if (se == "hc2" && fam == "binomial") {
+    .ckstop(f, "`se = \"hc2\"` is for `fam = \"gaussian\"`")
+  }
   k <- .Call(C_clab_r_rcttml, xm, yv, as.integer(dv), fam == "binomial",
              inter, gx, if (is.null(g)) NA_real_ else g, gbound, bounds,
-             qbound)
+             qbound, match(se, c("none", "hc2", "if")) - 1L)
   structure(
     list(tab = .rttab(k$out, level), eps = k$aux[1L], g = k$aux[2:3],
          fam = fam, bounds = bounds, n = nrow(dd), level = level),

@@ -119,3 +119,62 @@ test_that("rcttml() refuses trials it cannot adjust", {
                      "fitted: the covariates are collinear, or separate the",
                      "outcome or the arms."), fixed = TRUE)
 })
+
+# The HC2 error of the contrast l of a least-squares fit, written out.
+rt_hc2 <- function(fit, l) {
+  x <- stats::model.matrix(fit)
+  a <- x %*% solve(crossprod(x), l)
+  h <- stats::hatvalues(fit)
+  sqrt(sum(a^2 * stats::residuals(fit)^2 / (1 - h)))
+}
+
+# The influence-function error of the g-computation, written out.
+rt_gcif <- function(m1, m0, y, t, g) {
+  ph <- t / g * (y - m1) + m1 - (1 - t) / (1 - g) * (y - m0) - m0 -
+    mean(m1 - m0)
+  sqrt(sum(ph^2)) / length(y)
+}
+
+test_that("rcttml() gives the g-computation an HC2 or an IF error", {
+  d <- rt_dat()
+  r <- rcttml(d, "y", "t", c("prior", "age"), se = "hc2")
+  fit <- stats::lm(y ~ t + prior + age, d)
+  expect_equal(r$tab$se[2L], rt_hc2(fit, c(0, 1, 0, 0)), tolerance = 1e-10)
+  # Lin's estimate: the contrast at the covariate means
+  li <- rcttml(d, "y", "t", c("prior", "age"), inter = TRUE, se = "hc2")
+  fi <- stats::lm(y ~ t + prior + age + t:prior + t:age, d)
+  l <- c(0, 1, 0, 0, mean(d$prior), mean(d$age))
+  expect_equal(li$tab$est[2L], sum(l * stats::coef(fi)), tolerance = 1e-10)
+  expect_equal(li$tab$se[2L], rt_hc2(fi, l), tolerance = 1e-10)
+  # the influence function, with the share treated as g
+  q1 <- stats::predict(fit, transform(d, t = 1))
+  q0 <- stats::predict(fit, transform(d, t = 0))
+  f <- rcttml(d, "y", "t", c("prior", "age"), se = "if")
+  expect_equal(f$tab$se[2L], rt_gcif(q1, q0, d$y, d$t, mean(d$t)),
+               tolerance = 1e-10)
+  b <- rcttml(d, "b", "t", "prior", fam = "binomial", g = 0.5, se = "if")
+  gb <- stats::glm(b ~ t + prior, stats::binomial(), d,
+                   control = stats::glm.control(epsilon = 1e-14,
+                                                maxit = 100))
+  p1 <- stats::predict(gb, transform(d, t = 1), type = "response")
+  p0 <- stats::predict(gb, transform(d, t = 0), type = "response")
+  expect_equal(b$tab$se[2L], rt_gcif(p1, p0, d$b, d$t, 0.5),
+               tolerance = 1e-8)
+  z <- stats::qnorm(0.975)
+  expect_equal(b$tab$hi[2L], b$tab$est[2L] + z * b$tab$se[2L],
+               tolerance = 1e-15)
+  # the other rows, and the default, are as before
+  n <- rcttml(d, "y", "t", c("prior", "age"))
+  expect_identical(rcttml(d, "y", "t", c("prior", "age"), se = "none"), n)
+  expect_identical(r$tab[-2L, ], n$tab[-2L, ])
+  expect_identical(r$tab$est, n$tab$est)
+})
+
+test_that("rcttml() refuses an HC2 error for a binary outcome", {
+  d <- rt_dat()
+  expect_error(rcttml(d, "b", "t", fam = "binomial", se = "hc2"),
+               "rcttml: `se = \"hc2\"` is for `fam = \"gaussian\"`.",
+               fixed = TRUE)
+  expect_error(rcttml(d, "y", "t", se = "boot"), "rcttml: `se` must be one of",
+               fixed = TRUE)
+})

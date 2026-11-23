@@ -19,6 +19,7 @@
 
 #include "crimlab.h"
 #include "kutil.h"
+#include "gla.h"
 #include "xls.h"
 
 namespace {
@@ -37,12 +38,48 @@ int lgt(const double *x, int n, int q, const double *y, std::vector<double> &cf)
   return clab_lgtreg(x, n, q, y, 1e-10, 50, cf.data(), se.data(), &dev, wk.data(), iw.data());
 }
 
+// The HC2 standard error of the g-computation of a linear Q (Lin 2013;
+// MacKinnon and White 1985). On the centred columns of pr (d, x, d x),
+// the estimate is c' b, c = 1 for d and the mean of x_j for d x_j (0
+// else); a_i = c' (Xc'Xc)^-1 xc_i, h_i = 1 / n + xc_i' (Xc'Xc)^-1 xc_i
+// (the intercept is orthogonal to the centred columns), e the residuals:
+// sqrt(sum a_i^2 e_i^2 / (1 - h_i)), NaN when a hat value reaches 1.
+double hc2(const xls::Proj &pr, int p, int inter, const double *e) {
+  const int n = pr.n, k = pr.k;
+  std::vector<double> u(z(k), 0.0), t(z(k) * z(n));
+  u[0] = 1;
+  for (int j = 0; inter && j < p; ++j) u[z(p) + z(j) + 1] = pr.mu[z(j) + 1];
+  gla::fsolve(pr.l.data(), k, u.data(), 1);
+  gla::bsolve(pr.l.data(), k, u.data(), 1);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < k; ++j) t[z(i) * z(k) + z(j)] = pr.xc[z(j) * z(n) + z(i)];
+  }
+  gla::fsolve(pr.l.data(), k, t.data(), n);
+  double v = 0;
+  for (int i = 0; i < n; ++i) {
+    double a = 0, h = 1.0 / n;
+    for (int j = 0; j < k; ++j) {
+      a += u[z(j)] * pr.xc[z(j) * z(n) + z(i)];
+      h += t[z(i) * z(k) + z(j)] * t[z(i) * z(k) + z(j)];
+    }
+    if (h > 1 - 1e-10) return kutil::nan();
+    v += a * a * e[i] * e[i] / (1 - h);
+  }
+  return std::sqrt(v);
+}
+
 }  // namespace
 
 extern "C" int clab_rcttml(const double *x, int n, int p, const double *y, const int *d, int fam, int inter, int gx,
                            double g0, double gbound, double lo, double hi, double qbound, double *out,
-                           double *aux) CLAB_TRY {
-  if (n < 2 || p < 0 || fam < 0 || fam > 1 || !(gbound >= 0 && gbound < 0.5) || !(qbound > 0 && qbound < 0.5) ||
+                           double *aux) {
+  return clab_rcttmls(x, n, p, y, d, fam, inter, gx, g0, gbound, lo, hi, qbound, 0, out, aux);
+}
+
+extern "C" int clab_rcttmls(const double *x, int n, int p, const double *y, const int *d, int fam, int inter,
+                            int gx, double g0, double gbound, double lo, double hi, double qbound, int se,
+                            double *out, double *aux) CLAB_TRY {
+  if (n < 2 || p < 0 || fam < 0 || fam > 1 || se < 0 || se > 2 || (se == 1 && fam != 0) || !(gbound >= 0 && gbound < 0.5) || !(qbound > 0 && qbound < 0.5) ||
       (gx && p < 1) || (fam == 0 && !(hi > lo))) {
     return CLAB_EARG;
   }
@@ -78,11 +115,13 @@ extern "C" int clab_rcttml(const double *x, int n, int p, const double *y, const
       if (inter) zm[(z(p) + z(j) + 1) * z(n) + z(i)] = d[i] * v;
     }
   }
+  double hc = kutil::nan();
   if (fam == 0) {
     xls::Proj pr;
     if (!pr.make(zm.data(), n, nullptr, q, nullptr)) return CLAB_EDOM;
     std::vector<double> r(z(n));
     pr.res(y, r.data(), cf.data());
+    if (se == 1) hc = hc2(pr, p, inter, r.data());
   } else {
     const int rc = lgt(zm.data(), n, q, y, cf);
     if (rc != CLAB_OK) return rc;
@@ -102,7 +141,7 @@ extern "C" int clab_rcttml(const double *x, int n, int p, const double *y, const
   double gc = 0;
   for (int i = 0; i < n; ++i) gc += q1[z(i)] - q0[z(i)];
   out[1] = gc / n;
-  out[4] = kutil::nan();
+  out[4] = hc;
   // g: a logistic regression on x, a known value or the share treated
   if (gx) {
     std::vector<double> gf;
@@ -122,6 +161,17 @@ extern "C" int clab_rcttml(const double *x, int n, int p, const double *y, const
     v = std::fmin(1 - gbound, std::fmax(gbound, v));
     gmin = std::fmin(gmin, v);
     gmax = std::fmax(gmax, v);
+  }
+  if (se == 2) {
+    // the influence function of the g-computation (Tsiatis et al. 2008):
+    // d / g (y - Q1) + Q1 - (1 - d) / (1 - g) (y - Q0) - Q0 - est
+    double v = 0;
+    for (int i = 0; i < n; ++i) {
+      const double gi = g[z(i)], m1 = q1[z(i)], m0 = q0[z(i)];
+      const double ph = d[i] / gi * (y[i] - m1) + m1 - (1 - d[i]) / (1 - gi) * (y[i] - m0) - m0 - out[1];
+      v += ph * ph;
+    }
+    out[4] = std::sqrt(v) / n;
   }
   // the bounded scale: y and Q on [0, 1], Q kept in [qbound, 1 - qbound]
   const double sc = fam == 0 ? hi - lo : 1, o0 = fam == 0 ? lo : 0;

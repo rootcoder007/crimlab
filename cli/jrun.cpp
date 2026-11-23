@@ -2191,7 +2191,7 @@ const Ent ents[] = {
     {"specrv", "data y d x? opt? se? level? null? nsim? seed?", ax::specrv},
     {"gensw", "data s x target? trim? bins?", ax::gensw},
     {"trnsp", "data y d s x target? trim? nboot? level? seed?", ax::trnsp},
-    {"rcttml", "data y d x? fam? inter? g? gx? gbound? bounds? qbound? level?", ax::rcttml},
+    {"rcttml", "data y d x? fam? inter? g? gx? gbound? bounds? qbound? level? se?", ax::rcttml},
     {"rscchi", "x y w? strata? psu? fpc?", ax::rscchi},
     {"mipmm", "data y x? m? k? maxit? ridge? fy? fx? level? seed?", ax::mipmm},
     {"ifesc", "data y d unit time x? r? rmax? se? nboot? seed? level? tol? maxit?", ax::ifesc},

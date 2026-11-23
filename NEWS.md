@@ -213,6 +213,11 @@
   out. `arm = TRUE` adds the mean outcome under each arm with its
   standard error for `"irm"`, `"aipw"` and `"tmle"`. Without them the
   results are as before.
+* `rcttml()` gives its g-computation row a standard error with `se =
+  "hc2"`, the HC2 sandwich of the least-squares fit (Lin's error with
+  `inter = TRUE`), or `se = "if"`, the influence function of the
+  standardised effect for either outcome. Without it the row has none,
+  as before.
 
 # crimlab 0.0.4
 

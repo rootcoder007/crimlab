@@ -5081,6 +5081,18 @@ int clab_trnsp(const double *x, int n, int p, const double *y, const int *d, con
 int clab_rcttml(const double *x, int n, int p, const double *y, const int *d, int fam, int inter, int gx,
                 double g0, double gbound, double lo, double hi, double qbound, double *out,
                 double *aux);
+/* clab_rcttml() with the standard error of the plug-in of Q: se 0, none
+ * (NaN, as clab_rcttml()); 1 (fam 0 only), HC2 (Lin 2013, MacKinnon and
+ * White 1985): sqrt(sum a_i^2 e_i^2 / (1 - h_i)) with e the least-squares
+ * residuals, h the hat values and a_i the weight of row i in the
+ * estimate's contrast of the coefficients, NaN when a hat value reaches
+ * 1; 2, the influence function of the g-computation (Tsiatis et al.
+ * 2008): phi_i = d_i / g_i (y_i - Q1_i) + Q1_i - (1 - d_i) / (1 - g_i)
+ * (y_i - Q0_i) - Q0_i - est, with g the bounded chance of treatment,
+ * sqrt(sum phi^2) / n. Else as clab_rcttml(). */
+int clab_rcttmls(const double *x, int n, int p, const double *y, const int *d, int fam, int inter,
+                 int gx, double g0, double gbound, double lo, double hi, double qbound, int se,
+                 double *out, double *aux);
 
 /* ------------------------------------------------------------------------
  * Survey tests and imputation: the Rao-Scott test (rsc.cpp) and multiple

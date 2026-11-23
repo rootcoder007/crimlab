@@ -829,11 +829,14 @@ bool rcttml(Ctx &c, Val &out) {
   if (qb >= 0.5) return ckstop(c, "`qbound` must be below 0.5");
   double lv = 0;
   CK(xopen(c, "level", 0.95, lv));
+  int sek = 0;
+  CK(marg(c, "se", {"none", "hc2", "if"}, sek));
+  if (sek == 1 && fam == 1) return ckstop(c, "`se = \"hc2\"` is for `fam = \"gaussian\"`");
   std::vector<int> di(n);
   for (std::size_t i = 0; i < n; ++i) di[i] = sat<int>(dv[i]);
   std::vector<double> o(6), aux(3);
-  const int rc = clab_rcttml(pd(xm), sat<int>(n), sat<int>(xc.size()), yv.data(), di.data(), fam,
-                             inter, gx, g0, gb, lo, hi, qb, o.data(), aux.data());
+  const int rc = clab_rcttmls(pd(xm), sat<int>(n), sat<int>(xc.size()), yv.data(), di.data(), fam,
+                              inter, gx, g0, gb, lo, hi, qb, sek, o.data(), aux.data());
   if (rc == CLAB_EDOM) {
     return c.fail("the outcome or treatment model cannot be fitted: the covariates are collinear, or separate the "
                   "outcome or the arms.");
