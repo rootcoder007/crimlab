@@ -196,8 +196,8 @@
 #' from \eqn{\lambda_{max}}{lambda_max} to \eqn{\lambda_{max}/100}{
 #' lambda_max / 100}, equally spaced on the log scale (a smaller penalty
 #' is reached by giving `lam`; the iterations slow down as it falls).
-#' The cells of \eqn{\mathcal{O}}{O}, taken time by time and unit by unit within a
-#' time (sorted), are dealt at
+#' The cells of \eqn{\mathcal{O}}{O}, taken time by time and unit by
+#' unit within a time (sorted), are dealt at
 #' random (seed `seed`) into `nfold` folds; for each fold the estimator is
 #' fitted on the other cells along the grid (each fit starting from the
 #' previous one) and the mean squared error of \eqn{Y_{it} - \hat

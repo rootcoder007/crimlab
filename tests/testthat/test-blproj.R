@@ -40,7 +40,8 @@ test_that("blproj: the formulas written out, lm() and sandwich", {
     solve(crossprod(a))
   expect_equal(r$coef$est, as.vector(b), tolerance = 1e-10)
   expect_equal(unname(r$vcov), unname(v), tolerance = 1e-10)
-  expect_equal(r$coef$lo, as.vector(b) - qt(0.95, n - 3) * unname(sqrt(diag(v))),
+  expect_equal(r$coef$lo,
+               as.vector(b) - qt(0.95, n - 3) * unname(sqrt(diag(v))),
                tolerance = 1e-10)
   f <- lm(g ~ x)
   expect_equal(r$coef$est, unname(coef(f)), tolerance = 1e-10)
