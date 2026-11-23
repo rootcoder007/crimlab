@@ -1516,3 +1516,23 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   }
   list(i = i, j = j, w = w[["w"]])
 }
+
+#' @export
+print.acatlg <- function(x, ...) {
+  .golprt(x, "acatlg")
+}
+
+#' @export
+print.bayord <- function(x, ...) {
+  f <- x[["fit"]]
+  cat("bayord: ", if (identical(x[["fam"]], "acat")) {
+    "adjacent-category"
+  } else {
+    "cumulative"
+  }, " logit, ", x[["n"]], " rows, ", length(x[["lev"]]), " levels; ",
+  f[["chains"]], " chains of ", f[["iter"]], " draws after ", f[["warm"]],
+  ", acceptance ", format(signif(f[["acc"]], 3)),
+  if (f[["div"]] > 0) paste0(", ", f[["div"]], " divergent"), "\n", sep = "")
+  print(x[["coef"]], row.names = FALSE)
+  invisible(x)
+}

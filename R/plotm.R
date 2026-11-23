@@ -33,7 +33,11 @@
 #'   fitted trend), `stkflw` (population, person-days, average daily
 #'   population and length of stay), `dktflw`
 #'   (clearance rate and pending cases), `jpipe`, `hsper`, `yoypx` (percent
-#'   change with its interval), `cumrsk`, `agemix` and `apcie`.
+#'   change with its interval), `cumrsk`, `agemix`, `apcie`, `crcar` (the
+#'   share of persons offending in each period and the share who have
+#'   offended by it) and `gbtrj` (the fitted trajectory of each group as a
+#'   line, the mean of the persons assigned to it at each time as points,
+#'   the groups' shares in the key).
 #' * Curves: `kmrec` and `lftab` (survival), `lnroc` (lineup ROC curves),
 #'   `lnkpr` (the ROC of the linkage model), `cconc` (Lorenz curve),
 #'   `crossk` (cross K function), `bandx` (the statistic against the top
@@ -93,6 +97,10 @@
 #'             c(1, 1, 1, 2, 2, 2, 3, 3), time = c(1, 2, 3, 1, 2, 3, 1, 2)))
 #' set.seed(1)
 #' plot(cconc(rpois(200, 2), nsim = 0))
+#' p <- data.frame(id = rep(1:40, each = 5), time = rep(1:5, 40))
+#' p$y <- rpois(200, ifelse(p$id <= 15, 0.3, 0.5 * p$time))
+#' plot(gbtrj(p, "id", "y", k = 2, deg = 1))
+#' plot(crcar(p, "id", "y"))
 NULL
 
 # ---- estimates with intervals ------------------------------------------------
@@ -493,6 +501,40 @@ plot.cumrsk <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .plines(d$age, list(cumrisk = d$cumrisk),
           .pmain(main, "Cumulative risk by age"), "Age", "Cumulative risk",
           col, pal, lo = list(d$lo), hi = list(d$hi), ...)
+  invisible(d)
+}
+
+#' @rdname plotm
+#' @export
+plot.crcar <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "crcar", "pop")
+  d <- x$pop[c("time", "prev", "cum")]
+  .plines(d$time, list(`in the period` = d$prev, `by the period` = d$cum),
+          .pmain(main, "Participation in offending"), "Period",
+          "Share of persons observed", col, pal, ...)
+  invisible(d)
+}
+
+#' @rdname plotm
+#' @export
+plot.gbtrj <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "gbtrj", c("fit", "groups"))
+  d <- x$fit
+  sh <- x$groups$share
+  k <- length(sh)
+  cl <- .pcols(k, col, pal)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  .pfrm(range(d$time), .prange(d$fit, d$obs),
+        .pmain(main, "Group trajectories: fitted lines, observed means"),
+        "Time", "Outcome", ...)
+  for (j in seq_len(k)) {
+    s <- d[d$group == j, , drop = FALSE]
+    graphics::lines(s$time, s$fit, col = cl[[j]], lty = j, lwd = 2)
+    graphics::points(s$time, s$obs, col = cl[[j]], pch = .ppch(j))
+  }
+  .pkey("topright", sprintf("group %d (%.1f%%)", seq_len(k), 100 * sh), cl,
+        lty = seq_len(k), pch = .ppch(seq_len(k)))
   invisible(d)
 }
 

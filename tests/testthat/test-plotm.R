@@ -413,3 +413,28 @@ test_that("a result missing its parts is refused, with the plot's message", {
   expect_error(drw(plot(e, col = "nocolour")), "^plot: `col` must be colours")
   expect_error(drw(plot(e, pal = "neon")), "^plot: the palette must be")
 })
+
+test_that("gbtrj and crcar results have plot methods that return their data", {
+  p <- data.frame(id = rep(1:30, each = 5), time = rep(1:5, 30))
+  p$y <- as.numeric((p$id * p$time) %% 7 < 2)
+  g <- gbtrj(p, "id", "y", k = 1, model = "logit")
+  f <- tempfile(fileext = ".pdf")
+  grDevices::pdf(f)
+  on.exit({
+    grDevices::dev.off()
+    unlink(f)
+  })
+  op <- graphics::par(no.readonly = TRUE)
+  d <- plot(g)
+  expect_identical(d, g$fit)
+  # the observed mean of the one group at each time, by hand
+  expect_equal(d$obs, as.vector(tapply(p$y, p$time, mean)), tolerance = 1e-15)
+  r <- crcar(p, "id", "y")
+  e <- plot(r, main = "Careers")
+  expect_identical(e, r$pop[c("time", "prev", "cum")])
+  # what a method sets is put back (the plot region is that of the plot)
+  k <- c("mar", "mfrow", "mgp", "las", "cex", "oma", "xpd", "bty")
+  expect_identical(graphics::par(no.readonly = TRUE)[k], op[k])
+  expect_error(plot(structure(list(), class = "gbtrj")),
+               "`x` is not a complete gbtrj result")
+})
