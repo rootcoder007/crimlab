@@ -331,8 +331,29 @@ bool trndrr(Ctx &c, Val &out) {
     for (std::size_t i = 0; i < sn; ++i) nn[sat<std::size_t>(l.code[i])] += yy[i];
     double x2 = 0;
     for (std::size_t g = 0; g < sg; ++g) x2 += (nn[g] - ex[g]) * (nn[g] - ex[g]) / ex[g];
+    // numeric seasons in numeric order (1, 2, ..., 12, not 1, 10, 11, 12, 2)
+    std::vector<std::string> lev = l.lev;
+    bool allnum = c["seas"].t == Val::ARR;
+    if (allnum) {
+      for (const Val &e : c["seas"].a) allnum = allnum && e.t == Val::NUM;
+    }
+    if (allnum) {
+      std::vector<std::size_t> o(sg);
+      std::vector<double> v(sg);
+      for (std::size_t g = 0; g < sg; ++g) {
+        o[g] = g;
+        v[g] = std::strtod(l.lev[g].c_str(), nullptr);
+      }
+      std::stable_sort(o.begin(), o.end(), [&v](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+      std::vector<double> n2(sg);
+      for (std::size_t g = 0; g < sg; ++g) {
+        lev[g] = l.lev[o[g]];
+        n2[g] = nn[o[g]];
+      }
+      nn = n2;
+    }
     Frame tab;
-    tab.str("season", l.lev);
+    tab.str("season", lev);
     tab.num("n", nn);
     tab.num("expd", ex);
     sv = vobj();

@@ -70,7 +70,9 @@
 #'   (`s`, its variance `var`, `tau`, `p`, `exact`); `sen` (`slope`, `int`,
 #'   `lo`, `hi`, `clamp`); `yoy` (`x`, `y`, the change `chg` and per cent
 #'   change `pct` on the period before); `seas`, `NULL` or a list of `tab`
-#'   (`season`, `n`, `expd`), `stat`, `df` and `p`; `fitted`, the Poisson
+#'   (`season`, `n`, `expd`; one row per season, in numeric order for
+#'   numbers, in the order of the levels for a factor, sorted for text),
+#'   `stat`, `df` and `p`; `fitted`, the Poisson
 #'   fitted counts; `n`, `alt` and `level`.
 #' @references
 #'   Sen, P. K. (1968). Estimates of the regression coefficient based on
