@@ -257,6 +257,9 @@ crcar <- function(
 ) {
   fn <- "crcar"
   a <- .crcin(d, id, y, time, fn)
+  if (any(a[["y"]] != floor(a[["y"]]), na.rm = TRUE)) {
+    .ckstop(fn, "`y` must name a column of counts from 0, or NA")
+  }
   k <- .cknum(k, "k", fn, min = 1, whole = TRUE)
   chr <- .cknum(chr, "chr", fn, min = 1)
   top <- .cknum(top, "top", fn, scalar = FALSE, positive = TRUE, max = 1)

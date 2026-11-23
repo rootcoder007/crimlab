@@ -523,6 +523,9 @@ inline Val crcpop(const Pp &a) {
 bool crcar(Ctx &c, Val &out) {
   Pp a;
   CK(crcin(c, a));
+  for (double v : a.y) {
+    if (!std::isnan(v) && v != std::floor(v)) return ckstop(c, "`y` must name a column of counts from 0, or NA");
+  }
   Nv kv, cv, tp;
   CK(cknumd(c, "k", 3, kv, 1, HUGE_VAL, false, true));
   CK(cknumd(c, "chr", 5, cv, 1));

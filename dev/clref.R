@@ -3192,6 +3192,7 @@ ok("crcar", d = cc, id = "id", y = "n", time = "age", chr = 3, top = c(0.25, 0.5
 ok("crcar", d = data.frame(i = 1:2, t = 1, y = 0), id = "i", y = "y", time = "t")
 bad("crcar", d = cc, id = "id", y = "n", time = "age", k = 0)
 bad("crcar", d = rbind(cc, cc[1, ]), id = "id", y = "n", time = "age")
+bad("crcar", d = data.frame(i = c(1, 1), t = 1:2, y = c(0.5, 1)), id = "i", y = "y", time = "t")
 np <- data.frame(IDPER = paste0("p", 1:16), IDHH = paste0("h", 1:16),
                  YEARQ = rep(c(2021.1, 2022.1), each = 8),
                  WGTPERCY = c(900, 1100, 1000, 1200, 800, 1000, 1300, 700), WGTHHCY = 2000 + 1:16,

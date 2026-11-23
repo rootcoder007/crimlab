@@ -188,6 +188,9 @@ test_that("crcar() refuses what it cannot read", {
   d2$n <- "a"
   expect_error(crcar(d2, "id", "n", "age"), "counts from 0, or NA")
   d2 <- d
+  d2$n[[1L]] <- 0.5
+  expect_error(crcar(d2, "id", "n", "age"), "counts from 0, or NA")
+  d2 <- d
   d2$age[[1L]] <- NA
   expect_error(crcar(d2, "id", "n", "age"), "`time` must name a column")
   expect_error(crcar(rbind(d, d[1L, ]), "id", "n", "age"),
