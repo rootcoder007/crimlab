@@ -3393,6 +3393,9 @@ ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 1, model = "cno
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 1, deg = 0, maxit = 1)
 bad("gbtrj", d = p4, id = "id", y = "y", time = "t", deg = 3)
 bad("gbtrj", d = p4, id = "id", y = "y", time = "t", model = "logit")
+ok("gbtrj", d = transform(p4, y = as.numeric(y > 1)), id = "id", y = "y", time = "t", k = 2, deg = 1,
+   model = "logit", maxit = 2)
+bad("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 5, deg = 0)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

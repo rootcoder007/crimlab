@@ -103,9 +103,13 @@ to \eqn{H - cI}, with \eqn{c} the first of \eqn{10^{-4}},
 \eqn{10^{-3}}, ... times its largest absolute diagonal element (at
 least 1) that makes it so, and the step goes uphill. It stops when the
 log-likelihood changes by at most \code{tol} times its size (\code{conv} 1), or
-after \code{maxit} iterations (\code{conv} 0); \code{conv} is also 0, with a warning,
+after \code{maxit} iterations (\code{conv} 0, with a warning: the result is then
+the last iterate, not a maximum, to be fitted again with a larger
+\code{maxit} or other \code{starts}); \code{conv} is also 0, with a warning,
 when it stops because no step was taken although one promised a gain
-above \code{tol}. The start with the largest
+above \code{tol}. A parameter whose variance from the information matrix is
+not positive, as happens away from a maximum, has \code{NA} for its
+standard error, \code{z} and \code{p}, never 0. The start with the largest
 log-likelihood is kept. Standard errors are from the observed
 information, the Hessian of the log-likelihood by central differences
 of its gradient (the gradient by the identity of Louis 1982, the
@@ -135,7 +139,8 @@ covariance between ages, \code{gbtrj()} estimates the curves and shares
 from individual data.
 
 Errors: those of \code{\link[=crcar]{crcar()}} for \code{d}, \code{id}, \code{y} and \code{time}; \code{k} not a
-whole number from 1 to 10; \code{deg} not a whole number from 0 to 5, or
+whole number from 1 to 10, or above the number of persons; \code{deg} not a
+whole number from 0 to 5, or
 not below the number of distinct times; \code{starts} not from 1 to 5;
 \code{maxit} not a whole number from 1; \code{tol} not positive; \code{y} not whole
 numbers for \code{"poisson"} and \code{"zip"}, not 0 or 1 for \code{"logit"}, or

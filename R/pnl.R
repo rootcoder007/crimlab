@@ -361,9 +361,13 @@ print.crcar <- function(x, ...) {
 #' \eqn{10^{-3}}, ... times its largest absolute diagonal element (at
 #' least 1) that makes it so, and the step goes uphill. It stops when the
 #' log-likelihood changes by at most `tol` times its size (`conv` 1), or
-#' after `maxit` iterations (`conv` 0); `conv` is also 0, with a warning,
+#' after `maxit` iterations (`conv` 0, with a warning: the result is then
+#' the last iterate, not a maximum, to be fitted again with a larger
+#' `maxit` or other `starts`); `conv` is also 0, with a warning,
 #' when it stops because no step was taken although one promised a gain
-#' above `tol`. The start with the largest
+#' above `tol`. A parameter whose variance from the information matrix is
+#' not positive, as happens away from a maximum, has `NA` for its
+#' standard error, `z` and `p`, never 0. The start with the largest
 #' log-likelihood is kept. Standard errors are from the observed
 #' information, the Hessian of the log-likelihood by central differences
 #' of its gradient (the gradient by the identity of Louis 1982, the
@@ -393,7 +397,8 @@ print.crcar <- function(x, ...) {
 #' from individual data.
 #'
 #' Errors: those of [crcar()] for `d`, `id`, `y` and `time`; `k` not a
-#' whole number from 1 to 10; `deg` not a whole number from 0 to 5, or
+#' whole number from 1 to 10, or above the number of persons; `deg` not a
+#' whole number from 0 to 5, or
 #' not below the number of distinct times; `starts` not from 1 to 5;
 #' `maxit` not a whole number from 1; `tol` not positive; `y` not whole
 #' numbers for `"poisson"` and `"zip"`, not 0 or 1 for `"logit"`, or
@@ -500,6 +505,9 @@ gbtrj <- function(
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   m <- .gbdat(a, model, deg, lo, hi, fn)
+  if (k > m[["n"]]) {
+    .ckstop(fn, "`k` must be at most the number of persons (%d)", m[["n"]])
+  }
   best <- NULL
   for (s in seq_len(starts)) {
     f <- .gbem(m, k, .gbstart(m, k, s), maxit, tol)
@@ -510,6 +518,10 @@ gbtrj <- function(
     warning(fn, ": no step raised the log-likelihood although its gradient ",
             "is not zero; the fit is not a maximum (`conv` is 0).",
             call. = FALSE)
+  } else if (best[["conv"]] == 0) {
+    warning(fn, ": the fit did not converge in ", format(maxit),
+            " iterations (`maxit`); it is not a maximum (`conv` is 0) and ",
+            "its standard errors are not those of one.", call. = FALSE)
   }
   .gbout(m, best, a)
 }
@@ -1186,8 +1198,12 @@ print.gbtrj <- function(x, ...) {
   vc <- .gbvcov(m, par)
   v <- .gbvec(par)
   np <- length(v)
-  se <- if (is.null(vc)) rep(NA_real_, np) else sqrt(pmax(diag(vc), 0))
-  se[!is.finite(se)] <- NA_real_
+  # a variance that is not positive (an information matrix that is
+  # singular or indefinite, as away from a maximum) gives no standard error
+  dv <- if (is.null(vc)) rep(NA_real_, np) else diag(vc)
+  se <- rep(NA_real_, np)
+  ok <- is.finite(dv) & dv > 0
+  se[ok] <- sqrt(dv[ok])
   g <- max.col(tau, ties.method = "first")
   cnt <- tabulate(g, k)
   pp <- vapply(seq_len(k), function(j) {
@@ -1231,7 +1247,7 @@ print.gbtrj <- function(x, ...) {
     for (l in seq_len(k - 1L)) {
       for (r in seq_len(k - 1L)) s <- s + jv[[l]] * va[l, r] * jv[[r]]
     }
-    sqrt(max(s, 0))
+    if (is.finite(s) && s > 0) sqrt(s) else NA_real_
   }, 0)
 }
 

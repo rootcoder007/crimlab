@@ -204,7 +204,9 @@ pois4 <- function() {
 }
 
 test_that("gbtrj() makes one EM step as written by hand", {
-  r <- gbtrj(pois4(), "id", "y", "t", k = 2, deg = 0, maxit = 1)
+  expect_warning(r <- gbtrj(pois4(), "id", "y", "t", k = 2, deg = 0,
+                            maxit = 1),
+                 "gbtrj: the fit did not converge in 1 iterations")
   # start: means 1/3, 1/3, 3 and 4 cut at the median, groups 1 1 2 2;
   # the M-step gives shares 1/2 and the groups' means as rates (the
   # Newton step from log(mean) is 0 for a constant rate)
@@ -364,14 +366,32 @@ test_that("gbtrj() refuses what it cannot fit", {
 })
 
 test_that("gbtrj() reports a degenerate fit without standard errors", {
-  # two people and three groups: one group is empty from the start
-  r <- gbtrj(data.frame(id = 1:2, t = 1, y = c(0, 0)), "id", "y", "t",
-             k = 3, deg = 0)
-  expect_identical(r[["groups"]][["share"]][[2L]], 0)
-  expect_true(all(is.na(r[["groups"]][["se"]])))
-  expect_true(all(is.na(r[["coef"]][["se"]])))
+  # two people and three groups: more groups than persons, refused (it
+  # was fitted with an empty group and no standard error)
+  expect_error(gbtrj(data.frame(id = 1:2, t = 1, y = c(0, 0)), "id", "y",
+                     "t", k = 3, deg = 0),
+               "`k` must be at most the number of persons (2)", fixed = TRUE)
   # one observation: no spread to start log sigma from
   r <- gbtrj(data.frame(id = 1, t = 1, y = 1), "id", "y", "t", k = 1,
              deg = 0, model = "cnorm", lo = 0, hi = 2)
   expect_identical(r[["coef"]][["term"]], c("b0", "logsigma"))
+})
+
+test_that("gbtrj() warns when it has not converged and gives no false se", {
+  p <- data.frame(id = rep(1:30, each = 5), time = rep(1:5, 30),
+                  y = as.numeric((rep(1:30, each = 5) * rep(1:5, 30)) %% 7 < 2))
+  expect_warning(g <- gbtrj(p, "id", "y", k = 3, model = "logit", maxit = 3),
+                 paste("gbtrj: the fit did not converge in 3 iterations",
+                       "(`maxit`); it is not a maximum (`conv` is 0)"),
+                 fixed = TRUE)
+  expect_identical(unname(g$stat[c("iter", "conv")]), c(3, 0))
+  s <- g$coef$se
+  expect_false(any(s %in% 0))
+  expect_identical(is.na(g$coef$z), is.na(s))
+  expect_false(any(is.infinite(g$coef$z)))
+  # converged: no warning
+  expect_silent(h <- gbtrj(p, "id", "y", k = 1, model = "logit"))
+  expect_identical(unname(h$stat[["conv"]]), 1)
+  expect_error(gbtrj(p[p$id == 1, ], "id", "y", k = 2, model = "logit"),
+               "`k` must be at most the number of persons (1)", fixed = TRUE)
 })
