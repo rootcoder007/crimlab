@@ -272,6 +272,44 @@ ncvgvf(10554559, year = list(2010:2012), set = "property",
 head(ncvgvf(table = TRUE)$par)
 ```
 
+## NCVS estimates for states and other areas, with BJS's evaluation criteria
+
+`ncvst()`: Victimisation rates, totals or percentages of the National Crime Victimization Survey (NCVS) for each area of a column of the caller's file (a state, or any other area), pooled over years, with Taylor standard errors, the evaluation criteria of the Bureau of Justice Statistics (BJS) for state-level estimates, a verdict per area, the mitigation the guide recommends, and the tests of differences between areas and over time: the method of the guide of Moore and Berzofsky (2023), which accompanies _Criminal Victimization in the 22 Largest States, 2017-2019_ (Kena and Morgan 2023).
+
+```{r ncvst}
+set.seed(4)
+np <- 720
+pop <- data.frame(
+  IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+  seq_len(np)), YEARQ = rep(2017:2019 + 0.1, each = np / 3),
+  WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:6, length.out = np),
+  V2118 = rep(1:2, each = 6, length.out = np),
+  AREA = rep(c("A", "B", "C"), each = 12, length.out = np)
+)
+v <- sample(np, 90)
+inc <- data.frame(
+  IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
+  WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+  V4019 = NA, V4529 = sample(1:20, 90, TRUE), V4022 = 3
+)
+# the three years pooled, one rate per area, with the criteria
+r <- ncvst(inc, pop, "AREA")
+r$est[, c("group", "rate", "se", "cv", "nvic", "top", "vrd", "mit")]
+# with the coverage and response of two subdomains, and the tests
+cov <- data.frame(area = c("A", "A", "B"), sub = c("male", "female",
+                  "male"), wt = c(95, 120, 99), ctl = 100)
+rsp <- data.frame(area = "A", var = "sex", lvl = c("male", "female"),
+                  elig = c(50, 50), resp = c(30, 40))
+r <- ncvst(inc, pop, "AREA", cov = cov, rsp = rsp, rbmax = 10,
+           test = TRUE)
+r$est[, c("group", "cov", "rr", "rb", "vrd", "mit", "asd")]
+r$rsp
+r$cmp
+# 2017-2018 against 2018-2019 within each area, on the stacked file
+ncvst(inc, pop, "AREA", pool = list(2017:2018, 2018:2019),
+      test = TRUE)$cmp
+```
+
 ## Plots of NCVS estimates: trends and comparisons of methods
 
 `ncvplt()`: Two plots of the results of `ncvrt()`, `ncvpc()`, `ncvgvf()` and `ncvdf()`: the estimates over the years with their intervals, the figure of BJS's bulletins, and the comparison of two methods' relative standard errors or p-values against the line of equality, the figure of the evaluation of direct variance estimation.
