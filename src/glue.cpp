@@ -478,7 +478,7 @@ SEXP C_clab_r_ctabx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The learning and causal families (rlearn.cpp).
 SEXP C_clab_r_enpath(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP);
-SEXP C_clab_r_lgtreg(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_lgtreg(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rfor(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP);
 SEXP C_clab_r_dmlx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
@@ -985,7 +985,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_sirex", fn<&C_clab_r_sirex>(), 6},
     {"C_clab_r_ctabx", fn<&C_clab_r_ctabx>(), 7},
     {"C_clab_r_enpath", fn<&C_clab_r_enpath>(), 11},
-    {"C_clab_r_lgtreg", fn<&C_clab_r_lgtreg>(), 4},
+    {"C_clab_r_lgtreg", fn<&C_clab_r_lgtreg>(), 5},
     {"C_clab_r_rfor", fn<&C_clab_r_rfor>(), 11},
     {"C_clab_r_dmlx", fn<&C_clab_r_dmlx>(), 27},
     {"C_clab_r_suplrn", fn<&C_clab_r_suplrn>(), 14},

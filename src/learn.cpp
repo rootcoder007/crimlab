@@ -458,11 +458,24 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
   double ym, ys;
   ystat(d, &ym, &ys);
   if (fam == 1 && !(ys > 0.0)) return CLAB_EDOM;
+  // case weights: each row's terms of the likelihood times its weight, so
+  // that a whole-number weight is that many copies of the row
+  const double *wt = d.w;
+  double sw = m;
+  if (wt != nullptr) {
+    double s = 0.0, sy = 0.0;
+    for (int i = 0; i < m; ++i) {
+      s += wt[d.idx[i]];
+      sy += wt[d.idx[i]] * d.y[d.idx[i]];
+    }
+    sw = s;
+    ym = sy / s;
+  }
   for (int j = 0; j < p; ++j) {
     const double *xj = d.x + static_cast<std::int64_t>(j) * d.n;
     double s = 0.0;
-    for (int i = 0; i < m; ++i) s += xj[d.idx[i]];
-    mu[j] = s / m;
+    for (int i = 0; i < m; ++i) s += (wt ? wt[d.idx[i]] : 1.0) * xj[d.idx[i]];
+    mu[j] = s / sw;
   }
   // th: the centred coefficients, intercept first, kept in coef
   double *th = coef;
@@ -484,20 +497,20 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
         zr[c] = d.x[d.idx[i] + static_cast<std::int64_t>(c - 1) * d.n] - mu[c - 1];
         eta += th[c] * zr[c];
       }
-      const double yi = d.y[d.idx[i]];
+      const double yi = d.y[d.idx[i]], cw = wt ? wt[d.idx[i]] : 1.0;
       double wi, ri;
       if (fam == 0) {
-        wi = 1.0;
+        wi = cw;
         ri = yi - eta;
-        dv += ri * ri;
+        dv += cw * ri * ri;
       } else {
         const double pr = 1.0 / (1.0 + std::exp(-eta));
-        wi = pr * (1.0 - pr);
+        wi = cw * pr * (1.0 - pr);
         ri = yi - pr;
-        dv -= 2.0 * (yi == 1.0 ? std::log(pr) : std::log1p(-pr));
+        dv -= 2.0 * cw * (yi == 1.0 ? std::log(pr) : std::log1p(-pr));
       }
       for (int c = 0; c < q; ++c) {
-        u[c] += zr[c] * ri;
+        u[c] += cw * zr[c] * ri;
         const double wz = wi * zr[c];
         double *ac = a + static_cast<std::int64_t>(c) * q;
         for (int e = c; e < q; ++e) ac[e] += wz * zr[e];
@@ -524,7 +537,7 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
             eta += th[c] * (d.x[d.idx[i] + static_cast<std::int64_t>(c - 1) * d.n] - mu[c - 1]);
           }
           const double e = d.y[d.idx[i]] - eta;
-          dv += e * e;
+          dv += (wt ? wt[d.idx[i]] : 1.0) * e * e;
         }
       }
       break;
@@ -536,7 +549,7 @@ int glm(const Dat &d, int fam, double tol, int maxit, double *coef,
     for (int e = 0; e < q; ++e) vc[e] = e == c ? 1.0 : 0.0;
     csolve(a, q, vc);
   }
-  const double phi = fam == 0 ? dv / (m - q) : 1.0;
+  const double phi = fam == 0 ? dv / (sw - q) : 1.0;
   // the raw intercept: th0 - mu' th[1..p], its variance c' V c, c = (1, -mu)
   double v0 = vi[0], a0 = th[0];
   for (int j = 1; j < q; ++j) {
@@ -682,13 +695,23 @@ int clab_enpath(const double *x, int n, int p, const double *y, int fam,
 int clab_lgtreg(const double *x, int n, int p, const double *y, double tol,
                 int maxit, double *coef, double *se, double *dev,
                 double *work, int *iwork) CLAB_TRY {
+  return clab_lgtregw(x, n, p, y, nullptr, tol, maxit, coef, se, dev, work, iwork);
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_lgtregw(const double *x, int n, int p, const double *y, const double *w,
+                 double tol, int maxit, double *coef, double *se, double *dev,
+                 double *work, int *iwork) CLAB_TRY {
   if (n < 1 || p < 0 || maxit < 1) return CLAB_EARG;
   if (!(tol > 0.0)) return CLAB_EDOM;
   for (std::int64_t k = 0; k < static_cast<std::int64_t>(n) * p; ++k) {
     if (!std::isfinite(x[k])) return CLAB_EDOM;
   }
+  for (int i = 0; w != nullptr && i < n; ++i) {
+    if (!(std::isfinite(w[i]) && w[i] > 0.0)) return CLAB_EDOM;
+  }
   for (int i = 0; i < n; ++i) iwork[i] = i;
-  const lrn::Dat d = {x, n, p, y, iwork, n};
+  lrn::Dat d = {x, n, p, y, iwork, n};
+  d.w = w;
   return lrn::glm(d, 1, tol, maxit, coef, se, dev, work);
 } CLAB_CATCH(CLAB_ENOMEM)
 

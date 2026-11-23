@@ -4804,6 +4804,9 @@ ok("svymx", y = ly2, w = lw, strata = lst2, psu = lps, stat = "total", by = rep(
 bad("svymx", y = ly2, w = lw, strata = lst2, psu = lps)
 ok("rscchi", x = rep(c("x", "y"), 7), y = rep(c("p", "q", "q", "p", "q", "p", "q"), 2), w = lw, strata = lst2, psu = lps, lonely = "adjust")
 ok("rscchi", x = rep(c("x", "y"), 7), y = rep(c("p", "q", "q", "p", "q", "p", "q"), 2), w = lw, strata = lst2, psu = lps, lonely = "certainty")
+# lgtreg(w = ): case weights
+ok("lgtreg", x = lx, y = lb, w = ifelse(lb == 1, 2.5, 1))
+bad("lgtreg", x = lx, y = lb, w = rep(0, 20))
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

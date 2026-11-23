@@ -138,22 +138,40 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' finite estimate: the fit then stops with an error (no convergence
 #' within `maxit` steps), as it does for collinear columns.
 #'
+#' Case weights \eqn{w_i} (`w`) multiply each row's term:
+#' \eqn{\ell = \sum_i w_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big]}{l =
+#' sum_i w_i (y_i eta_i - log(1 + exp(eta_i)))}, \eqn{W} becomes the
+#' diagonal of \eqn{w_i \hat\pi_i (1 - \hat\pi_i)}{w pi (1 - pi)}, the
+#' columns are centred at their weighted means, and the step solves
+#' \eqn{(Z' W Z) \delta = Z' \mathrm{diag}(w) (y - \hat\pi)}{(Z'WZ) delta
+#' = Z' diag(w) (y - pi)}: the fit of `glm(..., weights = w)`. A weight
+#' of \eqn{k} is \eqn{k} copies of the row, and so the standard errors
+#' treat the weights as frequencies; for costs of errors (Berk 2019,
+#' section 5.3: a weight for the positives and another for the negatives)
+#' the coefficients are the cost-weighted fit, and those standard errors
+#' are not those of a sample of the size of `x`.
+#'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
 #' @param y The outcome: 0 or 1, one per row of `x`, both present.
 #' @param tol Newton steps stop when none moves a coefficient by more than
 #'   `tol (1 + |coefficient|)`: one positive number.
 #' @param maxit The most Newton steps: one whole number.
+#' @param w `NULL` (every row 1), or the case weight of each row: positive
+#'   numbers.
 #' @return A list: `coef` and `se`, named numeric vectors with the
 #'   intercept first, and `dev`, the residual deviance.
 #' @references McCullagh, P. and Nelder, J. A. (1989). *Generalized Linear
 #'   Models* (2nd ed.). Chapman and Hall. \doi{10.1007/978-1-4899-3242-6}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
+#'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 2), 300)
 #' y <- rbinom(300, 1, plogis(0.5 + x[, 1] - x[, 2]))
 #' lgtreg(x, y)$coef
 #' @export
-lgtreg <- function(x, y, tol = 1e-10, maxit = 50) {
-  .Call(C_clab_r_lgtreg, x, y, tol, maxit)
+lgtreg <- function(x, y, tol = 1e-10, maxit = 50, w = NULL) {
+  .Call(C_clab_r_lgtreg, x, y, tol, maxit, w)
 }
