@@ -921,3 +921,41 @@ test_that("ncvgvf() holds the published parameters and correlations", {
                           test = TRUE)$p, ncvgvf(1:2, year = c(2004, 2008),
                           set = "person", test = TRUE, rho = 0)$p)
 })
+
+test_that("an empty or broken file is refused in the caller's terms", {
+  s <- survey()
+  m <- "`pop` has no interview of positive weight"
+  expect_error(ncvrt(s$inc, s$pop[0L, ]), paste("ncvrt:", m), fixed = TRUE)
+  expect_error(ncvrt(s$inc, transform(s$pop, WGTPERCY = NA_real_)), m,
+               fixed = TRUE)
+  expect_error(ncvrt(s$inc, transform(s$pop, WGTPERCY = "x")), m,
+               fixed = TRUE)
+  expect_error(ncvpc(transform(s$inc, V4399 = 1), s$pop[0L, ], "V4399"),
+               paste("ncvpc:", m), fixed = TRUE)
+  expect_error(ncvdf(s$inc, s$pop[0L, ], 2021, 2022), paste("ncvdf:", m),
+               fixed = TRUE)
+  expect_error(ncvst(s$inc, s$pop[0L, ], "V3018"), paste("ncvst:", m),
+               fixed = TRUE)
+  i <- s$inc
+  i$WGTVICCY[[1L]] <- NA
+  expect_error(ncvrt(i, s$pop),
+               "`inc$WGTVICCY` has missing values in victimisations of the",
+               fixed = TRUE)
+  # a missing weight of a record of another type is not read
+  i <- s$inc
+  i$WGTVICCY[[6L]] <- NA
+  expect_identical(ncvrt(i, s$pop), ncvrt(s$inc, s$pop))
+  expect_error(ncvrt(s$inc, s$pop[1L, ]),
+               "one interview of positive weight in 2021: an estimate needs")
+  expect_error(ncvst(s$inc, s$pop[1L, ], "V3018"),
+               "one interview of positive weight in 2021")
+  # one victim whose victimisation weight is 10 times the weight of each
+  # of four persons: f1 = 2, the victim's weight 10,000 of a total 4,000
+  p <- pvp(paste0("p", 1:4), 1, 1000, 1, c(1, 1, 2, 2))
+  expect_error(ncvrt(pvi("p1", 1, 10000, 17), p, est = "prev"),
+               paste("the victims' prevalence weights exceed the weights of",
+                     "the year: the file is too small for prev = \"ovam\""),
+               fixed = TRUE)
+  expect_identical(ncvrt(pvi("p1", 1, 10000, 17), p, est = "prev",
+                         prev = "old")$prev, 25)
+})
