@@ -563,6 +563,7 @@ from ._j import (
     tabrpt,
 )
 from ._frns import cllr, cllrmin, dbsrch, eceplt, gtmp, kinidx, lrcal, lrpost, mixlr, patidx, tipplt
+from ._svyr import panatt, svyreg, svyrep, svystd
 from ._out import Ece, Record, Table, Tip, Vector
 from ._pol import clrsmp, expbnd, misrd, rtmhs, sqrtlw
 from ._proof import proof
@@ -574,6 +575,10 @@ from ._upd import updchk
 _upd.notify(__version__)
 
 __all__ = [
+    "panatt",
+    "svyreg",
+    "svyrep",
+    "svystd",
     "updchk",
     "spsir",
     "spbias",

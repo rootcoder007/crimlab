@@ -628,7 +628,7 @@ print.svyrep <- function(x, ...) {
   u <- .srpsu(length(w), strata, psu, fn)
   h <- u[["h"]]
   nh <- u[["nh"]]
-  # ponytail: an n by units matrix; replicate totals from unit totals
+  # note: an n by units matrix; replicate totals from unit totals
   # would need none, if a file ever outgrows memory here
   W <- vapply(seq_along(h), function(r) {
     f <- ifelse(u[["st"]] == h[[r]], nh[[h[[r]]]] / (nh[[h[[r]]]] - 1), 1)
