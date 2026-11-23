@@ -524,7 +524,27 @@ SEXP C_clab_r_trndrr(SEXP y, SEXP x, SEXP expo, SEXP seas, SEXP alt, SEXP level)
     for (int i = 0; i < n; ++i) nn[static_cast<std::size_t>(INTEGER(l.code)[i])] += yy[i];
     double x2 = 0;
     for (int g = 0; g < l.g; ++g) x2 += (nn[static_cast<std::size_t>(g)] - ex[static_cast<std::size_t>(g)]) * (nn[static_cast<std::size_t>(g)] - ex[static_cast<std::size_t>(g)]) / ex[static_cast<std::size_t>(g)];
-    SEXP tab = frame(p, {{"season", l.lev}, {"n", dvec(p, nn.data(), l.g)}, {"expd", dvec(p, ex.data(), l.g)}});
+    // numeric seasons in numeric order (1, 2, ..., 12, not 1, 10, 11, 12, 2)
+    SEXP lev = l.lev;
+    if (clab::isnum(seas)) {
+      std::vector<int> o(static_cast<std::size_t>(l.g));
+      std::vector<double> v(o.size());
+      for (int g = 0; g < l.g; ++g) {
+        o[static_cast<std::size_t>(g)] = g;
+        v[static_cast<std::size_t>(g)] = std::strtod(CHAR(STRING_ELT(l.lev, g)), nullptr);
+      }
+      std::stable_sort(o.begin(), o.end(), [&v](int a, int b) {
+        return v[static_cast<std::size_t>(a)] < v[static_cast<std::size_t>(b)];
+      });
+      lev = p(Rf_allocVector(STRSXP, l.g));
+      std::vector<double> n2(o.size());
+      for (int g = 0; g < l.g; ++g) {
+        SET_STRING_ELT(lev, g, STRING_ELT(l.lev, o[static_cast<std::size_t>(g)]));
+        n2[static_cast<std::size_t>(g)] = nn[static_cast<std::size_t>(o[static_cast<std::size_t>(g)])];
+      }
+      nn = n2;
+    }
+    SEXP tab = frame(p, {{"season", lev}, {"n", dvec(p, nn.data(), l.g)}, {"expd", dvec(p, ex.data(), l.g)}});
     sv = nlist(p, {{"tab", tab},
                    {"stat", p(Rf_ScalarReal(x2))},
                    {"df", p(Rf_ScalarInteger(l.g - 1))},

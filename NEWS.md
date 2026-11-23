@@ -187,6 +187,14 @@
   not read a single value or an open band followed by a unit word, such
   as the "1 day", "2 days" and "6+ days" of the OTIS tables; the word is
   now ignored there as it was after a range, in R and on the command line.
+* Fixed: `ibench()` returned `NA` for every officer when the
+  circumstances are place indicators and each officer works in one place
+  (the propensity likelihood has no maximum). Such fits are repeated with
+  a ridge penalty of 1e-6 on the slopes, which gives the stops in places
+  the officer never works a weight of 0 to within 1e-6, with a warning;
+  officers whose fits still fail are counted in a warning.
+* Fixed: `trndrr(seas = 1:12)` tabled numeric seasons as text (1, 10, 11,
+  12, 2, ...); they are now in numeric order (the test is unchanged).
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

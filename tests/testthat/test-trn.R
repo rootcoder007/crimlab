@@ -243,3 +243,17 @@ test_that("xcser(dif = TRUE) refuses periods with a gap", {
   expect_identical(xcser(l, l + c(0, 1, 0, 1, 0), dif = TRUE)$common,
                    names(l))
 })
+
+test_that("numeric seasons are tabled in numeric order", {
+  y <- c(5, 9, 7, 4, 6, 10, 8, 5, 7, 6, 9, 11, 4, 8, 6, 5, 7, 9, 10, 6, 8,
+         7, 5, 9)
+  r <- trndrr(y, seas = rep(1:12, 2))$seas
+  expect_identical(r$tab$season, as.character(1:12))
+  expect_equal(r$tab$n, as.vector(tapply(y, rep(1:12, 2), sum)),
+               tolerance = 1e-15)
+  ref <- suppressWarnings(stats::chisq.test(tapply(y, rep(1:12, 2), sum)))
+  expect_equal(r$stat, unname(ref$statistic), tolerance = 1e-12)
+  # text keeps its sorted order, a factor its levels
+  t <- trndrr(y, seas = rep(sprintf("m%d", 1:12), 2))$seas$tab$season
+  expect_identical(t, sort(sprintf("m%d", 1:12)))
+})

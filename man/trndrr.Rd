@@ -31,7 +31,9 @@ An object of class \code{trndrr}, a list: \code{rr}, the rate ratio row
 (\code{s}, its variance \code{var}, \code{tau}, \code{p}, \code{exact}); \code{sen} (\code{slope}, \code{int},
 \code{lo}, \code{hi}, \code{clamp}); \code{yoy} (\code{x}, \code{y}, the change \code{chg} and per cent
 change \code{pct} on the period before); \code{seas}, \code{NULL} or a list of \code{tab}
-(\code{season}, \code{n}, \code{expd}), \code{stat}, \code{df} and \code{p}; \code{fitted}, the Poisson
+(\code{season}, \code{n}, \code{expd}; one row per season, in numeric order for
+numbers, in the order of the levels for a factor, sorted for text),
+\code{stat}, \code{df} and \code{p}; \code{fitted}, the Poisson
 fitted counts; \code{n}, \code{alt} and \code{level}.
 }
 \description{
