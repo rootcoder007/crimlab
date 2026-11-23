@@ -137,10 +137,11 @@ sclr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
 #' The likelihood of one marker under one account.
 #' @noRd
 .scmk <- function(e, f, ref, ids, nc, pr, l, fn) {
-  a <- c(e, "Q")
-  p <- c(f[e], Q = max(0, 1 - sum(f[e])))
+  # note: the alleles not seen are one allele named "\r", which no label is
+  a <- c(e, "\r")
+  p <- c(f[e], max(0, 1 - sum(f[e])))
   names(p) <- a
-  mp <- function(g) ifelse(g %in% e, g, "Q")
+  mp <- function(g) ifelse(g %in% e, g, "\r")
   cnt <- stats::setNames(numeric(length(a)), a)
   for (id in names(ref)) {
     g <- ref[[id]][[l]]
@@ -168,7 +169,7 @@ sclr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
     m <- m0
     for (x in al) m[[x]] <- m[[x]] + 1
     me <- m[e]
-    pe <- prod(1 - dd^me[me > 0]) * if (m[["Q"]] > 0) dd^m[["Q"]] else 1
+    pe <- prod(1 - dd^me[me > 0]) * if (m[["\r"]] > 0) dd^m[["\r"]] else 1
     din <- if (any(me == 0)) {
       prod(pr[["pc"]] * p[e[me == 0]])
     } else {
