@@ -105,7 +105,7 @@ strsmp <- function(
 ) {
   fn <- "strsmp"
   alloc <- .ckmarg("alloc", fn)
-  s <- .eslab(strata, "strata", fn)
+  s <- .eblab(strata, "strata", fn)
   n <- .cknum(n, "n", fn, min = 1, whole = TRUE)
   nmin <- .cknum(nmin, "nmin", fn, min = 1, whole = TRUE)
   big <- tabulate(s[["code"]], length(s[["lev"]]))
@@ -117,11 +117,11 @@ strsmp <- function(
   if (n < sum(lb)) {
     .ckstop(fn, "`n` must be at least %d: `nmin` in every stratum", sum(lb))
   }
-  a <- .esaw(alloc, big, sd, cost, s[["lev"]], fn)
+  a <- .ebaw(alloc, big, sd, cost, s[["lev"]], fn)
   seed <- .xpseed(seed, fn)
-  x <- .esalc(a, big, lb, n)
-  k <- .esrnd(x, big, n)
-  row <- .esdraw(s[["code"]], k, cunif(tot, seed))
+  x <- .ebalc(a, big, lb, n)
+  k <- .ebrnd(x, big, n)
+  row <- .ebdraw(s[["code"]], k, cunif(tot, seed))
   h <- s[["code"]][row]
   list(
     alloc = data.frame(
@@ -256,27 +256,27 @@ clssmp <- function(
   seed = NULL
 ) {
   fn <- "clssmp"
-  s <- .eslab(cluster, "cluster", fn)
+  s <- .eblab(cluster, "cluster", fn)
   big <- tabulate(s[["code"]], length(s[["lev"]]))
   ng <- length(big)
   nclus <- .cknum(nclus, "nclus", fn, min = 1, whole = TRUE)
   if (nclus > ng) {
     .ckstop(fn, "`nclus` must be at most %d, the clusters of the frame", ng)
   }
-  st <- .esst2(m, frac, fn)
+  st <- .ebst2(m, frac, fn)
   size <- .ckmarg("size", fn)
-  ms <- .esms(size, msize, big, nclus, s[["lev"]], fn)
+  ms <- .ebms(size, msize, big, nclus, s[["lev"]], fn)
   if (!is.null(rho)) {
     rho <- .cknum(rho, "rho", fn, min = 0, max = 1)
   }
   seed <- .xpseed(seed, fn)
   u <- cunif(ng + length(s[["code"]]), seed)
-  p <- .es1st(size, ms, nclus, u, ng)
+  p <- .eb1st(size, ms, nclus, u, ng)
   sel <- p[["sel"]]
-  mi <- .esmi(st, big[sel])
+  mi <- .ebmi(st, big[sel])
   k <- integer(ng)
   k[sel] <- mi
-  row <- .esdraw(s[["code"]], k, u[-seq_len(ng)])
+  row <- .ebdraw(s[["code"]], k, u[-seq_len(ng)])
   h <- s[["code"]][row]
   pi1 <- numeric(ng)
   pi1[sel] <- p[["pi1"]]
@@ -287,7 +287,7 @@ clssmp <- function(
     draw = data.frame(row = row, psu = s[["lev"]][h], pi1 = pi1[h],
                       pi2 = pi2[h], w = 1 / (pi1[h] * pi2[h]),
                       fpc = if (size == "equal") ng else NA_real_),
-    des = .esdeff(nclus, sum(mi), rho),
+    des = .ebdeff(nclus, sum(mi), rho),
     seed = seed
   )
 }
@@ -408,24 +408,24 @@ kalfl <- function(
   fn <- "kalfl"
   model <- .ckmarg("model", fn)
   tr <- model == "trend"
-  y <- .esy(y, tr, fn)
-  v <- .esvar(var, tr, fn)
+  y <- .eby(y, tr, fn)
+  v <- .ebvar(var, tr, fn)
   h <- .cknum(h, "h", fn, min = 0, max = 1e5, whole = TRUE)
-  .eslev(level, fn)
+  .eblev(level, fn)
   ok <- y[!is.na(y)]
   s2 <- sum((ok - sum(ok) / length(ok))^2) / (length(ok) - 1)
   p0 <- 1e6 * (if (s2 > 0) s2 else 1)
   ml <- is.null(v)
   if (ml) {
-    v <- .esml(y, tr, ok[[1L]], p0)
+    v <- .ebml(y, tr, ok[[1L]], p0)
   }
-  f <- .eskf(y, v, ok[[1L]], p0, tr)
-  sm <- .eskfs(f)
+  f <- .ebkf(y, v, ok[[1L]], p0, tr)
+  sm <- .ebkfs(f)
   z <- stats::qnorm(1 - (1 - level) / 2)
   nm <- if (tr) c("eps", "eta", "zeta") else c("eps", "eta")
   list(
-    states = .esout(y, f, sm, tr),
-    fc = .esfc(f, v, h, z),
+    states = .ebout(y, f, sm, tr),
+    fc = .ebfc(f, v, h, z),
     par = stats::setNames(v[seq_along(nm)], nm),
     loglik = f[["ll"]],
     aic = -2 * f[["ll"]] + 2 * length(nm),
@@ -543,7 +543,7 @@ splfit <- function(
     .ckstop(fn, "`y` and `x` must have one length")
   }
   type <- .ckmarg("type", fn)
-  b <- .esbas(x, type, k, nseg, fn)
+  b <- .ebbas(x, type, k, nseg, fn)
   if (!is.null(lambda)) {
     lambda <- .cknum(lambda, "lambda", fn, min = 0)
   }
@@ -553,20 +553,20 @@ splfit <- function(
       .ckstop(fn, "`newx` must lie within the range of `x` for type \"ps\"")
     }
   }
-  .eslev(level, fn)
+  .eblev(level, fn)
   g <- NULL
   if (type == "ns") {
     lambda <- 0
   } else if (is.null(lambda)) {
-    g <- .esgcv(b, y)
+    g <- .ebgcv(b, y)
     lambda <- g[["lambda"]][[which.min(g[["gcv"]])]]
   }
-  f <- .esls(b[["x"]], y, b[["pen"]], lambda)
+  f <- .ebls(b[["x"]], y, b[["pen"]], lambda)
   tq <- stats::qt(1 - (1 - level) / 2, length(y) - f[["edf"]])
-  nb <- if (!is.null(newx)) .esbx(newx, b)
+  nb <- if (!is.null(newx)) .ebbx(newx, b)
   list(
-    fit = data.frame(x = x, y = y, .esci(b[["x"]], f, tq)),
-    pred = if (!is.null(newx)) data.frame(x = newx, .esci(nb, f, tq)),
+    fit = data.frame(x = x, y = y, .ebci(b[["x"]], f, tq)),
+    pred = if (!is.null(newx)) data.frame(x = newx, .ebci(nb, f, tq)),
     coef = f[["beta"]],
     edf = f[["edf"]],
     sigma = sqrt(f[["s2"]]),
@@ -724,12 +724,12 @@ jdgdsp <- function(
   level = 0.95
 ) {
   fn <- "jdgdsp"
-  j <- .eslab(judge, "judge", fn)
+  j <- .eblab(judge, "judge", fn)
   n <- length(j[["code"]])
-  d <- .esbin(d, n, fn)
+  d <- .ebbin(d, n, fn)
   s <- if (is.null(strata)) list(code = rep(1L, n), lev = "all") else
-    .eslab(strata, "strata", fn, n)
-  g <- if (!is.null(grp)) .eslab(grp, "grp", fn, n)
+    .eblab(strata, "strata", fn, n)
+  g <- if (!is.null(grp)) .eblab(grp, "grp", fn, n)
   if (!is.null(g) && length(g[["lev"]]) != 2L) {
     .ckstop(fn, "`grp` must hold exactly two groups")
   }
@@ -737,12 +737,12 @@ jdgdsp <- function(
   if (nperm > 0) {
     seed <- .xpseed(seed, fn)
   }
-  .eslev(level, fn)
-  m <- .esjm(j, s, d)
-  st <- .escmh(m)
-  pp <- if (nperm > 0) .esperm(j, s, d, m, st, nperm, seed) else NA_real_
-  jt <- .esjtab(j[["lev"]], m, level)
-  gp <- if (!is.null(g)) .esgap(j, g, d)
+  .eblev(level, fn)
+  m <- .ebjm(j, s, d)
+  st <- .ebcmh(m)
+  pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
+  jt <- .ebjtab(j[["lev"]], m, level)
+  gp <- if (!is.null(g)) .ebgap(j, g, d)
   list(
     judges = jt[["tab"]],
     test = data.frame(q = st[["q"]], df = st[["df"]], p = st[["p"]],
@@ -759,7 +759,7 @@ jdgdsp <- function(
 #' Labels as codes from 1 by their sorted distinct values (byte order),
 #' none missing; n: the length they must have.
 #' @noRd
-.eslab <- function(x, what, fn, n = NULL) {
+.eblab <- function(x, what, fn, n = NULL) {
   ok <- (is.character(x) || is.numeric(x) || is.factor(x) ||
            is.logical(x)) && is.null(dim(x))
   if (!is.null(n) && length(x) != n) {
@@ -777,7 +777,7 @@ jdgdsp <- function(
 #' Numbers given per label of lev: unnamed in the order of lev, or named
 #' by label (other names passed over); from 0, or above 0 with pos.
 #' @noRd
-.esper <- function(v, what, lev, fn, pos = FALSE) {
+.ebper <- function(v, what, lev, fn, pos = FALSE) {
   if (!is.numeric(v) || !length(v) || !all(is.finite(v))) {
     .ckstop(fn, "`%s` must be finite numbers with no missing values", what)
   }
@@ -792,7 +792,7 @@ jdgdsp <- function(
     }
     out <- as.numeric(v)
   } else {
-    out <- .esbynm(v, nm, what, lev, fn)
+    out <- .ebbynm(v, nm, what, lev, fn)
   }
   if (pos && any(out <= 0)) {
     .ckstop(fn, "`%s` must be positive", what)
@@ -802,7 +802,7 @@ jdgdsp <- function(
 
 #' The values named by the labels of lev, each once.
 #' @noRd
-.esbynm <- function(v, nm, what, lev, fn) {
+.ebbynm <- function(v, nm, what, lev, fn) {
   out <- numeric(length(lev))
   seen <- integer(length(lev))
   for (i in seq_along(v)) {
@@ -822,7 +822,7 @@ jdgdsp <- function(
 
 #' The weights a_h of an allocation.
 #' @noRd
-.esaw <- function(alloc, big, sd, cost, lev, fn) {
+.ebaw <- function(alloc, big, sd, cost, lev, fn) {
   if (alloc == "prop") {
     return(as.numeric(big))
   }
@@ -832,16 +832,16 @@ jdgdsp <- function(
   if (is.null(sd)) {
     .ckstop(fn, "`sd` is needed for alloc \"%s\"", alloc)
   }
-  sd <- .esper(sd, "sd", lev, fn)
+  sd <- .ebper(sd, "sd", lev, fn)
   if (alloc == "neyman" || is.null(cost)) {
     return(big * sd)
   }
-  big * sd / sqrt(.esper(cost, "cost", lev, fn, pos = TRUE))
+  big * sd / sqrt(.ebper(cost, "cost", lev, fn, pos = TRUE))
 }
 
 #' The real allocation of n in proportion to a, between lb and big.
 #' @noRd
-.esalc <- function(a, big, lb, n) {
+.ebalc <- function(a, big, lb, n) {
   x <- numeric(length(a))
   fix <- logical(length(a))
   repeat {
@@ -868,7 +868,7 @@ jdgdsp <- function(
 #' Whole numbers from the real allocation x: the integer parts, the rest
 #' to the largest fractional parts (the first on a tie), never past big.
 #' @noRd
-.esrnd <- function(x, big, n) {
+.ebrnd <- function(x, big, n) {
   k <- floor(x)
   r <- n - sum(k)
   if (r > 0) {
@@ -883,7 +883,7 @@ jdgdsp <- function(
 #' The rows drawn: in each group h (codes), the k[h] with the smallest
 #' uniform u, in frame order.
 #' @noRd
-.esdraw <- function(code, k, u) {
+.ebdraw <- function(code, k, u) {
   o <- order(code, u)
   start <- cumsum(c(0L, tabulate(code, length(k))))
   pos <- seq_along(o) - start[code[o]]
@@ -892,7 +892,7 @@ jdgdsp <- function(
 
 #' The second stage: list(m) or list(frac) or list() for all units.
 #' @noRd
-.esst2 <- function(m, frac, fn) {
+.ebst2 <- function(m, frac, fn) {
   if (!is.null(m) && !is.null(frac)) {
     .ckstop(fn, "give `m` or `frac`, not both")
   }
@@ -908,7 +908,7 @@ jdgdsp <- function(
 
 #' The units drawn in clusters of sizes big.
 #' @noRd
-.esmi <- function(st, big) {
+.ebmi <- function(st, big) {
   if (!is.null(st[["m"]])) {
     return(pmin(st[["m"]], big))
   }
@@ -920,7 +920,7 @@ jdgdsp <- function(
 
 #' The measures of size of the clusters (pps), checked.
 #' @noRd
-.esms <- function(size, msize, big, nclus, lev, fn) {
+.ebms <- function(size, msize, big, nclus, lev, fn) {
   if (size == "equal") {
     if (!is.null(msize)) {
       .ckstop(fn, "`msize` is only for size \"pps\"")
@@ -928,7 +928,7 @@ jdgdsp <- function(
     return(NULL)
   }
   ms <- if (is.null(msize)) as.numeric(big) else
-    .esper(msize, "msize", lev, fn, pos = TRUE)
+    .ebper(msize, "msize", lev, fn, pos = TRUE)
   if (any(nclus * ms > sum(ms))) {
     .ckstop(fn, paste("a cluster is larger than the sampling interval: take",
                       "it with certainty, as a stratum of its own"))
@@ -939,7 +939,7 @@ jdgdsp <- function(
 #' The first stage: the clusters drawn (sorted) and their chances; u
 #' holds the uniforms of the ng clusters first.
 #' @noRd
-.es1st <- function(size, ms, nclus, u, ng) {
+.eb1st <- function(size, ms, nclus, u, ng) {
   if (size == "equal") {
     sel <- sort(order(u[seq_len(ng)])[seq_len(nclus)])
     return(list(sel = sel, pi1 = rep(nclus / ng, nclus)))
@@ -954,7 +954,7 @@ jdgdsp <- function(
 
 #' The design effect of the clustering.
 #' @noRd
-.esdeff <- function(nclus, n, rho) {
+.ebdeff <- function(nclus, n, rho) {
   mbar <- n / nclus
   deff <- if (is.null(rho)) NA_real_ else 1 + (mbar - 1) * rho
   data.frame(clusters = nclus, n = n, mbar = mbar,
@@ -967,7 +967,7 @@ jdgdsp <- function(
 #' The series: numbers or NA, none infinite, at least 3, with enough
 #' values that are not missing for the model (tr: the trend).
 #' @noRd
-.esy <- function(y, tr, fn) {
+.eby <- function(y, tr, fn) {
   if (!(is.numeric(y) || (is.logical(y) && all(is.na(y)))) || !length(y)) {
     .ckstop(fn, "`y` must be numeric")
   }
@@ -988,7 +988,7 @@ jdgdsp <- function(
 
 #' The variances given, as c(eps, eta, zeta) (zeta 0 for the level).
 #' @noRd
-.esvar <- function(var, tr, fn) {
+.ebvar <- function(var, tr, fn) {
   if (is.null(var)) {
     return(NULL)
   }
@@ -1002,7 +1002,7 @@ jdgdsp <- function(
 
 #' A confidence level in (0, 1).
 #' @noRd
-.eslev <- function(level, fn) {
+.eblev <- function(level, fn) {
   if (!is.numeric(level) || length(level) != 1L || !is.finite(level) ||
         level <= 0 || level >= 1) {
     .ckstop(fn, "`level` must be one number in (0, 1)")
@@ -1014,7 +1014,7 @@ jdgdsp <- function(
 #' p22): the innovation v, its variance f, the filtered state (f1, f2,
 #' q11, q12, q22) and the next predicted state.
 #' @noRd
-.eskf1 <- function(s, yt, v) {
+.ebkf1 <- function(s, yt, v) {
   a1 <- s[[1L]]
   a2 <- s[[2L]]
   p11 <- s[[3L]]
@@ -1041,7 +1041,7 @@ jdgdsp <- function(
 #' the filter rows fl (v, f, f1, f2, q11, q12, q22), the log-likelihood
 #' ll and, for the concentrated likelihood, s2 and llc.
 #' @noRd
-.eskf <- function(y, v, y1, p0, tr) {
+.ebkf <- function(y, v, y1, p0, tr) {
   n <- length(y)
   a <- matrix(0, n + 1L, 5L)
   fl <- matrix(0, n, 7L)
@@ -1053,7 +1053,7 @@ jdgdsp <- function(
   sv <- 0
   sf <- 0
   for (t in seq_len(n)) {
-    r <- .eskf1(a[t, ], y[[t]], v)
+    r <- .ebkf1(a[t, ], y[[t]], v)
     fl[t, ] <- r[1:7]
     a[t + 1L, ] <- r[8:12]
     if (is.na(y[[t]])) next
@@ -1071,22 +1071,22 @@ jdgdsp <- function(
 
 #' The concentrated log-likelihood at log10 ratios x.
 #' @noRd
-.esllc <- function(x, y, tr, y1, p0) {
+.ebllc <- function(x, y, tr, y1, p0) {
   q <- 10^x
-  f <- .eskf(y, c(1, q[[1L]], if (tr) q[[2L]] else 0), y1, p0, tr)
+  f <- .ebkf(y, c(1, q[[1L]], if (tr) q[[2L]] else 0), y1, p0, tr)
   c(f[["llc"]], f[["s2"]])
 }
 
 #' Maximum likelihood variances: the best point of the grid of log10
 #' ratios -6, -5.5, ..., 3, then a compass search from it.
 #' @noRd
-.esml <- function(y, tr, y1, p0) {
+.ebml <- function(y, tr, y1, p0) {
   gr <- -6 + (0:18) * 0.5
   pts <- if (tr) cbind(rep(gr, each = 19L), rep(gr, 19L)) else cbind(gr)
   x <- pts[1L, ]
   fb <- -Inf
   for (i in seq_len(nrow(pts))) {
-    fc <- .esllc(pts[i, ], y, tr, y1, p0)[[1L]]
+    fc <- .ebllc(pts[i, ], y, tr, y1, p0)[[1L]]
     if (isTRUE(fc > fb)) {
       x <- pts[i, ]
       fb <- fc
@@ -1094,27 +1094,27 @@ jdgdsp <- function(
   }
   step <- 0.25
   while (step >= 1e-7) {
-    r <- .escmp(x, fb, step, y, tr, y1, p0)
+    r <- .ebcmp(x, fb, step, y, tr, y1, p0)
     if (!r[["moved"]]) step <- step / 2
     x <- r[["x"]]
     fb <- r[["f"]]
   }
   q <- 10^x
-  s2 <- .esllc(x, y, tr, y1, p0)[[2L]]
+  s2 <- .ebllc(x, y, tr, y1, p0)[[2L]]
   c(s2, s2 * q[[1L]], if (tr) s2 * q[[2L]] else 0)
 }
 
 #' One sweep of the compass search: each ratio up, then down, by step,
 #' kept within -6 to 3; a move is kept when it raises the likelihood.
 #' @noRd
-.escmp <- function(x, fb, step, y, tr, y1, p0) {
+.ebcmp <- function(x, fb, step, y, tr, y1, p0) {
   moved <- FALSE
   for (j in seq_along(x)) {
     for (sg in c(1, -1)) {
       c1 <- x
       c1[[j]] <- min(3, max(-6, x[[j]] + sg * step))
       if (c1[[j]] == x[[j]]) next
-      fc <- .esllc(c1, y, tr, y1, p0)[[1L]]
+      fc <- .ebllc(c1, y, tr, y1, p0)[[1L]]
       if (isTRUE(fc > fb)) {
         x <- c1
         fb <- fc
@@ -1128,7 +1128,7 @@ jdgdsp <- function(
 #' The backward step of the smoother (Durbin and Koopman 2012, section
 #' 4.4): r (2) and N (n11, n12, n22) at t - 1 from those at t.
 #' @noRd
-.esbk <- function(r, nn, a, e, f) {
+.ebbk <- function(r, nn, a, e, f) {
   if (is.na(e)) {
     return(c(r[[1L]], r[[1L]] + r[[2L]], nn[[1L]], nn[[1L]] + nn[[2L]],
              nn[[1L]] + nn[[2L]] + nn[[2L]] + nn[[3L]]))
@@ -1146,14 +1146,14 @@ jdgdsp <- function(
 #' The smoothed states and variances: rows (level, its variance, slope,
 #' its variance).
 #' @noRd
-.eskfs <- function(f) {
+.ebkfs <- function(f) {
   n <- nrow(f[["fl"]])
   r <- c(0, 0)
   nn <- c(0, 0, 0)
   out <- matrix(0, n, 4L)
   for (t in rev(seq_len(n))) {
     a <- f[["a"]][t, ]
-    b <- .esbk(r, nn, a, f[["fl"]][t, 1L], f[["fl"]][t, 2L])
+    b <- .ebbk(r, nn, a, f[["fl"]][t, 1L], f[["fl"]][t, 2L])
     r <- b[1:2]
     nn <- b[3:5]
     s11 <- a[[3L]] * nn[[1L]] + a[[4L]] * nn[[2L]]
@@ -1172,7 +1172,7 @@ jdgdsp <- function(
 
 #' The rows of the states table.
 #' @noRd
-.esout <- function(y, f, sm, tr) {
+.ebout <- function(y, f, sm, tr) {
   n <- length(y)
   fl <- f[["fl"]]
   rt <- function(v) sqrt(pmax(v, 0))
@@ -1191,7 +1191,7 @@ jdgdsp <- function(
 
 #' The forecasts h steps ahead from the last predicted state.
 #' @noRd
-.esfc <- function(f, v, h, z) {
+.ebfc <- function(f, v, h, z) {
   s <- f[["a"]][nrow(f[["a"]]), ]
   fc <- numeric(h)
   vr <- numeric(h)
@@ -1213,7 +1213,7 @@ jdgdsp <- function(
 #' The basis of the fit: x, the design matrix; pen, the penalty (NULL for
 #' "ns"); knots; and for "ps" lo, hi and nseg.
 #' @noRd
-.esbas <- function(x, type, k, nseg, fn) {
+.ebbas <- function(x, type, k, nseg, fn) {
   n <- length(x)
   if (type == "ns") {
     k <- .cknum(k, "k", fn, min = 3, max = 7, whole = TRUE)
@@ -1236,24 +1236,24 @@ jdgdsp <- function(
   if (lo == hi) {
     .ckstop(fn, "`x` must not be constant")
   }
-  list(x = .esbsp(x, lo, hi, nseg), pen = .espen(nseg + 3L),
+  list(x = .ebbsp(x, lo, hi, nseg), pen = .ebpen(nseg + 3L),
        knots = lo + (0:nseg) * ((hi - lo) / nseg), lo = lo, hi = hi,
        nseg = nseg)
 }
 
 #' The basis at new values of x.
 #' @noRd
-.esbx <- function(x, b) {
+.ebbx <- function(x, b) {
   if (is.null(b[["pen"]])) {
     return(cbind(1, .axrcs(x, b[["knots"]])))
   }
-  .esbsp(x, b[["lo"]], b[["hi"]], b[["nseg"]])
+  .ebbsp(x, b[["lo"]], b[["hi"]], b[["nseg"]])
 }
 
 #' The cubic B-splines on nseg equal segments of [lo, hi] at x (nseg + 3
 #' columns), by the recursion of Cox and de Boor (de Boor 2001, ch. 9).
 #' @noRd
-.esbsp <- function(x, lo, hi, nseg) {
+.ebbsp <- function(x, lo, hi, nseg) {
   dx <- (hi - lo) / nseg
   tk <- lo + (seq_len(nseg + 7L) - 4L) * dx
   nb <- nseg + 6L
@@ -1273,14 +1273,14 @@ jdgdsp <- function(
 
 #' The second-difference penalty D'D of p coefficients.
 #' @noRd
-.espen <- function(p) {
+.ebpen <- function(p) {
   dd <- diff(diag(p), differences = 2L)
   crossprod(dd)
 }
 
 #' X'X by sum() of the products of columns.
 #' @noRd
-.escp <- function(x) {
+.ebcp <- function(x) {
   p <- ncol(x)
   m <- matrix(0, p, p)
   for (j in seq_len(p)) {
@@ -1296,7 +1296,7 @@ jdgdsp <- function(
 #' tol times the largest diagonal element (its column left 0): L and
 #' keep, the columns used.
 #' @noRd
-.eschol <- function(a, tol = 0) {
+.ebchol <- function(a, tol = 0) {
   p <- ncol(a)
   l <- matrix(0, p, p)
   keep <- logical(p)
@@ -1316,7 +1316,7 @@ jdgdsp <- function(
 
 #' z with L z = b, rows not kept 0.
 #' @noRd
-.esfwd <- function(ch, b) {
+.ebfwd <- function(ch, b) {
   l <- ch[["l"]]
   z <- numeric(length(b))
   for (i in which(ch[["keep"]])) {
@@ -1328,12 +1328,12 @@ jdgdsp <- function(
 
 #' The inverse of L L' (L of full rank).
 #' @noRd
-.esinv <- function(l) {
+.ebinv <- function(l) {
   p <- ncol(l)
   out <- matrix(0, p, p)
   ch <- list(l = l, keep = rep(TRUE, p))
   for (c in seq_len(p)) {
-    z <- .esfwd(ch, as.numeric(seq_len(p) == c))
+    z <- .ebfwd(ch, as.numeric(seq_len(p) == c))
     w <- numeric(p)
     for (i in rev(seq_len(p))) {
       k <- seq_len(p - i) + i
@@ -1346,7 +1346,7 @@ jdgdsp <- function(
 
 #' x %*% b by columns.
 #' @noRd
-.esxb <- function(x, b) {
+.ebxb <- function(x, b) {
   out <- numeric(nrow(x))
   for (j in seq_len(ncol(x))) {
     out <- out + x[, j] * b[[j]]
@@ -1356,18 +1356,18 @@ jdgdsp <- function(
 
 #' The penalised least-squares fit at lambda.
 #' @noRd
-.esls <- function(x, y, pen, lambda) {
-  xtx <- .escp(x)
+.ebls <- function(x, y, pen, lambda) {
+  xtx <- .ebcp(x)
   a <- if (is.null(pen)) xtx else xtx + lambda * pen
-  ch <- .eschol(a)
+  ch <- .ebchol(a)
   if (!all(ch[["keep"]])) {
     .ckstop("splfit", paste("the basis is singular at these `x`: use fewer",
                             "knots or segments, or a `lambda` above 0"))
   }
-  ai <- .esinv(ch[["l"]])
+  ai <- .ebinv(ch[["l"]])
   xty <- vapply(seq_len(ncol(x)), function(j) sum(x[, j] * y), 0)
-  beta <- .esxb(ai, xty)
-  fit <- .esxb(x, beta)
+  beta <- .ebxb(ai, xty)
+  fit <- .ebxb(x, beta)
   rss <- sum((y - fit) * (y - fit))
   edf <- sum(ai * xtx)
   list(beta = beta, ai = ai, edf = edf, rss = rss,
@@ -1376,13 +1376,13 @@ jdgdsp <- function(
 
 #' The GCV grid of the P-spline.
 #' @noRd
-.esgcv <- function(b, y) {
+.ebgcv <- function(b, y) {
   lam <- 10^(-4 + (0:48) * 0.25)
   n <- length(y)
   e <- numeric(49L)
   g <- numeric(49L)
   for (i in seq_along(lam)) {
-    f <- .esls(b[["x"]], y, b[["pen"]], lam[[i]])
+    f <- .ebls(b[["x"]], y, b[["pen"]], lam[[i]])
     e[[i]] <- f[["edf"]]
     g[[i]] <- n * f[["rss"]] / ((n - f[["edf"]]) * (n - f[["edf"]]))
   }
@@ -1391,11 +1391,11 @@ jdgdsp <- function(
 
 #' The fit, its standard error and interval at the basis rows x.
 #' @noRd
-.esci <- function(x, f, tq) {
-  fit <- .esxb(x, f[["beta"]])
+.ebci <- function(x, f, tq) {
+  fit <- .ebxb(x, f[["beta"]])
   xa <- matrix(0, nrow(x), ncol(x))
   for (c in seq_len(ncol(x))) {
-    xa[, c] <- .esxb(x, f[["ai"]][, c])
+    xa[, c] <- .ebxb(x, f[["ai"]][, c])
   }
   h <- numeric(nrow(x))
   for (c in seq_len(ncol(x))) {
@@ -1409,7 +1409,7 @@ jdgdsp <- function(
 
 #' 0 or 1 (or TRUE or FALSE), n of them, none missing.
 #' @noRd
-.esbin <- function(d, n, fn) {
+.ebbin <- function(d, n, fn) {
   ok <- (is.numeric(d) || is.logical(d)) && length(d) == n && !anyNA(d) &&
     all(d == 0 | d == 1)
   if (!ok) {
@@ -1421,7 +1421,7 @@ jdgdsp <- function(
 #' The counts of the judges by stratum: cases nn and decisions dd (J x S),
 #' the observed O and expected E decisions and the noise sums vs.
 #' @noRd
-.esjm <- function(j, s, d) {
+.ebjm <- function(j, s, d) {
   nj <- length(j[["lev"]])
   ns <- length(s[["lev"]])
   ix <- j[["code"]] + (s[["code"]] - 1L) * nj
@@ -1439,7 +1439,7 @@ jdgdsp <- function(
 #' The generalised Cochran-Mantel-Haenszel statistic of the judges'
 #' decisions within strata, its rank and the factor of V.
 #' @noRd
-.escmh <- function(m) {
+.ebcmh <- function(m) {
   nj <- nrow(m[["nn"]])
   v <- matrix(0, nj, nj)
   tn <- m[["tn"]]
@@ -1450,9 +1450,9 @@ jdgdsp <- function(
     x <- m[["nn"]][, s]
     v <- v + cs * (tn[[s]] * diag(x, nj) - outer(x, x))
   }
-  ch <- .eschol(v, 1e-10)
+  ch <- .ebchol(v, 1e-10)
   df <- sum(ch[["keep"]])
-  q <- if (df > 0) .esqf(m[["o"]] - m[["e"]], ch) else NA_real_
+  q <- if (df > 0) .ebqf(m[["o"]] - m[["e"]], ch) else NA_real_
   df <- if (df > 0) df else 0
   p <- if (df > 0) stats::pchisq(q, df, lower.tail = FALSE) else NA_real_
   list(q = q, df = df, p = p, ch = ch)
@@ -1460,15 +1460,15 @@ jdgdsp <- function(
 
 #' u' V^- u from the factor of V.
 #' @noRd
-.esqf <- function(u, ch) {
-  z <- .esfwd(ch, u)
+.ebqf <- function(u, ch) {
+  z <- .ebfwd(ch, u)
   sum(z * z)
 }
 
 #' The permutation p-value of the statistic, the decisions permuted
 #' within strata, each permutation from a seed of its own.
 #' @noRd
-.esperm <- function(j, s, d, m, st, nperm, seed) {
+.ebperm <- function(j, s, d, m, st, nperm, seed) {
   if (st[["df"]] == 0) {
     return(NA_real_)
   }
@@ -1480,7 +1480,7 @@ jdgdsp <- function(
     o <- order(s[["code"]], cunif(length(d), each[[i]]))
     dp <- d
     dp[o] <- d[o0]
-    q <- .esqf(tabulate(j[["code"]][dp == 1L], nj) - m[["e"]], st[["ch"]])
+    q <- .ebqf(tabulate(j[["code"]][dp == 1L], nj) - m[["e"]], st[["ch"]])
     if (q >= st[["q"]] - 1e-9 * (1 + st[["q"]])) hit <- hit + 1
   }
   (1 + hit) / (1 + nperm)
@@ -1488,7 +1488,7 @@ jdgdsp <- function(
 
 #' The table of the judges and the spread of their effects.
 #' @noRd
-.esjtab <- function(lev, m, level) {
+.ebjtab <- function(lev, m, level) {
   n <- m[["n"]]
   r <- m[["o"]] / n
   z <- stats::qnorm(1 - (1 - level) / 2)
@@ -1518,7 +1518,7 @@ jdgdsp <- function(
 #' The gap between the two groups within each judge, and the test that it
 #' is the same for all.
 #' @noRd
-.esgap <- function(j, g, d) {
+.ebgap <- function(j, g, d) {
   nj <- length(j[["lev"]])
   c1 <- j[["code"]][g[["code"]] == 1L]
   c2 <- j[["code"]][g[["code"]] == 2L]
@@ -1533,13 +1533,13 @@ jdgdsp <- function(
   ok <- !is.na(vv) & vv > 0
   list(tab = data.frame(judge = j[["lev"]], n1 = n1, n2 = n2, r1 = r1,
                         r2 = r2, gap = gap, se = sqrt(vv)),
-       test = .eshet(gap[ok], vv[ok]))
+       test = .ebhet(gap[ok], vv[ok]))
 }
 
 #' Cochran's heterogeneity statistic of estimates g of variances vv, the
 #' between variance and the weighted mean.
 #' @noRd
-.eshet <- function(g, vv) {
+.ebhet <- function(g, vv) {
   k <- length(g)
   if (k < 1L) {
     return(data.frame(q = NA_real_, df = 0, p = NA_real_, tau2 = NA_real_,

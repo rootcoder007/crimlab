@@ -286,7 +286,7 @@ test_that("splfit() P-spline is the penalised algebra written out", {
           5.46694548088643e-08, 0, 0)
   expect_equal(b$pred$fit, sum(bx * p$coef), tolerance = 1e-10)
   # beta = (B'B + 2 D'D)^-1 B'y, B from the same recursion at the data
-  bb <- .esbsp(xs, 1, 30, 4)
+  bb <- .ebbsp(xs, 1, 30, 4)
   dd <- diff(diag(7), differences = 2)
   a <- crossprod(bb) + 2 * crossprod(dd)
   beta <- solve(a, crossprod(bb, ys))
