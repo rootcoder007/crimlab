@@ -143,7 +143,8 @@ ncvjn <- function(
 #' The rate of a type of crime per 1,000 persons aged 12 or older
 #' (personal crimes) or per 1,000 households (property crimes), by
 #' collection year and by a characteristic of the victim, with standard
-#' errors that respect the survey's design.
+#' errors that respect the survey's design (Bureau of Justice Statistics
+#' 2017).
 #'
 #' With \eqn{v_l} the series-adjusted victimisation weight of victimisation
 #' \eqn{l} (`WGTVICCY` times the series count, see [ncvjn()]) and
@@ -174,7 +175,8 @@ ncvjn <- function(
 #' trespassing (31-33), `"mvt"` motor vehicle theft (40, 41) and
 #' `"theft"` (54-59). Or give the codes themselves, all personal (up to
 #' 23) or all property (31 on). Victimisations outside the United States
-#' (`V4022` 1) are left out, as in BJS's reports, unless `abroad = TRUE`.
+#' (`V4022` 1) are left out, as in BJS's reports (Thompson and Tapp
+#' 2023), unless `abroad = TRUE`.
 #'
 #' `flag` marks an estimate BJS would call unreliable: a relative
 #' standard error above 30 percent, or 10 or fewer victimisations in the
@@ -185,9 +187,10 @@ ncvjn <- function(
 #' balanced repeated replication), which the public file does not carry,
 #' or from generalised variance functions, whose parameters the guide
 #' gives for 1993 to 2012 only; the Taylor standard errors here are the
-#' direct method the public file supports, and differ from the published
-#' ones in the second digit. Rates are estimates of a survey of victims'
-#' reports, not counts of crime.
+#' direct method the public file supports (evaluated by Williams et al.
+#' 2014), and differ from the published ones in the second digit. Rates
+#' are estimates of a survey of victims' reports, not counts of crime
+#' (Lohr 2019).
 #'
 #' Errors: a table that is not a data frame or lacks a column needed;
 #' `type` not one of the names nor codes of one kind; `by` not a column

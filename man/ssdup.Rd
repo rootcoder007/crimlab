@@ -23,7 +23,8 @@ in order. No rows when there is no duplicate.
 }
 \description{
 Duplicate payments: the same invoice paid twice, or paid once to each
-of two vendors. The same-same-same test finds the transactions equal on
+of two vendors, a billing scheme of the Association of Certified Fraud
+Examiners' manual. The same-same-same test finds the transactions equal on
 every column of \code{same} and \code{diff} (exact duplicates); the
 same-same-different test finds those equal on the columns of \code{same}
 (the amount, the date, the invoice number) that differ on a column of
