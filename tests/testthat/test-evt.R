@@ -865,3 +865,66 @@ test_that("dynprb: refusals", {
   bad("`maxit` must be at least 1", d, "id", "y", "wave", maxit = 0)
   bad("`tol` must be positive", d, "id", "y", "wave", tol = -1)
 })
+
+# ---- coxreg: heavy ties, frequency and sampling weights -----------------
+
+test_that("coxreg: the concordance by tree is the count of pairs", {
+  set.seed(31)
+  n <- 150
+  z <- round(rnorm(n), 1)
+  tm <- ceiling(rexp(n, 0.2 * exp(0.5 * z)))
+  ev <- rbinom(n, 1, 0.7)
+  st <- rep(c("u", "v", "w"), 50)
+  w <- 1 + seq_len(n) %% 3
+  r <- coxreg(tm, ev, z, strata = st, w = w)
+  # every pair, by brute force
+  con <- dis <- tie <- 0
+  for (i in which(ev == 1)) {
+    ok <- st == st[i] & (tm > tm[i] | (tm == tm[i] & ev == 0))
+    con <- con + w[i] * sum(w[ok & r$lp < r$lp[i]])
+    dis <- dis + w[i] * sum(w[ok & r$lp > r$lp[i]])
+    tie <- tie + w[i] * sum(w[ok & r$lp == r$lp[i]])
+  }
+  expect_equal(unname(r$conc[c("con", "dis", "tie")]), c(con, dis, tie))
+  expect_equal(r$conc[["c"]], (con + tie / 2) / (con + dis + tie))
+  # late entry at -1 for everyone takes the other path to the same pairs
+  q <- coxreg(tm, ev, z, strata = st, w = w, start = rep(-1, n))
+  expect_equal(q$conc, r$conc, tolerance = 1e-12)
+  expect_equal(q$coef, r$coef, tolerance = 1e-10)
+})
+
+test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
+  set.seed(32)
+  n <- 120
+  z <- rnorm(n)
+  u <- rbinom(n, 1, 0.5)
+  tm <- ceiling(rexp(n, 0.1 * exp(0.4 * z - 0.3 * u)))
+  ev <- rbinom(n, 1, 0.8)
+  k <- 1 + seq_len(n) %% 4
+  i <- rep(seq_len(n), k)
+  X <- data.frame(z, u)
+  a <- coxreg(tm, ev, X, w = k, ties = "breslow")
+  b <- coxreg(tm[i], ev[i], X[i, ], ties = "breslow")
+  expect_equal(a$coef$est, b$coef$est, tolerance = 1e-10)
+  expect_equal(a$nvar, b$nvar, tolerance = 1e-9)
+  expect_equal(unname(a$loglik[["fit"]] - a$loglik[["null"]]),
+               unname(b$loglik[["fit"]] - b$loglik[["null"]]),
+               tolerance = 1e-9)
+  expect_equal(a$conc[c("c", "con", "dis", "tie")],
+               b$conc[c("c", "con", "dis", "tie")])
+  # the sandwich of the weighted rows is that of the copies clustered
+  # on their row
+  s <- coxreg(tm, ev, X, w = k, ties = "breslow", clus = seq_len(n))
+  e <- coxreg(tm[i], ev[i], X[i, ], ties = "breslow", clus = i)
+  expect_equal(s$var, e$var, tolerance = 1e-9)
+  expect_false(isTRUE(all.equal(s$var, s$nvar)))
+  skip_if_not_installed("survival")
+  m <- survival::coxph(survival::Surv(tm, ev) ~ z + u, weights = k,
+                       robust = TRUE,
+                       control = survival::coxph.control(
+                         eps = 1e-13, toler.chol = 1e-14, iter.max = 50
+                       ))
+  s2 <- coxreg(tm, ev, X, w = k, clus = seq_len(n))
+  expect_equal(s2$var, m$var, ignore_attr = TRUE, tolerance = 1e-8)
+  expect_equal(s2$nvar, m$naive.var, ignore_attr = TRUE, tolerance = 1e-8)
+})

@@ -25,9 +25,17 @@
 #' \eqn{\bar w_j}{wbar_j} the mean weight of the events at \eqn{t_j} (1
 #' without weights); with Breslow's ties the fraction \eqn{k / d_j} is 0.
 #' The two agree when no two events of a stratum share a time. Tied times
-#' are not treated by the exact (discrete) partial likelihood. The
-#' weights are case weights: a row of weight 2 counts as much as two
-#' rows in the sums, but ties among them are not multiplied.
+#' are not treated by the exact (discrete) partial likelihood.
+#'
+#' **Weights.** `w` multiplies each row's contribution, as
+#' `survival::coxph(weights = )` does. Alone, the weights are taken as
+#' frequencies: a row of weight 3 stands for three identical records
+#' (a count of placements), and the variance `nvar` is the one the
+#' repeated rows would give (exactly so with Breslow's ties; with
+#' Efron's, the ties among the copies of one row are not multiplied).
+#' For sampling weights give `clus` as well (the sampled unit, or
+#' `seq_along(time)`): the sandwich variance then treats the weights as
+#' sampling weights, as `coxph(robust = TRUE)` does.
 #'
 #' The likelihood is maximised by Newton-Raphson from 0 on covariates
 #' centred at their means, the step halved while it lowers the
@@ -71,7 +79,8 @@
 #' with the higher linear predictor has the event first (pairs within a
 #' stratum, one of them an event, the other still at risk and not an
 #' event at that time; equal predictors count one half), with the
-#' standard error of the infinitesimal jackknife.
+#' standard error of the infinitesimal jackknife, in which each row
+#' (or cluster) is one unit whatever its weight.
 #'
 #' A hazard ratio describes an association in these data given the
 #' covariates in the model; recorded events (arrests, convictions) are
@@ -96,7 +105,9 @@
 #' @param start `NULL`, or the time at which each row comes under
 #'   observation: numbers below `time`. The row is at risk on
 #'   `(start, time]`.
-#' @param w `NULL` or case weights: positive numbers.
+#' @param w `NULL` or the weight of each row: positive numbers,
+#'   frequencies without `clus` and sampling weights with it (see
+#'   Details).
 #' @param at `NULL` (the mean of each column of the design) or the
 #'   covariate values of the curve in `base`: one number per coefficient,
 #'   in their order or named by term.
@@ -689,15 +700,99 @@ print.coxreg <- function(x, ...) {
              p = stats::pchisq(ch, df, lower.tail = FALSE))
 }
 
-#' Harrell's concordance of the linear predictor with its
-#' infinitesimal-jackknife standard error (summed within clusters).
+#' A binary indexed tree over m positions: add(i, v) adds v at the
+#' positions i, sum(i) gives the totals over positions 1 to i.
 #' @noRd
-.cxconc <- function(d, s, eta) {
-  # ponytail: every event against every row, O(events x rows); a
-  # balanced tree (as survival::concordance) if this is ever slow
+.evbit <- function(m) {
+  tr <- numeric(m)
+  add <- function(i, v) {
+    while (length(i)) {
+      if (anyDuplicated(i)) {
+        a <- rowsum(v, i)
+        i <- as.integer(rownames(a))
+        v <- a[, 1L]
+      }
+      tr[i] <<- tr[i] + v
+      i <- i + bitwAnd(i, -i)
+      ok <- i <= m
+      i <- i[ok]
+      v <- v[ok]
+    }
+  }
+  sum <- function(i) {
+    r <- numeric(length(i))
+    a <- i > 0L
+    while (any(a)) {
+      r[a] <- r[a] + tr[i[a]]
+      i[a] <- i[a] - bitwAnd(i[a], -i[a])
+      a <- i > 0L
+    }
+    r
+  }
+  list(add = add, sum = sum)
+}
+
+#' For each row of one stratum without late entry, the weight of the
+#' rows it forms a concordant, a discordant and a tied pair with
+#' (columns): a pair is an event and a row with a later time, or with
+#' the same time and no event. Two passes over the distinct times with a
+#' binary indexed tree over the ranks of eta.
+#' @noRd
+.cxcon1 <- function(t, e, eta, w) {
+  n <- length(t)
+  rk <- match(eta, sort(unique(eta)))
+  rows <- split(seq_len(n), match(t, sort(unique(t))))
+  out <- matrix(0, n, 3L)
+  ask <- function(bt, tot, i, up) {
+    lt <- bt$sum(rk[i] - 1L)
+    le <- bt$sum(rk[i])
+    hi <- tot - le
+    cbind(if (up) hi else lt, if (up) lt else hi, le - lt)
+  }
+  # falling time: each event against the rows that outlast it
+  bt <- .evbit(max(rk))
+  tot <- 0
+  for (k in rev(seq_along(rows))) {
+    i <- rows[[k]]
+    ev <- i[e[i] == 1]
+    ce <- i[e[i] != 1]
+    if (length(ce)) {
+      bt$add(rk[ce], w[ce])
+      tot <- tot + sum(w[ce])
+    }
+    if (length(ev)) {
+      out[ev, ] <- out[ev, ] + ask(bt, tot, ev, FALSE)
+      bt$add(rk[ev], w[ev])
+      tot <- tot + sum(w[ev])
+    }
+  }
+  # rising time: each row against the events before it
+  bt <- .evbit(max(rk))
+  tot <- 0
+  for (k in seq_along(rows)) {
+    i <- rows[[k]]
+    ev <- i[e[i] == 1]
+    ce <- i[e[i] != 1]
+    if (length(ev)) {
+      if (tot > 0) out[ev, ] <- out[ev, ] + ask(bt, tot, ev, TRUE)
+      bt$add(rk[ev], w[ev])
+      tot <- tot + sum(w[ev])
+    }
+    if (length(ce) && tot > 0) {
+      out[ce, ] <- out[ce, ] + ask(bt, tot, ce, TRUE)
+    }
+  }
+  out
+}
+
+#' The same for rows with late entry, every event against every row.
+#' @noRd
+.cxcon0 <- function(d, s, eta) {
+  # ponytail: O(events x rows) with late entry; the tree of .cxcon1()
+  # with removals at entry if truncated data ever come this large
   n <- d[["n"]]
   w <- d[["w"]]
-  cc <- dd <- tt <- numeric(n)
+  out <- matrix(0, n, 3L)
   for (i in s[["evr"]]) {
     ti <- d[["t1"]][i]
     ok <- d[["st"]] == d[["st"]][i] & d[["t0"]] < ti &
@@ -705,22 +800,37 @@ print.coxreg <- function(x, ...) {
     a <- ok & eta < eta[i]
     b <- ok & eta > eta[i]
     e <- ok & eta == eta[i]
-    cc[i] <- cc[i] + sum(w[a])
-    dd[i] <- dd[i] + sum(w[b])
-    tt[i] <- tt[i] + sum(w[e])
-    cc[a] <- cc[a] + w[i]
-    dd[b] <- dd[b] + w[i]
-    tt[e] <- tt[e] + w[i]
+    out[i, ] <- out[i, ] + c(sum(w[a]), sum(w[b]), sum(w[e]))
+    out[a, 1L] <- out[a, 1L] + w[i]
+    out[b, 2L] <- out[b, 2L] + w[i]
+    out[e, 3L] <- out[e, 3L] + w[i]
   }
-  con <- sum(w * cc) / 2
-  dis <- sum(w * dd) / 2
-  tie <- sum(w * tt) / 2
+  out
+}
+
+#' Harrell's concordance of the linear predictor with its
+#' infinitesimal-jackknife standard error (summed within clusters).
+#' @noRd
+.cxconc <- function(d, s, eta) {
+  w <- d[["w"]]
+  if (d[["trunc"]]) {
+    m <- .cxcon0(d, s, eta)
+  } else {
+    m <- matrix(0, d[["n"]], 3L)
+    for (g in unique(s[["es"]])) {
+      i <- which(d[["st"]] == g)
+      m[i, ] <- .cxcon1(d[["t1"]][i], d[["ev"]][i], eta[i], w[i])
+    }
+  }
+  con <- sum(w * m[, 1L]) / 2
+  dis <- sum(w * m[, 2L]) / 2
+  tie <- sum(w * m[, 3L]) / 2
   np <- con + dis + tie
   if (!(np > 0)) {
     return(c(c = NA_real_, se = NA_real_, con = 0, dis = 0, tie = 0))
   }
   sd <- (con - dis) / np
-  u <- w * ((cc - dd) - sd * (cc + dd + tt)) / np
+  u <- w * ((m[, 1L] - m[, 2L]) - sd * rowSums(m)) / np
   if (!is.null(d[["cl"]])) u <- as.numeric(rowsum(u, d[["cl"]][["code"]]))
   c(c = (sd + 1) / 2, se = sqrt(sum(u^2)) / 2, con = con, dis = dis,
     tie = tie)

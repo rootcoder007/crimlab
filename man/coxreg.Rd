@@ -43,7 +43,9 @@ clusters.}
 observation: numbers below \code{time}. The row is at risk on
 \verb{(start, time]}.}
 
-\item{w}{\code{NULL} or case weights: positive numbers.}
+\item{w}{\code{NULL} or the weight of each row: positive numbers,
+frequencies without \code{clus} and sampling weights with it (see
+Details).}
 
 \item{at}{\code{NULL} (the mean of each column of the design) or the
 covariate values of the curve in \code{base}: one number per coefficient,
@@ -102,9 +104,17 @@ Efron's ties,
 \eqn{\bar w_j}{wbar_j} the mean weight of the events at \eqn{t_j} (1
 without weights); with Breslow's ties the fraction \eqn{k / d_j} is 0.
 The two agree when no two events of a stratum share a time. Tied times
-are not treated by the exact (discrete) partial likelihood. The
-weights are case weights: a row of weight 2 counts as much as two
-rows in the sums, but ties among them are not multiplied.
+are not treated by the exact (discrete) partial likelihood.
+
+\strong{Weights.} \code{w} multiplies each row's contribution, as
+\code{survival::coxph(weights = )} does. Alone, the weights are taken as
+frequencies: a row of weight 3 stands for three identical records
+(a count of placements), and the variance \code{nvar} is the one the
+repeated rows would give (exactly so with Breslow's ties; with
+Efron's, the ties among the copies of one row are not multiplied).
+For sampling weights give \code{clus} as well (the sampled unit, or
+\code{seq_along(time)}): the sandwich variance then treats the weights as
+sampling weights, as \code{coxph(robust = TRUE)} does.
 
 The likelihood is maximised by Newton-Raphson from 0 on covariates
 centred at their means, the step halved while it lowers the
@@ -148,7 +158,8 @@ The concordance is the share of comparable pairs in which the row
 with the higher linear predictor has the event first (pairs within a
 stratum, one of them an event, the other still at risk and not an
 event at that time; equal predictors count one half), with the
-standard error of the infinitesimal jackknife.
+standard error of the infinitesimal jackknife, in which each row
+(or cluster) is one unit whatever its weight.
 
 A hazard ratio describes an association in these data given the
 covariates in the model; recorded events (arrests, convictions) are
