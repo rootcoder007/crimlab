@@ -59,7 +59,13 @@ nearest weather, pollution station" (\code{k = 1}).
 A target at a monitor's location takes that monitor's value (the mean
 of the monitors there); else the \code{k} nearest monitors within \code{rad}
 (\code{k = 0}: all within \code{rad}), ties in distance broken by the order of the
-monitors, weigh \code{d^-p} each; \code{p = 0} gives their plain mean. Monitors
+monitors, weigh \eqn{d^{-p}}{d^-p} each; \code{p = 0} gives their plain
+mean. With \eqn{N_t} those monitors of target \eqn{t},
+\eqn{d_{tm}}{d_tm} their distances (planar, or great-circle on a
+sphere of radius 6371.0088 km) and \eqn{v_m} their values,
+\deqn{\hat v_t = \frac{\sum_{m \in N_t} d_{tm}^{-p}\, v_m}{\sum_{m \in
+  N_t} d_{tm}^{-p}}.}{v_t = sum_N d_tm^-p v_m / sum_N d_tm^-p.}
+Monitors
 with a missing value are left out. A target with no monitor within
 \code{rad} is \code{NA}. With \code{zone}, the zonal mean is the mean of the zone's
 targets that have a value: with targets on a regular grid, the mean of
