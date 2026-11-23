@@ -5,14 +5,26 @@
 \alias{print.catcal}
 \title{Calibration test of predicted treatment effects}
 \usage{
-catcal(y, d, tau, m = NULL, ps, m1 = NULL, m0 = NULL, level = 0.95)
+catcal(
+  y = NULL,
+  d = NULL,
+  tau,
+  m = NULL,
+  ps = NULL,
+  m1 = NULL,
+  m0 = NULL,
+  score = NULL,
+  level = 0.95
+)
 
 \method{print}{catcal}(x, ...)
 }
 \arguments{
-\item{y}{The outcome: one finite number per row.}
+\item{y}{The outcome: one finite number per row. Not needed with
+\code{score}.}
 
-\item{d}{The treatment received: 0 or 1 per row.}
+\item{d}{The treatment received: 0 or 1 per row. Not needed with
+\code{score}.}
 
 \item{tau}{The predicted effect of each row, out of fold.}
 
@@ -20,12 +32,16 @@ catcal(y, d, tau, m = NULL, ps, m1 = NULL, m0 = NULL, level = 0.95)
 covariates alone, out of fold.}
 
 \item{ps}{The probability of treatment of each row (one number for a
-trial), above 0 and below 1.}
+trial), above 0 and below 1. Not needed with \code{score}.}
 
 \item{m1}{With \code{m0}, in place of \code{m}: the predicted outcome of each
 row if treated.}
 
 \item{m0}{The predicted outcome of each row if untreated.}
+
+\item{score}{\code{NULL}, or doubly robust scores: an n x 2 matrix
+(untreated, treated) or a vector of effect scores; \code{y}, \code{d}, \code{m},
+\code{ps}, \code{m1} and \code{m0} are then not used.}
 
 \item{level}{The level of the intervals: above 0, below 1.}
 
@@ -100,6 +116,23 @@ interval is two-sided, \eqn{\pm t_{n - 2, 1 - (1 - level)/2}\,
 \widehat{se}}{+- qt(1 - (1 - level) / 2, n - 2) se}. When \code{m1} and \code{m0}
 are given instead of \code{m}, \eqn{\hat m_i = \hat e_i \hat m_{1i} + (1 -
 \hat e_i) \hat m_{0i}}{m_i = e_i m_1i + (1 - e_i) m_0i}.
+}
+
+\section{From doubly robust scores}{
+
+Given \code{score} (\eqn{\Gamma_i = \Gamma_{i1} - \Gamma_{i0}}{G_i = G_i1 -
+G_i0}, the effect scores of \code{\link[=polval]{polval()}}, with \eqn{E[\Gamma_i \mid X_i]
+= \tau(X_i)}{E[G_i | X_i] = tau(X_i)}), the regression is instead
+\deqn{\Gamma_i = \alpha\, \bar\tau + \beta\, (\hat\tau_i - \bar\tau)
+  + \varepsilon_i}{G_i = alpha tbar + beta (tau_i - tbar) + eps_i}
+(no intercept; \eqn{Z} has rows \eqn{(\bar\tau, \hat\tau_i -
+\bar\tau)}{(tbar, tau_i - tbar)} and \eqn{r_i = \Gamma_i}{r_i =
+G_i}), the doubly robust form of the best linear predictor of
+Chernozhukov et al. (2025) and of the projection of \code{\link[=blproj]{blproj()}} on the
+prediction. The estimands, the HC3 covariance, the tests and the
+intervals are as above; \eqn{\alpha = \beta = 1}{alpha = beta = 1}
+when \eqn{\hat\tau_i = \tau(X_i)}{tau_i = tau(X_i)}. It does not
+reproduce \code{grf::test_calibration()}, which uses the residual form.
 }
 
 \section{Relation to 'grf'}{
