@@ -44,6 +44,8 @@ jobs:
         run: sh cli/pre.sh | diff cli/pre.inc -
       - name: cli/codes.inc is the codes table of inst/presets/codes.tsv
         run: sh cli/codes.sh | diff cli/codes.inc -
+      - name: cli/gvf.inc is the GVF tables of inst/presets/gvf.tsv and gvfrho.tsv
+        run: sh cli/gvf.sh | diff cli/gvf.inc -
       - name: build, warnings as errors
         run: make -C cli -j4 CXX=${{ matrix.cxx }}
       - name: tests
