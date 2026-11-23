@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Decisions against rules (R/jdg2.R, R/flgcmp.R, R/lckbox.R, R/jdgbal.R,
 // R/cntrct.R, R/rerank.R, R/jdgdm.R, R/prxaud.R) for clab_jrun(): the R

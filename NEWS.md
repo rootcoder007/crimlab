@@ -265,6 +265,16 @@
   imputes treated panel cells by nuclear-norm matrix completion. Each takes
   a precomputed matrix of doubly robust scores (`mcnnm()` excepted) or
   forms them from outcome, treatment and nuisances.
+* `cntrct()`, `rerank()`, `jdgbal()`, `jdgdm()`, `flgcmp()`, `lckbox()` and
+  `prxaud()` evaluate a release rule against the decision-makers it would
+  replace when outcomes are seen only for the released, as Kleinberg et al.
+  (2018) do: contraction of the most lenient group's released set,
+  reranking with imputation and the alpha bound, the balance of cases
+  across leniency groups, the predicted decision-maker's decomposition of
+  the gap, the overlap of two or more scores (with the share flagged by all
+  against independence), a lock-box hold-out and a proxy audit with a
+  permutation test; intervals by resampling decision-makers, which the
+  paper does not give, are labelled as such.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

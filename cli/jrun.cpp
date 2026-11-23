@@ -1680,6 +1680,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jplc.inc"
 #include "jrsk.inc"
 #include "jpq.inc"
+#include "jjdg2.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2296,6 +2297,13 @@ const Ent ents[] = {
     {"cfrst", "y? d? x fold m? ps? score? newx? ntree? mtry? minnode? frac? hon? imb? trim? seed? level?", cfrst},
     {"ctrhon", "x y? d? m1? m0? ps? score? split? frac? depth? minnode? seed? level?", ctrhon},
     {"mcnnm", "y unit time trt lam? nlam? nfold? tol? maxit? seed?", mcnnm},
+    {"flgcmp", "a b y top? obs? w? more? grp? strata? nperm? seed? narm?", jd2::flgcmp},
+    {"lckbox", "n? clus? time? after? hold? parts? seed?", jd2::lckbox},
+    {"jdgbal", "idx len? strata? dm? rel? q? minj? nperm? seed? narm?", jd2::jdgbal},
+    {"cntrct", "y rel pri len? dm? strata? q? minj? ref? grp? bins? w? nboot? seed? level? narm?", jd2::cntrct},
+    {"rerank", "y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?", jd2::rerank},
+    {"jdgdm", "y rel risk jhat imp? cells? alpha? rmax? bins? len? dm? strata? q? minj? nq? w? narm?", jd2::jdgdm},
+    {"prxaud", "x y grp drop? lrn? nfold? cut? ntree? seed? nperm? strata? narm?", jd2::prxaud},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
