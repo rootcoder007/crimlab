@@ -1664,6 +1664,12 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jrvw.inc"
 #include "jsvg.inc"
 #include "jval.inc"
+#include "jesta.inc"
+#include "jestb.inc"
+#include "jtrl.inc"
+#include "jfat.inc"
+#include "jpnl.inc"
+#include "jlan.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -1698,6 +1704,36 @@ const Ent ents[] = {
     {"svyqual", "cv n d? cvlo? cvhi? nmin? dmin?", vr::svyqual},
     {"altz", "wc re ebit eq ta tl sales? model?", vr::altz},
     {"benm", "rec sales cogs ca ppe ta dep sga debt ni cfo cut?", vr::benm},
+    {"smlci", "x n? expo? method? level? per?", vr::smlci},
+    {"mnarsn", "y d? delta? arm? lim? null? level?", vr::mnarsn},
+    {"hjkipw", "y d ps? w? tgt? trim? level?", vr::hjkipw},
+    {"aipwx", "y d ps? m1? m0? x? fam? trim? level?", vr::aipwx},
+    {"psmtch", "d ps y? k? calip? level?", vr::psmtch},
+    {"nbreg", "y x? expo? level? tol? maxit?", vr::nbreg},
+    {"strsmp", "strata n alloc? sd? cost? nmin? seed?", vr::strsmp},
+    {"clssmp", "cluster nclus m? frac? size? msize? rho? seed?", vr::clssmp},
+    {"kalfl", "y model? var? h? level?", vr::kalfl},
+    {"splfit", "y x type? k? nseg? lambda? newx? level?", vr::splfit},
+    {"jdgdsp", "judge d strata? grp? nperm? seed? level?", vr::jdgdsp},
+    {"rndtst", "y tr block? stat? alt? level? nperm? seed?", vr::rndtst},
+    {"ltnsq", "k? y? row? col? trt? greek? graeco? level? seed?", vr::ltnsq},
+    {"fct2k", "k gen? y? level?", vr::fct2k},
+    {"blndix", "x level?", vr::blndix},
+    {"rctanc", "y tr x? fam? level?", vr::rctanc},
+    {"pkconc", "t dose weight? sub? route? f? vd? tabs? thalf? tdose? thr? unit?", vr::pkconc},
+    {"psydose", "weight? dose? mush? unit?", vr::psydose},
+    {"nigtst", "x lo? top?", vr::nigtst},
+    {"rsfac", "x by cut?", vr::rsfac},
+    {"rndnum", "x by? lim? w? dp? mult?", vr::rndnum},
+    {"ssdup", "data same diff?", vr::ssdup},
+    {"wdlng", "d id sep? prefix? pos? long? time? keep? codes?", vr::wdlng},
+    {"crcar", "d id y time? k? chr? top?", vr::crcar},
+    {"ncvrt", "inc pop type? by? year? abroad? cap? level?", vr::ncvrt},
+    {"gbtrj", "d id y time? k? deg? model? lo? hi? starts? maxit? tol?", vr::gbtrj},
+    {"goprob", "fit at ref? x? level? nsim? seed?", vr::goprob},
+    {"acatlg", "data y x par? lev? level? maxit?", vr::acatlg},
+    {"lmspd", "y x w int?", vr::lmspd},
+    {"bayord", "data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?", vr::bayord},
     {"vodtst", "day night ref? shift?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
