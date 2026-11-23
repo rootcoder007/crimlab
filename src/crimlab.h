@@ -3408,7 +3408,8 @@ int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, dou
  * inspection incentive gamma = gam): ordinary -beta Nc, inspector gamma
  * Nc - 4 alpha (the cost paid at each of the four encounters, as their
  * text defines it; their eq 3 prints gamma Nc - alpha, which does not
- * reproduce their Fig. 3), criminal beta No + (beta - 1) Ni. Each site
+ * reproduce their Fig. 3; once 1 charges alpha once, as printed),
+ * criminal beta No + (beta - 1) Ni. Each site
  * starts as 0, 1
  * or 2 with the probabilities x0 / sum(x0) (u below the first, below the
  * first two, else). A full step is L L random sequential updates (their
@@ -3421,7 +3422,7 @@ int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, dou
  * cell: the shares of 0, 1, 2 after each full step from 0), lat (NULL, or
  * L L per cell: the final strategies). */
 int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, double K, int L,
-                 int steps, const double *x0, double seed, double *shr, int *lat);
+                 int once, int steps, const double *x0, double seed, double *shr, int *lat);
 
 /* Collider bias of arrest data: two independent causes of arrest of
  * prevalences a and e (n each, strictly between 0 and 1) and a background

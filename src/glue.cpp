@@ -783,7 +783,7 @@ SEXP C_clab_r_detrsp(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dtrid(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_inspg(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_insphs(SEXP, SEXP, SEXP, SEXP, SEXP);
-SEXP C_clab_r_insperc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_insperc(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_colarr(SEXP, SEXP, SEXP);
 // Taphonomy (btph.cpp).
 SEXP C_clab_r_clrilr(SEXP, SEXP, SEXP);
@@ -1211,7 +1211,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_dtrid", fn<&C_clab_r_dtrid>(), 6},
     {"C_clab_r_inspg", fn<&C_clab_r_inspg>(), 4},
     {"C_clab_r_insphs", fn<&C_clab_r_insphs>(), 5},
-    {"C_clab_r_insperc", fn<&C_clab_r_insperc>(), 8},
+    {"C_clab_r_insperc", fn<&C_clab_r_insperc>(), 9},
     {"C_clab_r_colarr", fn<&C_clab_r_colarr>(), 3},
     {"C_clab_r_clrilr", fn<&C_clab_r_clrilr>(), 3},
     {"C_clab_r_preslr", fn<&C_clab_r_preslr>(), 5},

@@ -193,7 +193,7 @@ SEXP C_clab_r_insphs(SEXP temp, SEXP cost, SEXP steps, SEXP rate, SEXP x0) {
 }
 
 SEXP C_clab_r_insperc(SEXP temp, SEXP cost, SEXP steps, SEXP x0, SEXP rew, SEXP noise, SEXP size,
-                      SEXP seed) {
+                      SEXP seed, SEXP pay) {
   clab::who = "insphs";
   SEXP tv = PROTECT(bj::nums(temp, "temp"));
   SEXP gv = PROTECT(bj::nums(cost, "cost"));
@@ -207,6 +207,8 @@ SEXP C_clab_r_insperc(SEXP temp, SEXP cost, SEXP steps, SEXP x0, SEXP rew, SEXP 
   if (!(k > 0)) fail("`noise` must be positive.");
   const int L = clab::whole(size, "size", 2);
   const double sd = clab::one(seed, "seed", 0.0, 2147483647.0);
+  // pay: 0 the cost at each encounter, 1 once (the wrapper's code)
+  const int once = Rf_asInteger(pay) == 1 ? 1 : 0;
   const double cells = static_cast<double>(nt) * ng;
   if (cells * L * L > 1e8 || cells * (ns + 1.0) * 3 > 1e8) {
     fail("the lattices or the shares over time of the grid exceed 1e8 values.");
@@ -214,7 +216,7 @@ SEXP C_clab_r_insperc(SEXP temp, SEXP cost, SEXP steps, SEXP x0, SEXP rew, SEXP 
   const R_xlen_t nc = static_cast<R_xlen_t>(nt) * ng, m = ns + 1, nn = static_cast<R_xlen_t>(L) * L;
   std::vector<double> sh(static_cast<std::size_t>(3 * m * nc));
   std::vector<int> lat(static_cast<std::size_t>(nn * nc));
-  clab::ichk(clab_insperc(REAL(tv), nt, REAL(gv), ng, gm, k, L, ns, REAL(xv), sd, sh.data(), lat.data()));
+  clab::ichk(clab_insperc(REAL(tv), nt, REAL(gv), ng, gm, k, L, once, ns, REAL(xv), sd, sh.data(), lat.data()));
   SEXP rn = PROTECT(vlab(REAL(tv), nt)), cn = PROTECT(vlab(REAL(gv), ng));
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 8));
   // the kernel's order is ordinary, criminal, inspector; the result's

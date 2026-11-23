@@ -162,9 +162,17 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #' gains \eqn{\beta} from each ordinary person and pays the fine (1) to
 #' each inspector, and an inspector pays the cost at each encounter and
 #' is rewarded for each criminal met. The paper's equation 3 prints
-#' \eqn{\gamma N_C - \alpha}; its text charges the cost at every
-#' encounter, and only that reproduces its Fig. 3, so the cost is charged
-#' four times here. Each site starts as ordinary, criminal or inspector
+#' \eqn{\pi_I = \gamma N_C - \alpha}, the cost charged once; its text
+#' charges it at every encounter (\eqn{r - c} with a criminal, \eqn{-c}
+#' otherwise), which sums to the form above, as equations 2 and 4 are
+#' sums of its encounters. `pay = "each"` (the default) charges the cost
+#' at each of the four encounters, the form that reproduces the paper's
+#' Fig. 3; `pay = "once"` uses the equation as printed, which does not:
+#' with temptation 0.4 and incentive 1 on a lattice of 100 the three
+#' strategies keep cycling at costs 0.70, 0.85 and 0.95 (about 0.5
+#' ordinary, 0.2 criminals, 0.3 inspectors), where the figure has
+#' ordinary people extinct from 0.765 and criminals alone from 0.925.
+#' Each site starts as ordinary, criminal or inspector
 #' with the probabilities `x0` (C, P, O). A step is `size^2` updates in
 #' random sequence: a random player \eqn{x} and a random neighbour
 #' \eqn{y}; when their strategies differ, \eqn{y} takes \eqn{x}'s with
@@ -207,6 +215,9 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #'   1e8 values each).
 #' @param seed For `"perc"`: `NULL` (drawn from R's generator, so
 #'   [set.seed()] fixes it) or a whole number from 0 to 2147483647.
+#' @param pay For `"perc"`: `"each"`, the inspection cost paid at each of
+#'   the four encounters (\eqn{\gamma N_C - 4 \alpha}), or `"once"`, the
+#'   paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}).
 #' @return A list: `crime`, `coop` and `insp`, the final shares of P, C and
 #'   O (matrices, one row per temptation and one column per cost); `temp`
 #'   and `cost`. For `"perc"` also `traj`, the shares after each step from
@@ -231,13 +242,14 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
                    cost = seq(0.05, 1.2, length.out = 20), steps = 600,
                    rate = 0.05, x0 = c(0.34, 0.33, 0.33),
                    model = c("mixed", "perc"), rew = 0.5, noise = 0.5,
-                   size = 200, seed = NULL) {
+                   size = 200, seed = NULL, pay = c("each", "once")) {
   model <- .ckmarg("model", "insphs")
   if (model == "mixed") {
     return(.Call(C_clab_r_insphs, temp, cost, steps, rate, x0))
   }
+  pay <- .ckmarg("pay", "insphs")
   .Call(C_clab_r_insperc, temp, cost, steps, x0, rew, noise, size,
-        .xpseed(seed, "insphs"))
+        .xpseed(seed, "insphs"), as.integer(pay == "once"))
 }
 
 #' Collider bias of arrest data

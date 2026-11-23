@@ -137,6 +137,9 @@ bool insperc(Ctx &c, const Dv &tv, const Dv &gv, int ns, const Dv &xv, Val &out)
   if (!(k > 0)) return c.fail("`noise` must be positive.");
   int L = 0;
   CK(wholed(c, "size", 200, 2, L));
+  static const char *const pays[] = {"each", "once"};
+  int once = 0;
+  CK(pickd(c, "pay", pays, 2, 0, once));
   unsigned int sd = 0;
   CK(seed(c, sd));
   const double cl = static_cast<double>(nt) * ng;
@@ -147,7 +150,7 @@ bool insperc(Ctx &c, const Dv &tv, const Dv &gv, int ns, const Dv &xv, Val &out)
                     nn = sat<std::size_t>(L) * sat<std::size_t>(L);
   std::vector<double> sh(3 * m * nc), last(nc), tr(3 * m * nc);
   std::vector<int> lat(nn * nc);
-  clab_insperc(tv.p(), nt, gv.p(), ng, gm, k, L, ns, xv.p(), sd, sh.data(), lat.data());
+  clab_insperc(tv.p(), nt, gv.p(), ng, gm, k, L, once, ns, xv.p(), sd, sh.data(), lat.data());
   static const int at[3] = {1, 0, 2};
   static const char *const on[] = {"crime", "coop", "insp"};
   out = vobj();

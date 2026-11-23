@@ -162,7 +162,8 @@ test_that("the deterrence functions refuse bad input", {
 # The lattice game written out in R: the same draws of cunif() in the
 # same order (the initial strategies, then per update a site, a
 # neighbour and, when the strategies differ, the adoption).
-ins_ref <- function(b, a, g, k, n, steps, x0, seed, nu = 1e5) {
+ins_ref <- function(b, a, g, k, n, steps, x0, seed, once = FALSE,
+                    nu = 1e5) {
   u <- cunif(nu, seed)
   at <- 0L
   nx <- function() {
@@ -183,7 +184,7 @@ ins_ref <- function(b, a, g, k, n, steps, x0, seed, nu = 1e5) {
   pay <- function(i) {
     m <- tabulate(s[vapply(1:4, function(j) nb(i, j), 0)] + 1L, 3L)
     switch(s[[i]] + 1L, -b * m[[2L]], b * m[[1L]] + (b - 1) * m[[3L]],
-           g * m[[2L]] - 4 * a)
+           g * m[[2L]] - if (once) a else 4 * a)
   }
   tr <- matrix(0, steps + 1L, 3L)
   tr[1L, ] <- tabulate(s + 1L, 3L) / n^2
@@ -233,6 +234,15 @@ test_that("insphs() plays the lattice game of Perc et al. (2013)", {
   expect_named(insphs(steps = 1), c("crime", "coop", "insp", "temp", "cost"))
   expect_identical(insphs(1, 0.5, steps = 3, model = "mixed"),
                    insphs(1, 0.5, steps = 3))
+  # the cost charged once, as the paper's equation 3 prints it
+  q <- insphs(0.6, 0.3, steps = 3, x0 = c(1, 2, 3), model = "perc",
+              rew = 0.7, noise = 0.5, size = 5, seed = 11, pay = "once")
+  wq <- ins_ref(0.6, 0.3, 0.7, 0.5, 5, 3, c(1, 2, 3), 11, once = TRUE)
+  expect_equal(unname(q$traj[, , 1L]), wq$traj, tolerance = 0)
+  expect_identical(q$lattice[, , 1L], wq$lattice)
+  expect_identical(insphs(0.6, 0.3, steps = 3, x0 = c(1, 2, 3),
+                          model = "perc", rew = 0.7, size = 5, seed = 11,
+                          pay = "each"), r)
 })
 
 test_that("insphs() lattice shows the phases of the paper's Fig. 3B", {
@@ -246,6 +256,11 @@ test_that("insphs() lattice shows the phases of the paper's Fig. 3B", {
   expect_gt(m[["crime"]], 0.45)
   expect_lt(m[["crime"]], 0.7)
   expect_identical(f$crime[[2L]], 1)
+  # charged once (eq 3 as printed) the three keep cycling at 0.95
+  o <- insphs(0.4, 0.95, steps = 400, x0 = c(1, 1, 1), model = "perc",
+              rew = 1, size = 30, seed = 1, pay = "once")
+  mo <- colMeans(o$traj[301:401, , 1L])
+  expect_true(all(mo > 0.2))
 })
 
 test_that("insphs() lattice matches Fig. 3 of the paper (slow)", {
@@ -283,5 +298,7 @@ test_that("insphs() refuses a lattice it cannot play", {
                "insphs: the lattices or the shares over time of the grid",
                fixed = TRUE)
   expect_error(insphs(0.4, 0.8, model = "lattice"), "insphs: `model`")
+  expect_error(insphs(0.4, 0.8, model = "perc", pay = "twice", seed = 1),
+               "insphs: `pay`")
   expect_error(insphs(0.4, 0.8, model = "perc", seed = -1), "insphs: `seed`")
 })
