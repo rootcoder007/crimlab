@@ -959,3 +959,24 @@ test_that("an empty or broken file is refused in the caller's terms", {
   expect_identical(ncvrt(pvi("p1", 1, 10000, 17), p, est = "prev",
                          prev = "old")$prev, 25)
 })
+
+test_that("a repeated interview of `pop` is refused", {
+  s <- survey()
+  p2 <- rbind(s$pop, s$pop[1L, ])
+  m <- "`pop` holds an interview twice (one IDPER and YEARQ)"
+  expect_error(ncvrt(s$inc, p2), m, fixed = TRUE)
+  expect_error(ncvpc(transform(s$inc, V4399 = 1), p2, "V4399"), m,
+               fixed = TRUE)
+  expect_error(ncvdf(s$inc, p2, 2021, 2022), m, fixed = TRUE)
+  expect_error(ncvst(s$inc, p2, "V3018"), m, fixed = TRUE)
+  expect_error(ncvrt(s$inc, p2, "property"),
+               "`pop` holds an interview twice (one IDHH and YEARQ)",
+               fixed = TRUE)
+  # YEARQ as text or as a number is one key
+  p3 <- rbind(transform(s$pop, YEARQ = as.character(YEARQ)),
+              transform(s$pop[1L, ], YEARQ = "2021.10"))
+  expect_error(ncvrt(s$inc, p3), m, fixed = TRUE)
+  # a repeated record of weight 0 is no interview
+  p4 <- rbind(s$pop, transform(s$pop[1L, ], WGTPERCY = 0))
+  expect_identical(ncvrt(s$inc, p4), ncvrt(s$inc, s$pop))
+})

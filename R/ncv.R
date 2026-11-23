@@ -1644,11 +1644,11 @@ ncvplt <- function(
   list(d, sum(is.na(i)))
 }
 
-# Per record of tab (keys ks): the series counts n and series-adjusted
-# weights w of its incidents, summed in the incidents' order; and out,
-# the incidents of no record.
-.ncvsum <- function(inc, tab, ks) {
-  i <- match(.ncvkey(inc, ks), .ncvkey(tab, ks))
+# Per record of tab (keys ks, as text kt): the series counts n and
+# series-adjusted weights w of its incidents, summed in the incidents'
+# order; and out, the incidents of no record.
+.ncvsum <- function(inc, tab, ks, kt = .ncvkey(tab, ks)) {
+  i <- match(.ncvkey(inc, ks), kt)
   ok <- !is.na(i)
   n <- numeric(nrow(tab))
   w <- numeric(nrow(tab))
@@ -1705,7 +1705,12 @@ ncvplt <- function(
   pos <- !is.na(w) & w > 0
   if (!any(pos)) .ckstop(fn, "`pop` has no interview of positive weight")
   pp <- pop[pos, , drop = FALSE]
-  s <- .ncvsum(inc[keep, , drop = FALSE], pp, ks)
+  kp <- .ncvkey(pp, ks)
+  if (anyDuplicated(kp)) {
+    .ckstop(fn, "`pop` holds an interview twice (one %s and YEARQ)",
+            ks[[1L]])
+  }
+  s <- .ncvsum(inc[keep, , drop = FALSE], pp, ks, kp)
   if (!all(is.finite(s[["w"]]))) {
     .ckstop(fn, "`inc$%s` has missing values in victimisations of the type",
             if (isTRUE(opt$ie) && !is.null(inc[["winc"]])) {
