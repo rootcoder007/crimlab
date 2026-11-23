@@ -67,6 +67,8 @@ are differences in expected changes per person-year (additive), not
 ratios as in \code{\link[=cxvol]{cxvol()}}. They rest on the covariates holding every
 common cause of alerts and changes, which records of this kind do not
 guarantee.
+
+\code{proof("cxdml")} names the machine-checked theorems behind this measure.
 }
 \examples{
 set.seed(5)

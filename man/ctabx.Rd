@@ -84,6 +84,9 @@ statistics are \code{NA}.
 A test says whether rows and columns are associated in these records,
 and V how strongly; neither says why, and records of police or court
 activity count what was recorded, not all that happened.
+
+The 2 x 2 statistic's closed form and its invariance to swapping rows:
+\code{proof("ctabx")}.
 }
 \examples{
 # force type by weapon, one row per incident

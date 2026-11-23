@@ -111,6 +111,9 @@ positive and finite; \code{n} missing for rates; a count above its trials
 for proportions; \code{ref} naming no group; \code{type} not \code{"rate"} or
 \code{"prop"}; \code{per} not one positive number; \code{level} not strictly between 0
 and 1.
+
+Swapping the groups changes the sign of the rate difference:
+\code{proof("grprr")}.
 }
 \examples{
 # use-of-force incidents per 1,000 contacts by perceived race

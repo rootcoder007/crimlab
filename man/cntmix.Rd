@@ -107,6 +107,10 @@ which drops it as \code{\link[stats:lm]{stats::lm()}} does); a 0/1 column all of
 on one side are 0 (separation: its rate ratio is 0 or infinite, and so
 is the intercept's when the zeros are where the column is 0); and an
 estimate whose variance from the Hessian is not a positive number.
+
+\code{exp(beta)} is a ratio of rates with the other terms and the cluster held fixed,
+and the negative binomial variance exceeds the Poisson one:
+\code{proof("cntmix")}.
 }
 \examples{
 set.seed(2)

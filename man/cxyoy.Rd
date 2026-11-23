@@ -43,6 +43,8 @@ percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
 \details{
 The two rates can disagree in direction: placements per person-year
 move too, and the placement denominator absorbs their growth.
+
+\code{proof("cxyoy")} names the machine-checked theorems behind this measure.
 }
 \examples{
 p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),

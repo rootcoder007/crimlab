@@ -45,6 +45,9 @@
 #' non-finite mark, `mag` of another length than `times`, a `start` with
 #' `mu`, `k` or `c` not above 0, `p` not above 1 or `alpha` not finite.
 #'
+#' The Omori kernel is the branching ratio times a Lomax density:
+#' `proof("etasf")`.
+#'
 #' @param times Event times: numbers sorted in `[0, hor]`, at least 10.
 #' @inheritParams hwksim
 #' @param mag `NULL` or the mark of each event: finite numbers.

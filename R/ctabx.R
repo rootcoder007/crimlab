@@ -35,6 +35,9 @@
 #' and V how strongly; neither says why, and records of police or court
 #' activity count what was recorded, not all that happened.
 #'
+#' The 2 x 2 statistic's closed form and its invariance to swapping rows:
+#' `proof("ctabx")`.
+#'
 #' @param row The row label of each record (a factor by its levels, text or
 #'   numbers by their sorted values); or a whole table: a numeric matrix or
 #'   2-d table of counts, with `col` `NULL`; or a `clpre` list from

@@ -71,6 +71,9 @@ ratio near 1 can also come from a trend or season the constant
 Errors: fewer than 10 times, times not sorted or outside \verb{[0, hor]}, a
 non-finite mark, \code{mag} of another length than \code{times}, a \code{start} with
 \code{mu}, \code{k} or \code{c} not above 0, \code{p} not above 1 or \code{alpha} not finite.
+
+The Omori kernel is the branching ratio times a Lomax density:
+\code{proof("etasf")}.
 }
 \examples{
 x <- hwksim(c(log(0.3), 0.5, 0.6, 1), 800, kernel = "lomax", seed = 5)

@@ -68,6 +68,9 @@ Rows missing any column used are dropped and counted (attribute
 \code{drop}); an alert flag that is neither yes nor no (nor 1 or 0) is a
 missing one. Alert complexity counts the six configurations the release
 shows (\code{keep}), as the published analysis does.
+
+The pooled mean is the count-weighted mean of the yearly means:
+\code{proof("otpyr")}.
 }
 \examples{
 d <- data.frame(

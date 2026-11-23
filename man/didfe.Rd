@@ -173,6 +173,9 @@ treated, no period before the first adoption, or pre-period outcomes
 collinear across units; \code{exact} or \code{calip} without \code{mtch}; \code{exact} not
 constant within units; \code{calip} below 0; no treated unit with a match;
 \code{level} not between 0 and 1.
+
+The two-way fixed-effects coefficient of a 2 x 2 design is the difference of
+differences, and unit and period effects cancel in it: \code{proof("didfe")}.
 }
 \examples{
 # twelve towns over ten years; four adopt a by-law in 2019, four in 2021

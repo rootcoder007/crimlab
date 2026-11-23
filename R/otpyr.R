@@ -21,6 +21,9 @@
 #' missing one. Alert complexity counts the six configurations the release
 #' shows (`keep`), as the published analysis does.
 #'
+#' The pooled mean is the count-weighted mean of the yearly means:
+#' `proof("otpyr")`.
+#'
 #' @param x A data frame, or the key of a table of the open data service.
 #' @param cols The column names: a named character vector with any of
 #'   `year`, `id`, `ra`, `rb`, `gender`, `age`, `mh`, `sr`, `sw`, `np`

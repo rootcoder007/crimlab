@@ -51,6 +51,8 @@
 #' year and says so. A sample with no complex person-year, or none without,
 #' is refused, naming it.
 #'
+#' `proof("cxvol")` names the machine-checked theorems behind this measure.
+#'
 #' @param x A person-year table from [otpyr()], or what [otpyr()] takes (a
 #'   data frame of the release or a table key).
 #' @param by `"pool"` for the years together, `"year"` for each year.
@@ -187,6 +189,8 @@ print.cxvol <- function(x, ...) {
 #' common cause of alerts and changes, which records of this kind do not
 #' guarantee.
 #'
+#' `proof("cxdml")` names the machine-checked theorems behind this measure.
+#'
 #' @inheritParams cxvol
 #' @param lrn The learner of [dmlx()], for both nuisances.
 #' @param ntree The trees of a forest.
@@ -265,6 +269,8 @@ print.cxdml <- function(x, ...) {
 #'
 #' The two rates can disagree in direction: placements per person-year
 #' move too, and the placement denominator absorbs their growth.
+#'
+#' `proof("cxyoy")` names the machine-checked theorems behind this measure.
 #'
 #' @inheritParams cxvol
 #' @param level The confidence level of the gamma intervals of both rates:
