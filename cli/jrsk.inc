@@ -2213,4 +2213,111 @@ bool fairfr(Ctx &c, Val &out) {
   return true;
 }
 
+// tripod(): the TRIPOD checklist; .rktpdi() gives the same table.
+bool tripod(Ctx &c, Val &out) {
+  static const char *const it[][4] = {
+      {"1", "Title", "development or validation, population, outcome", "DV"},
+      {"2", "Abstract", "summary of objectives, design, results", "DV"},
+      {"3a", "Introduction", "medical or other context and rationale", "DV"},
+      {"3b", "Introduction", "objectives", "DV"},
+      {"4a", "Methods", "design or source of the data", "DV"},
+      {"4b", "Methods", "dates of accrual, follow-up", "DV"},
+      {"5a", "Methods", "setting and number of centres", "DV"},
+      {"5b", "Methods", "eligibility of participants", "DV"},
+      {"5c", "Methods", "treatments or interventions received", "DV"},
+      {"6a", "Methods", "outcome: definition and timing", "DV"},
+      {"6b", "Methods", "blinding of the outcome assessment", "DV"},
+      {"7a", "Methods", "predictors: definition and timing", "DV"},
+      {"7b", "Methods", "blinding of the predictor assessment", "DV"},
+      {"8", "Methods", "how the sample size was arrived at", "DV"},
+      {"9", "Methods", "handling of missing data", "DV"},
+      {"10a", "Methods", "handling of predictors in the analysis", "D"},
+      {"10b", "Methods", "model type, building, internal validation", "D"},
+      {"10c", "Methods", "how predictions were computed", "V"},
+      {"10d", "Methods", "measures of model performance", "DV"},
+      {"10e", "Methods", "model updating", "V"},
+      {"11", "Methods", "risk groups", "DV"},
+      {"12", "Methods", "differences from the development data", "V"},
+      {"13a", "Results", "flow of participants, outcome events", "DV"},
+      {"13b", "Results", "characteristics of participants, missing data", "DV"},
+      {"13c", "Results", "comparison with the development data", "V"},
+      {"14a", "Results", "participants and events in each analysis", "D"},
+      {"14b", "Results", "unadjusted associations", "D"},
+      {"15a", "Results", "the full model", "D"},
+      {"15b", "Results", "how to use the model", "D"},
+      {"16", "Results", "model performance with intervals", "DV"},
+      {"17", "Results", "results of model updating", "V"},
+      {"18", "Discussion", "limitations", "DV"},
+      {"19a", "Discussion", "validation results against development", "V"},
+      {"19b", "Discussion", "overall interpretation", "DV"},
+      {"20", "Discussion", "implications and use", "DV"},
+      {"21", "Other information", "supplementary material", "DV"},
+      {"22", "Other information", "funding", "DV"}};
+  const std::size_t K = sizeof(it) / sizeof(it[0]);
+  static const char *const tn[] = {"D", "V", "DV"};
+  int ty = 0;
+  CK(pickd(c, "type", tn, 3, 0, ty));
+  std::vector<int> has(K, 0);
+  std::vector<std::string> wh(K);
+  if (c.has("ans")) {
+    const Val &o = c["ans"];
+    if (o.t != Val::OBJ) return c.fail("`ans` must be named by the item identifiers.");
+    std::vector<std::size_t> k(o.k.size(), K);
+    for (std::size_t j = 0; j < o.k.size(); ++j) {
+      std::string lo = o.k[j];
+      for (char &ch : lo) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+      for (std::size_t q = 0; q < K; ++q) {
+        if (lo == it[q][0]) k[j] = q;
+      }
+      if (k[j] == K) return c.fail("`ans` names an item TRIPOD does not have: %s.", o.k[j].c_str());
+    }
+    for (std::size_t j = 0; j < k.size(); ++j) {
+      for (std::size_t q = 0; q < j; ++q) {
+        if (k[q] == k[j]) return c.fail("`ans` names item %s twice.", it[k[j]][0]);
+      }
+    }
+    for (const Val &e : o.a) {
+      if ((e.t == Val::ARR && e.a.size() != 1) || e.t == Val::OBJ) {
+        return c.fail("`ans` must give one value per item.");
+      }
+    }
+    for (std::size_t j = 0; j < k.size(); ++j) {
+      const Val &e = o.a[j].t == Val::ARR ? o.a[j].a[0] : o.a[j];
+      std::string s;
+      if (e.t == Val::NUL || (e.t == Val::BOOL && !e.b)) continue;
+      if (e.t == Val::BOOL) s = "yes";
+      else if (!lab(e, s)) continue;
+      if (s.empty()) continue;
+      has[k[j]] = 1;
+      wh[k[j]] = s;
+    }
+  }
+  std::vector<std::string> a0, a1, a2, a3, miss;
+  std::vector<int> need(K), done(K);
+  Val wv = varr();
+  for (std::size_t q = 0; q < K; ++q) {
+    a0.push_back(it[q][0]);
+    a1.push_back(it[q][1]);
+    a2.push_back(it[q][2]);
+    a3.push_back(it[q][3]);
+    need[q] = ty == 2 || std::strchr(it[q][3], tn[ty][0]) != nullptr;
+    done[q] = has[q];
+    wv.a.push_back(has[q] ? vstr(wh[q]) : Val());
+    if (need[q] && !has[q]) miss.push_back(it[q][0]);
+  }
+  Frame f;
+  f.str("item", a0);
+  f.str("section", a1);
+  f.str("topic", a2);
+  f.str("study", a3);
+  f.lgl("need", need.data(), K);
+  f.add("where", wv);
+  f.lgl("done", done.data(), K);
+  out = vobj();
+  put(out, "tab", f.o);
+  put(out, "miss", unbox(vstrs(miss)));
+  put(out, "type", vstr(tn[ty]));
+  return true;
+}
+
 }  // namespace rk

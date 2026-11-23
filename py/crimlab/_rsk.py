@@ -705,3 +705,50 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
         out.append({"measure": k, "app": app[k], "opt": o, "corr": app[k] - o,
                     "se": sd / math.sqrt(len(v))})
     return {"perf": out, "rep": rep, "nok": len(ok), "nboot": int(nboot)}
+
+
+def tripod(ans: Any = None, type: Any = "D") -> Any:
+    r"""The TRIPOD checklist for a risk tool.
+
+    Lists the 37 items of the TRIPOD statement (Collins et al. 2015) that
+    apply to a development study (``"D"``), a validation study (``"V"``) or
+    both (``"DV"``), records where each is reported, and lists those not
+    reported. It does not judge whether an item is reported adequately.
+
+    Parameters
+    ----------
+    ans : mapping, optional
+        Item identifier ("1" to "22", some as "3a", "3b"; case ignored) to
+        where it is reported (text; True for "yes"; None, "" or False for
+        not reported).
+    type : {"D", "V", "DV"}
+
+    Returns
+    -------
+    Record
+        ``tab`` (``item``, ``section``, ``topic``, ``study``, ``need``,
+        ``where``, ``done``), ``miss`` (items needed and not reported),
+        ``type``.
+
+    Notes
+    -----
+    Items 10a, 10b, 14a, 14b, 15a, 15b are for development only, 10c,
+    10e, 12, 13c, 17, 19a for validation only; the rest for both, so 31
+    items are needed for D or V and 37 for DV. Topics are paraphrased; the
+    statement's wording governs. Extensions of the statement (clustered
+    data, machine learning, the 2024 update) are not covered.
+
+    References
+    ----------
+    Collins, G. S., Reitsma, J. B., Altman, D. G. and Moons, K. G. M.
+    (2015). Transparent reporting of a multivariable prediction model for
+    individual prognosis or diagnosis (TRIPOD): the TRIPOD statement.
+    Annals of Internal Medicine, 162(1), 55-63. doi:10.7326/M14-0697
+
+    Examples
+    --------
+    >>> r = tripod({"1": "title", "16": "Table 2"})
+    >>> r["type"]
+    'D'
+    """
+    return jcall("tripod", ans=ans, type=type)

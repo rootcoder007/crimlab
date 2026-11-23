@@ -133,3 +133,11 @@ ok("fairfr", score = c(pe(c(40, 30, 20, 10)), pe(c(10, 20, 30, 40))),
    y = c(pz(c(40, 30, 20, 10)), pz(c(10, 20, 30, 40))), grp = rep(c("a", "b"), each = 100), ratio = 2,
    grid = c(0, 0.1))
 ok("fairfr", score = hs, y = hy, grp = hg, crit = "tpr", grid = 0)
+
+# tripod()
+ok("tripod")
+ok("tripod", ans = list("1" = "title", "10B" = "sec. 2.3", "16" = TRUE, "17" = "Table 4", "2" = "",
+                        "3a" = FALSE), type = "DV")
+ok("tripod", ans = c("12" = "p. 4"), type = "V")
+bad("tripod", ans = c("23" = "x"))
+bad("tripod", ans = c("1" = "a", "1" = "b"))
