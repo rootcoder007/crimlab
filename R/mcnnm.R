@@ -63,8 +63,8 @@
   if (is.logical(trt)) trt <- trt + 0
   trt <- .pqvec(trt, "trt", fn, n)
   if (!all(trt %in% c(0, 1))) .ckstop(fn, "`trt` must be 0 or 1")
-  uu <- sort(unique(unit))
-  tt <- sort(unique(time))
+  uu <- sort(unique(unit), method = "radix")
+  tt <- sort(unique(time), method = "radix")
   iu <- match(unit, uu)
   it <- match(time, tt)
   if (anyDuplicated(cbind(iu, it))) {
@@ -132,7 +132,8 @@
 #' @section Setting and estimand:
 #' Units \eqn{i = 1, \dots, N}{i = 1..N} (the sorted distinct `unit`)
 #' and times \eqn{t = 1, \dots, T}{t = 1..T} (the sorted distinct
-#' `time`) form an \eqn{N \times T}{N x T} matrix with outcome
+#' `time`; text is sorted byte by byte, as in the C locale) form an
+#' \eqn{N \times T}{N x T} matrix with outcome
 #' \eqn{Y_{it}}{Y_it} and treatment \eqn{W_{it} \in \{0, 1\}}{W_it in {0,
 #' 1}}; a cell absent from the data is unobserved. \eqn{\mathcal{O} =
 #' \{(i, t): W_{it} = 0\}}{O = {(i, t): W_it = 0}} is the set of
