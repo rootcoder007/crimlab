@@ -203,7 +203,7 @@ const char *const dmdl[] = {"plr", "pliv", "irm", "iivm", "aipw", "tmle", "did",
 const char *const dnn[][5] = {{"l", "m", "g"},     {"l", "m", "r", "g"}, {"g0", "g1", "m"},
                               {"g0", "g1", "m", "r0", "r1"}, {"g0", "g1", "m"}, {"g0", "g1", "m"},
                               {"g0", "m"},         {"g00", "g01", "g10", "g11", "m"}, {"pi", "m", "g0", "g1"}};
-const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest", "stack"};
+const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest", "cart", "boost", "stack"};
 
 struct Lset {
   double alpha;
@@ -215,7 +215,7 @@ struct Lset {
 };
 
 clab_lrn lbase(int k, const Lset &s) {
-  clab_lrn r = {k == 0 ? 0 : (k == 4 ? 2 : 1), k == 1 ? 1.0 : (k == 2 ? 0.0 : s.alpha), s.nlam, s.nfin, s.seed, s.ntree,
+  clab_lrn r = {k == 0 ? 0 : (k == 4 ? 2 : (k == 5 ? 4 : (k == 6 ? 5 : 1))), k == 1 ? 1.0 : (k == 2 ? 0.0 : s.alpha), s.nlam, s.nfin, s.seed, s.ntree,
                 s.mtry, 0, s.tol, s.scr, s.hon, nullptr, 0, 0, 0};
   return r;
 }
@@ -235,13 +235,13 @@ std::vector<Val> strv(Ctx &c, const char *nm, std::initializer_list<const char *
 
 bool lsubs(Ctx &c, const std::vector<Val> &stk, const char *nm, const Lset &s, clab_lrn *sub, int &ns) {
   const std::size_t m = stk.size();
-  bool ok = m >= 1 && m <= 5;
+  bool ok = m >= 1 && m <= 7;
   for (const Val &e : stk) ok = ok && e.t == Val::STR;
-  if (!ok) return c.fail("`%s` must name from one to five learners.", nm);
-  int seen[5] = {0, 0, 0, 0, 0};
+  if (!ok) return c.fail("`%s` must name from one to seven learners.", nm);
+  int seen[7] = {0, 0, 0, 0, 0, 0, 0};
   for (std::size_t j = 0; j < m; ++j) {
     int k = 0;
-    CK(pick(c, stk[j], nm, lch, 5, k));
+    CK(pick(c, stk[j], nm, lch, 7, k));
     if (seen[k]++ > 0) return c.fail("`%s` names \"%s\" twice.", nm, lch[k]);
     sub[j] = lbase(k, s);
   }
@@ -252,8 +252,8 @@ bool lsubs(Ctx &c, const std::vector<Val> &stk, const char *nm, const Lset &s, c
 bool learner(Ctx &c, const Val &l, const char *nm, const Lset &s, const std::vector<Val> &stk, int nstk, int disc,
              clab_lrn *sub, clab_lrn &r) {
   int k = 0;
-  CK(pick(c, l.t == Val::ARR && l.a.size() == 1 ? l.a[0] : l, nm, lch, 6, k));
-  if (k < 5) {
+  CK(pick(c, l.t == Val::ARR && l.a.size() == 1 ? l.a[0] : l, nm, lch, 8, k));
+  if (k < 7) {
     r = lbase(k, s);
     return true;
   }
@@ -407,7 +407,7 @@ bool dmlx(Ctx &c, Val &out) {
   CK(lflag(c, "hon", false, hn));
   CK(wholed(c, "nstk", 5, 2, ks));
   CK(lflag(c, "disc", false, dc));
-  clab_lrn sy[5], sdd[5];
+  clab_lrn sy[7], sdd[7];
   const Lset ls = {al, nl, ni, tlv[0], sr, hn, us, nt, mt};
   Lset lsd = ls;
   lsd.seed = us + 1U;
@@ -528,7 +528,7 @@ bool ulcate(Ctx &c, Val &out) {
   CK(lflag(c, "hon", false, hn));
   CK(wholed(c, "nstk", 5, 2, ks));
   CK(lflag(c, "disc", false, dc));
-  clab_lrn sy[5], sdd[5], st[5];
+  clab_lrn sy[7], sdd[7], st[7];
   const Lset ls = {al, nl, ni, tlv[0], sr, hn, us, nt, mt};
   Lset lsd = ls, lst = ls;
   lsd.seed = us + 1U;
@@ -603,7 +603,7 @@ bool suplrn(Ctx &c, Val &out) {
   if (c.has("mtry")) CK(whole(c, c["mtry"], "mtry", 1, mt));
   const Lset ls = {al, nl, ni, 1e-7, 1, 0, us, ntr, mt};
   CK(lflag(c, "disc", false, dc));
-  clab_lrn sub[5];
+  clab_lrn sub[7];
   int ns = 0;
   const std::vector<Val> lr = strv(c, "lrns", {"glm", "lasso", "forest"});
   CK(lsubs(c, lr, "lrns", ls, sub, ns));

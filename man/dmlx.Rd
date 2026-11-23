@@ -71,8 +71,13 @@ logistic regression for a probability), \code{"lasso"}, \code{"ridge"} or
 \code{"enet"} (the elastic net of \code{\link[=enpath]{enpath()}} with mixing \code{alpha}, the penalty
 chosen by cross-validation within the training folds), or \code{"forest"}
 (the random forest of \code{\link[=rfor]{rfor()}} with \code{ntree} trees and \code{mtry} columns
-per split, nodes of 5 rows, or 10 for a probability, left unsplit), or
-\code{"stack"} (the super learner of \code{\link[=suplrn]{suplrn()}} over the learners \code{stk},
+per split, nodes of 5 rows, or 10 for a probability, left unsplit),
+\code{"cart"} (the regression tree of \code{\link[=cartr]{cartr()}} with \code{minsplit = 20},
+\code{minbkt = 7} and \code{cp = 0.01}; its leaf means are the probabilities for
+a 0/1 target), \code{"boost"} (the boosting of \code{\link[=sgbst]{sgbst()}}: squared error, or
+the binomial deviance for a 0/1 target, \code{ntree} trees of 3 splits,
+shrinkage 0.1, half the rows per tree, nodes of at least 10 rows,
+drawn from \code{seed}), or \code{"stack"} (the super learner of \code{\link[=suplrn]{suplrn()}} over the learners \code{stk},
 fitted on \code{nstk} inner folds of each training set).}
 
 \item{lrnd}{The learner of the treatment, instrument and selection
@@ -92,8 +97,8 @@ elastic net learners, as in \code{\link[=enpath]{enpath()}}.}
 \item{hon}{\code{TRUE} for honest forests, on half-samples without
 replacement with \code{imb = 0.05}, as 'grf' grows them (see \code{\link[=rfor]{rfor()}}).}
 
-\item{ntree}{The number of trees of \code{"forest"}: a whole number, at least
-1.}
+\item{ntree}{The number of trees of \code{"forest"} and of \code{"boost"}: a whole
+number, at least 1.}
 
 \item{mtry}{The columns tried at each split of \code{"forest"}: \code{NULL} for the
 default of \code{\link[=rfor]{rfor()}}, or a whole number (more than the columns means all

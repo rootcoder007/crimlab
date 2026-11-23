@@ -31,7 +31,8 @@ binomial family.}
 \item{fam}{\code{"gaussian"} or \code{"binomial"}.}
 
 \item{lrns}{The learners to stack, each named once: from \code{"glm"},
-\code{"lasso"}, \code{"ridge"}, \code{"enet"} and \code{"forest"}, as in \code{\link[=dmlx]{dmlx()}}.}
+\code{"lasso"}, \code{"ridge"}, \code{"enet"}, \code{"forest"}, \code{"cart"} and \code{"boost"}, as in
+\code{\link[=dmlx]{dmlx()}}.}
 
 \item{nfold}{The number of folds when \code{fold} is \code{NULL}: one whole number
 from 2 to the rows of \code{x}.}
@@ -53,8 +54,8 @@ the number of penalties on each elastic net path, as in \code{\link[=dmlx]{dmlx(
 \item{nfin}{The number of inner folds that choose the penalty of the
 elastic net, at least 2 and at most the rows of \code{x}.}
 
-\item{ntree}{The number of trees of \code{"forest"}: a whole number, at least
-1.}
+\item{ntree}{The number of trees of \code{"forest"} and of \code{"boost"}: a whole
+number, at least 1.}
 
 \item{mtry}{The columns tried at each split of \code{"forest"}: \code{NULL} for
 the default of \code{\link[=dmlx]{dmlx()}}, or a whole number.}

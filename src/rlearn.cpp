@@ -309,7 +309,7 @@ const char *const nn[][5] = {
     {"g0", "g1", "m", "r0", "r1"}, {"g0", "g1", "m"}, {"g0", "g1", "m"},
     {"g0", "m"}, {"g00", "g01", "g10", "g11", "m"}, {"pi", "m", "g0", "g1"}};
 
-const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest", "stack"};
+const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest", "cart", "boost", "stack"};
 
 // The settings shared by every learner of a call.
 struct Lset {
@@ -323,7 +323,7 @@ struct Lset {
 
 // Learner k of lch (not the stack).
 clab_lrn base(int k, const Lset &s) {
-  clab_lrn r = {k == 0 ? 0 : (k == 4 ? 2 : 1),
+  clab_lrn r = {k == 0 ? 0 : (k == 4 ? 2 : (k == 5 ? 4 : (k == 6 ? 5 : 1))),
                 k == 1 ? 1.0 : (k == 2 ? 0.0 : s.alpha),
                 s.nlam, s.nfin, s.seed, s.ntree, s.mtry, 0, s.tol, s.scr, s.hon,
                 nullptr, 0, 0, 0};
@@ -334,14 +334,14 @@ clab_lrn base(int k, const Lset &s) {
 // number.
 int subs(SEXP stk, const char *nm, const Lset &s, clab_lrn *sub) {
   // the type first: XLENGTH() of NULL or a function fails in R's words
-  if (TYPEOF(stk) != STRSXP || XLENGTH(stk) < 1 || XLENGTH(stk) > 5) {
-    fail("`%s` must name from one to five learners.", nm);
+  if (TYPEOF(stk) != STRSXP || XLENGTH(stk) < 1 || XLENGTH(stk) > 7) {
+    fail("`%s` must name from one to seven learners.", nm);
   }
   const R_xlen_t m = XLENGTH(stk);
-  int seen[5] = {0, 0, 0, 0, 0};
+  int seen[7] = {0, 0, 0, 0, 0, 0, 0};
   for (R_xlen_t j = 0; j < m; ++j) {
     SEXP e = PROTECT(Rf_ScalarString(STRING_ELT(stk, j)));
-    const int k = rl::pick(e, nm, lch, 5);
+    const int k = rl::pick(e, nm, lch, 7);
     UNPROTECT(1);
     if (seen[k]++ > 0) fail("`%s` names \"%s\" twice.", nm, lch[k]);
     sub[j] = base(k, s);
@@ -353,8 +353,8 @@ int subs(SEXP stk, const char *nm, const Lset &s, clab_lrn *sub) {
 // nstk folds, disc as clab_stack().
 clab_lrn learner(SEXP l, const char *nm, const Lset &s, SEXP stk, int nstk,
                  int disc, clab_lrn *sub) {
-  const int k = rl::pick(l, nm, lch, 6);
-  if (k < 5) return base(k, s);
+  const int k = rl::pick(l, nm, lch, 8);
+  if (k < 7) return base(k, s);
   const int ns = subs(stk, "stk", s, sub);
   clab_lrn r = {3, s.alpha, s.nlam, s.nfin, s.seed, s.ntree, s.mtry, 0, s.tol, s.scr,
                 s.hon, sub, ns, nstk, disc};
@@ -546,7 +546,7 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
   const int ks = clab::whole(nstk, "nstk", 2);
   clab::lgl(disc, "disc", 1);
   const int dc = LOGICAL_RO(disc)[0];
-  clab_lrn sy[5], sdd[5];
+  clab_lrn sy[7], sdd[7];
   const Lset ls = {al, nl, ni, tl, sr, hn, us, nt, mt};
   Lset lsd = ls;
   lsd.seed = us + 1U;
@@ -663,7 +663,7 @@ SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
   if (ls.nlam > kutil::maxcell) fail("`nlam` must be at most %.0f.", kutil::maxcell);
   if (ls.nfin > n) fail("`nfin` must be at most the %d rows of `x`.", n);
   clab::lgl(disc, "disc", 1);
-  clab_lrn sub[5];
+  clab_lrn sub[7];
   const int ns = subs(lrns, "lrns", ls, sub);
   int k;
   int *fv;
@@ -740,7 +740,7 @@ SEXP C_clab_r_ulcate(SEXP y, SEXP d, SEXP x, SEXP fold, SEXP lrn, SEXP lrnd, SEX
   clab::lgl(hon, "hon", 1);
   const int ks = clab::whole(nstk, "nstk", 2);
   clab::lgl(disc, "disc", 1);
-  clab_lrn sy[5], sdd[5], st[5];
+  clab_lrn sy[7], sdd[7], st[7];
   const Lset ls = {al, nl, ni, tl, LOGICAL_RO(scr)[0], LOGICAL_RO(hon)[0], us, nt, mt};
   Lset lsd = ls, lst = ls;
   lsd.seed = us + 1U;

@@ -1669,8 +1669,13 @@ int clab_rfor(const double *x, int n, int p, const double *y,
  * clab_rfor() with ntree >= 1 trees, bags of the training rows' size drawn
  * with replacement, mtry columns per split (0: the floor of sqrt(p); more
  * than p: p) and nodes of at most minnode rows left unsplit (0: 5 for a
- * regression, 10 for a probability, as ranger); kind 3: the stack of
- * clab_stack() over the nsub learners sub (kinds 0 to 2), on nstk >= 2
+ * regression, 10 for a probability, as ranger); kind 4: the regression
+ * tree of y of cartr() (minsplit 20, minbkt 7, cp 0.01; its leaf means are
+ * the probabilities for a 0/1 target); kind 5: the boosting of sgbst()
+ * (gaussian, or binomial for a 0/1 target; ntree >= 1 trees of 3 splits,
+ * shrinkage 0.1, half the rows per tree, nodes of at least 10 rows, drawn
+ * by seed); kind 3: the stack of
+ * clab_stack() over the nsub learners sub (kinds 0 to 2, 4 and 5), on nstk >= 2
  * inner folds (a shuffle of the training rows by seed, dealt round robin,
  * as clab_kfold()), with disc as there. */
 typedef struct clab_lrn {
