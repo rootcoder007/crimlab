@@ -157,16 +157,16 @@ func Crcar(args string) (string, error) { return Jrun("crcar", args) }
 // Ncvrt runs ncvrt() of the R package (arguments: inc pop type? by? year? abroad? cap? level? est? pool? var? fay? cvmax? ci? ygrp? prev? tis?; ? marks an optional one).
 func Ncvrt(args string) (string, error) { return Jrun("ncvrt", args) }
 
-// Ncvpc runs ncvpc() of the R package (arguments: inc pop chr val? type? by? year? abroad? cap? level? pool? var? fay? cvmax? ygrp? est?; ? marks an optional one).
+// Ncvpc runs ncvpc() of the R package (arguments: inc pop chr val? type? by? year? abroad? cap? level? pool? var? fay? cvmax? ygrp? est? na?; ? marks an optional one).
 func Ncvpc(args string) (string, error) { return Jrun("ncvpc", args) }
 
-// Ncvdf runs ncvdf() of the R package (arguments: inc pop a b type? by? grp? est? abroad? cap? ygrp? prev? tis?; ? marks an optional one).
+// Ncvdf runs ncvdf() of the R package (arguments: inc pop a b type? by? grp? est? abroad? cap? ygrp? prev? tis? var? chr? val? na?; ? marks an optional one).
 func Ncvdf(args string) (string, error) { return Jrun("ncvdf", args) }
 
 // Ncvgvf runs ncvgvf() of the R package (arguments: x? n? a? b? c? est? np? rhoy? test? rho? level? ci? year? set? crime? table?; ? marks an optional one).
 func Ncvgvf(args string) (string, error) { return Jrun("ncvgvf", args) }
 
-// Ncvst runs ncvst() of the R package (arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test?; ? marks an optional one).
+// Ncvst runs ncvst() of the R package (arguments: inc pop by type? est? chr? val? pool? abroad? cap? level? cvmax? nmin? ci? ygrp? cov? rsp? rrmin? rbmax? test? var?; ? marks an optional one).
 func Ncvst(args string) (string, error) { return Jrun("ncvst", args) }
 
 // Gbtrj runs gbtrj() of the R package (arguments: d id y time? k? deg? model? lo? hi? starts? maxit? tol?; ? marks an optional one).
