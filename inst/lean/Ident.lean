@@ -283,9 +283,9 @@ theorem irr_log_link (β₀ β₁ xγ u : ℝ) :
 
 /-- **Theorem 6 (negative binomial overdispersion).** For every positive
 mean and every finite positive dispersion parameter, the negative
-binomial variance strictly exceeds the Poisson variance. The choice of
-the negative binomial over the Poisson is therefore forced by any
-detected overdispersion, not a matter of taste. -/
+binomial variance strictly exceeds the Poisson variance: it does
+whenever the dispersion parameter is finite. Whether the data call for
+the negative binomial is a question for a test, not for this identity. -/
 theorem nb_var_gt_poisson (μ θ : ℝ) (hμ : 0 < μ) (hθ : 0 < θ) :
     μ < μ + μ ^ 2 / θ := by
   have : 0 < μ ^ 2 / θ := div_pos (pow_pos hμ 2) hθ
