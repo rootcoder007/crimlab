@@ -311,21 +311,11 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
                   trim = 0.01, seed = 1, level = 0.95) {
   fn <- "cfrst"
   lv <- .pqlv(level, fn)
-  g <- NULL
-  if (!is.null(score)) {
-    if (!is.null(m) || !is.null(ps)) {
-      .ckstop(fn, "give `score`, or `m` and `ps`, not both")
-    }
-    g <- .pqdf(fn, NULL, NULL, NULL, NULL, NULL, score)
-    n <- length(g)
-  } else {
-    y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
-    n <- length(y)
-    d <- .pqvec(d, "d", fn, n)
-    if (!all(d %in% c(0, 1)) || length(unique(d)) < 2L) {
-      .ckstop(fn, "`d` must be 0 or 1, with both present")
-    }
-  }
+  r0 <- .pqcfy(fn, y, d, score, m, ps)
+  g <- r0$g
+  y <- r0$y
+  d <- r0$d
+  n <- r0$n
   x <- .pqx(fn, x, n)
   storage.mode(x) <- "double"
   p <- ncol(x)
@@ -336,23 +326,10 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
   if (n - max(tabulate(fold)) < 4L * a$minnode) {
     .ckstop(fn, "too few rows outside the largest fold to grow a forest")
   }
-  if (is.null(m) != is.null(ps)) {
-    .ckstop(fn, "give both `m` and `ps`, or neither")
-  }
-  if (!is.null(m)) {
-    m <- .pqvec(m, "m", fn, n)
-    ps <- .pqvec(ps, "ps", fn, n)
-    if (any(ps <= 0 | ps >= 1)) {
-      .ckstop(fn, "`ps` must be above 0 and below 1")
-    }
-  }
-  if (!is.null(newx)) {
-    newx <- .pqx(fn, newx, NA, "newx")
-    storage.mode(newx) <- "double"
-    if (ncol(newx) != p) {
-      .ckstop(fn, "`newx` must have the %d columns of `x`", p)
-    }
-  }
+  r0 <- .pqcfm(fn, m, ps, newx, n, p)
+  m <- r0$m
+  ps <- r0$ps
+  newx <- r0$newx
   tv <- matrix(NA_real_, n, 2L)
   pr <- matrix(NA_real_, n, 2L, dimnames = list(NULL, c("m", "ps")))
   cnt <- matrix(0, 4L, p)
@@ -371,6 +348,46 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
     cbind(g = g)
   }
   .pqcfo(y, d, tv, pr, nw, cnt, fold, colnames(x), sc, lv)
+}
+
+# The outcome and treatment of cfrst(), or its effect scores g.
+.pqcfy <- function(fn, y, d, score, m, ps) {
+  if (!is.null(score)) {
+    if (!is.null(m) || !is.null(ps)) {
+      .ckstop(fn, "give `score`, or `m` and `ps`, not both")
+    }
+    g <- .pqdf(fn, NULL, NULL, NULL, NULL, NULL, score)
+    return(list(g = g, y = y, d = d, n = length(g)))
+  }
+  y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
+  n <- length(y)
+  d <- .pqvec(d, "d", fn, n)
+  if (!all(d %in% c(0, 1)) || length(unique(d)) < 2L) {
+    .ckstop(fn, "`d` must be 0 or 1, with both present")
+  }
+  list(g = NULL, y = y, d = d, n = n)
+}
+
+# The given nuisances and new rows of cfrst(), checked.
+.pqcfm <- function(fn, m, ps, newx, n, p) {
+  if (is.null(m) != is.null(ps)) {
+    .ckstop(fn, "give both `m` and `ps`, or neither")
+  }
+  if (!is.null(m)) {
+    m <- .pqvec(m, "m", fn, n)
+    ps <- .pqvec(ps, "ps", fn, n)
+    if (any(ps <= 0 | ps >= 1)) {
+      .ckstop(fn, "`ps` must be above 0 and below 1")
+    }
+  }
+  if (!is.null(newx)) {
+    newx <- .pqx(fn, newx, NA, "newx")
+    storage.mode(newx) <- "double"
+    if (ncol(newx) != p) {
+      .ckstop(fn, "`newx` must have the %d columns of `x`", p)
+    }
+  }
+  list(m = m, ps = ps, newx = newx)
 }
 
 # The checked forest settings of cfrst().
