@@ -88,7 +88,7 @@ The untreated outcome of unit i at time t is
 interactive fixed effects model of Bai (2009): unit and time effects
 plus \code{r} common factors \code{f_t} with unit loadings \code{lambda_i}, which let
 units follow different trends (a difference in differences assumes
-\code{r = 0}). On the never-treated units the estimator of Bai (2009)
+\eqn{r = 0}). On the never-treated units the estimator of Bai (2009)
 alternates the factors, \code{sqrt(T)} times the first \code{r} eigenvectors of
 \verb{W W'} for the doubly demeaned residuals \code{W} net of covariates
 (normalised \verb{F'F / T = I}), and \code{b}, by least squares of the doubly
@@ -96,7 +96,7 @@ demeaned outcome less the common component on the doubly demeaned
 covariates, until \code{b} changes by less than \code{tol}. Each treated unit's
 \code{alpha_i} and \code{lambda_i} come from least squares of its residuals on
 \verb{(1, f_t)} over its periods before adoption, which must number more
-than \code{r + 1}; its counterfactual \code{y0} is the model's value at every
+than 1; its counterfactual \code{y0} is the model's value at every
 period, and its effect at a period is \code{y - y0}. \code{att} averages the
 effects of the treated periods; \code{eff} averages them by periods since
 adoption (event time \code{e}, 0 the first treated period; the effects
@@ -117,7 +117,7 @@ unit-periods of (y - y0); ATT_e = mean over the n_e treated units seen
 at event time e of (y - y0),}
 with \eqn{n_e} the treated units observed at event time \eqn{e}.
 
-\code{r = NULL} chooses the number of factors from 0 to \code{rmax} by the
+\code{NULL} for \code{r} chooses the number of factors from 0 to \code{rmax} by the
 cross-validation of Xu (2017, sec. 3.1, algorithm 1): each treated
 unit's pre-adoption periods are left out one at a time, the loadings
 fitted on the rest and the left-out outcome predicted; the \code{r} with the

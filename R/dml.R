@@ -14,7 +14,7 @@
 #'   x]`) or `"iv"` (IV-type: also `g`, learned on `y - theta0 d` with
 #'   `theta0` from the partialling-out score);
 #' * `"pliv"`, the partially linear IV model with one instrument `z`
-#'   (nuisances `l`, `m = E[z | x]`, `r = E[d | x]`, and `g` for `"iv"`);
+#'   (nuisances `l`, `m = E[z | x]`, \eqn{r = E[d | x]}, and `g` for `"iv"`);
 #' * `"irm"`, the interactive regression model for a 0/1 treatment, score
 #'   `"ate"` or `"atte"` (nuisances `g0`, `g1`, the outcome regressions
 #'   among the untreated and the treated, and the propensity `m`);

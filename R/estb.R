@@ -878,7 +878,7 @@ jdgdsp <- function(
   k
 }
 
-#' The rows drawn: in each group h (codes), the k[h] with the smallest
+#' The rows drawn: in each group h (codes), the `k[h]` with the smallest
 #' uniform u, in frame order.
 #' @noRd
 .ebdraw <- function(code, k, u) {
@@ -1248,7 +1248,7 @@ jdgdsp <- function(
   .ebbsp(x, b[["lo"]], b[["hi"]], b[["nseg"]])
 }
 
-#' The cubic B-splines on nseg equal segments of [lo, hi] at x (nseg + 3
+#' The cubic B-splines on nseg equal segments of \[lo, hi\] at x (nseg + 3
 #' columns), by the recursion of Cox and de Boor (de Boor 2001, ch. 9).
 #' @noRd
 .ebbsp <- function(x, lo, hi, nseg) {

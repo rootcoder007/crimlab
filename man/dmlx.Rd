@@ -159,7 +159,7 @@ The models are those of 'DoubleML', with its scores and its defaults:
 score \code{"po"} (partialling out: nuisances \code{l = E[y | x]}, \code{m = E[d | x]}) or \code{"iv"} (IV-type: also \code{g}, learned on \verb{y - theta0 d} with
 \code{theta0} from the partialling-out score);
 \item \code{"pliv"}, the partially linear IV model with one instrument \code{z}
-(nuisances \code{l}, \code{m = E[z | x]}, \code{r = E[d | x]}, and \code{g} for \code{"iv"});
+(nuisances \code{l}, \code{m = E[z | x]}, \eqn{r = E[d | x]}, and \code{g} for \code{"iv"});
 \item \code{"irm"}, the interactive regression model for a 0/1 treatment, score
 \code{"ate"} or \code{"atte"} (nuisances \code{g0}, \code{g1}, the outcome regressions
 among the untreated and the treated, and the propensity \code{m});
