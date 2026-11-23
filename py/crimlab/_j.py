@@ -9375,11 +9375,13 @@ def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
 
 
 def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any = None,
-          abroad: Any = False, cap: Any = 10, level: Any = 0.95) -> Any:
-    """Victimisation rates from the NCVS, the way BJS computes them.
+          abroad: Any = False, cap: Any = 10, level: Any = 0.95, est: Any = "rate",
+          pool: Any = None, var: Any = "tsl", fay: Any = 0, cvmax: Any = 30, ci: Any = "log",
+          ygrp: Any = None) -> Any:
+    """Victimisation rates and totals from the NCVS, the way BJS computes them.
 
     The arguments and the result are those of R's ``ncvrt()``: see its help
-    page.
+    page. Several pools are a list of lists of years (or a dict of them).
 
     Examples
     --------
@@ -9394,9 +9396,90 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     >>> r = ncvrt(inc, pop)
     >>> r["rate"], round(r["se"][0], 4)
     ([525.0], 63.2517)
+    >>> t = ncvrt(inc, pop, est="total", var="brr")
+    >>> t["total"], round(t["se"][0], 4)
+    ([4200.0], 600.0)
     """
     return jcall("ncvrt", inc=inc, pop=pop, type=type, by=by, year=year, abroad=abroad,
-                 cap=cap, level=level)
+                 cap=cap, level=level, est=est, pool=pool, var=var, fay=fay, cvmax=cvmax,
+                 ci=ci, ygrp=ygrp)
+
+
+def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by: Any = None,
+          year: Any = None, abroad: Any = False, cap: Any = 10, level: Any = 0.95,
+          pool: Any = None, var: Any = "tsl", fay: Any = 0, cvmax: Any = 30,
+          ygrp: Any = None) -> Any:
+    """Percentages of NCVS victimisations with a characteristic.
+
+    The arguments and the result are those of R's ``ncvpc()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> pop = {"IDPER": ["p%d" % i for i in range(1, 9)],
+    ...        "IDHH": ["h%d" % i for i in range(1, 9)], "YEARQ": [2022.1] * 8,
+    ...        "WGTPERCY": [900, 1100, 1000, 1200, 800, 1000, 1300, 700],
+    ...        "V2117": [1, 1, 1, 1, 2, 2, 2, 2], "V2118": [1, 1, 2, 2, 1, 1, 2, 2]}
+    >>> inc = {"IDPER": ["p1", "p4", "p6"], "IDHH": ["h1", "h4", "h6"],
+    ...        "YEARQ": [2022.1] * 3, "WGTVICCY": [1800, 2400, 2000], "V4016": [1] * 3,
+    ...        "V4017": [1] * 3, "V4018": [None] * 3, "V4019": [None] * 3,
+    ...        "V4529": [17, 11, 5], "V4022": [3] * 3, "V4399": [1, 2, 1]}
+    >>> r = ncvpc(inc, pop, "V4399")
+    >>> round(r["pc"][0], 4), r["flag"]
+    (61.2903, [True])
+    """
+    return jcall("ncvpc", inc=inc, pop=pop, chr=chr, val=val, type=type, by=by, year=year,
+                 abroad=abroad, cap=cap, level=level, pool=pool, var=var, fay=fay,
+                 cvmax=cvmax, ygrp=ygrp)
+
+
+def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = None,
+          grp: Any = None, est: Any = "rate", abroad: Any = False, cap: Any = 10,
+          ygrp: Any = None) -> Any:
+    """Test of the difference between two NCVS estimates.
+
+    The arguments and the result are those of R's ``ncvdf()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> pop = {"IDPER": ["p%d" % i for i in range(1, 17)],
+    ...        "IDHH": ["h%d" % i for i in range(1, 17)],
+    ...        "YEARQ": [2004.1] * 8 + [2005.1] * 8,
+    ...        "WGTPERCY": [900, 1100, 1000, 1200, 800, 1000, 1300, 700] * 2,
+    ...        "V2117": [1, 1, 1, 1, 2, 2, 2, 2] * 2, "V2118": [1, 1, 2, 2] * 4}
+    >>> inc = {"IDPER": ["p1", "p4", "p6", "p9", "p14"], "IDHH": ["h1", "h4", "h6", "h9", "h14"],
+    ...        "YEARQ": [2004.1] * 3 + [2005.1] * 2, "WGTVICCY": [1800, 2400, 2000, 1900, 2500],
+    ...        "V4016": [1] * 5, "V4017": [1] * 5, "V4018": [None] * 5, "V4019": [None] * 5,
+    ...        "V4529": [17, 11, 5, 20, 1], "V4022": [3] * 5}
+    >>> r = ncvdf(inc, pop, 2004, 2005)
+    >>> round(r["diff"][0], 4), round(r["p"][0], 4)
+    (225.0, 0.471)
+    """
+    return jcall("ncvdf", inc=inc, pop=pop, a=a, b=b, type=type, by=by, grp=grp, est=est,
+                 abroad=abroad, cap=cap, ygrp=ygrp)
+
+
+def ncvgvf(x: Any, n: Any = None, a: Any = 0, b: Any = None, c: Any = None,
+           est: Any = "total", np: Any = 1000, rhoy: Any = 0, test: Any = False,
+           rho: Any = 0, level: Any = 0.95, ci: Any = "log") -> Any:
+    """NCVS standard errors from generalised variance functions.
+
+    The arguments and the result are those of R's ``ncvgvf()``: see its help
+    page. A pooled estimate's parameters are a list of the years' values.
+
+    Examples
+    --------
+    >>> r = ncvgvf(6842593, a=-0.00025343, b=6439, c=3.704)
+    >>> round(r["se"][0], 3)
+    313834.091
+    >>> t = ncvgvf([5812523, 6842593], a=[-0.00060211, -0.00025343], b=[2439, 6439],
+    ...            c=[9.511, 3.704], test=True, rho=0.11)
+    >>> round(t["z"][0], 3)
+    2.298
+    """
+    return jcall("ncvgvf", x=x, n=n, a=a, b=b, c=c, est=est, np=np, rhoy=rhoy, test=test,
+                 rho=rho, level=level, ci=ci)
 
 
 def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
