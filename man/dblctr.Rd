@@ -13,9 +13,9 @@ dblctr(D)
 A list of class \code{dblctr} with the matrix \code{B}.
 }
 \description{
-\eqn{B = -\frac{1}{2} H D^{(2)} H} with \eqn{H = I - n^{-1} 1 1'} and
-\eqn{D^{(2)}} the squared distances: the inner-product matrix of
-classical scaling (Torgerson 1952).
+\eqn{B = -\frac{1}{2} H D^{(2)} H}{B = -(1/2) H D^(2) H} with \eqn{H = I -
+n^{-1} 1 1'} and \eqn{D^{(2)}} the squared distances: the inner-product
+matrix of classical scaling (Torgerson 1952).
 }
 \examples{
 D <- as.matrix(dist(cbind(c(0, 1, 3, 4), c(0, 1, 0, 2))))

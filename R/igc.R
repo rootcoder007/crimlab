@@ -156,11 +156,11 @@ format.cnsprof <- function(x, ...) {
 #' to the share (the only error of a full-count share). } In all, \deqn{V =
 #' \frac{d (1 - f) p (1 - p)}{f N} + \frac{c (1 + p^2)}{N^2}.}{V = d (1 - f) p
 #' (1 - p) / (f N) + c (1 + p^2) / N^2.} The interval is Wilson's at the
-#' effective sample size \eqn{n_e = \max(p(1-p), 1/N) / V} (the floor \eqn{1/N}
-#' keeps a share of 0 or 100% from an infinite \eqn{n_e}), so it stays inside 0
-#' and 100. It does not carry non-response (see \code{tnrlf}) or the edit and
-#' imputation error, so it is narrower than the full error; treat it as a lower
-#' bound on the uncertainty.
+#' effective sample size \eqn{n_e = \max(p(1-p), 1/N) / V}{n_e = max(p(1 - p),
+#' 1/N) / V} (the floor \eqn{1/N} keeps a share of 0 or 100% from an infinite
+#' \eqn{n_e}), so it stays inside 0 and 100. It does not carry non-response (see
+#' \code{tnrlf}) or the edit and imputation error, so it is narrower than the
+#' full error; treat it as a lower bound on the uncertainty.
 #'
 #' @param x A \code{\link{cnsprof}}.
 #' @param num The characteristic counted: its \code{chaid}, or its name

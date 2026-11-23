@@ -33,7 +33,7 @@ independent normal values with the known variance (a test of exact size
 under that null).
 }
 \details{
-For a segment of \eqn{k} sorted values with mean \eqn{\bar v}, the
+For a segment of \eqn{k} sorted values with mean \eqn{\bar v}{vbar}, the
 split after the \eqn{i}-th value has between-groups sum of squares
 \eqn{B_i = k C_i^2 / (i (k - i))}{B_i = k C_i^2 / (i (k - i))}, with
 \eqn{C_i = \sum_{l \le i} (v_l - \bar v)}{C_i = sum_(l <= i) (v_l -

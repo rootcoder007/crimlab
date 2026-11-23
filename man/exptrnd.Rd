@@ -32,12 +32,14 @@ levels.
 With \eqn{a_k} cases and \eqn{b_k = n_k - a_k} non-cases at level
 \eqn{k}, the odds ratio against the lowest level is
 \eqn{(a_k/b_k)/(a_1/b_1)}, with Woolf's interval \eqn{\exp\{\log OR \pm
-z\sqrt{1/a_k + 1/b_k + 1/a_1 + 1/b_1}\}}. When any cell is empty, one half is
-added to every cell of every level (Haldane-Anscombe), so every odds ratio is
-finite. The trend test is the Cochran-Armitage test (\code{prop.trend.test})
-with the levels as scores. Counts must be unweighted. For a complex survey,
-take the weighted analysis from the survey itself (\code{\link{svymx}}):
-this function is for published or aggregated counts.
+z\sqrt{1/a_k + 1/b_k + 1/a_1 + 1/b_1}\}}{exp(log OR +/- z
+sqrt(1/a_k + 1/b_k + 1/a_1 + 1/b_1))}. When any cell is empty, one half
+is added to every cell of every level (Haldane-Anscombe), so every odds ratio
+is finite. The trend test is the Cochran-Armitage test
+(\code{prop.trend.test}) with the levels as scores. Counts must be
+unweighted. For a complex survey, take the weighted analysis from the survey
+itself (\code{\link{svymx}}): this function is for published or aggregated
+counts.
 }
 \examples{
 # made-up counts by 0, 1 and 2 generations of attendance, to show the

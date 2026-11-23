@@ -45,17 +45,17 @@ different claims.
 }
 \details{
 For count \eqn{y} out of total \eqn{n}, the share is \eqn{100\,y/n} and
-the interval is Wilson's score interval for \eqn{\hat p = y/n},
+the interval is Wilson's score interval for \eqn{\hat p = y/n}{phat = y/n},
 \deqn{\frac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat
-  p)}{n} + \frac{z^2}{4n^2}}}{1 + z^2/n},}
-with \eqn{z} the standard normal quantile for \code{conflvl}, in percent and
-clipped to \eqn{[0, 100]} (exactly 0 at a count of 0 and 100 at the
-whole total). The normal interval on a proportion is wrong in exactly
-the cases people reach for it (small counts, shares near 0 or 100),
-where it runs past the ends of the scale; Wilson's stays inside and is
-accurate there (Wilson, 1927). It treats each count as a binomial draw
-from the total, an approximation when the total is the sum of the
-counts.
+  p)}{n} + \frac{z^2}{4n^2}}}{1 + z^2/n},}{(phat + z^2 / (2n) +/- z sqrt(phat
+(1 - phat) / n + z^2 / (4n^2))) / (1 + z^2 / n),} with \eqn{z} the standard
+normal quantile for \code{conflvl}, in percent and clipped to \eqn{[0, 100]}
+(exactly 0 at a count of 0 and 100 at the whole total). The normal interval
+on a proportion is wrong in exactly the cases people reach for it (small
+counts, shares near 0 or 100), where it runs past the ends of the scale;
+Wilson's stays inside and is accurate there (Wilson, 1927). It treats each
+count as a binomial draw from the total, an approximation when the total is
+the sum of the counts.
 
 With a data frame, counts are summed within each combination of the
 \code{by} columns (missing values ignored), the groups sorted as

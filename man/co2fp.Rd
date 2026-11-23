@@ -162,7 +162,7 @@ not counted again, nor is a row with neither figure; the result's
 not. Without \code{devices} the result is as described below, with no
 \code{devices} element.
 
-Emissions are \eqn{E \times} the carbon intensity of the location
+Emissions are \eqn{E \times}{E times} the carbon intensity of the location
 (\code{\link{co2int}}: a table compiled into the package of every
 country at its latest published year and of sub-national zones, so no
 network access is needed anywhere). With \code{loc = NULL} the location is

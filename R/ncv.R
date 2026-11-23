@@ -343,9 +343,9 @@ ncvjn <- function(
 #'   2.2.1; Berg and Tapp 2024).
 #' - `"oiam"`, the one-interview adjustment method the same report
 #'   evaluated and did not recommend (sections 3.2 and 5.3): with the
-#'   halves of the year (quarters 1-2 and 3-4 of `YEARQ`), \eqn{\hat p_2}
-#'   the weighted share, among those interviewed in both halves and not
-#'   victimised in the first, of those victimised in the second, and
+#'   halves of the year (quarters 1-2 and 3-4 of `YEARQ`), \eqn{\hat
+#'   p_2}{phat_2} the weighted share, among those interviewed in both halves and
+#'   not victimised in the first, of those victimised in the second, and
 #'   \eqn{\hat p_8} the share, among those interviewed in both and not
 #'   victimised in the second, of those victimised in the first, the
 #'   victims' weights are multiplied by \eqn{(T_1 + \hat p_2 W_2 + \hat
@@ -574,7 +574,7 @@ ncvrt <- function(
 #' for rare outcomes (Tapp and Coen 2025, Methodology).
 #'
 #' The interval is the logit-transform interval of Williams et al. (2015,
-#' section 4.1): with \eqn{s} the standard error of \eqn{\hat p}, \eqn{z =
+#' section 4.1): with \eqn{s} the standard error of \eqn{\hat p}{phat}, \eqn{z =
 #' \log(\hat p / (1 - \hat p))}{z = log(p / (1 - p))}, \eqn{s_z = s /
 #' (\hat p (1 - \hat p))}{s_z = s / (p (1 - p))} and \eqn{q} Student's t
 #' at `level` on the design's degrees of freedom (Williams et al. use

@@ -21,10 +21,10 @@ A list of class \code{fpdens}: \code{theta}, \code{mu}, \code{sigma}, \code{grid
 \description{
 The density of the Ornstein-Uhlenbeck process fitted as in \code{\link[=ousim]{ousim()}},
 evolved by the Fokker-Planck equation \eqn{\partial_t p = -\partial_x
-(\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}. The
-scheme is explicit and conservative on \code{ngrid} points \eqn{x_i} from 0
-to 1.5 times the largest count plus 1 (step \eqn{\Delta}{d}): the flux
-between neighbours is
+(\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}{dp/dt = -d/dx
+(theta (mu - x) p) + (1/2) sigma^2 d^2p/dx^2}. The scheme is explicit and
+conservative on \code{ngrid} points \eqn{x_i} from 0 to 1.5 times the largest
+count plus 1 (step \eqn{\Delta}{d}): the flux between neighbours is
 \deqn{F_{i+1/2} = v_{i+1/2} \frac{p_i + p_{i+1}}{2} - \frac{\sigma^2}{2}
   \frac{p_{i+1} - p_i}{\Delta}, \qquad v_{i+1/2} = \theta \left(\mu -
   \frac{x_i + x_{i+1}}{2}\right),}{F = v (p_i + p_(i+1)) / 2 - (sigma^2

@@ -19,11 +19,11 @@ frame. Column names are carried to both dimensions of the result.
 }
 \details{
 Entry \eqn{(j, k)} is \eqn{\frac{1}{n - 1} \sum_i (x_{ij} - \bar
-x_j)(x_{ik} - \bar x_k)}, as \code{\link[stats:cov]{stats::cov()}} gives it; the diagonal holds
-the column variances. Missing values are not removed: an \code{NA} in a
-column makes every covariance with that column \code{NA}. A single row gives
-\code{NaN} throughout. A plain vector, and a data frame with a column that
-is not numeric, are refused.
+x_j)(x_{ik} - \bar x_k)}{sum_i (x_ij - xbar_j)(x_ik - xbar_k) / (n - 1)}, as
+\code{\link[stats:cov]{stats::cov()}} gives it; the diagonal holds the column variances. Missing
+values are not removed: an \code{NA} in a column makes every covariance with that
+column \code{NA}. A single row gives \code{NaN} throughout. A plain vector, and a data
+frame with a column that is not numeric, are refused.
 }
 \examples{
 X <- cbind(a = c(1, 2, 3, 4), b = c(2, 4, 7, 8), c = c(5, 3, 2, 1))

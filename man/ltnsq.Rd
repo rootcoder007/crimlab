@@ -58,10 +58,10 @@ each once in every row and column and once with every treatment
 }
 \details{
 To build one, give \code{k}. The square starts as the cyclic square
-\eqn{L_{ij} = (i + j) \bmod k}; its rows, columns and symbols are then
-permuted at random (the orders of uniforms from \code{\link[=cunif]{cunif()}} at \code{seed}:
-rows, columns, Latin symbols, Greek symbols, \eqn{k} each). The result
-is a random square isotopic to the cyclic one, the usual practical
+\eqn{L_{ij} = (i + j) \bmod k}{L_ij = (i + j) mod k}; its rows, columns and
+symbols are then permuted at random (the orders of uniforms from \code{\link[=cunif]{cunif()}} at
+\code{seed}: rows, columns, Latin symbols, Greek symbols, \eqn{k} each). The
+result is a random square isotopic to the cyclic one, the usual practical
 randomisation; for \eqn{k \ge 4} it is not a uniform draw from all the
 Latin squares of order \eqn{k} (at \eqn{k = 4}, the 144 squares of the
 Klein group are never drawn; Fisher and Yates 1934 enumerate the

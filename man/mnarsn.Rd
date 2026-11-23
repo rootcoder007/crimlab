@@ -73,10 +73,11 @@ variances add. The interval is normal.
 The tipping points are the shifts nearest 0, below (\code{down}) and above
 (\code{up}), at which an end of the interval reaches \code{null}: where the
 interval starts or stops excluding it. With the estimate
-\eqn{e + C\delta} and the variance \eqn{V + Q\delta^2} they are the
-roots of \eqn{(e - m + C\delta)^2 = z^2 (V + Q\delta^2)}, \eqn{m} the
-null and \eqn{z} the normal quantile; \code{NA} where there is none (no
-missing outcomes, say).
+\eqn{e + C\delta}{e + C delta} and the variance \eqn{V + Q\delta^2}{V + Q
+delta^2} they are the roots of \eqn{(e - m + C\delta)^2 = z^2 (V +
+Q\delta^2)}{(e - m + C delta)^2 = z^2 (V + Q delta^2)}, \eqn{m} the null and
+\eqn{z} the normal quantile; \code{NA} where there is none (no missing outcomes,
+say).
 
 With \code{lim}, the known least and greatest outcome (0 and 1 for a
 reoffence), the worst-case bounds of Manski (1990): each arm's mean lies

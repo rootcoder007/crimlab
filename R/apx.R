@@ -1010,10 +1010,10 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #' (G - 1)`, `G` the clusters (rows for `"hc1"`); `"none"` does not.
 #' Tests use the normal.
 #'
-#' In symbols, with \eqn{\eta_i = \log o_i + x_i'b}, the residual is
-#' \eqn{u_i = y_i e^{-\eta_i} - 1}{u_i = y_i exp(-eta_i) - 1} (`"mult"`) or
-#' \eqn{u_i = y_i - e^{\eta_i}}{u_i = y_i - exp(eta_i)} (`"add"`), the
-#' moments \eqn{g(b) = \sum_i z_i u_i(b)}{g(b) = sum_i z_i u_i(b)} and
+#' In symbols, with \eqn{\eta_i = \log o_i + x_i'b}{eta_i = log o_i + x_i'b},
+#' the residual is \eqn{u_i = y_i e^{-\eta_i} - 1}{u_i = y_i exp(-eta_i) - 1}
+#' (`"mult"`) or \eqn{u_i = y_i - e^{\eta_i}}{u_i = y_i - exp(eta_i)} (`"add"`),
+#' the moments \eqn{g(b) = \sum_i z_i u_i(b)}{g(b) = sum_i z_i u_i(b)} and
 #' \eqn{G = \partial g / \partial b'}{G = dg / db'}, and each step solves
 #' \deqn{\hat b = \arg\min_b \; g(b)' W g(b), \quad W_1 = (Z'Z)^{-1}, \quad
 #'   W_2 = \hat S^{-1}, \quad \hat S = \sum_c (Z_c'u_c)(Z_c'u_c)',}{b =

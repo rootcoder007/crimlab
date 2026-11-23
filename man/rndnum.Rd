@@ -46,9 +46,9 @@ round amounts and gaps of their own.
 }
 \details{
 The round number test. The amounts are recorded to \code{dp} decimals; an
-amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})} is
-a multiple of \eqn{m 10^{dp}}. When the amounts are spread smoothly
-over many multiples of \eqn{m}, each is one with probability
+amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})}{round(x
+10^dp)} is a multiple of \eqn{m 10^{dp}}. When the amounts are spread
+smoothly over many multiples of \eqn{m}, each is one with probability
 \eqn{p_0 = 1 / (m 10^{dp})}, so with \eqn{k} multiples among \eqn{n}
 amounts the p-value is the upper binomial tail
 \eqn{P(K \ge k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}.

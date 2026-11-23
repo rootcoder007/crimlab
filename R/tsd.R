@@ -186,8 +186,8 @@ catcor <- function(units) {
 #' @param dt The step.
 #' @inheritParams bamscl
 #' @return A list of class `ousim`: `theta`, `mu`, `sigma`, `halflife`
-#'   (\eqn{\log 2 / \theta}), `q` (the 5%, 50% and 95% points at the last
-#'   time, `days`), `paths` (paths by the \eqn{m + 1} times) and `n`.
+#'   (\eqn{\log 2 / \theta}{log(2) / theta}), `q` (the 5%, 50% and 95% points at
+#'   the last time, `days`), `paths` (paths by the \eqn{m + 1} times) and `n`.
 #' @references Uhlenbeck, G. E. and Ornstein, L. S. (1930). On the theory
 #'   of the Brownian motion. *Physical Review*, 36(5), 823-841.
 #'   \doi{10.1103/PhysRev.36.823}
@@ -210,10 +210,10 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #'
 #' The density of the Ornstein-Uhlenbeck process fitted as in [ousim()],
 #' evolved by the Fokker-Planck equation \eqn{\partial_t p = -\partial_x
-#' (\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}. The
-#' scheme is explicit and conservative on `ngrid` points \eqn{x_i} from 0
-#' to 1.5 times the largest count plus 1 (step \eqn{\Delta}{d}): the flux
-#' between neighbours is
+#' (\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}{dp/dt = -d/dx
+#' (theta (mu - x) p) + (1/2) sigma^2 d^2p/dx^2}. The scheme is explicit and
+#' conservative on `ngrid` points \eqn{x_i} from 0 to 1.5 times the largest
+#' count plus 1 (step \eqn{\Delta}{d}): the flux between neighbours is
 #' \deqn{F_{i+1/2} = v_{i+1/2} \frac{p_i + p_{i+1}}{2} - \frac{\sigma^2}{2}
 #'   \frac{p_{i+1} - p_i}{\Delta}, \qquad v_{i+1/2} = \theta \left(\mu -
 #'   \frac{x_i + x_{i+1}}{2}\right),}{F = v (p_i + p_(i+1)) / 2 - (sigma^2

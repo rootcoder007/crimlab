@@ -32,18 +32,18 @@
 #' same unit (\code{UOM}) whose estimates it contains in every cell, and left
 #' unmatched (said in the attribute \code{unmatched}) if no single measure fits.
 #' A coefficient of variation \eqn{c} (in percent) gives log-normal limits
-#' \eqn{e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})}, which stay positive however
-#' large \eqn{c} is; a standard error \eqn{s} the limits \eqn{e \mp z s}; the
-#' column \code{cisou} says which (\code{"published"}, \code{"cv"} or
-#' \code{"se"}). When the unit of measure (\code{UOM}) of the estimate
-#' starts with "Percent", the limits computed so are cut at 0 and 100, the
-#' range of a percentage; other units are left as they are, and so are
-#' published limits. Published limits that do not contain their own estimate (it
-#' happens: a 100% with limits 85.5 to 98.6 in table 41-10-0012) are kept as
-#' published and marked \code{"inconsistent"}; every comparison of the family
-#' warns and leaves such a row out. A limit is matched to a measure when it fits
-#' 95% of the cells. Labels are read in English: use the English-language
-#' tables.
+#' \eqn{e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})}{e exp(-/+ z sqrt(log(1 +
+#' (c/100)^2)))}, which stay positive however large \eqn{c} is; a standard error
+#' \eqn{s} the limits \eqn{e \mp z s}; the column \code{cisou} says which
+#' (\code{"published"}, \code{"cv"} or \code{"se"}). When the unit of measure
+#' (\code{UOM}) of the estimate starts with "Percent", the limits computed so
+#' are cut at 0 and 100, the range of a percentage; other units are left as they
+#' are, and so are published limits. Published limits that do not contain their
+#' own estimate (it happens: a 100% with limits 85.5 to 98.6 in table
+#' 41-10-0012) are kept as published and marked \code{"inconsistent"}; every
+#' comparison of the family warns and leaves such a row out. A limit is matched
+#' to a measure when it fits 95% of the cells. Labels are read in English: use
+#' the English-language tables.
 #'
 #' Every other column but the metadata (\code{VECTOR}, \code{COORDINATE},
 #' \code{UOM}, ...) identifies the cell, \code{DGUID} among them (one place name
@@ -518,11 +518,12 @@ format.welprof <- function(x, ...) {
 #' method, which is ours and inspired by that work rather than taken from it,
 #' measures balance as the ratio of the weighted geometric to the weighted
 #' arithmetic mean of the domain levels \eqn{p_k}: \deqn{B = \exp\left(\sum_k
-#' w_k \log p_k\right) / \sum_k w_k p_k,} one less Atkinson's (1970) index with
-#' inequality aversion 1. \eqn{B = 1} exactly when every domain with a positive
-#' weight is at the same level, and it falls toward 0 as one domain falls behind
-#' the others; it does not depend on the overall level, which is reported beside
-#' it (\code{level}, \eqn{\sum_k w_k p_k}) with the weakest domain.
+#' w_k \log p_k\right) / \sum_k w_k p_k,}{B = exp(sum_k w_k log p_k) / sum_k w_k
+#' p_k,} one less Atkinson's (1970) index with inequality aversion 1. \eqn{B =
+#' 1} exactly when every domain with a positive weight is at the same level, and
+#' it falls toward 0 as one domain falls behind the others; it does not depend
+#' on the overall level, which is reported beside it (\code{level}, \eqn{\sum_k
+#' w_k p_k}) with the weakest domain.
 #'
 #' The weights \code{w} say how much each domain counts. They are equal by
 #' default; a community that holds its own view of the domains sets its own (the
@@ -682,12 +683,13 @@ format.holbal <- function(x, ...) {
 #' (Stewart 2008). Plotting the groups on both axes keeps a strength visible
 #' beside the burden it sits next to. The \code{strratio} is \eqn{R = W / D},
 #' wellness over distress, with the log-normal interval \eqn{\exp\{\log R \pm
-#' z\sqrt{\sigma_W^2 + \sigma_D^2}\}} from the two published intervals: above 1,
-#' more people report the wellness than the distress. The two estimates come
-#' from the same respondents; their covariance is not published, so the interval
-#' treats them as independent and is too narrow when they are negatively
-#' correlated, as answers about wellness and distress usually are. Any two
-#' indicators on one scale can be set against each other.
+#' z\sqrt{\sigma_W^2 + \sigma_D^2}\}}{exp(log R +/- z sqrt(sigma_W^2 +
+#' sigma_D^2))} from the two published intervals: above 1, more people report
+#' the wellness than the distress. The two estimates come from the same
+#' respondents; their covariance is not published, so the interval treats them
+#' as independent and is too narrow when they are negatively correlated, as
+#' answers about wellness and distress usually are. Any two indicators on one
+#' scale can be set against each other.
 #'
 #' @param x A wellness profile from \code{\link{welprof}}.
 #' @param well,distress One wellness and one distress indicator of \code{x}.

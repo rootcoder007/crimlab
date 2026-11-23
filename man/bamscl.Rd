@@ -28,12 +28,12 @@ means), \code{tau} (stimulus precisions), \code{draws} (draws by stimuli) and
 }
 \description{
 Respondent \eqn{i} places stimulus \eqn{j} at \eqn{z_{ij} \sim N(a_i +
-b_i \hat z_j, 1 / (\tau_i \tau_j))}: a respondent's shift and stretch
-of the common positions \eqn{\hat z}, with noise whose precision
-factors into a respondent and a stimulus part (Hare et al. 2015).
-Priors: \eqn{a_i, b_i \sim U(-100, 100)}, \eqn{\tau_j \sim G(0.1,
-0.1)}, \eqn{\tau_i \sim G(g_a, g_b)} with \eqn{g_a, g_b \sim G(0.1,
-0.1)}, and \eqn{\hat z} the standardised \eqn{z^* \sim N(0, 1)}, the
+b_i \hat z_j, 1 / (\tau_i \tau_j))}{z_ij ~ N(a_i + b_i zhat_j, 1 / (tau_i
+tau_j))}: a respondent's shift and stretch of the common positions \eqn{\hat
+z}, with noise whose precision factors into a respondent and a stimulus part
+(Hare et al. 2015). Priors: \eqn{a_i, b_i \sim U(-100, 100)}, \eqn{\tau_j
+\sim G(0.1, 0.1)}, \eqn{\tau_i \sim G(g_a, g_b)} with \eqn{g_a, g_b \sim
+G(0.1, 0.1)}, and \eqn{\hat z} the standardised \eqn{z^* \sim N(0, 1)}, the
 \code{polarity} stimulus restricted to the left. Gibbs sampling:
 \eqn{a_i} and \eqn{b_i} from truncated normals, the precisions and
 \eqn{g_b} from conjugate gammas, \eqn{g_a} and each \eqn{z^*_j} by

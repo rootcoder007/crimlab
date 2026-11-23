@@ -19,8 +19,8 @@ ousim(y, npath = 100, days = 365, dt = 1, seed = 42)
 }
 \value{
 A list of class \code{ousim}: \code{theta}, \code{mu}, \code{sigma}, \code{halflife}
-(\eqn{\log 2 / \theta}), \code{q} (the 5\%, 50\% and 95\% points at the last
-time, \code{days}), \code{paths} (paths by the \eqn{m + 1} times) and \code{n}.
+(\eqn{\log 2 / \theta}{log(2) / theta}), \code{q} (the 5\%, 50\% and 95\% points at
+the last time, \code{days}), \code{paths} (paths by the \eqn{m + 1} times) and \code{n}.
 }
 \description{
 Treats a daily count series as a noisy mean-reverting intensity,

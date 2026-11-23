@@ -26,9 +26,9 @@ both the cancellation of the textbook formula and the overflow of
 fourth powers beyond about \eqn{10^{77}}. The variance uses the \code{n - 1}
 denominator of \code{\link[stats:var]{stats::var()}}. The shape statistics are the sample
 moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}
-with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}, so kurtosis is EXCESS
-kurtosis (a normal sample sits near zero). These are the uncorrected
-ratios (type 1 of Joanes and Gill, 1998).
+with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
+n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
+are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 
 Edge cases are \code{NaN}, never an error: an empty vector gives four \code{NaN};
 one value gives its mean and \code{NaN} for the rest; skewness needs three
