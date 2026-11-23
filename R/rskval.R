@@ -571,6 +571,7 @@ print.rskval <- function(x, ...) {
 
 #' @export
 plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "rskval", "tab")
   fn <- "rskval"
   d <- x[["tab"]]
   gs <- unique(d[["grp"]])

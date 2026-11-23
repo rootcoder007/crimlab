@@ -257,6 +257,7 @@ print.cmprk <- function(x, ...) {
 #' @export
 plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
                        pal = NULL) {
+  .pck(x, "cmprk", "cif")
   fn <- "cmprk"
   stack <- .ckflag(stack, "stack", fn)
   d <- x[["cif"]]

@@ -353,6 +353,7 @@ print.rfcls <- function(x, digits = 3L, ...) {
 #' @rdname rfcls
 #' @export
 plot.rfcls <- function(x, ...) {
+  .pck(x, "rfcls", "margin")
   graphics::hist(x$margin, xlim = c(-1, 1), xlab = "Margin",
                  main = "Out-of-bag vote margins", ...)
   graphics::abline(v = 0, lty = 2)
