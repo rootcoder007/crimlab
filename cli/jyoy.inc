@@ -64,7 +64,13 @@ bool ytab(Ctx &c, Yt &t, bool change) {
     t.c.push_back(v);
   }
   if (change) {
-    for (const char *k : {"prd", "value", "prev", "change"}) ok = ok && t.get(k) && t.get(k)->k == 0;
+    // a column of missing values only is read as logical, as in R, which
+    // takes it for numbers all the same (yoypx() of periods that have no
+    // earlier one gives such columns)
+    for (const char *k : {"prd", "value", "prev", "change"}) {
+      const Yc *q = t.get(k);
+      ok = ok && q && (q->k == 0 || std::find(q->na.begin(), q->na.end(), 0) == q->na.end());
+    }
     ok = ok && (t.get("pctchg") || t.get("ppchg"));
     if (!ok) {
       return c.fail("`x` must be a change table: a data frame with the columns prd, value, prev, change and "
@@ -293,7 +299,8 @@ bool ysmry(Ctx &c, const Yt &t, double lag, Yt &s) {
       if (!v->na[i] && !std::isnan(v->d[i])) fin.push_back(i);
     }
     double r[8];
-    clab_ysum(vv.data(), cc.data(), pp.data(), sat<int>(vv.size()), lag, r);
+    // periods that are not numbers have no span: the values are counted
+    clab_ysum(vv.data(), cc.data(), p->k == 0 ? pp.data() : nullptr, sat<int>(vv.size()), lag, r);
     if (g) {
       s.c[0].s.push_back(k);
       s.c[0].d.push_back(NaN);
@@ -327,7 +334,8 @@ bool yoysmry(Ctx &c, Val &out) {
   for (std::size_t j = 0; j < s.nm.size(); ++j) {
     Val a = varr();
     for (std::size_t i = 0; i < s.n; ++i) {
-      a.a.push_back(s.c[j].k == 1 ? vstr(s.c[j].s[i]) : s.c[j].na[i] ? Val() : vnum(s.c[j].d[i]));
+      // a rate that cannot be formed is NaN, a period that is missing NA
+      a.a.push_back(s.c[j].k == 1 ? vstr(s.c[j].s[i]) : vnum(s.c[j].d[i]));
     }
     put(out, s.nm[j].c_str(), a);
   }
