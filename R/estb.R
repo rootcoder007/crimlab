@@ -761,7 +761,10 @@ splfit <- function(
 #' or of another length; `d` not 0 or 1 (or `TRUE` or `FALSE`), one per
 #' case; `grp` without exactly two groups; `nperm` not a whole number
 #' from 0 to 1000000; `seed` not a whole number from 0 to 2147483647;
-#' `level` outside (0, 1).
+#' `level` outside (0, 1). A warning, and `NA` for `q`, `df` and `p`, when
+#' the test has 0 degrees of freedom: no stratum holds two decision makers
+#' who made both decisions (decision makers nested in strata, or a decision
+#' constant within each stratum).
 #'
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned at random (court by month, say): labels.
@@ -850,6 +853,14 @@ jdgdsp <- function(
   .eblev(level, fn)
   m <- .ebjm(j, s, d)
   st <- .ebcmh(m)
+  if (st[["df"]] == 0) {
+    warning(paste0(
+      "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
+      "decision makers who made both decisions (decision makers nested in ",
+      "strata, or a decision constant within each stratum), so q, df and p ",
+      "are not computed."
+    ), call. = FALSE)
+  }
   pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
   jt <- .ebjtab(j[["lev"]], m, level)
   gp <- if (!is.null(g)) .ebgap(j, g, d)

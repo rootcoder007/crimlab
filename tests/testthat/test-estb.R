@@ -674,7 +674,8 @@ test_that("jdgdsp() permutes within strata from the seed", {
   expect_equal(a$test$pperm * 100, round(a$test$pperm * 100), tolerance = 1e-12)
   # every decision alike in each stratum: no information, no test
   dd <- as.integer(cell == "a")
-  n0 <- jdgdsp(judge, dd, strata = cell, nperm = 9, seed = 1)
+  expect_warning(n0 <- jdgdsp(judge, dd, strata = cell, nperm = 9, seed = 1),
+                 "0 degrees of freedom", fixed = TRUE)
   expect_identical(n0$test$df, 0)
   expect_true(is.na(n0$test$q))
   expect_true(is.na(n0$test$p))
@@ -719,4 +720,20 @@ test_that("jdgdsp() refuses what it cannot compare", {
   expect_error(jdgdsp(judge, dj, nperm = 9, seed = 2^31),
                "`seed` must be between")
   expect_error(jdgdsp(judge, dj, level = 2), "`level` must be one number in")
+})
+
+test_that("jdgdsp() warns when decision makers are nested in strata", {
+  judge <- rep(c("a", "b", "c", "d"), each = 5)
+  d <- c(1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1)
+  cell <- rep(c("x", "x", "y", "z"), each = 5)
+  # judges a and b share stratum x: a test on 1 df, no warning
+  r <- jdgdsp(judge, d, strata = cell)
+  expect_equal(r$test$df, 1)
+  # each judge alone in a stratum: nothing to compare
+  one <- rep(c("w", "x", "y", "z"), each = 5)
+  expect_warning(s <- jdgdsp(judge, d, strata = one),
+                 "jdgdsp: the test has 0 degrees of freedom", fixed = TRUE)
+  expect_equal(s$test$df, 0)
+  expect_true(is.na(s$test$q) && is.na(s$test$p))
+  expect_identical(nrow(s$judges), 4L)
 })
