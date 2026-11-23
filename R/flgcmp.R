@@ -98,7 +98,7 @@
 #'
 #' @section Relation to other functions:
 #' [fair()] gives the error rates of one score at one cut by group;
-#' [sellab()], [cntrct()] and [rerank()] evaluate a release rule built on
+#' [sellab()], [cntrct()] and [rernkr()] evaluate a release rule built on
 #' a score when outcomes are seen only for the released.
 #'
 #' @param a The first score: numbers, one per case; larger flags first.
@@ -141,7 +141,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   \url{https://fairmlbook.org/}
-#' @seealso [fair()], [sellab()], [cntrct()], [rerank()].
+#' @seealso [fair()], [sellab()], [cntrct()], [rernkr()].
 #' @examples
 #' set.seed(3)
 #' x <- matrix(rnorm(2000), 1000)

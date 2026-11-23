@@ -1,7 +1,7 @@
 #' A release rule that reranks everyone, with imputation and a bound
 #'
 #' A rule that releases by predicted risk alone releases some cases the
-#' decision-makers detained, whose outcomes were never seen. `rerank()`
+#' decision-makers detained, whose outcomes were never seen. `rernkr()`
 #' scores such a rule as Kleinberg et al. (2018, IV.C, Table IV) do: the
 #' outcomes of released cases are used as seen; a detained case the rule
 #' releases gets its imputed risk up to the release rate of the most
@@ -116,7 +116,7 @@
 #' @param bins The bins of imputed risk: a whole number from 1.
 #' @param by `NULL`, or labels: the evaluation is repeated on each subset.
 #' @inheritParams cntrct
-#' @return A list of class `rerank`: `tab`, a data frame with a row per
+#' @return A list of class `rernkr`: `tab`, a data frame with a row per
 #'   subset, outcome and \eqn{\alpha}{alpha} (`by` with `by`, `y`,
 #'   `alpha`, `rj` \eqn{R_j}, `cj` \eqn{C_j}; without `rule` `crel`,
 #'   `unobs`, `rcrime`; with `rule` `rrule`, `crule`, `unobs`; with
@@ -133,14 +133,14 @@
 #' risk <- runif(n)
 #' rel <- runif(n) < 1 - 0.6 * risk
 #' y <- ifelse(rel, rbinom(n, 1, risk / 2), NA)
-#' rerank(y, rel, risk, imp = risk / 2, alpha = c(1, 2, Inf))$tab
+#' rernkr(y, rel, risk, imp = risk / 2, alpha = c(1, 2, Inf))$tab
 #' @export
-rerank <- function(y, rel, risk, imp = NULL, rule = NULL,
+rernkr <- function(y, rel, risk, imp = NULL, rule = NULL,
                    alpha = c(1, 1.25, 1.5, 2, 3, Inf), rmax = NULL,
                    bins = 100, len = NULL, dm = NULL, strata = NULL, q = 5,
                    minj = NULL, by = NULL, w = NULL, nboot = 0, seed = NULL,
                    level = 0.95, narm = FALSE) {
-  fn <- "rerank"
+  fn <- "rernkr"
   n <- length(rel)
   ex <- list(imp = .j2imp(if (is.null(imp)) risk else imp, y, fn, n),
              rule = if (!is.null(rule)) .j2b(rule, "rule", fn, n),
@@ -172,7 +172,7 @@ rerank <- function(y, rel, risk, imp = NULL, rule = NULL,
   structure(list(tab = tab, n = length(d[["w"]]), ndrop = z[["ndrop"]],
                  nboot = nboot, level = level,
                  seed = if (nboot > 0) seed),
-            class = "rerank")
+            class = "rernkr")
 }
 
 #' The imputed risks as an n by K matrix from 0 to 1 (missing allowed).
@@ -323,8 +323,8 @@ rerank <- function(y, rel, risk, imp = NULL, rule = NULL,
 }
 
 #' @export
-print.rerank <- function(x, ...) {
-  cat("rerank:", x[["n"]], "cases\n")
+print.rernkr <- function(x, ...) {
+  cat("rernkr:", x[["n"]], "cases\n")
   print(x[["tab"]], row.names = FALSE)
   invisible(x)
 }

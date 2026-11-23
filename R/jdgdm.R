@@ -4,7 +4,7 @@
 #' predicted probability of release from the characteristics, fitted to
 #' the decisions only (never the outcomes), averages away the
 #' decision-makers' inconsistency. `jdgdm()` compares four release rules
-#' at the decision-makers' release rate, each scored by [rerank()]'s
+#' at the decision-makers' release rate, each scored by [rernkr()]'s
 #' imputation: the decision-makers themselves, the predicted
 #' decision-maker (release the highest \eqn{\hat J}{J}), the predicted
 #' decision-maker's groups of cases ranked by mean predicted risk, and
@@ -19,7 +19,7 @@
 #' fitted on other cases (cross-fitted, say). The decision-makers'
 #' release rate is \eqn{R_j}. For a score \eqn{u}, \eqn{C[u]} is the
 #' outcome rate per case heard of the rule that releases by \eqn{u} from
-#' the lowest up to \eqn{R_j}, scored as in [rerank()] at the factor
+#' the lowest up to \eqn{R_j}, scored as in [rernkr()] at the factor
 #' `alpha` (1: selection on observables).
 #'
 #' @section Estimator:
@@ -47,16 +47,16 @@
 #' (J - Jbar)^2 / sum w)} of \eqn{\hat J}{J} (their Figure A.7).
 #'
 #' @section Variance:
-#' None is computed; [rerank()] gives intervals for each \eqn{C} by
+#' None is computed; [rernkr()] gives intervals for each \eqn{C} by
 #' resampling decision-makers. A share is a ratio of differences and is
 #' unstable when \eqn{C_j - C_d} is small.
 #'
 #' @section Algorithm:
-#' Four sorts and the imputation of [rerank()], \eqn{O(n \log n)}{O(n
+#' Four sorts and the imputation of [rernkr()], \eqn{O(n \log n)}{O(n
 #' log n)}.
 #'
 #' @section Assumptions:
-#' Those of [rerank()]; and \eqn{\hat J}{J} only approximates the
+#' Those of [rernkr()]; and \eqn{\hat J}{J} only approximates the
 #' decision-makers' rule, so the decomposition is approximate (as the
 #' paper says). The shares are descriptive, not causal.
 #'
@@ -71,9 +71,9 @@
 #'   case.
 #' @param imp `NULL` (`risk`), or the imputed risk: numbers from 0 to 1.
 #' @param cells The cells of `jhat`: a whole number from 1.
-#' @param alpha The bound's factor of [rerank()]: one number from 1.
+#' @param alpha The bound's factor of [rernkr()]: one number from 1.
 #' @param nq The bins of risk of `spread`: a whole number from 1.
-#' @inheritParams rerank
+#' @inheritParams rernkr
 #' @return A list of class `jdgdm`: `c`, a named vector (`cj`, `cJ`, `cG`,
 #'   `cd`); `share` (`incon`, `order`, `struct`); `spread`, a data frame
 #'   (`bin`, `n`, `risk` the mean risk, `mean`, `sd`); `rj`, `alpha`, `n`,
@@ -82,7 +82,7 @@
 #'   Mullainathan, S. (2018). Human decisions and machine predictions.
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
-#' @seealso [rerank()], [cntrct()], [suplrn()] to fit the two models.
+#' @seealso [rernkr()], [cntrct()], [suplrn()] to fit the two models.
 #' @examples
 #' set.seed(7)
 #' n <- 2000

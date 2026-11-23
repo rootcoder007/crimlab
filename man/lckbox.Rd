@@ -108,5 +108,5 @@ Mullainathan, S. (2018). Human decisions and machine predictions.
 \doi{10.1093/qje/qjx032}
 }
 \seealso{
-\code{\link[=strsmp]{strsmp()}}, \code{\link[=suplrn]{suplrn()}}, \code{\link[=rerank]{rerank()}}.
+\code{\link[=strsmp]{strsmp()}}, \code{\link[=suplrn]{suplrn()}}, \code{\link[=rernkr]{rernkr()}}.
 }

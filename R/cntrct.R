@@ -143,7 +143,7 @@
 #' the cases) is this package's.
 #'
 #' @section Relation to other functions:
-#' [rerank()] evaluates a rule that may release cases the decision-maker
+#' [rernkr()] evaluates a rule that may release cases the decision-maker
 #' detained, under an imputation and a sensitivity bound; [sellab()]
 #' gives the assumption-free interval for such a rule; [jdgdsp()]
 #' measures the disparity between decision-makers; [jdgdm()] uses the
@@ -197,7 +197,7 @@
 #'   Mullainathan, S. (2017). The selective labels problem. *Proceedings
 #'   of the 23rd ACM SIGKDD International Conference on Knowledge Discovery
 #'   and Data Mining*, 275-284. \doi{10.1145/3097983.3098066}
-#' @seealso [rerank()], [sellab()], [jdgbal()], [jdgdsp()], [jdgdm()].
+#' @seealso [rernkr()], [sellab()], [jdgbal()], [jdgdsp()], [jdgdm()].
 #' @examples
 #' set.seed(2)
 #' n <- 3000

@@ -1,7 +1,7 @@
 /-
   crimlab: inst/lean/Release.lean
 
-  Release rules against the decisions made (cntrct(), rerank(), jdgbal(),
+  Release rules against the decisions made (cntrct(), rernkr(), jdgbal(),
   jdgdm(), flgcmp()).
 
     * Contraction: jailing one more of the lenient group's released lowers

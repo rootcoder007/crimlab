@@ -17,8 +17,8 @@ test_that("jdgdm reproduces a hand example", {
   expect_equal(unname(r$c), c(1, 1.5, 0.7, 0.3) / 6, tolerance = 1e-15)
   expect_equal(unname(r$share), c(-5, 8, 4) / 7, tolerance = 1e-14)
   expect_equal(r$rj, 0.5)
-  # the same rates through rerank()
-  expect_equal(rerank(y, rel, -jhat, imp = risk, alpha = 1, bins = 1)$tab$crel,
+  # the same rates through rernkr()
+  expect_equal(rernkr(y, rel, -jhat, imp = risk, alpha = 1, bins = 1)$tab$crel,
                r$c[["cJ"]], tolerance = 1e-15)
   # spread: two bins of risk, weighted sd of jhat
   sp <- jdgdm(y, rel, risk, jhat, cells = 2, bins = 1, nq = 2)$spread
@@ -39,7 +39,7 @@ test_that("jdgdm: alpha, weights, order, refusals", {
   y <- ifelse(rel, rbinom(n, 1, x), NA)
   r <- jdgdm(y, rel, x, jh, alpha = 2, cells = 10, bins = 5)
   for (sc in list(-jh, x)) {
-    expect_true(any(abs(rerank(y, rel, sc, imp = x, alpha = 2,
+    expect_true(any(abs(rernkr(y, rel, sc, imp = x, alpha = 2,
                                bins = 5)$tab$crel - r$c) < 1e-14))
   }
   o <- sample(n)

@@ -265,7 +265,7 @@
   imputes treated panel cells by nuclear-norm matrix completion. Each takes
   a precomputed matrix of doubly robust scores (`mcnnm()` excepted) or
   forms them from outcome, treatment and nuisances.
-* `cntrct()`, `rerank()`, `jdgbal()`, `jdgdm()`, `flgcmp()`, `lckbox()` and
+* `cntrct()`, `rernkr()`, `jdgbal()`, `jdgdm()`, `flgcmp()`, `lckbox()` and
   `prxaud()` evaluate a release rule against the decision-makers it would
   replace when outcomes are seen only for the released, as Kleinberg et al.
   (2018) do: contraction of the most lenient group's released set,
