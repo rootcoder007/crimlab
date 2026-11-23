@@ -106,7 +106,7 @@ func Strsmp(args string) (string, error) { return Jrun("strsmp", args) }
 // Clssmp runs clssmp() of the R package (arguments: cluster nclus m? frac? size? msize? rho? seed?; ? marks an optional one).
 func Clssmp(args string) (string, error) { return Jrun("clssmp", args) }
 
-// Kalfl runs kalfl() of the R package (arguments: y model? var? h? level?; ? marks an optional one).
+// Kalfl runs kalfl() of the R package (arguments: y model? var? h? level? init?; ? marks an optional one).
 func Kalfl(args string) (string, error) { return Jrun("kalfl", args) }
 
 // Splfit runs splfit() of the R package (arguments: y x type? k? nseg? lambda? newx? level?; ? marks an optional one).

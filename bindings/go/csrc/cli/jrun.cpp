@@ -1712,7 +1712,7 @@ const Ent ents[] = {
     {"nbreg", "y x? expo? level? tol? maxit?", vr::nbreg},
     {"strsmp", "strata n alloc? sd? cost? nmin? seed?", vr::strsmp},
     {"clssmp", "cluster nclus m? frac? size? msize? rho? seed?", vr::clssmp},
-    {"kalfl", "y model? var? h? level?", vr::kalfl},
+    {"kalfl", "y model? var? h? level? init?", vr::kalfl},
     {"splfit", "y x type? k? nseg? lambda? newx? level?", vr::splfit},
     {"jdgdsp", "judge d strata? grp? nperm? seed? level?", vr::jdgdsp},
     {"rndtst", "y tr block? stat? alt? level? nperm? seed?", vr::rndtst},
