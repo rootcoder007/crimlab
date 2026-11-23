@@ -1,5 +1,11 @@
 # crimlab 0.1.0
 
+* Fixed: `scests()` computed the limits of an estimate from its standard
+  error or coefficient of variation without regard to its unit, so the
+  limits of a percentage could fall below 0 or above 100. This was so
+  since 0.0.1. When the table's unit of measure (`UOM`) is a percentage
+  the computed limits are now cut at 0 and 100; published limits and other
+  units are unchanged.
 * Fixed: the Hill estimate of `dstfit()` was `Inf` when the `k` largest
   values all equal the value below them (heavy ties at the top): there is
   no spread above the threshold to estimate a tail from. This was so

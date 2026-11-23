@@ -383,6 +383,12 @@ V f_scests(const Cx &c) {
       cs[k] = "se";
       csn[k] = 0;
     }
+    // a percentage (the table's unit of measure says so) stays within 0
+    // and 100 when its limits are computed here; published ones are kept
+    if (!pub && lower(uom[e[k]]).rfind("percent", 0) == 0) {
+      if (std::isfinite(lo[k])) lo[k] = std::max(lo[k], 0.0);
+      if (std::isfinite(hi[k])) hi[k] = std::min(hi[k], 100.0);
+    }
     if (!std::isfinite(est[k])) {
       lo[k] = hi[k] = NA;
       csn[k] = 1;
