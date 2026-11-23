@@ -239,6 +239,10 @@
   chapter 5) and equals the exact posterior; the filter, the forecasts
   and the log-likelihood are unchanged, and the smoothed states move by
   about the variances over the start variance.
+* `kalfl()` refuses to estimate the variances of a series whose values
+  are all equal, where every result was `NaN` (and the command line
+  wrote some as 0): its likelihood grows without bound as the variances
+  go to 0. With `var` given such a series is filtered as before.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

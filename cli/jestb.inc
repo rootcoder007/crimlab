@@ -589,6 +589,10 @@ bool kalfl(Ctx &c, Val &out) {
   const std::size_t h = sat<std::size_t>(q[0]);
   const double level = c.has("level") ? val1(c["level"]) : 0.95;
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
+  // all innovations 0: the likelihood grows without bound as eps goes to 0
+  if (ml && std::all_of(ok.begin(), ok.end(), [&](double e) { return e == ok[0]; })) {
+    return ckstop(c, "`y` must not be constant when `var` is estimated");
+  }
   const double mu = lsum(ok) / static_cast<double>(ok.size());
   std::vector<double> dv;
   for (double e : ok) dv.push_back((e - mu) * (e - mu));

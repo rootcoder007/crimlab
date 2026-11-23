@@ -287,6 +287,14 @@ test_that("kalfl() smooths as the exact posterior of a diffuse start", {
   expect_equal(e$ssse[1:2], c(0.67100, 0.60455), tolerance = 1e-5)
 })
 
+test_that("kalfl() refuses to estimate the variances of a constant series", {
+  # every innovation is 0: the likelihood grows without bound in eps
+  expect_error(kalfl(c(1, 1, 1, 1)),
+               "`y` must not be constant when `var` is estimated")
+  expect_error(kalfl(c(5, NA, 5, 5, 5, 5), "trend"),
+               "`y` must not be constant when `var` is estimated")
+})
+
 test_that("kalfl() refuses what it cannot filter", {
   expect_error(kalfl("a"), "`y` must be numeric")
   expect_error(kalfl(c(1, Inf, 2)), "no infinite value")
