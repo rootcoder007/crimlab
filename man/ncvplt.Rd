@@ -15,8 +15,9 @@ ncvplt(
 )
 }
 \arguments{
-\item{x}{A result of \code{\link[=ncvrt]{ncvrt()}} or \code{\link[=ncvpc]{ncvpc()}} (\code{"trend"}), or of any of
-the four (\code{"cmp"}, on the horizontal axis).}
+\item{x}{A result of \code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}} or \code{\link[=ncvst]{ncvst()}} (\code{"trend"}), or
+of \code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}}, \code{\link[=ncvgvf]{ncvgvf()}} or \code{\link[=ncvdf]{ncvdf()}} (\code{"cmp"}, on the
+horizontal axis).}
 
 \item{y}{For \code{type = "cmp"}, the result on the vertical axis.}
 
@@ -47,7 +48,8 @@ the evaluation of direct variance estimation.
 result of \code{\link[=ncvrt]{ncvrt()}} or \code{\link[=ncvpc]{ncvpc()}}, with its interval, one line per
 group; an estimate whose \code{flag} is set carries a "!", the mark of BJS's
 tables ("Interpret data with caution", Tapp and Coen 2025), explained
-in the key.
+in the key. A result of \code{\link[=ncvst]{ncvst()}} draws its \code{est}: each area over the
+periods, flagged by the criteria of the state-level guide.
 
 \code{type = "cmp"} puts the percent relative standard errors (\code{cv}) of \code{y}
 against those of \code{x}, row by row, with the 45-degree line of equality:
@@ -97,5 +99,5 @@ Tapp, S. N. and Coen, E. J. (2025). \emph{Criminal Victimization, 2024}.
 NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 }
 \seealso{
-\code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}}, \code{\link[=ncvgvf]{ncvgvf()}}, \code{\link[=ncvdf]{ncvdf()}}.
+\code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}}, \code{\link[=ncvgvf]{ncvgvf()}}, \code{\link[=ncvdf]{ncvdf()}}, \code{\link[=ncvst]{ncvst()}}.
 }

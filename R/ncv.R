@@ -2,9 +2,10 @@
 # official keys; victimisation rates, totals and percentages the way the
 # Bureau of Justice Statistics computes them, with Taylor or replication
 # standard errors, pooled years and tests of differences; generalised
-# variance functions; and the plots of its reports. ncvrt(), ncvpc(),
-# ncvdf() and ncvgvf() are computed the same in C++ (cli/jpnl.inc);
-# ncvjn() and ncvplt() are R only.
+# variance functions; estimates for states and other areas with BJS's
+# evaluation criteria; and the plots of its reports. ncvrt(), ncvpc(),
+# ncvdf(), ncvgvf() and ncvst() are computed the same in C++
+# (cli/jpnl.inc); ncvjn() and ncvplt() are R only.
 
 #' Join the household, person and incident files of the NCVS
 #'
@@ -1117,6 +1118,351 @@ ncvgvf <- function(
              hi = iv$hi, cv = cv)
 }
 
+#' NCVS estimates for states and other areas, with BJS's evaluation criteria
+#'
+#' Victimisation rates, totals or percentages of the National Crime
+#' Victimization Survey (NCVS) for each area of a column of the caller's
+#' file (a state, or any other area), pooled over years, with Taylor
+#' standard errors, the evaluation criteria of the Bureau of Justice
+#' Statistics (BJS) for state-level estimates, a verdict per area, the
+#' mitigation the guide recommends, and the tests of differences between
+#' areas and over time: the method of the guide of Moore and Berzofsky
+#' (2023), which accompanies *Criminal Victimization in the 22 Largest
+#' States, 2017-2019* (Kena and Morgan 2023).
+#'
+#' State identifiers are not on the NCVS public-use files: the guide's
+#' analyses run on the restricted-use files, at the Census Bureau or in a
+#' Census Research Data Center, under its disclosure review (Moore and
+#' Berzofsky 2023, section 1, p. 4 and table 1). `ncvst()` works on any
+#' area column `by` of `pop`: the state of a restricted-use file, or an
+#' area the user's own file carries. The guide's rules for states are: the
+#' 22 states of the sample boost only (direct estimates for other states,
+#' and for areas within states, are not recommended), years from 2017 on
+#' (2016 not used), and at least 3 years pooled (introduction, pp. 1-2;
+#' section 1, pp. 3-4; table 1). `ncvst()` does not refuse other areas or
+#' years; `ny` gives the years of each estimate. The column names are those
+#' of the public files as [ncvrt()] reads them; table D.1 to D.3 of the
+#' guide (appendix D, pp. 42-45) gives the restricted-use names:
+#' `UCF_PSEUDOSTR` and `UCF_HALFSAMPCD` are `V2117` and `V2118`, and
+#' `HHWEIGHT` and `PERSONWEIGHT` divided by 2 are `WGTHHCY` and `WGTPERCY`
+#' (section 4.1, pp. 12-13): give the halved weights.
+#'
+#' **Estimates** (section 4). With \eqn{w_i} the collection-year weight of
+#' person or household interview \eqn{i} (`WGTPERCY` or `WGTHHCY`),
+#' \eqn{v_l} the series-adjusted victimisation weight of victimisation
+#' \eqn{l} (`WGTVICCY` times its series count, see [ncvjn()]), \eqn{A} the
+#' interviews of area \eqn{a} in the years pooled, \eqn{n_Y} the number of
+#' years pooled, \eqn{L_A} the victimisations of the type (in the United
+#' States, unless `abroad`) reported in them and \eqn{K_A} those of them
+#' with the characteristic `chr`, the rate per 1,000 (section 4.3, steps 1
+#' to 5, pp. 14-17), the annual average number of victimisations (section
+#' 4.4, p. 17) and the percentage (section 4.5, pp. 19-21) are
+#' \deqn{R_a = 1000 \frac{\sum_{l \in L_A} v_l}{\sum_{i \in A} w_i},
+#'   \qquad T_a = \frac{1}{n_Y} \sum_{l \in L_A} v_l, \qquad P_a = 100
+#'   \frac{\sum_{l \in K_A} v_l}{\sum_{l \in L_A} v_l}.}{R_a = 1000 sum_L v
+#'   / sum_A w, T_a = sum_L v / n_Y, P_a = 100 sum_K v / sum_L v.}
+#' The rate is the guide's mean of the analysis variable \eqn{1000 y_i /
+#' w_i}{1000 y_i / w_i} with weight \eqn{w_i}, \eqn{y_i} the victimisations
+#' of interview \eqn{i} times their victimisation weight (the victimisation
+#' adjustment factor of step 4; the guide carries one victimisation weight
+#' per interview, as the files do). The variance is the Taylor
+#' linearisation the guide uses (section 4.2, p. 14): with \eqn{z_i} the
+#' linearised values of the estimate (0 outside the area), \eqn{Z_{hj}}{Z_hj}
+#' their sum in first-stage unit \eqn{j} of stratum \eqn{h} and \eqn{\bar
+#' Z_h}{Zbar_h} their mean over its \eqn{n_h} units,
+#' \deqn{\widehat V = \sum_h \frac{n_h}{n_h - 1} \sum_{j = 1}^{n_h} (Z_{hj}
+#'   - \bar Z_h)^2,}{V = sum_h n_h / (n_h - 1) sum_j (Z_hj - Zbar_h)^2,}
+#' the area a domain of the whole sample of the years (the guide's `domain`
+#' statement), [svymx()] computing it as for [ncvrt()]. The strata are
+#' `V2117` and the first-stage units `V2118` as they are in the years
+#' pooled (the guide's `strata PSEUDOSTRATA; cluster HALFSAMPLE;`, section
+#' 4.3.1, step 5, p. 16); with `ygrp` they are the Year Groups' strata of
+#' [ncvrt()] instead. The guide adds a dummy record of positive weight for
+#' each first-stage unit to the incident file for totals and percentages
+#' (sections 4.4 and 4.5, steps 2 and 3) so that a unit without a
+#' victimisation of the type stays in the variance; here the person or
+#' household file supplies every unit, as in [ncvrt()], and the result is
+#' the same.
+#'
+#' How this differs from [ncvrt()] with `by`, which gives the same rates
+#' and percentages and the same standard errors where the rules coincide
+#' (one year, or years of one Year Group): the guide's strata are the
+#' pseudo-strata of the years pooled with no Year Group (section 4.3.1),
+#' where [ncvrt()] refuses a pool from 2016 on without `ygrp`; a total is
+#' the annual average, the series-adjusted weight divided by the number of
+#' years (section 4.4, p. 17), where [ncvrt()] gives the total over the
+#' years; the relative standard error is \eqn{100 s / \hat\theta}{100 s /
+#' theta} for every kind of estimate (section 2.5), where [ncvpc()] flags a
+#' percentage by that of its log; the flags are those of section 2 below,
+#' not the bound of 30 of the direct-variance guide; and the tests use
+#' Student's t on the design's degrees of freedom, as the guide's
+#' `diffmeans` does, where [ncvdf()] uses the normal.
+#'
+#' **Evaluation criteria** (section 2, pp. 5-9, summarised in its table 2),
+#' each reported per area, `NA` when what it needs is not given (then the
+#' criterion is not assessed, never guessed):
+#'
+#' - 2.1 coverage (pp. 5-6): from `cov`, a row per area and critical
+#'   subdomain with \eqn{W}, the sum of the NCVS weights of the subdomain
+#'   in the area and years (`wt`), and \eqn{N}, the population control of a
+#'   gold-standard source such as the American Community Survey (`ctl`),
+#'   the coverage ratio is \eqn{c = W / N}. The guide summarises it on the
+#'   scale of its tables A.1 and A.2 (p. 30): -3 below 0.5, -2 from 0.5 to
+#'   below 0.75, -1 from 0.75 to below 0.90, 0 from 0.90 to 1.1, 1 above 1.1
+#'   to 1.25, 2 above 1.25 to 1.5, 3 above 1.5. A subdomain is flagged when
+#'   its code is not 0, a ratio outside 0.90 to 1.1 (the guide's "coverage
+#'   ratios are near 1", and "undercoverage by more than 10%", p. 6).
+#' - 2.2 response rates (pp. 6-7): from `rsp`, a row per area, characteristic
+#'   `var` and level `lvl` with the eligible sample \eqn{e} (`elig`) and the
+#'   respondents \eqn{r} (`resp`), the response rate is \eqn{100 r / e},
+#'   on the scale of tables A.3 and A.4 (p. 32): 1 below 50%, 2 from 50 to
+#'   below 60, 3 from 60 to below 70, 4 from 70 to below 80, 5 from 80. It
+#'   is flagged below `rrmin`, 70 by default: the guide finds rates "70% or
+#'   higher for most states and subdomains" and asks for caution with low
+#'   ones, without a bound of its own. Person-level rates within responding
+#'   households understate the overall rate, the product of the household
+#'   and person rates (p. 6): give the counts that fit the analysis.
+#' - 2.3 relative bias (p. 7): within area and `var`, with \eqn{p_r = 100
+#'   r_k / \sum_k r_k}{p_r = 100 r_k / sum r} the percentage of the
+#'   respondents and \eqn{p_s = 100 e_k / \sum_k e_k}{p_s = 100 e_k / sum e}
+#'   that of the sample at level \eqn{k},
+#'   \deqn{\mathrm{RB} = 100 \frac{p_r - p_s}{p_s},}{RB = 100 (p_r - p_s) /
+#'   p_s,}
+#'   the guide's comparison of the respondents with the overall sample (its
+#'   example: 48% of respondents and 50% of the sample male give -4%); the
+#'   levels of a `var` must partition the sample. The guide gives no bound:
+#'   it is flagged at \eqn{|\mathrm{RB}| >}{|RB| >} `rbmax` only when
+#'   `rbmax` is given, and is otherwise not assessed (its values are still
+#'   reported).
+#' - 2.4 unweighted sample size (p. 7): `small` when the estimate rests on
+#'   `nmin` or fewer sample cases, 10 by default (BJS's convention), 15
+#'   within a Census Research Data Center because of its rounding rules.
+#'   The sample cases are the victimisations of the estimate (of the
+#'   denominator for a percentage) with their series counts, as the
+#'   direct-variance guide counts them (Shook-Sa, Couzens and Berzofsky
+#'   2015, section 4; the state guide does not define them).
+#' - 2.5 standard error and relative standard error (pp. 7-8): `cv`, \eqn{100
+#'   s / \hat\theta}{100 s / theta}, and `hirse` when it is `cvmax` or more,
+#'   50 by default ("an RSE of 50% or greater", p. 8; the Census Bureau
+#'   flags 30% or more, and 10 or 30 may be used), or not defined (an
+#'   estimate of 0).
+#' - 2.6 outliers (pp. 8-9): with \eqn{y_i} the series-adjusted victimisation
+#'   weights of interview \eqn{i} (one respondent in one reporting period)
+#'   in the area, `top` is the largest share of one respondent,
+#'   \deqn{\mathrm{top} = 100 \frac{\max_{i \in A} y_i}{\sum_{i \in A} y_i}}{top
+#'   = 100 max y / sum y}
+#'   (of the victimisations of the type, also for a percentage); `outl` when
+#'   it is 20 or more ("flag estimates where one respondent within a
+#'   reporting period contributes 20% or more"), and the verdict `"pause"`
+#'   at 50 or more ("give pause to presenting an estimate"). The guide's
+#'   example, 12 victimisations of weight 1,500 among 60,000, is 30%.
+#'
+#' **Verdict** (sections 2.7 and 3.1, pp. 9-10). The guide gives no decision
+#' table: it asks for "a holistic view". `vrd` takes its words: `"pause"`
+#' for an outlier of 50% or more; else `"flag"` (`flag` true) for a small
+#' sample, a high RSE or an outlier of 20% or more, the estimates the guide
+#' says to flag; else `"caution"` for poor coverage, low response rates or
+#' a large relative bias, the cases where it asks the analyst to "exercise
+#' caution"; else `"none"`. `asd` lists the criteria assessed, by section.
+#' `mit` gives the mitigation strategies of section 3.2 (p. 10) in the order
+#' of its table 3 (p. 11): for coverage, response rates and relative bias,
+#' collapse subdomains (1) then exclude the state, crime type or subdomain
+#' (2), including more years being "unlikely to be effective"; for a small
+#' sample, a high RSE and outliers, more years (1), collapse (2), exclude
+#' (3). For several issues each strategy takes its best rank among them
+#' (ties in the table's order), a reading of the table, which the guide
+#' says may change with the goals of the analysis. After a strategy the
+#' criteria are evaluated again (p. 10). `ncvst()` applies none of them;
+#' the model-based estimates of appendix C (p. 41; Fay 2021) are another
+#' method, not applied here.
+#'
+#' **Tests** (section 5, pp. 22-26), with `test = TRUE`: every pair of areas
+#' in each period (section 5.2) and, with several periods, every pair of
+#' periods within each area (section 5.3). The difference \eqn{\hat\theta_a
+#' - \hat\theta_b}{theta_a - theta_b} has the variance of the linearised
+#' values of \eqn{a} less those of \eqn{b},
+#' \deqn{\widehat V(\hat\theta_a - \hat\theta_b) = \widehat V(\hat\theta_a)
+#'   + \widehat V(\hat\theta_b) - 2 \widehat C(\hat\theta_a,
+#'   \hat\theta_b),}{V(a - b) = V(a) + V(b) - 2 C(a, b),}
+#' the covariance from the first-stage units the two share (the guide's
+#' `diffmeans`). Two areas are two domains of one sample; two periods are
+#' compared on the guide's stacked file (section 5.3, step 5): the
+#' interviews of each period, those of the years both share included twice,
+#' each copy in its period, so that overlapping periods and the panel's
+#' repeated interviews give their covariance through the shared units.
+#' \eqn{t = (\hat\theta_a - \hat\theta_b) / \sqrt{\widehat V}}{t = (theta_a
+#' - theta_b) / sqrt(V)} and \eqn{p = 2 P(T_{d} > |t|)}{p = 2 P(T_d >
+#' |t|)} on the design's degrees of freedom \eqn{d} (first-stage units less
+#' strata). The guide prescribes no adjustment for multiple comparisons
+#' and none is made. A percentage of an area without a victimisation of
+#' the type has no test: its row holds `NaN`.
+#'
+#' The coverage and response tables apply to every period; give one call
+#' per period when they differ. Interviews whose area is missing stay in
+#' the design and have no row.
+#'
+#' Errors: those of [ncvrt()] and [ncvpc()]; `by` missing or no area code;
+#' `chr` missing for `est = "pc"`; `cov` or `rsp` not a data frame with
+#' their columns, a weight or count not a number, a control or eligible
+#' count not positive, more respondents than eligible; `cvmax` not
+#' positive, `nmin` or `rbmax` below 0, `rrmin` outside 0 to 100.
+#'
+#' @param by The name of the column of `pop` holding the area of each
+#'   interview (the state on a restricted-use file).
+#' @param est `"rate"` (the default), the rate per 1,000; `"total"`, the
+#'   annual average number of victimisations; or `"pc"`, the percentage with
+#'   the characteristic `chr`.
+#' @param chr,val For `est = "pc"`, the column of `inc` and its codes, as in
+#'   [ncvpc()].
+#' @param pool `NULL` (every year of `pop`, pooled) or the years pooled for
+#'   one estimate per area, or a list of them (one period each, named by
+#'   the list's names or by their years).
+#' @param cvmax The relative standard error (percent) from which an
+#'   estimate is flagged: 50 by default.
+#' @param nmin An estimate on `nmin` or fewer sample cases is flagged: 10 by
+#'   default (15 in a Census Research Data Center).
+#' @param ci `"log"` (the default) or `"wald"`, the interval of a rate or
+#'   total as in [ncvrt()]; a percentage has the logit interval of
+#'   [ncvpc()].
+#' @param ygrp `NULL` (the guide's strata, `V2117` as it is) or the Year
+#'   Groups of [ncvrt()].
+#' @param cov `NULL` or a data frame of the coverage of critical subdomains:
+#'   `area`, `sub` (the subdomain), `wt` (the sum of the NCVS weights) and
+#'   `ctl` (the population control).
+#' @param rsp `NULL` or a data frame of the response of critical subdomains:
+#'   `area`, `var` (the characteristic), `lvl` (its level), `elig` (the
+#'   eligible sample) and `resp` (the respondents).
+#' @param rrmin The response rate (percent) below which a subdomain is
+#'   flagged: 70 by default.
+#' @param rbmax `NULL` (relative bias not assessed) or the largest absolute
+#'   percent relative bias not flagged.
+#' @param test `TRUE` to test the differences between areas and periods.
+#' @inheritParams ncvrt
+#' @return A list. `est`, a data frame with a row per period and area:
+#'   `pool` (the label of the years), `group` (the area), `rate`, `total`
+#'   or `pc`, `se`, `lo`, `hi`, `cv` (the percent RSE), `rse` (for `pc`,
+#'   that of [ncvpc()]), `nvic` (the sample cases), `n` (the interviews,
+#'   not for `pc`), `df`, `flag` (flagged by 2.4, 2.5 or 2.6), `ny` (the
+#'   years pooled), `top` (percent), `cov`, `rr` and `rb` (a flagged
+#'   subdomain, `NA` not assessed), `small`, `hirse` and `outl` (the flags
+#'   of 2.4 to 2.6), `vrd`, `mit` and `asd`. `cov`, `NULL` or a row per row
+#'   of the argument: `area`, `sub`, `wt`, `ctl`, `ratio`, `code` and
+#'   `flag`. `rsp`, `NULL` or a row per row of the argument: `area`, `var`,
+#'   `lvl`, `elig`, `resp`, `rr` (percent), `code`, `rrf` (flagged), `pr`,
+#'   `ps`, `rb` (percent) and `rbf` (flagged, `NA` without `rbmax`). `cmp`,
+#'   `NULL` or a row per test: `a` and `b` (the periods), `ga` and `gb`
+#'   (the areas), `ea`, `sea`, `eb`, `seb`, `diff`, `se`, `t`, `df` and
+#'   `p`. Attribute `"unmatched"` as for [ncvrt()].
+#' @references
+#'   Moore, A. and Berzofsky, M. (2023). *National Crime Victimization
+#'   Survey: State-Level Analysis User's Guide*. RTI International, for the
+#'   Bureau of Justice Statistics, Washington, DC. March 2023.
+#'
+#'   Kena, G. and Morgan, R. E. (2023). *Criminal Victimization in the 22
+#'   Largest States, 2017-2019*. NCJ 305402. Bureau of Justice Statistics,
+#'   Washington, DC.
+#'
+#'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
+#'   to National Crime Victimization Survey (NCVS) Direct Variance
+#'   Estimation*. NCJ 249474. Bureau of Justice Statistics, Washington,
+#'   DC.
+#'
+#'   Moore, A., Zimmer, S., Berzofsky, M., Trotta, M. and Krebs, C. (2023).
+#'   *National Crime Victimization Survey: Validation of State-Level
+#'   Estimates*. NCJ 305403. RTI International.
+#'
+#'   Fay, R. E. (2021). *Constructing and Disseminating Small Area
+#'   Estimates from the National Crime Victimization Survey, 2007-2018*.
+#'   NCJ 300603. Office of Justice Programs, U.S. Department of Justice.
+#' @seealso [ncvrt()], [ncvpc()] and [ncvdf()] for national estimates and
+#'   tests; [ncvplt()] draws `est` over the periods, the flagged ones
+#'   marked.
+#' @examples
+#' set.seed(4)
+#' np <- 720
+#' pop <- data.frame(
+#'   IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+#'   seq_len(np)), YEARQ = rep(2017:2019 + 0.1, each = np / 3),
+#'   WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:6, length.out = np),
+#'   V2118 = rep(1:2, each = 6, length.out = np),
+#'   AREA = rep(c("A", "B", "C"), each = 12, length.out = np)
+#' )
+#' v <- sample(np, 90)
+#' inc <- data.frame(
+#'   IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
+#'   WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+#'   V4019 = NA, V4529 = sample(1:20, 90, TRUE), V4022 = 3
+#' )
+#' # the three years pooled, one rate per area, with the criteria
+#' r <- ncvst(inc, pop, "AREA")
+#' r$est[, c("group", "rate", "se", "cv", "nvic", "top", "vrd", "mit")]
+#' # with the coverage and response of two subdomains, and the tests
+#' cov <- data.frame(area = c("A", "A", "B"), sub = c("male", "female",
+#'                   "male"), wt = c(95, 120, 99), ctl = 100)
+#' rsp <- data.frame(area = "A", var = "sex", lvl = c("male", "female"),
+#'                   elig = c(50, 50), resp = c(30, 40))
+#' r <- ncvst(inc, pop, "AREA", cov = cov, rsp = rsp, rbmax = 10,
+#'            test = TRUE)
+#' r$est[, c("group", "cov", "rr", "rb", "vrd", "mit", "asd")]
+#' r$rsp
+#' r$cmp
+#' # 2017-2018 against 2018-2019 within each area, on the stacked file
+#' ncvst(inc, pop, "AREA", pool = list(2017:2018, 2018:2019),
+#'       test = TRUE)$cmp
+#' @export
+ncvst <- function(
+  inc,
+  pop,
+  by,
+  type = "violent",
+  est = c("rate", "total", "pc"),
+  chr = NULL,
+  val = 1,
+  pool = NULL,
+  abroad = FALSE,
+  cap = 10,
+  level = 0.95,
+  cvmax = 50,
+  nmin = 10,
+  ci = c("log", "wald"),
+  ygrp = NULL,
+  cov = NULL,
+  rsp = NULL,
+  rrmin = 70,
+  rbmax = NULL,
+  test = FALSE
+) {
+  fn <- "ncvst"
+  if (missing(by) || is.null(by)) {
+    .ckstop(fn, "`by` must name the area column of `pop`")
+  }
+  .pnltxt(by, "by", fn)
+  kind <- .ckmarg("est", fn)
+  ci <- .ckmarg("ci", fn)
+  o <- .ncvsop(fn, kind, ci, level, cvmax, nmin, rrmin, rbmax, ygrp)
+  test <- .ckflag(test, "test", fn)
+  if (o[["kind"]] == "pc") {
+    if (is.null(chr)) .ckstop(fn, "`chr` is needed for est = \"pc\"")
+    .pnltxt(chr, "chr", fn)
+    val <- .cknum(val, "val", fn, scalar = FALSE)
+  } else {
+    chr <- NULL
+  }
+  cv <- .ncvcov(cov, fn)
+  rs <- .ncvrsp(rsp, o, fn)
+  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val)
+  if (all(d[["g"]] == "(missing)")) {
+    .ckstop(fn, "`by` holds no area code in the interviews of `pop`")
+  }
+  if (is.null(pool)) pool <- sort(unique(d[["yr"]]))
+  us <- .ncvset(d, NULL, pool, fn)
+  e <- do.call(rbind, lapply(us, function(u) .ncvsa(d, u, o, fn)))
+  row.names(e) <- NULL
+  tt <- if (test) .ncvstt(d, us, o, fn)
+  structure(list(est = .ncvjdg(e, cv, rs, o), cov = cv, rsp = rs, cmp = tt),
+            unmatched = d[["out"]])
+}
+
 #' Plots of NCVS estimates: trends and comparisons of methods
 #'
 #' Two plots of the results of [ncvrt()], [ncvpc()], [ncvgvf()] and
@@ -1129,7 +1475,8 @@ ncvgvf <- function(
 #' result of [ncvrt()] or [ncvpc()], with its interval, one line per
 #' group; an estimate whose `flag` is set carries a "!", the mark of BJS's
 #' tables ("Interpret data with caution", Tapp and Coen 2025), explained
-#' in the key.
+#' in the key. A result of [ncvst()] draws its `est`: each area over the
+#' periods, flagged by the criteria of the state-level guide.
 #'
 #' `type = "cmp"` puts the percent relative standard errors (`cv`) of `y`
 #' against those of `x`, row by row, with the 45-degree line of equality:
@@ -1147,8 +1494,9 @@ ncvgvf <- function(
 #' the plot needs; `y` missing for `type = "cmp"`, or with other rows than
 #' `x`; those of the style options.
 #'
-#' @param x A result of [ncvrt()] or [ncvpc()] (`"trend"`), or of any of
-#'   the four (`"cmp"`, on the horizontal axis).
+#' @param x A result of [ncvrt()], [ncvpc()] or [ncvst()] (`"trend"`), or
+#'   of [ncvrt()], [ncvpc()], [ncvgvf()] or [ncvdf()] (`"cmp"`, on the
+#'   horizontal axis).
 #' @param y For `type = "cmp"`, the result on the vertical axis.
 #' @param type `"trend"` (the default) or `"cmp"`.
 #' @param ... Passed to the base-graphics call that draws the frame.
@@ -1167,7 +1515,7 @@ ncvgvf <- function(
 #'
 #'   Tapp, S. N. and Coen, E. J. (2025). *Criminal Victimization, 2024*.
 #'   NCJ 310547. Bureau of Justice Statistics, Washington, DC.
-#' @seealso [ncvrt()], [ncvpc()], [ncvgvf()], [ncvdf()].
+#' @seealso [ncvrt()], [ncvpc()], [ncvgvf()], [ncvdf()], [ncvst()].
 #' @examples
 #' set.seed(3)
 #' np <- 600
@@ -1201,6 +1549,9 @@ ncvplt <- function(
   fn <- "ncvplt"
   type <- .ckmarg("type", fn)
   if (type == "trend") {
+    if (is.list(x) && !is.data.frame(x) && is.data.frame(x[["est"]])) {
+      x <- x[["est"]]
+    }
     return(.ncvtrd(x, fn, main, col, pal, ...))
   }
   nm <- c(deparse(substitute(x))[[1L]], deparse(substitute(y))[[1L]])
@@ -2146,4 +2497,253 @@ ncvplt <- function(
   w <- is.finite(u) & is.finite(v)
   graphics::points(u[w], v[w], pch = 19, col = .pcols(1L, col, pal, fn))
   invisible(data.frame(x = u, y = v))
+}
+
+# ncvst(): the estimates of each area and period by the state-level guide
+# (Moore and Berzofsky 2023), its evaluation criteria (section 2), verdict
+# and mitigation (section 3) and tests (section 5).
+
+# The options of ncvst(): the estimate kind and interval ci, and the
+# bounds of the criteria (cvmax, section 2.5; nmin, 2.4; rrmin, 2.2;
+# rbmax, 2.3) and the Year Groups (NULL: the guide's strata).
+.ncvsop <- function(fn, kind, ci, level, cvmax, nmin, rrmin, rbmax, ygrp) {
+  list(kind = kind, ci = ci, level = level, var = "tsl", fay = 0,
+       cvmax = .cknum(cvmax, "cvmax", fn, positive = TRUE),
+       nmin = .cknum(nmin, "nmin", fn, min = 0),
+       rrmin = .cknum(rrmin, "rrmin", fn, min = 0, max = 100),
+       rbmax = if (!is.null(rbmax)) .cknum(rbmax, "rbmax", fn, min = 0),
+       ygrp = if (!is.null(ygrp)) .ncvyg(ygrp, fn))
+}
+
+# The strata of the interviews s: V2117 as it is (the guide's "strata
+# PSEUDOSTRATA", section 4.3.1, step 5, p. 16), or those of the Year
+# Groups ygrp (.ncvst()).
+.ncvsts <- function(d, s, yrs, ygrp, fn) {
+  if (is.null(ygrp)) d[["st"]][s] else .ncvst(d, s, yrs, ygrp, fn)
+}
+
+# The rows of one period u, one per area: the rate or percentage of
+# .ncvrt1() or .ncvpc1(), a total divided by the years pooled (section
+# 4.4, p. 17: "the series-adjusted victimization weight would be divided
+# by 3"), ny, and top, the largest share of one interview in the
+# victimisations of the area (section 2.6, p. 8). The interviews without
+# an area stay in the design and have no row.
+.ncvsa <- function(d, u, o, fn) {
+  s <- d[["yr"]] %in% u[["yrs"]]
+  if (!any(s)) {
+    .ckstop(fn, "no interview of positive weight in %s", format(u[["lab"]]))
+  }
+  st <- .ncvsts(d, s, u[["yrs"]], o[["ygrp"]], fn)
+  r <- if (o[["kind"]] == "pc") {
+    .ncvpc1(d, s, st, u, o, fn)
+  } else {
+    .ncvrt1(d, s, st, u, o, fn)
+  }
+  ny <- length(u[["yrs"]])
+  if (o[["kind"]] == "total") {
+    for (k in c("total", "se", "lo", "hi")) r[[k]] <- r[[k]] / ny
+  }
+  g <- d[["g"]][s]
+  vw <- d[["vw"]][s]
+  r[["ny"]] <- ny
+  r[["top"]] <- unname(vapply(r[["group"]], function(k) {
+    v <- vw[g == k]
+    100 * max(v) / sum(v)
+  }, 0))
+  r[r[["group"]] != "(missing)", , drop = FALSE]
+}
+
+# The coverage of section 2.1 (pp. 5-6): the ratio of the NCVS weights to
+# the population control, coded on the scale of tables A.1 and A.2 (p.
+# 30): -3 below 0.5, -2 to 0.75, -1 to 0.90, 0 from 0.90 to 1.1, 1 above
+# 1.1 to 1.25, 2 to 1.5, 3 above 1.5; flagged off 0.
+.ncvcov <- function(cov, fn) {
+  if (is.null(cov)) {
+    return(NULL)
+  }
+  cov <- .ncvtab(cov, "cov", c("area", "sub", "wt", "ctl"), fn)
+  wt <- .cknum(cov[["wt"]], "cov$wt", fn, scalar = FALSE, min = 0)
+  ctl <- .cknum(cov[["ctl"]], "cov$ctl", fn, scalar = FALSE, positive = TRUE)
+  r <- wt / ctl
+  k <- ifelse(r < 0.9, findInterval(r, c(0.5, 0.75, 0.9)) - 3,
+              findInterval(r, c(1.1, 1.25, 1.5), left.open = TRUE))
+  data.frame(area = as.character(.pnlv(cov[["area"]])),
+             sub = as.character(.pnlv(cov[["sub"]])), wt = wt, ctl = ctl,
+             ratio = r, code = k, flag = k != 0)
+}
+
+# The response rates of section 2.2 (pp. 6-7), coded on the scale of
+# tables A.3 and A.4 (p. 32): 1 below 50%, 2 to 60, 3 to 70, 4 to 80, 5
+# from 80; flagged below rrmin. The relative bias of section 2.3 (p. 7):
+# "(48%-50%)/50%*100 = -4%", the percentages of respondents and of the
+# sample within area and var; flagged above rbmax when it is given.
+.ncvrsp <- function(rsp, o, fn) {
+  if (is.null(rsp)) {
+    return(NULL)
+  }
+  rsp <- .ncvtab(rsp, "rsp", c("area", "var", "lvl", "elig", "resp"), fn)
+  el <- .cknum(rsp[["elig"]], "rsp$elig", fn, scalar = FALSE,
+               positive = TRUE)
+  re <- .cknum(rsp[["resp"]], "rsp$resp", fn, scalar = FALSE, min = 0)
+  if (any(re > el)) .ckstop(fn, "`rsp$resp` must not exceed `rsp$elig`")
+  a <- as.character(.pnlv(rsp[["area"]]))
+  v <- as.character(.pnlv(rsp[["var"]]))
+  u <- match(.clkey(a, v), unique(.clkey(a, v)))
+  rr <- 100 * re / el
+  pr <- 100 * re / .ncvper(re, u)
+  ps <- 100 * el / .ncvper(el, u)
+  rb <- 100 * (pr - ps) / ps
+  data.frame(area = a, var = v, lvl = as.character(.pnlv(rsp[["lvl"]])),
+             elig = el, resp = re, rr = rr,
+             code = 1 + findInterval(rr, c(50, 60, 70, 80)),
+             rrf = rr < o[["rrmin"]], pr = pr, ps = ps, rb = rb,
+             rbf = if (is.null(o[["rbmax"]])) NA else abs(rb) > o[["rbmax"]])
+}
+
+# Per area a: whether a row of tab for it is flagged in column col, NA
+# when tab has no row for it (not assessed).
+.ncvany <- function(a, tab, col) {
+  if (is.null(tab)) {
+    return(rep(NA, length(a)))
+  }
+  vapply(a, function(k) {
+    i <- tab[["area"]] %in% k
+    if (!any(i)) NA else any(tab[[col]][i] %in% TRUE)
+  }, NA, USE.NAMES = FALSE)
+}
+
+# Table 3 (p. 11): the order of each mitigation strategy (more years,
+# collapse, exclude) for each issue (coverage, response rates, relative
+# bias, small sample, high RSE, outliers); NA where the guide marks it
+# unlikely to be effective.
+.ncvt3 <- rbind(c(NA, 1, 2), c(NA, 1, 2), c(NA, 1, 2), 1:3, 1:3, 1:3)
+
+# The strategies for the issues x (logical, in the rows of .ncvt3): each
+# at its best order among them, ties in the table's order.
+.ncvmit <- function(x) {
+  b <- vapply(1:3, function(j) {
+    v <- .ncvt3[x, j]
+    v <- v[!is.na(v)]
+    if (length(v)) min(v) else Inf
+  }, 0)
+  o <- order(b)
+  paste(c("more years", "collapse", "exclude")[o][is.finite(b[o])],
+        collapse = " > ")
+}
+
+# The criteria of each row of e (sections 2.1 to 2.6), the verdict in the
+# guide's words (sections 2.4 to 2.6 and 3.1), the mitigation (table 3)
+# and the sections assessed.
+.ncvjdg <- function(e, cv, rs, o) {
+  a <- e[["group"]]
+  e[["cov"]] <- .ncvany(a, cv, "flag")
+  e[["rr"]] <- .ncvany(a, rs, "rrf")
+  e[["rb"]] <- if (is.null(o[["rbmax"]])) NA else .ncvany(a, rs, "rbf")
+  # section 2.4, p. 7: "10 or fewer sample cases" (15 in an RDC)
+  e[["small"]] <- e[["nvic"]] <= o[["nmin"]]
+  # section 2.5, p. 8: "an RSE of 50% or greater"
+  e[["hirse"]] <- is.na(e[["cv"]]) | e[["cv"]] >= o[["cvmax"]]
+  # section 2.6, pp. 8-9: "20% or more", "50% or more"
+  top <- e[["top"]]
+  e[["outl"]] <- ifelse(is.na(top), NA, top >= 20)
+  e[["flag"]] <- e[["small"]] | e[["hirse"]] | e[["outl"]] %in% TRUE
+  cau <- e[["cov"]] %in% TRUE | e[["rr"]] %in% TRUE | e[["rb"]] %in% TRUE
+  pause <- !is.na(top) & top >= 50
+  e[["vrd"]] <- ifelse(pause, "pause", ifelse(e[["flag"]], "flag",
+                                              ifelse(cau, "caution", "none")))
+  x <- cbind(e[["cov"]] %in% TRUE, e[["rr"]] %in% TRUE, e[["rb"]] %in% TRUE,
+             e[["small"]], e[["hirse"]], e[["outl"]] %in% TRUE)
+  e[["mit"]] <- vapply(seq_len(nrow(e)), function(i) .ncvmit(x[i, ]), "")
+  e[["asd"]] <- vapply(seq_len(nrow(e)), function(i) {
+    paste(c("2.1"[!is.na(e[["cov"]][[i]])], "2.2"[!is.na(e[["rr"]][[i]])],
+            "2.3"[!is.na(e[["rb"]][[i]])], "2.4", "2.5",
+            "2.6"[!is.na(e[["outl"]][[i]])]), collapse = " ")
+  }, "")
+  e
+}
+
+# The pairs i < j of 1..n, in order.
+.ncvpr <- function(n) {
+  if (n < 2L) list() else utils::combn(n, 2L, simplify = FALSE)
+}
+
+# The tests of section 5: every pair of areas in each period (5.2), then
+# every pair of periods within each area found in both (5.3); NULL when
+# there is nothing to compare.
+.ncvstt <- function(d, us, o, fn) {
+  ar <- function(u) {
+    g <- d[["g"]][d[["yr"]] %in% u[["yrs"]]]
+    sort(setdiff(g, "(missing)"), method = "radix")
+  }
+  al <- lapply(us, ar)
+  r <- list()
+  for (q in seq_along(us)) {
+    a <- al[[q]]
+    for (p in .ncvpr(length(a))) {
+      r[[length(r) + 1L]] <- .ncvst2(d, us[[q]], us[[q]], a[[p[[1L]]]],
+                                     a[[p[[2L]]]], o, fn)
+    }
+  }
+  for (k in sort(unique(unlist(al)), method = "radix")) {
+    for (p in .ncvpr(length(us))) {
+      if (!(k %in% al[[p[[1L]]]] && k %in% al[[p[[2L]]]])) next
+      r[[length(r) + 1L]] <- .ncvst2(d, us[[p[[1L]]]], us[[p[[2L]]]], k, k,
+                                     o, fn)
+    }
+  }
+  if (!length(r)) {
+    return(NULL)
+  }
+  r <- do.call(rbind, r)
+  row.names(r) <- NULL
+  r
+}
+
+# One test: area ka in period ua against area kb in period ub, on the
+# guide's stacked file (section 5.3, step 5, p. 26): the interviews of ua
+# then those of ub, each copy in its period; the "diffmeans" of the two
+# domains a and b by svymx(), Student's t on the design's degrees of
+# freedom. A percentage of a domain without a victimisation of the type
+# has no test (a row of NaN).
+.ncvst2 <- function(d, ua, ub, ka, kb, o, fn) {
+  ia <- which(d[["yr"]] %in% ua[["yrs"]])
+  ib <- which(d[["yr"]] %in% ub[["yrs"]])
+  ys <- sort(union(ua[["yrs"]], ub[["yrs"]]))
+  s <- d[["yr"]] %in% ys
+  j <- c(ia, ib)
+  st <- .ncvsts(d, s, ys, o[["ygrp"]], fn)[match(j, which(s))]
+  lab <- c(ifelse(d[["g"]][ia] == ka, "a", "-"),
+           ifelse(d[["g"]][ib] == kb, "b", "-"))
+  w <- d[["w"]][j]
+  k <- o[["kind"]]
+  ny <- rep(c(length(ua[["yrs"]]), length(ub[["yrs"]])),
+            c(length(ia), length(ib)))
+  y <- switch(k, rate = d[["vw"]][j] / w, total = d[["vw"]][j] / w / ny,
+              pc = d[["va"]][j] / w)
+  den <- if (k == "pc") d[["vw"]][j] / w
+  out <- data.frame(a = ua[["lab"]], b = ub[["lab"]], ga = ka, gb = kb)
+  nm <- c("ea", "sea", "eb", "seb", "diff", "se", "t", "df", "p")
+  if (k == "pc") {
+    sd <- vapply(c("a", "b", "-"), function(x) sum(den[lab == x]), 0)
+    if (sd[[1L]] == 0 || sd[[2L]] == 0) {
+      out[nm] <- NaN
+      return(out)
+    }
+    if (sd[[3L]] == 0) lab[lab == "-"] <- "b"
+  }
+  r <- .clas(fn, svymx(y, w, st, d[["ps"]][j],
+                       stat = switch(k, rate = "mean", total = "total",
+                                     pc = "ratio"),
+                       den = den, by = lab, ref = "b"))
+  e <- r[["est"]]
+  c2 <- r[["cmp"]]
+  m <- switch(k, rate = 1000, total = 1, pc = 100)
+  i1 <- match("a", e[["dom"]])
+  i2 <- match("b", e[["dom"]])
+  kc <- match("a", c2[["dom"]])
+  v <- c(m * e[["est"]][[i1]], m * e[["se"]][[i1]], m * e[["est"]][[i2]],
+         m * e[["se"]][[i2]], m * c2[["diff"]][[kc]], m * c2[["se"]][[kc]],
+         c2[["stat"]][[kc]], e[["df"]][[1L]], c2[["p"]][[kc]])
+  out[nm] <- as.list(v)
+  out
 }
