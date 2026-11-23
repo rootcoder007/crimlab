@@ -531,7 +531,10 @@ bool crcar(Ctx &c, Val &out) {
   CK(cknumd(c, "k", 3, kv, 1, HUGE_VAL, false, true));
   CK(cknumd(c, "chr", 5, cv, 1));
   if (c.has("top")) {
-    CK(cknum(c, c["top"], "top", tp, false, -HUGE_VAL, 1, true));
+    CK(cknum(c, c["top"], "top", tp, false));
+    for (double e : tp.v) {
+      if (e <= 0 || e > 1) return ckstop(c, "`top` must be fractions above 0 and at most 1");
+    }
   } else {
     tp.v = {0.05, 0.1, 0.2};
   }
