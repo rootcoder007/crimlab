@@ -63,8 +63,9 @@
 #' the weighted mean over the baseline sample of the outcome with
 #' \eqn{y_0} (or \eqn{y_1}) in place of a missing value, its standard
 #' error that of a weighted mean of independent persons, and \eqn{z} the
-#' normal quantile of `level`: an interval that covers the whole
-#' identified range with at least that confidence.
+#' normal quantile of `level` (cut at \eqn{y_0} and \eqn{y_1}): an
+#' interval that covers the whole identified range with at least that
+#' confidence.
 #'
 #' `bal` gives for each period and column of the design matrix of `x` the
 #' baseline mean, the respondents' mean with the baseline weights and
@@ -106,8 +107,8 @@
 #'   weighting classes.
 #' @param mono `TRUE` for monotone attrition (cumulative weights),
 #'   `FALSE` for a model of each period on its own.
-#' @param trim `NULL` (no cut) or the two quantiles at which the factors
-#'   are cut: two increasing numbers from 0 to 1.
+#' @param trim The two quantiles at which the factors are cut: two
+#'   increasing numbers from 0 to 1; `NULL` or `c(0, 1)` for no cut.
 #' @param stab `TRUE` for stabilised weights.
 #' @param rng `NULL` or the two limits between which `y` must lie, for
 #'   the bounds: two increasing numbers.
@@ -457,7 +458,12 @@ print.panatt <- function(x, ...) {
   out <- data.frame(time = p[["tl"]][t], elig = sum(E), resp = nr,
                     rate = nn(sum(b[E & R]) / sum(b[E])),
                     cum = sum(b[R]) / sum(b), effn = nr / deff, deff = deff,
-                    cv = 100 * sqrt(max(deff - 1, 0)),
+                    cv = if (is.na(deff) || deff - 1 < 1e-12) {
+                      # equal weights: 0, not the rounding of deff
+                      0 * deff
+                    } else {
+                      100 * sqrt(deff - 1)
+                    },
                     stringsAsFactors = FALSE)
   if (!p[["hasy"]]) {
     return(out)
@@ -476,7 +482,8 @@ print.panatt <- function(x, ...) {
       m <- sum(b * v) / sum(b)
       c(m, sqrt(n / (n - 1) * sum((b * (v - m))^2)) / sum(b))
     }, c(0, 0))
-    bd <- c(l[1L, ], l[1L, 1L] - z * l[2L, 1L], l[1L, 2L] + z * l[2L, 2L])
+    bd <- c(l[1L, ], max(l[1L, 1L] - z * l[2L, 1L], rng[[1L]]),
+            min(l[1L, 2L] + z * l[2L, 2L], rng[[2L]]))
     bd[!is.finite(bd)] <- NA_real_
   }
   out[c("lo", "hi", "blo", "bhi")] <- as.list(bd)
@@ -500,10 +507,15 @@ print.panatt <- function(x, ...) {
   sd0[sd0 == 0] <- NA_real_
   m1 <- wm(b, R)
   m2 <- wm(b * a, R)
+  # a difference within rounding of 0 (exact balance) is 0
+  smd <- function(m) {
+    z <- (m - m0) / sd0
+    z[which(abs(z) < 1e-12)] <- 0
+    z
+  }
   data.frame(time = rep(p[["tl"]][t], ncol(X)), term = colnames(X),
-             base = m0, raw = m1, adj = m2, smd0 = (m1 - m0) / sd0,
-             smd1 = (m2 - m0) / sd0, stringsAsFactors = FALSE,
-             row.names = NULL)
+             base = m0, raw = m1, adj = m2, smd0 = smd(m1), smd1 = smd(m2),
+             stringsAsFactors = FALSE, row.names = NULL)
 }
 
 #' The response rate at period t among those eligible, by the levels of
