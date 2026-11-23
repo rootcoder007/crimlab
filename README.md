@@ -16,11 +16,12 @@
 [![OBS](https://build.opensuse.org/projects/home:rootcoder007/packages/crimlab/badge.svg?type=default)](https://build.opensuse.org/package/show/home:rootcoder007/crimlab)
 [![r-universe](https://rootcoder007.r-universe.dev/badges/crimlab)](https://rootcoder007.r-universe.dev/crimlab)
 
-Statistical methods for courts, corrections, policing, forensics and
-sociolegal research. The computations run in a compiled C++17 core with a
-plain C interface (`src/crimlab.h`); the R functions check their arguments
-and call it. Where an identity or a bound has a machine-checked proof in
-Lean, `proof()` names the theorem.
+Estimators, tests and checks for data from police services, courts,
+prisons, victimisation surveys and forensic laboratories. The
+computations run in a compiled C++17 core with a plain C interface
+(`src/crimlab.h`); the R functions check their arguments and call it.
+Where an identity or a bound has a machine-checked proof in Lean,
+`proof()` names the theorem.
 
 ![crimlab in one minute: a veil-of-darkness table, a reported odds ratio checked against every labelling of its table, a clearance paradox, a categorical audit, a cross-table with an interval for its association, placement volatility, a posterior from a likelihood ratio, hot spots, spatial autocorrelation, the command-line program, and the theorems behind a function](man/figures/demo.svg)
 
