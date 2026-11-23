@@ -2,7 +2,7 @@
   crimlab: inst/lean/Model.lean
 
   Outcome models (mnlogt(), mlpfit(), mlvlgt(), qntreg(), lgtreg(),
-  dynprb()).
+  dynprb(), gologt(), goprob()).
 
     * Multinomial logit: the probabilities exp(v_k) / sum exp(v_l) are
       positive and sum to 1, and do not change when the same number is
@@ -16,6 +16,8 @@
       exp(sqrt(2 s2) q), q >= 0, is at least 1.
     * A partial effect on the probability scale lies in [-1, 1]; the
       share s2 / (1 + s2) of a probit random intercept lies in [0, 1).
+    * Ordered outcomes: category probabilities, differences of exceedance
+      probabilities from 1 down to 0, sum to 1.
     * Quantile regression: the check loss e (tau - 1(e < 0)) is the larger
       of tau e and (tau - 1) e, so it is not negative, convex, and scales
       with a positive factor.
@@ -156,5 +158,16 @@ theorem probit_icc_mem (s2 : ℝ) (h : 0 ≤ s2) : 0 ≤ s2 / (1 + s2) ∧ s2 / 
   · positivity
   · rw [div_lt_one (by linarith)]
     linarith
+
+/-- Ordered outcome: with exceedance probabilities G(0) = 1 and G(M) = 0,
+the M category probabilities G(j) - G(j + 1) sum to 1, whether or not the
+fitted exceedance probabilities fall monotonically. -/
+theorem ord_sum (G : ℕ → ℝ) (M : ℕ) (h0 : G 0 = 1) (hM : G M = 0) :
+    ∑ j ∈ Finset.range M, (G j - G (j + 1)) = 1 := by
+  have : ∑ j ∈ Finset.range M, (G j - G (j + 1)) = -∑ j ∈ Finset.range M, (G (j + 1) - G j) := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [this, Finset.sum_range_sub, h0, hM]
+  ring
 
 end Crimlab.Model
