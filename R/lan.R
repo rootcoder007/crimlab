@@ -288,12 +288,12 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' a fit with no residual; weights as [gmoran()] refuses them, or with no
 #' positive weight.
 #'
-#' @param y The outcome: finite numbers, one per unit.
+#' @inheritParams cbatt
 #' @param x The covariates: a numeric vector, matrix or data frame, one row
 #'   per unit (no intercept column when `int = TRUE`).
 #' @param w The weights: [spwt()]'s list, an spdep `listw` object, or an
 #'   `n x n` matrix of weights from 0 (zero diagonal).
-#' @param int `TRUE` to add an intercept.
+#' @inheritParams sarml
 #' @return A list: `moran`, a named vector (`i`, `e`, `v`, `z`, `p`);
 #'   `lm`, a data frame of the five Lagrange multiplier tests (`test`,
 #'   `stat`, `df`, `p`, the upper chi-squared tail); `fit` (`n`, `k`,
