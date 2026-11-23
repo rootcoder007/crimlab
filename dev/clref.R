@@ -1937,6 +1937,8 @@ bad("ousim", y = 1:2)
 bad("ousim", y = sv_y, npath = 1, days = 1e7, dt = 1e-9)
 ok("fpdens", y = sv_y, ngrid = 8, nstep = 4)
 bad("fpdens", y = sv_y, ngrid = 1e9)
+ok("fpdens", y = sv_y, ngrid = 64, nstep = 20)
+bad("fpdens", y = sv_y, ngrid = 1e6, nstep = 1e4)
 ok("lvfit", y = c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)
 bad("lvfit", y = 1:3)
 # Exposure and crime: counts by place and day against a daily exposure
