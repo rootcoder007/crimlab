@@ -177,14 +177,20 @@ ncvjn <- function(
 #' \deqn{V_{TSL} = \sum_h \frac{n_h}{n_h - 1} \sum_{j = 1}^{n_h} (Z_{hj} -
 #'   \bar Z_h)^2}{V = sum_h n_h / (n_h - 1) sum_j (Z_hj - Zbar_h)^2}
 #' (Williams et al. 2015, section 2.2.2), the pseudo-stratum `V2117` as
-#' stratum and the half-sample `V2118` as first-stage unit: [svymx()]
+#' stratum and `V2118` (BJS's half-sample code) as the first-stage unit:
+#' [svymx()]
 #' computes it, with the interviews of positive weight as the sample and
 #' the groups of `by` as domains, so that no first-stage unit is dropped
 #' (the guide's section 3). The incident file carries no record of a
 #' first-stage unit where nobody was victimised, which is why the guide
 #' adds dummy records for totals (its section 2.1); here the person or
 #' household file supplies every unit. The rate multiplies the estimate
-#' and its standard error by 1,000.
+#' and its standard error by 1,000. BJS's design variables `V2117` and
+#' `V2118` are not available for the first half of 1993 or for 2016 (Tapp
+#' and Coen 2025, Methodology; Berg and Tapp 2024): no direct standard
+#' error can be computed for those periods from them. [ncvgvf()] gives
+#' one from the parameters of a generalised variance function (`a`, `b`,
+#' `c`; its bundled ones are those published for 1993 to 2014).
 #'
 #' Pooled years (`pool`, each element the years of one estimate) are
 #' estimated together: the total over the years, and the rate of all their
@@ -300,22 +306,25 @@ ncvjn <- function(
 #' same reference, section 5.1). `prev` chooses the weight, built on all
 #' the interviews of positive weight of each collection year (not domain
 #' by domain) for the type of crime asked; with \eqn{w_i} the person or
-#' household weight (`WGTPERCY` or `WGTHHCY`) and \eqn{v_i} the
-#' victimisation weight `WGTVICCY` of a victimisation of the type in
-#' interview \eqn{i}:
+#' household weight (`WGTPERCY` or `WGTHHCY`) and \eqn{v^0_i}{v0_i} the
+#' victimisation weight `WGTVICCY` (not series-adjusted) of the first
+#' victimisation of the type in interview \eqn{i}, 0 for an interview
+#' without one:
 #'
 #' - `"ovam"` (the default), the one-victimization adjustment method that
 #'   BJS uses from *Criminal Victimization, 2023* on (Berg and Tapp 2024;
 #'   Berzofsky, Zimmer and Krebs 2024, sections 3.1, 4.1.1 and 5.2): an
 #'   interview of a non-victim starts at \eqn{p^0_i = w_i}; an interview
-#'   with a victimisation at \eqn{p^0_i = v_i / 2}; the other interview of a
-#'   victim interviewed twice and victimised in one interview only takes
-#'   \eqn{v / 2} of the interview with the victimisation. Then, \eqn{O}
+#'   with a victimisation at \eqn{p^0_i = v^0_i / 2}{p0_i = v0_i / 2}; the
+#'   other interview of a victim interviewed twice and victimised in one
+#'   interview only takes \eqn{v^0 / 2}{v0 / 2} of the interview with the
+#'   victimisation. Then, \eqn{O}
 #'   the victims with exactly one victimisation in the year (series
 #'   counts included, Berg and Tapp 2024, "Series adjustment") and \eqn{N}
 #'   the non-victims, the victims' weights are multiplied by \eqn{f_1 =
-#'   \sum_{l \in O} v_l / \sum_{i \in O} p^0_i}{f1 = sum_O v / sum_O p0}
-#'   (the victimisation weights of their victimisations over their initial
+#'   \sum_{i \in O} v^0_i / \sum_{i \in O} p^0_i}{f1 = sum_O v0 / sum_O
+#'   p0} over the interviews of \eqn{O} (the victimisation weights of
+#'   their victimisations, one per interview, over their initial
 #'   weights) and the non-victims' by \eqn{f_2 = (\sum_i w_i - \sum_{i
 #'   \notin N} p^1_i) / \sum_{i \in N} p^1_i}{f2 = (sum w - sum_victims
 #'   p1) / sum_N p1}, so that the weights still sum to the population.
