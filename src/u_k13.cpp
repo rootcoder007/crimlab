@@ -7,10 +7,12 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "dscd.cpp"
-#include "dwn.cpp"
+#include "xpl.cpp"
+#include "xw.cpp"
+#include "apx.cpp"
+#include "bpm.cpp"
+#include "fpio.cpp"
 #include "geo2.cpp"
 #include "igf.cpp"
 #include "igh.cpp"
-#include "t_bnf.cpp"
-#include "t_cgr.cpp"
+#include "lrntr.cpp"

@@ -7,6 +7,11 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_cnt.cpp"
+#include "t_corr.cpp"
+#include "t_dfit.cpp"
+#include "t_did.cpp"
+#include "t_dkf.cpp"
 #include "t_dml.cpp"
 #include "t_dpn.cpp"
 #include "t_drf.cpp"
@@ -15,10 +20,6 @@
 #include "t_dtr.cpp"
 #include "t_dwn.cpp"
 #include "t_env.cpp"
-#include "t_flw.cpp"
 #include "t_fp.cpp"
 #include "t_fsim.cpp"
 #include "t_geou.cpp"
-#include "t_gmx.cpp"
-#include "t_gol.cpp"
-#include "t_hsa.cpp"

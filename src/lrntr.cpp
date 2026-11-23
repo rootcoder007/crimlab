@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, learning: the split search shared by the tree learners, and
 // classification and regression trees (Breiman, Friedman, Olshen and Stone

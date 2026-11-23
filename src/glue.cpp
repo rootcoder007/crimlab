@@ -490,6 +490,23 @@ SEXP C_clab_r_hdbang(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_crwalk(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rnnhcl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP);
+// The learners of lrn.h (blrn.cpp).
+SEXP C_clab_r_cartr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                    SEXP, SEXP, SEXP);
+SEXP C_clab_r_cartp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_lrnfold(SEXP, SEXP, SEXP);
+SEXP C_clab_r_lrnunif(SEXP, SEXP);
+SEXP C_clab_r_rfcls(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_rfclp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_sgbst(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                    SEXP, SEXP);
+SEXP C_clab_r_sgbsp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
+                    SEXP, SEXP);
+SEXP C_clab_r_svmfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_svmp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_mlpfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_mlpp(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_bartfx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 // The environmental-crime family (benv.cpp).
 SEXP C_clab_r_lmdix(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fepnl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -972,6 +989,19 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_hdbang", fn<&C_clab_r_hdbang>(), 9},
     {"C_clab_r_crwalk", fn<&C_clab_r_crwalk>(), 6},
     {"C_clab_r_rnnhcl", fn<&C_clab_r_rnnhcl>(), 10},
+    {"C_clab_r_cartr", fn<&C_clab_r_cartr>(), 13},
+    {"C_clab_r_cartp", fn<&C_clab_r_cartp>(), 9},
+    {"C_clab_r_lrnfold", fn<&C_clab_r_lrnfold>(), 3},
+    {"C_clab_r_lrnunif", fn<&C_clab_r_lrnunif>(), 2},
+    {"C_clab_r_rfcls", fn<&C_clab_r_rfcls>(), 10},
+    {"C_clab_r_rfclp", fn<&C_clab_r_rfclp>(), 10},
+    {"C_clab_r_sgbst", fn<&C_clab_r_sgbst>(), 12},
+    {"C_clab_r_sgbsp", fn<&C_clab_r_sgbsp>(), 12},
+    {"C_clab_r_svmfit", fn<&C_clab_r_svmfit>(), 6},
+    {"C_clab_r_svmp", fn<&C_clab_r_svmp>(), 6},
+    {"C_clab_r_mlpfit", fn<&C_clab_r_mlpfit>(), 7},
+    {"C_clab_r_mlpp", fn<&C_clab_r_mlpp>(), 5},
+    {"C_clab_r_bartfx", fn<&C_clab_r_bartfx>(), 7},
     {"C_clab_r_lmdix", fn<&C_clab_r_lmdix>(), 9},
     {"C_clab_r_fepnl", fn<&C_clab_r_fepnl>(), 9},
     {"C_clab_r_gmmpnl", fn<&C_clab_r_gmmpnl>(), 22},

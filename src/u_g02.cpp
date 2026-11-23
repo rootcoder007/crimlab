@@ -15,6 +15,7 @@
 #include "blcr.cpp"
 #include "blnk.cpp"
 #include "blnr.cpp"
+#include "blrn.cpp"
 #include "bmap.cpp"
 #include "bmat.cpp"
 #include "bmnd.cpp"
@@ -26,4 +27,3 @@
 #include "bprim.cpp"
 #include "bpsc.cpp"
 #include "bpub.cpp"
-#include "bpwr.cpp"

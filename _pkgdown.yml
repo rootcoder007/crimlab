@@ -357,6 +357,12 @@ reference:
       - lgtreg
       - rfor
       - suplrn
+      - cartr
+      - rfcls
+      - sgbst
+      - svmfit
+      - mlpfit
+      - bartfx
   - title: Causal estimates
     desc: Double machine learning by cross-fitting, with the learners above;
       augmented inverse probability weighting and targeted maximum

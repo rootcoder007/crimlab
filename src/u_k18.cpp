@@ -7,7 +7,6 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_rpt.cpp"
-#include "t_sreg.cpp"
-#include "hyq.cpp"
-#include "ifx.cpp"
+#include "t_oax.cpp"
+#include "t_rpk.cpp"
+#include "dwn.cpp"
