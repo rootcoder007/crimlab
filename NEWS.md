@@ -1,5 +1,7 @@
 # crimlab 0.1.0
 
+* `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
+  summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

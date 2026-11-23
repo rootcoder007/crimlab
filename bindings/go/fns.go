@@ -1153,7 +1153,7 @@ func Yoywr(args string) (string, error) { return Jrun("yoywr", args) }
 // Yoymd runs yoymd() of the R package (arguments: x file? digits? align? meta?; ? marks an optional one).
 func Yoymd(args string) (string, error) { return Jrun("yoymd", args) }
 
-// Yoyjs runs yoyjs() of the R package (arguments: x file? digits? pretty? meta?; ? marks an optional one).
+// Yoyjs runs yoyjs() of the R package (arguments: x file? digits? pretty? meta? lag?; ? marks an optional one).
 func Yoyjs(args string) (string, error) { return Jrun("yoyjs", args) }
 
 // Yoytsv runs yoytsv() of the R package (arguments: x file? digits? na? meta? comment?; ? marks an optional one).

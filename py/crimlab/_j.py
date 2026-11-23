@@ -5598,7 +5598,8 @@ def yoytsv(x: Any, file: Any = None,
 
 
 def yoyjs(x: Any, file: Any = None,
-          digits: Any = None, pretty: Any = True, meta: Any = None) -> Any:
+          digits: Any = None, pretty: Any = True, meta: Any = None,
+          lag: Any = 1) -> Any:
     """Write a change table as JSON.
 
     The arguments and the result are those of R's ``yoyjs()``: see its help
@@ -5609,7 +5610,8 @@ def yoyjs(x: Any, file: Any = None,
     >>> yoyjs(x={"n": [0.5]}, pretty=False)
     '{"rows":[{"n":0.5}]}\\n'
     """
-    return jcall("yoyjs", x=x, file=file, digits=digits, pretty=pretty, meta=meta)
+    return jcall("yoyjs", x=x, file=file, digits=digits, pretty=pretty, meta=meta,
+                 lag=lag)
 
 
 def yoymd(x: Any, file: Any = None, digits: Any = 1, align: Any = True, meta: Any = None) -> Any:
