@@ -265,6 +265,8 @@
 * The Wilson interval of `smlci()` starts at exactly 0 when `x` is 0 and
   ends at exactly 1 when `x` is `n`, as its formula gives; rounding left
   6e-18.
+* `crcar()` refuses counts that are not whole numbers, as `gbtrj()` does
+  for its count models; `y = 0.5` was taken as half an offence.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),
