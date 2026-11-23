@@ -1356,4 +1356,447 @@ bool fairfr(Ctx &c, Val &out) {
   return true;
 }
 
+// .rkx(): the predictors as a column-major n x d matrix with names; a
+// data frame (an object of columns) keeps its names, a matrix (an array
+// of rows) is named x1, x2, ...
+bool slmx(Ctx &c, const Val &o, std::size_t &n, std::size_t &d, std::vector<double> &x,
+          std::vector<std::string> &nm) {
+  const char *bad = "`x` must be a numeric matrix or data frame, one row per case.";
+  x.clear();
+  nm.clear();
+  auto num1 = [](const Val &e, double &v) {
+    if (e.t == Val::NUM) v = e.n;
+    else if (e.t == Val::BOOL) v = e.b ? 1.0 : 0.0;
+    else if (e.t == Val::NUL) v = NaN;
+    else return false;
+    return true;
+  };
+  double v = 0.0;
+  if (o.t == Val::OBJ) {
+    d = o.a.size();
+    n = d ? vlen(o.a[0]) : 0;
+    for (std::size_t j = 0; j < d; ++j) {
+      const Val &e = o.a[j];
+      const bool arr = e.t == Val::ARR;
+      if (!arr && !num1(e, v)) return c.fail("`x` column %s must be numeric.", o.k[j].c_str());
+      if (arr) {
+        for (const Val &u : e.a) {
+          if (!num1(u, v)) return c.fail("`x` column %s must be numeric.", o.k[j].c_str());
+        }
+      }
+      if (vlen(e) != n) return c.fail("%s", bad);
+    }
+    for (std::size_t j = 0; j < d; ++j) {
+      const Val &e = o.a[j];
+      for (std::size_t i = 0; i < n; ++i) {
+        num1(e.t == Val::ARR ? e.a[i] : e, v);
+        x.push_back(v);
+      }
+    }
+    nm = o.k;
+  } else {
+    if (o.t != Val::ARR || o.a.empty()) return c.fail("%s", bad);
+    n = o.a.size();
+    d = o.a[0].t == Val::ARR ? o.a[0].a.size() : 0;
+    for (const Val &r : o.a) {
+      if (r.t != Val::ARR || r.a.size() != d) return c.fail("%s", bad);
+      for (const Val &e : r.a) {
+        if (!num1(e, v)) return c.fail("%s", bad);
+      }
+    }
+    x.assign(n * d, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < d; ++j) num1(o.a[i].a[j], x[i + n * j]);
+    }
+    for (std::size_t j = 0; j < d; ++j) nm.push_back("x" + std::to_string(j + 1));
+  }
+  if (n == 0 || d == 0) return c.fail("%s", bad);
+  for (double u : x) {
+    if (!std::isfinite(u)) return c.fail("`x` must be finite, with no missing values.");
+  }
+  return true;
+}
+
+// The settings of a fit.
+struct Slm {
+  double size, cmax, imax, c0, wpos, maxenum;
+  bool lgt, hex, exact;
+};
+
+// .rkls(): the mean weighted loss of scores z.
+double slmls(const std::vector<double> &z, const std::vector<double> &m, const std::vector<double> &w, bool lgt) {
+  double s = 0.0;
+  for (std::size_t i = 0; i < z.size(); ++i) {
+    const double v = m[i] * z[i];
+    const double l = lgt ? (v > 0 ? std::log1p(std::exp(-v)) : -v + std::log1p(std::exp(v))) : (v <= 0 ? 1.0 : 0.0);
+    s += w[i] * l;
+  }
+  return s / static_cast<double>(z.size());
+}
+
+// .rkncand(): the number of candidates of the lattice.
+double slmnc(std::size_t d, double size, double cmax, double imax) {
+  double t = 0.0, ch = 1.0;
+  const std::size_t k = static_cast<double>(d) < size ? d : sat<std::size_t>(size);
+  for (std::size_t s = 0; s <= k; ++s) {
+    if (s > 0) ch = ch * static_cast<double>(d - s + 1) / static_cast<double>(s);
+    t += ch * std::pow(2 * cmax, static_cast<double>(s));
+  }
+  return (2 * imax + 1) * t;
+}
+
+struct SlmFit {
+  double b = 0.0, obj = HUGE_VAL, l1 = HUGE_VAL, lower = NaN, loss = 0.0;
+  std::vector<double> lam, z;
+  bool en = false;
+};
+
+// .rkenum(): every candidate, supports by size in combn order, the
+// non-zero values (first fastest, from -cmax up), the intercept; the
+// least objective, ties (relative 1e-12) to the least sum of |values|,
+// then the first.
+void slmenum(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+             const std::vector<double> &w, const Slm &a, SlmFit &best) {
+  const int C = sat<int>(a.cmax), B = sat<int>(a.imax);
+  const std::size_t K = std::min(d, sat<std::size_t>(a.size));
+  best.lam.assign(d, 0.0);
+  std::vector<double> z(n);
+  for (std::size_t s = 0; s <= K; ++s) {
+    std::vector<std::size_t> sup(s);
+    for (std::size_t q = 0; q < s; ++q) sup[q] = q;
+    for (;;) {
+      std::vector<int> ix(s, 0);  // index into the values -C..-1, 1..C
+      for (int b = -B; b <= B; ++b) {
+        std::fill(ix.begin(), ix.end(), 0);
+        for (;;) {
+          double l1 = std::fabs(static_cast<double>(b));
+          std::fill(z.begin(), z.end(), static_cast<double>(b));
+          for (std::size_t q = 0; q < s; ++q) {
+            const double v = ix[q] < C ? -(C - ix[q]) : ix[q] - C + 1;
+            l1 += std::fabs(v);
+            for (std::size_t i = 0; i < n; ++i) z[i] += v * x[i + n * sup[q]];
+          }
+          const double ob = slmls(z, m, w, a.lgt) + a.c0 * static_cast<double>(s);
+          const double tb = 1e-12 * std::max(1.0, std::fabs(best.obj));
+          if (ob < best.obj - tb || (std::fabs(ob - best.obj) <= tb && l1 < best.l1)) {
+            best.obj = ob;
+            best.l1 = l1;
+            best.b = b;
+            std::fill(best.lam.begin(), best.lam.end(), 0.0);
+            for (std::size_t q = 0; q < s; ++q) best.lam[sup[q]] = ix[q] < C ? -(C - ix[q]) : ix[q] - C + 1;
+          }
+          std::size_t q = 0;
+          while (q < s && ++ix[q] == 2 * C) ix[q++] = 0;
+          if (q == s) break;
+        }
+      }
+      // the next support in combn order
+      std::size_t q = s;
+      while (q > 0 && sup[q - 1] == d - s + q - 1) --q;
+      if (q == 0) break;
+      ++sup[q - 1];
+      for (std::size_t r = q; r < s; ++r) sup[r] = sup[r - 1] + 1;
+    }
+  }
+}
+
+double plg(double z) { return 1.0 / (1.0 + std::exp(-z)); }
+
+// .rkrlx(): the continuous relaxation by coordinate descent; the point,
+// its loss and the linearisation lower bound.
+void slmrlx(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+            const std::vector<double> &w, const Slm &a, std::vector<double> &be, double &f, double &lb) {
+  const std::size_t p = d + 1;
+  auto col = [&](std::size_t j, std::size_t i) { return j == 0 ? 1.0 : x[i + n * (j - 1)]; };
+  std::vector<double> hi(p, a.cmax), z(n, 0.0), zn(n);
+  hi[0] = a.imax;
+  be.assign(p, 0.0);
+  const double dn = static_cast<double>(n);
+  f = slmls(z, m, w, true);
+  for (int it = 0; it < 500; ++it) {
+    double mv = 0.0;
+    for (std::size_t j = 0; j < p; ++j) {
+      double g = 0.0, h = 0.0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const double pr = plg(z[i]), xv = col(j, i);
+        g += w[i] * (pr - (m[i] + 1) / 2) * xv;
+        h += w[i] * pr * (1 - pr) * xv * xv;
+      }
+      g /= dn;
+      h /= dn;
+      double st = g / std::max(h, 1e-12), nb = be[j], fv = HUGE_VAL;
+      for (int k = 0; k <= 30; ++k) {
+        nb = std::min(hi[j], std::max(-hi[j], be[j] - st));
+        for (std::size_t i = 0; i < n; ++i) zn[i] = z[i] + (nb - be[j]) * col(j, i);
+        fv = slmls(zn, m, w, true);
+        if (fv <= f) break;
+        st /= 2;
+      }
+      if (fv <= f) {
+        mv = std::max(mv, std::fabs(nb - be[j]));
+        be[j] = nb;
+        z = zn;
+        f = fv;
+      }
+    }
+    if (mv < 1e-12) break;
+  }
+  lb = f;
+  for (std::size_t j = 0; j < p; ++j) {
+    double g = 0.0;
+    for (std::size_t i = 0; i < n; ++i) g += w[i] * (plg(z[i]) - (m[i] + 1) / 2) * col(j, i);
+    g /= dn;
+    lb += g > 0 ? g * (-hi[j] - be[j]) : g * (hi[j] - be[j]);
+  }
+}
+
+// .rkdcd(): discrete coordinate descent from integer coefficients be.
+void slmdcd(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<double> &m,
+            const std::vector<double> &w, const Slm &a, std::vector<double> &be) {
+  auto col = [&](std::size_t j, std::size_t i) { return j == 0 ? 1.0 : x[i + n * (j - 1)]; };
+  std::vector<double> z(n, 0.0), zs(n), zb(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j <= d; ++j) z[i] += be[j] * col(j, i);
+  }
+  auto nnz = [&]() {
+    double k = 0;
+    for (std::size_t j = 1; j <= d; ++j) k += be[j] != 0;
+    return k;
+  };
+  double cur = slmls(z, m, w, a.lgt) + a.c0 * nnz();
+  for (int it = 0; it < 100; ++it) {
+    bool moved = false;
+    for (std::size_t j = 0; j <= d; ++j) {
+      const int r = sat<int>(j == 0 ? a.imax : a.cmax);
+      int lo = -r, up = r;
+      if (j > 0 && be[j] == 0 && nnz() >= a.size) lo = up = 0;
+      const double base = nnz() - ((j > 0 && be[j] != 0) ? 1.0 : 0.0);
+      double bo = HUGE_VAL, bv = 0.0;
+      for (int v = lo; v <= up; ++v) {
+        for (std::size_t i = 0; i < n; ++i) zs[i] = z[i] + col(j, i) * (v - be[j]);
+        const double ob = slmls(zs, m, w, a.lgt) + a.c0 * (base + ((j > 0 && v != 0) ? 1.0 : 0.0));
+        if (ob < bo) {
+          bo = ob;
+          bv = v;
+          zb = zs;
+        }
+      }
+      if (bo < cur - 1e-12 * std::max(1.0, std::fabs(cur))) {
+        z = zb;
+        be[j] = bv;
+        cur = bo;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+}
+
+// .rkslm1(): one fit.
+SlmFit slm1(const std::vector<double> &x, std::size_t n, std::size_t d, const std::vector<int> &y, const Slm &a) {
+  std::vector<double> m(n), w(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    m[i] = 2.0 * y[i] - 1;
+    w[i] = y[i] ? a.wpos : 1.0;
+  }
+  const double nc = slmnc(d, a.size, a.cmax, a.imax);
+  SlmFit r;
+  r.en = a.hex ? a.exact : nc <= a.maxenum;
+  if (r.en) {
+    slmenum(x, n, d, m, w, a, r);
+    r.lower = r.obj;
+  } else {
+    std::vector<double> be;
+    double f = 0.0, lb = 0.0;
+    slmrlx(x, n, d, m, w, a, be, f, lb);
+    std::vector<std::size_t> o(d);
+    for (std::size_t j = 0; j < d; ++j) o[j] = j;
+    std::stable_sort(o.begin(), o.end(),
+                     [&](std::size_t p, std::size_t q) { return std::fabs(be[p + 1]) > std::fabs(be[q + 1]); });
+    std::vector<double> bi(d + 1, 0.0);
+    bi[0] = std::nearbyint(be[0]);
+    for (std::size_t k = 0; k < std::min(d, sat<std::size_t>(a.size)); ++k) bi[o[k] + 1] = std::nearbyint(be[o[k] + 1]);
+    slmdcd(x, n, d, m, w, a, bi);
+    r.b = bi[0];
+    r.lam.assign(bi.begin() + 1, bi.end());
+    r.lower = a.lgt ? lb : NaN;
+  }
+  r.z.assign(n, r.b);
+  double k = 0;
+  for (std::size_t j = 0; j < d; ++j) {
+    k += r.lam[j] != 0;
+    for (std::size_t i = 0; i < n; ++i) r.z[i] += r.lam[j] * x[i + n * j];
+  }
+  r.loss = slmls(r.z, m, w, a.lgt);
+  r.obj = r.loss + a.c0 * k;
+  return r;
+}
+
+// .rkauc(): the Mann-Whitney AUC of z (average ranks).
+double slmauc(const std::vector<double> &z, const std::vector<int> &y) {
+  const std::size_t n = z.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::sort(o.begin(), o.end(), [&](std::size_t p, std::size_t q) { return z[p] < z[q]; });
+  std::vector<double> rk(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && z[o[j + 1]] == z[o[i]]) ++j;
+    for (std::size_t k = i; k <= j; ++k) rk[o[k]] = (static_cast<double>(i + j) + 2) / 2;
+    i = j + 1;
+  }
+  double sr = 0.0, np = 0.0, nn = 0.0;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (y[i]) {
+      sr += rk[i];
+      np += 1;
+    } else {
+      nn += 1;
+    }
+  }
+  return (sr - np * (np + 1) / 2) / (np * nn);
+}
+
+// .rkece(): the mean of |p_i - observed share at the case's score|.
+double slmece(const std::vector<double> &z, const std::vector<int> &y) {
+  std::map<double, std::pair<double, double>> g;
+  for (std::size_t i = 0; i < z.size(); ++i) {
+    g[z[i]].first += y[i];
+    g[z[i]].second += 1;
+  }
+  double s = 0.0;
+  for (std::size_t i = 0; i < z.size(); ++i) {
+    const auto &e = g[z[i]];
+    s += std::fabs(plg(z[i]) - e.first / e.second);
+  }
+  return s / static_cast<double>(z.size());
+}
+
+bool rskslm(Ctx &c, Val &out) {
+  std::size_t n = 0, d = 0;
+  std::vector<double> x;
+  std::vector<std::string> nm;
+  CK(slmx(c, c["x"], n, d, x, nm));
+  std::vector<int> y;
+  CK(binv(c, c["y"], "y", n, true, y));
+  Slm a;
+  int iv = 0;
+  CK(intd(c, "size", 5, 0, HUGE_VAL, iv));
+  a.size = iv;
+  CK(intd(c, "cmax", 5, 1, HUGE_VAL, iv));
+  a.cmax = iv;
+  CK(intd(c, "imax", 10, 0, HUGE_VAL, iv));
+  a.imax = iv;
+  CK(numd(c, "c0", 1e-6, 0, HUGE_VAL, a.c0));
+  static const char *const ln[] = {"logistic", "01"};
+  int li = 0;
+  CK(pickd(c, "loss", ln, 2, 0, li));
+  a.lgt = li == 0;
+  bool hw = false;
+  CK(posd(c, "wpos", hw, a.wpos));
+  if (!hw) a.wpos = 1.0;
+  a.hex = c.has("exact");
+  a.exact = false;
+  if (a.hex) CK(flag(c, c["exact"], "exact", a.exact));
+  CK(numd(c, "maxenum", 2e5, 0, HUGE_VAL, a.maxenum));
+  std::vector<int> fold;
+  if (c.has("fold")) {
+    std::vector<double> f;
+    CK(scrv(c, c["fold"], "fold", 0, f));
+    for (double v : f) {
+      if (v < 1) return c.fail("`fold` must be at least 1.");
+    }
+    for (double v : f) {
+      if (v != std::floor(v)) return c.fail("`fold` must be a whole number.");
+    }
+    CK(scrv(c, c["fold"], "fold", n, f));
+    int k = 0;
+    for (double v : f) k = std::max(k, sat<int>(v));
+    std::vector<char> used(sat<std::size_t>(k) + 1, 0);
+    for (double v : f) used[sat<std::size_t>(v)] = 1;
+    bool all = true;
+    for (int j = 1; j <= k; ++j) all = all && used[sat<std::size_t>(j)];
+    if (k < 2 || !all) return c.fail("`fold` must use every fold from 1 to %d, and at least two.", k);
+    for (double v : f) fold.push_back(sat<int>(v));
+  }
+  const SlmFit r = slm1(x, n, d, y, a);
+  // the held-out scores by fold
+  Val cv;
+  if (!fold.empty()) {
+    int k = 0;
+    for (int v : fold) k = std::max(k, v);
+    std::vector<double> zc(n, 0.0);
+    for (int f = 1; f <= k; ++f) {
+      std::vector<std::size_t> tr;
+      double ys = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        if (fold[i] != f) {
+          tr.push_back(i);
+          ys += y[i];
+        }
+      }
+      if (ys == 0 || ys == static_cast<double>(tr.size())) {
+        return c.fail("the cases outside fold %d hold one outcome only.", f);
+      }
+      const std::size_t nt = tr.size();
+      std::vector<double> xt(nt * d);
+      std::vector<int> yt(nt);
+      for (std::size_t q = 0; q < nt; ++q) {
+        yt[q] = y[tr[q]];
+        for (std::size_t j = 0; j < d; ++j) xt[q + nt * j] = x[tr[q] + n * j];
+      }
+      const SlmFit rf = slm1(xt, nt, d, yt, a);
+      for (std::size_t i = 0; i < n; ++i) {
+        if (fold[i] != f) continue;
+        zc[i] = rf.b;
+        for (std::size_t j = 0; j < d; ++j) zc[i] += rf.lam[j] * x[i + n * j];
+      }
+    }
+    cv = vobj();
+    put(cv, "auc", vnum(slmauc(zc, y)));
+    put(cv, "ece", vnum(a.lgt ? slmece(zc, y) : NaN));
+    put(cv, "z", unbox(vnums(zc)));
+  }
+  std::vector<double> u(r.z);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  std::vector<double> tn(u.size(), 0.0), te(u.size(), 0.0), tob(u.size()), tr(u.size());
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), r.z[i]) - u.begin());
+    tn[j] += 1;
+    te[j] += y[i];
+  }
+  for (std::size_t j = 0; j < u.size(); ++j) {
+    tob[j] = te[j] / tn[j];
+    tr[j] = a.lgt ? plg(u[j]) : NaN;
+  }
+  out = vobj();
+  Val pts = vobj();
+  put(pts, "(Intercept)", vnum(r.b));
+  double nz = 0;
+  for (std::size_t j = 0; j < d; ++j) {
+    put(pts, nm[j].c_str(), vnum(r.lam[j]));
+    nz += r.lam[j] != 0;
+  }
+  put(out, "points", pts);
+  Frame f;
+  f.num("score", u);
+  f.num("n", tn);
+  f.num("events", te);
+  f.num("obs", tob);
+  f.num("risk", tr);
+  put(out, "tab", f.o);
+  put(out, "loss", vnum(r.loss));
+  put(out, "obj", vnum(r.obj));
+  put(out, "nnz", vnum(nz));
+  put(out, "lower", vnum(r.lower));
+  put(out, "gap", vnum(r.en ? 0.0 : (r.obj - r.lower) / r.obj));
+  put(out, "mthd", vstr(r.en ? "enum" : "heuristic"));
+  put(out, "ncand", vnum(slmnc(d, a.size, a.cmax, a.imax)));
+  put(out, "auc", vnum(slmauc(r.z, y)));
+  put(out, "ece", vnum(a.lgt ? slmece(r.z, y) : NaN));
+  put(out, "cv", cv);
+  return true;
+}
+
 }  // namespace rk

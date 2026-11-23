@@ -471,3 +471,91 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     ['front', 'rule', 'crit', 'ratio']
     """
     return jcall("fairfr", score=score, y=y, grp=grp, crit=crit, ratio=ratio, grid=grid)
+
+
+def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any = 1e-6,
+           loss: Any = "logistic", wpos: Any = 1, exact: Any = None, maxenum: Any = 2e5,
+           fold: Any = None) -> Any:
+    r"""Integer risk scores (the RiskSLIM and SLIM objectives).
+
+    Small integer points for each predictor and an integer intercept, at
+    most ``size`` non-zero, minimising the mean logistic loss (risks are
+    the logistic function of the total; Ustun and Rudin 2019) or SLIM's
+    weighted 0-1 loss (Zeng, Ustun and Rudin 2017) plus ``c0`` per non-zero
+    point. Exact by enumeration when the lattice has at most ``maxenum``
+    candidates; otherwise a heuristic with a certified lower bound and gap.
+
+    Parameters
+    ----------
+    x : list of rows, or mapping of columns
+        The predictors; a mapping keeps its column names, rows are named
+        x1, x2, ...
+    y : sequence
+        Outcomes, 0 or 1, both present.
+    size, cmax, imax : int
+        The most non-zero points, the largest absolute point and the
+        largest absolute intercept.
+    c0 : float
+        Charge per non-zero point, at least 0.
+    loss : {"logistic", "01"}
+    wpos : float
+        Weight of a case with y = 1 (1 for y = 0).
+    exact : bool, optional
+        True to enumerate, False for the heuristic; by default enumerate
+        when there are at most ``maxenum`` candidates.
+    maxenum : float
+    fold : sequence of int, optional
+        Fold of each case (1 to K, each used, K >= 2) for held-out scores.
+
+    Returns
+    -------
+    Record
+        ``points``, ``tab`` (``score``, ``n``, ``events``, ``obs``,
+        ``risk``), ``loss``, ``obj``, ``nnz``, ``lower``, ``gap``, ``mthd``
+        ("enum" or "heuristic"), ``ncand``, ``auc``, ``ece``, ``cv``
+        (``auc``, ``ece``, ``z``; None without ``fold``).
+
+    Notes
+    -----
+    With :math:`m_i = 2y_i - 1`, :math:`z_i = b + x_i^\top\lambda`,
+    :math:`b \in \{-B..B\}`, :math:`\lambda_j \in \{-C..C\}`,
+    :math:`\lVert\lambda\rVert_0 \le k`, the problem is
+
+    .. math::
+
+        \min \frac{1}{n}\sum_i w_i \ell(m_i z_i) + c_0 \lVert\lambda\rVert_0,
+
+    :math:`\ell(v) = \log(1 + e^{-v})` or :math:`1\{v \le 0\}` (a score of
+    0 is an error, as in SLIM). The enumeration covers
+    :math:`N = (2B+1)\sum_{s \le k}\binom{d}{s}(2C)^s` candidates (ties
+    within 1e-12 relative to the least sum of absolute values, then the
+    first). The heuristic: the box-constrained continuous relaxation by
+    coordinate descent with halved Newton steps, the k largest rounded to
+    the nearest integer, then discrete coordinate descent; for the
+    logistic loss its lower bound is the linearisation
+    :math:`f(\tilde\beta) + \sum_j \min_{|u_j| \le h_j} \nabla_j
+    f(\tilde\beta)(u_j - \tilde\beta_j)`, valid by convexity, and ``gap``
+    is :math:`(\mathrm{obj} - L)/\mathrm{obj}`. It is not the lattice
+    cutting-plane algorithm nor an integer program; heuristic results are
+    not certified optimal. ``auc`` (ties one half) and ``ece``
+    (:math:`n^{-1}\sum_i |p_i - \bar y_{z_i}|`) are unweighted.
+
+    References
+    ----------
+    Ustun, B. and Rudin, C. (2019). Learning optimized risk scores. Journal
+    of Machine Learning Research, 20(150), 1-75.
+
+    Zeng, J., Ustun, B. and Rudin, C. (2017). Interpretable classification
+    models for recidivism prediction. Journal of the Royal Statistical
+    Society, Series A, 180(3), 689-722. doi:10.1111/rssa.12227
+
+    Examples
+    --------
+    >>> x = [[1, 1], [1, 1], [1, 0], [1, 0], [0, 1], [0, 1], [0, 0], [0, 0],
+    ...      [1, 1], [0, 0], [1, 0], [0, 1]]
+    >>> r = rskslm(x, [1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1], size=2, cmax=2, imax=3, c0=0.01)
+    >>> r["mthd"]
+    'enum'
+    """
+    return jcall("rskslm", x=x, y=y, size=size, cmax=cmax, imax=imax, c0=c0, loss=loss, wpos=wpos,
+                 exact=exact, maxenum=maxenum, fold=fold)
