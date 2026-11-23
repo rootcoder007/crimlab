@@ -1673,6 +1673,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jsvyr.inc"
 #include "jmdl.inc"
 #include "jevt.inc"
+#include "jplc.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2261,6 +2262,11 @@ const Ent ents[] = {
     {"cmprk", "time cause grp? cens? w? level?", ev::cmprk},
     {"rskval", "score y? grp? w? score2? bins? cut? cuts? cost? time? event? at? cens? prob? alt? level?", ev::rskval},
     {"dynprb", "d id y time? x? nq? level? maxit? tol?", ev::dynprb},
+    {"vodprp", "date time grp lat lon tz? ref? win? zen? drop? k? dow? by? x? clus? level?", pl::vodprp},
+    {"itsreg", "y t? at? expo? seas? harm? per? ctl? cexpo? mthd? lag? k? level?", pl::itsreg},
+    {"sndcmp", "y per? mthd? type? ns? nt? nl? ni? no? robust? sdeg? tdeg? ldeg? sjump? tjump? ljump? start?", pl::sndcmp},
+    {"locqt", "area type? w? ref? pop? ci? level?", pl::locqt},
+    {"snapln", "x y? seg? maxd? lonlat?", pl::snapln},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };

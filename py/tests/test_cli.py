@@ -11,12 +11,12 @@ from pathlib import Path
 import pytest
 
 import crimlab
-from crimlab import _j, _evt, _mdl, _svyr
+from crimlab import _j, _evt, _mdl, _plc, _svyr
 
 # the modules of the functions that reach the kernels through clab_jrun()
-MODS = (_j, _evt, _mdl, _svyr)
+MODS = (_j, _evt, _mdl, _plc, _svyr)
 # the functions of those modules
-NJ = 552
+NJ = 557
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative

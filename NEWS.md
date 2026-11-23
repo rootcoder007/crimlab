@@ -218,6 +218,20 @@
   the audit of the choice of label. `dynprb()` separates state dependence
   from heterogeneity with the dynamic random-effects probit (Wooldridge's
   initial conditions, adaptive quadrature).
+* Places and periods. `vodprp()` prepares stop records for the
+  veil-of-darkness test: sunrise, sunset and civil twilight of each stop
+  (NOAA/Meeus), the inter-twilight window, the table `vodtst()` takes, the
+  raw odds ratio with its interval and the ratio adjusted for clock time by
+  a logit with a natural spline. `itsreg()` fits segmented regression to an
+  interrupted series (Newey-West errors with an automatic lag,
+  Prais-Winsten, Poisson with exposure, a control series) with the
+  counterfactual and effects at chosen horizons. `sndcmp()` gives the
+  classical seasonal decomposition and STL, equal to `stats::decompose()`
+  and `stats::stl()`, with the seasonal figure and strengths. `locqt()`
+  gives location quotients with delta or exact intervals, against the
+  table, a reference mix or populations. `snapln()` snaps points to street
+  segments (exact nearest segment through a grid index) and counts them per
+  segment.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period
