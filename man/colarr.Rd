@@ -21,14 +21,14 @@ neither (\code{c00}).
 }
 \description{
 Two causes of arrest with prevalences \code{a} and \code{e}, independent in the
-population, and a background cause of prevalence \code{bg}; a person is
-arrested when any is present. Among arrestees the two causes are no
-longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
+population, and a background cause of prevalence \eqn{b_g} (\code{bg}); a
+person is arrested when any is present. Among arrestees the two causes
+are no longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
 \eqn{c_{10} \propto a (1 - e)}{c10 ~ a (1 - e)}, \eqn{c_{01} \propto
 (1 - a) e}{c01 ~ (1 - a) e} and \eqn{c_{00} \propto (1 - a)(1 - e)
-b}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
+\, b_g}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
 \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
-\code{bg}, below 1, and the
+\eqn{b_g}, below 1, and the
 negative association grows as arrests for other reasons become rare.
 Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 8.2).
