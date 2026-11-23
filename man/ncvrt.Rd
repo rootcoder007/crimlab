@@ -15,11 +15,11 @@ ncvrt(
   level = 0.95,
   est = c("rate", "total", "prev", "incident"),
   pool = NULL,
-  var = c("tsl", "brr"),
+  var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
   ci = c("log", "wald"),
-  ygrp = c(1993, 1997, 2006, 2016),
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
   tis = NULL
 )
@@ -36,7 +36,10 @@ crimes: \code{IDHH}, \code{YEARQ}, \code{WGTHHCY}, \code{V2117}, \code{V2118}).}
 codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
-domains (sex, age group, region).}
+domains (sex, age group, region): a characteristic of the person or
+household. A characteristic of the incident (a weapon, the place) is
+not a column of \code{pop}: give \code{inc} cut to the incidents that have it,
+and the rate is that of such victimisations in the whole population.}
 
 \item{year}{\code{NULL} (every collection year of \code{pop}) or the years, each
 estimated on its own.}
@@ -57,8 +60,9 @@ of incidents.}
 estimate) or a list of them (one estimate each, named by the list's
 names or else by their years, \code{"2009-2011"}).}
 
-\item{var}{\code{"tsl"} (Taylor linearisation, the default) or \code{"brr"}
-(balanced repeated replication).}
+\item{var}{\code{"tsl"} (Taylor linearisation, the default), \code{"brr"}
+(balanced repeated replication) or \code{"jkn"} (the stratified
+delete-one jackknife).}
 
 \item{fay}{Fay's coefficient \eqn{k} for \code{var = "brr"}: from 0
 (included, the default) to 1 (excluded).}
@@ -69,26 +73,35 @@ not flagged: 30 by default.}
 \item{ci}{\code{"log"} (the default) or \code{"wald"}.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
-last: increasing whole numbers.}
+last: increasing whole numbers, the last \code{Inf} for a group without
+an end.}
 
 \item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
 \code{"old"} or \code{"oiam"}.}
 
 \item{tis}{For \code{prev = "oiam"}, the name of the column of \code{pop} holding
 the time in sample of the interview, 1 to 7 (the documents name no
-variable: take it from the codebook of the year's file).}
+variable: take it from the codebook of the year's file; the files
+from the first quarter of 2015 on call it \code{TIS}). A column with
+another value in an interview of the estimate is refused.}
 }
 \value{
 A data frame with a row per year (or pool) and domain: \code{year}
 (or \code{pool}, the label of the years), \code{group} (with \code{by}), \code{rate} per
 1,000 (or \code{total} or \code{incident}), \code{se}, \code{lo} and \code{hi}, \code{cv} (percent),
 \code{nvic} (the victimisations in the estimate, with their series), \code{n}
-(the interviews), \code{df} and \code{flag}; for \code{est = "prev"}, \code{prev}
-(percent), \code{se}, \code{lo}, \code{hi}, \code{cv}, \code{rse}, \code{vict} and \code{sev} (the number
-of victims and its standard error), \code{nvic} (the victims of the
-sample), \code{n}, \code{df} and \code{flag}. Attribute \code{"unmatched"}, the
+(the interviews), \code{N} (the estimated population of the domain, the
+sum of the weights of its interviews: persons aged 12 or older, or
+households; for pooled years the sum over the years, to be divided by
+their number for an annual average; the \eqn{\hat N}{N} that
+\code{\link[=ncvgvf]{ncvgvf()}} takes for a rate), \code{df} and \code{flag}; for \code{est = "prev"},
+\code{prev} (percent), \code{se}, \code{lo}, \code{hi}, \code{cv}, \code{rse}, \code{vict} and \code{sev} (the
+number of victims and its standard error), \code{nvic} (the victims of the
+sample), \code{n}, \code{N} (the sum of the prevalence weights), \code{df} and
+\code{flag}. Attribute \code{"unmatched"}, the
 victimisations of the type with no interview of positive weight to
-carry them (left out).
+carry them (left out); attribute \code{"note"}, when a year lacks the
+design variables, the text of the warning that names it.
 }
 \description{
 The rate of a type of crime per 1,000 persons aged 12 or older
@@ -136,27 +149,48 @@ household file supplies every unit. The rate multiplies the estimate
 and its standard error by 1,000. BJS's design variables \code{V2117} and
 \code{V2118} are not available for the first half of 1993 or for 2016 (Tapp
 and Coen 2025, Methodology; Berg and Tapp 2024): no direct standard
-error can be computed for those periods from them. \code{\link[=ncvgvf]{ncvgvf()}} gives
+error can be computed for those periods from them. An estimate with
+an interview whose \code{V2117} or \code{V2118} is missing is therefore given
+alone: \code{se}, \code{lo}, \code{hi}, \code{cv} and \code{df} are \code{NA}, and \code{flag} is \code{TRUE}
+for 10 or fewer victimisations and \code{NA} otherwise (the relative
+standard error is not known); a warning names the years and the
+attribute \code{"note"} holds its text, and the other estimates of the call
+are not affected, so that a series over 1993 to today is one call. BJS
+itself publishes those years with standard errors that do not come
+from the design variables. \code{\link[=ncvgvf]{ncvgvf()}} gives
 one from the parameters of a generalised variance function (\code{a}, \code{b},
 \code{c}; its bundled ones are those published for 1993 to 2014).
 
 Pooled years (\code{pool}, each element the years of one estimate) are
-estimated together: the total over the years, and the rate of all their
-victimisations over all their interviews (an average annual rate). The
+estimated together. With \eqn{Y} the years pooled, a pooled total is
+the total of all of them, \eqn{\hat t_Y = \sum_{y \in Y} \hat
+t_y}{t_Y = sum of the t_y} (divide it and its standard error by the
+number of years for an annual average), and a pooled rate is the
+victimisations of all the years over the interviews of all the years,
+\eqn{R_Y = 1000 \sum_y \hat t_y / \sum_y \hat N_y}{R_Y = 1000 sum of
+the t_y / sum of the N_y}, an average annual rate, the years weighted
+by their populations. The
 same first-stage units are used for every year of a Year Group, so the
 years of a group are correlated and those of different groups are
 independent: the strata are then the pairs (Year Group, \code{V2117}),
 written \code{group:V2117}, with \code{V2118} within them (Williams et al. 2015,
 exhibits 2.2A and 2.2.2A; Shook-Sa, Couzens and Berzofsky 2015,
 section 2.1). \code{ygrp} gives the first year of each Year Group and, last,
-the year after the last one: its default \code{c(1993, 1997, 2006, 2016)} is
-the three groups of the sources, 1993 to 1996 (Williams et al.; the
-guide's design variables start in 1994), 1997 to 2005 and 2006 to 2015
-(the guide, section 2.1, which places 2013 to 2015 in the third group).
-The sources give no group for the years from 2016 on, when a new sample
-of first-stage units was phased in: a pooled estimate with such a year
-is refused unless \code{ygrp} is given with boundaries the user takes from
-the survey's documentation. A single year needs no Year Group.
+the year after the last one, \code{Inf} for a last group without an end.
+Its default \code{c(1993, 1997, 2006, 2016, Inf)} is the three groups of
+the sources, 1993 to 1996 (Williams et al.; the guide's design
+variables start in 1994), 1997 to 2005 and 2006 to 2015 (the guide,
+section 2.1, which places 2013 to 2015 in the third group), and the
+years from 2016 on as one further group. BJS defines no Year Group
+after 2015 in the guides held here (the guide to direct variance
+estimation and the evaluation, both of 2015): the fourth group is this
+package's reading, that the sample of first-stage units phased in from
+2016 is one design, so that its years share their units and are
+correlated. Give \code{ygrp} to say otherwise: more boundaries where the
+survey's documentation of a later year names a new sample, or
+\code{c(1993, 1997, 2006, 2016)} to have the pooled years from 2016 on
+refused. A year in no group is refused with the \code{ygrp} to give. A
+single year needs no Year Group.
 
 \code{var = "brr"} gives the standard error by balanced repeated replication
 (Williams et al. 2015, section 2.2.3): each half-sample takes one of the
@@ -192,6 +226,21 @@ so \eqn{V_{BRR} = \sum_h d_h^2}{V_BRR = sum_h d_h^2}, and with
 \eqn{n_h = 2}, \eqn{V_{TSL} = \sum_h 2 \cdot 2 (d_h / 2)^2 = \sum_h
 d_h^2}{V_TSL = sum_h 2 * 2 (d_h / 2)^2 = sum_h d_h^2} (Wolter 2007,
 chapter 3).
+
+\code{var = "jkn"} is the stratified delete-one jackknife, for the files
+whose strata do not all have two first-stage units (from 2017 on some
+pseudo-strata have three, and balanced half-samples cannot be formed):
+replicate \eqn{(h, j)} leaves first-stage unit \eqn{j} of stratum
+\eqn{h} out and multiplies the weights of the other units of the
+stratum by \eqn{n_h / (n_h - 1)}, the estimate is computed again on
+each, \eqn{\hat\theta_{(hj)}}{theta_(hj)}, and
+\deqn{V_{JK} = \sum_h \frac{n_h - 1}{n_h} \sum_{j = 1}^{n_h}
+  (\hat\theta_{(hj)} - \hat\theta)^2}{V = sum_h (n_h - 1) / n_h sum_j
+  (theta_(hj) - theta)^2}
+(Wolter 2007, chapter 4; Rust and Rao 1996), about the estimate of the
+whole sample. It takes any number of units from two in a stratum, and
+for a total it is the Taylor variance exactly. For the prevalence the
+weights are built again in each replicate, as with \code{"brr"}.
 
 \code{flag} marks an estimate BJS would call unreliable: a percent relative
 standard error \code{cv} above \code{cvmax}, or 10 or fewer victimisations in the
@@ -264,8 +313,8 @@ same reference, section 5.1). \code{prev} chooses the weight, built on all
 the interviews of positive weight of each collection year (not domain
 by domain) for the type of crime asked; with \eqn{w_i} the person or
 household weight (\code{WGTPERCY} or \code{WGTHHCY}) and \eqn{v^0_i}{v0_i} the
-victimisation weight \code{WGTVICCY} (not series-adjusted) of the first
-victimisation of the type in interview \eqn{i}, 0 for an interview
+victimisation weight \code{WGTVICCY} (not series-adjusted) of the
+victimisations of the type in interview \eqn{i}, 0 for an interview
 without one:
 \itemize{
 \item \code{"ovam"} (the default), the one-victimization adjustment method that
@@ -308,9 +357,11 @@ non-victims' as in \code{"ovam"}. It needs \code{tis}.
 The documents leave three cases open, read here as follows: the
 victimisations of one interview carry one \code{WGTVICCY} (twice the
 interview's weight times the bounding and time-in-sample factors of
-the type, section 1.2.2), so the first in the file is taken; a person
-or household with more than two interviews in a year is refused (the
-groups of the method are those of one or two); when no victim has
+the type, section 1.2.2), so the largest is taken where a file gives
+several, whatever the order of its records; a person
+or household with more than two interviews in a year of the estimate
+is refused (the groups of the method are those of one or two), with
+the number of such persons and never their identifiers; when no victim has
 exactly one victimisation, \eqn{f_1 = 1}, and the bounding factor is 1
 without interviews in time in sample 1 or without a victim among them,
 the mean being over the times 2 to 7 present. The standard errors treat
@@ -340,7 +391,8 @@ of \code{pop}; \code{year} not numbers; \code{year} and \code{pool} both given; 
 interview of positive weight in a year or pool; a pooled year outside
 the Year Groups of \code{ygrp}, or \code{ygrp} not increasing whole numbers;
 \code{fay} outside 0 (included) to 1 (excluded); \code{cvmax} not positive; with
-\code{var = "brr"}, a stratum without exactly two first-stage units; and
+\code{var = "brr"}, a stratum without exactly two first-stage units (the
+message names \code{var = "jkn"}); and
 those of \code{\link[=svymx]{svymx()}} (a stratum with one first-stage unit among them).
 }
 \examples{
@@ -386,6 +438,10 @@ NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 
 Wolter, K. M. (2007). \emph{Introduction to Variance Estimation}, 2nd ed.
 Springer. \doi{10.1007/978-0-387-35099-8}
+
+Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex
+surveys using replication techniques. \emph{Statistical Methods in Medical
+Research}, 5(3), 283-310.
 
 Berg, E. and Tapp, S. N. (2024). \emph{A New Measure of Prevalence for the
 National Crime Victimization Survey}. NCJ 307554. Bureau of Justice

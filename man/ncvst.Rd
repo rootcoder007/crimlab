@@ -24,7 +24,8 @@ ncvst(
   rsp = NULL,
   rrmin = 70,
   rbmax = NULL,
-  test = FALSE
+  test = FALSE,
+  var = c("tsl", "jkn")
 )
 }
 \arguments{
@@ -88,6 +89,12 @@ flagged: 70 by default.}
 percent relative bias not flagged.}
 
 \item{test}{\code{TRUE} to test the differences between areas and periods.}
+
+\item{var}{\code{"tsl"} (the default, the guide's linearisation) or
+\code{"jkn"}, the stratified delete-one jackknife of \code{\link[=ncvrt]{ncvrt()}}, for the
+standard errors and the tests (the difference again in each replicate
+of the stacked file; \eqn{t} and \eqn{p} on the same degrees of
+freedom).}
 }
 \value{
 A list. \code{est}, a data frame with a row per period and area:
@@ -176,7 +183,7 @@ How this differs from \code{\link[=ncvrt]{ncvrt()}} with \code{by}, which gives 
 and percentages and the same standard errors where the rules coincide
 (one year, or years of one Year Group): the guide's strata are the
 pseudo-strata of the years pooled with no Year Group (section 4.3.1),
-where \code{\link[=ncvrt]{ncvrt()}} refuses a pool from 2016 on without \code{ygrp}; a total is
+where \code{\link[=ncvrt]{ncvrt()}} takes the years from 2016 on as one Year Group; a total is
 the annual average, the series-adjusted weight divided by the number of
 years (section 4.4, p. 17), where \code{\link[=ncvrt]{ncvrt()}} gives the total over the
 years; the relative standard error is \eqn{100 s / \hat\theta}{100 s /
@@ -290,7 +297,8 @@ The coverage and response tables apply to every period; give one call
 per period when they differ. Interviews whose area is missing stay in
 the design and have no row.
 
-Errors: those of \code{\link[=ncvrt]{ncvrt()}} and \code{\link[=ncvpc]{ncvpc()}}; \code{by} missing or no area code;
+Errors: those of \code{\link[=ncvrt]{ncvrt()}} and \code{\link[=ncvpc]{ncvpc()}}; a year whose interviews lack
+\code{V2117} or \code{V2118}; \code{by} missing or no area code;
 \code{chr} missing for \code{est = "pc"}; \code{cov} or \code{rsp} not a data frame with
 their columns, a weight or count not a number, a control or eligible
 count not positive, more respondents than eligible; \code{cvmax} not
