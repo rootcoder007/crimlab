@@ -476,7 +476,10 @@ reference:
       - colarr
   - title: Surveys
     desc: Design-based means, totals, proportions, ratios and variances by
-      domain from stratified, clustered and weighted samples; intervals
+      domain from stratified, clustered and weighted samples; the same from
+      replicate weights (bootstrap, mean bootstrap, BRR, Fay, jackknife);
+      regression and directly standardised rates with design-based errors;
+      attrition weights and worst-case bounds for a panel; intervals
       for a proportion that hold near 0 and 1; the release quality of an
       estimate; sample allocation and drawing (stratified, clustered); and
       the National Crime Victimization Survey (files joined, rates,
@@ -496,6 +499,10 @@ reference:
       - ncvgvf
       - ncvst
       - ncvplt
+      - svyrep
+      - svyreg
+      - svystd
+      - panatt
   - title: Proofs
     contents:
       - proof

@@ -171,6 +171,17 @@
   firms and non-manufacturers, with the zone each score falls in;
   `benm()` is Beneish's M-score of earnings manipulation from two
   years of statements, with its eight indices.
+* `svyrep()` gives survey means, totals, proportions, ratios and quantiles
+  with variances from replicate weights (bootstrap, mean bootstrap with its
+  factor, BRR, Fay, JK1, JKn, or any scale), by domain with differences and
+  ratios, the unweighted counts and a release grade; without replicates it
+  builds the stratified jackknife. `svyreg()` fits linear, logistic and
+  Poisson regressions with design-based standard errors (linearisation or
+  replicates) and Wald tests; `svystd()` gives directly standardised rates
+  with design-based errors and their differences and ratios; `panatt()`
+  gives panel attrition weights, diagnostics and worst-case bounds.
+  `svyreg()` and `svystd()` take `lonely` for strata of one first-stage
+  unit.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

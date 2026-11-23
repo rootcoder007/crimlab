@@ -11,10 +11,12 @@ from pathlib import Path
 import pytest
 
 import crimlab
-from crimlab import _j
+from crimlab import _j, _svyr
 
-# the functions of crimlab/_j.py
-NJ = 541
+# the modules of the functions that reach the kernels through clab_jrun()
+MODS = (_j, _svyr)
+# the functions of those modules
+NJ = 545
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
@@ -31,7 +33,7 @@ if TSV.is_file():
         if ln and not ln.startswith("#"):
             f, a, w = ln.split("\t")
             # the functions with their own entry points have tests/ref.py
-            if hasattr(_j, f):
+            if any(hasattr(m, f) for m in MODS):
                 CASES.append((f, a, w))
 # cli/testf.tsv: the cases that read the files of cli/vp, run in cli/
 FCASES = []
@@ -101,7 +103,8 @@ def test_error_matches_r(f, a, w):
 def test_every_function_of_the_package_has_cases():
     if not CASES:
         pytest.skip("no cli/test.tsv outside the repository")
-    fns = {f for f in dir(_j) if callable(getattr(_j, f)) and getattr(_j, f).__module__ == _j.__name__}
+    fns = {f for m in MODS for f in dir(m)
+           if callable(getattr(m, f)) and getattr(m, f).__module__ == m.__name__}
     assert fns == {c[0] for c in CASES}
     assert fns <= set(crimlab.__all__)
     assert len(fns) == NJ

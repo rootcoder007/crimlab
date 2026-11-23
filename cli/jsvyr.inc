@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // svyrep() (R/svyrep.R), svyreg() (R/svyreg.R), svystd() (R/svystd.R) and
 // panatt() (R/panatt.R) for clab_jrun(): the R code in C++, with its
@@ -480,8 +480,8 @@ bool svyrep(Ctx &c, Val &out) {
   CK(ckarg(c, "ci", {"t", "logit"}, ci));
   if (ci == 1 && sk != 2) return ckstop(c, "`ci = \"logit\"` is the interval of `stat = \"prop\"`");
   double lv = 0, q = 0, dfu = NA;
-  CK(xopen(c, "level", 0.95, lv));
-  CK(xopen(c, "q", 0.5, q));
+  CK(ax::xopen(c, "level", 0.95, lv));
+  CK(ax::xopen(c, "q", 0.5, q));
   bool hdf = false, narm = false;
   CK(srdf(c, hdf, dfu));
   // .svythr(): cvlo, cvhi, nmin, dmin
@@ -1065,7 +1065,7 @@ bool svyreg(Ctx &c, Val &out) {
   CK(ckarg(c, "fam", fo, fam));
   CK(ckarg(c, "lonely", {"fail", "certainty", "adjust"}, lonely));
   double lv = 0, dfu = NA;
-  CK(xopen(c, "level", 0.95, lv));
+  CK(ax::xopen(c, "level", 0.95, lv));
   bool hdf = false, narm = false;
   CK(srdf(c, hdf, dfu));
   Nv t;
@@ -1344,7 +1344,7 @@ bool svystd(Ctx &c, Val &out) {
   CK(ckarg(c, "empty", {"stop", "renorm"}, em));
   CK(ckarg(c, "lonely", {"fail", "certainty", "adjust"}, lonely));
   double lv = 0, dfu = NA;
-  CK(xopen(c, "level", 0.95, lv));
+  CK(ax::xopen(c, "level", 0.95, lv));
   Nv t;
   CK(cknumd(c, "per", 1.0, t, -HUGE_VAL, HUGE_VAL, true));
   const double per = t[0];
@@ -1631,7 +1631,7 @@ bool panatt(Ctx &c, Val &out) {
   CK(flagj(c, "mono", true, mono));
   CK(flagj(c, "stab", true, stab));
   double lv = 0, trim[2] = {0.01, 0.99}, rng[2] = {0, 1};
-  CK(xopen(c, "level", 0.95, lv));
+  CK(ax::xopen(c, "level", 0.95, lv));
   // null is the same as left out in JSON: "no cut" is trim = [0, 1] here
   CK(pa2(c, "trim", true, htrim, trim));
   Ptab d;

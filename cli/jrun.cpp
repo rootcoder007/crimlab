@@ -1670,6 +1670,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jfat.inc"
 #include "jpnl.inc"
 #include "jlan.inc"
+#include "jsvyr.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2247,6 +2248,10 @@ const Ent ents[] = {
     {"yoypdf", "x file? title? sub? pal? better? digits? intv? notes? width? height? lag?", yoypdf},
     {"polrpttxt", "report", polrpttxt},
     {"vrfpol", "poll y? reg? years? demo? expcsv? expomean? expoprev? ref? brate? basrateper? pop? rare? hirate?", vrfpol},
+    {"svyrep", "y w rep? stat? den? by? ref? type? mean? fay? scale? rscales? strata? psu? id? key? ctr? q? ci? df? level? narm? cvlo? cvhi? nmin? dmin?", vr::svyrep},
+    {"svyreg", "y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svyreg},
+    {"svystd", "y w? strat? grp? std? strata? psu? fpc? rep? den? per? ref? empty? lonely? df? level? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svystd},
+    {"panatt", "d id time resp? x? y? base? meth? mono? trim? stab? rng? level?", vr::panatt},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
