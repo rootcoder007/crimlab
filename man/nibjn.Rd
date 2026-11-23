@@ -43,11 +43,13 @@ code was carried on the offense (2010, for one) the offense has
 
 The units. \code{"incident"}: a row per incident, with the numbers of its
 offenses, victims, offenders, arrestees and property records
-(\code{noff}, \code{nvic}, \code{nofr}, \code{narr}, \code{nprop}). \code{"offense"}: a row per
-offense, with its incident's columns, its name, \code{crime_against} and
-\code{offense_category_name}, the number of its victims (\code{nvic}, by
-\code{victim_offense} when given) and the incident's numbers of offenders
-and arrestees. \code{"victim"}: a row per victim-offense pair, with the
+(\code{noff}, \code{nvic}, \code{nofr}, \code{narr}, \code{nprop}), each only when \code{tabs} holds
+that segment. \code{"offense"}: a row per offense, with its incident's
+columns, its name, \code{crime_against} and \code{offense_category_name}, the
+number of its victims (\code{nvic}, by \code{victim_offense} when given, else by
+\code{victim}) and the incident's numbers of offenders and arrestees
+(\code{nofr}, \code{narr}), each again only when \code{tabs} holds the table it is
+counted from. \code{"victim"}: a row per victim-offense pair, with the
 victim's, the offense's and the incident's columns and the offense's
 name. A column whose name the table already has (\code{data_year}) is kept
 from the unit's own table.
