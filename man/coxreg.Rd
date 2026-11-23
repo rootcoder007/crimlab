@@ -14,6 +14,9 @@ coxreg(
   start = NULL,
   w = NULL,
   at = NULL,
+  newx = NULL,
+  coef = NULL,
+  base = NULL,
   level = 0.95,
   maxit = 30,
   tol = 1e-12
@@ -44,12 +47,21 @@ observation: numbers below \code{time}. The row is at risk on
 \verb{(start, time]}.}
 
 \item{w}{\code{NULL} or the weight of each row: positive numbers,
-frequencies without \code{clus} and sampling weights with it (see
-Details).}
+frequencies without \code{clus} and sampling weights with it.}
 
-\item{at}{\code{NULL} (the mean of each column of the design) or the
-covariate values of the curve in \code{base}: one number per coefficient,
-in their order or named by term.}
+\item{at}{\code{NULL} or the times by which \code{risk} gives the absolute
+risk: finite numbers from 0.}
+
+\item{newx}{\code{NULL} (the rows of the data) or the covariates of the
+rows \code{risk} is for, in the form of \code{x} with the same column names;
+a text column needs only the levels it holds.}
+
+\item{coef}{\code{NULL} (estimate), or coefficients to apply as given:
+finite numbers named by term, as \code{coef$term} of a fit names them.}
+
+\item{base}{With \code{coef}, \code{NULL} or the baseline cumulative hazard at
+covariates 0 to use for \code{risk}: a data frame with the columns
+\code{time} and \code{haz} (and \code{strata}), as \code{base} of a fit.}
 
 \item{level}{The confidence level of the intervals: one number
 strictly between 0 and 1.}
@@ -69,13 +81,18 @@ vector (\code{null}, \code{fit}); \code{test}, the tests that every coefficient 
 a named vector (\code{c}, \code{se}, and the weighted numbers of pairs \code{con},
 \code{dis}, \code{tie}); \code{zph}, the test of proportional hazards (\code{term},
 \code{chisq}, \code{df}, \code{p}; the last row \code{GLOBAL}); \code{base}, one row per
-stratum and event time (\code{strata}, \code{time}, \code{nrisk}, \code{nevent}, \code{haz},
+stratum and event time (\code{strata}, \code{time}, \code{nrisk}, the rows at
+risk, \code{nevent}, \code{haz}, the cumulative hazard at covariates 0, and
 \code{surv}); \code{sch}, one row per event in order of stratum and time
 (\code{strata}, \code{time}, then a column per coefficient); \code{var} and \code{nvar},
-the variance matrices (the same without \code{clus}); \code{lp}, the linear
-predictor of each row at the centred covariates; \code{means}, the column
-means; \code{at}; \code{n}, \code{nevent}, \code{ncl} (0 without \code{clus}), \code{iter}, \code{conv}
-(1 when converged), \code{ties} and \code{level}.
+the variance matrices (the same without \code{clus}); \code{lp}, \eqn{(x_i -
+  \bar x)^\top \hat\beta}{(x_i - xbar)' beta^} for each row; \code{means},
+the column means \eqn{\bar x}{xbar}; \code{risk}, \code{NULL} without \code{at},
+otherwise one row per stratum, row and time (\code{strata}, \code{row},
+\code{time}, \code{lp}, here \eqn{x^\top \hat\beta}{x' beta^}, and \code{risk});
+\code{n}, \code{nevent}, \code{ncl} (0 without \code{clus}), \code{iter}, \code{conv} (1 when
+converged, \code{NA} with \code{coef}), \code{frozen} (\code{TRUE} with \code{coef}), \code{ties}
+and \code{level}.
 }
 \description{
 How the hazard of an event (a first arrest, a reconviction, the end of
@@ -84,90 +101,269 @@ no assumption about the shape of the hazard over time (Cox 1972).
 \code{coxreg()} maximises the partial likelihood with Efron's or Breslow's
 treatment of tied event times, within strata when asked, for durations
 or for \verb{(start, time]} intervals (left truncation, covariates that
-change over time), with case weights, and returns the coefficients and
+change over time), with weights, and returns the coefficients and
 hazard ratios with their intervals, the likelihood-ratio, score and
 Wald tests, a variance robust to clustering, the baseline cumulative
-hazard and survival, Schoenfeld residuals with the test of proportional
-hazards of Grambsch and Therneau (1994), and Harrell's concordance.
+hazard, absolute risks by given times, Schoenfeld residuals with the
+test of proportional hazards of Grambsch and Therneau (1994), and
+Harrell's concordance. With \code{coef} (and \code{base}) nothing is estimated:
+a published model is applied to the data as it stands, which is the
+external validation of a risk tool such as OxRec (Fazel et al. 2016).
 }
-\details{
-With \eqn{r_i = \exp(x_i^\top \beta)}{r_i = exp(x_i' beta)}, \eqn{D_j}
-the \eqn{d_j} events at the distinct event time \eqn{t_j} of a stratum
-and \eqn{R_j} the rows of the stratum at risk there (\code{start} below
-\eqn{t_j}, \code{time} at or after it), the log partial likelihood is, with
-Efron's ties,
+\section{Setting and notation}{
+
+Row \eqn{i = 1, \dots, n}{i = 1, ..., n} is under observation on the
+interval \eqn{(s_i, t_i]}{(s_i, t_i]} (\code{start}, minus infinity when
+not given, and \code{time}), ends in an event when \eqn{\delta_i =
+1}{delta_i = 1} (\code{event}) and is censored otherwise, has the
+covariate vector \eqn{x_i \in R^p}{x_i in R^p} (the columns of the
+design made from \code{x}), the weight \eqn{w_i > 0} (\code{w}, 1 when not
+given), the stratum \eqn{h_i} and the cluster \eqn{c_i}. The times,
+covariates, strata and weights are taken as fixed; the events are
+random. The model is the hazard
+\deqn{\lambda(t \mid x_i) = \lambda_{0 h_i}(t) \exp(x_i^\top \beta),}{
+  lambda(t | x_i) = lambda_0h(t) exp(x_i' beta),}
+with an unspecified baseline hazard \eqn{\lambda_{0h}}{lambda_0h} in
+each stratum; the estimand is \eqn{\beta}{beta}, and
+\eqn{\exp(\beta_k)}{exp(beta_k)} is the ratio of the hazards of two
+rows of one stratum that differ by one unit in covariate \eqn{k}
+alone. A factor, text or logical column of \code{x} enters as indicators
+of each level but the first (reference) level, named by the column
+followed by the level.
+
+Within a stratum let \eqn{t_{(1)} < t_{(2)} < \dots}{t_(1) < t_(2) <
+...} be the distinct event times, \eqn{D_j} the \eqn{d_j} rows with
+an event at \eqn{t_{(j)}}{t_(j)}, \eqn{R_j = \{i : s_i < t_{(j)} \le
+t_i\}}{R_j = {i : s_i < t_(j) <= t_i}} the risk set, \eqn{r_i =
+\exp(x_i^\top \beta)}{r_i = exp(x_i' beta)}, \eqn{\bar w_j = \sum_{i
+\in D_j} w_i / d_j}{wbar_j = sum_(i in D_j) w_i / d_j}, and for
+\eqn{q = 0, 1, 2}
+\deqn{S^{(q)}_j = \sum_{i \in R_j} w_i r_i x_i^{\otimes q}, \qquad
+  T^{(q)}_j = \sum_{i \in D_j} w_i r_i x_i^{\otimes q},}{S^(q)_j =
+  sum_(i in R_j) w_i r_i x_i^(q), T^(q)_j = sum_(i in D_j) w_i r_i
+  x_i^(q),}
+where \eqn{x^{\otimes 0} = 1}{x^(0) = 1}, \eqn{x^{\otimes 1} =
+x}{x^(1) = x} and \eqn{x^{\otimes 2} = x x^\top}{x^(2) = x x'}. For
+A tied time is taken in steps \eqn{k = 0, \dots, K_j - 1}{k = 0,
+..., K_j - 1}: with Efron's ties \eqn{K_j = d_j}, \eqn{f_{jk} = k /
+d_j}{f_jk = k / d_j} and step weight \eqn{\omega_j = \bar
+w_j}{omega_j = wbar_j}; with Breslow's one step, \eqn{K_j = 1},
+\eqn{f_{j0} = 0}{f_j0 = 0} and \eqn{\omega_j = d_j \bar
+w_j}{omega_j = d_j wbar_j}. For each step
+\deqn{\phi_{jk} = S^{(0)}_j - f_{jk} T^{(0)}_j, \quad m_{jk} =
+  \frac{S^{(1)}_j - f_{jk} T^{(1)}_j}{\phi_{jk}}, \quad V_{jk} =
+  \frac{S^{(2)}_j - f_{jk} T^{(2)}_j}{\phi_{jk}} - m_{jk}
+  m_{jk}^\top.}{phi_jk = S^(0)_j - f_jk T^(0)_j, m_jk = (S^(1)_j -
+  f_jk T^(1)_j) / phi_jk, V_jk = (S^(2)_j - f_jk T^(2)_j) / phi_jk -
+  m_jk m_jk'.}
+}
+
+\section{Estimator}{
+
+\eqn{\hat\beta}{beta^} maximises the log partial likelihood, summed
+over the strata and their event times,
 \deqn{\ell(\beta) = \sum_j \Big[\sum_{i \in D_j} w_i x_i^\top \beta -
-  \bar w_j \sum_{k=0}^{d_j - 1} \log\Big(\sum_{i \in R_j} w_i r_i -
-  \frac{k}{d_j} \sum_{i \in D_j} w_i r_i\Big)\Big],}{l(beta) = sum_j
-  [sum_(i in D_j) w_i x_i' beta - wbar_j sum_(k=0)^(d_j - 1) log(sum_(i
-  in R_j) w_i r_i - (k / d_j) sum_(i in D_j) w_i r_i)],}
-\eqn{\bar w_j}{wbar_j} the mean weight of the events at \eqn{t_j} (1
-without weights); with Breslow's ties the fraction \eqn{k / d_j} is 0.
-The two agree when no two events of a stratum share a time. Tied times
-are not treated by the exact (discrete) partial likelihood.
+  \omega_j \sum_{k=0}^{K_j - 1} \log \phi_{jk}\Big]}{l(beta) = sum_j
+  [sum_(i in D_j) w_i x_i' beta - omega_j sum_(k=0)^(K_j - 1)
+  log(phi_jk)]}
+(Efron 1977; Breslow 1974, for whose ties the bracket is
+\eqn{\sum_{i \in D_j} w_i x_i^\top \beta - d_j \bar w_j \log
+S^{(0)}_j}{sum_(i in D_j) w_i x_i' beta - d_j wbar_j log S^(0)_j}).
+The two agree when no two events of a stratum share a time. The exact
+(discrete) partial likelihood for ties is not offered. The score and
+the observed information are
+\deqn{U(\beta) = \sum_j \Big[\sum_{i \in D_j} w_i x_i - \omega_j
+  \sum_k m_{jk}\Big], \qquad I(\beta) = \sum_j \omega_j \sum_k
+  V_{jk}.}{U(beta) = sum_j [sum_(i in D_j) w_i x_i - omega_j sum_k
+  m_jk], I(beta) = sum_j omega_j sum_k V_jk.}
+}
+
+\section{Variance and intervals}{
+
+\code{nvar} is \eqn{I(\hat\beta)^{-1}}{I(beta^)^-1}, the model-based
+variance. With \code{clus}, \code{var} is the grouped sandwich of Lin and Wei
+(1989): with the score residual of row \eqn{i}
+\deqn{L_i = \delta_i (x_i - \bar m_{j(i)}) - r_i \sum_{j : s_i <
+  t_{(j)} \le t_i} \sum_k a_{ijk} \frac{\omega_j}{\phi_{jk}} (x_i -
+  m_{jk}),}{L_i = delta_i (x_i - mbar_j(i)) - r_i sum_(j : s_i <
+  t_(j) <= t_i) sum_k a_ijk (omega_j / phi_jk) (x_i - m_jk),}
+where \eqn{j(i)} is the event time of row \eqn{i}, \eqn{\bar
+m_j}{mbar_j} the mean of the \eqn{m_{jk}}{m_jk} over \eqn{k}, and
+\eqn{a_{ijk} = 1 - f_{jk}}{a_ijk = 1 - f_jk} for \eqn{i \in D_j}{i
+in D_j} and 1 otherwise (so that \eqn{\sum_i w_i L_i = U}{sum_i w_i
+L_i = U}),
+\deqn{\widehat{\mathrm{var}}(\hat\beta) = \sum_c D_c^\top D_c, \qquad
+  D_c = \Big(\sum_{i : c_i = c} w_i L_i^\top\Big)
+  I(\hat\beta)^{-1},}{var(beta^) = sum_c D_c' D_c, D_c = (sum_(i :
+  c_i = c) w_i L_i') I(beta^)^-1,}
+with no small-sample factor. Without \code{clus}, \code{var} is \code{nvar}. The
+standard errors are the square roots of the diagonal of \code{var}, \code{z} is
+\eqn{\hat\beta_k / \mathrm{se}_k}{beta^_k / se_k} with a two-sided
+normal p-value, and the interval of the hazard ratio is
+\eqn{\exp(\hat\beta_k \pm z_{(1 + level)/2}\,
+\mathrm{se}_k)}{exp(beta^_k +/- z se_k)}.
 
 \strong{Weights.} \code{w} multiplies each row's contribution, as
 \code{survival::coxph(weights = )} does. Alone, the weights are taken as
-frequencies: a row of weight 3 stands for three identical records
-(a count of placements), and the variance \code{nvar} is the one the
-repeated rows would give (exactly so with Breslow's ties; with
-Efron's, the ties among the copies of one row are not multiplied).
-For sampling weights give \code{clus} as well (the sampled unit, or
-\code{seq_along(time)}): the sandwich variance then treats the weights as
-sampling weights, as \code{coxph(robust = TRUE)} does.
+frequencies: a row of weight 3 stands for three identical records (a
+count of placements), and \code{nvar} is the variance the repeated rows
+would give (exactly so with Breslow's ties; with Efron's, the ties
+among the copies of one row are not multiplied). For sampling
+weights give \code{clus} as well (the sampled unit, or
+\code{seq_along(time)}): the sandwich then treats the weights as sampling
+weights, as \code{coxph(robust = TRUE)} does. Give the person as \code{clus}
+when one person has several rows.
+}
 
-The likelihood is maximised by Newton-Raphson from 0 on covariates
-centred at their means, the step halved while it lowers the
-likelihood, until the relative change of the log-likelihood is below
-\code{tol}. The variance \code{nvar} is the inverse of the observed information.
-With \code{clus}, \code{var} is the grouped sandwich
-\eqn{D^\top D}{D'D} of Lin and Wei (1989), \eqn{D} the sum within
-clusters of the rows' weighted score residuals times \code{nvar}; give
-\code{clus = seq_along(time)} for the variance robust to a misspecified
-model without clustering, and the person when one person has several
-rows. Standard errors, intervals and the Wald test use \code{var}; the
-likelihood-ratio and score tests do not allow for clustering.
+\section{Tests}{
+
+That every coefficient is 0: the likelihood-ratio statistic
+\eqn{2\{\ell(\hat\beta) - \ell(0)\}}{2 (l(beta^) - l(0))}, the score
+statistic \eqn{U(0)^\top I(0)^{-1} U(0)}{U(0)' I(0)^-1 U(0)} and the
+Wald statistic \eqn{\hat\beta^\top \widehat{\mathrm{var}}^{-1}
+\hat\beta}{beta^' var^-1 beta^}, each referred to the chi-square
+distribution on \eqn{p} degrees of freedom (asymptotic). Only the
+Wald test uses \code{var}; the other two do not allow for clustering or
+sampling weights.
+
+Proportional hazards: with \eqn{\hat S_{KM}}{S_KM} the Kaplan-Meier
+estimate from all rows (unweighted, strata ignored, risk sets by
+\verb{(start, time]}), \eqn{g(t) = 1 - \hat S_{KM}(t-)}{g(t) = 1 -
+S_KM(t-)} less its mean over the events, the Schoenfeld residual of
+an event \eqn{s_i = x_i - \bar m_{j(i)}}{s_i = x_i - mbar_j(i)}, and
+\deqn{u = \sum_{i : \delta_i = 1} w_i\, g(t_i)\, s_i, \qquad M =
+  \begin{pmatrix} \sum g^0 V & \sum g^1 V \\ \sum g^1 V & \sum g^2 V
+  \end{pmatrix}, \quad \sum g^q V = \sum_j g(t_{(j)})^q\, \omega_j
+  \sum_k V_{jk},}{u = sum_(i : delta_i = 1) w_i g(t_i) s_i, M = [sum
+  g^0 V, sum g^1 V; sum g^1 V, sum g^2 V], sum g^q V = sum_j
+  g(t_(j))^q omega_j sum_k V_jk,}
+the statistic of coefficient \eqn{k} is \eqn{u_k^2}{u_k^2} times the
+last diagonal element of the inverse of \eqn{M} restricted to the
+\eqn{p} coefficients and row \eqn{p + k}, on 1 degree of freedom,
+and the \code{GLOBAL} statistic is \eqn{u^\top (M^{-1})_{22}\, u}{u'
+(M^-1)_22 u} on \eqn{p}, \eqn{(M^{-1})_{22}}{(M^-1)_22} the lower
+right block: the score test of adding \eqn{x\, g(t)}{x g(t)} to the
+model (Grambsch and Therneau 1994), asymptotically chi-square. A
+small p-value says the coefficient changes with time; the residuals
+in \code{sch}, smoothed against time, show how.
+}
+
+\section{Baseline hazard and absolute risk}{
+
+The baseline cumulative hazard of a stratum, at covariates 0, is
+Breslow's estimator with the denominators of the likelihood,
+\deqn{\hat H_{0h}(t) = \sum_{t_{(j)} \le t} \sum_k
+  \frac{\omega_j}{\phi_{jk}(\hat\beta)},}{H_0h(t) = sum_(t_(j) <= t)
+  sum_k omega_j / phi_jk(beta^),}
+which with Breslow's ties is \eqn{\sum_{t_{(j)} \le t} \sum_{i \in
+D_j} w_i / S^{(0)}_j}{sum_(t_(j) <= t) sum_(i in D_j) w_i / S^(0)_j}.
+\code{base} gives it at each event time with \code{surv}, \eqn{\exp(-\hat
+H_{0h})}{exp(-H_0h)}. With \code{at}, \code{risk} gives the probability of an
+event by each time of \code{at} for covariates \eqn{x},
+\deqn{\hat\pi(t \mid x) = 1 - \exp\{-\hat H_{0h}(t) \exp(x^\top
+  \hat\beta)\},}{pi(t | x) = 1 - exp(-H_0h(t) exp(x' beta^)),}
+for the rows of \code{newx} in every stratum, or without \code{newx} for the
+rows of the data in their own strata (\eqn{\hat H_{0h}(t)}{H_0h(t)}
+is 0 before the first event time and constant after the last). No
+standard error is given for the curve or the risks. The baseline at
+covariates 0 can be far from the data (an age of 0); it is the form
+in which published tools state it.
+
+With \code{coef}, \eqn{\beta}{beta} is taken as given: no iteration, no
+standard errors, no tests (\code{test} and \code{zph} are \code{NULL}); \code{loglik},
+\code{conc}, \code{sch} and \code{lp} are computed at it, and \code{base} is Breslow's
+estimator at it in these data (a recalibrated baseline) unless
+\code{base} is given too, in which case the risks use the baseline given.
+\code{rskval(risk, time = , event = , at = )} then measures the
+calibration and discrimination of the published tool at the horizon.
+}
+
+\section{Concordance}{
+
+A pair is comparable when one row has an event at \eqn{t} and the
+other is in the same stratum, under observation at \eqn{t}, and has
+a later time or the same time without an event. It is concordant
+when the row with the event has the higher \eqn{x^\top
+\hat\beta}{x' beta^}, discordant when lower, tied when equal; a pair
+counts \eqn{w_i w_j}. With the totals \code{con}, \code{dis} and \code{tie}, \eqn{N}
+their sum and \eqn{c_i, d_i, e_i} the weights of the rows that row
+\eqn{i} is concordant, discordant and tied with,
+\deqn{C = \frac{\mathrm{con} + \mathrm{tie} / 2}{N}, \qquad
+  \mathrm{se}(C) = \frac12 \Big(\sum_i U_i^2\Big)^{1/2}, \quad U_i =
+  \frac{w_i}{N} \Big\{(c_i - d_i) - \frac{\mathrm{con} -
+  \mathrm{dis}}{N} (c_i + d_i + e_i)\Big\},}{C = (con + tie / 2) / N,
+  se(C) = sqrt(sum_i U_i^2) / 2, U_i = w_i ((c_i - d_i) - ((con -
+  dis) / N) (c_i + d_i + e_i)) / N,}
+the infinitesimal jackknife of Somers' d (the \eqn{U_i} are summed
+within clusters first when \code{clus} is given), in which each row or
+cluster is one unit whatever its weight (Harrell et al. 1982 for
+\eqn{C}).
+}
+
+\section{Algorithm}{
+
+Newton-Raphson from \eqn{\beta = 0}{beta = 0} on covariates centred
+at their means (the likelihood does not depend on the centring):
+\eqn{\beta \leftarrow \beta + I(\beta)^{-1} U(\beta)}{beta <- beta +
+I(beta)^-1 U(beta)}, the step halved, up to 30 times, while the
+likelihood is not finite or falls. The iterations end when
+\eqn{|\ell_{new} - \ell_{old}| \le tol \cdot \max(|\ell_{new}|,
+1)}{|l_new - l_old| <= tol max(|l_new|, 1)} (\code{conv} 1), after \code{maxit}
+steps, or when \eqn{I} stops being positive definite (\code{conv} 0, with
+a warning). Risk-set sums come from cumulative sums over the rows
+sorted by time, so one iteration costs of the order of \eqn{(n + E)
+p^2}{(n + E) p^2} operations after a sort, \eqn{E} the number of
+tie steps (the events with Efron's ties, the event times with
+Breslow's). The concordance takes of the order of \eqn{n \log n}{n
+log n} operations by a binary indexed tree over the ranks of the
+linear predictor, and of the order of the events times the rows
+when \code{start} is given.
 
 When a covariate orders the events perfectly the likelihood has no
 maximum: a coefficient runs to plus or minus infinity while the
-likelihood converges (monotone likelihood). \code{coxreg()} then warns,
-names the terms, and sets \code{conv} to 0; the coefficient reported is
-where the iterations stopped, and its Wald test and interval mean
-nothing (the likelihood-ratio test still does).
-
-The baseline cumulative hazard of a stratum is Breslow's estimator,
-\eqn{\hat H_0(t) = \sum_{t_j \le t} \sum_{i \in D_j} w_i / \sum_{i \in
-R_j} w_i r_i}{H0(t) = sum_(t_j <= t) sum_(i in D_j) w_i / sum_(i in
-R_j) w_i r_i}, with the denominators of the likelihood above under
-Efron's ties; \code{base} gives it at the covariate values \code{at},
-\eqn{\hat H_0(t) \exp(a^\top \hat\beta)}{H0(t) exp(a' beta)}, with the
-survival \eqn{\exp(-\hat H)}{exp(-H)}. No standard error is given for
-the curve.
-
-The Schoenfeld residual of an event is its covariates less their
-mean over the risk set weighted by \eqn{w_i r_i}. The test of
-proportional hazards is the score test of adding \eqn{x \cdot
-g(t)}{x g(t)} to the model, \eqn{g(t)} one minus the Kaplan-Meier
-estimate of all rows just before \eqn{t}, centred at its mean over
-the events: per coefficient on 1 degree of freedom and for all
-together (\code{GLOBAL}), as \code{survival::cox.zph(terms = FALSE)} computes
-it. A small p-value says the coefficient changes with time; the
-residuals in \code{sch}, smoothed against time, show how.
-
-The concordance is the share of comparable pairs in which the row
-with the higher linear predictor has the event first (pairs within a
-stratum, one of them an event, the other still at risk and not an
-event at that time; equal predictors count one half), with the
-standard error of the infinitesimal jackknife, in which each row
-(or cluster) is one unit whatever its weight.
-
-A hazard ratio describes an association in these data given the
-covariates in the model; recorded events (arrests, convictions) are
-events of recording. Cause-specific hazards with competing events are
-fitted by treating the other causes as censored; see \code{\link[=cmprk]{cmprk()}}.
-
-Missing values are refused, in every argument.
+likelihood converges (monotone likelihood). This is reported, with
+the terms and \code{conv} 0, when after convergence the next Newton step
+of a coefficient still exceeds both \code{tol} and \eqn{\sqrt{tol}}{
+sqrt(tol)} times its size, or when the iterations run out with a
+coefficient beyond 10 standard deviations of its covariate. The
+coefficient reported is where the iterations stopped; its Wald test
+and interval mean nothing, the likelihood-ratio test still does.
 }
+
+\section{Assumptions}{
+
+The estimates are consistent for \eqn{\beta}{beta} when the hazards
+are proportional as modelled (the test above), the log hazard is
+linear in the columns given, and censoring and late entry are
+unrelated to the event given the covariates and stratum. When
+hazards are not proportional \eqn{\exp(\hat\beta)}{exp(beta^)} is an
+average ratio that depends on the censoring pattern. A hazard ratio
+describes an association in these data given the covariates in the
+model; recorded events (arrests, convictions) are events of
+recording. With competing events, censoring the other causes gives
+cause-specific hazards, and one minus \code{surv} is then not a
+probability of the event: see \code{\link[=cmprk]{cmprk()}}.
+}
+
+\section{Edge cases}{
+
+Missing values are refused in every argument. \code{time} 0 is allowed.
+No event, a constant column, or a column that is a linear
+combination of earlier ones (within strata) is refused, naming the
+column. One event, or separation, gives the monotone-likelihood
+warning. A stratum without events adds nothing. Text levels are
+sorted in the C locale; a factor keeps the order of its levels.
+}
+
+\section{Relation to other software}{
+
+The fit is that of \code{survival::coxph(Surv(start, time, event) ~ x + strata(), weights, ties, cluster)}: coefficients, \code{nvar}
+(\code{naive.var}), \code{var}, the log-likelihoods and the score test. \code{zph}
+is \code{survival::cox.zph(fit, transform = "km", terms = FALSE)}, \code{conc}
+is \code{survival::concordance(fit)}, \code{sch} is \code{residuals(fit, "schoenfeld")}, and \code{base} is \code{survival::basehaz(fit, centered = FALSE)}. \code{coxph} stops at a relative change of 1e-9, \code{coxreg()} at
+\code{tol} = 1e-12, so the last digits differ.
+}
+
 \examples{
 set.seed(4)
 n <- 200
@@ -175,13 +371,18 @@ prior <- rbinom(n, 1, 0.4)
 age <- round(runif(n, 18, 50))
 tt <- rexp(n, 0.01 * exp(0.7 * prior - 0.03 * (age - 30)))
 cens <- runif(n, 50, 400)
-r <- coxreg(pmin(tt, cens), tt <= cens, data.frame(prior, age))
+d <- data.frame(prior, age)
+r <- coxreg(pmin(tt, cens), tt <= cens, d)
 r
 r$zph
-# the survival curve of a 25-year-old with a prior record
-b <- coxreg(pmin(tt, cens), tt <= cens, data.frame(prior, age),
-            at = c(1, 25))$base
-head(b)
+# the risk of an event within 100 and 200 days, 25 years old, a prior
+coxreg(pmin(tt, cens), tt <= cens, d, at = c(100, 200),
+       newx = data.frame(prior = 1, age = 25))$risk
+# a published model applied as it stands: no refit
+f <- coxreg(pmin(tt, cens), tt <= cens, d,
+            coef = c(prior = 0.7, age = -0.03), at = 200)
+f$conc
+head(f$risk)
 try(coxreg(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
 }
 \references{
@@ -212,9 +413,15 @@ tests and diagnostics based on weighted residuals. \emph{Biometrika},
 Therneau, T. M. and Grambsch, P. M. (2000). \emph{Modeling Survival Data:
 Extending the Cox Model}. Springer, New York.
 \doi{10.1007/978-1-4757-3294-8}
+
+Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein,
+P., Larsson, H. and Mallett, S. (2016). Prediction of violent
+reoffending on release from prison: derivation and external
+validation of a scalable tool. \emph{The Lancet Psychiatry}, 3(6),
+535-543. \doi{10.1016/S2215-0366(16)00103-6}
 }
 \seealso{
 \code{\link[=kmrec]{kmrec()}} for Kaplan-Meier curves and the log-rank test,
 \code{\link[=spcure]{spcure()}} for a split-population model, \code{\link[=cmprk]{cmprk()}} for competing
-events.
+events, \code{\link[=rskval]{rskval()}} to validate predicted risks.
 }
