@@ -662,13 +662,13 @@ static long xcgap(const std::vector<std::string> &nm) {
   return -1;
 }
 
-SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
-  clab::who = "xcser";
-  prot p;
-  SEXP xv = p(clab::num(x, "x")), yv = p(clab::num(y, "y"));
-  SEXP xn = Rf_getAttrib(x, R_NamesSymbol), yn = Rf_getAttrib(y, R_NamesSymbol);
+// The two series of xcser() on their common periods (av, bv), differenced
+// under dif, and the common names; a refusal is returned as its message
+// in an R_alloc buffer, so that the caller fails once every std::vector
+// here is gone (the long jump of Rf_error skips their destructors).
+static const char *xcpre(SEXP xv, SEXP yv, SEXP xn, SEXP yn, bool dif, prot &p, SEXP &common, SEXP &av, SEXP &bv) {
   std::vector<double> a, b;
-  SEXP common = R_NilValue;
+  common = R_NilValue;
   if (!Rf_isNull(xn) && !Rf_isNull(yn)) {
     // the periods both series have, in the order of x
     std::vector<int> ix;
@@ -685,19 +685,23 @@ SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
     common = p(Rf_allocVector(STRSXP, static_cast<R_xlen_t>(ix.size())));
     for (std::size_t i = 0; i < ix.size(); ++i) SET_STRING_ELT(common, static_cast<R_xlen_t>(i), STRING_ELT(xn, ix[i]));
   } else {
-    if (XLENGTH(xv) != XLENGTH(yv)) fail("`x` and `y` must have one length, or names to match them by.");
+    if (XLENGTH(xv) != XLENGTH(yv)) return "`x` and `y` must have one length, or names to match them by.";
     a.assign(REAL(xv), REAL(xv) + XLENGTH(xv));
     b.assign(REAL(yv), REAL(yv) + XLENGTH(yv));
   }
-  if (csp::flag(dif, "dif")) {
+  if (dif) {
     // a change over a gap is not a change from one period to the next
     if (!Rf_isNull(common)) {
       std::vector<std::string> nm;
       for (R_xlen_t i = 0; i < XLENGTH(common); ++i) nm.push_back(CHAR(STRING_ELT(common, i)));
       const long g = xcgap(nm);
       if (g > 0) {
-        fail("`dif = TRUE` needs evenly spaced periods: the common periods go from %s to %s.",
-             nm[static_cast<std::size_t>(g - 1)].c_str(), nm[static_cast<std::size_t>(g)].c_str());
+        const std::string &u = nm[static_cast<std::size_t>(g - 1)], &v = nm[static_cast<std::size_t>(g)];
+        static const char f[] = "`dif = TRUE` needs evenly spaced periods: the common periods go from %s to %s.";
+        const std::size_t len = sizeof f + u.size() + v.size();
+        char *m = R_alloc(len, 1);
+        std::snprintf(m, len, f, u.c_str(), v.c_str());
+        return m;
       }
     }
     for (std::size_t i = a.empty() ? 0 : a.size() - 1; i > 0; --i) {
@@ -709,16 +713,35 @@ SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
       b.erase(b.begin());
     }
   }
-  const int n = static_cast<int>(a.size());
+  av = p(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(a.size())));
+  bv = p(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(b.size())));
+  std::copy(a.begin(), a.end(), REAL(av));
+  std::copy(b.begin(), b.end(), REAL(bv));
+  return nullptr;
+}
+
+SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
+  clab::who = "xcser";
+  prot p;
+  SEXP xv = p(clab::num(x, "x")), yv = p(clab::num(y, "y"));
+  SEXP xn = Rf_getAttrib(x, R_NamesSymbol), yn = Rf_getAttrib(y, R_NamesSymbol);
+  const bool df = csp::flag(dif, "dif");
+  SEXP common = R_NilValue, av = R_NilValue, bv = R_NilValue;
+  const char *err = xcpre(xv, yv, xn, yn, df, p, common, av, bv);
+  if (err != nullptr) fail("%s", err);
+  const double *a = REAL(av), *b = REAL(bv);
+  const int n = static_cast<int>(XLENGTH(av));
   if (n < 3) fail("the series have %d periods in common: at least 3 are needed.", n);
   const double z = zlev(level);
   const int lag = Rf_isNull(lagmax) ? std::max(0, std::min(n - 1, static_cast<int>(std::floor(10 * std::log10(n / 2.0)))))
                                     : clab::whole(lagmax, "lagmax", 0);
   if (lag >= n) fail("`lagmax` must be below the number of periods, %d.", n);
-  if (kutil::cnst(a.data(), n)) fail("`%s` is constant: its correlation with any series is undefined.", "x");
-  if (kutil::cnst(b.data(), n)) fail("`%s` is constant: its correlation with any series is undefined.", "y");
-  std::vector<double> r(2 * static_cast<std::size_t>(lag) + 1);
-  if (clab_xcser(a.data(), b.data(), n, lag, r.data()) != CLAB_OK) fail("a series is constant: no correlation.");
+  if (kutil::cnst(a, n)) fail("`%s` is constant: its correlation with any series is undefined.", "x");
+  if (kutil::cnst(b, n)) fail("`%s` is constant: its correlation with any series is undefined.", "y");
+  // an R vector, not a std::vector: a refusal below must leave nothing to free
+  SEXP rv = p(Rf_allocVector(REALSXP, 2 * static_cast<R_xlen_t>(lag) + 1));
+  double *r = REAL(rv);
+  if (clab_xcser(a, b, n, lag, r) != CLAB_OK) fail("a series is constant: no correlation.");
   const double r0 = r[static_cast<std::size_t>(lag)];
   const double fz = std::atanh(r0), sz = n > 3 ? 1 / std::sqrt(n - 3.0) : NA_REAL;
   const double tt = r0 * std::sqrt((n - 2) / (1 - r0 * r0));
@@ -732,7 +755,7 @@ SEXP C_clab_r_xcser(SEXP x, SEXP y, SEXP lagmax, SEXP dif, SEXP level) {
                        {"p", dvec(p, c + 3, 1)},
                        {"n", p(Rf_ScalarInteger(n))}});
   SEXP out = nlist(p, {{"cor", cor},
-                       {"ccf", frame(p, {{"lag", lg}, {"r", dvec(p, r.data(), 2 * lag + 1)}})},
+                       {"ccf", frame(p, {{"lag", lg}, {"r", dvec(p, r, 2 * lag + 1)}})},
                        {"common", common},
                        {"level", p(Rf_ScalarReal(REAL(clab::dbl(level))[0]))}});
   Rf_classgets(out, p(Rf_mkString("xcser")));
