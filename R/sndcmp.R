@@ -49,7 +49,8 @@
 #' \eqn{n_l} the least odd number from \eqn{n_p}, \eqn{n_t} the least odd
 #' number from \eqn{1.5 n_p / (1 - 1.5 / n_s)}, \eqn{n_i = 2} and \eqn{n_o
 #' = 0}, or \eqn{n_i = 1} and \eqn{n_o = 15} with `robust`, jumps of a
-#' tenth of each span, and spans raised to 3 and to the next odd number. `ns = "periodic"` makes the seasonal part the same in every
+#' tenth of each span, and spans raised to 3 and to the next odd number.
+#' `ns = "periodic"` makes the seasonal part the same in every
 #' cycle: the cycle-subseries are smoothed with a span of \eqn{10 n + 1}
 #' and degree 0 and the seasonal values of each season replaced by their
 #' mean. With `type = "mult"` the logarithm of the series is decomposed
@@ -64,10 +65,13 @@
 #' on the logarithms of the parts for `type = "mult"`; `NA` when a
 #' denominator is 0 (a constant series).
 #'
-#' Missing values: the classical method takes them as
-#' [stats::decompose()] does (the trend is missing wherever its window
-#' holds one, and the seasonal figure averages what is left; a season
-#' with nothing left is an error); STL refuses them.
+#' Missing values: the classical method keeps them: the trend is missing
+#' wherever its window holds one, and the seasonal figure averages the
+#' detrended values that are left (a season with nothing left is an
+#' error). With missing values at the ends only this is what
+#' [stats::decompose()] gives; it refuses missing values inside the
+#' series. STL refuses them (fill gaps first, for example with
+#' [kalfl()]).
 #'
 #' Errors: `y` not numbers; `per` not a whole number from 2; fewer than
 #' two periods of values (classical) or not more than two (STL); `y` not
