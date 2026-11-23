@@ -1,10 +1,11 @@
 # crimlab 0.1.0
 
-* Small counts and missing outcomes. `smlci()` gives the intervals that
-  keep their level when counts are small: for a proportion Wilson's,
-  Clopper and Pearson's exact, Agresti and Coull's, the Jeffreys and the
-  mid-p interval; for a count or a rate per exposure Garwood's exact
-  interval and Byar's approximation. `mnarsn()` asks how far outcomes
+* Small counts and missing outcomes. `smlci()` gives intervals for small
+  counts: for a proportion Wilson's, Clopper and Pearson's exact, Agresti
+  and Coull's, the Jeffreys and the mid-p interval; for a count or a rate
+  per exposure Garwood's exact interval and Byar's approximation. The
+  exact ones cover at least as often as the level says; the others come
+  near it. `mnarsn()` asks how far outcomes
   lost to follow-up would have to differ from those observed before a
   mean, or a difference between two arms, changes its conclusion: the
   delta adjustment of a pattern-mixture model over a grid of shifts,

@@ -7,10 +7,13 @@
 
 #' Small-sample intervals for a proportion, a count or a rate
 #'
-#' Confidence intervals that keep their level when the counts are small:
-#' for a proportion of `x` events in `n` trials, and for a count `x` of
-#' events, or the rate `x / expo` when an exposure (person-years, a
-#' population) is given. The usual interval, the estimate plus and minus
+#' Confidence intervals for small counts: for a proportion of `x` events
+#' in `n` trials, and for a count `x` of events, or the rate `x / expo`
+#' when an exposure (person-years, a population) is given. The exact
+#' intervals, `"cp"` and `"garwood"`, cover at least as often as the
+#' level says; the others are approximate, their coverage near the level
+#' but below it at some values of the proportion or the mean. The usual
+#' interval, the estimate plus and minus
 #' a multiple of its standard error, covers far less often than it claims
 #' when `x` is small or near `n` (Brown, Cai and DasGupta 2001); a few
 #' deaths in custody, the escapes of one year or the complaints against one
