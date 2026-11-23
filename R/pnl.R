@@ -157,10 +157,10 @@ wdlng <- function(
 #' not observed): `onset` and `lastoff`, the periods of the first and the
 #' last offence; `career = lastoff - onset`; `active`, the periods with an
 #' offence; `total`, the offences; `lambda = total / active`, offences per
-#' period with an offence; `gap`, the longest time between two successive periods
-#' with offences; `chronic`, `total` at least `chr` (5 by default: the
-#' "chronic" offenders of Wolfgang, Figlio and Sellin 1972 had five or
-#' more police contacts). `status` follows a stated rule: `"never"`
+#' period with an offence; `gap`, the longest time between two successive
+#' periods with offences; `chronic`, `total` at least `chr` (5 by
+#' default: the "chronic" offenders of Wolfgang, Figlio and Sellin 1972
+#' had five or more police contacts). `status` follows a stated rule: `"never"`
 #' without an offence; `"desisted"` when the last `k` periods observed
 #' (3 by default) hold no offence; `"active"` otherwise. In symbols, with
 #' \eqn{y_{it}}{y_it} the offences of person \eqn{i} in observed period
