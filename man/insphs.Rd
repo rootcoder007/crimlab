@@ -91,8 +91,9 @@ the inspection cost \code{cost} and \eqn{\gamma} the inspection incentive
 \deqn{\pi_O = -\beta N_C, \quad \pi_I = \gamma N_C - 4 \alpha, \quad
   \pi_C = \beta N_O + (\beta - 1) N_I:}
 an ordinary person loses \eqn{\beta} to each criminal met, a criminal
-gains \eqn{\beta} from each ordinary person and pays the fine (1) to
-each inspector, and an inspector pays the cost at each encounter and
+gains \eqn{\beta} from each ordinary person and \eqn{\beta - 1} (the
+temptation less the fine, 1) from each inspector, and an inspector
+pays the cost at each encounter and
 is rewarded for each criminal met. The paper's equation 3 prints
 \eqn{\pi_I = \gamma N_C - \alpha}, the cost charged once; its text
 charges it at every encounter (\eqn{r - c} with a criminal, \eqn{-c}
