@@ -1243,6 +1243,61 @@ test_that("every exported function answers one valid call in its shape", {
         )
       )),
       c("year", "rate", "se", "lo", "hi", "cv", "nvic", "n", "df", "flag")
+    ),
+    list(
+      quote(ncvpc(
+        data.frame(
+          IDPER = c("p1", "p4", "p6", "p9", "p12", "p14"),
+          IDHH = c("h1", "h4", "h6", "h9", "h12", "h14"),
+          YEARQ = rep(c(2021.1, 2022.1), each = 3),
+          WGTVICCY = c(1800, 2400, 2000, 1900, 2500, 2100),
+          V4016 = c(1, 14, 1, 998, 1, 1), V4017 = c(1, 2, 1, 2, 1, 1),
+          V4018 = NA, V4019 = c(NA, 2, NA, 2, NA, NA),
+          V4529 = c(17, 11, 56, 20, 1, 40), V4022 = c(3, 3, 3, 3, 1, 3),
+          V4399 = c(1, 2, 1, 1, 2, 1)
+        ),
+        data.frame(
+          IDPER = paste0("p", 1:16), IDHH = paste0("h", 1:16),
+          YEARQ = rep(c(2021.1, 2022.1), each = 8),
+          WGTPERCY = c(900, 1100, 1000, 1200, 800, 1000, 1300, 700),
+          WGTHHCY = 2000 + 1:16, V2117 = rep(rep(1:2, each = 4), 2),
+          V2118 = rep(c(1, 1, 2, 2), 4), V3018 = rep(1:2, 8)
+        ),
+        "V4399"
+      )),
+      c("year", "pc", "se", "lo", "hi", "cv", "rse", "nvic", "df", "flag")
+    ),
+    list(
+      quote(ncvdf(
+        data.frame(
+          IDPER = c("p1", "p4", "p6", "p9", "p12", "p14"),
+          IDHH = c("h1", "h4", "h6", "h9", "h12", "h14"),
+          YEARQ = rep(c(2021.1, 2022.1), each = 3),
+          WGTVICCY = c(1800, 2400, 2000, 1900, 2500, 2100),
+          V4016 = c(1, 14, 1, 998, 1, 1), V4017 = c(1, 2, 1, 2, 1, 1),
+          V4018 = NA, V4019 = c(NA, 2, NA, 2, NA, NA),
+          V4529 = c(17, 11, 56, 20, 1, 40), V4022 = c(3, 3, 3, 3, 1, 3),
+          V4399 = c(1, 2, 1, 1, 2, 1)
+        ),
+        data.frame(
+          IDPER = paste0("p", 1:16), IDHH = paste0("h", 1:16),
+          YEARQ = rep(c(2021.1, 2022.1), each = 8),
+          WGTPERCY = c(900, 1100, 1000, 1200, 800, 1000, 1300, 700),
+          WGTHHCY = 2000 + 1:16, V2117 = rep(rep(1:2, each = 4), 2),
+          V2118 = rep(c(1, 1, 2, 2), 4), V3018 = rep(1:2, 8)
+        ),
+        2021, 2022, ygrp = c(2016, 2026)
+      )),
+      c("a", "b", "ea", "sea", "eb", "seb", "diff", "se", "z", "p")
+    ),
+    list(
+      quote(ncvgvf(1e6, a = -1e-4, b = 3000, c = 5)),
+      c("est", "a", "b", "c", "se", "lo", "hi", "cv")
+    ),
+    list(
+      quote(ncvplt(data.frame(year = 2020:2021, rate = 1:2, lo = 0:1,
+                              hi = 2:3))),
+      c("x", "series", "y", "lo", "hi", "flag")
     )
   )
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")
