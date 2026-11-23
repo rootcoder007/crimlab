@@ -29,8 +29,8 @@ ranks).}
 \item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
 higher) or \code{"less"}.}
 
-\item{level}{The level of the interval: one number strictly between 0
-and 1.}
+\item{level}{The level of the interval for a constant effect: one
+number strictly between 0 and 1.}
 
 \item{nperm}{The most assignments enumerated, and the number drawn when
 there are more: a whole number from 1 to 1000000.}

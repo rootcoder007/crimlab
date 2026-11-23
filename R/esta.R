@@ -374,7 +374,7 @@ mnarsn <- function(
 #' 1 or missing; `w` below 1; `trim` not one number in (0, 0.5); `tgt` not
 #' `"ate"` or `"att"`; `level` outside (0, 1).
 #'
-#' @param y The outcome: finite numbers, one per unit.
+#' @inheritParams cbatt
 #' @param d The treatment: 0 or 1 (or `FALSE`, `TRUE`), one per unit,
 #'   two units in each arm at least.
 #' @param ps The propensity score of each unit, from 0 to 1; or `NULL`

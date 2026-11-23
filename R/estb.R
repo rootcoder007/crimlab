@@ -58,8 +58,7 @@
 #' @param nmin The fewest units drawn in a stratum (all of them when it
 #'   has fewer): one whole number from 1; 2, the default, is the least
 #'   that gives a stratum a variance.
-#' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
-#'   or a whole number from 0 to 2147483647.
+#' @inheritParams rndalc
 #' @return A list: `alloc`, a data frame with a row per stratum
 #'   (`stratum`, `N`, `x` the real allocation, `n`, `f` the sampling
 #'   fraction and `w` the design weight); `draw`, a data frame with a row
@@ -488,7 +487,7 @@ kalfl <- function(
 #' @param lambda `NULL` (chosen by GCV), or the smoothing parameter of
 #'   `"ps"`: one number from 0.
 #' @param newx `NULL`, or values of `x` at which to predict.
-#' @param level The confidence level of the intervals.
+#' @inheritParams ppmlfe
 #' @return A list: `fit`, a data frame with a row per point (`x`, `y`,
 #'   `fit`, `se`, `lo`, `hi`); `pred`, the same for `newx` without `y`
 #'   (`NULL` without `newx`); `coef`, the coefficients of the basis;
@@ -657,15 +656,14 @@ splfit <- function(
 #' from 0 to 1000000; `seed` not a whole number from 0 to 2147483647;
 #' `level` outside (0, 1).
 #'
-#' @param judge The judge of each case: labels.
-#' @param d The decision of each case: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned at random (court by month, say): labels.
 #' @param grp `NULL`, or the group of each defendant: labels, two groups.
 #' @param nperm The permutations of the test: one whole number from 0 (no
 #'   permutation test).
-#' @param level The confidence level of the intervals.
-#' @inheritParams strsmp
+#' @inheritParams rndalc
+#' @inheritParams ppmlfe
+#' @inheritParams jmono
 #' @return A list: `judges`, a data frame with a row per judge in sorted
 #'   order (`judge`, `n`, `d` its decisions, `rate`, `lo`, `hi`, `exp`
 #'   the expected rate, `eff`, `se` the root of \eqn{v_j}, `b` the

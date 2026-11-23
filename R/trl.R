@@ -70,16 +70,15 @@
 #' to 1000000, or `nperm` times the units above 10000000; `seed` not a
 #' whole number from 0 to 2147483647.
 #'
-#' @param y The outcome: finite numbers, one per unit.
+#' @inheritParams cbatt
 #' @param tr The treatment of each unit: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param block `NULL` (a completely randomised experiment) or the block
 #'   (or pair) of each unit: labels.
 #' @param stat `"diff"` (the difference in means) or `"rank"` (in aligned
 #'   ranks).
-#' @param alt The alternative: `"two.sided"`, `"greater"` (the treated
-#'   higher) or `"less"`.
-#' @param level The level of the interval: one number strictly between 0
-#'   and 1.
+#' @inheritParams pwrsim
+#' @param level The level of the interval for a constant effect: one
+#'   number strictly between 0 and 1.
 #' @param nperm The most assignments enumerated, and the number drawn when
 #'   there are more: a whole number from 1 to 1000000.
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
@@ -495,8 +494,7 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #' @param x The counts: a 2 x 3 matrix (or table), rows the arms
 #'   (treatment, control), columns the guesses (treatment, control, don't
 #'   know).
-#' @param level The level of the intervals: one number strictly between 0
-#'   and 1.
+#' @inheritParams plntfx
 #' @return A data frame with three rows, `index` (`"james"`, `"bang"`,
 #'   `"bang"`) and `arm` (`"all"`, `"treatment"`, `"control"`): `est`,
 #'   `se`, `lo`, `hi` and `n`, the participants it is computed on. `NA`
@@ -601,8 +599,7 @@ blndix <- function(x, level = 0.95) {
 #' @param x `NULL` or the baseline covariates: a numeric vector, matrix or
 #'   data frame of numeric columns, one row per participant.
 #' @param fam `"gaussian"` or `"binomial"` (a 0/1 outcome).
-#' @param level The level of the intervals: one number strictly between 0
-#'   and 1.
+#' @inheritParams plntfx
 #' @return A list: `tab`, a data frame with rows `lin`, `unadj` (and
 #'   `gcomp` for `"binomial"`): `method`, `est`, `se`, `lo`, `hi` and `p`;
 #'   `n1`; `n0`; `fam`; and `level`.
