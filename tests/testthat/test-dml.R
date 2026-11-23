@@ -177,3 +177,92 @@ test_that("dmlx() refuses more inner folds than rows", {
                sprintf("dmlx: `nfin` must be at most the %d rows of `x`.",
                        nrow(x)), fixed = TRUE)
 })
+
+# fold = NULL and x = NULL with the nuisances given; the arm means
+armdat <- function(n = 300) {
+  set.seed(11)
+  w <- rnorm(n)
+  d <- rbinom(n, 1, plogis(0.5 * w))
+  y <- 1 + d + w + rnorm(n)
+  list(y = y, d = d, pr = cbind(g0 = 0.9 * w + 1.1, g1 = 2 + 1.1 * w,
+                                m = plogis(0.4 * w)))
+}
+
+test_that("dmlx() takes the nuisances without folds or covariates", {
+  a <- armdat()
+  m <- pmin(pmax(a$pr[, 3], 0.025), 0.975)
+  p1 <- a$pr[, 2] + a$d * (a$y - a$pr[, 2]) / m
+  p0 <- a$pr[, 1] + (1 - a$d) * (a$y - a$pr[, 1]) / (1 - m)
+  n <- length(a$y)
+  r <- dmlx(a$y, a$d, model = "aipw", pred = a$pr, arm = TRUE)
+  expect_equal(r$coef, mean(p1 - p0), tolerance = 1e-12)
+  expect_equal(r$se, sd(p1 - p0) / sqrt(n), tolerance = 1e-12)
+  expect_equal(r$arm$term, c("mu1", "mu0"))
+  expect_equal(r$arm$est, c(mean(p1), mean(p0)), tolerance = 1e-12)
+  expect_equal(r$arm$se, c(sd(p1), sd(p0)) / sqrt(n), tolerance = 1e-12)
+  # x given or not: the same numbers, x is not read
+  xm <- matrix(rnorm(2 * n), n)
+  b <- dmlx(a$y, a$d, xm, "aipw", pred = a$pr, arm = TRUE)
+  expect_identical(b, r)
+  # the default result has no arm means
+  expect_named(dmlx(a$y, a$d, model = "aipw", pred = a$pr),
+               c("coef", "se", "reps", "psia", "psib", "pred"))
+})
+
+test_that("dmlx() arm means of the IRM scores follow DoubleML's rule", {
+  a <- armdat()
+  n <- length(a$y)
+  m <- pmin(pmax(a$pr[, 3], 1e-12), 1 - 1e-12)
+  r <- dmlx(a$y, a$d, model = "irm", pred = a$pr, arm = TRUE)
+  p1 <- a$pr[, 2] + a$d * (a$y - a$pr[, 2]) / m
+  p0 <- a$pr[, 1] + (1 - a$d) * (a$y - a$pr[, 1]) / (1 - m)
+  expect_equal(r$arm$est, c(mean(p1), mean(p0)), tolerance = 1e-12)
+  expect_equal(r$arm$se, sqrt(c(mean((p1 - mean(p1))^2),
+                                mean((p0 - mean(p0))^2)) / n),
+               tolerance = 1e-12)
+  # on the treated with one fold: the overall treated share
+  t <- dmlx(a$y, a$d, model = "irm", score = "atte", pred = a$pr,
+            arm = TRUE)
+  r0 <- a$y - a$pr[, 1]
+  b0 <- a$d * a$pr[, 1] + m * (1 - a$d) * r0 / (1 - m)
+  expect_equal(t$coef, sum(a$d * r0 - m * (1 - a$d) * r0 / (1 - m)) /
+                 sum(a$d), tolerance = 1e-12)
+  expect_equal(t$arm$est, c(mean(a$y[a$d == 1]), sum(b0) / sum(a$d)),
+               tolerance = 1e-12)
+  expect_equal(t$arm$est[[1]] - t$arm$est[[2]], t$coef, tolerance = 1e-12)
+  # TMLE: the plug-in means, their difference the estimate
+  s <- dmlx(a$y, a$d, model = "tmle", pred = a$pr, arm = TRUE)
+  expect_equal(s$arm$est[[1]] - s$arm$est[[2]], s$coef, tolerance = 1e-12)
+  expect_true(all(s$arm$se > 0))
+})
+
+test_that("dmlx() arm means equal aipwx() on the same nuisances", {
+  skip_if_not(exists("aipwx", envir = asNamespace("crimlab")),
+              "aipwx() is not in this build")
+  a <- armdat()
+  r <- dmlx(a$y, a$d, model = "aipw", pred = a$pr, arm = TRUE)
+  b <- aipwx(a$y, a$d, ps = a$pr[, 3], m1 = a$pr[, 2], m0 = a$pr[, 1])$tab
+  expect_equal(b$est, c(r$arm$est, r$coef), tolerance = 1e-12)
+  expect_equal(b$se, c(r$arm$se, r$se), tolerance = 1e-12)
+})
+
+test_that("dmlx() refuses arm means and missing folds where they are not", {
+  a <- armdat()
+  pr <- a$pr
+  expect_error(dmlx(a$y, a$d, model = "plr", pred = pr[, 1:2], arm = TRUE),
+               "dmlx: `arm` is for models \"irm\", \"aipw\" and \"tmle\".",
+               fixed = TRUE)
+  f <- rep(1:3, 100)
+  expect_error(dmlx(a$y, a$d, model = "aipw", fold = cbind(f, rev(f)),
+                    pred = array(pr, c(300, 3, 2)), arm = TRUE),
+               "dmlx: `arm` needs one column of `fold`.", fixed = TRUE)
+  expect_error(dmlx(a$y, a$d, model = "aipw", pred = pr, arm = NA), "`arm`")
+  expect_error(dmlx(a$y, a$d, matrix(1, 300, 1), "aipw"),
+               "dmlx: `fold` must be a vector, got NULL.", fixed = TRUE)
+  expect_error(dmlx(a$y, a$d, model = "aipw", fold = f),
+               "dmlx: `x` must be a numeric matrix", fixed = TRUE)
+  expect_error(dmlx(1:3, c(0, 1, 0), model = "aipw", pred = pr[1:3, ]),
+               "dmlx: `y` must have at least four values.", fixed = TRUE)
+  expect_error(dmlx(a$y, a$d, model = "irm", pred = cbind(0, 0, a$d),
+                    arm = TRUE, trim = 0), "dmlx: no ")
+})

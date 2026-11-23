@@ -501,7 +501,12 @@ void t_bad(tk &t) {
   tk_ieq(t, "dml.e.sc", call(0, 2, N, P, 5, 1, nullptr, 0, 0), CLAB_EARG);
   tk_ieq(t, "dml.e.sc2", call(0, -1, N, P, 5, 1, nullptr, 0, 0), CLAB_EARG);
   tk_ieq(t, "dml.e.n", call(0, 0, 1, P, 5, 1, nullptr, 0, 0), CLAB_EARG);
-  tk_ieq(t, "dml.e.p", call(0, 0, N, 0, 5, 1, nullptr, 0, 0), CLAB_EARG);
+  // no columns: refused when the learners run, allowed with the nuisances given
+  tk_ieq(t, "dml.e.p",
+         clab_dmlx(0, 0, X, N, 0, Y, D, Z, S, F, 5, 1, nullptr, 0, 0, &l, &l, 0.0, 1, PR, EST,
+                   PSI, W, IW),
+         CLAB_EARG);
+  tk_true(t, "dml.p0", call(0, 0, N, 0, 5, 1, nullptr, 0, 0) != CLAB_EARG);
   tk_ieq(t, "dml.e.nf", call(0, 0, N, P, 1, 1, nullptr, 0, 0), CLAB_EARG);
   tk_ieq(t, "dml.e.nf2", call(0, 0, N, P, N + 1, 1, nullptr, 0, 0), CLAB_EARG);
   tk_ieq(t, "dml.e.rep", call(0, 0, N, P, 5, 0, nullptr, 0, 0), CLAB_EARG);
@@ -674,11 +679,43 @@ static void t_ulc(tk &t) {
   tk_ieq(t, "ulc.clip", clab_ulcate(x, 4, 1, y, d, f, 2, &l, &l, &l, 0.5, 0, pr, u, tau, w, iw), CLAB_EDOM);
 }
 
+// The arm means of clab_dmlarm(): their difference is clab_dmlx()'s
+// estimate from the same nuisances; one fold and no x with fit 0.
+void t_arm(tk &t) {
+  const int n = 8;
+  static const double y[n] = {1, 3, 2, 5, 4, 0, 6, 2}, d[n] = {0, 1, 0, 1, 1, 0, 1, 0};
+  double pr[3 * n], est[4], psi[2 * n], w[64], a[4];
+  int f[n] = {0}, iw[8];
+  for (int i = 0; i < n; ++i) {
+    pr[i] = 1.0 + 0.25 * i;
+    pr[n + i] = 3.0 - 0.125 * i;
+    pr[2 * n + i] = 0.3 + 0.05 * i;
+  }
+  const clab_lrn l = {0, 1.0, 20, 3, 7, 0, 0, 0, 1e-7, 1, 0, nullptr, 0, 0, 0};
+  for (int md : {2, 4, 5}) {
+    for (int sc = 0; sc < (md == 2 ? 2 : 1); ++sc) {
+      tk_ieq(t, "arm.dml", clab_dmlx(md, sc, nullptr, n, 0, y, d, nullptr, nullptr, f, 1, 1,
+                                     nullptr, 0, 0, &l, &l, 0.01, 0, pr, est, psi, w, iw),
+             CLAB_OK);
+      tk_ieq(t, "arm.rc", clab_dmlarm(md, sc, y, d, pr, n, f, 1, 0.01, a, w), CLAB_OK);
+      tk_near(t, "arm.diff", a[0] - a[2], est[0], 1e-12);
+    }
+  }
+  // on the treated with one fold, the treated mean of y: 18 / 4
+  clab_dmlarm(2, 1, y, d, pr, n, f, 1, 0.01, a, w);
+  tk_near(t, "arm.att1", a[0], 4.5, 1e-15);
+  tk_ieq(t, "arm.e.model", clab_dmlarm(0, 0, y, d, pr, n, f, 1, 0.01, a, w), CLAB_EARG);
+  tk_ieq(t, "arm.e.sc", clab_dmlarm(4, 1, y, d, pr, n, f, 1, 0.01, a, w), CLAB_EARG);
+  tk_ieq(t, "arm.e.nf", clab_dmlarm(2, 0, y, d, pr, n, f, 0, 0.01, a, w), CLAB_EARG);
+  tk_ieq(t, "arm.e.trim", clab_dmlarm(2, 0, y, d, pr, n, f, 1, 0.5, a, w), CLAB_EDOM);
+}
+
 void t_dml(tk &t, int) {
   t_forms(t);
   t_two(t);
   t_sim(t);
   t_bad(t);
+  t_arm(t);
   t_stk(t);
   t_ulc(t);
 }

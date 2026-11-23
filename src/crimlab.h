@@ -1724,13 +1724,32 @@ int64_t clab_dmlxsz(int model, int n, int p, int nf, int nrep,
  * standard error (DoubleML's aggregation), then each repetition's
  * estimates and standard errors; psi (2 n nrep): the score elements psi_a
  * then psi_b of each repetition. work, iwork: clab_dmlxsz(). CLAB_EDOM
- * when a learner fails, a training set is empty or a score has no root. */
+ * when a learner fails, a training set is empty or a score has no root.
+ * With fit 0, x is not read (p may be 0, x NULL) and nf may be 1. */
 int clab_dmlx(int model, int sc, const double *x, int n, int p,
              const double *y, const double *d, const double *z,
              const double *s, const int *fold, int nf, int nrep,
              const int *clu, int nc, int nc2, const clab_lrn *ly,
              const clab_lrn *ld, double trim, int fit, double *pred,
              double *est, double *psi, double *work, int *iwork);
+
+/* The arm means of the interactive models' scores, from one repetition's
+ * nuisances pred (g0, g1, m, as clab_dmlx()): model 2 (sc 0, the average
+ * effect; sc 1, the effect on the treated, the treated share of each fold
+ * as clab_dmlx()), 4 (AIPW) or 5 (TMLE). fold, nf, trim as clab_dmlx().
+ * Out (4): the mean under treatment and its standard error, the mean under
+ * control and its standard error; their difference is clab_dmlx()'s
+ * estimate. Average effect: psi_1 = g1 + d (y - g1) / m and psi_0 = g0 +
+ * (1 - d) (y - g0) / (1 - m); on the treated, with q the share, psi_a =
+ * -d / q, psi_1 = d y / q and psi_0 = d g0 / q + m (1 - d) (y - g0) /
+ * (q (1 - m)); each mean the root of mean(psi_a mu + psi), its variance
+ * that of clab_dmlx() (AIPW: the n - 1 divisor). TMLE: the plug-in means
+ * of the fluctuated predictions, each with the standard deviation of its
+ * arm's influence function over sqrt(n). work: 2 nf doubles. CLAB_EDOM
+ * when a mean is not finite. */
+int clab_dmlarm(int model, int sc, const double *y, const double *d,
+                const double *pred, int n, const int *fold, int nf,
+                double trim, double *out, double *work);
 
 /* K-fold assignment: the n rows shuffled by seed (Fisher-Yates, the
  * xorshift64* stream of the other kernels) and dealt round robin, so that
