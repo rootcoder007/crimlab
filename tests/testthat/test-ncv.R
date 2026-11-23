@@ -379,7 +379,7 @@ test_that("ncvpc() gives the guide's percentage, by hand", {
   ps <- s$pop$V2118
   p <- ncvpc(s$inc, s$pop, "V4399", 1)
   expect_named(p, c("year", "pc", "se", "lo", "hi", "cv", "rse", "nvic",
-                    "df", "flag"))
+                    "df", "flag", "zero"))
   pp <- sum(a) / sum(y)
   z <- (a - pp * y) / sum(y)
   se <- 100 * sqrt(tslv(z, st, ps))
@@ -408,7 +408,11 @@ test_that("ncvpc() gives points at 0 and 100 and NaN without cases", {
   z <- ncvpc(s$inc, s$pop, "V4399", 9)
   expect_identical(c(z$pc, z$se, z$lo, z$hi), c(0, 0, 0, 0))
   expect_identical(z$rse, NaN)
+  # 0 of 9 victimisations (a series of 7 and two more): flagged by the
+  # count, and marked as rounding to zero
+  expect_identical(z$nvic, 9)
   expect_true(z$flag)
+  expect_true(z$zero)
   h <- ncvpc(s$inc, s$pop, "V4399", 1:2)
   expect_identical(c(h$pc, h$lo, h$hi), c(100, 100, 100))
   expect_true(h$flag)
@@ -1307,4 +1311,30 @@ test_that("ncvpc(val = NULL) gives every code of the column", {
                "column V4399 of `inc` holds no code in the victimisations")
   expect_error(ncvpc(d$inc, d$per, "V4399", val = "some"),
                "`val` must be numeric")
+})
+
+test_that("a percentage of 0 is marked, not flagged for its RSE", {
+  # table F-2 of the guide: of 19 victimisations none is "do not know"
+  # (code 3): 0 percent, not flagged (19 > 10), rounds to zero
+  p <- pvp(sprintf("p%02d", 1:24), 1, 1000, rep(1:2, each = 12),
+           rep(rep(1:2, each = 6), 2))
+  i <- cbind(pvi(sprintf("p%02d", 1:19), 1, 2000, 40),
+             V4399 = rep(c(1, 2), c(17, 2)))
+  p$WGTHHCY <- 1000
+  a <- ncvpc(i, p, "V4399", 3, type = "mvt")
+  expect_identical(a$pc, 0)
+  expect_identical(a$nvic, 19)
+  expect_false(a$flag)
+  expect_true(a$zero)
+  b <- ncvpc(i, p, "V4399", 1, type = "mvt")
+  expect_equal(b$pc, 100 * 17 / 19, tolerance = 1e-15)
+  expect_false(b$zero)
+  expect_identical(b$flag, b$rse > 30)
+  # 100 percent has no RSE either and stays flagged
+  h <- ncvpc(i, p, "V4399", 1:2, type = "mvt")
+  expect_identical(c(h$pc, h$flag, h$zero), c(100, 1, 0))
+  # ncvst() keeps the criteria of the state-level guide
+  expect_false("zero" %in% names(ncvst(i, transform(p, a = "x"), "a",
+                                       type = "mvt", est = "pc",
+                                       chr = "V4399")$est))
 })

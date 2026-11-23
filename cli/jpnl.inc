@@ -1240,7 +1240,7 @@ inline double ncvcv(double e, double s) { return e == 0 ? NA : 100 * s / std::fa
 struct Nrows {
   std::vector<double> yr, est, se, lo, hi, cv, rse, vt, sv, nv, n, pn, df, val;
   std::vector<std::string> pl, g;
-  std::vector<int> fl;
+  std::vector<int> fl, zr;
   void head(const Nunit &u, const std::string &dom) {
     yr.push_back(u.year);
     pl.push_back(u.lab);
@@ -1648,7 +1648,11 @@ inline bool ncvpc1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
     r.rse.push_back(rs);
     r.nv.push_back(static_cast<double>(nv));
     r.df.push_back(df);
-    r.fl.push_back(std::isnan(rs) || rs > o.cvmax || static_cast<double>(nv) <= 10);
+    // a percentage of 0 is marked as rounding to zero, not flagged by a
+    // relative standard error it does not have
+    const bool zero = p == 0;
+    r.fl.push_back((!zero && (std::isnan(rs) || rs > o.cvmax)) || static_cast<double>(nv) <= 10);
+    r.zr.push_back(zero);
   }
   return true;
 }
@@ -1707,6 +1711,7 @@ inline bool ncvpt(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, cons
     r.pn.push_back(static_cast<double>(pn));
     r.df.push_back(NA);
     r.fl.push_back(nvic <= 10 ? 1 : -1);
+    r.zr.push_back(r.est.back() == 0);
   }
   return true;
 }
@@ -1787,6 +1792,7 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
   }
   f.num("df", r.df);
   f.lgl("flag", r.fl.data(), r.fl.size());
+  if (o.kind == 4) f.lgl("zero", r.zr.data(), r.zr.size());
   out = f.o;
   return true;
 }
