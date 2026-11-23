@@ -26,9 +26,12 @@ Where an identity or a bound has a machine-checked proof in Lean,
 ![crimlab in one minute: a veil-of-darkness table, a reported odds ratio checked against every labelling of its table, a clearance paradox, a categorical audit, a cross-table with an interval for its association, placement volatility, a posterior from a likelihood ratio, hot spots, spatial autocorrelation, the command-line program, and the theorems behind a function](man/figures/demo.svg)
 
 Use it to test a stop record for disparity, weigh DNA and score-based
-evidence, evaluate a policy, audit a risk score, and describe sentences,
-custody and crime places. `vignette("crimlab")` walks through one example
-from each family.
+evidence, evaluate a policy or a trial, audit a risk score, estimate
+victimisation from the NCVS, and describe sentences, careers, custody and
+crime places. `vignette("crimlab")` walks through a few of the families
+(disparities, forensics, policing, corrections, networks, places, risk
+tools, presets, Indigenous health, plots and proofs); the other guides,
+on the website, take each family in turn.
 
 ## Input data
 
