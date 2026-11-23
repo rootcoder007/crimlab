@@ -9,7 +9,12 @@ insphs(
   cost = seq(0.05, 1.2, length.out = 20),
   steps = 600,
   rate = 0.05,
-  x0 = c(0.34, 0.33, 0.33)
+  x0 = c(0.34, 0.33, 0.33),
+  model = c("mixed", "perc"),
+  rew = 0.5,
+  noise = 0.5,
+  size = 200,
+  seed = NULL
 )
 }
 \arguments{
@@ -23,11 +28,30 @@ finite numbers.}
 
 \item{x0}{The starting shares of C, P and O: three numbers from 0 with a
 positive sum.}
+
+\item{model}{\code{"mixed"} (the replicator steps) or \code{"perc"} (the lattice
+of Perc, Donnay and Helbing 2013).}
+
+\item{rew}{For \code{"perc"}: the inspection incentive, the reward for a
+criminal met relative to the fine: one number from 0.}
+
+\item{noise}{For \code{"perc"}: the noise \eqn{K} of the Fermi rule: one
+positive number.}
+
+\item{size}{For \code{"perc"}: the side of the lattice: one whole number
+from 2 (the lattices and the shares over time of the grid at most
+1e8 values each).}
+
+\item{seed}{For \code{"perc"}: \code{NULL} (drawn from R's generator, so
+\code{\link[=set.seed]{set.seed()}} fixes it) or a whole number from 0 to 2147483647.}
 }
 \value{
 A list: \code{crime}, \code{coop} and \code{insp}, the final shares of P, C and
 O (matrices, one row per temptation and one column per cost); \code{temp}
-and \code{cost}.
+and \code{cost}. For \code{"perc"} also \code{traj}, the shares after each step from
+the start (an array: step, \code{crime}/\code{coop}/\code{insp}, cell in the order of
+the matrices), \code{lattice}, the final lattices (an integer array: row,
+column, cell; 1 ordinary, 2 criminal, 3 inspector), and \code{seed}.
 }
 \description{
 A well-mixed version of the inspection game of criminals, inspectors
@@ -51,10 +75,56 @@ normalised) run from \code{x0} at each point of a grid of temptations and
 costs; the final shares map the phases of the game, the criminals'
 share standing for the crime rate.
 }
+\details{
+\code{model = "perc"} plays instead the spatial game of Perc, Donnay and
+Helbing (2013) on a \code{size} by \code{size} square lattice with periodic
+boundaries, each player meeting its four nearest neighbours. With
+\eqn{N_O}, \eqn{N_C}, \eqn{N_I} the ordinary people, criminals and
+inspectors among them, \eqn{\beta} the temptation \code{temp}, \eqn{\alpha}
+the inspection cost \code{cost} and \eqn{\gamma} the inspection incentive
+\code{rew} (all relative to the fine), the payoffs are
+\deqn{\pi_O = -\beta N_C, \quad \pi_I = \gamma N_C - 4 \alpha, \quad
+  \pi_C = \beta N_O + (\beta - 1) N_I:}
+an ordinary person loses \eqn{\beta} to each criminal met, a criminal
+gains \eqn{\beta} from each ordinary person and pays the fine (1) to
+each inspector, and an inspector pays the cost at each encounter and
+is rewarded for each criminal met. The paper's equation 3 prints
+\eqn{\gamma N_C - \alpha}; its text charges the cost at every
+encounter, and only that reproduces its Fig. 3, so the cost is charged
+four times here. Each site starts as ordinary, criminal or inspector
+with the probabilities \code{x0} (C, P, O). A step is \code{size^2} updates in
+random sequence: a random player \eqn{x} and a random neighbour
+\eqn{y}; when their strategies differ, \eqn{y} takes \eqn{x}'s with
+the Fermi probability
+\deqn{q = 1 / (1 + \exp((\pi_y - \pi_x) / K)),}
+\eqn{K} the \code{noise} (the paper's 0.5). Every uniform draw is the next
+of \code{\link[=cunif]{cunif()}} at \code{seed}, one stream for the whole grid, so a run is the
+same in every language. The result adds the shares after each step
+and the final lattices.
+
+Use \code{"mixed"} for the phases of the well-mixed game (fast, a grid of
+many cells), and \code{"perc"} for the paper's spatial game, whose cycles
+of dominance and abrupt transitions exist only on the lattice. The
+lattice is slow: \code{size^2} times \code{steps} updates per cell, and the
+paper relaxes lattices of 200 to 1600 for up to 10^6 steps. Checked
+against its Fig. 3 (temptation 0.4, incentive 1, size 100, 2000 steps,
+the last 500 averaged): at cost 0.70 all three strategies coexist
+(ordinary about 0.1); at 0.85 ordinary people are extinct and
+criminals hold about 0.57 (the figure about 0.6); at 0.95 only
+criminals are left (the figure's transition at 0.925). With temptation
+0.2 and incentive 0.5 cost 0.585 leaves only inspectors and 0.63 only
+criminals, as in the figure; its first-order transition at 0.5625
+falls lower on a lattice of 100 (0.55 already ends with inspectors).
+}
 \examples{
 ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
              steps = 200)
 round(ph$crime, 2)
+# the spatial game: one cell, a small lattice
+sp <- insphs(0.4, 0.85, steps = 100, model = "perc", rew = 1,
+             size = 40, seed = 1)
+tail(sp$traj[, , 1], 3)
+try(insphs(0.4, 0.85, model = "perc", noise = 0))
 }
 \references{
 Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
