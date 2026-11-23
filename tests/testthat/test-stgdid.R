@@ -184,3 +184,24 @@ test_that("stgdid() refuses what it cannot estimate", {
   s <- stgdid(y, u, t, f2, reps = 0)
   expect_identical(s$att$ncoh[1], 5)
 })
+
+test_that("the bootstrap leaves out the units the estimate leaves out", {
+  # two towns treated from the first period: not used by the estimate, so
+  # their outcomes must move neither the estimate nor its standard error
+  d <- expand.grid(year = 2015:2024, town = LETTERS[1:14])
+  i <- match(d$town, LETTERS)
+  d$first <- c(2019, 2019, 2019, 2019, 2021, 2021, 2021, 2021,
+               NA, NA, NA, NA, 2015, 2015)[i]
+  on <- !is.na(d$first) & d$year >= d$first
+  d$rate <- 30 + i + 0.5 * (d$year - 2015) - 4 * on + sin(seq_len(nrow(d)))
+  d2 <- d
+  k <- d2$first %in% 2015
+  d2$rate[k] <- d2$rate[k] + 50 * (d2$year[k] - 2015)^2
+  for (m in c("csa", "wool")) {
+    a <- stgdid(d$rate, d$town, d$year, d$first, mthd = m, reps = 99,
+                seed = 1)$overall
+    b <- stgdid(d2$rate, d2$town, d2$year, d2$first, mthd = m, reps = 99,
+                seed = 1)$overall
+    expect_identical(b, a, info = m)
+  }
+})

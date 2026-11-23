@@ -747,6 +747,10 @@ ok("stgdid", y = dd$rate, unit = dd$town, time = dd$year, first = dd$first, reps
 ok("stgdid", y = dd$rate, unit = dd$town, time = dd$year, trt = dd$bylaw, mthd = "dcdh", reps = 0)
 ok("stgdid", y = dd$rate, unit = dd$town, time = dd$year, first = dd$first, mthd = "wool", ctrl = "never", reps = 0)
 bad("stgdid", y = dd$rate, unit = dd$town, time = dd$year)
+dd2 <- dd
+dd2$first[dd2$town %in% c("G", "H")] <- 2015
+dd2$rate[dd2$town %in% c("G", "H")] <- dd2$rate[dd2$town %in% c("G", "H")] * 40
+ok("stgdid", y = dd2$rate, unit = dd2$town, time = dd2$year, first = dd2$first, mthd = "wool", reps = 19, seed = 1)
 sc <- expand.grid(year = 2010:2017, town = LETTERS[1:6])
 si2 <- match(sc$town, LETTERS)
 sc$first <- ifelse(sc$town == "A", 2015, NA)

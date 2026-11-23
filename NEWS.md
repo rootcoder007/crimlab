@@ -1,5 +1,13 @@
 # crimlab 0.1.0
 
+* Fixed: the bootstrap of `stgdid()` drew every unit, also those treated
+  from the first period that the estimate leaves out. With
+  `mthd = "wool"` they entered each draw as untreated comparisons, so the
+  standard error and interval moved with outcomes the estimate does not
+  use (from 0.19 to 442 in one example); with `"csa"` they only changed
+  the number of clusters drawn. This was so since 0.0.1. The draws now
+  take the same units as the estimate, from the clusters that hold them,
+  in R and on the command line; without such units nothing changes.
 * Fixed: `duprows()` compared rows by their values joined with a carriage
   return, so a row `"x\ry"`, `"z"` was a duplicate of `"x"`, `"y\rz"`,
   and a missing value one of the text `"NA"`. This was so since 0.0.1, in
