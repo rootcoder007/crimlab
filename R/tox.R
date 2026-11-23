@@ -6,8 +6,19 @@
 #' unknown samples off it. Weights `1/x^2` or `1/x` keep the precise low
 #' calibrators from being swamped by the high ones, as is usual when the
 #' error grows with the concentration. The limits of detection and of
-#' quantitation follow the calibration-curve rule of ICH Q2: `k[1]` and
-#' `k[2]` (3.3 and 10) times the residual standard error over the slope.
+#' quantitation follow the rule of ICH Q2(R2), section 3.2.3.3 (based on
+#' the standard deviation of a linear response and a slope):
+#' \deqn{\mathrm{lod} = \frac{k_1 \sigma_0}{|b|}, \qquad \mathrm{loq} =
+#'   \frac{k_2 \sigma_0}{|b|}, \qquad \sigma_0 =
+#'   \frac{s}{\sqrt{w(x_0)}},}{lod = k1 s0 / |b|, loq = k2 s0 / |b|,
+#'   s0 = s / sqrt(w(x0)),}
+#' with \eqn{b} the slope, \eqn{s} the weighted residual standard error
+#' and \eqn{\sigma_0}{s0} the standard deviation of the response that the
+#' weighted line gives at the lowest calibrator \eqn{x_0}{x0}, where the
+#' guideline asks for it (calibrators "in the range of the DL and QL").
+#' Without weights \eqn{\sigma_0 = s}{s0 = s}. The limits are then
+#' concentrations under every weighting: they scale with the unit of
+#' `conc`.
 #'
 #' With calibrators \eqn{(x_i, y_i)}, weights \eqn{w_i} and weighted means
 #' \eqn{\bar x_w}{xbar_w}, \eqn{\bar y_w}{ybar_w}:
@@ -47,8 +58,9 @@
 #' @param k The multipliers of the limits of detection and quantitation:
 #'   two positive numbers.
 #' @return A list: `fit`, a named vector (`int` and `slope` of the line,
-#'   `r2` the weighted R squared, `sigma` the residual standard error on
-#'   `n - 2` degrees of freedom, `lod` and `loq` the limits); `unk`, `NULL`
+#'   `r2` the weighted R squared, `sigma` the weighted residual standard
+#'   error on `n - 2` degrees of freedom, `lod` and `loq` the limits, in
+#'   the unit of `conc`); `unk`, `NULL`
 #'   or a data frame with one row per unknown (`resp`, `conc` the
 #'   concentration read off the line, `flag`: `below_lod`, `below_loq` or
 #'   `quantifiable`); `w`, the weighting.

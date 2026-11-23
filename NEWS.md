@@ -1,5 +1,15 @@
 # crimlab 0.1.0
 
+* Fixed: with weights the limits of detection and quantitation of
+  `txcal()` were not concentrations: they took the weighted residual
+  standard error, which is in units of the response only without
+  weights, so with the default `w = "1/x^2"` the limit did not change when
+  the concentrations were given in another unit (and with `"1/x"` it
+  changed by the square root). This was so since 0.0.1. The limits now
+  take the standard deviation of the response that the weighted line gives
+  at the lowest calibrator, as ICH Q2(R2) section 3.2.3.3 asks, and scale
+  with the unit of `conc` under every weighting; unweighted they are
+  unchanged.
 * Fixed: the Theil index of `trnmat()` counted only the pairs of states
   with a move, so moves that all fell on one pair gave 0, the value of
   moves spread evenly. This was so since 0.0.1, in R and on the command

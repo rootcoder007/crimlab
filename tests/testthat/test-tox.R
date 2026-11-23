@@ -16,13 +16,15 @@ test_that("txcal() is the weighted least-squares line", {
     expect_equal(unname(out$fit[c("int", "slope")]), b, tolerance = 1e-12)
     expect_equal(unname(out$fit["r2"]), s$r.squared, tolerance = 1e-12)
     expect_equal(unname(out$fit["sigma"]), s$sigma, tolerance = 1e-12)
-    expect_equal(unname(out$fit["lod"]), 3.3 * s$sigma / b[2],
+    # the response standard deviation at the lowest calibrator
+    s0 <- s$sigma / sqrt(rep_len(wt, 6)[which.min(conc)])
+    expect_equal(unname(out$fit["lod"]), 3.3 * s0 / b[2],
                  tolerance = 1e-12)
-    expect_equal(unname(out$fit["loq"]), 10 * s$sigma / b[2],
+    expect_equal(unname(out$fit["loq"]), 10 * s0 / b[2],
                  tolerance = 1e-12)
     xh <- (unk - b[1]) / b[2]
     expect_equal(out$unk$conc, xh, tolerance = 1e-12)
-    fl <- as.character(cut(xh, c(-Inf, c(3.3, 10) * s$sigma / b[2], Inf),
+    fl <- as.character(cut(xh, c(-Inf, c(3.3, 10) * s0 / b[2], Inf),
                            c("below_lod", "below_loq", "quantifiable"),
                            right = FALSE))
     expect_identical(as.character(out$unk$flag), fl)
@@ -31,9 +33,19 @@ test_that("txcal() is the weighted least-squares line", {
   num <- txcal(conc, resp, w = 1 / conc, k = c(3, 9))
   g <- summary(lm(resp ~ conc, weights = 1 / conc))
   expect_identical(num$w, "numeric")
-  expect_equal(unname(num$fit["lod"]), 3 * g$sigma / coef(g)[2, 1],
-               tolerance = 1e-12)
+  expect_equal(unname(num$fit["lod"]),
+               3 * g$sigma * sqrt(5) / coef(g)[2, 1], tolerance = 1e-12)
   expect_null(num$unk)
+})
+
+test_that("txcal() limits are concentrations under every weighting", {
+  conc <- c(5, 10, 25, 50, 100, 250)
+  resp <- c(0.051, 0.098, 0.26, 0.49, 1.02, 2.47)
+  for (w in c("none", "1/x", "1/x^2")) {
+    a <- txcal(conc, resp, w = w)$fit[c("lod", "loq")]
+    b <- txcal(conc * 1000, resp, w = w)$fit[c("lod", "loq")]
+    expect_equal(b, 1000 * a, tolerance = 1e-12, info = w)
+  }
 })
 
 test_that("lodimp() substitutes below the limit", {
