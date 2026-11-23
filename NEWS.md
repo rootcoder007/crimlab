@@ -202,7 +202,7 @@
   standard errors, Wald tests that slopes are equal across quantiles, the
   R1 of Koenker and Machado, and a plot of a coefficient against the
   quantile.
-* Durations, risks and careers. `coxreg()` fits the Cox
+* Durations, risks and careers. `coxphr()` fits the Cox
   proportional-hazards model (Efron or Breslow ties, strata, (start, time]
   rows, weights, a clustered sandwich) with its tests, the test of
   proportional hazards, Harrell's concordance, the baseline hazard and

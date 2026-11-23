@@ -1462,7 +1462,7 @@ test_that("every exported function answers one valid call in its shape", {
           "altdif", "n", "prob", "bins", "cost", "at", "cens", "level")
     ),
     list(
-      quote(coxreg(time = c(2, 3, 3, 5, 6, 7, 8, 8, 9, 12), event = c(1,
+      quote(coxphr(time = c(2, 3, 3, 5, 6, 7, 8, 8, 9, 12), event = c(1,
         1, 0, 1, 1, 0, 1, 1, 0, 1), x = c(30, 25, 41, 22, 35,
         50, 28, 33, 45, 38))),
       c("coef", "loglik", "test", "conc", "zph", "base", "sch", "var",

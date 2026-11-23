@@ -535,7 +535,7 @@ reference:
       - aorwt
       - kalfl
       - splfit
-      - coxreg
+      - coxphr
       - cmprk
       - itsreg
       - sndcmp

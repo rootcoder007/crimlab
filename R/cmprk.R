@@ -135,7 +135,7 @@
 #' sampling weights. The cumulative incidence describes what happened,
 #' the cause-specific hazard how fast: a group may have a lower
 #' incidence of one ending only because another ending removes its
-#' members sooner. For cause-specific hazards fit [coxreg()] with the
+#' members sooner. For cause-specific hazards fit [coxphr()] with the
 #' other causes as censored. Regression on the subdistribution hazard
 #' (Fine and Gray 1999) is not offered.
 #'
@@ -187,7 +187,7 @@
 #'   the subdistribution of a competing risk. *Journal of the American
 #'   Statistical Association*, 94(446), 496-509.
 #'   \doi{10.1080/01621459.1999.10474144}
-#' @seealso [kmrec()] for one kind of ending, [coxreg()] for
+#' @seealso [kmrec()] for one kind of ending, [coxphr()] for
 #'   cause-specific hazards.
 #' @examples
 #' set.seed(2)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// coxreg() (R/coxreg.R), cmprk() (R/cmprk.R), rskval() (R/rskval.R) and
+// coxphr() (R/coxphr.R), cmprk() (R/cmprk.R), rskval() (R/rskval.R) and
 // dynprb() (R/dynprb.R) for clab_jrun(): the R code in C++, with its
 // checks in its words. A data frame is an object of columns; JSON has no
 // factors, so labels are always sorted byte by byte (R sorts the levels
@@ -1251,7 +1251,7 @@ bool rskval(Ctx &c, Val &out) {
   return true;
 }
 
-// ---- coxreg ------------------------------------------------------------
+// ---- coxphr ------------------------------------------------------------
 
 // A column of covariates as R reads it: its values and its type (0
 // logical, 1 numbers, 2 text).
@@ -2074,7 +2074,7 @@ inline bool cxin(Ctx &c, Cxd &d) {
 }
 
 
-bool coxreg(Ctx &c, Val &out) {
+bool coxphr(Ctx &c, Val &out) {
   int ties = 0;
   CK(ckarg(c, "ties", {"efron", "breslow"}, ties));
   Cxd d;
@@ -2103,7 +2103,7 @@ bool coxreg(Ctx &c, Val &out) {
   if (!d.frozen) {
     f = cxnr(d, s, sat<int>(mi[0]), tl[0]);
     if (f.conv != 1) {
-      std::string w = "coxreg: ";
+      std::string w = "coxphr: ";
       if (!f.inf.empty()) {
         std::string t;
         for (std::size_t k = 0; k < f.inf.size(); ++k) t += (k ? ", " : "") + d.nm[f.inf[k]];

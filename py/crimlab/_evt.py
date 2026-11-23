@@ -10,13 +10,13 @@ from typing import Any
 from ._util import jcall
 
 
-def coxreg(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
+def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
            ties: Any = "efron", start: Any = None, w: Any = None, at: Any = None,
            newx: Any = None, coef: Any = None, base: Any = None, level: Any = 0.95,
            maxit: Any = 30, tol: Any = 1e-12) -> Any:
     r"""Cox proportional-hazards regression.
 
-    The arguments and the result are those of R's ``coxreg()``: see its help
+    The arguments and the result are those of R's ``coxphr()``: see its help
     page. ``x`` is a dict of columns (text and logical columns enter as
     indicators of each level but the first, levels sorted byte by byte), a
     list of rows (columns ``x1``, ``x2``, ...) or one list of numbers.
@@ -109,7 +109,7 @@ def coxreg(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
     Examples
     --------
-    >>> r = coxreg(time=[2, 3, 3, 5, 6, 7, 8, 8, 9, 12],
+    >>> r = coxphr(time=[2, 3, 3, 5, 6, 7, 8, 8, 9, 12],
     ...            event=[1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
     ...            x={"x": [1, 0, 1, 1, 0, 0, 1, 0, 0, 1],
     ...               "a": [30, 25, 41, 22, 35, 50, 28, 33, 45, 38]})
@@ -118,7 +118,7 @@ def coxreg(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     >>> round(r['loglik']['fit'], 6)
     -6.770857
     """
-    return jcall("coxreg", time=time, event=event, x=x, strata=strata, clus=clus, ties=ties,
+    return jcall("coxphr", time=time, event=event, x=x, strata=strata, clus=clus, ties=ties,
                  start=start, w=w, at=at, newx=newx, coef=coef, base=base, level=level,
                  maxit=maxit, tol=tol)
 

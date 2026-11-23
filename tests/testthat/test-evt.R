@@ -1,10 +1,10 @@
-# coxreg(), cmprk(), rskval() and dynprb(): hard-coded values computed
+# coxphr(), cmprk(), rskval() and dynprb(): hard-coded values computed
 # once with survival 3.8.6 (coxph(), cox.zph(), concordance(), basehaz(),
 # survfit()), cmprsk 2.2.12 (cuminc()), pROC 1.19.0.1 (roc.test()),
 # stats::glm() and lme4 2.0.1 (glmer()); the same packages again where
 # installed, on larger synthetic data; hand cases; and the refusals.
 
-# ---- coxreg -------------------------------------------------------------
+# ---- coxphr -------------------------------------------------------------
 
 cxt <- c(2, 3, 3, 5, 6, 7, 8, 8, 9, 12)
 cxe <- c(1, 1, 0, 1, 1, 0, 1, 1, 0, 1)
@@ -22,9 +22,9 @@ gh <- data.frame(
   stringsAsFactors = FALSE
 )
 
-test_that("coxreg: Efron and Breslow fits are coxph's", {
-  r <- coxreg(cxt, cxe, cxx)
-  expect_s3_class(r, "coxreg")
+test_that("coxphr: Efron and Breslow fits are coxph's", {
+  r <- coxphr(cxt, cxe, cxx)
+  expect_s3_class(r, "coxphr")
   expect_identical(r$coef$term, c("x", "a"))
   expect_equal(r$coef$est, c(-1.13931170039312, -0.231943251905723),
                tolerance = 1e-10)
@@ -45,7 +45,7 @@ test_that("coxreg: Efron and Breslow fits are coxph's", {
   expect_equal(r$coef$lo, exp(r$coef$est - qnorm(0.975) * r$coef$se))
   expect_identical(c(r$n, r$nevent, r$ncl, r$conv), c(10L, 7L, 0L, 1L))
   expect_identical(r$var, r$nvar)
-  b <- coxreg(cxt, cxe, cxx, ties = "breslow")
+  b <- coxphr(cxt, cxe, cxx, ties = "breslow")
   expect_equal(b$coef$est, c(-1.08738224968642, -0.222780002740149),
                tolerance = 1e-10)
   expect_equal(b$coef$se, c(1.02116639935808, 0.113242299656725),
@@ -56,11 +56,11 @@ test_that("coxreg: Efron and Breslow fits are coxph's", {
                tolerance = 1e-10)
   expect_equal(b$zph$chisq, c(0.424162693007231, 0.242260233557519,
                               1.30546056242783), tolerance = 1e-9)
-  expect_output(print(r), "coxreg: 10 rows, 7 events; efron ties")
+  expect_output(print(r), "coxphr: 10 rows, 7 events; efron ties")
 })
 
-test_that("coxreg: the remission data of Freireich et al.", {
-  r <- coxreg(gh$t, gh$e, gh["g"])
+test_that("coxphr: the remission data of Freireich et al.", {
+  r <- coxphr(gh$t, gh$e, gh["g"])
   expect_identical(r$coef$term, "gplacebo")
   expect_equal(r$coef$est, 1.57212514882907, tolerance = 1e-10)
   expect_equal(r$coef$se, 0.412396717709455, tolerance = 1e-10)
@@ -70,25 +70,25 @@ test_that("coxreg: the remission data of Freireich et al.", {
   expect_equal(r$zph$chisq[1L], 0.022863378052822, tolerance = 1e-8)
   expect_equal(unname(r$conc[c("c", "se")]),
                c(0.690042075736325, 0.0411353889478791), tolerance = 1e-12)
-  b <- coxreg(gh$t, gh$e, gh["g"], ties = "breslow")
+  b <- coxphr(gh$t, gh$e, gh["g"], ties = "breslow")
   expect_equal(b$coef$est, 1.50919141258588, tolerance = 1e-10)
   expect_equal(b$test$stat[2L], 15.9305395640327, tolerance = 1e-10)
   # the placebo indicator given as a number, a logical or a factor
   for (v in list(as.numeric(gh$g == "placebo"), gh$g == "placebo",
                  factor(gh$g))) {
-    expect_equal(coxreg(gh$t, gh$e, v)$coef$est, r$coef$est)
+    expect_equal(coxphr(gh$t, gh$e, v)$coef$est, r$coef$est)
   }
 })
 
-test_that("coxreg: clusters, weights, truncation, baseline", {
+test_that("coxphr: clusters, weights, truncation, baseline", {
   cl <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)
-  r <- coxreg(cxt, cxe, cxx, clus = cl)
+  r <- coxphr(cxt, cxe, cxx, clus = cl)
   expect_equal(r$coef$se, c(0.915972393128399, 0.0991789984634763),
                tolerance = 1e-10)
   expect_equal(sqrt(diag(r$nvar)), c(1.01887554594894, 0.112826322207809),
                ignore_attr = TRUE, tolerance = 1e-10)
   expect_identical(r$ncl, 5L)
-  w <- coxreg(cxt, cxe, cxx, start = c(0, 1, 0, 2, 3, 0, 4, 2, 5, 6),
+  w <- coxphr(cxt, cxe, cxx, start = c(0, 1, 0, 2, 3, 0, 4, 2, 5, 6),
               w = c(1, 2, 1, 1.5, 1, 1, 2, 1, 1, 0.5))
   expect_equal(w$coef$est, c(-0.838778181307751, -0.183701116564394),
                tolerance = 1e-10)
@@ -97,7 +97,7 @@ test_that("coxreg: clusters, weights, truncation, baseline", {
   expect_equal(unname(w$loglik), c(-13.5099659387043, -10.4113417215298),
                tolerance = 1e-12)
   # the baseline at x = 0, a = 0, as basehaz(centered = FALSE)
-  b0 <- coxreg(cxt, cxe, cxx)$base
+  b0 <- coxphr(cxt, cxe, cxx)$base
   expect_identical(b0$time, c(2, 3, 5, 6, 8, 12))
   expect_identical(b0$nevent, c(1L, 1L, 1L, 1L, 2L, 1L))
   expect_equal(b0$nrisk, c(10, 9, 7, 6, 4, 1))
@@ -106,17 +106,17 @@ test_that("coxreg: clusters, weights, truncation, baseline", {
                          4122.63272456315, 25141.0694912342),
                tolerance = 1e-9)
   expect_equal(b0$surv, exp(-b0$haz))
-  expect_equal(coxreg(cxt, cxe, cxx)$means, colMeans(cxx))
+  expect_equal(coxphr(cxt, cxe, cxx)$means, colMeans(cxx))
   # an integer weight is the row repeated, with Breslow's ties
   k <- c(1, 2, 1, 3, 1, 1, 2, 1, 1, 1)
   i <- rep(seq_along(cxt), k)
-  a <- coxreg(cxt, cxe, cxx, w = k, ties = "breslow")
-  b <- coxreg(cxt[i], cxe[i], cxx[i, ], ties = "breslow")
+  a <- coxphr(cxt, cxe, cxx, w = k, ties = "breslow")
+  b <- coxphr(cxt[i], cxe[i], cxx[i, ], ties = "breslow")
   expect_equal(a$coef$est, b$coef$est, tolerance = 1e-10)
   expect_equal(a$coef$se, b$coef$se, tolerance = 1e-10)
 })
 
-test_that("coxreg: agrees with survival on synthetic data", {
+test_that("coxphr: agrees with survival on synthetic data", {
   skip_if_not_installed("survival")
   set.seed(11)
   n <- 300
@@ -157,17 +157,17 @@ test_that("coxreg: agrees with survival on synthetic data", {
     k <- match(paste(r$base$strata, r$base$time), paste(lab, b$time))
     expect_equal(r$base$haz, b$hazard[k], tolerance = 1e-7)
   }
-  cmp(coxreg(tm, ev, X),
+  cmp(coxphr(tm, ev, X),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g, control = ctl))
-  cmp(coxreg(tm, ev, X, ties = "breslow"),
+  cmp(coxphr(tm, ev, X, ties = "breslow"),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g, ties = "breslow",
                       control = ctl))
-  cmp(coxreg(tm, ev, X, strata = st, w = ww, clus = cl),
+  cmp(coxphr(tm, ev, X, strata = st, w = ww, clus = cl),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g + survival::strata(st),
                       weights = ww, cluster = cl, control = ctl))
-  cmp(coxreg(tm, ev, X, start = t0),
+  cmp(coxphr(tm, ev, X, start = t0),
       survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g, control = ctl))
-  cmp(coxreg(tm, ev, X, start = t0, strata = st, w = ww, clus = cl,
+  cmp(coxphr(tm, ev, X, start = t0, strata = st, w = ww, clus = cl,
              ties = "breslow"),
       survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g + survival::strata(st),
                       weights = ww, cluster = cl, ties = "breslow",
@@ -181,14 +181,14 @@ test_that("coxreg: agrees with survival on synthetic data", {
   X2 <- rbind(cbind(X[c("z1", "z2")], per = 0),
               cbind(X[late, c("z1", "z2")], per = 1))
   X2$zl <- X2$z1 * X2$per
-  r <- coxreg(t2, e2, X2[c("z1", "z2", "zl")], start = s2, clus = id)
+  r <- coxphr(t2, e2, X2[c("z1", "z2", "zl")], start = s2, clus = id)
   m <- survival::coxph(S(s2, t2, e2) ~ z1 + z2 + zl, data = X2,
                        cluster = id, control = ctl)
   expect_equal(r$coef$est, unname(coef(m)), tolerance = 1e-8)
   expect_equal(r$coef$se, unname(sqrt(diag(m$var))), tolerance = 1e-7)
 })
 
-test_that("coxreg: order of rows, labels, edge cases", {
+test_that("coxphr: order of rows, labels, edge cases", {
   set.seed(2)
   n <- 80
   z <- rnorm(n)
@@ -196,49 +196,49 @@ test_that("coxreg: order of rows, labels, edge cases", {
   ev <- rbinom(n, 1, 0.7)
   st <- rep(c("u", "v"), n / 2)
   cl <- rep(1:20, 4)
-  r <- coxreg(tm, ev, z, strata = st, clus = cl)
+  r <- coxphr(tm, ev, z, strata = st, clus = cl)
   o <- sample(n)
-  q <- coxreg(tm[o], ev[o], z[o], strata = st[o], clus = cl[o])
+  q <- coxphr(tm[o], ev[o], z[o], strata = st[o], clus = cl[o])
   expect_equal(q$coef, r$coef, tolerance = 1e-10)
   expect_equal(q$zph, r$zph, tolerance = 1e-9)
   expect_equal(q$conc, r$conc, tolerance = 1e-10)
   expect_equal(q$base, r$base, tolerance = 1e-10)
   expect_equal(q$lp[order(o)], r$lp, tolerance = 1e-10)
   expect_identical(r$coef$term, "x")
-  expect_equal(coxreg(tm, ev == 1, z, strata = factor(st),
+  expect_equal(coxphr(tm, ev == 1, z, strata = factor(st),
                       clus = as.character(cl))$coef, r$coef)
   # a matrix without names, a list
   m <- cbind(z, z^2)
-  expect_identical(coxreg(tm, ev, unname(m))$coef$term, c("x1", "x2"))
-  expect_identical(coxreg(tm, ev, list(a = z, b = st))$coef$term,
+  expect_identical(coxphr(tm, ev, unname(m))$coef$term, c("x1", "x2"))
+  expect_identical(coxphr(tm, ev, list(a = z, b = st))$coef$term,
                    c("a", "bv"))
   # one event: its covariate against the mean of the risk set
-  one <- suppressWarnings(coxreg(c(1, 2, 3, 4), c(0, 1, 0, 0),
+  one <- suppressWarnings(coxphr(c(1, 2, 3, 4), c(0, 1, 0, 0),
                                  c(1, 2, 4, 3)))
   expect_identical(one$nevent, 1L)
   expect_identical(one$conv, 0L)
   # time 0 is allowed
-  expect_identical(coxreg(c(0, 1, 2, 3, 4, 5), c(1, 1, 0, 1, 1, 1),
+  expect_identical(coxphr(c(0, 1, 2, 3, 4, 5), c(1, 1, 0, 1, 1, 1),
                           c(1, 0, 1, 0, 0, 1))$conv, 1L)
 })
 
-test_that("coxreg: a monotone likelihood is reported", {
+test_that("coxphr: a monotone likelihood is reported", {
   tm <- c(1, 2, 3, 4, 5, 6, 7, 8)
   z <- c(8, 7, 6, 5, 4, 3, 2, 1)
   u <- c(1, 0, 1, 1, 0, 1, 0, 0)
   expect_warning(
-    r <- coxreg(tm, rep(1, 8), data.frame(z, u)),
-    "coxreg: the likelihood has no maximum in z.*monotone likelihood"
+    r <- coxphr(tm, rep(1, 8), data.frame(z, u)),
+    "coxphr: the likelihood has no maximum in z.*monotone likelihood"
   )
   expect_identical(r$conv, 0L)
   expect_equal(r$conc[["c"]], 1)
-  expect_warning(coxreg(gh$t, gh$e, gh["g"], maxit = 1),
-                 "coxreg: no convergence in 1 iterations")
+  expect_warning(coxphr(gh$t, gh$e, gh["g"], maxit = 1),
+                 "coxphr: no convergence in 1 iterations")
 })
 
-test_that("coxreg: refusals", {
+test_that("coxphr: refusals", {
   x <- cxx
-  errs("coxreg", list(
+  errs("coxphr", list(
     list("`time` must have at least one value", numeric(), numeric(),
          numeric()),
     list("`time` must be finite, with no missing values",
@@ -270,7 +270,7 @@ test_that("coxreg: refusals", {
     list("`tol` must be positive", cxt, cxe, x, tol = 0)
   ))
   # constant within strata is as bad as constant
-  expect_error(coxreg(cxt, cxe, rep(0:1, each = 5),
+  expect_error(coxphr(cxt, cxe, rep(0:1, each = 5),
                       strata = rep(0:1, each = 5)),
                "constant within strata")
 })
@@ -858,9 +858,9 @@ test_that("dynprb: refusals", {
   bad("`tol` must be positive", d, "id", "y", "wave", tol = -1)
 })
 
-# ---- coxreg: heavy ties, frequency and sampling weights -----------------
+# ---- coxphr: heavy ties, frequency and sampling weights -----------------
 
-test_that("coxreg: the concordance by tree is the count of pairs", {
+test_that("coxphr: the concordance by tree is the count of pairs", {
   set.seed(31)
   n <- 150
   z <- round(rnorm(n), 1)
@@ -868,7 +868,7 @@ test_that("coxreg: the concordance by tree is the count of pairs", {
   ev <- rbinom(n, 1, 0.7)
   st <- rep(c("u", "v", "w"), 50)
   w <- 1 + seq_len(n) %% 3
-  r <- coxreg(tm, ev, z, strata = st, w = w)
+  r <- coxphr(tm, ev, z, strata = st, w = w)
   # every pair, by brute force
   con <- dis <- tie <- 0
   for (i in which(ev == 1)) {
@@ -880,12 +880,12 @@ test_that("coxreg: the concordance by tree is the count of pairs", {
   expect_equal(unname(r$conc[c("con", "dis", "tie")]), c(con, dis, tie))
   expect_equal(r$conc[["c"]], (con + tie / 2) / (con + dis + tie))
   # late entry at -1 for everyone takes the other path to the same pairs
-  q <- coxreg(tm, ev, z, strata = st, w = w, start = rep(-1, n))
+  q <- coxphr(tm, ev, z, strata = st, w = w, start = rep(-1, n))
   expect_equal(q$conc, r$conc, tolerance = 1e-12)
   expect_equal(q$coef, r$coef, tolerance = 1e-10)
 })
 
-test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
+test_that("coxphr: w alone is a frequency, with clus a sampling weight", {
   set.seed(32)
   n <- 120
   z <- rnorm(n)
@@ -895,8 +895,8 @@ test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
   k <- 1 + seq_len(n) %% 4
   i <- rep(seq_len(n), k)
   X <- data.frame(z, u)
-  a <- coxreg(tm, ev, X, w = k, ties = "breslow")
-  b <- coxreg(tm[i], ev[i], X[i, ], ties = "breslow")
+  a <- coxphr(tm, ev, X, w = k, ties = "breslow")
+  b <- coxphr(tm[i], ev[i], X[i, ], ties = "breslow")
   expect_equal(a$coef$est, b$coef$est, tolerance = 1e-10)
   expect_equal(a$nvar, b$nvar, tolerance = 1e-9)
   expect_equal(unname(a$loglik[["fit"]] - a$loglik[["null"]]),
@@ -906,8 +906,8 @@ test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
                b$conc[c("c", "con", "dis", "tie")])
   # the sandwich of the weighted rows is that of the copies clustered
   # on their row
-  s <- coxreg(tm, ev, X, w = k, ties = "breslow", clus = seq_len(n))
-  e <- coxreg(tm[i], ev[i], X[i, ], ties = "breslow", clus = i)
+  s <- coxphr(tm, ev, X, w = k, ties = "breslow", clus = seq_len(n))
+  e <- coxphr(tm[i], ev[i], X[i, ], ties = "breslow", clus = i)
   expect_equal(s$var, e$var, tolerance = 1e-9)
   expect_false(isTRUE(all.equal(s$var, s$nvar)))
   skip_if_not_installed("survival")
@@ -916,7 +916,7 @@ test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
                        control = survival::coxph.control(
                          eps = 1e-13, toler.chol = 1e-14, iter.max = 50
                        ))
-  s2 <- coxreg(tm, ev, X, w = k, clus = seq_len(n))
+  s2 <- coxphr(tm, ev, X, w = k, clus = seq_len(n))
   expect_equal(s2$var, m$var, ignore_attr = TRUE, tolerance = 1e-8)
   expect_equal(s2$nvar, m$naive.var, ignore_attr = TRUE, tolerance = 1e-8)
 })
@@ -1000,7 +1000,7 @@ test_that("rskval: a table of counts gives what its cases give", {
                tolerance = 1e-9)
 })
 
-# ---- coxreg: absolute risk, a model applied as given, the formulas ------
+# ---- coxphr: absolute risk, a model applied as given, the formulas ------
 
 # the log partial likelihood, score and information of the help page,
 # term by term: rows (s, t, e, w) of one stratum, covariates X
@@ -1039,12 +1039,12 @@ cxlit <- function(b, s, t, e, w, X, efron = TRUE) {
   list(ll = ll, U = U, I = I, H = cumsum(H))
 }
 
-test_that("coxreg: the documented formulas, computed from their text", {
+test_that("coxphr: the documented formulas, computed from their text", {
   s <- c(0, 1, 0, 2, 3, 0, 4, 2, 5, 6) - 0.5
   w <- c(1, 2, 1, 1.5, 1, 1, 2, 1, 1, 0.5)
   X <- as.matrix(cxx)
   for (ef in c(TRUE, FALSE)) {
-    r <- coxreg(cxt, cxe, cxx, start = s, w = w,
+    r <- coxphr(cxt, cxe, cxx, start = s, w = w,
                 ties = if (ef) "efron" else "breslow")
     b <- r$coef$est
     f <- cxlit(b, s, cxt, cxe, w, X, ef)
@@ -1063,11 +1063,11 @@ test_that("coxreg: the documented formulas, computed from their text", {
   }
 })
 
-test_that("coxreg: score residuals, sandwich and the test of PH by hand", {
+test_that("coxphr: score residuals, sandwich and the test of PH by hand", {
   # Breslow's ties, no late entry: every piece from its definition
   X <- as.matrix(cxx)
   cl <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)
-  r <- coxreg(cxt, cxe, cxx, ties = "breslow", clus = cl)
+  r <- coxphr(cxt, cxe, cxx, ties = "breslow", clus = cl)
   b <- r$coef$est
   rr <- exp(drop(X %*% b))
   tj <- sort(unique(cxt[cxe == 1]))
@@ -1131,8 +1131,8 @@ test_that("coxreg: score residuals, sandwich and the test of PH by hand", {
                tolerance = 1e-12)
 })
 
-test_that("coxreg: absolute risk at given times and covariates", {
-  r <- coxreg(cxt, cxe, cxx, at = c(5, 8), newx = data.frame(x = 1, a = 30))
+test_that("coxphr: absolute risk at given times and covariates", {
+  r <- coxphr(cxt, cxe, cxx, at = c(5, 8), newx = data.frame(x = 1, a = 30))
   # survival::basehaz(centered = FALSE) and 1 - survfit(newdata)$surv
   expect_equal(r$base$haz[c(3, 5)], c(612.203537927987, 4122.63272456315),
                tolerance = 1e-9)
@@ -1143,11 +1143,11 @@ test_that("coxreg: absolute risk at given times and covariates", {
   expect_equal(r$risk$lp, c(lp, lp))
   expect_equal(r$risk$risk, 1 - exp(-r$base$haz[c(3, 5)] * exp(lp)))
   # before the first event 0, after the last the last value
-  e <- coxreg(cxt, cxe, cxx, at = c(1, 100),
+  e <- coxphr(cxt, cxe, cxx, at = c(1, 100),
               newx = data.frame(a = 30, x = 1))$risk$risk
   expect_equal(e, c(0, 1 - exp(-r$base$haz[6L] * exp(lp))))
   # without newx: every row of the data
-  own <- coxreg(cxt, cxe, cxx, at = 8)$risk
+  own <- coxphr(cxt, cxe, cxx, at = 8)$risk
   expect_identical(own$row, 1:10)
   expect_equal(own$risk[1L], 1 - exp(-r$base$haz[5L] *
                                       exp(sum(cxx[1, ] * r$coef$est))))
@@ -1159,7 +1159,7 @@ test_that("coxreg: absolute risk at given times and covariates", {
   st <- rep(c("u", "v"), each = n / 2)
   tm <- ceiling(rexp(n, 0.1 * exp(0.5 * z + 0.4 * (g == "c"))))
   ev <- rbinom(n, 1, 0.8)
-  q <- coxreg(tm, ev, data.frame(z, g), strata = st, at = 6,
+  q <- coxphr(tm, ev, data.frame(z, g), strata = st, at = 6,
               newx = data.frame(z = c(0.5, -1), g = c("c", "a")))
   expect_identical(q$risk$strata, c("u", "u", "v", "v"))
   expect_identical(q$risk$row, c(1L, 2L, 1L, 2L))
@@ -1177,10 +1177,10 @@ test_that("coxreg: absolute risk at given times and covariates", {
   expect_equal(q$risk$risk[1:2], as.numeric(1 - sf$surv), tolerance = 1e-6)
 })
 
-test_that("coxreg: a published model applied without refitting", {
-  r <- coxreg(cxt, cxe, cxx, at = 8)
+test_that("coxphr: a published model applied without refitting", {
+  r <- coxphr(cxt, cxe, cxx, at = 8)
   b <- stats::setNames(r$coef$est, r$coef$term)
-  f <- coxreg(cxt, cxe, cxx, coef = b[2:1],
+  f <- coxphr(cxt, cxe, cxx, coef = b[2:1],
               base = r$base[c("time", "haz")], at = 8)
   expect_true(f$frozen)
   expect_identical(c(f$iter, f$conv), c(0L, NA_integer_))
@@ -1193,7 +1193,7 @@ test_that("coxreg: a published model applied without refitting", {
   expect_equal(f$risk$risk, r$risk$risk, tolerance = 1e-9)
   expect_output(print(f), "coefficients as given")
   # other coefficients: the likelihood at them, the baseline re-estimated
-  h <- coxreg(cxt, cxe, cxx, coef = b / 2, ties = "breslow")
+  h <- coxphr(cxt, cxe, cxx, coef = b / 2, ties = "breslow")
   X <- as.matrix(cxx)
   lit <- cxlit(b / 2, rep(-Inf, 10), cxt, cxe, rep(1, 10), X, FALSE)
   expect_equal(h$loglik[["fit"]], lit$ll, tolerance = 1e-12)
@@ -1201,13 +1201,13 @@ test_that("coxreg: a published model applied without refitting", {
   # a baseline with strata, levels by name, a level absent from the data
   bs <- data.frame(strata = rep(c("u", "v"), each = 2),
                    time = c(1, 5, 1, 5), haz = c(0.1, 0.3, 0.2, 0.5))
-  k <- coxreg(c(2, 3, 6, 7), c(1, 0, 1, 1),
+  k <- coxphr(c(2, 3, 6, 7), c(1, 0, 1, 1),
               data.frame(g = c("a", "b", "a", "b"), z = c(1, 2, 3, 4)),
               strata = c("u", "u", "v", "v"),
               coef = c(gb = 0.5, gc = 1, z = 0.1), base = bs, at = c(4, 9))
   expect_equal(k$risk$risk[1:2], 1 - exp(-c(0.1, 0.3) * exp(0.1)))
   expect_equal(k$risk$risk[7:8], 1 - exp(-c(0.2, 0.5) * exp(0.5 + 0.4)))
-  errs("coxreg", list(
+  errs("coxphr", list(
     list("`base` is read with `coef` only", cxt, cxe, cxx,
          base = r$base),
     list("`coef` must be finite numbers named by distinct terms", cxt,
