@@ -315,3 +315,81 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
     ['w', 'fac', 'target', 'tab', 'tab2']
     """
     return jcall("eqbase", y=y, grp=grp, target=target, ref=ref, w=w, pred=pred, pred2=pred2)
+
+
+def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target: Any = None,
+          cut: Any = 0.5) -> Any:
+    r"""Cut-offs by group for a common error rate or stated detention rates.
+
+    A remedy applied after fitting: for each group the rule that flags the
+    cases whose score exceeds a group cut, and those at the cut with a
+    stated probability, so that the group's false positive rate
+    (``crit="fpr"``), true positive rate (``"tpr"``, equality of
+    opportunity, Hardt, Price and Srebro 2016) or share flagged (``"use"``,
+    a quota such as the judges' detention rate for the group, Kleinberg et
+    al. 2018) equals a target.
+
+    Parameters
+    ----------
+    score : sequence of float
+        The score of each case, higher meaning higher risk.
+    y : sequence, optional
+        Outcomes, 0 or 1; may be left out with ``crit="use"``.
+    grp : sequence
+        Group of each case.
+    crit : {"fpr", "tpr", "use"}
+        The rate made equal to the target.
+    target : float, sequence or mapping, optional
+        One rate in [0, 1] for all groups, one per group (in the order of
+        the sorted group labels), or a mapping from group label to rate.
+        Left out: the pooled rate of the common rule ``score > cut``.
+    cut : float
+        The common cut of the default target and of ``tab0``.
+
+    Returns
+    -------
+    Record
+        ``rule`` (by group: ``target``, ``cut``, ``q``), ``p`` (each case's
+        probability of being flagged), ``tab`` and ``tab0`` (by group, for
+        the rule and for the common cut: ``n``, ``base``, ``use``, ``tpr``,
+        ``fpr``, ``fnr``, ``ppv``, ``npv``, ``fpfn``, ``fnn``, ``acc``, in
+        expected counts), ``crit``, ``cut``.
+
+    Notes
+    -----
+    In group :math:`g` the rule :math:`(t_g, q_g)` flags case :math:`i`
+    with probability :math:`\pi_i = 1\{s_i > t_g\} + q_g 1\{s_i = t_g\}`,
+    :math:`0 \le q_g < 1`. Along the path of such rules from "flag nobody"
+    to "flag everybody" (distinct scores in decreasing order, linear in
+    :math:`q` between them) the reference count :math:`R_g` (false
+    positives, true positives or both) is non-decreasing; the rule chosen
+    has :math:`R_g = \rho_g M_g` with :math:`M_g` the number of negatives,
+    positives or cases of the group. Where several points qualify, the
+    last is taken for ``"fpr"`` (most true positives at that rate) and the
+    first for ``"tpr"`` (fewest false positives). Rates are expectations
+    over the randomisation, computed exactly; no draw is made. Two rates
+    are not equalised at once (equalised odds needs mixtures of two cuts,
+    not implemented). The score is not refitted; the rates are those of the
+    cases given.
+
+    References
+    ----------
+    Berk, R. (2019). Machine Learning Risk Assessments in Criminal Justice
+    Settings. Springer. doi:10.1007/978-3-030-02272-3
+
+    Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in
+    supervised learning. Advances in Neural Information Processing Systems,
+    29, 3315-3323.
+
+    Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
+    Mullainathan, S. (2018). Human decisions and machine predictions. The
+    Quarterly Journal of Economics, 133(1), 237-293. doi:10.1093/qje/qjx032
+
+    Examples
+    --------
+    >>> r = eqthr([0.9, 0.7, 0.3, 0.1, 0.8, 0.6, 0.4, 0.2], grp=["a"] * 4 + ["b"] * 4,
+    ...           crit="use", target=[0.25, 0.5])
+    >>> len(r["p"])
+    8
+    """
+    return jcall("eqthr", score=score, y=y, grp=grp, crit=crit, target=target, cut=cut)
