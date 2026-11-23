@@ -270,7 +270,9 @@ Fernandez-Val 2006) and the bootstrap remains valid for it.
 \section{Edge cases}{
 
 Missing values are refused. Rows of weight 0 are left out. \code{tau} is
-reported in increasing order. A column of the design that is constant
+reported in increasing order. The levels of a text covariate are in
+the order of their bytes (\code{sort(method = "radix")}), the first its
+reference. A column of the design that is constant
 or a combination of the others is refused by name; there must be more
 rows than columns. Ties and repeated rows are handled exactly (the
 objective is the minimum), with \code{uniq} \code{FALSE} and a note where the

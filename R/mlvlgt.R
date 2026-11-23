@@ -205,7 +205,9 @@
 #' note. A covariate that separates the outcome in the logistic
 #' regression is refused by name, as is a column of the design that is
 #' constant or a combination of the others. Groups are reported in the
-#' sorted order of their labels.
+#' sorted order of their labels (text, and the labels of a factor, in the
+#' order of their bytes, as `sort(method = "radix")`); the levels of a
+#' text covariate are in that order too, the first its reference.
 #'
 #' @section Other software:
 #' `lme4::glmer(y ~ x + (1 | grp), family = binomial, nAGQ = nq)`
@@ -393,8 +395,9 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     .ckstop(f, "`y` is %g throughout: there is nothing to model", y[[1L]])
   }
   .mdlrk(ds$X, f)
+  if (is.factor(grp)) grp <- as.character(grp)
   key <- .clkey(grp)
-  o <- order(grp)
+  o <- order(grp, method = "radix")
   lab <- as.character(grp[o])[!duplicated(key[o])]
   g <- match(key, key[o][!duplicated(key[o])])
   tb <- tabulate(g)

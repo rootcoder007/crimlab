@@ -185,7 +185,9 @@
 #'
 #' @section Edge cases:
 #' Missing values are refused. Rows of weight 0 are left out. `tau` is
-#' reported in increasing order. A column of the design that is constant
+#' reported in increasing order. The levels of a text covariate are in
+#' the order of their bytes (`sort(method = "radix")`), the first its
+#' reference. A column of the design that is constant
 #' or a combination of the others is refused by name; there must be more
 #' rows than columns. Ties and repeated rows are handled exactly (the
 #' objective is the minimum), with `uniq` `FALSE` and a note where the
@@ -307,7 +309,7 @@ qntreg <- function(y, x, tau = c(0.25, 0.5, 0.75),
   ft <- .qntfit(d, tau, f)
   vc <- if (bt) .qntbt(d, tau, nboot, seed, f) else .qntan(d, tau, ft, se)
   nm <- colnames(d$X)
-  lab <- paste(rep(format(tau), each = length(nm)), nm, sep = ":")
+  lab <- paste(rep(.qntft(tau), each = length(nm)), nm, sep = ":")
   dimnames(vc$v) <- list(lab, lab)
   z <- stats::qnorm(0.5 + 0.5 * level)
   out <- list(
@@ -327,7 +329,7 @@ qntreg <- function(y, x, tau = c(0.25, 0.5, 0.75),
       if (!all(ft$uniq)) sprintf(paste0(
         "tau %s: the minimum may not be unique (a dual value at its ",
         "bound); the vertex reported depends on the order of the rows"
-      ), toString(format(tau[!ft$uniq]))),
+      ), toString(.qntft(tau[!ft$uniq]))),
       vc$notes
     ))
   )
@@ -400,6 +402,10 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
   invisible(data.frame(tau = r$tau, est = r$est, lo = r$lo, hi = r$hi,
                        ols = ol))
 }
+
+#' A tau as text, the same in every language.
+#' @noRd
+.qntft <- function(t) sprintf("%.7g", t)
 
 #' The quantiles: distinct, strictly between 0 and 1, sorted.
 #' @noRd
@@ -531,7 +537,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
     k <- .qntlp(d$Xs, d$ys, tau[[i]], h)
     k0 <- .qntlp(matrix(d$w), d$ys, tau[[i]])
     if (is.null(k) || is.null(k0)) {
-      .ckstop(f, "the simplex did not end at tau %s", format(tau[[i]]))
+      .ckstop(f, "the simplex did not end at tau %s", .qntft(tau[[i]]))
     }
     h <- k$h
     B[, i] <- k$b
@@ -602,7 +608,7 @@ plot.qntreg <- function(x, ..., term = NULL, main = NULL, col = NULL,
   list(v = v, notes = if (any(bad)) sprintf(paste0(
     "tau %s: no standard errors (the density at the quantile cannot be ",
     "estimated from these rows); try `se = \"boot\"`"
-  ), toString(format(tau[bad]))))
+  ), toString(.qntft(tau[bad]))))
 }
 
 #' The joint covariance by the bootstrap: rows, or with clusters whole

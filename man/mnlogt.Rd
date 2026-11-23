@@ -231,7 +231,8 @@ Missing values are refused, not dropped. Rows of weight 0 are left out
 (\code{n} counts the rows used). A category with no row is dropped with a
 note; with two categories the fit is the logistic regression. The
 categories are the levels of a factor in their order, else the sorted
-distinct values; a factor covariate's first level is its reference. A
+distinct values (text in the order of its bytes, as \code{sort(method = "radix")}, the same in every locale); a factor covariate's first level
+is its reference, a text covariate's its first value in that order. A
 column of the design that is constant or a combination of the others
 is refused by name. When a covariate separates a category from the
 reference (completely, or but for ties) the likelihood has no maximum
