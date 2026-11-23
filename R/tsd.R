@@ -166,9 +166,10 @@ catcor <- function(units) {
 #' \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
 #'   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
 #' \eqn{\Delta}{dt} = `dt`, \eqn{Z_k} standard normal, from the last value:
-#' each path has \eqn{m = \max(1, \lfloor \mathrm{days} / \Delta
-#' \rfloor)}{m = max(1, floor(days / dt))} points, the first the last value
-#' of `y`, so it ends at time \eqn{(m - 1) \Delta}{(m - 1) dt}. `halflife`
+#' each path takes \eqn{m = \max(1, \lfloor \mathrm{days} / \Delta
+#' \rfloor)}{m = max(1, floor(days / dt))} steps and has \eqn{m + 1}
+#' points, the first the last value of `y`, the last at time
+#' \eqn{m \Delta}{m dt} (`days` when `dt` divides it). `halflife`
 #' is \eqn{\log 2 / \theta}{log 2 / theta}, the time for a gap from
 #' \eqn{\mu}{mu} to halve. Draws come from `seed`, as [set.seed()] takes
 #' it. The model is a smooth stand-in for a count: paths can go below 0,
@@ -185,8 +186,8 @@ catcor <- function(units) {
 #' @param dt The step.
 #' @inheritParams bamscl
 #' @return A list of class `ousim`: `theta`, `mu`, `sigma`, `halflife`
-#'   (\eqn{\log 2 / \theta}{log 2 / theta}), `q` (the 5%, 50% and 95% points of
-#'   the last step), `paths` (paths by steps) and `n`.
+#'   (\eqn{\log 2 / \theta}), `q` (the 5%, 50% and 95% points at the last
+#'   time, `days`), `paths` (paths by the \eqn{m + 1} times) and `n`.
 #' @references Uhlenbeck, G. E. and Ornstein, L. S. (1930). On the theory
 #'   of the Brownian motion. *Physical Review*, 36(5), 823-841.
 #'   \doi{10.1103/PhysRev.36.823}
