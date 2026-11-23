@@ -31,7 +31,7 @@ int clab_mndla(const double *days, const double *hours, const double *miss, cons
 } CLAB_CATCH(CLAB_ENOMEM)
 
 int clab_mndtab(const int *cls, const int *idc, const int *gc, const double *days, const double *w,
-                const int *elig, int n, int ng, double thr, double *out, int *o) CLAB_TRY {
+                const int *elig, const int *excl, int n, int ng, double thr, double *out, int *o) CLAB_TRY {
   if (n < 1 || ng < 1) return CLAB_EARG;
   for (int k = 0; k < 7 * (ng + 1); ++k) out[k] = 0.0;
   for (int i = 0; i < n; ++i) {
@@ -64,7 +64,9 @@ int clab_mndtab(const int *cls, const int *idc, const int *gc, const double *day
       while (j < n && idc[s[j]] == idc[s[i]] && (pass || gc[s[j]] == gc[s[i]])) {
         any = any || cls[s[j]] > 0;
         el = el || !elig || elig[s[j]];
-        cd.add(days[s[j]]);
+        // the days of the stays that may count: not those with contact
+        // meeting the rules (excl), nor those elig leaves out
+        if ((!excl || !excl[s[j]]) && (!elig || elig[s[j]])) cd.add(days[s[j]]);
         ++j;
       }
       double *r = out + 7 * g;

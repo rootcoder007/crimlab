@@ -3111,10 +3111,11 @@ int clab_mndla(const double *days, const double *hours, const double *miss, cons
  * person of each. Out (7 (ng + 1), one row of 7 per group, then all):
  * the stays (weighted), those with cls > 0, cls 1 and cls 2; with idc,
  * the people, those with any stay of cls > 0, and those whose days add up
- * to more than thr (and, with elig, have a stay with elig non-zero). o: 2 n
- * ints of scratch. */
+ * to more than thr (and, with elig, have a stay with elig non-zero), the
+ * days of a stay counted only when excl (NULL: none) is zero there and
+ * elig (NULL: all) non-zero. o: 2 n ints of scratch. */
 int clab_mndtab(const int *cls, const int *idc, const int *gc, const double *days, const double *w,
-                const int *elig, int n, int ng, double thr, double *out, int *o);
+                const int *elig, const int *excl, int n, int ng, double thr, double *out, int *o);
 
 /* Stock and flow over n periods (stkflw; Lean: Crimlab.Flow.adp_alos,
  * days_ratio): exactly two of pe (people admitted or released, positive),

@@ -1,5 +1,12 @@
 # crimlab 0.1.0
 
+* Fixed: the `cumul` denominator of `mndla()` added up the days of every
+  stay, also of those where `excl` records contact meeting the rules
+  (which are not solitary confinement) and those `elig` leaves out, so a
+  person could count as prolonged on days that do not qualify:
+  `mndla(c(10, 10), id = c(1, 1), excl = c(TRUE, TRUE))` gave a share of
+  1. This was so since 0.0.1, in R and on the command line. Those stays
+  are now left out of the sum.
 * Fixed: the paths of `ousim()` stopped one step short of `days`: with
   `days = 10` and `dt = 1` they had ten columns, the start and nine
   steps, and `q` was read at day 9. This was so since 0.0.1. They now

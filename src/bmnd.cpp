@@ -145,7 +145,8 @@ SEXP C_clab_r_mndla(SEXP days, SEXP id, SEXP by, SEXP w, SEXP thr, SEXP hours, S
   SEXP oi = PROTECT(Rf_allocVector(INTSXP, 2 * static_cast<R_xlen_t>(n)));
   np += 2;
   clab_mndtab(cls, idc, INTEGER(gcode), REAL(dv), Rf_isNull(wv) ? nullptr : REAL(wv),
-              Rf_isNull(elig) ? nullptr : el, n, ng, th, REAL(ow), INTEGER(oi));
+              Rf_isNull(elig) ? nullptr : el, Rf_isNull(excl) ? nullptr : ex, n, ng, th, REAL(ow),
+              INTEGER(oi));
   // one row per group and denominator: the groups (none without by),
   // then all
   const int nd = idc ? 3 : 1, g0 = Rf_isNull(by) ? 1 : 0;

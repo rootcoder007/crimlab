@@ -127,3 +127,18 @@ test_that("an alert, eligibility or exclusion that is no vector is refused", {
   expect_error(mndla(d, id, alert = list(NULL)),
                "^mndla: `alert` must be a vector, got NULL")
 })
+
+test_that("the cumulative days leave out the stays excl removes", {
+  # contact meeting the rules was recorded on both stays: no solitary
+  # confinement, so no person is prolonged by adding them up
+  r <- mndla(c(10, 10), id = c(1, 1), excl = c(TRUE, TRUE))$tab
+  expect_identical(r$k[r$den == "cumul"], 0)
+  # one stay without contact: 10 days alone, not above 15
+  r <- mndla(c(10, 10), id = c(1, 1), excl = c(TRUE, FALSE))$tab
+  expect_identical(r$k[r$den == "cumul"], 0)
+  r <- mndla(c(10, 10), id = c(1, 1))$tab
+  expect_identical(r$k[r$den == "cumul"], 1)
+  # stays elig leaves out do not add up either
+  r <- mndla(c(10, 10), id = c(1, 1), elig = c(TRUE, FALSE))$tab
+  expect_identical(r$k[r$den == "cumul"], 0)
+})
