@@ -1847,10 +1847,11 @@ bool ncvpc(Ctx &c, Val &out) {
 
 // ncvdf() (R/ncv.R): each pair of groups as two domains of one svymx().
 bool ncvdf(Ctx &c, Val &out) {
-  int kind = 0, prev = 0, var = 0;
-  CK(ckarg(c, "est", {"rate", "total", "prev", "incident"}, kind));
+  int kind = 0, prev = 0, var = 0, na = 0;
+  CK(ckarg(c, "est", {"rate", "total", "prev", "incident", "pc"}, kind));
   CK(ckarg(c, "prev", {"ovam", "old", "oiam"}, prev));
   CK(ckarg(c, "var", {"tsl", "jkn"}, var));
+  CK(ckarg(c, "na", {"denominator", "drop"}, na));
   std::vector<double> yg, a, b;
   CK(ncvyg(c, yg));
   CK(ncvyrs(c, c["a"], "a", a));
@@ -1869,7 +1870,23 @@ bool ncvdf(Ctx &c, Val &out) {
     if (grp.size() == 1) grp.push_back(grp[0]);
   }
   Ncvd d;
-  CK(ncvdat(c, d, nullptr, nullptr, ncvpo(kind, prev)));
+  if (kind == 4) {
+    // .ncvdfd(): the data of ncvpc()
+    if (!c.has("chr")) return ckstop(c, "`chr` is needed for est = \"pc\"");
+    std::string chr;
+    CK(pnltxt(c, "chr", nullptr, chr));
+    Nv val;
+    if (c.has("val")) {
+      CK(cknum(c, c["val"], "val", val, false));
+    } else {
+      val.v.assign(1, 1.0);
+    }
+    Npo po;
+    po.drop = na == 1;
+    CK(ncvdat(c, d, &chr, &val.v, po));
+  } else {
+    CK(ncvdat(c, d, nullptr, nullptr, ncvpo(kind, prev)));
+  }
   std::vector<double> ys = a;
   ys.insert(ys.end(), b.begin(), b.end());
   std::sort(ys.begin(), ys.end());
@@ -1901,7 +1918,7 @@ bool ncvdf(Ctx &c, Val &out) {
     if (share && p.first == p.second) return ckstop(c, "`a` and `b` share years of the same group");
   }
   const std::string la = ncvlab(a), lb = ncvlab(b);
-  std::vector<double> y, w;
+  std::vector<double> y, w, den;
   if (kind == 2) {
     CK(ncvpck(c, d, s));
     CK(ncvpwf(c, d, s, prev, w));
@@ -1911,18 +1928,22 @@ bool ncvdf(Ctx &c, Val &out) {
     if (kind == 2) {
       y.push_back(d.pv[q]);
     } else {
-      y.push_back(d.vw[q] / d.w[q]);
+      y.push_back((kind == 4 ? d.va[q] : d.vw[q]) / d.w[q]);
       w.push_back(d.w[q]);
     }
+    if (kind == 4) den.push_back(d.vw[q] / d.w[q]);
   }
   const Val ps = ncvps(d, s);
-  const bool mean = kind == 0 || kind == 2;
-  const double m = kind == 0 ? 1000 : kind == 2 ? 100 : 1;
+  const char *const stat = kind == 0 || kind == 2 ? "mean" : kind == 4 ? "ratio" : "total";
+  const double m = kind == 0 ? 1000 : kind == 2 || kind == 4 ? 100 : 1;
   Nhs hs;
-  std::vector<double> vw;
+  std::vector<double> vw, va;
   if (var == 1) {
     CK(ncvhs(c, s.size(), st, ps, 0, hs, true));
-    for (std::size_t q : s) vw.push_back(d.vw[q]);
+    for (std::size_t q : s) {
+      vw.push_back(d.vw[q]);
+      if (kind == 4) va.push_back(d.va[q]);
+    }
   }
   std::vector<std::string> oa, ob, ga, gb;
   std::vector<double> ea, sea, eb, seb, df, se, z, pv;
@@ -1944,8 +1965,32 @@ bool ncvdf(Ctx &c, Val &out) {
       return ckstop(c, "group %s has no interview of positive weight in %s", (t == 0 ? p.first : p.second).c_str(),
                     l.c_str());
     }
+    oa.push_back(la);
+    ob.push_back(lb);
+    ga.push_back(p.first);
+    gb.push_back(p.second);
+    if (kind == 4) {
+      // a domain without a victimisation of the type has no percentage;
+      // the other interviews, when they have none, are counted with b
+      bool pa = false, pb = false, pm = false;
+      for (std::size_t j = 0; j < s.size(); ++j) {
+        if (den[j] == 0) continue;
+        pa = pa || lb3[j] == "a";
+        pb = pb || lb3[j] == "b";
+        pm = pm || lb3[j] == "-";
+      }
+      if (!pa || !pb) {
+        for (std::vector<double> *v : {&ea, &sea, &eb, &seb, &df, &se, &z, &pv}) v->push_back(NaN);
+        continue;
+      }
+      if (!pm) {
+        for (std::string &l : lb3) {
+          if (l == "-") l = "b";
+        }
+      }
+    }
     Val x;
-    CK(ncvsvy(c, y, nullptr, w, st, ps, mean ? "mean" : "total", &lb3, "b", false, x));
+    CK(ncvsvy(c, y, kind == 4 ? &den : nullptr, w, st, ps, stat, &lb3, "b", false, x));
     const Val &e = vget(x, "est"), &k = vget(x, "cmp");
     const std::vector<std::string> dom = ncvdom(e), dk = ncvdom(k);
     const std::size_t ia = sat<std::size_t>(std::find(dom.begin(), dom.end(), "a") - dom.begin()),
@@ -1981,8 +2026,10 @@ bool ncvdf(Ctx &c, Val &out) {
           tb.push_back(static_cast<double>(nb) / static_cast<double>(db));
         }
       } else {
-        ta = ncvrg(vw, kind == 0 ? &w : nullptr, ina, hs);
-        tb = ncvrg(vw, kind == 0 ? &w : nullptr, inb, hs);
+        const std::vector<double> &num = kind == 4 ? va : vw;
+        const std::vector<double> *dn = kind == 0 ? &w : kind == 4 ? &vw : nullptr;
+        ta = ncvrg(num, dn, ina, hs);
+        tb = ncvrg(num, dn, inb, hs);
       }
       std::vector<double> td(ta.size());
       for (std::size_t r = 0; r < ta.size(); ++r) td[r] = ta[r] - tb[r];
@@ -1990,10 +2037,6 @@ bool ncvdf(Ctx &c, Val &out) {
       s3[1] = std::sqrt(ncvrv(tb, th[1], hs, 0));
       s3[2] = std::sqrt(ncvrv(td, th[0] - th[1], hs, 0));
     }
-    oa.push_back(la);
-    ob.push_back(lb);
-    ga.push_back(p.first);
-    gb.push_back(p.second);
     ea.push_back(m * ncvcell(e, "est", ia));
     sea.push_back(m * s3[0]);
     eb.push_back(m * ncvcell(e, "est", ib));

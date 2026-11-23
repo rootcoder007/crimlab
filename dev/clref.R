@@ -3370,6 +3370,14 @@ ok("ncvpc", inc = ni6, pop = np, chr = "V4399", abroad = TRUE, val = "all", na =
    pool = c(2021, 2022), ygrp = c(2016, 2026))
 ok("ncvpc", inc = ni6, pop = np6, chr = "V4399", abroad = TRUE, val = "all")
 bad("ncvpc", inc = transform(ni6, V4399 = NA), pop = np, chr = "V4399", val = "all")
+ok("ncvdf", inc = ni6, pop = np, a = 2021, b = 2022, est = "pc", chr = "V4399", abroad = TRUE,
+   ygrp = c(2016, 2026))
+ok("ncvdf", inc = ni6, pop = np, a = 2021, b = 2022, est = "pc", chr = "V4399", abroad = TRUE, val = c(1, 2),
+   na = "drop", var = "jkn", ygrp = c(2016, 2022, 2026))
+ok("ncvdf", inc = ni6, pop = np, a = c(2021, 2022), b = c(2021, 2022), est = "pc", chr = "V4399", abroad = TRUE,
+   by = "V3018", grp = c(1, 2), ygrp = c(2016, 2026))
+ok("ncvdf", inc = ni6, pop = np, a = 2022, b = 2022, est = "pc", chr = "V4399", by = "V3018", grp = c(1, 2))
+bad("ncvdf", inc = ni6, pop = np, a = 2021, b = 2022, est = "pc", ygrp = c(2016, 2026))
 bad("ncvrt", inc = ni[1, ], pop = transform(np[1:4, ], WGTPERCY = 100), est = "prev")
 p4 <- data.frame(id = rep(1:4, each = 3), t = rep(1:3, 4), y = c(0, 0, 1, 0, 1, 0, 2, 3, 4, 5, 3, 4))
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 0)

@@ -786,8 +786,9 @@ ncvpc <- function(
 
 #' Test of the difference between two NCVS estimates
 #'
-#' Whether two victimisation rates, totals, prevalences or numbers of
-#' incidents of the National Crime Victimization Survey differ: two
+#' Whether two victimisation rates, totals, prevalences, numbers of
+#' incidents or percentages of the National Crime Victimization Survey
+#' differ: two
 #' years, two poolings of years, or two groups of victims in the same
 #' years, with the covariance of the two estimates taken from the design.
 #'
@@ -825,7 +826,21 @@ ncvpc <- function(
 #' linearisation with the prevalence weights of `prev` built year by year
 #' (see [ncvrt()]), as BJS's bulletins test the prevalence of one year
 #' against another ("significantly different from", Tapp and Coen 2025,
-#' figure 3); `est = "incident"` two numbers of incidents.
+#' figure 3); `est = "incident"` two numbers of incidents. `est = "pc"`
+#' compares two percentages of [ncvpc()] (the victimisations of the type
+#' whose `chr` is among `val`, with its `na`): the two ratios are domains
+#' of the same linearisation, \eqn{z_i = (y_i - \hat p x_i) / \sum
+#' x_i}{z_i = (y_i - p x_i) / sum x} within each, so that the covariance
+#' of two years of one Year Group is in the standard error of the
+#' difference; a percentage of a domain without a victimisation of the
+#' type has no test, a row of `NaN`.
+#'
+#' The degrees of freedom of the design (first-stage units less strata)
+#' are counted on the interviews of the years compared. A program that
+#' first deletes the records with a missing value (Stata's listwise
+#' deletion, in the guide's appendix F) may count fewer units and so
+#' other degrees of freedom; the normal test of this page does not use
+#' them.
 #'
 #' Errors: those of [ncvrt()]; `a` or `b` not whole numbers; `grp` without
 #' `by`, or not one or two labels; `a` and `b` sharing a year for the same
@@ -838,6 +853,10 @@ ncvpc <- function(
 #'   pooled for each.
 #' @param grp `NULL`, or with `by` the group compared (one label) or the
 #'   groups of `a` and of `b` (two labels).
+#' @param est `"rate"` (the default), `"total"`, `"prev"`, `"incident"`
+#'   or `"pc"`, the percentage with the characteristic `chr`.
+#' @param chr,val,na For `est = "pc"`, the column of `inc`, its codes
+#'   and the treatment of missing ones, as in [ncvpc()].
 #' @param var `"tsl"` (the default), the Taylor variance of the
 #'   difference, or `"jkn"`, the stratified delete-one jackknife of
 #'   [ncvrt()]: the difference is computed again in each replicate, so
@@ -845,8 +864,8 @@ ncvpc <- function(
 #' @inheritParams ncvrt
 #' @return A data frame with a row per comparison: `a` and `b` (the labels
 #'   of the years), `ga` and `gb` (the groups, with `by`), `ea` and `eb`
-#'   (the rates per 1,000, totals, prevalences in percent or numbers of
-#'   incidents), `sea` and `seb` (their standard
+#'   (the rates per 1,000, totals, prevalences or percentages in percent
+#'   or numbers of incidents), `sea` and `seb` (their standard
 #'   errors), `diff` (\eqn{\hat\theta_a - \hat\theta_b}{theta_a -
 #'   theta_b}), `se` (its standard error), `z` and `p`.
 #' @references
@@ -896,18 +915,22 @@ ncvdf <- function(
   type = "violent",
   by = NULL,
   grp = NULL,
-  est = c("rate", "total", "prev", "incident"),
+  est = c("rate", "total", "prev", "incident", "pc"),
   abroad = FALSE,
   cap = 10,
   ygrp = c(1993, 1997, 2006, 2016),
   prev = c("ovam", "old", "oiam"),
   tis = NULL,
-  var = c("tsl", "jkn")
+  var = c("tsl", "jkn"),
+  chr = NULL,
+  val = 1,
+  na = c("denominator", "drop")
 ) {
   fn <- "ncvdf"
   kind <- .ckmarg("est", fn)
   prev <- .ckmarg("prev", fn)
-  o <- list(kind = kind, prev = prev, var = .ckmarg("var", fn))
+  o <- list(kind = kind, prev = prev, var = .ckmarg("var", fn),
+            na = .ckmarg("na", fn))
   ygrp <- .ncvyg(ygrp, fn)
   a <- sort(unique(.cknum(a, "a", fn, scalar = FALSE, whole = TRUE)))
   b <- sort(unique(.cknum(b, "b", fn, scalar = FALSE, whole = TRUE)))
@@ -916,8 +939,7 @@ ncvdf <- function(
                           length(grp) > 2L || anyNA(grp))) {
     .ckstop(fn, "`grp` must be one or two groups")
   }
-  d <- .ncvdat(inc, pop, type, by, abroad, cap, fn,
-               opt = .ncvpo(kind, prev, tis, fn))
+  d <- .ncvdfd(inc, pop, type, by, abroad, cap, o, tis, chr, val, fn)
   ys <- sort(union(a, b))
   s <- d$yr %in% ys
   .ncvtwo(sum(s), .ncvlab(ys), fn)
@@ -930,7 +952,8 @@ ncvdf <- function(
   }
   if (kind == "prev") .ncvpck(d, which(s), fn)
   w <- if (kind == "prev") .ncvpwf(d, which(s), prev, fn) else d[["w"]][s]
-  y <- if (kind == "prev") as.numeric(d[["pv"]][s]) else d[["vw"]][s] / w
+  y <- switch(kind, prev = as.numeric(d[["pv"]][s]), pc = d[["va"]][s] / w,
+              d[["vw"]][s] / w)
   r <- lapply(prs, function(p) {
     .ncvdf1(d, s, st, a, b, p, o, y, w, fn)
   })
@@ -2497,6 +2520,20 @@ ncvplt <- function(
   ifelse((b[, h, drop = FALSE] %% 2L == 0L) == one, 2 - fay, fay)
 }
 
+# The data of ncvdf(): those of ncvrt() for the kind of estimate, or for
+# est = "pc" those of ncvpc() with the column chr and its codes val.
+.ncvdfd <- function(inc, pop, type, by, abroad, cap, o, tis, chr, val, fn) {
+  if (o[["kind"]] != "pc") {
+    return(.ncvdat(inc, pop, type, by, abroad, cap, fn,
+                   opt = .ncvpo(o[["kind"]], o[["prev"]], tis, fn)))
+  }
+  if (is.null(chr)) .ckstop(fn, "`chr` is needed for est = \"pc\"")
+  .pnltxt(chr, "chr", fn)
+  val <- .cknum(val, "val", fn, scalar = FALSE)
+  .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val,
+          list(na = o[["na"]]))
+}
+
 # The pairs of groups compared by ncvdf(): none without by, grp, or each
 # group with itself.
 .ncvprs <- function(g, grp, by) {
@@ -2528,24 +2565,37 @@ ncvplt <- function(
             x[[3L]], .ncvlab(x[[2L]]))
   }
   lab <- ifelse(ina, "a", ifelse(inb, "b", "-"))
-  rt <- kind %in% c("rate", "prev")
-  r <- .clas(fn, svymx(y, w, st, d[["ps"]][s],
-                       stat = if (rt) "mean" else "total", by = lab,
-                       ref = "b"))
-  e <- r[["est"]]
-  k <- r[["cmp"]]
-  m <- switch(kind, rate = 1000, prev = 100, 1)
-  ia <- match("a", e[["dom"]])
-  ib <- match("b", e[["dom"]])
-  kc <- match("a", k[["dom"]])
   out <- data.frame(a = .ncvlab(a), b = .ncvlab(b))
   if (!is.null(g)) {
     out[["ga"]] <- p[[1L]]
     out[["gb"]] <- p[[2L]]
   }
+  den <- NULL
+  if (kind == "pc") {
+    # two percentages: the ratios of two domains of one linearisation; a
+    # domain without a victimisation of the type has none (a row of NaN),
+    # and the other interviews, when they have none either, are counted
+    # with b, to which they add 0 (svymx() refuses a ratio of 0 over 0)
+    den <- d[["vw"]][s] / w
+    sd <- vapply(c("a", "b", "-"), function(x) sum(den[lab == x]), 0)
+    if (sd[[1L]] == 0 || sd[[2L]] == 0) {
+      out[c("ea", "sea", "eb", "seb", "diff", "se", "z", "p")] <- NaN
+      return(out)
+    }
+    if (sd[[3L]] == 0) lab[lab == "-"] <- "b"
+  }
+  stat <- switch(kind, rate = , prev = "mean", pc = "ratio", "total")
+  r <- .clas(fn, svymx(y, w, st, d[["ps"]][s], stat = stat, den = den,
+                       by = lab, ref = "b"))
+  e <- r[["est"]]
+  k <- r[["cmp"]]
+  m <- switch(kind, rate = 1000, prev = , pc = 100, 1)
+  ia <- match("a", e[["dom"]])
+  ib <- match("b", e[["dom"]])
+  kc <- match("a", k[["dom"]])
   se <- c(e[["se"]][[ia]], e[["se"]][[ib]], k[["se"]][[kc]])
   if (o[["var"]] == "jkn") {
-    se <- .ncvdfj(d, s, st, ina, inb, o, y, w,
+    se <- .ncvdfj(d, s, st, lab == "a", lab == "b", o, y, w,
                   c(e[["est"]][[ia]], e[["est"]][[ib]]), fn)
   }
   out[["ea"]] <- m * e[["est"]][[ia]]
@@ -2574,9 +2624,11 @@ ncvplt <- function(
     ta <- r[1L, ]
     tb <- r[2L, ]
   } else {
-    den <- if (o[["kind"]] == "rate") w
-    ta <- .ncvrg(d[["vw"]][s], den, ina, hs)
-    tb <- .ncvrg(d[["vw"]][s], den, inb, hs)
+    pc <- o[["kind"]] == "pc"
+    num <- if (pc) d[["va"]][s] else d[["vw"]][s]
+    den <- switch(o[["kind"]], rate = w, pc = d[["vw"]][s], NULL)
+    ta <- .ncvrg(num, den, ina, hs)
+    tb <- .ncvrg(num, den, inb, hs)
   }
   sqrt(c(.ncvrv(ta, th[[1L]], hs, 0), .ncvrv(tb, th[[2L]], hs, 0),
          .ncvrv(ta - tb, th[[1L]] - th[[2L]], hs, 0)))
