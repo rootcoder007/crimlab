@@ -55,7 +55,8 @@
 #' @param keep `NULL` or the names of columns measured once per person,
 #'   repeated on each of the person's rows.
 #' @param codes `TRUE` (the default) turns labelled codes such as
-#'   `"(0) No"` into their numbers.
+#'   `"(0) No"` into their numbers, in the item columns and the `keep`
+#'   columns alike; `FALSE` keeps the text everywhere.
 #' @return With `long = TRUE`, a data frame of one row per person and
 #'   period, in the order of the persons and then of the periods: `id`,
 #'   `time`, the `keep` columns, then one column per item in the order of
@@ -186,7 +187,10 @@ wdlng <- function(
 #' For the population, by period: `n` observed, `off` with an offence,
 #' participation `prev = off / n`, cumulative participation `cum` (the
 #' share of those observed in the period who have offended in it or in an
-#' earlier observed period), `lambda`, offences per offender in the
+#' earlier observed period; its denominator is those observed in the
+#' period, so with persons who enter or leave observation at different
+#' periods it can fall from one period to the next), `lambda`, offences
+#' per offender in the
 #' period, and `rate = prev * lambda`, offences per person, which by age
 #' is the aggregate age-crime curve (Farrington 1986). With \eqn{n_t}
 #' persons observed in period \eqn{t} and \eqn{o_t} of them offending,

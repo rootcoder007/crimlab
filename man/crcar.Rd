@@ -84,7 +84,9 @@ Mazerolle 2001); the share called desisters grows as \code{k} shrinks.
 For the population, by period: \code{n} observed, \code{off} with an offence,
 participation \code{prev = off / n}, cumulative participation \code{cum} (the
 share of those observed in the period who have offended in it or in an
-earlier observed period), \code{lambda}, offences per offender in the
+earlier observed period; its denominator is those observed in the
+period, so with persons who enter or leave observation at different
+periods it can fall from one period to the next), \code{lambda}, offences per offender in the
 period, and \code{rate = prev * lambda}, offences per person, which by age
 is the aggregate age-crime curve (Farrington 1986). With \eqn{n_t}
 persons observed in period \eqn{t} and \eqn{o_t} of them offending,

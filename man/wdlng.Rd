@@ -38,7 +38,8 @@ read when \code{long = FALSE}.}
 repeated on each of the person's rows.}
 
 \item{codes}{\code{TRUE} (the default) turns labelled codes such as
-\code{"(0) No"} into their numbers.}
+\code{"(0) No"} into their numbers, in the item columns and the \code{keep}
+columns alike; \code{FALSE} keeps the text everywhere.}
 }
 \value{
 With \code{long = TRUE}, a data frame of one row per person and
