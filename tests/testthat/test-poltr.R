@@ -152,3 +152,20 @@ test_that("poltr: refusals and one-leaf trees", {
   expect_error(predict(f, cbind(x, x)),
                "poltr: `newx` must have the 1 columns of the fit")
 })
+
+test_that("poltr: learned on one half, valued honestly on the other", {
+  # no row has an effect: the tree's in-sample gain over treating no one
+  # is positive by construction, the held-out value of its rule is not
+  set.seed(12)
+  n <- 2000
+  x <- matrix(runif(n * 3), n)
+  g <- cbind(rnorm(n), rnorm(n))
+  h <- rep(c(TRUE, FALSE), n / 2)
+  f <- poltr(x[h, ], score = g[h, ], depth = 2, minnode = 20)
+  expect_gt(f$total - sum(g[h, 1]), 0)
+  pv <- polval(pol = predict(f, x[!h, ]) - 1, pol2 = 0, score = g[!h, ])
+  expect_lt(abs(pv$est$z[3]), 3)
+  expect_equal(pv$est$est[3],
+               mean((predict(f, x[!h, ]) == 2) * (g[!h, 2] - g[!h, 1])),
+               tolerance = 1e-13)
+})
