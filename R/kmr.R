@@ -31,6 +31,13 @@
 #' `end` each unit's last gap, from its last event to `end`, enters as
 #' censored, so units with long quiet spells count.
 #'
+#' `w` gives the number of durations each row stands for (a table of
+#' durations by their counts): the result is exactly that of the rows
+#' repeated `w` times, so \eqn{n_j} and \eqn{d_j} above are sums of `w`
+#' and `n` in the result is \eqn{\sum w}{sum(w)}. It is a frequency, not a
+#' sampling weight: the standard errors and the test treat every copy as
+#' an observed duration. Not read with `unit`.
+#'
 #' @param time Durations from 0, or with `unit` the times of events:
 #'   finite numbers from 0.
 #' @param event `NULL` (every duration ends in an event) or 1 for an event
@@ -42,6 +49,8 @@
 #' @param end With `unit`, `NULL` or the end of observation: one number at
 #'   or after every time.
 #' @param level The confidence level: one number strictly between 0 and 1.
+#' @param w `NULL`, or the number of durations each row stands for: whole
+#'   numbers from 1, one per row (not with `unit`).
 #' @return An object of class `kmrec`, a list: `km`, one row per group and
 #'   distinct time (`grp`, `time`, `nrisk`, `nevent`, `ncens`, `surv`,
 #'   `se`, `lo`, `hi`); `med`, one row per group (`grp`, `n`, `events`,
@@ -68,6 +77,8 @@
 #' # repeat incidents at three places, watched to day 100
 #' kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
 #'       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
+#' # durations tabulated with their counts
+#' kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
 #' @export
 kmrec <- function(
   time,
@@ -75,9 +86,43 @@ kmrec <- function(
   grp = NULL,
   unit = NULL,
   end = NULL,
-  level = 0.95
+  level = 0.95,
+  w = NULL
 ) {
+  if (!is.null(w)) {
+    fn <- "kmrec"
+    if (!is.null(unit)) {
+      .ckstop(fn, "`w` is not read with `unit`: give one row per event time")
+    }
+    n <- length(time)
+    for (a in c("event", "grp")) {
+      v <- get(a)
+      if (!is.null(v) && length(v) != n) {
+        .ckstop(fn, "`%s` must have one value per row of `time`", a)
+      }
+    }
+    i <- .kmw(w, n, fn)
+    time <- time[i]
+    if (!is.null(event)) event <- event[i]
+    if (!is.null(grp)) grp <- grp[i]
+  }
   .Call(C_clab_r_kmrec, time, event, grp, unit, end, level)
+}
+
+#' The rows repeated by their frequencies w (kmrec(), rptvic()): whole
+#' numbers from 1, one per row; the row of each copy.
+#' @noRd
+.kmw <- function(w, n, fn) {
+  ok <- is.numeric(w) && length(w) == n && !anyNA(w) && all(is.finite(w)) &&
+    all(w >= 1) && all(w == floor(w))
+  if (!ok) {
+    .ckstop(fn, "`w` must be whole numbers from 1, one per row")
+  }
+  # note: the copies are made, so memory grows with sum(w)
+  if (sum(w) > .Machine$integer.max) {
+    .ckstop(fn, "`w` must add up to at most 2147483647")
+  }
+  rep.int(seq_len(n), w)
 }
 
 #' @export

@@ -73,8 +73,31 @@ test_that("recurrence: gaps within units, the last censored at end", {
   expect_identical(gg$med$grp, c("x", "y"))
 })
 
+test_that("kmrec(w = ) is the rows repeated by their counts", {
+  tm <- c(3, 8, 12, 5, 9)
+  ev <- c(1, 0, 1, 1, 1)
+  g <- c("a", "a", "a", "b", "b")
+  w <- c(4, 2, 5, 1, 3)
+  r <- kmrec(tm, ev, g, w = w)
+  # by hand: the rows written out
+  e <- kmrec(rep(tm, w), rep(ev, w), rep(g, w))
+  expect_identical(r, e)
+  expect_identical(r$n, 15L)
+  # group a: 11 at risk at 3 with 4 events, 7 at 8 (censored), 5 at 12
+  a <- r$km[r$km$grp == "a", ]
+  expect_equal(a$surv, c(7 / 11, 7 / 11, 0), tolerance = 1e-15)
+  expect_equal(a$se[1], 7 / 11 * sqrt(4 / (11 * 7)), tolerance = 1e-14)
+  skip_if_not_installed("survival")
+  s <- survival::survfit(survival::Surv(tm, ev) ~ g, weights = w)
+  expect_equal(r$km$surv, s$surv, tolerance = 1e-12)
+  expect_equal(r$km$nrisk, s$n.risk, tolerance = 1e-12)
+})
+
 test_that("bad input is refused", {
   errs("kmrec", list(
+    list("`w` must be whole numbers from 1", 1:3, w = c(1, 2, 0)),
+    list("`w` is not read with `unit`", 1:3, unit = c(1, 1, 2), w = 1:3),
+    list("`event` must have one value per row", 1:3, c(1, 0), w = 1:3),
     list("`time` must be at least 0", c(1, -1)),
     list("`event`", 1:3, c(1, 2, 1)),
     list("not read with `unit`", 1:3, c(1, 1, 1), unit = c(1, 1, 1)),

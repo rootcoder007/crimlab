@@ -49,6 +49,10 @@
 #'   the number of victims.
 #' @param brk `NULL` or the edges of the intervals of time since the
 #'   previous incident: increasing numbers, two at least (needs `t`).
+#' @param w `NULL`, or the number of incidents each row stands for: whole
+#'   numbers from 1, one per row. The result is exactly that of the rows
+#'   repeated `w` times (with `t`, the copies of a row are incidents at one
+#'   time, so their gaps are 0).
 #' @return An object of class `rptvic`, a list: `tab`, one row per number
 #'   of victimisations `k` (from 0 with `pop`): `victims`, `incidents` and,
 #'   with `pop`, `expected`, the Poisson's victims; `stat`, a named vector:
@@ -75,8 +79,19 @@
 #' hh <- sample(1:400, 300, TRUE, prob = rgamma(400, 0.5))
 #' day <- sort(sample(1:365, 300, TRUE))
 #' rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
+#' # one row per victim with its number of incidents
+#' rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
 #' @export
-rptvic <- function(id, t = NULL, pop = NULL, brk = NULL) {
+rptvic <- function(id, t = NULL, pop = NULL, brk = NULL, w = NULL) {
+  if (!is.null(w)) {
+    n <- length(id)
+    if (!is.null(t) && length(t) != n) {
+      .ckstop("rptvic", "`t` must have one value per row of `id`")
+    }
+    i <- .kmw(w, n, "rptvic")
+    id <- id[i]
+    if (!is.null(t)) t <- t[i]
+  }
   .Call(C_clab_r_rptvic, id, t, pop, brk)
 }
 

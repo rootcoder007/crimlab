@@ -1616,6 +1616,26 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 }
 
 #include "jx.inc"
+
+// .kmw(): the rows repeated by their frequencies w (kmrec(), rptvic()),
+// whole numbers from 1, one per row; rep holds the row of each copy.
+bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
+  const Val &o = c["w"];
+  bool ok = isnum(o) && vlen(o) == n;
+  const std::vector<double> w = ok ? dbl(o) : std::vector<double>();
+  double s = 0;
+  for (std::size_t i = 0; ok && i < n; ++i) {
+    ok = std::isfinite(w[i]) && w[i] >= 1 && w[i] == std::floor(w[i]);
+    if (ok) s += w[i];
+  }
+  if (!ok) return c.fail("`w` must be whole numbers from 1, one per row.");
+  if (s > 2147483647.0) return c.fail("`w` must add up to at most 2147483647.");
+  rep.clear();
+  rep.reserve(static_cast<std::size_t>(s));
+  for (std::size_t i = 0; i < n; ++i) rep.insert(rep.end(), static_cast<std::size_t>(w[i]), i);
+  return true;
+}
+
 #include "jfair.inc"
 #include "jtrace.inc"
 #include "jaor.inc"
@@ -1949,7 +1969,7 @@ const Ent ents[] = {
     {"trndrr", "y x? expo? seas? alt? level?", trndrr},
     {"cusrv", "y expd? start? k? h? trans? reset?", cusrv},
     {"xcser", "x y lagmax? dif? level?", xcser},
-    {"kmrec", "time event? grp? unit? end? level?", kmrec},
+    {"kmrec", "time event? grp? unit? end? level? w?", kmrec},
     {"hypq", "lam pref mu? queue? tt?", hypq},
     {"sdbsim", "n steps mode? a0? omega? eta? gam? theta? dt? b? rho? dx? dif? eps? z? sup? seed?", sdbsim},
     {"sdbthr", "a0 omega eps dif gam eta z? k?", sdbthr},
@@ -2045,7 +2065,7 @@ const Ent ents[] = {
     {"ibench", "y off x? minn? fdr? dr? local?", ibench},
     {"lnroc", "tp pick conf proc? size? far? nboot? seed? level?", lnroc},
     {"lnsize", "choice k? susp? level?", lnsize},
-    {"rptvic", "id t? pop? brk?", rptvic},
+    {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},
     {"bayout", "x freq? b? w? acty? alpha? at?", bayout},
     {"bufexp", "x y? src r w? lonlat?", bufexp},
