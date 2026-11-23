@@ -657,29 +657,18 @@ reference:
       - evfilt
       - spsir
       - sfrail
-      - sfcure
       - spbias
   - title: Summary statistics
     desc: Means, spreads, quantiles, ranks, weights and draws computed by the compiled core, the same in R and in every other front end.
     contents:
       - cmn
-      - cvari
-      - ccorr
       - csdev
-      - cdistm
       - cnormpdf
-      - cnormlpdf
       - cmom
       - cqnt
-      - cmed
-      - cmad
-      - ciqr
-      - ctkyfnc
       - ctrmmean
-      - cwinsmean
       - cwtd
       - cspr
-      - cmidrk
       - ccovm
       - cbootmean
       - cipw
@@ -722,9 +711,7 @@ reference:
   - title: Categorical integrity
     desc: Category codes decoded and recoded by name, never by position, each recode proved by a cross-tabulation and checked against the counts a release published.
     contents:
-      - deccodes
       - grdrcd
-      - relbl
       - grdlvls
       - declbld
       - grdbin
@@ -749,14 +736,9 @@ reference:
     desc: Period-over-period change tables labelled, summarised and written to CSV, TSV, JSON, Markdown, HTML and PDF for police services, corrections and courts alike; the delimited and JSON writers keep every digit and every code.
     contents:
       - yoylbl
-      - fylbl
       - yoysmry
       - yoycsv
-      - yoytsv
-      - yoyjs
-      - yoymd
       - yoyhtml
-      - yoypdf
       - yoywr
   - title: Describing a table
     desc: The look at a table before trusting it - the shape of every column,
