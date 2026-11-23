@@ -131,7 +131,7 @@ bool basev(Ctx &c, const std::vector<std::string> &lev, int &b) {
     b = sat<int>(it - lev.begin());
     return true;
   }
-  if (e->t == Val::NUM && e->n == std::floor(e->n) && e->n >= 1 && e->n <= sat<double>(lev.size())) {
+  if (e->t == Val::NUM && e->n == std::floor(e->n) && e->n >= 1 && e->n <= static_cast<double>(lev.size())) {
     b = sat<int>(e->n) - 1;
     return true;
   }
@@ -170,10 +170,10 @@ void nwc(double x1, double m1, double x2, double m2, double z, double &lo, doubl
 
 // Quantile type 7 of sorted v at p.
 double q7(const std::vector<double> &v, double p) {
-  const double h = (sat<double>(v.size()) - 1) * p;
+  const double h = (static_cast<double>(v.size()) - 1) * p;
   const std::size_t i = sat<std::size_t>(std::floor(h));
   if (i + 1 >= v.size()) return v.back();
-  return v[i] + (h - sat<double>(i)) * (v[i + 1] - v[i]);
+  return v[i] + (h - static_cast<double>(i)) * (v[i + 1] - v[i]);
 }
 
 // .rkpct(): percentile limits of the finite values of v.
@@ -498,6 +498,319 @@ bool cnftab(Ctx &c, Val &out) {
   put(out, "lev", unbox(vstrs(lev)));
   put(out, "base", vstr(glev[sat<std::size_t>(b0)]));
   put(out, "ci", vstr(nb > 0 ? "bootstrap" : "wilson"));
+  put(out, "level", vnum(level));
+  put(out, "nboot", vnum(nb));
+  return true;
+}
+
+// .rkscr(): finite numbers, one per case (n of them when n > 0), in the
+// words of .cknum().
+bool scrv(Ctx &c, const Val &o, const char *nm, std::size_t n, std::vector<double> &v) {
+  v.clear();
+  if (o.t == Val::NUL) return c.fail("`%s` must be numeric, got NULL.", nm);
+  auto one1 = [&v](const Val &e) {
+    if (e.t == Val::NUM) v.push_back(e.n);
+    else if (e.t == Val::NUL) v.push_back(NaN);
+    else return false;
+    return true;
+  };
+  bool ok = true, mat = false;
+  if (o.t == Val::ARR) {
+    for (const Val &e : o.a) {
+      if (e.t == Val::ARR) mat = true;
+      else ok = ok && one1(e);
+    }
+  } else {
+    ok = one1(o);
+  }
+  if (mat) return c.fail("`%s` must be a vector, one value per case.", nm);
+  if (!ok) return c.fail("`%s` must be numeric, got character.", nm);
+  if (v.empty()) return c.fail("`%s` must have at least one value.", nm);
+  for (double x : v) {
+    if (!std::isfinite(x)) return c.fail("`%s` must be finite, with no missing values.", nm);
+  }
+  if (n > 0 && v.size() != n) {
+    return c.fail("`%s` must have one value per case (%d), not %d.", nm, sat<int>(n), sat<int>(v.size()));
+  }
+  return true;
+}
+
+// .rkbin(): 0 or 1, n of them; with both, each present.
+bool binv(Ctx &c, const Val &o, const char *nm, std::size_t n, bool both, std::vector<int> &y) {
+  CK(bin01(c, o, nm, n, y));
+  if (both) {
+    int s = 0;
+    for (int v : y) s += v;
+    if (s == 0 || s == sat<int>(n)) return c.fail("`%s` must hold both outcomes, 0 and 1.", nm);
+  }
+  return true;
+}
+
+// A positive number or left out (has false).
+bool posd(Ctx &c, const char *nm, bool &has, double &v) {
+  has = c.has(nm);
+  if (!has) return true;
+  CK(numd(c, nm, 0.0, -HUGE_VAL, HUGE_VAL, v));
+  if (v <= 0) return c.fail("`%s` must be positive.", nm);
+  return true;
+}
+
+// The candidate cuts of cstcut(): index 0 is -Inf, index j the j-th
+// distinct score; weighted counts of the rule "score > cut".
+struct Path {
+  std::vector<double> tp, fp, fn, tn;
+  std::vector<char> can;
+};
+
+// .rkpath(): j the index from 0 of each case's score among the m distinct
+// scores, w the case weights.
+Path path(const std::vector<int> &j, std::size_t m, const std::vector<int> &y, const std::vector<double> &w) {
+  std::vector<double> pos(m, 0.0), neg(m, 0.0);
+  for (std::size_t i = 0; i < j.size(); ++i) (y[i] ? pos : neg)[sat<std::size_t>(j[i])] += w[i];
+  double P = 0.0, N = 0.0;
+  for (std::size_t k = 0; k < m; ++k) {
+    P += pos[k];
+    N += neg[k];
+  }
+  Path p;
+  double cp = 0.0, cn = 0.0;
+  for (std::size_t k = 0; k <= m; ++k) {
+    if (k > 0) {
+      cp += pos[k - 1];
+      cn += neg[k - 1];
+    }
+    p.tp.push_back(P - cp);
+    p.fp.push_back(N - cn);
+    p.fn.push_back(cp);
+    p.tn.push_back(cn);
+    p.can.push_back(k == 0 || pos[k - 1] + neg[k - 1] > 0);
+  }
+  return p;
+}
+
+// .rkpick(): the index of the chosen cut (-1 when none qualifies) and
+// whether the cap changed it. mthd 0 ratio, 1 cost, 2 bayes, 3 cap.
+int pickc(const Path &p, const std::vector<double> &u, int mthd, double ratio, bool hcap, double cap, bool &capped) {
+  const std::size_t m = p.tp.size();
+  const double n = p.tp[0] + p.fp[0];
+  capped = false;
+  auto ok = [&](std::size_t k) { return p.can[k] && (!hcap || (p.tp[k] + p.fp[k]) / n <= cap); };
+  if (mthd == 3) {
+    for (std::size_t k = 0; k < m; ++k) {
+      if (ok(k)) return sat<int>(k);
+    }
+    return -1;
+  }
+  if (mthd == 2) {
+    std::size_t k = 0;
+    for (double x : u) k += x <= 1 / (1 + ratio);
+    if (!hcap || (p.tp[k] + p.fp[k]) / n <= cap) return sat<int>(k);
+    capped = true;
+    for (std::size_t q = k + 1; q < m; ++q) {
+      if (ok(q)) return sat<int>(q);
+    }
+    return -1;
+  }
+  auto crit = [&](std::size_t k) {
+    return mthd == 0 ? std::fabs(std::log(p.fp[k] / p.fn[k]) - std::log(ratio)) : p.fp[k] + ratio * p.fn[k];
+  };
+  auto last = [&](bool free) {
+    int best = -1;
+    double bv = HUGE_VAL;
+    for (std::size_t k = 0; k < m; ++k) {
+      if (!(free ? p.can[k] != 0 : ok(k))) continue;
+      const double v = crit(k);
+      if (!std::isfinite(v)) continue;
+      if (best < 0 || v <= bv) {
+        best = sat<int>(k);
+        bv = v;
+      }
+    }
+    return best;
+  };
+  const int i = last(false);
+  capped = i >= 0 && i != last(true);
+  return i;
+}
+
+// .rkrule(): use, tpr, fpr, ppv, npv, fp / (fp + fn), fp / (fp + tp), loss.
+void rule(double tp, double fp, double tn, double fn, double r, double *o) {
+  const double n = tp + fp + tn + fn;
+  o[0] = (tp + fp) / n;
+  o[1] = tp / (tp + fn);
+  o[2] = fp / (fp + tn);
+  o[3] = tp / (tp + fp);
+  o[4] = tn / (tn + fn);
+  o[5] = fp / (fp + fn);
+  o[6] = fp / (fp + tp);
+  o[7] = (fp + r * fn) / n;
+}
+
+// .rkcnt(): tp, fp, tn, fn of "score > cut" for all cases (row 0) and for
+// each of the G groups when G > 1.
+std::vector<double> cntc(const std::vector<double> &s, const std::vector<int> &y, const std::vector<int> &g,
+                         std::size_t G, double cut, const std::vector<double> &w) {
+  const std::size_t R = G > 1 ? G + 1 : 1;
+  std::vector<double> c4(R * 4, 0.0);
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    const bool f = s[i] > cut;
+    const std::size_t k = f ? (y[i] ? 0 : 1) : (y[i] ? 3 : 2);
+    c4[k] += w[i];
+    if (G > 1) c4[(sat<std::size_t>(g[i]) + 1) * 4 + k] += w[i];
+  }
+  return c4;
+}
+
+// Quantile type 1 (an order statistic) of sorted v at p.
+double q1(const std::vector<double> &v, double p) {
+  const double np = static_cast<double>(v.size()) * p;
+  double j = std::floor(np + 4 * std::numeric_limits<double>::epsilon());
+  if (np > j + 4 * std::numeric_limits<double>::epsilon()) j += 1;
+  const std::size_t i = j < 1 ? 0 : sat<std::size_t>(j) - 1;
+  return v[std::min(i, v.size() - 1)];
+}
+
+bool cstcut(Ctx &c, Val &out) {
+  std::vector<double> s;
+  CK(scrv(c, c["score"], "score", 0, s));
+  const std::size_t n = s.size();
+  std::vector<int> y;
+  CK(binv(c, c["y"], "y", n, true, y));
+  bool hr = false, hcap = c.has("cap");
+  double r = 1.0, cap = 1.0;
+  CK(posd(c, "ratio", hr, r));
+  if (hcap) CK(numd(c, "cap", 1.0, 0.0, 1.0, cap));
+  std::vector<int> g;
+  std::vector<std::string> glev;
+  CK(grpv(c, n, g, glev));
+  double level = 0.0, z = 0.0;
+  CK(klvl(c, level, z));
+  int nb = 0;
+  CK(intd(c, "nboot", 0, 0, 1e6, nb));
+  if (!hr && !hcap) return c.fail("give `ratio`, `cap` or both.");
+  static const char *const mn[] = {"ratio", "cost", "bayes", "cap"};
+  int mthd = 3;
+  if (hr) CK(pickd(c, "mthd", mn, 3, 0, mthd));
+  std::vector<double> u(s);
+  std::sort(u.begin(), u.end());
+  u.erase(std::unique(u.begin(), u.end()), u.end());
+  if (mthd == 2 && (u.front() < 0 || u.back() > 1)) {
+    return c.fail("`score` must be probabilities in [0, 1] for mthd = \"bayes\".");
+  }
+  std::uint64_t sd = 0;
+  if (nb > 0) CK(seedv(c, sd));
+  const std::size_t m = u.size(), G = glev.size(), R = G > 1 ? G + 1 : 1;
+  std::vector<int> j(n);
+  for (std::size_t i = 0; i < n; ++i) j[i] = sat<int>(std::lower_bound(u.begin(), u.end(), s[i]) - u.begin());
+  const double r1 = hr ? r : 1.0, cb = hr ? 1 / (1 + r) : NaN;
+  auto val = [&](int i, bool capped) {
+    if (mthd == 2 && !capped) return cb;
+    return i == 0 ? -HUGE_VAL : u[sat<std::size_t>(i) - 1];
+  };
+  const std::vector<double> w1(n, 1.0);
+  const Path p = path(j, m, y, w1);
+  bool capped = false;
+  const int i0 = pickc(p, u, mthd, r, hcap, cap, capped);
+  if (i0 < 0) return c.fail("no cut leaves both false positives and false negatives.");
+  const double cut = val(i0, capped);
+  const std::vector<double> cnt = cntc(s, y, g, G, cut, w1);
+  auto stats = [&](const std::vector<double> &c4) {
+    std::vector<double> o(R * 8);
+    for (std::size_t q = 0; q < R; ++q) {
+      rule(c4[q * 4], c4[q * 4 + 1], c4[q * 4 + 2], c4[q * 4 + 3], r1, &o[q * 8]);
+    }
+    return o;
+  };
+  auto od = [](double v) { return v / (1 - v); };
+  static const char *const sn[] = {"use", "tpr", "fpr", "ppv", "npv", "fpfn", "fpt", "loss"};
+  std::vector<std::string> gl = {"all"};
+  if (G > 1) gl.insert(gl.end(), glev.begin(), glev.end());
+  auto frame = [&](const std::vector<double> &o, Frame &f) {
+    for (std::size_t k = 0; k < 8; ++k) {
+      std::vector<double> col(R);
+      for (std::size_t q = 0; q < R; ++q) col[q] = k == 5 || k == 6 ? od(o[q * 8 + k]) : o[q * 8 + k];
+      f.num(sn[k], col);
+    }
+  };
+  double cl = NaN, ch = NaN;
+  Val vlo, vhi;
+  if (nb > 0) {
+    Rng rng(sd);
+    std::vector<double> cv;
+    std::vector<std::vector<double>> bt(R * 8);
+    std::vector<double> w(n);
+    for (int b = 0; b < nb; ++b) {
+      std::fill(w.begin(), w.end(), 0.0);
+      for (std::size_t i = 0; i < n; ++i) {
+        w[std::min(sat<std::size_t>(rng.u() * static_cast<double>(n)), n - 1)] += 1;
+      }
+      bool cp = false;
+      const int ib = pickc(path(j, m, y, w), u, mthd, r, hcap, cap, cp);
+      if (ib < 0) continue;
+      const double cb1 = val(ib, cp);
+      cv.push_back(cb1);
+      const std::vector<double> o = stats(cntc(s, y, g, G, cb1, w));
+      for (std::size_t k = 0; k < R * 8; ++k) bt[k].push_back(o[k]);
+    }
+    std::vector<double> lo(R * 8), hi(R * 8);
+    for (std::size_t k = 0; k < R * 8; ++k) pct(bt[k], z, lo[k], hi[k]);
+    Frame fl, fh;
+    fl.str("group", gl);
+    fh.str("group", gl);
+    frame(lo, fl);
+    frame(hi, fh);
+    vlo = fl.o;
+    vhi = fh.o;
+    if (!cv.empty()) {
+      std::sort(cv.begin(), cv.end());
+      const double a = clab_pnorm(-z);
+      cl = q1(cv, a);
+      ch = q1(cv, 1 - a);
+    }
+  }
+  out = vobj();
+  put(out, "cut", vnum(cut));
+  put(out, "cutlo", vnum(cl));
+  put(out, "cuthi", vnum(ch));
+  put(out, "capped", vbool(capped));
+  put(out, "bayes", vnum(cb));
+  Frame ft;
+  ft.str("group", gl);
+  static const char *const cn4[] = {"tp", "fp", "tn", "fn"};
+  std::vector<double> col(R);
+  for (std::size_t q = 0; q < R; ++q) col[q] = cnt[q * 4] + cnt[q * 4 + 1] + cnt[q * 4 + 2] + cnt[q * 4 + 3];
+  ft.num("n", col);
+  for (std::size_t k = 0; k < 4; ++k) {
+    for (std::size_t q = 0; q < R; ++q) col[q] = cnt[q * 4 + k];
+    ft.num(cn4[k], col);
+  }
+  frame(stats(cnt), ft);
+  put(out, "tab", ft.o);
+  put(out, "lo", vlo);
+  put(out, "hi", vhi);
+  Frame fp;
+  std::vector<double> cuts(m + 1), use(m + 1), ff(m + 1), ls(m + 1);
+  std::vector<int> okv(m + 1);
+  for (std::size_t k = 0; k <= m; ++k) {
+    cuts[k] = k == 0 ? -HUGE_VAL : u[k - 1];
+    use[k] = (p.tp[k] + p.fp[k]) / static_cast<double>(n);
+    ff[k] = p.fp[k] / p.fn[k];
+    ls[k] = (p.fp[k] + r1 * p.fn[k]) / static_cast<double>(n);
+    okv[k] = !hcap || use[k] <= cap;
+  }
+  fp.num("cut", cuts);
+  fp.num("tp", p.tp);
+  fp.num("fp", p.fp);
+  fp.num("tn", p.tn);
+  fp.num("fn", p.fn);
+  fp.num("use", use);
+  fp.num("fpfn", ff);
+  fp.num("loss", ls);
+  fp.lgl("ok", okv.data(), okv.size());
+  put(out, "path", fp.o);
+  put(out, "mthd", vstr(mn[mthd]));
+  put(out, "ratio", vnum(hr ? r : NaN));
+  put(out, "cap", vnum(hcap ? cap : NaN));
   put(out, "level", vnum(level));
   put(out, "nboot", vnum(nb));
   return true;

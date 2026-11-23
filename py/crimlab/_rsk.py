@@ -144,3 +144,100 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
     """
     return jcall("cnftab", y=y, pred=pred, grp=grp, loss=loss, base=base, level=level,
                  nboot=nboot, seed=seed)
+
+
+def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = None,
+           mthd: Any = "ratio", level: Any = 0.95, nboot: Any = 0, seed: Any = None) -> Any:
+    r"""Cut-off for a target cost ratio or a cap on the share flagged.
+
+    Finds the cut on a risk score (a case is flagged when its score
+    exceeds the cut) that delivers a target ratio of the cost of a false
+    negative to that of a false positive, a cap on the share flagged, or
+    both, and reports the table at the cut for all cases and by group.
+
+    Parameters
+    ----------
+    score : sequence of float
+        Risk scores, higher meaning riskier; probabilities in [0, 1] for
+        ``mthd="bayes"``.
+    y : sequence
+        Outcomes, 0 or 1, both present.
+    ratio : float, optional
+        Target cost ratio :math:`r = R_{fn}/R_{fp}`, positive.
+    cap : float, optional
+        Largest share of cases that may be flagged, from 0 to 1.
+    grp : sequence, optional
+        Group of each case, for the table by group.
+    mthd : {"ratio", "cost", "bayes"}
+        The rule used with ``ratio``.
+    level : float
+        Confidence level, strictly between 0 and 1.
+    nboot : int
+        0 for no intervals, or the number of bootstrap replicates.
+    seed : int, optional
+        Seed of the bootstrap; needed when ``nboot > 0``.
+
+    Returns
+    -------
+    Record
+        ``cut``, ``cutlo``, ``cuthi``, ``capped``, ``bayes``
+        (:math:`1/(1 + r)`), ``tab`` (a row for all cases and one per
+        group: ``n``, ``tp``, ``fp``, ``tn``, ``fn``, ``use``, ``tpr``,
+        ``fpr``, ``ppv``, ``npv``, ``fpfn``, ``fpt``, ``loss``), ``lo``
+        and ``hi`` (limits, None when ``nboot`` is 0), ``path`` (every
+        candidate cut), ``mthd``, ``ratio``, ``cap``, ``level``,
+        ``nboot``.
+
+    Notes
+    -----
+    The rule with cut :math:`c` flags :math:`\hat Y_c = 1\{S > c\}`, with
+    counts :math:`TP(c), FP(c), TN(c), FN(c)` and use rate :math:`u(c) =
+    (TP + FP)/n`. Candidates are :math:`-\infty` and each distinct score.
+
+    ``"ratio"`` (Berk 2019, sec. 7.1):
+
+    .. math:: \hat c = \arg\min_c |\log\{FP(c)/FN(c)\} - \log r|
+
+    over candidates with both kinds of error. ``"cost"``:
+
+    .. math:: \hat c = \arg\min_c \{FP(c) + r\,FN(c)\}.
+
+    ``"bayes"``, for a calibrated probability, flags when
+
+    .. math:: S > c_B = \frac{R_{fp}}{R_{fp} + R_{fn}} = \frac{1}{1 + r}.
+
+    Without ``ratio``: :math:`\hat c = \min\{c: u(c) \le \mathrm{cap}\}`.
+    With both, the choice is among candidates with :math:`u(c) \le
+    \mathrm{cap}`; ``capped`` says the cap changed it. Ties go to the
+    highest cut. In the table, ``fpfn`` is :math:`FP/FN`, ``fpt`` is
+    :math:`FP/TP` (so :math:`ppv = 1/(1 + fpt)`), and ``loss`` is
+    :math:`(FP + r\,FN)/n` (:math:`r = 1` without ``ratio``).
+
+    With ``nboot > 0`` the cases are resampled, the cut chosen again in
+    each resample and its table recomputed; limits are percentile limits
+    (quantile type 7; order statistics, type 1, for the cut; ``fpfn`` and
+    ``fpt`` through the shares :math:`FP/(FP + FN)`, :math:`FP/(FP +
+    TP)`). The score is taken as given; the function does not fit,
+    recalibrate or choose the cost ratio.
+
+    References
+    ----------
+    Berk, R. (2019). Machine Learning Risk Assessments in Criminal Justice
+    Settings. Springer. doi:10.1007/978-3-030-02272-3
+
+    Berk, R. and Hyatt, J. (2015). Machine learning forecasts of risk to
+    inform sentencing decisions. Federal Sentencing Reporter, 27(4),
+    222-228. doi:10.1525/fsr.2015.27.4.222
+
+    Elkan, C. (2001). The foundations of cost-sensitive learning.
+    Proceedings of IJCAI-01, 973-978.
+
+    Examples
+    --------
+    >>> r = cstcut(score=[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95],
+    ...            y=[0, 0, 0, 1, 0, 0, 1, 0, 1, 1], ratio=3)
+    >>> r["cut"]
+    0.4
+    """
+    return jcall("cstcut", score=score, y=y, ratio=ratio, cap=cap, grp=grp, mthd=mthd,
+                 level=level, nboot=nboot, seed=seed)
