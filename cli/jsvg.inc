@@ -334,9 +334,14 @@ inline void rng(const std::vector<double> &v, double &a, double &b) {
     a = 0;
     b = 1;
   }
-  if (b - a == 0) {
-    a -= 0.5;
-    b += 0.5;
+  // a range that is one value up to rounding (ibench() with every officer
+  // at the rate of the benchmark: widths of 1e-16) gets the width 1 that one
+  // value gets; a width of a few units in the last place would ask the axis
+  // for billions of ticks
+  if (b - a <= 1e-10 * std::max({std::fabs(a), std::fabs(b), 1.0})) {
+    const double m = a + (b - a) / 2;
+    a = m - 0.5;
+    b = m + 0.5;
   }
 }
 inline It line(std::vector<double> x, std::vector<double> y, const std::string &col, int lty = 1, double lw = 2) {
