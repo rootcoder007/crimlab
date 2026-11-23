@@ -48,9 +48,12 @@ may be \code{NULL} when \code{pred} is given (no learner then reads it).}
 
 \item{fold}{The fold of each row, whole numbers from 1 to the number of
 folds (at least 2), each used; or a matrix of them, one column per
-repetition of the cross-fitting. With \code{pred} given, \code{NULL} puts every
-row in one fold: for \code{"atte"} the treated share is then that of the
-whole sample.}
+repetition of the cross-fitting. \code{NULL} (the default) without \code{pred}:
+five folds of sizes that differ by at most one, the rows dealt at
+random from \code{seed} by the generator \code{\link[=suplrn]{suplrn()}} deals its folds with
+(the same folds in R, on the command line and in Python; at least
+five rows). With \code{pred} given, \code{NULL} puts every row in one fold: for
+\code{"atte"} the treated share is then that of the whole sample.}
 
 \item{z}{The instrument (\code{"pliv"}; 0 and 1 for \code{"iivm"}), else \code{NULL}.}
 
@@ -255,8 +258,10 @@ form on all rows. The cross-fitted estimate needs the folds: without
 them, predictions fitted on the same rows they are evaluated on can
 bias the estimate when the learners are flexible.
 
-Errors, beyond each argument's own: \code{fold} or \code{x} \code{NULL} without
-\code{pred}; \code{arm = TRUE} for another model or with several columns of
+Errors, beyond each argument's own: \code{x} \code{NULL} without \code{pred}, or
+\code{fold} \code{NULL} without \code{pred} when there are fewer than five rows or
+\code{seed} is not a number from 0; \code{arm = TRUE} for another model or with
+several columns of
 \code{fold}; an arm mean that is not finite.
 }
 \examples{
