@@ -243,6 +243,15 @@
   and `bartfx()` (Bayesian additive regression trees, numeric or probit).
   `suplrn()`, `dmlx()` and `ulcate()` take the tree of `cartr()` and the
   boosting of `sgbst()` as the learners `"cart"` and `"boost"`.
+* Risk tools: `cnftab()` reads a K-class confusion table by row and
+  column with skill, cost ratios and intervals; `cstcut()` finds the cut
+  for a cost ratio or a cap; `eqbase()` reweights to equal base rates;
+  `eqthr()` sets group cut-offs for a stated rate or, at least cost, for
+  equal opportunity or equalised odds; `fairfr()` traces the
+  accuracy-fairness frontier and compares five policies; `rskslm()` fits
+  integer risk scores; `optbs()` gives bootstrap optimism-corrected
+  performance; `lrncmp()` compares learners on held-out cases with nested
+  cross-validation; `tripod()` keeps the TRIPOD reporting checklist.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

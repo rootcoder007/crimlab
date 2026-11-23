@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Risk assessment: the functions of R/rsk*.R, reached through clab_jrun()
 (cli/jrsk.inc).
 

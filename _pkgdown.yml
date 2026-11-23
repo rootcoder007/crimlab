@@ -216,6 +216,13 @@ reference:
       - xppdp
       - xpimp
       - rskval
+      - cnftab
+      - cstcut
+      - eqbase
+      - eqthr
+      - fairfr
+      - rskslm
+      - tripod
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of
@@ -363,6 +370,8 @@ reference:
       - svmfit
       - mlpfit
       - bartfx
+      - lrncmp
+      - optbs
   - title: Causal estimates
     desc: Double machine learning by cross-fitting, with the learners above;
       augmented inverse probability weighting and targeted maximum

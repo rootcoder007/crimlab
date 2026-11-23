@@ -11,12 +11,14 @@ from pathlib import Path
 import pytest
 
 import crimlab
-from crimlab import _j, _evt, _lrn, _mdl, _plc, _svyr
+from crimlab import _j, _evt, _lrn, _mdl, _plc, _rsk, _svyr
 
 # the modules of the functions that reach the kernels through clab_jrun()
-MODS = (_j, _evt, _lrn, _mdl, _plc, _svyr)
-# the functions of those modules
-NJ = 563
+MODS = (_j, _evt, _lrn, _mdl, _plc, _rsk, _svyr)
+# the functions of those modules that Python computes itself
+NATIVE = {"optbs"}
+# the functions of those modules on the bridge
+NJ = 570
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
@@ -103,8 +105,10 @@ def test_error_matches_r(f, a, w):
 def test_every_function_of_the_package_has_cases():
     if not CASES:
         pytest.skip("no cli/test.tsv outside the repository")
+    # optbs() of _rsk is computed in Python (its arguments are functions)
     fns = {f for m in MODS for f in dir(m)
-           if callable(getattr(m, f)) and getattr(m, f).__module__ == m.__name__}
+           if callable(getattr(m, f)) and getattr(m, f).__module__ == m.__name__
+           and not f.startswith("_") and f not in NATIVE}
     assert fns == {c[0] for c in CASES}
     assert fns <= set(crimlab.__all__)
     assert len(fns) == NJ

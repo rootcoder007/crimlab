@@ -31,6 +31,7 @@
 #include <cctype>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <initializer_list>
 #include <limits>
 #include <type_traits>
@@ -1676,6 +1677,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jmdl.inc"
 #include "jevt.inc"
 #include "jplc.inc"
+#include "jrsk.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2275,6 +2277,13 @@ const Ent ents[] = {
     {"sndcmp", "y per? mthd? type? ns? nt? nl? ni? no? robust? sdeg? tdeg? ldeg? sjump? tjump? ljump? start?", pl::sndcmp},
     {"locqt", "area type? w? ref? pop? ci? level?", pl::locqt},
     {"snapln", "x y? seg? maxd? lonlat?", pl::snapln},
+    {"cnftab", "y pred grp? loss? base? level? nboot? seed?", rk::cnftab},
+    {"cstcut", "score y ratio? cap? grp? mthd? level? nboot? seed?", rk::cstcut},
+    {"eqbase", "y grp target? ref? w? pred? pred2?", rk::eqbase},
+    {"eqthr", "score y? grp? crit? target? cut? ratio?", rk::eqthr},
+    {"fairfr", "score y? grp? crit? ratio? grid?", rk::fairfr},
+    {"rskslm", "x y size? cmax? imax? c0? loss? wpos? exact? maxenum? fold?", rk::rskslm},
+    {"tripod", "ans? type?", rk::tripod},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
