@@ -3562,7 +3562,9 @@ int clab_thrrk(const double *stops, const double *srch, const double *hits, cons
  * cannot be fitted. Out: res (no x 8, column-major: stops, rate,
  * benchmark, effective size, z, two-sided p, the Benjamini-Hochberg q
  * over the officers with a p, the local fdr; NaN where not tested or not
- * asked); ok (no: 1 when tested); nul (3: the null's delta, sigma and p0,
+ * asked); ok (no: 1 when tested, 2 when tested with the propensity fit
+ * penalised by a ridge of 1e-6 on the slopes because x separates the
+ * officer's stops, 0 when not tested); nul (3: the null's delta, sigma and p0,
  * NaN without local). O(no n p^2) per Newton step. */
 int clab_ibench(const double *y, const int *off, const double *x, int n, int p, int no, int minn, int dr,
                 int local, double *res, int *ok, double *nul);
