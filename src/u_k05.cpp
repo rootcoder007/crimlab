@@ -7,6 +7,12 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "mtr.cpp"
+#include "mvt.cpp"
+#include "net.cpp"
+#include "nnd.cpp"
+#include "oax.cpp"
+#include "ovr.cpp"
 #include "ped.cpp"
 #include "plf.cpp"
 #include "plp.cpp"
@@ -23,8 +29,3 @@
 #include "pwrwin.cpp"
 #include "pws.cpp"
 #include "qn.cpp"
-#include "rct.cpp"
-#include "rdd.cpp"
-#include "rf.cpp"
-#include "rnd.cpp"
-#include "rpk.cpp"

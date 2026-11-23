@@ -7,6 +7,12 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_tox.cpp"
+#include "t_tph.cpp"
+#include "t_trj.cpp"
+#include "t_trn.cpp"
+#include "t_wdq.cpp"
+#include "t_xpl.cpp"
 #include "t_xw.cpp"
 #include "tab.cpp"
 #include "tfr.cpp"
@@ -23,6 +29,3 @@
 #include "vrfp.cpp"
 #include "wcb.cpp"
 #include "wdq.cpp"
-#include "xpl.cpp"
-#include "xw.cpp"
-#include "apx.cpp"

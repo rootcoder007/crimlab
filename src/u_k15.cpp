@@ -7,9 +7,10 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_swt.cpp"
-#include "t_tfr.cpp"
-#include "bpm.cpp"
+#include "t_ped.cpp"
+#include "t_ppx.cpp"
+#include "t_rf.cpp"
+#include "cem.cpp"
 #include "dfit.cpp"
-#include "fpio.cpp"
+#include "dscd.cpp"
 #include "igm.cpp"

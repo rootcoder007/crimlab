@@ -7,7 +7,10 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_did.cpp"
+#include "sp2.cpp"
+#include "svt.cpp"
+#include "syn.cpp"
+#include "t_bnf.cpp"
+#include "t_cgr.cpp"
 #include "t_disp.cpp"
-#include "t_geo.cpp"
-#include "t_learn.cpp"
+#include "t_flw.cpp"

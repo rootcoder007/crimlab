@@ -7,8 +7,8 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_fair.cpp"
+#include "mhk.cpp"
+#include "mip.cpp"
+#include "t_cal.cpp"
 #include "t_frns.cpp"
-#include "t_geo2.cpp"
-#include "cem.cpp"
-#include "dst.cpp"
+#include "t_geo.cpp"

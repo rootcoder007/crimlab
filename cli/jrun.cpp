@@ -62,6 +62,7 @@
 #include "json.h"
 #include "kutil.h"
 #include "learn.h"
+#include "lrn.h"
 #include "pev.h"
 #include "pevc.h"
 #include "pevs.h"
@@ -1597,6 +1598,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jcnc.inc"
 #include "jxw.inc"
 #include "jlearn.inc"
+#include "jlrn.inc"
 #include "jrtm.inc"
 #include "jcba.inc"
 #include "jjdg.inc"
@@ -1867,6 +1869,12 @@ const Ent ents[] = {
     {"enpath", "x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr?", enpath},
     {"lgtreg", "x y tol? maxit?", lgtreg},
     {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?", rfor},
+    {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?", cartr},
+    {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
+    {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},
+    {"svmfit", "x y cost? gamma? cw? w? eps? maxit? newx?", svmfit},
+    {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?", mlpfit},
+    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed?", bartfx},
     {"crchyp", "x y home?", crchyp},
     {"hitscr", "s home", hitscr},
     {"rtmfit", "y lay cell? rad? kind? level?", rtmfit},

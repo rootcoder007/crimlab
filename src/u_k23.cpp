@@ -7,5 +7,5 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_chm.cpp"
-#include "t_knx.cpp"
+#include "t_spt.cpp"
+#include "t_hsp.cpp"

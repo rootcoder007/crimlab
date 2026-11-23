@@ -7,8 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "hwk.cpp"
+#include "t_sreg.cpp"
+#include "t_tfr.cpp"
+#include "dst.cpp"
 #include "idw.cpp"
-#include "rat.cpp"
-#include "t_cal.cpp"
-#include "t_hot.cpp"

@@ -232,6 +232,17 @@
   table, a reference mix or populations. `snapln()` snaps points to street
   segments (exact nearest segment through a grid index) and counts them per
   segment.
+* Six learners: `cartr()` (classification and regression trees with
+  priors, losses, cost-complexity pruning and cross-validation), `rfcls()`
+  (classification forests whose bags are drawn by class, with out-of-bag
+  votes, margins, confusion tables and importance by class, after Berk
+  2019), `sgbst()` (stochastic gradient boosting with six losses, case
+  weights and the choice of trees, shrinkage and size by
+  cross-validation), `svmfit()` (support vector machines with the radial
+  kernel and class bounds), `mlpfit()` (perceptrons of one hidden layer)
+  and `bartfx()` (Bayesian additive regression trees, numeric or probit).
+  `suplrn()`, `dmlx()` and `ulcate()` take the tree of `cartr()` and the
+  boosting of `sgbst()` as the learners `"cart"` and `"boost"`.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

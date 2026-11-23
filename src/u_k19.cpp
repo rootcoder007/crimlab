@@ -7,7 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_ppx.cpp"
-#include "t_sens.cpp"
-#include "mhk.cpp"
-#include "mip.cpp"
+#include "t_kscn.cpp"
+#include "t_lws.cpp"
+#include "hyq.cpp"
+#include "ifx.cpp"

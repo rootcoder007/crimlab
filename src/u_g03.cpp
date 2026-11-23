@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "bpwr.cpp"
 #include "brpv.cpp"
 #include "brtm.cpp"
 #include "bsar.cpp"
@@ -19,4 +20,3 @@
 #include "btm.cpp"
 #include "btox.cpp"
 #include "btph.cpp"
-#include "btxt.cpp"

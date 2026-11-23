@@ -567,6 +567,7 @@ from ._svyr import panatt, svyreg, svyrep, svystd
 from ._mdl import mlvlgt, mnlogt, qntreg
 from ._evt import cmprk, coxreg, dynprb, rskval
 from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
+from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
 from ._out import Ece, Record, Table, Tip, Vector
 from ._pol import clrsmp, expbnd, misrd, rtmhs, sqrtlw
 from ._proof import proof
@@ -578,6 +579,12 @@ from ._upd import updchk
 _upd.notify(__version__)
 
 __all__ = [
+    "bartfx",
+    "cartr",
+    "mlpfit",
+    "rfcls",
+    "sgbst",
+    "svmfit",
     "itsreg",
     "locqt",
     "snapln",
