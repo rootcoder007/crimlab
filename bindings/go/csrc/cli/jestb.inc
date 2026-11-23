@@ -1071,6 +1071,11 @@ bool splfit(Ctx &c, Val &out) {
   return true;
 }
 
+// the warning of a jdgdsp() test with 0 degrees of freedom
+const char *const jdg0 =
+    "the test has 0 degrees of freedom: no stratum holds two decision makers who made both decisions "
+    "(decision makers nested in strata, or a decision constant within each stratum), so q, df and p are not computed.";
+
 // jdgdsp(): the generalised Cochran-Mantel-Haenszel statistic u' V^- u.
 inline double esqf(const Esm &l, const std::vector<char> &keep, const std::vector<double> &u) {
   const std::vector<double> z = esfwd(l, keep, u);
@@ -1174,6 +1179,7 @@ bool jdgdsp(Ctx &c, Val &out) {
   std::vector<double> u(nj);
   for (std::size_t i = 0; i < nj; ++i) u[i] = o[i] - e[i];
   const double qs = df > 0 ? esqf(l, keep, u) : NA;
+  if (df == 0) c.warn.push_back(std::string(c.fn) + ": " + jdg0);
   const double p = df > 0 ? clab_pchisq(qs, df, 0) : NA;
   double pp = NA;
   if (nperm > 0 && df > 0) {

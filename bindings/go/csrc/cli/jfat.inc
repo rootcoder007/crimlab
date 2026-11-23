@@ -277,6 +277,14 @@ bool rndnum(Ctx &c, Val &out) {
   }
   if (s.empty()) return ckstop(c, "`x` holds no positive amount");
   const double pw = std::pow(10.0, dp[0]);
+  double mx = 0;
+  for (const auto &kv : s) {
+    for (double a : kv.second) mx = std::fmax(mx, a);
+  }
+  if (mx * pw >= 9007199254740992.0) {
+    return ckstop(c, "`x` holds amounts of 2^53 / 10^dp or more (%g with dp = %d), whose last digits a double does not hold",
+                  mx, static_cast<int>(dp[0]));
+  }
   Val rg = varr(), lg = varr();
   std::vector<double> rm, rn, rk, rs, re, rp, ll, lw, lb, la, lp, lt, lse, lpd;
   for (const auto &kv : s) {
