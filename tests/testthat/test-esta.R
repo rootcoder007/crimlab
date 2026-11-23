@@ -498,6 +498,9 @@ test_that("nbreg() refuses what it cannot fit", {
   expect_error(nbreg(c(1, NA, 2)), "`y` must be finite numbers")
   expect_error(nbreg(yn, x1[-1]), "`x` must be numeric columns")
   expect_error(nbreg(yn, cbind(x1, x1)), "collinear")
+  # x = 1 only where y > 0: the coefficient runs off to infinity
+  expect_error(nbreg(c(0, 0, 0, 0, 9, 0, 0), c(0, 0, 0, 0, 1, 0, 0)),
+               "no finite fit \\(a covariate separates the zero counts\\)")
   expect_error(nbreg(yn, expo = -en), "`expo` must be positive")
   expect_error(nbreg(yn, tol = 0), "`tol` must be one positive number")
   expect_error(nbreg(yn, maxit = 0.5), "`maxit` must be one whole number")
