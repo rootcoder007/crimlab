@@ -372,8 +372,9 @@ ncvjn <- function(
 #' victimisations of one interview carry one `WGTVICCY` (twice the
 #' interview's weight times the bounding and time-in-sample factors of
 #' the type, section 1.2.2), so the first in the file is taken; a person
-#' or household with more than two interviews in a year is refused (the
-#' groups of the method are those of one or two); when no victim has
+#' or household with more than two interviews in a year of the estimate
+#' is refused (the groups of the method are those of one or two), with
+#' the number of such persons and never their identifiers; when no victim has
 #' exactly one victimisation, \eqn{f_1 = 1}, and the bounding factor is 1
 #' without interviews in time in sample 1 or without a victim among them,
 #' the mean being over the times 2 to 7 present. The standard errors treat
@@ -838,6 +839,7 @@ ncvdf <- function(
   if (length(intersect(a, b)) && any(same)) {
     .ckstop(fn, "`a` and `b` share years of the same group")
   }
+  if (kind == "prev") .ncvpck(d, which(s), fn)
   w <- if (kind == "prev") .ncvpwf(d, which(s), prev, fn) else d[["w"]][s]
   y <- if (kind == "prev") as.numeric(d[["pv"]][s]) else d[["vw"]][s] / w
   r <- lapply(prs, function(p) {
@@ -1733,7 +1735,7 @@ ncvplt <- function(
     d[["va"]] <- .ncvsum(inc[hit, , drop = FALSE], pp, ks)[["w"]]
   }
   if (isTRUE(opt$pv)) {
-    d <- .ncvpvd(d, inc[keep, , drop = FALSE], pp, ks, opt$tis, pers, fn)
+    d <- .ncvpvd(d, inc[keep, , drop = FALSE], pp, ks, opt$tis, pers)
   }
   d
 }
@@ -1770,9 +1772,10 @@ ncvplt <- function(
 # What the prevalence weights need, added to d: per interview the
 # WGTVICCY wv of its first victimisation of the type (0 without), the key
 # pk of its person (or household) and year, h2 its being in quarter 3 or
-# 4, tis its time in sample, and pv the person's being a victim in the
-# year; a person with more than two interviews in a year is refused.
-.ncvpvd <- function(d, ik, pp, ks, tis, pers, fn) {
+# 4, tis its time in sample, pv the person's being a victim in the year,
+# and m3 the person's having more than two interviews in the year, which
+# .ncvpck() refuses for the years of an estimate.
+.ncvpvd <- function(d, ik, pp, ks, tis, pers) {
   pk <- .ncvkey(pp, ks)
   wv <- ik[["wvic"]][match(pk, .ncvkey(ik, ks))]
   d[["wv"]] <- ifelse(is.na(wv), 0, wv)
@@ -1781,16 +1784,25 @@ ncvplt <- function(
   d[["pk"]] <- .clkey(as.character(.pnlv(pp[[ks[[1L]]]])), d[["yr"]])
   d[["tis"]] <- if (!is.null(tis)) .pnlcod(pp[[tis]])
   u <- match(d[["pk"]], unique(d[["pk"]]))
-  m <- tabulate(u)
-  if (any(m > 2L)) {
-    j <- which(u == which(m > 2L)[[1L]])[[1L]]
-    .ckstop(fn, "%s %s has %d interviews in %s: prevalence counts one or two",
-            if (pers) "person" else "household",
-            as.character(.pnlv(pp[[ks[[1L]]]]))[[j]], max(m[u[[j]]]),
-            format(d[["yr"]][[j]]))
-  }
+  d[["m3"]] <- tabulate(u)[u] > 2L
+  d[["unit"]] <- if (pers) "person" else "household"
   d[["pv"]] <- .ncvper(d[["nv"]] > 0, u) > 0
   d
+}
+
+# The refusal of a prevalence over the interviews s when persons (or
+# households) have more than two of them in a year: how many in the first
+# such year, never who they are.
+.ncvpck <- function(d, s, fn) {
+  b <- s[d[["m3"]][s]]
+  if (!length(b)) {
+    return(invisible())
+  }
+  t <- d[["yr"]][[b[[1L]]]]
+  k <- length(unique(d[["pk"]][b[d[["yr"]][b] == t]]))
+  .ckstop(fn, "%d %s%s more than two interviews in %s: prevalence %s", k,
+          d[["unit"]], if (k == 1L) " has" else "s have", format(t),
+          "counts one or two")
 }
 
 # The sums of x over the persons u of the interviews, per interview.
@@ -1882,6 +1894,7 @@ ncvplt <- function(
 # weights, by svymx() or with the weights built again in each half-sample.
 .ncvpv1 <- function(d, s, st, u, o, fn) {
   s <- which(s)
+  .ncvpck(d, s, fn)
   pw <- .ncvpwf(d, s, o[["prev"]], fn)
   y <- as.numeric(d[["pv"]][s])
   g <- if (!is.null(d[["g"]])) d[["g"]][s]
