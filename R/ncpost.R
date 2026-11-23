@@ -33,7 +33,7 @@
 #' Computed on the log scale.
 #'
 #' @section Assumptions and limits:
-#' No drop-out, drop-in or peak heights (see [sclr()] and [gmixlr()] for
+#' No drop-out, drop-in or peak heights (see [semilr()] and [gmixlr()] for
 #' those): a mixture with masked or dropped alleles makes too few
 #' contributors look likely. No coancestry. The posterior depends on the
 #' prior and on `xmax`.
@@ -64,7 +64,7 @@
 #'   Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A.
 #'   J. and Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of
 #'   Forensic Sciences*, 42(2), 213-222. \doi{10.1520/JFS14100J}
-#' @seealso [mixlr()], [ncntst()], [sclr()].
+#' @seealso [mixlr()], [ncntst()], [semilr()].
 #' @examples
 #' mix <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
 #'                   allele = c(14, 15, 16, 17, 16, 17, 18))

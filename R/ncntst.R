@@ -90,7 +90,7 @@
 #'
 #'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3.
-#' @seealso [mixlr()], [ncpost()], [sclr()].
+#' @seealso [mixlr()], [ncpost()], [semilr()].
 #' @examples
 #' mix <- data.frame(locus = "L", allele = c("a", "b", "c", "d"))
 #' freq <- data.frame(locus = "L", allele = c("a", "b", "c", "d"),

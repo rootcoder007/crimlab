@@ -87,7 +87,7 @@ reference:
       - alfreq
       - hwex
       - betaw
-      - sclr
+      - semilr
       - ncpost
       - ncntst
       - dvisc

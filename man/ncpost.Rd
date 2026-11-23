@@ -71,7 +71,7 @@ Computed on the log scale.
 
 \section{Assumptions and limits}{
 
-No drop-out, drop-in or peak heights (see \code{\link[=sclr]{sclr()}} and \code{\link[=gmixlr]{gmixlr()}} for
+No drop-out, drop-in or peak heights (see \code{\link[=semilr]{semilr()}} and \code{\link[=gmixlr]{gmixlr()}} for
 those): a mixture with masked or dropped alleles makes too few
 contributors look likely. No coancestry. The posterior depends on the
 prior and on \code{xmax}.
@@ -96,5 +96,5 @@ J. and Buckleton, J. (1997). Interpreting DNA mixtures. \emph{Journal of
 Forensic Sciences}, 42(2), 213-222. \doi{10.1520/JFS14100J}
 }
 \seealso{
-\code{\link[=mixlr]{mixlr()}}, \code{\link[=ncntst]{ncntst()}}, \code{\link[=sclr]{sclr()}}.
+\code{\link[=mixlr]{mixlr()}}, \code{\link[=ncntst]{ncntst()}}, \code{\link[=semilr]{semilr()}}.
 }

@@ -2,7 +2,7 @@
 //
 // The forensic functions of 0.1.0 written in R (R/frau.R and one file
 // each): lrfpp(), hapmp(), lrverb(), lrdec(), sslr(), scrlr(), lrperf(),
-// bbxerr(), hwex(), betaw(), ncpost(), ncntst(), sclr(), alfreq() and
+// bbxerr(), hwex(), betaw(), ncpost(), ncntst(), semilr(), alfreq() and
 // dvisc(), for clab_jrun(), with the checks of R in their order and words
 // and the arithmetic in R's order. Draws come from clab_unif(), the
 // generator of cunif(), so a seed gives the numbers R gives; outside R a
@@ -1837,7 +1837,7 @@ inline bool scmk(Ctx &c, const Strs &e, const Fq &f, int fi, const Ref &r, const
   return true;
 }
 
-bool sclr(Ctx &c, Val &out) {
+bool semilr(Ctx &c, Val &out) {
   Fq f;
   CK(frfq(c, c["freq"], f));
   const Val &ao = c["alle"];

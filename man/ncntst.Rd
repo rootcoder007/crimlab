@@ -138,5 +138,5 @@ Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
 handbook, chapter 10, section 10.3.3.
 }
 \seealso{
-\code{\link[=mixlr]{mixlr()}}, \code{\link[=ncpost]{ncpost()}}, \code{\link[=sclr]{sclr()}}.
+\code{\link[=mixlr]{mixlr()}}, \code{\link[=ncpost]{ncpost()}}, \code{\link[=semilr]{semilr()}}.
 }

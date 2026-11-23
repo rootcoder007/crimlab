@@ -94,11 +94,11 @@
 #' alle <- data.frame(locus = "L", allele = "a")
 #' freq <- data.frame(locus = "L", allele = c("a", "b"), freq = c(0.1, 0.2))
 #' ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "b")
-#' sclr(alle, freq, ref, hp = "S", nc = 1, d = 0.3, pc = 0.05)
+#' semilr(alle, freq, ref, hp = "S", nc = 1, d = 0.3, pc = 0.05)
 #' @export
-sclr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
+semilr <- function(alle, freq, ref = NULL, hp = NULL, nc, hd = NULL, d = 0.1,
                  pc = 0.05, theta = 0) {
-  nm <- "sclr"
+  nm <- "semilr"
   f <- .frfq(freq, nm)
   .frdf(alle, c("locus", "allele"), "alle", nm)
   la <- .frlab(alle[["locus"]], "alle$locus", nm)
