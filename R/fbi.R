@@ -264,11 +264,13 @@ fbiblk <- function(
 #'
 #' The units. `"incident"`: a row per incident, with the numbers of its
 #' offenses, victims, offenders, arrestees and property records
-#' (`noff`, `nvic`, `nofr`, `narr`, `nprop`). `"offense"`: a row per
-#' offense, with its incident's columns, its name, `crime_against` and
-#' `offense_category_name`, the number of its victims (`nvic`, by
-#' `victim_offense` when given) and the incident's numbers of offenders
-#' and arrestees. `"victim"`: a row per victim-offense pair, with the
+#' (`noff`, `nvic`, `nofr`, `narr`, `nprop`), each only when `tabs` holds
+#' that segment. `"offense"`: a row per offense, with its incident's
+#' columns, its name, `crime_against` and `offense_category_name`, the
+#' number of its victims (`nvic`, by `victim_offense` when given, else by
+#' `victim`) and the incident's numbers of offenders and arrestees
+#' (`nofr`, `narr`), each again only when `tabs` holds the table it is
+#' counted from. `"victim"`: a row per victim-offense pair, with the
 #' victim's, the offense's and the incident's columns and the offense's
 #' name. A column whose name the table already has (`data_year`) is kept
 #' from the unit's own table.
