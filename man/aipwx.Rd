@@ -54,11 +54,13 @@ outcome models are right (Robins, Rotnitzky and Zhao 1994; Bang and
 Robins 2005; Glynn and Quinn 2010). The scores and the predictions are
 the user's, or are fitted here on the whole sample from covariates
 \code{x}. \code{\link[=dmlx]{dmlx()}} (\code{model = "aipw"}) computes the same score from
-nuisances learned out of fold (cross-fitting) by flexible learners;
-prefer \code{\link[=dmlx]{dmlx()}} when the nuisances are learned by machine learning or
-with many covariates, where fitting and evaluating on the same units
-biases the estimate, and this function for parametric nuisances (a
-logistic and a linear model) or predictions that come from elsewhere.
+nuisances learned out of fold (cross-fitting) by flexible learners, and
+with the predictions given (\code{pred}, \code{fold = NULL}, \code{arm = TRUE}) the
+same estimates and standard errors as here; this function also fits
+the parametric nuisances (a logistic and a linear model) itself.
+Prefer cross-fitting when the nuisances are learned by machine learning
+or with many covariates, where fitting and evaluating on the same units
+biases the estimate.
 }
 \details{
 With \eqn{w_i} the weights of \code{\link[=cipw]{cipw()}} (the score kept within \code{trim}

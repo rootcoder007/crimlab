@@ -39,12 +39,11 @@ logit of the propensity score, with replacement (a control may serve
 several treated units), within an optional caliper, and the effect on
 the treated is estimated with the standard error of Abadie and Imbens
 (2006), which accounts for the controls used more than once. \code{\link[=cbatt]{cbatt()}}
-(\code{est = "psm"}) matches greedily without replacement on the score
-itself, and its standard error is that of independent matched sets;
-prefer this function when controls are few against the treated (each
-treated unit then gets its nearest controls whatever the order), and
-\code{\link[=cbatt]{cbatt()}} when a control should stand for one treated unit only. Check
-the balance of the matched sample with \code{\link[=smdbal]{smdbal()}} and the weights \code{w}.
+(\code{est = "psm"}) matches greedily without replacement on the score by
+default; with \verb{tgt = "att", repl = TRUE, calsc = "logit"} (and the same
+\code{k}) it gives this estimate and standard error, without the \code{pairs}
+table and the weights returned here. Check the balance of the matched
+sample with \code{\link[=smdbal]{smdbal()}} and the weights \code{w}.
 }
 \details{
 With \eqn{l_i} the logit of the score, the distance of a treated unit
