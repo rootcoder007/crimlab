@@ -44,7 +44,9 @@ def test_the_version_is_the_r_version():
 def test_proof_names_real_theorems():
     p = crimlab.proof()
     assert list(p) == ["fn", "theorem", "file"]
-    assert len(set(p["theorem"])) == len(p["theorem"])
+    # a theorem can support several functions; each function lists it once
+    pairs = list(zip(p["fn"], p["theorem"]))
+    assert len(set(pairs)) == len(pairs)
     # proof() lists the theorems of every function of the R package, those
     # not bound in Python too: every name is an export of the R package
     r = rnames()
