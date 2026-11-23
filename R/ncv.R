@@ -831,16 +831,14 @@ ncvdf <- function(
                opt = .ncvpo(kind, prev, tis, fn))
   ys <- sort(union(a, b))
   s <- d$yr %in% ys
-  if (!any(s)) {
-    .ckstop(fn, "no interview of positive weight in %s", .ncvlab(ys))
-  }
+  .ncvtwo(sum(s), .ncvlab(ys), fn)
   st <- .ncvst(d, s, ys, ygrp, fn)
   prs <- .ncvprs(d$g[s], grp, by)
   same <- vapply(prs, function(p) identical(p[[1L]], p[[2L]]), NA)
   if (length(intersect(a, b)) && any(same)) {
     .ckstop(fn, "`a` and `b` share years of the same group")
   }
-  w <- if (kind == "prev") .ncvpwy(d, which(s), prev, 1) else d[["w"]][s]
+  w <- if (kind == "prev") .ncvpwf(d, which(s), prev, fn) else d[["w"]][s]
   y <- if (kind == "prev") as.numeric(d[["pv"]][s]) else d[["vw"]][s] / w
   r <- lapply(prs, function(p) {
     .ncvdf1(d, s, st, a, b, p, kind, y, w, fn)
@@ -1705,8 +1703,17 @@ ncvplt <- function(
   }
   w <- .pnlcod(pop[[wn]])
   pos <- !is.na(w) & w > 0
+  if (!any(pos)) .ckstop(fn, "`pop` has no interview of positive weight")
   pp <- pop[pos, , drop = FALSE]
   s <- .ncvsum(inc[keep, , drop = FALSE], pp, ks)
+  if (!all(is.finite(s[["w"]]))) {
+    .ckstop(fn, "`inc$%s` has missing values in victimisations of the type",
+            if (isTRUE(opt$ie) && !is.null(inc[["winc"]])) {
+              "SERIES_IWEIGHT"
+            } else {
+              "WGTVICCY"
+            })
+  }
   d <- list(w = w[pos], yr = floor(.pnlcod(pp[["YEARQ"]])),
             st = as.character(.pnlv(pp[["V2117"]])),
             ps = as.character(.pnlv(pp[["V2118"]])), vw = s[["w"]],
@@ -1807,6 +1814,18 @@ ncvplt <- function(
   out
 }
 
+# The prevalence weights of the whole sample of the interviews s, or the
+# refusal of a file whose victims' weights leave nothing for the
+# non-victims (the factor f2 of .ncvpw1() not positive).
+.ncvpwf <- function(d, s, m, fn) {
+  pw <- .ncvpwy(d, s, m, 1)
+  if (any(pw[!d[["pv"]][s]] <= 0)) {
+    .ckstop(fn, "the victims' prevalence weights exceed the weights of %s",
+            sprintf("the year: the file is too small for prev = \"%s\"", m))
+  }
+  pw
+}
+
 # The prevalence weights of the interviews of one year: weights w,
 # victimisation weights wv, victimisations nv, persons pk, second half
 # h2, time in sample tis.
@@ -1858,7 +1877,7 @@ ncvplt <- function(
 # weights, by svymx() or with the weights built again in each half-sample.
 .ncvpv1 <- function(d, s, st, u, o, fn) {
   s <- which(s)
-  pw <- .ncvpwy(d, s, o[["prev"]], 1)
+  pw <- .ncvpwf(d, s, o[["prev"]], fn)
   y <- as.numeric(d[["pv"]][s])
   g <- if (!is.null(d[["g"]])) d[["g"]][s]
   ps <- d[["ps"]][s]
@@ -1976,12 +1995,20 @@ ncvplt <- function(
   ifelse(is.na(st), NA_character_, paste(k, st, sep = ":"))
 }
 
+# An estimate needs two interviews: the refusal of n below two in the
+# years labelled lab.
+.ncvtwo <- function(n, lab, fn) {
+  if (n == 0L) .ckstop(fn, "no interview of positive weight in %s", lab)
+  if (n == 1L) {
+    .ckstop(fn, "one interview of positive weight in %s: an estimate %s",
+            lab, "needs two at least")
+  }
+}
+
 # The rows of one estimate (the years of u) of ncvrt() or ncvpc().
 .ncvone <- function(d, u, o, fn) {
   s <- d[["yr"]] %in% u[["yrs"]]
-  if (!any(s)) {
-    .ckstop(fn, "no interview of positive weight in %s", format(u[["lab"]]))
-  }
+  .ncvtwo(sum(s), format(u[["lab"]]), fn)
   st <- .ncvst(d, s, u[["yrs"]], o[["ygrp"]], fn)
   if (o[["kind"]] == "pc") {
     return(.ncvpc1(d, s, st, u, o, fn))
@@ -2530,9 +2557,7 @@ ncvplt <- function(
 # an area stay in the design and have no row.
 .ncvsa <- function(d, u, o, fn) {
   s <- d[["yr"]] %in% u[["yrs"]]
-  if (!any(s)) {
-    .ckstop(fn, "no interview of positive weight in %s", format(u[["lab"]]))
-  }
+  .ncvtwo(sum(s), format(u[["lab"]]), fn)
   st <- .ncvsts(d, s, u[["yrs"]], o[["ygrp"]], fn)
   r <- if (o[["kind"]] == "pc") {
     .ncvpc1(d, s, st, u, o, fn)

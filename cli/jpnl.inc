@@ -783,6 +783,7 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
   for (std::size_t i = 0; i < pop.n; ++i) {
     if (!std::isnan(w[i]) && w[i] > 0) pos.push_back(i);
   }
+  if (pos.empty()) return ckstop(c, "`pop` has no interview of positive weight");
   // .ncvsum(): the incidents of each interview of positive weight
   const std::vector<std::string> ki = ncvkey(inc, ks), kp = ncvkey(pop, ks);
   std::map<std::string, std::size_t> at;
@@ -797,6 +798,12 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
     d.nv[f->second] = d.nv[f->second] + nser[i];
     d.vw[f->second] = d.vw[f->second] + wser[i];
     if (hit[i]) d.va[f->second] = d.va[f->second] + wser[i];
+  }
+  for (double e : d.vw) {
+    if (!std::isfinite(e)) {
+      return ckstop(c, "`inc$%s` has missing values in victimisations of the type",
+                    iw.empty() ? "WGTVICCY" : "SERIES_IWEIGHT");
+    }
   }
   for (std::size_t q : pos) {
     d.w.push_back(w[q]);
@@ -856,6 +863,15 @@ struct Nunit {
   std::vector<double> yrs;
   bool pool = false;
 };
+
+// .ncvtwo(): an estimate needs two interviews.
+inline bool ncvtwo(Ctx &c, std::size_t n, const std::string &lab) {
+  if (n == 0) return ckstop(c, "no interview of positive weight in %s", lab.c_str());
+  if (n == 1) {
+    return ckstop(c, "one interview of positive weight in %s: an estimate needs two at least", lab.c_str());
+  }
+  return true;
+}
 
 // .ncvlab(): "2010", "2009-2011", "2001+2011".
 inline std::string ncvlab(const std::vector<double> &y) {
@@ -1289,10 +1305,25 @@ inline std::vector<double> ncvpwy(const Ncvd &d, const std::vector<std::size_t> 
   return out;
 }
 
+// .ncvpwf(): the prevalence weights of the whole sample, or the refusal
+// of a file whose victims' weights leave nothing for the non-victims.
+inline bool ncvpwf(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, int m, std::vector<double> &pw) {
+  static const char *const mn[] = {"ovam", "old", "oiam"};
+  pw = ncvpwy(d, s, m, std::vector<double>());
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    if (!d.pv[s[i]] && pw[i] <= 0) {
+      return ckstop(c, "the victims' prevalence weights exceed the weights of the year: the file is too small for "
+                       "prev = \"%s\"", mn[m]);
+    }
+  }
+  return true;
+}
+
 // .ncvpv1(): a prevalence of the interviews s.
 inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Val &st, const Nunit &u,
                    const Nopt &o, Nrows &r) {
-  const std::vector<double> pw = ncvpwy(d, s, o.prev, std::vector<double>());
+  std::vector<double> pw;
+  CK(ncvpwf(c, d, s, o.prev, pw));
   std::vector<double> y;
   std::vector<std::string> g;
   for (std::size_t q : s) {
@@ -1525,9 +1556,7 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
     for (std::size_t q = 0; q < d.yr.size(); ++q) {
       if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
     }
-    if (s.empty()) {
-      return ckstop(c, "no interview of positive weight in %s", (u.pool ? u.lab : rfmt7(u.year)).c_str());
-    }
+    CK(ncvtwo(c, s.size(), u.pool ? u.lab : rfmt7(u.year)));
     Val st;
     CK(ncvst(c, d, s, u.yrs, o.yg, st));
     CK(o.kind == 4 ? ncvpc1(c, d, s, st, u, o, r) : ncvrt1(c, d, s, st, u, o, r));
@@ -1631,7 +1660,7 @@ bool ncvdf(Ctx &c, Val &out) {
   for (std::size_t q = 0; q < d.yr.size(); ++q) {
     if (in(ys, d.yr[q])) s.push_back(q);
   }
-  if (s.empty()) return ckstop(c, "no interview of positive weight in %s", ncvlab(ys).c_str());
+  CK(ncvtwo(c, s.size(), ncvlab(ys)));
   Val st;
   CK(ncvst(c, d, s, ys, yg, st));
   std::vector<std::pair<std::string, std::string>> prs;
@@ -1653,7 +1682,7 @@ bool ncvdf(Ctx &c, Val &out) {
   }
   const std::string la = ncvlab(a), lb = ncvlab(b);
   std::vector<double> y, w;
-  if (kind == 2) w = ncvpwy(d, s, prev, std::vector<double>());
+  if (kind == 2) CK(ncvpwf(c, d, s, prev, w));
   for (std::size_t j = 0; j < s.size(); ++j) {
     const std::size_t q = s[j];
     if (kind == 2) {
@@ -2101,7 +2130,7 @@ bool ncvst(Ctx &c, Val &out) {
     for (std::size_t q = 0; q < d.yr.size(); ++q) {
       if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
     }
-    if (s.empty()) return ckstop(c, "no interview of positive weight in %s", u.lab.c_str());
+    CK(ncvtwo(c, s.size(), u.lab));
     Val st;
     CK(ncvsts(c, d, s, u.yrs, o, st));
     Nrows x;
