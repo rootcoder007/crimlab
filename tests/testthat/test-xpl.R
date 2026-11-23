@@ -293,3 +293,23 @@ test_that("xpshap() refuses bad input in words", {
                "xpshap: `seed` must be finite, with no missing values.",
                fixed = TRUE)
 })
+
+test_that("xpshap() is near the exact values, its sum off by sampling error", {
+  # two inputs: the exact (interventional) Shapley values by the formula
+  # over the subsets, and efficiency, which they meet exactly
+  set.seed(5)
+  x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
+  f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
+  z <- x[1, ]
+  v <- function(s) {
+    mean(f(cbind(prior = if (1 %in% s) z[[1]] else x[, 1],
+                 age = if (2 %in% s) z[[2]] else x[, 2])))
+  }
+  p1 <- 0.5 * ((v(1) - v(NULL)) + (v(1:2) - v(2)))
+  p2 <- 0.5 * ((v(2) - v(NULL)) + (v(1:2) - v(1)))
+  expect_equal(p1 + p2, unname(f(rbind(z)) - mean(f(x))), tolerance = 1e-12)
+  r <- xpshap(x, f, newx = x[1, , drop = FALSE], nsamp = 20000)
+  expect_lt(max(abs(r$phi - c(p1, p2)) / r$se), 4.5)
+  gap <- sum(r$phi) - (r$pred - r$base)
+  expect_lt(abs(gap) / sqrt(sum(r$se^2)), 4.5)
+})

@@ -353,7 +353,13 @@ print.xpale <- function(x, ...) {
 #'   f(b_2)], \quad se_j = s / \sqrt{M},}{phi_j = mean over t of (f(b_1) -
 #'   f(b_2)), se_j = s / sqrt(M),}
 #' \eqn{M} = `nsamp`, \eqn{s} the standard deviation of the \eqn{M}
-#' differences. A value describes the tool's arithmetic for this person,
+#' differences. The draws of the inputs are independent, so the values
+#' add up to the prediction less the mean prediction only up to sampling
+#' error: the gap has standard error about
+#' \eqn{\sqrt{\sum_j se_j^2}}{sqrt(sum_j se_j^2)} and shrinks as
+#' \eqn{1/\sqrt{M}}{1/sqrt(M)} (efficiency holds exactly for the exact
+#' values, a sum over the \eqn{2^p}{2^p} subsets of inputs, which are not
+#' computed). A value describes the tool's arithmetic for this person,
 #' not a reason in the world: correlated inputs share credit in ways that
 #' depend on the reference data.
 #'
