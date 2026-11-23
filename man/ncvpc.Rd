@@ -16,11 +16,12 @@ ncvpc(
   cap = 10,
   level = 0.95,
   pool = NULL,
-  var = c("tsl", "brr"),
+  var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
-  ygrp = c(1993, 1997, 2006, 2016),
-  est = c("vic", "incident")
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
+  est = c("vic", "incident"),
+  na = c("denominator", "drop")
 )
 }
 \arguments{
@@ -35,13 +36,19 @@ crimes: \code{IDHH}, \code{YEARQ}, \code{WGTHHCY}, \code{V2117}, \code{V2118}).}
 characteristic (\code{"V4399"}, reported to the police, say).}
 
 \item{val}{The codes of \code{chr} that have the characteristic: numbers (a
-labelled value \code{"(1) Yes"} is read as its code).}
+labelled value \code{"(1) Yes"} is read as its code). \code{NULL} (or \code{"all"},
+the form the command line and the other languages take) gives the
+whole distribution: the percentage of each code found in the
+victimisations of the type, one after the other.}
 
 \item{type}{The type of crime: one of the names above, or \code{V4529}
 codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
-domains (sex, age group, region).}
+domains (sex, age group, region): a characteristic of the person or
+household. A characteristic of the incident (a weapon, the place) is
+not a column of \code{pop}: give \code{inc} cut to the incidents that have it,
+and the rate is that of such victimisations in the whole population.}
 
 \item{year}{\code{NULL} (every collection year of \code{pop}) or the years, each
 estimated on its own.}
@@ -58,8 +65,9 @@ from 6, 10 by default (BJS since 2012).}
 estimate) or a list of them (one estimate each, named by the list's
 names or else by their years, \code{"2009-2011"}).}
 
-\item{var}{\code{"tsl"} (Taylor linearisation, the default) or \code{"brr"}
-(balanced repeated replication).}
+\item{var}{\code{"tsl"} (Taylor linearisation, the default), \code{"brr"}
+(balanced repeated replication) or \code{"jkn"} (the stratified
+delete-one jackknife).}
 
 \item{fay}{Fay's coefficient \eqn{k} for \code{var = "brr"}: from 0
 (included, the default) to 1 (excluded).}
@@ -68,17 +76,23 @@ names or else by their years, \code{"2009-2011"}).}
 not flagged: 30 by default.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
-last: increasing whole numbers.}
+last: increasing whole numbers, the last \code{Inf} for a group without
+an end.}
 
 \item{est}{\code{"vic"} (the default), percentages of victimisations, or
 \code{"incident"}, percentages of incidents.}
+
+\item{na}{\code{"denominator"} (the default): a victimisation whose \code{chr}
+is missing stays in the denominator; \code{"drop"}: it is left out.}
 }
 \value{
-A data frame with a row per year (or pool) and domain: \code{year}
-(or \code{pool}), \code{group} (with \code{by}), \code{pc} (percent), \code{se}, \code{lo}, \code{hi},
+A data frame with a row per year (or pool) and domain (and,
+with \code{val = NULL}, per code, in the column \code{val} after the year):
+\code{year} (or \code{pool}), \code{group} (with \code{by}), \code{pc} (percent), \code{se}, \code{lo},
+\code{hi},
 \code{cv}, \code{rse}, \code{nvic} (the victimisations of the denominator, with
-their series), \code{df} and \code{flag}; attribute \code{"unmatched"} as for
-\code{\link[=ncvrt]{ncvrt()}}.
+their series), \code{df}, \code{flag} and \code{zero} (a percentage of 0); attribute
+\code{"unmatched"} as for \code{\link[=ncvrt]{ncvrt()}}.
 }
 \description{
 The percentage of the victimisations of a type of crime that have a
@@ -95,7 +109,16 @@ codes \code{val}, the percentage is
 \deqn{P = 100 \hat p, \qquad \hat p = \frac{\sum_{l \in A, D}
   v_l}{\sum_{l \in D} v_l}}{P = 100 p, p = sum_A,D v / sum_D v}
 (Shook-Sa, Couzens and Berzofsky 2015, section 3.1.2). A victimisation
-whose \code{chr} is missing or another code counts in the denominator only.
+whose \code{chr} is another code counts in the denominator only. One whose
+\code{chr} is missing (no code: \code{NA}, or text that is not a labelled value)
+does too with \code{na = "denominator"}, the default, which gives the
+percentages of BJS's bulletins (of all victimisations of the type);
+\code{na = "drop"} leaves it out of the denominator as well, and of \code{nvic},
+the listwise deletion of the worked examples of the guide's appendix F
+(a Stata \code{subpop} on the non-missing values): the two differ in the
+third digit where few values are missing. A residue code of the file
+(8 or 9, say) is a code, not a missing value: recode it to \code{NA} first
+to leave it out.
 As for \code{\link[=ncvrt]{ncvrt()}}, the victimisations are summed onto the interview that
 reported them, \eqn{y_i} those with the characteristic and \eqn{x_i}
 all of the type, so that the person or household file gives every
@@ -103,12 +126,16 @@ first-stage unit (the guide's dummy records, its section 2.1); the
 linearised values of the ratio are \eqn{z_i = (y_i - \hat p x_i) /
 \sum_D x_i}{z_i = (y_i - p x_i) / sum_D x} in the domain and 0 outside
 it, and their Taylor variance is that of \code{\link[=ncvrt]{ncvrt()}} (Williams et al.
-2015, section 2.2.2), here by \code{\link[=svymx]{svymx()}}. \code{var = "brr"}, \code{pool} and the
+2015, section 2.2.2), here by \code{\link[=svymx]{svymx()}}. \code{var = "brr"}, \code{var = "jkn"}
+(a replicate that keeps none of a domain's victimisations gives \code{NaN}
+there too), \code{pool} and the
 Year Groups \code{ygrp} are those of \code{\link[=ncvrt]{ncvrt()}}. With \code{fay = 0} a
 half-sample that keeps none of a small domain's victimisations has no
 percentage, and the standard error is then \code{NaN}: Fay's coefficient
 above 0 keeps every unit in every half-sample, the reason BJS uses it
-for rare outcomes (Tapp and Coen 2025, Methodology).
+for rare outcomes (Tapp and Coen 2025, Methodology). A year whose
+interviews lack \code{V2117} or \code{V2118} (2016, and part of 1993) has its
+percentage without a standard error, with a warning, as in \code{\link[=ncvrt]{ncvrt()}}.
 
 The interval is the logit-transform interval of Williams et al. (2015,
 section 4.1): with \eqn{s} the standard error of \eqn{\hat p}{phat}, \eqn{z =
@@ -130,10 +157,17 @@ when \eqn{P > 50}, with \eqn{S} the standard error of \eqn{P}:
   P)\, |\log(1 - P / 100)|}}{100 S / (P |log(P / 100)|), 100 S / ((100
   - P) |log(1 - P / 100)|)}
 (Williams et al. 2015, section 3.4). \code{flag} marks an estimate with
-\code{rse} above \code{cvmax} or not defined (a percentage of 0 or 100), or with
-10 or fewer victimisations in the denominator counted with their
-series (\code{nvic}): the rule of Williams et al. (2015, section 3.4 and
-exhibit 5) and the guide (section 4.2) with \code{cvmax = 30}. \code{cv} is the
+\code{rse} above \code{cvmax} or not defined (a percentage of 100, or of a
+domain without a victimisation), or with 10 or fewer victimisations in
+the denominator counted with their series (\code{nvic}): the rule of
+Williams et al. (2015, section 3.4 and exhibit 5) and the guide
+(section 4.2) with \code{cvmax = 30}. A percentage of 0 has no relative
+standard error and is not flagged for it: \code{zero} marks it instead, the
+"rounds to zero" column of the guide's table F-2 (Shook-Sa, Couzens and
+Berzofsky 2015, appendix F, example 8B), an estimate the guide says
+should not be displayed (BJS prints a dash, its section 4). Only an
+estimate of exactly 0 is marked: whether a small one rounds to 0
+depends on the digits of the table that shows it. \code{cv} is the
 plain percent relative standard error of \eqn{P}, which these sources
 set aside for percentages because it grows without bound near 0. A
 domain without a victimisation of the type has no percentage: its row
@@ -144,8 +178,14 @@ victimisation weighted by its incident weight (\code{SERIES_IWEIGHT}, see
 \code{\link[=ncvrt]{ncvrt()}}): the percentages of incidents by the characteristics of the
 offenders, say, of BJS's bulletins (Tapp and Coen 2025, table 11).
 
+With \code{val = NULL} the percentages of a year and domain are those of one
+distribution: with \code{na = "drop"} they sum to 100, with \code{na = "denominator"} to 100 less the share of the victimisations without a
+code. Each has its own standard error; a code that no victimisation of
+a domain carries has 0 there.
+
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{chr} not one piece of text or not a column
-of \code{inc}; \code{val} not numbers.
+of \code{inc}; \code{val} not numbers; with \code{val = NULL}, no code of \code{chr} in
+the victimisations of the type.
 }
 \examples{
 set.seed(3)
@@ -167,6 +207,8 @@ inc <- data.frame(
 # the percentage of violent victimisations reported to the police
 ncvpc(inc, pop, "V4399", 1)
 ncvpc(inc, pop, "V4399", 1, by = "V3018")
+# every code of the column in one call
+ncvpc(inc, pop, "V4399", val = NULL)
 }
 \references{
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide

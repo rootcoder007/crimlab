@@ -12,12 +12,16 @@ ncvdf(
   type = "violent",
   by = NULL,
   grp = NULL,
-  est = c("rate", "total", "prev", "incident"),
+  est = c("rate", "total", "prev", "incident", "pc"),
   abroad = FALSE,
   cap = 10,
-  ygrp = c(1993, 1997, 2006, 2016),
+  ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
-  tis = NULL
+  tis = NULL,
+  var = c("tsl", "jkn"),
+  chr = NULL,
+  val = 1,
+  na = c("denominator", "drop")
 )
 }
 \arguments{
@@ -35,14 +39,16 @@ pooled for each.}
 codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
-domains (sex, age group, region).}
+domains (sex, age group, region): a characteristic of the person or
+household. A characteristic of the incident (a weapon, the place) is
+not a column of \code{pop}: give \code{inc} cut to the incidents that have it,
+and the rate is that of such victimisations in the whole population.}
 
 \item{grp}{\code{NULL}, or with \code{by} the group compared (one label) or the
 groups of \code{a} and of \code{b} (two labels).}
 
-\item{est}{\code{"rate"} (the default), \code{"total"}, the number of
-victimisations, \code{"prev"}, the prevalence, or \code{"incident"}, the number
-of incidents.}
+\item{est}{\code{"rate"} (the default), \code{"total"}, \code{"prev"}, \code{"incident"}
+or \code{"pc"}, the percentage with the characteristic \code{chr}.}
 
 \item{abroad}{\code{TRUE} keeps the victimisations outside the United
 States.}
@@ -51,26 +57,38 @@ States.}
 from 6, 10 by default (BJS since 2012).}
 
 \item{ygrp}{The first year of each Year Group and the year after the
-last: increasing whole numbers.}
+last: increasing whole numbers, the last \code{Inf} for a group without
+an end.}
 
 \item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
 \code{"old"} or \code{"oiam"}.}
 
 \item{tis}{For \code{prev = "oiam"}, the name of the column of \code{pop} holding
 the time in sample of the interview, 1 to 7 (the documents name no
-variable: take it from the codebook of the year's file).}
+variable: take it from the codebook of the year's file; the files
+from the first quarter of 2015 on call it \code{TIS}). A column with
+another value in an interview of the estimate is refused.}
+
+\item{var}{\code{"tsl"} (the default), the Taylor variance of the
+difference, or \code{"jkn"}, the stratified delete-one jackknife of
+\code{\link[=ncvrt]{ncvrt()}}: the difference is computed again in each replicate, so
+the covariance of the two estimates is in it.}
+
+\item{chr, val, na}{For \code{est = "pc"}, the column of \code{inc}, its codes
+and the treatment of missing ones, as in \code{\link[=ncvpc]{ncvpc()}}.}
 }
 \value{
 A data frame with a row per comparison: \code{a} and \code{b} (the labels
 of the years), \code{ga} and \code{gb} (the groups, with \code{by}), \code{ea} and \code{eb}
-(the rates per 1,000, totals, prevalences in percent or numbers of
-incidents), \code{sea} and \code{seb} (their standard
+(the rates per 1,000, totals, prevalences or percentages in percent
+or numbers of incidents), \code{sea} and \code{seb} (their standard
 errors), \code{diff} (\eqn{\hat\theta_a - \hat\theta_b}{theta_a -
   theta_b}), \code{se} (its standard error), \code{z} and \code{p}.
 }
 \description{
-Whether two victimisation rates, totals, prevalences or numbers of
-incidents of the National Crime Victimization Survey differ: two
+Whether two victimisation rates, totals, prevalences, numbers of
+incidents or percentages of the National Crime Victimization Survey
+differ: two
 years, two poolings of years, or two groups of victims in the same
 years, with the covariance of the two estimates taken from the design.
 }
@@ -109,12 +127,28 @@ year, as in the guide to generalised variance functions, section 3.1).
 linearisation with the prevalence weights of \code{prev} built year by year
 (see \code{\link[=ncvrt]{ncvrt()}}), as BJS's bulletins test the prevalence of one year
 against another ("significantly different from", Tapp and Coen 2025,
-figure 3); \code{est = "incident"} two numbers of incidents.
+figure 3); \code{est = "incident"} two numbers of incidents. \code{est = "pc"}
+compares two percentages of \code{\link[=ncvpc]{ncvpc()}} (the victimisations of the type
+whose \code{chr} is among \code{val}, with its \code{na}): the two ratios are domains
+of the same linearisation, \eqn{z_i = (y_i - \hat p x_i) / \sum
+x_i}{z_i = (y_i - p x_i) / sum x} within each, so that the covariance
+of two years of one Year Group is in the standard error of the
+difference; a percentage of a domain without a victimisation of the
+type has no test, a row of \code{NaN}.
+
+The degrees of freedom of the design (first-stage units less strata)
+are counted on the interviews of the years compared. A program that
+first deletes the records with a missing value (Stata's listwise
+deletion, in the guide's appendix F) may count fewer units and so
+other degrees of freedom; the normal test of this page does not use
+them.
 
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{a} or \code{b} not whole numbers; \code{grp} without
 \code{by}, or not one or two labels; \code{a} and \code{b} sharing a year for the same
 group (an estimate compared with itself); an estimate without an
-interview of positive weight.
+interview of positive weight; a year whose interviews lack \code{V2117} or
+\code{V2118} (2016, and part of 1993: there is no standard error to test
+with).
 }
 \examples{
 set.seed(3)
