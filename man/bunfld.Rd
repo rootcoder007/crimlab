@@ -27,11 +27,11 @@ A list of class \code{bunfld}: \code{stim} (aligned posterior means),
 }
 \description{
 The lognormal model of \code{\link[=bmdsf]{bmdsf()}} for a respondent-by-stimulus matrix:
-\eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)},
-\eqn{N(0, 10^2)} priors on every coordinate and \eqn{\tau \sim U(0,
-10)} (Bakker and Poole 2013). Feeling thermometers \eqn{T} on 0-100
-enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli the
-respondents are independent, and the other way round, so each block is
+\eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)}{log delta_ij ~
+N(log ||x_i - z_j||, 1 / tau)}, \eqn{N(0, 10^2)} priors on every coordinate
+and \eqn{\tau \sim U(0, 10)} (Bakker and Poole 2013). Feeling thermometers
+\eqn{T} on 0-100 enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli
+the respondents are independent, and the other way round, so each block is
 slice sampled at once, dimension by dimension; draws are aligned on
 the stimuli. The chain starts from the singular value decomposition of
 the centred matrix. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.

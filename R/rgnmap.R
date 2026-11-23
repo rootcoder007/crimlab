@@ -76,7 +76,7 @@ print.rgnmapintg <- function(x, ...) {
 #'
 #' Units are matched as text with spaces trimmed; when a unit repeats, its
 #' first row is used. Numeric columns are compared with [all.equal()] at
-#' its default tolerance (relative \eqn{1.5 \times 10^{-8}}), so a
+#' its default tolerance (relative \eqn{1.5 \times 10^{-8}}{1.5e-8}), so a
 #' coordinate that survived a round trip through text is not reported as a
 #' change; everything else is compared as text after trimming. Two missing
 #' values agree; a missing value against a present one does not.

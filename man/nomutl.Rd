@@ -24,8 +24,9 @@ A list of class \code{nomutl}: \code{uyea}, \code{unay}, \code{udiff} and \code{
 \description{
 The Gaussian utility of Poole and Rosenthal (1985): legislator \eqn{i}
 gains \eqn{U = \beta \exp(-\frac{1}{2} \sum_k w_k^2 (x_{ik} -
-z_{jk})^2)} from the outcome \eqn{z_j}; the probability of a yea is
-the logistic function of the yea utility minus the nay utility.
+z_{jk})^2)}{U = beta exp(-(1/2) sum_k w_k^2 (x_ik - z_jk)^2)} from the
+outcome \eqn{z_j}; the probability of a yea is the logistic function of the
+yea utility minus the nay utility.
 }
 \examples{
 set.seed(1)

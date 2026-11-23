@@ -202,10 +202,11 @@ smlci <- function(
 #' The tipping points are the shifts nearest 0, below (`down`) and above
 #' (`up`), at which an end of the interval reaches `null`: where the
 #' interval starts or stops excluding it. With the estimate
-#' \eqn{e + C\delta} and the variance \eqn{V + Q\delta^2} they are the
-#' roots of \eqn{(e - m + C\delta)^2 = z^2 (V + Q\delta^2)}, \eqn{m} the
-#' null and \eqn{z} the normal quantile; `NA` where there is none (no
-#' missing outcomes, say).
+#' \eqn{e + C\delta}{e + C delta} and the variance \eqn{V + Q\delta^2}{V + Q
+#' delta^2} they are the roots of \eqn{(e - m + C\delta)^2 = z^2 (V +
+#' Q\delta^2)}{(e - m + C delta)^2 = z^2 (V + Q delta^2)}, \eqn{m} the null and
+#' \eqn{z} the normal quantile; `NA` where there is none (no missing outcomes,
+#' say).
 #'
 #' With `lim`, the known least and greatest outcome (0 and 1 for a
 #' reoffence), the worst-case bounds of Manski (1990): each arm's mean lies
@@ -624,8 +625,8 @@ aipwx <- function(
 #' `calip` is given. Austin (2011) recommends a caliper of 0.2 standard
 #' deviations of the logit (`calip = 0.2`); a treated unit with no control
 #' within it is dropped (Rosenbaum and Rubin 1983; Stuart 2010). With
-#' \eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)} their
-#' mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
+#' \eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)}{yhat_i(0)}
+#' their mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
 #' \sum_i (y_i - \hat y_i(0)) / N_1}{tau = sum_i (y_i - yhat_i(0)) / N_1}.
 #'
 #' The variance is the estimator of Abadie and Imbens (2006) for the
@@ -758,20 +759,20 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' covariates and the full table of coefficients, and [cntreg()] for rate
 #' ratios between groups and cluster-robust errors.
 #'
-#' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}, \eqn{E_i} the exposure,
-#' and the variance \eqn{\mu_i + \alpha \mu_i^2} (Cameron and Trivedi
-#' 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The log-likelihood is
-#' \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) - \log\Gamma(\theta) -
-#'   \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} + y_i
-#'   \log\frac{\mu_i}{\theta + \mu_i}.}{
+#' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
+#' \eqn{E_i} the exposure, and the variance \eqn{\mu_i + \alpha \mu_i^2}
+#' (Cameron and Trivedi 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The
+#' log-likelihood is \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) -
+#'   \log\Gamma(\theta) - \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} +
+#'   y_i \log\frac{\mu_i}{\theta + \mu_i}.}{
 #'   l = sum_i log Gamma(y_i + theta) - log Gamma(theta) - log y_i! + theta
 #'   log(theta / (theta + mu_i)) + y_i log(mu_i / (theta + mu_i)).}
 #' The fit, the same in every language: the Poisson model by iteratively
 #' reweighted least squares from \eqn{\mu = y + 0.1}; then, from the
 #' moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2},
 #' alternate one reweighted least-squares step for \eqn{\beta} (weights
-#' \eqn{\mu / (1 + \alpha\mu)}) and one Newton step for \eqn{\log
-#' \alpha}, halved until the likelihood does not fall, until no
+#' \eqn{\mu / (1 + \alpha\mu)}{mu / (1 + alpha mu)}) and one Newton step for
+#' \eqn{\log \alpha}, halved until the likelihood does not fall, until no
 #' coefficient moves by more than `tol` \eqn{(1 + |\beta|)} and
 #' \eqn{\log\alpha}{log(alpha)} by more than `tol`. The standard errors of
 #' \eqn{\beta} are those of the expected information, as

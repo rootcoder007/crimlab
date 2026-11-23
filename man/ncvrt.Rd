@@ -280,9 +280,9 @@ weights) and the non-victims' by \eqn{f_2 = (\sum_i w_i - \sum_{i
 2.2.1; Berg and Tapp 2024).
 \item \code{"oiam"}, the one-interview adjustment method the same report
 evaluated and did not recommend (sections 3.2 and 5.3): with the
-halves of the year (quarters 1-2 and 3-4 of \code{YEARQ}), \eqn{\hat p_2}
-the weighted share, among those interviewed in both halves and not
-victimised in the first, of those victimised in the second, and
+halves of the year (quarters 1-2 and 3-4 of \code{YEARQ}), \eqn{\hat
+  p_2}{phat_2} the weighted share, among those interviewed in both halves and
+not victimised in the first, of those victimised in the second, and
 \eqn{\hat p_8} the share, among those interviewed in both and not
 victimised in the second, of those victimised in the first, the
 victims' weights are multiplied by \eqn{(T_1 + \hat p_2 W_2 + \hat

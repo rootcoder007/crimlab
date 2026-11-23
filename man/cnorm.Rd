@@ -32,10 +32,11 @@ where the density itself underflows to zero.
 \details{
 \deqn{f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x -
 \mu)^2}{2\sigma^2}\right), \qquad \log f(x) = -\log \sigma -
-\tfrac12 \log(2\pi) - \frac{(x - \mu)^2}{2\sigma^2}.}
-Both agree with \code{\link[stats:dnorm]{stats::dnorm()}} to rounding. They are vectorised over
-\code{x} only: \code{mean} must be one finite number and \code{sd} one positive
-finite number. \code{NA} in \code{x} gives \code{NA}; text, a factor or a list is
+\tfrac12 \log(2\pi) - \frac{(x - \mu)^2}{2\sigma^2}.}{f(x) = exp(-(x - mu)^2
+/ (2 sigma^2)) / (sigma sqrt(2 pi)), log f(x) = -log(sigma) - log(2 pi) / 2 -
+(x - mu)^2 / (2 sigma^2).} Both agree with \code{\link[stats:dnorm]{stats::dnorm()}} to rounding. They
+are vectorised over \code{x} only: \code{mean} must be one finite number and \code{sd} one
+positive finite number. \code{NA} in \code{x} gives \code{NA}; text, a factor or a list is
 refused.
 }
 \examples{

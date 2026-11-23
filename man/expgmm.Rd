@@ -127,10 +127,10 @@ Two-step and iterated: \verb{(G'S^-1 G)^-1}, \verb{G = sum_i z_i du_i / db'}
 the previous estimate; one step: the sandwich \verb{(G'WG)^-1 G'W S W G (G'WG)^-1} with \code{S} at the estimate. \code{ssc = "G"} multiplies it by \code{G / (G - 1)}, \code{G} the clusters (rows for \code{"hc1"}); \code{"none"} does not.
 Tests use the normal.
 
-In symbols, with \eqn{\eta_i = \log o_i + x_i'b}, the residual is
-\eqn{u_i = y_i e^{-\eta_i} - 1}{u_i = y_i exp(-eta_i) - 1} (\code{"mult"}) or
-\eqn{u_i = y_i - e^{\eta_i}}{u_i = y_i - exp(eta_i)} (\code{"add"}), the
-moments \eqn{g(b) = \sum_i z_i u_i(b)}{g(b) = sum_i z_i u_i(b)} and
+In symbols, with \eqn{\eta_i = \log o_i + x_i'b}{eta_i = log o_i + x_i'b},
+the residual is \eqn{u_i = y_i e^{-\eta_i} - 1}{u_i = y_i exp(-eta_i) - 1}
+(\code{"mult"}) or \eqn{u_i = y_i - e^{\eta_i}}{u_i = y_i - exp(eta_i)} (\code{"add"}),
+the moments \eqn{g(b) = \sum_i z_i u_i(b)}{g(b) = sum_i z_i u_i(b)} and
 \eqn{G = \partial g / \partial b'}{G = dg / db'}, and each step solves
 \deqn{\hat b = \arg\min_b \; g(b)' W g(b), \quad W_1 = (Z'Z)^{-1}, \quad
   W_2 = \hat S^{-1}, \quad \hat S = \sum_c (Z_c'u_c)(Z_c'u_c)',}{b =

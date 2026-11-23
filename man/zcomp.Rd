@@ -33,7 +33,7 @@ its standardised value is computed with that 0.
 }
 \details{
 With \eqn{x_{uc}} the count of unit \eqn{u} in category \eqn{c},
-\eqn{\bar x_c} and \eqn{s_c} its mean and standard deviation over
+\eqn{\bar x_c}{xbar_c} and \eqn{s_c} its mean and standard deviation over
 the \eqn{m} units (divisor \eqn{m - 1}),
 \deqn{z_{uc} = (x_{uc} - \bar x_c) / s_c, \qquad \mathrm{comp}_u =
   \sum_c w_c z_{uc}.}{z_uc = (x_uc - xbar_c) / s_c, comp_u = sum_c w_c

@@ -281,7 +281,7 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #' independent normal values with the known variance (a test of exact size
 #' under that null).
 #'
-#' For a segment of \eqn{k} sorted values with mean \eqn{\bar v}, the
+#' For a segment of \eqn{k} sorted values with mean \eqn{\bar v}{vbar}, the
 #' split after the \eqn{i}-th value has between-groups sum of squares
 #' \eqn{B_i = k C_i^2 / (i (k - i))}{B_i = k C_i^2 / (i (k - i))}, with
 #' \eqn{C_i = \sum_{l \le i} (v_l - \bar v)}{C_i = sum_(l <= i) (v_l -
@@ -678,7 +678,7 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #' neither inflate the mean nor get flagged. No threshold is applied.
 #'
 #' Over the \eqn{m} cells with positive exposure, with counts \eqn{x_j},
-#' mean \eqn{\bar x} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
+#' mean \eqn{\bar x}{xbar} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
 #' sum_j x_j^2 / m - xbar^2}, let \eqn{G_i} be the total count of the
 #' \eqn{W_i} cells of the neighbourhood of cell \eqn{i} (inside the grid
 #' and the window). The classic statistic is
@@ -749,7 +749,7 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' `scale`, unit \eqn{i} has \eqn{D_i = c (b_i / N_b - a_i / N_a)}. Each
 #' resample draws \eqn{N_a} points over the units with probabilities
 #' \eqn{a_i / N_a}, and \eqn{N_b} with \eqn{b_i / N_b}; with
-#' \eqn{\bar D_i^*} the mean of the resampled differences,
+#' \eqn{\bar D_i^*}{Dbar*_i} the mean of the resampled differences,
 #' \deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
 #'   1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
 #' Over the \eqn{E} eligible units (not empty in both) with \eqn{F}

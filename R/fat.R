@@ -146,9 +146,9 @@ nigtst <- function(x, lo = 10, top = 10) {
 #' twice),
 #' \deqn{RSF = x_{(1)} / x_{(2)}, \qquad
 #'   RSF_m = x_{(1)} / \bar{x}_{-(1)},}
-#' with \eqn{\bar{x}_{-(1)}} the mean of the \eqn{n - 1} amounts other than
-#' the largest. Both are `NA` for a subset of one amount. The rows come in
-#' decreasing order of \eqn{RSF} (`NA` last; equal factors by subset, in
+#' with \eqn{\bar{x}_{-(1)}}{xbar_-(1)} the mean of the \eqn{n - 1} amounts
+#' other than the largest. Both are `NA` for a subset of one amount. The rows
+#' come in decreasing order of \eqn{RSF} (`NA` last; equal factors by subset, in
 #' the order of their bytes). The book sets no single cut-off: give `cut`
 #' to flag the subsets above it.
 #'
@@ -227,9 +227,9 @@ rsfac <- function(x, by, cut = NULL) {
 #' round amounts and gaps of their own.
 #'
 #' The round number test. The amounts are recorded to `dp` decimals; an
-#' amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})} is
-#' a multiple of \eqn{m 10^{dp}}. When the amounts are spread smoothly
-#' over many multiples of \eqn{m}, each is one with probability
+#' amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})}{round(x
+#' 10^dp)} is a multiple of \eqn{m 10^{dp}}. When the amounts are spread
+#' smoothly over many multiples of \eqn{m}, each is one with probability
 #' \eqn{p_0 = 1 / (m 10^{dp})}, so with \eqn{k} multiples among \eqn{n}
 #' amounts the p-value is the upper binomial tail
 #' \eqn{P(K \ge k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}.

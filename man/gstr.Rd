@@ -40,7 +40,7 @@ neither inflate the mean nor get flagged. No threshold is applied.
 }
 \details{
 Over the \eqn{m} cells with positive exposure, with counts \eqn{x_j},
-mean \eqn{\bar x} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
+mean \eqn{\bar x}{xbar} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
 sum_j x_j^2 / m - xbar^2}, let \eqn{G_i} be the total count of the
 \eqn{W_i} cells of the neighbourhood of cell \eqn{i} (inside the grid
 and the window). The classic statistic is

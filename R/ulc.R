@@ -14,7 +14,7 @@
 #' moved to `clip` (or `-clip`) when nearer 0 than that. The learners, the
 #' folds, the clipping and the final fit are all compiled.
 #'
-#' With \eqn{\hat m_{-k}} and \eqn{\hat e_{-k}} the learners fitted
+#' With \eqn{\hat m_{-k}}{mhat_-k} and \eqn{\hat e_{-k}} the learners fitted
 #' without fold \eqn{k} and \eqn{r_i = d_i - \hat e_{-k(i)}(x_i)},
 #' \deqn{u_i = \frac{y_i - \hat m_{-k(i)}(x_i)}{\tilde r_i}, \quad
 #'   \tilde r_i = r_i \; (|r_i| \ge c), \quad \tilde r_i = c \,

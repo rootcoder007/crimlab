@@ -19,7 +19,7 @@ kalfl(
 \item{model}{\code{"level"} (the default) or \code{"trend"}.}
 
 \item{var}{\code{NULL} (estimated), or the variances: for \code{"level"}
-\eqn{\sigma^2_\varepsilon} and \eqn{\sigma^2_\eta}, for \code{"trend"}
+\eqn{\sigma^2_\varepsilon}{s2_eps} and \eqn{\sigma^2_\eta}, for \code{"trend"}
 also \eqn{\sigma^2_\zeta}.}
 
 \item{h}{The periods to forecast: one whole number from 0.}
@@ -55,8 +55,8 @@ and slope with the local linear trend model (Harvey 1989, section
   \mu_{t+1} = \mu_t + \nu_t + \eta_t, \quad
   \nu_{t+1} = \nu_t + \zeta_t,}
 with \eqn{\varepsilon_t}, \eqn{\eta_t}, \eqn{\zeta_t} independent and
-normal of variances \eqn{\sigma^2_\varepsilon}, \eqn{\sigma^2_\eta} and
-\eqn{\sigma^2_\zeta}; the local level has no slope (\eqn{\nu_t = 0}).
+normal of variances \eqn{\sigma^2_\varepsilon}{s2_eps}, \eqn{\sigma^2_\eta}
+and \eqn{\sigma^2_\zeta}; the local level has no slope (\eqn{\nu_t = 0}).
 A missing observation is allowed: the filter predicts through it.
 }
 \details{
@@ -86,7 +86,7 @@ usual one, and every filtered state is the exact mean and variance of
 the state given the values up to \eqn{t} under a flat prior on the
 first state (for the level the generalised least squares fit of the
 level at \eqn{t}): at the first value the filtered level is that
-value, with variance \eqn{\sigma^2_\varepsilon}. The smoother runs on
+value, with variance \eqn{\sigma^2_\varepsilon}{s2_eps}. The smoother runs on
 the same filter (section 5.3), so its last state is the last filtered
 one.
 
@@ -130,7 +130,7 @@ finite variance the smoothed variances at the first times would be the
 small difference of two large numbers, wrong in their leading digits.
 
 Without \code{var} the variances are estimated by maximising that
-log-likelihood, with \eqn{\sigma^2_\varepsilon} concentrated out: for
+log-likelihood, with \eqn{\sigma^2_\varepsilon}{s2_eps} concentrated out: for
 ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
 \eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
 and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t}{s2_eps = sum v_t^2 /
@@ -168,7 +168,7 @@ small counts take their square roots or logs first.
 Errors: \code{y} not numeric, with an infinite value, shorter than 3, or
 with fewer than 3 (level) or 4 (trend) values that are not missing;
 with all its values equal when \code{var} is estimated (the likelihood
-then grows without bound as \eqn{\sigma^2_\varepsilon} goes to 0),
+then grows without bound as \eqn{\sigma^2_\varepsilon}{s2_eps} goes to 0),
 or for the trend with its values on a straight line (each innovation
 after the first two values is 0); \code{model} or \code{init} not one of the
 two; \code{var} not 2 (level) or 3 (trend) numbers from 0 with the first

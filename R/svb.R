@@ -4,12 +4,12 @@
 #' Bayesian Aldrich-McKelvey scaling
 #'
 #' Respondent \eqn{i} places stimulus \eqn{j} at \eqn{z_{ij} \sim N(a_i +
-#' b_i \hat z_j, 1 / (\tau_i \tau_j))}: a respondent's shift and stretch
-#' of the common positions \eqn{\hat z}, with noise whose precision
-#' factors into a respondent and a stimulus part (Hare et al. 2015).
-#' Priors: \eqn{a_i, b_i \sim U(-100, 100)}, \eqn{\tau_j \sim G(0.1,
-#' 0.1)}, \eqn{\tau_i \sim G(g_a, g_b)} with \eqn{g_a, g_b \sim G(0.1,
-#' 0.1)}, and \eqn{\hat z} the standardised \eqn{z^* \sim N(0, 1)}, the
+#' b_i \hat z_j, 1 / (\tau_i \tau_j))}{z_ij ~ N(a_i + b_i zhat_j, 1 / (tau_i
+#' tau_j))}: a respondent's shift and stretch of the common positions \eqn{\hat
+#' z}, with noise whose precision factors into a respondent and a stimulus part
+#' (Hare et al. 2015). Priors: \eqn{a_i, b_i \sim U(-100, 100)}, \eqn{\tau_j
+#' \sim G(0.1, 0.1)}, \eqn{\tau_i \sim G(g_a, g_b)} with \eqn{g_a, g_b \sim
+#' G(0.1, 0.1)}, and \eqn{\hat z} the standardised \eqn{z^* \sim N(0, 1)}, the
 #' `polarity` stimulus restricted to the left. Gibbs sampling:
 #' \eqn{a_i} and \eqn{b_i} from truncated normals, the precisions and
 #' \eqn{g_b} from conjugate gammas, \eqn{g_a} and each \eqn{z^*_j} by
@@ -93,11 +93,11 @@ bmdsf <- function(D, ndim = 2, nsamp = 1000, burn = 200, sigma = 1,
 #' Bayesian unfolding
 #'
 #' The lognormal model of [bmdsf()] for a respondent-by-stimulus matrix:
-#' \eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)},
-#' \eqn{N(0, 10^2)} priors on every coordinate and \eqn{\tau \sim U(0,
-#' 10)} (Bakker and Poole 2013). Feeling thermometers \eqn{T} on 0-100
-#' enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli the
-#' respondents are independent, and the other way round, so each block is
+#' \eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)}{log delta_ij ~
+#' N(log ||x_i - z_j||, 1 / tau)}, \eqn{N(0, 10^2)} priors on every coordinate
+#' and \eqn{\tau \sim U(0, 10)} (Bakker and Poole 2013). Feeling thermometers
+#' \eqn{T} on 0-100 enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli
+#' the respondents are independent, and the other way round, so each block is
 #' slice sampled at once, dimension by dimension; draws are aligned on
 #' the stimuli. The chain starts from the singular value decomposition of
 #' the centred matrix. Draws come from `seed`, as [set.seed()] takes it.

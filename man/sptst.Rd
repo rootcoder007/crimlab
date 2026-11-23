@@ -40,7 +40,7 @@ With totals \eqn{N_a}, \eqn{N_b} over the units used and \eqn{c} =
 \code{scale}, unit \eqn{i} has \eqn{D_i = c (b_i / N_b - a_i / N_a)}. Each
 resample draws \eqn{N_a} points over the units with probabilities
 \eqn{a_i / N_a}, and \eqn{N_b} with \eqn{b_i / N_b}; with
-\eqn{\bar D_i^*} the mean of the resampled differences,
+\eqn{\bar D_i^*}{Dbar*_i} the mean of the resampled differences,
 \deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
   1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
 Over the \eqn{E} eligible units (not empty in both) with \eqn{F}

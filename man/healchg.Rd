@@ -52,11 +52,12 @@ fixed deficit.
 \details{
 Stewart (2008) describes Indigenous mental health as wellness and as
 a process of healing; a process is seen in change. The change \eqn{p_2 - p_1}
-has the interval \eqn{p_2 - p_1 \pm z\sqrt{s_1^2 + s_2^2}}, with the standard
-errors from the published intervals and the two periods' samples independent
-(separate cycles of a survey are). A change is only as comparable as the two
-periods' questions and designs: Statistics Canada flags breaks in a series,
-and a change across one is not a change in the people.
+has the interval \eqn{p_2 - p_1 \pm z\sqrt{s_1^2 + s_2^2}}{p_2 - p_1 +/- z
+sqrt(s_1^2 + s_2^2)}, with the standard errors from the published intervals
+and the two periods' samples independent (separate cycles of a survey are). A
+change is only as comparable as the two periods' questions and designs:
+Statistics Canada flags breaks in a series, and a change across one is not a
+change in the people.
 }
 \section{Acknowledgement}{
  This estimator puts to quantitative use the

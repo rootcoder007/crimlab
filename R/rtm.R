@@ -9,7 +9,7 @@
 #'
 #' Of several pairs equally far apart, the first in the order of the sites
 #' is used. A point lies within the circle when its distance from the
-#' centre is at most \eqn{r + 10^{-12} \max(1, r)}.
+#' centre is at most \eqn{r + 10^{-12} \max(1, r)}{r + 1e-12 max(1, r)}.
 #'
 #' @param x,y The coordinates of the crime sites: finite numbers, at least
 #'   two sites, in a planar projection (metres, feet).

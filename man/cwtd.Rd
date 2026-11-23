@@ -20,9 +20,9 @@ observations count for more than others: an average over areas
 weighted by population, or measurements weighted by their precision.
 }
 \details{
-The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}. The weights
-are read as RELIABILITY weights, so the variance is
-\deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
+The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}{xbar_w = sum_i w_i
+x_i / sum_i w_i}. The weights are read as RELIABILITY weights, so the
+variance is \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}
 the unbiased estimator under that reading; with every weight 1 it is
 \code{\link[stats:var]{stats::var()}}. Frequency weights (a weight of 3 meaning three

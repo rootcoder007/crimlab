@@ -151,29 +151,29 @@ format.mhcont <- function(x, ...) {
 #' @details The components, as the index's methodology sets them out (Penney,
 #' O'Sullivan and Senecal 2012; O'Sullivan and McHardy 2013; Indigenous Services
 #' Canada's reports on trends, 1981 to 2016 and 2021): \describe{
-#' \item{income}{\eqn{100 (\log y - \log a) / (\log b - \log a)} for income per
-#' capita \eqn{y} (total income over total population) between the bounds
-#' \eqn{a} and \eqn{b} (2,650 and 75,000 dollars in the 2016 and 2021 series;
-#' 2,000 and 40,000 in the earlier ones), kept between 0 and 100 here.}
-#' \item{education}{two thirds of the percentage aged 20 and over with at least
-#' a high school certificate, plus one third of the percentage aged 25 and over
-#' with a university degree at the bachelor's level or above.}
-#' \item{housing}{half the percentage of people in dwellings with no more than
-#' one person per room, plus half the percentage in dwellings that need no major
-#' repairs.} \item{labour}{half the participation rate, plus half the employment
-#' rate of those participating (ages 20 to 64).} } The index is the mean of the
-#' four. Indigenous Services Canada computes it from unrounded census microdata,
-#' scores only communities of 65 people or more and suppresses the components of
-#' communities under 250 people or 40 households: scores from published, rounded
-#' profile figures come close to the published index but need not equal it, and
-#' a small community's should be treated as the Department would. The full
-#' current methodology is available from the Department on request. The index
-#' measures socio-economic conditions as the census counts them; it says nothing
-#' of culture, language or relationship to land, and is not a measure of
-#' wellness as First Nations and Inuit define it. The CWB is Indigenous Services
-#' Canada's index, with bounds in the Canadian dollars of its series: for
-#' another country, set \code{bounds} in its currency and read the result as a
-#' CWB-style score, not comparable with Canada's.
+#' \item{income}{\eqn{100 (\log y - \log a) / (\log b - \log a)}{100 (log y -
+#' log a) / (log b - log a)} for income per capita \eqn{y} (total income over
+#' total population) between the bounds \eqn{a} and \eqn{b} (2,650 and 75,000
+#' dollars in the 2016 and 2021 series; 2,000 and 40,000 in the earlier ones),
+#' kept between 0 and 100 here.} \item{education}{two thirds of the percentage
+#' aged 20 and over with at least a high school certificate, plus one third of
+#' the percentage aged 25 and over with a university degree at the bachelor's
+#' level or above.} \item{housing}{half the percentage of people in dwellings
+#' with no more than one person per room, plus half the percentage in dwellings
+#' that need no major repairs.} \item{labour}{half the participation rate, plus
+#' half the employment rate of those participating (ages 20 to 64).} } The index
+#' is the mean of the four. Indigenous Services Canada computes it from
+#' unrounded census microdata, scores only communities of 65 people or more and
+#' suppresses the components of communities under 250 people or 40 households:
+#' scores from published, rounded profile figures come close to the published
+#' index but need not equal it, and a small community's should be treated as the
+#' Department would. The full current methodology is available from the
+#' Department on request. The index measures socio-economic conditions as the
+#' census counts them; it says nothing of culture, language or relationship to
+#' land, and is not a measure of wellness as First Nations and Inuit define it.
+#' The CWB is Indigenous Services Canada's index, with bounds in the Canadian
+#' dollars of its series: for another country, set \code{bounds} in its currency
+#' and read the result as a CWB-style score, not comparable with Canada's.
 #'
 #' @param incpercap Income per capita, in the dollars of the series' bounds.
 #' @param highsch20p,uni25p Percentages for education.
@@ -407,11 +407,12 @@ format.connassoc <- function(x, ...) {
 #'
 #' @details Stewart (2008) describes Indigenous mental health as wellness and as
 #' a process of healing; a process is seen in change. The change \eqn{p_2 - p_1}
-#' has the interval \eqn{p_2 - p_1 \pm z\sqrt{s_1^2 + s_2^2}}, with the standard
-#' errors from the published intervals and the two periods' samples independent
-#' (separate cycles of a survey are). A change is only as comparable as the two
-#' periods' questions and designs: Statistics Canada flags breaks in a series,
-#' and a change across one is not a change in the people.
+#' has the interval \eqn{p_2 - p_1 \pm z\sqrt{s_1^2 + s_2^2}}{p_2 - p_1 +/- z
+#' sqrt(s_1^2 + s_2^2)}, with the standard errors from the published intervals
+#' and the two periods' samples independent (separate cycles of a survey are). A
+#' change is only as comparable as the two periods' questions and designs:
+#' Statistics Canada flags breaks in a series, and a change across one is not a
+#' change in the people.
 #'
 #' @param data A data frame, one row per group, indicator and period.
 #' @param grp,ind,prd,est,lower,upper Column names: the change is in the

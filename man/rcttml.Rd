@@ -91,8 +91,8 @@ intervals and p-values are normal.
 
 \code{se} gives the \code{gcomp} row a standard error. \code{"hc2"} (continuous
 outcome) is the HC2 sandwich of the least-squares fit (MacKinnon and
-White 1985): with \eqn{\hat e_i} the residuals, \eqn{h_i} the hat values
-and \eqn{a_i} the weight of participant \eqn{i} in the estimate (a
+White 1985): with \eqn{\hat e_i}{ehat_i} the residuals, \eqn{h_i} the hat
+values and \eqn{a_i} the weight of participant \eqn{i} in the estimate (a
 combination of the coefficients: that of \code{d}, plus those of \code{d} times
 each covariate at the covariate's mean with \code{inter = TRUE}),
 \deqn{\widehat{V} = \sum_i a_i^2 \hat e_i^2 / (1 - h_i);}

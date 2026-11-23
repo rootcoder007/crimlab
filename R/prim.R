@@ -119,10 +119,11 @@ cdistm <- function(a, b) {
 #'
 #' \deqn{f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x -
 #' \mu)^2}{2\sigma^2}\right), \qquad \log f(x) = -\log \sigma -
-#' \tfrac12 \log(2\pi) - \frac{(x - \mu)^2}{2\sigma^2}.}
-#' Both agree with [stats::dnorm()] to rounding. They are vectorised over
-#' `x` only: `mean` must be one finite number and `sd` one positive
-#' finite number. `NA` in `x` gives `NA`; text, a factor or a list is
+#' \tfrac12 \log(2\pi) - \frac{(x - \mu)^2}{2\sigma^2}.}{f(x) = exp(-(x - mu)^2
+#' / (2 sigma^2)) / (sigma sqrt(2 pi)), log f(x) = -log(sigma) - log(2 pi) / 2 -
+#' (x - mu)^2 / (2 sigma^2).} Both agree with [stats::dnorm()] to rounding. They
+#' are vectorised over `x` only: `mean` must be one finite number and `sd` one
+#' positive finite number. `NA` in `x` gives `NA`; text, a factor or a list is
 #' refused.
 #'
 #' @param x Numeric vector of quantiles.
@@ -162,9 +163,9 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' fourth powers beyond about \eqn{10^{77}}. The variance uses the `n - 1`
 #' denominator of [stats::var()]. The shape statistics are the sample
 #' moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}
-#' with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}, so kurtosis is EXCESS
-#' kurtosis (a normal sample sits near zero). These are the uncorrected
-#' ratios (type 1 of Joanes and Gill, 1998).
+#' with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
+#' n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
+#' are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 #'
 #' Edge cases are `NaN`, never an error: an empty vector gives four `NaN`;
 #' one value gives its mean and `NaN` for the rest; skewness needs three
@@ -206,8 +207,9 @@ cmom <- function(x) {
 #'
 #' The type-7 quantile at probability \eqn{p} interpolates between the
 #' order statistics \eqn{x_{(j)}} and \eqn{x_{(j+1)}} with \eqn{h = (n -
-#' 1)p + 1}, \eqn{j = \lfloor h \rfloor}: \eqn{Q(p) = x_{(j)} + (h - j)
-#' (x_{(j+1)} - x_{(j)})} (Hyndman and Fan, 1996). The MAD is \eqn{c \cdot
+#' 1)p + 1}, \eqn{j = \lfloor h \rfloor}{j = floor(h)}:
+#' \eqn{Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})} (Hyndman and Fan,
+#' 1996). The MAD is \eqn{c \cdot
 #' \mathrm{median}_i |x_i - \mathrm{median}(x)|}; the IQR \eqn{Q(0.75) -
 #' Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}} and
 #' \eqn{Q(0.75) + k \cdot \mathrm{IQR}} (Tukey, 1977).
@@ -300,8 +302,8 @@ ctkyfnc <- function(x, k = 1.5) {
 #' observation still counts, usually the better choice when the extremes
 #' are real measurements rather than errors.
 #'
-#' With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor} and the sorted
-#' values \eqn{x_{(1)} \le \dots \le x_{(n)}}, the trimmed mean is
+#' With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor}{g = floor(n trim)} and
+#' the sorted values \eqn{x_{(1)} \le \dots \le x_{(n)}}, the trimmed mean is
 #' \eqn{\frac{1}{n - 2g} \sum_{i=g+1}^{n-g} x_{(i)}} and the winsorized
 #' mean replaces \eqn{x_{(1)}, \dots, x_{(g)}} by \eqn{x_{(g+1)}} and
 #' \eqn{x_{(n-g+1)}, \dots, x_{(n)}} by \eqn{x_{(n-g)}} before averaging all
@@ -341,9 +343,9 @@ cwinsmean <- function(x, trim = 0.1) {
 #' observations count for more than others: an average over areas
 #' weighted by population, or measurements weighted by their precision.
 #'
-#' The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}. The weights
-#' are read as RELIABILITY weights, so the variance is
-#' \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
+#' The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}{xbar_w = sum_i w_i
+#' x_i / sum_i w_i}. The weights are read as RELIABILITY weights, so the
+#' variance is \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
 #'   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}
 #' the unbiased estimator under that reading; with every weight 1 it is
 #' [stats::var()]. Frequency weights (a weight of 3 meaning three
@@ -436,11 +438,11 @@ cmidrk <- function(x) {
 #' frame. Column names are carried to both dimensions of the result.
 #'
 #' Entry \eqn{(j, k)} is \eqn{\frac{1}{n - 1} \sum_i (x_{ij} - \bar
-#' x_j)(x_{ik} - \bar x_k)}, as [stats::cov()] gives it; the diagonal holds
-#' the column variances. Missing values are not removed: an `NA` in a
-#' column makes every covariance with that column `NA`. A single row gives
-#' `NaN` throughout. A plain vector, and a data frame with a column that
-#' is not numeric, are refused.
+#' x_j)(x_{ik} - \bar x_k)}{sum_i (x_ij - xbar_j)(x_ik - xbar_k) / (n - 1)}, as
+#' [stats::cov()] gives it; the diagonal holds the column variances. Missing
+#' values are not removed: an `NA` in a column makes every covariance with that
+#' column `NA`. A single row gives `NaN` throughout. A plain vector, and a data
+#' frame with a column that is not numeric, are refused.
 #'
 #' @param x A numeric matrix, or a data frame of numeric columns (rows
 #'   observations, columns variables).
@@ -522,12 +524,12 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #' resembles the whole sample on the covariates behind the propensity
 #' score (Rosenbaum and Rubin, 1983).
 #'
-#' With the clamped score \eqn{\tilde e_i = \min(\max(e_i, l), u)}, the
-#' weight is \eqn{1 / \tilde e_i} when \eqn{T_i = 1} and \eqn{1 / (1 -
-#' \tilde e_i)} when \eqn{T_i = 0}; with the defaults none exceeds 100. A
-#' treatment coded other than 0/1, a propensity outside \eqn{[0, 1]} and
-#' bounds without \eqn{0 < l < u < 1} are refused. A missing treatment or
-#' propensity gives a missing weight for that unit only. The weights are
+#' With the clamped score \eqn{\tilde e_i = \min(\max(e_i, l), u)}{etilde_i =
+#' min(max(e_i, l), u)}, the weight is \eqn{1 / \tilde e_i} when \eqn{T_i = 1}
+#' and \eqn{1 / (1 - \tilde e_i)} when \eqn{T_i = 0}; with the defaults none
+#' exceeds 100. A treatment coded other than 0/1, a propensity outside \eqn{[0,
+#' 1]} and bounds without \eqn{0 < l < u < 1} are refused. A missing treatment
+#' or propensity gives a missing weight for that unit only. The weights are
 #' not normalised.
 #'
 #' @param treat Treatment indicator, 0/1 or `TRUE`/`FALSE`; `NA` allowed.

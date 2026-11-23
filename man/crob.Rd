@@ -50,8 +50,9 @@ to inspect by hand.
 \details{
 The type-7 quantile at probability \eqn{p} interpolates between the
 order statistics \eqn{x_{(j)}} and \eqn{x_{(j+1)}} with \eqn{h = (n -
-1)p + 1}, \eqn{j = \lfloor h \rfloor}: \eqn{Q(p) = x_{(j)} + (h - j)
-(x_{(j+1)} - x_{(j)})} (Hyndman and Fan, 1996). The MAD is \eqn{c \cdot
+1)p + 1}, \eqn{j = \lfloor h \rfloor}{j = floor(h)}:
+\eqn{Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})} (Hyndman and Fan,
+1996). The MAD is \eqn{c \cdot
 \mathrm{median}_i |x_i - \mathrm{median}(x)|}; the IQR \eqn{Q(0.75) -
 Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}} and
 \eqn{Q(0.75) + k \cdot \mathrm{IQR}} (Tukey, 1977).

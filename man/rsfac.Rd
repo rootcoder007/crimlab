@@ -36,9 +36,9 @@ and next largest \eqn{x_{(2)}} (equal to it when the largest occurs
 twice),
 \deqn{RSF = x_{(1)} / x_{(2)}, \qquad
   RSF_m = x_{(1)} / \bar{x}_{-(1)},}
-with \eqn{\bar{x}_{-(1)}} the mean of the \eqn{n - 1} amounts other than
-the largest. Both are \code{NA} for a subset of one amount. The rows come in
-decreasing order of \eqn{RSF} (\code{NA} last; equal factors by subset, in
+with \eqn{\bar{x}_{-(1)}}{xbar_-(1)} the mean of the \eqn{n - 1} amounts
+other than the largest. Both are \code{NA} for a subset of one amount. The rows
+come in decreasing order of \eqn{RSF} (\code{NA} last; equal factors by subset, in
 the order of their bytes). The book sets no single cut-off: give \code{cut}
 to flag the subsets above it.
 

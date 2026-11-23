@@ -30,7 +30,7 @@ from round) and, for each home given, whether it lies within.
 \details{
 Of several pairs equally far apart, the first in the order of the sites
 is used. A point lies within the circle when its distance from the
-centre is at most \eqn{r + 10^{-12} \max(1, r)}.
+centre is at most \eqn{r + 10^{-12} \max(1, r)}{r + 1e-12 max(1, r)}.
 }
 \examples{
 crchyp(c(0, 4, 2), c(0, 0, 1), home = c(2, -1))

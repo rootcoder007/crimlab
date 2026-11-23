@@ -28,8 +28,8 @@ observation still counts, usually the better choice when the extremes
 are real measurements rather than errors.
 }
 \details{
-With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor} and the sorted
-values \eqn{x_{(1)} \le \dots \le x_{(n)}}, the trimmed mean is
+With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor}{g = floor(n trim)} and
+the sorted values \eqn{x_{(1)} \le \dots \le x_{(n)}}, the trimmed mean is
 \eqn{\frac{1}{n - 2g} \sum_{i=g+1}^{n-g} x_{(i)}} and the winsorized
 mean replaces \eqn{x_{(1)}, \dots, x_{(g)}} by \eqn{x_{(g+1)}} and
 \eqn{x_{(n-g+1)}, \dots, x_{(n)}} by \eqn{x_{(n-g)}} before averaging all

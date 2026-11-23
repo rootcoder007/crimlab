@@ -53,8 +53,8 @@ With \eqn{l_i} the logit of the score, the distance of a treated unit
 \code{calip} is given. Austin (2011) recommends a caliper of 0.2 standard
 deviations of the logit (\code{calip = 0.2}); a treated unit with no control
 within it is dropped (Rosenbaum and Rubin 1983; Stuart 2010). With
-\eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)} their
-mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
+\eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)}{yhat_i(0)}
+their mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
 \sum_i (y_i - \hat y_i(0)) / N_1}{tau = sum_i (y_i - yhat_i(0)) / N_1}.
 
 The variance is the estimator of Abadie and Imbens (2006) for the

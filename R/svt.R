@@ -41,11 +41,11 @@ votagr <- function(x) .sv("votagr", list(x = x))
 #' Recovers the positions of stimuli (parties, candidates, courts) on one
 #' scale from respondents' placements of them, each respondent allowed
 #' an own shift and stretch of the scale: \eqn{z_{ij} = a_i + b_i \hat
-#' z_j + \epsilon_{ij}}. The positions are the least-squares solution of
-#' Aldrich and McKelvey (1977): with \eqn{X_i = [1, z_i]} and \eqn{P_i}
-#' the projection onto its columns, \eqn{\hat z} is the eigenvector of
-#' \eqn{\sum_i (I - P_i)} with the smallest eigenvalue orthogonal to the
-#' constant. Respondents with a missing placement, or who place every
+#' z_j + \epsilon_{ij}}{z_ij = a_i + b_i zhat_j + epsilon_ij}. The positions are
+#' the least-squares solution of Aldrich and McKelvey (1977): with \eqn{X_i =
+#' [1, z_i]} and \eqn{P_i} the projection onto its columns, \eqn{\hat z} is the
+#' eigenvector of \eqn{\sum_i (I - P_i)} with the smallest eigenvalue orthogonal
+#' to the constant. Respondents with a missing placement, or who place every
 #' stimulus at the same point, are left out of that sum. The positions
 #' are standardised to mean 0 and standard deviation 1, the first
 #' stimulus on the left. The respondent intercepts and slopes are each
@@ -161,9 +161,9 @@ optcls <- function(votes, ndim = 1, maxit = 500, nstart = 10, seed = 42) {
 
 #' Double-centre a distance matrix
 #'
-#' \eqn{B = -\frac{1}{2} H D^{(2)} H} with \eqn{H = I - n^{-1} 1 1'} and
-#' \eqn{D^{(2)}} the squared distances: the inner-product matrix of
-#' classical scaling (Torgerson 1952).
+#' \eqn{B = -\frac{1}{2} H D^{(2)} H}{B = -(1/2) H D^(2) H} with \eqn{H = I -
+#' n^{-1} 1 1'} and \eqn{D^{(2)}} the squared distances: the inner-product
+#' matrix of classical scaling (Torgerson 1952).
 #'
 #' @param D A symmetric matrix of distances.
 #' @return A list of class `dblctr` with the matrix `B`.
@@ -399,8 +399,9 @@ ipsrec <- function(xr, xs = NULL) .sv("ipsrec", list(xr = xr, xs = xs))
 #'
 #' The Gaussian utility of Poole and Rosenthal (1985): legislator \eqn{i}
 #' gains \eqn{U = \beta \exp(-\frac{1}{2} \sum_k w_k^2 (x_{ik} -
-#' z_{jk})^2)} from the outcome \eqn{z_j}; the probability of a yea is
-#' the logistic function of the yea utility minus the nay utility.
+#' z_{jk})^2)}{U = beta exp(-(1/2) sum_k w_k^2 (x_ik - z_jk)^2)} from the
+#' outcome \eqn{z_j}; the probability of a yea is the logistic function of the
+#' yea utility minus the nay utility.
 #'
 #' @param x Legislators' ideal points (legislators by dimensions).
 #' @param zy The yea outcomes (votes by dimensions).

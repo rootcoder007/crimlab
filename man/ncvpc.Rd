@@ -111,7 +111,7 @@ above 0 keeps every unit in every half-sample, the reason BJS uses it
 for rare outcomes (Tapp and Coen 2025, Methodology).
 
 The interval is the logit-transform interval of Williams et al. (2015,
-section 4.1): with \eqn{s} the standard error of \eqn{\hat p}, \eqn{z =
+section 4.1): with \eqn{s} the standard error of \eqn{\hat p}{phat}, \eqn{z =
 \log(\hat p / (1 - \hat p))}{z = log(p / (1 - p))}, \eqn{s_z = s /
 (\hat p (1 - \hat p))}{s_z = s / (p (1 - p))} and \eqn{q} Student's t
 at \code{level} on the design's degrees of freedom (Williams et al. use

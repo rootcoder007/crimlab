@@ -27,12 +27,12 @@ resembles the whole sample on the covariates behind the propensity
 score (Rosenbaum and Rubin, 1983).
 }
 \details{
-With the clamped score \eqn{\tilde e_i = \min(\max(e_i, l), u)}, the
-weight is \eqn{1 / \tilde e_i} when \eqn{T_i = 1} and \eqn{1 / (1 -
-\tilde e_i)} when \eqn{T_i = 0}; with the defaults none exceeds 100. A
-treatment coded other than 0/1, a propensity outside \eqn{[0, 1]} and
-bounds without \eqn{0 < l < u < 1} are refused. A missing treatment or
-propensity gives a missing weight for that unit only. The weights are
+With the clamped score \eqn{\tilde e_i = \min(\max(e_i, l), u)}{etilde_i =
+min(max(e_i, l), u)}, the weight is \eqn{1 / \tilde e_i} when \eqn{T_i = 1}
+and \eqn{1 / (1 - \tilde e_i)} when \eqn{T_i = 0}; with the defaults none
+exceeds 100. A treatment coded other than 0/1, a propensity outside \eqn{[0,
+1]} and bounds without \eqn{0 < l < u < 1} are refused. A missing treatment
+or propensity gives a missing weight for that unit only. The weights are
 not normalised.
 }
 \examples{
