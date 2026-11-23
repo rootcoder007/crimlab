@@ -149,7 +149,8 @@ svmfit <- function(x, y, cost = 1, gamma = NULL, cw = NULL, w = NULL,
   r <- .Call(C_clab_r_svmfit, xo, yy[ok], cost * cw[cl$k + 1L][ok] * w[ok],
              gamma, eps, as.integer(maxit))
   if (!r$conv) {
-    warning("svmfit: no convergence in ", maxit, " iterations", call. = FALSE)
+    warning("svmfit: no convergence in ", as.integer(maxit),
+            " iterations", call. = FALSE)
   }
   m <- list(x = xo[r$sv, , drop = FALSE], coef = r$coef, rho = r$rho,
             gamma = gamma)
