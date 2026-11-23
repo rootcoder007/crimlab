@@ -928,3 +928,28 @@ test_that("coxreg: w alone is a frequency, with clus a sampling weight", {
   expect_equal(s2$var, m$var, ignore_attr = TRUE, tolerance = 1e-8)
   expect_equal(s2$nvar, m$naive.var, ignore_attr = TRUE, tolerance = 1e-8)
 })
+
+# ---- cmprk: counts and a named censoring level --------------------------
+
+test_that("cmprk: rows with counts are the rows repeated", {
+  st <- c("Dismissed", "Convicted", "Pending", "Consolidated")
+  set.seed(33)
+  n <- 200
+  tm <- ceiling(rexp(n, 0.05))
+  how <- st[1 + seq_len(n) %% 4]
+  g <- c("a", "b", "c")[1 + (seq_len(n) %/% 4) %% 3]
+  k <- 1 + seq_len(n) %% 3
+  i <- rep(seq_len(n), k)
+  a <- cmprk(tm, factor(how), g, cens = "Pending", w = k)
+  b <- cmprk(tm[i], how[i], g[i], cens = "Pending")
+  expect_identical(unique(a$cif$cause),
+                   c("Consolidated", "Convicted", "Dismissed"))
+  expect_equal(a$cif, b$cif, tolerance = 1e-10)
+  expect_equal(a$tot, b$tot, tolerance = 1e-10)
+  expect_equal(a$test, b$test, tolerance = 1e-9)
+  expect_equal(a$n, sum(k))
+  errs("cmprk", list(
+    list("`w` must be positive", c(1, 2), c(1, 0), w = c(1, 0)),
+    list("`w` must have one value per row, 2", c(1, 2), c(1, 0), w = 1)
+  ))
+})

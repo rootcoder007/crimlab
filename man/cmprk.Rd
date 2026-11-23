@@ -4,7 +4,7 @@
 \alias{cmprk}
 \title{Competing risks: cumulative incidence and Gray's test}
 \usage{
-cmprk(time, cause, grp = NULL, cens = 0, level = 0.95)
+cmprk(time, cause, grp = NULL, cens = 0, w = NULL, level = 0.95)
 }
 \arguments{
 \item{time}{The time to the ending or to the end of observation:
@@ -16,7 +16,11 @@ ending.}
 
 \item{grp}{\code{NULL}, or the group of each time: labels.}
 
-\item{cens}{The label of a censored time in \code{cause}: one value.}
+\item{cens}{The label of a censored time in \code{cause} (\code{"Pending"},
+\code{"open"}): one value.}
+
+\item{w}{\code{NULL} or the number of records each row stands for:
+positive numbers.}
 
 \item{level}{The confidence level: one number strictly between 0 and
 1.}
@@ -95,7 +99,9 @@ only because another ending removes its members sooner. For the
 cause-specific hazards fit \code{\link[=coxreg]{coxreg()}} with the other causes as
 censored. Regression on the subdistribution hazard (Fine and Gray
 1999) is not offered. Censoring is taken as unrelated to every
-ending. Missing values are refused.
+ending. \code{w} are counts: a row of weight 3 stands for three identical
+records, and the result is that of the repeated rows. Missing values
+are refused.
 }
 \examples{
 set.seed(2)
