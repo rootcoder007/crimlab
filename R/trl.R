@@ -1132,13 +1132,30 @@ rctanc <- function(
 .trleff <- function(b, y, lab, level) {
   nr <- nrow(b)
   n <- length(y)
-  x <- vapply(seq_len(nr - 1L), function(m) .trlcol(b, m), numeric(nr))
-  x <- matrix(x, nr)
-  est <- 2 * colSums(x[rep(seq_len(nr), n / nr), , drop = FALSE] * y) / n
+  est <- .trlwht(rowSums(matrix(y, nr)), n)
   r <- if (n > nr) .trlrep(y, nr, est, level) else .trllen(est, level)
   c(list(eff = data.frame(effect = lab, est = est, se = r$se,
                           t = est / r$se, p = r$p),
          mean = sum(y) / n), r[c("df", "method", "me", "sme")])
+}
+
+# The effects 2 / n sum(x_m y) of the columns m = 1, ..., nr - 1 of the
+# design (x_m the product of the factors that m names) from the totals s
+# of the runs, by the fast Walsh-Hadamard transform (Yates's algorithm):
+# x_m is (-1)^(bits of m) times row m of the Hadamard matrix, so no
+# column is built.
+.trlwht <- function(s, n) {
+  nr <- length(s)
+  h <- 1L
+  while (h < nr) {
+    i <- which(bitwAnd(seq_len(nr) - 1L, h) == 0L)
+    a <- s[i]
+    s[i] <- a + s[i + h]
+    s[i + h] <- a - s[i + h]
+    h <- 2L * h
+  }
+  m <- seq_len(nr - 1L)
+  2 * ifelse(.trlbits(m) %% 2L == 1L, -1, 1) * s[m + 1L] / n
 }
 
 # The standard error of the effects from the replicates.
