@@ -303,7 +303,9 @@ bool clssmp(Ctx &c, Val &out) {
     }
     for (std::size_t j = 0; j < m; ++j) {
       const double pt = r + static_cast<double>(j) * k;
-      const std::size_t i = sat<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin());
+      // a point rounded up to the total would fall past the last cluster
+      const std::size_t i =
+          std::min(sat<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin()), ng - 1);
       sel.push_back(i);
       p1.push_back(nc * ms[i] / t);
     }
