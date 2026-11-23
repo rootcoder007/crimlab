@@ -7,7 +7,7 @@ name = "crimlab"
 dynamic = ["version"]
 description = "Statistical Toolkit for Criminology and Sociolegal Research"
 readme = "README.md"
-license = "Apache-2.0 WITH LLVM-exception"
+license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{ name = "Vansh Singh Ruhela" }]

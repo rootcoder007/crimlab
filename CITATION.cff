@@ -6,7 +6,7 @@ authors:
   - family-names: Ruhela
     given-names: Vansh Singh
     orcid: "https://orcid.org/0009-0004-1750-3592"
-license: Apache-2.0 WITH LLVM-exception
+license: GPL-3.0-or-later
 repository-code: "https://github.com/rootcoder007/crimlab"
 url: "https://crimlab.dev"
 abstract: >-

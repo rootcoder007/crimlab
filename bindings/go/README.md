@@ -54,8 +54,7 @@ func main() {
 ```
 
 A refused call returns an `*Error`, whose message names the function and
-what is wrong, as in R and Python. Licence: Apache-2.0 WITH
-LLVM-exception.
+what is wrong, as in R and Python. Licence: GPL-3.0-or-later.
 
 ## Citation
 
