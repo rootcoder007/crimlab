@@ -14,7 +14,8 @@ svymx(
   den = NULL,
   by = NULL,
   ref = NULL,
-  level = 0.95
+  level = 0.95,
+  lonely = c("fail", "certainty", "adjust")
 )
 }
 \arguments{
@@ -41,6 +42,9 @@ of each respondent's stratum (constant within strata).}
 position; the first by default.}
 
 \item{level}{The confidence level of the intervals.}
+
+\item{lonely}{What a stratum with one first-stage unit does to the
+variance: \code{"fail"} (refused), \code{"certainty"} or \code{"adjust"}.}
 }
 \value{
 An object of class \code{svymx}, a list: \code{est}, one row per domain
@@ -79,6 +83,16 @@ without it, first-stage units drawn with replacement),
 \deqn{\widehat{V}(\hat\theta) = \sum_h (1 - f_h) \frac{n_h}{n_h - 1}
   \sum_{j = 1}^{n_h} (U_{hj} - \bar U_h)^2.}{V = sum_h (1 - f_h) n_h /
   (n_h - 1) sum_j (U_hj - Ubar_h)^2.}
+A stratum with one first-stage unit (\eqn{n_h = 1}) has no estimate of
+its variance: \code{lonely = "fail"} (the default) refuses it;
+\code{"certainty"} gives it none, the unit taken as sampled with certainty;
+\code{"adjust"} gives it \eqn{(1 - f_h) (U_{h1} - \bar U)^2}{(1 - f_h) (U_h1
+- Ubar)^2}, \eqn{\bar U}{Ubar} the mean of the totals of all the
+first-stage units, which is conservative. These are the
+\code{survey.lonely.psu} options \code{"fail"}, \code{"certainty"} and \code{"adjust"} of
+the 'survey' package, whose results they reproduce; \code{"average"} is not
+offered. The degrees of freedom stay first-stage units less strata.
+They are the same for \code{\link[=rscchi]{rscchi()}}.
 These are the estimators of the 'survey' package (Lumley 2004; Wolter
 2007, ch. 6) with its default treatment of domains: every first-stage
 unit stays in the variance, so the domain's own size is random, as it
@@ -124,7 +138,8 @@ few first-stage units (small \eqn{d}) widen the interval.
 Errors: \code{y} with fewer than two values or not finite; \code{stat = "prop"}
 with \code{y} other than 0 and 1; \code{stat = "ratio"} without \code{den}, or \code{den}
 with another \code{stat}; \code{w} not positive; a stratum with one first-stage
-unit; \code{fpc} not constant within a stratum, or below the first-stage
+unit under \code{lonely = "fail"}; \code{fpc} not constant within a stratum, or
+below the first-stage
 units sampled in it; \code{den} summing to 0 in a domain; \code{"var"} in a domain
 of one respondent; \code{level} outside 0 to 1.
 

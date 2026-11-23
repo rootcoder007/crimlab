@@ -77,6 +77,48 @@ test_that("the error fits the spread of a stratified cluster sample", {
   expect_lt(abs(mean(se) / sd(est) - 1), 0.1)
 })
 
+lone_dat <- function() {
+  # stratum c holds one first-stage unit
+  data.frame(
+    st = rep(c("a", "b", "c"), c(18, 18, 4)),
+    ps = c(rep(1:3, each = 6), rep(4:6, each = 6), rep(7, 4)),
+    w = c(1.34, 2.62, 1.77, 1.66, 2.2, 2.21, 1.25, 1.59, 2.16, 2.26,
+          2.02, 2.01, 2.07, 2.11, 2.74, 2.66, 1.22, 2.41, 2.79, 1.56, 1.46,
+          1.03, 1.26, 1.19, 1.47, 2.58, 2.2, 2.82, 2.12, 2.51, 1.76, 1.75,
+          1.34, 1.91, 1.52, 1.67, 2.78, 1.4, 2.16, 1.42),
+    y = c(8.84, 8.12, 9.59, 6.67, 9.03, 8.52, 12.32, 12.02, 9.86, 7.73,
+          11.8, 11.7, 11.46, 11.47, 9.3, 11.41, 12.6, 10.08, 8.04, 11.59,
+          11.57, 9.38, 13.4, 8.41, 10.7, 5.47, 9.68, 12.26, 9.09, 8.2,
+          11.45, 8.38, 10.53, 6.53, 7.18, 9.09, 7.93, 12.72, 11.83, 8.43),
+    g = rep(c("x", "y"), 20),
+    v = rep(c("p", "q", "q", "p", "q"), 8)
+  )
+}
+
+test_that("svymx(lonely = ) gives survey's certainty and adjust", {
+  d <- lone_dat()
+  # survey 4.5: svymean() and svytotal() under options(survey.lonely.psu)
+  ref <- list(certainty = c(0.396630013627389, 51.6636515128383),
+              adjust = c(0.397448515355404, 59.5046809548816))
+  for (o in names(ref)) {
+    m <- svymx(d$y, d$w, d$st, d$ps, lonely = o)
+    t <- svymx(d$y, d$w, d$st, d$ps, stat = "total", lonely = o)
+    expect_equal(m$est$est, 9.71826623376623, tolerance = 1e-13)
+    expect_equal(c(m$est$se, t$est$se), ref[[o]], tolerance = 1e-12)
+    expect_identical(m$est$df, 4)
+  }
+  # certainty by hand: the two strata of three units only
+  u <- d$w * (d$y - m$est$est) / sum(d$w)
+  U <- tapply(u, d$ps, sum)[1:6]
+  h <- rep(1:2, each = 3)
+  v <- sum(tapply(U, h, function(x) 3 / 2 * sum((x - mean(x))^2)))
+  expect_equal(svymx(d$y, d$w, d$st, d$ps, lonely = "certainty")$est$se,
+               sqrt(v), tolerance = 1e-13)
+  expect_error(svymx(d$y, d$w, d$st, d$ps),
+               "svymx: a stratum has one first-stage unit", fixed = TRUE)
+  expect_error(svymx(d$y, d$w, d$st, d$ps, lonely = "average"), "`lonely`")
+})
+
 test_that("svymx() refuses what it cannot estimate", {
   expect_error(svymx(1), "two values")
   expect_error(svymx(c(0, 2), stat = "prop"), "0 and 1")

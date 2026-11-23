@@ -48,6 +48,33 @@ test_that("rscchi() agrees with svychisq() with strata, clusters, weights", {
   expect_equal(r$tab, tw / sum(tw), tolerance = 1e-14)
 })
 
+test_that("rscchi(lonely = ) gives svychisq()'s certainty and adjust", {
+  d <- data.frame(
+    st = rep(c("a", "b", "c"), c(18, 18, 4)),
+    ps = c(rep(1:3, each = 6), rep(4:6, each = 6), rep(7, 4)),
+    w = c(1.34, 2.62, 1.77, 1.66, 2.2, 2.21, 1.25, 1.59, 2.16, 2.26,
+          2.02, 2.01, 2.07, 2.11, 2.74, 2.66, 1.22, 2.41, 2.79, 1.56, 1.46,
+          1.03, 1.26, 1.19, 1.47, 2.58, 2.2, 2.82, 2.12, 2.51, 1.76, 1.75,
+          1.34, 1.91, 1.52, 1.67, 2.78, 1.4, 2.16, 1.42),
+    g = rep(c("x", "y"), 20),
+    v = rep(c("p", "q", "q", "p", "q"), 8)
+  )
+  # survey 4.5 under options(survey.lonely.psu): the "Chisq" p-value and
+  # the "F" statistic, its degrees of freedom and p-value
+  ref <- list(certainty = c(0.949354261848489, 0.0040344987385539, 4,
+                            0.95240172049177),
+              adjust = c(0.949862451289177, 0.00395383276413503, 4,
+                         0.952879173410876))
+  for (o in names(ref)) {
+    r <- rscchi(d$g, d$v, d$w, d$st, d$ps, lonely = o)
+    t <- r$test
+    expect_equal(c(t$p[2L], t$stat[4L], t$df2[4L], t$p[4L]), ref[[o]],
+                 tolerance = 1e-9)
+  }
+  expect_error(rscchi(d$g, d$v, d$w, d$st, d$ps),
+               "rscchi: a stratum has one first-stage unit", fixed = TRUE)
+})
+
 test_that("rscchi() agrees with svychisq() with weights alone", {
   d <- rs_dat()
   r <- rscchi(d$x, d$z, d$w)

@@ -77,8 +77,10 @@
 #' d$victim <- rbinom(120, 1, ifelse(d$age == "young", 0.35, 0.2))
 #' rscchi(d$age, d$victim, d$w, d$region, d$block)
 #' @export
-rscchi <- function(x, y, w = NULL, strata = NULL, psu = NULL, fpc = NULL) {
-  k <- .Call(C_clab_r_rscchi, x, y, w, strata, psu, fpc)
+rscchi <- function(x, y, w = NULL, strata = NULL, psu = NULL, fpc = NULL,
+                   lonely = c("fail", "certainty", "adjust")) {
+  lonely <- .ckmarg("lonely", "rscchi")
+  k <- .Call(C_clab_r_rscchi, x, y, w, strata, psu, fpc, lonely)
   nr <- length(k$xlev)
   tab <- matrix(k$tab, nr, dimnames = list(k$xlev, k$ylev))
   t <- k$test

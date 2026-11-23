@@ -198,8 +198,10 @@ SEXP C_clab_r_rcttml(SEXP x, SEXP y, SEXP d, SEXP bin, SEXP inter, SEXP gx, SEXP
   return out;
 }
 
-SEXP C_clab_r_rscchi(SEXP x, SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc) {
+SEXP C_clab_r_rscchi(SEXP x, SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc, SEXP lonely) {
   clab::who = "rscchi";
+  static const char *const lo[] = {"fail", "certainty", "adjust"};
+  const int lon = Rf_isNull(lonely) ? 0 : csp::pick(lonely, "lonely", lo, 3);
   using pevr::z;
   const int n = clab::xlen(x, "x");
   if (n < 2) clab::fail("`x` must have two values at least.");
@@ -242,7 +244,7 @@ SEXP C_clab_r_rscchi(SEXP x, SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc) {
     for (int a : sp) nh[z(a)] += 1.0;
   }
   for (double v : nh) {
-    if (v < 2) clab::fail("a stratum has one first-stage unit: its variance cannot be estimated.");
+    if (v < 2 && lon == 0) clab::fail("a stratum has one first-stage unit: its variance cannot be estimated.");
   }
   std::vector<double> fv;
   if (!Rf_isNull(fpc)) {
@@ -269,7 +271,7 @@ SEXP C_clab_r_rscchi(SEXP x, SEXP y, SEXP w, SEXP strata, SEXP psu, SEXP fpc) {
   v[6] = PROTECT(Rf_ScalarInteger(nst));
   v[7] = PROTECT(Rf_ScalarInteger(nps));
   np += 6;
-  kc(clab_rscchi(INTEGER(lx.code), INTEGER(ly.code), lx.g, ly.g, n, wv.data(), st.data(), nst, ps.data(), nps,
+  kc(clab_rscchi(INTEGER(lx.code), INTEGER(ly.code), lx.g, ly.g, n, wv.data(), st.data(), lon, nst, ps.data(), nps,
                  fv.empty() ? nullptr : fv.data(), REAL(v[0]), REAL(v[3]), REAL(v[4]), REAL(v[5])),
      "the design effects cannot be found: a margin of the table, or its variance, is 0.");
   static const char *const nms[] = {"tab", "xlev", "ylev", "test", "deff", "aux", "nstrata", "npsu"};

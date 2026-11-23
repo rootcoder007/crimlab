@@ -21,7 +21,7 @@
 #include "gla.h"
 #include "kutil.h"
 
-extern "C" int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, const double *w, const int *st,
+extern "C" int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, const double *w, const int *st, int lonely,
                            int nst, const int *ps, int nps, const double *fpc, double *tab, double *test,
                            double *dlt, double *aux) CLAB_TRY {
   using std::size_t;
@@ -67,21 +67,31 @@ extern "C" int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, co
   std::vector<double> nh(z(nst), 0.0);
   for (int q = 0; q < nps; ++q) nh[z(sp[z(q)])] += 1;
   for (double v : nh) {
-    if (v < 2) return CLAB_EDOM;
+    if (v < 2 && lonely == 0) return CLAB_EDOM;
   }
-  std::vector<double> t(z(nps) * z(K0)), mh(z(nst) * z(K0), 0.0);
+  std::vector<double> t(z(nps) * z(K0)), mh(z(nst) * z(K0), 0.0), gm(z(K0), 0.0);
   for (int q = 0; q < nps; ++q) {
     for (int k = 0; k < K0; ++k) {
       const double v = (a[z(q) * z(K0) + z(k)] - pk[z(k)] * wa[z(q)]) / sw;
       t[z(q) * z(K0) + z(k)] = v;
       mh[z(sp[z(q)]) * z(K0) + z(k)] += v / nh[z(sp[z(q)])];
+      gm[z(k)] += v / nps;
+    }
+  }
+  // a stratum of one first-stage unit: none of the variance (lonely 1,
+  // "certainty"), or its unit centred at the mean of all the units
+  // (lonely 2, "adjust"), as svar() does
+  for (int h = 0; lonely == 2 && h < nst; ++h) {
+    if (nh[z(h)] == 1) {
+      for (int k = 0; k < K0; ++k) mh[z(h) * z(K0) + z(k)] = gm[z(k)];
     }
   }
   std::vector<double> V(z(K0) * z(K0), 0.0);
   for (int q = 0; q < nps; ++q) {
     if (kutil::stop(static_cast<double>(K0) * K0)) return CLAB_EINTR;
     const int h = sp[z(q)];
-    const double f = fpc ? nh[z(h)] / fpc[h] : 0.0, m = (1 - f) * nh[z(h)] / (nh[z(h)] - 1);
+    const double f = fpc ? nh[z(h)] / fpc[h] : 0.0;
+    const double m = nh[z(h)] > 1 ? (1 - f) * nh[z(h)] / (nh[z(h)] - 1) : (lonely == 2 ? 1 - f : 0.0);
     for (int k = 0; k < K0; ++k) {
       const double dk = t[z(q) * z(K0) + z(k)] - mh[z(h) * z(K0) + z(k)];
       for (int l = 0; l <= k; ++l) {
