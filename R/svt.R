@@ -9,6 +9,13 @@
 #' part in (Armstrong et al. 2021, section 3.2.2): the similarity matrix
 #' that metric scaling of a chamber starts from.
 #'
+#' With \eqn{M_{ij}} the votes cast by both \eqn{i} and \eqn{j},
+#' \deqn{a_{ij} = \frac{1}{|M_{ij}|} \sum_{k \in M_{ij}} 1(x_{ik} =
+#'   x_{jk}),}{a_ij = (number of k in M_ij with x_ik = x_jk) / |M_ij|,}
+#' and `mean` averages \eqn{a_{ij}} over the pairs \eqn{i < j} with a vote
+#' in common. High agreement between two judges says they decided alike on
+#' these cases, not why.
+#'
 #' @param x A legislator-by-vote matrix of votes (any coding; equal
 #'   values agree), `NA` for an absence. A vector is one vote.
 #' @return A list of class `votagr`: `agree` (legislators by legislators,
@@ -18,6 +25,7 @@
 #' @references Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
+#'   \doi{10.1201/9781315197609}
 #' @examples
 #' # five judges on eight simulated cases
 #' set.seed(1)
@@ -188,7 +196,7 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #'
 #'   Mardia, K. V. (1978). Some properties of classical
 #'   multi-dimensional scaling. *Communications in Statistics - Theory and
-#'   Methods*, 7(13), 1233-1241.
+#'   Methods*, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
 #' @examples
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
@@ -264,14 +272,17 @@ nmdsf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #'
 #' Mardia's criterion: the share of each dimension, its eigenvalue (0 when
 #' negative) over the sum of the absolute values of all eigenvalues, and
-#' the cumulative shares.
+#' the cumulative shares:
+#' \deqn{f_k = \frac{\max(\lambda_k, 0)}{\sum_l |\lambda_l|}, \quad
+#'   c_k = \sum_{l \le k} f_l.}{f_k = max(lambda_k, 0) / sum_l
+#'   |lambda_l|, c_k = sum_(l <= k) f_l.}
 #'
 #' @param ev The eigenvalues.
 #' @return A list of class `mdsfit`: `fit`, `cumfit` and `ev` (empty fits
 #'   when every eigenvalue is 0).
 #' @references Mardia, K. V. (1978). Some properties of classical
 #'   multi-dimensional scaling. *Communications in Statistics - Theory and
-#'   Methods*, 7(13), 1233-1241.
+#'   Methods*, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
 #' @examples
 #' mdsfit(c(4, 2, 1, 0.5))
 #' @family scaling
@@ -282,7 +293,12 @@ mdsfit <- function(ev) .sv("mdsfit", list(ev = ev))
 #'
 #' The weighted sum of squared differences between the distances from
 #' respondents to stimuli in a configuration and the observed
-#' dissimilarities, over the observed cells.
+#' dissimilarities, over the observed cells:
+#' \deqn{S = \sum_{(i,j) \, observed} w_{ij} (\|x_i - z_j\| -
+#'   \delta_{ij})^2,}{S = sum over observed (i, j) of w_ij (||x_i - z_j|| -
+#'   delta_ij)^2,}
+#' \eqn{x_i} the rows of `xr`, \eqn{z_j} those of `xs`, \eqn{w_{ij} = 1}
+#' without `w`. The raw stress depends on the units of `D`.
 #'
 #' @param xr Respondent coordinates (respondents by dimensions).
 #' @param xs Stimulus coordinates (stimuli by dimensions).
@@ -316,7 +332,7 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #' @return A list of class `mlsmu`: `xr`, `xs`, `stress`, `iter` and
 #'   `conv`.
 #' @references Poole, K. T. (1984). Least squares metric, unidimensional
-#'   unfolding. *Psychometrika*, 49(3), 311-323.
+#'   unfolding. *Psychometrika*, 49(3), 311-323. \doi{10.1007/BF02306022}
 #'
 #'   Bakker, R. and Poole, K. T. (2013). Bayesian metric
 #'   multidimensional scaling. *Political Analysis*, 21(1), 125-140.
@@ -370,6 +386,7 @@ smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' @references Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
+#'   \doi{10.1201/9781315197609}
 #' @examples
 #' set.seed(1)
 #' u <- smunf(matrix(runif(12), 3), maxit = 20)
@@ -429,7 +446,12 @@ nompr <- function(x, zy, zn, beta = 15, w = NULL) {
 #'
 #' The log-likelihood of the observed votes under the probabilities of
 #' [nomutl()] (clamped to \eqn{[10^{-10}, 1 - 10^{-10}]}) and `gmp`, the
-#' share of votes the model classifies correctly.
+#' share of votes the model classifies correctly:
+#' \deqn{LL = \sum_{(i,j)} [y_{ij} \log q_{ij} + (1 - y_{ij}) \log(1 -
+#'   q_{ij})],}{LL = sum_(i,j) (y_ij log q_ij + (1 - y_ij) log(1 - q_ij)),}
+#' over the votes cast, \eqn{q_{ij}} the clamped probability; a yea is
+#' classified correctly when \eqn{q_{ij} > 0.5} and a nay when
+#' \eqn{q_{ij} < 0.5} (a probability of exactly 0.5 counts as an error).
 #'
 #' @inheritParams nomutl
 #' @inheritParams optcls
@@ -511,7 +533,7 @@ irtlik <- function(votes, x, alpha, beta) {
 #' @return A list of class `irtpst`: `mean`, `sd`, `lo` and `hi`
 #'   (legislators by dimensions), `nsamp` and `std`.
 #' @references Jackman, S. (2009). *Bayesian Analysis for the Social
-#'   Sciences*. Wiley.
+#'   Sciences*. Wiley. \doi{10.1002/9780470686621}
 #' @examples
 #' set.seed(1)
 #' irtpst(array(rnorm(100 * 5 * 2), c(100, 5, 2)))$mean
@@ -542,7 +564,7 @@ irtpst <- function(chain, std = TRUE) {
 #' @references Hare, C., Liu, T.-P. and Lupton, R. N. (2018). What
 #'   Ordered Optimal Classification reveals about ideological structure,
 #'   cleavages, and polarization in the American mass public. *Public
-#'   Choice*, 176(1), 57-78.
+#'   Choice*, 176(1-2), 57-78. \doi{10.1007/s11127-018-0540-6}
 #' @examples
 #' set.seed(1)
 #' Y <- matrix(sample(1:4, 60, replace = TRUE), 15, 4)
@@ -632,6 +654,7 @@ indscl <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' @references Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
+#'   \doi{10.1201/9781315197609}
 #' @examples
 #' set.seed(1)
 #' nrmvec(matrix(rnorm(20), 10), rnorm(10))$degrees
@@ -653,7 +676,7 @@ nrmvec <- function(x, y) .sv("nrmvec", list(x = x, y = y))
 #' @return A list of class `cutlns`: `ends` (votes by 4: x1, y1, x2,
 #'   y2), `angles` (degrees), `mids` (votes by 2) and `nlines`.
 #' @references Poole, K. T. (2005). *Spatial Models of Parliamentary
-#'   Voting*. Cambridge University Press.
+#'   Voting*. Cambridge University Press. \doi{10.1017/CBO9780511614644}
 #' @examples
 #' set.seed(1)
 #' cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends
@@ -711,7 +734,7 @@ dwnom <- function(votes, ndim = 2, maxit = 100) {
 #'   dimensions) and `nboot`.
 #' @references Lewis, J. B. and Poole, K. T. (2004). Measuring bias and
 #'   uncertainty in ideal point estimates via the parametric bootstrap.
-#'   *Political Analysis*, 12(2), 105-127.
+#'   *Political Analysis*, 12(2), 105-127. \doi{10.1093/pan/mph015}
 #' @examples
 #' set.seed(1)
 #' v <- matrix(rbinom(40, 1, 0.5), 5, 8)
