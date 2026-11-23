@@ -9414,7 +9414,7 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
 def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by: Any = None,
           year: Any = None, abroad: Any = False, cap: Any = 10, level: Any = 0.95,
           pool: Any = None, var: Any = "tsl", fay: Any = 0, cvmax: Any = 30,
-          ygrp: Any = None, est: Any = "vic") -> Any:
+          ygrp: Any = None, est: Any = "vic", na: Any = "denominator") -> Any:
     """Percentages of NCVS victimisations with a characteristic.
 
     The arguments and the result are those of R's ``ncvpc()``: see its help
@@ -9436,7 +9436,7 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     """
     return jcall("ncvpc", inc=inc, pop=pop, chr=chr, val=val, type=type, by=by, year=year,
                  abroad=abroad, cap=cap, level=level, pool=pool, var=var, fay=fay,
-                 cvmax=cvmax, ygrp=ygrp, est=est)
+                 cvmax=cvmax, ygrp=ygrp, est=est, na=na)
 
 
 def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = None,
