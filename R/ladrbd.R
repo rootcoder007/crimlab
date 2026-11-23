@@ -27,7 +27,7 @@
 #'
 #' @param loss The submissions' holdout losses, in order: finite numbers.
 #' @param eta The margin: one positive number.
-#' @return An object of class `ladder`, a list: `tab`, a data frame with
+#' @return An object of class `ladrbd`, a list: `tab`, a data frame with
 #'   one row per submission (`t`, `loss`, `released`, `new`); `best`, the
 #'   last released value; `eta`.
 #' @references Blum, A. and Hardt, M. (2015). The Ladder: a reliable
@@ -40,10 +40,10 @@
 #'   <https://fairmlbook.org>
 #' @seealso [ldasrc()].
 #' @examples
-#' ladder(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
+#' ladrbd(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
 #' @export
-ladder <- function(loss, eta = 0.01) {
-  fn <- "ladder"
+ladrbd <- function(loss, eta = 0.01) {
+  fn <- "ladrbd"
   loss <- .cknum(loss, "loss", fn, scalar = FALSE)
   eta <- .cknum(eta, "eta", fn, positive = TRUE)
   rel <- numeric(length(loss))
@@ -55,12 +55,12 @@ ladder <- function(loss, eta = 0.01) {
   new <- c(TRUE, rel[-1L] != rel[-length(rel)])
   structure(list(tab = data.frame(t = seq_along(loss), loss = loss,
                                   released = rel, new = new),
-                 best = rel[length(rel)], eta = eta), class = "ladder")
+                 best = rel[length(rel)], eta = eta), class = "ladrbd")
 }
 
 #' @export
-print.ladder <- function(x, digits = 4, ...) {
-  cat(sprintf("ladder: %d submissions, eta %s, best released %s\n",
+print.ladrbd <- function(x, digits = 4, ...) {
+  cat(sprintf("ladrbd: %d submissions, eta %s, best released %s\n",
               nrow(x$tab), format(x$eta), format(x$best, digits = digits)))
   print(x$tab, digits = digits, row.names = FALSE)
   invisible(x)

@@ -2608,7 +2608,7 @@ test_that("every exported function answers one valid call in its shape", {
       c("x", "cols", "lambda")
     ),
     list(
-      quote(ladder(loss = c(0.5, 0.48, 0.47, 0.44, 0.445, 0.3),
+      quote(ladrbd(loss = c(0.5, 0.48, 0.47, 0.44, 0.445, 0.3),
             eta = 0.02)),
       c("tab", "best", "eta")
     ),

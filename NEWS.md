@@ -312,7 +312,7 @@
   `ldasrc()` (a less discriminatory alternative among candidate models),
   `fbloop()` (the runaway feedback loop of predictive policing), `rcours()`
   (recourse for a linear or points score), `roemer()` (Roemer's equality of
-  opportunity), `fdrep()` (Feldman's repair of features) and `ladder()`
+  opportunity), `fdrep()` (Feldman's repair of features) and `ladrbd()`
   (the Ladder leaderboard).
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.

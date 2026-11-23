@@ -4623,7 +4623,7 @@ ok("dtamet", tp = c(10, 0, 5), fn = c(0, 6, 2), tn = c(20, 15, 9), fp = c(1, 0, 
 bad("dtamet", tp = c(1, 0, 2), fn = c(1, 0, 2), tn = c(3, 3, 3), fp = c(1, 1, 1), method = "np")
 bad("dtamet", tp = 1, fn = 1, tn = 1, fp = 1, method = "np")
 # The reference cases of gelbd(), mdpath(), cfair(), ldasrc(), fbloop(),
-# rcours(), roemer(), fdrep() and ladder() for cli/test.tsv, in the form
+# rcours(), roemer(), fdrep() and ladrbd() for cli/test.tsv, in the form
 # of dev/clref.R (ok(): a call and its result; bad(): a call and its
 # refusal): to be read by dev/clref.R after its own cases, or pasted into
 # it. Labels are given sorted (the command line sorts text byte by byte);
@@ -4770,10 +4770,10 @@ ok("fdrep", x = c(3, 7, 7, 1, 4, 9, 2, 2, 8, 5, 6), grp = c("p", "q", "r",
 ok("fdrep", x = data.frame(u = fx, v = rev(fx), s = letters[1:8]), grp = fg)
 bad("fdrep", x = fx, grp = fg, lambda = 2)
 
-# ladder
-ok("ladder", loss = c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
-ok("ladder", loss = c(0.5, 0.48, 0.47, 0.44, 0.445, 0.3), eta = 0.02)
-bad("ladder", loss = 0.1, eta = 0)
+# ladrbd
+ok("ladrbd", loss = c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
+ok("ladrbd", loss = c(0.5, 0.48, 0.47, 0.44, 0.445, 0.3), eta = 0.02)
+bad("ladrbd", loss = 0.1, eta = 0)
 # fbloop(): refusals only (outside R it draws from its own generator)
 bad("fbloop", lambda = c(0.1, 1.5))
 bad("fbloop", lambda = c(0.1, 0.2), days = 0)

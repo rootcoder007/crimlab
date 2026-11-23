@@ -2337,7 +2337,7 @@ const Ent ents[] = {
     {"rcours", "x w b? t? act? lo? hi? step? cost? grp? maxcomb?", vr::rcours},
     {"roemer", "y type effort? probs? w? nboot? seed? level? narm?", vr::roemer},
     {"fdrep", "x grp lambda? narm?", vr::fdrep},
-    {"ladder", "loss eta?", vr::ladder},
+    {"ladrbd", "loss eta?", vr::ladrbd},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
