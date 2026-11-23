@@ -60,7 +60,7 @@ bndxw <- function(from, to, x, unit, w = NULL) {
 #' the probability of the indicator, a plug-in that assumes the model
 #' holds within areas).
 #'
-#' With \eqn{\hat\beta} the logistic fit and \eqn{a_k} the covariates of
+#' With \eqn{\hat\beta}{beta} the logistic fit and \eqn{a_k} the covariates of
 #' area \eqn{k}, \deqn{rate_k = \frac{1}{1 + \exp(-\hat\beta_0 -
 #'   a_k'\hat\beta)}, \quad expo_k = rate_k \, pop_k.}{rate_k = 1 / (1 +
 #'   exp(-b0 - a_k' b)), expo_k = rate_k pop_k.}

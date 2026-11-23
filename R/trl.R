@@ -351,19 +351,19 @@ ltnsq <- function(
 #'
 #' With responses `y` (the runs in standard order, then again for each
 #' replicate), the effect of a column \eqn{x} of \eqn{\pm 1} is
-#' \eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}, the mean response at +1
-#' less the mean at -1 (\eqn{N} observations); it equals twice the
-#' least-squares coefficient of the coded column. With \eqn{r \ge 2}
+#' \eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}{theta = (2 / N) sum_i x_i y_i},
+#' the mean response at +1 less the mean at -1 (\eqn{N} observations); it equals
+#' twice the least-squares coefficient of the coded column. With \eqn{r \ge 2}
 #' replicates of each of \eqn{R} runs, the standard error is
 #' \eqn{2 s / \sqrt{N}} with \eqn{s^2} the pooled variance within runs on
 #' \eqn{R (r - 1)} degrees of freedom, and each effect has a t test.
 #' Without replicates the \eqn{m = R - 1} effects are judged by Lenth's
 #' (1989) pseudo standard error: \eqn{s_0 = 1.5 \, \mathrm{median}
-#' |\hat\theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median} \{ |\hat\theta_j| :
-#' |\hat\theta_j| < 2.5 s_0 \}}, the margin of error
-#' \eqn{ME = t_{1 - (1 - level) / 2, m / 3} PSE} and the simultaneous
-#' margin \eqn{SME = t_{\gamma, m / 3} PSE} with
-#' \eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
+#' |\hat\theta_j|}{s0 = 1.5 median |theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median}
+#' \{ |\hat\theta_j| : |\hat\theta_j| < 2.5 s_0 \}}{PSE = 1.5 median {|theta_j|
+#' : |theta_j| < 2.5 s0}}, the margin of error \eqn{ME = t_{1 - (1 - level) / 2,
+#' m / 3} PSE} and the simultaneous margin \eqn{SME = t_{\gamma, m / 3} PSE}
+#' with \eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
 #' active, one beyond \eqn{SME} active with all the others considered
 #' together. Daniel's (1959) half-normal plot of the effects is the
 #' graphical form of the same judgement.
@@ -568,12 +568,13 @@ blndix <- function(x, level = 0.95) {
 #' in experiments: with \eqn{x} centred at its mean over all participants,
 #' the least-squares fit of
 #' \deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}
-#' (\eqn{z_i} the arm `tr`) gives in \eqn{\hat\tau} an estimate of the
+#' (\eqn{z_i} the arm `tr`) gives in \eqn{\hat\tau}{tau} an estimate of the
 #' average effect that is consistent, and never less precise
 #' asymptotically than the difference
 #' in means, whatever the true model; its standard error is the HC2
 #' sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
-#' \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}
+#' \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}{
+#'   V(tau) = sum_i a_i^2 e_i^2 / (1 - h_i),}
 #' \eqn{a_i} the element for \eqn{\tau} of \eqn{(Z'Z)^{-1} Z_i},
 #' \eqn{Z} the design matrix of the fit and \eqn{Z_i} its \eqn{i}th row.
 #' Without covariates it is Neyman's. The unadjusted row is the difference in
@@ -584,12 +585,14 @@ blndix <- function(x, level = 0.95) {
 #' \eqn{y} on \eqn{z} and \eqn{x} (fitted by [lgtreg()]): with
 #' \eqn{\hat m_1(x)} and \eqn{\hat m_0(x)} its predictions for every
 #' participant as treated and as control, the risk difference is
-#' \eqn{\hat\Delta = \frac{1}{n} \sum (\hat m_1(x_i) - \hat m_0(x_i))}
-#' (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao, Yi and Zhao 2023),
-#' and its standard error is \eqn{\sqrt{\sum \phi_i^2} / n} with the
-#' influence function
+#' \eqn{\hat\Delta = \frac{1}{n} \sum (\hat m_1(x_i) - \hat m_0(x_i))}{Delta =
+#' sum (m1(x_i) - m0(x_i)) / n} (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao,
+#' Yi and Zhao 2023), and its standard error is \eqn{\sqrt{\sum \phi_i^2} / n}
+#' with the influence function
 #' \deqn{\phi_i = \frac{z_i}{\pi} (y_i - \hat m_1) + \hat m_1 -
-#'   \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,}
+#'   \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,}{
+#'   phi_i = z_i / pi (y_i - m1) + m1 - (1 - z_i) / (1 - pi) (y_i - m0) - m0 -
+#'   Delta,}
 #' \eqn{\pi = n_1 / n}. The rows of Lin and of the difference in means are
 #' then risk differences too. Intervals and p-values are normal.
 #'

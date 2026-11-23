@@ -133,9 +133,9 @@ Without \code{var} the variances are estimated by maximising that
 log-likelihood, with \eqn{\sigma^2_\varepsilon} concentrated out: for
 ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
 \eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
-and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the
-\eqn{m - d} values after the first \eqn{d}, divided by \eqn{m - d}
-(Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
+and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t}{s2_eps = sum v_t^2 /
+F_t} over the \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m -
+d} (Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
 variances). The search is over \eqn{\log_{10}} of the ratios from
 -6 to 3: a grid by 0.5, then a compass search from its best point
 (each ratio moved up and down by a step, halved when no move helps,

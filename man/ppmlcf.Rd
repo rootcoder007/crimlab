@@ -119,8 +119,8 @@ and the second stage is the Poisson pseudo-likelihood fit of
 for \code{"cf"} (\eqn{\rho} is the \verb{vhat:} row; \eqn{\rho = 0} is the test of
 exogeneity), or of the same mean with \eqn{\hat e_{it}} in place of
 \eqn{e_{it}} and no \eqn{\hat v} for \code{"plug"}; \eqn{o_{it}} is \code{expo}
-(1 without it). \code{rr} is \eqn{\exp(\hat\beta)}, the rate ratio of one
-unit of exposure. With \code{se = "boot"} the standard error is the standard
+(1 without it). \code{rr} is \eqn{\exp(\hat\beta)}{exp(beta)}, the rate ratio of
+one unit of exposure. With \code{se = "boot"} the standard error is the standard
 deviation of the \eqn{B} fitted draws and the interval and p-value are
 normal, \eqn{\hat\beta \pm z_{1 - (1 - level)/2} \, se}{beta +- z se};
 the full-sample fit gives the estimate. An instrumental-variable effect

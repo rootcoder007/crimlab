@@ -66,8 +66,8 @@ a ratio \eqn{p_a / p_r} has its interval
 \eqn{h = g_a / p_a - g_r / p_r}, and \code{se} is \eqn{(p_a / p_r) s}. With
 \code{nsim > 0} the intervals are instead the quantiles (\code{quantile()}'s type
 7) of the quantities computed at \code{nsim} coefficient vectors
-\eqn{\hat\theta + L z}, \eqn{L L' = V}, \eqn{z} standard normal by the
-Box-Muller transform of \code{\link[=cunif]{cunif()}}'s uniforms from \code{seed}, and \code{se} is
+\eqn{\hat\theta + L z}{theta + L z}, \eqn{L L' = V}, \eqn{z} standard normal
+by the Box-Muller transform of \code{\link[=cunif]{cunif()}}'s uniforms from \code{seed}, and \code{se} is
 their standard deviation; the point estimates stay those of the fit. A
 \code{\link[=bayord]{bayord()}} fit kept with its draws (\code{keep = TRUE}) is summarised over
 its draws: posterior means, standard deviations and credible

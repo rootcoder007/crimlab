@@ -87,15 +87,16 @@ strata, where the chi-square law is poor.
 
 The spread of the judges' true effects, net of the noise, is
 estimated by the method of moments,
-\eqn{\hat\tau^2 = \max(0, \frac1J \sum_j a_j^2 - \frac1J \sum_j v_j)},
-whose root is the standard deviation of judge effects in the sense of
-Anderson, Kling and Stith (1999) and Fischman (2014): the noise of
-small caseloads is not counted as disparity. The empirical-Bayes rate
-shrinks each effect toward 0 by \eqn{B_j = v_j / (v_j + \hat\tau^2)}
-(1 when both are 0): \eqn{E_j / n_j + (1 - B_j) a_j}, the shrinkage of
-\code{\link[=ebshr]{ebshr()}} with a noise variance for each judge. The range and
-standard deviation are given raw and net; the raw range overstates
-the disparity, the more so the smaller the caseloads.
+\eqn{\hat\tau^2 = \max(0, \frac1J \sum_j a_j^2 - \frac1J \sum_j v_j)}{tau^2 =
+max(0, sum_j a_j^2 / J - sum_j v_j / J)}, whose root is the standard
+deviation of judge effects in the sense of Anderson, Kling and Stith (1999)
+and Fischman (2014): the noise of small caseloads is not counted as
+disparity. The empirical-Bayes rate shrinks each effect toward 0 by \eqn{B_j
+= v_j / (v_j + \hat\tau^2)}{B_j = v_j / (v_j + tau^2)} (1 when both are 0):
+\eqn{E_j / n_j + (1 - B_j) a_j}, the shrinkage of \code{\link[=ebshr]{ebshr()}} with a noise
+variance for each judge. The range and standard deviation are given raw and
+net; the raw range overstates the disparity, the more so the smaller the
+caseloads.
 
 With \code{grp} (two groups of defendants, the first in sorted order the
 reference), each judge's gap is \eqn{g_j = r_{2j} - r_{1j}}, with

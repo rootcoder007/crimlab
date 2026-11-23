@@ -37,7 +37,7 @@ splfit(
 A list: \code{fit}, a data frame with a row per point (\code{x}, \code{y},
 \code{fit}, \code{se}, \code{lo}, \code{hi}); \code{pred}, the same for \code{newx} without \code{y}
 (\code{NULL} without \code{newx}); \code{coef}, the coefficients of the basis;
-\code{edf}; \code{sigma}, \eqn{\hat\sigma}; \code{lambda} (\code{NA} for \code{"ns"}); \code{gcv},
+\code{edf}; \code{sigma}, \eqn{\hat\sigma}{sigma}; \code{lambda} (\code{NA} for \code{"ns"}); \code{gcv},
 for \code{"ps"} without \code{lambda} a data frame of the grid (\code{lambda},
 \code{edf}, \code{gcv}), else \code{NULL}; \code{knots}, the knots of \code{"ns"} or the
 segment ends of \code{"ps"}; and \code{type}.
@@ -62,21 +62,21 @@ those of \code{lm(y ~ ns(x, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)]))}
 \code{"ps"}: the P-spline of Eilers and Marx (1996): a cubic B-spline basis
 \eqn{B} (de Boor 2001) on \code{nseg} equal segments of the range of \code{x}
 (\code{nseg + 3} functions), with a penalty on the second differences of
-adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}.
-The effective degrees of freedom are the trace of the hat matrix
-\eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without \code{lambda} it is chosen
-on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
+adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}{beta =
+(B'B + lambda D'D)^-1 B'y}. The effective degrees of freedom are the trace of
+the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without \code{lambda} it
+is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
 generalised cross-validation, \eqn{GCV = n\,RSS / (n - tr H)^2}
 (Craven and Wahba 1978), the first smallest on a tie. As \eqn{\lambda}
 grows the fit goes to a straight line.
 
-With \eqn{\hat\sigma^2 = RSS / (n - tr H)}, the standard error of the
-fit at \eqn{x} with basis row \eqn{b} is
-\eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}: the usual one
-for \code{"ns"} (\eqn{\lambda = 0}) and the Bayesian one of a penalised fit
-for \code{"ps"}, whose intervals hold their level on average over \code{x}
-(Wood 2017, section 6.10). The intervals use Student's t on
-\eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
+With \eqn{\hat\sigma^2 = RSS / (n - tr H)}{sigma^2 = RSS / (n - tr H)}, the
+standard error of the fit at \eqn{x} with basis row \eqn{b} is
+\eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
+lambda D'D)^-1 b)}: the usual one for \code{"ns"} (\eqn{\lambda = 0}) and the
+Bayesian one of a penalised fit for \code{"ps"}, whose intervals hold their level
+on average over \code{x} (Wood 2017, section 6.10). The intervals use Student's t
+on \eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
 the range of \code{x}; a natural spline goes on as a straight line.
 
 Errors: \code{y} or \code{x} not finite numbers of one length; too few points

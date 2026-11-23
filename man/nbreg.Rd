@@ -52,7 +52,9 @@ and the variance \eqn{\mu_i + \alpha \mu_i^2} (Cameron and Trivedi
 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The log-likelihood is
 \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) - \log\Gamma(\theta) -
   \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} + y_i
-  \log\frac{\mu_i}{\theta + \mu_i}.}
+  \log\frac{\mu_i}{\theta + \mu_i}.}{
+  l = sum_i log Gamma(y_i + theta) - log Gamma(theta) - log y_i! + theta
+  log(theta / (theta + mu_i)) + y_i log(mu_i / (theta + mu_i)).}
 The fit, the same in every language: the Poisson model by iteratively
 reweighted least squares from \eqn{\mu = y + 0.1}; then, from the
 moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2},
@@ -60,7 +62,7 @@ alternate one reweighted least-squares step for \eqn{\beta} (weights
 \eqn{\mu / (1 + \alpha\mu)}) and one Newton step for \eqn{\log
 \alpha}, halved until the likelihood does not fall, until no
 coefficient moves by more than \code{tol} \eqn{(1 + |\beta|)} and
-\eqn{\log\alpha} by more than \code{tol}. The standard errors of
+\eqn{\log\alpha}{log(alpha)} by more than \code{tol}. The standard errors of
 \eqn{\beta} are those of the expected information, as
 \code{MASS::glm.nb()} reports them; that of \eqn{\theta} comes from the
 observed information.

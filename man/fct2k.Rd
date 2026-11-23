@@ -48,19 +48,19 @@ effect is aliased with its products with every word.
 
 With responses \code{y} (the runs in standard order, then again for each
 replicate), the effect of a column \eqn{x} of \eqn{\pm 1} is
-\eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}, the mean response at +1
-less the mean at -1 (\eqn{N} observations); it equals twice the
-least-squares coefficient of the coded column. With \eqn{r \ge 2}
+\eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}{theta = (2 / N) sum_i x_i y_i},
+the mean response at +1 less the mean at -1 (\eqn{N} observations); it equals
+twice the least-squares coefficient of the coded column. With \eqn{r \ge 2}
 replicates of each of \eqn{R} runs, the standard error is
 \eqn{2 s / \sqrt{N}} with \eqn{s^2} the pooled variance within runs on
 \eqn{R (r - 1)} degrees of freedom, and each effect has a t test.
 Without replicates the \eqn{m = R - 1} effects are judged by Lenth's
 (1989) pseudo standard error: \eqn{s_0 = 1.5 \, \mathrm{median}
-|\hat\theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median} \{ |\hat\theta_j| :
-|\hat\theta_j| < 2.5 s_0 \}}, the margin of error
-\eqn{ME = t_{1 - (1 - level) / 2, m / 3} PSE} and the simultaneous
-margin \eqn{SME = t_{\gamma, m / 3} PSE} with
-\eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
+|\hat\theta_j|}{s0 = 1.5 median |theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median}
+\{ |\hat\theta_j| : |\hat\theta_j| < 2.5 s_0 \}}{PSE = 1.5 median {|theta_j|
+: |theta_j| < 2.5 s0}}, the margin of error \eqn{ME = t_{1 - (1 - level) / 2,
+m / 3} PSE} and the simultaneous margin \eqn{SME = t_{\gamma, m / 3} PSE}
+with \eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
 active, one beyond \eqn{SME} active with all the others considered
 together. Daniel's (1959) half-normal plot of the effects is the
 graphical form of the same judgement.

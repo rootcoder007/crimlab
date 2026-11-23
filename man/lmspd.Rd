@@ -47,18 +47,18 @@ and \eqn{z = (I - E(I)) / \sqrt{Var(I)}} with its upper normal tail
 The Lagrange multiplier tests (Anselin 1988; Anselin, Bera, Florax and
 Yoon 1996), with \eqn{\sigma^2 = e'e / n}, \eqn{T = tr(W'W + W^2)},
 \eqn{d_e = e'We / \sigma^2}, \eqn{d_l = e'Wy / \sigma^2} and
-\eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}:
-\code{lmerr} \eqn{= d_e^2 / T}, the test of a spatial error (Burridge 1980
-showed it is the score test that Moran's I approximates); \code{lmlag}
-\eqn{= d_l^2 / nJ}, of a spatial lag; the robust forms, which allow for
-the other kind of dependence, \code{rlmerr} \eqn{= (d_e - T d_l / nJ)^2 /
-(T - T^2 / nJ)} and \code{rlmlag} \eqn{= (d_l - d_e)^2 / (nJ - T)}, each on 1
-degree of freedom; and \code{sarma} \eqn{=} \code{rlmlag} \eqn{+} \code{lmerr}, on 2,
-of both at once. These are the statistics of \code{spdep::lm.RStests()}
-(\code{RSerr}, \code{RSlag}, \code{adjRSerr}, \code{adjRSlag}, \code{SARMA}). When both robust
-tests reject, as in Laniyonu (2018), neither simple model suffices and
-a model with both lags, such as the spatial Durbin model, is the usual
-next step.
+\eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}{nJ = [(W X
+beta)' M (W X beta) + T sigma^2] / sigma^2}: \code{lmerr} \eqn{= d_e^2 / T}, the
+test of a spatial error (Burridge 1980 showed it is the score test that
+Moran's I approximates); \code{lmlag} \eqn{= d_l^2 / nJ}, of a spatial lag; the
+robust forms, which allow for the other kind of dependence, \code{rlmerr} \eqn{=
+(d_e - T d_l / nJ)^2 / (T - T^2 / nJ)} and \code{rlmlag} \eqn{= (d_l - d_e)^2 /
+(nJ - T)}, each on 1 degree of freedom; and \code{sarma} \eqn{=} \code{rlmlag} \eqn{+}
+\code{lmerr}, on 2, of both at once. These are the statistics of
+\code{spdep::lm.RStests()} (\code{RSerr}, \code{RSlag}, \code{adjRSerr}, \code{adjRSlag}, \code{SARMA}).
+When both robust tests reject, as in Laniyonu (2018), neither simple model
+suffices and a model with both lags, such as the spatial Durbin model, is the
+usual next step.
 
 The traces are computed from the weights' pairs without forming an
 \eqn{n \times n} matrix. The weights are used as given: row-standardise

@@ -913,10 +913,10 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' variables, and is compared with a chi-square distribution on
 #' \eqn{\sum_j p_j - p}{sum_j p_j - p} degrees of freedom (Little 1988).
 #'
-#' The overall \eqn{\hat\mu} and \eqn{\hat\Sigma} are the MAXIMUM-LIKELIHOOD
-#' estimates under multivariate normality WITH the missing data, obtained by
-#' expectation-maximisation -- not the complete-case estimates, which would
-#' already embed the bias the test is looking for.
+#' The overall \eqn{\hat\mu}{mu} and \eqn{\hat\Sigma}{Sigma} are the
+#' MAXIMUM-LIKELIHOOD estimates under multivariate normality WITH the missing
+#' data, obtained by expectation-maximisation -- not the complete-case
+#' estimates, which would already embed the bias the test is looking for.
 #'
 #' A large p-value is NOT evidence that the data are MCAR; it is a failure to
 #' detect a departure, and the test has little power on small samples or

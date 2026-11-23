@@ -101,7 +101,9 @@ with \code{inter = TRUE} this is Lin's (2013) estimate and error. \code{"if"}
 (Tsiatis, Davidian, Zhang and Lu 2008), with \eqn{Q_1}, \eqn{Q_0} the
 unfluctuated predictions and \eqn{g} the chance of treatment used,
 \deqn{\phi_i = \frac{d_i}{g_i} (y_i - Q_{1i}) + Q_{1i} -
-  \frac{1 - d_i}{1 - g_i} (y_i - Q_{0i}) - Q_{0i} - \hat\Delta,}
+  \frac{1 - d_i}{1 - g_i} (y_i - Q_{0i}) - Q_{0i} - \hat\Delta,}{
+  phi_i = d_i / g_i (y_i - Q1_i) + Q1_i - (1 - d_i) / (1 - g_i) (y_i -
+  Q0_i) - Q0_i - Delta,}
 standard error \eqn{\sqrt{\sum \phi_i^2} / n}. Prefer \code{"hc2"} for a
 continuous outcome analysed by regression, as regulators describe it
 (FDA 2023), and \code{"if"} for the standardised risk difference of a 0/1

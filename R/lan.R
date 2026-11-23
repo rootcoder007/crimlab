@@ -39,8 +39,8 @@
 #' \eqn{h = g_a / p_a - g_r / p_r}, and `se` is \eqn{(p_a / p_r) s}. With
 #' `nsim > 0` the intervals are instead the quantiles (`quantile()`'s type
 #' 7) of the quantities computed at `nsim` coefficient vectors
-#' \eqn{\hat\theta + L z}, \eqn{L L' = V}, \eqn{z} standard normal by the
-#' Box-Muller transform of [cunif()]'s uniforms from `seed`, and `se` is
+#' \eqn{\hat\theta + L z}{theta + L z}, \eqn{L L' = V}, \eqn{z} standard normal
+#' by the Box-Muller transform of [cunif()]'s uniforms from `seed`, and `se` is
 #' their standard deviation; the point estimates stay those of the fit. A
 #' [bayord()] fit kept with its draws (`keep = TRUE`) is summarised over
 #' its draws: posterior means, standard deviations and credible
@@ -269,18 +269,18 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' The Lagrange multiplier tests (Anselin 1988; Anselin, Bera, Florax and
 #' Yoon 1996), with \eqn{\sigma^2 = e'e / n}, \eqn{T = tr(W'W + W^2)},
 #' \eqn{d_e = e'We / \sigma^2}, \eqn{d_l = e'Wy / \sigma^2} and
-#' \eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}:
-#' `lmerr` \eqn{= d_e^2 / T}, the test of a spatial error (Burridge 1980
-#' showed it is the score test that Moran's I approximates); `lmlag`
-#' \eqn{= d_l^2 / nJ}, of a spatial lag; the robust forms, which allow for
-#' the other kind of dependence, `rlmerr` \eqn{= (d_e - T d_l / nJ)^2 /
-#' (T - T^2 / nJ)} and `rlmlag` \eqn{= (d_l - d_e)^2 / (nJ - T)}, each on 1
-#' degree of freedom; and `sarma` \eqn{=} `rlmlag` \eqn{+} `lmerr`, on 2,
-#' of both at once. These are the statistics of `spdep::lm.RStests()`
-#' (`RSerr`, `RSlag`, `adjRSerr`, `adjRSlag`, `SARMA`). When both robust
-#' tests reject, as in Laniyonu (2018), neither simple model suffices and
-#' a model with both lags, such as the spatial Durbin model, is the usual
-#' next step.
+#' \eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}{nJ = [(W X
+#' beta)' M (W X beta) + T sigma^2] / sigma^2}: `lmerr` \eqn{= d_e^2 / T}, the
+#' test of a spatial error (Burridge 1980 showed it is the score test that
+#' Moran's I approximates); `lmlag` \eqn{= d_l^2 / nJ}, of a spatial lag; the
+#' robust forms, which allow for the other kind of dependence, `rlmerr` \eqn{=
+#' (d_e - T d_l / nJ)^2 / (T - T^2 / nJ)} and `rlmlag` \eqn{= (d_l - d_e)^2 /
+#' (nJ - T)}, each on 1 degree of freedom; and `sarma` \eqn{=} `rlmlag` \eqn{+}
+#' `lmerr`, on 2, of both at once. These are the statistics of
+#' `spdep::lm.RStests()` (`RSerr`, `RSlag`, `adjRSerr`, `adjRSlag`, `SARMA`).
+#' When both robust tests reject, as in Laniyonu (2018), neither simple model
+#' suffices and a model with both lags, such as the spatial Durbin model, is the
+#' usual next step.
 #'
 #' The traces are computed from the weights' pairs without forming an
 #' \eqn{n \times n} matrix. The weights are used as given: row-standardise

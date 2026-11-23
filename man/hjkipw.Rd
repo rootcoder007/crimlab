@@ -61,24 +61,25 @@ those of \code{\link[=cipw]{cipw()}}, \eqn{w_i = 1 / e_i} for the treated and \e
 - e_i)} for the controls. For the average effect (\code{"ate"}), with
 \eqn{a_i = d_i w_i} for the treated arm and \eqn{(1 - d_i) w_i} for the
 controls, Horvitz-Thompson (Horvitz and Thompson 1952) is
-\eqn{\hat\mu = \sum a_i y_i / n} and Hajek (1971) \eqn{\hat\mu = \sum
-a_i y_i / \sum a_i}. For the effect on the treated (\code{"att"}), the
-treated mean is \eqn{\sum d_i y_i / n_1} and the controls are weighted
-by \eqn{e_i / (1 - e_i)}, the weight less 1: divided by \eqn{n_1}
-(Horvitz-Thompson) or by the sum of those weights (Hajek). The effect is
-the treated mean less the control mean.
+\eqn{\hat\mu = \sum a_i y_i / n}{mu = sum a_i y_i / n} and Hajek (1971)
+\eqn{\hat\mu = \sum a_i y_i / \sum a_i}{mu = sum a_i y_i / sum a_i}. For the
+effect on the treated (\code{"att"}), the treated mean is \eqn{\sum d_i y_i / n_1}
+and the controls are weighted by \eqn{e_i / (1 - e_i)}, the weight less 1:
+divided by \eqn{n_1} (Horvitz-Thompson) or by the sum of those weights
+(Hajek). The effect is the treated mean less the control mean.
 
 The standard errors are \eqn{\sqrt{\sum_i \phi_i^2} / n}, with the
-influence function \eqn{\phi_i = a_i y_i - \hat\mu} (Horvitz-Thompson)
-or \eqn{a_i (y_i - \hat\mu)} (Hajek), divided by the share treated for
-the effect on the treated, where Horvitz-Thompson's is \eqn{(a_i y_i -
-d_i \hat\mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's
-less the controls' (Lunceford and Davidian 2004). The scores are
-treated as known. For the average effect, scores estimated by a
-correct parametric model make the weighting estimators more precise
-than known ones would (Hirano, Imbens and Ridder 2003; Lunceford and
-Davidian 2004), so these errors are then conservative; for the effect
-on the treated there is no such guarantee. Intervals are normal.
+influence function \eqn{\phi_i = a_i y_i - \hat\mu}{phi_i = a_i y_i - mu}
+(Horvitz-Thompson) or \eqn{a_i (y_i - \hat\mu)}{a_i (y_i - mu)} (Hajek),
+divided by the share treated for the effect on the treated, where
+Horvitz-Thompson's is \eqn{(a_i y_i - d_i \hat\mu) / (n_1 / n)}{(a_i y_i -
+d_i mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's less the
+controls' (Lunceford and Davidian 2004). The scores are treated as known. For
+the average effect, scores estimated by a correct parametric model make the
+weighting estimators more precise than known ones would (Hirano, Imbens and
+Ridder 2003; Lunceford and Davidian 2004), so these errors are then
+conservative; for the effect on the treated there is no such guarantee.
+Intervals are normal.
 
 The estimate is that of a causal effect only if the scores hold every
 common cause of treatment and outcome; it is a weighted comparison,
