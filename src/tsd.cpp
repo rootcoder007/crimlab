@@ -935,11 +935,13 @@ bool k_ousim(const Node &a, Node &out, std::string &err) {
   const Ou f = oufit(y);
   // the steps counted in double: days / dt reaches 1e16, past an int
   const double nsd = std::fmax(1.0, std::floor(days / dt));
-  if (nsd * np > 1e8) {
+  if ((nsd + 1) * np > 1e8) {
     err = "`npath` times the steps must be at most 1e8.";
     return false;
   }
-  const int ns = static_cast<int>(nsd);
+  // ns steps: ns + 1 columns, the first the last count, the last at
+  // ns dt (days itself when dt divides it)
+  const int ns = static_cast<int>(nsd) + 1;
   rng g(seed);
   Mat P(np, ns);
   for (int i = 0; i < np; ++i) P(i, 0) = y.back();

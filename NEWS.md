@@ -1,5 +1,10 @@
 # crimlab 0.1.0
 
+* Fixed: the paths of `ousim()` stopped one step short of `days`: with
+  `days = 10` and `dt = 1` they had ten columns, the start and nine
+  steps, and `q` was read at day 9. This was so since 0.0.1. They now
+  take `floor(days / dt)` steps, one column more, and `q` is read at
+  `days`.
 * Fixed: `fpdens()` took one explicit step of 0.05 whatever the grid, past
   the stability limit of the scheme at the default settings (a diffusion
   number of 0.93 in the help example), so every other grid point came

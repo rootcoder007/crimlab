@@ -72,8 +72,16 @@ test_that("ousim() equals the reference simulation", {
         49.14439503218388, 37.398379622692133, 60.71309914362768,
         63.984981259954637, 64.571023885118294, 55.917622084439763,
         58.541471893188607)
-  expect_equal(unname(c(r$paths)), c(ref), tolerance = 1e-10)
-  ref <- c(56.180007065314648, 58.541471893188607, 63.968068685925324)
+  # rmorie stopped one step short of `days`: its ten columns are the first
+  # ten here, and the eleventh is day 10 (the next three draws, by the same
+  # Euler-Maruyama steps written out in base R with set.seed(42))
+  expect_identical(dim(r$paths), c(3L, 11L))
+  expect_equal(unname(c(r$paths[, 1:10])), c(ref), tolerance = 1e-10)
+  ref <- c(47.203277258055316, 60.86454047437973, 53.449534540198428)
+  expect_equal(unname(r$paths[, 11]), ref, tolerance = 1e-10)
+  # rmorie's q, read at day 9: 56.180007065314648, 58.541471893188607,
+  # 63.968068685925324
+  ref <- c(47.827902986269635, 53.449534540198428, 60.123039880961599)
   expect_equal(unname(c(r$q)), c(ref), tolerance = 1e-10)
 })
 
@@ -208,7 +216,7 @@ test_that("ousim() and fpdens() share the Ornstein-Uhlenbeck fit", {
   d <- fpdens(y, ngrid = 32, nstep = 50)
   expect_equal(s$theta, d$theta, tolerance = testthat_tolerance())
   expect_equal(s$halflife, log(2) / s$theta, tolerance = testthat_tolerance())
-  expect_identical(dim(s$paths), c(4L, 10L))
+  expect_identical(dim(s$paths), c(4L, 11L))
   expect_equal(s$paths[, 1], rep(y[100], 4), tolerance = testthat_tolerance())
   expect_equal(sum(d$density) * diff(d$grid[1:2]), 1,
                tolerance = testthat_tolerance())
