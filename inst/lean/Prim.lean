@@ -36,6 +36,9 @@
       and the larger of 1 / l and 1 / (1 - u).
     * cmidrk(), cspr(): midranks sum to n (n + 1) / 2 whatever the ties.
     * cunif(): the top 53 bits of a 64-bit word over 2^53 lie in [0, 1).
+    * Mahalanobis distance (mahaoutl()): for a positive definite
+      covariance the squared distance v' S^-1 v is not negative, and
+      positive for v other than 0.
 -/
 import Mathlib
 
@@ -486,5 +489,15 @@ theorem unif_mem (z : ℕ) (hz : z < 2 ^ 64) :
   · positivity
   · rw [div_lt_one (by positivity)]
     exact h'
+
+open Matrix in
+/-- mahaoutl(): for a positive definite covariance S the squared
+Mahalanobis distance v' S^-1 v is not negative, and positive for every v
+other than 0, so the square root the code takes is a real distance. This is
+exact arithmetic: a rounded inverse can still give a tiny negative value. -/
+theorem maha_pos {p : ℕ} (S : Matrix (Fin p) (Fin p) ℝ) (hS : S.PosDef) (v : Fin p → ℝ) :
+    0 ≤ v ⬝ᵥ (S⁻¹ *ᵥ v) ∧ (v ≠ 0 → 0 < v ⬝ᵥ (S⁻¹ *ᵥ v)) := by
+  have h := hS.inv
+  refine ⟨by simpa using h.posSemidef.dotProduct_mulVec_nonneg v, fun hv => by simpa using h.dotProduct_mulVec_pos hv⟩
 
 end Crimlab.Prim
