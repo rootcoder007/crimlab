@@ -41,8 +41,10 @@ from 6, 10 by default (BJS since 2012).}
 }
 \value{
 A data frame with a row per year and domain: \code{year}, \code{group}
-(with \code{by}), \code{rate} per 1,000, \code{se}, \code{lo} and \code{hi} (Student's t on
-the design's degrees of freedom), \code{cv} (percent), \code{nvic} (the
+(with \code{by}), \code{rate} per 1,000, \code{se}, \code{lo} and \code{hi} (the symmetric
+interval \eqn{rate \pm t \cdot se}, Student's t on the design's
+degrees of freedom, not cut at 0: for a rare crime or a small domain
+\code{lo} can be below 0), \code{cv} (percent), \code{nvic} (the
 victimisations in the numerator, with their series), \code{n} (the
 interviews), \code{df} and \code{flag}; attribute \code{"unmatched"}, the
 victimisations of the type with no interview of positive weight to
