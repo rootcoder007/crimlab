@@ -94,6 +94,23 @@
   victimisation rates per 1,000 persons or households by year and domain,
   with Taylor standard errors on the pseudo-strata and half-samples, as
   BJS's guide to direct variance estimation sets out.
+* The National Crime Victimization Survey as BJS's guides and its
+  evaluation of direct variance estimation estimate it. `ncvrt()` gives
+  the number of victimisations as well as the rate (`est`); pools years,
+  with the strata of the Year Groups so that years of one group are
+  correlated (`pool`, `ygrp`); gives standard errors by balanced repeated
+  replication with Fay's coefficient (`var`, `fay`); flags by a bound on
+  the relative standard error (`cvmax`, 30 as the evaluation recommends,
+  50 for the rule of the bulletins); and gives the log-transform interval,
+  which stays above 0, by default (`ci = "log"`; until now Wald's, which
+  `ci = "wald"` keeps). `ncvpc()` gives the percentage of victimisations
+  with a characteristic, with the logit interval and the flag on the
+  relative standard error of its log. `ncvdf()` tests the difference
+  between two years, two poolings or two groups, with the covariance the
+  design gives them. `ncvgvf()` gives standard errors, intervals and tests
+  from the published generalised variance functions, single-year or
+  pooled. `ncvplt()` draws the trend figure of the bulletins and the
+  evaluation's comparison of two methods against the line of equality.
 * Ordered outcomes as the risk-score literature reports them. `acatlg()`
   fits the adjacent-category logit, with slopes free by threshold or held
   equal (`par`), the Wald tests of equal slopes and the likelihood-ratio
