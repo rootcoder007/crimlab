@@ -102,16 +102,26 @@
   first-stage units (`V2118`), as BJS's guide to direct variance
   estimation sets out; pools years,
   with the strata of the Year Groups so that years of one group are
-  correlated (`pool`, `ygrp`); gives standard errors by balanced repeated
-  replication with Fay's coefficient (`var`, `fay`); flags by a bound on
+  correlated (`pool`, `ygrp`, the years from 2016 on one further group by
+  default); gives standard errors by balanced repeated
+  replication with Fay's coefficient or by the stratified delete-one
+  jackknife, which takes the strata of three first-stage units of the
+  files from 2017 on (`var`, `fay`); returns the estimated population
+  `N`; gives the estimate of a year without design variables (2016, part
+  of 1993) alone, with a warning; flags by a bound on
   the relative standard error (`cvmax`, 30 as the evaluation recommends,
   50 for the rule of the bulletins); and gives the log-transform interval,
   which stays above 0, by default (`ci = "log"`; `ci = "wald"` gives the
   symmetric interval). `ncvpc()` gives the percentage of victimisations
   with a characteristic, with the logit interval and the flag on the
-  relative standard error of its log. `ncvdf()` tests the difference
+  relative standard error of its log; every code of the characteristic
+  in one call (`val = NULL`); with the victimisations without a code in
+  the denominator, as in the bulletins, or left out, as in the guide's
+  worked examples (`na`); a percentage of 0 is marked (`zero`), not
+  flagged. `ncvdf()` tests the difference
   between two years, two poolings or two groups, with the covariance the
-  design gives them. `ncvgvf()` gives standard errors, intervals and tests
+  design gives them, for rates, totals, prevalences, incidents and
+  percentages (`est = "pc"`), by linearisation or the jackknife. `ncvgvf()` gives standard errors, intervals and tests
   from the published generalised variance functions, single-year or
   pooled. `ncvplt()` draws the trend figure of the bulletins and the
   evaluation's comparison of two methods against the line of equality.
