@@ -889,13 +889,13 @@ inline void esnbg(double t, const std::vector<double> &y, const std::vector<doub
   gh[1] = th * th * h + th * g;
 }
 
-// One Newton step on t, halved until the likelihood does not fall
-// (.esnbt()).
+// One Newton step on t, halved until the likelihood does not fall beyond
+// the rounding of the sum (.esnbt()).
 inline double esnbt(double t, const std::vector<double> &y, const std::vector<double> &mu) {
   double gh[2];
   esnbg(t, y, mu, gh);
   double st = gh[1] < 0 ? -gh[0] / gh[1] : (gh[0] > 0 ? 1.0 : (gh[0] < 0 ? -1.0 : 0.0));
-  const double l0 = esnbll(t, y, mu);
+  const double l1 = esnbll(t, y, mu), l0 = l1 - 1e-10 * (1 + std::fabs(l1));
   for (int j = 0; j < 31; ++j) {
     if (esnbll(t + st, y, mu) >= l0) break;
     st = st / 2;

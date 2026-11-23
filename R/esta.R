@@ -1393,12 +1393,16 @@ nbreg <- function(
   c(-th * g, th^2 * h + th * g)
 }
 
-#' One Newton step on t, halved until the likelihood does not fall.
+#' One Newton step on t, halved until the likelihood does not fall. A
+#' fall within the rounding of the sum (1e-10 of it) is none: near the
+#' maximum the gain of a step is below the last digits of the likelihood,
+#' and halving there would stop the search short of the maximum.
 #' @noRd
 .esnbt <- function(t, y, mu) {
   gh <- .esnbg(t, y, mu)
   st <- if (gh[[2L]] < 0) -gh[[1L]] / gh[[2L]] else sign(gh[[1L]])
   l0 <- .esnbll(t, y, mu)
+  l0 <- l0 - 1e-10 * (1 + abs(l0))
   for (j in seq_len(31L)) {
     if (isTRUE(.esnbll(t + st, y, mu) >= l0)) break
     st <- st / 2
