@@ -158,3 +158,130 @@ test_that("the deterrence functions refuse bad input", {
     list("`bg` must be finite", 0.5, 0.5, NA)
   ))
 })
+
+# The lattice game written out in R: the same draws of cunif() in the
+# same order (the initial strategies, then per update a site, a
+# neighbour and, when the strategies differ, the adoption).
+ins_ref <- function(b, a, g, k, n, steps, x0, seed, nu = 1e5) {
+  u <- cunif(nu, seed)
+  at <- 0L
+  nx <- function() {
+    at <<- at + 1L
+    u[[at]]
+  }
+  p <- cumsum(x0) / sum(x0)
+  s <- vapply(seq_len(n * n), function(i) {
+    v <- nx()
+    if (v < p[[1L]]) 0L else if (v < p[[2L]]) 1L else 2L
+  }, 0L)
+  nb <- function(i, j) {
+    r <- (i - 1L) %% n
+    cc <- (i - 1L) %/% n
+    1L + switch(j, (r + n - 1L) %% n + n * cc, (r + 1L) %% n + n * cc,
+                r + n * ((cc + n - 1L) %% n), r + n * ((cc + 1L) %% n))
+  }
+  pay <- function(i) {
+    m <- tabulate(s[vapply(1:4, function(j) nb(i, j), 0)] + 1L, 3L)
+    switch(s[[i]] + 1L, -b * m[[2L]], b * m[[1L]] + (b - 1) * m[[3L]],
+           g * m[[2L]] - 4 * a)
+  }
+  tr <- matrix(0, steps + 1L, 3L)
+  tr[1L, ] <- tabulate(s + 1L, 3L) / n^2
+  for (st in seq_len(steps)) {
+    for (e in seq_len(n * n)) {
+      if (any(tabulate(s + 1L, 3L) == n^2)) break
+      x <- min(n * n, floor(nx() * n * n) + 1)
+      y <- nb(x, min(4, floor(nx() * 4) + 1))
+      if (s[[x]] == s[[y]]) next
+      q <- 1 / (1 + exp((pay(y) - pay(x)) / k))
+      if (nx() < q) s[[y]] <- s[[x]]
+    }
+    tr[st + 1L, ] <- tabulate(s + 1L, 3L) / n^2
+  }
+  list(traj = tr[, c(2L, 1L, 3L)], lattice = matrix(s + 1L, n))
+}
+
+test_that("insphs() plays the lattice game of Perc et al. (2013)", {
+  r <- insphs(0.6, 0.3, steps = 3, x0 = c(1, 2, 3), model = "perc",
+              rew = 0.7, noise = 0.5, size = 5, seed = 11)
+  w <- ins_ref(0.6, 0.3, 0.7, 0.5, 5, 3, c(1, 2, 3), 11)
+  expect_identical(dim(r$traj), c(4L, 3L, 1L))
+  expect_identical(dimnames(r$traj)[[2L]], c("crime", "coop", "insp"))
+  expect_equal(unname(r$traj[, , 1L]), w$traj, tolerance = 0)
+  expect_identical(r$lattice[, , 1L], w$lattice)
+  expect_identical(r$seed, 11)
+  expect_equal(c(r$crime, r$coop, r$insp), w$traj[4L, ], tolerance = 0)
+  # the start: cunif() cut at the shares of x0, column by column
+  z <- insphs(0.6, 0.3, steps = 0, x0 = c(1, 2, 3), model = "perc",
+              size = 6, seed = 4)
+  u <- cunif(36, 4)
+  expect_identical(z$lattice[, , 1L],
+                   matrix(1L + (u >= 1 / 6) + (u >= 3 / 6), 6))
+  # one strategy left stays
+  o <- insphs(1, 0.5, steps = 5, x0 = c(1, 0, 0), model = "perc",
+              size = 4, seed = 1)
+  expect_identical(unname(o$traj[, "coop", 1L]), rep(1, 6))
+  # a grid: one stream, cells in the order of the matrices
+  gr <- insphs(c(0.2, 0.4), c(0.5, 0.9), steps = 2, model = "perc",
+               size = 4, seed = 2)
+  expect_identical(dim(gr$crime), c(2L, 2L))
+  expect_identical(dim(gr$lattice), c(4L, 4L, 4L))
+  expect_equal(gr$crime[2L, 1L], gr$traj[3L, "crime", 2L])
+  expect_identical(insphs(c(0.2, 0.4), c(0.5, 0.9), steps = 2,
+                          model = "perc", size = 4, seed = 2), gr)
+  # the default is the well-mixed game, as before
+  expect_named(insphs(steps = 1), c("crime", "coop", "insp", "temp", "cost"))
+  expect_identical(insphs(1, 0.5, steps = 3, model = "mixed"),
+                   insphs(1, 0.5, steps = 3))
+})
+
+test_that("insphs() lattice shows the phases of the paper's Fig. 3B", {
+  # temptation 0.4, incentive 1: ordinary people die out at cost 0.85
+  # (criminals and inspectors coexist), criminals alone at 0.95 (the
+  # figure's transitions at 0.765 and 0.925); a small lattice
+  f <- insphs(0.4, c(0.85, 0.95), steps = 400, x0 = c(1, 1, 1),
+              model = "perc", rew = 1, size = 30, seed = 1)
+  m <- colMeans(f$traj[301:401, , 1L])
+  expect_identical(f$coop[[1L]], 0)
+  expect_gt(m[["crime"]], 0.45)
+  expect_lt(m[["crime"]], 0.7)
+  expect_identical(f$crime[[2L]], 1)
+})
+
+test_that("insphs() lattice matches Fig. 3 of the paper (slow)", {
+  skip_if_not(identical(Sys.getenv("CRIMLAB_SLOW"), "true"),
+              "set CRIMLAB_SLOW=true for the lattice of 200")
+  # size 200, 3000 steps, the last 1000 averaged; the figure's values
+  # read from its Fig. 3B at temptation 0.4, incentive 1 (to about 0.03)
+  b <- insphs(0.4, c(0.70, 0.85, 0.95), steps = 3000, x0 = c(1, 1, 1),
+              model = "perc", rew = 1, size = 200, seed = 1)
+  m <- apply(b$traj[2001:3001, , ], c(2L, 3L), mean)
+  expect_equal(m[, 1L], c(crime = 0.37, coop = 0.11, insp = 0.52),
+               tolerance = 0.05)
+  expect_identical(b$coop[1L, 2:3], c(0, 0))
+  expect_equal(m[["crime", 2L]], 0.57, tolerance = 0.05)
+  expect_identical(b$crime[[3L]], 1)
+  # temptation 0.2, incentive 0.5 (Fig. 3A): three strategies at cost
+  # 0.5, inspectors alone at 0.585, criminals alone at 0.63
+  a <- insphs(0.2, c(0.5, 0.585, 0.63), steps = 3000, x0 = c(1, 1, 1),
+              model = "perc", rew = 0.5, size = 200, seed = 1)
+  ma <- colMeans(a$traj[2001:3001, , 1L])
+  expect_equal(ma, c(crime = 0.62, coop = 0.12, insp = 0.26),
+               tolerance = 0.08)
+  expect_identical(c(a$insp[[2L]], a$crime[[3L]]), c(1, 1))
+})
+
+test_that("insphs() refuses a lattice it cannot play", {
+  expect_error(insphs(0.4, 0.8, model = "perc", noise = 0, seed = 1),
+               "insphs: `noise` must be positive.", fixed = TRUE)
+  expect_error(insphs(0.4, 0.8, model = "perc", size = 1, seed = 1),
+               "insphs: `size`")
+  expect_error(insphs(0.4, 0.8, model = "perc", rew = -1, seed = 1),
+               "insphs: `rew`")
+  expect_error(insphs(seq(0.1, 1, length.out = 50), 0.5, model = "perc",
+                      size = 2000, seed = 1),
+               "insphs: the lattices or the shares over time of the grid",
+               fixed = TRUE)
+  expect_error(insphs(0.4, 0.8, model = "lattice"), "insphs: `model`")
+  expect_error(insphs(0.4, 0.8, model = "perc", seed = -1), "insphs: `seed`")
+})

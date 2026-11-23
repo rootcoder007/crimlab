@@ -3399,6 +3399,30 @@ int clab_inspg(double a, const double *x0, int steps, double dt, double *traj, d
 int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, double rate,
                 const double *x0, double *out);
 
+/* The spatial inspection game of Perc, Donnay and Helbing (2013,
+ * doi:10.1371/journal.pone.0076063) over the same grid: on an L by L
+ * square lattice with periodic boundaries (site r + L c, four nearest
+ * neighbours), strategies 0 ordinary (C of clab_insphs), 1 criminal (P),
+ * 2 inspector (O); a site's payoff from the counts of its neighbours
+ * (their eqs 2-4, temptation beta = T, inspection cost alpha = g,
+ * inspection incentive gamma = gam): ordinary -beta Nc, inspector gamma
+ * Nc - 4 alpha (the cost paid at each of the four encounters, as their
+ * text defines it; their eq 3 prints gamma Nc - alpha, which does not
+ * reproduce their Fig. 3), criminal beta No + (beta - 1) Ni. Each site
+ * starts as 0, 1
+ * or 2 with the probabilities x0 / sum(x0) (u below the first, below the
+ * first two, else). A full step is L L random sequential updates (their
+ * Methods): a site x (floor(u L L)), one of its neighbours y (floor(u 4):
+ * up, down, left, right), and, when their strategies differ, y adopts x's
+ * with probability 1 / (1 + exp((P_y - P_x) / K)) (eq 5) for a third
+ * uniform below it. Every uniform is the next of clab_unif() at seed (one
+ * stream for the whole grid, cells in the order of clab_insphs); a cell
+ * where one strategy is left stops drawing. Out: shr (3 (steps + 1) per
+ * cell: the shares of 0, 1, 2 after each full step from 0), lat (NULL, or
+ * L L per cell: the final strategies). */
+int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, double K, int L,
+                 int steps, const double *x0, double seed, double *shr, int *lat);
+
 /* Collider bias of arrest data: two independent causes of arrest of
  * prevalences a and e (n each, strictly between 0 and 1) and a background
  * cause bg (from 0 to 1), arrest when any is present. Out: cells (4 n,
