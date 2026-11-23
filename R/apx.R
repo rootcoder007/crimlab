@@ -1435,17 +1435,6 @@ windiv <- function(
 #' change what people do as well, so weather controls matter (see
 #' [ivfe()]).
 #'
-#' @param tlow Temperatures at the ground (numbers, `NA` allowed).
-#' @param tup Temperatures aloft, at the same places and times, in the same
-#'   unit.
-#' @param sign `"upper"` or `"ground"`: which temperature comes first.
-#' @param brk `NULL` or the breaks of the bins of the difference (as in
-#'   [cut()], right-closed).
-#' @param by `NULL` or the group of each reading (a day, say): one row per
-#'   group, as below.
-#' @param rule With `by`, when a group is an inversion: `"all"` (every
-#'   reading with both temperatures inverted), `"any"` or `"mean"` (the
-#'   mean difference above 0).
 #' Cautions from a review of 81 studies that use the instrument (Yamada
 #' 2026, section 7 and table 8, pp. 24-25), whose nine checks the help
 #' here follows. The instrument's strong first stages, mostly from China,
@@ -1468,6 +1457,26 @@ windiv <- function(
 #' to place-by-month fixed effects; (9) validate the exposure against
 #' ground monitors at the scale of the contrasts used.
 #'
+#' In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
+#' \eqn{\Delta = T^{up} - T^{low}} (`"upper"`) or \eqn{-\Delta}
+#' (`"ground"`) is `diff` and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
+#' 0}. With `by`, over the \eqn{n_g} readings of group \eqn{g} with both
+#' temperatures, `diff` is the mean difference and \eqn{inv_g =
+#' \prod_h 1(\Delta_h > 0)}{inv_g = 1 when every Delta_h > 0} (`"all"`),
+#' \eqn{\max_h 1(\Delta_h > 0)}{1 when some Delta_h > 0} (`"any"`) or
+#' \eqn{1(\bar\Delta_g > 0)}{1 when mean Delta_g > 0} (`"mean"`).
+#'
+#' @param tlow Temperatures at the ground (numbers, `NA` allowed).
+#' @param tup Temperatures aloft, at the same places and times, in the same
+#'   unit.
+#' @param sign `"upper"` or `"ground"`: which temperature comes first.
+#' @param brk `NULL` or the breaks of the bins of the difference (as in
+#'   [cut()], right-closed).
+#' @param by `NULL` or the group of each reading (a day, say): one row per
+#'   group, as below.
+#' @param rule With `by`, when a group is an inversion: `"all"` (every
+#'   reading with both temperatures inverted), `"any"` or `"mean"` (the
+#'   mean difference above 0).
 #' @return A data frame: `diff`, the difference by `sign`; `inv`, 1 when
 #'   `tup` is above `tlow` and 0 otherwise (`NA` where a temperature is
 #'   missing); and with `brk`, `bin`, a factor. With `by`, one row per
