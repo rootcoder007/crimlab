@@ -1014,3 +1014,27 @@ test_that("prevalence checks the years asked and names no respondent", {
   # the rate takes any number of interviews
   expect_identical(ncvrt(inc, per, year = 2016)$n, 10)
 })
+
+test_that("the time-in-sample column of the OIAM is checked", {
+  f <- ideal()
+  f$pop$TIS <- rep_len(1:7, nrow(f$pop))
+  f$pop$TXT <- "a"
+  f$pop$BAD <- rep_len(c(0, 8, NA, 99), nrow(f$pop))
+  f$pop$HALF <- f$pop$TIS + 0.5
+  expect_named(ncvrt(f$inc, f$pop, est = "prev", prev = "oiam", tis = "TIS"),
+               c("year", "prev", "se", "lo", "hi", "cv", "rse", "vict",
+                 "sev", "nvic", "n", "df", "flag"))
+  for (k in c("TXT", "BAD", "HALF")) {
+    expect_error(ncvrt(f$inc, f$pop, est = "prev", prev = "oiam", tis = k),
+                 sprintf("ncvrt: column %s of `pop` (`tis`) must hold the %s",
+                         k, "time in sample of each interview, a whole"),
+                 fixed = TRUE)
+  }
+  expect_error(ncvdf(f$inc, transform(f$pop, g = rep_len(1:2, nrow(f$pop))),
+                     2021, 2021, by = "g", grp = 1:2, est = "prev",
+                     prev = "oiam", tis = "BAD"),
+               "ncvdf: column BAD of `pop` (`tis`) must hold", fixed = TRUE)
+  # the other methods do not read it
+  expect_identical(ncvrt(f$inc, f$pop, est = "prev", tis = "BAD"),
+                   ncvrt(f$inc, f$pop, est = "prev"))
+})
