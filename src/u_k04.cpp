@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "jtc.cpp"
 #include "kmr.cpp"
 #include "knx.cpp"
 #include "krg.cpp"
@@ -25,4 +26,3 @@
 #include "lsa.cpp"
 #include "lws.cpp"
 #include "map.cpp"
-#include "mnd.cpp"

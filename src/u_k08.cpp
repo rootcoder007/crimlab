@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_cnc.cpp"
 #include "t_cnt.cpp"
 #include "t_corr.cpp"
 #include "t_dfit.cpp"
@@ -22,4 +23,3 @@
 #include "t_env.cpp"
 #include "t_fp.cpp"
 #include "t_fsim.cpp"
-#include "t_geou.cpp"

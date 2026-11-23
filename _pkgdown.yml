@@ -394,6 +394,15 @@ reference:
       - aipwx
       - psmtch
       - mnarsn
+      - polval
+      - poltr
+      - cstcrv
+      - ratetc
+      - cateq
+      - catcal
+      - blproj
+      - cfrst
+      - ctrhon
   - title: Indigenous health and wellbeing
     desc: First Nations, Metis and Inuit health, mental health and wellbeing
       from Statistics Canada's published tables, read as published and
@@ -460,6 +469,7 @@ reference:
       - sdidx
       - wcbx
       - wystep
+      - mcnnm
   - title: Time, contagion and operations
     desc: Self-exciting processes, trends and change points in series,
       recurrence, hot-spot dynamics and patrol queues; aoristic weights of

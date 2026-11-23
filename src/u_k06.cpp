@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "qn.cpp"
 #include "rat.cpp"
 #include "rct.cpp"
 #include "rdd.cpp"
@@ -26,4 +27,3 @@
 #include "sk.cpp"
 #include "skch.cpp"
 #include "spc.cpp"
-#include "spr.cpp"

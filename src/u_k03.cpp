@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "geo2.cpp"
 #include "geou.cpp"
 #include "gla.cpp"
 #include "gmx.cpp"
@@ -21,4 +22,3 @@
 #include "igc.cpp"
 #include "igv.cpp"
 #include "jdg.cpp"
-#include "jtc.cpp"

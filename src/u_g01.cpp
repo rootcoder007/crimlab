@@ -10,6 +10,7 @@
 #include "bahl.cpp"
 #include "bapc.cpp"
 #include "bcba.cpp"
+#include "bcfr.cpp"
 #include "bcnc.cpp"
 #include "bdfit.cpp"
 #include "bdid.cpp"
@@ -24,4 +25,3 @@
 #include "bfmt.cpp"
 #include "bfp.cpp"
 #include "bfpio.cpp"
-#include "bgol.cpp"

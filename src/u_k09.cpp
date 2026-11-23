@@ -7,9 +7,9 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_geou.cpp"
 #include "t_gmx.cpp"
 #include "t_gol.cpp"
-#include "t_hot.cpp"
 #include "t_hsa.cpp"
 #include "t_hwk.cpp"
 #include "t_hyq.cpp"

@@ -7,5 +7,4 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "bapx.cpp"
-#include "bdos.cpp"
+#include "bxpr.cpp"
