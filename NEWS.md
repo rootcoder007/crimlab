@@ -243,6 +243,10 @@
   are all equal, where every result was `NaN` (and the command line
   wrote some as 0): its likelihood grows without bound as the variances
   go to 0. With `var` given such a series is filtered as before.
+* `fct2k(y = )` takes the effects by Yates's algorithm, the fast
+  Walsh-Hadamard transform of the run totals, and no longer builds the
+  matrix of all contrasts: with 15 factors that matrix alone took 8 GB,
+  twice over. The effects are the same.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

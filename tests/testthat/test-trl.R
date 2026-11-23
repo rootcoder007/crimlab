@@ -360,6 +360,24 @@ test_that("fct2k() tests effects with replicates as lm() does", {
                tolerance = 1e-12)
 })
 
+test_that("fct2k() takes the effects without building the contrasts", {
+  # the effects as sums of each contrast column times y, by hand
+  set.seed(5)
+  y <- round(stats::rnorm(2^10 * 2), 3)
+  e <- fct2k(10, y = y)
+  b <- as.matrix(e$design)
+  ref <- vapply(e$eff$effect, function(w) {
+    x <- Reduce(`*`, as.data.frame(b[, strsplit(w, "")[[1L]],
+                                     drop = FALSE]))
+    2 * sum(rep(x, 2L) * y) / length(y)
+  }, 0)
+  expect_equal(e$eff$est, unname(ref), tolerance = 1e-12)
+  # 2^15 runs, y the column A: effect 2 for A and 0 for the others; the
+  # contrast matrix would hold 2^30 numbers
+  a <- fct2k(15, y = rep(c(-1, 1), 2^14))
+  expect_identical(a$eff$est, c(2, rep(0, 2^15 - 2)))
+})
+
 test_that("fct2k() refuses bad generators and responses", {
   expect_error(fct2k(1), "fct2k: `k` must be between 2 and 15.",
                fixed = TRUE)
