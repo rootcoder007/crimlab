@@ -32,8 +32,15 @@ source.}
 A numeric vector, one value per receptor.
 }
 \description{
-The kernel-weighted density of sources at each receptor, \verb{sum_j w_j K(d_ij / h) / h^2}, with the bivariate normal kernel \verb{exp(-u^2 / 2) / (2 pi)} or the quartic kernel \code{3 / pi (1 - u^2)^2} (for \code{u < 1}, 0 beyond)
-of Bailey and Gatrell (1995). Planar coordinates.
+The kernel-weighted density of sources at each receptor,
+\deqn{\lambda_i = \frac{1}{h^2} \sum_j w_j K\left(\frac{d_{ij}}{h}
+  \right),}{lambda_i = sum_j w_j K(d_ij / h) / h^2,}
+\eqn{d_{ij}}{d_ij} the planar distance from receptor \eqn{i} to source
+\eqn{j} and \eqn{w_j} its weight (1 without \code{w}), with the bivariate
+normal kernel \eqn{K(u) = e^{-u^2/2} / (2\pi)}{K(u) = exp(-u^2 / 2) / (2
+pi)} or the quartic kernel \eqn{K(u) = \frac{3}{\pi} (1 -
+u^2)^2}{K(u) = 3 / pi (1 - u^2)^2} for \eqn{u < 1}, 0 beyond (Bailey
+and Gatrell 1995). Planar coordinates.
 }
 \examples{
 kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),
