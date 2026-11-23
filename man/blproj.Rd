@@ -116,6 +116,14 @@ they are cross-fitted and converge fast enough: Semenova and
 Chernozhukov 2021).
 }
 
+\section{Relation to 'grf'}{
+
+On the scores of a causal forest (\code{grf::get_scores()}) the estimates,
+standard errors and p-values equal those of
+\code{grf::best_linear_projection()} with its default HC3 (without clusters,
+sample weights or a target sample, which this function does not take).
+}
+
 \section{Edge cases}{
 
 Missing values are refused. A constant or collinear column is refused
