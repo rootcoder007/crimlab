@@ -112,9 +112,6 @@ any effect there. The interval goes with the one-sided p-values
 \code{pone}, not with \code{p} (which counts \eqn{|T^*| \ge |T|}): twice the
 smaller of \code{pone} is the two-sided p-value that agrees with it.
 
-Errors, beyond each argument's own: \code{ci = TRUE} with the units times
-the arrangements above 10000000 (every arrangement is kept).
-
 With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
 \eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
 means,
@@ -135,7 +132,8 @@ Errors: \code{data} not a data frame; \code{y}, \code{d} or \code{block} not one
 it; \code{d} not 0 or 1, or without both treated and control units; with
 \code{"strat"}, a block without both; \code{stat} or \code{alt} not one of theirs;
 \code{exact} with more than 1000000 arrangements; \code{nperm} not a whole number
-from 1 to 10000000; \code{seed} out of range.
+from 1 to 10000000; \code{seed} out of range; \code{ci = TRUE} with the units
+times the arrangements above 10000000 (every arrangement is kept).
 }
 \examples{
 set.seed(4)

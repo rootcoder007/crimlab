@@ -45,9 +45,6 @@
 #' `pone`, not with `p` (which counts \eqn{|T^*| \ge |T|}): twice the
 #' smaller of `pone` is the two-sided p-value that agrees with it.
 #'
-#' Errors, beyond each argument's own: `ci = TRUE` with the units times
-#' the arrangements above 10000000 (every arrangement is kept).
-#'
 #' With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
 #' \eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
 #' means,
@@ -68,7 +65,8 @@
 #' it; `d` not 0 or 1, or without both treated and control units; with
 #' `"strat"`, a block without both; `stat` or `alt` not one of theirs;
 #' `exact` with more than 1000000 arrangements; `nperm` not a whole number
-#' from 1 to 10000000; `seed` out of range.
+#' from 1 to 10000000; `seed` out of range; `ci = TRUE` with the units
+#' times the arrangements above 10000000 (every arrangement is kept).
 #'
 #' @inheritParams cemtch
 #' @inheritParams ifesc
