@@ -195,6 +195,9 @@
   officers whose fits still fail are counted in a warning.
 * Fixed: `trndrr(seas = 1:12)` tabled numeric seasons as text (1, 10, 11,
   12, 2, ...); they are now in numeric order (the test is unchanged).
+* `jdgdsp()` warns when its test has 0 degrees of freedom (decision
+  makers nested in strata, or a decision constant within each stratum),
+  where it returned `q`, `df` and `p` as `NA` and 0 without a word.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

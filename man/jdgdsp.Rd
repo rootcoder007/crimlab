@@ -130,7 +130,10 @@ Errors: \code{judge}, \code{strata} or \code{grp} not labels, with a missing val
 or of another length; \code{d} not 0 or 1 (or \code{TRUE} or \code{FALSE}), one per
 case; \code{grp} without exactly two groups; \code{nperm} not a whole number
 from 0 to 1000000; \code{seed} not a whole number from 0 to 2147483647;
-\code{level} outside (0, 1).
+\code{level} outside (0, 1). A warning, and \code{NA} for \code{q}, \code{df} and \code{p}, when
+the test has 0 degrees of freedom: no stratum holds two decision makers
+who made both decisions (decision makers nested in strata, or a decision
+constant within each stratum).
 }
 \examples{
 set.seed(8)
