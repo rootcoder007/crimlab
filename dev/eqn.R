@@ -32,7 +32,13 @@ rend <- function(s, tg) {
   o <- paste(utils::capture.output(tools::Rd2txt(f)), collapse = " ")
   got <- regmatches(o, gregexpr("\\\\[A-Za-z]+", o))[[1L]]
   src <- regmatches(s, gregexpr("\\\\[A-Za-z]+", s))[[1L]]
-  setdiff(got, src)
+  # a command printed without its backslash runs into the letter before it
+  # (z\sqrt printed as zsqrt)
+  gone <- substring(setdiff(src, got), 2L)
+  glued <- gone[vapply(gone, function(g) {
+    grepl(paste0("[A-Za-z]\\\\", g, "(?![A-Za-z])"), s, perl = TRUE)
+  }, NA)]
+  c(setdiff(got, src), glued)
 }
 n <- c(eqn = 0L, deqn = 0L)
 pg <- 0L
