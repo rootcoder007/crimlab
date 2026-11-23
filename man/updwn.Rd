@@ -136,11 +136,11 @@ that road otherwise (wind along the road). For a point source the same
 rule applies to the direction from the source to the area: this extends
 the design and is not in the papers. In symbols, with \eqn{\theta} the
 direction the wind blows from, the wind blows to \eqn{t = (-\sin\theta,
--\cos\theta)} (east, north); with \eqn{\nu} the normal of the road
-towards the area (for a point, the vector from the source to the area)
-and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in degrees, the
-row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi \ge
-180 - tol}, and along otherwise. The distance to a segment is to its
+-\cos\theta)}{t = (-sin(theta), -cos(theta))} (east, north); with \eqn{\nu}
+the normal of the road towards the area (for a point, the vector from the
+source to the area) and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in
+degrees, the row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi
+\ge 180 - tol}, and along otherwise. The distance to a segment is to its
 nearest point (the foot of the perpendicular, clamped to the ends); an
 area on the line itself is \code{onsource}.
 

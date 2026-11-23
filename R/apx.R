@@ -755,8 +755,8 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' for `"cf"` (\eqn{\rho} is the `vhat:` row; \eqn{\rho = 0} is the test of
 #' exogeneity), or of the same mean with \eqn{\hat e_{it}} in place of
 #' \eqn{e_{it}} and no \eqn{\hat v} for `"plug"`; \eqn{o_{it}} is `expo`
-#' (1 without it). `rr` is \eqn{\exp(\hat\beta)}, the rate ratio of one
-#' unit of exposure. With `se = "boot"` the standard error is the standard
+#' (1 without it). `rr` is \eqn{\exp(\hat\beta)}{exp(beta)}, the rate ratio of
+#' one unit of exposure. With `se = "boot"` the standard error is the standard
 #' deviation of the \eqn{B} fitted draws and the interval and p-value are
 #' normal, \eqn{\hat\beta \pm z_{1 - (1 - level)/2} \, se}{beta +- z se};
 #' the full-sample fit gives the estimate. An instrumental-variable effect
@@ -1665,11 +1665,11 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' rule applies to the direction from the source to the area: this extends
 #' the design and is not in the papers. In symbols, with \eqn{\theta} the
 #' direction the wind blows from, the wind blows to \eqn{t = (-\sin\theta,
-#' -\cos\theta)} (east, north); with \eqn{\nu} the normal of the road
-#' towards the area (for a point, the vector from the source to the area)
-#' and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in degrees, the
-#' row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi \ge
-#' 180 - tol}, and along otherwise. The distance to a segment is to its
+#' -\cos\theta)}{t = (-sin(theta), -cos(theta))} (east, north); with \eqn{\nu}
+#' the normal of the road towards the area (for a point, the vector from the
+#' source to the area) and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in
+#' degrees, the row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi
+#' \ge 180 - tol}, and along otherwise. The distance to a segment is to its
 #' nearest point (the foot of the perpendicular, clamped to the ends); an
 #' area on the line itself is `onsource`.
 #'

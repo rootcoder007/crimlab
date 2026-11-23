@@ -55,20 +55,22 @@ deviations of the logit (\code{calip = 0.2}); a treated unit with no control
 within it is dropped (Rosenbaum and Rubin 1983; Stuart 2010). With
 \eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)} their
 mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
-\sum_i (y_i - \hat y_i(0)) / N_1}.
+\sum_i (y_i - \hat y_i(0)) / N_1}{tau = sum_i (y_i - yhat_i(0)) / N_1}.
 
 The variance is the estimator of Abadie and Imbens (2006) for the
 effect on the treated in the population,
 \deqn{\hat V = \frac{1}{N_1^2} \left[\sum_i (y_i - \hat y_i(0) -
-  \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}
+  \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}{
+  V = [sum_i (y_i - yhat_i(0) - tau)^2 + sum_j (K_j^2 - K'_j) sigma_j^2] /
+  N_1^2,}
 with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i} the weight of control
 \eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2} (with every
 \eqn{k_i = M}, \eqn{K_j^2 - K'_j = K_M(j)(K_M(j) - 1) / M^2}, their
-form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2} from the control
-\eqn{l} nearest to \eqn{j} (their estimator with one match). The scores
-are treated as known (Abadie and Imbens 2016 adjust for estimated
-ones; not done here), and their theory does not cover a caliper. The
-interval is normal.
+form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2}{sigma_j^2 = (y_j -
+y_l)^2 / 2} from the control \eqn{l} nearest to \eqn{j} (their estimator with
+one match). The scores are treated as known (Abadie and Imbens 2016 adjust
+for estimated ones; not done here), and their theory does not cover a
+caliper. The interval is normal.
 
 The estimate is that of a causal effect only if the scores hold every
 common cause of treatment and outcome; matching compares like with

@@ -349,24 +349,25 @@ mnarsn <- function(
 #' - e_i)} for the controls. For the average effect (`"ate"`), with
 #' \eqn{a_i = d_i w_i} for the treated arm and \eqn{(1 - d_i) w_i} for the
 #' controls, Horvitz-Thompson (Horvitz and Thompson 1952) is
-#' \eqn{\hat\mu = \sum a_i y_i / n} and Hajek (1971) \eqn{\hat\mu = \sum
-#' a_i y_i / \sum a_i}. For the effect on the treated (`"att"`), the
-#' treated mean is \eqn{\sum d_i y_i / n_1} and the controls are weighted
-#' by \eqn{e_i / (1 - e_i)}, the weight less 1: divided by \eqn{n_1}
-#' (Horvitz-Thompson) or by the sum of those weights (Hajek). The effect is
-#' the treated mean less the control mean.
+#' \eqn{\hat\mu = \sum a_i y_i / n}{mu = sum a_i y_i / n} and Hajek (1971)
+#' \eqn{\hat\mu = \sum a_i y_i / \sum a_i}{mu = sum a_i y_i / sum a_i}. For the
+#' effect on the treated (`"att"`), the treated mean is \eqn{\sum d_i y_i / n_1}
+#' and the controls are weighted by \eqn{e_i / (1 - e_i)}, the weight less 1:
+#' divided by \eqn{n_1} (Horvitz-Thompson) or by the sum of those weights
+#' (Hajek). The effect is the treated mean less the control mean.
 #'
 #' The standard errors are \eqn{\sqrt{\sum_i \phi_i^2} / n}, with the
-#' influence function \eqn{\phi_i = a_i y_i - \hat\mu} (Horvitz-Thompson)
-#' or \eqn{a_i (y_i - \hat\mu)} (Hajek), divided by the share treated for
-#' the effect on the treated, where Horvitz-Thompson's is \eqn{(a_i y_i -
-#' d_i \hat\mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's
-#' less the controls' (Lunceford and Davidian 2004). The scores are
-#' treated as known. For the average effect, scores estimated by a
-#' correct parametric model make the weighting estimators more precise
-#' than known ones would (Hirano, Imbens and Ridder 2003; Lunceford and
-#' Davidian 2004), so these errors are then conservative; for the effect
-#' on the treated there is no such guarantee. Intervals are normal.
+#' influence function \eqn{\phi_i = a_i y_i - \hat\mu}{phi_i = a_i y_i - mu}
+#' (Horvitz-Thompson) or \eqn{a_i (y_i - \hat\mu)}{a_i (y_i - mu)} (Hajek),
+#' divided by the share treated for the effect on the treated, where
+#' Horvitz-Thompson's is \eqn{(a_i y_i - d_i \hat\mu) / (n_1 / n)}{(a_i y_i -
+#' d_i mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's less the
+#' controls' (Lunceford and Davidian 2004). The scores are treated as known. For
+#' the average effect, scores estimated by a correct parametric model make the
+#' weighting estimators more precise than known ones would (Hirano, Imbens and
+#' Ridder 2003; Lunceford and Davidian 2004), so these errors are then
+#' conservative; for the effect on the treated there is no such guarantee.
+#' Intervals are normal.
 #'
 #' The estimate is that of a causal effect only if the scores hold every
 #' common cause of treatment and outcome; it is a weighted comparison,
@@ -625,20 +626,22 @@ aipwx <- function(
 #' within it is dropped (Rosenbaum and Rubin 1983; Stuart 2010). With
 #' \eqn{J(i)} the \eqn{k_i} controls of \eqn{i}, \eqn{\hat y_i(0)} their
 #' mean and \eqn{N_1} the treated matched, the effect is \eqn{\hat\tau =
-#' \sum_i (y_i - \hat y_i(0)) / N_1}.
+#' \sum_i (y_i - \hat y_i(0)) / N_1}{tau = sum_i (y_i - yhat_i(0)) / N_1}.
 #'
 #' The variance is the estimator of Abadie and Imbens (2006) for the
 #' effect on the treated in the population,
 #' \deqn{\hat V = \frac{1}{N_1^2} \left[\sum_i (y_i - \hat y_i(0) -
-#'   \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}
+#'   \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}{
+#'   V = [sum_i (y_i - yhat_i(0) - tau)^2 + sum_j (K_j^2 - K'_j) sigma_j^2] /
+#'   N_1^2,}
 #' with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i} the weight of control
 #' \eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2} (with every
 #' \eqn{k_i = M}, \eqn{K_j^2 - K'_j = K_M(j)(K_M(j) - 1) / M^2}, their
-#' form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2} from the control
-#' \eqn{l} nearest to \eqn{j} (their estimator with one match). The scores
-#' are treated as known (Abadie and Imbens 2016 adjust for estimated
-#' ones; not done here), and their theory does not cover a caliper. The
-#' interval is normal.
+#' form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2}{sigma_j^2 = (y_j -
+#' y_l)^2 / 2} from the control \eqn{l} nearest to \eqn{j} (their estimator with
+#' one match). The scores are treated as known (Abadie and Imbens 2016 adjust
+#' for estimated ones; not done here), and their theory does not cover a
+#' caliper. The interval is normal.
 #'
 #' The estimate is that of a causal effect only if the scores hold every
 #' common cause of treatment and outcome; matching compares like with
@@ -760,7 +763,9 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The log-likelihood is
 #' \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) - \log\Gamma(\theta) -
 #'   \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} + y_i
-#'   \log\frac{\mu_i}{\theta + \mu_i}.}
+#'   \log\frac{\mu_i}{\theta + \mu_i}.}{
+#'   l = sum_i log Gamma(y_i + theta) - log Gamma(theta) - log y_i! + theta
+#'   log(theta / (theta + mu_i)) + y_i log(mu_i / (theta + mu_i)).}
 #' The fit, the same in every language: the Poisson model by iteratively
 #' reweighted least squares from \eqn{\mu = y + 0.1}; then, from the
 #' moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2},
@@ -768,7 +773,7 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' \eqn{\mu / (1 + \alpha\mu)}) and one Newton step for \eqn{\log
 #' \alpha}, halved until the likelihood does not fall, until no
 #' coefficient moves by more than `tol` \eqn{(1 + |\beta|)} and
-#' \eqn{\log\alpha} by more than `tol`. The standard errors of
+#' \eqn{\log\alpha}{log(alpha)} by more than `tol`. The standard errors of
 #' \eqn{\beta} are those of the expected information, as
 #' `MASS::glm.nb()` reports them; that of \eqn{\theta} comes from the
 #' observed information.

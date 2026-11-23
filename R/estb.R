@@ -378,9 +378,9 @@ clssmp <- function(
 #' log-likelihood, with \eqn{\sigma^2_\varepsilon} concentrated out: for
 #' ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
 #' \eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
-#' and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t} over the
-#' \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m - d}
-#' (Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
+#' and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t}{s2_eps = sum v_t^2 /
+#' F_t} over the \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m -
+#' d} (Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
 #' variances). The search is over \eqn{\log_{10}} of the ratios from
 #' -6 to 3: a grid by 0.5, then a compass search from its best point
 #' (each ratio moved up and down by a step, halved when no move helps,
@@ -547,21 +547,21 @@ kalfl <- function(
 #' `"ps"`: the P-spline of Eilers and Marx (1996): a cubic B-spline basis
 #' \eqn{B} (de Boor 2001) on `nseg` equal segments of the range of `x`
 #' (`nseg + 3` functions), with a penalty on the second differences of
-#' adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}.
-#' The effective degrees of freedom are the trace of the hat matrix
-#' \eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without `lambda` it is chosen
-#' on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
+#' adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}{beta =
+#' (B'B + lambda D'D)^-1 B'y}. The effective degrees of freedom are the trace of
+#' the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without `lambda` it
+#' is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
 #' generalised cross-validation, \eqn{GCV = n\,RSS / (n - tr H)^2}
 #' (Craven and Wahba 1978), the first smallest on a tie. As \eqn{\lambda}
 #' grows the fit goes to a straight line.
 #'
-#' With \eqn{\hat\sigma^2 = RSS / (n - tr H)}, the standard error of the
-#' fit at \eqn{x} with basis row \eqn{b} is
-#' \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}: the usual one
-#' for `"ns"` (\eqn{\lambda = 0}) and the Bayesian one of a penalised fit
-#' for `"ps"`, whose intervals hold their level on average over `x`
-#' (Wood 2017, section 6.10). The intervals use Student's t on
-#' \eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
+#' With \eqn{\hat\sigma^2 = RSS / (n - tr H)}{sigma^2 = RSS / (n - tr H)}, the
+#' standard error of the fit at \eqn{x} with basis row \eqn{b} is
+#' \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
+#' lambda D'D)^-1 b)}: the usual one for `"ns"` (\eqn{\lambda = 0}) and the
+#' Bayesian one of a penalised fit for `"ps"`, whose intervals hold their level
+#' on average over `x` (Wood 2017, section 6.10). The intervals use Student's t
+#' on \eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
 #' the range of `x`; a natural spline goes on as a straight line.
 #'
 #' Errors: `y` or `x` not finite numbers of one length; too few points
@@ -584,7 +584,7 @@ kalfl <- function(
 #' @return A list: `fit`, a data frame with a row per point (`x`, `y`,
 #'   `fit`, `se`, `lo`, `hi`); `pred`, the same for `newx` without `y`
 #'   (`NULL` without `newx`); `coef`, the coefficients of the basis;
-#'   `edf`; `sigma`, \eqn{\hat\sigma}; `lambda` (`NA` for `"ns"`); `gcv`,
+#'   `edf`; `sigma`, \eqn{\hat\sigma}{sigma}; `lambda` (`NA` for `"ns"`); `gcv`,
 #'   for `"ps"` without `lambda` a data frame of the grid (`lambda`,
 #'   `edf`, `gcv`), else `NULL`; `knots`, the knots of `"ns"` or the
 #'   segment ends of `"ps"`; and `type`.
@@ -711,15 +711,16 @@ splfit <- function(
 #'
 #' The spread of the judges' true effects, net of the noise, is
 #' estimated by the method of moments,
-#' \eqn{\hat\tau^2 = \max(0, \frac1J \sum_j a_j^2 - \frac1J \sum_j v_j)},
-#' whose root is the standard deviation of judge effects in the sense of
-#' Anderson, Kling and Stith (1999) and Fischman (2014): the noise of
-#' small caseloads is not counted as disparity. The empirical-Bayes rate
-#' shrinks each effect toward 0 by \eqn{B_j = v_j / (v_j + \hat\tau^2)}
-#' (1 when both are 0): \eqn{E_j / n_j + (1 - B_j) a_j}, the shrinkage of
-#' [ebshr()] with a noise variance for each judge. The range and
-#' standard deviation are given raw and net; the raw range overstates
-#' the disparity, the more so the smaller the caseloads.
+#' \eqn{\hat\tau^2 = \max(0, \frac1J \sum_j a_j^2 - \frac1J \sum_j v_j)}{tau^2 =
+#' max(0, sum_j a_j^2 / J - sum_j v_j / J)}, whose root is the standard
+#' deviation of judge effects in the sense of Anderson, Kling and Stith (1999)
+#' and Fischman (2014): the noise of small caseloads is not counted as
+#' disparity. The empirical-Bayes rate shrinks each effect toward 0 by \eqn{B_j
+#' = v_j / (v_j + \hat\tau^2)}{B_j = v_j / (v_j + tau^2)} (1 when both are 0):
+#' \eqn{E_j / n_j + (1 - B_j) a_j}, the shrinkage of [ebshr()] with a noise
+#' variance for each judge. The range and standard deviation are given raw and
+#' net; the raw range overstates the disparity, the more so the smaller the
+#' caseloads.
 #'
 #' With `grp` (two groups of defendants, the first in sorted order the
 #' reference), each judge's gap is \eqn{g_j = r_{2j} - r_{1j}}, with
