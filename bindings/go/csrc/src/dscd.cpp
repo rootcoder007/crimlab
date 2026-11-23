@@ -150,7 +150,7 @@ std::vector<std::string> cnames(const std::vector<std::string> &nm, int cs, cons
   // each repeated name, in the order of its first repeat, numbered from 2;
   // a number whose name is taken (by a name given, or one numbered
   // before) is skipped, so that the names are unique
-  // ponytail: quadratic in the names, which are columns
+  // note: quadratic in the names, which are columns
   std::vector<std::string> rp;
   for (size_t i = 0; i < out.size(); ++i) {
     const bool dup = std::find(out.begin(), out.begin() + static_cast<std::ptrdiff_t>(i), out[i]) !=
