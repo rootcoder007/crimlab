@@ -232,6 +232,13 @@
   concave the Newton step is taken on a shifted Hessian, so that it goes
   uphill, and a fit that stops because no step could be taken has `conv`
   0 and a warning.
+* The smoothed standard errors of `kalfl()` were wrong at the first
+  times of the trend model, by up to 17 percent at the second one,
+  because the large start variance cancelled in the smoother. The
+  smoother now takes the exact diffuse start (Durbin and Koopman 2012,
+  chapter 5) and equals the exact posterior; the filter, the forecasts
+  and the log-likelihood are unchanged, and the smoothed states move by
+  about the variances over the start variance.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

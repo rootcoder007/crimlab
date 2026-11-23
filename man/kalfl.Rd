@@ -58,7 +58,13 @@ and Koopman (2012, section 4.4), which needs no inverse of a state
 variance. The filter starts, as \code{\link[stats:StructTS]{stats::StructTS()}} does, from the
 first observation with slope 0 and a variance of \eqn{10^6} times the
 variance of the series (\eqn{10^6} when it is 0) for each state: an
-approximately diffuse start. The log-likelihood is
+approximately diffuse start. The smoother takes the exact diffuse start
+(Durbin and Koopman 2012, sections 5.2 and 5.3), the limit of that
+start as its variance grows: from the large finite variance the
+smoothed variances at the first times would be the small difference
+of two large numbers, wrong in their leading digits. The two starts
+give filtered and smoothed states that differ by about the variances
+over the start variance. The log-likelihood is
 \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 / F_t)} over the
 observations after the first one (level) or two (trend), the
 approximate diffuse likelihood (Harvey 1989, section 3.4).

@@ -3074,6 +3074,7 @@ ok("kalfl", y = c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80), h = 3
 ok("kalfl", y = c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80), model = "trend", var = c(9, 1, 0.1), h = 3, level = 0.8)
 ok("kalfl", y = c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80), model = "trend", h = 2)
 ok("kalfl", y = c(1, 3, 2), var = c(1, 1), h = 0)
+ok("kalfl", y = c(NA, 48, NA, NA, 61, NA, 58, 63, NA, 66), model = "trend", var = c(9, 1, 0.1), h = 0)
 bad("kalfl", y = c(1, 2))
 bad("kalfl", y = c(1, 2, 3, 4), var = c(0, 1))
 bad("kalfl", y = c(1, 2, 3), model = "trend")
