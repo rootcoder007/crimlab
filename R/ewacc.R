@@ -110,12 +110,23 @@
 ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   fn <- "ewacc"
   narm <- .ckflag(narm, "narm", fn)
+  level <- .cknum(level, "level", fn)
+  if (level <= 0 || level >= 1) {
+    .ckstop(fn, "`level` must be one number strictly between 0 and 1")
+  }
+  v <- .ewck(x, list(p1 = p1, p2 = p2, a1 = a1), narm, fn)
+  .ewfit(v$x, v$p1, v$p2, v$a1, level, fn)
+}
+
+#' The checked arguments of ewacc(): x and the three probabilities, one
+#' per witness, rows with missing values dropped under narm.
+#' @noRd
+.ewck <- function(x, v, narm, fn) {
   if (is.logical(x)) x <- as.numeric(x)
   if (!is.numeric(x) || !length(x)) {
     .ckstop(fn, "`x` must be TRUE or FALSE, or 1 or 0, one per witness")
   }
   n <- length(x)
-  v <- list(p1 = p1, p2 = p2, a1 = a1)
   for (k in names(v)) {
     y <- v[[k]]
     if (!is.numeric(y) || !(length(y) %in% c(1L, n))) {
@@ -135,11 +146,7 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   if (!all(x %in% c(0, 1))) .ckstop(fn, "`x` must be 1 or 0, TRUE or FALSE")
   for (k in names(v)) .cknum(v[[k]], k, fn, scalar = FALSE, min = 0, max = 1)
   if (any(v$p1 + v$p2 > 1 + 1e-12)) .ckstop(fn, "`p1 + p2` must be at most 1")
-  level <- .cknum(level, "level", fn)
-  if (level <= 0 || level >= 1) {
-    .ckstop(fn, "`level` must be one number strictly between 0 and 1")
-  }
-  .ewfit(x, v$p1, v$p2, v$a1, level, fn)
+  c(list(x = x), v)
 }
 
 #' The fit of ewacc(): maximum by bisection on the score, LR interval.
