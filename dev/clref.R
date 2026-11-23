@@ -747,6 +747,7 @@ ok("didfe", y = dd$rate, unit = dd$town, time = dd$year, trt = dd$bylaw, bacon =
 ok("didfe", y = round(dd$rate), unit = dd$town, time = dd$year, trt = dd$bylaw, fam = "pois", clus = rep(c("p", "q", "r", "s"), 12))
 ok("didfe", y = dd$rate, unit = dd$town, time = dd$year, trt = dd$bylaw, mtch = 1, level = 0.9)
 ok("didfe", y = dd$rate, unit = dd$town, time = dd$year, trt = dd$bylaw, mtch = 1e9, level = 0.9)
+ok("didfe", y = round(0.5 * (rep(1:2, each = 10) == 1 & rep(1:10, 2) > 5) + sin(1:20) / 5, 4), unit = rep(c("a", "b"), each = 10), time = rep(1:10, 2), trt = as.numeric(rep(1:2, each = 10) == 1 & rep(1:10, 2) > 5))
 bad("didfe", y = dd$rate, unit = dd$town, time = dd$year, trt = rep(0, 48))
 ok("evtst", y = dd$rate, unit = dd$town, time = dd$year, first = dd$first, leads = 2, lags = 2)
 bad("evtst", y = dd$rate, unit = dd$town, time = dd$year, first = dd$first, leads = 2, lags = 2, mbar = 0, draws = 1e9,

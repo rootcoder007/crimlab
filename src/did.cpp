@@ -8,6 +8,7 @@
 // treatment (pev::mtch).
 #include <cmath>
 #include <cstddef>
+#include <limits>
 
 #include "crimlab.h"
 #include "kutil.h"
@@ -483,6 +484,20 @@ extern "C" int clab_didfe(const double *y, const double *x, int n, int p, const 
   const int g = pev::crv(v + sn, r, w, n, p, xi, cl, ncl, cl2, ncl2, c12, n12, kk, vc, sc);
   kutil::ksum rss;
   for (int i = 0; i < n; ++i) rss.add((w ? w[i] : 1.0) * r[i] * r[i]);
+  // a cluster-robust variance that vanishes against the classical one is
+  // not an estimate: with two clusters that are the units of a two-way
+  // design the scores of the clusters cancel exactly. NaN marks such terms.
+  const double s2 = n > kk ? rss.val() / (n - kk) : 0.0;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  auto at = [sp](double *a, int r0, int c0) -> double & {
+    return a[static_cast<std::size_t>(c0) * sp + static_cast<std::size_t>(r0)];
+  };
+  for (int j = 0; j < p; ++j) {
+    const double cj = at(xi, j, j) * s2;
+    if (cj > 0 && at(vc, j, j) <= 1e-20 * cj) {
+      for (int k = 0; k < p; ++k) at(vc, j, k) = at(vc, k, j) = nan;
+    }
+  }
   st[0] = sw;
   st[1] = g;
   st[2] = kk;

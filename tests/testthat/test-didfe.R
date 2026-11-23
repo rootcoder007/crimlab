@@ -300,3 +300,35 @@ test_that("a matching ratio past the comparison units matches them all", {
   expect_identical(b$match, a$match)
   expect_equal(b$coef, a$coef, tolerance = 1e-12)
 })
+
+test_that("two units of a two-way design give no clustered error", {
+  # with two units and period effects the residuals of the two units are
+  # opposite in each period and so are the demeaned treatment columns: the
+  # score of each cluster is 0 and CR1 is 0 by construction (it printed as
+  # 2e-17); the estimate stays lm()s
+  set.seed(1)
+  u <- rep(c("a", "b"), each = 20)
+  t <- rep(1:20, 2)
+  tr <- as.numeric(u == "a" & t > 10)
+  y <- 0.5 * tr + rnorm(40, sd = 0.2)
+  expect_warning(r <- didfe(y, u, t, tr),
+                 "didfe: the cluster-robust variance vanishes", fixed = TRUE)
+  b <- unname(coef(lm(y ~ tr + u + factor(t)))["tr"])
+  expect_equal(r$coef$est, b, tolerance = 1e-10)
+  expect_true(all(is.na(unlist(r$coef[c("se", "lo", "hi", "stat", "p")]))))
+  # four units: an error as before, no such warning
+  u4 <- rep(c("a", "b", "c", "d"), each = 10)
+  t4 <- rep(1:10, 4)
+  tr4 <- as.numeric(u4 %in% c("a", "b") & t4 > 5)
+  y4 <- 0.5 * tr4 + rnorm(40, sd = 0.2)
+  w <- character()
+  r4 <- withCallingHandlers(
+    didfe(y4, u4, t4, tr4, clus = u4),
+    warning = function(e) {
+      w <<- c(w, conditionMessage(e))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_false(any(grepl("vanishes", w, fixed = TRUE)))
+  expect_gt(r4$coef$se, 0.01)
+})

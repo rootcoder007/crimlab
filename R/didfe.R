@@ -33,8 +33,16 @@
 #' the weights enter the bread and the scores as in weighted least
 #' squares. Tests and intervals
 #' use Student's t on `G - 1` degrees of freedom. These are the conventions
-#' of 'fixest' and Stata's 'reghdfe'. Fewer than ten clusters give a
-#' warning: [wcbx()] is the tool for so few.
+#' of 'fixest' and Stata's 'reghdfe'. Fewer than ten clusters given in
+#' `clus` give a warning: [wcbx()] is the tool for so few (the default
+#' clustering by unit does not warn). A variance that vanishes against the
+#' classical one (diagonal element below \eqn{10^{-20}}{1e-20} times
+#' \eqn{\hat\sigma^2 [(\tilde X^\top \tilde X)^{-1}]_{jj}}{s^2
+#' [(X'X)^-1]_jj}) is not an estimate: with two units in a design with unit
+#' and period effects the residuals and the demeaned regressors of the two
+#' units are opposite in each period, every cluster score is 0, and CR1 is
+#' 0 by construction. Such terms get `NA` for `se`, `lo`, `hi`, `stat`
+#' and `p` (and `NaN` in `vcov`), with a warning.
 #'
 #' With `fam = "pois"` or `"nb"` the model is `E(y_it) = exp(b trt_it +`
 #' `adj_it'g + a_i + m_t)` times the exposure `expo`, fitted by maximum

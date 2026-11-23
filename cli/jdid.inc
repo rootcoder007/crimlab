@@ -339,6 +339,11 @@ double ctlmean(const Pan &pn, const int *d, const double *w) {
   return NA;
 }
 
+const char *const vanish =
+    "the cluster-robust variance vanishes (the scores of the clusters cancel, as with two"
+    " units in a design with unit and period effects): the standard error, interval and "
+    "test of each term it touches are NA; wcbx() or more clusters are needed.";
+
 const char *const absorbed =
     "the fit failed: a regressor is constant within units and periods (the fixed effects absorb it), or the "
     "regressors are collinear.";
@@ -465,6 +470,7 @@ bool didfe(Ctx &c, Val &out) {
   }
   const Pfit f = prun(m, all);
   if (!f.ok) return c.fail("%s", absorbed);
+  if (fm == 0 && std::isnan(f.v[0])) c.warn.push_back(std::string(c.fn) + ": " + vanish);
   out = vobj();
   put(out, "coef", pctab(f, x, 0, p, fm > 0, lv));
   Val lo;
