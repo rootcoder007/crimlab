@@ -218,6 +218,12 @@
   `inter = TRUE`), or `se = "if"`, the influence function of the
   standardised effect for either outcome. Without it the row has none,
   as before.
+* `blkprm()` tests in aligned ranks with `stat = "rank"` (the
+  Wilcoxon rank-sum test without blocks), and with `ci = TRUE` inverts
+  the test into an interval for a constant effect, exact for the
+  difference statistics and by bisection for ranks, with the one-sided
+  p-values that go with it and the arrangements behind `dist`. Without
+  them the results are as before.
 
 # crimlab 0.0.4
 
