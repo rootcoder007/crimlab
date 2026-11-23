@@ -93,7 +93,7 @@ bmdsf <- function(D, ndim = 2, nsamp = 1000, burn = 200, sigma = 1,
 #' Bayesian unfolding
 #'
 #' The lognormal model of [bmdsf()] for a respondent-by-stimulus matrix:
-#' \eqn{\log \delta_{ij} \sim N(\log \lVert x_i - z_j \rVert, 1 / \tau)},
+#' \eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)},
 #' \eqn{N(0, 10^2)} priors on every coordinate and \eqn{\tau \sim U(0,
 #' 10)} (Bakker and Poole 2013). Feeling thermometers \eqn{T} on 0-100
 #' enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli the
@@ -264,11 +264,11 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'   `accept` (cutpoint acceptance after the burn-in) and `nsamp`.
 #' @references Quinn, K. M. (2004). Bayesian factor analysis for mixed
 #'   ordinal and continuous responses. *Political Analysis*, 12(4),
-#'   338-353.
+#'   338-353. \doi{10.1093/pan/mph022}
 #'
 #'   Cowles, M. K. (1996). Accelerating Monte Carlo Markov chain
 #'   convergence for cumulative-link generalized linear models.
-#'   *Statistics and Computing*, 6(2), 101-111.
+#'   *Statistics and Computing*, 6(2), 101-111. \doi{10.1007/BF00162520}
 #' @examples
 #' set.seed(1)
 #' th <- rnorm(60)
