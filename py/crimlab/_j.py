@@ -8964,3 +8964,515 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
     """
     return jcall("benm", rec=rec, sales=sales, cogs=cogs, ca=ca, ppe=ppe, ta=ta, dep=dep, sga=sga,
                  debt=debt, ni=ni, cfo=cfo, cut=cut)
+
+
+def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
+          level: Any = 0.95, per: Any = 1) -> Any:
+    """Small-sample intervals for a proportion, a count or a rate.
+
+    The arguments and the result are those of R's ``smlci()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = smlci(x=2, n=40, method="cp")
+    >>> round(r['lo'][0], 4), round(r['hi'][0], 4)
+    (0.0061, 0.1692)
+    """
+    return jcall("smlci", x=x, n=n, expo=expo, method=method, level=level, per=per)
+
+
+def mnarsn(y: Any, d: Any = None, delta: Any = None, arm: Any = "treated",
+           lim: Any = None, null: Any = 0, level: Any = 0.95) -> Any:
+    """Sensitivity of a mean to outcomes missing not at random.
+
+    The arguments and the result are those of R's ``mnarsn()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = mnarsn(y=[1, 0, 0, None, 1, None, 0, 0], lim=[0, 1])
+    >>> round(r['bounds']['lower'], 4), round(r['bounds']['upper'], 4)
+    (0.25, 0.5)
+    """
+    return jcall("mnarsn", y=y, d=d, delta=delta, arm=arm, lim=lim, null=null, level=level)
+
+
+def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
+           trim: Any = 0.01, level: Any = 0.95) -> Any:
+    """Horvitz-Thompson and Hajek weighting estimators side by side.
+
+    The arguments and the result are those of R's ``hjkipw()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = hjkipw(y=[1, 2, 3, 4, 5, 6], d=[1, 1, 0, 0, 1, 0], ps=[0.5, 0.5, 0.5, 0.5, 0.3, 0.7])
+    >>> round(r['est'][2], 4), round(r['est'][5], 4)
+    (-1.8889, -1.5455)
+    """
+    return jcall("hjkipw", y=y, d=d, ps=ps, w=w, tgt=tgt, trim=trim, level=level)
+
+
+def aipwx(y: Any, d: Any, ps: Any = None, m1: Any = None, m0: Any = None, x: Any = None,
+          fam: Any = "gaussian", trim: Any = 0.025, level: Any = 0.95) -> Any:
+    """Augmented inverse probability weighting without cross-fitting.
+
+    The arguments and the result are those of R's ``aipwx()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = aipwx(y=[1, 2, 3, 4, 5, 6], d=[1, 1, 0, 0, 1, 0], ps=[0.5, 0.5, 0.5, 0.5, 0.3, 0.7],
+    ...           m1=[2, 2, 3, 3, 4, 4], m0=[1, 1, 3, 3, 4, 5])
+    >>> round(r['tab']['est'][2], 4), round(r['tab']['se'][2], 4)
+    (-0.5, 1.0707)
+    """
+    return jcall("aipwx", y=y, d=d, ps=ps, m1=m1, m0=m0, x=x, fam=fam, trim=trim, level=level)
+
+
+def psmtch(d: Any, ps: Any, y: Any = None, k: Any = 1, calip: Any = None,
+           level: Any = 0.95) -> Any:
+    """Propensity-score matching with replacement.
+
+    The arguments and the result are those of R's ``psmtch()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = psmtch(d=[1, 0, 1, 0, 0, 0], ps=[0.6, 0.5, 0.3, 0.35, 0.2, 0.7], y=[5, 3, 4, 2, 1, 6])
+    >>> r['res']['est'][0], r['pairs']['control']
+    (2.0, [2, 4])
+    """
+    return jcall("psmtch", d=d, ps=ps, y=y, k=k, calip=calip, level=level)
+
+
+def nbreg(y: Any, x: Any = None, expo: Any = None, level: Any = 0.95, tol: Any = 1e-10,
+          maxit: Any = 100) -> Any:
+    """Negative binomial regression.
+
+    The arguments and the result are those of R's ``nbreg()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = nbreg(y=[0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3])
+    >>> round(r['theta'], 4), round(r['coef']['irr'][0], 2)
+    (0.6712, 4.65)
+    """
+    return jcall("nbreg", y=y, x=x, expo=expo, level=level, tol=tol, maxit=maxit)
+
+
+def strsmp(strata: Any, n: Any, alloc: Any = "prop", sd: Any = None, cost: Any = None,
+           nmin: Any = 2, seed: Any = None) -> Any:
+    """Stratified random sample: allocation and draw.
+
+    The arguments and the result are those of R's ``strsmp()``: see its help
+    page. Outside R ``seed`` is needed.
+
+    Examples
+    --------
+    >>> r = strsmp(strata=["a"] * 50 + ["b"] * 30 + ["c"] * 20, n=10, seed=1)
+    >>> r["alloc"]["n"]
+    [5, 3, 2]
+    >>> r["draw"]["row"][:3]
+    [21, 22, 24]
+    """
+    return jcall("strsmp", strata=strata, n=n, alloc=alloc, sd=sd, cost=cost, nmin=nmin,
+                 seed=seed)
+
+
+def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any = "equal",
+           msize: Any = None, rho: Any = None, seed: Any = None) -> Any:
+    """Cluster and two-stage sample, with its design effect.
+
+    The arguments and the result are those of R's ``clssmp()``: see its help
+    page. Outside R ``seed`` is needed.
+
+    Examples
+    --------
+    >>> r = clssmp(cluster=["a"] * 5 + ["b"] * 10 + ["c"] * 15 + ["d"] * 20, nclus=2,
+    ...            m=2, seed=1)
+    >>> r["clus"]["psu"], r["draw"]["row"]
+    (['a', 'd'], [1, 5, 44, 48])
+    """
+    return jcall("clssmp", cluster=cluster, nclus=nclus, m=m, frac=frac, size=size,
+                 msize=msize, rho=rho, seed=seed)
+
+
+def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
+          level: Any = 0.95) -> Any:
+    """Kalman filter and smoother of a local level or local linear trend.
+
+    The arguments and the result are those of R's ``kalfl()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = kalfl(y=[1, 3, 2, 4, 6, 5], var=[1, 1], h=1)
+    >>> round(r["fc"]["fc"], 6), round(r["loglik"], 6)
+    (4.986111, -9.843488)
+    """
+    return jcall("kalfl", y=y, model=model, var=var, h=h, level=level)
+
+
+def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_: Any = None,
+           newx: Any = None, level: Any = 0.95) -> Any:
+    """Spline regression: natural cubic spline or penalised B-spline.
+
+    The arguments and the result are those of R's ``splfit()``: see its help
+    page (``lambda_`` is R's ``lambda``).
+
+    Examples
+    --------
+    >>> r = splfit(y=[1, 4, 2, 5, 3, 6, 4, 8], x=[1, 2, 3, 4, 5, 6, 7, 8], k=3)
+    >>> round(r["fit"]["fit"][0], 6)
+    1.923056
+    """
+    return jcall("splfit", y=y, x=x, type=type, k=k, nseg=nseg, newx=newx, level=level,
+                 **{"lambda": lambda_})
+
+
+def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any = 0,
+           seed: Any = None, level: Any = 0.95) -> Any:
+    """Disparity between decision-makers assigned cases as if at random.
+
+    The arguments and the result are those of R's ``jdgdsp()``: see its help
+    page. With ``nperm`` above 0, ``seed`` is needed outside R.
+
+    Examples
+    --------
+    >>> r = jdgdsp(judge=["a", "a", "a", "b", "b", "b"], d=[1, 1, 0, 0, 0, 1])
+    >>> round(r["test"]["q"], 6), r["test"]["df"]
+    (0.555556, 1)
+    """
+    return jcall("jdgdsp", judge=judge, d=d, strata=strata, grp=grp, nperm=nperm, seed=seed,
+                 level=level)
+
+
+def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "two.sided",
+           level: Any = 0.95, nperm: Any = 2000, seed: Any = None) -> Any:
+    """Randomisation test and interval for two arms.
+
+    The arguments and the result are those of R's ``rndtst()``: see its help
+    page. Outside R a ``seed`` is needed when the assignments are drawn.
+
+    Examples
+    --------
+    >>> r = rndtst(y=[12, 15, 9, 14, 18, 7, 10, 8, 11, 6], tr=[1, 1, 1, 1, 1, 0, 0, 0, 0, 0])
+    >>> round(r["tab"]["p"][0], 6), r["tab"]["hi"][0], r["nassign"]
+    (0.031746, 9.5, 252)
+    """
+    return jcall("rndtst", y=y, tr=tr, block=block, stat=stat, alt=alt, level=level, nperm=nperm, seed=seed)
+
+
+def ltnsq(k: Any = None, y: Any = None, row: Any = None, col: Any = None, trt: Any = None,
+          greek: Any = None, graeco: Any = False, level: Any = 0.95, seed: Any = None) -> Any:
+    """Latin and Graeco-Latin squares: build one (k, seed) or analyse one (y).
+
+    The arguments and the result are those of R's ``ltnsq()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> a = ltnsq(y=[10, 12, 15, 11, 16, 9, 14, 10, 12], row=[1, 2, 3, 1, 2, 3, 1, 2, 3],
+    ...           col=[1, 1, 1, 2, 2, 2, 3, 3, 3], trt=["A", "B", "C", "B", "C", "A", "C", "A", "B"])
+    >>> round(a["tab"]["f"][2], 6), round(a["tab"]["p"][2], 6)
+    (28.0, 0.034483)
+    """
+    return jcall("ltnsq", k=k, y=y, row=row, col=col, trt=trt, greek=greek, graeco=graeco, level=level,
+                 seed=seed)
+
+
+def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
+    """Two-level factorial designs: aliases, resolution and effects.
+
+    The arguments and the result are those of R's ``fct2k()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> fct2k(k=5, gen="E = ABCD")["defrel"]
+    'I = ABCDE'
+    >>> e = fct2k(k=4, y=[45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96])
+    >>> e["eff"]["est"][0], round(e["me"], 6)
+    (21.625, 6.747777)
+    """
+    return jcall("fct2k", k=k, gen=gen, y=y, level=level)
+
+
+def blndix(x: Any, level: Any = 0.95) -> Any:
+    """Blinding indices of James and of Bang from arms by guesses.
+
+    The arguments and the result are those of R's ``blndix()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> b = blndix(x=[[82, 29, 170], [27, 25, 83]])
+    >>> round(b["est"][0], 6), round(b["est"][1], 6)
+    (0.761517, 0.188612)
+    """
+    return jcall("blndix", x=x, level=level)
+
+
+def rctanc(y: Any, tr: Any, x: Any = None, fam: Any = "gaussian", level: Any = 0.95) -> Any:
+    """Covariate-adjusted effect of a randomised trial (Lin, HC2).
+
+    The arguments and the result are those of R's ``rctanc()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = rctanc(y=[5.1, 6.3, 4.8, 7.2, 5.5, 6.9, 4.9, 7.5], tr=[0, 1, 0, 1, 0, 1, 0, 1],
+    ...            x=[1, 2, 1.5, 3, 2, 2.5, 1, 3.5])
+    >>> round(r["tab"]["est"][0], 5), round(r["tab"]["se"][0], 6)
+    (1.07625, 0.386904)
+    """
+    return jcall("rctanc", y=y, tr=tr, x=x, fam=fam, level=level)
+
+
+def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = "oral", f: Any = None,
+           vd: Any = None, tabs: Any = None, thalf: Any = None, tdose: Any = 0, thr: Any = None,
+           unit: Any = "kg") -> Any:
+    """Concentration of a substance in plasma (one-compartment model).
+
+    The arguments and the result are those of R's ``pkconc()``: see its help
+    page. Population averages; not a finding about one person.
+
+    Examples
+    --------
+    >>> p = pkconc(t=[1, 2], dose=100, sub="lsd", thr=0.5)
+    >>> round(p["cmax"], 6), round(p["tbelow"], 6)
+    (1.471708, 6.302184)
+    """
+    return jcall("pkconc", t=t, dose=dose, weight=weight, sub=sub, route=route, f=f, vd=vd, tabs=tabs,
+                 thalf=thalf, tdose=tdose, thr=thr, unit=unit)
+
+
+def psydose(weight: Any = None, dose: Any = None, mush: Any = None, unit: Any = "kg") -> Any:
+    """Doses of psilocybin and LSD in published studies, with conversions.
+
+    The arguments and the result are those of R's ``psydose()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> psydose(weight=80)["tab"]["atwt"][:4]
+    [24.0, 36.0, 48.0, 25]
+    """
+    return jcall("psydose", weight=weight, dose=dose, mush=mush, unit=unit)
+
+
+def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
+    """Nigrini's digit tests of amounts.
+
+    The arguments and the result are those of R's ``nigtst()``: see its
+    help page.
+
+    Examples
+    --------
+    >>> r = nigtst(x=[10, 11, 11, 25, 99, 150])
+    >>> round(r["chisq"]["chisq"], 4), r["n"]
+    (127.3333, 6)
+    """
+    return jcall("nigtst", x=x, lo=lo, top=top)
+
+
+def rsfac(x: Any, by: Any, cut: Any = None) -> Any:
+    """Relative size factor of the largest amount in each subset.
+
+    The arguments and the result are those of R's ``rsfac()``: see its
+    help page.
+
+    Examples
+    --------
+    >>> r = rsfac(x=[120, 135, 110, 1250, 300, 310], by=["a"] * 4 + ["b"] * 2)
+    >>> [round(v, 4) for v in r["rsf"]]
+    [9.2593, 1.0333]
+    """
+    return jcall("rsfac", x=x, by=by, cut=cut)
+
+
+def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
+           mult: Any = (10, 100, 1000)) -> Any:
+    """Round amounts and amounts just under a limit.
+
+    The arguments and the result are those of R's ``rndnum()``: see its
+    help page.
+
+    Examples
+    --------
+    >>> r = rndnum(x=[100, 250, 999.99, 30, 12.5], lim=1000)
+    >>> r["round"]["k"], r["lim"]["below"]
+    ([3, 1, 0], 1)
+    """
+    return jcall("rndnum", x=x, by=by, lim=lim, w=w, dp=dp, mult=list(mult))
+
+
+def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
+    """Same-same-same and same-same-different duplicate transactions.
+
+    The arguments and the result are those of R's ``ssdup()``: see its
+    help page.
+
+    Examples
+    --------
+    >>> d = {"inv": ["A1", "A1", "B7", "B7"], "amt": [500, 500, 980, 980],
+    ...      "vendor": ["v1", "v1", "v2", "v3"]}
+    >>> r = ssdup(data=d, same=["inv", "amt"], diff="vendor")
+    >>> r["type"], r["row"]
+    (['sss', 'sss', 'ssd', 'ssd'], [1, 2, 3, 4])
+    """
+    return jcall("ssdup", data=data, same=same, diff=diff)
+
+
+def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
+          long: Any = True, time: Any = "time", keep: Any = None, codes: Any = True) -> Any:
+    """Reshape a wide panel to one row per person and period, and back.
+
+    The arguments and the result are those of R's ``wdlng()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = wdlng({"PUBID": [1, 2], "A_CY14": ["(0) No", "(1) Yes"],
+    ...            "A_CY15": ["(1) Yes", ""]}, id="PUBID")
+    >>> r["time"], r["A"]
+    ([14, 15, 14, 15], [0, 1, 1, None])
+    """
+    return jcall("wdlng", d=d, id=id, sep=sep, prefix=prefix, pos=pos, long=long, time=time,
+                 keep=keep, codes=codes)
+
+
+def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
+          top: Any = None) -> Any:
+    """Criminal careers from a person-period table.
+
+    The arguments and the result are those of R's ``crcar()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = crcar({"id": [1, 1, 1, 2, 2, 2, 3, 3, 3], "age": [15, 16, 17] * 3,
+    ...            "n": [0, 2, 0, 0, 0, 0, 1, 1, 3]}, id="id", y="n", time="age", k=1)
+    >>> round(r["stat"]["gini"], 6), r["per"]["status"]
+    (0.47619, ['desisted', 'never', 'active'])
+    """
+    return jcall("crcar", d=d, id=id, y=y, time=time, k=k, chr=chr, top=top)
+
+
+def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any = None,
+          abroad: Any = False, cap: Any = 10, level: Any = 0.95) -> Any:
+    """Victimisation rates from the NCVS, the way BJS computes them.
+
+    The arguments and the result are those of R's ``ncvrt()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> pop = {"IDPER": ["p%d" % i for i in range(1, 9)],
+    ...        "IDHH": ["h%d" % i for i in range(1, 9)], "YEARQ": [2022.1] * 8,
+    ...        "WGTPERCY": [900, 1100, 1000, 1200, 800, 1000, 1300, 700],
+    ...        "V2117": [1, 1, 1, 1, 2, 2, 2, 2], "V2118": [1, 1, 2, 2, 1, 1, 2, 2]}
+    >>> inc = {"IDPER": ["p1", "p4", "p6"], "IDHH": ["h1", "h4", "h6"],
+    ...        "YEARQ": [2022.1] * 3, "WGTVICCY": [1800, 2400, 2000], "V4016": [1] * 3,
+    ...        "V4017": [1] * 3, "V4018": [None] * 3, "V4019": [None] * 3,
+    ...        "V4529": [17, 11, 56], "V4022": [3] * 3}
+    >>> r = ncvrt(inc, pop)
+    >>> r["rate"], round(r["se"], 4)
+    (525, 63.2517)
+    """
+    return jcall("ncvrt", inc=inc, pop=pop, type=type, by=by, year=year, abroad=abroad,
+                 cap=cap, level=level)
+
+
+def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
+          model: Any = "poisson", lo: Any = None, hi: Any = None, starts: Any = 1,
+          maxit: Any = 500, tol: Any = 1e-10) -> Any:
+    """Group-based trajectory model.
+
+    The arguments and the result are those of R's ``gbtrj()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> r = gbtrj({"id": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4], "t": [1, 2, 3] * 4,
+    ...            "y": [0, 0, 1, 0, 1, 0, 2, 3, 4, 5, 3, 4]},
+    ...           id="id", y="y", time="t", k=2, deg=0)
+    >>> round(r["stat"]["loglik"], 6), round(r["groups"]["share"][0], 6)
+    (-17.08047, 0.499606)
+    """
+    return jcall("gbtrj", d=d, id=id, y=y, time=time, k=k, deg=deg, model=model, lo=lo,
+                 hi=hi, starts=starts, maxit=maxit, tol=tol)
+
+
+def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
+           nsim: Any = 0, seed: Any = None) -> Any:
+    """Predicted probabilities of an ordered outcome at covariate profiles.
+
+    The arguments and the result are those of R's ``goprob()``: see its help
+    page. ``fit`` is a result of ``gologt()``, ``acatlg()``, ``bayord()`` or
+    ``lgtreg()`` (with ``x``, the matrix it was given).
+
+    Examples
+    --------
+    >>> p = {"y": [1, 2, 3, 1, 2, 3, 2, 1, 3, 2], "a": [1, 0, 1, 1, 0, 0, 1, 0, 1, 0]}
+    >>> r = goprob(fit=acatlg(data=p, y="y", x="a"), at={"a": [0, 1]})
+    >>> round(r["prob"]["p"][0], 6), round(r["ratio"]["r"][1], 6)
+    (0.2, 0.333333)
+    """
+    return jcall("goprob", fit=fit, at=at, ref=ref, x=x, level=level, nsim=nsim, seed=seed)
+
+
+def acatlg(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: Any = 0.95,
+           maxit: Any = 100) -> Any:
+    """The adjacent-category logit model.
+
+    The arguments and the result are those of R's ``acatlg()``: see its help
+    page; text outcomes need ``lev``.
+
+    Examples
+    --------
+    >>> p = {"y": [1, 2, 3, 1, 2, 3, 2, 1, 3, 2], "a": [1, 0, 1, 1, 0, 0, 1, 0, 1, 0]}
+    >>> r = acatlg(data=p, y="y", x="a")
+    >>> round(r["coef"]["est"][0], 6), round(r["fit"]["loglik"], 5)
+    (1.098612, -10.02595)
+    """
+    return jcall("acatlg", data=data, y=y, x=x, par=par, lev=lev, level=level, maxit=maxit)
+
+
+def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
+    """Tests of spatial dependence after least squares.
+
+    The arguments and the result are those of R's ``lmspd()``: see its help
+    page.
+
+    Examples
+    --------
+    >>> w = [[0, 1, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0], [0, 1, 0, 1, 0, 0],
+    ...      [0, 0, 1, 0, 1, 0], [0, 0, 0, 1, 0, 1], [0, 0, 0, 0, 1, 0]]
+    >>> r = lmspd(y=[1, 3, 2, 5, 4, 6], x=[0.5, 1, 2, 2.5, 3, 4], w=w)
+    >>> round(r["moran"]["i"], 6), round(r["lm"]["stat"][0], 6)
+    (-1.048525, 5.497019)
+    """
+    return jcall("lmspd", y=y, x=x, w=w, int=int)
+
+
+def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: Any = None,
+           psd: Any = 5, chains: Any = 4, iter: Any = 1000, warm: Any = 500, seed: Any = None,
+           level: Any = 0.95, keep: Any = False) -> Any:
+    """Bayesian ordinal regression with threshold-varying effects.
+
+    The arguments and the result are those of R's ``bayord()``: see its help
+    page; ``seed`` is needed here.
+
+    Examples
+    --------
+    >>> p = {"y": [1, 2, 3, 1, 2, 3, 2, 1, 3, 2], "a": [1, 0, 1, 1, 0, 0, 1, 0, 1, 0]}
+    >>> r = bayord(data=p, y="y", x="a", chains=2, iter=50, warm=20, seed=1)
+    >>> round(r["coef"]["est"][0], 6), r["fit"]["acc"]
+    (1.139125, 0.94)
+    """
+    return jcall("bayord", data=data, y=y, x=x, par=par, fam=fam, lev=lev, psd=psd,
+                 chains=chains, iter=iter, warm=warm, seed=seed, level=level, keep=keep)
