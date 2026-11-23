@@ -159,3 +159,23 @@
   }
   max(s, 0)
 }
+
+#' The alleles seen (locus, allele) as a list by marker, in order of first
+#' appearance, with the frequency table of those markers; every allele seen
+#' must be listed in freq.
+#' @noRd
+.frmix <- function(mix, freq, fn, what = "mix") {
+  .frdf(mix, c("locus", "allele"), what, fn)
+  if (!nrow(mix)) .ckstop(fn, "`%s` must have at least one allele", what)
+  lc <- .frlab(mix[["locus"]], paste0(what, "$locus"), fn)
+  al <- .frlab(mix[["allele"]], paste0(what, "$allele"), fn)
+  f <- .frfq(freq, fn)
+  e <- lapply(split(al, factor(lc, unique(lc))), unique)
+  for (l in names(e)) {
+    bad <- setdiff(e[[l]], names(f[[l]]))
+    if (length(bad)) {
+      .ckstop(fn, "allele %s at marker %s is not in `freq`", bad[1L], l)
+    }
+  }
+  list(e = e, f = f)
+}
