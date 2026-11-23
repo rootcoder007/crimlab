@@ -155,5 +155,7 @@ confidence limits for the standardized incidence ratio.
 }
 \seealso{
 \code{\link[=grprr]{grprr()}} for rates and proportions of groups and their
-ratios; \code{\link[=svypci]{svypci()}} for a proportion from a complex survey.
+ratios; \code{\link[=svypci]{svypci()}} for a proportion from a complex survey;
+\code{\link[=exptrnd]{exptrnd()}} for the Cochran-Armitage test of a trend in proportions
+across ordered groups.
 }

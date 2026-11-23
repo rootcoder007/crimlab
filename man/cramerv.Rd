@@ -74,5 +74,6 @@ Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
 }
 \seealso{
 \code{\link[=ctabx]{ctabx()}} for the table from records, the tests and the exact
-test.
+test; \code{\link[=exptrnd]{exptrnd()}} for the Cochran-Armitage test of a trend in
+proportions when the columns are ordered.
 }

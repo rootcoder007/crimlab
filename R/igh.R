@@ -408,13 +408,15 @@ genexpo <- function(parent, gparent, partial = c("na", "lowerbnd")) {
   .igc("genexpo", parent = parent, gparent = gparent, partial = partial)
 }
 
-#' A dose-response across generations of exposure
+#' The Cochran-Armitage trend test and odds ratios across ordered levels
 #'
 #' For counts of an outcome (suicidal thoughts, distress) among people with 0, 1
 #' or 2 generations of residential school attendance in their family (or any
 #' ordered exposure), the odds ratio of each level against the lowest level,
 #' with Woolf intervals, and the Cochran-Armitage test for a trend across the
-#' levels.
+#' levels. The test is the general one for a trend in proportions: `cases`
+#' and `n` may be the counts of any outcome in any ordered groups (years,
+#' age bands, risk levels), scored by `dose`.
 #'
 #' @param cases Number with the outcome at each exposure level.
 #' @param n Number of people at each level.

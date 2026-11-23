@@ -46,7 +46,8 @@
 #'   *Journal of the Korean Statistical Society*, 42(3), 323-328.
 #'   \doi{10.1016/j.jkss.2012.10.002}
 #' @seealso [ctabx()] for the table from records, the tests and the exact
-#'   test.
+#'   test; [exptrnd()] for the Cochran-Armitage test of a trend in
+#'   proportions when the columns are ordered.
 #' @examples
 #' # use of force by weapon, counted
 #' tab <- matrix(c(30, 6, 2, 9, 14, 3, 1, 4, 11), 3,

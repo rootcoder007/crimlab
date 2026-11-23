@@ -2,7 +2,7 @@
 % Please edit documentation in R/igh.R
 \name{exptrnd}
 \alias{exptrnd}
-\title{A dose-response across generations of exposure}
+\title{The Cochran-Armitage trend test and odds ratios across ordered levels}
 \usage{
 exptrnd(cases, n, dose = seq_along(cases) - 1L, conflvl = 0.95)
 }
@@ -26,7 +26,9 @@ For counts of an outcome (suicidal thoughts, distress) among people with 0, 1
 or 2 generations of residential school attendance in their family (or any
 ordered exposure), the odds ratio of each level against the lowest level,
 with Woolf intervals, and the Cochran-Armitage test for a trend across the
-levels.
+levels. The test is the general one for a trend in proportions: \code{cases}
+and \code{n} may be the counts of any outcome in any ordered groups (years,
+age bands, risk levels), scored by \code{dose}.
 }
 \details{
 With \eqn{a_k} cases and \eqn{b_k = n_k - a_k} non-cases at level

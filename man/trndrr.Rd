@@ -107,5 +107,7 @@ for autocorrelated data. \emph{Journal of Hydrology}, 204(1-4), 182-196.
 \doi{10.1016/S0022-1694(97)00125-X}
 }
 \seealso{
-\code{\link[=stpcp]{stpcp()}} for a step change, \code{\link[=xcser]{xcser()}} to correlate two series.
+\code{\link[=stpcp]{stpcp()}} for a step change, \code{\link[=xcser]{xcser()}} to correlate two series;
+\code{\link[=exptrnd]{exptrnd()}} for the Cochran-Armitage test of a trend in proportions
+across ordered groups.
 }

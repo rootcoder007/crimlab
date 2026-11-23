@@ -80,7 +80,9 @@
 #'   Hamed, K. H. and Rao, A. R. (1998). A modified Mann-Kendall trend test
 #'   for autocorrelated data. *Journal of Hydrology*, 204(1-4), 182-196.
 #'   \doi{10.1016/S0022-1694(97)00125-X}
-#' @seealso [stpcp()] for a step change, [xcser()] to correlate two series.
+#' @seealso [stpcp()] for a step change, [xcser()] to correlate two series;
+#'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions
+#'   across ordered groups.
 #' @examples
 #' y <- c(402, 377, 390, 368, 331, 310, 305)
 #' trndrr(y, 2017:2023)
