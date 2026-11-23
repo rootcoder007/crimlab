@@ -553,7 +553,8 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
 #' One index of the web application, as lists.
 #' @noRd
 .fbijs <- function(f, fn) {
-  .srjson(paste0(.fbiapp, "/webapp/assets/JSON/", f), "the list of files", fn)
+  .srjson(sprintf("%s/webapp/assets/JSON/%s", .fbiapp, f),
+          "the list of files", fn)
 }
 
 #' The NIBRS incident files: a state's years from its first NIBRS year
@@ -628,7 +629,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
       return(NULL)
     }
     k <- unlist(d, use.names = FALSE)
-    if (set == "leoka") k <- paste0("leoka/", names(d), "/", k)
+    if (set == "leoka") k <- sprintf("leoka/%s/%s", names(d), k)
     .fbirow(set, .srchr(x[["id"]]), NA_character_,
             suppressWarnings(as.integer(names(d))), k)
   })
@@ -704,14 +705,14 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   y <- .fbiyears(from, to, fn)
   if (what == "pe") {
     p <- if (is.na(pl[["st"]])) "" else paste0("/", pl[["st"]])
-    if (!is.na(pl[["ori"]])) p <- paste0(p, "/", pl[["ori"]])
+    if (!is.na(pl[["ori"]])) p <- sprintf("%s/%s", p, pl[["ori"]])
     return(sprintf("%s/pe%s?from=%d&to=%d", .fbiapiurl, p, y[[1L]],
                    y[[2L]]))
   }
   where <- if (!is.na(pl[["ori"]])) {
-    paste0("agency/", pl[["ori"]])
+    sprintf("agency/%s", pl[["ori"]])
   } else if (!is.na(pl[["st"]])) {
-    paste0("state/", pl[["st"]])
+    sprintf("state/%s", pl[["st"]])
   } else {
     "national"
   }
@@ -719,7 +720,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
            nibrs = "nibrs", shr = "shr", property = "supplemental")[[what]]
   q <- sprintf("from=01-%d&to=12-%d", y[[1L]], y[[2L]])
   if (what != "summarized") q <- paste0("type=", type, "&", q)
-  path <- if (is.na(off)) where else paste0(where, "/", off)
+  path <- if (is.na(off)) where else sprintf("%s/%s", where, off)
   sprintf("%s/%s/%s?%s", .fbiapiurl, grp, path, q)
 }
 
@@ -914,11 +915,11 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   f <- unique(unlist(lapply(a, names)))
   cols <- lapply(f, function(k) {
     v <- lapply(a, function(x) x[[k]])
-    one <- vapply(v, function(z) length(z) == 1L, NA)
+    one <- lengths(v) == 1L
     v[!one] <- list(NA)
     if (all(vapply(v, function(z) is.numeric(z) || is.na(z), NA))) {
       as.numeric(unlist(v))
-    } else if (all(vapply(v, function(z) is.logical(z), NA))) {
+    } else if (all(vapply(v, is.logical, NA))) {
       as.logical(unlist(v))
     } else {
       vapply(v, function(z) if (is.na(z)) NA_character_ else .srchr(z), "")

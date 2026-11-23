@@ -266,7 +266,7 @@ crcar <- function(
   cc <- if (sum(tot) > 0) {
     .clas(fn, cconc(tot, fracs = top, nsim = 0))
   }
-  chs <- per[["chronic"]] %in% TRUE
+  chs <- !is.na(per[["chronic"]]) & per[["chronic"]]
   stat <- c(
     persons = length(tot),
     offenders = off,

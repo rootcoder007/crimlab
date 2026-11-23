@@ -1235,7 +1235,7 @@ rctanc <- function(
   for (j in seq_len(q)) {
     h <- seq_len(j - 1L)
     s <- a[j, j] - sum(l[j, h]^2)
-    if (!(s > 1e-10 * a[j, j])) {
+    if (is.na(s) || s <= 1e-10 * a[j, j]) {
       .ckstop(f, "the covariates are collinear, over both arms or within one")
     }
     l[j, j] <- sqrt(s)

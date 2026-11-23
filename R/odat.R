@@ -755,16 +755,17 @@ odls <- function(
 #' failure (the warning that names the status, else the error).
 #' @noRd
 .odopen <- function(url, hdr) {
-  w <- ""
+  st <- new.env()
+  st$w <- ""
   tryCatch(
     withCallingHandlers(
       base::url(url, "rb", method = "libcurl", headers = hdr),
       warning = function(x) {
-        w <<- conditionMessage(x)
+        st$w <- conditionMessage(x)
         invokeRestart("muffleWarning")
       }
     ),
-    error = function(e) if (nzchar(w)) w else conditionMessage(e)
+    error = function(e) if (nzchar(st$w)) st$w else conditionMessage(e)
   )
 }
 
