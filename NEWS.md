@@ -289,6 +289,20 @@
   `bbxerr()` (black-box error rates under three treatments of
   inconclusives), `lrverb()` (ENFSI, Nordgaard and Jeffreys scales) and
   `lrdec()` (decision analysis).
+* Nine methods of the *Handbook of Forensic Statistics* (Banks, Kafadar,
+  Kaye and Tackett, 2021): `cnsamp()` decides on a seized consignment with
+  a beta prior and losses, and gives the number of units to inspect;
+  `glsmch()` compares glass by the ASTM match interval, t intervals or
+  Hotelling's T2 and simulates match rates; `blfeat()` gives the
+  cross-correlation of two bullet signatures and the sequence average
+  maximum of a land-score matrix; `gmmubm()` scores a voice recording by a
+  GMM-UBM; `adhpmi()` estimates insect age by degree hours or by growth
+  curves under the scene temperatures; `ewacc()` estimates the share of
+  lineups holding the culprit and each witness's probability of an
+  accurate identification; `dtamet()` pools sensitivity and specificity by
+  the bivariate random-effects model or nonparametrically; `bnet()`
+  computes exactly in small discrete Bayesian networks; `abcbf()`
+  estimates a Bayes factor by approximate Bayesian computation.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period
