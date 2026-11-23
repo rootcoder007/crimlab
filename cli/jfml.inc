@@ -1622,9 +1622,11 @@ bool fbloop(Ctx &c, Val &out) {
   if (nm.empty()) {
     for (std::size_t r = 0; r < R; ++r) nm.push_back("r" + std::to_string(r + 1));
   }
-  int days = 365, nrep = 100;
-  if (c.has("days")) CK(whole(c, c["days"], "days", 1, days));
-  if (c.has("nrep")) CK(whole(c, c["nrep"], "nrep", 1, nrep));
+  // .cknum(days, min = 1, max = 1e7, whole = TRUE) of R, and so nrep
+  Nv dv, nv;
+  CK(cknumd(c, "days", 365, dv, 1, 1e7, false, true));
+  CK(cknumd(c, "nrep", 100, nv, 1, 1e7, false, true));
+  const int days = sat<int>(dv.v[0]), nrep = sat<int>(nv.v[0]);
   std::vector<double> pr(R, 1.0);
   if (c.has("prior")) {
     Dv p;
