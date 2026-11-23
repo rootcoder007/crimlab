@@ -1,0 +1,385 @@
+#' Directly standardised rates from a survey
+#'
+#' Rates, proportions or means standardised to a fixed distribution of a
+#' standardising variable (age bands, say), by group, with standard errors
+#' that respect the design (linearisation over strata and first-stage
+#' units, or replicate weights), and the difference and the ratio of each
+#' group's standardised rate to a reference group's.
+#'
+#' With \eqn{a} the levels of `strat`, \eqn{s_a} the standard shares
+#' (`std`, scaled to sum to 1) and \eqn{g} a group, the rate of a cell and
+#' the standardised rate are
+#' \deqn{\hat R_{ag} = \frac{\sum_{i \in ag} w_i y_i}{\sum_{i \in ag} w_i
+#'   x_i}, \qquad \hat R_g = \sum_a s_a \hat R_{ag},}{R_ag = sum_ag w y /
+#'   sum_ag w x, R_g = sum_a s_a R_ag,}
+#' \eqn{x_i} the denominator `den` (1 without: a mean or a proportion).
+#' \eqn{\hat R_g}{R_g} is a smooth function of weighted totals; its
+#' influence values are
+#' \deqn{z_{gi} = s_{a(i)} \frac{w_i (y_i - \hat R_{a(i) g} x_i)}{\sum_{k
+#'   \in a(i) g} w_k x_k}}{z_gi = s_a(i) w_i (y_i - R_a(i)g x_i) / sum_a(i)g
+#'   w x}
+#' for a respondent of group \eqn{g} and 0 for any other, and its variance
+#' is the design variance of their total, as in [svymx()]:
+#' \deqn{\widehat V(\hat R_g) = \sum_h (1 - f_h) \frac{n_h}{n_h - 1}
+#'   \sum_{j = 1}^{n_h} (Z_{hj} - \bar Z_h)^2,}{V = sum_h (1 - f_h) n_h /
+#'   (n_h - 1) sum_j (Z_hj - Zbar_h)^2,}
+#' \eqn{Z_{hj}}{Z_hj} the sum of the \eqn{z_{gi}}{z_gi} of first-stage
+#' unit \eqn{j} of stratum \eqn{h}. The cells are not taken as
+#' independent: cells and groups that share first-stage units covary, and
+#' the sums over units carry that. This is the delta method on the cell
+#' rates with their design covariance matrix (Korn and Graubard 1999;
+#' Lumley 2010), the standard shares taken as known.
+#'
+#' Against the reference group \eqn{r}, the difference \eqn{\hat R_g -
+#' \hat R_r}{R_g - R_r} has the influence values \eqn{z_{gi} - z_{ri}}{
+#' z_gi - z_ri} and the ratio \eqn{\hat R_g / \hat R_r}{R_g / R_r} has
+#' \eqn{(z_{gi} - (\hat R_g / \hat R_r) z_{ri}) / \hat R_r}{(z_gi - (R_g /
+#' R_r) z_ri) / R_r}; the interval of the ratio is made on the log scale,
+#' \eqn{\exp(\log \hat\rho \pm t\, \mathrm{se}(\hat\rho) / \hat\rho)}{
+#' exp(log(rho) +/- t se(rho) / rho)}, and `stat` and `p` test a
+#' difference of 0 by Student's \eqn{t} on the design's degrees of
+#' freedom (first-stage units less strata).
+#'
+#' With `rep`, the replicate weights of [svyrep()] (whose arguments
+#' `type`, `mean`, `fay`, `scale`, `rscales` and `ctr` pass through
+#' `...`), or `type = "jkn"` without `rep`, every \eqn{\hat R_g}{R_g},
+#' difference and ratio is computed again with each replicate and its
+#' variance is that of [svyrep()]; a replicate in which a cell has no
+#' denominator is left out.
+#'
+#' Without `std` the shares are those of the whole weighted sample,
+#' \eqn{s_a = \sum_{i \in a} w_i / \sum_i w_i}{s_a = sum_a w / sum w},
+#' taken as fixed: the rates are then comparable between the groups, not
+#' with rates standardised elsewhere, and the variance leaves out the
+#' sampling error of the shares.
+#'
+#' A group with no respondents (or no denominator) in a cell of positive
+#' share has no standardised rate: it is refused, naming the cell, or
+#' with `empty = "renorm"` its shares are rescaled over the cells it has,
+#' and `renorm` names the groups so treated (their rates are then
+#' standardised to another distribution than the others').
+#'
+#' Missing values: with `narm = TRUE` a row with a missing `y`, `den`,
+#' `strat` or `grp` is left out of the rates and keeps its first-stage
+#' unit in the variance (counted in `nna`); otherwise it is refused. `w`,
+#' `strata`, `psu`, `fpc` and `rep` must be complete.
+#'
+#' Errors: `y` not numeric; `w` not finite numbers from 0; `strat` or
+#' `grp` not labels; `std` not positive numbers named by the levels of
+#' `strat` (the names missing or unknown are listed); an empty cell; a
+#' stratum with one first-stage unit; `fpc` as [svymx()] refuses it; `rep`
+#' and its options as [svyrep()] refuses them; `per` not positive; `ref`
+#' not a group; `df` below 1; `level` outside 0 to 1.
+#'
+#' @param y The analysis variable: numbers, one per respondent (0 and 1
+#'   for a proportion; a count of events with `den`).
+#' @param w `NULL` or the sampling weights: finite numbers from 0.
+#' @param strat The standardising variable (age band) of each respondent:
+#'   labels.
+#' @param grp `NULL` (one group, `"all"`) or the group of each
+#'   respondent: labels.
+#' @param std `NULL` (the shares of the weighted sample) or the standard
+#'   population: positive numbers named by the levels of `strat`, shares
+#'   or counts.
+#' @param strata `NULL` or the design stratum of each respondent: labels.
+#' @param psu `NULL` (each respondent its own) or the first-stage unit of
+#'   each respondent: labels.
+#' @param fpc `NULL` or the number of first-stage units in the population
+#'   of each respondent's stratum.
+#' @param rep `NULL` or the replicate weights, as in [svyrep()].
+#' @param den `NULL` or the denominator variable of the rates (exposure,
+#'   persons).
+#' @param per The multiplier of the rates (1000 for rates per 1,000): one
+#'   positive number.
+#' @param ref The reference group of the comparisons: a label or a
+#'   position; the first by default.
+#' @param empty `"stop"` to refuse a group with an empty cell, `"renorm"`
+#'   to rescale its shares over the cells it has.
+#' @param df `NULL` or the degrees of freedom: one number from 1.
+#' @param level The confidence level of the intervals: one number strictly
+#'   between 0 and 1.
+#' @param narm `TRUE` to leave out the rows with a missing `y`, `den`,
+#'   `strat` or `grp`.
+#' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
+#'   `scale`, `rscales` and `ctr` of [svyrep()].
+#' @return An object of class `svystd`, a list: `est`, one row per group
+#'   (`grp`, `est` the standardised rate times `per`, `se`, `lo`, `hi`,
+#'   `cv` in percent, `n` the respondents, `df`); `cmp`, each group
+#'   against the reference (`grp`, `diff`, `se`, `lo`, `hi`, `stat`, `p`,
+#'   and `ratio`, `rlo`, `rhi`; `NULL` with one group); `cell`, one row
+#'   per group and level of `strat` (`grp`, `strat`, `share`, `rate` times
+#'   `per`, `n`); `std`, the shares; `renorm`, the groups whose shares
+#'   were rescaled; `var`, `"taylor"` or the replicate `type`; `nna`; and
+#'   `level`.
+#' @references
+#'   Korn, E. L. and Graubard, B. I. (1999). *Analysis of Health Surveys*.
+#'   Wiley, New York. \doi{10.1002/9781118032619}
+#'
+#'   Lumley, T. (2010). *Complex Surveys: A Guide to Analysis Using R*.
+#'   Wiley, Hoboken. \doi{10.1002/9780470580066}
+#' @seealso [dastd()] for standardised rates from counts (Poisson
+#'   variance, no design), [svymx()] and [svyrep()].
+#' @examples
+#' set.seed(1)
+#' n <- 400
+#' d <- data.frame(region = rep(c("north", "south"), each = n / 2),
+#'                 block = rep(1:40, each = 10),
+#'                 age = sample(c("18-34", "35-64", "65+"), n, TRUE),
+#'                 sex = sample(c("f", "m"), n, TRUE),
+#'                 w = runif(n, 50, 150))
+#' d$victim <- rbinom(n, 1, ifelse(d$age == "18-34", 0.3, 0.15))
+#' std <- c("18-34" = 0.3, "35-64" = 0.5, "65+" = 0.2)
+#' svystd(d$victim, d$w, d$age, d$sex, std, d$region, d$block, per = 1000)
+#' try(svystd(d$victim, d$w, d$age, d$sex, std[1:2], d$region, d$block))
+#' @export
+svystd <- function(
+  y,
+  w = NULL,
+  strat,
+  grp = NULL,
+  std = NULL,
+  strata = NULL,
+  psu = NULL,
+  fpc = NULL,
+  rep = NULL,
+  den = NULL,
+  per = 1,
+  ref = NULL,
+  empty = c("stop", "renorm"),
+  df = NULL,
+  level = 0.95,
+  narm = FALSE,
+  ...
+) {
+  fn <- "svystd"
+  empty <- .ckmarg("empty", fn)
+  level <- .xpopen(level, "level", fn)
+  per <- .cknum(per, "per", fn, positive = TRUE)
+  df <- .srdf(df, fn)
+  ro <- .srdots(list(...), fn)
+  d <- .ssdat(y, w, strat, grp, den, narm, fn)
+  sh <- .ssstd(std, d, fn)
+  r0 <- .srref(ref, d[["gl"]], fn, "group")
+  n <- length(d[["w"]])
+  jk <- is.null(rep) && identical(ro[["type"]], "jkn")
+  des <- if (is.null(rep) && !jk) .sgdsg(n, strata, psu, fpc, fn)
+  o <- if (!is.null(rep) || jk) {
+    if (!is.null(fpc)) .ckstop(fn, "`fpc` is not used with replicates")
+    do.call(.srdes, c(list(rep, d[["w"]], strata, psu, fn), ro))
+  }
+  f <- .ssfit(d, sh, d[["w"]], empty, fn)
+  v <- if (is.null(o)) .sstay(f, d, des, r0) else .ssrep(f, d, sh, o, r0, empty)
+  out <- .ssout(f, v, d, r0, df, level, per)
+  out[["std"]] <- sh
+  out[["renorm"]] <- d[["gl"]][f[["ren"]]]
+  out[["var"]] <- if (is.null(o)) "taylor" else o[["type"]]
+  out[["nna"]] <- d[["nna"]]
+  out[["level"]] <- level
+  class(out) <- "svystd"
+  out
+}
+
+#' @export
+print.svystd <- function(x, ...) {
+  cat("svystd: standardised over ", length(x[["std"]]), " levels (",
+      x[["var"]], ")\n", sep = "")
+  print(x[["est"]], row.names = FALSE)
+  if (!is.null(x[["cmp"]])) print(x[["cmp"]], row.names = FALSE)
+  if (length(x[["renorm"]])) {
+    cat("shares rescaled over the cells present: ",
+        toString(x[["renorm"]]), "\n", sep = "")
+  }
+  invisible(x)
+}
+
+#' The data of svystd(): y, the denominator x (1 without), the weights,
+#' the level a and the group g of each row as positions among al and gl
+#' (sorted), and ok, the complete rows.
+#' @noRd
+.ssdat <- function(y, w, strat, grp, den, narm, fn) {
+  narm <- .ckflag(narm, "narm", fn)
+  if (!is.numeric(y) || !length(y) || !is.null(dim(y))) {
+    .ckstop(fn, "`y` must be a numeric vector with one value at least")
+  }
+  n <- length(y)
+  w <- if (is.null(w)) rep(1, n) else .cknum(w, "w", fn, FALSE, min = 0)
+  if (length(w) != n) .ckstop(fn, "`w` must have one weight per value of `y`")
+  if (!is.null(den) && (!is.numeric(den) || length(den) != n)) {
+    .ckstop(fn, "`den` must be numeric, one value per value of `y`")
+  }
+  if (missing(strat) || is.null(strat)) {
+    .ckstop(fn, "`strat`, the standardising variable, must be given")
+  }
+  a <- .srlab(strat, n, "strat", fn, na = TRUE)
+  g <- .srlab(grp, n, "grp", fn, na = TRUE)
+  ok <- .srkeep(list(y = as.numeric(y), den = den, strat = a, grp = g), n,
+                narm, fn)
+  if (is.null(g)) g <- rep("all", n)
+  al <- sort(unique(a[ok]), method = "radix")
+  gl <- sort(unique(g[ok]), method = "radix")
+  list(y = as.numeric(y), x = if (is.null(den)) rep(1, n) else den + 0,
+       w = w, a = match(a, al), g = match(g, gl), al = al, gl = gl,
+       ok = ok, nna = n - sum(ok))
+}
+
+#' The standard shares, named by the levels of strat and summing to 1:
+#' std checked, or the shares of the weighted sample.
+#' @noRd
+.ssstd <- function(std, d, fn) {
+  al <- d[["al"]]
+  if (is.null(std)) {
+    ok <- d[["ok"]]
+    s <- as.vector(rowsum(d[["w"]][ok], d[["a"]][ok]))
+    if (sum(s) <= 0) .ckstop(fn, "`w` must have a positive total")
+    return(stats::setNames(s / sum(s), al))
+  }
+  nm <- names(std)
+  s <- .cknum(std, "std", fn, scalar = FALSE, min = 0)
+  if (is.null(nm) || anyDuplicated(nm)) {
+    .ckstop(fn, "`std` must be named by the levels of `strat`, each once")
+  }
+  bad <- c(setdiff(al, nm), setdiff(nm, al))
+  if (length(bad)) {
+    .ckstop(fn, "`std` and the levels of `strat` do not match: %s",
+            toString(bad))
+  }
+  s <- as.vector(s)[match(al, nm)]
+  if (sum(s) <= 0) .ckstop(fn, "`std` must have a positive total")
+  stats::setNames(s / sum(s), al)
+}
+
+#' The cell totals with the weights w and the standardised rates: num and
+#' den (levels by groups), rate, S (the shares each group uses), R, and
+#' ren, the groups whose shares were rescaled. NA rates for a group with
+#' an empty cell when fn is NULL (a replicate) and empty is "stop";
+#' the refusal with fn.
+#' @noRd
+.ssfit <- function(d, sh, w, empty, fn) {
+  ok <- d[["ok"]]
+  na <- length(d[["al"]])
+  ng <- length(d[["gl"]])
+  cell <- (d[["g"]][ok] - 1L) * na + d[["a"]][ok]
+  tot <- function(v) {
+    s <- rep(0, na * ng)
+    r <- rowsum(v, cell)
+    s[as.integer(rownames(r))] <- r
+    matrix(s, na, ng)
+  }
+  num <- tot(w[ok] * d[["y"]][ok])
+  den <- tot(w[ok] * d[["x"]][ok])
+  S <- matrix(sh, na, ng)
+  hole <- den == 0 & S > 0
+  ren <- colSums(hole) > 0
+  if (any(hole) && empty == "stop" && !is.null(fn)) {
+    k <- which(hole, arr.ind = TRUE)[1L, ]
+    .ckstop(fn, "group %s has no %s in `strat` %s: %s",
+            d[["gl"]][[k[[2L]]]],
+            "respondents (or no denominator)", d[["al"]][[k[[1L]]]],
+            "`empty = \"renorm\"` rescales its shares")
+  }
+  S[hole] <- 0
+  cs <- colSums(S)
+  if (any(cs <= 0) && !is.null(fn)) {
+    .ckstop(fn, "group %s has no cell with a denominator",
+            d[["gl"]][[which(cs <= 0)[[1L]]]])
+  }
+  S <- S / rep(cs, each = na)
+  rate <- ifelse(den == 0, 0, num / den)
+  R <- colSums(S * rate)
+  if (empty == "stop") R[ren] <- NA_real_
+  list(num = num, den = den, rate = rate, S = S, R = R, ren = ren,
+       n = tot(rep(1, sum(ok))))
+}
+
+#' The standardised rates R with the comparisons against group r0 behind
+#' them: the differences, then the ratios.
+#' @noRd
+.sscmp <- function(R, r0) {
+  k <- setdiff(seq_along(R), r0)
+  c(R, R[k] - R[[r0]], R[k] / R[[r0]])
+}
+
+#' The variance by linearisation of the rates, differences and ratios:
+#' the design variance of the totals of their influence values.
+#' @noRd
+.sstay <- function(f, d, des, r0) {
+  ok <- d[["ok"]]
+  ng <- length(d[["gl"]])
+  Z <- matrix(0, length(ok), ng)
+  i <- which(ok)
+  ij <- cbind(d[["a"]][i], d[["g"]][i])
+  z <- f[["S"]][ij] * d[["w"]][i] *
+    (d[["y"]][i] - f[["rate"]][ij] * d[["x"]][i]) / f[["den"]][ij]
+  z[f[["den"]][ij] == 0] <- 0
+  Z[cbind(i, d[["g"]][i])] <- z
+  R <- f[["R"]]
+  k <- setdiff(seq_len(ng), r0)
+  Zr <- Z[, r0]
+  U <- cbind(Z, Z[, k, drop = FALSE] - Zr,
+             (Z[, k, drop = FALSE] - Zr %o% (R[k] / R[[r0]])) / R[[r0]])
+  list(v = diag(.sgvar(U, des)), df = des[["df"]])
+}
+
+#' The replicate variance of the rates, differences and ratios.
+#' @noRd
+.ssrep <- function(f, d, sh, o, r0, empty) {
+  W <- o[["W"]]
+  th0 <- .sscmp(f[["R"]], r0)
+  TH <- matrix(NA_real_, ncol(W), length(th0))
+  for (r in seq_len(ncol(W))) {
+    TH[r, ] <- .sscmp(.ssfit(d, sh, W[, r], empty, NULL)[["R"]], r0)
+  }
+  TH[!is.finite(TH)] <- NA_real_
+  v <- vapply(seq_along(th0), function(j) {
+    a <- .srvar(TH[, j, drop = FALSE], th0[[j]], o)
+    c(a[["v"]][[1L]], a[["r"]])
+  }, c(0, 0))
+  list(v = v[1L, ], df = if (is.null(o[["dfd"]])) {
+    ifelse(v[2L, ] > 1, v[2L, ] - 1, NA_real_)
+  } else {
+    o[["dfd"]]
+  })
+}
+
+#' The tables est, cmp and cell of svystd().
+#' @noRd
+.ssout <- function(f, v, d, r0, df, level, per) {
+  gl <- d[["gl"]]
+  ng <- length(gl)
+  R <- f[["R"]]
+  se <- sqrt(v[["v"]])
+  dfv <- rep_len(if (is.null(df)) v[["df"]] else df, length(se))
+  tq <- suppressWarnings(stats::qt(0.5 + level / 2, dfv))
+  g <- seq_len(ng)
+  est <- data.frame(
+    grp = gl, est = per * R, se = per * se[g],
+    lo = per * (R - tq[g] * se[g]), hi = per * (R + tq[g] * se[g]),
+    cv = .ncvcv(R, se[g]), n = colSums(f[["n"]]), df = dfv[g],
+    stringsAsFactors = FALSE
+  )
+  cmp <- NULL
+  if (ng > 1L) {
+    k <- setdiff(g, r0)
+    jd <- ng + seq_along(k)
+    jr <- ng + length(k) + seq_along(k)
+    df0 <- R[k] - R[[r0]]
+    rt <- R[k] / R[[r0]]
+    h <- ifelse(is.finite(rt) & rt > 0, tq[jr] * se[jr] / rt, NA_real_)
+    cmp <- data.frame(
+      grp = gl[k], diff = per * df0, se = per * se[jd],
+      lo = per * (df0 - tq[jd] * se[jd]), hi = per * (df0 + tq[jd] * se[jd]),
+      stat = df0 / se[jd],
+      p = suppressWarnings(2 * stats::pt(-abs(df0 / se[jd]), dfv[jd])),
+      ratio = rt, rlo = rt * exp(-h), rhi = rt * exp(h),
+      stringsAsFactors = FALSE
+    )
+  }
+  na <- length(d[["al"]])
+  cell <- data.frame(
+    grp = rep(gl, each = na), strat = rep(d[["al"]], ng),
+    share = as.vector(f[["S"]]),
+    rate = per * as.vector(ifelse(f[["den"]] == 0, NA_real_, f[["rate"]])),
+    n = as.vector(f[["n"]]), stringsAsFactors = FALSE
+  )
+  list(est = est, cmp = cmp, cell = cell)
+}
