@@ -1548,7 +1548,8 @@ invsn <- function(tlow, tup, sign = c("upper", "ground"), brk = NULL,
 #' correlated with same-day exposure when pollution persists, so a small
 #' placebo coefficient is expected even then.
 #'
-#' The shift is by the day's value: row `(place, day)` gets the value of
+#' The shift is by the day's value, \eqn{\tilde x_{u,t} = x_{u,t+s}}{x~_u,t
+#' = x_u,t+s} for shift \eqn{s}: row `(place, day)` gets the value of
 #' `(place, day + shift)` and is dropped when that row does not exist;
 #' `n` reports the rows left. For the instrumental-variable estimators the
 #' papers do not say what is moved: `shift = "both"` (the default) moves
@@ -1662,7 +1663,15 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' when within `tol` of the opposite direction, and the day is dropped for
 #' that road otherwise (wind along the road). For a point source the same
 #' rule applies to the direction from the source to the area: this extends
-#' the design and is not in the papers.
+#' the design and is not in the papers. In symbols, with \eqn{\theta} the
+#' direction the wind blows from, the wind blows to \eqn{t = (-\sin\theta,
+#' -\cos\theta)} (east, north); with \eqn{\nu} the normal of the road
+#' towards the area (for a point, the vector from the source to the area)
+#' and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in degrees, the
+#' row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi \ge
+#' 180 - tol}, and along otherwise. The distance to a segment is to its
+#' nearest point (the foot of the perpendicular, clamped to the ends); an
+#' area on the line itself is `onsource`.
 #'
 #' The choices, with the paper's own first:
 #'
@@ -1690,9 +1699,11 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #'   over days, its appendix too) or `"boot"`, as in [ppmlfe()]. Stata's
 #'   robust errors use `n / (n - K)`; here that is `ssc = "nk"`.
 #'
-#' The estimate is the paper's equation (3), p. 12: `y_ist = a_is + g_it + b`
-#' `downwind_ist + e_ist`, with route-side fixed effects `a_is` and
-#' route-date fixed effects `g_it`; with `agg = TRUE` the counts of the
+#' The estimate is the paper's equation (3), p. 12,
+#' \deqn{y_{ist} = a_{is} + g_{it} + b \, downwind_{ist} + e_{ist},}{y_ist =
+#'   a_is + g_it + b downwind_ist + e_ist,}
+#' with route-side fixed effects \eqn{a_{is}} and route-date fixed effects
+#' \eqn{g_{it}}; with `agg = TRUE` the counts of the
 #' areas on one side of one segment are summed by day first, as the paper
 #' counts crimes by interstate side and day. Without aggregation (and for
 #' point sources) the first effect is the area.
