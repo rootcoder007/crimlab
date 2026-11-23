@@ -143,6 +143,44 @@ void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,
              const double *cut, const int *cat, const int *cs, const int *rgt,
              const double *cmpl, double cp, int *node);
 
+// rfcls(): a classification forest (Breiman 2001) with bags stratified by
+// class.
+struct RfIn {
+  const double *x;
+  int n, p;
+  const int *ncat;
+  int K;
+  const int *cls;     // classes 0..K-1
+  const double *w;    // the chance of a row in its stratum (nullptr: equal)
+  int strat;          // 1: nbag[k] draws from class k; 0: nbag[0] from all
+  const int *nbag;
+  int repl;           // draws with replacement
+  int ntree, mtry, minnode, maxcat;
+  int imp, keep;
+  unsigned int seed;
+  const double *xt;   // nt rows to forecast
+  int nt;
+};
+// A stored forest: the trees one after another, tree t at nodes
+// off[t]..off[t + 1); the left child of node i is i + 1, the right one
+// rgt[i]; lc the class of a leaf.
+struct RfMdl {
+  std::vector<int> off, var, cat, cs, rgt, lc;
+  std::vector<double> cut;
+};
+struct RfOut {
+  std::vector<double> vote;   // n x K: out-of-bag vote shares (NaN: none)
+  std::vector<int> noob;      // n: the trees that left the row out
+  std::vector<double> pvote;  // nt x K
+  std::vector<double> imp;    // p x (K + 1)
+  RfMdl m;
+};
+int rfcls(const RfIn &in, RfOut &o);
+// The vote shares (n x K, column-major) of a stored forest at n rows.
+void rfrun(const double *x, int n, const int *ncat, int K, int ntree,
+           const int *off, const int *var, const double *cut, const int *cat,
+           const int *cs, const int *rgt, const int *lc, double *vote);
+
 }  // namespace lrx
 
 #endif

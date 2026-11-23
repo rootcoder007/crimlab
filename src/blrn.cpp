@@ -157,3 +157,55 @@ SEXP C_clab_r_lrnfold(SEXP n, SEXP k, SEXP seed) {
 }
 
 }  // extern "C"
+
+extern "C" {
+
+// rfcls(): y the classes 0..K-1; w NULL or the chances; nbag one size per
+// class (strat) or one size; ctl: repl, ntree, mtry, minnode, maxcat, imp,
+// keep; xt NULL or the rows to forecast. The model keeps the kernel's
+// indices (from 0).
+SEXP C_clab_r_rfcls(SEXP x, SEXP ncat, SEXP y, SEXP K, SEXP w, SEXP strat, SEXP nbag, SEXP ctl, SEXP seed, SEXP xt) {
+  using namespace blrn;
+  clab::who = "rfcls";
+  int np = 0;
+  const int *c = INTEGER_RO(ctl);
+  const int n = nr(x), p = nc(x), k = i1(K), nt = Rf_isNull(xt) ? 0 : nr(xt);
+  const lrx::RfIn in = {REAL_RO(x), n, p, INTEGER_RO(ncat), k, INTEGER_RO(y), dp(w), i1(strat), INTEGER_RO(nbag),
+                        c[0], c[1], c[2], c[3], c[4], c[5], c[6],
+                        static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), dp(xt), nt};
+  lrx::RfOut *o = held<lrx::RfOut>(&np);
+  clab::kchk(lrx::rfcls(in, *o), nullptr);
+  static const char *const nm[] = {"vote", "noob", "pvote", "imp", "mdl"};
+  SEXP r = lst(5, nm, &np);
+  SET_VECTOR_ELT(r, 0, dm(o->vote, n, k, &np));
+  SET_VECTOR_ELT(r, 1, iv(o->noob, 0, &np));
+  SET_VECTOR_ELT(r, 2, dm(o->pvote, nt, k, &np));
+  if (c[5]) SET_VECTOR_ELT(r, 3, dm(o->imp, p, k + 1, &np));
+  if (c[6]) {
+    static const char *const mn[] = {"off", "var", "cut", "cat", "cs", "rgt", "lc"};
+    SEXP m = lst(7, mn, &np);
+    SET_VECTOR_ELT(m, 0, iv(o->m.off, 0, &np));
+    SET_VECTOR_ELT(m, 1, iv(o->m.var, 0, &np));
+    SET_VECTOR_ELT(m, 2, dv(o->m.cut, &np));
+    SET_VECTOR_ELT(m, 3, iv(o->m.cat, 0, &np));
+    SET_VECTOR_ELT(m, 4, iv(o->m.cs, 0, &np));
+    SET_VECTOR_ELT(m, 5, iv(o->m.rgt, 0, &np));
+    SET_VECTOR_ELT(m, 6, iv(o->m.lc, 0, &np));
+    SET_VECTOR_ELT(r, 4, m);
+  }
+  UNPROTECT(np);
+  return r;
+}
+
+// The vote shares of a stored forest at the rows of x.
+SEXP C_clab_r_rfclp(SEXP x, SEXP ncat, SEXP K, SEXP off, SEXP var, SEXP cut, SEXP cat, SEXP cs, SEXP rgt, SEXP lc) {
+  clab::who = "rfcls";
+  const int n = Rf_nrows(x), k = Rf_asInteger(K);
+  SEXP v = PROTECT(Rf_allocMatrix(REALSXP, n, k));
+  lrx::rfrun(REAL_RO(x), n, INTEGER_RO(ncat), k, static_cast<int>(XLENGTH(off)) - 1, INTEGER_RO(off), INTEGER_RO(var),
+             REAL_RO(cut), INTEGER_RO(cat), INTEGER_RO(cs), INTEGER_RO(rgt), INTEGER_RO(lc), REAL(v));
+  UNPROTECT(1);
+  return v;
+}
+
+}  // extern "C"
