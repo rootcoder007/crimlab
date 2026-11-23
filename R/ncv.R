@@ -605,7 +605,16 @@ ncvrt <- function(
 #' \deqn{P = 100 \hat p, \qquad \hat p = \frac{\sum_{l \in A, D}
 #'   v_l}{\sum_{l \in D} v_l}}{P = 100 p, p = sum_A,D v / sum_D v}
 #' (Shook-Sa, Couzens and Berzofsky 2015, section 3.1.2). A victimisation
-#' whose `chr` is missing or another code counts in the denominator only.
+#' whose `chr` is another code counts in the denominator only. One whose
+#' `chr` is missing (no code: `NA`, or text that is not a labelled value)
+#' does too with `na = "denominator"`, the default, which gives the
+#' percentages of BJS's bulletins (of all victimisations of the type);
+#' `na = "drop"` leaves it out of the denominator as well, and of `nvic`,
+#' the listwise deletion of the worked examples of the guide's appendix F
+#' (a Stata `subpop` on the non-missing values): the two differ in the
+#' third digit where few values are missing. A residue code of the file
+#' (8 or 9, say) is a code, not a missing value: recode it to `NA` first
+#' to leave it out.
 #' As for [ncvrt()], the victimisations are summed onto the interview that
 #' reported them, \eqn{y_i} those with the characteristic and \eqn{x_i}
 #' all of the type, so that the person or household file gives every
@@ -667,6 +676,8 @@ ncvrt <- function(
 #'   labelled value `"(1) Yes"` is read as its code).
 #' @param est `"vic"` (the default), percentages of victimisations, or
 #'   `"incident"`, percentages of incidents.
+#' @param na `"denominator"` (the default): a victimisation whose `chr`
+#'   is missing stays in the denominator; `"drop"`: it is left out.
 #' @inheritParams ncvrt
 #' @return A data frame with a row per year (or pool) and domain: `year`
 #'   (or `pool`), `group` (with `by`), `pc` (percent), `se`, `lo`, `hi`,
@@ -726,17 +737,19 @@ ncvpc <- function(
   fay = 0,
   cvmax = 30,
   ygrp = c(1993, 1997, 2006, 2016),
-  est = c("vic", "incident")
+  est = c("vic", "incident"),
+  na = c("denominator", "drop")
 ) {
   fn <- "ncvpc"
   o <- .ncvopt(fn, level, fay, cvmax, ygrp)
   o$kind <- "pc"
   o$var <- .ckmarg("var", fn)
   est <- .ckmarg("est", fn)
+  na <- .ckmarg("na", fn)
   .pnltxt(chr, "chr", fn)
   val <- .cknum(val, "val", fn, scalar = FALSE)
   d <- .ncvdat(inc, pop, type, by, abroad, cap, fn, chr, val,
-               list(ie = est == "incident"))
+               list(ie = est == "incident", na = na))
   .ncvrun(d, .ncvset(d, year, pool, fn), o, fn)
 }
 
@@ -1756,6 +1769,8 @@ ncvplt <- function(
     cod <- .pnlcod(inc[["V4022"]])
     keep <- keep & (is.na(cod) | cod != 1)
   }
+  # na = "drop": the victimisations without a code of chr are not counted
+  if (identical(opt$na, "drop")) keep <- keep & !is.na(.pnlcod(inc[[chr]]))
   w <- .pnlcod(pop[[wn]])
   pos <- !is.na(w) & w > 0
   if (!any(pos)) .ckstop(fn, "`pop` has no interview of positive weight")

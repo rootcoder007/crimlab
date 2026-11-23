@@ -3359,6 +3359,12 @@ ok("ncvst", inc = ni, pop = transform(ns, V2118 = c(1, 2, 3, 3, 1, 1, 2, 2)), by
 ok("ncvst", inc = ni2, pop = ns, by = "AREA", est = "pc", chr = "V4399", abroad = TRUE, var = "jkn", test = TRUE)
 ok("ncvst", inc = ni, pop = ns, by = "AREA", est = "total", var = "jkn", test = TRUE)
 bad("ncvdf", inc = ni, pop = np, a = 2021, b = 2022, var = "brr")
+ni6 <- transform(ni, V4399 = c(1, NA, 1, 2, 1, 2), V4529 = c(17, 11, 14, 20, 1, 13),
+                 IDPER = c("p1", "p4", "p6", "p9", "p12", "p15"))
+ok("ncvpc", inc = ni6, pop = np, chr = "V4399", abroad = TRUE)
+ok("ncvpc", inc = ni6, pop = np, chr = "V4399", abroad = TRUE, na = "drop")
+ok("ncvpc", inc = ni6, pop = np, chr = "V4399", abroad = TRUE, na = "drop", by = "V3018", var = "jkn")
+bad("ncvpc", inc = ni6, pop = np, chr = "V4399", na = "keep")
 bad("ncvrt", inc = ni[1, ], pop = transform(np[1:4, ], WGTPERCY = 100), est = "prev")
 p4 <- data.frame(id = rep(1:4, each = 3), t = rep(1:3, 4), y = c(0, 0, 1, 0, 1, 0, 2, 3, 4, 5, 3, 4))
 ok("gbtrj", d = p4, id = "id", y = "y", time = "t", k = 2, deg = 0)

@@ -723,9 +723,10 @@ struct Ncvd {
 };
 
 // The options of .ncvdat() (.ncvpo()): the incident weights ie, the
-// prevalence pv, the OIAM oiam (which needs `tis`).
+// prevalence pv, the OIAM oiam (which needs `tis`), and drop, the
+// victimisations without a code of chr left out (na = "drop").
 struct Npo {
-  bool ie = false, pv = false, oiam = false;
+  bool ie = false, pv = false, oiam = false, drop = false;
 };
 
 inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<double> *val, const Npo &po = Npo()) {
@@ -776,7 +777,8 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
     if (std::isnan(n)) n = 6;
     nser[i] = one ? 1 : n;
     wser[i] = iw.empty() ? wv[i] * nser[i] : iw[i];
-    keep[i] = std::find(cd.begin(), cd.end(), toc[i]) != cd.end() && (abroad || loc[i] != 1);
+    keep[i] = std::find(cd.begin(), cd.end(), toc[i]) != cd.end() && (abroad || loc[i] != 1) &&
+              !(po.drop && std::isnan(ch[i]));
     if (chr != nullptr) hit[i] = keep[i] && std::find(val->begin(), val->end(), ch[i]) != val->end();
   }
   const std::vector<double> w = pcods(pop[wn]), yq = pcods(pop["YEARQ"]);
@@ -1791,8 +1793,11 @@ bool ncvpc(Ctx &c, Val &out) {
   } else {
     v.v.assign(1, 1.0);
   }
+  int na = 0;
+  CK(ckarg(c, "na", {"denominator", "drop"}, na));
   Npo po;
   po.ie = est == 1;
+  po.drop = na == 1;
   return ncvest(c, o, &chr, &v.v, po, out);
 }
 

@@ -1249,3 +1249,28 @@ test_that("ncvrt() returns the estimated population of each domain", {
   # not in ncvst(), whose columns are those of the state-level guide
   expect_false("N" %in% names(ncvst(s$inc, s$pop, "V3018")$est))
 })
+
+test_that("ncvpc(na = ) keeps or drops the victimisations without a code", {
+  # four victimisations of weight 2000, coded 1, 2, missing, 1: 2 of 4 by
+  # the bulletins' rule, 2 of 3 with the missing one dropped (appendix F)
+  p <- pvp(paste0("p", 1:8), 1, 1000, rep(1:2, each = 4), rep(1:2, 4))
+  i <- cbind(pvi(paste0("p", c(1, 2, 5, 6)), 1, 2000, 5),
+             V4399 = c("(1) Yes", "(2) No", NA, "(1) Yes"))
+  a <- ncvpc(i, p, "V4399", type = "robbery")
+  b <- ncvpc(i, p, "V4399", type = "robbery", na = "drop")
+  expect_identical(a, ncvpc(i, p, "V4399", type = "robbery",
+                            na = "denominator"))
+  expect_identical(a$pc, 50)
+  expect_identical(a$nvic, 4)
+  expect_equal(b$pc, 100 * 2 / 3, tolerance = 1e-15)
+  expect_identical(b$nvic, 3)
+  # the ratio of svymx() on the file without the record
+  expect_identical(b[c("pc", "se", "lo", "hi", "rse")],
+                   ncvpc(i[-3L, ], p, "V4399",
+                         type = "robbery")[c("pc", "se", "lo", "hi", "rse")])
+  # without a missing value the two are one
+  i$V4399[[3L]] <- "(2) No"
+  expect_identical(ncvpc(i, p, "V4399", type = "robbery", na = "drop"),
+                   ncvpc(i, p, "V4399", type = "robbery"))
+  expect_error(ncvpc(i, p, "V4399", na = "zero"), "`na` must be one of")
+})
