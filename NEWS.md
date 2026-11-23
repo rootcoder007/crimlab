@@ -262,6 +262,9 @@
 * `nbreg()` says that no finite fit exists when a covariate separates
   the zero counts and its coefficient runs off to infinity, where it
   called the columns of `x` collinear.
+* The Wilson interval of `smlci()` starts at exactly 0 when `x` is 0 and
+  ends at exactly 1 when `x` is `n`, as its formula gives; rounding left
+  6e-18.
 * Large files and poor connections. Every download (`odtab()`,
   `srcget()`, `ovrget()` and the functions built on them) tries a request
   again after a timeout, a lost connection or a busy server (429, 5xx),

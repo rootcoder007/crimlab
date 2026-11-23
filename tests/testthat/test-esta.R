@@ -102,6 +102,13 @@ test_that("smlci() recycles, passes NA and checks the level", {
   expect_true(all(is.na(smlci(NA, 10)[c("x", "est", "lo", "hi")])))
 })
 
+test_that("smlci() gives Wilson's limits 0 and 1 at the ends", {
+  # the formula gives (p + z^2 / 2n - z^2 / 2n) / (...) = 0 at x = 0
+  expect_identical(smlci(c(0, 3), 10)[["lo"]][[1L]], 0)
+  expect_identical(smlci(c(3, 10), 10)[["hi"]][[2L]], 1)
+  expect_identical(smlci(0, c(7, 50))[["lo"]], c(0, 0))
+})
+
 test_that("smlci() refuses what it cannot compute", {
   expect_error(smlci(5, 4), "`x` must not be above `n`")
   expect_error(smlci(-1, 4), "`x` must be whole numbers from 0")
