@@ -3475,9 +3475,9 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
   const std::vector<double> v = gbvec(m, p);
   const std::size_t np = v.size();
   std::vector<double> se(np, NA);
+  // a variance that is not positive gives no standard error
   for (std::size_t i = 0; hv && i < np; ++i) {
-    const double s = std::sqrt(std::fmax(vc[i][i], 0.0));
-    se[i] = std::isfinite(s) ? s : NA;
+    if (std::isfinite(vc[i][i]) && vc[i][i] > 0) se[i] = std::sqrt(vc[i][i]);
   }
   std::vector<int> g(n);
   std::vector<double> cnt(k, 0.0), pp(k, NA), occ(k, NA), sse(k, NA);
@@ -3522,7 +3522,7 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
         s = s + jl * vc[np - k + 1 + l][np - k + 1 + r] * jr;
       }
     }
-    sse[j] = std::sqrt(std::fmax(s, 0.0));
+    sse[j] = std::isfinite(s) && s > 0 ? std::sqrt(s) : NA;
   }
   std::vector<double> gi(k);
   for (std::size_t j = 0; j < k; ++j) gi[j] = static_cast<double>(j + 1);
@@ -3619,6 +3619,7 @@ bool gbtrj(Ctx &c, Val &out) {
   CK(cknumd(c, "tol", 1e-10, tv, -HUGE_VAL, HUGE_VAL, true));
   Gb m;
   CK(gbdat(c, a, model, sat<int>(dv[0]), m));
+  if (kv[0] > m.n) return ckstop(c, "`k` must be at most the number of persons (%d)", sat<int>(m.n));
   Gbfit best;
   bool have = false;
   for (int s = 1; s <= sat<int>(sv[0]); ++s) {
@@ -3632,6 +3633,10 @@ bool gbtrj(Ctx &c, Val &out) {
     c.warn.push_back(std::string(c.fn) +
                      ": no step raised the log-likelihood although its gradient is not zero; the fit is not a "
                      "maximum (`conv` is 0).");
+  } else if (best.conv == 0) {
+    c.warn.push_back(std::string(c.fn) + ": the fit did not converge in " + rfmt7(mv[0]) +
+                     " iterations (`maxit`); it is not a maximum (`conv` is 0) and its standard errors are not "
+                     "those of one.");
   }
   gbout(m, best, a, out);
   return true;
