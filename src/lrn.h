@@ -181,6 +181,49 @@ void rfrun(const double *x, int n, const int *ncat, int K, int ntree,
            const int *off, const int *var, const double *cut, const int *cat,
            const int *cs, const int *rgt, const int *lc, double *vote);
 
+// sgbst(): stochastic gradient boosting (Friedman 2001, 2002) of
+// regression trees grown best first to nsplit splits, as 'gbm' grows
+// them. dist 0 gaussian, 1 bernoulli, 2 poisson, 3 laplace, 4 quantile
+// (at alpha), 5 adaboost; y is 0/1 for 1 and 5.
+struct BstIn {
+  const double *x;
+  int n, p;
+  const int *ncat;
+  int dist;
+  double alpha;
+  const double *y, *w;  // w: case weights, none negative
+  int ntree, nsplit, minnode, maxcat;
+  double shr, bag;
+  unsigned int seed;
+  int nf;           // folds (0: none)
+  const int *fold;  // the fold of each row, 0..nf-1
+};
+// A stored ensemble: tree t at nodes off[t]..off[t + 1); lft, rgt the
+// children (-1 at a leaf); val the leaf value times the shrinkage.
+struct BstMdl {
+  std::vector<int> off, var, cat, cs, lft, rgt;
+  std::vector<double> cut, val;
+};
+struct BstOut {
+  double f0 = 0.0;
+  std::vector<double> fit;   // n: F at the rows after ntree trees
+  std::vector<double> dev;   // ntree: mean loss of the rows of positive weight
+  std::vector<double> cv;    // ntree: mean loss of each fold's rows under the
+                             // trees grown without them (nf > 0)
+  std::vector<double> infl;  // p: the summed gains of the splits on a column
+  BstMdl m;
+};
+// nf > 0: the cross-validated path only (o.cv); nf 0: the fit on all rows
+int sgbst(const BstIn &in, BstOut &o);
+// The mean loss sum_i w_i l(y_i, f_i) / sum_i w_i over n rows.
+double bstloss(int dist, double alpha, const double *y, const double *w,
+               const double *f, int n);
+// F at n rows of x from the first ntree trees of a stored ensemble.
+void bstrun(const double *x, int n, const int *ncat, double f0, int ntree,
+            const int *off, const int *var, const double *cut, const int *cat,
+            const int *cs, const int *lft, const int *rgt, const double *val,
+            double *f);
+
 }  // namespace lrx
 
 #endif
