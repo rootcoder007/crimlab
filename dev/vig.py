@@ -40,9 +40,9 @@ GROUPS = [
     ("disparities-and-checks", "Disparities, benchmarks and checks of a reported number",
      "Tests of disparity in stops and outcomes, and checks that a published ratio or table says what it is taken to say.",
      ["Disparities", "Checks", "Shares"]),
-    ("forensics", "Forensic evidence: likelihood ratios and their calibration",
-     "Likelihood ratios for forensic comparisons, how well a system that reports them is calibrated, and the plots that show it.",
-     ["Forensics"]),
+    ("forensics", "Forensic evidence and forensic accounting",
+     "Likelihood ratios for forensic comparisons, how well a system that reports them is calibrated, the plots that show it, and the tests of financial statements and ledgers.",
+     ["Forensics", "Forensic accounting"]),
     ("eyewitness-and-toxicology", "Eyewitness identification, toxicology and taphonomy",
      "Lineup performance, calibration of a toxicology method, post-mortem redistribution and the time since death, and alcohol and drug use: a blood alcohol concentration from what was drunk and the scores of screening questionnaires.",
      ["Eyewitness identification", "Toxicology and taphonomy", "Alcohol and drug use"]),
@@ -202,8 +202,11 @@ def saved(code):
 
 
 def section(p):
-    names = [a for a in p["aliases"] if a in exports] or p["aliases"][:1]
+    names = [a for a in p["aliases"] if a in exports]
     calls = ", ".join("`%s()`" % n for n in names[:4]) + (" and others" if len(names) > 4 else "")
+    if not names:
+        # a help topic that is not a function (the accessors of racc.Rd)
+        calls = "`?%s`" % p["aliases"][0]
     desc = quote(p["desc"])
     s = ["## %s" % p["title"].rstrip("."), "", "%s: %s" % (calls, desc), ""]
     lab = re.sub(r"[^A-Za-z0-9]+", "-", p["file"][:-3]).strip("-")
