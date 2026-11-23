@@ -183,3 +183,48 @@ test_that("strata of one unit and mean bootstrap weights", {
               key = "key")
   expect_identical(k$est, b$est)
 })
+
+test_that("the documented influence values and intervals, literally", {
+  r <- svystd(d$v, d$w, d$age, d$sex, pop, d$region, d$block, d$N,
+              ref = "f", per = 100)
+  s <- pop / sum(pop)
+  cellsum <- function(v, g) tapply(v[d$sex == g], d$age[d$sex == g], sum)
+  z <- sapply(c("f", "m"), function(g) {
+    den <- cellsum(d$w, g)
+    rate <- cellsum(d$w * d$v, g) / den
+    ifelse(d$sex == g,
+           s[d$age] * d$w * (d$v - rate[d$age]) / den[d$age], 0)
+  })
+  R <- sapply(c("f", "m"), function(g) {
+    sum(s * cellsum(d$w * d$v, g) / cellsum(d$w, g))
+  })
+  dv <- function(u) {
+    v <- 0
+    for (h in unique(d$region)) {
+      i <- d$region == h
+      U <- tapply(u[i], d$block[i], sum)
+      nh <- length(U)
+      v <- v + (1 - nh / d$N[i][1]) * nh / (nh - 1) * sum((U - mean(U))^2)
+    }
+    sqrt(v)
+  }
+  expect_equal(r$est$est, 100 * unname(R), tolerance = 1e-13)
+  expect_equal(r$est$se, 100 * c(dv(z[, 1]), dv(z[, 2])), tolerance = 1e-12)
+  expect_equal(r$cmp$se, 100 * dv(z[, 2] - z[, 1]), tolerance = 1e-12)
+  rho <- R[[2]] / R[[1]]
+  sr <- dv((z[, 2] - rho * z[, 1]) / R[[1]])
+  h <- qt(0.975, 15) * sr / rho
+  expect_equal(c(r$cmp$ratio, r$cmp$rlo, r$cmp$rhi),
+               c(rho, rho * exp(-h), rho * exp(h)), tolerance = 1e-12)
+  expect_equal(r$est$lo, r$est$est - qt(0.975, 15) * r$est$se,
+               tolerance = 1e-13)
+  expect_equal(r$est$cv, 100 * r$est$se / r$est$est, tolerance = 1e-13)
+  # replicates: the rate recomputed with each column, shares unchanged
+  b <- svystd(d$v, d$w, d$age, d$sex, pop, rep = RW, mean = 3)
+  Rr <- apply(RW, 2, function(w) {
+    sum(s * tapply((w * d$v)[d$sex == "m"], d$age[d$sex == "m"], sum) /
+          tapply(w[d$sex == "m"], d$age[d$sex == "m"], sum))
+  })
+  expect_equal(b$est$se[2], sqrt(3 / 30 * sum((Rr - R[[2]])^2)),
+               tolerance = 1e-13)
+})

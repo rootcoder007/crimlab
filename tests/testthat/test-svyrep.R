@@ -390,3 +390,67 @@ test_that("200 replicates of 5,000 rows are quick", {
   expect_equal(r$est$se[3], sqrt(sum((tr - r$est$est[3])^2) / 200),
                tolerance = 1e-12)
 })
+
+test_that("the documented formulas, computed literally", {
+  rs4 <- c(0.5, 0.5, 0.75, 0.25)
+  z8 <- c(3.1, 4.7, 1.2, 8.8, 5.5, 2.4, 9.1, 6.3)
+  th <- sum(w8 * z8) / sum(w8)
+  tr <- colSums(R8 * z8) / colSums(R8)
+  ss <- sum((tr - th)^2)
+  f <- function(...) svyrep(z8, w8, R8, ...)$est$se
+  # c sum_r s_r (theta_r - theta)^2 for each type
+  expect_equal(f(), sqrt(ss / 4), tolerance = 1e-14)
+  expect_equal(f(mean = 5), sqrt(5 / 4 * ss), tolerance = 1e-14)
+  expect_equal(f(type = "brr"), sqrt(ss / 4), tolerance = 1e-14)
+  expect_equal(f(type = "fay", fay = 0.3), sqrt(ss / (4 * 0.7^2)),
+               tolerance = 1e-14)
+  expect_equal(f(type = "jk1"), sqrt(3 / 4 * ss), tolerance = 1e-14)
+  expect_equal(f(type = "jkn", rscales = rs4),
+               sqrt(sum(rs4 * (tr - th)^2)), tolerance = 1e-14)
+  expect_equal(f(type = "other", scale = 0.7, rscales = rs4),
+               sqrt(0.7 * sum(rs4 * (tr - th)^2)), tolerance = 1e-14)
+  expect_equal(f(ctr = "mean"), sqrt(sum((tr - mean(tr))^2) / 4),
+               tolerance = 1e-14)
+  # total and ratio estimators with each replicate
+  x8 <- c(2, 3, 1, 4, 2, 5, 3, 2)
+  rr <- colSums(R8 * z8) / colSums(R8 * x8)
+  r0 <- sum(w8 * z8) / sum(w8 * x8)
+  rt <- svyrep(z8, w8, R8, stat = "ratio", den = x8)$est
+  expect_equal(c(rt$est, rt$se), c(r0, sqrt(sum((rr - r0)^2) / 4)),
+               tolerance = 1e-14)
+  # the difference of two domains from its own replicate values
+  a <- g8 == "a"
+  da <- colSums(R8[a, ] * z8[a]) / colSums(R8[a, ]) -
+    colSums(R8[!a, ] * z8[!a]) / colSums(R8[!a, ])
+  d0 <- sum(w8[a] * z8[a]) / sum(w8[a]) - sum(w8[!a] * z8[!a]) / sum(w8[!a])
+  k <- svyrep(z8, w8, R8, by = g8, ref = "b")$cmp
+  expect_equal(c(k$diff, k$se), c(d0, sqrt(sum((da - d0)^2) / 4)),
+               tolerance = 1e-14)
+  expect_equal(k$p, 2 * pt(-abs(k$stat), 3), tolerance = 1e-14)
+  # the quantile: the smallest y whose weighted share reaches q
+  fh <- function(t, v) sum(v * (z8 <= t)) / sum(v)
+  qh <- function(v, q) {
+    min(z8[v > 0 & vapply(z8, fh, 0, v = v) >= q])
+  }
+  qr <- apply(R8, 2, qh, q = 0.3)
+  qe <- svyrep(z8, w8, R8, stat = "quantile", q = 0.3)$est
+  expect_identical(qe$est, qh(w8, 0.3))
+  expect_equal(qe$se, sqrt(sum((qr - qe$est)^2) / 4), tolerance = 1e-14)
+  # the jackknife weights and its variance, from strata and units
+  st <- c(1, 1, 1, 1, 2, 2, 2, 2, 2, 2)
+  ps <- c(1, 1, 2, 2, 1, 1, 2, 2, 3, 3)
+  w <- c(3, 4, 5, 2, 6, 3, 4, 5, 2, 4)
+  y <- c(1, 0, 1, 1, 0, 1, 0, 0, 1, 1)
+  nh <- c(2, 3)
+  v <- 0
+  for (h in 1:2) {
+    for (j in seq_len(nh[h])) {
+      wr <- ifelse(st == h & ps == j, 0,
+                   ifelse(st == h, w * nh[h] / (nh[h] - 1), w))
+      v <- v + (nh[h] - 1) / nh[h] *
+        (sum(wr * y) / sum(wr) - sum(w * y) / sum(w))^2
+    }
+  }
+  expect_equal(svyrep(y, w, strata = st, psu = ps)$est$se, sqrt(v),
+               tolerance = 1e-14)
+})

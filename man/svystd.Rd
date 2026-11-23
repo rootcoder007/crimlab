@@ -95,67 +95,137 @@ Rates, proportions or means standardised to a fixed distribution of a
 standardising variable (age bands, say), by group, with standard errors
 that respect the design (linearisation over strata and first-stage
 units, or replicate weights), and the difference and the ratio of each
-group's standardised rate to a reference group's.
+group's standardised rate to a reference group's. It does no indirect
+standardisation, takes the standard shares as known, and gives
+Student intervals, not the gamma intervals used for rare events.
 }
-\details{
-With \eqn{a} the levels of \code{strat}, \eqn{s_a} the standard shares
-(\code{std}, scaled to sum to 1) and \eqn{g} a group, the rate of a cell and
-the standardised rate are
+\section{Setting and notation}{
+
+A sample \eqn{s} of respondents \eqn{i} from a finite population
+\eqn{U}, with weights \eqn{w_i} (\code{w}; 1 without), in first-stage units
+\eqn{j} of design strata \eqn{h} (\code{psu}, \code{strata}). \eqn{a(i)} is the
+level of the standardising variable \code{strat} and \eqn{g(i)} the group
+\code{grp} of respondent \eqn{i}; \eqn{y_i} the analysis variable and
+\eqn{x_i} the denominator \code{den} (1 without: a mean or a proportion).
+\eqn{s_a \ge 0}{s_a >= 0}, \eqn{\sum_a s_a = 1}{sum_a s_a = 1}, are
+the standard shares (\code{std}, divided by its total): fixed numbers. The
+estimand for group \eqn{g} is the rate the group would have with the
+standard distribution of \code{strat},
+\deqn{R_g = \sum_a s_a R_{ag}, \qquad R_{ag} = \frac{\sum_{i \in U:
+  a(i) = a,\, g(i) = g} y_i}{\sum_{i \in U: a(i) = a,\, g(i) = g}
+  x_i},}{R_g = sum_a s_a R_ag, R_ag = sum_(U, cell ag) y / sum_(U,
+  cell ag) x,}
+reported times \code{per}.
+}
+
+\section{Estimator}{
+
 \deqn{\hat R_{ag} = \frac{\sum_{i \in ag} w_i y_i}{\sum_{i \in ag} w_i
   x_i}, \qquad \hat R_g = \sum_a s_a \hat R_{ag},}{R_ag = sum_ag w y /
   sum_ag w x, R_g = sum_a s_a R_ag,}
-\eqn{x_i} the denominator \code{den} (1 without: a mean or a proportion).
+the sums over the respondents of cell \eqn{(a, g)}. Against the
+reference group \eqn{r} (\code{ref}): the difference \eqn{\hat\delta_g =
+\hat R_g - \hat R_r}{delta_g = R_g - R_r} and the ratio \eqn{\hat\rho_g
+= \hat R_g / \hat R_r}{rho_g = R_g / R_r}.
+
+Without \code{std} the shares are those of the whole weighted sample,
+\eqn{s_a = \sum_{i: a(i) = a} w_i / \sum_i w_i}{s_a = sum_a w / sum
+w}, taken as fixed: the rates are then comparable between the groups,
+not with rates standardised elsewhere, and the variance leaves out the
+sampling error of the shares.
+}
+
+\section{Variance by linearisation}{
+
 \eqn{\hat R_g}{R_g} is a smooth function of weighted totals; its
 influence values are
-\deqn{z_{gi} = s_{a(i)} \frac{w_i (y_i - \hat R_{a(i) g} x_i)}{\sum_{k
-  \in a(i) g} w_k x_k}}{z_gi = s_a(i) w_i (y_i - R_a(i)g x_i) / sum_a(i)g
-  w x}
+\deqn{z_{gi} = s_{a(i)} \frac{w_i (y_i - \hat R_{a(i) g}
+  x_i)}{\sum_{k \in a(i) g} w_k x_k}}{z_gi = s_a(i) w_i (y_i - R_a(i)g
+  x_i) / sum_(a(i)g) w x}
 for a respondent of group \eqn{g} and 0 for any other, and its variance
 is the design variance of their total, as in \code{\link[=svymx]{svymx()}}:
 \deqn{\widehat V(\hat R_g) = \sum_h (1 - f_h) \frac{n_h}{n_h - 1}
-  \sum_{j = 1}^{n_h} (Z_{hj} - \bar Z_h)^2,}{V = sum_h (1 - f_h) n_h /
-  (n_h - 1) sum_j (Z_hj - Zbar_h)^2,}
-\eqn{Z_{hj}}{Z_hj} the sum of the \eqn{z_{gi}}{z_gi} of first-stage
-unit \eqn{j} of stratum \eqn{h}. The cells are not taken as
+  \sum_{j = 1}^{n_h} (Z_{hj} - \bar Z_h)^2, \qquad Z_{hj} = \sum_{i \in
+  (h, j)} z_{gi},}{V = sum_h (1 - f_h) n_h / (n_h - 1) sum_j (Z_hj -
+  Zbar_h)^2, Z_hj = sum_(i in (h, j)) z_gi,}
+\eqn{n_h} the first-stage units of stratum \eqn{h}, \eqn{\bar
+Z_h}{Zbar_h} the mean of their totals and \eqn{f_h = n_h / N_h} with
+\eqn{N_h} from \code{fpc} (0 without). The cells are not taken as
 independent: cells and groups that share first-stage units covary, and
 the sums over units carry that. This is the delta method on the cell
 rates with their design covariance matrix (Korn and Graubard 1999;
-Lumley 2010), the standard shares taken as known.
+Lumley 2010). The difference and the ratio have the influence values
+\deqn{z_{gi} - z_{ri} \qquad \textrm{and} \qquad \frac{z_{gi} -
+  \hat\rho_g z_{ri}}{\hat R_r},}{z_gi - z_ri and (z_gi - rho_g z_ri) /
+  R_r,}
+and the same variance formula. A design stratum with one first-stage
+unit is treated by \code{lonely} as in \code{\link[=svyreg]{svyreg()}}.
+}
 
-Against the reference group \eqn{r}, the difference \eqn{\hat R_g -
-\hat R_r}{R_g - R_r} has the influence values \eqn{z_{gi} - z_{ri}}{
-z_gi - z_ri} and the ratio \eqn{\hat R_g / \hat R_r}{R_g / R_r} has
-\eqn{(z_{gi} - (\hat R_g / \hat R_r) z_{ri}) / \hat R_r}{(z_gi - (R_g /
-R_r) z_ri) / R_r}; the interval of the ratio is made on the log scale,
-\eqn{\exp(\log \hat\rho \pm t\, \mathrm{se}(\hat\rho) / \hat\rho)}{
-exp(log(rho) +/- t se(rho) / rho)}, and \code{stat} and \code{p} test a
-difference of 0 by Student's \eqn{t} on the design's degrees of
-freedom (first-stage units less strata).
+\section{Variance from replicate weights}{
 
 With \code{rep}, the replicate weights of \code{\link[=svyrep]{svyrep()}} (whose arguments
 \code{type}, \code{mean}, \code{fay}, \code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} pass
 through \code{...}: \code{mean = 12} for mean bootstrap weights of 12 samples),
 or \code{type = "jkn"} without \code{rep}, every \eqn{\hat R_g}{R_g},
-difference and ratio is computed again with each replicate and its
-variance is that of \code{\link[=svyrep]{svyrep()}}; a replicate in which a cell has no
-denominator is left out.
+\eqn{\hat\delta_g}{delta_g} and \eqn{\hat\rho_g}{rho_g} is computed
+again with each replicate (the shares unchanged) and its variance is
+\eqn{c \sum_r s_r (\hat\theta_r - \bar\theta)^2}{c sum_r s_r (theta_r
+- thetabar)^2} as in \code{\link[=svyrep]{svyrep()}}; a replicate in which a cell of
+positive share has no denominator is left out (under \code{empty = "renorm"} the shares are rescaled in that replicate instead).
+}
 
-Without \code{std} the shares are those of the whole weighted sample,
-\eqn{s_a = \sum_{i \in a} w_i / \sum_i w_i}{s_a = sum_a w / sum w},
-taken as fixed: the rates are then comparable between the groups, not
-with rates standardised elsewhere, and the variance leaves out the
-sampling error of the shares.
+\section{Intervals and tests}{
+
+\eqn{\hat R_g \pm t_{1 - \alpha / 2, d} \sqrt{\widehat V}}{R_g +/- t(1
+- alpha/2, d) sqrt(V)} and the same for the difference, with
+\eqn{t_{p, d}}{t(p, d)} Student's quantile on \eqn{d} degrees of
+freedom: first-stage units less strata; with replicates the
+replicates used less 1 (units less strata for the jackknife built
+here); or \code{df}. The interval of the ratio is made on the log scale,
+\deqn{\exp\!\Big(\log \hat\rho_g \pm t_{1 - \alpha / 2, d}
+  \frac{\mathrm{se}(\hat\rho_g)}{\hat\rho_g}\Big)}{exp(log(rho_g) +/-
+  t(1 - alpha/2, d) se(rho_g) / rho_g)}
+(\code{NA} unless \eqn{\hat\rho_g > 0}{rho_g > 0}). \code{stat} is
+\eqn{\hat\delta_g / \mathrm{se}(\hat\delta_g)}{delta_g / se(delta_g)}
+and \code{p} its two-sided probability under Student's \eqn{t} on \eqn{d},
+for the null hypothesis \eqn{R_g = R_r}: an approximation. \code{cv} is
+\eqn{100\, \mathrm{se} / |\hat R_g|}{100 se / |R_g|}.
+}
+
+\section{Algorithm}{
+
+Closed form: one pass over the rows for the cell totals and the
+influence values, and the unit totals of \code{\link[=svymx]{svymx()}}; with replicates,
+one pass per replicate.
+}
+
+\section{Assumptions}{
+
+The standard shares are known constants. The linearisation is a
+first-order approximation, good when every cell has enough
+respondents and the design has many first-stage units; a cell with
+few respondents makes \eqn{\hat R_{ag}}{R_ag}, and with a large share
+the whole rate, unstable. The first-stage units are taken as drawn
+independently within design strata. A standardised rate is a summary
+for comparison, not the rate observed in any group; it hides
+differences between the groups that change sign over the levels of
+\code{strat}.
+}
+
+\section{Edge cases}{
 
 A group with no respondents (or no denominator) in a cell of positive
 share has no standardised rate: it is refused, naming the cell, or
 with \code{empty = "renorm"} its shares are rescaled over the cells it has,
-and \code{renorm} names the groups so treated (their rates are then
-standardised to another distribution than the others').
-
-Missing values: with \code{narm = TRUE} a row with a missing \code{y}, \code{den},
-\code{strat} or \code{grp} is left out of the rates and keeps its first-stage
-unit in the variance (counted in \code{nna}); otherwise it is refused. \code{w},
-\code{strata}, \code{psu}, \code{fpc} and \code{rep} must be complete.
+\eqn{s_a / \sum_{a' \textrm{ present}} s_{a'}}{s_a / sum_(a' present)
+s_a'}, and \code{renorm} names the groups so treated (their rates are then
+standardised to another distribution than the others'). A share of 0
+needs no respondents. Groups and levels are sorted by their labels as
+text. Missing values: with \code{narm = TRUE} a row with a missing \code{y},
+\code{den}, \code{strat} or \code{grp} is left out of the rates and keeps its
+first-stage unit in the variance (counted in \code{nna}); otherwise it is
+refused. \code{w}, \code{strata}, \code{psu}, \code{fpc} and \code{rep} must be complete.
 
 Errors: \code{y} not numeric; \code{w} not finite numbers from 0; \code{strat} or
 \code{grp} not labels; \code{std} not positive numbers named by the levels of
@@ -165,6 +235,17 @@ stratum with one first-stage unit under \code{lonely = "fail"}; \code{fpc} as
 and its options as \code{\link[=svyrep]{svyrep()}} refuses them; \code{per} not positive; \code{ref}
 not a group; \code{df} below 1; \code{level} outside 0 to 1.
 }
+
+\section{Relation to other software}{
+
+The rates and their linearisation standard errors are those of the
+'survey' package's \code{svyby(~y, ~grp, svystandardize(design, by = ~strat, over = ~grp, population = std), svymean)}, and the difference
+its \code{svycontrast()}. With replicate weights 'survey' takes the ratio's
+variance by the delta method on the replicate covariance of the two
+rates; here it is the replicate variance of the ratio itself. \code{\link[=dastd]{dastd()}}
+standardises counts with a Poisson variance and no design.
+}
+
 \examples{
 set.seed(1)
 n <- 400

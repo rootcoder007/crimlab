@@ -112,21 +112,77 @@ on the factor used (empty unless \code{type = "boot"} with \code{mean = 1}).
 Means, totals, proportions, ratios and quantiles from a survey whose
 file carries replicate weights (bootstrap, mean bootstrap, balanced
 repeated replication, Fay's method, jackknife) in place of strata and
-first-stage units, by domain and with the differences between domains;
-or from strata and first-stage units, by the stratified jackknife.
+first-stage units, by domain and with the differences and ratios
+between domains; or from strata and first-stage units, by the
+stratified jackknife. It does not make bootstrap or balanced
+replicates, post-stratify, or test more than two domains at once.
 }
-\details{
-The estimate \eqn{\hat\theta}{theta} is computed from the weights \code{w}
-as \code{\link[=svymx]{svymx()}} computes it (\code{"quantile"}: the smallest value whose
-weighted share of the domain reaches \code{q}), and \eqn{\hat\theta_r}{
-theta_r} the same statistic with column \eqn{r} of \code{rep} as the
-weights. For a domain the rows outside it are left out in every
-replicate, so its size varies over the replicates, as it should. With
-\eqn{R} replicates,
+\section{Setting and notation}{
+
+A sample \eqn{s} of \eqn{n} respondents \eqn{i} is drawn from a finite
+population \eqn{U} by a design that the file describes only through
+its weights. \eqn{y_i} (\code{y}) and \eqn{x_i} (\code{den}) are fixed values;
+the sample is random. \eqn{w_i} (\code{w}) is the full-sample weight and
+\eqn{w_i^{(r)}}{w_i(r)}, \eqn{r = 1, \dots, R}{r = 1, ..., R}, the
+replicate weights (the columns of \code{rep}): whole weights, each made by
+the agency by redoing the weighting on a resample of the first-stage
+units. \eqn{D} is a domain (a level of \code{by}; the whole population
+without it), \eqn{s_D = s \cap D}{s_D = s and D}. The estimands are
+the population quantities
+\deqn{T = \sum_{i \in U \cap D} y_i, \quad \mu = \frac{T}{N_D}, \quad
+  R = \frac{\sum_{U \cap D} y_i}{\sum_{U \cap D} x_i},}{T = sum_(U and
+  D) y, mu = T / N_D, R = sum_(U and D) y / sum_(U and D) x,}
+\eqn{N_D} the size of the domain, and the quantile \eqn{Q_q}, the
+smallest \eqn{t} with \eqn{F_D(t) \ge q}{F_D(t) >= q}, \eqn{F_D} the
+distribution function of \eqn{y} in the domain; a proportion is the
+mean of a variable of 0 and 1.
+}
+
+\section{Estimator}{
+
+With a weight vector \eqn{v} (the full-sample weights, or one
+replicate),
+\deqn{\hat T(v) = \sum_{i \in s_D} v_i y_i, \quad \hat\mu(v) =
+  \frac{\sum_{s_D} v_i y_i}{\sum_{s_D} v_i}, \quad \hat R(v) =
+  \frac{\sum_{s_D} v_i y_i}{\sum_{s_D} v_i x_i},}{T(v) = sum_(s_D) v y,
+  mu(v) = sum_(s_D) v y / sum_(s_D) v, R(v) = sum_(s_D) v y / sum_(s_D)
+  v x,}
+and \eqn{\hat Q_q(v)}{Q_q(v)} is the smallest \eqn{y_i}, \eqn{i \in
+s_D}{i in s_D} with \eqn{v_i > 0}, such that \eqn{\hat F(y_i; v) \ge
+q}{F(y_i; v) >= q}, where
+\deqn{\hat F(t; v) = \frac{\sum_{i \in s_D} v_i 1(y_i \le
+  t)}{\sum_{i \in s_D} v_i}}{F(t; v) = sum_(s_D) v 1(y <= t) /
+  sum_(s_D) v}
+(the inverse of the weighted distribution function, without
+interpolation; the comparison with \eqn{q} allows a relative
+\eqn{10^{-12}}{1e-12} so that an exact tie does not turn on rounding).
+The estimate is \eqn{\hat\theta = \hat\theta(w)}{theta = theta(w)} and
+the replicate estimates are \eqn{\hat\theta_r = \hat\theta(w^{(r)})}{
+theta_r = theta(w(r))}: the same statistic, its denominator included,
+with each replicate. For a domain the rows outside it are left out in
+every replicate, so its size varies over the replicates, as it should;
+an adjustment for item non-response made within each replicate weight
+is carried into the variance in the same way.
+
+Without \code{rep}, \code{strata} and \code{psu} (either, or both) give the
+stratified delete-one jackknife: with \eqn{n_h} first-stage units in
+stratum \eqn{h}, replicate \eqn{(h, j)} has the weights
+\eqn{w_i^{(hj)} = 0}{w_i(hj) = 0} for \eqn{i} in unit \eqn{j} of
+stratum \eqn{h}, \eqn{w_i^{(hj)} = w_i\, n_h / (n_h - 1)}{w_i(hj) =
+w_i n_h / (n_h - 1)} for \eqn{i} in another unit of stratum \eqn{h},
+and \eqn{w_i^{(hj)} = w_i}{w_i(hj) = w_i} otherwise, with the factor
+\eqn{s_{(hj)} = (n_h - 1) / n_h}{s_(hj) = (n_h - 1) / n_h} (Wolter
+2007, ch. 4). A first-stage unit label is read within its stratum.
+}
+
+\section{Variance and intervals}{
+
+With \eqn{R} replicates,
 \deqn{\widehat V(\hat\theta) = c \sum_{r = 1}^{R} s_r (\hat\theta_r -
-  \hat\theta)^2,}{V = c sum_r s_r (theta_r - theta)^2,}
-centred on the estimate (\code{ctr = "est"}) or on the mean of the
-\eqn{\hat\theta_r}{theta_r} (\code{ctr = "mean"}), and by \code{type}:
+  \bar\theta)^2,}{V = c sum_r s_r (theta_r - thetabar)^2,}
+\eqn{\bar\theta = \hat\theta}{thetabar = theta} (\code{ctr = "est"}) or the
+mean of the \eqn{\hat\theta_r}{theta_r} (\code{ctr = "mean"}), and by
+\code{type}:
 \tabular{lll}{
 \code{type} \tab \eqn{c} \tab \eqn{s_r} \cr
 \code{"boot"} \tab \eqn{C / R} \tab 1 \cr
@@ -142,76 +198,112 @@ Wu and Yue 1992) and the number the survey's guide gives for a mean
 bootstrap (Yeo, Mantel and Liu 1999), whose replicates vary \eqn{C}
 times less. \eqn{k} is \code{fay}, Fay's coefficient (Judkins 1990); a mean
 bootstrap of \eqn{C} samples has the factor of Fay's method at
-\eqn{k = 1 - 1 / \sqrt{C}}{k = 1 - 1 / sqrt(C)}. For the stratified
-jackknife \code{rscales} holds \eqn{(n_h - 1) / n_h} of the stratum \eqn{h}
-of the unit a replicate drops (Wolter 2007, ch. 4).
-
-Without \code{rep}, \code{strata} and \code{psu} (either, or both) give the stratified
-delete-one jackknife: replicate \eqn{(h, j)} sets the weights of
-first-stage unit \eqn{j} of stratum \eqn{h} to 0 and multiplies those of
-the stratum's other units by \eqn{n_h / (n_h - 1)}, and
+\eqn{k = 1 - 1 / \sqrt{C}}{k = 1 - 1 / sqrt(C)}. A mean bootstrap read
+as an ordinary one (\code{mean} left at 1) gives a standard error too small
+by \eqn{\sqrt{C}}{sqrt(C)}: \code{des} reports the factors used, and \code{note}
+says so whenever \code{type = "boot"} ran with \code{mean = 1}. For the jackknife
+built here from strata and units,
 \deqn{\widehat V = \sum_h \frac{n_h - 1}{n_h} \sum_{j = 1}^{n_h}
-  (\hat\theta_{(hj)} - \hat\theta)^2;}{V = sum_h (n_h - 1) / n_h sum_j
-  (theta_(hj) - theta)^2;}
-for a total it is the linearisation variance of \code{\link[=svymx]{svymx()}} exactly. A
-first-stage unit label is read within its stratum.
+  (\hat\theta_{(hj)} - \hat\theta)^2,}{V = sum_h (n_h - 1) / n_h sum_j
+  (theta_(hj) - theta)^2,}
+which for a total is the linearisation variance of \code{\link[=svymx]{svymx()}} exactly.
+
+A replicate in which a domain has no weight (or a ratio no denominator)
+has no \eqn{\hat\theta_r}{theta_r}: it is left out of the sum, and
+\eqn{R} in \eqn{c} is then the number \eqn{R'} of replicates used for
+that domain (\code{nrep}).
+
+The interval is \eqn{\hat\theta \pm t_{1 - \alpha / 2, d}
+\sqrt{\widehat V}}{theta +/- t(1 - alpha/2, d) sqrt(V)}, \eqn{1 -
+\alpha}{1 - alpha} the \code{level} and \eqn{t_{p, d}}{t(p, d)} Student's
+quantile on \eqn{d} = \code{df} degrees of freedom: by default \eqn{R' -
+1}, or first-stage units less strata for the jackknife built here. A
+set of jackknife or balanced replicates carries fewer degrees of
+freedom than \eqn{R - 1} when strata are collapsed into it: give \code{df}
+from the survey's guide. For a proportion \code{ci = "logit"} gives
+\deqn{\operatorname{expit}\!\Big(\operatorname{logit} \hat p \pm t_{1 -
+  \alpha / 2, d} \frac{\sqrt{\widehat V}}{\hat p (1 - \hat
+  p)}\Big),}{expit(logit(p) +/- t(1 - alpha/2, d) sqrt(V) / (p (1 -
+  p))),}
+the \code{"logit"} interval of \code{\link[=svypci]{svypci()}}, which stays inside 0 to 1 (\code{NA}
+at an estimate of 0 or 1 with a positive standard error). \code{cv} is
+\eqn{100 \sqrt{\widehat V} / |\hat\theta|}{100 sqrt(V) / |theta|}
+(\code{NA} at an estimate of 0).
+}
+
+\section{Comparisons of domains}{
+
+For a domain \eqn{g} and the reference \eqn{a}, \eqn{\hat\delta =
+\hat\theta_g - \hat\theta_a}{delta = theta_g - theta_a} and
+\eqn{\hat\rho = \hat\theta_g / \hat\theta_a}{rho = theta_g / theta_a}
+have the variance above with \eqn{\hat\theta_{gr} -
+\hat\theta_{ar}}{theta_gr - theta_ar} and \eqn{\hat\theta_{gr} /
+\hat\theta_{ar}}{theta_gr / theta_ar} as their replicate values (over
+the replicates in which both exist), so the covariance of the two
+domains counts. \code{stat} is \eqn{\hat\delta / \mathrm{se}(\hat\delta)}{
+delta / se(delta)} and \code{p} its two-sided probability under Student's
+\eqn{t} on \eqn{d}, for the null hypothesis \eqn{\theta_g =
+\theta_a}{theta_g = theta_a}: an approximation.
+The interval of the ratio is made on the log scale,
+\eqn{\exp(\log \hat\rho \pm t_{1 - \alpha / 2, d}\,
+\mathrm{se}(\hat\rho) / \hat\rho)}{exp(log(rho) +/- t(1 - alpha/2, d)
+se(rho) / rho)} (\code{NA} unless \eqn{\hat\rho > 0}{rho > 0}).
+}
+
+\section{Release grade}{
+
+\code{qual} is the grade of \code{\link[=svyqual]{svyqual()}} at the thresholds \code{cvlo}, \code{cvhi},
+\code{nmin} and \code{dmin}, from \code{cv} and the unweighted counts \code{n} and \code{d}:
+for a proportion the respondents with the characteristic and those in
+the domain; for a ratio those with a numerator and with a denominator
+other than 0; for a mean, a total or a quantile the respondents of the
+domain (\code{d} is \code{NA} and \code{dmin} is not applied). \code{"unacceptable"}:
+\eqn{n <} \code{nmin}, \eqn{d <} \code{dmin}, or \code{cv} above \code{cvhi};
+\code{"marginal"}: \code{cv} above \code{cvlo}; \code{"acceptable"} otherwise. Agencies'
+release rules are set on these counts (a denominator under 30, say:
+\code{dmin = 30}).
+}
+
+\section{Algorithm and memory}{
+
+Closed form. The replicate estimates of every domain come from two
+matrix products of \code{rep} with the \eqn{n \times G}{n by G} matrices of
+\eqn{y_i 1(i \in D_g)}{y_i 1(i in D_g)} and \eqn{x_i 1(i \in D_g)}{x_i
+1(i in D_g)} (\eqn{G} domains): \eqn{O(n R G)} operations, without a
+copy of \code{rep} per domain or per replicate. \code{rep} is held once as a
+matrix of doubles, 8 bytes per respondent and replicate (290 MB for
+36,180 respondents and 1,000 replicates); a data frame, or a table
+matched by \code{id}, is copied into that matrix once. \code{"quantile"} sorts
+each domain once per replicate, \eqn{O(R\, n \log n)}{O(R n log n)}.
+The jackknife built here holds one column per first-stage unit.
 
 The replicate weights may sit in their own table: with \code{id}, the
 identifier of each respondent, \code{rep} is a data frame holding a column
 of identifiers (\code{key}; its first column by default) and is put in the
-order of \code{id}; its other rows are not used. Memory: \code{rep} is held once
-as a matrix of doubles (8 bytes per respondent and replicate: 290 MB
-for 36,180 respondents and 1,000 replicates; a data frame, or a table
-matched by \code{id}, is copied into that matrix once) and the replicate
-estimates of every domain come from two matrix products with it,
-without a copy per domain or per replicate; only \code{"quantile"} works
-replicate by replicate.
+order of \code{id}; its other rows are not used.
+}
 
-A replicate in which a domain has no weight (or a ratio no denominator)
-has no \eqn{\hat\theta_r}{theta_r}: it is left out of the sum and of
-\eqn{R} for that domain, and \code{nrep} reports the replicates used.
-Replicate weights may be negative (some bootstraps make them); \code{w} need
-not be their mean.
+\section{Assumptions}{
 
-The interval is \eqn{\hat\theta \pm t_{1 - \alpha / 2, d} \sqrt{\widehat
-V}}{theta +/- t(1 - alpha/2, d) sqrt(V)} with \eqn{d} = \code{df}: by
-default the replicates used less 1, or first-stage units less strata
-for the jackknife built here. A set of jackknife or balanced replicates
-carries fewer degrees of freedom than \eqn{R - 1} when strata are
-collapsed into it: give \code{df} from the survey's guide. For a proportion
-\code{ci = "logit"} gives the interval of \code{\link[=svypci]{svypci()}} on the logit scale,
-\eqn{\mathrm{logit}^{-1}(\mathrm{logit}\,\hat p \pm t \sqrt{\widehat V}
-/ (\hat p (1 - \hat p)))}{expit(logit(p) +/- t sqrt(V) / (p (1 - p)))},
-which stays inside 0 to 1. \code{cv} is \eqn{100 \sqrt{\widehat V} /
-|\hat\theta|}{100 sqrt(V) / |theta|} and \code{qual} the grade of
-\code{\link[=svyqual]{svyqual()}} at the thresholds \code{cvlo}, \code{cvhi}, \code{nmin} and \code{dmin}, from
-\code{cv} and the unweighted counts \code{n} and \code{d} of the table: for a
-proportion the respondents with the characteristic and those in the
-domain; for a ratio those with a numerator and with a denominator
-other than 0; for a mean, a total or a quantile the respondents of the
-domain (\code{d} is \code{NA}). Agencies' release rules are set on these counts
-(a denominator under 30, say: \code{dmin = 30}). A difference between
-domains takes the variance of \eqn{\hat\theta_{gr} -
-\hat\theta_{ar}}{theta_gr - theta_ar} over the replicates directly, so
-the covariance of the two domains counts; so does their ratio
-\eqn{\hat\theta_g / \hat\theta_a}{theta_g / theta_a}, whose interval
-is made on the log scale, \eqn{\exp(\log \hat\rho \pm t\,
-\mathrm{se}(\hat\rho) / \hat\rho)}{exp(log(rho) +/- t se(rho) / rho)}.
-A mean, a proportion or a ratio is computed whole in each replicate,
-its denominator included: an adjustment for item non-response made
-within each replicate weight is carried into the variance.
+The variance is that of the design only if \code{rep} was made for it and
+\code{type}, \code{mean}, \code{fay} and the scales are those of the file's guide:
+nothing in the data can check them. Replication variances are
+consistent for smooth functions of totals (means, ratios). A quantile
+is not smooth: the delete-one jackknife (\code{"jk1"}, \code{"jkn"}) is not
+consistent for it; it is computed as asked, and should not be
+relied on. The \eqn{t} interval treats \eqn{\hat\theta}{theta} as
+normal and \eqn{d\, \widehat V / V}{d V-hat / V} as chi-square on
+\eqn{d}, an approximation. The estimates describe the population the
+weights represent, not any respondent.
+}
 
-A mean bootstrap read as an ordinary one (\code{mean} left at 1) gives a
-standard error too small by \eqn{\sqrt{C}}{sqrt(C)}: \code{des} reports the
-factors used, and \code{note} says so whenever \code{type = "boot"} ran with
-\code{mean = 1}. The number of samples per replicate is in the survey's
-user guide.
+\section{Edge cases}{
 
-The centred sum divided by \eqn{R - 1} (the 'survey' package's
-\code{"bootstrap"}) is \code{type = "other"}, \code{scale = 1 / (R - 1)},
-\code{ctr = "mean"}.
-
-Missing values: \code{w}, \code{rep}, \code{strata} and \code{psu} must be complete. With
+Replicate weights may be negative (some bootstraps make them), except
+with \code{"quantile"}; \code{w} need not be their mean; rows of weight 0 count
+in \code{n} and \code{d} and change nothing else. Domains are sorted by their
+labels as text, byte by byte; a factor is read by its labels. Missing
+values: \code{w}, \code{rep}, \code{strata} and \code{psu} must be complete; with
 \code{narm = TRUE} the rows with a missing \code{y}, \code{den} or \code{by} are dropped
 (in every replicate, as a domain is) and counted in \code{nna}; otherwise
 they are refused. Codes that stand for no answer (-8, 98, 99, say) are
@@ -232,6 +324,15 @@ row in \code{rep}, identifiers of \code{rep} missing or repeated, \code{key} not
 column of \code{rep} or given without \code{id}; the thresholds as \code{\link[=svyqual]{svyqual()}}
 refuses them.
 }
+
+\section{Relation to other software}{
+
+The 'survey' package's \code{svrepdesign(repweights =, weights =, combined.weights = TRUE)} gives the same standard errors with: \code{mse = TRUE} for \code{ctr = "est"} and \code{mse = FALSE} for \code{ctr = "mean"}; \code{type = "BRR"} for \code{"brr"}; \code{"Fay"} with \code{rho} = \code{fay}; \code{"JK1"} with \code{scale = (R - 1) / R}; \code{"JKn"} with \code{scale = 1} and \code{rscales}; \code{type = "bootstrap"} with \code{scale = C / R} for \code{"boot"} (its own default for a
+bootstrap is the centred sum over \eqn{R - 1}: here \code{type = "other"},
+\code{scale = 1 / (R - 1)}, \code{ctr = "mean"}); its \code{as.svrepdesign(type = "JKn")} is the jackknife built here. \code{"quantile"} is its
+\code{svyquantile(interval.type = "quantile")} with the default \code{qrule}.
+}
+
 \examples{
 set.seed(1)
 n <- 200
