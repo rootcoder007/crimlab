@@ -44,7 +44,18 @@ bool cramerv(Ctx &c, Val &out) {
       ok = ok && (e.t == Val::NUM || e.t == Val::NUL || snum(e, z));
     }
   }
+  int dim[2] = {-1, -1};
+  ok = ok && t.a[0].t == Val::ARR && shape(t, 2, dim, 0);
   if (!ok) return ckstop(c, "`tbl` must be a two-way table of counts (a numeric matrix or a 2-d table)");
+  {
+    // checked here, as R does: ctabx() would name the table `row`
+    std::vector<double> v(sat<std::size_t>(dim[0]) * sat<std::size_t>(dim[1]), 0.0);
+    bool bad = false;
+    fill(t, 2, dim, 0, 0, 1, v, bad, true);
+    for (double e : v) {
+      if (!(e >= 0) || !std::isfinite(e)) return ckstop(c, "`tbl` must hold counts: finite numbers from 0");
+    }
+  }
   Val in = vobj();
   put(in, "row", t);
   if (c.has("level")) put(in, "level", c["level"]);
@@ -377,7 +388,7 @@ bool mkrule(Ctx &c, int k, Val &out) {
   if (k <= RMAD) CK(rlstr(c, "col", col));
   static const char *const sv[] = {"warning", "fatal"};
   int si = 0;
-  CK(pickd(c, "sev", sv, 2, 0, si));
+  CK(ckarg(c, "sev", {"warning", "fatal"}, si));
   bool napass = true;
   const bool hasna = k == RIN || k == RBTW || k == RRX || k == RMAD;
   if (hasna) CK(flagj(c, "napass", true, napass));
@@ -654,7 +665,7 @@ int rlrun(const Val &r, int k, const std::vector<Dcol> &cs, std::size_t n, std::
     if (have.empty()) return 0;
     std::vector<std::string> key(n);
     for (std::size_t i = 0; i < n; ++i) {
-      for (const Dcol *d : have) key[i] += rlkey(*d, i) + '\x1f';
+      for (const Dcol *d : have) key[i] += ckey::esc(rlkey(*d, i)) + '\r';
     }
     rldup(key, ok);
     return 1;
@@ -759,9 +770,8 @@ inline double adone(const Val &o) {
 inline double adat(const std::vector<double> &v, std::size_t i) { return v.size() == 1 ? v[0] : v[i]; }
 
 bool ebac(Ctx &c, Val &out) {
-  static const char *const un[] = {"kg", "lb"};
   int u = 0;
-  CK(pickd(c, "unit", un, 2, 0, u));
+  CK(ckarg(c, "unit", {"kg", "lb"}, u));
   std::vector<double> d, w, h(1, 0.0), r;
   CK(adnum(c, "drinks", d));
   CK(adnum(c, "weight", w));
@@ -834,10 +844,9 @@ bool ebac(Ctx &c, Val &out) {
 }
 
 bool stddrk(Ctx &c, Val &out) {
-  static const char *const sd[] = {"ca", "us", "uk", "au", "who"};
   static const double gs[] = {13.45, 14, 8, 10, 10};
   int s = 0;
-  CK(pickd(c, "std", sd, 5, 0, s));
+  CK(ckarg(c, "std", {"ca", "us", "uk", "au", "who"}, s));
   std::vector<double> v, a;
   CK(adnum(c, "vol", v));
   CK(adnum(c, "abv", a));
@@ -1096,9 +1105,8 @@ bool lrdg(Ctx &c, Val &out) { return adxflag(c, out, 2, 3, false); }
 // svypci() and svyqual() (R/svyci.R).
 
 bool svypci(Ctx &c, Val &out) {
-  static const char *const ms[] = {"beta", "wilson", "logit", "wald"};
   int m = 0;
-  CK(pickd(c, "method", ms, 4, 0, m));
+  CK(ckarg(c, "method", {"beta", "wilson", "logit", "wald"}, m));
   bool trunc = true;
   CK(flagj(c, "trunc", true, trunc));
   std::vector<double> est, se, n, df;
@@ -1210,6 +1218,113 @@ bool svyqual(Ctx &c, Val &out) {
     else v.a.push_back(vstr(x <= t[0] ? "acceptable" : "marginal"));
   }
   out = unbox(v);
+  return true;
+}
+
+// altz() and benm() (R/fac.R).
+// The numeric series of a score at one length (rec: a length of 1 repeats).
+inline bool facnum(Ctx &c, const char *const *nm, int n, bool rec, std::vector<std::vector<double>> &a) {
+  a.assign(static_cast<std::size_t>(n), {});
+  std::size_t k = 0;
+  for (int i = 0; i < n; ++i) {
+    CK(adnum(c, nm[i], a[i]));
+    k = std::max(k, a[i].size());
+  }
+  for (auto &v : a) {
+    if (v.size() == k) continue;
+    if (!rec) return ckstop(c, "the arguments must have one length");
+    if (v.size() != 1) return ckstop(c, "the arguments must have one length, or length 1");
+    v.assign(k, v[0]);
+  }
+  return true;
+}
+
+bool altz(Ctx &c, Val &out) {
+  static const char *const ms[] = {"public", "private", "nonmfg"};
+  int m = 0;
+  CK(ckarg(c, "model", {"public", "private", "nonmfg"}, m));
+  if (m != 2 && !c.has("sales")) return ckstop(c, "`sales` is needed for model \"%s\"", ms[m]);
+  static const char *const nm[] = {"wc", "re", "ebit", "eq", "ta", "tl", "sales"};
+  std::vector<std::vector<double>> a;
+  CK(facnum(c, nm, m == 2 ? 6 : 7, true, a));
+  static const double w[3][7] = {{1.2, 1.4, 3.3, 0.6, 1.0, 1.81, 2.99},
+                                 {0.717, 0.847, 3.107, 0.420, 0.998, 1.23, 2.90},
+                                 {6.56, 3.26, 6.72, 1.05, 0, 1.10, 2.60}};
+  const std::size_t k = a[0].size();
+  std::vector<double> z(k, NA);
+  Val zone = varr();
+  for (std::size_t i = 0; i < k; ++i) {
+    const double ta = a[4][i] <= 0 ? NA : a[4][i], tl = a[5][i] <= 0 ? NA : a[5][i];
+    double v = w[m][0] * a[0][i] / ta + w[m][1] * a[1][i] / ta + w[m][2] * a[2][i] / ta + w[m][3] * a[3][i] / tl;
+    if (m != 2) v = v + w[m][4] * a[6][i] / ta;
+    if (std::isnan(v)) {
+      zone.a.push_back(Val());
+      continue;
+    }
+    z[i] = v;
+    zone.a.push_back(vstr(v > w[m][6] ? "safe" : (v >= w[m][5] ? "grey" : "distress")));
+  }
+  Frame f;
+  f.num("z", z);
+  f.add("zone", zone);
+  out = f.o;
+  return true;
+}
+
+// The ratio of each year to the year before (inv: of the year before to
+// it); NA where it does not exist.
+inline std::vector<double> facyoy(const std::vector<double> &v, bool inv) {
+  std::vector<double> r(v.size() - 1, NA);
+  for (std::size_t t = 1; t < v.size(); ++t) {
+    if (!std::isfinite(v[t]) || !std::isfinite(v[t - 1])) continue;
+    const double q = inv ? v[t - 1] / v[t] : v[t] / v[t - 1];
+    if (std::isfinite(q)) r[t - 1] = q;
+  }
+  return r;
+}
+
+bool benm(Ctx &c, Val &out) {
+  static const char *const nm[] = {"rec", "sales", "cogs", "ca", "ppe", "ta", "dep", "sga", "debt", "ni", "cfo"};
+  std::vector<std::vector<double>> a;
+  CK(facnum(c, nm, 11, false, a));
+  const std::size_t n = a[0].size();
+  if (n < 2) return ckstop(c, "two years at least are needed");
+  const double cut = c.has("cut") ? adone(c["cut"]) : -1.78;
+  if (std::isnan(cut)) return ckstop(c, "`cut` must be one number");
+  std::vector<std::vector<double>> s(7, std::vector<double>(n, NA));
+  std::vector<double> tata(n - 1, NA);
+  for (std::size_t t = 0; t < n; ++t) {
+    const double sl = a[1][t];
+    s[0][t] = a[0][t] / sl;
+    s[1][t] = (sl - a[2][t]) / sl;
+    s[2][t] = 1 - (a[3][t] + a[4][t]) / a[5][t];
+    s[3][t] = sl;
+    s[4][t] = a[6][t] / (a[6][t] + a[4][t]);
+    s[5][t] = a[7][t] / sl;
+    s[6][t] = a[8][t] / a[5][t];
+    const double q = (a[9][t] - a[10][t]) / a[5][t];
+    if (t > 0 && std::isfinite(q)) tata[t - 1] = q;
+  }
+  // dsri gmi aqi sgi depi sgai tata lvgi
+  const std::vector<double> ix[8] = {facyoy(s[0], false), facyoy(s[1], true),  facyoy(s[2], false), facyoy(s[3], false),
+                                     facyoy(s[4], true),  facyoy(s[5], false), tata,                facyoy(s[6], false)};
+  static const double w[8] = {0.920, 0.528, 0.404, 0.892, 0.115, -0.172, 4.679, -0.327};
+  static const char *const in[8] = {"dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi"};
+  std::vector<double> ms(n - 1, NA);
+  std::vector<int> fl(n - 1, -1);
+  for (std::size_t t = 0; t + 1 < n; ++t) {
+    double v = 0;
+    for (int j = 0; j < 8; ++j) v = v + w[j] * ix[j][t];
+    v = -4.84 + v;
+    if (std::isnan(v)) continue;
+    ms[t] = v;
+    fl[t] = v > cut;
+  }
+  Frame f;
+  f.num("m", ms);
+  f.lgl("flag", fl.data(), fl.size());
+  for (int j = 0; j < 8; ++j) f.num(in[j], ix[j]);
+  out = f.o;
   return true;
 }
 

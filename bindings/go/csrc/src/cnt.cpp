@@ -17,8 +17,41 @@
 #include "kutil.h"
 #include "pev.h"
 
+// The digamma and trigamma of kutil.h.
+namespace kutil {
+
+// digamma and trigamma for x > 0: the recurrence up to x >= 10, then the
+// asymptotic series to the x^-12 term (error below 1e-14 there).
+double digam(double x) {
+  if (!(x > 0)) return nan();
+  double s = 0.0;
+  while (x < 10.0) {
+    s -= 1.0 / x;
+    x += 1.0;
+  }
+  const double r = 1.0 / (x * x);
+  return s + std::log(x) - 0.5 / x -
+         r * (1.0 / 12 - r * (1.0 / 120 - r * (1.0 / 252 - r * (1.0 / 240 - r * (1.0 / 132)))));
+}
+
+double trigam(double x) {
+  if (!(x > 0)) return nan();
+  double s = 0.0;
+  while (x < 10.0) {
+    s += 1.0 / (x * x);
+    x += 1.0;
+  }
+  const double r = 1.0 / (x * x);
+  return s + 1.0 / x + r / 2 +
+         r / x * (1.0 / 6 - r * (1.0 / 30 - r * (1.0 / 42 - r * (1.0 / 30 - r * (5.0 / 66)))));
+}
+
+}  // namespace kutil
+
 namespace {
 
+using kutil::digam;
+using kutil::trigam;
 using std::size_t;
 
 constexpr double qnan = std::numeric_limits<double>::quiet_NaN();
@@ -31,32 +64,6 @@ size_t sz(int a, int b) { return static_cast<size_t>(a) * static_cast<size_t>(b)
 
 size_t at(int i, int j, int n) {
   return static_cast<size_t>(i) + sz(j, n);
-}
-
-// digamma and trigamma for x > 0: the recurrence up to x >= 10, then the
-// asymptotic series to the x^-12 term (error below 1e-14 there).
-double digam(double x) {
-  if (!(x > 0)) return qnan;
-  double s = 0.0;
-  while (x < 10.0) {
-    s -= 1.0 / x;
-    x += 1.0;
-  }
-  const double r = 1.0 / (x * x);
-  return s + std::log(x) - 0.5 / x -
-         r * (1.0 / 12 - r * (1.0 / 120 - r * (1.0 / 252 - r * (1.0 / 240 - r * (1.0 / 132)))));
-}
-
-double trigam(double x) {
-  if (!(x > 0)) return qnan;
-  double s = 0.0;
-  while (x < 10.0) {
-    s += 1.0 / (x * x);
-    x += 1.0;
-  }
-  const double r = 1.0 / (x * x);
-  return s + 1.0 / x + r / 2 +
-         r / x * (1.0 / 6 - r * (1.0 / 30 - r * (1.0 / 42 - r * (1.0 / 30 - r * (5.0 / 66)))));
 }
 
 // The family: Poisson when th is 0, otherwise negative binomial with size

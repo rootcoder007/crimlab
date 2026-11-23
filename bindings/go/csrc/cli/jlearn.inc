@@ -272,10 +272,21 @@ bool lbin(Ctx &c, const char *nm, int n, Dv &v) {
 bool dmlx(Ctx &c, Val &out) {
   int md = 0;
   CK(pickd(c, "model", dmdl, 9, 0, md));
+  // with the nuisances given, x may be absent and fold absent is one fold
+  const bool nox = !c.has("x") && c.has("pred"), onef = !c.has("fold") && c.has("pred");
+  int am = 0;
+  CK(lflag(c, "arm", false, am));
+  if (am && md != 2 && md != 4 && md != 5) return c.fail("`arm` is for models \"irm\", \"aipw\" and \"tmle\".");
   int n = 0, p = 0;
   std::vector<double> xv;
-  CK(lmat(c, c["x"], "x", n, p, xv));
-  if (n < 4 || p < 1) return c.fail("`x` must have at least four rows and one column.");
+  if (nox) {
+    if (!c.has("y")) return c.fail("`y` must be a vector, got NULL.");
+    n = sat<int>(vlen(c["y"]));
+    if (n < 4) return c.fail("`y` must have at least four values.");
+  } else {
+    CK(lmat(c, c["x"], "x", n, p, xv));
+    if (n < 4 || p < 1) return c.fail("`x` must have at least four rows and one column.");
+  }
   const std::size_t sn = sat<std::size_t>(n);
   Dv sv, yv, dv, zv;
   if (md == 8) CK(lbin(c, "s", n, sv));
@@ -308,9 +319,15 @@ bool dmlx(Ctx &c, Val &out) {
   int fdim[2] = {-1, -1};
   const bool fm = fo.t == Val::ARR && !fo.a.empty() && fo.a[0].t == Val::ARR && shape(fo, 2, fdim, 0);
   const int nrep = fm ? fdim[1] : 1;
-  if (nrep < 1 || (fm ? fdim[0] : sat<int>(vlen(fo))) != n) return c.fail("`fold` must have one row per row of `x`.");
+  // clab::xlen() in R refuses NULL first
+  if (!onef && !c.has("fold")) return c.fail("`fold` must be a vector, got NULL.");
+  if (!onef && (nrep < 1 || (fm ? fdim[0] : sat<int>(vlen(fo))) != n)) {
+    return c.fail("`fold` must have one row per row of `x`.");
+  }
   std::vector<Val> fcols;
-  if (fm) {
+  if (onef) {
+    // one fold: no columns to read
+  } else if (fm) {
     for (int r = 0; r < nrep; ++r) {
       Val v = varr();
       for (const Val &row : fo.a) v.a.push_back(row.a[sat<std::size_t>(r)]);
@@ -322,9 +339,9 @@ bool dmlx(Ctx &c, Val &out) {
   for (const Val &v : fcols) {
     if (!isnum(v)) return c.fail("`fold` must be finite numbers with no missing values.");
   }
-  int nf = 0;
+  int nf = onef ? 1 : 0;
   std::vector<int> fv(sn * sat<std::size_t>(nrep));
-  for (int r = 0; r < nrep; ++r) {
+  for (int r = 0; !onef && r < nrep; ++r) {
     std::vector<int> f;
     int k = 0;
     CK(lfolds(c, fcols[sat<std::size_t>(r)], "fold", n, f, k));
@@ -408,6 +425,7 @@ bool dmlx(Ctx &c, Val &out) {
     tr = t[0];
     if (tr >= 0.5) return c.fail("`trim` must be below 0.5.");
   }
+  if (am && nrk > 1) return c.fail("`arm` needs one column of `fold`.");
   const int k = clab_dmlxk(md, sc);
   const std::size_t sk = sat<std::size_t>(k), sr2 = sat<std::size_t>(nrk);
   std::vector<double> pr(sn * sk * sr2);
@@ -442,10 +460,11 @@ bool dmlx(Ctx &c, Val &out) {
     fit = 0;
   }
   std::int64_t niw = 0;
-  const std::size_t nw = sat<std::size_t>(clab_dmlxsz(md, n, p, nf, nrk, &ly, &ld, &niw));
+  // no columns (x absent): the scratch of one, never used by a learner
+  const std::size_t nw = sat<std::size_t>(clab_dmlxsz(md, n, p > 0 ? p : 1, nf, nrk, &ly, &ld, &niw));
   std::vector<double> w(nw + 1), est(2 + 2 * sr2), ps(2 * sn * sr2);
   std::vector<int> iw(sat<std::size_t>(niw) + 1);
-  const int rc = clab_dmlx(md, sc, xv.data(), n, p, yv.p(), dv.p(), zv.n() ? zv.p() : nullptr, sv.n() ? sv.p() : nullptr,
+  const int rc = clab_dmlx(md, sc, nox ? nullptr : xv.data(), n, p, yv.p(), dv.p(), zv.n() ? zv.p() : nullptr, sv.n() ? sv.p() : nullptr,
                            fv.data(), nf, nrk, cw.empty() ? nullptr : cw.data(), nc, nc2, &ly, &ld, tr, fit, pr.data(),
                            est.data(), ps.data(), w.data(), iw.data());
   if (rc == CLAB_EDOM) return c.fail("no estimate: a learner failed, a training set was empty, or the score has no root.");
@@ -461,6 +480,19 @@ bool dmlx(Ctx &c, Val &out) {
   put(out, "psia", vmat(ps.data(), n, nrk));
   put(out, "psib", vmat(ps.data() + sn * sr2, n, nrk));
   put(out, "pred", varr3(pr.data(), d3));
+  if (am) {
+    double a[4];
+    std::vector<double> aw(2 * sat<std::size_t>(nf));
+    const int ra = clab_dmlarm(md, sc, yv.p(), dv.p(), pr.data(), n, fv.data(), nf, tr, a, aw.data());
+    if (ra == CLAB_EDOM) return c.fail("no arm mean: a mean is not finite.");
+    CK(kchk(c, ra));
+    const double ae[2] = {a[0], a[2]}, as[2] = {a[1], a[3]};
+    Frame at;
+    at.str("term", {"mu1", "mu0"});
+    at.num("est", ae, 2);
+    at.num("se", as, 2);
+    put(out, "arm", at.o);
+  }
   return true;
 }
 

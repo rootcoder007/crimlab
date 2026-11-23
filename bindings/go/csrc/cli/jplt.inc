@@ -126,7 +126,9 @@ inline bool pcc(Ctx &c, const Val &x, Val &r) {
     ok = ok && std::isfinite(e) && e >= 0;
     s += e;
   }
-  if (!ok || !(s > 0)) return c.fail("`x` must be finite values from 0 with a positive total.");
+  if (!ok || !(s > 0 && std::isfinite(s))) {
+    return c.fail("`x` must be finite values from 0 with a positive, finite total.");
+  }
   Val a = vobj();
   put(a, "x", x);
   put(a, "nsim", vnum(0));

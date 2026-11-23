@@ -156,6 +156,15 @@ inline double rchoose(double n, double k) {
   return std::nearbyint(std::exp(std::lgamma(n + 1) - std::lgamma(k + 1) - std::lgamma(n - k + 1)));
 }
 
+// .xpopen(): one number strictly between 0 and 1, def when left out.
+inline bool xopen(Ctx &c, const char *nm, double def, double &v) {
+  Nv q;
+  CK(cknumd(c, nm, def, q));
+  v = q[0];
+  if (v <= 0 || v >= 1) return ckstop(c, "`%s` must be one number strictly between 0 and 1", nm);
+  return true;
+}
+
 // blkprm() (src/bpm.cpp): R/blkprm.R in C++. Blocks are coded in order
 // of first appearance.
 bool blkprm(Ctx &c, Val &out) {
@@ -166,7 +175,7 @@ bool blkprm(Ctx &c, Val &out) {
   CK(acol(c, d, "d", {1}, false, dc));
   CK(acol(c, d, "block", {1}, false, bc));
   int st = 0, al = 0;
-  CK(marg(c, "stat", {"diff", "strat"}, st));
+  CK(marg(c, "stat", {"diff", "strat", "rank"}, st));
   CK(marg(c, "alt", {"two.sided", "greater", "less"}, al));
   std::vector<double> yv, tv;
   CK(amat(c, d, yc, yv));
@@ -186,10 +195,11 @@ bool blkprm(Ctx &c, Val &out) {
     m[zz(b.c[i])] += 1;
     t1[zz(b.c[i])] += tv[i];
   }
-  if (st == 1) {
+  static const char *const sn[] = {"diff", "strat", "rank"}, *const an[] = {"two.sided", "greater", "less"};
+  if (st >= 1) {
     for (int k = 0; k < b.n; ++k) {
       if (t1[zz(k)] == 0 || t1[zz(k)] == m[zz(k)]) {
-        return ckstop(c, "with `stat = \"strat\"` every block needs treated and control units");
+        return ckstop(c, "with `stat = \"%s\"` every block needs treated and control units", sn[st]);
       }
     }
   }
@@ -209,14 +219,23 @@ bool blkprm(Ctx &c, Val &out) {
     np = q[0];
     CK(xseed(c, sd));
   }
+  bool wc = false;
+  CK(flagd(c, "ci", false, wc));
+  double lv = 0.95;
+  if (wc) {
+    CK(xopen(c, "level", 0.95, lv));
+    if (static_cast<double>(n) * np > 1e7) {
+      return ckstop(c, "with `ci = TRUE` the units times the arrangements must be at most 10000000");
+    }
+  }
   std::vector<int> di(n);
   for (std::size_t i = 0; i < n; ++i) di[i] = sat<int>(tv[i]);
   const int nd = sat<int>(np);
-  std::vector<double> s4(4), dist(zz(nd));
-  const int rc = clab_blkprm(yv.data(), di.data(), b.c.data(), sat<int>(n), b.n, st, al, nd, ex ? 1 : 0, sd,
-                             nd, s4.data(), dist.data());
+  std::vector<double> s4(4), dist(zz(nd)), ci(4);
+  std::vector<int> zv(wc ? n * zz(nd) : 0);
+  const int rc = clab_blkprmz(yv.data(), di.data(), b.c.data(), sat<int>(n), b.n, st, al, nd, ex ? 1 : 0, sd,
+                              nd, lv, s4.data(), dist.data(), wc ? ci.data() : nullptr, wc ? zv.data() : nullptr);
   if (rc != CLAB_OK) return kerr(c, "blkprm", rc);
-  static const char *const sn[] = {"diff", "strat"}, *const an[] = {"two.sided", "greater", "less"};
   out = vobj();
   put(out, "est", vnum(s4[0]));
   put(out, "p", vnum(s4[1]));
@@ -228,6 +247,23 @@ bool blkprm(Ctx &c, Val &out) {
   put(out, "exact", vbool(ex));
   put(out, "dist", vnums(dist));
   put(out, "seed", vnum(ex ? NA : static_cast<double>(sd)));
+  if (wc) {
+    Val cv = vobj(), pv = vobj(), zm = varr();
+    put(cv, "lo", vnum(ci[0]));
+    put(cv, "hi", vnum(ci[1]));
+    put(pv, "greater", vnum(ci[2]));
+    put(pv, "less", vnum(ci[3]));
+    // z: one row per unit, one column per arrangement, as R's matrix
+    for (std::size_t i = 0; i < n; ++i) {
+      Val row = varr();
+      for (std::size_t q = 0; q < zz(nd); ++q) row.a.push_back(vbool(zv[q * n + i] != 0));
+      zm.a.push_back(row);
+    }
+    put(out, "ci", cv);
+    put(out, "level", vnum(lv));
+    put(out, "pone", pv);
+    put(out, "z", zm);
+  }
   return true;
 }
 
@@ -274,15 +310,6 @@ bool pwranv(Ctx &c, Val &out) {
   static const char *const nm[] = {"df1", "df2", "ncp", "fcrit", "power"};
   for (int j = 0; j < 5; ++j) fr.num(nm[j], o.data() + zz(j + 1) * zz(m), zz(m));
   out = fr.o;
-  return true;
-}
-
-// .xpopen(): one number strictly between 0 and 1, def when left out.
-inline bool xopen(Ctx &c, const char *nm, double def, double &v) {
-  Nv q;
-  CK(cknumd(c, nm, def, q));
-  v = q[0];
-  if (v <= 0 || v >= 1) return ckstop(c, "`%s` must be one number strictly between 0 and 1", nm);
   return true;
 }
 
@@ -829,11 +856,14 @@ bool rcttml(Ctx &c, Val &out) {
   if (qb >= 0.5) return ckstop(c, "`qbound` must be below 0.5");
   double lv = 0;
   CK(xopen(c, "level", 0.95, lv));
+  int sek = 0;
+  CK(marg(c, "se", {"none", "hc2", "if"}, sek));
+  if (sek == 1 && fam == 1) return ckstop(c, "`se = \"hc2\"` is for `fam = \"gaussian\"`");
   std::vector<int> di(n);
   for (std::size_t i = 0; i < n; ++i) di[i] = sat<int>(dv[i]);
   std::vector<double> o(6), aux(3);
-  const int rc = clab_rcttml(pd(xm), sat<int>(n), sat<int>(xc.size()), yv.data(), di.data(), fam,
-                             inter, gx, g0, gb, lo, hi, qb, o.data(), aux.data());
+  const int rc = clab_rcttmls(pd(xm), sat<int>(n), sat<int>(xc.size()), yv.data(), di.data(), fam,
+                              inter, gx, g0, gb, lo, hi, qb, sek, o.data(), aux.data());
   if (rc == CLAB_EDOM) {
     return c.fail("the outcome or treatment model cannot be fitted: the covariates are collinear, or separate the "
                   "outcome or the arms.");

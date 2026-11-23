@@ -452,8 +452,8 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
     }
   }
   // the share of transitions that stay in their state, and the Theil
-  // index of the moves between states: sum p log(p q) over the q off-
-  // diagonal cells with any (p their shares)
+  // index of the moves between states: sum p log(p q) over the off-
+  // diagonal cells, q = k (k - 1) of them, 0 log 0 = 0 (Theil 1967)
   kutil::ksum all, dg, off;
   for (int a = 0; a < k; ++a) {
     for (int b = 0; b < k; ++b) {
@@ -469,10 +469,10 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
   st[1] = all.val() > 0 ? dg.val() / all.val() : kutil::nan();
   st[2] = kutil::nan();
   if (off.val() > 0) {
-    int q = 0;
-    for (int a = 0; a < k; ++a) {
-      for (int b = 0; b < k; ++b) q += a != b && cnt[a + static_cast<long long>(k) * b] > 0;
-    }
+    // every pair of states counts, also those with no move: moves on few
+    // pairs are concentrated, which counting only the pairs with a move
+    // could not show (all moves on one pair gave 0)
+    const double q = static_cast<double>(k) * (k - 1);
     kutil::ksum th;
     for (int a = 0; a < k; ++a) {
       for (int b = 0; b < k; ++b) {

@@ -612,11 +612,42 @@ bool tabrpt(Ctx &c, Val &out) {
   const bool hb = c.has("by"), hp = c.has("pop");
   if (hb) CK(names("by", true, by));
   if (hp) CK(names("pop", false, po));
+  // the columns checked under the names of tabrpt()'s arguments, as R does:
+  // the steps would name their own (`x`, `n`)
+  auto nums = [&](const char *w, const std::string &col, const char *rng, double lo, bool open) -> bool {
+    for (const Val &e : ax::fc(d, col)->a) {
+      if (e.t != Val::NUM || !std::isfinite(e.n) || (open ? e.n <= lo : e.n < lo)) {
+        return ckstop(c, "`%s` must name a column of finite numbers%s with no missing values", w, rng);
+      }
+    }
+    return true;
+  };
+  CK(nums("value", vn[0], " from 0", 0.0, false));
+  CK(nums("prd", pn[0], "", -HUGE_VAL, false));
+  if (hp) CK(nums("pop", po[0], " greater than 0", 0.0, true));
   const Val &xv = *ax::fc(d, vn[0]), &pv = *ax::fc(d, pn[0]);
   const std::size_t n = ax::nr(d);
   std::vector<std::string> g(n);
   for (std::size_t i = 0; i < n; ++i) {
     for (std::size_t j = 0; j < by.size(); ++j) g[i] += (j ? " / " : "") + ax::vlab(ax::fc(d, by[j])->a[i]);
+  }
+  {
+    // two groups with one label are refused, as R does: the steps would
+    // take them for one group
+    std::vector<std::string> kl, ll;
+    for (std::size_t i = 0; hb && i < n; ++i) {
+      std::string k;
+      for (std::size_t j = 0; j < by.size(); ++j) {
+        const Val &e = ax::fc(d, by[j])->a[i];
+        k += (j ? "\r" : "") + ckey::esc(ax::vlab(e), ax::vna(e));
+      }
+      if (std::find(kl.begin(), kl.end(), k) != kl.end()) continue;
+      if (std::find(ll.begin(), ll.end(), g[i]) != ll.end()) {
+        return ckstop(c, "two groups of `by` have the label %s: rename a value", g[i].c_str());
+      }
+      kl.push_back(k);
+      ll.push_back(g[i]);
+    }
   }
   auto arg = [&](Val &a, const char *k) {
     if (c.has(k)) put(a, k, c[k]);

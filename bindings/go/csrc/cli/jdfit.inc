@@ -258,7 +258,12 @@ bool dstfit(Ctx &c, Val &out) {
     for (int i = 0; i < k; ++i) {
       s += std::log(x[sat<std::size_t>(n - 1 - i)] / x[sat<std::size_t>(n - 1 - k)]);
     }
-    const double al = k / static_cast<double>(s), z = clab_qnorm(1 - (1 - lvl) / 2);
+    // the k largest values all equal to the threshold: no estimate, as R
+    const double al = s > 0 ? k / static_cast<double>(s) : NA, z = clab_qnorm(1 - (1 - lvl) / 2);
+    if (!(s > 0)) {
+      c.warn.push_back(std::string(c.fn) + ": the " + std::to_string(k) +
+                       " largest values equal the value below them: no Hill estimate.");
+    }
     hill = vobj();
     put(hill, "k", vnum(k));
     put(hill, "alpha", vnum(al));

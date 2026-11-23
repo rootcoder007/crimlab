@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "ckey.h"
 #include "igh.h"
 
 namespace igh {

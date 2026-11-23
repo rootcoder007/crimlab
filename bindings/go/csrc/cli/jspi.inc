@@ -193,7 +193,7 @@ bool asrule(Ctx &c, Val &out) {
   bool na = x.a.size() != y.a.size() || x.a.empty();
   for (const Val &e : x.a) na = na || ax::vna(e);
   for (const Val &e : y.a) na = na || ax::vna(e);
-  if (na) return ckstop(c, "`x` and `y` must have one length and no NA");
+  if (na) return ckstop(c, "`x` and `y` must be vectors of one length and no NA");
   Nv ms, mc;
   if (c.has("minsup")) {
     CK(cknum(c, c["minsup"], "minsup", ms, true, 0, 1));

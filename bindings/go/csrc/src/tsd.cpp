@@ -935,11 +935,13 @@ bool k_ousim(const Node &a, Node &out, std::string &err) {
   const Ou f = oufit(y);
   // the steps counted in double: days / dt reaches 1e16, past an int
   const double nsd = std::fmax(1.0, std::floor(days / dt));
-  if (nsd * np > 1e8) {
+  if ((nsd + 1) * np > 1e8) {
     err = "`npath` times the steps must be at most 1e8.";
     return false;
   }
-  const int ns = static_cast<int>(nsd);
+  // ns steps: ns + 1 columns, the first the last count, the last at
+  // ns dt (days itself when dt divides it)
+  const int ns = static_cast<int>(nsd) + 1;
   rng g(seed);
   Mat P(np, ns);
   for (int i = 0; i < np; ++i) P(i, 0) = y.back();
@@ -977,11 +979,16 @@ bool k_fpdens(const Node &a, Node &out, std::string &err) {
   for (int i = 0; i < ng; ++i) gr[z(i)] = 0 + i * ((xmax - 0) / (ng - 1));
   gr[z(ng - 1)] = xmax;
   const double dx = gr[1] - gr[0], dts = 0.05;
-  std::vector<double> p(z(ng)), dr(z(ng));
+  std::vector<double> p(z(ng)), vh(z(ng - 1)), fl(z(ng - 1));
   const double last = y.back();
   for (int i = 0; i < ng; ++i) {
     p[z(i)] = std::exp(-((gr[z(i)] - last) * (gr[z(i)] - last)) / (2 * (f.sigma + 1) * (f.sigma + 1)));
-    dr[z(i)] = f.theta * (f.mu - gr[z(i)]);
+  }
+  // the drift between neighbouring points, where the flux is taken
+  double vmax = 0;
+  for (int i = 0; i < ng - 1; ++i) {
+    vh[z(i)] = f.theta * (f.mu - (gr[z(i)] + gr[z(i + 1)]) / 2);
+    vmax = std::max(vmax, std::fabs(vh[z(i)]));
   }
   double s0 = 0;
   for (double e : p) s0 += e;
@@ -990,29 +997,44 @@ bool k_fpdens(const Node &a, Node &out, std::string &err) {
     for (double &e : p) e /= s0;
   }
   const double dc = 0.5 * f.sigma * f.sigma;
+  // each step of 0.05 in m equal sub-steps, m the least that keeps the
+  // diffusion number dc h / dx^2 and the Courant number |v| h / dx at or
+  // below 0.4: the explicit scheme is stable only so (the old single step
+  // ran past it and left every other point at 0)
+  const double lim = std::fmax(dc * dts / (dx * dx), vmax * dts / dx) / 0.4;
+  const double mm = lim > 1 ? std::ceil(lim) : 1;
+  if (mm * ns * ng > 1e10) {
+    err = msg("`ngrid` is too fine for `nstep`: a stable scheme takes %.0f sub-steps of each step.", mm);
+    return false;
+  }
+  const int m = static_cast<int>(mm);
+  const double h = dts / m;
   for (int st = 0; st < ns; ++st) {
-    if (kutil::stop(10.0 * ng)) {
-      err.clear();
-      return false;
+    for (int sub = 0; sub < m; ++sub) {
+      if (kutil::stop(10.0 * ng)) {
+        err.clear();
+        return false;
+      }
+      // the flux between points i and i + 1 (drift by the mean of the two,
+      // diffusion by their difference), none through the edges: the mass
+      // is kept, and the stationary density is the normal one
+      for (int i = 0; i < ng - 1; ++i) {
+        fl[z(i)] = vh[z(i)] * (p[z(i)] + p[z(i + 1)]) / 2 - dc * (p[z(i + 1)] - p[z(i)]) / dx;
+      }
+      for (int i = 0; i < ng; ++i) {
+        const double in = i > 0 ? fl[z(i - 1)] : 0, out = i < ng - 1 ? fl[z(i)] : 0;
+        p[z(i)] = p[z(i)] - h / dx * (out - in);
+      }
+      double s = 0;
+      for (double &e : p) {
+        e = std::max(e, 0.0);
+        s += e;
+      }
+      s *= dx;
+      if (s > 0) {
+        for (double &e : p) e /= s;
+      }
     }
-    std::vector<double> np(z(ng));
-    for (int i = 0; i < ng; ++i) {
-      const double l = p[z((i + 1) % ng)], r = p[z((i + ng - 1) % ng)];
-      const double d2 = (l - 2 * p[z(i)] + r) / (dx * dx), d1 = (l - r) / (2 * dx);
-      np[z(i)] = p[z(i)] + dts * (-dr[z(i)] * d1 + dc * d2);
-    }
-    np[0] = np[1];
-    np[z(ng - 1)] = np[z(ng - 2)];
-    double s = 0;
-    for (double &e : np) {
-      e = std::max(e, 0.0);
-      s += e;
-    }
-    s *= dx;
-    if (s > 0) {
-      for (double &e : np) e /= s;
-    }
-    p = np;
   }
   const int pk = static_cast<int>(std::max_element(p.begin(), p.end()) - p.begin());
   out.add("theta", num(f.theta));

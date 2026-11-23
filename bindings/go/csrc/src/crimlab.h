@@ -1724,13 +1724,32 @@ int64_t clab_dmlxsz(int model, int n, int p, int nf, int nrep,
  * standard error (DoubleML's aggregation), then each repetition's
  * estimates and standard errors; psi (2 n nrep): the score elements psi_a
  * then psi_b of each repetition. work, iwork: clab_dmlxsz(). CLAB_EDOM
- * when a learner fails, a training set is empty or a score has no root. */
+ * when a learner fails, a training set is empty or a score has no root.
+ * With fit 0, x is not read (p may be 0, x NULL) and nf may be 1. */
 int clab_dmlx(int model, int sc, const double *x, int n, int p,
              const double *y, const double *d, const double *z,
              const double *s, const int *fold, int nf, int nrep,
              const int *clu, int nc, int nc2, const clab_lrn *ly,
              const clab_lrn *ld, double trim, int fit, double *pred,
              double *est, double *psi, double *work, int *iwork);
+
+/* The arm means of the interactive models' scores, from one repetition's
+ * nuisances pred (g0, g1, m, as clab_dmlx()): model 2 (sc 0, the average
+ * effect; sc 1, the effect on the treated, the treated share of each fold
+ * as clab_dmlx()), 4 (AIPW) or 5 (TMLE). fold, nf, trim as clab_dmlx().
+ * Out (4): the mean under treatment and its standard error, the mean under
+ * control and its standard error; their difference is clab_dmlx()'s
+ * estimate. Average effect: psi_1 = g1 + d (y - g1) / m and psi_0 = g0 +
+ * (1 - d) (y - g0) / (1 - m); on the treated, with q the share, psi_a =
+ * -d / q, psi_1 = d y / q and psi_0 = d g0 / q + m (1 - d) (y - g0) /
+ * (q (1 - m)); each mean the root of mean(psi_a mu + psi), its variance
+ * that of clab_dmlx() (AIPW: the n - 1 divisor). TMLE: the plug-in means
+ * of the fluctuated predictions, each with the standard deviation of its
+ * arm's influence function over sqrt(n). work: 2 nf doubles. CLAB_EDOM
+ * when a mean is not finite. */
+int clab_dmlarm(int model, int sc, const double *y, const double *d,
+                const double *pred, int n, const int *fold, int nf,
+                double trim, double *out, double *work);
 
 /* K-fold assignment: the n rows shuffled by seed (Fisher-Yates, the
  * xorshift64* stream of the other kernels) and dealt round robin, so that
@@ -3061,6 +3080,11 @@ int clab_agepan(const double *ya, const double *yb, int n, int nperm, double see
  * exceed the cohort. */
 int clab_cumrsk(const double *age, const double *e, const double *pop, const double *atrisk,
                 const double *dth, int n, double *h, double *nr, double *cr, double *v);
+/* The interval of the cumulative risks cr of clab_cumrsk() from the
+ * variances v of log survival it gives, at the normal quantile z: the
+ * interval of log(-log S), S = 1 - cr, which stays inside [0, 1]; NaN
+ * where v is NaN, the point where S is 1 or 0 (lcr.cpp). */
+void clab_cumci(const double *cr, const double *v, int n, double z, double *lo, double *hi);
 
 /* Rates between pipeline stages with a lag (jpipe): num, den, n counts
  * from 0 in time order; win >= 1, lag >= 0. Out, n each: onum, the sum of
@@ -3087,10 +3111,11 @@ int clab_mndla(const double *days, const double *hours, const double *miss, cons
  * person of each. Out (7 (ng + 1), one row of 7 per group, then all):
  * the stays (weighted), those with cls > 0, cls 1 and cls 2; with idc,
  * the people, those with any stay of cls > 0, and those whose days add up
- * to more than thr (and, with elig, have a stay with elig non-zero). o: 2 n
- * ints of scratch. */
+ * to more than thr (and, with elig, have a stay with elig non-zero), the
+ * days of a stay counted only when excl (NULL: none) is zero there and
+ * elig (NULL: all) non-zero. o: 2 n ints of scratch. */
 int clab_mndtab(const int *cls, const int *idc, const int *gc, const double *days, const double *w,
-                const int *elig, int n, int ng, double thr, double *out, int *o);
+                const int *elig, const int *excl, int n, int ng, double thr, double *out, int *o);
 
 /* Stock and flow over n periods (stkflw; Lean: Crimlab.Flow.adp_alos,
  * days_ratio): exactly two of pe (people admitted or released, positive),
@@ -3373,6 +3398,31 @@ int clab_inspg(double a, const double *x0, int steps, double dt, double *traj, d
  * final shares of C, P and O, each nt by ng, column-major). */
 int clab_insphs(const double *T, int nt, const double *g, int ng, int steps, double rate,
                 const double *x0, double *out);
+
+/* The spatial inspection game of Perc, Donnay and Helbing (2013,
+ * doi:10.1371/journal.pone.0076063) over the same grid: on an L by L
+ * square lattice with periodic boundaries (site r + L c, four nearest
+ * neighbours), strategies 0 ordinary (C of clab_insphs), 1 criminal (P),
+ * 2 inspector (O); a site's payoff from the counts of its neighbours
+ * (their eqs 2-4, temptation beta = T, inspection cost alpha = g,
+ * inspection incentive gamma = gam): ordinary -beta Nc, inspector gamma
+ * Nc - 4 alpha (the cost paid at each of the four encounters, as their
+ * text defines it; their eq 3 prints gamma Nc - alpha, which does not
+ * reproduce their Fig. 3; once 1 charges alpha once, as printed),
+ * criminal beta No + (beta - 1) Ni. Each site
+ * starts as 0, 1
+ * or 2 with the probabilities x0 / sum(x0) (u below the first, below the
+ * first two, else). A full step is L L random sequential updates (their
+ * Methods): a site x (floor(u L L)), one of its neighbours y (floor(u 4):
+ * up, down, left, right), and, when their strategies differ, y adopts x's
+ * with probability 1 / (1 + exp((P_y - P_x) / K)) (eq 5) for a third
+ * uniform below it. Every uniform is the next of clab_unif() at seed (one
+ * stream for the whole grid, cells in the order of clab_insphs); a cell
+ * where one strategy is left stops drawing. Out: shr (3 (steps + 1) per
+ * cell: the shares of 0, 1, 2 after each full step from 0), lat (NULL, or
+ * L L per cell: the final strategies). */
+int clab_insperc(const double *T, int nt, const double *g, int ng, double gam, double K, int L,
+                 int once, int steps, const double *x0, double seed, double *shr, int *lat);
 
 /* Collider bias of arrest data: two independent causes of arrest of
  * prevalences a and e (n each, strictly between 0 and 1) and a background
@@ -3893,13 +3943,15 @@ void clab_psi(const double *p, const double *q, int k, double eps, double *out);
 void clab_chig(const double *o, const double *e, int k, double *out);
 void clab_chih(const double *x, const double *y, int k, double *out);
 /* The summary of one series of a change table (prim.cpp): v the values
- * and chg the changes of its n rows in period order (NaN missing), lag
- * the periods per step. out[8]: the first and the last value, the change
- * from the first to the last in percent, the compound rate per step in
- * percent ((last / first)^(1 / steps) - 1, steps = (values - 1) / lag;
- * NaN unless the first value is positive), the number of values, and the
- * changes above, below and at 0. */
-void clab_ysum(const double *v, const double *chg, int n, double lag, double *out);
+ * and chg the changes of its n rows in period order (NaN missing), prd
+ * their periods (NULL when the periods are not numbers), lag the periods
+ * per step. out[8]: the first and the last value, the change from the
+ * first to the last in percent, the compound rate per step in percent
+ * ((last / first)^(1 / steps) - 1, steps = (period of the last value -
+ * period of the first) / lag, or (values - 1) / lag when prd is NULL;
+ * NaN unless the first value is positive and steps above 0), the number
+ * of values, and the changes above, below and at 0. */
+void clab_ysum(const double *v, const double *chg, const double *prd, int n, double lag, double *out);
 /* ------------------------------------------------------------------------
  * The footprint of a computation (fp.cpp, fpdat.cpp).
  * ------------------------------------------------------------------------ */
@@ -4861,6 +4913,28 @@ int clab_ulcate(const double *x, int n, int p, const double *y, const double *d,
 int clab_gologt(const int *y, int n, int M, const double *x, int p, const int *par, int maxit, double *est,
                 double *cov, double *wd, double *st);
 
+/* clab_golfit: clab_gologt for the family fam: 0 the cumulative logit
+ * above (clab_gologt is clab_golfit with fam 0), 1 the adjacent-category
+ * logit, log(P(y = j + 1) / P(y = j)) = a_j + x b_j for j < M - 1, fitted
+ * on clab_acatll's likelihood with the covariance from its analytic
+ * Hessian. The arguments, the layout of est, cov, wd and st, and the
+ * return codes are those of clab_gologt. */
+int clab_golfit(int fam, const int *y, int n, int M, const double *x, int p, const int *par, int maxit,
+                double *est, double *cov, double *wd, double *st);
+
+/* clab_acatll: the log-likelihood of the adjacent-category logit
+ * (gologt(fam = "acat"), acatlg()) at the parameters u, laid out as
+ * clab_gologt's est (np = M - 1 intercepts a_j, then each covariate's
+ * slope, or its M - 1 slopes, by par), y (n) in 0 to M - 1 (M from 2), x
+ * (n x p, column-major). With eta_j = a_j + x b_j, S_0 = 0 and S_m =
+ * eta_0 + ... + eta_(m-1), P(y = m) = exp(S_m) / sum_l exp(S_l). Out: ll;
+ * g (np), its gradient, from d l / d eta_j = 1[y > j] - P(y > j), and h
+ * (np x np, column-major), its Hessian, from d2 l / d eta_j d eta_k =
+ * -(P(y > max(j, k)) - P(y > j) P(y > k)), each when not null. The
+ * likelihood is concave. CLAB_EARG for a y out of range. */
+int clab_acatll(const int *y, int n, int M, const double *x, int p, const int *par, const double *u, double *ll,
+                double *g, double *h);
+
 /* ------------------------------------------------------------------------
  * Experiments and trials: randomisation, permutation tests, power,
  * falsification and robustness, transporting trial effects (rnd.cpp and
@@ -4895,6 +4969,24 @@ int clab_rndalc(int ns, const int *cnt, int k, const int *ratio, const int *blk,
  * made. */
 int clab_blkprm(const double *y, const int *d, const int *blk, int n, int nb, int stat, int alt,
                 int nperm, int exact, unsigned int seed, int ndist, double *st, double *dist);
+/* clab_blkprm() with the rank statistic, the interval and the
+ * arrangements. stat 2: stat 1 on the aligned ranks of y (Hodges and
+ * Lehmann 1962: the ranks, ties averaged, of y less its block's mean;
+ * plain ranks with one block). ci: NULL, or 4 out: the interval for a
+ * constant additive effect tau at level (each end at (1 - level) / 2 for
+ * alt 0, one end at 1 - level and the other infinite for alt 1 or 2),
+ * then the one-sided p-values greater and less, (c + #) / (M + c), c 0
+ * exact and 1 drawn, values within the tolerance of clab_blkprm()
+ * counting. The interval inverts those one-sided tests on y - tau d under
+ * the same arrangements: for stat 0 and 1, T = A - tau B, its ends order
+ * statistics of (A - T) / (B - 1) over the arrangements other than the
+ * observed one; for stat 2, 60 bisections on [-h, h], h twice the range
+ * of y (2 when it is 0), an end infinite when no tau on it is rejected.
+ * zout: NULL, or n ints per arrangement (st[2] of them, in the order of
+ * dist): 1 for the units it treats. Else as clab_blkprm(). */
+int clab_blkprmz(const double *y, const int *d, const int *blk, int n, int nb, int stat, int alt,
+                 int nperm, int exact, unsigned int seed, int ndist, double level, double *st,
+                 double *dist, double *ci, int *zout);
 
 /* The power of the one-way analysis of variance (pwranv): k >= 2 groups;
  * m cells, each an effect size f[i] >= 0 and a group size n[i] > 1, or,
@@ -5032,6 +5124,18 @@ int clab_trnsp(const double *x, int n, int p, const double *y, const int *d, con
 int clab_rcttml(const double *x, int n, int p, const double *y, const int *d, int fam, int inter, int gx,
                 double g0, double gbound, double lo, double hi, double qbound, double *out,
                 double *aux);
+/* clab_rcttml() with the standard error of the plug-in of Q: se 0, none
+ * (NaN, as clab_rcttml()); 1 (fam 0 only), HC2 (Lin 2013, MacKinnon and
+ * White 1985): sqrt(sum a_i^2 e_i^2 / (1 - h_i)) with e the least-squares
+ * residuals, h the hat values and a_i the weight of row i in the
+ * estimate's contrast of the coefficients, NaN when a hat value reaches
+ * 1; 2, the influence function of the g-computation (Tsiatis et al.
+ * 2008): phi_i = d_i / g_i (y_i - Q1_i) + Q1_i - (1 - d_i) / (1 - g_i)
+ * (y_i - Q0_i) - Q0_i - est, with g the bounded chance of treatment,
+ * sqrt(sum phi^2) / n. Else as clab_rcttml(). */
+int clab_rcttmls(const double *x, int n, int p, const double *y, const int *d, int fam, int inter,
+                 int gx, double g0, double gbound, double lo, double hi, double qbound, int se,
+                 double *out, double *aux);
 
 /* ------------------------------------------------------------------------
  * Survey tests and imputation: the Rao-Scott test (rsc.cpp) and multiple

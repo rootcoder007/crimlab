@@ -312,9 +312,8 @@ inline Val awald(Ctx &c, const std::vector<double> &b, const std::vector<double>
   const int rk = qrank(mq, q, q, 1e-7, piv);
   Frame f;
   if (rk < q) {
-    // .axwald() warns without a function name
-    c.warn.push_back("the joint test of " + std::to_string(q) + " restrictions is not computed: the covariance has rank " +
-                     std::to_string(rk) + " (too few clusters for it).");
+    wrn(c, "the joint test of " + std::to_string(q) + " restrictions is not computed: the covariance has rank " +
+           std::to_string(rk) + " (too few clusters for it).");
     f.num("stat", {NA});
     f.num("df", {static_cast<double>(q)});
     f.num("p", {NA});
@@ -648,7 +647,7 @@ bool ccross(Ctx &c, Val &out) {
   }
   // the strata: place, year and month, and weekday
   const std::size_t n = nr(d);
-  const Cols ul = coll(*fc(d, yud[1]));
+  const Cols ul = kcol(*fc(d, yud[1]));  // .clkey() fields
   const std::vector<double> dv = colv(*fc(d, yud[2]));
   Cols st(n), ym(n);
   for (std::size_t i = 0; i < n; ++i) {

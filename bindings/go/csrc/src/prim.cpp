@@ -352,9 +352,14 @@ extern "C" int clab_shrs(const double *cnt, int k, double tot, double conf, doub
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
-extern "C" void clab_ysum(const double *v, const double *chg, int n, double lag, double *out) CLAB_TRY {
+extern "C" void clab_ysum(const double *v, const double *chg, const double *prd, int n, double lag,
+                          double *out) CLAB_TRY {
   // out: first, last, totalpct, cagrpct, periods, up, down, flat over the
-  // rows in period order; v NaN where missing
+  // rows in period order; v NaN where missing. The steps are the span of
+  // the periods of the first and the last value over lag; without
+  // periods (prd NULL: they are not numbers) the values are taken as
+  // consecutive. With consecutive whole periods the span is np - 1 exactly,
+  // so the rate is the one the count gives, to the last bit.
   int first = -1, last = -1, np = 0;
   for (int i = 0; i < n; ++i) {
     if (std::isnan(v[i])) continue;
@@ -376,7 +381,8 @@ extern "C" void clab_ysum(const double *v, const double *chg, int n, double lag,
     out[0] = out[1] = out[2] = out[3] = qnan;
     return;
   }
-  const double a = v[first], b = v[last], steps = (np - 1) / lag;
+  const double span = prd ? prd[last] - prd[first] : np - 1;
+  const double a = v[first], b = v[last], steps = span / lag;
   out[0] = a;
   out[1] = b;
   out[2] = a > 0 ? 100 * (b / a - 1) : qnan;

@@ -45,23 +45,28 @@ void tab(tk &t) {
   const double d[4] = {16, 3, 20, 10};
   double o[21];
   int wk[8];
-  tk_ieq(t, "mndtab.rc", clab_mndtab(c, id, g, d, nullptr, nullptr, 4, 2, 15, o, wk), CLAB_OK);
+  tk_ieq(t, "mndtab.rc", clab_mndtab(c, id, g, d, nullptr, nullptr, nullptr, 4, 2, 15, o, wk), CLAB_OK);
   // per group: stays, qualifying, class 1, class 2, people, any, cumulative
   const double want[21] = {2, 1, 1, 0, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 4, 3, 2, 1, 3, 3, 2};
   tk_veq(t, "mndtab.out", o, want, 21, 0);
   const int el[4] = {0, 1, 0, 1};
-  clab_mndtab(c, id, g, d, nullptr, el, 4, 2, 15, o, wk);
-  tk_eq(t, "mndtab.elig", o[20], 1, 0);
+  clab_mndtab(c, id, g, d, nullptr, el, nullptr, 4, 2, 15, o, wk);
+  // the days of the stays elig leaves out are not added: person 0 has 3
+  // days that may count (the 16 are not), so no one is above 15
+  tk_eq(t, "mndtab.elig", o[20], 0, 0);
+  const int ex[4] = {1, 0, 0, 0};
+  clab_mndtab(c, id, g, d, nullptr, nullptr, ex, 4, 2, 15, o, wk);
+  tk_eq(t, "mndtab.excl", o[20], 1, 0);
   const double w[4] = {2, 1, 1, 1};
-  clab_mndtab(c, nullptr, g, d, w, nullptr, 4, 2, 15, o, wk);
+  clab_mndtab(c, nullptr, g, d, w, nullptr, nullptr, 4, 2, 15, o, wk);
   tk_true(t, "mndtab.w", o[0] == 3 && o[1] == 2 && o[4] == 0);
   const int gb[1] = {2}, cb[1] = {3};
   const double wn[1] = {-1}, dn[1] = {-1};
-  tk_ieq(t, "mndtab.n", clab_mndtab(c, id, g, d, nullptr, nullptr, 0, 2, 15, o, wk), CLAB_EARG);
-  tk_ieq(t, "mndtab.g", clab_mndtab(c, id, gb, d, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EARG);
-  tk_ieq(t, "mndtab.c", clab_mndtab(cb, id, g, d, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EARG);
-  tk_ieq(t, "mndtab.w0", clab_mndtab(c, id, g, d, wn, nullptr, 1, 2, 15, o, wk), CLAB_EDOM);
-  tk_ieq(t, "mndtab.d", clab_mndtab(c, id, g, dn, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EDOM);
+  tk_ieq(t, "mndtab.n", clab_mndtab(c, id, g, d, nullptr, nullptr, nullptr, 0, 2, 15, o, wk), CLAB_EARG);
+  tk_ieq(t, "mndtab.g", clab_mndtab(c, id, gb, d, nullptr, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EARG);
+  tk_ieq(t, "mndtab.c", clab_mndtab(cb, id, g, d, nullptr, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EARG);
+  tk_ieq(t, "mndtab.w0", clab_mndtab(c, id, g, d, wn, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EDOM);
+  tk_ieq(t, "mndtab.d", clab_mndtab(c, id, g, dn, nullptr, nullptr, nullptr, 1, 2, 15, o, wk), CLAB_EDOM);
 }
 
 }  // namespace

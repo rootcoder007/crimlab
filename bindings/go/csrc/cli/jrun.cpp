@@ -52,6 +52,7 @@
 #include <unistd.h>
 #endif
 
+#include "ckey.h"
 #include "crimlab.h"
 #include "dpnd.h"
 #include "dscd.h"
@@ -316,7 +317,8 @@ bool notvec(Ctx &c, const char *nm) {
 bool num(Ctx &c, const Val &o, const char *nm, Dv &d, std::int64_t len = -1, double lo = -HUGE_VAL,
          bool open = false) {
   const Got g = readd(o, d);
-  if (g == NOTNUM || d.n() < 1) return c.fail("`%s` must be finite numbers with no missing values.", nm);
+  if (g == NOTNUM) return c.fail("`%s` must be finite numbers with no missing values.", nm);
+  if (d.n() < 1) return c.fail("`%s` must have at least one value.", nm);
   if (g == MATRIX) return notvec(c, nm);
   if (d.n() > INT_MAX) return c.fail("`%s` is too long for crimlab: more than %d values.", nm, INT_MAX);
   for (double x : d.v) {
@@ -1662,6 +1664,12 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jrvw.inc"
 #include "jsvg.inc"
 #include "jval.inc"
+#include "jesta.inc"
+#include "jestb.inc"
+#include "jtrl.inc"
+#include "jfat.inc"
+#include "jpnl.inc"
+#include "jlan.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -1694,6 +1702,38 @@ const Ent ents[] = {
     {"canast", "x", vr::canast},
     {"svypci", "est se n df? method? level? trunc?", vr::svypci},
     {"svyqual", "cv n d? cvlo? cvhi? nmin? dmin?", vr::svyqual},
+    {"altz", "wc re ebit eq ta tl sales? model?", vr::altz},
+    {"benm", "rec sales cogs ca ppe ta dep sga debt ni cfo cut?", vr::benm},
+    {"smlci", "x n? expo? method? level? per?", vr::smlci},
+    {"mnarsn", "y d? delta? arm? lim? null? level?", vr::mnarsn},
+    {"hjkipw", "y d ps? w? tgt? trim? level?", vr::hjkipw},
+    {"aipwx", "y d ps? m1? m0? x? fam? trim? level?", vr::aipwx},
+    {"psmtch", "d ps y? k? calip? level?", vr::psmtch},
+    {"nbreg", "y x? expo? level? tol? maxit?", vr::nbreg},
+    {"strsmp", "strata n alloc? sd? cost? nmin? seed?", vr::strsmp},
+    {"clssmp", "cluster nclus m? frac? size? msize? rho? seed?", vr::clssmp},
+    {"kalfl", "y model? var? h? level?", vr::kalfl},
+    {"splfit", "y x type? k? nseg? lambda? newx? level?", vr::splfit},
+    {"jdgdsp", "judge d strata? grp? nperm? seed? level?", vr::jdgdsp},
+    {"rndtst", "y tr block? stat? alt? level? nperm? seed?", vr::rndtst},
+    {"ltnsq", "k? y? row? col? trt? greek? graeco? level? seed?", vr::ltnsq},
+    {"fct2k", "k gen? y? level?", vr::fct2k},
+    {"blndix", "x level?", vr::blndix},
+    {"rctanc", "y tr x? fam? level?", vr::rctanc},
+    {"pkconc", "t dose weight? sub? route? f? vd? tabs? thalf? tdose? thr? unit?", vr::pkconc},
+    {"psydose", "weight? dose? mush? unit?", vr::psydose},
+    {"nigtst", "x lo? top?", vr::nigtst},
+    {"rsfac", "x by cut?", vr::rsfac},
+    {"rndnum", "x by? lim? w? dp? mult?", vr::rndnum},
+    {"ssdup", "data same diff?", vr::ssdup},
+    {"wdlng", "d id sep? prefix? pos? long? time? keep? codes?", vr::wdlng},
+    {"crcar", "d id y time? k? chr? top?", vr::crcar},
+    {"ncvrt", "inc pop type? by? year? abroad? cap? level?", vr::ncvrt},
+    {"gbtrj", "d id y time? k? deg? model? lo? hi? starts? maxit? tol?", vr::gbtrj},
+    {"goprob", "fit at ref? x? level? nsim? seed?", vr::goprob},
+    {"acatlg", "data y x par? lev? level? maxit?", vr::acatlg},
+    {"lmspd", "y x w int?", vr::lmspd},
+    {"bayord", "data y x par? fam? lev? psd? chains? iter? warm? seed? level? keep?", vr::bayord},
     {"vodtst", "day night ref? shift?", vodtst},
     {"orrisk", "or rate share", orrisk},
     {"outtst", "q t w?", outtst},
@@ -1801,7 +1841,7 @@ const Ent ents[] = {
     {"detrsp", "x ben sanc p", detrsp},
     {"dtrid", "p s c y? log? rho?", dtrid},
     {"inspg", "a x steps? dt?", inspg},
-    {"insphs", "temp? cost? steps? rate? x0?", insphs},
+    {"insphs", "temp? cost? steps? rate? x0? model? rew? noise? size? seed? pay?", insphs},
     {"colarr", "a e bg", colarr},
     {"crsev", "x off w unit? time? pop? per? base? sent?", crsev},
     {"zcomp", "x unit cat w?", zcomp},
@@ -1866,11 +1906,11 @@ const Ent ents[] = {
     {"stgdid", "y unit time first? trt? mthd? ctrl? adj? est? clus? reps? seed? level?", stgdid},
     {"synthc", "y unit time first plac?", synthc},
     {"sdidx", "y unit time first reps? seed? level?", sdidx},
-    {"cbatt", "y d x est? tgt? ps? k? calip? nsub? reps? seed? level?", cbatt},
+    {"cbatt", "y d x? est? tgt? ps? k? calip? nsub? reps? seed? level? norm? se? w? repl? calsc?", cbatt},
     {"svymx", "y w? strata? psu? fpc? stat? den? by? ref? level?", svymx},
     {"wcbx", "y unit time trt? adj? clus? mthd? reps? wtype? ties? stat? ntrt? adopt? eff? alpha? power? seed? level?", wcbx},
     {"wystep", "obs null", wystep},
-    {"dmlx", "y d x model? fold z? s? t? score? lrn? lrnd? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? trim? clu? pred? stk? nstk? disc? seed?", dmlx},
+    {"dmlx", "y d x? model? fold? z? s? t? score? lrn? lrnd? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? trim? clu? pred? stk? nstk? disc? seed? arm?", dmlx},
     {"suplrn", "x y fam? lrns? nfold? fold? disc? newx? alpha? nlam? nfin? ntree? mtry? seed?", suplrn},
     {"ulcate", "y d x fold lrn? lrnd? lrnt? clip? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? pred? stk? nstk? disc? seed?", ulcate},
     {"knxnr", "x y? t ds dt nsim? seed? lonlat?", knxnr},
@@ -2053,7 +2093,7 @@ const Ent ents[] = {
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
-    {"yoyjs", "x file? digits? pretty? meta?", yoyjs},
+    {"yoyjs", "x file? digits? pretty? meta? lag?", yoyjs},
     {"yoytsv", "x file? digits? na? meta? comment?", yoytsv},
     {"yoycsv", "x file? digits? na? meta? comment?", yoycsv},
     {"yoysmry", "x lag?", yoysmry},
@@ -2135,7 +2175,7 @@ const Ent ents[] = {
     {"eofst", "z k?", eofst},
     {"tpsurf", "x y z lam? nx? ny?", tpsurf},
     {"dagcol", "from to triple?", dagcol},
-    {"gologt", "data y x par? lev? level? maxit?", gologt},
+    {"gologt", "data y x par? lev? level? maxit? fam?", gologt},
     {"gocoef", "object v?", gocoef},
     {"xpshap", "x f newx? y? nsamp? seed? lctl?", xpshap},
     {"xpale", "x f v y? nbin? lctl?", xpale},
@@ -2143,7 +2183,7 @@ const Ent ents[] = {
     {"xppdp", "x f v y? grid? gtype? lctl?", xppdp},
     {"xpimp", "x f y nrep? loss? ratio? seed? lctl?", xpimp},
     {"rndalc", "n? arms? ratio? block? strata? seed? prefix?", ax::rndalc},
-    {"blkprm", "data y d block stat? alt? nperm? exact? seed?", ax::blkprm},
+    {"blkprm", "data y d block stat? alt? nperm? exact? seed? ci? level?", ax::blkprm},
     {"pwranv", "k n? f alpha? power?", ax::pwranv},
     {"pwrsim", "n eff fam? sd? p0? mu0? ratio? test? alt? alpha? nsim? nperm? level? seed?", ax::pwrsim},
     {"falsctl", "data y? d nc x? se? nperm? adj? alpha? level? seed?", ax::falsctl},
@@ -2151,7 +2191,7 @@ const Ent ents[] = {
     {"specrv", "data y d x? opt? se? level? null? nsim? seed?", ax::specrv},
     {"gensw", "data s x target? trim? bins?", ax::gensw},
     {"trnsp", "data y d s x target? trim? nboot? level? seed?", ax::trnsp},
-    {"rcttml", "data y d x? fam? inter? g? gx? gbound? bounds? qbound? level?", ax::rcttml},
+    {"rcttml", "data y d x? fam? inter? g? gx? gbound? bounds? qbound? level? se?", ax::rcttml},
     {"rscchi", "x y w? strata? psu? fpc?", ax::rscchi},
     {"mipmm", "data y x? m? k? maxit? ridge? fy? fx? level? seed?", ax::mipmm},
     {"ifesc", "data y d unit time x? r? rmax? se? nboot? seed? level? tol? maxit?", ax::ifesc},
