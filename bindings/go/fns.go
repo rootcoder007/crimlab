@@ -154,8 +154,17 @@ func Wdlng(args string) (string, error) { return Jrun("wdlng", args) }
 // Crcar runs crcar() of the R package (arguments: d id y time? k? chr? top?; ? marks an optional one).
 func Crcar(args string) (string, error) { return Jrun("crcar", args) }
 
-// Ncvrt runs ncvrt() of the R package (arguments: inc pop type? by? year? abroad? cap? level?; ? marks an optional one).
+// Ncvrt runs ncvrt() of the R package (arguments: inc pop type? by? year? abroad? cap? level? est? pool? var? fay? cvmax? ci? ygrp?; ? marks an optional one).
 func Ncvrt(args string) (string, error) { return Jrun("ncvrt", args) }
+
+// Ncvpc runs ncvpc() of the R package (arguments: inc pop chr val? type? by? year? abroad? cap? level? pool? var? fay? cvmax? ygrp?; ? marks an optional one).
+func Ncvpc(args string) (string, error) { return Jrun("ncvpc", args) }
+
+// Ncvdf runs ncvdf() of the R package (arguments: inc pop a b type? by? grp? est? abroad? cap? ygrp?; ? marks an optional one).
+func Ncvdf(args string) (string, error) { return Jrun("ncvdf", args) }
+
+// Ncvgvf runs ncvgvf() of the R package (arguments: x n? a? b? c? est? np? rhoy? test? rho? level? ci?; ? marks an optional one).
+func Ncvgvf(args string) (string, error) { return Jrun("ncvgvf", args) }
 
 // Gbtrj runs gbtrj() of the R package (arguments: d id y time? k? deg? model? lo? hi? starts? maxit? tol?; ? marks an optional one).
 func Gbtrj(args string) (string, error) { return Jrun("gbtrj", args) }

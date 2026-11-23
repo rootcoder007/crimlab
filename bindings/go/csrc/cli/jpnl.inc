@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// wdlng(), crcar() and gbtrj() (R/pnl.R) and ncvrt() (R/ncv.R) for
-// clab_jrun(), in the order of the R code's floating-point operations: a
-// sum() of R (long double) is a long double sum here, rowsum() and
-// element-wise arithmetic plain doubles. ncvjn() is R only: the core has
-// no join of tables. The attributes R adds ("unparsed" of wdlng(),
-// "unmatched" of ncvrt()) are not part of a JSON result. A table is an
+// wdlng(), crcar() and gbtrj() (R/pnl.R) and ncvrt(), ncvpc(), ncvdf()
+// and ncvgvf() (R/ncv.R) for clab_jrun(), in the order of the R code's
+// floating-point operations: a sum() of R (long double) is a long double
+// sum here, rowsum() and element-wise arithmetic plain doubles. ncvjn()
+// is R only: the core has no join of tables; so is ncvplt(), a plot. The
+// attributes R adds ("unparsed" of wdlng(), "unmatched" of ncvrt() and
+// ncvpc()) are not part of a JSON result. A table is an
 // object of columns; a column's type is R's: text when it holds a string,
 // numbers when it holds a number, logical otherwise.
 // Included after jsar.inc (ckstop, cknum, ckarg), japol.inc (rfmt7),
@@ -609,7 +610,7 @@ bool crcar(Ctx &c, Val &out) {
   return true;
 }
 
-// ncvrt() (R/ncv.R).
+// ncvrt(), ncvpc(), ncvdf() and ncvgvf() (R/ncv.R).
 
 // The type-of-crime codes of BJS (.ncvtoc in R/ncv.R).
 struct Toc {
@@ -704,7 +705,18 @@ inline std::vector<std::string> ncvkey(const Ptab &d, const std::vector<std::str
   return r;
 }
 
-bool ncvrt(Ctx &c, Val &out) {
+// The interviews of positive weight and what the estimates need
+// (.ncvdat()): weight, collection year, V2117 and V2118 as given, group,
+// the series-adjusted weights and counts of the victimisations of the
+// type, and (with chr) the weights of those with the characteristic.
+struct Ncvd {
+  std::vector<double> w, yr, vw, nv, va;
+  std::vector<Val> st, ps;
+  std::vector<std::string> g;
+  bool by = false;
+};
+
+inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<double> *val) {
   Nv capv;
   CK(cknumd(c, "cap", 10, capv, 6, HUGE_VAL, false, true));
   bool abroad = false;
@@ -713,24 +725,26 @@ bool ncvrt(Ctx &c, Val &out) {
   bool pers = true;
   CK(ncvtype(c, cd, pers));
   std::string by;
-  const bool hasby = c.has("by");
-  if (hasby) CK(pnltxt(c, "by", nullptr, by));
+  d.by = c.has("by");
+  if (d.by) CK(pnltxt(c, "by", nullptr, by));
   std::vector<std::string> in = {"IDHH", "IDPER", "YEARQ", "WGTVICCY", "V4016", "V4017", "V4018", "V4019", "V4529"};
   if (!abroad) in.push_back("V4022");
+  if (chr != nullptr) in.push_back(*chr);
   Ptab inc, pop;
   CK(ncvtab(c, "inc", in, inc));
   const std::vector<std::string> ks = {pers ? "IDPER" : "IDHH", "YEARQ"};
   const std::string wn = pers ? "WGTPERCY" : "WGTHHCY";
   std::vector<std::string> pn = {ks[0], ks[1], wn, "V2117", "V2118"};
-  if (hasby) pn.push_back(by);
+  if (d.by) pn.push_back(by);
   CK(ncvtab(c, "pop", pn, pop));
   // the series count (.ncvinc())
   const double cap = capv[0];
   const std::vector<double> v16 = pcods(inc["V4016"]), v17 = pcods(inc["V4017"]), v18 = pcods(inc["V4018"]),
                             v19 = pcods(inc["V4019"]), wv = pcods(inc["WGTVICCY"]), toc = pcods(inc["V4529"]);
   const std::vector<double> loc = abroad ? std::vector<double>() : pcods(inc["V4022"]);
+  const std::vector<double> ch = chr != nullptr ? pcods(inc[*chr]) : std::vector<double>();
   std::vector<double> nser(inc.n), wser(inc.n);
-  std::vector<int> keep(inc.n);
+  std::vector<int> keep(inc.n), hit(inc.n, 0);
   for (std::size_t i = 0; i < inc.n; ++i) {
     const bool one = v17[i] == 1 || v17[i] == 8 || v18[i] == 2 || v18[i] == 8 || v19[i] == 1 || v19[i] == 8;
     double n = v16[i];
@@ -740,6 +754,7 @@ bool ncvrt(Ctx &c, Val &out) {
     nser[i] = one ? 1 : n;
     wser[i] = wv[i] * nser[i];
     keep[i] = std::find(cd.begin(), cd.end(), toc[i]) != cd.end() && (abroad || loc[i] != 1);
+    if (chr != nullptr) hit[i] = keep[i] && std::find(val->begin(), val->end(), ch[i]) != val->end();
   }
   const std::vector<double> w = pcods(pop[wn]), yq = pcods(pop["YEARQ"]);
   std::vector<std::size_t> pos;
@@ -750,109 +765,797 @@ bool ncvrt(Ctx &c, Val &out) {
   const std::vector<std::string> ki = ncvkey(inc, ks), kp = ncvkey(pop, ks);
   std::map<std::string, std::size_t> at;
   for (std::size_t q = 0; q < pos.size(); ++q) at.emplace(kp[pos[q]], q);
-  std::vector<double> sn(pos.size(), 0.0), sw(pos.size(), 0.0);
-  double nout = 0;
+  d.vw.assign(pos.size(), 0.0);
+  d.nv.assign(pos.size(), 0.0);
+  d.va.assign(pos.size(), 0.0);
   for (std::size_t i = 0; i < inc.n; ++i) {
     if (!keep[i]) continue;
     const auto f = at.find(ki[i]);
-    if (f == at.end()) {
-      nout += 1;
-      continue;
-    }
-    sn[f->second] = sn[f->second] + nser[i];
-    sw[f->second] = sw[f->second] + wser[i];
+    if (f == at.end()) continue;
+    d.nv[f->second] = d.nv[f->second] + nser[i];
+    d.vw[f->second] = d.vw[f->second] + wser[i];
+    if (hit[i]) d.va[f->second] = d.va[f->second] + wser[i];
   }
-  (void)nout;
-  std::vector<double> yr(pos.size()), ys;
-  for (std::size_t q = 0; q < pos.size(); ++q) yr[q] = std::floor(yq[pos[q]]);
-  if (c.has("year")) {
-    Nv d;
-    CK(cknum(c, c["year"], "year", d, false));
-    ys = d.v;
-  } else {
-    for (double e : yr) {
-      if (!std::isnan(e)) ys.push_back(e);
-    }
-    std::sort(ys.begin(), ys.end());
-    ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
-  }
-  std::vector<std::string> g(pos.size());
-  if (hasby) {
-    for (std::size_t q = 0; q < pos.size(); ++q) {
+  for (std::size_t q : pos) {
+    d.w.push_back(w[q]);
+    d.yr.push_back(std::floor(yq[q]));
+    d.st.push_back(pop["V2117"][q]);
+    d.ps.push_back(pop["V2118"][q]);
+    if (d.by) {
       std::string s;
-      g[q] = lab(pop[by][pos[q]], s) ? s : "(missing)";
+      d.g.push_back(lab(pop[by][q], s) ? s : "(missing)");
     }
   }
-  std::vector<double> oy, orate, ose, olo, ohi, ocv, onv, on, odf;
-  std::vector<std::string> og;
-  std::vector<int> ofl;
-  for (double t : ys) {
-    std::vector<std::size_t> u;
-    for (std::size_t q = 0; q < pos.size(); ++q) {
-      if (yr[q] == t) u.push_back(q);
-    }
-    if (u.empty()) return ckstop(c, "no interview of positive weight in %s", rfmt7(t).c_str());
-    Val a = vobj(), yv = varr(), ww = varr(), sv = varr(), pv = varr(), bv = varr();
-    for (std::size_t q : u) {
-      std::string s1, s2;
-      lab(pop["V2117"][pos[q]], s1);
-      lab(pop["V2118"][pos[q]], s2);
-      yv.a.push_back(vnum(sw[q] / w[pos[q]]));
-      ww.a.push_back(vnum(w[pos[q]]));
-      sv.a.push_back(pop["V2117"][pos[q]].t == Val::NUL ? Val() : vstr(s1));
-      pv.a.push_back(pop["V2118"][pos[q]].t == Val::NUL ? Val() : vstr(s2));
-      bv.a.push_back(vstr(g[q]));
-    }
-    put(a, "y", yv);
-    put(a, "w", ww);
-    put(a, "strata", sv);
-    put(a, "psu", pv);
-    put(a, "stat", vstr("mean"));
-    if (hasby) put(a, "by", bv);
-    if (c.has("level")) put(a, "level", c["level"]);
-    Ctx s{c.fn, &a, std::string(), {}};
-    Val x;
-    if (!svymx(s, x)) {
-      c.err = s.err;
-      return false;
-    }
-    for (const std::string &m : s.warn) c.warn.push_back(m);
-    const Val &e = vget(x, "est");
-    const Val &dom = vget(e, "dom");
-    for (std::size_t r = 0; r < vlen(dom); ++r) {
-      auto cell = [&](const char *k) { return num1(vget(e, k).t == Val::ARR ? vget(e, k).a[r] : vget(e, k), NA); };
-      std::string dl;
-      if (hasby) lab(dom.t == Val::ARR ? dom.a[r] : dom, dl);
-      long double nv = 0;
-      for (std::size_t q : u) {
-        if (!hasby || g[q] == dl) nv += sn[q];
+  return true;
+}
+
+// The years of one estimate and its label: a year (pool false) or the
+// text of .ncvlab() or of the name of the pool.
+struct Nunit {
+  double year = 0;
+  std::string lab;
+  std::vector<double> yrs;
+  bool pool = false;
+};
+
+// .ncvlab(): "2010", "2009-2011", "2001+2011".
+inline std::string ncvlab(const std::vector<double> &y) {
+  bool run = y.size() > 1;
+  for (std::size_t i = 1; i < y.size(); ++i) run = run && y[i] - y[i - 1] == 1;
+  if (run) return rfmt7(y[0]) + "-" + rfmt7(y.back());
+  std::string s;
+  for (std::size_t i = 0; i < y.size(); ++i) s += (i ? "+" : "") + rfmt7(y[i]);
+  return s;
+}
+
+// Whole numbers sorted, each once (sort(unique()) of .cknum()).
+inline bool ncvyrs(Ctx &c, const Val &o, const char *nm, std::vector<double> &y) {
+  Nv d;
+  CK(cknum(c, o, nm, d, false, -HUGE_VAL, HUGE_VAL, false, true));
+  y = d.v;
+  std::sort(y.begin(), y.end());
+  y.erase(std::unique(y.begin(), y.end()), y.end());
+  return true;
+}
+
+// .ncvset(): the estimates of `year` or of `pool`. A pool is an array
+// of numbers; several pools an array of arrays (or numbers) or an object.
+inline bool ncvset(Ctx &c, const Ncvd &d, std::vector<Nunit> &us) {
+  const Val &pl = c["pool"];
+  if (pl.t == Val::NUL) {
+    std::vector<double> ys;
+    if (c.has("year")) {
+      Nv y;
+      CK(cknum(c, c["year"], "year", y, false));
+      ys = y.v;
+    } else {
+      for (double e : d.yr) {
+        if (!std::isnan(e)) ys.push_back(e);
       }
-      const double cv = cell("cv");
-      oy.push_back(t);
-      og.push_back(dl);
-      orate.push_back(1000 * cell("est"));
-      ose.push_back(1000 * cell("se"));
-      olo.push_back(1000 * cell("lo"));
-      ohi.push_back(1000 * cell("hi"));
-      ocv.push_back(cv);
-      onv.push_back(static_cast<double>(nv));
-      on.push_back(cell("n"));
-      odf.push_back(cell("df"));
-      ofl.push_back(!(cv <= 30) || static_cast<double>(nv) <= 10);
+      std::sort(ys.begin(), ys.end());
+      ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
     }
+    for (double t : ys) {
+      Nunit u;
+      u.year = t;
+      u.yrs = {t};
+      us.push_back(u);
+    }
+    return true;
+  }
+  if (c.has("year")) return ckstop(c, "`year` and `pool` cannot both be given");
+  bool list = pl.t == Val::OBJ;
+  for (std::size_t i = 0; pl.t == Val::ARR && i < pl.a.size(); ++i) list = list || pl.a[i].t == Val::ARR;
+  std::vector<const Val *> el;
+  if (list) {
+    for (const Val &e : pl.a) el.push_back(&e);
+  } else {
+    el.push_back(&pl);
+  }
+  if (el.empty()) return ckstop(c, "`pool` must hold years");
+  for (std::size_t k = 0; k < el.size(); ++k) {
+    Nunit u;
+    u.pool = true;
+    CK(ncvyrs(c, *el[k], "pool", u.yrs));
+    const bool named = pl.t == Val::OBJ && !pl.k[k].empty();
+    u.lab = named ? pl.k[k] : ncvlab(u.yrs);
+    us.push_back(u);
+  }
+  return true;
+}
+
+// .ncvyg(): the Year Groups.
+inline bool ncvyg(Ctx &c, std::vector<double> &yg) {
+  if (!c.has("ygrp")) {
+    yg = {1993, 1997, 2006, 2016};
+    return true;
+  }
+  Nv d;
+  CK(cknum(c, c["ygrp"], "ygrp", d, false, -HUGE_VAL, HUGE_VAL, false, true));
+  yg = d.v;
+  bool up = yg.size() >= 2;
+  for (std::size_t i = 1; i < yg.size(); ++i) up = up && yg[i] - yg[i - 1] > 0;
+  if (!up) return ckstop(c, "`ygrp` must be two or more increasing years");
+  return true;
+}
+
+// .ncvst(): the strata of the interviews s for the years yrs.
+inline bool ncvst(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const std::vector<double> &yrs,
+                  const std::vector<double> &yg, Val &st) {
+  st = varr();
+  std::vector<int> k(yrs.size());
+  if (yrs.size() >= 2) {
+    for (std::size_t j = 0; j < yrs.size(); ++j) {
+      k[j] = sat<int>(std::upper_bound(yg.begin(), yg.end(), yrs[j]) - yg.begin());
+      if (k[j] < 1 || k[j] >= sat<int>(yg.size())) {
+        return ckstop(c, "year %s is in no Year Group of `ygrp` (%s to %s)", rfmt7(yrs[j]).c_str(),
+                      rfmt7(yg[0]).c_str(), rfmt7(yg.back() - 1).c_str());
+      }
+    }
+  }
+  for (std::size_t q : s) {
+    std::string l;
+    if (!lab(d.st[q], l)) {
+      st.a.push_back(Val());
+    } else if (yrs.size() < 2) {
+      st.a.push_back(vstr(l));
+    } else {
+      const std::size_t j = sat<std::size_t>(std::find(yrs.begin(), yrs.end(), d.yr[q]) - yrs.begin());
+      st.a.push_back(vstr(std::to_string(k[j]) + ":" + l));
+    }
+  }
+  return true;
+}
+
+// The half-samples of the interviews s (V2118 within st).
+inline Val ncvps(const Ncvd &d, const std::vector<std::size_t> &s) {
+  Val ps = varr();
+  for (std::size_t q : s) {
+    std::string l;
+    ps.a.push_back(lab(d.ps[q], l) ? vstr(l) : Val());
+  }
+  return ps;
+}
+
+// svymx() of the interviews: y (den for a ratio) with weights w, strata
+// st and first-stage units ps, by domain by (null: one), the level of the
+// call when it has one.
+inline bool ncvsvy(Ctx &c, const std::vector<double> &y, const std::vector<double> *den, const std::vector<double> &w,
+                   const Val &st, const Val &ps, const char *stat, const std::vector<std::string> *by,
+                   const char *ref, bool lvl, Val &x) {
+  Val a = vobj();
+  put(a, "y", vnums(y));
+  put(a, "w", vnums(w));
+  put(a, "strata", st);
+  put(a, "psu", ps);
+  put(a, "stat", vstr(stat));
+  if (den != nullptr) put(a, "den", vnums(*den));
+  if (by != nullptr) put(a, "by", vstrs(*by));
+  if (ref != nullptr) put(a, "ref", vstr(ref));
+  if (lvl && c.has("level")) put(a, "level", c["level"]);
+  Ctx s{c.fn, &a, std::string(), {}};
+  if (!svymx(s, x)) {
+    c.err = s.err;
+    return false;
+  }
+  for (const std::string &m : s.warn) c.warn.push_back(m);
+  return true;
+}
+
+// A column of an svymx() table at row r (a table of one row holds
+// single values).
+inline double ncvcell(const Val &e, const char *k, std::size_t r) {
+  const Val &v = vget(e, k);
+  return num1(v.t == Val::ARR ? v.a[r] : v, NA);
+}
+inline std::vector<std::string> ncvdom(const Val &e) {
+  const Val &dom = vget(e, "dom");
+  std::vector<std::string> r(vlen(dom));
+  for (std::size_t i = 0; i < r.size(); ++i) lab(dom.t == Val::ARR ? dom.a[i] : dom, r[i]);
+  return r;
+}
+
+// .ncvbrr(): balanced repeated replication (Williams et al. 2015,
+// section 2.2.3) of the totals of num (den null) or ratios num / den in
+// the domains lev of g (null: one), estimates th; the half-samples of
+// Sylvester's Hadamard matrix (.ncvfr()) on the strata st and units ps.
+inline bool ncvbrr(Ctx &c, const std::vector<double> &num, const std::vector<double> *den,
+                   const std::vector<std::string> *g, const std::vector<std::string> &lev, const std::vector<double> &th,
+                   const Val &st, const Val &ps, double fay, std::vector<double> &se) {
+  const std::size_t n = num.size();
+  std::map<std::string, int> pid, sid;
+  std::vector<int> pi(n), h;
+  std::vector<std::string> sk;
+  std::vector<int> cnt;
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::string sl = pkey(st.a[i]);
+    const auto f = pid.emplace(sl + "\r" + pkey(ps.a[i]), sat<int>(pid.size()));
+    pi[i] = f.first->second;
+    if (!f.second) continue;
+    const auto e = sid.emplace(sl, sat<int>(sid.size()));
+    if (e.second) {
+      std::string l;
+      lab(st.a[i], l);
+      sk.push_back(l);
+      cnt.push_back(0);
+    }
+    h.push_back(e.first->second);
+    cnt[sat<std::size_t>(e.first->second)] += 1;
+  }
+  for (std::size_t j = 0; j < cnt.size(); ++j) {
+    if (cnt[j] != 2) {
+      return ckstop(c, "`var = \"brr\"` needs two first-stage units in every stratum: stratum %s has %d",
+                    sk[j].c_str(), cnt[j]);
+    }
+  }
+  const std::size_t np = h.size(), nh = sk.size();
+  std::size_t ng = 2;
+  while (ng < nh + 1) ng *= 2;
+  std::vector<int> first(np, 0);
+  {
+    std::vector<int> seen(nh, 0);
+    for (std::size_t p = 0; p < np; ++p) {
+      first[p] = !seen[sat<std::size_t>(h[p])];
+      seen[sat<std::size_t>(h[p])] = 1;
+    }
+  }
+  std::vector<double> fr(ng * np);
+  for (std::size_t r = 0; r < ng; ++r) {
+    for (std::size_t p = 0; p < np; ++p) {
+      int b = 0;
+      for (std::size_t v = r & (sat<std::size_t>(h[p]) + 1); v; v >>= 1) b += static_cast<int>(v & 1);
+      fr[r * np + p] = (b % 2 == 0) == (first[p] != 0) ? 2 - fay : fay;
+    }
+  }
+  se.assign(lev.size(), NA);
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    std::vector<double> tn(np, 0.0), td(np, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+      const bool in = g == nullptr || (*g)[i] == lev[k];
+      tn[sat<std::size_t>(pi[i])] += in ? num[i] : 0.0;
+      if (den != nullptr) td[sat<std::size_t>(pi[i])] += in ? (*den)[i] : 0.0;
+    }
+    long double sv = 0;
+    for (std::size_t r = 0; r < ng; ++r) {
+      long double x = 0, y = 0;
+      for (std::size_t p = 0; p < np; ++p) {
+        x += fr[r * np + p] * tn[p];
+        if (den != nullptr) y += fr[r * np + p] * td[p];
+      }
+      const double tg = den != nullptr ? static_cast<double>(x) / static_cast<double>(y) : static_cast<double>(x);
+      const double e = tg - th[k];
+      sv += e * e;
+    }
+    se[k] = std::sqrt(static_cast<double>(sv) / (static_cast<double>(ng) * ((1 - fay) * (1 - fay))));
+  }
+  return true;
+}
+
+// .ncvci() and .ncvlgt(): the log-transform (or Wald's) interval of an
+// estimate e >= 0, and the logit-transform interval of a percentage.
+inline void ncvci(double e, double s, double q, bool wald, double &lo, double &hi) {
+  if (wald) {
+    lo = e - q * s;
+    hi = e + q * s;
+    return;
+  }
+  const double h = q * s / e;
+  lo = e == 0 ? 0 : e * std::exp(-h);
+  hi = e == 0 ? 0 : e * std::exp(h);
+}
+inline void ncvlgt(double p, double s, double q, double &lo, double &hi) {
+  const double f = p / 100, z = std::log(f / (1 - f)), h = q * (s / 100) / (f * (1 - f));
+  lo = 100 / (1 + std::exp(-(z - h)));
+  hi = 100 / (1 + std::exp(-(z + h)));
+  if (p == 0) lo = hi = 0;
+  if (p == 100) lo = hi = 100;
+}
+// .ncvrse(): the percent relative standard error of log(p) or log(100 - p).
+inline double ncvrse(double p, double s) {
+  if (p <= 50) return 100 * s / (p * std::fabs(std::log(p / 100)));
+  if (p > 50) return 100 * s / ((100 - p) * std::fabs(std::log(1 - p / 100)));
+  return NaN;
+}
+// .ncvcv(): the percent relative standard error, NA for an estimate of 0.
+inline double ncvcv(double e, double s) { return e == 0 ? NA : 100 * s / std::fabs(e); }
+
+// The rows of ncvrt() and ncvpc(), column by column.
+struct Nrows {
+  std::vector<double> yr, est, se, lo, hi, cv, rse, nv, n, df;
+  std::vector<std::string> pl, g;
+  std::vector<int> fl;
+  void head(const Nunit &u, const std::string &dom) {
+    yr.push_back(u.year);
+    pl.push_back(u.lab);
+    g.push_back(dom);
+  }
+};
+
+// The options of ncvrt() and ncvpc() (.ncvopt() and the choices).
+struct Nopt {
+  double fay = 0, cvmax = 30;
+  std::vector<double> yg;
+  int kind = 0, var = 0, ci = 0;  // kind: rate, total, pc
+};
+inline bool ncvopt(Ctx &c, Nopt &o) {
+  Nv f, m;
+  CK(cknumd(c, "fay", 0, f, 0, 1));
+  if (f[0] >= 1) return ckstop(c, "`fay` must be below 1");
+  CK(cknumd(c, "cvmax", 30, m, -HUGE_VAL, HUGE_VAL, true));
+  o.fay = f[0];
+  o.cvmax = m[0];
+  return ncvyg(c, o.yg);
+}
+
+// .ncvrt1(): a rate or total of the interviews s.
+inline bool ncvrt1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Val &st, const Nunit &u,
+                   const Nopt &o, Nrows &r) {
+  const bool rt = o.kind == 0;
+  std::vector<double> y, w, vw;
+  std::vector<std::string> g;
+  for (std::size_t q : s) {
+    y.push_back(d.vw[q] / d.w[q]);
+    w.push_back(d.w[q]);
+    vw.push_back(d.vw[q]);
+    if (d.by) g.push_back(d.g[q]);
+  }
+  const Val ps = ncvps(d, s);
+  Val x;
+  CK(ncvsvy(c, y, nullptr, w, st, ps, rt ? "mean" : "total", d.by ? &g : nullptr, nullptr, true, x));
+  const Val &e = vget(x, "est");
+  const std::vector<std::string> dom = ncvdom(e);
+  std::vector<double> th, se, cv;
+  for (std::size_t k = 0; k < dom.size(); ++k) {
+    th.push_back(ncvcell(e, "est", k));
+    se.push_back(ncvcell(e, "se", k));
+    cv.push_back(ncvcell(e, "cv", k));
+  }
+  if (o.var == 1) {
+    CK(ncvbrr(c, vw, rt ? &w : nullptr, d.by ? &g : nullptr, dom, th, st, ps, o.fay, se));
+    for (std::size_t k = 0; k < dom.size(); ++k) cv[k] = ncvcv(th[k], se[k]);
+  }
+  double lv = 0.95;
+  if (c.has("level")) lv = num1(c["level"], 0.95);
+  const double m = rt ? 1000 : 1;
+  for (std::size_t k = 0; k < dom.size(); ++k) {
+    long double nv = 0;
+    for (std::size_t j = 0; j < s.size(); ++j) {
+      if (!d.by || g[j] == dom[k]) nv += d.nv[s[j]];
+    }
+    const double df = ncvcell(e, "df", k), es = m * th[k], ss = m * se[k];
+    const double q = clab_qt(0.5 + lv / 2, df, 1);
+    double lo = 0, hi = 0;
+    ncvci(es, ss, q, o.ci == 1, lo, hi);
+    r.head(u, dom[k]);
+    r.est.push_back(es);
+    r.se.push_back(ss);
+    r.lo.push_back(lo);
+    r.hi.push_back(hi);
+    r.cv.push_back(cv[k]);
+    r.nv.push_back(static_cast<double>(nv));
+    r.n.push_back(ncvcell(e, "n", k));
+    r.df.push_back(df);
+    r.fl.push_back(std::isnan(cv[k]) || cv[k] > o.cvmax || static_cast<double>(nv) <= 10);
+  }
+  return true;
+}
+
+// .ncvpc1(): a percentage of the interviews s; a domain without a
+// victimisation of the type a row of NaN (its interviews counted with
+// another domain for svymx(), to which they add 0).
+inline bool ncvpc1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, const Val &st, const Nunit &u,
+                   const Nopt &o, Nrows &r) {
+  std::vector<double> y, x, w, va, vw;
+  std::vector<std::string> gg;
+  for (std::size_t q : s) {
+    y.push_back(d.va[q] / d.w[q]);
+    x.push_back(d.vw[q] / d.w[q]);
+    w.push_back(d.w[q]);
+    va.push_back(d.va[q]);
+    vw.push_back(d.vw[q]);
+    gg.push_back(d.by ? d.g[q] : "all");
+  }
+  std::vector<std::string> lev = gg;
+  std::sort(lev.begin(), lev.end());
+  lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
+  std::vector<int> ok(lev.size());
+  std::vector<std::string> lok;
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    long double t = 0;
+    for (std::size_t j = 0; j < s.size(); ++j) {
+      if (gg[j] == lev[k]) t += vw[j];
+    }
+    ok[k] = static_cast<double>(t) > 0;
+    if (ok[k]) lok.push_back(lev[k]);
+  }
+  std::vector<double> th(lev.size(), NaN), se(lev.size(), NaN);
+  const Val ps = ncvps(d, s);
+  Val res;
+  if (!lok.empty()) {
+    std::vector<std::string> g2 = gg;
+    for (std::string &e : g2) {
+      if (std::find(lok.begin(), lok.end(), e) == lok.end()) e = lok[0];
+    }
+    CK(ncvsvy(c, y, &x, w, st, ps, "ratio", d.by ? &g2 : nullptr, nullptr, true, res));
+    const Val &e = vget(res, "est");
+    const std::vector<std::string> dom = ncvdom(e);
+    std::vector<double> tk;
+    for (std::size_t k = 0; k < lev.size(); ++k) {
+      if (!ok[k]) continue;
+      const std::size_t i = sat<std::size_t>(std::find(dom.begin(), dom.end(), lev[k]) - dom.begin());
+      th[k] = ncvcell(e, "est", i);
+      se[k] = ncvcell(e, "se", i);
+      tk.push_back(th[k]);
+    }
+    if (o.var == 1) {
+      std::vector<double> sb;
+      CK(ncvbrr(c, va, &vw, d.by ? &gg : nullptr, lok, tk, st, ps, o.fay, sb));
+      for (std::size_t k = 0, j = 0; k < lev.size(); ++k) {
+        if (ok[k]) se[k] = sb[j++];
+      }
+    }
+  } else {
+    CK(ncvsvy(c, std::vector<double>(s.size(), 0.0), nullptr, w, st, ps, "total", nullptr, nullptr, true, res));
+  }
+  const double df = ncvcell(vget(res, "est"), "df", 0);
+  double lv = 0.95;
+  if (c.has("level")) lv = num1(c["level"], 0.95);
+  const double q = clab_qt(0.5 + lv / 2, df, 1);
+  for (std::size_t k = 0; k < lev.size(); ++k) {
+    long double nv = 0;
+    for (std::size_t j = 0; j < s.size(); ++j) {
+      if (gg[j] == lev[k]) nv += d.nv[s[j]];
+    }
+    const double p = 100 * th[k], sp = 100 * se[k], rs = ncvrse(p, sp);
+    double lo = 0, hi = 0;
+    ncvlgt(p, sp, q, lo, hi);
+    r.head(u, lev[k]);
+    r.est.push_back(p);
+    r.se.push_back(sp);
+    r.lo.push_back(lo);
+    r.hi.push_back(hi);
+    r.cv.push_back(ncvcv(p, sp));
+    r.rse.push_back(rs);
+    r.nv.push_back(static_cast<double>(nv));
+    r.df.push_back(df);
+    r.fl.push_back(std::isnan(rs) || rs > o.cvmax || static_cast<double>(nv) <= 10);
+  }
+  return true;
+}
+
+// ncvrt() and ncvpc() (R/ncv.R): each estimate of .ncvset(), by .ncvone().
+inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vector<double> *val, Val &out) {
+  Ncvd d;
+  CK(ncvdat(c, d, chr, val));
+  std::vector<Nunit> us;
+  CK(ncvset(c, d, us));
+  Nrows r;
+  bool pool = false;
+  for (const Nunit &u : us) {
+    pool = u.pool;
+    std::vector<std::size_t> s;
+    for (std::size_t q = 0; q < d.yr.size(); ++q) {
+      if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
+    }
+    if (s.empty()) {
+      return ckstop(c, "no interview of positive weight in %s", (u.pool ? u.lab : rfmt7(u.year)).c_str());
+    }
+    Val st;
+    CK(ncvst(c, d, s, u.yrs, o.yg, st));
+    CK(o.kind == 2 ? ncvpc1(c, d, s, st, u, o, r) : ncvrt1(c, d, s, st, u, o, r));
+  }
+  static const char *const kn[] = {"rate", "total", "pc"};
+  Frame f;
+  if (pool) {
+    f.str("pool", r.pl);
+  } else {
+    f.num("year", r.yr);
+  }
+  if (d.by) f.str("group", r.g);
+  f.num(kn[o.kind], r.est);
+  f.num("se", r.se);
+  f.num("lo", r.lo);
+  f.num("hi", r.hi);
+  f.num("cv", r.cv);
+  if (o.kind == 2) f.num("rse", r.rse);
+  f.num("nvic", r.nv);
+  if (o.kind != 2) f.num("n", r.n);
+  f.num("df", r.df);
+  f.lgl("flag", r.fl.data(), r.fl.size());
+  out = f.o;
+  return true;
+}
+
+bool ncvrt(Ctx &c, Val &out) {
+  Nopt o;
+  CK(ncvopt(c, o));
+  CK(ckarg(c, "est", {"rate", "total"}, o.kind));
+  CK(ckarg(c, "var", {"tsl", "brr"}, o.var));
+  CK(ckarg(c, "ci", {"log", "wald"}, o.ci));
+  return ncvest(c, o, nullptr, nullptr, out);
+}
+
+// ncvpc() (R/ncv.R).
+bool ncvpc(Ctx &c, Val &out) {
+  Nopt o;
+  CK(ncvopt(c, o));
+  o.kind = 2;
+  CK(ckarg(c, "var", {"tsl", "brr"}, o.var));
+  std::string chr;
+  CK(pnltxt(c, "chr", nullptr, chr));
+  Nv v;
+  CK(cknumd(c, "val", 1, v));
+  if (c.has("val")) CK(cknum(c, c["val"], "val", v, false));
+  return ncvest(c, o, &chr, &v.v, out);
+}
+
+// ncvdf() (R/ncv.R): each pair of groups as two domains of one svymx().
+bool ncvdf(Ctx &c, Val &out) {
+  int kind = 0;
+  CK(ckarg(c, "est", {"rate", "total"}, kind));
+  std::vector<double> yg, a, b;
+  CK(ncvyg(c, yg));
+  CK(ncvyrs(c, c["a"], "a", a));
+  CK(ncvyrs(c, c["b"], "b", b));
+  const Val &gp = c["grp"];
+  if (gp.t != Val::NUL && !c.has("by")) return ckstop(c, "`grp` needs `by`");
+  std::vector<std::string> grp;
+  if (gp.t != Val::NUL) {
+    bool okg = gp.t != Val::OBJ && vlen(gp) >= 1 && vlen(gp) <= 2;
+    for (std::size_t i = 0; okg && i < vlen(gp); ++i) {
+      std::string l;
+      okg = lab(gp.t == Val::ARR ? gp.a[i] : gp, l);
+      grp.push_back(l);
+    }
+    if (!okg) return ckstop(c, "`grp` must be one or two groups");
+    if (grp.size() == 1) grp.push_back(grp[0]);
+  }
+  Ncvd d;
+  CK(ncvdat(c, d, nullptr, nullptr));
+  std::vector<double> ys = a;
+  ys.insert(ys.end(), b.begin(), b.end());
+  std::sort(ys.begin(), ys.end());
+  ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+  auto in = [](const std::vector<double> &v, double e) { return std::find(v.begin(), v.end(), e) != v.end(); };
+  std::vector<std::size_t> s;
+  for (std::size_t q = 0; q < d.yr.size(); ++q) {
+    if (in(ys, d.yr[q])) s.push_back(q);
+  }
+  if (s.empty()) return ckstop(c, "no interview of positive weight in %s", ncvlab(ys).c_str());
+  Val st;
+  CK(ncvst(c, d, s, ys, yg, st));
+  std::vector<std::pair<std::string, std::string>> prs;
+  if (!d.by) {
+    prs.emplace_back("", "");
+  } else if (!grp.empty()) {
+    prs.emplace_back(grp[0], grp[1]);
+  } else {
+    std::vector<std::string> lev;
+    for (std::size_t q : s) lev.push_back(d.g[q]);
+    std::sort(lev.begin(), lev.end());
+    lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
+    for (const std::string &k : lev) prs.emplace_back(k, k);
+  }
+  bool share = false;
+  for (double e : a) share = share || in(b, e);
+  for (const auto &p : prs) {
+    if (share && p.first == p.second) return ckstop(c, "`a` and `b` share years of the same group");
+  }
+  const std::string la = ncvlab(a), lb = ncvlab(b);
+  std::vector<double> y, w;
+  for (std::size_t q : s) {
+    y.push_back(d.vw[q] / d.w[q]);
+    w.push_back(d.w[q]);
+  }
+  const Val ps = ncvps(d, s);
+  const double m = kind == 0 ? 1000 : 1;
+  std::vector<std::string> oa, ob, ga, gb;
+  std::vector<double> ea, sea, eb, seb, df, se, z, pv;
+  for (const auto &p : prs) {
+    std::vector<std::string> lb3(s.size());
+    bool anya = false, anyb = false;
+    for (std::size_t j = 0; j < s.size(); ++j) {
+      const std::size_t q = s[j];
+      const bool ia = in(a, d.yr[q]) && (!d.by || d.g[q] == p.first);
+      const bool ib = !ia && in(b, d.yr[q]) && (!d.by || d.g[q] == p.second);
+      lb3[j] = ia ? "a" : ib ? "b" : "-";
+      anya = anya || ia;
+      anyb = anyb || ib;
+    }
+    for (int t = 0; t < 2; ++t) {
+      if (t == 0 ? anya : anyb) continue;
+      const std::string &l = t == 0 ? la : lb;
+      if (!d.by) return ckstop(c, "no interview of positive weight in %s", l.c_str());
+      return ckstop(c, "group %s has no interview of positive weight in %s", (t == 0 ? p.first : p.second).c_str(),
+                    l.c_str());
+    }
+    Val x;
+    CK(ncvsvy(c, y, nullptr, w, st, ps, kind == 0 ? "mean" : "total", &lb3, "b", false, x));
+    const Val &e = vget(x, "est"), &k = vget(x, "cmp");
+    const std::vector<std::string> dom = ncvdom(e), dk = ncvdom(k);
+    const std::size_t ia = sat<std::size_t>(std::find(dom.begin(), dom.end(), "a") - dom.begin()),
+                      ib = sat<std::size_t>(std::find(dom.begin(), dom.end(), "b") - dom.begin()),
+                      kc = sat<std::size_t>(std::find(dk.begin(), dk.end(), "a") - dk.begin());
+    oa.push_back(la);
+    ob.push_back(lb);
+    ga.push_back(p.first);
+    gb.push_back(p.second);
+    ea.push_back(m * ncvcell(e, "est", ia));
+    sea.push_back(m * ncvcell(e, "se", ia));
+    eb.push_back(m * ncvcell(e, "est", ib));
+    seb.push_back(m * ncvcell(e, "se", ib));
+    df.push_back(m * ncvcell(k, "diff", kc));
+    se.push_back(m * ncvcell(k, "se", kc));
+    z.push_back(std::fabs(df.back()) / se.back());
+    pv.push_back(2 * clab_pnorm(-z.back()));
   }
   Frame f;
-  f.num("year", oy);
-  if (hasby) f.str("group", og);
-  f.num("rate", orate);
-  f.num("se", ose);
-  f.num("lo", olo);
-  f.num("hi", ohi);
-  f.num("cv", ocv);
-  f.num("nvic", onv);
-  f.num("n", on);
-  f.num("df", odf);
-  f.lgl("flag", ofl.data(), ofl.size());
+  f.str("a", oa);
+  f.str("b", ob);
+  if (d.by) {
+    f.str("ga", ga);
+    f.str("gb", gb);
+  }
+  f.num("ea", ea);
+  f.num("sea", sea);
+  f.num("eb", eb);
+  f.num("seb", seb);
+  f.num("diff", df);
+  f.num("se", se);
+  f.num("z", z);
+  f.num("p", pv);
+  out = f.o;
+  return true;
+}
+
+// ncvgvf() (R/ncv.R): generalised variance functions.
+
+// .ncvrep(): one value, or one per estimate.
+inline bool ncvrep(Ctx &c, std::vector<double> &v, std::size_t k, const char *nm) {
+  if (v.size() != 1 && v.size() != k) return ckstop(c, "`%s` must have one value per estimate, or one", nm);
+  if (v.size() == 1) v.assign(k, v[0]);
+  return true;
+}
+
+// .ncvgp1(): one parameter as the years' values of each estimate.
+inline bool ncvgp1(Ctx &c, const char *nm, double def, std::size_t k, std::vector<std::vector<double>> &out) {
+  const Val &o = c[nm];
+  bool list = false;
+  for (std::size_t i = 0; o.t == Val::ARR && i < o.a.size(); ++i) list = list || o.a[i].t == Val::ARR;
+  out.clear();
+  if (list) {
+    if (o.a.size() != 1 && o.a.size() != k) {
+      return ckstop(c, "`%s` must have one vector of years per estimate, or one", nm);
+    }
+    for (std::size_t j = 0; j < k; ++j) {
+      Nv d;
+      CK(cknum(c, o.a[o.a.size() == 1 ? 0 : j], nm, d, false));
+      out.push_back(d.v);
+    }
+    return true;
+  }
+  Nv d;
+  if (o.t == Val::NUL) {
+    d.v = {def};
+  } else {
+    CK(cknum(c, o, nm, d, false));
+  }
+  CK(ncvrep(c, d.v, k, nm));
+  for (double e : d.v) out.push_back({e});
+  return true;
+}
+
+bool ncvgvf(Ctx &c, Val &out) {
+  if (!c.has("b") || !c.has("c")) return ckstop(c, "`b` and `c` must be given");
+  int kind = 0, ci = 0;
+  CK(ckarg(c, "est", {"total", "pc", "rate"}, kind));
+  CK(ckarg(c, "ci", {"log", "wald"}, ci));
+  bool test = false;
+  CK(flagj(c, "test", false, test));
+  Nv xv;
+  CK(cknum(c, c["x"], "x", xv, false, 0));
+  const std::vector<double> &x = xv.v;
+  const std::size_t k = x.size();
+  Nv npv;
+  CK(cknumd(c, "np", 1000, npv, -HUGE_VAL, HUGE_VAL, true));
+  const double np = npv[0];
+  std::vector<double> n;
+  if (kind != 0) {
+    if (!c.has("n")) return ckstop(c, "`n` is needed for est = \"%s\"", kind == 1 ? "pc" : "rate");
+    Nv nv;
+    CK(cknum(c, c["n"], "n", nv, false, -HUGE_VAL, HUGE_VAL, true));
+    n = nv.v;
+    CK(ncvrep(c, n, k, "n"));
+    const double top = kind == 1 ? 100 : np;
+    for (double e : x) {
+      if (e > top) return ckstop(c, "`x` must be at most %s for est = \"%s\"", rfmt7(top).c_str(), kind == 1 ? "pc" : "rate");
+    }
+  }
+  Nv rv, rh, lvv;
+  if (c.has("rhoy")) {
+    CK(cknum(c, c["rhoy"], "rhoy", rv, false, -1, 1));
+  } else {
+    rv.v = {0};
+  }
+  CK(ncvrep(c, rv.v, k, "rhoy"));
+  CK(cknumd(c, "rho", 0, rh, -1, 1));
+  CK(cknumd(c, "level", 0.95, lvv));
+  const double lv = lvv[0];
+  if (!(lv > 0 && lv < 1)) return ckstop(c, "`level` must be strictly between 0 and 1");
+  if (test && k != 2) return ckstop(c, "`test = TRUE` compares two estimates: `x` must have two");
+  // .ncvgpar(): the parameters of each estimate, pooled over its years
+  static const char *const pn[] = {"a", "b", "c"};
+  std::vector<std::vector<double>> pv[3];
+  for (int j = 0; j < 3; ++j) CK(ncvgp1(c, pn[j], 0, k, pv[j]));
+  std::vector<double> par[3];
+  for (std::size_t i = 0; i < k; ++i) {
+    std::size_t ny = 1;
+    for (int j = 0; j < 3; ++j) ny = std::max(ny, pv[j][i].size());
+    for (int j = 0; j < 3; ++j) {
+      if (pv[j][i].size() != 1 && pv[j][i].size() != ny) {
+        return ckstop(c, "`a`, `b` and `c` must give an estimate one number of years");
+      }
+    }
+    const double dn = static_cast<double>(ny), f = dn + rv.v[i] * (3 * dn - 4);
+    const double dv[3] = {dn * dn, dn, std::pow(dn, 1.5)};
+    for (int j = 0; j < 3; ++j) {
+      if (ny == 1) {
+        par[j].push_back(pv[j][i][0]);
+        continue;
+      }
+      long double t = 0;
+      for (std::size_t y = 0; y < ny; ++y) t += pv[j][i].size() == 1 ? pv[j][i][0] : pv[j][i][y];
+      par[j].push_back(static_cast<double>(t) / dn * f / dv[j]);
+    }
+  }
+  // .ncvgv(): the variances
+  std::vector<double> v(k), se(k, NaN);
+  for (std::size_t i = 0; i < k; ++i) {
+    const double e = x[i];
+    if (kind == 0) {
+      v[i] = par[0][i] * (e * e) + par[1][i] * e + par[2][i] * e * std::sqrt(e);
+    } else {
+      const double t = kind == 1 ? 100 : np;
+      v[i] = par[1][i] * e * (t - e) / n[i] + par[2][i] * e * (std::sqrt(t * e) - e) / std::sqrt(n[i]);
+    }
+    if (v[i] >= 0) se[i] = std::sqrt(v[i]);
+  }
+  Frame f;
+  if (test) {
+    // .ncvgt()
+    double s = NaN;
+    if (v[0] >= 0 && v[1] >= 0) {
+      const double u = v[0] + v[1] - 2 * rh[0] * std::sqrt(v[0] * v[1]);
+      if (u >= 0) s = std::sqrt(u);
+    }
+    const double dd = x[0] - x[1], z = std::fabs(dd) / s;
+    const double r[8] = {x[0], se[0], x[1], se[1], dd, s, z, 2 * clab_pnorm(-z)};
+    static const char *const rn[] = {"ea", "sea", "eb", "seb", "diff", "se", "z", "p"};
+    for (int j = 0; j < 8; ++j) f.num(rn[j], r + j, 1);
+    out = f.o;
+    return true;
+  }
+  const double q = clab_qnorm(0.5 + lv / 2);
+  std::vector<double> lo(k), hi(k), cv(k);
+  for (std::size_t i = 0; i < k; ++i) {
+    if (ci == 1) {
+      lo[i] = x[i] - q * se[i];
+      hi[i] = x[i] + q * se[i];
+    } else if (kind == 1) {
+      ncvlgt(x[i], se[i], q, lo[i], hi[i]);
+    } else {
+      ncvci(x[i], se[i], q, false, lo[i], hi[i]);
+    }
+    cv[i] = x[i] != 0 ? 100 * se[i] / x[i] : NA;
+  }
+  f.num("est", x);
+  f.num("a", par[0]);
+  f.num("b", par[1]);
+  f.num("c", par[2]);
+  f.num("se", se);
+  f.num("lo", lo);
+  f.num("hi", hi);
+  f.num("cv", cv);
   out = f.o;
   return true;
 }
