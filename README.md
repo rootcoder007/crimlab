@@ -245,7 +245,9 @@ person, case, incident, transaction or interview):
   errors, intervals and BJS's reliability flag (`ncvrt()`); the
   percentage of victimisations with a characteristic (`ncvpc()`); tests
   of the difference between years or groups (`ncvdf()`); standard errors
-  from the published generalised variance functions (`ncvgvf()`); and the
+  from the published generalised variance functions (`ncvgvf()`); rates,
+  totals and percentages for states or any area, with BJS's state-level
+  evaluation criteria and tests (`ncvst()`); and the
   trend figure of BJS's bulletins and the comparison of two methods
   (`ncvplt()`).
 * Experiments and trials: the randomisation test with the interval it
@@ -713,10 +715,11 @@ more than a citation shows.
   Ángela Zorro Medina's studies of criminal procedure reform (Zorro Medina
   2020; Acosta, Mejia and Zorro Medina 2023).
 * `gologt()` fits ordinal logits whose slopes may differ by threshold,
-  cumulative or adjacent-category; `acatlg()` and `bayord()` fit the
-  adjacent-category form by maximum likelihood and by posterior draws, the
-  form O'Connell and Laniyonu (2025) use for risk-assessment levels in
-  Canadian federal prisons. The tests of spatial dependence in areal
+  cumulative or adjacent-category. `acatlg()` and `bayord()` (and
+  `gologt(fam = "acat")`) fit the adjacent-category form, by maximum
+  likelihood and by posterior draws; it is the form whose predicted
+  probabilities reproduce those O'Connell and Laniyonu (2025) publish for
+  risk-assessment levels in Canadian federal prisons. The tests of spatial dependence in areal
   residuals (`gmoran()`, `lmspd()`) follow the use Professor Ayobami
   Laniyonu (2018) made of Moran's I and of Lagrange multiplier tests.
 * The stock and flow measures of a custodial population (`stkflw()`:
@@ -767,8 +770,10 @@ who reviewed this work before it was a package.
 
 `citation("crimlab")` gives the reference for the installed version:
 
-> Ruhela, V. S. (2026). *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
+> Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
 > R package. <https://github.com/rootcoder007/crimlab>
+
+`citation("crimlab")` gives the entry with the year and version of the installed package.
 
 ## Licence
 
