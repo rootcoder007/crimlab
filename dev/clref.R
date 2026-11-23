@@ -2699,6 +2699,11 @@ ok("rcttml", data = rtd, y = "y", d = "t", x = "prior")
 ok("rcttml", data = rtd, y = "b", d = "t", x = "prior", fam = "binomial", g = 0.5)
 ok("rcttml", data = rtd, y = "y", d = "t", x = "prior", inter = TRUE, gx = TRUE, bounds = c(-10, 40))
 bad("rcttml", data = rtd, y = "y", d = "t", gx = TRUE)
+ok("rcttml", data = rtd, y = "y", d = "t", x = "prior", se = "hc2")
+ok("rcttml", data = rtd, y = "y", d = "t", x = "prior", inter = TRUE, se = "hc2")
+ok("rcttml", data = rtd, y = "b", d = "t", x = "prior", fam = "binomial", se = "if")
+ok("rcttml", data = rtd, y = "y", d = "t", x = "prior", gx = TRUE, se = "if")
+bad("rcttml", data = rtd, y = "b", d = "t", x = "prior", fam = "binomial", se = "hc2")
 rsd <- local({
   i <- 1:60
   data.frame(x = c("a", "b", "c")[(i * 7 + i %/% 5) %% 3 + 1], y = c("no", "yes")[((i * 5 + i %/% 7) %% 2) + 1],
