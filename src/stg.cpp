@@ -266,9 +266,21 @@ void stat(const stg &s, const std::vector<int> &idx, std::vector<int> &ev, doubl
 
 void boot(const stg &s, const int *cl, int ncl, int reps, std::uint64_t seed,
           std::vector<int> &ev, int ns, double *se) {
-  // the units of each cluster
-  std::vector<std::vector<int>> mem(z(ncl));
-  for (int i = 0; i < s.nu; ++i) mem[z(cl[i])].push_back(i);
+  // the units of each cluster that the estimate uses (the rule of the
+  // callers' idx: units treated from the first period are left out, but
+  // by mthd 2), and the clusters drawn from: those with such a unit
+  std::vector<std::vector<int>> all(z(ncl)), mem;
+  for (int i = 0; i < s.nu; ++i) {
+    if (s.mthd == 2 || s.g[i] > 0) all[z(cl[i])].push_back(i);
+  }
+  for (auto &m : all) {
+    if (!m.empty()) mem.push_back(std::move(m));
+  }
+  const int nk = static_cast<int>(mem.size());
+  if (nk < 2) {
+    for (int q = 0; q < ns; ++q) se[q] = qnan;
+    return;
+  }
   kutil::rng g(seed);
   std::vector<kutil::ksum> s1(z(ns)), s2(z(ns));
   std::vector<double> nn(z(ns), 0.0), v(z(ns));
@@ -276,8 +288,8 @@ void boot(const stg &s, const int *cl, int ncl, int reps, std::uint64_t seed,
   for (int r = 0; r < reps; ++r) {
     if (kutil::stop(8.0 * s.nu)) return;
     idx.clear();
-    for (int c = 0; c < ncl; ++c) {
-      const auto &m = mem[z(g.below(ncl))];
+    for (int c = 0; c < nk; ++c) {
+      const auto &m = mem[z(g.below(nk))];
       idx.insert(idx.end(), m.begin(), m.end());
     }
     stat(s, idx, ev, v.data());
