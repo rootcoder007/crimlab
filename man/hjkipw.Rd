@@ -108,9 +108,9 @@ sampling without replacement from a finite universe. \emph{Journal of the
 American Statistical Association}, 47(260), 663-685.
 \doi{10.1080/01621459.1952.10483446}
 
-Hajek, J. (1971). Comment on a paper by D. Basu. In V. P. Godambe and
-D. A. Sprott (eds.), \emph{Foundations of Statistical Inference}. Holt,
-Rinehart and Winston.
+\enc{Hájek}{Hajek}, J. (1971). Comment on a paper by D. Basu. In V. P.
+Godambe and D. A. Sprott (eds.), \emph{Foundations of Statistical
+Inference}, p. 236. Holt, Rinehart and Winston, Toronto.
 
 Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting
 via the propensity score in estimation of causal treatment effects: a
