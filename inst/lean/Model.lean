@@ -1,7 +1,8 @@
 /-
   crimlab: inst/lean/Model.lean
 
-  Outcome models (mnlogt(), mlpfit(), mlvlgt(), qntreg(), lgtreg()).
+  Outcome models (mnlogt(), mlpfit(), mlvlgt(), qntreg(), lgtreg(),
+  dynprb()).
 
     * Multinomial logit: the probabilities exp(v_k) / sum exp(v_l) are
       positive and sum to 1, and do not change when the same number is
@@ -13,6 +14,8 @@
     * Random-intercept logit: the intraclass correlation s2 / (s2 + pi^2 /
       3) lies in [0, 1) and rises with s2; the median odds ratio
       exp(sqrt(2 s2) q), q >= 0, is at least 1.
+    * A partial effect on the probability scale lies in [-1, 1]; the
+      share s2 / (1 + s2) of a probit random intercept lies in [0, 1).
     * Quantile regression: the check loss e (tau - 1(e < 0)) is the larger
       of tau e and (tau - 1) e, so it is not negative, convex, and scales
       with a positive factor.
@@ -139,5 +142,19 @@ theorem check_scale (tau e c : ℝ) (hc : 0 < c) : check tau (c * e) = c * check
   · have : ¬ c * e < 0 := not_lt.mpr (mul_nonneg hc.le (not_lt.mp h))
     simp [h, this]
     ring
+
+/-- A partial effect on the probability scale, the difference of two
+probabilities, lies in [-1, 1]. -/
+theorem prob_diff_mem (p q : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (q0 : 0 ≤ q) (q1 : q ≤ 1) :
+    -1 ≤ p - q ∧ p - q ≤ 1 := by
+  constructor <;> linarith
+
+/-- The share of the latent variance due to a random intercept of variance
+s2 in a probit, s2 / (1 + s2), lies in [0, 1). -/
+theorem probit_icc_mem (s2 : ℝ) (h : 0 ≤ s2) : 0 ≤ s2 / (1 + s2) ∧ s2 / (1 + s2) < 1 := by
+  constructor
+  · positivity
+  · rw [div_lt_one (by linarith)]
+    linarith
 
 end Crimlab.Model
