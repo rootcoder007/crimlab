@@ -203,3 +203,60 @@ test_that("separation, non-convergence and bad input are refused", {
   expect_error(svyreg(d$yg, d["a"], maxit = 0), "`maxit`")
   expect_error(svyreg(d$yg, d["a"], df = 0), "`df` must be at least 1")
 })
+
+test_that("strata of one unit: fail, certainty, adjust as in survey", {
+  st <- ifelse(d$block == 18, "lone", ifelse(d$block == 17, "lone2",
+                                             d$region))
+  f <- function(...) {
+    svyreg(d$yg, d[c("a", "sex")], d$w, st, d$block, ...)
+  }
+  expect_error(f(), "a stratum has one first-stage unit")
+  # stored: survey 4.5 with options(survey.lonely.psu = )
+  expect_equal(f(lonely = "certainty")$coef$se,
+               c(0.1138064632435, 0.0702570461575, 0.2126072166513),
+               tolerance = 1e-11)
+  expect_equal(f(lonely = "adjust")$coef$se,
+               c(0.124598405474, 0.0813667334911, 0.2280999274203),
+               tolerance = 1e-11)
+  expect_identical(f(lonely = "adjust")$df, 13)
+  m <- function(...) {
+    svyreg(d$y, w = d$w, strata = st, psu = d$block, ...)$coef$se
+  }
+  expect_equal(c(m(lonely = "certainty"), m(lonely = "adjust")),
+               c(0.138436785844, 0.140161984863), tolerance = 1e-11)
+  N <- ifelse(st %in% c("lone", "lone2"), 4, d$N)
+  expect_equal(c(m(fpc = N, lonely = "certainty"),
+                 m(fpc = N, lonely = "adjust")),
+               c(0.127898215677, 0.129299776944), tolerance = 1e-11)
+  # without such a stratum the choice changes nothing
+  expect_identical(
+    cs(svyreg(d$yg, d["a"], d$w, d$region, d$block, lonely = "adjust")),
+    cs(svyreg(d$yg, d["a"], d$w, d$region, d$block))
+  )
+  expect_error(f(lonely = "average"), "`lonely` must be one of")
+  expect_error(f(lonely = "adjust", type = "jkn"),
+               "`lonely` is for the variance by linearisation")
+  skip_if_not_installed("survey")
+  op <- options(survey.lonely.psu = "adjust")
+  on.exit(options(op))
+  dd <- cbind(d, st = st)
+  ds <- survey::svydesign(ids = ~block, strata = ~st, weights = ~w,
+                          data = dd)
+  g <- survey::svyglm(yb ~ a + sex, ds, family = quasibinomial(),
+                      epsilon = 1e-14, maxit = 100)
+  r <- svyreg(d$yb, d[c("a", "sex")], d$w, st, d$block, fam = "binomial",
+              lonely = "adjust")
+  expect_equal(r$coef$se, unname(survey::SE(g)), tolerance = 1e-8)
+})
+
+test_that("mean bootstrap weights and a keyed table pass through", {
+  a <- svyreg(d$yb, d["a"], d$w, rep = RW, fam = "binomial")
+  b <- svyreg(d$yb, d["a"], d$w, rep = RW, fam = "binomial", mean = 12)
+  expect_equal(b$coef$se, sqrt(12) * a$coef$se, tolerance = 1e-13)
+  expect_identical(b$var, "boot")
+  id <- 1:180
+  tab <- data.frame(id = rev(id), RW[180:1, ])
+  k <- svyreg(d$yb, d["a"], d$w, rep = tab, fam = "binomial", mean = 12,
+              id = id)
+  expect_identical(cs(k), cs(b))
+})
