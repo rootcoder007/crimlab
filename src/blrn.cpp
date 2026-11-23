@@ -209,3 +209,56 @@ SEXP C_clab_r_rfclp(SEXP x, SEXP ncat, SEXP K, SEXP off, SEXP var, SEXP cut, SEX
 }
 
 }  // extern "C"
+
+extern "C" {
+
+// sgbst(): dist 0..5; y double (0/1 for the classes); w the case weights;
+// ctl: ntree, nsplit, minnode, maxcat; fold NULL or 0..nf-1. With nf > 0
+// only the cross-validated path `cv`.
+SEXP C_clab_r_sgbst(SEXP x, SEXP ncat, SEXP dist, SEXP alpha, SEXP y, SEXP w, SEXP ctl, SEXP shr, SEXP bag, SEXP seed,
+                    SEXP fold, SEXP nf) {
+  using namespace blrn;
+  clab::who = "sgbst";
+  int np = 0;
+  const int *c = INTEGER_RO(ctl);
+  const int n = nr(x), p = nc(x);
+  const lrx::BstIn in = {REAL_RO(x), n, p, INTEGER_RO(ncat), i1(dist), d1(alpha), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2],
+                         c[3], d1(shr), d1(bag), static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), i1(nf),
+                         ip(fold)};
+  lrx::BstOut *o = held<lrx::BstOut>(&np);
+  clab::kchk(lrx::sgbst(in, *o), nullptr);
+  static const char *const nm[] = {"f0", "fit", "dev", "cv", "infl", "mdl"};
+  SEXP r = lst(6, nm, &np);
+  SET_VECTOR_ELT(r, 0, Rf_ScalarReal(o->f0));
+  SET_VECTOR_ELT(r, 1, dv(o->fit, &np));
+  SET_VECTOR_ELT(r, 2, dv(o->dev, &np));
+  SET_VECTOR_ELT(r, 3, dv(o->cv, &np));
+  SET_VECTOR_ELT(r, 4, dv(o->infl, &np));
+  static const char *const mn[] = {"off", "var", "cut", "cat", "cs", "lft", "rgt", "val"};
+  SEXP m = lst(8, mn, &np);
+  SET_VECTOR_ELT(m, 0, iv(o->m.off, 0, &np));
+  SET_VECTOR_ELT(m, 1, iv(o->m.var, 0, &np));
+  SET_VECTOR_ELT(m, 2, dv(o->m.cut, &np));
+  SET_VECTOR_ELT(m, 3, iv(o->m.cat, 0, &np));
+  SET_VECTOR_ELT(m, 4, iv(o->m.cs, 0, &np));
+  SET_VECTOR_ELT(m, 5, iv(o->m.lft, 0, &np));
+  SET_VECTOR_ELT(m, 6, iv(o->m.rgt, 0, &np));
+  SET_VECTOR_ELT(m, 7, dv(o->m.val, &np));
+  SET_VECTOR_ELT(r, 5, m);
+  UNPROTECT(np);
+  return r;
+}
+
+// F at the rows of x from the first ntree trees of a stored ensemble.
+SEXP C_clab_r_sgbsp(SEXP x, SEXP ncat, SEXP f0, SEXP ntree, SEXP off, SEXP var, SEXP cut, SEXP cat, SEXP cs, SEXP lft,
+                    SEXP rgt, SEXP val) {
+  clab::who = "sgbst";
+  const int n = Rf_nrows(x);
+  SEXP f = PROTECT(Rf_allocVector(REALSXP, n));
+  lrx::bstrun(REAL_RO(x), n, INTEGER_RO(ncat), Rf_asReal(f0), Rf_asInteger(ntree), INTEGER_RO(off), INTEGER_RO(var),
+              REAL_RO(cut), INTEGER_RO(cat), INTEGER_RO(cs), INTEGER_RO(lft), INTEGER_RO(rgt), REAL_RO(val), REAL(f));
+  UNPROTECT(1);
+  return f;
+}
+
+}  // extern "C"
