@@ -82,6 +82,21 @@ reference:
       - lwss
       - chmb
       - cmpsc
+      - lrfpp
+      - hapmp
+      - alfreq
+      - hwex
+      - betaw
+      - sclr
+      - ncpost
+      - ncntst
+      - dvisc
+      - sslr
+      - scrlr
+      - lrperf
+      - bbxerr
+      - lrverb
+      - lrdec
   - title: Forensic accounting
     desc: Scores of financial statements (Altman's Z and Beneish's M) and
       tests of the digits and amounts in ledgers and invoices; the first

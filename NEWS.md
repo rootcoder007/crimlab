@@ -275,6 +275,20 @@
   against independence), a lock-box hold-out and a proxy audit with a
   permutation test; intervals by resampling decision-makers, which the
   paper does not give, are labelled as such.
+* Fifteen functions from the *Handbook of Forensic Statistics* (Banks,
+  Kafadar, Kaye and Tackett, 2021): `lrfpp()` (a reported match with a
+  false-positive rate), `hapmp()` (Y-STR and mtDNA haplotypes), `alfreq()`
+  (Dirichlet uncertainty of a match probability), `hwex()` (exact and
+  permutation Hardy-Weinberg tests), `betaw()` (allele-matching theta and
+  kinship), `sclr()` (semi-continuous mixture ratio with drop-out and
+  drop-in), `ncpost()` (posterior on the number of contributors),
+  `ncntst()` (non-contributor test), `dvisc()` (kinship screen of remains
+  against relatives), `sslr()` (specific-source normal ratio), `scrlr()`
+  (score-to-ratio calibration by logistic regression, LDA or kernel
+  densities), `lrperf()` (Cllr, Brier, AUC, EER, misleading evidence),
+  `bbxerr()` (black-box error rates under three treatments of
+  inconclusives), `lrverb()` (ENFSI, Nordgaard and Jeffreys scales) and
+  `lrdec()` (decision analysis).
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

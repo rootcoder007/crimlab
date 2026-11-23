@@ -1681,6 +1681,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jrsk.inc"
 #include "jpq.inc"
 #include "jjdg2.inc"
+#include "jfra.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2304,6 +2305,21 @@ const Ent ents[] = {
     {"rerank", "y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?", jd2::rerank},
     {"jdgdm", "y rel risk jhat imp? cells? alpha? rmax? bins? len? dm? strata? q? minj? nq? w? narm?", jd2::jdgdm},
     {"prxaud", "x y grp drop? lrn? nfold? cut? ntree? seed? nperm? strata? narm?", jd2::prxaud},
+    {"lrfpp", "m f fn?", fra::lrfpp},
+    {"hapmp", "x n theta? mthd? level?", fra::hapmp},
+    {"lrverb", "lr scale?", fra::lrverb},
+    {"lrdec", "lr prior rl? alpha? astar?", fra::lrdec},
+    {"sslr", "eu es mu cb cu cs?", fra::sslr},
+    {"scrlr", "x same diff mthd? bw? level?", fra::scrlr},
+    {"lrperf", "same diff p0? k? level?", fra::lrperf},
+    {"bbxerr", "truth call examiner? pos? neg? inc? level? nboot? seed? narm?", fra::bbxerr},
+    {"hwex", "geno nsim? seed? narm?", fra::hwex},
+    {"betaw", "cnt? dose? narm?", fra::betaw},
+    {"ncpost", "mix freq ref? known? xmax? prior?", fra::ncpost},
+    {"ncntst", "mix freq ref poi known? xp? xd? nsim? seed? level? emax?", fra::ncntst},
+    {"sclr", "alle freq ref? hp? nc hd? d? pc? theta?", fra::sclr},
+    {"alfreq", "prof cnt theta? a? q? nsim? seed?", fra::alfreq},
+    {"dvisc", "rem refs freq rel", fra::dvisc},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
