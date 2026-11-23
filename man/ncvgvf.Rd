@@ -16,7 +16,11 @@ ncvgvf(
   test = FALSE,
   rho = 0,
   level = 0.95,
-  ci = c("log", "wald")
+  ci = c("log", "wald"),
+  year = NULL,
+  set = NULL,
+  crime = NULL,
+  table = FALSE
 )
 }
 \arguments{
@@ -45,8 +49,21 @@ estimate: one per estimate (or one for all).}
 \item{level}{The confidence level of the interval.}
 
 \item{ci}{\code{"log"} (the default) or \code{"wald"}.}
+
+\item{year}{\code{NULL}, or the collection year of each estimate (one for
+all), a list of the years of each pooled estimate: the year of the
+bundled parameters and correlations.}
+
+\item{set}{With \code{year}, the parameter set of each estimate (or one for
+all): \code{"person"}, \code{"pdom"}, \code{"property"} or \code{"propdom"}.}
+
+\item{crime}{With \code{year}, the type of crime of the correlations: a row
+of the \code{rho} table (\code{"violent"}, \code{"burglary"}).}
+
+\item{table}{\code{TRUE} to return the bundled tables.}
 }
 \value{
+With \code{table = TRUE}, a list of two data frames, \code{par} and \code{rho}.
 With \code{test = FALSE}, a data frame with a row per estimate:
 \code{est}, \code{a}, \code{b} and \code{c} (the parameters used, pooled for a pooled
 estimate), \code{se}, \code{lo}, \code{hi} and \code{cv}. With \code{test = TRUE}, one row:
@@ -116,19 +133,55 @@ normal. The guide sets \eqn{\hat\rho = 0}{rho = 0} for two domains of
 one year, two pooled estimates, two years that are not consecutive and
 two types of crime (Couzens et al., section 3.1.1).
 
-The parameters (and the correlations) are published by year: the
-direct-variance guide prints those of 1993 to 2012 (Shook-Sa, Couzens
-and Berzofsky 2015, appendix B.4), and later ones come with the
-documentation of each year's public file. None is bundled: give the
-ones of the estimate.
+The parameters and the correlations are published by year, and those
+of 1993 to 2014 are bundled: with \code{year} (and \code{set}), \code{a}, \code{b} and \code{c}
+not given are those of the year and parameter set, and with \code{crime},
+\code{rhoy} and \code{rho} not given are the 2-year correlations of the type of
+crime: for a pooled estimate that of its two most recent years; for
+the test of two single years, that of the two years, 0 for one year
+(two domains) and for years three or more apart, and for two years two
+apart 0 unless the table has the pair (the guide sets it to 0, the
+2016 documentation prints those of 2012-2014 and 2013-2015); for two
+pooled estimates 0 (the guide's example 4). A correlation that is
+needed and not bundled is refused, as is a year without bundled
+parameters: those of the years from 2015 on are printed in the
+codebook of each year's file (ICPSR, National Archive of Criminal
+Justice Data) and must be given. Given values always win.
 
-Errors: \code{b} or \code{c} not given; \code{x} not numbers of 0 or more, a
+\code{table = TRUE} returns the bundled tables: \code{par}, a row per year and
+set, \code{year}, \code{set} (\code{"person"}, \code{"pdom"}, \code{"property"} and \code{"propdom"},
+the overall and domain parameters of personal and of property crimes,
+sets 1 to 4 of the sources), \code{a}, \code{b} and \code{c}; and \code{rho}, a row per type
+of crime (\code{crime}) and a column per pair of years (\code{"2011-2012"}). The
+parameters 1993-2014 are those of appendix B of Couzens et al.
+(identical, for 1993 to 2012, to appendix B.4 of Shook-Sa, Couzens and
+Berzofsky 2015); the correlations of consecutive years 1993-2014 those
+of its appendix C, tables C-1 to C-4; those of 2014-2015, 2012-2014 and
+2013-2015 those of appendix G of the 2016 technical documentation (BJS
+2017, NCJ 251442, whose 2013-2014 column matches table C-2 and C-4).
+The rows of \code{rho}, in the order of the tables: \code{personal}, \code{violent},
+\code{vcomp} and \code{vatt} (completed and attempted violence), \code{rsa}, \code{rape},
+\code{rapec}, \code{rapea}, \code{sexasl}, \code{robbery}, \code{robc}, \code{robci}, \code{robcn},
+\code{roba}, \code{robai}, \code{roban} (completed or attempted, with or without
+injury), \code{assault}, \code{aggasl}, \code{aggci}, \code{agga}, \code{smpasl}, \code{smpci},
+\code{smpa}, \code{ptheft} (purse snatching or pocket picking), \code{ptc}, \code{pta};
+\code{property}, \code{burglary}, \code{burc}, \code{burf}, \code{buru}, \code{bura} (completed,
+forcible entry, unlawful entry, attempted), \code{mvt}, \code{mvtc}, \code{mvta},
+\code{theft}, \code{thc}, \code{th50}, \code{th249}, \code{th250}, \code{thna} (completed thefts by
+value), \code{tha}. They are works of the United States government,
+transcribed by the script \code{dev/ncvgvf.R} of the source repository and
+stored in the package's \code{presets} folder (\code{gvf.tsv}, \code{gvfrho.tsv}).
+
+Errors: \code{b} or \code{c} not given without \code{year}; \code{x} not numbers of 0 or
+more, a
 percentage above 100 or a rate above \code{np}; \code{n} missing for a
 percentage or a rate, or not positive; \code{a}, \code{b} or \code{c} not one value
 (or one vector of years) per estimate, or the vectors of an estimate
 of different lengths; \code{rhoy} or \code{rho} outside -1 to 1; \code{level} not
 strictly between 0 and 1; \code{test = TRUE} without exactly two
-estimates.
+estimates; \code{year} not whole numbers (or a list of them) one per
+estimate, \code{set} missing or not one of its four names, \code{crime} not a
+row of the table, a year or a correlation not bundled.
 }
 \examples{
 # violent victimisations in 2012, the overall personal-crime parameters
@@ -142,17 +195,29 @@ ncvgvf(10554559, a = list(c(-0.00020353, -0.00028723, -0.00020722)),
        rhoy = 0.14)
 # the rate of simple assault in 2012 per 1,000 persons
 ncvgvf(18.2, 261996322, b = 6439, c = 3.704, est = "rate")
+# the same from the bundled tables
+ncvgvf(6842593, year = 2012, set = "person")
+ncvgvf(c(5812523, 6842593), year = 2011:2012, set = "person",
+       crime = "violent", test = TRUE)
+ncvgvf(10554559, year = list(2010:2012), set = "property",
+       crime = "burglary")
+head(ncvgvf(table = TRUE)$par)
 }
 \references{
 Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. \emph{Users' Guide
 to the National Crime Victimization Survey (NCVS) Generalized
 Variance Functions}. RTI International, for the Bureau of Justice
-Statistics, Washington, DC.
+Statistics, Washington, DC. Appendices B (GVF parameters, 1993-2014)
+and C (2-year correlations, 1993-2014, tables C-1 to C-4).
 
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide
 to National Crime Victimization Survey (NCVS) Direct Variance
 Estimation}. NCJ 249474. Bureau of Justice Statistics, Washington,
-DC.
+DC. Appendix B.4.
+
+Bureau of Justice Statistics (2017). \emph{National Crime Victimization
+Survey, 2016: Technical Documentation}. NCJ 251442. Washington, DC.
+Appendices F and G.
 
 Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,
 M., Smiley-McDonald, H. and Krebs, C. (2015). \emph{Evaluation of Direct

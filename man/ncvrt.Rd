@@ -13,13 +13,15 @@ ncvrt(
   abroad = FALSE,
   cap = 10,
   level = 0.95,
-  est = c("rate", "total"),
+  est = c("rate", "total", "prev", "incident"),
   pool = NULL,
   var = c("tsl", "brr"),
   fay = 0,
   cvmax = 30,
   ci = c("log", "wald"),
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  prev = c("ovam", "old", "oiam"),
+  tis = NULL
 )
 }
 \arguments{
@@ -47,8 +49,9 @@ from 6, 10 by default (BJS since 2012).}
 
 \item{level}{The confidence level of the intervals.}
 
-\item{est}{\code{"rate"} (the default) or \code{"total"}, the number of
-victimisations.}
+\item{est}{\code{"rate"} (the default), \code{"total"}, the number of
+victimisations, \code{"prev"}, the prevalence, or \code{"incident"}, the number
+of incidents.}
 
 \item{pool}{\code{NULL}, or the years to pool: a vector of years (one
 estimate) or a list of them (one estimate each, named by the list's
@@ -67,13 +70,23 @@ not flagged: 30 by default.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers.}
+
+\item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
+\code{"old"} or \code{"oiam"}.}
+
+\item{tis}{For \code{prev = "oiam"}, the name of the column of \code{pop} holding
+the time in sample of the interview, 1 to 7 (the documents name no
+variable: take it from the codebook of the year's file).}
 }
 \value{
 A data frame with a row per year (or pool) and domain: \code{year}
 (or \code{pool}, the label of the years), \code{group} (with \code{by}), \code{rate} per
-1,000 (or \code{total}), \code{se}, \code{lo} and \code{hi}, \code{cv} (percent), \code{nvic} (the
-victimisations in the estimate, with their series), \code{n} (the
-interviews), \code{df} and \code{flag}; attribute \code{"unmatched"}, the
+1,000 (or \code{total} or \code{incident}), \code{se}, \code{lo} and \code{hi}, \code{cv} (percent),
+\code{nvic} (the victimisations in the estimate, with their series), \code{n}
+(the interviews), \code{df} and \code{flag}; for \code{est = "prev"}, \code{prev}
+(percent), \code{se}, \code{lo}, \code{hi}, \code{cv}, \code{rse}, \code{vict} and \code{sev} (the number
+of victims and its standard error), \code{nvic} (the victims of the
+sample), \code{n}, \code{df} and \code{flag}. Attribute \code{"unmatched"}, the
 victimisations of the type with no interview of positive weight to
 carry them (left out).
 }
@@ -200,6 +213,101 @@ trespassing (31-33), \code{"mvt"} motor vehicle theft (40, 41) and
 (\code{V4022} 1) are left out, as in BJS's reports (Thompson and Tapp
 2023), unless \code{abroad = TRUE}.
 
+\code{est = "incident"} counts incidents, criminal acts however many
+victims they had, rather than victimisations: each victimisation is
+weighted by its incident weight \eqn{u_l}, the series-adjusted
+victimisation weight divided by the number of persons victimised in the
+incident as the respondent reported it; for a property crime, whose
+victim is the household, the incident weight is the series-adjusted
+victimisation weight itself (BJS 2017, chapter 5, "Series crimes" and
+"Multiple victims"; Tapp and Coen 2025, Methodology). The total is
+\eqn{\hat t = \sum_{l \in C, D} u_l}{t = sum(u)} (BJS 2017, chapter 6,
+"Total crime estimates"), with the variance of a total above. The
+incident weight is read from \code{SERIES_IWEIGHT} of the incident records
+of the concatenated file, ICPSR 38604 (BJS's series incident weight,
+kept by \code{\link[=ncvjn]{ncvjn()}} as \code{winc}); without that column a property crime
+takes the series-adjusted victimisation weight and a personal crime is
+refused. \code{nvic} still counts the victimisations of the estimate.
+
+\code{est = "prev"} is the prevalence: the percentage of persons (personal
+crimes) or households (property crimes) victimised at least once in the
+year, \code{prev}, and their number, \code{vict} (with its standard error
+\code{sev}). An interview reports the type when a victimisation of the type
+(a series counting like any other) is attached to it; person or
+household \eqn{k} of a collection year is a victim, \eqn{V_k = 1}, when
+one of its interviews of the year (one or two, \code{IDPER} or \code{IDHH} with
+the year of \code{YEARQ}) reports it, and the indicator is put on every
+interview of \eqn{k} that year (Berzofsky, Zimmer and Krebs 2024,
+sections 1.2.1 and 5.1). With \eqn{p_i} the prevalence weight of
+interview \eqn{i} and \eqn{k(i)} its person or household,
+\deqn{\hat T_D = \sum_{i \in D} p_i V_{k(i)}, \qquad P_D = 100
+  \frac{\sum_{i \in D} p_i V_{k(i)}}{\sum_{i \in D} p_i}}{T = sum_D p
+  V, P = 100 sum_D p V / sum_D p}
+(the weighted sum and the weighted mean of the victim indicator, the
+same reference, section 5.1). \code{prev} chooses the weight, built on all
+the interviews of positive weight of each collection year (not domain
+by domain) for the type of crime asked; with \eqn{w_i} the person or
+household weight (\code{WGTPERCY} or \code{WGTHHCY}) and \eqn{v_i} the
+victimisation weight \code{WGTVICCY} of a victimisation of the type in
+interview \eqn{i}:
+\itemize{
+\item \code{"ovam"} (the default), the one-victimization adjustment method that
+BJS uses from \emph{Criminal Victimization, 2023} on (Berg and Tapp 2024;
+Berzofsky, Zimmer and Krebs 2024, sections 3.1, 4.1.1 and 5.2): an
+interview of a non-victim starts at \eqn{p^0_i = w_i}; an interview
+with a victimisation at \eqn{p^0_i = v_i / 2}; the other interview of a
+victim interviewed twice and victimised in one interview only takes
+\eqn{v / 2} of the interview with the victimisation. Then, \eqn{O}
+the victims with exactly one victimisation in the year (series
+counts included, Berg and Tapp 2024, "Series adjustment") and \eqn{N}
+the non-victims, the victims' weights are multiplied by \eqn{f_1 =
+  \sum_{l \in O} v_l / \sum_{i \in O} p^0_i}{f1 = sum_O v / sum_O p0}
+(the victimisation weights of their victimisations over their initial
+weights) and the non-victims' by \eqn{f_2 = (\sum_i w_i - \sum_{i
+  \notin N} p^1_i) / \sum_{i \in N} p^1_i}{f2 = (sum w - sum_victims
+  p1) / sum_N p1}, so that the weights still sum to the population.
+\item \code{"old"}, the method of BJS's reports through \emph{Criminal Victimization,
+2022}: \eqn{p_i = w_i} (Berzofsky, Zimmer and Krebs 2024, section
+2.2.1; Berg and Tapp 2024).
+\item \code{"oiam"}, the one-interview adjustment method the same report
+evaluated and did not recommend (sections 3.2 and 5.3): with the
+halves of the year (quarters 1-2 and 3-4 of \code{YEARQ}), \eqn{\hat p_2}
+the weighted share, among those interviewed in both halves and not
+victimised in the first, of those victimised in the second, and
+\eqn{\hat p_8} the share, among those interviewed in both and not
+victimised in the second, of those victimised in the first, the
+victims' weights are multiplied by \eqn{(T_1 + \hat p_2 W_2 + \hat
+  p_8 W_8) / T_1}{(T1 + p2 W2 + p8 W8) / T1}, \eqn{T_1} the weights of
+the victims and \eqn{W_2}, \eqn{W_8} those of the non-victims
+interviewed in the first or the second half only; the victims'
+interviews in time in sample 1 by the bounding factor \eqn{\bar r_{2-7}
+  / r_1}{mean(r_2..r_7) / r_1}, \eqn{r_t} the prevalence of the
+interviews in time in sample \eqn{t} with these weights; and the
+non-victims' as in \code{"ovam"}. It needs \code{tis}.
+}
+
+The documents leave three cases open, read here as follows: the
+victimisations of one interview carry one \code{WGTVICCY} (twice the
+interview's weight times the bounding and time-in-sample factors of
+the type, section 1.2.2), so the first in the file is taken; a person
+or household with more than two interviews in a year is refused (the
+groups of the method are those of one or two); when no victim has
+exactly one victimisation, \eqn{f_1 = 1}, and the bounding factor is 1
+without interviews in time in sample 1 or without a victim among them,
+the mean being over the times 2 to 7 present. The standard errors treat
+the prevalence weights as fixed: the linearised values of the ratio
+are \eqn{z_i = p_i (V_{k(i)} - \hat P / 100) / \sum_{i \in D} p_i}{z_i =
+p_i (V - P / 100) / sum_D p} in the domain, 0 outside it, and of the
+number \eqn{p_i V_{k(i)}}{p_i V}, with the Taylor variance above (BJS
+computed its prevalence standard errors by Taylor linearisation, Berg
+and Tapp 2024, Methodology; Berzofsky, Zimmer and Krebs 2024, table 6).
+With \code{var = "brr"} the weights are built again in each half-sample from
+its person, household and victimisation weights, as BJS builds its
+replicate prevalence weights (Berg and Tapp 2024, Methodology). The
+interval of \code{ci = "log"} is the logit interval of \code{\link[=ncvpc]{ncvpc()}}; \code{ci = "wald"} is that of BJS's report (\eqn{P \pm q s}{P +/- q s}, Berg and
+Tapp 2024, Methodology); \code{rse} and the flag are those of \code{\link[=ncvpc]{ncvpc()}},
+\code{nvic} there the victims of the sample.
+
 The Taylor standard errors from the public file are the direct method
 Williams et al. (2015) evaluated and recommend; BJS's bulletins give
 standard errors from replicate weights or from generalised variance
@@ -237,6 +345,9 @@ ncvrt(inc, pop, "violent")
 ncvrt(inc, pop, "violent", by = "V3018", year = 2010)
 # the two years pooled, the number of victimisations by replication
 ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
+# the percentage of persons victimised, and the method before 2023
+ncvrt(inc, pop, "violent", est = "prev", year = 2010)
+ncvrt(inc, pop, "violent", est = "prev", year = 2010, prev = "old")
 try(ncvrt(inc, pop, "burglary"))
 }
 \references{
@@ -256,6 +367,17 @@ NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 
 Wolter, K. M. (2007). \emph{Introduction to Variance Estimation}, 2nd ed.
 Springer. \doi{10.1007/978-0-387-35099-8}
+
+Berg, E. and Tapp, S. N. (2024). \emph{A New Measure of Prevalence for the
+National Crime Victimization Survey}. NCJ 307554. Bureau of Justice
+Statistics, Washington, DC.
+
+Berzofsky, M., Zimmer, S. and Krebs, C. (2024). \emph{National Crime
+Victimization Survey: Prevalence Estimation Methods}. NCJ 308745. RTI
+International, for the Bureau of Justice Statistics, Washington, DC.
+
+Bureau of Justice Statistics (2017). \emph{National Crime Victimization
+Survey, 2016: Technical Documentation}. NCJ 251442. Washington, DC.
 
 Lauritsen, J. L., Owens, J. G., Planty, M., Rand, M. R. and Truman,
 J. L. (2012). \emph{Methods for Counting High-Frequency Repeat

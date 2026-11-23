@@ -12,10 +12,12 @@ ncvdf(
   type = "violent",
   by = NULL,
   grp = NULL,
-  est = c("rate", "total"),
+  est = c("rate", "total", "prev", "incident"),
   abroad = FALSE,
   cap = 10,
-  ygrp = c(1993, 1997, 2006, 2016)
+  ygrp = c(1993, 1997, 2006, 2016),
+  prev = c("ovam", "old", "oiam"),
+  tis = NULL
 )
 }
 \arguments{
@@ -38,8 +40,9 @@ domains (sex, age group, region).}
 \item{grp}{\code{NULL}, or with \code{by} the group compared (one label) or the
 groups of \code{a} and of \code{b} (two labels).}
 
-\item{est}{\code{"rate"} (the default) or \code{"total"}, the number of
-victimisations.}
+\item{est}{\code{"rate"} (the default), \code{"total"}, the number of
+victimisations, \code{"prev"}, the prevalence, or \code{"incident"}, the number
+of incidents.}
 
 \item{abroad}{\code{TRUE} keeps the victimisations outside the United
 States.}
@@ -49,19 +52,27 @@ from 6, 10 by default (BJS since 2012).}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers.}
+
+\item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
+\code{"old"} or \code{"oiam"}.}
+
+\item{tis}{For \code{prev = "oiam"}, the name of the column of \code{pop} holding
+the time in sample of the interview, 1 to 7 (the documents name no
+variable: take it from the codebook of the year's file).}
 }
 \value{
 A data frame with a row per comparison: \code{a} and \code{b} (the labels
 of the years), \code{ga} and \code{gb} (the groups, with \code{by}), \code{ea} and \code{eb}
-(the rates per 1,000 or totals), \code{sea} and \code{seb} (their standard
+(the rates per 1,000, totals, prevalences in percent or numbers of
+incidents), \code{sea} and \code{seb} (their standard
 errors), \code{diff} (\eqn{\hat\theta_a - \hat\theta_b}{theta_a -
   theta_b}), \code{se} (its standard error), \code{z} and \code{p}.
 }
 \description{
-Whether two victimisation rates or totals of the National Crime
-Victimization Survey differ: two years, two poolings of years, or two
-groups of victims in the same years, with the covariance of the two
-estimates taken from the design.
+Whether two victimisation rates, totals, prevalences or numbers of
+incidents of the National Crime Victimization Survey differ: two
+years, two poolings of years, or two groups of victims in the same
+years, with the covariance of the two estimates taken from the design.
 }
 \details{
 The hypothesis is \eqn{H_0: \theta_a = \theta_b}{H0: theta_a =
@@ -94,6 +105,12 @@ itself in \code{b}; with \code{grp} of two groups, \code{grp[1]} in \code{a} is 
 with \code{grp[2]} in \code{b}, which may be the same years (two groups of one
 year, as in the guide to generalised variance functions, section 3.1).
 
+\code{est = "prev"} compares two prevalences (percent), the domains of one
+linearisation with the prevalence weights of \code{prev} built year by year
+(see \code{\link[=ncvrt]{ncvrt()}}), as BJS's bulletins test the prevalence of one year
+against another ("significantly different from", Tapp and Coen 2025,
+figure 3); \code{est = "incident"} two numbers of incidents.
+
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{a} or \code{b} not whole numbers; \code{grp} without
 \code{by}, or not one or two labels; \code{a} and \code{b} sharing a year for the same
 group (an estimate compared with itself); an estimate without an
@@ -118,6 +135,7 @@ inc <- data.frame(
 # 2004 and 2005 share their first-stage units; 2011 is independent
 ncvdf(inc, pop, 2004, 2005)
 ncvdf(inc, pop, c(2004, 2005), 2011, est = "total")
+ncvdf(inc, pop, 2004, 2011, est = "prev")
 ncvdf(inc, pop, 2011, 2011, by = "V3018",
       grp = c("(1) Male", "(2) Female"))
 }
