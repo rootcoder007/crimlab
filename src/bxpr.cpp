@@ -57,19 +57,23 @@ SEXP C_clab_r_rndalc(SEXP cnt, SEXP ratio, SEXP block, SEXP seed) {
 }
 
 SEXP C_clab_r_blkprm(SEXP y, SEXP d, SEXP blk, SEXP nb, SEXP stat, SEXP alt, SEXP nperm, SEXP exact,
-                     SEXP seed) {
+                     SEXP seed, SEXP ci, SEXP level) {
   clab::who = "blkprm";
-  const int n = Rf_length(y), ex = Rf_asLogical(exact);
+  const int n = Rf_length(y), ex = Rf_asLogical(exact), wc = Rf_asLogical(ci);
   // the arrangements: nperm draws, or the exact count the wrapper checked
   const int nd = Rf_asInteger(nperm);
-  SEXP v[2];
+  SEXP v[4];
   v[0] = PROTECT(Rf_allocVector(REALSXP, 4));
   v[1] = PROTECT(Rf_allocVector(REALSXP, nd));
-  kc(clab_blkprm(REAL(y), INTEGER(d), INTEGER(blk), n, Rf_asInteger(nb), Rf_asInteger(stat),
-                 Rf_asInteger(alt), nd, ex, ex ? 0u : sd(seed), nd, REAL(v[0]), REAL(v[1])));
-  static const char *const nms[] = {"st", "dist"};
-  SEXP out = lst(2, nms, v);
-  UNPROTECT(2);
+  // with ci (n nd checked by the wrapper): the interval and the arrangements
+  v[2] = PROTECT(Rf_allocVector(REALSXP, wc ? 4 : 0));
+  v[3] = PROTECT(wc ? Rf_allocMatrix(LGLSXP, n, nd) : Rf_allocVector(LGLSXP, 0));
+  kc(clab_blkprmz(REAL(y), INTEGER(d), INTEGER(blk), n, Rf_asInteger(nb), Rf_asInteger(stat),
+                  Rf_asInteger(alt), nd, ex, ex ? 0u : sd(seed), nd, Rf_asReal(level), REAL(v[0]), REAL(v[1]),
+                  wc ? REAL(v[2]) : nullptr, wc ? LOGICAL(v[3]) : nullptr));
+  static const char *const nms[] = {"st", "dist", "ci", "z"};
+  SEXP out = lst(wc ? 4 : 2, nms, v);
+  UNPROTECT(4);
   return out;
 }
 

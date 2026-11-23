@@ -4944,6 +4944,24 @@ int clab_rndalc(int ns, const int *cnt, int k, const int *ratio, const int *blk,
  * made. */
 int clab_blkprm(const double *y, const int *d, const int *blk, int n, int nb, int stat, int alt,
                 int nperm, int exact, unsigned int seed, int ndist, double *st, double *dist);
+/* clab_blkprm() with the rank statistic, the interval and the
+ * arrangements. stat 2: stat 1 on the aligned ranks of y (Hodges and
+ * Lehmann 1962: the ranks, ties averaged, of y less its block's mean;
+ * plain ranks with one block). ci: NULL, or 4 out: the interval for a
+ * constant additive effect tau at level (each end at (1 - level) / 2 for
+ * alt 0, one end at 1 - level and the other infinite for alt 1 or 2),
+ * then the one-sided p-values greater and less, (c + #) / (M + c), c 0
+ * exact and 1 drawn, values within the tolerance of clab_blkprm()
+ * counting. The interval inverts those one-sided tests on y - tau d under
+ * the same arrangements: for stat 0 and 1, T = A - tau B, its ends order
+ * statistics of (A - T) / (B - 1) over the arrangements other than the
+ * observed one; for stat 2, 60 bisections on [-h, h], h twice the range
+ * of y (2 when it is 0), an end infinite when no tau on it is rejected.
+ * zout: NULL, or n ints per arrangement (st[2] of them, in the order of
+ * dist): 1 for the units it treats. Else as clab_blkprm(). */
+int clab_blkprmz(const double *y, const int *d, const int *blk, int n, int nb, int stat, int alt,
+                 int nperm, int exact, unsigned int seed, int ndist, double level, double *st,
+                 double *dist, double *ci, int *zout);
 
 /* The power of the one-way analysis of variance (pwranv): k >= 2 groups;
  * m cells, each an effect size f[i] >= 0 and a group size n[i] > 1, or,

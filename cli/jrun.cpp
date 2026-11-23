@@ -2183,7 +2183,7 @@ const Ent ents[] = {
     {"xppdp", "x f v y? grid? gtype? lctl?", xppdp},
     {"xpimp", "x f y nrep? loss? ratio? seed? lctl?", xpimp},
     {"rndalc", "n? arms? ratio? block? strata? seed? prefix?", ax::rndalc},
-    {"blkprm", "data y d block stat? alt? nperm? exact? seed?", ax::blkprm},
+    {"blkprm", "data y d block stat? alt? nperm? exact? seed? ci? level?", ax::blkprm},
     {"pwranv", "k n? f alpha? power?", ax::pwranv},
     {"pwrsim", "n eff fam? sd? p0? mu0? ratio? test? alt? alpha? nsim? nperm? level? seed?", ax::pwrsim},
     {"falsctl", "data y? d nc x? se? nperm? adj? alpha? level? seed?", ax::falsctl},
