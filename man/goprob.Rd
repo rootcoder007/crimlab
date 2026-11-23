@@ -2,7 +2,7 @@
 % Please edit documentation in R/lan.R
 \name{goprob}
 \alias{goprob}
-\title{Predicted probabilities of an ordered outcome at covariate profiles}
+\title{Predicted probabilities of an ordered outcome at profiles}
 \usage{
 goprob(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0, seed = NULL)
 }

@@ -6,7 +6,7 @@
 # observations is R's sum() (long double where the platform has it, as the
 # C++ accumulates), every other sum runs left to right in plain doubles.
 
-#' Predicted probabilities of an ordered outcome at covariate profiles
+#' Predicted probabilities of an ordered outcome at profiles
 #'
 #' After a fit of an ordered outcome (a risk level, a security
 #' classification, a sentence band) or of a 0/1 outcome, the probability of
