@@ -714,7 +714,8 @@ inline std::vector<std::string> ncvkey(const Ptab &d, const std::vector<std::str
 // pk, the second half of the year h2, the time in sample tis and the
 // person's being a victim pv.
 struct Ncvd {
-  std::vector<double> w, yr, vw, nv, va, wv, tis;
+  std::vector<double> w, yr, vw, nv, va, wv, tis, iw, ic;
+  std::vector<std::size_t> ii;
   std::vector<Val> st, ps;
   std::vector<std::string> g, pk;
   std::vector<int> h2, pv, m3;
@@ -779,7 +780,7 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
     wser[i] = iw.empty() ? wv[i] * nser[i] : iw[i];
     keep[i] = std::find(cd.begin(), cd.end(), toc[i]) != cd.end() && (abroad || loc[i] != 1) &&
               !(po.drop && std::isnan(ch[i]));
-    if (chr != nullptr) hit[i] = keep[i] && std::find(val->begin(), val->end(), ch[i]) != val->end();
+    if (val != nullptr) hit[i] = keep[i] && std::find(val->begin(), val->end(), ch[i]) != val->end();
   }
   const std::vector<double> w = pcods(pop[wn]), yq = pcods(pop["YEARQ"]);
   std::vector<std::size_t> pos;
@@ -805,6 +806,11 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
     d.nv[f->second] = d.nv[f->second] + nser[i];
     d.vw[f->second] = d.vw[f->second] + wser[i];
     if (hit[i]) d.va[f->second] = d.va[f->second] + wser[i];
+    if (chr != nullptr) {
+      d.ii.push_back(f->second);
+      d.iw.push_back(wser[i]);
+      d.ic.push_back(ch[i]);
+    }
   }
   for (double e : d.vw) {
     if (!std::isfinite(e)) {
@@ -883,6 +889,15 @@ inline bool ncvpck(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s) {
     }
   }
   return true;
+}
+
+// .ncvva(): per interview, the weights of its victimisations whose code
+// of chr is v.
+inline void ncvva(Ncvd &d, double v) {
+  d.va.assign(d.w.size(), 0.0);
+  for (std::size_t j = 0; j < d.ii.size(); ++j) {
+    if (d.ic[j] == v) d.va[d.ii[j]] = d.va[d.ii[j]] + d.iw[j];
+  }
 }
 
 // The years of one estimate and its label: a year (pool false) or the
@@ -1223,7 +1238,7 @@ inline double ncvcv(double e, double s) { return e == 0 ? NA : 100 * s / std::fa
 
 // The rows of ncvrt() and ncvpc(), column by column.
 struct Nrows {
-  std::vector<double> yr, est, se, lo, hi, cv, rse, vt, sv, nv, n, pn, df;
+  std::vector<double> yr, est, se, lo, hi, cv, rse, vt, sv, nv, n, pn, df, val;
   std::vector<std::string> pl, g;
   std::vector<int> fl;
   void head(const Nunit &u, const std::string &dom) {
@@ -1703,6 +1718,19 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
   CK(ncvdat(c, d, chr, val, po));
   std::vector<Nunit> us;
   CK(ncvset(c, d, us));
+  // val = NULL: every code of chr in the victimisations of the type
+  std::vector<double> cds;
+  if (chr != nullptr && val == nullptr) {
+    for (double e : d.ic) {
+      if (!std::isnan(e)) cds.push_back(e);
+    }
+    std::sort(cds.begin(), cds.end());
+    cds.erase(std::unique(cds.begin(), cds.end()), cds.end());
+    if (cds.empty()) {
+      return ckstop(c, "column %s of `inc` holds no code in the victimisations of the type", chr->c_str());
+    }
+  }
+  const bool all = !cds.empty();
   Nrows r;
   bool pool = false;
   std::vector<double> nod;
@@ -1712,16 +1740,20 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
     for (std::size_t q = 0; q < d.yr.size(); ++q) {
       if (std::find(u.yrs.begin(), u.yrs.end(), d.yr[q]) != u.yrs.end()) s.push_back(q);
     }
-    CK(ncvtwo(c, s.size(), u.pool ? u.lab : rfmt7(u.year)));
-    const std::vector<double> nd = ncvnod(d, s);
-    if (!nd.empty()) {
-      nod.insert(nod.end(), nd.begin(), nd.end());
-      CK(ncvpt(c, d, s, u, o, r));
-      continue;
+    for (std::size_t k = 0; k < (all ? cds.size() : 1); ++k) {
+      if (all) ncvva(d, cds[k]);
+      CK(ncvtwo(c, s.size(), u.pool ? u.lab : rfmt7(u.year)));
+      const std::vector<double> nd = ncvnod(d, s);
+      if (!nd.empty()) {
+        nod.insert(nod.end(), nd.begin(), nd.end());
+        CK(ncvpt(c, d, s, u, o, r));
+      } else {
+        Val st;
+        CK(ncvst(c, d, s, u.yrs, o.yg, st));
+        CK(o.kind == 4 ? ncvpc1(c, d, s, st, u, o, r) : ncvrt1(c, d, s, st, u, o, r));
+      }
+      if (all) r.val.resize(r.g.size(), cds[k]);
     }
-    Val st;
-    CK(ncvst(c, d, s, u.yrs, o.yg, st));
-    CK(o.kind == 4 ? ncvpc1(c, d, s, st, u, o, r) : ncvrt1(c, d, s, st, u, o, r));
   }
   if (!nod.empty()) {
     std::sort(nod.begin(), nod.end());
@@ -1736,6 +1768,7 @@ inline bool ncvest(Ctx &c, const Nopt &o, const std::string *chr, const std::vec
   } else {
     f.num("year", r.yr);
   }
+  if (all) f.num("val", r.val);
   if (d.by) f.str("group", r.g);
   f.num(kn[o.kind], r.est);
   f.num("se", r.se);
@@ -1788,7 +1821,12 @@ bool ncvpc(Ctx &c, Val &out) {
   std::string chr;
   CK(pnltxt(c, "chr", nullptr, chr));
   Nv v;
-  if (c.has("val")) {
+  const Val &vo = c["val"];
+  const Val &v1 = vo.t == Val::ARR && vo.a.size() == 1 ? vo.a[0] : vo;
+  const bool all = v1.t == Val::STR && v1.s == "all";
+  if (all) {
+    // every code: R's val = NULL, which JSON cannot tell from left out
+  } else if (c.has("val")) {
     CK(cknum(c, c["val"], "val", v, false));
   } else {
     v.v.assign(1, 1.0);
@@ -1798,7 +1836,7 @@ bool ncvpc(Ctx &c, Val &out) {
   Npo po;
   po.ie = est == 1;
   po.drop = na == 1;
-  return ncvest(c, o, &chr, &v.v, po, out);
+  return ncvest(c, o, &chr, all ? nullptr : &v.v, po, out);
 }
 
 // ncvdf() (R/ncv.R): each pair of groups as two domains of one svymx().

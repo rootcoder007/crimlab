@@ -1274,3 +1274,37 @@ test_that("ncvpc(na = ) keeps or drops the victimisations without a code", {
                    ncvpc(i, p, "V4399", type = "robbery"))
   expect_error(ncvpc(i, p, "V4399", na = "zero"), "`na` must be one of")
 })
+
+test_that("ncvpc(val = NULL) gives every code of the column", {
+  d <- jkd()
+  d$inc$V4399[[3L]] <- NA
+  a <- ncvpc(d$inc, d$per, "V4399", val = NULL, by = "sex")
+  expect_identical(a, ncvpc(d$inc, d$per, "V4399", val = "all", by = "sex"))
+  expect_identical(names(a)[1:4], c("year", "val", "group", "pc"))
+  expect_identical(a$year, rep(c(2022, 2023), each = 4))
+  expect_identical(a$val, rep(c(1, 1, 2, 2), 2))
+  expect_identical(a$group, rep(c("f", "m"), 4))
+  # each code as its own call
+  for (v in 1:2) {
+    b <- ncvpc(d$inc, d$per, "V4399", val = v, by = "sex")
+    r <- a[a$val == v, -2L]
+    row.names(r) <- NULL
+    attributes(b)[c("unmatched")] <- NULL
+    attributes(r)[c("unmatched")] <- NULL
+    expect_identical(r, b)
+  }
+  # 2022, all: weights 2 w + 10 k of the victims, codes 1 2 NA 1 2 1 2 1 1
+  w <- 2 * d$per$WGTPERCY[c(2, 5, 8, 11, 14, 17, 21, 26, 29)] + 10 * (1:9)
+  cd <- c(1, 2, NA, 1, 2, 1, 2, 1, 1)
+  o <- ncvpc(d$inc, d$per, "V4399", val = NULL, year = 2022)
+  expect_equal(o$pc, 100 * c(sum(w[cd %in% 1]), sum(w[cd %in% 2])) / sum(w),
+               tolerance = 1e-15)
+  # the distribution sums to 100 once the record without a code is dropped
+  expect_equal(sum(ncvpc(d$inc, d$per, "V4399", val = NULL, year = 2022,
+                         na = "drop")$pc), 100, tolerance = 1e-14)
+  d$inc$V4399 <- NA
+  expect_error(ncvpc(d$inc, d$per, "V4399", val = NULL),
+               "column V4399 of `inc` holds no code in the victimisations")
+  expect_error(ncvpc(d$inc, d$per, "V4399", val = "some"),
+               "`val` must be numeric")
+})

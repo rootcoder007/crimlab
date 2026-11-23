@@ -9433,7 +9433,14 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     >>> r = ncvpc(inc, pop, "V4399")
     >>> round(r["pc"][0], 4), r["flag"]
     (61.2903, [True])
+
+    ``val=None`` (R's ``val = NULL``) gives every code of the column:
+
+    >>> a = ncvpc(inc, pop, "V4399", val=None)
+    >>> a["val"], [round(x, 4) for x in a["pc"]]
+    ([1, 2], [61.2903, 38.7097])
     """
+    val = "all" if val is None else val
     return jcall("ncvpc", inc=inc, pop=pop, chr=chr, val=val, type=type, by=by, year=year,
                  abroad=abroad, cap=cap, level=level, pool=pool, var=var, fay=fay,
                  cvmax=cvmax, ygrp=ygrp, est=est, na=na)
