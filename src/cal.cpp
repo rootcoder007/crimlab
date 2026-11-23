@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, calibration audits of a risk tool: whether the order in
 // which an algorithm ranks areas matches the order of what was then

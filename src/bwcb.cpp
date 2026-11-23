@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of inference for a difference in differences with
 // few clusters (wcbx: the wild cluster bootstrap, permutation of the

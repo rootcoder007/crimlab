@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Once the maintainer publishes a release (release.yml leaves it a
 # draft): the Homebrew formula (packaging/brew/crimlab.rb) into the tap

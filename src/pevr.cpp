@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Helpers of the policy-evaluation R entry points (pevr.h).
 #include "pevr.h"

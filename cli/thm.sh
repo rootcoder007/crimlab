@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Prints the proof table of the R binding (src/bind.cpp), the rows that
 # cli/thm.inc holds:   sh cli/thm.sh > cli/thm.inc
 # CI checks that thm.inc is up to date (cli.yml).

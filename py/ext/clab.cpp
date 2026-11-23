@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The Python binding of libcrimlab, the module crimlab._clab. One entry
 // point per exported function: each checks its arguments in the order and

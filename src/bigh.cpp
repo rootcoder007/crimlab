@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the Indigenous health, published-table, census and
 // Calls to Action functions and of polex() (igh.h): the R arguments made

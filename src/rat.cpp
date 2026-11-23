@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, rates: rates and proportions by group with their ratios and
 // differences against a reference group (clab_grprr), directly

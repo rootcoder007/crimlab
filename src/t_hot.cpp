@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Tests of src/hot.cpp: the surface against the direct double sum and its
 // integral, the edge corrections by hand, DBSCAN on a hand-made pattern,

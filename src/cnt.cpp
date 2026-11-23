@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, count regression: Poisson and negative binomial log-linear
 // models by iteratively reweighted least squares (the steps of R's glm.fit

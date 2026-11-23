@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Downwind exposure (crimlab.h, dwnexp()): whether places lie downwind of
 // moving or fixed sources of pollution on each period, by three rules

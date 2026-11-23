@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Coding police oversight reports (R/ovr.R): the text of a report page,
 // written-out dates, the fields of a schema read by rules, the count of

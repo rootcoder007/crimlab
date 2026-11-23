@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Installs the crimlab command from a GitHub release of
 # rootcoder007/crimlab on Windows, into $HOME\.local (no administrator).

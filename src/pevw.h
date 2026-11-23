@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The wild cluster bootstrap and the stepdown adjustment of wcb.cpp
 // (wcbx(), wystep()).

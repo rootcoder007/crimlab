@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of taphonomy (clrilr, preslr, tpdmc, tpbhm, dirsim): each
 // checks its arguments, calls the kernels and builds the R result.

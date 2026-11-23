@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 // libFuzzer target of clab_jrun(), the entry every binding and the
 // command-line program call: the first line of the input is the function
 // name, the rest its JSON arguments. Whatever the bytes, the call must

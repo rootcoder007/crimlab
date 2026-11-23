@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the Mandela-Rules classification (mndla): checks
 // its arguments, calls the kernels and builds the R result. Beta

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Power by simulation (crimlab.h, pwrsim()): a two-arm trial is drawn
 // nsim times for each design (control and treated sizes, effect) and

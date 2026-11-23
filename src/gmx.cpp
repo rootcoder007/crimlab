@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, forensics: the gamma model of DNA mixture peak heights
 // (Cowell, Graversen, Lauritzen and Mortera 2015; Bleka, Storvik and Gill

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the tests of discrimination in searches (thrtst,
 // src/thr.cpp): it checks the arguments, calls the kernels and builds the

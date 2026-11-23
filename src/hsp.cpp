@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, hot spots of points: the fuzzy mode, K-means partitioning,
 // nearest-neighbour hierarchical clustering and search-circle hot-spot

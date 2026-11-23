@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Planar geometry shared by the spatial kernel families (centrography,
 // distances, hot spots, journey to crime). Header only, nothing here

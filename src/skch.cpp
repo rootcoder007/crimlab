@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // One-pass summaries of data larger than memory: moment accumulators merged
 // exactly (Chan, Golub and LeVeque 1983; Terriberry's third and fourth

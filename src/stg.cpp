@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Staggered adoption on a balanced panel: the group-time effects of
 // Callaway and Sant'Anna (2021), with the doubly robust, inverse

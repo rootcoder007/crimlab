@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Credit for pre-sentence custody (R/psc.R): Criminal Code s. 719(3) and
 // (3.1). Each day held before sentence is credited at a ratio of at most

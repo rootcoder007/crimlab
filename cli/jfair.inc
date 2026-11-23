@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Fairness and the audits of risk tools and predictive policing: group
 // metrics, disparities over time and place, the Lipschitz audit, base

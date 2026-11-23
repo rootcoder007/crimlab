@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for the published-table kernels (src/pub.cpp) against
 // values worked by hand, the adjusted p-values among them as p.adjust()

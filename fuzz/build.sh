@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the fuzz target fuzz/fjrun.cpp with libFuzzer, AddressSanitizer and
 # UndefinedBehaviorSanitizer (clang), and its seed corpus from the
 # command-line test table: one file per row, the function name on the

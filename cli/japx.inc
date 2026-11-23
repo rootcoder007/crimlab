@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Exposure and crime (src/apx.cpp, src/cnt.cpp) for clab_jrun(): the R
 // wrappers of R/apx.R and R/apx2.R in C++, with their checks in their

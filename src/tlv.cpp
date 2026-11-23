@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, forensics: the two-level normal model for multivariate trace
 // evidence (Aitken and Lucy 2004): variance components from a background

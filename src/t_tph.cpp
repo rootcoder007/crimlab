@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Standalone tests for the taphonomy kernels (src/tph.cpp) against
 // algebra done by hand. Part of the self-test (selftest.cpp).

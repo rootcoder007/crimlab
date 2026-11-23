@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, prospective hot-spotting (Bowers, Johnson and Pease 2004):
 // the risk of each grid cell from recent nearby incidents, weighted down

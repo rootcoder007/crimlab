@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the spatial crime methods: near repeats (src/knx.cpp)
 // and the rest that follow. Each reads its points through csp::xy()

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The data behind the plots of R/plotm.R that take more than a column of
 // the fitted object: the ROC curve of a record-linkage model over every

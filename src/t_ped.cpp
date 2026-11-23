@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Self-test of clab_mutmat and clab_pedlik (src/ped.cpp): likelihoods by
 // hand, and against brute force over every allele each person may carry

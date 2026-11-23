@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The self-test, the proofs, the version, the result helpers, the plots,
 the shapes and types of results, and the length hook."""
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry point of the staggered-adoption estimators (stgdid): checks
 // the arguments, holds the balanced panel wide, runs the estimator of

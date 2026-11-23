@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the specialist methods, R/spec.R (fairness and the
 // audits of risk tools and predictive policing, trace evidence, aoristic weights, Benford screens, Scott-Knott grouping,

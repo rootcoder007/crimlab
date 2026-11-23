@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Stocks and flows of cases and people (src/bflw.cpp, src/bpub.cpp, and
 // the band readers of R/bandx.R): stays and their bands, court dockets,

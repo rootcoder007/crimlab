@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, policing: Andresen's spatial point pattern test with the
 // multinomial bootstrap streamed over replicates: memory linear in the

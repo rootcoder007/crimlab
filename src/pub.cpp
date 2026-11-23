@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // libcrimlab, published tables: values for banded categories
 // (clab_bandx), bounds implied by rounding and suppression (clab_pbbnd)

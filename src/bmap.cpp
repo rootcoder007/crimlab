@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The R entry points of the map layouts (src/map.cpp) and of the kernels
 // added beside them, each named above its entry. The R wrappers check the
