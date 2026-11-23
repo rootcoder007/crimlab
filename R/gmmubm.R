@@ -127,7 +127,9 @@ gmmubm <- function(bg, kn, q, g = 8, tau = 16, init = NULL, maxit = 200,
   vfl <- .cknum(vfl, "vfl", fn, min = 0, max = 1)
   if (vfl >= 1) .ckstop(fn, "`vfl` must be below 1")
   v0 <- apply(bg, 2L, stats::var) * (nrow(bg) - 1) / nrow(bg)
-  if (any(v0 <= 0)) .ckstop(fn, "a column of `bg` has no variation")
+  if (!all(is.finite(v0)) || any(v0 <= 0)) {
+    .ckstop(fn, "a column of `bg` has no variation")
+  }
   if (nrow(unique(bg)) < g) {
     .ckstop(fn, "`bg` must have at least `g` (%d) distinct rows", g)
   }
