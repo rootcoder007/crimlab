@@ -296,6 +296,26 @@ test_that("kalfl() refuses to estimate the variances of a constant series", {
                "`y` must not be constant when `var` is estimated")
 })
 
+test_that("kalfl() refuses a series whose squares under- or overflow", {
+  y <- c(1, 2, 4, 3)
+  msg <- "`y` must have its largest absolute value between 1e-60 and 1e60"
+  expect_error(kalfl(y * 1e-200), msg, fixed = TRUE)
+  expect_error(kalfl(y * 1e200, var = c(1, 1)), msg, fixed = TRUE)
+  # inside the bounds the model is equivariant in scale: c y has
+  # variances c^2 times and states c times those of y
+  b <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)
+  k0 <- kalfl(b, var = c(9, 2), h = 2)
+  k1 <- kalfl(b * 1e-50, var = c(9, 2) * 1e-100, h = 2)
+  expect_equal(k1$states$smo / 1e-50, k0$states$smo, tolerance = 1e-8)
+  expect_equal(k1$states$sse / 1e-50, k0$states$sse, tolerance = 1e-8)
+  expect_equal(k1$fc$se / 1e-50, k0$fc$se, tolerance = 1e-8)
+  # estimated: the search over log10 of the ratios stops at a step of
+  # 1e-7, so the two estimates agree to that step, not to rounding
+  k0 <- kalfl(b, h = 2)
+  k1 <- kalfl(b * 1e-50, h = 2)
+  expect_equal(unname(k1$par) / 1e-100, unname(k0$par), tolerance = 1e-6)
+})
+
 test_that("kalfl() refuses a series on a line for the trend model", {
   # every innovation after the first two values is 0 whatever the
   # variances: the likelihood grows without bound as eps goes to 0

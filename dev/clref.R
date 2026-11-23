@@ -3095,6 +3095,7 @@ ok("kalfl", y = c(NA, 48, NA, NA, 61, NA, 58, 63, NA, 66), model = "trend", var 
 bad("kalfl", y = c(1, 2, 3, 4, 5, 6), model = "trend")
 bad("kalfl", y = c(1, 2, 3, 4), init = "kappa")
 ok("kalfl", y = c(NA, NA, 5, 7, 6, 9, 8), h = 2)
+bad("kalfl", y = c(1, 2, 4, 3) * 1e-200)
 ok("splfit", y = sin((1:30) / 4) + ((1:30) %% 3) / 10, x = 1:30, newx = c(0, 12.5, 35))
 ok("splfit", y = sin((1:30) / 4) + ((1:30) %% 3) / 10, x = 1:30, k = 3, level = 0.9)
 ok("splfit", y = sin((1:30) / 4) + ((1:30) %% 3) / 10, x = 1:30, type = "ps", nseg = 6)

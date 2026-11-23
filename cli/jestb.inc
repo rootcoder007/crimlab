@@ -665,6 +665,12 @@ bool kalfl(Ctx &c, Val &out) {
   if (ok.size() < sat<std::size_t>(need)) {
     return ckstop(c, "`y` must have at least %d values that are not missing", need);
   }
+  // squares of the series and its variances under- or overflow beyond this
+  double mx = 0;
+  for (double e : ok) mx = std::max(mx, std::fabs(e));
+  if (mx > 0 && (mx < 1e-60 || mx > 1e60)) {
+    return ckstop(c, "`y` must have its largest absolute value between 1e-60 and 1e60: rescale it");
+  }
   double v[3] = {0, 0, 0};
   const bool ml = !c.has("var");
   if (!ml) {
