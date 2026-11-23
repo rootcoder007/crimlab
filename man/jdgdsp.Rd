@@ -97,12 +97,17 @@ standard deviation are given raw and net; the raw range overstates
 the disparity, the more so the smaller the caseloads.
 
 With \code{grp} (two groups of defendants, the first in sorted order the
-reference), each judge's gap \eqn{g_j} is the rate of the second group
-less that of the first, with standard error \eqn{s_j}; the judges with
-both groups and \eqn{s_j > 0} give Cochran's heterogeneity statistic
-\eqn{Q_g = \sum w_j (g_j - \bar g)^2}, \eqn{w_j = 1 / s_j^2}, on their
-number less one degrees of freedom, and the between-judge variance of
-the gap \eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}.
+reference), each judge's gap is \eqn{g_j = r_{2j} - r_{1j}}, with
+\eqn{r_{gj}} the share of the \eqn{n_{gj}} cases of group \eqn{g}
+before judge \eqn{j} that got the decision, and its standard error is
+\deqn{s_j = \sqrt{r_{1j} (1 - r_{1j}) / n_{1j} +
+  r_{2j} (1 - r_{2j}) / n_{2j}};}
+the judges with both groups and \eqn{s_j > 0} give the weighted mean
+gap \eqn{\bar g = \sum w_j g_j / \sum w_j} (\code{pooled}),
+\eqn{w_j = 1 / s_j^2}, Cochran's heterogeneity statistic
+\eqn{Q_g = \sum w_j (g_j - \bar g)^2} on their number less one
+degrees of freedom, and the between-judge variance of the gap
+\eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}.
 Gaps that differ across judges, all of whom see the same mix of cases,
 are the evidence of differential treatment that Abrams, Bertrand and
 Mullainathan (2012) look for; the gaps are within judges, not adjusted
