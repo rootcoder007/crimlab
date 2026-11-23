@@ -140,7 +140,8 @@ mlpfit <- function(x, y, size = 2, fam = c("gaussian", "binomial"),
   r <- .Call(C_clab_r_mlpfit, x, a$y, w, wts,
              c(as.integer(size), ent, as.integer(maxit)), decay, tol)
   if (!r$conv) {
-    warning("mlpfit: no convergence in ", maxit, " iterations", call. = FALSE)
+    warning("mlpfit: no convergence in ", as.integer(maxit),
+            " iterations", call. = FALSE)
   }
   o <- list(fit = r$fit, pred = NULL, wts = r$wts, value = r$value,
             iter = r$iter, conv = r$conv, size = as.integer(size), fam = fam,
