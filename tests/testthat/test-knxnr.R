@@ -91,7 +91,7 @@ test_that("knxnr() refuses bad input in words", {
   errs("knxnr", list(
     list("at least 3 incidents", p[1:2, ], t = 1:2, ds = 1, dt = 1),
     list("`ds` must increase", p, t = 1:5, ds = c(2, 1), dt = 1),
-    list("`dt` must be finite numbers", p, t = 1:5, ds = 1,
+    list("`dt` must have at least one value", p, t = 1:5, ds = 1,
          dt = numeric(0)),
     list("`t`", p, t = 1:4, ds = 1, dt = 1),
     list("`dt`", p, t = 1:5, ds = 1, dt = 0),
