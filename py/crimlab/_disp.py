@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import math
+from statistics import NormalDist
 from typing import Any
 
 from . import _clab
@@ -32,7 +34,7 @@ def _split2(day: Any) -> tuple[Any, Any]:
 
 
 def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
-           shift: Vec | None = None) -> Table:
+           shift: Vec | None = None, level: float | None = None) -> Table:
     """Veil-of-darkness test.
 
     Compares each group's share of stops made in daylight, when a driver's
@@ -57,13 +59,28 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
         from 1 in ``day`` as given.
     shift : None, or one positive number per group: daylight exposure over
         darkness exposure.
+    level : None (no interval), or the confidence level of Woolf's
+        interval, strictly between 0 and 1.
 
     Returns
     -------
     A data frame (dict of columns), one row per group in the order of
     ``day``: ``group``, ``ref`` (True for the reference group), ``shday``,
     ``shnight``, ``ratio``, ``sign`` (the sign of ``shday - shnight``)
-    and, with ``shift``, ``adj``.
+    and, with ``shift``, ``adj``; with ``level`` also ``se`` (of the log
+    ratio), ``lo``, ``hi`` and ``p``, and with ``shift`` ``adjlo`` and
+    ``adjhi``.
+
+    Notes
+    -----
+    With ``level``, Woolf's (1955) interval of the odds ratio,
+    :math:`\exp(\log \mathrm{ratio}_g \pm z\,\mathrm{se}_g)` with
+    :math:`\mathrm{se}_g = \sqrt{1/D_g + 1/D_r + 1/N_g + 1/N_r}`, and the
+    two-sided Wald test of a ratio of 1,
+    :math:`2\Phi(-|\log \mathrm{ratio}_g| / \mathrm{se}_g)`; ``shift`` is
+    taken as known. The reference row and a group with no daylight stops
+    have None there. Stops clustered by officer or place make the interval
+    too narrow.
 
     Examples
     --------
@@ -75,7 +92,35 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
     if night is None:
         day, night = _split2(day)
     (d, n, s), g = named("vodtst", [("day", day), ("night", night), ("shift", shift)])
-    return tab(_clab.vodtst(d, n, ref, s, g))
+    r = tab(_clab.vodtst(d, n, ref, s, g))
+    if level is None:
+        return r
+    if isinstance(level, bool) or not isinstance(level, (int, float)) or not 0 < level < 1:
+        raise ValueError("vodtst: `level` must be one number in (0, 1).")
+    # Woolf's interval from the counts, as R and the command line give it
+    k = [i for i, e in enumerate(r["ref"]) if e][0]
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    # the counts from the shares (the rows are in the order of day)
+    td, tn = sum(float(x) for x in d), sum(float(x) for x in n)
+    dv, nv = [x * td for x in r["shday"]], [x * tn for x in r["shnight"]]
+    out: dict[str, list[Any]] = {c: [] for c in ("se", "lo", "hi", "p")}
+    for i, ra in enumerate(r["ratio"]):
+        s = math.inf if dv[i] == 0 else math.sqrt(1 / dv[i] + 1 / dv[k] + 1 / nv[i] + 1 / nv[k])
+        if i == k or not math.isfinite(s):
+            for c in out:
+                out[c].append(None)
+            continue
+        lr = math.log(ra)
+        out["se"].append(s)
+        out["lo"].append(math.exp(lr - z * s))
+        out["hi"].append(math.exp(lr + z * s))
+        out["p"].append(math.erfc(abs(lr) / s / math.sqrt(2)))
+    r.update(out)
+    if "adj" in r:
+        f = [None if lo is None else ra / a for lo, ra, a in zip(out["lo"], r["ratio"], r["adj"])]
+        r["adjlo"] = [None if q is None else lo / q for lo, q in zip(out["lo"], f)]
+        r["adjhi"] = [None if q is None else hi / q for hi, q in zip(out["hi"], f)]
+    return r
 
 
 def orrisk(*args: float, **kwargs: float) -> Vector:

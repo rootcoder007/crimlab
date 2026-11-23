@@ -35,6 +35,18 @@ from crimlab import (
 )
 
 
+def test_vodtst_level_gives_woolf_interval():
+    r = vodtst({"w": 600, "b": 400}, {"w": 700, "b": 300}, level=0.9)
+    se = math.sqrt(1 / 600 + 1 / 400 + 1 / 700 + 1 / 300)
+    assert r["se"][0] is None and abs(r["se"][1] - se) < 1e-12
+    lr = math.log(r["ratio"][1])
+    assert abs(r["lo"][1] - math.exp(lr - 1.6448536269514722 * se)) < 1e-12
+    assert abs(r["p"][1] - math.erfc(abs(lr) / se / math.sqrt(2))) < 1e-15
+    assert "se" not in vodtst({"w": 600, "b": 400}, {"w": 700, "b": 300})
+    with pytest.raises(ValueError, match="`level` must be one number"):
+        vodtst([1, 2], [1, 1], level=1)
+
+
 def test_vodtst_and_dyadrt_label_what_they_return():
     assert "adj" not in vodtst({"w": 60, "b": 40}, {"w": 50, "b": 50})
     pop = {"a": 800, "b": 150, "c": 50}

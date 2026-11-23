@@ -20,6 +20,27 @@
 #' it can be seen; it is a screen of a pattern of stops, not a finding
 #' about any officer or stop.
 #'
+#' With `level`, the ratio is an odds ratio of the two-by-two table of
+#' group \eqn{g} and the reference by daylight and darkness, and its
+#' interval is that of Woolf (1955), treating the counts as independent
+#' Poisson (or the table as multinomial) counts:
+#' \deqn{\widehat{\mathrm{se}}_g = \sqrt{\frac{1}{D_g} + \frac{1}{D_r} +
+#'   \frac{1}{N_g} + \frac{1}{N_r}}, \qquad
+#'   \exp\left(\log \mathrm{ratio}_g \pm z_{1 - \alpha/2}
+#'   \widehat{\mathrm{se}}_g\right),}{se_g = sqrt(1/D_g + 1/D_r + 1/N_g +
+#'   1/N_r), exp(log ratio_g +- z se_g),}
+#' with \eqn{z_{1-\alpha/2}}{z} the normal quantile at `level`, and `p` the
+#' two-sided Wald test of \eqn{\mathrm{ratio}_g = 1}{ratio_g = 1},
+#' \eqn{2 \Phi(-|\log \mathrm{ratio}_g| / \widehat{\mathrm{se}}_g)}{2
+#' Phi(-|log ratio_g| / se_g)}, asymptotic (large counts). `shift` is taken
+#' as known, so `adjlo`, `adjhi` are `lo`, `hi` divided by
+#' \eqn{\sigma_g / \sigma_r}{shift_g / shift_r}. The reference row, and a
+#' group with no daylight stops (its ratio 0), have `NA` there. The test
+#' assumes stops independent of one another; stops clustered by officer
+#' or place make the interval too narrow. Clock-time adjustment and the
+#' restriction to the inter-twilight window (Grogger and Ridgeway 2006)
+#' are not done here: they come before the counts (see [vodprp()]).
+#'
 #' @param day Stops by group in daylight: non-negative numbers, as a numeric
 #'   vector, a 1-d table, a list of single numbers or a one-row data frame.
 #'   With `night` left out, one table of groups by stops: a matrix, 2-d table
@@ -33,14 +54,21 @@
 #'   a factor by its label) or by position in `day` as given.
 #' @param shift `NULL`, or one positive number per group: daylight exposure
 #'   over darkness exposure, in the forms of `day`, matched by name.
+#' @param level `NULL` (the default: no interval), or the confidence level
+#'   of the intervals: one number strictly between 0 and 1.
 #' @return A data frame with one row per group, in the order of `day`:
 #'   `group`, `ref` (`TRUE` for the reference group), `shday`,
 #'   `shnight`, `ratio`, `sign` (the sign of `shday - shnight`)
-#'   and, when `shift` is given, `adj`.
+#'   and, when `shift` is given, `adj`; with `level`, also `se` (of the
+#'   log ratio), `lo`, `hi` and `p`, and with `shift` `adjlo` and `adjhi`.
 #' @references Grogger, J. and Ridgeway, G. (2006). Testing for racial
 #'   profiling in traffic stops from behind a veil of darkness. *Journal of
 #'   the American Statistical Association*, 101(475), 878-887.
 #'   \doi{10.1198/016214506000000168}
+#'
+#'   Woolf, B. (1955). On estimating the relation between blood group and
+#'   disease. *Annals of Human Genetics*, 19(4), 251-253.
+#'   \doi{10.1111/j.1469-1809.1955.tb01348.x}
 #' @examples
 #' vodtst(day = c(white = 600, black = 400),
 #'        night = c(white = 700, black = 300))
@@ -48,9 +76,49 @@
 #' stops <- data.frame(day = c(600, 400), night = c(700, 300),
 #'                     row.names = c("white", "black"))
 #' vodtst(stops)
+#' # with Woolf's interval and test
+#' vodtst(stops, level = 0.95)
 #' @export
-vodtst <- function(day, night = NULL, ref = 1, shift = NULL) {
-  .Call(C_clab_r_vodtst, day, night, ref, shift)
+vodtst <- function(day, night = NULL, ref = 1, shift = NULL, level = NULL) {
+  r <- .Call(C_clab_r_vodtst, day, night, ref, shift)
+  if (is.null(level)) {
+    return(r)
+  }
+  level <- .cknum(level, "level", "vodtst")
+  if (!(level > 0 && level < 1)) {
+    .ckstop("vodtst", "`level` must be one number in (0, 1)")
+  }
+  # the counts from the shares: the totals are those of the input
+  tot <- if (is.null(night)) {
+    c(sum(.vodcol(day, "day")), sum(.vodcol(day, "night")))
+  } else {
+    c(sum(as.double(unlist(day))), sum(as.double(unlist(night))))
+  }
+  d <- r[["shday"]] * tot[[1L]]
+  n <- r[["shnight"]] * tot[[2L]]
+  i <- which(r[["ref"]])
+  se <- sqrt(1 / d + 1 / d[[i]] + 1 / n + 1 / n[[i]])
+  se[r[["ref"]] | !is.finite(se)] <- NA_real_
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  l <- log(r[["ratio"]])
+  r[["se"]] <- se
+  r[["lo"]] <- exp(l - z * se)
+  r[["hi"]] <- exp(l + z * se)
+  r[["p"]] <- 2 * stats::pnorm(-abs(l) / se)
+  if (!is.null(r[["adj"]])) {
+    f <- r[["ratio"]] / r[["adj"]]
+    r[["adjlo"]] <- r[["lo"]] / f
+    r[["adjhi"]] <- r[["hi"]] / f
+  }
+  r
+}
+
+#' Column day or night of the one-table form of vodtst() (a matrix or a
+#' data frame with the two columns named), as numbers.
+#' @noRd
+.vodcol <- function(x, k) {
+  cn <- if (is.data.frame(x)) names(x) else colnames(x)
+  as.double(if (is.data.frame(x)) x[[match(k, cn)]] else x[, match(k, cn)])
 }
 
 #' Risks behind an odds ratio
