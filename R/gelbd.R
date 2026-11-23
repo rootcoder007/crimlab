@@ -156,7 +156,7 @@ gelbd <- function(y, grp, x, keep = NULL, blocks = NULL, base = NULL,
   nboot <- .fmnb(nboot, fn)
   d <- .gbin(y, grp, x, keep, blocks, base, w, clus, .ckflag(narm, "narm",
                                                                fn), fn)
-  f <- .gbfit(d, fn)
+  f <- .gldfit(d, fn)
   k <- length(f$est)
   vce <- if (is.null(d$cl)) "hc1" else "cluster"
   nfail <- 0L
@@ -261,7 +261,7 @@ print.gelbd <- function(x, digits = 4, ...) {
 #' One decomposition: est (base, full, diff, delta by block within group)
 #' and its delta-method se.
 #' @noRd
-.gbfit <- function(d, fn) {
+.gldfit <- function(d, fn) {
   Z <- d$Z
   X2 <- d$X2
   w <- d$w
@@ -308,7 +308,7 @@ print.gelbd <- function(x, digits = 4, ...) {
        gam = gam)
 }
 
-#' nboot pairs (or cluster) bootstrap replicates of .gbfit()'s est; a
+#' nboot pairs (or cluster) bootstrap replicates of .gldfit()'s est; a
 #' replicate that cannot be fitted is a row of NA.
 #' @noRd
 .gbboot <- function(d, nboot, k, fn) {
@@ -323,7 +323,7 @@ print.gelbd <- function(x, digits = 4, ...) {
     e$X2 <- d$X2[i, , drop = FALSE]
     e$w <- d$w[i]
     e$cl <- NULL
-    f <- tryCatch(.gbfit(e, fn), error = function(err) NULL)
+    f <- tryCatch(.gldfit(e, fn), error = function(err) NULL)
     if (!is.null(f)) out[r, ] <- f$est
   }
   out
