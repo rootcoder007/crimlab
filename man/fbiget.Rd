@@ -90,6 +90,10 @@ or \code{to} not a year of four digits, or \code{from} after \code{to}; no key, 
 key that is not letters, digits, - and _; the interface that refuses
 the key (403) or the request (400), cannot be reached or answers with
 something that is not JSON.
+
+Offense is the FBI's spelling, in its codes, its names and the
+tables of its files, and so in the argument \code{offense}; the package
+writes offence elsewhere.
 }
 \examples{
 \dontrun{
