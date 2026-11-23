@@ -686,6 +686,7 @@ ok("xcser", x = c(1, 3, 2, 5, 4, 6, 8, 7), y = c(2, 2, 4, 3, 6, 5, 7, 9), lagmax
 bad("xcser", x = c(1, 2), y = c(1, 2, 3))
 bad("xcser", x = rep(1, 10), y = 1:10)
 bad("xcser", x = 1:10, y = rep(0.1, 10))
+bad("xcser", x = c("2019" = 1, "2021" = 3, "2022" = 2, "2023" = 5, "2024" = 4), y = xb, dif = TRUE)
 ok("kmrec", time = c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1), grp = c("a", "a", "a", "b", "b", "b"))
 ok("kmrec", time = c(2, 9, 30, 5, 70, 11, 12, 13), unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)
 bad("kmrec", time = c(1, 2), unit = c("a", "b"), event = c(1, 1))

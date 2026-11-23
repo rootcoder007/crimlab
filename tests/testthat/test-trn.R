@@ -223,3 +223,23 @@ test_that("a constant series is refused, whose mean rounds", {
   expect_error(xcser(1:10, rep(0.1, 10)), paste0("^xcser: `y` ", m))
   expect_error(xcser(c(1, 2, 4, 8), c(3, 3, 3, 3), dif = TRUE), "`y` is")
 })
+
+test_that("xcser(dif = TRUE) refuses periods with a gap", {
+  a <- c("2019" = 1, "2021" = 3, "2022" = 2, "2023" = 5, "2024" = 4)
+  b <- c("2019" = 2, "2020" = 1, "2021" = 4, "2022" = 3, "2023" = 6,
+         "2024" = 5)
+  expect_error(xcser(a, b, dif = TRUE),
+               paste("xcser: `dif = TRUE` needs evenly spaced periods: the",
+                     "common periods go from 2019 to 2021."), fixed = TRUE)
+  # the levels are matched by name as before
+  expect_identical(xcser(a, b)$common, names(a))
+  # evenly spaced, or names that are not numbers: as before
+  a2 <- a[-1]
+  expect_identical(xcser(a2, b, dif = TRUE)$common, names(a2))
+  q <- c("2020" = 1, "2022" = 3, "2024" = 2, "2026" = 5, "2028" = 4)
+  expect_identical(xcser(q, q * 2 + c(0, 1, 0, 1, 0), dif = TRUE)$common,
+                   names(q))
+  l <- stats::setNames(c(1, 3, 2, 5, 4), c("a", "c", "d", "e", "f"))
+  expect_identical(xcser(l, l + c(0, 1, 0, 1, 0), dif = TRUE)$common,
+                   names(l))
+})
