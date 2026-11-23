@@ -951,11 +951,7 @@ ncvdf <- function(
   ygrp <- .ncvyg(ygrp, fn)
   a <- sort(unique(.cknum(a, "a", fn, scalar = FALSE, whole = TRUE)))
   b <- sort(unique(.cknum(b, "b", fn, scalar = FALSE, whole = TRUE)))
-  if (!is.null(grp) && is.null(by)) .ckstop(fn, "`grp` needs `by`")
-  if (!is.null(grp) && (!is.atomic(grp) || !length(grp) ||
-                          length(grp) > 2L || anyNA(grp))) {
-    .ckstop(fn, "`grp` must be one or two groups")
-  }
+  .ncvdfg(grp, by, fn)
   d <- .ncvdfd(inc, pop, type, by, abroad, cap, o, tis, chr, val, fn)
   ys <- sort(union(a, b))
   s <- d$yr %in% ys
@@ -967,8 +963,11 @@ ncvdf <- function(
   if (length(intersect(a, b)) && any(same)) {
     .ckstop(fn, "`a` and `b` share years of the same group")
   }
-  if (kind == "prev") .ncvpck(d, which(s), fn)
-  w <- if (kind == "prev") .ncvpwf(d, which(s), prev, fn) else d[["w"]][s]
+  w <- d[["w"]][s]
+  if (kind == "prev") {
+    .ncvpck(d, which(s), fn)
+    w <- .ncvpwf(d, which(s), prev, fn)
+  }
   y <- switch(kind, prev = as.numeric(d[["pv"]][s]), pc = d[["va"]][s] / w,
               d[["vw"]][s] / w)
   r <- lapply(prs, function(p) {
@@ -2547,6 +2546,17 @@ ncvplt <- function(
   }
   one <- matrix(!duplicated(h), ng, length(h), byrow = TRUE)
   ifelse((b[, h, drop = FALSE] %% 2L == 0L) == one, 2 - fay, fay)
+}
+
+# The check of `grp` of ncvdf(): with `by`, one or two labels.
+.ncvdfg <- function(grp, by, fn) {
+  if (is.null(grp)) {
+    return(invisible())
+  }
+  if (is.null(by)) .ckstop(fn, "`grp` needs `by`")
+  if (!is.atomic(grp) || !length(grp) || length(grp) > 2L || anyNA(grp)) {
+    .ckstop(fn, "`grp` must be one or two groups")
+  }
 }
 
 # The data of ncvdf(): those of ncvrt() for the kind of estimate, or for
