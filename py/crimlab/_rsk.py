@@ -241,3 +241,77 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     """
     return jcall("cstcut", score=score, y=y, ratio=ratio, cap=cap, grp=grp, mthd=mthd,
                  level=level, nboot=nboot, seed=seed)
+
+
+def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
+           pred: Any = None, pred2: Any = None) -> Any:
+    r"""Case weights that give every group the same base rate.
+
+    A remedy applied before fitting (Berk 2019, secs. 6.4 and 7.3): weights
+    under which each group has the same share of positive outcomes. With
+    the pooled base rate as target these are the reweighing weights of
+    Kamiran and Calders (2012).
+
+    Parameters
+    ----------
+    y : sequence
+        Outcomes, 0 or 1.
+    grp : sequence
+        Group of each case.
+    target : float, optional
+        The base rate every group is given, strictly between 0 and 1.
+    ref : label, optional
+        The group whose base rate is the target. With neither, the pooled
+        base rate.
+    w : sequence of float, optional
+        Prior case weights, positive.
+    pred, pred2 : sequence, optional
+        0/1 forecasts of the model fitted without the weights and of the
+        model refitted with them.
+
+    Returns
+    -------
+    Record
+        ``w`` (the weights), ``fac`` (by group: ``n``, ``base``, ``fpos``,
+        ``fneg``, ``basew``, ``ess``, ``essr``), ``target``, ``tab`` and
+        ``tab2`` (by group for ``pred`` and ``pred2``: ``n``, ``base``,
+        ``use``, ``tpr``, ``fpr``, ``fnr``, ``ppv``, ``npv``, ``fpfn``;
+        None when not given).
+
+    Notes
+    -----
+    With prior weights :math:`w_i`, the base rate of group :math:`g` is
+    :math:`p_g = \sum_{i \in g} w_i y_i / \sum_{i \in g} w_i` and the
+    target :math:`p^*` the pooled rate, the rate of ``ref`` or ``target``.
+    The weights are
+
+    .. math::
+
+        w_i^* = w_i \times \begin{cases} p^*/p_{g_i} & y_i = 1 \\
+        (1 - p^*)/(1 - p_{g_i}) & y_i = 0, \end{cases}
+
+    which leave each group's total weight unchanged and give it the base
+    rate :math:`p^*`. With the pooled target the factor is
+    :math:`\Pr(G = g)\Pr(Y = y)/\Pr(G = g, Y = y)` in sample shares.
+    ``ess`` is Kish's effective sample size :math:`(\sum w_i^*)^2 / \sum
+    w_i^{*2}` by group and ``essr`` its ratio to the same under the prior
+    weights. The tables are computed on the cases as observed
+    (unweighted). A group with base rate 0 or 1 is refused. No interval is
+    given; the function does not fit a model or choose the target.
+
+    References
+    ----------
+    Berk, R. (2019). Machine Learning Risk Assessments in Criminal Justice
+    Settings. Springer. doi:10.1007/978-3-030-02272-3
+
+    Kamiran, F. and Calders, T. (2012). Data preprocessing techniques for
+    classification without discrimination. Knowledge and Information
+    Systems, 33(1), 1-33. doi:10.1007/s10115-011-0463-8
+
+    Examples
+    --------
+    >>> r = eqbase(y=[1, 1, 0, 0, 0, 1, 0, 0], grp=["a"] * 4 + ["b"] * 4)
+    >>> list(r)
+    ['w', 'fac', 'target', 'tab', 'tab2']
+    """
+    return jcall("eqbase", y=y, grp=grp, target=target, ref=ref, w=w, pred=pred, pred2=pred2)

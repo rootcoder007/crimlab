@@ -816,4 +816,120 @@ bool cstcut(Ctx &c, Val &out) {
   return true;
 }
 
+// .rkgtab(): the table of a 0/1 forecast by group.
+Val gtab(const std::vector<int> &y, const std::vector<int> &pr, const std::vector<int> &g,
+         const std::vector<std::string> &glev) {
+  const std::size_t G = glev.size();
+  std::vector<double> c4(G * 4, 0.0);
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    c4[sat<std::size_t>(g[i]) * 4 + (pr[i] ? (y[i] ? 0 : 1) : (y[i] ? 3 : 2))] += 1;
+  }
+  static const char *const nm[] = {"n", "base", "use", "tpr", "fpr", "fnr", "ppv", "npv", "fpfn"};
+  std::vector<double> col[9];
+  for (std::size_t q = 0; q < G; ++q) {
+    const double tp = c4[q * 4], fp = c4[q * 4 + 1], tn = c4[q * 4 + 2], fn = c4[q * 4 + 3], n = tp + fp + tn + fn;
+    const double v[9] = {n,  (tp + fn) / n,  (tp + fp) / n,  tp / (tp + fn), fp / (fp + tn),
+                         fn / (tp + fn), tp / (tp + fp), tn / (tn + fn), fp / fn};
+    for (std::size_t k = 0; k < 9; ++k) col[k].push_back(v[k]);
+  }
+  Frame f;
+  f.str("group", glev);
+  for (std::size_t k = 0; k < 9; ++k) f.num(nm[k], col[k]);
+  return f.o;
+}
+
+bool eqbase(Ctx &c, Val &out) {
+  const std::size_t n = vlen(c["y"]);
+  if (n == 0) return c.fail("`y` must hold at least one case.");
+  std::vector<int> y;
+  CK(binv(c, c["y"], "y", n, false, y));
+  if (!c.has("grp")) return c.fail("`grp` must be a vector of labels, one per case.");
+  std::vector<int> g;
+  std::vector<std::string> glev;
+  CK(grpv(c, n, g, glev));
+  std::vector<double> w(n, 1.0);
+  if (c.has("w")) {
+    std::vector<double> t;
+    CK(scrv(c, c["w"], "w", 0, t));
+    for (double v : t) {
+      if (v <= 0) return c.fail("`w` must be positive.");
+    }
+    CK(scrv(c, c["w"], "w", n, w));
+  }
+  const bool ht = c.has("target"), hf = c.has("ref");
+  if (ht && hf) return c.fail("give `target` or `ref`, not both.");
+  const std::size_t G = glev.size();
+  std::vector<double> wg(G, 0.0), wy(G, 0.0);
+  double sw = 0.0, swy = 0.0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t q = sat<std::size_t>(g[i]);
+    wg[q] += w[i];
+    wy[q] += w[i] * y[i];
+    sw += w[i];
+    swy += w[i] * y[i];
+  }
+  std::vector<double> pg(G);
+  for (std::size_t q = 0; q < G; ++q) pg[q] = wy[q] / wg[q];
+  double ps = swy / sw;
+  if (ht) {
+    CK(numd(c, "target", 0.0, -HUGE_VAL, HUGE_VAL, ps));
+  } else if (hf) {
+    const Val &o = c["ref"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    std::string s;
+    const auto it = lab(*e, s) ? std::find(glev.begin(), glev.end(), s) : glev.end();
+    if (it == glev.end()) return c.fail("`ref` must be the label of one group.");
+    ps = pg[sat<std::size_t>(it - glev.begin())];
+  }
+  if (ps <= 0 || ps >= 1) {
+    return c.fail("the target base rate must be strictly between 0 and 1, not %s.", rfmt(ps).c_str());
+  }
+  for (std::size_t q = 0; q < G; ++q) {
+    if (pg[q] <= 0 || pg[q] >= 1) {
+      return c.fail("group %s has base rate %s: it cannot be moved to %s.", glev[q].c_str(), rfmt(pg[q]).c_str(),
+                    rfmt(ps).c_str());
+    }
+  }
+  std::vector<double> fp(G), fq(G), ws(n), ng(G, 0.0), s1(G, 0.0), s2(G, 0.0), sy(G, 0.0), t1(G, 0.0), t2(G, 0.0);
+  for (std::size_t q = 0; q < G; ++q) {
+    fp[q] = ps / pg[q];
+    fq[q] = (1 - ps) / (1 - pg[q]);
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t q = sat<std::size_t>(g[i]);
+    ws[i] = w[i] * (y[i] ? fp[q] : fq[q]);
+    ng[q] += 1;
+    s1[q] += ws[i];
+    s2[q] += ws[i] * ws[i];
+    sy[q] += ws[i] * y[i];
+    t1[q] += w[i];
+    t2[q] += w[i] * w[i];
+  }
+  std::vector<double> bw(G), ess(G), essr(G);
+  for (std::size_t q = 0; q < G; ++q) {
+    bw[q] = sy[q] / s1[q];
+    ess[q] = s1[q] * s1[q] / s2[q];
+    essr[q] = ess[q] / (t1[q] * t1[q] / t2[q]);
+  }
+  std::vector<int> p1, p2;
+  if (c.has("pred")) CK(binv(c, c["pred"], "pred", n, false, p1));
+  if (c.has("pred2")) CK(binv(c, c["pred2"], "pred2", n, false, p2));
+  out = vobj();
+  put(out, "w", unbox(vnums(ws)));
+  Frame f;
+  f.str("group", glev);
+  f.num("n", ng);
+  f.num("base", pg);
+  f.num("fpos", fp);
+  f.num("fneg", fq);
+  f.num("basew", bw);
+  f.num("ess", ess);
+  f.num("essr", essr);
+  put(out, "fac", f.o);
+  put(out, "target", vnum(ps));
+  put(out, "tab", c.has("pred") ? gtab(y, p1, g, glev) : Val());
+  put(out, "tab2", c.has("pred2") ? gtab(y, p2, g, glev) : Val());
+  return true;
+}
+
 }  // namespace rk
