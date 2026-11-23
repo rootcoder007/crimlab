@@ -328,8 +328,8 @@ ncvjn <- function(
 #' the interviews of positive weight of each collection year (not domain
 #' by domain) for the type of crime asked; with \eqn{w_i} the person or
 #' household weight (`WGTPERCY` or `WGTHHCY`) and \eqn{v^0_i}{v0_i} the
-#' victimisation weight `WGTVICCY` (not series-adjusted) of the first
-#' victimisation of the type in interview \eqn{i}, 0 for an interview
+#' victimisation weight `WGTVICCY` (not series-adjusted) of the
+#' victimisations of the type in interview \eqn{i}, 0 for an interview
 #' without one:
 #'
 #' - `"ovam"` (the default), the one-victimization adjustment method that
@@ -371,7 +371,8 @@ ncvjn <- function(
 #' The documents leave three cases open, read here as follows: the
 #' victimisations of one interview carry one `WGTVICCY` (twice the
 #' interview's weight times the bounding and time-in-sample factors of
-#' the type, section 1.2.2), so the first in the file is taken; a person
+#' the type, section 1.2.2), so the largest is taken where a file gives
+#' several, whatever the order of its records; a person
 #' or household with more than two interviews in a year of the estimate
 #' is refused (the groups of the method are those of one or two), with
 #' the number of such persons and never their identifiers; when no victim has
@@ -1771,15 +1772,16 @@ ncvplt <- function(
   inc[["wser"]]
 }
 
-# What the prevalence weights need, added to d: per interview the
-# WGTVICCY wv of its first victimisation of the type (0 without), the key
+# What the prevalence weights need, added to d: per interview the largest
+# WGTVICCY wv of its victimisations of the type (0 without), the key
 # pk of its person (or household) and year, h2 its being in quarter 3 or
 # 4, tis its time in sample, pv the person's being a victim in the year,
 # and m3 the person's having more than two interviews in the year, which
 # .ncvpck() refuses for the years of an estimate.
 .ncvpvd <- function(d, ik, pp, ks, tis, pers) {
   pk <- .ncvkey(pp, ks)
-  wv <- ik[["wvic"]][match(pk, .ncvkey(ik, ks))]
+  o <- order(ik[["wvic"]], decreasing = TRUE)
+  wv <- ik[["wvic"]][o][match(pk, .ncvkey(ik, ks)[o])]
   d[["wv"]] <- ifelse(is.na(wv), 0, wv)
   yq <- .pnlcod(pp[["YEARQ"]])
   d[["h2"]] <- round(10 * (yq - floor(yq))) >= 3
