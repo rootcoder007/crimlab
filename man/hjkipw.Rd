@@ -87,7 +87,9 @@ not a finding about any one person.
 
 Errors: \code{y} not finite numbers; \code{d} not 0 or 1, one per unit; fewer than
 two units in an arm; neither or both of \code{ps} and \code{w}; \code{ps} outside 0 to
-1 or missing; \code{w} below 1; \code{trim} not one number in (0, 0.5); \code{tgt} not
+1 or missing, or with every score 0 or 1 (no unit with any overlap: the
+clamping by \code{trim} would answer from weights that rest on none); \code{w}
+below 1; \code{trim} not one number in (0, 0.5); \code{tgt} not
 \code{"ate"} or \code{"att"}; \code{level} outside (0, 1).
 }
 \examples{

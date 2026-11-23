@@ -294,6 +294,11 @@ test_that("hjkipw() refuses what it cannot compute", {
   expect_error(hjkipw(yi, di, pe * 2), "`ps` must be propensities from 0")
   expect_error(hjkipw(yi, di, c(NA, pe[-1])), "`ps` must be finite")
   expect_error(hjkipw(yi, di, w = rep(0.5, ni)), "`w` must be inverse")
+  # all scores 0 or 1: no overlap, refused rather than clamped to trim
+  m <- "`ps` must have a score strictly between 0 and 1: all are 0 or 1"
+  expect_error(hjkipw(yi, di, rep(0, ni)), m, fixed = TRUE)
+  expect_error(hjkipw(yi, di, di), m, fixed = TRUE)
+  expect_silent(hjkipw(yi, di, replace(di, 1, 0.5)))
   expect_error(hjkipw(c(NA, yi[-1]), di, pe), "`y` must be finite numbers")
   expect_error(hjkipw(yi, di + 1, pe), "`d` must be 0 or 1")
   expect_error(hjkipw(1:4, c(1, 0, 0, 0), rep(0.5, 4)),

@@ -378,7 +378,9 @@ mnarsn <- function(
 #'
 #' Errors: `y` not finite numbers; `d` not 0 or 1, one per unit; fewer than
 #' two units in an arm; neither or both of `ps` and `w`; `ps` outside 0 to
-#' 1 or missing; `w` below 1; `trim` not one number in (0, 0.5); `tgt` not
+#' 1 or missing, or with every score 0 or 1 (no unit with any overlap: the
+#' clamping by `trim` would answer from weights that rest on none); `w`
+#' below 1; `trim` not one number in (0, 0.5); `tgt` not
 #' `"ate"` or `"att"`; `level` outside (0, 1).
 #'
 #' @inheritParams cbatt
@@ -1239,7 +1241,14 @@ nbreg <- function(
     }
     return(w)
   }
-  cipw(d, .esvec(ps, "ps", d, fn, TRUE), trim, 1 - trim)
+  ps <- .esvec(ps, "ps", d, fn, TRUE)
+  # clamped to trim, scores of only 0 and 1 would answer with weights that
+  # rest on no overlap at all
+  if (all(ps == 0 | ps == 1)) {
+    .ckstop(fn, paste("`ps` must have a score strictly between 0 and 1:",
+                      "all are 0 or 1"))
+  }
+  cipw(d, ps, trim, 1 - trim)
 }
 
 #' One weighted mean of hjkipw() and its influence function: a the
