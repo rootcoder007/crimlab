@@ -11,6 +11,29 @@
 #' rates and the predictive values cannot all be equal at once
 #' (Chouldechova 2017); the table shows which differ, not which should not.
 #'
+#' In group \eqn{g}, with \eqn{TP}, \eqn{FP}, \eqn{TN}, \eqn{FN} the counts
+#' of true and false positives and negatives and \eqn{n} the group's size,
+#' \deqn{acc = \frac{TP + TN}{n}, \quad tpr = \frac{TP}{TP + FN}, \quad
+#'   tnr = \frac{TN}{TN + FP}, \quad ppv = \frac{TP}{TP + FP}, \quad
+#'   npv = \frac{TN}{TN + FN},}{acc = (TP + TN) / n, tpr = TP / (TP + FN),
+#'   tnr = TN / (TN + FP), ppv = TP / (TP + FP), npv = TN / (TN + FN),}
+#' \eqn{fpr = 1 - tnr}, \eqn{fnr = 1 - tpr}, \eqn{ppos = (TP + FP) / n},
+#' \eqn{npos = TP + FP} and
+#' \deqn{mcc = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP + FP)(TP + FN)
+#'   (TN + FP)(TN + FN)}}.}{mcc = (TP TN - FP FN) / sqrt((TP + FP)(TP + FN)
+#'   (TN + FP)(TN + FN)).}
+#' Each of the first eight is a proportion \eqn{x / m}; its Wilson interval
+#' is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}, that
+#' is \eqn{c \pm h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
+#' \eqn{h = \frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}}{h = z / (m +
+#' z^2) sqrt(x (m - x) / m + z^2 / 4)}, \eqn{z} the normal quantile of
+#' \eqn{(1 + conf) / 2}. The ratios are plain divisions by the base group's
+#' value (`Inf` or `NaN` when that value is 0). The rates describe the
+#' tool on these cases; they say nothing about any one person scored.
+#'
+#' Errors: `score` not finite, `y` not 0 or 1, missing or mismatched
+#' `grp`, `cut` not one number, an unknown `base`, `conf` outside (0, 1).
+#'
 #' @param score Risk scores: finite numbers, one per case.
 #' @param y Outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param grp Group labels: numbers, text or a factor, one per case, no
@@ -56,6 +79,31 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95) {
 #' different sources for two items (a control and a recovered fragment, say)
 #' from their mean vectors, computed in logarithms from Cholesky factors so
 #' that atypical or distant items give a finite value.
+#'
+#' With \eqn{m} items, \eqn{n_i} measurements of item \eqn{i},
+#' \eqn{n = \sum_i n_i}, item means \eqn{\bar x_i} and overall mean
+#' \eqn{\mu = \bar x}, the background is
+#' \deqn{U = \frac{1}{n - m} \sum_i \sum_j (x_{ij} - \bar x_i)(x_{ij} -
+#'   \bar x_i)', \quad C = \frac{S_B - (m - 1) U}{n - \sum_i n_i^2 / n},}{U
+#'   = sum_ij (x_ij - xbar_i)(x_ij - xbar_i)' / (n - m), C = (S_B - (m - 1)
+#'   U) / (n - sum_i n_i^2 / n),}
+#' with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}. For item
+#' means \eqn{a}, \eqn{b} from \eqn{n_a}, \eqn{n_b} replicates,
+#' \eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
+#' \eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.
+#' Then
+#' \deqn{\log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b
+#'   + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],}{log LR
+#'   = (Q(a - mu, U / na + C) + Q(b - mu, U / nb + C) - Q(a - b, U / na + U /
+#'   nb) - Q(w - mu, U / nt + C)) / 2,}
+#' the normal form of Aitken and Lucy (2004). A positive value supports the
+#' same source, a negative one different sources; its size depends on the
+#' background collection as much as on the two items, so the value is
+#' evidence to weigh, not a decision on identity.
+#'
+#' Errors: fewer than 2 items, no more observations than items, an item
+#' without a measurement, non-finite values, `bg` not from `tlvc()`, and in
+#' `tlvlr()` a covariance matrix that is not positive definite.
 #'
 #' @param x The reference measurements: a numeric matrix, one row per
 #'   observation and one column per variable.
@@ -153,6 +201,25 @@ aorwt <- function(from, to, bw = 3600, nb = 168, origin = 259200, off = 0,
 #' Benford's law is a reason to look, not a finding of fabrication: many
 #' honest data sets (bounded amounts, assigned numbers) do not follow it.
 #'
+#' With \eqn{nd} digits the prefixes run over \eqn{d = 10^{nd-1}, \ldots,
+#' 10^{nd} - 1}{d = 10^(nd-1), ..., 10^nd - 1} (\eqn{k = 9 \cdot
+#' 10^{nd-1}}{k = 9 10^(nd-1)} cells), \eqn{P(d) = \log_{10}(1 + 1/d)}{P(d)
+#' = log10(1 + 1/d)}, \eqn{O_d} the observed counts of the \eqn{m} digits
+#' used and \eqn{E_d = m P(d)}:
+#' \deqn{X^2 = \sum_d \frac{(O_d - E_d)^2}{E_d}, \quad
+#'   p = P(\chi^2_{k-1} \ge X^2), \quad
+#'   MAD = \frac{1}{k} \sum_d |O_d / m - P(d)|.}{X2 = sum_d (O_d - E_d)^2 /
+#'   E_d, p = P(chisq_(k-1) >= X2), MAD = sum_d |O_d / m - P(d)| / k.}
+#' The Monte Carlo p-value draws `nsim` samples of \eqn{m} Benford prefixes,
+#' \eqn{\lfloor 10^{nd - 1 + u} \rfloor}{floor(10^(nd - 1 + u))} with
+#' \eqn{u} uniform, and is \eqn{(1 + \#\{X^{2*} \ge X^2\}) / (nsim +
+#' 1)}{(1 + #(X2* >= X2)) / (nsim + 1)} (North, Curtis and Sham 2002).
+#' Nigrini (2012) gives conformity ranges for the MAD of the first digit
+#' and of the first two digits.
+#'
+#' Errors: `nd` or `dp` out of range, an unknown `sgn`, `dig` values that
+#' are not `nd`-digit numbers (or 0), `nsim` not a whole number from 0.
+#'
 #' @param x Numbers. Zeros, non-finite values (including `NA`), values of
 #'   the excluded sign and values outside the exact range are set aside and
 #'   counted.
@@ -175,6 +242,11 @@ aorwt <- function(from, to, bw = 3600, nb = 168, origin = 259200, off = 0,
 #'   Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic
 #'   Accounting, Auditing, and Fraud Detection*. Wiley.
 #'   \doi{10.1002/9781119203094}
+#'
+#'   North, B. V., Curtis, D. and Sham, P. C. (2002). A note on the
+#'   calculation of empirical p values from Monte Carlo procedures. *The
+#'   American Journal of Human Genetics*, 71(2), 439-441.
+#'   \doi{10.1086/341527}
 #' @examples
 #' set.seed(1)
 #' x <- exp(runif(500, 0, 10))
@@ -200,6 +272,27 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #' is significant at `alpha`, judged against `nsim` simulated samples of
 #' independent normal values with the known variance (a test of exact size
 #' under that null).
+#'
+#' For a segment of \eqn{k} sorted values with mean \eqn{\bar v}, the
+#' split after the \eqn{i}-th value has between-groups sum of squares
+#' \eqn{B_i = k C_i^2 / (i (k - i))}{B_i = k C_i^2 / (i (k - i))}, with
+#' \eqn{C_i = \sum_{l \le i} (v_l - \bar v)}{C_i = sum_(l <= i) (v_l -
+#' vbar)}; \eqn{B_0 = \max_i B_i}{B_0 = max_i B_i} (the first maximum on
+#' ties) and the statistic is
+#' \deqn{\lambda = \frac{\pi}{2 (\pi - 2)} \frac{B_0}{\sigma^2},}{lambda =
+#'   pi / (2 (pi - 2)) B_0 / sigma^2,}
+#' \eqn{\sigma^2 = } `s2`. The split is made when \eqn{(1 + \#\{\lambda^*
+#' \ge \lambda\}) / (nsim + 1) \le \alpha}{(1 + #(lambda* >= lambda)) /
+#' (nsim + 1) <= alpha}, \eqn{\lambda^*} computed on \eqn{k} independent
+#' normal values of variance \eqn{\sigma^2}; the two parts are then
+#' examined in turn. Scott and Knott compare \eqn{\lambda} with a
+#' chi-square law on \eqn{k / (\pi - 2)} degrees of freedom; the
+#' simulation replaces that approximation. Two fragments in one group are
+#' consistent with a common source; the grouping does not say they share
+#' one.
+#'
+#' Errors: non-finite `x`, `s2` not positive, `alpha` outside (0, 1),
+#' `nsim` below 1.
 #'
 #' @param x Measurements: finite numbers (refractive indices, say).
 #' @param s2 The variance of one measurement, on the scale of `x`: positive.
@@ -266,6 +359,34 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #' (Rosenbaum 1993), computed exactly from the Walsh averages, with no
 #' grid.
 #'
+#' Zero differences are dropped and the \eqn{m} others ranked by absolute
+#' value (midranks for ties), ranks \eqn{q_i}. With \eqn{T} the sum of the
+#' ranks of positive differences, \eqn{S_1 = \sum q_i}{S_1 = sum q_i},
+#' \eqn{S_2 = \sum q_i^2}{S_2 = sum q_i^2}, \eqn{p^+ = \Gamma / (1 +
+#' \Gamma)} and \eqn{p^- = 1 / (1 + \Gamma)},
+#' \deqn{p_{up} = 1 - \Phi\left(\frac{T - p^+ S_1}{\sqrt{p^+ p^- S_2}}
+#'   \right), \quad p_{lo} = 1 - \Phi\left(\frac{T - p^- S_1}{\sqrt{p^+
+#'   p^- S_2}}\right),}{pup = 1 - Phi((T - p+ S_1) / sqrt(p+ p- S_2)), plo
+#'   = 1 - Phi((T - p- S_1) / sqrt(p+ p- S_2)),}
+#' with no continuity correction; \eqn{\Gamma = 1} gives the usual normal
+#' approximation (with ties) of the signed-rank test. `gcrit` solves
+#' \eqn{p_{up} = \alpha}{pup = alpha} in closed form: with \eqn{z} the
+#' upper \eqn{\alpha} normal quantile and \eqn{T^- = S_1 - T},
+#' \deqn{\Gamma_c = \frac{2 T^2}{2 T T^- + z^2 S_2 + z \sqrt{S_2 (z^2 S_2 +
+#'   4 T T^-)}}.}{Gamma_c = 2 T^2 / (2 T T- + z^2 S_2 + z sqrt(S_2 (z^2 S_2
+#'   + 4 T T-))).}
+#' For `rshl()`, with \eqn{W_{(1)} \le \ldots \le W_{(M)}}{W_(1) <= ... <=
+#' W_(M)} the \eqn{M = n (n + 1) / 2} Walsh averages \eqn{(d_i + d_j) / 2},
+#' \eqn{i \le j}, of all \eqn{n} differences, each bound is
+#' \eqn{(W_{(\lceil a \rceil)} + W_{(\lfloor a \rfloor + 1)}) / 2}{(W_(ceil
+#' a) + W_(floor a + 1)) / 2}, with \eqn{a = M \Gamma / (1 + \Gamma)} for
+#' `hi` and \eqn{a = M / (1 + \Gamma)} for `lo`. A large `gcrit` means
+#' only a strong hidden bias could explain the result away; it does not
+#' show that no such bias exists.
+#'
+#' Errors: non-finite `d`, a Gamma below 1 or infinite, `alpha` outside
+#' (0, 0.5), more than \eqn{2^{26}} differences in `rshl()`.
+#'
 #' @param d The treated-minus-control differences: finite numbers, one per
 #'   pair.
 #' @param gam Values of Gamma: numbers from 1.
@@ -311,6 +432,25 @@ rshl <- function(d, gam = 1) {
 #' starts are the caller's loop, and the number of groups is the caller's
 #' choice (compare the log-likelihoods with a penalty such as BIC).
 #'
+#' With \eqn{\eta_{it} = o_{it} + x_t'\beta_k}{eta_it = o_it + x_t'
+#' beta_k}, \eqn{\lambda = e^\eta}{lambda = exp(eta)} and \eqn{\rho_t =
+#' 1 / (1 + e^{-z_t'\gamma_k})}{rho_t = plogis(z_t' gamma_k)} (\eqn{\rho =
+#' 0} without `z`), a count has log-probability
+#' \deqn{\ell(0) = \log(\rho + (1 - \rho) e^{-\lambda}), \quad \ell(y) =
+#'   \log(1 - \rho) + y \eta - \lambda - \log y! \; (y > 0),}{l(0) =
+#'   log(rho + (1 - rho) exp(-lambda)), l(y) = log(1 - rho) + y eta -
+#'   lambda - log y! (y > 0),}
+#' and the log-likelihood over units \eqn{i} and their observed periods is
+#' \deqn{LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it})
+#'   \right),}{LL = sum_i log sum_k pi_k exp(sum_t l_k(y_it)),}
+#' \eqn{\pi_k} = `prob[k]`; `post` holds \eqn{\pi_k \exp(\sum_t
+#' \ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)}{pi_k exp(sum_t l_k) / sum_l
+#' pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k} to the mean
+#' posterior and raises each group's expected log-likelihood by up to four
+#' damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
+#' |LL|)}. Group membership is a summary of the data, not a label for a
+#' person: a unit's posterior can be spread over several groups.
+#'
 #' @param y Counts: a matrix with one row per unit and one column per
 #'   period; `NA` or a negative value is a missing period.
 #' @param x The design of the Poisson part: a matrix with one row per
@@ -329,6 +469,11 @@ rshl <- function(d, gam = 1) {
 #' @references Nagin, D. S. (1999). Analyzing developmental trajectories: a
 #'   semiparametric, group-based approach. *Psychological Methods*, 4(2),
 #'   139-157. \doi{10.1037/1082-989X.4.2.139}
+#'
+#'   Nielsen, J. D., Rosenthal, J. S., Sun, Y., Day, D. M., Bevc, I. and
+#'   Duchesne, T. (2014). Group-based criminal trajectory analysis using
+#'   cross-validation criteria. *Communications in Statistics - Theory and
+#'   Methods*, 43(20), 4337-4356. \doi{10.1080/03610926.2012.719986}
 #'
 #'   Lambert, D. (1992). Zero-inflated Poisson regression, with an
 #'   application to defects in manufacturing. *Technometrics*, 34(1), 1-14.
@@ -362,6 +507,19 @@ zgem <- function(y, x, z = NULL, par, prob, off = NULL, maxit = 500,
 #' log-likelihood and posterior memberships; `mvtem()` fits by EM with
 #' closed-form steps from the values given. A period with any missing
 #' indicator is left out for that unit.
+#'
+#' The log-likelihood is
+#' \deqn{LL = \sum_i \log \sum_k \pi_k \prod_t \phi_r(y_{it}; B_k' x_t,
+#'   S_k),}{LL = sum_i log sum_k pi_k prod_t phi_r(y_it; B_k' x_t, S_k),}
+#' \eqn{\phi_r} the \eqn{r}-variate normal density and the product over the
+#' unit's complete periods. The M-step sets \eqn{\pi_k} to the mean
+#' posterior \eqn{w_{ik}}, \eqn{B_k} by least squares with weights
+#' \eqn{w_{ik}} (one fit for all indicators, as the design is shared) and
+#' \eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross
+#' products; the stopping rule is that of [zgem()].
+#'
+#' Errors: a covariance that is not positive definite, a weighted design
+#' that is singular, a residual variance that is zero to rounding.
 #'
 #' @param y The indicators: an array of units by periods by indicators;
 #'   `NA` allowed, not infinite values.
@@ -511,6 +669,29 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #' under complete spatial randomness, so cells overhanging the study area
 #' neither inflate the mean nor get flagged. No threshold is applied.
 #'
+#' Over the \eqn{m} cells with positive exposure, with counts \eqn{x_j},
+#' mean \eqn{\bar x} and \eqn{s^2 = \sum_j x_j^2 / m - \bar x^2}{s^2 =
+#' sum_j x_j^2 / m - xbar^2}, let \eqn{G_i} be the total count of the
+#' \eqn{W_i} cells of the neighbourhood of cell \eqn{i} (inside the grid
+#' and the window). The classic statistic is
+#' \deqn{z_i = \frac{G_i - W_i \bar x}{s \sqrt{(m W_i - W_i^2) / (m -
+#'   1)}},}{z_i = (G_i - W_i xbar) / (s sqrt((m W_i - W_i^2) / (m - 1))),}
+#' `pz` its two-sided normal p-value. With \eqn{N = \sum_j x_j} and
+#' \eqn{P_i} the neighbourhood's share of the exposure,
+#' \eqn{ze = (G_i - N P_i) / \sqrt{N P_i (1 - P_i)}}{ze = (G_i - N P_i) /
+#' sqrt(N P_i (1 - P_i))} and `pe` is twice the smaller exact
+#' Binomial\eqn{(N, P_i)} tail at \eqn{G_i}, at most 1. The permutation
+#' p-value keeps the cell's own count and draws its \eqn{W_i - 1}
+#' neighbours from the other counts: \eqn{(1 + \#\{|G^* - W_i \bar x| \ge
+#' |G_i - W_i \bar x|\}) / (nsim + 1)}{(1 + #(|G* - W_i xbar| >= |G_i - W_i
+#' xbar|)) / (nsim + 1)}. The q-values are those of Benjamini and Hochberg
+#' (1995) over the cells with a p-value. A flagged cell is a place to look
+#' at, not proof of a cause.
+#'
+#' Errors: counts that are not whole numbers from 0, negative or
+#' non-finite exposure, fewer than 2 cells with exposure, `rad` outside 0
+#' to 1000.
+#'
 #' @param cnt Counts per cell: a matrix of whole numbers from 0.
 #' @param ex `NULL` for equal exposure, or a matrix of the same dimensions:
 #'   each cell's exposure (its area inside the study window, say), 0 for a
@@ -531,6 +712,11 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #'   Ord, J. K. and Getis, A. (1995). Local spatial autocorrelation
 #'   statistics: distributional issues and an application. *Geographical
 #'   Analysis*, 27(4), 286-306. \doi{10.1111/j.1538-4632.1995.tb00912.x}
+#'
+#'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery
+#'   rate: a practical and powerful approach to multiple testing. *Journal
+#'   of the Royal Statistical Society, Series B*, 57(1), 289-300.
+#'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #' @examples
 #' set.seed(1)
 #' m <- matrix(rpois(100, 2), 10)
@@ -550,6 +736,23 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' p-value from multinomial resamples of each pattern; the S index is the
 #' share of units whose difference is not significant (1: the patterns are
 #' alike everywhere).
+#'
+#' With totals \eqn{N_a}, \eqn{N_b} over the units used and \eqn{c} =
+#' `scale`, unit \eqn{i} has \eqn{D_i = c (b_i / N_b - a_i / N_a)}. Each
+#' resample draws \eqn{N_a} points over the units with probabilities
+#' \eqn{a_i / N_a}, and \eqn{N_b} with \eqn{b_i / N_b}; with
+#' \eqn{\bar D_i^*} the mean of the resampled differences,
+#' \deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
+#'   1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
+#' Over the \eqn{E} eligible units (not empty in both) with \eqn{F}
+#' flagged at \eqn{p_i \le \alpha}, \eqn{S = 1 - F / E},
+#' \eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}} and
+#' \eqn{p = P(X \ge F)}, \eqn{X} Binomial\eqn{(E, \alpha)}. Units are
+#' tested one by one, so about \eqn{\alpha E} flags are expected when the
+#' patterns are alike.
+#'
+#' Errors: counts that are not whole numbers from 0, `nboot` below 1,
+#' `alpha` outside (0, 1), `scale` not positive.
 #'
 #' @param a,b The counts of the base and the test pattern by unit: whole
 #'   numbers from 0; `NA` in either leaves the unit out (counted, never
