@@ -336,9 +336,9 @@ print.crcar <- function(x, ...) {
 #' `maxit` iterations (`conv` says which). The start with the largest
 #' log-likelihood is kept. Standard errors are from the observed
 #' information, the Hessian of the log-likelihood by central differences
-#' of its gradient (the gradient by Louis's identity, the posterior mean
-#' of the complete-data score); the shares' by the delta method from the
-#' multinomial logits.
+#' of its gradient (the gradient by the identity of Louis 1982, the
+#' posterior mean of the complete-data score); the shares' by the delta
+#' method from the multinomial logits.
 #'
 #' To choose `k`, compare `bic` (\eqn{-2 \log L + p \log N}, \eqn{N}
 #' persons, smaller is better; Nagin 2005 writes it as
@@ -426,6 +426,10 @@ print.crcar <- function(x, ...) {
 #'   (1993). An empirical pooling approach for estimating marketing mix
 #'   elasticities with PIMS data. *Marketing Science*, 12(1), 103-124.
 #'   \doi{10.1287/mksc.12.1.103}
+#'
+#'   Louis, T. A. (1982). Finding the observed information matrix when
+#'   using the EM algorithm. *Journal of the Royal Statistical Society,
+#'   Series B*, 44(2), 226-233.
 #' @seealso [wdlng()] for the long form; [crcar()] for careers;
 #'   [agemix()] for the aggregate curve of a mixture of types.
 #' @examples

@@ -101,9 +101,9 @@ log-likelihood changes by at most \code{tol} times its size, or after
 \code{maxit} iterations (\code{conv} says which). The start with the largest
 log-likelihood is kept. Standard errors are from the observed
 information, the Hessian of the log-likelihood by central differences
-of its gradient (the gradient by Louis's identity, the posterior mean
-of the complete-data score); the shares' by the delta method from the
-multinomial logits.
+of its gradient (the gradient by the identity of Louis 1982, the
+posterior mean of the complete-data score); the shares' by the delta
+method from the multinomial logits.
 
 To choose \code{k}, compare \code{bic} (\eqn{-2 \log L + p \log N}, \eqn{N}
 persons, smaller is better; Nagin 2005 writes it as
@@ -182,6 +182,10 @@ Ramaswamy, V., DeSarbo, W. S., Reibstein, D. J. and Robinson, W. T.
 (1993). An empirical pooling approach for estimating marketing mix
 elasticities with PIMS data. \emph{Marketing Science}, 12(1), 103-124.
 \doi{10.1287/mksc.12.1.103}
+
+Louis, T. A. (1982). Finding the observed information matrix when
+using the EM algorithm. \emph{Journal of the Royal Statistical Society,
+Series B}, 44(2), 226-233.
 }
 \seealso{
 \code{\link[=wdlng]{wdlng()}} for the long form; \code{\link[=crcar]{crcar()}} for careers;
