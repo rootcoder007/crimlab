@@ -90,7 +90,7 @@ test_that("a hand example", {
   # least cost with a false negative worth 3: cut 0.3 costs 3, cut 0.6
   # costs 1 + 3 = 4, cut 0.4 costs 6
   expect_identical(cstcut(s, y, ratio = 3, mthd = "cost")$cut, 0.3)
-  # Bayes: 1 / (1 + 3)
+  # the Bayes cut is one over one plus the cost ratio of 3
   r <- cstcut(s, y, ratio = 3, mthd = "bayes")
   expect_identical(r$cut, 0.25)
   expect_equal(r$tab$use, 0.8)

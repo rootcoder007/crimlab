@@ -77,8 +77,9 @@ per split, nodes of 5 rows, or 10 for a probability, left unsplit),
 a 0/1 target), \code{"boost"} (the boosting of \code{\link[=sgbst]{sgbst()}}: squared error, or
 the binomial deviance for a 0/1 target, \code{ntree} trees of 3 splits,
 shrinkage 0.1, half the rows per tree, nodes of at least 10 rows,
-drawn from \code{seed}), or \code{"stack"} (the super learner of \code{\link[=suplrn]{suplrn()}} over the learners \code{stk},
-fitted on \code{nstk} inner folds of each training set).}
+drawn from \code{seed}), or \code{"stack"} (the super learner of \code{\link[=suplrn]{suplrn()}}
+over the learners \code{stk}, fitted on \code{nstk} inner folds of each training
+set).}
 
 \item{lrnd}{The learner of the treatment, instrument and selection
 nuisances, from the same choices.}
