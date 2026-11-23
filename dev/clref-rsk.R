@@ -110,3 +110,26 @@ bad("rskslm", x = kx, y = ky, cmax = 0)
 bad("rskslm", x = kx, y = ky, wpos = 0)
 bad("rskslm", x = kx, y = ky, fold = rep(c(1, 3), 6))
 bad("rskslm", x = data.frame(a = letters[1:12]), y = ky)
+
+# eqthr() at least cost under equal opportunity and equalised odds
+hs <- c(rep(3:1, c(15, 9, 6)), rep(3:1, c(7, 14, 49)), rep(3:1, c(20, 20, 10)), rep(3:1, c(10, 15, 25)))
+hy <- c(rep(1, 30), rep(0, 70), rep(1, 50), rep(0, 50))
+hg <- rep(c("a", "b"), each = 100)
+ok("eqthr", score = hs, y = hy, grp = hg, crit = "odds")
+ok("eqthr", score = hs, y = hy, grp = hg, crit = "opp")
+ok("eqthr", score = hs, y = hy, grp = hg, crit = "opp", ratio = 4)
+ok("eqthr", score = c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7, 0.5, 0.5, 0.1, 0.9, 0.6, 0.2),
+   y = c(0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0), grp = rep(c("x", "y", "z"), 4), crit = "odds",
+   ratio = 2)
+ok("eqthr", score = ts, y = ty, grp = tg, crit = "use", target = 0.5)
+bad("eqthr", score = hs, y = hy, grp = hg, crit = "odds", ratio = -1)
+bad("eqthr", score = ts, y = c(1, 1, 1, 1, 1, 1, 0, 0), grp = tg, crit = "odds")
+
+# fairfr() policies
+pl <- c(0.2, 0.4, 0.6, 0.8)
+pe <- function(n) c(rep(pl, n * pl), rep(pl, n - n * pl))
+pz <- function(n) rep(c(1, 0), c(sum(n * pl), sum(n - n * pl)))
+ok("fairfr", score = c(pe(c(40, 30, 20, 10)), pe(c(10, 20, 30, 40))),
+   y = c(pz(c(40, 30, 20, 10)), pz(c(10, 20, 30, 40))), grp = rep(c("a", "b"), each = 100), ratio = 2,
+   grid = c(0, 0.1))
+ok("fairfr", score = hs, y = hy, grp = hg, crit = "tpr", grid = 0)

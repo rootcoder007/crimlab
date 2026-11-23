@@ -126,3 +126,121 @@ test_that("eqthr refuses in words", {
   expect_error(eqthr(s, y, c("a", NA, "b", "b")), "no missing values")
   expect_error(eqthr(s, y, g, crit = "ppv"), "crit")
 })
+
+# the example of the specification (Barocas, Hardt and Narayanan's
+# setting): ROC hull vertices of group a (0, 0), (0.1, 0.5), (0.3, 0.8),
+# (1, 1) and of group b (0, 0), (0.2, 0.4), (0.5, 0.8), (1, 1); 100 cases
+# each, base rates 0.3 and 0.5
+hx <- local({
+  s <- c(rep(3:1, c(15, 9, 6)), rep(3:1, c(7, 14, 49)),
+         rep(3:1, c(20, 20, 10)), rep(3:1, c(10, 15, 25)))
+  y <- c(rep(1, 30), rep(0, 70), rep(1, 50), rep(0, 50))
+  list(s = s, y = y, g = rep(c("a", "b"), each = 100))
+})
+
+test_that("equalised odds: (0.2, 0.4), cost 72 against 57", {
+  r <- eqthr(hx$s, hx$y, hx$g, crit = "odds")
+  expect_null(r$rule)
+  expect_equal(r$tab$fpr, c(0.2, 0.2), tolerance = 1e-14)
+  expect_equal(r$tab$tpr, c(0.4, 0.4), tolerance = 1e-14)
+  expect_equal(r$cost$con * 200, 72, tolerance = 1e-12)
+  expect_equal(r$cost$unc * 200, 57, tolerance = 1e-12)
+  expect_equal(r$cost$price * 200, 15, tolerance = 1e-12)
+  # the mixing weights sum to one and give the rates
+  for (l in c("a", "b")) {
+    m <- r$mix[r$mix$group == l, ]
+    expect_equal(sum(m$w), 1, tolerance = 1e-14)
+    expect_equal(sum(m$w * m$fpr), 0.2, tolerance = 1e-14)
+    expect_equal(sum(m$w * m$tpr), 0.4, tolerance = 1e-14)
+  }
+  # each case's probability is the weighted share of the rules flagging it
+  m <- r$mix
+  p <- vapply(seq_along(hx$s), function(i) {
+    k <- m$group == hx$g[i]
+    sum(m$w[k] * (hx$s[i] > m$cut[k]))
+  }, 0)
+  expect_equal(r$p, p, tolerance = 1e-14)
+  # the minimum over a grid of common points under both upper hulls,
+  # from the vertices written out
+  f <- seq(0, 1, by = 0.001)
+  ua <- approx(c(0, 0.1, 0.3, 1), c(0, 0.5, 0.8, 1), f)$y
+  ub <- approx(c(0, 0.2, 0.5, 1), c(0, 0.4, 0.8, 1), f)$y
+  cst <- 120 * f + 80 * (1 - pmin(ua, ub))
+  expect_equal(min(cst), 72, tolerance = 1e-12)
+  expect_equal(f[which.min(cst)], 0.2)
+  # the ROC points and their hull
+  ro <- r$roc[r$roc$group == "a", ]
+  expect_equal(ro$fpr, c(0, 0.1, 0.3, 1), tolerance = 1e-15)
+  expect_equal(ro$tpr, c(0, 0.5, 0.8, 1), tolerance = 1e-15)
+  expect_true(all(ro$up))
+  expect_equal(ro$low, c(TRUE, FALSE, FALSE, TRUE))
+  expect_output(print(r), "Least-cost randomised rules")
+})
+
+test_that("equal opportunity: the least cost at a common tpr", {
+  r <- eqthr(hx$s, hx$y, hx$g, crit = "opp")
+  expect_equal(r$tab$tpr, c(0.5, 0.5), tolerance = 1e-14)
+  # least fpr at tpr t on each upper hull, cost over a grid of t
+  t <- seq(0, 1, by = 0.0005)
+  fa <- approx(c(0, 0.5, 0.8, 1), c(0, 0.1, 0.3, 1), t)$y
+  fb <- approx(c(0, 0.4, 0.8, 1), c(0, 0.2, 0.5, 1), t)$y
+  cst <- 70 * fa + 50 * fb + 80 * (1 - t)
+  expect_equal(r$cost$con * 200, min(cst), tolerance = 1e-12)
+  expect_equal(r$cost$con * 200, 60.75, tolerance = 1e-12)
+  expect_equal(r$tab$fpr, c(0.1, 0.275), tolerance = 1e-14)
+  # with a cost ratio the optimum moves
+  r2 <- eqthr(hx$s, hx$y, hx$g, crit = "opp", ratio = 4)
+  cst2 <- 70 * fa + 50 * fb + 4 * 80 * (1 - t)
+  expect_equal(r2$cost$con * 200, min(cst2), tolerance = 1e-12)
+})
+
+test_that("on random scores no grid point does better", {
+  set.seed(21)
+  g <- rep(c("u", "v", "w"), c(30, 40, 30))
+  y <- rbinom(100, 1, 0.4)
+  s <- round(runif(100) + 0.4 * y + 0.2 * (g == "v"), 1)
+  # the upper hull of a group's ROC points by grDevices::chull()
+  up <- function(l) {
+    i <- g == l
+    u <- c(Inf, sort(unique(s[i]), decreasing = TRUE), -Inf)
+    pts <- t(vapply(u[-1], function(c) {
+      c(sum(s[i] > c & y[i] == 0) / sum(i & y == 0),
+        sum(s[i] > c & y[i] == 1) / sum(i & y == 1))
+    }, numeric(2)))
+    pts <- rbind(c(0, 0), pts)
+    h <- pts[grDevices::chull(pts), ]
+    h <- h[order(h[, 1], -h[, 2]), ]
+    # keep the upper chain: the largest tpr at each fpr, non-decreasing
+    h <- h[!duplicated(h[, 1]), ]
+    h[cummax(h[, 2]) == h[, 2], , drop = FALSE]
+  }
+  hs <- lapply(c("u", "v", "w"), up)
+  nn <- tapply(y == 0, g, sum)
+  np <- tapply(y == 1, g, sum)
+  for (ratio in c(1, 3)) {
+    r <- eqthr(s, y, g, crit = "odds", ratio = ratio)
+    f <- seq(0, 1, by = 1e-4)
+    uu <- do.call(pmin, lapply(hs, function(h) {
+      approx(h[, 1], h[, 2], f, ties = max)$y
+    }))
+    cst <- sum(nn) * f + ratio * sum(np) * (1 - uu)
+    expect_true(r$cost$con * 100 <= min(cst) + 1e-9)
+    expect_true(min(cst) - r$cost$con * 100 < 0.01)
+    expect_equal(diff(r$tab$fpr), c(0, 0), tolerance = 1e-12)
+    expect_equal(diff(r$tab$tpr), c(0, 0), tolerance = 1e-12)
+    r <- eqthr(s, y, g, crit = "opp", ratio = ratio)
+    t <- seq(0, 1, by = 1e-4)
+    fs <- lapply(hs, function(h) {
+      approx(h[, 2], h[, 1], t, ties = min, rule = 2)$y
+    })
+    cst <- nn[1] * fs[[1]] + nn[2] * fs[[2]] + nn[3] * fs[[3]] +
+      ratio * sum(np) * (1 - t)
+    expect_true(r$cost$con * 100 <= min(cst) + 1e-9)
+    expect_true(min(cst) - r$cost$con * 100 < 0.01)
+    expect_equal(diff(r$tab$tpr), c(0, 0), tolerance = 1e-12)
+  }
+  expect_error(eqthr(s, y, g, crit = "odds", ratio = -1),
+               "`ratio` must be positive")
+  expect_error(eqthr(s, ifelse(g == "u", 1, y), g, crit = "odds"),
+               "group u has no case with y = 0: its fpr is undefined")
+})

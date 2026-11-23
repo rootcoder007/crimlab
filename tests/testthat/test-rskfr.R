@@ -105,3 +105,52 @@ test_that("one group, three groups, row order and refusals", {
   expect_error(fairfr(s, y, g, grid = c(0, 2)), "`grid` must be between")
   expect_error(fairfr(s, y), "`grp` must be a vector of labels")
 })
+
+test_that("the five policies on calibrated scores (costs 1 and 2)", {
+  lv <- c(0.2, 0.4, 0.6, 0.8)
+  mk <- function(n) {
+    e <- n * lv
+    list(s = c(rep(lv, e), rep(lv, n - e)),
+         y = rep(c(1, 0), c(sum(e), sum(n - e))))
+  }
+  a <- mk(c(40, 30, 20, 10))
+  b <- mk(c(10, 20, 30, 40))
+  s <- c(a$s, b$s)
+  y <- c(a$y, b$y)
+  g <- rep(c("a", "b"), each = 100)
+  r <- fairfr(s, y, g, ratio = 2)
+  expect_equal(r$tot$policy, c("maxutil", "single", "parity", "opp",
+                               "odds"))
+  # the Bayes cut 1/3 flags the scores 0.4 and above: cost 44 + 36
+  expect_equal(r$tot$loss[1:2] * 200, c(80, 80), tolerance = 1e-12)
+  pa <- r$pol[r$pol$policy == "single", ]
+  expect_equal(pa$use, c(0.6, 0.9), tolerance = 1e-14)
+  # demographic parity: the best common selection rate over a grid,
+  # flagging the highest scores first in each group
+  # cases at the boundary score flagged with a common probability
+  cst <- function(x, sel) {
+    k <- sel * 100
+    p <- numeric(100)
+    for (v in rev(lv)) {
+      i <- x$s == v
+      take <- min(sum(i), k)
+      p[i] <- take / sum(i)
+      k <- k - take
+    }
+    sum(p * (1 - x$y)) + 2 * sum((1 - p) * x$y)
+  }
+  sl <- seq(0, 1, by = 0.005)
+  dp <- vapply(sl, function(v) cst(a, v) + cst(b, v), 0)
+  expect_equal(r$tot$loss[3] * 200, min(dp), tolerance = 1e-9)
+  expect_equal(r$tot$loss[3] * 200, 88, tolerance = 1e-12)
+  pp <- r$pol[r$pol$policy == "parity", ]
+  expect_equal(pp$use, c(0.7, 0.7), tolerance = 1e-14)
+  # the hull-based policies agree with eqthr()
+  expect_equal(r$tot$loss[4], eqthr(s, y, g, "opp", ratio = 2)$cost$con,
+               tolerance = 1e-14)
+  expect_equal(r$tot$loss[5], eqthr(s, y, g, "odds", ratio = 2)$cost$con,
+               tolerance = 1e-14)
+  expect_equal(r$tot$diff, r$tot$loss - r$tot$loss[1], tolerance = 1e-14)
+  # a group with one outcome: no policies
+  expect_null(fairfr(s, ifelse(g == "a", 1, y), g, crit = "tpr")$pol)
+})
