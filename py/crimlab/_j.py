@@ -9380,7 +9380,7 @@ def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
 def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any = None,
           abroad: Any = False, cap: Any = 10, level: Any = 0.95, est: Any = "rate",
           pool: Any = None, var: Any = "tsl", fay: Any = 0, cvmax: Any = 30, ci: Any = "log",
-          ygrp: Any = None) -> Any:
+          ygrp: Any = None, prev: Any = "ovam", tis: Any = None) -> Any:
     """Victimisation rates and totals from the NCVS, the way BJS computes them.
 
     The arguments and the result are those of R's ``ncvrt()``: see its help
@@ -9402,16 +9402,19 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     >>> t = ncvrt(inc, pop, est="total", var="brr")
     >>> t["total"], round(t["se"][0], 4)
     ([4200.0], 600.0)
+    >>> p = ncvrt(inc, pop, est="prev")
+    >>> round(p["prev"][0], 4), p["vict"]
+    (52.5, [4200.0])
     """
     return jcall("ncvrt", inc=inc, pop=pop, type=type, by=by, year=year, abroad=abroad,
                  cap=cap, level=level, est=est, pool=pool, var=var, fay=fay, cvmax=cvmax,
-                 ci=ci, ygrp=ygrp)
+                 ci=ci, ygrp=ygrp, prev=prev, tis=tis)
 
 
 def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by: Any = None,
           year: Any = None, abroad: Any = False, cap: Any = 10, level: Any = 0.95,
           pool: Any = None, var: Any = "tsl", fay: Any = 0, cvmax: Any = 30,
-          ygrp: Any = None) -> Any:
+          ygrp: Any = None, est: Any = "vic") -> Any:
     """Percentages of NCVS victimisations with a characteristic.
 
     The arguments and the result are those of R's ``ncvpc()``: see its help
@@ -9433,12 +9436,12 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     """
     return jcall("ncvpc", inc=inc, pop=pop, chr=chr, val=val, type=type, by=by, year=year,
                  abroad=abroad, cap=cap, level=level, pool=pool, var=var, fay=fay,
-                 cvmax=cvmax, ygrp=ygrp)
+                 cvmax=cvmax, ygrp=ygrp, est=est)
 
 
 def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = None,
           grp: Any = None, est: Any = "rate", abroad: Any = False, cap: Any = 10,
-          ygrp: Any = None) -> Any:
+          ygrp: Any = None, prev: Any = "ovam", tis: Any = None) -> Any:
     """Test of the difference between two NCVS estimates.
 
     The arguments and the result are those of R's ``ncvdf()``: see its help
@@ -9460,16 +9463,19 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     (225.0, 0.471)
     """
     return jcall("ncvdf", inc=inc, pop=pop, a=a, b=b, type=type, by=by, grp=grp, est=est,
-                 abroad=abroad, cap=cap, ygrp=ygrp)
+                 abroad=abroad, cap=cap, ygrp=ygrp, prev=prev, tis=tis)
 
 
-def ncvgvf(x: Any, n: Any = None, a: Any = 0, b: Any = None, c: Any = None,
-           est: Any = "total", np: Any = 1000, rhoy: Any = 0, test: Any = False,
-           rho: Any = 0, level: Any = 0.95, ci: Any = "log") -> Any:
+def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = None,
+           est: Any = "total", np: Any = 1000, rhoy: Any = None, test: Any = False,
+           rho: Any = None, level: Any = 0.95, ci: Any = "log", year: Any = None,
+           set: Any = None, crime: Any = None, table: Any = False) -> Any:
     """NCVS standard errors from generalised variance functions.
 
     The arguments and the result are those of R's ``ncvgvf()``: see its help
-    page. A pooled estimate's parameters are a list of the years' values.
+    page. A pooled estimate's parameters (or years) are a list of the years'
+    values. Left out, ``a`` is 0 and ``rhoy`` and ``rho`` are 0, unless
+    ``year`` (with ``set`` and ``crime``) takes them from the bundled tables.
 
     Examples
     --------
@@ -9480,9 +9486,15 @@ def ncvgvf(x: Any, n: Any = None, a: Any = 0, b: Any = None, c: Any = None,
     ...            c=[9.511, 3.704], test=True, rho=0.11)
     >>> round(t["z"][0], 3)
     2.298
+    >>> u = ncvgvf([5812523, 6842593], year=[2011, 2012], set="person", crime="violent",
+    ...            test=True)
+    >>> round(u["z"][0], 3)
+    2.298
+    >>> len(ncvgvf(table=True)["par"]["year"])
+    88
     """
     return jcall("ncvgvf", x=x, n=n, a=a, b=b, c=c, est=est, np=np, rhoy=rhoy, test=test,
-                 rho=rho, level=level, ci=ci)
+                 rho=rho, level=level, ci=ci, year=year, set=set, crime=crime, table=table)
 
 
 def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
