@@ -4,7 +4,15 @@
 \alias{kmrec}
 \title{Kaplan-Meier survival and recurrence}
 \usage{
-kmrec(time, event = NULL, grp = NULL, unit = NULL, end = NULL, level = 0.95)
+kmrec(
+  time,
+  event = NULL,
+  grp = NULL,
+  unit = NULL,
+  end = NULL,
+  level = 0.95,
+  w = NULL
+)
 }
 \arguments{
 \item{time}{Durations from 0, or with \code{unit} the times of events:
@@ -23,6 +31,9 @@ must be the same for every time of a unit.}
 or after every time.}
 
 \item{level}{The confidence level: one number strictly between 0 and 1.}
+
+\item{w}{\code{NULL}, or the number of durations each row stands for: whole
+numbers from 1, one per row (not with \code{unit}).}
 }
 \value{
 An object of class \code{kmrec}, a list: \code{km}, one row per group and
@@ -64,6 +75,13 @@ the durations are the gaps between one unit's consecutive events (time
 to a repeat incident at a place, a repeat admission of a person); with
 \code{end} each unit's last gap, from its last event to \code{end}, enters as
 censored, so units with long quiet spells count.
+
+\code{w} gives the number of durations each row stands for (a table of
+durations by their counts): the result is exactly that of the rows
+repeated \code{w} times, so \eqn{n_j} and \eqn{d_j} above are sums of \code{w}
+and \code{n} in the result is \eqn{\sum w}{sum(w)}. It is a frequency, not a
+sampling weight: the standard errors and the test treat every copy as
+an observed duration. Not read with \code{unit}.
 }
 \examples{
 kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
@@ -71,6 +89,8 @@ kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
 # repeat incidents at three places, watched to day 100
 kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
+# durations tabulated with their counts
+kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
 }
 \references{
 Kaplan, E. L. and Meier, P. (1958). Nonparametric estimation from

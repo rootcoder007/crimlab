@@ -4,7 +4,7 @@
 \alias{rptvic}
 \title{Repeat victimisation: how often the same targets are victimised again}
 \usage{
-rptvic(id, t = NULL, pop = NULL, brk = NULL)
+rptvic(id, t = NULL, pop = NULL, brk = NULL, w = NULL)
 }
 \arguments{
 \item{id}{The target of each incident: labels.}
@@ -16,6 +16,11 @@ the number of victims.}
 
 \item{brk}{\code{NULL} or the edges of the intervals of time since the
 previous incident: increasing numbers, two at least (needs \code{t}).}
+
+\item{w}{\code{NULL}, or the number of incidents each row stands for: whole
+numbers from 1, one per row. The result is exactly that of the rows
+repeated \code{w} times (with \code{t}, the copies of a row are incidents at one
+time, so their gaps are 0).}
 }
 \value{
 An object of class \code{rptvic}, a list: \code{tab}, one row per number
@@ -80,6 +85,8 @@ set.seed(8)
 hh <- sample(1:400, 300, TRUE, prob = rgamma(400, 0.5))
 day <- sort(sample(1:365, 300, TRUE))
 rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
+# one row per victim with its number of incidents
+rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
 }
 \references{
 Trickett, A., Osborn, D. R., Seymour, J. and Pease, K. (1992). What is

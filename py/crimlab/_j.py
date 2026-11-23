@@ -2618,7 +2618,7 @@ def kdsurf(x: Any, y: Any = None, w: Any = None, h: Any = None, win: Any = None,
 
 
 def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: Any = None,
-          level: Any = 0.95) -> Any:
+          level: Any = 0.95, w: Any = None) -> Any:
     """Kaplan-Meier survival and recurrence.
 
     The arguments and the result are those of R's ``kmrec()``: see its help
@@ -2631,7 +2631,7 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
     >>> list(r)
     ['km', 'med', 'lr', 'n', 'level']
     """
-    return jcall("kmrec", time=time, event=event, grp=grp, unit=unit, end=end, level=level)
+    return jcall("kmrec", time=time, event=event, grp=grp, unit=unit, end=end, level=level, w=w)
 
 
 def knxnr(x: Any, y: Any = None, t: Any = None, ds: Any = None, dt: Any = None, nsim: Any = 999,
@@ -3466,7 +3466,7 @@ def lnsize(choice: Any, k: Any = None, susp: Any = 1, level: Any = 0.95) -> Any:
     return jcall("lnsize", choice=choice, k=k, susp=susp, level=level)
 
 
-def rptvic(id: Any, t: Any = None, pop: Any = None, brk: Any = None) -> Any:
+def rptvic(id: Any, t: Any = None, pop: Any = None, brk: Any = None, w: Any = None) -> Any:
     """Repeat victimisation: how often the same targets are victimised again.
 
     The arguments and the result are those of R's ``rptvic()``: see its help
@@ -3478,7 +3478,7 @@ def rptvic(id: Any, t: Any = None, pop: Any = None, brk: Any = None) -> Any:
     >>> list(r)
     ['tab', 'stat', 'gap', 'lag']
     """
-    return jcall("rptvic", id=id, t=t, pop=pop, brk=brk)
+    return jcall("rptvic", id=id, t=t, pop=pop, brk=brk, w=w)
 
 
 def wdqx(a: Any, b: Any, c: Any) -> Any:

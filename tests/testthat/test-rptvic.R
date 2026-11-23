@@ -41,6 +41,19 @@ test_that("without pop and t the rates per target and the gaps are absent", {
   expect_null(r$tab$expected)
 })
 
+test_that("rptvic(w = ) is the rows repeated by their counts", {
+  id <- c("a", "b", "c", "a")
+  tt <- c(1, 4, 6, 20)
+  w <- c(2, 1, 3, 1)
+  r <- rptvic(id, tt, pop = 30, brk = c(0, 5, 30), w = w)
+  expect_identical(r, rptvic(rep(id, w), rep(tt, w), pop = 30,
+                             brk = c(0, 5, 30)))
+  # by hand: a has 3 incidents, b 1, c 3: 7 incidents, 3 victims
+  expect_identical(unname(r$stat[c("incidents", "victims", "repeats")]),
+                   c(7, 3, 4))
+  expect_equal(unname(r$stat[["incid"]]), 7 / 30, tolerance = 1e-15)
+})
+
 test_that("rptvic() refuses bad input in words", {
   errs(
     "rptvic",
@@ -52,7 +65,9 @@ test_that("rptvic() refuses bad input in words", {
       ),
       list("`brk` needs the times", c("a", "b"), brk = c(0, 1)),
       list("`brk` must increase", c("a", "a"), t = c(1, 2), brk = c(2, 1)),
-      list("`t`", c("a", "a"), t = c(1, NA))
+      list("`t`", c("a", "a"), t = c(1, NA)),
+      list("`w` must be whole numbers from 1", c("a", "b"), w = c(1, 1.5)),
+      list("`t` must have one value per row", c("a", "b"), t = 1, w = 1:2)
     )
   )
 })
