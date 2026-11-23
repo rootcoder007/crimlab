@@ -279,3 +279,19 @@ test_that("counts that are not finite and invalid cells are refused", {
   bad <- rawToChar(as.raw(c(0xff, 0xfe, 0x41)))
   expect_error(pbbnd(c("5", bad)), "^pbbnd: `x` holds text that is not valid")
 })
+
+test_that("a unit word after a single value or an open band is read", {
+  # labels of the OTIS table b05: "1 day", "2 days", ..., "6+ days"
+  b <- bandx(c("1 day", "2 days", "3 to 5 days", "6+ days", "7 plus"),
+             c(10, 5, 3, 1, 0), cap = 30)$bands
+  expect_identical(b$lower, c(1, 2, 3, 6, 7))
+  expect_identical(b$upper, c(1, 2, 5, NA, NA))
+  expect_identical(b$openup, c(FALSE, FALSE, FALSE, TRUE, TRUE))
+  # the same as the labels without the word
+  a <- bandx(c("1", "2", "3 to 5", "6+", "7+"), c(10, 5, 3, 1, 0),
+             cap = 30)$bands
+  expect_identical(b[, -1L], a[, -1L])
+  # a word that opens a band is not taken for a unit
+  o <- bandx(c("1 day", "6 plus"), c(1, 1), cap = 30)$bands
+  expect_identical(o$openup, c(FALSE, TRUE))
+})

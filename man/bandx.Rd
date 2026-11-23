@@ -67,7 +67,9 @@ on the cap assumed for an open top band.
 A label is a range (\code{"5-10"}, \code{"5 to 10"}, \code{"5 through 10"}; any dash),
 a single number, or a number with a word that opens it: \code{"60+"}, \code{"60 and over"}, \code{"60 or more"} (from 60), \code{"over 60"}, \code{"more than 60"}
 (from 61 for whole numbers, \code{intsca}), \code{"10 or less"} (to 10), \code{"under 10"}, \code{"less than 10"}, \code{"<10"} (to 9 for whole numbers). Thousands
-separators are dropped. With \code{clsup = FALSE} a \code{"60+"} band starts at 61.
+separators are dropped. A unit word after a range, a single number or a
+\code{+} is ignored (\code{"1 day"}, \code{"3 to 5 days"}, \code{"6+ days"}). With
+\code{clsup = FALSE} a \code{"60+"} band starts at 61.
 An open top band ends at \code{cap}, or at \code{fac} times its start; an open
 bottom band starts at \code{floor}, or at 0 (at its end, when the end is
 below 0).
