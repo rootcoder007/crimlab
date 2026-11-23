@@ -37,12 +37,18 @@ def test_one_number_is_a_vector_of_one():
     ("abc", TypeError), (b"ab", TypeError), (None, TypeError), ({"a": 1}, TypeError),
     ({1, 2}, TypeError), ((v for v in DONE), TypeError), ([[30, 45]], TypeError),
     ([True, False], TypeError), (True, TypeError), (["1"], TypeError), ([1, object()], TypeError),
-    ([], ValueError), ([1, None], ValueError), ([1, math.nan], ValueError),
+    ([1, None], ValueError), ([1, math.nan], ValueError),
     ([1, math.inf], ValueError), ([10**400], ValueError), ([-(10**400)], ValueError),
 ])
 def test_what_is_not_numbers(x, err):
     with pytest.raises(err, match=r"^losbnd: `done` must be finite numbers with no missing values\.$"):
         losbnd(x, 1)
+
+
+def test_an_empty_vector_has_no_value():
+    # said so, as R and the command line say it, not as a value not finite
+    with pytest.raises(ValueError, match=r"^losbnd: `done` must have at least one value\.$"):
+        losbnd([], 1)
 
 
 def test_scalar_arguments():
