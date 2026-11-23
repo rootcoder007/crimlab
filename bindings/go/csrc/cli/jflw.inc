@@ -969,10 +969,32 @@ bool lftab(Ctx &c, Val &out) {
   }
   const std::size_t sk = lo.size();
   const int k = sat<int>(sk);
+  const bool hq = c.has("q");
+  if (hq == c.has("events")) return c.fail("give `events` or `q`, one of the two.");
   Dv dv;
-  CK(num(c, c["events"], "events", dv, k, 0.0));
+  std::vector<double> qv;
+  if (hq) {
+    // .lfq(): the bands, level and ci checked by the table of one case
+    // ending in each band
+    const Val &qo = c["q"];
+    bool ok = isnum(qo) && vlen(qo) == sk;
+    if (ok) qv = dbl(qo);
+    for (double v : qv) ok = ok && v >= 0 && v <= 1;
+    if (!ok) return c.fail("`q` must be probabilities from 0 to 1, one per band, %d.", k);
+    if (c.has("cens")) {
+      const Val &co = c["cens"];
+      bool zero = isnum(co);
+      for (double v : zero ? dbl(co) : std::vector<double>()) zero = zero && v == 0;
+      if (!zero) return c.fail("`cens` is not read with `q`: leave it 0.");
+    }
+    dv.v.assign(sk, 1.0);
+  } else {
+    CK(num(c, c["events"], "events", dv, k, 0.0));
+  }
   std::vector<double> cv;
-  {
+  if (hq) {
+    cv.assign(sk, 0.0);
+  } else {
     Dv c0;
     Val d0;
     CK(num(c, arg(c, "cens", d0, 0), "cens", c0, -1, 0.0));
@@ -988,15 +1010,42 @@ bool lftab(Ctx &c, Val &out) {
   if (clab_lftab(lo.data(), hi.data(), dv.p(), cv.data(), k, clab_qnorm(0.5 + lv / 2), ci, ow.data()) != CLAB_OK) {
     return c.fail("the bands must be contiguous, only the last open, with cases in them.");
   }
+  if (hq) {
+    // the columns from q: no counts, so no standard error
+    double s = 1, s0 = 1, med = Inf;
+    bool got = false;
+    for (std::size_t i = 0; i < sk; ++i) {
+      const double h = hi[i] - lo[i];
+      s0 = s;
+      s *= 1 - qv[i];
+      ow[i] = ow[sk + i] = NaN;
+      ow[2 * sk + i] = qv[i];
+      ow[3 * sk + i] = s;
+      ow[4 * sk + i] = ow[5 * sk + i] = ow[6 * sk + i] = NaN;
+      ow[7 * sk + i] = std::isfinite(hi[i]) ? qv[i] / (h * (1 - qv[i] / 2)) : NaN;
+      if (!got && s <= 0.5) {
+        got = true;
+        med = std::isfinite(hi[i]) ? lo[i] + h * (s0 - 0.5) / (s0 - s) : Inf;
+      }
+      dv.v[i] = NaN;
+      cv[i] = NaN;
+    }
+    ow[8 * sk] = med;
+  }
   const double *o = ow.data();
   static const char *const cn[] = {"entering", "atrisk", "q", "surv", "se", "lo", "hi", "hazard"};
   Frame f;
   f.num("lower", lo);
   f.num("upper", hi);
-  f.num(cn[0], o, sk);
-  f.num(cn[1], o + sk, sk);
-  f.num("events", dv.v);
-  f.num("cens", cv);
+  const auto nv = [sk](const double *x) {
+    std::vector<double> d(sk);
+    for (std::size_t i = 0; i < sk; ++i) d[i] = na(x[i]);
+    return d;
+  };
+  f.num(cn[0], nv(o));
+  f.num(cn[1], nv(o + sk));
+  f.num("events", nv(dv.v.data()));
+  f.num("cens", nv(cv.data()));
   for (std::size_t j = 2; j < 8; ++j) {
     std::vector<double> d(sk);
     for (std::size_t i = 0; i < sk; ++i) d[i] = na(o[j * sk + i]);

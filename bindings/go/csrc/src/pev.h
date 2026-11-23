@@ -128,9 +128,12 @@ double sdtau(const double *yw, int nu, int nt, const std::vector<int> &ctl,
 // its first-stage unit (nps codes, each within one stratum); fpc NULL
 // (with replacement) or each stratum's population count of first-stage
 // units. sum_h (1 - n_h / N_h) n_h / (n_h - 1) sum_j (U_hj - Ubar_h)^2 over
-// the PSU totals U_hj; every stratum needs two PSUs.
+// the PSU totals U_hj. A stratum of one PSU adds 0 (lonely 0 or 1, the
+// unit taken with certainty; the caller refuses it under lonely 0) or,
+// with lonely 2, (1 - 1 / N_h) (U_h1 - Ubar)^2, Ubar the mean of all the
+// PSU totals (the "adjust" of R's survey package).
 double svar(const double *u, int n, const int *st, int nst, const int *ps, int nps,
-            const double *fpc);
+            const double *fpc, int lonely = 0);
 
 }  // namespace pev
 

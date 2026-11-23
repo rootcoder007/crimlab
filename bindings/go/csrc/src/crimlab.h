@@ -1466,6 +1466,15 @@ int clab_lgtreg(const double *x, int n, int p, const double *y, double tol,
                 int maxit, double *coef, double *se, double *dev,
                 double *work, int *iwork);
 
+/* clab_lgtreg with case weights w (n positive finite numbers; NULL, every
+ * row 1): the weighted log-likelihood sum_i w_i [y_i eta_i - log(1 +
+ * e^eta_i)], the information Z' diag(w pi (1 - pi)) Z and the deviance
+ * -2 times it, so that a whole-number weight is that many copies of the
+ * row. CLAB_EDOM also for a weight that is not positive and finite. */
+int clab_lgtregw(const double *x, int n, int p, const double *y, const double *w,
+                 double tol, int maxit, double *coef, double *se, double *dev,
+                 double *work, int *iwork);
+
 
 /* ------------------------------------------------------------------------
  * Spatial kernels added with the R spatial functions (src/geo2.cpp and
@@ -5151,8 +5160,11 @@ int clab_rcttmls(const double *x, int n, int p, const double *y, const int *d, i
 
 /* The Rao-Scott test of independence (rscchi): r, c (n codes in [0, nr),
  * [0, nc), nr, nc >= 2), w (n positive weights), st (nst stratum codes),
- * ps (nps first-stage unit codes, each within one stratum, every stratum
- * with two or more, else CLAB_EDOM), fpc NULL or each stratum's
+ * lonely (0 every stratum needs two first-stage units, else CLAB_EDOM; 1
+ * a stratum of one adds none of the variance, the unit taken with
+ * certainty; 2 its unit is centred at the mean of all the units, the
+ * "adjust" of R's survey package), ps (nps first-stage unit codes, each
+ * within one stratum), fpc NULL or each stratum's
  * population count of first-stage units. tab (nr x nc): the weighted cell
  * proportions p. Pearson's X^2 = n sum (p - e)^2 / e, e the product of
  * the margins; V the linearisation covariance of p over the first-stage
@@ -5163,7 +5175,7 @@ int clab_rcttmls(const double *x, int n, int p, const double *y, const int *d, i
  * aux (3): the mean design effect, the squared coefficient of variation
  * of the design effects, and nu = nps - nst. CLAB_EDOM when the contrasts'
  * matrix is not positive definite or the design effects are not. */
-int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, const double *w, const int *st,
+int clab_rscchi(const int *r, const int *c, int nr, int nc, int n, const double *w, const int *st, int lonely,
                 int nst, const int *ps, int nps, const double *fpc, double *tab, double *test,
                 double *dlt, double *aux);
 

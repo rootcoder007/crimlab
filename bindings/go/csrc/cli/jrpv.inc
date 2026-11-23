@@ -10,6 +10,7 @@ bool rptvic(Ctx &c, Val &out) {
   const int n = sat<int>(xn);
   Dv tv;
   const bool ht = c.has("t");
+  if (ht && c.has("w") && vlen(c["t"]) != xn) return c.fail("`t` must have one value per row of `id`.");
   if (ht) CK(num(c, c["t"], "t", tv, n));
   double pp = NaN;
   if (c.has("pop")) {
@@ -27,9 +28,27 @@ bool rptvic(Ctx &c, Val &out) {
       if (!(bv[zz(j)] > bv[zz(j - 1)])) return c.fail("`brk` must increase.");
     }
   }
-  std::vector<double> tab(3 * (xn + 1)), st(10), gap(3), lag(3 * zz(nb > 1 ? nb - 1 : 0) + 1);
+  std::vector<int> code = v.code;
+  std::vector<double> tt = ht ? tv.v : std::vector<double>();
+  int nw = n;
+  if (c.has("w")) {
+    // each row repeated w times (.kmw())
+    std::vector<std::size_t> rp;
+    CK(fwts(c, xn, rp));
+    std::vector<int> c2;
+    std::vector<double> t2;
+    for (std::size_t i : rp) {
+      c2.push_back(code[i]);
+      if (ht) t2.push_back(tt[i]);
+    }
+    code.swap(c2);
+    tt.swap(t2);
+    nw = sat<int>(code.size());
+  }
+  const std::size_t xm = zz(nw);
+  std::vector<double> tab(3 * (xm + 1)), st(10), gap(3), lag(3 * zz(nb > 1 ? nb - 1 : 0) + 1);
   int K = 0;
-  if (clab_rptvic(v.code.data(), ht ? tv.p() : nullptr, n, v.g, pp, nb ? bv.p() : nullptr, nb, tab.data(), &K,
+  if (clab_rptvic(code.data(), ht ? tt.data() : nullptr, nw, v.g, pp, nb ? bv.p() : nullptr, nb, tab.data(), &K,
                   st.data(), gap.data(), lag.data()) != CLAB_OK) {
     return c.fail("the kernel refused the input.");
   }

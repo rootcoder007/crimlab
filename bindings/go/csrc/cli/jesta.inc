@@ -560,6 +560,11 @@ bool hjkipw(Ctx &c, Val &out) {
   } else {
     std::vector<double> ps;
     CK(esvec(c, "ps", n, ps, true));
+    // clamped to trim, scores of only 0 and 1 would answer with weights
+    // that rest on no overlap at all
+    if (std::all_of(ps.begin(), ps.end(), [](double e) { return e == 0 || e == 1; })) {
+      return ckstop(c, "`ps` must have a score strictly between 0 and 1: all are 0 or 1");
+    }
     clab_ipw(d.data(), ps.data(), sat<int>(n), tr, 1 - tr, w.data());
   }
   double level = 0;
