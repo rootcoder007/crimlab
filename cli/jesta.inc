@@ -104,12 +104,12 @@ bool smlci(Ctx &c, Val &out) {
   std::vector<double> x, n, e;
   CK(esnv(c, "x", x));
   for (double v : x) {
-    if (v < 0 || v != std::floor(v)) return ckstop(c, "`x` must be whole numbers from 0");
+    if (!std::isnan(v) && (v < 0 || v != std::floor(v))) return ckstop(c, "`x` must be whole numbers from 0");
   }
   if (hn) {
     CK(esnv(c, "n", n));
     for (double v : n) {
-      if (v < 1 || v != std::floor(v)) return ckstop(c, "`n` must be whole numbers from 1");
+      if (!std::isnan(v) && (v < 1 || v != std::floor(v))) return ckstop(c, "`n` must be whole numbers from 1");
     }
   }
   if (he) {
