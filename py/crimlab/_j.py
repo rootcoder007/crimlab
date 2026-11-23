@@ -8584,7 +8584,12 @@ def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
     >>> r["test"]["test"], len(r["deff"])
     (['pearson', 'rs1', 'rs2', 'f'], 1)
     """
-    return jcall("rscchi", x=x, y=y, w=w, strata=strata, psu=psu, fpc=fpc, lonely=lonely)
+    r = jcall("rscchi", x=x, y=y, w=w, strata=strata, psu=psu, fpc=fpc, lonely=lonely)
+    # the design effects are a list, of one for a 2 x 2 table (the bridge
+    # writes one value as a number)
+    if not isinstance(r["deff"], list):
+        r["deff"] = [r["deff"]]
+    return r
 
 
 def mipmm(data: Any, y: Any, x: Any = None, m: Any = 5, k: Any = 5, maxit: Any = 5,

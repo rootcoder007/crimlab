@@ -124,7 +124,7 @@ badu8() { printf '{"score":[0.1,0.9,0.4,1.2],"group":["x","x","\377","\377"]}' |
 eq "invalid UTF-8" "$(badu8)" 'scrdsp: `group` holds text that is not valid UTF-8.'
 badu8csv() { printf 'group,day,night\n\376,40,50\nb,60,50\n' | "$c" vodtst -j 2>&1 >/dev/null; }
 eq "invalid UTF-8 in CSV" "$(badu8csv)" 'vodtst: `day` holds text that is not valid UTF-8.'
-"$c" -l | grep -q '^vodtst day night \[ref\] \[shift\]$' || { bad=$((bad + 1)); echo "FAIL -l"; }
+"$c" -l | grep -q '^vodtst day night \[ref\] \[shift\] \[level\]$' || { bad=$((bad + 1)); echo "FAIL -l"; }
 "$c" -V | grep -q '^crimlab ' || { bad=$((bad + 1)); echo "FAIL -V"; }
 # --update: one line that starts with the name, and status 0 (an answer)
 # or 1 (no curl, no network, or a build without processes)
