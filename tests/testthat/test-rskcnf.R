@@ -113,7 +113,7 @@ test_that("three classes by hand, with a loss matrix", {
   expect_equal(r$pair$ratio, c(10 / 4, 2 / 1, 6 / 5), tolerance = 1e-14)
   expect_equal(r$pair$nab, c(10, 2, 6))
   expect_equal(r$pair$nba, c(4, 1, 5))
-  # loss: 4*2 + 1*5 + 10*1 + 5*2 + 2*1 + 6*1 = 41
+  # the loss is 41: 4 times 2, 1 times 5, 10, 5 times 2, 2 and 6
   expect_equal(r$sum$loss, 41 / 110, tolerance = 1e-14)
   # one forecast for all: lo 30*2 + 18*5 = 150, mid 62 + 36 = 98,
   # hi 62 + 30 = 92

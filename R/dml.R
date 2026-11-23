@@ -140,8 +140,9 @@
 #'   a 0/1 target), `"boost"` (the boosting of [sgbst()]: squared error, or
 #'   the binomial deviance for a 0/1 target, `ntree` trees of 3 splits,
 #'   shrinkage 0.1, half the rows per tree, nodes of at least 10 rows,
-#'   drawn from `seed`), or `"stack"` (the super learner of [suplrn()] over the learners `stk`,
-#'   fitted on `nstk` inner folds of each training set).
+#'   drawn from `seed`), or `"stack"` (the super learner of [suplrn()]
+#'   over the learners `stk`, fitted on `nstk` inner folds of each training
+#'   set).
 #' @param lrnd The learner of the treatment, instrument and selection
 #'   nuisances, from the same choices.
 #' @param alpha The mixing parameter of `"enet"`, from 0 to 1.
