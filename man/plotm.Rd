@@ -42,6 +42,8 @@
 \alias{plot.hsper}
 \alias{plot.yoypx}
 \alias{plot.cumrsk}
+\alias{plot.crcar}
+\alias{plot.gbtrj}
 \alias{plot.agemix}
 \alias{plot.apcie}
 \alias{plot.kmrec}
@@ -158,6 +160,10 @@
 \method{plot}{yoypx}(x, ..., main = NULL, col = NULL, pal = NULL, what = "pctchg")
 
 \method{plot}{cumrsk}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{crcar}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{gbtrj}(x, ..., main = NULL, col = NULL, pal = NULL)
 
 \method{plot}{agemix}(x, ..., main = NULL, col = NULL, pal = NULL)
 
@@ -290,7 +296,11 @@ comparison, as plain lines with a dotted line at the adoption;
 fitted trend), \code{stkflw} (population, person-days, average daily
 population and length of stay), \code{dktflw}
 (clearance rate and pending cases), \code{jpipe}, \code{hsper}, \code{yoypx} (percent
-change with its interval), \code{cumrsk}, \code{agemix} and \code{apcie}.
+change with its interval), \code{cumrsk}, \code{agemix}, \code{apcie}, \code{crcar} (the
+share of persons offending in each period and the share who have
+offended by it) and \code{gbtrj} (the fitted trajectory of each group as a
+line, the mean of the persons assigned to it at each time as points,
+the groups' shares in the key).
 \item Curves: \code{kmrec} and \code{lftab} (survival), \code{lnroc} (lineup ROC curves),
 \code{lnkpr} (the ROC of the linkage model), \code{cconc} (Lorenz curve),
 \code{crossk} (cross K function), \code{bandx} (the statistic against the top
@@ -337,4 +347,8 @@ plot(trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),
             c(1, 1, 1, 2, 2, 2, 3, 3), time = c(1, 2, 3, 1, 2, 3, 1, 2)))
 set.seed(1)
 plot(cconc(rpois(200, 2), nsim = 0))
+p <- data.frame(id = rep(1:40, each = 5), time = rep(1:5, 40))
+p$y <- rpois(200, ifelse(p$id <= 15, 0.3, 0.5 * p$time))
+plot(gbtrj(p, "id", "y", k = 2, deg = 1))
+plot(crcar(p, "id", "y"))
 }

@@ -185,9 +185,14 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' @inheritParams cemtch
 #' @export
 print.gologt <- function(x, ...) {
+  .golprt(x, "gologt")
+}
+
+# The printed form of a gologt() or acatlg() result, under the name fn.
+.golprt <- function(x, fn) {
   f <- x[["fit"]]
   ac <- identical(x[["fam"]], "acat")
-  cat("gologt: ", if (ac) "adjacent-category" else "generalised ordered",
+  cat(fn, ": ", if (ac) "adjacent-category" else "generalised ordered",
       " logit, ", x[["n"]], " rows, ",
       length(x[["lev"]]), " levels; log-likelihood ",
       format(signif(f[["loglik"]], 6)),

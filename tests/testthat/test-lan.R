@@ -503,3 +503,27 @@ test_that("the cumulative likelihood of bayord() is gologt()'s", {
   expect_equal(m$ll, g$fit[["loglik"]], tolerance = 1e-9)
   expect_identical(m$conv, 1L)
 })
+
+test_that("acatlg and bayord results print as gologt results do", {
+  set.seed(1)
+  d <- data.frame(y = sample(1:3, 80, TRUE), x = rnorm(80))
+  a <- acatlg(d, "y", "x")
+  o <- capture.output(v <- withVisible(print(a)))
+  expect_false(v$visible)
+  expect_identical(v$value, a)
+  expect_match(o[[1L]], "^acatlg: adjacent-category logit, 80 rows, 3 levels")
+  # then the coefficients, and the test line of the same model by gologt()
+  expect_identical(o[-c(1L, length(o))],
+                   capture.output(print(a$coef, row.names = FALSE)))
+  g <- capture.output(print(gologt(d, "y", "x", fam = "acat")))
+  expect_identical(o[[length(o)]], g[[length(g)]])
+  expect_identical(sub("^acatlg", "gologt", o[[1L]]), g[[1L]])
+  expect_match(o[[length(o)]], "^against parallel slopes: LR ")
+  b <- bayord(d, "y", "x", iter = 200, warm = 100, chains = 2, seed = 1)
+  ob <- capture.output(print(b))
+  expect_identical(ob[[1L]], paste("bayord: adjacent-category logit, 80",
+                                   "rows, 3 levels; 2 chains of 200 draws",
+                                   "after 100, acceptance",
+                                   format(signif(b$fit[["acc"]], 3))))
+  expect_identical(ob[-1L], capture.output(print(b$coef, row.names = FALSE)))
+})
