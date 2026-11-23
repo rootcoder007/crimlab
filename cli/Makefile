@@ -97,6 +97,11 @@ pre.inc: ../inst/presets/presets.tsv pre.sh
 codes.inc: ../inst/presets/codes.tsv codes.sh
 	sh codes.sh > $@
 $(B)/jrun.o: codes.inc
+
+# the GVF tables of ncvgvf() (inst/presets/gvf*.tsv)
+gvf.inc: ../inst/presets/gvf.tsv ../inst/presets/gvfrho.tsv gvf.sh
+	sh gvf.sh > $@
+$(B)/jrun.o: gvf.inc
 # the version yoyhtml() writes in its page
 $(B)/jrun.o: CPPFLAGS += -DCLAB_VER='"$(VER)"'
 
