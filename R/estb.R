@@ -329,8 +329,8 @@ clssmp <- function(
 #' that value: there \eqn{F_{\infty,t} > 0}. After them the filter is the
 #' usual one, and every filtered state is the exact mean and variance of
 #' the state given the values up to \eqn{t} under a flat prior on the
-#' first state (for the level the generalised least squares fit of the
-#' level at \eqn{t}): at the first value the filtered level is that
+#' first state (de Jong 1991; for the level, the generalised least squares
+#' fit of the level at \eqn{t}): at the first value the filtered level is that
 #' value, with variance \eqn{\sigma^2_\varepsilon}{s2_eps}. The smoother runs on
 #' the same filter (section 5.3), so its last state is the last filtered
 #' one.
@@ -465,6 +465,9 @@ clssmp <- function(
 #'   Harvey, A. C. (1989). *Forecasting, Structural Time Series Models and
 #'   the Kalman Filter*. Cambridge University Press.
 #'   \doi{10.1017/CBO9781107049994}
+#'
+#'   de Jong, P. (1991). The diffuse Kalman filter. *The Annals of
+#'   Statistics*, 19(2), 1073-1083. \doi{10.1214/aos/1176348139}
 #' @seealso [arimfc()] for an ARIMA forecast; [trndrr()] for a test of
 #'   trend; [stats::StructTS()] for the same models in base R.
 #' @examples
@@ -560,9 +563,9 @@ kalfl <- function(
 #' \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
 #' lambda D'D)^-1 b)}: the usual one for `"ns"` (\eqn{\lambda = 0}) and the
 #' Bayesian one of a penalised fit for `"ps"`, whose intervals hold their level
-#' on average over `x` (Wood 2017, section 6.10). The intervals use Student's t
-#' on \eqn{n - tr H} degrees of freedom. A P-spline is not defined outside
-#' the range of `x`; a natural spline goes on as a straight line.
+#' on average over `x` (Nychka 1988; Wood 2017, section 6.10). The intervals use
+#' Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined
+#' outside the range of `x`; a natural spline goes on as a straight line.
 #'
 #' Errors: `y` or `x` not finite numbers of one length; too few points
 #' for the basis (`n` must be above its functions, `k` or `nseg + 3`);
@@ -602,6 +605,10 @@ kalfl <- function(
 #'   Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
 #'   functions. *Numerische Mathematik*, 31(4), 377-403.
 #'   \doi{10.1007/BF01404567}
+#'
+#'   Nychka, D. (1988). Bayesian confidence intervals for smoothing
+#'   splines. *Journal of the American Statistical Association*, 83(404),
+#'   1134-1143. \doi{10.1080/01621459.1988.10478711}
 #'
 #'   Wood, S. N. (2017). *Generalized Additive Models: An Introduction
 #'   with R*, 2nd ed. Chapman and Hall/CRC. \doi{10.1201/9781315370279}

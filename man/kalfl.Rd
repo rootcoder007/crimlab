@@ -84,8 +84,8 @@ when the first values are missing. The diffuse times are those up to
 that value: there \eqn{F_{\infty,t} > 0}. After them the filter is the
 usual one, and every filtered state is the exact mean and variance of
 the state given the values up to \eqn{t} under a flat prior on the
-first state (for the level the generalised least squares fit of the
-level at \eqn{t}): at the first value the filtered level is that
+first state (de Jong 1991; for the level, the generalised least squares
+fit of the level at \eqn{t}): at the first value the filtered level is that
 value, with variance \eqn{\sigma^2_\varepsilon}{s2_eps}. The smoother runs on
 the same filter (section 5.3), so its last state is the last filtered
 one.
@@ -208,6 +208,9 @@ Statistical Association}, 92(440), 1630-1638.
 Harvey, A. C. (1989). \emph{Forecasting, Structural Time Series Models and
 the Kalman Filter}. Cambridge University Press.
 \doi{10.1017/CBO9781107049994}
+
+de Jong, P. (1991). The diffuse Kalman filter. \emph{The Annals of
+Statistics}, 19(2), 1073-1083. \doi{10.1214/aos/1176348139}
 }
 \seealso{
 \code{\link[=arimfc]{arimfc()}} for an ARIMA forecast; \code{\link[=trndrr]{trndrr()}} for a test of
