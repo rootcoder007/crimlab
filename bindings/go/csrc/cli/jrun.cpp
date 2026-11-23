@@ -2321,7 +2321,7 @@ const Ent ents[] = {
     {"ncntst", "mix freq ref poi known? xp? xd? nsim? seed? level? emax?", fra::ncntst},
     {"semilr", "alle freq ref? hp? nc hd? d? pc? theta?", fra::semilr},
     {"alfreq", "prof cnt theta? a? q? nsim? seed?", fra::alfreq},
-    {"dvisc", "rem refs freq rel", fra::dvisc},
+    {"dviscr", "rem refs freq rel", fra::dviscr},
     {"cnsamp", "z n thr? a? b? loss? nc? prob?", fb::cnsamp},
     {"ewacc", "x p1 p2 a1 level? narm?", fb::ewacc},
     {"glsmch", "k r nsd? rsd? mthd? level? log? sim?", fb::glsmch},
