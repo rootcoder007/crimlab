@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Reads a package's help pages and writes, for each page, what a vignette
 # generator needs: aliases, title, the first paragraph of the description and
-# the example code as R CMD check runs it.
+# the example code as R CMD check runs it. A first paragraph that ends at a
+# display formula (in ":" or ",") is cut back to its last full sentence, or
+# else replaced by the title.
 #   Rscript vigrd.R <package dir> <out.json>
 a <- commandArgs(TRUE)
 pkg <- a[1L]
@@ -25,6 +27,38 @@ txt <- function(rd, tag) {
                    code_quote = TRUE, itemBullet = "* "))), collapse = "\n")
   s
 }
+# rd with the full stops of formulas, code and links hidden (as U+2024),
+# so that none of them ends a sentence.
+quiet <- c("\\eqn", "\\deqn", "\\code", "\\verb", "\\samp", "\\link",
+           "\\url", "\\href", "\\doi", "\\pkg", "\\file")
+hide <- function(x, inside = FALSE) {
+  inside <- inside || isTRUE(attr(x, "Rd_tag") %in% quiet)
+  a <- attributes(x)
+  if (is.list(x)) {
+    x <- lapply(x, hide, inside = inside)
+  } else if (inside && is.character(x)) {
+    x <- gsub(".", "\u2024", x, fixed = TRUE)
+  }
+  attributes(x) <- a
+  x
+}
+# words whose full stop ends no sentence (and single capitals, initials)
+abbr <- c("e.g", "i.e", "cf", "vs", "al", "etc", "approx", "ca", "no",
+          "eq", "eqs", "fig", "sec", "ch", "ed", "eds", "p", "pp", "vol",
+          "st", "dr", "mr", "mrs", "ms", "jr", "inc", "co", "ltd", "u.s")
+# s cut back to its last full sentence when it ends in ":" or ","; ti when
+# no full sentence is left.
+cut <- function(s, ti) {
+  if (!grepl("[:,]$", s)) return(s)
+  at <- gregexpr(". ", s, fixed = TRUE)[[1L]]
+  at <- at[at > 0L]
+  end <- vapply(at, function(i) {
+    w <- sub(".*[[:space:](\"\u2018\u201c]", "", substr(s, 1L, i - 1L))
+    !(tolower(w) %in% abbr || grepl("^[A-Z]$", w))
+  }, NA)
+  at <- at[end]
+  if (length(at)) substr(s, 1L, max(at)) else ti
+}
 fs <- sort(list.files(file.path(pkg, "man"), pattern = "[.]Rd$", full.names = TRUE))
 rows <- character(0)
 for (f in fs) {
@@ -34,10 +68,11 @@ for (f in fs) {
   kw <- vapply(rd[tags == "\\keyword"], function(x) paste(unlist(x), collapse = ""), "")
   if ("internal" %in% kw) next
   ti <- gsub("\\s+", " ", trimws(paste(unlist(rd[tags == "\\title"]), collapse = "")))
-  de <- txt(rd, "\\description")
+  de <- txt(hide(rd), "\\description")
   de <- trimws(strsplit(sub("^Description:\\s*", "", de), "\n[ \t]*\n")[[1L]])
   de <- de[nzchar(de) & !grepl("^Description:$", de)]
   de <- if (length(de)) gsub("\\s+", " ", de[1L]) else ""
+  de <- gsub("\u2024", ".", cut(de, ti), fixed = TRUE)
   ex <- ""
   if ("\\examples" %in% tags) {
     tf <- tempfile(fileext = ".R")
