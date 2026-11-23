@@ -1,8 +1,8 @@
 ---
-title: "Forensic evidence: likelihood ratios and their calibration"
+title: "Forensic evidence and forensic accounting"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Forensic evidence: likelihood ratios and their calibration}
+  %\VignetteIndexEntry{Forensic evidence and forensic accounting}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -23,11 +23,13 @@ set.seed(1)
 library(crimlab)
 ```
 
-Likelihood ratios for forensic comparisons, how well a system that reports them is calibrated, and the plots that show it.
+Likelihood ratios for forensic comparisons, how well a system that reports them is calibrated, the plots that show it, and the tests of financial statements and ledgers.
 
 Each section is one help page: what the function is for, the example of its
 help page as it runs, and the plot of its result where the package draws
 one. `?name` gives the arguments and the value in full.
+
+# Forensics
 
 ## Genotype match probability
 
@@ -249,4 +251,95 @@ cmpsc(a, cumsum(rnorm(570, sd = 0.5)))$score
 ```{r cmpsc-plot}
 res <- cmpsc(a, b)
 plot(res)
+```
+
+# Forensic accounting
+
+## Altman Z-score of financial distress
+
+`altz()`: The Z-score is a weighted sum of five ratios of a firm's balance sheet and income statement; a low score is the profile of the firms that went bankrupt in Altman's samples. With total assets TA: X_1 = WC / TA (working capital), X_2 = RE / TA (retained earnings), X_3 = EBIT / TA (earnings before interest and taxes), X_4 = E / TL (equity over total liabilities) and X_5 = S / TA (sales).
+
+```{r altz}
+# two years of one listed manufacturer (millions)
+altz(
+  wc = c(120, 40), re = c(300, 180), ebit = c(90, -15),
+  eq = c(800, 150), ta = c(1000, 950), tl = c(400, 700),
+  sales = c(1100, 900)
+)
+altz(120, 300, 90, 600, 1000, 400, model = "nonmfg")
+try(altz(120, 300, 90, 600, 1000, 400))
+```
+
+## Beneish M-score of earnings manipulation
+
+`benm()`: The M-score is a weighted sum of eight indices, each a ratio of this year to the year before, that were larger among the firms later found to have manipulated their earnings than among their peers (Beneish 1999). Every argument is the series of one firm, a value per year in order of time; a score comes out for each year from the second.
+
+```{r benm}
+# three years of one firm (millions)
+benm(
+  rec = c(100, 130, 210), sales = c(1000, 1150, 1500),
+  cogs = c(600, 700, 980), ca = c(400, 450, 620),
+  ppe = c(300, 320, 330), ta = c(900, 1000, 1300),
+  dep = c(30, 31, 28), sga = c(150, 170, 200),
+  debt = c(350, 400, 600), ni = c(80, 95, 160), cfo = c(85, 80, 40)
+)
+try(benm(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
+```
+
+## Nigrini's digit tests of amounts
+
+`nigtst()`: The tests of Nigrini (2012) that `bnft()` does not run, on the amounts of a ledger: the summation test, the last-two digits test, the number duplication test and the conformity labels of the mean absolute deviation. They point to the amounts to read first; a departure is a reason to look, not a finding of fraud, and many honest ledgers (fixed prices, fees, instalments) depart.
+
+```{r nigtst}
+set.seed(1)
+x <- round(exp(runif(2000, log(10), log(1e5))), 2)
+x <- c(x, rep(4999, 25))
+r <- nigtst(x)
+r$conf
+r$chisq
+head(r$dup)
+head(r$sum[order(-r$sum$share), ])
+try(nigtst(c(1, 2, 3)))
+```
+
+## Relative size factor of the largest amount in each subset
+
+`rsfac()`: For each vendor, payee or employee, the largest amount divided by the next largest: the relative size factor of Nigrini (2011). An amount many times the subset's usual size is an error of entry (a misplaced decimal point), a payment to the wrong account, or a fraud slipped in among honest ones; a vendor with one large invoice among small ones stands out here although its invoice is small beside the ledger's largest. A large factor is a reason to read the invoice, not a finding.
+
+```{r rsfac}
+x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
+v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
+rsfac(x, v, cut = 5)
+try(rsfac(x, v[-1]))
+```
+
+## Round amounts and amounts just under a limit
+
+`rndnum()`: Two screens of the amounts of a ledger, of all of it or of each subset (an employee's expense claims, a branch's cash deposits). The round number test: invented amounts are round more often than real ones, so the share of amounts that are multiples of 10, 100 or 1000 is set against the share a smooth spread of amounts gives. The limit test: an amount kept just under an approval limit, or cash deposits kept under the reporting threshold (10,000 dollars for a large cash transaction report under Canada's Proceeds of Crime (Money Laundering) and Terrorist Financing Act; "structuring" under 31 U.S.C. 5324 in the United States) piles amounts up just below the limit and thins them out above it. Either is a reason to look at the amounts flagged, not a finding: prices, fees and limits that people respect honestly make round amounts and gaps of their own.
+
+```{r rndnum}
+set.seed(2)
+x <- round(exp(runif(3000, log(100), log(50000))), 2)
+# deposits held under 10,000
+x <- c(x, round(runif(60, 9500, 9999), 2), rep(5000, 30))
+r <- rndnum(x, lim = 10000)
+r$round
+r$lim
+try(rndnum(x, dp = 1.5))
+```
+
+## Same-same-same and same-same-different duplicate transactions
+
+`ssdup()`: Duplicate payments: the same invoice paid twice, or paid once to each of two vendors, a billing scheme of the Association of Certified Fraud Examiners' manual. The same-same-same test finds the transactions equal on every column of `same` and `diff` (exact duplicates); the same-same-different test finds those equal on the columns of `same` (the amount, the date, the invoice number) that differ on a column of `diff` (the vendor), the pattern of Nigrini (2011) and of the duplicate tests of the IIA's guide (2009). A group is a reason to pull the invoices: recurring charges, instalments and split deliveries make honest duplicates.
+
+```{r ssdup}
+p <- data.frame(
+  inv = c("A1", "A1", "A2", "B7", "B7", "C3"),
+  amt = c(500, 500, 120, 980, 980, 75),
+  date = c("2024-03-01", "2024-03-01", "2024-03-02", "2024-03-05",
+           "2024-03-05", "2024-03-06"),
+  vendor = c("v1", "v1", "v1", "v2", "v3", "v2")
+)
+ssdup(p, same = c("inv", "amt", "date"), diff = "vendor")
+try(ssdup(p, same = "total"))
 ```

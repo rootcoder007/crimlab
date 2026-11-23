@@ -92,6 +92,101 @@ d$victim <- rbinom(120, 1, ifelse(d$age == "young", 0.35, 0.2))
 rscchi(d$age, d$victim, d$w, d$region, d$block)
 ```
 
+## Stratified random sample: allocation and draw
+
+`strsmp()`: Plans and draws a stratified random sample from a frame: the total sample size `n` is shared out among the strata, then the units of each stratum are drawn without replacement from a seed, so that the same seed gives the same rows in R and on the command line. The result carries the columns that `svymx()` takes for its `w`, `strata` and `fpc` arguments.
+
+```{r strsmp}
+# a frame of 900 addresses in three districts
+set.seed(3)
+fr <- data.frame(dist = rep(c("east", "north", "west"), c(500, 300, 100)),
+                 victim = rbinom(900, 1, rep(c(0.1, 0.2, 0.4),
+                                             c(500, 300, 100))))
+s <- strsmp(fr$dist, 90, seed = 11)
+s$alloc
+# Neyman allocation, from guessed standard deviations
+strsmp(fr$dist, 90, "neyman", sd = c(0.3, 0.4, 0.49), seed = 11)$alloc
+# the drawn rows into svymx()
+d <- s$draw
+svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
+try(strsmp(fr$dist, 2000))
+```
+
+```{r strsmp-plot}
+res <- svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
+plot(res)
+```
+
+## Cluster and two-stage sample, with its design effect
+
+`clssmp()`: Draws a sample of clusters (blocks, schools, police divisions) from a frame of units, then units within each drawn cluster, from a seed, so that the same seed gives the same rows in R and on the command line; and gives the design effect of the clustering for an intracluster correlation. The result carries the columns that `svymx()` takes for its `w`, `psu` and `fpc` arguments.
+
+```{r clssmp}
+# 40 blocks of 10 to 60 households
+set.seed(5)
+fr <- data.frame(block = rep(sprintf("b%02d", 1:40),
+                             sample(10:60, 40, TRUE)))
+fr$victim <- rbinom(nrow(fr), 1, 0.15)
+s <- clssmp(fr$block, 8, m = 5, size = "pps", rho = 0.05, seed = 2)
+s$clus
+s$des
+e <- clssmp(fr$block, 10, frac = 0.2, seed = 2)
+d <- e$draw
+svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
+try(clssmp(fr$block, 8, m = 5, frac = 0.5))
+```
+
+```{r clssmp-plot}
+res <- svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
+plot(res)
+```
+
+## Join the household, person and incident files of the NCVS
+
+`ncvjn()`: The National Crime Victimization Survey (NCVS) of the United States comes as three files: one record per household per interview, one per person aged 12 or older per interview, one per victimisation reported. A household is identified by `IDHH`, a person by `IDPER`, and an interview (a reporting period: households are interviewed every six months for three years) by `YEARQ`, the year and quarter; a household or person record is unique only with `YEARQ` (Shook-Sa, Couzens and Berzofsky 2015, section 1). `ncvjn()` joins them at the unit asked for and attaches the weights of that unit under plain names, with the series count of the Bureau of Justice Statistics (BJS).
+
+```{r ncvjn}
+hh <- data.frame(IDHH = c("h1", "h2"), YEARQ = 2022.1,
+                 WGTHHCY = c(1500, 1700))
+per <- data.frame(IDHH = c("h1", "h1", "h2"), IDPER = c("p1", "p2", "p3"),
+                  YEARQ = 2022.1, WGTPERCY = c(1400, 1600, 1800))
+inc <- data.frame(
+  IDHH = c("h1", "h1", "h2"), IDPER = c("p1", "p1", "p3"),
+  YEARQ = 2022.1, WGTVICCY = c(2800, 2800, 3600),
+  V4016 = c(1, 12, 1), V4017 = c("(1) 1-5 incidents", "(2) 6 or more",
+  "(1) 1-5 incidents"), V4018 = c(NA, "(1) Similar", NA),
+  V4019 = c(NA, "(2) No (is a series)", NA), V4529 = c(17, 20, 56)
+)
+ncvjn(inc, per, hh)
+ncvjn(inc, per, hh, unit = "person")
+try(ncvjn(inc, unit = "person"))
+```
+
+## Victimisation rates from the NCVS, the way BJS computes them
+
+`ncvrt()`: The rate of a type of crime per 1,000 persons aged 12 or older (personal crimes) or per 1,000 households (property crimes), by collection year and by a characteristic of the victim, with standard errors that respect the survey's design (Bureau of Justice Statistics 2017).
+
+```{r ncvrt}
+set.seed(3)
+np <- 400
+pop <- data.frame(
+  IDPER = sprintf("p%03d", seq_len(np)), IDHH = sprintf("h%03d",
+  seq_len(np)), YEARQ = rep(c(2021.1, 2022.1), each = np / 2),
+  WGTPERCY = runif(np, 800, 1600), V2117 = rep(1:10, length.out = np),
+  V2118 = rep(1:2, each = 10, length.out = np),
+  V3018 = sample(c("(1) Male", "(2) Female"), np, TRUE)
+)
+v <- sample(np, 60)
+inc <- data.frame(
+  IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
+  WGTVICCY = 2 * pop$WGTPERCY[v], V4016 = 1, V4017 = 1, V4018 = NA,
+  V4019 = NA, V4529 = sample(c(1:23, 31:59), 60, TRUE), V4022 = 3
+)
+ncvrt(inc, pop, "violent")
+ncvrt(inc, pop, "violent", by = "V3018", year = 2022)
+try(ncvrt(inc, pop, "burglary"))
+```
+
 # Summary statistics
 
 ## Mean, variance and correlation (C backend)

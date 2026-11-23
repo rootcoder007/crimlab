@@ -373,3 +373,17 @@ a <- rpois(30, 10)
 b <- rpois(30, 10)
 sptst(a, b, nboot = 199, seed = 1)$glob
 ```
+
+## Tests of spatial dependence after least squares
+
+`lmspd()`: Whether the residuals of an ordinary least-squares fit to areal data (census tracts, police precincts) are spatially dependent, and whether a spatial lag of the outcome or a spatial error would account for it: the diagnostics Laniyonu (2018) runs before fitting a spatial Durbin model of stops in gentrifying neighbourhoods (`sarml()` fits that model).
+
+```{r lmspd}
+set.seed(2)
+p <- cbind(x = runif(60), y = runif(60))
+w <- spwt(p, k = 4)
+x <- rnorm(60)
+y <- 1 + x + 2 * p[, 1] + rnorm(60, sd = 0.3)
+lmspd(y, x, w)
+try(lmspd(y[-1], x, w))
+```

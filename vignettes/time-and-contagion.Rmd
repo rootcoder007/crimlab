@@ -253,6 +253,37 @@ a <- aorwt(f, t, bw = 3600, nb = 24, origin = 0)
 a$tot
 ```
 
+## Kalman filter and smoother of a local level or local linear trend
+
+`kalfl()`: Follows the underlying level of a noisy series (offences per month, calls for service per week) with the local level model, or its level and slope with the local linear trend model (Harvey 1989, section 2.3; Durbin and Koopman 2012, sections 2.1 and 3.2):
+
+```{r kalfl}
+# monthly burglaries, with two months missing
+y <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)
+k <- kalfl(y, h = 3)
+k$par
+head(k$states)
+k$fc
+kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
+try(kalfl(y, var = c(0, 1)))
+```
+
+## Spline regression: natural cubic spline or penalised B-spline
+
+`splfit()`: Fits a smooth curve of `y` on one `x` (offences on age, say, or a risk on a score) by least squares, with pointwise standard errors and intervals, and predicts it at new values.
+
+```{r splfit}
+# arrests by age: the age-crime curve
+set.seed(4)
+age <- runif(300, 12, 60)
+y <- 40 * dgamma(age - 10, 3, 0.3) + rnorm(300, 0, 0.3)
+s <- splfit(y, age, newx = c(15, 20, 30, 50))
+s$pred
+p <- splfit(y, age, "ps")
+c(edf = p$edf, lambda = p$lambda)
+try(splfit(y, age, "ps", newx = 70))
+```
+
 # Counts over time and across categories
 
 ## ARIMA(1,1,1) forecast of a count series
