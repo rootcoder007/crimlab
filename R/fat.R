@@ -255,7 +255,8 @@ rsfac <- function(x, by, cut = NULL) {
 #' Errors: `x` not numeric; `by` not `NULL` or of the length of `x`; no
 #' positive amount; `dp` not a whole number from 0 to 6; `mult` not
 #' positive whole numbers; `lim` not `NULL` or one positive number; `w`
-#' not `NULL` or one positive number.
+#' not `NULL` or one positive number; an amount of \eqn{2^{53} / 10^{dp}}{2^53 /
+#' 10^dp} or more, whose last digits a double does not hold.
 #'
 #' @param x The amounts: numbers; amounts that are not positive and
 #'   finite, and those whose subset is missing, are set aside.
@@ -333,6 +334,12 @@ rndnum <- function(
   k <- is.finite(x) & x > 0 & (is.null(by) | !is.na(g))
   if (!any(k)) {
     .ckstop(fn, "`x` holds no positive amount")
+  }
+  if (any(x[k] * 10^dp >= 2^53)) {
+    .ckstop(fn, paste0(
+      "`x` holds amounts of 2^53 / 10^dp or more (%g with dp = %d), whose ",
+      "last digits a double does not hold"
+    ), max(x[k]), dp)
   }
   s <- if (is.null(by)) list(x[k]) else split(x[k], g[k])
   gn <- if (is.null(by)) NA_character_ else names(s)
