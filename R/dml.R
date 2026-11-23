@@ -103,8 +103,10 @@
 #' them, predictions fitted on the same rows they are evaluated on can
 #' bias the estimate when the learners are flexible.
 #'
-#' Errors, beyond each argument's own: `fold` or `x` `NULL` without
-#' `pred`; `arm = TRUE` for another model or with several columns of
+#' Errors, beyond each argument's own: `x` `NULL` without `pred`, or
+#' `fold` `NULL` without `pred` when there are fewer than five rows or
+#' `seed` is not a number from 0; `arm = TRUE` for another model or with
+#' several columns of
 #' `fold`; an arm mean that is not finite.
 #'
 #' @param y The outcome: one number per row of `x` (for `"did"`, the
@@ -116,9 +118,12 @@
 #'   `"tmle"`, `"did"`, `"didcs"`, `"ssm"`.
 #' @param fold The fold of each row, whole numbers from 1 to the number of
 #'   folds (at least 2), each used; or a matrix of them, one column per
-#'   repetition of the cross-fitting. With `pred` given, `NULL` puts every
-#'   row in one fold: for `"atte"` the treated share is then that of the
-#'   whole sample.
+#'   repetition of the cross-fitting. `NULL` (the default) without `pred`:
+#'   five folds of sizes that differ by at most one, the rows dealt at
+#'   random from `seed` by the generator [suplrn()] deals its folds with
+#'   (the same folds in R, on the command line and in Python; at least
+#'   five rows). With `pred` given, `NULL` puts every row in one fold: for
+#'   `"atte"` the treated share is then that of the whole sample.
 #' @param z The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL`.
 #' @param s For `"ssm"`, 1 where the outcome is observed and 0 where not.
 #' @param t For `"didcs"`, the period of each row, 0 or 1.
@@ -241,7 +246,24 @@ dmlx <- function(y, d, x = NULL, model = "plr", fold = NULL, z = NULL,
                  ntree = 500, mtry = NULL, trim = NULL, clu = NULL,
                  pred = NULL, stk = c("glm", "lasso", "forest"), nstk = 5,
                  disc = FALSE, seed = 1, arm = FALSE) {
+  if (is.null(fold) && is.null(pred)) {
+    fold <- .dmlfold(x, y, seed)
+  }
   .Call(C_clab_r_dmlx, y, d, x, model, fold, z, s, t, score, lrn, lrnd,
         alpha, nlam, nfin, tol, scr, hon, ntree, mtry, trim, clu, pred, stk,
         nstk, disc, seed, arm)
+}
+
+#' The default folds of dmlx(): five, dealt from seed as suplrn() deals
+#' them; NULL (refused by the C++ entry) with fewer than five rows or a
+#' seed that is not one number from 0.
+#' @noRd
+.dmlfold <- function(x, y, seed) {
+  n <- if (is.null(x)) length(y) else NROW(x)
+  ok <- is.numeric(seed) && length(seed) == 1L && is.finite(seed) &&
+    seed >= 0
+  if (!ok || n < 5L) {
+    return(NULL)
+  }
+  .Call(C_clab_r_lrnfold, n, 5L, seed) + 1L
 }

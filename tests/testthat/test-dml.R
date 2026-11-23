@@ -257,7 +257,18 @@ test_that("dmlx() refuses arm means and missing folds where they are not", {
                     pred = array(pr, c(300, 3, 2)), arm = TRUE),
                "dmlx: `arm` needs one column of `fold`.", fixed = TRUE)
   expect_error(dmlx(a$y, a$d, model = "aipw", pred = pr, arm = NA), "`arm`")
-  expect_error(dmlx(a$y, a$d, matrix(1, 300, 1), "aipw"),
+  # without fold or pred: five folds dealt from seed
+  set.seed(5)
+  xx <- matrix(rnorm(600), 300)
+  f5 <- crimlab:::.dmlfold(xx, a$y, 1)
+  expect_identical(sort(unique(f5)), 1:5)
+  expect_identical(as.vector(table(f5)), rep(60L, 5))
+  expect_false(identical(f5, crimlab:::.dmlfold(xx, a$y, 2)))
+  expect_identical(dmlx(a$y, a$d, xx, "aipw", lrn = "glm", lrnd = "glm"),
+                   dmlx(a$y, a$d, xx, "aipw", f5, lrn = "glm",
+                        lrnd = "glm"))
+  i4 <- c(which(a$d == 1)[1:2], which(a$d == 0)[1:2])
+  expect_error(dmlx(a$y[i4], a$d[i4], xx[i4, ], "aipw"),
                "dmlx: `fold` must be a vector, got NULL.", fixed = TRUE)
   expect_error(dmlx(a$y, a$d, model = "aipw", fold = f),
                "dmlx: `x` must be a numeric matrix", fixed = TRUE)
