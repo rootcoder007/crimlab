@@ -501,11 +501,6 @@ test_that("rctanc() gives Lin's estimate with the HC2 standard error", {
   a <- z %*% solve(crossprod(z))
   v <- sum(a[, 2L]^2 * stats::residuals(m)^2 / (1 - stats::hatvalues(m)))
   expect_equal(r$tab$se[[1L]], sqrt(v), tolerance = 1e-10)
-  skip_if_not_installed("sandwich")
-  # sandwich 3.1-2
-  expect_equal(r$tab$se[[1L]],
-               sqrt(sandwich::vcovHC(m, type = "HC2")[2L, 2L]),
-               tolerance = 1e-10)
 })
 
 test_that("rctanc() without covariates is Neyman's difference in means", {

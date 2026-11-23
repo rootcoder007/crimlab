@@ -22,8 +22,8 @@ rule on the whole data frame.}
 \item{sev}{\code{"warning"} (the default) or \code{"fatal"}: how serious a
 failure is. \code{valrules()} records it; the caller decides what follows.}
 
-\item{msg}{The message of a failure, or \code{NULL} for "Rule '\if{html}{\out{<name>}}'
-failed".}
+\item{msg}{The message of a failure, or \code{NULL} for
+\code{"Rule '<name>' failed"}.}
 
 \item{data}{The table the rules are run on: a data frame.}
 

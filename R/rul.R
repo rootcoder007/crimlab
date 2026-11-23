@@ -45,8 +45,8 @@
 #'   rule on the whole data frame.
 #' @param sev `"warning"` (the default) or `"fatal"`: how serious a
 #'   failure is. `valrules()` records it; the caller decides what follows.
-#' @param msg The message of a failure, or `NULL` for "Rule '<name>'
-#'   failed".
+#' @param msg The message of a failure, or `NULL` for
+#'   `"Rule '<name>' failed"`.
 #' @param data The table the rules are run on: a data frame.
 #' @param rules One rule or a list of rules.
 #' @return `rul()` an object of class `clrule`, a list: `rule` (`"fn"`),
