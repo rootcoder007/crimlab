@@ -14,6 +14,21 @@
 #' moved to `clip` (or `-clip`) when nearer 0 than that. The learners, the
 #' folds, the clipping and the final fit are all compiled.
 #'
+#' With \eqn{\hat m_{-k}} and \eqn{\hat e_{-k}} the learners fitted
+#' without fold \eqn{k} and \eqn{r_i = d_i - \hat e_{-k(i)}(x_i)},
+#' \deqn{u_i = \frac{y_i - \hat m_{-k(i)}(x_i)}{\tilde r_i}, \quad
+#'   \tilde r_i = r_i \; (|r_i| \ge c), \quad \tilde r_i = c \,
+#'   sign(r_i) \; (|r_i| < c),}{u_i = (y_i - m_-k(i)(x_i)) / r~_i, r~_i =
+#'   r_i when |r_i| >= c, else c sign(r_i),}
+#' \eqn{c} = `clip` (a denominator of exactly 0 is moved to \eqn{+c}),
+#' and \eqn{\hat\tau}{tau} is `lrnt` fitted to \eqn{u} on \eqn{x};
+#' \eqn{ate = n^{-1} \sum_i \hat\tau(x_i)}{ate = mean of tau(x_i)}.
+#' Without unconfoundedness and overlap (propensities away from 0 and 1)
+#' the effects are not causal; Nie and Wager (2021) show the U-learner is
+#' unstable where \eqn{d - e} is small, which the clipping only bounds.
+#' The effect at a row is a model's prediction for cases like it, not a
+#' measured effect on that person.
+#'
 #' @inheritParams dmlx
 #' @param y The outcome: one finite number per row of `x`.
 #' @param d The treatment: 0 or 1, both present.
