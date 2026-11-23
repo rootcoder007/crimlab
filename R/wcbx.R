@@ -19,7 +19,13 @@
 #' the `b0` not rejected at `1 - level`, by bisection with the same draws;
 #' with Rademacher weights the smallest attainable p-value is `2 / 2^G`, so
 #' with four clusters nothing is rejected at 5% and the interval is the
-#' whole line: the honest answer.
+#' whole line: the honest answer. In symbols, with \eqn{t} the observed
+#' CR1 statistic for \eqn{b_0}, \eqn{t^*_r} that of draw \eqn{r} of
+#' \eqn{R},
+#' \deqn{p = \frac{1}{R} \sum_r 1(|t^*_r| \ge |t|) \;
+#'   (ties = count), \quad p = \frac{1}{R} \sum_r 1(|t^*_r| > |t|) \;
+#'   (ties = strict).}{p = #(|t*_r| >= |t|) / R ("count"), p = #(|t*_r| >
+#'   |t|) / R ("strict").}
 #'
 #' `mthd = "perm"` shuffles the adoption period of each cluster (all its
 #' units adopt together; never is a period too) among the clusters,
@@ -129,7 +135,14 @@ print.wcbx <- function(x, ...) {
 #' null draw `b`, `q_bj = max_{r >= j} |t*_b(r)|`; the adjusted p-value of
 #' the `j`-th is the share of draws with `q_bj >= |t_(j)|`, made monotone:
 #' `p~_(j) = max(p~_(j-1), p_(j))` (Westfall and Young 1993, algorithm
-#' 2.8). Draws with a missing or infinite statistic are left out.
+#' 2.8). Draws with a missing or infinite statistic are left out. In
+#' LaTeX, with \eqn{B} draws:
+#' \deqn{q_{bj} = \max_{r \ge j} |t^*_{b(r)}|, \quad \tilde p_{(j)} =
+#'   \max_{l \le j} \frac{1}{B} \sum_b 1(q_{bl} \ge |t_{(l)}|).}{q_bj =
+#'   max_(r >= j) |t*_b(r)|, p~_(j) = max_(l <= j) #(q_bl >= |t_(l)|) /
+#'   B.}
+#' There is no \eqn{+1} in numerator or denominator; equality is judged
+#' within \eqn{10^{-12}}.
 #'
 #' @param obs The observed statistics: finite numbers, one per hypothesis.
 #' @param null The statistics under the null: a numeric matrix, one row per
