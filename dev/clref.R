@@ -4372,7 +4372,7 @@ bad("prxaud", x = px, y = py, grp = rep(1, 40))
 bad("prxaud", x = cbind(px, d = 2 * px$q), y = py, grp = pa, lrn = "logit")
 # The reference cases of the forensic functions of 0.1.0 (lrfpp, hapmp,
 # lrverb, lrdec, sslr, scrlr, lrperf, bbxerr, hwex, betaw, ncpost, ncntst,
-# semilr, alfreq, dvisc) for cli/test.tsv, in the form of dev/clref.R (ok(): a
+# semilr, alfreq, dviscr) for cli/test.tsv, in the form of dev/clref.R (ok(): a
 # call and its result; bad(): a call and its refusal): to be read by
 # dev/clref.R after its own cases, or pasted into it. Draws need `seed`.
 
@@ -4474,7 +4474,7 @@ ok("betaw", dose = rbind(c(0, 1, 2, 1, 0), c(0, 1, 2, 2, 0), c(2, 1, 0, 0, 1),
 bad("betaw")
 bad("betaw", dose = matrix(c(0, 3), 2))
 
-# ncpost, ncntst, semilr, alfreq, dvisc
+# ncpost, ncntst, semilr, alfreq, dviscr
 mx <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
                  allele = c(14, 15, 16, 17, 16, 17, 18))
 fq <- data.frame(locus = rep(c("D3", "vWA"), c(5, 4)),
@@ -4521,10 +4521,10 @@ rm2 <- data.frame(id = c("R1", "R1", "R2"), locus = c("L", "M", "L"),
                   a1 = c("a", "x", "b"), a2 = c("b", "y", "c"))
 rf2 <- data.frame(id = rep(c("F1", "F2"), each = 2), locus = c("L", "M"),
                   a1 = c("a", "x", "c", "y"), a2 = c("c", "x", "c", "z"))
-ok("dvisc", rem = rm2, refs = rf2, freq = fd,
+ok("dviscr", rem = rm2, refs = rf2, freq = fd,
    rel = c(F1 = "parent", F2 = "sibling"))
-ok("dvisc", rem = rm2, refs = rf2, freq = fd, rel = "half")
-bad("dvisc", rem = rm2, refs = rf2, freq = fd, rel = "aunt")
+ok("dviscr", rem = rm2, refs = rf2, freq = fd, rel = "half")
+bad("dviscr", rem = rm2, refs = rf2, freq = fd, rel = "aunt")
 # The reference cases of cnsamp(), ewacc(), glsmch(), adhpmi(), blfeat(),
 # gmmubm() and dtamet() for cli/test.tsv, in the form of dev/clref.R (ok():
 # a call and its result; bad(): a call and its refusal): to be read by

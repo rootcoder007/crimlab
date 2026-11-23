@@ -3,7 +3,7 @@
 // The forensic functions of 0.1.0 written in R (R/frau.R and one file
 // each): lrfpp(), hapmp(), lrverb(), lrdec(), sslr(), scrlr(), lrperf(),
 // bbxerr(), hwex(), betaw(), ncpost(), ncntst(), semilr(), alfreq() and
-// dvisc(), for clab_jrun(), with the checks of R in their order and words
+// dviscr(), for clab_jrun(), with the checks of R in their order and words
 // and the arithmetic in R's order. Draws come from clab_unif(), the
 // generator of cunif(), so a seed gives the numbers R gives; outside R a
 // function that draws needs `seed`. A data frame is an object of columns.
@@ -2023,7 +2023,7 @@ bool alfreq(Ctx &c, Val &out) {
   return true;
 }
 
-bool dvisc(Ctx &c, Val &out) {
+bool dviscr(Ctx &c, Val &out) {
   CK(df(c, c["rem"], {"id", "locus", "a1", "a2"}, "rem"));
   Ref rm, rf;
   CK(frref(c, c["rem"], rm, "rem"));

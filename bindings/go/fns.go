@@ -1891,8 +1891,8 @@ func Semilr(args string) (string, error) { return Jrun("semilr", args) }
 // Alfreq runs alfreq() of the R package (arguments: prof cnt theta? a? q? nsim? seed?; ? marks an optional one).
 func Alfreq(args string) (string, error) { return Jrun("alfreq", args) }
 
-// Dvisc runs dvisc() of the R package (arguments: rem refs freq rel; ? marks an optional one).
-func Dvisc(args string) (string, error) { return Jrun("dvisc", args) }
+// Dviscr runs dviscr() of the R package (arguments: rem refs freq rel; ? marks an optional one).
+func Dviscr(args string) (string, error) { return Jrun("dviscr", args) }
 
 // Cnsamp runs cnsamp() of the R package (arguments: z n thr? a? b? loss? nc? prob?; ? marks an optional one).
 func Cnsamp(args string) (string, error) { return Jrun("cnsamp", args) }

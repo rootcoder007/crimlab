@@ -282,7 +282,7 @@
   permutation Hardy-Weinberg tests), `betaw()` (allele-matching theta and
   kinship), `semilr()` (semi-continuous mixture ratio with drop-out and
   drop-in), `ncpost()` (posterior on the number of contributors),
-  `ncntst()` (non-contributor test), `dvisc()` (kinship screen of remains
+  `ncntst()` (non-contributor test), `dviscr()` (kinship screen of remains
   against relatives), `sslr()` (specific-source normal ratio), `scrlr()`
   (score-to-ratio calibration by logistic regression, LDA or kernel
   densities), `lrperf()` (Cllr, Brier, AUC, EER, misleading evidence),

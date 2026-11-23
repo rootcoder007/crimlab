@@ -378,10 +378,10 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     return jcall("alfreq", prof=prof, cnt=cnt, theta=theta, a=a, q=q, nsim=nsim, seed=seed)
 
 
-def dvisc(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
+def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
     r"""Kinship screen of remains against relatives' reference profiles.
 
-    The arguments and the result are those of R's ``dvisc()``.
+    The arguments and the result are those of R's ``dviscr()``.
 
     Notes
     -----
@@ -398,7 +398,7 @@ def dvisc(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
     >>> f = {"locus": ["L"] * 3, "allele": ["u", "v", "w"], "freq": [0.1, 0.2, 0.7]}
     >>> p = {"id": ["R"], "locus": ["L"], "a1": ["u"], "a2": ["v"]}
     >>> q = {"id": ["F"], "locus": ["L"], "a1": ["u"], "a2": ["v"]}
-    >>> round(dvisc(rem=p, refs=q, freq=f, rel="sibling")['lr'][0], 3)
+    >>> round(dviscr(rem=p, refs=q, freq=f, rel="sibling")['lr'][0], 3)
     8.375
     """
-    return jcall("dvisc", rem=rem, refs=refs, freq=freq, rel=rel)
+    return jcall("dviscr", rem=rem, refs=refs, freq=freq, rel=rel)

@@ -2508,7 +2508,7 @@ test_that("every exported function answers one valid call in its shape", {
       c("mp", "mean", "up", "log10lr", "log10lo", "locus", "nsim", "seed")
     ),
     list(
-      quote(dvisc(rem = structure(list(id = c("R1", "R1", "R2"),
+      quote(dviscr(rem = structure(list(id = c("R1", "R1", "R2"),
             locus = c("L", "M", "L"), a1 = c("a", "x", "b"),
             a2 = c("b", "y", "c")), class = "data.frame", row.names = c(NA,
         -3L)), refs = structure(list(id = c("F1", "F1", "F2",

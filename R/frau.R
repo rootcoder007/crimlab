@@ -1,5 +1,5 @@
 # Shared readers of the forensic functions of 0.1.0 (scrlr(), lrperf(),
-# bbxerr(), semilr(), alfreq(), hapmp(), lrfpp(), ncntst(), dvisc(), hwex(),
+# bbxerr(), semilr(), alfreq(), hapmp(), lrfpp(), ncntst(), dviscr(), hwex(),
 # betaw(), sslr(), lrverb(), ncpost(), lrdec()): profiles, frequency tables
 # and likelihood ratios in the shapes gmixlr() and pedlr() take.
 

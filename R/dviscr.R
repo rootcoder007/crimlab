@@ -72,10 +72,10 @@
 #'                   a1 = c("a", "x", "b", "z"), a2 = c("b", "y", "c", "z"))
 #' refs <- data.frame(id = rep(c("F1", "F2"), each = 2), locus = c("L", "M"),
 #'                    a1 = c("a", "x", "c", "y"), a2 = c("c", "x", "c", "z"))
-#' dvisc(rem, refs, freq, rel = c(F1 = "parent", F2 = "sibling"))
+#' dviscr(rem, refs, freq, rel = c(F1 = "parent", F2 = "sibling"))
 #' @export
-dvisc <- function(rem, refs, freq, rel) {
-  nm <- "dvisc"
+dviscr <- function(rem, refs, freq, rel) {
+  nm <- "dviscr"
   rm <- .frref(.frdf(rem, c("id", "locus", "a1", "a2"), "rem", nm), nm, "rem")
   rf <- .frref(.frdf(refs, c("id", "locus", "a1", "a2"), "refs", nm), nm,
                "refs")
