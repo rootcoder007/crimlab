@@ -23,7 +23,16 @@
 #' a file the publisher has replaced is the one found. The files are the
 #' publisher's, under the licence the publisher states on its portal
 #' (`ckanls()` gives it for a CKAN dataset); read it before redistributing
-#' a file.
+#' a file. As stated by the publishers in November 2026: the City of
+#' Toronto's datasets are under the Open Government Licence - Toronto,
+#' Ontario's under the Open Government Licence - Ontario, Montreal's under
+#' Creative Commons Attribution 4.0, Statistics Canada's under the
+#' Statistics Canada Open Licence, the United Kingdom's police data under
+#' the Open Government Licence v3.0 and the Los Angeles crime data under
+#' the Creative Commons CC0 1.0 public domain dedication; the Chicago data
+#' refer to the City of Chicago's terms of use, and the New York City
+#' datasets name no licence in their metadata (see the portal's terms). A
+#' licence can change: the portal's statement is the one that applies.
 #'
 #' The sources of `srcls()`. In Canada: the Toronto Police Service's
 #' public safety data (ArcGIS layers: major crime indicators, homicides,
