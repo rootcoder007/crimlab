@@ -20,9 +20,16 @@ Description: Statistical methods for courts, corrections, policing,
     and empirical-cross-entropy plots. Policy evaluation: difference in
     differences, event studies, staggered adoption, synthetic control
     and regression discontinuity, with their plots. Also measures of
-    sentencing and custody, co-offending networks, spatial statistics
-    of incidents, year-over-year change, survey estimates and audits of
-    risk scores. Where an identity or bound has a machine-checked proof
+    sentencing, custody and criminal careers, group-based trajectories,
+    co-offending networks, spatial statistics of incidents, small-count
+    intervals, sampling designs, randomisation tests and other designs
+    of experiments, estimates from the National Crime Victimization
+    Survey with design-based and generalised-variance standard errors,
+    screens of financial records, year-over-year change, survey
+    estimates and audits of risk scores. Some functions download public
+    data (the Federal Bureau of Investigation's Crime Data Explorer,
+    with a key the user supplies, and open data portals); none does so
+    unless called. Where an identity or bound has a machine-checked proof
     ('Lean'), the package names the theorem.
 License: Apache License (== 2.0)
 X-schema.org-keywords: criminology, sociolegal research, forensic science,
