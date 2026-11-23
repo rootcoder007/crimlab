@@ -45,8 +45,13 @@ inline bool eslev(Ctx &c, double &level) {
   return true;
 }
 
-// Numbers or NA (.esnv()).
+// Numbers or NA (.esnv()); null, as R's NA, is one missing number.
 inline bool esnv(Ctx &c, const char *nm, std::vector<double> &v) {
+  if (c[nm].t == Val::NUL) {
+    v.assign(1, NA);
+    return true;
+  }
+  if (c[nm].t == Val::ARR && c[nm].a.empty()) return ckstop(c, "`%s` must have at least one value", nm);
   CK(adnum(c, nm, v));
   for (double x : v) {
     if (std::isinf(x)) return ckstop(c, "`%s` must be finite numbers or NA", nm);
@@ -66,8 +71,9 @@ inline void esci(int m, double x, double n, double a, double z, double &lo, doub
     }
     const double zz = clab_qnorm(1 - a / 2);
     const double mid = p + zz * zz / (2 * e), half = zz * std::sqrt(p * (1 - p) / e + zz * zz / (4 * (e * e)));
-    lo = (mid - half) / (1 + zz * zz / e);
-    hi = (mid + half) / (1 + zz * zz / e);
+    // the limits the formula gives at 0 and n, up to rounding
+    lo = x == 0 ? 0 : (mid - half) / (1 + zz * zz / e);
+    hi = x == n ? 1 : (mid + half) / (1 + zz * zz / e);
   } else if (m == 2) {
     const double nt = n + z * z, pt = (x + z * z / 2) / nt, h = z * std::sqrt(pt * (1 - pt) / nt);
     lo = std::fmax(0, pt - h);
@@ -101,6 +107,10 @@ bool smlci(Ctx &c, Val &out) {
   CK(eslev(c, level));
   const double per = c.has("per") ? adone(c["per"]) : 1;
   if (!(per > 0)) return ckstop(c, "`per` must be one positive number");
+  // x given as null is NA; left out, it is missing
+  bool kx = false;
+  for (const std::string &k : c.in->k) kx = kx || k == "x";
+  if (!kx) return ckstop(c, "`x` is missing");
   std::vector<double> x, n, e;
   CK(esnv(c, "x", x));
   for (double v : x) {
@@ -930,7 +940,12 @@ inline bool esnbi(Ctx &c, const std::vector<double> &x, std::size_t n, int p, co
       zz[i] = std::log(mu[i]) - off[i] + (y[i] - mu[i]) / mu[i];
     }
     escross(xx, n, sat<int>(q), wt.data(), zz.data(), a, rhs);
-    if (!eschol(a, sat<int>(q), l)) return ckstop(c, "`x` has columns that the others explain (collinear)");
+    // after the first step: weights gone to 0 where the means diverge
+    if (!eschol(a, sat<int>(q), l)) {
+      return ckstop(c, "%s",
+                    it == 1 && !ht ? "`x` has columns that the others explain (collinear)"
+                                   : "no finite fit (a covariate separates the zero counts)");
+    }
     const std::vector<double> bn = essol(l, rhs);
     const std::vector<double> eta = eslin(x, n, p, bn, off.data());
     for (std::size_t i = 0; i < n; ++i) {

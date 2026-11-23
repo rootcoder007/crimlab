@@ -303,7 +303,9 @@ bool clssmp(Ctx &c, Val &out) {
     }
     for (std::size_t j = 0; j < m; ++j) {
       const double pt = r + static_cast<double>(j) * k;
-      const std::size_t i = sat<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin());
+      // a point rounded up to the total would fall past the last cluster
+      const std::size_t i =
+          std::min(sat<std::size_t>(std::upper_bound(cs.begin(), cs.end(), pt) - cs.begin()), ng - 1);
       sel.push_back(i);
       p1.push_back(nc * ms[i] / t);
     }
@@ -466,6 +468,94 @@ inline void esml(const std::vector<double> &y, bool tr, double y1, double p0, do
   v[2] = tr ? s2 * std::pow(10.0, x[1]) : 0;
 }
 
+// .ebmm(), .ebtt(), .ebmv() and .ebq3(): 2 x 2 matrices as (m11, m21,
+// m12, m22).
+using Es2 = std::array<double, 4>;
+using Esv = std::array<double, 2>;
+inline Es2 esmm(const Es2 &a, const Es2 &b) {
+  return {a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3],
+          a[1] * b[2] + a[3] * b[3]};
+}
+inline Es2 estt(const Es2 &a) { return {a[0], a[2], a[1], a[3]}; }
+inline Esv esmv(const Es2 &a, const Esv &x) { return {a[0] * x[0] + a[2] * x[1], a[1] * x[0] + a[3] * x[1]}; }
+inline Es2 esq3(const Es2 &a, const Es2 &b, const Es2 &c) { return esmm(estt(a), esmm(b, c)); }
+inline Es2 esadd(const Es2 &a, const Es2 &b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]}; }
+inline Es2 essub(const Es2 &a, const Es2 &b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]}; }
+inline Esv esadd(const Esv &a, const Esv &b) { return {a[0] + b[0], a[1] + b[1]}; }
+
+// .ebdf(): one time of the exact diffuse filter.
+struct Esd {
+  Esv a;
+  Es2 ps, pd, l0, l1;
+  double e = 0, w = 0, f1 = 0, f2 = 0;
+};
+
+inline std::vector<Esd> esdf(const std::vector<double> &y, const double *v, bool tr) {
+  const Es2 tm = {1, 0, 1, 1}, q = {v[1], 0, 0, v[2]}, z4 = {0, 0, 0, 0};
+  Esv a = {0, 0};
+  Es2 pd = {1, 0, 0, tr ? 1.0 : 0.0}, ps = z4;
+  const int d = tr ? 2 : 1;
+  int seen = 0;
+  std::vector<Esd> out(y.size());
+  for (std::size_t t = 0; t < y.size(); ++t) {
+    Esd &s = out[t];
+    s.a = a;
+    s.ps = ps;
+    s.pd = pd;
+    s.l0 = tm;
+    s.l1 = z4;
+    Esv k0 = {0, 0};
+    if (!std::isnan(y[t])) {
+      s.e = y[t] - a[0];
+      if (seen < d) {
+        s.f1 = 1 / pd[0];
+        s.f2 = -(ps[0] + v[0]) * s.f1 * s.f1;
+        k0 = {(pd[0] + pd[1]) * s.f1, pd[1] * s.f1};
+        const Esv u = {ps[0] * s.f1 + pd[0] * s.f2, ps[1] * s.f1 + pd[1] * s.f2};
+        s.l1 = {-(u[0] + u[1]), -u[1], 0, 0};
+        ++seen;
+      } else {
+        s.w = 1 / (ps[0] + v[0]);
+        k0 = {(ps[0] + ps[1]) * s.w, ps[1] * s.w};
+      }
+      s.l0 = {1 - k0[0], -k0[1], 1, 1};
+    }
+    a = {a[0] + a[1] + k0[0] * s.e, a[1] + k0[1] * s.e};
+    const Es2 tp = esmm(tm, pd);
+    ps = esadd(esadd(esmm(tp, estt(s.l1)), esmm(esmm(tm, ps), estt(s.l0))), q);
+    pd = seen >= d ? z4 : esmm(tp, estt(s.l0));
+  }
+  return out;
+}
+
+// .ebkfs(): the smoothed states and variances, per time (level, its
+// variance, slope, its variance).
+inline std::vector<double> eskfs(const std::vector<double> &y, const double *v, bool tr) {
+  const std::vector<Esd> st = esdf(y, v, tr);
+  const std::size_t n = y.size();
+  Esv r0 = {0, 0}, r1 = {0, 0};
+  Es2 n0 = {0, 0, 0, 0}, n1 = n0, n2 = n0;
+  std::vector<double> sm(n * 4);
+  for (std::size_t t = n; t-- > 0;) {
+    const Esd &s = st[t];
+    const Es2 &l0 = s.l0, &l1 = s.l1;
+    r1 = esadd(esadd(Esv{s.e * s.f1, 0}, esmv(estt(l0), r1)), esmv(estt(l1), r0));
+    r0 = esadd(Esv{s.e * s.w, 0}, esmv(estt(l0), r0));
+    n2 = esadd(esadd(esadd(esadd(Es2{s.f2, 0, 0, 0}, esq3(l0, n2, l0)), esq3(l0, n1, l1)), esq3(l1, estt(n1), l0)),
+               esq3(l1, n0, l1));
+    n1 = esadd(esadd(Es2{s.f1, 0, 0, 0}, esq3(l0, n1, l0)), esq3(l1, n0, l0));
+    n0 = esadd(Es2{s.w, 0, 0, 0}, esq3(l0, n0, l0));
+    const Esv m = esadd(esadd(s.a, esmv(s.ps, r0)), esmv(s.pd, r1));
+    const Es2 c1 = esmm(s.pd, esmm(n1, s.ps));
+    const Es2 vv = essub(essub(essub(essub(s.ps, esmm(s.ps, esmm(n0, s.ps))), estt(c1)), c1), esmm(s.pd, esmm(n2, s.pd)));
+    sm[t * 4] = m[0];
+    sm[t * 4 + 1] = vv[0];
+    sm[t * 4 + 2] = m[1];
+    sm[t * 4 + 3] = vv[3];
+  }
+  return sm;
+}
+
 bool kalfl(Ctx &c, Val &out) {
   static const char *const md[] = {"level", "trend"};
   int mo = 0;
@@ -501,6 +591,10 @@ bool kalfl(Ctx &c, Val &out) {
   const std::size_t h = sat<std::size_t>(q[0]);
   const double level = c.has("level") ? val1(c["level"]) : 0.95;
   if (!(level > 0 && level < 1)) return ckstop(c, "`level` must be one number in (0, 1)");
+  // all innovations 0: the likelihood grows without bound as eps goes to 0
+  if (ml && std::all_of(ok.begin(), ok.end(), [&](double e) { return e == ok[0]; })) {
+    return ckstop(c, "`y` must not be constant when `var` is estimated");
+  }
   const double mu = lsum(ok) / static_cast<double>(ok.size());
   std::vector<double> dv;
   for (double e : ok) dv.push_back((e - mu) * (e - mu));
@@ -508,35 +602,7 @@ bool kalfl(Ctx &c, Val &out) {
   if (ml) esml(y, tr, ok[0], p0, v);
   const Esk k = eskf(y, v, ok[0], p0, tr);
   const std::size_t n = y.size();
-  // the smoother, backwards
-  std::vector<double> sm(n * 4);
-  double r[2] = {0, 0}, nn[3] = {0, 0, 0};
-  for (std::size_t t = n; t-- > 0;) {
-    const double *a = &k.a[t * 5];
-    const double e = k.fl[t * 7], f = k.fl[t * 7 + 1];
-    if (std::isnan(e)) {
-      r[1] = r[0] + r[1];
-      const double n11 = nn[0], n12 = nn[1], n22 = nn[2];
-      nn[1] = n11 + n12;
-      nn[2] = n11 + n12 + n12 + n22;
-    } else {
-      const double l11 = 1 - (a[2] + a[3]) / f, l21 = -(a[3] / f);
-      const double m11 = nn[0] * l11 + nn[1] * l21, m12 = nn[0] + nn[1];
-      const double m21 = nn[1] * l11 + nn[2] * l21, m22 = nn[1] + nn[2];
-      const double r1 = e / f + (l11 * r[0] + l21 * r[1]), r2 = r[0] + r[1];
-      r[0] = r1;
-      r[1] = r2;
-      nn[0] = l11 * m11 + l21 * m21 + 1 / f;
-      nn[1] = l11 * m12 + l21 * m22;
-      nn[2] = m12 + m22;
-    }
-    const double s11 = a[2] * nn[0] + a[3] * nn[1], s12 = a[2] * nn[1] + a[3] * nn[2];
-    const double s21 = a[3] * nn[0] + a[4] * nn[1], s22 = a[3] * nn[1] + a[4] * nn[2];
-    sm[t * 4] = a[0] + a[2] * r[0] + a[3] * r[1];
-    sm[t * 4 + 1] = a[2] - (s11 * a[2] + s12 * a[3]);
-    sm[t * 4 + 2] = a[1] + a[3] * r[0] + a[4] * r[1];
-    sm[t * 4 + 3] = a[4] - (s21 * a[3] + s22 * a[4]);
-  }
+  const std::vector<double> sm = eskfs(y, v, tr);
   auto rt = [](double x) { return std::sqrt(std::fmax(x, 0.0)); };
   std::vector<double> tt, pr, ps, rs, fi, fs, so, ss, sl, sls, ssl, ssls;
   for (std::size_t t = 0; t < n; ++t) {

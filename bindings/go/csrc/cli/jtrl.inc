@@ -763,10 +763,26 @@ bool fct2k(Ctx& c, Val& out) {
   double level = 0;
   CK(trlopen(c, "level", 0.95, level));
   const double dn = static_cast<double>(n);
-  std::vector<double> est(sat<std::size_t>(nr - 1)), t(n);
-  for (int e = 1; e < nr; ++e) {
-    for (std::size_t i = 0; i < n; ++i) t[i] = col(e, sat<int>(i % sat<std::size_t>(nr))) * yv.v[i];
-    est[sat<std::size_t>(e - 1)] = 2 * trlsum(t) / dn;
+  // .trlwht(): the run totals, then the fast Walsh-Hadamard transform
+  const std::size_t nrs = sat<std::size_t>(nr), nrep = n / nrs;
+  std::vector<double> s(nrs), t(nrep);
+  for (std::size_t r = 0; r < nrs; ++r) {
+    for (std::size_t j = 0; j < nrep; ++j) t[j] = yv.v[j * nrs + r];
+    s[r] = trlsum(t);
+  }
+  for (std::size_t h = 1; h < nrs; h = 2 * h) {
+    for (std::size_t i = 0; i < nrs; ++i) {
+      if (i & h) continue;
+      const double a = s[i];
+      s[i] = a + s[i + h];
+      s[i + h] = a - s[i + h];
+    }
+  }
+  std::vector<double> est(nrs - 1);
+  for (std::size_t e = 1; e < nrs; ++e) {
+    std::size_t b = 0;
+    for (std::size_t x = e; x; x >>= 1) b += x & 1;
+    est[e - 1] = 2 * (b % 2 ? -1.0 : 1.0) * s[e] / dn;
   }
   const std::size_t m = est.size();
   std::vector<double> se(m), tv(m), pv(m, NA);
@@ -1170,12 +1186,11 @@ inline double pkc1(double t, const Pkp& p, bool der) {
     double v = 0;
     if (p.iv)
       v = c0 * std::exp(-p.ke * s) * (der ? -p.ke : 1);
-    else if (p.ka == p.ke)
-      v = c0 * p.ke * std::exp(-p.ke * s) * (der ? 1 - p.ke * s : s);
-    else if (der)
-      v = c0 * p.ka / (p.ka - p.ke) * (p.ka * std::exp(-p.ka * s) - p.ke * std::exp(-p.ke * s));
-    else
-      v = c0 * p.ka / (p.ka - p.ke) * (std::exp(-p.ke * s) - std::exp(-p.ka * s));
+    else {
+      // -exp(-ke s) h, h = expm1(-(ka - ke) s) / (ka - ke), as in R
+      const double dk = p.ka - p.ke, h = dk == 0 ? -s : std::expm1(-dk * s) / dk;
+      v = c0 * p.ka * std::exp(-p.ke * s) * (der ? p.ka * h + 1 : -h);
+    }
     out += v;
   }
   return out;
@@ -1183,7 +1198,7 @@ inline double pkc1(double t, const Pkp& p, bool der) {
 inline double pktm1(const Pkp& p) {
   if (p.iv) return 0;
   if (p.ka == p.ke) return 1 / p.ke;
-  return std::log(p.ka / p.ke) / (p.ka - p.ke);
+  return std::log1p((p.ka - p.ke) / p.ke) / (p.ka - p.ke);
 }
 
 bool pkconc(Ctx& c, Val& out) {
