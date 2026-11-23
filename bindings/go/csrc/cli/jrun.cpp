@@ -31,6 +31,7 @@
 #include <cctype>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <initializer_list>
 #include <limits>
 #include <type_traits>
@@ -52,6 +53,7 @@
 #include <unistd.h>
 #endif
 
+#include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
 #include "dpnd.h"
@@ -62,6 +64,7 @@
 #include "json.h"
 #include "kutil.h"
 #include "learn.h"
+#include "lrn.h"
 #include "pev.h"
 #include "pevc.h"
 #include "pevs.h"
@@ -1597,6 +1600,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jcnc.inc"
 #include "jxw.inc"
 #include "jlearn.inc"
+#include "jlrn.inc"
 #include "jrtm.inc"
 #include "jcba.inc"
 #include "jjdg.inc"
@@ -1670,6 +1674,16 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jfat.inc"
 #include "jpnl.inc"
 #include "jlan.inc"
+#include "jsvyr.inc"
+#include "jmdl.inc"
+#include "jevt.inc"
+#include "jplc.inc"
+#include "jrsk.inc"
+#include "jpq.inc"
+#include "jjdg2.inc"
+#include "jfra.inc"
+#include "jfrb.inc"
+#include "jfml.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -1863,6 +1877,12 @@ const Ent ents[] = {
     {"enpath", "x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr?", enpath},
     {"lgtreg", "x y tol? maxit?", lgtreg},
     {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?", rfor},
+    {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?", cartr},
+    {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
+    {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},
+    {"svmfit", "x y cost? gamma? cw? w? eps? maxit? newx?", svmfit},
+    {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?", mlpfit},
+    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed?", bartfx},
     {"crchyp", "x y home?", crchyp},
     {"hitscr", "s home", hitscr},
     {"rtmfit", "y lay cell? rad? kind? level?", rtmfit},
@@ -2247,6 +2267,77 @@ const Ent ents[] = {
     {"yoypdf", "x file? title? sub? pal? better? digits? intv? notes? width? height? lag?", yoypdf},
     {"polrpttxt", "report", polrpttxt},
     {"vrfpol", "poll y? reg? years? demo? expcsv? expomean? expoprev? ref? brate? basrateper? pop? rare? hirate?", vrfpol},
+    {"svyrep", "y w rep? stat? den? by? ref? type? mean? fay? scale? rscales? strata? psu? id? key? ctr? q? ci? df? level? narm? cvlo? cvhi? nmin? dmin?", vr::svyrep},
+    {"svyreg", "y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svyreg},
+    {"svystd", "y w? strat? grp? std? strata? psu? fpc? rep? den? per? ref? empty? lonely? df? level? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svystd},
+    {"panatt", "d id time resp? x? y? base? meth? mono? trim? stab? rng? level?", vr::panatt},
+    {"mnlogt", "data y x ref? clus? w? at? level? maxit?", vr::mnlogt},
+    {"mlvlgt", "y x grp w? nq? at? level?", vr::mlvlgt},
+    {"qntreg", "y x tau? se? nboot? clus? w? seed? level?", vr::qntreg},
+    {"coxreg", "time event x strata? clus? ties? start? w? at? newx? coef? base? level? maxit? tol?", ev::coxreg},
+    {"cmprk", "time cause grp? cens? w? level?", ev::cmprk},
+    {"rskval", "score y? grp? w? score2? bins? cut? cuts? cost? time? event? at? cens? prob? alt? level?", ev::rskval},
+    {"dynprb", "d id y time? x? nq? level? maxit? tol?", ev::dynprb},
+    {"vodprp", "date time grp lat lon tz? ref? win? zen? drop? k? dow? by? x? clus? level?", pl::vodprp},
+    {"itsreg", "y t? at? expo? seas? harm? per? ctl? cexpo? mthd? lag? k? level?", pl::itsreg},
+    {"sndcmp", "y per? mthd? type? ns? nt? nl? ni? no? robust? sdeg? tdeg? ldeg? sjump? tjump? ljump? start?", pl::sndcmp},
+    {"locqt", "area type? w? ref? pop? ci? level?", pl::locqt},
+    {"snapln", "x y? seg? maxd? lonlat?", pl::snapln},
+    {"cnftab", "y pred grp? loss? base? level? nboot? seed?", rk::cnftab},
+    {"cstcut", "score y ratio? cap? grp? mthd? level? nboot? seed?", rk::cstcut},
+    {"eqbase", "y grp target? ref? w? pred? pred2?", rk::eqbase},
+    {"eqthr", "score y? grp? crit? target? cut? ratio?", rk::eqthr},
+    {"fairfr", "score y? grp? crit? ratio? grid?", rk::fairfr},
+    {"rskslm", "x y size? cmax? imax? c0? loss? wpos? exact? maxenum? fold?", rk::rskslm},
+    {"tripod", "ans? type?", rk::tripod},
+    {"polval", "y? d? pol pol2? m1? m0? ps? score? cost? level?", polval},
+    {"blproj", "x? y? d? m1? m0? ps? score? level?", blproj},
+    {"cateq", "tau fold? y? d? m1? m0? ps? score? q? nrep? seed? level?", cateq},
+    {"catcal", "y? d? tau m? ps? m1? m0? score? level?", catcal},
+    {"ratetc", "pri y? d? m1? m0? ps? score? q? nboot? seed? level?", ratetc},
+    {"poltr", "x y? d? m1? m0? ps? score? cost? depth? minnode? bins?", poltr},
+    {"cstcrv", "pri y? d? m1? m0? ps? score? cost? q? nboot? seed? level?", cstcrv},
+    {"cfrst", "y? d? x fold m? ps? score? newx? ntree? mtry? minnode? frac? hon? imb? trim? seed? level?", cfrst},
+    {"ctrhon", "x y? d? m1? m0? ps? score? split? frac? depth? minnode? seed? level?", ctrhon},
+    {"mcnnm", "y unit time trt lam? nlam? nfold? tol? maxit? seed?", mcnnm},
+    {"flgcmp", "a b y top? obs? w? more? grp? strata? nperm? seed? narm?", jd2::flgcmp},
+    {"lckbox", "n? clus? time? after? hold? parts? seed?", jd2::lckbox},
+    {"jdgbal", "idx len? strata? dm? rel? q? minj? nperm? seed? narm?", jd2::jdgbal},
+    {"cntrct", "y rel pri len? dm? strata? q? minj? ref? grp? bins? w? nboot? seed? level? narm?", jd2::cntrct},
+    {"rerank", "y rel risk imp? rule? alpha? rmax? bins? len? dm? strata? q? minj? by? w? nboot? seed? level? narm?", jd2::rerank},
+    {"jdgdm", "y rel risk jhat imp? cells? alpha? rmax? bins? len? dm? strata? q? minj? nq? w? narm?", jd2::jdgdm},
+    {"prxaud", "x y grp drop? lrn? nfold? cut? ntree? seed? nperm? strata? narm?", jd2::prxaud},
+    {"lrfpp", "m f fn?", fra::lrfpp},
+    {"hapmp", "x n theta? mthd? level?", fra::hapmp},
+    {"lrverb", "lr scale?", fra::lrverb},
+    {"lrdec", "lr prior rl? alpha? astar?", fra::lrdec},
+    {"sslr", "eu es mu cb cu cs?", fra::sslr},
+    {"scrlr", "x same diff mthd? bw? level?", fra::scrlr},
+    {"lrperf", "same diff p0? k? level?", fra::lrperf},
+    {"bbxerr", "truth call examiner? pos? neg? inc? level? nboot? seed? narm?", fra::bbxerr},
+    {"hwex", "geno nsim? seed? narm?", fra::hwex},
+    {"betaw", "cnt? dose? narm?", fra::betaw},
+    {"ncpost", "mix freq ref? known? xmax? prior?", fra::ncpost},
+    {"ncntst", "mix freq ref poi known? xp? xd? nsim? seed? level? emax?", fra::ncntst},
+    {"sclr", "alle freq ref? hp? nc hd? d? pc? theta?", fra::sclr},
+    {"alfreq", "prof cnt theta? a? q? nsim? seed?", fra::alfreq},
+    {"dvisc", "rem refs freq rel", fra::dvisc},
+    {"cnsamp", "z n thr? a? b? loss? nc? prob?", fb::cnsamp},
+    {"ewacc", "x p1 p2 a1 level? narm?", fb::ewacc},
+    {"glsmch", "k r nsd? rsd? mthd? level? log? sim?", fb::glsmch},
+    {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
+    {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
+    {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
+    {"dtamet", "tp fn tn fp method? level? nq?", fb::dtamet},
+    {"gelbd", "y grp x keep? blocks? base? w? clus? level? nboot? seed? narm?", vr::gelbd},
+    {"mdpath", "y a m x? n? ref? mval? est? w? level? nboot? seed? narm?", vr::mdpath},
+    {"cfair", "data dag a f to? paths? link? tol? nboot? seed? level? narm?", vr::cfair},
+    {"ldasrc", "pred y grp eps? loss? disp? cut? base? cost? nboot? seed? level? narm?", vr::ldasrc},
+    {"fbloop", "lambda days? prior? fix? nrep? seed? level?", vr::fbloop},
+    {"rcours", "x w b? t? act? lo? hi? step? cost? grp? maxcomb?", vr::rcours},
+    {"roemer", "y type effort? probs? w? nboot? seed? level? narm?", vr::roemer},
+    {"fdrep", "x grp lambda? narm?", vr::fdrep},
+    {"ladder", "loss eta?", vr::ladder},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
