@@ -52,6 +52,10 @@
 #' the key (403) or the request (400), cannot be reached or answers with
 #' something that is not JSON.
 #'
+#' Offense is the FBI's spelling, in its codes, its names and the
+#' tables of its files, and so in the argument `offense`; the package
+#' writes offence elsewhere.
+#'
 #' @param what The group of the interface: `"summarized"` (the default),
 #'   `"arrest"`, `"hate"`, `"nibrs"`, `"shr"`, `"property"`, `"pe"` or
 #'   `"agency"`.
@@ -288,6 +292,10 @@ fbiblk <- function(
 #' `offense`, `victim` and `victim_offense` for `"victim"`); a key column
 #' missing; a key that repeats in the table it identifies; `unit` not one
 #' of the three.
+#'
+#' Offense is the FBI's spelling, in its codes, its names and the
+#' tables of its files, and so in the units and columns here; the
+#' package writes offence elsewhere.
 #'
 #' @param tabs The tables of one download: a named list of data frames.
 #' @param unit `"offense"` (the default), `"incident"` or `"victim"`.

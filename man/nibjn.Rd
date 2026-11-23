@@ -67,6 +67,10 @@ missing (\code{incident} for every unit, \code{offense} for \code{"offense"},
 \code{offense}, \code{victim} and \code{victim_offense} for \code{"victim"}); a key column
 missing; a key that repeats in the table it identifies; \code{unit} not one
 of the three.
+
+Offense is the FBI's spelling, in its codes, its names and the
+tables of its files, and so in the units and columns here; the
+package writes offence elsewhere.
 }
 \examples{
 tabs <- list(
