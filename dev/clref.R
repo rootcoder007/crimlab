@@ -1830,6 +1830,7 @@ ok("dstfit", x = dfc, nboot = 4, fams = c("poisson", "negbin", "zip"))
 ok("dstfit", x = dfp, nboot = 0, fams = c("beta", "normal", "pareto"))
 bad("dstfit", x = c(-1, 2, 3, 4, 5), fams = "gamma")
 bad("dstfit", x = c(1, 2, 3))
+ok("dstfit", x = c(rep(5, 30), 1:3), nboot = 0)
 
 # Scaling and ideal points
 set.seed(21)

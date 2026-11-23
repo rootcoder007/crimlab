@@ -63,7 +63,10 @@ SEXP C_clab_r_dfhill(SEXP x, SEXP k, SEXP lvl) {
   const int n = static_cast<int>(clab::xlen(x, "x")), kk = Rf_asInteger(k);
   long double s = 0;
   for (int i = 0; i < kk; ++i) s += std::log(REAL(x)[n - 1 - i] / REAL(x)[n - 1 - kk]);
-  const double al = kk / static_cast<double>(s), z = clab_qnorm(1 - (1 - Rf_asReal(lvl)) / 2);
+  // the k largest values all equal to the threshold: no spread above it,
+  // no estimate (k / 0 was Inf); R/dfit.R says so
+  const double al = s > 0 ? kk / static_cast<double>(s) : NA_REAL;
+  const double z = clab_qnorm(1 - (1 - Rf_asReal(lvl)) / 2);
   SEXP o = PROTECT(Rf_allocVector(REALSXP, 3));
   REAL(o)[0] = al;
   REAL(o)[1] = al * (1 - z / std::sqrt(static_cast<double>(kk)));
