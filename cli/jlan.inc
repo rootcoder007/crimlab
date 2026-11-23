@@ -1035,12 +1035,16 @@ inline bool flat(const Vec &v) {
 // The rank-normalised split R-hat (.lanrh()).
 inline double rhat(const Vec &x, std::size_t n, std::size_t m) {
   if (flat(x)) return NA;
+  // the halves first: split() sets n2, and the order in which the
+  // arguments of one call are evaluated is not fixed
   std::size_t n2 = 0;
-  const double b = rhat0(zs(split(x, n, m, n2)), n2, 2 * m);
+  const Vec xs = zs(split(x, n, m, n2));
+  const double b = rhat0(xs, n2, 2 * m);
   const double md = med(x);
   Vec f(x.size());
   for (std::size_t q = 0; q < x.size(); ++q) f[q] = std::fabs(x[q] - md);
-  const double t = rhat0(zs(split(f, n, m, n2)), n2, 2 * m);
+  const Vec fs = zs(split(f, n, m, n2));
+  const double t = rhat0(fs, n2, 2 * m);
   return std::fmax(b, t);
 }
 // The bulk effective sample size (.lanes(), .lanes0()).
