@@ -58,7 +58,9 @@ exactly. Each part's mix term is measured from the mean of the two
 aggregate rates, so a part's term is negative when work moved toward a
 part that clears below average; the centre changes how the mix effect
 is shared among the parts, never its total (the shares sum to 1 in
-each period).
+each period). \code{rateeff} and \code{mixeff} are Kitagawa's split with
+midpoint weights, not the natural direct and indirect effects of a
+causal model: for those, see \code{\link[=medpth]{medpth()}}.
 
 A clearance rate counts what the police recorded as cleared; a rise
 can come from changes in recording or charging practice as well as
