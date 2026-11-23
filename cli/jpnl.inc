@@ -787,7 +787,11 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
   // .ncvsum(): the incidents of each interview of positive weight
   const std::vector<std::string> ki = ncvkey(inc, ks), kp = ncvkey(pop, ks);
   std::map<std::string, std::size_t> at;
-  for (std::size_t q = 0; q < pos.size(); ++q) at.emplace(kp[pos[q]], q);
+  for (std::size_t q = 0; q < pos.size(); ++q) {
+    if (!at.emplace(kp[pos[q]], q).second) {
+      return ckstop(c, "`pop` holds an interview twice (one %s and YEARQ)", ks[0].c_str());
+    }
+  }
   d.vw.assign(pos.size(), 0.0);
   d.nv.assign(pos.size(), 0.0);
   d.va.assign(pos.size(), 0.0);
