@@ -209,8 +209,10 @@ ncvjn <- function(
 #' @inheritParams ncvjn
 #' @inheritParams svymx
 #' @return A data frame with a row per year and domain: `year`, `group`
-#'   (with `by`), `rate` per 1,000, `se`, `lo` and `hi` (Student's t on
-#'   the design's degrees of freedom), `cv` (percent), `nvic` (the
+#'   (with `by`), `rate` per 1,000, `se`, `lo` and `hi` (the symmetric
+#'   interval \eqn{rate \pm t \cdot se}, Student's t on the design's
+#'   degrees of freedom, not cut at 0: for a rare crime or a small domain
+#'   `lo` can be below 0), `cv` (percent), `nvic` (the
 #'   victimisations in the numerator, with their series), `n` (the
 #'   interviews), `df` and `flag`; attribute `"unmatched"`, the
 #'   victimisations of the type with no interview of positive weight to
