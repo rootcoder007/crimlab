@@ -1699,8 +1699,9 @@ SEXP C_clab_r_incapr(SEXP lam, SEXP t0, SEXP s, SEXP r) {
   return clab::nvec(5, nm, o);
 }
 
-SEXP C_clab_r_sellab(SEXP y, SEXP rel, SEXP rule, SEXP w) {
+SEXP C_clab_r_sellab(SEXP y, SEXP rel, SEXP rule, SEXP w, SEXP per) {
   clab::who = "sellab";
+  const bool all = Rf_asLogical(per) == TRUE;
   static const char *const an[] = {"y", "rel", "rule", "w"};
   SEXP a = PROTECT(align(args({y, rel, rule, w}), an, false));
   y = VECTOR_ELT(a, 1);
@@ -1732,6 +1733,17 @@ SEXP C_clab_r_sellab(SEXP y, SEXP rel, SEXP rule, SEXP w) {
   if (!pos(REAL_RO(wv), n, up)) fail("the rule releases nobody.");
   double r[6];
   kchk(clab_sellab(yp, rp, up, REAL_RO(wv), ilen(static_cast<double>(n), "rel"), r), nullptr);
+  if (all) {
+    // per defendant heard: the rates over the weight of everyone
+    double sw = 0, sr = 0, sj = 0;
+    for (R_xlen_t i = 0; i < n; ++i) {
+      sw += REAL_RO(wv)[i];
+      if (up[i]) sr += REAL_RO(wv)[i];
+      if (rp[i]) sj += REAL_RO(wv)[i];
+    }
+    r[0] *= sj / sw;
+    for (int k = 2; k < 5; ++k) r[k] *= sr / sw;
+  }
   static const char *const nm[] = {"obs",   "unobs", "lower",
                                    "upper", "width", "naive"};
   UNPROTECT(3);

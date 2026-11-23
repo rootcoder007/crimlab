@@ -113,6 +113,16 @@ incapr <- function(lam, t0, s, r = 0) {
 #' the lower end if every unobserved release would succeed and the upper
 #' if every one would fail.
 #'
+#' Rules that release different shares of the defendants are compared per
+#' defendant heard, not per release (Kleinberg et al. 2018, section IV.C):
+#' with `per = "all"` and \eqn{W = \sum_i w_i}{W = sum of w_i},
+#' `lower`, `upper` and `width` are \eqn{F / W}, \eqn{(F + \sum_{i \in R
+#' \setminus J} w_i) / W}{(F + sum over R not J of w_i) / W} and their
+#' difference, and `obs` is the judge's failures over \eqn{W}; `unobs`
+#' and `naive` stay as they are. Each bound is the per-release one times
+#' \eqn{W_R / W}{W_R / W}, so the interval says the same thing in other
+#' units.
+#'
 #' @param y Failures: 1 or 0 for each released defendant; values for
 #'   detained defendants are ignored and may be `NA`.
 #' @param rel Released by the judge: `TRUE` or `FALSE` for each defendant.
@@ -121,6 +131,8 @@ incapr <- function(lam, t0, s, r = 0) {
 #' @param rule Released by the rule: `TRUE` or `FALSE`, same length.
 #' @param w `NULL` for equal weights, or one non-negative weight per
 #'   defendant.
+#' @param per `"released"` (the default), the rates per release, or
+#'   `"all"`, per defendant heard.
 #' @return A named numeric vector: `obs` (the failure rate among the judge's
 #'   releases), `unobs` (the share of the rule's releases the judge
 #'   detained), `lower` and `upper` (the bounds on the rule's failure rate),
@@ -130,14 +142,22 @@ incapr <- function(lam, t0, s, r = 0) {
 #'   Mullainathan, S. (2017). The selective labels problem. *Proceedings of
 #'   the 23rd ACM SIGKDD International Conference on Knowledge Discovery and
 #'   Data Mining*, 275-284. \doi{10.1145/3097983.3098066}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
+#'   Mullainathan, S. (2018). Human decisions and machine predictions.
+#'   *The Quarterly Journal of Economics*, 133(1), 237-293.
+#'   \doi{10.1093/qje/qjx032}
 #' @examples
 #' set.seed(4)
 #' risk <- runif(500)
 #' y <- rbinom(500, 1, risk)
 #' sellab(y, rel = risk < 0.7, rule = risk < 0.8)
+#' # per defendant heard
+#' sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
 #' @export
-sellab <- function(y, rel, rule, w = NULL) {
-  .Call(C_clab_r_sellab, y, rel, rule, w)
+sellab <- function(y, rel, rule, w = NULL, per = c("released", "all")) {
+  per <- .ckmarg("per", "sellab")
+  .Call(C_clab_r_sellab, y, rel, rule, w, per == "all")
 }
 
 #' Mean time in custody from completed and current stays

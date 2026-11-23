@@ -4,7 +4,7 @@
 \alias{sellab}
 \title{Evaluating a release rule from the released alone}
 \usage{
-sellab(y, rel, rule, w = NULL)
+sellab(y, rel, rule, w = NULL, per = c("released", "all"))
 }
 \arguments{
 \item{y}{Failures: 1 or 0 for each released defendant; values for
@@ -18,6 +18,9 @@ are matched by name; otherwise by position.}
 
 \item{w}{\code{NULL} for equal weights, or one non-negative weight per
 defendant.}
+
+\item{per}{\code{"released"} (the default), the rates per release, or
+\code{"all"}, per defendant heard.}
 }
 \value{
 A named numeric vector: \code{obs} (the failure rate among the judge's
@@ -46,16 +49,33 @@ y_i}, the rule's failure rate lies in
   w_i}{W_R}\Big],}{[F / W_R, (F + sum over R not J of w_i) / W_R],}
 the lower end if every unobserved release would succeed and the upper
 if every one would fail.
+
+Rules that release different shares of the defendants are compared per
+defendant heard, not per release (Kleinberg et al. 2018, section IV.C):
+with \code{per = "all"} and \eqn{W = \sum_i w_i}{W = sum of w_i},
+\code{lower}, \code{upper} and \code{width} are \eqn{F / W}, \eqn{(F + \sum_{i \in R
+\setminus J} w_i) / W}{(F + sum over R not J of w_i) / W} and their
+difference, and \code{obs} is the judge's failures over \eqn{W}; \code{unobs}
+and \code{naive} stay as they are. Each bound is the per-release one times
+\eqn{W_R / W}{W_R / W}, so the interval says the same thing in other
+units.
 }
 \examples{
 set.seed(4)
 risk <- runif(500)
 y <- rbinom(500, 1, risk)
 sellab(y, rel = risk < 0.7, rule = risk < 0.8)
+# per defendant heard
+sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
 }
 \references{
 Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and
 Mullainathan, S. (2017). The selective labels problem. \emph{Proceedings of
 the 23rd ACM SIGKDD International Conference on Knowledge Discovery and
 Data Mining}, 275-284. \doi{10.1145/3097983.3098066}
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
+Mullainathan, S. (2018). Human decisions and machine predictions.
+\emph{The Quarterly Journal of Economics}, 133(1), 237-293.
+\doi{10.1093/qje/qjx032}
 }

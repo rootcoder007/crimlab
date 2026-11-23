@@ -384,7 +384,7 @@ SEXP C_clab_r_misrd(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rtmhs(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_incap(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_incapr(SEXP, SEXP, SEXP, SEXP);
-SEXP C_clab_r_sellab(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_sellab(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_losbnd(SEXP, SEXP);
 SEXP C_clab_r_sntbnd(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_hzdsel(SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -902,7 +902,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_rtmhs", fn<&C_clab_r_rtmhs>(), 4},
     {"C_clab_r_incap", fn<&C_clab_r_incap>(), 4},
     {"C_clab_r_incapr", fn<&C_clab_r_incapr>(), 4},
-    {"C_clab_r_sellab", fn<&C_clab_r_sellab>(), 4},
+    {"C_clab_r_sellab", fn<&C_clab_r_sellab>(), 5},
     {"C_clab_r_losbnd", fn<&C_clab_r_losbnd>(), 2},
     {"C_clab_r_sntbnd", fn<&C_clab_r_sntbnd>(), 4},
     {"C_clab_r_hzdsel", fn<&C_clab_r_hzdsel>(), 5},

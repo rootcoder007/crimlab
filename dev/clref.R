@@ -4815,6 +4815,10 @@ dq <- c(1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 
 ok("jdgdsp", judge = jq, d = dq, strata = rep(c("a", "b"), each = 20), q = 2)
 ok("jdgdsp", judge = jq, d = dq, q = 3)
 bad("jdgdsp", judge = jq, d = dq, q = 1)
+# sellab(per = "all"): rates per defendant heard
+ok("sellab", y = c(1, 0, NA, 0, 1, NA), rel = c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE), rule = c(TRUE, FALSE, TRUE, TRUE, FALSE, FALSE), per = "all")
+ok("sellab", y = c(1, 0, NA, 0, 1, NA), rel = c(TRUE, TRUE, FALSE, TRUE, TRUE, FALSE), rule = c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE), w = c(1, 2, 1, 1, 3, 2), per = "all")
+bad("sellab", y = c(1, 0), rel = c(TRUE, TRUE), rule = c(TRUE, TRUE), per = "each")
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

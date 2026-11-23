@@ -84,7 +84,7 @@ def incapr(lam: Vec, t0: int, s: int, r: float = 0) -> Vector:
     return vec(_clab.incapr(lam, t0, s, r))
 
 
-def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None) -> Vector:
+def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "released") -> Vector:
     """Evaluating a release rule from the released alone.
 
     Failures are seen only for the defendants a judge released. A rule
@@ -101,6 +101,9 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None) -> Vector:
     w : None for equal weights, or one non-negative weight per defendant.
         When ``y``, ``rel``, ``rule`` (and ``w``) are all named with unique
         names, they are matched by name.
+    per : "released" (the rates per release) or "all" (per defendant
+        heard: ``obs``, ``lower``, ``upper`` and ``width`` over the weight
+        of everyone, Kleinberg et al. 2018, section IV.C).
 
     Returns
     -------
@@ -117,9 +120,21 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None) -> Vector:
           obs     unobs     lower     upper     width     naive
     0.3333333 0.3333333 0.3333333 0.6666667 0.3333333 0.5000000
     """
+    if per not in ("released", "all"):
+        raise ValueError(f'sellab: `per` must be one of "released", "all", not "{per}".')
     (a, b, c, d), _ = named("sellab", [("y", y), ("rel", rel), ("rule", rule), ("w", w)],
                             strict=False)
-    return vec(_clab.sellab(a, b, c, d))
+    r = vec(_clab.sellab(a, b, c, d))
+    if per == "all":
+        # per defendant heard: the rates over the weight of everyone
+        ww = [1.0] * len(list(b)) if d is None else [float(x) for x in d]
+        sw = sum(ww)
+        sr = sum(x for x, u in zip(ww, c) if u)
+        sj = sum(x for x, u in zip(ww, b) if u)
+        r["obs"] *= sj / sw
+        for k in ("lower", "upper", "width"):
+            r[k] *= sr / sw
+    return r
 
 
 def losbnd(done: Vec, open: Vec) -> Vector:
