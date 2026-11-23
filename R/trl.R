@@ -566,13 +566,15 @@ blndix <- function(x, level = 0.95) {
 #' in experiments: with \eqn{x} centred at its mean over all participants,
 #' the least-squares fit of
 #' \deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}
-#' gives in \eqn{\hat\tau} an estimate of the average effect that is
-#' consistent, and never less precise asymptotically than the difference
+#' (\eqn{z_i} the arm `tr`) gives in \eqn{\hat\tau} an estimate of the
+#' average effect that is consistent, and never less precise
+#' asymptotically than the difference
 #' in means, whatever the true model; its standard error is the HC2
 #' sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
 #' \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}
-#' \eqn{a_i} the element of \eqn{(Z'Z)^{-1} z_i} for \eqn{\tau}. Without
-#' covariates it is Neyman's. The unadjusted row is the difference in
+#' \eqn{a_i} the element for \eqn{\tau} of \eqn{(Z'Z)^{-1} Z_i},
+#' \eqn{Z} the design matrix of the fit and \eqn{Z_i} its \eqn{i}th row.
+#' Without covariates it is Neyman's. The unadjusted row is the difference in
 #' means with Neyman's standard error
 #' \eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}.
 #'
