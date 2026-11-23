@@ -1671,6 +1671,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jpnl.inc"
 #include "jlan.inc"
 #include "jsvyr.inc"
+#include "jmdl.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2252,6 +2253,9 @@ const Ent ents[] = {
     {"svyreg", "y x? w? strata? psu? fpc? rep? fam? lonely? expo? df? level? tol? maxit? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svyreg},
     {"svystd", "y w? strat? grp? std? strata? psu? fpc? rep? den? per? ref? empty? lonely? df? level? narm? type? mean? fay? scale? rscales? ctr? id? key?", vr::svystd},
     {"panatt", "d id time resp? x? y? base? meth? mono? trim? stab? rng? level?", vr::panatt},
+    {"mnlogt", "data y x ref? clus? w? at? level? maxit?", vr::mnlogt},
+    {"mlvlgt", "y x grp w? nq? at? level?", vr::mlvlgt},
+    {"qntreg", "y x tau? se? nboot? clus? w? seed? level?", vr::qntreg},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
