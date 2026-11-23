@@ -84,9 +84,8 @@ bool gologt(Ctx &c, Val &out) {
   CK(cknumd(c, "level", 0.95, lvl));
   if (lvl[0] <= 0 || lvl[0] >= 1) return ckstop(c, "`level` must be strictly between 0 and 1");
   CK(cknumd(c, "maxit", 500, mi, 1, HUGE_VAL, false, true));
-  static const char *const fams[] = {"cum", "acat"};
   int fam = 0;
-  CK(pickd(c, "fam", fams, 2, 0, fam));
+  CK(ckarg(c, "fam", {"cum", "acat"}, fam));
   const int mx = mi[0] > 2147483647.0 ? 2147483647 : sat<int>(mi[0]);
   int np = J, fr = 0;
   for (int k = 0; k < p; ++k) {
