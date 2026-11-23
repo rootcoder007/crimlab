@@ -1425,7 +1425,8 @@ def inspg(a: Any, x: Any, steps: Any = 1000, dt: Any = 0.01) -> Any:
 
 
 def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.05,
-           x0: Any = None) -> Any:
+           x0: Any = None,
+           model: Any = "mixed", rew: Any = 0.5, noise: Any = 0.5, size: Any = 200, seed: Any = None, pay: Any = "each") -> Any:
     """Phase diagram of the inspection game.
 
     The arguments and the result are those of R's ``insphs()``: see its help
@@ -1437,7 +1438,8 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
     >>> list(r)
     ['crime', 'coop', 'insp', 'temp', 'cost']
     """
-    return jcall("insphs", temp=temp, cost=cost, steps=steps, rate=rate, x0=x0)
+    return jcall("insphs", temp=temp, cost=cost, steps=steps, rate=rate, x0=x0,
+                 model=model, rew=rew, noise=noise, size=size, seed=seed, pay=pay)
 
 
 def colarr(a: Any, e: Any, bg: Any) -> Any:
@@ -2107,9 +2109,10 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
                   population=population, nperm=nperm, seed=seed)
 
 
-def cbatt(y: Any, d: Any, x: Any, est: Any = "ipw", tgt: Any = "ate", ps: Any = None, k: Any = 1,
+def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps: Any = None, k: Any = 1,
           calip: Any = None, nsub: Any = 5, reps: Any = 499, seed: Any = None,
-          level: Any = 0.95) -> Any:
+          level: Any = 0.95,
+          norm: Any = True, se: Any = "boot", w: Any = None, repl: Any = False, calsc: Any = "ps") -> Any:
     """Design-based causal effects of a 0/1 treatment.
 
     The arguments and the result are those of R's ``cbatt()``: see its help
@@ -2134,7 +2137,8 @@ def cbatt(y: Any, d: Any, x: Any, est: Any = "ipw", tgt: Any = "ate", ps: Any = 
     ['res', 'ps', 'w', 'match', 'est', 'tgt', 'level']
     """
     return jcall("cbatt", y=y, d=d, x=x, est=est, tgt=tgt, ps=ps, k=k, calip=calip, nsub=nsub,
-                  reps=reps, seed=seed, level=level)
+                  reps=reps, seed=seed, level=level,
+                 norm=norm, se=se, w=w, repl=repl, calsc=calsc)
 
 
 def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any = None,
@@ -2317,12 +2321,13 @@ def dktflw(recv: Any = None, disp: Any = None, pend: Any = None, prd: Any = None
                   span=span, mtime=mtime, shares=shares, floors=floors, mix=mix, scores=scores)
 
 
-def dmlx(y: Any, d: Any, x: Any, model: Any = "plr", fold: Any = None, z: Any = None, s: Any = None,
+def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z: Any = None, s: Any = None,
          t: Any = None, score: Any = None, lrn: Any = "lasso", lrnd: Any = None, alpha: Any = 0.5,
          nlam: Any = 100, nfin: Any = 5, tol: Any = 1e-07, scr: Any = True, hon: Any = False,
          ntree: Any = 500, mtry: Any = None, trim: Any = None, clu: Any = None, pred: Any = None,
          stk: Any = ["glm", "lasso", "forest"], nstk: Any = 5, disc: Any = False,
-         seed: Any = 1) -> Any:
+         seed: Any = 1,
+         arm: Any = False) -> Any:
     """Double machine learning by cross-fitting.
 
     The arguments and the result are those of R's ``dmlx()``: see its help
@@ -2366,7 +2371,8 @@ def dmlx(y: Any, d: Any, x: Any, model: Any = "plr", fold: Any = None, z: Any = 
     return jcall("dmlx", y=y, d=d, x=x, model=model, fold=fold, z=z, s=s, t=t, score=score, lrn=lrn,
                   lrnd=lrnd, alpha=alpha, nlam=nlam, nfin=nfin, tol=tol, scr=scr, hon=hon,
                   ntree=ntree, mtry=mtry, trim=trim, clu=clu, pred=pred, stk=stk, nstk=nstk,
-                  disc=disc, seed=seed)
+                  disc=disc, seed=seed,
+                 arm=arm)
 
 
 def ebshr(y: Any, v: Any = None, w: Any = None, b: Any = None) -> Any:
@@ -8247,7 +8253,8 @@ def gocoef(object: Any, v: Any = None) -> Any:
 
 
 def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: Any = 0.95,
-           maxit: Any = 500) -> Any:
+           maxit: Any = 500,
+           fam: Any = "cum") -> Any:
     """The generalised ordered logit.
 
     The arguments and the result are those of R's ``gologt()``: see its help
@@ -8258,7 +8265,8 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
     >>> p = {"y": [1, 2, 3, 1, 2, 3, 2, 1, 3, 2], "a": [1, 0, 1, 1, 0, 0, 1, 0, 1, 0]}
     >>> r = gologt(data=p, y="y", x="a")
     """
-    return jcall("gologt", data=data, y=y, x=x, par=par, lev=lev, level=level, maxit=maxit)
+    return jcall("gologt", data=data, y=y, x=x, par=par, lev=lev, level=level, maxit=maxit,
+                 fam=fam)
 
 
 def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = None,
@@ -8392,7 +8400,8 @@ def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None
 
 
 def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = None,
-           nperm: Any = 2000, exact: Any = False, seed: Any = None) -> Any:
+           nperm: Any = 2000, exact: Any = False, seed: Any = None,
+           ci: Any = False, level: Any = 0.95) -> Any:
     """Permutation test within blocks.
 
     The arguments and the result are those of R's ``blkprm()``: see its help
@@ -8406,7 +8415,8 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     (4.0, 0.5)
     """
     return jcall("blkprm", data=data, y=y, d=d, block=block, stat=stat, alt=alt, nperm=nperm,
-                 exact=exact, seed=seed)
+                 exact=exact, seed=seed,
+                 ci=ci, level=level)
 
 
 def pwranv(k: Any, n: Any = None, f: Any = None, alpha: Any = 0.05, power: Any = None) -> Any:
@@ -8541,7 +8551,8 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
 
 def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any = False,
            g: Any = None, gx: Any = False, gbound: Any = 0.01, bounds: Any = None,
-           qbound: Any = 0.005, level: Any = 0.95) -> Any:
+           qbound: Any = 0.005, level: Any = 0.95,
+           se: Any = "none") -> Any:
     """Targeted maximum likelihood for a randomised trial.
 
     The arguments and the result are those of R's ``rcttml()``: see its help
@@ -8555,7 +8566,8 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
     (['tmle', 'gcomp', 'unadj'], 4.0)
     """
     return jcall("rcttml", data=data, y=y, d=d, x=x, fam=fam, inter=inter, g=g, gx=gx, gbound=gbound,
-                 bounds=bounds, qbound=qbound, level=level)
+                 bounds=bounds, qbound=qbound, level=level,
+                 se=se)
 
 
 def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
