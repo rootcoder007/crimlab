@@ -977,7 +977,8 @@ jdgdsp <- function(
   k <- tot / nclus
   r <- u[[1L]] * k
   pts <- r + (seq_len(nclus) - 1) * k
-  sel <- findInterval(pts, cumsum(ms)) + 1L
+  # a point rounded up to the total would fall past the last cluster
+  sel <- pmin(findInterval(pts, cumsum(ms)) + 1L, length(ms))
   list(sel = sel, pi1 = nclus * ms[sel] / tot)
 }
 
