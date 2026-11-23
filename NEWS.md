@@ -183,6 +183,10 @@
   on an area whose rings end with a separator row of `NA` (what
   `rbind(ring, NA)` in a loop builds); such rows at the start or end are
   now ignored, as the command line did.
+* Fixed: `bandx()` (and `lftab()`, which reads labels through it) could
+  not read a single value or an open band followed by a unit word, such
+  as the "1 day", "2 days" and "6+ days" of the OTIS tables; the word is
+  now ignored there as it was after a range, in R and on the command line.
 * Fixed: `xcser(dif = TRUE)` took the changes of named series in the
   order of their common periods, so a change over a gap (2019 to 2021,
   when one series lacks 2020) was correlated as a change from one period

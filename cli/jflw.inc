@@ -584,31 +584,40 @@ void blab(const std::string &z, bool clsup, bool intsca, double *r) {
     brange(m, r);
     return;
   }
-  auto it = std::sregex_iterator(z.begin(), z.end(), one1);
+  // a single value or an open band followed by a unit word ("1 day",
+  // "6+ days") is read without the word; words that open a band stay
+  static const std::regex unitw("^(-?[0-9]*\\.?[0-9]+ ?\\+?) ?([a-z]+)$");
+  static const std::regex kw("^(plus|over|above|under|below|less|more|fewer|gt|lt)$");
+  std::string zu = z;
+  if (std::regex_match(z, m, unitw) && !std::regex_match(m[2].str(), kw)) {
+    zu = m[1].str();
+    while (!zu.empty() && zu.back() == ' ') zu.pop_back();
+  }
+  auto it = std::sregex_iterator(zu.begin(), zu.end(), one1);
   std::vector<std::string> k;
   for (; it != std::sregex_iterator(); ++it) k.push_back(it->str());
   if (k.size() != 1) return;
   const double v = std::strtod(k[0].c_str(), nullptr);
   static const std::regex dec("[0-9]\\.[0-9]");
-  const double st = intsca && !std::regex_search(z, dec) ? 1 : 0;
+  const double st = intsca && !std::regex_search(zu, dec) ? 1 : 0;
   static const std::regex up1("(\\+\\s*$|and over|and above|or more|or over|plus\\s*$)");
   static const std::regex up2("(greater than|more than|over|above|\\bgt\\b)");
   static const std::regex dn1("(or less|or fewer|and under|and below|or under)");
   static const std::regex dn2("(less than|fewer than|under|below|^<|\\blt\\b)");
   static const std::regex bare("^-?[0-9]*\\.?[0-9]+$");
-  if (std::regex_search(z, up1)) {
+  if (std::regex_search(zu, up1)) {
     r[0] = clsup ? v : v + st;
     r[3] = 1;
-  } else if (std::regex_search(z, up2)) {
+  } else if (std::regex_search(zu, up2)) {
     r[0] = v + st;
     r[3] = 1;
-  } else if (std::regex_search(z, dn1)) {
+  } else if (std::regex_search(zu, dn1)) {
     r[1] = v;
     r[2] = 1;
-  } else if (std::regex_search(z, dn2)) {
+  } else if (std::regex_search(zu, dn2)) {
     r[1] = v - st;
     r[2] = 1;
-  } else if (std::regex_search(z, bare)) {
+  } else if (std::regex_search(zu, bare)) {
     r[0] = r[1] = v;
   }
 }

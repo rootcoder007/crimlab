@@ -12,7 +12,9 @@
 #' and over"`, `"60 or more"` (from 60), `"over 60"`, `"more than 60"`
 #' (from 61 for whole numbers, `intsca`), `"10 or less"` (to 10), `"under
 #' 10"`, `"less than 10"`, `"<10"` (to 9 for whole numbers). Thousands
-#' separators are dropped. With `clsup = FALSE` a `"60+"` band starts at 61.
+#' separators are dropped. A unit word after a range, a single number or a
+#' `+` is ignored (`"1 day"`, `"3 to 5 days"`, `"6+ days"`). With
+#' `clsup = FALSE` a `"60+"` band starts at 61.
 #' An open top band ends at `cap`, or at `fac` times its start; an open
 #' bottom band starts at `floor`, or at 0 (at its end, when the end is
 #' below 0).
@@ -416,6 +418,7 @@ print.yoypx <- function(x, ...) {
   if (length(m) == 5L) {
     return(.brange(m, r))
   }
+  z <- .bunit(z)
   k <- regmatches(z, gregexpr("-?[0-9]*\\.?[0-9]+", z))[[1L]]
   if (length(k) != 1L) {
     return(r)
@@ -434,6 +437,16 @@ print.yoypx <- function(x, ...) {
     r[1:2] <- v
   }
   r
+}
+
+#' A single value or an open band followed by a unit word ("1 day",
+#' "2 days", "6+ days") without the word; words that open a band stay.
+#' @noRd
+.bunit <- function(z) {
+  m <- regmatches(z, regexec("^(-?[0-9]*\\.?[0-9]+ ?\\+?) ?([a-z]+)$", z))[[1L]]
+  kw <- c("plus", "over", "above", "under", "below", "less", "more",
+          "fewer", "gt", "lt")
+  if (length(m) == 3L && !m[3L] %in% kw) trimws(m[2L]) else z
 }
 
 #' A range label (the regexec match `m`) read into `r`: its two ends, unless
