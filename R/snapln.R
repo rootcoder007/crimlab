@@ -324,6 +324,17 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
   n <- length(px)
   if (!n) return(list(pc = integer(0), ties = integer(0)))
   gr <- .sngrid(g)
+  # note: points in blocks of 20,000 keep the candidate lists small
+  b <- split(seq_len(n), (seq_len(n) - 1L) %/% 20000L)
+  r <- lapply(b, function(i) .snblk(px[i], py[i], g, gr))
+  list(pc = unlist(lapply(r, `[[`, "pc"), use.names = FALSE),
+       ties = unlist(lapply(r, `[[`, "ties"), use.names = FALSE))
+}
+
+#' The search of .snnear() for one block of points over the grid gr.
+#' @noRd
+.snblk <- function(px, py, g, gr) {
+  n <- length(px)
   ci <- floor((px - gr[["x0"]]) / gr[["h"]])
   cj <- floor((py - gr[["y0"]]) / gr[["h"]])
   # the rings of cells before the grid is reached
@@ -397,7 +408,7 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
 .snall <- function(u, px, py, g) {
   np <- length(g[["ax"]])
   pcs <- seq_len(np)
-  # ponytail: one point at a time against all pieces; chunk the points if
+  # note: one point at a time against all pieces; chunk the points if
   # far-off points ever become the common case
   r <- lapply(u, function(i) {
     d2 <- .snd2(px[i], py[i], g[["ax"]], g[["ay"]], g[["bx"]],
