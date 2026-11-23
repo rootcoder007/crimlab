@@ -572,6 +572,7 @@ from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
 from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, polval, ratetc
 from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rerank
 from ._fra import alfreq, bbxerr, betaw, dvisc, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, sclr, scrlr, sslr
+from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._out import Ece, Record, Table, Tip, Vector
 from ._pol import clrsmp, expbnd, misrd, rtmhs, sqrtlw
 from ._proof import proof
@@ -583,6 +584,13 @@ from ._upd import updchk
 _upd.notify(__version__)
 
 __all__ = [
+    "adhpmi",
+    "blfeat",
+    "cnsamp",
+    "dtamet",
+    "ewacc",
+    "glsmch",
+    "gmmubm",
     "alfreq",
     "bbxerr",
     "betaw",

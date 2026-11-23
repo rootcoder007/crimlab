@@ -1682,6 +1682,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jpq.inc"
 #include "jjdg2.inc"
 #include "jfra.inc"
+#include "jfrb.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2320,6 +2321,13 @@ const Ent ents[] = {
     {"sclr", "alle freq ref? hp? nc hd? d? pc? theta?", fra::sclr},
     {"alfreq", "prof cnt theta? a? q? nsim? seed?", fra::alfreq},
     {"dvisc", "rem refs freq rel", fra::dvisc},
+    {"cnsamp", "z n thr? a? b? loss? nc? prob?", fb::cnsamp},
+    {"ewacc", "x p1 p2 a1 level? narm?", fb::ewacc},
+    {"glsmch", "k r nsd? rsd? mthd? level? log? sim?", fb::glsmch},
+    {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
+    {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
+    {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
+    {"dtamet", "tp fn tn fp method? level? nq?", fb::dtamet},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };

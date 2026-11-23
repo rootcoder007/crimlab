@@ -97,6 +97,15 @@ reference:
       - bbxerr
       - lrverb
       - lrdec
+      - blfeat
+      - glsmch
+      - gmmubm
+      - adhpmi
+      - cnsamp
+      - ewacc
+      - dtamet
+      - bnet
+      - abcbf
   - title: Forensic accounting
     desc: Scores of financial statements (Altman's Z and Beneish's M) and
       tests of the digits and amounts in ledgers and invoices; the first
