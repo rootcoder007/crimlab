@@ -127,6 +127,13 @@
 * `ncvgvf()` holds the published GVF parameters of 1993 to 2014 and the
   2-year correlations of 1993 to 2015: `year`, `set` and `crime` look
   them up, and `table = TRUE` returns them.
+* `ncvst()` gives NCVS rates, annual average totals and percentages for
+  states or any other area of the user's file, pooled over years, as BJS's
+  state-level analysis guide computes them, with its evaluation criteria
+  (coverage, response rates and relative bias of critical subdomains from
+  the counts given, sample size, relative standard error, outliers), a
+  verdict and the mitigation its table 3 recommends, and its tests between
+  areas and over overlapping periods.
 * Ordered outcomes as the risk-score literature reports them. `acatlg()`
   fits the adjacent-category logit, with slopes free by threshold or held
   equal (`par`), the Wald tests of equal slopes and the likelihood-ratio
