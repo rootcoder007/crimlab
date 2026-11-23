@@ -392,7 +392,7 @@ rndnum <- function(
 #'   World*. Altamonte Springs, FL: The IIA.
 #'
 #'   Association of Certified Fraud Examiners. *Fraud Examiners Manual*.
-#'   Austin, TX: ACFE (updated continuously). <https://www.acfe.com/FEM>
+#'   Austin, TX: ACFE (updated continuously). <https://www.acfe.com/>
 #' @seealso [duprows()] for duplicated rows of any table; [rsfac()] for
 #'   amounts out of size for a vendor.
 #' @examples
