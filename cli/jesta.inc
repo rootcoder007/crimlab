@@ -45,8 +45,13 @@ inline bool eslev(Ctx &c, double &level) {
   return true;
 }
 
-// Numbers or NA (.esnv()).
+// Numbers or NA (.esnv()); null, as R's NA, is one missing number.
 inline bool esnv(Ctx &c, const char *nm, std::vector<double> &v) {
+  if (c[nm].t == Val::NUL) {
+    v.assign(1, NA);
+    return true;
+  }
+  if (c[nm].t == Val::ARR && c[nm].a.empty()) return ckstop(c, "`%s` must have at least one value", nm);
   CK(adnum(c, nm, v));
   for (double x : v) {
     if (std::isinf(x)) return ckstop(c, "`%s` must be finite numbers or NA", nm);
@@ -101,6 +106,10 @@ bool smlci(Ctx &c, Val &out) {
   CK(eslev(c, level));
   const double per = c.has("per") ? adone(c["per"]) : 1;
   if (!(per > 0)) return ckstop(c, "`per` must be one positive number");
+  // x given as null is NA; left out, it is missing
+  bool kx = false;
+  for (const std::string &k : c.in->k) kx = kx || k == "x";
+  if (!kx) return ckstop(c, "`x` is missing");
   std::vector<double> x, n, e;
   CK(esnv(c, "x", x));
   for (double v : x) {

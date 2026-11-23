@@ -97,6 +97,9 @@ test_that("smlci() recycles, passes NA and checks the level", {
   w95 <- smlci(3, 10)
   expect_gt(w90[["lo"]], w95[["lo"]])
   expect_true(is.na(smlci(2, expo = NA_real_)[["est"]]))
+  # NA alone is logical, a missing count all the same
+  expect_identical(smlci(NA, 10), smlci(NA_real_, 10))
+  expect_true(all(is.na(smlci(NA, 10)[c("x", "est", "lo", "hi")])))
 })
 
 test_that("smlci() refuses what it cannot compute", {
@@ -104,6 +107,8 @@ test_that("smlci() refuses what it cannot compute", {
   expect_error(smlci(-1, 4), "`x` must be whole numbers from 0")
   expect_error(smlci(1.5), "`x` must be whole numbers from 0")
   expect_error(smlci("a"), "`x` must be numeric")
+  expect_error(smlci(integer(0), 4), "`x` must have at least one value")
+  expect_error(smlci(1, numeric(0)), "`n` must have at least one value")
   expect_error(smlci(Inf), "`x` must be finite numbers or NA")
   expect_error(smlci(1, 0), "`n` must be whole numbers from 1")
   expect_error(smlci(1, expo = 0), "`expo` must be positive numbers")
