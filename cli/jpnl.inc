@@ -718,7 +718,8 @@ struct Ncvd {
   std::vector<Val> st, ps;
   std::vector<std::string> g, pk;
   std::vector<int> h2, pv, m3;
-  bool by = false, pers = true;
+  std::string tisn;
+  bool by = false, pers = true, oiam = false;
 };
 
 // The options of .ncvdat() (.ncvpo()): the incident weights ie, the
@@ -841,6 +842,8 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
     cnt[e.first->second] += 1;
   }
   d.pers = pers;
+  d.oiam = po.oiam;
+  d.tisn = tis;
   std::vector<int> vk(cnt.size(), 0);
   for (std::size_t j = 0; j < pos.size(); ++j) vk[u[j]] = vk[u[j]] || d.nv[j] > 0;
   for (std::size_t j = 0; j < pos.size(); ++j) {
@@ -852,7 +855,8 @@ inline bool ncvdat(Ctx &c, Ncvd &d, const std::string *chr, const std::vector<do
 
 // .ncvpck(): the refusal of a prevalence over the interviews s when
 // persons (or households) have more than two of them in a year: how many
-// in the first such year, never who they are.
+// in the first such year, never who they are; and, with the OIAM, when
+// the column of `tis` is not the time in sample, whole numbers 1 to 7.
 inline bool ncvpck(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s) {
   std::vector<std::string> ks;
   double t = 0;
@@ -861,11 +865,20 @@ inline bool ncvpck(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s) {
     if (ks.empty()) t = d.yr[q];
     if (d.yr[q] == t) ks.push_back(d.pk[q]);
   }
-  if (ks.empty()) return true;
-  std::sort(ks.begin(), ks.end());
-  const int k = sat<int>(std::unique(ks.begin(), ks.end()) - ks.begin());
-  return ckstop(c, "%d %s%s more than two interviews in %s: prevalence counts one or two", k,
-                d.pers ? "person" : "household", k == 1 ? " has" : "s have", rfmt7(t).c_str());
+  if (!ks.empty()) {
+    std::sort(ks.begin(), ks.end());
+    const int k = sat<int>(std::unique(ks.begin(), ks.end()) - ks.begin());
+    return ckstop(c, "%d %s%s more than two interviews in %s: prevalence counts one or two", k,
+                  d.pers ? "person" : "household", k == 1 ? " has" : "s have", rfmt7(t).c_str());
+  }
+  for (std::size_t q : s) {
+    const double e = d.tis[q];
+    if (d.oiam && !(e == std::nearbyint(e) && e >= 1 && e <= 7)) {
+      return ckstop(c, "column %s of `pop` (`tis`) must hold the time in sample of each interview, a whole "
+                       "number 1 to 7", d.tisn.c_str());
+    }
+  }
+  return true;
 }
 
 // The years of one estimate and its label: a year (pool false) or the

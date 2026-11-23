@@ -428,7 +428,9 @@ ncvjn <- function(
 #'   `"old"` or `"oiam"`.
 #' @param tis For `prev = "oiam"`, the name of the column of `pop` holding
 #'   the time in sample of the interview, 1 to 7 (the documents name no
-#'   variable: take it from the codebook of the year's file).
+#'   variable: take it from the codebook of the year's file; the files
+#'   from the first quarter of 2015 on call it `TIS`). A column with
+#'   another value in an interview of the estimate is refused.
 #' @param pool `NULL`, or the years to pool: a vector of years (one
 #'   estimate) or a list of them (one estimate each, named by the list's
 #'   names or else by their years, `"2009-2011"`).
@@ -1783,6 +1785,7 @@ ncvplt <- function(
   d[["h2"]] <- round(10 * (yq - floor(yq))) >= 3
   d[["pk"]] <- .clkey(as.character(.pnlv(pp[[ks[[1L]]]])), d[["yr"]])
   d[["tis"]] <- if (!is.null(tis)) .pnlcod(pp[[tis]])
+  d[["tisn"]] <- tis
   u <- match(d[["pk"]], unique(d[["pk"]]))
   d[["m3"]] <- tabulate(u)[u] > 2L
   d[["unit"]] <- if (pers) "person" else "household"
@@ -1792,17 +1795,23 @@ ncvplt <- function(
 
 # The refusal of a prevalence over the interviews s when persons (or
 # households) have more than two of them in a year: how many in the first
-# such year, never who they are.
+# such year, never who they are; and, with the OIAM, when the column of
+# `tis` is not the time in sample, whole numbers 1 to 7.
 .ncvpck <- function(d, s, fn) {
   b <- s[d[["m3"]][s]]
-  if (!length(b)) {
-    return(invisible())
+  if (length(b)) {
+    t <- d[["yr"]][[b[[1L]]]]
+    k <- length(unique(d[["pk"]][b[d[["yr"]][b] == t]]))
+    .ckstop(fn, "%d %s%s more than two interviews in %s: prevalence %s", k,
+            d[["unit"]], if (k == 1L) " has" else "s have", format(t),
+            "counts one or two")
   }
-  t <- d[["yr"]][[b[[1L]]]]
-  k <- length(unique(d[["pk"]][b[d[["yr"]][b] == t]]))
-  .ckstop(fn, "%d %s%s more than two interviews in %s: prevalence %s", k,
-          d[["unit"]], if (k == 1L) " has" else "s have", format(t),
-          "counts one or two")
+  t <- d[["tis"]][s]
+  if (!is.null(t) && (anyNA(t) || any(t != round(t) | t < 1 | t > 7))) {
+    .ckstop(fn, "column %s of `pop` (`tis`) must hold the time in sample %s",
+            d[["tisn"]], "of each interview, a whole number 1 to 7")
+  }
+  invisible()
 }
 
 # The sums of x over the persons u of the interviews, per interview.
