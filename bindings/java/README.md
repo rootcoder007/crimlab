@@ -18,14 +18,15 @@
 
 Documentation, guides and every function: <https://crimlab.dev/>.
 
-Statistical Toolkit for Criminology and Sociolegal Research: every function of the R and Python
-packages [crimlab](https://github.com/rootcoder007/crimlab), by its R
-name, through the Foreign Function and Memory API (JDK 22 or later). Use a
-JDK release that carries the November 2026 security update (25.0.5.1 or
-later; CVE-2026-114938 is a flaw of the JDK's own Base64 decoder, which
-this binding does not call). JDK 22 to 24 no longer receive fixes. The
-jar carries the compiled library for each operating system and CPU it is
-built for; nothing else to install.
+Statistical Toolkit for Criminology and Sociolegal Research: the functions
+of the command-line program of
+[crimlab](https://github.com/rootcoder007/crimlab) (all of the R package's
+but those in R only), by their R names, through the Foreign Function and
+Memory API (JDK 22 or later). Use a JDK release that carries the November
+2026 security update (25.0.5.1 or later; CVE-2026-114938 is a flaw of the
+JDK's own Base64 decoder, which this binding does not call). JDK 22 to 24
+no longer receive fixes. The jar carries the compiled library for each
+operating system and CPU it is built for; nothing else to install.
 
 A function takes its named arguments as a JSON object and returns its
 result as JSON, with the names, checks and results of the R and Python

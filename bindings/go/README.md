@@ -23,12 +23,14 @@ packages [crimlab](https://github.com/rootcoder007/crimlab), compiled into
 the package with cgo from the copy in `csrc/` (a C++17 compiler is all it
 needs). No other dependencies.
 
-Every function of the R package is here with its first letter capitalised
-(`orrisk` is `Orrisk`); `Jrun` calls one by its R name. A function takes
-its named arguments as a JSON object and returns its result as JSON, with
-the names, checks and results of the R and Python packages: a data frame
-is an object of columns, a named vector an object of numbers, a missing
-value `null`, and a number JSON cannot hold `"NaN"`, `"Inf"` or `"-Inf"`.
+Every function of the command-line program is here (the R package's,
+except those the repository's `README.md` lists as R only) with its first
+letter capitalised (`orrisk` is `Orrisk`); `Jrun` calls one by its R name.
+A function takes its named arguments as a JSON object and returns its
+result as JSON, with the names, checks and results of the R and Python
+packages: a data frame is an object of columns, a named vector an object
+of numbers, a missing value `null`, and a number JSON cannot hold `"NaN"`,
+`"Inf"` or `"-Inf"`.
 
 ```go
 package main
