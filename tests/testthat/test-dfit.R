@@ -115,6 +115,7 @@ test_that("dstfit() gives no Hill estimate when the top values tie", {
   expect_warning(f <- dstfit(c(rep(5, 30), 1:3), nboot = 0),
                  "the 5 largest values equal the value below them")
   expect_identical(f$hill$k, 5L)
-  expect_true(is.na(f$hill$alpha) && is.na(f$hill$lower) &&
-                is.na(f$hill$upper))
+  expect_true(is.na(f$hill$alpha))
+  expect_true(is.na(f$hill$lower))
+  expect_true(is.na(f$hill$upper))
 })

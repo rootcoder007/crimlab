@@ -120,8 +120,8 @@ test_that("ncvrt() gives the rate of BJS and svymx()'s standard error", {
   # (27, 33) and the one abroad (14), the series of 12 counting 10; 2022:
   # 49, 50, 66, 77, 90; incident 3 has an interview of weight 0
   expect_identical(r[["nvic"]], c(14, 5))
-  expect_equal(r[["n"]], c(47, 48))
-  expect_identical(r[["flag"]], !(r[["cv"]] <= 30) | r[["nvic"]] <= 10)
+  expect_identical(r[["n"]], c(47, 48))
+  expect_identical(r[["flag"]], r[["cv"]] > 30 | r[["nvic"]] <= 10)
   expect_identical(attr(r, "unmatched"), 1L)
   a <- ncvrt(s$inc, s$pop, "violent", abroad = TRUE, year = 2021)
   expect_equal(a[["rate"]], byhand(s, 2021, 1:20, TRUE)$rate,
@@ -143,7 +143,7 @@ test_that("ncvrt() takes the types of crime of BJS or codes", {
   expect_identical(ncvrt(s$inc, s$pop, "rob", year = 2021)[["nvic"]], 1)
   p <- ncvrt(s$inc, s$pop, "property")
   # households: every household of positive weight, by WGTHHCY
-  expect_equal(p[["n"]], c(48, 48))
+  expect_identical(p[["n"]], c(48, 48))
   expect_identical(p[["nvic"]], c(2, 1))
   s$pop$V3018[[2L]] <- NA
   m <- ncvrt(s$inc, s$pop, "violent", by = "V3018", year = 2021)

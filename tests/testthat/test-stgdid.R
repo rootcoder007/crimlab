@@ -195,7 +195,7 @@ test_that("the bootstrap leaves out the units the estimate leaves out", {
   on <- !is.na(d$first) & d$year >= d$first
   d$rate <- 30 + i + 0.5 * (d$year - 2015) - 4 * on + sin(seq_len(nrow(d)))
   d2 <- d
-  k <- d2$first %in% 2015
+  k <- !is.na(d2$first) & d2$first == 2015
   d2$rate[k] <- d2$rate[k] + 50 * (d2$year[k] - 2015)^2
   for (m in c("csa", "wool")) {
     a <- stgdid(d$rate, d$town, d$year, d$first, mthd = m, reps = 99,

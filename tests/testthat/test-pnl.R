@@ -145,7 +145,7 @@ test_that("crcar() gives participation, frequency and concentration", {
       gini = 2 * 63 / 68 - 5 / 4),
     tolerance = 1e-14
   )
-  expect_equal(r[["top"]][["units"]], c(1, 1, 1))
+  expect_identical(r[["top"]][["units"]], c(1, 1, 1))
   expect_equal(r[["top"]][["share"]], rep(13 / 17, 3), tolerance = 1e-14)
   expect_output(print(r), "crcar: 4 persons, 3 offenders")
 })
@@ -271,7 +271,7 @@ test_that("gbtrj() fits the zero-inflated, logit and censored models", {
   cn <- gbtrj(d, "id", "c", "age", k = 2, deg = 1, model = "cnorm")
   expect_identical(cn[["coef"]][["term"]][[5L]], "logsigma")
   expect_true(is.na(cn[["coef"]][["group"]][[5L]]))
-  expect_true(cn[["stat"]][["entropy"]] <= 1)
+  expect_lte(cn[["stat"]][["entropy"]], 1)
   one <- gbtrj(d, "id", "n", "age", k = 1, deg = 0)
   expect_identical(one[["groups"]][["se"]], 0)
   expect_true(is.na(one[["groups"]][["occ"]]))
@@ -285,7 +285,7 @@ test_that("gbtrj() helpers cope with what cannot be solved", {
   expect_identical(.gbhalf(function(v) -Inf, 1, 1, 0), 1)
   expect_identical(.gbhalf(function(v) 0, 1, NULL, 0), 1)
   expect_identical(.gbsese(c(0.5, 0.5), NULL, 3, 2), c(NA_real_, NA_real_))
-  expect_equal(.gbl1p(c(-800, 0, 800)), c(0, log(2), 800))
+  expect_equal(.gbl1p(c(-800, 0, 800)), c(0, log(2), 800), tolerance = 1e-12)
 })
 
 test_that("gbtrj() refuses what it cannot fit", {

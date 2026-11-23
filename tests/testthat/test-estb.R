@@ -10,49 +10,49 @@ test_that("strsmp() shares n in proportion, and by Neyman's rule", {
   s <- strsmp(fr, 90, seed = 11)
   expect_named(s, c("alloc", "draw", "seed"))
   expect_identical(s$alloc$stratum, c("east", "north", "west"))
-  expect_equal(s$alloc$n, c(50, 30, 10))
-  expect_equal(s$alloc$w, c(10, 10, 10))
+  expect_identical(s$alloc$n, c(50, 30, 10))
+  expect_identical(s$alloc$w, c(10, 10, 10))
   # a_h = N_h S_h: 150, 120, 49 of 319
   ny <- strsmp(fr, 90, "neyman", sd = c(0.3, 0.4, 0.49), seed = 11)
   expect_equal(ny$alloc$x, 90 * c(150, 120, 49) / 319, tolerance = 1e-12)
-  expect_equal(ny$alloc$n, c(42, 34, 14))
+  expect_identical(ny$alloc$n, c(42, 34, 14))
   # named sd in another order, cost 4 in west: a_h = N_h S_h / sqrt(c_h)
   op <- strsmp(fr, 90, "optimal", sd = c(west = 0.49, east = 0.3,
                                          north = 0.4),
                cost = c(1, 1, 4), seed = 11)
   a <- c(150, 120, 49 / 2)
   expect_equal(op$alloc$x, 90 * a / sum(a), tolerance = 1e-12)
-  expect_equal(op$alloc$n, c(46, 37, 7))
+  expect_identical(op$alloc$n, c(46, 37, 7))
   # optimal without cost is Neyman's
   expect_identical(
     strsmp(fr, 90, "optimal", sd = c(0.3, 0.4, 0.49), seed = 11)$alloc,
     ny$alloc
   )
-  expect_equal(strsmp(fr, 30, "equal", seed = 1)$alloc$n, c(10, 10, 10))
+  expect_identical(strsmp(fr, 30, "equal", seed = 1)$alloc$n, c(10, 10, 10))
 })
 
 test_that("strsmp() keeps every stratum between its minimum and its size", {
   # equal shares of 899 pass north and west: they are taken whole
   e <- strsmp(fr, 899, "equal", seed = 1)
-  expect_equal(e$alloc$x, c(499, 300, 100))
-  expect_equal(e$alloc$n, c(499, 300, 100))
+  expect_identical(e$alloc$x, c(499, 300, 100))
+  expect_identical(e$alloc$n, c(499, 300, 100))
   # a stratum of sd 0 still gets nmin
   z <- strsmp(fr, 60, "neyman", sd = c(0, 0.4, 0.5), nmin = 5, seed = 1)
-  expect_equal(z$alloc$n[[1L]], 5)
-  expect_equal(sum(z$alloc$n), 60)
+  expect_identical(z$alloc$n[[1L]], 5)
+  expect_identical(sum(z$alloc$n), 60)
   # every sd 0: shared in proportion to N_h
   p0 <- strsmp(fr, 90, "neyman", sd = c(0, 0, 0), seed = 1)
-  expect_equal(p0$alloc$n, c(50, 30, 10))
+  expect_identical(p0$alloc$n, c(50, 30, 10))
   # a stratum smaller than nmin is taken whole
   t <- strsmp(c(rep("a", 50), "b"), 10, seed = 1)
-  expect_equal(t$alloc$n, c(9, 1))
-  expect_equal(strsmp(fr, 900, seed = 2)$alloc$f, c(1, 1, 1))
+  expect_identical(t$alloc$n, c(9, 1))
+  expect_equal(strsmp(fr, 900, seed = 2)$alloc$f, c(1, 1, 1), tolerance = 1e-12)
 })
 
 test_that("strsmp() rounds by the largest remainders", {
   # 10 over 3, 3, 3: 3.33 each, the extra unit to the first stratum
   s <- strsmp(rep(c("a", "b", "c"), each = 30), 10, seed = 1)
-  expect_equal(s$alloc$n, c(4, 3, 3))
+  expect_identical(s$alloc$n, c(4, 3, 3))
 })
 
 test_that("strsmp() draws the units with the smallest uniforms", {
@@ -64,7 +64,8 @@ test_that("strsmp() draws the units with the smallest uniforms", {
   })))
   expect_identical(s$draw$row, want)
   expect_identical(s$draw$stratum, fr[want])
-  expect_equal(s$draw$fpc, c(500, 300, 100)[match(fr[want], s$alloc$stratum)])
+  expect_identical(s$draw$fpc,
+                   c(500L, 300L, 100L)[match(fr[want], s$alloc$stratum)])
   expect_identical(strsmp(fr, 90, seed = 11), s)
   expect_false(identical(strsmp(fr, 90, seed = 12)$draw$row, s$draw$row))
   set.seed(1)
@@ -81,7 +82,7 @@ test_that("strsmp() gives the weights and fpc that svymx() takes", {
   # the stratified mean sum_h W_h ybar_h by hand
   yb <- tapply(y[d$row], d$stratum, mean)
   expect_equal(m$est$est, sum(c(500, 300, 100) / 900 * yb), tolerance = 1e-12)
-  expect_equal(m$des$df, 87)
+  expect_identical(m$des$df, 87)
 })
 
 test_that("strsmp() refuses what it cannot draw", {
@@ -96,8 +97,8 @@ test_that("strsmp() refuses what it cannot draw", {
   expect_error(strsmp(fr, 9, "neyman", sd = c(-1, 1, 1)),
                "`sd` must be at least 0")
   expect_error(strsmp(fr, 9, "neyman", sd = c(1, NA, 1)), "finite numbers")
-  expect_error(strsmp(fr, 9, "neyman", sd = c(east = 1, east = 1, west = 1)),
-               "names east twice")
+  tw <- stats::setNames(c(1, 1, 1), c("east", "east", "west"))
+  expect_error(strsmp(fr, 9, "neyman", sd = tw), "names east twice")
   expect_error(strsmp(fr, 9, "neyman", sd = c(east = 1, west = 1)),
                "has no value for north")
   expect_error(strsmp(fr, 9, "optimal", sd = c(1, 1, 1), cost = c(1, 0, 1)),
@@ -114,20 +115,20 @@ test_that("clssmp() draws clusters with equal chance, then m units", {
   u <- cunif(12 + length(blk), 3)
   sel <- sort(order(u[seq_len(12)])[seq_len(4)])
   expect_identical(s$clus$psu, sprintf("b%02d", sel))
-  expect_equal(s$clus$pi1, rep(4 / 12, 4))
-  expect_equal(s$clus$m, rep(5, 4))
-  expect_equal(s$clus$pi2, 5 / s$clus$M)
-  expect_equal(s$draw$w, 1 / (s$draw$pi1 * s$draw$pi2))
-  expect_equal(unique(s$draw$fpc), 12)
+  expect_equal(s$clus$pi1, rep(4 / 12, 4), tolerance = 1e-12)
+  expect_identical(s$clus$m, rep(5, 4))
+  expect_equal(s$clus$pi2, 5 / s$clus$M, tolerance = 1e-12)
+  expect_equal(s$draw$w, 1 / (s$draw$pi1 * s$draw$pi2), tolerance = 1e-12)
+  expect_identical(unique(s$draw$fpc), 12L)
   # within a drawn cluster, the units with the smallest uniforms
   i <- which(blk == s$clus$psu[[1L]])
   want <- sort(i[order(u[12 + i])][seq_len(5)])
   expect_identical(s$draw$row[s$draw$psu == s$clus$psu[[1L]]], want)
   expect_identical(clssmp(blk, 4, m = 5, seed = 3), s)
   # every unit, and a fraction rounded up
-  expect_equal(clssmp(blk, 3, seed = 1)$clus$pi2, c(1, 1, 1))
+  expect_equal(clssmp(blk, 3, seed = 1)$clus$pi2, c(1, 1, 1), tolerance = 1e-12)
   f <- clssmp(blk, 12, frac = 0.25, seed = 1)
-  expect_equal(f$clus$m, ceiling(0.25 * f$clus$M))
+  expect_identical(f$clus$m, ceiling(0.25 * f$clus$M))
 })
 
 test_that("clssmp() draws by systematic PPS", {
@@ -137,22 +138,24 @@ test_that("clssmp() draws by systematic PPS", {
   cs <- cumsum(c(10, 20, 30, 40, 10, 20, 30, 40, 10, 20, 30, 40))
   sel <- findInterval(r + c(0, 100, 200), cs) + 1L
   expect_identical(s$clus$psu, sprintf("b%02d", sel))
-  expect_equal(s$clus$pi1, 3 * s$clus$M / 300)
+  expect_equal(s$clus$pi1, 3 * s$clus$M / 300, tolerance = 1e-12)
   expect_true(all(is.na(s$draw$fpc)))
   # a measure of size of its own
   ms <- stats::setNames(rep(1, 12), sprintf("b%02d", 12:1))
   e <- clssmp(blk, 6, size = "pps", msize = ms, seed = 4)
-  expect_equal(e$clus$pi1, rep(0.5, 6))
+  expect_equal(e$clus$pi1, rep(0.5, 6), tolerance = 1e-12)
 })
 
 test_that("clssmp() gives Kish's design effect", {
   s <- clssmp(blk, 4, m = 5, rho = 0.05, seed = 3)
   # deff = 1 + (5 - 1) 0.05
   expect_equal(s$des$deff, 1.2)
-  expect_equal(s$des$neff, 20 / 1.2)
-  expect_equal(s$des$df, 3)
+  expect_equal(s$des$neff, 20 / 1.2, tolerance = 1e-12)
+  expect_identical(s$des$df, 3)
   n <- clssmp(blk, 4, m = 5, seed = 3)$des
-  expect_true(is.na(n$deff) && is.na(n$rho) && is.na(n$neff))
+  expect_true(is.na(n$deff))
+  expect_true(is.na(n$rho))
+  expect_true(is.na(n$neff))
 })
 
 test_that("clssmp() refuses what it cannot draw", {
@@ -221,14 +224,14 @@ test_that("kalfl() estimates the variances as StructTS() does", {
   t <- kalfl(yk, "trend", h = 2)
   expect_named(t$par, c("eps", "eta", "zeta"))
   expect_true(all(c("slope", "slse", "sslope", "ssse") %in% names(t$states)))
-  expect_equal(nrow(t$fc), 2L)
+  expect_identical(nrow(t$fc), 2L)
 })
 
 test_that("kalfl() predicts through missing values", {
   k <- kalfl(yk, var = c(9, 2), h = 3)
   i <- which(is.na(yk))
   expect_true(all(is.na(k$states$resid[i])))
-  expect_equal(k$states$filt[i], k$states$pred[i])
+  expect_identical(k$states$filt[i], k$states$pred[i])
   expect_true(all(k$states$fse[i] > k$states$fse[i - 1L]))
   # the forecast variance grows by eta a step
   expect_equal(diff(k$fc$se^2), c(2, 2), tolerance = 1e-12)
@@ -238,7 +241,8 @@ test_that("kalfl() predicts through missing values", {
   expect_equal(diff(tr$fc$fc), rep(tr$states$sslope[[14L]], 2),
                tolerance = 1e-8)
   # a constant series has a variance of 0; the start takes 1e6
-  expect_equal(kalfl(rep(5, 6), var = c(1, 1))$states$smo, rep(5, 6))
+  expect_equal(kalfl(rep(5, 6), var = c(1, 1))$states$smo, rep(5, 6),
+               tolerance = 1e-12)
 })
 
 test_that("kalfl() refuses what it cannot filter", {
@@ -294,13 +298,13 @@ test_that("splfit() P-spline is the penalised algebra written out", {
   expect_equal(p$edf, sum(diag(bb %*% solve(a, t(bb)))), tolerance = 1e-10)
   # the basis sums to 1 inside the range
   expect_equal(rowSums(bb), rep(1, 23), tolerance = 1e-12)
-  expect_equal(p$knots, 1 + (0:4) * 29 / 4)
+  expect_equal(p$knots, 1 + (0:4) * 29 / 4, tolerance = 1e-12)
 })
 
 test_that("splfit() chooses lambda by GCV on the grid", {
   p <- splfit(ys, xs, "ps", nseg = 6)
-  expect_equal(nrow(p$gcv), 49L)
-  expect_equal(p$gcv$lambda, 10^seq(-4, 8, by = 0.25))
+  expect_identical(nrow(p$gcv), 49L)
+  expect_equal(p$gcv$lambda, 10^seq(-4, 8, by = 0.25), tolerance = 1e-12)
   i <- which.min(p$gcv$gcv)
   expect_identical(p$lambda, p$gcv$lambda[[i]])
   expect_equal(p$gcv$gcv[[i]], 23 * sum((ys - p$fit$fit)^2) / (23 - p$edf)^2,
@@ -342,7 +346,7 @@ test_that("jdgdsp() test is the generalised CMH of mantelhaen.test()", {
   r <- jdgdsp(judge, dj, strata = cell)
   m <- stats::mantelhaen.test(table(judge, dj, cell))
   expect_equal(r$test$q, unname(m$statistic), tolerance = 1e-10)
-  expect_equal(r$test$df, unname(m$parameter))
+  expect_identical(r$test$df, as.integer(m$parameter))
   expect_equal(r$test$p, m$p.value, tolerance = 1e-10)
   expect_true(is.na(r$test$pperm))
   expect_null(r$seed)
@@ -350,7 +354,7 @@ test_that("jdgdsp() test is the generalised CMH of mantelhaen.test()", {
   r0 <- jdgdsp(judge, dj)
   h <- jmono(judge, dj)$homog
   expect_equal(r0$test$q, h[["chisq"]] * (nj - 1) / nj, tolerance = 1e-10)
-  expect_equal(r0$test$df, h[["df"]])
+  expect_identical(r0$test$df, as.integer(h[["df"]]))
 })
 
 test_that("jdgdsp() gives the rates, effects and shrinkage by formula", {
@@ -360,7 +364,7 @@ test_that("jdgdsp() gives the rates, effects and shrinkage by formula", {
   nn <- table(judge, cell)
   e <- unname(drop(nn %*% ps))
   v <- unname(drop(nn %*% (ps * (1 - ps)))) / j$n^2
-  expect_equal(j$n, as.numeric(table(judge)))
+  expect_identical(j$n, as.numeric(table(judge)))
   expect_equal(j$exp, e / j$n, tolerance = 1e-12)
   expect_equal(j$eff, (j$d - e) / j$n, tolerance = 1e-12)
   expect_equal(j$se, sqrt(v), tolerance = 1e-12)
@@ -381,36 +385,39 @@ test_that("jdgdsp() shrinks all the way when the judges do not differ", {
   d0 <- rep(c(0, 1), 300)
   jj <- rep(paste0("J", 1:3), each = 2, length.out = 600)
   r <- jdgdsp(jj, d0)
-  expect_equal(r$test$q, 0)
-  expect_equal(r$spread$tau2, 0)
-  expect_equal(r$judges$b, rep(1, 3))
-  expect_equal(r$spread$rangeshr, 0)
+  expect_equal(r$test$q, 0, tolerance = 1e-12)
+  expect_equal(r$spread$tau2, 0, tolerance = 1e-12)
+  expect_equal(r$judges$b, rep(1, 3), tolerance = 1e-12)
+  expect_equal(r$spread$rangeshr, 0, tolerance = 1e-12)
 })
 
 test_that("jdgdsp() permutes within strata from the seed", {
   a <- jdgdsp(judge, dj, strata = cell, nperm = 99, seed = 3)
   expect_identical(jdgdsp(judge, dj, strata = cell, nperm = 99, seed = 3), a)
   expect_identical(a$seed, 3)
-  expect_true(a$test$pperm >= 0.01 && a$test$pperm <= 1)
-  expect_equal(a$test$pperm * 100, round(a$test$pperm * 100))
+  expect_gte(a$test$pperm, 0.01)
+  expect_lte(a$test$pperm, 1)
+  expect_equal(a$test$pperm * 100, round(a$test$pperm * 100), tolerance = 1e-12)
   # every decision alike in each stratum: no information, no test
   dd <- as.integer(cell == "a")
   n0 <- jdgdsp(judge, dd, strata = cell, nperm = 9, seed = 1)
   expect_identical(n0$test$df, 0)
-  expect_true(is.na(n0$test$q) && is.na(n0$test$p) && is.na(n0$test$pperm))
+  expect_true(is.na(n0$test$q))
+  expect_true(is.na(n0$test$p))
+  expect_true(is.na(n0$test$pperm))
 })
 
 test_that("jdgdsp() tests the gap between groups across judges", {
   g <- rep(c("x", "y"), 300)
   r <- jdgdsp(judge, dj, grp = g)
   gp <- r$gap
-  expect_equal(gp$gap, gp$r2 - gp$r1)
+  expect_equal(gp$gap, gp$r2 - gp$r1, tolerance = 1e-12)
   vv <- gp$r1 * (1 - gp$r1) / gp$n1 + gp$r2 * (1 - gp$r2) / gp$n2
   w <- 1 / vv
   gb <- sum(w * gp$gap) / sum(w)
   q <- sum(w * (gp$gap - gb)^2)
   expect_equal(r$gaptest$q, q, tolerance = 1e-12)
-  expect_equal(r$gaptest$df, 4)
+  expect_identical(r$gaptest$df, 4)
   expect_equal(r$gaptest$pooled, gb, tolerance = 1e-12)
   expect_equal(r$gaptest$tau2,
                max(0, (q - 4) / (sum(w) - sum(w^2) / sum(w))),

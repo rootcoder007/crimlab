@@ -61,7 +61,8 @@ test_that("nigtst() labels the deviations by Nigrini's table", {
   r <- nigtst(rep(4999, 50))
   expect_identical(r[["conf"]][["conf"]], rep("nonconformity", 3))
   expect_identical(r[["dup"]][["count"]], 50L)
-  expect_equal(r[["sum"]][["share"]][r[["sum"]][["digit"]] == 49], 1)
+  expect_equal(r[["sum"]][["share"]][r[["sum"]][["digit"]] == 49], 1,
+               tolerance = 1e-12)
 })
 
 test_that("nigtst() orders, cuts and sets aside as documented", {
@@ -182,7 +183,7 @@ test_that("rndnum() tests the density of the logs at the limit", {
   expect_identical(c(li[["below"]], li[["above"]]), c(nb, na))
   expect_equal(li[["p"]], pbinom(nb - 1, nb + na, 0.5, lower.tail = FALSE),
                tolerance = 1e-12)
-  expect_true(li[["theta"]] < 0)
+  expect_lt(li[["theta"]], 0)
 })
 
 test_that("rndnum() gives a row per subset, by the bytes of the labels", {
@@ -256,6 +257,6 @@ test_that("ssdup() refuses what it cannot group", {
   expect_error(ssdup(p, "a", "a"), "in both `same` and `diff`")
   expect_error(ssdup(p, "zz"), "ssdup: no such column(s): zz.",
                fixed = TRUE)
-  q <- data.frame(a = 1:2, a = 1:2, check.names = FALSE)
+  q <- cbind(data.frame(a = 1:2), data.frame(a = 1:2))
   expect_error(ssdup(q, "a"), "two columns named a")
 })

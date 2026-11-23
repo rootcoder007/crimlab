@@ -65,14 +65,14 @@ test_that("acatlg() equals multinom() of nnet reparameterised", {
   expect_equal(r$coef$est, ref, tolerance = 1e-6)
   expect_equal(r$fit[["loglik"]], -398.571701083086, tolerance = 1e-9)
   expect_lt(abs(r$coef$z[1] - r$coef$est[1] / r$coef$se[1]), 1e-12)
-  expect_equal(r$coef$p, 2 * stats::pnorm(-abs(r$coef$z)))
+  expect_equal(r$coef$p, 2 * stats::pnorm(-abs(r$coef$z)), tolerance = 1e-12)
   z <- stats::qnorm(0.95)
   r9 <- acatlg(d, "y", c("a", "b"), level = 0.9)
-  expect_equal(r9$coef$hi, r9$coef$est + z * r9$coef$se)
+  expect_equal(r9$coef$hi, r9$coef$est + z * r9$coef$se, tolerance = 1e-12)
   # a text outcome with its levels given
   d$t <- c("lo", "mid", "hi")[d$y]
   rt <- acatlg(d, "t", c("a", "b"), lev = c("lo", "mid", "hi"))
-  expect_equal(rt$coef$est, r$coef$est)
+  expect_equal(rt$coef$est, r$coef$est, tolerance = 1e-12)
   expect_identical(rt$lev, c("lo", "mid", "hi"))
   expect_identical(acatlg(d, "y", "a", maxit = 1)$fit[["conv"]], 0)
 })
@@ -109,7 +109,7 @@ test_that("goprob() gives the observed shares of a saturated model", {
   z <- stats::qnorm(0.975)
   expect_equal(g$diff$d, 100 * (p1 - p0), tolerance = 1e-8)
   expect_equal(g$diff$se, 100 * sqrt(v0 + v1), tolerance = 1e-8)
-  expect_equal(g$diff$lo, g$diff$d - z * g$diff$se)
+  expect_equal(g$diff$lo, g$diff$d - z * g$diff$se, tolerance = 1e-12)
   expect_equal(g$ratio$r, p1 / p0, tolerance = 1e-10)
   sl <- sqrt(v1 / p1^2 + v0 / p0^2)
   expect_equal(g$ratio$se, p1 / p0 * sl, tolerance = 1e-8)
@@ -117,7 +117,7 @@ test_that("goprob() gives the observed shares of a saturated model", {
   expect_identical(g$ratio$ref, rep(1L, 3))
   # against the second profile
   g2 <- goprob(r, data.frame(x = 0:1), ref = 2)
-  expect_equal(g2$diff$d, -g$diff$d)
+  expect_equal(g2$diff$d, -g$diff$d, tolerance = 1e-12)
   # one profile: nothing to compare
   g1 <- goprob(r, data.frame(x = 1))
   expect_identical(nrow(g1$diff), 0L)
@@ -164,7 +164,7 @@ test_that("goprob() after lgtreg() equals predict() of glm()", {
   expect_equal(g$prob$se[c(2, 4)], unname(pr$se.fit), tolerance = 1e-6)
   expect_identical(g$prob$lev, c("0", "1", "0", "1"))
   expect_equal(goprob(f, data.frame(u = 0, v = 0), x = x[, 1:2])$prob$p,
-               g$prob$p[1:2])
+               g$prob$p[1:2], tolerance = 1e-12)
 })
 
 test_that("goprob() simulates from the covariance, the same for a seed", {
@@ -235,27 +235,27 @@ test_that("lmspd() equals lm.morantest() and lm.RStests() of spdep", {
   expect_equal(unname(r$moran[c("i", "e", "v", "z")]),
                c(0.758329922856426, -0.0153917219208201,
                  0.00682654907440433, 9.36449016909811), tolerance = 1e-10)
-  expect_equal(r$moran[["p"]], stats::pnorm(-r$moran[["z"]]))
+  expect_equal(r$moran[["p"]], stats::pnorm(-r$moran[["z"]]), tolerance = 1e-12)
   expect_equal(r$lm$stat, c(77.7551691582332, 48.8780752476996,
                             32.3652652923092, 3.48817138177556,
                             81.2433405400088), tolerance = 1e-10)
   expect_identical(r$lm$test, c("lmerr", "lmlag", "rlmerr", "rlmlag",
                                 "sarma"))
   expect_equal(r$lm$p, stats::pchisq(r$lm$stat, c(1, 1, 1, 1, 2),
-                                     lower.tail = FALSE))
+                                     lower.tail = FALSE), tolerance = 1e-12)
   # sarma is the robust lag test plus the error test
-  expect_equal(r$lm$stat[5], r$lm$stat[4] + r$lm$stat[1])
+  expect_equal(r$lm$stat[5], r$lm$stat[4] + r$lm$stat[1], tolerance = 1e-12)
   expect_identical(r$fit[["k"]], 3)
   expect_identical(r$fit[["s0"]], 60)
   # the same weights as a matrix, as a listw and with x a data frame
   W <- matrix(0, n, n)
   W[cbind(w$i, w$j)] <- w$w
-  expect_equal(lmspd(y, x, W), r)
+  expect_equal(lmspd(y, x, W), r, tolerance = 1e-12)
   nb <- lapply(seq_len(n), function(i) w$j[w$i == i])
   lw <- structure(list(neighbours = nb,
                        weights = lapply(nb, function(v) rep(0.25, 4))),
                   class = "listw")
-  expect_equal(lmspd(y, as.data.frame(x), lw), r)
+  expect_equal(lmspd(y, as.data.frame(x), lw), r, tolerance = 1e-12)
 })
 
 test_that("lmspd() follows the published formulas on four areas", {
@@ -327,7 +327,7 @@ test_that("lmspd() refuses what it cannot test", {
   nb <- list(2L, c(1L, 3L), c(2L, 4L), 3L)
   wt <- lapply(nb, function(v) rep(1, length(v)))
   expect_equal(lmspd(y, x, list(neighbours = nb, weights = wt)),
-               lmspd(y, x, W))
+               lmspd(y, x, W), tolerance = 1e-12)
   expect_error(lmspd(y, x, list(neighbours = nb[1:3], weights = wt)),
                "one row of neighbours and weights per unit")
   expect_error(lmspd(y, x, list(neighbours = replace(nb, 1, 1.5),
@@ -368,7 +368,7 @@ test_that("bayord() under a flat prior gives the Dirichlet posterior", {
   expect_gt(b$fit[["acc"]], 0.6)
   expect_identical(b$fit[["div"]], 0)
   expect_identical(b$fam, "acat")
-  expect_equal(unname(diag(b$vcov)), b$coef$sd^2)
+  expect_equal(unname(diag(b$vcov)), b$coef$sd^2, tolerance = 1e-12)
 })
 
 test_that("bayord() with a flat prior and many rows agrees with the fits", {

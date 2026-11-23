@@ -197,7 +197,7 @@ test_that("dmlx() takes the nuisances without folds or covariates", {
   r <- dmlx(a$y, a$d, model = "aipw", pred = a$pr, arm = TRUE)
   expect_equal(r$coef, mean(p1 - p0), tolerance = 1e-12)
   expect_equal(r$se, sd(p1 - p0) / sqrt(n), tolerance = 1e-12)
-  expect_equal(r$arm$term, c("mu1", "mu0"))
+  expect_identical(r$arm$term, c("mu1", "mu0"))
   expect_equal(r$arm$est, c(mean(p1), mean(p0)), tolerance = 1e-12)
   expect_equal(r$arm$se, c(sd(p1), sd(p0)) / sqrt(n), tolerance = 1e-12)
   # x given or not: the same numbers, x is not read
