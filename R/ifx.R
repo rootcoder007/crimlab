@@ -11,7 +11,7 @@
 #' interactive fixed effects model of Bai (2009): unit and time effects
 #' plus `r` common factors `f_t` with unit loadings `lambda_i`, which let
 #' units follow different trends (a difference in differences assumes
-#' `r = 0`). On the never-treated units the estimator of Bai (2009)
+#' \eqn{r = 0}). On the never-treated units the estimator of Bai (2009)
 #' alternates the factors, `sqrt(T)` times the first `r` eigenvectors of
 #' `W W'` for the doubly demeaned residuals `W` net of covariates
 #' (normalised `F'F / T = I`), and `b`, by least squares of the doubly
@@ -40,7 +40,7 @@
 #' at event time e of (y - y0),}
 #' with \eqn{n_e} the treated units observed at event time \eqn{e}.
 #'
-#' `r = NULL` chooses the number of factors from 0 to `rmax` by the
+#' `NULL` for `r` chooses the number of factors from 0 to `rmax` by the
 #' cross-validation of Xu (2017, sec. 3.1, algorithm 1): each treated
 #' unit's pre-adoption periods are left out one at a time, the loadings
 #' fitted on the rest and the left-out outcome predicted; the `r` with the

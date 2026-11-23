@@ -3,7 +3,7 @@
 #' Counts how often a person's placement region changes within a period
 #' (a fiscal year), from records that each carry the region at the time of
 #' placement `ra` and the region of the most recent placement `rb`. For a
-#' person-year with records `r = 1, ..., R` in a given order the count is
+#' person-year with records \eqn{r = 1, \ldots, R} in a given order the count is
 #' \deqn{v = \sum_r 1(A_r \ne B_r) + \sum_{r > 1} 1(A_r \ne A_{r-1}),}{v =
 #' sum_r 1(A_r != B_r) + sum_{r > 1} 1(A_r != A_{r-1}),}
 #' a change within a record (`within`) plus a change between consecutive

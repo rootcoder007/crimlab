@@ -712,7 +712,7 @@ odls <- function(
        enc = f("content-encoding"), after = num("retry-after"))
 }
 
-#' Bytes from[k] to to[k] of url into dest[k], all k at once: one libcurl
+#' Bytes `from[k]` to `to[k]` of url into `dest[k]`, all k at once: one libcurl
 #' connection each, each sending its own Range header (download.file()
 #' sends the same headers with every address), read in turn 256 KB at a
 #' time, so the transfers run side by side. A reply longer than its range

@@ -982,7 +982,7 @@ nbreg <- function(
   .esbis(x, n, a, low)
 }
 
-#' The bisection of .esend() on [0, 1], until the halves meet.
+#' The bisection of .esend() on \[0, 1\], until the halves meet.
 #' @noRd
 .esbis <- function(x, n, a, low) {
   l <- 0
@@ -1250,7 +1250,7 @@ nbreg <- function(
   m
 }
 
-#' b[1] + x b[-1], column by column.
+#' `b[1] + x b[-1]`, column by column.
 #' @noRd
 .eslin <- function(x, b, off = 0) {
   eta <- off + b[[1L]]
