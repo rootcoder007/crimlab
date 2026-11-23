@@ -182,6 +182,26 @@
   gives panel attrition weights, diagnostics and worst-case bounds.
   `svyreg()` and `svystd()` take `lonely` for strata of one first-stage
   unit.
+* Three regression models for court and police decisions. `mnlogt()` fits
+  the multinomial (baseline-category) logit of an unordered outcome (the
+  result of a stop, the release decision, the type of sentence) by
+  Newton-Raphson, with relative-risk ratios, likelihood-ratio and Wald
+  tests of each covariate, a cluster-robust covariance, average marginal
+  effects and predicted probabilities with delta-method errors, and a named
+  warning when the outcome is separated. `mlvlgt()` fits the logistic
+  regression with a random intercept per group (decisions nested in
+  officers, judges or courts) by adaptive Gauss-Hermite quadrature,
+  agreeing with `lme4::glmer(nAGQ = )`: odds ratios, sigma with the latent
+  intraclass correlation and the median odds ratio, the boundary
+  likelihood-ratio test of no group differences, empirical-Bayes group
+  effects with a caterpillar plot, population-averaged probabilities, and a
+  report of what doubling the nodes changes. `qntreg()` fits linear
+  quantile regression at several quantiles exactly (a simplex method that
+  ends on the duality certificate; coefficients equal `quantreg::rq()` where
+  the minimum is unique), with pairs or cluster bootstrap, iid or sandwich
+  standard errors, Wald tests that slopes are equal across quantiles, the
+  R1 of Koenker and Machado, and a plot of a coefficient against the
+  quantile.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period
