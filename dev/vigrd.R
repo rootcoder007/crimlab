@@ -46,10 +46,10 @@ hide <- function(x, inside = FALSE) {
 abbr <- c("e.g", "i.e", "cf", "vs", "al", "etc", "approx", "ca", "no",
           "eq", "eqs", "fig", "sec", "ch", "ed", "eds", "p", "pp", "vol",
           "st", "dr", "mr", "mrs", "ms", "jr", "inc", "co", "ltd", "u.s")
-# s cut back to its last full sentence when it ends in ":" or ","; ti when
-# no full sentence is left.
+# s cut back to its last full sentence when it does not end in ".", "?" or
+# "!"; ti when no full sentence is left.
 cut <- function(s, ti) {
-  if (!grepl("[:,]$", s)) return(s)
+  if (grepl("[.?!]$", s)) return(s)
   at <- gregexpr(". ", s, fixed = TRUE)[[1L]]
   at <- at[at > 0L]
   end <- vapply(at, function(i) {
