@@ -306,8 +306,9 @@ clssmp <- function(
 #' A missing observation is allowed: the filter predicts through it.
 #'
 #' The Kalman (1960) filter gives, for each \eqn{t}, the one-step
-#' forecast \eqn{a_t} of the state from the observations before it and
-#' its variance \eqn{P_t}, the innovation \eqn{v_t = y_t - a_{t,1}} with
+#' forecast \eqn{a_t} of the state (level \eqn{a_{t,1}}, slope
+#' \eqn{a_{t,2}}) from the observations before it and its variance
+#' \eqn{P_t}, the innovation \eqn{v_t = y_t - a_{t,1}} with
 #' variance \eqn{F_t = P_{t,11} + \sigma^2_\varepsilon}, and the filtered
 #' state (from the observations up to \eqn{t}). The smoothed state, from
 #' the whole series, is that of the fixed-interval smoother of Rauch,
@@ -334,9 +335,16 @@ clssmp <- function(
 #' command line. A ratio at -6 is a level (or slope) that does not move;
 #' at 3, one that follows the data.
 #'
-#' The forecasts \eqn{h} steps ahead carry on the last predicted state;
-#' their variance grows with \eqn{h}, and the interval is normal at
-#' `level`.
+#' The forecasts carry on the last predicted state \eqn{a_{n+1}},
+#' \eqn{P_{n+1}}: \eqn{h} steps ahead the forecast is
+#' \eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
+#' \eqn{P_{n+h,11} + \sigma^2_\varepsilon}, where
+#' \deqn{P_{n+j+1} = T P_{n+j} T' + \mathrm{diag}(\sigma^2_\eta,
+#'   \sigma^2_\zeta), \quad T = \begin{pmatrix} 1 & 1 \\ 0 & 1
+#'   \end{pmatrix}}{P[n+j+1] = T P[n+j] T' + diag(s2_eta, s2_zeta),
+#'   T = [1, 1; 0, 1]}
+#' (the slope and \eqn{\sigma^2_\zeta} 0 for the local level), and the
+#' interval is normal at `level`.
 #'
 #' When to use which: [arimfc()] fits an ARIMA(1,1,1) model and
 #' forecasts, with no smoothed level and no gaps; [trndrr()] tests a
