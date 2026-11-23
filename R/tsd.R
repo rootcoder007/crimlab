@@ -208,27 +208,27 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #' Fokker-Planck evolution of a count density
 #'
 #' The density of the Ornstein-Uhlenbeck process fitted as in [ousim()],
-#' evolved by the Fokker-Planck equation
-#' \deqn{\partial_t p = -\partial_x \{\theta (\mu - x) p\} + \tfrac12
-#'   \sigma^2 \partial_x^2 p,}{dp/dt = -d/dx (theta (mu - x) p) + sigma^2 / 2
-#'   d2p/dx2,}
-#' here with the drift taken outside the derivative as in the explicit
-#' scheme used: with grid step \eqn{\delta}{dx} and time step
-#' \eqn{\tau = 0.05}{tau = 0.05},
-#' \deqn{p_i' = p_i + \tau \Big\{-\theta (\mu - x_i) \frac{p_{i+1} -
-#'   p_{i-1}}{2 \delta} + \frac{\sigma^2}{2} \frac{p_{i+1} - 2 p_i +
-#'   p_{i-1}}{\delta^2}\Big\},}{p_i' = p_i + tau (-theta (mu - x_i) (p_(i+1)
-#'   - p_(i-1)) / (2 dx) + sigma^2 / 2 (p_(i+1) - 2 p_i + p_(i-1)) / dx^2),}
-#' on `ngrid` points from 0 to 1.5 times the largest count plus 1,
-#' `nstep` steps, edges copied from their neighbours, the density kept
-#' non-negative and of total 1. It starts as a normal curve at the last
-#' count with standard deviation \eqn{\sigma + 1}{sigma + 1}. `statvar` is
-#' the stationary variance \eqn{\sigma^2 / (2 \theta)}{sigma^2 / (2
-#' theta)}. The explicit scheme is stable only when \eqn{\tau \sigma^2 /
-#' (2 \delta^2) \le 1/2}{tau sigma^2 / (2 dx^2) <= 1/2}; past that the
-#' density alternates between grid points and `peak` is not reliable, so
-#' check that quantity (or use fewer grid points) before reading the
-#' shape.
+#' evolved by the Fokker-Planck equation \eqn{\partial_t p = -\partial_x
+#' (\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}. The
+#' scheme is explicit and conservative on `ngrid` points \eqn{x_i} from 0
+#' to 1.5 times the largest count plus 1 (step \eqn{\Delta}{d}): the flux
+#' between neighbours is
+#' \deqn{F_{i+1/2} = v_{i+1/2} \frac{p_i + p_{i+1}}{2} - \frac{\sigma^2}{2}
+#'   \frac{p_{i+1} - p_i}{\Delta}, \qquad v_{i+1/2} = \theta \left(\mu -
+#'   \frac{x_i + x_{i+1}}{2}\right),}{F = v (p_i + p_(i+1)) / 2 - (sigma^2
+#'   / 2) (p_(i+1) - p_i) / d, v = theta (mu - (x_i + x_(i+1)) / 2),}
+#' none flows through the edges, and \eqn{p_i} changes by
+#' \eqn{-h (F_{i+1/2} - F_{i-1/2}) / \Delta}{-h (F_(i+1/2) - F_(i-1/2)) /
+#' d}. Each of the `nstep` steps of 0.05 is taken in the fewest equal
+#' sub-steps \eqn{h} that keep \eqn{\sigma^2 h / (2 \Delta^2)}{sigma^2 h /
+#' (2 d^2)} and \eqn{\max |v| h / \Delta}{max |v| h / d} at or below 0.4,
+#' within the stability limit of the explicit scheme (Press et al. 2007,
+#' section 20.2). The density is kept non-negative and of total 1. It
+#' starts as a normal curve at the last count with standard deviation
+#' \eqn{\sigma + 1} and tends to the stationary normal density of mean
+#' \eqn{\mu} and variance \eqn{\sigma^2 / (2 \theta)} (`statvar`).
+#' A grid so fine that the steps would exceed \eqn{10^{10}}{1e10} point
+#' updates is refused.
 #'
 #' Errors: `y` with fewer than three values or not finite; `ngrid` not a
 #' whole number from 3 to \eqn{2^{26}}{2^26}; `nstep` not a whole number
@@ -242,6 +242,10 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #'   `statvar`.
 #' @references Risken, H. (1989). *The Fokker-Planck Equation*, 2nd ed.
 #'   Springer. \doi{10.1007/978-3-642-61544-3}
+#'
+#'   Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
+#'   (2007). *Numerical Recipes: The Art of Scientific Computing*, 3rd ed.
+#'   Cambridge University Press.
 #' @examples
 #' set.seed(1)
 #' f <- fpdens(rpois(200, 20))

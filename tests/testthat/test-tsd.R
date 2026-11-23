@@ -91,8 +91,12 @@ test_that("fpdens() equals the reference density", {
         77.666666666666671, 85.433333333333337, 93.200000000000003,
         100.96666666666667, 108.73333333333333, 116.5)
   expect_equal(unname(c(r$grid)), c(ref), tolerance = 1e-10)
-  ref <- c(0, 0, 0, 0, 0, 0, 0.0050731645512773422, 0.034271422215353689,
-        0.05701804208933807, 0.031119481711771927, 0.0012732542391259186,
+  # the conservative scheme with no flux through the edges (rmorie 1.5.0
+  # took the drift outside the derivative and copied the edges, which
+  # gave 0, 0, 0, 0, 0, 0, 0.00507..., 0.0343..., 0.0570..., 0.0311...,
+  # 0.00127..., 0, ...): the same steps written out in base R
+  ref <- c(0, 0, 0, 0, 0, 0, 0.0072627837611983388, 0.033796566704361292,
+        0.052493962125909253, 0.031145740476928217, 0.0040563117384698416,
         0, 0, 0, 0, 0)
   expect_equal(unname(c(r$density)), c(ref), tolerance = 1e-10)
   ref <- 62.133333333333333
@@ -175,6 +179,26 @@ test_that("catcor() counts by unit and correlates the categories", {
   expect_equal(unname(diag(f$r)), c(1, 1), tolerance = testthat_tolerance())
   expect_error(catcor(list(a = "x")), "two categories")
   expect_error(catcor(1:3), "named list")
+})
+
+test_that("fpdens() is stable and tends to the stationary density", {
+  set.seed(1)
+  y <- rpois(200, 20)
+  # the help example: the single step of 0.05 had a diffusion number of
+  # 0.93 and left every other grid point at 0
+  f <- fpdens(y)
+  dx <- diff(f$grid[1:2])
+  expect_equal(sum(f$density) * dx, 1, tolerance = 1e-12)
+  expect_true(all(f$density >= 0))
+  # one peak, no saw-tooth
+  expect_identical(sum(diff(sign(diff(f$density))) != 0), 1L)
+  # long after the start: the normal density of mean mu and variance
+  # statvar, to the grid's accuracy (0.3 percent of the peak here)
+  g <- fpdens(y, nstep = 4000)
+  st <- dnorm(g$grid, g$mu, sqrt(g$statvar))
+  st <- st / (sum(st) * dx)
+  expect_lt(max(abs(g$density - st)), 1e-3)
+  expect_error(fpdens(y, ngrid = 1e6, nstep = 1e4), "too fine")
 })
 
 test_that("ousim() and fpdens() share the Ornstein-Uhlenbeck fit", {

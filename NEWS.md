@@ -1,5 +1,15 @@
 # crimlab 0.1.0
 
+* Fixed: `fpdens()` took one explicit step of 0.05 whatever the grid, past
+  the stability limit of the scheme at the default settings (a diffusion
+  number of 0.93 in the help example), so every other grid point came
+  out 0; and it copied the edge values each step, which fed mass in at
+  the edges, so the density did not tend to the stationary one. This was
+  so since 0.0.1. Each step is now taken in as many sub-steps as keep the
+  scheme stable, in a form that keeps the mass with no flux through the
+  edges; the density is smooth and tends to the normal density of mean
+  `mu` and variance `statvar`. Coarse grids where the old step was stable
+  give slightly different densities too.
 * Fixed: with weights the limits of detection and quantitation of
   `txcal()` were not concentrations: they took the weighted residual
   standard error, which is in units of the response only without
