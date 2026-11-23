@@ -4,78 +4,161 @@
 #' clustered sample: the coefficients solve the weighted estimating
 #' equations and their standard errors respect the design, by
 #' linearisation over strata and first-stage units or from replicate
-#' weights; with Wald tests of each term.
+#' weights; with Wald tests of each term. It gives no model-based
+#' (likelihood) standard errors, dispersion estimate, likelihood-ratio
+#' test or prediction, and takes the first stage of the design only.
 #'
-#' With \eqn{x_i} the row of respondent \eqn{i} in the design matrix (an
-#' intercept, the numeric columns of `x`, and an indicator for each level
-#' but the first of a factor, text or logical column), \eqn{w_i} the
-#' weight and \eqn{\mu_i = g^{-1}(x_i'\beta + o_i)}{mu_i = ginv(x_i' beta +
-#' o_i)} (\eqn{g} the identity, the logit or the logarithm; \eqn{o_i =
-#' \log}{o_i = log} `expo`, 0 without), \eqn{\hat\beta}{beta} solves
-#' \deqn{\sum_i w_i x_i (y_i - \mu_i(\beta)) = 0}{sum_i w_i x_i (y_i -
-#'   mu_i(beta)) = 0}
-#' (the census equations of Binder 1983), by Newton's method with the
-#' step halved while the weighted log-likelihood falls. Its variance is
-#' the sandwich
-#' \deqn{\widehat V(\hat\beta) = A^{-1} B A^{-1}, \qquad A = \sum_i w_i
-#'   v_i x_i x_i',}{V = A^-1 B A^-1, A = sum_i w_i v_i x_i x_i',}
-#' with \eqn{v_i = 1}, \eqn{\mu_i (1 - \mu_i)}{mu_i (1 - mu_i)} or
-#' \eqn{\mu_i}{mu_i}, and \eqn{B} the design variance of the total of the
-#' scores \eqn{u_i = w_i x_i (y_i - \mu_i)}{u_i = w_i x_i (y_i - mu_i)}:
+#' @section Setting and notation:
+#' A sample \eqn{s} of \eqn{n} respondents \eqn{i} from a finite
+#' population \eqn{U}, with weights \eqn{w_i} (`w`; 1 without), in
+#' first-stage units \eqn{j = 1, \dots, n_h}{j = 1, ..., n_h} (`psu`;
+#' each respondent its own without) of strata \eqn{h} (`strata`; one
+#' without). \eqn{y_i} is the outcome and \eqn{x_i} the row of
+#' respondent \eqn{i} in the design matrix, of \eqn{p} columns: an
+#' intercept, each numeric column of `x`, and for a factor, text or
+#' logical column an indicator of each level but the first (the
+#' reference; text levels in sorted order). The mean function is
+#' \deqn{\mu_i(\beta) = g^{-1}(x_i^\top \beta + o_i),}{mu_i(beta) =
+#'   ginv(x_i' beta + o_i),}
+#' with \eqn{g} the identity (`"gaussian"`), the logit \eqn{\log(\mu /
+#' (1 - \mu))}{log(mu / (1 - mu))} (`"binomial"`) or the logarithm
+#' (`"poisson"`), and the offset \eqn{o_i = \log e_i}{o_i = log(e_i)} for
+#' an exposure \eqn{e_i} (`expo`; 0 without). The estimand is the census
+#' parameter \eqn{B}, the solution of
+#' \deqn{\sum_{i \in U} x_i (y_i - \mu_i(B)) = 0,}{sum_(i in U) x_i (y_i -
+#'   mu_i(B)) = 0,}
+#' the coefficients the same fit would give on the whole population
+#' (Binder 1983): it is defined whether or not the model holds. `or` and
+#' `irr` are \eqn{\exp(\hat\beta_k)}{exp(beta_k)}, the odds ratio and the
+#' rate ratio for one unit of the column.
+#'
+#' @section Estimator:
+#' \eqn{\hat\beta}{beta} solves the weighted estimating equations
+#' \deqn{\sum_{i \in s} w_i x_i (y_i - \mu_i(\beta)) = 0,}{sum_(i in s)
+#'   w_i x_i (y_i - mu_i(beta)) = 0,}
+#' the score equations of the weighted log-likelihood kernels
+#' \deqn{\ell(\beta) = -\tfrac12 \sum_i w_i (y_i - \eta_i)^2, \quad
+#'   \sum_i w_i \big(y_i \eta_i - \log(1 + e^{\eta_i})\big), \quad \sum_i w_i
+#'   (y_i \eta_i - e^{\eta_i})}{l(beta) = -1/2 sum_i w_i (y_i - eta_i)^2,
+#'   sum_i w_i (y_i eta_i - log(1 + exp(eta_i))), sum_i w_i (y_i eta_i -
+#'   exp(eta_i))}
+#' for the three families, \eqn{\eta_i = x_i^\top \beta + o_i}{eta_i =
+#' x_i' beta + o_i}. For `"gaussian"` this is weighted least squares,
+#' \eqn{\hat\beta = (\sum_i w_i x_i x_i^\top)^{-1} \sum_i w_i x_i y_i}{
+#' beta = (sum w x x')^-1 sum w x y}.
+#'
+#' @section Variance by linearisation:
+#' The variance is the sandwich
+#' \deqn{\widehat V(\hat\beta) = A^{-1} B A^{-1}, \qquad A = \sum_{i \in
+#'   s} w_i v_i x_i x_i^\top,}{V = A^-1 B A^-1, A = sum_i w_i v_i x_i
+#'   x_i',}
+#' with \eqn{v_i = 1}, \eqn{\hat\mu_i (1 - \hat\mu_i)}{mu_i (1 - mu_i)}
+#' or \eqn{\hat\mu_i}{mu_i}, and \eqn{B} the design variance of the total
+#' of the scores \eqn{u_i = w_i x_i (y_i - \hat\mu_i)}{u_i = w_i x_i (y_i
+#' - mu_i)}:
 #' \deqn{B = \sum_h (1 - f_h) \frac{n_h}{n_h - 1} \sum_{j = 1}^{n_h}
-#'   (U_{hj} - \bar U_h)(U_{hj} - \bar U_h)',}{B = sum_h (1 - f_h) n_h /
-#'   (n_h - 1) sum_j (U_hj - Ubar_h)(U_hj - Ubar_h)',}
-#' \eqn{U_{hj}}{U_hj} the sum of the \eqn{u_i} of first-stage unit \eqn{j}
-#' of stratum \eqn{h}, as in [svymx()] (first-stage units drawn with
-#' replacement; \eqn{f_h = n_h / N_h} with `fpc`). These are the
-#' estimates of `survey::svyglm()` (Lumley 2004). Without `strata` and
-#' `psu` each respondent is a unit: the heteroskedasticity-robust
+#'   (U_{hj} - \bar U_h)(U_{hj} - \bar U_h)^\top, \qquad U_{hj} = \sum_{i
+#'   \in (h, j)} u_i,}{B = sum_h (1 - f_h) n_h / (n_h - 1) sum_j (U_hj -
+#'   Ubar_h)(U_hj - Ubar_h)', U_hj = sum_(i in (h, j)) u_i,}
+#' \eqn{\bar U_h}{Ubar_h} the mean of the \eqn{n_h} unit totals of
+#' stratum \eqn{h} and \eqn{f_h = n_h / N_h} with \eqn{N_h} from `fpc`
+#' (0 without: first-stage units drawn with replacement). This is the
+#' estimator of Binder (1983) with the first-stage variance of [svymx()],
+#' as in `survey::svyglm()` (Lumley 2004). No dispersion parameter
+#' enters: the standard errors do not assume the variance function.
+#' Without `strata` and `psu` it is the heteroskedasticity-robust
 #' variance with the factor \eqn{n / (n - 1)}.
 #'
 #' A stratum with one first-stage unit has no variance of its own:
 #' `lonely = "fail"` refuses it; `"certainty"` gives it none (the unit
-#' taken as sampled with certainty); `"adjust"` centres its total at the
-#' mean of all the units' totals,
-#' \eqn{(U_{h1} - \bar U)(U_{h1} - \bar U)'}{(U_h1 - Ubar)(U_h1 -
-#' Ubar)'}, a conservative choice. These are the 'survey' package's
-#' `survey.lonely.psu` options of the same names. They arise when the
-#' file is a subset of the sample (victims only, say); with the whole
-#' file at hand, run the subset as rows of weight 0 instead, which keeps
-#' every unit.
+#' taken as sampled with certainty); `"adjust"` gives it
+#' \deqn{(1 - f_h)(U_{h1} - \bar U)(U_{h1} - \bar U)^\top, \qquad \bar U
+#'   = \frac{1}{\sum_h n_h} \sum_h \sum_j U_{hj},}{(1 - f_h)(U_h1 -
+#'   Ubar)(U_h1 - Ubar)', Ubar = sum_h sum_j U_hj / sum_h n_h,}
+#' its total centred at the mean of all the units' totals, a conservative
+#' choice. These are the 'survey' package's `survey.lonely.psu` options
+#' of the same names. Such strata arise when the file is a subset of the
+#' sample (victims only, say); with the whole file at hand, give the
+#' other rows a weight of 0 instead, which keeps every unit.
 #'
+#' @section Variance from replicate weights:
 #' With `rep`, the replicate weights of [svyrep()], or `type = "jkn"` and
 #' no `rep` (the stratified jackknife built from `strata` and `psu`), the
-#' model is fitted again with each replicate and
-#' \deqn{\widehat V(\hat\beta) = c \sum_r s_r (\hat\beta_r - \hat\beta)
-#'   (\hat\beta_r - \hat\beta)',}{V = c sum_r s_r (beta_r - beta)(beta_r -
-#'   beta)',}
-#' \eqn{c} and \eqn{s_r} as in [svyrep()], whose arguments `type`, `mean`
-#' (12 for mean bootstrap weights of 12 samples each), `fay`, `scale`,
-#' `rscales`, `ctr`, `id` and `key` pass through `...`. A replicate
-#' whose fit fails (no convergence, or a singular \eqn{A}) is left out and
-#' counted in `rdrop`.
+#' model is fitted again with each replicate, \eqn{\hat\beta_r}{beta_r},
+#' and
+#' \deqn{\widehat V(\hat\beta) = c \sum_r s_r (\hat\beta_r - \bar\beta)
+#'   (\hat\beta_r - \bar\beta)^\top,}{V = c sum_r s_r (beta_r -
+#'   betabar)(beta_r - betabar)',}
+#' \eqn{c}, \eqn{s_r} and the centre \eqn{\bar\beta}{betabar} as in
+#' [svyrep()], whose arguments `type`, `mean` (12 for mean bootstrap
+#' weights of 12 samples each), `fay`, `scale`, `rscales`, `ctr`, `id`
+#' and `key` pass through `...`. A replicate whose fit fails (no
+#' convergence, or a singular \eqn{A}) is left out of the sum and of
+#' \eqn{R}, and counted in `rdrop`.
 #'
-#' Each coefficient has \eqn{t = \hat\beta_k / \mathrm{se}_k}{t = beta_k /
-#' se_k} on \eqn{d} degrees of freedom: first-stage units less strata, or
-#' the replicates used less 1, or `df`. (The 'survey' package refers the
-#' same \eqn{t} to \eqn{d - p + 1} for \eqn{p} coefficients.) The test of
-#' a term with \eqn{q} coefficients \eqn{\hat\beta_T}{beta_T} is Wald's,
-#' \deqn{W = \hat\beta_T' \widehat V_T^{-1} \hat\beta_T, \qquad F =
-#'   \frac{d - q + 1}{d q} W \sim F_{q, d - q + 1},}{W = beta_T' V_T^-1
-#'   beta_T, F = (d - q + 1) / (d q) W ~ F(q, d - q + 1),}
-#' with the adjustment for the degrees of freedom of the design (Korn and
-#' Graubard 1990); `p` is `NA` when \eqn{d < q}.
+#' @section Intervals and tests:
+#' Each coefficient has \eqn{t_k = \hat\beta_k / \mathrm{se}_k}{t_k =
+#' beta_k / se_k}, \eqn{\mathrm{se}_k^2 = \widehat V_{kk}}{se_k^2 = V_kk},
+#' referred to Student's \eqn{t} on \eqn{d} degrees of freedom for the
+#' null hypothesis \eqn{B_k = 0}, two-sided; the interval is
+#' \eqn{\hat\beta_k \pm t_{1 - \alpha / 2, d}\, \mathrm{se}_k}{beta_k +/-
+#' t(1 - alpha/2, d) se_k}. \eqn{d} is the first-stage units less the
+#' strata, \eqn{\sum_h n_h - H}{sum_h n_h - H}; with replicates the
+#' replicates used less 1 (units less strata for the jackknife built
+#' here); or `df`. The reference distribution is an approximation (the
+#' unit totals taken as normal). The test of a term with \eqn{q}
+#' coefficients \eqn{\hat\beta_T}{beta_T} and null hypothesis \eqn{B_T =
+#' 0} is Wald's, with the adjustment for the degrees of freedom of the
+#' design (Korn and Graubard 1990):
+#' \deqn{W = \hat\beta_T^\top \widehat V_T^{-1} \hat\beta_T, \qquad F =
+#'   \frac{d - q + 1}{d\, q} W \sim F_{q,\, d - q + 1},}{W = beta_T'
+#'   V_T^-1 beta_T, F = (d - q + 1) / (d q) W ~ F(q, d - q + 1),}
+#' upper tail; `p` is `NA` when \eqn{d < q}. For \eqn{q = 1},
+#' \eqn{F = t_k^2} and the two tests agree.
 #'
+#' @section Algorithm:
+#' Newton's method on \eqn{\ell}{l} (Fisher scoring: the links are
+#' canonical): from \eqn{\beta^{(0)} = 0}{beta(0) = 0} (for `"poisson"`
+#' the intercept starts at \eqn{\log(\sum_i w_i y_i / \sum_i w_i
+#' e_i)}{log(sum w y / sum w e)}), the step is
+#' \deqn{\delta = A(\beta)^{-1} \sum_i w_i x_i (y_i -
+#'   \mu_i(\beta)),}{delta = A(beta)^-1 sum_i w_i x_i (y_i - mu_i(beta)),}
+#' halved until \eqn{\ell(\beta + \delta) \ge \ell(\beta) - 10^{-10}
+#' (|\ell(\beta)| + 1)}{l(beta + delta) >= l(beta) - 1e-10 (|l(beta)| +
+#' 1)} (or until \eqn{\max_k |\delta_k| < 10^{-14}}{max_k |delta_k| <
+#' 1e-14}). The fit has converged when
+#' \deqn{\max_k |\beta_k^{\mathrm{new}} - \beta_k^{\mathrm{old}}| \le
+#'   \mathtt{tol}\, (1 + \max_k |\beta_k^{\mathrm{new}}|).}{max_k
+#'   |beta_k(new) - beta_k(old)| <= tol (1 + max_k |beta_k(new)|).}
+#' \eqn{A} is inverted by its Cholesky factor and taken as singular when
+#' a pivot is at most \eqn{10^{-10}}{1e-10} of its diagonal entry. One
+#' iteration costs \eqn{O(n p^2 + p^3)}; a replicate fit starts from
+#' \eqn{\hat\beta}{beta}. A logistic fit whose fitted probabilities
+#' reach \eqn{10^{-6}}{1e-6} of 0 or 1 without converging (separation: a
+#' predictor splits the outcomes) is refused with its iteration count;
+#' any other fit that has not converged after `maxit` iterations is
+#' returned as it stands, with a warning and `conv = FALSE`.
+#'
+#' @section Assumptions:
+#' \eqn{\hat\beta}{beta} is consistent for \eqn{B} under the design as
+#' the number of first-stage units grows, whether or not the mean model
+#' is right; to read \eqn{B} as the parameter of a model for the
+#' population, that model's mean function must hold. The linearisation
+#' variance takes the first-stage units as drawn independently within
+#' strata (with replacement, or with `fpc` without replacement at the
+#' first stage only); later stages, post-stratification and calibration
+#' of the weights are not accounted for. With few first-stage units
+#' \eqn{d} is small and the intervals are wide for that reason.
+#'
+#' @section Edge cases:
 #' A weight of 0 leaves a respondent out of the fit and keeps its
-#' first-stage unit in the variance; so does `narm = TRUE` for a row
-#' with a missing `y`, `x` or `expo` (counted in `nna`), which is the
-#' estimate for the domain of complete rows. Without it missing values
-#' are refused. `w`, `strata`, `psu`, `fpc` and `rep` must be complete.
-#'
-#' A logistic fit whose fitted probabilities reach 0 or 1 without
-#' converging (separation: a predictor splits the outcomes) is refused
-#' with its iteration count; any other fit that has not converged after
-#' `maxit` iterations is returned with a warning and `conv = FALSE`.
+#' first-stage unit in the variance and in \eqn{d}; so does `narm = TRUE`
+#' for a row with a missing `y`, `x` or `expo` (counted in `nna`), which
+#' is the estimate for the domain of complete rows. Without it missing
+#' values are refused. `w`, `strata`, `psu`, `fpc` and `rep` must be
+#' complete. A column of `x` that is 0 in every fitted row is dropped; a
+#' level of a factor absent from the fitted rows has no coefficient. A
+#' first-stage unit label is read within its stratum.
 #'
 #' Errors: `y` not numeric, not 0 and 1 for `"binomial"`, or negative for
 #' `"poisson"`; `x` not a data frame or numeric matrix with one row per
@@ -83,9 +166,21 @@
 #' given with another family than `"poisson"`; columns of `x` that are
 #' linearly dependent; fewer complete rows than coefficients; a stratum
 #' with one first-stage unit under `lonely = "fail"`; `lonely` or `fpc`
-#' with replicates; `fpc` not constant within a stratum or below
-#' the units sampled; `rep` or its options as [svyrep()] refuses them;
+#' with replicates; `fpc` not constant within a stratum or below the
+#' units sampled; `rep` or its options as [svyrep()] refuses them;
 #' separation; `df` below 1; `level` outside 0 to 1.
+#'
+#' @section Relation to other software:
+#' The coefficients and the linearisation standard errors are those of
+#' `survey::svyglm()` on `svydesign(ids = ~psu, strata = ~strata,
+#' weights = ~w, fpc = ~fpc)` with `family = gaussian()`,
+#' `quasibinomial()` or `quasipoisson()` (and `offset(log(expo))`); with
+#' `rep`, those of `svyglm()` on the `svrepdesign()` that [svyrep()]
+#' names. 'survey' refers \eqn{t_k} to \eqn{d - p + 1} degrees of
+#' freedom where this function uses \eqn{d}, and its
+#' `regTermTest(method = "Wald")` reports \eqn{W / q} on \eqn{(q, d - p +
+#' 1)} where this function reports the adjusted \eqn{F}: `chi2` is the
+#' same \eqn{W}.
 #'
 #' @param y The outcome: numbers, one per respondent (0 or 1 for
 #'   `"binomial"`, from 0 for `"poisson"`).

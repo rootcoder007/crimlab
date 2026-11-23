@@ -260,3 +260,62 @@ test_that("mean bootstrap weights and a keyed table pass through", {
               id = id)
   expect_identical(cs(k), cs(b))
 })
+
+test_that("the documented equations, sandwich and tests, literally", {
+  r <- svyreg(d$yb, d[c("a", "age")], d$w, d$region, d$block, d$N,
+              fam = "binomial")
+  X <- cbind(1, d$a, d$age == "a2", d$age == "a3")
+  b <- r$coef$est
+  mu <- as.vector(plogis(X %*% b))
+  # the estimating equations hold at the estimate
+  expect_lt(max(abs(crossprod(X, d$w * (d$yb - mu)))), 1e-7)
+  # A^-1 B A^-1 with B from the unit totals of the scores
+  A <- crossprod(X, X * (d$w * mu * (1 - mu)))
+  B <- matrix(0, 4, 4)
+  for (h in unique(d$region)) {
+    i <- d$region == h
+    U <- rowsum(X[i, ] * (d$w * (d$yb - mu))[i], d$block[i])
+    nh <- nrow(U)
+    B <- B + (1 - nh / d$N[i][1]) * nh / (nh - 1) *
+      crossprod(sweep(U, 2, colMeans(U)))
+  }
+  V <- solve(A) %*% B %*% solve(A)
+  expect_equal(unname(r$vcov), V, tolerance = 1e-8)
+  expect_equal(r$coef$se, sqrt(diag(V)), tolerance = 1e-8)
+  # t on units less strata; Wald's W and the adjusted F of a term
+  expect_identical(r$df, 18 - 3)
+  expect_equal(r$coef$p, 2 * pt(-abs(b / sqrt(diag(V))), 15),
+               tolerance = 1e-7)
+  W <- drop(b[3:4] %*% solve(V[3:4, 3:4]) %*% b[3:4])
+  expect_equal(r$wald$chi2[2], W, tolerance = 1e-7)
+  expect_equal(r$wald$f[2], (15 - 2 + 1) / (15 * 2) * W, tolerance = 1e-7)
+  expect_identical(r$wald$df2[2], 14)
+  expect_equal(r$wald$f[1], r$coef$t[2]^2, tolerance = 1e-10)
+  # Poisson: the equations with the offset
+  p <- svyreg(d$yc, d["a"], d$w, fam = "poisson", expo = d$e)
+  mp <- d$e * exp(p$coef$est[1] + p$coef$est[2] * d$a)
+  expect_lt(max(abs(crossprod(cbind(1, d$a), d$w * (d$yc - mp)))), 1e-6)
+  # a stratum of one unit, "adjust": centred at the mean of all totals
+  st <- ifelse(d$block == 18, "lone", d$region)
+  m <- svyreg(d$y, w = d$w, strata = st, psu = d$block, lonely = "adjust")
+  u <- d$w * (d$y - m$coef$est)
+  U <- tapply(u, d$block, sum)
+  sh <- tapply(st, d$block, `[`, 1)
+  v <- (U[["18"]] - mean(U))^2
+  for (h in c("n", "s", "e")) {
+    k <- U[sh == h]
+    v <- v + length(k) / (length(k) - 1) * sum((k - mean(k))^2)
+  }
+  expect_equal(m$coef$se, sqrt(v) / sum(d$w), tolerance = 1e-12)
+  ce <- svyreg(d$y, w = d$w, strata = st, psu = d$block,
+               lonely = "certainty")
+  expect_equal(ce$coef$se, sqrt(v - (U[["18"]] - mean(U))^2) / sum(d$w),
+               tolerance = 1e-12)
+  # replicates: c sum_r (b_r - b)(b_r - b)' with the model refitted
+  g <- svyreg(d$yg, d["a"], d$w, rep = RW, mean = 2)
+  Xg <- cbind(1, d$a)
+  br <- apply(RW, 2, function(v) coef(lm.wfit(Xg, d$yg, v)))
+  e <- br - g$coef$est
+  expect_equal(unname(g$vcov), unname(2 / 30 * tcrossprod(e)),
+               tolerance = 1e-10)
+})

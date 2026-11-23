@@ -167,3 +167,55 @@ test_that("bad input is refused in words", {
   expect_error(run(y = "y", mono = NA), "`mono` must be TRUE or FALSE")
   expect_error(run(y = "y", level = 1), "`level`")
 })
+
+test_that("the documented weights and diagnostics, literally", {
+  r <- run(x = c("age", "sex"), y = "y", base = "bw", trim = NULL)
+  ctl <- glm.control(epsilon = 1e-13, maxit = 100)
+  R2 <- b$id %in% p$id[p$wave == 2 & !is.na(p$y)]
+  R3 <- R2 & b$id %in% p$id[p$wave == 3 & !is.na(p$y)]
+  m2 <- suppressWarnings(glm(R2 ~ age + sex, binomial, b, weights = bw,
+                             control = ctl))
+  e <- b[R2, ]
+  e$R3 <- R3[R2]
+  m3 <- suppressWarnings(glm(R3 ~ age + sex, binomial, e, weights = bw,
+                             control = ctl))
+  rb2 <- sum(b$bw * R2) / sum(b$bw)
+  rb3 <- sum(e$bw * e$R3) / sum(e$bw)
+  # A_i3 = (rbar_2 / p_i2)(rbar_3 / p_i3), w = b A
+  A3 <- (rb2 / fitted(m2)[R2] * rb3 / fitted(m3))[e$R3]
+  w3 <- r$w[r$w$time == 3, ]
+  expect_equal(w3$a, unname(A3), tolerance = 1e-9)
+  expect_equal(w3$w, unname(e$bw[e$R3] * A3), tolerance = 1e-9)
+  expect_equal(w3$p, unname(fitted(m3)[e$R3]), tolerance = 1e-9)
+  expect_equal(r$per$rate[2:3], c(rb2, rb3), tolerance = 1e-14)
+  # Kish's design effect of the weights
+  expect_equal(r$per$deff[3], nrow(w3) * sum(w3$w^2) / sum(w3$w)^2,
+               tolerance = 1e-14)
+  # the sandwich of the response model, each person a unit
+  X <- cbind(1, e$age, e$sex == "m")
+  pr <- fitted(m3)
+  A <- crossprod(X, X * (e$bw * pr * (1 - pr)))
+  u <- X * (e$bw * (e$R3 - pr))
+  B <- nrow(u) / (nrow(u) - 1) * crossprod(sweep(u, 2, colMeans(u)))
+  V <- solve(A) %*% B %*% solve(A)
+  expect_equal(r$coef$se[r$coef$time == 3], sqrt(diag(V)), tolerance = 1e-7)
+  # balance: means and standardised differences of age at wave 3
+  m0 <- sum(b$bw * b$age) / sum(b$bw)
+  sd0 <- sqrt(sum(b$bw * (b$age - m0)^2) / sum(b$bw))
+  m1 <- sum((b$bw * b$age)[R3]) / sum(b$bw[R3])
+  ma <- sum(w3$w * e$age[e$R3]) / sum(w3$w)
+  bl <- r$bal[r$bal$time == 3 & r$bal$term == "age", ]
+  expect_equal(c(bl$base, bl$raw, bl$adj, bl$smd0, bl$smd1),
+               c(m0, m1, ma, (m1 - m0) / sd0, (ma - m0) / sd0),
+               tolerance = 1e-9)
+  # response rates by covariate: sex, and age at its baseline median
+  rr <- r$rr[r$rr$time == 2, ]
+  lo <- b$age <= median(b$age)
+  expect_equal(rr$rate[rr$var == "age"],
+               c(sum((b$bw * R2)[!lo]) / sum(b$bw[!lo]),
+                 sum((b$bw * R2)[lo]) / sum(b$bw[lo])), tolerance = 1e-14)
+  expect_identical(rr$lev[rr$var == "age"], c("high", "low"))
+  # the weighted mean
+  y3 <- p$y[p$wave == 3][match(e$id[e$R3], p$id[p$wave == 3])]
+  expect_equal(r$per$est[3], sum(w3$w * y3) / sum(w3$w), tolerance = 1e-14)
+})
