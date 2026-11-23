@@ -26,7 +26,25 @@ all but the last \code{h} values of a count series, forecasts those \code{h},
 and scores the forecasts against them: the mean absolute percentage
 error (each error over the larger of the count and 1) and the root
 mean square error. The model must difference the series once at
-least (\code{order[2]} or \code{seasonal[2]} above 0), so it has no mean.
+least (\code{order[2]} or \code{seasonal[2]} above 0), so it has no mean:
+\deqn{\phi(B) \Phi(B^s) (1 - B)^d (1 - B^s)^D y_t = \theta(B)
+  \Theta(B^s) \varepsilon_t,}{phi(B) Phi(B^s) (1 - B)^d (1 - B^s)^D y_t =
+  theta(B) Theta(B^s) e_t,}
+with \eqn{\phi}{phi}, \eqn{\theta}{theta}, \eqn{\Phi}{Phi},
+\eqn{\Theta}{Theta} polynomials of degrees \eqn{p, q, P, Q}. With
+\eqn{a_i} the held-out counts and \eqn{f_i} their forecasts,
+\deqn{\mathrm{MAPE} = \frac{100}{h} \sum_i \frac{|a_i - f_i|}{\max(a_i,
+  1)}, \qquad \mathrm{RMSE} = \sqrt{\frac{1}{h} \sum_i (a_i -
+  f_i)^2};}{mape = 100 / h sum |a_i - f_i| / max(a_i, 1), rmse =
+  sqrt(mean((a_i - f_i)^2));}
+AIC and BIC are those of \code{\link[=arimfc]{arimfc()}} on the training values. One
+hold-out of \eqn{h} values is a rough guide to accuracy, not a
+guarantee.
+}
+\details{
+Errors: \code{y} with fewer than 36 values, or fewer than 24 before the last
+\code{h}; a seasonal period below 1; no differencing; orders that are not
+whole numbers from 0; a fit that fails.
 }
 \examples{
 set.seed(1)
@@ -41,6 +59,7 @@ Gardner, G., Harvey, A. C. and Phillips, G. D. A. (1980). Algorithm
 AS 154: an algorithm for exact maximum likelihood estimation of
 autoregressive-moving average models by means of Kalman filtering.
 \emph{Journal of the Royal Statistical Society C}, 29(3), 311-322.
+\doi{10.2307/2346910}
 }
 \seealso{
 Other counts over time:

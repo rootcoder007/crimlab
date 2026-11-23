@@ -40,7 +40,12 @@ and \code{p} (its Monte Carlo p-value).
 \code{nsim} patterns of as many uniform points in the rectangle, and a global
 Monte Carlo test on the maximum absolute deviation
 \verb{T = max_r |L(r) - r|}, whose p-value \verb{(1 + #\{T_sim >= T\}) / (nsim + 1)}
-has exact size (Ripley 1977; Diggle 2013). The pointwise envelopes are
+has exact size (Ripley 1977; Diggle 2013):
+\deqn{T = \max_r |\hat L(r) - r|, \qquad p = \frac{1 + \#\{T^*_s \ge
+  T\}}{B + 1},}{T = max_r |L(r) - r|, p = (1 + #{T*_s >= T}) / (B + 1),}
+with \eqn{T^*_s}{T*_s} the same maximum for simulated pattern \eqn{s}
+of \eqn{B} = \code{nsim}, \eqn{\hat L}{L} from the estimator \code{corr}, and
+the maximum over the radii given. The pointwise envelopes are
 not a test of the whole curve: each radius alone falls outside them with
 probability \code{2 / (nsim + 1)} under randomness.
 }

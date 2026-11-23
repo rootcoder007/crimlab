@@ -62,6 +62,23 @@ Give one row per unit, period and offence (rows that repeat a unit,
 period and offence add up); an offence with no row in a cell counts 0
 there. Beside the weighted rate the plain count rate shows whether the
 mix of offences moved, not only their number.
+
+For cell \eqn{c} (a unit and period) with counts \eqn{x_{co}} of
+offence \eqn{o}, weights \eqn{w_o} (times \eqn{s_o} with \code{sent}) and
+population \eqn{P_c},
+\deqn{\mathrm{sev}_c = \sum_o w_o x_{co}, \qquad \mathrm{srate}_c =
+  \mathrm{per} \cdot \mathrm{sev}_c / P_c, \qquad \mathrm{idx}_c = 100\,
+  \mathrm{srate}_c / \mathrm{srate}_b,}{sev_c = sum_o w_o x_co, srate_c =
+  per sev_c / P_c, idx_c = 100 srate_c / srate_b,}
+\eqn{b} the base row (\code{sev} in place of \code{srate} without \code{pop}; \code{idx}
+is \code{NA} when the base is 0). Statistics Canada's own index uses its
+published weights, updated every five years, and a fixed base year;
+an index from other weights is comparable only with itself.
+
+Errors: \code{x} below 0, or \code{off}, \code{unit}, \code{time}, \code{pop} not one value per
+row; \code{w} or \code{sent} below 0, unnamed and not one per offence, or missing
+an offence that occurs; \code{pop} not positive or not constant within a
+cell; \code{per} not above 0; \code{base} not a row of the result.
 }
 \examples{
 d <- data.frame(city = rep(c("A", "B"), each = 2),
@@ -76,4 +93,7 @@ Wallace, M., Turner, J., Matarazzo, A. and Babyak, C. (2009).
 Improvements to the Uniform Crime Reporting Survey}. Statistics
 Canada, catalogue 85-004-X.
 \url{https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001}
+}
+\seealso{
+\code{\link[=zcomp]{zcomp()}} for an index of standardised counts.
 }

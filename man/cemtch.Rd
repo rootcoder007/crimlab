@@ -43,18 +43,23 @@ A numeric covariate is cut into equal-width bins over its range,
 \code{nclass.Sturges()} of them unless \code{cut} gives the number of bins or the
 breaks (bins closed on the left, the last closed on both sides); a
 character, factor or logical covariate is matched exactly on its
-values. A kept stratum \code{s} with \code{m_T^s} treated and \code{m_C^s} control
-rows gives its treated rows weight 1 and its controls weight
-\code{(m_T^s / m_C^s) (m_C / m_T)}, \code{m_T} and \code{m_C} the matched totals:
+values. A kept stratum \eqn{s} with \eqn{m_T^s} treated and
+\eqn{m_C^s} control rows gives its treated rows weight 1 and its
+controls weight
+\deqn{w^s = \frac{m_T^s}{m_C^s} \cdot \frac{m_C}{m_T},}{w_s = (m_T^s /
+  m_C^s) (m_C / m_T),}
+\eqn{m_T} and \eqn{m_C} the matched totals:
 with these weights the controls stand for the treated rows'
 distribution, and a weighted regression of the outcome on the
 treatment (with \code{w} as weights, on the rows of \code{keep}) estimates the
 effect on the treated (Iacus, King and Porro 2012, sec. 3; Blackwell et
 al. 2009, p. 529-531).
 
-\code{l1} is the multivariate imbalance \code{L1} of Iacus, King and Porro
-(2011): half the sum over the cells of a coarsening of the absolute
-differences between the treated and the control shares of each cell, 0
+\code{l1} is the multivariate imbalance of Iacus, King and Porro (2011),
+\deqn{L_1 = \frac{1}{2} \sum_c |f_c - g_c|,}{L1 = (1/2) sum_c |f_c -
+  g_c|,}
+\eqn{f_c} and \eqn{g_c} the treated and the control shares of cell
+\eqn{c} of a coarsening (weighted after matching): 0
 for identical histograms and 1 for disjoint ones, before matching and
 after (with the weights). On the matching coarsening it is 0 after
 matching by construction, so it is measured on the coarsening of
@@ -73,6 +78,15 @@ Talayero et al. (2023) review seventeen studies of measured lead (blood,
 bone or dentine) and later delinquent or criminal behaviour, rating
 each for confounding, and find "limited data at the individual level"
 (abstract).
+
+Matching balances only the covariates matched on; it does nothing for
+an unmeasured cause of both treatment and outcome, and the effect is
+for the treated units kept, not for those dropped.
+
+Errors: \code{data} not a data frame, or with fewer than two rows; \code{d} not
+one column of 0 and 1; \code{x} not columns of \code{data}, or a numeric one not
+finite; \code{cut} or \code{lcut} not a list named by columns of \code{x}, holding a
+whole number of bins from 1 or increasing breaks covering the column.
 }
 \examples{
 set.seed(2)
@@ -86,16 +100,17 @@ stats::lm(y ~ lead, d, weights = m$w, subset = m$keep)
 }
 \references{
 Iacus, S. M., King, G. and Porro, G. (2012). Causal inference without
-balance checking: coarsened exact matching. \emph{Political Analysis}, 20,
-1-24. \doi{10.1093/pan/mpr013}
+balance checking: coarsened exact matching. \emph{Political Analysis},
+20(1), 1-24. \doi{10.1093/pan/mpr013}
 
 Iacus, S. M., King, G. and Porro, G. (2011). Multivariate matching
 methods that are monotonic imbalance bounding. \emph{Journal of the
-American Statistical Association}, 106, 345-361.
+American Statistical Association}, 106(493), 345-361.
 \doi{10.1198/jasa.2011.tm09599}
 
 Blackwell, M., Iacus, S., King, G. and Porro, G. (2009). cem: coarsened
-exact matching in Stata. \emph{The Stata Journal}, 9, 524-546.
+exact matching in Stata. \emph{The Stata Journal}, 9(4), 524-546.
+\doi{10.1177/1536867X0900900402}
 
 Sampson, R. J. and Winter, A. S. (2018). Poisoned development:
 assessing childhood lead exposure as a cause of crime in a birth

@@ -29,8 +29,15 @@ a single column. It is the measure \code{\link[=ctabx]{ctabx()}} reports beside 
 given here on its own for a table that is already counted.
 }
 \details{
-Cramer's V is \code{sqrt(chisq / (n (k - 1)))}, \code{k} the smaller dimension,
-from Pearson's uncorrected statistic. In a small table it is biased
+Cramer's V is \eqn{V = \sqrt{X^2 / (n (k - 1))}}{V = sqrt(X^2 / (n (k -
+1)))}, \eqn{X^2} Pearson's uncorrected statistic, \eqn{n} the total and
+\eqn{k} the smaller dimension. Bergsma's correction, with
+\eqn{\tilde\varphi^2 = \max(0, X^2/n - (r - 1)(c - 1)/(n - 1))}{phi2 =
+max(0, X^2/n - (r - 1)(c - 1)/(n - 1))}, \eqn{\tilde r = r - (r -
+1)^2/(n - 1)}{rt = r - (r - 1)^2/(n - 1)} and \eqn{\tilde c}{ct} the
+same for columns, is \eqn{\sqrt{\tilde\varphi^2 / (\min(\tilde r,
+\tilde c) - 1)}}{sqrt(phi2 / (min(rt, ct) - 1))}. In a small table it
+is biased
 upward (it cannot be negative, so sampling noise alone gives a positive
 value); with \code{biascor = TRUE}, the default, \code{v} is Bergsma's
 bias-corrected form, and \code{vraw} holds the uncorrected one. The interval

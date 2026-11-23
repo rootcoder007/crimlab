@@ -34,6 +34,15 @@ the start is still an upper bound. The usual constant-rate estimate
 therefore overstates what a sentence buys under both assumptions. See
 \code{proof("incapr")}.
 }
+\details{
+With \eqn{\lambda_t} the rate at career age \eqn{t} (\code{lam[t + 1]}),
+\deqn{\mathrm{prev} = \sum_{j=0}^{s-1} \lambda_{t_0 + j}, \qquad
+  \mathrm{net} = (1 - r)\, \mathrm{prev}, \qquad s \lambda_{t_0 + s}
+  \le \mathrm{prev} \le s \lambda_{t_0},}{prev = sum_(j = 0)^(s - 1)
+  lam_(t0 + j), net = (1 - r) prev, s lam_(t0 + s) <= prev <= s
+  lam_t0,}
+and \code{later} is the same sum from \eqn{t_0 + 1}{t0 + 1}.
+}
 \examples{
 incapr(lam = c(12, 10, 8, 6, 5, 4, 3, 2, 2, 1), t0 = 2, s = 3, r = 0.25)
 }

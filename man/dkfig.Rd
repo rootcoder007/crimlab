@@ -78,5 +78,5 @@ dkfig(k = c(1, 1, 2, 1, 3))
 }
 \references{
 Manski, C. F. (2003). \emph{Partial Identification of Probability
-Distributions}. Springer. \doi{10.1007/b97478}
+Distributions}. New York: Springer. \doi{10.1007/b97478}
 }

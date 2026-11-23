@@ -16,6 +16,8 @@ dbsrch(mp, n, pop = NULL)
 \value{
 A named numeric vector: \code{np}, \code{any} and, when \code{pop} is given,
 \code{post}.
+
+Errors: \code{mp} not above 0 and at most 1; \code{n} below 1; \code{pop} below \code{n}.
 }
 \description{
 What a match found by trawling a database is worth. \code{np} is the bound of
@@ -27,10 +29,25 @@ was excluded, so among \code{pop} possible sources with equal prior the matching
 person's probability of being the source goes up, not down. See
 \code{proof("dbsrch")}.
 }
+\details{
+With \eqn{m} the match probability, \eqn{n} the profiles searched and
+\eqn{N} the possible sources,
+\deqn{\mathrm{np} = \min(1, n m), \quad \mathrm{any} = 1 - (1 - m)^n,
+\quad \mathrm{post} = \frac{1}{1 + (N - n) m}.}{np = min(1, n m), any =
+1 - (1 - m)^n, post = 1 / (1 + (N - n) m).}
+\code{post} assumes every one of the \eqn{N} possible sources was equally
+likely beforehand and that the others are unrelated to the matching
+person; relatives, or other evidence, change it. None of the three is
+the chance that the matching person is innocent of the offence.
+}
 \examples{
 dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
 }
 \references{
+National Research Council (1996). \emph{The Evaluation of Forensic DNA
+Evidence}. National Academy Press, Washington, DC. Chapter 5.
+\doi{10.17226/5141}
+
 Balding, D. J. and Donnelly, P. (1996). Evaluating DNA profile
 evidence when the suspect is identified through a database search.
 \emph{Journal of Forensic Sciences}, 41(4), 603-607.

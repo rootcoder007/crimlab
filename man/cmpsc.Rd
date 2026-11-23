@@ -71,6 +71,29 @@ one segment on simulated pairs.
 Signatures are taken as they come (detrended profiles, as \code{bulletxtrctr}
 extracts them; Hare et al. 2017), in points of one spacing; \code{\link[=chmb]{chmb()}}
 compares the raw profiles of tool marks instead.
+
+In symbols: the cross-correlation of segment \eqn{s} (points
+\eqn{t \in s}{t in s} of \code{a}) with \code{b} at lag \eqn{\ell}{l} is
+\deqn{r_s(\ell) = \mathrm{cor}\{(a_t, b_{t + \ell}) : t \in s,\ a_t,
+  b_{t + \ell} \mbox{ not missing}\},}{r_s(l) = cor(a_t, b_(t + l)) over
+  t in s with neither missing,}
+and with \eqn{C_s} the candidate lags of segment \eqn{s} and
+\eqn{\ell^*}{l*} the congruent lag, the score is
+\deqn{\mathrm{CMPS} = \#\{s : \min_{c \in C_s} |c - \ell^*| \le
+  t_x\},}{CMPS = #{s : min over c in C_s of |c - l*| <= tx},}
+\eqn{t_x} = \code{tx}, and \code{scaled} is CMPS over the number of basis
+segments.
+
+The score measures how far two signatures agree; it is evidence about
+a source only through the scores of known same- and different-source
+pairs of the same kind, measured the same way, and it is never by
+itself an identification.
+
+Errors: \code{a} or \code{b} not numbers, or holding an infinite value; \code{len} not
+a whole number from 2, or longer than \code{a} from its first value to its
+last; \code{npeaks} not one to eight whole numbers from 1; \code{tx} not a whole
+number from 0; \code{full} not \code{TRUE} or \code{FALSE}; with \code{full = FALSE}, \code{b}
+shorter than a widened segment.
 }
 \examples{
 set.seed(1)
@@ -92,4 +115,7 @@ CMPS algorithm for assessing similarity of bullets. \emph{The R Journal},
 Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 bullet land impressions. \emph{The Annals of Applied Statistics}, 11(4),
 2332-2356. \doi{10.1214/17-AOAS1080}
+}
+\seealso{
+\code{\link[=chmb]{chmb()}} for raw tool-mark profiles.
 }

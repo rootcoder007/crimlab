@@ -30,7 +30,8 @@ goodness-of-fit test. When the reference is itself a sample, use
 Categories present in one argument and not the other are aligned by
 name, so a vanished category registers as a shortfall. With \eqn{O_j}
 the observed counts and \eqn{E_j = N e_j / \sum e} the reference scaled
-to the observed total, \deqn{X^2 = \sum_j \frac{(O_j - E_j)^2}{E_j}}
+to the observed total, \deqn{X^2 = \sum_j \frac{(O_j - E_j)^2}{E_j}}{X2 =
+sum_j (O_j - E_j)^2 / E_j}
 over the categories with \eqn{E_j > 0}, on \eqn{k - 1} degrees of
 freedom; the p-value is the upper tail, computed directly. A category
 that occurs but which the reference gives probability zero contradicts
@@ -44,6 +45,14 @@ drftchisq(c(a = 100, b = 60, c = 40), ref)
 drftchisq(c(a = 40, b = 60, c = 100), ref)
 drftchisq(c("a", "a", "b", "b"), c("a", "b"))
 drftchisq(c("a", "a", "b", "d"), c("a", "a", "b", "b"))
+}
+\references{
+Pearson, K. (1900). On the criterion that a given system of
+deviations from the probable in the case of a correlated system of
+variables is such that it can be reasonably supposed to have arisen
+from random sampling. \emph{The London, Edinburgh, and Dublin
+Philosophical Magazine and Journal of Science}, 50(302), 157-175.
+\doi{10.1080/14786440009463897}
 }
 \seealso{
 \code{\link[=drfthomog]{drfthomog()}}, \code{\link[stats:chisq.test]{stats::chisq.test()}}.

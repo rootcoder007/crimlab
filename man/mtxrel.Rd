@@ -44,7 +44,18 @@ a reliability in a fresh body, \code{base}, which the user sets from the
 literature for the analyte at hand; decomposition lowers every matrix by
 \code{stage / smax}, at most by \code{scap}, and water dilutes the matrices marked
 \code{dil} (blood, urine) by a further \code{days / dmax}, at most \code{dcap}. A
-transparent ordering, not an estimate.
+transparent ordering, not an estimate. The losses multiply:
+\deqn{\mathrm{rel}_m = \mathrm{base}_m \{1 - \min(s / s_{\max},
+  c_s)\} \{1 - \min(d / d_{\max}, c_d)\}^{\mathrm{dil}_m},}{rel_m =
+  base_m (1 - min(stage / smax, scap)) (1 - min(days / dmax,
+  dcap))^dil_m,}
+with \eqn{s} the stage, \eqn{d} the days, and \eqn{\mathrm{dil}_m}{dil_m}
+1 for a matrix water dilutes and 0 otherwise. Ties keep the order of
+\code{base}.
+}
+\details{
+Errors: \code{base} below 0; \code{days} or \code{stage} below 0; \code{dmax} or \code{smax}
+not positive; \code{dcap} or \code{scap} outside 0 to 1.
 }
 \examples{
 base <- c(vitreous = 0.95, liver = 0.8, femoral = 0.55, heart = 0.35)

@@ -29,20 +29,34 @@ An object of class \code{crcap}, a list: \code{type} (\code{"two"} or
 \description{
 How many offenders, victims or incidents no list records, from the
 overlap of two or three lists (police records, hospital records, a
-survey). With two lists the Lincoln-Petersen estimate \verb{n1 n2 / m}
-assumes the lists are independent; when being on one list changes the
-odds of being on the other by at most a factor \code{kappa}, the truth lies
-within \verb{[n1 n2 / (kappa m), kappa n1} \verb{n2 / m]} (\code{lower}, \code{upper}), and no
-data can narrow that box. Chapman's estimate \code{(n1 + 1)(n2 + 1) / (m + 1) - 1} is nearly unbiased, with Seber's standard error.
+survey). With \eqn{n_1} and \eqn{n_2} on the two lists and \eqn{m} on
+both, the Lincoln-Petersen estimate \eqn{\hat N = n_1 n_2 / m}{N = n1
+n2 / m} (Lincoln 1930) assumes the lists are independent; when being on
+one list changes the odds of being on the other by at most a factor
+\eqn{\kappa} = \code{kappa}, the truth lies within
+\eqn{[n_1 n_2 / (\kappa m), \kappa n_1 n_2 / m]}{[n1 n2 / (kappa m),
+kappa n1 n2 / m]} (\code{lower}, \code{upper}), and no data can narrow that box.
+Chapman's estimate and Seber's standard error are
+\deqn{\tilde N = \frac{(n_1 + 1)(n_2 + 1)}{m + 1} - 1, \qquad
+  \mathrm{se} = \sqrt{\frac{(n_1 + 1)(n_2 + 1)(n_1 - m)(n_2 - m)}{(m +
+  1)^2 (m + 2)}}.}{N = (n1 + 1)(n2 + 1) / (m + 1) - 1, se = sqrt((n1 +
+  1)(n2 + 1)(n1 - m)(n2 - m) / ((m + 1)^2 (m + 2))).}
 }
 \details{
 With three lists the seven observed cells identify the never-listed cell
 only under an assumption on the three-way interaction of a log-linear
-model: with none, it is \verb{m100 m010 m001 m111 / (m110} \verb{m101 m011)}, and a
-three-way log interaction \code{t} multiplies it by \code{exp(-t)}; \code{int} gives
+model: with none, it is
+\deqn{\hat m_{000} = \frac{m_{100}\, m_{010}\, m_{001}\, m_{111}}{m_{110}\,
+  m_{101}\, m_{011}},}{m000 = m100 m010 m001 m111 / (m110 m101 m011),}
+and a three-way log interaction \eqn{t} multiplies it by
+\eqn{e^{-t}}{exp(-t)}; \code{int} gives
 that sensitivity. The pairwise estimates are given beside it, each at
 least the number seen on either of its two lists (\code{floor}). See
 \code{proof("crcap")}.
+
+Every estimate assumes a closed population (no one joins or leaves
+between the lists) and that each person is matched correctly across
+them; the dark number it gives is a model's figure, not a count.
 }
 \examples{
 crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)
@@ -50,6 +64,10 @@ crcap(c("100" = 120, "010" = 90, "001" = 60, "110" = 30, "101" = 20,
         "011" = 15, "111" = 8), int = c(-0.5, 0, 0.5))
 }
 \references{
+Lincoln, F. C. (1930). \emph{Calculating Waterfowl Abundance on the Basis
+of Banding Returns}. Circular 118. Washington, DC: United States
+Department of Agriculture.
+
 Chapman, D. G. (1951). Some properties of the hypergeometric
 distribution with applications to zoological sample censuses.
 \emph{University of California Publications in Statistics}, 1, 131-160.

@@ -18,7 +18,7 @@ odx <- c("odtab", "odls")
 # the functions that ask a publisher's portal or the release page, which
 # test-src.R and test-upd.R check on answers served to them
 srx <- c("ckanres", "ckanls", "socres", "arcres", "srcget", "scres",
-         "indtabs", "indiex", "ovrget", "updchk")
+         "indtabs", "indiex", "ovrget", "updchk", "fbiget")
 cxx <- c("plcvol", "alrtcx", "otpyr", "cntmix", "cxvol", "cxdml", "cxyoy",
          "cxsim")
 spx <- c(spf, dsx, spw, sp3x, odx, srx, cxx)

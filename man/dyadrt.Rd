@@ -30,6 +30,14 @@ per offender rises with the size of the victim group even when offenders
 choose victims at random; the rate per pair does not. See
 \code{proof("dyadrt")}.
 }
+\details{
+With \eqn{y_{ab}} the offences by group \eqn{a} against group \eqn{b},
+populations \eqn{P_a} and \eqn{P = \sum_a P_a}{P = sum P_a}, the pairs
+exposed are \eqn{E_{ab} = P_a P_b / P}{E_ab = P_a P_b / P}; the rates are
+\eqn{y_{ab} / P_a}{y_ab / P_a} per offender and \eqn{y_{ab} /
+E_{ab}}{y_ab / E_ab} per pair, and \code{ratio} is the rate per pair over the
+pooled \eqn{\sum y / \sum E}{sum y / sum E}.
+}
 \examples{
 pop <- c(a = 800, b = 200)
 dyadrt(count = outer(pop, pop) / 1000, pop = pop)

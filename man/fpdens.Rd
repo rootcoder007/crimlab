@@ -21,14 +21,31 @@ A list of class \code{fpdens}: \code{theta}, \code{mu}, \code{sigma}, \code{grid
 \description{
 The density of the Ornstein-Uhlenbeck process fitted as in \code{\link[=ousim]{ousim()}},
 evolved by the Fokker-Planck equation \eqn{\partial_t p = -\partial_x
-(\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}, here with
-the drift taken outside the derivative as in the explicit scheme
-used: central differences on \code{ngrid} points from 0 to 1.5 times the
-largest count plus 1, \code{nstep} steps of 0.05, edges copied from their
-neighbours, the density kept non-negative and of total 1. It starts as
-a normal curve at the last count with standard deviation
-\eqn{\sigma + 1}. The stationary variance is \eqn{\sigma^2 / (2
-\theta)}.
+(\theta (\mu - x) p) + \frac{1}{2} \sigma^2 \partial_x^2 p}. The
+scheme is explicit and conservative on \code{ngrid} points \eqn{x_i} from 0
+to 1.5 times the largest count plus 1 (step \eqn{\Delta}{d}): the flux
+between neighbours is
+\deqn{F_{i+1/2} = v_{i+1/2} \frac{p_i + p_{i+1}}{2} - \frac{\sigma^2}{2}
+  \frac{p_{i+1} - p_i}{\Delta}, \qquad v_{i+1/2} = \theta \left(\mu -
+  \frac{x_i + x_{i+1}}{2}\right),}{F = v (p_i + p_(i+1)) / 2 - (sigma^2
+  / 2) (p_(i+1) - p_i) / d, v = theta (mu - (x_i + x_(i+1)) / 2),}
+none flows through the edges, and \eqn{p_i} changes by
+\eqn{-h (F_{i+1/2} - F_{i-1/2}) / \Delta}{-h (F_(i+1/2) - F_(i-1/2)) /
+d}. Each of the \code{nstep} steps of 0.05 is taken in the fewest equal
+sub-steps \eqn{h} that keep \eqn{\sigma^2 h / (2 \Delta^2)}{sigma^2 h /
+(2 d^2)} and \eqn{\max |v| h / \Delta}{max |v| h / d} at or below 0.4,
+within the stability limit of the explicit scheme (Press et al. 2007,
+section 20.2). The density is kept non-negative and of total 1. It
+starts as a normal curve at the last count with standard deviation
+\eqn{\sigma + 1} and tends to the stationary normal density of mean
+\eqn{\mu} and variance \eqn{\sigma^2 / (2 \theta)} (\code{statvar}).
+A grid so fine that the steps would exceed \eqn{10^{10}}{1e10} point
+updates is refused.
+}
+\details{
+Errors: \code{y} with fewer than three values or not finite; \code{ngrid} not a
+whole number from 3 to \eqn{2^{26}}{2^26}; \code{nstep} not a whole number
+from 0.
 }
 \examples{
 set.seed(1)
@@ -37,7 +54,11 @@ f$peak
 }
 \references{
 Risken, H. (1989). \emph{The Fokker-Planck Equation}, 2nd ed.
-Springer.
+Springer. \doi{10.1007/978-3-642-61544-3}
+
+Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
+(2007). \emph{Numerical Recipes: The Art of Scientific Computing}, 3rd ed.
+Cambridge University Press.
 }
 \seealso{
 Other counts over time:

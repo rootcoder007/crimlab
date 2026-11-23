@@ -98,8 +98,9 @@ its window gets \code{NA}, with a warning. It needs \code{day} as dates and
 ignores \code{seas} and \code{adj} (their smoke days are the plume column as
 given). Their machine-learned gridded smoke PM2.5 is a data product
 to be supplied as a column, not rebuilt here.
-\item \code{by}: with a group (place and month), the counts of smoke days and
-the means of the rest per group, Burkhardt et al.'s county-month
+\item \code{by}: with a group (place and month), the counts of smoke days and of
+each density class, and the means of \code{bg} and \code{spm}, per group (rows
+in the order the groups first appear), Burkhardt et al.'s county-month
 instrument, "the number of days a county is affected by a fire smoke
 plume in a given month" (p. 10).
 }
@@ -109,6 +110,26 @@ because "including Light plumes badly overstates surface-smoke days"
 (give the density classes in \code{dens} and use their indicators), and
 instead of a plume overhead count the days a county lies downwind of a
 plume (\code{\link[=dwnexp]{dwnexp()}}).
+
+In symbols, with \eqn{h_{it}} the plume indicator and \eqn{p_{it}} the
+PM2.5 of place \eqn{i} on day \eqn{t}, \eqn{s} the season of day
+\eqn{t}, and \eqn{\bar p_{is}}{mean_is} and \eqn{s_{is}}{sd_is} the mean and
+the
+standard deviation (divisor \eqn{n - 1}) of \eqn{p} over the days of
+place \eqn{i} and season \eqn{s} with \eqn{h = 0} (two at least, or an
+error), the adjusted indicator is
+\deqn{S_{it} = h_{it} \, 1\{p_{it} > \bar p_{is} + z \, s_{is}\}}{S_it =
+  h_it 1{p_it > mean_is + z sd_is}}
+(\code{"own"}); \code{"nbr"} gives row \eqn{(i, t)} the \eqn{S} of its neighbour
+on the same day, and \code{"raw"} keeps \eqn{S_{it} = h_{it}}. Smoke PM2.5
+is \eqn{spm_{it} = S_{it} \max(p_{it} - b_{it}, 0)}{spm_it = S_it
+max(p_it - b_it, 0)}, with \eqn{b_{it}} the place-season mean or
+median of the days without a plume; with \code{cf = "childs"},
+\deqn{b_{it} = \mbox{median}\{p_{iu}: h_{iu} = 0, \ m(u) = m(t), \
+  |y(u) - y(t)| \le 1\}, \qquad spm_{it} = h_{it} \max(p_{it} -
+  b_{it}, 0),}{b_it = median{p_iu : h_iu = 0, m(u) = m(t),
+  |y(u) - y(t)| <= 1}, spm_it = h_it max(p_it - b_it, 0),}
+\eqn{m(u)} and \eqn{y(u)} the calendar month and year of day \eqn{u}.
 
 The instrument must move the exposure (a first stage, see \code{\link[=ivfe]{ivfe()}}) and
 change the outcome only through it: smoke may also keep people indoors
@@ -141,7 +162,7 @@ States. \emph{Journal of Environmental Economics and Policy}, 9(2),
 188-205. \doi{10.1080/21606544.2019.1630014}
 
 Kircheis, L. (2026). Wildfire smoke increases assaults: evidence from
-Seattle. \emph{Environmental Research Letters}, 21, 044020.
+Seattle. \emph{Environmental Research Letters}, 21(4), 044020.
 \doi{10.1088/1748-9326/ae436c}
 
 Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on

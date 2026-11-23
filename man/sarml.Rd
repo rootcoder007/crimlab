@@ -12,7 +12,8 @@ sarml(y, x, w, model = "lag", durbin = FALSE, method = "ml", int = TRUE)
 \item{x}{The covariates: a numeric vector, matrix or data frame with
 one row per unit (no intercept column when \code{int = TRUE}).}
 
-\item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} object, or an \verb{n x n} matrix of weights from 0 (zero diagonal).}
+\item{w}{\code{NULL} or inverse probability weights of the average effect,
+each above 1, in place of \code{ps}.}
 
 \item{model}{\code{"lag"}, \code{"error"} or \code{"sac"}.}
 
@@ -35,12 +36,16 @@ model); \code{model}, \code{method}, \code{durbin}, \code{nlag} (the lagged cova
 \code{w}.
 }
 \description{
-Fits the spatial lag model \verb{y = rho W y + X beta + e}, the spatial error
-model \verb{y = X beta + u} with \verb{u = lambda W u + e}, or both at once (\code{"sac"},
-one weights matrix for both), with normal errors, by maximum likelihood
-(Ord 1975; Anselin 1988): the likelihood is concentrated in \code{rho} or
-\code{lambda} and maximised by Brent's method on \verb{(-1 / m, 1 / m)}, \code{m} the
-largest row sum of \code{W} (which bounds its spectral radius), with \verb{log |I - rho W|} from a dense LU factorisation, so the cost grows as \code{n^3} per
+Fits the spatial lag model, the spatial error model, or both at once
+(\code{"sac"}, one weights matrix \eqn{W} for both),
+\deqn{y = \rho W y + X \beta + e, \qquad y = X \beta + u,\; u = \lambda
+  W u + e, \qquad y = \rho W y + X \beta + u,\; u = \lambda W u + e,}{y
+  = rho W y + X beta + e; y = X beta + u, u = lambda W u + e; y = rho W
+  y + X beta + u, u = lambda W u + e,}
+with \eqn{e \sim N(0, \sigma^2 I)}{e ~ N(0, sigma^2 I)}, by maximum
+likelihood (Ord 1975; Anselin 1988): the likelihood is concentrated in
+\code{rho} or \code{lambda} and maximised by Brent's method on \verb{(-1 / m, 1 / m)},
+\code{m} the largest row sum of \code{W} (which bounds its spectral radius), with \verb{log |I - rho W|} from a dense LU factorisation, so the cost grows as \code{n^3} per
 evaluation (at most 5000 units). The combined model is maximised over
 both parameters by Nelder and Mead's simplex. Standard errors come from
 the inverse of the expected information matrix (Anselin 1988, ch. 6);
@@ -74,6 +79,10 @@ spill(f)
 \references{
 Anselin, L. (1988). \emph{Spatial Econometrics: Methods and
 Models}. Kluwer, Dordrecht. \doi{10.1007/978-94-015-7799-1}
+
+Ord, K. (1975). Estimation methods for models of spatial interaction.
+\emph{Journal of the American Statistical Association}, 70(349), 120-126.
+\doi{10.1080/01621459.1975.10480272}
 
 Kelejian, H. H. and Prucha, I. R. (1998). A generalized spatial
 two-stage least squares procedure for estimating a spatial

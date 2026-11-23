@@ -26,13 +26,20 @@ A list: \code{bound}, a named vector \code{lambda2}, \code{lower}
 labels of the sweep set; \code{iter}; \code{conv}.
 }
 \description{
-The conductance of a set of nodes S is the weight of the edges leaving
-it over the smaller of its volume and that of the rest (volume: summed
-strength); the graph's conductance h is the least over all sets, a
-measure of how cleanly the network splits in two. Finding h is hard,
-but the second-smallest eigenvalue \code{lambda2} of the normalised Laplacian
-\verb{I - D^-1/2 A D^-1/2} brackets it: \verb{lambda2 / 2 <= h <= sqrt(2} \verb{lambda2)}
-(Cheeger's inequality; the lower half is \code{proof("ntchg")}).
+Says how cleanly a network splits in two: a small value means a
+bottleneck, a few ties holding two parts together. The conductance of
+a set of nodes \eqn{S} is \deqn{\phi(S) = \frac{w(S, \bar S)}{\min\{
+\mathrm{vol}(S), \mathrm{vol}(\bar S)\}},}{phi(S) = w(S, S') / min(vol(S),
+vol(S')),} with \eqn{w(S, \bar S)}{w(S, S')} the weight of the edges
+leaving it, \eqn{\bar S}{S'} the rest of the nodes and
+\eqn{\mathrm{vol}}{vol} the summed strength; the graph's conductance
+\eqn{h} is the least \eqn{\phi(S)}{phi(S)} over all sets. Finding
+\eqn{h} is hard, but the second-smallest eigenvalue \eqn{\lambda_2}{lambda2}
+(\code{lambda2}) of the normalised Laplacian \eqn{I - D^{-1/2} A
+D^{-1/2}}{I - D^(-1/2) A D^(-1/2)}, with \eqn{D} the diagonal of the
+strengths, brackets it (Cheeger's inequality; the lower half is
+\code{proof("ntchg")}): \deqn{\frac{\lambda_2}{2} \le h \le \sqrt{2
+\lambda_2}.}{lambda2 / 2 <= h <= sqrt(2 lambda2).}
 The sweep over the eigenvector finds a set whose conductance (\code{sweep})
 is at most \verb{sqrt(2 lambda2)}; h is at most \code{sweep}.
 }
@@ -52,4 +59,7 @@ ntchg(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4))
 Chung, F. R. K. (1997). \emph{Spectral Graph Theory}. CBMS
 Regional Conference Series in Mathematics 92. American Mathematical
 Society. \doi{10.1090/cbms/092}
+}
+\seealso{
+\code{\link[=ntlvn]{ntlvn()}} to find the communities on either side.
 }

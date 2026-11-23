@@ -33,5 +33,6 @@ degree. \emph{Social Networks}, 5(3), 269-287.
 \doi{10.1016/0378-8733(83)90028-X}
 
 Batagelj, V. and Zaversnik, M. (2003). An O(m) algorithm for cores
-decomposition of networks. \doi{10.48550/arXiv.cs/0310049}
+decomposition of networks. arXiv preprint cs/0310049.
+\doi{10.48550/arXiv.cs/0310049}
 }

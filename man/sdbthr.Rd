@@ -17,23 +17,38 @@ tabulate the trace, the determinant and the growth rate.}
 \value{
 An object of class \code{sdbthr}, a list: \code{steady} (\code{b}, \code{a},
 \code{rho}); \code{p}, \code{q}, \code{r}, the determinant's coefficients; \code{thr}, the two
-sides of the threshold (\code{lhs} \eqn{3 \epsilon D \bar\rho}, \code{rhs}
-\eqn{\omega + \eta \bar A}); \code{unstable}; \code{kcrit}, \code{detcrit},
+sides of the threshold (\code{lhs} \eqn{3 \epsilon D \bar\rho}{3 eps D
+  rhobar}, \code{rhs} \eqn{\omega + \eta \bar A}{omega + eta Abar});
+\code{unstable}; \code{kcrit}, \code{detcrit},
 \code{grcrit}, the critical mode, its determinant and growth rate (\code{NA}
 unless \code{p} and \code{q} are positive); and \code{disp}, \code{NULL} or a data frame
 (\code{k}, \code{trace}, \code{det}, \code{growth}).
 }
 \description{
 The continuum model of \code{\link[=sdbsim]{sdbsim()}} has one uniform steady state,
-\eqn{\bar b = \epsilon D \gamma / \omega}, \eqn{\bar A = a_0 + \bar b},
-\eqn{\bar\rho = \gamma / \bar A}. Linearised about it, a disturbance of
-wavenumber-squared \eqn{k} evolves by a 2 by 2 matrix whose trace is
-negative at every \eqn{k} and whose determinant is \eqn{P k^2 - Q k +
-R}, \eqn{R = \omega \bar A > 0}: a mode grows exactly when the
-determinant is negative. So hot spots form when \eqn{Q > 0}, that is
-\eqn{3 \epsilon D \bar\rho > \omega + \eta \bar A} (repeat
-victimisation outweighs decay and spreading), and \eqn{Q^2 > 4 P R};
-the fastest-growing mode is near \eqn{k^* = Q / (2 P)}. Without
+\deqn{\bar B = \frac{\epsilon D \gamma}{\omega}, \qquad \bar A = a_0 +
+  \bar B, \qquad \bar\rho = \frac{\gamma}{\bar A}.}{Bbar = eps D gam /
+  omega, Abar = a0 + Bbar, rhobar = gam / Abar.}
+Linearised about it, a disturbance of wavenumber-squared \eqn{k} evolves
+by the 2 by 2 matrix
+\deqn{M(k) = \begin{pmatrix} -\omega + \epsilon D \bar\rho - \frac{\eta
+  D}{z} k & \epsilon D \bar A \\ -\bar\rho + \frac{2 D \bar\rho}{z \bar A}
+  k & -\bar A - \frac{D}{z} k \end{pmatrix},}{M(k) = [-omega + eps D
+  rhobar - eta D k / z, eps D Abar; -rhobar + 2 D rhobar k / (z Abar),
+  -Abar - D k / z],}
+whose trace is negative at every \eqn{k} and whose determinant is
+\eqn{P k^2 - Q k + R}{P k^2 - Q k + R}, with
+\deqn{P = \frac{\eta D^2}{z^2}, \qquad Q = \frac{D}{z} (3 \epsilon D
+  \bar\rho - \omega - \eta \bar A), \qquad R = \omega \bar A > 0:}{P = eta
+  D^2 / z^2, Q = (D / z)(3 eps D rhobar - omega - eta Abar), R = omega
+  Abar > 0:}
+a mode grows exactly when the determinant is negative. So hot spots
+form when \eqn{Q > 0}, that is \eqn{3 \epsilon D \bar\rho > \omega +
+\eta \bar A}{3 eps D rhobar > omega + eta Abar} (repeat victimisation
+outweighs decay and spreading), and \eqn{Q^2 > 4 P R}{Q^2 > 4 P R} (or
+\eqn{Q > 0} alone when \eqn{\eta = 0}{eta = 0}); the fastest-growing
+mode is near \eqn{k^* = Q / (2 P)}{k* = Q / (2 P)}. \code{growth} is the
+larger real part of the eigenvalues of \eqn{M(k)}. Without
 reinforcement (\code{eps = 0}) the uniform state is stable at every
 wavelength (\code{proof("sdbthr")}). \code{z} places the lattice's neighbour
 count on both diffusion terms, as \code{\link[=sdbsim]{sdbsim()}} does (\code{z = 1} is the

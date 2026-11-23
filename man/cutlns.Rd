@@ -30,7 +30,7 @@ cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends
 }
 \references{
 Poole, K. T. (2005). \emph{Spatial Models of Parliamentary
-Voting}. Cambridge University Press.
+Voting}. Cambridge University Press. \doi{10.1017/CBO9780511614644}
 }
 \seealso{
 Other scaling:

@@ -24,6 +24,13 @@ the more common the outcome. Given the odds ratio, the overall rate of the
 outcome and the share exposed, this returns the two risks and the relative
 risk they imply. See \code{proof("orrisk")}.
 }
+\details{
+With \eqn{OR} = \code{or}, \eqn{q} = \code{rate} and \eqn{s} = \code{share}, the
+risks \eqn{a} (exposed) and \eqn{b} (unexposed) solve
+\deqn{s a + (1 - s) b = q, \qquad \frac{a / (1 - a)}{b / (1 - b)} =
+  OR,}{s a + (1 - s) b = q,  (a / (1 - a)) / (b / (1 - b)) = OR,}
+and \code{rr} is \eqn{a / b}.
+}
 \examples{
 orrisk(or = 3, rate = 0.4, share = 0.5)
 }

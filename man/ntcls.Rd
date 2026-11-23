@@ -22,8 +22,19 @@ distance; \code{cls} and \code{ncls} are \code{NaN} when nothing is reached) and
 (the harmonic centrality).
 }
 \description{
-Distances are counted in steps (weights are not taken), along edges'
-directions when \code{dir = TRUE} (out-distances). A disconnected graph is
+How near a node is to the others, in steps along the ties. With
+\eqn{d(v, u)} the length of the shortest path from \eqn{v} to \eqn{u}
+and \eqn{R(v)} the other nodes \eqn{v} reaches, \deqn{\mathrm{cls}(v) =
+\frac{1}{\sum_{u \in R(v)} d(v, u)}, \quad \mathrm{ncls}(v) =
+\frac{|R(v)|}{\sum_{u \in R(v)} d(v, u)}, \quad \mathrm{hrm}(v) =
+\sum_{u \ne v} \frac{1}{d(v, u)},}{
+cls(v) = 1 / sum_(u in R(v)) d(v, u),
+ncls(v) = |R(v)| / sum_(u in R(v)) d(v, u),
+hrm(v) = sum_(u != v) 1 / d(v, u),}
+where in \code{hrm} a node not reached adds 0 (Freeman 1978;
+Marchiori and Latora 2000). Distances are counted in steps (weights are
+not taken), along edges' directions when \code{dir = TRUE}
+(out-distances). A disconnected graph is
 handled in the two standard ways, both returned: \code{cls} and \code{ncls} count
 only the nodes a node reaches (as \code{igraph::closeness()} does), so a node
 close to the few it reaches scores high; \code{hrm}, the harmonic centrality,

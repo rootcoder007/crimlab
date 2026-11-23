@@ -24,12 +24,60 @@ matched exactly, in lower case.}
 A list: \code{locus}, a data frame with \code{locus} and \code{idx}; \code{log10idx},
 the base-10 logarithm of the combined index; and \code{post}, the probability
 of the relationship at even prior odds.
+
+Errors: genotypes or frequencies of different shapes, or loci whose
+names differ; a frequency not above 0 and at most 1, or two different
+frequencies for the alleles of a homozygote; a \code{rel} that is not one of
+the names nor three probabilities from 0 that sum to 1.
 }
 \description{
 The weight of two DNA profiles for a stated relationship against no
 relationship, locus by locus and overall. Loci are taken as independent;
 there is no allowance for mutation or coancestry. See \code{proof("kinidx")}.
 }
+\details{
+With \eqn{k_0, k_1, k_2} the probabilities that the two people share 0,
+1 and 2 alleles identical by descent under the stated relationship, the
+index at a locus is
+\deqn{\mathrm{KI} = k_0 + k_1 \frac{P(G_2 \mid G_1, 1)}{P(G_2)} + k_2
+\frac{P(G_2 \mid G_1, 2)}{P(G_2)},}{KI = k0 + k1 P(G2 | G1, 1) / P(G2) +
+k2 P(G2 | G1, 2) / P(G2),}
+with \eqn{P(G_2)}{P(G2)} the product-rule chance of the second genotype
+and \eqn{P(G_2 \mid G_1, j)}{P(G2 | G1, j)} its chance given the first
+when \eqn{j} alleles are shared by descent. For \eqn{G_1 = ab}{G1 = ab}
+with frequencies \eqn{p_a, p_b}, the second ratio is
+\eqn{1/(2 p_a p_b)} when \eqn{G_2 = G_1} is heterozygous,
+\eqn{1/p_a^2} when it is the homozygote \eqn{aa}, and 0 otherwise; the
+first adds, for each allele of \eqn{G_1} that \eqn{G_2} carries,
+\eqn{1/(4 p)} (or \eqn{1/(2 p)} when \eqn{G_2} is homozygous), with
+\eqn{p} that allele's frequency. The named relationships use
+\eqn{(k_0, k_1, k_2)} = (0, 1, 0) for parent and child, (1/4, 1/2, 1/4)
+for full siblings, (1/2, 1/2, 0) for half siblings, grandparent or
+uncle, and (3/4, 1/4, 0) for first cousins. The combined index is the
+product over loci, \eqn{\mathrm{KI} = \prod_l \mathrm{KI}_l}{KI =
+prod_l KI_l}, and \code{post} is \eqn{\mathrm{KI} / (1 + \mathrm{KI})}{KI / (1
++ KI)}, the probability of the relationship when it and no relationship
+were equally likely beforehand.
+
+The index weighs the DNA for one relationship against one alternative;
+it is not the probability that the people are related, and \code{post}
+depends on prior odds of 1 that a court or analyst may not accept.
+Frequencies must come from a database for the relevant population; a
+locus with a mutation between true relatives can give an index of 0.
+}
 \examples{
 kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
+}
+\references{
+Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
+Statistical Genetics for Forensic Scientists}. Sinauer Associates,
+Sunderland, MA. Chapter 7.
+
+Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
+relatedness analysis: modern data and new challenges. \emph{Nature Reviews
+Genetics}, 7(10), 771-780. \doi{10.1038/nrg1960}
+}
+\seealso{
+\code{\link[=patidx]{patidx()}} for paternity with the mother typed, \code{\link[=gtmp]{gtmp()}} for a
+match with an unrelated person.
 }

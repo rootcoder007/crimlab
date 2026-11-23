@@ -37,8 +37,10 @@ it next to the burden.
 }
 \details{
 Wagstaff, Paci and van Doorslaer (1991):
-\deqn{CI = (2 / \mu) \, \mathrm{cov}(h_i, R_i)}
-with \eqn{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
+\deqn{CI = \frac{2}{\mu} \, \mbox{cov}(h_i, R_i) = \frac{2}{n \mu} \sum_i
+  (h_i - \mu)(R_i - \bar R)}{CI = (2 / mu) cov(h_i, R_i)}
+with \eqn{h_i} the exposure, \eqn{\mu} its mean, \eqn{R_i = (rank_i -
+0.5) / n}{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
 incomes share their average rank, so the index does not depend on row
 order) and the population covariance. Negative values mean lower-income
 units bear more exposure. Both columns must be numeric: a factor or
@@ -61,6 +63,6 @@ try(expconcidx(data.frame(exposure = 1:3, income = c("a", "b", "c")),
 }
 \references{
 Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the
-measurement of inequalities in health. Social Science and Medicine
-33(5), 545-557.
+measurement of inequalities in health. \emph{Social Science and
+Medicine}, 33(5), 545-557. \doi{10.1016/0277-9536(91)90212-U}
 }

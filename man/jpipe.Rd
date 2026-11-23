@@ -33,6 +33,21 @@ over this period's inflow mixes cohorts. \code{jpipe()} divides the
 numerator summed over a window by the denominator summed over the same
 window moved back by the lag between the stages.
 }
+\details{
+With window \eqn{w} and lag \eqn{\ell}{l}, the rate at period \eqn{t} is
+\deqn{r_t = \frac{\sum_{s = t - w + 1}^{t} y_s}{\sum_{s = t - \ell - w +
+  1}^{t - \ell} x_s},}{r_t = sum(y[(t - w + 1):t]) / sum(x[(t - l - w +
+  1):(t - l)]),}
+\eqn{y} the later stage (\code{num}) and \eqn{x} the earlier (\code{den}),
+within a group; \code{NA} until both windows are full, or where the
+denominator is 0. The rate is a ratio of flows, not the share of one
+cohort that moved on: it is close to that share only when the lag is
+right and the flows are steady.
+
+Errors: \code{num} or \code{den} below 0, or of different lengths; \code{win} not a
+whole number from 1; \code{lag} not a whole number from 0; \code{grp} not one
+label per period.
+}
 \examples{
 jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
       win = 3, lag = 1)

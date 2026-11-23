@@ -40,8 +40,15 @@ those of \code{x}, without a constant, which differencing removes (Drukker
 2003, sec. 2); without serial correlation the residuals \code{e_it} of
 consecutive differences correlate at -0.5, so \code{e_it} is regressed on
 \verb{e_i,t-1} with the variance clustered by unit, and the coefficient is
-tested against -0.5: \code{F = ((coef + 0.5) / se)^2} on 1 and \code{G - 1}
-degrees of freedom, \code{G} the units with a pair. A difference needs the
+tested against -0.5:
+\deqn{\Delta\hat e_{it} = \rho \, \Delta\hat e_{i,t-1} + \epsilon_{it},
+  \qquad F = \Big(\frac{\hat\rho + 0.5}{se(\hat\rho)}\Big)^2}{de_it = rho
+  de_i,t-1 + eps_it, F = ((rho + 0.5) / se(rho))^2}
+(\eqn{\Delta\hat e}{de} the residuals \code{e_it} of the differenced
+regression) on 1 and \code{G - 1} degrees of freedom, \code{G} the units with a
+pair; a small p-value says the errors in levels are serially
+correlated, and standard errors that assume no serial correlation are
+then too small. A difference needs the
 period before, so a gap removes two differences and the pairs that use
 them. Drukker does not say whether the second regression has a
 constant; \code{cons = FALSE} (the default) leaves it out, since the

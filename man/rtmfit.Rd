@@ -54,6 +54,22 @@ standardised over the cells to mean 0 and standard deviation 1 (\code{"kde"};
 iteratively reweighted least squares, as \code{\link[stats:glm]{stats::glm()}} with
 \code{family = poisson()} does; a layer that the others explain is aliased,
 its coefficient \code{NA}.
+
+The model: with \eqn{y_i} the count of cell \eqn{i} and \eqn{z_{il}} its
+value on layer \eqn{l},
+\deqn{y_i \sim \mathrm{Poisson}(\mu_i), \qquad \log \mu_i = \beta_0 +
+  \sum_l \beta_l z_{il},}{y_i ~ Poisson(mu_i), log mu_i = b0 + sum_l b_l
+  z_il,}
+the relative risk value of layer \eqn{l} is \eqn{e^{\beta_l}}{exp(b_l)},
+with the Wald interval \eqn{e^{\beta_l \mp z\,\mathrm{se}_l}}{exp(b_l -+
+z se_l)}, and the relative risk of a cell is
+\eqn{\mathrm{rr}_i = \prod_l (e^{\beta_l})^{z_{il}}}{rr_i = prod_l
+exp(b_l)^z_il} (aliased layers left out); \code{score} is
+\eqn{\mathrm{rr}_i / \min_j \mathrm{rr}_j}{rr_i / min rr}. A cell with a
+score of 4 has four times the expected count of the least risky cell,
+all else in the model equal. The scores rank places by their features,
+not people; a high score is a reason to look at a place, and the counts
+are of recorded crime, which follows where police look.
 }
 \examples{
 rtmfit(c(1, 2, 4, 8, 3, 5), list(bars = c(0, 1, 0, 1, 0, 1),
@@ -69,4 +85,7 @@ Caplan, J. M., Kennedy, L. W. and Miller, J. (2011). Risk terrain
 modeling: brokering criminological theory and GIS methods for crime
 forecasting. \emph{Justice Quarterly}, 28(2), 360-381.
 \doi{10.1080/07418825.2010.486037}
+}
+\seealso{
+\code{\link[=hitscr]{hitscr()}} to score a profile against known homes.
 }

@@ -37,20 +37,31 @@ chose no one. With \code{n} mock witnesses, \code{m} of whom chose a member, and
 \itemize{
 \item \code{psusp}, the share of the \code{n} who picked the suspect, and \code{pbin}, the
 binomial chance of that many or more among the \code{m} if each member were
-picked with chance \code{1 / k} (a small \code{pbin} is bias against the
-suspect);
+picked with chance \code{1 / k}, \eqn{\Pr(X \ge o_s)}{Pr(X >= o_s)} for
+\eqn{X} binomial with size \eqn{m} and chance \eqn{1/k}, \eqn{o_s}
+the suspect's choices (a small \code{pbin} is bias against the suspect);
 \item \code{fsize}, the functional size of Wells, Leippe and Ostrom (1979), \code{n}
 over the number who picked the suspect (\code{k} for a fair lineup);
-\item \code{esize}, the effective size of Malpass (1981), \verb{ka - sum |o_i - ea| / (2 ea)}: the members nobody chose (null foils) are left out, \code{ka} is
+\item \code{esize}, the effective size of Malpass (1981), \eqn{k_a - \sum_i |o_i
+  - e_a| / (2 e_a)}{ka - sum |o_i - ea| / (2 ea)}: the members nobody
+chose (null foils) are left out, \code{ka} is
 the number of members chosen at least once, \code{ea = m / ka}, and the sum
 runs over those \code{ka} members; it reduces the size by how far members
 are chosen below chance. \code{esizeb} is the same without the adjustment
 (\code{k} and \code{e = m / k}, the sum over all members), the form Tredoux
 (1996, Chapter 6, equation 5; 1999, p. S13) prefers because a member
 can go unchosen by chance;
-\item \code{etr}, the effective size \verb{E' = 1 / (1 - I) = 1 / sum p_i^2} of
-Tredoux (1998), \code{p_i = o_i / m}, with its interval: the large-sample
-interval of \verb{I = 1 - sum p_i^2}, whose variance is \verb{4 (sum p^3 - (sum p^2)^2) / m} (Agresti and Agresti 1978), with both ends taken to \code{1 / (1 - I)} (Tredoux 1996, Chapter 6, equations 8, 9 and 11). \code{etrhi} is
+\item \code{etr}, the effective size of Tredoux (1998), with \eqn{p_i = o_i /
+  m}, \deqn{E' = \frac{1}{1 - I} = \frac{1}{\sum_i p_i^2}, \quad
+  \widehat{\mathrm{Var}}(I) = \frac{4}{m}\Big[\sum_i p_i^3 - \Big(\sum_i
+  p_i^2\Big)^2\Big],}{
+  E' = 1 / (1 - I) = 1 / sum_i p_i^2,
+  Var(I) = 4 (sum_i p_i^3 - (sum_i p_i^2)^2) / m,}
+with its interval: the
+large-sample interval \eqn{I \pm z \sqrt{\mathrm{Var}(I)}}{I +/- z
+  sqrt(Var(I))} (Agresti and Agresti 1978), \eqn{z} the normal quantile
+at \code{level}, with both ends taken to \eqn{1 / (1 - I)} (Tredoux 1996,
+Chapter 6, equations 8, 9 and 11). \code{etrhi} is
 \code{Inf} when the upper end of \code{I} reaches 1.
 }
 
@@ -60,6 +71,10 @@ values there do not follow from their own counts and formulas: lineup i
 of Table 4.2 (1, 0, 12, 12, 0, 11) has an adjusted effective size of
 3.11, printed 3.17 (the unadjusted value), and the lower end of \verb{E'} in
 Table 6.6 is 1 / (1 - 0.7015) = 3.350, printed 3.503.
+
+The measures describe how the lineup looks to people who know only
+the description; a fair score does not show that an identification by
+the real witness is correct.
 }
 \examples{
 # 40 mock witnesses, a lineup of six, the suspect in position 3
@@ -72,8 +87,9 @@ identification lineups. \emph{Law and Human Behavior}, 5(4), 299-309.
 \doi{10.1007/BF01044945}
 
 Tredoux, C. G. (1996). \emph{Evaluating the Fairness of Identification
-Parades with Measures of Facial Similarity}. PhD thesis, University of
-Cape Town.
+Parades with Measures of Facial Similarity}. PhD thesis, Department of
+Psychology, University of Cape Town.
+\url{http://hdl.handle.net/11427/21840}
 
 Tredoux, C. G. (1998). Statistical inference on measures of lineup
 fairness. \emph{Law and Human Behavior}, 22(2), 217-237.

@@ -68,8 +68,11 @@ The default \code{r}, 0.73 for men and 0.66 for women, are the factors of
 that form; Widmark's own means were 0.68 and 0.55. With \code{height}, \code{r}
 is the factor of Seidl, Jensen and Alt (2000), which follows the body
 water of a person of that weight and height:
-\verb{0.31608 - 0.004821 W + 0.004632 H} for men and
-\verb{0.31223 - 0.006446 W + 0.004466 H} for women, \code{H} in centimetres.
+\deqn{r_{men} = 0.31608 - 0.004821 W + 0.004632 H, \qquad r_{women} =
+  0.31223 - 0.006446 W + 0.004466 H,}{r(men) = 0.31608 - 0.004821 W +
+  0.004632 H, r(women) = 0.31223 - 0.006446 W + 0.004466 H,}
+\eqn{W} in kilograms (a weight in pounds is converted at 0.45359237 kg
+a pound) and \eqn{H} in centimetres.
 Give \code{r} to use another. \code{beta} 0.015 is the usual mean; reported
 rates run from 0.010 to 0.025.
 

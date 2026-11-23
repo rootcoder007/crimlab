@@ -86,6 +86,23 @@ and weekend effects and errors clustered by city and day of the year
 (p. 11 and table 3); \code{\link[=ppmlfe]{ppmlfe()}} absorbs one or two sets of effects, so
 give others as columns of \code{ctrl}.
 
+With \eqn{e_{it} = 1\{x_{it} > thr\}}{e_it = 1{x_it > thr}} the exposure of
+place \eqn{i}
+on day \eqn{t}, the run is
+\deqn{r_{it} = e_{it} \, (1 + r_{i,t-\delta}),}{r_it = e_it (1 +
+  r_i,t-step),}
+\eqn{\delta}{step} the \code{step}, with \eqn{r_{i,t-\delta} = 0}{r_i,t-step = 0}
+when place
+\eqn{i} has no row on day \eqn{t - \delta}{t - step}. \code{runfx()} fits
+\deqn{\log E(y_{it}) = \sum_{k=1}^{c-1} \beta_k 1\{r_{it} = k\} +
+  \beta_c 1\{r_{it} \ge c\} + w_{it}'\gamma + \mbox{effects}}{
+  log E(y_it) = sum_k<c b_k 1{r_it = k} + b_c 1{r_it >= c} + w_it'g
+  + effects}
+with \eqn{c} the \code{cap} and \eqn{w} the \code{ctrl} columns (the identity
+link with \code{\link[=ivfe]{ivfe()}}); \eqn{\exp(\beta_k)}{exp(b_k)} is the rate ratio of the
+\eqn{k}-th exposed day in a row against an unexposed day. Missing
+exposures and two rows of one place on one day are refused.
+
 \code{plot()} draws the effect of each day of a run with its
 interval (the last day standing for that day and later), and returns
 the rows drawn.

@@ -28,10 +28,17 @@ released mean, and understates the truth for certain when that excess is
 positive. No upper bound exists without a cap on how long the current
 stays will last. See \code{proof("losbnd")}.
 }
+\details{
+With \eqn{n} completed stays \eqn{t_i} and \eqn{m} open stays of
+elapsed time \eqn{a_j},
+\deqn{\mathrm{lower} = \frac{\sum_i t_i + \sum_j a_j}{n + m}, \qquad
+  \mathrm{bias} = \frac{m}{n + m} (\bar a - \bar t).}{lower = (sum t +
+  sum a) / (n + m), bias = m / (n + m) (abar - tbar).}
+}
 \examples{
 losbnd(done = c(30, 45, 60, 90, 120), open = c(100, 150, 200))
 }
 \references{
 Manski, C. F. (2003). \emph{Partial Identification of Probability
-Distributions}. Springer. \doi{10.1007/b97478}
+Distributions}. New York: Springer. \doi{10.1007/b97478}
 }

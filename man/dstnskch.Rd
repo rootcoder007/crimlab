@@ -39,8 +39,14 @@ combines two sketches.
 Each value is hashed and the first \code{p} bits pick one of
 \eqn{m = 2^p} registers; the register keeps the longest run of leading
 zeros (plus one) seen in the remaining bits. The estimate is the
-bias-corrected harmonic mean \eqn{\alpha_m m^2 / \sum_j 2^{-M_j}} of
-Flajolet et al. (2007).
+bias-corrected harmonic mean of Flajolet et al. (2007),
+\deqn{\hat N = \frac{\alpha_m m^2}{\sum_j 2^{-M_j}}, \qquad \alpha_m =
+  \frac{0.7213}{1 + 1.079 / m}}{N = alpha_m m^2 / sum_j 2^(-M_j), alpha_m
+  = 0.7213 / (1 + 1.079 / m)}
+(0.673, 0.697 and 0.709 for \eqn{m} = 16, 32 and 64), with \eqn{M_j}
+the register values. When \eqn{\hat N \le 2.5 m}{N <= 2.5 m} and
+\eqn{V > 0} registers are 0, linear counting \eqn{m \log(m / V)}{m
+log(m / V)} is used instead.
 
 The estimate carries a relative standard error of about
 \code{1.04 / sqrt(2^p)}, so 0.8\% at the default. It is an estimate:
@@ -74,5 +80,7 @@ try(skchmrg(dstnskch(1:10, p = 4), dstnskch(1:10, p = 5)))
 \references{
 Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007).
 HyperLogLog: the analysis of a near-optimal cardinality estimation
-algorithm. Analysis of Algorithms 2007, 137-156.
+algorithm. \emph{Discrete Mathematics and Theoretical Computer Science},
+DMTCS Proceedings vol. AH (Analysis of Algorithms 2007), 137-156.
+\doi{10.46298/dmtcs.3545}
 }

@@ -93,6 +93,36 @@ the same pattern. Use \code{\link[=ccross]{ccross()}}'s
 the paper's spline of calendar time and day of week (or give them in
 \code{...}).
 
+The basis: with knots \eqn{t_1 < \dots < t_k} at fixed quantiles of
+the exposure (3 knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5:
+0.05, 0.275, 0.5, 0.725, 0.95; Harrell 2015, sec. 2.4.6), the
+restricted cubic spline of \eqn{x} is \eqn{x} and, for \eqn{j = 1,
+\dots, k - 2},
+\deqn{B_j(x) = \frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3 \frac{t_k -
+  t_j}{t_k - t_{k-1}} + (x - t_k)_+^3 \frac{t_{k-1} - t_j}{t_k -
+  t_{k-1}}}{(t_k - t_1)^2},}{B_j(x) = [(x - t_j)+^3 - (x - t_(k-1))+^3
+  (t_k - t_j) / (t_k - t_(k-1)) + (x - t_k)+^3 (t_(k-1) - t_j) / (t_k -
+  t_(k-1))] / (t_k - t_1)^2,}
+\eqn{u_+ = \max(u, 0)}, linear beyond the outer knots. With
+\eqn{a(x_1)} and \eqn{c(x_2)} the two bases (\eqn{k_1 - 1} and
+\eqn{k_2 - 1} columns), the regressors are \eqn{f(x_1, x_2) = (a, c,
+a \otimes c)}{f(x1, x2) = (a, c, a x c)}, every product of a column of
+one with a column of the other, and \eqn{\log E(y) = f(x_1, x_2)'\beta
++ \dots}{log E(y) = f(x1, x2)'b + ...}. Each reported effect is a change of
+the linear predictor
+between two points,
+\deqn{\hat\Delta = (f(u, w) - f(u_0, w_0))'\hat\beta, \qquad
+  se = \sqrt{d' V d}, \ d = f(u, w) - f(u_0, w_0),}{Delta = (f(u, w) -
+  f(u0, w0))'b, se = sqrt(d' V d),}
+with the interval \eqn{\hat\Delta \pm 1.96 \, se}{Delta +- 1.96 se} and \code{rr}
+\eqn{=
+\exp(\hat\Delta)}{= exp(Delta)}: in \code{cond}, \eqn{u} and \eqn{u_0} the \code{p1}
+quantiles of \eqn{x_1} and \eqn{w = w_0} each \code{p2} quantile of
+\eqn{x_2}; in \code{surf}, each grid point against \code{ref}. \code{test} is the Wald
+test that the \eqn{(k_1 - 1)(k_2 - 1)} product coefficients (one with
+\code{"linear"}) are all 0; a small p-value says the effect of one exposure
+changes with the level of the other.
+
 \code{plot()} draws the rate ratio of \code{x1} (\code{p1[2]} against
 \code{p1[1]}) at each quantile of \code{x2} with its interval on a log scale,
 and the surface of rate ratios against the reference point; it

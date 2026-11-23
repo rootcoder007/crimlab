@@ -26,7 +26,20 @@ The local statistics of Getis and Ord (1992) as z values (Ord and Getis
 expectation from the other \code{n - 1} values; \verb{G*_i} (\code{star = TRUE})
 includes the unit itself with weight 1 and uses all \code{n}. Large positive
 values mark concentrations of high values, large negative ones of low
-values. With \code{star = TRUE} the weights are best binary (\code{style = "raw"}).
+values. With \eqn{W_i = \sum_j w_{ij}}{W_i = sum_j w_ij} and \eqn{S_{1i}
+= \sum_j w_{ij}^2}{S1_i = sum_j w_ij^2},
+\deqn{G_i = \frac{\sum_{j} w_{ij} x_j - W_i \bar x_{(i)}}{s_{(i)}
+  \sqrt{\{(n - 1) S_{1i} - W_i^2\} / (n - 2)}}, \qquad G^*_i =
+  \frac{\sum_{j} w^*_{ij} x_j - W^*_i \bar x}{s \sqrt{(n S^*_{1i} -
+  W_i^{*2}) / (n - 1)}},}{G_i = (sum_j w_ij x_j - W_i xbar_(i)) /
+  (s_(i) sqrt(((n - 1) S1_i - W_i^2) / (n - 2))), G*_i = (sum_j w*_ij
+  x_j - W*_i xbar) / (s sqrt((n S1*_i - W*_i^2) / (n - 1))),}
+with \eqn{\bar x_{(i)}}{xbar_(i)} and \eqn{s_{(i)}}{s_(i)} the mean and
+standard deviation (divisor \eqn{n - 1}, their number) of the values
+other than \eqn{x_i}, \eqn{\bar x}{xbar} and \eqn{s} (divisor \eqn{n})
+those of all, and \eqn{w^*}{w*} the weights with \eqn{w^*_{ii} = 1}{w*_ii
+= 1} added. With \code{star = TRUE} the weights are best binary (\code{style = "raw"}). The z values are screens over many overlapping neighbourhoods,
+not independent tests: adjust them before calling a place a hot spot.
 }
 \examples{
 set.seed(1)

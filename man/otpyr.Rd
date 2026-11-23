@@ -29,10 +29,22 @@ otpyr(
 \item{base}{The data service, for a key (see \code{\link[=odtab]{odtab()}}).}
 }
 \value{
-A data frame of class \code{otpyr}, one row per person-year: \code{id},
-\code{year}, \code{n} (rows), \code{np} (placements), \code{within}, \code{across}, \code{vm}, \code{ac},
-\code{cx}, \code{anyal}, \code{gender}, \code{age}, \code{rc}; attributes \code{years}, \code{drop},
-\code{ord}.
+A data frame of class \code{otpyr}, one row per person-year: \code{id}
+(the identifier of the release), \code{year} (the fiscal year), \code{n} (rows
+of the release), \code{np} (placements, the sum of the column \code{np}),
+\code{within}, \code{across} and \code{vm} (the changes of region within a record,
+between records, and their sum, as \code{\link[=plcvol]{plcvol()}} counts them), \code{ac}
+(distinct alert configurations among \code{keep}), \code{cx} (1 when \code{ac} is 2
+or more, else 0) and \code{anyal} (1 when any record carries an alert), as
+\code{\link[=alrtcx]{alrtcx()}} counts them, \code{gender} and \code{age} (those of the person-year's
+first row) and \code{rc} (the regional cluster). Attributes: \code{years} (the
+fiscal years kept), \code{drop} (the rows dropped) and \code{ord}. Printing
+shows, per fiscal year, the person-years and the means of \code{cx} and
+\code{vm}.
+
+The counts describe records, not people: a high volatility or
+complexity is a feature of how placements were recorded in a year,
+not a finding about the person behind an identifier.
 }
 \description{
 Reduces a placement-level release of Ontario's restrictive confinement

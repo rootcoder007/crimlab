@@ -67,23 +67,27 @@ Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman,
 Assuncao and Mostashari 2005), which needs the incidents alone, no
 population: cylinders are circles of radius \code{r} about each distinct
 incident location times windows \verb{[s, s + tw)} that start at each
-distinct incident time. A cylinder holding \code{c} incidents, of \code{n_C} in its
-circle (at any time) and \code{n_W} in its window (anywhere), expects \verb{e = n_C n_W / n} when place and time are independent, and scores the
-Poisson log-likelihood ratio \verb{c log(c / e) + (n - c)}
-\code{log((n - c) / (n - e))} when \code{c > e}, 0 otherwise (Kulldorff 1997). The most
-likely
-cluster has the largest ratio; secondary clusters follow in order of
-their ratio, each the best of its circle among those whose circles
-overlap none chosen before. Each p-value compares the cluster's ratio
-with the largest ratio of the whole scan with the times shuffled among
-the locations \code{nsim} times from \code{seed}, so a secondary cluster's p-value
-is conservative. The shuffles run over the incidents in the order of
-their coordinates and times, so the clusters and the p-values do not
-depend on the order of the rows; a tie in the ratio goes to the centre
-first in that order. That the ratio is never negative is proved in Lean:
-see \code{proof("kscan")}. The work grows as the number of locations times
-\code{length(r)} times the distinct times times \code{length(tw)}, for the scan
-and for each permutation.
+distinct incident time. A cylinder holding \eqn{c} incidents, of
+\eqn{n_C} in its circle (at any time) and \eqn{n_W} in its window
+(anywhere), of \eqn{n} in all, expects \eqn{e = n_C n_W / n} when
+place and time are independent, and scores the Poisson log-likelihood
+ratio
+\deqn{\mathrm{LLR} = c \log\frac{c}{e} + (n - c) \log\frac{n - c}{n -
+e} \quad (c > e), \qquad 0 \text{ otherwise}}{LLR = c log(c / e) + (n
+- c) log((n - c) / (n - e)) for c > e, 0 otherwise}
+(Kulldorff 1997). The most likely cluster has the largest ratio;
+secondary clusters follow in order of their ratio, each the best of its
+circle among those whose circles overlap none chosen before. Each p-value
+compares the cluster's ratio with the largest ratio of the whole scan with
+the times shuffled among the locations \code{nsim} times from \code{seed}, so a
+secondary cluster's p-value is conservative. The shuffles run over the
+incidents in the order of their coordinates and times, so the clusters and
+the p-values do not depend on the order of the rows; a tie in the ratio goes
+to the centre first in that order. That the ratio is never negative is proved
+in Lean: see \code{proof("kscan")}. The work grows as the number of locations
+times \code{length(r)} times the distinct times times \code{length(tw)}, for the scan
+and for each permutation. A cluster is a place and time to look at
+more closely, not a finding about anyone in it.
 }
 \examples{
 set.seed(1)

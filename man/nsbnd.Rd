@@ -28,17 +28,25 @@ A recorded outcome is often a proxy: a rearrest for a reoffence, a
 recorded crime for one committed. With false-positive noise \code{a}, the
 chance a case without the outcome is recorded with it, and
 false-negative noise \code{b}, the chance a case with it is not, a true base
-rate \code{p} is recorded as \verb{pobs = p (1 - b) + (1 - p) a}. Given only the
-boxes the noise rates lie
-in, \code{nsbnd()} gives the interval of true rates consistent with each
+rate \eqn{p} is recorded as \deqn{p_{obs} = p (1 - b) + (1 - p)
+a.}{pobs = p (1 - b) + (1 - p) a.} Given only the boxes \eqn{[a_{lo},
+a_{hi}]}{[alo, ahi]} and \eqn{[b_{lo}, b_{hi}]}{[blo, bhi]} the noise
+rates lie in, \code{nsbnd()} gives the interval of true rates consistent with each
 recorded rate, and says for each pair of groups whether the order of
 their true rates follows from the records whatever the noise.
 }
 \details{
-The true rate \code{(pobs - a) / (1 - a - b)} falls as \code{a} grows and rises as
-\code{b} grows, so its ends are reached at corners of the boxes: the lower at
-the largest \code{a} (capped at \code{pobs}) and smallest \code{b}, the upper at the
-smallest \code{a} and largest \code{b} (capped at \code{1 - pobs}). Both ends are
+The true rate \eqn{p = (p_{obs} - a) / (1 - a - b)}{p = (pobs - a) / (1
+- a - b)} falls as \code{a} grows and rises as \code{b} grows, so its ends are
+reached at corners of the boxes: \deqn{\mathrm{lo} = \frac{p_{obs} -
+a^*}{1 - a^* - b_{lo}}, \quad \mathrm{hi} = \frac{p_{obs} - a_{lo}}{1 -
+a_{lo} - b^*}, \quad a^* = \min(a_{hi}, p_{obs}), \quad b^* =
+\min(b_{hi}, 1 - p_{obs}),}{
+lo = (pobs - a*) / (1 - a* - blo), hi = (pobs - alo) / (1 - alo - b*),
+a* = min(ahi, pobs), b* = min(bhi, 1 - pobs),}
+the lower end at the largest \code{a} (capped at \code{pobs}) and
+smallest \code{b}, the upper at the smallest \code{a} and largest \code{b} (capped at
+\code{1 - pobs}). Both ends are
 attained, so no narrower interval follows from the boxes alone; with
 known noise rates (each box one point) the interval is the one true
 rate. A recorded rate that no admissible noise can produce (below the
@@ -48,9 +56,18 @@ Two groups' true rates are ordered whatever the noise exactly when their
 intervals do not overlap; when they overlap there is admissible noise
 under which either is the larger. \code{bd} is the largest upper end of the
 \code{b} box, \code{a} held, at which the lower recorded rate's interval stays
-below the other's: how much under-recording the order survives. The
+below the other's: how much under-recording the order survives. With
+\eqn{l} the group of the lower recorded rate and \eqn{u} the other,
+\deqn{\mathrm{bd} = \min\Big(1 - a_{lo} - \frac{p_{obs,l} -
+a_{lo}}{\mathrm{lo}_u}, \; 1 - a_{hi}\Big),}{bd = min(1 - alo -
+(pobs_l - alo) / lo_u, 1 - ahi),} given only when it exceeds
+\eqn{b_{lo}}{blo} (the cap keeps the boxes admissible). The
 boxes are the analyst's claim about how the records were made; the
 bounds are only as good as that claim. See \code{proof("nsbnd")}.
+
+Errors: a recorded rate outside 0 to 1 or missing, a box with an end
+below 0 or its ends reversed, upper ends of \code{a} and \code{b} adding to 1 or
+more.
 }
 \examples{
 # rearrest rates of two groups; up to 10\% false positives, 20\% missed
@@ -64,5 +81,9 @@ nsbnd(0.4 * 0.8 + 0.6 * 0.1, a = c(0.1, 0.1), b = c(0.2, 0.2))$bnd
 Fogliato, R., Chouldechova, A. and G'Sell, M. (2020).
 Fairness evaluation in presence of biased noisy labels. \emph{Proceedings
 of the 23rd International Conference on Artificial Intelligence and
-Statistics}, PMLR 108, 2325-2336. \doi{10.48550/arXiv.2003.13808}
+Statistics}, PMLR 108, 2325-2336. The DOI is that of the arXiv
+version. \doi{10.48550/arXiv.2003.13808}
+}
+\seealso{
+\code{\link[=impfpr]{impfpr()}}, \code{\link[=rnkres]{rnkres()}}.
 }

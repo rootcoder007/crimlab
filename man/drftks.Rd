@@ -24,8 +24,14 @@ spread or a change in shape.
 }
 \details{
 The statistic is the largest vertical gap between the two empirical
-distribution functions, with the asymptotic two-sided p-value
-\eqn{2\sum_k (-1)^{k-1} e^{-2k^2t^2}}, \eqn{t = \sqrt{n_{\mathrm{eff}}}D},
+distribution functions,
+\deqn{D = \max_v |F_x(v) - F_y(v)|, \qquad p = 2 \sum_{k=1}^{\infty}
+  (-1)^{k-1} e^{-2k^2t^2}, \quad t = \sqrt{n_{eff}} \, D, \quad n_{eff} =
+  \frac{n_x n_y}{n_x + n_y},}{D = max_v |F_x(v) - F_y(v)|, p = 2 sum_k
+  (-1)^(k-1) exp(-2 k^2 t^2), t = sqrt(neff) D, neff = nx ny / (nx +
+  ny),}
+\eqn{F_x} and \eqn{F_y} the empirical distribution functions, the
+asymptotic two-sided p-value (Smirnov 1948),
 computed for \eqn{t < 1} by the theta-function form, which converges
 there. It is accurate for moderate samples and conservative for small
 ones; for an exact small-sample p-value use \code{\link[stats:ks.test]{stats::ks.test()}}. Ties are
@@ -49,6 +55,10 @@ drftks(c(41, 38, 52, 47, 44, 50), c(41, 38, 52, 47, 61, 66))
 Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit.
 \emph{Journal of the American Statistical Association}, 46(253), 68-78.
 \doi{10.1080/01621459.1951.10500769}
+
+Smirnov, N. (1948). Table for estimating the goodness of fit of
+empirical distributions. \emph{The Annals of Mathematical Statistics},
+19(2), 279-281. \doi{10.1214/aoms/1177730256}
 }
 \seealso{
 \code{\link[=drftpsi]{drftpsi()}}, \code{\link[=drftchisq]{drftchisq()}}, \code{\link[=drfthomog]{drfthomog()}}.

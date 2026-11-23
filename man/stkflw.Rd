@@ -60,22 +60,41 @@ with \code{rel} \code{cut}, \code{cutpct}); \code{mean}, the means over the peri
 Person-days divided by the length of a period give the average daily
 population (a stock: how many are held at once); divided by the people
 admitted or released, the average length of stay (how long each
-stays). The two share a numerator and \code{days = adp * t = people * alos}
-(Little's law in the words of corrections planning; Lakner 1976), so
-any two of people, days, average daily population and average length
-of stay give the rest, except days with the average daily population,
-which carry the same information. When the length of stay moves, the
-stock and the flow can move in opposite directions; \code{pshare} is the
-share of the change in days (on the log scale) that the change in
-people accounts for, the rest coming from the length of stay. See
-\code{proof("stkflw")}.
+stays). With \eqn{P} the people of a period, \eqn{D} its person-days,
+\eqn{t} its length in days, \eqn{A} the average daily population and
+\eqn{L} the average length of stay, the two share a numerator:
+\deqn{D = A\, t = P\, L,}{D = A t = P L,}
+Little's law in the words of corrections planning (Little 1961; Lakner
+1976). Any two of \eqn{P}, \eqn{D}, \eqn{A} and \eqn{L} give the rest,
+except \eqn{D} with \eqn{A}, which carry the same information. The
+identity holds for a population in a steady state; over a short period
+with stays that start before it or run past it, \code{alos} is the
+person-days per person of the period, not the mean of completed stays.
 }
 \details{
-Given the releases of each period and a number of days by which every
-release is brought forward, \code{cut} is the stock that removes in a steady
-state, \code{rel * early / t} (releasing everyone six months early removes
-six months of releases at once), and \code{cutpct} that share of the average
-daily population.
+The percent changes are \eqn{100 (v_i / v_b - 1)}{100 (v_i / v_b - 1)}
+with \eqn{b} the first period (\code{base = "first"}) or the one before
+(\code{"previous"}). When the length of stay moves, the stock and the flow
+can move in opposite directions. Since \eqn{D_i / D_b = (P_i / P_b)(L_i
+/ L_b)}{D_i / D_b = (P_i / P_b) (L_i / L_b)}, the share of the change in
+days (on the log scale) that the change in people accounts for is
+\deqn{\mathrm{pshare} = \frac{\log(P_i / P_b)}{\log(D_i / D_b)},}{pshare
+  = log(P_i / P_b) / log(D_i / D_b),}
+the rest coming from the length of stay (\code{NA} when days did not
+change). With \code{expo}, the rates are \eqn{\mathrm{per} \cdot P / E}{per
+P / E} (\code{flowrate}) and \eqn{\mathrm{per} \cdot A / E}{per A / E}
+(\code{stkrate}), \eqn{E} the population at risk. See \code{proof("stkflw")}.
+
+Given the releases \eqn{R} of each period and a number of days \eqn{e}
+by which every release is brought forward, \code{cut} is the stock that
+removes in a steady state, \eqn{R e / t}{R e / t} (releasing everyone
+six months early removes six months of releases at once), and \code{cutpct}
+that share of the average daily population, \eqn{100\, R e / (t
+A)}{100 R e / (t A)}.
+
+Errors: not exactly two of \code{people}, \code{days}, \code{adp} and \code{alos}, or
+\code{days} with \code{adp}; values outside the ranges below; \code{t}, \code{expo} or
+\code{prd} of the wrong length; \code{rel} without \code{early} or the reverse.
 }
 \examples{
 stkflw(people = c(5200, 4800, 4300), days = c(310000, 318000, 330000),

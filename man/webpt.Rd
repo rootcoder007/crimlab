@@ -56,9 +56,17 @@ The point \code{c} that minimises the weighted sum of distances
 which, unlike the median centre, does not depend on the axes. It is
 found by Weiszfeld's iteration with the modification of Vardi and Zhang
 (2000), which keeps every step defined and the sum non-increasing when
-an iterate lands on a data point. The optimality gap certifies the
-answer: it is 0 exactly at a minimiser. The minimiser is unique unless
-all the points lie on one line with the weight split evenly.
+an iterate lands on a data point:
+\deqn{c \leftarrow c + \Big(1 - \frac{\eta(c)}{\|R(c)\|}\Big)
+  \frac{R(c)}{\sum_{p_i \ne c} w_i / \|p_i - c\|}, \qquad R(c) =
+  \sum_{p_i \ne c} w_i \frac{p_i - c}{\|p_i - c\|},}{c <- c + (1 -
+  eta(c) / |R(c)|) R(c) / sum_(p_i != c) w_i / |p_i - c|, R(c) =
+  sum_(p_i != c) w_i (p_i - c) / |p_i - c|,}
+with \eqn{\eta(c)}{eta(c)} the weight of the points at \eqn{c} (0 off
+the data). The optimality gap \eqn{\max(\|R(c)\| - \eta(c), 0)}{max(|R(c)|
+- eta(c), 0)} certifies the answer: it is 0 exactly at a minimiser. The
+minimiser is unique unless all the points lie on one line with the weight
+split evenly.
 }
 \examples{
 webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))

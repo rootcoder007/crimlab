@@ -23,7 +23,8 @@ A named numeric vector: \code{nsel} (the weight selected), \code{change}
 mean of \code{x1 - x2} at places with \code{x2 > cut}), \code{sym} (the change in the
 data with its swapped copy; never positive), \code{excess} (\code{change - sym}),
 \code{low} (the mean change at places with \code{x1 < cut}) and \code{lowsym} (its
-swapped-copy version; never negative). \code{NaN} where no place qualifies.
+swapped-copy version; never negative). \code{mirror}, \code{low} and \code{lowsym}
+are \code{NaN} when no place qualifies for them.
 }
 \description{
 Places chosen because their count in a first period exceeds a cut show a
@@ -35,7 +36,22 @@ the data together with its period-swapped copy, which is exchangeable by
 construction and so never positive; the excess of the first over the
 second is the part of the fall that selection alone does not explain. A
 treatment effect needs a control group selected the same way. See
-\code{proof("rtmhs")}.
+\code{proof("rtmhs")}. With \eqn{w_i} the weights, \eqn{\delta_i = x_{2i} -
+x_{1i}}{delta_i = x2_i - x1_i} and \eqn{c} the cut,
+\deqn{\mathrm{change} = \frac{\sum_{x_{1i} > c} w_i \delta_i}{\sum_{x_{1i}
+> c} w_i}, \quad \mathrm{sym} = \frac{\sum_{x_{1i} > c} w_i \delta_i -
+\sum_{x_{2i} > c} w_i \delta_i}{\sum_{x_{1i} > c} w_i + \sum_{x_{2i} > c}
+w_i},}{
+change = sum_(x1_i > c) w_i delta_i / sum_(x1_i > c) w_i,
+sym = (sum_(x1_i > c) w_i delta_i - sum_(x2_i > c) w_i delta_i) /
+      (sum_(x1_i > c) w_i + sum_(x2_i > c) w_i),}
+the second the selection on the first period applied to the data and
+its swapped copy together; \code{low} and \code{lowsym} are the same with
+\eqn{x < c}. Places exactly at the cut are in neither group.
+}
+\details{
+Errors: non-finite counts or cut, a negative weight, lengths or names
+that do not match, no place with weight above the cut.
 }
 \examples{
 set.seed(5)

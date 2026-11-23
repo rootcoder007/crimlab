@@ -31,11 +31,17 @@ The Bayes detector of \code{surveillance::algo.bayes()} (Riebler 2004;
 Hoehle 2007) for a series of counts: at each time \code{t} the reference counts
 are the \code{w} before it (\code{acty = TRUE}) and, in each of the \code{b} years before,
 the \verb{2 w + 1} counts around the same time of year (\code{freq} counts per
-year); missing counts are left out. With \code{s} their sum and \code{n} their
-number, the posterior predictive distribution of the count at \code{t} under
-a Poisson model with a flat prior is negative binomial of size \code{s + 0.5}
-and probability \code{n / (n + 1)}; its \code{1 - alpha} quantile is the upper
-bound, and a count above it raises an alarm. The same series may be
+year); missing counts are left out. With \eqn{s} their sum and \eqn{n}
+their number, the posterior predictive distribution of the count
+\eqn{x_t} under a Poisson model with a flat (Jeffreys) prior is
+\deqn{x_t \sim \mathrm{NegBin}\left(\mathrm{size} = s + \tfrac12,\;
+  \mathrm{prob} = \frac{n}{n + 1}\right),}{x_t ~ NegBin(size = s + 1/2,
+  prob = n / (n + 1)),}
+as \code{\link[stats:qnbinom]{stats::qnbinom()}} names its parameters; its \eqn{1 - \alpha}{1 -
+alpha} quantile is the upper bound \code{ub}, and a count above it raises an
+alarm. An alarm says the count is unusual against its own past, a
+reason to look at the records, not evidence of a cause. The same series
+may be
 calls for service, emergency visits or reported crimes of one kind.
 }
 \examples{

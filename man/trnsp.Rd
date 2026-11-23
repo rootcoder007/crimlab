@@ -66,19 +66,42 @@ covariates only; \code{y} and \code{d} are not read outside the trial and may be
 \code{NA} there.
 }
 \details{
-The target is the rows outside the trial (\code{target = "transport"}) or
-all rows, trial included (\code{"generalize"}). The outcome model fits the
-outcome on an intercept and \code{x} by least squares in each arm of the
-trial and averages the difference of the two predictions over the
-target (\code{om}). Inverse odds weighting gives each trial unit the
-weight of \code{\link[=gensw]{gensw()}} (\code{(1 - ps) / ps} to transport, \code{1 / ps} to
-generalise, the sampling score \code{ps} trimmed to \verb{[trim, 1 - trim]}) and
-takes the difference of the arms' weighted means, the weights
-normalised within each arm (\code{iow}; Tipton and Hartman 2023, eq. 3.10).
-The first is right when the outcome model is, the second when the
-sampling model is. Standard errors come from \code{nboot} bootstrap draws of
-the rows within the trial and within the rest, a draw whose fit fails
-left out (\code{nfail}), with normal intervals at \code{level}.
+The target \eqn{\mathcal{T}}{T} is the rows outside the trial
+(\code{target = "transport"}) or all rows, trial included (\code{"generalize"}).
+With \eqn{\hat\mu_a(x)}{mu_a(x)} the least-squares fit of the outcome
+on an intercept and \code{x} in arm \eqn{a} of the trial, the outcome-model
+estimate is
+\deqn{\hat\tau_{om} = \frac{1}{|\mathcal{T}|} \sum_{i \in \mathcal{T}}
+  \{\hat\mu_1(x_i) - \hat\mu_0(x_i)\}.}{tau_om = mean over the target of
+  (mu_1(x_i) - mu_0(x_i)).}
+Inverse odds weighting gives each trial unit the weight of \code{\link[=gensw]{gensw()}},
+\eqn{w_i = (1 - p_i) / p_i}{w_i = (1 - p_i) / p_i} to transport and
+\eqn{1 / p_i} to generalise, with \eqn{p_i} the logistic sampling
+score (the probability of being in the trial given \code{x}) trimmed to
+\eqn{[\mathrm{trim}, 1 - \mathrm{trim}]}{[trim, 1 - trim]}, and takes
+the difference of the arms' weighted means (Tipton and Hartman 2023,
+eq. 3.10):
+\deqn{\hat\tau_{iow} = \frac{\sum_{s_i = 1, d_i = 1} w_i y_i}{\sum_{s_i =
+  1, d_i = 1} w_i} - \frac{\sum_{s_i = 1, d_i = 0} w_i y_i}{\sum_{s_i =
+  1, d_i = 0} w_i}.}{tau_iow = sum_(trial, d = 1) w y / sum_(trial, d =
+  1) w - sum_(trial, d = 0) w y / sum_(trial, d = 0) w.}
+The first is right when the outcome model is (here linear in \code{x}
+within each arm), the second when the sampling model is. Both need
+every target unit to resemble some trial units (positivity: no
+\eqn{p_i} near 0) and the effect to depend on no covariate missing from
+\code{x}. Standard errors are the standard deviations (on \eqn{B - 1}) of
+the estimates over \eqn{B} = \code{nboot} bootstrap draws of the rows within
+the trial and within the rest, a draw whose fit fails left out
+(\code{nfail}); intervals are \eqn{\hat\tau \pm z_{1 - \alpha/2}\,
+\mathrm{se}}{tau +/- z(1 - alpha/2) se}, with \eqn{1 - \alpha}{1 -
+alpha} the \code{level}. The estimate is an average effect for the target
+population, not the effect for any one person in it.
+
+Errors: columns that do not exist, are not numbers, or repeat; \code{s} not
+0 or 1, or not marking units both in and out of the trial; \code{y} or \code{d}
+missing in the trial; \code{d} not 0 or 1 in the trial, or with one arm
+only; covariates missing; \code{trim} not from 0 to below 0.5; \code{nboot} or
+\code{seed} out of range; a fit that fails on the data.
 }
 \examples{
 set.seed(9)

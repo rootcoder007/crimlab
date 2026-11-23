@@ -66,10 +66,17 @@ events at all, and a Poisson process at the same mean already leaves
 many units at zero (Bernasco and Steenbeek 2017).
 }
 \details{
-The Gini coefficient here is the population form, \verb{1 - sum p (L[i-1] + L[i])} over the units in ascending order (\code{p} a unit's share of the
-units, \code{L} the cumulative share of the total), which for unit weights is
-\verb{2 sum i x[(i)] / (n T) - (n} \verb{+ 1) / n}. It splits exactly as \verb{zero + (1 - zero) gpos}, the share of units at zero plus the rest times the
-Gini of the units with events; \code{gnull} is the same split at the share of
+The Gini coefficient here is the population form
+\deqn{G = 1 - \sum_i p_i (L_{i-1} + L_i)}{G = 1 - sum_i p_i (L_(i-1) +
+  L_i)}
+over the units in ascending order (\eqn{p_i} a unit's share of the
+units, \eqn{L_i} the cumulative share of the total, \eqn{L_0 = 0}),
+which for unit weights is \eqn{G = 2 \sum_i i\, x_{(i)} / (n T) - (n +
+1) / n}{G = 2 sum_i i x_(i) / (n T) - (n + 1) / n}, \eqn{x_{(i)}}{x_(i)}
+the sorted counts and \eqn{T} their total. It splits exactly as
+\eqn{G = z + (1 - z) G_+}{G = z + (1 - z) G+} (\code{zero} and \code{gpos}), the
+share of units at zero plus the rest times the Gini of the units with
+events; \code{gnull} is the same split at the share of
 zeros a Poisson process at the observed mean leaves, \code{exp(-mean)}. The
 variance over the mean (\code{disp}) is 1 for Poisson counts, and its excess
 estimates the variance of the places' underlying rates (\code{ivar}). The
@@ -77,6 +84,10 @@ Gini of counts is at most \code{sqrt(vpop / 2) / mean} (\code{cvb}), so for
 Poisson counts chance alone can produce a Gini up to \verb{1 / sqrt(2 mean)}
 (\code{nullb}); the simulated null gives its distribution. See
 \code{proof("cconc")}.
+
+A high Gini says the events sit in few units; with few events per unit
+it can come from chance alone, so read it beside \code{gnull} and the
+simulated null before calling places "hot".
 
 Given the place of each event in order (\code{x} as labels), the counts are
 per place, and \code{grow} follows the number of distinct places as events

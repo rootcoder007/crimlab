@@ -30,6 +30,7 @@ nrmvec(matrix(rnorm(20), 10), rnorm(10))$degrees
 Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,
 Poole, K. T. and Rosenthal, H. (2021). \emph{Analyzing Spatial Models of
 Choice and Judgment}, 2nd ed. Chapman & Hall/CRC.
+\doi{10.1201/9781315197609}
 }
 \seealso{
 Other scaling:

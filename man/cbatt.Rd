@@ -7,7 +7,7 @@
 cbatt(
   y,
   d,
-  x,
+  x = NULL,
   est = "ipw",
   tgt = "ate",
   ps = NULL,
@@ -16,7 +16,12 @@ cbatt(
   nsub = 5,
   reps = 499,
   seed = NULL,
-  level = 0.95
+  level = 0.95,
+  norm = TRUE,
+  se = "boot",
+  w = NULL,
+  repl = FALSE,
+  calsc = "ps"
 )
 }
 \arguments{
@@ -26,7 +31,8 @@ cbatt(
 arm at least.}
 
 \item{x}{The covariates: a numeric matrix, a data frame or list of
-numeric columns, or one numeric vector, one row per unit.}
+numeric columns, or one numeric vector, one row per unit; or \code{NULL}
+for \code{"ipw"}, \code{"sub"} and \code{"psm"} with \code{ps} or \code{w}.}
 
 \item{est}{\code{"ipw"}, \code{"gcomp"}, \code{"sub"}, \code{"psm"} or \code{"ebal"}.}
 
@@ -48,13 +54,34 @@ propensity.}
 generator, or a whole number from 0.}
 
 \item{level}{The confidence level of the normal interval.}
+
+\item{norm}{\code{TRUE} for the Hajek form of \code{"ipw"}, \code{FALSE} for
+Horvitz-Thompson.}
+
+\item{se}{\code{"boot"} or, for \code{"ipw"}, \code{"if"}: the influence-function
+standard error.}
+
+\item{w}{\code{NULL} or inverse probability weights of the average effect,
+each above 1, in place of \code{ps}.}
+
+\item{repl}{\code{TRUE} to match with replacement (\code{"psm"}), with the
+Abadie-Imbens standard error.}
+
+\item{calsc}{\code{"ps"} or \code{"logit"}: the scale of the matching distance and
+of the caliper.}
 }
 \value{
 An object of class \code{cbatt}, a list: \code{res}, one row (\code{est}, \code{se},
 \code{lo}, \code{hi}, \code{med}, \code{n1}, \code{n0}); \code{ps}, the propensities (\code{NA} for
 \code{"gcomp"} and \code{"ebal"}); \code{w}, the weights (\code{"ipw"}, \code{"ebal"}; else
-\code{NULL}); \code{match} (\code{"psm"}: the rows of each \code{focal} unit and its
-\code{match}; else \code{NULL}); \code{est}; \code{tgt}; and \code{level}.
+\code{NULL}; with \code{repl}, the match weights); \code{match} (\code{"psm"}: the rows of
+each \code{focal} unit and its \code{match}; else \code{NULL}); \code{est}; \code{tgt}; and
+\code{level}.
+
+Errors, besides those of each argument: \code{"ebal"} with a target other
+than the ATT; \code{"psm"} for the ATE; both \code{ps} and \code{w}; \code{se = "if"}
+with an estimator other than \code{"ipw"}; no \code{x} where it is needed; \code{w}
+not above 1; fewer than two units matched.
 }
 \description{
 The battery of estimators of the effect of a 0/1 treatment \code{d} on an
@@ -93,9 +120,68 @@ weighted means equal the treated means exactly; the ATT is the treated
 mean less the weighted control mean.
 }
 
+For the ATE, with propensity \eqn{e_i = P(d_i = 1 \mid x_i)}{e_i =
+P(d_i = 1 | x_i)}, the IPW estimate is
+\deqn{\hat\tau = \frac{\sum_i d_i y_i / e_i}{\sum_i d_i / e_i} -
+  \frac{\sum_i (1 - d_i) y_i / (1 - e_i)}{\sum_i (1 - d_i) / (1 -
+  e_i)},}{tau = sum(d y / e) / sum(d / e) - sum((1 - d) y / (1 - e)) /
+  sum((1 - d) / (1 - e)),}
+the other targets changing the weights as listed. Entropy balancing
+chooses control weights \eqn{w_i \propto \exp(\lambda^\top x_i)}{w_i
+proportional to exp(l' x_i)} with \eqn{\sum_{d_i = 0} w_i x_i =
+\bar x_1}{sum over controls of w_i x_i = xbar_1}, \eqn{\sum w_i = 1}.
+
+Every estimator here assumes no unmeasured confounding given \code{x} and
+overlap (each unit could have been in either arm); check the second
+with \code{\link[=smdbal]{smdbal()}}. Neither assumption is tested by the estimate.
+
 Standard errors (but \code{"psm"}) are the standard deviations over \code{reps}
 bootstrap samples of the units, with the propensity fitted again in
 each; intervals are normal.
+
+Options (each off by default, so the results above are unchanged):
+\itemize{
+\item \code{norm = FALSE} gives the Horvitz-Thompson form of \code{"ipw"}: each arm's
+weighted sum of outcomes divided by the number of target units
+(\eqn{n}, \eqn{n_1} or \eqn{n_0} for the ATE, ATT, ATC) instead of
+by the sum of its weights, \eqn{\hat\mu_1 = \sum_i a_i y_i / n}{mu1
+  = sum(a y) / n} rather than \eqn{\sum_i a_i y_i / \sum_i a_i}{sum(a
+  y) / sum(a)} (Horvitz and Thompson 1952). It is unbiased for known
+propensities but varies more; the Hajek form is the usual choice.
+\item \code{se = "if"} (with \code{"ipw"}) replaces the bootstrap by the
+influence-function standard error with the propensities taken as
+known (Lunceford and Davidian 2004), \eqn{\sqrt{\sum_i \phi_i^2} /
+  n}{sqrt(sum(phi^2)) / n} with \eqn{\phi_i = \phi_{1i} -
+  \phi_{0i}}{phi = phi1 - phi0}, each arm's \eqn{\phi_i = a_i (y_i -
+  \hat\mu) / p}{a (y - mu) / p} (Hajek) or \eqn{(a_i y_i - b_i \hat\mu)
+  / p}{(a y - b mu) / p} (Horvitz-Thompson), \eqn{a_i}{a} the arm's
+weight, \eqn{b_i}{b} 1 for a target unit and \eqn{p} the share of
+target units (1 for the ATE). For the ATE with propensities fitted by
+a correct model it is conservative; given \code{ps} from elsewhere, it is
+the error of the design. \code{reps} is then not used.
+\item \code{w} gives inverse probability weights of the average effect (\code{1 / e}
+for the treated, \code{1 / (1 - e)} for the controls, each above 1) in
+place of \code{ps}; the propensities are recovered from them.
+\item \code{x} may be \code{NULL} for \code{"ipw"}, \code{"sub"} and \code{"psm"} when \code{ps} or \code{w}
+is given: the covariates are then not needed.
+\item \code{repl = TRUE} matches with replacement (\code{"psm"}): every focal unit
+takes its \code{k} nearest units whatever the others took. The standard
+error is then that of Abadie and Imbens (2006) for the population
+effect, \eqn{\sqrt{\sum_i (\hat\tau_i - \hat\tau)^2 + \sum_j (K_j^2
+  - K'_j) \hat\sigma_j^2} / m}{sqrt(sum (tau_i - tau)^2 + sum_j (K_j^2 -
+  K'_j) s_j^2) / m} over the \eqn{m} matched focal units and the units
+\eqn{j} of the other arm, \eqn{K_j}{K_j} the sum of \eqn{1 / k_i} over
+the focal units that \eqn{j} matches (\eqn{k_i} their number of
+matches), \eqn{K'_j}{K'_j} the sum of \eqn{1 / k_i^2}, and
+\eqn{\hat\sigma_j^2 = (y_j - y_l)^2 / 2}{s_j^2 = (y_j - y_l)^2 / 2},
+\eqn{l} the nearest other unit of \eqn{j}'s arm (as
+\code{Matching::Match(replace = TRUE, Var.calc = 1, sample = FALSE)});
+\code{w} returns the match weights, 1 for a matched focal unit and
+\eqn{K_j}{K_j} for the others. The scores are taken as known.
+\item \code{calsc = "logit"} measures the matching distance and the caliper's
+standard deviation on the logit of the propensity, as Austin (2011)
+advises (a caliper of 0.2 standard deviations of the logit).
+}
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{y}: its elements fill
 the arguments by name (the \verb{otis-*-cbatt} presets).
@@ -108,6 +194,13 @@ y <- 2 * d + x[, 1] - x[, 2] + rnorm(200)
 cbatt(y, d, x, reps = 99, seed = 1)$res
 cbatt(y, d, x, est = "ebal", tgt = "att", reps = 99, seed = 1)$res
 cbatt(y, d, x, est = "psm", tgt = "att", calip = 0.2)$res
+# given scores: Horvitz-Thompson with the influence-function error, and
+# matching with replacement on the logit
+e <- plogis(x[, 1])
+cbatt(y, d, ps = e, norm = FALSE, se = "if")$res
+cbatt(y, d, ps = e, est = "psm", tgt = "att", repl = TRUE,
+      calsc = "logit", calip = 0.2)$res
+try(cbatt(y, d, ps = e, est = "gcomp"))
 }
 \references{
 Hainmueller, J. (2012). Entropy balancing for causal effects: a
@@ -116,11 +209,25 @@ observational studies. \emph{Political Analysis}, 20(1), 25-46.
 \doi{10.1093/pan/mpr025}
 
 Imbens, G. W. and Rubin, D. B. (2015). \emph{Causal Inference for
-Statistics, Social, and Biomedical Sciences}. Cambridge University
-Press. \doi{10.1017/CBO9781139025751}
+Statistics, Social, and Biomedical Sciences}. Cambridge: Cambridge
+University Press. \doi{10.1017/CBO9781139025751}
 
 Austin, P. C. (2011). An introduction to propensity score methods for
 reducing the effects of confounding in observational studies.
 \emph{Multivariate Behavioral Research}, 46(3), 399-424.
 \doi{10.1080/00273171.2011.568786}
+
+Horvitz, D. G. and Thompson, D. J. (1952). A generalization of
+sampling without replacement from a finite universe. \emph{Journal of the
+American Statistical Association}, 47(260), 663-685.
+\doi{10.1080/01621459.1952.10483446}
+
+Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting
+via the propensity score in estimation of causal treatment effects: a
+comparative study. \emph{Statistics in Medicine}, 23(19), 2937-2960.
+\doi{10.1002/sim.1903}
+
+Abadie, A. and Imbens, G. W. (2006). Large sample properties of
+matching estimators for average treatment effects. \emph{Econometrica},
+74(1), 235-267. \doi{10.1111/j.1468-0262.2006.00655.x}
 }

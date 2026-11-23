@@ -47,7 +47,16 @@ means of the coordinates (Bachi 1959; Neft 1966). The mean centre is the
 point that minimises the sum of squared distances to the points. The
 dispersions divide by the total weight less \code{k}: \code{k = 1} makes the
 squared values unbiased for the variances; \code{k = 2} is the convention of
-some crime-mapping texts; \code{k = 0} divides by the total weight.
+some crime-mapping texts; \code{k = 0} divides by the total weight. With
+weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}{W = sum w_i},
+\deqn{\bar x = \frac{\sum_i w_i x_i}{W}, \quad s_x = \sqrt{\frac{\sum_i
+  w_i (x_i - \bar x)^2}{W - k}}, \quad \mathrm{sdd} = \sqrt{\frac{\sum_i
+  w_i \{(x_i - \bar x)^2 + (y_i - \bar y)^2\}}{W - k}},}{xbar = sum w x /
+  W, sx = sqrt(sum w (x - xbar)^2 / (W - k)), sdd = sqrt(sum w ((x -
+  xbar)^2 + (y - ybar)^2) / (W - k)),}
+and likewise for \eqn{y}; the geometric and harmonic means are
+\eqn{\exp(\sum_i w_i \log x_i / W)}{exp(sum w log x / W)} and \eqn{W /
+\sum_i (w_i / x_i)}{W / sum(w / x)}.
 That the mean centre minimises the weighted sum of squared distances is
 proved in Lean: see \code{proof("cgstat")}.
 }

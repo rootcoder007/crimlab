@@ -21,7 +21,12 @@ A list of class \code{unfstr} with \code{stress}.
 \description{
 The weighted sum of squared differences between the distances from
 respondents to stimuli in a configuration and the observed
-dissimilarities, over the observed cells.
+dissimilarities, over the observed cells:
+\deqn{S = \sum_{(i,j) \, observed} w_{ij} (\|x_i - z_j\| -
+  \delta_{ij})^2,}{S = sum over observed (i, j) of w_ij (||x_i - z_j|| -
+  delta_ij)^2,}
+\eqn{x_i} the rows of \code{xr}, \eqn{z_j} those of \code{xs}, \eqn{w_{ij} = 1}
+without \code{w}. The raw stress depends on the units of \code{D}.
 }
 \examples{
 set.seed(1)

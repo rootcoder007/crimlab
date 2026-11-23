@@ -27,6 +27,17 @@ negative, is not proved. A system can separate the two kinds of comparison
 well and still report ratios that are too large or too small. See
 \code{proof("cllrmin")} and \code{proof("lrcal")}.
 }
+\details{
+With \eqn{N_s} same-source and \eqn{N_d} different-source ratios,
+\deqn{C_{\mathrm{llr}} = \frac{1}{2 \log 2} \Big(\frac{1}{N_s}
+\sum_{i} \log(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_{j} \log(1 +
+\mathrm{LR}_j)\Big),}{Cllr = (1 / (2 log 2)) ((1 / N_s) sum_i log(1 +
+1 / LR_i) + (1 / N_d) sum_j log(1 + LR_j)),}
+the first sum over the same-source and the second over the
+different-source ratios, and \code{min} is the same cost of the ratios of
+\code{\link[=lrcal]{lrcal()}}. The values are in bits: 0 is perfect, 1 is a system that
+always reports 1.
+}
 \examples{
 cllrmin(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 }

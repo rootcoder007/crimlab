@@ -43,10 +43,29 @@ reason an aggregate clearance rate cannot be read as performance without
 the split by type. See \code{proof("clrsmp")}.
 }
 \details{
-Each part's mix term is measured from the mean of the two aggregate
-rates, so a part's term is negative when work moved toward a part that
-clears below average; the centre changes how the mix effect is shared
-among the parts, never its total.
+With \eqn{r_{Ak}}{r_Ak} and \eqn{r_{Bk}}{r_Bk} the clearance rates of
+type \eqn{k} (cleared over recorded), \eqn{w_{Ak}}{w_Ak} and
+\eqn{w_{Bk}}{w_Bk} its shares of the recorded workload, \eqn{R_A} and
+\eqn{R_B} the aggregate rates and \eqn{\bar R = (R_A + R_B) / 2}{Rbar =
+(R_A + R_B) / 2}, \deqn{\mathrm{rateeff}_k = \frac{w_{Ak} + w_{Bk}}{2}
+(r_{Bk} - r_{Ak}), \quad \mathrm{mixeff}_k = \Big(\frac{r_{Ak} +
+r_{Bk}}{2} - \bar R\Big) (w_{Bk} - w_{Ak}),}{
+rateeff_k = (w_Ak + w_Bk) / 2 (r_Bk - r_Ak),
+mixeff_k = ((r_Ak + r_Bk) / 2 - Rbar) (w_Bk - w_Ak),}
+and \eqn{R_B - R_A = \sum_k \mathrm{rateeff}_k + \sum_k
+\mathrm{mixeff}_k}{R_B - R_A = sum_k rateeff_k + sum_k mixeff_k}
+exactly. Each part's mix term is measured from the mean of the two
+aggregate rates, so a part's term is negative when work moved toward a
+part that clears below average; the centre changes how the mix effect
+is shared among the parts, never its total (the shares sum to 1 in
+each period).
+
+A clearance rate counts what the police recorded as cleared; a rise
+can come from changes in recording or charging practice as well as
+from more cases solved.
+
+Errors: a cleared count below 0 or a recorded count not above 0,
+inputs that do not match by name or length.
 }
 \examples{
 # both types clear better in B, yet the aggregate falls

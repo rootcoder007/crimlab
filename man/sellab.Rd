@@ -37,6 +37,16 @@ naive score on the rule's observed releases alone always lies inside the
 interval, but reports one point of it as if it were known. See
 \code{proof("sellab")}.
 }
+\details{
+With weights \eqn{w_i}, \eqn{R} the rule's releases, \eqn{J} the
+judge's, \eqn{W_R = \sum_{i \in R} w_i}{W_R = sum over R of w_i} and
+\eqn{F = \sum_{i \in R \cap J} w_i y_i}{F = sum over R and J of w_i
+y_i}, the rule's failure rate lies in
+\deqn{\Big[\frac{F}{W_R},\ \frac{F + \sum_{i \in R \setminus J}
+  w_i}{W_R}\Big],}{[F / W_R, (F + sum over R not J of w_i) / W_R],}
+the lower end if every unobserved release would succeed and the upper
+if every one would fail.
+}
 \examples{
 set.seed(4)
 risk <- runif(500)

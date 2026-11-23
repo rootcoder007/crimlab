@@ -57,9 +57,17 @@ before the policy. The period before adoption is shaded.
 \details{
 A cohort is the units first treated in the same period. Its mean in a
 period is over its units observed then; the moving average is over that
-period and the \code{ma - 1} before it, so the first \code{ma - 1} periods of a
-cohort have no value. With \code{norm}, a cohort whose period before adoption
-is not in the window, or is 0, has no values.
+period and the \code{ma - 1} periods before it in which the cohort is
+observed, so the first \code{ma - 1} periods of a cohort have no value. With
+\eqn{g} the cohort's first period and \eqn{\bar y_{g,t}}{ybar_g,t} the
+smoothed mean, the point drawn at \eqn{e = t - g} periods since
+adoption is \deqn{v_{g,e} = \bar y_{g,t} / \bar y_{g,g-1}}{v_g,e = ybar_g,t
+/ ybar_g,g-1} with \code{norm}, and \eqn{\bar y_{g,t}}{ybar_g,t} without it.
+With \code{norm}, a cohort whose period before adoption is not in the
+window, or is 0, has no values. Paths that already part before
+adoption warn that a difference-in-differences comparison of these
+cohorts rests on a weak parallel-trends assumption; paths that move
+together do not prove it.
 }
 \examples{
 d <- expand.grid(year = 2012:2024, town = LETTERS[1:12])

@@ -17,13 +17,28 @@ A named vector: \code{imor}, \code{mclu}, \code{muni}, \code{imst}, \code{chi} a
 (its upper chi-square tail).
 }
 \description{
-Morisita's (1959) index of the counts in \code{n} equal quadrats, \verb{I = n (sum x^2 - S) / (S^2 - S)} with \code{S} the total: 1 for a random pattern,
-above for clumping (\code{n} when all fall in one quadrat), below for an even
-spread. The uniform and clumped indices are the values of \code{I} at the
-\code{crit / 2} tails of chi-square on \code{n - 1} degrees of freedom, and the
-standardised index of Smith-Gill (1975) maps \code{I} onto \verb{[-1, 1]} with
-them at \code{-0.5} and \code{0.5}; \code{chi = I (S - 1) + n - S} has the chi-square
-distribution under randomness. These are the values of
+Morisita's (1959) index of the counts \eqn{x_1, \dots, x_n} in \eqn{n}
+equal quadrats,
+\deqn{I = n \, \frac{\sum_i x_i^2 - S}{S^2 - S}, \qquad S = \sum_i
+  x_i,}{I = n (sum x_i^2 - S) / (S^2 - S), S = sum x_i,}
+is 1 for a random pattern, above for clumping (\eqn{n} when all fall in
+one quadrat), below for an even spread. With \eqn{\chi^2_{u}}{chi2_u}
+and \eqn{\chi^2_{c}}{chi2_c} the quantiles of chi-square on \eqn{n -
+1} degrees of freedom with \eqn{1 - crit/2} and \eqn{crit/2} of the
+distribution above them, the uniform and clumped indices are
+\deqn{M_u = \frac{\chi^2_u - n + S}{S - 1}, \qquad M_c = \frac{\chi^2_c
+  - n + S}{S - 1},}{Mu = (chi2_u - n + S) / (S - 1), Mc = (chi2_c - n +
+  S) / (S - 1),}
+and the standardised index of Smith-Gill (1975) maps \eqn{I} onto
+\eqn{[-1, 1]} with \eqn{M_u} at \eqn{-0.5} and \eqn{M_c} at
+\eqn{0.5}: \eqn{0.5 + 0.5 (I - M_c) / (n - M_c)} when \eqn{I \ge M_c >
+1}, \eqn{0.5 (I - 1) / (M_c - 1)} when \eqn{M_c > I \ge 1}, \eqn{-0.5
+(I - 1) / (M_u - 1)} when \eqn{1 > I > M_u}, and \eqn{-0.5 + 0.5 (I -
+M_u) / M_u} when \eqn{1 > M_u > I}. \eqn{\chi^2 = I (S - 1) + n -
+S}{chi = I (S - 1) + n - S} has the chi-square distribution on \eqn{n -
+1} degrees of freedom under randomness; \code{p} is its upper tail. A
+standardised index beyond \eqn{\pm 0.5}{+-0.5} marks clumping (above)
+or an even spread (below) at level \code{crit}. These are the values of
 \code{vegan::dispindmorisita()}.
 }
 \examples{
@@ -39,4 +54,7 @@ Smith-Gill, S. J. (1975). Cytophysiological basis of disruptive
 pigmentary patterns in the leopard frog \emph{Rana pipiens}. II. Wild type
 and mutant cell-specific patterns. \emph{Journal of Morphology}, 146(1),
 35-54. \doi{10.1002/jmor.1051460103}
+}
+\seealso{
+\code{\link[=qdrtst]{qdrtst()}} for the counts
 }

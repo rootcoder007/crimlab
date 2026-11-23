@@ -55,7 +55,13 @@ to the cell (Canter et al. 2000; Levine 2009); \code{mode = "lik"} gives the
 sum of the logarithms, the log-likelihood of the cell as base when the
 decay function is the planar density of an incident about the base and
 the incidents are independent (O'Leary 2009), so that \code{prob} is the
-posterior over cells under a uniform prior. The sum surface is not a
+posterior over cells under a uniform prior: with \eqn{d_{ic}}{d_ic} the
+distance from incident \eqn{i} to cell \eqn{c},
+\deqn{S_c = \sum_i f(d_{ic}), \qquad \ell_c = \sum_i \log f(d_{ic}),
+  \qquad \mathrm{prob}_c = \frac{S_c}{\sum_{c'} S_{c'}} \ \text{or}\
+  \frac{e^{\ell_c}}{\sum_{c'} e^{\ell_{c'}}}.}{S_c = sum_i f(d_ic), l_c =
+  sum_i log f(d_ic), prob_c = S_c / sum S or exp(l_c) / sum exp(l).}
+The sum surface is not a
 likelihood.
 }
 \details{

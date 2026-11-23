@@ -59,6 +59,19 @@ hexagonal bins, shaded by count; \code{plotgain()} overlays the
 concentration (Lorenz) curves of the groups with their Gini
 coefficients.
 }
+\details{
+The ridgelines and violins draw the kernel density estimate of
+\code{\link[stats:density]{stats::density()}} with its default Gaussian kernel, \deqn{\hat f(x) =
+\frac{1}{n h} \sum_{i=1}^n K\Big(\frac{x - x_i}{h}\Big),}{f(x) = sum_i
+K((x - x_i) / h) / (n h),} with \eqn{h} the bandwidth \code{bw} and \eqn{K}
+the standard normal density (Silverman 1986); a smaller \code{bw} shows more
+bumps, some of them noise. The distribution functions are the
+empirical \eqn{\hat F(x) = \#\{i : x_i \le x\} / n}{F(x) = #{i : x_i <=
+x} / n}: the share of values at or below \eqn{x}. Hexagonal binning
+(Carr et al. 1987) counts the points in each cell of a hexagonal grid,
+which shows where points pile up when a scatter plot would be a solid
+blot.
+}
 \examples{
 set.seed(1)
 x <- c(rnorm(100), rnorm(100, 2))
@@ -68,4 +81,17 @@ plotcdfs(x, g)
 plotvln(x, g)
 plothex(x, x + rnorm(200), bins = 10)
 plotgain(rexp(200), g)
+}
+\references{
+Silverman, B. W. (1986). \emph{Density Estimation for Statistics and Data
+Analysis}. Chapman and Hall, London. Reissued by Routledge (2018).
+\doi{10.1201/9781315140919}
+
+Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J.
+S. (1987). Scatterplot matrix techniques for large N. \emph{Journal of the
+American Statistical Association}, 82(398), 424-436.
+\doi{10.2307/2289444}
+}
+\seealso{
+\code{\link[=cconc]{cconc()}} for the Gini coefficient and its interval.
 }

@@ -44,7 +44,9 @@ Colour never carries meaning alone: series that differ in colour differ
 in line type or point shape too, so a plot reads the same in grey print.
 
 \code{"okabe"} is the eight-colour set of Okabe and Ito (2008),
-distinguishable under the common forms of colour-vision deficiency.
+distinguishable under the common forms of colour-vision deficiency,
+in the order blue, vermilion, bluish green, orange, reddish purple,
+sky blue, yellow, black (the first colours contrast most).
 \code{"diverging"} has three anchors (blue \verb{#2166AC}, grey \verb{#8C8C8C},
 orange-red \verb{#D6604D}) and is used for changes and residuals;
 \code{"sequential"} has five blues from light to dark, and \code{"grey"} five
@@ -75,5 +77,6 @@ plot(1:8, pch = 19, cex = 3, col = blpal())
 \references{
 Okabe, M. and Ito, K. (2008). Color Universal Design (CUD):
 how to make figures and presentations that are friendly to colorblind
-people. \url{https://jfly.uni-koeln.de/color/}
+people. Web page, first published 20 November 2002, last modified
+24 September 2008. \url{https://jfly.uni-koeln.de/color/}
 }

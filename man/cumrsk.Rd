@@ -22,24 +22,77 @@ or the number at risk at each age.}
 }
 \value{
 A data frame of class \code{cumrsk}: \code{age}, \code{hazard}, \code{atrisk},
-\code{cumrisk}, \code{lo}, \code{hi} (\code{NA} with death rates).
+\code{cumrisk}, \code{lo}, \code{hi} (\code{NA} with death rates). \code{hazard} and \code{cumrisk}
+are shares from 0 to 1.
 }
 \description{
 The share of a birth cohort that has had a first arrest, conviction or
 prison admission by each age, from first events by age and the
 population: the hazard at each age is the first events over those
 still without one, and the cumulative risk is one minus the product of
-the complements, with Greenwood's interval on the log scale of the
-survival (Bonczar 2003; Pettit and Western 2004). With death rates the
-first events count only among the cohort still alive, and no interval
-is given.
+the complements (Bonczar 2003; Pettit and Western 2004). With death
+rates the first events count only among the cohort still alive, and no
+interval is given.
+}
+\details{
+The interval is that of \eqn{\log(-\log S)}{log(-log S)}, with
+\eqn{S} one less the cumulative risk and Greenwood's variance of
+\eqn{\log S}{log S}, \eqn{V = \sum h_j / (n_j (1 - h_j))}{V =
+sum h / (n (1 - h))} over the ages so far (\eqn{h_j}{h} the hazard,
+\eqn{n_j}{n} those at risk):
+\deqn{\mathrm{lo} = 1 - S^{\exp(w)}, \qquad \mathrm{hi} = 1 -
+  S^{\exp(-w)}, \qquad w = \frac{z \sqrt{V}}{\log S},}{lo = 1 -
+  S^exp(w), hi = 1 - S^exp(-w), w = z sqrt(V) / log S,}
+with \eqn{z} the normal quantile of \code{level} (Kalbfleisch and Prentice
+2002; \code{conf.type = "log-log"} of \code{survival::survfit()}). Unlike the
+interval on the log scale of \eqn{S} alone, it stays inside
+\eqn{[0, 1]}: with few events and \eqn{S} near 1 that one gives a
+lower limit below 0. Before any event (\eqn{S = 1}) the interval is
+the point 0, and once every one has had an event it is the point 1.
+
+At age \eqn{a_j}, with \eqn{e_j} first events and \eqn{N_j} at risk
+(\code{atrisk}, or the population \eqn{P_j} times \eqn{1 - F_{j-1}}), the
+hazard is \eqn{h_j = e_j / N_j} and
+\deqn{F_j = 1 - S_j, \qquad S_j = \prod_{i \le j} (1 - h_i),}{F_j = 1 -
+  S_j, S_j = prod_(i <= j) (1 - h_i),}
+with Greenwood's variance of \eqn{\log S_j}{log S_j},
+\eqn{V_j = \sum_{i \le j} h_i / \{N_i (1 - h_i)\}}{V_j = sum_(i <= j)
+h_i / (N_i (1 - h_i))}, the \eqn{V} of the interval above. With death
+rates \eqn{q_i}, \eqn{F_j =
+\sum_{i \le j} L_i h_i}{F_j = sum_(i <= j) L_i h_i}, with \eqn{L_1 = 1}
+and \eqn{L_{i+1} = L_i (1 - h_i - q_i)}{L_(i+1) = L_i (1 - h_i - q_i)}
+the share alive and without a first event.
+
+The cumulative risk is a synthetic-cohort figure: it applies the
+hazards of one period to a single cohort, and reads as "the share who
+would have a first event by this age if these rates held".
+
+Errors: \code{age} not increasing or not finite; \code{ev} below 0; \code{pop} or
+\code{atrisk} not above 0; \code{dth} not from 0 to below 1; more first events
+(and deaths) than people at risk at some age; \code{level} not between 0 and
+1.
 }
 \examples{
 cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
 }
 \references{
+Bonczar, T. P. (2003). \emph{Prevalence of Imprisonment in the U.S.
+Population, 1974-2001}. Bureau of Justice Statistics Special Report,
+NCJ 197976. Washington, DC: U.S. Department of Justice.
+
+Greenwood, M. (1926). \emph{The Natural Duration of Cancer}. Reports on
+Public Health and Medical Subjects, 33. London: His Majesty's
+Stationery Office.
+
+Kalbfleisch, J. D. and Prentice, R. L. (2002). \emph{The Statistical
+Analysis of Failure Time Data}, 2nd ed. Hoboken, NJ: Wiley.
+\doi{10.1002/9781118032985}
+
 Pettit, B. and Western, B. (2004). Mass imprisonment and the
 life course: race and class inequality in U.S. incarceration.
 \emph{American Sociological Review}, 69(2), 151-169.
 \doi{10.1177/000312240406900201}
+}
+\seealso{
+\code{\link[=agemix]{agemix()}}.
 }

@@ -23,15 +23,42 @@ matrix of Morrill's \code{D}; and \code{delta}.
 \description{
 The evenness of groups across areal units (Massey and Denton 1988),
 from a table of counts with one row per unit and one column per group:
-Duncan's dissimilarity \verb{D = sum |x_ik / X_k - x_il /} \verb{X_l| / 2} between
-each pair of groups (the share of either group that would have to move
-for the two to be spread alike), and for each group against the rest
-the segregation index \code{IS}, Theil's entropy index \code{H}, Atkinson's index
-with shape \code{delta} and the Gini index. With weights \code{w} between the
-units, Morrill's (1991) adjusted \code{D} subtracts the weighted mean
-absolute difference of the pair's shares between neighbouring units, so
-that segregation across a boundary counts less than segregation within.
-Units with no one in them are left out. That \code{D} lies between 0 and 1 is
+Duncan's dissimilarity between each pair of groups \eqn{k} and \eqn{l},
+\deqn{D_{kl} = \frac{1}{2} \sum_i \Big| \frac{x_{ik}}{X_k} -
+  \frac{x_{il}}{X_l} \Big|,}{D_kl = (1/2) sum_i |x_ik / X_k - x_il /
+  X_l|,}
+\eqn{x_{ik}} the count of group \eqn{k} in unit \eqn{i} and \eqn{X_k}
+its total (the share of either group that would have to move for the
+two to be spread alike), and for each group \eqn{k} against the rest,
+with \eqn{t_i} the unit's total, \eqn{T} the grand total, \eqn{p_i =
+x_{ik} / t_i}, \eqn{P = X_k / T} and \eqn{E(p) = -p \log p - (1 - p)
+\log(1 - p)}{E(p) = -p log p - (1 - p) log(1 - p)} (Massey and Denton
+1988),
+\deqn{IS = \frac{1}{2} \sum_i \Big| \frac{x_{ik}}{X_k} - \frac{t_i -
+  x_{ik}}{T - X_k} \Big|, \qquad H = \sum_i \frac{t_i (E(P) -
+  E(p_i))}{T \, E(P)},}{IS = (1/2) sum_i |x_ik / X_k - (t_i - x_ik) / (T -
+  X_k)|, H = sum_i t_i (E(P) - E(p_i)) / (T E(P)),}
+\deqn{A = 1 - \frac{P}{1 - P} \Big( \sum_i \frac{(1 - p_i)^{1-\delta}
+  p_i^{\delta} t_i}{P T} \Big)^{1/(1-\delta)}, \qquad G = \frac{\sum_i
+  \sum_j t_i t_j |p_i - p_j|}{2 T^2 P (1 - P)},}{A = 1 - P / (1 - P)
+  (sum_i (1 - p_i)^(1 - delta) p_i^delta t_i / (P T))^(1 / (1 - delta)),
+  G = sum_i sum_j t_i t_j |p_i - p_j| / (2 T^2 P (1 - P)),}
+the segregation index, Theil's entropy index, Atkinson's index with
+shape \eqn{\delta} (\code{delta}) and the Gini index; all four are 0 when
+every unit has the group's overall share and 1 at complete separation
+(\code{NA} when the group is everyone). With weights \eqn{w_{ij}} between
+the units, Morrill's (1991) adjusted
+\deqn{D^{adj}_{kl} = D_{kl} - \frac{\sum_i \sum_j w_{ij} |z_i -
+  z_j|}{\sum_i \sum_j w_{ij}}, \qquad z_i = \frac{x_{ik}}{x_{ik} +
+  x_{il}}}{Dadj_kl = D_kl - sum_ij w_ij |z_i - z_j| / sum_ij w_ij, z_i =
+  x_ik / (x_ik + x_il)}
+(\eqn{z_i = 0} when the unit has neither group) subtracts the weighted
+mean absolute difference of the pair's shares between neighbouring
+units, so that segregation across a boundary counts less than
+segregation within. Units with no one in them are left out. The indices
+describe how groups are spread over the units; they say nothing about
+why, and they change with the size and the boundaries of the units. That \code{D}
+lies between 0 and 1 is
 proved in Lean: see \code{proof("dissix")}.
 }
 \examples{
@@ -51,4 +78,7 @@ segregation. \emph{Social Forces}, 67(2), 281-315. \doi{10.2307/2579183}
 Morrill, R. L. (1991). On the measure of geographic segregation.
 \emph{Geography Research Forum}, 11, 25-36.
 \doi{10.64166/p1b4ca43}
+}
+\seealso{
+\code{\link[=spwt]{spwt()}} for the weights, \code{\link[=gmoran]{gmoran()}}
 }

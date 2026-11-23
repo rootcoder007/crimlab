@@ -25,9 +25,12 @@ the same distribution, by Pearson's chi-square on the 2-by-k table of
 their counts.
 }
 \details{
-With pooled shares \eqn{\hat\pi_j = (x_j + y_j)/(n_x + n_y)},
+With pooled shares \eqn{\hat\pi_j = (x_j + y_j)/(n_x + n_y)}{pi_j = (x_j +
+y_j) / (nx + ny)},
 \deqn{X^2 = \sum_j \frac{(x_j - n_x\hat\pi_j)^2}{n_x\hat\pi_j} +
-\frac{(y_j - n_y\hat\pi_j)^2}{n_y\hat\pi_j}} on \eqn{k - 1} degrees of
+\frac{(y_j - n_y\hat\pi_j)^2}{n_y\hat\pi_j}}{X2 = sum_j (x_j - nx
+pi_j)^2 / (nx pi_j) + (y_j - ny pi_j)^2 / (ny pi_j)} on \eqn{k - 1}
+degrees of
 freedom. Three branches, named in the attribute \code{method}:
 \code{"chi-square approximation"} when every expected count is at least 5;
 \verb{"Monte Carlo permutation} \verb{(small expected counts)"} otherwise, the
@@ -54,6 +57,14 @@ drfthomog(a, sample(c("x", "y", "z"), 300, TRUE, prob = c(0.7, 0.2, 0.1)))
 drfthomog(c(a = 30, b = 20), c(a = 25, b = 25))
 attr(drfthomog(c(a = 3, b = 1, c = 2), c(a = 1, b = 4, c = 1)), "method")
 try(drfthomog(c(1, 2), c(a = 3)))
+}
+\references{
+Pearson, K. (1900). On the criterion that a given system of
+deviations from the probable in the case of a correlated system of
+variables is such that it can be reasonably supposed to have arisen
+from random sampling. \emph{The London, Edinburgh, and Dublin
+Philosophical Magazine and Journal of Science}, 50(302), 157-175.
+\doi{10.1080/14786440009463897}
 }
 \seealso{
 \code{\link[=drftchisq]{drftchisq()}}, \code{\link[stats:chisq.test]{stats::chisq.test()}}.

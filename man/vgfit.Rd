@@ -37,6 +37,20 @@ variance of the values and a quarter of the largest distance. The
 covariance matrix gets \code{1e-8} of the variance on its diagonal so that
 it stays positive definite.
 }
+\details{
+With nugget \eqn{c_0}, partial sill \eqn{c_1} and range \eqn{a}, the
+semivariance at distance \eqn{h > 0} is \eqn{\gamma(h) = c_0 + c_1
+s(h)}{gamma(h) = c0 + c1 s(h)} (0 at \eqn{h = 0}), with
+\deqn{s(h) = \tfrac{3}{2}\tfrac{h}{a} - \tfrac{1}{2}\big(\tfrac{h}{a}\big)^3
+\ (h < a),\ 1\ (h \ge a); \quad s(h) = 1 - e^{-h/a}; \quad s(h) = 1
+- e^{-(h/a)^2}}{s(h) = 1.5 h / a - 0.5 (h / a)^3 for h < a, 1 beyond
+(spherical); 1 - exp(-h / a) (exponential); 1 - exp(-(h / a)^2)
+(Gaussian)}
+for the spherical, exponential and Gaussian models; the covariance is
+\eqn{c_0 + c_1 - \gamma(h)}{c0 + c1 - gamma(h)}. For the exponential
+and Gaussian models \code{range} is a scale: the semivariance reaches 95\%
+of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40, 0, 10), y = runif(40, 0, 10))

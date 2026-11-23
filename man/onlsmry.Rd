@@ -48,12 +48,22 @@ double arithmetic. Each block's sums are taken in two passes, as
 \code{var()} takes them, so values far from zero keep their digits.
 Memory stays constant in the number of blocks.
 
-The state is \eqn{(n, \bar{x}, M_2, M_3, M_4)} with
-\eqn{M_k = \sum (x_i - \bar{x})^k}. \code{smrystat()} reports the sample
-variance \eqn{M_2 / (n - 1)}, the moment skewness
-\eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}} and the excess kurtosis
-\eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3} (the biased moment estimators,
-without small-sample correction). \code{NA} values are dropped from every
+The state is \eqn{(n, \bar{x}, M_2, M_3, M_4)}{(n, xbar, M2, M3, M4)}
+with \eqn{M_k = \sum (x_i - \bar{x})^k}{M_k = sum (x_i - xbar)^k}. Two
+states \eqn{A} and \eqn{B} merge, with \eqn{\delta = \bar x_B - \bar
+x_A}{d = xbar_B - xbar_A} and \eqn{n = n_A + n_B}, as
+\deqn{\bar x = \bar x_A + \delta \frac{n_B}{n}, \qquad M_2 = M_{2A} +
+  M_{2B} + \delta^2 \frac{n_A n_B}{n},}{xbar = xbar_A + d n_B / n, M2 =
+  M2_A + M2_B + d^2 n_A n_B / n,}
+\deqn{M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} +
+  3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},}{M3 = M3_A + M3_B + d^3 n_A
+  n_B (n_A - n_B) / n^2 + 3 d (n_A M2_B - n_B M2_A) / n,}
+and \eqn{M_4} in the same way. \code{smrystat()} reports the sample
+variance \eqn{M_2 / (n - 1)}{M2 / (n - 1)}, the moment skewness
+\eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}}{g1 = (M3 / n) / (M2 / n)^(3/2)} and
+the excess kurtosis \eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3}{g2 = (M4 / n) /
+(M2 / n)^2 - 3} (the biased moment estimators, without small-sample
+correction). \code{NA} values are dropped from every
 block. Undefined quantities are \code{NaN}: the mean for \eqn{n = 0}, the
 variance for \eqn{n < 2}, the skewness for \eqn{n < 3} and the kurtosis
 for \eqn{n < 4}, and both shape statistics for a constant column.

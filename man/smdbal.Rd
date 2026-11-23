@@ -33,8 +33,9 @@ a verdict by a threshold; and the overlap of the propensity between the
 arms.
 }
 \details{
-The standardised mean difference is \verb{(m1 - m0) / sqrt((s1^2 +} \verb{s0^2) / 2)}
-(Imbens and Rubin 2015): means weighted by \code{w} when given, the
+The standardised mean difference is
+\eqn{(m_1 - m_0) / \sqrt{(s_1^2 + s_0^2) / 2}}{(m1 - m0) / sqrt((s1^2 +
+s0^2) / 2)} (Imbens and Rubin 2015): means weighted by \code{w} when given, the
 standard deviations always those of the unweighted arms, as 'cobalt'
 computes it by default, so that weighting moves only the numerator. The
 variance ratio is \code{s1^2 / s0^2}, weighted when \code{w} is given (with the
@@ -58,8 +59,8 @@ smdbal(x, d, w = w)$tab
 }
 \references{
 Imbens, G. W. and Rubin, D. B. (2015). \emph{Causal Inference for
-Statistics, Social, and Biomedical Sciences}. Cambridge University
-Press. \doi{10.1017/CBO9781139025751}
+Statistics, Social, and Biomedical Sciences}. Cambridge: Cambridge
+University Press. \doi{10.1017/CBO9781139025751}
 
 Cole, S. R. and Hernan, M. A. (2008). Constructing inverse probability
 weights for marginal structural models. \emph{American Journal of

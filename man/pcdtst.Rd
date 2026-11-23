@@ -26,10 +26,16 @@ together across units, the test Andreatta et al. (2023, p. 1376) run on
 the residuals of their waste-crime models before deciding a spatial
 model is not needed. For each pair of units the correlation \code{rho_ab} of
 their values over the \code{T_ab} periods they share, about the means over
-those periods; \verb{CD = sum sqrt(T_ab) rho_ab /} \code{sqrt(m)} over the \code{m}
-pairs, which for a balanced panel of \code{N} units and \code{T} periods is
-\verb{sqrt(2 T / (N (N - 1))) sum rho_ab}, standard normal under no
-dependence. Pairs that share fewer than two periods, or along which a
+those periods;
+\deqn{CD = \frac{1}{\sqrt{m}} \sum_{a < b} \sqrt{T_{ab}} \,
+  \hat\rho_{ab}}{CD = sum_(a < b) sqrt(T_ab) rho_ab / sqrt(m)}
+over the \eqn{m} pairs, which for a balanced panel of \eqn{N} units
+and \eqn{T} periods is \eqn{\sqrt{2T / (N (N - 1))} \sum
+\hat\rho_{ab}}{sqrt(2 T / (N (N - 1))) sum rho_ab}, standard normal
+under no dependence (Pesaran 2021). A large \eqn{|CD|}{|CD|} says the units
+move together (a common shock, a spatial spill-over); positive and
+negative correlations can cancel in \eqn{CD}, which \code{absrho} shows. Pairs
+that share fewer than two periods, or along which a
 unit does not vary, are left out. This is the statistic of
 \code{plm::pcdtest(test = "cd")}. For dependence between neighbours rather
 than across all pairs, use \code{\link[=gmoran]{gmoran()}} on each period's residuals, as
@@ -51,4 +57,11 @@ Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023).
 Digging into waste: an analysis of waste crime in the Italian
 provinces. \emph{Regional Studies}, 57(7), 1367-1379.
 \doi{10.1080/00343404.2022.2135697}
+
+Pesaran, M. H. (2021). General diagnostic tests for cross-sectional
+dependence in panels. \emph{Empirical Economics}, 60(1), 13-50.
+\doi{10.1007/s00181-020-01875-7}
+}
+\seealso{
+\code{\link[=fepnl]{fepnl()}}, \code{\link[=gmoran]{gmoran()}}, \code{\link[=gmmpnl]{gmmpnl()}}
 }

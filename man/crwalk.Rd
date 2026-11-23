@@ -51,10 +51,13 @@ Shigesada 1983): steps of independent lengths and changes of heading
 gives the mean and mean squared step and the mean cosine and sine of
 the turns; the expected squared displacement after \code{k} moves is
 Kareiva and Shigesada's for symmetric turning (mean sine 0),
-\verb{k E l^2 + 2 (E l)^2 c / (1 -} \verb{c) (k - (1 - c^k) / (1 - c))}, next to the
-observed
-mean over every start. The walk is then continued \code{nsim} times for \code{h}
-steps from the last location and heading, each turn and step drawn
+\deqn{E(R_k^2) = k\, E(l^2) + 2 (E l)^2 \frac{c}{1 - c} \Big(k - \frac{1 -
+  c^k}{1 - c}\Big),}{E(R_k^2) = k E(l^2) + 2 (E l)^2 c / (1 - c) (k - (1
+  - c^k) / (1 - c)),}
+with \eqn{l} the step length and \eqn{c} the mean cosine of the turns
+(the limit as \eqn{c \to 1}{c -> 1} for straight walks), next to the
+observed mean over every start. The walk is then continued \code{nsim} times for
+\code{h} steps from the last location and heading, each turn and step drawn
 independently and uniformly from the observed ones (an empirical
 correlated random walk), and the simulated positions summarise where
 the next events may fall. It describes movement; it does not identify

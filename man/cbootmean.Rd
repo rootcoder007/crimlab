@@ -46,6 +46,7 @@ identical(cbootmean(x, 10, seed = 1), cbootmean(x, 100, seed = 1)[1:10])
 try(cbootmean(x, B = 0))
 }
 \references{
-Efron B, Tibshirani RJ (1993). \emph{An Introduction to the
-Bootstrap}. Chapman and Hall.
+Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to
+the Bootstrap}. Chapman and Hall, New York.
+\doi{10.1201/9780429246593}
 }

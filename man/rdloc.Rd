@@ -99,26 +99,48 @@ use the sharp design in space: crime counts by distance to a
 restriction border, a line on each side, within a window.
 }
 \details{
-The fit. With \code{r} the running variable less \code{cut} and \code{D = 1(r >= 0)},
-weighted least squares of \code{y} on \verb{1, D, r, D r} with weights \code{K(r / h)}; the coefficient of \code{D} is the jump, the difference of the two
+Use it when a rule assigns a treatment by a threshold in a measured
+score (a risk score, a distance, a date) and the question is whether
+the outcome jumps there. The estimate is local: it holds for units near
+the cutoff, and it is credible only when units cannot place themselves
+on one side of it (see \code{\link[=rddens]{rddens()}}).
+
+The fit. With \eqn{r_i} the running variable less \code{cut},
+\eqn{D_i = 1(r_i \ge 0)}{D_i = 1(r_i >= 0)} and \eqn{h} the bandwidth,
+\deqn{(\hat\alpha, \hat\tau, \hat\beta, \hat\gamma) =
+  \arg\min \sum_i K(r_i / h) \, (y_i - \alpha - \tau D_i - \beta r_i -
+  \gamma D_i r_i)^2,}{(alpha, tau, beta, gamma) = argmin sum_i K(r_i /
+  h) (y_i - alpha - tau D_i - beta r_i - gamma D_i r_i)^2,}
+and the jump \eqn{\hat\tau}{tau} is the difference of the two
 local-linear intercepts. Fuzzy (\code{trt} given): two-stage least squares
 of \code{y} on the treatment, instrumented by \code{D}, with \verb{1, r, D r} and the
 same weights, which is the ratio of the jumps in \code{y} and in the
-treatment. Kernels (\code{kern}, each on \verb{[-1, 1]}): \code{"tri"} (the default,
-\verb{1 - |u|}, the edge kernel Imbens and Kalyanaraman recommend, p. 941),
-\code{"uni"} (a constant: a plain window, as Carrillo et al.), \code{"epa"}
-(\code{3/4 (1 - u^2)}).
+treatment. Kernels (\code{kern}, each on \eqn{[-1, 1]}): \code{"tri"} (the
+default, \eqn{K(u) = 1 - |u|}, the edge kernel Imbens and Kalyanaraman
+recommend, p. 941), \code{"uni"} (a constant: a plain window, as Carrillo
+et al.), \code{"epa"} (\eqn{K(u) = \frac{3}{4}(1 - u^2)}{K(u) = 3/4 (1 -
+u^2)}).
 
 The bandwidth (\code{bw}): \code{"ik"} (the default), the algorithm of Imbens and
 Kalyanaraman (2012, section 4.2, steps 1-3, equations 11-17, p.
-941-943) for the outcome: a pilot \verb{h1 = 1.84 S_X N^(-1/5)} for the
-density and the variances at the cutoff, a cubic with a jump for the
-third derivative, local quadratics within \code{h2} for the second
-derivatives, the regularisation terms \verb{2160 sigma^2 / (N2 h2^4)}, and
-\verb{h = C_K ((sigma-^2 +} \verb{sigma+^2) / (f (dm^2 + r+ +} \verb{r-)))^(1/5) N^(-1/5)}
-with \verb{C_K = (C2 / (4 C1))^(1/5)} from the kernel's moments (their Lemma
-3.1; 3.4375 for the triangle, 2.70 for the uniform on \verb{[-1, 1]}, which
-is their 5.40 for the uniform on \verb{[-1/2, 1/2]}). For a fuzzy design it
+941-943) for the outcome: a pilot
+\eqn{h_1 = 1.84 S_X N^{-1/5}}{h1 = 1.84 S_X N^(-1/5)} (\eqn{S_X} the
+standard deviation of the running variable, \eqn{N} the rows) for the
+density \eqn{f} and the variances \eqn{\sigma_-^2}{sigma-^2},
+\eqn{\sigma_+^2}{sigma+^2} at the cutoff, a cubic with a jump for the
+third derivative, local quadratics within \eqn{h_{2,\pm}}{h2} for the
+second derivatives \eqn{m_\pm''}{m''}, the regularisation terms
+\eqn{r_\pm = 2160 \sigma_\pm^2 / (N_{2,\pm} h_{2,\pm}^4)}{r+- = 2160
+sigma^2 / (N2 h2^4)} (\eqn{N_{2,\pm}}{N2} the rows within
+\eqn{h_{2,\pm}}{h2}), and
+\deqn{h = C_K \left(\frac{\sigma_-^2 + \sigma_+^2}{f \,
+  ((m_+'' - m_-'')^2 + r_+ + r_-)}\right)^{1/5} N^{-1/5}}{h = C_K
+  ((sigma-^2 + sigma+^2) / (f ((m+'' - m-'')^2 + r+ + r-)))^(1/5)
+  N^(-1/5)}
+with \eqn{C_K = (C_2 / (4 C_1))^{1/5}}{C_K = (C2 / (4 C1))^(1/5)} from
+the kernel's moments (their Lemma 3.1; 3.4375 for the triangle, 2.70
+for the uniform on \verb{[-1, 1]}, which is their 5.40 for the uniform on
+\verb{[-1/2, 1/2]}). For a fuzzy design it
 is the outcome's bandwidth, the simplification the paper offers (p.
 946); its fuzzy formula (equation 24) is not built, as the paper does
 not say at which bandwidth its preliminary \code{tau} is estimated. \code{"user"}:
@@ -180,6 +202,10 @@ Carrillo, P. E., Lopez-Luzuriaga, A. and Malik, A. S. (2018).
 Pollution or crime: the effect of driving restrictions on criminal
 activity. \emph{Journal of Public Economics}, 164, 50-69.
 \doi{10.1016/j.jpubeco.2018.05.007}
+
+Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in
+economics. \emph{Journal of Economic Literature}, 48(2), 281-355.
+\doi{10.1257/jel.48.2.281}
 }
 \seealso{
 \code{\link[=rddens]{rddens()}}, \code{\link[=ivfe]{ivfe()}}

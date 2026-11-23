@@ -22,7 +22,9 @@ The coefficients of \code{\link[=gologt]{gologt()}} laid out as a table: one row
 threshold of the outcome, one column per term, so that a covariate's
 slopes can be read across the cuts of the scale (a parallel covariate
 repeats its one slope), with their standard errors and, for the free
-covariates, the Wald test that the slopes are equal.
+covariates, the Wald test that the slopes are equal. For a fit with
+\code{fam = "acat"} the rows are the pairs of neighbouring levels and the
+slopes the log odds ratios of each level against the one below.
 }
 \examples{
 set.seed(8)

@@ -28,13 +28,26 @@ whenever \code{true} is not 0), \code{d1} and \code{d0}.
 When the group a person is recorded in (an officer's perception of race,
 say) differs at random from the true one, with the same error rates
 whatever the outcome, the measured groups are mixtures of the true ones.
-The measured risk difference is then the true one times the factor
-\verb{(se + sp - 1) p (1 - p) / (d1 d0)}, where \code{d1} and \code{d0} are the shares
-recorded in each group. For any sensitivity and specificity it is never
+With \eqn{p} the true share in group 1 and \eqn{d_1 = p\,\mathrm{se} +
+(1 - p)(1 - \mathrm{sp})}{d1 = p se + (1 - p)(1 - sp)} and \eqn{d_0 =
+1 - d_1}{d0 = 1 - d1} the shares recorded in each group, the measured
+risk difference is the true one times a factor, \deqn{m_1 - m_0 =
+(r_1 - r_0) \frac{(\mathrm{se} + \mathrm{sp} - 1)\, p (1 - p)}{d_1
+d_0},}{m1 - m0 = (r1 - r0) (se + sp - 1) p (1 - p) / (d1 d0),} with
+\eqn{m_1 = (p\,\mathrm{se}\, r_1 + (1 - p)(1 - \mathrm{sp})\, r_0) /
+d_1}{m1 = (p se r1 + (1 - p)(1 - sp) r0) / d1} the risk among those
+recorded in group 1, and \eqn{m_0} likewise. For any sensitivity and
+specificity it is never
 larger in size than the true difference, so a disparity in recorded data
 understates the true one; with \code{se + sp >= 1} it never has the opposite
 sign, while with \code{se + sp < 1} a difference other than 0 has it. See
-\code{proof("misrd")}.
+\code{proof("misrd")}. The result assumes the error rates are the same
+whatever the outcome; when officers' perception depends on the
+encounter (a stop that ends in a search), the bias can go either way.
+}
+\details{
+Errors: a risk, \code{se} or \code{sp} outside 0 to 1, \code{prev} not strictly
+between 0 and 1, rates that leave a recorded group empty.
 }
 \examples{
 misrd(r1 = 0.3, r0 = 0.1, prev = 0.4, se = 0.8, sp = 0.9)

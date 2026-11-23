@@ -29,7 +29,11 @@ suicide risk and suicide watch alerts); its configuration is the tuple
 of the flags, \verb{(1, 0, 0)} for a mental health alert alone, coded as the
 text \code{"100"}. Alert complexity is the number of distinct configurations
 the person-year's records span, and \code{cx}, complexity of two or more, is
-the treatment of Ruhela (2026, Appendix H).
+the treatment of Ruhela (2026, Appendix H). With \eqn{c_r} the
+configuration of record \eqn{r} and \eqn{K} the configurations counted
+(\code{keep}, or all), \deqn{\mathrm{ac} = \big|\{c_r : r = 1, \dots, R\}
+\cap K\big|, \quad \mathrm{cx} = 1(\mathrm{ac} \ge 2).}{ac = |{c_r :
+r = 1, ..., R} and K|, cx = 1(ac >= 2).}
 }
 \details{
 \code{cx = 1} holds exactly when two records are in different
@@ -42,6 +46,13 @@ falls when a record is added, and is at most the number of
 configurations allowed. \code{keep} restricts the count to the
 configurations given (the published analysis counts the six seen in
 the release and ignores any other). The work is \verb{O(n log n)}.
+Records with \code{id} or any flag missing, or with a flag in none of the
+accepted forms, are dropped; \code{anyal} looks at every configuration,
+counted or not.
+
+Errors: \code{flags} not columns of one length, \code{id} not one label per
+record, no record with \code{id} and every flag present, \code{keep} not codes
+with one digit per flag.
 }
 \examples{
 f <- data.frame(mh = c("Yes", "No", "No", "Yes"),

@@ -26,9 +26,14 @@ results and the way to include isolated nodes.}
 The modularity, one number.
 }
 \description{
-\verb{Q = sum over communities of} \verb{in / 2m - res (tot / 2m)^2}, where \verb{in} is
-the weight of edges inside the community (counted from both ends),
-\code{tot} the summed strength of its nodes and \verb{2m} the total strength
+How much more weight falls inside the communities of a partition than
+chance would put there, given each node's strength:
+\deqn{Q = \sum_c \Big[\frac{\mathrm{in}_c}{2m} - \gamma
+\Big(\frac{\mathrm{tot}_c}{2m}\Big)^2\Big],}{Q = sum_c [in_c / (2m) -
+gamma (tot_c / (2m))^2],} where \eqn{\mathrm{in}_c}{in_c} is the weight
+of edges inside community \eqn{c} (counted from both ends),
+\eqn{\mathrm{tot}_c}{tot_c} the summed strength of its nodes, \eqn{2m}
+the total strength and \eqn{\gamma}{gamma} the resolution \code{res}
 (Newman and Girvan 2004), on the undirected, weighted graph. At \code{res = 1} it lies between -1/2 and 1 (\code{proof("ntmod")}). \code{NaN} for a graph
 without edges. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
 }

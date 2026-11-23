@@ -40,7 +40,7 @@ nombt(v, f$ideal, f$normals, f$cuts, nboot = 5)$se
 \references{
 Lewis, J. B. and Poole, K. T. (2004). Measuring bias and
 uncertainty in ideal point estimates via the parametric bootstrap.
-\emph{Political Analysis}, 12(2), 105-127.
+\emph{Political Analysis}, 12(2), 105-127. \doi{10.1093/pan/mph015}
 }
 \seealso{
 Other scaling:

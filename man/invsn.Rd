@@ -29,28 +29,7 @@ group, as below.}
 
 \item{rule}{With \code{by}, when a group is an inversion: \code{"all"} (every
 reading with both temperatures inverted), \code{"any"} or \code{"mean"} (the
-mean difference above 0).
-Cautions from a review of 81 studies that use the instrument (Yamada
-2026, section 7 and table 8, pp. 24-25), whose nine checks the help
-here follows. The instrument's strong first stages, mostly from China,
-do not carry over: in Sub-Saharan Africa and South Asia definitions
-drawn from published practice gave first stages that were strong yet
-second stages of opposite sign, and an inversion day moved PM2.5 by
-about one microgram per cubic metre, small beside the direct effects of
-the cold, still weather that comes with it, so the exclusion
-restriction fails through weather and season. The checks: (1) the
-reference layers must lie above ground everywhere in the study area;
-(2) the temperatures should be taken at local dawn; (3) report the
-share of zeros and the support of the instrument (the \code{diag} attribute
-of the result gives them); (4) estimate with both a pressure-level and
-a surface-layer definition and report both; (5) report the first stage
-in physical units relative to the mean exposure, not only its F (the
-\code{fstab} table of \code{\link[=ivfe]{ivfe()}}); (6) where two definitions are available,
-test them against each other (an over-identification test across
-them; not computed here); (7) run a placebo outcome without a pollution
-pathway (any outcome in \code{\link[=ivfe]{ivfe()}} or \code{\link[=ppmlcf]{ppmlcf()}}); (8) check robustness
-to place-by-month fixed effects; (9) validate the exposure against
-ground monitors at the scale of the contrasts used.}
+mean difference above 0).}
 }
 \value{
 A data frame: \code{diff}, the difference by \code{sign}; \code{inv}, 1 when
@@ -104,6 +83,37 @@ an instrument the inversion must affect the outcome only through the
 exposure; inversions come with cold, still, clear weather, which may
 change what people do as well, so weather controls matter (see
 \code{\link[=ivfe]{ivfe()}}).
+
+Cautions from a review of 81 studies that use the instrument (Yamada
+2026, section 7 and table 8, pp. 24-25), whose nine checks the help
+here follows. The instrument's strong first stages, mostly from China,
+do not carry over: in Sub-Saharan Africa and South Asia definitions
+drawn from published practice gave first stages that were strong yet
+second stages of opposite sign, and an inversion day moved PM2.5 by
+about one microgram per cubic metre, small beside the direct effects of
+the cold, still weather that comes with it, so the exclusion
+restriction fails through weather and season. The checks: (1) the
+reference layers must lie above ground everywhere in the study area;
+(2) the temperatures should be taken at local dawn; (3) report the
+share of zeros and the support of the instrument (the \code{diag} attribute
+of the result gives them); (4) estimate with both a pressure-level and
+a surface-layer definition and report both; (5) report the first stage
+in physical units relative to the mean exposure, not only its F (the
+\code{fstab} table of \code{\link[=ivfe]{ivfe()}}); (6) where two definitions are available,
+test them against each other (an over-identification test across
+them; not computed here); (7) run a placebo outcome without a pollution
+pathway (any outcome in \code{\link[=ivfe]{ivfe()}} or \code{\link[=ppmlcf]{ppmlcf()}}); (8) check robustness
+to place-by-month fixed effects; (9) validate the exposure against
+ground monitors at the scale of the contrasts used.
+
+In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
+\eqn{\Delta = T^{up} - T^{low}} (\code{"upper"}) or \eqn{-\Delta}
+(\code{"ground"}) is \code{diff} and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
+0}. With \code{by}, over the \eqn{n_g} readings of group \eqn{g} with both
+temperatures, \code{diff} is the mean difference and \eqn{inv_g =
+\prod_h 1(\Delta_h > 0)}{inv_g = 1 when every Delta_h > 0} (\code{"all"}),
+\eqn{\max_h 1(\Delta_h > 0)}{1 when some Delta_h > 0} (\code{"any"}) or
+\eqn{1(\bar\Delta_g > 0)}{1 when mean Delta_g > 0} (\code{"mean"}).
 }
 \examples{
 invsn(c(10, 5, 2), c(8, 6, 2))

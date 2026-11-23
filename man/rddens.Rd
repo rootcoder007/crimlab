@@ -60,19 +60,34 @@ local-linear smoothing of the bin heights on each side with the
 triangle kernel.
 }
 \details{
-The steps, as the paper states them. The bins: \verb{g(R) = floor((R - c) / b) b}
-\code{+ b / 2 + c} (equation 2, p. 702), so no bin straddles the cutoff,
-on a grid of width \code{b} over the support, each height the share of the
-rows in the bin over \code{b}; the binsize \code{b} by default \verb{2 s n^(-1/2)}
-with \code{s} the standard deviation of the running variable (p. 705, step
-1). The bandwidth \code{h} by default: a quartic in the bin midpoints on
-each side, \verb{3.348 (s2 (b - a) / sum} \verb{f''(X_j)^2)^(1/5)} with \code{s2} the
-quartic's mean squared error and \code{b - a} the side's length, averaged
-over the two sides (p. 705, step 2; the paper calls it a guide for
-subjective choice and halves it to undersmooth in its simulations, p.
-702-703). The estimate: \verb{theta = ln f+ - ln f-} from the two local-linear
-intercepts, with the standard error \verb{sqrt((1 / (n h)) (24 / 5) (1}
-\verb{/ f+ + 1 / f-))} (equation 5); the test uses the normal.
+The steps, as the paper states them. The bins:
+\eqn{g(R) = \lfloor (R - c) / b \rfloor b + b / 2 + c}{g(R) = floor((R -
+c) / b) b + b / 2 + c} (equation 2, p. 702), with \eqn{c} the cutoff,
+so no bin straddles the cutoff, on a grid of width \eqn{b} over the
+support, each height the share of the rows in the bin over \eqn{b}; the
+binsize by default \eqn{b = 2 s n^{-1/2}}{b = 2 s n^(-1/2)} with
+\eqn{s} the standard deviation of the running variable and \eqn{n} the
+rows (p. 705, step 1). The bandwidth by default: a quartic in the bin
+midpoints on each side, and
+\deqn{h = 3.348 \left(\frac{\hat\sigma^2 (b_{\max} - b_{\min})}{\sum_j
+  \hat f''(X_j)^2}\right)^{1/5}}{h = 3.348 (s2 (b - a) / sum
+  f''(X_j)^2)^(1/5)}
+with \eqn{\hat\sigma^2}{s2} the quartic's mean squared error,
+\eqn{b_{\max} - b_{\min}}{b - a} the side's length and
+\eqn{\hat f''(X_j)}{f''(X_j)} the quartic's second derivative at bin
+midpoint \eqn{X_j}, averaged over the two sides (p. 705, step 2; the
+paper calls it a guide for subjective choice and halves it to
+undersmooth in its simulations, p. 702-703). The estimate and its
+standard error (equation 5), from the two local-linear intercepts
+\eqn{\hat f^+}{f+} and \eqn{\hat f^-}{f-}:
+\deqn{\hat\theta = \ln \hat f^+ - \ln \hat f^-, \qquad
+  \mathrm{se} = \sqrt{\frac{1}{n h} \, \frac{24}{5}
+  \left(\frac{1}{\hat f^+} + \frac{1}{\hat f^-}\right)};}{theta = ln f+ -
+  ln f-, se = sqrt((1 / (n h)) (24 / 5) (1 / f+ + 1 / f-));}
+the test uses the normal. A positive \eqn{\hat\theta}{theta} is more
+mass just above the cutoff than just below; a small p-value is
+evidence of sorting around the cutoff, not proof of manipulation, and a
+large one does not prove its absence.
 
 \code{plot()} draws the bin heights and the smooth of each side,
 the log jump and its p-value in the axis title, and returns a list of

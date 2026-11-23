@@ -5,7 +5,16 @@
 \alias{print.gologt}
 \title{The generalised ordered logit}
 \usage{
-gologt(data, y, x, par = NULL, lev = NULL, level = 0.95, maxit = 500)
+gologt(
+  data,
+  y,
+  x,
+  par = NULL,
+  lev = NULL,
+  level = 0.95,
+  maxit = 500,
+  fam = c("cum", "acat")
+)
 
 \method{print}{gologt}(x, ...)
 }
@@ -30,6 +39,9 @@ strictly between 0 and 1.}
 
 \item{maxit}{The quasi-Newton steps: one whole number from 1.}
 
+\item{fam}{\code{"cum"}, the cumulative logit, or \code{"acat"}, the
+adjacent-category logit.}
+
 \item{...}{Not used by \code{print()}.}
 }
 \value{
@@ -39,7 +51,13 @@ a parallel slope; \code{est}, \code{se}, \code{z}, \code{p}, \code{lo}, \code{hi
 per covariate (\code{term}, \code{stat}, \code{df}, \code{p}; \code{NA} for a parallel one);
 \code{lr}, the test against proportional odds (\code{stat}, \code{df}, \code{p}; \code{NA} when
 every slope is parallel); \code{fit} (\code{loglik}, \code{aic}, \code{iter}, \code{conv}, 1
-when converged); \code{vcov}; \code{lev}; and \code{n}.
+when converged); \code{vcov}; \code{lev}; \code{n}; and, for \code{fam = "acat"} only,
+\code{fam}, \code{"acat"} (the cumulative fit has no \code{fam}, as before).
+
+Errors: fewer than three levels, or a level of \code{lev} absent; columns
+missing or not numeric or logical; \code{par} not among \code{x}; \code{level} not
+strictly between 0 and 1; fitted probabilities that are negative at
+points of the data (crossing slopes).
 }
 \description{
 An ordered outcome (a risk level, a charge's seriousness, a sentence
@@ -50,9 +68,14 @@ same way at every cut of the scale. For an outcome with levels
 (Peterson and Harrell 1990; Williams 2006, the parameterisation of
 'gologit2'); a covariate named in \code{par} keeps one slope for all the
 thresholds, as in the proportional-odds model, so that \code{par = x} is that
-model. O'Connell and Laniyonu (2025) find racial disparity in a risk
-tool concentrated at the low-to-medium cut and absent at the
-medium-to-high one, which a proportional-odds fit averages away.
+model. O'Connell and Laniyonu (2025) fit Bayesian ordinal models whose
+effects vary by threshold to the low, medium and high risk scores of
+people in Canadian federal prisons, and find the disadvantage of Black
+and Indigenous men in the offender security level larger at the
+low-to-medium threshold than at the medium-to-high one; a
+proportional-odds model would give a single effect for both. \code{gologt()}
+fits the cumulative form by maximum likelihood, not their Bayesian
+model, so its estimates are not expected to match theirs.
 }
 \details{
 The parameters are estimated by maximum likelihood (quasi-Newton steps
@@ -63,6 +86,58 @@ fit refuses such points within the data. \code{wald} tests, for each free
 covariate, that its slopes are equal at every threshold (the test
 'gologit2' uses to choose the parallel ones), and \code{lr} is the
 likelihood-ratio test of the fit against the proportional-odds model.
+
+In symbols, with \eqn{F(u) = 1 / (1 + e^{-u})}{F(u) = 1 / (1 +
+exp(-u))} and \eqn{\eta_j = \alpha_j + x^\top \beta_j}{eta_j = a_j +
+x'b_j} for \eqn{j = 1, \dots, M - 1}{j = 1, ..., M - 1},
+\deqn{P(y = 1) = 1 - F(\eta_1), \quad P(y = j) = F(\eta_{j-1}) -
+F(\eta_j), \quad P(y = M) = F(\eta_{M-1}),}{P(y = 1) = 1 - F(eta_1),
+P(y = j) = F(eta_(j-1)) - F(eta_j), P(y = M) = F(eta_(M-1)),}
+with \eqn{\beta_{jk} = \beta_k}{b_jk = b_k} for every \eqn{j} when
+covariate \eqn{k} is in \code{par}. A positive slope raises the chance of
+being above cut \eqn{j}; \eqn{e^{\beta_{jk}}}{exp(b_jk)} is the odds
+ratio for \eqn{y > j} per unit of covariate \eqn{k}. For a free
+covariate, the Wald statistic is
+\deqn{W = (R\hat\beta_k)^\top (R \hat V_k R^\top)^{-1} (R\hat\beta_k)}{W
+= (R b_k)' (R V_k R')^(-1) (R b_k)}
+with \eqn{\hat\beta_k}{b_k} its \eqn{M - 1} slopes, \eqn{\hat V_k}{V_k}
+their covariance and \eqn{R} the \eqn{M - 2} successive differences,
+referred to \eqn{\chi^2_{M-2}}{chi^2(M - 2)}; the likelihood-ratio
+statistic is \eqn{2(\ell - \ell_0)}{2 (l - l0)}, \eqn{\ell_0}{l0} the
+log likelihood with every covariate parallel, on \eqn{(M - 2)} times
+the number of free covariates degrees of freedom. Intervals are
+\eqn{\hat\theta \pm z_{(1 + c)/2}\,\mathrm{se}}{est +/- z se} at level
+\eqn{c}, and \code{p} is two-sided from the normal; \code{aic} is
+\eqn{-2\ell + 2q}{-2 l + 2 q}, \eqn{q} the number of parameters.
+
+With \code{fam = "acat"} the model is the adjacent-category logit instead
+(Agresti 2010): each pair of neighbouring levels has its own
+log odds,
+\deqn{\log\frac{P(y = j + 1)}{P(y = j)} = \alpha_j + x^\top\beta_j,
+\quad j = 1, \dots, M - 1,}{log(P(y = j + 1) / P(y = j)) = a_j + x'b_j,
+j = 1, ..., M - 1,}
+so that, with \eqn{S_1 = 0}{S_1 = 0} and \eqn{S_m = \sum_{j < m}
+(\alpha_j + x^\top\beta_j)}{S_m = sum over j < m of (a_j + x'b_j)},
+\eqn{P(y = m) = e^{S_m} / \sum_l e^{S_l}}{P(y = m) = exp(S_m) / sum_l
+exp(S_l)}. Here \eqn{e^{\beta_{jk}}}{exp(b_jk)} is the odds ratio of
+level \eqn{j + 1} against level \eqn{j} per unit of covariate
+\eqn{k}, and \eqn{-\alpha_j}{-a_j} is the threshold \eqn{\tau_j}{tau_j}
+of the form \eqn{x^\top\beta_j - \tau_j}{x'b_j - tau_j}. The
+probabilities are positive for every \eqn{x}, so slopes that differ by
+threshold never cross, and the likelihood is concave; with every slope
+free the model is the baseline-category (multinomial) logit
+reparameterised, its coefficients of level \eqn{m} the sums of the
+\eqn{\alpha_j}{a_j} and \eqn{\beta_j}{b_j} below it. \code{par} holds a
+slope equal across the pairs, \code{wald} and \code{lr} test the same equality,
+and the covariance is the inverse of the analytic Hessian. The two
+families are different models: their coefficients are on different
+scales and are not to be compared with each other. Use \code{"acat"} when a
+study reports adjacent-category effects, as the figures of O'Connell and
+Laniyonu (2025) appear to, or when a free cumulative fit crosses.
+
+A slope that differs between cuts describes the data; it does not by
+itself show that a tool treats people unfairly, and a difference by
+group may reflect variables the model leaves out.
 }
 \examples{
 set.seed(7)
@@ -75,6 +150,9 @@ d$risk <- factor(1 + (u < plogis(e1)) + (u < plogis(e2)), 1:3,
                  c("low", "med", "high"))
 r <- gologt(d, "risk", c("race", "age"), par = "age")
 r
+# the adjacent-category logit
+gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
+try(gologt(d, "risk", "race", fam = "probit"))
 }
 \references{
 Peterson, B. and Harrell, F. E. (1990). Partial proportional odds
@@ -85,9 +163,12 @@ Williams, R. (2006). Generalized ordered logit/partial proportional
 odds models for ordinal dependent variables. \emph{The Stata Journal},
 6(1), 58-82. \doi{10.1177/1536867X0600600104}
 
-O'Connell, M. and Laniyonu, A. (2025). Threshold-specific
-cumulative-logit models for actuarial-risk audit. \emph{Race and Justice},
-15(3), 428-453.
+O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
+assessments in Canadian federal prison. \emph{Race and Justice}, 15(3),
+428-453. \doi{10.1177/21533687231153993}
+
+Agresti, A. (2010). \emph{Analysis of Ordinal Categorical Data}, 2nd ed.
+Wiley. \doi{10.1002/9780470594001}
 }
 \seealso{
 \code{\link[=gocoef]{gocoef()}} for the slopes by threshold.

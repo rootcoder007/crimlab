@@ -14,7 +14,10 @@ between 0 and 1: one value, or one per ratio, matched to \code{lr} by name
 when both are named with unique names.}
 }
 \value{
-The posterior probabilities.
+The posterior probabilities, one per ratio, between 0 and 1.
+
+Errors: a ratio that is not a positive number; a prior not strictly
+between 0 and 1, or of a length neither 1 nor that of \code{lr}.
 }
 \description{
 Turns a likelihood ratio into the probability of the first hypothesis,
@@ -22,6 +25,24 @@ which needs a prior. A large ratio with a small prior can still leave that
 probability low; reading the ratio as the probability is the prosecutor's
 fallacy. See \code{proof("lrpost")}.
 }
+\details{
+By Bayes' rule in odds form, posterior odds are prior odds times the
+ratio, so with \eqn{\pi} the prior and \eqn{\mathrm{LR}}{LR} the ratio,
+\deqn{P = \frac{\pi\,\mathrm{LR}}{\pi\,\mathrm{LR} + 1 - \pi} =
+\frac{1}{1 + (1 - \pi) / (\pi\,\mathrm{LR})}.}{P = pi LR / (pi LR + 1
+- pi) = 1 / (1 + (1 - pi) / (pi LR)).}
+The prior is not a matter for the DNA: it comes from the other
+evidence, and a court may not let an expert state one.
+}
 \examples{
 lrpost(lr = 1e6, prior = 1 / 5e6)
+}
+\references{
+Thompson, W. C. and Schumann, E. L. (1987). Interpretation of
+statistical evidence in criminal trials: the prosecutor's fallacy and
+the defense attorney's fallacy. \emph{Law and Human Behavior}, 11(3),
+167-187. \doi{10.1007/BF01044641}
+}
+\seealso{
+\code{\link[=gtmp]{gtmp()}}, \code{\link[=kinidx]{kinidx()}}, \code{\link[=dbsrch]{dbsrch()}}.
 }

@@ -25,8 +25,11 @@ normality and randomisation), \code{zn}, \code{zr}, \code{pn}, \code{pr}, \code{
 }
 \description{
 Geary's (1954) contiguity ratio of values on units with spatial weights
-\code{w}: \verb{C = (n - 1) sum w_ij (x_i -} \verb{x_j)^2 / (2 S0 sum (x_i -} \verb{xbar)^2)}, 1
-under no autocorrelation, below 1 when neighbours are alike. Its variance
+\code{w},
+\deqn{C = \frac{(n - 1) \sum_{i,j} w_{ij} (x_i - x_j)^2}{2 S_0 \sum_i
+  (x_i - \bar x)^2}, \qquad S_0 = \sum_{i,j} w_{ij},}{C = (n - 1) sum
+  w_ij (x_i - x_j)^2 / (2 S0 sum (x_i - xbar)^2), S0 = sum w_ij,}
+1 under no autocorrelation, below 1 when neighbours are alike. Its variance
 is given under normality and under randomisation (Cliff and Ord 1981),
 with z statistics \code{(1 - C) / sd} and their upper normal tails, and, with
 \code{nsim > 0}, a permutation p-value against positive autocorrelation.

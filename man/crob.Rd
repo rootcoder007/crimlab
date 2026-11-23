@@ -76,11 +76,12 @@ cmed(c(1, NA, 3))
 try(cqnt(x, 1.5))
 }
 \references{
-Hyndman RJ, Fan Y (1996). Sample quantiles in statistical
-packages. \emph{The American Statistician} 50(4), 361--365.
+Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in
+statistical packages. \emph{The American Statistician}, 50(4), 361-365.
 \doi{10.1080/00031305.1996.10473566}
 
-Tukey JW (1977). \emph{Exploratory Data Analysis}. Addison-Wesley.
+Tukey, J. W. (1977). \emph{Exploratory Data Analysis}. Addison-Wesley,
+Reading, MA.
 }
 \seealso{
 \code{\link[=cmom]{cmom()}}, \code{\link[=ctrmmean]{ctrmmean()}}.

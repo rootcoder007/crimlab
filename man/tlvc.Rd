@@ -39,6 +39,32 @@ different sources for two items (a control and a recovered fragment, say)
 from their mean vectors, computed in logarithms from Cholesky factors so
 that atypical or distant items give a finite value.
 }
+\details{
+With \eqn{m} items, \eqn{n_i} measurements of item \eqn{i},
+\eqn{n = \sum_i n_i}, item means \eqn{\bar x_i} and overall mean
+\eqn{\mu = \bar x}, the background is
+\deqn{U = \frac{1}{n - m} \sum_i \sum_j (x_{ij} - \bar x_i)(x_{ij} -
+  \bar x_i)', \quad C = \frac{S_B - (m - 1) U}{n - \sum_i n_i^2 / n},}{U
+  = sum_ij (x_ij - xbar_i)(x_ij - xbar_i)' / (n - m), C = (S_B - (m - 1)
+  U) / (n - sum_i n_i^2 / n),}
+with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}. For item
+means \eqn{a}, \eqn{b} from \eqn{n_a}, \eqn{n_b} replicates,
+\eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
+\eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.
+Then
+\deqn{\log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b
+  + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],}{log LR
+  = (Q(a - mu, U / na + C) + Q(b - mu, U / nb + C) - Q(a - b, U / na + U /
+  nb) - Q(w - mu, U / nt + C)) / 2,}
+the normal form of Aitken and Lucy (2004). A positive value supports the
+same source, a negative one different sources; its size depends on the
+background collection as much as on the two items, so the value is
+evidence to weigh, not a decision on identity.
+
+Errors: fewer than 2 items, no more observations than items, an item
+without a measurement, non-finite values, \code{bg} not from \code{tlvc()}, and in
+\code{tlvlr()} a covariance matrix that is not positive definite.
+}
 \examples{
 set.seed(1)
 th <- matrix(rnorm(20, 10, 2), 10, 2)

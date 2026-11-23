@@ -139,7 +139,19 @@ bias-corrected interval of \code{\link[=rdloc]{rdloc()}}, the bootstrap interval
 standard errors, so \code{confint()} takes no other level; fit again with
 the \code{level} wanted. \code{\link[=sarml]{sarml()}} stores no interval, and its \code{confint()}
 is the normal one, estimate plus or minus the quantile times the
-standard error, at any \code{level}.
+standard error, at any \code{level}:
+\deqn{\hat\beta_j \pm z_{(1 + c)/2}\, \mathrm{se}(\hat\beta_j),}{beta_j
++/- z_((1 + c) / 2) se(beta_j),}
+with \eqn{\hat\beta_j}{beta_j} the estimate of term \eqn{j},
+\eqn{\mathrm{se}(\hat\beta_j)}{se(beta_j)} its standard error, \eqn{c}
+the level and \eqn{z_q} the \eqn{q} quantile of the standard normal
+distribution.
+
+Errors: an object with no table of estimates (not a complete fit); a
+\code{parm} naming a term the fit does not have; a \code{level} that is not one
+number strictly between 0 and 1, or, for a fit that stored its
+intervals, not the fit's own level; \code{vcov()} of a fit that stored no
+covariance matrix; \code{nobs()} of a fit that records no count of rows.
 
 \code{\link[=ppmlcf]{ppmlcf()}} (bootstrap) and \code{\link[=rdloc]{rdloc()}} (one estimate by two methods)
 store no covariance matrix, so they have no \code{vcov()}. The matrix of

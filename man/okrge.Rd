@@ -40,6 +40,17 @@ exponential model is fitted by weighted least squares to the 15-bin
 \code{\link[=vgemp]{vgemp()}} semivariogram with the weights \code{np / h^2} of Cressie (1985),
 which is fast but rougher than \code{\link[=vgfit]{vgfit()}}.
 }
+\details{
+The prediction at \eqn{s_0} is \eqn{\hat Z(s_0) = \sum_i \lambda_i
+Z(s_i)}{Z(s0) = sum_i l_i Z(s_i)}, the weights solving
+\deqn{\sum_j \lambda_j \gamma(s_i - s_j) + m = \gamma(s_i - s_0), \quad
+\sum_j \lambda_j = 1,}{sum_j l_j gamma(s_i - s_j) + m = gamma(s_i -
+s0), sum_j l_j = 1,}
+with \eqn{m} the Lagrange multiplier, and the kriging variance is
+\eqn{\sigma^2(s_0) = \sum_i \lambda_i \gamma(s_i - s_0) + m}{sum_i l_i
+gamma(s_i - s0) + m}. The variance assumes the variogram known: it
+leaves out the error of estimating it.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))

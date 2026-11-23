@@ -69,16 +69,21 @@ pollution to crime (Bondy, Roth and Sager 2020; Herrnstadt et al.
 \code{crfpm25()} is log-linear for all-cause mortality with the pooled
 cohort estimate of the WHO 2021 guideline review (Chen and Hoek 2020:
 RR 1.08, 95\% CI 1.06-1.09, per 10 micrograms per cubic metre),
-\deqn{RR(z) = \exp(\ln(1.08) (z - z_{cf}) / 10)}
+\deqn{RR(z) = \exp(\ln(1.08) (z - z_{cf}) / 10)}{RR(z) = exp(ln(1.08)
+  (z - z_cf) / 10)}
 for \eqn{z > z_{cf}} and 1 otherwise; for the cause-specific outcomes
 (ischaemic heart disease, stroke) it is the Integrated Exposure-Response
 curve of Burnett et al. (2014, equation 1),
-\deqn{RR(z) = 1 + \alpha (1 - e^{-\gamma (z - z_{cf})^{\delta}}),}
+\deqn{RR(z) = 1 + \alpha (1 - e^{-\gamma (z - z_{cf})^{\delta}}),}{RR(z)
+  = 1 + alpha (1 - exp(-gamma (z - z_cf)^delta)),}
 with the GBD 2013 parameter triples; the IER was fitted per cause and has
 no all-cause form. \code{crfno2()} is the log-linear function of the WHO
 2021 review (Huangfu and Atkinson 2020: RR 1.02, 95\% CI 1.01-1.04, per 10
 micrograms per cubic metre for all-cause mortality),
-\deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10).}
+\deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10),}{RR(z) = exp(beta (z -
+  z_cf) / 10),}
+\eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the \code{refconc} and \eqn{\beta}
+the log RR per 10 micrograms per cubic metre.
 A vector of exposures gives the mean RR and log-RR; the per-unit
 relative risks are then in \code{extra$rrperunit}.
 
@@ -124,24 +129,51 @@ tapply(d$assaults, d$rr > stats::median(d$rr), mean)
 try(crfpm25(12, y = "asthma"))
 }
 \references{
-Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the
-air: the contemporaneous relationship between air pollution and crime.
-Journal of the Association of Environmental and Resource Economists
-7(3), 555-585. \doi{10.1086/707127}. Herrnstadt, E., Heyes, A.,
-Muehlegger, E. and Saberian, S. (2019). Air pollution as a cause of
-violent crime. Working paper. Chen, J. and Hoek, G. (2020). Long-term
-exposure to PM and
-all-cause and cause-specific mortality: a systematic review and
-meta-analysis. Environment International 143, 105974. Huangfu, P. and
-Atkinson, R. (2020). Long-term exposure to NO2 and O3 and all-cause and
-respiratory mortality: a systematic review and meta-analysis.
-Environment International 144, 105998. Khreis, H. et al. (2017).
-Exposure to traffic-related air pollution and risk of development of
-childhood asthma: a systematic review and meta-analysis. Environment
-International 100, 1-31. GBD 2019 Risk Factors Collaborators (2020). The
-Lancet 396(10258), 1223-1249. Burnett, R. T. et al. (2014). An
+Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the
+contemporaneous relationship between air pollution and crime.
+\emph{Journal of the Association of Environmental and Resource
+Economists}, 7(3), 555-585. \doi{10.1086/707127}
+
+Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
+pollution as a cause of violent crime. Working paper. Published as
+Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
+pollution and criminal activity: microgeographic evidence from
+Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
+70-100. \doi{10.1257/app.20190091}
+
+Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause
+and cause-specific mortality: a systematic review and meta-analysis.
+\emph{Environment International}, 143, 105974.
+\doi{10.1016/j.envint.2020.105974}
+
+Huangfu, P. and Atkinson, R. (2020). Long-term exposure to NO2 and O3
+and all-cause and respiratory mortality: a systematic review and
+meta-analysis. \emph{Environment International}, 144, 105998.
+\doi{10.1016/j.envint.2020.105998}
+
+Khreis, H., Kelly, C., Tate, J., Parslow, R., Lucas, K. and
+Nieuwenhuijsen, M. (2017). Exposure to traffic-related air pollution
+and risk of development of childhood asthma: a systematic review and
+meta-analysis. \emph{Environment International}, 100, 1-31.
+\doi{10.1016/j.envint.2016.11.012}
+
+GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk
+factors in 204 countries and territories, 1990-2019: a systematic
+analysis for the Global Burden of Disease Study 2019. \emph{The
+Lancet}, 396(10258), 1223-1249. \doi{10.1016/S0140-6736(20)30752-2}
+
+Burnett, R. T., Pope, C. A., Ezzati, M. and others (2014). An
 integrated risk function for estimating the global burden of disease
-attributable to ambient fine particulate matter exposure. Environmental
-Health Perspectives 122(4), 397-403. WHO (2021). Global Air Quality
-Guidelines.
+attributable to ambient fine particulate matter exposure.
+\emph{Environmental Health Perspectives}, 122(4), 397-403.
+\doi{10.1289/ehp.1307049}
+
+World Health Organization (2021). \emph{WHO Global Air Quality
+Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen
+Dioxide, Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health
+Organization.
+}
+\seealso{
+\code{\link{attrfrac}}, \code{\link{polbrdn}},
+\code{\link{mortdisp}}
 }

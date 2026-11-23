@@ -23,7 +23,12 @@ neither (\code{c00}).
 Two causes of arrest with prevalences \code{a} and \code{e}, independent in the
 population, and a background cause of prevalence \code{bg}; a person is
 arrested when any is present. Among arrestees the two causes are no
-longer independent: their odds ratio is exactly \code{bg}, below 1, and the
+longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
+\eqn{c_{10} \propto a (1 - e)}{c10 ~ a (1 - e)}, \eqn{c_{01} \propto
+(1 - a) e}{c01 ~ (1 - a) e} and \eqn{c_{00} \propto (1 - a)(1 - e)
+b}{c00 ~ (1 - a)(1 - e) bg}, their odds ratio
+\eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
+\code{bg}, below 1, and the
 negative association grows as arrests for other reasons become rare.
 Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 8.2).
@@ -33,6 +38,6 @@ colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 }
 \references{
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
-Chapman and Hall/CRC.
+Boca Raton: Chapman and Hall/CRC.
 \url{https://miguelhernan.org/whatifbook}
 }

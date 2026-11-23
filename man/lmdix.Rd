@@ -88,14 +88,26 @@ quantities. Duan et al.'s eq 1 is the chain of population \code{P}, area
 per head, population density, area per unit of emission, emission per
 unit of GDP, GDP per head, people per unemployed person and the
 unemployed (see the example). The factor values themselves, the rates
-of the identity, are returned in \code{fac}.
+of the identity, are returned in \code{fac}. In symbols,
+\deqn{y = \prod_{j=1}^{m+1} f_j, \qquad f_1 = \frac{y}{q_1}, \ f_j =
+  \frac{q_{j-1}}{q_j} \ (1 < j \le m), \ f_{m+1} = q_m.}{y = f_1 ...
+  f_(m+1), f_1 = y / q_1, f_j = q_(j-1) / q_j, f_(m+1) = q_m.}
 
 With \code{type = "time"} the change of each unit between consecutive
-periods of \code{at} is \verb{y_T - y_O = sum_j L(y_T,} \verb{y_O) ln(f_jT / f_jO)} (eqs
-2-3), \verb{L(a, b) = (a - b) / (ln a - ln b)} the logarithmic mean; a unit
-missing either period is left out. With \code{type = "space"} each unit of
+periods \eqn{O} and \eqn{T} of \code{at} is (eqs 2-3)
+\deqn{y_T - y_O = \sum_{j} L(y_T, y_O) \ln\frac{f_{jT}}{f_{jO}}, \qquad
+  L(a, b) = \frac{a - b}{\ln a - \ln b}, \ L(a, a) = a,}{y_T - y_O =
+  sum_j L(y_T, y_O) ln(f_jT / f_jO), L(a, b) = (a - b) / (ln a - ln b),
+  L(a, a) = a,}
+the \eqn{j}-th term being factor \eqn{j}'s contribution and
+\eqn{L} the logarithmic mean (Ang 2005); a unit missing either period
+is left out. A positive contribution says the change in that factor
+pushed the count up; the identity is arithmetic, so a contribution is
+an accounting share, not a causal effect of the factor. With \code{type = "space"} each unit of
 each period in \code{at} is set against a reference region of the same
-period (eqs 4-5): with \code{ref = "mean"}, the region whose count and
+period (eqs 4-5), the same sum with \eqn{y_T} and \eqn{f_{jT}}{f_jT} those
+of the unit and \eqn{y_O} and \eqn{f_{jO}}{f_jO} those of the reference: with
+\code{ref = "mean"}, the region whose count and
 quantities are the means over the units present, so its count is the
 average count Duan et al. benchmark against; with \code{ref = "gmean"}, the
 geometric means. Duan et al. do not say how the reference region's
@@ -170,6 +182,10 @@ Gao, Z. (2026). A multi-method framework for decoding the
 spatiotemporal patterns and driving factors of environmental
 pollution crimes in China. \emph{Humanities and Social Sciences
 Communications}. \doi{10.1057/s41599-026-08766-9}
+
+Ang, B. W. (2005). The LMDI approach to decomposition analysis: a
+practical guide. \emph{Energy Policy}, 33(7), 867-871.
+\doi{10.1016/j.enpol.2003.10.010}
 
 Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023).
 Digging into waste: an analysis of waste crime in the Italian

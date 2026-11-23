@@ -46,9 +46,9 @@ cmidrk(c(3, NA, 1, 3))
 try(cspr(1:3, 1:4))
 }
 \references{
-Spearman C (1904). The proof and measurement of association
-between two things. \emph{The American Journal of Psychology} 15(1),
-72--101. \doi{10.2307/1412159}
+Spearman, C. (1904). The proof and measurement of
+association between two things. \emph{The American Journal of
+Psychology}, 15(1), 72-101. \doi{10.2307/1412159}
 }
 \seealso{
 \code{\link[=ccorr]{ccorr()}}.

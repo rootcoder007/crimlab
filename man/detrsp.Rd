@@ -22,9 +22,12 @@ A data frame with one row per certainty: \code{p}, \code{xopt} (the level
 chosen) and \code{value} (its net benefit).
 }
 \description{
-An offender picks the level of offending \code{x} from a menu to maximise the
-benefit less the expected sanction, \code{ben - p * sanc}, with the sanction
-increasing in \code{x}. For any shape of the benefit (no concavity, no
+An offender picks the level of offending \eqn{x} from a menu to
+maximise the benefit less the expected sanction,
+\deqn{x^*(p) = \arg\max_x \{B(x) - p\, S(x)\},}{xopt(p) = argmax_x
+  (B(x) - p S(x)),}
+\eqn{B} = \code{ben}, \eqn{S} = \code{sanc} increasing in \eqn{x}, \eqn{p} the
+certainty (Becker 1968). For any shape of the benefit (no concavity, no
 smoothness) the chosen level never rises with the certainty \code{p}, and
 never rises when the sanction schedule grows faster: convexity buys a
 unique and smooth response, not its direction. Gives the chosen level at

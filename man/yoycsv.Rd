@@ -11,7 +11,7 @@ yoycsv(x, file = NULL, digits = NULL, na = "", meta = NULL, comment = "#")
 
 yoytsv(x, file = NULL, digits = NULL, na = "", meta = NULL, comment = "#")
 
-yoyjs(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL)
+yoyjs(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL, lag = 1)
 
 yoymd(x, file = NULL, digits = 1L, align = TRUE, meta = NULL)
 }
@@ -33,6 +33,9 @@ settings), written as comments or as the table's caption.}
 \item{comment}{The comment mark of the \code{meta} line.}
 
 \item{pretty}{\code{TRUE} indents the JSON.}
+
+\item{lag}{\code{yoyjs()}: the periods per step of the table, for its summary
+(\code{\link[=yoysmry]{yoysmry()}}), as \code{\link[=yoyhtml]{yoyhtml()}} takes it.}
 
 \item{align}{\code{TRUE} pads the Markdown columns to a common width.}
 }

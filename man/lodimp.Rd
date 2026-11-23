@@ -30,6 +30,21 @@ measured (\code{NA}) stays \code{NA} and is not counted as censored. Substitutio
 is the simple choice; with much censoring it biases the mean and the
 spread.
 }
+\details{
+With \eqn{L_i} the limit of value \eqn{x_i},
+\deqn{\tilde x_i = \begin{cases} f L_i & x_i < L_i, \\ x_i &
+  \text{otherwise,} \end{cases} \qquad f = \tfrac12,\ 1/\sqrt2 \text{ or }
+  1,}{imp_i = f L_i if x_i < L_i, x_i otherwise; f = 1/2, 1/sqrt(2) or
+  1,}
+and \code{frac} is the censored values over the measured ones. Hornung and
+Reed (1990) advise \eqn{L/\sqrt2}{L / sqrt(2)} for data that are not
+highly skewed and \eqn{L/2}{L / 2} for skewed data; with much
+censoring a likelihood method (a censored lognormal) is the better
+choice.
+
+Errors: \code{lod} not positive, or neither one value nor one per value; an
+unknown \code{mthd}.
+}
 \examples{
 lodimp(c(0.4, 0.05, NA, 1.2, 0.08), lod = 0.1)
 }

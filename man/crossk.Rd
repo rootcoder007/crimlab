@@ -38,20 +38,44 @@ without relabellings) and \code{nsim}; \code{i} and \code{j}, the types' labels.
 \description{
 Whether incidents of one type (\code{i}) have incidents of another (\code{j})
 near them more than independence gives: the cross-type K function
-\verb{K_ij(r) = A / (n_i n_j) sum} \verb{e_ab 1(d_ab <= r)} over pairs of a point
-\code{a} of type \code{i} and a point \code{b} of type \code{j} in the rectangle \code{win} of
-area \code{A}, with Ripley's (1977) isotropic correction \code{e_ab} (the length of
-the circle about \code{a} through \code{b} over its length inside \code{win}), and \code{L = sqrt(K / pi)} (Lotwick and Silverman 1982). Under independence \verb{K = pi r^2}. With \code{i} equal to \code{j} it is Ripley's K of that type. These are
-the values of \code{spatstat.explore::Kcross()} with \code{correction = "isotropic"}.
+\deqn{\hat K_{ij}(r) = \frac{A}{n_i n_j} \sum_{a \in i} \sum_{b \in j,
+  b \ne a} e_{ab} \, 1\{d_{ab} \le r\}, \qquad \hat L(r) =
+  \sqrt{\hat K(r) / \pi},}{K_ij(r) = A / (n_i n_j) sum_(a in i) sum_(b in
+  j, b != a) e_ab 1{d_ab <= r}, L(r) = sqrt(K(r) / pi),}
+with \eqn{n_i} and \eqn{n_j} the numbers of points of the two types
+(\eqn{n_i (n_i - 1)} in place of \eqn{n_i n_j} when \code{i} equals \code{j}),
+\eqn{A} the area of the rectangle \code{win}, \eqn{d_{ab}} the distance
+between points \eqn{a} and \eqn{b}, and \eqn{e_{ab}} Ripley's (1977)
+isotropic correction, the length of the circle about \eqn{a} through
+\eqn{b} over its length inside \code{win} (1 for \eqn{d_{ab} = 0}). The
+cross-type function is that of Lotwick and Silverman (1982); \eqn{L} is
+the square-root transform Besag proposed in the discussion of Ripley
+(1977). Under independence
+\eqn{K(r) = \pi r^2}{K(r) = pi r^2} and \eqn{L(r) = r}: \eqn{K} above
+\code{theo} says that points of type \code{j} lie closer to points of type \code{i}
+than chance gives, below says they keep apart. With \code{i} equal to \code{j} it
+is Ripley's K of that type. These are the values of
+\code{spatstat.explore::Kcross()} with \code{correction = "isotropic"}. The
+function makes no envelope (see \code{\link[=ripenv]{ripenv()}} for one type): use the
+relabelling test below before reading a gap as attraction.
 }
 \details{
 With \code{sigma}, the segregation test of Diggle, Zheng and Durr (2005)
 across all the types: at each point the share of each type among the
 other points, weighted by a normal kernel of standard deviation
-\code{sigma}, against the type's overall share, \verb{T = sum_points sum_types}
-\code{(p_m - pbar_m)^2}, with a p-value from \code{nsim} random relabellings of
-the types (\verb{(1 + #\{T* >= T\}) / (nsim + 1)}), the statistic of
-\code{spatstat.explore::segregation.test()}.
+\code{sigma}, against the type's overall share,
+\deqn{T = \sum_{a=1}^{n} \sum_{m} \big(\hat p_m(a) - \bar p_m\big)^2,
+  \qquad \hat p_m(a) = \frac{\sum_{b \ne a} k_{ab} 1\{b \in m\}}{\sum_{b
+  \ne a} k_{ab}}, \quad k_{ab} = \exp\Big(-\frac{d_{ab}^2}{2
+  \sigma^2}\Big),}{T = sum_a sum_m (p_m(a) - pbar_m)^2, p_m(a) =
+  sum_(b != a) k_ab 1{b in m} / sum_(b != a) k_ab, k_ab = exp(-d_ab^2 /
+  (2 sigma^2)),}
+\eqn{\bar p_m}{pbar_m} the share of type \eqn{m} among all \eqn{n}
+points, with the p-value \eqn{(1 + \#\{T^* \ge T\}) / (n_{sim} +
+1)}{(1 + #{T* >= T}) / (nsim + 1)} from \code{nsim} random relabellings of
+the types, the statistic of \code{spatstat.explore::segregation.test()}. A
+small p-value says the mix of types varies over the area more than
+random labels would make it.
 }
 \examples{
 set.seed(1)
@@ -76,4 +100,7 @@ of spatial segregation in a multivariate point process: bovine
 tuberculosis in Cornwall, UK. \emph{Journal of the Royal Statistical
 Society, Series C}, 54(3), 645-658.
 \doi{10.1111/j.1467-9876.2005.05373.x}
+}
+\seealso{
+\code{\link[=ripk]{ripk()}} and \code{\link[=ripenv]{ripenv()}} for one type, \code{\link[=nnidx]{nnidx()}}, \code{\link[=qdrtst]{qdrtst()}}
 }

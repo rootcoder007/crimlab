@@ -24,9 +24,12 @@ statistics), \code{z} (\code{(i - mean) / sd}), \code{p} (\verb{(1 + #\{I* >= I\
 }
 \description{
 Whether high values of one variable sit next to high values of another
-(Wartenberg 1985): with \code{zx} and \code{zy}
-the centred values, \verb{I = n / S0 sum_ij w_ij zx_i} \verb{zy_j / sqrt(sum zx^2 sum}
-\verb{zy^2)}, which is Moran's I (\code{\link[=gmoran]{gmoran()}}) when \code{y} is \code{x} (proved in
+(Wartenberg 1985): with \eqn{z^x}{zx} and \eqn{z^y}{zy} the centred
+values,
+\deqn{I_{xy} = \frac{n}{S_0} \frac{\sum_{ij} w_{ij} z^x_i z^y_j}{
+  \sqrt{\sum_i (z^x_i)^2 \sum_i (z^y_i)^2}},}{I = n / S0 sum_ij w_ij zx_i
+  zy_j / sqrt(sum zx^2 sum zy^2),}
+which is Moran's I (\code{\link[=gmoran]{gmoran()}}) when \code{y} is \code{x} (proved in
 Lean: see \code{proof("bvmor")}) and, with row-standardised weights,
 \code{spdep::moran_bv()}'s statistic. Inference is by permutation: \code{y}'s
 values are shuffled over the units \code{nsim} times from \code{seed} while \code{x}

@@ -134,7 +134,15 @@ degrees of the line orthogonal to the road pointing to its side, upwind
 when within \code{tol} of the opposite direction, and the day is dropped for
 that road otherwise (wind along the road). For a point source the same
 rule applies to the direction from the source to the area: this extends
-the design and is not in the papers.
+the design and is not in the papers. In symbols, with \eqn{\theta} the
+direction the wind blows from, the wind blows to \eqn{t = (-\sin\theta,
+-\cos\theta)} (east, north); with \eqn{\nu} the normal of the road
+towards the area (for a point, the vector from the source to the area)
+and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in degrees, the
+row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi \ge
+180 - tol}, and along otherwise. The distance to a segment is to its
+nearest point (the foot of the perpendicular, clamped to the ends); an
+area on the line itself is \code{onsource}.
 
 The choices, with the paper's own first:
 \itemize{
@@ -163,9 +171,11 @@ over days, its appendix too) or \code{"boot"}, as in \code{\link[=ppmlfe]{ppmlfe
 robust errors use \code{n / (n - K)}; here that is \code{ssc = "nk"}.
 }
 
-The estimate is the paper's equation (3), p. 12: \code{y_ist = a_is + g_it + b}
-\code{downwind_ist + e_ist}, with route-side fixed effects \code{a_is} and
-route-date fixed effects \code{g_it}; with \code{agg = TRUE} the counts of the
+The estimate is the paper's equation (3), p. 12,
+\deqn{y_{ist} = a_{is} + g_{it} + b \, downwind_{ist} + e_{ist},}{y_ist =
+  a_is + g_it + b downwind_ist + e_ist,}
+with route-side fixed effects \eqn{a_{is}} and route-date fixed effects
+\eqn{g_{it}}; with \code{agg = TRUE} the counts of the
 areas on one side of one segment are summed by day first, as the paper
 counts crimes by interstate side and day. Without aggregation (and for
 point sources) the first effect is the area.

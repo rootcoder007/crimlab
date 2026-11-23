@@ -35,6 +35,35 @@ approximation, and the Gamma at which the upper bound reaches \code{alpha}.
 (Rosenbaum 1993), computed exactly from the Walsh averages, with no
 grid.
 }
+\details{
+Zero differences are dropped and the \eqn{m} others ranked by absolute
+value (midranks for ties), ranks \eqn{q_i}. With \eqn{T} the sum of the
+ranks of positive differences, \eqn{S_1 = \sum q_i}{S_1 = sum q_i},
+\eqn{S_2 = \sum q_i^2}{S_2 = sum q_i^2}, \eqn{p^+ = \Gamma / (1 +
+\Gamma)} and \eqn{p^- = 1 / (1 + \Gamma)},
+\deqn{p_{up} = 1 - \Phi\left(\frac{T - p^+ S_1}{\sqrt{p^+ p^- S_2}}
+  \right), \quad p_{lo} = 1 - \Phi\left(\frac{T - p^- S_1}{\sqrt{p^+
+  p^- S_2}}\right),}{pup = 1 - Phi((T - p+ S_1) / sqrt(p+ p- S_2)), plo
+  = 1 - Phi((T - p- S_1) / sqrt(p+ p- S_2)),}
+with no continuity correction; \eqn{\Gamma = 1} gives the usual normal
+approximation (with ties) of the signed-rank test. \code{gcrit} solves
+\eqn{p_{up} = \alpha}{pup = alpha} in closed form: with \eqn{z} the
+upper \eqn{\alpha} normal quantile and \eqn{T^- = S_1 - T},
+\deqn{\Gamma_c = \frac{2 T^2}{2 T T^- + z^2 S_2 + z \sqrt{S_2 (z^2 S_2 +
+  4 T T^-)}}.}{Gamma_c = 2 T^2 / (2 T T- + z^2 S_2 + z sqrt(S_2 (z^2 S_2
+  + 4 T T-))).}
+For \code{rshl()}, with \eqn{W_{(1)} \le \ldots \le W_{(M)}}{W_(1) <= ... <=
+W_(M)} the \eqn{M = n (n + 1) / 2} Walsh averages \eqn{(d_i + d_j) / 2},
+\eqn{i \le j}, of all \eqn{n} differences, each bound is
+\eqn{(W_{(\lceil a \rceil)} + W_{(\lfloor a \rfloor + 1)}) / 2}{(W_(ceil
+a) + W_(floor a + 1)) / 2}, with \eqn{a = M \Gamma / (1 + \Gamma)} for
+\code{hi} and \eqn{a = M / (1 + \Gamma)} for \code{lo}. A large \code{gcrit} means
+only a strong hidden bias could explain the result away; it does not
+show that no such bias exists.
+
+Errors: non-finite \code{d}, a Gamma below 1 or infinite, \code{alpha} outside
+(0, 0.5), more than \eqn{2^{26}} differences in \code{rshl()}.
+}
 \examples{
 set.seed(1)
 d <- rnorm(50, 0.5)

@@ -36,14 +36,28 @@ share of people released will ever be reconvicted, and how soon those
 who are reconvicted fail. A Kaplan-Meier curve of time to reconviction
 levels off well above 0: many released people never fail, however long
 they are followed. Schmidt and Witte (1989) model this with a
-split population: each person would eventually fail with chance
-\verb{delta = 1 / (1 + exp(-x'gamma))} (the \code{"fail"} part), and the time to
-failure of those who would fail follows a distribution with scale
-\verb{exp(x'beta)} (the \code{"time"} part): a Weibull with a common shape, an
-exponential, or a lognormal (log time normal with mean \verb{x'beta} and a
-common standard deviation \code{sigma}). A person followed to time \code{t}
-without failing contributes \verb{1 - delta + delta S(t)}, one who failed at
-\code{t} contributes \verb{delta f(t)}. The parameters are estimated by maximum
+split population: person \eqn{i} would eventually fail with chance
+\deqn{\delta_i = \frac{1}{1 + \exp(-x_i^\top \gamma)}}{delta_i = 1 / (1 +
+  exp(-x_i' gamma))}
+(the \code{"fail"} part), and the time to failure of those who would fail
+has scale \eqn{\lambda_i = \exp(x_i^\top \beta)}{lambda_i = exp(x_i'
+beta)} (the \code{"time"} part): a Weibull with a common shape \eqn{k},
+\eqn{S_i(t) = \exp(-(t / \lambda_i)^k)}{S_i(t) = exp(-(t / lambda_i)^k)};
+an exponential (\eqn{k = 1}); or a lognormal,
+\eqn{S_i(t) = 1 - \Phi((\log t - x_i^\top \beta) / \sigma)}{S_i(t) = 1 -
+Phi((log t - x_i' beta) / sigma)} with a common \eqn{\sigma}{sigma}
+(\eqn{f_i = -S_i'} the density). The log-likelihood is
+\deqn{\ell = \sum_{i:\,\mathrm{failed}} \log\left(\delta_i f_i(t_i)
+  \right) + \sum_{i:\,\mathrm{censored}} \log\left(1 - \delta_i +
+  \delta_i S_i(t_i)\right),}{l = sum over failures of log(delta_i
+  f_i(t_i)) + sum over censored of log(1 - delta_i + delta_i S_i(t_i)),}
+and the shape is estimated on the log scale (the row \code{log(shape)} or
+\code{log(sigma)}). A positive coefficient in the \code{"fail"} part raises the
+chance of ever failing; in the \code{"time"} part it lengthens the time to
+failure. The model estimates shares and times for groups of people with
+the same covariates; it is not a prediction that any one person will
+or will not be reconvicted.
+The parameters are estimated by maximum
 likelihood (quasi-Newton steps with the analytic gradient) with standard
 errors from the inverse of the Hessian.
 }

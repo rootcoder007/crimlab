@@ -31,8 +31,9 @@ the Green Algorithms calculator prints, with their sources. Use it to make
 the \code{co2eg} of \code{\link{co2fp}} easier to read in a report.
 }
 \details{
-The conversions are plain divisions: \eqn{\mathrm{km} = g / 175} and
-\eqn{\mathrm{tree\ months} = g / 917}. Both factors are averages and the
+The conversions are plain divisions: \eqn{km = g / 175}{km = g / 175}
+and \eqn{\mbox{tree-months} = g / 917}{tree-months = g / 917}, \eqn{g}
+the grams of CO2-equivalent. Both factors are averages and the
 comparisons are illustrations, not offsets: a tree-month is the carbon one
 mature tree takes up in a month, not a promise that planting one cancels
 the emission. Errors when \code{co2eg} is not a single finite, non-negative
@@ -51,8 +52,19 @@ try(fpeqv(c(10, 20)))
 }
 \references{
 Green Algorithms data v3.1, context table: car factor from
-Helmers et al. (2019) Atmospheric Environment and UK BEIS 2019 conversion
-factors; tree sequestration from Bernal et al. (2018) via the same table.
+Helmers et al. (2019) and the UK BEIS 2019 conversion factors; tree
+sequestration from Bernal et al. (2018) via the same table.
+
+Helmers, E., Leitao, J., Tietge, U. and Butler, T. (2019).
+CO2-equivalent emissions from European passenger vehicles in the years
+1995-2015 based on real-world use: assessing the climate benefit of
+the European "diesel boom". \emph{Atmospheric Environment}, 198,
+122-132. \doi{10.1016/j.atmosenv.2018.10.039}
+
+Bernal, B., Murray, L. T. and Pearson, T. R. H. (2018). Global carbon
+dioxide removal rates from forest landscape restoration activities.
+\emph{Carbon Balance and Management}, 13, 22.
+\doi{10.1186/s13021-018-0110-8}
 }
 \seealso{
 \code{\link{co2fp}}

@@ -53,8 +53,14 @@ and \code{regions} (\code{NULL} off the grid): a data frame of \code{cover}, \co
 grid's area).
 }
 \description{
-Where incidents cluster: the intensity \verb{lambda(u) = sum_j w_j k(u - p_j)} with the product normal kernel of standard deviations \code{h} (along x
-and y), in incidents per unit area, on a regular grid or at given
+Where incidents cluster: the intensity
+\deqn{\hat\lambda(u) = \sum_j w_j\, \phi_{h_x}(u_x - p_{jx})\,
+\phi_{h_y}(u_y - p_{jy})}{lambda(u) = sum_j w_j phi_hx(u_x - p_jx)
+phi_hy(u_y - p_jy)}
+with \eqn{\phi_h}{phi_h} the normal density of standard deviation
+\eqn{h} (the product normal kernel, \code{h} along x and y), \eqn{p_j} the
+points and \eqn{w_j} their weights (1 without \code{w}), in incidents per
+unit area, on a regular grid or at given
 locations. On a grid it is the surface of \code{MASS::kde2d()} times the
 number of points, with the same default bandwidth (the normal reference
 \verb{1.06 min(sd, IQR / 1.34) n^(-1/5)} on each axis, a quarter of
@@ -67,6 +73,8 @@ sets of cells holding each share \code{cover} of the surface's mass (highest
 density regions, Hyndman 1996) are reported with their area: half the
 incidents in a few per cent of the map is concentration. The bandwidth
 decides how sharp the surface is and should be reported with any map.
+A surface of recorded incidents shows where incidents were recorded;
+it is not a measure of the people who live in a hot area.
 }
 \examples{
 set.seed(1)

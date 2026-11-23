@@ -76,7 +76,25 @@ population pooled by group (by period when there is no \code{by}), per
 above 0, \code{\link[=trndrr]{trndrr()}} of its totals by period (over its population by
 period with \code{pop}). A group is the combination of its \code{by} columns,
 labelled with them joined by \code{" / "}. The refusals and warnings of the
-steps are given under the name \code{tabrpt}.
+steps are given under the name \code{tabrpt}. Without \code{by} the trend is
+listed under the name \code{"all"}.
+
+The p-values of the changes are adjusted together, over every group and
+period, so that with \code{adj = "BH"} (the default) the expected share of
+false alarms among the changes marked is at most \code{alpha} (Benjamini and
+Hochberg 1995). A change that is marked is a change in the counts that
+chance alone explains poorly; it says nothing about why the counts
+moved (a change in recording, in policy or in the population counts as
+much as a change in behaviour). Read the formulas on the pages of the
+steps.
+
+Errors: \code{data} not a data frame with rows; \code{value}, \code{prd} or \code{pop} not
+the name of one column of \code{data}; \code{by} not names of columns of \code{data},
+or two of its groups with one label;
+a column named by \code{value} that is not finite numbers from 0, by \code{prd}
+not finite numbers, by \code{pop} not finite numbers greater than 0 (a
+missing value refused in each); and the refusals of the other
+arguments by the steps (for instance \code{level} outside (0, 1)).
 }
 \examples{
 d <- data.frame(year = rep(2019:2023, 2),
@@ -86,4 +104,15 @@ d <- data.frame(year = rep(2019:2023, 2),
 r <- tabrpt(d, "n", "year", by = "svc", pop = "pop", rnd = 5)
 r
 r$change[, c("group", "prd", "pctchg", "padj")]
+}
+\references{
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+discovery rate: a practical and powerful approach to multiple
+testing. \emph{Journal of the Royal Statistical Society: Series B
+(Methodological)}, 57(1), 289-300.
+\doi{10.1111/j.2517-6161.1995.tb02031.x}
+}
+\seealso{
+The steps: \code{\link[=catchk]{catchk()}}, \code{\link[=yoypx]{yoypx()}}, \code{\link[=grprr]{grprr()}}, \code{\link[=trndrr]{trndrr()}};
+\code{\link[=pbbnd]{pbbnd()}} for the rounding envelope.
 }

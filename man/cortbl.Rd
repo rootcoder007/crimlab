@@ -70,6 +70,11 @@ cortbl(thin)$correlation
 # one numeric column cannot be correlated
 try(cortbl(data.frame(a = 1:5, b = letters[1:5])))
 }
+\references{
+Spearman, C. (1904). The proof and measurement of
+association between two things. \emph{The American Journal of
+Psychology}, 15(1), 72-101. \doi{10.2307/1412159}
+}
 \seealso{
 \code{\link{topcors}} for just the strongest.
 }

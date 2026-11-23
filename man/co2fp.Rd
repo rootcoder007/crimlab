@@ -117,10 +117,14 @@ memory is still modelled. Available when \code{\link{raplok}()} is
 
 \strong{Modelled} (\code{mthd = "model"}): the Green Algorithms formula
 (Lannelongue, Grealey and Inouye 2021),
-\deqn{E = t \,(P_{cpu}\, u + M\, P_{mem})\, PUE}
-with \eqn{t} the running time, \eqn{P_{cpu}} the CPU's thermal design
+\deqn{E = \frac{t}{1000} \,(P_{cpu}\, u + M\, P_{mem})\, PUE, \qquad CO_2
+  = E \cdot I,}{E = t (P_cpu u + M P_mem) PUE / 1000, CO2 = E I,}
+\eqn{E} in kWh, with \eqn{t} the running time in hours, \eqn{P_{cpu}} the
+CPU's thermal design
 power in watts, \eqn{u} its utilisation, \eqn{M} the memory in GB,
-\eqn{P_{mem} = 0.3725} W/GB and \eqn{PUE} the data-centre overhead. When
+\eqn{P_{mem} = 0.3725} W/GB, \eqn{PUE} the data-centre overhead and
+\eqn{I} the carbon intensity of the grid in gCO2e/kWh
+(\code{\link[=co2int]{co2int()}}). When
 the CPU's power is unknown (\code{cpupwrw = NULL}) the fallback is
 codecarbon's: 50\\% of a constant 85 W, that is 42.5 W charged for the whole
 running time whatever the measured utilisation (the utilisation is still
@@ -230,14 +234,15 @@ try(co2fp(Sys.sleep(10), pue = 0.9))
 }
 \references{
 Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green
-Algorithms: quantifying the carbon footprint of computation. Advanced
-Science 8(12), 2100707. \doi{10.1002/advs.202100707}
+Algorithms: quantifying the carbon footprint of computation.
+\emph{Advanced Science}, 8(12), 2100707. \doi{10.1002/advs.202100707}
 
 Courty, B. et al. (2024). CodeCarbon: estimate and track carbon
 emissions from machine learning computing. \doi{10.5281/zenodo.4658424}
 
 Lacoste, A., Luccioni, A., Schmidt, V. and Dandres, T. (2019).
-Quantifying the carbon emissions of machine learning. arXiv:1910.09700.
+Quantifying the carbon emissions of machine learning. arXiv preprint.
+\doi{10.48550/arXiv.1910.09700}
 }
 \seealso{
 \code{\link{co2int}}, \code{\link{raplok}}, \code{\link{fpeqv}}.

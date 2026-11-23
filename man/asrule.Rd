@@ -37,9 +37,16 @@ left-hand side included as arules includes it by default (\code{empty}).
 Support is the share of observations holding both sides; confidence,
 the support over that of the left-hand side (its coverage); lift, the
 confidence over the support of the right-hand side, 1 for a side that
-tells nothing of the other. Two levels of one variable never occur
-together, so no rule joins them, and a pair of levels never observed
-together is no rule.
+tells nothing of the other. With \eqn{N} observations,
+\deqn{\mathrm{supp}(a \Rightarrow b) = \frac{N_{ab}}{N}, \quad
+  \mathrm{conf} = \frac{N_{ab}}{N_a}, \quad \mathrm{cov} =
+  \frac{N_a}{N}, \quad \mathrm{lift} = \frac{N_{ab} N}{N_a N_b},}{supp =
+  N_ab / N, conf = N_ab / N_a, cov = N_a / N, lift = N_ab N / (N_a N_b),}
+with \eqn{N_{ab}}{N_ab} the observations holding both levels and
+\eqn{N_a}, \eqn{N_b} each (for \eqn{\{\} \Rightarrow b}{{} => b},
+\eqn{N_a = N}). A rule is an association in these data, not a cause. Two
+levels of one variable never occur together, so no rule joins them, and a
+pair of levels never observed together is no rule.
 }
 \examples{
 set.seed(5)

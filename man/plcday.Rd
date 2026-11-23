@@ -82,7 +82,8 @@ is necessary for, not proof of, a causal reading. Shifted exposure is
 correlated with same-day exposure when pollution persists, so a small
 placebo coefficient is expected even then.
 
-The shift is by the day's value: row \verb{(place, day)} gets the value of
+The shift is by the day's value, \eqn{\tilde x_{u,t} = x_{u,t+s}}{x~_u,t
+= x_u,t+s} for shift \eqn{s}: row \verb{(place, day)} gets the value of
 \verb{(place, day + shift)} and is dropped when that row does not exist;
 \code{n} reports the rows left. For the instrumental-variable estimators the
 papers do not say what is moved: \code{shift = "both"} (the default) moves

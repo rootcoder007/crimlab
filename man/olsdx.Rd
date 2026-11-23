@@ -77,14 +77,30 @@ In \code{cases}, \code{zres} is the residual over \code{s}, \code{sres} the inte
 \code{cook} Cook's distance \verb{sres^2 h / (k (1 - h))}: the values of
 \code{\link[stats:rstandard]{stats::rstandard()}}, \code{\link[stats:rstudent]{stats::rstudent()}}, \code{\link[stats:hatvalues]{stats::hatvalues()}} and
 \code{\link[stats:cooks.distance]{stats::cooks.distance()}}. Without the constant, \code{r2} and \code{f} are about
-0, as \code{\link[stats:summary.lm]{stats::summary.lm()}} has them.
+0, as \code{\link[stats:summary.lm]{stats::summary.lm()}} has them. In symbols, with \eqn{e_i} the
+residuals, \eqn{s^2 = \sum e_i^2 / (n - k)}{s^2 = sum e_i^2 / (n - k)},
+\eqn{h_i} the leverage
+and \eqn{X} the design,
+\deqn{dw = \frac{\sum_{i=2}^{n} (e_i - e_{i-1})^2}{\sum_{i=1}^{n} e_i^2},
+  \qquad r_i = \frac{e_i}{s \sqrt{1 - h_i}}, \qquad D_i = \frac{r_i^2
+  h_i}{k (1 - h_i)},}{dw = sum_(i>1) (e_i - e_(i-1))^2 / sum e_i^2, r_i =
+  e_i / (s sqrt(1 - h_i)), D_i = r_i^2 h_i / (k (1 - h_i)),}
+\eqn{r_i} the \code{sres} (Durbin and Watson 1950; Cook 1977). A \code{dw} near
+2 says no first-order serial correlation; well below 2, positive
+correlation, which makes the standard errors too small.
 
 At each point of \code{at} (a row of predictor values), \code{fit} is the fitted
 value and \code{se} the standard error of the mean of rows with those values
 (\code{pred = "mean"}: the estimate the paper gives, with its interval, for a
 month of 35 degrees, 74 per cent humidity and 25 days of haze), or of
 one new row (\code{pred = "new"}, which adds the residual variance: a
-prediction interval).
+prediction interval): with \eqn{x_0} the point (and 1 for the
+constant), \eqn{\hat y_0 = x_0'\hat b}{fit = x0'b} and
+\eqn{se = s \sqrt{x_0'(X'X)^{-1}x_0}}{se = s sqrt(x0'(X'X)^-1 x0)}, or
+\eqn{s \sqrt{1 + x_0'(X'X)^{-1}x_0}}{s sqrt(1 + x0'(X'X)^-1 x0)} for a
+new row, the interval \eqn{\hat y_0 \pm t_{n-k} \, se}{fit +- t se}.
+A weather-crime association in monthly counts is an association
+across months, not the effect of a hot day on any person.
 
 The paper's cut-offs are the arguments of \code{print()}, which counts the
 rows and predictors beyond them: Cook's distance above 1, leverage from
@@ -112,6 +128,14 @@ print(r, cook = 4 / 84)
 \references{
 Algahtany, M., Kumar, L. and Barclay, E. (2022). A tested method for
 assessing and predicting weather-crime associations. \emph{Environmental
-Science and Pollution Research}, 29, 75013-75030.
+Science and Pollution Research}, 29(49), 75013-75030.
 \doi{10.1007/s11356-022-20440-6}
+
+Durbin, J. and Watson, G. S. (1950). Testing for serial correlation in
+least squares regression. I. \emph{Biometrika}, 37(3-4), 409-428.
+\doi{10.1093/biomet/37.3-4.409}
+
+Cook, R. D. (1977). Detection of influential observation in linear
+regression. \emph{Technometrics}, 19(1), 15-18.
+\doi{10.1080/00401706.1977.10489493}
 }

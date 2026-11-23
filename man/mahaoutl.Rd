@@ -49,7 +49,8 @@ impossible jointly -- a person 1.5 m tall weighing 140 kg is inside both
 marginal ranges and outside the cloud.
 
 With centre \eqn{c} and scatter matrix \eqn{S}, the squared distance of
-row \eqn{x} is \deqn{d^2 = (x - c)^\top S^{-1} (x - c).} Under
+row \eqn{x} is \deqn{d^2 = (x - c)^\top S^{-1} (x - c).}{d^2 = (x - c)'
+  S^-1 (x - c).} Under
 multivariate normality the squared distance is chi-square on \code{p}
 degrees of freedom (the number of numeric columns), which gives the
 p-value and the cut-off.
@@ -111,8 +112,8 @@ try(mahaoutl(dup))
 }
 \references{
 Mahalanobis, P. C. (1936). On the generalised distance in
-statistics. Proceedings of the National Institute of Sciences of India
-2(1), 49-55.
+statistics. \emph{Proceedings of the National Institute of Sciences
+of India}, 2(1), 49-55.
 }
 \seealso{
 \code{\link{topcors}}, \code{\link{mcartst}}.

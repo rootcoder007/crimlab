@@ -76,7 +76,8 @@ shrs(c(murder = 3, robbery = 7))
 try(shrs(c(5, 2), total = 4))
 }
 \references{
-Wilson EB (1927). Probable inference, the law of succession,
-and statistical inference. \emph{Journal of the American Statistical
-Association} 22(158), 209--212. \doi{10.1080/01621459.1927.10502953}
+Wilson, E. B. (1927). Probable inference, the law of
+succession, and statistical inference. \emph{Journal of the American
+Statistical Association}, 22(158), 209-212.
+\doi{10.1080/01621459.1927.10502953}
 }

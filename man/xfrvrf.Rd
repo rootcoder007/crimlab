@@ -33,6 +33,11 @@ the source reported. When the column carries a \code{labels} attribute it
 is decoded by it (\code{\link[=declbld]{declbld()}}); otherwise by \code{codebook}; otherwise the
 values are taken as labels.
 }
+\details{
+Errors: \code{imported} not a vector; \code{codebook} not a named vector; and the
+errors of \code{\link[=declbld]{declbld()}} and \code{\link[=vrfmrg]{vrfmrg()}}; with \code{strict}, value labels that
+disagree with \code{codebook}.
+}
 \examples{
 imp <- structure(c(1, 2, 2, 1, 1), labels = c(No = 1, Yes = 2))
 xfrvrf(imp, c(No = 3, Yes = 2), codebook = c("1" = "No", "2" = "Yes"))

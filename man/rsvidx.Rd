@@ -34,7 +34,9 @@ vector in memory.
 }
 \details{
 The first \code{k} items fill the reservoir; item \eqn{i > k} then
-replaces a uniformly chosen slot with probability \eqn{k / i}, so after
+replaces a uniformly chosen slot with probability \eqn{k / i} (a draw
+\eqn{t} uniform on \eqn{1, \dots, i}{1, ..., i} replaces slot \eqn{t}
+when \eqn{t \le k}{t <= k}), so after
 \eqn{n} items every item is in the sample with probability \eqn{k / n}
 (Vitter 1985). The positions are returned sorted.
 

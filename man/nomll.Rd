@@ -26,7 +26,12 @@ A list of class \code{nomll}: \code{loglik}, \code{gmp}, \code{correct} and
 \description{
 The log-likelihood of the observed votes under the probabilities of
 \code{\link[=nomutl]{nomutl()}} (clamped to \eqn{[10^{-10}, 1 - 10^{-10}]}) and \code{gmp}, the
-share of votes the model classifies correctly.
+share of votes the model classifies correctly:
+\deqn{LL = \sum_{(i,j)} [y_{ij} \log q_{ij} + (1 - y_{ij}) \log(1 -
+  q_{ij})],}{LL = sum_(i,j) (y_ij log q_ij + (1 - y_ij) log(1 - q_ij)),}
+over the votes cast, \eqn{q_{ij}} the clamped probability; a yea is
+classified correctly when \eqn{q_{ij} > 0.5} and a nay when
+\eqn{q_{ij} < 0.5} (a probability of exactly 0.5 counts as an error).
 }
 \examples{
 set.seed(1)

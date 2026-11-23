@@ -115,6 +115,19 @@ Sarmiento (2020, eqs 7-8) enters "wind direction" in an hourly
 station-level first stage without saying in what form; the sectors here
 are one form, and the choice should be reported.
 
+In symbols, with \eqn{a = (\theta - start) \bmod 360}{a = (theta -
+start) mod 360} and \eqn{w} = \code{width}, the sector of direction
+\eqn{\theta} is \eqn{\lfloor a / w \rfloor + 1}{floor(a / w) + 1}
+(\code{"halfopen"}) or \eqn{\lceil a / w \rceil}{ceiling(a / w)}, with
+\eqn{a = 0} in the first (\code{"paper"}). The vector average of the
+directions \eqn{\theta_h} of a group, with speeds \eqn{s_h} (1 without
+\code{spd}), is
+\deqn{\bar\theta = atan2\left(\frac{1}{H} \sum_h s_h \sin\theta_h,
+  \frac{1}{H} \sum_h s_h \cos\theta_h\right) \bmod 360,}{theta-bar =
+  atan2(mean(s_h sin theta_h), mean(s_h cos theta_h)) mod 360,}
+and is \code{NA} when the mean vector is no longer than \eqn{10^{-9}} times
+the mean speed.
+
 Directions are where the wind blows from, in degrees clockwise from
 north; 360 is 0. The indicators are instruments only if the wind
 direction affects the outcome through the exposure alone (see

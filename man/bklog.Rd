@@ -27,12 +27,28 @@ and \code{need} (with \code{target}).
 From the arrival and disposition times of cases (a disposition missing
 or after the horizon: still pending), the time-average backlog equals
 the filing rate times the mean time to disposition when every case has
-been disposed (Little 1961): \code{resid} is that identity's residual, 0 up
-to rounding. The backlog counts each pending case to the horizon; the
-mean time is over the disposed cases, which understates the truth when
-cases are pending (see \code{\link[=losbnd]{losbnd()}}). Given a target backlog, \code{need} is
+been disposed (Little 1961).
+}
+\details{
+With \eqn{n} cases arriving at \eqn{a_i} in the window from 0 to the
+horizon \eqn{h}, \eqn{d_i} the disposition, and \eqn{e_i = \min(d_i,
+h)}{e_i = min(d_i, h)} (\eqn{h} for a pending case),
+\deqn{\lambda = \frac{n}{h}, \qquad W = \frac{1}{n_d} \sum_{i\
+  \mathrm{disposed}} (d_i - a_i), \qquad L = \frac{1}{h} \sum_i (e_i -
+  a_i), \qquad \mathrm{resid} = L - \lambda W,}{rate = n / h, wait =
+  sum_disposed (d_i - a_i) / n_d, backlog = sum_i (e_i - a_i) / h, resid
+  = backlog - rate wait,}
+with \eqn{n_d} the disposed cases; \code{occup} is \eqn{\sum_i (e_i -
+a_i)}{sum (e_i - a_i)}, the case-time. \code{resid} is 0 up to rounding when
+no case is pending and \code{NA} otherwise. The backlog counts each pending
+case to the horizon; the mean time is over the disposed cases, which
+understates the truth when cases are pending (see \code{\link[=losbnd]{losbnd()}}). Given a
+target backlog \eqn{L^*}{L*}, \code{need} is \eqn{L^* / \lambda}{L* / rate},
 the mean time to disposition that holds it at the present filing rate.
 See \code{proof("bklog")}.
+
+Errors: an arrival below 0 or after the horizon; a disposition before
+its arrival or infinite; \code{horizon} not positive; \code{target} below 0.
 }
 \examples{
 bklog(arrive = c(0, 2, 3, 7, 9), dispose = c(5, 4, 12, NA, 15),

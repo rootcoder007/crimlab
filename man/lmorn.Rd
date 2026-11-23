@@ -25,7 +25,11 @@ without permutations) and \code{quad} (1 high-high, 2 low-low, 3 low-high,
 }
 \description{
 Anselin's (1995) local indicator of spatial association for each unit:
-with \code{z = x - mean(x)} and \code{m2 = mean(z^2)}, \verb{I_i = z_i / m2 sum_j w_ij z_j}, its expectation and variance under total randomisation, the
+with \eqn{z_i = x_i - \bar x}{z_i = x_i - xbar} and \eqn{m_2 = \sum_i
+z_i^2 / n}{m2 = mean(z^2)},
+\deqn{I_i = \frac{z_i}{m_2} \sum_j w_{ij} z_j,}{I_i = z_i / m2 sum_j
+  w_ij z_j,}
+its expectation and variance under total randomisation, the
 two-sided normal p-value, and a conditional permutation p-value: unit \code{i}
 keeps its value and its neighbours' values are drawn without replacement
 from the others, \code{nsim} times from \code{seed}. The quadrant tells

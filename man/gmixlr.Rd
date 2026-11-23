@@ -64,6 +64,10 @@ log likelihood at its maximum, \code{mu}, \code{omega}, \code{beta}, \code{xi} (
 not modelled), \code{conv} (\code{NA} with \code{par}) and \code{iter}); \code{mix}, the
 mixture proportions (\code{hyp}, \code{who}, \code{m}); and \code{locus}, the base-10 log
 ratio by marker at each account's parameters.
+
+A ratio above 1 supports the first account, below 1 the second; it is
+the weight of the peaks for one account against one other, never the
+probability that a person contributed or committed an offence.
 }
 \description{
 The weight of a DNA mixture for one account of who contributed against
@@ -100,6 +104,33 @@ independent. The alleles not seen at a marker, those of the reference
 profiles among them, are taken together as one allele that does not
 stutter and has the largest size listed at the marker; the positions
 one repeat below the alleles seen are kept as positions no one carries.
+
+In symbols, for genotypes \eqn{g} of the contributors at a marker,
+\deqn{s(a) = (1 - \xi) \sum_k m_k n_k(a) d(a) + \xi \sum_k m_k n_k(a +
+1) d(a + 1),}{s(a) = (1 - xi) sum_k m_k n_k(a) d(a) + xi sum_k m_k
+n_k(a + 1) d(a + 1),}
+(\eqn{\xi = 0}{xi = 0} without stutter) and the marker's likelihood is
+\deqn{L = \sum_{g} P(g) \prod_{a: y_a \ge T,\, s(a) > 0}
+f_\Gamma(y_a) \prod_{a: y_a < T,\, s(a) > 0} F_\Gamma(T)
+\prod_{a: y_a \ge T,\, s(a) = 0} p_c\, p_a\, \lambda
+e^{-\lambda (y_a - T)} \cdot (1 - p_c)^{1(\text{no drop-in})},}{L =
+sum_g P(g) prod_(seen, s > 0) f(y_a) prod_(not seen, s > 0) F(T)
+prod_(seen, s = 0) pc p_a lambda exp(-lambda (y_a - T)) (1 - pc)^(no
+drop-in),}
+with \eqn{y_a} the height at \eqn{a}, \eqn{T} the threshold \code{at},
+\eqn{f_\Gamma}{f} and \eqn{F_\Gamma}{F} the density and distribution
+function of the gamma of shape \eqn{s(a)/\omega^2}{s(a) / omega^2} and
+scale \eqn{\mu\omega^2}{mu omega^2}, and \eqn{P(g)} the product, over
+the alleles of the unknowns drawn in turn, of
+\deqn{\frac{x_a \theta + (1 - \theta) p_a}{1 + (n - 1)\theta},}{(x_a
+theta + (1 - theta) p_a) / (1 + (n - 1) theta),}
+with \eqn{x_a} the copies of \eqn{a} among the \eqn{n} alleles of the
+profiles and of the unknowns drawn before it, and a factor 2 for each
+heterozygous unknown. The likelihood of an account is the product over
+markers, maximised over \eqn{(\mu, \omega, \beta, \xi, m)}{(mu,
+omega, beta, xi, m)}, and
+\deqn{\mathrm{LR} = \frac{\max L(H_p)}{\max L(H_d)}.}{LR = max L(Hp) /
+max L(Hd).}
 
 This is the model of EuroForMix (Bleka, Storvik and Gill 2016) with
 backward stutter only and its frequencies not normalised (the rest of a
@@ -160,4 +191,7 @@ Balding, D. J. and Nichols, R. A. (1994). DNA profile match
 probability calculation: how to allow for population stratification,
 relatedness, database selection and single bands. \emph{Forensic Science
 International}, 64(2-3), 125-140. \doi{10.1016/0379-0738(94)90222-4}
+}
+\seealso{
+\code{\link[=mixlr]{mixlr()}} for the alleles only, \code{\link[=pedlr]{pedlr()}} for relatives.
 }

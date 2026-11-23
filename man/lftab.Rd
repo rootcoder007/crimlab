@@ -32,6 +32,33 @@ share still open at the end of each band) with Greenwood's standard
 error and a plain, log or log-log interval, the hazard, and the median,
 linear within its band.
 }
+\details{
+With \eqn{n_j} the cases entering band \eqn{j}, from \eqn{l_j} to
+\eqn{u_j}, of width \eqn{h_j}, \eqn{d_j} ending and \eqn{c_j} censored
+in it
+(Cutler and Ederer 1958):
+\deqn{n'_j = n_j - \frac{c_j}{2}, \quad q_j = \frac{d_j}{n'_j}, \quad
+  S_j = \prod_{i \le j} (1 - q_i), \quad \widehat{V}(S_j) = S_j^2
+  \sum_{i \le j} \frac{d_i}{n'_i (n'_i - d_i)}, \quad \lambda_j =
+  \frac{d_j}{h_j (n'_j - d_j / 2)},}{n'_j = n_j - c_j / 2, q_j = d_j /
+  n'_j, S_j = prod_(i <= j) (1 - q_i), V(S_j) = S_j^2 sum_(i <= j) d_i /
+  (n'_i (n'_i - d_i)), hazard_j = d_j / (h_j (n'_j - d_j / 2)),}
+with \eqn{q_j} capped at 1 and the hazard \code{NA} in an open last band.
+With \eqn{g_j = \sqrt{\widehat V(S_j)} / S_j}{g_j = se_j / S_j} and
+\eqn{z} the normal quantile of the \code{level}, the intervals are
+\eqn{S_j \pm z\, \mathrm{se}_j}{S_j +/- z se_j} (\code{"plain"}, clipped to
+0 and 1), \eqn{S_j e^{\pm z g_j}}{S_j exp(+/- z g_j)} (\code{"log"}, capped
+at 1) and \eqn{S_j^{\exp(\pm z g_j / \log S_j)}}{S_j^exp(+/- z g_j /
+log S_j)} (\code{"log-log"}, inside 0 and 1); \code{NA} when \eqn{S_j} is 0 or 1.
+The median is \eqn{l_j + h_j (S_{j-1} - 1/2) / (S_{j-1} - S_j)}{l_j +
+h_j (S_(j-1) - 1/2) / (S_(j-1) - S_j)} in the first band where
+\eqn{S_j \le 1/2}{S_j <= 1/2}. The half-case rule assumes the censored
+leave evenly over their band.
+
+Errors: bands not contiguous, not increasing, open other than the last,
+or with no case; \code{events} or \code{cens} below 0 or of the wrong length;
+\code{level} outside 0 to 1; an unknown \code{ci}.
+}
 \examples{
 lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
       cens = c(2, 2, 3, 3, 4))

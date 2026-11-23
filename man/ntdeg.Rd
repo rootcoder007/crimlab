@@ -43,6 +43,13 @@ each when \code{w} is \code{NULL}). So \code{deg} counts distinct neighbours and
 \code{wdeg} counts edges or their weight.
 \item A missing value in any argument is an error.
 }
+
+Undirected, the degree of node \eqn{v} is \eqn{d_v = |N(v)|}{d_v =
+|N(v)|}, the count of its distinct neighbours \eqn{N(v)}, and its
+strength is \eqn{s_v = \sum_{u \in N(v)} w_{uv}}{s_v = sum_(u in N(v))
+w_uv}, with \eqn{w_{uv}} the merged weight of the tie; directed, \verb{in}
+and \code{out} count the distinct senders and receivers and \code{win} and \code{wout}
+sum the weights of the ties in and out.
 }
 \examples{
 ntdeg(c("a", "a", "b", "a"), c("b", "c", "c", "b"))

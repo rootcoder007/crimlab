@@ -61,6 +61,22 @@ and the last closed on both sides, as \verb{findInterval(v, breaks,}
 value is the same, the one class runs from 0.5 below it to 0.5 above.
 Values that are missing or not finite are left unshaded.
 
+In symbols, with \eqn{K} the number of classes, \eqn{m} the number of
+finite values and \eqn{v_{(1)} \le \dots \le v_{(m)}}{v(1) <= ... <=
+  v(m)} those values sorted, the equal-width breaks are
+\deqn{b_k = v_{(1)} + k \frac{v_{(m)} - v_{(1)}}{K},
+  \quad k = 0, \dots, K,}{b_k = v(1) + k (v(m) - v(1)) / K, k = 0, ..., K,}
+and the quantile breaks are \eqn{b_k = Q(k / K)}, with the type-7
+sample quantile of Hyndman and Fan (1996)
+\deqn{Q(p) = v_{(j)} + (h - j)\,(v_{(j+1)} - v_{(j)}), \quad
+  h = (m - 1)p + 1, \quad j = \lfloor h \rfloor.}{Q(p) = v(j) + (h - j)
+  (v(j+1) - v(j)), h = (m - 1) p + 1, j = floor(h).}
+Quantile classes suit skewed counts and rates (each shade covers about
+as many areas); equal-width classes keep the scale of the values, so
+one extreme area can leave most others in the lowest class. A shade
+describes a value, not the people of the area: a dark area is not a
+finding about anyone who lives in it.
+
 The colours are a sequential ramp (light for low classes, dark for
 high), so the order of the classes reads in grey print too.
 }
@@ -69,4 +85,13 @@ sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 p <- list(a = sq(0, 0), b = sq(1, 0), c = sq(0, 1), d = sq(1, 1))
 chomap(p, c(12, 3, 7, 25), brk = 2)
 chomap(p, c(12, 3, 7, 25), brk = c(0, 5, 10, 30), main = "Rates")
+}
+\references{
+Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical
+packages. \emph{The American Statistician}, 50(4), 361-365.
+\doi{10.1080/00031305.1996.10473566}
+}
+\seealso{
+\code{\link[=smmap]{smmap()}} for one map per period, \code{\link[=prpmap]{prpmap()}} for counts at
+points.
 }

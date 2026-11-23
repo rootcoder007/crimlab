@@ -57,6 +57,17 @@ The effects are centred so that their mean over the rows, the effect
 taken as linear within each interval, is 0: the centring of the
 authors' 'ALEPlot'. The rows are written and the effects accumulated in
 the compiled core; \code{f} is called once on all the rows.
+
+With edges \eqn{z_0 < \ldots < z_K}, \eqn{N_k} the rows in interval
+\eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)} the prediction at row
+\eqn{i} with the input set to \eqn{z},
+\deqn{eff_k = \frac{1}{|N_k|} \sum_{i \in N_k} [\hat f(x_i; z_k) -
+  \hat f(x_i; z_{k-1})], \quad A_k = \sum_{l \le k} eff_l,}{eff_k =
+  mean over i in N_k of (f(x_i; z_k) - f(x_i; z_(k-1))), A_k = sum_(l <=
+  k) eff_l,}
+\eqn{A_0 = 0}, and \code{ale} is \eqn{A_k - \frac{1}{n} \sum_l |N_l|
+(A_{l-1} + A_l) / 2}{A_k - sum_l |N_l| (A_(l-1) + A_l) / 2 / n}; an
+empty interval has \eqn{eff = 0}.
 }
 \examples{
 set.seed(4)

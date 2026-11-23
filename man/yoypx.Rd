@@ -51,7 +51,9 @@ A data frame of class \code{yoypx} with one row per group and period
 \code{change}, \code{pctchg} (\code{ppchg} for percentages), \code{flag}; for counts also
 \code{pctlo}, \code{pctup}, \code{p}, \code{padj}, \code{signif}, and with \code{rnd} \code{envlo},
 \code{envup}, \code{envplo}, \code{envpup} (the envelope of the change and of the
-percent change) and \code{cpctlo}, \code{cpctup}.
+percent change) and \code{cpctlo}, \code{cpctup} (the percent change interval
+that covers both). \code{pctchg}, \code{pctlo} and \code{pctup} are in percent;
+\code{flag} is \code{NA} where nothing is flagged.
 }
 \description{
 The change of each period against the period \code{lag} before it, within
@@ -68,10 +70,64 @@ percent interval that covers both.
 Rows that share a group and a period are summed (counts) or averaged.
 A flag marks a change with no earlier period, an earlier period of 0,
 or one below \code{minbase}.
+
+With \eqn{x_1} the value now and \eqn{x_0} the value \code{lag} periods
+before in the same group, \code{change} is \eqn{x_1 - x_0} and \code{pctchg} is
+\eqn{100 (x_1 - x_0) / x_0}. For counts, the two are taken as Poisson
+with means \eqn{\lambda_1} and \eqn{\lambda_0}; given their sum,
+\eqn{x_1} is binomial with \eqn{\pi = \lambda_1 / (\lambda_1 +
+\lambda_0)}{pi = lambda_1 / (lambda_1 + lambda_0)} (Przyborowski and
+Wilenski 1940). The Clopper and Pearson (1934) limits of \eqn{\pi} at
+level \eqn{1 - \alpha},
+\deqn{\pi_L = B(\alpha/2; x_1, x_0 + 1), \quad
+  \pi_U = B(1 - \alpha/2; x_1 + 1, x_0),}{pi_L = B(alpha/2; x_1, x_0 + 1),
+  pi_U = B(1 - alpha/2; x_1 + 1, x_0),}
+with \eqn{B(q; a, b)} the \eqn{q} quantile of the beta distribution
+(\eqn{\pi_L = 0} when \eqn{x_1 = 0}, \eqn{\pi_U = 1} when
+\eqn{x_0 = 0}), give \code{pctlo} and \code{pctup} as
+\eqn{100 (\pi / (1 - \pi) - 1)}{100 (pi / (1 - pi) - 1)}, an upper end
+of \code{Inf} when \eqn{\pi_U = 1}. \code{p} is the exact two-sided binomial
+p-value of \eqn{\pi = 1/2} (no change), as \code{\link[stats:binom.test]{stats::binom.test()}}. The
+interval and the test assume the two periods have the same exposure
+(population, length): for a change in rate, compare rates, not counts.
+\code{padj} adjusts the p-values of all the changes together, by \code{adj}
+(Benjamini and Hochberg 1995 for the default \code{"BH"}). With \code{rnd},
+\code{envlo} to \code{envpup} are the bounds of \code{\link[=pbbnd]{pbbnd()}} on the change, and
+\code{cpctlo}, \code{cpctup} the wider of the exact interval and that envelope.
+
+A significant change says the count moved by more than chance alone
+would make likely; it does not say why. A flagged row (a small or zero
+base) gives a percent change that is unstable or undefined.
+
+Errors: \code{x} not numbers (counts from 0 for \code{"count"}); \code{prd} not one
+number per row; \code{by} not one label per row; \code{lag} not above 0;
+\code{minbase} below 0; \code{level} or \code{alpha} not between 0 and 1; \code{units},
+\code{kind} or \code{adj} not one of theirs; \code{rnd} not above 0, or given with
+\code{units} other than \code{"count"}; a period and the one before adding up to
+more than \eqn{2^{53}}{2^53}.
 }
 \examples{
 d <- data.frame(year = rep(2019:2023, 2),
                 svc = rep(c("A", "B"), each = 5),
                 n = c(120, 131, 98, 105, 140, 30, 28, 41, 25, 33))
 yoypx(d$n, d$year, d$svc, rnd = 5)
+}
+\references{
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika}, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+
+Przyborowski, J. and Wilenski, H. (1940). Homogeneity of results in
+testing samples from Poisson series. \emph{Biometrika}, 31(3-4), 313-323.
+\doi{10.1093/biomet/31.3-4.313}
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
+discovery rate: a practical and powerful approach to multiple
+testing. \emph{Journal of the Royal Statistical Society: Series B
+(Methodological)}, 57(1), 289-300.
+\doi{10.1111/j.2517-6161.1995.tb02031.x}
+}
+\seealso{
+\code{\link[=pbbnd]{pbbnd()}} for the bounds of rounded cells, \code{\link[stats:binom.test]{stats::binom.test()}}
+and \code{\link[stats:p.adjust]{stats::p.adjust()}}.
 }

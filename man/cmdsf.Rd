@@ -35,7 +35,7 @@ Theory and method. \emph{Psychometrika}, 17(4), 401-419.
 
 Mardia, K. V. (1978). Some properties of classical
 multi-dimensional scaling. \emph{Communications in Statistics - Theory and
-Methods}, 7(13), 1233-1241.
+Methods}, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
 }
 \seealso{
 Other scaling:

@@ -23,6 +23,17 @@ flags it: at most \code{cut[1]} (1) minimal, at most \code{cut[2]} (2) modest,
 above that significant, when the peripheral value is the better guide
 to the concentration at death.
 }
+\details{
+With \eqn{C} the central and \eqn{P} the peripheral concentration, the
+ratio is \eqn{r = C / P}{r = C / P}, \code{minimal} when \eqn{r \le c_1}{r
+<= c1}, \code{modest} when \eqn{c_1 < r \le c_2}{c1 < r <= c2}, and
+\code{significant} above \eqn{c_2}{c2}. The cut points are conventions for
+reading the ratio, not a test; the ratio varies by drug and by the
+interval to the autopsy (Yarema and Becker 2005).
+
+Errors: \code{cen} or \code{per} not positive; \code{cut} not two increasing positive
+numbers.
+}
 \examples{
 pmrrat(c(0.4, 1.5, 0.9), c(0.5, 1, 0.2))
 }

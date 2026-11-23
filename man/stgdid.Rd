@@ -75,46 +75,95 @@ D'Haultfoeuille (2020) with its placebo. Standard errors come from the
 cluster bootstrap.
 }
 \details{
-Let cohort \code{g} be the units first treated in period \code{g}, and the
-comparison units those never treated (\code{ctrl = "never"}) or not yet
-treated by period \code{max(t, b)} (\code{"notyet"}, outside cohort \code{g}). For
-\code{mthd = "csa"}, \code{ATT(g, t)} is the cohort's mean change in the outcome
-from the base period \code{b} less the comparison units', with \code{b = g - 1}
-from adoption on and \code{b = t - 1} before (the \code{"varying"} base of the
-'did' package), so an effect before adoption is a placebo over one
-period. With \code{adj}, parallel trends need hold only given the covariates,
-taken at the base period, and each cell is the estimator of Sant'Anna
-and Zhao (2020) on the cohort and its comparison units: \code{"dr"}, the
-doubly robust \verb{mean_D(dy - m(x)) - sum w} \verb{(dy - m(x)) / sum w} with \code{m}
-the least-squares fit of the change among the comparison units and \code{w = p / (1 - p)} from the logistic propensity \code{p} of belonging to the
-cohort; \code{"ipw"} without \code{m}; \code{"reg"} without the weights. Comparison
-units with \code{p} of 0.995 or more are left out, as 'DRDID' does. Use
-covariates fixed before treatment.
+Let cohort \eqn{g} be the units first treated in period \eqn{g}, with
+\eqn{n_g} units, \eqn{Y_{it}}{Y_it} the outcome of unit \eqn{i} in period
+\eqn{t}, and the comparison units \eqn{C_{gt}}{C_gt} those never treated
+(\code{ctrl = "never"}) or not yet treated by period \eqn{\max(t, b)}{max(t,
+b)} (\code{"notyet"}, outside cohort \eqn{g}). For \code{mthd = "csa"} the
+group-time effect is the cohort's mean change from the base period
+\eqn{b} less the comparison units',
+\deqn{\widehat{\mathrm{ATT}}(g, t) = \frac{1}{n_g} \sum_{i \in g}
+  \Delta_i - \frac{1}{|C_{gt}|} \sum_{i \in C_{gt}} \Delta_i, \qquad
+  \Delta_i = Y_{it} - Y_{ib},}{ATT(g, t) = mean_g(D) - mean_C(D), D_i =
+  Y_it - Y_ib,}
+with \eqn{b = g - 1} from adoption on (\eqn{t \ge g}{t >= g}) and
+\eqn{b = t - 1} before (the \code{"varying"} base of the 'did' package), so an
+effect before adoption is a placebo over one period. With \code{adj},
+parallel trends need hold only given the covariates \eqn{X_i}, taken at
+the base period, and each cell is the estimator of Sant'Anna and Zhao
+(2020) on the cohort and its comparison units:
+\deqn{\widehat{\mathrm{ATT}}_{dr}(g, t) = \frac{1}{n_g} \sum_{i \in g}
+  \{\Delta_i - \hat m(X_i)\} - \frac{\sum_{i \in C} \omega_i \{\Delta_i -
+  \hat m(X_i)\}}{\sum_{i \in C} \omega_i}, \qquad \omega_i = \frac{\hat
+  p(X_i)}{1 - \hat p(X_i)},}{ATT_dr = mean_g(D - m(X)) - sum_C w (D -
+  m(X)) / sum_C w, w = p / (1 - p),}
+with \eqn{\hat m}{m} the least-squares fit of \eqn{\Delta}{D} on \eqn{X}
+among the comparison units and \eqn{\hat p}{p} the logistic propensity of
+belonging to the cohort, fitted on the cohort and its comparison units
+(capped at \eqn{1 - 10^{-6}}{1 - 1e-6}). \code{"ipw"} is the same with
+\eqn{\hat m = 0}{m = 0}; \code{"reg"} is the first term alone,
+\eqn{n_g^{-1} \sum_{i \in g} \{\Delta_i - \hat m(X_i)\}}{mean_g(D -
+m(X))}. Comparison units with \eqn{\hat p \ge 0.995}{p >= 0.995} get
+weight 0, as 'DRDID' does. Use covariates fixed before treatment.
 
 For \code{mthd = "wool"}, the regression of the outcome on unit and period
-effects and one indicator for every treated cohort-period cell gives
-each \code{ATT(g, t)} after adoption as a coefficient (without covariates
-this is the imputation estimator); without units never treated, the
-periods from the last adoption on are left out.
+effects and one indicator for every treated cohort-period cell,
+\deqn{Y_{it} = \alpha_i + \lambda_t + \sum_{g} \sum_{s \ge g}
+  \tau_{gs} 1\{G_i = g, t = s\} + \varepsilon_{it},}{Y_it = a_i + l_t +
+  sum_g sum_(s >= g) tau_gs 1(G_i = g, t = s) + e_it,}
+gives each \eqn{\mathrm{ATT}(g, t)}{ATT(g, t)} after adoption as
+\eqn{\hat\tau_{gt}}{tau_gt} (without covariates this is the imputation
+estimator); without units never treated, the periods from the last
+adoption on are left out.
 
-The overall effect averages the \code{ATT(g, t)} after adoption weighted by
-cohort size (the \code{"simple"} aggregation of 'did'); the effect at event
-time \code{e} averages \code{ATT(g, g + e)} over the cohorts observed at \code{e},
-weighted by cohort size. Event time counts observed periods. Units
-treated from the first period are left out.
+The overall effect averages the effects after adoption weighted by
+cohort size (the \code{"simple"} aggregation of 'did'), and the effect at
+event time \eqn{e} averages over the cohorts observed at \eqn{e}:
+\deqn{\hat\theta = \frac{\sum_{(g, t): t \ge g} n_g
+  \widehat{\mathrm{ATT}}(g, t)}{\sum_{(g, t): t \ge g} n_g}, \qquad
+  \hat\theta(e) = \frac{\sum_g n_g \widehat{\mathrm{ATT}}(g, g + e)}
+  {\sum_g n_g},}{theta = sum_(t >= g) n_g ATT(g, t) / sum_(t >= g) n_g,
+  theta(e) = sum_g n_g ATT(g, g + e) / sum_g n_g,}
+over the cells that could be estimated. Event time counts observed
+periods, so \eqn{e < 0} are the placebo cells. Units treated from the
+first period are left out.
 
-For \code{mthd = "dcdh"}, in each period the units that switch into
-treatment are compared with the units untreated in both periods, and
-the units that switch out with the units treated in both:
-\verb{DID_M = sum_t (N_join,t} \verb{DID_join,t + N_leave,t} \verb{DID_leave,t) / N_S} over
-the
-\code{N_S} switchers that have a comparison. The placebo runs the same
-comparison one period earlier, for units whose treatment did not change
-over the two periods before; it should be near zero.
+For \code{mthd = "dcdh"}, in each period \eqn{t} the \eqn{N_{+,t}}{N+_t}
+units that switch into treatment are compared with the units untreated
+in \eqn{t - 1} and \eqn{t}, and the \eqn{N_{-,t}}{N-_t} units that
+switch out with the units treated in both:
+\deqn{\mathrm{DID}_{+,t} = \bar\Delta_{\mathrm{join}} -
+  \bar\Delta_{\mathrm{stay\,0}}, \qquad \mathrm{DID}_{-,t} =
+  \bar\Delta_{\mathrm{stay\,1}} - \bar\Delta_{\mathrm{leave}}, \qquad
+  \mathrm{DID}_M = \frac{\sum_t (N_{+,t} \mathrm{DID}_{+,t} + N_{-,t}
+  \mathrm{DID}_{-,t})}{\sum_t (N_{+,t} + N_{-,t})},}{DID+_t =
+  mean(D, joiners) - mean(D, stayers at 0), DID-_t = mean(D, stayers at
+  1) - mean(D, leavers), DID_M = sum_t (N+_t DID+_t + N-_t DID-_t) /
+  sum_t (N+_t + N-_t),}
+with \eqn{\bar\Delta}{mean(D)} the mean change \eqn{Y_{it} -
+Y_{i,t-1}}{Y_it - Y_i,t-1} of each group; a period enters only for the
+switchers that have a comparison group in it, and \code{n} counts those
+switchers. The placebo runs the same comparison one period earlier
+(change from \eqn{t - 2} to \eqn{t - 1}), for units whose treatment did
+not change over those two periods; it should be near zero.
 
-Standard errors are the standard deviations over \code{reps} bootstrap
-samples of the clusters (units by default), drawn with replacement, with
-everything recomputed; intervals are normal.
+Standard errors are the standard deviations (on \eqn{R - 1}) over the
+\eqn{R} = \code{reps} bootstrap samples of the clusters (units by default),
+drawn with replacement, with everything recomputed; a sample in which
+an estimate cannot be computed is dropped for that estimate. Intervals
+are normal: \eqn{\hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}}{theta
++/- z(1 - alpha/2) se}, with \eqn{1 - \alpha}{1 - alpha} the \code{level}.
+
+The effects are averages over the treated places under the parallel
+trends assumption; they say nothing about why one place changed, and a
+placebo far from zero is a warning that the assumption fails.
+
+Errors: an unbalanced panel; both or neither of \code{first} and \code{trt};
+\code{first} not one of the periods; \code{trt} not 0 or 1, or switching off for
+\code{"csa"} and \code{"wool"}; \code{adj} with another \code{mthd}; \code{clus} not constant
+within units, or one cluster; no unit first treated after the first
+period; for \code{"dcdh"}, no switcher with a comparison; \code{reps} not a whole
+number from 0; \code{level} outside 0 to 1.
 }
 \examples{
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
@@ -151,4 +200,8 @@ regression, and difference-in-differences estimators.
 de Chaisemartin, C. and D'Haultfoeuille, X. (2020). Two-way fixed
 effects estimators with heterogeneous treatment effects. \emph{American
 Economic Review}, 110(9), 2964-2996. \doi{10.1257/aer.20181169}
+}
+\seealso{
+\code{\link[=didfe]{didfe()}} for two-way fixed effects with one adoption date,
+\code{\link[=polex]{polex()}} for the simulated panel.
 }

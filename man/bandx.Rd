@@ -21,7 +21,8 @@ bandx(
 \arguments{
 \item{x}{The band labels: text or a factor.}
 
-\item{cnts}{\code{NULL}, or the number of units in each band: numbers from 0.}
+\item{cnts}{\code{NULL}, or the number of units in each band: numbers from 0
+(rounded to whole numbers when the values are expanded).}
 
 \item{rule}{Where in a band its value sits: \code{"midpoint"}, \code{"lower"},
 \code{"upper"} or \code{"geometric"} (the midpoint where the lower end is 0).}
@@ -52,6 +53,7 @@ An object of class \code{bandx}, a list: \code{bands}, a data frame
 ends used); \code{vals}, the expanded values (with \code{cnts}); \code{sens} (with
 \code{stat}): a data frame of \code{cap} and \code{value}, and \code{span} and \code{relspan}
 (the span over the caps, absolute and over the median absolute value).
+A band that cannot be read has \code{NA} ends and value.
 }
 \description{
 Justice statistics are often published in bands ("1-5 days", "16 to
@@ -67,7 +69,33 @@ a single number, or a number with a word that opens it: \code{"60+"}, \code{"60 
 (from 61 for whole numbers, \code{intsca}), \code{"10 or less"} (to 10), \code{"under 10"}, \code{"less than 10"}, \code{"<10"} (to 9 for whole numbers). Thousands
 separators are dropped. With \code{clsup = FALSE} a \code{"60+"} band starts at 61.
 An open top band ends at \code{cap}, or at \code{fac} times its start; an open
-bottom band starts at \code{floor}, or at 0.
+bottom band starts at \code{floor}, or at 0 (at its end, when the end is
+below 0).
+
+With \eqn{a} and \eqn{b} the lower and upper ends used for a band
+(for an open top band \eqn{b = } \code{cap}, or \eqn{b = f a} with \eqn{f}
+= \code{fac}), the value placed in it is \eqn{(a + b) / 2} for
+\code{"midpoint"}, \eqn{a} for \code{"lower"}, \eqn{b} for \code{"upper"} and
+\eqn{\sqrt{a b}}{sqrt(a b)} for \code{"geometric"} (the midpoint where
+\eqn{a \le 0}{a <= 0}). With \code{cnts} = \eqn{n_j}, band \eqn{j}'s value
+is repeated \eqn{n_j} times (rounded to a whole number). With \code{stat},
+the statistic \eqn{T} of the expanded values is recomputed at each cap
+\eqn{c} in \code{caps}; \code{span} is \eqn{\max_c T(c) - \min_c T(c)}{max T(c)
+- min T(c)} and \code{relspan} is \code{span} over the median of \eqn{|T(c)|}.
+A large \code{relspan} means the published table cannot settle the
+statistic: the answer is mostly the cap that was assumed.
+
+A value placed in a band is an assumption about where the units sit,
+not a measurement. Grouped data and the estimators built on them are
+reviewed in Heitjan (1989).
+
+Errors: \code{x} not text or a factor, or empty; \code{clsup} or \code{intsca} not
+\code{TRUE} or \code{FALSE}; \code{rule} not one of the four; \code{fac} not above 0; a
+\code{cap} below the start of the open top band, or a \code{floor} above the end
+of the open bottom band; \code{cnts} not finite numbers from 0, one per
+band; with counts, a band that cannot be read and \code{drop = FALSE};
+\code{stat} not a function, given without \code{cnts} or without an open top
+band, or not giving one number; \code{caps} not numbers.
 }
 \examples{
 b <- c("1-5", "6-15", "16-30", "31-60", "Over 60")
@@ -75,4 +103,12 @@ n <- c(40, 25, 15, 12, 8)
 r <- bandx(b, n, stat = mean)
 r$bands
 r$sens
+}
+\references{
+Heitjan, D. F. (1989). Inference from grouped continuous data: a
+review. \emph{Statistical Science}, 4(2), 164-179.
+\doi{10.1214/ss/1177012601}
+}
+\seealso{
+\code{\link[=pbbnd]{pbbnd()}} for the bounds of rounded and suppressed cells.
 }

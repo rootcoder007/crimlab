@@ -4,7 +4,15 @@
 \alias{cntmix}
 \title{Count regression with a random intercept per cluster}
 \usage{
-cntmix(y, x, grp, fam = c("nb", "poisson"), w = NULL, level = 0.95)
+cntmix(
+  y,
+  x,
+  grp,
+  fam = c("nb", "poisson"),
+  w = NULL,
+  level = 0.95,
+  expo = NULL
+)
 }
 \arguments{
 \item{y}{The counts: whole numbers from 0.}
@@ -22,6 +30,10 @@ of them with two rows or more.}
 
 \item{level}{The confidence level of the intervals: one number strictly
 between 0 and 1.}
+
+\item{expo}{\code{NULL} or the exposure of each count (population,
+person-days): positive finite numbers, one per count; its logarithm is
+the offset.}
 }
 \value{
 An object of class \code{cntmix}, a list: \code{coef}, a data frame
@@ -43,11 +55,39 @@ placement volatility on alert complexity with a random intercept per
 regional cluster.
 }
 \details{
+With \code{expo}, the exposure \eqn{t_{ij}}{t_ij} of each count (a
+population, person-days) enters as an offset whose coefficient is fixed
+at 1,
+\deqn{\log E[y_{ij} | u_j] = \log t_{ij} + x_{ij}'\beta + u_j,}{log
+E[y_ij | u_j] = log t_ij + x_ij' beta + u_j,}
+so that \eqn{\exp(\beta_k)}{exp(beta_k)} is a ratio of rates per unit
+of exposure, conditional on the cluster. Use it when the counts come
+from groups of different sizes: force used on a group per area and year
+against the group's population there, as in Laniyonu and Goff (2021).
+Putting \eqn{\log t}{log t} among the covariates instead estimates its
+slope rather than fixing it. Without \code{expo} every exposure is 1 and the
+fit is the one above.
+
 The algorithm: for given \code{beta}, \verb{log sigma} (and \verb{log theta}), each
 cluster's mode of the random intercept is found by Newton's method on
 its one-dimensional log-density, all clusters at once (\code{O(n)} per step,
 quadratic convergence); the Laplace approximation of the marginal
-log-likelihood is then a sum over clusters. The outer parameters are
+log-likelihood is then a sum over clusters,
+\deqn{\ell(\beta, \sigma, \theta) \approx \sum_j \Big[\sum_{i \in j} w_{ij}
+  \log f(y_{ij} \mid x_{ij}'\beta + \hat u_j) - \frac{\hat u_j^2}{2
+  \sigma^2} - \frac{1}{2} \log \sigma^2 - \frac{1}{2} \log(-h_j)\Big],}{
+  l = sum_j [sum_(i in j) w_ij log f(y_ij | x_ij'b + u_j) - u_j^2 / (2
+  sigma^2) - log(sigma^2) / 2 - log(-h_j) / 2],}
+with \eqn{\hat u_j}{u_j} the mode, \eqn{h_j} the second derivative of
+the cluster's log-density in \eqn{u_j} there (the \eqn{2\pi} of the
+normal density and of the Laplace approximation cancel), and \eqn{f}
+the Poisson or negative binomial probability. \code{irr} is
+\eqn{\exp(\hat\beta)}{exp(b)} with the interval \eqn{\exp(\hat\beta \pm
+z \, se)}{exp(b +- z se)}: the ratio of expected counts per unit of the
+covariate within a cluster (at \eqn{u_j} fixed). \code{sigma} measures how
+much clusters differ: \eqn{\exp(\sigma)}{exp(sigma)} is the factor by
+which a cluster one standard deviation above the average cluster
+multiplies the rate. The outer parameters are
 maximised by BFGS from the Poisson fit without random effects, and
 their standard errors are from the inverse of the numerically
 differentiated Hessian at the maximum.
@@ -74,6 +114,11 @@ g <- rep(1:12, each = 40)
 d <- rbinom(480, 1, 0.3)
 y <- rpois(480, exp(-1 + 0.4 * d + rnorm(12, 0, 0.5)[g]))
 cntmix(y, data.frame(d = d), g, fam = "poisson")
+# counts per population: the offset log(expo)
+pop <- rep(c(800, 1500, 2600), 160)
+yr <- rpois(480, pop / 1000 * exp(0.3 * d + rnorm(12, 0, 0.4)[g]))
+cntmix(yr, data.frame(d = d), g, fam = "poisson", expo = pop)
+try(cntmix(yr, data.frame(d = d), g, expo = rep(0, 480)))
 }
 \references{
 Breslow, N. E. and Clayton, D. G. (1993). Approximate
@@ -86,4 +131,11 @@ Berg, C. W., Nielsen, A., Skaug, H. J., Maechler, M. and Bolker, B.
 M. (2017). glmmTMB balances speed and flexibility among packages for
 zero-inflated generalized linear mixed modeling. \emph{The R Journal},
 9(2), 378-400. \doi{10.32614/RJ-2017-066}
+
+Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
+use of force and injury among persons with serious mental illness.
+\emph{BMC Psychiatry}, 21, 500. \doi{10.1186/s12888-021-03510-w}
+}
+\seealso{
+\code{\link[=cntreg]{cntreg()}} for counts without random effects, \code{\link[=cxvol]{cxvol()}}
 }

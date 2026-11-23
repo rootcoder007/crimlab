@@ -40,6 +40,39 @@ lognormal beating the exponential) separates a few long stays from many
 short ones. A stay still open is a lower bound on its length; see
 \code{\link[=losbnd]{losbnd()}} for the mean it bounds.
 }
+\details{
+With stays \eqn{x_i} counted \eqn{w_i} times (1 without \code{w}) and
+\eqn{N = \sum_i w_i}{N = sum w_i}, the mean is \eqn{\bar x = \sum_i w_i
+x_i / N}{xbar = sum w_i x_i / N}, the standard deviation \eqn{s} is on
+\eqn{N - 1}, and the interval is \eqn{\bar x \pm t_{1 - \alpha/2, N - 1}\,
+s / \sqrt N}{xbar +/- t(1 - alpha/2, N - 1) s / sqrt(N)}, with \eqn{1 -
+\alpha}{1 - alpha} the \code{level}; it is a rough guide when the stays are
+skewed. The median and quartiles are the type-7 quantiles of
+\code{\link[stats:quantile]{stats::quantile()}} of the stays repeated by their counts. A band is
+\eqn{(lo, hi]}{(lo, hi]}; \code{atmost} is the share of stays
+\eqn{x_i \le}{x_i <=} \code{thr}.
+
+The fits use the \eqn{m} stays above 0 (weighted). With \eqn{\hat\mu}{mu}
+and \eqn{\hat\sigma^2}{sigma^2} the mean and variance (on \eqn{m}) of
+\eqn{\log x}{log x}, \eqn{\hat\lambda = m / \sum x}{lambda = m / sum x}
+and \eqn{x_{\min}}{xmin} the smallest positive stay,
+\deqn{\ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) -
+  \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x,
+  \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} -
+  (\hat\alpha + 1) \sum \log x,}{l_LN = -sum log x - m/2 log(2 pi
+  sigma^2) - m/2, l_E = m log(lambda) - lambda sum x, l_P = m log(alpha)
+  + m alpha log(xmin) - (alpha + 1) sum log x,}
+with the Pareto exponent \eqn{\hat\alpha = m / \sum \log(x /
+x_{\min})}{alpha = m / sum log(x / xmin)} (Clauset, Shalizi and Newman
+2009, with \eqn{x_{\min}}{xmin} fixed at the smallest stay rather than
+chosen), and \eqn{\mathrm{AIC} = 2k - 2\ell}{AIC = 2 k - 2 l} with
+\eqn{k} = 2, 1 and 2 parameters; \code{best} marks the least AIC. AIC ranks
+the three laws; it does not test that any of them fits.
+
+Errors: stays not finite numbers from 0; \code{w} not whole numbers from 0
+or with a total of 0; \code{breaks} not increasing; \code{thr} below 0; \code{flag}
+not one logical per stay; \code{level} outside 0 to 1.
+}
 \examples{
 set.seed(3)
 s <- round(rlnorm(400, 2.3, 1.1)) + 1

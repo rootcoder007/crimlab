@@ -57,28 +57,76 @@ standard errors by linearisation that respect the design, by domain and
 with the differences between domains; and a description of the design.
 }
 \details{
-Each estimate is a smooth function of weighted totals; its variance is
-that of the total of its influence values \code{u_i} (for a mean \verb{w_i (y_i - m) / sum w}, a ratio \verb{w_i (y_i - R x_i) / sum w x}, a total \verb{w_i y_i})
-over the first-stage units within strata: \verb{sum_h (1 - f_h) n_h / (n_h -}
-\verb{1) sum_j (U_hj - Ubar_h)^2}, with \code{f_h = n_h / N_h} from \code{fpc} or 0
-(first-stage units drawn with replacement). These are the estimators of
-the 'survey' package (Lumley 2004) with its default treatment of
-domains: a domain's influence values are 0 outside it and every
-first-stage unit stays in the variance, so the domain's own size is
-random, as it is. \code{"var"} is the population variance, the mean of \verb{(y - ybar)^2 n / (n - 1)} (\code{n} the units of the domain), as \code{survey::svyvar()}
-gives it. Intervals use Student's t on the design's degrees of freedom,
-first-stage units less strata. A first-stage unit label is read within
-its stratum.
+Each estimate \eqn{\hat\theta}{theta} is a smooth function of weighted totals
+over the respondents \eqn{i} of a domain \eqn{D}, with \eqn{w_i} the
+weight (1 without \code{w}), \eqn{y_i} the analysis variable and \eqn{x_i}
+the denominator \code{den}:
+\deqn{\hat T = \sum_{i \in D} w_i y_i, \qquad
+  \hat\mu = \frac{\sum_{i \in D} w_i y_i}{\sum_{i \in D} w_i},
+  \qquad \hat R = \frac{\sum_{i \in D} w_i y_i}{\sum_{i \in D} w_i
+  x_i}}{T = sum_D w y, mu = sum_D w y / sum_D w, R = sum_D w y / sum_D w x}
+for \code{"total"}, \code{"mean"} (and \code{"prop"}, the mean of a 0-1 variable) and
+\code{"ratio"}. Its variance is that of the total of its influence values
+\eqn{u_i}, 0 outside the domain and, inside it,
+\deqn{u_i = w_i y_i, \qquad u_i = \frac{w_i (y_i - \hat\mu)}{\sum_D
+  w_i}, \qquad u_i = \frac{w_i (y_i - \hat R x_i)}{\sum_D w_i x_i}}{u =
+  w y, u = w (y - mu) / sum_D w, u = w (y - R x) / sum_D w x}
+for a total, a mean and a ratio. With \eqn{U_{hj}}{U_hj} the sum of the
+\eqn{u_i} of first-stage unit \eqn{j} of stratum \eqn{h},
+\eqn{\bar U_h}{Ubar_h} their mean over the \eqn{n_h} first-stage units
+sampled in the stratum, and \eqn{f_h = n_h / N_h} (\eqn{N_h} from \code{fpc}; 0
+without it, first-stage units drawn with replacement),
+\deqn{\widehat{V}(\hat\theta) = \sum_h (1 - f_h) \frac{n_h}{n_h - 1}
+  \sum_{j = 1}^{n_h} (U_{hj} - \bar U_h)^2.}{V = sum_h (1 - f_h) n_h /
+  (n_h - 1) sum_j (U_hj - Ubar_h)^2.}
+These are the estimators of the 'survey' package (Lumley 2004; Wolter
+2007, ch. 6) with its default treatment of domains: every first-stage
+unit stays in the variance, so the domain's own size is random, as it
+is. \code{"var"} is the population variance
+\deqn{\hat\sigma^2 = \frac{\sum_D w_i z_i}{\sum_D w_i}, \qquad z_i =
+  (y_i - \hat\mu)^2 \frac{k}{k - 1},}{sigma2 = sum_D w z / sum_D w, z =
+  (y - mu)^2 k / (k - 1),}
+with \eqn{k} the number of respondents in the domain, as
+\code{survey::svyvar()} gives it; its influence values are those of a mean of
+\eqn{z_i}. The interval is \eqn{\hat\theta \pm t_{1 - \alpha / 2, d}
+\sqrt{\widehat V}}{theta +/- t(1 - alpha/2, d) sqrt(V)} with
+\eqn{1 - \alpha}{1 - alpha} the \code{level} and \eqn{d} the design's degrees of
+freedom, first-stage units less strata; \code{cv} is \eqn{100
+\sqrt{\widehat V} / |\hat\theta|}{100 sqrt(V) / |theta|}. A comparison
+of domain \eqn{g} with the reference \eqn{r} takes the influence values
+\eqn{u_{gi} - u_{ri}}{u_gi - u_ri} for the variance of \eqn{\hat\theta_g -
+\hat\theta_r}{theta_g - theta_r} (the two domains share first-stage
+units, so the covariance counts), and \code{stat} is the difference over its
+standard error, with a two-sided \eqn{p} from Student's \eqn{t} on
+\eqn{d}. A first-stage unit label is read within its stratum.
 
 Without \code{w}, \code{strata} and \code{psu} the sample is simple random: the
-variance is \code{s^2 / n} with \code{s^2} on \code{n - 1} (Bessel's correction, for a
-sample from a large population); with \code{fpc} the population size, \verb{(1 - n / N) s^2 / n} (a sample without replacement from a finite population),
-0 when \code{n = N} (a census describes its population exactly).
+variance of a mean is \eqn{s^2 / n} with \eqn{s^2} on \eqn{n - 1}
+(Bessel's correction, for a sample from a large population); with \code{fpc}
+the population size \eqn{N}, \eqn{(1 - n / N) s^2 / n} (a sample without
+replacement from a finite population), 0 when \eqn{n = N} (a census
+describes its population exactly).
 
 \code{des} describes the design: units, strata, first-stage units, the sum of
 the weights (the estimated population), the degrees of freedom, and
-Kish's effective sample size \verb{(sum w)^2 / sum w^2} and the design effect
-of the weights \verb{n sum w^2 / (sum w)^2}.
+Kish's (1965) effective sample size and design effect of the weights,
+over all \eqn{n} respondents:
+\deqn{n_{\mathrm{eff}} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}, \qquad
+  \mathrm{deff}_w = \frac{n \sum_i w_i^2}{(\sum_i w_i)^2}.}{effn = (sum
+  w)^2 / sum w^2, deffw = n sum w^2 / (sum w)^2.}
+\code{deffw} is the loss from unequal weights alone; the full design effect
+of an estimate also depends on the clustering and the variable.
+
+The estimates describe the population the design represents, not any
+respondent. A large \code{cv} marks an unstable estimate; small domains and
+few first-stage units (small \eqn{d}) widen the interval.
+
+Errors: \code{y} with fewer than two values or not finite; \code{stat = "prop"}
+with \code{y} other than 0 and 1; \code{stat = "ratio"} without \code{den}, or \code{den}
+with another \code{stat}; \code{w} not positive; a stratum with one first-stage
+unit; \code{fpc} not constant within a stratum, or below the first-stage
+units sampled in it; \code{den} summing to 0 in a domain; \code{"var"} in a domain
+of one respondent; \code{level} outside 0 to 1.
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{y}: its elements fill
 the arguments.
@@ -101,4 +149,8 @@ Springer. \doi{10.1007/978-0-387-35099-8}
 
 Kish, L. (1965). \emph{Survey Sampling}. Wiley, New York.
 ISBN 978-0-471-48900-9.
+}
+\seealso{
+\code{\link[=svypci]{svypci()}} for the interval of a proportion from a survey,
+\code{\link[=clprep]{clprep()}} to collect the design arguments once.
 }

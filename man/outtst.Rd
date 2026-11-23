@@ -27,6 +27,12 @@ groups held to the same threshold can show different hit rates, and a group
 held to a lower threshold can show the higher one (infra-marginality). See
 \code{proof("outtst")}.
 }
+\details{
+With chances of guilt \eqn{q_i}, weights \eqn{w_i} and threshold
+\eqn{t}, \eqn{\mathrm{stop} = \sum_i w_i 1(q_i > t) / \sum_i w_i}{stop =
+sum(w 1(q > t)) / sum(w)} and \eqn{\mathrm{hit} = \sum_i w_i q_i 1(q_i >
+t) / \sum_i w_i 1(q_i > t)}{hit = sum(w q 1(q > t)) / sum(w 1(q > t))}.
+}
 \examples{
 outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
 }

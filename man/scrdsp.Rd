@@ -40,6 +40,22 @@ pooled within-group variance on its degrees of freedom. Welch's test
 needs two or more cases and some spread in every group, and is \code{NaN}
 otherwise.
 
+With \eqn{k} groups, \eqn{n_h} cases, means \eqn{\bar x_h}{xbar_h} and
+variances \eqn{s_h^2} in group \eqn{h}, \eqn{n} cases in all and the
+pooled variance \eqn{s_p^2 = \sum_h (n_h - 1) s_h^2 / (n - k)}{s_p^2 =
+sum_h (n_h - 1) s_h^2 / (n - k)}, a gap to the reference \eqn{r} has
+interval \eqn{\bar x_h - \bar x_r \pm t_{n - k}\, s_p \sqrt{1/n_h +
+1/n_r}}{xbar_h - xbar_r +- t_(n - k) s_p sqrt(1/n_h + 1/n_r)}. Welch's
+statistic, with \eqn{w_h = n_h / s_h^2}, \eqn{W = \sum_h w_h}{W = sum_h
+w_h}, \eqn{\tilde x = \sum_h w_h \bar x_h / W}{xtilde = sum_h w_h
+xbar_h / W} and \eqn{\Lambda = \sum_h (1 - w_h / W)^2 / (n_h - 1)}{
+Lambda = sum_h (1 - w_h / W)^2 / (n_h - 1)}, is
+\deqn{F_W = \frac{\sum_h w_h (\bar x_h - \tilde x)^2 / (k - 1)}{1 + 2
+  (k - 2) \Lambda / (k^2 - 1)}}{F_W = [sum_h w_h (xbar_h - xtilde)^2 /
+  (k - 1)] / [1 + 2 (k - 2) Lambda / (k^2 - 1)]}
+on \eqn{k - 1} and \eqn{(k^2 - 1) / (3 \Lambda)}{(k^2 - 1) / (3
+Lambda)} degrees of freedom, as \code{\link[stats:oneway.test]{stats::oneway.test()}} gives it.
+
 A gap in mean scores is not by itself a sign of bias: a score built to
 predict an outcome differs between groups whose rates of that outcome
 differ. Read it with \code{\link[=calaud]{calaud()}}, which compares the scores with what was
@@ -55,4 +71,7 @@ scrdsp(s, g)
 Welch, B. L. (1951). On the comparison of several mean
 values: an alternative approach. \emph{Biometrika}, 38(3-4), 330-336.
 \doi{10.1093/biomet/38.3-4.330}
+}
+\seealso{
+\code{\link[=calaud]{calaud()}}, \code{\link[=fair]{fair()}}, \code{\link[stats:oneway.test]{stats::oneway.test()}}.
 }

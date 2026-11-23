@@ -18,9 +18,12 @@ labels) and \code{w} (incidents shared), and \code{nodes}, every offender in
 order of first appearance.
 }
 \description{
-The one-mode projection of offenders onto incidents: two offenders are
-joined when they are recorded in the same incident, and the weight of
-the tie is the number of incidents they share. An offender recorded
+Turns a table of who was recorded in which incident into a network of
+who offended with whom. It is the one-mode projection of offenders onto
+incidents: two offenders are joined when they are recorded in the same
+incident, and the weight of the tie is the number of incidents they
+share, \eqn{w_{ab} = |I_a \cap I_b|}{w_ab = |I_a and I_b|} with
+\eqn{I_a} the set of incidents of offender \eqn{a}. An offender recorded
 twice in one incident counts once there. Offenders who never offend
 with anyone appear in \code{nodes} but in no edge; give \code{nodes} to the
 network functions to keep them as isolated nodes.
@@ -31,6 +34,11 @@ order they first appear, and within an incident the pairs of its
 offenders in the order of the rows; \code{from} is the offender who appears
 first in \code{off}. Labels are compared as text (\code{as.character()}; a factor
 by its labels).
+
+A tie is a shared record, not proof of a shared offence or of a
+relationship: arrest and charging practice decide who is recorded
+together, and a network built from police records is a lead for
+further inquiry, not a finding about any person.
 }
 \examples{
 g <- coofg(inc = c(1, 1, 1, 2, 2, 3), off = c("a", "b", "c", "a", "b", "d"))
@@ -40,4 +48,8 @@ ntdeg(g$edges$from, g$edges$to, w = g$edges$w, nodes = g$nodes)
 \references{
 Reiss, A. J. (1988). Co-offending and criminal careers.
 \emph{Crime and Justice}, 10, 117-170. \doi{10.1086/449145}
+}
+\seealso{
+\code{\link[=ntdeg]{ntdeg()}} and the other network functions, which take
+\code{edges} and \code{nodes}.
 }

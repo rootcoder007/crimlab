@@ -42,9 +42,9 @@ cipw(c(TRUE, FALSE), c(0.4, 0.4))
 try(cipw(c(1, 2), c(0.5, 0.5)))
 }
 \references{
-Rosenbaum PR, Rubin DB (1983). The central role of the
-propensity score in observational studies for causal effects.
-\emph{Biometrika} 70(1), 41--55. \doi{10.1093/biomet/70.1.41}
+Rosenbaum, P. R. and Rubin, D. B. (1983). The central role
+of the propensity score in observational studies for causal effects.
+\emph{Biometrika}, 70(1), 41-55. \doi{10.1093/biomet/70.1.41}
 }
 \seealso{
 \code{\link[=cwtd]{cwtd()}}.

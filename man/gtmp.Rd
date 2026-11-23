@@ -26,6 +26,10 @@ A list: \code{locus}, a data frame with \code{locus}, \code{hom} and \code{mp};
 \code{log10mp}, the base-10 logarithm of the profile match probability; and
 \code{log10lr}, the same with the sign changed, the weight of a single-source
 match against an unrelated alternative.
+
+Errors: a frequency not above 0 and at most 1, two frequencies of a
+heterozygote that sum above 1, loci whose names differ, or a \code{theta}
+outside \eqn{[0, 1)}.
 }
 \description{
 The chance that an unrelated person from the same population shares a DNA
@@ -35,6 +39,26 @@ applies the Balding-Nichols correction for shared ancestry. That never
 makes a homozygote match rarer than the product rule says; it can make a
 heterozygote match rarer when both alleles are common. See
 \code{proof("gtmp")}.
+}
+\details{
+With \eqn{p} and \eqn{q} the allele frequencies and \eqn{\theta} the
+coancestry coefficient, the match probability at a locus is
+\deqn{\frac{[2\theta + (1 - \theta) p]\,[3\theta + (1 - \theta)
+p]}{(1 + \theta)(1 + 2\theta)}}{[2 theta + (1 - theta) p] [3 theta +
+(1 - theta) p] / ((1 + theta)(1 + 2 theta))}
+for a homozygote and
+\deqn{\frac{2\,[\theta + (1 - \theta) p]\,[\theta + (1 - \theta)
+q]}{(1 + \theta)(1 + 2\theta)}}{2 [theta + (1 - theta) p] [theta + (1
+- theta) q] / ((1 + theta)(1 + 2 theta))}
+for a heterozygote (Balding and Nichols 1994; National Research Council
+1996, equations 4.10). The profile's match probability is the product
+over loci, which assumes the loci independent. Values of
+\eqn{\theta} from 0.01 to 0.03 are usual for large populations, higher
+for small or isolated ones.
+
+The match probability is the chance of the profile in an unrelated
+person; it is not the chance that the person who matches is innocent,
+nor that someone else left the trace (see \code{\link[=lrpost]{lrpost()}}).
 }
 \examples{
 gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
@@ -46,4 +70,11 @@ probability calculation: how to allow for population stratification,
 relatedness, database selection and single bands. \emph{Forensic Science
 International}, 64(2-3),
 125-140. \doi{10.1016/0379-0738(94)90222-4}
+
+National Research Council (1996). \emph{The Evaluation of Forensic DNA
+Evidence}. National Academy Press, Washington, DC. Chapter 4.
+\doi{10.17226/5141}
+}
+\seealso{
+\code{\link[=kinidx]{kinidx()}} for relatives, \code{\link[=dbsrch]{dbsrch()}} for a database trawl.
 }

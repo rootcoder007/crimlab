@@ -28,7 +28,7 @@ irtpst(array(rnorm(100 * 5 * 2), c(100, 5, 2)))$mean
 }
 \references{
 Jackman, S. (2009). \emph{Bayesian Analysis for the Social
-Sciences}. Wiley.
+Sciences}. Wiley. \doi{10.1002/9780470686621}
 }
 \seealso{
 Other scaling:

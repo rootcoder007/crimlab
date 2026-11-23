@@ -58,6 +58,18 @@ positive; and \code{risk}, normal with mean 250 in the reference group and
 and 500. So \code{\link[=fairdf]{fairdf()}} on \code{det} should find a ratio near \code{1 - bias},
 \code{\link[=scrdsp]{scrdsp()}} on \code{risk} a gap near \verb{100 bias}, and \code{\link[=calaud]{calaud()}} the other
 groups' areas ranked as riskier than their recorded outcomes.
+
+In symbols, for a record of group \eqn{g} with \eqn{\beta} = \code{bias},
+\eqn{p_0} = \code{base} and \eqn{\delta_g = 0} for the reference group and
+1 for the others: \eqn{P(\mathrm{truth} = 1) = p_0}{P(truth = 1) =
+p0}, \eqn{P(\mathrm{det} = 1) = \min(1, \max(0, p_0 (1 - \delta_g
+\beta)))}{P(det = 1) = min(1, max(0, p0 (1 - d_g beta)))} and
+\eqn{\mathrm{risk} \sim N(250 + 100 \delta_g \beta, 40^2)}{risk ~
+N(250 + 100 d_g beta, 40^2)} clamped to \eqn{[0, 500]}. \code{truth}, \code{det}
+and \code{risk} are drawn independently given the group.
+
+The records are made up, for testing an audit; they describe no real
+place or people.
 }
 \examples{
 d <- fairsim(2000, seed = 1)
@@ -68,5 +80,10 @@ fairdf(d$det, d$group, base = "A")$tab[, c("group", "di", "dilo", "dihi")]
 \references{
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities
 in simulated patrol detection: a reproducible generative-model audit
-across Baltimore and Chicago. \doi{10.48550/arXiv.2603.18987}
+across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
+\doi{10.48550/arXiv.2603.18987}
+}
+\seealso{
+\code{\link[=nordet]{nordet()}}, and the audits \code{\link[=fairdf]{fairdf()}}, \code{\link[=scrdsp]{scrdsp()}} and
+\code{\link[=calaud]{calaud()}}.
 }

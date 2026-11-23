@@ -52,6 +52,32 @@ covariance and its permutation test say whether one type is enough.
 \if{latex}{\out{\global\emergencystretch=8em}}
 See \code{proof("agemix")}.
 }
+\details{
+With \eqn{f_k(a)} the curve of type \eqn{k} at age \eqn{a} and
+\eqn{w_k} its share (\eqn{\sum_k w_k = 1}), the aggregate curve and the
+covariance across types are
+\deqn{\bar f(a) = \sum_k w_k f_k(a), \qquad
+  C(a, b) = \sum_k w_k \{f_k(a) - \bar f(a)\}\{f_k(b) - \bar f(b)\}.}{
+  fbar(a) = sum_k w_k f_k(a),
+  C(a, b) = sum_k w_k (f_k(a) - fbar(a)) (f_k(b) - fbar(b)).}
+With a panel of \eqn{n} individuals with outcomes \eqn{y_{i1}},
+\eqn{y_{i2}} at two ages, the observed covariance is
+\eqn{n^{-1} \sum_i y_{i1} y_{i2} - \bar y_1 \bar y_2}{mean(y1 y2) -
+mean(y1) mean(y2)} (divisor \eqn{n}). The test permutes the second
+age's outcomes \code{nperm} times; \code{p} is \eqn{(1 + G) / (1 + B)}, with
+\eqn{B} = \code{nperm} and \eqn{G} the permutations whose covariance is at
+least the observed one in absolute value (two-sided).
+
+A small \code{p} says the panel's outcomes at the two ages go together more
+than one type with independent ages would allow; it does not say how
+many types there are, nor which person belongs to which.
+
+Errors: neither \code{curves} (with \code{shares}) nor \code{panel}; \code{curves} with no
+age, more than 30 types, or a value that is not finite; \code{shares} below
+0 or not summing to 1; \code{ages} not one per row; \code{panel} not two columns
+of finite numbers, or fewer than three rows; \code{nperm} not a whole number
+from 0; \code{seed} not \code{NULL} or a whole number from 0.
+}
 \examples{
 ages <- 12:30
 al <- dnorm(ages, 17, 2)
@@ -63,4 +89,10 @@ r$cov["15", "25"]
 Moffitt, T. E. (1993). Adolescence-limited and life-course-persistent
 antisocial behavior: a developmental taxonomy. \emph{Psychological Review},
 100(4), 674-701. \doi{10.1037/0033-295X.100.4.674}
+
+Gottfredson, M. R. and Hirschi, T. (1990). \emph{A General Theory of
+Crime}. Stanford, CA: Stanford University Press.
+}
+\seealso{
+\code{\link[=cumrsk]{cumrsk()}} for the share of a cohort with a first event.
 }

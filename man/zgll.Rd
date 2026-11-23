@@ -47,6 +47,26 @@ decreases). One start per call: the model has local maxima, so several
 starts are the caller's loop, and the number of groups is the caller's
 choice (compare the log-likelihoods with a penalty such as BIC).
 }
+\details{
+With \eqn{\eta_{it} = o_{it} + x_t'\beta_k}{eta_it = o_it + x_t'
+beta_k}, \eqn{\lambda = e^\eta}{lambda = exp(eta)} and \eqn{\rho_t =
+1 / (1 + e^{-z_t'\gamma_k})}{rho_t = plogis(z_t' gamma_k)} (\eqn{\rho =
+0} without \code{z}), a count has log-probability
+\deqn{\ell(0) = \log(\rho + (1 - \rho) e^{-\lambda}), \quad \ell(y) =
+  \log(1 - \rho) + y \eta - \lambda - \log y! \; (y > 0),}{l(0) =
+  log(rho + (1 - rho) exp(-lambda)), l(y) = log(1 - rho) + y eta -
+  lambda - log y! (y > 0),}
+and the log-likelihood over units \eqn{i} and their observed periods is
+\deqn{LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it})
+  \right),}{LL = sum_i log sum_k pi_k exp(sum_t l_k(y_it)),}
+\eqn{\pi_k} = \code{prob[k]}; \code{post} holds \eqn{\pi_k \exp(\sum_t
+\ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)}{pi_k exp(sum_t l_k) / sum_l
+pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k} to the mean
+posterior and raises each group's expected log-likelihood by up to four
+damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
+|LL|)}. Group membership is a summary of the data, not a label for a
+person: a unit's posterior can be spread over several groups.
+}
 \examples{
 set.seed(1)
 x <- cbind(1, (1:6 - 3.5) / 2.5)
@@ -60,6 +80,11 @@ f$par
 Nagin, D. S. (1999). Analyzing developmental trajectories: a
 semiparametric, group-based approach. \emph{Psychological Methods}, 4(2),
 139-157. \doi{10.1037/1082-989X.4.2.139}
+
+Nielsen, J. D., Rosenthal, J. S., Sun, Y., Day, D. M., Bevc, I. and
+Duchesne, T. (2014). Group-based criminal trajectory analysis using
+cross-validation criteria. \emph{Communications in Statistics - Theory and
+Methods}, 43(20), 4337-4356. \doi{10.1080/03610926.2012.719986}
 
 Lambert, D. (1992). Zero-inflated Poisson regression, with an
 application to defects in manufacturing. \emph{Technometrics}, 34(1), 1-14.

@@ -36,9 +36,17 @@ A list of class \code{spsir}: \code{attack} (the final attack rate, \verb{sum R 
 }
 \description{
 The deterministic SIR model on patches (Keeling and Rohani 2008, sec.
-7.3): the force of infection on patch \code{i} is \verb{beta sum_j C_ij I_j / N_j} with the coupling \verb{C = (1 - kappa) I + kappa W~}, \verb{W~} the
-row-standardised neighbour weights, so that a share \code{kappa} of the
-pressure comes from neighbours; recovery is at rate \code{gamma}. Integrated
+7.3). With \eqn{S_i}, \eqn{I_i}, \eqn{R_i} and \eqn{N_i} the
+susceptible, infected, recovered and population of patch \eqn{i},
+\deqn{\frac{dS_i}{dt} = -\lambda_i S_i, \quad \frac{dI_i}{dt} =
+  \lambda_i S_i - \gamma I_i, \quad \frac{dR_i}{dt} = \gamma I_i, \quad
+  \lambda_i = \beta \sum_j C_{ij} \frac{I_j}{N_j},}{dS_i/dt = -lambda_i
+  S_i, dI_i/dt = lambda_i S_i - gamma I_i, dR_i/dt = gamma I_i,
+  lambda_i = beta sum_j C_ij I_j / N_j,}
+with the coupling \eqn{C = (1 - \kappa) I + \kappa \tilde W}{C = (1 -
+kappa) I + kappa W~}, \eqn{\tilde W}{W~} the row-standardised neighbour
+weights, so that a share \eqn{\kappa}{kappa} of the pressure comes from
+neighbours; \eqn{R_0 = \beta / \gamma}{R0 = beta / gamma}. Integrated
 by the classical fourth-order Runge-Kutta method in steps of \code{dt}. The
 same equations describe the spread of an outbreak of violence between
 neighbourhoods in contagion models.

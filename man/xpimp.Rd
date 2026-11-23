@@ -64,6 +64,16 @@ model reliance). Each column is shuffled \code{nrep} times and the mean and
 the standard deviation of the increases are reported.
 }
 \details{
+With \eqn{\ell(e) = e^2} (\code{"se"}) or \eqn{|e|} (\code{"ae"}), the loss of
+predictions \eqn{\hat f} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
+f_i)}{L = mean of l(y_i - f_i)}. With \eqn{L_0} the loss at \code{x} and
+\eqn{L_{jr}} after shuffle \eqn{r} of column \eqn{j}, each repetition
+gives \eqn{L_{jr} - L_0} (or \eqn{L_{jr} / L_0} with \code{ratio}), and
+\code{imp} and \code{sd} are their mean and standard deviation (divisor
+\eqn{nrep - 1}) over the \eqn{nrep} shuffles. A large value means the
+tool leans on the input; it does not mean the input causes the outcome,
+and two correlated inputs can each look unimportant.
+
 \code{f} is the prediction function: an R function that takes a numeric
 matrix with the columns of \code{x} and returns one prediction per row, or
 the names of learners of the package, fitted to \code{x} and \code{y} by
@@ -94,6 +104,7 @@ Fisher, A., Rudin, C. and Dominici, F. (2019). All models are wrong,
 but many are useful: learning a variable's importance by studying an
 entire class of prediction models simultaneously. \emph{Journal of Machine
 Learning Research}, 20(177), 1-81.
+\url{https://jmlr.org/papers/v20/18-760.html}
 }
 \seealso{
 \code{\link[=xppdp]{xppdp()}}, \code{\link[=xpale]{xpale()}}, \code{\link[=xpcp]{xpcp()}} and \code{\link[=xpshap]{xpshap()}} for the shape of

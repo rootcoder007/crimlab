@@ -30,6 +30,22 @@ coincident points to antipodes (the spherical case of Vincenty 1975). The
 Earth is taken as a sphere of mean radius \code{r}; distances on the
 ellipsoid differ by up to about 0.5 per cent.
 }
+\details{
+With latitudes \eqn{\varphi_1, \varphi_2}{phi1, phi2}, the difference
+of longitudes \eqn{\lambda}{lambda} (taken in \eqn{[-180, 180]}{[-180,
+180]}) and \eqn{\Delta\varphi = \varphi_2 - \varphi_1}{dphi = phi2 -
+phi1},
+\deqn{d = r \operatorname{atan2}\Big(\sqrt{a^2 + b^2},\ \cos\Delta\varphi
+  - \cos\varphi_1 \cos\varphi_2 (1 - \cos\lambda)\Big),}{d = r atan2(sqrt(a^2
+  + b^2), cos(dphi) - cos(phi1) cos(phi2) (1 - cos(lambda))),}
+\eqn{a = \cos\varphi_2 \sin\lambda}{a = cos(phi2) sin(lambda)}, \eqn{b =
+\sin\Delta\varphi + \sin\varphi_1 \cos\varphi_2 (1 - \cos\lambda)}{b =
+sin(dphi) + sin(phi1) cos(phi2) (1 - cos(lambda))}: the angle between
+the two unit vectors, from their cross and dot products.
+
+Errors: points outside the ranges below, missing, or not paired; \code{r}
+not a positive number.
+}
 \examples{
 # Toronto to Montreal, metres
 hvdist(c(-79.38, 43.65), c(-73.57, 45.50))

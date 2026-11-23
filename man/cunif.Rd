@@ -42,7 +42,9 @@ try(cunif(-1, 1))
 try(cunif(2, 2^53))
 }
 \references{
-Steele GL, Lea D, Flood CH (2014). Fast splittable
-pseudorandom number generators. \emph{OOPSLA 2014}, 453--472.
+Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast
+splittable pseudorandom number generators. \emph{Proceedings of the 2014
+ACM International Conference on Object Oriented Programming Systems
+Languages and Applications (OOPSLA)}, 453-472.
 \doi{10.1145/2660193.2660195}
 }

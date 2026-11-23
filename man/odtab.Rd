@@ -89,6 +89,30 @@ matches more than one; a service that cannot be reached, answers with
 an error or does not answer in time (60 seconds for the manifest, 600
 for a table, or \code{getOption("timeout")} if longer).
 }
+\section{Large files and poor connections}{
+
+Downloads made by \code{odtab()}, \code{\link[=srcget]{srcget()}}, \code{\link[=ovrget]{ovrget()}} and the other
+functions that fetch data take care of themselves. A request that
+times out, loses its connection or meets a busy server (429 or 5xx)
+is tried again, after a pause that doubles each time, with some
+randomness, up to a minute (longer if the server asks for it with
+Retry-After); a request the server refuses outright (400, 401, 403,
+404, 410) is not. A file of more than one chunk (8 MiB) from a server
+that serves byte ranges is fetched in chunks, four at a time, into
+part files beside the destination (named \verb{.crimlab-*}); each is
+checked for its length, and the file appears only when all are there
+and joined. When a download stops (an error, a lost connection,
+\code{Ctrl-C}), calling the function again continues it: the chunks
+already complete are kept, also in a later session, unless the server
+now serves another version of the file (another ETag or size), which
+is then fetched from the start. Four options change this:
+\code{crimlab.dl.chunk} (bytes in a chunk; \code{Inf} or \code{0} for no chunks),
+\code{crimlab.dl.pool} (chunks at once, 1 to 8; 1 for one after the
+other), \code{crimlab.dl.retries} (tries after the first, default 5) and
+\code{crimlab.dl.wait} (the longest pause in seconds, default 60), as in
+\code{options(crimlab.dl.chunk = Inf)}.
+}
+
 \examples{
 \dontrun{
 # needs the internet
@@ -97,4 +121,16 @@ head(tabs[, c("key", "rows")])
 x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
 str(x)
 }
+}
+\references{
+National Institute of Standards and Technology (2015). \emph{Secure Hash
+Standard (SHS)}. Federal Information Processing Standards Publication
+180-4, section 6.2 (SHA-256). \doi{10.6028/NIST.FIPS.180-4}
+
+Shafranovich, Y. (2005). \emph{Common Format and MIME Type for
+Comma-Separated Values (CSV) Files}. Request for Comments 4180. RFC
+Editor. \doi{10.17487/RFC4180}
+
+Yergeau, F. (2003). \emph{UTF-8, a transformation format of ISO 10646}.
+Request for Comments 3629. RFC Editor. \doi{10.17487/RFC3629}
 }

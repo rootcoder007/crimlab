@@ -46,7 +46,9 @@ value \code{g} of a grid, the mean of the predictions with column \code{v} set t
 \code{g} in every row. It is
 the effect of the input averaged over the data, as a risk tool's user
 would read it; where the input is correlated with the others it averages
-over combinations the data never hold, which \code{\link[=xpale]{xpale()}} avoids.
+over combinations the data never hold, which \code{\link[=xpale]{xpale()}} avoids:
+\deqn{pd(g) = \frac{1}{n} \sum_{i=1}^n \hat f(x_{i,-v}, x_v = g).}{pd(g)
+  = mean over i of f(x_i with column v set to g).}
 }
 \details{
 The grid is \code{grid} values of the column, evenly spaced from its minimum

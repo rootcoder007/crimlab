@@ -142,8 +142,13 @@ of the differenced equations alone and the difference-in-Hansen test of
 the level instruments, with no more instruments than provinces.
 }
 \details{
-The model is \verb{y_it = a_1 y_i,t-1 + ... +} \verb{a_L y_i,t-L + x_it b + d_t +}
-\code{u_i + v_it} with \code{L = ylag}. Periods are the distinct values of \code{time} in
+The model is
+\deqn{y_{it} = \sum_{l=1}^{L} a_l \, y_{i,t-l} + x_{it}'b + d_t + u_i +
+  v_{it}}{y_it = a_1 y_i,t-1 + ... + a_L y_i,t-L + x_it'b + d_t + u_i +
+  v_it}
+with \eqn{L} the \code{ylag}, \eqn{d_t} the time effects, \eqn{u_i} the
+unit effect and \eqn{v_{it}} the idiosyncratic error. Periods are the
+distinct values of \code{time} in
 order: lags count positions in that order, and a unit without a row in
 a period has a gap there. A row enters the levels when the unit has the
 \code{ylag} periods before it; the transformed equation is the first
@@ -151,7 +156,11 @@ difference of two such rows in consecutive periods (\code{trans = "fd"}), or
 the forward orthogonal deviation of a row from the mean of the unit's
 later rows, scaled by \code{sqrt(T / (T + 1))} and dated one period later
 (\code{trans = "fod"}, Arellano and Bover 1995, sec. 3; Roodman 2009, eq 21),
-which loses no more than the last row of a unit with gaps.
+\deqn{w^{\perp}_{i,t+1} = \sqrt{\frac{T_{it}}{T_{it} + 1}} \Big(w_{it} -
+  \frac{1}{T_{it}} \sum_{s > t} w_{is}\Big),}{w*_i,t+1 = sqrt(T_it /
+  (T_it + 1)) (w_it - (1 / T_it) sum_(s > t) w_is),}
+\eqn{T_{it}} the number of the unit's rows after \eqn{t}, which loses
+no more than the last row of a unit with gaps.
 
 GMM-style instruments (Roodman 2009, sec. 3.2) are made for the lagged
 outcome (when \code{ylag > 0}, first) and for the columns of \code{x} named in
@@ -172,7 +181,17 @@ zero throughout are dropped; time dummies collinear with the other
 regressors in the stacked equations are dropped, and named in
 \code{dropped}.
 
-The one-step weight is \verb{(sum_i Z_i' H_i Z_i)^-1}. With \code{hmat = "ab"}
+With \eqn{X_i}, \eqn{y_i} and \eqn{Z_i} the stacked regressors,
+outcomes and instruments of unit \eqn{i} (the transformed rows, and in
+system GMM the level rows below them), \eqn{X = (X_1', \dots, X_N')'}
+and so on, the estimate with weight \eqn{A} is
+\deqn{\hat b = (X'Z A Z'X)^{-1} X'Z A Z'y, \qquad A_1 = \Big(\sum_i
+  Z_i' H_i Z_i\Big)^{-1}, \qquad A_2 = \Big(\sum_i Z_i' \hat e_i \hat
+  e_i' Z_i\Big)^{-1},}{b = (X'Z A Z'X)^-1 X'Z A Z'y, A1 = (sum_i Z_i' H_i
+  Z_i)^-1, A2 = (sum_i Z_i' e_i e_i' Z_i)^-1,}
+\eqn{\hat e_i}{e_i} the one-step residuals; \code{steps} chooses
+\eqn{A_1} or \eqn{A_2}. The one-step weight is \verb{(sum_i Z_i' H_i Z_i)^-1}.
+With \code{hmat = "ab"}
 (the default), \code{H_i} is what the errors' variance would be with
 independent, homoskedastic idiosyncratic errors and no unit effects in
 the level equation: \verb{M M'} for the transformed rows (2 on the diagonal
@@ -292,7 +311,16 @@ covariances of independent homoskedastic errors through the
 transformation and the differences, whatever \code{hmat}); AR(2) is the one
 that tests the instruments. Hansen's statistic is that of the two-step
 estimate, whichever step is reported, as robust overidentification
-tests need (Roodman 2009, sec. 2.5); Sargan's is that of the one-step
+tests need (Roodman 2009, sec. 2.5),
+\deqn{J = \Big(\sum_i Z_i' \hat e_i\Big)' A_2 \Big(\sum_i Z_i' \hat
+  e_i\Big), \qquad S = \frac{\hat e' Z (Z'HZ)^{-1} Z' \hat e}{s^2},}{J =
+  (sum_i Z_i' e_i)' A2 (sum_i Z_i' e_i), S = e'Z (Z'HZ)^-1 Z'e / s2,}
+both chi-squared on \eqn{m - k} degrees of freedom when the
+instruments are valid (\eqn{J} with the two-step residuals, \eqn{S}
+with the one-step ones); a small p-value says some instruments are
+correlated with the errors. Too many instruments weaken \eqn{J} and
+can give p-values near 1 that prove nothing (Roodman 2009, sec. 2.6).
+Sargan's is that of the one-step
 residuals, \verb{e'Z (Z'HZ)^-1 Z'e / s2} with \code{s2} the sum of the squared one-step
 residuals of the transformed equation over the sum of their diagonal
 elements of \code{H} (this function's estimate of the variance; Arellano and

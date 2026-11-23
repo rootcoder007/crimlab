@@ -60,7 +60,20 @@ learning with cross-fitting (the DML2 estimator of Chernozhukov et al.
 folds, the outcome and the exposure are each regressed on the confounders
 by ordinary least squares on four folds and predicted on the fifth, and
 \eqn{\theta} is the regression of the outcome's residuals on the
-exposure's, with the heteroskedasticity-robust standard error. The folds
+exposure's, with the heteroskedasticity-robust standard error:
+\deqn{\hat\theta = \frac{\sum_i \tilde v_i \tilde u_i}{\sum_i \tilde
+  v_i^2}, \qquad se(\hat\theta) = \frac{\sqrt{\sum_i \tilde v_i^2
+  (\tilde u_i - \hat\theta \tilde v_i)^2}}{\sum_i \tilde v_i^2},}{
+  theta = sum v_i u_i / sum v_i^2, se = sqrt(sum v_i^2 (u_i - theta v_i)^2) /
+  sum v_i^2,}
+with \eqn{\tilde u_i = y_i - \hat\ell(x_i)}{u_i = y_i - l(x_i)} and
+\eqn{\tilde v_i = d_i - \hat m(x_i)}{v_i = d_i - m(x_i)} the residuals
+of the outcome and the exposure on the confounders (with a constant),
+each predicted from the four folds that do not hold row \eqn{i}.
+\eqn{\hat\theta}{theta} is the change in the mean outcome per unit of
+exposure at fixed confounders, causal only if the confounders hold
+every common cause of the two and their effect on both is linear (OLS
+nuisances). The folds
 are drawn from R's generator seeded with 1 for every fit, the stream then
 restored, so the estimate does not depend on the session. It refuses a
 column that is not numeric, fewer than ten complete rows, and an exposure
@@ -68,7 +81,10 @@ with no variation left after the confounders are partialled out.
 
 Each resample draws \code{nrow(data)} rows with replacement and calls
 \code{estr(resample, y, expo, confs)}; a resample on which the estimator
-fails is skipped, and the run stops if fewer than 10 succeed. The interval
+fails is skipped, and the run stops if fewer than 10 succeed. With the
+built-in estimator the rows of a resample with a missing value are then
+left out (so resamples differ in size), and a resample with fewer than
+ten complete rows is skipped. The interval
 is the 2.5\\% and 97.5\\% type-7 quantiles of the replicate estimates, and
 \code{seboot} their standard deviation. Resampling uses R's generator
 seeded with \code{rstate} and restores R's own random stream afterwards.
@@ -104,13 +120,14 @@ exprspplr(d, "asthma", "exposure", c("x1", "x2"), nboot = 20,
 try(exprspplr(d, "asthma", "exposure", c("x1", "x2"), nboot = 5))
 }
 \references{
-Efron, B. and Tibshirani, R. J. (1993). An Introduction to the
-Bootstrap. Chapman and Hall.
+Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction
+to the Bootstrap}. New York: Chapman and Hall.
+\doi{10.1007/978-1-4899-4541-9}
 
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C.,
 Newey, W. and Robins, J. (2018). Double/debiased machine learning for
-treatment and structural parameters. The Econometrics Journal 21(1),
-C1-C68. \doi{10.1111/ectj.12097}
+treatment and structural parameters. \emph{The Econometrics Journal},
+21(1), C1-C68. \doi{10.1111/ectj.12097}
 }
 \seealso{
 \code{\link{dmlx}} for double machine learning with other

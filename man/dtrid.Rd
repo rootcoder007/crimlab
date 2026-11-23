@@ -26,16 +26,20 @@ coefficients; \code{disc}, \code{NULL}, or the implied discount rate (\code{NA} 
 for the log design); \code{cost}, \code{NULL} or \code{p * s * exp(-rho * c)}.
 }
 \description{
-For the response \verb{y = b0 + b1 p + b2 s + b3 c} to the certainty \code{p},
-severity \code{s} and celerity (delay) \code{c} of the sanction regimes observed,
+For the response \eqn{y = \beta_0 + \beta_1 p + \beta_2 s + \beta_3
+c}{y = b0 + b1 p + b2 s + b3 c} to the certainty \eqn{p}, severity
+\eqn{s} and celerity (delay) \eqn{c} of the sanction regimes observed,
 a dimension that never varies has no identified coefficient, and the
 coefficients are identified exactly when the design \verb{(1, p, s, c)} has
 full rank. Gives the rank and, for each dimension, whether its effect is
 identified given the others (full rank, or the rank falls without it).
 With \code{log = TRUE} the design is \verb{(1, log p, log s, c)}: the expected
-cost of an offence \verb{p s exp(-rho c)} is linear on that scale, and with a
-response \code{y} the ratio of the celerity to the certainty coefficient,
-\code{-b3 / b1}, is the discount rate \code{rho} the response implies.
+cost of an offence \eqn{p s e^{-\rho c}}{p s exp(-rho c)} has the log
+\eqn{\log p + \log s - \rho c}{log p + log s - rho c}, linear on that
+scale, so a response to the expected cost has \eqn{\beta_3 = -\rho
+\beta_1}{b3 = -rho b1}, and \eqn{-\beta_3 / \beta_1}{-b3 / b1} is the
+discount rate \eqn{\rho} the response implies. The rate is identified
+only under that model of the response.
 }
 \examples{
 # certainty varied at fixed severity and celerity

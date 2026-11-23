@@ -95,14 +95,29 @@ turn, its Goodman-Bacon decomposition, and the estimate after matching
 treated units to comparison units on their outcomes before treatment.
 }
 \details{
-The model is \verb{y_it = b trt_it + adj_it'g +} \code{a_i + m_t + e_it}, fitted by
+The model is
+\deqn{y_{it} = \beta\, d_{it} + x_{it}^\top \gamma + \alpha_i + \mu_t +
+  \varepsilon_{it},}{y_it = b d_it + x_it' g + a_i + m_t + e_it,}
+with \eqn{d_{it}}{d_it} the treatment \code{trt}, \eqn{x_{it}}{x_it} the
+columns of \code{adj}, and \eqn{\alpha_i}{a_i}, \eqn{\mu_t}{m_t} the unit
+and period effects; \eqn{\beta}{b} is the effect, in the units of \code{y}.
+It is fitted by
 least squares after the within transformation (alternating projections,
 so an unbalanced panel is fine; weights \code{w} give weighted least squares
 with weighted means). With \code{fe = "time"} the unit effects are left out.
-The variance is the cluster-robust CR1 estimator, \code{G / (G - 1) (n - 1) / (n - K)} times the sandwich, \code{K} counting the regressors, the constant,
-and the levels less one of each fixed effect not nested in a cluster;
-with two kinds of cluster it is \code{V1 + V2 - V12} (Cameron, Gelbach and
-Miller 2011) with \code{G} the smaller number of clusters. Tests and intervals
+The variance is the cluster-robust CR1 estimator,
+\deqn{V = \frac{G}{G - 1} \frac{n - 1}{n - K} (\tilde X^\top \tilde
+  X)^{-1} \Big(\sum_h \tilde X_h^\top \hat e_h \hat e_h^\top \tilde
+  X_h\Big) (\tilde X^\top \tilde X)^{-1},}{V = G / (G - 1) (n - 1) /
+  (n - K) (X'X)^-1 (sum_h X_h' e_h e_h' X_h) (X'X)^-1,}
+\eqn{\tilde X}{X} the demeaned regressors, \eqn{\hat e_h}{e_h} the
+residuals of cluster \eqn{h}, \eqn{G} clusters, \eqn{n} rows and
+\eqn{K} counting the regressors, the constant, and the levels less one
+of each fixed effect not nested in a cluster; with two kinds of cluster
+it is \eqn{V_1 + V_2 - V_{12}}{V1 + V2 - V12} (Cameron, Gelbach and
+Miller 2011) with \eqn{G} the smaller number of clusters. With \code{w},
+the weights enter the bread and the scores as in weighted least
+squares. Tests and intervals
 use Student's t on \code{G - 1} degrees of freedom. These are the conventions
 of 'fixest' and Stata's 'reghdfe'. Fewer than ten clusters give a
 warning: \code{\link[=wcbx]{wcbx()}} is the tool for so few.
@@ -143,6 +158,21 @@ matches; matched treated units weigh 1 and the rest 0. The estimate is
 then the weighted fit. Matching on the outcomes before treatment can
 bring in regression to the mean when units were chosen for an unusual
 pre-period (Daw and Hatfield 2018).
+
+The estimate is a causal effect only under parallel trends: without
+the policy, treated and comparison units would have moved alike. With
+adoption at different times and effects that change, the two-way
+estimate can weight some comparisons negatively; \code{bacon} shows them,
+and \code{\link[=evtst]{evtst()}} and \code{\link[=stgdid]{stgdid()}} look period by period.
+
+Errors: \code{trt} not 0 and 1 in some rows each; \code{fe}, \code{fam} not one of
+theirs; \code{expo} without \code{fam = "pois"} or \code{"nb"}; \code{bacon} or \code{mtch} with
+a count family, or on an unbalanced panel; \code{bacon} with \code{adj}, \code{w} or
+\code{fe = "time"}; \code{mtch} not a whole number from 0, with no unit never
+treated, no period before the first adoption, or pre-period outcomes
+collinear across units; \code{exact} or \code{calip} without \code{mtch}; \code{exact} not
+constant within units; \code{calip} below 0; no treated unit with a match;
+\code{level} not between 0 and 1.
 }
 \examples{
 # twelve towns over ten years; four adopt a by-law in 2019, four in 2021

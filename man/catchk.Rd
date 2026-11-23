@@ -68,6 +68,16 @@ be stated, and a labelled vector is refused until it is decoded.
 Labels are compared after trimming white space, making each run of it
 one space and ASCII letters lower case; other letters are compared as
 they are.
+
+The audit is a check of coding, not of the data's truth: a clean
+report says the values are coded as the package expects, not that they
+were recorded correctly.
+
+Errors: \code{x} not a vector, a data frame or a list of vectors, with no
+variables, or naming a variable twice; \code{ref} not levels (a vector or a
+list), empty, with a missing value, more than one level without names,
+or naming a variable that is not in \code{x} or naming one twice; \code{nmin} not
+a whole number from 1.
 }
 \examples{
 d <- data.frame(sex = c("Male", "male", "Female", "Female", NA),
@@ -75,4 +85,7 @@ d <- data.frame(sex = c("Male", "male", "Female", "Female", NA),
                 court = c(1L, 2L, 2L, 3L, 1L))
 catchk(d, nmin = 2)
 catchk(factor(c("b", "a", "b"), levels = c("a", "b", "c")), ref = "b")
+}
+\seealso{
+\code{\link[=clprep]{clprep()}} to prepare the variables once they are audited.
 }

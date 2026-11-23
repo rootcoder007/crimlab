@@ -32,12 +32,17 @@ noise, follow from the wind.
 }
 \details{
 For wind from \code{dir} (degrees clockwise from north, where the wind
-blows from) at speed \code{spd}, the component along \code{course} is \code{spd * cos(dir + 180 - course)}: "positive for tailwinds and negative for
+blows from) at speed \code{spd}, the component along \code{course} is \code{spd * cos(dir + 180 - course)},
+\deqn{tw = spd \cdot \cos\big((dir + 180 - course) \pi / 180\big),}{tw
+  = spd cos((dir + 180 - course) pi / 180),}
+"positive for tailwinds and negative for
 headwinds in the direction of the West25 landing approach", 0 for "no
 wind at all or if it is blowing exactly perpendicular to the runway
 (i.e., from 340 or 160 degrees)" (Hener 2022, sec. 3, for \code{course = 250}). With \code{by} (the day of hourly readings), each group gives one
 value: \code{agg = "max"}, the paper's "daily maximum partial wind speed
-... calculated from hourly wind data", or \code{"mean"}. The instrument is
+... calculated from hourly wind data", or \code{"mean"}, over the group's
+readings with both a direction and a speed (readings with \code{NA} are left
+out). The instrument is
 then 1 for a municipality under the eastbound approach on a day whose
 tailwind exceeds 2.6 m/s, 1 for one under the westbound approach on a
 day whose tailwind is at most 2.6, and 0 otherwise (sec. 3; see
