@@ -393,3 +393,81 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     8
     """
     return jcall("eqthr", score=score, y=y, grp=grp, crit=crit, target=target, cut=cut)
+
+
+def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio: Any = 1,
+           grid: Any = None) -> Any:
+    r"""The accuracy and fairness trade-off of cut-offs by group.
+
+    For each tolerated gap :math:`\delta` between groups in a chosen rate
+    (false positive rate, true positive rate or share flagged), the least
+    expected cost per case, and the accuracy, that rules with one cut per
+    group and a probability at the cut reach on the cases given, with the
+    rules (Berk 2019, secs. 6.4 and 7.3).
+
+    Parameters
+    ----------
+    score : sequence of float
+        The score of each case, higher meaning higher risk.
+    y : sequence
+        Outcomes, 0 or 1.
+    grp : sequence
+        Group of each case.
+    crit : {"fpr", "tpr", "use"}
+        The rate whose gap between groups is constrained.
+    ratio : float
+        Cost of a false negative relative to a false positive, positive.
+    grid : sequence of float, optional
+        Tolerated gaps in [0, 1]; by default 11 equally spaced from 0 to
+        the gap of the unconstrained rules, which is always added.
+
+    Returns
+    -------
+    Record
+        ``front`` (by gap: ``delta``, ``gap``, ``loss``, ``acc``, ``unc``),
+        ``rule`` (by gap and group: ``delta``, ``group``, ``cut``, ``q``,
+        ``rate``, ``use``, ``tpr``, ``fpr``, ``ppv``), ``crit``, ``ratio``.
+
+    Notes
+    -----
+    A rule flags case :math:`i` of group :math:`g` with probability
+    :math:`\pi_i = 1\{s_i > t_g\} + q_g 1\{s_i = t_g\}` (as in
+    :func:`eqthr`). For each :math:`\delta`
+
+    .. math::
+
+        L(\delta) = \min_{(t_g, q_g)} \frac{FP + \lambda FN}{n}
+        \quad \text{s.t.} \quad \max_g r_g - \min_g r_g \le \delta,
+
+    with :math:`\lambda` = ``ratio`` and expected counts
+    :math:`FP = \sum_i \pi_i (1 - y_i)`, :math:`FN = \sum_i (1 - \pi_i)
+    y_i`. The constraint holds when every rate lies in a window
+    :math:`[a, a + \delta]`; for fixed :math:`a` the problem separates by
+    group, each group's least cost over a window is at a vertex of its
+    path of rules or at the window's ends, and as a function of :math:`a`
+    the total is piecewise concave, so searching the values of :math:`a`
+    where a vertex rate equals :math:`a` or :math:`a + \delta` gives the
+    exact minimum over this class of rules, in :math:`O(V^2)` per
+    :math:`\delta` for :math:`V` distinct scores. Ties: smallest
+    :math:`a`, then the rule flagging fewest. Mixtures of two cuts per
+    group (the convex hull of the ROC curve) and constraints on two rates
+    at once (equalised odds) are not searched. The costs are those of the
+    cases given: optimistic on the cases used to choose the rules.
+
+    References
+    ----------
+    Berk, R. (2019). Machine Learning Risk Assessments in Criminal Justice
+    Settings. Springer. doi:10.1007/978-3-030-02272-3
+
+    Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in
+    supervised learning. Advances in Neural Information Processing Systems,
+    29, 3315-3323.
+
+    Examples
+    --------
+    >>> r = fairfr([4, 3, 2, 1, 4, 3, 2, 1], [1, 1, 0, 0, 1, 0, 0, 0],
+    ...            ["a"] * 4 + ["b"] * 4, crit="use")
+    >>> list(r)
+    ['front', 'rule', 'crit', 'ratio']
+    """
+    return jcall("fairfr", score=score, y=y, grp=grp, crit=crit, ratio=ratio, grid=grid)
