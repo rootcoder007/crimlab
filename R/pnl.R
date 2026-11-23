@@ -282,7 +282,10 @@ crcar <- function(
   }
   k <- .cknum(k, "k", fn, min = 1, whole = TRUE)
   chr <- .cknum(chr, "chr", fn, min = 1)
-  top <- .cknum(top, "top", fn, scalar = FALSE, positive = TRUE, max = 1)
+  top <- .cknum(top, "top", fn, scalar = FALSE)
+  if (any(top <= 0 | top > 1)) {
+    .ckstop(fn, "`top` must be fractions above 0 and at most 1")
+  }
   per <- .crcper(a, k, chr)
   tot <- per[["total"]][per[["nobs"]] > 0]
   off <- sum(per[["ever"]], na.rm = TRUE)

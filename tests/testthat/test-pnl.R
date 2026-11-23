@@ -178,8 +178,10 @@ test_that("crcar() refuses what it cannot read", {
   d <- careers()
   expect_error(crcar(d, "id", "n", "age", k = 0), "`k` must be at least 1")
   expect_error(crcar(d, "id", "n", "age", chr = 0.5), "`chr` must be at")
-  expect_error(crcar(d, "id", "n", "age", top = 0), "`top` must be positive")
-  expect_error(crcar(d, "id", "n", "age", top = 2), "`top` must be between")
+  expect_error(crcar(d, "id", "n", "age", top = 0),
+               "`top` must be fractions above 0 and at most 1")
+  expect_error(crcar(d, "id", "n", "age", top = 2),
+               "`top` must be fractions above 0 and at most 1")
   expect_error(crcar(d, "id", "n"), "no column named time")
   expect_error(crcar(d, "id", 3, "age"), "`y` must be one piece of text")
   d2 <- d
@@ -394,4 +396,14 @@ test_that("gbtrj() warns when it has not converged and gives no false se", {
   expect_identical(unname(h$stat[["conv"]]), 1)
   expect_error(gbtrj(p[p$id == 1, ], "id", "y", k = 2, model = "logit"),
                "`k` must be at most the number of persons (1)", fixed = TRUE)
+})
+
+test_that("crcar() says what `top` must be", {
+  p <- data.frame(id = rep(1:4, each = 2), time = rep(1:2, 4), y = 1)
+  for (v in list(2, 0, c(0.1, 1.5), -0.2)) {
+    expect_error(crcar(p, "id", "y", top = v),
+                 "crcar: `top` must be fractions above 0 and at most 1",
+                 fixed = TRUE)
+  }
+  expect_identical(nrow(crcar(p, "id", "y", top = 1)$top), 1L)
 })
