@@ -212,8 +212,14 @@ ncvjn <- function(
 #' `c`; its bundled ones are those published for 1993 to 2014).
 #'
 #' Pooled years (`pool`, each element the years of one estimate) are
-#' estimated together: the total over the years, and the rate of all their
-#' victimisations over all their interviews (an average annual rate). The
+#' estimated together. With \eqn{Y} the years pooled, a pooled total is
+#' the total of all of them, \eqn{\hat t_Y = \sum_{y \in Y} \hat
+#' t_y}{t_Y = sum of the t_y} (divide it and its standard error by the
+#' number of years for an annual average), and a pooled rate is the
+#' victimisations of all the years over the interviews of all the years,
+#' \eqn{R_Y = 1000 \sum_y \hat t_y / \sum_y \hat N_y}{R_Y = 1000 sum of
+#' the t_y / sum of the N_y}, an average annual rate, the years weighted
+#' by their populations. The
 #' same first-stage units are used for every year of a Year Group, so the
 #' years of a group are correlated and those of different groups are
 #' independent: the strata are then the pairs (Year Group, `V2117`),
@@ -448,7 +454,10 @@ ncvjn <- function(
 #' @param type The type of crime: one of the names above, or `V4529`
 #'   codes.
 #' @param by `NULL` or the name of a column of `pop` whose values are the
-#'   domains (sex, age group, region).
+#'   domains (sex, age group, region): a characteristic of the person or
+#'   household. A characteristic of the incident (a weapon, the place) is
+#'   not a column of `pop`: give `inc` cut to the incidents that have it,
+#'   and the rate is that of such victimisations in the whole population.
 #' @param year `NULL` (every collection year of `pop`) or the years, each
 #'   estimated on its own.
 #' @param abroad `TRUE` keeps the victimisations outside the United
@@ -2826,8 +2835,8 @@ ncvplt <- function(
   vn <- intersect(c("rate", "total", "pc", "prev", "incident"), names(x))
   if (!is.data.frame(x) || !length(tn) || !length(vn) ||
         !all(c("lo", "hi") %in% names(x))) {
-    .ckstop(fn, "`x` must be a result of ncvrt() or ncvpc() for %s",
-            "type = \"trend\"")
+    .ckstop(fn, "`x` must be a result of ncvrt(), ncvpc() or ncvst() %s",
+            "for type = \"trend\"")
   }
   n <- nrow(x)
   v <- as.numeric(x[[vn[[1L]]]])

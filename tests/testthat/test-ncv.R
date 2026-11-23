@@ -625,7 +625,7 @@ test_that("ncvplt() draws the trend and the comparison it returns", {
   expect_error(drw(ncvplt(r, type = "cmp")), "`y` is needed")
   expect_error(drw(ncvplt(r, r[1, ], type = "cmp")),
                "`y` must be a result with the rows of `x`")
-  expect_error(drw(ncvplt(g1)), "`x` must be a result of ncvrt() or ncvpc()",
+  expect_error(drw(ncvplt(g1)), "`x` must be a result of ncvrt(), ncvpc() or",
                fixed = TRUE)
   expect_error(drw(ncvplt(1, type = "cmp")), "`x` must be a result")
 })
@@ -1397,4 +1397,20 @@ test_that("the years from 2016 on are one Year Group by default", {
   expect_equal(y$se^2, y$sea^2 + y$seb^2, tolerance = 1e-13)
   expect_identical(nrow(ncvrt(d$inc, d$per, pool = 2022:2023)), 1L)
   expect_identical(nrow(ncvpc(d$inc, d$per, "V4399", pool = 2022:2023)), 1L)
+})
+
+test_that("a pooled total is the years' total, a pooled rate their average", {
+  s <- tiny(c(2004, 2005))
+  y <- ncvrt(s$inc, s$pop, est = "total")
+  p <- ncvrt(s$inc, s$pop, est = "total", pool = 2004:2005)
+  expect_equal(p$total, sum(y$total), tolerance = 1e-15)
+  r <- ncvrt(s$inc, s$pop, pool = 2004:2005)
+  expect_equal(r$rate, 1000 * sum(y$total) / sum(y$N), tolerance = 1e-15)
+  expect_equal(r$N, sum(y$N), tolerance = 1e-15)
+  # a characteristic of the incident: the file cut to those incidents
+  w <- ncvrt(s$inc[s$inc$V4399 == 1, ], s$pop, year = 2004)
+  a <- ncvrt(s$inc, s$pop, year = 2004)
+  expect_identical(w$N, a$N)
+  # the victimisations coded 1: weights 200 and 240
+  expect_equal(w$rate, 1000 * (200 + 240) / a$N, tolerance = 1e-15)
 })
