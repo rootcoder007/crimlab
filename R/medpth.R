@@ -176,7 +176,7 @@
 #' @param seed `NULL` to use R's generator as it stands, or one whole number
 #'   (the caller's stream is restored).
 #' @param narm `TRUE` to drop cases with a missing value.
-#' @return An object of class `mdpath`, a list: `eff`, one row per
+#' @return An object of class `medpth`, a list: `eff`, one row per
 #'   non-reference group and effect (`te`, `nde0`, `nie1`, `nde1`, `nie0`,
 #'   `int`, then `cde` at each of `mval`): `group`, `effect`, `mval`, `est`,
 #'   `se`, `lo`, `hi`, `p`, `pm`; `cells` for `"plug"` (`a`, `m`, `x`, `w`
@@ -210,13 +210,13 @@
 #' rate <- c(62, 60, 37, 33, 28, 6, 82, 68, 34, 35, 24, 7) / 100
 #' sex <- rep(c("men", "women"), each = 6)
 #' dep <- rep(LETTERS[1:6], 2)
-#' r <- mdpath(app * rate, sex, dep, n = app, ref = "men")
+#' r <- medpth(app * rate, sex, dep, n = app, ref = "men")
 #' r$eff[1:6, ]
 #' @export
-mdpath <- function(y, a, m, x = NULL, n = NULL, ref = NULL, mval = NULL,
+medpth <- function(y, a, m, x = NULL, n = NULL, ref = NULL, mval = NULL,
                    est = c("plug", "reg"), w = NULL, level = 0.95,
                    nboot = 0, seed = NULL, narm = FALSE) {
-  fn <- "mdpath"
+  fn <- "medpth"
   est <- .ckmarg("est", fn)
   level <- .fmlev(level, fn)
   nboot <- .fmnb(nboot, fn)
@@ -238,12 +238,12 @@ mdpath <- function(y, a, m, x = NULL, n = NULL, ref = NULL, mval = NULL,
   if (est == "plug") out$cells <- f$cells else out$coef <- f$coef
   structure(c(out, list(ref = levels(d$a)[d$r], est = est, n = sum(d$w),
                         ndrop = d$ndrop, nboot = nboot, nfail = nfail)),
-            class = "mdpath")
+            class = "medpth")
 }
 
 #' @export
-print.mdpath <- function(x, digits = 4, ...) {
-  cat(sprintf("mdpath: %s, %s people, reference group %s\n", x$est,
+print.medpth <- function(x, digits = 4, ...) {
+  cat(sprintf("medpth: %s, %s people, reference group %s\n", x$est,
               format(x$n), x$ref))
   print(x$eff, digits = digits, row.names = FALSE)
   invisible(x)
@@ -259,7 +259,7 @@ print.mdpath <- function(x, digits = 4, ...) {
         "(positivity)")
 )
 
-#' Checked inputs of mdpath().
+#' Checked inputs of medpth().
 #' @noRd
 .mdin <- function(y, a, m, x, n, ref, mval, est, w, narm, fn) {
   N <- length(y)
@@ -417,7 +417,7 @@ print.mdpath <- function(x, digits = 4, ...) {
   })
   if (warn && length(ms$v)) {
     warning(sprintf(
-      "mdpath: no one in the cells %s: the effects that need them are NA",
+      "medpth: no one in the cells %s: the effects that need them are NA",
       toString(unique(ms$v))), call. = FALSE)
   }
   ce <- which(W > 0, arr.ind = TRUE)

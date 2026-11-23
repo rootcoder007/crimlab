@@ -2330,7 +2330,7 @@ const Ent ents[] = {
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
     {"dtamet", "tp fn tn fp method? level? nq?", fb::dtamet},
     {"gelbd", "y grp x keep? blocks? base? w? clus? level? nboot? seed? narm?", vr::gelbd},
-    {"mdpath", "y a m x? n? ref? mval? est? w? level? nboot? seed? narm?", vr::mdpath},
+    {"medpth", "y a m x? n? ref? mval? est? w? level? nboot? seed? narm?", vr::medpth},
     {"cfair", "data dag a f to? paths? link? tol? nboot? seed? level? narm?", vr::cfair},
     {"ldasrc", "pred y grp eps? loss? disp? cut? base? cost? nboot? seed? level? narm?", vr::ldasrc},
     {"fbloop", "lambda days? prior? fix? nrep? seed? level?", vr::fbloop},

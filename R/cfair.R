@@ -114,7 +114,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @seealso [mdpath()], [dagcol()], [xpcp()].
+#' @seealso [medpth()], [dagcol()], [xpcp()].
 #' @examples
 #' d <- data.frame(g = rep(0:1, each = 3), x = c(0.5, 1, 1.5, 2.5, 3, 3.5))
 #' # the score does not read g, yet it is not counterfactually fair

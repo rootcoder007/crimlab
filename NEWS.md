@@ -305,7 +305,7 @@
   estimates a Bayes factor by approximate Bayesian computation.
 * Nine functions from Barocas, Hardt and Narayanan's *Fairness and Machine
   Learning* (2023): `gelbd()` (Gelbach decomposition of a group
-  coefficient), `mdpath()` (natural and controlled direct and indirect
+  coefficient), `medpth()` (natural and controlled direct and indirect
   effects; on the book's Berkeley table its natural effects are 0.0759 and
   -0.1337, which `clrsmp()`'s Kitagawa split is not), `cfair()`
   (counterfactual and path-specific fairness under a linear causal model),

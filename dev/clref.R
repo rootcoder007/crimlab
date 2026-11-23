@@ -4622,7 +4622,7 @@ ok("dtamet", tp = c(10, 0, 5), fn = c(0, 6, 2), tn = c(20, 15, 9), fp = c(1, 0, 
    level = 0.9)
 bad("dtamet", tp = c(1, 0, 2), fn = c(1, 0, 2), tn = c(3, 3, 3), fp = c(1, 1, 1), method = "np")
 bad("dtamet", tp = 1, fn = 1, tn = 1, fp = 1, method = "np")
-# The reference cases of gelbd(), mdpath(), cfair(), ldasrc(), fbloop(),
+# The reference cases of gelbd(), medpth(), cfair(), ldasrc(), fbloop(),
 # rcours(), roemer(), fdrep() and ladrbd() for cli/test.tsv, in the form
 # of dev/clref.R (ok(): a call and its result; bad(): a call and its
 # refusal): to be read by dev/clref.R after its own cases, or pasted into
@@ -4661,36 +4661,36 @@ bad("gelbd", y = gy, grp = ga, x = gx, base = "z")
 bad("gelbd", y = c(gy[-1], NA), grp = ga, x = gx)
 bad("gelbd", y = gy, grp = ga, x = gx, w = -gy)
 
-# mdpath: Berkeley 1973 (Barocas, Hardt and Narayanan 2023, Table 5.1),
+# medpth: Berkeley 1973 (Barocas, Hardt and Narayanan 2023, Table 5.1),
 # a covariate, the regression forms, an empty cell
 app <- c(825, 520, 325, 417, 191, 373, 108, 25, 593, 375, 393, 341)
 rate <- c(62, 60, 37, 33, 28, 6, 82, 68, 34, 35, 24, 7) / 100
 sex <- rep(c("men", "women"), each = 6)
 dep <- rep(LETTERS[1:6], 2)
-ok("mdpath", y = app * rate, a = sex, m = dep, n = app)
-ok("mdpath", y = app * rate, a = sex, m = dep, n = app, ref = "women",
+ok("medpth", y = app * rate, a = sex, m = dep, n = app)
+ok("medpth", y = app * rate, a = sex, m = dep, n = app, ref = "women",
    mval = c("A", "F"), level = 0.9)
 ma <- c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1)
 mm <- c(0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0)
 mx <- c("p", "p", "q", "q", "p", "q", "q", "p", "p", "q", "q", "p", "q",
         "p", "p", "q")
 my <- c(1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1)
-ok("mdpath", y = my, a = ma, m = mm, x = mx)
+ok("medpth", y = my, a = ma, m = mm, x = mx)
 mz <- c(1.2, 0.4, 2.2, 1.1, 2.9, 3.1, 1.7, 2.4, 0.3, 0.9, 2.6, 3.3, 1.4,
         2.8, 0.7, 1.9)
 yz <- c(2.1, 0.9, 3.3, 2.0, 4.8, 4.1, 2.9, 3.9, 0.8, 1.6, 4.4, 5.0, 2.3,
         4.2, 1.2, 3.0)
 cz <- c(0.1, -0.4, 0.8, 0.2, 0.5, 1.1, -0.3, 0.6, -0.9, 0.0, 0.7, 1.0, 0.3,
         0.4, -0.5, 0.2)
-ok("mdpath", y = yz, a = ma, m = mz, x = cz, est = "reg", mval = c(0, 2))
-ok("mdpath", y = yz, a = ma, m = mz, est = "re")
-ok("mdpath", y = c(1, 0, 1, 1, 0, 1, 0, 1), a = c(0, 0, 0, 0, 1, 1, 1, 1),
+ok("medpth", y = yz, a = ma, m = mz, x = cz, est = "reg", mval = c(0, 2))
+ok("medpth", y = yz, a = ma, m = mz, est = "re")
+ok("medpth", y = c(1, 0, 1, 1, 0, 1, 0, 1), a = c(0, 0, 0, 0, 1, 1, 1, 1),
    m = c("u", "u", "v", "v", "u", "u", "u", "u"))
-bad("mdpath", y = my, a = rep(1, 16), m = mm)
-bad("mdpath", y = my, a = ma, m = mm, est = "ipw")
-bad("mdpath", y = my, a = ma, m = mm, mval = "w")
-bad("mdpath", y = my, a = ma, m = mm, n = rep(0, 16))
-bad("mdpath", y = c(my[-1], NA), a = ma, m = mm)
+bad("medpth", y = my, a = rep(1, 16), m = mm)
+bad("medpth", y = my, a = ma, m = mm, est = "ipw")
+bad("medpth", y = my, a = ma, m = mm, mval = "w")
+bad("medpth", y = my, a = ma, m = mm, n = rep(0, 16))
+bad("medpth", y = c(my[-1], NA), a = ma, m = mm)
 
 # cfair: the worked example, paths, three groups
 cd <- data.frame(g = c(0, 0, 0, 1, 1, 1), x = c(0.5, 1, 1.5, 2.5, 3, 3.5))

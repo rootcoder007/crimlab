@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// gelbd() (R/gelbd.R), mdpath() (R/mdpath.R), cfair() (R/cfair.R),
+// gelbd() (R/gelbd.R), medpth() (R/medpth.R), cfair() (R/cfair.R),
 // ldasrc() (R/ldasrc.R), fbloop() (R/fbloop.R), rcours() (R/rcours.R),
 // roemer() (R/roemer.R), fdrep() (R/fdrep.R) and ladrbd() (R/ladrbd.R)
 // for clab_jrun(): the R code in C++, with its checks in its words.
@@ -697,7 +697,7 @@ bool gelbd(Ctx &c, Val &out) {
   return true;
 }
 
-// ---- mdpath --------------------------------------------------------------
+// ---- medpth --------------------------------------------------------------
 
 struct Mdp {
   std::vector<double> y, w, m;
@@ -849,7 +849,7 @@ inline void mdplug(Ctx &c, const Mdp &d, std::vector<std::string> &gl, std::vect
     }
     std::string t;
     for (std::size_t k = 0; k < u.size(); ++k) t += (k ? ", " : "") + u[k];
-    c.warn.push_back("mdpath: no one in the cells " + t + ": the effects that need them are NA");
+    c.warn.push_back("medpth: no one in the cells " + t + ": the effects that need them are NA");
   }
   // cells with people, in R's which(arr.ind = TRUE) order (first index fastest)
   std::vector<std::string> ca, cm, cx;
@@ -979,7 +979,7 @@ inline bool mdreg(Ctx &c, const Mdp &d, std::vector<std::string> &gl, std::vecto
   return true;
 }
 
-bool mdpath(Ctx &c, Val &out) {
+bool medpth(Ctx &c, Val &out) {
   CK(fmnoboot(c));
   int ek = 0;
   static const char *const eo[] = {"plug", "reg"};
