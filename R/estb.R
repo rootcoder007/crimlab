@@ -1302,7 +1302,7 @@ jdgdsp <- function(
   for (j in seq_len(p)) {
     k <- seq_len(j - 1L)
     s <- a[j, j] - sum(l[j, k] * l[j, k])
-    if (!(s > tol * top)) next
+    if (is.na(s) || s <= tol * top) next
     keep[[j]] <- TRUE
     l[j, j] <- sqrt(s)
     for (i in seq_len(p - j) + j) {

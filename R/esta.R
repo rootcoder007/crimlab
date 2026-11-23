@@ -1293,7 +1293,7 @@ nbreg <- function(
   for (j in seq_len(p)) {
     h <- seq_len(j - 1L)
     s <- a[j, j] - sum(l[j, h]^2)
-    if (!(s > 1e-10 * a[j, j])) {
+    if (is.na(s) || s <= 1e-10 * a[j, j]) {
       return(NULL)
     }
     l[j, j] <- sqrt(s)

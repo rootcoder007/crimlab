@@ -284,7 +284,8 @@ ncvrt <- function(
   pop <- .ncvtab(pop, "pop", c(ks, wn, "V2117", "V2118", by), fn)
   keep <- .pnlcod(inc[["V4529"]]) %in% tc[["codes"]]
   if (!abroad) {
-    keep <- keep & !(.pnlcod(inc[["V4022"]]) %in% 1)
+    cod <- .pnlcod(inc[["V4022"]])
+    keep <- keep & (is.na(cod) | cod != 1)
   }
   w <- .pnlcod(pop[[wn]])
   yr <- floor(.pnlcod(pop[["YEARQ"]]))
@@ -436,6 +437,6 @@ ncvrt <- function(
   out[["nvic"]] <- unname(nv)
   out[["n"]] <- e[["n"]]
   out[["df"]] <- e[["df"]]
-  out[["flag"]] <- !(e[["cv"]] <= 30) | out[["nvic"]] <= 10
+  out[["flag"]] <- e[["cv"]] > 30 | out[["nvic"]] <= 10
   out
 }

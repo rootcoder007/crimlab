@@ -344,13 +344,13 @@ lmspd <- function(y, x, w, int = TRUE) {
   if (n < k + 2L) .ckstop(f, "at least %d units are needed", k + 2L)
   w <- .lanw(w, n, f)
   s0 <- sum(w[["w"]])
-  if (!(s0 > 0)) {
+  if (is.na(s0) || s0 <= 0) {
     .ckstop(f, "`w` has no positive weight: Moran's I is undefined")
   }
   o <- .lanols(y, x1, f)
   e <- o[["e"]]
   ee <- sum(e * e)
-  if (!(ee > 1e-20 * sum(y * y))) {
+  if (is.na(ee) || ee <= 1e-20 * sum(y * y)) {
     .ckstop(f, "the fit leaves no residual: `y` is a combination of `x`")
   }
   tr <- .lantr(w, x1, o[["xi"]], n)
@@ -493,7 +493,7 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   f <- "bayord"
   fam <- .ckmarg("fam", f)
   d <- .lanord(data, y, x, par, lev, f)
-  if (!is.numeric(psd) || length(psd) != 1L || is.na(psd) || !(psd > 0)) {
+  if (!is.numeric(psd) || length(psd) != 1L || is.na(psd) || psd <= 0) {
     .ckstop(f, "`psd` must be one positive number, or Inf")
   }
   chains <- .cknum(chains, "chains", f, min = 1, max = 64, whole = TRUE)
@@ -864,7 +864,7 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   for (j in seq_len(p)) {
     s <- a[j, j]
     for (k in seq_len(j - 1L)) s <- s - l[j, k] * l[j, k]
-    if (!(s > 0)) {
+    if (is.na(s) || s <= 0) {
       return(NULL)
     }
     l[j, j] <- sqrt(s)
