@@ -953,3 +953,57 @@ test_that("cmprk: rows with counts are the rows repeated", {
     list("`w` must have one value per row, 2", c(1, 2), c(1, 0), w = 1)
   ))
 })
+
+# ---- rskval: a published table of level by outcome, cuts ----------------
+
+test_that("rskval: a table of counts gives what its cases give", {
+  # risk level by reconvicted, as a report prints it
+  tb <- data.frame(
+    level = rep(1:5, 2), recon = rep(0:1, each = 5),
+    n = c(4210, 3105, 1840, 905, 310, 390, 720, 980, 890, 520),
+    sex = "all"
+  )
+  a <- rskval(tb$level, tb$recon, w = tb$n, cut = c(2, 3), cost = 4)
+  i <- rep(seq_len(nrow(tb)), tb$n)
+  b <- rskval(tb$level[i], tb$recon[i], cut = c(2, 3), cost = 4)
+  for (k in c("auc", "tab", "thr")) {
+    expect_equal(a[[k]], b[[k]], tolerance = 1e-10)
+  }
+  expect_equal(a$n, sum(tb$n))
+  # the area by hand from the table: pairs in order plus half the ties
+  n0 <- tb$n[1:5]
+  n1 <- tb$n[6:10]
+  auc <- sum(n1 * (cumsum(n0) - n0 / 2)) / (sum(n1) * sum(n0))
+  expect_equal(a$auc$auc, auc, tolerance = 1e-13)
+  # the cuts: positive above the cut
+  t2 <- a$thr[1L, ]
+  expect_equal(c(t2$tp, t2$fp, t2$tn, t2$fn),
+               c(sum(n1[3:5]), sum(n0[3:5]), sum(n0[1:2]), sum(n1[1:2])))
+  expect_equal(t2$sens, sum(n1[3:5]) / sum(n1))
+  expect_equal(t2$spec, sum(n0[1:2]) / sum(n0))
+  expect_equal(t2$ppv, sum(n1[3:5]) / sum(n1[3:5] + n0[3:5]))
+  expect_equal(t2$npv, sum(n0[1:2]) / sum(n0[1:2] + n1[1:2]))
+  expect_equal(t2$cerr, (4 * t2$fn + t2$fp) / (4 * sum(n1) + sum(n0)))
+  # cost 1: the error rate
+  e <- rskval(tb$level, tb$recon, w = tb$n, cut = 2)$thr
+  expect_equal(e$cerr, (e$fn + e$fp) / sum(tb$n))
+  expect_null(rskval(tb$level, tb$recon, w = tb$n)$thr)
+  expect_output(print(a), "at the cuts \\(cost of a missed outcome 4\\)")
+  # by group, with a cut no score passes
+  g <- rskval(rvs, rvy, grp = rep(c("a", "b"), 6), cut = c(0.5, 2))
+  expect_identical(g$thr$grp, rep(c("all", "a", "b"), each = 2))
+  expect_equal(g$thr$tp[1:2], c(4, 0))
+  expect_true(is.nan(g$thr$ppv[2L]))
+  expect_equal(g$thr$npv[2L], 0.5)
+  errs("rskval", list(
+    list("`cut` must be finite, with no missing values", c(0.1, 0.2),
+         c(0, 1), cut = NA_real_),
+    list("`cost` must be positive", c(0.1, 0.2), c(0, 1), cost = 0),
+    list("`cost` must be a single number", c(0.1, 0.2), c(0, 1),
+         cost = c(1, 2))
+  ))
+  skip_if_not_installed("pROC")
+  ro <- pROC::roc(tb$recon[i], tb$level[i], quiet = TRUE, direction = "<")
+  expect_equal(a$auc$se^2, pROC::var(ro, method = "delong"),
+               tolerance = 1e-9)
+})

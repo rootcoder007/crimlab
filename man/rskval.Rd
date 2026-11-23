@@ -11,6 +11,8 @@ rskval(
   w = NULL,
   score2 = NULL,
   bins = 10,
+  cut = NULL,
+  cost = 1,
   prob = NULL,
   level = 0.95
 )
@@ -31,6 +33,11 @@ numbers.}
 with \code{score} by the paired test.}
 
 \item{bins}{The number of bins: one whole number from 2.}
+
+\item{cut}{\code{NULL} or the cuts at which to classify: finite numbers.}
+
+\item{cost}{The cost of a missed outcome relative to a false alarm:
+one positive number.}
 
 \item{prob}{\code{NULL} (the score is taken as a probability when every
 value lies in 0 to 1), or \code{TRUE} or \code{FALSE} to say whether it is
@@ -53,9 +60,11 @@ area less the second, \code{se}, \code{z}, \code{p}); \code{pair}, \code{NULL} w
 \code{citl}, \code{citllo}, \code{citlhi}, \code{oe}, \code{ece}, \code{mce}, \code{hl}, \code{hldf},
 \code{hlp}), both \code{NULL} when the score is not a probability; \code{tab}, one
 row per group and bin (\code{grp}, \code{bin}, \code{n}, \code{events}, \code{pred}, the mean
-score, \code{obs}, the outcome rate, \code{lo}, \code{hi}); and \code{n}, \code{prob}, \code{bins}
-and \code{level}. A measure that cannot be computed in a group (one
-outcome only) is \code{NA}.
+score, \code{obs}, the outcome rate, \code{lo}, \code{hi}); \code{thr}, \code{NULL} without
+\code{cut}, otherwise one row per group and cut (\code{grp}, \code{cut}, \code{tp}, \code{fp},
+\code{tn}, \code{fn}, \code{sens}, \code{spec}, \code{ppv}, \code{npv}, \code{cerr}); and \code{n}, \code{prob},
+\code{bins}, \code{cost} and \code{level}. A measure that cannot be computed in a
+group (one outcome only) is \code{NA}.
 }
 \description{
 How well does a risk score (an actuarial tool's level, a predicted
@@ -140,10 +149,26 @@ c / N)} with \eqn{c} the number of cases at or below its score, so
 that equal scores stay together. The interval of a bin's outcome
 rate is the exact one of Clopper and Pearson (1934).
 
+\strong{Cuts.} With \code{cut}, a case is predicted to have the outcome when
+its score is above the cut (as in \code{\link[=fair]{fair()}}), and \code{thr} gives, per
+group and cut, the four counts, the sensitivity \eqn{TP / (TP +
+FN)}, specificity \eqn{TN / (TN + FP)} and the predictive values
+\eqn{TP / (TP + FP)} and \eqn{TN / (TN + FN)}, and the cost-weighted
+error
+\deqn{\mathrm{cerr} = \frac{c\, FN + FP}{c\, (TP + FN) + FP + TN},}{
+  cerr = (c FN + FP) / (c (TP + FN) + FP + TN),}
+the share of cases misclassified when a missed outcome weighs
+\eqn{c} = \code{cost} times a false alarm (Berk 2019); with \code{cost = 1} it
+is the error rate. \code{\link[=fair]{fair()}} adds intervals and ratios between groups
+at one cut.
+
 \code{w} are counts: a row of weight 3 stands for three cases, so that a
 table of risk level by outcome can be given as its cells; the result
 is that of the expanded rows. They are not survey weights: no design
-enters the variances. Missing values are refused.
+enters the variances. The areas and DeLong's components are computed
+from the cumulative counts at the sorted distinct scores, in order
+\eqn{n \log n}{n log n} (the midrank identity of Sun and Xu 2014),
+with no matrix of pairs. Missing values are refused.
 }
 \examples{
 set.seed(3)
@@ -159,8 +184,11 @@ op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
 # a tool with four levels, given as a table of counts
-rskval(c(1, 2, 3, 4, 1, 2, 3, 4), rep(0:1, each = 4),
-       w = c(120, 90, 60, 20, 10, 25, 40, 35))$tab
+lv <- rskval(c(1, 2, 3, 4, 1, 2, 3, 4), rep(0:1, each = 4),
+             w = c(120, 90, 60, 20, 10, 25, 40, 35), cut = 2:3,
+             cost = 5)
+lv$tab
+lv$thr
 try(rskval(c(0.1, 0.2), c(1, 1)))
 }
 \references{
@@ -195,6 +223,14 @@ M., Obuchowski, N., Pencina, M. J. and Kattan, M. W. (2010).
 Assessing the performance of prediction models: a framework for
 traditional and novel measures. \emph{Epidemiology}, 21(1), 128-138.
 \doi{10.1097/EDE.0b013e3181c30fb2}
+
+Sun, X. and Xu, W. (2014). Fast implementation of DeLong's algorithm
+for comparing the areas under correlated receiver operating
+characteristic curves. \emph{IEEE Signal Processing Letters}, 21(11),
+1389-1393. \doi{10.1109/LSP.2014.2337313}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal
+Justice Settings}. Springer, Cham.
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.
