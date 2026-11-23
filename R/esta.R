@@ -959,7 +959,13 @@ nbreg <- function(
   z <- stats::qnorm(1 - a / 2)
   switch(
     method,
-    wilson = .svyint("wilson", x / n, NA_real_, n, NA_real_, a),
+    wilson = {
+      # the limits the formula gives at 0 and n, up to rounding
+      r <- .svyint("wilson", x / n, NA_real_, n, NA_real_, a)
+      r[[1L]][which(x == 0)] <- 0
+      r[[2L]][which(x == n)] <- 1
+      r
+    },
     cp = .svyint("beta", x / n, NA_real_, n, NA_real_, a),
     ac = {
       nt <- n + z^2
