@@ -4,19 +4,23 @@
 \alias{lftab}
 \title{Actuarial life table of grouped times}
 \usage{
-lftab(breaks, events, cens = 0, level = 0.95, ci = "log-log")
+lftab(breaks, events = NULL, cens = 0, level = 0.95, ci = "log-log", q = NULL)
 }
 \arguments{
 \item{breaks}{The band edges, increasing (the last may be \code{Inf}), or
 band labels as \code{\link[=bandx]{bandx()}} reads them (\code{"0-3"}, \code{"Over 12"}), contiguous.}
 
-\item{events}{The cases ending in each band: numbers from 0.}
+\item{events}{The cases ending in each band: numbers from 0; or \code{NULL}
+with \code{q}.}
 
 \item{cens}{The cases censored in each band: one number or one per band.}
 
 \item{level}{The level of the intervals: one number between 0 and 1.}
 
 \item{ci}{\code{"log-log"}, \code{"log"} or \code{"plain"}.}
+
+\item{q}{\code{NULL}, or in place of \code{events} the conditional probability of
+ending in each band for a case entering it: numbers from 0 to 1.}
 }
 \value{
 An object of class \code{lftab}, a list: \code{tab} (\code{lower}, \code{upper},
@@ -55,13 +59,27 @@ h_j (S_(j-1) - 1/2) / (S_(j-1) - S_j)} in the first band where
 \eqn{S_j \le 1/2}{S_j <= 1/2}. The half-case rule assumes the censored
 leave evenly over their band.
 
+From published conditional probabilities: \code{q} in place of \code{events}
+gives the \eqn{q_j} directly (a table that reports the share of the
+cases entering each band that end in it, not the counts). Then
+\eqn{S_j = \prod_{i \le j} (1 - q_i)}{S_j = prod_(i <= j) (1 - q_i)},
+the hazard is \eqn{q_j / (h_j (1 - q_j / 2))}, the value of the formula
+above, and the median is as above; with no counts there is no standard
+error, so \code{entering}, \code{atrisk}, \code{events}, \code{cens}, \code{se}, \code{lo} and \code{hi}
+are \code{NA}. \code{level} and \code{ci} are still checked.
+
 Errors: bands not contiguous, not increasing, open other than the last,
-or with no case; \code{events} or \code{cens} below 0 or of the wrong length;
-\code{level} outside 0 to 1; an unknown \code{ci}.
+or with no case; neither or both of \code{events} and \code{q}; \code{events} or
+\code{cens} below 0 or of the wrong length; \code{q} not probabilities from 0 to
+1, one per band; \code{cens} other than 0 with \code{q}; \code{level} outside 0 to 1;
+an unknown \code{ci}.
 }
 \examples{
 lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
       cens = c(2, 2, 3, 3, 4))
+# from published conditional probabilities
+lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
+      q = c(0.4, 0.3, 0.25, 1))$median
 }
 \references{
 Cutler, S. J. and Ederer, F. (1958). Maximum utilization of the life

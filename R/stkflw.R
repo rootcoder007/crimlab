@@ -407,16 +407,30 @@ dktflw <- function(
 #' \eqn{S_j \le 1/2}{S_j <= 1/2}. The half-case rule assumes the censored
 #' leave evenly over their band.
 #'
+#' From published conditional probabilities: `q` in place of `events`
+#' gives the \eqn{q_j} directly (a table that reports the share of the
+#' cases entering each band that end in it, not the counts). Then
+#' \eqn{S_j = \prod_{i \le j} (1 - q_i)}{S_j = prod_(i <= j) (1 - q_i)},
+#' the hazard is \eqn{q_j / (h_j (1 - q_j / 2))}, the value of the formula
+#' above, and the median is as above; with no counts there is no standard
+#' error, so `entering`, `atrisk`, `events`, `cens`, `se`, `lo` and `hi`
+#' are `NA`. `level` and `ci` are still checked.
+#'
 #' Errors: bands not contiguous, not increasing, open other than the last,
-#' or with no case; `events` or `cens` below 0 or of the wrong length;
-#' `level` outside 0 to 1; an unknown `ci`.
+#' or with no case; neither or both of `events` and `q`; `events` or
+#' `cens` below 0 or of the wrong length; `q` not probabilities from 0 to
+#' 1, one per band; `cens` other than 0 with `q`; `level` outside 0 to 1;
+#' an unknown `ci`.
 #'
 #' @param breaks The band edges, increasing (the last may be `Inf`), or
 #'   band labels as [bandx()] reads them (`"0-3"`, `"Over 12"`), contiguous.
-#' @param events The cases ending in each band: numbers from 0.
+#' @param events The cases ending in each band: numbers from 0; or `NULL`
+#'   with `q`.
 #' @param cens The cases censored in each band: one number or one per band.
 #' @inheritParams dktflw
 #' @param ci `"log-log"`, `"log"` or `"plain"`.
+#' @param q `NULL`, or in place of `events` the conditional probability of
+#'   ending in each band for a case entering it: numbers from 0 to 1.
 #' @return An object of class `lftab`, a list: `tab` (`lower`, `upper`,
 #'   `entering`, `atrisk`, `events`, `cens`, `q`, `surv`, `se`, `lo`, `hi`,
 #'   `hazard`), `median` (`Inf` when survival stays above one half or
@@ -428,8 +442,15 @@ dktflw <- function(
 #' @examples
 #' lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
 #'       cens = c(2, 2, 3, 3, 4))
+#' # from published conditional probabilities
+#' lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
+#'       q = c(0.4, 0.3, 0.25, 1))$median
 #' @export
-lftab <- function(breaks, events, cens = 0, level = 0.95, ci = "log-log") {
+lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
+                  ci = "log-log", q = NULL) {
+  if (is.null(q) == is.null(events)) {
+    .ckstop("lftab", "give `events` or `q`, one of the two")
+  }
   if (is.character(breaks) || is.factor(breaks)) {
     b <- .clas("lftab", .bands(breaks, TRUE, FALSE))
     lo <- b$lower
@@ -450,7 +471,47 @@ lftab <- function(breaks, events, cens = 0, level = 0.95, ci = "log-log") {
     lo <- as.numeric(breaks[-length(breaks)])
     hi <- as.numeric(breaks[-1L])
   }
+  if (!is.null(q)) {
+    return(.lfq(lo, hi, q, cens, level, ci))
+  }
   r <- .Call(C_clab_r_lftab, lo, hi, events, cens, level, ci)
+  structure(r, class = "lftab")
+}
+
+#' lftab() from the conditional probabilities q: the bands, level and ci
+#' checked by the compiled table of one case ending in each band.
+#' @noRd
+.lfq <- function(lo, hi, q, cens, level, ci) {
+  k <- length(lo)
+  ok <- is.numeric(q) && length(q) == k && !anyNA(q) && all(q >= 0) &&
+    all(q <= 1)
+  if (!ok) {
+    .ckstop("lftab", "`q` must be probabilities from 0 to 1, one per band, %d",
+            k)
+  }
+  if (!is.numeric(cens) || any(cens != 0)) {
+    .ckstop("lftab", "`cens` is not read with `q`: leave it 0")
+  }
+  r <- .Call(C_clab_r_lftab, lo, hi, rep(1, k), 0, level, ci)
+  q <- as.double(q)
+  s <- cumprod(1 - q)
+  h <- hi - lo
+  na <- rep(NA_real_, k)
+  t <- r[["tab"]]
+  for (v in c("entering", "atrisk", "events", "cens", "se", "lo", "hi")) {
+    t[[v]] <- na
+  }
+  t[["q"]] <- q
+  t[["surv"]] <- s
+  t[["hazard"]] <- ifelse(is.finite(hi), q / (h * (1 - q / 2)), NA_real_)
+  j <- which(s <= 0.5)[1L]
+  s0 <- c(1, s)[j]
+  r[["median"]] <- if (is.na(j) || !is.finite(hi[j])) {
+    Inf
+  } else {
+    lo[j] + h[j] * (s0 - 0.5) / (s0 - s[j])
+  }
+  r[["tab"]] <- t
   structure(r, class = "lftab")
 }
 

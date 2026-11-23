@@ -1962,7 +1962,7 @@ const Ent ents[] = {
     {"stkflw", "people? days? adp? alos? t? prd? from? to? expo? per? base? rel? early?", stkflw},
     {"bklog", "arrive dispose horizon? target?", bklog},
     {"trnmat", "state id time?", trnmat},
-    {"lftab", "breaks events cens? level? ci?", lftab},
+    {"lftab", "breaks events? cens? level? ci? q?", lftab},
     {"bandx", "x cnts? rule? cap? fac? floor? clsup? intsca? drop?", bandx},
     {"pbbnd", "x rnd? kind? suplim? supmar? prev? pop? prepop? per?", pbbnd},
     {"hwkfit", "times hor kernel? base? per? start? res? seed? maxit?", hwkfit},
