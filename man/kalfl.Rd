@@ -28,7 +28,7 @@ also \eqn{\sigma^2_\zeta}.}
 
 \item{init}{The start of the filter: \code{"exact"} (the default), the
 exact diffuse start, or \code{"approx"}, a start variance of \eqn{10^6}
-times the variance of the series, as in earlier versions.}
+times the variance of the series.}
 }
 \value{
 A list: \code{states}, a data frame with a row per time (\code{t}, \code{y},
@@ -113,11 +113,14 @@ limit of \eqn{\log L_\kappa + \frac{d}{2} \log \kappa}, with
 and for the level it is the restricted likelihood of the \eqn{m - 1}
 differences of successive values less \eqn{\frac12 \log 2\pi}.
 
-\code{"approx"} is the start of the earlier versions, which
-\code{\link[stats:StructTS]{stats::StructTS()}} takes too, kept to reproduce their results: the
-filter starts from the first value with slope 0 and a variance of
-\eqn{10^6} times the variance of the series (\eqn{10^6} when it is 0)
-for each state, and no column is \code{NA} but \code{resid} at missing times. Its
+\code{"approx"} starts the filter from the first value that is not missing,
+with slope 0 and a variance of \eqn{10^6} times the variance of the
+series (\eqn{10^6} when it is 0) on each state, with covariance 0: a
+large finite start, of the kind \code{\link[stats:StructTS]{stats::StructTS()}} uses (it starts
+from the first value, or the mean when that is missing, and puts
+\eqn{10^4} times the variance of the series in every element of the
+first state's variance, the covariances included). No column is \code{NA}
+but \code{resid} at missing times. Its
 log-likelihood is \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 /
 F_t)} over the values after the first \eqn{d}, the approximate diffuse
 likelihood (Harvey 1989, section 3.4). Its filtered states differ from
@@ -180,7 +183,7 @@ k$par
 head(k$states)
 k$fc
 kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
-# the start of earlier versions
+# a large finite start variance instead of the exact diffuse one
 kalfl(y, h = 3, init = "approx")$par
 try(kalfl(y, var = c(0, 1)))
 }
