@@ -1338,3 +1338,37 @@ test_that("a percentage of 0 is marked, not flagged for its RSE", {
                                        type = "mvt", est = "pc",
                                        chr = "V4399")$est))
 })
+
+test_that("ncvdf(est = \"pc\") tests two percentages of one linearisation", {
+  d <- jkd()
+  # the constants: survey 4.5, svyby(~ya, ~yr, design, denominator = ~yy,
+  # svyratio, covmat = TRUE) and svycontrast(), ya and yy the weights of
+  # an interview's victimisations with code 1 and of all, over its weight
+  x <- ncvdf(d$inc, d$per, 2022, 2023, est = "pc", chr = "V4399",
+             ygrp = c(2016, 2030))
+  expect_named(x, c("a", "b", "ea", "sea", "eb", "seb", "diff", "se", "z",
+                    "p"))
+  expect_equal(c(x$ea, x$eb), c(65.7916861279776, 45.6882148824059),
+               tolerance = 1e-13)
+  expect_equal(c(x$sea, x$seb, x$se),
+               c(19.2417130390055, 23.2979983347609, 40.2039935993803),
+               tolerance = 1e-13)
+  expect_equal(x$p, 2 * pnorm(-abs(x$diff) / x$se), tolerance = 1e-15)
+  # the estimates are those of ncvpc()
+  p <- ncvpc(d$inc, d$per, "V4399")
+  expect_equal(c(x$ea, x$eb, x$sea, x$seb), c(p$pc, p$se), tolerance = 1e-14)
+  g <- ncvdf(d$inc, d$per, 2022, 2022, est = "pc", chr = "V4399",
+             by = "area", grp = c("A", "B"))
+  expect_equal(c(g$ea, g$eb, g$se),
+               c(57.6683087027915, 69.5761998316026, 37.2912101637015),
+               tolerance = 1e-13)
+  j <- ncvdf(d$inc, d$per, 2022, 2023, est = "pc", chr = "V4399",
+             ygrp = c(2016, 2030), var = "jkn")
+  expect_equal(j$se, 42.35308916389, tolerance = 1e-12)
+  # men have no victimisation in 2022: no percentage, no test
+  n <- ncvdf(d$inc, d$per, 2022, 2022, est = "pc", chr = "V4399",
+             by = "sex", grp = c("f", "m"))
+  expect_true(all(is.nan(unlist(n[5:12]))))
+  expect_error(ncvdf(d$inc, d$per, 2022, 2023, est = "pc"),
+               "`chr` is needed for est = \"pc\"")
+})

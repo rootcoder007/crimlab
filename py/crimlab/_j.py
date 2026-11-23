@@ -9449,7 +9449,8 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
 def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = None,
           grp: Any = None, est: Any = "rate", abroad: Any = False, cap: Any = 10,
           ygrp: Any = None, prev: Any = "ovam", tis: Any = None,
-          var: Any = "tsl") -> Any:
+          var: Any = "tsl", chr: Any = None, val: Any = 1,
+          na: Any = "denominator") -> Any:
     """Test of the difference between two NCVS estimates.
 
     The arguments and the result are those of R's ``ncvdf()``: see its help
@@ -9471,7 +9472,8 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     (225.0, 0.471)
     """
     return jcall("ncvdf", inc=inc, pop=pop, a=a, b=b, type=type, by=by, grp=grp, est=est,
-                 abroad=abroad, cap=cap, ygrp=ygrp, prev=prev, tis=tis, var=var)
+                 abroad=abroad, cap=cap, ygrp=ygrp, prev=prev, tis=tis, var=var, chr=chr,
+                 val=val, na=na)
 
 
 def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = None,
