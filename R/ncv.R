@@ -653,10 +653,17 @@ ncvrt <- function(
 #'   P)\, |\log(1 - P / 100)|}}{100 S / (P |log(P / 100)|), 100 S / ((100
 #'   - P) |log(1 - P / 100)|)}
 #' (Williams et al. 2015, section 3.4). `flag` marks an estimate with
-#' `rse` above `cvmax` or not defined (a percentage of 0 or 100), or with
-#' 10 or fewer victimisations in the denominator counted with their
-#' series (`nvic`): the rule of Williams et al. (2015, section 3.4 and
-#' exhibit 5) and the guide (section 4.2) with `cvmax = 30`. `cv` is the
+#' `rse` above `cvmax` or not defined (a percentage of 100, or of a
+#' domain without a victimisation), or with 10 or fewer victimisations in
+#' the denominator counted with their series (`nvic`): the rule of
+#' Williams et al. (2015, section 3.4 and exhibit 5) and the guide
+#' (section 4.2) with `cvmax = 30`. A percentage of 0 has no relative
+#' standard error and is not flagged for it: `zero` marks it instead, the
+#' "rounds to zero" column of the guide's table F-2 (Shook-Sa, Couzens and
+#' Berzofsky 2015, appendix F, example 8B), an estimate the guide says
+#' should not be displayed (BJS prints a dash, its section 4). Only an
+#' estimate of exactly 0 is marked: whether a small one rounds to 0
+#' depends on the digits of the table that shows it. `cv` is the
 #' plain percent relative standard error of \eqn{P}, which these sources
 #' set aside for percentages because it grows without bound near 0. A
 #' domain without a victimisation of the type has no percentage: its row
@@ -694,8 +701,8 @@ ncvrt <- function(
 #'   `year` (or `pool`), `group` (with `by`), `pc` (percent), `se`, `lo`,
 #'   `hi`,
 #'   `cv`, `rse`, `nvic` (the victimisations of the denominator, with
-#'   their series), `df` and `flag`; attribute `"unmatched"` as for
-#'   [ncvrt()].
+#'   their series), `df`, `flag` and `zero` (a percentage of 0); attribute
+#'   `"unmatched"` as for [ncvrt()].
 #' @references
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
@@ -2228,6 +2235,7 @@ ncvplt <- function(
   }
   out[["df"]] <- NA_real_
   out[["flag"]] <- ifelse(nv <= 10, TRUE, NA)
+  if (k == "pc") out[["zero"]] <- out[["pc"]] %in% 0
   out
 }
 
@@ -2343,8 +2351,14 @@ ncvplt <- function(
     sum(d[["nv"]][s][gg == k])
   }, 0))
   out[["df"]] <- df
-  out[["flag"]] <- is.na(out[["rse"]]) | out[["rse"]] > o[["cvmax"]] |
+  # a percentage of 0 is not flagged by its relative standard error, which
+  # it does not have: it is marked as rounding to zero (the guide's
+  # appendix F, table F-2)
+  zero <- out[["pc"]] %in% 0
+  out[["flag"]] <- (!zero & (is.na(out[["rse"]]) |
+                               out[["rse"]] > o[["cvmax"]])) |
     out[["nvic"]] <= 10
+  out[["zero"]] <- zero
   out
 }
 
@@ -2855,6 +2869,7 @@ ncvplt <- function(
     .ncvrt1(d, s, st, u, o, fn)
   }
   r[["N"]] <- NULL
+  r[["zero"]] <- NULL
   ny <- length(u[["yrs"]])
   if (o[["kind"]] == "total") {
     for (k in c("total", "se", "lo", "hi")) r[[k]] <- r[[k]] / ny
