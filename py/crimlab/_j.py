@@ -2152,7 +2152,7 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
     --------
     >>> r = cntreg(y=[5, 12], grp=["a", "b"], expo=[1000, 1500])
     >>> list(r)
-    ['irr', 'coef', 'fit', 'ref', 'n', 'ncl', 'level', 'warnings']
+    ['irr', 'coef', 'fit', 'ref', 'n', 'ncl', 'level', 'lr', 'plr', 'warnings']
     """
     return jcall("cntreg", y=y, grp=grp, adj=adj, expo=expo, clus=clus, ref=ref, gee=gee, cadj=cadj,
                   level=level)
@@ -8954,8 +8954,8 @@ def altz(wc: Any, re: Any, ebit: Any, eq: Any, ta: Any, tl: Any, sales: Any = No
     Examples
     --------
     >>> r = altz(wc=120, re=300, ebit=90, eq=600, ta=1000, tl=400, model="nonmfg")
-    >>> round(r["z"], 3), r["zone"]
-    (3.945, 'safe')
+    >>> round(r["z"][0], 3), r["zone"]
+    (3.945, ['safe'])
     """
     return jcall("altz", wc=wc, re=re, ebit=ebit, eq=eq, ta=ta, tl=tl, sales=sales, model=model)
 
@@ -8971,8 +8971,8 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
     >>> r = benm(rec=[100, 130], sales=[1000, 1150], cogs=[600, 700], ca=[400, 450],
     ...          ppe=[300, 320], ta=[900, 1000], dep=[30, 31], sga=[150, 170],
     ...          debt=[350, 400], ni=[80, 95], cfo=[85, 80])
-    >>> round(r["m"], 4), r["flag"]
-    (-2.1336, False)
+    >>> round(r["m"][0], 4), r["flag"]
+    (-2.1336, [False])
     """
     return jcall("benm", rec=rec, sales=sales, cogs=cogs, ca=ca, ppe=ppe, ta=ta, dep=dep, sga=sga,
                  debt=debt, ni=ni, cfo=cfo, cut=cut)
@@ -9054,7 +9054,7 @@ def psmtch(d: Any, ps: Any, y: Any = None, k: Any = 1, calip: Any = None,
     --------
     >>> r = psmtch(d=[1, 0, 1, 0, 0, 0], ps=[0.6, 0.5, 0.3, 0.35, 0.2, 0.7], y=[5, 3, 4, 2, 1, 6])
     >>> r['res']['est'][0], r['pairs']['control']
-    (2.0, [2, 4])
+    (2.0, [2.0, 4.0])
     """
     return jcall("psmtch", d=d, ps=ps, y=y, k=k, calip=calip, level=level)
 
@@ -9086,9 +9086,9 @@ def strsmp(strata: Any, n: Any, alloc: Any = "prop", sd: Any = None, cost: Any =
     --------
     >>> r = strsmp(strata=["a"] * 50 + ["b"] * 30 + ["c"] * 20, n=10, seed=1)
     >>> r["alloc"]["n"]
-    [5, 3, 2]
+    [5.0, 3.0, 2.0]
     >>> r["draw"]["row"][:3]
-    [21, 22, 24]
+    [21.0, 22.0, 24.0]
     """
     return jcall("strsmp", strata=strata, n=n, alloc=alloc, sd=sd, cost=cost, nmin=nmin,
                  seed=seed)
@@ -9106,7 +9106,7 @@ def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any 
     >>> r = clssmp(cluster=["a"] * 5 + ["b"] * 10 + ["c"] * 15 + ["d"] * 20, nclus=2,
     ...            m=2, seed=1)
     >>> r["clus"]["psu"], r["draw"]["row"]
-    (['a', 'd'], [1, 5, 44, 48])
+    (['a', 'd'], [1.0, 5.0, 44.0, 48.0])
     """
     return jcall("clssmp", cluster=cluster, nclus=nclus, m=m, frac=frac, size=size,
                  msize=msize, rho=rho, seed=seed)
@@ -9122,7 +9122,7 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     Examples
     --------
     >>> r = kalfl(y=[1, 3, 2, 4, 6, 5], var=[1, 1], h=1)
-    >>> round(r["fc"]["fc"], 6), round(r["loglik"], 6)
+    >>> round(r["fc"]["fc"][0], 6), round(r["loglik"], 6)
     (4.986111, -9.843488)
     """
     return jcall("kalfl", y=y, model=model, var=var, h=h, level=level)
@@ -9155,8 +9155,8 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
     Examples
     --------
     >>> r = jdgdsp(judge=["a", "a", "a", "b", "b", "b"], d=[1, 1, 0, 0, 0, 1])
-    >>> round(r["test"]["q"], 6), r["test"]["df"]
-    (0.555556, 1)
+    >>> round(r["test"]["q"][0], 6), r["test"]["df"]
+    (0.555556, [1.0])
     """
     return jcall("jdgdsp", judge=judge, d=d, strata=strata, grp=grp, nperm=nperm, seed=seed,
                  level=level)
@@ -9172,8 +9172,8 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     Examples
     --------
     >>> r = rndtst(y=[12, 15, 9, 14, 18, 7, 10, 8, 11, 6], tr=[1, 1, 1, 1, 1, 0, 0, 0, 0, 0])
-    >>> round(r["tab"]["p"][0], 6), r["tab"]["hi"][0], r["nassign"]
-    (0.031746, 9.5, 252)
+    >>> round(r["tab"]["p"][0], 6), round(r["tab"]["hi"][0], 6), r["nassign"]
+    (0.031746, 9.5, 252.0)
     """
     return jcall("rndtst", y=y, tr=tr, block=block, stat=stat, alt=alt, level=level, nperm=nperm, seed=seed)
 
@@ -9271,7 +9271,7 @@ def psydose(weight: Any = None, dose: Any = None, mush: Any = None, unit: Any = 
     Examples
     --------
     >>> psydose(weight=80)["tab"]["atwt"][:4]
-    [24.0, 36.0, 48.0, 25]
+    [24.0, 36.0, 48.0, 25.0]
     """
     return jcall("psydose", weight=weight, dose=dose, mush=mush, unit=unit)
 
@@ -9286,7 +9286,7 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
     --------
     >>> r = nigtst(x=[10, 11, 11, 25, 99, 150])
     >>> round(r["chisq"]["chisq"], 4), r["n"]
-    (127.3333, 6)
+    (127.3333, 6.0)
     """
     return jcall("nigtst", x=x, lo=lo, top=top)
 
@@ -9317,9 +9317,9 @@ def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
     --------
     >>> r = rndnum(x=[100, 250, 999.99, 30, 12.5], lim=1000)
     >>> r["round"]["k"], r["lim"]["below"]
-    ([3, 1, 0], 1)
+    ([3.0, 1.0, 0.0], [1.0])
     """
-    return jcall("rndnum", x=x, by=by, lim=lim, w=w, dp=dp, mult=list(mult))
+    return jcall("rndnum", x=x, by=by, lim=lim, w=w, dp=dp, mult=mult)
 
 
 def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
@@ -9334,7 +9334,7 @@ def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
     ...      "vendor": ["v1", "v1", "v2", "v3"]}
     >>> r = ssdup(data=d, same=["inv", "amt"], diff="vendor")
     >>> r["type"], r["row"]
-    (['sss', 'sss', 'ssd', 'ssd'], [1, 2, 3, 4])
+    (['sss', 'sss', 'ssd', 'ssd'], [1.0, 2.0, 3.0, 4.0])
     """
     return jcall("ssdup", data=data, same=same, diff=diff)
 
@@ -9351,7 +9351,7 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
     >>> r = wdlng({"PUBID": [1, 2], "A_CY14": ["(0) No", "(1) Yes"],
     ...            "A_CY15": ["(1) Yes", ""]}, id="PUBID")
     >>> r["time"], r["A"]
-    ([14, 15, 14, 15], [0, 1, 1, None])
+    ([14.0, 15.0, 14.0, 15.0], [0.0, 1.0, 1.0, None])
     """
     return jcall("wdlng", d=d, id=id, sep=sep, prefix=prefix, pos=pos, long=long, time=time,
                  keep=keep, codes=codes)
@@ -9392,8 +9392,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     ...        "V4017": [1] * 3, "V4018": [None] * 3, "V4019": [None] * 3,
     ...        "V4529": [17, 11, 56], "V4022": [3] * 3}
     >>> r = ncvrt(inc, pop)
-    >>> r["rate"], round(r["se"], 4)
-    (525, 63.2517)
+    >>> r["rate"], round(r["se"][0], 4)
+    ([525.0], 63.2517)
     """
     return jcall("ncvrt", inc=inc, pop=pop, type=type, by=by, year=year, abroad=abroad,
                  cap=cap, level=level)
