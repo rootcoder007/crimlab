@@ -44,6 +44,7 @@ test_that("the weights and the bounds are those of the response models", {
   v <- ifelse(o, y2, 0)
   sl <- sqrt(200 / 199 * sum((b$bw * (v - lo))^2)) / sum(b$bw)
   expect_equal(r$per$blo[2], lo - qnorm(0.975) * sl, tolerance = 1e-13)
+  expect_true(all(r$per$blo >= 0 & r$per$bhi <= 1))
   expect_true(all(r$per$blo <= r$per$lo & r$per$bhi >= r$per$hi))
   expect_output(print(r), "200 persons at baseline, 3 periods")
 })

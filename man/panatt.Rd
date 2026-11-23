@@ -45,8 +45,8 @@ weighting classes.}
 \item{mono}{\code{TRUE} for monotone attrition (cumulative weights),
 \code{FALSE} for a model of each period on its own.}
 
-\item{trim}{\code{NULL} (no cut) or the two quantiles at which the factors
-are cut: two increasing numbers from 0 to 1.}
+\item{trim}{The two quantiles at which the factors are cut: two
+increasing numbers from 0 to 1; \code{NULL} or \code{c(0, 1)} for no cut.}
 
 \item{stab}{\code{TRUE} for stabilised weights.}
 
@@ -134,8 +134,9 @@ z se(L)} and \eqn{U_t + z\, \mathrm{se}(U_t)}{U + z se(U)}, each bound
 the weighted mean over the baseline sample of the outcome with
 \eqn{y_0} (or \eqn{y_1}) in place of a missing value, its standard
 error that of a weighted mean of independent persons, and \eqn{z} the
-normal quantile of \code{level}: an interval that covers the whole
-identified range with at least that confidence.
+normal quantile of \code{level} (cut at \eqn{y_0} and \eqn{y_1}): an
+interval that covers the whole identified range with at least that
+confidence.
 
 \code{bal} gives for each period and column of the design matrix of \code{x} the
 baseline mean, the respondents' mean with the baseline weights and
