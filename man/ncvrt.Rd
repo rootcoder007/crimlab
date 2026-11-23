@@ -181,7 +181,17 @@ order \eqn{G} (Wolter 2007, chapter 3). The half-samples come from
 \code{V2117} and \code{V2118} (or the strata of the Year Groups), as Williams et
 al. built them, so no replicate weights are needed; every stratum must
 have exactly two first-stage units. For a total, BRR and Taylor give
-the same variance.
+the same variance, whatever \eqn{k}: with \eqn{d_h = Z_{h1} -
+Z_{h2}}{d_h = Z_h1 - Z_h2} and \eqn{\epsilon_{gh} = \pm 1}{e_gh = +/-1}
+as half-sample \eqn{g} takes the first or the second unit of stratum
+\eqn{h}, \eqn{\hat\theta_g - \hat\theta = (1 - k) \sum_h \epsilon_{gh}
+d_h}{theta_g - theta = (1 - k) sum_h e_gh d_h}; the columns of the
+Hadamard matrix are orthogonal, \eqn{\sum_g \epsilon_{gh}
+\epsilon_{gh'} = 0}{sum_g e_gh e_gh' = 0} for \eqn{h \ne h'}{h != h'},
+so \eqn{V_{BRR} = \sum_h d_h^2}{V_BRR = sum_h d_h^2}, and with
+\eqn{n_h = 2}, \eqn{V_{TSL} = \sum_h 2 \cdot 2 (d_h / 2)^2 = \sum_h
+d_h^2}{V_TSL = sum_h 2 * 2 (d_h / 2)^2 = sum_h d_h^2} (Wolter 2007,
+chapter 3).
 
 \code{flag} marks an estimate BJS would call unreliable: a percent relative
 standard error \code{cv} above \code{cvmax}, or 10 or fewer victimisations in the
