@@ -96,8 +96,8 @@ test_that("coxreg: clusters, weights, truncation, baseline", {
                tolerance = 1e-10)
   expect_equal(unname(w$loglik), c(-13.5099659387043, -10.4113417215298),
                tolerance = 1e-12)
-  # basehaz(centered = FALSE): the curve at x = 0, a = 0
-  b0 <- coxreg(cxt, cxe, cxx, at = c(a = 0, x = 0))$base
+  # the baseline at x = 0, a = 0, as basehaz(centered = FALSE)
+  b0 <- coxreg(cxt, cxe, cxx)$base
   expect_identical(b0$time, c(2, 3, 5, 6, 8, 12))
   expect_identical(b0$nevent, c(1L, 1L, 1L, 1L, 2L, 1L))
   expect_equal(b0$nrisk, c(10, 9, 7, 6, 4, 1))
@@ -106,10 +106,7 @@ test_that("coxreg: clusters, weights, truncation, baseline", {
                          4122.63272456315, 25141.0694912342),
                tolerance = 1e-9)
   expect_equal(b0$surv, exp(-b0$haz))
-  r0 <- coxreg(cxt, cxe, cxx)
-  expect_equal(r0$at, colMeans(cxx))
-  expect_equal(b0$haz / r0$base$haz,
-               rep(exp(-sum(colMeans(cxx) * r0$coef$est)), 6L))
+  expect_equal(coxreg(cxt, cxe, cxx)$means, colMeans(cxx))
   # an integer weight is the row repeated, with Breslow's ties
   k <- c(1, 2, 1, 3, 1, 1, 2, 1, 1, 1)
   i <- rep(seq_along(cxt), k)
@@ -160,19 +157,18 @@ test_that("coxreg: agrees with survival on synthetic data", {
     k <- match(paste(r$base$strata, r$base$time), paste(lab, b$time))
     expect_equal(r$base$haz, b$hazard[k], tolerance = 1e-7)
   }
-  z0 <- rep(0, 4L)
-  cmp(coxreg(tm, ev, X, at = z0),
+  cmp(coxreg(tm, ev, X),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g, control = ctl))
-  cmp(coxreg(tm, ev, X, ties = "breslow", at = z0),
+  cmp(coxreg(tm, ev, X, ties = "breslow"),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g, ties = "breslow",
                       control = ctl))
-  cmp(coxreg(tm, ev, X, strata = st, w = ww, clus = cl, at = z0),
+  cmp(coxreg(tm, ev, X, strata = st, w = ww, clus = cl),
       survival::coxph(S(tm, ev) ~ z1 + z2 + g + survival::strata(st),
                       weights = ww, cluster = cl, control = ctl))
-  cmp(coxreg(tm, ev, X, start = t0, at = z0),
+  cmp(coxreg(tm, ev, X, start = t0),
       survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g, control = ctl))
   cmp(coxreg(tm, ev, X, start = t0, strata = st, w = ww, clus = cl,
-             ties = "breslow", at = z0),
+             ties = "breslow"),
       survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g + survival::strata(st),
                       weights = ww, cluster = cl, ties = "breslow",
                       control = ctl))
@@ -268,10 +264,6 @@ test_that("coxreg: refusals", {
     list("`clus` must have at least two clusters", cxt, cxe, x,
          clus = rep(1, 10)),
     list("`ties` must be one of", cxt, cxe, x, ties = "exact"),
-    list("`at` must be one finite number per coefficient, 2", cxt, cxe, x,
-         at = 1),
-    list("`at` must be named by the terms: x, a", cxt, cxe, x,
-         at = c(x = 1, b = 2)),
     list("`level` must be one number strictly between 0 and 1", cxt, cxe,
          x, level = 1),
     list("`maxit` must be at least 1", cxt, cxe, x, maxit = 0),
@@ -1006,4 +998,234 @@ test_that("rskval: a table of counts gives what its cases give", {
   ro <- pROC::roc(tb$recon[i], tb$level[i], quiet = TRUE, direction = "<")
   expect_equal(a$auc$se^2, pROC::var(ro, method = "delong"),
                tolerance = 1e-9)
+})
+
+# ---- coxreg: absolute risk, a model applied as given, the formulas ------
+
+# the log partial likelihood, score and information of the help page,
+# term by term: rows (s, t, e, w) of one stratum, covariates X
+cxlit <- function(b, s, t, e, w, X, efron = TRUE) {
+  p <- ncol(X)
+  r <- exp(drop(X %*% b))
+  ll <- 0
+  U <- numeric(p)
+  I <- matrix(0, p, p)
+  H <- NULL
+  for (tj in sort(unique(t[e == 1]))) {
+    D <- which(t == tj & e == 1)
+    R <- which(s < tj & tj <= t)
+    dj <- length(D)
+    wb <- sum(w[D]) / dj
+    ll <- ll + sum(w[D] * (X[D, , drop = FALSE] %*% b))
+    U <- U + colSums(w[D] * X[D, , drop = FALSE])
+    h <- 0
+    for (k in if (efron) 0:(dj - 1) else 0) {
+      f <- k / dj
+      om <- if (efron) wb else dj * wb
+      phi <- sum(w[R] * r[R]) - f * sum(w[D] * r[D])
+      m <- (colSums(w[R] * r[R] * X[R, , drop = FALSE]) -
+              f * colSums(w[D] * r[D] * X[D, , drop = FALSE])) / phi
+      S2 <- crossprod(X[R, , drop = FALSE] * (w[R] * r[R]),
+                      X[R, , drop = FALSE]) -
+        f * crossprod(X[D, , drop = FALSE] * (w[D] * r[D]),
+                      X[D, , drop = FALSE])
+      ll <- ll - om * log(phi)
+      U <- U - om * m
+      I <- I + om * (S2 / phi - tcrossprod(m))
+      h <- h + om / phi
+    }
+    H <- c(H, h)
+  }
+  list(ll = ll, U = U, I = I, H = cumsum(H))
+}
+
+test_that("coxreg: the documented formulas, computed from their text", {
+  s <- c(0, 1, 0, 2, 3, 0, 4, 2, 5, 6) - 0.5
+  w <- c(1, 2, 1, 1.5, 1, 1, 2, 1, 1, 0.5)
+  X <- as.matrix(cxx)
+  for (ef in c(TRUE, FALSE)) {
+    r <- coxreg(cxt, cxe, cxx, start = s, w = w,
+                ties = if (ef) "efron" else "breslow")
+    b <- r$coef$est
+    f <- cxlit(b, s, cxt, cxe, w, X, ef)
+    f0 <- cxlit(c(0, 0), s, cxt, cxe, w, X, ef)
+    expect_equal(unname(r$loglik), c(f0$ll, f$ll), tolerance = 1e-12)
+    expect_lt(max(abs(f$U)), 1e-8)
+    expect_equal(r$nvar, solve(f$I), ignore_attr = TRUE, tolerance = 1e-9)
+    expect_equal(r$test$stat, c(2 * (f$ll - f0$ll),
+                                sum(f0$U * solve(f0$I, f0$U)),
+                                sum(b * solve(r$var, b))),
+                 tolerance = 1e-9)
+    expect_equal(r$test$p, pchisq(r$test$stat, 2, lower.tail = FALSE))
+    expect_equal(r$base$haz, f$H, tolerance = 1e-9)
+    expect_equal(r$lp, drop(sweep(X, 2, colMeans(X)) %*% b),
+                 tolerance = 1e-12)
+  }
+})
+
+test_that("coxreg: score residuals, sandwich and the test of PH by hand", {
+  # Breslow's ties, no late entry: every piece from its definition
+  X <- as.matrix(cxx)
+  cl <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)
+  r <- coxreg(cxt, cxe, cxx, ties = "breslow", clus = cl)
+  b <- r$coef$est
+  rr <- exp(drop(X %*% b))
+  tj <- sort(unique(cxt[cxe == 1]))
+  S0 <- vapply(tj, function(u) sum(rr[cxt >= u]), 0)
+  mj <- t(vapply(tj, function(u) {
+    colSums(rr[cxt >= u] * X[cxt >= u, , drop = FALSE]) / sum(rr[cxt >= u])
+  }, numeric(2)))
+  dj <- vapply(tj, function(u) sum(cxt == u & cxe == 1), 0)
+  L <- t(vapply(seq_along(cxt), function(i) {
+    k <- which(tj <= cxt[i])
+    v <- -rr[i] * colSums((dj[k] / S0[k]) *
+                            (matrix(X[i, ], length(k), 2, byrow = TRUE) -
+                               mj[k, , drop = FALSE]))
+    if (cxe[i] == 1) v <- v + X[i, ] - mj[match(cxt[i], tj), ]
+    v
+  }, numeric(2)))
+  expect_lt(max(abs(colSums(L))), 1e-8)
+  D <- rowsum(L, cl) %*% r$nvar
+  expect_equal(r$var, crossprod(D), ignore_attr = TRUE, tolerance = 1e-9)
+  expect_equal(r$coef$se, unname(sqrt(diag(crossprod(D)))),
+               tolerance = 1e-9)
+  # Schoenfeld residuals
+  ev <- which(cxe == 1)
+  sch <- X[ev, ] - mj[match(cxt[ev], tj), ]
+  expect_equal(as.matrix(r$sch[, 3:4]), sch[order(cxt[ev]), ],
+               ignore_attr = TRUE, tolerance = 1e-9)
+  # g(t): one minus Kaplan-Meier just before t, centred over the events
+  nr <- vapply(tj, function(u) sum(cxt >= u), 0)
+  g <- 1 - c(1, cumprod(1 - dj / nr))[seq_along(tj)]
+  g <- g - sum(g * dj) / sum(dj)
+  V <- lapply(seq_along(tj), function(k) {
+    i <- cxt >= tj[k]
+    Xi <- X[i, , drop = FALSE]
+    dj[k] * (crossprod(Xi * rr[i], Xi) / S0[k] - tcrossprod(mj[k, ]))
+  })
+  sg <- function(q) Reduce(`+`, Map(function(v, a) a^q * v, V, g))
+  M <- rbind(cbind(sg(0), sg(1)), cbind(sg(1), sg(2)))
+  u <- colSums(g[match(cxt[ev], tj)] * sch)
+  one <- vapply(1:2, function(k) {
+    u[k]^2 * solve(M[c(1, 2, 2 + k), c(1, 2, 2 + k)])[3, 3]
+  }, 0)
+  glob <- sum(u * (solve(M)[3:4, 3:4] %*% u))
+  expect_equal(r$zph$chisq, c(one, glob), tolerance = 1e-8)
+  expect_equal(r$zph$p, pchisq(c(one, glob), c(1, 1, 2),
+                               lower.tail = FALSE), tolerance = 1e-8)
+  # the concordance and its infinitesimal jackknife, pair by pair
+  cc <- dd <- ee <- numeric(10)
+  for (i in ev) {
+    for (j in which(cxt > cxt[i] | (cxt == cxt[i] & cxe == 0))) {
+      k <- sign(r$lp[i] - r$lp[j])
+      cc[c(i, j)] <- cc[c(i, j)] + (k > 0)
+      dd[c(i, j)] <- dd[c(i, j)] + (k < 0)
+      ee[c(i, j)] <- ee[c(i, j)] + (k == 0)
+    }
+  }
+  N <- sum(cc + dd + ee) / 2
+  som <- (sum(cc) - sum(dd)) / 2 / N
+  U <- ((cc - dd) - som * (cc + dd + ee)) / N
+  expect_equal(r$conc[["c"]], (sum(cc) / 2 + sum(ee) / 4) / N)
+  expect_equal(r$conc[["se"]], sqrt(sum(rowsum(U, cl)^2)) / 2,
+               tolerance = 1e-12)
+})
+
+test_that("coxreg: absolute risk at given times and covariates", {
+  r <- coxreg(cxt, cxe, cxx, at = c(5, 8), newx = data.frame(x = 1, a = 30))
+  # survival::basehaz(centered = FALSE) and 1 - survfit(newdata)$surv
+  expect_equal(r$base$haz[c(3, 5)], c(612.203537927987, 4122.63272456315),
+               tolerance = 1e-9)
+  expect_equal(r$risk$risk, c(0.1699526506, 0.7147461210),
+               tolerance = 1e-8)
+  expect_identical(names(r$risk), c("strata", "row", "time", "lp", "risk"))
+  lp <- sum(c(1, 30) * r$coef$est)
+  expect_equal(r$risk$lp, c(lp, lp))
+  expect_equal(r$risk$risk, 1 - exp(-r$base$haz[c(3, 5)] * exp(lp)))
+  # before the first event 0, after the last the last value
+  e <- coxreg(cxt, cxe, cxx, at = c(1, 100),
+              newx = data.frame(a = 30, x = 1))$risk$risk
+  expect_equal(e, c(0, 1 - exp(-r$base$haz[6L] * exp(lp))))
+  # without newx: every row of the data
+  own <- coxreg(cxt, cxe, cxx, at = 8)$risk
+  expect_identical(own$row, 1:10)
+  expect_equal(own$risk[1L], 1 - exp(-r$base$haz[5L] *
+                                      exp(sum(cxx[1, ] * r$coef$est))))
+  # strata and a factor: each stratum's own baseline
+  set.seed(41)
+  n <- 120
+  g <- c("a", "b", "c")[1 + seq_len(n) %% 3]
+  z <- rnorm(n)
+  st <- rep(c("u", "v"), each = n / 2)
+  tm <- ceiling(rexp(n, 0.1 * exp(0.5 * z + 0.4 * (g == "c"))))
+  ev <- rbinom(n, 1, 0.8)
+  q <- coxreg(tm, ev, data.frame(z, g), strata = st, at = 6,
+              newx = data.frame(z = c(0.5, -1), g = c("c", "a")))
+  expect_identical(q$risk$strata, c("u", "u", "v", "v"))
+  expect_identical(q$risk$row, c(1L, 2L, 1L, 2L))
+  bu <- q$base[q$base$strata == "u", ]
+  hu <- max(bu$haz[bu$time <= 6])
+  lp1 <- sum(c(0.5, 0, 1) * q$coef$est)
+  expect_equal(q$risk$risk[1L], 1 - exp(-hu * exp(lp1)))
+  skip_if_not_installed("survival")
+  d <- data.frame(tm, ev, z, g, st)
+  m <- survival::coxph(survival::Surv(tm, ev) ~ z + g +
+                         survival::strata(st), d)
+  sf <- summary(survival::survfit(
+    m, newdata = data.frame(z = c(0.5, -1), g = c("c", "a"), st = "u")
+  ), times = 6)
+  expect_equal(q$risk$risk[1:2], as.numeric(1 - sf$surv), tolerance = 1e-6)
+})
+
+test_that("coxreg: a published model applied without refitting", {
+  r <- coxreg(cxt, cxe, cxx, at = 8)
+  b <- stats::setNames(r$coef$est, r$coef$term)
+  f <- coxreg(cxt, cxe, cxx, coef = b[2:1],
+              base = r$base[c("time", "haz")], at = 8)
+  expect_true(f$frozen)
+  expect_identical(c(f$iter, f$conv), c(0L, NA_integer_))
+  expect_null(f$test)
+  expect_null(f$zph)
+  expect_identical(f$coef$term, c("a", "x"))
+  expect_true(all(is.na(f$coef$se)))
+  expect_equal(f$loglik, r$loglik, tolerance = 1e-10)
+  expect_equal(f$conc, r$conc, tolerance = 1e-10)
+  expect_equal(f$risk$risk, r$risk$risk, tolerance = 1e-9)
+  expect_output(print(f), "coefficients as given")
+  # other coefficients: the likelihood at them, the baseline re-estimated
+  h <- coxreg(cxt, cxe, cxx, coef = b / 2, ties = "breslow")
+  X <- as.matrix(cxx)
+  lit <- cxlit(b / 2, rep(-Inf, 10), cxt, cxe, rep(1, 10), X, FALSE)
+  expect_equal(h$loglik[["fit"]], lit$ll, tolerance = 1e-12)
+  expect_equal(h$base$haz, lit$H, tolerance = 1e-10)
+  # a baseline with strata, levels by name, a level absent from the data
+  bs <- data.frame(strata = rep(c("u", "v"), each = 2),
+                   time = c(1, 5, 1, 5), haz = c(0.1, 0.3, 0.2, 0.5))
+  k <- coxreg(c(2, 3, 6, 7), c(1, 0, 1, 1),
+              data.frame(g = c("a", "b", "a", "b"), z = c(1, 2, 3, 4)),
+              strata = c("u", "u", "v", "v"),
+              coef = c(gb = 0.5, gc = 1, z = 0.1), base = bs, at = c(4, 9))
+  expect_equal(k$risk$risk[1:2], 1 - exp(-c(0.1, 0.3) * exp(0.1)))
+  expect_equal(k$risk$risk[7:8], 1 - exp(-c(0.2, 0.5) * exp(0.5 + 0.4)))
+  errs("coxreg", list(
+    list("`base` is read with `coef` only", cxt, cxe, cxx,
+         base = r$base),
+    list("`coef` must be finite numbers named by distinct terms", cxt,
+         cxe, cxx, coef = c(1, 2)),
+    list("`x` has no column for the term zz", cxt, cxe, cxx,
+         coef = c(x = 1, zz = 2)),
+    list("`base` must be a data frame with the columns `time` and `haz`",
+         cxt, cxe, cxx, coef = b, base = data.frame(time = 1)),
+    list("`base` must have distinct times and `haz` not falling", cxt,
+         cxe, cxx, coef = b,
+         base = data.frame(time = c(1, 2), haz = c(2, 1))),
+    list("`base` has no rows for a stratum of the data", cxt, cxe, cxx,
+         coef = b, strata = rep(c("u", "v"), 5),
+         base = data.frame(strata = "u", time = 1, haz = 1)),
+    list("`at` must be at least 0", cxt, cxe, cxx, at = -1),
+    list("`newx` has no column for the term a", cxt, cxe, cxx, at = 1,
+         newx = data.frame(x = 1)),
+    list("column `a` of `newx` must be finite, none missing", cxt, cxe,
+         cxx, at = 1, newx = data.frame(x = 1, a = NA_real_))
+  ))
 })
