@@ -83,7 +83,8 @@ cells, not a population quantity.
 
 Units \eqn{i = 1, \dots, N}{i = 1..N} (the sorted distinct \code{unit})
 and times \eqn{t = 1, \dots, T}{t = 1..T} (the sorted distinct
-\code{time}) form an \eqn{N \times T}{N x T} matrix with outcome
+\code{time}; text is sorted byte by byte, as in the C locale) form an
+\eqn{N \times T}{N x T} matrix with outcome
 \eqn{Y_{it}}{Y_it} and treatment \eqn{W_{it} \in \{0, 1\}}{W_it in {0,
 1}}; a cell absent from the data is unobserved. \eqn{\mathcal{O} =
 \{(i, t): W_{it} = 0\}}{O = {(i, t): W_it = 0}} is the set of
