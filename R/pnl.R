@@ -347,7 +347,8 @@ print.crcar <- function(x, ...) {
 #' probability of those assigned to it and `occ` the odds of correct
 #' classification, \eqn{(avepp / (1 - avepp)) / (\pi / (1 - \pi))};
 #' Nagin (2005, chapter 5) asks for an average posterior probability of
-#' at least 0.7 and odds of at least 5. `entropy` is the relative entropy
+#' at least 0.7 and odds of at least 5 (as do Nagin and Odgers 2010).
+#' `entropy` is the relative entropy
 #' \eqn{1 - \sum_i \sum_j -\tau_{ij} \log \tau_{ij} / (N \log k)}, 1 for a
 #' clean separation (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
 #'

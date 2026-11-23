@@ -62,7 +62,8 @@ The test of Fisher (1935) and Pitman (1937) for an experiment that
 assigned a treatment at random: the statistic is recomputed for every
 assignment the design could have made, and the observed value is
 compared with them. Nothing is assumed about the outcome's distribution;
-the randomisation itself is the basis of the inference (Ernst 2004).
+the randomisation itself is the basis of the inference (Ernst 2004;
+Taback 2022, ch. 3).
 The interval inverts the test under a constant additive effect: it
 holds the effects \eqn{\tau} for which the outcomes with \eqn{\tau}
 taken from the treated, \eqn{y_i - \tau z_i}, are not rejected

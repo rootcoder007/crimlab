@@ -353,7 +353,8 @@ rndnum <- function(
 #' Same-same-same and same-same-different duplicate transactions
 #'
 #' Duplicate payments: the same invoice paid twice, or paid once to each
-#' of two vendors. The same-same-same test finds the transactions equal on
+#' of two vendors, a billing scheme of the Association of Certified Fraud
+#' Examiners' manual. The same-same-same test finds the transactions equal on
 #' every column of `same` and `diff` (exact duplicates); the
 #' same-same-different test finds those equal on the columns of `same`
 #' (the amount, the date, the invoice number) that differ on a column of
