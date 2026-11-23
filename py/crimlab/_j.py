@@ -1699,7 +1699,7 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
                  fold=fold, tol=tol, maxit=maxit, scr=scr)
 
 
-def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50) -> Any:
+def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> Any:
     """Logistic regression.
 
     The arguments and the result are those of R's ``lgtreg()``: see its help
@@ -1717,7 +1717,7 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50) -> Any:
     >>> list(r)
     ['coef', 'se', 'dev']
     """
-    return jcall("lgtreg", x=x, y=y, tol=tol, maxit=maxit)
+    return jcall("lgtreg", x=x, y=y, tol=tol, maxit=maxit, w=w)
 
 
 def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, minnode: Any = 5,

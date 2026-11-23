@@ -203,13 +203,14 @@ SEXP C_clab_r_enpath(SEXP x, SEXP y, SEXP fam, SEXP alpha, SEXP lambda,
   return clab::nlist(out, nm);
 }
 
-SEXP C_clab_r_lgtreg(SEXP x, SEXP y, SEXP tol, SEXP maxit) {
+SEXP C_clab_r_lgtreg(SEXP x, SEXP y, SEXP tol, SEXP maxit, SEXP wt) {
   clab::who = "lgtreg";
   int n, p;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
   SEXP yv = PROTECT(num(y, "y", n));
   rl::ychk(REAL_RO(yv), n, true, "y");
   if (n <= p + 1) fail("`x` needs more rows than columns plus one.");
+  SEXP wv = PROTECT(Rf_isNull(wt) ? R_NilValue : num(wt, "w", n, 0.0, true));
   const double th = REAL_RO(num(tol, "tol", 1, 0.0, true))[0];
   const int mi = clab::whole(maxit, "maxit", 1);
   const double q = p + 1.0;
@@ -218,8 +219,8 @@ SEXP C_clab_r_lgtreg(SEXP x, SEXP y, SEXP tol, SEXP maxit) {
   SEXP cf = PROTECT(Rf_allocVector(REALSXP, p + 1));
   SEXP se = PROTECT(Rf_allocVector(REALSXP, p + 1));
   double dev;
-  const int rc = clab_lgtreg(REAL_RO(xv), n, p, REAL_RO(yv), th, mi, REAL(cf),
-                             REAL(se), &dev, w, iw);
+  const int rc = clab_lgtregw(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(wv) ? nullptr : REAL_RO(wv), th, mi,
+                              REAL(cf), REAL(se), &dev, w, iw);
   if (rc == CLAB_EDOM) {
     fail("no fit: collinear columns, or separated outcomes (no convergence "
          "within `maxit` steps).");

@@ -136,6 +136,8 @@ bool lgtreg(Ctx &c, Val &out) {
   CK(num(c, c["y"], "y", yv, n));
   CK(ychk(c, yv, true, "y"));
   if (n <= p + 1) return c.fail("`x` needs more rows than columns plus one.");
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   Dv th;
   Val d1;
   CK(num(c, arg(c, "tol", d1, 1e-10), "tol", th, 1, 0.0, true));
@@ -145,7 +147,8 @@ bool lgtreg(Ctx &c, Val &out) {
   std::vector<double> w(2 * q * q + 4 * q), cf(q), se(q);
   std::vector<int> iw(sat<std::size_t>(n));
   double dev = 0.0;
-  const int rc = clab_lgtreg(xv.data(), n, p, yv.p(), th[0], mi, cf.data(), se.data(), &dev, w.data(), iw.data());
+  const int rc = clab_lgtregw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, th[0], mi, cf.data(), se.data(),
+                              &dev, w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("no fit: collinear columns, or separated outcomes (no convergence within `maxit` steps).");
   }

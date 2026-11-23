@@ -4,7 +4,7 @@
 \alias{lgtreg}
 \title{Logistic regression}
 \usage{
-lgtreg(x, y, tol = 1e-10, maxit = 50)
+lgtreg(x, y, tol = 1e-10, maxit = 50, w = NULL)
 }
 \arguments{
 \item{x}{The predictors: a numeric matrix with more rows than columns
@@ -16,6 +16,9 @@ plus one, with no missing values; an intercept is always added.}
 \verb{tol (1 + |coefficient|)}: one positive number.}
 
 \item{maxit}{The most Newton steps: one whole number.}
+
+\item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
+numbers.}
 }
 \value{
 A list: \code{coef} and \code{se}, named numeric vectors with the
@@ -42,6 +45,20 @@ odds ratio. A predictor that separates the outcomes perfectly has no
 finite estimate: the fit then stops with an error (no convergence
 within \code{maxit} steps), as it does for collinear columns.
 }
+\details{
+Case weights \eqn{w_i} (\code{w}) multiply each row's term:
+\eqn{\ell = \sum_i w_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big]}{l =
+sum_i w_i (y_i eta_i - log(1 + exp(eta_i)))}, \eqn{W} becomes the
+diagonal of \eqn{w_i \hat\pi_i (1 - \hat\pi_i)}{w pi (1 - pi)}, the
+columns are centred at their weighted means, and the step solves
+\eqn{(Z' W Z) \delta = Z' \mathrm{diag}(w) (y - \hat\pi)}{(Z'WZ) delta
+= Z' diag(w) (y - pi)}: the fit of \code{glm(..., weights = w)}. A weight
+of \eqn{k} is \eqn{k} copies of the row, and so the standard errors
+treat the weights as frequencies; for costs of errors (Berk 2019,
+section 5.3: a weight for the positives and another for the negatives)
+the coefficients are the cost-weighted fit, and those standard errors
+are not those of a sample of the size of \code{x}.
+}
 \examples{
 set.seed(1)
 x <- matrix(rnorm(300 * 2), 300)
@@ -51,4 +68,7 @@ lgtreg(x, y)$coef
 \references{
 McCullagh, P. and Nelder, J. A. (1989). \emph{Generalized Linear
 Models} (2nd ed.). Chapman and Hall. \doi{10.1007/978-1-4899-3242-6}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal
+Justice Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 }

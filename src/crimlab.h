@@ -1466,6 +1466,15 @@ int clab_lgtreg(const double *x, int n, int p, const double *y, double tol,
                 int maxit, double *coef, double *se, double *dev,
                 double *work, int *iwork);
 
+/* clab_lgtreg with case weights w (n positive finite numbers; NULL, every
+ * row 1): the weighted log-likelihood sum_i w_i [y_i eta_i - log(1 +
+ * e^eta_i)], the information Z' diag(w pi (1 - pi)) Z and the deviance
+ * -2 times it, so that a whole-number weight is that many copies of the
+ * row. CLAB_EDOM also for a weight that is not positive and finite. */
+int clab_lgtregw(const double *x, int n, int p, const double *y, const double *w,
+                 double tol, int maxit, double *coef, double *se, double *dev,
+                 double *work, int *iwork);
+
 
 /* ------------------------------------------------------------------------
  * Spatial kernels added with the R spatial functions (src/geo2.cpp and

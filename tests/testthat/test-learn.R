@@ -70,6 +70,33 @@ test_that("lgtreg agrees with glm", {
                    c("x1", "x2"))
 })
 
+test_that("lgtreg(w = ) is glm() with weights, and copies of rows", {
+  set.seed(21)
+  x <- matrix(rnorm(80 * 2), 80)
+  y <- rbinom(80, 1, plogis(0.3 + x[, 1] - 0.5 * x[, 2]))
+  w <- rep(c(1, 2, 3, 1), 20)
+  r <- lgtreg(x, y, w = w)
+  # whole-number weights: the rows written out that many times
+  i <- rep(seq_len(80), w)
+  d <- lgtreg(x[i, ], y[i])
+  expect_equal(r$coef, d$coef, tolerance = 1e-10)
+  expect_equal(r$se, d$se, tolerance = 1e-10)
+  expect_equal(r$dev, d$dev, tolerance = 1e-10)
+  # costs that are not whole numbers: glm() with the same prior weights
+  v <- ifelse(y == 1, 2.5, 1)
+  g <- suppressWarnings(stats::glm(y ~ x, family = stats::binomial(),
+                                   weights = v,
+                                   control = list(epsilon = 1e-14)))
+  s <- lgtreg(x, y, w = v)
+  expect_equal(unname(s$coef), unname(stats::coef(g)), tolerance = 1e-8)
+  expect_equal(unname(s$se), unname(sqrt(diag(stats::vcov(g)))),
+               tolerance = 1e-7)
+  expect_equal(s$dev, stats::deviance(g), tolerance = 1e-8)
+  expect_identical(lgtreg(x, y, w = rep(1, 80)), lgtreg(x, y))
+  expect_error(lgtreg(x, y, w = c(0, rep(1, 79))), "`w`")
+  expect_error(lgtreg(x, y, w = 1:3), "`w`")
+})
+
 test_that("the learners stop on bad input, naming the argument", {
   x <- ref$x[1:40, ]
   y <- ref$y[1:40]
