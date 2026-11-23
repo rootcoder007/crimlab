@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "spr.cpp"
 #include "spt.cpp"
 #include "sreg.cpp"
 #include "stg.cpp"
@@ -21,4 +22,3 @@
 #include "t_apol.cpp"
 #include "t_apx.cpp"
 #include "t_buf.cpp"
-#include "t_cnc.cpp"

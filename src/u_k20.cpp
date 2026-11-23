@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_orc.cpp"
-#include "t_stm.cpp"
-#include "sep.cpp"
+#include "t_cmps.cpp"
+#include "t_hot.cpp"
+#include "mhk.cpp"
+#include "mip.cpp"

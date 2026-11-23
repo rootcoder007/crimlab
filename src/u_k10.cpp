@@ -7,11 +7,11 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_lws.cpp"
 #include "t_map.cpp"
 #include "t_mhk.cpp"
 #include "t_mnd.cpp"
 #include "t_mtr.cpp"
-#include "t_mvt.cpp"
 #include "t_net.cpp"
 #include "t_nnd.cpp"
 #include "t_ovr.cpp"
@@ -22,3 +22,4 @@
 #include "t_pub.cpp"
 #include "t_pwr.cpp"
 #include "t_rat.cpp"
+#include "t_rf.cpp"

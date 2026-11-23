@@ -252,6 +252,19 @@
   integer risk scores; `optbs()` gives bootstrap optimism-corrected
   performance; `lrncmp()` compares learners on held-out cases with nested
   cross-validation; `tripod()` keeps the TRIPOD reporting checklist.
+* Policy evaluation and heterogeneous treatment effects, after the
+  Stanford tutorial of Athey and colleagues: `polval()` values a treatment
+  rule (or the difference of two) by sample means in a trial or by doubly
+  robust scores; `poltr()` finds the best policy tree of depth 1 or 2;
+  `ratetc()` gives the TOC curve, AUTOC and Qini of a ranking and
+  `cstcrv()` its gain against cost; `cateq()`, `catcal()` and `blproj()`
+  summarise predicted effects (ranked groups with step-down p-values, the
+  calibration test, the best linear projection); `cfrst()` is an honest,
+  cross-fitted causal forest with variances (or a doubly robust regression
+  forest of given scores), `ctrhon()` an honest causal tree, and `mcnnm()`
+  imputes treated panel cells by nuclear-norm matrix completion. Each takes
+  a precomputed matrix of doubly robust scores (`mcnnm()` excepted) or
+  forms them from outcome, treatment and nuisances.
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

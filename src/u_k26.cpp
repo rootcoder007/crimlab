@@ -7,4 +7,5 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_cmps.cpp"
+#include "t_spt.cpp"
+#include "t_swt.cpp"

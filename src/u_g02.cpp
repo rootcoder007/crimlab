@@ -7,6 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "bgol.cpp"
 #include "bhsa.cpp"
 #include "bibn.cpp"
 #include "bigh.cpp"
@@ -26,4 +27,3 @@
 #include "bprh.cpp"
 #include "bprim.cpp"
 #include "bpsc.cpp"
-#include "bpub.cpp"

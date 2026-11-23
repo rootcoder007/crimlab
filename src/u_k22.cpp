@@ -7,5 +7,5 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_sk.cpp"
-#include "t_geo2.cpp"
+#include "t_jtc.cpp"
+#include "t_oax.cpp"

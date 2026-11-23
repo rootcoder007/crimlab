@@ -53,6 +53,7 @@
 #include <unistd.h>
 #endif
 
+#include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
 #include "dpnd.h"
@@ -1678,6 +1679,7 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 #include "jevt.inc"
 #include "jplc.inc"
 #include "jrsk.inc"
+#include "jpq.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2284,6 +2286,16 @@ const Ent ents[] = {
     {"fairfr", "score y? grp? crit? ratio? grid?", rk::fairfr},
     {"rskslm", "x y size? cmax? imax? c0? loss? wpos? exact? maxenum? fold?", rk::rskslm},
     {"tripod", "ans? type?", rk::tripod},
+    {"polval", "y? d? pol pol2? m1? m0? ps? score? cost? level?", polval},
+    {"blproj", "x? y? d? m1? m0? ps? score? level?", blproj},
+    {"cateq", "tau fold? y? d? m1? m0? ps? score? q? nrep? seed? level?", cateq},
+    {"catcal", "y? d? tau m? ps? m1? m0? score? level?", catcal},
+    {"ratetc", "pri y? d? m1? m0? ps? score? q? nboot? seed? level?", ratetc},
+    {"poltr", "x y? d? m1? m0? ps? score? cost? depth? minnode? bins?", poltr},
+    {"cstcrv", "pri y? d? m1? m0? ps? score? cost? q? nboot? seed? level?", cstcrv},
+    {"cfrst", "y? d? x fold m? ps? score? newx? ntree? mtry? minnode? frac? hon? imb? trim? seed? level?", cfrst},
+    {"ctrhon", "x y? d? m1? m0? ps? score? split? frac? depth? minnode? seed? level?", ctrhon},
+    {"mcnnm", "y unit time trt lam? nlam? nfold? tol? maxit? seed?", mcnnm},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };

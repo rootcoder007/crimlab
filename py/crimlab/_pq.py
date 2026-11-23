@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Policy evaluation and heterogeneous treatment effects: ``polval()``,
 ``blproj()``, ``cateq()``, ``catcal()``, ``ratetc()``, ``poltr()``,
 ``cstcrv()``, ``cfrst()``, ``ctrhon()`` and ``mcnnm()``, through

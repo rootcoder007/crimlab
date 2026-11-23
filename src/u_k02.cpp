@@ -7,13 +7,14 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "dfit.cpp"
 #include "did.cpp"
 #include "dkf.cpp"
 #include "dml.cpp"
 #include "dpn.cpp"
 #include "dpnd.cpp"
-#include "drf.cpp"
 #include "dsc.cpp"
+#include "dscd.cpp"
 #include "dtr.cpp"
 #include "env.cpp"
 #include "eof.cpp"

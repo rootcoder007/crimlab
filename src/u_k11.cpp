@@ -7,11 +7,11 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
+#include "t_rpt.cpp"
 #include "t_rpv.cpp"
 #include "t_rtm.cpp"
 #include "t_sar.cpp"
 #include "t_sdb.cpp"
-#include "t_sens.cpp"
 #include "t_sep.cpp"
 #include "t_sev.cpp"
 #include "t_skch.cpp"

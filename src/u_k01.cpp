@@ -16,6 +16,7 @@
 #include "buf.cpp"
 #include "cal.cpp"
 #include "cba.cpp"
+#include "cfr.cpp"
 #include "cgeo.cpp"
 #include "cgr.cpp"
 #include "chm.cpp"

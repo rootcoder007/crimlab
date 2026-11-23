@@ -7,7 +7,7 @@
 // the R build for the other builds, which take each source by itself.
 #include <R_ext/Visibility.h>
 
-#include "t_kscn.cpp"
-#include "t_lws.cpp"
+#include "t_geo2.cpp"
+#include "t_gst.cpp"
 #include "hyq.cpp"
 #include "ifx.cpp"
