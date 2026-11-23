@@ -67,8 +67,9 @@ is not known (\code{V4016} 997 or 998). A record is not a series when
 \code{V4017} is 1 or 8, \code{V4018} 2 or 8, or \code{V4019} 1 or 8 (Shook-Sa,
 Couzens and Berzofsky 2015, appendix A; Lauritsen et al. 2012). With
 the concatenated file of ICPSR 38604, \code{wser} equals its \code{SERIES_WEIGHT};
-its \code{SERIES_IWEIGHT}, when present, is kept as \code{winc}. \code{year} is the
-collection year, the year of \code{YEARQ}.
+its \code{SERIES_IWEIGHT}, when present, is kept as \code{winc}. For
+\code{unit = "person"} and \code{"household"}, \code{year} is the collection year,
+the year of \code{YEARQ}; the incident unit has no \code{year} column.
 
 Coded variables may be numbers or the labelled text of the ICPSR
 exports (\verb{"(1) 1-5 incidents (not a \\"series\\")"}): the number in
