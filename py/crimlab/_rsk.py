@@ -599,11 +599,16 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
 
     Parameters
     ----------
-    fit : callable
-        ``fit(data)`` returns a model.
-    perf : callable
+    fit : callable or mapping
+        ``fit(data)`` returns a model. Or the built-in choice of the
+        command line, ``{"logit": {"y": "y", "x": [...]}}`` (the logistic
+        regression of the column ``y`` on the columns ``x``), computed in
+        the core on ``data`` given as a mapping of columns; ``perf`` is
+        then ``"brier"``, ``"auc"`` or a list of both.
+    perf : callable or str or list
         ``perf(model, data)`` returns a number or a mapping of measure name
-        to number, the same measures every time.
+        to number, the same measures every time; with the built-in ``fit``
+        the names of its measures.
     data : sequence of rows, or an object with ``iloc`` (a pandas data
         frame) or ``take`` (a NumPy array)
         The cases, one per row; ``fit`` and ``perf`` get its resampled rows
@@ -658,6 +663,9 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     >>> r["nok"]
     20.0
     """
+    if isinstance(fit, dict):
+        # the built-in choice of the command line: the core checks it
+        return jcall("optbs", fit=fit, perf=perf, data=data, nboot=nboot, seed=seed)
     if not callable(fit):
         raise ValueError("optbs: `fit` must be a function of a data set.")
     if not callable(perf):
