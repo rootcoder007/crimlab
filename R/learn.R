@@ -199,6 +199,11 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' regression of eyewitness identification accuracy on system and estimator
 #' variables.
 #'
+#' With a score (or its logit) and group indicators as columns, the group
+#' coefficients give a logistic analogue of Cleary's criterion, a relaxation of
+#' sufficiency; fitted within each group on the score alone it is the Platt
+#' scaling by group of Barocas, Hardt and Narayanan (2023, ch. 3).
+#'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
 #' @param y The outcome: 0 or 1, one per row of `x`, both present.
@@ -223,6 +228,10 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 21. Chapman and Hall/CRC, Boca Raton.
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 2), 300)

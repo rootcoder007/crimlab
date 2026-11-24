@@ -104,6 +104,9 @@
 #' n_d}{n10 = 0, ..., nd}, `nassign` the \eqn{2^{\text{pairs}}}{2^pairs}
 #' assignments the binomial sums over, and `exact` is `TRUE`.
 #'
+#' For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+#' (2023, ch. 7).
+#'
 #' @inheritParams cbatt
 #' @param tr The treatment of each unit: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param block `NULL` (a completely randomised experiment) or the block
@@ -159,6 +162,10 @@
 #'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 #'   fiducial limits illustrated in the case of the binomial.
 #'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [blkprm()] for the test within blocks with its own draws;
 #'   [rndalc()] for the randomisation lists; [pwrsim()] for power.
 #' @examples

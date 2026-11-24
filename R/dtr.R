@@ -268,6 +268,9 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #' Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 #' 8.2).
 #'
+#' For the collider (Berkson) bias that selection on a common effect creates,
+#' see Barocas, Hardt and Narayanan (2023, ch. 5).
+#'
 #' @param a,e The prevalences of the two causes: numbers strictly between 0
 #'   and 1, one per scenario or one for all.
 #' @param bg The prevalence of the background cause: numbers from 0 to 1,
@@ -280,6 +283,10 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
 #'   Boca Raton: Chapman and Hall/CRC.
 #'   <https://miguelhernan.org/whatifbook>
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 #' @export

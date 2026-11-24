@@ -60,6 +60,11 @@
 #' group with no more cases than coefficients, a `ref` that names neither
 #' group, `conf` outside (0, 1).
 #'
+#' A regression of the outcome on group given qualifications, of which the
+#' unexplained part is one form, is the test of conditional demographic parity
+#' in Barocas, Hardt and Narayanan (2023, Table 7.1, row 6); the table notes its
+#' weak moral justification.
+#'
 #' @param y The outcomes: finite numbers, one per case.
 #' @param x The covariates: `NULL` (the constant only), a numeric vector, a
 #'   numeric matrix with one row per case, or a data frame of numeric
@@ -92,6 +97,10 @@
 #'   Jann, B. (2008). The Blinder-Oaxaca decomposition for linear
 #'   regression models. *The Stata Journal*, 8(4), 453-479.
 #'   \doi{10.1177/1536867X0800800401}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(3)
 #' g <- rep(c("a", "b"), each = 200)

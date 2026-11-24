@@ -68,6 +68,9 @@
 #' from 1 to 10000000; `seed` out of range; `ci = TRUE` with the units
 #' times the arrangements above 10000000 (every arrangement is kept).
 #'
+#' For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+#' (2023, ch. 7).
+#'
 #' @inheritParams cemtch
 #' @inheritParams ifesc
 #' @inheritParams pwrsim
@@ -109,6 +112,10 @@
 #'   Hodges, J. L. and Lehmann, E. L. (1962). Rank methods for combination
 #'   of independent experiments in analysis of variance. *The Annals of
 #'   Mathematical Statistics*, 33(2), 482-497. \doi{10.1214/aoms/1177704575}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [cemtch()] to form matched blocks.
 #' @examples
 #' set.seed(4)

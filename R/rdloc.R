@@ -84,6 +84,9 @@
 #' found there speak against the design. For the density of the running
 #' variable at the cutoff see [rddens()].
 #'
+#' Regression discontinuity as a test of the impact of a decision is row 4 of
+#' Barocas, Hardt and Narayanan (2023, Table 7.1).
+#'
 #' @inheritParams rddens
 #' @inheritParams dosebin
 #' @param run The name of the running-variable column.
@@ -123,6 +126,10 @@
 #'   Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in
 #'   economics. *Journal of Economic Literature*, 48(2), 281-355.
 #'   \doi{10.1257/jel.48.2.281}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [rddens()], [ivfe()]
 #' @examples
 #' set.seed(5)
@@ -247,6 +254,10 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #' evidence of sorting around the cutoff, not proof of manipulation, and a
 #' large one does not prove its absence.
 #'
+#' Regression discontinuity as a test of the impact of a decision is row 4 of
+#' Barocas, Hardt and Narayanan (2023, Table 7.1); this test checks one
+#' condition of that design.
+#'
 #' @param r The running variable (numbers).
 #' @param cut The cutoff.
 #' @param b `NULL` (the rule above) or the binsize.
@@ -263,6 +274,10 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #'   McCrary, J. (2008). Manipulation of the running variable in the
 #'   regression discontinuity design: a density test. *Journal of
 #'   Econometrics*, 142(2), 698-714. \doi{10.1016/j.jeconom.2007.05.005}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [rdloc()]
 #' @examples
 #' set.seed(6)

@@ -175,6 +175,11 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #' category there is nothing to test: `df` is 0 and the p-values `NA`. The
 #' approximation is poor below expected counts of about 5.
 #'
+#' Unequal representation of groups is one of the properties of a dataset that
+#' Barocas, Hardt and Narayanan (2023, ch. 9) list as able to carry over to
+#' models; this test compares a sample's group counts with known population
+#' shares.
+#'
 #' @param obs Named counts of the new sample, or a factor or text to be
 #'   tabulated.
 #' @param expd Named reference counts or proportions, or a factor or text
@@ -190,6 +195,10 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #'   from random sampling. *The London, Edinburgh, and Dublin
 #'   Philosophical Magazine and Journal of Science*, 50(302), 157-175.
 #'   \doi{10.1080/14786440009463897}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [drfthomog()], [stats::chisq.test()].
 #' @examples
 #' ref <- c(a = 50, b = 30, c = 20)

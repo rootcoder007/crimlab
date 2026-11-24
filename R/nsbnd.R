@@ -104,6 +104,12 @@ nsbnd <- function(pobs, a, b) {
 #' settings, equal false positive and false negative rates across groups and
 #' equal forecasting accuracy cannot both hold.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 3, Proposition 5) prove the conflict
+#' between separation and sufficiency for a binary classifier with a non-zero
+#' false positive rate from \eqn{\mathrm{ppv} = (1 - \mathrm{fnr})\, p / ((1 -
+#' \mathrm{fnr})\, p + \mathrm{fpr} (1 - p))}{ppv = (1 - fnr) p / ((1 - fnr) p +
+#' fpr (1 - p))}, which solved for `fpr` is the identity above.
+#'
 #' @param p Base rates, strictly between 0 and 1.
 #' @param ppv Positive predictive values, above 0 and at most 1.
 #' @param fnr False negative rates, from 0 and below 1. The three have one
@@ -115,6 +121,10 @@ nsbnd <- function(pobs, a, b) {
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 #'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' # the same ppv and fnr, different base rates: different fpr
 #' impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)

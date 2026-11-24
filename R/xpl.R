@@ -286,6 +286,11 @@ print.xppdp <- function(x, ...) {
 #' The grid is taken from the column of `x`, as in [xppdp()]. The rows are
 #' written in the compiled core; `f` is called once on all of them.
 #'
+#' Changing the group column alone holds fixed the inputs the group affects, so
+#' it is not a counterfactual of a structural causal model, in which the change
+#' carries over to the group's consequences (Barocas, Hardt and Narayanan 2023,
+#' ch. 5).
+#'
 #' @inheritParams xppdp
 #' @param newx The rows to profile: a numeric matrix with the columns of
 #'   `x` (by default its first row).
@@ -301,6 +306,10 @@ print.xppdp <- function(x, ...) {
 #'
 #'   Biecek, P. and Burzykowski, T. (2021). *Explanatory Model Analysis*.
 #'   Chapman and Hall/CRC, New York, ch. 10. \doi{10.1201/9780429027192}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(3)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))

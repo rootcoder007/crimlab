@@ -99,6 +99,10 @@
 #' The two-way fixed-effects coefficient of a 2 x 2 design is the difference of
 #' differences, and unit and period effects cancel in it: `proof("didfe")`.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use difference
+#' in differences to test the impact of blinding, and note that serially
+#' correlated outcomes complicate its standard error.
+#'
 #' @param y The outcome: finite numbers, one per row (counts from 0 for
 #'   `fam = "pois"` or `"nb"`).
 #' @param unit The unit of each row: labels.
@@ -164,6 +168,10 @@
 #'   Daw, J. R. and Hatfield, L. A. (2018). Matching and regression to the
 #'   mean in difference-in-differences analysis. *Health Services
 #'   Research*, 53(6), 4138-4156. \doi{10.1111/1475-6773.12993}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' # twelve towns over ten years; four adopt a by-law in 2019, four in 2021
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
