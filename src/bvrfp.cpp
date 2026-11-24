@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of the byte checks of vrfpol()'s exposure file
 // (src/vrfp.cpp). Raw vectors in, a flag or a code out.

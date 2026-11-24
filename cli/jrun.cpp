@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // clab_jrun(): every function of the Python package by name, its named
 // arguments a JSON object, its result JSON. The checks, their order and

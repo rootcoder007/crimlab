@@ -47,7 +47,7 @@ refused call throws an `Error` whose message names the function and what
 is wrong.
 
 Node 18 or later, or any browser with WebAssembly (the module is fetched
-next to `lib/`). Licence: AGPL-3.0-or-later.
+next to `lib/`). Licence: Apache-2.0 WITH LLVM-exception.
 
 The functions that take a function in R (`abcbf` its simulators and distance, `optbs` its fit and measures, `rul` its rule, through `valrules`) take JavaScript functions placed in the arguments themselves (`jrun('abcbf', {obs: 0.8, sim0: (n) => ..., ...})`): each such argument is the object `{"call": "<tag>"}` in the JSON, and the library calls the function of that tag back, on the calling thread, with the JSON array of its arguments, using its JSON result. An error the function throws is its failure (abcbf stops with the message, the error its `cause`; optbs drops that resample; valrules reports the rule as one that could not be evaluated); a `Stop` (exported) stops the call and is thrown again. The draws of `abcbf`, `optbs` and `cxsim` are those of R's generator for the same seed (the R package's help pages give the algorithms, and which built-in choices the command line has instead of a function).
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of crimlab's spatial functions, one per exported
 // function: each reads its points through csp::xy() (spin.h), checks the

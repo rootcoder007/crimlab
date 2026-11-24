@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The readers of odls() and odtab(): the JSON reader of the core (src/json.h,
 // the one the command-line program reads its arguments with) for the

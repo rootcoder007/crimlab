@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // ncvplt() (R/ncv.R) for clab_jrun(): the rows R's plot draws (what it
 // returns invisibly), with the checks of R in its words, and their

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The build of crimlab for Python.
 
 In the repository the kernels are compiled from ../src: every .cpp and .h

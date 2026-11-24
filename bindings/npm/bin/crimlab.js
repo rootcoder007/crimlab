@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // npx crimlab: the command-line program (cli/main.cpp) built to
 // WebAssembly. The module sees no files: -f FILE is read here and given
 // to it as standard input.

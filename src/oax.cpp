@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the Oaxaca-Blinder decomposition of a gap in mean outcomes
 // between two groups (clab_oaxbd): least squares in each group by

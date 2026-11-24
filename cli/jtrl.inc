@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // rndtst(), ltnsq(), fct2k(), blndix() and rctanc() (R/trl.R), pkconc()
 // and psydose() (R/pkc.R) for clab_jrun(). The same numbers in the same

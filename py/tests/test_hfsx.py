@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The extensions of gtmp, kinidx, patidx, dbsrch, lnroc, dagcol and rndtst:
 expected values from the formulas, written out here."""
 

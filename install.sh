@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Installs the crimlab command and its manual page from a GitHub release
 # of rootcoder007/crimlab, on Linux and macOS, into ~/.local (no sudo).

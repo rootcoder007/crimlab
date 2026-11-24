@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, police operations: Larson's hypercube queue (clab_hypq) and
 // the Kolesar-Blum square-root law of response distance (clab_sqrtlw). No

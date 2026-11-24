@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the shared part of the scaling and count-dynamics kernels:
 // the node tree of svk.h, dense algebra, R's random numbers and the

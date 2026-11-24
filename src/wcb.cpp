@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Inference for a difference in differences with few clusters: the
 // restricted wild cluster bootstrap-t (Cameron, Gelbach and Miller 2008)

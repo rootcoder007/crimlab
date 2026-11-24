@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for the Hawkes kernels (src/hwk.cpp) and the numerical
 // helpers (src/qn.cpp): the log-likelihood by hand on three events, the

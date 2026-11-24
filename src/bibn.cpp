@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry point of the internal benchmarking of officers (ibench,
 // src/ibn.cpp): it checks the arguments, calls the kernel and builds the

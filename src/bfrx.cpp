@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of pedlr(), gmixlr() and cmpsc(): the shapes of the
 // arguments are checked here, in the words clab_jrun() uses too; the rest

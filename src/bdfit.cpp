@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of dstfit() (src/dfit.cpp). The R wrapper (R/dfit.R)
 // checks the arguments and draws the bootstrap resamples with R's own

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Scaling, ideal points and counts over time (src/svk.h, src/bsvt.cpp):
 // the JSON arguments into the kernels' node tree, R's defaults from the

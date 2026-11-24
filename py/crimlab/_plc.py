@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 r"""Places and periods through clab_jrun() (cli/jplc.inc): the
 veil-of-darkness preparation, segmented regression of an interrupted
 series, seasonal decomposition, the location quotient and points snapped

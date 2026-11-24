@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of exprspplr() (src/plr.cpp). The R wrapper
 // (R/aexp.R) checks the arguments and draws the resamples and folds with

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Prints the preset table of the R package (inst/presets/presets.tsv), the
 # rows that cli/pre.inc holds, one {9 fields} per line after the header:
 #   sh cli/pre.sh > cli/pre.inc

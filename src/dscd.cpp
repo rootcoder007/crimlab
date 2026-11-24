@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Data description between the arguments and the results (dscd.h): the
 // sketches, the column profiles, the outlier, run and correlation tables,

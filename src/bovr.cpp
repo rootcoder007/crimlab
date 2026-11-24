@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of the oversight report functions (src/ovr.cpp).
 // The R wrappers (R/ovr.R) check the arguments and pass text as UTF-8,

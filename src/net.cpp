@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, networks: co-offending graphs and the measures of criminal
 // networks on a graph in compressed sparse rows (CSR). Node i's

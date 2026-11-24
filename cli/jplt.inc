@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The plots of R/plotx.R and the palettes of R/plot.R for clab_jrun():
 // outside R nothing is drawn, and each plot function returns what the R

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The Windows readers of hwpwr() (src/pwr.h), on documented interfaces
 // only. The CPU packages: the Energy Meter Interface (EMI) devices, found

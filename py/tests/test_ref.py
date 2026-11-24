@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Parity with R: every case of tests/data/ref.json (written by
 dev/pyref.R) gives the R result, or stops with R's message."""
 

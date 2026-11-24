@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Data description (src/dsc.cpp, src/dscd.cpp), with the checks of R/dsc.R in their
 // words. A data frame is an object of columns; a column of numbers and

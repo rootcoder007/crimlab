@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of the concentration family (cconc, hilltl): each
 // checks its arguments, calls the kernels and builds the R result.

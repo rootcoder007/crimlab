@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // shrs() (R/shrs.R) for clab_jrun(): a data frame (an object of columns,
 // with count naming one) or a vector of counts (an object gives the label

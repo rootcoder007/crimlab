@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The forensic functions of 0.1.0 written in R (R/frau.R and one file
 // each): lrfpp(), hapmp(), lrverb(), lrdec(), sslr(), scrlr(), lrperf(),

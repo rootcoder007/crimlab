@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Helpers of the R entry points of the custody, court and published-table
 // families (bflw.cpp, bmnd.cpp, bcnc.cpp, bjdg.cpp, blcr.cpp, bdkf.cpp,

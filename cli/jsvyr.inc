@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // svyrep() (R/svyrep.R), svyglr() (R/svyglr.R), svystd() (R/svystd.R) and
 // panatt() (R/panatt.R) for clab_jrun(): the R code in C++, with its

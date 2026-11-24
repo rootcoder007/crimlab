@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of the exposure-and-crime family (src/apx.cpp and
 // clab_ppmlfe, clab_fesep of src/cnt.cpp). The R wrappers (R/apx.R) check

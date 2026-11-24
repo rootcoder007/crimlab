@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry point of the writers' numbers (src/ynum.h): mode 0 every
 // digit, 1 fixed with commas, 2 a signed percentage, 3 signed percentage

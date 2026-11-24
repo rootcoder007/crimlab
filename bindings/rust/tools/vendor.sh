@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copies the kernels (every .cpp and .h of ../../src that does not include
 # R's headers), cli/jrun.cpp with its headers, and the licence files into
 # this crate, so that `cargo package` ships a crate that builds on its

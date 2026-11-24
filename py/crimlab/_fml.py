@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Fairness and causal audits of decisions: Gelbach decomposition, natural
 and controlled direct and indirect effects, counterfactual fairness, the
 search for a less discriminatory alternative, the predictive-policing

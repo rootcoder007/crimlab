@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # The command-line program crimlab and the library libcrimlab: the
 # kernels of ../src (every .cpp there that does not include R's headers,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // One translation unit of the R package's build (src/Makevars): the kernels
 // below, compiled together so that the headers are read once for the

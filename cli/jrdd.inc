@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Regression discontinuity (src/rdd.cpp) for clab_jrun(): rdloc() and
 // rddens() of R/rdloc.R, with their checks in their order and words. The

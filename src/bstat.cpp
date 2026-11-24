@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of crimlab's count and table statistics: count
 // regression (cntreg), rates by group (grprr) and standardised rates

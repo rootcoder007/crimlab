@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The byte checks of the exposure file of vrfpol() (R/vrfp.R): the end of
 // a bzip2 stream, the end of a gzip member, and the encoding a text file

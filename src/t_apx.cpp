@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/apx.cpp and of clab_ppmlfe and clab_fesep (cnt.cpp): closed
 // forms on tiny panels (the exponential GMM just identified by a binary

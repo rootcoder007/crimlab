@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Exposure and crime, continued: expgmm() of R/apx.R, whose design and fit
 // are clab_expgmmd (src/apx.cpp), which the R function calls too, and the

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, point patterns and segregation: the cross-type K function
 // with Ripley's isotropic correction and the kernel segregation test, the

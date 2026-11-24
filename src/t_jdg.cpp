@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for the courts and sentencing kernels (src/jdg.cpp)
 // against values worked by hand. Part of the self-test (selftest.cpp).

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The SVG line chart (svg.cpp, clab_svgln): two passes agree, the bytes
 // repeat, text is escaped, the data map to the plot box, and bad input is

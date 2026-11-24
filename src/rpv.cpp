@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, repeat victimisation: incidence, prevalence and
 // concentration (Trickett, Osborn, Seymour and Pease 1992), the victims by

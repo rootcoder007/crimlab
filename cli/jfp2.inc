@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // co2fp() of R/fp.R for clab_jrun(): outside R there is no expression to
 // time, so the caller gives what R measures around it, and gets the same

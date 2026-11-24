@@ -1,9 +1,9 @@
 {
-    "##": "SPDX-License-Identifier: AGPL-3.0-or-later. Scoop manifest for the bucket rootcoder007/scoop-crimlab; tap.yml sets version, url and hash for each published release.",
+    "##": "SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception. Scoop manifest for the bucket rootcoder007/scoop-crimlab; tap.yml sets version, url and hash for each published release.",
     "version": "0.0.0",
     "description": "Statistical Toolkit for Criminology and Sociolegal Research, from the command line",
     "homepage": "https://crimlab.dev/",
-    "license": "AGPL-3.0-or-later",
+    "license": "Apache-2.0 WITH LLVM-exception",
     "architecture": {
         "64bit": {
             "url": "https://github.com/rootcoder007/crimlab/releases/download/v0.0.0/crimlab-0.0.0-windows-x86_64.zip",

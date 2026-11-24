@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // nigtst(), rsfac(), rndnum() and ssdup() (R/fat.R): tests of the amounts
 // of transactions, in the words of R's refusals. Included after jval.inc

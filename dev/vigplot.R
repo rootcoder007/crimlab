@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # For each help page: runs its example and names what the package's own
 # plot() method draws without error (an object the example saves, or else
 # the last call whose result is only printed), and how long the example

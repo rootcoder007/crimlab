@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Reading tests/data/ref.json, the values the R package gives
 (dev/pyref.R), and comparing results with them."""
 

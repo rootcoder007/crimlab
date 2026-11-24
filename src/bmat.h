@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The reader of a numeric matrix argument with one row per row of `y`,
 // for the R entry points of the environmental-crime and dynamic-panel

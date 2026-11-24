@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // gelbd() (R/gelbd.R), medpth() (R/medpth.R), cfair() (R/cfair.R),
 // ldasrc() (R/ldasrc.R), fbloop() (R/fbloop.R), rcours() (R/rcours.R),

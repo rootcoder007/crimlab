@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // strsmp(), clssmp(), kalfl(), splfit() and jdgdsp() (R/estb.R) for
 // clab_jrun(), with the checks of R/estb.R and R/ckx.R in their order and

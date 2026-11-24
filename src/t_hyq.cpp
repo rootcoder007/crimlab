@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for clab_hypq and clab_sqrtlw (src/hyq.cpp): whatever
 // the dispatch orders, the number of busy units of the hypercube is the

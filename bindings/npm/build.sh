@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Builds dist/crimlab.wasm from the kernels (every .cpp of ../../src that
 # does not include R's headers), cli/jrun.cpp and the command-line program

@@ -1,11 +1,11 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Fedora and EPEL RPM (COPR builds it from the repository through
 # .copr/Makefile, which sets Version from DESCRIPTION).
 Name:           crimlab
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Statistical Toolkit for Criminology and Sociolegal Research: library and command
-License:        AGPL-3.0-or-later
+License:        Apache-2.0 WITH LLVM-exception
 URL:            https://github.com/rootcoder007/crimlab
 Source0:        %{url}/archive/refs/tags/v%{version}/%{name}-%{version}.tar.gz
 

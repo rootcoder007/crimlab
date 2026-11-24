@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Prints the GVF tables of the R package (inst/presets/gvf.tsv and
 # inst/presets/gvfrho.tsv, made by dev/ncvgvf.R) as the C++ arrays that
 # cli/gvf.inc holds (ncvgvf() of cli/jpnl.inc):

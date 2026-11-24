@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Self-test of clab_gmxlik (src/gmx.cpp): the gamma likelihood of peak
 // heights by hand on one marker, a known contributor, one unknown summed

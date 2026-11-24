@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Targeted maximum likelihood for a randomised trial with covariate
 // adjustment (crimlab.h, rcttml()): Moore and van der Laan (2009). The

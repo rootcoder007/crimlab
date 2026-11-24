@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // goprob(), acatlg(), lmspd() and bayord() (R/lan.R) for clab_jrun(): the
 // same numbers in the same order of operations. A sum over the rows (or

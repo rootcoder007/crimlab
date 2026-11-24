@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The self-test, the proofs, the version, the result helpers, the plots,
 the shapes and types of results, and the length hook."""
 
