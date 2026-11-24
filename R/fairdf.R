@@ -63,6 +63,11 @@
 #' a ratio against a base group with no case flagged is `Inf` (or `NaN` for
 #' 0 over 0).
 #'
+#' Berk (2019, sec. 7.3, Tables 7.6 and 7.7) tabulates such rates by race for a
+#' juvenile risk tool and shows that reweighting the groups to one base rate
+#' brings their error rates and forecasting accuracy together, but only through
+#' very different cost ratios and at a large loss of accuracy.
+#'
 #' @param pred The tool's decisions: 1 (or `TRUE`) for a case it flags, 0
 #'   (or `FALSE`) otherwise, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the

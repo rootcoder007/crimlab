@@ -59,6 +59,11 @@
 #' at most 1,000,000); fewer than four rows in `data`; a `seed` that is
 #' not one whole number (`drftcal()`: from 0).
 #'
+#' For a risk tool, Berk (2019, sec. 2.2.1) advises tracking its forecasting
+#' accuracy over time and revising it when changes in the law, or drift in what
+#' lies behind the predictors, lower that accuracy enough to matter: a drift
+#' flag is a reason to check accuracy, not a measure of it.
+#'
 #' @param ref,cur The reference and the current table: data frames. Only
 #'   the columns named in both are compared.
 #' @param alpha The level of each column's test, in (0, 1).
@@ -95,6 +100,9 @@
 #'   Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping
 #'   with model risk in a large bank. *Journal of the Operational Research
 #'   Society*, 61(2), 179-190. \doi{10.1057/jors.2008.144}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [drftks()], [drftpsi()], [drfthomog()] for one column.
 #' @examples
 #' set.seed(1)

@@ -44,6 +44,11 @@
 #' The shuffles are drawn in the compiled core from `seed`, the same on
 #' every platform; `perm` returns them, so that every value can be checked.
 #'
+#' For a classification forest Berk (2019, sec. 5.5.2) computes this importance
+#' on the out-of-bag rows as the increase in the share misclassified, separately
+#' for each outcome class, and stresses that it measures a contribution to
+#' classification accuracy, not causal importance.
+#'
 #' @inheritParams cemtch
 #' @param x The rows at which to predict: a numeric matrix, its column
 #'   names those `f` sees, no missing values.
@@ -83,6 +88,9 @@
 #'   entire class of prediction models simultaneously. *Journal of Machine
 #'   Learning Research*, 20(177), 1-81.
 #'   <https://jmlr.org/papers/v20/18-760.html>
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [xppdp()], [xpale()], [xpcp()] and [xpshap()] for the shape of
 #'   an input's effect; [fair()] and [calaud()] for the audit of a risk
 #'   tool's scores.
@@ -197,6 +205,12 @@ print.xpimp <- function(x, ...) {
 #' for each class, and a function returning one column of it can be given
 #' as `f` with the default `scale`.
 #'
+#' Berk (2019, sec. 5.5.3, eq. 5.6) draws the partial response of a
+#' classification forest from the shares \eqn{p_k} of rows assigned to each of
+#' \eqn{K} classes, on the centred-logit scale \eqn{f_k = \log p_k - K^{-1}
+#' \sum_l \log p_l}{f_k = log p_k - mean over l of log p_l}, and warns that with
+#' no model there is no causal reading.
+#'
 #' @inheritParams xpimp
 #' @param v The input: the name or the number of one column of `x`.
 #' @param y The outcome at the rows of `x`, needed only to fit the learners
@@ -214,6 +228,9 @@ print.xpimp <- function(x, ...) {
 #'   Friedman, J. H. (2001). Greedy function approximation: a gradient
 #'   boosting machine. *Annals of Statistics*, 29(5), 1189-1232.
 #'   \doi{10.1214/aos/1013203451}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [xpcp()] for the same curve for single rows, [xpale()].
 #' @examples
 #' set.seed(2)

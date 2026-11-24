@@ -44,6 +44,10 @@
 #' below 0 or its ends reversed, upper ends of `a` and `b` adding to 1 or
 #' more.
 #'
+#' Berk (2019, sec. 6.2) reports the claim that counts of prior arrests are
+#' inflated by over-policing, one source of such recording error, and treats
+#' better data as the first remedy (sec. 6.5).
+#'
 #' @param pobs Recorded rates: numbers from 0 to 1, named or not.
 #' @param a The box of the false-positive noise rate: one number `a` (the
 #'   box from 0 to `a`) or two, its ends; from 0.
@@ -61,6 +65,9 @@
 #'   of the 23rd International Conference on Artificial Intelligence and
 #'   Statistics*, PMLR 108, 2325-2336. The DOI is that of the arXiv
 #'   version. \doi{10.48550/arXiv.2003.13808}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @examples
 #' # rearrest rates of two groups; up to 10% false positives, 20% missed
 #' nsbnd(c(a = 0.35, b = 0.55), a = 0.10, b = 0.20)
@@ -93,6 +100,10 @@ nsbnd <- function(pobs, a, b) {
 #' or above 1, an `fnr` below 0 or not below 1, lengths that do not
 #' match.
 #'
+#' Berk (2019, sec. 6.4) gives the practical reading: except in very improbable
+#' settings, equal false positive and false negative rates across groups and
+#' equal forecasting accuracy cannot both hold.
+#'
 #' @param p Base rates, strictly between 0 and 1.
 #' @param ppv Positive predictive values, above 0 and at most 1.
 #' @param fnr False negative rates, from 0 and below 1. The three have one
@@ -101,6 +112,9 @@ nsbnd <- function(pobs, a, b) {
 #' @references Chouldechova, A. (2017). Fair prediction with disparate
 #'   impact: a study of bias in recidivism prediction instruments. *Big
 #'   Data*, 5(2), 153-163. \doi{10.1089/big.2016.0047}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @examples
 #' # the same ppv and fnr, different base rates: different fpr
 #' impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)
