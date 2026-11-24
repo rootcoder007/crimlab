@@ -14,7 +14,7 @@ required_conan_version = ">=2.1"
 class CrimlabConan(ConanFile):
     name = "crimlab"
     description = "Statistical toolkit for criminology and sociolegal research"
-    license = "GPL-3.0-or-later"
+    license = "AGPL-3.0-or-later"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://crimlab.dev/"
     topics = ("statistics", "criminology", "forensic-science", "causal-inference", "sociolegal-research")

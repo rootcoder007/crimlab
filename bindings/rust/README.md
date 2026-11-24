@@ -43,7 +43,7 @@ fn main() -> crimlab::Result<()> {
 ```
 
 A refused call returns `crimlab::Error`, whose message names the function
-and what is wrong, as in R and Python. Licence: GPL-3.0-or-later.
+and what is wrong, as in R and Python. Licence: AGPL-3.0-or-later.
 
 ## Citation
 
