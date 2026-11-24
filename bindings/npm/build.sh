@@ -26,7 +26,7 @@ mkdir -p "$here/dist"
   -mexec-model=reactor -std=c++17 -O2 -fno-exceptions \
   -Wall -Wextra -pedantic -Werror -ffile-prefix-map="$root"=. \
   -I"$root/src" -I"$root/cli" -DCLAB_VER="\"$v\"" -DCLAB_CMAIN -DCLAB_HOSTCB \
-  $ks "$root/cli/jrun.cpp" "$root/cli/main.cpp" \
+  $ks "$root/cli/jrun.cpp" "$root/cli/web.cpp" "$root/cli/main.cpp" \
   -Wl,-z,stack-size=1048576 -Wl,--strip-debug $exp \
   -o "$here/dist/crimlab.wasm"
 cp "$root/LICENSE" "$root/NOTICE" "$here/"

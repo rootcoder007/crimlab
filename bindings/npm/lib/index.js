@@ -7,6 +7,7 @@
 // columns, a named vector an object of numbers, a missing value null, and
 // a number JSON cannot hold the string "NaN", "Inf" or "-Inf".
 import { load } from './wasm.js';
+import { jweb as jweb0, webfetch } from './web.js';
 
 const m = await load();
 
@@ -68,8 +69,21 @@ export function jfns() {
   return JSON.parse(m.jfns());
 }
 
-/** Every function as a method: crimlab.orrisk({ or: 2, rate: 0.1, share: 0.3 }). */
+/** The network clients (web.js): they fetch, so they return a Promise. */
+export const WEB = Object.freeze(['ckanres', 'ckanls', 'socres', 'arcres', 'scres', 'srcurl', 'srcget', 'ovrget',
+  'odls', 'odtab', 'indtabs', 'indiex', 'fbiget', 'fbiblk', 'updchk']);
+
+/** Runs the network client `name` on `args`, fetching each request it
+ * makes with `opt.fetch` (webfetch(), the platform's fetch(), when left
+ * out); answers saved before go in `args.resp`. */
+export function jweb(name, args = {}, opt = {}) {
+  return jweb0(jrun, name, args, opt);
+}
+export { webfetch };
+
+/** Every function as a method: crimlab.orrisk({ or: 2, rate: 0.1, share: 0.3 });
+ * a network client returns a Promise: await crimlab.ckanres({ ... }). */
 const crimlab = Object.freeze(
-  Object.fromEntries(Object.keys(jfns()).map((n) => [n, (args) => jrun(n, args)])),
+  Object.fromEntries(Object.keys(jfns()).map((n) => [n, WEB.includes(n) ? (args, opt) => jweb(n, args, opt) : (args) => jrun(n, args)])),
 );
 export default crimlab;
