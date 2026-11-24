@@ -197,7 +197,8 @@ const Curl &curl() {
 #if defined(CLAB_NODL) || defined(__wasi__)
     // a statically linked program cannot load a library
     return k;
-#elif defined(_WIN32)
+#else
+#if defined(_WIN32)
     static const char *const names[] = {"libcurl-x64.dll", "libcurl.dll"};
     HMODULE h = nullptr;
     for (const char *n : names) {
@@ -234,6 +235,7 @@ const Curl &curl() {
     sym(k.why, p[7]);
     k.ok = true;
     return k;
+#endif
   }();
   return c;
 }
