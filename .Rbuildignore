@@ -27,3 +27,4 @@
 ^SECURITY\.md$
 ^fuzz$
 (^|/)Rplots\.pdf$
+^\.git$
