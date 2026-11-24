@@ -101,14 +101,17 @@ bool enpath(Ctx &c, Val &out) {
   int mi = 0, sc = 0;
   CK(wholed(c, "maxit", 1e5, 1, mi));
   CK(lflag(c, "scr", true, sc));
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   const double dp = p, dn = n;
   const std::size_t L = sat<std::size_t>(nl), P = sat<std::size_t>(p);
   std::vector<double> a0(L), beta(P * L), cv(2 * L);
-  std::vector<double> w(sat<std::size_t>(dp * dp + 6 * dp + 5 * dn + dn * dp + nl * (dp + 1) + nf * (nl + 1.0)) + 1);
+  std::vector<double> w(sat<std::size_t>(static_cast<double>(lrn::cvwork(n, p, nl, nf))) + 1);
   std::vector<int> iw(sat<std::size_t>(2 * dn + dp) + 1);
   int best[2], nk = nl;
-  const int rc = clab_enpath(xv.data(), n, p, yv.p(), f, a, lam.data(), nl, r, th[0], mi, sc, fd.empty() ? nullptr : fd.data(),
-                             nf, a0.data(), beta.data(), cv.data(), best, &nk, w.data(), iw.data());
+  const int rc = clab_enpathw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, f, a, lam.data(), nl, r, th[0], mi,
+                              sc, fd.empty() ? nullptr : fd.data(), nf, a0.data(), beta.data(), cv.data(), best, &nk,
+                              w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("no fit: no convergence within `maxit` passes, or `y` constant once a fold is held out.");
   }
@@ -188,12 +191,14 @@ bool rfor(Ctx &c, Val &out) {
   if (ib[0] >= 0.5) return c.fail("`imb` must be below 0.5.");
   CK(num(c, arg(c, "seed", d3, 1), "seed", sd, 1, 0.0));
   if (std::llround(fr[0] * n) < (hn ? 2 : 1)) return c.fail("`frac` leaves too few rows in a bag.");
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   std::vector<double> pr(sat<std::size_t>(nt)), ob(sat<std::size_t>(n));
   std::vector<double> w(sat<std::size_t>(lrn::fwork(n, p, nt)) + 1);
   std::vector<int> iw(sat<std::size_t>(lrn::fiwork(n, p, nt)) + sat<std::size_t>(n + nt) + 1);
-  CK(kchk(c, clab_rfor(xv.data(), n, p, yv.p(), tv.data(), nt, ntr, mt, mn, fr[0], rp, hn, ib[0],
-                       static_cast<unsigned int>(std::fmod(sd[0], 4294967296.0)), pr.data(), ob.data(), w.data(),
-                       iw.data())));
+  CK(kchk(c, clab_rforw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, tv.data(), nt, ntr, mt, mn, fr[0],
+                        rp, hn, ib[0], static_cast<unsigned int>(std::fmod(sd[0], 4294967296.0)), pr.data(),
+                        ob.data(), w.data(), iw.data())));
   out = vobj();
   put(out, "pred", vauto(pr));
   put(out, "oob", vauto(ob));
@@ -635,14 +640,16 @@ bool suplrn(Ctx &c, Val &out) {
   } else {
     CK(lfolds(c, c["fold"], "fold", n, fv, k));
   }
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   const clab_lrn l = {3, ls.alpha, ls.nlam, ls.nfin, us, ls.ntree, ls.mtry, 0, ls.tol, ls.scr, ls.hon, sub, ns, k, dc};
   std::int64_t niw = 0;
   const std::size_t nw = sat<std::size_t>(clab_stksz(n, p, nt, &l, &niw));
   std::vector<double> w(nw + 1), oof(sn * sat<std::size_t>(ns)), risk(sat<std::size_t>(ns)),
       wt(sat<std::size_t>(ns)), pr(sat<std::size_t>(nt));
   std::vector<int> iw(sat<std::size_t>(niw) + 1);
-  const int rc = clab_stack(xv.data(), n, p, yv.p(), fm, &l, fv.data(), tv.data(), nt, oof.data(), risk.data(), wt.data(),
-                            pr.data(), w.data(), iw.data());
+  const int rc = clab_stackw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, fm, &l, fv.data(), tv.data(), nt,
+                             oof.data(), risk.data(), wt.data(), pr.data(), w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("a learner failed on a fold (a fold too small for its inner folds, or a design it cannot fit).");
   }

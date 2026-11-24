@@ -25,9 +25,28 @@ inline double soft(double z, double t) {
 }
 
 // The weighted means and population standard deviations of the columns
-// of x over the rows idx[0..m), each row weighing 1 / m. The second pass
-// sums centred squares, so a column of large mean loses no digits.
+// of x over the rows idx[0..m), each row weighing 1 / m, or w_i / sum_k
+// w_k with case weights. The second pass sums centred squares, so a
+// column of large mean loses no digits.
 void stdz(const lrn::Dat &d, double *mu, double *sd) {
+  if (d.w != nullptr) {
+    double sw = 0.0;
+    for (int i = 0; i < d.m; ++i) sw += d.w[d.idx[i]];
+    for (int j = 0; j < d.p; ++j) {
+      const double *xj = d.x + static_cast<std::int64_t>(j) * d.n;
+      double s = 0.0;
+      for (int i = 0; i < d.m; ++i) s += d.w[d.idx[i]] * xj[d.idx[i]];
+      const double a = s / sw;
+      double v = 0.0;
+      for (int i = 0; i < d.m; ++i) {
+        const double e = xj[d.idx[i]] - a;
+        v += d.w[d.idx[i]] * e * e;
+      }
+      mu[j] = a;
+      sd[j] = std::sqrt(v / sw);
+    }
+    return;
+  }
   const double w = 1.0 / d.m;
   for (int j = 0; j < d.p; ++j) {
     const double *xj = d.x + static_cast<std::int64_t>(j) * d.n;
@@ -44,8 +63,25 @@ void stdz(const lrn::Dat &d, double *mu, double *sd) {
   }
 }
 
-// mean and population sd of y over the rows used
+// mean and population sd of y over the rows used (weighted by the case
+// weights, when there are some)
 void ystat(const lrn::Dat &d, double *ym, double *ys) {
+  if (d.w != nullptr) {
+    double sw = 0.0, sy = 0.0;
+    for (int i = 0; i < d.m; ++i) {
+      sw += d.w[d.idx[i]];
+      sy += d.w[d.idx[i]] * d.y[d.idx[i]];
+    }
+    const double a = sy / sw;
+    double v = 0.0;
+    for (int i = 0; i < d.m; ++i) {
+      const double e = d.y[d.idx[i]] - a;
+      v += d.w[d.idx[i]] * e * e;
+    }
+    *ym = a;
+    *ys = std::sqrt(v / sw);
+    return;
+  }
   double s = 0.0;
   for (int i = 0; i < d.m; ++i) s += d.y[d.idx[i]];
   const double a = s / d.m;
@@ -56,6 +92,19 @@ void ystat(const lrn::Dat &d, double *ym, double *ys) {
   }
   *ym = a;
   *ys = std::sqrt(v / d.m);
+}
+
+// each used row's share of the weight: wn[i] = w[idx[i]] / sum_k
+// w[idx[k]], or 1 / m without case weights
+void wshare(const lrn::Dat &d, double *wn) {
+  if (d.w == nullptr) {
+    const double u = 1.0 / d.m;
+    for (int i = 0; i < d.m; ++i) wn[i] = u;
+    return;
+  }
+  double sw = 0.0;
+  for (int i = 0; i < d.m; ++i) sw += d.w[d.idx[i]];
+  for (int i = 0; i < d.m; ++i) wn[i] = d.w[d.idx[i]] / sw;
 }
 
 bool binary(const lrn::Dat &d) {
@@ -90,14 +139,19 @@ inline double dot(const double *a, const double *b, int m) {
 }
 
 // The standardised columns of the rows used, packed: xs[i + j m] =
-// (x[idx[i], j] - mu[j]) / sd[j], zero for a constant column. Every pass
-// of the descent then reads contiguous memory.
-void pack(const lrn::Dat &d, const double *mu, const double *sd, double *xs) {
+// (x[idx[i], j] - mu[j]) / sd[j], zero for a constant column, times
+// rw[i] when rw is given. Every pass of the descent then reads contiguous
+// memory.
+void pack(const lrn::Dat &d, const double *mu, const double *sd, const double *rw,
+          double *xs) {
   for (int j = 0; j < d.p; ++j) {
     const double *xj = d.x + static_cast<std::int64_t>(j) * d.n;
     double *o = xs + static_cast<std::int64_t>(j) * d.m;
     const double f = sd[j] > 0.0 ? 1.0 / sd[j] : 0.0;
     for (int i = 0; i < d.m; ++i) o[i] = (xj[d.idx[i]] - mu[j]) * f;
+    if (rw != nullptr) {
+      for (int i = 0; i < d.m; ++i) o[i] *= rw[i];
+    }
   }
 }
 
@@ -110,20 +164,30 @@ inline bool early(int k, double r, double r0) {
 
 // the gaussian path, covariance updates: g holds x~_j' (y~ - X~ b) / m,
 // standardised y, and column j of C = X~' X~ / m is formed when b_j first
-// moves. work: mu, sd, b, g, C (p p), t (n), xs (n p); iwork: have (p).
+// moves. With case weights, row i of the packed columns and of t is
+// multiplied by rw_i = sqrt(m w_i / sum w), so that the same inner
+// products over m are the weighted ones. work: mu, sd, b, g, C (p p), t
+// (n), xs (n p), rw (n); iwork: have (p).
 int gauss(const lrn::Dat &d, double alpha, const double *lam, int nl,
           double thresh, int maxit, int stop, int *nfit, double *a0,
           double *beta, double *work, int *iwork) {
   const int p = d.p, m = d.m;
   double *mu = work, *sd = mu + p, *b = sd + p, *g = b + p, *c = g + p;
   double *t = c + static_cast<std::int64_t>(p) * p, *xs = t + d.n;
+  double *rw = d.w != nullptr ? xs + static_cast<std::int64_t>(d.n) * p : nullptr;
   int *have = iwork;
   double ym, ys;
   ystat(d, &ym, &ys);
   if (!(ys > 0.0)) return CLAB_EDOM;
   stdz(d, mu, sd);
-  pack(d, mu, sd, xs);
-  for (int i = 0; i < m; ++i) t[i] = (d.y[d.idx[i]] - ym) / (ys * m);
+  if (rw != nullptr) {
+    wshare(d, rw);
+    for (int i = 0; i < m; ++i) rw[i] = std::sqrt(m * rw[i]);
+  }
+  pack(d, mu, sd, rw, xs);
+  for (int i = 0; i < m; ++i) {
+    t[i] = (d.y[d.idx[i]] - ym) / (ys * m) * (rw != nullptr ? rw[i] : 1.0);
+  }
   for (int j = 0; j < p; ++j) {
     b[j] = 0.0;
     have[j] = 0;
@@ -214,16 +278,17 @@ int gauss(const lrn::Dat &d, double alpha, const double *lam, int nl,
 // the binomial path: a proximal Newton outer loop (iteratively reweighted
 // least squares) around coordinate descent over the active set, then a
 // check of the optimality conditions over all columns, which adds the
-// columns that violate them. work: mu, sd, b, g (unused), xv, bo (p
-// each), eta, v, r, yy (n each), xs (n p); iwork: act (p).
+// columns that violate them. Each row's terms carry its share wn[i] of
+// the weight: 1 / m, or w_i / sum w with case weights. work: mu, sd, b, g
+// (unused), xv, bo (p each), eta, v, r, yy (n each), xs (n p), wn (n);
+// iwork: act (p).
 int binom(const lrn::Dat &d, double alpha, const double *lam, int nl,
           double thresh, int maxit, int stop, int screen, int *nfit,
           double *a0, double *beta, double *work, int *iwork) {
   const int p = d.p, m = d.m;
-  const double w = 1.0 / m;
   double *mu = work, *sd = mu + p, *b = sd + p, *xv = b + 2 * p;
   double *bo = xv + p, *eta = bo + p, *v = eta + d.n, *r = v + d.n;
-  double *yy = r + d.n, *xs = yy + d.n;
+  double *yy = r + d.n, *xs = yy + d.n, *wn = xs + static_cast<std::int64_t>(d.n) * p;
   int *act = iwork;
   double *ga = b + p;  // |gradient| at the last check: the strong rule's input
   if (!binary(d)) return CLAB_EDOM;
@@ -231,14 +296,15 @@ int binom(const lrn::Dat &d, double alpha, const double *lam, int nl,
   ystat(d, &ym, &ys);
   if (!(ys > 0.0)) return CLAB_EDOM;
   stdz(d, mu, sd);
-  pack(d, mu, sd, xs);
+  pack(d, mu, sd, nullptr, xs);
+  wshare(d, wn);
   for (int i = 0; i < m; ++i) yy[i] = d.y[d.idx[i]];
   double a = std::log(ym / (1.0 - ym));
   for (int i = 0; i < m; ++i) eta[i] = a;
   // the null deviance per row, over 2
   const double dev0 = -(ym * std::log(ym) + (1.0 - ym) * std::log1p(-ym));
   double r20 = 0.0;
-  for (int i = 0; i < m; ++i) r[i] = w * (yy[i] - ym);
+  for (int i = 0; i < m; ++i) r[i] = wn[i] * (yy[i] - ym);
   double lp = 0.0;  // the lambda before, for the strong rule
   for (int j = 0; j < p; ++j) {
     b[j] = 0.0;
@@ -264,8 +330,8 @@ int binom(const lrn::Dat &d, double alpha, const double *lam, int nl,
         double sv = 0.0;
         for (int i = 0; i < m; ++i) {
           const double pr = 1.0 / (1.0 + std::exp(-eta[i]));
-          v[i] = w * pr * (1.0 - pr);
-          r[i] = w * (yy[i] - pr);
+          v[i] = wn[i] * pr * (1.0 - pr);
+          r[i] = wn[i] * (yy[i] - pr);
           sv += v[i];
         }
         for (int j = 0; j < p; ++j) {
@@ -332,7 +398,7 @@ int binom(const lrn::Dat &d, double alpha, const double *lam, int nl,
       }
       // the optimality conditions outside the active set
       for (int i = 0; i < m; ++i) {
-        r[i] = w * (yy[i] - 1.0 / (1.0 + std::exp(-eta[i])));
+        r[i] = wn[i] * (yy[i] - 1.0 / (1.0 + std::exp(-eta[i])));
       }
       bool viol = false;
       for (int j = 0; j < p; ++j) {
@@ -353,13 +419,15 @@ int binom(const lrn::Dat &d, double alpha, const double *lam, int nl,
     }
     a0[k] = s;
     *nfit = k + 1;
-    // the share of the null deviance explained
+    // the share of the null deviance explained (weighted deviances with
+    // case weights)
     double dev = 0.0;
     for (int i = 0; i < m; ++i) {
       const double pr = 1.0 / (1.0 + std::exp(-eta[i]));
-      dev -= yy[i] == 1.0 ? std::log(pr) : std::log1p(-pr);
+      const double l = yy[i] == 1.0 ? std::log(pr) : std::log1p(-pr);
+      dev -= d.w != nullptr ? wn[i] * l : l;
     }
-    const double r2 = 1.0 - dev / m / dev0;
+    const double r2 = 1.0 - (d.w != nullptr ? dev : dev / m) / dev0;
     if (stop && early(k, r2, r20)) break;
     r20 = r2;
   }
@@ -403,12 +471,12 @@ void csolve(const double *l, int q, double *b) {
 namespace lrn {
 
 std::int64_t pwork(int n, int p) {
-  return static_cast<std::int64_t>(p) * p + std::int64_t{6} * p + std::int64_t{4} * n + static_cast<std::int64_t>(n) * p;
+  return static_cast<std::int64_t>(p) * p + std::int64_t{6} * p + std::int64_t{5} * n + static_cast<std::int64_t>(n) * p;
 }
 
 int lmax(const Dat &d, int fam, double alpha, double *lam, double *work) {
   const int p = d.p;
-  double *mu = work, *sd = mu + p, *t = sd + p;
+  double *mu = work, *sd = mu + p, *t = sd + p, *wn = t + d.n;
   double ym, ys;
   if (fam == 1 && !binary(d)) return CLAB_EDOM;
   ystat(d, &ym, &ys);
@@ -416,7 +484,12 @@ int lmax(const Dat &d, int fam, double alpha, double *lam, double *work) {
   stdz(d, mu, sd);
   // gaussian: in units of the standardised outcome, then back
   const double sc = fam == 0 ? ys : 1.0;
-  for (int i = 0; i < d.m; ++i) t[i] = (d.y[d.idx[i]] - ym) / (sc * d.m);
+  if (d.w != nullptr) {
+    wshare(d, wn);
+    for (int i = 0; i < d.m; ++i) t[i] = wn[i] * (d.y[d.idx[i]] - ym) / sc;
+  } else {
+    for (int i = 0; i < d.m; ++i) t[i] = (d.y[d.idx[i]] - ym) / (sc * d.m);
+  }
   double g = 0.0;
   for (int j = 0; j < p; ++j) {
     if (sd[j] > 0.0) g = std::fmax(g, std::fabs(xdot(d, j, mu[j], sd[j], t)));
@@ -623,32 +696,44 @@ int cvnet(const Dat &d, int fam, double alpha, double *lam, int nl,
       if (fold[i] != f) idx[m++] = d.idx[i]; else idx[--t] = d.idx[i];
     }
     if (t == d.m) return CLAB_EARG;  // an empty fold
-    const Dat tr = {d.x, n, p, d.y, idx, m};
+    Dat tr = {d.x, n, p, d.y, idx, m};
+    tr.w = d.w;
     int nk;
     rc = path(tr, fam, alpha, lam, nl, thresh, maxit, 0, screen, &nk, fa, fb, pw, iw);
     if (rc != CLAB_OK) return rc;
     for (int k = 0; k < nl; ++k) {
       lpred(d.x, n, p, idx + t, d.m - t, fa[k], fb + static_cast<std::int64_t>(k) * p, eta);
       double s = 0.0;
-      for (int i = 0; i < d.m - t; ++i) s += loss(fam, d.y[idx[t + i]], eta[i]);
+      for (int i = 0; i < d.m - t; ++i) {
+        s += (d.w != nullptr ? d.w[idx[t + i]] : 1.0) * loss(fam, d.y[idx[t + i]], eta[i]);
+      }
       fs[static_cast<std::int64_t>(f) * nl + k] = s;
     }
-    fn[f] = d.m - t;
+    double sf = d.m - t;
+    if (d.w != nullptr) {
+      sf = 0.0;
+      for (int i = t; i < d.m; ++i) sf += d.w[idx[i]];
+    }
+    fn[f] = sf;
   }
   // the mean loss and its standard error over folds, as cv.glmnet: fold
-  // means weighted by fold size; the first lambda (the largest) at the
-  // minimum, and the largest within one standard error of it
+  // means weighted by fold size (by the fold's total case weight, with
+  // case weights); the first lambda (the largest) at the minimum, and the
+  // largest within one standard error of it
+  double sw = 0.0;
+  for (int f = 0; f < nf; ++f) sw += fn[f];
+  if (d.w == nullptr) sw = d.m;
   double *cm = cv, *cs = cv + nl;
   for (int k = 0; k < nl; ++k) {
     double s = 0.0;
     for (int f = 0; f < nf; ++f) s += fs[static_cast<std::int64_t>(f) * nl + k];
-    cm[k] = s / d.m;
+    cm[k] = s / sw;
     double v = 0.0;
     for (int f = 0; f < nf; ++f) {
       const double e = fs[static_cast<std::int64_t>(f) * nl + k] / fn[f] - cm[k];
       v += fn[f] * e * e;
     }
-    cs[k] = std::sqrt(v / d.m / (nf - 1));
+    cs[k] = std::sqrt(v / sw / (nf - 1));
   }
   int im = 0;
   for (int k = 1; k < nl; ++k) {
@@ -674,6 +759,15 @@ int clab_enpath(const double *x, int n, int p, const double *y, int fam,
                int maxit, int scr, const int *fold, int nf, double *a0,
                double *beta, double *cv, int *best, int *nfit, double *work,
                int *iwork) CLAB_TRY {
+  return clab_enpathw(x, n, p, y, nullptr, fam, alpha, lam, nl, lmr, thresh, maxit, scr, fold,
+                      nf, a0, beta, cv, best, nfit, work, iwork);
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_enpathw(const double *x, int n, int p, const double *y, const double *w,
+                 int fam, double alpha, double *lam, int nl, double lmr,
+                 double thresh, int maxit, int scr, const int *fold, int nf,
+                 double *a0, double *beta, double *cv, int *best, int *nfit,
+                 double *work, int *iwork) CLAB_TRY {
   if (n < 2 || p < 1 || nl < 1 || maxit < 1 || (fam != 0 && fam != 1) ||
       (fold != nullptr && (nf < 2 || nf > n)))
     return CLAB_EARG;
@@ -684,9 +778,11 @@ int clab_enpath(const double *x, int n, int p, const double *y, int fam,
   }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(y[i])) return CLAB_EDOM;
+    if (w != nullptr && !(std::isfinite(w[i]) && w[i] > 0.0)) return CLAB_EDOM;
     iwork[i] = i;
   }
-  const lrn::Dat d = {x, n, p, y, iwork, n};
+  lrn::Dat d = {x, n, p, y, iwork, n};
+  d.w = w;
   return lrn::cvnet(d, fam, alpha, lam, nl, lmr, thresh, maxit, scr != 0, fold,
                     fold == nullptr ? 0 : nf, a0, beta, cv, best, nfit, work,
                     iwork + n);

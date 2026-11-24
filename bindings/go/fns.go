@@ -550,13 +550,13 @@ func Tpbhm(args string) (string, error) { return Jrun("tpbhm", args) }
 // Dirsim runs dirsim() of the R package (arguments: n alpha total? seed?; ? marks an optional one).
 func Dirsim(args string) (string, error) { return Jrun("dirsim", args) }
 
-// Enpath runs enpath() of the R package (arguments: x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr?; ? marks an optional one).
+// Enpath runs enpath() of the R package (arguments: x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr? w?; ? marks an optional one).
 func Enpath(args string) (string, error) { return Jrun("enpath", args) }
 
 // Lgtreg runs lgtreg() of the R package (arguments: x y tol? maxit? w?; ? marks an optional one).
 func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 
-// Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed?; ? marks an optional one).
+// Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w?; ? marks an optional one).
 func Rfor(args string) (string, error) { return Jrun("rfor", args) }
 
 // Cartr runs cartr() of the R package (arguments: x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?; ? marks an optional one).
@@ -733,7 +733,7 @@ func Wystep(args string) (string, error) { return Jrun("wystep", args) }
 // Dmlx runs dmlx() of the R package (arguments: y d x? model? fold? z? s? t? score? lrn? lrnd? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? trim? clu? pred? stk? nstk? disc? seed? arm?; ? marks an optional one).
 func Dmlx(args string) (string, error) { return Jrun("dmlx", args) }
 
-// Suplrn runs suplrn() of the R package (arguments: x y fam? lrns? nfold? fold? disc? newx? alpha? nlam? nfin? ntree? mtry? seed?; ? marks an optional one).
+// Suplrn runs suplrn() of the R package (arguments: x y fam? lrns? nfold? fold? disc? newx? alpha? nlam? nfin? ntree? mtry? seed? w?; ? marks an optional one).
 func Suplrn(args string) (string, error) { return Jrun("suplrn", args) }
 
 // Ulcate runs ulcate() of the R package (arguments: y d x fold lrn? lrnd? lrnt? clip? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? pred? stk? nstk? disc? seed?; ? marks an optional one).
