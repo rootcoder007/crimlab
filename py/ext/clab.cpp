@@ -1650,9 +1650,9 @@ extern "C" int pycb(void *ud, const char *tag, const char *in, void *res) {
   PyObject *r = PyObject_CallFunction(p->f, "ss", tag, in);
   long code = -1;
   const char *txt = nullptr;
-  if (r != nullptr && PyTuple_Check(r) && PyTuple_GET_SIZE(r) == 2) {
-    code = PyLong_AsLong(PyTuple_GET_ITEM(r, 0));
-    if (code != -1 || PyErr_Occurred() == nullptr) txt = PyUnicode_AsUTF8AndSize(PyTuple_GET_ITEM(r, 1), nullptr);
+  if (r != nullptr && PyTuple_Check(r) && PyTuple_Size(r) == 2) {
+    code = PyLong_AsLong(PyTuple_GetItem(r, 0));
+    if (code != -1 || PyErr_Occurred() == nullptr) txt = PyUnicode_AsUTF8AndSize(PyTuple_GetItem(r, 1), nullptr);
   }
   if (txt == nullptr || (code != 0 && code != 1)) {
     if (PyErr_Occurred() == nullptr) PyErr_SetString(PyExc_TypeError, "crimlab: a callback did not give (code, text)");
