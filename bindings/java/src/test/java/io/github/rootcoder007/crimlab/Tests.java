@@ -131,6 +131,11 @@ public final class Tests {
     r = Crimlab.jrun("lrcal", b + "], \"diff\": [" + v + "]}");
     ck("large result", r.length() > 1 << 16);
     callbacks();
+    try {
+      bad += WebTests.run();
+    } catch (java.io.IOException e) {
+      ck("the network clients: " + e, false);
+    }
     System.out.println("Tests: " + (bad == 0 ? "all passed" : bad + " failed"));
     if (bad != 0) {
       System.exit(1);
