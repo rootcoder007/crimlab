@@ -46,7 +46,8 @@ each row (numbers, text or a factor): rows are ranked within folds.}
 trial), above 0 and below 1.}
 
 \item{score}{\code{NULL}, or the doubly robust scores: a matrix of two
-columns (untreated, treated) or the vector of their differences.}
+columns (untreated, treated), the vector of their differences, or the
+result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
 \item{q}{The number of groups: a whole number, at least 2.}
 

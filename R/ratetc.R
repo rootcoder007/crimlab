@@ -106,7 +106,8 @@
 #' @param ps The probability of treatment of each row (one number for a
 #'   trial), above 0 and below 1.
 #' @param score `NULL`, or the doubly robust scores: a matrix of two
-#'   columns (untreated, treated) or the vector of their differences.
+#'   columns (untreated, treated), the vector of their differences, or the
+#'   result of [dmlx()] with `arm = TRUE` (its `score`).
 #' @param q The shares at which the TOC is reported: above 0, at most 1.
 #' @param nboot The half-sample replicates: a whole number, 0 for no
 #'   standard errors.

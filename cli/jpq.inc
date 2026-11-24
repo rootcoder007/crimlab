@@ -65,9 +65,33 @@ struct Sc {
   double at(int i, int k) const { return g[sz(k) * sz(n) + sz(i)]; }
 };
 
+// .pqdml(): the scores of a dmlx(arm = TRUE) result given as `score` (an
+// object with psia and psib), else `score` itself; nul when it has none.
+inline const Val &scin(Ctx &c) {
+  const Val &o = c["score"];
+  if (o.t != Val::OBJ) return o;
+  bool ps = false, pb = false;
+  for (std::size_t i = 0; i < o.k.size(); ++i) {
+    ps = ps || o.k[i] == "psia";
+    pb = pb || o.k[i] == "psib";
+  }
+  if (!ps || !pb) return o;
+  for (std::size_t i = 0; i < o.k.size(); ++i) {
+    if (o.k[i] == "score" && ismat(o.a[i])) return o.a[i];
+  }
+  return nul;
+}
+
+inline bool scok(Ctx &c) {
+  if (!c.has("score") || scin(c).t != Val::NUL) return true;
+  return ckstop(c, "`score` from dmlx() must come from `arm = TRUE` with the average effect (\"irm\" with \"ate\", "
+                   "\"aipw\", \"tmle\")");
+}
+
 inline bool sc(Ctx &c, Sc &s, int mina = 2) {
+  CK(scok(c));
   if (c.has("score")) {
-    const Val &o = c["score"];
+    const Val &o = scin(c);
     int dim[2] = {-1, -1};
     if (!ismat(o) || !shape(o, 2, dim, 0) || dim[1] < mina) {
       return ckstop(c, "`score` must be a numeric matrix with one row per observation and one column per action, "
@@ -110,9 +134,10 @@ inline bool sc(Ctx &c, Sc &s, int mina = 2) {
 
 // .pqdf(): the effect score of each row.
 inline bool df(Ctx &c, std::vector<double> &g) {
-  if (c.has("score") && !ismat(c["score"])) {
+  CK(scok(c));
+  if (c.has("score") && !ismat(scin(c))) {
     Nv d;
-    CK(cknum(c, c["score"], "score", d, false));
+    CK(cknum(c, scin(c), "score", d, false));
     g = d.v;
     return true;
   }
@@ -1519,7 +1544,7 @@ bool cfrst(Ctx &c, Val &out) {
   Val scv;
   std::vector<double> ge(sz(n));
   if (sm) {
-    if (ismat(c["score"])) {
+    if (ismat(scin(c))) {
       Sc s;
       CK(sc(c, s));
       scv = vmat(s.g, n, 2);

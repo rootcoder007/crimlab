@@ -312,3 +312,36 @@ test_that("dmlx(arm = TRUE) returns the n x 2 doubly robust scores", {
   expect_true("score" %in% names(e))
   expect_null(e$score)
 })
+
+test_that("the policy and heterogeneity functions take dmlx() itself", {
+  a <- armdat()
+  n <- length(a$y)
+  r <- dmlx(a$y, a$d, model = "aipw", pred = a$pr, arm = TRUE)
+  set.seed(3)
+  pol <- runif(n) > 0.5
+  pri <- runif(n)
+  x <- cbind(w = rnorm(n))
+  tau <- rnorm(n)
+  fold <- rep(1:5, length.out = n)
+  s <- r$score
+  expect_identical(polval(pol = pol, score = r), polval(pol = pol, score = s))
+  expect_identical(ratetc(pri, score = r, nboot = 20),
+                   ratetc(pri, score = s, nboot = 20))
+  expect_identical(cateq(tau, fold, score = r, nrep = 50),
+                   cateq(tau, fold, score = s, nrep = 50))
+  expect_identical(catcal(tau = tau, score = r), catcal(tau = tau, score = s))
+  expect_identical(blproj(x, score = r), blproj(x, score = s))
+  expect_identical(poltr(x, score = r), poltr(x, score = s))
+  expect_identical(cstcrv(pri, score = r, nboot = 20),
+                   cstcrv(pri, score = s, nboot = 20))
+  # the value of treating everyone is mean(g1), from the definition
+  v <- polval(pol = rep(1, n), score = r)$est
+  expect_equal(v$est[1], mean(s[, 2]), tolerance = 1e-12)
+  # a result without scores is refused in words
+  m <- "`score` from dmlx() must come from `arm = TRUE`"
+  expect_error(polval(pol = pol, score = dmlx(a$y, a$d, model = "aipw",
+                                              pred = a$pr)), m, fixed = TRUE)
+  expect_error(blproj(x, score = dmlx(a$y, a$d, model = "irm",
+                                      score = "atte", pred = a$pr,
+                                      arm = TRUE)), m, fixed = TRUE)
+})

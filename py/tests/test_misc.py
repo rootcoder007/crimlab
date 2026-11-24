@@ -165,3 +165,23 @@ def test_no_memory_is_kept_by_calls_or_errors():
     b = tracemalloc.get_traced_memory()[0]
     tracemalloc.stop()
     assert b - a < 64 * 1024, (a, b)
+
+
+def test_a_dmlx_result_is_taken_as_score():
+    # dmlx(arm=True) gives the n x 2 scores; the policy functions take the
+    # result itself as score, the same as its scores
+    n = 40
+    y = [((i * 37) % 11) / 5 for i in range(n)]
+    d = [i % 2 for i in range(n)]
+    pr = [[0.1 * (i % 7), 1 + 0.1 * (i % 5), 0.3 + 0.01 * i] for i in range(n)]
+    r = crimlab.dmlx(y, d, model="aipw", pred=pr, arm=True)
+    g = r["score"]
+    m = [min(max(p[2], 0.025), 0.975) for p in pr]
+    g1 = [pr[i][1] + d[i] * (y[i] - pr[i][1]) / m[i] for i in range(n)]
+    assert max(abs(g[i][1] - g1[i]) for i in range(n)) < 1e-12
+    pol = [i % 3 == 0 for i in range(n)]
+    assert crimlab.polval(pol=pol, score=r) == crimlab.polval(pol=pol, score=g)
+    x = [[0.1 * i] for i in range(n)]
+    assert crimlab.blproj(x=x, score=r) == crimlab.blproj(x=x, score=g)
+    with pytest.raises(ValueError, match="arm = TRUE"):
+        crimlab.polval(pol=pol, score=crimlab.dmlx(y, d, model="aipw", pred=pr))

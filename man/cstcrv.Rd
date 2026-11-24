@@ -43,7 +43,8 @@ budget, the predicted effect over the predicted cost).}
 trial), above 0 and below 1.}
 
 \item{score}{\code{NULL}, or the doubly robust scores: a matrix of two
-columns (untreated, treated) or the vector of their differences.}
+columns (untreated, treated), the vector of their differences, or the
+result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
 \item{cost}{The cost of treating each row, or a score of it: one
 number for every row or one per row, none negative.}

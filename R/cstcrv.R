@@ -115,7 +115,8 @@
 #' @param ps The probability of treatment of each row (one number for a
 #'   trial), above 0 and below 1.
 #' @param score `NULL`, or the doubly robust scores: a matrix of two
-#'   columns (untreated, treated) or the vector of their differences.
+#'   columns (untreated, treated), the vector of their differences, or the
+#'   result of [dmlx()] with `arm = TRUE` (its `score`).
 #' @param cost The cost of treating each row, or a score of it: one
 #'   number for every row or one per row, none negative.
 #' @param q The shares treated at which the curve is reported: above 0,

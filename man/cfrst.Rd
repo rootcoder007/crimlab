@@ -48,7 +48,8 @@ each row (out of fold); with \code{ps}.}
 with \code{m}.}
 
 \item{score}{\code{NULL}, or doubly robust scores: an n x 2 matrix
-(untreated, treated) or a vector of effect scores; \code{y}, \code{d}, \code{m} and
+(untreated, treated), a vector of effect scores, or the result of
+\code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}); \code{y}, \code{d}, \code{m} and
 \code{ps} are then not used.}
 
 \item{newx}{\code{NULL}, or a matrix with the columns of \code{x}: effects there
