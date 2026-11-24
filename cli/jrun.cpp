@@ -900,18 +900,65 @@ bool dbsrch(Ctx &c, Val &out) {
   if (mv > 1) return c.fail("`mp` must be at most 1.");
   CK(num(c, c["n"], "n", nn, 1, 1.0));
   const double nv = nn[0];
-  double r[3];
+  double r[3] = {0, 0, 0};
   const double e = nv * mv;
   r[0] = e < 1 ? e : 1;
   r[1] = -std::expm1(nv * std::log1p(-mv));
   const bool has = c.has("pop");
+  double pop = 0;
   if (has) {
     Dv pp;
     CK(num(c, c["pop"], "pop", pp, 1, nv));
-    r[2] = 1 / (1 + rd((pp[0] - nv) * mv));
+    pop = pp[0];
+    r[2] = 1 / (1 + rd((pop - nv) * mv));
   }
-  static const char *const nm[] = {"np", "any", "post"};
-  out = nvec(has ? 3 : 2, nm, r);
+  const bool hp = c.has("prior") || c.has("delta");
+  if (hp && has) return c.fail("give `pop`, or `prior` and `delta`, not both.");
+  double pi = 0, de = 0;
+  if (hp) {
+    pi = c.has("prior") ? val1(c["prior"]) : NaN;
+    de = c.has("delta") ? val1(c["delta"]) : NaN;
+    if (!(pi > 0 && de < 1 && pi <= de)) {
+      return c.fail("`prior` and `delta` must be one number each, with 0 < `prior` <= `delta` < 1.");
+    }
+  } else if (has) {
+    pi = 1 / pop;
+    de = nv / pop;
+  }
+  std::vector<double> v = {r[0], r[1]};
+  std::vector<const char *> nm = {"np", "any"};
+  if (hp || has) {
+    v.push_back(hp ? 1 / (1 + (1 - de) * mv / pi) : r[2]);
+    v.push_back((1 - pi) / ((1 - de) * mv));
+    v.push_back(pi / (de * mv));
+    v.push_back((pi / (1 - pi)) / (de / (1 - de)));
+    for (const char *s : {"post", "lrs", "lrd", "fac"}) nm.push_back(s);
+  }
+  // the chance of a matching pair in the database (Sjerps 2021, sec.
+  // 14.4): the product exactly up to 1e7 profiles, then three terms of its
+  // series, as .dbpair() of R/frns2.R
+  double pr = 0;
+  if (nv != std::floor(nv)) {
+    pr = NA;
+  } else if (nv < 2) {
+    pr = 0;
+  } else if ((nv - 1) * mv >= 1) {
+    pr = 1;
+  } else if (nv > 1e7) {
+    const double s1 = nv * (nv - 1) / 2, s2 = (nv - 1) * nv * (2 * nv - 1) / 6;
+    pr = -std::expm1(-(mv * s1 + mv * mv * s2 / 2 + mv * mv * mv * s1 * s1 / 3));
+  } else {
+    double s = 0, cc = 0;
+    for (double k = 1; k <= nv - 1; ++k) {
+      const double x = std::log1p(-mv * k), t = s + x;
+      cc += std::fabs(s) >= std::fabs(x) ? (s - t) + x : (x - t) + s;
+      s = t;
+    }
+    pr = -std::expm1(s + cc);
+  }
+  v.push_back(pr);
+  nm.push_back("pair");
+  out = nvec(sat<int>(v.size()), nm.data(), v.data());
   return true;
 }
 
@@ -2012,7 +2059,7 @@ const Ent ents[] = {
     {"cllr", "same diff", cllr},
     {"lrpost", "lr prior", lrpost},
     {"mixlr", "p np xp nd xd", mixlr},
-    {"dbsrch", "mp n pop?", dbsrch},
+    {"dbsrch", "mp n pop? prior? delta?", dbsrch},
     {"cllrmin", "same diff", cllrmin},
     {"lrcal", "same diff", lrcal},
     {"tipplt", "same diff", tipplt},

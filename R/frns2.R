@@ -244,13 +244,60 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' person; relatives, or other evidence, change it. None of the three is
 #' the chance that the matching person is innocent of the offence.
 #'
+#' @section Prior, two pairs of hypotheses, and Dawid's factor:
+#' Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
+#' \eqn{E} is that one person, Smith, of the \eqn{n} in the database
+#' matches and the others do not; \eqn{\pi} = `prior` is the prior
+#' probability that Smith is the donor and \eqn{\delta} = `delta` that
+#' the donor is in the database (\eqn{\pi \le \delta}{pi <= delta}).
+#' For \eqn{H_1}{H1}: Smith is the donor, against \eqn{H_2}{H2}: he is
+#' not, and for \eqn{H_1'}{H1'}: the donor is in the database, against
+#' \eqn{H_2'}{H2'}: he is not,
+#' \deqn{\mathrm{lrs} = \frac{1 - \pi}{(1 - \delta) m}, \quad
+#' \mathrm{lrd} = \frac{\pi}{\delta m}, \quad \mathrm{fac} =
+#' \frac{\pi / (1 - \pi)}{\delta / (1 - \delta)},}{lrs = (1 - pi) /
+#' ((1 - delta) m), lrd = pi / (delta m), fac = (pi / (1 - pi)) / (delta /
+#' (1 - delta)),}
+#' and both pairs give the posterior odds \eqn{\pi / ((1 - \delta)
+#' m)}{pi / ((1 - delta) m)}, so `post` \eqn{= 1 / (1 + (1 - \delta)
+#' m / \pi)}{= 1 / (1 + (1 - delta) m / pi)}. `fac`, at most 1, is the
+#' factor moved from the prior odds to the likelihood ratio when the
+#' second pair replaces the first: `lrd = fac * lrs`. With `pop` the
+#' priors are uniform, \eqn{\pi = 1/N} and \eqn{\delta = n/N}, which
+#' gives \eqn{\mathrm{lrs} = (N - 1)/((N - n) m)}{lrs = (N - 1) / ((N - n)
+#' m)}, \eqn{\mathrm{lrd} = 1/(n m)}{lrd = 1 / (n m)} and the `post`
+#' above. With \eqn{n = N} (`delta` of 1), `lrs` is infinite and `post`
+#' 1. The match probability is treated as known and the same for everyone;
+#' relatives and its estimation error are not allowed for.
+#'
+#' @section Matching pairs within the database:
+#' `pair` is the chance that a database of \eqn{n} unrelated profiles, each
+#' of profile probability \eqn{m}, holds at least one pair of matching
+#' profiles (the birthday problem; Sjerps 2021, sec. 14.4):
+#' \deqn{\mathrm{pair} = 1 - \prod_{k=1}^{n-1} (1 - k m) \approx 1 -
+#' e^{-n(n-1)m/2}.}{pair = 1 - prod_(k = 1)^(n - 1) (1 - k m), about 1 -
+#' exp(-n (n - 1) m / 2).}
+#' The product is computed exactly, as the sum of \eqn{\log(1 - k m)}{log(1
+#' - k m)}, for \eqn{n} up to \eqn{10^7}; above that from the first three
+#' terms of its series, \eqn{-\sum_j m^j S_j / j}{-sum_j m^j S_j / j} with
+#' \eqn{S_j = \sum_{k<n} k^j}{S_j = sum_(k < n) k^j}, whose omitted terms
+#' are below double precision wherever `pair` is not already 1. `pair` is 1
+#' when \eqn{(n - 1) m \ge 1}{(n - 1) m >= 1}, 0 for \eqn{n = 1}, and
+#' `NA` when \eqn{n} is not a whole number.
+#'
 #' @param mp The profile match probability: one number above 0 and at most 1.
 #' @param n The number of profiles searched, the match included.
 #' @param pop `NULL`, or the number of possible sources, at least `n`.
-#' @return A named numeric vector: `np`, `any` and, when `pop` is given,
-#'   `post`.
+#' @param prior,delta `NULL`, or (both together, not with `pop`) the prior
+#'   probability that the matching person is the donor and that the donor
+#'   is in the database: one number each, \eqn{0 < \pi \le \delta <
+#'   1}{0 < prior <= delta < 1}.
+#' @return A named numeric vector: `np`, `any`; when `pop` or `prior` and
+#'   `delta` are given, `post`, `lrs`, `lrd` and `fac`; and `pair`.
 #'
-#'   Errors: `mp` not above 0 and at most 1; `n` below 1; `pop` below `n`.
+#'   Errors: `mp` not above 0 and at most 1; `n` below 1; `pop` below `n`;
+#'   `pop` with `prior` or `delta`; `prior` or `delta` alone or outside
+#'   \eqn{0 < \pi \le \delta < 1}{0 < prior <= delta < 1}.
 #' @references
 #'   National Research Council (1996). *The Evaluation of Forensic DNA
 #'   Evidence*. National Academy Press, Washington, DC. Chapter 5.
@@ -260,11 +307,72 @@ mixlr <- function(p, np, xp, nd, xd) {
 #'   evidence when the suspect is identified through a database search.
 #'   *Journal of Forensic Sciences*, 41(4), 603-607.
 #'   \doi{10.1520/JFS13961J}
+#'
+#'   Dawid, A. P. (2001). Comment on Stockmarr (Likelihood ratios for
+#'   evaluating DNA evidence when the suspect is found through a database
+#'   search). *Biometrics*, 57.
+#'
+#'   Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+#'   database search and selection effects. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
+#'   Statistics*, ch. 14. Chapman and Hall/CRC, Boca Raton.
+#'   ISBN 978-1-138-29540-7.
 #' @examples
 #' dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
+#' # a prior from other evidence; a database of 100000 profiles
+#' dbsrch(mp = 1e-9, n = 1e5, prior = 1e-6, delta = 0.3)
 #' @export
-dbsrch <- function(mp, n, pop = NULL) {
-  .Call(C_clab_r_dbsrch, mp, n, pop)
+dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
+  f <- "dbsrch"
+  r <- .Call(C_clab_r_dbsrch, mp, n, pop)
+  hp <- !is.null(prior) || !is.null(delta)
+  if (hp && !is.null(pop)) {
+    .ckstop(f, "give `pop`, or `prior` and `delta`, not both")
+  }
+  m <- as.double(mp)
+  nv <- as.double(n)
+  if (hp) {
+    one <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x)
+    ok <- one(prior) && one(delta) && prior > 0 && delta < 1 &&
+      prior <= delta
+    if (!ok) {
+      .ckstop(f, paste("`prior` and `delta` must be one number each, with",
+                       "0 < `prior` <= `delta` < 1"))
+    }
+    a <- as.double(prior)
+    d <- as.double(delta)
+  } else if (!is.null(pop)) {
+    a <- 1 / as.double(pop)
+    d <- nv / as.double(pop)
+  }
+  if (hp || !is.null(pop)) {
+    post <- if (hp) 1 / (1 + (1 - d) * m / a) else r[["post"]]
+    r <- c(r[c("np", "any")], post = post, lrs = (1 - a) / ((1 - d) * m),
+           lrd = a / (d * m), fac = (a / (1 - a)) / (d / (1 - d)))
+  }
+  c(r, pair = .dbpair(m, nv))
+}
+
+#' The chance of a matching pair among n profiles of probability m: the
+#' product exactly up to 1e7 profiles, then three terms of its series.
+#' @noRd
+.dbpair <- function(m, n) {
+  if (n != floor(n)) return(NA_real_)
+  if (n < 2) return(0)
+  if ((n - 1) * m >= 1) return(1)
+  if (n > 1e7) {
+    s1 <- n * (n - 1) / 2
+    s2 <- (n - 1) * n * (2 * n - 1) / 6
+    return(-expm1(-(m * s1 + m^2 * s2 / 2 + m^3 * s1^2 / 3)))
+  }
+  s <- 0
+  k <- 1
+  while (k <= n - 1) {
+    e <- min(n - 1, k + 999999)
+    s <- s + sum(log1p(-m * seq(k, e)))
+    k <- e + 1
+  }
+  -expm1(s)
 }
 
 #' Log-likelihood-ratio cost after recalibration

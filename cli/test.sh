@@ -88,7 +88,7 @@ done < "$here/testf.tsv"
 cd "$od" || exit 2
 # the shortest digits that read back the same, on every system
 eq "format" "$("$c" lrpost -j --lr 2 --prior 0.5)" '0.6666666666666666'
-eq "format, exponent" "$("$c" dbsrch -j --mp 1e-20 --n 1)" '{"np":1e-20,"any":1e-20}'
+eq "format, exponent" "$("$c" dbsrch -j --mp 1e-20 --n 1)" '{"np":1e-20,"any":1e-20,"pair":0}'
 # a grid made by adding steps: these digits where a double is a double, and
 # within the bound on x87, whose extended precision gives -1.8 for the second
 ck "format, grid" "$("$c" eceplt -j --same 10 --diff 0.1 | sed 's/^{"lo":\[\([^]]*\)\].*/\1/' | cut -d, -f14,15,50-52)" \

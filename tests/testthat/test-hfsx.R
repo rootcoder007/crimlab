@@ -266,3 +266,67 @@ test_that("patidx(theta =) reproduces Table 12.4 of Weir (2021)", {
   expect_error(patidx(c(12, 14), c(14, 15), c(0.1, 0.2), c(12, 12),
                       theta = NA), "`theta` must be one number")
 })
+
+test_that("dbsrch() gives both pairs of hypotheses and Dawid's factor", {
+  m <- 1e-6
+  n <- 1e4
+  r <- dbsrch(m, n, prior = 1e-5, delta = 0.2)
+  # Sjerps (2021, sec. 14.2-14.3)
+  expect_equal(r[["lrs"]], (1 - 1e-5) / (0.8 * m), tolerance = 1e-14)
+  expect_equal(r[["lrd"]], 1e-5 / (0.2 * m), tolerance = 1e-14)
+  expect_equal(r[["fac"]], (1e-5 / (1 - 1e-5)) / (0.2 / 0.8),
+               tolerance = 1e-14)
+  expect_equal(r[["post"]], 1 / (1 + 0.8 * m / 1e-5), tolerance = 1e-14)
+  expect_equal(r[["lrd"]], r[["fac"]] * r[["lrs"]], tolerance = 1e-14)
+  # the same posterior odds from either pair
+  po <- r[["post"]] / (1 - r[["post"]])
+  expect_equal(po, 1e-5 / (1 - 1e-5) * r[["lrs"]], tolerance = 1e-12)
+  expect_equal(po, 0.2 / 0.8 * r[["lrd"]], tolerance = 1e-12)
+  expect_named(r, c("np", "any", "post", "lrs", "lrd", "fac", "pair"))
+  # uniform priors from pop: (N - 1) / ((N - n) p), 1 / (n p)
+  u <- dbsrch(m, n, pop = 1e6)
+  expect_equal(u[["lrs"]], (1e6 - 1) / ((1e6 - n) * m), tolerance = 1e-12)
+  expect_equal(u[["lrd"]], 1 / (n * m), tolerance = 1e-12)
+  expect_equal(u[["fac"]], (1e6 - n) / ((1e6 - 1) * n), tolerance = 1e-12)
+  expect_equal(u[["post"]], 1 / (1 + (1e6 - n) * m), tolerance = 1e-14)
+  expect_equal(u[["post"]],
+               dbsrch(m, n, prior = 1e-6, delta = n / 1e6)[["post"]],
+               tolerance = 1e-12)
+  expect_named(dbsrch(m, n), c("np", "any", "pair"))
+  expect_error(dbsrch(m, n, pop = 1e6, prior = 0.1, delta = 0.2),
+               "give `pop`, or `prior` and `delta`, not both")
+  expect_error(dbsrch(m, n, prior = 0.1), "`prior` and `delta` must be")
+  expect_error(dbsrch(m, n, prior = 0.3, delta = 0.2), "`prior` and `delta`")
+  expect_error(dbsrch(m, n, prior = 0.1, delta = 1), "`prior` and `delta`")
+  expect_error(dbsrch(m, n, prior = 0, delta = 0.5), "`prior` and `delta`")
+})
+
+test_that("dbsrch()$pair is the birthday chance of a matching pair", {
+  bp <- function(m, n) {
+    s <- 0
+    k <- 1
+    while (k <= n - 1) {
+      e <- min(n - 1, k + 999999)
+      s <- s + sum(log1p(-m * seq(k, e)))
+      k <- e + 1
+    }
+    -expm1(s)
+  }
+  expect_equal(dbsrch(0.01, 50)[["pair"]], 1 - prod(1 - (1:49) * 0.01),
+               tolerance = 1e-14)
+  # Sjerps (2021, sec. 14.4): n = 100000 and p = 1e-9 give 99 percent;
+  # n = 1 / sqrt(p) gives 1 - exp(-1/2), 40 percent
+  p1 <- dbsrch(1e-9, 1e5)[["pair"]]
+  expect_equal(p1, bp(1e-9, 1e5), tolerance = 1e-13)
+  expect_equal(p1, 1 - exp(-1e10 * 1e-9 / 2), tolerance = 1e-4)
+  expect_equal(round(p1, 2), 0.99)
+  expect_equal(dbsrch(1e-8, 1e4)[["pair"]], 1 - exp(-0.5), tolerance = 1e-4)
+  # above 1e7 profiles: the series, to double precision
+  expect_equal(dbsrch(1e-16, 2e7)[["pair"]], bp(1e-16, 2e7),
+               tolerance = 1e-12)
+  expect_equal(dbsrch(1e-17, 3e7)[["pair"]], bp(1e-17, 3e7),
+               tolerance = 1e-12)
+  expect_identical(dbsrch(1e-3, 1)[["pair"]], 0)
+  expect_identical(dbsrch(0.2, 6)[["pair"]], 1)
+  expect_identical(dbsrch(1e-3, 10.5)[["pair"]], NA_real_)
+})

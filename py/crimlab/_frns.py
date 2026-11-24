@@ -180,7 +180,8 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
     return vec(_clab.mixlr(pv, g, _names(np), xp, _names(nd), xd))
 
 
-def dbsrch(mp: float, n: float, pop: float | None = None) -> Vector:
+def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = None,
+           delta: float | None = None) -> Vector:
     """Database search.
 
     What a match found by trawling a database is worth: ``np``, the match
@@ -195,17 +196,28 @@ def dbsrch(mp: float, n: float, pop: float | None = None) -> Vector:
     mp : the profile match probability, above 0 and at most 1.
     n : the number of profiles searched, the match included.
     pop : None, or the number of possible sources, at least ``n``.
+    prior, delta : None, or (both, not with ``pop``) the prior probability
+        that the matching person is the donor and that the donor is in the
+        database, :math:`0 < \\pi \\le \\delta < 1`.
 
     Returns
     -------
-    ``np``, ``any`` and, with ``pop``, ``post``.
+    ``np``, ``any``; with ``pop`` or ``prior`` and ``delta``, ``post``,
+    ``lrs`` (:math:`(1-\\pi)/((1-\\delta)m)`, Smith is the donor against
+    not), ``lrd`` (:math:`\\pi/(\\delta m)`, the donor is in the database
+    against not) and ``fac`` (Dawid's factor, ``lrd / lrs``); and ``pair``,
+    the chance of a matching pair within the database,
+    :math:`1 - \\prod_{k<n}(1 - km)` (Sjerps 2021, secs. 14.2-14.4). The
+    help page of R's ``dbsrch()`` states every formula.
 
     Examples
     --------
     >>> {k: round(v, 6) for k, v in dbsrch(1e-9, 5e6, pop=3e7).items()}
-    {'np': 0.005, 'any': 0.004988, 'post': 0.97561}
+    {'np': 0.005, 'any': 0.004988, 'post': 0.97561, 'lrs': 1199999960.0, 'lrd': 200.0, 'fac': 0.0, 'pair': 1.0}
     """
-    return vec(_clab.dbsrch(mp, n, pop))
+    from ._util import jcall
+
+    return jcall("dbsrch", mp=mp, n=n, pop=pop, prior=prior, delta=delta)
 
 
 def cllrmin(same: Vec, diff: Vec) -> Vector:
