@@ -26,7 +26,8 @@ poltr(
 }
 \arguments{
 \item{x}{The covariates: a numeric matrix or a data frame of numeric
-columns, one row per observation.}
+columns, one row per observation. For \code{print()}, a result of
+\code{poltr()}.}
 
 \item{y}{The outcome: one finite number per row. Not needed with
 \code{score}.}
@@ -56,7 +57,7 @@ matrix as \code{score}.}
 \item{bins}{The most cut points tried per covariate: a whole number,
 at least 2; \code{Inf} for every distinct value.}
 
-\item{object, x}{A result of \code{poltr()}; for \code{predict()}, \code{newx} is
+\item{object}{A result of \code{poltr()}; for \code{predict()}, \code{newx} is
 then the covariates of the rows to assign.}
 
 \item{newx}{The rows to assign an action: a matrix or data frame with
