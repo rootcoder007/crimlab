@@ -81,10 +81,13 @@ values, and \code{size(m)}, the size of a model. The built-in learners have
 the names \code{\link[=suplrn]{suplrn()}} uses: \code{"glm"} (logistic regression by weighted
 maximum likelihood, \code{\link[stats:glm.fit]{stats::glm.fit()}} with the quasi-binomial family so
 that weights need not be whole), \code{"lasso"} (\code{\link[=enpath]{enpath()}} with
-\code{fam = "binomial"}, the penalty chosen by its own 5-fold
-cross-validation at the least deviance, folds dealt round robin in row
-order) and \code{"forest"} (\code{\link[=rfor]{rfor()}} on the 0/1 outcome, 500 trees, its
-predictions clipped to [0, 1]). Class weights \eqn{w_i = c} for
+\code{fam = "binomial"} and the weights as its \code{w}, so that the loss of row
+\eqn{i} is weighted by \eqn{w_i / \sum_k w_k}{w_i / sum_k w_k}, the
+penalty chosen by its own 5-fold cross-validation at the least weighted
+deviance, folds dealt round robin in row order) and \code{"forest"}
+(\code{\link[=rfor]{rfor()}} on the 0/1 outcome, 500 trees, its bootstrap bags drawn with
+probabilities \eqn{w_i / \sum_k w_k}{w_i / sum_k w_k}, its predictions
+clipped to [0, 1]). Class weights \eqn{w_i = c} for
 \eqn{y_i = 1} and 1 for \eqn{y_i = 0} take each value \eqn{c} of \code{cw}
 (the \eqn{W^+}{W+} of Zeng, Ustun and Rudin; Berk 2019, sec. 5.3, uses
 such weights to set the cost ratio).
@@ -128,9 +131,10 @@ test figures are noisy.
 
 The cases are exchangeable; the test split and the folds are random
 unless given. \code{seed} sets R's generator for the split and the outer
-folds and restores it afterwards; the inner folds are deterministic. A
-learner without case weights (the built-in \code{"lasso"} and \code{"forest"})
-is refused for a class weight other than 1. Missing values are refused.
+folds and restores it afterwards; the inner folds are deterministic.
+Every built-in learner takes the class weights; a learner given as a
+list is handed them as \code{w} and must use them itself. Missing values
+are refused.
 Failures of a learner are not caught. Time: about \eqn{(K + 1)(K
 |\mathrm{grid}| + 1)}{(K + 1)(K |grid| + 1)} fits per learner and class
 weight.
