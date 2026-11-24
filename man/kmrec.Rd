@@ -38,8 +38,9 @@ numbers from 1, one per row (not with \code{unit}).}
 \value{
 An object of class \code{kmrec}, a list: \code{km}, one row per group and
 distinct time (\code{grp}, \code{time}, \code{nrisk}, \code{nevent}, \code{ncens}, \code{surv},
-\code{se}, \code{lo}, \code{hi}, \code{cumhaz}); \code{med}, one row per group (\code{grp}, \code{n}, \code{events},
-\code{median}, \code{NA} when the curve never reaches 1/2); \code{lr}, \code{NULL} for one
+\code{se}, \code{lo}, \code{hi}, \code{cumhaz}); \code{med}, one row per group (\code{grp}, \code{n},
+\code{events}, \code{median}, \code{NA} when the curve never reaches 1/2); \code{lr},
+\code{NULL} for one
 group, otherwise the log-rank \code{stat}, \code{df} and \code{p}; \code{n}, the durations;
 and \code{level}.
 }

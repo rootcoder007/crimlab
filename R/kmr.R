@@ -65,8 +65,9 @@
 #'   numbers from 1, one per row (not with `unit`).
 #' @return An object of class `kmrec`, a list: `km`, one row per group and
 #'   distinct time (`grp`, `time`, `nrisk`, `nevent`, `ncens`, `surv`,
-#'   `se`, `lo`, `hi`, `cumhaz`); `med`, one row per group (`grp`, `n`, `events`,
-#'   `median`, `NA` when the curve never reaches 1/2); `lr`, `NULL` for one
+#'   `se`, `lo`, `hi`, `cumhaz`); `med`, one row per group (`grp`, `n`,
+#'   `events`, `median`, `NA` when the curve never reaches 1/2); `lr`,
+#'   `NULL` for one
 #'   group, otherwise the log-rank `stat`, `df` and `p`; `n`, the durations;
 #'   and `level`.
 #' @references
