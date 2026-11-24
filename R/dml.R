@@ -128,6 +128,35 @@
 #' several columns of
 #' `fold`; an arm mean that is not finite.
 #'
+#' @section Forest propensities:
+#' The default `mtry` of `"forest"`, \eqn{\min(\lceil \sqrt p + 20 \rceil,
+#' p)}{min(ceiling(sqrt(p) + 20), p)} (the rule of 'grf', chosen for
+#' [rfor()] by prediction error with 20 and 200 columns), is every column
+#' when \eqn{p \le 26}{p <= 26}. The trees are then bagged trees grown to
+#' nodes of 10 rows, strongly correlated with each other, and with coarse
+#' covariates (integer codes) their out-of-fold propensities pile up at 0
+#' and 1. The scores then carry weights \eqn{1 / \hat m}{1 / m} and
+#' \eqn{1 / (1 - \hat m)}{1 / (1 - m)} of up to \eqn{1 / t}{1 / trim}, and
+#' the estimate itself is more variable: its standard error is wide because
+#' the estimate is, not because the variance formula is wrong. On the
+#' welfare experiment of the General Social Survey made observational by
+#' selecting rows on age and political views (9078 rows, six integer
+#' covariates, true propensities from 0.15 to 0.85), `model = "irm"`,
+#' `lrn = "forest"`, `ntree = 200` and `trim = 0.01` gave out-of-fold
+#' propensities from 0 to 1 (3.3 per cent outside 0.02 to 0.98) and a
+#' standard error of 0.037; on the same folds `mtry = 2` gave 0.013 and
+#' `hon = TRUE` 0.011, and 'grf' 0.012 on the same rows. In 100 simulated
+#' samples of 2000 rows with such covariates (`dev/dmlcov.R`), the 95 per
+#' cent intervals covered the true effect in 95, 97 and 96 per cent of the
+#' samples for the default forests, honest forests (`hon = TRUE`) and a
+#' forest outcome with a logistic propensity (`lrnd = "glm"`), with mean
+#' standard errors 0.066, 0.025 and 0.033 against standard deviations of
+#' the estimates of 0.060, 0.028 and 0.028: the default is valid but
+#' wasteful. For propensities from a forest with few columns use
+#' `hon = TRUE`, a smaller `mtry`, or another `lrnd`, and look at the range
+#' of `pred[, "m", ]` first; trimming bounds the scores, it does not make
+#' the propensities right.
+#'
 #' @param y The outcome: one number per row of `x` (for `"did"`, the
 #'   change between the periods; for `"ssm"`, `NA` allowed where `s` is 0).
 #' @param d The treatment: numbers (`"plr"`, `"pliv"`) or 0 and 1.
