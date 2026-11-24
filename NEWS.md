@@ -1,8 +1,8 @@
 # crimlab 0.1.0
 
-* The licence is now the GNU General Public License, version 3 or later
-  (GPL-3.0-or-later); versions up to 0.0.4 were released under
-  Apache-2.0 WITH LLVM-exception.
+* The licence is the GNU Affero General Public License, version 3 or later
+  (AGPL-3.0-or-later), from 0.1.0; earlier releases keep the licence they
+  were published under (up to 0.0.4, Apache-2.0 WITH LLVM-exception).
 * Small counts and missing outcomes. `smlci()` gives intervals for small
   counts: for a proportion Wilson's, Clopper and Pearson's exact, Agresti
   and Coull's, the Jeffreys and the mid-p interval; for a count or a rate

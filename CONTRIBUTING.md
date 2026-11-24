@@ -27,4 +27,4 @@ Before a pull request:
   `inst/lean` to still build.
 
 By contributing you agree that your contribution is licensed under the
-package licence (GPL-3.0-or-later).
+package licence (AGPL-3.0-or-later).
