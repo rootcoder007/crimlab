@@ -2496,7 +2496,7 @@ const Ent ents[] = {
     {"prpmap", "x y? v rmax?", prpmap},
     {"eofst", "z k?", eofst},
     {"tpsurf", "x y z lam? nx? ny?", tpsurf},
-    {"dagcol", "from to triple?", dagcol},
+    {"dagcol", "from to triple? x? y? adj? find? maxk?", dagcol},
     {"gologt", "data y x par? lev? level? maxit? fam?", gologt},
     {"gocoef", "object v?", gocoef},
     {"xpshap", "x f newx? y? nsamp? seed? lctl?", xpshap},

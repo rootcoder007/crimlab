@@ -27,19 +27,66 @@
 #'
 #'   Errors: `from` and `to` not labels of one length with at least one
 #'   edge, or with missing values; a cycle or a self-loop; `triple` not
-#'   three labels of nodes of the graph.
+#'   three labels of nodes of the graph; `x` and `y` not two different
+#'   nodes; `adj` not nodes other than `x` and `y`; neither `adj` nor
+#'   `find = TRUE` with `x` and `y`; `find` not `TRUE` or `FALSE`; `maxk`
+#'   not a whole number from 0 to 10; more than 10000 back-door paths, or
+#'   more than 100000 candidate sets.
+#'
+#' @section The back-door criterion:
+#'   With `x` and `y`, the function asks whether adjusting for the set
+#'   \eqn{Z} = `adj` identifies the effect of `x` on `y`. By the back-door
+#'   criterion (Pearl 2009, Definition 3.3.1 and Theorem 3.3.2), \eqn{Z}
+#'   is valid when no member of \eqn{Z} is a descendant of \eqn{x} and
+#'   \eqn{Z} blocks every back-door path, every path between \eqn{x} and
+#'   \eqn{y} whose first edge points into \eqn{x}; then
+#'   \deqn{P(y \mid do(x)) = \sum_z P(y \mid x, z) P(z).}{P(y | do(x)) =
+#'   sum_z P(y | x, z) P(z).}
+#'   A path is blocked by \eqn{Z} when one of its inner nodes is a
+#'   non-collider on the path (not \eqn{a \to v \leftarrow b}{a -> v <- b})
+#'   that is in \eqn{Z}, or a collider on the path that is not in
+#'   \eqn{Z} and has no descendant in \eqn{Z} (d-separation; Pearl 2009,
+#'   Definition 1.2.3). The paths are enumerated: every simple path from
+#'   \eqn{x} that starts along an edge into \eqn{x} and ends at \eqn{y},
+#'   by depth-first search over the neighbours of each node in the order of
+#'   `nodes`; the work grows with the number of paths, so graphs with more
+#'   than 10000 back-door paths are refused. `valid` is the verdict,
+#'   `open` the paths left open, written with arrows (`"Z <- R -> Y"`),
+#'   and `desc` the members of \eqn{Z} that descend from \eqn{x}.
+#'
+#'   With `find = TRUE`, the sets of at most `maxk` nodes that are neither
+#'   \eqn{x}, \eqn{y} nor descendants of \eqn{x} are tried by size and,
+#'   within a size, in the order of [utils::combn()] on `nodes`; `sets`
+#'   lists the valid ones that contain no smaller valid set (the minimal
+#'   valid sets up to that size; the empty set when there is no back-door
+#'   path). A set of more than `maxk` nodes is never tried, so an empty
+#'   `sets` says only that no valid set of that size exists.
+#'
+#'   The criterion is one sufficient condition: an effect may be
+#'   identified by other means (the front-door criterion, instruments, the
+#'   general adjustment criterion) when no back-door set exists, and
+#'   nothing here asks about those. The verdict concerns the graph as given.
 #'
 #' @param from,to The labels of the cause and the effect of each edge:
 #'   vectors of the same length (at least one edge) with no missing values.
 #' @param triple `NULL` or three labels of nodes, `a`, `c` and `b`: whether
 #'   `a -> c <- b` is a collider of the graph, and whether it is shielded.
-#' @param x For `print()`, a `dagcol` result.
+#' @param x The exposure, a label of a node (for `print()`, a `dagcol`
+#'   result).
+#' @param y `NULL`, or the outcome: a label of a node.
+#' @param adj `NULL`, or the adjustment set to check: labels of nodes
+#'   other than `x` and `y` (`character(0)` for the empty set).
+#' @param find `TRUE` to list the minimal valid adjustment sets.
+#' @param maxk The largest set tried by `find`: a whole number from 0 to
+#'   10.
 #' @inheritParams cemtch
 #' @return An object of class `dagcol`, a list: `col`, a data frame with one
 #'   row per collider (`a`, `c`, `b` and `shielded`, whether `a` and `b`
 #'   are adjacent); `nodes`, the labels in order; `nedge`, the edges once
 #'   repeats are merged; and `query`, `NULL` or for `triple` the logical
-#'   values `collider` and `shielded`.
+#'   values `collider` and `shielded`. With `x`, `y` and `adj` also
+#'   `valid`, `open` and `desc`; with `find`, `sets`, a list of label
+#'   vectors.
 #' @references Pearl, J. (2009). *Causality: Models, Reasoning, and
 #'   Inference* (2nd ed.). Cambridge: Cambridge University Press.
 #'   \doi{10.1017/CBO9780511803161}
@@ -61,8 +108,14 @@
 #'             c("arrest", "arrest", "arrest", "record"))
 #' g
 #' dagcol(c("a", "b", "a"), c("c", "c", "b"), triple = c("a", "c", "b"))$query
+#' # the effect of Z on Y with A -> Z, A -> Y, R -> Z, R -> Y
+#' g <- dagcol(c("A", "A", "Z", "R", "R"), c("Z", "Y", "Y", "Z", "Y"),
+#'             x = "Z", y = "Y", adj = "A", find = TRUE)
+#' g$open
+#' g$sets
 #' @export
-dagcol <- function(from, to, triple = NULL) {
+dagcol <- function(from, to, triple = NULL, x = NULL, y = NULL, adj = NULL,
+                   find = FALSE, maxk = 4) {
   f <- "dagcol"
   .dgedge(from, to, f)
   from <- as.character(from)
@@ -74,8 +127,11 @@ dagcol <- function(from, to, triple = NULL) {
                     b = nodes[r$b + 1L], shielded = r$sh,
                     stringsAsFactors = FALSE)
   q <- if (is.null(triple)) NULL else .dgtrip(triple, nodes, col, f)
-  structure(list(col = col, nodes = nodes, nedge = r$nedge, query = q),
-            class = "dagcol")
+  out <- list(col = col, nodes = nodes, nedge = r$nedge, query = q)
+  if (!is.null(x) || !is.null(y) || !is.null(adj) || !isFALSE(find)) {
+    out <- c(out, .dgbd(from, to, nodes, x, y, adj, find, maxk, f))
+  }
+  structure(out, class = "dagcol")
 }
 
 #' @rdname dagcol
@@ -90,7 +146,161 @@ print.dagcol <- function(x, ...) {
     cat("triple: collider ", q[["collider"]], ", shielded ", q[["shielded"]],
         "\n", sep = "")
   }
+  if (!is.null(x[["valid"]])) {
+    cat("adjustment set: valid ", x[["valid"]], "\n", sep = "")
+    for (p in x[["open"]]) cat("  open: ", p, "\n", sep = "")
+    if (length(x[["desc"]])) {
+      cat("  descendants of x: ", paste(x[["desc"]], collapse = ", "), "\n",
+          sep = "")
+    }
+  }
+  if (!is.null(x[["sets"]])) {
+    cat("minimal valid sets:", length(x[["sets"]]), "\n")
+    for (s in x[["sets"]]) {
+      cat("  {", paste(s, collapse = ", "), "}\n", sep = "")
+    }
+  }
   invisible(x)
+}
+
+#' The back-door check of `adj` and the minimal valid sets (`find`), by
+#' enumeration of the back-door paths.
+#' @noRd
+.dgbd <- function(from, to, nodes, x, y, adj, find, maxk, f) {
+  one <- function(v) {
+    is.atomic(v) && length(v) == 1L && !is.na(v) && as.character(v) %in% nodes
+  }
+  if (!one(x) || !one(y) || as.character(x) == as.character(y)) {
+    .ckstop(f, paste("`x` and `y` must be two different labels of nodes of",
+                     "the graph"))
+  }
+  xi <- match(as.character(x), nodes)
+  yi <- match(as.character(y), nodes)
+  if (!is.null(adj)) {
+    a <- if (is.atomic(adj)) as.character(adj)
+    if (is.null(a) || anyNA(adj) || !all(a %in% nodes) ||
+        any(a %in% nodes[c(xi, yi)])) {
+      .ckstop(f, paste("`adj` must be labels of nodes of the graph other",
+                       "than `x` and `y`"))
+    }
+  }
+  if (!isTRUE(find) && !isFALSE(find)) {
+    .ckstop(f, "`find` must be TRUE or FALSE")
+  }
+  okk <- is.numeric(maxk) && length(maxk) == 1L && !is.na(maxk) &&
+    maxk == round(maxk) && maxk >= 0 && maxk <= 10
+  if (!okk) .ckstop(f, "`maxk` must be a whole number from 0 to 10")
+  if (is.null(adj) && !find) {
+    .ckstop(f, "`x` and `y` need `adj` or `find = TRUE`")
+  }
+  g <- .dggraph(match(from, nodes), match(to, nodes), length(nodes))
+  ps <- .dgpaths(g, xi, yi, f)
+  out <- list()
+  if (!is.null(adj)) {
+    z <- sort(unique(match(a, nodes)))
+    op <- ps[!vapply(ps, .dgblk, NA, g = g, z = z)]
+    out$valid <- !any(z %in% g$de[[xi]]) && !length(op)
+    out$open <- vapply(op, .dgtxt, "", g = g, nodes = nodes)
+    out$desc <- nodes[intersect(z, g$de[[xi]])]
+  }
+  if (find) {
+    out$sets <- lapply(.dgfind(g, ps, xi, yi, maxk, f), function(s) nodes[s])
+  }
+  out
+}
+
+#' Children, parents, neighbours (in node order) and descendants.
+#' @noRd
+.dggraph <- function(fi, ti, nn) {
+  ch <- lapply(seq_len(nn), function(v) sort(unique(ti[fi == v])))
+  pa <- lapply(seq_len(nn), function(v) sort(unique(fi[ti == v])))
+  nb <- lapply(seq_len(nn), function(v) sort(unique(c(ch[[v]], pa[[v]]))))
+  de <- lapply(seq_len(nn), function(v) {
+    s <- integer(0)
+    q <- ch[[v]]
+    while (length(q)) {
+      w <- q[1L]
+      q <- q[-1L]
+      if (!(w %in% s)) {
+        s <- c(s, w)
+        q <- c(q, ch[[w]])
+      }
+    }
+    sort(s)
+  })
+  list(ch = ch, pa = pa, nb = nb, de = de)
+}
+
+#' The back-door paths from xi to yi, depth first, neighbours in order.
+#' @noRd
+.dgpaths <- function(g, xi, yi, f) {
+  ps <- list()
+  st <- lapply(rev(g$pa[[xi]]), function(p) c(xi, p))
+  while (length(st)) {
+    p <- st[[length(st)]]
+    st[[length(st)]] <- NULL
+    v <- p[length(p)]
+    if (v == yi) {
+      ps[[length(ps) + 1L]] <- p
+      if (length(ps) > 10000L) {
+        .ckstop(f, paste("the graph has more than 10000 back-door paths",
+                         "from `x` to `y`"))
+      }
+      next
+    }
+    nx <- setdiff(g$nb[[v]], p)
+    for (w in rev(nx)) st[[length(st) + 1L]] <- c(p, w)
+  }
+  ps
+}
+
+#' Whether the set z blocks the path p.
+#' @noRd
+.dgblk <- function(p, g, z) {
+  for (i in seq_len(length(p) - 2L) + 1L) {
+    v <- p[i]
+    cl <- v %in% g$ch[[p[i - 1L]]] && v %in% g$ch[[p[i + 1L]]]
+    if (cl && !(v %in% z) && !any(g$de[[v]] %in% z)) return(TRUE)
+    if (!cl && v %in% z) return(TRUE)
+  }
+  FALSE
+}
+
+#' A path as text with its arrows.
+#' @noRd
+.dgtxt <- function(p, g, nodes) {
+  s <- nodes[p[1L]]
+  for (i in seq_len(length(p) - 1L)) {
+    ar <- if (p[i + 1L] %in% g$ch[[p[i]]]) " -> " else " <- "
+    s <- paste0(s, ar, nodes[p[i + 1L]])
+  }
+  s
+}
+
+#' The minimal valid adjustment sets of at most maxk nodes.
+#' @noRd
+.dgfind <- function(g, ps, xi, yi, maxk, f) {
+  cand <- setdiff(seq_along(g$ch), c(xi, yi, g$de[[xi]]))
+  ks <- 0:min(maxk, length(cand))
+  if (sum(choose(length(cand), ks)) > 1e5) {
+    .ckstop(f, "more than 100000 candidate sets: lower `maxk`")
+  }
+  found <- list()
+  for (k in ks) {
+    cs <- if (k == 0L) {
+      list(integer(0))
+    } else {
+      lapply(utils::combn(length(cand), k, simplify = FALSE),
+             function(i) cand[i])
+    }
+    for (s in cs) {
+      sup <- any(vapply(found, function(t) all(t %in% s), NA))
+      if (!sup && !any(vapply(ps, function(p) !.dgblk(p, g, s), NA))) {
+        found[[length(found) + 1L]] <- s
+      }
+    }
+  }
+  found
 }
 
 #' The edges: labels of the same length, at least one, none missing.
