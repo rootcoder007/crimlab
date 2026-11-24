@@ -13,7 +13,8 @@ lnroc(
   far = NULL,
   nboot = 0,
   seed = NULL,
-  level = 0.95
+  level = 0.95,
+  prev = NULL
 )
 }
 \arguments{
@@ -42,15 +43,20 @@ generator, or one whole number from 0.}
 
 \item{level}{The confidence level of the intervals: one number strictly
 between 0 and 1.}
+
+\item{prev}{\code{NULL}, or the prior chance that the suspect is the culprit,
+for the predictive values: one number strictly between 0 and 1.}
 }
 \value{
 An object of class \code{lnroc}, a list: \code{roc}, one row per
-procedure (\code{proc}, when given) and cut (\code{conf}, \code{hr}, \code{far}, \code{dr});
+procedure (\code{proc}, when given) and cut (\code{conf}, \code{hr}, \code{far}, \code{dr},
+\code{dprime}, \code{dpp}, and with \code{prev} \code{ppv} and \code{npv});
 \code{cac}, one row per procedure and confidence level (\code{conf}, \code{hr},
 \code{far}, \code{acc}); \code{pauc}, one row per procedure (\code{pauc}, \code{se}, \code{lo},
 \code{hi}, and \code{diff}, \code{dse}, \code{p} against the first procedure; the
-standard errors \code{NA} without the bootstrap); \code{far}, the false alarm
-rate used; \code{size}; and \code{nboot}.
+standard errors \code{NA} without the bootstrap; \code{dpp}, the mean deviation
+from perfect performance); \code{far}, the false alarm rate used; \code{size};
+and \code{nboot}.
 }
 \description{
 Asks how well a lineup procedure lets witnesses tell the culprit from an
@@ -110,6 +116,41 @@ correct, \eqn{\mathrm{acc} = h_c / (h_c + f_c)}{acc = h_c / (h_c +
 that level alone, which assumes guilty and innocent suspects equally
 common.
 }
+}
+\section{Discriminability, DPP and predictive values}{
+
+Liu, Kafadar, Garrett and Yaffe (2021, ch. 21) add three summaries of
+each point of the curve, given here as columns of \code{roc}:
+\itemize{
+\item \code{dprime}, the discriminability \eqn{d' = z(\mathrm{hr}) -
+  z(\mathrm{far})}{d' = z(hr) - z(far)} (their eq. 21.2), \eqn{z} the
+standard normal quantile; infinite when a rate is 0 or 1. Under the
+equal-variance normal model it equals \eqn{\sqrt 2\, z(\mathrm{AUC})}{
+  sqrt(2) z(AUC)}; that model is not checked here.
+\item \code{dpp}, the deviation from perfect performance of Smith et al. (2019)
+as their eq. 21.6 gives it, \eqn{\mathrm{DPP}(c) = [1 -
+  \mathrm{hr}(c)] + \mathrm{far}(c)}{DPP(c) = (1 - hr(c)) + far(c)}, 0
+for a perfect procedure; the column \code{dpp} of \code{pauc} is its mean over
+the procedure's cuts, the index of the whole curve.
+\item With \code{prev}, the chance \eqn{p} that the suspect is the culprit, the
+positive and negative predictive values of an identification at the
+cut (their eqs. 21.20 to 21.23),
+\deqn{\mathrm{ppv} = \frac{\mathrm{hr}\, p}{\mathrm{hr}\, p +
+  \mathrm{far}\, (1 - p)}, \quad \mathrm{npv} = \frac{(1 -
+  \mathrm{far}) (1 - p)}{(1 - \mathrm{hr})\, p + (1 - \mathrm{far})
+  (1 - p)},}{ppv = hr p / (hr p + far (1 - p)), npv = (1 - far) (1 - p)
+  / ((1 - hr) p + (1 - far) (1 - p)),}
+that is \eqn{1 / (1 + 1 / (O \cdot \mathrm{dr}))}{1 / (1 + 1 / (O
+  dr))} and \eqn{1 / (1 + O \cdot \mathrm{LR}^-)}{1 / (1 + O LR-)}
+with \eqn{O = p / (1 - p)} and \eqn{\mathrm{LR}^- = (1 -
+  \mathrm{hr}) / (1 - \mathrm{far})}{LR- = (1 - hr) / (1 - far)}.
+The value of \eqn{p} is an assumption about how often the police
+put the culprit in a lineup, which the experiment does not show.
+}
+
+No intervals are given for these columns, and the simultaneous
+confidence bands and the over/underconfidence statistic that chapter
+reviews are not computed: it does not print their formulas.
 
 The curves compare procedures over many witnesses; they do not say
 whether one witness's identification is correct, and the accuracy of
@@ -120,6 +161,7 @@ The ROC points and the partial areas reproduce the rates of Table 3 of
 Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
 (see the tests).
 }
+
 \examples{
 set.seed(3)
 n <- 400
@@ -132,6 +174,8 @@ conf <- ifelse(pick == "none", NA, sample(1:5, n, TRUE))
 r <- lnroc(tp, pick, conf, proc = proc, nboot = 200, seed = 1)
 r$pauc
 plot(r$roc$far, r$roc$hr, col = factor(r$roc$proc))
+# predictive values if one lineup in three holds the culprit
+lnroc(tp, pick, conf, proc = proc, prev = 1 / 3)$roc
 }
 \references{
 Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver operating
@@ -145,6 +189,18 @@ confidence-accuracy characteristic analysis in investigations of system
 variables and estimator variables that affect eyewitness memory.
 \emph{Journal of Applied Research in Memory and Cognition}, 4(2), 93-102.
 \doi{10.1016/j.jarmac.2015.01.003}
+
+Smith, A. M., Lampinen, J. M., Wells, G. L., Smalarz, L. and
+Mackovichova, S. (2019). Deviation from perfect performance measures
+the diagnostic utility of eyewitness lineups but partial area under
+the ROC curve does not. \emph{Journal of Applied Research in Memory and
+Cognition}, 8(1), 50-59.
+
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+new statistical approaches to eyewitness evidence. In Banks, D.,
+Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
+Forensic Statistics}, ch. 21. Chapman and Hall/CRC, Boca Raton.
+ISBN 978-1-138-29540-7.
 }
 \seealso{
 \code{\link[=lnsize]{lnsize()}} for the fairness of a lineup.

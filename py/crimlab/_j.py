@@ -3440,7 +3440,7 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
 
 
 def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far: Any = None, nboot: Any = 0,
-          seed: Any = None, level: Any = 0.95) -> Any:
+          seed: Any = None, level: Any = 0.95, prev: Any = None) -> Any:
     """Eyewitness lineups: ROC curves, partial areas and confidence-accuracy.
 
     The arguments and the result are those of R's ``lnroc()``: see its help
@@ -3454,7 +3454,7 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     ['roc', 'cac', 'pauc', 'far', 'size', 'nboot']
     """
     return jcall("lnroc", tp=tp, pick=pick, conf=conf, proc=proc, size=size, far=far, nboot=nboot, seed=seed,
-                 level=level)
+                 level=level, prev=prev)
 
 
 def lnsize(choice: Any, k: Any = None, susp: Any = 1, level: Any = 0.95) -> Any:

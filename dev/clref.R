@@ -1213,6 +1213,8 @@ ok("lnsize", choice = c(1, 1, 1, 2, 3, 3), level = 0.9)
 bad("lnsize", choice = c(1, 1, 1, 2, 3, 3), k = 1e9)
 ok("lnsize", choice = c(0, 2, 2, 2, 3, 3, 4), k = 4, susp = 2)
 ok("lnroc", tp = ltp, pick = lpk, conf = lcf, proc = lpr, far = 0.5)
+ok("lnroc", tp = ltp, pick = lpk, conf = lcf, proc = lpr, prev = 0.3)
+bad("lnroc", tp = ltp, pick = lpk, conf = lcf, prev = 1)
 bad("lnsize", choice = c(1, 7), k = 6)
 
 # Repeat victimisation

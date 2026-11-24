@@ -56,6 +56,38 @@
 #'   that level alone, which assumes guilty and innocent suspects equally
 #'   common.
 #'
+#' @section Discriminability, DPP and predictive values:
+#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21) add three summaries of
+#' each point of the curve, given here as columns of `roc`:
+#' * `dprime`, the discriminability \eqn{d' = z(\mathrm{hr}) -
+#'   z(\mathrm{far})}{d' = z(hr) - z(far)} (their eq. 21.2), \eqn{z} the
+#'   standard normal quantile; infinite when a rate is 0 or 1. Under the
+#'   equal-variance normal model it equals \eqn{\sqrt 2\, z(\mathrm{AUC})}{
+#'   sqrt(2) z(AUC)}; that model is not checked here.
+#' * `dpp`, the deviation from perfect performance of Smith et al. (2019)
+#'   as their eq. 21.6 gives it, \eqn{\mathrm{DPP}(c) = [1 -
+#'   \mathrm{hr}(c)] + \mathrm{far}(c)}{DPP(c) = (1 - hr(c)) + far(c)}, 0
+#'   for a perfect procedure; the column `dpp` of `pauc` is its mean over
+#'   the procedure's cuts, the index of the whole curve.
+#' * With `prev`, the chance \eqn{p} that the suspect is the culprit, the
+#'   positive and negative predictive values of an identification at the
+#'   cut (their eqs. 21.20 to 21.23),
+#'   \deqn{\mathrm{ppv} = \frac{\mathrm{hr}\, p}{\mathrm{hr}\, p +
+#'   \mathrm{far}\, (1 - p)}, \quad \mathrm{npv} = \frac{(1 -
+#'   \mathrm{far}) (1 - p)}{(1 - \mathrm{hr})\, p + (1 - \mathrm{far})
+#'   (1 - p)},}{ppv = hr p / (hr p + far (1 - p)), npv = (1 - far) (1 - p)
+#'   / ((1 - hr) p + (1 - far) (1 - p)),}
+#'   that is \eqn{1 / (1 + 1 / (O \cdot \mathrm{dr}))}{1 / (1 + 1 / (O
+#'   dr))} and \eqn{1 / (1 + O \cdot \mathrm{LR}^-)}{1 / (1 + O LR-)}
+#'   with \eqn{O = p / (1 - p)} and \eqn{\mathrm{LR}^- = (1 -
+#'   \mathrm{hr}) / (1 - \mathrm{far})}{LR- = (1 - hr) / (1 - far)}.
+#'   The value of \eqn{p} is an assumption about how often the police
+#'   put the culprit in a lineup, which the experiment does not show.
+#'
+#' No intervals are given for these columns, and the simultaneous
+#' confidence bands and the over/underconfidence statistic that chapter
+#' reviews are not computed: it does not print their formulas.
+#'
 #' The curves compare procedures over many witnesses; they do not say
 #' whether one witness's identification is correct, and the accuracy of
 #' a confidence level depends on how often the police put an innocent
@@ -81,13 +113,17 @@
 #' @param seed The seed of the bootstrap: `NULL` to draw it from R's
 #'   generator, or one whole number from 0.
 #' @inheritParams cntreg
+#' @param prev `NULL`, or the prior chance that the suspect is the culprit,
+#'   for the predictive values: one number strictly between 0 and 1.
 #' @return An object of class `lnroc`, a list: `roc`, one row per
-#'   procedure (`proc`, when given) and cut (`conf`, `hr`, `far`, `dr`);
+#'   procedure (`proc`, when given) and cut (`conf`, `hr`, `far`, `dr`,
+#'   `dprime`, `dpp`, and with `prev` `ppv` and `npv`);
 #'   `cac`, one row per procedure and confidence level (`conf`, `hr`,
 #'   `far`, `acc`); `pauc`, one row per procedure (`pauc`, `se`, `lo`,
 #'   `hi`, and `diff`, `dse`, `p` against the first procedure; the
-#'   standard errors `NA` without the bootstrap); `far`, the false alarm
-#'   rate used; `size`; and `nboot`.
+#'   standard errors `NA` without the bootstrap; `dpp`, the mean deviation
+#'   from perfect performance); `far`, the false alarm rate used; `size`;
+#'   and `nboot`.
 #' @references
 #'   Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver operating
 #'   characteristic analysis of eyewitness memory: comparing the diagnostic
@@ -100,6 +136,18 @@
 #'   variables and estimator variables that affect eyewitness memory.
 #'   *Journal of Applied Research in Memory and Cognition*, 4(2), 93-102.
 #'   \doi{10.1016/j.jarmac.2015.01.003}
+#'
+#'   Smith, A. M., Lampinen, J. M., Wells, G. L., Smalarz, L. and
+#'   Mackovichova, S. (2019). Deviation from perfect performance measures
+#'   the diagnostic utility of eyewitness lineups but partial area under
+#'   the ROC curve does not. *Journal of Applied Research in Memory and
+#'   Cognition*, 8(1), 50-59.
+#'
+#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+#'   new statistical approaches to eyewitness evidence. In Banks, D.,
+#'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
+#'   Forensic Statistics*, ch. 21. Chapman and Hall/CRC, Boca Raton.
+#'   ISBN 978-1-138-29540-7.
 #' @seealso [lnsize()] for the fairness of a lineup.
 #' @examples
 #' set.seed(3)
@@ -113,6 +161,8 @@
 #' r <- lnroc(tp, pick, conf, proc = proc, nboot = 200, seed = 1)
 #' r$pauc
 #' plot(r$roc$far, r$roc$hr, col = factor(r$roc$proc))
+#' # predictive values if one lineup in three holds the culprit
+#' lnroc(tp, pick, conf, proc = proc, prev = 1 / 3)$roc
 #' @export
 lnroc <- function(
   tp,
@@ -123,9 +173,41 @@ lnroc <- function(
   far = NULL,
   nboot = 0,
   seed = NULL,
-  level = 0.95
+  level = 0.95,
+  prev = NULL
 ) {
-  .Call(C_clab_r_lnroc, tp, pick, conf, proc, size, far, nboot, seed, level)
+  r <- .Call(C_clab_r_lnroc, tp, pick, conf, proc, size, far, nboot, seed,
+             level)
+  ok <- is.null(prev) || (is.numeric(prev) && length(prev) == 1L &&
+                            !is.na(prev) && prev > 0 && prev < 1)
+  if (!ok) {
+    .ckstop("lnroc", "`prev` must be one number strictly between 0 and 1")
+  }
+  .lnext(r, prev)
+}
+
+#' The columns of Liu, Kafadar, Garrett and Yaffe (2021): d', DPP and, with
+#' prev, the predictive values of each ROC point; the mean DPP per
+#' procedure.
+#' @noRd
+.lnext <- function(r, prev) {
+  d <- r[["roc"]]
+  hr <- d[["hr"]]
+  fa <- d[["far"]]
+  d[["dprime"]] <- stats::qnorm(hr) - stats::qnorm(fa)
+  d[["dpp"]] <- 1 - hr + fa
+  if (!is.null(prev)) {
+    d[["ppv"]] <- hr * prev / (hr * prev + fa * (1 - prev))
+    d[["npv"]] <- (1 - fa) * (1 - prev) /
+      ((1 - hr) * prev + (1 - fa) * (1 - prev))
+  }
+  s <- r[["pauc"]]
+  pr <- if (is.null(d[["proc"]])) rep(1L, nrow(d)) else d[["proc"]]
+  up <- if (is.null(s[["proc"]])) 1L else s[["proc"]]
+  s[["dpp"]] <- vapply(up, function(u) mean(d[["dpp"]][pr == u]), 0)
+  r[["roc"]] <- d
+  r[["pauc"]] <- s
+  r
 }
 
 #' @export

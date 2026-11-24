@@ -2310,7 +2310,7 @@ const Ent ents[] = {
     {"dstntst", "data grp est lower upper qual? conflvl? pooled?", dstntst},
     {"dstfit", "x fams? nboot? conflvl? seed? k?", dstfit},
     {"ibench", "y off x? minn? fdr? dr? local?", ibench},
-    {"lnroc", "tp pick conf proc? size? far? nboot? seed? level?", lnroc},
+    {"lnroc", "tp pick conf proc? size? far? nboot? seed? level? prev?", lnroc},
     {"lnsize", "choice k? susp? level?", lnsize},
     {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},

@@ -330,3 +330,43 @@ test_that("dbsrch()$pair is the birthday chance of a matching pair", {
   expect_identical(dbsrch(0.2, 6)[["pair"]], 1)
   expect_identical(dbsrch(1e-3, 10.5)[["pair"]], NA_real_)
 })
+
+lnd <- function() {
+  set.seed(7)
+  n <- 300
+  tp <- rep(0:1, each = n / 2)
+  proc <- rep(c("sim", "seq"), n / 2)
+  ch <- c("suspect", "filler", "none")
+  pick <- ifelse(tp == 1, sample(ch, n, TRUE, c(0.5, 0.15, 0.35)),
+                 sample(ch, n, TRUE, c(0.1, 0.3, 0.6)))
+  conf <- ifelse(pick == "none", NA, sample(1:4, n, TRUE))
+  list(tp = tp, pick = pick, conf = conf, proc = proc)
+}
+
+test_that("lnroc() adds d', DPP and the predictive values", {
+  d <- lnd()
+  r <- lnroc(d$tp, d$pick, d$conf, proc = d$proc, prev = 0.25)
+  ro <- r$roc
+  # Liu, Kafadar, Garrett and Yaffe (2021): eq. 21.2, 21.6, 21.20-21.23
+  expect_equal(ro$dprime, qnorm(ro$hr) - qnorm(ro$far), tolerance = 1e-15)
+  expect_equal(ro$dpp, (1 - ro$hr) + ro$far, tolerance = 1e-15)
+  o <- 0.25 / 0.75
+  expect_equal(ro$ppv, 1 / (1 + 1 / (o * ro$hr / ro$far)), tolerance = 1e-13)
+  expect_equal(ro$npv, 1 / (1 + o * (1 - ro$hr) / (1 - ro$far)),
+               tolerance = 1e-13)
+  for (p in unique(d$proc)) {
+    expect_equal(r$pauc$dpp[r$pauc$proc == p], mean(ro$dpp[ro$proc == p]),
+                 tolerance = 1e-15)
+  }
+  # the other columns as before; no predictive values without prev
+  r0 <- lnroc(d$tp, d$pick, d$conf, proc = d$proc)
+  expect_identical(r0$roc[, 1:5], ro[, 1:5])
+  expect_null(r0$roc$ppv)
+  expect_identical(names(r0$roc),
+                   c("proc", "conf", "hr", "far", "dr", "dprime", "dpp"))
+  s <- lnroc(d$tp, d$pick, d$conf)
+  expect_equal(s$pauc$dpp, mean(s$roc$dpp), tolerance = 1e-15)
+  expect_error(lnroc(d$tp, d$pick, d$conf, prev = 1),
+               "`prev` must be one number strictly between 0 and 1")
+  expect_error(lnroc(d$tp, d$pick, d$conf, prev = c(0.2, 0.3)), "`prev`")
+})
