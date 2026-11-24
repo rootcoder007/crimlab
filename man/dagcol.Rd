@@ -5,7 +5,16 @@
 \alias{print.dagcol}
 \title{Colliders of a directed acyclic graph}
 \usage{
-dagcol(from, to, triple = NULL)
+dagcol(
+  from,
+  to,
+  triple = NULL,
+  x = NULL,
+  y = NULL,
+  adj = NULL,
+  find = FALSE,
+  maxk = 4
+)
 
 \method{print}{dagcol}(x, ...)
 }
@@ -16,7 +25,18 @@ vectors of the same length (at least one edge) with no missing values.}
 \item{triple}{\code{NULL} or three labels of nodes, \code{a}, \code{c} and \code{b}: whether
 \code{a -> c <- b} is a collider of the graph, and whether it is shielded.}
 
-\item{x}{For \code{print()}, a \code{dagcol} result.}
+\item{x}{The exposure, a label of a node (for \code{print()}, a \code{dagcol}
+result).}
+
+\item{y}{\code{NULL}, or the outcome: a label of a node.}
+
+\item{adj}{\code{NULL}, or the adjustment set to check: labels of nodes
+other than \code{x} and \code{y} (\code{character(0)} for the empty set).}
+
+\item{find}{\code{TRUE} to list the minimal valid adjustment sets.}
+
+\item{maxk}{The largest set tried by \code{find}: a whole number from 0 to
+10.}
 
 \item{...}{Not used by \code{print()}.}
 }
@@ -25,7 +45,9 @@ An object of class \code{dagcol}, a list: \code{col}, a data frame with one
 row per collider (\code{a}, \code{c}, \code{b} and \code{shielded}, whether \code{a} and \code{b}
 are adjacent); \code{nodes}, the labels in order; \code{nedge}, the edges once
 repeats are merged; and \code{query}, \code{NULL} or for \code{triple} the logical
-values \code{collider} and \code{shielded}.
+values \code{collider} and \code{shielded}. With \code{x}, \code{y} and \code{adj} also
+\code{valid}, \code{open} and \code{desc}; with \code{find}, \code{sets}, a list of label
+vectors.
 }
 \description{
 \code{dagcol()} lists the colliders of a causal graph: every pair of causes
@@ -56,8 +78,48 @@ about causes; the data do not check it.
 
 Errors: \code{from} and \code{to} not labels of one length with at least one
 edge, or with missing values; a cycle or a self-loop; \code{triple} not
-three labels of nodes of the graph.
+three labels of nodes of the graph; \code{x} and \code{y} not two different
+nodes; \code{adj} not nodes other than \code{x} and \code{y}; neither \code{adj} nor
+\code{find = TRUE} with \code{x} and \code{y}; \code{find} not \code{TRUE} or \code{FALSE}; \code{maxk}
+not a whole number from 0 to 10; more than 10000 back-door paths, or
+more than 100000 candidate sets.
 }
+\section{The back-door criterion}{
+
+With \code{x} and \code{y}, the function asks whether adjusting for the set
+\eqn{Z} = \code{adj} identifies the effect of \code{x} on \code{y}. By the back-door
+criterion (Pearl 2009, Definition 3.3.1 and Theorem 3.3.2), \eqn{Z}
+is valid when no member of \eqn{Z} is a descendant of \eqn{x} and
+\eqn{Z} blocks every back-door path, every path between \eqn{x} and
+\eqn{y} whose first edge points into \eqn{x}; then
+\deqn{P(y \mid do(x)) = \sum_z P(y \mid x, z) P(z).}{P(y | do(x)) =
+  sum_z P(y | x, z) P(z).}
+A path is blocked by \eqn{Z} when one of its inner nodes is a
+non-collider on the path (not \eqn{a \to v \leftarrow b}{a -> v <- b})
+that is in \eqn{Z}, or a collider on the path that is not in
+\eqn{Z} and has no descendant in \eqn{Z} (d-separation; Pearl 2009,
+Definition 1.2.3). The paths are enumerated: every simple path from
+\eqn{x} that starts along an edge into \eqn{x} and ends at \eqn{y},
+by depth-first search over the neighbours of each node in the order of
+\code{nodes}; the work grows with the number of paths, so graphs with more
+than 10000 back-door paths are refused. \code{valid} is the verdict,
+\code{open} the paths left open, written with arrows (\code{"Z <- R -> Y"}),
+and \code{desc} the members of \eqn{Z} that descend from \eqn{x}.
+
+With \code{find = TRUE}, the sets of at most \code{maxk} nodes that are neither
+\eqn{x}, \eqn{y} nor descendants of \eqn{x} are tried by size and,
+within a size, in the order of \code{\link[utils:combn]{utils::combn()}} on \code{nodes}; \code{sets}
+lists the valid ones that contain no smaller valid set (the minimal
+valid sets up to that size; the empty set when there is no back-door
+path). A set of more than \code{maxk} nodes is never tried, so an empty
+\code{sets} says only that no valid set of that size exists.
+
+The criterion is one sufficient condition: an effect may be
+identified by other means (the front-door criterion, instruments, the
+general adjustment criterion) when no back-door set exists, and
+nothing here asks about those. The verdict concerns the graph as given.
+}
+
 \examples{
 # offending and mental illness both raise the chance of arrest; a study
 # of arrestees conditions on the collider "arrest"
@@ -65,6 +127,11 @@ g <- dagcol(c("offend", "mental", "policing", "arrest"),
             c("arrest", "arrest", "arrest", "record"))
 g
 dagcol(c("a", "b", "a"), c("c", "c", "b"), triple = c("a", "c", "b"))$query
+# the effect of Z on Y with A -> Z, A -> Y, R -> Z, R -> Y
+g <- dagcol(c("A", "A", "Z", "R", "R"), c("Z", "Y", "Y", "Z", "Y"),
+            x = "Z", y = "Y", adj = "A", find = TRUE)
+g$open
+g$sets
 }
 \references{
 Pearl, J. (2009). \emph{Causality: Models, Reasoning, and

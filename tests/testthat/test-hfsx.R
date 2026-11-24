@@ -370,3 +370,127 @@ test_that("lnroc() adds d', DPP and the predictive values", {
                "`prev` must be one number strictly between 0 and 1")
   expect_error(lnroc(d$tp, d$pick, d$conf, prev = c(0.2, 0.3)), "`prev`")
 })
+
+# d-separation by the moralised ancestral graph (Lauritzen et al. 1990):
+# an algorithm independent of the path search of dagcol()
+dsep <- function(fr, to, x, y, z) {
+  an <- unique(c(x, y, z))
+  repeat {
+    a2 <- unique(c(an, fr[to %in% an]))
+    if (length(a2) == length(an)) break
+    an <- a2
+  }
+  k <- fr %in% an & to %in% an
+  e <- cbind(fr[k], to[k])
+  for (v in an) {
+    p <- unique(fr[k & to == v])
+    if (length(p) > 1) e <- rbind(e, t(utils::combn(p, 2)))
+  }
+  e <- e[!(e[, 1] %in% z) & !(e[, 2] %in% z), , drop = FALSE]
+  seen <- x
+  q <- x
+  while (length(q)) {
+    v <- q[1]
+    q <- q[-1]
+    nb <- unique(c(e[e[, 1] == v, 2], e[e[, 2] == v, 1]))
+    nb <- setdiff(nb, seen)
+    seen <- c(seen, nb)
+    q <- c(q, nb)
+  }
+  !(y %in% seen)
+}
+bdok <- function(fr, to, x, y, z) {
+  de <- x
+  repeat {
+    d2 <- unique(c(de, to[fr %in% de]))
+    if (length(d2) == length(de)) break
+    de <- d2
+  }
+  k <- fr != x
+  !any(z %in% setdiff(de, x)) && dsep(fr[k], to[k], x, y, z)
+}
+
+test_that("dagcol(adj =) applies the back-door criterion", {
+  # Barocas, Hardt and Narayanan (2023, ch. 5): A -> Z, A -> Y, Z -> Y,
+  # R -> Z, R -> Y; the effect of Z on Y
+  fr <- c("A", "A", "Z", "R", "R")
+  to <- c("Z", "Y", "Y", "Z", "Y")
+  a <- dagcol(fr, to, x = "Z", y = "Y", adj = "A")
+  expect_false(a$valid)
+  expect_identical(a$open, "Z <- R -> Y")
+  expect_identical(a$desc, character(0))
+  b <- dagcol(fr, to, x = "Z", y = "Y", adj = "R")
+  expect_identical(b$open, "Z <- A -> Y")
+  ab <- dagcol(fr, to, x = "Z", y = "Y", adj = c("R", "A"), find = TRUE)
+  expect_true(ab$valid)
+  expect_identical(ab$open, character(0))
+  expect_identical(ab$sets, list(c("A", "R")))
+  e0 <- dagcol(fr, to, x = "Z", y = "Y", adj = character(0))
+  expect_identical(e0$open, c("Z <- A -> Y", "Z <- R -> Y"))
+  # a mediator is a descendant of x
+  m <- dagcol(c("X", "M", "U", "U"), c("M", "Y", "X", "Y"), x = "X", y = "Y",
+              adj = c("M", "U"))
+  expect_false(m$valid)
+  expect_identical(m$desc, "M")
+  expect_identical(m$open, character(0))
+  # conditioning on a descendant of a collider opens the path
+  fr2 <- c("A", "A", "B", "B", "C", "X")
+  to2 <- c("X", "C", "C", "Y", "D", "Y")
+  d1 <- dagcol(fr2, to2, x = "X", y = "Y", adj = "D", find = TRUE)
+  expect_identical(d1$open, "X <- A -> C <- B -> Y")
+  expect_identical(d1$sets, list(character(0)))
+  expect_true(dagcol(fr2, to2, x = "X", y = "Y", adj = c("D", "A"))$valid)
+  # no back-door path: the empty set
+  expect_identical(dagcol(c("X", "Y"), c("Y", "Z"), x = "X", y = "Y",
+                          find = TRUE)$sets, list(character(0)))
+  # y -> x: no set blocks it
+  yx <- dagcol(c("Y", "U", "U"), c("X", "X", "Y"), x = "X", y = "Y",
+               adj = "U", find = TRUE)
+  expect_identical(yx$open, "X <- Y")
+  expect_identical(yx$sets, list())
+  expect_error(dagcol(fr, to, x = "Z", y = "Z", adj = "A"),
+               "`x` and `y` must be two different labels")
+  expect_error(dagcol(fr, to, x = "Z", y = "Q", adj = "A"), "`x` and `y`")
+  expect_error(dagcol(fr, to, x = "Z", y = "Y", adj = "Y"),
+               "`adj` must be labels of nodes of the graph other than")
+  expect_error(dagcol(fr, to, x = "Z", y = "Y"),
+               "`x` and `y` need `adj` or `find = TRUE`")
+  expect_error(dagcol(fr, to, adj = "A"), "`x` and `y` must be")
+  expect_error(dagcol(fr, to, x = "Z", y = "Y", find = NA), "`find` must be")
+  expect_error(dagcol(fr, to, x = "Z", y = "Y", find = TRUE, maxk = 11),
+               "`maxk` must be a whole number from 0 to 10")
+})
+
+test_that("dagcol() agrees with d-separation on random graphs", {
+  set.seed(11)
+  lb <- c("a", "b", "c", "d", "e", "f")
+  for (it in 1:60) {
+    o <- sample(lb)
+    pr <- t(utils::combn(6, 2))
+    pr <- pr[stats::runif(nrow(pr)) < 0.45, , drop = FALSE]
+    if (nrow(pr) < 2) next
+    fr <- o[pr[, 1]]
+    to <- o[pr[, 2]]
+    nd <- unique(c(fr, to))
+    xy <- sample(nd, 2)
+    rest <- setdiff(nd, xy)
+    z <- rest[stats::runif(length(rest)) < 0.4]
+    g <- dagcol(fr, to, x = xy[1], y = xy[2], adj = z, find = TRUE)
+    expect_identical(g$valid, bdok(fr, to, xy[1], xy[2], z))
+    # every set listed is valid and minimal; every valid set holds one
+    for (s in g$sets) {
+      expect_true(bdok(fr, to, xy[1], xy[2], s))
+      for (v in s) expect_false(bdok(fr, to, xy[1], xy[2], setdiff(s, v)))
+    }
+    if (bdok(fr, to, xy[1], xy[2], z) && length(z) <= 4) {
+      expect_true(any(vapply(g$sets, function(s) all(s %in% z), NA)))
+    }
+  }
+  # row order of the edges does not change the verdict or the sets
+  fr <- c("A", "A", "Z", "R", "R")
+  to <- c("Z", "Y", "Y", "Z", "Y")
+  ro <- c(5, 3, 1, 4, 2)
+  a <- dagcol(fr, to, x = "Z", y = "Y", find = TRUE)
+  b <- dagcol(fr[ro], to[ro], x = "Z", y = "Y", find = TRUE)
+  expect_identical(lapply(a$sets, sort), lapply(b$sets, sort))
+})

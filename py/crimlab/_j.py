@@ -7054,7 +7054,8 @@ def tpsurf(x: Any, y: Any, z: Any, lam: Any = 0, nx: Any = 50, ny: Any = None) -
     return jcall("tpsurf", x=x, y=y, z=z, lam=lam, nx=nx, ny=ny)
 
 
-def dagcol(from_: Any, to: Any, triple: Any = None) -> Any:
+def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None, adj: Any = None,
+           find: Any = False, maxk: Any = 4) -> Any:
     """Colliders of a directed acyclic graph.
 
     The arguments and the result are those of R's ``dagcol()``: see its
@@ -7066,7 +7067,7 @@ def dagcol(from_: Any, to: Any, triple: Any = None) -> Any:
     >>> r["col"]["c"], r["col"]["shielded"]
     (['c'], [False])
     """
-    return jcall("dagcol", from_=from_, to=to, triple=triple)
+    return jcall("dagcol", from_=from_, to=to, triple=triple, x=x, y=y, adj=adj, find=find, maxk=maxk)
 
 
 def lrcce(object: Any, x: Any, ylag: Any = None, level: Any = 0.95) -> Any:
