@@ -1001,6 +1001,7 @@ inline bool bsdid(In s) {
 #include "jsvg2.inc"
 #include "jsvg3.inc"
 #include "jncvp.inc"
+#include "jsvg4.inc"
 
 // The plots: the function that makes the rows and the one that draws them.
 struct Plot {
@@ -1027,7 +1028,7 @@ const Plot plots[] = {
     {"mtrbnd", mtrbnd, rmtrbnd},
     {"pbbnd", pbbnd, rpbbnd},
     {"dkfig", dkfig, rdkfig},
-    {"smdbal", smdbal, rsmdbal},
+    {"smdbal", smdbal, rsmdb},
     {"jmono", jmono, rjmono},
     {"relchk", relchk, rrelchk},
     {"dissix", dissix, rdissix},
@@ -1107,7 +1108,13 @@ const Plot plots[] = {
     {"eceplt", eceplt, receplt},
     {"rdloc", rdloc, rrdloc},
     {"rddens", rddens, rrddens},
-    {"ncvplt", ncvplt, rncvplt}};
+    {"ncvplt", ncvplt, rncvplt},
+    {"xpimp", xpimp, rxpimp},
+    {"xppdp", xppdp, rxppdp},
+    {"xpale", xpale, rxpale},
+    {"xpcp", xpcp, rxpcp},
+    {"xpshap", xpshap, rxpshap},
+    {"enpath", enpath, renpath}};
 
 }  // namespace sv
 
