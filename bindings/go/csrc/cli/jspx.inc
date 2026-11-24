@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Spatial methods of src/bspx.cpp: near repeats and space-time scans,
 // kernel density, DBSCAN, hot-spot persistence, empirical-Bayes

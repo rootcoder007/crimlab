@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, contingency tables: the Pearson and likelihood-ratio
 // statistics with the association measures (clab_ctabx), and Fisher's

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the generalised ordered logit (crimlab.h, gologt()): Peterson
 // and Harrell (1990), Williams (2006). Category y in 0..M-1; for each

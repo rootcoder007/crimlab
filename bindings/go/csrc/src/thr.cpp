@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, tests of discrimination in searches: the hit-rate (outcome)
 // test of Knowles, Persico and Todd (2001), the threshold test with the

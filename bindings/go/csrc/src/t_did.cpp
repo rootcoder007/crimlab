@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for the difference-in-differences kernels (did.cpp,
 // stg.cpp): closed forms of the 2 x 2 design and the balanced within

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The summary statistics (R/prim.R, src/prim.cpp) for clab_jrun(), with the
 // checks and words of the R functions.

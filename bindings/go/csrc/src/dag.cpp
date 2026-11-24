@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Colliders of a directed acyclic graph (crimlab.h, dagcol()): every
 // triple a -> c <- b of two causes of one node, shielded when a and b

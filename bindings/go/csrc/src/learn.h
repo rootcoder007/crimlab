@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The learners of libcrimlab as C++ for the other kernel families (the
 // cross-fitting of dml.cpp): elastic net paths and generalised linear

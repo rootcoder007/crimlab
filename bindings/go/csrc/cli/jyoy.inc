@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The change-table labels, summary and text writers (R/yoyw.R) for
 // clab_jrun(): a table is a data frame (an object of columns), numbers

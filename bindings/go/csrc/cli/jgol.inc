@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The generalised ordered logit (src/gol.cpp, src/bgol.cpp): R/gol.R in
 // C++, and the table of its slopes by threshold.

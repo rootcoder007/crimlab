@@ -54,7 +54,8 @@ func main() {
 ```
 
 A refused call returns an `*Error`, whose message names the function and
-what is wrong, as in R and Python. Licence: AGPL-3.0-or-later.
+what is wrong, as in R and Python. Licence: Apache-2.0 WITH
+LLVM-exception.
 
 The functions that take a function in R (`abcbf` its simulators and distance, `optbs` its fit and measures, `rul` its rule, through `valrules`) take Go functions through `Jrunf(name, args, fns)`, `fns` a `map[string]crimlab.Func`: each such argument is the object `{"call": "<tag>"}` in the JSON, and the library calls the function of that tag back, on the calling thread, with the JSON array of its arguments, using its JSON result. An error the function returns is its failure (abcbf stops with its message, optbs drops that resample, valrules reports the rule as one that could not be evaluated); an error wrapping `crimlab.ErrStop`, or a panic, stops the call and is what `Jrunf` returns. The draws of `abcbf`, `optbs` and `cxsim` are those of R's generator for the same seed (the R package's help pages give the algorithms, and which built-in choices the command line has instead of a function).
 

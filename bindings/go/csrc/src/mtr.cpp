@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, bounds on the mean outcome under each of ordered treatments
 // (sentences of increasing severity) with no assumption, under monotone

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The staggered-adoption estimators of stg.cpp (stgdid()). Units are
 // rows of a balanced panel held wide: the value of unit i in period s is

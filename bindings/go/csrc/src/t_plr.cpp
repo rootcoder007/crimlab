@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/plr.cpp: an outcome exactly linear in the treatment and the
 // covariate gives the coefficient back with no error, by both fits; and the

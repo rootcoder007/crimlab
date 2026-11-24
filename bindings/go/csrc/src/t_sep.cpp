@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/sep.cpp: hand values, identities of the area structures,
 // conservation in the SIR model, score equations of the fits, and the

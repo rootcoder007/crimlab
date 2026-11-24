@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The power of the one-way analysis of variance (crimlab.h, pwranv()):
 // with k groups of n and Cohen's effect size f, the F statistic has df1 =

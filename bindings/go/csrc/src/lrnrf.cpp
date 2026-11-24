@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, learning: classification forests (Breiman 2001,
 // doi:10.1023/A:1010933404324). Each tree is grown on a bag of rows, drawn

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Difference in differences on unit-by-period panels: the within
 // transformation and weighted least squares with cluster-robust variances

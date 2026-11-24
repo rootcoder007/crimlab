@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for clab_grprr, clab_dastd and clab_sirex (src/rat.cpp)
 // against the formulas written out here. Part of the self-test

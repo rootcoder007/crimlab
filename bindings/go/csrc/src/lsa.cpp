@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, spatial autocorrelation on a weights structure (compressed
 // sparse rows, src/swt.cpp): Geary's C and the global G of Getis and Ord

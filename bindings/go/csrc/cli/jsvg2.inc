@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // plotsvg(), second part: the plots R draws of results with plot(), by
 // the shared shapes of R/plot.R (.pdots, .phist, .pgrp, .pbars, .pmat,

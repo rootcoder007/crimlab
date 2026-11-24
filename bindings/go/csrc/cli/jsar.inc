@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Search theory for search and rescue (src/sar.cpp), with the checks of
 // R/sar.R and R/ckx.R in their words.

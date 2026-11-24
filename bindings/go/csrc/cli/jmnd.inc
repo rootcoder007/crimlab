@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Long stays in segregation (src/bmnd.cpp): the stays that reach a
 // threshold of days, alone or by the hours-and-contact rule, and their

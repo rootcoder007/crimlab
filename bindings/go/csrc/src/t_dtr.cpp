@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for the deterrence kernels (src/dtr.cpp) against
 // optima, ranks and steps worked by hand. Part of the self-test

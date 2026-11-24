@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Covariate balance (src/bcba.cpp): standardised differences and overlap of
 // two arms, and the E-value of an estimate.

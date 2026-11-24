@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the split-population (cure) model of recidivism (Schmidt
 // and Witte 1989): a logistic share who would ever fail and, among them,

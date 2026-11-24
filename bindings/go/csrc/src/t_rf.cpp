@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of the random forest (src/rf.cpp): error against a known
 // regression function and a known probability, determinism under a seed,
