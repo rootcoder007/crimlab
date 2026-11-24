@@ -30,6 +30,36 @@ extern "C" {
  * "-Inf"; a missing value (R's NA) as null. Thread-safe. */
 int clab_jrun(const char *fn, const char *in, char *out, int cap, int *need);
 
+/* A function of the caller, for clab_jrunf(). The caller puts it in the
+ * arguments as the object {"call": "<tag>"}, at the place of an argument
+ * that is a function (abcbf()'s sim0, sim1 and dist, optbs()'s fit and
+ * perf, rul()'s expr), and clab_jrunf() calls cb(ud, tag, in, res) with
+ * in a JSON array of the function's arguments. cb hands its JSON result
+ * to clab_jset(res, json) and returns CLAB_OK; when the caller's function
+ * failed it hands its message the same way and returns CLAB_EARG (what
+ * follows is the function's own rule: abcbf() stops with the message,
+ * optbs() drops that resample, valrules() reports the rule as one that
+ * could not be evaluated); CLAB_ESTOP stops the whole call at once (an
+ * interrupt), and clab_jrunf() then returns CLAB_ESTOP. cb runs on the
+ * thread that called clab_jrunf(), before it returns, and must not unwind
+ * (no exception, panic or longjmp) through it. */
+#define CLAB_ESTOP 6
+typedef int (*clab_jcb)(void *ud, const char *tag, const char *in, void *res);
+
+/* clab_jrun() with the functions of the caller run by cb (NULL: none, an
+ * argument {"call": tag} is then refused); ud is passed to cb unchanged.
+ * The result or the message is written to *out, a NUL-terminated string
+ * from malloc() that the caller frees with clab_jfree(), so that the
+ * caller's functions run once (clab_jrun()'s CLAB_ESIZE would run them
+ * again); *out is NULL only when that copy could not be made
+ * (CLAB_ENOMEM). Thread-safe as clab_jrun(). */
+int clab_jrunf(const char *fn, const char *in, clab_jcb cb, void *ud, char **out);
+void clab_jfree(char *p);
+
+/* The JSON result (or the message) of a function of the caller: copied
+ * into res, the last argument cb was given; NULL json is "null". */
+void clab_jset(void *res, const char *json);
+
 /* The functions and their arguments, as a JSON object
  * {"orrisk": ["or", "rate", "share"], ...}. Static storage. */
 const char *clab_jfns(void);

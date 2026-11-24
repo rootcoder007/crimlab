@@ -17,6 +17,7 @@
 
 #include "ckey.h"
 #include "igh.h"
+#include "rpois.h"
 
 namespace igh {
 
@@ -168,10 +169,7 @@ class Rng {
   int mti_;
   double genrand();
   double rbits(int bits);
-  // rpois's saved state
-  double muprev_ = 0, muprev2_ = 0, s_ = 0, d_ = 0, bigl_ = 0, omega_ = 0, b1_ = 0, b2_ = 0, c_ = 0, c0_ = 0,
-         c1_ = 0, c2_ = 0, c3_ = 0, pp_[36] = {}, p0_ = 0, p_ = 0, q_ = 0;
-  int l_ = 0, m_ = 0;
+  rpo::St ps_;  // rpois's saved state
 };
 // the seed argument: NULL draws none (has false), else a whole number
 bool seedarg(const V &v, std::uint32_t &s);
