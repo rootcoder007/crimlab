@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for the marked, multivariate and space-time Hawkes
 // kernels (src/mhk.cpp): ETAS without marks is the Lomax Hawkes process

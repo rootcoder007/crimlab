@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Weights on the simplex for synthetic controls (synthc()) and synthetic
 // difference in differences (sdidx()). Each weight problem, min (1/m) ||A w

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for the dynamic and heterogeneous panel kernels
 // (dpn.cpp): GMM in a just-identified case, where it is instrumental

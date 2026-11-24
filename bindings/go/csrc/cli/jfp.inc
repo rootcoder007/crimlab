@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The footprint family (src/fp.cpp), with the checks of R/fp.R in their
 // words. co2fp() evaluates an R expression and so has no entry here.

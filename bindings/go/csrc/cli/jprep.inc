@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // clprep(): the preset layer of the R package (R/clprep.R) for clab_jrun().
 // The presets are the rows of inst/presets/presets.tsv, embedded as

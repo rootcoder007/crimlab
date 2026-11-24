@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of crimlab's spatial functions, one per exported
 // function: each reads its points through csp::xy() (spin.h), checks the

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // prechk() of R/prechk.R for clab_jrun(), on the preset table of jprep.inc
 // and the publishers' codes of inst/presets/codes.tsv (codes.inc, made by

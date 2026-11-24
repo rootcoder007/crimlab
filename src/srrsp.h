@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // rOpenSci statistical software standards for spatial software, read by
 // the srr package (srr::srr_report()), as src/srr.h holds the General and

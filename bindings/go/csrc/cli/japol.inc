@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Air pollution (src/apol.cpp): dispersion and the health side, with the
 // checks of R/apol.R and R/ahlth.R in their words.

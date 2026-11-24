@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of hwpwr() (src/pwr.h): a snapshot as text, the
 // figures over a list of snapshots, and the program-output parsers on

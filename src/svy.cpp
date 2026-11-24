@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Design-based variance by linearisation for stratified multistage
 // samples: the variance of a total of influence values from the

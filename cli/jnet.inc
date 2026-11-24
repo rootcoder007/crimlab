@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Networks (src/bind.cpp): degree, betweenness, closeness, eigenvector,
 // cores, components, Louvain communities, modularity, brokerage, the

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Deterrence (src/bdtr.cpp): the response to sanctions, identification of
 // certainty, severity and celerity, the inspection game, collider bias;

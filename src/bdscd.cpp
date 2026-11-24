@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of data description between arguments and results
 // (src/dscd.cpp, dscd.h). The R wrappers (R/dsc.R) check the arguments and

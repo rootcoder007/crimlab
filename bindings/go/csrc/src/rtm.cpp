@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, geographic profiling and risk terrain: the circle
 // hypothesis (clab_crchyp), the hit score of a profile (clab_hitscr) and

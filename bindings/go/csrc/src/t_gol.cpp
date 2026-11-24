@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/gol.cpp: without covariates the intercepts are the logits
 // of the shares above each threshold, the start itself; a category with

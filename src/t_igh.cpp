@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of the Indigenous health, published-table and census functions
 // (igh.h): R's generator after set.seed(1), limits from a coefficient of

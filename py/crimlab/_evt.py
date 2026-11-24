@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Cox regression, competing risks, the validation of a risk score and the
 dynamic random-effects probit through clab_jrun() (cli/jevt.inc): the
 functions of R of the same names, as in ``_j``."""

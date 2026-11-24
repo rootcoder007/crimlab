@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Coarsened exact matching (crimlab.h, cemtch()): Iacus, King and Porro
 // (2012). Rows with the same coarsened covariates form a stratum; strata

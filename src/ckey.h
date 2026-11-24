@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // One field of a composite key, written as .clkey() of R/ckx.R writes it:
 // backslashes doubled, a carriage return as \r and a missing value as \N,

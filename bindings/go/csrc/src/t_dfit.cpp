@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/dfit.cpp: the closed forms against their definitions, the
 // minimisers against them where both apply (the gamma with shape 1 is the

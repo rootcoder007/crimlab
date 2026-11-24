@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, exposure and crime: two-stage least squares with absorbed
 // fixed effects (clab_ivfe) and its over-identification tests

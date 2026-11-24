@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/dsc.cpp against their definitions: bins of an even grid,
 // perfect and tied correlations, runs, tallies, quantiles, distances of an

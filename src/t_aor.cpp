@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for clab_aorwt (src/aor.cpp). Part of the self-test (selftest.cpp).
 

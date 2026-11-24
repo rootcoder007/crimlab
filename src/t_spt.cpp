@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for clab_sptst (src/spt.cpp). Built only with
 // the self-test (selftest.cpp).

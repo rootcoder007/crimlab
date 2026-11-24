@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The burden of air pollution on health, shared by the R wrappers and the
 // command line: the published concentration-response parameters by

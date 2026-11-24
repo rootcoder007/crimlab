@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Falsification with negative-control outcomes (crimlab.h, falsctl()):
 // the coefficient of the treatment d in the regression of each outcome on

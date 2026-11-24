@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, the explanation of a prediction function (crimlab.h, xpimp()
 // and the functions after it): the rows at which the function is asked to

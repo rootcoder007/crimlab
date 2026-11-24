@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/thr.cpp: hit rates, the chi-square and the rank-order z by
 // hand, and the threshold model recovering the thresholds of counts made

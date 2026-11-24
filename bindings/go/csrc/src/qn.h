@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Numerical helpers of the point-process and series kernels (hwk.cpp,
 // trn.cpp, kmr.cpp): a quasi-Newton minimiser, the inverse of a symmetric

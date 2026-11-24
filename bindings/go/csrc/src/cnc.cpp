@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, concentration of counts across units (clab_cconc), its
 // Poisson null (clab_cnull), the growth of distinct places (clab_cgrow),

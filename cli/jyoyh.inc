@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // yoyhtml() of R/yoyh.R for clab_jrun(): the self-contained HTML page of a
 // change table, line for line as R writes it (the table of .yshow(), the

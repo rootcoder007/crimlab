@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for clab_crsev and clab_zcomp (src/sev.cpp) against
 // sums done by hand. Part of the self-test (selftest.cpp).

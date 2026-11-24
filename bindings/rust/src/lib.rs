@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! crimlab: Statistical Toolkit for Criminology and Sociolegal Research.
 //!
 //! Documentation, guides and every function: <https://crimlab.dev/>.

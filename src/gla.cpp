@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, the dense linear algebra of gla.h: the cyclic Jacobi
 // eigendecomposition, LU with partial pivoting and Cholesky.

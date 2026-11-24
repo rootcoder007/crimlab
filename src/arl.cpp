@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Association rules between two categorical variables (crimlab.h,
 // asrule()): the rules that the Apriori algorithm of Agrawal et al.

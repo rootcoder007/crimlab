@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, learning: elastic net paths by cyclical coordinate descent
 // (Friedman, Hastie and Tibshirani 2010, doi:10.18637/jss.v033.i01), with

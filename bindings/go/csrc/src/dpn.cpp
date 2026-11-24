@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Dynamic and heterogeneous panels (crimlab.h): linear GMM on a stacked
 // panel (one-step and two-step, the robust and the Windmeijer-corrected

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for the deterrence kernels (src/dtr.cpp) against
 // optima, ranks and steps worked by hand. Part of the self-test

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the health side of air pollution (src/ahl.cpp):
 // the concentration-response parameters of crfpm25() and crfno2(), and the

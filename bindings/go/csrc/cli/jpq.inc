@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Policy evaluation and heterogeneous effects (R/polval.R, R/blproj.R,
 // R/cateq.R, R/catcal.R, R/ratetc.R, R/poltr.R, R/cstcrv.R, R/cfrst.R,

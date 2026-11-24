@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Combines the guides of vignettes/ into five in the CRAN copy (run by
 # dev/cran_build.sh inside the copy it builds from). R CMD check re-builds
 # every vignette, and each one costs an R process, rmarkdown and pandoc even

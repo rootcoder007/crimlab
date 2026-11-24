@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The generalized synthetic control (crimlab.h, ifesc()): Xu (2017) on
 // the interactive fixed effects model of Bai (2009). The control units'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // idwint(), gtwreg() and asrule() (src/idw.cpp, src/gtw.cpp, src/arl.cpp)
 // for clab_jrun(): the R wrappers of R/spi.R in C++, with their checks in

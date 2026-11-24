@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds dist/crimlab.wasm from the kernels (every .cpp of ../../src that
 # does not include R's headers), cli/jrun.cpp and the command-line program

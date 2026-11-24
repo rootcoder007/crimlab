@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry point of the scaling, ideal-point and count-dynamics kernels
 // (svk.h): R's arguments into the node tree, the kernel's result back into

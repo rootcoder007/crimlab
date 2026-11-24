@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Trace evidence: the two-level model of multivariate measurements,
 // Scott-Knott grouping, lowess, the Chumbley score of tool marks and glass

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Corrections and sentencing (R/corr.R)."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // dwnexp() (src/dwn.cpp) for clab_jrun(): the R wrapper of R/dwn.R in
 // C++, with its checks in their order and words. Periods and places are

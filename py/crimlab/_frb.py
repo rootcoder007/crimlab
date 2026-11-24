@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 r"""Forensic statistics from the Handbook of Forensic Statistics (Banks,
 Kafadar, Kaye and Tackett, eds., 2021) through clab_jrun() (cli/jfrb.inc):
 the functions of R of the same names, as in ``_j``. R alone computes

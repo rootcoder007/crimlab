@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // First Nations, Metis and Inuit mental health and wellbeing from
 // Statistics Canada's published tables: the estimates and their limits

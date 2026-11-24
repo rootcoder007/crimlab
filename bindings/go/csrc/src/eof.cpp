@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Empirical orthogonal functions of a space-time matrix (crimlab.h,
 // eofst()): Lorenz (1956); Hannachi, Jolliffe and Stephenson (2007). The

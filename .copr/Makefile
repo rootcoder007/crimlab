@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Fedora COPR, build method "make_srpm": the source RPM from this
 # checkout, its version from DESCRIPTION.
 #   make -f .copr/Makefile srpm outdir=DIR

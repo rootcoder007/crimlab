@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The tree learners (src/lrntr.cpp, src/lrnrf.cpp, src/lrnbst.cpp):
 // cartr(), rfcls() and sgbst() with the checks of R/lrn*.R in their words.

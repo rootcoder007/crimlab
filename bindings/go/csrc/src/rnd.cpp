@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Randomisation lists (crimlab.h, rndalc()): simple randomisation, or
 // permuted blocks whose sizes are drawn from a list, stratum by stratum

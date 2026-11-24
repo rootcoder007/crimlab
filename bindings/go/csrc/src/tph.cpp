@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, taphonomy: log-ratio transforms (clab_clrilr), likelihood
 // ratios of measured evidence (clab_preslr), the decay chain

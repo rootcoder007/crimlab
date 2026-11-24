@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Results as tables of our own: printing, rows, CSV, JSON, and sort,
 filter and join, each against a plain-Python reference."""
 

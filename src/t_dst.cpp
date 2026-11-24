@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for the distributions (src/dst.cpp) against values of
 // R 4.6 (qnorm(), pnorm(), pchisq(), qt() and the others) to a relative

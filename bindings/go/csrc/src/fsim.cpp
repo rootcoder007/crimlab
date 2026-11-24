@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, simulation for the predictive-policing audits (after Barman
 // and Barman, arXiv:2603.18987): the noisy-OR chance that patrols detect an

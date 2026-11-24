@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // nigtst(), rsfac(), rndnum() and ssdup() (R/fat.R): tests of the amounts
 // of transactions, in the words of R's refusals. Included after jval.inc

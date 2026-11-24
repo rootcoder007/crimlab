@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package crimlab is the Go binding of crimlab, a Statistical Toolkit for
 // Criminology and Sociolegal Research: the C++ kernels of the R and Python packages

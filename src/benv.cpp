@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the environmental-crime family: the LMDI
 // decomposition of a count over the factors of a Kaya identity (lmdix),
