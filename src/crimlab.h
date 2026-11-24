@@ -1789,11 +1789,16 @@ int clab_dmlx(int model, int sc, const double *x, int n, int p,
  * (q (1 - m)); each mean the root of mean(psi_a mu + psi), its variance
  * that of clab_dmlx() (AIPW: the n - 1 divisor). TMLE: the plug-in means
  * of the fluctuated predictions, each with the standard deviation of its
- * arm's influence function over sqrt(n). work: 2 nf doubles. CLAB_EDOM
- * when a mean is not finite. */
+ * arm's influence function over sqrt(n). work: 2 nf doubles. score (n x
+ * 2, or NULL): for the average effect (sc 0, models 2 and 4) psi_0 and
+ * psi_1 of each row, the propensity clipped to [trim, 1 - trim]; for TMLE
+ * psi_0 = q0 + (1 - d) (y - q0) / g0 and psi_1 = q1 + d (y - q1) / g1, q
+ * the fluctuated predictions and g the propensity of the arm kept at least
+ * trim; on the treated (sc 1) not written. CLAB_EDOM when a mean is not
+ * finite. */
 int clab_dmlarm(int model, int sc, const double *y, const double *d,
                 const double *pred, int n, const int *fold, int nf,
-                double trim, double *out, double *work);
+                double trim, double *out, double *work, double *score);
 
 /* K-fold assignment: the n rows shuffled by seed (Fisher-Yates, the
  * xorshift64* stream of the other kernels) and dealt round robin, so that

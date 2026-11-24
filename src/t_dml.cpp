@@ -684,7 +684,7 @@ static void t_ulc(tk &t) {
 void t_arm(tk &t) {
   const int n = 8;
   static const double y[n] = {1, 3, 2, 5, 4, 0, 6, 2}, d[n] = {0, 1, 0, 1, 1, 0, 1, 0};
-  double pr[3 * n], est[4], psi[2 * n], w[64], a[4];
+  double pr[3 * n], est[4], psi[2 * n], w[64], a[4], g[2 * n];
   int f[n] = {0}, iw[8];
   for (int i = 0; i < n; ++i) {
     pr[i] = 1.0 + 0.25 * i;
@@ -697,17 +697,34 @@ void t_arm(tk &t) {
       tk_ieq(t, "arm.dml", clab_dmlx(md, sc, nullptr, n, 0, y, d, nullptr, nullptr, f, 1, 1,
                                      nullptr, 0, 0, &l, &l, 0.01, 0, pr, est, psi, w, iw),
              CLAB_OK);
-      tk_ieq(t, "arm.rc", clab_dmlarm(md, sc, y, d, pr, n, f, 1, 0.01, a, w), CLAB_OK);
+      for (int i = 0; i < 2 * n; ++i) g[i] = -1e300;
+      tk_ieq(t, "arm.rc", clab_dmlarm(md, sc, y, d, pr, n, f, 1, 0.01, a, w, g), CLAB_OK);
       tk_near(t, "arm.diff", a[0] - a[2], est[0], 1e-12);
+      if (sc == 1) {
+        tk_ieq(t, "arm.sc.att", g[0] == -1e300 ? 1 : 0, 1);
+        continue;
+      }
+      // each arm's mean is the mean of its scores (TMLE: at convergence)
+      double s0 = 0, s1 = 0;
+      for (int i = 0; i < n; ++i) {
+        s0 += g[i] / n;
+        s1 += g[n + i] / n;
+      }
+      tk_near(t, "arm.sc.mu1", s1, a[0], md == 5 ? 1e-9 : 1e-12);
+      tk_near(t, "arm.sc.mu0", s0, a[2], md == 5 ? 1e-9 : 1e-12);
+      if (md == 5) continue;
+      // row 1 (d = 1, m = 0.35): g1 = 2.875 + (3 - 2.875) / 0.35, g0 = 1.25
+      tk_near(t, "arm.sc.g1", g[n + 1], 2.875 + 0.125 / 0.35, 1e-13);
+      tk_near(t, "arm.sc.g0", g[1], 1.25, 1e-15);
     }
   }
   // on the treated with one fold, the treated mean of y: 18 / 4
-  clab_dmlarm(2, 1, y, d, pr, n, f, 1, 0.01, a, w);
+  clab_dmlarm(2, 1, y, d, pr, n, f, 1, 0.01, a, w, nullptr);
   tk_near(t, "arm.att1", a[0], 4.5, 1e-15);
-  tk_ieq(t, "arm.e.model", clab_dmlarm(0, 0, y, d, pr, n, f, 1, 0.01, a, w), CLAB_EARG);
-  tk_ieq(t, "arm.e.sc", clab_dmlarm(4, 1, y, d, pr, n, f, 1, 0.01, a, w), CLAB_EARG);
-  tk_ieq(t, "arm.e.nf", clab_dmlarm(2, 0, y, d, pr, n, f, 0, 0.01, a, w), CLAB_EARG);
-  tk_ieq(t, "arm.e.trim", clab_dmlarm(2, 0, y, d, pr, n, f, 1, 0.5, a, w), CLAB_EDOM);
+  tk_ieq(t, "arm.e.model", clab_dmlarm(0, 0, y, d, pr, n, f, 1, 0.01, a, w, nullptr), CLAB_EARG);
+  tk_ieq(t, "arm.e.sc", clab_dmlarm(4, 1, y, d, pr, n, f, 1, 0.01, a, w, nullptr), CLAB_EARG);
+  tk_ieq(t, "arm.e.nf", clab_dmlarm(2, 0, y, d, pr, n, f, 0, 0.01, a, w, nullptr), CLAB_EARG);
+  tk_ieq(t, "arm.e.trim", clab_dmlarm(2, 0, y, d, pr, n, f, 1, 0.5, a, w, nullptr), CLAB_EDOM);
 }
 
 void t_dml(tk &t, int) {

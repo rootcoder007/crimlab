@@ -503,8 +503,10 @@ bool dmlx(Ctx &c, Val &out) {
   put(out, "pred", varr3(pr.data(), d3));
   if (am) {
     double a[4];
-    std::vector<double> aw(2 * sat<std::size_t>(nf));
-    const int ra = clab_dmlarm(md, sc, yv.p(), dv.p(), pr.data(), n, fv.data(), nf, tr, a, aw.data());
+    std::vector<double> aw(2 * sat<std::size_t>(nf)), g(2 * sn);
+    const bool att = md == 2 && sc == 1;
+    const int ra = clab_dmlarm(md, sc, yv.p(), dv.p(), pr.data(), n, fv.data(), nf, tr, a, aw.data(),
+                               att ? nullptr : g.data());
     if (ra == CLAB_EDOM) return c.fail("no arm mean: a mean is not finite.");
     CK(kchk(c, ra));
     const double ae[2] = {a[0], a[2]}, as[2] = {a[1], a[3]};
@@ -513,6 +515,8 @@ bool dmlx(Ctx &c, Val &out) {
     at.num("est", ae, 2);
     at.num("se", as, 2);
     put(out, "arm", at.o);
+    // the scores (g0, g1) of the average effect; null on the treated
+    put(out, "score", att ? nul : vmat(g, n, 2));
   }
   return true;
 }
