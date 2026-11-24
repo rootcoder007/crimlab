@@ -78,6 +78,12 @@ covariates, one row per value of \code{y}, or collinear; an arm with fewer
 than the covariates plus two participants; the logistic model not
 fitted; \code{level} not strictly between 0 and 1.
 }
+\section{Worked example}{
+
+The unadjusted row is the difference-in-means estimator of the Golub
+Capital Social Impact Lab (2023, sec. 3.2).
+}
+
 \examples{
 set.seed(1)
 x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
@@ -125,6 +131,10 @@ International Council for Harmonisation (2019). \emph{Addendum on
 Estimands and Sensitivity Analysis in Clinical Trials to the
 Guideline on Statistical Principles for Clinical Trials E9(R1)}.
 Adopted 20 November 2019.
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=rcttml]{rcttml()}} for targeted maximum likelihood; \code{\link[=cbatt]{cbatt()}} for

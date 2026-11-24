@@ -121,6 +121,11 @@
 #'   with `n`, the switchers); `dynamic`, by event time (`evtm`, `est`,
 #'   `se`, `lo`, `hi`; `NULL` for `"dcdh"`); `mthd`; `ctrl`; `reps`; and
 #'   `level`.
+#' @section Worked example:
+#'   The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+#'   differences, synthetic control and synthetic difference in differences on
+#'   the California tobacco panel (sec. 7.2.2 for difference in differences,
+#'   with an event-study output for staggered adoption).
 #' @references
 #'   Callaway, B. and Sant'Anna, P. H. C. (2021). Difference-in-differences
 #'   with multiple time periods. *Journal of Econometrics*, 225(2),
@@ -137,6 +142,10 @@
 #'   de Chaisemartin, C. and D'Haultfoeuille, X. (2020). Two-way fixed
 #'   effects estimators with heterogeneous treatment effects. *American
 #'   Economic Review*, 110(9), 2964-2996. \doi{10.1257/aer.20181169}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [didfe()] for two-way fixed effects with one adoption date,
 #'   [polex()] for the simulated panel.
 #' @examples

@@ -105,6 +105,13 @@ than two comparison units; an adoption period that is not a period of
 paths).
 }
 
+\section{Worked example}{
+
+The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+differences, synthetic control and synthetic difference in differences on
+the California tobacco panel (sec. 7.2.3 for the synthetic control).
+}
+
 \examples{
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
 i <- match(d$town, LETTERS)
@@ -127,6 +134,10 @@ Statistical Association}, 105(490), 493-505.
 
 Wolfe, P. (1976). Finding the nearest point in a polytope.
 \emph{Mathematical Programming}, 11, 128-149. \doi{10.1007/BF01580381}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=sdidx]{sdidx()}} for several treated units adopting together,

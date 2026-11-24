@@ -128,6 +128,10 @@
 #'   at `lmin` and `l1se` (see [plotm]).
 #' @seealso [lgtreg()] for an unpenalised logistic fit with standard
 #'   errors.
+#' @section Coefficients are not effects:
+#'   The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
+#'   coefficients selected by the lasso should not be read as effects: omitted
+#'   variable bias, which refitting on the selected covariates does not remove.
 #' @references Friedman, J., Hastie, T. and Tibshirani, R. (2010).
 #'   Regularization paths for generalized linear models via coordinate
 #'   descent. *Journal of Statistical Software*, 33(1), 1-22.
@@ -137,6 +141,10 @@
 #'   J. and Tibshirani, R. J. (2012). Strong rules for discarding predictors
 #'   in lasso-type problems. *Journal of the Royal Statistical Society:
 #'   Series B*, 74(2), 245-266. \doi{10.1111/j.1467-9868.2011.01004.x}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(200 * 5), 200)

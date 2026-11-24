@@ -424,6 +424,9 @@ mnarsn <- function(
 #' @return A data frame of six rows, `method` (`"ht"`, `"hajek"`) by
 #'   `term` (`"mu1"`, `"mu0"`, and `"ate"` or `"att"`): `est`, `se`, `lo`,
 #'   `hi`.
+#' @section Worked example:
+#'   See the Golub Capital Social Impact Lab (2023, secs. 3.5 and 3.7) for a
+#'   worked example of inverse probability weighting and its diagnostics.
 #' @references
 #'   Horvitz, D. G. and Thompson, D. J. (1952). A generalization of
 #'   sampling without replacement from a finite universe. *Journal of the
@@ -442,6 +445,10 @@ mnarsn <- function(
 #'   Hirano, K., Imbens, G. W. and Ridder, G. (2003). Efficient estimation
 #'   of average treatment effects using the estimated propensity score.
 #'   *Econometrica*, 71(4), 1161-1189. \doi{10.1111/1468-0262.00442}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cbatt()] for the Hajek estimate with the scores fitted and a
 #'   bootstrap; [cipw()] for the weights; [aipwx()] for the augmented
 #'   estimator; [smdbal()] for the balance the weights give.
@@ -560,6 +567,11 @@ hjkipw <- function(
 #' @return A list: `tab`, a data frame with rows `mu1`, `mu0`, `ate`
 #'   (`term`, `est`, `se`, `lo`, `hi`); and `ps`, `m1`, `m0`, the
 #'   nuisances used (`ps` before trimming).
+#' @section Worked example:
+#'   The tutorial of the Golub Capital Social Impact Lab (2023, ch. 3, sec. 3.6)
+#'   derives this estimator step by step on public data; its cross-fitted
+#'   version is [dmlx()] with `model = "aipw"`, whose help compares the two
+#'   results.
 #' @references
 #'   Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1994). Estimation of
 #'   regression coefficients when some regressors are not always
@@ -573,6 +585,10 @@ hjkipw <- function(
 #'   Glynn, A. N. and Quinn, K. M. (2010). An introduction to the augmented
 #'   inverse propensity weighted estimator. *Political Analysis*, 18(1),
 #'   36-56. \doi{10.1093/pan/mpp036}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [dmlx()] for the cross-fitted estimate; [hjkipw()] for
 #'   weighting alone; [rcttml()] for a randomised trial.
 #' @examples

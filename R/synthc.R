@@ -83,6 +83,10 @@
 #'   `rmspepre`, `rmspepost`, their `ratio` and the placebo `p` (`NA`
 #'   without the placebos); `plac` (`unit`, `ratio`; `NULL` without); and
 #'   `unit`, the treated unit.
+#' @section Worked example:
+#'   The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+#'   differences, synthetic control and synthetic difference in differences on
+#'   the California tobacco panel (sec. 7.2.3 for the synthetic control).
 #' @references
 #'   Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control
 #'   methods for comparative case studies: estimating the effect of
@@ -92,6 +96,10 @@
 #'
 #'   Wolfe, P. (1976). Finding the nearest point in a polytope.
 #'   *Mathematical Programming*, 11, 128-149. \doi{10.1007/BF01580381}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [sdidx()] for several treated units adopting together,
 #'   [stgdid()] for adoption at different times.
 #' @examples
@@ -202,10 +210,20 @@ print.synthc <- function(x, ...) {
 #'   `hi`); `mthd` (`"placebo"` or `"jackknife"`); `unitw` (`unit`, `w`);
 #'   `timew` (`time`, `w`); `path` (`time`, `treated`, the treated mean,
 #'   and `synth`, the weighted comparison units); `level`.
+#' @section Worked example:
+#'   The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+#'   differences, synthetic control and synthetic difference in differences on
+#'   the California tobacco panel; its synthetic difference-in-differences
+#'   estimate (sec. 7.2.4.1) is -15.604, and `sdidx()` gives -15.605 on the same
+#'   panel (placebo standard errors from 50 replicates, seed 1).
 #' @references
 #'   Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. and
 #'   Wager, S. (2021). Synthetic difference-in-differences. *American
 #'   Economic Review*, 111(12), 4088-4118. \doi{10.1257/aer.20190159}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [synthc()] for one treated unit with a placebo test,
 #'   [stgdid()] for adoption at different times.
 #' @examples

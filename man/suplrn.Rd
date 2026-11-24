@@ -142,6 +142,13 @@ a learner named twice or unknown; a learner that fails on a fold.
 
 \code{\link[=dmlx]{dmlx()}} takes the same stack as a nuisance learner (\code{lrn = "stack"}).
 }
+\section{Coefficients are not effects}{
+
+The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
+coefficients selected by the lasso should not be read as effects: omitted
+variable bias, which refitting on the selected covariates does not remove.
+}
+
 \examples{
 set.seed(1)
 x <- matrix(rnorm(300 * 4), 300)
@@ -157,6 +164,10 @@ Molecular Biology}, 6(1), 25. \doi{10.2202/1544-6115.1309}
 
 Lawson, C. L. and Hanson, R. J. (1974). \emph{Solving Least Squares
 Problems}. Prentice-Hall, Englewood Cliffs, NJ.
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=dmlx]{dmlx()}} and \code{\link[=ulcate]{ulcate()}}, which take the stack as a learner;

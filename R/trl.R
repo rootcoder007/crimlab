@@ -704,6 +704,9 @@ blndix <- function(x, level = 0.95) {
 #' @return A list: `tab`, a data frame with rows `lin`, `unadj` (and
 #'   `gcomp` for `"binomial"`): `method`, `est`, `se`, `lo`, `hi` and `p`;
 #'   `n1`; `n0`; `fam`; and `level`.
+#' @section Worked example:
+#'   The unadjusted row is the difference-in-means estimator of the Golub
+#'   Capital Social Impact Lab (2023, sec. 3.2).
 #' @references
 #'   Lin, W. (2013). Agnostic notes on regression adjustments to
 #'   experimental data: reexamining Freedman's critique. *The Annals of
@@ -741,6 +744,10 @@ blndix <- function(x, level = 0.95) {
 #'   Estimands and Sensitivity Analysis in Clinical Trials to the
 #'   Guideline on Statistical Principles for Clinical Trials E9(R1)*.
 #'   Adopted 20 November 2019.
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [rcttml()] for targeted maximum likelihood; [cbatt()] for
 #'   g-computation with bootstrap errors; [blndix()] for blinding.
 #' @examples

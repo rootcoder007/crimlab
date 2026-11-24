@@ -37,6 +37,15 @@ LaTeX, with \eqn{B} draws:
 There is no \eqn{+1} in numerator or denominator; equality is judged
 within \eqn{10^{-12}}.
 }
+\section{Romano-Wolf correction}{
+
+With \code{null} holding draws from the estimated joint normal distribution of
+the t-statistics (each draw of the estimates taken from a normal with mean
+0 and the estimated covariance, then divided by the standard errors), this
+is the Romano-Wolf correction as the Golub Capital Social Impact Lab (2023,
+sec. 4.1) applies it.
+}
+
 \examples{
 set.seed(1)
 null <- matrix(rnorm(3000), ncol = 3)
@@ -46,4 +55,8 @@ wystep(c(2.5, 0.4, -2.1), null)
 Westfall, P. H. and Young, S. S. (1993). \emph{Resampling-Based Multiple
 Testing: Examples and Methods for p-Value Adjustment}. Wiley, New York.
 ISBN 978-0-471-55761-6.
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }

@@ -99,12 +99,20 @@
 #'   named by learner; `fold`, the fold of each row; `oof`, the
 #'   cross-fitted predictions, one column per learner; and `pred`, the
 #'   stack's predictions at the rows of `newx`.
+#' @section Coefficients are not effects:
+#'   The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
+#'   coefficients selected by the lasso should not be read as effects: omitted
+#'   variable bias, which refitting on the selected covariates does not remove.
 #' @references van der Laan, M. J., Polley, E. C. and Hubbard, A. E.
 #'   (2007). Super learner. *Statistical Applications in Genetics and
 #'   Molecular Biology*, 6(1), 25. \doi{10.2202/1544-6115.1309}
 #'
 #'   Lawson, C. L. and Hanson, R. J. (1974). *Solving Least Squares
 #'   Problems*. Prentice-Hall, Englewood Cliffs, NJ.
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [dmlx()] and [ulcate()], which take the stack as a learner;
 #'   [enpath()] and [rfor()] for the learners alone.
 #' @examples

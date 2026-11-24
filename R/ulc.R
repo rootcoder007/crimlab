@@ -42,7 +42,9 @@
 #' apart. Use `oof = TRUE` for those (with `"glm"` the two differ little).
 #' The out-of-fold effects come from `nf` fits of `lrnt` rather than one,
 #' each on \eqn{(nf - 1) / nf}{(nf - 1) / nf} of the rows; `ate` is then
-#' their mean.
+#' their mean. The tutorial of the Golub Capital Social Impact Lab (2023,
+#' sec. 4.2.2.1) ranks and groups rows on effects predicted in this way,
+#' for rows left out of the fit.
 #'
 #' @inheritParams dmlx
 #' @param y The outcome: one finite number per row of `x`.
@@ -76,6 +78,10 @@
 #'   Nie, X. and Wager, S. (2021). Quasi-oracle estimation of heterogeneous
 #'   treatment effects. *Biometrika*, 108(2), 299-319.
 #'   \doi{10.1093/biomet/asaa076}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @examples
 #' set.seed(6)
 #' n <- 400

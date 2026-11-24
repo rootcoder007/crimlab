@@ -93,6 +93,14 @@ columns that the others explain; a logistic fit that fails; \code{trim} not
 one number in (0, 0.5); \code{fam} not one of the two; \code{level} outside (0,
 1).
 }
+\section{Worked example}{
+
+The tutorial of the Golub Capital Social Impact Lab (2023, ch. 3, sec. 3.6)
+derives this estimator step by step on public data; its cross-fitted
+version is \code{\link[=dmlx]{dmlx()}} with \code{model = "aipw"}, whose help compares the two
+results.
+}
+
 \examples{
 set.seed(4)
 n <- 500
@@ -118,6 +126,10 @@ missing data and causal inference models. \emph{Biometrics}, 61(4),
 Glynn, A. N. and Quinn, K. M. (2010). An introduction to the augmented
 inverse propensity weighted estimator. \emph{Political Analysis}, 18(1),
 36-56. \doi{10.1093/pan/mpp036}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=dmlx]{dmlx()}} for the cross-fitted estimate; \code{\link[=hjkipw]{hjkipw()}} for
