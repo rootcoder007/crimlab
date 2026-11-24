@@ -239,6 +239,58 @@ inline double trlbis(F ok, double a, double b, double out) {
   return (a + b) / 2;
 }
 
+// rndtst(stat = "ratio"): matched pairs with a 0/1 outcome, the exact
+// McNemar test and the Clopper-Pearson interval for the ratio of discordant
+// pairs, as .trlrat() of R/trl.R.
+bool rndrat(Ctx& c, const std::vector<double>& y, const std::vector<double>& tr, const Trlb& b, bool blk,
+            int alt, double level, Val& out) {
+  for (double v : y) {
+    if (v != 0 && v != 1) return ckstop(c, "with `stat = \"ratio\"`, `y` must be 0 or 1 (a callback or not)");
+  }
+  bool pr = blk;
+  for (double mk : b.m) pr = pr && mk == 2;
+  if (!pr) return ckstop(c, "with `stat = \"ratio\"`, `block` must make pairs: two units each, one treated");
+  std::vector<double> t1(b.nb), t0(b.nb);
+  double s1 = 0, s0 = 0;
+  for (std::size_t i = 0; i < y.size(); ++i) {
+    const std::size_t k = sat<std::size_t>(b.c[i] - 1);
+    (tr[i] == 1 ? t1 : t0)[k] = y[i];
+    (tr[i] == 1 ? s1 : s0) += y[i];
+  }
+  double n10 = 0, n01 = 0;
+  for (std::size_t k = 0; k < b.nb; ++k) {
+    n10 += t1[k] == 1 && t0[k] == 0;
+    n01 += t1[k] == 0 && t0[k] == 1;
+  }
+  const double nd = n10 + n01;
+  const double pg = clab_pbinom(n10 - 1, nd, 0.5, 0), pl = clab_pbinom(n10, nd, 0.5, 1);
+  const double p = alt == 1 ? pg : (alt == 2 ? pl : std::min(1.0, 2 * std::min(pg, pl)));
+  const double a = alt == 0 ? (1 - level) / 2 : 1 - level;
+  const double lo = alt == 2 || n10 == 0 ? 0 : clab_qbeta(a, n10, n01 + 1, 1);
+  const double hi = alt == 1 || n01 == 0 ? 1 : clab_qbeta(1 - a, n10 + 1, n01, 1);
+  const double est = s1 / s0, ps = n10 / n01, l2 = lo / (1 - lo), h2 = hi / (1 - hi);
+  Frame f;
+  f.num("est", &est, 1);
+  f.num("stat", &ps, 1);
+  f.num("p", &p, 1);
+  f.num("lo", &l2, 1);
+  f.num("hi", &h2, 1);
+  static const char *const an[] = {"two.sided", "greater", "less"};
+  std::vector<double> d;
+  for (double k = 0; k <= nd; ++k) d.push_back(clab_dbinom(k, nd, 0.5));
+  out = vobj();
+  put(out, "tab", f.o);
+  put(out, "design", vstr("paired"));
+  put(out, "stat", vstr("ratio"));
+  put(out, "alt", vstr(an[alt]));
+  put(out, "level", vnum(level));
+  put(out, "exact", vbool(true));
+  put(out, "nassign", vnum(std::pow(2.0, static_cast<double>(b.nb))));
+  put(out, "seed", vnum(NA));
+  put(out, "dist", unbox(vnums(d)));
+  return true;
+}
+
 bool rndtst(Ctx& c, Val& out) {
   Nv yv;
   CK(cknum(c, c["y"], "y", yv, false));
@@ -266,7 +318,7 @@ bool rndtst(Ctx& c, Val& out) {
     }
   }
   int st = 0, alt = 0;
-  CK(ckarg(c, "stat", {"diff", "rank"}, st));
+  CK(ckarg(c, "stat", {"diff", "rank", "ratio"}, st));
   CK(ckarg(c, "alt", {"two.sided", "greater", "less"}, alt));
   double level = 0;
   CK(trlopen(c, "level", 0.95, level));
@@ -274,6 +326,7 @@ bool rndtst(Ctx& c, Val& out) {
   CK(cknumd(c, "nperm", 2000, np, 1, 1e6, false, true));
   if (static_cast<double>(n) * np[0] > 1e7)
     return ckstop(c, "`nperm` times the number of units must be at most 10000000");
+  if (st == 2) return rndrat(c, yv.v, tr, b, blk, alt, level, out);
   double tot = 1;
   for (std::size_t k = 0; k < b.nb; ++k) tot *= trlchoose(b.m[k], b.n1[k]);
   const bool exact = tot <= np[0];

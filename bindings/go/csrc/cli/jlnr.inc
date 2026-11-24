@@ -64,6 +64,13 @@ bool lnroc(Ctx &c, Val &out) {
                             lev.data(), &nl, roc.data(), cac.data(), pa.data(), bse.data(), &fu);
   if (rc == CLAB_EINTR) return kchk(c, rc);
   if (rc != CLAB_OK) return c.fail("the false alarm rates are all 0: no partial area.");
+  const bool hpv = c.has("prev");
+  double pv0 = 0.5;
+  if (hpv) {
+    pv0 = val1(c["prev"]);
+    if (!(pv0 > 0 && pv0 < 1)) return c.fail("`prev` must be one number strictly between 0 and 1.");
+  }
+  std::vector<double> dpm;
   const std::size_t m = zz(np) * zz(nl), un = zz(np);
   out = vobj();
   for (int t = 0; t < 2; ++t) {
@@ -81,6 +88,26 @@ bool lnroc(Ctx &c, Val &out) {
     const double *src = t == 0 ? roc.data() : cac.data();
     static const char *const rn[] = {"hr", "far", "dr"}, *const cn[] = {"hr", "far", "acc"};
     for (int q = 0; q < 3; ++q) f.num(t == 0 ? rn[q] : cn[q], nav(src + zz(q) * m, m));
+    if (t == 0) {
+      // d', DPP and the predictive values (Liu, Kafadar, Garrett and Yaffe
+      // 2021), as .lnext() of R/lnroc.R
+      const std::vector<double> h = nav(src, m), fr = nav(src + m, m);
+      std::vector<double> dp(m), dv(m), pp(m), nv(m);
+      for (std::size_t k = 0; k < m; ++k) {
+        const bool na2 = std::isnan(h[k]) || std::isnan(fr[k]);
+        dp[k] = na2 ? NA : qnorm(h[k]) - qnorm(fr[k]);
+        dv[k] = na2 ? NA : 1 - h[k] + fr[k];
+        pp[k] = na2 ? NA : h[k] * pv0 / (h[k] * pv0 + fr[k] * (1 - pv0));
+        nv[k] = na2 ? NA : (1 - fr[k]) * (1 - pv0) / ((1 - h[k]) * pv0 + (1 - fr[k]) * (1 - pv0));
+      }
+      f.num("dprime", dp);
+      f.num("dpp", dv);
+      if (hpv) {
+        f.num("ppv", pp);
+        f.num("npv", nv);
+      }
+      for (std::size_t p = 0; p < zz(np); ++p) dpm.push_back(nmean(dv.data() + p * zz(nl), zz(nl)));
+    }
     put(out, t == 0 ? "roc" : "cac", f.o);
   }
   const double z = qnorm(0.5 + 0.5 * lv);
@@ -103,6 +130,7 @@ bool lnroc(Ctx &c, Val &out) {
   s.num("diff", df);
   s.num("dse", ds);
   s.num("p", pv);
+  s.num("dpp", dpm);
   put(out, "pauc", s.o);
   put(out, "far", vnum(fu));
   put(out, "size", sz ? vnum(sz) : Val());

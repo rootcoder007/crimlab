@@ -199,7 +199,7 @@ func Dspbm(args string) (string, error) { return Jrun("dspbm", args) }
 // Dyadrt runs dyadrt() of the R package (arguments: count pop; ? marks an optional one).
 func Dyadrt(args string) (string, error) { return Jrun("dyadrt", args) }
 
-// Gtmp runs gtmp() of the R package (arguments: p q? hom? theta?; ? marks an optional one).
+// Gtmp runs gtmp() of the R package (arguments: p q? hom? theta? rel? f? w?; ? marks an optional one).
 func Gtmp(args string) (string, error) { return Jrun("gtmp", args) }
 
 // Cllr runs cllr() of the R package (arguments: same diff; ? marks an optional one).
@@ -211,7 +211,7 @@ func Lrpost(args string) (string, error) { return Jrun("lrpost", args) }
 // Mixlr runs mixlr() of the R package (arguments: p np xp nd xd; ? marks an optional one).
 func Mixlr(args string) (string, error) { return Jrun("mixlr", args) }
 
-// Dbsrch runs dbsrch() of the R package (arguments: mp n pop?; ? marks an optional one).
+// Dbsrch runs dbsrch() of the R package (arguments: mp n pop? prior? delta?; ? marks an optional one).
 func Dbsrch(args string) (string, error) { return Jrun("dbsrch", args) }
 
 // Cllrmin runs cllrmin() of the R package (arguments: same diff; ? marks an optional one).
@@ -226,10 +226,10 @@ func Tipplt(args string) (string, error) { return Jrun("tipplt", args) }
 // Eceplt runs eceplt() of the R package (arguments: same diff lo?; ? marks an optional one).
 func Eceplt(args string) (string, error) { return Jrun("eceplt", args) }
 
-// Kinidx runs kinidx() of the R package (arguments: g1 g2 freq rel?; ? marks an optional one).
+// Kinidx runs kinidx() of the R package (arguments: g1 g2 freq rel? theta?; ? marks an optional one).
 func Kinidx(args string) (string, error) { return Jrun("kinidx", args) }
 
-// Patidx runs patidx() of the R package (arguments: child father freq mother?; ? marks an optional one).
+// Patidx runs patidx() of the R package (arguments: child father freq mother? theta?; ? marks an optional one).
 func Patidx(args string) (string, error) { return Jrun("patidx", args) }
 
 // Clrsmp runs clrsmp() of the R package (arguments: clra reca clrb recb; ? marks an optional one).
@@ -964,7 +964,7 @@ func Dstfit(args string) (string, error) { return Jrun("dstfit", args) }
 // Ibench runs ibench() of the R package (arguments: y off x? minn? fdr? dr? local?; ? marks an optional one).
 func Ibench(args string) (string, error) { return Jrun("ibench", args) }
 
-// Lnroc runs lnroc() of the R package (arguments: tp pick conf proc? size? far? nboot? seed? level?; ? marks an optional one).
+// Lnroc runs lnroc() of the R package (arguments: tp pick conf proc? size? far? nboot? seed? level? prev?; ? marks an optional one).
 func Lnroc(args string) (string, error) { return Jrun("lnroc", args) }
 
 // Lnsize runs lnsize() of the R package (arguments: choice k? susp? level?; ? marks an optional one).
@@ -1522,7 +1522,7 @@ func Eofst(args string) (string, error) { return Jrun("eofst", args) }
 // Tpsurf runs tpsurf() of the R package (arguments: x y z lam? nx? ny?; ? marks an optional one).
 func Tpsurf(args string) (string, error) { return Jrun("tpsurf", args) }
 
-// Dagcol runs dagcol() of the R package (arguments: from to triple?; ? marks an optional one).
+// Dagcol runs dagcol() of the R package (arguments: from to triple? x? y? adj? find? maxk?; ? marks an optional one).
 func Dagcol(args string) (string, error) { return Jrun("dagcol", args) }
 
 // Gologt runs gologt() of the R package (arguments: data y x par? lev? level? maxit? fam?; ? marks an optional one).

@@ -663,7 +663,20 @@ bool dyadrt(Ctx &c, Val &out) {
 
 // Forensics.
 
+bool kin(Ctx &c, double *k);
+bool gtmpw(Ctx &c, Val &out);
+
+// The match probability of a locus when the alternative source is a
+// relative, or with f > 0 the genotype probability with inbreeding: as
+// gtrel() of src/bind.cpp.
+double gtrel(double p, double q, bool hom, double th, const double *k, double f, double mp) {
+  if (f > 0) return hom ? p * p + f * p * (1 - p) : 2 * p * q * (1 - f);
+  const double a = hom ? (2 * th + (1 - th) * p) / (1 + th) : (2 * th + (1 - th) * (p + q)) / (2 * (1 + th));
+  return k[0] * mp + k[1] * a + k[2];
+}
+
 bool gtmp(Ctx &c, Val &out) {
+  if (c.has("w")) return gtmpw(c, out);
   Dv p;
   CK(gnum(c, c["p"], "p", p, -1, 0.0, true));
   const std::size_t n = p.n();
@@ -708,9 +721,25 @@ bool gtmp(Ctx &c, Val &out) {
       return c.fail("`theta` must be one number from 0 up to, not including, 1.");
     }
   }
+  double kr[3] = {1, 0, 0};
+  const bool hr = c.has("rel");
+  if (hr) CK(kin(c, kr));
+  double fv = 0;
+  if (c.has("f")) {
+    fv = val1(c["f"]);
+    if (std::isnan(fv) || fv < 0 || fv > 1) return c.fail("`f` must be one number from 0 to 1.");
+  }
+  if (fv > 0 && (th > 0 || hr)) return c.fail("`f` applies only with `theta = 0` and no `rel`.");
   std::vector<double> mp(n);
   double l10 = 0;
   CK(kchk(c, clab_gtmp(p.p(), q.data(), h.data(), sat<int>(n), th, mp.data(), &l10)));
+  if (hr || fv > 0) {
+    l10 = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      mp[i] = gtrel(p[i], q[i], h[i] != 0, th, kr, fv, mp[i]);
+      l10 += std::log10(mp[i]);
+    }
+  }
   Val loc, hl = varr();
   for (int v : h) hl.a.push_back(vbool(v != 0));
   put(loc, "locus", vstrs(grp(g, n)));
@@ -719,6 +748,82 @@ bool gtmp(Ctx &c, Val &out) {
   put(out, "locus", loc);
   put(out, "log10mp", vnum(l10));
   put(out, "log10lr", vnum(-l10));
+  return true;
+}
+
+// .gtmpw(): a reference population mixed of subpopulations, one column
+// of p (and q) per subpopulation, weights w; gtmp() per column.
+bool gtmpw(Ctx &c, Val &out) {
+  Dv w;
+  bool ok = readd(c["w"], w) == NUM && w.n() > 0;
+  for (std::size_t s = 0; ok && s < w.n(); ++s) ok = !std::isnan(w[s]) && w[s] > 0;
+  if (!ok || std::fabs(nsum(w.p(), w.n()) - 1) > 1e-9) {
+    return c.fail("`w` must be positive weights that sum to 1, one per subpopulation.");
+  }
+  if ((c.has("theta") && val1(c["theta"]) != 0) || c.has("rel")) {
+    return c.fail("`w` applies only with `theta = 0` and no `rel`.");
+  }
+  const std::size_t ns = w.n();
+  // a matrix: an array of rows of ns numbers (null for NA)
+  const auto mat = [ns](const Val &m) {
+    bool g = m.t == Val::ARR && !m.a.empty();
+    for (std::size_t i = 0; g && i < m.a.size(); ++i) {
+      g = m.a[i].t == Val::ARR && m.a[i].a.size() == ns;
+      for (std::size_t s = 0; g && s < ns; ++s) {
+        const Val &e = m.a[i].a[s];
+        g = e.t == Val::NUM || e.t == Val::NUL;
+      }
+    }
+    return g;
+  };
+  const Val &pm = c["p"], &qm = c["q"];
+  if (!mat(pm)) return c.fail("`p` must be a numeric matrix with one column per subpopulation (`w`).");
+  const bool hq = c.has("q");
+  if (hq && (!mat(qm) || qm.a.size() != pm.a.size())) return c.fail("`q` must be NULL or a matrix of the shape of `p`.");
+  const std::size_t nl = pm.a.size();
+  std::vector<double> mix(nl, 0.0), lg(ns);
+  Val loc;
+  for (std::size_t s = 0; s < ns; ++s) {
+    Val a, pc = varr(), qc = varr();
+    for (std::size_t i = 0; i < nl; ++i) {
+      pc.a.push_back(pm.a[i].a[s]);
+      if (hq) qc.a.push_back(qm.a[i].a[s]);
+    }
+    put(a, "p", pc);
+    if (hq) put(a, "q", qc);
+    if (c.has("hom")) put(a, "hom", c["hom"]);
+    if (c.has("f")) put(a, "f", c["f"]);
+    Ctx c2{"gtmp", &a, std::string(), {}};
+    Val r;
+    if (!gtmp(c2, r)) {
+      c.err = c2.err;
+      return false;
+    }
+    const Val &l = r.a[0];
+    const Val &m = l.a[2];
+    for (std::size_t i = 0; i < nl; ++i) mix[i] += w[s] * m.a[i].n;
+    lg[s] = r.a[1].n;
+    if (s == 0) loc = l;
+  }
+  double mx = -HUGE_VAL;
+  for (double v : lg) mx = std::max(mx, v);
+  std::vector<double> e(ns), po(ns);
+  for (std::size_t s = 0; s < ns; ++s) e[s] = w[s] * std::pow(10.0, lg[s] - mx);
+  const double se = nsum(e.data(), ns);
+  const double tot = std::isfinite(mx) ? mx + std::log10(se) : -HUGE_VAL;
+  for (std::size_t s = 0; s < ns; ++s) po[s] = e[s] / se;
+  loc.a[2] = vnums(mix);
+  std::vector<std::string> sn;
+  for (std::size_t s = 0; s < ns; ++s) sn.push_back(w.nm.size() == ns ? w.nm[s] : std::to_string(s + 1));
+  Val sb;
+  put(sb, "sub", vstrs(sn));
+  put(sb, "w", vnums(w.v));
+  put(sb, "log10mp", vnums(lg));
+  put(sb, "post", vnums(po));
+  put(out, "locus", loc);
+  put(out, "log10mp", vnum(tot));
+  put(out, "log10lr", vnum(-tot));
+  put(out, "sub", sb);
   return true;
 }
 
@@ -795,18 +900,65 @@ bool dbsrch(Ctx &c, Val &out) {
   if (mv > 1) return c.fail("`mp` must be at most 1.");
   CK(num(c, c["n"], "n", nn, 1, 1.0));
   const double nv = nn[0];
-  double r[3];
+  double r[3] = {0, 0, 0};
   const double e = nv * mv;
   r[0] = e < 1 ? e : 1;
   r[1] = -std::expm1(nv * std::log1p(-mv));
   const bool has = c.has("pop");
+  double pop = 0;
   if (has) {
     Dv pp;
     CK(num(c, c["pop"], "pop", pp, 1, nv));
-    r[2] = 1 / (1 + rd((pp[0] - nv) * mv));
+    pop = pp[0];
+    r[2] = 1 / (1 + rd((pop - nv) * mv));
   }
-  static const char *const nm[] = {"np", "any", "post"};
-  out = nvec(has ? 3 : 2, nm, r);
+  const bool hp = c.has("prior") || c.has("delta");
+  if (hp && has) return c.fail("give `pop`, or `prior` and `delta`, not both.");
+  double pi = 0, de = 0;
+  if (hp) {
+    pi = c.has("prior") ? val1(c["prior"]) : NaN;
+    de = c.has("delta") ? val1(c["delta"]) : NaN;
+    if (!(pi > 0 && de < 1 && pi <= de)) {
+      return c.fail("`prior` and `delta` must be one number each, with 0 < `prior` <= `delta` < 1.");
+    }
+  } else if (has) {
+    pi = 1 / pop;
+    de = nv / pop;
+  }
+  std::vector<double> v = {r[0], r[1]};
+  std::vector<const char *> nm = {"np", "any"};
+  if (hp || has) {
+    v.push_back(hp ? 1 / (1 + (1 - de) * mv / pi) : r[2]);
+    v.push_back((1 - pi) / ((1 - de) * mv));
+    v.push_back(pi / (de * mv));
+    v.push_back((pi / (1 - pi)) / (de / (1 - de)));
+    for (const char *s : {"post", "lrs", "lrd", "fac"}) nm.push_back(s);
+  }
+  // the chance of a matching pair in the database (Sjerps 2021, sec.
+  // 14.4): the product exactly up to 1e7 profiles, then three terms of its
+  // series, as .dbpair() of R/frns2.R
+  double pr = 0;
+  if (nv != std::floor(nv)) {
+    pr = NA;
+  } else if (nv < 2) {
+    pr = 0;
+  } else if ((nv - 1) * mv >= 1) {
+    pr = 1;
+  } else if (nv > 1e7) {
+    const double s1 = nv * (nv - 1) / 2, s2 = (nv - 1) * nv * (2 * nv - 1) / 6;
+    pr = -std::expm1(-(mv * s1 + mv * mv * s2 / 2 + mv * mv * mv * s1 * s1 / 3));
+  } else {
+    double s = 0, cc = 0;
+    for (double k = 1; k <= nv - 1; ++k) {
+      const double x = std::log1p(-mv * k), t = s + x;
+      cc += std::fabs(s) >= std::fabs(x) ? (s - t) + x : (x - t) + s;
+      s = t;
+    }
+    pr = -std::expm1(s + cc);
+  }
+  v.push_back(pr);
+  nm.push_back("pair");
+  out = nvec(sat<int>(v.size()), nm.data(), v.data());
   return true;
 }
 
@@ -1108,6 +1260,65 @@ void idx(const std::vector<std::string> &loc, const std::vector<double> &ix, Val
   put(out, "post", vnum(1 / (1 + rpow(10.0, -l10))));
 }
 
+// The kinship index of one locus with coancestry th (Weir 2021, secs.
+// 12.2.2.1 and 12.3): genotypes a b and c d (allele codes), pa and pb the
+// frequencies of a and b, k the IBD probabilities. By the sampling formula
+// Pr(y | n alleles seen) = (n_y th + (1 - th) p_y) / (1 + (n - 1) th),
+// KI = k0 + k1 P1 / P0 + k2 P2 / P0 with P0 = P(G2 | G1, 0 IBD), P1 = P(G2 |
+// G1, 1 IBD), P2 = 1 when G2 is G1. The frequency of an allele of G2 not in
+// G1 cancels from every ratio, so 1 stands in for it.
+double kinth(int a, int b, int c, int d, double pa, double pb, const double *k, double th) {
+  const auto fr = [&](int y) { return y == a ? pa : y == b ? pb : 1.0; };
+  const auto pr = [&](int y, const int *s, int n) {
+    int m = 0;
+    for (int i = 0; i < n; ++i) m += s[i] == y;
+    return (m * th + (1 - th) * fr(y)) / (1 + (n - 1) * th);
+  };
+  const int g1[2] = {a, b}, s3[3] = {a, b, c};
+  const double p0 = (c == d ? 1 : 2) * pr(c, g1, 2) * pr(d, s3, 3);
+  double p1 = 0.5 * ((c == a) + (c == b)) * pr(d, g1, 2);
+  if (c != d) p1 += 0.5 * ((d == a) + (d == b)) * pr(c, g1, 2);
+  const bool eq = (a == c && b == d) || (a == d && b == c);
+  return k[0] + k[1] * p1 / p0 + (eq ? k[2] / p0 : 0.0);
+}
+
+// The paternity index of one locus with coancestry th (Weir 2021, Table
+// 12.4): child c1 c2 (frequencies p1 p2), mother m, alleged father af. The
+// numerator is Mendel's; in the denominator the paternal allele is drawn
+// after the four alleles of the mother and the alleged father.
+double patth(int c1, int c2, double p1, double p2, const int *m, const int *af, double th) {
+  const int s[4] = {m[0], m[1], af[0], af[1]};
+  const auto pr = [&](int y, double py) {
+    int n = 0;
+    for (int v : s) n += v == y;
+    return (n * th + (1 - th) * py) / (1 + 3 * th);
+  };
+  double num = 0.0, den = 0.0;
+  for (int i = 0; i < 2; ++i) {
+    const int g = m[i];
+    if (c1 == c2) {
+      if (g == c1) den += 0.5 * pr(c1, p1);
+    } else {
+      if (g == c1) den += 0.5 * pr(c2, p2);
+      if (g == c2) den += 0.5 * pr(c1, p1);
+    }
+    for (int j = 0; j < 2; ++j) {
+      const int h = af[j];
+      if ((g == c1 && h == c2) || (g == c2 && h == c1)) num += 0.25;
+    }
+  }
+  return den > 0.0 ? num / den : std::nan("");
+}
+
+// theta: one number from 0 up to 1 (0 when left out).
+bool th01(Ctx &c, double &th) {
+  th = 0;
+  if (!c.has("theta")) return true;
+  th = val1(c["theta"]);
+  return !(std::isnan(th) || th < 0 || th >= 1) ||
+         c.fail("`theta` must be one number from 0 up to, not including, 1.");
+}
+
 bool kinidx(Ctx &c, Val &out) {
   Tab a, b, f;
   CK(gtab(c, "g1", "g1", a));
@@ -1120,8 +1331,13 @@ bool kinidx(Ctx &c, Val &out) {
   CK(gf(c, f, fok, k[0], "g1"));
   double r[3];
   CK(kin(c, r));
+  double th = 0;
+  CK(th01(c, th));
   std::vector<double> ix(a.rows());
   CK(kchk(c, clab_kinidx(k[0].data(), k[1].data(), f.x.data(), sat<int>(a.rows()), r, ix.data())));
+  for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+    ix[i] = kinth(k[0][2 * i], k[0][2 * i + 1], k[1][2 * i], k[1][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], r, th);
+  }
   idx(loc, ix, out);
   return true;
 }
@@ -1144,13 +1360,22 @@ bool patidx(Ctx &c, Val &out) {
   CK(loci(c, {{cn, &a}, {fn, &b}, {"mother", &m}, {"freq", &f}}, loc));
   const auto k = hasm ? codes({&a, &b, &m}) : codes({&a, &b});
   CK(gf(c, f, fok, k[0], cn));
+  double th = 0;
+  CK(th01(c, th));
   const int nr = sat<int>(a.rows());
   std::vector<double> ix(a.rows());
   if (hasm) {
     CK(kchk(c, clab_patidx(k[0].data(), k[2].data(), k[1].data(), f.x.data(), nr, ix.data())));
+    for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+      ix[i] = patth(k[0][2 * i], k[0][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], k[2].data() + 2 * i,
+                    k[1].data() + 2 * i, th);
+    }
   } else {
     const double r[3] = {0, 1, 0};
     CK(kchk(c, clab_kinidx(k[0].data(), k[1].data(), f.x.data(), nr, r, ix.data())));
+    for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+      ix[i] = kinth(k[0][2 * i], k[0][2 * i + 1], k[1][2 * i], k[1][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], r, th);
+    }
   }
   idx(loc, ix, out);
   return true;
@@ -1830,17 +2055,17 @@ const Ent ents[] = {
     {"outtst", "q t w?", outtst},
     {"dspbm", "pop contact force ref?", dspbm},
     {"dyadrt", "count pop", dyadrt},
-    {"gtmp", "p q? hom? theta?", gtmp},
+    {"gtmp", "p q? hom? theta? rel? f? w?", gtmp},
     {"cllr", "same diff", cllr},
     {"lrpost", "lr prior", lrpost},
     {"mixlr", "p np xp nd xd", mixlr},
-    {"dbsrch", "mp n pop?", dbsrch},
+    {"dbsrch", "mp n pop? prior? delta?", dbsrch},
     {"cllrmin", "same diff", cllrmin},
     {"lrcal", "same diff", lrcal},
     {"tipplt", "same diff", tipplt},
     {"eceplt", "same diff lo?", eceplt},
-    {"kinidx", "g1 g2 freq rel?", kinidx},
-    {"patidx", "child father freq mother?", patidx},
+    {"kinidx", "g1 g2 freq rel? theta?", kinidx},
+    {"patidx", "child father freq mother? theta?", patidx},
     {"clrsmp", "clra reca clrb recb", clrsmp},
     {"expbnd", "y m gamma ref?", expbnd},
     {"misrd", "r1 r0 prev se sp", misrd},
@@ -2085,7 +2310,7 @@ const Ent ents[] = {
     {"dstntst", "data grp est lower upper qual? conflvl? pooled?", dstntst},
     {"dstfit", "x fams? nboot? conflvl? seed? k?", dstfit},
     {"ibench", "y off x? minn? fdr? dr? local?", ibench},
-    {"lnroc", "tp pick conf proc? size? far? nboot? seed? level?", lnroc},
+    {"lnroc", "tp pick conf proc? size? far? nboot? seed? level? prev?", lnroc},
     {"lnsize", "choice k? susp? level?", lnsize},
     {"rptvic", "id t? pop? brk? w?", rptvic},
     {"wdqx", "a b c", wdqx},
@@ -2271,7 +2496,7 @@ const Ent ents[] = {
     {"prpmap", "x y? v rmax?", prpmap},
     {"eofst", "z k?", eofst},
     {"tpsurf", "x y z lam? nx? ny?", tpsurf},
-    {"dagcol", "from to triple?", dagcol},
+    {"dagcol", "from to triple? x? y? adj? find? maxk?", dagcol},
     {"gologt", "data y x par? lev? level? maxit? fam?", gologt},
     {"gocoef", "object v?", gocoef},
     {"xpshap", "x f newx? y? nsamp? seed? lctl?", xpshap},
