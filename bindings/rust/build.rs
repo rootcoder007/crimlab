@@ -40,8 +40,37 @@ fn main() {
         .collect();
     files.sort();
     files.push(cli.join("jrun.cpp"));
+    // the transport of the network clients (cli/web.cpp): https through a
+    // system libnoqtis built with NQTLS (feature `noqtis`: pkg-config, or
+    // NOQTIS_DIR=its prefix), through the system's libcurl loaded at run
+    // time (feature `curl`), else none: saved answers and jweb()'s fetch
+    files.push(cli.join("web.cpp"));
     let mut b = cc::Build::new();
     b.cpp(true).include(&src).include(&cli).warnings(false).files(&files);
+    if std::env::var_os("CARGO_FEATURE_CURL").is_none() {
+        b.define("CLAB_NODL", None);
+    }
+    if std::env::var_os("CARGO_FEATURE_NOQTIS").is_some() {
+        b.define("CLAB_NOQTIS", None);
+        let pc = std::process::Command::new("pkg-config").args(["--cflags", "--libs", "--static", "noqtis"]).output();
+        let flags = match (std::env::var("NOQTIS_DIR"), pc) {
+            (Ok(d), _) => format!("-I{d}/include -L{d}/lib -lnoqtis"),
+            (_, Ok(o)) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
+            _ => panic!("crimlab: the feature `noqtis` needs libnoqtis (pkg-config noqtis, or NOQTIS_DIR)"),
+        };
+        for f in flags.split_whitespace() {
+            if let Some(i) = f.strip_prefix("-I") {
+                b.include(i);
+            } else if let Some(l) = f.strip_prefix("-L") {
+                println!("cargo:rustc-link-search=native={l}");
+            } else if let Some(l) = f.strip_prefix("-l") {
+                println!("cargo:rustc-link-lib={}{l}", if l == "noqtis" { "static=" } else { "" });
+            }
+        }
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+            println!("cargo:rustc-link-lib=ws2_32");
+        }
+    }
     if b.get_compiler().is_like_msvc() {
         b.flag("/std:c++17").flag("/EHsc").flag("/bigobj");
     } else {
