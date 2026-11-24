@@ -987,7 +987,7 @@ test_that("every exported function answers one valid call in its shape", {
          c("imp", "base", "rep", "perm", "loss", "ratio")),
     list(quote(xppdp(cbind(a = 1:4, b = c(2, 1, 4, 3)), function(m) m[, 1],
                      "a", grid = 2)),
-         c("pd", "term", "n")),
+         c("pd", "term", "n", "scale")),
     list(quote(xpcp(cbind(a = 1:4, b = c(2, 1, 4, 3)), function(m) m[, 1],
                     "a", grid = 2)),
          c("prof", "grid", "pred", "term")),
