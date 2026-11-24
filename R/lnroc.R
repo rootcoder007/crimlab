@@ -97,6 +97,9 @@
 #' Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
 #' (see the tests).
 #'
+#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
+#' diagnosticity ratios, ROC curves and partial areas for lineups.
+#'
 #' @param tp Whether each witness's lineup held the culprit: 0 or 1 (or
 #'   `FALSE` or `TRUE`).
 #' @param pick What each witness picked: `"suspect"`, `"filler"` or

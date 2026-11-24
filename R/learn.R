@@ -195,6 +195,10 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' top percentile by the logit, and those flagged by the logit alone have a
 #' lower observed crime rate.
 #'
+#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, sec. 21.3.4) review logistic
+#' regression of eyewitness identification accuracy on system and estimator
+#' variables.
+#'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
 #' @param y The outcome: 0 or 1, one per row of `x`, both present.
@@ -214,6 +218,11 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
+#'
+#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+#'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+#'   chapter 21. Chapman and Hall/CRC, Boca Raton.
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 2), 300)

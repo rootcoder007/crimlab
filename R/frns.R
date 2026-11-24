@@ -27,6 +27,10 @@
 #' person; it is not the chance that the person who matches is innocent,
 #' nor that someone else left the trace (see [lrpost()]).
 #'
+#' The two match probabilities are equations 11.3 of Weir (2021, ch. 11, sec.
+#' 11.3.3), from the allelic sampling formula given there and as equation 12.3
+#' of Weir (2021, ch. 12).
+#'
 #' @section A relative as the alternative source:
 #' With `rel`, the alternative source is a relative of the person whose
 #' profile matches, the relationship given by the probabilities
@@ -129,6 +133,10 @@
 #'   Evidence*. National Academy Press, Washington, DC. Chapter 4.
 #'   \doi{10.17226/5141}
 #'
+#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
+#'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
+#'
 #'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -222,6 +230,11 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #' than reporting 1. [cllrmin()] splits the cost into discrimination and
 #' calibration.
 #'
+#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.1 to 7.3.3) set
+#' out \eqn{C_{llr}}{Cllr} as the empirical cross-entropy at even prior odds,
+#' its split by the pool-adjacent-violators algorithm into discrimination and
+#' calibration, and its place in validation.
+#'
 #' @param same Likelihood ratios from same-source comparisons: positive
 #'   numbers.
 #' @param diff Likelihood ratios from different-source comparisons: positive
@@ -232,6 +245,11 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #' @references Brummer, N. and du Preez, J. (2006). Application-independent
 #'   evaluation of speaker detection. *Computer Speech and Language*, 20(2-3),
 #'   230-275. \doi{10.1016/j.csl.2005.08.001}
+#'
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
 #' @examples
 #' cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -254,6 +272,11 @@ cllr <- function(same, diff) {
 #' The prior is not a matter for the DNA: it comes from the other
 #' evidence, and a court may not let an expert state one.
 #'
+#' The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett
+#' (2021, ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 `lrpost(0.997 /
+#' 0.015, 0.0034)` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3) discusses
+#' reporting a table of prior against posterior probabilities.
+#'
 #' @param lr Likelihood ratios: positive numbers.
 #' @param prior The prior probability of the first hypothesis, strictly
 #'   between 0 and 1: one value, or one per ratio, matched to `lr` by name
@@ -267,6 +290,16 @@ cllr <- function(same, diff) {
 #'   statistical evidence in criminal trials: the prosecutor's fallacy and
 #'   the defense attorney's fallacy. *Law and Human Behavior*, 11(3),
 #'   167-187. \doi{10.1007/BF01044641}
+#'
+#'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In Banks, D.,
+#'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
+#'   Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
+#'
+#'   Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference.
+#'   In the same handbook, chapter 3.
+#'
+#'   Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+#'   database search and selection effects. In the same handbook, chapter 14.
 #' @seealso [gtmp()], [kinidx()], [dbsrch()].
 #' @examples
 #' lrpost(lr = 1e6, prior = 1 / 5e6)
