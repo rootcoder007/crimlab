@@ -3093,6 +3093,15 @@ const Thm thms[] = {
     {"bayord", "Nr4", "hmc_len"},
     {"bayord", "Nr4", "hmc_eps"},
     {"nombt", "Nr4", "vote_half"},
+    {"cxsim", "Nr5", "binom_refl"},
+    {"cxsim", "Nr5", "nb_moments"},
+    {"cxsim", "Nr5", "pt_eq"},
+    {"cxsim", "Nr5", "pt_cdf"},
+    {"cxsim", "Nr5", "norm_sum"},
+    {"cxsim", "Nr5", "alias_tot"},
+    {"rfcls", "Nr5", "clog_sum"},
+    {"rfcls", "Nr5", "clog_scale"},
+    {"rfcls", "Nr5", "clog_order"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace
