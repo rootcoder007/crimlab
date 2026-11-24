@@ -564,7 +564,6 @@
     {"ctrhon", "Trees", "honest_split"},
     {"ctrhon", "Trees", "split_gain"},
     {"cfrst", "Trees", "honest_split"},
-    {"cateq", "Trees", "honest_split"},
     {"cateq", "Est", "stepdown"},
     {"mlpfit", "Model", "smax_pos"},
     {"mlpfit", "Model", "smax_sum"},
