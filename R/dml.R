@@ -97,6 +97,25 @@
 #' of the fluctuated outcome predictions, each with the standard deviation
 #' of its arm's influence function.
 #'
+#' With `arm = TRUE` and the average effect (`"irm"` with `"ate"`,
+#' `"aipw"`, `"tmle"`) the result also holds `score`, the n x 2 matrix of
+#' the doubly robust scores of the two arms, columns `g0` and `g1`: row
+#' \eqn{i} holds \eqn{(\psi_{0i}, \psi_{1i})}{(psi_0i, psi_1i)} above, with
+#' the out-of-fold nuisances and the propensity clipped to
+#' \eqn{[t, 1 - t]}{[trim, 1 - trim]} as the estimate clips it; for
+#' `"tmle"`, \eqn{\psi_{1i} = q_{1i} + d_i (y_i - q_{1i}) / \max(m_i,
+#' t)}{psi_1i = q1_i + d_i (y_i - q1_i) / max(m_i, trim)} and
+#' \eqn{\psi_{0i} = q_{0i} + (1 - d_i)(y_i - q_{0i}) / \max(1 - m_i,
+#' t)}{psi_0i = q0_i + (1 - d_i)(y_i - q0_i) / max(1 - m_i, trim)}, with
+#' \eqn{q} the fluctuated predictions. The column means are `mu0` and
+#' `mu1` (for `"tmle"` to the convergence of the fluctuation, about
+#' \eqn{10^{-13}}{1e-13}), and `g1 - g0` are the effect scores whose mean is
+#' `coef`. These are the scores [polval()], [ratetc()], [cateq()],
+#' [catcal()], [blproj()], [poltr()], [cstcrv()], [cfrst()] and [ctrhon()]
+#' take as `score`; they also take the result of `dmlx()` itself there. On
+#' the treated (`"atte"`) no such per-row arm scores exist (the estimate
+#' is a ratio of sums) and `score` is `NULL`.
+#'
 #' Nuisances learned elsewhere (or on the whole sample, as [aipwx()] fits
 #' them) go in `pred`; `fold = NULL` and `x = NULL` then give the closed
 #' form on all rows. The cross-fitted estimate needs the folds: without
@@ -197,7 +216,8 @@
 #'   estimate solves `mean(psia * coef + psib) = 0`); `pred`, the
 #'   out-of-fold predictions, an array named by nuisance; with `arm =
 #'   TRUE`, `arm`, a data frame with rows `mu1` and `mu0` (`term`, `est`,
-#'   `se`).
+#'   `se`), and `score`, the n x 2 doubly robust scores (`g0`, `g1`) of the
+#'   average effect (`NULL` for `"atte"`; see Details).
 #' @references Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
 #'   Hansen, C., Newey, W. and Robins, J. (2018). Double/debiased machine
 #'   learning for treatment and structural parameters. *The Econometrics
@@ -236,7 +256,11 @@
 #' dt <- rbinom(n, 1, plogis(x[, 1]))
 #' yt <- dt + x[, 1] + rnorm(n)
 #' pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
-#' dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)$arm
+#' a <- dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)
+#' a$arm
+#' colMeans(a$score)
+#' # the result goes straight to the policy and heterogeneity functions
+#' polval(pol = x[, 1] > 0, score = a)$est
 #' try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
 #' @export
 dmlx <- function(y, d, x = NULL, model = "plr", fold = NULL, z = NULL,

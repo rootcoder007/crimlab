@@ -150,7 +150,8 @@ A list: \code{coef} and \code{se}, the estimate and its standard error;
 and \code{psib}, the score elements (one column per repetition; the
 estimate solves \code{mean(psia * coef + psib) = 0}); \code{pred}, the
 out-of-fold predictions, an array named by nuisance; with \code{arm = TRUE}, \code{arm}, a data frame with rows \code{mu1} and \code{mu0} (\code{term}, \code{est},
-\code{se}).
+\code{se}), and \code{score}, the n x 2 doubly robust scores (\code{g0}, \code{g1}) of the
+average effect (\code{NULL} for \code{"atte"}; see Details).
 }
 \description{
 Estimates a causal parameter from orthogonal scores whose nuisance
@@ -252,6 +253,25 @@ and the 'AIPW' package). For \code{"tmle"} the means are the plug-in means
 of the fluctuated outcome predictions, each with the standard deviation
 of its arm's influence function.
 
+With \code{arm = TRUE} and the average effect (\code{"irm"} with \code{"ate"},
+\code{"aipw"}, \code{"tmle"}) the result also holds \code{score}, the n x 2 matrix of
+the doubly robust scores of the two arms, columns \code{g0} and \code{g1}: row
+\eqn{i} holds \eqn{(\psi_{0i}, \psi_{1i})}{(psi_0i, psi_1i)} above, with
+the out-of-fold nuisances and the propensity clipped to
+\eqn{[t, 1 - t]}{[trim, 1 - trim]} as the estimate clips it; for
+\code{"tmle"}, \eqn{\psi_{1i} = q_{1i} + d_i (y_i - q_{1i}) / \max(m_i,
+t)}{psi_1i = q1_i + d_i (y_i - q1_i) / max(m_i, trim)} and
+\eqn{\psi_{0i} = q_{0i} + (1 - d_i)(y_i - q_{0i}) / \max(1 - m_i,
+t)}{psi_0i = q0_i + (1 - d_i)(y_i - q0_i) / max(1 - m_i, trim)}, with
+\eqn{q} the fluctuated predictions. The column means are \code{mu0} and
+\code{mu1} (for \code{"tmle"} to the convergence of the fluctuation, about
+\eqn{10^{-13}}{1e-13}), and \code{g1 - g0} are the effect scores whose mean is
+\code{coef}. These are the scores \code{\link[=polval]{polval()}}, \code{\link[=ratetc]{ratetc()}}, \code{\link[=cateq]{cateq()}},
+\code{\link[=catcal]{catcal()}}, \code{\link[=blproj]{blproj()}}, \code{\link[=poltr]{poltr()}}, \code{\link[=cstcrv]{cstcrv()}}, \code{\link[=cfrst]{cfrst()}} and \code{\link[=ctrhon]{ctrhon()}}
+take as \code{score}; they also take the result of \code{dmlx()} itself there. On
+the treated (\code{"atte"}) no such per-row arm scores exist (the estimate
+is a ratio of sums) and \code{score} is \code{NULL}.
+
 Nuisances learned elsewhere (or on the whole sample, as \code{\link[=aipwx]{aipwx()}} fits
 them) go in \code{pred}; \code{fold = NULL} and \code{x = NULL} then give the closed
 form on all rows. The cross-fitted estimate needs the folds: without
@@ -277,7 +297,11 @@ c(r$coef, r$se)
 dt <- rbinom(n, 1, plogis(x[, 1]))
 yt <- dt + x[, 1] + rnorm(n)
 pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
-dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)$arm
+a <- dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)
+a$arm
+colMeans(a$score)
+# the result goes straight to the policy and heterogeneity functions
+polval(pol = x[, 1] > 0, score = a)$est
 try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
 }
 \references{

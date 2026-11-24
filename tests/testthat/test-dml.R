@@ -277,3 +277,38 @@ test_that("dmlx() refuses arm means and missing folds where they are not", {
   expect_error(dmlx(a$y, a$d, model = "irm", pred = cbind(0, 0, a$d),
                     arm = TRUE, trim = 0), "dmlx: no ")
 })
+
+test_that("dmlx(arm = TRUE) returns the n x 2 doubly robust scores", {
+  a <- armdat()
+  n <- length(a$y)
+  # AIPW: the propensity clipped to [0.025, 0.975], from the definition
+  m <- pmin(pmax(a$pr[, 3], 0.025), 0.975)
+  g1 <- a$pr[, 2] + a$d * (a$y - a$pr[, 2]) / m
+  g0 <- a$pr[, 1] + (1 - a$d) * (a$y - a$pr[, 1]) / (1 - m)
+  r <- dmlx(a$y, a$d, model = "aipw", pred = a$pr, arm = TRUE)
+  expect_identical(dim(r$score), c(n, 2L))
+  expect_identical(colnames(r$score), c("g0", "g1"))
+  expect_equal(unname(r$score), unname(cbind(g0, g1)), tolerance = 1e-14)
+  expect_equal(colMeans(r$score), c(g0 = r$arm$est[2], g1 = r$arm$est[1]),
+               tolerance = 1e-12)
+  expect_equal(mean(r$score[, 2] - r$score[, 1]), r$coef, tolerance = 1e-12)
+  # IRM: DoubleML's clipping, 1e-12; a trim given is the one applied
+  m <- pmin(pmax(a$pr[, 3], 0.2), 0.8)
+  s <- dmlx(a$y, a$d, model = "irm", pred = a$pr, arm = TRUE, trim = 0.2)
+  expect_equal(unname(s$score[, 2]),
+               a$pr[, 2] + a$d * (a$y - a$pr[, 2]) / m, tolerance = 1e-14)
+  expect_equal(unname(s$score[, 1]),
+               a$pr[, 1] + (1 - a$d) * (a$y - a$pr[, 1]) / (1 - m),
+               tolerance = 1e-14)
+  # TMLE: each column's mean the plug-in arm mean (at the convergence of
+  # the fluctuation) and its sd over sqrt(n) the arm's standard error
+  t <- dmlx(a$y, a$d, model = "tmle", pred = a$pr, arm = TRUE)
+  expect_equal(unname(colMeans(t$score)), t$arm$est[2:1], tolerance = 1e-9)
+  expect_equal(unname(apply(t$score, 2, sd)) / sqrt(n), t$arm$se[2:1],
+               tolerance = 1e-12)
+  # on the treated there are no per-row arm scores
+  e <- dmlx(a$y, a$d, model = "irm", score = "atte", pred = a$pr,
+            arm = TRUE)
+  expect_true("score" %in% names(e))
+  expect_null(e$score)
+})

@@ -370,13 +370,14 @@ SEXP bin(SEXP v, const char *nm, int n) {
   return a;
 }
 
-// The arm means of dmlx(arm = TRUE): a data frame of term, est, se
+// The arm means of dmlx(arm = TRUE): a data frame of term, est, se; the
+// scores of the average effect go in sco (n x 2) unless it is NULL
 SEXP armtab(int md, int sc, SEXP yv, SEXP dv, SEXP pr, int n, const int *fv,
-            int nf, double tr) {
+            int nf, double tr, SEXP sco) {
   double a[4];
   double *w = rl::dalloc(2.0 * nf);
   const int rc = clab_dmlarm(md, sc, REAL_RO(yv), REAL_RO(dv), REAL_RO(pr), n, fv,
-                             nf, tr, a, w);
+                             nf, tr, a, w, Rf_isNull(sco) ? nullptr : REAL(sco));
   if (rc == CLAB_EDOM) fail("no arm mean: a mean is not finite.");
   kchk(rc, nullptr);
   SEXP tb = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -623,15 +624,31 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
   }
   static const char *const rnm[] = {"coef", "se"};
   clab::frame(reps, rnm);
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, am ? 7 : 6));
-  if (am) SET_VECTOR_ELT(out, 6, armtab(md, sc, yv, dv, pr, n, fv, nf, tr));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, am ? 8 : 6));
+  if (am) {
+    // the n x 2 scores (g0, g1) of the average effect; NULL on the treated
+    SEXP sco = R_NilValue;
+    if (!(md == 2 && sc == 1)) {
+      sco = Rf_allocMatrix(REALSXP, n, 2);
+      SET_VECTOR_ELT(out, 7, sco);
+      SEXP sdn = PROTECT(Rf_allocVector(VECSXP, 2));
+      SEXP scn = Rf_allocVector(STRSXP, 2);
+      SET_VECTOR_ELT(sdn, 1, scn);
+      SET_STRING_ELT(scn, 0, Rf_mkChar("g0"));
+      SET_STRING_ELT(scn, 1, Rf_mkChar("g1"));
+      Rf_setAttrib(sco, R_DimNamesSymbol, sdn);
+      UNPROTECT(1);
+    }
+    SET_VECTOR_ELT(out, 6, armtab(md, sc, yv, dv, pr, n, fv, nf, tr, sco));
+  }
   SET_VECTOR_ELT(out, 0, Rf_ScalarReal(REAL_RO(est)[0]));
   SET_VECTOR_ELT(out, 1, Rf_ScalarReal(REAL_RO(est)[1]));
   SET_VECTOR_ELT(out, 2, reps);
   SET_VECTOR_ELT(out, 3, psia);
   SET_VECTOR_ELT(out, 4, psib);
   SET_VECTOR_ELT(out, 5, pr);
-  static const char *const onm[] = {"coef", "se", "reps", "psia", "psib", "pred", "arm"};
+  static const char *const onm[] = {"coef", "se", "reps", "psia", "psib", "pred", "arm",
+                                    "score"};
   UNPROTECT(13);
   return clab::nlist(out, onm);
 }
