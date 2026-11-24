@@ -925,3 +925,8 @@
     {"trsurf", "Policy", "ols_orth"},
     {"acatlg", "Model", "smax_sum"},
     {"acatlg", "Model", "smax_pos"},
+    {"spsir", "Sir", "deriv_sum"},
+    {"spsir", "Sir", "rk_conserve"},
+    {"jtcal", "Sir", "refl_even"},
+    {"rdloc", "Sir", "tri_mem"},
+    {"rdloc", "Sir", "epa_mem"},
