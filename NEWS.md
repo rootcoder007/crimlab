@@ -314,6 +314,16 @@
   (recourse for a linear or points score), `roemer()` (Roemer's equality of
   opportunity), `fdrep()` (Feldman's repair of features) and `ladrbd()`
   (the Ladder leaderboard).
+* `plcvol()`, `alrtcx()`, `otpyr()`, `cxyoy()`, `bnet()`, `nibjn()`,
+  `ncvjn()`, `cntmix()`, `cxvol()`, `cxdml()` and `lrncmp()` are on the
+  command line and in the Python package and the other bindings.
+* `abcbf()`, `optbs()`, `rul()`, `cxsim()` and `ncvplt()` are on the
+  command line and in the Python, Go, Rust, Java and JavaScript packages:
+  where R takes a function they take one of that language, called back by
+  the C++ core (`clab_jrunf()`), or a built-in choice on the command line.
+  `cxsim()` draws its tables, `abcbf()` its propositions and `optbs()` its
+  resamples in the C++ core on R's own generator: the same draws as before
+  for every seed (`cxsim()` results of 0.0.4 unchanged).
 * `yoyjs()` takes `lag`, as `yoyhtml()` and `yoypdf()` do, for the
   summary it writes; the default, 1, gives the summary it gave before.
 * Fixed: `didfe()` with two units in a design with unit and period

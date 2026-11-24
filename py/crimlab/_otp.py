@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 r"""Person-year tables of the OTIS data, counts with a cluster intercept,
 Bayesian networks and the joins of NIBRS and NCVS files, through
 clab_jrun() (cli/jotp.inc, cli/jcnt.inc, cli/jbnet.inc, cli/jjoin.inc):

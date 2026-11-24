@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // cxsim() (R/cxsim.R), abcbf() (R/abcbf.R) and optbs() (R/rskopt.R) for
 // clab_jrun() and clab_jrunf(), with the checks of R in its words. The

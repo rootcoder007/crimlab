@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // bnet() (R/bnet.R) for clab_jrun(): the posterior marginals of a discrete
 // Bayesian network by enumeration of the joint table, with the checks of

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Python functions called back by the core (clab_jrunf()): abcbf(),
 optbs(), rul() and valrules(), with failures, stops and threads."""
 
