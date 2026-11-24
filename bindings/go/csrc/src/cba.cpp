@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Causal effects of a 0/1 treatment from (y, d, x) by design-based
 // estimators: the logistic propensity (the learners of learn.h),

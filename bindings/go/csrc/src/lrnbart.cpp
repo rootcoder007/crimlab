@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, learning: Bayesian additive regression trees (Chipman,
 // George and McCulloch 2010, doi:10.1214/09-AOAS285) for a numeric outcome

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/geou.cpp: point in polygon with a hole, an edge, overlap and
 // a polygon of two parts; the crosswalk by hand.

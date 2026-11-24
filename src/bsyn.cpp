@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the synthetic control (synthc) and synthetic
 // difference in differences (sdidx): check the arguments, hold the

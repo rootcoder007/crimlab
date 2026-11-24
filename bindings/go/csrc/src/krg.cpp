@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, geostatistics: the empirical semivariogram, variogram models
 // fitted by Gaussian maximum likelihood and by weighted least squares,

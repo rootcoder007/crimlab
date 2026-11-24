@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the custody and court-flow family (stkflw,
 // lostay, bklog, dktflw, lftab, trnmat): each checks its arguments, calls

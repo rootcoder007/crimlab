@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry point of the accuracy of a hot-spot map (hsacc,
 // src/hsa.cpp). Nothing calls back into the R evaluator.

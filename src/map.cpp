@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The layout of the maps (crimlab.h; chomap(), smmap(), ptmap() and
 // prpmap()): class breaks and the class of each value, the bounding box

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the difference-in-differences families: the
 // two-way fixed-effects regression (didfe) and the event study (evtst).

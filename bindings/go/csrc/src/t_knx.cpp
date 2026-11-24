@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/knx.cpp: the Knox table against brute force over all pairs,
 // its expectation against the mean over every permutation of the times,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/xpl.cpp: designs and summaries worked out by hand on a few
 // rows. Built with the self-test.

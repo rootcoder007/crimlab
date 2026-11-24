@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, learning: stochastic gradient boosting (Friedman 2001,
 // doi:10.1214/aos/1013203451; Friedman 2002,

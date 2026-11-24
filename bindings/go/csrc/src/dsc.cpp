@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Data description: histogram bins as R's hist() counts them, pairwise
 // rank and product-moment correlations, runs and tallies of missing

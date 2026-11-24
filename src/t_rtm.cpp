@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for clab_crchyp, clab_hitscr and clab_rtmlay
 // (src/rtm.cpp) against geometry done by hand. Part of the self-test

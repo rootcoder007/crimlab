@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // crimlab: the functions of the package from the command line. The
 // arguments come as a JSON object or a CSV table (a file, or standard

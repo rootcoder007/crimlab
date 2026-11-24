@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, courts and corrections: group-based trajectory models for
 // counts (Nagin), Poisson or zero-inflated Poisson within each group, fitted

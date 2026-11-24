@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, Hawkes processes with marks, types and places: the temporal
 // ETAS model with the modified Omori kernel (clab_etasf), the multivariate

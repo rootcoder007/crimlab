@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the geostatistics (src/krg.cpp). Each reads its
 // points through csp::xy() (spin.h), checks the other arguments, calls the

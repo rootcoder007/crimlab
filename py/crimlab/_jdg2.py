@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Decisions against rules (R/flgcmp.R, R/lckbox.R, R/jdgbal.R, R/cntrct.R,
 R/rernkr.R, R/jdgdm.R, R/prxaud.R), through clab_jrun().
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Reads a package's help pages and writes, for each page, what a vignette
 # generator needs: aliases, title, the first paragraph of the description and
 # the example code as R CMD check runs it. A first paragraph that ends at a

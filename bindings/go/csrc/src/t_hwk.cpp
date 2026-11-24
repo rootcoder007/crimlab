@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for the Hawkes kernels (src/hwk.cpp) and the numerical
 // helpers (src/qn.cpp): the log-likelihood by hand on three events, the

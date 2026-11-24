@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, distributions: the normal, chi-square (central and
 // noncentral), Student t, F, gamma, beta, Poisson and binomial

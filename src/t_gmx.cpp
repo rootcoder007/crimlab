@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Self-test of clab_gmxlik (src/gmx.cpp): the gamma likelihood of peak
 // heights by hand on one marker, a known contributor, one unknown summed

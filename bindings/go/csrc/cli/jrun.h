@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later
+/* SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Every function of the Python package by name, with JSON in and JSON out:
  * the one entry point the command-line program and the Rust, Java and

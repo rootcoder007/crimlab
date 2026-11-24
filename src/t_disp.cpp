@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Self-test of the disparity kernels: veil of darkness, the risks behind an
 // odds ratio, the outcome test, benchmark decomposition, dyadic rates. A

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // JSON for clab_jrun(), the command-line program and the R package's
 // manifest reader (src/bjsn.cpp): a value, a reader (strict RFC 8259) and a

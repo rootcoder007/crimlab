@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Least squares with an intercept for the experiment and trial kernels
 // (fls.cpp and the files after it): the projection on [1, x] by the

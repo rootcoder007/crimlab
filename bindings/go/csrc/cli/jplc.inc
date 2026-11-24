@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Places and periods (R/vodprp.R, R/itsreg.R, R/sndcmp.R, R/locqt.R,
 // R/snapln.R): the veil-of-darkness preparation, segmented regression of

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Counts, rates and tables (src/bstat.cpp): count regression, rates by
 // group, direct and indirect standardisation, and contingency tables.

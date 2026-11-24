@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Standalone tests for clab_cntreg and clab_geeex (src/cnt.cpp): closed
 // forms of the group-indicator model, the maximum of the likelihood, the

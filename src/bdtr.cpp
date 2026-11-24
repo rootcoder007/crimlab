@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of deterrence theory (detrsp, dtrid, inspg, insphs,
 // colarr): each checks its arguments, calls the kernel and builds the R

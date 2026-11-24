@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /** A result as JSON.parse gives it. */
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 /** Runs the function `name` (its R name) on its named arguments; throws an Error with the reason when it refuses them. */

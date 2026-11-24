@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Search theory for search and rescue planning (Koopman 1946, 1956, 1957;
 // Frost 1996; Stone 1975): lateral range curves, coverage and the

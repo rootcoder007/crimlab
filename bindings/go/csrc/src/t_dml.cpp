@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of the cross-fitted estimators (src/dml.cpp): each score's
 // estimate and variance from given nuisance predictions against the

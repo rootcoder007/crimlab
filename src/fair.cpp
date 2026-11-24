@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, fairness: group confusion-matrix metrics of a binary risk tool
 // with Wilson score intervals (clab_fair); differences and ratios between

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry point of the weighted displacement quotient (wdqx,
 // src/wdq.cpp). Nothing calls back into the R evaluator.

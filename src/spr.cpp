@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The specification curve (crimlab.h, specrv()) of Simonsohn, Simmons and
 // Nelson (2020): the coefficient of the treatment d in the least squares

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Crosswalks (src/bxw.cpp): counts moved between boundaries and synthetic
 // exposure; and taphonomy (src/btph.cpp): log-ratio transforms, the

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Regression models for unordered outcomes, grouped decisions and quantiles:
 ``mnlogt()``, ``mlvlgt()`` and ``qntreg()``, through clab_jrun() (cli/jmdl.inc).
 

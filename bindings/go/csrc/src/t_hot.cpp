@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/hot.cpp: the surface against the direct double sum and its
 // integral, the edge corrections by hand, DBSCAN on a hand-made pattern,

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, hot-spot dynamics: the Short-D'Orsogna-Brantingham model of
 // residential burglary, its agent version on a periodic lattice and its

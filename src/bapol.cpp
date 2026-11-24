@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the air pollution family (src/apol.cpp). The R
 // wrappers (R/apol.R, R/ahlth.R) check the arguments; these call the

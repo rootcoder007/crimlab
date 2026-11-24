@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the causal forest kernel (cfr.cpp) behind
 // cfrst(): R/cfrst.R checks the arguments in its own words; these check

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """The functions that reach the kernels through clab_jrun() (cli/jrun.cpp).
 
 Each takes the arguments of the R function of its name, with the same

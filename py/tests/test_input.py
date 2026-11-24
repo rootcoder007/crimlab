@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """What the binding accepts as numbers: each kind of input has a stated
 behaviour (see README.md, "Inputs")."""
 

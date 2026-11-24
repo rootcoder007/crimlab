@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of dwnexp() and tailwd() (src/dwn.cpp). The R wrapper (R/dwn.R)
 // checks the arguments and passes doubles, the period codes from 0 and,

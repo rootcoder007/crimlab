@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the learners of lrn.h. The R wrappers (R/lrn*.R)
 // have checked every argument and coded the classes 0..K-1; each entry

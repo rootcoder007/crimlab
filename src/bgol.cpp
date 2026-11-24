@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry point of gologt() (src/gol.cpp). The R wrapper (R/gol.R)
 // checks the arguments and passes the categories as codes from 0, the

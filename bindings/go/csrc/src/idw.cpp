@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Inverse-distance-weighted interpolation (crimlab.h, idwint()): the
 // value of monitors carried to target points as the mean of the k

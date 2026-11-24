@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // libcrimlab, forensic toxicology: calibration lines (clab_txcal),
 // left-censored values (clab_lodimp), postmortem redistribution

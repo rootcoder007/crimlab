@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Geostatistics (src/bkrg.cpp): the semivariogram and variogram models,
 // point and block kriging, cross-validation, trend surfaces, the spatial

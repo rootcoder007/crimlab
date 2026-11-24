@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Synthetic example data (R/sfx.R): the presets of synfix(), the columns
 // of published tables of Ontario's corrections data (the OTIS tables on

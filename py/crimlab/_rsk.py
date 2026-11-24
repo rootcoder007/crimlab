@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Risk assessment: the functions of R/rsk*.R, reached through clab_jrun()
 (cli/jrsk.inc).
 

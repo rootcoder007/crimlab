@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // cnsamp() (R/cnsamp.R), ewacc() (R/ewacc.R), glsmch() (R/glsmch.R),
 // adhpmi() (R/adhpmi.R), blfeat() (R/blfeat.R), gmmubm() (R/gmmubm.R) and

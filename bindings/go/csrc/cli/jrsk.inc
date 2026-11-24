@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Risk assessment (R/rsk*.R): the confusion table read both ways, the cut
 // for a cost ratio or a cap, reweighting to equal base rates, group

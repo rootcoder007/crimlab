@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of what the footprint reads from the machine
 // (src/fpio.cpp). The R wrappers (R/fp.R) check the arguments; these call

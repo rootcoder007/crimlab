@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // mnlogt(), mlvlgt() and qntreg() (R/mnlogt.R, R/mlvlgt.R, R/qntreg.R) for
 // clab_jrun(): the checks in the order and words of R, and the same

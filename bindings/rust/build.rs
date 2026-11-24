@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //! Compiles the crimlab kernels into the crate: every .cpp of src/ that
 //! does not include R's headers (the rule py/setup.py follows) and
 //! cli/jrun.cpp, from the repository when the crate sits in it, else from

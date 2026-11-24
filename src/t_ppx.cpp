@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/ppx.cpp: the isotropic weight at an edge and a corner, the
 // cross-K of independent types against pi r^2, the segregation statistic

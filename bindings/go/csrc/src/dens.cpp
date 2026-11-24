@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Kernel density estimation as stats::density() computes it (R 4.4 and
 // later, old.coords = FALSE), for the command line of plotrdg() and

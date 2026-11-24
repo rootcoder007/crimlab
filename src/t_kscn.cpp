@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Tests of src/kscn.cpp: the most likely cylinder against brute force over
 // every cylinder, the ratio by hand, a planted cluster found and tested,

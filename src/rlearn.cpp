@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The R entry points of the learning and causal families: each checks its
 // arguments, calls one kernel with scratch from R's transient memory and

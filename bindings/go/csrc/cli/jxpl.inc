@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The explanation of a prediction function (src/xpl.cpp): R/xpl.R in C++.
 // Outside R the function is the learners named by f, fitted to x and y by

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Spatial methods of src/bspx.cpp: near repeats and space-time scans,
 // kernel density, DBSCAN, hot-spot persistence, empirical-Bayes

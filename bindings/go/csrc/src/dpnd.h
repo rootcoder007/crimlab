@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The work of gmmpnl(), wsctst() and ccepnl() between their arguments and
 // their results, shared by the R binding (bdpn.cpp) and clab_jrun()
