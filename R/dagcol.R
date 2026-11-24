@@ -36,8 +36,8 @@
 #' @section The back-door criterion:
 #'   With `x` and `y`, the function asks whether adjusting for the set
 #'   \eqn{Z} = `adj` identifies the effect of `x` on `y`. By the back-door
-#'   criterion (Pearl 2009, Definition 3.3.1 and Theorem 3.3.2), \eqn{Z}
-#'   is valid when no member of \eqn{Z} is a descendant of \eqn{x} and
+#'   criterion (Pearl 2009), \eqn{Z} is valid when no member of \eqn{Z} is a
+#'   descendant of \eqn{x} and
 #'   \eqn{Z} blocks every back-door path, every path between \eqn{x} and
 #'   \eqn{y} whose first edge points into \eqn{x}; then
 #'   \deqn{P(y \mid do(x)) = \sum_z P(y \mid x, z) P(z).}{P(y | do(x)) =
@@ -45,8 +45,8 @@
 #'   A path is blocked by \eqn{Z} when one of its inner nodes is a
 #'   non-collider on the path (not \eqn{a \to v \leftarrow b}{a -> v <- b})
 #'   that is in \eqn{Z}, or a collider on the path that is not in
-#'   \eqn{Z} and has no descendant in \eqn{Z} (d-separation; Pearl 2009,
-#'   Definition 1.2.3). The paths are enumerated: every simple path from
+#'   \eqn{Z} and has no descendant in \eqn{Z} (d-separation; Pearl
+#'   2009). The paths are enumerated: every simple path from
 #'   \eqn{x} that starts along an edge into \eqn{x} and ends at \eqn{y},
 #'   by depth-first search over the neighbours of each node in the order of
 #'   `nodes`; the work grows with the number of paths, so graphs with more

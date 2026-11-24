@@ -114,12 +114,13 @@ evidence when the suspect is identified through a database search.
 \emph{Journal of Forensic Sciences}, 41(4), 603-607.
 \doi{10.1520/JFS13961J}
 
-Dawid, A. P. (2001). Comment on Stockmarr (Likelihood ratios for
+Dawid, A. P. (2001). Comment on Stockmarr's "Likelihood ratios for
 evaluating DNA evidence when the suspect is found through a database
-search). \emph{Biometrics}, 57.
+search". \emph{Biometrics}, 57(3), 976-978.
+\doi{10.1111/j.0006-341X.2001.975_3_3.x}
 
 Sjerps, M. J. (2021). Probabilistic considerations when interpreting
-database search and selection effects. In Banks, D., Kafadar, K.,
+data base search and selection effects. In Banks, D., Kafadar, K.,
 Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, ch. 14. Chapman and Hall/CRC, Boca Raton.
 ISBN 978-1-138-29540-7.

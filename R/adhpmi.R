@@ -128,8 +128,8 @@
 #'   Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2021). Estimation of
 #'   insect age for assessing minimum post-mortem interval in forensic
 #'   entomology casework. In Banks, D., Kafadar, K., Kaye, D. H. and
-#'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, 443-450. Chapman
-#'   and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
+#'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 19.
+#'   Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
 #'
 #'   Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C.
 #'   and Hall, M. J. R. (2017). Estimation of temperature-dependent growth

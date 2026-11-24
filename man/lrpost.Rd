@@ -55,7 +55,8 @@ Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference.
 In the same handbook, chapter 3.
 
 Sjerps, M. J. (2021). Probabilistic considerations when interpreting
-database search and selection effects. In the same handbook, chapter 14.
+data base search and selection effects. In the same handbook, chapter
+14.
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}}, \code{\link[=kinidx]{kinidx()}}, \code{\link[=dbsrch]{dbsrch()}}.
