@@ -8,7 +8,7 @@ rndtst(
   y,
   tr,
   block = NULL,
-  stat = c("diff", "rank"),
+  stat = c("diff", "rank", "ratio"),
   alt = c("two.sided", "greater", "less"),
   level = 0.95,
   nperm = 2000,
@@ -23,8 +23,9 @@ rndtst(
 \item{block}{\code{NULL} (a completely randomised experiment) or the block
 (or pair) of each unit: labels.}
 
-\item{stat}{\code{"diff"} (the difference in means) or \code{"rank"} (in aligned
-ranks).}
+\item{stat}{\code{"diff"} (the difference in means), \code{"rank"} (in aligned
+ranks) or \code{"ratio"} (matched pairs with a 0/1 outcome: the exact
+McNemar test; see below).}
 
 \item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
 higher) or \code{"less"}.}
@@ -114,8 +115,43 @@ Errors: \code{y} not finite numbers; \code{tr} not 0 or 1, one per value of \cod
 \code{block} not labels, one per value; an arm, or a block's arm, empty;
 \code{level} not strictly between 0 and 1; \code{nperm} not a whole number from 1
 to 1000000, or \code{nperm} times the units above 10000000; \code{seed} not a
-whole number from 0 to 2147483647.
+whole number from 0 to 2147483647; with \code{stat = "ratio"}, \code{y} not 0 or
+1 or \code{block} not pairs.
 }
+\section{Matched pairs with a binary outcome (\code{stat = "ratio"})}{
+
+For a paired audit or correspondence study (two testers who differ in
+the treatment apply to the same employer or landlord; \code{y} is 1 for a
+callback), \code{stat = "ratio"} reports the ratio of the callback rates of
+the two arms, \code{est} \eqn{= \sum_i y_{1i} / \sum_i y_{0i}}{= sum_i y_1i /
+sum_i y_0i} (the arms have one unit per pair), and the exact McNemar
+test (McNemar 1947). With \eqn{n_{10}}{n10} the pairs where only the
+treated unit has a callback and \eqn{n_{01}}{n01} those where only the
+control has one, the concordant pairs add the same to both arms under
+every assignment, so the randomisation distribution of the statistic
+under no effect is that of \eqn{n_{10}}{n10} given \eqn{n_d = n_{10} +
+n_{01}}{nd = n10 + n01}: binomial with size \eqn{n_d}{nd} and chance 1/2.
+\code{p} is \eqn{\Pr(X \ge n_{10})}{Pr(X >= n10)} for \code{"greater"},
+\eqn{\Pr(X \le n_{10})}{Pr(X <= n10)} for \code{"less"}, and twice the
+smaller, at most 1, for \code{"two.sided"}, exactly, whatever \code{nperm}.
+\code{stat} is \eqn{\hat\psi = n_{10} / n_{01}}{psi = n10 / n01}, the ratio
+of the two kinds of discordant pairs (the conditional odds ratio of
+matched pairs), and \code{lo}, \code{hi} the interval for \eqn{\psi = \pi / (1 -
+\pi)}{psi = pi / (1 - pi)} that inverts the same test for every
+\eqn{\pi}, the chance that a discordant pair favours the treated unit:
+the Clopper and Pearson (1934) interval for \eqn{\pi},
+\eqn{[B_{\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \alpha/2}(n_{10} + 1,
+n_{01})]}{(B_(alpha / 2)(n10, n01 + 1), B_(1 - alpha / 2)(n10 + 1,
+n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha} for
+the one-sided alternatives), mapped to \eqn{\psi}. It is not an
+interval for the ratio of callback rates: that ratio,
+\eqn{(p_{11} + p_{10}) / (p_{11} + p_{01})}{(p11 + p10) / (p11 + p01)},
+depends on the concordant pairs too, and no interval is given for it.
+\code{dist} holds the null probabilities of \eqn{n_{10} = 0, \dots,
+n_d}{n10 = 0, ..., nd}, \code{nassign} the \eqn{2^{\text{pairs}}}{2^pairs}
+assignments the binomial sums over, and \code{exact} is \code{TRUE}.
+}
+
 \examples{
 # ten units, five treated: 252 assignments, all enumerated
 y <- c(12, 15, 9, 14, 18, 7, 10, 8, 11, 6)
@@ -129,6 +165,11 @@ set.seed(2)
 z <- rep(0:1, 20)
 rndtst(rnorm(40) + 0.5 * z, z, nperm = 999, seed = 3)$tab
 try(rndtst(y, rep(1, 10)))
+# a paired audit: callbacks of 40 pairs of testers
+cb <- c(rep(c(1, 1), 8), rep(c(1, 0), 20), rep(c(0, 1), 8),
+        rep(c(0, 0), 4))
+rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
+       stat = "ratio")$tab
 }
 \references{
 Fisher, R. A. (1935). \emph{The Design of Experiments}. Oliver and Boyd.
@@ -156,6 +197,14 @@ drawn. \emph{Statistical Applications in Genetics and Molecular Biology},
 Taback, N. (2022). \emph{Design and Analysis of Experiments and
 Observational Studies using R}, ch. 3. Chapman and Hall/CRC.
 \doi{10.1201/9781003033691}
+
+McNemar, Q. (1947). Note on the sampling error of the difference
+between correlated proportions or percentages. \emph{Psychometrika},
+12(2), 153-157. \doi{10.1007/BF02295996}
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika}, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 }
 \seealso{
 \code{\link[=blkprm]{blkprm()}} for the test within blocks with its own draws;

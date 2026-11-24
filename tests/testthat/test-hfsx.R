@@ -494,3 +494,61 @@ test_that("dagcol() agrees with d-separation on random graphs", {
   b <- dagcol(fr[ro], to[ro], x = "Z", y = "Y", find = TRUE)
   expect_identical(lapply(a$sets, sort), lapply(b$sets, sort))
 })
+
+test_that("rndtst(stat = \"ratio\") is the exact McNemar test", {
+  # 10 pairs both called back, 20 only the treated, 8 only the control,
+  # 2 neither
+  y <- c(rep(c(1, 1), 10), rep(c(1, 0), 20), rep(c(0, 1), 8),
+         rep(c(0, 0), 2))
+  tr <- rep(c(1, 0), 40)
+  bl <- rep(1:40, each = 2)
+  r <- rndtst(y, tr, block = bl, stat = "ratio")
+  expect_equal(r$tab$est, 30 / 18, tolerance = 1e-15)
+  expect_equal(r$tab$stat, 20 / 8)
+  expect_equal(r$tab$p,
+               2 * stats::pbinom(19, 28, 0.5, lower.tail = FALSE),
+               tolerance = 1e-14)
+  expect_equal(round(r$tab$p, 4), 0.0357)
+  # Clopper and Pearson, as binom.test() gives it, mapped to the odds
+  ci <- stats::binom.test(20, 28)$conf.int
+  expect_equal(c(r$tab$lo, r$tab$hi), ci / (1 - ci), tolerance = 1e-10,
+               ignore_attr = TRUE)
+  expect_equal(r$tab$p, stats::binom.test(20, 28)$p.value, tolerance = 1e-12)
+  expect_equal(r$dist, stats::dbinom(0:28, 28, 0.5))
+  expect_identical(r$design, "paired")
+  expect_true(r$exact)
+  g <- rndtst(y, tr, block = bl, stat = "ratio", alt = "greater", level = 0.9)
+  expect_equal(g$tab$p, stats::pbinom(19, 28, 0.5, lower.tail = FALSE),
+               tolerance = 1e-14)
+  expect_equal(g$tab$lo, stats::qbeta(0.1, 20, 9) / (1 - stats::qbeta(0.1, 20,
+                                                                       9)),
+               tolerance = 1e-12)
+  expect_identical(g$tab$hi, Inf)
+  l <- rndtst(y, tr, block = bl, stat = "ratio", alt = "less")
+  expect_equal(l$tab$p, stats::pbinom(20, 28, 0.5), tolerance = 1e-14)
+  expect_identical(l$tab$lo, 0)
+  # the same p as the randomisation test of the difference, enumerated
+  y8 <- c(1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+  t8 <- c(1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1)
+  b8 <- rep(1:8, each = 2)
+  for (al in c("two.sided", "greater", "less")) {
+    expect_equal(rndtst(y8, t8, b8, stat = "ratio", alt = al)$tab$p,
+                 rndtst(y8, t8, b8, stat = "diff", alt = al)$tab$p,
+                 tolerance = 1e-14)
+  }
+  # pairs given in another order
+  o <- sample(40)
+  ix <- as.vector(rbind(2 * o - 1, 2 * o))
+  expect_equal(rndtst(y[ix], tr[ix], bl[ix], stat = "ratio")$tab, r$tab)
+  # no discordant pairs: nothing to test
+  z <- rndtst(rep(1, 6), rep(c(1, 0), 3), rep(1:3, each = 2), stat = "ratio")
+  expect_identical(z$tab$p, 1)
+  expect_identical(c(z$tab$lo, z$tab$hi), c(0, Inf))
+  expect_error(rndtst(c(0.5, 1, 0, 1), c(1, 0, 1, 0), c(1, 1, 2, 2),
+                      stat = "ratio"), "`y` must be 0 or 1")
+  expect_error(rndtst(c(1, 0, 1, 0), c(1, 0, 1, 0), stat = "ratio"),
+               "`block` must make pairs")
+  expect_error(rndtst(c(1, 0, 1, 0, 1, 1), c(1, 0, 0, 1, 0, 1),
+                      c(1, 1, 1, 2, 2, 2), stat = "ratio"),
+               "`block` must make pairs")
+})
