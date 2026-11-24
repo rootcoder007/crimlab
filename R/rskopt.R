@@ -58,9 +58,26 @@
 #' One call of `fit` and `perf` on the original data, then for each
 #' resample one call of `fit` and two of `perf`: \eqn{B + 1} fits in all.
 #' A replicate in which `fit` or `perf` fails, or returns a value that is
-#' not finite, is dropped and counted; all failing is refused. The resample
-#' indices come from R's generator (`sample.int()`), set from `seed`
-#' and restored afterwards when `seed` is given.
+#' not finite or of another length, is dropped and counted; all failing is
+#' refused; a failure on the original data is that error. The resamples
+#' are drawn by the package's C++ core as R's `sample.int(n, n, TRUE)`
+#' draws them (`R_unif_index()`, rejection sampling, on the
+#' Mersenne-Twister), from the session's stream (set from `seed` and
+#' restored afterwards when `seed` is given), which `fit` and `perf` also
+#' draw from between the resamples: the draws R's own `sample.int()` made.
+#' (With `RNGkind()` not the default, the core draws from its own copy of
+#' the default generator, seeded from the session's stream.) The means
+#' and standard deviations are computed in the core.
+#'
+#' Outside R (the command line, Python, Go, Rust, Java, JavaScript) the
+#' same core runs, with `fit` and `perf` functions of that language,
+#' given the resampled rows; or, on the command line, the built-in
+#' logistic regression `{"logit": {"y": "<column>", "x": ["<column>",
+#' ...]}}` ([lgtreg()], R's `glm(y ~ x, binomial)`) with `perf` one or
+#' both of `"brier"` (the mean of \eqn{(y_i - \hat p_i)^2}{(y_i - p_i)^2})
+#' and `"auc"` (the share of pairs of a 1 and a 0 that the linear
+#' predictor orders, ties a half); a seed left out there is drawn from the
+#' operating system.
 #'
 #' @section What it does not do:
 #' It does not give the .632 or .632+ estimators, a calibration slope, or
@@ -126,29 +143,46 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
     .ckstop(fn, "`data` must hold at least one case")
   }
   nb <- .rknb(nboot, fn, min = 1)
-  a <- .rkperf(perf(fit(data), data), NULL, fn)
-  k <- length(a)
-  rp <- .rksd(seed, fn, vapply(seq_len(nb), function(b) {
-    i <- sample.int(n, n, replace = TRUE)
-    db <- data[i, , drop = FALSE]
-    r <- tryCatch({
-      m <- fit(db)
-      .rkperf(perf(m, db), k, fn) - .rkperf(perf(m, data), k, fn)
-    }, error = function(e) rep(NA_real_, k))
-    if (all(is.finite(r))) r else rep(NA_real_, k)
-  }, numeric(k)))
-  rp <- matrix(rp, ncol = k, byrow = k > 1L, dimnames = list(NULL, names(a)))
-  ok <- stats::complete.cases(rp)
-  if (!any(ok)) {
-    .ckstop(fn, "`fit` or `perf` failed in every resample")
+  if (!is.null(seed)) seed <- .ckseed(seed, "seed", fn)
+  m <- NULL
+  nm <- NULL
+  # the data and the model live here; the core draws the resamples and
+  # passes their rows. In a resample a failure is a value (the resample is
+  # dropped); on the data it is the error itself.
+  sub <- function(i) if (is.null(i)) data else data[i, , drop = FALSE]
+  fitf <- function(i) {
+    if (is.null(i)) {
+      m <<- fit(data)
+      return(TRUE)
+    }
+    tryCatch({
+      m <<- fit(sub(i))
+      TRUE
+    }, error = function(e) conditionMessage(e))
   }
-  o <- colMeans(rp[ok, , drop = FALSE])
-  s <- if (sum(ok) > 1L) apply(rp[ok, , drop = FALSE], 2L, stats::sd) else NA
+  perff <- function(i) {
+    if (is.null(nm)) {
+      v <- .rkperf(perf(m, data), NULL, fn)
+      nm <<- names(v)
+      return(unname(v))
+    }
+    v <- tryCatch(perf(m, sub(i)), error = function(e) conditionMessage(e))
+    if (is.character(v) && length(v) == 1L) {
+      return(v)
+    }
+    if (!is.numeric(v)) {
+      return("`perf` must return numbers")
+    }
+    as.double(v)
+  }
+  run <- function() .Call(C_clab_r_optbs, n, nb, .cbst(), fitf, perff, .cbrs)
+  r <- if (is.null(seed)) run() else .clseed(seed, run())
+  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
+  rp <- matrix(r$rep, ncol = r$k, byrow = TRUE, dimnames = list(NULL, nm))
   out <- list(
-    perf = data.frame(measure = names(a), app = unname(a), opt = unname(o),
-                      corr = unname(a - o), se = unname(s / sqrt(sum(ok))),
-                      stringsAsFactors = FALSE),
-    rep = rp, nok = sum(ok), nboot = nb
+    perf = data.frame(measure = nm, app = r$app, opt = r$opt,
+                      corr = r$corr, se = r$se, stringsAsFactors = FALSE),
+    rep = rp, nok = r$nok, nboot = nb
   )
   class(out) <- "optbs"
   out

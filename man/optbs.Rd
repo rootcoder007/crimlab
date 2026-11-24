@@ -105,9 +105,25 @@ single rows understates the optimism.
 One call of \code{fit} and \code{perf} on the original data, then for each
 resample one call of \code{fit} and two of \code{perf}: \eqn{B + 1} fits in all.
 A replicate in which \code{fit} or \code{perf} fails, or returns a value that is
-not finite, is dropped and counted; all failing is refused. The resample
-indices come from R's generator (\code{sample.int()}), set from \code{seed}
-and restored afterwards when \code{seed} is given.
+not finite or of another length, is dropped and counted; all failing is
+refused; a failure on the original data is that error. The resamples
+are drawn by the package's C++ core as R's \code{sample.int(n, n, TRUE)}
+draws them (\code{R_unif_index()}, rejection sampling, on the
+Mersenne-Twister), from the session's stream (set from \code{seed} and
+restored afterwards when \code{seed} is given), which \code{fit} and \code{perf} also
+draw from between the resamples: the draws R's own \code{sample.int()} made.
+(With \code{RNGkind()} not the default, the core draws from its own copy of
+the default generator, seeded from the session's stream.) The means
+and standard deviations are computed in the core.
+
+Outside R (the command line, Python, Go, Rust, Java, JavaScript) the
+same core runs, with \code{fit} and \code{perf} functions of that language,
+given the resampled rows; or, on the command line, the built-in
+logistic regression \verb{\{"logit": \{"y": "<column>", "x": ["<column>", ...]\}\}} (\code{\link[=lgtreg]{lgtreg()}}, R's \code{glm(y ~ x, binomial)}) with \code{perf} one or
+both of \code{"brier"} (the mean of \eqn{(y_i - \hat p_i)^2}{(y_i - p_i)^2})
+and \code{"auc"} (the share of pairs of a 1 and a 0 that the linear
+predictor orders, ties a half); a seed left out there is drawn from the
+operating system.
 }
 
 \section{What it does not do}{

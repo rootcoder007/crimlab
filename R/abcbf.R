@@ -43,6 +43,32 @@
 #' 0.05, 0.1, 0.2 of the distances) to show whether they have settled as
 #' \eqn{t}{t} decreases.
 #'
+#' @section Algorithm:
+#' \eqn{N_0}{N0} is drawn by the package's C++ core as R's `rbinom(1, N,
+#' pi0)` draws it (inversion of the distribution function below \eqn{N
+#' \min(\pi_0, 1 - \pi_0) = 30}{N min(pi0, 1 - pi0) = 30}, BTPE of
+#' Kachitvichyanukul and Schmeiser (1988) from 30, the corrected Stirling
+#' term of R 4.7), from the session's stream (set from `seed` when it is
+#' given), which then passes on to `sim0(N0)` and `sim1(N - N0)`: the
+#' draws of R's own `rbinom()` followed by the simulators. (With
+#' `RNGkind()` not the default, the core draws \eqn{N_0}{N0} from its own
+#' copy of the default generator, seeded from the session's stream.) The
+#' distances, the quantile and the counts are computed in the core;
+#' `sim0`, `sim1` and `dist` are called back from it, and an error in them
+#' is that error. Then \eqn{O(N k)}{O(N k)} work for \eqn{k}{k} =
+#' `length(obs)` beyond the simulations, and \eqn{O(N \log N)}{O(N log N)}
+#' for the sort.
+#'
+#' Outside R (the command line, Python, Go, Rust, Java, JavaScript) the
+#' same core runs: `sim0`, `sim1` and `dist` are functions of that
+#' language, or the built-in simulators `{"norm": {"mean": m, "sd": s}}`,
+#' `{"pois": {"mean": m}}` and `{"binom": {"size": k, "prob": p}}`
+#' (independent coordinates, drawn on the core's stream after
+#' \eqn{N_0}{N0}, row by row: one coordinate draws what `function(n)
+#' rnorm(n, m, s)`, `rpois(n, m)` or `rbinom(n, k, p)` draws in R) and the
+#' distances `"manhattan"` and `"max"`; a seed left out there is drawn
+#' from the operating system.
+#'
 #' @section Properties and assumptions:
 #' As \eqn{N \to \infty}{N -> Inf} and then \eqn{t \to 0}{t -> 0} the
 #' estimate tends to the Bayes factor of the summaries,
@@ -71,7 +97,8 @@
 #' @param dist `NULL` for the Euclidean distance, or a function of the
 #'   observed summary and the matrix of simulated summaries returning one
 #'   distance per row.
-#' @param seed `NULL`, or a seed for R's generator (the caller's stream is
+#' @param seed `NULL` (the session's stream, which is then left where the
+#'   draws end), or a seed for R's generator (the caller's stream is
 #'   restored).
 #' @return A list: `bf` and `rr` at the tolerance, `tol`, `acc` (named
 #'   `h0`, `h1`: \eqn{A_0, A_1}{A_0, A_1}), `n` (named `h0`, `h1`:
@@ -86,6 +113,10 @@
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 277-324. Chapman and Hall/CRC, Boca Raton. Section 13.4.3.
+#'
+#'   Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
+#'   variate generation. *Communications of the ACM*, 31(2), 216-222.
+#'   \doi{10.1145/42372.42381}
 #'
 #'   Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
 #'   Likelihood-free estimation of model evidence. *Bayesian Analysis*,
@@ -120,57 +151,36 @@ abcbf <- function(obs, sim0, sim1, n = 1e4, q = 0.01, tol = NULL,
     .ckstop(fn, "`dist` must be NULL or a function")
   }
   if (!is.null(seed)) seed <- .ckseed(seed, "seed", fn)
-  run <- function() .abrun(obs, sim0, sim1, n, prior, dist, fn)
-  d <- if (is.null(seed)) run() else .clseed(seed, run())
-  .abest(d, prior, q, tol)
-}
-
-#' The draws of abcbf(): the proposition of each and its distance.
-#' @noRd
-.abrun <- function(obs, sim0, sim1, n, prior, dist, fn) {
-  n0 <- stats::rbinom(1L, n, prior[1L])
-  one <- function(f, m, w) {
-    if (m == 0) {
-      return(numeric(0))
+  k <- length(obs)
+  simf <- function(h, m) {
+    w <- if (h == 0L) "sim0" else "sim1"
+    x <- (if (h == 0L) sim0 else sim1)(m)
+    if (is.null(dim(x)) && k == 1L) x <- matrix(x, ncol = 1L)
+    if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m || ncol(x) != k) {
+      return(sprintf(paste("`%s(n)` must return n finite summaries, a matrix",
+                           "of n rows and %d columns"), w, k))
     }
-    x <- f(m)
-    if (is.null(dim(x)) && length(obs) == 1L) x <- matrix(x, ncol = 1L)
-    if (!is.matrix(x) || !is.numeric(x) || nrow(x) != m ||
-          ncol(x) != length(obs) || any(!is.finite(x))) {
-      .ckstop(fn, paste("`%s(n)` must return n finite summaries, a matrix",
-                        "of n rows and %d columns"), w, length(obs))
-    }
-    dd <- if (is.null(dist)) {
-      sqrt(rowSums((x - rep(obs, each = m))^2))
-    } else {
-      dist(obs, x)
-    }
-    if (!is.numeric(dd) || length(dd) != m || any(!is.finite(dd) | dd < 0)) {
-      .ckstop(fn, "`dist` must return one finite distance, at least 0, per row")
-    }
-    dd
+    as.double(t(x))
   }
-  list(d0 = one(sim0, n0, "sim0"), d1 = one(sim1, n - n0, "sim1"))
-}
-
-#' Accepted counts and the two estimates at the tolerance and over a range.
-#' @noRd
-.abest <- function(d, prior, q, tol) {
-  all <- c(d$d0, d$d1)
-  qs <- c(0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2)
-  n0 <- length(d$d0)
-  n1 <- length(d$d1)
-  at <- function(t) {
-    a0 <- sum(d$d0 <= t)
-    a1 <- sum(d$d1 <= t)
-    c(t, a0, a1, a0 / a1 * prior[2L] / prior[1L], (a0 / n0) / (a1 / n1))
+  distf <- if (!is.null(dist)) {
+    function(x, m) {
+      d <- dist(obs, matrix(x, m, k, byrow = TRUE))
+      if (!is.numeric(d)) {
+        return("`dist` must return one finite distance, at least 0, per row")
+      }
+      as.double(d)
+    }
   }
-  if (is.null(tol)) tol <- stats::quantile(all, q, type = 1L, names = FALSE)
-  r <- at(tol)
-  pr <- t(vapply(stats::quantile(all, qs, type = 1L, names = FALSE), at,
-                 numeric(5)))
-  list(bf = r[4L], rr = r[5L], tol = tol, acc = c(h0 = r[2L], h1 = r[3L]),
-       n = c(h0 = n0, h1 = n1),
-       prof = data.frame(q = qs, tol = pr[, 1L], a0 = pr[, 2L],
-                         a1 = pr[, 3L], bf = pr[, 4L], rr = pr[, 5L]))
+  run <- function() {
+    .Call(C_clab_r_abcbf, as.double(obs), as.integer(n), prior[1L],
+          if (!is.null(tol)) as.double(tol), as.double(q), .cbst(), simf,
+          distf, .cbrs)
+  }
+  r <- if (is.null(seed)) run() else .clseed(seed, run())
+  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
+  list(bf = r$bf, rr = r$rr, tol = r$tol,
+       acc = c(h0 = as.integer(r$a0), h1 = as.integer(r$a1)),
+       n = c(h0 = as.integer(r$n0), h1 = as.integer(r$n1)),
+       prof = data.frame(q = r$q, tol = r$ptol, a0 = r$pa0, a1 = r$pa1,
+                         bf = r$pbf, rr = r$prr))
 }

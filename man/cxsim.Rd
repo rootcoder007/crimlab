@@ -100,6 +100,29 @@ Errors: \code{reps}, \code{n} or \code{ncl} not whole numbers in their ranges; \
 \code{b0}, \code{conf} or \code{sdcl} out of their ranges; \code{theta} not above 0; \code{seed}
 not one whole number.
 }
+\section{Random draws}{
+
+The tables are drawn by the package's C++ core on its copy of R's
+generator: the Mersenne-Twister seeded as \code{set.seed(seed)} seeds it
+(past 2147483647 as the package's other functions set it), uniforms as
+\code{runif()},
+normals by inversion (Wichura's AS241 with R's coefficients),
+\code{sample.int()} by rejection sampling, \code{sample(prob = )} by inversion
+over the probabilities sorted into decreasing order, \code{rbinom()} by
+inversion of the distribution function (BTPE of Kachitvichyanukul and
+Schmeiser 1988 from \eqn{n \min(p, 1 - p) = 30}{n min(p, 1 - p) = 30}),
+and \code{rnbinom(mu = )} as a Poisson draw (Ahrens and Dieter 1982) at a
+gamma mean (Ahrens and Dieter 1982) of shape \eqn{\theta}{theta}
+and scale \eqn{\mu_i / \theta}{mu_i / theta}, in the order R's own
+functions drew them: the tables, and so every result, are those of
+R's functions after \code{set.seed(seed)} (the package's tests compare them
+draw for draw). The command line and the Python, Go, Rust, Java and
+JavaScript packages draw the same tables from the same seed and fit
+them with the C++ \code{cntmix()} and \code{cxvol()}, whose estimates agree with
+R's to the stopping rule of BFGS (about \eqn{10^{-5}}{1e-5}), not to the
+last digit.
+}
+
 \examples{
 cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
 }
@@ -108,6 +131,14 @@ Ruhela, V. S. (2026). Alert complexity and placement
 volatility in Ontario restrictive confinement data. Major research
 paper, Centre for Criminology and Sociolegal Studies, University of
 Toronto.
+
+Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
+variate generation. \emph{Communications of the ACM}, 31(2), 216-222.
+\doi{10.1145/42372.42381}
+
+Ahrens, J. H. and Dieter, U. (1982). Computer generation of Poisson
+deviates from modified normal distributions. \emph{ACM Transactions on
+Mathematical Software}, 8(2), 163-179. \doi{10.1145/355993.355997}
 }
 \seealso{
 \code{\link[=cxvol]{cxvol()}} for the analysis, \code{\link[=cntmix]{cntmix()}} for the mixed model.
