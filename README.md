@@ -799,11 +799,9 @@ of the R package but those that are in R only: the tables of the open
 data service and data from its publisher (`odtab()`, `odls()`,
 `indtabs()`, `indiex()`, `ckanres()`, `ckanls()`, `socres()`, `arcres()`,
 `scres()`, `srcls()`, `srcurl()`, `srcget()`, `ovrget()`, `fbiget()`,
-`fbiblk()`), the joins of the NIBRS segments and of the NCVS files
-(`nibjn()`, `ncvjn()`), a rule that holds an R function (`rul()`), the
-functions of placement volatility and alert complexity (`plcvol()`,
-`alrtcx()`, `otpyr()`, `cntmix()`, `cxvol()`, `cxdml()`, `cxyoy()`,
-`cxsim()`), the release check `updchk()` (also in Python), and
+`fbiblk()`), a rule that holds an R function (`rul()`), the
+functions of placement volatility and alert complexity (`cxsim()`), the
+release check `updchk()` (also in Python), and
 `ncvplt()`. `plot()` of a result is R's as well; the other plot
 functions return the data they draw in every language. `crimlab -l` lists the functions it holds and
 their arguments, and `cli/test.tsv` holds the values the R package gives
