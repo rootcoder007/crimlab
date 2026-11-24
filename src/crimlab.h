@@ -1446,13 +1446,29 @@ int clab_coofg(const int *inc, const int *off, int k, int ni, int no,
  * the indices of the lambda at the minimum and of the largest lambda
  * within one standard error of it; nfit, the number of lambdas fitted
  * (the first nfit entries of every output). Out: a0 (nl), beta (p nl) on
- * the original scale. work: p^2 + 6p + 5n + n p + nl (p + 1) +
+ * the original scale. work: p^2 + 6p + 6n + n p + nl (p + 1) +
  * nf (nl + 1) doubles; iwork: 2n + p ints. */
 int clab_enpath(const double *x, int n, int p, const double *y, int fam,
                double alpha, double *lam, int nl, double lmr, double thresh,
                int maxit, int scr, const int *fold, int nf, double *a0,
                double *beta, double *cv, int *best, int *nfit, double *work,
                int *iwork);
+
+/* clab_enpath with case weights w (n positive finite numbers; NULL, every
+ * row 1), as glmnet's weights: each fit (the path and each fold's) uses
+ * the weights of its rows divided by their sum, v_i, for the means and
+ * population standard deviations of the columns and of a gaussian y, the
+ * loss (1/2) sum_i v_i (y_i - eta_i)^2 or -sum_i v_i [y_i eta_i - log(1 +
+ * e^eta_i)], and the largest lambda; a fold's held-out loss is the
+ * weighted mean over its rows, and the cross-validated mean and standard
+ * error weight the folds by their total weight. A whole-number weight is
+ * that many copies of the row. CLAB_EDOM also for a weight that is not
+ * positive and finite. */
+int clab_enpathw(const double *x, int n, int p, const double *y, const double *w,
+                 int fam, double alpha, double *lam, int nl, double lmr,
+                 double thresh, int maxit, int scr, const int *fold, int nf,
+                 double *a0, double *beta, double *cv, int *best, int *nfit,
+                 double *work, int *iwork);
 
 /* Logistic regression by Newton's method on the centred design. y: n
  * outcomes in {0, 1}, both present; x: n by p, p >= 0, full column rank

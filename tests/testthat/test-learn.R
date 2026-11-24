@@ -59,6 +59,70 @@ test_that("the default threshold is within 1e-6 of the exact objective", {
   }
 })
 
+test_that("enpath(w = ) is the fit to copies of rows, and glmnet's", {
+  x <- ref$x[1:60, ]
+  fd <- rep(1:4, 15)
+  w <- rep(c(1, 3, 2, 1, 2), 12)
+  i <- rep(seq_len(60), w)
+  for (fam in c("gaussian", "binomial")) {
+    yy <- if (fam == "gaussian") ref$y[1:60] else ref$yb[1:60]
+    for (a in c(1, 0.4)) {
+      info <- paste(fam, a)
+      r <- enpath(x, yy, fam, a, nlam = 8, lmr = 0.05, fold = fd, w = w,
+                  tol = 1e-20, maxit = 1e7)
+      # whole-number weights: the rows written out that many times, each
+      # copy in its row's fold
+      d <- enpath(x[i, ], yy[i], fam, a, nlam = 8, lmr = 0.05, fold = fd[i],
+                  tol = 1e-20, maxit = 1e7)
+      expect_equal(r$lambda, d$lambda, tolerance = 1e-12, info = info)
+      expect_lt(max(abs(r$beta - d$beta)), 1e-9, label = info)
+      expect_lt(max(abs(r$a0 - d$a0)), 1e-9, label = info)
+      expect_lt(max(abs(r$cvm - d$cvm)), 1e-9, label = info)
+      expect_lt(max(abs(r$cvsd - d$cvsd)), 1e-9, label = info)
+      expect_identical(match(c(r$lmin, r$l1se), r$lambda),
+                       match(c(d$lmin, d$l1se), d$lambda), info = info)
+      # weights of one value are no weights
+      u <- enpath(x, yy, fam, a, lambda = r$lambda, fold = fd,
+                  w = rep(2.5, 60))
+      e <- enpath(x, yy, fam, a, lambda = r$lambda, fold = fd)
+      expect_equal(u$beta, e$beta, tolerance = 1e-10, info = info)
+      expect_equal(u$cvm, e$cvm, tolerance = 1e-10, info = info)
+    }
+  }
+  expect_error(enpath(x, ref$y[1:60], w = c(0, rep(1, 59))), "`w`")
+  expect_error(enpath(x, ref$y[1:60], w = 1:3), "`w`")
+  expect_error(enpath(x, ref$y[1:60], w = c(NA, rep(1, 59))), "`w`")
+})
+
+test_that("enpath(w = ) agrees with glmnet(weights = ) and cv.glmnet", {
+  skip_if_not_installed("glmnet")
+  x <- ref$x[1:80, ]
+  fd <- rep(1:4, 20)
+  v <- 0.5 + (seq_len(80) %% 7) / 3
+  for (fam in c("gaussian", "binomial")) {
+    yy <- if (fam == "gaussian") ref$y[1:80] else ref$yb[1:80]
+    for (a in c(1, 0.3)) {
+      info <- paste(fam, a)
+      lam <- enpath(x, yy, fam, a, nlam = 6, lmr = 0.05, w = v)$lambda
+      r <- enpath(x, yy, fam, a, lambda = lam, fold = fd, w = v,
+                  tol = 1e-20, maxit = 1e7)
+      ctl <- list(thresh = 1e-20, maxit = 1e7)
+      g <- glmnet::glmnet(x, yy, family = fam, alpha = a, lambda = lam,
+                          weights = v, control = ctl)
+      cv <- glmnet::cv.glmnet(x, yy, family = fam, alpha = a, lambda = lam,
+                              weights = v, foldid = fd, control = ctl)
+      expect_lt(max(abs(r$beta - as.matrix(g$beta))), 1e-8, label = info)
+      expect_lt(max(abs(r$a0 - unname(g$a0))), 1e-8, label = info)
+      expect_lt(max(abs(r$cvm - cv$cvm)), 1e-8, label = info)
+      expect_lt(max(abs(r$cvsd - cv$cvsd)), 1e-8, label = info)
+      # glmnet's own path from the weighted data starts at the same penalty
+      g0 <- glmnet::glmnet(x, yy, family = fam, alpha = a, weights = v,
+                           nlambda = 6, lambda.min.ratio = 0.05)
+      expect_equal(lam[1L], g0$lambda[1L], tolerance = 1e-10, info = info)
+    }
+  }
+})
+
 test_that("lgtreg agrees with glm", {
   r <- lgtreg(ref$x, ref$yb)
   expect_equal(unname(r$coef), ref$glm$coef, tolerance = 1e-10)

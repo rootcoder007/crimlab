@@ -101,14 +101,17 @@ bool enpath(Ctx &c, Val &out) {
   int mi = 0, sc = 0;
   CK(wholed(c, "maxit", 1e5, 1, mi));
   CK(lflag(c, "scr", true, sc));
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   const double dp = p, dn = n;
   const std::size_t L = sat<std::size_t>(nl), P = sat<std::size_t>(p);
   std::vector<double> a0(L), beta(P * L), cv(2 * L);
-  std::vector<double> w(sat<std::size_t>(dp * dp + 6 * dp + 5 * dn + dn * dp + nl * (dp + 1) + nf * (nl + 1.0)) + 1);
+  std::vector<double> w(sat<std::size_t>(static_cast<double>(lrn::cvwork(n, p, nl, nf))) + 1);
   std::vector<int> iw(sat<std::size_t>(2 * dn + dp) + 1);
   int best[2], nk = nl;
-  const int rc = clab_enpath(xv.data(), n, p, yv.p(), f, a, lam.data(), nl, r, th[0], mi, sc, fd.empty() ? nullptr : fd.data(),
-                             nf, a0.data(), beta.data(), cv.data(), best, &nk, w.data(), iw.data());
+  const int rc = clab_enpathw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, f, a, lam.data(), nl, r, th[0], mi,
+                              sc, fd.empty() ? nullptr : fd.data(), nf, a0.data(), beta.data(), cv.data(), best, &nk,
+                              w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("no fit: no convergence within `maxit` passes, or `y` constant once a fold is held out.");
   }
