@@ -640,14 +640,16 @@ bool suplrn(Ctx &c, Val &out) {
   } else {
     CK(lfolds(c, c["fold"], "fold", n, fv, k));
   }
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   const clab_lrn l = {3, ls.alpha, ls.nlam, ls.nfin, us, ls.ntree, ls.mtry, 0, ls.tol, ls.scr, ls.hon, sub, ns, k, dc};
   std::int64_t niw = 0;
   const std::size_t nw = sat<std::size_t>(clab_stksz(n, p, nt, &l, &niw));
   std::vector<double> w(nw + 1), oof(sn * sat<std::size_t>(ns)), risk(sat<std::size_t>(ns)),
       wt(sat<std::size_t>(ns)), pr(sat<std::size_t>(nt));
   std::vector<int> iw(sat<std::size_t>(niw) + 1);
-  const int rc = clab_stack(xv.data(), n, p, yv.p(), fm, &l, fv.data(), tv.data(), nt, oof.data(), risk.data(), wt.data(),
-                            pr.data(), w.data(), iw.data());
+  const int rc = clab_stackw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, fm, &l, fv.data(), tv.data(), nt,
+                             oof.data(), risk.data(), wt.data(), pr.data(), w.data(), iw.data());
   if (rc == CLAB_EDOM) {
     return c.fail("a learner failed on a fold (a fold too small for its inner folds, or a design it cannot fit).");
   }

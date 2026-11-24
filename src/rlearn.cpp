@@ -638,7 +638,7 @@ SEXP C_clab_r_dmlx(SEXP y, SEXP d, SEXP x, SEXP model, SEXP fold, SEXP z,
 
 SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
                      SEXP disc, SEXP newx, SEXP alpha, SEXP nlam, SEXP nfin,
-                     SEXP ntree, SEXP mtry, SEXP seed) {
+                     SEXP ntree, SEXP mtry, SEXP seed, SEXP wt0) {
   clab::who = "suplrn";
   int n, p;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
@@ -655,6 +655,7 @@ SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
     if (pt != p) fail("`newx` must have the %d columns of `x`.", p);
   }
   PROTECT(tv);
+  SEXP cwv = PROTECT(Rf_isNull(wt0) ? R_NilValue : num(wt0, "w", n, 0.0, true));
   const double sd = REAL_RO(num(seed, "seed", 1, 0.0))[0];
   const unsigned int us = static_cast<unsigned int>(std::fmod(sd, 4294967296.0));
   const Lset ls = {clab::p01(alpha, "alpha"), clab::whole(nlam, "nlam", 1),
@@ -686,8 +687,8 @@ SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
   SEXP risk = PROTECT(Rf_allocVector(REALSXP, ns));
   SEXP wt = PROTECT(Rf_allocVector(REALSXP, ns));
   SEXP pr = PROTECT(Rf_allocVector(REALSXP, nt));
-  const int rc = clab_stack(REAL_RO(xv), n, p, REAL_RO(yv), fm, &l, fv, REAL_RO(tv), nt,
-                            REAL(oof), REAL(risk), REAL(wt), REAL(pr), w, iw);
+  const int rc = clab_stackw(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(cwv) ? nullptr : REAL_RO(cwv), fm, &l,
+                             fv, REAL_RO(tv), nt, REAL(oof), REAL(risk), REAL(wt), REAL(pr), w, iw);
   if (rc == CLAB_EDOM) {
     fail("a learner failed on a fold (a fold too small for its inner folds, "
          "or a design it cannot fit).");
@@ -709,7 +710,7 @@ SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
   SET_VECTOR_ELT(out, 3, oof);
   SET_VECTOR_ELT(out, 4, pr);
   static const char *const onm[] = {"wt", "risk", "fold", "oof", "pred"};
-  UNPROTECT(11);
+  UNPROTECT(12);
   return clab::nlist(out, onm);
 }
 

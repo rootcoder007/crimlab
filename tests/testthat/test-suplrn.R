@@ -188,3 +188,57 @@ test_that("suplrn takes the tree of cartr() and the boosting of sgbst()", {
               fold = fold, ntree = 10)
   expect_true(all(b$oof > 0 & b$oof < 1))
 })
+
+test_that("suplrn(w = ) weights every learner, the risks and the NNLS", {
+  d <- dat(90)
+  fd <- rep(1:3, 30)
+  w <- 0.5 + (seq_len(90) %% 5) / 2
+  s <- suplrn(d$x, d$y, lrns = c("glm", "lasso"), fold = fd, nlam = 20,
+              w = w)
+  # the glm learner: weighted least squares on the other folds
+  g <- numeric(90)
+  for (k in 1:3) {
+    i <- fd == k
+    f <- stats::lm.wfit(cbind(1, d$x[!i, ]), d$y[!i], w[!i])
+    g[i] <- drop(cbind(1, d$x[i, ]) %*% f$coefficients)
+  }
+  expect_equal(unname(s$oof[, "glm"]), g, tolerance = 1e-9)
+  # the risks and the meta-weights from the cross-fitted predictions
+  rk <- colSums(w * (d$y - s$oof)^2) / sum(w)
+  expect_equal(unname(s$risk), unname(rk), tolerance = 1e-12)
+  b <- nnref(sqrt(w) * s$oof, sqrt(w) * d$y)
+  expect_equal(unname(s$wt), b / sum(b), tolerance = 1e-8)
+  # the lasso learner: enpath(w = ) is what it fits
+  u <- suplrn(d$x, d$y, lrns = c("glm", "lasso"), fold = fd, nlam = 20)
+  expect_gt(max(abs(u$oof[, "lasso"] - s$oof[, "lasso"])), 1e-4)
+  expect_equal(suplrn(d$x, d$y, lrns = c("glm", "lasso"), fold = fd,
+                      nlam = 20, w = rep(3, 90))$oof, u$oof,
+               tolerance = 1e-10)
+  # a 0/1 outcome with all the learners that take weights
+  e <- dat(90, bin = TRUE)
+  v <- ifelse(e$y == 1, 2.5, 1)
+  r <- suplrn(e$x, e$y, fam = "binomial",
+              lrns = c("glm", "forest", "cart", "boost"), fold = fd,
+              ntree = 30, w = v)
+  q <- numeric(90)
+  for (k in 1:3) {
+    i <- fd == k
+    f <- suppressWarnings(stats::glm.fit(cbind(1, e$x[!i, ]), e$y[!i],
+                                         weights = v[!i],
+                                         family = stats::quasibinomial(),
+                                         control = list(epsilon = 1e-14)))
+    q[i] <- stats::plogis(drop(cbind(1, e$x[i, ]) %*% f$coefficients))
+  }
+  expect_equal(unname(r$oof[, "glm"]), q, tolerance = 1e-7)
+  expect_equal(unname(r$risk),
+               unname(colSums(v * (e$y - r$oof)^2) / sum(v)),
+               tolerance = 1e-12)
+  r0 <- suplrn(e$x, e$y, fam = "binomial",
+               lrns = c("glm", "forest", "cart", "boost"), fold = fd,
+               ntree = 30)
+  for (k in c("forest", "cart", "boost")) {
+    expect_gt(max(abs(r$oof[, k] - r0$oof[, k])), 1e-4, label = k)
+  }
+  expect_error(suplrn(d$x, d$y, w = c(0, rep(1, 89))), "`w`")
+  expect_error(suplrn(d$x, d$y, w = 1:3), "`w`")
+})

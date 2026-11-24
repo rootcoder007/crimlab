@@ -3106,7 +3106,7 @@ def stkflw(people: Any = None, days: Any = None, adp: Any = None, alos: Any = No
 def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "forest"],
            nfold: Any = 5, fold: Any = None, disc: Any = False, newx: Any = None, alpha: Any = 0.5,
            nlam: Any = 100, nfin: Any = 5, ntree: Any = 500, mtry: Any = None,
-           seed: Any = 1) -> Any:
+           seed: Any = 1, w: Any = None) -> Any:
     """Stacking: the super learner.
 
     The arguments and the result are those of R's ``suplrn()``: see its help
@@ -3141,7 +3141,7 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
     ['wt', 'risk', 'fold', 'oof', 'pred']
     """
     return jcall("suplrn", x=x, y=y, fam=fam, lrns=lrns, nfold=nfold, fold=fold, disc=disc,
-                  newx=newx, alpha=alpha, nlam=nlam, nfin=nfin, ntree=ntree, mtry=mtry, seed=seed)
+                  newx=newx, alpha=alpha, nlam=nlam, nfin=nfin, ntree=ntree, mtry=mtry, seed=seed, w=w)
 
 
 def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any = None,

@@ -1824,6 +1824,20 @@ int clab_stack(const double *x, int n, int p, const double *y, int fam,
                double *oof, double *risk, double *wt, double *pred,
                double *work, int *iwork);
 
+/* clab_stack with case weights w (n positive finite numbers; NULL, every
+ * row 1): each learner of every fit gets the weights of its training rows
+ * (logistic or least squares: the weighted likelihood of clab_lgtregw();
+ * elastic net: clab_enpathw(); forest: the draw probabilities of
+ * clab_rforw()'s bags; tree and boosting: their case weights), the risk
+ * of learner j is sum_i w_i (y_i - z_ij)^2 / sum_i w_i, and the
+ * meta-weights solve the non-negative least squares problem with each row
+ * weighted by w_i. CLAB_EDOM also for a weight that is not positive and
+ * finite. */
+int clab_stackw(const double *x, int n, int p, const double *y, const double *w, int fam,
+                const clab_lrn *l, const int *fold, const double *xt, int nt,
+                double *oof, double *risk, double *wt, double *pred,
+                double *work, int *iwork);
+
 
 /* Mantel's test (clab_mantst) with the spatial dissimilarity built from
  * Euclidean (metric 0) or Manhattan (metric 1, |dx| + |dy|) distances;
