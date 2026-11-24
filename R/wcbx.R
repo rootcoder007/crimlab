@@ -158,10 +158,20 @@ print.wcbx <- function(x, ...) {
 #' @return A data frame, one row per hypothesis in the order of `obs`:
 #'   `stat`, `p` (the share of draws of that statistic at least as large in
 #'   absolute value) and `padj` (the stepdown p-value).
+#' @section Romano-Wolf correction:
+#'   With `null` holding draws from the estimated joint normal distribution of
+#'   the t-statistics (each draw of the estimates taken from a normal with mean
+#'   0 and the estimated covariance, then divided by the standard errors), this
+#'   is the Romano-Wolf correction as the Golub Capital Social Impact Lab (2023,
+#'   sec. 4.1) applies it.
 #' @references
 #'   Westfall, P. H. and Young, S. S. (1993). *Resampling-Based Multiple
 #'   Testing: Examples and Methods for p-Value Adjustment*. Wiley, New York.
 #'   ISBN 978-0-471-55761-6.
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @examples
 #' set.seed(1)
 #' null <- matrix(rnorm(3000), ncol = 3)

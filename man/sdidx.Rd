@@ -92,6 +92,15 @@ adoption period that is not a period of \code{time} after the first;
 weights that cannot be solved; \code{reps} not a whole number from 2;
 \code{level} outside 0 to 1.
 }
+\section{Worked example}{
+
+The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+differences, synthetic control and synthetic difference in differences on
+the California tobacco panel; its synthetic difference-in-differences
+estimate (sec. 7.2.4.1) is -15.604, and \code{sdidx()} gives -15.605 on the same
+panel (placebo standard errors from 50 replicates, seed 1).
+}
+
 \examples{
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:10])
 i <- match(d$town, LETTERS)
@@ -104,6 +113,10 @@ sdidx(d$rate, d$town, d$year, d$first)
 Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. and
 Wager, S. (2021). Synthetic difference-in-differences. \emph{American
 Economic Review}, 111(12), 4088-4118. \doi{10.1257/aer.20190159}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=synthc]{synthc()}} for one treated unit with a placebo test,

@@ -42,8 +42,10 @@ Exactly, with \eqn{n_a} units in arm \eqn{a}, \eqn{m_a = \sum_{i \in a}
 w_i x_i / \sum_{i \in a} w_i}{m_a = sum_(i in a) w_i x_i / sum_(i in a)
 w_i} and \eqn{s_a^2 = \sum_{i \in a} (x_i - \bar x_a)^2 / (n_a - 1)}{s_a^2
 = sum_(i in a) (x_i - xbar_a)^2 / (n_a - 1)}, \eqn{\bar x_a}{xbar_a} the
-unweighted mean. Some texts and tutorials divide by \eqn{\sqrt{s_1^2 +
-s_0^2}}{sqrt(s1^2 + s0^2)} instead: their values are these divided by
+unweighted mean. Some texts and tutorials (the Golub Capital Social
+Impact Lab 2023, sec. 3.7.1, among them) divide by
+\eqn{\sqrt{s_1^2 + s_0^2}}{sqrt(s1^2 + s0^2)} instead: their values are
+these divided by
 \eqn{\sqrt 2}{sqrt(2)}, so a threshold of 0.1 here is one of about 0.071
 there. \code{plot(b, type = "hist", data = list(x =, d =, w =, ps =))} draws
 each covariate's density in each arm (weighted by \code{w} when given) and
@@ -61,6 +63,12 @@ largest inverse probability weight (\code{wmax}); \code{ovl} is \code{TRUE} when
 lies outside the common range. The propensity is the logistic
 regression of \code{d} on \code{x} unless \code{ps} gives it.
 }
+\section{Worked example}{
+
+See the Golub Capital Social Impact Lab (2023, secs. 3.5 and 3.7) for a
+worked example of balance and overlap diagnostics.
+}
+
 \examples{
 set.seed(1)
 x <- data.frame(age = rnorm(200, 40, 10), prior = rpois(200, 2))
@@ -77,4 +85,8 @@ University Press. \doi{10.1017/CBO9781139025751}
 Cole, S. R. and Hernan, M. A. (2008). Constructing inverse probability
 weights for marginal structural models. \emph{American Journal of
 Epidemiology}, 168(6), 656-664. \doi{10.1093/aje/kwn164}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }

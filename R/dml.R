@@ -247,6 +247,15 @@
 #'   TRUE`, `arm`, a data frame with rows `mu1` and `mu0` (`term`, `est`,
 #'   `se`), and `score`, the n x 2 doubly robust scores (`g0`, `g1`) of the
 #'   average effect (`NULL` for `"atte"`; see Details).
+#' @section Worked example:
+#'   The tutorial of the Golub Capital Social Impact Lab (2023, ch. 3)
+#'   derives the AIPW estimator step by step on the public GSS
+#'   welfare-wording data. On a subsample drawn by the rule of its sec. 3.3
+#'   (not the tutorial's draw: seed 1, 9078 rows), `dmlx(model = "aipw",
+#'   lrn = "lasso")` with five folds gives -0.357 (standard error 0.0099);
+#'   the tutorial prints -0.355 (0.0090) for its own draw (sec. 3.6). The
+#'   two agree to the second decimal; the draws differ, so closer agreement
+#'   is not expected.
 #' @references Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
 #'   Hansen, C., Newey, W. and Robins, J. (2018). Double/debiased machine
 #'   learning for treatment and structural parameters. *The Econometrics
@@ -272,6 +281,10 @@
 #'   Gruber, S. and van der Laan, M. J. (2012). tmle: an R package for
 #'   targeted maximum likelihood estimation. *Journal of Statistical
 #'   Software*, 51(13), 1-35. \doi{10.18637/jss.v051.i13}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @examples
 #' set.seed(1)
 #' n <- 500

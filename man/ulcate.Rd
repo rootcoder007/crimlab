@@ -147,7 +147,9 @@ ranking on it follows the noise and the groups' scores are biased
 apart. Use \code{oof = TRUE} for those (with \code{"glm"} the two differ little).
 The out-of-fold effects come from \code{nf} fits of \code{lrnt} rather than one,
 each on \eqn{(nf - 1) / nf}{(nf - 1) / nf} of the rows; \code{ate} is then
-their mean.
+their mean. The tutorial of the Golub Capital Social Impact Lab (2023,
+sec. 4.2.2.1) ranks and groups rows on effects predicted in this way,
+for rows left out of the fit.
 }
 \examples{
 set.seed(6)
@@ -168,4 +170,8 @@ machine learning. \emph{Proceedings of the National Academy of Sciences},
 Nie, X. and Wager, S. (2021). Quasi-oracle estimation of heterogeneous
 treatment effects. \emph{Biometrika}, 108(2), 299-319.
 \doi{10.1093/biomet/asaa076}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }

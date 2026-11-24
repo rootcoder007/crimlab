@@ -92,6 +92,12 @@ clamping by \code{trim} would answer from weights that rest on none); \code{w}
 below 1; \code{trim} not one number in (0, 0.5); \code{tgt} not
 \code{"ate"} or \code{"att"}; \code{level} outside (0, 1).
 }
+\section{Worked example}{
+
+See the Golub Capital Social Impact Lab (2023, secs. 3.5 and 3.7) for a
+worked example of inverse probability weighting and its diagnostics.
+}
+
 \examples{
 set.seed(3)
 n <- 400
@@ -123,6 +129,10 @@ comparative study. \emph{Statistics in Medicine}, 23(19), 2937-2960.
 Hirano, K., Imbens, G. W. and Ridder, G. (2003). Efficient estimation
 of average treatment effects using the estimated propensity score.
 \emph{Econometrica}, 71(4), 1161-1189. \doi{10.1111/1468-0262.00442}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=cbatt]{cbatt()}} for the Hajek estimate with the scores fitted and a

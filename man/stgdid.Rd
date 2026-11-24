@@ -165,6 +165,14 @@ within units, or one cluster; no unit first treated after the first
 period; for \code{"dcdh"}, no switcher with a comparison; \code{reps} not a whole
 number from 0; \code{level} outside 0 to 1.
 }
+\section{Worked example}{
+
+The Golub Capital Social Impact Lab (2023, ch. 7) compares difference in
+differences, synthetic control and synthetic difference in differences on
+the California tobacco panel (sec. 7.2.2 for difference in differences,
+with an event-study output for staggered adoption).
+}
+
 \examples{
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
@@ -200,6 +208,10 @@ regression, and difference-in-differences estimators.
 de Chaisemartin, C. and D'Haultfoeuille, X. (2020). Two-way fixed
 effects estimators with heterogeneous treatment effects. \emph{American
 Economic Review}, 110(9), 2964-2996. \doi{10.1257/aer.20181169}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=didfe]{didfe()}} for two-way fixed effects with one adoption date,

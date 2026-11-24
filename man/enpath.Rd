@@ -164,6 +164,13 @@ gradient through the column inner products, formed only for the
 columns that enter the model.
 }
 
+\section{Coefficients are not effects}{
+
+The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
+coefficients selected by the lasso should not be read as effects: omitted
+variable bias, which refitting on the selected covariates does not remove.
+}
+
 \examples{
 set.seed(1)
 x <- matrix(rnorm(200 * 5), 200)
@@ -182,6 +189,10 @@ Tibshirani, R., Bien, J., Friedman, J., Hastie, T., Simon, N., Taylor,
 J. and Tibshirani, R. J. (2012). Strong rules for discarding predictors
 in lasso-type problems. \emph{Journal of the Royal Statistical Society:
 Series B}, 74(2), 245-266. \doi{10.1111/j.1467-9868.2011.01004.x}
+
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
+\url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
 \code{\link[=lgtreg]{lgtreg()}} for an unpenalised logistic fit with standard
