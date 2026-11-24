@@ -194,7 +194,9 @@
 #'   the split), `nest` (estimation rows), and for leaves `est`, `se`,
 #'   `lo`, `hi`; `tau`, the estimate of each row's leaf; `leaf`, the
 #'   leaf of each row; `split`, the training rows; `crit`, \eqn{Q} of
-#'   the tree; `names`; `level`. `predict()` gives the estimated effect
+#'   the tree; `names`; `level`; `mdl`, the tree in the portable form of
+#'   [lrprd()] (which forecasts from it here and outside R).
+#'   `predict()` gives the estimated effect
 #'   of the leaf of each row of `newx`.
 #' @references
 #'   Athey, S. and Imbens, G. (2016). Recursive partitioning for
@@ -252,7 +254,9 @@ ctrhon <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
   vt <- tapply(gt, lt, stats::var)
   crit <- sum(table(lt) * mt^2) / nt - (1 / nt + 1 / ne) * sum(vt)
   structure(list(tree = t, tau = t$est[lf], leaf = lf, split = tr,
-                 crit = crit, names = colnames(x), level = lv),
+                 crit = crit, names = colnames(x), level = lv,
+                 mdl = .lrpqm("ctrhon", t, colnames(x),
+                              ifelse(isl, t$est, 0))),
             class = "ctrhon")
 }
 

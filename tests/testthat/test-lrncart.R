@@ -242,7 +242,7 @@ test_that("cartr: rpart, live", {
     k <- ncol(r$cptable)
     expect_equal(unname(as.matrix(f$cptab[, seq_len(k)])),
                  unname(r$cptable), tolerance = 1e-10)
-    expect_equal(sort(f$mdl$cut[f$mdl$var > 0]),
+    expect_equal(sort(f$mdl$cut[f$mdl$var >= 0]),
                  sort(unname(r$splits[, "index"])))
     if (reg) {
       expect_equal(predict(f, d$x, cp = 0), unname(predict(r, dd)),

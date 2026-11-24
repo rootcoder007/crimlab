@@ -62,7 +62,9 @@ An object of class \code{svmfit}, a list: \code{dec}, \eqn{f(x_i)};
 the rows fitted: optimistic); \code{pred}, the forecasts at \code{newx}; \code{sv},
 the rows of \code{x} that are support vectors; \code{coef}, \eqn{y_i
   \alpha_i}{y_i a_i} at them; \code{rho}; \code{obj}; \code{iter}; \code{conv}; \code{cost},
-\code{gamma}, \code{cw}, \code{lev}; \code{xi} and \code{mdl}, what \code{predict()} reads.
+\code{gamma}, \code{cw}, \code{lev}; \code{xi} and \code{mdl}, what \code{predict()} reads: the
+support vectors in the portable form of \code{\link[=lrprd]{lrprd()}} (which forecasts
+from it here and outside R).
 \code{predict()} returns the forecasts or decision values at \code{newx};
 \code{print()} returns the object invisibly.
 }

@@ -87,7 +87,9 @@
 #' @return An object of class `mlpfit`, a list: `fit`, \eqn{\hat
 #'   f(x_i)}{f(x_i)}; `pred`, \eqn{\hat f}{f} at `newx`; `wts`, the
 #'   weights; `value`, \eqn{E(\hat\theta)}{E(theta^)}; `iter`; `conv`;
-#'   `size`, `fam`, `decay`, `lev` (the two classes or `NULL`) and `xi`.
+#'   `size`, `fam`, `decay`, `lev` (the two classes or `NULL`), `xi` and
+#'   `mdl`, the network in the portable form of [lrprd()] (which
+#'   forecasts from it here and outside R).
 #'   `predict()` returns the forecasts at `newx`; `print()` returns the
 #'   object invisibly.
 #' @references
@@ -145,7 +147,11 @@ mlpfit <- function(x, y, size = 2, fam = c("gaussian", "binomial"),
   }
   o <- list(fit = r$fit, pred = NULL, wts = r$wts, value = r$value,
             iter = r$iter, conv = r$conv, size = as.integer(size), fam = fam,
-            decay = decay, lev = a$lev, xi = xi[-1L])
+            decay = decay, lev = a$lev, xi = xi[-1L],
+            mdl = c(.lrhead("mlpfit", xi$nm),
+                    list(fam = fam, size = as.integer(size),
+                         lev = if (is.null(a$lev)) character(0) else a$lev,
+                         wts = r$wts)))
   class(o) <- "mlpfit"
   o$pred <- .Call(C_clab_r_mlpp, ncol(x), o$size, ent, o$wts, newx)
   o

@@ -225,7 +225,9 @@
 #'   `xerr`, `xstd`; the last two `NA` without `fold`); `cp`, the
 #'   complexity of the subtree kept; `pred`, the forecasts at `newx`
 #'   (classes: a factor); `type`, `"class"` or `"reg"`; and `mdl`, the
-#'   whole tree grown at `cp`, which `predict()` reads. `predict()` returns
+#'   whole tree grown at `cp`, which `predict()` reads, in the portable
+#'   form of [lrprd()] (which forecasts from it here and outside R; the
+#'   form keeps the `cp` chosen). `predict()` returns
 #'   the forecasts at the rows of `newx` from the subtree kept at its `cp`
 #'   (default: the one chosen); `print()` and `plot()` show the subtree
 #'   kept and return the object invisibly.
@@ -374,29 +376,35 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
 .cartsub <- function(m, cp) {
   nn <- length(m$var)
   par <- integer(nn)
-  i <- which(m$var > 0L)
+  i <- which(m$var >= 0L)
   par[i + 1L] <- i
-  par[m$rgt[i]] <- i
+  par[m$rgt[i] + 1L] <- i
   keep <- rep(TRUE, nn)
   for (k in seq_len(nn)[-1L]) {
     keep[k] <- keep[par[k]] && m$cmpl[par[k]] > cp
   }
-  list(keep = keep, leaf = m$var == 0L | m$cmpl <= cp, par = par)
+  list(keep = keep, leaf = m$var < 0L | m$cmpl <= cp, par = par)
 }
 
 #' The cartr object from the kernel's result.
 #' @noRd
 .cartobj <- function(r, a, xi, rule, newx) {
-  m <- list(var = r$var, cut = r$cut, cat = r$cat, cs = r$cs, rgt = r$rgt,
-            cmpl = r$cmpl, yval = r$yval, id = r$id, n = r$n, wt = r$wt,
-            risk = r$risk, gain = r$gain, reg = a$reg, lev = a$lev,
-            xi = xi, prior = a$prior, loss = a$loss)
+  # the portable form of lrprd() (indices from 0, as the kernel keeps
+  # them; 0 for the gain of a leaf and the cut point of a leaf or of a
+  # split on categories); cp is set below, once chosen
+  sp <- r$var > 0L
+  m <- c(.lrhead("cartr", xi$nm),
+         list(ncat = as.integer(xi$ncat),
+              xlev = lapply(xi$lev, as.character),
+              lev = if (a$reg) character(0) else a$lev, cp = 0,
+              id = r$id, var = r$var - 1L, cut = ifelse(sp & r$cat == 0L, r$cut, 0),
+              cat = r$cat - 1L, cs = r$cs, rgt = r$rgt - 1L,
+              cmpl = r$cmpl, yval = r$yval, n = r$n, wt = r$wt,
+              risk = r$risk, gain = ifelse(sp, r$gain, 0)))
   if (!a$reg) {
     pr <- sweep(r$cnt, 2L, a$prior / r$cnt[1L, ], `*`)
     m$prob <- pr / rowSums(pr)
     dimnames(m$prob) <- list(NULL, a$lev)
-    if (!is.null(a$loss)) dimnames(m$loss) <- list(a$lev, a$lev)
-    names(m$prior) <- a$lev
   }
   cv <- length(r$xerr) > 0L
   tab <- data.frame(cp = r$cp, nsplit = r$nsplit, relerr = r$rel,
@@ -409,6 +417,7 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
       sel <- which(tab$xerr <= tab$xerr[sel] + tab$xstd[sel])[1L]
     }
   }
+  m$cp <- tab$cp[sel]
   o <- list(tree = NULL, cptab = tab, cp = tab$cp[sel], pred = NULL,
             type = if (a$reg) "reg" else "class", mdl = m)
   class(o) <- "cartr"
@@ -424,15 +433,15 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
   k <- which(s$keep)
   lf <- s$leaf[k]
   d <- data.frame(node = m$id[k],
-                  var = ifelse(lf, "<leaf>", m$xi$nm[pmax(m$var[k], 1L)]),
-                  cut = ifelse(lf, NA_real_, m$cut[k]),
+                  var = ifelse(lf, "<leaf>", m$nm[pmax(m$var[k], 0L) + 1L]),
+                  cut = ifelse(lf | m$cat[k] >= 0L, NA_real_, m$cut[k]),
                   left = ifelse(lf, NA_character_, .lrnleft(m, k)),
                   n = m$n[k],
                   wt = m$wt[k], risk = m$risk[k],
                   cmpl = ifelse(lf, NA_real_, m$cmpl[k]),
                   gain = ifelse(lf, NA_real_, m$gain[k]),
                   stringsAsFactors = FALSE)
-  if (m$reg) {
+  if (!length(m$lev)) {
     d$yval <- m$yval[k]
   } else {
     d$yval <- m$lev[m$yval[k] + 1L]
@@ -447,11 +456,11 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
 #' @noRd
 .lrnleft <- function(m, k) {
   vapply(k, function(i) {
-    if (m$var[i] < 1L || m$cat[i] < 1L) {
+    if (m$var[i] < 0L || m$cat[i] < 0L) {
       return(NA_character_)
     }
-    lv <- m$xi$lev[[m$var[i]]]
-    paste(lv[m$cs[m$cat[i] + seq_along(lv)] == 1L], collapse = ",")
+    lv <- m$xlev[[m$var[i] + 1L]]
+    paste(lv[m$cs[m$cat[i] + 1L + seq_along(lv)] == 1L], collapse = ",")
   }, "")
 }
 
@@ -459,12 +468,12 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
 #' @noRd
 .cartprd <- function(object, newx, type, cp) {
   m <- object$mdl
-  at <- .Call(C_clab_r_cartp, newx, m$xi$ncat, m$var, m$cut, m$cat, m$cs,
-              m$rgt, m$cmpl, cp)
+  at <- .Call(C_clab_r_cartp, newx, m$ncat, m$var + 1L, m$cut, m$cat + 1L,
+              m$cs, m$rgt + 1L, m$cmpl, cp)
   if (type == "node") {
     return(m$id[at])
   }
-  if (m$reg) {
+  if (!length(m$lev)) {
     return(m$yval[at])
   }
   if (type == "prob") {
@@ -479,7 +488,7 @@ predict.cartr <- function(object, newx, type = c("class", "prob", "node"),
                           cp = NULL, ...) {
   fn <- "predict.cartr"
   type <- .ckmarg("type", fn)
-  newx <- .lrnnew(newx, object$mdl$xi, fn)
+  newx <- .lrnnew(newx, .lrxi(object$mdl), fn)
   cp <- if (is.null(cp)) object$cp else .cknum(cp, "cp", fn, min = 0)
   .cartprd(object, newx, type, cp)
 }

@@ -212,7 +212,9 @@
 #'   setting), both `NULL` without; `ntree`, `shr`, `nsplit`, as used;
 #'   `fam`, `alpha`; `lev`, the two classes (`NULL` otherwise); `infl`,
 #'   the relative influence of each column; `xi`, the names and levels of
-#'   the columns; `mdl`, the trees. `predict()` returns the forecasts of
+#'   the columns; `mdl`, the trees in the portable form of [lrprd()]
+#'   (which forecasts from it here and outside R). `predict()` returns
+#'   the forecasts of
 #'   the first `ntree` trees (default: all) at `newx`; `print()` and
 #'   `plot()` (the loss against the number of trees) return the object
 #'   invisibly.
@@ -299,11 +301,18 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   ctl[2L] <- nsplit
   r <- .Call(C_clab_r_sgbst, x, xi$ncat, d, alpha, a$y, w, as.integer(ctl),
              shr, bag, seed, NULL, 0L)
+  # the cut point of a leaf or of a split on categories, unused, as 0
+  r$mdl$cut[r$mdl$var < 0L | r$mdl$cat >= 0L] <- 0
   o <- list(f0 = r$f0, fit = r$fit, pred = NULL, dev = r$dev,
             cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ctl[1L]),
             shr = shr, nsplit = as.integer(nsplit), fam = fam,
             alpha = alpha, lev = a$lev,
-            infl = .bstinf(r$infl, xi$nm), xi = xi[-1L], mdl = r$mdl)
+            infl = .bstinf(r$infl, xi$nm), xi = xi[-1L],
+            mdl = c(.lrhead("sgbst", xi$nm),
+                    list(ncat = as.integer(xi$ncat),
+                         xlev = lapply(xi$lev, as.character), fam = fam,
+                         lev = if (is.null(a$lev)) character(0) else a$lev,
+                         f0 = r$f0, ntree = as.integer(ctl[1L])), r$mdl))
   class(o) <- "sgbst"
   o$pred <- .bstprd(o, newx, "response", o$ntree)
   o

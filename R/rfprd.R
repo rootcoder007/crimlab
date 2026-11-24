@@ -119,8 +119,9 @@ frmdl <- function(x, file = NULL) {
   list(fmt = "crimlab forest", ver = 1L, kind = kind, p = as.integer(p))
 }
 
-#' The portable form as JSON: each field an array (the head as values),
-#' doubles with 17 significant digits.
+#' The portable form as JSON (of a forest, or of a learner's model for
+#' lrmdl()): each field an array (the head as values; a matrix an array
+#' of rows; NA null), doubles with 17 significant digits.
 #' @noRd
 .frjs <- function(m) {
   es <- function(s) {
@@ -131,10 +132,16 @@ frmdl <- function(x, file = NULL) {
     paste0('"', s, '"')
   }
   one <- function(v) {
-    if (is.character(v)) es(v) else if (is.integer(v)) sprintf("%d", v)
-    else sprintf("%.17g", v)
+    vapply(v, function(e) {
+      if (is.na(e)) "null" else if (is.character(e)) es(e)
+      else if (is.integer(e)) sprintf("%d", e) else sprintf("%.17g", e)
+    }, "")
   }
+  # a matrix as an array of its rows
   ar <- function(v) {
+    if (is.matrix(v)) {
+      return(paste0("[", paste(apply(v, 1L, ar), collapse = ","), "]"))
+    }
     if (!length(v)) "[]" else paste0("[", paste(one(v), collapse = ","), "]")
   }
   f <- vapply(names(m), function(k) {

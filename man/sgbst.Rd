@@ -95,7 +95,9 @@ tree; \code{cvtab}, with \code{fold} a data frame (\code{nsplit}, \code{shr}, \c
 setting), both \code{NULL} without; \code{ntree}, \code{shr}, \code{nsplit}, as used;
 \code{fam}, \code{alpha}; \code{lev}, the two classes (\code{NULL} otherwise); \code{infl},
 the relative influence of each column; \code{xi}, the names and levels of
-the columns; \code{mdl}, the trees. \code{predict()} returns the forecasts of
+the columns; \code{mdl}, the trees in the portable form of \code{\link[=lrprd]{lrprd()}}
+(which forecasts from it here and outside R). \code{predict()} returns
+the forecasts of
 the first \code{ntree} trees (default: all) at \code{newx}; \code{print()} and
 \code{plot()} (the loss against the number of trees) return the object
 invisibly.

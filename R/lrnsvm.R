@@ -91,7 +91,9 @@
 #'   the rows fitted: optimistic); `pred`, the forecasts at `newx`; `sv`,
 #'   the rows of `x` that are support vectors; `coef`, \eqn{y_i
 #'   \alpha_i}{y_i a_i} at them; `rho`; `obj`; `iter`; `conv`; `cost`,
-#'   `gamma`, `cw`, `lev`; `xi` and `mdl`, what `predict()` reads.
+#'   `gamma`, `cw`, `lev`; `xi` and `mdl`, what `predict()` reads: the
+#'   support vectors in the portable form of [lrprd()] (which forecasts
+#'   from it here and outside R).
 #'   `predict()` returns the forecasts or decision values at `newx`;
 #'   `print()` returns the object invisibly.
 #' @references
@@ -152,8 +154,9 @@ svmfit <- function(x, y, cost = 1, gamma = NULL, cw = NULL, w = NULL,
     warning("svmfit: no convergence in ", as.integer(maxit),
             " iterations", call. = FALSE)
   }
-  m <- list(x = xo[r$sv, , drop = FALSE], coef = r$coef, rho = r$rho,
-            gamma = gamma)
+  m <- c(.lrhead("svmfit", xi$nm),
+         list(lev = cl$lev, gamma = gamma, rho = r$rho, coef = r$coef,
+              x = xo[r$sv, , drop = FALSE]))
   o <- list(dec = NULL, class = NULL, pred = NULL, sv = which(ok)[r$sv],
             coef = r$coef, rho = r$rho, obj = r$obj, iter = r$iter,
             conv = r$conv, cost = cost, gamma = gamma,
