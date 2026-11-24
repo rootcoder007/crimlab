@@ -81,7 +81,7 @@ test_that("xpimp() refuses bad input in words", {
   e(xpimp(x, f, 1:4), "xpimp: `y` must have one value per row of `x`, 5.")
   e(xpimp(x, f, y, nrep = 0), "xpimp: `nrep` must be at least 1.")
   e(xpimp(x, f, y, loss = "l2"),
-    "xpimp: `loss` must be one of \"se\", \"ae\", not \"l2\".")
+    "xpimp: `loss` must be one of \"se\", \"ae\", \"ce\", not \"l2\".")
   e(xpimp(x, f, y, ratio = NA), "xpimp: `ratio` must be TRUE or FALSE.")
   e(xpimp(x, f, y, seed = -1), "xpimp: `seed` must be at least 0.")
   e(xpimp(x, function(m) 1, y),
@@ -312,4 +312,61 @@ test_that("xpshap() is near the exact values, its sum off by sampling error", {
   expect_lt(max(abs(r$phi - c(p1, p2)) / r$se), 4.5)
   gap <- sum(r$phi) - (r$pred - r$base)
   expect_lt(abs(gap) / sqrt(sum(r$se^2)), 4.5)
+})
+
+test_that("xpimp(loss = \"ce\", by =): the error rate, overall and by class", {
+  set.seed(8)
+  x <- cbind(a = rnorm(200), b = rnorm(200), c = rnorm(200))
+  y <- as.numeric(x[, 1] + 0.5 * x[, 2] + rnorm(200, sd = 0.5) > 0)
+  f <- function(m) plogis(2 * m[, "a"] + m[, "b"])
+  r <- xpimp(x, f, y, nrep = 4, loss = "ce", by = y)
+  # the definition: misclassification at 1/2, the same shuffles
+  e0 <- function(p, i) mean((p[i] > 0.5) != y[i])
+  pm <- r$perm
+  for (j in 1:3) {
+    for (h in c(0, 1)) {
+      i <- which(y == h)
+      d <- vapply(1:4, function(s) {
+        z <- x
+        z[, j] <- x[pm[, s, j], j]
+        e0(f(z), i) - e0(f(x), i)
+      }, 0)
+      k <- r$byimp$grp == h & r$byimp$term == colnames(x)[j]
+      expect_equal(r$byimp$imp[k], mean(d), tolerance = 1e-14)
+      expect_equal(r$byimp$sd[k], sd(d), tolerance = 1e-14)
+    }
+    d <- vapply(1:4, function(s) {
+      z <- x
+      z[, j] <- x[pm[, s, j], j]
+      e0(f(z), 1:200) - e0(f(x), 1:200)
+    }, 0)
+    expect_equal(r$imp$imp[j], mean(d), tolerance = 1e-14)
+  }
+  expect_equal(r$bybase, c(`0` = e0(f(x), y == 0), `1` = e0(f(x), y == 1)),
+               tolerance = 1e-15)
+  expect_identical(r$loss, "ce")
+  # without by: as before
+  s <- xpimp(x, f, y, nrep = 4)
+  expect_null(s$byimp)
+  expect_identical(s$imp, xpimp(x, f, y, nrep = 4, by = NULL)$imp)
+  expect_error(xpimp(x, f, y + 1, loss = "ce"), "needs `y` of 0 and 1")
+  expect_error(xpimp(x, f, y, by = y[-1]), "one label per row")
+})
+
+test_that("xppdp(scale = \"clogit\") averages half the logits", {
+  set.seed(9)
+  x <- cbind(prior = rpois(80, 2), age = runif(80, 18, 60))
+  f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
+  r <- xppdp(x, f, "age", grid = c(20, 40), scale = "clogit")
+  for (k in 1:2) {
+    z <- x
+    z[, "age"] <- c(20, 40)[k]
+    p <- f(z)
+    expect_equal(r$pd$pd[k], mean(log(p) - (log(p) + log(1 - p)) / 2),
+                 tolerance = 1e-13)
+  }
+  expect_identical(r$scale, "clogit")
+  expect_identical(xppdp(x, f, "age", grid = 5)$scale, "resp")
+  expect_error(xppdp(x, function(m) m[, 1] * 2, 1, scale = "clogit"),
+               "from 0 to 1")
 })

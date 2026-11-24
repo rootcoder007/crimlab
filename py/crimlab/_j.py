@@ -8349,7 +8349,7 @@ def xpcp(x: Any, f: Any, v: Any, newx: Any = None, y: Any = None, grid: Any = 20
 
 
 def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "even",
-          lctl: Any = None) -> Any:
+          lctl: Any = None, scale: Any = "resp") -> Any:
     """Partial dependence of a prediction function on one input.
 
     The arguments and the result are those of R's ``xppdp()``: see its help
@@ -8363,11 +8363,11 @@ def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "e
     >>> y = [1.0, 0.2, 2.4, -0.9, 0.0, 1.1, -0.8, 1.5, -1.2, 1.6, -1.9, 1.0]
     >>> r = xppdp(x=x, f="glm", v=1, y=y, grid=3, lctl={"nfold": 2})
     """
-    return jcall("xppdp", x=x, f=f, v=v, y=y, grid=grid, gtype=gtype, lctl=lctl)
+    return jcall("xppdp", x=x, f=f, v=v, y=y, grid=grid, gtype=gtype, lctl=lctl, scale=scale)
 
 
 def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any = False,
-          seed: Any = 1, lctl: Any = None) -> Any:
+          seed: Any = 1, lctl: Any = None, by: Any = None) -> Any:
     """Permutation importance of a prediction function.
 
     The arguments and the result are those of R's ``xpimp()``: see its help
@@ -8381,7 +8381,8 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     >>> y = [1.0, 0.2, 2.4, -0.9, 0.0, 1.1, -0.8, 1.5, -1.2, 1.6, -1.9, 1.0]
     >>> r = xpimp(x=x, f="glm", y=y, nrep=2, lctl={"nfold": 2})
     """
-    return jcall("xpimp", x=x, f=f, y=y, nrep=nrep, loss=loss, ratio=ratio, seed=seed, lctl=lctl)
+    return jcall("xpimp", x=x, f=f, y=y, nrep=nrep, loss=loss, ratio=ratio, seed=seed, lctl=lctl,
+                 by=by)
 
 
 def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None,
