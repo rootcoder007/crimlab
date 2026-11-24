@@ -1728,8 +1728,9 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     """Random forest for regression and probabilities.
 
     The arguments and the result are those of R's ``rfor()``: see its help
-    page. ``keep`` is checked, but the kept trees and ``predict()`` are for
-    R only, as with ``rfcls()``.
+    page. With ``keep=True`` the result also holds ``mdl``, the trees in the
+    portable form that :func:`rfprd` forecasts from (as R's ``predict()``
+    does, to the last bit).
 
     Examples
     --------
@@ -7894,7 +7895,8 @@ def plotsvg(
     ``plotcal``, ``plotmult``, ``plotbump``, ``plothrz``, ``plotevgrid``,
     ``plotcoh``, or any function whose result R draws with ``plot()``:
     ``evtst``, ``stgdid``, ``synthc``, ``sdidx``, ``didfe``, ``cntreg``,
-    ``kmrec``, ``rdloc``, ``indgap`` and the others; a wrong name is
+    ``kmrec``, ``rdloc``, ``indgap``, ``xpimp``, ``xppdp``, ``xpale``,
+    ``xpcp``, ``xpshap``, ``enpath`` and the others; a wrong name is
     answered with the full list) on ``args``, a dict of that function's
     own arguments, and draws what it returns the way R draws it: a white page, a black
     box, a bold title, the ``palette`` of :func:`plotopt` (``"grey"`` by
@@ -7902,7 +7904,9 @@ def plotsvg(
     ``main``, ``xlab`` and ``ylab`` replace the title and the axis titles;
     ``width`` and ``height`` are the size in pixels (720 by 480). The
     choices some R plots take are passed the same way: ``type`` (``didfe``:
-    ``"dots"`` or ``"hist"``; ``wcbx``: ``"hist"`` or ``"density"``),
+    ``"dots"`` or ``"hist"``; ``wcbx``: ``"hist"`` or ``"density"``;
+    ``smdbal``: ``"dots"`` or ``"hist"``, the densities of each arm, the
+    covariates weighted by ``w``, over shared bins),
     ``what`` (``yoypx``: ``"pctchg"`` or ``"value"``), ``units``
     (``lmdix``: the units to sum over) and ``terms`` (the fixed-effects
     fits: the coefficients to show).
