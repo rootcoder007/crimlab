@@ -247,7 +247,7 @@ SEXP C_clab_r_lgtreg(SEXP x, SEXP y, SEXP tol, SEXP maxit, SEXP wt) {
   SET_VECTOR_ELT(out, 1, se);
   SET_VECTOR_ELT(out, 2, Rf_ScalarReal(dev));
   static const char *const nm[] = {"coef", "se", "dev"};
-  UNPROTECT(6);
+  UNPROTECT(7);
   return clab::nlist(out, nm);
 }
 
