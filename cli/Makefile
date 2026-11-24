@@ -39,7 +39,7 @@ B = build
 
 R = '\#[[:space:]]*include[[:space:]]*[<"](R\.h|Rinternals\.h|Rmath\.h|R_ext/|rchk\.h)'
 KS := $(shell grep -L -E $(R) ../src/*.cpp)
-KO := $(patsubst ../src/%.cpp,$(B)/%.o,$(KS)) $(B)/jrun.o
+KO := $(patsubst ../src/%.cpp,$(B)/%.o,$(KS)) $(B)/jrun.o $(B)/web.o
 
 ifeq ($(shell uname -s),Darwin)
 SO = libcrimlab.$(SOVER).dylib
@@ -73,7 +73,7 @@ $(B)/%.o: ../src/%.cpp ../src/*.h | $(B)
 # is added to its flags alone, after the others: packaging/rpm lowers its
 # optimisation and its debug information on riscv64, where the builders
 # are emulated. The kernels keep the flags they are given.
-$(B)/jrun.o: jrun.cpp jrun.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ../src/crimlab.h ../DESCRIPTION | $(B)
+$(B)/jrun.o: jrun.cpp jrun.h jweb.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ../src/crimlab.h ../DESCRIPTION | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(JOPT) -fPIC -I../src -c $< -o $@
 
 # A statically linked program cannot load a shared library (with glibc it
@@ -81,6 +81,24 @@ $(B)/jrun.o: jrun.cpp jrun.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ..
 ifneq ($(findstring -static,$(LDFLAGS)),)
 UPDDEF = -DCLAB_NODL
 endif
+
+# The transport of the network clients (web.cpp): https through noqtis
+# when pkg-config finds it (or NOQTIS=/its/prefix; NOQTIS=no leaves it
+# out), else the system's libcurl, loaded at run time; neither is needed
+# to build. crimlab -V names what this build has.
+NOQTIS ?= $(shell pkg-config --exists noqtis 2>/dev/null && echo pc)
+ifeq ($(NOQTIS),pc)
+WEBDEF = -DCLAB_NOQTIS $(shell pkg-config --cflags noqtis)
+WEBLIB = $(shell pkg-config --libs --static noqtis)
+else ifneq ($(filter-out no,$(NOQTIS)),)
+WEBDEF = -DCLAB_NOQTIS -I$(NOQTIS)/include
+WEBLIB = $(NOQTIS)/lib/libnoqtis.a
+endif
+ifneq ($(findstring mingw,$(MACH))$(findstring windows,$(MACH)),)
+WEBLIB += $(if $(WEBDEF),-lws2_32)
+endif
+$(B)/web.o: web.cpp jrun.h ../src/json.h | $(B)
+	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(WEBDEF) $(UPDDEF) -fPIC -I../src -c $< -o $@
 
 $(B)/main.o: main.cpp jrun.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(UPDDEF) -I../src -DCLAB_VER='"$(VER)"' -c $< -o $@
@@ -113,10 +131,10 @@ libcrimlab.a: $(KO)
 	$(AR) rcs $@ $(KO)
 
 $(SO): $(KO)
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) $(SOFLAGS) -o $@ $(KO) $(LDLIBS)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) $(SOFLAGS) -o $@ $(KO) $(WEBLIB) $(LDLIBS)
 
 crimlab: $(B)/main.o libcrimlab.a
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(B)/main.o libcrimlab.a $(LDLIBS)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $(B)/main.o libcrimlab.a $(WEBLIB) $(LDLIBS)
 
 check: crimlab
 	sh test.sh ./crimlab

@@ -20,8 +20,9 @@
 // An answer is an object: url (the request's, checked when given), code
 // (the HTTP status, 0 when none came), body (the text, for a request
 // without dest), loc and after (the Location and Retry-After headers),
-// err (the transport's reason, when it failed) and tmo (true when it
-// timed out). file:// addresses are read here, not asked for. Retries,
+// err (the transport's reason, when it failed), tmo (true when it timed
+// out), fatal (true: a failure not to try again, a refused TLS handshake)
+// and nohttps (true: the build has no transport). file:// addresses are read here, not asked for. Retries,
 // their pauses and the words of every refusal are those of R
 // (.odone(), .odwhy(), .fbiwhy()). R itself keeps its own transport
 // (download.file(), url(), curlGetHeaders()); the reference rows in
@@ -331,7 +332,9 @@ int odone(Web &w, Val q, const std::string &what, double wait, const Val *&r) {
     if (s <= 0) return s;
     if (rok(*r)) return 1;
     const int st = rcode(*r);
-    const bool again = webu && (st == 0 || st == 429 || (st >= 500 && st < 600));
+    // an answer marked fatal (a TLS handshake the server refused) is final
+    const Val &fa = el(*r, "fatal");
+    const bool again = webu && !(fa.t == Val::BOOL && fa.b) && (st == 0 || st == 429 || (st >= 500 && st < 600));
     if (i == 6 || !again) {
       std::string m = why(*r, url, what, wait);
       if (i > 1) m += "; stopped after " + std::to_string(i) + " attempts";

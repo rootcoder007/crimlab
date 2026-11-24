@@ -57,7 +57,7 @@ extern "C" int clab_cmain(int argc, char **argv);
 namespace {
 
 const char *const usage =
-    "usage: crimlab FN [-j] [-f FILE] [--ARG VALUE ...]\n"
+    "usage: crimlab FN [-j] [-f FILE] [-r FILE ...] [--ARG VALUE ...]\n"
     "       crimlab -l | -h | -V | --update\n"
     "\n"
     "Runs the crimlab function FN (the name of the R function, such as\n"
@@ -71,6 +71,9 @@ const char *const usage =
     "(1,2,3), else one number, true, false, NA or text. A CSV column named\n"
     "group names the rows: the other columns become per-group values.\n"
     "\n"
+    "  -r  a saved answer for a network client (ckanres, odtab, fbiget, ...):\n"
+    "      each -r FILE answers its next request, in order, instead of the\n"
+    "      network; -V says whether this build can fetch over https\n"
     "  -l  the functions and their arguments ([optional])\n"
     "  -h  this help\n"
     "  -V  the version\n"
@@ -550,6 +553,8 @@ static int mainb(int argc, char **argv) {
   }
   if (fn == "-V" || fn == "--version") {
     std::printf("crimlab %s\n", CLAB_VER);
+    const std::string tr = clab_wtrans();
+    std::printf("https: %s\n", tr.empty() ? "none (built without noqtis, and no libcurl found)" : tr.c_str());
     return 0;
   }
   if (fn == "--update") {
@@ -584,6 +589,7 @@ static int mainb(int argc, char **argv) {
   if (fi == all.k.size()) return fail("no function " + fn + " (crimlab -l lists them).", 2);
   bool json = false;
   const char *file = nullptr;
+  std::vector<const char *> saved;
   Val opts;
   opts.t = Val::OBJ;
   for (int i = 2; i < argc; ++i) {
@@ -592,6 +598,8 @@ static int mainb(int argc, char **argv) {
       json = true;
     } else if (a == "-f" && i + 1 < argc) {
       file = argv[++i];
+    } else if (a == "-r" && i + 1 < argc) {
+      saved.push_back(argv[++i]);
     } else if (a.size() > 2 && a.compare(0, 2, "--") == 0) {
       std::string k = a.substr(2), s;
       const std::size_t eq = k.find('=');
@@ -645,6 +653,15 @@ static int mainb(int argc, char **argv) {
   if (rc == CLAB_ESIZE) {
     out.resize(static_cast<std::size_t>(need));
     rc = clab_jrun(fn.c_str(), q.c_str(), out.data(), need, &need);
+  }
+  // a network client: its requests fetched (or read from -r) until its result
+  if (rc == CLAB_OK && std::strncmp(out.data(), "{\"_req\":", 8) == 0) {
+    char *w = nullptr;
+    rc = clab_wrun(fn.c_str(), q.c_str(), saved.data(), static_cast<int>(saved.size()), nullptr, nullptr, &w);
+    const std::string ws = w == nullptr ? std::string() : std::string(w);
+    std::free(w);
+    out.assign(ws.begin(), ws.end());
+    out.push_back('\0');
   }
   if (rc != CLAB_OK) {
     std::fprintf(stderr, "%s\n", out.data());
