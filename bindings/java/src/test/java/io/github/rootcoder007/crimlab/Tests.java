@@ -23,6 +23,90 @@ public final class Tests {
     }
   }
 
+  private static final String ABC =
+      "{\"obs\": 0.8, \"sim0\": {\"call\": \"s0\"}, \"sim1\": {\"call\": \"s1\"}, \"n\": 400,"
+          + " \"tol\": 0.15, \"seed\": 3}";
+
+  // n summaries, each v
+  private static Crimlab.Func fixed(double v) {
+    return a -> {
+      int n = Integer.parseInt(a.replaceAll("[\\[\\]]", "").trim());
+      StringBuilder b = new StringBuilder("[");
+      for (int i = 0; i < n; i++) {
+        b.append(i == 0 ? "" : ",").append(v);
+      }
+      return b.append("]").toString();
+    };
+  }
+
+  private static String h0(String r) {
+    return r.substring(r.indexOf("\"n\":{\"h0\":") + 10).split(",")[0];
+  }
+
+  private static void callbacks() {
+    String r = Crimlab.jrunf("abcbf", ABC, java.util.Map.of("s0", fixed(0.9), "s1", fixed(0.5)));
+    String n0 = h0(r);
+    ck("callback accepted " + r, r.contains("\"acc\":{\"h0\":" + n0 + ",\"h1\":0}"));
+    String b =
+        Crimlab.jrun(
+            "abcbf",
+            "{\"obs\": 0.8, \"sim0\": {\"norm\": {\"mean\": 1}}, \"sim1\": {\"norm\": {}}, \"n\": 400,"
+                + " \"tol\": 0.15, \"seed\": 3}");
+    ck("callback propositions " + b, h0(b).equals(n0));
+    Crimlab.Func boom = a -> {
+      throw new ArithmeticException("the simulator broke");
+    };
+    try {
+      Crimlab.jrunf("abcbf", ABC, java.util.Map.of("s0", boom, "s1", fixed(0)));
+      ck("callback error", false);
+    } catch (IllegalArgumentException e) {
+      ck("callback error " + e.getMessage(),
+          e.getMessage().contains("`sim0(n)` failed") && e.getCause() instanceof ArithmeticException);
+    }
+    Crimlab.Func stop = a -> {
+      throw new Crimlab.Stop("enough");
+    };
+    try {
+      Crimlab.jrunf("abcbf", ABC, java.util.Map.of("s0", stop, "s1", fixed(0)));
+      ck("callback stop", false);
+    } catch (Crimlab.Stop e) {
+      ck("callback stop", e.getMessage().equals("enough"));
+    }
+    int[] k = {0};
+    Crimlab.Func fit = a -> {
+      if (++k[0] % 3 == 0) {
+        throw new IllegalStateException("no fit");
+      }
+      return "0";
+    };
+    r = Crimlab.jrunf("optbs",
+        "{\"fit\": {\"call\": \"f\"}, \"perf\": {\"call\": \"p\"}, \"data\": {\"i\": [1, 2, 3]},"
+            + " \"nboot\": 9, \"seed\": 1}",
+        java.util.Map.of("f", fit, "p", a -> "1"));
+    ck("callback optbs " + r, r.contains("\"nok\":6"));
+    // threads: each call has its own functions
+    java.util.List<Thread> ts = new java.util.ArrayList<>();
+    String[] got = new String[8];
+    for (int i = 0; i < got.length; i++) {
+      final int j = i;
+      Thread t = new Thread(() -> got[j] =
+          Crimlab.jrunf("abcbf", ABC, java.util.Map.of("s0", fixed(0.9), "s1", fixed(0.5))));
+      ts.add(t);
+      t.start();
+    }
+    for (Thread t : ts) {
+      try {
+        t.join();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    }
+    for (String g : got) {
+      ck("callback threads", r.length() > 0 && g != null && g.equals(Crimlab.jrunf("abcbf", ABC,
+          java.util.Map.of("s0", fixed(0.9), "s1", fixed(0.5)))));
+    }
+  }
+
   public static void main(String[] args) {
     String r = Crimlab.jrun("losbnd", "{\"done\": [30, 45, 60, 90, 120], \"open\": [100, 150, 200]}");
     ck("losbnd " + r, r.equals("{\"mean\":69,\"age\":150,\"lower\":99.375,\"bias\":30.375}"));
@@ -46,6 +130,7 @@ public final class Tests {
     String v = b.substring(b.indexOf("[") + 1);
     r = Crimlab.jrun("lrcal", b + "], \"diff\": [" + v + "]}");
     ck("large result", r.length() > 1 << 16);
+    callbacks();
     System.out.println("Tests: " + (bad == 0 ? "all passed" : bad + " failed"));
     if (bad != 0) {
       System.exit(1);

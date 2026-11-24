@@ -45,6 +45,8 @@ fn main() -> crimlab::Result<()> {
 A refused call returns `crimlab::Error`, whose message names the function
 and what is wrong, as in R and Python. Licence: AGPL-3.0-or-later.
 
+The functions that take a function in R (`abcbf` its simulators and distance, `optbs` its fit and measures, `rul` its rule, through `valrules`) take Rust closures through `jrunf(name, args, &mut fns)`, `fns` a `HashMap<String, crimlab::Func>`: each such argument is the object `{"call": "<tag>"}` in the JSON, and the library calls the function of that tag back, on the calling thread, with the JSON array of its arguments, using its JSON result. `Err(Fail::Fail(msg))` is its failure (abcbf stops with the message, optbs drops that resample, valrules reports the rule as one that could not be evaluated); `Err(Fail::Stop(msg))`, or a panic (caught before it reaches the library), stops the call with that message. The draws of `abcbf`, `optbs` and `cxsim` are those of R's generator for the same seed (the R package's help pages give the algorithms, and which built-in choices the command line has instead of a function).
+
 ## Citation
 
 > Ruhela, V. S. (2026). *crimlab: Statistical Toolkit for Criminology and

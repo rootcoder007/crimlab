@@ -103,7 +103,22 @@ export async function load(stdin = () => new Uint8Array(0)) {
   // so the function refuses or falls back as it does where the file is
   // absent, and a new import cannot stop the module from loading.
   const host = new Proxy(wasi, { get: (t, k) => (k in t ? t[k] : () => NOSYS) });
-  const { instance } = await WebAssembly.instantiate(await bytes(), { wasi_snapshot_preview1: host });
+  // clab_jrunh(): the module's one import, crimlab.cb, runs a function of
+  // the caller (the handler of the innermost call running: a handler may
+  // call the module again). A handler gives [code, text] and never throws,
+  // so nothing unwinds through the module's frames.
+  const calls = [];
+  const cb = (ud, tag, input, res) => {
+    const r = calls[calls.length - 1](read(tag), read(input));
+    const p = cstr(r[1]);
+    x.clab_jset(res, p);
+    x.free(p);
+    return r[0];
+  };
+  const { instance } = await WebAssembly.instantiate(await bytes(), {
+    wasi_snapshot_preview1: host,
+    crimlab: { cb },
+  });
   const x = instance.exports;
   mem = x.memory;
   x._initialize();
@@ -174,6 +189,40 @@ export async function load(stdin = () => new Uint8Array(0)) {
           x.free(f);
           x.free(a);
           x.free(need);
+        }
+      }
+    },
+    /** clab_jrunf() with handler h(tag, args) -> [code, text]: [status, JSON result or message]. */
+    jrunf(name, args, h) {
+      alive();
+      let f, a, op;
+      try {
+        f = cstr(name);
+        a = cstr(args);
+        op = x.malloc(4);
+      } catch (e) {
+        if (!oom(e)) throw e;
+        dead = true;
+        return [4, `${name}: not enough memory for this size.`];
+      }
+      calls.push(h);
+      try {
+        const rc = x.clab_jrunh(f, a, 0, op);
+        const p = dv().getUint32(op, true);
+        if (p === 0) return [4, `${name}: not enough memory for this size.`];
+        const s = read(p);
+        x.clab_jfree(p);
+        return [rc, s];
+      } catch (e) {
+        if (!oom(e)) throw e;
+        dead = true;
+        return [4, `${name}: not enough memory for this size.`];
+      } finally {
+        calls.pop();
+        if (!dead) {
+          x.free(f);
+          x.free(a);
+          x.free(op);
         }
       }
     },

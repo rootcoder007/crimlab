@@ -591,9 +591,11 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
 def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) -> Any:
     r"""Bootstrap internal validation: optimism-corrected performance.
 
-    Runs in Python (the fitting procedure is a Python function), not
-    through the library: the resample draws come from :mod:`random`
-    seeded with ``seed`` and differ from R's.
+    Runs in the library's C++ core (clab_jrunf()), which draws the
+    resamples with R's generator (``sample.int(n, n, TRUE)`` after
+    ``set.seed(seed)``: the rows R's ``optbs()`` takes for the same seed)
+    and calls ``fit`` and ``perf`` back; ``seed`` None draws a seed from
+    the operating system.
 
     Parameters
     ----------
@@ -604,7 +606,8 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
         to number, the same measures every time.
     data : sequence of rows, or an object with ``iloc`` (a pandas data
         frame) or ``take`` (a NumPy array)
-        The cases, one per row.
+        The cases, one per row; ``fit`` and ``perf`` get its resampled rows
+        in the same type.
     nboot : int
         Number of resamples, at least 1.
     seed : int, optional
@@ -612,10 +615,10 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
 
     Returns
     -------
-    dict
-        ``perf`` (a list of dicts: ``measure``, ``app``, ``opt``, ``corr``,
-        ``se``), ``rep`` (the optimism of each resample, None for one that
-        failed), ``nok``, ``nboot``.
+    Record
+        ``perf`` (a table: ``measure``, ``app``, ``opt``, ``corr``, ``se``),
+        ``rep`` (the optimism of each resample, one row per resample, None
+        for one that failed), ``nok``, ``nboot``.
 
     Notes
     -----
@@ -629,10 +632,12 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
         \sum_b O_b, \quad \hat\theta = A - \hat O
 
     over the :math:`B'` resamples in which ``fit`` and ``perf`` succeeded
-    with finite values (Efron 1983; Harrell, Lee and Mark 1996). ``se`` is
-    the Monte Carlo standard error :math:`s_O/\sqrt{B'}`, not a standard
-    error of :math:`\hat\theta`. Every data-driven step must be inside
-    ``fit``. Not given: .632/.632+ estimators, intervals.
+    with finite values (Efron 1983; Harrell, Lee and Mark 1996); a
+    resample in which either raised is dropped and counted, an exception
+    on the data itself is the error of the call. ``se`` is the Monte Carlo
+    standard error :math:`s_O/\sqrt{B'}`, not a standard error of
+    :math:`\hat\theta`. Every data-driven step must be inside ``fit``.
+    Not given: .632/.632+ estimators, intervals.
 
     References
     ----------
@@ -651,17 +656,12 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     >>> r = optbs(lambda d: sum(d) / len(d),
     ...           lambda m, d: sum((v - m) ** 2 for v in d) / len(d), ys, nboot=20, seed=1)
     >>> r["nok"]
-    20
+    20.0
     """
-    import math
-    import random
-
     if not callable(fit):
         raise ValueError("optbs: `fit` must be a function of a data set.")
     if not callable(perf):
         raise ValueError("optbs: `perf` must be a function of a model and a data set.")
-    if isinstance(nboot, bool) or not isinstance(nboot, (int, float)) or nboot != int(nboot) or nboot < 1:
-        raise ValueError("optbs: `nboot` must be a whole number, at least 1.")
     n = len(data)
     if n == 0:
         raise ValueError("optbs: `data` must hold at least one case.")
@@ -673,38 +673,17 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
             return data.take(ix, axis=0)
         return [data[i] for i in ix]
 
-    def val(v: Any, names: Any) -> dict:
-        d = dict(v) if isinstance(v, dict) else {"perf": v}
-        ok = all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
-                 for x in d.values())
-        if not d or not ok or (names is not None and list(d) != names):
-            raise ValueError("optbs: `perf` must return finite numbers, the same number each time.")
-        return {k: float(x) for k, x in d.items()}
+    # the core resamples the row numbers i; the data and the model stay here
+    m: list = [None]
 
-    app = val(perf(fit(data), data), None)
-    names = list(app)
-    rng = random.Random(seed)
-    rep = []
-    for _ in range(int(nboot)):
-        ix = [rng.randrange(n) for _ in range(n)]
-        db = take(ix)
-        try:
-            m = fit(db)
-            a, b = val(perf(m, db), names), val(perf(m, data), names)
-            rep.append([a[k] - b[k] for k in names])
-        except Exception:  # note: a failed resample is dropped and counted, as in R
-            rep.append(None)
-    ok = [r for r in rep if r is not None]
-    if not ok:
-        raise ValueError("optbs: `fit` or `perf` failed in every resample.")
-    out = []
-    for j, k in enumerate(names):
-        v = [r[j] for r in ok]
-        o = sum(v) / len(v)
-        sd = math.sqrt(sum((x - o) ** 2 for x in v) / (len(v) - 1)) if len(v) > 1 else float("nan")
-        out.append({"measure": k, "app": app[k], "opt": o, "corr": app[k] - o,
-                    "se": sd / math.sqrt(len(v))})
-    return {"perf": out, "rep": rep, "nok": len(ok), "nboot": int(nboot)}
+    def f(d: Any) -> int:
+        m[0] = fit(take([int(i) for i in d["i"]]))
+        return 0
+
+    def p(_: Any, d: Any) -> Any:
+        return perf(m[0], take([int(i) for i in d["i"]]))
+
+    return jcall("optbs", fit=f, perf=p, data={"i": list(range(n))}, nboot=nboot, seed=seed)
 
 
 def tripod(ans: Any = None, type: Any = "D") -> Any:

@@ -1628,6 +1628,69 @@ PyObject *jrun(PyObject *const *a) {
   return PyUnicode_FromString(out.data());
 }
 
+// clab_jrunf(): clab_jrun() with functions of the caller. f(tag, args) is
+// the dispatcher of crimlab/_util.py: it runs the Python function tagged
+// tag on the JSON array args and returns (0, its JSON result) or, when
+// that function raised an Exception, (1, the message). Anything else, an
+// exception from f itself (a KeyboardInterrupt in the caller's function
+// passes through it), stops the call; the exception is raised again here
+// once the kernel's frames are gone. The GIL is held throughout, so a
+// callback runs on this thread as ordinary Python.
+struct Pcb {
+  PyObject *f;
+  PyObject *et = nullptr, *ev = nullptr, *tb = nullptr;
+};
+
+extern "C" int pycb(void *ud, const char *tag, const char *in, void *res) {
+  Pcb *p = static_cast<Pcb *>(ud);
+  if (p->et != nullptr) {
+    clab_jset(res, "interrupted");
+    return CLAB_ESTOP;
+  }
+  PyObject *r = PyObject_CallFunction(p->f, "ss", tag, in);
+  long code = -1;
+  const char *txt = nullptr;
+  if (r != nullptr && PyTuple_Check(r) && PyTuple_GET_SIZE(r) == 2) {
+    code = PyLong_AsLong(PyTuple_GET_ITEM(r, 0));
+    if (code != -1 || PyErr_Occurred() == nullptr) txt = PyUnicode_AsUTF8AndSize(PyTuple_GET_ITEM(r, 1), nullptr);
+  }
+  if (txt == nullptr || (code != 0 && code != 1)) {
+    if (PyErr_Occurred() == nullptr) PyErr_SetString(PyExc_TypeError, "crimlab: a callback did not give (code, text)");
+    PyErr_Fetch(&p->et, &p->ev, &p->tb);
+    Py_XDECREF(r);
+    clab_jset(res, "interrupted");
+    return CLAB_ESTOP;
+  }
+  clab_jset(res, txt);
+  Py_DECREF(r);
+  return code == 0 ? CLAB_OK : CLAB_EARG;
+}
+
+PyObject *jrunf(PyObject *const *a) {
+  who = "crimlab";
+  const char *fn = PyUnicode_AsUTF8AndSize(a[0], nullptr);
+  if (fn == nullptr) throw Raised{};
+  const char *in = PyUnicode_AsUTF8AndSize(a[1], nullptr);
+  if (in == nullptr) throw Raised{};
+  Pcb p{a[2]};
+  char *out = nullptr;
+  const int rc = clab_jrunf(fn, in, pycb, &p, &out);
+  if (p.et != nullptr) {
+    clab_jfree(out);
+    PyErr_Restore(p.et, p.ev, p.tb);
+    throw Raised{};
+  }
+  if (out == nullptr) throw std::bad_alloc();
+  const std::string s(out);
+  clab_jfree(out);
+  if (clab_intrd(0) != 0) intr();
+  if (rc != CLAB_OK) {
+    PyErr_SetString(rc == CLAB_ENOMEM ? PyExc_MemoryError : PyExc_ValueError, s.c_str());
+    throw Raised{};
+  }
+  return PyUnicode_FromString(s.c_str());
+}
+
 PyObject *selftest(PyObject *const *) {
   who = "selftest";
   static char sink[1 << 16];
@@ -2321,6 +2384,7 @@ PyMethodDef methods[] = {
     CLAB_FN(sqrtlw, 5),
     CLAB_FN(selftest, 0),
     CLAB_FN(jrun, 2),
+    CLAB_FN(jrunf, 3),
     CLAB_FN(rchar, 1),
     CLAB_FN(tlen, 2),
     CLAB_FN(svg, 7),

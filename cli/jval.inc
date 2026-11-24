@@ -5,8 +5,13 @@
 // functions (R/adx.R) for clab_jrun(). The
 // Monte Carlo p-value of a sparse table of labels is drawn by R's own
 // generator, so drfttab() leaves such a column untested here and says so
-// in its note, as drfthomog() refuses that branch. A rule that holds an R
-// function (rul()) runs in R only. A pattern (rulerx()) is read as
+// in its note, as drfthomog() refuses that branch. A rule of rul() holds
+// a function of the caller, {"call": tag} (clab_jrunf()), given the column
+// (or the table) as JSON and answering true, false or an array of them
+// (null: missing), or a built-in comparison {"cmp": "<op>", "val": v,
+// "napass": true} of the column with v (op ==, !=, <, <=, >, >=; v one
+// number, or for == and != one string), the command line's form of R's
+// function(v) is.na(v) | v >= 0 and the like. A pattern (rulerx()) is read as
 // ECMAScript here and as Perl's in R; the common syntax is the same. A
 // matcher that gives up on a pattern (libc++ and MSVC bound their work)
 // is reported as a rule that could not be evaluated.
@@ -673,6 +678,134 @@ int rlrun(const Val &r, int k, const std::vector<Dcol> &cs, std::size_t n, std::
   return static_cast<double>(cs.size()) == vget(r, "n").n ? 0 : 2;
 }
 
+// rul(): the rule of a function, its checks in R's order
+inline bool rlcmp(const Val &e) {
+  if (e.t != Val::OBJ || isfn(e)) return false;
+  const Val &op = vget(e, "cmp"), &v = vget(e, "val"), &na = vget(e, "napass");
+  static const char *const ops[] = {"==", "!=", "<", "<=", ">", ">="};
+  int k = -1;
+  for (int i = 0; i < 6; ++i) {
+    if (op.t == Val::STR && op.s == ops[i]) k = i;
+  }
+  const Val &x = one(v);
+  bool ok = k >= 0 && ((x.t == Val::NUM && std::isfinite(x.n)) || (x.t == Val::STR && k < 2));
+  ok = ok && (na.t == Val::NUL || na.t == Val::BOOL);
+  for (const std::string &key : e.k) ok = ok && (key == "cmp" || key == "val" || key == "napass");
+  return ok;
+}
+
+bool rul(Ctx &c, Val &out) {
+  static const char *const sv[] = {"warning", "fatal"};
+  int si = 0;
+  CK(ckarg(c, "sev", {"warning", "fatal"}, si));
+  std::string name, col, msg;
+  CK(rlstr(c, "name", name));
+  const Val &ex = c["expr"];
+  if (!isfn(ex) && !rlcmp(ex)) {
+    return ckstop(c, "`expr` must be a function");
+  }
+  if (c.has("col")) CK(rlstr(c, "col", col));
+  if (!isfn(ex) && col.empty()) return ckstop(c, "a built-in `expr` needs `col`");
+  if (c.has("msg")) {
+    CK(rlstr(c, "msg", msg));
+  } else {
+    msg = "Rule '" + name + "' failed";
+  }
+  out = vobj();
+  put(out, "rule", vstr("fn"));
+  put(out, "name", vstr(name));
+  if (!col.empty()) put(out, "col", vstr(col));
+  put(out, "sev", vstr(sv[si]));
+  put(out, "msg", vstr(msg));
+  put(out, "expr", ex);
+  return true;
+}
+
+// The class R gives a JSON answer that is not logical.
+inline const char *rlcls(const Val &v) {
+  if (v.t == Val::NUL) return "NULL";
+  if (v.t == Val::NUM) return "numeric";
+  if (v.t == Val::STR) return "character";
+  if (v.t == Val::OBJ) return "list";
+  bool num = false, str = false, oth = false;
+  for (const Val &e : v.a) {
+    if (e.t == Val::NUM) num = true;
+    else if (e.t == Val::STR) str = true;
+    else if (e.t != Val::BOOL && e.t != Val::NUL) oth = true;
+  }
+  return oth ? "list" : str ? "character" : num ? "numeric" : "logical";
+}
+
+// .rlrun() of a rule of rul() (r, checked by rul()): what as rlrun(), and
+// 4 when the answer is not logical (why: its class); -1 to stop.
+int fnrun(Ctx &c, const Val &r, const std::vector<Dcol> &cs, std::size_t n, std::vector<int> &ok,
+          std::string &why) {
+  ok.clear();
+  const Val &colv = vget(r, "col");
+  const Val &data = c["data"];
+  const Val *arg = &data;
+  const Dcol *dc = nullptr;
+  if (colv.t == Val::STR) {
+    for (const Dcol &d : cs) {
+      if (dc == nullptr && d.nm == colv.s) dc = &d;
+    }
+    if (dc == nullptr) return 0;
+    arg = dc->v;
+  }
+  const Val &ex = vget(r, "expr");
+  Val res;
+  if (!isfn(ex)) {
+    const std::string &op = vget(ex, "cmp").s;
+    const Val &x = one(vget(ex, "val"));
+    const bool napass = vget(ex, "napass").t != Val::BOOL || vget(ex, "napass").b;
+    if (x.t == Val::NUM && dc->ty == 1 && op != "==" && op != "!=") {
+      why = "the column is not numeric";
+      return 3;
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+      if (dc->na[i]) {
+        ok.push_back(napass);
+        continue;
+      }
+      int cmp = 0;
+      if (x.t == Val::STR || dc->ty == 1) {
+        const std::string &a = dc->s[i], b = x.t == Val::STR ? x.s : rfmt(x.n);
+        cmp = a < b ? -1 : a > b ? 1 : 0;
+      } else {
+        cmp = dc->x[i] < x.n ? -1 : dc->x[i] > x.n ? 1 : 0;
+      }
+      const bool t = op == "==" ? cmp == 0 : op == "!=" ? cmp != 0 : op == "<" ? cmp < 0 : op == "<=" ? cmp <= 0
+                     : op == ">" ? cmp > 0 : cmp >= 0;
+      ok.push_back(t);
+    }
+    return 1;
+  }
+  Val a = varr();
+  a.a.push_back(arg != nullptr ? *arg : Val());
+  std::string err;
+  const int rc = callf(c, ex, a, res, err);
+  if (rc == 2) {
+    why = err;
+    return -1;
+  }
+  if (rc != 0) {
+    why = err;
+    return 3;
+  }
+  if (res.t == Val::ARR && res.a.empty() && n == 0) return 0;
+  const bool lgl = res.t == Val::BOOL || (res.t == Val::ARR && !res.a.empty() && !std::strcmp(rlcls(res), "logical"));
+  if (!lgl) {
+    why = rlcls(res);
+    return 4;
+  }
+  if (res.t == Val::BOOL || (res.a.size() == 1 && n != 1)) {
+    const Val &e = res.t == Val::BOOL ? res : res.a[0];
+    return e.t == Val::BOOL && e.b ? 0 : 2;
+  }
+  for (const Val &e : res.a) ok.push_back(e.t == Val::BOOL && e.b);
+  return 1;
+}
+
 bool valrules(Ctx &c, Val &out) {
   static const char *const bad = "`rules` must be a rule or a list of rules, from rul() or the rule functions";
   std::vector<Dcol> cs;
@@ -694,19 +827,20 @@ bool valrules(Ctx &c, Val &out) {
   out = varr();
   for (const Val *r : rl) {
     const std::string &kind = vget(*r, "rule").s;
-    if (kind == "fn") return ckstop(c, "a rule made by rul() holds an R function, and runs in R only");
+    const bool isf = kind == "fn";
     int k = 0;
-    while (k < RKINDS && kind != rlkind[k]) ++k;
-    if (k == RKINDS) return ckstop(c, "%s", bad);
-    Ctx s{rlfn[k], r, std::string(), {}};
+    while (!isf && k < RKINDS && kind != rlkind[k]) ++k;
+    if (!isf && k == RKINDS) return ckstop(c, "%s", bad);
+    Ctx s{isf ? "rul" : rlfn[k], r, std::string(), {}};
     Val spec;
-    if (!mkrule(s, k, spec)) {
+    if (!(isf ? rul(s, spec) : mkrule(s, k, spec))) {
       c.err = s.err;
       return false;
     }
     std::vector<int> ok;
     std::string why;
-    const int what = rlrun(spec, k, cs, n, ok, why);
+    const int what = isf ? fnrun(c, spec, cs, n, ok, why) : rlrun(spec, k, cs, n, ok, why);
+    if (what < 0) return c.fail("%s", why.c_str());
     const std::string &msg = vget(spec, "msg").s;
     Val iss = vobj();
     put(iss, "severity", vget(spec, "sev"));
@@ -725,6 +859,8 @@ bool valrules(Ctx &c, Val &out) {
       put(iss, "message", vstr(msg));
     } else if (what == 3) {
       put(iss, "message", vstr(msg + " (the rule could not be evaluated: " + why + ")"));
+    } else if (what == 4) {
+      put(iss, "message", vstr(msg + " (the rule returned " + why + ", not TRUE or FALSE)"));
     } else {
       continue;
     }

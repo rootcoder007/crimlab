@@ -336,10 +336,12 @@ def nrows(fn: str, nm: str, v: list[Any], n: int) -> None:
         raise ValueError(f"{fn}: `{nm}` must have {n} rows, not {len(v) // 2}.")
 
 
-def jarg(x: Any) -> Any:
+def jarg(x: Any, fs: Any = None) -> Any:
     """An argument as the JSON value clab_jrun() reads: a mapping (anything
     with items()) an object, a sequence or an array an array, NaN null (R's
-    NA), an infinity the text R would refuse."""
+    NA), an infinity the text R would refuse. With a list fs, a function
+    becomes {"call": tag} (clab_jrunf()) and is appended to fs, its tag its
+    place there."""
     if x is None or isinstance(x, (bool, str)):
         return x
     if isinstance(x, (int, float)):
@@ -348,13 +350,16 @@ def jarg(x: Any) -> Any:
         if isinstance(x, float) and math.isinf(x):
             return "Inf" if x > 0 else "-Inf"
         return x
+    if fs is not None and callable(x) and not isinstance(x, type):
+        fs.append(x)
+        return {"call": str(len(fs) - 1)}
     p = items(x)
     if p is not None:
-        return {str(k): jarg(v) for k, v in p}
+        return {str(k): jarg(v, fs) for k, v in p}
     if hasattr(x, "tolist"):
-        return jarg(x.tolist())
+        return jarg(x.tolist(), fs)
     try:
-        return [jarg(v) for v in x]
+        return [jarg(v, fs) for v in x]
     except TypeError:
         raise TypeError(f"cannot pass a {type(x).__name__} to crimlab") from None
 
@@ -391,7 +396,8 @@ def jcall(fn: str, /, **kw: Any) -> Any:
     from ._out import wrap
 
     # an R name that is a Python keyword (from, lambda) has a final underscore
-    a = {(k[:-1] if k.endswith("_") and keyword.iskeyword(k[:-1]) else k): jarg(v)
+    fs: list = []
+    a = {(k[:-1] if k.endswith("_") and keyword.iskeyword(k[:-1]) else k): jarg(v, fs)
          for k, v in kw.items() if v is not None}
     # text that is not Unicode (a lone surrogate, as os.fsdecode() makes of
     # bytes that are not UTF-8) is refused in the words of R and the
@@ -399,5 +405,27 @@ def jcall(fn: str, /, **kw: Any) -> Any:
     for k, v in a.items():
         if not u8ok(v):
             raise ValueError(f"{fn}: `{k}` holds text that is not valid UTF-8.")
-    r = jnum(json.loads(_clab.jrun(fn, json.dumps(a, allow_nan=False)), parse_int=float))
-    return wrap(r)
+    if not fs:
+        r = jnum(json.loads(_clab.jrun(fn, json.dumps(a, allow_nan=False)), parse_int=float))
+        return wrap(r)
+    # functions of the caller (clab_jrunf()): each is called with the JSON
+    # arguments the kernel gives, as Python values, and its result goes
+    # back as JSON; an Exception it raises is its failure (what follows is
+    # the function's rule), chained to the error the call then raises
+    errs: list = []
+
+    def disp(tag: str, args: str) -> tuple:
+        try:
+            v = fs[int(tag)](*json.loads(args))
+            return (0, json.dumps(jarg(v), allow_nan=False))
+        except Exception as e:  # noqa: BLE001 (the caller's function, any failure)
+            errs.append(e)
+            return (1, f"{type(e).__name__}: {e}")
+
+    try:
+        out = _clab.jrunf(fn, json.dumps(a, allow_nan=False), disp)
+    except ValueError as e:
+        if errs:
+            raise ValueError(str(e)) from errs[-1]
+        raise
+    return wrap(jnum(json.loads(out, parse_int=float)))

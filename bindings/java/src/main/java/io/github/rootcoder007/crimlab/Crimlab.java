@@ -12,12 +12,17 @@ import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Statistical Toolkit for Criminology and Sociolegal Research: every function of the R and Python packages crimlab, by
@@ -77,6 +82,162 @@ public final class Crimlab {
       throw e;
     } catch (Throwable e) {
       throw new IllegalStateException(e);
+    }
+  }
+
+  /**
+   * A function of the caller for {@link #jrunf}: the JSON array of its arguments in, its JSON
+   * result out. An exception it throws is its failure (what follows is the function's own rule:
+   * abcbf stops with the message, optbs drops that resample, valrules reports the rule as one
+   * that could not be evaluated); a {@link Stop}, or an {@link Error}, stops the whole call and
+   * {@link #jrunf} throws it again.
+   */
+  @FunctionalInterface
+  public interface Func {
+    /**
+     * Runs the function.
+     *
+     * @param args the JSON array of its arguments
+     * @return its JSON result
+     * @throws Exception its failure
+     */
+    String apply(String args) throws Exception;
+  }
+
+  /** Thrown by a {@link Func}: stops the whole call. */
+  public static final class Stop extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * A stop.
+     *
+     * @param msg why
+     */
+    public Stop(String msg) {
+      super(msg);
+    }
+  }
+
+  private static final class Call {
+    final Map<String, Func> fns;
+    Throwable stop, last;
+
+    Call(Map<String, Func> fns) {
+      this.fns = fns;
+    }
+  }
+
+  private static final Map<Long, Call> CALLS = new ConcurrentHashMap<>();
+  private static final AtomicLong NEXT = new AtomicLong(1);
+
+  // the upcall stub, made at the first jrunf() (after the library is found)
+  private static final class Up {
+    static final MethodHandle JRUNF =
+        fn("clab_jrunf", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle JFREE = fn("clab_jfree", FunctionDescriptor.ofVoid(ADDRESS));
+    static final MethodHandle JSET = fn("clab_jset", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS));
+    static final MemorySegment CB = stub();
+
+    static MemorySegment stub() {
+      try {
+        MethodHandle h =
+            MethodHandles.lookup()
+                .findStatic(
+                    Crimlab.class,
+                    "cb",
+                    MethodType.methodType(
+                        int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class,
+                        MemorySegment.class));
+        return L.upcallStub(
+            h, FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS), Arena.global());
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException(e);
+      }
+    }
+  }
+
+  private static void set(MemorySegment res, String s) throws Throwable {
+    try (Arena a = Arena.ofConfined()) {
+      Up.JSET.invokeExact(res, a.allocateFrom(s));
+    }
+  }
+
+  // The callback the library calls: nothing may be thrown out of it.
+  @SuppressWarnings("unused")
+  private static int cb(MemorySegment ud, MemorySegment tag, MemorySegment in, MemorySegment res) {
+    Call c = CALLS.get(ud.address());
+    try {
+      String t = tag.reinterpret(Long.MAX_VALUE).getString(0);
+      String x = in.reinterpret(Long.MAX_VALUE).getString(0);
+      Func f = c.fns.get(t);
+      if (f == null) {
+        set(res, "no function " + t);
+        return 1;
+      }
+      String out;
+      try {
+        out = f.apply(x);
+      } catch (Stop | Error e) {
+        c.stop = e;
+        set(res, String.valueOf(e.getMessage()));
+        return 6;
+      } catch (Exception e) {
+        c.last = e;
+        set(res, e.toString());
+        return 1;
+      }
+      set(res, out == null ? "null" : out);
+      return 0;
+    } catch (Throwable e) {
+      if (c.stop == null) {
+        c.stop = e;
+      }
+      return 6;
+    }
+  }
+
+  /**
+   * Runs a function that takes functions of the caller (abcbf, optbs, rul, valrules): an argument
+   * {@code {"call": "<tag>"}} in {@code args} is run by {@code fns.get(tag)} on this thread,
+   * before this method returns.
+   *
+   * @param name the R name of the function
+   * @param args its named arguments, a JSON object
+   * @param fns the functions by tag
+   * @return the result, JSON
+   * @throws IllegalArgumentException when the function refuses its arguments or stops on the
+   *     failure of a function of the caller (that failure its cause)
+   */
+  public static String jrunf(String name, String args, Map<String, Func> fns) {
+    long id = NEXT.getAndIncrement();
+    Call c = new Call(fns);
+    CALLS.put(id, c);
+    try (Arena a = Arena.ofConfined()) {
+      MemorySegment f = a.allocateFrom(name), x = a.allocateFrom(args);
+      MemorySegment out = a.allocate(ADDRESS);
+      int rc = (int) Up.JRUNF.invokeExact(f, x, Up.CB, MemorySegment.ofAddress(id), out);
+      MemorySegment p = out.get(ADDRESS, 0);
+      String s = p.equals(MemorySegment.NULL) ? null : p.reinterpret(Long.MAX_VALUE).getString(0);
+      Up.JFREE.invokeExact(p);
+      if (c.stop instanceof RuntimeException e) {
+        throw e;
+      }
+      if (c.stop instanceof Error e) {
+        throw e;
+      }
+      if (s == null) {
+        throw new OutOfMemoryError("crimlab: not enough memory for the result.");
+      }
+      if (rc != 0) {
+        throw new IllegalArgumentException(s, c.last);
+      }
+      return s;
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new IllegalStateException(e);
+    } finally {
+      CALLS.remove(id);
     }
   }
 
