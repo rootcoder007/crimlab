@@ -16,6 +16,9 @@ func Drftcal(args string) (string, error) { return Jrun("drftcal", args) }
 // Valrules runs valrules() of the R package (arguments: data rules; ? marks an optional one).
 func Valrules(args string) (string, error) { return Jrun("valrules", args) }
 
+// Rul runs rul() of the R package (arguments: name expr col? sev? msg?; ? marks an optional one).
+func Rul(args string) (string, error) { return Jrun("rul", args) }
+
 // Ruleinset runs ruleinset() of the R package (arguments: col set napass? sev?; ? marks an optional one).
 func Ruleinset(args string) (string, error) { return Jrun("ruleinset", args) }
 
@@ -222,6 +225,9 @@ func Lrcal(args string) (string, error) { return Jrun("lrcal", args) }
 
 // Tipplt runs tipplt() of the R package (arguments: same diff; ? marks an optional one).
 func Tipplt(args string) (string, error) { return Jrun("tipplt", args) }
+
+// Ncvplt runs ncvplt() of the R package (arguments: x y? type?; ? marks an optional one).
+func Ncvplt(args string) (string, error) { return Jrun("ncvplt", args) }
 
 // Eceplt runs eceplt() of the R package (arguments: same diff lo?; ? marks an optional one).
 func Eceplt(args string) (string, error) { return Jrun("eceplt", args) }
@@ -1941,6 +1947,48 @@ func Fdrep(args string) (string, error) { return Jrun("fdrep", args) }
 
 // Ladrbd runs ladrbd() of the R package (arguments: loss eta?; ? marks an optional one).
 func Ladrbd(args string) (string, error) { return Jrun("ladrbd", args) }
+
+// Plcvol runs plcvol() of the R package (arguments: ra rb id ord?; ? marks an optional one).
+func Plcvol(args string) (string, error) { return Jrun("plcvol", args) }
+
+// Alrtcx runs alrtcx() of the R package (arguments: flags id keep?; ? marks an optional one).
+func Alrtcx(args string) (string, error) { return Jrun("alrtcx", args) }
+
+// Otpyr runs otpyr() of the R package (arguments: x cols? years? ord? keep?; ? marks an optional one).
+func Otpyr(args string) (string, error) { return Jrun("otpyr", args) }
+
+// Cxyoy runs cxyoy() of the R package (arguments: x level? cols? years? ord? keep?; ? marks an optional one).
+func Cxyoy(args string) (string, error) { return Jrun("cxyoy", args) }
+
+// Bnet runs bnet() of the R package (arguments: cpt ev?; ? marks an optional one).
+func Bnet(args string) (string, error) { return Jrun("bnet", args) }
+
+// Nibjn runs nibjn() of the R package (arguments: tabs unit?; ? marks an optional one).
+func Nibjn(args string) (string, error) { return Jrun("nibjn", args) }
+
+// Ncvjn runs ncvjn() of the R package (arguments: inc per? hh? unit? cap?; ? marks an optional one).
+func Ncvjn(args string) (string, error) { return Jrun("ncvjn", args) }
+
+// Cntmix runs cntmix() of the R package (arguments: y x grp fam? w? level? expo?; ? marks an optional one).
+func Cntmix(args string) (string, error) { return Jrun("cntmix", args) }
+
+// Cxvol runs cxvol() of the R package (arguments: x by? yterm? fam? cols? years? ord? keep?; ? marks an optional one).
+func Cxvol(args string) (string, error) { return Jrun("cxvol", args) }
+
+// Cxdml runs cxdml() of the R package (arguments: x by? yterm? lrn? ntree? nfold? trim? seed? cols? years? ord? keep?; ? marks an optional one).
+func Cxdml(args string) (string, error) { return Jrun("cxdml", args) }
+
+// Cxsim runs cxsim() of the R package (arguments: reps? n? beta? ncl? sdcl? theta? b0? conf? seed?; ? marks an optional one).
+func Cxsim(args string) (string, error) { return Jrun("cxsim", args) }
+
+// Abcbf runs abcbf() of the R package (arguments: obs sim0 sim1 n? q? tol? prior? dist? seed?; ? marks an optional one).
+func Abcbf(args string) (string, error) { return Jrun("abcbf", args) }
+
+// Optbs runs optbs() of the R package (arguments: fit perf data nboot? seed?; ? marks an optional one).
+func Optbs(args string) (string, error) { return Jrun("optbs", args) }
+
+// Lrncmp runs lrncmp() of the R package (arguments: x y lrns? test? nfold? cw? fold? cut? seed?; ? marks an optional one).
+func Lrncmp(args string) (string, error) { return Jrun("lrncmp", args) }
 
 // Selftest runs selftest() of the R package (no arguments; ? marks an optional one).
 func Selftest(args string) (string, error) { return Jrun("selftest", args) }
