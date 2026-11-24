@@ -1446,13 +1446,29 @@ int clab_coofg(const int *inc, const int *off, int k, int ni, int no,
  * the indices of the lambda at the minimum and of the largest lambda
  * within one standard error of it; nfit, the number of lambdas fitted
  * (the first nfit entries of every output). Out: a0 (nl), beta (p nl) on
- * the original scale. work: p^2 + 6p + 5n + n p + nl (p + 1) +
+ * the original scale. work: p^2 + 6p + 6n + n p + nl (p + 1) +
  * nf (nl + 1) doubles; iwork: 2n + p ints. */
 int clab_enpath(const double *x, int n, int p, const double *y, int fam,
                double alpha, double *lam, int nl, double lmr, double thresh,
                int maxit, int scr, const int *fold, int nf, double *a0,
                double *beta, double *cv, int *best, int *nfit, double *work,
                int *iwork);
+
+/* clab_enpath with case weights w (n positive finite numbers; NULL, every
+ * row 1), as glmnet's weights: each fit (the path and each fold's) uses
+ * the weights of its rows divided by their sum, v_i, for the means and
+ * population standard deviations of the columns and of a gaussian y, the
+ * loss (1/2) sum_i v_i (y_i - eta_i)^2 or -sum_i v_i [y_i eta_i - log(1 +
+ * e^eta_i)], and the largest lambda; a fold's held-out loss is the
+ * weighted mean over its rows, and the cross-validated mean and standard
+ * error weight the folds by their total weight. A whole-number weight is
+ * that many copies of the row. CLAB_EDOM also for a weight that is not
+ * positive and finite. */
+int clab_enpathw(const double *x, int n, int p, const double *y, const double *w,
+                 int fam, double alpha, double *lam, int nl, double lmr,
+                 double thresh, int maxit, int scr, const int *fold, int nf,
+                 double *a0, double *beta, double *cv, int *best, int *nfit,
+                 double *work, int *iwork);
 
 /* Logistic regression by Newton's method on the centred design. y: n
  * outcomes in {0, 1}, both present; x: n by p, p >= 0, full column rank
@@ -1657,12 +1673,26 @@ int clab_catchk(const int *code, int n, int k, const int *fold, int nmin,
  * the leaf means, a leaf with no row of it taking its deepest such
  * ancestor's mean. Out: pred (nt), the mean
  * over trees; oob (NULL or n), the mean over the trees whose bag left the
- * row out (NaN if none). work: p 255 + 3n + 512 + nt + 5 (2n + 1)
+ * row out (NaN if none). work: p 255 + 4n + 768 + nt + 5 (2n + 1)
  * doubles; iwork: ceil((n + nt) p / 4) + 4n + nt + p + 1 ints. */
 int clab_rfor(const double *x, int n, int p, const double *y,
               const double *xt, int nt, int ntree, int mtry, int minnode,
               double frac, int repl, int hon, double imb, unsigned int seed,
               double *pred, double *oob, double *work, int *iwork);
+
+/* clab_rfor with case weights w (n positive finite numbers; NULL, every
+ * row 1). With repl, the bag's round(frac n) draws pick row i with
+ * probability w_i / sum w, and each draw counts once in the tree. Without
+ * repl, the bag is drawn as without weights (all rows when frac is 1), and
+ * a node's value, its split criterion sum_c (sum_{i in c} w_i y_i)^2 /
+ * sum_{i in c} w_i over its children c, and the honest leaf means weight
+ * its rows by w. minnode and imb count rows, not weights; the out-of-bag
+ * mean is over trees, unweighted. CLAB_EDOM also for a weight that is not
+ * positive and finite. */
+int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork);
 
 /* ------------------------------------------------------------------------
  * Causal: double machine learning by cross-fitting (Chernozhukov et al.
@@ -1793,6 +1823,20 @@ int clab_stack(const double *x, int n, int p, const double *y, int fam,
                const clab_lrn *l, const int *fold, const double *xt, int nt,
                double *oof, double *risk, double *wt, double *pred,
                double *work, int *iwork);
+
+/* clab_stack with case weights w (n positive finite numbers; NULL, every
+ * row 1): each learner of every fit gets the weights of its training rows
+ * (logistic or least squares: the weighted likelihood of clab_lgtregw();
+ * elastic net: clab_enpathw(); forest: the draw probabilities of
+ * clab_rforw()'s bags; tree and boosting: their case weights), the risk
+ * of learner j is sum_i w_i (y_i - z_ij)^2 / sum_i w_i, and the
+ * meta-weights solve the non-negative least squares problem with each row
+ * weighted by w_i. CLAB_EDOM also for a weight that is not positive and
+ * finite. */
+int clab_stackw(const double *x, int n, int p, const double *y, const double *w, int fam,
+                const clab_lrn *l, const int *fold, const double *xt, int nt,
+                double *oof, double *risk, double *wt, double *pred,
+                double *work, int *iwork);
 
 
 /* Mantel's test (clab_mantst) with the spatial dissimilarity built from

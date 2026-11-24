@@ -200,16 +200,18 @@ void nnls(const double *g, const double *b, int L, double *w, double *work, int 
 
 int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
          const double *y, const int *tr, int mt, const int *te, int me,
-         unsigned int seed, double *out, double *w, int *iw);
+         unsigned int seed, double *out, double *w, int *iw, const double *cw = nullptr);
 
 // The stack l (kind 3) fitted to y over the training rows tr[0..mt), its
 // predictions at the test rows te[0..me) written to out[te[i]]. fold: the
 // fold of each training row, or null for clab_kfold()'s from seed. Out:
 // the cross-fitted predictions of learner j at training row tr[i] are left
-// in w[j n + tr[i]]; risk and wt (nsub each, or null).
+// in w[j n + tr[i]]; risk and wt (nsub each, or null). cw: the case
+// weights of the n rows, or null: passed to every learner, and the risks
+// and the normal equations of the meta-weights weight each row by them.
 int sfit(const clab_lrn &l, int fam, const double *x, int n, int p, const double *y,
          const int *tr, int mt, const int *te, int me, const int *fold, unsigned int seed,
-         double *out, double *w, int *iw, double *risk, double *wt) {
+         double *out, double *w, int *iw, double *risk, double *wt, const double *cw = nullptr) {
   const int L = l.nsub, K = l.nstk;
   double *Z = w, *tmp = Z + static_cast<std::int64_t>(n) * L, *g = tmp + n, *b = g + L * L;
   double *wv = b + L, *rk = wv + L, *nw = rk + L, *sw = nw + L * L + 2 * L;
@@ -233,27 +235,30 @@ int sfit(const clab_lrn &l, int fam, const double *x, int n, int p, const double
     if (a < 1 || c < 1) return CLAB_EDOM;
     for (int j = 0; j < L; ++j) {
       const int rc = nfit(l.sub[j], fam, x, n, p, y, trk, a, tek, c,
-                          seed + 7919U * static_cast<unsigned int>(k + 1), tmp, sw, siw);
+                          seed + 7919U * static_cast<unsigned int>(k + 1), tmp, sw, siw, cw);
       if (rc != CLAB_OK) return rc;
       double *zj = Z + static_cast<std::int64_t>(j) * n;
       for (int i = 0; i < c; ++i) zj[tek[i]] = tmp[tek[i]];
     }
   }
-  // the risks, and the normal equations of y on the predictions
+  // the risks, and the normal equations of y on the predictions (each row
+  // weighted by its case weight, when there are some)
+  kutil::ksum tw;
+  for (int i = 0; i < mt; ++i) tw.add(cw != nullptr ? cw[tr[i]] : 1.0);
   for (int j = 0; j < L; ++j) {
     const double *zj = Z + static_cast<std::int64_t>(j) * n;
     kutil::ksum r, bj;
     for (int i = 0; i < mt; ++i) {
-      const double v = y[tr[i]] - zj[tr[i]];
-      r.add(v * v);
-      bj.add(zj[tr[i]] * y[tr[i]]);
+      const double v = y[tr[i]] - zj[tr[i]], a = cw != nullptr ? cw[tr[i]] : 1.0;
+      r.add(a * v * v);
+      bj.add(a * zj[tr[i]] * y[tr[i]]);
     }
-    rk[j] = r.val() / mt;
+    rk[j] = cw != nullptr ? r.val() / tw.val() : r.val() / mt;
     b[j] = bj.val();
     for (int k = 0; k <= j; ++k) {
       const double *zk = Z + static_cast<std::int64_t>(k) * n;
       kutil::ksum s;
-      for (int i = 0; i < mt; ++i) s.add(zj[tr[i]] * zk[tr[i]]);
+      for (int i = 0; i < mt; ++i) s.add((cw != nullptr ? cw[tr[i]] : 1.0) * zj[tr[i]] * zk[tr[i]]);
       g[j * L + k] = g[k * L + j] = s.val();
     }
   }
@@ -275,7 +280,7 @@ int sfit(const clab_lrn &l, int fam, const double *x, int n, int p, const double
   for (int i = 0; i < me; ++i) out[te[i]] = 0.0;
   for (int j = 0; j < L; ++j) {
     if (!(wv[j] > 0.0)) continue;
-    const int rc = nfit(l.sub[j], fam, x, n, p, y, tr, mt, te, me, seed, tmp, sw, siw);
+    const int rc = nfit(l.sub[j], fam, x, n, p, y, tr, mt, te, me, seed, tmp, sw, siw, cw);
     if (rc != CLAB_OK) return rc;
     for (int i = 0; i < me; ++i) out[te[i]] += wv[j] * tmp[te[i]];
   }
@@ -291,10 +296,13 @@ int sfit(const clab_lrn &l, int fam, const double *x, int n, int p, const double
 // Fit learner l to y over the training rows tr[0..mt) and write its
 // predictions at the test rows te[0..me) to out[te[i]]: the mean of y, or
 // the probability for fam 1. A training outcome that is constant is its
-// own prediction.
+// own prediction. cw: the case weights of the n rows, or null, handed to
+// the learner (glm: weighted likelihood; elastic net: glmnet's weights;
+// forest: draw probabilities of its bootstrap bags; tree and boosting:
+// their case weights).
 int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
          const double *y, const int *tr, int mt, const int *te, int me,
-         unsigned int seed, double *out, double *w, int *iw) {
+         unsigned int seed, double *out, double *w, int *iw, const double *cw) {
   if (mt < 1) return CLAB_EDOM;
   bool cst = true;
   for (int i = 1; i < mt && cst; ++i) cst = y[tr[i]] == y[tr[0]];
@@ -303,9 +311,10 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
     return CLAB_OK;
   }
   if (l.kind == 3) {
-    return sfit(l, fam, x, n, p, y, tr, mt, te, me, nullptr, seed, out, w, iw, nullptr, nullptr);
+    return sfit(l, fam, x, n, p, y, tr, mt, te, me, nullptr, seed, out, w, iw, nullptr, nullptr, cw);
   }
-  const lrn::Dat d = {x, n, p, y, tr, mt};
+  lrn::Dat d = {x, n, p, y, tr, mt};
+  d.w = cw;
   double *eta = w;
   if (l.kind == 4 || l.kind == 5) {
     // the tree of cartr() (a regression tree of y: its leaf means are the
@@ -322,7 +331,10 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
         for (int i = 0; i < mt; ++i) xs[static_cast<std::size_t>(j) * mt + i] = x[static_cast<std::int64_t>(j) * n + tr[i]];
         for (int i = 0; i < me; ++i) xt[static_cast<std::size_t>(j) * me + i] = x[static_cast<std::int64_t>(j) * n + te[i]];
       }
-      for (int i = 0; i < mt; ++i) ys[i] = y[tr[i]];
+      for (int i = 0; i < mt; ++i) {
+        ys[i] = y[tr[i]];
+        if (cw != nullptr) ws[i] = cw[tr[i]];
+      }
       std::vector<int> nc(P, 0);
       if (l.kind == 4) {
         const lrx::CartIn in = {xs.data(), mt, p, nc.data(), 1, 0, nullptr, ys.data(), ws.data(), nullptr, nullptr,
@@ -355,8 +367,9 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
     const int mn = l.minnode > 0 ? l.minnode : (fam == 1 ? 10 : 5);
     const int mtry = l.mtry > 0 ? (l.mtry < p ? l.mtry : p)
                                 : static_cast<int>(std::fmin(std::ceil(std::sqrt(p) + 20.0), p));
-    const lrn::Forest f = {l.ntree, mtry, mn, l.hon ? 0.5 : 1.0, l.hon ? 0 : 1, seed, l.hon,
-                           l.hon ? 0.05 : 0.0};
+    lrn::Forest f = {l.ntree, mtry, mn, l.hon ? 0.5 : 1.0, l.hon ? 0 : 1, seed, l.hon,
+                     l.hon ? 0.05 : 0.0};
+    f.w = cw;
     // fails only when interrupted: ntree is checked by clab_dmlx(), mtry
     // is in range and the training set has two rows or more (one row is a
     // constant)
@@ -1022,13 +1035,20 @@ std::int64_t clab_stksz(int n, int p, int nt, const clab_lrn *l, std::int64_t *n
   }
   const std::int64_t nn = static_cast<std::int64_t>(n) + nt;
   *niw = 2 * nn + liw(*l, static_cast<int>(nn), p);
-  return nn * (p + 2) + lw(*l, static_cast<int>(nn), p);
+  return nn * (p + 3) + lw(*l, static_cast<int>(nn), p);
 } CLAB_CATCH(-1)
 
 int clab_stack(const double *x, int n, int p, const double *y, int fam,
                const clab_lrn *l, const int *fold, const double *xt, int nt,
                double *oof, double *risk, double *wt, double *pred,
                double *work, int *iwork) CLAB_TRY {
+  return clab_stackw(x, n, p, y, nullptr, fam, l, fold, xt, nt, oof, risk, wt, pred, work, iwork);
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_stackw(const double *x, int n, int p, const double *y, const double *cw, int fam,
+                const clab_lrn *l, const int *fold, const double *xt, int nt,
+                double *oof, double *risk, double *wt, double *pred,
+                double *work, int *iwork) CLAB_TRY {
   if (n < 2 || p < 1 || nt < 0 || (fam != 0 && fam != 1) || l->kind != 3) return CLAB_EARG;
   // n >= 2 and nt >= 0 here: the sum is tested without forming it (long is
   // 32 bits on Windows and in WebAssembly)
@@ -1038,9 +1058,14 @@ int clab_stack(const double *x, int n, int p, const double *y, int fam,
   for (int i = 0; i < n; ++i) {
     if (fold[i] < 0 || fold[i] >= l->nstk) return CLAB_EARG;
     if (!std::isfinite(y[i]) || (fam == 1 && y[i] != 0.0 && y[i] != 1.0)) return CLAB_EDOM;
+    if (cw != nullptr && !(std::isfinite(cw[i]) && cw[i] > 0.0)) return CLAB_EDOM;
   }
   const int N = n + nt;
-  double *xa = work, *ya = xa + static_cast<std::int64_t>(N) * p, *out = ya + N, *w = out + N;
+  double *xa = work, *ya = xa + static_cast<std::int64_t>(N) * p, *out = ya + N, *wa = out + N,
+         *w = wa + N;
+  // the weights of the rows of xa: those of x, then 1 for the rows to
+  // predict (never read)
+  for (int i = 0; cw != nullptr && i < N; ++i) wa[i] = i < n ? cw[i] : 1.0;
   for (int j = 0; j < p; ++j) {
     for (int i = 0; i < n; ++i) xa[static_cast<std::int64_t>(j) * N + i] = x[static_cast<std::int64_t>(j) * n + i];
     for (int i = 0; i < nt; ++i) {
@@ -1055,7 +1080,7 @@ int clab_stack(const double *x, int n, int p, const double *y, int fam,
   for (int i = 0; i < n; ++i) tr[i] = i;
   for (int i = 0; i < nt; ++i) te[i] = n + i;
   const int r2 = sfit(*l, fam, xa, N, p, ya, tr, n, te, nt, fold, l->seed, out, w, te + nt,
-                      risk, wt);
+                      risk, wt, cw != nullptr ? wa : nullptr);
   if (r2 != CLAB_OK) return r2;
   for (int j = 0; j < l->nsub; ++j) {
     for (int i = 0; i < n; ++i) oof[static_cast<std::int64_t>(j) * n + i] = w[static_cast<std::int64_t>(j) * N + i];

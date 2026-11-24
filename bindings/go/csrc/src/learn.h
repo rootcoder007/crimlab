@@ -20,7 +20,8 @@ struct Dat {
   const double *y;
   const int *idx;
   int m;
-  // the weight of each of the n rows, or none (every row 1); read by glm()
+  // the case weight of each of the n rows, or none (every row 1): read by
+  // glm(), lmax(), path() and cvnet()
   const double *w = nullptr;
 };
 
@@ -78,6 +79,11 @@ struct Forest {
   unsigned int seed;
   int hon;     // honest: half the bag places splits, half sets leaf means
   double imb;  // each child of a split holds at least imb of its node
+  // the case weights of the n rows of x, or none: with repl, the bag's
+  // draws are made with probabilities w_i / sum w and each draw counts
+  // once; without, the bag is drawn as without weights and the split
+  // criterion, the leaf means and the honest means weight its rows by w
+  const double *w = nullptr;
 };
 
 // Scratch for forest(): doubles and ints, for n rows of x and nt rows to
