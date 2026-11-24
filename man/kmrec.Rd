@@ -38,7 +38,7 @@ numbers from 1, one per row (not with \code{unit}).}
 \value{
 An object of class \code{kmrec}, a list: \code{km}, one row per group and
 distinct time (\code{grp}, \code{time}, \code{nrisk}, \code{nevent}, \code{ncens}, \code{surv},
-\code{se}, \code{lo}, \code{hi}); \code{med}, one row per group (\code{grp}, \code{n}, \code{events},
+\code{se}, \code{lo}, \code{hi}, \code{cumhaz}); \code{med}, one row per group (\code{grp}, \code{n}, \code{events},
 \code{median}, \code{NA} when the curve never reaches 1/2); \code{lr}, \code{NULL} for one
 group, otherwise the log-rank \code{stat}, \code{df} and \code{p}; \code{n}, the durations;
 and \code{level}.
@@ -68,6 +68,18 @@ observed and expected events, on the number of groups less one degrees
 of freedom. Censoring is taken as unrelated to the risk of the event;
 a curve of recorded events (rearrests, readmissions) is a curve of what
 was recorded, not of behaviour.
+
+The column \code{cumhaz} is the Nelson-Aalen estimate of the cumulative
+hazard (Nelson 1972; Aalen 1978),
+\deqn{\hat H(t) = \sum_{t_j \le t} \frac{d_j}{n_j},}{H(t) = sum_(t_j <=
+t) d_j / n_j,}
+as \code{survival::survfit(ctype = 1)} gives it (\code{cumhaz}); with the event
+indicator it is the covariate that White and Royston (2009) recommend
+for imputing a variable missing in survival data. No variance of it
+is computed. It is not \eqn{-\log \hat S(t)}{-log S(t)}, which is
+larger after every event, since \eqn{-\log(1 - a) > a}{-log(1 - a) > a}
+for \eqn{0 < a < 1}; the two are close while each \eqn{d_j / n_j} is
+small.
 
 Durations are given directly (\code{time}, with \code{event} 0 where a duration
 was cut short), or, with \code{unit}, \code{time} holds the times of events and
@@ -102,6 +114,18 @@ Maltz, M. D. (1984). \emph{Recidivism}. Academic Press, Orlando, FL.
 Greenwood, M. (1926). \emph{A Report on the Natural Duration of Cancer}.
 Reports on Public Health and Medical Subjects, 33. Ministry of
 Health. His Majesty's Stationery Office, London.
+
+Nelson, W. (1972). Theory and applications of hazard plotting for
+censored failure data. \emph{Technometrics}, 14(4), 945-966.
+\doi{10.1080/00401706.1972.10488991}
+
+Aalen, O. (1978). Nonparametric inference for a family of counting
+processes. \emph{The Annals of Statistics}, 6(4), 701-726.
+\doi{10.1214/aos/1176344247}
+
+White, I. R. and Royston, P. (2009). Imputing missing covariate values
+for the Cox model. \emph{Statistics in Medicine}, 28(15), 1982-1998.
+\doi{10.1002/sim.3618}
 
 Mantel, N. (1966). Evaluation of survival data and two new rank order
 statistics arising in its consideration. \emph{Cancer Chemotherapy

@@ -647,6 +647,10 @@ bool kmrec(Ctx &c, Val &out) {
   km.num("se", nv(se, sm));
   km.num("lo", nv(lo, sm));
   km.num("hi", nv(hi, sm));
+  // Nelson-Aalen: the running sum of d_j / n_j over a group's times
+  std::vector<double> ch(sm);
+  for (std::size_t i = 0; i < sm; ++i) ch[i] = (i > 0 && go[i - 1] == go[i] ? ch[i - 1] : 0.0) + nd[i] / nr[i];
+  km.num("cumhaz", ch);
   std::vector<double> gn(sg, 0.0), ge(sg, 0.0);
   for (std::size_t i = 0; i < sn; ++i) {
     gn[sat<std::size_t>(gr[i])] += 1;

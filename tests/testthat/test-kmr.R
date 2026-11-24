@@ -107,3 +107,19 @@ test_that("bad input is refused", {
     list("`level`", 1:3, level = 1)
   ))
 })
+
+test_that("cumhaz is the Nelson-Aalen sum within each group", {
+  tm <- c(3, 8, 8, 12, 20, 24, 5, 5, 9)
+  ev <- c(1, 1, 0, 1, 0, 1, 1, 1, 0)
+  g <- rep(c("a", "b"), c(6, 3))
+  k <- kmrec(tm, event = ev, grp = g)$km
+  # by hand: a at 3, 8, 12, 20, 24 with 6, 5, 3, 2, 1 at risk and 1, 1,
+  # 1, 0, 1 events; b at 5, 9 with 3, 1 at risk and 2, 0 events
+  expect_equal(k$cumhaz, c(cumsum(c(1 / 6, 1 / 5, 1 / 3, 0, 1)),
+                           2 / 3, 2 / 3), tolerance = 1e-15)
+  expect_equal(k$cumhaz, ave(k$nevent / k$nrisk, k$grp, FUN = cumsum),
+               tolerance = 1e-15)
+  skip_if_not_installed("survival")
+  f <- survival::survfit(survival::Surv(tm, ev) ~ g, ctype = 1)
+  expect_equal(k$cumhaz, f$cumhaz, tolerance = 1e-14)
+})
