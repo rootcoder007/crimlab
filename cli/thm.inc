@@ -1073,3 +1073,6 @@
     {"rfcls", "Nr5", "clog_sum"},
     {"rfcls", "Nr5", "clog_scale"},
     {"rfcls", "Nr5", "clog_order"},
+    {"pswppod", "Nr6", "simp_const"},
+    {"pswppod", "Nr6", "det_mem"},
+    {"pswppod", "Nr6", "simp_mem"},
