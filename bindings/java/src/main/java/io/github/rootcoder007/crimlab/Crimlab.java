@@ -60,6 +60,12 @@ public final class Crimlab {
    *     the function and what is wrong
    */
   public static String jrun(String name, String args) {
+    String s = jrun1(name, args);
+    // a network client asks for a request: Web fetches it and calls the client again
+    return s.startsWith("{\"_req\":") ? Web.run(name, args, s) : s;
+  }
+
+  static String jrun1(String name, String args) {
     try (Arena a = Arena.ofConfined()) {
       MemorySegment f = a.allocateFrom(name), x = a.allocateFrom(args);
       MemorySegment need = a.allocate(JAVA_INT);
