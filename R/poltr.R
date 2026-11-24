@@ -195,7 +195,8 @@
 #' reported cuts are data values).
 #'
 #' @param x The covariates: a numeric matrix or a data frame of numeric
-#'   columns, one row per observation.
+#'   columns, one row per observation. For `print()`, a result of
+#'   `poltr()`.
 #' @param y The outcome: one finite number per row. Not needed with
 #'   `score`.
 #' @param d The treatment received: 0 or 1 per row. Not needed with
@@ -270,7 +271,7 @@ poltr <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
 }
 
 #' @rdname poltr
-#' @param object,x A result of `poltr()`; for `predict()`, `newx` is
+#' @param object A result of `poltr()`; for `predict()`, `newx` is
 #'   then the covariates of the rows to assign.
 #' @param newx The rows to assign an action: a matrix or data frame with
 #'   the columns of the `x` of the fit, in its order.
