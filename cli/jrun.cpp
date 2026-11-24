@@ -1984,6 +1984,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jfml.inc"
 #include "jotp.inc"
 #include "jbnet.inc"
+#include "jjoin.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2643,6 +2644,8 @@ const Ent ents[] = {
     {"otpyr", "x cols? years? ord? keep?", otp::otpyr},
     {"cxyoy", "x level? cols? years? ord? keep?", otp::cxyoy},
     {"bnet", "cpt ev?", bn::bnet},
+    {"nibjn", "tabs unit?", jn::nibjn},
+    {"ncvjn", "inc per? hh? unit? cap?", jn::ncvjn},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
