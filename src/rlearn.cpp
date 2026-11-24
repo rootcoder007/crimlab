@@ -257,7 +257,7 @@ extern "C" {
 
 SEXP C_clab_r_rfor(SEXP x, SEXP y, SEXP newx, SEXP ntree, SEXP mtry,
                    SEXP minnode, SEXP frac, SEXP repl, SEXP hon, SEXP imb,
-                   SEXP seed, SEXP wt) {
+                   SEXP seed, SEXP wt, SEXP keep) {
   clab::who = "rfor";
   int n, p, nt, pt;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
@@ -286,15 +286,39 @@ SEXP C_clab_r_rfor(SEXP x, SEXP y, SEXP newx, SEXP ntree, SEXP mtry,
   SEXP ob = PROTECT(Rf_allocVector(REALSXP, n));
   double *w = rl::dalloc(static_cast<double>(lrn::fwork(n, p, nt)));
   int *iw = rl::ialloc(static_cast<double>(lrn::fiwork(n, p, nt)) + n + nt);
-  kchk(clab_rforw(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(wv) ? nullptr : REAL_RO(wv), REAL_RO(tv), nt, ntr,
+  clab::lgl(keep, "keep", 1);
+  const bool kp = LOGICAL_RO(keep)[0] != 0;
+  // room for ntree trees of at most 2 m + 1 nodes, m the rows of a bag
+  const double room = kp ? static_cast<double>(ntr) * (2.0 * static_cast<double>(std::lround(fr * n)) + 1.0) : 0.0;
+  if (room > INT_MAX) fail("`keep = TRUE` needs room for more than %d nodes: use fewer trees.", INT_MAX);
+  const R_xlen_t nr = static_cast<R_xlen_t>(room);
+  SEXP mo = PROTECT(Rf_allocVector(INTSXP, kp ? ntr + 1 : 0));
+  SEXP mv = PROTECT(Rf_allocVector(INTSXP, nr)), ml = PROTECT(Rf_allocVector(INTSXP, nr));
+  SEXP mr = PROTECT(Rf_allocVector(INTSXP, nr)), mc = PROTECT(Rf_allocVector(REALSXP, nr));
+  SEXP ma = PROTECT(Rf_allocVector(REALSXP, nr));
+  kchk(clab_rfork(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(wv) ? nullptr : REAL_RO(wv), REAL_RO(tv), nt, ntr,
                   mt, mn, fr, LOGICAL_RO(repl)[0], LOGICAL_RO(hon)[0], ib,
-                  static_cast<unsigned int>(std::fmod(sd, 4294967296.0)), REAL(pr), REAL(ob), w, iw),
+                  static_cast<unsigned int>(std::fmod(sd, 4294967296.0)), REAL(pr), REAL(ob), w, iw,
+                  kp ? INTEGER(mo) : nullptr, kp ? INTEGER(mv) : nullptr, kp ? INTEGER(ml) : nullptr,
+                  kp ? INTEGER(mr) : nullptr, kp ? REAL(mc) : nullptr, kp ? REAL(ma) : nullptr),
        nullptr);
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, kp ? 3 : 2));
   SET_VECTOR_ELT(out, 0, pr);
   SET_VECTOR_ELT(out, 1, ob);
-  static const char *const nm[] = {"pred", "oob"};
-  UNPROTECT(7);
+  if (kp) {
+    // the nodes written, of the room given
+    const R_xlen_t m = INTEGER(mo)[ntr];
+    SEXP md = PROTECT(Rf_allocVector(VECSXP, 7));
+    SET_VECTOR_ELT(md, 0, mo);
+    SEXP src[5] = {mv, mc, ml, mr, ma};
+    for (int k = 0; k < 5; ++k) SET_VECTOR_ELT(md, k + 1, Rf_xlengthgets(src[k], m));
+    SET_VECTOR_ELT(md, 6, Rf_ScalarInteger(p));
+    static const char *const mn2[] = {"off", "var", "cut", "lft", "rgt", "val", "p"};
+    SET_VECTOR_ELT(out, 2, clab::nlist(md, mn2));
+    UNPROTECT(1);
+  }
+  static const char *const nm[] = {"pred", "oob", "mdl"};
+  UNPROTECT(13);
   return clab::nlist(out, nm);
 }
 

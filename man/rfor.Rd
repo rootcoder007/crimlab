@@ -2,6 +2,7 @@
 % Please edit documentation in R/rf.R
 \name{rfor}
 \alias{rfor}
+\alias{predict.rfor}
 \title{Random forest for regression and probabilities}
 \usage{
 rfor(
@@ -16,8 +17,11 @@ rfor(
   hon = FALSE,
   imb = 0,
   seed = 1,
-  w = NULL
+  w = NULL,
+  keep = FALSE
 )
+
+\method{predict}{rfor}(object, newx, ...)
 }
 \arguments{
 \item{x}{The predictors: a numeric matrix with at least two rows, no
@@ -57,11 +61,23 @@ seed and data give the same forest.}
 
 \item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
 finite numbers (see the section on case weights).}
+
+\item{keep}{\code{TRUE} to keep the trees in the result (\code{mdl}, class
+\code{rfor}) for \code{predict()}.}
+
+\item{object}{An \code{rfor} result fitted with \code{keep = TRUE}.}
+
+\item{...}{Not used.}
 }
 \value{
 A list: \code{pred}, the predictions at the rows of \code{newx}, and
 \code{oob}, the out-of-bag prediction at each row of \code{x} (\code{NaN} for a row
-that every tree's bag holds).
+that every tree's bag holds); with \code{keep = TRUE} also \code{mdl}, the
+trees (\code{off}, the first node of each tree and one past the last;
+\code{var}, the column of each node from 0, -1 for a leaf; \code{cut}; \code{lft}
+and \code{rgt}, the children from 0; \code{val}, the leaf values; \code{p}, the
+columns), and the class \code{rfor}. \code{predict()} returns the forecasts at
+the rows of \code{newx}, one number per row.
 }
 \description{
 Grows a random forest (Breiman 2001) on \code{x} and \code{y} and returns its
@@ -120,6 +136,29 @@ forest is the same, draw for draw, as before weights existed. The
 weights are not a sampling design: no variance is computed from them.
 }
 
+\section{Kept forest}{
+
+With \code{keep = TRUE} the result also holds \code{mdl}, the trees, and has
+class \code{rfor}, so that \code{predict(f, newx)} forecasts new rows (Berk 2019,
+ch. 8, forecasts in production) without growing the forest again. A
+tree's node \eqn{k} with column \eqn{j_k \ge 0}{j_k >= 0} sends a row
+\eqn{x} to its left child when \eqn{x_{j_k} \le c_k}{x_(j_k) <= c_k},
+\eqn{c_k} the cut point of the bin the split was found at; a leaf
+carries its value \eqn{v_k} (with \code{hon = TRUE}, the estimation mean of
+its deepest ancestor, itself included, that holds estimation rows). The
+forecast is
+\deqn{\hat f(x) = \frac{1}{B} \sum_{b = 1}^{B} v_{\ell_b(x)},}{f(x) =
+(1 / B) sum_(b = 1..B) v_(l_b(x)),}
+\eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} that \eqn{x} reaches
+and \eqn{B} = \code{ntree}; since a row's bin is at most \eqn{b} exactly
+when the row is at most the \eqn{b}-th cut point, this is \code{pred} of a
+fit with the same arguments and that \code{newx}, to the last bit (tests).
+A tree has at most \eqn{2m + 1}{2 m + 1} nodes, \eqn{m} the rows of a
+bag, so the kept forest takes up to \code{ntree} \eqn{(2m + 1)}{(2 m + 1)}
+times 28 bytes while it is grown. No out-of-bag quantity is computed
+for new rows, and the training data are not kept.
+}
+
 \section{Defaults}{
  The defaults were chosen by test error against the true
 function over four data-generating functions (a sparse linear one,
@@ -143,6 +182,9 @@ x <- matrix(rnorm(400 * 4), 400)
 y <- sin(2 * x[, 1]) + x[, 2] + rnorm(400, sd = 0.3)
 f <- rfor(x, y, ntree = 100)
 mean((f$oob - y)^2)
+# a kept forest forecasts new rows without growing it again
+k <- rfor(x, y, ntree = 100, keep = TRUE)
+predict(k, x[1:3, ])
 }
 \references{
 Breiman, L. (2001). Random forests. \emph{Machine Learning},

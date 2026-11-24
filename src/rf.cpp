@@ -253,6 +253,34 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
       }
       return f.hon ? es[h] / ec[h] : node[k].v;
     };
+    // the tree as a model keeps it: bin <= b is x <= the b-th cut point
+    // (the cut points rise strictly and a split's b is below their
+    // number), so a kept tree sends every row where this one does
+    if (f.keep != nullptr) {
+      const Forest::Keep &kp = *f.keep;
+      if (t == 0) kp.off[0] = 0;
+      const int o = kp.off[t];
+      kp.off[t + 1] = o + nn;
+      for (int k = 0; k < nn; ++k) {
+        const Node &d = node[k];
+        kp.var[o + k] = d.j;
+        kp.cut[o + k] = d.j < 0 ? 0.0 : cut[static_cast<std::int64_t>(d.j) * (NB - 1) + d.b];
+        kp.lft[o + k] = d.j < 0 ? -1 : o + d.l;
+        kp.rgt[o + k] = d.j < 0 ? -1 : o + d.r;
+        if (!f.hon) kp.val[o + k] = d.j < 0 ? d.v : 0.0;
+      }
+      // honest: a node's value is its own estimation mean, or its
+      // parent's when it has no estimation row; children follow parents
+      if (f.hon) {
+        kp.val[o] = es[0] / ec[0];
+        for (int k = 0; k < nn; ++k) {
+          if (node[k].j < 0) continue;
+          for (const int ch : {node[k].l, node[k].r}) {
+            kp.val[o + ch] = ec[ch] > 0.0 ? es[ch] / ec[ch] : kp.val[o + k];
+          }
+        }
+      }
+    }
     // predict: the rows asked for, and the training rows out of the bag
     for (int i = 0; i < me; ++i) acc[i] += val(n + i);
     if (oob != nullptr) {
@@ -290,6 +318,15 @@ int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
                const double *xt, int nt, int ntree, int mtry, int minnode,
                double frac, int repl, int hon, double imb, unsigned int seed,
                double *pred, double *oob, double *work, int *iwork) CLAB_TRY {
+  return clab_rfork(x, n, p, y, w, xt, nt, ntree, mtry, minnode, frac, repl, hon, imb, seed, pred, oob,
+                    work, iwork, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_rfork(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork, int *off,
+               int *var, int *lft, int *rgt, double *cut, double *val) CLAB_TRY {
   if (n < 2 || p < 1 || nt < 0) return CLAB_EARG;
   for (std::int64_t k = 0; k < static_cast<std::int64_t>(n) * p; ++k) {
     if (!std::isfinite(x[k])) return CLAB_EDOM;
@@ -308,6 +345,8 @@ int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
   for (int i = 0; i < nt; ++i) te[i] = i;
   lrn::Forest f = {ntree, mtry, minnode, frac, repl, seed, hon, imb};
   f.w = w;
+  lrn::Forest::Keep kp = {off, var, lft, rgt, cut, val};
+  if (off != nullptr) f.keep = &kp;
   return lrn::forest(x, n, p, y, tr, n, xt, nt, te, nt, f, pred, oob, work,
                      te + nt);
 } CLAB_CATCH(CLAB_ENOMEM)

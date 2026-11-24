@@ -1694,6 +1694,21 @@ int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
                double frac, int repl, int hon, double imb, unsigned int seed,
                double *pred, double *oob, double *work, int *iwork);
 
+/* clab_rforw that also writes the forest, so that it predicts new rows
+ * without a refit (all six NULL: clab_rforw). off: ntree + 1 ints, off[t]
+ * the first node of tree t and off[ntree] the number of nodes; var, lft,
+ * rgt (ints), cut, val (doubles): room for ntree (2 m + 1) nodes, m =
+ * round(frac n). A node with var >= 0 sends a row with x[var] <= cut to
+ * node lft, else to rgt (indices over the whole forest); a leaf has var
+ * -1 and the value val (with hon, the estimation mean of its deepest
+ * ancestor holding estimation rows, itself included). The mean of the
+ * trees' leaf values at a row is pred, to the last bit. */
+int clab_rfork(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork, int *off,
+               int *var, int *lft, int *rgt, double *cut, double *val);
+
 /* ------------------------------------------------------------------------
  * Causal: double machine learning by cross-fitting (Chernozhukov et al.
  * 2018, doi:10.1111/ectj.12097), with the learners above.
