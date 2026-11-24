@@ -82,6 +82,12 @@ More than two classes (the centring over all \eqn{K} logits) need the
 vote shares of \code{\link[=rfcls]{rfcls()}}: \code{predict(fit, z, "clogit")} gives that scale
 for each class, and a function returning one column of it can be given
 as \code{f} with the default \code{scale}.
+
+Berk (2019, sec. 5.5.3, eq. 5.6) draws the partial response of a
+classification forest from the shares \eqn{p_k} of rows assigned to each of
+\eqn{K} classes, on the centred-logit scale \eqn{f_k = \log p_k - K^{-1}
+\sum_l \log p_l}{f_k = log p_k - mean over l of log p_l}, and warns that with
+no model there is no causal reading.
 }
 \examples{
 set.seed(2)
@@ -93,6 +99,9 @@ xppdp(x, f, "age", grid = 5)
 Friedman, J. H. (2001). Greedy function approximation: a gradient
 boosting machine. \emph{Annals of Statistics}, 29(5), 1189-1232.
 \doi{10.1214/aos/1013203451}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 }
 \seealso{
 \code{\link[=xpcp]{xpcp()}} for the same curve for single rows, \code{\link[=xpale]{xpale()}}.

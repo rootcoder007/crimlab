@@ -133,6 +133,10 @@ formula-based power calculations do not (Burlig, Preonas and Woerman
 2020). \code{size} is the rejection rate at effect 0 (it should be near
 \code{alpha}); \code{mde}, where the power curve first crosses \code{power}, by linear
 interpolation.
+
+Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use difference
+in differences to test the impact of blinding, and note that serially
+correlated outcomes complicate its standard error.
 }
 \examples{
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:8])
@@ -160,4 +164,8 @@ clustered errors. \emph{Canadian Journal of Economics}, 56(3), 839-858.
 Burlig, F., Preonas, L. and Woerman, M. (2020). Panel data and
 experimental design. \emph{Journal of Development Economics}, 144, 102458.
 \doi{10.1016/j.jdeveco.2020.102458}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

@@ -123,6 +123,11 @@ Errors: \code{ref}, \code{cur} or \code{data} not a data frame; no shared column
 \code{bins} or \code{n} not a whole number of at least 1 (\code{bins} at least 2, \code{n}
 at most 1,000,000); fewer than four rows in \code{data}; a \code{seed} that is
 not one whole number (\code{drftcal()}: from 0).
+
+For a risk tool, Berk (2019, sec. 2.2.1) advises tracking its forecasting
+accuracy over time and revising it when changes in the law, or drift in what
+lies behind the predictors, lower that accuracy enough to matter: a drift
+flag is a reason to check accuracy, not a measure of it.
 }
 \examples{
 set.seed(1)
@@ -147,6 +152,9 @@ Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit.
 Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping
 with model risk in a large bank. \emph{Journal of the Operational Research
 Society}, 61(2), 179-190. \doi{10.1057/jors.2008.144}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 }
 \seealso{
 \code{\link[=drftks]{drftks()}}, \code{\link[=drftpsi]{drftpsi()}}, \code{\link[=drfthomog]{drfthomog()}} for one column.

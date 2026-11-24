@@ -89,6 +89,10 @@ mass just above the cutoff than just below; a small p-value is
 evidence of sorting around the cutoff, not proof of manipulation, and a
 large one does not prove its absence.
 
+Regression discontinuity as a test of the impact of a decision is row 4 of
+Barocas, Hardt and Narayanan (2023, Table 7.1); this test checks one
+condition of that design.
+
 \code{plot()} draws the bin heights and the smooth of each side,
 the log jump and its p-value in the axis title, and returns a list of
 what it drew (\code{bins}, \code{fit}).
@@ -105,6 +109,10 @@ plot(r)
 McCrary, J. (2008). Manipulation of the running variable in the
 regression discontinuity design: a density test. \emph{Journal of
 Econometrics}, 142(2), 698-714. \doi{10.1016/j.jeconom.2007.05.005}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=rdloc]{rdloc()}}

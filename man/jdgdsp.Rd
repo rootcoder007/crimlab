@@ -154,6 +154,11 @@ its judge in its stratum over the judge's other cases there,
 \eqn{(D_{jc} - d_i) / (n_{jc} - 1)}{(D_jc - d_i) / (n_jc - 1)} (\code{NA} for
 a judge with one case in the stratum), the instrument of the
 judge-leniency designs (see \code{\link[=jdgiv]{jdgiv()}}).
+
+Kleinberg et al. (2018, sec. IV.B) form such leniency quintiles of judges
+within cells of borough, court house, year, month and day of week, after a
+permutation test of balance, and use the stricter groups as benchmarks for a
+risk tool's release rule.
 }
 \examples{
 set.seed(8)
@@ -196,6 +201,10 @@ Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial
 association in three-way contingency tables: a review and discussion
 of alternative tests. \emph{International Statistical Review}, 46(3),
 237-254.
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+(2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
+Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 }
 \seealso{
 \code{\link[=jmono]{jmono()}}, \code{\link[=jdgiv]{jdgiv()}}, \code{\link[=outtst]{outtst()}}, \code{\link[=ebshr]{ebshr()}}.

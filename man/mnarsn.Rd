@@ -104,6 +104,11 @@ one per value of \code{y}; fewer than two observed outcomes (in each arm,
 with \code{d}); \code{delta} not finite numbers; \code{lim} not two numbers, the lower
 below the upper, or an observed outcome outside it; \code{null} not one
 number; \code{level} outside (0, 1); \code{arm} not one of the three.
+
+Such an analysis assumes a range for what is not observed; as Kleinberg et
+al. (2018, sec. I, note 11) point out, the true size of an unmeasured
+influence is not known, so a conclusion that holds over the range considered
+may fail outside it.
 }
 \examples{
 # days to rearrest in two arms, some lost to follow-up
@@ -140,6 +145,10 @@ Cro, S., Morris, T. P., Kenward, M. G. and Carpenter, J. R. (2020).
 Sensitivity analysis for clinical trials with missing continuous
 outcome data using controlled multiple imputation: a practical guide.
 \emph{Statistics in Medicine}, 39(21), 2815-2842. \doi{10.1002/sim.8569}
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+(2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
+Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 }
 \seealso{
 \code{\link[=mcartst]{mcartst()}} to test missing completely at random; \code{\link[=mipmm]{mipmm()}}

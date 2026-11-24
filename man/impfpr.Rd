@@ -36,6 +36,16 @@ which one should give way. See \code{proof("impfpr")}.
 Errors: a base rate not strictly between 0 and 1, a \code{ppv} not above 0
 or above 1, an \code{fnr} below 0 or not below 1, lengths that do not
 match.
+
+Berk (2019, sec. 6.4) gives the practical reading: except in very improbable
+settings, equal false positive and false negative rates across groups and
+equal forecasting accuracy cannot both hold.
+
+Barocas, Hardt and Narayanan (2023, ch. 3, Proposition 5) prove the conflict
+between separation and sufficiency for a binary classifier with a non-zero
+false positive rate from \eqn{\mathrm{ppv} = (1 - \mathrm{fnr})\, p / ((1 -
+\mathrm{fnr})\, p + \mathrm{fpr} (1 - p))}{ppv = (1 - fnr) p / ((1 - fnr) p +
+fpr (1 - p))}, which solved for \code{fpr} is the identity above.
 }
 \examples{
 # the same ppv and fnr, different base rates: different fpr
@@ -45,4 +55,11 @@ impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)
 Chouldechova, A. (2017). Fair prediction with disparate
 impact: a study of bias in recidivism prediction instruments. \emph{Big
 Data}, 5(2), 153-163. \doi{10.1089/big.2016.0047}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

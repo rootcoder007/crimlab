@@ -63,6 +63,11 @@ proxy input is a decision that turns on that input alone.
 \details{
 The grid is taken from the column of \code{x}, as in \code{\link[=xppdp]{xppdp()}}. The rows are
 written in the compiled core; \code{f} is called once on all of them.
+
+Changing the group column alone holds fixed the inputs the group affects, so
+it is not a counterfactual of a structural causal model, in which the change
+carries over to the group's consequences (Barocas, Hardt and Narayanan 2023,
+ch. 5).
 }
 \examples{
 set.seed(3)
@@ -79,4 +84,8 @@ Graphical Statistics}, 24(1), 44-65.
 
 Biecek, P. and Burzykowski, T. (2021). \emph{Explanatory Model Analysis}.
 Chapman and Hall/CRC, New York, ch. 10. \doi{10.1201/9780429027192}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

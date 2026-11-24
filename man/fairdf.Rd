@@ -118,6 +118,22 @@ and equal predictive values cannot all hold at once (Chouldechova 2017,
 see \code{\link[=impfpr]{impfpr()}}). A ratio's interval is \code{NaN} when either share is 0, and
 a ratio against a base group with no case flagged is \code{Inf} (or \code{NaN} for
 0 over 0).
+
+Berk (2019, sec. 7.3, Tables 7.6 and 7.7) tabulates such rates by race for a
+juvenile risk tool and shows that reweighting the groups to one base rate
+brings their error rates and forecasting accuracy together, but only through
+very different cost ratios and at a large loss of accuracy.
+
+Leaving a protected attribute out of the predictors does not keep it out of
+the forecasts, which can carry it through proxy predictors (Berk and Hyatt
+2015, sec. V); \code{grp} is separate from the decisions, so the comparison by
+group does not depend on which predictors were used.
+
+\code{di} against the group with the largest share flagged (the default \code{base}) is
+the ratio form of independence that Barocas, Hardt and Narayanan (2023, ch.
+3) relate to the four-fifths rule (ch. 6); \code{dtpr} and \code{dfpr} both 0 is
+separation, called equalized odds there, and \code{dtpr} alone 0 the relaxation
+called equal opportunity (Table 3.5).
 }
 \examples{
 set.seed(1)
@@ -157,4 +173,12 @@ Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021).
 Fairness in criminal justice risk assessments: the state of the art.
 \emph{Sociological Methods & Research}, 50(1), 3-44.
 \doi{10.1177/0049124118782533}
+
+Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+inform sentencing decisions. \emph{Federal Sentencing Reporter}, 27(4), 222-228.
+\doi{10.1525/fsr.2015.27.4.222}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

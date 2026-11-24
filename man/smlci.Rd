@@ -107,6 +107,12 @@ an \code{x} above its \code{n}; \code{expo} not positive, or given with \code{n}
 for a proportion without \code{n}, or one for a count with \code{n}; \code{method} not
 one of the seven; \code{level} outside (0, 1); \code{per} not one positive
 number; arguments of different lengths (a length of 1 is repeated).
+
+Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
+proportion and for a false positive probability.
+
+Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new
+test sets with 95 per cent Clopper-Pearson intervals.
 }
 \examples{
 # 2 escapes in 40 transfers: five intervals
@@ -152,6 +158,14 @@ Government Printing Office.
 
 National Cancer Institute. SEER*Stat help: Byar approximate
 confidence limits for the standardized incidence ratio.
+
+Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
+Forensic Statistics}, chapter 2. Chapman and Hall/CRC, Boca Raton.
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=grprr]{grprr()}} for rates and proportions of groups and their

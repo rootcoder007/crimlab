@@ -118,6 +118,10 @@ The criterion is one sufficient condition: an effect may be
 identified by other means (the front-door criterion, instruments, the
 general adjustment criterion) when no back-door set exists, and
 nothing here asks about those. The verdict concerns the graph as given.
+
+Barocas, Hardt and Narayanan (2023, ch. 5, Figure 5.8) give the graph of
+gender A, department Z, state of residence R and admission Y: Z is a collider
+of A and R, and conditioning on it opens the path \code{A -> Z <- R -> Y}.
 }
 
 \examples{
@@ -147,6 +151,10 @@ Causal Inference: The Works of Judea Pearl} (2022), 221-236.
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
 Boca Raton: Chapman and Hall/CRC.
 \url{https://miguelhernan.org/whatifbook}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=colarr]{colarr()}} for the bias of conditioning on a collider.

@@ -59,6 +59,17 @@ difference, and \code{obs} is the judge's failures over \eqn{W}; \code{unobs}
 and \code{naive} stay as they are. Each bound is the per-release one times
 \eqn{W_R / W}{W_R / W}, so the interval says the same thing in other
 units.
+
+\code{upper} is the worst case of Kleinberg et al. (2018, sec. IV.C), in which
+everyone the judge detained would fail. They narrow it by imputing, for the
+detained up to the release rate of the most lenient judge in the cell, the
+failure rate of comparable released defendants, and a multiple
+\eqn{\alpha}{alpha} of it (at most 1) beyond.
+
+Barocas, Hardt and Narayanan (2023, ch. 7) set out the selective labels
+problem: error rates measured only on those who received the favourable
+decision suffer from selection bias, and the way around it, an experiment, is
+row 9 of their Table 7.1.
 }
 \examples{
 set.seed(4)
@@ -78,4 +89,8 @@ Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
 Mullainathan, S. (2018). Human decisions and machine predictions.
 \emph{The Quarterly Journal of Economics}, 133(1), 237-293.
 \doi{10.1093/qje/qjx032}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

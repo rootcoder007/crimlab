@@ -62,6 +62,11 @@ row of Table 12.4 follows; the row with mother \eqn{uv}, child
 \eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v} where the
 derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
 \eqn{\pi_u}. Without the mother, \code{theta} goes to \code{\link[=kinidx]{kinidx()}}.
+
+Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
+marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
+(2021, ch. 12, Table 12.4) gives the paternity index for structured
+populations, with \eqn{\theta}{theta}.
 }
 \examples{
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
@@ -73,6 +78,10 @@ patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
 Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
 Statistical Genetics for Forensic Scientists}. Sinauer Associates,
 Sunderland, MA. Chapter 7.
+
+Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
+Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
 
 Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.

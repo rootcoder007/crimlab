@@ -134,6 +134,9 @@ it; \code{d} not 0 or 1, or without both treated and control units; with
 \code{exact} with more than 1000000 arrangements; \code{nperm} not a whole number
 from 1 to 10000000; \code{seed} out of range; \code{ci = TRUE} with the units
 times the arrangements above 10000000 (every arrangement is kept).
+
+For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+(2023, ch. 7).
 }
 \examples{
 set.seed(4)
@@ -163,6 +166,10 @@ drawn. \emph{Statistical Applications in Genetics and Molecular Biology},
 Hodges, J. L. and Lehmann, E. L. (1962). Rank methods for combination
 of independent experiments in analysis of variance. \emph{The Annals of
 Mathematical Statistics}, 33(2), 482-497. \doi{10.1214/aoms/1177704575}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=cemtch]{cemtch()}} to form matched blocks.

@@ -33,6 +33,10 @@ negative association grows as arrests for other reasons become rare.
 Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 8.2).
 }
+\details{
+For the collider (Berkson) bias that selection on a common effect creates,
+see Barocas, Hardt and Narayanan (2023, ch. 5).
+}
 \examples{
 colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 }
@@ -40,4 +44,8 @@ colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
 Boca Raton: Chapman and Hall/CRC.
 \url{https://miguelhernan.org/whatifbook}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

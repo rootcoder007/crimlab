@@ -79,6 +79,10 @@ for small or isolated ones.
 The match probability is the chance of the profile in an unrelated
 person; it is not the chance that the person who matches is innocent,
 nor that someone else left the trace (see \code{\link[=lrpost]{lrpost()}}).
+
+The two match probabilities are equations 11.3 of Weir (2021, ch. 11, sec.
+11.3.3), from the allelic sampling formula given there and as equation 12.3
+of Weir (2021, ch. 12).
 }
 \section{A relative as the alternative source}{
 
@@ -163,6 +167,10 @@ International}, 64(2-3),
 National Research Council (1996). \emph{The Evaluation of Forensic DNA
 Evidence}. National Academy Press, Washington, DC. Chapter 4.
 \doi{10.17226/5141}
+
+Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
+Statistics}, chapter 11. Chapman and Hall/CRC, Boca Raton.
 
 Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.

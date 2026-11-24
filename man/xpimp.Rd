@@ -107,6 +107,11 @@ give \code{f} as a function returning 0/1 forecasts at that cut.
 
 The shuffles are drawn in the compiled core from \code{seed}, the same on
 every platform; \code{perm} returns them, so that every value can be checked.
+
+For a classification forest Berk (2019, sec. 5.5.2) computes this importance
+on the out-of-bag rows as the increase in the share misclassified, separately
+for each outcome class, and stresses that it measures a contribution to
+classification accuracy, not causal importance.
 }
 \examples{
 set.seed(1)
@@ -126,6 +131,9 @@ but many are useful: learning a variable's importance by studying an
 entire class of prediction models simultaneously. \emph{Journal of Machine
 Learning Research}, 20(177), 1-81.
 \url{https://jmlr.org/papers/v20/18-760.html}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 }
 \seealso{
 \code{\link[=xppdp]{xppdp()}}, \code{\link[=xpale]{xpale()}}, \code{\link[=xpcp]{xpcp()}} and \code{\link[=xpshap]{xpshap()}} for the shape of

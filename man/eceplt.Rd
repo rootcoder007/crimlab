@@ -40,6 +40,9 @@ the first sum over the same-source and the second over the
 different-source ratios. \code{ece} uses the ratios as given, \code{min} those of
 \code{\link[=lrcal]{lrcal()}}, and \code{ref} a ratio of 1 for every comparison. At \eqn{o = 0}
 \code{ece} and \code{min} equal \code{cllr} and \code{min} of \code{\link[=cllrmin]{cllrmin()}}.
+
+The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1,
+sec. 1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
 }
 \examples{
 eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
@@ -48,4 +51,13 @@ eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:
 measuring calibration of likelihood ratios. \emph{Forensic Science
 International}, 230(1-3), 156-169. \doi{10.1016/j.forsciint.2013.04.014}
+
+Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
+and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 1.
+Chapman and Hall/CRC, Boca Raton.
+
+Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+of forensic automatic likelihood ratio methods. In the same handbook,
+chapter 7.
 }

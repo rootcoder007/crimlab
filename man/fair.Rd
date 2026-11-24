@@ -103,6 +103,19 @@ eight metrics in \code{lo} and \code{hi} do not change.
 Errors: \code{score} not finite, \code{y} not 0 or 1, missing or mismatched
 \code{grp}, \code{cut} neither one number nor one per group, an unknown \code{base},
 \code{conf} outside (0, 1), \code{nboot} not a whole number from 0.
+
+Berk (2019, sec. 5.4) calls the rates given the outcome (\code{tpr}, \code{tnr}, \code{fpr},
+\code{fnr}) classification error and those given the prediction (\code{ppv}, \code{npv})
+forecasting accuracy; in sec. 6.4 he reads fairness as their equality across
+groups (classification error equality, forecasting accuracy equality) and
+that of \code{ppos} (forecasting equality).
+
+Berk and Hyatt (2015, sec. III) argue that at sentencing a judge needs the
+rates given the forecast (\code{ppv}, \code{npv}), not only those given the outcome.
+
+At the cut, \code{met} holds the three criteria of Barocas, Hardt and Narayanan
+(2023, ch. 3) for the decision: independence through \code{ppos}, separation
+through \code{tpr} and \code{fpr}, and sufficiency through \code{ppv} and \code{npv}.
 }
 
 \examples{
@@ -137,4 +150,12 @@ Fairness in criminal justice risk assessments: the state of the art.
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to the
 Bootstrap}. New York: Chapman and Hall.
 \doi{10.1007/978-1-4899-4541-9}
+
+Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+inform sentencing decisions. \emph{Federal Sentencing Reporter}, 27(4), 222-228.
+\doi{10.1525/fsr.2015.27.4.222}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

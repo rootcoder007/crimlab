@@ -98,6 +98,21 @@ of its values: a strictly increasing transform of a column changes
 nothing. The forest is not bit-for-bit that of 'ranger' (it draws its
 own random numbers and uses quantile bins on columns of many values);
 tests compare their errors on known functions instead.
+
+For forecasts whose errors have unequal costs Berk (2019, sec. 5.5) builds
+the costs into a classification forest by drawing each tree's sample
+stratified by class. Here case weights with \code{repl = TRUE}, larger for the
+costlier class, shift the class mix of the bags in expectation; or the
+probabilities are cut: by his eq. 4.3 the class of least expected cost is
+failure when the probability exceeds \eqn{R_{fp} / (R_{fp} + R_{fn})}{Rfp /
+(Rfp + Rfn)}, \eqn{R_{fp}}{Rfp} and \eqn{R_{fn}}{Rfn} the costs of a false
+positive and a false negative.
+
+Berk and Hyatt (2015, sec. IV) describe the classification forest used for
+sentencing forecasts, which classifies by the plurality of the trees' votes
+and uses each row's out-of-bag trees as test data; \code{rfor()} averages the
+trees instead (for a 0/1 outcome, a probability) and returns the out-of-bag
+average as \code{oob}.
 }
 \section{Case weights}{
 
@@ -194,4 +209,11 @@ Wager, S. and Athey, S. (2018). Estimation and inference of
 heterogeneous treatment effects using random forests. \emph{Journal of the
 American Statistical Association}, 113(523), 1228-1242.
 \doi{10.1080/01621459.2017.1319839}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+
+Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+inform sentencing decisions. \emph{Federal Sentencing Reporter}, 27(4), 222-228.
+\doi{10.1525/fsr.2015.27.4.222}
 }

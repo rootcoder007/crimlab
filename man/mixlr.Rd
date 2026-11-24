@@ -48,6 +48,9 @@ p_j)^(2x),}
 P_xd(U_d)} (Weir et al. 1997). Combine loci by multiplying their ratios.
 A mixture read without peak heights can be explained in more ways than
 the two accounts compared; the ratio weighs only those two.
+
+Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
+excluded, which is \code{den} with no alleles to explain and one unknown.
 }
 \examples{
 # victim explains a and b; suspect would explain c and d
@@ -59,6 +62,10 @@ Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I.,
 Walsh, K. A. J. and Buckleton, J. (1997). Interpreting DNA mixtures.
 \emph{Journal of Forensic Sciences}, 42(2), 213-222.
 \doi{10.1520/JFS14100J}
+
+Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
+Statistics}, chapter 11. Chapman and Hall/CRC, Boca Raton.
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}} for a single-source profile.

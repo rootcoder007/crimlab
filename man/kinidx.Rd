@@ -96,6 +96,10 @@ it is not the probability that the people are related, and \code{post}
 depends on prior odds of 1 that a court or analyst may not accept.
 Frequencies must come from a database for the relevant population; a
 locus with a mutation between true relatives can give an index of 0.
+
+The k-coefficients and the ratios of a relationship against unrelated are
+Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds
+population structure (\eqn{\theta}{theta}).
 }
 
 \examples{

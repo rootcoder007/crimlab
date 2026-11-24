@@ -27,6 +27,10 @@ trimmed and detrended by its lowess smooth, the pair of windows of
 of \code{wval} points at that shift are compared with windows at other
 shifts by a standardised Wilcoxon rank-sum statistic.
 }
+\details{
+VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
+methods that measure the similarity of two marks from 2D and 3D images.
+}
 \examples{
 set.seed(1)
 m <- cumsum(rnorm(700))
@@ -43,4 +47,10 @@ comparative, statistical algorithm. \emph{Journal of Forensic Sciences},
 Hadler, J. R. and Morris, M. D. (2018). An improved version of a
 tool mark comparison algorithm. \emph{Journal of Forensic Sciences}, 63(3),
 849-855. \doi{10.1111/1556-4029.13640}
+
+VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
+(2021). An introduction to firearms examination for researchers in
+statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
+\emph{Handbook of Forensic Statistics}, chapter 16. Chapman and Hall/CRC, Boca
+Raton.
 }

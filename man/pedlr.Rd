@@ -114,6 +114,10 @@ typed person not in \code{ped}, an allele or a locus of \code{geno} not in
 under \code{"step"}), non-numeric allele labels under \code{"step"}, \code{rate} not
 one or two numbers from 0 to 1, \code{range} not strictly between 0 and 1,
 a marker too large for exact computation, nobody typed.
+
+Dawid and Mortera (2021, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
+cases and mutation with object-oriented Bayesian networks; this function
+computes such pedigree likelihoods by exact elimination.
 }
 \examples{
 # is AF the father of C? The mother M is typed too.
@@ -148,6 +152,10 @@ genetic analyses. \emph{Statistical Science}, 18(4), 489-514.
 Simonsson, I. and Mostad, P. (2016). Stationary mutation models.
 \emph{Forensic Science International: Genetics}, 23, 217-225.
 \doi{10.1016/j.fsigen.2016.04.005}
+
+Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
+Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
 }
 \seealso{
 \code{\link[=kinidx]{kinidx()}} and \code{\link[=patidx]{patidx()}} for single relationships, \code{\link[=lrpost]{lrpost()}}

@@ -47,6 +47,10 @@ case, and correlated measurements count the same evidence twice.
 
 Errors: \code{x} not finite; \code{m1} or \code{m2} not finite; \code{s1} or \code{s2} not
 positive; a parameter neither one number nor one per measurement.
+
+The bands are the ENFSI (2015) scale as Aitken and Taroni (2021, ch. 1, sec.
+1.11) give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6 and above 6 on the
+base-10 logarithm.
 }
 \examples{
 preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)
@@ -56,4 +60,9 @@ ENFSI (2015). \emph{ENFSI Guideline for Evaluative Reporting in Forensic
 Science}, approved version 3.0, 8 March 2015. European Network of
 Forensic Science Institutes.
 \url{https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf}
+
+Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
+and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 1.
+Chapman and Hall/CRC, Boca Raton.
 }

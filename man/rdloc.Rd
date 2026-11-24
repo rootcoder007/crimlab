@@ -167,6 +167,9 @@ side of the true cutoff only, so that the true jump cannot enter; jumps
 found there speak against the design. For the density of the running
 variable at the cutoff see \code{\link[=rddens]{rddens()}}.
 
+Regression discontinuity as a test of the impact of a decision is row 4 of
+Barocas, Hardt and Narayanan (2023, Table 7.1).
+
 \code{plot()} draws the binned means and the local-linear line of
 each side, whose gap at the cutoff is the conventional estimate of a
 sharp design (for a fuzzy one, the jump in the outcome, the numerator
@@ -206,6 +209,10 @@ activity. \emph{Journal of Public Economics}, 164, 50-69.
 Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in
 economics. \emph{Journal of Economic Literature}, 48(2), 281-355.
 \doi{10.1257/jel.48.2.281}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=rddens]{rddens()}}, \code{\link[=ivfe]{ivfe()}}

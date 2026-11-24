@@ -80,6 +80,11 @@ overall ones (Frandsen, Lefgren and Leslie 2023).
 }
 
 See \code{proof("jmono")}.
+
+Comparing release rules across judges of different leniency, as Kleinberg et
+al. (2018, sec. IV.B) do, rests on another assumption: that judges who
+release the same share of a cell release people who are alike on average in
+what the data do not show. These checks do not test it.
 }
 \examples{
 set.seed(9)
@@ -94,4 +99,8 @@ r$sub$summary
 Frandsen, B. R., Lefgren, L. J. and Leslie, E. C. (2023).
 Judging judge fixed effects. \emph{American Economic Review}, 113(1),
 253-277. \doi{10.1257/aer.20201860}
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+(2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
+Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 }
