@@ -268,7 +268,7 @@ func Impfpr(args string) (string, error) { return Jrun("impfpr", args) }
 // Sqrtlw runs sqrtlw() of the R package (arguments: area units busy? metric? speed?; ? marks an optional one).
 func Sqrtlw(args string) (string, error) { return Jrun("sqrtlw", args) }
 
-// Fair runs fair() of the R package (arguments: score y grp cut? base? conf?; ? marks an optional one).
+// Fair runs fair() of the R package (arguments: score y grp cut? base? conf? nboot? seed?; ? marks an optional one).
 func Fair(args string) (string, error) { return Jrun("fair", args) }
 
 // Fairdf runs fairdf() of the R package (arguments: pred grp? y? base? conf? nboot? seed?; ? marks an optional one).
@@ -556,7 +556,7 @@ func Enpath(args string) (string, error) { return Jrun("enpath", args) }
 // Lgtreg runs lgtreg() of the R package (arguments: x y tol? maxit? w?; ? marks an optional one).
 func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 
-// Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w?; ? marks an optional one).
+// Rfor runs rfor() of the R package (arguments: x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w? keep?; ? marks an optional one).
 func Rfor(args string) (string, error) { return Jrun("rfor", args) }
 
 // Cartr runs cartr() of the R package (arguments: x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?; ? marks an optional one).
@@ -712,7 +712,7 @@ func Evtst(args string) (string, error) { return Jrun("evtst", args) }
 // Stgdid runs stgdid() of the R package (arguments: y unit time first? trt? mthd? ctrl? adj? est? clus? reps? seed? level?; ? marks an optional one).
 func Stgdid(args string) (string, error) { return Jrun("stgdid", args) }
 
-// Synthc runs synthc() of the R package (arguments: y unit time first plac?; ? marks an optional one).
+// Synthc runs synthc() of the R package (arguments: y unit time first plac? x? v?; ? marks an optional one).
 func Synthc(args string) (string, error) { return Jrun("synthc", args) }
 
 // Sdidx runs sdidx() of the R package (arguments: y unit time first reps? seed? level?; ? marks an optional one).
@@ -1540,10 +1540,10 @@ func Xpale(args string) (string, error) { return Jrun("xpale", args) }
 // Xpcp runs xpcp() of the R package (arguments: x f v newx? y? grid? gtype? lctl?; ? marks an optional one).
 func Xpcp(args string) (string, error) { return Jrun("xpcp", args) }
 
-// Xppdp runs xppdp() of the R package (arguments: x f v y? grid? gtype? lctl?; ? marks an optional one).
+// Xppdp runs xppdp() of the R package (arguments: x f v y? grid? gtype? lctl? scale?; ? marks an optional one).
 func Xppdp(args string) (string, error) { return Jrun("xppdp", args) }
 
-// Xpimp runs xpimp() of the R package (arguments: x f y nrep? loss? ratio? seed? lctl?; ? marks an optional one).
+// Xpimp runs xpimp() of the R package (arguments: x f y nrep? loss? ratio? seed? lctl? by?; ? marks an optional one).
 func Xpimp(args string) (string, error) { return Jrun("xpimp", args) }
 
 // Rndalc runs rndalc() of the R package (arguments: n? arms? ratio? block? strata? seed? prefix?; ? marks an optional one).

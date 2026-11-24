@@ -204,7 +204,7 @@ void run2(tk &tt) {
     const int pr[9] = {1, 1, 1, 0, 0, 0, 1, 0, 0};
     const int y[9] = {1, 1, 0, 0, 1, 0, 1, 0, 0};
     const int g[9] = {0, 0, 0, 0, 1, 1, 1, 1, 1};
-    double cnt[12], met[46], sum[11], wk[6 + 400];
+    double cnt[12], met[62], sum[11], wk[6 + 400];
     tk_true(tt, "fairdf.hand.rc",
             clab_fairdf(pr, y, g, 9, 2, -1, Z, 0, 0, cnt, met, sum, wk) == CLAB_OK);
     // the base: the larger share, group 0
@@ -240,6 +240,13 @@ void run2(tk &tt) {
     // equal gaps in size: the true positive one
     tk_near(tt, "fairdf.hand.eo", m(22, 1), -0.5, 0);
     tk_true(tt, "fairdf.hand.basenan", std::isnan(m(6, 0)) && std::isnan(m(9, 0)));
+    // predictive values: group 0 flags 3 (2 positive), leaves 1 (negative);
+    // group 1 flags 1 (positive), leaves 4 (3 negative)
+    tk_near(tt, "fairdf.hand.ppv", m(23, 0), 2.0 / 3.0, 1e-16);
+    tk_near(tt, "fairdf.hand.npv", m(24, 1), 0.75, 0);
+    tk_near(tt, "fairdf.hand.dppv", m(25, 1), 1.0 - 2.0 / 3.0, 1e-16);
+    tk_near(tt, "fairdf.hand.dnpv", m(28, 1), -0.25, 0);
+    tk_true(tt, "fairdf.hand.pvnan", std::isnan(m(26, 0)) && std::isnan(m(30, 0)));
     // Gini of (3/4, 1/5): |3/4 - 1/5| * 2 / (2 * 4 * mean) = 11 / 38
     tk_near(tt, "fairdf.hand.gini", sum[2], 11.0 / 38.0, 1e-15);
     tk_near(tt, "fairdf.hand.bas", sum[3], -0.55 * 11.0 / 38.0, 1e-15);

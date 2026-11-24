@@ -12,6 +12,7 @@
 #include <climits>
 #include <cstdint>
 #include <limits>
+#include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
@@ -124,29 +125,28 @@ void bas(const double *r, int g, int b, double *w, double *dp, double *gi) {
   *gi = gini(w, g);
 }
 
-}  // namespace
-
-extern "C" {
-
-int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
-              double cut, int base, double z, double *cnt, double *met,
-              double *rat, double *lo, double *hi) CLAB_TRY {
-  if (n < 1 || g < 1 || base < 0 || base >= g) return CLAB_EARG;
-  if (std::isnan(cut)) return CLAB_EDOM;
-  if (lo != nullptr && hi != nullptr && !kutil::pos(z)) return CLAB_EDOM;
-  for (int i = 0; i < n; ++i) {
-    if (grp[i] < 0 || grp[i] >= g) return CLAB_EARG;
-    if ((y[i] != 0 && y[i] != 1) || std::isnan(score[i])) return CLAB_EDOM;
+// The sample quantile of type 7 of the values v[0..m) that are not NaN
+// (sorted in place, NaN moved to the end); an infinite end is kept as it
+// is, so a weight of 0 on it gives the other end, not NaN. NaN when every
+// value is NaN.
+double q7n(double *v, int m, double p) {
+  int k = 0;
+  for (int t = 0; t < m; ++t) {
+    if (!std::isnan(v[t])) v[k++] = v[t];
   }
-  for (int j = 0; j < 5 * g; ++j) cnt[j] = 0.0;
-  // cnt[0..3][j]: tp, fp, tn, fn of group j; cnt[4][j]: its size. Counts
-  // below 2^31 are exact in a double.
-  for (int i = 0; i < n; ++i) {
-    const int pr = score[i] > cut ? 1 : 0;
-    const int k = y[i] == 1 ? (pr == 1 ? 0 : 3) : (pr == 1 ? 1 : 2);
-    cnt[k * g + grp[i]] += 1.0;
-    cnt[4 * g + grp[i]] += 1.0;
-  }
+  if (k == 0) return kutil::nan();
+  kutil::hsort(v, k, [](double a, double c) { return a < c; });
+  const double h = (k - 1) * p;
+  const int i = static_cast<int>(std::floor(h));
+  if (i >= k - 1 || h == i || v[i] == v[i + 1]) return v[i];
+  return v[i] + (h - i) * (v[i + 1] - v[i]);
+}
+
+// The eleven metrics of clab_fairb from the counts cnt (tp, fp, tn, fn, n
+// of each group, cnt[k * g + j]), with the Wilson ends of the first eight
+// when lo and hi are both non-NULL.
+void fmet(const double *cnt, int g, double z, double *met, double *lo,
+          double *hi) {
   for (int j = 0; j < g; ++j) {
     const double tp = cnt[j], fp = cnt[g + j], tn = cnt[2 * g + j],
                  fn = cnt[3 * g + j], m = cnt[4 * g + j];
@@ -174,10 +174,101 @@ int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
     met[9 * g + j] = d1 > 0.0 && d2 > 0.0
                          ? num / (std::sqrt(d1) * std::sqrt(d2))
                          : kutil::nan();
+    // false negatives per false positive (Berk 2019, 7.3), IEEE division
+    met[10 * g + j] = fn / fp;
   }
+}
+
+}  // namespace
+
+extern "C" {
+
+int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
+              double cut, int base, double z, double *cnt, double *met,
+              double *rat, double *lo, double *hi) CLAB_TRY {
+  if (n < 1 || g < 1 || base < 0 || base >= g) return CLAB_EARG;
+  if (std::isnan(cut)) return CLAB_EDOM;
+  if (lo != nullptr && hi != nullptr && !kutil::pos(z)) return CLAB_EDOM;
+  std::vector<double> ct(static_cast<std::size_t>(g), cut), m(22 * static_cast<std::size_t>(g));
+  const int rc = clab_fairb(score, y, grp, n, g, ct.data(), base, z, 0, 0U, cnt, m.data(), m.data() + 11 * g,
+                            lo, hi, nullptr, nullptr, nullptr, nullptr, nullptr);
+  if (rc != CLAB_OK) return rc;
+  // the first ten metrics and their ratios
+  for (int k = 0; k < 10 * g; ++k) {
+    met[k] = m[k];
+    rat[k] = m[11 * g + k];
+  }
+  return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_fairb(const double *score, const int *y, const int *grp, int n, int g,
+               const double *cut, int base, double z, int nboot, unsigned int seed,
+               double *cnt, double *met, double *rat, double *lo, double *hi,
+               double *blo, double *bhi, double *rlo, double *rhi,
+               double *work) CLAB_TRY {
+  if (n < 1 || g < 1 || base < 0 || base >= g || nboot < 0) return CLAB_EARG;
+  for (int j = 0; j < g; ++j) {
+    if (std::isnan(cut[j])) return CLAB_EDOM;
+  }
+  if ((nboot > 0 || (lo != nullptr && hi != nullptr)) && !kutil::pos(z)) return CLAB_EDOM;
+  for (int i = 0; i < n; ++i) {
+    if (grp[i] < 0 || grp[i] >= g) return CLAB_EARG;
+    if ((y[i] != 0 && y[i] != 1) || std::isnan(score[i])) return CLAB_EDOM;
+  }
+  for (int j = 0; j < 5 * g; ++j) cnt[j] = 0.0;
+  // cnt[0..3][j]: tp, fp, tn, fn of group j; cnt[4][j]: its size. Counts
+  // below 2^31 are exact in a double.
+  for (int i = 0; i < n; ++i) {
+    const int pr = score[i] > cut[grp[i]] ? 1 : 0;
+    const int k = y[i] == 1 ? (pr == 1 ? 0 : 3) : (pr == 1 ? 1 : 2);
+    cnt[k * g + grp[i]] += 1.0;
+    cnt[4 * g + grp[i]] += 1.0;
+  }
+  fmet(cnt, g, z, met, lo, hi);
   // ratios to the base group: IEEE division (x / 0 is Inf, 0 / 0 is NaN)
-  for (int k = 0; k < 10; ++k) {
-    for (int j = 0; j < g; ++j) rat[k * g + j] = met[k * g + j] / met[k * g + base];
+  auto ratios = [&](const double *m, double *r) {
+    for (int k = 0; k < 11; ++k) {
+      for (int j = 0; j < g; ++j) r[k * g + j] = m[k * g + j] / m[k * g + base];
+    }
+  };
+  ratios(met, rat);
+  if (nboot < 1 || blo == nullptr || bhi == nullptr || rlo == nullptr || rhi == nullptr) return CLAB_OK;
+  // the stratified bootstrap: n_j cases drawn with replacement from each
+  // group, that is a multinomial draw of its four cells at their shares;
+  // replicate t of value v (22 g of them, metrics then ratios) at
+  // work[v nboot + t], then 32 g doubles of counts and values
+  const std::int64_t gv = 22 * static_cast<std::int64_t>(g);
+  double *bc = work + gv * nboot, *bm = bc + 10 * static_cast<std::int64_t>(g), *br = bm + 11 * g;
+  kutil::rng gen(seed);
+  for (int t = 0; t < nboot; ++t) {
+    if (kutil::stop(n + g)) return CLAB_EINTR;
+    for (int j = 0; j < g; ++j) {
+      const double m = cnt[4 * g + j];
+      double c[4] = {0.0, 0.0, 0.0, 0.0};
+      for (int i = 0; i < static_cast<int>(m); ++i) {
+        const double u = gen.unif() * m;
+        double s = 0.0;
+        int k = 0;
+        while (k < 3 && u >= (s += cnt[k * g + j])) ++k;
+        c[k] += 1.0;
+      }
+      for (int k = 0; k < 4; ++k) bc[k * g + j] = c[k];
+      bc[4 * g + j] = m;
+    }
+    fmet(bc, g, z, bm, nullptr, nullptr);
+    ratios(bm, br);
+    for (std::int64_t v = 0; v < gv; ++v) work[v * nboot + t] = bm[v];
+  }
+  const double al = std::erfc(z / std::sqrt(2.0));
+  for (std::int64_t v = 0; v < gv; ++v) {
+    double *s = work + v * nboot;
+    const double a = q7n(s, nboot, 0.5 * al), b = q7n(s, nboot, 1.0 - 0.5 * al);
+    const bool r = v >= 11 * g;
+    const std::int64_t o = r ? v - 11 * g : v;
+    // the base group's own ratios are 1 in every replicate: no interval
+    const bool own = r && o % g == base;
+    (r ? rlo : blo)[o] = own ? kutil::nan() : a;
+    (r ? rhi : bhi)[o] = own ? kutil::nan() : b;
   }
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
@@ -218,7 +309,7 @@ int clab_fairdf(const int *pred, const int *y, const int *grp, int n, int g,
       if (r[j] > r[b]) b = j;
     }
   }
-  for (int k = 0; k < 23 * g; ++k) met[k] = nan;
+  for (int k = 0; k < 31 * g; ++k) met[k] = nan;
   auto m = [&](int k, int j) -> double & { return met[k * g + j]; };
   for (int j = 0; j < g; ++j) {
     const double nj = cnt[j], xj = cnt[g + j], nb = cnt[b], xb = cnt[g + b];
@@ -244,7 +335,16 @@ int clab_fairdf(const int *pred, const int *y, const int *grp, int n, int g,
     const double a = std::fabs(m(13, j)), c = std::fabs(m(16, j));
     m(22, j) = std::isnan(a) ? m(16, j)
                : (std::isnan(c) || a >= c ? m(13, j) : m(16, j));
+    // predictive values: true positives of the cases flagged, true
+    // negatives of the cases not flagged, and their gaps to the base group
+    const double vj = qj - fj, uj = nj - xj, vb = qb - fb, ub = nb - xb;
+    m(23, j) = ratio(tj, xj);
+    m(24, j) = ratio(vj, uj);
+    m(25, j) = m(23, j) - ratio(tb, xb);
+    m(28, j) = m(24, j) - ratio(vb, ub);
     if (j == b) continue;
+    newc(tj, xj, tb, xb, z, &m(26, j), &m(27, j));
+    newc(vj, uj, vb, ub, z, &m(29, j), &m(30, j));
     newc(tj, pj, tb, pb, z, &m(14, j), &m(15, j));
     newc(fj, qj, fb, qb, z, &m(17, j), &m(18, j));
     // MOVER (Zou and Donner 2008, doi:10.1002/sim.3095): the interval of

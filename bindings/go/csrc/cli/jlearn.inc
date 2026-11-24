@@ -193,6 +193,9 @@ bool rfor(Ctx &c, Val &out) {
   if (std::llround(fr[0] * n) < (hn ? 2 : 1)) return c.fail("`frac` leaves too few rows in a bag.");
   Dv cw;
   if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
+  // the kept forest is for R's predict(), as rfcls(keep = TRUE)
+  int kp = 0;
+  CK(lflag(c, "keep", false, kp));
   std::vector<double> pr(sat<std::size_t>(nt)), ob(sat<std::size_t>(n));
   std::vector<double> w(sat<std::size_t>(lrn::fwork(n, p, nt)) + 1);
   std::vector<int> iw(sat<std::size_t>(lrn::fiwork(n, p, nt)) + sat<std::size_t>(n + nt) + 1);

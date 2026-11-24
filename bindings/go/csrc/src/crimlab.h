@@ -708,6 +708,24 @@ int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
               double cut, int base, double z, double *cnt, double *met,
               double *rat, double *lo, double *hi);
 
+/* clab_fair with a cut per group, an eleventh metric and a bootstrap.
+ * cut: g numbers, case i predicted positive when score[i] > cut[grp[i]].
+ * met and rat: 11g, the ten of clab_fair and fn / fp, the false negatives
+ * per false positive (IEEE: Inf for fn > 0 = fp, NaN for 0 / 0). nboot >=
+ * 0 replicates from seed; with nboot > 0 and blo, bhi, rlo, rhi non-NULL
+ * (11g each), the percentile ends (type 7, at (1 -+ conf) / 2 for z the
+ * normal quantile of (1 + conf) / 2) of each metric and of each ratio over
+ * the replicates where it is not NaN (NaN when none is; the base group's
+ * own ratios NaN). A replicate draws n_j cases with replacement from each
+ * group j, its size held: a multinomial draw of its four cells. work: 22
+ * nboot g + 32 g doubles (none when nboot is 0). z > 0 when lo and hi or
+ * the bootstrap are asked for. O(n + g + n nboot + 22 g nboot log nboot). */
+int clab_fairb(const double *score, const int *y, const int *grp, int n, int g,
+               const double *cut, int base, double z, int nboot, unsigned int seed,
+               double *cnt, double *met, double *rat, double *lo, double *hi,
+               double *blo, double *bhi, double *rlo, double *rhi,
+               double *work);
+
 /* Differences and ratios between groups of a binary decision
  * (clab_fairdf) and the same over time and place (clab_tmpaud).
  *
@@ -720,7 +738,7 @@ int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
  *   cnt, 6g: cases, predicted positive, true positives, of them predicted
  *     positive, true negatives, of them predicted positive (exact counts;
  *     the last four 0 without y);
- *   met, 23g: n, number and share predicted positive with its Wilson
+ *   met, 31g: n, number and share predicted positive with its Wilson
  *     interval (0-4); the parity gap (share minus the base group's) with
  *     Newcombe's hybrid score interval (5-7, doi:10.1002/(SICI)1097-0258(
  *     19980430)17:8<873::AID-SIM779>3.0.CO;2-I); the ratio of shares (the
@@ -730,8 +748,11 @@ int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
  *     the base group with Newcombe intervals (13-15, 16-18), the average
  *     odds difference (dtpr + dfpr) / 2 with the MOVER interval of Zou and
  *     Donner 2008 (19-21, doi:10.1002/sim.3095) and the larger in size of
- *     the two gaps (22); NaN where undefined, and in the base group's own
- *     intervals; columns 11-22 NaN without y;
+ *     the two gaps (22); with y, the positive and negative predictive
+ *     values, TP over the cases predicted positive and TN over the cases
+ *     predicted negative (23, 24), and their gaps to the base group with
+ *     Newcombe intervals (25-27, 28-30); NaN where undefined, and in the
+ *     base group's own intervals; columns 11-30 NaN without y;
  *   sum, 11: the smallest finite ratio of another group (NaN if none), the
  *     parity gap of largest size (signed, the first on ties), the Gini
  *     coefficient of the g shares, the bias amplification score (gap times
@@ -1693,6 +1714,21 @@ int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
                const double *xt, int nt, int ntree, int mtry, int minnode,
                double frac, int repl, int hon, double imb, unsigned int seed,
                double *pred, double *oob, double *work, int *iwork);
+
+/* clab_rforw that also writes the forest, so that it predicts new rows
+ * without a refit (all six NULL: clab_rforw). off: ntree + 1 ints, off[t]
+ * the first node of tree t and off[ntree] the number of nodes; var, lft,
+ * rgt (ints), cut, val (doubles): room for ntree (2 m + 1) nodes, m =
+ * round(frac n). A node with var >= 0 sends a row with x[var] <= cut to
+ * node lft, else to rgt (indices over the whole forest); a leaf has var
+ * -1 and the value val (with hon, the estimation mean of its deepest
+ * ancestor holding estimation rows, itself included). The mean of the
+ * trees' leaf values at a row is pred, to the last bit. */
+int clab_rfork(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork, int *off,
+               int *var, int *lft, int *rgt, double *cut, double *val);
 
 /* ------------------------------------------------------------------------
  * Causal: double machine learning by cross-fitting (Chernozhukov et al.
