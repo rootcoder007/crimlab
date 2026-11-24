@@ -15,7 +15,8 @@ from ._util import Vec, align, flat, isseq, named, nrows, rows, table
 LO = [min(-2.5 + i * 0.05, 2.5) for i in range(101)]
 
 
-def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0) -> Record:
+def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: Any = None,
+         f: float = 0, w: Any = None) -> Record:
     """Genotype match probability.
 
     The chance that an unrelated person from the same population shares a
@@ -23,6 +24,30 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0) -> Re
     product rule (``p^2`` for a homozygote, ``2pq`` for a heterozygote); a
     positive ``theta`` applies the Balding-Nichols correction for shared
     ancestry. See ``proof("gtmp")``.
+
+    Notes
+    -----
+    With ``rel`` (as in :func:`kinidx`) the alternative source is a
+    relative with IBD probabilities :math:`k_0, k_1, k_2`, and by the
+    sampling formula :math:`\\Pr(u \\mid n_u \\text{ of } n) = [n_u\\theta +
+    (1-\\theta)p_u]/[1+(n-1)\\theta]` (Weir 2021, eq. 12.3)
+
+    .. math::
+
+        P(uu \\mid uu) = k_0 M_{uu} + k_1 \\frac{2\\theta + (1-\\theta)p}{1+\\theta} + k_2,
+        \\quad
+        P(uv \\mid uv) = k_0 M_{uv} + k_1 \\frac{2\\theta + (1-\\theta)(p+q)}{2(1+\\theta)} + k_2,
+
+    with :math:`M` the unrelated match probabilities (Weir 2021, sec.
+    12.2.2.1). With ``f > 0`` (only with ``theta = 0`` and no ``rel``) the
+    genotype probabilities with inbreeding, :math:`P_{uu} = p^2 + fp(1-p)`,
+    :math:`P_{uv} = 2pq(1-f)` (Weir 2021, eq. 12.1). With ``w`` the reference
+    population is a mixture of subpopulations: ``p`` and ``q`` are matrices
+    (a list of rows, one column per subpopulation) and the profile
+    probability is :math:`\\sum_s w_s \\prod_l P_l(s)`, one subpopulation
+    for all loci (Dawid and Mortera 2021, sec. 8.7.2); ``sub`` gives each
+    subpopulation's log10 probability and posterior. The help page of R's
+    ``gtmp()`` states every formula and convention.
 
     Parameters
     ----------
@@ -32,12 +57,18 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0) -> Re
         ``hom`` is true (None there is fine).
     hom : True where the genotype is homozygous: one bool, or one per locus.
     theta : the coancestry coefficient, from 0 up to, not including, 1.
+    rel : None (an unrelated alternative source) or the relationship of the
+        alternative source, as in :func:`kinidx`.
+    f : the inbreeding coefficient, from 0 to 1.
+    w : None, or the proportions of the subpopulations (positive, summing
+        to 1, optionally a mapping by name); ``p`` and ``q`` then matrices.
 
     Returns
     -------
     ``locus``, a data frame with ``locus``, ``hom`` and ``mp``;
     ``log10mp``, the base-10 logarithm of the profile match probability;
-    and ``log10lr``, the same with the sign changed.
+    and ``log10lr``, the same with the sign changed; with ``w`` also
+    ``sub`` (``sub``, ``w``, ``log10mp``, ``post``).
 
     Examples
     --------
@@ -46,6 +77,10 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0) -> Re
     >>> r["locus"]["locus"], round(r["log10lr"], 4)
     (['D3', 'vWA'], 2.3068)
     """
+    if rel is not None or f != 0 or w is not None:
+        from ._util import jcall
+
+        return jcall("gtmp", p=p, q=q, hom=hom, theta=theta, rel=rel, f=f, w=w)
     (pv, qv, hv), g = named("gtmp", [("p", p), ("q", q), ("hom", hom)])
     return rec(_clab.gtmp(pv, qv, hv, theta, g))
 

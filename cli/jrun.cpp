@@ -663,7 +663,20 @@ bool dyadrt(Ctx &c, Val &out) {
 
 // Forensics.
 
+bool kin(Ctx &c, double *k);
+bool gtmpw(Ctx &c, Val &out);
+
+// The match probability of a locus when the alternative source is a
+// relative, or with f > 0 the genotype probability with inbreeding: as
+// gtrel() of src/bind.cpp.
+double gtrel(double p, double q, bool hom, double th, const double *k, double f, double mp) {
+  if (f > 0) return hom ? p * p + f * p * (1 - p) : 2 * p * q * (1 - f);
+  const double a = hom ? (2 * th + (1 - th) * p) / (1 + th) : (2 * th + (1 - th) * (p + q)) / (2 * (1 + th));
+  return k[0] * mp + k[1] * a + k[2];
+}
+
 bool gtmp(Ctx &c, Val &out) {
+  if (c.has("w")) return gtmpw(c, out);
   Dv p;
   CK(gnum(c, c["p"], "p", p, -1, 0.0, true));
   const std::size_t n = p.n();
@@ -708,9 +721,25 @@ bool gtmp(Ctx &c, Val &out) {
       return c.fail("`theta` must be one number from 0 up to, not including, 1.");
     }
   }
+  double kr[3] = {1, 0, 0};
+  const bool hr = c.has("rel");
+  if (hr) CK(kin(c, kr));
+  double fv = 0;
+  if (c.has("f")) {
+    fv = val1(c["f"]);
+    if (std::isnan(fv) || fv < 0 || fv > 1) return c.fail("`f` must be one number from 0 to 1.");
+  }
+  if (fv > 0 && (th > 0 || hr)) return c.fail("`f` applies only with `theta = 0` and no `rel`.");
   std::vector<double> mp(n);
   double l10 = 0;
   CK(kchk(c, clab_gtmp(p.p(), q.data(), h.data(), sat<int>(n), th, mp.data(), &l10)));
+  if (hr || fv > 0) {
+    l10 = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      mp[i] = gtrel(p[i], q[i], h[i] != 0, th, kr, fv, mp[i]);
+      l10 += std::log10(mp[i]);
+    }
+  }
   Val loc, hl = varr();
   for (int v : h) hl.a.push_back(vbool(v != 0));
   put(loc, "locus", vstrs(grp(g, n)));
@@ -719,6 +748,82 @@ bool gtmp(Ctx &c, Val &out) {
   put(out, "locus", loc);
   put(out, "log10mp", vnum(l10));
   put(out, "log10lr", vnum(-l10));
+  return true;
+}
+
+// .gtmpw(): a reference population mixed of subpopulations, one column
+// of p (and q) per subpopulation, weights w; gtmp() per column.
+bool gtmpw(Ctx &c, Val &out) {
+  Dv w;
+  bool ok = readd(c["w"], w) == NUM && w.n() > 0;
+  for (std::size_t s = 0; ok && s < w.n(); ++s) ok = !std::isnan(w[s]) && w[s] > 0;
+  if (!ok || std::fabs(nsum(w.p(), w.n()) - 1) > 1e-9) {
+    return c.fail("`w` must be positive weights that sum to 1, one per subpopulation.");
+  }
+  if ((c.has("theta") && val1(c["theta"]) != 0) || c.has("rel")) {
+    return c.fail("`w` applies only with `theta = 0` and no `rel`.");
+  }
+  const std::size_t ns = w.n();
+  // a matrix: an array of rows of ns numbers (null for NA)
+  const auto mat = [ns](const Val &m) {
+    bool g = m.t == Val::ARR && !m.a.empty();
+    for (std::size_t i = 0; g && i < m.a.size(); ++i) {
+      g = m.a[i].t == Val::ARR && m.a[i].a.size() == ns;
+      for (std::size_t s = 0; g && s < ns; ++s) {
+        const Val &e = m.a[i].a[s];
+        g = e.t == Val::NUM || e.t == Val::NUL;
+      }
+    }
+    return g;
+  };
+  const Val &pm = c["p"], &qm = c["q"];
+  if (!mat(pm)) return c.fail("`p` must be a numeric matrix with one column per subpopulation (`w`).");
+  const bool hq = c.has("q");
+  if (hq && (!mat(qm) || qm.a.size() != pm.a.size())) return c.fail("`q` must be NULL or a matrix of the shape of `p`.");
+  const std::size_t nl = pm.a.size();
+  std::vector<double> mix(nl, 0.0), lg(ns);
+  Val loc;
+  for (std::size_t s = 0; s < ns; ++s) {
+    Val a, pc = varr(), qc = varr();
+    for (std::size_t i = 0; i < nl; ++i) {
+      pc.a.push_back(pm.a[i].a[s]);
+      if (hq) qc.a.push_back(qm.a[i].a[s]);
+    }
+    put(a, "p", pc);
+    if (hq) put(a, "q", qc);
+    if (c.has("hom")) put(a, "hom", c["hom"]);
+    if (c.has("f")) put(a, "f", c["f"]);
+    Ctx c2{"gtmp", &a, std::string(), {}};
+    Val r;
+    if (!gtmp(c2, r)) {
+      c.err = c2.err;
+      return false;
+    }
+    const Val &l = r.a[0];
+    const Val &m = l.a[2];
+    for (std::size_t i = 0; i < nl; ++i) mix[i] += w[s] * m.a[i].n;
+    lg[s] = r.a[1].n;
+    if (s == 0) loc = l;
+  }
+  double mx = -HUGE_VAL;
+  for (double v : lg) mx = std::max(mx, v);
+  std::vector<double> e(ns), po(ns);
+  for (std::size_t s = 0; s < ns; ++s) e[s] = w[s] * std::pow(10.0, lg[s] - mx);
+  const double se = nsum(e.data(), ns);
+  const double tot = std::isfinite(mx) ? mx + std::log10(se) : -HUGE_VAL;
+  for (std::size_t s = 0; s < ns; ++s) po[s] = e[s] / se;
+  loc.a[2] = vnums(mix);
+  std::vector<std::string> sn;
+  for (std::size_t s = 0; s < ns; ++s) sn.push_back(w.nm.size() == ns ? w.nm[s] : std::to_string(s + 1));
+  Val sb;
+  put(sb, "sub", vstrs(sn));
+  put(sb, "w", vnums(w.v));
+  put(sb, "log10mp", vnums(lg));
+  put(sb, "post", vnums(po));
+  put(out, "locus", loc);
+  put(out, "log10mp", vnum(tot));
+  put(out, "log10lr", vnum(-tot));
+  put(out, "sub", sb);
   return true;
 }
 
@@ -1830,7 +1935,7 @@ const Ent ents[] = {
     {"outtst", "q t w?", outtst},
     {"dspbm", "pop contact force ref?", dspbm},
     {"dyadrt", "count pop", dyadrt},
-    {"gtmp", "p q? hom? theta?", gtmp},
+    {"gtmp", "p q? hom? theta? rel? f? w?", gtmp},
     {"cllr", "same diff", cllr},
     {"lrpost", "lr prior", lrpost},
     {"mixlr", "p np xp nd xd", mixlr},
