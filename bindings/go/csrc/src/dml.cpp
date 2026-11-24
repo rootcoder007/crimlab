@@ -933,7 +933,7 @@ int clab_dmlx(int model, int sc, const double *x, int n, int p,
 
 int clab_dmlarm(int model, int sc, const double *y, const double *d,
                 const double *pred, int n, const int *fold, int nf, double trim,
-                double *out, double *work) CLAB_TRY {
+                double *out, double *work, double *score) CLAB_TRY {
   if (!(model == 2 || model == 4 || model == 5) || sc < 0 || sc > (model == 2 ? 1 : 0) ||
       n < 2 || nf < 1 || nf > n)
     return CLAB_EARG;
@@ -953,6 +953,10 @@ int clab_dmlarm(int model, int sc, const double *y, const double *d,
         const double q1 = t.q(p1[i], 1, g1), q0 = t.q(p0[i], 0, g0);
         const double e[2] = {(1.0 - d[i]) / g0 * (y[i] - q0) + q0 - m[0],
                              d[i] / g1 * (y[i] - q1) + q1 - m[1]};
+        if (pass == 2 && score != nullptr) {
+          score[i] = e[0] + m[0];
+          score[n + i] = e[1] + m[1];
+        }
         for (int a = 0; a < 2; ++a) {
           if (pass == 0) m[a] += (a == 1 ? q1 : q0) / n;
           else if (pass == 1) mu[a] += e[a] / n;
@@ -993,6 +997,11 @@ int clab_dmlarm(int model, int sc, const double *y, const double *d,
     sa += a;
     s1 += b1;
     s0 += b0;
+    // the average effect's scores; on the treated they are not arm scores
+    if (score != nullptr && sc == 0) {
+      score[i] = b0;
+      score[n + i] = b1;
+    }
   }
   const double mu1 = -s1 / sa, mu0 = -s0 / sa;
   if (!std::isfinite(mu1) || !std::isfinite(mu0)) return CLAB_EDOM;
@@ -1106,7 +1115,9 @@ CLAB_CATCH(-1)
 int clab_ulcate(const double *x, int n, int p, const double *y, const double *d, const int *fold, int nf,
                 const clab_lrn *ly, const clab_lrn *ld, const clab_lrn *lt, double clip, int fit, double *pred,
                 double *u, double *tau, double *work, int *iwork) CLAB_TRY {
-  if (n < 2 || p < 1 || nf < 2 || nf > n || fit < 0 || fit > 1) return CLAB_EARG;
+  if (n < 2 || p < 1 || nf < 2 || nf > n || fit < 0 || fit > 3) return CLAB_EARG;
+  const bool oof = (fit & 2) != 0;
+  fit &= 1;
   for (int i = 0; i < n; ++i) {
     if (fold[i] < 0 || fold[i] >= nf) return CLAB_EARG;
     if (d[i] != 0.0 && d[i] != 1.0) return CLAB_EDOM;
@@ -1143,9 +1154,26 @@ int clab_ulcate(const double *x, int n, int p, const double *y, const double *d,
     if (std::fabs(r) < clip) r = r >= 0 ? clip : -clip;
     u[i] = (y[i] - pred[i]) / r;
   }
-  for (int i = 0; i < n; ++i) tr[i] = i;
-  const int rc = nfit(*lt, 0, x, n, p, u, tr, n, tr, n, lt->seed, tau, work, liwk);
-  if (rc != CLAB_OK) return rc;
+  if (oof) {
+    // tau of each fold from lt fitted to u on the other folds
+    for (int f = 0; f < nf; ++f) {
+      int mt = 0, me = 0;
+      for (int i = 0; i < n; ++i) {
+        if (fold[i] == f) {
+          te[me++] = i;
+        } else {
+          tr[mt++] = i;
+        }
+      }
+      const unsigned int sd = lt->seed + 7919U * static_cast<unsigned int>(16 + f);
+      const int rc = nfit(*lt, 0, x, n, p, u, tr, mt, te, me, sd, tau, work, liwk);
+      if (rc != CLAB_OK) return rc;
+    }
+  } else {
+    for (int i = 0; i < n; ++i) tr[i] = i;
+    const int rc = nfit(*lt, 0, x, n, p, u, tr, n, tr, n, lt->seed, tau, work, liwk);
+    if (rc != CLAB_OK) return rc;
+  }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(tau[i])) return CLAB_EDOM;
   }

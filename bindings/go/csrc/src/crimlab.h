@@ -1789,11 +1789,16 @@ int clab_dmlx(int model, int sc, const double *x, int n, int p,
  * (q (1 - m)); each mean the root of mean(psi_a mu + psi), its variance
  * that of clab_dmlx() (AIPW: the n - 1 divisor). TMLE: the plug-in means
  * of the fluctuated predictions, each with the standard deviation of its
- * arm's influence function over sqrt(n). work: 2 nf doubles. CLAB_EDOM
- * when a mean is not finite. */
+ * arm's influence function over sqrt(n). work: 2 nf doubles. score (n x
+ * 2, or NULL): for the average effect (sc 0, models 2 and 4) psi_0 and
+ * psi_1 of each row, the propensity clipped to [trim, 1 - trim]; for TMLE
+ * psi_0 = q0 + (1 - d) (y - q0) / g0 and psi_1 = q1 + d (y - q1) / g1, q
+ * the fluctuated predictions and g the propensity of the arm kept at least
+ * trim; on the treated (sc 1) not written. CLAB_EDOM when a mean is not
+ * finite. */
 int clab_dmlarm(int model, int sc, const double *y, const double *d,
                 const double *pred, int n, const int *fold, int nf,
-                double trim, double *out, double *work);
+                double trim, double *out, double *work, double *score);
 
 /* K-fold assignment: the n rows shuffled by seed (Fisher-Yates, the
  * xorshift64* stream of the other kernels) and dealt round robin, so that
@@ -4949,7 +4954,9 @@ int64_t clab_ulcsz(int n, int p, const clab_lrn *ly, const clab_lrn *ld, const c
  * (learner ly) and of the propensity P(d = 1 | x) (ld, as a probability);
  * otherwise pred holds them. u (n): the pseudo-outcome (y - m) / (d - e),
  * its denominator moved to clip (0 < clip < 0.5) or -clip when nearer 0;
- * tau (n): learner lt fitted to u on all the rows, at the rows. CLAB_EDOM
+ * tau (n): learner lt fitted to u on all the rows, at the rows; with bit 2
+ * of fit set (fit 2 or 3; bit 1 is the learning of pred), out of fold:
+ * each fold's tau from lt fitted to u on the other folds. CLAB_EDOM
  * for a treatment that is not 0 or 1, a bad clip or a value that is not
  * finite. */
 int clab_ulcate(const double *x, int n, int p, const double *y, const double *d, const int *fold, int nf,

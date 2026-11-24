@@ -736,7 +736,7 @@ func Dmlx(args string) (string, error) { return Jrun("dmlx", args) }
 // Suplrn runs suplrn() of the R package (arguments: x y fam? lrns? nfold? fold? disc? newx? alpha? nlam? nfin? ntree? mtry? seed? w?; ? marks an optional one).
 func Suplrn(args string) (string, error) { return Jrun("suplrn", args) }
 
-// Ulcate runs ulcate() of the R package (arguments: y d x fold lrn? lrnd? lrnt? clip? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? pred? stk? nstk? disc? seed?; ? marks an optional one).
+// Ulcate runs ulcate() of the R package (arguments: y d x fold lrn? lrnd? lrnt? clip? alpha? nlam? nfin? tol? scr? hon? ntree? mtry? pred? stk? nstk? disc? seed? oof?; ? marks an optional one).
 func Ulcate(args string) (string, error) { return Jrun("ulcate", args) }
 
 // Knxnr runs knxnr() of the R package (arguments: x y? t ds dt nsim? seed? lonlat?; ? marks an optional one).
