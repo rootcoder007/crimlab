@@ -42,6 +42,36 @@
 #' \gamma)_+.}{b_j <- S(z_j, lambda alpha) / (1 + lambda (1 - alpha)),
 #' S(z, g) = sign(z) max(|z| - g, 0).}
 #'
+#' @section Case weights:
+#' With case weights \eqn{w_i > 0} (`w`), each fit (the path, and the
+#' path of each fold) uses its rows' shares \eqn{v_i = w_i / \sum_k w_k}{v_i
+#' = w_i / sum_k w_k} of the weight in place of \eqn{1/n}{1/n}: the
+#' column means and population standard deviations \eqn{\bar x_j =
+#' \sum_i v_i x_{ij}}{xbar_j = sum_i v_i x_ij} and \eqn{s_j^2 = \sum_i
+#' v_i (x_{ij} - \bar x_j)^2}{s_j^2 = sum_i v_i (x_ij - xbar_j)^2} (and
+#' the mean and standard deviation of a gaussian outcome), and the losses
+#' \deqn{\frac{1}{2} \sum_i v_i (y_i - a_0 - x_i' b)^2 \quad
+#' \mathrm{and} \quad -\sum_i v_i \big[y_i \eta_i - \log(1 +
+#' e^{\eta_i})\big],}{(1/2) sum_i v_i (y_i - a0 - x_i'b)^2 and -sum_i v_i
+#' (y_i eta_i - log(1 + exp(eta_i))),}
+#' so that the largest penalty of a path is \eqn{\max_j |\sum_i v_i
+#' (x_{ij} - \bar x_j)(y_i - \bar y)| / (s_j \alpha)}{max_j |sum_i v_i
+#' (x_ij - xbar_j)(y_i - ybar)| / (s_j alpha)} (over \eqn{\alpha}{alpha}
+#' at least 0.001). A fold's held-out loss is the weighted mean
+#' \eqn{L_f = \sum_{i \in f} w_i \ell_i / W_f}{L_f = sum_(i in f) w_i l_i /
+#' W_f}, \eqn{W_f = \sum_{i \in f} w_i}{W_f = sum_(i in f) w_i}, and
+#' \deqn{\mathrm{cvm} = \frac{\sum_f W_f L_f}{\sum_f W_f}, \qquad
+#' \mathrm{cvsd} = \sqrt{\frac{\sum_f W_f (L_f - \mathrm{cvm})^2}{(F - 1)
+#' \sum_f W_f}},}{cvm = sum_f W_f L_f / sum_f W_f, cvsd = sqrt(sum_f W_f
+#' (L_f - cvm)^2 / ((F - 1) sum_f W_f)),}
+#' with \eqn{F} folds. This is `glmnet(weights = w)` and
+#' `cv.glmnet(weights = w)` (tests: to 1e-8 at the exact setting); without
+#' `w` every row weighs 1 and the formulas above are those of the
+#' unweighted fit. Only the ratios of the weights matter. A whole-number
+#' weight is that many copies of the row, the copies in the row's fold
+#' (tests). The weights are taken as given: they are not a sampling
+#' design, and no variance is computed from them.
+#'
 #' The coefficients at a penalty chosen by cross-validation are for
 #' prediction; they are biased towards zero and come with no standard
 #' errors, and a predictor left at zero is not shown to have no effect.
@@ -82,6 +112,8 @@
 #'   (faster; the optimality conditions are still checked over every
 #'   column, so the solution does not change), `FALSE` to cycle over the
 #'   active columns only. Ignored for the gaussian family.
+#' @param w `NULL` (every row 1), or the case weight of each row: positive
+#'   finite numbers (see the section on case weights).
 #' @return A list: `lambda`, the penalties fitted; `a0`, the intercepts;
 #'   `beta`, a matrix of coefficients with one column per penalty and one
 #'   row per column of `x`; and, when `fold` is given, `cvm` and `cvsd`, the
@@ -111,9 +143,9 @@
 #' @export
 enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
                   nlam = 100, lmr = NULL, fold = NULL, tol = 1e-7,
-                  maxit = 1e5, scr = TRUE) {
+                  maxit = 1e5, scr = TRUE, w = NULL) {
   .Call(C_clab_r_enpath, x, y, fam, alpha, lambda, nlam, lmr, fold, tol, maxit,
-        scr)
+        scr, w)
 }
 
 #' Logistic regression

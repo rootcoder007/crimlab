@@ -1675,7 +1675,7 @@ def dirsim(n: Any, alpha: Any, total: Any = 1, seed: Any = None) -> Any:
 
 def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any = None,
            nlam: Any = 100, lmr: Any = None, fold: Any = None, tol: Any = 1e-7, maxit: Any = 1e5,
-           scr: Any = True) -> Any:
+           scr: Any = True, w: Any = None) -> Any:
     """Elastic net by coordinate descent, with cross-validation.
 
     The arguments and the result are those of R's ``enpath()``: see its help
@@ -1696,7 +1696,7 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
     ['lambda', 'a0', 'beta', 'cvm', 'cvsd', 'lmin', 'l1se']
     """
     return jcall("enpath", x=x, y=y, fam=fam, alpha=alpha, lambda_=lambda_, nlam=nlam, lmr=lmr,
-                 fold=fold, tol=tol, maxit=maxit, scr=scr)
+                 fold=fold, tol=tol, maxit=maxit, scr=scr, w=w)
 
 
 def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> Any:

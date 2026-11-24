@@ -126,7 +126,7 @@ extern "C" {
 
 SEXP C_clab_r_enpath(SEXP x, SEXP y, SEXP fam, SEXP alpha, SEXP lambda,
                     SEXP nlam, SEXP lmr, SEXP fold, SEXP tol, SEXP maxit,
-                    SEXP scr) {
+                    SEXP scr, SEXP wt) {
   clab::who = "enpath";
   int n, p;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
@@ -159,17 +159,17 @@ SEXP C_clab_r_enpath(SEXP x, SEXP y, SEXP fam, SEXP alpha, SEXP lambda,
   const int mi = clab::whole(maxit, "maxit", 1);
   clab::lgl(scr, "scr", 1);
   const int sc = LOGICAL_RO(scr)[0];
+  SEXP wv = PROTECT(Rf_isNull(wt) ? R_NilValue : num(wt, "w", n, 0.0, true));
   SEXP a0 = PROTECT(Rf_allocVector(REALSXP, nl));
   SEXP beta = PROTECT(rl::rmat(p, nl, x));
   SEXP cv = PROTECT(Rf_allocVector(REALSXP, 2 * static_cast<R_xlen_t>(nl)));
   int best[2], nk = nl;
   const double dp = p, dn = n;
-  double *w = rl::dalloc(dp * dp + 6 * dp + 5 * dn + dn * dp + nl * (dp + 1) +
-                         nf * (nl + 1.0));
+  double *w = rl::dalloc(static_cast<double>(lrn::cvwork(n, p, nl, nf)));
   int *iw = rl::ialloc(2 * dn + dp);
-  const int rc = clab_enpath(REAL_RO(xv), n, p, REAL_RO(yv), f, a, REAL(lam), nl,
-                            r, th, mi, sc, fd, nf, REAL(a0), REAL(beta), REAL(cv),
-                            best, &nk, w, iw);
+  const int rc = clab_enpathw(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(wv) ? nullptr : REAL_RO(wv), f, a,
+                              REAL(lam), nl, r, th, mi, sc, fd, nf, REAL(a0), REAL(beta), REAL(cv),
+                              best, &nk, w, iw);
   if (rc == CLAB_EDOM) {
     fail("no fit: no convergence within `maxit` passes, or `y` constant "
          "once a fold is held out.");
@@ -199,7 +199,7 @@ SEXP C_clab_r_enpath(SEXP x, SEXP y, SEXP fam, SEXP alpha, SEXP lambda,
   }
   static const char *const nm[] = {"lambda", "a0",   "beta", "cvm",
                                    "cvsd",   "lmin", "l1se"};
-  UNPROTECT(10);
+  UNPROTECT(11);
   return clab::nlist(out, nm);
 }
 

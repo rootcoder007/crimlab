@@ -20,7 +20,8 @@ struct Dat {
   const double *y;
   const int *idx;
   int m;
-  // the weight of each of the n rows, or none (every row 1); read by glm()
+  // the case weight of each of the n rows, or none (every row 1): read by
+  // glm(), lmax(), path() and cvnet()
   const double *w = nullptr;
 };
 
