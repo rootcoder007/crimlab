@@ -113,7 +113,7 @@ public final class Tests {
     r = Crimlab.jrun("sntbnd", "{\"y\": [1, 0, 1, 1, 0, 0], \"z\": [\"a\", \"a\", \"b\", \"b\", \"b\", \"a\"], \"treat\": \"b\"}");
     ck("sntbnd " + r, r.startsWith("{\"term\":[\"a\",\"b\",\"effect\"],\"share\":[0.5,0.5,null]"));
     ck("selftest", Crimlab.jrun("selftest", "{}").contains("\"nfail\":0,\"report\":\"\""));
-    ck("jfns", Crimlab.jfns().contains("\"kinidx\":[\"g1\",\"g2\",\"freq\",\"rel?\"]"));
+    ck("jfns", Crimlab.jfns().contains("\"kinidx\":[\"g1\",\"g2\",\"freq\",\"rel?\",\"theta?\"]"));
     ck("refused", err("orrisk", "{\"or\": 2, \"rate\": 1, \"share\": 0.3}")
         .equals("orrisk: `rate` must be one number strictly between 0 and 1."));
     ck("no function", err("nope", "{}").contains("no function nope"));
