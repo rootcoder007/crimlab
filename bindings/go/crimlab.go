@@ -46,8 +46,20 @@ func (e *Error) Error() string { return e.Msg }
 
 // Jrun runs the function named name (an R function name, such as
 // "orrisk") on args, a JSON object of named arguments ("{}" or "" for
-// none), and returns its JSON result.
+// none), and returns its JSON result. A network client's requests are
+// fetched with Fetch (web.go).
 func Jrun(name, args string) (string, error) {
+	s, err := jrun1(name, args)
+	if err == nil && strings.HasPrefix(s, `{"_req":`) {
+		if args == "" {
+			args = "{}"
+		}
+		return web(name, args, s)
+	}
+	return s, err
+}
+
+func jrun1(name, args string) (string, error) {
 	if strings.IndexByte(name, 0) >= 0 || strings.IndexByte(args, 0) >= 0 {
 		return "", &Error{"crimlab: a NUL in the function name or the arguments."}
 	}
