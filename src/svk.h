@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+#include "rpois.h"
+
 namespace svk {
 
 // One argument or one part of a result. NUM: doubles (NaN for a missing
@@ -90,6 +92,18 @@ struct rng {
   double gamma(double a, double scale);
   double chisq(double df) { return gamma(df / 2.0, 2.0); }
   double index(double dn);
+  // rpois(), rbinom(), rnbinom(size, mu = ), rnorm() and
+  // sample.int(length(p), k, TRUE, p) (1-based, into out) as R draws them
+  // (svdrw.cpp); the state R keeps in static variables is kept below.
+  double pois(double mu);
+  double binom(double n, double p);
+  double nbinom(double size, double mu);
+  double rnorm(double mu, double sd);
+  void psamp(std::vector<double> p, int k, int *out);
+  rpo::St ps;
+  double bc = 0, bfm = 0, bnpq = 0, bp1 = 0, bp2 = 0, bp3 = 0, bp4 = 0, bqn = 0, bxl = 0, bxll = 0, bxlr = 0,
+         bxm = 0, bxr = 0, bpsave = -1;
+  int bnsave = -1, bm = 0;
 };
 
 // Distribution functions as R's: pnorm (with log), qnorm, dnorm, pgamma
