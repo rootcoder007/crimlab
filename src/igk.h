@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The helpers of the Indigenous health, published-table and census
 // functions (igh.h): reading arguments in the words of the R package,

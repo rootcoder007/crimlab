@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 r"""``cxsim()``, ``abcbf()``, ``rul()`` and ``ncvplt()`` through the
 library's C++ core (cli/jcbk.inc, cli/jval.inc, cli/jncvp.inc), with the
 arguments, checks and results of the R functions of the same names. A

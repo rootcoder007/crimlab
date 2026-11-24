@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Builds the CRAN tarball of crimlab: a copy of the tracked tree without the
 # animated README demo (CRAN takes no such file), with the guides of
 # vignettes/ combined into five (dev/cran_merge_vignettes.py), built with

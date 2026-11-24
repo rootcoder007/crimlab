@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Helpers of the spatial R entry points (bsp.cpp): reading coordinates in
 // their accepted forms, longitude and latitude by request only, seeds,

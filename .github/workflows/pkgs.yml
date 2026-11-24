@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Builds every recipe in packaging/community (the files sent to Alpine,
 # T2 SDE, conda-forge, Conan and winget) on the system it is for, from the

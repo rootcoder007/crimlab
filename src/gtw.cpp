@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Geographically and temporally weighted regression (crimlab.h,
 // gtwreg()): at each observation the least-squares fit of all of them

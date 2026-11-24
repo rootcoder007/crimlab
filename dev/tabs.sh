@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Runs the install command of every channel the website shows, each in a
 # clean container, against artifacts built here from this working tree
 # (until the first release the registries do not have crimlab, so each

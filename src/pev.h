@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The linear algebra of the policy-evaluation families (did.cpp, stg.cpp,
 // syn.cpp, wcb.cpp): the within transformation of a panel by alternating

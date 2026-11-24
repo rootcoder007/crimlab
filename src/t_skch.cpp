@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/skch.cpp: SHA-256 against the FIPS 180-4 examples, moments
 // against their definition, the reservoir and the sketch.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Panels of units over periods (src/pevr.cpp, src/bdid.cpp): the panel
 // reader, two-way fixed effects difference in differences and the event

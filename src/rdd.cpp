@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, regression discontinuity: the kernel constant and the
 // bandwidth of Imbens and Kalyanaraman (2012) for a local-linear fit at a

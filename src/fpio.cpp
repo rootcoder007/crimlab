@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // What the footprint of a computation reads from the machine: where it
 // runs (the environment, the time zone, the locale), the RAPL counters of

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Candidate distributions for one variable fitted by maximum likelihood
 // (dstfit()): the closed forms, and for the others R's own minimisers as

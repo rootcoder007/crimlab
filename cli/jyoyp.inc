@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // yoypdf() of R/yoyh.R for clab_jrun(): the PDF R writes itself (no
 // device), byte for byte: the layout of .yplay(), the content streams of

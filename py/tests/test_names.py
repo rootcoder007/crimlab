@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Names are the identity of a group: two named inputs are matched by
 name, the output keeps the order of the first, and the reference group is
 never chosen by sorting."""

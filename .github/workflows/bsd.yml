@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # The command-line program and the library on FreeBSD, OpenBSD and NetBSD,
 # each in a virtual machine on the runner: built with the system's own

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Memory and references: every call, valid or not, releases what it took,
 and a failed allocation in the compiled module is a MemoryError, never a
 crash, a wrong result or a leak. The failing allocations need CPython's _testcapi and

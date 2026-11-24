@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Helpers of the policy-evaluation R entry points (bdid.cpp, bstg.cpp,
 // bsyn.cpp, bwcb.cpp): reading a unit-by-period panel, adjustment

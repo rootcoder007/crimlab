@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The power and energy readers of hwpwr(): what each device of the machine
 // draws, read from the operating system's own counters. A reading is a

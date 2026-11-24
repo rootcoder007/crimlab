@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The release archive of the crimlab program for one platform, as
 # release.yml builds it and install.sh installs it:
 #   sh packaging/dist.sh TARGET OUT

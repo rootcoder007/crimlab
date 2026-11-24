@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, spatial econometrics: global and bivariate Moran's I with
 // their inference, the spatial lag, error and combined models by maximum

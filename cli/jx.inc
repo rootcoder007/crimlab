@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Helpers of the entries in the j*.inc files (included by jrun.cpp, in
 // its unnamed namespace): the readers of the R binding (src/rchk.cpp,

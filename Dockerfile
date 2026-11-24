@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # ghcr.io/rootcoder007/crimlab: the crimlab command on Wolfi. The build
 # stage compiles cli/ and runs its tests; the final stage holds the
@@ -27,5 +27,5 @@ USER 65532
 CMD ["crimlab", "-h"]
 LABEL org.opencontainers.image.title="crimlab" \
       org.opencontainers.image.description="The crimlab command: Statistical Toolkit for Criminology and Sociolegal Research" \
-      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
+      org.opencontainers.image.licenses="Apache-2.0 WITH LLVM-exception" \
       org.opencontainers.image.source="https://github.com/rootcoder007/crimlab"

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/svla.cpp, src/svt.cpp, src/svb.cpp and src/tsd.cpp: R's
 // generator after set.seed(42) (the first uniform and normal R draws),

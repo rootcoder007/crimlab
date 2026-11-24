@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """crimlab: Statistical Toolkit for Criminology and Sociolegal Research.
 
 The same compiled kernels as the R package crimlab, with the same function

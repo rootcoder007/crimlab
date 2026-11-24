@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # The release of the crimlab command, on a version tag (vX.Y.Z, the
 # Version of DESCRIPTION): the archive for each platform

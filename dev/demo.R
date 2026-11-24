@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # The one-minute demo behind man/figures/demo.svg: a veil-of-darkness table,
 # a reported odds ratio checked against every labelling of its table, a
 # clearance paradox, a categorical audit, a cross-table with an interval for

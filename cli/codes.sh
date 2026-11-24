@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Prints the publishers' codes of the R package (inst/presets/codes.tsv),
 # the rows that cli/codes.inc holds, one {4 fields} per line after the
 # header:

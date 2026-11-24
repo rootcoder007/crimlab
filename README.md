@@ -777,8 +777,10 @@ who reviewed this work before it was a package.
 
 ## Licence
 
-AGPL-3.0-or-later; versions up to 0.0.4 were released under Apache-2.0.
-See `LICENSE` and `NOTICE`.
+Apache License 2.0 with LLVM Exceptions; see `LICENSE`. The SPDX identifier is
+`Apache-2.0 WITH LLVM-exception`. The exception lets compiled code that embeds
+the kernels be redistributed without the attribution conditions, and settles
+linking with GPL-2 software.
 
 ## Python and other languages
 

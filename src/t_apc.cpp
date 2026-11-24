@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/apc.cpp: counts that equal the expected counts of effects
 // orthogonal to the null vector give those effects back.

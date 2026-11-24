@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // One-pass summaries (src/skch.cpp), with the checks of R/skch.R in their
 // words. An accumulator is the object onlsmry() returns: {"state": [5]}.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry points of the spatial weights and the statistics built on
 // them (Geary's C, the global and local G of Getis and Ord, local Moran)

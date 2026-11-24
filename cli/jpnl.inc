@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // wdlng(), crcar() and gbtrj() (R/pnl.R) and ncvrt(), ncvpc(), ncvdf(),
 // ncvgvf() and ncvst() (R/ncv.R) for clab_jrun(), in the order of the R

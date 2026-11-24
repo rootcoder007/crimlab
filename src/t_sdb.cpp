@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for the hot-spot kernels (src/sdb.cpp): without
 // offenders the attractiveness decays by 1 - omega dt a step; offenders

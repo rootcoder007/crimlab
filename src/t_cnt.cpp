@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for clab_cntreg and clab_geeex (src/cnt.cpp): closed
 // forms of the group-indicator model, the maximum of the likelihood, the

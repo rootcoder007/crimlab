@@ -1,11 +1,11 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 [package]
 name = "crimlab"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.73"
 description = "Statistical Toolkit for Criminology and Sociolegal Research: the crimlab C++ kernels, compiled in, called by name with JSON"
-license = "AGPL-3.0-or-later"
+license = "Apache-2.0 WITH LLVM-exception"
 authors = ["Vansh Singh Ruhela"]
 repository = "https://github.com/rootcoder007/crimlab"
 homepage = "https://crimlab.dev/"

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, spatial description: the inverse of the equal-area
 // projection of src/geo.cpp, so that centres computed in planar metres can

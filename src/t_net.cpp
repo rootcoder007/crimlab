@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Self-test of the network kernels: closed forms on paths, stars, cycles,
 // complete graphs and two cliques joined by one edge; published values on

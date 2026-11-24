@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // First Nations, Inuit and Metis frameworks for wellness put to work on
 // published tables: the First Nations Mental Wellness Continuum's four

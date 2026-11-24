@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Kernels that draw from R's generator (svk::rng) or call a function the
 // caller gives: the tables of cxsim(), the rejection ABC of abcbf() and

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, crime linkage: the distance, the time and the similarity of
 // behaviour (Jaccard) of every pair of crimes, a logistic regression of

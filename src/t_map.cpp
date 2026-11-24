@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for map.cpp and the kernels beside it (eof.cpp,
 // tps.cpp, dag.cpp): class breaks, boxes, cluster centres, symbol radii,

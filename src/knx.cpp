@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, near repeats: the Knox table of pairs of incidents by band of
 // distance and band of time, its expectation under exchangeable times and

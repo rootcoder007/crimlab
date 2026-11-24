@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // cntmix() (R/cntmix.R), counts with a random intercept per cluster by the
 // Laplace approximation, and the two OTIS analyses built on it, cxvol()

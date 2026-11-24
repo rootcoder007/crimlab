@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The R entry point of toascii() (src/txt.cpp): text in, its ASCII
 // folding out, NA as "". Nothing calls back into the R evaluator.

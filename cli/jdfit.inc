@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // dstfit() (src/dfit.cpp), with the checks of R/dfit.R in their words. The
 // bootstrap draws are R's (jaexp.inc), and the parameters are written as
