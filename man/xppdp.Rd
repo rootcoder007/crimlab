@@ -5,7 +5,16 @@
 \alias{print.xppdp}
 \title{Partial dependence of a prediction function on one input}
 \usage{
-xppdp(x, f, v, y = NULL, grid = 20, gtype = c("even", "quant"), lctl = list())
+xppdp(
+  x,
+  f,
+  v,
+  y = NULL,
+  grid = 20,
+  gtype = c("even", "quant"),
+  lctl = list(),
+  scale = c("resp", "clogit")
+)
 
 \method{print}{xppdp}(x, ...)
 }
@@ -32,12 +41,15 @@ values of the grid (at least two).}
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
 \code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
 
+\item{scale}{\code{"resp"}, the predictions as they are, or \code{"clogit"},
+probabilities of one of two classes on the centred logit scale.}
+
 \item{...}{Not used by \code{print()}.}
 }
 \value{
 An object of class \code{xppdp}, a list: \code{pd}, a data frame with the
 grid (\code{grid}) and the partial dependence there (\code{pd}); \code{term}, the
-input's name; and \code{n}, the rows averaged.
+input's name; \code{n}, the rows averaged; and \code{scale}.
 }
 \description{
 The average prediction when one input is set to a value for every row
@@ -56,6 +68,20 @@ to its maximum (\code{gtype = "even"}) or at its quantiles
 (\code{gtype = "quant"}, \code{quantile()}'s default type 7, repeated values
 dropped), or the values given. The rows are written in the compiled
 core; \code{f} is called once on all of them.
+
+With \code{scale = "clogit"}, \code{f} returns the probability \eqn{p} of one of
+two classes and each prediction is put on the centred logit scale of
+Berk (2019, sec. 5.5.3) and of \code{randomForest::partialPlot()} before the
+average: \eqn{\log p - (\log p + \log(1 - p)) / 2 = \mathrm{logit}(p) /
+2}{log p - (log p + log(1 - p)) / 2 = logit(p) / 2}, with \eqn{p} kept
+within the machine epsilon of 0 and 1, so
+\deqn{pd(g) = \frac{1}{n} \sum_{i=1}^n \frac{1}{2}
+  \mathrm{logit}\,\hat f(x_{i,-v}, x_v = g).}{pd(g) = mean over i of
+  logit(f(x_i with column v set to g)) / 2.}
+More than two classes (the centring over all \eqn{K} logits) need the
+vote shares of \code{\link[=rfcls]{rfcls()}}: \code{predict(fit, z, "clogit")} gives that scale
+for each class, and a function returning one column of it can be given
+as \code{f} with the default \code{scale}.
 }
 \examples{
 set.seed(2)

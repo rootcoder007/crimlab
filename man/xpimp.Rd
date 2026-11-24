@@ -10,10 +10,11 @@ xpimp(
   f,
   y,
   nrep = 10,
-  loss = c("se", "ae"),
+  loss = c("se", "ae", "ce"),
   ratio = FALSE,
   seed = 1,
-  lctl = list()
+  lctl = list(),
+  by = NULL
 )
 
 \method{print}{xpimp}(x, ...)
@@ -31,7 +32,8 @@ returning one finite number per row, or the names of learners of
 \item{nrep}{The shuffles of each column: one whole number from 1.}
 
 \item{loss}{\code{"se"}, the squared error (the Brier score for a 0/1
-outcome), or \code{"ae"}, the absolute error.}
+outcome), \code{"ae"}, the absolute error, or \code{"ce"}, the classification
+error at 1/2 (a 0/1 \code{y}).}
 
 \item{ratio}{\code{FALSE} for the increase of the loss, the loss after
 shuffling less the loss before; \code{TRUE} for their ratio.}
@@ -41,6 +43,9 @@ shuffling less the loss before; \code{TRUE} for their ratio.}
 \item{lctl}{The settings of the learners named in \code{f}: a list named by
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
 \code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
+
+\item{by}{\code{NULL}, or a group for each row of \code{x} (labels, no missing
+values; \code{by = y} for the importance within each outcome class).}
 
 \item{...}{Not used by \code{print()}.}
 }
@@ -52,7 +57,10 @@ before shuffling; \code{rep}, the increase or ratio of every shuffle (one
 row per column, one column per shuffle); \code{perm}, the shuffles (an
 array of \code{nrow(x)} rows, \code{nrep} columns and one slice per column of
 \code{x}: \code{perm[i, r, j]} is the row whose value of column \code{j} row \code{i}
-takes in shuffle \code{r}); \code{loss} and \code{ratio}.
+takes in shuffle \code{r}); \code{loss} and \code{ratio}; with \code{by} also \code{byimp} (one
+row per group and column: \code{grp}, \code{term}, \code{imp}, \code{sd}; groups in the
+order of a factor's levels, or sorted) and \code{bybase}, the loss before
+shuffling in each group.
 }
 \description{
 How much worse a risk tool predicts when one of its inputs is made
@@ -83,6 +91,19 @@ called once, on the rows of \code{x} followed by every shuffled copy, so a
 learner is fitted once. With learners the loss is measured on the rows
 they were fitted to; for the loss on new rows, give \code{f} as a function
 and \code{x} and \code{y} as the new rows.
+
+With \code{loss = "ce"}, for a 0/1 outcome and predictions that are
+probabilities of 1 (or 0/1 forecasts), the loss is the classification
+error \eqn{\ell_i = 1\{1(\hat f_i > 1/2) \ne y_i\}}{l_i = 1(1(f_i > 1/2)
+!= y_i)}, so \code{imp} is the rise in the share misclassified (Berk 2019,
+sec. 5.5.2: importance in units of forecasting accuracy). With \code{by}
+(\code{by = y} for Berk's importance by outcome class) the same shuffles,
+made over all the rows, are also scored within each group \eqn{h}:
+\eqn{L^{(h)} = n_h^{-1} \sum_{i \in h} \ell_i}{L_h = mean over i in h of
+l_i} before and after each shuffle, giving \code{byimp} and \code{bybase}; for
+the class \eqn{y = 1} under \code{"ce"} it is the rise in the share of
+failures forecast as successes. A cut other than 1/2 (Berk's costs):
+give \code{f} as a function returning 0/1 forecasts at that cut.
 
 The shuffles are drawn in the compiled core from \code{seed}, the same on
 every platform; \code{perm} returns them, so that every value can be checked.

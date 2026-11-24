@@ -28,6 +28,19 @@
 #' they were fitted to; for the loss on new rows, give `f` as a function
 #' and `x` and `y` as the new rows.
 #'
+#' With `loss = "ce"`, for a 0/1 outcome and predictions that are
+#' probabilities of 1 (or 0/1 forecasts), the loss is the classification
+#' error \eqn{\ell_i = 1\{1(\hat f_i > 1/2) \ne y_i\}}{l_i = 1(1(f_i > 1/2)
+#' != y_i)}, so `imp` is the rise in the share misclassified (Berk 2019,
+#' sec. 5.5.2: importance in units of forecasting accuracy). With `by`
+#' (`by = y` for Berk's importance by outcome class) the same shuffles,
+#' made over all the rows, are also scored within each group \eqn{h}:
+#' \eqn{L^{(h)} = n_h^{-1} \sum_{i \in h} \ell_i}{L_h = mean over i in h of
+#' l_i} before and after each shuffle, giving `byimp` and `bybase`; for
+#' the class \eqn{y = 1} under `"ce"` it is the rise in the share of
+#' failures forecast as successes. A cut other than 1/2 (Berk's costs):
+#' give `f` as a function returning 0/1 forecasts at that cut.
+#'
 #' The shuffles are drawn in the compiled core from `seed`, the same on
 #' every platform; `perm` returns them, so that every value can be checked.
 #'
@@ -40,7 +53,10 @@
 #' @param y The outcome at the rows of `x`: one finite number per row.
 #' @param nrep The shuffles of each column: one whole number from 1.
 #' @param loss `"se"`, the squared error (the Brier score for a 0/1
-#'   outcome), or `"ae"`, the absolute error.
+#'   outcome), `"ae"`, the absolute error, or `"ce"`, the classification
+#'   error at 1/2 (a 0/1 `y`).
+#' @param by `NULL`, or a group for each row of `x` (labels, no missing
+#'   values; `by = y` for the importance within each outcome class).
 #' @param ratio `FALSE` for the increase of the loss, the loss after
 #'   shuffling less the loss before; `TRUE` for their ratio.
 #' @param seed The seed of the shuffles: one number, at least 0.
@@ -54,7 +70,10 @@
 #'   row per column, one column per shuffle); `perm`, the shuffles (an
 #'   array of `nrow(x)` rows, `nrep` columns and one slice per column of
 #'   `x`: `perm[i, r, j]` is the row whose value of column `j` row `i`
-#'   takes in shuffle `r`); `loss` and `ratio`.
+#'   takes in shuffle `r`); `loss` and `ratio`; with `by` also `byimp` (one
+#'   row per group and column: `grp`, `term`, `imp`, `sd`; groups in the
+#'   order of a factor's levels, or sorted) and `bybase`, the loss before
+#'   shuffling in each group.
 #' @references
 #'   Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5-32.
 #'   \doi{10.1023/A:1010933404324}
@@ -76,8 +95,8 @@
 #' xpimp(x, f, y, nrep = 5)
 #' xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
 #' @export
-xpimp <- function(x, f, y, nrep = 10, loss = c("se", "ae"), ratio = FALSE,
-                  seed = 1, lctl = list()) {
+xpimp <- function(x, f, y, nrep = 10, loss = c("se", "ae", "ce"),
+                  ratio = FALSE, seed = 1, lctl = list(), by = NULL) {
   fn <- "xpimp"
   a <- .xpck(x, f, y, lctl, fn)
   x <- a$x
@@ -85,26 +104,53 @@ xpimp <- function(x, f, y, nrep = 10, loss = c("se", "ae"), ratio = FALSE,
   p <- ncol(x)
   y <- .xpy(y, n, fn)
   nrep <- .cknum(nrep, "nrep", fn, min = 1, whole = TRUE)
-  loss <- .ckarg(loss, c("se", "ae"), "loss", fn)
+  loss <- .ckarg(loss, c("se", "ae", "ce"), "loss", fn)
+  if (loss == "ce" && !all(y == 0 | y == 1)) {
+    .ckstop(fn, "`loss = \"ce\"` needs `y` of 0 and 1")
+  }
   if (!isTRUE(ratio) && !isFALSE(ratio)) {
     .ckstop(fn, "`ratio` must be TRUE or FALSE")
   }
   seed <- .cknum(seed, "seed", fn, min = 0)
+  if (!is.null(by) && (length(by) != n || anyNA(by) || !is.atomic(by))) {
+    .ckstop(fn, paste("`by` must be NULL or one label per row of `x`, %d,",
+                      "none missing"), n)
+  }
   .xpbig(n * p * nrep, p, "nrep", fn)
   d <- .Call(C_clab_r_xpperm, x, nrep, seed)
   v <- .xpf(f, x, y, lctl, rbind(x, d$des), fn)
-  k <- .Call(C_clab_r_xpimp, y, v[seq_len(n)], v[-seq_len(n)], p, nrep,
-             match(loss, c("se", "ae")) - 1L, ratio)
+  # the classification error is the absolute error of 0/1 forecasts
+  if (loss == "ce") v <- as.numeric(v > 0.5)
+  lc <- if (loss == "se") 0L else 1L
+  k <- .Call(C_clab_r_xpimp, y, v[seq_len(n)], v[-seq_len(n)], p, nrep, lc,
+             ratio)
   rep <- k$rep
   dimnames(rep) <- list(a$nm, NULL)
   st <- k$st
-  structure(
-    list(imp = data.frame(term = a$nm, imp = st[1L + seq_len(p)],
-                          sd = st[1L + p + seq_len(p)]),
-         base = st[1L], rep = rep, perm = d$perm, loss = loss,
-         ratio = ratio),
-    class = "xpimp"
-  )
+  o <- list(imp = data.frame(term = a$nm, imp = st[1L + seq_len(p)],
+                             sd = st[1L + p + seq_len(p)]),
+            base = st[1L], rep = rep, perm = d$perm, loss = loss,
+            ratio = ratio)
+  if (!is.null(by)) o <- c(o, .xpby(by, y, v, n, p, nrep, lc, ratio, a$nm))
+  structure(o, class = "xpimp")
+}
+
+#' xpimp(by =): the same shuffled predictions scored within each group.
+#' @noRd
+.xpby <- function(by, y, v, n, p, nrep, lc, ratio, nm) {
+  lv <- if (is.factor(by)) levels(by) else sort(unique(by), method = "radix")
+  lv <- lv[lv %in% by]
+  blk <- (seq_len(p * nrep) - 1L) * n
+  s <- lapply(lv, function(h) {
+    i <- which(by == h)
+    .Call(C_clab_r_xpimp, y[i], v[i], v[n + as.vector(outer(i, blk, "+"))],
+          p, nrep, lc, ratio)$st
+  })
+  list(byimp = data.frame(grp = rep(as.character(lv), each = p),
+                          term = rep(nm, length(lv)),
+                          imp = unlist(lapply(s, `[`, 1L + seq_len(p))),
+                          sd = unlist(lapply(s, `[`, 1L + p + seq_len(p)))),
+       bybase = stats::setNames(vapply(s, `[`, 0, 1L), as.character(lv)))
 }
 
 #' @rdname xpimp
@@ -137,6 +183,20 @@ print.xpimp <- function(x, ...) {
 #' dropped), or the values given. The rows are written in the compiled
 #' core; `f` is called once on all of them.
 #'
+#' With `scale = "clogit"`, `f` returns the probability \eqn{p} of one of
+#' two classes and each prediction is put on the centred logit scale of
+#' Berk (2019, sec. 5.5.3) and of `randomForest::partialPlot()` before the
+#' average: \eqn{\log p - (\log p + \log(1 - p)) / 2 = \mathrm{logit}(p) /
+#' 2}{log p - (log p + log(1 - p)) / 2 = logit(p) / 2}, with \eqn{p} kept
+#' within the machine epsilon of 0 and 1, so
+#' \deqn{pd(g) = \frac{1}{n} \sum_{i=1}^n \frac{1}{2}
+#'   \mathrm{logit}\,\hat f(x_{i,-v}, x_v = g).}{pd(g) = mean over i of
+#'   logit(f(x_i with column v set to g)) / 2.}
+#' More than two classes (the centring over all \eqn{K} logits) need the
+#' vote shares of [rfcls()]: `predict(fit, z, "clogit")` gives that scale
+#' for each class, and a function returning one column of it can be given
+#' as `f` with the default `scale`.
+#'
 #' @inheritParams xpimp
 #' @param v The input: the name or the number of one column of `x`.
 #' @param y The outcome at the rows of `x`, needed only to fit the learners
@@ -145,9 +205,11 @@ print.xpimp <- function(x, ...) {
 #'   values of the grid (at least two).
 #' @param gtype `"even"` for points evenly spaced over the column's range,
 #'   `"quant"` for its quantiles.
+#' @param scale `"resp"`, the predictions as they are, or `"clogit"`,
+#'   probabilities of one of two classes on the centred logit scale.
 #' @return An object of class `xppdp`, a list: `pd`, a data frame with the
 #'   grid (`grid`) and the partial dependence there (`pd`); `term`, the
-#'   input's name; and `n`, the rows averaged.
+#'   input's name; `n`, the rows averaged; and `scale`.
 #' @references
 #'   Friedman, J. H. (2001). Greedy function approximation: a gradient
 #'   boosting machine. *Annals of Statistics*, 29(5), 1189-1232.
@@ -160,18 +222,28 @@ print.xpimp <- function(x, ...) {
 #' xppdp(x, f, "age", grid = 5)
 #' @export
 xppdp <- function(x, f, v, y = NULL, grid = 20, gtype = c("even", "quant"),
-                  lctl = list()) {
+                  lctl = list(), scale = c("resp", "clogit")) {
   fn <- "xppdp"
   a <- .xpck(x, f, y, lctl, fn)
   x <- a$x
   j <- .xpv(v, a$nm, fn)
   g <- .xpg(x, j, grid, gtype, fn)
+  scale <- .ckarg(scale, c("resp", "clogit"), "scale", fn)
   .xpbig(nrow(x) * length(g), ncol(x), "grid", fn)
   d <- .Call(C_clab_r_xpcpd, x, j, g)
   colnames(d) <- colnames(x)
-  pd <- .Call(C_clab_r_xppd, .xpf(f, x, y, lctl, d, fn), nrow(x), length(g))
+  pr <- .xpf(f, x, y, lctl, d, fn)
+  if (scale == "clogit") {
+    if (any(pr < 0 | pr > 1)) {
+      .ckstop(fn, "`scale = \"clogit\"` needs predictions from 0 to 1")
+    }
+    e <- .Machine$double.eps
+    pr <- pmin(pmax(pr, e), 1 - e)
+    pr <- 0.5 * (log(pr) - log1p(-pr))
+  }
+  pd <- .Call(C_clab_r_xppd, pr, nrow(x), length(g))
   structure(list(pd = data.frame(grid = g, pd = pd), term = a$nm[j],
-                 n = nrow(x)),
+                 n = nrow(x), scale = scale),
             class = "xppdp")
 }
 
