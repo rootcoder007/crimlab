@@ -6,7 +6,7 @@
 #' negative predictive values, the share and number predicted positive and
 #' the Matthews correlation, each with its ratio to the base group and, for
 #' the first eight, a Wilson score interval (Wilson 1927). A case is
-#' predicted positive when its score exceeds `cut`. No single metric
+#' predicted positive when its score exceeds its group's `cut`. No single metric
 #' defines fairness, and when base rates differ between groups the error
 #' rates and the predictive values cannot all be equal at once
 #' (Chouldechova 2017); the table shows which differ, not which should not.
@@ -31,24 +31,59 @@
 #' value (`Inf` or `NaN` when that value is 0). The rates describe the
 #' tool on these cases; they say nothing about any one person scored.
 #'
+#' The column `fnfp` is \eqn{FN / FP}, the false negatives per false
+#' positive: the cost ratio row of the tables of Berk (2019, sec. 7.3), and
+#' the quantity whose equality across groups Berk et al. (2021) call
+#' treatment equality. It is an IEEE division: `Inf` when there are false
+#' negatives and no false positive, `NaN` when there are neither.
+#'
+#' A cut per group (`cut` with one value for each group, in the order of
+#' the groups) gives group \eqn{g} the rule \eqn{s_i > c_g}{s_i > c_g}:
+#' the device by which Berk (2019, sec. 7.3) trades the rates of one group
+#' against another's. Every count, rate and interval is then that of
+#' group \eqn{g} under its own cut.
+#'
+#' @section Bootstrap:
+#' With `nboot` \eqn{= B > 0}{= B > 0}, each replicate redraws the
+#' \eqn{n_g} cases of each group \eqn{g} with replacement, the group sizes
+#' held (a stratified bootstrap; since a case enters only through its
+#' cell, this is a multinomial draw of the four counts of each group at
+#' their observed shares), and recomputes the eleven metrics and their
+#' ratios to the base group. `blo`, `bhi` (metrics) and `rlo`, `rhi`
+#' (ratios) are the percentile ends, R's quantile of type 7 at
+#' \eqn{(1 - conf) / 2} and \eqn{(1 + conf) / 2} over the replicates in
+#' which the value is defined (a replicate with an empty denominator is
+#' left out; `NaN` when none is defined; an infinite value is kept, so an
+#' end can be `Inf`); the base group's own ratios, 1 in every replicate,
+#' get `NaN`. These are percentile intervals (Efron and Tibshirani 1993,
+#' ch. 13): no bias correction, and with few cases in a cell they can be
+#' far from their nominal coverage; the Wilson intervals of the first
+#' eight metrics in `lo` and `hi` do not change.
+#'
 #' Errors: `score` not finite, `y` not 0 or 1, missing or mismatched
-#' `grp`, `cut` not one number, an unknown `base`, `conf` outside (0, 1).
+#' `grp`, `cut` neither one number nor one per group, an unknown `base`,
+#' `conf` outside (0, 1), `nboot` not a whole number from 0.
 #'
 #' @param score Risk scores: finite numbers, one per case.
 #' @param y Outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param grp Group labels: numbers, text or a factor, one per case, no
 #'   missing values. Groups are ordered as the factor's levels, or sorted.
-#' @param cut The cut: one number.
+#' @param cut The cut: one number, or one number per group in the order of
+#'   the groups.
 #' @param base The group the ratios are taken against: its label, or its
 #'   position from 1.
 #' @param conf The confidence level of the intervals, strictly between 0
 #'   and 1.
+#' @param nboot The bootstrap replicates: a whole number from 0 (none).
+#' @param seed `NULL` to draw the seed of the bootstrap from R's generator,
+#'   so that [set.seed()] fixes it, or one whole number from 0.
 #' @return A list of data frames, one row per group with its label in
 #'   `group`: `cnt` (`tp`, `fp`, `tn`, `fn`, `n`), `met` (`acc`, `tpr`,
-#'   `tnr`, `fpr`, `fnr`, `ppv`, `npv`, `ppos`, `npos`, `mcc`; `NaN` where a
-#'   rate has an empty denominator), `rat` (each metric over the base
-#'   group's), `lo` and `hi` (the interval ends of the first eight metrics;
-#'   the last two columns `NaN`).
+#'   `tnr`, `fpr`, `fnr`, `ppv`, `npv`, `ppos`, `npos`, `mcc`, `fnfp`;
+#'   `NaN` where a rate has an empty denominator), `rat` (each metric over
+#'   the base group's), `lo` and `hi` (the Wilson ends of the first eight
+#'   metrics); with `nboot > 0` also `blo`, `bhi`, `rlo` and `rhi`, the
+#'   bootstrap ends of the metrics and of the ratios.
 #' @references Wilson, E. B. (1927). Probable inference, the law of
 #'   succession, and statistical inference. *Journal of the American
 #'   Statistical Association*, 22(158), 209-212.
@@ -57,15 +92,32 @@
 #'   Chouldechova, A. (2017). Fair prediction with disparate impact: a study
 #'   of bias in recidivism prediction instruments. *Big Data*, 5(2),
 #'   153-163. \doi{10.1089/big.2016.0047}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
+#'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021).
+#'   Fairness in criminal justice risk assessments: the state of the art.
+#'   *Sociological Methods & Research*, 50(1), 3-44.
+#'   \doi{10.1177/0049124118782533}
+#'
+#'   Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
+#'   Bootstrap*. New York: Chapman and Hall.
+#'   \doi{10.1007/978-1-4899-4541-9}
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 100)
 #' y <- rbinom(200, 1, ifelse(g == "a", 0.3, 0.5))
 #' s <- plogis(rnorm(200, ifelse(y == 1, 0.8, -0.8)))
 #' fair(s, y, g)$met
+#' # a cut per group, and bootstrap ends of the ratios
+#' r <- fair(s, y, g, cut = c(0.5, 0.6), nboot = 199, seed = 1)
+#' r$rat[, c("group", "fpr", "fnfp")]
+#' r$rlo[, c("group", "fpr", "fnfp")]
 #' @export
-fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95) {
-  .Call(C_clab_r_fair, score, y, grp, cut, base, conf)
+fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
+                 nboot = 0, seed = NULL) {
+  .Call(C_clab_r_fair, score, y, grp, cut, base, conf, nboot, seed)
 }
 
 #' Two-level model for multivariate trace evidence

@@ -429,7 +429,7 @@ SEXP C_clab_r_jtcal(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_jtacc(SEXP, SEXP, SEXP);
 SEXP C_clab_r_bjtc(SEXP, SEXP, SEXP);
 // The entry points of the specialist methods of R/spec.R (bdos.cpp).
-SEXP C_clab_r_fair(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_fair(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_fairdf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_tmpaud(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_lipaud(SEXP, SEXP, SEXP, SEXP);
@@ -941,7 +941,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_jtcal", fn<&C_clab_r_jtcal>(), 6},
     {"C_clab_r_jtacc", fn<&C_clab_r_jtacc>(), 3},
     {"C_clab_r_bjtc", fn<&C_clab_r_bjtc>(), 3},
-    {"C_clab_r_fair", fn<&C_clab_r_fair>(), 6},
+    {"C_clab_r_fair", fn<&C_clab_r_fair>(), 8},
     {"C_clab_r_fairdf", fn<&C_clab_r_fairdf>(), 7},
     {"C_clab_r_tmpaud", fn<&C_clab_r_tmpaud>(), 5},
     {"C_clab_r_lipaud", fn<&C_clab_r_lipaud>(), 4},

@@ -28,27 +28,49 @@ bool fair(Ctx &c, Val &out) {
   CK(bin01(c, a[1], "y", n, y));
   Lab g;
   CK(codes(c, a[2], "grp", n, g));
-  const double ct = val1d(c, "cut", 0.5);
-  if (std::isnan(ct)) return c.fail("`cut` must be one number.");
+  const int G = g.g;
+  // one cut, or one per group in the order of the groups
+  std::vector<double> ct(sat<std::size_t>(G), 0.5);
+  if (c.has("cut")) {
+    Dv cv;
+    const bool ok = num(c, c["cut"], "cut", cv) && (cv.n() == 1 || cv.n() == sat<std::size_t>(G));
+    c.err.clear();
+    if (!ok) return c.fail("`cut` must be one number, or one per group (%d, in their order).", G);
+    for (int j = 0; j < G; ++j) {
+      ct[j] = cv[cv.n() == 1 ? 0 : sat<std::size_t>(j)];
+      if (std::isnan(ct[j])) return c.fail("`cut` must be one number, or one per group (%d, in their order).", G);
+    }
+  }
   Val d1;
   int b = 0;
   CK(rref(c, arg(c, "base", d1, 1), g.lev, "ref", "group", b));
   double z = 0.0;
   CK(zconf(c, "conf", 0.95, z));
-  const int G = g.g;
-  std::vector<double> w(sat<std::size_t>(41) * G);
-  double *cnt = w.data(), *met = cnt + 5 * G, *rat = met + 10 * G, *lo = rat + 10 * G, *hi = lo + 8 * G;
-  if (clab_fair(s.p(), y.data(), g.code.data(), sat<int>(n), G, ct, b - 1, z, cnt, met, rat, lo, hi) !=
-      CLAB_OK) {
+  int B = 0;
+  CK(wholed(c, "nboot", 0, 0, B));
+  if (22.0 * B * G > kutil::maxcell) {
+    return c.fail("`nboot` must be at most %.0f.", std::floor(kutil::maxcell / (22.0 * G)));
+  }
+  unsigned int sv = 0;
+  if (B > 0) CK(seed(c, sv));
+  const std::size_t gx = sat<std::size_t>(G);
+  std::vector<double> w(43 * gx + (B > 0 ? 44 * gx + 22 * gx * sat<std::size_t>(B) + 32 * gx : 0));
+  double *cnt = w.data(), *met = cnt + 5 * gx, *rat = met + 11 * gx, *lo = rat + 11 * gx, *hi = lo + 8 * gx,
+         *blo = hi + 8 * gx, *bhi = blo + 11 * gx, *rlo = bhi + 11 * gx, *rhi = rlo + 11 * gx, *wk = rhi + 11 * gx;
+  if (B == 0) blo = bhi = rlo = rhi = wk = nullptr;
+  if (clab_fairb(s.p(), y.data(), g.code.data(), sat<int>(n), G, ct.data(), b - 1, z, B, sv, cnt, met, rat, lo,
+                 hi, blo, bhi, rlo, rhi, wk) != CLAB_OK) {
     return c.fail("the kernel refused the input.");
   }
   static const char *const cn[] = {"tp", "fp", "tn", "fn", "n"};
-  static const char *const mn[] = {"acc", "tpr", "tnr", "fpr", "fnr", "ppv", "npv", "ppos", "npos", "mcc"};
-  const double *src[5] = {cnt, met, rat, lo, hi};
-  const int wd[5] = {5, 10, 10, 8, 8};
-  static const char *const nm[] = {"cnt", "met", "rat", "lo", "hi"};
+  static const char *const mn[] = {"acc", "tpr", "tnr", "fpr", "fnr", "ppv", "npv", "ppos", "npos", "mcc", "fnfp"};
+  const double *src[9] = {cnt, met, rat, lo, hi, blo, bhi, rlo, rhi};
+  const int wd[9] = {5, 11, 11, 8, 8, 11, 11, 11, 11};
+  static const char *const nm[] = {"cnt", "met", "rat", "lo", "hi", "blo", "bhi", "rlo", "rhi"};
   out = vobj();
-  for (int t = 0; t < 5; ++t) put(out, nm[t], gframe("group", g.lev, t == 0 ? cn : mn, wd[t], G, src[t]));
+  for (int t = 0; t < (B > 0 ? 9 : 5); ++t) {
+    put(out, nm[t], gframe("group", g.lev, t == 0 ? cn : mn, wd[t], G, src[t]));
+  }
   return true;
 }
 
