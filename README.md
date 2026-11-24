@@ -777,7 +777,7 @@ who reviewed this work before it was a package.
 
 ## Licence
 
-GPL-3.0-or-later; versions up to 0.0.4 were released under Apache-2.0.
+AGPL-3.0-or-later; versions up to 0.0.4 were released under Apache-2.0.
 See `LICENSE` and `NOTICE`.
 
 ## Python and other languages
