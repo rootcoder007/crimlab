@@ -11,6 +11,27 @@
 // labels with the decimal point ".", so the text does not depend on the
 // locale.
 
+// The functions whose results are drawn here (jsvg5.inc) that are
+// defined after this file.
+bool cateq(Ctx &c, Val &out);
+bool cstcrv(Ctx &c, Val &out);
+bool ratetc(Ctx &c, Val &out);
+namespace ev {
+bool cmprk(Ctx &c, Val &out);
+bool rskval(Ctx &c, Val &out);
+}  // namespace ev
+namespace vr {
+bool crcar(Ctx &c, Val &out);
+bool gbtrj(Ctx &c, Val &out);
+bool mlvlgt(Ctx &c, Val &out);
+bool qntreg(Ctx &c, Val &out);
+}  // namespace vr
+namespace pl {
+bool itsreg(Ctx &c, Val &out);
+bool locqt(Ctx &c, Val &out);
+bool sndcmp(Ctx &c, Val &out);
+}  // namespace pl
+
 namespace sv {
 
 enum Kind { LINE, STEP, POLY, PTS, SEG, TXT };
@@ -1002,6 +1023,7 @@ inline bool bsdid(In s) {
 #include "jsvg3.inc"
 #include "jncvp.inc"
 #include "jsvg4.inc"
+#include "jsvg5.inc"
 
 // The plots: the function that makes the rows and the one that draws them.
 struct Plot {
@@ -1114,7 +1136,22 @@ const Plot plots[] = {
     {"xpale", xpale, rxpale},
     {"xpcp", xpcp, rxpcp},
     {"xpshap", xpshap, rxpshap},
-    {"enpath", enpath, renpath}};
+    {"enpath", enpath, renpath},
+    {"cartr", cartr, rcartr},
+    {"cateq", cateq, rcateq},
+    {"cmprk", ev::cmprk, rcmprk},
+    {"crcar", vr::crcar, rcrcar},
+    {"cstcrv", cstcrv, rcstcrv},
+    {"gbtrj", vr::gbtrj, rgbtrj},
+    {"itsreg", pl::itsreg, ritsreg},
+    {"locqt", pl::locqt, rlocqt},
+    {"mlvlgt", vr::mlvlgt, rmlvlgt},
+    {"qntreg", vr::qntreg, rqntreg},
+    {"ratetc", ratetc, rratetc},
+    {"rfcls", rfcls, rrfcls},
+    {"rskval", ev::rskval, rrskval},
+    {"sgbst", sgbst, rsgbst},
+    {"sndcmp", pl::sndcmp, rsndcmp}};
 
 }  // namespace sv
 

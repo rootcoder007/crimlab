@@ -7887,6 +7887,9 @@ def plotsvg(
     what: Any = None,
     units: Any = None,
     terms: Any = None,
+    stack: Any = None,
+    by: Any = None,
+    term: Any = None,
 ) -> Any:
     """A plot of the package drawn as a standalone SVG document.
 
@@ -7896,7 +7899,10 @@ def plotsvg(
     ``plotcoh``, or any function whose result R draws with ``plot()``:
     ``evtst``, ``stgdid``, ``synthc``, ``sdidx``, ``didfe``, ``cntreg``,
     ``kmrec``, ``rdloc``, ``indgap``, ``xpimp``, ``xppdp``, ``xpale``,
-    ``xpcp``, ``xpshap``, ``enpath`` and the others; a wrong name is
+    ``xpcp``, ``xpshap``, ``enpath``, ``cartr``, ``cateq``, ``cmprk``,
+    ``crcar``, ``cstcrv``, ``gbtrj``, ``itsreg``, ``locqt``, ``mlvlgt``,
+    ``qntreg``, ``ratetc``, ``rfcls``, ``rskval``, ``sgbst``, ``sndcmp``
+    and the others; a wrong name is
     answered with the full list) on ``args``, a dict of that function's
     own arguments, and draws what it returns the way R draws it: a white page, a black
     box, a bold title, the ``palette`` of :func:`plotopt` (``"grey"`` by
@@ -7908,8 +7914,11 @@ def plotsvg(
     ``smdbal``: ``"dots"`` or ``"hist"``, the densities of each arm, the
     covariates weighted by ``w``, over shared bins),
     ``what`` (``yoypx``: ``"pctchg"`` or ``"value"``), ``units``
-    (``lmdix``: the units to sum over) and ``terms`` (the fixed-effects
-    fits: the coefficients to show).
+    (``lmdix``: the units to sum over), ``terms`` (the fixed-effects
+    fits: the coefficients to show), ``stack`` (``cmprk``: a panel per
+    group with the causes stacked), ``by`` (``cstcrv``: ``"cost"`` or
+    ``"share"`` on the x axis) and ``term`` (``qntreg``: the coefficient to
+    show, by default the second).
 
     The result has the document as text in ``svg`` (write it to a file
     ending in ``.svg``, or show it in a notebook) and what the function
@@ -7938,6 +7947,9 @@ def plotsvg(
         what=what,
         units=units,
         terms=terms,
+        stack=stack,
+        by=by,
+        term=term,
     )
 
 
