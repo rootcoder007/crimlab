@@ -64,6 +64,12 @@
 #' `grp`, `cut` neither one number nor one per group, an unknown `base`,
 #' `conf` outside (0, 1), `nboot` not a whole number from 0.
 #'
+#' Berk (2019, sec. 5.4) calls the rates given the outcome (`tpr`, `tnr`, `fpr`,
+#' `fnr`) classification error and those given the prediction (`ppv`, `npv`)
+#' forecasting accuracy; in sec. 6.4 he reads fairness as their equality across
+#' groups (classification error equality, forecasting accuracy equality) and
+#' that of `ppos` (forecasting equality).
+#'
 #' @param score Risk scores: finite numbers, one per case.
 #' @param y Outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param grp Group labels: numbers, text or a factor, one per case, no

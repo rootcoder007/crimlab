@@ -18,6 +18,15 @@
 #' own random numbers and uses quantile bins on columns of many values);
 #' tests compare their errors on known functions instead.
 #'
+#' For forecasts whose errors have unequal costs Berk (2019, sec. 5.5) builds
+#' the costs into a classification forest by drawing each tree's sample
+#' stratified by class. Here case weights with `repl = TRUE`, larger for the
+#' costlier class, shift the class mix of the bags in expectation; or the
+#' probabilities are cut: by his eq. 4.3 the class of least expected cost is
+#' failure when the probability exceeds \eqn{R_{fp} / (R_{fp} + R_{fn})}{Rfp /
+#' (Rfp + Rfn)}, \eqn{R_{fp}}{Rfp} and \eqn{R_{fn}}{Rfn} the costs of a false
+#' positive and a false negative.
+#'
 #' @section Case weights:
 #' Case weights \eqn{w_i > 0}{w_i > 0} (`w`) enter in one of two ways, so
 #' that the forest is grown for the population in which row \eqn{i}
@@ -134,6 +143,9 @@
 #'   heterogeneous treatment effects using random forests. *Journal of the
 #'   American Statistical Association*, 113(523), 1228-1242.
 #'   \doi{10.1080/01621459.2017.1319839}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
+#'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(400 * 4), 400)
