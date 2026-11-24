@@ -17,7 +17,7 @@ namespace {
 const int N = 600, NT = 300, P = 5;
 double X[N * P], XT[NT * P], Y[N], YB[N], FT[NT], PT[NT], PR[NT], PR2[NT],
     OOB[N];
-double W[P * 255 + N + 512 + NT + 2 * N + 5 * (2 * N + 1)];
+double W[P * 255 + N + 768 + NT + 2 * N + 5 * (2 * N + 1) + N];
 int HON = 0;
 double IMB = 0.0;
 int IW[(N + NT) * P / 4 + 1 + 3 * N + 1 + P + N + NT];

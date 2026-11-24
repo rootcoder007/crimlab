@@ -480,7 +480,7 @@ SEXP C_clab_r_enpath(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                      SEXP, SEXP);
 SEXP C_clab_r_lgtreg(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rfor(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
-                   SEXP);
+                   SEXP, SEXP);
 SEXP C_clab_r_dmlx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -986,7 +986,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_ctabx", fn<&C_clab_r_ctabx>(), 7},
     {"C_clab_r_enpath", fn<&C_clab_r_enpath>(), 12},
     {"C_clab_r_lgtreg", fn<&C_clab_r_lgtreg>(), 5},
-    {"C_clab_r_rfor", fn<&C_clab_r_rfor>(), 11},
+    {"C_clab_r_rfor", fn<&C_clab_r_rfor>(), 12},
     {"C_clab_r_dmlx", fn<&C_clab_r_dmlx>(), 27},
     {"C_clab_r_suplrn", fn<&C_clab_r_suplrn>(), 14},
     {"C_clab_r_hdbang", fn<&C_clab_r_hdbang>(), 9},

@@ -15,7 +15,8 @@ rfor(
   repl = TRUE,
   hon = FALSE,
   imb = 0,
-  seed = 1
+  seed = 1,
+  w = NULL
 )
 }
 \arguments{
@@ -53,6 +54,9 @@ node's rows (and one row): one number from 0 to below 0.5 ('grf' uses
 
 \item{seed}{The seed of the draws: one number, at least 0. The same
 seed and data give the same forest.}
+
+\item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
+finite numbers (see the section on case weights).}
 }
 \value{
 A list: \code{pred}, the predictions at the rows of \code{newx}, and
@@ -79,6 +83,43 @@ nothing. The forest is not bit-for-bit that of 'ranger' (it draws its
 own random numbers and uses quantile bins on columns of many values);
 tests compare their errors on known functions instead.
 }
+\section{Case weights}{
+
+Case weights \eqn{w_i > 0}{w_i > 0} (\code{w}) enter in one of two ways, so
+that the forest is grown for the population in which row \eqn{i}
+counts \eqn{w_i} times, and the weights are never applied twice. With
+\code{repl = TRUE} each of the \eqn{m = \mathrm{round}(f n)}{m = round(f n)}
+draws of a bag (\eqn{f} = \code{frac}) is row \eqn{i} with probability
+\eqn{w_i / \sum_k w_k}{w_i / sum_k w_k}, as the \code{case.weights} of
+'ranger', and each draw then counts once in the tree. With
+\code{repl = FALSE} the bag is drawn as without weights (all the rows when
+\code{frac = 1}), and the rows of a node \eqn{N} carry their weights: its
+value is \eqn{\bar y_N = \sum_{i \in N} w_i y_i / \sum_{i \in N}
+w_i}{ybar_N = sum_(i in N) w_i y_i / sum_(i in N) w_i}, and the split
+of \eqn{N} into \eqn{L} and \eqn{R} maximises
+\deqn{\frac{(\sum_{i \in L} w_i y_i)^2}{\sum_{i \in L} w_i} +
+\frac{(\sum_{i \in R} w_i y_i)^2}{\sum_{i \in R} w_i},}{(sum_(i in L)
+w_i y_i)^2 / sum_(i in L) w_i + (sum_(i in R) w_i y_i)^2 / sum_(i in R)
+w_i,}
+which is to minimise the weighted sum of squares \eqn{\sum_{c \in \{L,
+R\}} \sum_{i \in c} w_i (y_i - \bar y_c)^2}{sum_c sum_(i in c) w_i (y_i
+- ybar_c)^2}; the honest leaf means are weighted alike. A split must
+improve on no split by more than a relative 1e-12, and the first such
+best split in the order of columns tried and of cut points is kept.
+\code{minnode} and \code{imb} count rows, not weights, and the out-of-bag
+prediction is the unweighted mean over the trees that left the row
+out. Whole-number weights: with \code{repl = FALSE}, \code{frac = 1},
+\code{minnode = 1} and \code{imb = 0} the trees predict the rows of \code{x} as the
+trees grown on the rows written out \eqn{w_i} times (tests); with
+\code{repl = TRUE} the bags have the distribution of bags of the same size
+drawn from those copies, so the two forests agree in distribution, not
+draw for draw (tests: the mean of a forest of unsplit trees is the
+weighted mean of \code{y} within its Monte Carlo error, and forests with
+splits agree within theirs). Without \code{w} every row weighs 1 and the
+forest is the same, draw for draw, as before weights existed. The
+weights are not a sampling design: no variance is computed from them.
+}
+
 \section{Defaults}{
  The defaults were chosen by test error against the true
 function over four data-generating functions (a sparse linear one,

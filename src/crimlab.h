@@ -1673,12 +1673,26 @@ int clab_catchk(const int *code, int n, int k, const int *fold, int nmin,
  * the leaf means, a leaf with no row of it taking its deepest such
  * ancestor's mean. Out: pred (nt), the mean
  * over trees; oob (NULL or n), the mean over the trees whose bag left the
- * row out (NaN if none). work: p 255 + 3n + 512 + nt + 5 (2n + 1)
+ * row out (NaN if none). work: p 255 + 4n + 768 + nt + 5 (2n + 1)
  * doubles; iwork: ceil((n + nt) p / 4) + 4n + nt + p + 1 ints. */
 int clab_rfor(const double *x, int n, int p, const double *y,
               const double *xt, int nt, int ntree, int mtry, int minnode,
               double frac, int repl, int hon, double imb, unsigned int seed,
               double *pred, double *oob, double *work, int *iwork);
+
+/* clab_rfor with case weights w (n positive finite numbers; NULL, every
+ * row 1). With repl, the bag's round(frac n) draws pick row i with
+ * probability w_i / sum w, and each draw counts once in the tree. Without
+ * repl, the bag is drawn as without weights (all rows when frac is 1), and
+ * a node's value, its split criterion sum_c (sum_{i in c} w_i y_i)^2 /
+ * sum_{i in c} w_i over its children c, and the honest leaf means weight
+ * its rows by w. minnode and imb count rows, not weights; the out-of-bag
+ * mean is over trees, unweighted. CLAB_EDOM also for a weight that is not
+ * positive and finite. */
+int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork);
 
 /* ------------------------------------------------------------------------
  * Causal: double machine learning by cross-fitting (Chernozhukov et al.
