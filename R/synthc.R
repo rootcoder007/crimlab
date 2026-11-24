@@ -12,8 +12,8 @@
 #'   = argmin sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 subject to w_j >= 0,
 #'   sum_j w_j = 1.}
 #' The problem is the nearest point of a convex hull to the origin, solved
-#' exactly by Wolfe's (1976) minimum-norm-point algorithm. The weights
-#' match the outcomes before adoption only, not separate predictors. The
+#' exactly by Wolfe's (1976) minimum-norm-point algorithm. Without `x` the
+#' weights match the outcomes before adoption only. The
 #' effect in each period is the gap \eqn{\hat\alpha_t = y_{1t} - \sum_j
 #' \hat w_j y_{jt}}{gap_t = y_1t - sum_j w_j y_jt}, and the fit is
 #' summarised by the root mean squared gap before and after adoption,
@@ -33,6 +33,29 @@
 #' unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
 #' with few comparison units the test cannot reject at the usual levels.
 #'
+#' @section Predictors:
+#' With `x`, \eqn{K} columns of predictors (Abadie, Diamond and Hainmueller
+#' 2010: the covariates of their \eqn{X_1}, \eqn{X_0}), each unit's
+#' predictor \eqn{k} is its mean over its periods before adoption,
+#' \eqn{\bar x_{jk}}{xbar_jk}, divided by \eqn{s_k}, the standard deviation
+#' of \eqn{\bar x_{\cdot k}}{xbar_.k} over all \eqn{J + 1} units
+#' (denominator \eqn{J}), and the weights solve
+#' \deqn{\min_{w} \sum_{t \le T_0} \Big(y_{1t} - \sum_j w_j y_{jt}\Big)^2 +
+#'   \sum_{k = 1}^{K} \frac{v_k}{s_k^2} \Big(\bar x_{1k} - \sum_j w_j \bar
+#'   x_{jk}\Big)^2}{min_w sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 +
+#'   sum_k (v_k / s_k^2) (xbar_1k - sum_j w_j xbar_jk)^2}
+#' over the same simplex, by the same algorithm (the \eqn{K} predictors
+#' are \eqn{K} more rows of the matched matrix). `v` is the importance of
+#' each standardised predictor against one period's outcome, fixed by the
+#' user: 1 by default. The data-driven choice of Abadie, Diamond and
+#' Hainmueller, \eqn{V} minimising the fit of the outcomes before adoption
+#' over the weights it implies, is a nested non-convex problem and is not
+#' done; nor are the outcomes dropped from the match, as they are when
+#' only a few of their averages enter \eqn{X}. The gaps, `rmspepre` and
+#' the placebos (each with the same `x` and `v`) are those of the
+#' outcomes alone. A predictor with the same mean in every unit is
+#' refused (it cannot be standardised and does not inform the weights).
+#'
 #' A good fit before adoption is needed for the gap after it to mean
 #' anything: read `rmspepre` against the size of the effect. The method
 #' assumes the treated unit lies within the range of the comparison units
@@ -50,6 +73,11 @@
 #'   `NA`, 0 or `Inf` on the rows of the comparison units. Exactly one
 #'   unit is treated, from a period after the first.
 #' @param plac `TRUE` to run the placebo test.
+#' @param x `NULL`, or predictors: a numeric matrix (or vector) of finite
+#'   numbers with one row per row of `y`; only the rows before adoption
+#'   are read.
+#' @param v The weight of each standardised predictor: one positive
+#'   number, or one per column of `x`.
 #' @return An object of class `synthc`, a list: `weights` (`unit`, `w`);
 #'   `path` (`time`, `treated`, `synth`, `gap`); `fit`, one row:
 #'   `rmspepre`, `rmspepost`, their `ratio` and the placebo `p` (`NA`
@@ -75,9 +103,12 @@
 #' s <- synthc(d$rate, d$town, d$year, d$first)
 #' s
 #' s$path
+#' # with a predictor: a share of young residents, say
+#' d$young <- 0.2 + i / 100 + (d$year - 2010) / 1000
+#' synthc(d$rate, d$town, d$year, d$first, x = d$young, v = 5)$weights
 #' @export
-synthc <- function(y, unit, time, first, plac = TRUE) {
-  r <- .Call(C_clab_r_synthc, y, unit, time, first, plac)
+synthc <- function(y, unit, time, first, plac = TRUE, x = NULL, v = 1) {
+  r <- .Call(C_clab_r_synthc, y, unit, time, first, plac, x, v)
   # the periods before adoption, for the line plot() draws at the adoption
   if (is.numeric(time) && is.numeric(first) && !all(is.na(first))) {
     attr(r$path, "pre") <- sort(unique(time[time < min(first, na.rm = TRUE)]))

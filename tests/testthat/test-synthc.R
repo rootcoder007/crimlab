@@ -167,3 +167,47 @@ test_that("synthc() and sdidx() refuse what they cannot fit", {
   y2[u != "u01"] <- 0
   expect_error(synthc(y2, u, t, f), NA)
 })
+
+test_that("synthc(x =): the weights solve the augmented problem", {
+  d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
+  i <- match(d$town, LETTERS)
+  d$first <- ifelse(d$town == "A", 2019, NA)
+  d$rate <- 20 + i + (d$year - 2010) * (0.2 + i / 20) +
+    sin(seq_len(120)) - 3 * (d$town == "A" & d$year >= 2019)
+  d$x1 <- cos(i) + (d$year - 2010) / 50
+  d$x2 <- (i %% 3) + 0.1 * sin(d$year)
+  xm <- cbind(d$x1, d$x2)
+  s <- synthc(d$rate, d$town, d$year, d$first, x = xm, v = c(2, 0.5))
+  # the matched matrix written out from the help's definition
+  pre <- d$year < 2019
+  ym <- matrix(d$rate[pre], ncol = 8)
+  xb <- apply(xm[pre, ], 2, function(z) tapply(z, d$town[pre], mean))
+  xs <- sweep(xb, 2, apply(xb, 2, sd), "/") %*% diag(sqrt(c(2, 0.5)))
+  a <- rbind(ym[, -1], t(xs[-1, ]))
+  b <- c(ym[, 1], xs[1, ])
+  w <- s$weights$w
+  expect_equal(sum(w), 1, tolerance = 1e-12)
+  expect_true(all(w >= 0))
+  # optimality on the simplex: equal gradients where w > 0, larger where 0
+  gr <- drop(crossprod(a, a %*% w - b))
+  on <- w > 1e-9
+  expect_lt(diff(range(gr[on])), 1e-7 * max(1, abs(gr)))
+  expect_true(all(gr[!on] >= min(gr[on]) - 1e-7))
+  if (requireNamespace("quadprog", quietly = TRUE)) {
+    D <- crossprod(a) + diag(1e-10, 7)
+    q <- quadprog::solve.QP(D, crossprod(a, b), cbind(1, diag(7)),
+                            c(1, rep(0, 7)), meq = 1)
+    expect_equal(w, q$solution, tolerance = 1e-5)
+  }
+  # gaps are the outcomes' only; without x nothing changes
+  expect_equal(s$path$gap, s$path$treated - s$path$synth, tolerance = 1e-12)
+  s0 <- synthc(d$rate, d$town, d$year, d$first)
+  expect_identical(synthc(d$rate, d$town, d$year, d$first, x = NULL), s0)
+  expect_false(isTRUE(all.equal(s$weights$w, s0$weights$w)))
+  expect_error(synthc(d$rate, d$town, d$year, d$first, x = xm[-1, ]),
+               "one row per row of `y`")
+  expect_error(synthc(d$rate, d$town, d$year, d$first, x = xm, v = -1),
+               "`v` must be one positive number")
+  expect_error(synthc(d$rate, d$town, d$year, d$first, x = rep(1, 120)),
+               "same mean before adoption")
+})

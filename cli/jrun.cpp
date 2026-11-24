@@ -2001,7 +2001,7 @@ const Ent ents[] = {
     {"didfe", "y unit time trt adj? clus? w? fe? fam? expo? loo? bacon? mtch? exact? calip? level?", didfe},
     {"evtst", "y unit time first leads? lags? ref? bin? adj? clus? w? ma? norm? mbar? target? draws? seed? level?", evtst},
     {"stgdid", "y unit time first? trt? mthd? ctrl? adj? est? clus? reps? seed? level?", stgdid},
-    {"synthc", "y unit time first plac?", synthc},
+    {"synthc", "y unit time first plac? x? v?", synthc},
     {"sdidx", "y unit time first reps? seed? level?", sdidx},
     {"cbatt", "y d x? est? tgt? ps? k? calip? nsub? reps? seed? level? norm? se? w? repl? calsc?", cbatt},
     {"svymx", "y w? strata? psu? fpc? stat? den? by? ref? level? lonely?", svymx},

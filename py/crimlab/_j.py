@@ -3171,7 +3171,8 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
                   ref=ref, level=level, lonely=lonely)
 
 
-def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True) -> Any:
+def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True, x: Any = None,
+           v: Any = 1) -> Any:
     """Synthetic control for one treated unit.
 
     The arguments and the result are those of R's ``synthc()``: see its help
@@ -3198,7 +3199,7 @@ def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True) -> Any:
     >>> list(r)
     ['weights', 'path', 'fit', 'plac', 'unit']
     """
-    return jcall("synthc", y=y, unit=unit, time=time, first=first, plac=plac)
+    return jcall("synthc", y=y, unit=unit, time=time, first=first, plac=plac, x=x, v=v)
 
 
 def trndrr(y: Any, x: Any = None, expo: Any = None, seas: Any = None, alt: Any = "both",
