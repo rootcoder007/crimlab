@@ -316,3 +316,40 @@ test_that("fairdf() refuses more replicates than it can keep", {
   expect_error(fairdf(d$p, d$g, d$y, base = "A", nboot = 1e9, seed = 1),
                "fairdf: `nboot` must be at most 33554432.", fixed = TRUE)
 })
+
+test_that("predictive values and their gaps follow their formulas", {
+  set.seed(5)
+  g <- rep(c("a", "b", "c"), c(150, 100, 120))
+  y <- rbinom(370, 1, c(a = 0.3, b = 0.45, c = 0.35)[g])
+  p <- rbinom(370, 1, ifelse(y == 1, 0.7, 0.25))
+  t <- fairdf(p, g, y, base = "a")$tab
+  for (j in 1:3) {
+    k <- g == c("a", "b", "c")[j]
+    tp <- sum(p[k] == 1 & y[k] == 1)
+    tn <- sum(p[k] == 0 & y[k] == 0)
+    xf <- sum(p[k])
+    nu <- sum(k) - xf
+    expect_equal(t$ppv[j], tp / xf, tolerance = 1e-15)
+    expect_equal(t$npv[j], tn / nu, tolerance = 1e-15)
+    expect_equal(t$dppv[j], tp / xf - t$ppv[1], tolerance = 1e-15)
+    expect_equal(t$dnpv[j], tn / nu - t$npv[1], tolerance = 1e-15)
+    if (j > 1) {
+      k1 <- g == "a"
+      expect_equal(c(t$dppvlo[j], t$dppvhi[j]),
+                   newc(tp, xf, sum(p[k1] == 1 & y[k1] == 1), sum(p[k1])),
+                   tolerance = 1e-12)
+      expect_equal(c(t$dnpvlo[j], t$dnpvhi[j]),
+                   newc(tn, nu, sum(p[k1] == 0 & y[k1] == 0),
+                        sum(k1) - sum(p[k1])), tolerance = 1e-12)
+    }
+  }
+  expect_true(all(is.nan(unlist(t[1, c("dppvlo", "dppvhi", "dnpvlo",
+                                       "dnpvhi")]))))
+  expect_false("ppv" %in% names(fairdf(p, g)$tab))
+  # a group with no case flagged: its ppv and the gap are NaN
+  q <- p
+  q[g == "c"] <- 0
+  u <- fairdf(q, g, y, base = "a")$tab
+  expect_true(is.nan(u$ppv[3]) && is.nan(u$dppv[3]) && is.nan(u$dppvlo[3]))
+  expect_equal(u$npv[3], mean(y[g == "c"] == 0), tolerance = 1e-15)
+})

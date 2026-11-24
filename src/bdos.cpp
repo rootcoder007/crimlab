@@ -336,17 +336,18 @@ SEXP C_clab_r_fairdf(SEXP pred, SEXP grp, SEXP y, SEXP base, SEXP conf,
   if (2.0 * B > kutil::maxcell) fail("`nboot` must be at most %.0f.", kutil::maxcell / 2);
   const unsigned int s = B > 0 ? sd(seed) : 0U;
   const int G = g.g;
-  SEXP w = PROTECT(real(40 * static_cast<R_xlen_t>(G) + 11 + 2 * static_cast<R_xlen_t>(B)));
-  double *cnt = REAL(w), *met = cnt + 6 * G, *sum = met + 23 * G, *wk = sum + 11;
+  SEXP w = PROTECT(real(48 * static_cast<R_xlen_t>(G) + 11 + 2 * static_cast<R_xlen_t>(B)));
+  double *cnt = REAL(w), *met = cnt + 6 * G, *sum = met + 31 * G, *wk = sum + 11;
   kc(clab_fairdf(INTEGER(pv), hy ? INTEGER(yv) : nullptr, INTEGER(g.code), n, G, b, z, B, s,
                  cnt, met, sum, wk),
      "the kernel refused the input.");
   static const char *const mn[] = {"n", "npos", "ppos", "lo", "hi", "dp", "dplo", "dphi",
                                    "di", "dilo", "dihi", "tpr", "fpr", "dtpr", "dtprlo",
                                    "dtprhi", "dfpr", "dfprlo", "dfprhi", "aod", "aodlo",
-                                   "aodhi", "eo"};
-  const int k = hy ? 23 : 11;
-  double *c[23] = {};
+                                   "aodhi", "eo", "ppv", "npv", "dppv", "dppvlo", "dppvhi",
+                                   "dnpv", "dnpvlo", "dnpvhi"};
+  const int k = hy ? 31 : 11;
+  double *c[31] = {};
   SEXP f = PROTECT(dframe(k, G, mn, c));
   for (int t = 0; t < k; ++t) {
     for (int j = 0; j < G; ++j) c[t][j] = met[t * G + j];

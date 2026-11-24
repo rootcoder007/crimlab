@@ -17,7 +17,11 @@
 #' `dtpr` and `dfpr` are the gaps in true and false positive rates (both 0
 #' is equalized odds), `aod` their mean (the average odds difference) with
 #' the interval of Zou and Donner (2008) built from the two Newcombe
-#' intervals, and `eo` the larger of the two gaps in size. The bias
+#' intervals, and `eo` the larger of the two gaps in size. Also with `y`,
+#' `ppv` and `npv` are the predictive values and `dppv`, `dnpv` their gaps
+#' to the base group, each with Newcombe's interval: both gaps 0 is the
+#' forecasting accuracy equality of Berk (2019, sec. 7.3; conditional use
+#' accuracy equality in Berk et al. 2021). The bias
 #' amplification score of Barman and Barman (2026) is large only when a
 #' sizeable gap comes with unequal shares across all the groups; its
 #' bootstrap interval, and the Gini coefficient's, are percentile intervals
@@ -30,7 +34,22 @@
 #'   \exp\Big(\log di_g \pm z \sqrt{\frac{1}{x_g} - \frac{1}{n_g} +
 #'   \frac{1}{x_b} - \frac{1}{n_b}}\Big)}{dp_g = p_g - p_b, di_g = p_g /
 #'   p_b, exp(log di_g +- z sqrt(1/x_g - 1/n_g + 1/x_b - 1/n_b))}
-#' the Katz interval of `di`, and the score is
+#' the Katz interval of `di`. With \eqn{TP_g} the flagged cases with
+#' \eqn{y = 1} and \eqn{TN_g} the unflagged cases with \eqn{y = 0},
+#' \deqn{ppv_g = \frac{TP_g}{x_g}, \quad npv_g = \frac{TN_g}{n_g - x_g},
+#'   \quad dppv_g = ppv_g - ppv_b, \quad dnpv_g = npv_g - npv_b,}{ppv_g =
+#'   TP_g / x_g, npv_g = TN_g / (n_g - x_g), dppv_g = ppv_g - ppv_b,
+#'   dnpv_g = npv_g - npv_b,}
+#' and the interval of a gap \eqn{p_1 - p_2} of independent proportions
+#' with Wilson intervals \eqn{(l_1, u_1)}, \eqn{(l_2, u_2)} is Newcombe's
+#' hybrid
+#' \deqn{\Big(p_1 - p_2 - \sqrt{(p_1 - l_1)^2 + (u_2 - p_2)^2},\;
+#'   p_1 - p_2 + \sqrt{(u_1 - p_1)^2 + (p_2 - l_2)^2}\Big).}{(p1 - p2 -
+#'   sqrt((p1 - l1)^2 + (u2 - p2)^2), p1 - p2 + sqrt((u1 - p1)^2 + (p2 -
+#'   l2)^2)).}
+#' The predictive values condition on the decision, so their denominators
+#' are themselves random; the interval treats them as fixed, as for the
+#' rates. The score is
 #' \eqn{\mathrm{bas} = |dp|_{\max} \cdot G(p_1, \dots, p_k)}{bas =
 #' max|dp| G(p_1, ..., p_k)}, \eqn{G} the Gini coefficient of the groups'
 #' shares flagged, each group counted once.
@@ -64,8 +83,9 @@
 #'   of `grp`): `group`, `n`, `npos` (cases flagged), `ppos` (their share)
 #'   with `lo` and `hi`, `dp` with `dplo` and `dphi`, `di` with `dilo` and
 #'   `dihi`, and with `y` also `tpr`, `fpr`, `dtpr` (`dtprlo`, `dtprhi`),
-#'   `dfpr` (`dfprlo`, `dfprhi`), `aod` (`aodlo`, `aodhi`) and `eo`; the base
-#'   group's own intervals are `NaN`. `sum`, a named vector: `di` (the
+#'   `dfpr` (`dfprlo`, `dfprhi`), `aod` (`aodlo`, `aodhi`), `eo`, `ppv`,
+#'   `npv`, `dppv` (`dppvlo`, `dppvhi`) and `dnpv` (`dnpvlo`, `dnpvhi`); the
+#'   base group's own intervals are `NaN`. `sum`, a named vector: `di` (the
 #'   smallest finite ratio of another group), `dp` (the gap of largest size,
 #'   signed), `gini`, `bas`, `ginilo`, `ginihi`, `baslo`, `bashi` (`NaN` when
 #'   `nboot` is 0) and with `y` also `aod` and `eo` (those of largest size,
@@ -90,6 +110,14 @@
 #'   Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
 #'   Bootstrap*. New York: Chapman and Hall.
 #'   \doi{10.1007/978-1-4899-4541-9}
+#'
+#'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
+#'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021).
+#'   Fairness in criminal justice risk assessments: the state of the art.
+#'   *Sociological Methods & Research*, 50(1), 3-44.
+#'   \doi{10.1177/0049124118782533}
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)

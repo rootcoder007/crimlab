@@ -96,18 +96,19 @@ bool fairdf(Ctx &c, Val &out) {
   unsigned int s = 0;
   if (B > 0) CK(seed(c, s));
   const int G = g.g;
-  std::vector<double> w(sat<std::size_t>(40) * G + 11 + 2 * sat<std::size_t>(B));
-  double *cnt = w.data(), *met = cnt + 6 * G, *sum = met + 23 * G, *wk = sum + 11;
+  std::vector<double> w(sat<std::size_t>(48) * G + 11 + 2 * sat<std::size_t>(B));
+  double *cnt = w.data(), *met = cnt + 6 * G, *sum = met + 31 * G, *wk = sum + 11;
   if (clab_fairdf(pv.data(), hy ? yv.data() : nullptr, g.code.data(), sat<int>(n), G, b - 1, z, B, s, cnt,
                   met, sum, wk) != CLAB_OK) {
     return c.fail("the kernel refused the input.");
   }
   static const char *const mn[] = {"n",    "npos", "ppos",   "lo",     "hi",   "dp",     "dplo",   "dphi",
                                    "di",   "dilo", "dihi",   "tpr",    "fpr",  "dtpr",   "dtprlo", "dtprhi",
-                                   "dfpr", "dfprlo", "dfprhi", "aod", "aodlo", "aodhi", "eo"};
+                                   "dfpr", "dfprlo", "dfprhi", "aod", "aodlo", "aodhi", "eo",
+                                   "ppv",  "npv",  "dppv", "dppvlo", "dppvhi", "dnpv", "dnpvlo", "dnpvhi"};
   static const char *const sn[] = {"di", "dp", "gini", "bas", "ginilo", "ginihi", "baslo", "bashi", "aod", "eo"};
   out = vobj();
-  put(out, "tab", gframe("group", g.lev, mn, hy ? 23 : 11, G, met));
+  put(out, "tab", gframe("group", g.lev, mn, hy ? 31 : 11, G, met));
   put(out, "sum", nvec(hy ? 10 : 8, sn, sum));
   put(out, "base", vstr(g.lev[sat<std::size_t>(sum[10])]));
   return true;

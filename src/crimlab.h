@@ -738,7 +738,7 @@ int clab_fairb(const double *score, const int *y, const int *grp, int n, int g,
  *   cnt, 6g: cases, predicted positive, true positives, of them predicted
  *     positive, true negatives, of them predicted positive (exact counts;
  *     the last four 0 without y);
- *   met, 23g: n, number and share predicted positive with its Wilson
+ *   met, 31g: n, number and share predicted positive with its Wilson
  *     interval (0-4); the parity gap (share minus the base group's) with
  *     Newcombe's hybrid score interval (5-7, doi:10.1002/(SICI)1097-0258(
  *     19980430)17:8<873::AID-SIM779>3.0.CO;2-I); the ratio of shares (the
