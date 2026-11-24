@@ -169,5 +169,5 @@ test_that("a kept forest forecasts new rows as the fit does, to the bit", {
   expect_error(predict(rfor(x, y, ntree = 2, keep = TRUE), z[, 1:2]),
                "the 3 columns of `x`")
   expect_error(predict.rfor(rfor(x, y, ntree = 2), z), "keep = TRUE")
-  expect_error(rfor(x, y, ntree = 2, keep = NA), "keep")
+  expect_error(rfor(x, y, ntree = 2, keep = NA), " must be TRUE or FALSE")
 })
