@@ -24,6 +24,18 @@
 #' a curve of recorded events (rearrests, readmissions) is a curve of what
 #' was recorded, not of behaviour.
 #'
+#' The column `cumhaz` is the Nelson-Aalen estimate of the cumulative
+#' hazard (Nelson 1972; Aalen 1978),
+#' \deqn{\hat H(t) = \sum_{t_j \le t} \frac{d_j}{n_j},}{H(t) = sum_(t_j <=
+#' t) d_j / n_j,}
+#' as `survival::survfit(ctype = 1)` gives it (`cumhaz`); with the event
+#' indicator it is the covariate that White and Royston (2009) recommend
+#' for imputing a variable missing in survival data. No variance of it
+#' is computed. It is not \eqn{-\log \hat S(t)}{-log S(t)}, which is
+#' larger after every event, since \eqn{-\log(1 - a) > a}{-log(1 - a) > a}
+#' for \eqn{0 < a < 1}; the two are close while each \eqn{d_j / n_j} is
+#' small.
+#'
 #' Durations are given directly (`time`, with `event` 0 where a duration
 #' was cut short), or, with `unit`, `time` holds the times of events and
 #' the durations are the gaps between one unit's consecutive events (time
@@ -53,7 +65,7 @@
 #'   numbers from 1, one per row (not with `unit`).
 #' @return An object of class `kmrec`, a list: `km`, one row per group and
 #'   distinct time (`grp`, `time`, `nrisk`, `nevent`, `ncens`, `surv`,
-#'   `se`, `lo`, `hi`); `med`, one row per group (`grp`, `n`, `events`,
+#'   `se`, `lo`, `hi`, `cumhaz`); `med`, one row per group (`grp`, `n`, `events`,
 #'   `median`, `NA` when the curve never reaches 1/2); `lr`, `NULL` for one
 #'   group, otherwise the log-rank `stat`, `df` and `p`; `n`, the durations;
 #'   and `level`.
@@ -67,6 +79,18 @@
 #'   Greenwood, M. (1926). *A Report on the Natural Duration of Cancer*.
 #'   Reports on Public Health and Medical Subjects, 33. Ministry of
 #'   Health. His Majesty's Stationery Office, London.
+#'
+#'   Nelson, W. (1972). Theory and applications of hazard plotting for
+#'   censored failure data. *Technometrics*, 14(4), 945-966.
+#'   \doi{10.1080/00401706.1972.10488991}
+#'
+#'   Aalen, O. (1978). Nonparametric inference for a family of counting
+#'   processes. *The Annals of Statistics*, 6(4), 701-726.
+#'   \doi{10.1214/aos/1176344247}
+#'
+#'   White, I. R. and Royston, P. (2009). Imputing missing covariate values
+#'   for the Cox model. *Statistics in Medicine*, 28(15), 1982-1998.
+#'   \doi{10.1002/sim.3618}
 #'
 #'   Mantel, N. (1966). Evaluation of survival data and two new rank order
 #'   statistics arising in its consideration. *Cancer Chemotherapy

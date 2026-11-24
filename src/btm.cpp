@@ -843,6 +843,12 @@ SEXP C_clab_r_kmrec(SEXP time, SEXP event, SEXP grp, SEXP unit, SEXP end, SEXP l
              nc.data(), s.data(), se.data(), lo.data(), hi.data(), med.data(), lr, w.data(), iw.data());
   SEXP gk = p(Rf_allocVector(STRSXP, m));
   for (int i = 0; i < m; ++i) SET_STRING_ELT(gk, i, STRING_ELT(lev, go[static_cast<std::size_t>(i)]));
+  // Nelson-Aalen: the running sum of d_j / n_j over a group's times
+  std::vector<double> ch(sn);
+  for (int i = 0; i < m; ++i) {
+    const std::size_t k = static_cast<std::size_t>(i);
+    ch[k] = (i > 0 && go[k - 1] == go[k] ? ch[k - 1] : 0.0) + nd[k] / nr[k];
+  }
   SEXP km = frame(p, {{"grp", gk},
                       {"time", dvec(p, tt.data(), m)},
                       {"nrisk", dvec(p, nr.data(), m)},
@@ -851,7 +857,8 @@ SEXP C_clab_r_kmrec(SEXP time, SEXP event, SEXP grp, SEXP unit, SEXP end, SEXP l
                       {"surv", dvec(p, s.data(), m)},
                       {"se", dvec(p, se.data(), m)},
                       {"lo", dvec(p, lo.data(), m)},
-                      {"hi", dvec(p, hi.data(), m)}});
+                      {"hi", dvec(p, hi.data(), m)},
+                      {"cumhaz", dvec(p, ch.data(), m)}});
   std::vector<double> gn(static_cast<std::size_t>(g), 0.0), ge(static_cast<std::size_t>(g), 0.0);
   for (int i = 0; i < n; ++i) {
     gn[static_cast<std::size_t>(gr[static_cast<std::size_t>(i)])] += 1;
