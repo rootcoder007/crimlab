@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // The draws of R's rpois(), rbinom(), rnbinom(size, mu = ), rnorm() and
 // sample(prob = , replace = TRUE) on svk::rng, R's own generator: after

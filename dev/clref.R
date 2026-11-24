@@ -4904,6 +4904,328 @@ lb3 <- as.numeric(lx[, 1] * lx[, 2] > 0)
 ok("xpimp", x = lx, f = "glm", y = lb3, nrep = 2, loss = "ce", by = lb3, lctl = list(nfold = 2, fam = "binomial"))
 bad("xpimp", x = lx, f = "glm", y = fy, loss = "ce", lctl = list(nfold = 2))
 ok("xppdp", x = lx, f = "glm", v = 2, y = lb3, grid = 3, scale = "clogit", lctl = list(nfold = 2, fam = "binomial"))
+# The reference cases of the functions F3e brings to the JSON entry:
+# plcvol(), alrtcx(), otpyr(), cxyoy(), bnet(), nibjn(), ncvjn().
+# (Read after the helpers of dev/clref.R: ok(), bad(), add(), js().)
+
+# A case whose JSON arguments differ from its R arguments (arrays with
+# dimension names, which JSON does not carry): R gets rargs, the line
+# jargs.
+okj <- function(.f, rargs, jargs) {
+  w <- character(0)
+  r <- withCallingHandlers(do.call(.f, rargs), warning = function(m) {
+    w <<- c(w, conditionMessage(m))
+    invokeRestart("muffleWarning")
+  })
+  v <- js(r)
+  if (length(w)) v <- sub("\\}$", paste0(',"warnings":', arr(w), "}"), v)
+  add(.f, jargs, v)
+}
+badj <- function(.f, rargs, jargs) {
+  m <- tryCatch({
+    do.call(.f, rargs)
+    NULL
+  }, error = conditionMessage)
+  if (is.null(m)) stop("no error from ", .f, call. = FALSE)
+  add(.f, jargs, paste0("!", gsub("\n", "\\n", m, fixed = TRUE)))
+}
+
+# Placement volatility and alert complexity (OTIS person-years)
+pid <- c(1, 1, 1, 2, 2, 3, 3, 3, 3, 4)
+pra <- c("East", "East", "Ont", "Pac", "Pac", "Que", "Ont", "Que", NA, "East")
+prb <- c("East", "Ont", "Ont", "Pac", "Pra", "Que", "Que", "Ont", "Ont", "East")
+ok("plcvol", ra = pra, rb = prb, id = pid)
+ok("plcvol", ra = pra, rb = prb, id = pid, ord = "given")
+ok("plcvol", ra = pra, rb = prb, id = list(person = pid, fy = rep(c(2019, 2020), 5)))
+ok("plcvol", ra = c(1, 2, 2, 1), rb = c(1, 1, 2, 2), id = c("a", "a", "b", NA))
+bad("plcvol", ra = pra, rb = prb[-1], id = pid)
+bad("plcvol", ra = pra, rb = prb, id = pid[-1])
+bad("plcvol", ra = c(NA, "a"), rb = c("x", NA), id = 1:2)
+bad("plcvol", ra = pra, rb = prb, id = pid, ord = "x")
+pfl <- data.frame(mh = c("Yes", "No", "yes ", "N", "1", "0", "TRUE", NA, "no", "Y"),
+                  sr = c(0, 0, 1, 0, 1, 1, 0, 0, 2, 1),
+                  sw = c(FALSE, FALSE, TRUE, FALSE, NA, FALSE, FALSE, TRUE, FALSE, TRUE))
+ok("alrtcx", flags = pfl, id = pid)
+ok("alrtcx", flags = pfl, id = pid, keep = c("100", "011", "101"))
+ok("alrtcx", flags = cbind(c(1, 0, 1, 1), c(0, 0, 1, 0)), id = c("p", "p", "q", "q"))
+ok("alrtcx", flags = pfl, id = pid, keep = character(0))
+bad("alrtcx", flags = pfl, id = pid, keep = c("10", "011"))
+bad("alrtcx", flags = 1:2, id = 1:2)
+bad("alrtcx", flags = data.frame(a = NA, b = 1), id = 1)
+otx <- data.frame(
+  EndFiscalYear = rep(c(2019, 2020), each = 6),
+  UniqueIndividual_ID = c(1, 1, 2, 2, 3, 3, 1, 2, 2, 3, 3, 4),
+  Region_AtTimeOfPlacement = c("Ont", "Que", "Pac", "Pac", "East", "Ont", "Ont", "Que", "Pac",
+                               "East", "East", NA),
+  Region_MostRecentPlacement = c("Ont", "Ont", "Pac", "Pra", "East", "Que", "Que", "Que", "Pac",
+                                 "Ont", "East", "Pac"),
+  Gender = c("Male", "Male", "Female", "Female", "Male", "Male", "Male", "Female", "Female",
+             "Male", "Male", "Male"),
+  Age_Category = c("25 to 49", "25 to 49", "50+", "50+", "18 to 24", "18 to 24", "25 to 49",
+                   "50+", "50+", "18 to 24", "18 to 24", "25 to 49"),
+  MentalHealth_Alert = c("Yes", "No", "No", "No", "Yes", "Yes", "Yes", "No", "Yes", "No", "No", "Yes"),
+  SuicideRisk_Alert = c("No", "No", "No", "Yes", "No", "Yes", "No", "No", "No", "No", "Yes", "No"),
+  SuicideWatch_Alert = c("No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes"),
+  Number_Of_Placements = c(2, 2, 1, 1, 3, 3, 1, 2, 2, 1, 1, 1)
+)
+ok("otpyr", x = otx)
+ok("otpyr", x = otx, years = 2020, ord = "given")
+ok("otpyr", x = otx, keep = NULL)
+ok("otpyr", x = setNames(otx, tolower(names(otx))))
+otx2 <- otx
+names(otx2)[1] <- "FY"
+ok("otpyr", x = otx2, cols = c(year = "FY"))
+bad("otpyr", x = otx2)
+bad("otpyr", x = otx, cols = c(when = "FY"))
+bad("otpyr", x = otx, years = 2031)
+bad("otpyr", x = 1)
+ok("cxyoy", x = otx)
+ok("cxyoy", x = data.frame(year = c(2018, 2018, 2019, 2019, 2020), vm = c(0, 0, 3, 1, 2),
+                           np = c(2, 3, 1, 1, 4)), level = 0.9)
+ok("cxyoy", x = data.frame(year = c("2019-20", "2018-19", "2019-20"), vm = c(1, 2, 0), np = 1))
+bad("cxyoy", x = data.frame(year = c(2018, 2019), vm = c(1, 2), np = c(0, 3)))
+bad("cxyoy", x = data.frame(year = 2018, vm = 1.5, np = 2))
+bad("cxyoy", x = otx, level = 1)
+
+# Bayesian networks by enumeration
+bnj <- function(cpt) {
+  lapply(cpt, function(a) {
+    if (is.null(dim(a))) return(a)
+    list(dim = dimnames(a), p = as.vector(a))
+  })
+}
+bnc <- list(
+  burg = c(yes = 0.01, no = 0.99),
+  alarm = array(c(0.95, 0.05, 0.02, 0.98), c(2, 2),
+                list(alarm = c("on", "off"), burg = c("yes", "no"))),
+  call = array(c(0.9, 0.1, 0.05, 0.95), c(2, 2),
+               list(call = c("yes", "no"), alarm = c("on", "off")))
+)
+okj("bnet", list(cpt = bnc), list(cpt = bnj(bnc)))
+okj("bnet", list(cpt = bnc, ev = c(call = "yes")), list(cpt = bnj(bnc), ev = c(call = "yes")))
+okj("bnet", list(cpt = bnc, ev = list(call = "yes", alarm = "off")),
+    list(cpt = bnj(bnc), ev = list(call = "yes", alarm = "off")))
+bnc2 <- bnc
+bnc2$alarm <- array(c(0.95, 0.05, 0.02, 0.98, 0.3, 0.7, 0.01, 0.99), c(2, 2, 2),
+                    list(alarm = c("on", "off"), quake = c("y", "n"), burg = c("no", "yes")))
+bnc2$quake <- c(n = 0.98, y = 0.02)
+okj("bnet", list(cpt = bnc2, ev = c(call = "yes")), list(cpt = bnj(bnc2), ev = c(call = "yes")))
+badj("bnet", list(cpt = bnc, ev = c(call = "maybe")), list(cpt = bnj(bnc), ev = c(call = "maybe")))
+badj("bnet", list(cpt = bnc, ev = c(dog = "yes")), list(cpt = bnj(bnc), ev = c(dog = "yes")))
+bnc3 <- bnc
+bnc3$burg <- array(c(0.5, 0.5, 0.5, 0.5), c(2, 2), list(burg = c("yes", "no"), call = c("yes", "no")))
+badj("bnet", list(cpt = bnc3), list(cpt = bnj(bnc3)))
+bnc4 <- bnc
+bnc4$burg <- c(yes = 0.2, no = 0.7)
+badj("bnet", list(cpt = bnc4), list(cpt = bnj(bnc4)))
+badj("bnet", list(cpt = list(a = c(0.5, 0.5))), list(cpt = list(a = c(0.5, 0.5))))
+badj("bnet", list(cpt = list(a = c(x = 1.5, y = -0.5))), list(cpt = list(a = c(x = 1.5, y = -0.5))))
+bnc5 <- list(a = c(x = 1, y = 0), b = array(c(0, 1, 1, 0), c(2, 2), list(b = c("u", "v"), a = c("x", "y"))))
+badj("bnet", list(cpt = bnc5, ev = c(a = "y")), list(cpt = bnj(bnc5), ev = c(a = "y")))
+
+# NIBRS tables joined
+nbt <- list(
+  NIBRS_incident = data.frame(INCIDENT_ID = c(10, 11, 12), agency_id = c(7, 7, 8),
+                              incident_hour = c(3, NA, 22)),
+  nibrs_offense.csv = data.frame(offense_id = c(100, 101, 102, 103), incident_id = c(10, 10, 11, 99),
+                                 offense_code = c("13A", "23H", "13B", "90Z")),
+  offense_type = data.frame(offense_code = c("13A", "13B", "23H"),
+                            offense_name = c("Aggravated Assault", "Simple Assault", "All Other Larceny"),
+                            crime_against = c("Person", "Person", "Property")),
+  victim = data.frame(victim_id = c(1000, 1001, 1002), incident_id = c(10, 11, 13),
+                      age_num = c(34, 19, NA)),
+  victim_offense = data.frame(victim_id = c(1000, 1000, 1001, 1003), offense_id = c(100, 101, 102, 102)),
+  offender = data.frame(offender_id = 1:3, incident_id = c(10, 10, 12)),
+  arrestee = data.frame(arrestee_id = 1, incident_id = 11)
+)
+ok("nibjn", tabs = nbt)
+ok("nibjn", tabs = nbt, unit = "incident")
+ok("nibjn", tabs = nbt, unit = "victim")
+ok("nibjn", tabs = nbt[-5])
+nbt2 <- nbt
+nbt2$nibrs_offense.csv <- data.frame(offense_id = 1:2, incident_id = c(10, 12), offense_type_id = c(2, 1))
+nbt2$offense_type <- data.frame(offense_type_id = 1:2, offense_code = c("13B", "13A"),
+                                offense_category_name = c("Assault", "Assault"))
+ok("nibjn", tabs = nbt2[-5])
+bad("nibjn", tabs = nbt[-2])
+bad("nibjn", tabs = nbt, unit = "arrest")
+nbt3 <- nbt
+nbt3$NIBRS_incident$INCIDENT_ID <- c(10, 10, 12)
+bad("nibjn", tabs = nbt3)
+bad("nibjn", tabs = list(1))
+nbt4 <- nbt
+nbt4$offender <- data.frame(offender_id = 1)
+bad("nibjn", tabs = nbt4)
+
+# NCVS files joined
+ncinc <- data.frame(
+  IDHH = c("h1", "h1", "h2", "h3"), IDPER = c("p1", "p2", "p3", "p9"),
+  YEARQ = c("2016.1", "2016.1", "2016.2", "2017.1"), WGTVICCY = c(1000, 1200.5, 800, 950),
+  V4016 = c(1, 12, 997, 3), V4017 = c("(2) No", "(2) No", "(2) No", "(1) Yes"),
+  V4018 = c(1, 1, 1, 1), V4019 = c(2, 2, 8, 2), SERIES_IWEIGHT = c(500, 600, 400, 475)
+)
+ncper <- data.frame(IDHH = c("h1", "h1", "h2", "h4"), IDPER = c("p1", "p2", "p3", "p4"),
+                    YEARQ = c(2016.1, 2016.1, 2016.2, 2016.2), WGTPERCY = c(1500, 1600, 1100, 900),
+                    sex = c("(1) Male", "(2) Female", "(1) Male", "(2) Female"))
+nchh <- data.frame(IDHH = c("h1", "h2", "h4"), YEARQ = c("(2016.1)", "2016.2", "2016.2"),
+                   WGTHHCY = c(2000, 1800, 1700), V2026 = c(14, 5, NA))
+ok("ncvjn", inc = ncinc)
+ok("ncvjn", inc = ncinc, per = ncper, hh = nchh)
+ok("ncvjn", inc = ncinc, per = ncper, hh = nchh, unit = "person", cap = 6)
+ok("ncvjn", inc = ncinc, hh = nchh, unit = "household")
+bad("ncvjn", inc = ncinc, unit = "person")
+bad("ncvjn", inc = ncinc[-4], per = ncper)
+bad("ncvjn", inc = ncinc, cap = 5)
+bad("ncvjn", inc = 1)
+
+# Counts with a random intercept per cluster, and the OTIS analyses
+set.seed(7)
+cmg <- rep(letters[1:6], each = 8)
+cmx <- data.frame(t = rbinom(48, 1, 0.4), age = sample(c("18 to 24", "25 to 49", "50+"), 48, TRUE),
+                  male = sample(c(TRUE, FALSE), 48, TRUE))
+cmu <- rnorm(6, 0, 0.5)[match(cmg, letters[1:6])]
+cmy <- rnbinom(48, size = 2, mu = exp(0.2 + 0.5 * cmx$t + cmu))
+ok("cntmix", y = cmy, x = cmx, grp = cmg)
+ok("cntmix", y = cmy, x = cmx, grp = cmg, fam = "poisson", level = 0.9)
+ok("cntmix", y = cmy, x = cmx[c("t")], grp = cmg, w = rep(c(1, 2), 24), expo = rep(c(1, 1.5, 2), 16))
+ok("cntmix", y = cmy, x = cbind(cmx$t, 1 - cmx$t), grp = cmg)
+ok("cntmix", y = cmy * cmx$t, x = cmx["t"], grp = cmg, fam = "poisson")
+bad("cntmix", y = cmy, x = cmx, grp = rep(1, 48))
+bad("cntmix", y = 0 * cmy, x = cmx, grp = cmg)
+bad("cntmix", y = cmy + 0.5, x = cmx, grp = cmg)
+bad("cntmix", y = cmy, x = cmx[-1, ], grp = cmg)
+set.seed(11)
+cxn <- 160
+cxd <- data.frame(year = rep(c(2019, 2020), each = cxn / 2),
+                  gender = sample(c("Male", "Female"), cxn, TRUE, c(0.8, 0.2)),
+                  age = sample(c("18 to 24", "25 to 49", "50+"), cxn, TRUE),
+                  rc = sample(c("Ont", "Que", "Pac", "Ont + Que"), cxn, TRUE))
+cxd$cx <- rbinom(cxn, 1, plogis(-1 + 0.5 * (cxd$age == "18 to 24")))
+cxre <- c(Ont = -0.8, Que = 0.5, Pac = 1, "Ont + Que" = 0)
+cxd$vm <- rnbinom(cxn, size = 3, mu = exp(-0.3 + 0.4 * cxd$cx + cxre[cxd$rc]))
+cxd$np <- 1 + rpois(cxn, 1)
+ok("cxvol", x = cxd)
+ok("cxvol", x = cxd, by = "year", fam = "poisson")
+ok("cxvol", x = cxd, yterm = FALSE)
+bad("cxvol", x = cxd[cxd$year == 2019, ])
+bad("cxvol", x = transform(cxd, cx = 1))
+ok("cxyoy", x = cxd)
+ok("cxdml", x = cxd, ntree = 50, seed = 3)
+ok("cxdml", x = cxd, by = "year", lrn = "lasso", nfold = 2)
+bad("cxdml", x = cxd, nfold = 100)
+
+# Learners compared on held-out cases
+set.seed(5)
+lcx <- data.frame(a = round(rnorm(60), 3), b = round(rnorm(60), 3), c = rbinom(60, 1, 0.5))
+lcy <- rbinom(60, 1, plogis(-0.3 + 1.2 * lcx$a - 0.8 * lcx$c))
+ok("lrncmp", x = lcx, y = lcy, lrns = "glm")
+ok("lrncmp", x = as.matrix(lcx), y = lcy, lrns = c("glm", "lasso"), cw = c(1, 2), seed = 9, cut = 0.4)
+ok("lrncmp", x = lcx, y = lcy, lrns = c(f = "forest"), test = rep(c(TRUE, FALSE, FALSE), 20),
+   fold = rep(1:4, 10))
+bad("lrncmp", x = lcx, y = lcy, lrns = "tree")
+bad("lrncmp", x = lcx, y = rep(1, 60))
+bad("lrncmp", x = lcx, y = lcy, cut = 1)
+bad("lrncmp", x = lcx, y = lcy, test = 0.99)
+bad("lrncmp", x = lcx, y = lcy, lrns = "glm", test = rep(c(TRUE, FALSE, FALSE), 20), fold = rep(2:3, 20))
+# The reference cases of cxsim(), abcbf(), optbs(), rul() (through
+# valrules()) and ncvplt() on the JSON bridge. Where R takes a function,
+# the line gives the built-in choice that draws or computes the same
+# (cli/jcbk.inc, cli/jval.inc): rnorm(n, m) is {"norm": {"mean": m}},
+# glm(y ~ x, binomial) {"logit": ...}, function(v) is.na(v) | v >= 0
+# {"cmp": ">=", "val": 0}. (Read after the helpers of dev/clref.R and
+# the okj() and badj() of dev/clref-f3e.R.)
+grDevices::pdf(NULL)
+
+ok("cxsim", reps = 2, n = 200, ncl = 5, seed = 1)
+ok("cxsim", reps = 1, n = 300, ncl = 6, beta = -0.3, sdcl = 0, theta = 5, b0 = -1, conf = 0.5, seed = 2^40)
+bad("cxsim", reps = 0)
+bad("cxsim", n = 20)
+bad("cxsim", n = 100, ncl = 11)
+bad("cxsim", theta = 0)
+bad("cxsim", seed = 0.5)
+
+okj("abcbf", list(obs = 0.8, sim0 = function(n) rnorm(n, 1), sim1 = function(n) rnorm(n, 0),
+                  n = 2000, q = 0.05, seed = 3),
+    list(obs = 0.8, sim0 = list(norm = list(mean = 1)), sim1 = list(norm = list(mean = 0)),
+         n = 2000, q = 0.05, seed = 3))
+okj("abcbf", list(obs = c(0.5, -0.2),
+                  sim0 = function(n) matrix(rnorm(2 * n, c(1, 0), c(1, 2)), n, 2, byrow = TRUE),
+                  sim1 = function(n) matrix(rnorm(2 * n, 0, 1), n, 2, byrow = TRUE),
+                  n = 1500, tol = 0.4, prior = c(1, 3), seed = 2^35,
+                  dist = function(o, x) rowSums(abs(x - rep(o, each = nrow(x))))),
+    list(obs = c(0.5, -0.2), sim0 = list(norm = list(mean = c(1, 0), sd = c(1, 2))),
+         sim1 = list(norm = list(mean = 0, sd = 1)), n = 1500, tol = 0.4, prior = c(1, 3),
+         seed = 2^35, dist = "manhattan"))
+okj("abcbf", list(obs = 4, sim0 = function(n) rpois(n, 3), sim1 = function(n) rbinom(n, 10, 0.6),
+                  n = 3000, q = 0.2, seed = 11),
+    list(obs = 4, sim0 = list(pois = list(mean = 3)), sim1 = list(binom = list(size = 10, prob = 0.6)),
+         n = 3000, q = 0.2, seed = 11))
+badj("abcbf", list(obs = 0.8, sim0 = 1, sim1 = 1), list(obs = 0.8, sim0 = 1, sim1 = 1))
+badj("abcbf", list(obs = 0.8, sim0 = function(n) n, sim1 = function(n) n, n = 1),
+     list(obs = 0.8, sim0 = list(norm = list()), sim1 = list(norm = list()), n = 1))
+badj("abcbf", list(obs = 0.8, sim0 = function(n) n, sim1 = function(n) n, prior = 1),
+     list(obs = 0.8, sim0 = list(norm = list()), sim1 = list(norm = list()), prior = 1))
+badj("abcbf", list(obs = 0.8, sim0 = function(n) n, sim1 = function(n) n, q = 1),
+     list(obs = 0.8, sim0 = list(norm = list()), sim1 = list(norm = list()), q = 1))
+badj("abcbf", list(obs = 0.8, sim0 = function(n) n, sim1 = function(n) n, dist = 2),
+     list(obs = 0.8, sim0 = list(norm = list()), sim1 = list(norm = list()), dist = 2))
+
+set.seed(4)
+obd <- data.frame(x = round(rnorm(60), 3))
+obd$y <- as.numeric(runif(60) < plogis(0.5 + obd$x))
+obf <- function(d) stats::glm(y ~ x, stats::binomial, d)
+obp <- function(m, d) {
+  p <- stats::predict(m, d, type = "response")
+  eta <- stats::predict(m, d)
+  auc <- mean(outer(eta[d$y == 1], eta[d$y == 0], function(a, b) (a > b) + 0.5 * (a == b)))
+  c(auc = auc, brier = mean((d$y - p)^2))
+}
+okj("optbs", list(fit = obf, perf = function(m, d) obp(m, d)["brier"], data = obd, nboot = 20, seed = 2),
+    list(fit = list(logit = list(y = "y", x = "x")), perf = "brier", data = obd, nboot = 20, seed = 2))
+okj("optbs", list(fit = obf, perf = obp, data = obd, nboot = 15, seed = 2^40),
+    list(fit = list(logit = list(y = "y", x = "x")), perf = c("auc", "brier"), data = obd, nboot = 15,
+         seed = 2^40))
+badj("optbs", list(fit = 1, perf = obp, data = obd), list(fit = 1, perf = "brier", data = obd))
+badj("optbs", list(fit = obf, perf = 1, data = obd),
+     list(fit = list(logit = list(y = "y", x = "x")), perf = 1, data = obd))
+badj("optbs", list(fit = obf, perf = obp, data = "x"),
+     list(fit = list(logit = list(y = "y", x = "x")), perf = "brier", data = "x"))
+badj("optbs", list(fit = obf, perf = obp, data = obd, nboot = 0),
+     list(fit = list(logit = list(y = "y", x = "x")), perf = "brier", data = obd, nboot = 0))
+
+vrd <- data.frame(id = c(1, 2, 2, 4), age = c(34, -1, 51, NA), sc = c(3, 7, 9, 1))
+okj("valrules",
+    list(data = vrd, rules = list(rul("age_ok", function(v) is.na(v) | v >= 0, col = "age",
+                                      msg = "an age is negative"), ruleuniq("id"))),
+    list(data = vrd, rules = list(list(rule = "fn", name = "age_ok", col = "age", sev = "warning",
+                                       msg = "an age is negative",
+                                       expr = list(cmp = ">=", val = 0, napass = TRUE)),
+                                  unclass(ruleuniq("id")))))
+okj("valrules",
+    list(data = vrd, rules = list(rul("sc_small", function(v) v < 8, col = "sc", sev = "fatal"),
+                                  rul("no_col", function(v) v < 8, col = "none"))),
+    list(data = vrd, rules = list(list(rule = "fn", name = "sc_small", col = "sc", sev = "fatal",
+                                       expr = list(cmp = "<", val = 8)),
+                                  list(rule = "fn", name = "no_col", col = "none",
+                                       expr = list(cmp = "<", val = 8)))))
+badj("rul", list(name = "", expr = function(v) TRUE), list(name = "", expr = list(cmp = "==", val = 1)))
+
+ntr <- data.frame(year = c(2019, 2020, 2021, 2019, 2020, 2021),
+                  group = rep(c("Male", "Female"), each = 3),
+                  rate = c(20.1, 18.4, 19.9, 22.3, 21.0, 17.5), lo = c(18, 16, 17.5, 19, 18.2, 15),
+                  hi = c(22.2, 20.8, 22.3, 25.6, 23.8, 20), flag = c(FALSE, TRUE, FALSE, FALSE, FALSE, TRUE))
+ok("ncvplt", x = ntr)
+ok("ncvplt", x = list(est = data.frame(pool = c("2017-2019", "2020-2022"), prev = c(1.2, 1.1),
+                                       lo = c(0.9, NA), hi = c(1.5, NA))))
+ok("ncvplt", x = data.frame(cv = c(5.1, 8.2, 12)), y = data.frame(cv = c(5.3, 9, 11.1)), type = "cmp")
+ok("ncvplt", x = data.frame(cv = c(5.1, 8.2), p = c(0.2, 0.01)), y = data.frame(cv = c(5, 9), p = c(0.25, 0.02)),
+   type = "cmp")
+bad("ncvplt", x = data.frame(year = 2019, rate = 1))
+bad("ncvplt", x = data.frame(cv = 1), type = "cmp")
+bad("ncvplt", x = data.frame(cv = 1), y = data.frame(cv = 1:2), type = "cmp")
+bad("ncvplt", x = data.frame(a = 1), y = data.frame(a = 1), type = "cmp")
+bad("ncvplt", x = ntr, type = "pie")
+grDevices::dev.off()
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)
