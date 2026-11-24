@@ -255,7 +255,7 @@ extern "C" {
 // ---------------------------------------------------------------- fairness
 
 SEXP C_clab_r_fair(SEXP score, SEXP y, SEXP grp, SEXP cut, SEXP base,
-                   SEXP conf) {
+                   SEXP conf, SEXP nboot, SEXP seed) {
   clab::who = "fair";
   SEXP uv[3] = {score, y, grp};
   static const char *const un[] = {"score", "y", "grp"};
@@ -267,25 +267,40 @@ SEXP C_clab_r_fair(SEXP score, SEXP y, SEXP grp, SEXP cut, SEXP base,
   const int n = len(s, "score");
   SEXP yv = PROTECT(bin01(y, "y", n));
   lab g = codes(grp, "grp", n);
-  const double ct = clab::val1(cut);
-  if (std::isnan(ct)) fail("`cut` must be one number.");
+  const int G = g.g;
+  // one cut, or one per group in the order of the groups
+  const R_xlen_t nc = (Rf_isReal(cut) || Rf_isInteger(cut)) && !Rf_isFactor(cut) ? XLENGTH(cut) : 0;
+  if (nc != 1 && nc != G) fail("`cut` must be one number, or one per group (%d, in their order).", G);
+  SEXP cv = PROTECT(Rf_coerceVector(cut, REALSXP));
+  std::vector<double> ct(static_cast<std::size_t>(G));
+  for (int j = 0; j < G; ++j) {
+    ct[j] = REAL_RO(cv)[nc == 1 ? 0 : j];
+    if (std::isnan(ct[j])) fail("`cut` must be one number, or one per group (%d, in their order).", G);
+  }
   const int b = clab::ref(base, g.lev, g.g) - 1;
   const double z = Rf_qnorm5(0.5 + 0.5 * clab::one(conf, "conf", 0.0, 1.0), 0.0, 1.0, 1, 0);
-  const int G = g.g;
-  SEXP w = PROTECT(real(5 * static_cast<R_xlen_t>(G) + 20 * G + 16 * G));
-  double *cnt = REAL(w), *met = cnt + 5 * G, *rat = met + 10 * G, *lo = rat + 10 * G,
-         *hi = lo + 8 * G;
-  kc(clab_fair(REAL_RO(s), INTEGER(yv), INTEGER(g.code), n, G, ct, b, z, cnt, met,
-               rat, lo, hi),
+  const int B = clab::whole(nboot, "nboot", 0);
+  // 22 values are kept per replicate and group
+  if (22.0 * B * G > kutil::maxcell) fail("`nboot` must be at most %.0f.", std::floor(kutil::maxcell / (22.0 * G)));
+  const unsigned int sv = B > 0 ? sd(seed) : 0U;
+  const R_xlen_t gx = G;
+  SEXP w = PROTECT(real(5 * gx + 22 * gx + 16 * gx + (B > 0 ? 44 * gx + 22 * gx * B + 32 * gx : 0)));
+  double *cnt = REAL(w), *met = cnt + 5 * gx, *rat = met + 11 * gx, *lo = rat + 11 * gx,
+         *hi = lo + 8 * gx, *blo = hi + 8 * gx, *bhi = blo + 11 * gx, *rlo = bhi + 11 * gx,
+         *rhi = rlo + 11 * gx, *wk = rhi + 11 * gx;
+  kc(clab_fairb(REAL_RO(s), INTEGER(yv), INTEGER(g.code), n, G, ct.data(), b, z, B, sv, cnt,
+                met, rat, lo, hi, B > 0 ? blo : nullptr, B > 0 ? bhi : nullptr,
+                B > 0 ? rlo : nullptr, B > 0 ? rhi : nullptr, B > 0 ? wk : nullptr),
      "the kernel refused the input.");
   static const char *const cn[] = {"tp", "fp", "tn", "fn", "n"};
   static const char *const mn[] = {"acc", "tpr", "tnr", "fpr", "fnr", "ppv",
-                                   "npv", "ppos", "npos", "mcc"};
-  const double *src[5] = {cnt, met, rat, lo, hi};
-  const int wd[5] = {5, 10, 10, 8, 8};
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 5));
-  for (int t = 0; t < 5; ++t) {
-    double *c[10];
+                                   "npv", "ppos", "npos", "mcc", "fnfp"};
+  const double *src[9] = {cnt, met, rat, lo, hi, blo, bhi, rlo, rhi};
+  const int wd[9] = {5, 11, 11, 8, 8, 11, 11, 11, 11};
+  const int nf = B > 0 ? 9 : 5;
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, nf));
+  for (int t = 0; t < nf; ++t) {
+    double *c[11];
     SEXP f = PROTECT(dframe(wd[t], G, t == 0 ? cn : mn, c));
     for (int k = 0; k < wd[t]; ++k) {
       for (int j = 0; j < G; ++j) c[k][j] = src[t][k * G + j];
@@ -293,8 +308,8 @@ SEXP C_clab_r_fair(SEXP score, SEXP y, SEXP grp, SEXP cut, SEXP base,
     SET_VECTOR_ELT(out, t, withlab(f, g.lev, "group"));
     UNPROTECT(1);
   }
-  static const char *const nm[] = {"cnt", "met", "rat", "lo", "hi"};
-  UNPROTECT(6 + nb);
+  static const char *const nm[] = {"cnt", "met", "rat", "lo", "hi", "blo", "bhi", "rlo", "rhi"};
+  UNPROTECT(7 + nb);
   return clab::nlist(out, nm);
 }
 

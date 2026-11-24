@@ -15,7 +15,8 @@ from typing import Any
 from ._util import jcall
 
 
-def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any = 0.95) -> Any:
+def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any = 0.95,
+         nboot: Any = 0, seed: Any = None) -> Any:
     """Fairness metrics of a binary risk tool by group.
 
     The arguments and the result are those of R's ``fair()``: see its help
@@ -28,7 +29,8 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
     >>> list(r)
     ['cnt', 'met', 'rat', 'lo', 'hi']
     """
-    return jcall("fair", score=score, y=y, grp=grp, cut=cut, base=base, conf=conf)
+    return jcall("fair", score=score, y=y, grp=grp, cut=cut, base=base, conf=conf, nboot=nboot,
+                 seed=seed)
 
 
 def fairdf(pred: Any, grp: Any = None, y: Any = None, base: Any = None, conf: Any = 0.95,

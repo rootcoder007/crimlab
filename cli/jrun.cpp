@@ -1853,7 +1853,7 @@ const Ent ents[] = {
     {"hzdsel", "s h l surh surl", hzdsel},
     {"impfpr", "p ppv fnr", impfpr},
     {"sqrtlw", "area units busy? metric? speed?", sqrtlw},
-    {"fair", "score y grp cut? base? conf?", fair},
+    {"fair", "score y grp cut? base? conf? nboot? seed?", fair},
     {"fairdf", "pred grp? y? base? conf? nboot? seed?", fairdf},
     {"tmpaud", "pred grp? period? city? base?", tmpaud},
     {"lipaud", "h d? pairs? lip?", lipaud},

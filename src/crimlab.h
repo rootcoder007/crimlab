@@ -708,6 +708,24 @@ int clab_fair(const double *score, const int *y, const int *grp, int n, int g,
               double cut, int base, double z, double *cnt, double *met,
               double *rat, double *lo, double *hi);
 
+/* clab_fair with a cut per group, an eleventh metric and a bootstrap.
+ * cut: g numbers, case i predicted positive when score[i] > cut[grp[i]].
+ * met and rat: 11g, the ten of clab_fair and fn / fp, the false negatives
+ * per false positive (IEEE: Inf for fn > 0 = fp, NaN for 0 / 0). nboot >=
+ * 0 replicates from seed; with nboot > 0 and blo, bhi, rlo, rhi non-NULL
+ * (11g each), the percentile ends (type 7, at (1 -+ conf) / 2 for z the
+ * normal quantile of (1 + conf) / 2) of each metric and of each ratio over
+ * the replicates where it is not NaN (NaN when none is; the base group's
+ * own ratios NaN). A replicate draws n_j cases with replacement from each
+ * group j, its size held: a multinomial draw of its four cells. work: 22
+ * nboot g + 32 g doubles (none when nboot is 0). z > 0 when lo and hi or
+ * the bootstrap are asked for. O(n + g + n nboot + 22 g nboot log nboot). */
+int clab_fairb(const double *score, const int *y, const int *grp, int n, int g,
+               const double *cut, int base, double z, int nboot, unsigned int seed,
+               double *cnt, double *met, double *rat, double *lo, double *hi,
+               double *blo, double *bhi, double *rlo, double *rhi,
+               double *work);
+
 /* Differences and ratios between groups of a binary decision
  * (clab_fairdf) and the same over time and place (clab_tmpaud).
  *

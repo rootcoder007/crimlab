@@ -4,7 +4,7 @@
 \alias{fair}
 \title{Fairness metrics of a binary risk tool by group}
 \usage{
-fair(score, y, grp, cut = 0.5, base = 1, conf = 0.95)
+fair(score, y, grp, cut = 0.5, base = 1, conf = 0.95, nboot = 0, seed = NULL)
 }
 \arguments{
 \item{score}{Risk scores: finite numbers, one per case.}
@@ -14,21 +14,28 @@ fair(score, y, grp, cut = 0.5, base = 1, conf = 0.95)
 \item{grp}{Group labels: numbers, text or a factor, one per case, no
 missing values. Groups are ordered as the factor's levels, or sorted.}
 
-\item{cut}{The cut: one number.}
+\item{cut}{The cut: one number, or one number per group in the order of
+the groups.}
 
 \item{base}{The group the ratios are taken against: its label, or its
 position from 1.}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
 and 1.}
+
+\item{nboot}{The bootstrap replicates: a whole number from 0 (none).}
+
+\item{seed}{\code{NULL} to draw the seed of the bootstrap from R's generator,
+so that \code{\link[=set.seed]{set.seed()}} fixes it, or one whole number from 0.}
 }
 \value{
 A list of data frames, one row per group with its label in
 \code{group}: \code{cnt} (\code{tp}, \code{fp}, \code{tn}, \code{fn}, \code{n}), \code{met} (\code{acc}, \code{tpr},
-\code{tnr}, \code{fpr}, \code{fnr}, \code{ppv}, \code{npv}, \code{ppos}, \code{npos}, \code{mcc}; \code{NaN} where a
-rate has an empty denominator), \code{rat} (each metric over the base
-group's), \code{lo} and \code{hi} (the interval ends of the first eight metrics;
-the last two columns \code{NaN}).
+\code{tnr}, \code{fpr}, \code{fnr}, \code{ppv}, \code{npv}, \code{ppos}, \code{npos}, \code{mcc}, \code{fnfp};
+\code{NaN} where a rate has an empty denominator), \code{rat} (each metric over
+the base group's), \code{lo} and \code{hi} (the Wilson ends of the first eight
+metrics); with \code{nboot > 0} also \code{blo}, \code{bhi}, \code{rlo} and \code{rhi}, the
+bootstrap ends of the metrics and of the ratios.
 }
 \description{
 The confusion matrix of a risk score cut at \code{cut} within each group, and
@@ -37,7 +44,7 @@ rate), specificity, false positive and false negative rates, positive and
 negative predictive values, the share and number predicted positive and
 the Matthews correlation, each with its ratio to the base group and, for
 the first eight, a Wilson score interval (Wilson 1927). A case is
-predicted positive when its score exceeds \code{cut}. No single metric
+predicted positive when its score exceeds its group's \code{cut}. No single metric
 defines fairness, and when base rates differ between groups the error
 rates and the predictive values cannot all be equal at once
 (Chouldechova 2017); the table shows which differ, not which should not.
@@ -63,15 +70,51 @@ z^2) sqrt(x (m - x) / m + z^2 / 4)}, \eqn{z} the normal quantile of
 value (\code{Inf} or \code{NaN} when that value is 0). The rates describe the
 tool on these cases; they say nothing about any one person scored.
 
-Errors: \code{score} not finite, \code{y} not 0 or 1, missing or mismatched
-\code{grp}, \code{cut} not one number, an unknown \code{base}, \code{conf} outside (0, 1).
+The column \code{fnfp} is \eqn{FN / FP}, the false negatives per false
+positive: the cost ratio row of the tables of Berk (2019, sec. 7.3), and
+the quantity whose equality across groups Berk et al. (2021) call
+treatment equality. It is an IEEE division: \code{Inf} when there are false
+negatives and no false positive, \code{NaN} when there are neither.
+
+A cut per group (\code{cut} with one value for each group, in the order of
+the groups) gives group \eqn{g} the rule \eqn{s_i > c_g}{s_i > c_g}:
+the device by which Berk (2019, sec. 7.3) trades the rates of one group
+against another's. Every count, rate and interval is then that of
+group \eqn{g} under its own cut.
 }
+\section{Bootstrap}{
+
+With \code{nboot} \eqn{= B > 0}{= B > 0}, each replicate redraws the
+\eqn{n_g} cases of each group \eqn{g} with replacement, the group sizes
+held (a stratified bootstrap; since a case enters only through its
+cell, this is a multinomial draw of the four counts of each group at
+their observed shares), and recomputes the eleven metrics and their
+ratios to the base group. \code{blo}, \code{bhi} (metrics) and \code{rlo}, \code{rhi}
+(ratios) are the percentile ends, R's quantile of type 7 at
+\eqn{(1 - conf) / 2} and \eqn{(1 + conf) / 2} over the replicates in
+which the value is defined (a replicate with an empty denominator is
+left out; \code{NaN} when none is defined; an infinite value is kept, so an
+end can be \code{Inf}); the base group's own ratios, 1 in every replicate,
+get \code{NaN}. These are percentile intervals (Efron and Tibshirani 1993,
+ch. 13): no bias correction, and with few cases in a cell they can be
+far from their nominal coverage; the Wilson intervals of the first
+eight metrics in \code{lo} and \code{hi} do not change.
+
+Errors: \code{score} not finite, \code{y} not 0 or 1, missing or mismatched
+\code{grp}, \code{cut} neither one number nor one per group, an unknown \code{base},
+\code{conf} outside (0, 1), \code{nboot} not a whole number from 0.
+}
+
 \examples{
 set.seed(1)
 g <- rep(c("a", "b"), each = 100)
 y <- rbinom(200, 1, ifelse(g == "a", 0.3, 0.5))
 s <- plogis(rnorm(200, ifelse(y == 1, 0.8, -0.8)))
 fair(s, y, g)$met
+# a cut per group, and bootstrap ends of the ratios
+r <- fair(s, y, g, cut = c(0.5, 0.6), nboot = 199, seed = 1)
+r$rat[, c("group", "fpr", "fnfp")]
+r$rlo[, c("group", "fpr", "fnfp")]
 }
 \references{
 Wilson, E. B. (1927). Probable inference, the law of
@@ -82,4 +125,16 @@ Statistical Association}, 22(158), 209-212.
 Chouldechova, A. (2017). Fair prediction with disparate impact: a study
 of bias in recidivism prediction instruments. \emph{Big Data}, 5(2),
 153-163. \doi{10.1089/big.2016.0047}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal
+Justice Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+
+Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021).
+Fairness in criminal justice risk assessments: the state of the art.
+\emph{Sociological Methods & Research}, 50(1), 3-44.
+\doi{10.1177/0049124118782533}
+
+Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to the
+Bootstrap}. New York: Chapman and Hall.
+\doi{10.1007/978-1-4899-4541-9}
 }

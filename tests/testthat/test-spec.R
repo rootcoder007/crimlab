@@ -450,3 +450,55 @@ test_that("gstr()'s exposure test takes the same time for any counts", {
   cnt <- matrix(rpois(100, 2), 10)
   expect_lt(system.time(gstr(cnt * 1e6, nsim = 0))[["elapsed"]], 1)
 })
+
+test_that("fair(): fnfp, a cut per group and the stratified bootstrap", {
+  set.seed(7)
+  g <- rep(c("a", "b"), c(120, 80))
+  y <- rbinom(200, 1, ifelse(g == "a", 0.3, 0.5))
+  s <- plogis(rnorm(200, ifelse(y == 1, 0.8, -0.8)))
+  r <- fair(s, y, g)
+  # FN / FP from the definition
+  fn <- tapply(s <= 0.5 & y == 1, g, sum)
+  fp <- tapply(s > 0.5 & y == 0, g, sum)
+  expect_equal(r$met$fnfp, as.numeric(fn / fp), tolerance = 1e-15)
+  expect_equal(r$rat$fnfp, r$met$fnfp / r$met$fnfp[1], tolerance = 1e-15)
+  expect_identical(names(r), c("cnt", "met", "rat", "lo", "hi"))
+  # IEEE: Inf with false negatives and no false positive, NaN with neither
+  e <- fair(c(0.1, 0.2, 0.9, 0.1), c(1, 0, 1, 0), c("a", "a", "b", "b"))
+  expect_identical(e$met$fnfp, c(Inf, NaN))
+  # a cut per group is each group under its own cut
+  k <- fair(s, y, g, cut = c(0.4, 0.6))
+  a <- fair(s[g == "a"], y[g == "a"], g[g == "a"], cut = 0.4)
+  b <- fair(s[g == "b"], y[g == "b"], g[g == "b"], cut = 0.6)
+  expect_identical(unlist(k$met[1, -1]), unlist(a$met[1, -1]))
+  expect_identical(unlist(k$met[2, -1]), unlist(b$met[1, -1]))
+  expect_identical(unlist(k$lo[2, -1]), unlist(b$lo[1, -1]))
+  expect_identical(fair(s, y, g, cut = c(0.5, 0.5)), r)
+  # the bootstrap: fixed by its seed, ends around the estimate
+  q <- fair(s, y, g, nboot = 400, seed = 3)
+  expect_identical(q, fair(s, y, g, nboot = 400, seed = 3))
+  expect_identical(q[1:5], r)
+  expect_true(all(q$blo[, 2:9] <= r$met[, 2:9] & r$met[, 2:9] <= q$bhi[, 2:9]))
+  expect_true(all(is.nan(unlist(q$rlo[1, -1]))))
+  # an independent stratified bootstrap of the tpr of group b: the
+  # percentile ends agree within the Monte Carlo error of 400 replicates
+  yb <- y[g == "b"]
+  pb <- s[g == "b"] > 0.5
+  set.seed(11)
+  tb <- replicate(4000, {
+    i <- sample.int(80, 80, TRUE)
+    sum(pb[i] & yb[i]) / sum(yb[i])
+  })
+  ref <- quantile(tb, c(0.025, 0.975), names = FALSE)
+  expect_equal(c(q$blo$tpr[2], q$bhi$tpr[2]), ref, tolerance = 0.04)
+  # a group whose cases all sit in one cell has a degenerate interval
+  d <- fair(c(0.9, 0.8, 0.1, 0.9, 0.2), c(1, 1, 0, 1, 0),
+            c("a", "a", "b", "b", "b"), nboot = 50, seed = 1)
+  expect_identical(d$blo$tpr[1], 1)
+  expect_identical(d$bhi$tpr[1], 1)
+  expect_error(fair(s, y, g, cut = c(0.1, 0.2, 0.3)),
+               "one number, or one per group \\(2")
+  expect_error(fair(s, y, g, cut = "a"), "`cut` must be one number")
+  expect_error(fair(s, y, g, nboot = -1), "nboot")
+  expect_error(fair(s, y, g, nboot = 1e8), "at most")
+})
