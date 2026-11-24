@@ -302,6 +302,11 @@ print.smdbal <- function(x, ...) {
 #' first: the strength a confounder would need to move the estimate to
 #' `true`, as the `true` argument of the 'EValue' package.
 #'
+#' Such an analysis assumes a range for what is not observed; as Kleinberg et
+#' al. (2018, sec. I, note 11) point out, the true size of an unmeasured
+#' influence is not known, so a conclusion that holds over the range considered
+#' may fail outside it.
+#'
 #' @param est The estimate: one positive ratio, or one standardised
 #'   difference.
 #' @param lo,hi `NULL` or the confidence limits of a ratio.
@@ -318,6 +323,10 @@ print.smdbal <- function(x, ...) {
 #'   VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in
 #'   observational research: introducing the E-value. *Annals of Internal
 #'   Medicine*, 167(4), 268-274. \doi{10.7326/M16-2607}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @examples
 #' evlx(3.9, 1.8, 8.7)
 #' evlx(0.8, 0.71, 0.91, type = "hr")

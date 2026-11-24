@@ -70,6 +70,9 @@
 #' groups (classification error equality, forecasting accuracy equality) and
 #' that of `ppos` (forecasting equality).
 #'
+#' Berk and Hyatt (2015, sec. III) argue that at sentencing a judge needs the
+#' rates given the forecast (`ppv`, `npv`), not only those given the outcome.
+#'
 #' @param score Risk scores: finite numbers, one per case.
 #' @param y Outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param grp Group labels: numbers, text or a factor, one per case, no
@@ -110,6 +113,10 @@
 #'   Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
 #'   Bootstrap*. New York: Chapman and Hall.
 #'   \doi{10.1007/978-1-4899-4541-9}
+#'
+#'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+#'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
+#'   \doi{10.1525/fsr.2015.27.4.222}
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 100)

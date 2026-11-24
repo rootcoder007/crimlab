@@ -123,6 +123,12 @@ incapr <- function(lam, t0, s, r = 0) {
 #' \eqn{W_R / W}{W_R / W}, so the interval says the same thing in other
 #' units.
 #'
+#' `upper` is the worst case of Kleinberg et al. (2018, sec. IV.C), in which
+#' everyone the judge detained would fail. They narrow it by imputing, for the
+#' detained up to the release rate of the most lenient judge in the cell, the
+#' failure rate of comparable released defendants, and a multiple
+#' \eqn{\alpha}{alpha} of it (at most 1) beyond.
+#'
 #' @param y Failures: 1 or 0 for each released defendant; values for
 #'   detained defendants are ignored and may be `NA`.
 #' @param rel Released by the judge: `TRUE` or `FALSE` for each defendant.

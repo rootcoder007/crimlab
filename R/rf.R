@@ -27,6 +27,12 @@
 #' (Rfp + Rfn)}, \eqn{R_{fp}}{Rfp} and \eqn{R_{fn}}{Rfn} the costs of a false
 #' positive and a false negative.
 #'
+#' Berk and Hyatt (2015, sec. IV) describe the classification forest used for
+#' sentencing forecasts, which classifies by the plurality of the trees' votes
+#' and uses each row's out-of-bag trees as test data; `rfor()` averages the
+#' trees instead (for a 0/1 outcome, a probability) and returns the out-of-bag
+#' average as `oob`.
+#'
 #' @section Case weights:
 #' Case weights \eqn{w_i > 0}{w_i > 0} (`w`) enter in one of two ways, so
 #' that the forest is grown for the population in which row \eqn{i}
@@ -146,6 +152,10 @@
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 #'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+#'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
+#'   \doi{10.1525/fsr.2015.27.4.222}
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(400 * 4), 400)
