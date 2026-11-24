@@ -69,14 +69,48 @@
 #' `block` not labels, one per value; an arm, or a block's arm, empty;
 #' `level` not strictly between 0 and 1; `nperm` not a whole number from 1
 #' to 1000000, or `nperm` times the units above 10000000; `seed` not a
-#' whole number from 0 to 2147483647.
+#' whole number from 0 to 2147483647; with `stat = "ratio"`, `y` not 0 or
+#' 1 or `block` not pairs.
+#'
+#' @section Matched pairs with a binary outcome (`stat = "ratio"`):
+#' For a paired audit or correspondence study (two testers who differ in
+#' the treatment apply to the same employer or landlord; `y` is 1 for a
+#' callback), `stat = "ratio"` reports the ratio of the callback rates of
+#' the two arms, `est` \eqn{= \sum_i y_{1i} / \sum_i y_{0i}}{= sum_i y_1i /
+#' sum_i y_0i} (the arms have one unit per pair), and the exact McNemar
+#' test (McNemar 1947). With \eqn{n_{10}}{n10} the pairs where only the
+#' treated unit has a callback and \eqn{n_{01}}{n01} those where only the
+#' control has one, the concordant pairs add the same to both arms under
+#' every assignment, so the randomisation distribution of the statistic
+#' under no effect is that of \eqn{n_{10}}{n10} given \eqn{n_d = n_{10} +
+#' n_{01}}{nd = n10 + n01}: binomial with size \eqn{n_d}{nd} and chance 1/2.
+#' `p` is \eqn{\Pr(X \ge n_{10})}{Pr(X >= n10)} for `"greater"`,
+#' \eqn{\Pr(X \le n_{10})}{Pr(X <= n10)} for `"less"`, and twice the
+#' smaller, at most 1, for `"two.sided"`, exactly, whatever `nperm`.
+#' `stat` is \eqn{\hat\psi = n_{10} / n_{01}}{psi = n10 / n01}, the ratio
+#' of the two kinds of discordant pairs (the conditional odds ratio of
+#' matched pairs), and `lo`, `hi` the interval for \eqn{\psi = \pi / (1 -
+#' \pi)}{psi = pi / (1 - pi)} that inverts the same test for every
+#' \eqn{\pi}, the chance that a discordant pair favours the treated unit:
+#' the Clopper and Pearson (1934) interval for \eqn{\pi},
+#' \eqn{[B_{\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \alpha/2}(n_{10} + 1,
+#' n_{01})]}{(B_(alpha / 2)(n10, n01 + 1), B_(1 - alpha / 2)(n10 + 1,
+#' n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha} for
+#' the one-sided alternatives), mapped to \eqn{\psi}. It is not an
+#' interval for the ratio of callback rates: that ratio,
+#' \eqn{(p_{11} + p_{10}) / (p_{11} + p_{01})}{(p11 + p10) / (p11 + p01)},
+#' depends on the concordant pairs too, and no interval is given for it.
+#' `dist` holds the null probabilities of \eqn{n_{10} = 0, \dots,
+#' n_d}{n10 = 0, ..., nd}, `nassign` the \eqn{2^{\text{pairs}}}{2^pairs}
+#' assignments the binomial sums over, and `exact` is `TRUE`.
 #'
 #' @inheritParams cbatt
 #' @param tr The treatment of each unit: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param block `NULL` (a completely randomised experiment) or the block
 #'   (or pair) of each unit: labels.
-#' @param stat `"diff"` (the difference in means) or `"rank"` (in aligned
-#'   ranks).
+#' @param stat `"diff"` (the difference in means), `"rank"` (in aligned
+#'   ranks) or `"ratio"` (matched pairs with a 0/1 outcome: the exact
+#'   McNemar test; see below).
 #' @inheritParams pwrsim
 #' @param level The level of the interval for a constant effect: one
 #'   number strictly between 0 and 1.
@@ -117,6 +151,14 @@
 #'   Taback, N. (2022). *Design and Analysis of Experiments and
 #'   Observational Studies using R*, ch. 3. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003033691}
+#'
+#'   McNemar, Q. (1947). Note on the sampling error of the difference
+#'   between correlated proportions or percentages. *Psychometrika*,
+#'   12(2), 153-157. \doi{10.1007/BF02295996}
+#'
+#'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#'   fiducial limits illustrated in the case of the binomial.
+#'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 #' @seealso [blkprm()] for the test within blocks with its own draws;
 #'   [rndalc()] for the randomisation lists; [pwrsim()] for power.
 #' @examples
@@ -132,12 +174,17 @@
 #' z <- rep(0:1, 20)
 #' rndtst(rnorm(40) + 0.5 * z, z, nperm = 999, seed = 3)$tab
 #' try(rndtst(y, rep(1, 10)))
+#' # a paired audit: callbacks of 40 pairs of testers
+#' cb <- c(rep(c(1, 1), 8), rep(c(1, 0), 20), rep(c(0, 1), 8),
+#'         rep(c(0, 0), 4))
+#' rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
+#'        stat = "ratio")$tab
 #' @export
 rndtst <- function(
   y,
   tr,
   block = NULL,
-  stat = c("diff", "rank"),
+  stat = c("diff", "rank", "ratio"),
   alt = c("two.sided", "greater", "less"),
   level = 0.95,
   nperm = 2000,
@@ -155,6 +202,7 @@ rndtst <- function(
   if (n * nperm > 1e7) {
     .ckstop(f, "`nperm` times the number of units must be at most 10000000")
   }
+  if (stat == "ratio") return(.trlrat(y, tr, b, block, alt, level, f))
   exact <- prod(choose(b$m, b$n1)) <= nperm
   if (exact) {
     seed <- NA_real_
@@ -184,6 +232,41 @@ rndtst <- function(
                         lo = ci[[1L]], hi = ci[[2L]]),
        design = des, stat = stat, alt = alt, level = level, exact = exact,
        nassign = ncol(z), seed = seed, dist = a)
+}
+
+#' rndtst(stat = "ratio"): matched pairs with a 0/1 outcome, the exact
+#' McNemar test and the interval for the ratio of discordant pairs.
+#' @noRd
+.trlrat <- function(y, tr, b, block, alt, level, f) {
+  if (!all(y %in% c(0, 1))) {
+    .ckstop(f, paste("with `stat = \"ratio\"`, `y` must be 0 or 1 (a",
+                     "callback or not)"))
+  }
+  if (is.null(block) || !all(b$m == 2L)) {
+    .ckstop(f, paste("with `stat = \"ratio\"`, `block` must make pairs: two",
+                     "units each, one treated"))
+  }
+  t1 <- y[tr == 1][order(b$c[tr == 1])]
+  t0 <- y[tr == 0][order(b$c[tr == 0])]
+  n10 <- sum(t1 == 1 & t0 == 0)
+  n01 <- sum(t1 == 0 & t0 == 1)
+  nd <- n10 + n01
+  pg <- stats::pbinom(n10 - 1, nd, 0.5, lower.tail = FALSE)
+  pl <- stats::pbinom(n10, nd, 0.5)
+  p <- switch(alt, greater = pg, less = pl, min(1, 2 * min(pg, pl)))
+  a <- if (alt == "two.sided") (1 - level) / 2 else 1 - level
+  lo <- if (alt == "less" || n10 == 0) 0 else stats::qbeta(a, n10, n01 + 1)
+  hi <- if (alt == "greater" || n01 == 0) {
+    1
+  } else {
+    stats::qbeta(1 - a, n10 + 1, n01)
+  }
+  list(tab = data.frame(est = sum(y[tr == 1]) / sum(y[tr == 0]),
+                        stat = n10 / n01, p = p, lo = lo / (1 - lo),
+                        hi = hi / (1 - hi)),
+       design = "paired", stat = "ratio", alt = alt, level = level,
+       exact = TRUE, nassign = 2^length(b$m), seed = NA_real_,
+       dist = stats::dbinom(0:nd, nd, 0.5))
 }
 
 #' Latin and Graeco-Latin squares
