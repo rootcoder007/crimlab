@@ -4,7 +4,7 @@
 \alias{dbsrch}
 \title{Database search}
 \usage{
-dbsrch(mp, n, pop = NULL)
+dbsrch(mp, n, pop = NULL, prior = NULL, delta = NULL)
 }
 \arguments{
 \item{mp}{The profile match probability: one number above 0 and at most 1.}
@@ -12,12 +12,19 @@ dbsrch(mp, n, pop = NULL)
 \item{n}{The number of profiles searched, the match included.}
 
 \item{pop}{\code{NULL}, or the number of possible sources, at least \code{n}.}
+
+\item{prior, delta}{\code{NULL}, or (both together, not with \code{pop}) the prior
+probability that the matching person is the donor and that the donor
+is in the database: one number each, \eqn{0 < \pi \le \delta <
+1}{0 < prior <= delta < 1}.}
 }
 \value{
-A named numeric vector: \code{np}, \code{any} and, when \code{pop} is given,
-\code{post}.
+A named numeric vector: \code{np}, \code{any}; when \code{pop} or \code{prior} and
+\code{delta} are given, \code{post}, \code{lrs}, \code{lrd} and \code{fac}; and \code{pair}.
 
-Errors: \code{mp} not above 0 and at most 1; \code{n} below 1; \code{pop} below \code{n}.
+Errors: \code{mp} not above 0 and at most 1; \code{n} below 1; \code{pop} below \code{n};
+\code{pop} with \code{prior} or \code{delta}; \code{prior} or \code{delta} alone or outside
+\eqn{0 < \pi \le \delta < 1}{0 < prior <= delta < 1}.
 }
 \description{
 What a match found by trawling a database is worth. \code{np} is the bound of
@@ -40,8 +47,57 @@ likely beforehand and that the others are unrelated to the matching
 person; relatives, or other evidence, change it. None of the three is
 the chance that the matching person is innocent of the offence.
 }
+\section{Prior, two pairs of hypotheses, and Dawid's factor}{
+
+Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
+\eqn{E} is that one person, Smith, of the \eqn{n} in the database
+matches and the others do not; \eqn{\pi} = \code{prior} is the prior
+probability that Smith is the donor and \eqn{\delta} = \code{delta} that
+the donor is in the database (\eqn{\pi \le \delta}{pi <= delta}).
+For \eqn{H_1}{H1}: Smith is the donor, against \eqn{H_2}{H2}: he is
+not, and for \eqn{H_1'}{H1'}: the donor is in the database, against
+\eqn{H_2'}{H2'}: he is not,
+\deqn{\mathrm{lrs} = \frac{1 - \pi}{(1 - \delta) m}, \quad
+\mathrm{lrd} = \frac{\pi}{\delta m}, \quad \mathrm{fac} =
+\frac{\pi / (1 - \pi)}{\delta / (1 - \delta)},}{lrs = (1 - pi) /
+((1 - delta) m), lrd = pi / (delta m), fac = (pi / (1 - pi)) / (delta /
+(1 - delta)),}
+and both pairs give the posterior odds \eqn{\pi / ((1 - \delta)
+m)}{pi / ((1 - delta) m)}, so \code{post} \eqn{= 1 / (1 + (1 - \delta)
+m / \pi)}{= 1 / (1 + (1 - delta) m / pi)}. \code{fac}, at most 1, is the
+factor moved from the prior odds to the likelihood ratio when the
+second pair replaces the first: \code{lrd = fac * lrs}. With \code{pop} the
+priors are uniform, \eqn{\pi = 1/N} and \eqn{\delta = n/N}, which
+gives \eqn{\mathrm{lrs} = (N - 1)/((N - n) m)}{lrs = (N - 1) / ((N - n)
+m)}, \eqn{\mathrm{lrd} = 1/(n m)}{lrd = 1 / (n m)} and the \code{post}
+above. With \eqn{n = N} (\code{delta} of 1), \code{lrs} is infinite and \code{post}
+\enumerate{
+\item The match probability is treated as known and the same for everyone;
+relatives and its estimation error are not allowed for.
+}
+}
+
+\section{Matching pairs within the database}{
+
+\code{pair} is the chance that a database of \eqn{n} unrelated profiles, each
+of profile probability \eqn{m}, holds at least one pair of matching
+profiles (the birthday problem; Sjerps 2021, sec. 14.4):
+\deqn{\mathrm{pair} = 1 - \prod_{k=1}^{n-1} (1 - k m) \approx 1 -
+e^{-n(n-1)m/2}.}{pair = 1 - prod_(k = 1)^(n - 1) (1 - k m), about 1 -
+exp(-n (n - 1) m / 2).}
+The product is computed exactly, as the sum of \eqn{\log(1 - k m)}{log(1
+- k m)}, for \eqn{n} up to \eqn{10^7}; above that from the first three
+terms of its series, \eqn{-\sum_j m^j S_j / j}{-sum_j m^j S_j / j} with
+\eqn{S_j = \sum_{k<n} k^j}{S_j = sum_(k < n) k^j}, whose omitted terms
+are below double precision wherever \code{pair} is not already 1. \code{pair} is 1
+when \eqn{(n - 1) m \ge 1}{(n - 1) m >= 1}, 0 for \eqn{n = 1}, and
+\code{NA} when \eqn{n} is not a whole number.
+}
+
 \examples{
 dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
+# a prior from other evidence; a database of 100000 profiles
+dbsrch(mp = 1e-9, n = 1e5, prior = 1e-6, delta = 0.3)
 }
 \references{
 National Research Council (1996). \emph{The Evaluation of Forensic DNA
@@ -52,4 +108,14 @@ Balding, D. J. and Donnelly, P. (1996). Evaluating DNA profile
 evidence when the suspect is identified through a database search.
 \emph{Journal of Forensic Sciences}, 41(4), 603-607.
 \doi{10.1520/JFS13961J}
+
+Dawid, A. P. (2001). Comment on Stockmarr (Likelihood ratios for
+evaluating DNA evidence when the suspect is found through a database
+search). \emph{Biometrics}, 57.
+
+Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+database search and selection effects. In Banks, D., Kafadar, K.,
+Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
+Statistics}, ch. 14. Chapman and Hall/CRC, Boca Raton.
+ISBN 978-1-138-29540-7.
 }

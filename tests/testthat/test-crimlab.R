@@ -694,7 +694,7 @@ test_that("every exported function answers one valid call in its shape", {
     list(quote(mixlr(c(a = 0.1, b = 0.2), "a", 1, "b", 1)),
                  c("num", "den", "lr")),
     list(quote(dbsrch(1e-6, 1e4, pop = 1e6)),
-                  c("np", "any", "post")),
+                  c("np", "any", "post", "lrs", "lrd", "fac", "pair")),
     list(quote(cllrmin(c(3, 0.7), c(0.2, 1))),
                    c("cllr", "min", "cal")),
     list(quote(lrcal(c(3, 0.7), c(0.2, 1))), c("same", "diff")),
