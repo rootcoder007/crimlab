@@ -1949,7 +1949,7 @@ const Ent ents[] = {
     {"dirsim", "n alpha total? seed?", dirsim},
     {"enpath", "x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr? w?", enpath},
     {"lgtreg", "x y tol? maxit? w?", lgtreg},
-    {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w?", rfor},
+    {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w? keep?", rfor},
     {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?", cartr},
     {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
     {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},

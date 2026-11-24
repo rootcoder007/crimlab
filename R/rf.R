@@ -80,6 +80,31 @@
 #'   seed and data give the same forest.
 #' @param w `NULL` (every row 1), or the case weight of each row: positive
 #'   finite numbers (see the section on case weights).
+#' @section Kept forest:
+#' With `keep = TRUE` the result also holds `mdl`, the trees, and has
+#' class `rfor`, so that `predict(f, newx)` forecasts new rows (Berk 2019,
+#' ch. 8, forecasts in production) without growing the forest again. A
+#' tree's node \eqn{k} with column \eqn{j_k \ge 0}{j_k >= 0} sends a row
+#' \eqn{x} to its left child when \eqn{x_{j_k} \le c_k}{x_(j_k) <= c_k},
+#' \eqn{c_k} the cut point of the bin the split was found at; a leaf
+#' carries its value \eqn{v_k} (with `hon = TRUE`, the estimation mean of
+#' its deepest ancestor, itself included, that holds estimation rows). The
+#' forecast is
+#' \deqn{\hat f(x) = \frac{1}{B} \sum_{b = 1}^{B} v_{\ell_b(x)},}{f(x) =
+#' (1 / B) sum_(b = 1..B) v_(l_b(x)),}
+#' \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} that \eqn{x} reaches
+#' and \eqn{B} = `ntree`; since a row's bin is at most \eqn{b} exactly
+#' when the row is at most the \eqn{b}-th cut point, this is `pred` of a
+#' fit with the same arguments and that `newx`, to the last bit (tests).
+#' A tree has at most \eqn{2m + 1}{2 m + 1} nodes, \eqn{m} the rows of a
+#' bag, so the kept forest takes up to `ntree` \eqn{(2m + 1)}{(2 m + 1)}
+#' times 28 bytes while it is grown. No out-of-bag quantity is computed
+#' for new rows, and the training data are not kept.
+#'
+#' @param keep `TRUE` to keep the trees in the result (`mdl`, class
+#'   `rfor`) for `predict()`.
+#' @param object An `rfor` result fitted with `keep = TRUE`.
+#' @param ... Not used.
 #' @section Defaults: The defaults were chosen by test error against the true
 #'   function over four data-generating functions (a sparse linear one,
 #'   Friedman's, a step-and-curve one and a probability), p = 20 and 200,
@@ -96,7 +121,12 @@
 #'   default. Nodes of 5 rows are left unsplit, as both packages do.
 #' @return A list: `pred`, the predictions at the rows of `newx`, and
 #'   `oob`, the out-of-bag prediction at each row of `x` (`NaN` for a row
-#'   that every tree's bag holds).
+#'   that every tree's bag holds); with `keep = TRUE` also `mdl`, the
+#'   trees (`off`, the first node of each tree and one past the last;
+#'   `var`, the column of each node from 0, -1 for a leaf; `cut`; `lft`
+#'   and `rgt`, the children from 0; `val`, the leaf values; `p`, the
+#'   columns), and the class `rfor`. `predict()` returns the forecasts at
+#'   the rows of `newx`, one number per row.
 #' @references Breiman, L. (2001). Random forests. *Machine Learning*,
 #'   45(1), 5-32. \doi{10.1023/A:1010933404324}
 #'
@@ -110,10 +140,35 @@
 #' y <- sin(2 * x[, 1]) + x[, 2] + rnorm(400, sd = 0.3)
 #' f <- rfor(x, y, ntree = 100)
 #' mean((f$oob - y)^2)
+#' # a kept forest forecasts new rows without growing it again
+#' k <- rfor(x, y, ntree = 100, keep = TRUE)
+#' predict(k, x[1:3, ])
 #' @export
 rfor <- function(x, y, newx = x, ntree = 500, mtry = NULL, minnode = 5,
                  frac = 1, repl = TRUE, hon = FALSE, imb = 0, seed = 1,
-                 w = NULL) {
-  .Call(C_clab_r_rfor, x, y, newx, ntree, mtry, minnode, frac, repl, hon, imb,
-        seed, w)
+                 w = NULL, keep = FALSE) {
+  r <- .Call(C_clab_r_rfor, x, y, newx, ntree, mtry, minnode, frac, repl,
+             hon, imb, seed, w, keep)
+  if (!is.null(r$mdl)) class(r) <- "rfor"
+  r
+}
+
+#' @rdname rfor
+#' @export
+predict.rfor <- function(object, newx, ...) {
+  fn <- "predict.rfor"
+  m <- object$mdl
+  if (is.null(m)) {
+    .ckstop(fn, "the forest was not kept: fit it with `keep = TRUE`")
+  }
+  if (!is.matrix(newx) || !is.numeric(newx) || ncol(newx) != m$p ||
+        nrow(newx) < 1L || any(!is.finite(newx))) {
+    .ckstop(fn, paste("`newx` must be a numeric matrix of finite numbers",
+                      "with the %d columns of `x`"), m$p)
+  }
+  storage.mode(newx) <- "double"
+  nn <- length(m$var)
+  B <- length(m$off) - 1L
+  .Call(C_clab_r_sgbsp, newx, integer(m$p), 0, B, m$off, m$var, m$cut,
+        rep(-1L, nn), integer(0), m$lft, m$rgt, m$val) / B
 }

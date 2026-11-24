@@ -1722,11 +1722,12 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
 
 def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, minnode: Any = 5,
          frac: Any = 1, repl: Any = True, hon: Any = False, imb: Any = 0, seed: Any = 1,
-         w: Any = None) -> Any:
+         w: Any = None, keep: Any = False) -> Any:
     """Random forest for regression and probabilities.
 
     The arguments and the result are those of R's ``rfor()``: see its help
-    page.
+    page. ``keep`` is checked, but the kept trees and ``predict()`` are for
+    R only, as with ``rfcls()``.
 
     Examples
     --------
@@ -1743,7 +1744,7 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     ['pred', 'oob']
     """
     return jcall("rfor", x=x, y=y, newx=newx, ntree=ntree, mtry=mtry, minnode=minnode, frac=frac,
-                 repl=repl, hon=hon, imb=imb, seed=seed, w=w)
+                 repl=repl, hon=hon, imb=imb, seed=seed, w=w, keep=keep)
 
 
 def crchyp(x: Any, y: Any, home: Any = None) -> Any:

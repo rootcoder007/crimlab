@@ -131,3 +131,43 @@ test_that("rfor stops on bad input, naming the argument", {
     list("`seed`", x, y, seed = -2)
   ))
 })
+
+test_that("a kept forest forecasts new rows as the fit does, to the bit", {
+  set.seed(4)
+  x <- matrix(rnorm(300 * 3), 300)
+  y <- x[, 1] - x[, 2]^2 + rnorm(300, sd = 0.2)
+  z <- matrix(rnorm(40 * 3), 40)
+  for (a in list(list(), list(hon = TRUE), list(repl = FALSE, frac = 0.7),
+                 list(w = rep(1:3, 100)), list(mtry = 1, minnode = 1))) {
+    f <- do.call(rfor, c(list(x, y, z, ntree = 30, seed = 3), a))
+    k <- do.call(rfor, c(list(x, y, ntree = 30, seed = 3, keep = TRUE), a))
+    expect_s3_class(k, "rfor")
+    expect_identical(predict(k, z), f$pred)
+    expect_identical(k$oob, f$oob)
+  }
+  # the forecast written out: walk each tree from its first node
+  walk <- function(m, r) {
+    v <- numeric(length(m$off) - 1L)
+    for (b in seq_along(v)) {
+      at <- m$off[b] + 1L
+      while (m$var[at] >= 0L) {
+        at <- 1L + if (r[m$var[at] + 1L] <= m$cut[at]) m$lft[at] else m$rgt[at]
+      }
+      v[b] <- m$val[at]
+    }
+    mean(v)
+  }
+  k <- rfor(x, y, ntree = 30, seed = 3, keep = TRUE, hon = TRUE)
+  expect_equal(apply(z, 1L, walk, m = k$mdl), predict(k, z),
+               tolerance = 1e-14)
+  # a 0/1 outcome: probabilities
+  yb <- as.numeric(y > 0)
+  k <- rfor(x, yb, ntree = 20, keep = TRUE)
+  expect_true(all(predict(k, z) >= 0 & predict(k, z) <= 1))
+  expect_null(rfor(x, y, ntree = 2)$mdl)
+  expect_identical(names(rfor(x, y, ntree = 2)), c("pred", "oob"))
+  expect_error(predict(rfor(x, y, ntree = 2, keep = TRUE), z[, 1:2]),
+               "the 3 columns of `x`")
+  expect_error(predict.rfor(rfor(x, y, ntree = 2), z), "keep = TRUE")
+  expect_error(rfor(x, y, ntree = 2, keep = NA), "keep")
+})
