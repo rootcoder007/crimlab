@@ -40,7 +40,8 @@ scaled to sum to 1.}
 observed summary and the matrix of simulated summaries returning one
 distance per row.}
 
-\item{seed}{\code{NULL}, or a seed for R's generator (the caller's stream is
+\item{seed}{\code{NULL} (the session's stream, which is then left where the
+draws end), or a seed for R's generator (the caller's stream is
 restored).}
 }
 \value{
@@ -101,6 +102,32 @@ range of tolerances (the quantiles 0.001, 0.002, 0.005, 0.01, 0.02,
 \eqn{t}{t} decreases.
 }
 
+\section{Algorithm}{
+
+\eqn{N_0}{N0} is drawn by the package's C++ core as R's \code{rbinom(1, N, pi0)} draws it (inversion of the distribution function below \eqn{N
+\min(\pi_0, 1 - \pi_0) = 30}{N min(pi0, 1 - pi0) = 30}, BTPE of
+Kachitvichyanukul and Schmeiser (1988) from 30, the corrected Stirling
+term of R 4.7), from the session's stream (set from \code{seed} when it is
+given), which then passes on to \code{sim0(N0)} and \code{sim1(N - N0)}: the
+draws of R's own \code{rbinom()} followed by the simulators. (With
+\code{RNGkind()} not the default, the core draws \eqn{N_0}{N0} from its own
+copy of the default generator, seeded from the session's stream.) The
+distances, the quantile and the counts are computed in the core;
+\code{sim0}, \code{sim1} and \code{dist} are called back from it, and an error in them
+is that error. Then \eqn{O(N k)}{O(N k)} work for \eqn{k}{k} =
+\code{length(obs)} beyond the simulations, and \eqn{O(N \log N)}{O(N log N)}
+for the sort.
+
+Outside R (the command line, Python, Go, Rust, Java, JavaScript) the
+same core runs: \code{sim0}, \code{sim1} and \code{dist} are functions of that
+language, or the built-in simulators \verb{\{"norm": \{"mean": m, "sd": s\}\}},
+\code{{"pois": {"mean": m}}} and \verb{\{"binom": \{"size": k, "prob": p\}\}}
+(independent coordinates, drawn on the core's stream after
+\eqn{N_0}{N0}, row by row: one coordinate draws what \code{function(n) rnorm(n, m, s)}, \code{rpois(n, m)} or \code{rbinom(n, k, p)} draws in R) and the
+distances \code{"manhattan"} and \code{"max"}; a seed left out there is drawn
+from the operating system.
+}
+
 \section{Properties and assumptions}{
 
 As \eqn{N \to \infty}{N -> Inf} and then \eqn{t \to 0}{t -> 0} the
@@ -126,6 +153,10 @@ Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 277-324. Chapman and Hall/CRC, Boca Raton. Section 13.4.3.
+
+Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
+variate generation. \emph{Communications of the ACM}, 31(2), 216-222.
+\doi{10.1145/42372.42381}
 
 Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
 Likelihood-free estimation of model evidence. \emph{Bayesian Analysis},

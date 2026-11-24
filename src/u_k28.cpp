@@ -9,3 +9,5 @@
 
 #include "hwk.cpp"
 #include "t_chm.cpp"
+#include "cbk.cpp"
+#include "svdrw.cpp"

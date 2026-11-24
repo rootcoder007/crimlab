@@ -53,6 +53,27 @@
 #' `b0`, `conf` or `sdcl` out of their ranges; `theta` not above 0; `seed`
 #' not one whole number.
 #'
+#' @section Random draws:
+#' The tables are drawn by the package's C++ core on its copy of R's
+#' generator: the Mersenne-Twister seeded as `set.seed(seed)` seeds it
+#' (past 2147483647 as the package's other functions set it), uniforms as
+#' `runif()`,
+#' normals by inversion (Wichura's AS241 with R's coefficients),
+#' `sample.int()` by rejection sampling, `sample(prob = )` by inversion
+#' over the probabilities sorted into decreasing order, `rbinom()` by
+#' inversion of the distribution function (BTPE of Kachitvichyanukul and
+#' Schmeiser 1988 from \eqn{n \min(p, 1 - p) = 30}{n min(p, 1 - p) = 30}),
+#' and `rnbinom(mu = )` as a Poisson draw (Ahrens and Dieter 1982) at a
+#' gamma mean (Ahrens and Dieter 1982) of shape \eqn{\theta}{theta}
+#' and scale \eqn{\mu_i / \theta}{mu_i / theta}, in the order R's own
+#' functions drew them: the tables, and so every result, are those of
+#' R's functions after `set.seed(seed)` (the package's tests compare them
+#' draw for draw). The command line and the Python, Go, Rust, Java and
+#' JavaScript packages draw the same tables from the same seed and fit
+#' them with the C++ `cntmix()` and `cxvol()`, whose estimates agree with
+#' R's to the stopping rule of BFGS (about \eqn{10^{-5}}{1e-5}), not to the
+#' last digit.
+#'
 #' @param reps The replicates: a whole number from 1 to 10000000.
 #' @param n The person-years of each table: a whole number from 50 to
 #'   10000000.
@@ -75,6 +96,14 @@
 #'   volatility in Ontario restrictive confinement data. Major research
 #'   paper, Centre for Criminology and Sociolegal Studies, University of
 #'   Toronto.
+#'
+#'   Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
+#'   variate generation. *Communications of the ACM*, 31(2), 216-222.
+#'   \doi{10.1145/42372.42381}
+#'
+#'   Ahrens, J. H. and Dieter, U. (1982). Computer generation of Poisson
+#'   deviates from modified normal distributions. *ACM Transactions on
+#'   Mathematical Software*, 8(2), 163-179. \doi{10.1145/355993.355997}
 #' @seealso [cxvol()] for the analysis, [cntmix()] for the mixed model.
 #' @examples
 #' cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
@@ -100,12 +129,12 @@ cxsim <- function(
   b0 <- .cknum(b0, "b0", fn, min = -20, max = 20)
   conf <- .cknum(conf, "conf", fn, min = -20, max = 20)
   theta <- .cknum(theta, "theta", fn, positive = TRUE)
-  dr <- .clseed(.ckseed(seed, "seed", fn), do.call(
-    rbind,
-    lapply(seq_len(reps), function(r) {
-      .csone(.csdraw(n, beta, ncl, sdcl, theta, b0, conf))
-    })
-  ))
+  st <- .ckseed(seed, "seed", fn)
+  dr <- do.call(rbind, lapply(seq_len(reps), function(r) {
+    d <- .csdraw(st, n, beta, ncl, sdcl, theta, b0, conf)
+    st <<- attr(d, "state")
+    .csone(d)
+  }))
   res <- do.call(
     rbind,
     lapply(c("crude", "mixed", "matched"), function(e) {
@@ -143,24 +172,23 @@ print.cxsim <- function(x, ...) {
   invisible(x)
 }
 
-#' One person-year table from the model.
+#' One person-year table from the model, drawn by the package's C++ core
+#' from st (the seed, then the state the draw before leaves, attribute
+#' "state").
 #' @noRd
-.csdraw <- function(n, beta, ncl, sdcl, theta, b0, conf) {
-  cl <- sample.int(ncl, n, TRUE)
-  u <- stats::rnorm(ncl, 0, sdcl)[cl]
-  age <- sample(c("18 to 24", "25 to 49", "50+"), n, TRUE, c(0.15, 0.74, 0.11))
-  male <- stats::rbinom(n, 1, 0.9)
-  z <- stats::rnorm(n)
-  lp <- -2 + 0.3 * (age == "18 to 24") + 0.2 * male + 0.5 * u + conf * z
-  cx <- stats::rbinom(n, 1, stats::plogis(lp))
-  mu <- exp(b0 + beta * cx + 0.2 * (age == "50+") - 0.1 * male + u + conf * z)
-  data.frame(
-    vm = stats::rnbinom(n, size = theta, mu = mu),
-    cx = cx,
-    age = age,
-    gender = ifelse(male == 1, "Male", "Female"),
-    rc = cl,
-    year = 1
+.csdraw <- function(st, n, beta, ncl, sdcl, theta, b0, conf) {
+  r <- .Call(C_clab_r_cxdraw, st, as.integer(n), beta, as.integer(ncl), sdcl,
+             theta, b0, conf)
+  structure(
+    data.frame(
+      vm = r$vm,
+      cx = r$cx,
+      age = c("18 to 24", "25 to 49", "50+")[r$age],
+      gender = ifelse(r$male == 1, "Male", "Female"),
+      rc = r$rc,
+      year = 1
+    ),
+    state = r$state
   )
 }
 

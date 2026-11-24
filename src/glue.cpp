@@ -481,6 +481,10 @@ SEXP C_clab_r_enpath(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
 SEXP C_clab_r_lgtreg(SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_rfor(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP);
+SEXP C_clab_r_rdraw(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cxdraw(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_abcbf(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_optbs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dmlx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                    SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -988,6 +992,10 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_lgtreg", fn<&C_clab_r_lgtreg>(), 5},
     {"C_clab_r_rfor", fn<&C_clab_r_rfor>(), 13},
     {"C_clab_r_dmlx", fn<&C_clab_r_dmlx>(), 27},
+    {"C_clab_r_rdraw", fn<&C_clab_r_rdraw>(), 5},
+    {"C_clab_r_cxdraw", fn<&C_clab_r_cxdraw>(), 8},
+    {"C_clab_r_abcbf", fn<&C_clab_r_abcbf>(), 9},
+    {"C_clab_r_optbs", fn<&C_clab_r_optbs>(), 6},
     {"C_clab_r_suplrn", fn<&C_clab_r_suplrn>(), 15},
     {"C_clab_r_hdbang", fn<&C_clab_r_hdbang>(), 9},
     {"C_clab_r_crwalk", fn<&C_clab_r_crwalk>(), 6},
