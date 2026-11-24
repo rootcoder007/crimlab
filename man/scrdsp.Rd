@@ -60,6 +60,10 @@ A gap in mean scores is not by itself a sign of bias: a score built to
 predict an outcome differs between groups whose rates of that outcome
 differ. Read it with \code{\link[=calaud]{calaud()}}, which compares the scores with what was
 recorded, or \code{\link[=fair]{fair()}}, which compares them with outcomes case by case.
+
+Run on the cases with y = 1 (or y = 0) only, the gaps in mean score measure
+balance for the positive (negative) class, a relaxation of separation
+(Barocas, Hardt and Narayanan 2023, Table 3.5).
 }
 \examples{
 set.seed(7)
@@ -71,6 +75,10 @@ scrdsp(s, g)
 Welch, B. L. (1951). On the comparison of several mean
 values: an alternative approach. \emph{Biometrika}, 38(3-4), 330-336.
 \doi{10.1093/biomet/38.3-4.330}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=calaud]{calaud()}}, \code{\link[=fair]{fair()}}, \code{\link[stats:oneway.test]{stats::oneway.test()}}.

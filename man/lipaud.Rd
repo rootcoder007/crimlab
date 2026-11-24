@@ -39,6 +39,9 @@ gap between their scores breaks the rule, and no constant repairs it
 (its ratio is \code{Inf}). The audit is only as good as the distance: it says
 whether the scores treat alike those the distance calls alike, not
 whether the distance is the right one.
+
+This is the similarity criterion of individual fairness discussed in Barocas,
+Hardt and Narayanan (2023, ch. 4).
 }
 \examples{
 x <- c(1, 2, 2.5, 6)
@@ -51,4 +54,8 @@ Dwork, C., Hardt, M., Pitassi, T., Reingold, O. and Zemel,
 R. (2012). Fairness through awareness. \emph{Proceedings of the 3rd
 Innovations in Theoretical Computer Science Conference}, 214-226.
 \doi{10.1145/2090236.2090255}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

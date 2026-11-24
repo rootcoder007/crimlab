@@ -160,6 +160,9 @@ suspect in a lineup, which the data do not show.
 The ROC points and the partial areas reproduce the rates of Table 3 of
 Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
 (see the tests).
+
+Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
+diagnosticity ratios, ROC curves and partial areas for lineups.
 }
 
 \examples{

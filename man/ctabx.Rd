@@ -87,6 +87,10 @@ activity count what was recorded, not all that happened.
 
 The 2 x 2 statistic's closed form and its invariance to swapping rows:
 \code{proof("ctabx")}.
+
+\code{g2} divided by twice \code{n} is the mutual information of the two columns in
+nats, the information form of independence in Barocas, Hardt and Narayanan
+(2023, ch. 3).
 }
 \examples{
 # force type by weapon, one row per incident
@@ -108,6 +112,10 @@ Wiley. ISBN 978-0-470-46363-5.
 Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
 \emph{Journal of the Korean Statistical Society}, 42(3), 323-328.
 \doi{10.1016/j.jkss.2012.10.002}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=cramerv]{cramerv()}} for a table already counted.

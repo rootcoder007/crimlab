@@ -93,6 +93,11 @@ Errors: outcomes or covariates not finite, a factor or text column in
 \code{x}, rows of \code{x} not matching \code{y}, \code{grp} without exactly two groups, a
 group with no more cases than coefficients, a \code{ref} that names neither
 group, \code{conf} outside (0, 1).
+
+A regression of the outcome on group given qualifications, of which the
+unexplained part is one form, is the test of conditional demographic parity
+in Barocas, Hardt and Narayanan (2023, Table 7.1, row 6); the table notes its
+weak moral justification.
 }
 \examples{
 set.seed(3)
@@ -119,4 +124,8 @@ wage decompositions. \emph{Review of Economics and Statistics}, 81(1),
 Jann, B. (2008). The Blinder-Oaxaca decomposition for linear
 regression models. \emph{The Stata Journal}, 8(4), 453-479.
 \doi{10.1177/1536867X0800800401}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

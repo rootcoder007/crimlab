@@ -68,6 +68,10 @@ bounds are only as good as that claim. See \code{proof("nsbnd")}.
 Errors: a recorded rate outside 0 to 1 or missing, a box with an end
 below 0 or its ends reversed, upper ends of \code{a} and \code{b} adding to 1 or
 more.
+
+Berk (2019, sec. 6.2) reports the claim that counts of prior arrests are
+inflated by over-policing, one source of such recording error, and treats
+better data as the first remedy (sec. 6.5).
 }
 \examples{
 # rearrest rates of two groups; up to 10\% false positives, 20\% missed
@@ -83,6 +87,9 @@ Fairness evaluation in presence of biased noisy labels. \emph{Proceedings
 of the 23rd International Conference on Artificial Intelligence and
 Statistics}, PMLR 108, 2325-2336. The DOI is that of the arXiv
 version. \doi{10.48550/arXiv.2003.13808}
+
+Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
+Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 }
 \seealso{
 \code{\link[=impfpr]{impfpr()}}, \code{\link[=rnkres]{rnkres()}}.

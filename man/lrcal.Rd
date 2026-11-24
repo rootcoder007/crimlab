@@ -34,6 +34,10 @@ back into a ratio, with the prior odds of the set removed:
 with \eqn{N_s} and \eqn{N_d} the numbers of same-source and
 different-source ratios. The calibration is fitted to these data: on
 the same data it flatters a system, so judge it on a separate set.
+
+Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
+pool-adjacent-violators algorithm as the means of separating discrimination
+from calibration.
 }
 \examples{
 lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
@@ -43,4 +47,9 @@ Ayer, M., Brunk, H. D., Ewing, G. M., Reid, W. T. and Silverman, E.
 (1955). An empirical distribution function for sampling with
 incomplete information. \emph{The Annals of Mathematical Statistics},
 26(4), 641-647. \doi{10.1214/aoms/1177728423}
+
+Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
+Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
+chapter 7. Chapman and Hall/CRC, Boca Raton.
 }

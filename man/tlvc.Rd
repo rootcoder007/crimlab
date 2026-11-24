@@ -64,6 +64,11 @@ evidence to weigh, not a decision on identity.
 Errors: fewer than 2 items, no more observations than items, an item
 without a measurement, non-finite values, \code{bg} not from \code{tlvc()}, and in
 \code{tlvlr()} a covariance matrix that is not positive definite.
+
+The two-level model is the common-source model of Neumann, Hendricks and
+Ausdemore (2021, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there
+univariate, and close in form to the two-covariance model of Morrison et al.
+(2021, ch. 20, sec. 20.5.3).
 }
 \examples{
 set.seed(1)
@@ -78,4 +83,13 @@ Aitken, C. G. G. and Lucy, D. (2004). Evaluation of trace
 evidence in the form of multivariate data. \emph{Journal of the Royal
 Statistical Society, Series C}, 53(1), 109-122.
 \doi{10.1046/j.0035-9254.2003.05271.x}
+
+Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support
+for conclusions in fingerprint examinations. In Banks, D., Kafadar, K.,
+Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
+chapter 13. Chapman and Hall/CRC, Boca Raton.
+
+Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
+Lozano-Diez, A. (2021). Statistical models in forensic voice comparison. In
+the same handbook, chapter 20.
 }

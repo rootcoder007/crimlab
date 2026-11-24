@@ -159,6 +159,10 @@ against enumeration by hand and against EuroForMix, not against a
 laboratory's validation data. Give \code{par} to evaluate both accounts at
 given parameters instead
 of fitting them.
+
+The gamma model is that of Cowell et al. (2015), presented by Dawid and
+Mortera (2021, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
+Weir (2021, ch. 11, sec. 11.4.2).
 }
 \examples{
 # a two-person mixture at two markers: is S a contributor, with the
@@ -191,6 +195,13 @@ Balding, D. J. and Nichols, R. A. (1994). DNA profile match
 probability calculation: how to allow for population stratification,
 relatedness, database selection and single bands. \emph{Forensic Science
 International}, 64(2-3), 125-140. \doi{10.1016/0379-0738(94)90222-4}
+
+Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
+Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
+
+Weir, B. S. (2021). DNA frequencies and probabilities. In the same
+handbook, chapter 11.
 }
 \seealso{
 \code{\link[=mixlr]{mixlr()}} for the alleles only, \code{\link[=pedlr]{pedlr()}} for relatives.

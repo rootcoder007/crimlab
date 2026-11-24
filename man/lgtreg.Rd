@@ -58,6 +58,21 @@ treat the weights as frequencies; for costs of errors (Berk 2019,
 section 5.3: a weight for the positives and another for the negatives)
 the coefficients are the cost-weighted fit, and those standard errors
 are not those of a sample of the size of \code{x}.
+
+Kleinberg et al. (2018, sec. IV.A, Table II) compare such a logistic
+regression with boosted trees on the same covariates: of the defendants in
+the top percentile of predicted risk by the trees, 30.6 per cent are in the
+top percentile by the logit, and those flagged by the logit alone have a
+lower observed crime rate.
+
+Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, sec. 21.3.4) review logistic
+regression of eyewitness identification accuracy on system and estimator
+variables.
+
+With a score (or its logit) and group indicators as columns, the group
+coefficients give a logistic analogue of Cleary's criterion, a relaxation of
+sufficiency; fitted within each group on the score alone it is the Platt
+scaling by group of Barocas, Hardt and Narayanan (2023, ch. 3).
 }
 \examples{
 set.seed(1)
@@ -71,4 +86,17 @@ Models} (2nd ed.). Chapman and Hall. \doi{10.1007/978-1-4899-3242-6}
 
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal
 Justice Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+(2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
+Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
+
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
+Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
+chapter 21. Chapman and Hall/CRC, Boca Raton.
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

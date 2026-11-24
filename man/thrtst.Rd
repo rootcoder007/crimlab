@@ -204,6 +204,10 @@ a property of the model, not of the sampler.
 
 Rows are cells of a table (or single stops, with counts of 0 and 1):
 rows of the same group and area (and officer group) add up.
+
+The outcome test and the threshold test are rows 7 and 8 of the summary of
+tests in Barocas, Hardt and Narayanan (2023, Table 7.1), which notes
+infra-marginality as the limit of the first.
 }
 \examples{
 # stops, searches and hits of two groups in four areas
@@ -246,4 +250,8 @@ Hall/CRC. \doi{10.1201/b16018}
 Hoffman, M. D. and Gelman, A. (2014). The No-U-Turn sampler:
 adaptively setting path lengths in Hamiltonian Monte Carlo. \emph{Journal
 of Machine Learning Research}, 15, 1593-1623.
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

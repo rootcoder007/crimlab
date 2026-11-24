@@ -33,6 +33,10 @@ ratio, so with \eqn{\pi} the prior and \eqn{\mathrm{LR}}{LR} the ratio,
 - pi) = 1 / (1 + (1 - pi) / (pi LR)).}
 The prior is not a matter for the DNA: it comes from the other
 evidence, and a court may not let an expert state one.
+
+The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett
+(2021, ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 \code{lrpost(0.997 / 0.015, 0.0034)} reproduces; Sjerps (2021, ch. 14, sec. 14.5.3) discusses
+reporting a table of prior against posterior probabilities.
 }
 \examples{
 lrpost(lr = 1e6, prior = 1 / 5e6)
@@ -42,6 +46,16 @@ Thompson, W. C. and Schumann, E. L. (1987). Interpretation of
 statistical evidence in criminal trials: the prosecutor's fallacy and
 the defense attorney's fallacy. \emph{Law and Human Behavior}, 11(3),
 167-187. \doi{10.1007/BF01044641}
+
+Kaye, D. H. (2021). Forensic statistics in the courtroom. In Banks, D.,
+Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
+Statistics}, chapter 10. Chapman and Hall/CRC, Boca Raton.
+
+Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference.
+In the same handbook, chapter 3.
+
+Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+database search and selection effects. In the same handbook, chapter 14.
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}}, \code{\link[=kinidx]{kinidx()}}, \code{\link[=dbsrch]{dbsrch()}}.

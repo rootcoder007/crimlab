@@ -68,6 +68,11 @@ from more cases solved.
 
 Errors: a cleared count below 0 or a recorded count not above 0,
 inputs that do not match by name or length.
+
+With the 1973 Berkeley admissions of Barocas, Hardt and Narayanan (2023,
+Table 5.1) (men as A, women as B, departments as types, admissions as
+clearances) it gives aggregate rates 0.4365 and 0.3033, a positive rate
+effect and \code{simpson = 1}.
 }
 \examples{
 # both types clear better in B, yet the aggregate falls
@@ -78,4 +83,8 @@ clrsmp(clra = c(minor = 90, serious = 20), reca = c(100, 50),
 Kitagawa, E. M. (1955). Components of a difference between
 two rates. \emph{Journal of the American Statistical Association}, 50(272),
 1168-1194. \doi{10.1080/01621459.1955.10501299}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }

@@ -150,6 +150,9 @@ depends on the concordant pairs too, and no interval is given for it.
 \code{dist} holds the null probabilities of \eqn{n_{10} = 0, \dots,
 n_d}{n10 = 0, ..., nd}, \code{nassign} the \eqn{2^{\text{pairs}}}{2^pairs}
 assignments the binomial sums over, and \code{exact} is \code{TRUE}.
+
+For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+(2023, ch. 7).
 }
 
 \examples{
@@ -205,6 +208,10 @@ between correlated proportions or percentages. \emph{Psychometrika},
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.
 \emph{Biometrika}, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=blkprm]{blkprm()}} for the test within blocks with its own draws;

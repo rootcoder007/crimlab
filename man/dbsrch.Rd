@@ -46,6 +46,11 @@ With \eqn{m} the match probability, \eqn{n} the profiles searched and
 likely beforehand and that the others are unrelated to the matching
 person; relatives, or other evidence, change it. None of the three is
 the chance that the matching person is innocent of the offence.
+
+Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives \code{post}, whose odds are
+\eqn{1 / ((N - n) m)} under equal priors, and the expected count \eqn{n m}
+and the chance \eqn{1 - (1 - m)^n}{1 - (1 - m)^n} of at least one
+adventitious match.
 }
 \section{Prior, two pairs of hypotheses, and Dawid's factor}{
 

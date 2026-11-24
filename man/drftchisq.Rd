@@ -38,6 +38,11 @@ that occurs but which the reference gives probability zero contradicts
 it outright: \code{statistic} is then \code{Inf} and \code{p_value} 0. With a single
 category there is nothing to test: \code{df} is 0 and the p-values \code{NA}. The
 approximation is poor below expected counts of about 5.
+
+Unequal representation of groups is one of the properties of a dataset that
+Barocas, Hardt and Narayanan (2023, ch. 9) list as able to carry over to
+models; this test compares a sample's group counts with known population
+shares.
 }
 \examples{
 ref <- c(a = 50, b = 30, c = 20)
@@ -53,6 +58,10 @@ variables is such that it can be reasonably supposed to have arisen
 from random sampling. \emph{The London, Edinburgh, and Dublin
 Philosophical Magazine and Journal of Science}, 50(302), 157-175.
 \doi{10.1080/14786440009463897}
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
+Learning: Limitations and Opportunities}. MIT Press.
+\url{https://fairmlbook.org}
 }
 \seealso{
 \code{\link[=drfthomog]{drfthomog()}}, \code{\link[stats:chisq.test]{stats::chisq.test()}}.

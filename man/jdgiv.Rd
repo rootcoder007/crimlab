@@ -67,6 +67,10 @@ decomposition: the shares and mean effects of compliers, defiers,
 always- and never-takers, the intention-to-treat effect and the first
 stage, whose ratio is the compliers' effect when there are no defiers.
 See \code{proof("jdgiv")}.
+
+Kleinberg et al. (2018, sec. IV.B) use the same as-good-as-random assignment
+to judges not as an instrument for the effect of the decision but to compare
+release rules with the decisions of judges of different leniency.
 }
 \examples{
 set.seed(7)
@@ -83,6 +87,10 @@ estimation of local average treatment effects. \emph{Econometrica}, 62(2),
 de Chaisemartin, C. (2017). Tolerating defiance? Local average
 treatment effects without monotonicity. \emph{Quantitative Economics},
 8(2), 367-396. \doi{10.3982/QE601}
+
+Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+(2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
+Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 }
 \seealso{
 \code{\link[=jmono]{jmono()}} to check monotonicity across judges.
