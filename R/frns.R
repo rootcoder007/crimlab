@@ -27,6 +27,63 @@
 #' person; it is not the chance that the person who matches is innocent,
 #' nor that someone else left the trace (see [lrpost()]).
 #'
+#' @section A relative as the alternative source:
+#' With `rel`, the alternative source is a relative of the person whose
+#' profile matches, the relationship given by the probabilities
+#' \eqn{k_0, k_1, k_2} that the two share 0, 1 or 2 alleles identical by
+#' descent (the names of [kinidx()]: parent, sibling, half, cousin). The
+#' four alleles of the two people reduce to the sets that are not
+#' identical by descent, and the sampling formula
+#' \eqn{\Pr(u \mid n_u \text{ of } n) = [n_u \theta + (1 - \theta)
+#' p_u] / [1 + (n - 1) \theta]}{Pr(u | n_u of n) = (n_u theta + (1 -
+#' theta) p_u) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3) gives each
+#' set's chance, so that
+#' \deqn{P(uu \mid uu) = k_0 M_{uu} + k_1 \frac{2\theta + (1 - \theta)
+#' p}{1 + \theta} + k_2,}{P(uu | uu) = k0 M_uu + k1 (2 theta + (1 -
+#' theta) p) / (1 + theta) + k2,}
+#' \deqn{P(uv \mid uv) = k_0 M_{uv} + k_1 \frac{2\theta + (1 - \theta)
+#' (p + q)}{2 (1 + \theta)} + k_2,}{P(uv | uv) = k0 M_uv + k1 (2 theta +
+#' (1 - theta)(p + q)) / (2 (1 + theta)) + k2,}
+#' with \eqn{M_{uu}}{M_uu} and \eqn{M_{uv}}{M_uv} the unrelated match
+#' probabilities above (Weir 2021, sec. 12.2.2.1; checked by derivation
+#' from the sampling formula). `mp` is then the chance that the relative
+#' has the profile, and `log10lr` the weight of the evidence for the
+#' person against the relative as the source. With \eqn{\theta = 0} and
+#' full siblings a homozygote gives \eqn{(1 + p)^2 / 4}, the ratio
+#' \eqn{4 / (1 + p)^2} of Weir (2021, sec. 12.2.2). `rel = c(1, 0, 0)`
+#' gives the unrelated values. The loci are still multiplied, which
+#' assumes that the relationship acts independently at each locus.
+#'
+#' @section Inbreeding:
+#' With `f` above 0 (and \eqn{\theta = 0}, no `rel`), `mp` is the
+#' genotype probability within a population with inbreeding coefficient
+#' \eqn{f} (also written \eqn{F_{IS}}), Weir (2021, eq. 12.1):
+#' \deqn{P_{uu} = p^2 + f p (1 - p), \quad P_{uv} = 2 p q (1 - f).}{P_uu
+#' = p^2 + f p (1 - p), P_uv = 2 p q (1 - f).}
+#' It is the chance of the genotype in a person of that population, not a
+#' match probability conditional on the matching person's genotype; the
+#' combination of `f` with \eqn{\theta} or `rel` is not provided.
+#'
+#' @section A reference population of subpopulations:
+#' With `w`, the reference population is a mixture of \eqn{S}
+#' subpopulations in proportions \eqn{w_s}, and `p` and `q` are matrices
+#' with a row per locus and a column per subpopulation. As in the
+#' Bayesian networks of Dawid and Mortera (2021, sec. 8.7.2), the
+#' alternative source belongs to one subpopulation for all loci, and given
+#' it the loci are independent, so
+#' \deqn{P = \sum_s w_s \prod_l P_{l}(s),}{P = sum_s w_s prod_l P_l(s),}
+#' with \eqn{P_l(s)} the product-rule probability (or that with `f`) at
+#' locus \eqn{l} with the frequencies of subpopulation \eqn{s}; this is
+#' not the product rule on averaged frequencies. `log10mp` is
+#' \eqn{\log_{10} P}{log10 P}, computed as \eqn{m + \log_{10} \sum_s w_s
+#' 10^{L_s - m}}{m + log10 sum_s w_s 10^(L_s - m)} with \eqn{L_s} the
+#' subpopulation's log10 probability and \eqn{m} their largest; `locus$mp`
+#' is the mixed probability of each locus alone, \eqn{\sum_s w_s
+#' P_l(s)}{sum_s w_s P_l(s)}, whose product is not \eqn{P}; `sub` gives
+#' \eqn{L_s} and the posterior \eqn{w_s 10^{L_s} / \sum_t w_t
+#' 10^{L_t}}{w_s 10^L_s / sum_t w_t 10^L_t} of each subpopulation given
+#' the profile. `w` is not combined with \eqn{\theta} or `rel` here.
+#'
 #' @param p Frequency of the first allele at each locus: numbers above 0 and
 #'   at most 1, optionally named by locus, as a numeric vector, a 1-d table, a
 #'   list of single numbers or a one-row data frame.
@@ -37,14 +94,31 @@
 #'   locus, matched to `p` by name when both are named.
 #' @param theta The coancestry coefficient: one number from 0 up to, not
 #'   including, 1.
+#' @param rel `NULL` (an unrelated alternative source) or the relationship
+#'   of the alternative source to the person, as in [kinidx()]:
+#'   `"parent"`, `"sibling"`, `"half"`, `"cousin"`, or the three
+#'   probabilities of sharing 0, 1 and 2 alleles by descent.
+#' @param f The inbreeding coefficient: one number from 0 to 1; above 0
+#'   only with `theta = 0` and no `rel`.
+#' @param w `NULL`, or the proportions of the subpopulations of a mixed
+#'   reference population: positive numbers that sum to 1, optionally
+#'   named; `p` and `q` are then numeric matrices with one column per
+#'   subpopulation (row names name the loci). Only with `theta = 0` and no
+#'   `rel`.
 #' @return A list: `locus`, a data frame with `locus`, `hom` and `mp`;
 #'   `log10mp`, the base-10 logarithm of the profile match probability; and
 #'   `log10lr`, the same with the sign changed, the weight of a single-source
-#'   match against an unrelated alternative.
+#'   match against the alternative source (unrelated, or the relative of
+#'   `rel`). With `w`, also `sub`, a data frame with `sub` (the names of
+#'   `w`, else the column names of `p`, else numbers), `w`, `log10mp` and
+#'   `post` per subpopulation.
 #'
 #'   Errors: a frequency not above 0 and at most 1, two frequencies of a
-#'   heterozygote that sum above 1, loci whose names differ, or a `theta`
-#'   outside \eqn{[0, 1)}.
+#'   heterozygote that sum above 1, loci whose names differ, a `theta`
+#'   outside \eqn{[0, 1)}, a `rel` as [kinidx()] refuses it, an `f`
+#'   outside \eqn{[0, 1]} or above 0 with `theta` or `rel`, a `w` that
+#'   is not positive weights summing to 1, or `w` with `theta` or `rel`,
+#'   or `p`, `q` not matrices of its shape.
 #' @references Balding, D. J. and Nichols, R. A. (1994). DNA profile match
 #'   probability calculation: how to allow for population stratification,
 #'   relatedness, database selection and single bands. *Forensic Science
@@ -54,13 +128,78 @@
 #'   National Research Council (1996). *The Evaluation of Forensic DNA
 #'   Evidence*. National Academy Press, Washington, DC. Chapter 4.
 #'   \doi{10.17226/5141}
+#'
+#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
+#'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'
+#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+#'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+#'   (eds.), *Handbook of Forensic Statistics*, ch. 8. Chapman and
+#'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #' @seealso [kinidx()] for relatives, [dbsrch()] for a database trawl.
 #' @examples
 #' gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
 #'      theta = 0.03)
+#' # the alternative source a full sibling
+#' gtmp(p = 0.1, hom = TRUE, theta = 0.03, rel = "sibling")$locus
+#' # two subpopulations, 70 and 30 percent
+#' gtmp(p = cbind(a = c(0.1, 0.2), b = c(0.3, 0.1)),
+#'      q = cbind(c(0.2, NA), c(0.1, NA)), hom = c(FALSE, TRUE),
+#'      w = c(a = 0.7, b = 0.3))$sub
 #' @export
-gtmp <- function(p, q = NULL, hom = FALSE, theta = 0) {
-  .Call(C_clab_r_gtmp, p, q, hom, theta)
+gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
+                 w = NULL) {
+  if (!is.null(w)) return(.gtmpw(p, q, hom, theta, rel, f, w))
+  .Call(C_clab_r_gtmp, p, q, hom, theta, rel, f)
+}
+
+#' gtmp() for a reference population of subpopulations (`w`): gtmp() of
+#' each column of `p` and `q`, mixed with the weights.
+#' @noRd
+.gtmpw <- function(p, q, hom, theta, rel, f, w) {
+  fn <- "gtmp"
+  ok <- is.numeric(w) && length(w) > 0L && !anyNA(w) && all(w > 0)
+  if (!ok || abs(sum(w) - 1) > 1e-9) {
+    .ckstop(fn, paste("`w` must be positive weights that sum to 1, one per",
+                      "subpopulation"))
+  }
+  th0 <- is.numeric(theta) && length(theta) == 1L && !is.na(theta) &&
+    theta == 0
+  if (!th0 || !is.null(rel)) {
+    .ckstop(fn, "`w` applies only with `theta = 0` and no `rel`")
+  }
+  ns <- length(w)
+  if (!is.matrix(p) || !is.numeric(p) || ncol(p) != ns || !nrow(p)) {
+    .ckstop(fn, paste("`p` must be a numeric matrix with one column per",
+                      "subpopulation (`w`)"))
+  }
+  okq <- is.null(q) || (is.matrix(q) && (is.numeric(q) || all(is.na(q))) &&
+                          identical(dim(q), dim(p)))
+  if (!okq) .ckstop(fn, "`q` must be NULL or a matrix of the shape of `p`")
+  col <- function(m, s) {
+    v <- as.vector(m[, s])
+    names(v) <- rownames(p)
+    v
+  }
+  rs <- lapply(seq_len(ns), function(s) {
+    .Call(C_clab_r_gtmp, col(p, s), if (!is.null(q)) col(q, s), hom, 0,
+          NULL, f)
+  })
+  lg <- vapply(rs, function(r) r[["log10mp"]], 0)
+  mix <- 0
+  for (s in seq_len(ns)) mix <- mix + w[[s]] * rs[[s]][["locus"]][["mp"]]
+  m <- max(lg)
+  e <- w * 10^(lg - m)
+  tot <- if (is.finite(m)) m + log10(sum(e)) else -Inf
+  sn <- names(w)
+  if (is.null(sn)) sn <- colnames(p)
+  if (is.null(sn)) sn <- as.character(seq_len(ns))
+  loc <- rs[[1L]][["locus"]]
+  loc[["mp"]] <- mix
+  list(locus = loc, log10mp = tot, log10lr = -tot,
+       sub = data.frame(sub = sn, w = as.vector(w), log10mp = lg,
+                        post = as.vector(e / sum(e))))
 }
 
 #' Log-likelihood-ratio cost

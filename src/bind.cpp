@@ -777,11 +777,26 @@ bool allna(SEXP x) {
   }
 }
 
+// .kin(), defined with kinidx() below
+void kin(SEXP rel, double *k);
+
+// The match probability of a locus when the alternative source is a
+// relative (k the IBD probabilities; Weir 2021, sec. 12.2.2.1), from mp
+// that of an unrelated person, or with f > 0 the genotype probability
+// with inbreeding (Weir 2021, eq. 12.1).
+double gtrel(double p, double q, bool hom, double th, const double *k,
+             double f, double mp) {
+  if (f > 0) return hom ? p * p + f * p * (1 - p) : 2 * p * q * (1 - f);
+  const double a = hom ? (2 * th + (1 - th) * p) / (1 + th)
+                       : (2 * th + (1 - th) * (p + q)) / (2 * (1 + th));
+  return k[0] * mp + k[1] * a + k[2];
+}
+
 }  // namespace
 
 extern "C" {
 
-SEXP C_clab_r_gtmp(SEXP p, SEXP q, SEXP hom, SEXP theta) {
+SEXP C_clab_r_gtmp(SEXP p, SEXP q, SEXP hom, SEXP theta, SEXP rel, SEXP f) {
   clab::who = "gtmp";
   SEXP p0 = PROTECT(gvec(p, "p"));
   // q may be all NA of any type; only a list (or data frame) is converted,
@@ -850,12 +865,28 @@ SEXP C_clab_r_gtmp(SEXP p, SEXP q, SEXP hom, SEXP theta) {
   if (std::isnan(th) || th < 0 || th >= 1) {
     fail("`theta` must be one number from 0 up to, not including, 1.");
   }
+  // the alternative source a relative of the person, k from .kin()
+  double kr[3] = {1, 0, 0};
+  const bool hr = !Rf_isNull(rel);
+  if (hr) kin(rel, kr);
+  // !is.numeric(f) || length(f) != 1L || is.na(f) || f < 0 || f > 1
+  const double fv = clab::val1(f);
+  if (std::isnan(fv) || fv < 0 || fv > 1) fail("`f` must be one number from 0 to 1.");
+  if (fv > 0 && (th > 0 || hr)) fail("`f` applies only with `theta = 0` and no `rel`.");
   SEXP loc = PROTECT(Rf_allocVector(VECSXP, 3));
   SET_VECTOR_ELT(loc, 0, nms);
   SET_VECTOR_ELT(loc, 1, h);
   SET_VECTOR_ELT(loc, 2, real(n));
   double l10 = 0;
   kchk(clab_gtmp(pp, qq, hh, n, th, REAL(VECTOR_ELT(loc, 2)), &l10), nullptr);
+  double *mp = REAL(VECTOR_ELT(loc, 2));
+  if (hr || fv > 0) {
+    l10 = 0;
+    for (int i = 0; i < n; ++i) {
+      mp[i] = gtrel(pp[i], qq[i], hh[i] != 0, th, kr, fv, mp[i]);
+      l10 += std::log10(mp[i]);
+    }
+  }
   static const char *const lnm[] = {"locus", "hom", "mp"};
   clab::frame(loc, lnm);
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));

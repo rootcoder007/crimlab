@@ -364,7 +364,7 @@ SEXP C_clab_r_orrisk(SEXP, SEXP, SEXP);
 SEXP C_clab_r_outtst(SEXP, SEXP, SEXP);
 SEXP C_clab_r_dspbm(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_dyadrt(SEXP, SEXP);
-SEXP C_clab_r_gtmp(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_gtmp(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_cllr(SEXP, SEXP);
 SEXP C_clab_r_lrpost(SEXP, SEXP);
 SEXP C_clab_r_mixlr(SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -882,7 +882,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_outtst", fn<&C_clab_r_outtst>(), 3},
     {"C_clab_r_dspbm", fn<&C_clab_r_dspbm>(), 4},
     {"C_clab_r_dyadrt", fn<&C_clab_r_dyadrt>(), 2},
-    {"C_clab_r_gtmp", fn<&C_clab_r_gtmp>(), 4},
+    {"C_clab_r_gtmp", fn<&C_clab_r_gtmp>(), 6},
     {"C_clab_r_cllr", fn<&C_clab_r_cllr>(), 2},
     {"C_clab_r_lrpost", fn<&C_clab_r_lrpost>(), 2},
     {"C_clab_r_mixlr", fn<&C_clab_r_mixlr>(), 5},
