@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # The library and the command are built by cli/Makefile; the R package at
 # the top of the source is not built here.
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all

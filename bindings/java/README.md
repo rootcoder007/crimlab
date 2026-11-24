@@ -56,7 +56,7 @@ The shared library is the file named by the system property
 copy the jar carries (`native/<os>-<arch>/`), unpacked to a private
 temporary folder; else `libcrimlab` on the system's library path. A
 refused call throws `IllegalArgumentException`, whose message names the
-function and what is wrong. Licence: GPL-3.0-or-later.
+function and what is wrong. Licence: AGPL-3.0-or-later.
 
 ## Citation
 

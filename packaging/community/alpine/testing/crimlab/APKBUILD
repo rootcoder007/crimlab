@@ -6,7 +6,7 @@ pkgrel=0
 pkgdesc="Statistical toolkit for criminology and sociolegal research"
 url="https://crimlab.dev/"
 arch="all"
-license="GPL-3.0-or-later"
+license="AGPL-3.0-or-later"
 subpackages="$pkgname-dev $pkgname-doc $pkgname-libs"
 source="https://github.com/rootcoder007/crimlab/releases/download/v$pkgver/crimlab-$pkgver.tar.gz"
 

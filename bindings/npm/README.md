@@ -47,7 +47,7 @@ refused call throws an `Error` whose message names the function and what
 is wrong.
 
 Node 18 or later, or any browser with WebAssembly (the module is fetched
-next to `lib/`). Licence: GPL-3.0-or-later.
+next to `lib/`). Licence: AGPL-3.0-or-later.
 
 ## Citation
 
