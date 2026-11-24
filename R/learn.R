@@ -121,7 +121,11 @@
 #'   probabilities kept within 1e-5 of 0 and 1) and its standard error over
 #'   folds, computed as 'glmnet' computes them, `lmin`, the penalty at the
 #'   minimum, and `l1se`, the largest penalty within one standard error of
-#'   it; these four are `NULL` without folds.
+#'   it; these four are `NULL` without folds. The list has class `enpath`,
+#'   whose `plot()` draws the coefficient paths against
+#'   \eqn{\log\lambda}{log(lambda)} and, with folds, the cross-validated
+#'   loss with one standard error either side and dashed and dotted lines
+#'   at `lmin` and `l1se` (see [plotm]).
 #' @seealso [lgtreg()] for an unpenalised logistic fit with standard
 #'   errors.
 #' @references Friedman, J., Hastie, T. and Tibshirani, R. (2010).
@@ -144,8 +148,10 @@
 enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
                   nlam = 100, lmr = NULL, fold = NULL, tol = 1e-7,
                   maxit = 1e5, scr = TRUE, w = NULL) {
-  .Call(C_clab_r_enpath, x, y, fam, alpha, lambda, nlam, lmr, fold, tol, maxit,
-        scr, w)
+  r <- .Call(C_clab_r_enpath, x, y, fam, alpha, lambda, nlam, lmr, fold, tol,
+             maxit, scr, w)
+  class(r) <- "enpath"
+  r
 }
 
 #' Logistic regression

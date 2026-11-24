@@ -70,7 +70,11 @@ mean held-out loss (squared error, or the binomial deviance with
 probabilities kept within 1e-5 of 0 and 1) and its standard error over
 folds, computed as 'glmnet' computes them, \code{lmin}, the penalty at the
 minimum, and \code{l1se}, the largest penalty within one standard error of
-it; these four are \code{NULL} without folds.
+it; these four are \code{NULL} without folds. The list has class \code{enpath},
+whose \code{plot()} draws the coefficient paths against
+\eqn{\log\lambda}{log(lambda)} and, with folds, the cross-validated
+loss with one standard error either side and dashed and dotted lines
+at \code{lmin} and \code{l1se} (see \link{plotm}).
 }
 \description{
 Fits a regression that shrinks coefficients towards zero, and sets
