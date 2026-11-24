@@ -119,10 +119,20 @@ bool xpimp(Ctx &c, Val &out) {
   if (yv.n() != xp::sz(n)) return ckstop(c, "`y` must have one value per row of `x`, %d", n);
   CK(cknumd(c, "nrep", 10, rv, 1, HUGE_VAL, false, true));
   int lo = 0;
-  CK(ckarg(c, "loss", {"se", "ae"}, lo));
+  CK(ckarg(c, "loss", {"se", "ae", "ce"}, lo));
+  if (lo == 2) {
+    for (std::size_t i = 0; i < yv.n(); ++i) {
+      if (yv[i] != 0 && yv[i] != 1) return ckstop(c, "`loss = \"ce\"` needs `y` of 0 and 1");
+    }
+  }
   bool rt = false;
   CK(flagd(c, "ratio", false, rt));
   CK(cknumd(c, "seed", 1, sd, 0));
+  Lab by;
+  const bool hb = c.has("by");
+  if (hb && !codes(c, c["by"], "by", xp::sz(n), by)) {
+    return ckstop(c, "`by` must be NULL or one label per row of `x`, %d, none missing", n);
+  }
   const int k = sat<int>(rv[0]);
   const double rows = static_cast<double>(n) * p * k;
   CK(xp::big(c, rows, p, "nrep"));
@@ -132,10 +142,53 @@ bool xpimp(Ctx &c, Val &out) {
                          perm.data())));
   std::vector<double> v;
   CK(xp::pred(c, xp::rbind(x, n, dsg, sat<int>(rows), p), n + sat<int>(rows), p, v));
+  // the classification error is the absolute error of 0/1 forecasts
+  if (lo == 2) {
+    for (double &e : v) e = e > 0.5 ? 1.0 : 0.0;
+  }
+  const int lc = lo == 0 ? 0 : 1;
   std::vector<double> rep(xp::sz(p) * xp::sz(k)), st(1 + 2 * xp::sz(p));
-  const int rc = clab_xpimp(yv.p(), v.data(), v.data() + n, n, p, k, lo, rt ? 1 : 0, rep.data(), st.data());
+  const int rc = clab_xpimp(yv.p(), v.data(), v.data() + n, n, p, k, lc, rt ? 1 : 0, rep.data(), st.data());
   if (rc == CLAB_EDOM) return ckstop(c, "`ratio` needs a loss above 0 before permuting");
   CK(kchk(c, rc));
+  // by: the same shuffled predictions scored within each group
+  Val bi, bb;
+  if (hb) {
+    std::vector<std::string> bg, bt;
+    std::vector<double> bm, bs, b0;
+    for (int h = 0; h < by.g; ++h) {
+      std::vector<int> ix;
+      for (int i = 0; i < n; ++i) {
+        if (by.code[xp::sz(i)] == h) ix.push_back(i);
+      }
+      const int nh = sat<int>(ix.size());
+      std::vector<double> yh, v0, vh, rh(xp::sz(p) * xp::sz(k)), sh(1 + 2 * xp::sz(p));
+      for (int i : ix) {
+        yh.push_back(yv[xp::sz(i)]);
+        v0.push_back(v[xp::sz(i)]);
+      }
+      for (int b = 0; b < p * k; ++b) {
+        for (int i : ix) vh.push_back(v[xp::sz(n) + xp::sz(b) * xp::sz(n) + xp::sz(i)]);
+      }
+      const int rb = clab_xpimp(yh.data(), v0.data(), vh.data(), nh, p, k, lc, rt ? 1 : 0, rh.data(), sh.data());
+      if (rb == CLAB_EDOM) return ckstop(c, "`ratio` needs a loss above 0 before permuting");
+      CK(kchk(c, rb));
+      for (int q = 0; q < p; ++q) {
+        bg.push_back(by.lev[xp::sz(h)]);
+        bt.push_back(nm[xp::sz(q)]);
+        bm.push_back(sh[1 + xp::sz(q)]);
+        bs.push_back(sh[1 + xp::sz(p) + xp::sz(q)]);
+      }
+      b0.push_back(sh[0]);
+    }
+    Frame bf;
+    bf.str("grp", bg);
+    bf.str("term", bt);
+    bf.num("imp", bm);
+    bf.num("sd", bs);
+    bi = bf.o;
+    bb = nvec(by.lev, b0.data());
+  }
   std::vector<double> pm(perm.begin(), perm.end());
   for (double &e : pm) e += 1;
   const int d3[3] = {n, k, p};
@@ -148,8 +201,12 @@ bool xpimp(Ctx &c, Val &out) {
   put(out, "base", vnum(st[0]));
   put(out, "rep", vmat(rep, p, k));
   put(out, "perm", varr3(pm.data(), d3));
-  put(out, "loss", vstr(lo == 0 ? "se" : "ae"));
+  put(out, "loss", vstr(lo == 0 ? "se" : lo == 1 ? "ae" : "ce"));
   put(out, "ratio", vbool(rt));
+  if (hb) {
+    put(out, "byimp", bi);
+    put(out, "bybase", bb);
+  }
   return true;
 }
 
@@ -207,11 +264,22 @@ bool xppdp(Ctx &c, Val &out) {
   CK(xp::ck(c, n, p, x, nm));
   CK(xp::vcol(c, nm, j));
   CK(xp::grid(c, x, n, j, g));
+  int sc = 0;
+  CK(ckarg(c, "scale", {"resp", "clogit"}, sc));
   const int ng = sat<int>(g.size());
   CK(xp::big(c, static_cast<double>(n) * ng, p, "grid"));
   std::vector<double> dsg(xp::sz(n) * xp::sz(ng) * xp::sz(p)), v, pd(xp::sz(ng));
   CK(kchk(c, clab_xpcpd(x.data(), n, p, j, g.data(), ng, dsg.data())));
   CK(xp::pred(c, dsg, n * ng, p, v));
+  if (sc == 1) {
+    // the centred logit of two classes, logit(p) / 2, p within eps of 0, 1
+    const double e = std::numeric_limits<double>::epsilon();
+    for (double &u : v) {
+      if (u < 0 || u > 1) return ckstop(c, "`scale = \"clogit\"` needs predictions from 0 to 1");
+      u = std::fmin(std::fmax(u, e), 1 - e);
+      u = 0.5 * (std::log(u) - std::log1p(-u));
+    }
+  }
   CK(kchk(c, clab_xppd(v.data(), n, ng, pd.data())));
   Frame f;
   f.num("grid", g);
@@ -220,6 +288,7 @@ bool xppdp(Ctx &c, Val &out) {
   put(out, "pd", f.o);
   put(out, "term", vstr(nm[xp::sz(j)]));
   put(out, "n", vnum(n));
+  put(out, "scale", vstr(sc == 0 ? "resp" : "clogit"));
   return true;
 }
 

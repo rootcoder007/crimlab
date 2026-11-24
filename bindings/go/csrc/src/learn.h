@@ -84,6 +84,14 @@ struct Forest {
   // once; without, the bag is drawn as without weights and the split
   // criterion, the leaf means and the honest means weight its rows by w
   const double *w = nullptr;
+  // NULL, or where to write the trees: off[t] the first node of tree t
+  // (off[ntree] one past the last); a node splits on column var at cut,
+  // x <= cut going to node lft, else rgt (global indices), or is a leaf
+  // (var -1) of value val; room for ntree (2 round(frac mt) + 1) nodes
+  struct Keep {
+    int *off, *var, *lft, *rgt;
+    double *cut, *val;
+  } *keep = nullptr;
 };
 
 // Scratch for forest(): doubles and ints, for n rows of x and nt rows to

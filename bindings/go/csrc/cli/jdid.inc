@@ -1038,6 +1038,9 @@ struct Wide {
   std::vector<double> yw;
   std::vector<int> trd, ctl;
   int t0 = 0;
+  // synthc(x =): k rows of nu standardised pre-adoption means, as R
+  std::vector<double> xw;
+  int k = 0;
 };
 bool widen(Ctx &c, const Pan &pn, Wide &w) {
   if (pn.n != pn.nu * pn.nt) return c.fail("the panel must be balanced: every unit in every period.");
@@ -1064,13 +1067,17 @@ bool widen(Ctx &c, const Pan &pn, Wide &w) {
 }
 
 bool synth(const Wide &w, int nu, int nt, int i, const std::vector<int> &d, double *om, double *gap) {
-  const int n0 = sat<int>(d.size());
-  std::vector<double> a(zz(w.t0) * zz(n0)), b(zz(w.t0)), g(zz(n0) * zz(n0));
+  const int n0 = sat<int>(d.size()), m = w.t0 + w.k;
+  std::vector<double> a(zz(m) * zz(n0)), b(zz(m)), g(zz(n0) * zz(n0));
   for (int s = 0; s < w.t0; ++s) {
     b[zz(s)] = w.yw[zz(s) * zz(nu) + zz(i)];
-    for (int q = 0; q < n0; ++q) a[zz(q) * zz(w.t0) + zz(s)] = w.yw[zz(s) * zz(nu) + zz(d[zz(q)])];
+    for (int q = 0; q < n0; ++q) a[zz(q) * zz(m) + zz(s)] = w.yw[zz(s) * zz(nu) + zz(d[zz(q)])];
   }
-  pev::gram(a.data(), b.data(), w.t0, n0, 0, 0.0, g.data());
+  for (int r = 0; r < w.k; ++r) {
+    b[zz(w.t0 + r)] = w.xw[zz(r) * zz(nu) + zz(i)];
+    for (int q = 0; q < n0; ++q) a[zz(q) * zz(m) + zz(w.t0 + r)] = w.xw[zz(r) * zz(nu) + zz(d[zz(q)])];
+  }
+  pev::gram(a.data(), b.data(), m, n0, 0, 0.0, g.data());
   if (pev::mnp(g.data(), n0, om, 10000) < 0) return false;
   for (int s = 0; s < nt; ++s) {
     double v = w.yw[zz(s) * zz(nu) + zz(i)];
@@ -1087,6 +1094,58 @@ double rmspe(const double *gap, int t0, int nt, bool post) {
 }
 const char *const wfail = "the weights could not be solved (the units' paths are degenerate).";
 
+// The predictors of synthc(x =, v =), as R's preds() in src/bsyn.cpp.
+bool preds(Ctx &c, const Pan &pn, Wide &w) {
+  if (!c.has("x")) return true;
+  const char *ex = "`x` must be NULL or a numeric matrix with one row per row of `y`.";
+  std::vector<double> xv;
+  int nr = 0, k = 0;
+  const Val &xo = c["x"];
+  if (xo.t == Val::ARR && !xo.a.empty() && xo.a[0].t == Val::ARR) {
+    if (!lmat(c, xo, "x", nr, k, xv)) return c.fail("%s", ex);
+  } else {
+    Dv d;
+    if (!num(c, xo, "x", d)) return c.fail("%s", ex);
+    xv = d.v;
+    nr = sat<int>(xv.size());
+    k = 1;
+  }
+  if (nr != pn.n || k < 1) return c.fail("%s", ex);
+  for (double e : xv) {
+    if (!std::isfinite(e)) return c.fail("`x` must hold finite numbers.");
+  }
+  std::vector<double> vv(1, 1.0);
+  if (c.has("v")) {
+    Dv d;
+    if (!num(c, c["v"], "v", d) || (d.n() != 1 && d.n() != zz(k))) {
+      return c.fail("`v` must be one positive number or one per column of `x` (%d).", k);
+    }
+    vv = d.v;
+  }
+  w.k = k;
+  w.xw.assign(zz(k) * zz(pn.nu), 0.0);
+  std::vector<double> ct(zz(pn.nu), 0.0);
+  for (int i = 0; i < pn.n; ++i) {
+    if (pn.t[zz(i)] >= w.t0) continue;
+    ct[zz(pn.u[zz(i)])] += 1.0;
+    for (int r = 0; r < k; ++r) w.xw[zz(r) * zz(pn.nu) + zz(pn.u[zz(i)])] += xv[zz(r) * zz(pn.n) + zz(i)];
+  }
+  for (int r = 0; r < k; ++r) {
+    const double vr = vv[vv.size() == 1 ? 0 : zz(r)];
+    if (!(vr > 0.0) || !std::isfinite(vr)) {
+      return c.fail("`v` must be one positive number or one per column of `x` (%d).", k);
+    }
+    double *row = w.xw.data() + zz(r) * zz(pn.nu), m = 0.0, s = 0.0;
+    for (int a = 0; a < pn.nu; ++a) m += row[a] /= ct[zz(a)];
+    m /= pn.nu;
+    for (int a = 0; a < pn.nu; ++a) s += (row[a] - m) * (row[a] - m);
+    s = std::sqrt(s / (pn.nu - 1));
+    if (!(s > 0.0)) return c.fail("column %d of `x` has the same mean before adoption in every unit.", r + 1);
+    for (int a = 0; a < pn.nu; ++a) row[a] *= std::sqrt(vr) / s;
+  }
+  return true;
+}
+
 bool synthc(Ctx &c, Val &out) {
   bool dp = true;
   CK(flagd(c, "plac", true, dp));
@@ -1094,6 +1153,7 @@ bool synthc(Ctx &c, Val &out) {
   CK(panel(c, -HUGE_VAL, pn));
   Wide w;
   CK(widen(c, pn, w));
+  CK(preds(c, pn, w));
   if (w.trd.size() != 1) return c.fail("one unit must be treated: `first` is finite for %d.", sat<int>(w.trd.size()));
   const int nu = pn.nu, nt = pn.nt, n0 = sat<int>(w.ctl.size()), i1 = w.trd[0];
   std::vector<double> om(zz(n0)), gap(zz(nt));
