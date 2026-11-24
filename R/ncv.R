@@ -1623,6 +1623,11 @@ ncvst <- function(
 #' instead (exhibits 2.5A and 2.6A). The two results must hold the same
 #' estimates in the same order.
 #'
+#' Outside R (the command line, Python, Go, Rust, Java, JavaScript)
+#' `ncvplt()` returns the rows drawn, and `plotsvg("ncvplt", args)` draws
+#' them as an SVG document with the package's style, the intervals as
+#' bands.
+#'
 #' The plot draws with the package's style ([plotopt()], [blpal()]):
 #' groups differ in colour, line type and point shape.
 #'
