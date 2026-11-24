@@ -37,6 +37,7 @@
 #include <type_traits>
 #include <map>
 #include <new>
+#include <random>
 #include <regex>
 #include <string>
 #include <unordered_map>
@@ -71,6 +72,7 @@
 #include "pevw.h"
 #include "ynum.h"
 #include "svk.h"
+#include "cbk.h"
 #include "pwr.h"
 
 extern "C" int clab_selftest(char *sink, int cap, int *nfail);
@@ -160,12 +162,19 @@ Val refcol(int n, int i) {
 
 // One call: its function, its arguments and its message.
 
+// A function of the caller (clab_jrunf()): runs the function tagged tag
+// on the arguments args (an array); 0 with its result in res, 1 when it
+// failed (err its message), 2 to stop the whole call.
+using Cbf = std::function<int(const std::string &tag, const Val &args, Val &res, std::string &err)>;
+
 struct Ctx {
   const char *fn;
   const Val *in;
   std::string err;
   // the warnings R would give: the result's "warnings", an array of text
   std::vector<std::string> warn;
+  const Cbf *cb = nullptr;
+  bool stop = false;  // a function of the caller asked to stop
   const Val &operator[](const char *k) const {
     for (std::size_t i = 0; i < in->k.size(); ++i) {
       if (in->k[i] == k) return in->a[i];
@@ -195,6 +204,22 @@ struct Ctx {
   do {                      \
     if (!(x)) return false; \
   } while (0)
+
+// A function of the caller in the arguments: {"call": "<tag>"}.
+bool isfn(const Val &v) { return v.t == Val::OBJ && v.k.size() == 1 && v.k[0] == "call" && v.a[0].t == Val::STR; }
+
+// Runs the function f of the caller on args (an array): 0 with its result
+// in res, 1 when it failed (err), 2 to stop (c.stop is then set). Outside
+// clab_jrunf() there is no caller to run it: 1.
+int callf(Ctx &c, const Val &f, const Val &args, Val &res, std::string &err) {
+  if (c.cb == nullptr) {
+    err = "a function {\"call\": tag} is run only through clab_jrunf() (a binding)";
+    return 1;
+  }
+  const int rc = (*c.cb)(f.a[0].s, args, res, err);
+  if (rc == 2) c.stop = true;
+  return rc;
+}
 
 bool kchk(Ctx &c, int code) { return code == CLAB_OK || c.fail("%s", clab_strerror(code)); }
 
@@ -1987,6 +2012,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jjoin.inc"
 #include "jcnt.inc"
 #include "jlcmp.inc"
+#include "jcbk.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -1999,6 +2025,7 @@ const Ent ents[] = {
     {"drfttab", "ref cur alpha? psithr? psiminn? bins? seed?", vr::drfttab},
     {"drftcal", "data n? alpha? seed? psithr? psiminn? bins?", vr::drftcal},
     {"valrules", "data rules", vr::valrules},
+    {"rul", "name expr col? sev? msg?", vr::rul},
     {"ruleinset", "col set napass? sev?", vr::ruleinset},
     {"rulebtw", "col lo hi napass? sev?", vr::rulebtw},
     {"rulenull", "col sev?", vr::rulenull},
@@ -2068,6 +2095,7 @@ const Ent ents[] = {
     {"cllrmin", "same diff", cllrmin},
     {"lrcal", "same diff", lrcal},
     {"tipplt", "same diff", tipplt},
+    {"ncvplt", "x y? type?", sv::ncvplt},
     {"eceplt", "same diff lo?", eceplt},
     {"kinidx", "g1 g2 freq rel? theta?", kinidx},
     {"patidx", "child father freq mother? theta?", patidx},
@@ -2651,6 +2679,9 @@ const Ent ents[] = {
     {"cntmix", "y x grp fam? w? level? expo?", cm::cntmix},
     {"cxvol", "x by? yterm? fam? cols? years? ord? keep?", cm::cxvol},
     {"cxdml", "x by? yterm? lrn? ntree? nfold? trim? seed? cols? years? ord? keep?", cm::cxdml},
+    {"cxsim", "reps? n? beta? ncl? sdcl? theta? b0? conf? seed?", cbj::cxsim},
+    {"abcbf", "obs sim0 sim1 n? q? tol? prior? dist? seed?", cbj::abcbf},
+    {"optbs", "fit perf data nboot? seed?", cbj::optbs},
     {"lrncmp", "x y lrns? test? nfold? cw? fold? cut? seed?", lc::lrncmp},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
@@ -2719,7 +2750,7 @@ bool u8val(const Val &v) {
   return true;
 }
 
-int run(const char *fn, const char *in, std::string &res) {
+int run(const char *fn, const char *in, std::string &res, const Cbf *cb = nullptr) {
   const Ent *e = nullptr;
   for (const Ent &x : ents) {
     if (fn != nullptr && std::strcmp(fn, x.name) == 0) e = &x;
@@ -2731,7 +2762,7 @@ int run(const char *fn, const char *in, std::string &res) {
   Val v;
   v.t = Val::OBJ;
   if (in != nullptr && !Parser(in, std::strlen(in)).doc(v)) v.t = Val::NUL;
-  Ctx c{e->name, &v, std::string(), {}};
+  Ctx c{e->name, &v, std::string(), {}, cb};
   if (v.t != Val::OBJ) {
     c.fail("the arguments must be one JSON object.");
     res = c.err;
@@ -2790,7 +2821,7 @@ int run(const char *fn, const char *in, std::string &res) {
   Val out;
   if (!e->f(c, out)) {
     res = c.err;
-    return CLAB_EARG;
+    return c.stop ? CLAB_ESTOP : CLAB_EARG;
   }
   if (!c.warn.empty() && out.t == Val::OBJ) put(out, "warnings", vstrs(c.warn));
   res.clear();
@@ -2837,8 +2868,24 @@ extern "C" int clab_oomed(void) {
 #endif
 }
 
-extern "C" int clab_jrun(const char *fn, const char *in, char *out, int cap, int *need) {
-  std::string res;
+namespace {
+
+// What a function of the caller handed to clab_jset().
+struct Cbres {
+  std::string s;
+};
+
+}  // namespace
+
+extern "C" void clab_jset(void *res, const char *json) {
+  if (res != nullptr) static_cast<Cbres *>(res)->s = json != nullptr ? json : "null";
+}
+
+namespace {
+
+// run() with no exception out: CLAB_ENOMEM with res empty when an
+// allocation failed (a build without exceptions stops the module instead)
+int jrunx(const char *fn, const char *in, const Cbf *cbf, std::string &res) {
   int rc = CLAB_OK;
   kutil::oomtake();
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)
@@ -2846,18 +2893,29 @@ extern "C" int clab_jrun(const char *fn, const char *in, char *out, int cap, int
   // a kernel caught (kutil::oomtake()), is the message of nomem()
   bool full = false;
   try {
-    rc = run(fn, in, res);
+    rc = run(fn, in, res, cbf);
   } catch (...) {
     full = true;
   }
   if (full || (rc != CLAB_OK && kutil::oomtake())) {
     std::string().swap(res);
-    return nomem(fn, out, cap, need);
+    return CLAB_ENOMEM;
   }
 #else
   static const bool handler = (std::set_new_handler(oomh), true);
   (void)handler;
-  rc = run(fn, in, res);
+  rc = run(fn, in, res, cbf);
+#endif
+  return rc;
+}
+
+}  // namespace
+
+extern "C" int clab_jrun(const char *fn, const char *in, char *out, int cap, int *need) {
+  std::string res;
+  const int rc = jrunx(fn, in, nullptr, res);
+#if defined(__cpp_exceptions) || defined(_CPPUNWIND)
+  if (rc == CLAB_ENOMEM && res.empty()) return nomem(fn, out, cap, need);
 #endif
   const std::size_t n = res.size() + 1;
   if (need != nullptr) *need = n > INT_MAX ? INT_MAX : sat<int>(n);
@@ -2869,6 +2927,53 @@ extern "C" int clab_jrun(const char *fn, const char *in, char *out, int cap, int
   std::memcpy(out, res.c_str(), n);
   return rc;
 }
+
+extern "C" int clab_jrunf(const char *fn, const char *in, clab_jcb cb, void *ud, char **out) {
+  if (out == nullptr) return CLAB_EARG;
+  *out = nullptr;
+  const Cbf f = [cb, ud](const std::string &tag, const Val &args, Val &res, std::string &err) {
+    std::string a;
+    wval(a, args);
+    Cbres r;
+    const int rc = cb(ud, tag.c_str(), a.c_str(), &r);
+    if (rc == CLAB_ESTOP) {
+      err = r.s.empty() ? "interrupted" : r.s;
+      return 2;
+    }
+    if (rc != CLAB_OK) {
+      err = r.s.empty() ? "it failed" : r.s;
+      return 1;
+    }
+    res = Val();
+    if (!Parser(r.s.c_str(), r.s.size()).doc(res)) {
+      err = "its result is not JSON";
+      return 1;
+    }
+    return 0;
+  };
+  std::string res;
+  int rc = jrunx(fn, in, cb != nullptr ? &f : nullptr, res);
+  if (rc == CLAB_ENOMEM && res.empty()) {
+    res = std::string(fn != nullptr ? fn : "crimlab") + ": not enough memory for this size.";
+  }
+  char *p = static_cast<char *>(std::malloc(res.size() + 1));
+  if (p == nullptr) return CLAB_ENOMEM;
+  std::memcpy(p, res.c_str(), res.size() + 1);
+  *out = p;
+  return rc;
+}
+
+extern "C" void clab_jfree(char *p) { std::free(p); }
+
+#ifdef CLAB_HOSTCB
+// The WebAssembly module (bindings/npm): the host's one callback, imported
+// as crimlab.cb, behind clab_jrunh(), which is clab_jrunf() with it.
+extern "C" __attribute__((import_module("crimlab"), import_name("cb"))) int clab_hostcb(void *ud, const char *tag,
+                                                                                         const char *in, void *res);
+extern "C" int clab_jrunh(const char *fn, const char *in, void *ud, char **out) {
+  return clab_jrunf(fn, in, clab_hostcb, ud, out);
+}
+#endif
 
 extern "C" const char *clab_jfns(void) {
 #if defined(__cpp_exceptions) || defined(_CPPUNWIND)

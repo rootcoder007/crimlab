@@ -19,13 +19,22 @@ package crimlab
 /*
 #cgo CXXFLAGS: -std=c++17 -O2 -I${SRCDIR}/csrc/src -I${SRCDIR}/csrc/cli
 #cgo linux LDFLAGS: -ldl -lpthread
+#include <stdint.h>
 #include <stdlib.h>
 int clab_jrun(const char *fn, const char *in, char *out, int cap, int *need);
 const char *clab_jfns(void);
+typedef int (*clab_jcb)(void *ud, const char *tag, const char *in, void *res);
+int clab_jrunf(const char *fn, const char *in, clab_jcb cb, void *ud, char **out);
+void clab_jfree(char *p);
+extern int clabGoCb(void *, char *, char *, void *);
+static int jrunf(const char *fn, const char *in, uintptr_t h, char **out) {
+	return clab_jrunf(fn, in, (clab_jcb)clabGoCb, (void *)h, out);
+}
 */
 import "C"
 
 import (
+	"runtime/cgo"
 	"strings"
 	"unsafe"
 )
@@ -66,6 +75,39 @@ func Jrun(name, args string) (string, error) {
 		}
 		return s, nil
 	}
+}
+
+// Jrunf is Jrun for the functions that take functions of the caller
+// (abcbf, optbs, rul and valrules): an argument {"call": "<tag>"} in args
+// is run by fns[tag] (see Func), on the goroutine that called Jrunf.
+func Jrunf(name, args string, fns map[string]Func) (string, error) {
+	if strings.IndexByte(name, 0) >= 0 || strings.IndexByte(args, 0) >= 0 {
+		return "", &Error{"crimlab: a NUL in the function name or the arguments."}
+	}
+	if args == "" {
+		args = "{}"
+	}
+	f := C.CString(name)
+	defer C.free(unsafe.Pointer(f))
+	a := C.CString(args)
+	defer C.free(unsafe.Pointer(a))
+	j := &jcall{fns: fns}
+	h := cgo.NewHandle(j)
+	defer h.Delete()
+	var out *C.char
+	rc := C.jrunf(f, a, C.uintptr_t(h), &out)
+	if out == nil {
+		return "", &Error{"crimlab: not enough memory for the result."}
+	}
+	s := C.GoString(out)
+	C.clab_jfree(out)
+	if j.failed != nil {
+		return "", j.failed
+	}
+	if rc != 0 {
+		return "", &Error{s}
+	}
+	return s, nil
 }
 
 // Jfns returns the functions and their arguments, as a JSON object from

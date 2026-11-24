@@ -60,8 +60,15 @@ A ready-made rule holds no function: it is a list of its kind (\code{rule})
 and what it was given, and \code{valrules()} also takes it written by hand,
 as \code{list(rule = "btw", col = "year", lo = 2000, hi = 2026)}. That form
 is the one the other languages of the package use, where \code{valrules()}
-and the ready-made rules exist too; a rule made by \code{rul()} holds an R
-function and runs in R only.
+and the ready-made rules exist too. There \code{rul()} takes a function of
+that language (Python, Go, Rust, Java, JavaScript), which the C++ core
+calls with the column (or the table) and which answers as here; the
+command line, which cannot pass a function, takes the comparison
+\verb{\{"cmp": "<op>", "val": v, "napass": true\}} of the column with \code{v} (op
+one of \code{==}, \code{!=}, \code{<}, \code{<=}, \code{>}, \code{>=}; \code{v} one number, or one string
+for \code{==} and \code{!=}; a missing value passing when \code{napass}), the form of
+\code{function(v) is.na(v) | v >= 0} and the like. A rule of \code{rul()} written
+by hand in R (not made by \code{rul()}) is refused.
 
 Errors: a \code{name} or \code{col} that is not one non-empty string; \code{expr} not
 a function; \code{sev} not \code{"warning"} or \code{"fatal"}; \code{data} not a data

@@ -5,8 +5,9 @@
 #
 # A ready-made rule is data: its kind and what it was given, with no
 # function in it, so that the same rule runs in every language of the
-# package (cli/jval.inc holds the C++ of valrules()). Only a rule made by
-# rul(), which holds an R function, is R's alone.
+# package (cli/jval.inc holds the C++ of valrules()). A rule made by
+# rul() holds a function: in the other languages one of that language,
+# called back by the C++ core.
 
 #' Declare rules a table must satisfy, and check them
 #'
@@ -30,8 +31,15 @@
 #' and what it was given, and `valrules()` also takes it written by hand,
 #' as `list(rule = "btw", col = "year", lo = 2000, hi = 2026)`. That form
 #' is the one the other languages of the package use, where `valrules()`
-#' and the ready-made rules exist too; a rule made by `rul()` holds an R
-#' function and runs in R only.
+#' and the ready-made rules exist too. There `rul()` takes a function of
+#' that language (Python, Go, Rust, Java, JavaScript), which the C++ core
+#' calls with the column (or the table) and which answers as here; the
+#' command line, which cannot pass a function, takes the comparison
+#' `{"cmp": "<op>", "val": v, "napass": true}` of the column with `v` (op
+#' one of `==`, `!=`, `<`, `<=`, `>`, `>=`; `v` one number, or one string
+#' for `==` and `!=`; a missing value passing when `napass`), the form of
+#' `function(v) is.na(v) | v >= 0` and the like. A rule of `rul()` written
+#' by hand in R (not made by `rul()`) is refused.
 #'
 #' Errors: a `name` or `col` that is not one non-empty string; `expr` not
 #' a function; `sev` not `"warning"` or `"fatal"`; `data` not a data

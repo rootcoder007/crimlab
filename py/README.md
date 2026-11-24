@@ -377,6 +377,16 @@ argument of the wrong kind. A failed allocation is a `MemoryError`.
     returned, nor the row and column names of a matrix.
 17. The functions that are in R only (see the R-only list in the
     repository's README.md) have no Python counterpart.
+18. Where R takes a function (``abcbf()``'s ``sim0``, ``sim1`` and
+    ``dist``, ``optbs()``'s ``fit`` and ``perf``, ``rul()``'s ``expr``), a
+    Python function is given; the library's core calls it back with plain
+    Python values. An exception it raises is the error of the call (a
+    ``ValueError`` whose ``__cause__`` is that exception) for ``abcbf()``,
+    a dropped resample for ``optbs()`` and a rule that could not be
+    evaluated for ``valrules()``; a ``KeyboardInterrupt`` stops the call.
+    The draws of ``abcbf()``, ``optbs()`` and ``cxsim()`` are those of R's
+    generator for the same seed; a seed left out (R's ``NULL``) is drawn
+    from the operating system.
 
 ## Development
 
