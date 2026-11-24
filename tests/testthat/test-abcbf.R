@@ -46,7 +46,7 @@ test_that("abcbf seeds, distances and edge cases", {
   r <- abcbf(c(0, 0), function(n) matrix(1, n, 2),
              function(n) matrix(3, n, 2), n = 50, tol = 2, dist = l1,
              seed = 1)
-  expect_identical(r$acc[["h1"]], 0)
+  expect_identical(r$acc[["h1"]], 0L)
   expect_identical(r$bf, Inf)
 })
 
