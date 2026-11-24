@@ -748,8 +748,11 @@ int clab_fairb(const double *score, const int *y, const int *grp, int n, int g,
  *     the base group with Newcombe intervals (13-15, 16-18), the average
  *     odds difference (dtpr + dfpr) / 2 with the MOVER interval of Zou and
  *     Donner 2008 (19-21, doi:10.1002/sim.3095) and the larger in size of
- *     the two gaps (22); NaN where undefined, and in the base group's own
- *     intervals; columns 11-22 NaN without y;
+ *     the two gaps (22); with y, the positive and negative predictive
+ *     values, TP over the cases predicted positive and TN over the cases
+ *     predicted negative (23, 24), and their gaps to the base group with
+ *     Newcombe intervals (25-27, 28-30); NaN where undefined, and in the
+ *     base group's own intervals; columns 11-30 NaN without y;
  *   sum, 11: the smallest finite ratio of another group (NaN if none), the
  *     parity gap of largest size (signed, the first on ties), the Gini
  *     coefficient of the g shares, the bias amplification score (gap times
