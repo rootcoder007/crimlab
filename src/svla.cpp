@@ -437,11 +437,32 @@ double rng::unif() {
   return x;
 }
 
+namespace {
+
+// qnorm() as R has it for norm_rand(): AS241 (Wichura 1988) with the
+// coefficient 5226.495278852854561 of R's nmath where AS241 prints
+// 5226.495278852545561 (clab_qnorm()), so that a normal draw is R's to
+// the last bit; the two differ by about 1e-16 in the central branch.
+double rqn(double p) {
+  const double q = p - 0.5;
+  if (std::fabs(q) > 0.425) return qnorm(p);
+  const double r = 0.180625 - q * q;
+  return q *
+         (((((((r * 2509.0809287301226727 + 33430.575583588128105) * r + 67265.770927008700853) * r +
+              45921.953931549871457) * r + 13731.693765509461125) * r + 1971.5909503065514427) * r +
+           133.14166789178437745) * r + 3.387132872796366608) /
+         (((((((r * 5226.495278852854561 + 28729.085735721942674) * r + 39307.89580009271061) * r +
+              21213.794301586595867) * r + 5394.1960214247511077) * r + 687.1870074920579083) * r +
+           42.313330701600911252) * r + 1.0);
+}
+
+}  // namespace
+
 double rng::norm() {
   const double big = 134217728;  // 2^27
   double u = unif();
   u = static_cast<int>(big * u) + unif();
-  return qnorm(u / big);
+  return rqn(u / big);
 }
 
 double rng::expo() {
