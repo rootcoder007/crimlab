@@ -1986,6 +1986,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jbnet.inc"
 #include "jjoin.inc"
 #include "jcnt.inc"
+#include "jlcmp.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2650,6 +2651,7 @@ const Ent ents[] = {
     {"cntmix", "y x grp fam? w? level? expo?", cm::cntmix},
     {"cxvol", "x by? yterm? fam? cols? years? ord? keep?", cm::cxvol},
     {"cxdml", "x by? yterm? lrn? ntree? nfold? trim? seed? cols? years? ord? keep?", cm::cxdml},
+    {"lrncmp", "x y lrns? test? nfold? cw? fold? cut? seed?", lc::lrncmp},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
