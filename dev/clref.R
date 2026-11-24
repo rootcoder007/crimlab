@@ -1767,6 +1767,12 @@ bad("gtmp", p = 0.1, q = 0.3, rel = "aunt")
 bad("gtmp", p = cbind(0.1, 0.2), q = cbind(0.3, 0.3), w = c(0.5, 0.4))
 bad("gtmp", p = cbind(0.1, 0.2), q = cbind(0.3, 0.3), w = c(0.5, 0.5), theta = 0.01)
 bad("gtmp", p = cbind(0.1, 0.2), q = cbind(0.3, 0.3), w = c(0.2, 0.3, 0.5))
+ok("kinidx", g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half", theta = 0.03)
+ok("kinidx", g1 = rbind(c(12, 14), c(8, 8)), g2 = rbind(c(14, 14), c(8, 9)), freq = rbind(c(0.1, 0.2), c(0.3, 0.3)), rel = "sibling", theta = 0.02)
+bad("kinidx", g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), theta = 1)
+ok("patidx", child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1), mother = c(12, 12), theta = 0.03)
+ok("patidx", child = rbind(c(12, 14), c(8, 9)), father = rbind(c(14, 15), c(9, 9)), freq = rbind(c(0.1, 0.2), c(0.3, 0.25)), mother = rbind(c(12, 13), c(8, 10)), theta = 0.01)
+ok("patidx", child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2), theta = 0.02)
 bad("losbnd", done = numeric(0), open = 1)
 
 # Change tables out

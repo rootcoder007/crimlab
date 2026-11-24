@@ -352,13 +352,26 @@ def _loci(fn: str, tabs: list[tuple[str, list[str], list[Any] | None]], freq: An
     return out, f, loci
 
 
-def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent") -> Record:
+def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -> Record:
     """Kinship index.
 
     The weight of two DNA profiles for a stated relationship against no
     relationship, locus by locus and overall. Loci are taken as
-    independent; there is no allowance for mutation or coancestry. See
-    ``proof("kinidx")``.
+    independent; there is no allowance for mutation; coancestry enters
+    through ``theta``. See ``proof("kinidx")``.
+
+    Notes
+    -----
+    With ``theta`` above 0 the alleles not identical by descent follow the
+    sampling formula :math:`\\Pr(y \\mid n_y \\text{ of } n) = [n_y\\theta +
+    (1-\\theta)p_y]/[1+(n-1)\\theta]` (Weir 2021, eq. 12.3): for
+    :math:`G_1 = ab`, :math:`G_2 = cd`,
+    :math:`P_0 = m\\Pr(c \\mid ab)\\Pr(d \\mid abc)`,
+    :math:`P_1 = \\sum_{(x,y)} \\tfrac{n_x(ab)}{2}\\Pr(y \\mid ab)` over the
+    orderings of :math:`G_2`, and
+    :math:`\\mathrm{KI} = k_0 + k_1 P_1/P_0 + k_2 1(G_2 = G_1)/P_0`
+    (:math:`m = 2` for a heterozygous :math:`G_2`). The help page of R's
+    ``kinidx()`` states every formula.
 
     Parameters
     ----------
@@ -370,6 +383,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent") -> Record:
     rel : ``"parent"``, ``"sibling"``, ``"half"`` (half siblings,
         grandparent or uncle) or ``"cousin"``, or the three probabilities of
         sharing 0, 1 and 2 alleles by descent.
+    theta : the coancestry coefficient, from 0 up to, not including, 1.
 
     Returns
     -------
@@ -383,6 +397,10 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent") -> Record:
     >>> [round(x, 4) for x in r["locus"]["idx"]]
     [8.375]
     """
+    if theta != 0:
+        from ._util import jcall
+
+        return jcall("kinidx", g1=g1, g2=g2, freq=freq, rel=rel, theta=theta)
     a, l1 = table("kinidx", "g1", g1)
     b, l2 = table("kinidx", "g2", g2)
     nrows("kinidx", "g2", b, len(a) // 2)
@@ -391,7 +409,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent") -> Record:
     return rec(_clab.kinidx(c[0], c[1], f, flat(rel), loci))
 
 
-def patidx(child: Any, father: Any, freq: Any, mother: Any = None) -> Record:
+def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float = 0) -> Record:
     """Paternity index.
 
     The weight of the DNA evidence that an alleged father is the father of
@@ -406,6 +424,10 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None) -> Record:
     child, father : genotypes, as for :func:`kinidx`.
     freq : the population frequencies of the child's alleles, same shape.
     mother : None, or the mother's genotype in the same form.
+    theta : the coancestry coefficient, from 0 up to, not including, 1: the
+        paternal allele of an unrelated man drawn by the sampling formula
+        after the four alleles of the mother and the alleged father (Weir
+        2021, Table 12.4); without the mother it goes to :func:`kinidx`.
 
     Returns
     -------
@@ -419,6 +441,10 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None) -> Record:
     >>> [round(x, 4) for x in r["locus"]["idx"]]
     [2.5]
     """
+    if theta != 0:
+        from ._util import jcall
+
+        return jcall("patidx", child=child, father=father, freq=freq, mother=mother, theta=theta)
     if mother is None:
         # kinidx(child, father, freq, "parent"): its messages name g1, g2
         a, l1 = table("patidx", "g1", child)

@@ -4,7 +4,7 @@
 \alias{patidx}
 \title{Paternity index}
 \usage{
-patidx(child, father, freq, mother = NULL)
+patidx(child, father, freq, mother = NULL, theta = 0)
 }
 \arguments{
 \item{child, father}{Genotypes: two-column matrices of allele labels, one
@@ -15,6 +15,9 @@ row per locus, or two alleles for one locus.}
 \item{mother}{\code{NULL}, or the mother's genotype in the same form. When all
 the tables have row names, their rows are matched to \code{child} by locus
 name; otherwise by position.}
+
+\item{theta}{The coancestry coefficient: one number from 0 up to, not
+including, 1 (0, the default, ignores population structure).}
 }
 \value{
 A list: \code{locus}, a data frame with \code{locus} and \code{idx} (\code{NaN} where
@@ -45,15 +48,35 @@ an unrelated man. The combined index is the product over loci and
 \code{post} is \eqn{\mathrm{PI} / (1 + \mathrm{PI})}{PI / (1 + PI)}, as for
 \code{\link[=kinidx]{kinidx()}}. A probability of paternity at prior odds of 1 is a
 convention, not a finding: other priors give other values.
+
+With \eqn{\theta}{theta} = \code{theta} above 0 (Weir 2021, sec. 12.2.2.2,
+Table 12.4), \eqn{X} is unchanged and the paternal allele of an
+unrelated father is drawn after the four alleles of the mother and the
+alleged father, by the sampling formula of \code{\link[=kinidx]{kinidx()}}:
+\deqn{Y = \tfrac{1}{2} \sum_{g \in M} 1(g \in C) \frac{n_y \theta +
+(1 - \theta) p_y}{1 + 3\theta}, \quad y = C \setminus g,}{Y = (1/2)
+sum_(g in M) 1(g in C) (n_y theta + (1 - theta) p_y) / (1 + 3 theta),
+y = C minus g,}
+with \eqn{n_y} the copies of \eqn{y} among those four alleles. Every
+row of Table 12.4 follows; the row with mother \eqn{uv}, child
+\eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v} where the
+derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
+\eqn{\pi_u}. Without the mother, \code{theta} goes to \code{\link[=kinidx]{kinidx()}}.
 }
 \examples{
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
        mother = c(12, 12))
+patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
+       mother = c(12, 12), theta = 0.03)$locus
 }
 \references{
 Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
 Statistical Genetics for Forensic Scientists}. Sinauer Associates,
 Sunderland, MA. Chapter 7.
+
+Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.
+Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 }
 \seealso{
 \code{\link[=kinidx]{kinidx()}}.

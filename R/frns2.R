@@ -2,7 +2,8 @@
 #'
 #' The weight of two DNA profiles for a stated relationship against no
 #' relationship, locus by locus and overall. Loci are taken as independent;
-#' there is no allowance for mutation or coancestry. See `proof("kinidx")`.
+#' there is no allowance for mutation; coancestry enters through `theta`.
+#' See `proof("kinidx")`.
 #'
 #' With \eqn{k_0, k_1, k_2} the probabilities that the two people share 0,
 #' 1 and 2 alleles identical by descent under the stated relationship, the
@@ -27,6 +28,32 @@
 #' + KI)}, the probability of the relationship when it and no relationship
 #' were equally likely beforehand.
 #'
+#' @section Coancestry:
+#' With \eqn{\theta}{theta} = `theta` above 0, the alleles of the two
+#' people that are not identical by descent are drawn by the sampling
+#' formula \eqn{\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
+#' \theta) p_y] / [1 + (n - 1) \theta]}{Pr(y | n_y of n) = (n_y theta +
+#' (1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3), as
+#' Weir (2021, sec. 12.2.2.1) does for related people in a structured
+#' population. For \eqn{G_1 = ab}{G1 = ab} and \eqn{G_2 = cd}{G2 = cd},
+#' with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
+#' alleles \eqn{S},
+#' \deqn{P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 =
+#' \sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad
+#' \mathrm{KI} = k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 =
+#' G_1)}{P_0},}{P0 = m Pr(c | ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
+#' Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,}
+#' where \eqn{m} is 2 for a heterozygous \eqn{G_2}{G2} and 1 otherwise,
+#' the sum runs over the orderings \eqn{(x, y)} of \eqn{G_2}{G2} (one
+#' for a homozygote: \eqn{x} the allele shared by descent, \eqn{y} the
+#' other), and \eqn{n_x(ab)} counts \eqn{x} in \eqn{G_1}{G1}. With
+#' \eqn{\theta = 0} this is the index above. For example
+#' \eqn{G_1 = uv}{G1 = uv}, \eqn{G_2 = uw}{G2 = uw} gives
+#' \eqn{k_0 + k_1 (1 + 2\theta) / (4 [\theta + (1 - \theta) p_u])}{k0 +
+#' k1 (1 + 2 theta) / (4 (theta + (1 - theta) p_u))}. The frequency of an
+#' allele of \eqn{G_2}{G2} that \eqn{G_1}{G1} lacks cancels, so `freq`
+#' still holds only those of `g1`.
+#'
 #' The index weighs the DNA for one relationship against one alternative;
 #' it is not the probability that the people are related, and `post`
 #' depends on prior odds of 1 that a court or analyst may not accept.
@@ -43,6 +70,8 @@
 #'   siblings, grandparent or uncle) or `"cousin"`, or the three
 #'   probabilities of sharing 0, 1 and 2 alleles by descent. Names are
 #'   matched exactly, in lower case.
+#' @param theta The coancestry coefficient: one number from 0 up to, not
+#'   including, 1 (0, the default, ignores population structure).
 #' @return A list: `locus`, a data frame with `locus` and `idx`; `log10idx`,
 #'   the base-10 logarithm of the combined index; and `post`, the probability
 #'   of the relationship at even prior odds.
@@ -50,7 +79,8 @@
 #'   Errors: genotypes or frequencies of different shapes, or loci whose
 #'   names differ; a frequency not above 0 and at most 1, or two different
 #'   frequencies for the alleles of a homozygote; a `rel` that is not one of
-#'   the names nor three probabilities from 0 that sum to 1.
+#'   the names nor three probabilities from 0 that sum to 1; a `theta`
+#'   outside \eqn{[0, 1)}.
 #' @references
 #'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
 #'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
@@ -59,13 +89,19 @@
 #'   Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
 #'   relatedness analysis: modern data and new challenges. *Nature Reviews
 #'   Genetics*, 7(10), 771-780. \doi{10.1038/nrg1960}
+#'
+#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
+#'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #' @seealso [patidx()] for paternity with the mother typed, [gtmp()] for a
-#'   match with an unrelated person.
+#'   match with an unrelated person or (`rel`) a relative.
 #' @examples
 #' kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
+#' kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",
+#'        theta = 0.03)$locus
 #' @export
-kinidx <- function(g1, g2, freq, rel = "parent") {
-  .Call(C_clab_r_kinidx, g1, g2, freq, rel)
+kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
+  .Call(C_clab_r_kinidx, g1, g2, freq, rel, theta)
 }
 
 #' Paternity index
@@ -93,12 +129,27 @@ kinidx <- function(g1, g2, freq, rel = "parent") {
 #' [kinidx()]. A probability of paternity at prior odds of 1 is a
 #' convention, not a finding: other priors give other values.
 #'
+#' With \eqn{\theta}{theta} = `theta` above 0 (Weir 2021, sec. 12.2.2.2,
+#' Table 12.4), \eqn{X} is unchanged and the paternal allele of an
+#' unrelated father is drawn after the four alleles of the mother and the
+#' alleged father, by the sampling formula of [kinidx()]:
+#' \deqn{Y = \tfrac{1}{2} \sum_{g \in M} 1(g \in C) \frac{n_y \theta +
+#' (1 - \theta) p_y}{1 + 3\theta}, \quad y = C \setminus g,}{Y = (1/2)
+#' sum_(g in M) 1(g in C) (n_y theta + (1 - theta) p_y) / (1 + 3 theta),
+#' y = C minus g,}
+#' with \eqn{n_y} the copies of \eqn{y} among those four alleles. Every
+#' row of Table 12.4 follows; the row with mother \eqn{uv}, child
+#' \eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v} where the
+#' derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
+#' \eqn{\pi_u}. Without the mother, `theta` goes to [kinidx()].
+#'
 #' @param child,father Genotypes: two-column matrices of allele labels, one
 #'   row per locus, or two alleles for one locus.
 #' @param freq The population frequencies of the child's alleles, same shape.
 #' @param mother `NULL`, or the mother's genotype in the same form. When all
 #'   the tables have row names, their rows are matched to `child` by locus
 #'   name; otherwise by position.
+#' @inheritParams kinidx
 #' @return A list: `locus`, a data frame with `locus` and `idx` (`NaN` where
 #'   the mother's genotype rules her out as mother); `log10idx`; and `post`,
 #'   the probability of paternity at even prior odds.
@@ -106,13 +157,19 @@ kinidx <- function(g1, g2, freq, rel = "parent") {
 #'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
 #'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
 #'   Sunderland, MA. Chapter 7.
+#'
+#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
+#'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #' @seealso [kinidx()].
 #' @examples
 #' patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
 #'        mother = c(12, 12))
+#' patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
+#'        mother = c(12, 12), theta = 0.03)$locus
 #' @export
-patidx <- function(child, father, freq, mother = NULL) {
-  .Call(C_clab_r_patidx, child, father, freq, mother)
+patidx <- function(child, father, freq, mother = NULL, theta = 0) {
+  .Call(C_clab_r_patidx, child, father, freq, mother, theta)
 }
 
 #' Mixture likelihood ratio

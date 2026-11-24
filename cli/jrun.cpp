@@ -1213,6 +1213,65 @@ void idx(const std::vector<std::string> &loc, const std::vector<double> &ix, Val
   put(out, "post", vnum(1 / (1 + rpow(10.0, -l10))));
 }
 
+// The kinship index of one locus with coancestry th (Weir 2021, secs.
+// 12.2.2.1 and 12.3): genotypes a b and c d (allele codes), pa and pb the
+// frequencies of a and b, k the IBD probabilities. By the sampling formula
+// Pr(y | n alleles seen) = (n_y th + (1 - th) p_y) / (1 + (n - 1) th),
+// KI = k0 + k1 P1 / P0 + k2 P2 / P0 with P0 = P(G2 | G1, 0 IBD), P1 = P(G2 |
+// G1, 1 IBD), P2 = 1 when G2 is G1. The frequency of an allele of G2 not in
+// G1 cancels from every ratio, so 1 stands in for it.
+double kinth(int a, int b, int c, int d, double pa, double pb, const double *k, double th) {
+  const auto fr = [&](int y) { return y == a ? pa : y == b ? pb : 1.0; };
+  const auto pr = [&](int y, const int *s, int n) {
+    int m = 0;
+    for (int i = 0; i < n; ++i) m += s[i] == y;
+    return (m * th + (1 - th) * fr(y)) / (1 + (n - 1) * th);
+  };
+  const int g1[2] = {a, b}, s3[3] = {a, b, c};
+  const double p0 = (c == d ? 1 : 2) * pr(c, g1, 2) * pr(d, s3, 3);
+  double p1 = 0.5 * ((c == a) + (c == b)) * pr(d, g1, 2);
+  if (c != d) p1 += 0.5 * ((d == a) + (d == b)) * pr(c, g1, 2);
+  const bool eq = (a == c && b == d) || (a == d && b == c);
+  return k[0] + k[1] * p1 / p0 + (eq ? k[2] / p0 : 0.0);
+}
+
+// The paternity index of one locus with coancestry th (Weir 2021, Table
+// 12.4): child c1 c2 (frequencies p1 p2), mother m, alleged father af. The
+// numerator is Mendel's; in the denominator the paternal allele is drawn
+// after the four alleles of the mother and the alleged father.
+double patth(int c1, int c2, double p1, double p2, const int *m, const int *af, double th) {
+  const int s[4] = {m[0], m[1], af[0], af[1]};
+  const auto pr = [&](int y, double py) {
+    int n = 0;
+    for (int v : s) n += v == y;
+    return (n * th + (1 - th) * py) / (1 + 3 * th);
+  };
+  double num = 0.0, den = 0.0;
+  for (int i = 0; i < 2; ++i) {
+    const int g = m[i];
+    if (c1 == c2) {
+      if (g == c1) den += 0.5 * pr(c1, p1);
+    } else {
+      if (g == c1) den += 0.5 * pr(c2, p2);
+      if (g == c2) den += 0.5 * pr(c1, p1);
+    }
+    for (int j = 0; j < 2; ++j) {
+      const int h = af[j];
+      if ((g == c1 && h == c2) || (g == c2 && h == c1)) num += 0.25;
+    }
+  }
+  return den > 0.0 ? num / den : std::nan("");
+}
+
+// theta: one number from 0 up to 1 (0 when left out).
+bool th01(Ctx &c, double &th) {
+  th = 0;
+  if (!c.has("theta")) return true;
+  th = val1(c["theta"]);
+  return !(std::isnan(th) || th < 0 || th >= 1) ||
+         c.fail("`theta` must be one number from 0 up to, not including, 1.");
+}
+
 bool kinidx(Ctx &c, Val &out) {
   Tab a, b, f;
   CK(gtab(c, "g1", "g1", a));
@@ -1225,8 +1284,13 @@ bool kinidx(Ctx &c, Val &out) {
   CK(gf(c, f, fok, k[0], "g1"));
   double r[3];
   CK(kin(c, r));
+  double th = 0;
+  CK(th01(c, th));
   std::vector<double> ix(a.rows());
   CK(kchk(c, clab_kinidx(k[0].data(), k[1].data(), f.x.data(), sat<int>(a.rows()), r, ix.data())));
+  for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+    ix[i] = kinth(k[0][2 * i], k[0][2 * i + 1], k[1][2 * i], k[1][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], r, th);
+  }
   idx(loc, ix, out);
   return true;
 }
@@ -1249,13 +1313,22 @@ bool patidx(Ctx &c, Val &out) {
   CK(loci(c, {{cn, &a}, {fn, &b}, {"mother", &m}, {"freq", &f}}, loc));
   const auto k = hasm ? codes({&a, &b, &m}) : codes({&a, &b});
   CK(gf(c, f, fok, k[0], cn));
+  double th = 0;
+  CK(th01(c, th));
   const int nr = sat<int>(a.rows());
   std::vector<double> ix(a.rows());
   if (hasm) {
     CK(kchk(c, clab_patidx(k[0].data(), k[2].data(), k[1].data(), f.x.data(), nr, ix.data())));
+    for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+      ix[i] = patth(k[0][2 * i], k[0][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], k[2].data() + 2 * i,
+                    k[1].data() + 2 * i, th);
+    }
   } else {
     const double r[3] = {0, 1, 0};
     CK(kchk(c, clab_kinidx(k[0].data(), k[1].data(), f.x.data(), nr, r, ix.data())));
+    for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
+      ix[i] = kinth(k[0][2 * i], k[0][2 * i + 1], k[1][2 * i], k[1][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], r, th);
+    }
   }
   idx(loc, ix, out);
   return true;
@@ -1944,8 +2017,8 @@ const Ent ents[] = {
     {"lrcal", "same diff", lrcal},
     {"tipplt", "same diff", tipplt},
     {"eceplt", "same diff lo?", eceplt},
-    {"kinidx", "g1 g2 freq rel?", kinidx},
-    {"patidx", "child father freq mother?", patidx},
+    {"kinidx", "g1 g2 freq rel? theta?", kinidx},
+    {"patidx", "child father freq mother? theta?", patidx},
     {"clrsmp", "clra reca clrb recb", clrsmp},
     {"expbnd", "y m gamma ref?", expbnd},
     {"misrd", "r1 r0 prev se sp", misrd},
