@@ -3935,14 +3935,14 @@ bad("snapln", x = data.frame(lon = 1, lat = 1), seg = sseg)
 # model, so okl() writes only the components it returns: those named in
 # `keep`, and for cartr() the columns of `tree` without `left`, `cmpl` and
 # `gain`.
-okl <- function(.f, keep, ...) {
+okl <- function(.f, .keep, ...) {
   args <- list(...)
   w <- character(0)
   r <- withCallingHandlers(do.call(.f, args), warning = function(m) {
     w <<- c(w, conditionMessage(m))
     invokeRestart("muffleWarning")
   })
-  r <- unclass(r)[keep]
+  r <- unclass(r)[.keep]
   if (!is.null(r$tree)) {
     r$tree <- r$tree[setdiff(names(r$tree), c("left", "cmpl", "gain"))]
   }
@@ -5226,6 +5226,16 @@ bad("ncvplt", x = data.frame(cv = 1), y = data.frame(cv = 1:2), type = "cmp")
 bad("ncvplt", x = data.frame(a = 1), y = data.frame(a = 1), type = "cmp")
 bad("ncvplt", x = ntr, type = "pie")
 grDevices::dev.off()
+# kept forests: the model in its portable form, and rfprd() from it
+ok("rfor", x = lx, y = fy, ntree = 3, seed = 2, keep = TRUE)
+ok("rfor", x = lx, y = fy, ntree = 2, hon = TRUE, frac = 0.5, repl = FALSE, seed = 4, keep = TRUE)
+okl("rfcls", c(kr, "mdl"), x = tx, y = tc, ntree = 4, seed = 2, keep = TRUE)
+ok("rfprd", mdl = rfor(lx, fy, ntree = 3, seed = 2, keep = TRUE)$mdl, newx = lx[1:5, ])
+ok("rfprd", mdl = rfcls(tx, tc, ntree = 4, seed = 2, keep = TRUE)$mdl, newx = tx[1:4, ])
+ok("rfprd", mdl = rfcls(tx, tc, ntree = 4, seed = 2, keep = TRUE)$mdl, newx = tx[1:4, ], type = "vote")
+ok("rfprd", mdl = rfcls(tx, tc, ntree = 4, seed = 2, keep = TRUE)$mdl, newx = tx[1:4, ], type = "clogit")
+bad("rfprd", mdl = list(fmt = "forest"), newx = lx)
+bad("rfprd", mdl = c(rfor(lx, fy, ntree = 1, keep = TRUE)$mdl[1:3], p = 9L), newx = lx)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

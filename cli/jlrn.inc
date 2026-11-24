@@ -371,7 +371,7 @@ bool rfcls(Ctx &c, Val &out) {
   if (hx) CK(jlrn::newx(c, p, xv, n, tv, nt));
   std::vector<int> nc(sat<std::size_t>(p), 0);
   const lrx::RfIn in = {xv.data(), n, p, nc.data(), K, k.data(), hw ? w.data() : nullptr, c.has("nbag") ? 1 : 0,
-                        nb.data(), rp, ntr, mt, mn, mc, im, 0, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
+                        nb.data(), rp, ntr, mt, mn, mc, im, kp, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
   lrx::RfOut o;
   CK(kchk(c, lrx::rfcls(in, o)));
   // forecasts, margins, the table and its two readings
@@ -431,6 +431,32 @@ bool rfcls(Ctx &c, Val &out) {
   put(out, "lev", vstrs(lev));
   std::vector<double> nbd(nb.begin(), nb.end());
   put(out, "nbag", vauto(nbd));
+  if (kp) {
+    // the forest as the model rfprd() reads (cli/jrfp.inc); numeric
+    // columns only on the bridge, named as R names unnamed ones
+    Val md = vobj(), xl = varr();
+    std::vector<std::string> nm;
+    for (int j = 0; j < p; ++j) {
+      nm.push_back("x" + std::to_string(j + 1));
+      xl.a.push_back(varr());
+    }
+    put(md, "fmt", vstr("crimlab forest"));
+    put(md, "ver", vnum(1));
+    put(md, "kind", vstr("rfcls"));
+    put(md, "p", vnum(p));
+    put(md, "lev", unbox(vstrs(lev)));
+    put(md, "nm", unbox(vstrs(nm)));
+    put(md, "ncat", unbox(vints(nc)));
+    put(md, "xlev", xl);
+    put(md, "off", unbox(vints(o.m.off)));
+    put(md, "var", unbox(vints(o.m.var)));
+    put(md, "cut", unbox(vnums(o.m.cut)));
+    put(md, "cat", unbox(vints(o.m.cat)));
+    put(md, "cs", unbox(vints(o.m.cs)));
+    put(md, "rgt", unbox(vints(o.m.rgt)));
+    put(md, "lc", unbox(vints(o.m.lc)));
+    put(out, "mdl", md);
+  }
   return true;
 }
 

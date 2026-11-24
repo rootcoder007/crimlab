@@ -193,18 +193,45 @@ bool rfor(Ctx &c, Val &out) {
   if (std::llround(fr[0] * n) < (hn ? 2 : 1)) return c.fail("`frac` leaves too few rows in a bag.");
   Dv cw;
   if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
-  // the kept forest is for R's predict(), as rfcls(keep = TRUE)
+  // keep: the trees as the model rfprd() reads (cli/jrfp.inc), room for
+  // ntree trees of at most 2 m + 1 nodes, m the rows of a bag
   int kp = 0;
   CK(lflag(c, "keep", false, kp));
+  const double room = kp ? static_cast<double>(ntr) * (2.0 * static_cast<double>(std::llround(fr[0] * n)) + 1.0) : 0.0;
+  if (room > 2147483647.0) return c.fail("`keep = TRUE` needs room for more than 2147483647 nodes: use fewer trees.");
+  const std::size_t nr = static_cast<std::size_t>(room);
+  std::vector<int> ko(kp ? sat<std::size_t>(ntr) + 1 : 0), kv(nr), kl(nr), kr(nr);
+  std::vector<double> kc(nr), ka(nr);
   std::vector<double> pr(sat<std::size_t>(nt)), ob(sat<std::size_t>(n));
   std::vector<double> w(sat<std::size_t>(lrn::fwork(n, p, nt)) + 1);
   std::vector<int> iw(sat<std::size_t>(lrn::fiwork(n, p, nt)) + sat<std::size_t>(n + nt) + 1);
-  CK(kchk(c, clab_rforw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, tv.data(), nt, ntr, mt, mn, fr[0],
+  CK(kchk(c, clab_rfork(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, tv.data(), nt, ntr, mt, mn, fr[0],
                         rp, hn, ib[0], static_cast<unsigned int>(std::fmod(sd[0], 4294967296.0)), pr.data(),
-                        ob.data(), w.data(), iw.data())));
+                        ob.data(), w.data(), iw.data(), kp ? ko.data() : nullptr, kp ? kv.data() : nullptr,
+                        kp ? kl.data() : nullptr, kp ? kr.data() : nullptr, kp ? kc.data() : nullptr,
+                        kp ? ka.data() : nullptr)));
   out = vobj();
   put(out, "pred", vauto(pr));
   put(out, "oob", vauto(ob));
+  if (kp) {
+    // the nodes written, of the room given
+    const std::size_t m = sat<std::size_t>(ko[sat<std::size_t>(ntr)]);
+    for (std::vector<int> *e : {&kv, &kl, &kr}) e->resize(m);
+    kc.resize(m);
+    ka.resize(m);
+    Val md = vobj();
+    put(md, "fmt", vstr("crimlab forest"));
+    put(md, "ver", vnum(1));
+    put(md, "kind", vstr("rfor"));
+    put(md, "p", vnum(p));
+    put(md, "off", unbox(vints(ko)));
+    put(md, "var", unbox(vints(kv)));
+    put(md, "cut", unbox(vnums(kc)));
+    put(md, "lft", unbox(vints(kl)));
+    put(md, "rgt", unbox(vints(kr)));
+    put(md, "val", unbox(vnums(ka)));
+    put(out, "mdl", md);
+  }
   return true;
 }
 

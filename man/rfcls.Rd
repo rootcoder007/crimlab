@@ -98,7 +98,9 @@ table of \code{class} (true class in rows); \code{err}, a data frame (\code{clas
 (one row per column of \code{x}, one column per class and \code{all}); \code{pred}
 and \code{pvote}, with \code{newx} its forecasts (a factor) and vote shares;
 \code{lev}, the classes; \code{nbag}, \code{ntree}, \code{mtry} as used; \code{xi}, the names
-and levels of the columns; and \code{mdl}, with \code{keep = TRUE} the forest.
+and levels of the columns; and \code{mdl}, with \code{keep = TRUE} the forest
+in the portable form of \code{\link[=rfprd]{rfprd()}} (which also forecasts from it
+outside R; \code{\link[=frmdl]{frmdl()}} writes it as JSON).
 \code{predict()} returns the forecasts of a kept forest at \code{newx};
 \code{print()} shows the out-of-bag table and \code{plot()} the histogram of
 the margins, both returning the object invisibly.
