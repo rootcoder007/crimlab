@@ -292,7 +292,8 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
                              ferr = 1 - diag(conf) / colSums(conf),
                              stringsAsFactors = FALSE),
             imp = NULL, pred = NULL, pvote = NULL, lev = lev, nbag = nb,
-            ntree = ctl[2L], mtry = ctl[3L], xi = xi, mdl = .rfmdl(r$mdl, xi, lev))
+            ntree = ctl[2L], mtry = ctl[3L], xi = xi,
+            mdl = .rfmdl(r$mdl, xi, lev))
   rownames(o$err) <- NULL
   if (!is.null(r$imp)) {
     o$imp <- r$imp
