@@ -18,6 +18,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "jrun.h"
+#include "jweb.h"
 
 #include <algorithm>
 #include <array>
@@ -2015,6 +2016,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jcbk.inc"
 #include "jrfp.inc"
 #include "jlrp.inc"
+#include "jweb.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2687,6 +2689,22 @@ const Ent ents[] = {
     {"lrncmp", "x y lrns? test? nfold? cw? fold? cut? seed?", lc::lrncmp},
     {"rfprd", "mdl newx type?", rfprd},
     {"lrprd", "mdl newx type?", lrprd},
+    {"ckanres", "portal id resp?", web::ckanres},
+    {"ckanls", "portal q rows? resp?", web::ckanls},
+    {"socres", "domain id resp?", web::socres},
+    {"arcres", "layer resp?", web::arcres},
+    {"scres", "pid lang? resp?", web::scres},
+    {"srcls", "", web::srcls},
+    {"srcurl", "key resp?", web::srcurl},
+    {"srcget", "url dest over? wait? resp?", web::srcget},
+    {"ovrget", "drid dest lang? over? wait? resp?", web::ovrget},
+    {"odls", "base? resp?", web::odls},
+    {"odtab", "key cols? refresh? base? resp?", web::odtab},
+    {"indtabs", "pat? base? resp?", web::indtabs},
+    {"indiex", "name? load? base? resp?", web::indiex},
+    {"fbiget", "what? place? offense? from? to? type? key? wait? resp?", web::fbiget},
+    {"fbiblk", "set? state? year? dir? over? wait? resp?", web::fbiblk},
+    {"updchk", "resp?", web::updchk},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };
