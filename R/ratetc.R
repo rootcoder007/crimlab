@@ -118,7 +118,8 @@
 #'   rows `autoc` and `qini` and columns `term`, `est`, `se`, `lo`, `hi`,
 #'   `z`, `p`; `toc`, a data frame with a row per share: `q`, `est`,
 #'   `se`, `lo`, `hi`; `ate`, the mean score; `n`; `nboot`; `level`.
-#' @note The tutorial of Byambadalai et al. (2023, sec. 4.3) prints a
+#' @note The tutorial of the Golub Capital Social Impact Lab (2023, sec.
+#'   4.3.5) prints a
 #'   RATE of 0.1296 with standard error 0.1262 for its welfare example
 #'   (priorities from a causal forest on a random half, evaluated with a
 #'   second forest on the other half, default AUTOC). On the same file
@@ -133,6 +134,10 @@
 #'   average treatment effects. *Journal of the American Statistical
 #'   Association*, 120(549), 38-51.
 #'   \doi{10.1080/01621459.2024.2393466}
+#'
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cstcrv()] when costs differ, [cateq()], [catcal()],
 #'   [cfrst()] for a rule, [polval()].
 #' @examples

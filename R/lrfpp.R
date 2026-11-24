@@ -62,7 +62,7 @@
 #' @references
 #'   Thompson, W. C., Taroni, F. and Aitken, C. G. G. (2003). How the
 #'   probability of a false positive affects the value of DNA evidence.
-#'   *Journal of Forensic Sciences*, 48, 47-54.
+#'   *Journal of Forensic Sciences*, 48(1), 47-54. \doi{10.1520/JFS2001171}
 #'
 #'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D.

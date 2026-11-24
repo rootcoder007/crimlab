@@ -32,9 +32,9 @@
 #' row of the data) against the share treated and against the
 #' cumulative cost, with half-sample bootstrap bands, and the area
 #' between the normalised cost curve and the diagonal (Sun, Du and Wager
-#' 2021; Byambadalai et al. 2023, sec. 6.5). When costs differ between
-#' rows, ranking by predicted effect per unit of predicted cost spends a
-#' budget best: pass that ratio as `pri`.
+#' 2021; Golub Capital Social Impact Lab 2023, sec. 6.5). When costs
+#' differ between rows, ranking by predicted effect per unit of predicted
+#' cost spends a budget best: pass that ratio as `pri`.
 #'
 #' The priority must be fitted on rows other than those evaluated (the
 #' function cannot check this). The function does not fit the rule, the
@@ -134,12 +134,12 @@
 #'   (`gain`) and the mean cost (`cost`); `n`; `nboot`; `level`.
 #' @references
 #'   Sun, H., Du, S. and Wager, S. (2021). Treatment allocation under
-#'   uncertain costs. arXiv:2103.11066.
+#'   uncertain costs. arXiv:2103.11066v1.
 #'   \doi{10.48550/arXiv.2103.11066}
 #'
-#'   Byambadalai et al. (2023). *Machine learning-based causal inference
-#'   tutorial*. Golub Capital Social Impact Lab, Stanford Graduate School
-#'   of Business. <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
+#'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [ratetc()], [polval()], [poltr()], [cfrst()].
 #' @examples
 #' set.seed(7)

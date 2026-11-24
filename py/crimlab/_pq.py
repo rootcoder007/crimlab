@@ -225,7 +225,7 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
 
     Cumulative effect scores and costs per row at the shares ``q``, and the
     area between the normalised gain-cost curve and the diagonal, with
-    half-sample standard errors (Sun, Du and Wager 2021, arXiv 2103.11066).
+    half-sample standard errors (Sun, Du and Wager 2021, arXiv 2103.11066v1).
 
     Returns
     -------

@@ -201,9 +201,8 @@
 #'   heterogeneous causal effects. *Proceedings of the National Academy of
 #'   Sciences*, 113(27), 7353-7360. \doi{10.1073/pnas.1510489113}
 #'
-#'   Byambadalai, U., Hadad, V., Hirshberg, D., Athey, S. and others
-#'   (2023). *Machine learning-based causal inference tutorial*. Golub
-#'   Capital Social Impact Lab, Stanford Graduate School of Business.
+#'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
+#'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cfrst()] for a forest, [poltr()] for a tree of actions,
 #'   [cateq()] for effects by ranked prediction, [dmlx()] for nuisances.

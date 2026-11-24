@@ -299,7 +299,8 @@ cllr <- function(same, diff) {
 #'   In the same handbook, chapter 3.
 #'
 #'   Sjerps, M. J. (2021). Probabilistic considerations when interpreting
-#'   database search and selection effects. In the same handbook, chapter 14.
+#'   data base search and selection effects. In the same handbook, chapter
+#'   14.
 #' @seealso [gtmp()], [kinidx()], [dbsrch()].
 #' @examples
 #' lrpost(lr = 1e6, prior = 1 / 5e6)

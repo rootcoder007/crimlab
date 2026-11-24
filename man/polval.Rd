@@ -127,10 +127,10 @@ pi'_i)} (the second policy when given), cell \eqn{g} holding the share
 A term with weight 0 is left out, so a rule needs treated rows only
 where it treats. The shares \eqn{P_g} and the costs are taken as
 fixed: the standard errors are conditional on the covariates. For a
-0/1 rule this is the estimator of the tutorial of Byambadalai et al.
-(2023, ch. 5). It is unbiased when the treatment was assigned at
-random with one probability for every row; with a probability that
-varies with \eqn{X_i}, or observational data, use the scores.
+0/1 rule this is the estimator of the tutorial of the Golub Capital
+Social Impact Lab (2023, ch. 5). It is unbiased when the treatment was
+assigned at random with one probability for every row; with a probability
+that varies with \eqn{X_i}, or observational data, use the scores.
 }
 
 \section{Doubly robust scores}{
@@ -180,9 +180,8 @@ polval(y, d, pol = x > 0.5, m1 = x - 0.5, m0 = 0, ps = 0.5)
 Athey, S. and Wager, S. (2021). Policy learning with observational
 data. \emph{Econometrica}, 89(1), 133-161. \doi{10.3982/ECTA15732}
 
-Byambadalai, U., Hadad, V., Hirshberg, D., Athey, S. and others
-(2023). \emph{Machine learning-based causal inference tutorial}. Golub
-Capital Social Impact Lab, Stanford Graduate School of Business.
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
 \url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{

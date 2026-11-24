@@ -77,8 +77,8 @@ Sorts the rows into \code{q} groups by their predicted treatment effect
 estimates the average treatment effect of each group by the mean of
 the doubly robust (AIPW) scores of its rows, with the differences from
 the first group, their tests and Romano-Wolf adjusted p-values from
-\code{\link[=wystep]{wystep()}} (Chernozhukov et al. 2025; Byambadalai et al. 2023, sec.
-4.2.2.1). Rising group effects are evidence that the predicted
+\code{\link[=wystep]{wystep()}} (Chernozhukov et al. 2025; Golub Capital Social Impact Lab
+2023, sec. 4.2.2.1). Rising group effects are evidence that the predicted
 effects sort the rows by their true effects.
 }
 \details{
@@ -173,9 +173,8 @@ Romano, J. P. and Wolf, M. (2005). Stepwise multiple testing as
 formalized data snooping. \emph{Econometrica}, 73(4), 1237-1282.
 \doi{10.1111/j.1468-0262.2005.00615.x}
 
-Byambadalai, U., Hadad, V., Hirshberg, D., Athey, S. and others
-(2023). \emph{Machine learning-based causal inference tutorial}. Golub
-Capital Social Impact Lab, Stanford Graduate School of Business.
+Golub Capital Social Impact Lab (2023). \emph{Machine Learning-based
+Causal Inference Tutorial} (version of 11 May 2023).
 \url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
