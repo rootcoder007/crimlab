@@ -76,7 +76,8 @@ that every tree's bag holds); with \code{keep = TRUE} also \code{mdl}, the
 trees (\code{off}, the first node of each tree and one past the last;
 \code{var}, the column of each node from 0, -1 for a leaf; \code{cut}; \code{lft}
 and \code{rgt}, the children from 0; \code{val}, the leaf values; \code{p}, the
-columns), and the class \code{rfor}. \code{predict()} returns the forecasts at
+columns; and first \code{fmt}, \code{ver} and \code{kind}, as \code{\link[=rfprd]{rfprd()}} documents
+them), and the class \code{rfor}. \code{predict()} returns the forecasts at
 the rows of \code{newx}, one number per row.
 }
 \description{
@@ -172,6 +173,8 @@ A tree has at most \eqn{2m + 1}{2 m + 1} nodes, \eqn{m} the rows of a
 bag, so the kept forest takes up to \code{ntree} \eqn{(2m + 1)}{(2 m + 1)}
 times 28 bytes while it is grown. No out-of-bag quantity is computed
 for new rows, and the training data are not kept.
+\code{\link[=rfprd]{rfprd()}} forecasts from the kept forest in every language, and
+\code{\link[=frmdl]{frmdl()}} writes it as JSON and reads it back.
 }
 
 \section{Defaults}{

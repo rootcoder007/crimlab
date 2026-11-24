@@ -62,8 +62,8 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     r"""Classification forest with bags stratified by class.
 
     The arguments and the result are those of R's ``rfcls()`` (see its
-    help page), without the stored forest (``keep`` is accepted and has no
-    effect here).
+    help page). With ``keep=True`` the result also holds ``mdl``, the
+    forest in the portable form that :func:`rfprd` forecasts from.
 
     Notes
     -----

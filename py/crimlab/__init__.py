@@ -567,6 +567,7 @@ from ._svyr import panatt, svyglr, svyrep, svystd
 from ._mdl import mlvlgt, mnlogt, qntreg
 from ._evt import cmprk, coxphr, dynprb, rskval
 from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
+from ._rfp import rfprd
 from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
 from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
 from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, polval, ratetc
@@ -970,6 +971,7 @@ __all__ = [
     "relbl",
     "relchk",
     "rfor",
+    "rfprd",
     "rgnmapalt",
     "rgnmapcmp",
     "rgnmapintg",

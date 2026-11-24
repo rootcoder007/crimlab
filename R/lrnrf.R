@@ -177,7 +177,9 @@
 #'   (one row per column of `x`, one column per class and `all`); `pred`
 #'   and `pvote`, with `newx` its forecasts (a factor) and vote shares;
 #'   `lev`, the classes; `nbag`, `ntree`, `mtry` as used; `xi`, the names
-#'   and levels of the columns; and `mdl`, with `keep = TRUE` the forest.
+#'   and levels of the columns; and `mdl`, with `keep = TRUE` the forest
+#'   in the portable form of [rfprd()] (which also forecasts from it
+#'   outside R; [frmdl()] writes it as JSON).
 #'   `predict()` returns the forecasts of a kept forest at `newx`;
 #'   `print()` shows the out-of-bag table and `plot()` the histogram of
 #'   the margins, both returning the object invisibly.
@@ -259,6 +261,19 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
   nb
 }
 
+#' The kept forest of rfcls() in the portable form of rfprd(): the columns
+#' and classes with the trees (NULL when not kept).
+#' @noRd
+.rfmdl <- function(m, xi, lev) {
+  if (is.null(m)) {
+    return(NULL)
+  }
+  c(.frhead("rfcls", length(xi$nm)),
+    list(lev = lev, nm = xi$nm, ncat = as.integer(xi$ncat),
+         xlev = lapply(xi$lev, as.character)),
+    m[c("off", "var", "cut", "cat", "cs", "rgt", "lc")])
+}
+
 #' The rfcls object from the kernel's result.
 #' @noRd
 .rfobj <- function(r, cl, xi, nb, ctl, newx) {
@@ -277,7 +292,7 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
                              ferr = 1 - diag(conf) / colSums(conf),
                              stringsAsFactors = FALSE),
             imp = NULL, pred = NULL, pvote = NULL, lev = lev, nbag = nb,
-            ntree = ctl[2L], mtry = ctl[3L], xi = xi, mdl = r$mdl)
+            ntree = ctl[2L], mtry = ctl[3L], xi = xi, mdl = .rfmdl(r$mdl, xi, lev))
   rownames(o$err) <- NULL
   if (!is.null(r$imp)) {
     o$imp <- r$imp

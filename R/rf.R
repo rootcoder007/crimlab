@@ -115,6 +115,8 @@
 #' bag, so the kept forest takes up to `ntree` \eqn{(2m + 1)}{(2 m + 1)}
 #' times 28 bytes while it is grown. No out-of-bag quantity is computed
 #' for new rows, and the training data are not kept.
+#' [rfprd()] forecasts from the kept forest in every language, and
+#' [frmdl()] writes it as JSON and reads it back.
 #'
 #' @param keep `TRUE` to keep the trees in the result (`mdl`, class
 #'   `rfor`) for `predict()`.
@@ -140,7 +142,8 @@
 #'   trees (`off`, the first node of each tree and one past the last;
 #'   `var`, the column of each node from 0, -1 for a leaf; `cut`; `lft`
 #'   and `rgt`, the children from 0; `val`, the leaf values; `p`, the
-#'   columns), and the class `rfor`. `predict()` returns the forecasts at
+#'   columns; and first `fmt`, `ver` and `kind`, as [rfprd()] documents
+#'   them), and the class `rfor`. `predict()` returns the forecasts at
 #'   the rows of `newx`, one number per row.
 #' @references Breiman, L. (2001). Random forests. *Machine Learning*,
 #'   45(1), 5-32. \doi{10.1023/A:1010933404324}
@@ -171,7 +174,12 @@ rfor <- function(x, y, newx = x, ntree = 500, mtry = NULL, minnode = 5,
                  w = NULL, keep = FALSE) {
   r <- .Call(C_clab_r_rfor, x, y, newx, ntree, mtry, minnode, frac, repl,
              hon, imb, seed, w, keep)
-  if (!is.null(r$mdl)) class(r) <- "rfor"
+  if (!is.null(r$mdl)) {
+    # the model in the order of the portable form (see rfprd())
+    r$mdl <- c(.frhead("rfor", r$mdl$p),
+               r$mdl[c("off", "var", "cut", "lft", "rgt", "val")])
+    class(r) <- "rfor"
+  }
   r
 }
 
