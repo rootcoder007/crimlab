@@ -18,7 +18,8 @@ suplrn(
   nfin = 5,
   ntree = 500,
   mtry = NULL,
-  seed = 1
+  seed = 1,
+  w = NULL
 )
 }
 \arguments{
@@ -62,10 +63,14 @@ the default of \code{\link[=dmlx]{dmlx()}}, or a whole number.}
 
 \item{seed}{The seed of the folds, the inner folds and the forests: one
 number, at least 0.}
+
+\item{w}{\code{NULL} (every row 1), or the case weight of each row of \code{x}:
+positive finite numbers.}
 }
 \value{
 A list: \code{wt}, the meta-weights (non-negative, summing to 1) and
-\code{risk}, the cross-validated mean squared error of each learner, both
+\code{risk}, the cross-validated mean squared error of each learner
+(weighted by \code{w} when given), both
 named by learner; \code{fold}, the fold of each row; \code{oof}, the
 cross-fitted predictions, one column per learner; and \code{pred}, the
 stack's predictions at the rows of \code{newx}.
@@ -104,6 +109,26 @@ For a 0/1 outcome the learners predict probabilities (logistic
 regression, the binomial elastic net, the forest's mean), the risk
 \eqn{R_\ell}{R_l} is the Brier score and the weighted sum is again a
 probability.
+
+With case weights \eqn{w_i > 0}{w_i > 0} (\code{w}), every fit of every
+learner (on each fold and on all the rows) gets the weights of its
+training rows: \code{"glm"} maximises the weighted likelihood (as
+\code{\link[=lgtreg]{lgtreg()}} with \code{w}, or weighted least squares), \code{"lasso"}, \code{"ridge"}
+and \code{"enet"} take them as \code{\link[=enpath]{enpath()}} does (the weights of glmnet; the
+penalty's inner folds are dealt as without weights), \code{"forest"} draws
+its bootstrap bags with probabilities \eqn{w_i / \sum_k w_k}{w_i /
+sum_k w_k} (as \code{\link[=rfor]{rfor()}} with \code{w} and \code{repl = TRUE}), and \code{"cart"} and
+\code{"boost"} take them as the case weights of \code{\link[=cartr]{cartr()}} and \code{\link[=sgbst]{sgbst()}}. The
+risk and the meta-weights become
+\deqn{R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2}
+  {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i
+  \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,}{
+  R_l = sum_i w_i (y_i - f_l(x_i))^2 / sum_i w_i, b~ = argmin_(b >= 0)
+  sum_i w_i (y_i - sum_l b_l f_l(x_i))^2,}
+the non-negative least squares fit to the rows scaled by
+\eqn{\sqrt{w_i}}{sqrt(w_i)}. The folds are dealt as without weights.
+Without \code{w} every row weighs 1 and all is as above. The weights are
+not a sampling design; no variance is computed from them.
 
 Read \code{risk} to compare the learners and \code{wt} to see which the stack
 relies on. The weights are not a test of which predictors matter, and a

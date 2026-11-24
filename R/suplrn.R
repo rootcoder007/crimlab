@@ -33,6 +33,26 @@
 #' \eqn{R_\ell}{R_l} is the Brier score and the weighted sum is again a
 #' probability.
 #'
+#' With case weights \eqn{w_i > 0}{w_i > 0} (`w`), every fit of every
+#' learner (on each fold and on all the rows) gets the weights of its
+#' training rows: `"glm"` maximises the weighted likelihood (as
+#' [lgtreg()] with `w`, or weighted least squares), `"lasso"`, `"ridge"`
+#' and `"enet"` take them as [enpath()] does (the weights of glmnet; the
+#' penalty's inner folds are dealt as without weights), `"forest"` draws
+#' its bootstrap bags with probabilities \eqn{w_i / \sum_k w_k}{w_i /
+#' sum_k w_k} (as [rfor()] with `w` and `repl = TRUE`), and `"cart"` and
+#' `"boost"` take them as the case weights of [cartr()] and [sgbst()]. The
+#' risk and the meta-weights become
+#' \deqn{R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2}
+#'   {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i
+#'   \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,}{
+#'   R_l = sum_i w_i (y_i - f_l(x_i))^2 / sum_i w_i, b~ = argmin_(b >= 0)
+#'   sum_i w_i (y_i - sum_l b_l f_l(x_i))^2,}
+#' the non-negative least squares fit to the rows scaled by
+#' \eqn{\sqrt{w_i}}{sqrt(w_i)}. The folds are dealt as without weights.
+#' Without `w` every row weighs 1 and all is as above. The weights are
+#' not a sampling design; no variance is computed from them.
+#'
 #' Read `risk` to compare the learners and `wt` to see which the stack
 #' relies on. The weights are not a test of which predictors matter, and a
 #' prediction is an estimate for a row like those the stack was fitted
@@ -71,8 +91,11 @@
 #'   the default of [dmlx()], or a whole number.
 #' @param seed The seed of the folds, the inner folds and the forests: one
 #'   number, at least 0.
+#' @param w `NULL` (every row 1), or the case weight of each row of `x`:
+#'   positive finite numbers.
 #' @return A list: `wt`, the meta-weights (non-negative, summing to 1) and
-#'   `risk`, the cross-validated mean squared error of each learner, both
+#'   `risk`, the cross-validated mean squared error of each learner
+#'   (weighted by `w` when given), both
 #'   named by learner; `fold`, the fold of each row; `oof`, the
 #'   cross-fitted predictions, one column per learner; and `pred`, the
 #'   stack's predictions at the rows of `newx`.
@@ -95,7 +118,7 @@
 suplrn <- function(x, y, fam = "gaussian", lrns = c("glm", "lasso", "forest"),
                    nfold = 5, fold = NULL, disc = FALSE, newx = NULL,
                    alpha = 0.5, nlam = 100, nfin = 5, ntree = 500,
-                   mtry = NULL, seed = 1) {
+                   mtry = NULL, seed = 1, w = NULL) {
   .Call(C_clab_r_suplrn, x, y, fam, lrns, nfold, fold, disc, newx, alpha,
-        nlam, nfin, ntree, mtry, seed)
+        nlam, nfin, ntree, mtry, seed, w)
 }
