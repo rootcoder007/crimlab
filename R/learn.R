@@ -189,6 +189,12 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' the coefficients are the cost-weighted fit, and those standard errors
 #' are not those of a sample of the size of `x`.
 #'
+#' Kleinberg et al. (2018, sec. IV.A, Table II) compare such a logistic
+#' regression with boosted trees on the same covariates: of the defendants in
+#' the top percentile of predicted risk by the trees, 30.6 per cent are in the
+#' top percentile by the logit, and those flagged by the logit alone have a
+#' lower observed crime rate.
+#'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
 #' @param y The outcome: 0 or 1, one per row of `x`, both present.
@@ -204,6 +210,10 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
 #'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @examples
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 2), 300)

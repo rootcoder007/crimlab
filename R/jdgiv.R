@@ -34,6 +34,10 @@
 #' stage, whose ratio is the compliers' effect when there are no defiers.
 #' See `proof("jdgiv")`.
 #'
+#' Kleinberg et al. (2018, sec. IV.B) use the same as-good-as-random assignment
+#' to judges not as an instrument for the effect of the decision but to compare
+#' release rules with the decisions of judges of different leniency.
+#'
 #' @param z `NULL`, or the instrument of each case: 0 for the strict judge,
 #'   1 for the lenient (or `FALSE`, `TRUE`).
 #' @param d The decision of each case: 0 or 1; with `z = NULL`, two
@@ -60,6 +64,10 @@
 #'   de Chaisemartin, C. (2017). Tolerating defiance? Local average
 #'   treatment effects without monotonicity. *Quantitative Economics*,
 #'   8(2), 367-396. \doi{10.3982/QE601}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @examples
 #' set.seed(7)
 #' z <- rbinom(1000, 1, 0.5)
@@ -96,6 +104,11 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #'
 #' See `proof("jmono")`.
 #'
+#' Comparing release rules across judges of different leniency, as Kleinberg et
+#' al. (2018, sec. IV.B) do, rests on another assumption: that judges who
+#' release the same share of a cell release people who are alike on average in
+#' what the data do not show. These checks do not test it.
+#'
 #' @param judge The judge of each case: labels.
 #' @param d The decision of each case: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param y `NULL`, or the outcome of each case: numbers.
@@ -124,6 +137,10 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #' @references Frandsen, B. R., Lefgren, L. J. and Leslie, E. C. (2023).
 #'   Judging judge fixed effects. *American Economic Review*, 113(1),
 #'   253-277. \doi{10.1257/aer.20201860}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @examples
 #' set.seed(9)
 #' j <- sample(paste0("J", 1:6), 1200, TRUE)

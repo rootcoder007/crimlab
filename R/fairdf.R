@@ -68,6 +68,11 @@
 #' brings their error rates and forecasting accuracy together, but only through
 #' very different cost ratios and at a large loss of accuracy.
 #'
+#' Leaving a protected attribute out of the predictors does not keep it out of
+#' the forecasts, which can carry it through proxy predictors (Berk and Hyatt
+#' 2015, sec. V); `grp` is separate from the decisions, so the comparison by
+#' group does not depend on which predictors were used.
+#'
 #' @param pred The tool's decisions: 1 (or `TRUE`) for a case it flags, 0
 #'   (or `FALSE`) otherwise, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
@@ -123,6 +128,10 @@
 #'   Fairness in criminal justice risk assessments: the state of the art.
 #'   *Sociological Methods & Research*, 50(1), 3-44.
 #'   \doi{10.1177/0049124118782533}
+#'
+#'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
+#'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
+#'   \doi{10.1525/fsr.2015.27.4.222}
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)

@@ -785,6 +785,11 @@ splfit <- function(
 #' a judge with one case in the stratum), the instrument of the
 #' judge-leniency designs (see [jdgiv()]).
 #'
+#' Kleinberg et al. (2018, sec. IV.B) form such leniency quintiles of judges
+#' within cells of borough, court house, year, month and day of week, after a
+#' permutation test of balance, and use the stricter groups as benchmarks for a
+#' risk tool's release rule.
+#'
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned at random (court by month, say): labels.
 #' @param grp `NULL`, or the group of each defendant: labels, two groups.
@@ -833,6 +838,10 @@ splfit <- function(
 #'   association in three-way contingency tables: a review and discussion
 #'   of alternative tests. *International Statistical Review*, 46(3),
 #'   237-254.
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @seealso [jmono()], [jdgiv()], [outtst()], [ebshr()].
 #' @examples
 #' set.seed(8)

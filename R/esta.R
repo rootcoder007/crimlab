@@ -236,6 +236,11 @@ smlci <- function(
 #' below the upper, or an observed outcome outside it; `null` not one
 #' number; `level` outside (0, 1); `arm` not one of the three.
 #'
+#' Such an analysis assumes a range for what is not observed; as Kleinberg et
+#' al. (2018, sec. I, note 11) point out, the true size of an unmeasured
+#' influence is not known, so a conclusion that holds over the range considered
+#' may fail outside it.
+#'
 #' @param y The outcomes, `NA` where missing.
 #' @param d `NULL` for one mean, or the arm of each unit: 0 or 1 (or
 #'   `FALSE`, `TRUE`), none missing.
@@ -277,6 +282,10 @@ smlci <- function(
 #'   Sensitivity analysis for clinical trials with missing continuous
 #'   outcome data using controlled multiple imputation: a practical guide.
 #'   *Statistics in Medicine*, 39(21), 2815-2842. \doi{10.1002/sim.8569}
+#'
+#'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
+#'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
+#'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @seealso [mcartst()] to test missing completely at random; [mipmm()]
 #'   to impute under missing at random; [mtrbnd()] for bounds on
 #'   treatment effects.
