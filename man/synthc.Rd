@@ -4,7 +4,7 @@
 \alias{synthc}
 \title{Synthetic control for one treated unit}
 \usage{
-synthc(y, unit, time, first, plac = TRUE)
+synthc(y, unit, time, first, plac = TRUE, x = NULL, v = 1)
 }
 \arguments{
 \item{y}{The outcome: finite numbers, one per row (counts from 0 for
@@ -19,6 +19,13 @@ synthc(y, unit, time, first, plac = TRUE)
 unit is treated, from a period after the first.}
 
 \item{plac}{\code{TRUE} to run the placebo test.}
+
+\item{x}{\code{NULL}, or predictors: a numeric matrix (or vector) of finite
+numbers with one row per row of \code{y}; only the rows before adoption
+are read.}
+
+\item{v}{The weight of each standardised predictor: one positive
+number, or one per column of \code{x}.}
 }
 \value{
 An object of class \code{synthc}, a list: \code{weights} (\code{unit}, \code{w});
@@ -41,8 +48,8 @@ With \eqn{y_{1t}}{y_1t} the treated unit's outcome in period \eqn{t},
   = argmin sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 subject to w_j >= 0,
   sum_j w_j = 1.}
 The problem is the nearest point of a convex hull to the origin, solved
-exactly by Wolfe's (1976) minimum-norm-point algorithm. The weights
-match the outcomes before adoption only, not separate predictors. The
+exactly by Wolfe's (1976) minimum-norm-point algorithm. Without \code{x} the
+weights match the outcomes before adoption only. The
 effect in each period is the gap \eqn{\hat\alpha_t = y_{1t} - \sum_j
 \hat w_j y_{jt}}{gap_t = y_1t - sum_j w_j y_jt}, and the fit is
 summarised by the root mean squared gap before and after adoption,
@@ -61,6 +68,30 @@ Diamond and Hainmueller 2010) is
 A placebo whose weights cannot be solved counts as below the treated
 unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
 with few comparison units the test cannot reject at the usual levels.
+}
+\section{Predictors}{
+
+With \code{x}, \eqn{K} columns of predictors (Abadie, Diamond and Hainmueller
+2010: the covariates of their \eqn{X_1}, \eqn{X_0}), each unit's
+predictor \eqn{k} is its mean over its periods before adoption,
+\eqn{\bar x_{jk}}{xbar_jk}, divided by \eqn{s_k}, the standard deviation
+of \eqn{\bar x_{\cdot k}}{xbar_.k} over all \eqn{J + 1} units
+(denominator \eqn{J}), and the weights solve
+\deqn{\min_{w} \sum_{t \le T_0} \Big(y_{1t} - \sum_j w_j y_{jt}\Big)^2 +
+  \sum_{k = 1}^{K} \frac{v_k}{s_k^2} \Big(\bar x_{1k} - \sum_j w_j \bar
+  x_{jk}\Big)^2}{min_w sum_(t <= T0) (y_1t - sum_j w_j y_jt)^2 +
+  sum_k (v_k / s_k^2) (xbar_1k - sum_j w_j xbar_jk)^2}
+over the same simplex, by the same algorithm (the \eqn{K} predictors
+are \eqn{K} more rows of the matched matrix). \code{v} is the importance of
+each standardised predictor against one period's outcome, fixed by the
+user: 1 by default. The data-driven choice of Abadie, Diamond and
+Hainmueller, \eqn{V} minimising the fit of the outcomes before adoption
+over the weights it implies, is a nested non-convex problem and is not
+done; nor are the outcomes dropped from the match, as they are when
+only a few of their averages enter \eqn{X}. The gaps, \code{rmspepre} and
+the placebos (each with the same \code{x} and \code{v}) are those of the
+outcomes alone. A predictor with the same mean in every unit is
+refused (it cannot be standardised and does not inform the weights).
 
 A good fit before adoption is needed for the gap after it to mean
 anything: read \code{rmspepre} against the size of the effect. The method
@@ -73,6 +104,7 @@ than two comparison units; an adoption period that is not a period of
 \code{time} after the first; weights that cannot be solved (degenerate
 paths).
 }
+
 \examples{
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
 i <- match(d$town, LETTERS)
@@ -82,6 +114,9 @@ d$rate <- 20 + i + (d$year - 2010) * (0.2 + i / 20) +
 s <- synthc(d$rate, d$town, d$year, d$first)
 s
 s$path
+# with a predictor: a share of young residents, say
+d$young <- 0.2 + i / 100 + (d$year - 2010) / 1000
+synthc(d$rate, d$town, d$year, d$first, x = d$young, v = 5)$weights
 }
 \references{
 Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control

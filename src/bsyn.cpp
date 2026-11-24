@@ -29,7 +29,49 @@ struct wide {
   std::vector<double> yw;
   std::vector<int> trd, ctl;
   int t0 = 0;
+  // predictors: k rows of nu values ([r nu + a]), each unit's mean before
+  // adoption, over the standard deviation across units, times sqrt(v_r)
+  std::vector<double> xw;
+  int k = 0;
 };
+
+// The predictors of synthc(x =, v =) into w.xw, from x (n rows, k
+// columns) on the panel's rows.
+void preds(const pevr::pan &pn, SEXP x, SEXP v, wide &w) {
+  if (Rf_isNull(x)) return;
+  const bool mx = Rf_isMatrix(x);
+  if (!Rf_isNumeric(x) || Rf_isFactor(x)) fail("`x` must be NULL or a numeric matrix with one row per row of `y`.");
+  const int nr = mx ? Rf_nrows(x) : static_cast<int>(XLENGTH(x)), k = mx ? Rf_ncols(x) : 1;
+  if (nr != pn.n || k < 1) fail("`x` must be NULL or a numeric matrix with one row per row of `y`.");
+  SEXP xv = PROTECT(Rf_coerceVector(x, REALSXP));
+  SEXP vv = PROTECT(Rf_coerceVector(v, REALSXP));
+  const R_xlen_t nv = Rf_isNumeric(v) ? XLENGTH(v) : 0;
+  if (nv != 1 && nv != k) fail("`v` must be one positive number or one per column of `x` (%d).", k);
+  const double *xp = REAL_RO(xv);
+  for (R_xlen_t i = 0; i < XLENGTH(xv); ++i) {
+    if (!std::isfinite(xp[i])) fail("`x` must hold finite numbers.");
+  }
+  w.k = k;
+  w.xw.assign(z(k) * z(pn.nu), 0.0);
+  std::vector<double> ct(z(pn.nu), 0.0);
+  for (int i = 0; i < pn.n; ++i) {
+    if (pn.t[z(i)] >= w.t0) continue;
+    ct[z(pn.u[z(i)])] += 1.0;
+    for (int r = 0; r < k; ++r) w.xw[z(r) * z(pn.nu) + z(pn.u[z(i)])] += xp[z(r) * z(pn.n) + z(i)];
+  }
+  for (int r = 0; r < k; ++r) {
+    const double vr = REAL_RO(vv)[nv == 1 ? 0 : r];
+    if (!(vr > 0.0) || !std::isfinite(vr)) fail("`v` must be one positive number or one per column of `x` (%d).", k);
+    double *row = w.xw.data() + z(r) * z(pn.nu), m = 0.0, s = 0.0;
+    for (int a = 0; a < pn.nu; ++a) m += row[a] /= ct[z(a)];
+    m /= pn.nu;
+    for (int a = 0; a < pn.nu; ++a) s += (row[a] - m) * (row[a] - m);
+    s = std::sqrt(s / (pn.nu - 1));
+    if (!(s > 0.0)) fail("column %d of `x` has the same mean before adoption in every unit.", r + 1);
+    for (int a = 0; a < pn.nu; ++a) row[a] *= std::sqrt(vr) / s;
+  }
+  UNPROTECT(2);
+}
 
 wide widen(const pevr::pan &pn, SEXP first) {
   if (pn.n != pn.nu * pn.nt) fail("the panel must be balanced: every unit in every period.");
@@ -61,13 +103,17 @@ wide widen(const pevr::pan &pn, SEXP first) {
 // gap in every period. false when the weights fail.
 bool synth(const wide &w, int nu, int nt, int i, const std::vector<int> &d, double *om,
            double *gap) {
-  const int n0 = static_cast<int>(d.size());
-  std::vector<double> a(z(w.t0) * z(n0)), b(z(w.t0)), g(z(n0) * z(n0));
+  const int n0 = static_cast<int>(d.size()), m = w.t0 + w.k;
+  std::vector<double> a(z(m) * z(n0)), b(z(m)), g(z(n0) * z(n0));
   for (int s = 0; s < w.t0; ++s) {
     b[z(s)] = w.yw[z(s) * z(nu) + z(i)];
-    for (int q = 0; q < n0; ++q) a[z(q) * z(w.t0) + z(s)] = w.yw[z(s) * z(nu) + z(d[z(q)])];
+    for (int q = 0; q < n0; ++q) a[z(q) * z(m) + z(s)] = w.yw[z(s) * z(nu) + z(d[z(q)])];
   }
-  pev::gram(a.data(), b.data(), w.t0, n0, 0, 0.0, g.data());
+  for (int r = 0; r < w.k; ++r) {
+    b[z(w.t0 + r)] = w.xw[z(r) * z(nu) + z(i)];
+    for (int q = 0; q < n0; ++q) a[z(q) * z(m) + z(w.t0 + r)] = w.xw[z(r) * z(nu) + z(d[z(q)])];
+  }
+  pev::gram(a.data(), b.data(), m, n0, 0, 0.0, g.data());
   if (pev::mnp(g.data(), n0, om, 10000) < 0) return false;
   for (int s = 0; s < nt; ++s) {
     double v = w.yw[z(s) * z(nu) + z(i)];
@@ -94,12 +140,13 @@ extern "C" {
 //' @srrstats {G2.6} synthc() and sdidx() read the outcome, units, periods
 //'   and adoption periods as plain vectors of one length.
 //' @noRd
-SEXP C_clab_r_synthc(SEXP y, SEXP unit, SEXP time, SEXP first, SEXP plac) {
+SEXP C_clab_r_synthc(SEXP y, SEXP unit, SEXP time, SEXP first, SEXP plac, SEXP x, SEXP v) {
   clab::who = "synthc";
   const bool dp = csp::flag(plac, "plac");
   int np = 0;
   pevr::pan pn = pevr::panel(y, unit, time, clab::ninf, &np);
-  const wide w = widen(pn, first);
+  wide w = widen(pn, first);
+  preds(pn, x, v, w);
   if (w.trd.size() != 1) fail("one unit must be treated: `first` is finite for %d.", static_cast<int>(w.trd.size()));
   const int nu = pn.nu, nt = pn.nt, n0 = static_cast<int>(w.ctl.size()), i1 = w.trd[0];
   std::vector<double> om(z(n0)), gap(z(nt));
