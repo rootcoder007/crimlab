@@ -38,6 +38,10 @@
 #' The 2 x 2 statistic's closed form and its invariance to swapping rows:
 #' `proof("ctabx")`.
 #'
+#' `g2` divided by twice `n` is the mutual information of the two columns in
+#' nats, the information form of independence in Barocas, Hardt and Narayanan
+#' (2023, ch. 3).
+#'
 #' @param row The row label of each record (a factor by its levels, text or
 #'   numbers by their sorted values); or a whole table: a numeric matrix or
 #'   2-d table of counts, with `col` `NULL`; or a `clpre` list from
@@ -68,6 +72,10 @@
 #'   Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
 #'   *Journal of the Korean Statistical Society*, 42(3), 323-328.
 #'   \doi{10.1016/j.jkss.2012.10.002}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [cramerv()] for a table already counted.
 #' @examples
 #' # force type by weapon, one row per incident

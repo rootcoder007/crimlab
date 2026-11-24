@@ -129,6 +129,11 @@ incapr <- function(lam, t0, s, r = 0) {
 #' failure rate of comparable released defendants, and a multiple
 #' \eqn{\alpha}{alpha} of it (at most 1) beyond.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 7) set out the selective labels
+#' problem: error rates measured only on those who received the favourable
+#' decision suffer from selection bias, and the way around it, an experiment, is
+#' row 9 of their Table 7.1.
+#'
 #' @param y Failures: 1 or 0 for each released defendant; values for
 #'   detained defendants are ignored and may be `NA`.
 #' @param rel Released by the judge: `TRUE` or `FALSE` for each defendant.
@@ -153,6 +158,10 @@ incapr <- function(lam, t0, s, r = 0) {
 #'   Mullainathan, S. (2018). Human decisions and machine predictions.
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(4)
 #' risk <- runif(500)

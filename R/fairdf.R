@@ -73,6 +73,12 @@
 #' 2015, sec. V); `grp` is separate from the decisions, so the comparison by
 #' group does not depend on which predictors were used.
 #'
+#' `di` against the group with the largest share flagged (the default `base`) is
+#' the ratio form of independence that Barocas, Hardt and Narayanan (2023, ch.
+#' 3) relate to the four-fifths rule (ch. 6); `dtpr` and `dfpr` both 0 is
+#' separation, called equalized odds there, and `dtpr` alone 0 the relaxation
+#' called equal opportunity (Table 3.5).
+#'
 #' @param pred The tool's decisions: 1 (or `TRUE`) for a case it flags, 0
 #'   (or `FALSE`) otherwise, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
@@ -132,6 +138,10 @@
 #'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
 #'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
 #'   \doi{10.1525/fsr.2015.27.4.222}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)
@@ -217,6 +227,9 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #' whether the scores treat alike those the distance calls alike, not
 #' whether the distance is the right one.
 #'
+#' This is the similarity criterion of individual fairness discussed in Barocas,
+#' Hardt and Narayanan (2023, ch. 4).
+#'
 #' @param h The scores: finite numbers, one per person.
 #' @param d The distances: with `pairs` `NULL`, a [stats::dist()] object or
 #'   a symmetric matrix between all the people (every pair is audited);
@@ -234,6 +247,10 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #'   R. (2012). Fairness through awareness. *Proceedings of the 3rd
 #'   Innovations in Theoretical Computer Science Conference*, 214-226.
 #'   \doi{10.1145/2090236.2090255}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' x <- c(1, 2, 2.5, 6)
 #' h <- c(0.10, 0.20, 0.60, 0.65)

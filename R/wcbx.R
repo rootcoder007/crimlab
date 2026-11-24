@@ -47,6 +47,10 @@
 #' `alpha`); `mde`, where the power curve first crosses `power`, by linear
 #' interpolation.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use difference
+#' in differences to test the impact of blinding, and note that serially
+#' correlated outcomes complicate its standard error.
+#'
 #' @inheritParams didfe
 #' @param y The outcome: numbers, one per row; for `mthd = "perm"` also a
 #'   matrix or data frame of several outcomes, one column each.
@@ -90,6 +94,10 @@
 #'   Burlig, F., Preonas, L. and Woerman, M. (2020). Panel data and
 #'   experimental design. *Journal of Development Economics*, 144, 102458.
 #'   \doi{10.1016/j.jdeveco.2020.102458}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:8])
 #' i <- match(d$town, LETTERS)

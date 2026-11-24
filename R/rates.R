@@ -169,6 +169,11 @@ grprr <- function(
 #' A directly standardised rate lies between the smallest and the largest
 #' stratum rate: `proof("dastd")`.
 #'
+#' With the strata's shares in the whole population as the standard, \eqn{y_g}
+#' is the adjustment formula of Barocas, Hardt and Narayanan (2023, ch. 5), the
+#' rate when group is set to g, if the strata are the parents of the group in
+#' the causal graph.
+#'
 #' @param strat The stratum of each row: labels.
 #' @param std The standard population (or weights) of each stratum:
 #'   numbers from 0 with a positive sum, named by stratum or in the order of
@@ -186,6 +191,10 @@ grprr <- function(
 #'   standardized rates: a method based on the gamma distribution.
 #'   *Statistics in Medicine*, 16(7), 791-801.
 #'   \doi{10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [grprr()], [sirex()].
 #' @examples
 #' d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),

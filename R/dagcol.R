@@ -67,6 +67,10 @@
 #'   general adjustment criterion) when no back-door set exists, and
 #'   nothing here asks about those. The verdict concerns the graph as given.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 5, Figure 5.8) give the graph of
+#' gender A, department Z, state of residence R and admission Y: Z is a collider
+#' of A and R, and conditioning on it opens the path `A -> Z <- R -> Y`.
+#'
 #' @param from,to The labels of the cause and the effect of each edge:
 #'   vectors of the same length (at least one edge) with no missing values.
 #' @param triple `NULL` or three labels of nodes, `a`, `c` and `b`: whether
@@ -100,6 +104,10 @@
 #'   Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*.
 #'   Boca Raton: Chapman and Hall/CRC.
 #'   <https://miguelhernan.org/whatifbook>
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [colarr()] for the bias of conditioning on a collider.
 #' @examples
 #' # offending and mental illness both raise the chance of arrest; a study

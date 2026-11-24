@@ -83,6 +83,9 @@
 #' Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
 #' proportion and for a false positive probability.
 #'
+#' Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new
+#' test sets with 95 per cent Clopper-Pearson intervals.
+#'
 #' @param x The events: whole numbers from 0; `NA` allowed.
 #' @param n `NULL` for a count, or the trials of a proportion: whole
 #'   numbers from 1, none below its `x`.
@@ -133,6 +136,10 @@
 #'   Kaye, D. H. (2021). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2. Chapman and Hall/CRC, Boca Raton.
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @seealso [grprr()] for rates and proportions of groups and their
 #'   ratios; [svypci()] for a proportion from a complex survey;
 #'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions

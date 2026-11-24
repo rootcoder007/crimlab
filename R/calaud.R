@@ -143,6 +143,10 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #' differ. Read it with [calaud()], which compares the scores with what was
 #' recorded, or [fair()], which compares them with outcomes case by case.
 #'
+#' Run on the cases with y = 1 (or y = 0) only, the gaps in mean score measure
+#' balance for the positive (negative) class, a relaxation of separation
+#' (Barocas, Hardt and Narayanan 2023, Table 3.5).
+#'
 #' @param score The scores: finite numbers, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
 #'   arguments by name.
@@ -159,6 +163,10 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #' @references Welch, B. L. (1951). On the comparison of several mean
 #'   values: an alternative approach. *Biometrika*, 38(3-4), 330-336.
 #'   \doi{10.1093/biomet/38.3-4.330}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(7)
 #' g <- rep(c("x", "y", "z"), c(40, 40, 20))

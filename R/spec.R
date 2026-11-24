@@ -73,6 +73,10 @@
 #' Berk and Hyatt (2015, sec. III) argue that at sentencing a judge needs the
 #' rates given the forecast (`ppv`, `npv`), not only those given the outcome.
 #'
+#' At the cut, `met` holds the three criteria of Barocas, Hardt and Narayanan
+#' (2023, ch. 3) for the decision: independence through `ppos`, separation
+#' through `tpr` and `fpr`, and sufficiency through `ppv` and `npv`.
+#'
 #' @param score Risk scores: finite numbers, one per case.
 #' @param y Outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param grp Group labels: numbers, text or a factor, one per case, no
@@ -117,6 +121,10 @@
 #'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
 #'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
 #'   \doi{10.1525/fsr.2015.27.4.222}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 100)

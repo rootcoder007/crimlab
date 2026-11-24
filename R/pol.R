@@ -35,6 +35,11 @@
 #' Errors: a cleared count below 0 or a recorded count not above 0,
 #' inputs that do not match by name or length.
 #'
+#' With the 1973 Berkeley admissions of Barocas, Hardt and Narayanan (2023,
+#' Table 5.1) (men as A, women as B, departments as types, admissions as
+#' clearances) it gives aggregate rates 0.4365 and 0.3033, a positive rate
+#' effect and `simpson = 1`.
+#'
 #' @param clra Offences cleared in A, by type: non-negative numbers, as a
 #'   numeric vector, a 1-d table, a list of single numbers or a one-row data
 #'   frame.
@@ -57,6 +62,10 @@
 #' @references Kitagawa, E. M. (1955). Components of a difference between
 #'   two rates. *Journal of the American Statistical Association*, 50(272),
 #'   1168-1194. \doi{10.1080/01621459.1955.10501299}
+#'
+#'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+#'   Learning: Limitations and Opportunities*. MIT Press.
+#'   <https://fairmlbook.org>
 #' @examples
 #' # both types clear better in B, yet the aggregate falls
 #' clrsmp(clra = c(minor = 90, serious = 20), reca = c(100, 50),
