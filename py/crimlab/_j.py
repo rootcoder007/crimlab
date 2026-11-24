@@ -1721,7 +1721,8 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
 
 
 def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, minnode: Any = 5,
-         frac: Any = 1, repl: Any = True, hon: Any = False, imb: Any = 0, seed: Any = 1) -> Any:
+         frac: Any = 1, repl: Any = True, hon: Any = False, imb: Any = 0, seed: Any = 1,
+         w: Any = None) -> Any:
     """Random forest for regression and probabilities.
 
     The arguments and the result are those of R's ``rfor()``: see its help
@@ -1742,7 +1743,7 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     ['pred', 'oob']
     """
     return jcall("rfor", x=x, y=y, newx=newx, ntree=ntree, mtry=mtry, minnode=minnode, frac=frac,
-                 repl=repl, hon=hon, imb=imb, seed=seed)
+                 repl=repl, hon=hon, imb=imb, seed=seed, w=w)
 
 
 def crchyp(x: Any, y: Any, home: Any = None) -> Any:

@@ -257,7 +257,7 @@ extern "C" {
 
 SEXP C_clab_r_rfor(SEXP x, SEXP y, SEXP newx, SEXP ntree, SEXP mtry,
                    SEXP minnode, SEXP frac, SEXP repl, SEXP hon, SEXP imb,
-                   SEXP seed) {
+                   SEXP seed, SEXP wt) {
   clab::who = "rfor";
   int n, p, nt, pt;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
@@ -281,20 +281,20 @@ SEXP C_clab_r_rfor(SEXP x, SEXP y, SEXP newx, SEXP ntree, SEXP mtry,
   if (std::lround(fr * n) < (LOGICAL_RO(hon)[0] ? 2 : 1)) {
     fail("`frac` leaves too few rows in a bag.");
   }
+  SEXP wv = PROTECT(Rf_isNull(wt) ? R_NilValue : num(wt, "w", n, 0.0, true));
   SEXP pr = PROTECT(Rf_allocVector(REALSXP, nt));
   SEXP ob = PROTECT(Rf_allocVector(REALSXP, n));
   double *w = rl::dalloc(static_cast<double>(lrn::fwork(n, p, nt)));
   int *iw = rl::ialloc(static_cast<double>(lrn::fiwork(n, p, nt)) + n + nt);
-  kchk(clab_rfor(REAL_RO(xv), n, p, REAL_RO(yv), REAL_RO(tv), nt, ntr, mt, mn,
-                 fr, LOGICAL_RO(repl)[0], LOGICAL_RO(hon)[0], ib,
-                 static_cast<unsigned int>(std::fmod(sd, 4294967296.0)), REAL(pr),
-                 REAL(ob), w, iw),
+  kchk(clab_rforw(REAL_RO(xv), n, p, REAL_RO(yv), Rf_isNull(wv) ? nullptr : REAL_RO(wv), REAL_RO(tv), nt, ntr,
+                  mt, mn, fr, LOGICAL_RO(repl)[0], LOGICAL_RO(hon)[0], ib,
+                  static_cast<unsigned int>(std::fmod(sd, 4294967296.0)), REAL(pr), REAL(ob), w, iw),
        nullptr);
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
   SET_VECTOR_ELT(out, 0, pr);
   SET_VECTOR_ELT(out, 1, ob);
   static const char *const nm[] = {"pred", "oob"};
-  UNPROTECT(6);
+  UNPROTECT(7);
   return clab::nlist(out, nm);
 }
 

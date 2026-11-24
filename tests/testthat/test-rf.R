@@ -42,6 +42,72 @@ test_that("rfor is fixed by its seed and blind to increasing transforms", {
   expect_length(s$pred, nrow(ref$x))
 })
 
+test_that("rfor(w = ) without bootstrap is the weighted tree, literally", {
+  # one split (minnode 9 of 10 rows): the weighted stump written out
+  x <- matrix(c(0.3, 1.9, -0.7, 2.4, 0.8, -1.5, 1.1, 3.0, -0.2, 1.6))
+  y <- c(1.2, 3.1, 0.4, 2.2, 0.9, -0.8, 2.7, 4.1, 0.1, 1.5)
+  w <- c(1, 2.5, 0.5, 3, 1, 1.5, 0.25, 2, 1, 4)
+  nx <- matrix(c(-2, -0.45, 0.05, 1.35, 2.1, 3.3))
+  r <- rfor(x, y, newx = nx, ntree = 1, mtry = 1, minnode = 9, frac = 1,
+            repl = FALSE, w = w)
+  s <- sort(unique(x[, 1]))
+  cut <- (s[-1] + s[-length(s)]) / 2
+  crit <- vapply(cut, function(cc) {
+    l <- x[, 1] <= cc
+    sum(w[l] * y[l])^2 / sum(w[l]) + sum(w[!l] * y[!l])^2 / sum(w[!l])
+  }, 0)
+  cc <- cut[which.max(crit)]
+  l <- x[, 1] <= cc
+  m <- c(sum(w[l] * y[l]) / sum(w[l]), sum(w[!l] * y[!l]) / sum(w[!l]))
+  expect_equal(r$pred, ifelse(nx[, 1] <= cc, m[1], m[2]), tolerance = 1e-12)
+  # the same stump without weights splits elsewhere here
+  u <- rfor(x, y, newx = nx, ntree = 1, mtry = 1, minnode = 9, frac = 1,
+            repl = FALSE)
+  expect_gt(max(abs(u$pred - r$pred)), 0.1)
+  # whole-number weights: the trees of the rows written out w times
+  set.seed(5)
+  x2 <- matrix(rnorm(60), 30)
+  y2 <- x2[, 1] - x2[, 2] + rnorm(30)
+  k <- rep(1:3, 10)
+  i <- rep(seq_len(30), k)
+  a <- rfor(x2, y2, ntree = 5, mtry = 2, minnode = 1, frac = 1,
+            repl = FALSE, w = k)
+  b <- rfor(x2[i, ], y2[i], newx = x2, ntree = 5, mtry = 2, minnode = 1,
+            frac = 1, repl = FALSE)
+  expect_equal(a$pred, b$pred, tolerance = 1e-10)
+  # weights of 1 in the criterion are no weights
+  expect_identical(rfor(x2, y2, ntree = 5, frac = 0.8, repl = FALSE,
+                        w = rep(1, 30)),
+                   rfor(x2, y2, ntree = 5, frac = 0.8, repl = FALSE))
+})
+
+test_that("rfor(w = ) bootstrap draws follow the weights", {
+  # unsplit trees (minnode = n): each tree is the mean of its bag, so the
+  # forest's mean is the weighted mean of y within its Monte Carlo error
+  set.seed(7)
+  x <- matrix(rnorm(40))
+  y <- rnorm(40) + rep(c(0, 2), 20)
+  w <- rep(c(1, 4), 20)
+  r <- rfor(x, y, newx = x[1:2, , drop = FALSE], ntree = 4000, mtry = 1,
+            minnode = 40, w = w, seed = 3)
+  mw <- sum(w * y) / sum(w)
+  se <- sqrt(sum(w * (y - mw)^2) / sum(w) / 40 / 4000)
+  expect_lt(abs(r$pred[1] - mw), 4 * se)
+  expect_gt(abs(mean(y) - mw), 40 * se)
+  # with splits: the forest on the rows written out w times, its bags of
+  # the same size (frac = n / N), agrees within Monte Carlo error
+  x2 <- matrix(rnorm(80), 40)
+  y2 <- x2[, 1] + rnorm(40)
+  k <- ifelse(y2 > 0, 4, 1)
+  i <- rep(seq_len(40), k)
+  nx <- matrix(rnorm(40), 20)
+  a <- rfor(x2, y2, newx = nx, ntree = 3000, mtry = 2, w = k, seed = 1)
+  b <- rfor(x2[i, ], y2[i], newx = nx, ntree = 3000, mtry = 2,
+            frac = 40 / length(i), seed = 2)
+  u <- rfor(x2, y2, newx = nx, ntree = 3000, mtry = 2, seed = 1)
+  expect_lt(mean(abs(a$pred - b$pred)), 0.2 * mean(abs(a$pred - u$pred)))
+})
+
 test_that("rfor stops on bad input, naming the argument", {
   x <- ref$x[1:20, ]
   y <- ref$y[1:20]

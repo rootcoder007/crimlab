@@ -59,10 +59,11 @@ struct Node {
 namespace lrn {
 
 std::int64_t fwork(int n, int p, int nt) {
-  // cut points, a sort buffer, the histogram, the sums of predictions,
-  // the nodes (three doubles each, at most 2n + 1)
-  return static_cast<std::int64_t>(p) * (NB - 1) + n + std::int64_t{2} * NB + nt + std::int64_t{2} * n +
-         std::int64_t{5} * (std::int64_t{2} * n + 1);
+  // cut points, a sort buffer, the histogram (sums, weights, rows), the
+  // sums of predictions, the nodes (three doubles each, at most 2n + 1),
+  // the cumulative weights
+  return static_cast<std::int64_t>(p) * (NB - 1) + n + std::int64_t{3} * NB + nt + std::int64_t{2} * n +
+         std::int64_t{5} * (std::int64_t{2} * n + 1) + n;
 }
 std::int64_t fiwork(int n, int p, int nt) {
   // bins (bytes, four to an int), the bag, its counts, the stack, columns
@@ -88,6 +89,14 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
   static_assert(sizeof(Node) == 3 * sizeof(double), "a node is three doubles");
   Node *node = reinterpret_cast<Node *>(on + n);
   double *es = on + n + std::int64_t{3} * (std::int64_t{2} * n + 1), *ec = es + std::int64_t{2} * n + 1;
+  double *hn = ec + std::int64_t{2} * n + 1, *cu = hn + NB;
+  // case weights: draw probabilities of a bag drawn with replacement, or
+  // weights in the criterion and the means of a bag drawn without
+  const bool wd = f.w != nullptr && f.repl, wc = f.w != nullptr && !f.repl;
+  if (wd) {
+    double s = 0.0;
+    for (int k = 0; k < mt; ++k) cu[k] = s += f.w[tr[k]];
+  }
   unsigned char *bx = reinterpret_cast<unsigned char *>(iwork);
   int *bag = iwork + (static_cast<std::int64_t>(n + me) * p + 3) / 4, *cnt = bag + n;
   int *stk = cnt + n, *col = stk + n + 1;
@@ -111,7 +120,13 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
     kutil::rng g(static_cast<std::uint64_t>(f.seed) * 1000003ULL + t);
     // the bag: m draws with replacement, or the first m of a shuffle
     for (int i = 0; i < n; ++i) cnt[i] = 0;
-    if (f.repl) {
+    if (wd) {
+      for (int k = 0; k < m; ++k) {
+        const double u = g.unif() * cu[mt - 1];
+        const int r = static_cast<int>(std::upper_bound(cu, cu + mt, u) - cu);
+        bag[k] = tr[r < mt ? r : mt - 1];
+      }
+    } else if (f.repl) {
       for (int k = 0; k < m; ++k) bag[k] = tr[g.below(mt)];
     } else {
       for (int k = 0; k < mt; ++k) stk[k] = k;
@@ -137,18 +152,23 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
     stk[sp++] = 0;
     while (sp > 0) {
       const int id = stk[--sp], lo = node[id].l, hi = node[id].r, sz = hi - lo;
-      double s = 0.0;
+      // s: the (weighted) sum of y; sw: the node's weight (its rows,
+      // without weights in the criterion)
+      double s = 0.0, sw = 0.0;
       bool pure = true;
       for (int k = lo; k < hi; ++k) {
-        s += y[bag[k]];
+        const double a = wc ? f.w[bag[k]] : 1.0;
+        s += a * y[bag[k]];
+        sw += a;
         pure = pure && y[bag[k]] == y[bag[lo]];
       }
+      if (!wc) sw = sz;
       node[id].j = -1;
-      node[id].v = s / sz;
+      node[id].v = s / sw;
       if (sz <= f.minnode || pure) continue;
       // mtry columns without replacement
       for (int j = 0; j < p; ++j) col[j] = j;
-      double best = s * s / sz;
+      double best = s * s / sw;
       int bj = -1, bb = 0;
       for (int k = 0; k < f.mtry; ++k) {
         const int r = k + g.below(p - k), c = col[k];
@@ -156,20 +176,23 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
         col[r] = c;
         const int j = col[k];
         const unsigned char *bv = bx + j * ld;
-        for (int b = 0; b < NB; ++b) hs[b] = hc[b] = 0.0;
+        for (int b = 0; b < NB; ++b) hs[b] = hc[b] = hn[b] = 0.0;
         for (int q = lo; q < hi; ++q) {
-          hs[bv[bag[q]]] += y[bag[q]];
-          hc[bv[bag[q]]] += 1.0;
+          const double a = wc ? f.w[bag[q]] : 1.0;
+          hs[bv[bag[q]]] += a * y[bag[q]];
+          hc[bv[bag[q]]] += a;
+          hn[bv[bag[q]]] += 1.0;
         }
-        // each child holds at least imb of the node (and one row)
+        // each child holds at least imb of the node's rows (and one row)
         const double cmin = std::fmax(1.0, std::ceil(f.imb * sz));
-        double sl = 0.0, nl = 0.0;
+        double sl = 0.0, nl = 0.0, kl = 0.0;
         for (int b = 0; b + 1 < NB; ++b) {
           sl += hs[b];
           nl += hc[b];
-          if (nl < cmin) continue;
-          if (sz - nl < cmin) break;
-          const double sr = s - sl, nr = sz - nl;
+          kl += hn[b];
+          if (kl < cmin) continue;
+          if (sz - kl < cmin) break;
+          const double sr = s - sl, nr = sw - nl;
           const double v = sl * sl / nl + sr * sr / nr;
           if (v > best * (1.0 + 1e-12)) {
             best = v;
@@ -211,9 +234,10 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
       for (int q = mg; q < m; ++q) {
         const int i = bag[q];
         int k = 0;
+        const double a = wc ? f.w[i] : 1.0;
         for (;;) {
-          es[k] += y[i];
-          ec[k] += 1.0;
+          es[k] += a * y[i];
+          ec[k] += a;
           if (node[k].j < 0) break;
           k = bx[node[k].j * ld + i] <= node[k].b ? node[k].l : node[k].r;
         }
@@ -258,6 +282,14 @@ int clab_rfor(const double *x, int n, int p, const double *y,
               const double *xt, int nt, int ntree, int mtry, int minnode,
               double frac, int repl, int hon, double imb, unsigned int seed,
               double *pred, double *oob, double *work, int *iwork) CLAB_TRY {
+  return clab_rforw(x, n, p, y, nullptr, xt, nt, ntree, mtry, minnode, frac, repl, hon, imb, seed,
+                    pred, oob, work, iwork);
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_rforw(const double *x, int n, int p, const double *y, const double *w,
+               const double *xt, int nt, int ntree, int mtry, int minnode,
+               double frac, int repl, int hon, double imb, unsigned int seed,
+               double *pred, double *oob, double *work, int *iwork) CLAB_TRY {
   if (n < 2 || p < 1 || nt < 0) return CLAB_EARG;
   for (std::int64_t k = 0; k < static_cast<std::int64_t>(n) * p; ++k) {
     if (!std::isfinite(x[k])) return CLAB_EDOM;
@@ -267,13 +299,15 @@ int clab_rfor(const double *x, int n, int p, const double *y,
   }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(y[i])) return CLAB_EDOM;
+    if (w != nullptr && !(std::isfinite(w[i]) && w[i] > 0.0)) return CLAB_EDOM;
   }
   // rows: 0..n-1 of x to train on, 0..nt-1 of xt to predict; the index
   // lists sit at the front of iwork, the forest's scratch after them
   int *tr = iwork, *te = tr + n;
   for (int i = 0; i < n; ++i) tr[i] = i;
   for (int i = 0; i < nt; ++i) te[i] = i;
-  const lrn::Forest f = {ntree, mtry, minnode, frac, repl, seed, hon, imb};
+  lrn::Forest f = {ntree, mtry, minnode, frac, repl, seed, hon, imb};
+  f.w = w;
   return lrn::forest(x, n, p, y, tr, n, xt, nt, te, nt, f, pred, oob, work,
                      te + nt);
 } CLAB_CATCH(CLAB_ENOMEM)

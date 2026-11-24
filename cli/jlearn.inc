@@ -191,12 +191,14 @@ bool rfor(Ctx &c, Val &out) {
   if (ib[0] >= 0.5) return c.fail("`imb` must be below 0.5.");
   CK(num(c, arg(c, "seed", d3, 1), "seed", sd, 1, 0.0));
   if (std::llround(fr[0] * n) < (hn ? 2 : 1)) return c.fail("`frac` leaves too few rows in a bag.");
+  Dv cw;
+  if (c.has("w")) CK(num(c, c["w"], "w", cw, n, 0.0, true));
   std::vector<double> pr(sat<std::size_t>(nt)), ob(sat<std::size_t>(n));
   std::vector<double> w(sat<std::size_t>(lrn::fwork(n, p, nt)) + 1);
   std::vector<int> iw(sat<std::size_t>(lrn::fiwork(n, p, nt)) + sat<std::size_t>(n + nt) + 1);
-  CK(kchk(c, clab_rfor(xv.data(), n, p, yv.p(), tv.data(), nt, ntr, mt, mn, fr[0], rp, hn, ib[0],
-                       static_cast<unsigned int>(std::fmod(sd[0], 4294967296.0)), pr.data(), ob.data(), w.data(),
-                       iw.data())));
+  CK(kchk(c, clab_rforw(xv.data(), n, p, yv.p(), c.has("w") ? cw.p() : nullptr, tv.data(), nt, ntr, mt, mn, fr[0],
+                        rp, hn, ib[0], static_cast<unsigned int>(std::fmod(sd[0], 4294967296.0)), pr.data(),
+                        ob.data(), w.data(), iw.data())));
   out = vobj();
   put(out, "pred", vauto(pr));
   put(out, "oob", vauto(ob));
