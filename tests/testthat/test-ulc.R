@@ -67,3 +67,49 @@ test_that("ulcate() refuses bad input in words", {
   e(ulcate(y, d, x[1:3, , drop = FALSE], f[1:3]),
     "ulcate: `x` must have at least four rows and one column.")
 })
+
+test_that("ulcate(oof = TRUE) fits tau without the row's own fold", {
+  set.seed(53)
+  n <- 120
+  x <- matrix(rnorm(n * 2), n)
+  d <- rbinom(n, 1, 0.5)
+  y <- x[, 1] + d * (1 + x[, 2]) + rnorm(n)
+  m <- y + rnorm(n, sd = 0.5)
+  e <- runif(n, 0.2, 0.8)
+  fold <- sample(rep(1:3, length.out = n))
+  r <- ulcate(y, d, x, fold, lrnt = "glm", pred = cbind(m, e), oof = TRUE)
+  u <- (y - m) / (d - e)
+  expect_equal(r$u, u, tolerance = 1e-13)
+  # each fold from least squares of u on the other folds
+  tau <- numeric(n)
+  for (k in 1:3) {
+    tr <- fold != k
+    b <- stats::lm.fit(cbind(1, x[tr, ]), u[tr])$coefficients
+    tau[!tr] <- drop(cbind(1, x[!tr, ]) %*% b)
+  }
+  expect_equal(r$tau, tau, tolerance = 1e-10)
+  expect_equal(r$ate, mean(tau), tolerance = 1e-12)
+  # the default is the in-sample fit, which differs
+  r0 <- ulcate(y, d, x, fold, lrnt = "glm", pred = cbind(m, e))
+  expect_identical(r0$u, r$u)
+  expect_gt(max(abs(r0$tau - r$tau)), 1e-3)
+  expect_error(ulcate(y, d, x, fold, pred = cbind(m, e), oof = NA),
+               "ulcate: `oof`", fixed = TRUE)
+})
+
+test_that("ulcate(oof = TRUE) does not reproduce a row's own noise", {
+  # no effect at all: an in-sample forest follows the noise of u, so its
+  # tau correlates with u; out of fold it does not
+  set.seed(54)
+  n <- 400
+  x <- matrix(rnorm(n * 2), n)
+  d <- rbinom(n, 1, 0.5)
+  y <- rnorm(n)
+  fold <- sample(rep(1:5, length.out = n))
+  pr <- cbind(m = 0, e = 0.5)[rep(1, n), ]
+  a <- ulcate(y, d, x, fold, lrnt = "forest", ntree = 100, pred = pr)
+  b <- ulcate(y, d, x, fold, lrnt = "forest", ntree = 100, pred = pr,
+              oof = TRUE)
+  expect_gt(cor(a$tau, a$u), 0.3)
+  expect_lt(abs(cor(b$tau, b$u)), 0.2)
+})

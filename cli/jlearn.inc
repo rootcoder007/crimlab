@@ -553,6 +553,8 @@ bool ulcate(Ctx &c, Val &out) {
   CK(lflag(c, "hon", false, hn));
   CK(wholed(c, "nstk", 5, 2, ks));
   CK(lflag(c, "disc", false, dc));
+  int oof = 0;
+  CK(lflag(c, "oof", false, oof));
   clab_lrn sy[7], sdd[7], st[7];
   const Lset ls = {al, nl, ni, tlv[0], sr, hn, us, nt, mt};
   Lset lsd = ls, lst = ls;
@@ -582,6 +584,7 @@ bool ulcate(Ctx &c, Val &out) {
   const std::size_t nw = sat<std::size_t>(clab_ulcsz(n, p, &ly, &ld, &lt, &niw));
   std::vector<double> w(nw + 1);
   std::vector<int> iw(sat<std::size_t>(niw) + 1);
+  if (oof) fit |= 2;
   const int rc = clab_ulcate(xv.data(), n, p, yv.p(), dv.p(), fv.data(), nf, &ly, &ld, &lt, cv[0], fit, pr.data(),
                              u.data(), tau.data(), w.data(), iw.data());
   if (rc == CLAB_EDOM) return c.fail("no estimate: a learner failed, or a prediction is not finite.");

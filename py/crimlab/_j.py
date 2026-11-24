@@ -8275,7 +8275,7 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
            lrnt: Any = "glm", clip: Any = 0.01, alpha: Any = 0.5, nlam: Any = 100, nfin: Any = 5,
            tol: Any = 1e-07, scr: Any = True, hon: Any = False, ntree: Any = 500, mtry: Any = None,
            pred: Any = None, stk: Any = ["glm", "lasso", "forest"], nstk: Any = 5,
-           disc: Any = False, seed: Any = 1) -> Any:
+           disc: Any = False, seed: Any = 1, oof: Any = False) -> Any:
     """The U-learner of conditional average treatment effects.
 
     The arguments and the result are those of R's ``ulcate()``: see its help
@@ -8291,7 +8291,7 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
     """
     return jcall("ulcate", y=y, d=d, x=x, fold=fold, lrn=lrn, lrnd=lrnd, lrnt=lrnt, clip=clip,
                  alpha=alpha, nlam=nlam, nfin=nfin, tol=tol, scr=scr, hon=hon, ntree=ntree,
-                 mtry=mtry, pred=pred, stk=stk, nstk=nstk, disc=disc, seed=seed)
+                 mtry=mtry, pred=pred, stk=stk, nstk=nstk, disc=disc, seed=seed, oof=oof)
 
 
 def xpshap(x: Any, f: Any, newx: Any = None, y: Any = None, nsamp: Any = 200, seed: Any = 1,
