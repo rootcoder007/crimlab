@@ -1538,7 +1538,10 @@ inline bool itx(Ctx& c, const Its& d, Itx& X) {
       X.nm.push_back(j == 0 ? "grp" : "grp:" + X.nm[sat<std::size_t>(j)]);
     }
     col = c2;
-    for (auto& v : sc) v.insert(v.end(), v.begin(), v.end());
+    for (auto& v : sc) {
+      const auto w = v;  // a range of v inserted into v is undefined
+      v.insert(v.end(), w.begin(), w.end());
+    }
     for (int& l : X.lev) l += nb;
     for (int& l : X.slp) l += nb;
   }
