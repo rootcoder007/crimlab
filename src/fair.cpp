@@ -309,7 +309,7 @@ int clab_fairdf(const int *pred, const int *y, const int *grp, int n, int g,
       if (r[j] > r[b]) b = j;
     }
   }
-  for (int k = 0; k < 23 * g; ++k) met[k] = nan;
+  for (int k = 0; k < 31 * g; ++k) met[k] = nan;
   auto m = [&](int k, int j) -> double & { return met[k * g + j]; };
   for (int j = 0; j < g; ++j) {
     const double nj = cnt[j], xj = cnt[g + j], nb = cnt[b], xb = cnt[g + b];
@@ -335,7 +335,16 @@ int clab_fairdf(const int *pred, const int *y, const int *grp, int n, int g,
     const double a = std::fabs(m(13, j)), c = std::fabs(m(16, j));
     m(22, j) = std::isnan(a) ? m(16, j)
                : (std::isnan(c) || a >= c ? m(13, j) : m(16, j));
+    // predictive values: true positives of the cases flagged, true
+    // negatives of the cases not flagged, and their gaps to the base group
+    const double vj = qj - fj, uj = nj - xj, vb = qb - fb, ub = nb - xb;
+    m(23, j) = ratio(tj, xj);
+    m(24, j) = ratio(vj, uj);
+    m(25, j) = m(23, j) - ratio(tb, xb);
+    m(28, j) = m(24, j) - ratio(vb, ub);
     if (j == b) continue;
+    newc(tj, xj, tb, xb, z, &m(26, j), &m(27, j));
+    newc(vj, uj, vb, ub, z, &m(29, j), &m(30, j));
     newc(tj, pj, tb, pb, z, &m(14, j), &m(15, j));
     newc(fj, qj, fb, qb, z, &m(17, j), &m(18, j));
     // MOVER (Zou and Donner 2008, doi:10.1002/sim.3095): the interval of
