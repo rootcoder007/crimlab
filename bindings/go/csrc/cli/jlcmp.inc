@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // lrncmp() (R/rsklrn.R) for clab_jrun(): the built-in learners "glm"
 // (glm.fit() with the quasibinomial family: R's iteratively reweighted

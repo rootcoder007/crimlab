@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The scaling, ideal-point and count-dynamics kernels (svt.cpp, svb.cpp,
 // tsd.cpp) take their arguments and give their results as one small tree

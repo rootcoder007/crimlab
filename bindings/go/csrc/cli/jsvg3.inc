@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // plotsvg(), third part: the plots of the Indigenous indicators
 // (R/ploti.R), of the exposure models (R/apxplt.R), of the maps of points

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Hot spots on grids and in counts: local Gi* on a grid and the spatial
 // point pattern test.

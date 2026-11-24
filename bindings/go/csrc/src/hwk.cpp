@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the temporal Hawkes process: the log-likelihood and its
 // analytic gradient (clab_hwkll), the maximum-likelihood fit (clab_hwkfit),

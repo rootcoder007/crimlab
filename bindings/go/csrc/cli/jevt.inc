@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // coxphr() (R/coxphr.R), cmprk() (R/cmprk.R), rskval() (R/rskval.R) and
 // dynprb() (R/dynprb.R) for clab_jrun(): the R code in C++, with its

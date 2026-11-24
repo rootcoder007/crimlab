@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The joins of survey and incident files for clab_jrun(): nibjn()
 // (R/fbi.R), the NIBRS tables of one state and year joined at the

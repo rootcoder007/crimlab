@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The design-based causal estimators of cba.cpp (cbatt(), smdbal(),
 // evlx()). A sample of units is a list of indices into the data, with

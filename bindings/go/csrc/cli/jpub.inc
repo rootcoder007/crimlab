@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Published figures (src/bpub.cpp): changes from one period to the next
 // with their exact intervals and the envelope of rounded counts.

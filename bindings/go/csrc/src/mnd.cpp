@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, segregation stays under the Mandela Rules: the class of
 // each placement (clab_mndla) and the shares by group with three

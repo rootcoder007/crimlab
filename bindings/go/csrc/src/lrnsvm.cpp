@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, learning: the support vector machine for two classes with
 // the radial kernel K(u, v) = exp(-gamma |u - v|^2), C-classification with

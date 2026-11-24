@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Checks (src/bind.cpp): a reported odds ratio, risk ratio or risk
 // difference against the table it came from (relchk), and the audit of

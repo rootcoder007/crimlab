@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Tests of src/sp2.cpp and of the Manhattan options of clab_ripkm and
 // clab_mantm: brute force, closed forms, hand-computed cases and seeded

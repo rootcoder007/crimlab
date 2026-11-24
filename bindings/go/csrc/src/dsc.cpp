@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Data description: histogram bins as R's hist() counts them, pairwise
 // rank and product-moment correlations, runs and tallies of missing

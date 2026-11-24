@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The work of gmmpnl(), wsctst() and ccepnl() between their arguments and
 // their results, shared by the R binding (bdpn.cpp) and clab_jrun()

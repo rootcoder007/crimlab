@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Concentration of crime (src/bcnc.cpp): concentration measures and the
 // tail of a count distribution; and the dark figure (src/bdkf.cpp):

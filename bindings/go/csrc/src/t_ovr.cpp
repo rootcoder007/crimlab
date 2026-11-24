@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // Standalone tests for psc.cpp, sfx.cpp and ovr.cpp: the credit at one
 // and at one and a half days a day by hand, the sentence left; draws of

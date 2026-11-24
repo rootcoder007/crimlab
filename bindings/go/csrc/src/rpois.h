@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // rpois() of R's nmath (Ahrens and Dieter 1982, doi:10.1145/355993.355997)
 // on any generator rg with R's unif(), norm() and expo(): table lookup

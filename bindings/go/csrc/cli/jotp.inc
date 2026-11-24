@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The person-year tables of the OTIS segregation data for clab_jrun():
 // plcvol() and alrtcx() (R/plcvol.R), otpyr() (R/otpyr.R) and cxyoy()
