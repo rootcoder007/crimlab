@@ -4,7 +4,7 @@
 
 #' The built-in learners, by the names suplrn() uses: fit(x, y, w, par)
 #' and pred(m, newx) giving probabilities, size(m) the number of non-zero
-#' coefficients; wt says whether the fit uses case weights.
+#' coefficients; each fit uses the case weights w.
 #' @noRd
 .rklrnb <- function(nm) {
   switch(nm,
@@ -17,30 +17,30 @@
         b
       },
       pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
-      size = function(m) sum(m[-1L] != 0), grid = NULL, wt = TRUE
+      size = function(m) sum(m[-1L] != 0), grid = NULL
     ),
     lasso = list(
       fit = function(x, y, w, par) {
         f <- enpath(x, y, fam = "binomial", alpha = 1,
-                    fold = rep_len(seq_len(5L), length(y)))
+                    fold = rep_len(seq_len(5L), length(y)), w = w)
         k <- which(f$lambda == f$lmin)[1L]
         c(f$a0[k], f$beta[, k])
       },
       pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
-      size = function(m) sum(m[-1L] != 0), grid = NULL, wt = FALSE
+      size = function(m) sum(m[-1L] != 0), grid = NULL
     ),
     forest = list(
-      fit = function(x, y, w, par) list(x = x, y = y),
+      fit = function(x, y, w, par) list(x = x, y = y, w = w),
       pred = function(m, newx) {
-        pmin(1, pmax(0, rfor(m$x, m$y, newx = newx, seed = 1)$pred))
+        pmin(1, pmax(0, rfor(m$x, m$y, newx = newx, seed = 1, w = m$w)$pred))
       },
-      size = function(m) NA_real_, grid = NULL, wt = FALSE
+      size = function(m) NA_real_, grid = NULL
     ),
     NULL
   )
 }
 
-#' The learners as a named list of lists (fit, pred, size, grid, wt).
+#' The learners as a named list of lists (fit, pred, size, grid).
 #' @noRd
 .rklrns <- function(lrns, fn) {
   if (is.character(lrns)) {
@@ -67,7 +67,6 @@
               k)
     }
     if (is.null(l$size)) l$size <- function(m) NA_real_
-    l$wt <- TRUE
     l
   })
   names(out) <- names(lrns)
@@ -142,10 +141,13 @@
 #' the names [suplrn()] uses: `"glm"` (logistic regression by weighted
 #' maximum likelihood, [stats::glm.fit()] with the quasi-binomial family so
 #' that weights need not be whole), `"lasso"` ([enpath()] with
-#' `fam = "binomial"`, the penalty chosen by its own 5-fold
-#' cross-validation at the least deviance, folds dealt round robin in row
-#' order) and `"forest"` ([rfor()] on the 0/1 outcome, 500 trees, its
-#' predictions clipped to \[0, 1\]). Class weights \eqn{w_i = c} for
+#' `fam = "binomial"` and the weights as its `w`, so that the loss of row
+#' \eqn{i} is weighted by \eqn{w_i / \sum_k w_k}{w_i / sum_k w_k}, the
+#' penalty chosen by its own 5-fold cross-validation at the least weighted
+#' deviance, folds dealt round robin in row order) and `"forest"`
+#' ([rfor()] on the 0/1 outcome, 500 trees, its bootstrap bags drawn with
+#' probabilities \eqn{w_i / \sum_k w_k}{w_i / sum_k w_k}, its predictions
+#' clipped to \[0, 1\]). Class weights \eqn{w_i = c} for
 #' \eqn{y_i = 1} and 1 for \eqn{y_i = 0} take each value \eqn{c} of `cw`
 #' (the \eqn{W^+}{W+} of Zeng, Ustun and Rudin; Berk 2019, sec. 5.3, uses
 #' such weights to set the cost ratio).
@@ -183,9 +185,10 @@
 #' @section Assumptions and conventions:
 #' The cases are exchangeable; the test split and the folds are random
 #' unless given. `seed` sets R's generator for the split and the outer
-#' folds and restores it afterwards; the inner folds are deterministic. A
-#' learner without case weights (the built-in `"lasso"` and `"forest"`)
-#' is refused for a class weight other than 1. Missing values are refused.
+#' folds and restores it afterwards; the inner folds are deterministic.
+#' Every built-in learner takes the class weights; a learner given as a
+#' list is handed them as `w` and must use them itself. Missing values
+#' are refused.
 #' Failures of a learner are not caught. Time: about \eqn{(K + 1)(K
 #' |\mathrm{grid}| + 1)}{(K + 1)(K |grid| + 1)} fits per learner and class
 #' weight.
@@ -256,10 +259,6 @@ lrncmp <- function(x, y, lrns = c("glm", "lasso", "forest"), test = 1 / 3,
   cut <- .cknum(cut, "cut", fn)
   if (cut <= 0 || cut >= 1) {
     .ckstop(fn, "`cut` must be strictly between 0 and 1")
-  }
-  bad <- names(ls)[!vapply(ls, `[[`, TRUE, "wt")]
-  if (length(bad) && any(cw != 1)) {
-    .ckstop(fn, "learner %s takes no case weights: use cw = 1", bad[1L])
   }
   sp <- .rksd(seed, fn, .rklsplit(test, fold, n, k, fn))
   tr <- sp$tr

@@ -119,8 +119,6 @@ test_that("lrncmp refuses in words", {
   expect_error(lrncmp(d$x, d$y, "svm"), "learner svm is not one of")
   expect_error(lrncmp(d$x, d$y, list(a = list(fit = 1))),
                "learner a must be a list with functions")
-  expect_error(lrncmp(d$x, d$y, c("glm", "lasso"), cw = 2),
-               "learner lasso takes no case weights")
   expect_error(lrncmp(d$x, d$y, "glm", test = 1), "strictly between 0 and 1")
   expect_error(lrncmp(d$x, d$y, "glm", test = c(TRUE, FALSE)),
                "`test` must be a share or TRUE/FALSE")
@@ -130,6 +128,34 @@ test_that("lrncmp refuses in words", {
   expect_error(lrncmp(d$x, rep(1, 60), "glm"), "`y` must hold both outcomes")
   expect_error(lrncmp(d$x, d$y, "glm", test = rep(c(TRUE, FALSE), c(58, 2))),
                "too few")
+})
+
+test_that("the built-in lasso and forest take the class weights", {
+  set.seed(9)
+  x <- matrix(rnorm(150 * 2), 150)
+  y <- rbinom(150, 1, plogis(-1 + x[, 1] - x[, 2]))
+  te <- rep(c(FALSE, TRUE), c(100, 50))
+  r <- lrncmp(x, y, c("lasso", "forest"), test = te, nfold = 3,
+              cw = c(1, 3))
+  w <- ifelse(y == 1, 3, 1)[!te]
+  # the refitted lasso: enpath() with the class weights, its own folds
+  f <- enpath(x[!te, ], y[!te], fam = "binomial", alpha = 1,
+              fold = rep_len(1:5, 100), w = w)
+  k <- which(f$lambda == f$lmin)[1L]
+  p <- stats::plogis(f$a0[k] + drop(x[te, ] %*% f$beta[, k]))
+  tb <- r$tab[r$tab$set == "test" & r$tab$cw == 3, ]
+  expect_equal(tb$tpr[tb$lrn == "lasso"], mean(p[y[te] == 1] > 0.5),
+               tolerance = 1e-12)
+  expect_equal(tb$fpr[tb$lrn == "lasso"], mean(p[y[te] == 0] > 0.5),
+               tolerance = 1e-12)
+  # the refitted forest: rfor() with the class weights
+  q <- pmin(1, pmax(0, rfor(x[!te, ], y[!te], newx = x[te, ], seed = 1,
+                            w = w)$pred))
+  expect_equal(tb$tpr[tb$lrn == "forest"], mean(q[y[te] == 1] > 0.5),
+               tolerance = 1e-12)
+  # a heavier positive class flags more cases
+  t1 <- r$tab[r$tab$set == "test" & r$tab$cw == 1, ]
+  expect_gt(sum(tb$tpr + tb$fpr), sum(t1$tpr + t1$fpr))
 })
 
 test_that("the three built-in learners run", {
