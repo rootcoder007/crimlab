@@ -30,6 +30,15 @@ include = [
   "vendor/**/*.inc",
 ]
 
+[features]
+# The network clients fetch over https through the system's libcurl,
+# loaded when first needed (nothing linked), or through a system
+# libnoqtis built with its TLS client (found by pkg-config or NOQTIS_DIR).
+# Neither is on by default: without them a client runs from saved answers
+# or from the fetch function given to jweb().
+curl = []
+noqtis = []
+
 [dependencies]
 
 [build-dependencies]

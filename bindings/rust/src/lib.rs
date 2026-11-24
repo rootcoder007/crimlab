@@ -34,6 +34,9 @@ extern "C" {
     fn clab_jset(res: *mut c_void, json: *const c_char);
 }
 
+mod web;
+pub use web::{jweb, transports};
+
 /// A refused call: the message names the function and what is wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);
@@ -50,8 +53,18 @@ impl std::error::Error for Error {}
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Runs the function named `name` (an R function name) on `args`, a JSON
-/// object of named arguments.
+/// object of named arguments. A network client (`ckanres`, `odtab`,
+/// `fbiget`, ...) fetches its requests through the transport this build
+/// has ([`transports`]); see [`jweb`] for a fetch function of your own.
 pub fn jrun(name: &str, args: &str) -> Result<String> {
+    let s = jrun1(name, args)?;
+    if s.starts_with("{\"_req\":") {
+        return web::run(name, args, None);
+    }
+    Ok(s)
+}
+
+fn jrun1(name: &str, args: &str) -> Result<String> {
     let f = CString::new(name).map_err(|_| Error("crimlab: a NUL in the function name.".into()))?;
     let a = CString::new(args).map_err(|_| Error("crimlab: a NUL in the arguments.".into()))?;
     let mut buf = vec![0u8; 1 << 16];
