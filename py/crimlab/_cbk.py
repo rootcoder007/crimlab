@@ -119,7 +119,9 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     >>> sorted(r["n"])
     ['h0', 'h1']
     """
-    return jcall("abcbf", obs=obs, sim0=sim0, sim1=sim1, n=n, q=q, tol=tol, prior=list(prior),
+    # a tuple becomes a JSON array; anything else goes to the core's check
+    pr = list(prior) if isinstance(prior, tuple) else prior
+    return jcall("abcbf", obs=obs, sim0=sim0, sim1=sim1, n=n, q=q, tol=tol, prior=pr,
                  dist=dist, seed=seed)
 
 
