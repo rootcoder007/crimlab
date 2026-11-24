@@ -79,6 +79,12 @@
 \alias{plot.ebshr}
 \alias{plot.ibench}
 \alias{plot.kscan}
+\alias{plot.xpimp}
+\alias{plot.xppdp}
+\alias{plot.xpale}
+\alias{plot.xpcp}
+\alias{plot.xpshap}
+\alias{plot.enpath}
 \title{Plot methods for the package's results}
 \usage{
 \method{plot}{indgap}(x, ..., main = NULL, col = NULL, pal = NULL)
@@ -127,7 +133,15 @@
 
 \method{plot}{dkfig}(x, ..., main = NULL, col = NULL, pal = NULL)
 
-\method{plot}{smdbal}(x, ..., main = NULL, col = NULL, pal = NULL)
+\method{plot}{smdbal}(
+  x,
+  ...,
+  main = NULL,
+  col = NULL,
+  pal = NULL,
+  type = c("dots", "hist"),
+  data = NULL
+)
 
 \method{plot}{jmono}(x, ..., main = NULL, col = NULL, pal = NULL)
 
@@ -234,6 +248,18 @@
 \method{plot}{ibench}(x, ..., main = NULL, col = NULL, pal = NULL)
 
 \method{plot}{kscan}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{xpimp}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{xppdp}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{xpale}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{xpcp}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{xpshap}(x, ..., main = NULL, col = NULL, pal = NULL)
+
+\method{plot}{enpath}(x, ..., main = NULL, col = NULL, pal = NULL)
 }
 \arguments{
 \item{x}{A result of the package.}
@@ -250,7 +276,11 @@ name for \code{\link[=blpal]{blpal()}}.}
 \item{type}{For \code{didfe} with its leave-one-out estimates: \code{"dots"} (each
 estimate with its interval) or \code{"hist"} (their histogram, with the
 estimate from every unit and a summary). For \code{wcbx(mthd = "perm")}:
-\code{"hist"} or \code{"density"}.}
+\code{"hist"} or \code{"density"}. For \code{smdbal}: \code{"dots"} (the differences) or
+\code{"hist"} (the densities by arm, with \code{data}).}
+
+\item{data}{For \code{smdbal(type = "hist")}: a list of \code{x}, \code{d} and, if
+used, \code{w} and \code{ps}, as given to \code{\link[=smdbal]{smdbal()}}.}
 
 \item{what}{For \code{yoypx}: \code{"pctchg"} (the percent change with its
 interval) or \code{"value"} (the values themselves over the periods).}
@@ -313,6 +343,18 @@ expected).
 \item Matrices and surfaces: \code{ctabx} (residuals), \code{knxnr} (Knox ratios),
 \code{qdrtst}, \code{trnmat}, \code{zcomp}, \code{kdsurf}, \code{prohs} (hot cells outlined)
 and \code{sdbsim}.
+\item Explanations of a prediction function and paths of a fit: \code{xpimp}
+(each column's importance, its range over the shuffles as the bar,
+and with \code{by} each group's in its own colour and shape), \code{xppdp} and
+\code{xpale} (the curve), \code{xpcp} (one profile per row), \code{xpshap} (each
+value with \eqn{\pm 1.96}{+-1.96} standard errors, one colour per row
+explained) and \code{enpath} (the coefficient paths against
+\eqn{\log\lambda}{log(lambda)}, and with folds the cross-validated
+loss with one standard error either side, \code{lmin} dashed and \code{l1se}
+dotted). \code{smdbal} with \code{type = "hist"} and \code{data = list(x =, d =, w =, ps =)}: one panel per covariate and one for the propensity, the
+density of each arm over shared bins (\eqn{\sum_{i \in a, b} w_i /
+  (W_a h_b)}{sum_(i in a, bin b) w_i / (W_a h_b)}, \eqn{W_a} the arm's
+weight and \eqn{h_b} the bin's width; the propensity unweighted).
 \item Points: \code{bufas} (distances to sites), \code{cmpsc} (segment positions),
 \code{ebshr} (raw against shrunk values), \code{ibench} (rate against
 benchmark) and \code{kscan} (clusters as circles).

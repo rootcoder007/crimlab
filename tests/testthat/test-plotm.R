@@ -438,3 +438,43 @@ test_that("gbtrj and crcar results have plot methods that return their data", {
   expect_error(plot(structure(list(), class = "gbtrj")),
                "`x` is not a complete gbtrj result")
 })
+
+test_that("the plot methods of xp*, enpath and smdbal(type = \"hist\")", {
+  pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  set.seed(10)
+  x <- cbind(a = rnorm(60), b = rnorm(60))
+  y <- as.numeric(x[, 1] + rnorm(60) > 0)
+  f <- function(m) plogis(m[, "a"])
+  d <- plot(xpimp(x, f, y, nrep = 3, by = y))
+  expect_true(all(c("label", "est") %in% names(d)))
+  expect_s3_class(plot(xppdp(x, f, "a", grid = 4)), "data.frame")
+  expect_s3_class(plot(xpale(x, f, "a", nbin = 4)), "data.frame")
+  expect_s3_class(plot(xpcp(x, f, "a", newx = x[1:2, ], grid = 4)),
+                  "data.frame")
+  expect_s3_class(plot(xpshap(x, f, newx = x[1:2, ], nsamp = 5)),
+                  "data.frame")
+  e <- enpath(x, y, fam = "binomial", nlam = 10, fold = rep(1:3, 20))
+  expect_s3_class(e, "enpath")
+  p <- plot(e)
+  expect_identical(names(p), c("path", "cv"))
+  expect_identical(nrow(p$path), 2L * length(e$lambda))
+  expect_identical(names(plot(enpath(x, y, nlam = 5))), "path")
+  w <- runif(60, 0.5, 2)
+  b <- smdbal(x, y, w = w)
+  h <- plot(b, type = "hist", data = list(x = x, d = y, w = w))
+  # each arm's density integrates to 1 over the bins
+  for (v in unique(h$var)) {
+    for (a in c("treated", "control")) {
+      s <- h[h$var == v & h$arm == a, ]
+      expect_equal(sum(s$dens * (s$hi - s$lo)), 1, tolerance = 1e-12)
+    }
+  }
+  # the weighted density of a bin by its definition
+  s <- h[h$var == "a" & h$arm == "treated", ][3, ]
+  i <- y == 1 & x[, "a"] > s$lo & x[, "a"] <= s$hi
+  expect_equal(s$dens, sum(w[i]) / sum(w[y == 1]) / (s$hi - s$lo),
+               tolerance = 1e-12)
+  expect_error(plot(b, type = "hist"), "needs `data")
+  expect_s3_class(plot(b), "data.frame")
+})

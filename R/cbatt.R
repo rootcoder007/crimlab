@@ -214,7 +214,19 @@ print.cbatt <- function(x, ...) {
 #' \eqn{(m_1 - m_0) / \sqrt{(s_1^2 + s_0^2) / 2}}{(m1 - m0) / sqrt((s1^2 +
 #' s0^2) / 2)} (Imbens and Rubin 2015): means weighted by `w` when given, the
 #' standard deviations always those of the unweighted arms, as 'cobalt'
-#' computes it by default, so that weighting moves only the numerator. The
+#' computes it by default, so that weighting moves only the numerator.
+#' Exactly, with \eqn{n_a} units in arm \eqn{a}, \eqn{m_a = \sum_{i \in a}
+#' w_i x_i / \sum_{i \in a} w_i}{m_a = sum_(i in a) w_i x_i / sum_(i in a)
+#' w_i} and \eqn{s_a^2 = \sum_{i \in a} (x_i - \bar x_a)^2 / (n_a - 1)}{s_a^2
+#' = sum_(i in a) (x_i - xbar_a)^2 / (n_a - 1)}, \eqn{\bar x_a}{xbar_a} the
+#' unweighted mean. Some texts and tutorials divide by \eqn{\sqrt{s_1^2 +
+#' s_0^2}}{sqrt(s1^2 + s0^2)} instead: their values are these divided by
+#' \eqn{\sqrt 2}{sqrt(2)}, so a threshold of 0.1 here is one of about 0.071
+#' there. `plot(b, type = "hist", data = list(x =, d =, w =, ps =))` draws
+#' each covariate's density in each arm (weighted by `w` when given) and
+#' that of the propensity (`ps`, or the logistic regression of `d` on `x`
+#' fitted by [stats::glm.fit()]): the covariates and weights are not kept
+#' in the result, so they are given again. The
 #' variance ratio is `s1^2 / s0^2`, weighted when `w` is given (with the
 #' unbiased correction for weights). `bal` is `TRUE` when every
 #' difference (weighted, with `w`) is below `thr` in absolute value; 0.1 is

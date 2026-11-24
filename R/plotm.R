@@ -50,6 +50,19 @@
 #' * Matrices and surfaces: `ctabx` (residuals), `knxnr` (Knox ratios),
 #'   `qdrtst`, `trnmat`, `zcomp`, `kdsurf`, `prohs` (hot cells outlined)
 #'   and `sdbsim`.
+#' * Explanations of a prediction function and paths of a fit: `xpimp`
+#'   (each column's importance, its range over the shuffles as the bar,
+#'   and with `by` each group's in its own colour and shape), `xppdp` and
+#'   `xpale` (the curve), `xpcp` (one profile per row), `xpshap` (each
+#'   value with \eqn{\pm 1.96}{+-1.96} standard errors, one colour per row
+#'   explained) and `enpath` (the coefficient paths against
+#'   \eqn{\log\lambda}{log(lambda)}, and with folds the cross-validated
+#'   loss with one standard error either side, `lmin` dashed and `l1se`
+#'   dotted). `smdbal` with `type = "hist"` and `data = list(x =, d =, w
+#'   =, ps =)`: one panel per covariate and one for the propensity, the
+#'   density of each arm over shared bins (\eqn{\sum_{i \in a, b} w_i /
+#'   (W_a h_b)}{sum_(i in a, bin b) w_i / (W_a h_b)}, \eqn{W_a} the arm's
+#'   weight and \eqn{h_b} the bin's width; the propensity unweighted).
 #' * Points: `bufas` (distances to sites), `cmpsc` (segment positions),
 #'   `ebshr` (raw against shrunk values), `ibench` (rate against
 #'   benchmark) and `kscan` (clusters as circles).
@@ -66,7 +79,10 @@
 #' @param type For `didfe` with its leave-one-out estimates: `"dots"` (each
 #'   estimate with its interval) or `"hist"` (their histogram, with the
 #'   estimate from every unit and a summary). For `wcbx(mthd = "perm")`:
-#'   `"hist"` or `"density"`.
+#'   `"hist"` or `"density"`. For `smdbal`: `"dots"` (the differences) or
+#'   `"hist"` (the densities by arm, with `data`).
+#' @param data For `smdbal(type = "hist")`: a list of `x`, `d` and, if
+#'   used, `w` and `ps`, as given to [smdbal()].
 #' @param what For `yoypx`: `"pctchg"` (the percent change with its
 #'   interval) or `"value"` (the values themselves over the periods).
 #' @inheritParams plotlrnz
@@ -232,8 +248,13 @@ plot.dkfig <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' @rdname plotm
 #' @export
-plot.smdbal <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+plot.smdbal <- function(x, ..., main = NULL, col = NULL, pal = NULL,
+                        type = c("dots", "hist"), data = NULL) {
   .pck(x, "smdbal", "tab")
+  type <- match.arg(type)
+  if (type == "hist") {
+    return(.psmh(x, data, main, col, pal, ...))
+  }
   r <- x$tab[order(-abs(x$tab$smd)), , drop = FALSE]
   d <- .pdots(r$var, abs(r$smd), NA, NA, .pmain(main, "Covariate balance"),
               "Absolute standardised difference", col, pal, ref = x$thr,
@@ -1145,4 +1166,172 @@ plot.kscan <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
               grp = rep(c("all units", "one left out"), c(1L, nrow(l))),
               key = FALSE, ...)
   list(d[1L, , drop = FALSE], d[-1L, , drop = FALSE])
+}
+
+# ---- explanations, paths -----------------------------------------------------
+
+#' @rdname plotm
+#' @export
+plot.xpimp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "xpimp", c("imp", "rep"))
+  r <- x$rep
+  d <- data.frame(term = x$imp$term, imp = x$imp$imp,
+                  lo = apply(r, 1L, min), hi = apply(r, 1L, max), grp = "all")
+  if (!is.null(x$byimp)) {
+    b <- x$byimp
+    d <- rbind(d, data.frame(term = b$term, imp = b$imp, lo = NA, hi = NA,
+                             grp = b$grp))
+  }
+  d <- d[order(match(d$term, x$imp$term[order(-x$imp$imp)])), ]
+  xl <- if (isTRUE(x$ratio)) "Loss after shuffling over loss before" else
+    paste("Rise in the loss", sprintf("(%s)", x$loss))
+  .pdots(d$term, d$imp, d$lo, d$hi,
+         .pmain(main, "Permutation importance (range of the shuffles)"), xl,
+         col, pal, ref = if (isTRUE(x$ratio)) 1 else 0,
+         grp = if (is.null(x$byimp)) NULL else d$grp, ...)
+}
+
+#' @rdname plotm
+#' @export
+plot.xppdp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "xppdp", "pd")
+  d <- x$pd
+  yl <- if (identical(x$scale, "clogit")) "Centred logit" else "Prediction"
+  .plines(d$grid, list(`partial dependence` = d$pd),
+          .pmain(main, paste("Partial dependence on", x$term)), x$term, yl,
+          col, pal, ...)
+}
+
+#' @rdname plotm
+#' @export
+plot.xpale <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "xpale", "ale")
+  d <- x$ale
+  .plines(d$z, list(`accumulated effect` = d$ale),
+          .pmain(main, paste("Accumulated local effect of", x$term)), x$term,
+          "Centred effect", col, pal, ref = 0, ...)
+}
+
+#' @rdname plotm
+#' @export
+plot.xpcp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "xpcp", c("prof", "grid"))
+  p <- x$prof
+  ys <- stats::setNames(lapply(seq_len(nrow(p)), function(i) p[i, ]),
+                        paste("row", seq_len(nrow(p))))
+  .plines(x$grid, ys, .pmain(main, paste("Profiles in", x$term)), x$term,
+          "Prediction", col, pal, ...)
+}
+
+#' @rdname plotm
+#' @export
+plot.xpshap <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "xpshap", c("phi", "se"))
+  ph <- x$phi
+  se <- x$se
+  nm <- colnames(ph)
+  if (is.null(nm)) nm <- paste0("x", seq_len(ncol(ph)))
+  k <- nrow(ph)
+  z <- stats::qnorm(0.975)
+  .pdots(rep(nm, k), as.vector(t(ph)), as.vector(t(ph - z * se)),
+         as.vector(t(ph + z * se)),
+         .pmain(main, "Shapley values with 95% intervals"),
+         "Contribution to the prediction", col, pal, ref = 0,
+         grp = if (k > 1L) rep(paste("row", seq_len(k)), each = length(nm)),
+         ...)
+}
+
+#' @rdname plotm
+#' @export
+plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "enpath", c("lambda", "beta"))
+  b <- x$beta
+  nm <- rownames(b)
+  if (is.null(nm)) nm <- paste0("x", seq_len(nrow(b)))
+  ll <- log(x$lambda)
+  cv <- !is.null(x$cvm)
+  op <- .ppanels(if (cv) 2L else 1L)
+  on.exit(graphics::par(op), add = TRUE)
+  cl <- .pcols(nrow(b), col, pal)
+  .pfrm(range(ll), .prange(b), .pmain(main, "Coefficient paths"),
+        "log(lambda)", "Coefficient", ...)
+  graphics::abline(h = 0, lty = 2, col = "#636363")
+  for (j in seq_len(nrow(b))) {
+    graphics::lines(ll, b[j, ], col = cl[[j]], lty = (j - 1L) %% 6L + 1L,
+                    lwd = 1.6)
+  }
+  if (nrow(b) <= 10L) {
+    .pkey("topright", nm, cl, lty = (seq_len(nrow(b)) - 1L) %% 6L + 1L)
+  }
+  d <- list(path = data.frame(term = rep(nm, length(ll)),
+                              loglambda = rep(ll, each = nrow(b)),
+                              coef = as.vector(b)))
+  if (cv) {
+    lo <- x$cvm - x$cvsd
+    hi <- x$cvm + x$cvsd
+    .pfrm(range(ll), .prange(lo, hi), "Cross-validated loss",
+          "log(lambda)", "Mean held-out loss", ...)
+    .pint(ll, lo, ll, hi, cl[[1L]], 1)
+    graphics::points(ll, x$cvm, pch = 19, col = cl[[1L]], cex = 0.6)
+    graphics::abline(v = log(c(x$lmin, x$l1se)), lty = c(2, 3),
+                     col = "#636363")
+    d$cv <- data.frame(loglambda = ll, cvm = x$cvm, lo = lo, hi = hi)
+  }
+  invisible(d)
+}
+
+#' plot.smdbal(type = "hist"): the covariates (weighted by data$w) and the
+#' propensity in each arm, as densities over shared bins
+#' @noRd
+.psmh <- function(x, data, main, col, pal, ...) {
+  fn <- "plot.smdbal"
+  if (!is.list(data) || is.null(data$x) || is.null(data$d)) {
+    stop(fn, ": `type = \"hist\"` needs `data = list(x =, d =)`, with `w` ",
+         "and `ps` if used.", call. = FALSE)
+  }
+  xm <- as.matrix(as.data.frame(data$x))
+  d <- as.numeric(data$d)
+  n <- length(d)
+  w <- if (is.null(data$w)) rep(1, n) else as.numeric(data$w)
+  if (nrow(xm) != n || length(w) != n || !all(d %in% c(0, 1)) ||
+        !all(is.finite(xm)) || !all(is.finite(w) & w >= 0)) {
+    stop(fn, ": `data` must hold `x` (one row per unit), `d` (0 or 1) and ",
+         "`w` (weights from 0) of one length.", call. = FALSE)
+  }
+  colnames(xm) <- if (ncol(xm) == nrow(x$tab)) x$tab$var else colnames(xm)
+  ps <- data$ps
+  if (is.null(ps)) {
+    ps <- stats::glm.fit(cbind(1, xm), d, family = stats::binomial())$fitted
+  }
+  v <- cbind(xm, propensity = as.numeric(ps))
+  op <- .ppanels(ncol(v))
+  on.exit(graphics::par(op), add = TRUE)
+  arm <- ifelse(d == 1, "treated", "control")
+  out <- list()
+  for (j in seq_len(ncol(v))) {
+    z <- v[, j]
+    br <- pretty(range(z), 20L)
+    # each arm's density: its weight in a bin over its total weight and
+    # the bin's width; the propensity unweighted
+    wj <- if (j == ncol(v)) rep(1, n) else w
+    h <- do.call(rbind, lapply(c("treated", "control"), function(a) {
+      s <- arm == a
+      m <- tapply(wj[s], cut(z[s], br, include.lowest = TRUE), sum)
+      m[is.na(m)] <- 0
+      data.frame(var = colnames(v)[j], arm = a, lo = utils::head(br, -1L),
+                 hi = br[-1L],
+                 dens = as.numeric(m) / (sum(wj[s]) * diff(br)))
+    }))
+    e <- h[!duplicated(h$arm, fromLast = TRUE), ]
+    e$lo <- e$hi
+    st <- rbind(h, e)
+    st <- st[order(st$arm != "treated", st$lo), ]
+    .pgrp(st$lo, st$dens, st$arm, colnames(v)[j], colnames(v)[j],
+          "Density", col, pal, type = "s", ...)
+    out[[j]] <- h
+  }
+  wt <- if (is.null(data$w)) "" else ", weighted"
+  graphics::mtext(.pmain(main, paste0("Covariates and propensity by arm", wt)),
+                  side = 3, line = -1.2, outer = TRUE)
+  invisible(do.call(rbind, out))
 }
