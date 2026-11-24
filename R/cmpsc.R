@@ -62,6 +62,9 @@
 #' number from 0; `full` not `TRUE` or `FALSE`; with `full = FALSE`, `b`
 #' shorter than a widened segment.
 #'
+#' VanderPlas et al. (2021, ch. 16, sec. 16.5) describe the signature-based
+#' comparison of the land engraved areas of bullets, the setting of this score.
+#'
 #' @param a The comparison signature: numbers, `NA` for a missing point.
 #' @param b The reference signature, the same way.
 #' @param len The length of a basis segment in points: one whole number
@@ -91,6 +94,12 @@
 #'   Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 #'   bullet land impressions. *The Annals of Applied Statistics*, 11(4),
 #'   2332-2356. \doi{10.1214/17-AOAS1080}
+#'
+#'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
+#'   (2021). An introduction to firearms examination for researchers in
+#'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
+#'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
+#'   Raton.
 #' @seealso [chmb()] for raw tool-mark profiles.
 #' @examples
 #' set.seed(1)

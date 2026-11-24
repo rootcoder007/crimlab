@@ -60,6 +60,10 @@
 #' Frequencies must come from a database for the relevant population; a
 #' locus with a mutation between true relatives can give an index of 0.
 #'
+#' The k-coefficients and the ratios of a relationship against unrelated are
+#' Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds
+#' population structure (\eqn{\theta}{theta}).
+#'
 #' @param g1,g2 The two genotypes: two-column matrices of allele labels, one
 #'   row per locus (row names name the loci), or two alleles for one locus.
 #' @param freq The population frequencies of the alleles of `g1`, same shape.
@@ -143,6 +147,11 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
 #' \eqn{\pi_u}. Without the mother, `theta` goes to [kinidx()].
 #'
+#' Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
+#' marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
+#' (2021, ch. 12, Table 12.4) gives the paternity index for structured
+#' populations, with \eqn{\theta}{theta}.
+#'
 #' @param child,father Genotypes: two-column matrices of allele labels, one
 #'   row per locus, or two alleles for one locus.
 #' @param freq The population frequencies of the child's alleles, same shape.
@@ -157,6 +166,10 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #'   Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence:
 #'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
 #'   Sunderland, MA. Chapter 7.
+#'
+#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+#'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
+#'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
 #'
 #'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
@@ -197,6 +210,9 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0) {
 #' A mixture read without peak heights can be explained in more ways than
 #' the two accounts compared; the ratio weighs only those two.
 #'
+#' Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
+#' excluded, which is `den` with no alleles to explain and one unknown.
+#'
 #' @param p The population frequencies of the alleles in the mixture: named
 #'   numbers above 0 with a sum of at most 1.
 #' @param np,nd The alleles left unexplained under the first and the second
@@ -214,6 +230,10 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0) {
 #'   Walsh, K. A. J. and Buckleton, J. (1997). Interpreting DNA mixtures.
 #'   *Journal of Forensic Sciences*, 42(2), 213-222.
 #'   \doi{10.1520/JFS14100J}
+#'
+#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
+#'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
 #' @examples
 #' # victim explains a and b; suspect would explain c and d
 #' p <- c(a = 0.1, b = 0.2, c = 0.05, d = 0.15)
@@ -243,6 +263,11 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' likely beforehand and that the others are unrelated to the matching
 #' person; relatives, or other evidence, change it. None of the three is
 #' the chance that the matching person is innocent of the offence.
+#'
+#' Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives `post`, whose odds are
+#' \eqn{1 / ((N - n) m)} under equal priors, and the expected count \eqn{n m}
+#' and the chance \eqn{1 - (1 - m)^n}{1 - (1 - m)^n} of at least one
+#' adventitious match.
 #'
 #' @section Prior, two pairs of hypotheses, and Dawid's factor:
 #' Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
@@ -396,12 +421,21 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #' [lrcal()]. The values are in bits: 0 is perfect, 1 is a system that
 #' always reports 1.
 #'
+#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.2 and 7.3.3) set
+#' out this split into discrimination and calibration and its place in
+#' validation.
+#'
 #' @inheritParams cllr
 #' @return A named numeric vector: `cllr`, `min` and `cal`, with
 #'   `cllr = min + cal`.
 #' @references Brummer, N. and du Preez, J. (2006). Application-independent
 #'   evaluation of speaker detection. *Computer Speech and Language*, 20(2-3),
 #'   230-275. \doi{10.1016/j.csl.2005.08.001}
+#'
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
 #' @examples
 #' cllrmin(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -427,6 +461,10 @@ cllrmin <- function(same, diff) {
 #' different-source ratios. The calibration is fitted to these data: on
 #' the same data it flatters a system, so judge it on a separate set.
 #'
+#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
+#' pool-adjacent-violators algorithm as the means of separating discrimination
+#' from calibration.
+#'
 #' @inheritParams cllr
 #' @return A list: `same` and `diff`, the calibrated ratios in the order
 #'   given.
@@ -435,6 +473,11 @@ cllrmin <- function(same, diff) {
 #'   (1955). An empirical distribution function for sampling with
 #'   incomplete information. *The Annals of Mathematical Statistics*,
 #'   26(4), 641-647. \doi{10.1214/aoms/1177728423}
+#'
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+#'   chapter 7. Chapman and Hall/CRC, Boca Raton.
 #' @examples
 #' lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
@@ -459,6 +502,11 @@ lrcal <- function(same, diff) {
 #' same-source curve just above 0 is the rate in favour of different
 #' sources.
 #'
+#' Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the
+#' rates of misleading evidence read off them; they count the values greater
+#' than a point, the curves here those at or above it, which differs only at
+#' ties.
+#'
 #' @inheritParams cllr
 #' @param ... Passed to [graphics::plot()].
 #' @return Invisibly, a list of two data frames, `same` and `diff`, each with
@@ -467,6 +515,11 @@ lrcal <- function(same, diff) {
 #'   for the validation of likelihood ratio methods used for forensic
 #'   evidence evaluation. *Forensic Science International*, 276, 142-153.
 #'   \doi{10.1016/j.forsciint.2016.03.048}
+#'
+#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
+#'   Chapman and Hall/CRC, Boca Raton.
 #' @seealso [cllr()], [eceplt()].
 #' @srrstats {EA5.0} Curves differ by line type, not colour, and no
 #'   typeface or text size is set.
@@ -509,6 +562,9 @@ tipplt <- function(same, diff, ...) {
 #' [lrcal()], and `ref` a ratio of 1 for every comparison. At \eqn{o = 0}
 #' `ece` and `min` equal `cllr` and `min` of [cllrmin()].
 #'
+#' The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1,
+#' sec. 1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
+#'
 #' @inheritParams cllr
 #' @inheritParams tipplt
 #' @param lo The prior log10 odds to draw at.
@@ -517,6 +573,15 @@ tipplt <- function(same, diff, ...) {
 #' @references Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:
 #'   measuring calibration of likelihood ratios. *Forensic Science
 #'   International*, 230(1-3), 156-169. \doi{10.1016/j.forsciint.2013.04.014}
+#'
+#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
+#'   Chapman and Hall/CRC, Boca Raton.
+#'
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   of forensic automatic likelihood ratio methods. In the same handbook,
+#'   chapter 7.
 #' @srrstats {EA5.0a} Text sizes are the device defaults; `cex` and other
 #'   graphical parameters reach graphics::plot() through `...`.
 #' @srrstats {EA5.4} Axis ticks come from graphics::plot(), via pretty().

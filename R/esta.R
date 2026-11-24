@@ -80,6 +80,9 @@
 #' one of the seven; `level` outside (0, 1); `per` not one positive
 #' number; arguments of different lengths (a length of 1 is repeated).
 #'
+#' Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
+#' proportion and for a false positive probability.
+#'
 #' @param x The events: whole numbers from 0; `NA` allowed.
 #' @param n `NULL` for a count, or the trials of a proportion: whole
 #'   numbers from 1, none below its `x`.
@@ -126,6 +129,10 @@
 #'
 #'   National Cancer Institute. SEER*Stat help: Byar approximate
 #'   confidence limits for the standardized incidence ratio.
+#'
+#'   Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+#'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
+#'   Forensic Statistics*, chapter 2. Chapman and Hall/CRC, Boca Raton.
 #' @seealso [grprr()] for rates and proportions of groups and their
 #'   ratios; [svypci()] for a proportion from a complex survey;
 #'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions

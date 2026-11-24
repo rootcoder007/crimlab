@@ -170,6 +170,11 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' without a measurement, non-finite values, `bg` not from `tlvc()`, and in
 #' `tlvlr()` a covariance matrix that is not positive definite.
 #'
+#' The two-level model is the common-source model of Neumann, Hendricks and
+#' Ausdemore (2021, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there
+#' univariate, and close in form to the two-covariance model of Morrison et al.
+#' (2021, ch. 20, sec. 20.5.3).
+#'
 #' @param x The reference measurements: a numeric matrix, one row per
 #'   observation and one column per variable.
 #' @param item The item of each row: labels, every item at least once, some
@@ -186,6 +191,15 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #'   evidence in the form of multivariate data. *Journal of the Royal
 #'   Statistical Society, Series C*, 53(1), 109-122.
 #'   \doi{10.1046/j.0035-9254.2003.05271.x}
+#'
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support
+#'   for conclusions in fingerprint examinations. In Banks, D., Kafadar, K.,
+#'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+#'   chapter 13. Chapman and Hall/CRC, Boca Raton.
+#'
+#'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
+#'   Lozano-Diez, A. (2021). Statistical models in forensic voice comparison. In
+#'   the same handbook, chapter 20.
 #' @examples
 #' set.seed(1)
 #' th <- matrix(rnorm(20, 10, 2), 10, 2)
@@ -705,6 +719,9 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' of `wval` points at that shift are compared with windows at other
 #' shifts by a standardised Wilcoxon rank-sum statistic.
 #'
+#' VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
+#' methods that measure the similarity of two marks from 2D and 3D images.
+#'
 #' @param a,b The two profiles: finite numbers (heights along the mark).
 #' @param wopt,wval The window lengths of the optimisation and validation
 #'   steps: whole numbers from 2 with `wval <= wopt`.
@@ -720,6 +737,12 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #'   Hadler, J. R. and Morris, M. D. (2018). An improved version of a
 #'   tool mark comparison algorithm. *Journal of Forensic Sciences*, 63(3),
 #'   849-855. \doi{10.1111/1556-4029.13640}
+#'
+#'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
+#'   (2021). An introduction to firearms examination for researchers in
+#'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
+#'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
+#'   Raton.
 #' @examples
 #' set.seed(1)
 #' m <- cumsum(rnorm(700))

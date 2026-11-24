@@ -74,6 +74,10 @@
 #' one or two numbers from 0 to 1, `range` not strictly between 0 and 1,
 #' a marker too large for exact computation, nobody typed.
 #'
+#' Dawid and Mortera (2021, ch. 8, secs. 8.5.3 and 8.5.4) treat complex family
+#' cases and mutation with object-oriented Bayesian networks; this function
+#' computes such pedigree likelihoods by exact elimination.
+#'
 #' @param ped The first tree: a data frame with columns `id`, `fid` and
 #'   `mid` (the person, the father, the mother), one row per person; a
 #'   founder has both parents missing, `""` or `0`. A parent must be a
@@ -113,6 +117,10 @@
 #'   Simonsson, I. and Mostad, P. (2016). Stationary mutation models.
 #'   *Forensic Science International: Genetics*, 23, 217-225.
 #'   \doi{10.1016/j.fsigen.2016.04.005}
+#'
+#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+#'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
+#'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
 #' @seealso [kinidx()] and [patidx()] for single relationships, [lrpost()]
 #'   to combine a ratio with prior odds.
 #' @examples
