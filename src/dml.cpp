@@ -1115,7 +1115,9 @@ CLAB_CATCH(-1)
 int clab_ulcate(const double *x, int n, int p, const double *y, const double *d, const int *fold, int nf,
                 const clab_lrn *ly, const clab_lrn *ld, const clab_lrn *lt, double clip, int fit, double *pred,
                 double *u, double *tau, double *work, int *iwork) CLAB_TRY {
-  if (n < 2 || p < 1 || nf < 2 || nf > n || fit < 0 || fit > 1) return CLAB_EARG;
+  if (n < 2 || p < 1 || nf < 2 || nf > n || fit < 0 || fit > 3) return CLAB_EARG;
+  const bool oof = (fit & 2) != 0;
+  fit &= 1;
   for (int i = 0; i < n; ++i) {
     if (fold[i] < 0 || fold[i] >= nf) return CLAB_EARG;
     if (d[i] != 0.0 && d[i] != 1.0) return CLAB_EDOM;
@@ -1152,9 +1154,26 @@ int clab_ulcate(const double *x, int n, int p, const double *y, const double *d,
     if (std::fabs(r) < clip) r = r >= 0 ? clip : -clip;
     u[i] = (y[i] - pred[i]) / r;
   }
-  for (int i = 0; i < n; ++i) tr[i] = i;
-  const int rc = nfit(*lt, 0, x, n, p, u, tr, n, tr, n, lt->seed, tau, work, liwk);
-  if (rc != CLAB_OK) return rc;
+  if (oof) {
+    // tau of each fold from lt fitted to u on the other folds
+    for (int f = 0; f < nf; ++f) {
+      int mt = 0, me = 0;
+      for (int i = 0; i < n; ++i) {
+        if (fold[i] == f) {
+          te[me++] = i;
+        } else {
+          tr[mt++] = i;
+        }
+      }
+      const unsigned int sd = lt->seed + 7919U * static_cast<unsigned int>(16 + f);
+      const int rc = nfit(*lt, 0, x, n, p, u, tr, mt, te, me, sd, tau, work, liwk);
+      if (rc != CLAB_OK) return rc;
+    }
+  } else {
+    for (int i = 0; i < n; ++i) tr[i] = i;
+    const int rc = nfit(*lt, 0, x, n, p, u, tr, n, tr, n, lt->seed, tau, work, liwk);
+    if (rc != CLAB_OK) return rc;
+  }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(tau[i])) return CLAB_EDOM;
   }

@@ -29,6 +29,21 @@
 #' The effect at a row is a model's prediction for cases like it, not a
 #' measured effect on that person.
 #'
+#' With `oof = TRUE` the final fit is cross-fitted on the folds of `fold`:
+#' \deqn{\hat\tau(x_i) = \hat\tau_{-k(i)}(x_i),}{tau(x_i) =
+#'   tau_-k(i)(x_i),}
+#' \eqn{\hat\tau_{-k}}{tau_-k} being `lrnt` fitted to \eqn{u} on the rows
+#' outside fold \eqn{k}, so that no row's own pseudo-outcome enters its
+#' effect. The in-sample `tau` (`oof = FALSE`, the default, as Kunzel et
+#' al. describe the learner) must not be used to rank rows, to form groups
+#' ([cateq()]), to test calibration ([catcal()]) or to choose whom to treat:
+#' a flexible `lrnt` reproduces each row's own noisy \eqn{u_i}, so a
+#' ranking on it follows the noise and the groups' scores are biased
+#' apart. Use `oof = TRUE` for those (with `"glm"` the two differ little).
+#' The out-of-fold effects come from `nf` fits of `lrnt` rather than one,
+#' each on \eqn{(nf - 1) / nf}{(nf - 1) / nf} of the rows; `ate` is then
+#' their mean.
+#'
 #' @inheritParams dmlx
 #' @param y The outcome: one finite number per row of `x`.
 #' @param d The treatment: 0 or 1, both present.
@@ -45,6 +60,9 @@
 #'   0.5.
 #' @param pred `NULL` to learn `m` and `e`, or their predictions: a matrix
 #'   with one row per observation and two columns, `m` then `e`.
+#' @param oof `FALSE` to fit `tau` on all the rows and predict the same
+#'   rows; `TRUE` to predict each fold's rows from `lrnt` fitted on the
+#'   other folds (see Details).
 #' @inheritParams dmlx
 #' @return An object of class `ulcate`, a list: `tau`, the effect at each
 #'   row; `ate`, its mean; `u`, the pseudo-outcome; `pred`, the
@@ -72,9 +90,9 @@ ulcate <- function(y, d, x, fold, lrn = "lasso", lrnd = lrn, lrnt = "glm",
                    clip = 0.01, alpha = 0.5, nlam = 100, nfin = 5, tol = 1e-7,
                    scr = TRUE, hon = FALSE, ntree = 500, mtry = NULL,
                    pred = NULL, stk = c("glm", "lasso", "forest"), nstk = 5,
-                   disc = FALSE, seed = 1) {
+                   disc = FALSE, seed = 1, oof = FALSE) {
   .Call(C_clab_r_ulcate, y, d, x, fold, lrn, lrnd, lrnt, clip, alpha, nlam,
-        nfin, tol, scr, hon, ntree, mtry, pred, stk, nstk, disc, seed)
+        nfin, tol, scr, hon, ntree, mtry, pred, stk, nstk, disc, seed, oof)
 }
 
 #' @rdname ulcate

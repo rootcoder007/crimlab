@@ -4954,7 +4954,9 @@ int64_t clab_ulcsz(int n, int p, const clab_lrn *ly, const clab_lrn *ld, const c
  * (learner ly) and of the propensity P(d = 1 | x) (ld, as a probability);
  * otherwise pred holds them. u (n): the pseudo-outcome (y - m) / (d - e),
  * its denominator moved to clip (0 < clip < 0.5) or -clip when nearer 0;
- * tau (n): learner lt fitted to u on all the rows, at the rows. CLAB_EDOM
+ * tau (n): learner lt fitted to u on all the rows, at the rows; with bit 2
+ * of fit set (fit 2 or 3; bit 1 is the learning of pred), out of fold:
+ * each fold's tau from lt fitted to u on the other folds. CLAB_EDOM
  * for a treatment that is not 0 or 1, a bad clip or a value that is not
  * finite. */
 int clab_ulcate(const double *x, int n, int p, const double *y, const double *d, const int *fold, int nf,

@@ -734,8 +734,9 @@ SEXP C_clab_r_suplrn(SEXP x, SEXP y, SEXP fam, SEXP lrns, SEXP nfold, SEXP fold,
 
 SEXP C_clab_r_ulcate(SEXP y, SEXP d, SEXP x, SEXP fold, SEXP lrn, SEXP lrnd, SEXP lrnt, SEXP clip, SEXP alpha,
                      SEXP nlam, SEXP nfin, SEXP tol, SEXP scr, SEXP hon, SEXP ntree, SEXP mtry, SEXP pred,
-                     SEXP stk, SEXP nstk, SEXP disc, SEXP seed) {
+                     SEXP stk, SEXP nstk, SEXP disc, SEXP seed, SEXP oof) {
   clab::who = "ulcate";
+  clab::lgl(oof, "oof", 1);
   int n, p;
   SEXP xv = PROTECT(rl::mat(x, "x", &n, &p));
   if (n < 4 || p < 1) fail("`x` must have at least four rows and one column.");
@@ -790,6 +791,7 @@ SEXP C_clab_r_ulcate(SEXP y, SEXP d, SEXP x, SEXP fold, SEXP lrn, SEXP lrnd, SEX
   int *iw = rl::ialloc(static_cast<double>(niw) + 1);
   SEXP u = PROTECT(Rf_allocVector(REALSXP, n));
   SEXP tau = PROTECT(Rf_allocVector(REALSXP, n));
+  if (LOGICAL_RO(oof)[0]) fit |= 2;
   const int rc = clab_ulcate(REAL_RO(xv), n, p, REAL_RO(yv), REAL_RO(dv), fv, nf, &ly, &ld, &lt, cl, fit, REAL(pr),
                              REAL(u), REAL(tau), w, iw);
   if (rc == CLAB_EDOM) fail("no estimate: a learner failed, or a prediction is not finite.");

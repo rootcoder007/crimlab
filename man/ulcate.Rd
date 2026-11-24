@@ -26,7 +26,8 @@ ulcate(
   stk = c("glm", "lasso", "forest"),
   nstk = 5,
   disc = FALSE,
-  seed = 1
+  seed = 1,
+  oof = FALSE
 )
 
 \method{print}{ulcate}(x, ...)
@@ -91,6 +92,10 @@ weights summing to 1.}
 \item{seed}{The seed of the inner folds and of the forests: one number,
 at least 0.}
 
+\item{oof}{\code{FALSE} to fit \code{tau} on all the rows and predict the same
+rows; \code{TRUE} to predict each fold's rows from \code{lrnt} fitted on the
+other folds (see Details).}
+
 \item{...}{Not used by \code{print()}.}
 }
 \value{
@@ -128,6 +133,21 @@ the effects are not causal; Nie and Wager (2021) show the U-learner is
 unstable where \eqn{d - e} is small, which the clipping only bounds.
 The effect at a row is a model's prediction for cases like it, not a
 measured effect on that person.
+
+With \code{oof = TRUE} the final fit is cross-fitted on the folds of \code{fold}:
+\deqn{\hat\tau(x_i) = \hat\tau_{-k(i)}(x_i),}{tau(x_i) =
+  tau_-k(i)(x_i),}
+\eqn{\hat\tau_{-k}}{tau_-k} being \code{lrnt} fitted to \eqn{u} on the rows
+outside fold \eqn{k}, so that no row's own pseudo-outcome enters its
+effect. The in-sample \code{tau} (\code{oof = FALSE}, the default, as Kunzel et
+al. describe the learner) must not be used to rank rows, to form groups
+(\code{\link[=cateq]{cateq()}}), to test calibration (\code{\link[=catcal]{catcal()}}) or to choose whom to treat:
+a flexible \code{lrnt} reproduces each row's own noisy \eqn{u_i}, so a
+ranking on it follows the noise and the groups' scores are biased
+apart. Use \code{oof = TRUE} for those (with \code{"glm"} the two differ little).
+The out-of-fold effects come from \code{nf} fits of \code{lrnt} rather than one,
+each on \eqn{(nf - 1) / nf}{(nf - 1) / nf} of the rows; \code{ate} is then
+their mean.
 }
 \examples{
 set.seed(6)
