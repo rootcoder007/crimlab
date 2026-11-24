@@ -4,7 +4,7 @@
 \alias{kinidx}
 \title{Kinship index}
 \usage{
-kinidx(g1, g2, freq, rel = "parent")
+kinidx(g1, g2, freq, rel = "parent", theta = 0)
 }
 \arguments{
 \item{g1, g2}{The two genotypes: two-column matrices of allele labels, one
@@ -19,6 +19,9 @@ position, so only names protect against a mismatch.}
 siblings, grandparent or uncle) or \code{"cousin"}, or the three
 probabilities of sharing 0, 1 and 2 alleles by descent. Names are
 matched exactly, in lower case.}
+
+\item{theta}{The coancestry coefficient: one number from 0 up to, not
+including, 1 (0, the default, ignores population structure).}
 }
 \value{
 A list: \code{locus}, a data frame with \code{locus} and \code{idx}; \code{log10idx},
@@ -28,12 +31,14 @@ of the relationship at even prior odds.
 Errors: genotypes or frequencies of different shapes, or loci whose
 names differ; a frequency not above 0 and at most 1, or two different
 frequencies for the alleles of a homozygote; a \code{rel} that is not one of
-the names nor three probabilities from 0 that sum to 1.
+the names nor three probabilities from 0 that sum to 1; a \code{theta}
+outside \eqn{[0, 1)}.
 }
 \description{
 The weight of two DNA profiles for a stated relationship against no
 relationship, locus by locus and overall. Loci are taken as independent;
-there is no allowance for mutation or coancestry. See \code{proof("kinidx")}.
+there is no allowance for mutation; coancestry enters through \code{theta}.
+See \code{proof("kinidx")}.
 }
 \details{
 With \eqn{k_0, k_1, k_2} the probabilities that the two people share 0,
@@ -58,6 +63,33 @@ product over loci, \eqn{\mathrm{KI} = \prod_l \mathrm{KI}_l}{KI =
 prod_l KI_l}, and \code{post} is \eqn{\mathrm{KI} / (1 + \mathrm{KI})}{KI / (1
 + KI)}, the probability of the relationship when it and no relationship
 were equally likely beforehand.
+}
+\section{Coancestry}{
+
+With \eqn{\theta}{theta} = \code{theta} above 0, the alleles of the two
+people that are not identical by descent are drawn by the sampling
+formula \eqn{\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
+\theta) p_y] / [1 + (n - 1) \theta]}{Pr(y | n_y of n) = (n_y theta +
+(1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3), as
+Weir (2021, sec. 12.2.2.1) does for related people in a structured
+population. For \eqn{G_1 = ab}{G1 = ab} and \eqn{G_2 = cd}{G2 = cd},
+with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
+alleles \eqn{S},
+\deqn{P_0 = m \Pr(c \mid ab) \Pr(d \mid abc), \quad P_1 =
+\sum_{(x, y)} \frac{n_x(ab)}{2} \Pr(y \mid ab), \quad
+\mathrm{KI} = k_0 + k_1 \frac{P_1}{P_0} + k_2 \frac{1(G_2 =
+G_1)}{P_0},}{P0 = m Pr(c | ab) Pr(d | abc), P1 = sum_(x, y) n_x(ab) / 2
+Pr(y | ab), KI = k0 + k1 P1 / P0 + k2 1(G2 = G1) / P0,}
+where \eqn{m} is 2 for a heterozygous \eqn{G_2}{G2} and 1 otherwise,
+the sum runs over the orderings \eqn{(x, y)} of \eqn{G_2}{G2} (one
+for a homozygote: \eqn{x} the allele shared by descent, \eqn{y} the
+other), and \eqn{n_x(ab)} counts \eqn{x} in \eqn{G_1}{G1}. With
+\eqn{\theta = 0} this is the index above. For example
+\eqn{G_1 = uv}{G1 = uv}, \eqn{G_2 = uw}{G2 = uw} gives
+\eqn{k_0 + k_1 (1 + 2\theta) / (4 [\theta + (1 - \theta) p_u])}{k0 +
+k1 (1 + 2 theta) / (4 (theta + (1 - theta) p_u))}. The frequency of an
+allele of \eqn{G_2}{G2} that \eqn{G_1}{G1} lacks cancels, so \code{freq}
+still holds only those of \code{g1}.
 
 The index weighs the DNA for one relationship against one alternative;
 it is not the probability that the people are related, and \code{post}
@@ -65,8 +97,11 @@ depends on prior odds of 1 that a court or analyst may not accept.
 Frequencies must come from a database for the relevant population; a
 locus with a mutation between true relatives can give an index of 0.
 }
+
 \examples{
 kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
+kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",
+       theta = 0.03)$locus
 }
 \references{
 Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
@@ -76,8 +111,12 @@ Sunderland, MA. Chapter 7.
 Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
 relatedness analysis: modern data and new challenges. \emph{Nature Reviews
 Genetics}, 7(10), 771-780. \doi{10.1038/nrg1960}
+
+Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.
+Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 }
 \seealso{
 \code{\link[=patidx]{patidx()}} for paternity with the mother typed, \code{\link[=gtmp]{gtmp()}} for a
-match with an unrelated person.
+match with an unrelated person or (\code{rel}) a relative.
 }

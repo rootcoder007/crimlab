@@ -1452,7 +1452,66 @@ SEXP loci(std::initializer_list<SEXP> gs, SEXP freq, const char *const *nm,
   return b;
 }
 
-SEXP kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel) {
+// The kinship index of one locus with coancestry th (Weir 2021, secs.
+// 12.2.2.1 and 12.3): genotypes a b and c d (allele codes), pa and pb the
+// frequencies of a and b, k the IBD probabilities. By the sampling formula
+// Pr(y | n alleles seen) = (n_y th + (1 - th) p_y) / (1 + (n - 1) th),
+// KI = k0 + k1 P1 / P0 + k2 P2 / P0 with P0 = P(G2 | G1, 0 IBD), P1 = P(G2 |
+// G1, 1 IBD), P2 = 1 when G2 is G1. The frequency of an allele of G2 not in
+// G1 cancels from every ratio, so 1 stands in for it.
+double kinth(int a, int b, int c, int d, double pa, double pb, const double *k, double th) {
+  const auto fr = [&](int y) { return y == a ? pa : y == b ? pb : 1.0; };
+  const auto pr = [&](int y, const int *s, int n) {
+    int m = 0;
+    for (int i = 0; i < n; ++i) m += s[i] == y;
+    return (m * th + (1 - th) * fr(y)) / (1 + (n - 1) * th);
+  };
+  const int g1[2] = {a, b}, s3[3] = {a, b, c};
+  const double p0 = (c == d ? 1 : 2) * pr(c, g1, 2) * pr(d, s3, 3);
+  double p1 = 0.5 * ((c == a) + (c == b)) * pr(d, g1, 2);
+  if (c != d) p1 += 0.5 * ((d == a) + (d == b)) * pr(c, g1, 2);
+  const bool eq = (a == c && b == d) || (a == d && b == c);
+  return k[0] + k[1] * p1 / p0 + (eq ? k[2] / p0 : 0.0);
+}
+
+// The paternity index of one locus with coancestry th (Weir 2021, Table
+// 12.4): child c1 c2 (frequencies p1 p2), mother m, alleged father af. The
+// numerator is Mendel's; in the denominator the paternal allele is drawn
+// after the four alleles of the mother and the alleged father.
+double patth(int c1, int c2, double p1, double p2, const int *m, const int *af, double th) {
+  const int s[4] = {m[0], m[1], af[0], af[1]};
+  const auto pr = [&](int y, double py) {
+    int n = 0;
+    for (int v : s) n += v == y;
+    return (n * th + (1 - th) * py) / (1 + 3 * th);
+  };
+  double num = 0.0, den = 0.0;
+  for (int i = 0; i < 2; ++i) {
+    const int g = m[i];
+    if (c1 == c2) {
+      if (g == c1) den += 0.5 * pr(c1, p1);
+    } else {
+      if (g == c1) den += 0.5 * pr(c2, p2);
+      if (g == c2) den += 0.5 * pr(c1, p1);
+    }
+    for (int j = 0; j < 2; ++j) {
+      const int h = af[j];
+      if ((g == c1 && h == c2) || (g == c2 && h == c1)) num += 0.25;
+    }
+  }
+  return den > 0.0 ? num / den : std::nan("");
+}
+
+// .th(): the coancestry coefficient, one number from 0 up to 1.
+double th01(SEXP theta) {
+  const double th = clab::val1(theta);
+  if (std::isnan(th) || th < 0 || th >= 1) {
+    fail("`theta` must be one number from 0 up to, not including, 1.");
+  }
+  return th;
+}
+
+SEXP kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel, SEXP theta) {
   SEXP a = PROTECT(gt(g1, "g1", -1));
   const int nr = nrow(a);
   SEXP b = PROTECT(gt(g2, "g2", nr));
@@ -1463,12 +1522,20 @@ SEXP kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel) {
   const double *f = gf(VECTOR_ELT(al, 3), a, "g1");
   double k[3];
   kin(rel, k);
+  const double th = th01(theta);
   SEXP g[2] = {a, b};
   int *c[2];
   codes(g, 2, nr, c, "g1");
   SEXP ix = PROTECT(real(nr));
   kchk(clab_kinidx(c[0], c[1], f, nr, k, REAL(ix)),
        ".idx(g1, .Call(C_clab_kinidx, .code(g1, u), .code(g2, u), f, k))");
+  if (th > 0) {
+    double *x = REAL(ix);
+    for (int i = 0; i < nr; ++i) {
+      x[i] = kinth(c[0][2 * i], c[0][2 * i + 1], c[1][2 * i], c[1][2 * i + 1],
+                   f[2 * i], f[2 * i + 1], k, th);
+    }
+  }
   SEXP out = idx(src, ix);
   UNPROTECT(4);
   return out;
@@ -1478,17 +1545,18 @@ SEXP kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel) {
 
 extern "C" {
 
-SEXP C_clab_r_kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel) {
+SEXP C_clab_r_kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel, SEXP theta) {
   clab::who = "kinidx";
-  return kinidx(g1, g2, freq, rel);
+  return kinidx(g1, g2, freq, rel, theta);
 }
 
-SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother) {
+SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother,
+                     SEXP theta) {
   clab::who = "patidx";
-  // if (is.null(mother)) return(kinidx(child, father, freq, "parent"))
+  // if (is.null(mother)) return(kinidx(child, father, freq, "parent", theta))
   if (Rf_isNull(mother)) {
     SEXP rel = PROTECT(Rf_mkString("parent"));
-    SEXP out = kinidx(child, father, freq, rel);
+    SEXP out = kinidx(child, father, freq, rel, theta);
     UNPROTECT(1);
     return out;
   }
@@ -1502,6 +1570,7 @@ SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother) {
   fa = VECTOR_ELT(al, 2);
   mo = VECTOR_ELT(al, 3);
   const double *f = gf(VECTOR_ELT(al, 4), c, "child");
+  const double th = th01(theta);
   SEXP g[3] = {c, fa, mo};
   int *k[3];
   codes(g, 3, nr, k, "child");
@@ -1509,6 +1578,13 @@ SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother) {
   kchk(clab_patidx(k[0], k[2], k[1], f, nr, REAL(ix)),
        ".idx(child, .Call(C_clab_patidx, .code(child, u), .code(mother, u), "
        ".code(father, u), f))");
+  if (th > 0) {
+    double *x = REAL(ix);
+    for (int i = 0; i < nr; ++i) {
+      x[i] = patth(k[0][2 * i], k[0][2 * i + 1], f[2 * i], f[2 * i + 1],
+                   k[2] + 2 * i, k[1] + 2 * i, th);
+    }
+  }
   SEXP out = idx(src, ix);
   UNPROTECT(5);
   return out;

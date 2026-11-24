@@ -125,3 +125,144 @@ test_that("gtmp(w =) mixes subpopulations over the whole profile", {
   expect_error(gtmp(p, q[1:2, ], hom = hom, w = w),
                "`q` must be NULL or a matrix of the shape of `p`")
 })
+
+# the joint chance of two unordered genotypes under IBD probabilities k
+# by enumeration of ordered genotypes and the sampling formula
+kjoint <- function(g1, g2, k, freq, th) {
+  ord <- function(g) unique(list(g, rev(g)))
+  tot <- 0
+  for (x in ord(g1)) {
+    for (y in ord(g2)) {
+      p0 <- sfp(c(x, y), freq, th)
+      p1 <- 0
+      for (i in 1:2) {
+        for (j in 1:2) {
+          if (y[j] == x[i]) p1 <- p1 + 0.25 * sfp(c(x, y[3 - j]), freq, th)
+        }
+      }
+      p2 <- (0.5 * all(y == x) + 0.5 * all(y == rev(x))) * sfp(x, freq, th)
+      tot <- tot + k[1] * p0 + k[2] * p1 + k[3] * p2
+    }
+  }
+  tot
+}
+
+test_that("kinidx(theta =) follows the sampling formula", {
+  fr <- c("10" = 0.15, "12" = 0.1, "14" = 0.2, "15" = 0.25, "16" = 0.05)
+  gs <- list(c("12", "14"), c("12", "12"), c("14", "12"), c("12", "15"),
+             c("15", "16"), c("14", "14"), c("16", "16"), c("10", "12"))
+  ks <- list(parent = c(0, 1, 0), sibling = c(0.25, 0.5, 0.25),
+             half = c(0.5, 0.5, 0), cousin = c(0.75, 0.25, 0))
+  for (th in c(0.01, 0.05)) {
+    for (g1 in gs[1:3]) {
+      for (g2 in gs) {
+        for (rl in names(ks)) {
+          ki <- kjoint(g1, g2, ks[[rl]], fr, th) /
+            kjoint(g1, g2, c(1, 0, 0), fr, th)
+          r <- kinidx(as.numeric(g1), as.numeric(g2), unname(fr[g1]),
+                      rel = rl, theta = th)
+          expect_equal(r$locus$idx, ki, tolerance = 1e-12,
+                       label = paste(g1, g2, rl, th, collapse = " "))
+        }
+      }
+    }
+  }
+  # worked value: half siblings uv, uw, p_u 0.1, theta 0.03, by hand
+  r <- kinidx(c(12, 14), c(12, 15), c(0.1, 0.2), rel = "half", theta = 0.03)
+  expect_equal(r$locus$idx, 0.5 + 0.5 * 1.06 / (4 * 0.127),
+               tolerance = 1e-14)
+  expect_equal(r$locus$idx, 1.5433, tolerance = 1e-4)
+  expect_equal(r$log10idx, log10(r$locus$idx))
+  expect_equal(r$post, r$locus$idx / (1 + r$locus$idx), tolerance = 1e-14)
+  # theta 0 is the index without coancestry; names of loci kept
+  g1 <- rbind(L1 = c(12, 14), L2 = c(8, 8))
+  g2 <- rbind(L2 = c(8, 9), L1 = c(14, 15))
+  fq <- rbind(L1 = c(0.1, 0.2), L2 = c(0.3, 0.3))
+  expect_identical(kinidx(g1, g2, fq, "sibling", theta = 0),
+                   kinidx(g1, g2, fq, "sibling"))
+  a <- kinidx(g1, g2, fq, "sibling", theta = 0.02)
+  expect_identical(a$locus$locus, c("L1", "L2"))
+  expect_equal(a$log10idx, sum(log10(a$locus$idx)))
+  # a larger theta moves the index of a shared rare allele towards 1
+  i <- vapply(c(0, 0.01, 0.05, 0.2), function(t) {
+    kinidx(c(12, 14), c(12, 15), c(0.1, 0.2), rel = "half", theta = t)$
+      locus$idx
+  }, 0)
+  expect_true(all(diff(i) < 0))
+  expect_error(kinidx(c(12, 14), c(12, 14), c(0.1, 0.2), theta = 1),
+               "`theta` must be one number from 0 up to, not including, 1")
+  expect_error(kinidx(c(12, 14), c(12, 14), c(0.1, 0.2), theta = -0.1),
+               "`theta` must be one number")
+  expect_error(kinidx(c(12, 14), c(12, 14), c(0.1, 0.2), theta = c(0, 0)),
+               "`theta` must be one number")
+})
+
+test_that("patidx(theta =) reproduces Table 12.4 of Weir (2021)", {
+  pu <- 0.1
+  pv <- 0.2
+  pw <- 0.3
+  fr <- c(u = pu, v = pv, w = pw, x = 0.05)
+  th <- 0.03
+  # the denominator by the sampling formula, conditional on the four
+  # alleles of the mother and the alleged father
+  pi2 <- function(m, ch, af) {
+    s <- c(m, af)
+    den <- 0
+    for (g in m) {
+      if (g %in% ch) {
+        y <- if (ch[1] == g) ch[2] else ch[1]
+        den <- den + 0.5 * sfp(c(s, y), fr, th) / sfp(s, fr, th)
+      }
+    }
+    num <- 0
+    for (g in m) {
+      for (h in af) num <- num + 0.25 * identical(sort(c(g, h)), sort(ch))
+    }
+    num / den
+  }
+  tab <- list(
+    list(c("u", "u"), c("u", "u"), c("u", "u"),
+         (1 + 3 * th) / (4 * th + (1 - th) * pu)),
+    list(c("u", "u"), c("u", "u"), c("u", "v"),
+         (1 + 3 * th) / (2 * (3 * th + (1 - th) * pu))),
+    list(c("u", "u"), c("u", "v"), c("v", "v"),
+         (1 + 3 * th) / (2 * th + (1 - th) * pv)),
+    list(c("u", "u"), c("u", "v"), c("u", "v"),
+         (1 + 3 * th) / (2 * (th + (1 - th) * pv))),
+    list(c("u", "u"), c("u", "v"), c("v", "w"),
+         (1 + 3 * th) / (2 * (th + (1 - th) * pv))),
+    list(c("u", "v"), c("u", "u"), c("u", "u"),
+         (1 + 3 * th) / (3 * th + (1 - th) * pu)),
+    # printed with pi_v; pi_u by the derivation (1 / (2 p_u) at theta 0)
+    list(c("u", "v"), c("u", "u"), c("u", "v"),
+         (1 + 3 * th) / (2 * (2 * th + (1 - th) * pu))),
+    list(c("u", "v"), c("u", "w"), c("w", "w"),
+         (1 + 3 * th) / (2 * th + (1 - th) * pw)),
+    list(c("u", "v"), c("u", "w"), c("u", "w"),
+         (1 + 3 * th) / (2 * (th + (1 - th) * pw))),
+    list(c("u", "v"), c("u", "w"), c("w", "x"),
+         (1 + 3 * th) / (2 * (th + (1 - th) * pw))))
+  for (r in tab) {
+    m <- r[[1]]
+    ch <- r[[2]]
+    af <- r[[3]]
+    got <- patidx(ch, af, unname(fr[ch]), mother = m, theta = th)$locus$idx
+    expect_equal(got, r[[4]], tolerance = 1e-13,
+                 label = paste(c(m, ch, af), collapse = ""))
+    expect_equal(got, pi2(m, ch, af), tolerance = 1e-13)
+  }
+  # worked value: M uu, C uu, AF uu, p_u 0.1, theta 0.03: 1.09 / 0.217
+  expect_equal(patidx(c(1, 1), c(1, 1), c(0.1, 0.1), mother = c(1, 1),
+                      theta = 0.03)$locus$idx, 1.09 / 0.217,
+               tolerance = 1e-14)
+  expect_identical(patidx(c(12, 14), c(14, 15), c(0.1, 0.2), c(12, 12), 0),
+                   patidx(c(12, 14), c(14, 15), c(0.1, 0.2), c(12, 12)))
+  # a mother who cannot be the mother: NaN, as without theta
+  expect_true(is.nan(patidx(c(12, 14), c(14, 15), c(0.1, 0.2), c(9, 9),
+                            theta = 0.01)$locus$idx))
+  # without the mother: kinidx() of a parent with theta
+  expect_identical(patidx(c(12, 14), c(14, 15), c(0.1, 0.2), theta = 0.02),
+                   kinidx(c(12, 14), c(14, 15), c(0.1, 0.2), "parent", 0.02))
+  expect_error(patidx(c(12, 14), c(14, 15), c(0.1, 0.2), c(12, 12),
+                      theta = NA), "`theta` must be one number")
+})
