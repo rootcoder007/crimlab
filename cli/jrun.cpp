@@ -2014,6 +2014,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jlcmp.inc"
 #include "jcbk.inc"
 #include "jrfp.inc"
+#include "jlrp.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2685,6 +2686,7 @@ const Ent ents[] = {
     {"optbs", "fit perf data nboot? seed?", cbj::optbs},
     {"lrncmp", "x y lrns? test? nfold? cw? fold? cut? seed?", lc::lrncmp},
     {"rfprd", "mdl newx type?", rfprd},
+    {"lrprd", "mdl newx type?", lrprd},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
 };

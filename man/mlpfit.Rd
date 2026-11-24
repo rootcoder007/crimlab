@@ -69,7 +69,9 @@ to 4294967295.}
 An object of class \code{mlpfit}, a list: \code{fit}, \eqn{\hat
   f(x_i)}{f(x_i)}; \code{pred}, \eqn{\hat f}{f} at \code{newx}; \code{wts}, the
 weights; \code{value}, \eqn{E(\hat\theta)}{E(theta^)}; \code{iter}; \code{conv};
-\code{size}, \code{fam}, \code{decay}, \code{lev} (the two classes or \code{NULL}) and \code{xi}.
+\code{size}, \code{fam}, \code{decay}, \code{lev} (the two classes or \code{NULL}), \code{xi} and
+\code{mdl}, the network in the portable form of \code{\link[=lrprd]{lrprd()}} (which
+forecasts from it here and outside R).
 \code{predict()} returns the forecasts at \code{newx}; \code{print()} returns the
 object invisibly.
 }

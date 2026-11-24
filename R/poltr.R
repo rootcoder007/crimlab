@@ -224,7 +224,9 @@
 #'   tree below it); `pred`, the action of each row; `total`, the score
 #'   sum of the tree; `value`, `total` over the rows; `base`, the score
 #'   sum of the best single action; `depth`; `exact`, `FALSE` when some
-#'   covariate was cut at quantiles; `names`, the covariates.
+#'   covariate was cut at quantiles; `names`, the covariates; `mdl`, the
+#'   tree in the portable form of [lrprd()] (which forecasts from it here
+#'   and outside R).
 #' @references
 #'   Athey, S. and Wager, S. (2021). Policy learning with observational
 #'   data. *Econometrica*, 89(1), 133-161. \doi{10.3982/ECTA15732}
@@ -265,6 +267,8 @@ poltr <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
               depth = as.integer(depth),
               exact = all(vapply(bn, function(z) z$exact, NA)),
               names = colnames(x))
+  out$mdl <- .lrpqm("poltr", out$tree, colnames(x),
+                    ifelse(is.na(out$tree$col), out$tree$action, 0L))
   class(out) <- "poltr"
   out$pred <- stats::predict(out, x)
   out

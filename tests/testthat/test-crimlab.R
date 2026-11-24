@@ -1819,7 +1819,7 @@ test_that("every exported function answers one valid call in its shape", {
         2.009, 0.805, 1.621, 1.86, 2.223, 0.997, 1.57, 0.487
         ), size = 3, decay = 0.01, maxit = 200)),
       c("fit", "pred", "wts", "value", "iter", "conv", "size", "fam",
-          "decay", "lev", "xi")
+          "decay", "lev", "xi", "mdl")
     ),
     list(
       quote(bartfx(x = structure(c(-0.794, 0.197, 1.002, 1.289,
@@ -2044,7 +2044,7 @@ test_that("every exported function answers one valid call in its shape", {
         0, 0, -1, -2, -1, 3, 2, -1, 4, 1), dim = c(8L, 2L)),
             depth = 1)),
       c("tree", "pred", "total", "value", "base", "depth", "exact",
-          "names")
+          "names", "mdl")
     ),
     list(
       quote(cstcrv(pri = c(0.528795953577576, 0.371419346103412,
@@ -2312,7 +2312,7 @@ test_that("every exported function answers one valid call in its shape", {
         0.263437015745346, -1.44073510618689, 0.240417451116124,
         0.116105035213891, 0.950285926199256, 1.77392625724304
         ), frac = 0.6, seed = 5, depth = 3, minnode = 2)),
-      c("tree", "tau", "leaf", "split", "crit", "names", "level")
+      c("tree", "tau", "leaf", "split", "crit", "names", "level", "mdl")
     ),
     list(
       quote(mcnnm(y = c(0.804648713412841, 1.09129549643388, 0.926247465758877,

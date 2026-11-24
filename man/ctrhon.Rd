@@ -75,7 +75,9 @@ nodes (children after their parent) with \code{node}, \code{var}, \code{col},
 the split), \code{nest} (estimation rows), and for leaves \code{est}, \code{se},
 \code{lo}, \code{hi}; \code{tau}, the estimate of each row's leaf; \code{leaf}, the
 leaf of each row; \code{split}, the training rows; \code{crit}, \eqn{Q} of
-the tree; \code{names}; \code{level}. \code{predict()} gives the estimated effect
+the tree; \code{names}; \code{level}; \code{mdl}, the tree in the portable form of
+\code{\link[=lrprd]{lrprd()}} (which forecasts from it here and outside R).
+\code{predict()} gives the estimated effect
 of the leaf of each row of \code{newx}.
 }
 \description{

@@ -116,7 +116,9 @@ classes one column of shares \eqn{p(k \mid t)}{p(k | t)} per class);
 \code{xerr}, \code{xstd}; the last two \code{NA} without \code{fold}); \code{cp}, the
 complexity of the subtree kept; \code{pred}, the forecasts at \code{newx}
 (classes: a factor); \code{type}, \code{"class"} or \code{"reg"}; and \code{mdl}, the
-whole tree grown at \code{cp}, which \code{predict()} reads. \code{predict()} returns
+whole tree grown at \code{cp}, which \code{predict()} reads, in the portable
+form of \code{\link[=lrprd]{lrprd()}} (which forecasts from it here and outside R; the
+form keeps the \code{cp} chosen). \code{predict()} returns
 the forecasts at the rows of \code{newx} from the subtree kept at its \code{cp}
 (default: the one chosen); \code{print()} and \code{plot()} show the subtree
 kept and return the object invisibly.

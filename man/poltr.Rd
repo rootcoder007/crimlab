@@ -75,7 +75,9 @@ with a value at most \code{cut} go to \code{left}, the others to \code{right}),
 tree below it); \code{pred}, the action of each row; \code{total}, the score
 sum of the tree; \code{value}, \code{total} over the rows; \code{base}, the score
 sum of the best single action; \code{depth}; \code{exact}, \code{FALSE} when some
-covariate was cut at quantiles; \code{names}, the covariates.
+covariate was cut at quantiles; \code{names}, the covariates; \code{mdl}, the
+tree in the portable form of \code{\link[=lrprd]{lrprd()}} (which forecasts from it here
+and outside R).
 
 \code{predict()} returns the action of each row of \code{newx}.
 }

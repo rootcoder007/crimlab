@@ -3933,7 +3933,7 @@ bad("snapln", x = data.frame(lon = 1, lat = 1), seg = sseg)
 # ok(), bad(), js(), arr() and add(); to append after the learners
 # there). The JSON entry takes numeric predictors and returns no stored
 # model, so okl() writes only the components it returns: those named in
-# `keep`, and for cartr() the columns of `tree` without `left`, `cmpl` and
+# `.keep` (the model `mdl` in its portable form, as lrprd() reads it), and for cartr() the columns of `tree` without `left`, `cmpl` and
 # `gain`.
 okl <- function(.f, .keep, ...) {
   args <- list(...)
@@ -3950,11 +3950,11 @@ okl <- function(.f, .keep, ...) {
   if (length(w)) v <- sub("\\}$", paste0(',"warnings":', arr(w), "}"), v)
   add(.f, args, v)
 }
-kc <- c("tree", "cptab", "cp", "pred", "type")
+kc <- c("tree", "cptab", "cp", "pred", "type", "mdl")
 kr <- c("vote", "class", "margin", "noob", "conf", "err", "imp", "pred", "pvote", "lev", "nbag")
-kg <- c("f0", "fit", "pred", "dev", "cvtab", "ntree", "shr", "nsplit", "fam", "lev", "infl")
-ks <- c("dec", "class", "pred", "sv", "coef", "rho", "obj", "iter", "conv", "conf")
-km <- c("fit", "pred", "wts", "value", "iter", "conv")
+kg <- c("f0", "fit", "pred", "dev", "cvtab", "cvpath", "ntree", "shr", "nsplit", "fam", "lev", "infl", "mdl")
+ks <- c("dec", "class", "pred", "sv", "coef", "rho", "obj", "iter", "conv", "conf", "mdl")
+km <- c("fit", "pred", "wts", "value", "iter", "conv", "mdl")
 kb <- c("fit", "pred", "sigma", "acc", "off")
 set.seed(41)
 tx <- matrix(round(rnorm(80 * 3), 3), 80)
@@ -5236,6 +5236,42 @@ ok("rfprd", mdl = rfcls(tx, tc, ntree = 4, seed = 2, keep = TRUE)$mdl, newx = tx
 ok("rfprd", mdl = rfcls(tx, tc, ntree = 4, seed = 2, keep = TRUE)$mdl, newx = tx[1:4, ], type = "clogit")
 bad("rfprd", mdl = list(fmt = "forest"), newx = lx)
 bad("rfprd", mdl = c(rfor(lx, fy, ntree = 1, keep = TRUE)$mdl[1:3], p = 9L), newx = lx)
+# kept models of the learners: the portable form, and lrprd() from it
+# (a model with categories written by R; a forest passed to rfprd())
+set.seed(43)
+cdf <- data.frame(a = round(rnorm(90), 3), g = sample(c("p", "q", "r"), 90, TRUE), b = round(runif(90), 3))
+cyc <- ifelse(cdf$a + (cdf$g == "q") + rnorm(90, sd = 0.4) > 0.5, "hi", "lo")
+cnd <- cdf[1:6, ]
+cnd$g[2] <- "s"
+lry <- round(tx[, 1] + 2 * (tx[, 3] > 0) + tx[, 2] / 3, 3)
+ok("lrprd", mdl = cartr(tx, tc, minsplit = 10, cp = 0.001)$mdl, newx = tx[1:5, ])
+ok("lrprd", mdl = cartr(tx, tc, minsplit = 10, cp = 0.001)$mdl, newx = tx[1:5, ], type = "prob")
+ok("lrprd", mdl = cartr(tx, lry, minsplit = 8)$mdl, newx = tx[1:4, ], type = "node")
+ok("lrprd", mdl = cartr(tx, lry, minsplit = 8)$mdl, newx = tx[1:4, ])
+ok("lrprd", mdl = cartr(cdf, cyc, cp = 0.001)$mdl, newx = cnd)
+ok("lrprd", mdl = sgbst(tx, tb, ntree = 30, nsplit = 2, bag = 1, minnode = 3)$mdl, newx = tx[1:5, ])
+ok("lrprd", mdl = sgbst(tx, tb, ntree = 30, nsplit = 2, bag = 1, minnode = 3)$mdl, newx = tx[1:5, ], type = "link")
+ok("lrprd", mdl = sgbst(tx, tc, fam = "adaboost", ntree = 10)$mdl, newx = tx[1:5, ], type = "class")
+ok("lrprd", mdl = sgbst(tx, tp, fam = "poisson", ntree = 10, minnode = 5)$mdl, newx = tx[1:5, ])
+ok("lrprd", mdl = sgbst(cdf, cdf$a * 2, fam = "gaussian", ntree = 8, minnode = 5)$mdl, newx = cnd)
+ok("lrprd", mdl = svmfit(tx, tc, cost = 2, gamma = 0.5, eps = 1e-6)$mdl, newx = tx[1:4, ], type = "dec")
+ok("lrprd", mdl = svmfit(tx, tc, cost = 2, gamma = 0.5, eps = 1e-6)$mdl, newx = tx[1:4, ])
+ok("lrprd", mdl = mlpfit(tx, tc, size = 2, fam = "binomial", decay = 0.1, w = tw, seed = 7)$mdl, newx = tx[1:4, ], type = "class")
+ok("lrprd", mdl = suppressWarnings(mlpfit(tx, lry, size = 2, wts = seq(-0.5, 0.5, length.out = 11), maxit = 5))$mdl, newx = tx[1:4, ])
+ok("lrprd", mdl = poltr(pqx, score = pqg, depth = 2, minnode = 3)$mdl, newx = pqx)
+ok("lrprd", mdl = ctrhon(pqx, score = pqg, split = pqs, depth = 2, minnode = 3)$mdl, newx = pqx)
+ok("lrprd", mdl = rfor(lx, fy, ntree = 3, seed = 2, keep = TRUE)$mdl, newx = lx[1:5, ])
+bad("lrprd", mdl = list(fmt = "x"), newx = tx)
+bad("lrprd", mdl = replace(cartr(tx, tc)$mdl, "ver", 2L), newx = tx)
+bad("lrprd", mdl = replace(cartr(tx, tc)$mdl, "rgt", list(c(0L, cartr(tx, tc)$mdl$rgt[-1L]))), newx = tx)
+bad("lrprd", mdl = replace(cartr(tx, tc)$mdl, "lev", "fail"), newx = tx)
+bad("lrprd", mdl = replace(svmfit(tx, tc)$mdl, "x", list(matrix(0, 1, 3))), newx = tx)
+bad("lrprd", mdl = svmfit(tx, tc)$mdl, newx = tx, type = "prob")
+bad("lrprd", mdl = sgbst(tx, lry, fam = "gaussian", ntree = 3)$mdl, newx = tx, type = "class")
+bad("lrprd", mdl = replace(sgbst(tx, lry, fam = "gaussian", ntree = 3)$mdl, "ntree", 9L), newx = tx)
+bad("lrprd", mdl = poltr(pqx, score = pqg)$mdl, newx = pqx, type = "class")
+bad("lrprd", mdl = cartr(tx, tc)$mdl, newx = tx[, 1:2])
+bad("lrprd", mdl = cartr(cdf, cyc)$mdl, newx = tx)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)

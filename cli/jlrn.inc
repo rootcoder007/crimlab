@@ -127,6 +127,27 @@ inline Val labs(const std::vector<std::string> &lev, const std::vector<int> &k) 
   return v;
 }
 
+// A learner's model in its portable form ("crimlab model", version 1; the
+// fields are documented in R/lrprd.R), written as R writes it: a vector of
+// one value as that value, of none as [].
+inline Val ivs(const std::vector<int> &v) { return unbox(vints(v)); }
+inline Val mhead(const char *kind, const std::vector<std::string> &nm) {
+  Val m = vobj();
+  put(m, "fmt", vstr("crimlab model"));
+  put(m, "ver", vnum(1));
+  put(m, "kind", vstr(kind));
+  put(m, "p", vnum(static_cast<double>(nm.size())));
+  put(m, "nm", unbox(vstrs(nm)));
+  return m;
+}
+// the categories of p numeric columns: none
+inline void nocat(Val &m, int p) {
+  put(m, "ncat", ivs(std::vector<int>(sat<std::size_t>(p), 0)));
+  Val x = varr();
+  for (int j = 0; j < p; ++j) x.a.push_back(varr());
+  put(m, "xlev", x);
+}
+
 }  // namespace jlrn
 
 bool cartr(Ctx &c, Val &out) {
@@ -314,6 +335,43 @@ bool cartr(Ctx &c, Val &out) {
     put(out, "pred", jlrn::labs(lev, pk));
   }
   put(out, "type", vstr(reg ? "reg" : "class"));
+  // the model lrprd() forecasts from: the whole tree, cut point and gain 0
+  // at a leaf, and for classes p(k | t) as R computes it (prior_k /
+  // N_k(root) times N_k(t), over the row's sum)
+  Val mo = jlrn::mhead("cartr", jlrn::xnm(p));
+  jlrn::nocat(mo, p);
+  put(mo, "lev", vstrs(lev));
+  put(mo, "cp", vnum(cps));
+  std::vector<double> cz = o.cut, gz = o.gain;
+  for (int i = 0; i < nn; ++i) {
+    if (o.var[i] < 0) cz[i] = gz[i] = 0.0;
+  }
+  put(mo, "id", vauto(o.id));
+  put(mo, "var", jlrn::ivs(o.var));
+  put(mo, "cut", vauto(cz));
+  put(mo, "cat", jlrn::ivs(o.cat));
+  put(mo, "cs", jlrn::ivs(o.cs));
+  put(mo, "rgt", jlrn::ivs(o.rgt));
+  put(mo, "cmpl", vauto(o.cmpl));
+  put(mo, "yval", vauto(o.yval));
+  put(mo, "n", jlrn::ivs(o.n));
+  put(mo, "wt", vauto(o.wt));
+  put(mo, "risk", vauto(o.risk));
+  put(mo, "gain", vauto(gz));
+  if (!reg) {
+    std::vector<double> pm(sat<std::size_t>(nn) * K);
+    for (int i = 0; i < nn; ++i) {
+      long double s = 0.0L;
+      for (int j = 0; j < K; ++j) {
+        const double e = o.cnt[sat<std::size_t>(i) * S + j] * (prior[j] / o.cnt[j]);
+        pm[i + sat<std::size_t>(nn) * j] = e;
+        s += e;
+      }
+      for (int j = 0; j < K; ++j) pm[i + sat<std::size_t>(nn) * j] /= static_cast<double>(s);
+    }
+    put(mo, "prob", vmat(pm, nn, K));
+  }
+  put(out, "mdl", mo);
   return true;
 }
 
@@ -525,8 +583,10 @@ bool sgbst(Ctx &c, Val &out) {
   double shr = sh[0];
   int nsp = sat<int>(ns[0]), mbest = ntr;
   Val cvt = vobj();
+  std::vector<double> cvp;
   if (nf) {
-    // the grid with nsplit varying fastest, as expand.grid()
+    // the grid with nsplit varying fastest, as expand.grid(); cvp the
+    // path of each setting, a column each
     std::vector<double> gn, gs, gm, ge;
     double be = HUGE_VAL;
     for (double s : sh.v) {
@@ -539,6 +599,7 @@ bool sgbst(Ctx &c, Val &out) {
         for (int t = 1; t < ntr; ++t) {
           if (o.cv[t] < o.cv[m]) m = t;
         }
+        cvp.insert(cvp.end(), o.cv.begin(), o.cv.end());
         gn.push_back(q);
         gs.push_back(s);
         gm.push_back(m + 1);
@@ -579,12 +640,28 @@ bool sgbst(Ctx &c, Val &out) {
   put(out, "pred", vauto(pf));
   put(out, "dev", vauto(o.dev));
   put(out, "cvtab", nf ? cvt : Val());
+  put(out, "cvpath", nf ? vmat(cvp, ntr, sat<int>(cvp.size() / sat<std::size_t>(ntr))) : Val());
   put(out, "ntree", vnum(mbest));
   put(out, "shr", vnum(shr));
   put(out, "nsplit", vnum(nsp));
   put(out, "fam", vstr(fm[f]));
   put(out, "lev", lev.empty() ? Val() : vstrs(lev));
   put(out, "infl", nvec(jlrn::xnm(p), o.infl.data()));
+  Val md = jlrn::mhead("sgbst", jlrn::xnm(p));
+  jlrn::nocat(md, p);
+  put(md, "fam", vstr(fm[f]));
+  put(md, "lev", vstrs(lev));
+  put(md, "f0", vnum(o.f0));
+  put(md, "ntree", vnum(mbest));
+  put(md, "off", jlrn::ivs(o.m.off));
+  put(md, "var", jlrn::ivs(o.m.var));
+  put(md, "cut", vauto(o.m.cut));
+  put(md, "cat", jlrn::ivs(o.m.cat));
+  put(md, "cs", jlrn::ivs(o.m.cs));
+  put(md, "lft", jlrn::ivs(o.m.lft));
+  put(md, "rgt", jlrn::ivs(o.m.rgt));
+  put(md, "val", vauto(o.m.val));
+  put(out, "mdl", md);
   return true;
 }
 
@@ -657,6 +734,18 @@ bool svmfit(Ctx &c, Val &out) {
   put(out, "iter", vnum(o.iter));
   put(out, "conv", vbool(o.conv != 0));
   put(out, "conf", vmat(conf, 2, 2));
+  // the support vectors as rows of the model
+  std::vector<double> sx(sat<std::size_t>(ns) * p);
+  for (int q = 0; q < ns; ++q) {
+    for (int j = 0; j < p; ++j) sx[q + sat<std::size_t>(ns) * j] = xo[sat<std::size_t>(j) * m + o.sv[q]];
+  }
+  Val md = jlrn::mhead("svmfit", jlrn::xnm(p));
+  put(md, "lev", vstrs(lev));
+  put(md, "gamma", vnum(gamma));
+  put(md, "rho", vnum(o.rho));
+  put(md, "coef", vauto(o.coef));
+  put(md, "x", vmat(sx, ns, p));
+  put(out, "mdl", md);
   return true;
 }
 
@@ -672,9 +761,9 @@ bool mlpfit(Ctx &c, Val &out) {
   const int nw = sz * (p + 2) + 1;
   CK(jlrn::wts(c, n, w));
   std::vector<double> y(sat<std::size_t>(n));
+  std::vector<std::string> lev;
   if (f == 1) {
     std::vector<int> k;
-    std::vector<std::string> lev;
     CK(jlrn::cls(c, c["y"], n, k, lev));
     if (lev.size() != 2) return c.fail("`y` must have two classes.");
     for (int i = 0; i < n; ++i) y[i] = k[i];
@@ -719,6 +808,12 @@ bool mlpfit(Ctx &c, Val &out) {
   put(out, "value", vnum(o.value));
   put(out, "iter", vnum(o.iter));
   put(out, "conv", vbool(o.conv != 0));
+  Val md = jlrn::mhead("mlpfit", jlrn::xnm(p));
+  put(md, "fam", vstr(fm[f]));
+  put(md, "size", vnum(sz));
+  put(md, "lev", vstrs(lev));
+  put(md, "wts", vauto(o.wts));
+  put(out, "mdl", md);
   return true;
 }
 
