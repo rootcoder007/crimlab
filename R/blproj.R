@@ -1,6 +1,7 @@
 # The effect score of each row, G1 - G0, from the nuisances, a two-column
 # score matrix or a vector of effect scores.
 .pqdf <- function(fn, y, d, m1, m0, ps, score) {
+  score <- .pqdml(fn, score)
   if (!is.null(score) && !is.matrix(score)) {
     return(as.vector(.cknum(score, "score", fn, scalar = FALSE)))
   }
@@ -147,7 +148,8 @@
 #' @param ps The probability of treatment of each row (one number for a
 #'   trial), above 0 and below 1.
 #' @param score `NULL`, or the doubly robust scores: a matrix of two
-#'   columns (untreated, treated) or the vector of their differences.
+#'   columns (untreated, treated), the vector of their differences, or the
+#'   result of [dmlx()] with `arm = TRUE` (its `score`).
 #' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `blproj`, a list: `coef`, a data frame
 #'   with a row per coefficient (`term`, `"(Intercept)"` first) and `est`,

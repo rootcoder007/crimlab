@@ -176,7 +176,8 @@
 #' @param ps `NULL`, or the probability of treatment of each row (one
 #'   number for a trial), above 0 and below 1.
 #' @param score `NULL`, or the doubly robust scores: an n x 2 matrix
-#'   (untreated, treated) or a vector of effect scores.
+#'   (untreated, treated), a vector of effect scores, or the result of
+#'   [dmlx()] with `arm = TRUE` (its `score`).
 #' @param split `NULL`, or `TRUE` for each training row and `FALSE` for
 #'   each estimation row.
 #' @param frac Without `split`, the share of rows drawn at random for

@@ -43,7 +43,8 @@ columns, one row per observation. For \code{print()}, a result of
 number for a trial), above 0 and below 1.}
 
 \item{score}{\code{NULL}, or the doubly robust scores: an n x 2 matrix
-(untreated, treated) or a vector of effect scores.}
+(untreated, treated), a vector of effect scores, or the result of
+\code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
 \item{split}{\code{NULL}, or \code{TRUE} for each training row and \code{FALSE} for
 each estimation row.}

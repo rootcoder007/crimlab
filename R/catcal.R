@@ -94,7 +94,8 @@
 #'   row if treated.
 #' @param m0 The predicted outcome of each row if untreated.
 #' @param score `NULL`, or doubly robust scores: an n x 2 matrix
-#'   (untreated, treated) or a vector of effect scores; `y`, `d`, `m`,
+#'   (untreated, treated), a vector of effect scores, or the result of
+#'   [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m`,
 #'   `ps`, `m1` and `m0` are then not used.
 #' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `catcal`, a list: `coef`, a data frame

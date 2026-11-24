@@ -206,7 +206,7 @@
 #'   trial), above 0 and below 1.
 #' @param score `NULL`, or the matrix of doubly robust scores, one row
 #'   per observation and one column per action (untreated then treated
-#'   for two).
+#'   for two), or the result of [dmlx()] with `arm = TRUE` (its `score`).
 #' @param cost The cost of treatment in units of the outcome: one number
 #'   or one per row; with more than two actions one per action or a
 #'   matrix as `score`.

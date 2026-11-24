@@ -7,6 +7,7 @@
 # The n x 2 matrix of AIPW scores (columns g0, g1) from the outcome, the
 # 0/1 treatment and the nuisances, or the checked `score` matrix.
 .pqsc <- function(fn, y, d, m1, m0, ps, score = NULL, mina = 2L) {
+  score <- .pqdml(fn, score)
   if (!is.null(score)) {
     if (!is.matrix(score) || ncol(score) < mina) {
       .ckstop(fn, "`score` must be a numeric matrix with one row per %s",
@@ -32,6 +33,21 @@
   }
   cbind(g0 = m0 + (1 - d) * (y - m0) / (1 - ps),
         g1 = m1 + d * (y - m1) / ps)
+}
+
+# The result of dmlx(arm = TRUE) given as `score`: its n x 2 scores (g0,
+# g1). Anything else is returned as it is.
+.pqdml <- function(fn, score) {
+  if (!is.list(score) || is.data.frame(score) ||
+      !all(c("psia", "psib") %in% names(score))) {
+    return(score)
+  }
+  if (!is.matrix(score[["score"]])) {
+    .ckstop(fn, "`score` from dmlx() must come from `arm = TRUE` %s %s",
+            "with the average effect",
+            "(\"irm\" with \"ate\", \"aipw\", \"tmle\")")
+  }
+  score[["score"]]
 }
 
 # One number per row, or one number for every row.
@@ -274,7 +290,8 @@
 #'   number for a trial), above 0 and below 1.
 #' @param score `NULL`, or the matrix of doubly robust scores, one row
 #'   per observation and one column per action (untreated then treated
-#'   for two); `y`, `d` and the nuisances are then not used.
+#'   for two), or the result of [dmlx()] with `arm = TRUE` (its `score`);
+#'   `y`, `d` and the nuisances are then not used.
 #' @param cost The cost of treatment in units of the outcome: one number
 #'   or one per row; with more than two actions one per action or a
 #'   matrix as `score`.

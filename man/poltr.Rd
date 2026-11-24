@@ -43,7 +43,7 @@ trial), above 0 and below 1.}
 
 \item{score}{\code{NULL}, or the matrix of doubly robust scores, one row
 per observation and one column per action (untreated then treated
-for two).}
+for two), or the result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
 \item{cost}{The cost of treatment in units of the outcome: one number
 or one per row; with more than two actions one per action or a

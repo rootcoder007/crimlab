@@ -40,7 +40,8 @@ row if treated.}
 \item{m0}{The predicted outcome of each row if untreated.}
 
 \item{score}{\code{NULL}, or doubly robust scores: an n x 2 matrix
-(untreated, treated) or a vector of effect scores; \code{y}, \code{d}, \code{m},
+(untreated, treated), a vector of effect scores, or the result of
+\code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}); \code{y}, \code{d}, \code{m},
 \code{ps}, \code{m1} and \code{m0} are then not used.}
 
 \item{level}{The level of the intervals: above 0, below 1.}

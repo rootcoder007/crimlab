@@ -243,7 +243,8 @@
 #' @param ps `NULL`, or the propensity of each row, above 0 and below 1;
 #'   with `m`.
 #' @param score `NULL`, or doubly robust scores: an n x 2 matrix
-#'   (untreated, treated) or a vector of effect scores; `y`, `d`, `m` and
+#'   (untreated, treated), a vector of effect scores, or the result of
+#'   [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m` and
 #'   `ps` are then not used.
 #' @param newx `NULL`, or a matrix with the columns of `x`: effects there
 #'   from the mean of the fold forests.
@@ -311,6 +312,7 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
                   trim = 0.01, seed = 1, level = 0.95) {
   fn <- "cfrst"
   lv <- .pqlv(level, fn)
+  score <- .pqdml(fn, score)
   r0 <- .pqcfy(fn, y, d, score, m, ps)
   g <- r0$g
   y <- r0$y
