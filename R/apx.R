@@ -1911,13 +1911,20 @@ summary.updwn <- function(object, ...) {
 #' @param expo The exposure table: a data frame with the key columns and
 #'   one or more value columns.
 #' @param outc The outcome table: a data frame with the key columns.
-#' @param by The names of the key columns, in both tables.
+#' @param by The names of the key columns, in both tables (default
+#'   `c("area", "day")`).
 #' @param object,x An object of class `expjn`.
 #' @inheritParams freqtbl
 #' @return An object of class `expjn`, a list: `data`, the joined table
-#'   (the outcome table's columns, then the exposure's other columns);
-#'   `nout`, `nexp`; `unout`, the keys of the outcome rows left out.
-#'   `summary()` returns the counts as a data frame.
+#'   (an inner join: the outcome rows that have an exposure, in the
+#'   outcome table's order, with its columns and types, then the
+#'   exposure's other columns with theirs; row names reset); `nout` and
+#'   `nexp` (integer counts of the outcome rows without an exposure and of
+#'   the exposure rows without an outcome); `unout`, a data frame of the
+#'   key columns of the outcome rows left out, in their order.
+#'   `summary()` returns the counts as a data frame. Nothing is computed:
+#'   values are copied. In the example, outcome row (`b`, 2) has no
+#'   exposure, so `data` has three rows, `nout` is 1 and `nexp` 0.
 #' @seealso [ppmlfe()], [plmfld()]
 #' @examples
 #' ex <- data.frame(
