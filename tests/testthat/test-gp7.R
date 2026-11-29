@@ -44,3 +44,44 @@ test_that("cfair refusals and a character group, moved into helpers", {
   expect_identical(s$rows$diff, r$rows$diff)
   expect_identical(s$cfdata$g, c("1", "1", "1", "0", "0", "0"))
 })
+
+test_that("rfprd refusals of a kept forest, moved into helpers", {
+  set.seed(7)
+  x <- matrix(round(rnorm(240), 3), 80)
+  y <- x[, 1] + 2 * (x[, 3] > 0) + rnorm(80, sd = 0.3)
+  m <- rfor(x, y, ntree = 3, keep = TRUE)$mdl
+  e <- function(b, msg) expect_error(rfprd(b, x), msg, fixed = TRUE)
+  b <- m
+  b$kind <- "tree"
+  e(b, "rfprd: `mdl$kind` must be \"rfor\" or \"rfcls\".")
+  b <- m
+  b$off[length(b$off)] <- b$off[length(b$off)] + 1L
+  e(b, "rfprd: `mdl$off` must start at 0 and end at the number of nodes")
+  b <- m
+  b$cut <- b$cut[-1L]
+  e(b, "rfprd: `mdl$cut` must be")
+  b <- m
+  b$val <- b$val[-1L]
+  e(b, "rfprd: `mdl$val` must be")
+  xd <- data.frame(a = x[, 1], f = factor(rep(c("u", "v", "w", "z"), 20)))
+  yc <- factor(ifelse(x[, 1] + (xd$f == "v") > 0, "hi", "lo"))
+  k <- rfcls(xd, yc, ntree = 3, keep = TRUE, seed = 2)$mdl
+  ec <- function(b, msg) expect_error(rfprd(b, xd), msg, fixed = TRUE)
+  b <- k
+  b$lev <- character(0)
+  ec(b, "rfprd: `mdl$lev` must name at least one class.")
+  b <- k
+  b$xlev <- "u"
+  ec(b, "rfprd: `mdl$xlev` must hold the levels of each of the 2 columns.")
+  b <- k
+  b$xlev[[2L]] <- b$xlev[[2L]][-1L]
+  ec(b, "rfprd: `mdl$xlev` must hold `mdl$ncat` levels for column 2.")
+  b <- k
+  b$lc <- b$lc[-1L]
+  ec(b, "rfprd: `mdl$cat` and `mdl$lc` must have one value per node.")
+  b <- k
+  s <- which(b$var >= 0L & b$cat >= 0L)[1L]
+  expect_false(is.na(s))
+  b$cs <- b$cs[seq_len(b$cat[s] + 1L)]
+  ec(b, sprintf("rfprd: `mdl`: node %d has a category split outside", s - 1L))
+})

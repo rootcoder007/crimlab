@@ -176,19 +176,7 @@ frmdl <- function(x, file = NULL) {
     mdl <- tryCatch(.odjson(mdl), error = function(e) NULL)
   }
   bad <- function(f, ...) .ckstop(fn, paste0("`mdl", f), ...)
-  if (!is.list(mdl) || !identical(.frv(mdl$fmt), "crimlab forest")) {
-    .ckstop(fn, paste("`mdl` must be a kept forest: the `mdl` of rfor() or",
-                      "rfcls() with `keep = TRUE`"))
-  }
-  ver <- .frv(mdl$ver)
-  if (!is.numeric(ver) || length(ver) != 1L || ver != 1) {
-    bad("` is a forest of format version %s; this crimlab reads version 1",
-        format(ver))
-  }
-  kd <- .frv(mdl$kind)
-  if (!(identical(kd, "rfor") || identical(kd, "rfcls"))) {
-    bad("$kind` must be \"rfor\" or \"rfcls\"")
-  }
+  kd <- .frkind(mdl, fn)
   cl <- kd == "rfcls"
   p <- .frint(mdl, "p", 1, .Machine$integer.max, fn)
   if (length(p) != 1L) bad("$p` must be one whole number")
@@ -211,63 +199,121 @@ frmdl <- function(x, file = NULL) {
   end <- off[tr + 1L]
   k <- seq_len(nn) - 1L
   sp <- var >= 0L
-  if (cl) {
-    lev <- .frtxt(mdl$lev)
-    if (is.null(lev) || !length(lev)) {
-      bad("$lev` must name at least one class")
-    }
-    nm <- .frtxt(mdl$nm)
-    if (length(nm) != p) bad("$nm` must name the %d columns", p)
-    nc <- .frint(mdl, "ncat", 0, .Machine$integer.max, fn)
-    if (length(nc) != p) bad("$ncat` must have one value per column")
-    xl <- mdl$xlev
-    if (!is.list(xl) || length(xl) != p) {
-      bad("$xlev` must hold the levels of each of the %d columns", p)
-    }
-    xl <- lapply(xl, function(l) as.character(.frtxt(l)))
-    for (j in seq_len(p)) {
-      if (length(xl[[j]]) != nc[j]) {
-        bad("$xlev` must hold `mdl$ncat` levels for column %d", j)
-      }
-    }
-    cat <- .frint(mdl, "cat", -1, .Machine$integer.max, fn)
-    cs <- .frint(mdl, "cs", 0, 1, fn)
-    lc <- .frint(mdl, "lc", -1, length(lev) - 1, fn)
-    if (length(cat) != nn || length(lc) != nn) {
-      bad("$cat` and `mdl$lc` must have one value per node")
-    }
-    lf <- !sp & lc < 0L
-    if (any(lf)) bad("`: leaf %d has no class", k[lf][1L])
-    lft <- k + 1L
-  } else {
-    lft <- .frint(mdl, "lft", -1, .Machine$integer.max, fn)
-    if (length(lft) != nn) bad("$lft` must have one value per node")
-    val <- .frv(mdl$val)
-    if (!is.numeric(val) || length(val) != nn) {
-      bad("$val` must be %d numbers, one per node", nn)
-    }
-    if (!all(is.finite(val))) bad("$val` must be finite numbers")
-  }
+  z <- if (cl) .frcls(mdl, p, nn, sp, k, fn) else .frreg(mdl, nn, fn)
+  lft <- z$lft
   out <- sp & (lft <= k | lft >= end | rgt <= k | rgt >= end)
   if (any(out)) bad("`: node %d has a child outside its tree", k[out][1L])
-  if (cl) {
-    cb <- sp & cat >= 0L
-    hi <- as.double(cat) + nc[pmax(var, 0L) + 1L] + 1
-    cb <- cb & hi > length(cs)
-    if (any(cb)) {
-      bad("`: node %d has a category split outside `mdl$cs`", k[cb][1L])
-    }
-  }
-  m <- c(.frhead(kd, p), if (cl) list(lev = lev, nm = nm, ncat = nc,
-                                      xlev = xl),
+  if (cl) .frcs(z, var, sp, k, fn)
+  .frmk(kd, p, z, off, var, cut, rgt)
+}
+
+#' The forest result of .frobj() from the checked fields: an "rfor" or
+#' "rfcls" object holding its model `mdl`.
+#' @keywords internal
+#' @noRd
+.frmk <- function(kd, p, z, off, var, cut, rgt) {
+  cl <- kd == "rfcls"
+  m <- c(.frhead(kd, p), if (cl) list(lev = z$lev, nm = z$nm, ncat = z$nc,
+                                      xlev = z$xl),
          list(off = off, var = var, cut = as.double(cut)))
   if (!cl) {
-    m <- c(m, list(lft = lft, rgt = rgt, val = as.double(val)))
+    m <- c(m, list(lft = z$lft, rgt = rgt, val = as.double(z$val)))
     return(structure(list(mdl = m), class = "rfor"))
   }
-  m <- c(m, list(cat = cat, cs = cs, rgt = rgt, lc = lc))
-  structure(list(lev = lev, xi = list(ncat = nc, lev = xl, nm = nm),
+  m <- c(m, list(cat = z$cat, cs = z$cs, rgt = rgt, lc = z$lc))
+  structure(list(lev = z$lev, xi = list(ncat = z$nc, lev = z$xl, nm = z$nm),
                  mdl = m), class = "rfcls")
+}
+
+#' The format, version and kind of a kept forest read by .frobj(): the
+#' kind, "rfor" or "rfcls".
+#' @keywords internal
+#' @noRd
+.frkind <- function(mdl, fn) {
+  bad <- function(f, ...) .ckstop(fn, paste0("`mdl", f), ...)
+  if (!is.list(mdl) || !identical(.frv(mdl$fmt), "crimlab forest")) {
+    .ckstop(fn, paste("`mdl` must be a kept forest: the `mdl` of rfor() or",
+                      "rfcls() with `keep = TRUE`"))
+  }
+  ver <- .frv(mdl$ver)
+  if (!is.numeric(ver) || length(ver) != 1L || ver != 1) {
+    bad("` is a forest of format version %s; this crimlab reads version 1",
+        format(ver))
+  }
+  kd <- .frv(mdl$kind)
+  if (!(identical(kd, "rfor") || identical(kd, "rfcls"))) {
+    bad("$kind` must be \"rfor\" or \"rfcls\"")
+  }
+  kd
+}
+
+#' The fields of a kept rfcls() forest read by .frobj(): classes, column
+#' names, categories and their levels, the category splits and leaf
+#' classes, checked; `p` columns, `nn` nodes, `sp` the splits, `k` the
+#' node numbers from 0.
+#' @keywords internal
+#' @noRd
+.frcls <- function(mdl, p, nn, sp, k, fn) {
+  bad <- function(f, ...) .ckstop(fn, paste0("`mdl", f), ...)
+  lev <- .frtxt(mdl$lev)
+  if (is.null(lev) || !length(lev)) {
+    bad("$lev` must name at least one class")
+  }
+  nm <- .frtxt(mdl$nm)
+  if (length(nm) != p) bad("$nm` must name the %d columns", p)
+  nc <- .frint(mdl, "ncat", 0, .Machine$integer.max, fn)
+  if (length(nc) != p) bad("$ncat` must have one value per column")
+  xl <- mdl$xlev
+  if (!is.list(xl) || length(xl) != p) {
+    bad("$xlev` must hold the levels of each of the %d columns", p)
+  }
+  xl <- lapply(xl, function(l) as.character(.frtxt(l)))
+  for (j in seq_len(p)) {
+    if (length(xl[[j]]) != nc[j]) {
+      bad("$xlev` must hold `mdl$ncat` levels for column %d", j)
+    }
+  }
+  cat <- .frint(mdl, "cat", -1, .Machine$integer.max, fn)
+  cs <- .frint(mdl, "cs", 0, 1, fn)
+  lc <- .frint(mdl, "lc", -1, length(lev) - 1, fn)
+  if (length(cat) != nn || length(lc) != nn) {
+    bad("$cat` and `mdl$lc` must have one value per node")
+  }
+  lf <- !sp & lc < 0L
+  if (any(lf)) bad("`: leaf %d has no class", k[lf][1L])
+  list(lev = lev, nm = nm, nc = nc, xl = xl, cat = cat, cs = cs, lc = lc,
+       lft = k + 1L)
+}
+
+#' The left children and node values of a kept rfor() forest read by
+#' .frobj(), checked; `nn` nodes.
+#' @keywords internal
+#' @noRd
+.frreg <- function(mdl, nn, fn) {
+  bad <- function(f, ...) .ckstop(fn, paste0("`mdl", f), ...)
+  lft <- .frint(mdl, "lft", -1, .Machine$integer.max, fn)
+  if (length(lft) != nn) bad("$lft` must have one value per node")
+  val <- .frv(mdl$val)
+  if (!is.numeric(val) || length(val) != nn) {
+    bad("$val` must be %d numbers, one per node", nn)
+  }
+  if (!all(is.finite(val))) bad("$val` must be finite numbers")
+  list(lft = lft, val = val)
+}
+
+#' The refusal of a category split of a kept rfcls() forest whose bits
+#' run past `mdl$cs`; `z` the fields from .frcls().
+#' @keywords internal
+#' @noRd
+.frcs <- function(z, var, sp, k, fn) {
+  bad <- function(f, ...) .ckstop(fn, paste0("`mdl", f), ...)
+  cb <- sp & z$cat >= 0L
+  hi <- as.double(z$cat) + z$nc[pmax(var, 0L) + 1L] + 1
+  cb <- cb & hi > length(z$cs)
+  if (any(cb)) {
+    bad("`: node %d has a category split outside `mdl$cs`", k[cb][1L])
+  }
+  invisible(NULL)
 }
 
 #' A field as a vector (JSON arrays read as lists).
