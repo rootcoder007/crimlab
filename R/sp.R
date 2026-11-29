@@ -175,6 +175,20 @@ cgstat <- function(x, y = NULL, w = NULL, k = 1, lonlat = FALSE) {
 #' does not rotate it. [webpt()] gives the rotation-invariant centre of
 #' minimum distance.
 #'
+#' @details
+#' For points \eqn{(x_i, y_i)}, \eqn{i = 1, \dots, n}{i = 1, ..., n},
+#' \deqn{\tilde c = \big(\mathrm{med}(x_1, \dots, x_n),\
+#' \mathrm{med}(y_1, \dots, y_n)\big),}{c = (median(x), median(y)),}
+#' the median being the middle order statistic for odd \eqn{n} and the
+#' mean of the two middle ones for even \eqn{n}. It minimises the
+#' city-block sum \eqn{\sum_i (|x_i - a| + |y_i - b|)}{sum_i (|x_i - a| +
+#' |y_i - b|)} over \eqn{(a, b)}; for even \eqn{n} every point between
+#' the middle values minimises it and the midpoint is returned. With
+#' `lonlat = TRUE` the medians are of the coordinates projected by
+#' [eqproj()] about the points' centre, and the result is projected back
+#' by [eqinv()], so on the sphere it depends on that projection. There
+#' are no weights.
+#'
 #' @inheritParams cgstat
 #' @return A named numeric vector `c(x, y)`, in degrees when
 #'   `lonlat = TRUE` (the medians are taken of the projected coordinates).
@@ -286,6 +300,22 @@ sdell <- function(x, y = NULL, w = NULL, k = 1, c = 1, lonlat = FALSE) {
 #' chain with an exact orientation predicate (Shewchuk 1997), so
 #' near-collinear points never make a wrong turn. Points on an edge are not
 #' vertices; of coincident points the first is reported.
+#'
+#' @details
+#' With the hull's vertices \eqn{v_1, \dots, v_h}{v_1, ..., v_h}
+#' anticlockwise and \eqn{v_{h+1} = v_1}{v_(h+1) = v_1},
+#' \deqn{\mathrm{area} = \frac12 \sum_{i=1}^h (x_i y_{i+1} - x_{i+1}
+#' y_i), \qquad \mathrm{perim} = \sum_{i=1}^h \lVert v_{i+1} - v_i
+#' \rVert}{area = (1/2) sum_i (x_i y_(i+1) - x_(i+1) y_i), perim = sum_i
+#' |v_(i+1) - v_i|}
+#' (the shoelace formula; positive for an anticlockwise polygon). The
+#' hull is the smallest convex set holding the points; Andrew's
+#' monotone chain sorts them by \eqn{x} then \eqn{y} and builds the lower
+#' and upper chains, keeping a point only when the turn is strictly to
+#' the left, in \eqn{O(n \log n)}{O(n log n)}. With `lonlat = TRUE` the
+#' hull, area and perimeter are those of the points projected by
+#' [eqproj()] about their centre (an azimuthal equidistant projection,
+#' not equal-area), so the area is approximate for wide extents.
 #'
 #' @inheritParams cgstat
 #' @return A list: `idx`, the row numbers of the vertices, anticlockwise
@@ -512,6 +542,22 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #' incident. Counts of nearby points overlap by design: each point counts
 #' its own neighbourhood.
 #'
+#' @details
+#' With \eqn{d_{ij}} the distance (Euclidean, or \eqn{|\Delta x| +
+#' |\Delta y|}{|dx| + |dy|} for `"manhattan"`, on the [eqproj()]
+#' projection when `lonlat = TRUE`),
+#' \deqn{f_i = \sum_{j=1}^n \mathbf{1}\{d_{ij} \le r\}, \qquad
+#' f_i^{\mathrm{zone}} = \sum_{j=1}^n c_j\, \mathbf{1}\{d_{ij} \le
+#' r\},}{f_i = #{j : d_ij <= r}, f_i(zone) = sum_j c_j [d_ij <= r],}
+#' the sums including \eqn{j = i}, so \eqn{f_i \ge 1}{f_i >= 1} for
+#' points; \eqn{c_j} = `count`. The neighbourhoods overlap, so the
+#' \eqn{f_i} sum to more than \eqn{n} whenever two points are within
+#' \eqn{r}. The point (or zone) of largest \eqn{f_i} is the fuzzy mode;
+#' ties are not broken. Points are found through a grid of cells of side
+#' at least \eqn{r}; the test is \eqn{\Delta x^2 + \Delta y^2 \le
+#' r^2}{dx^2 + dy^2 <= r^2} in floating point (Euclidean), so a pair at
+#' distance \eqn{r} up to rounding may fall either way.
+#'
 #' @inheritParams cgstat
 #' @param r The radius: one number from 0, in the unit of the coordinates
 #'   (metres when `lonlat = TRUE`). Distances up to and including `r`
@@ -546,6 +592,46 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #' keeps its centre. The result depends on the start: k-means++ seeding
 #' (Arthur and Vassilvitskii 2007), the centres of the busiest grid cells
 #' at least a given distance apart, or centres given.
+#'
+#' @details
+#' \strong{Objective.} For points \eqn{p_i} (with `count`, zone
+#' centroids repeated `count` times) and centres \eqn{c_1, \dots, c_k}{c_1,
+#' ..., c_k}, `upd = "mean"` decreases \eqn{\sum_i \min_j \lVert p_i -
+#' c_j \rVert^2}{sum_i min_j |p_i - c_j|^2} and `upd = "weber"` decreases
+#' \eqn{\sum_i \min_j \lVert p_i - c_j \rVert}{sum_i min_j |p_i - c_j|},
+#' each to a local minimum.
+#'
+#' \strong{Iteration.} Each round assigns
+#' \eqn{g_i = \arg\min_j \lVert p_i - c_j \rVert^2}{g_i = argmin_j |p_i -
+#' c_j|^2} (the lowest \eqn{j} on ties); if no \eqn{g_i} changed the run
+#' has converged (`conv = 1`); otherwise, unless `maxit` updates have
+#' been made, every non-empty group's centre becomes
+#' \deqn{c_j = \frac{1}{n_j}\sum_{g_i = j} p_i \quad\text{or}\quad c_j =
+#' \arg\min_c \sum_{g_i = j} \lVert p_i - c \rVert,}{c_j = mean of its
+#' points, or c_j = argmin_c sum over its points of |p_i - c|,}
+#' the second by [webpt()]'s iteration (tolerance \eqn{10^{-12}}{1e-12}
+#' relative to the group's root mean squared spread, at most 1000
+#' steps). `iter` counts the updates; `maxit = 0` assigns the points to
+#' the starting centres only.
+#'
+#' \strong{Starts.} k-means++: the first centre is a point drawn
+#' uniformly, each next a point drawn with probability
+#' \eqn{D(p_i)^2 / \sum_l D(p_l)^2}{D(p_i)^2 / sum_l D(p_l)^2}, \eqn{D}
+#' the distance to the nearest centre chosen (fewer than \eqn{k} distinct
+#' points are refused), from the package's own generator seeded by
+#' `seed`. `"cells"`: cell \eqn{(a, b)} holds the points with
+#' \eqn{\lfloor (x - x_{\min})/s \rfloor = a}{floor((x - xmin) / s) = a}
+#' and \eqn{\lfloor (y - y_{\min})/s \rfloor = b}{floor((y - ymin) / s) =
+#' b}; cells are taken by decreasing count (then cell number,
+#' \eqn{x} fastest), a cell's centre becoming a seed when it is at least
+#' the separation from every earlier seed; fewer than \eqn{k} seeds is
+#' an error. The summaries `ss` and `sd` are taken about the final
+#' centres. With `lonlat = TRUE` everything is computed on the
+#' [eqproj()] projection and the centres are returned in degrees. The
+#' result is not compared with `stats::kmeans()`, whose Hartigan-Wong
+#' default moves points one at a time and can reach other optima;
+#' `kmeans(algorithm = "Lloyd")` from the same centres takes the same
+#' steps.
 #'
 #' @inheritParams cgstat
 #' @param k The number of groups: one whole number from 1 to the number of
@@ -667,6 +753,32 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #' has at least `minpts`. Descriptions differ on the circle's radius and on
 #' the grid; both are the caller's choice here.
 #'
+#' @details
+#' The grid nodes are \eqn{g_{ab} = (x_{\min} + a (x_{\max} - x_{\min})/(n_x
+#' - 1),\ y_{\min} + b (y_{\max} - y_{\min})/(n_y - 1))}{g_ab = (xmin + a
+#' (xmax - xmin) / (nx - 1), ymin + b (ymax - ymin) / (ny - 1))},
+#' \eqn{a = 0, \dots, n_x - 1}{a = 0, ..., nx - 1}, \eqn{b = 0, \dots,
+#' n_y - 1}{b = 0, ..., ny - 1}, numbered \eqn{q = a + n_x b}{q = a + nx
+#' b}, and the circle of node \eqn{q} holds \eqn{S_q = \{i : \lVert p_i -
+#' g_q \rVert \le r\}}{S_q = {i : |p_i - g_q| <= r}} (with `count`, a zone
+#' counts its `count`). Circles are ranked by \eqn{|S_q|} decreasing
+#' (then \eqn{q} increasing); the first \eqn{\min(\mathrm{top}, \#\{q :
+#' |S_q| \ge 2\})}{min(top, #{q : |S_q| >= 2})} are kept. Two kept circles
+#' are joined when they share a point, and the joining is closed
+#' transitively (union-find): a hot-spot area is the union of the
+#' \eqn{S_q} of one connected group of circles. Areas of fewer than
+#' `minpts` points are dropped, the rest numbered by decreasing size (then
+#' the rank of their best circle). For each area, `mx`, `my` is the mean
+#' centre, `wx`, `wy` the centre of minimum distance of [webpt()]
+#' (tolerance \eqn{10^{-12}}{1e-12}, at most 1000 steps), and `a`, `b`,
+#' `angle` the axes \eqn{c\sqrt{\lambda_1}}{c sqrt(lambda1)},
+#' \eqn{c\sqrt{\lambda_2}}{c sqrt(lambda2)} and orientation of the
+#' eigen-decomposition of the covariance matrix of its points with
+#' divisor \eqn{m - k}, as [sdell()] computes it (`NA` when \eqn{m \le
+#' k}{m <= k}). Planar coordinates only. No significance is attached to
+#' an area: the counts are not compared with what complete spatial
+#' randomness would give.
+#'
 #' @inheritParams nnidx
 #' @param win The rectangle the grid spans, `c(xmin, xmax, ymin, ymax)`;
 #'   points may lie outside it.
@@ -752,6 +864,20 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #' the series. It traces how the centre of a series of incidents moves
 #' over time. It is a descriptive device of the crime-mapping literature
 #' with no original paper to cite; the mean centre is that of [cgstat()].
+#'
+#' @details
+#' With the events sorted by time, \eqn{t_{(1)} \le \dots \le
+#' t_{(n)}}{t_(1) <= ... <= t_(n)} (ties in input order), \eqn{h =
+#' (\mathrm{span} - 1)/2}{h = (span - 1) / 2} and \eqn{W_q = \{\max(1, q
+#' - h), \dots, \min(n, q + h)\}}{W_q = max(1, q - h), ..., min(n, q +
+#' h)}, the event of rank \eqn{q} gets
+#' \deqn{(\bar x_q, \bar y_q) = \frac{1}{|W_q|} \sum_{l \in W_q}
+#' (x_{(l)}, y_{(l)}), \qquad n_q = |W_q|,}{(mx_q, my_q) = (1 / |W_q|)
+#' sum over W_q of (x_(l), y_(l)), n_q = |W_q|,}
+#' returned in input order. Windows are counts of events, not spans of
+#' time: unequal gaps between events are not taken into account. With
+#' `lonlat = TRUE` the means are taken on the [eqproj()] projection and
+#' returned in degrees.
 #'
 #' @inheritParams mantst
 #' @param span The window: one odd whole number from 1.
@@ -911,6 +1037,25 @@ jtcal <- function(d, t, h, w = NULL, kern = "normal", refl = TRUE) {
 #' including the base's cell), in the best and the worst order of ties
 #' (Rossmo 2000; Canter et al. 2000), and the error distance from the peak
 #' cell's centre to the base.
+#'
+#' @details
+#' The grid has \eqn{N = n_x n_y}{N = nx ny} cells of size \eqn{\Delta_x
+#' = (x_{\max} - x_{\min})/n_x}{dx = (xmax - xmin) / nx} by
+#' \eqn{\Delta_y}{dy}; the base \eqn{(h_x, h_y)}{(hx, hy)} lies in cell
+#' \eqn{(\lfloor (h_x - x_{\min})/\Delta_x \rfloor, \lfloor (h_y -
+#' y_{\min})/\Delta_y \rfloor)}{(floor((hx - xmin) / dx), floor((hy -
+#' ymin) / dy))} (a base on the upper or right edge in the last cell).
+#' With \eqn{p_h} the value of that cell and \eqn{p_c} those of all cells,
+#' \deqn{\mathrm{hitbest} = \frac{1 + \#\{c : p_c > p_h\}}{N}, \qquad
+#' \mathrm{hitworst} = \frac{\#\{c : p_c \ge p_h\}}{N},}{hitbest = (1 +
+#' #{c : p_c > p_h}) / N, hitworst = #{c : p_c >= p_h} / N,}
+#' the share searched before reaching the base when tied cells are
+#' searched first or last; `err` is the Euclidean distance from the
+#' centre of the peak cell (the first maximum, numbered down the columns)
+#' to the base. Smaller hit scores and error distances are better; a
+#' uniform surface gives `hitbest` \eqn{1/N} and `hitworst` 1. Only one
+#' base is scored: average over solved series for a measure of method
+#' accuracy.
 #'
 #' @param prob The surface: a matrix of values from 0, `nx` rows by `ny`
 #'   columns, as [jtsurf()] returns.
