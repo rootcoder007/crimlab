@@ -38,6 +38,24 @@
 #' the people who live or pass there; recorded counts follow where police
 #' look as well as where crime happens.
 #'
+#' @section Setting and notation:
+#' Cells \eqn{i = 1, \dots, n}{i = 1, ..., n} with predicted score, area
+#' \eqn{a_i}, crimes \eqn{o_i} in the evaluation period (and
+#' \eqn{o^{\mathrm{prev}}_i}{oprev_i} before); \eqn{H}, \eqn{a}, \eqn{A},
+#' \eqn{n}, \eqn{N}, \eqn{n_{\max}}{nmax} as above, for each share `top`.
+#'
+#' @section Algorithm:
+#' Sort the cells by decreasing score; take them in turn until their area
+#' first reaches `top` times \eqn{A} (ties at the cut by `ties`); the same
+#' with the cells sorted by decreasing observed density for
+#' \eqn{n_{\max}}{nmax}; then the closed forms. \eqn{O(n \log n)}{O(n log
+#' n)}.
+#'
+#' @section Assumptions:
+#' None for the indices, which describe the two periods. Comparing maps
+#' assumes the same cells and the same `top`; the counts are recorded
+#' crimes, with their recording biases.
+#'
 #' @param pred The predicted score of each cell (higher is hotter), or
 #'   `TRUE` for the cells of a map's hot spots.
 #' @param obs The crimes of each cell in the evaluation period: numbers from
