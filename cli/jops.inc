@@ -452,5 +452,128 @@ bool ptstaf(Ctx &c, Val &out) {
 }
 
 
+// --------------------------------------------------------------- shmin
+
+// .shfeas(): a feasible y (y_{-1} = 0 first) for total s, or false.
+inline bool shfeas(const std::vector<double> &d, int len, const std::vector<char> &ok, double s,
+                   std::vector<double> &y) {
+  const int tt = static_cast<int>(d.size()), nv = tt + 1;
+  struct E {
+    int a, b;
+    double w;
+  };
+  std::vector<E> e;
+  for (int h = 0; h < tt; ++h) {
+    const bool lo = h >= len - 1;
+    e.push_back({h + 1, lo ? h - len + 1 : h - len + tt + 1, -(lo ? d[static_cast<std::size_t>(h)] : d[static_cast<std::size_t>(h)] - s)});
+  }
+  for (int i = 1; i <= tt; ++i) e.push_back({i, i - 1, 0});
+  for (int j = 0; j < tt; ++j) {
+    if (!ok[static_cast<std::size_t>(j)]) e.push_back({j, j + 1, 0});
+  }
+  e.push_back({tt, 0, -s});
+  e.push_back({0, tt, s});
+  std::vector<double> dist(static_cast<std::size_t>(nv), 0.0);
+  for (int k = 0; k <= nv; ++k) {
+    bool ch = false;
+    for (const E &x : e) {
+      const double v = dist[static_cast<std::size_t>(x.a)] + x.w;
+      if (v < dist[static_cast<std::size_t>(x.b)]) {
+        dist[static_cast<std::size_t>(x.b)] = v;
+        ch = true;
+      }
+    }
+    if (!ch) {
+      y.assign(dist.size(), 0.0);
+      for (std::size_t i = 0; i < dist.size(); ++i) y[i] = dist[i] - dist[0];
+      return true;
+    }
+  }
+  return false;
+}
+
+bool shmin(Ctx &c, Val &out) {
+  Nv dm, ln, st, sr;
+  CK(cknum(c, c["dem"], "dem", dm, false, 0));
+  std::vector<double> d = dm.v;
+  for (double &x : d) x = std::ceil(x - 1e-9);
+  const int tt = static_cast<int>(d.size());
+  CK(cknumd(c, "len", 8, ln, 1, tt, false, true));
+  const int len = static_cast<int>(ln[0]);
+  std::vector<char> ok(static_cast<std::size_t>(tt), 1);
+  if (c.has("start")) {
+    const Val &o = c["start"];
+    bool lg = false;
+    jcls(o, lg);
+    if (lg) {
+      bool good = o.t == Val::ARR && o.a.size() == static_cast<std::size_t>(tt);
+      if (o.t == Val::BOOL) good = tt == 1;
+      if (good && o.t == Val::ARR) {
+        for (const Val &x : o.a) good = good && x.t == Val::BOOL;
+      }
+      if (!good) {
+        return ckstop(c, "`start` as a logical vector must have one value per hour, %d, and no missing values", tt);
+      }
+      if (o.t == Val::BOOL) {
+        ok[0] = o.b;
+      } else {
+        for (std::size_t i = 0; i < o.a.size(); ++i) ok[i] = o.a[i].b;
+      }
+    } else {
+      CK(cknum(c, o, "start", st, false, 0, tt - 1, false, true));
+      ok.assign(static_cast<std::size_t>(tt), 0);
+      for (double x : st.v) ok[static_cast<std::size_t>(x)] = 1;
+    }
+  }
+  const bool hs = c.has("srf");
+  if (hs) CK(cknum(c, c["srf"], "srf", sr, true, -HUGE_VAL, HUGE_VAL, true));
+  double sd = 0, md = 0;
+  for (int h = 0; h < tt; ++h) {
+    bool cv = false;
+    for (int k = 0; k < len; ++k) cv = cv || ok[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
+    if (d[static_cast<std::size_t>(h)] > 0 && !cv) return ckstop(c, "hour %d has demand but no allowed start covers it", h);
+  }
+  for (double x : d) {
+    sd += x;
+    md = std::max(md, x);
+  }
+  const double lb = std::max(md, std::ceil(sd / len));
+  double lo = lb, hi = sd;
+  std::vector<double> y, ym;
+  shfeas(d, len, ok, hi, y);
+  while (lo < hi) {
+    const double m = std::floor((lo + hi) / 2);
+    if (!shfeas(d, len, ok, m, ym)) {
+      lo = m + 1;
+    } else {
+      hi = m;
+      y = ym;
+    }
+  }
+  std::vector<double> x(static_cast<std::size_t>(tt)), cov(static_cast<std::size_t>(tt)), sur(static_cast<std::size_t>(tt));
+  double tot = 0;
+  for (int j = 0; j < tt; ++j) {
+    x[static_cast<std::size_t>(j)] = y[static_cast<std::size_t>(j + 1)] - y[static_cast<std::size_t>(j)];
+    tot += x[static_cast<std::size_t>(j)];
+  }
+  for (int h = 0; h < tt; ++h) {
+    double v = 0;
+    for (int k = 0; k < len; ++k) v += x[static_cast<std::size_t>(((h - k) % tt + tt) % tt)];
+    cov[static_cast<std::size_t>(h)] = v;
+    sur[static_cast<std::size_t>(h)] = v - d[static_cast<std::size_t>(h)];
+  }
+  Val xv;
+  for (int j = 0; j < tt; ++j) put(xv, std::to_string(j).c_str(), vnum(x[static_cast<std::size_t>(j)]));
+  put(out, "x", xv);
+  put(out, "cov", unbox(col(cov)));
+  put(out, "dem", unbox(col(d)));
+  put(out, "surp", unbox(col(sur)));
+  put(out, "tot", vnum(tot));
+  put(out, "lb", vnum(lb));
+  put(out, "len", vnum(len));
+  if (hs) put(out, "ros", vnum(tot * sr[0]));
+  return true;
+}
+
 
 }  // namespace op
