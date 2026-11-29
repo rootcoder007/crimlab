@@ -81,6 +81,12 @@ test_that("lagged rates by their definitions", {
   }
   expect_equal(b$leff, 2 * avg, tolerance = 1e-3)
   expect_error(erlstf(l, mu = 1:4, lag = "mean"), "one service rate")
+  # lagged by half an hour: hour i covers half of hour i - 1 and half of i
+  mx <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "max")$tab$leff
+  expect_equal(mx, pmax(l, l[c(4, 1, 2, 3)]))
+  mi <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "mix")$tab$leff
+  pr <- l[c(4, 1, 2, 3)]
+  expect_equal(mi, ifelse(l > pr, (l + pr) / 2, pmax(l, pr)))
 })
 
 test_that("lagged SIPP meets the target where plain SIPP fails", {

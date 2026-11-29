@@ -513,7 +513,7 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
   const std::vector<double> l = e.lam;
   const std::size_t n = l.size();
   std::vector<double> out(n);
-  if (lg == 1) {
+  if (lg != 4) {
     std::vector<double> cum(n + 1, 0.0);
     double acc = 0;
     for (std::size_t i = 0; i < n; ++i) {
@@ -530,7 +530,20 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
     };
     for (std::size_t i = 0; i < n; ++i) {
       const double s0 = static_cast<double>(i) * L - 1 / mu;
-      out[i] = (f(s0 + L) - f(s0)) / L;
+      const double avg = (f(s0 + L) - f(s0)) / L;
+      if (lg == 1) {
+        out[i] = avg;
+        continue;
+      }
+      // the rates of the periods the lagged interval covers, in order
+      std::vector<double> v;
+      const long dn = static_cast<long>(n);
+      for (long j = static_cast<long>(std::floor(s0 / L)); j <= static_cast<long>(std::ceil((s0 + L) / L)) - 1; ++j) {
+        v.push_back(l[static_cast<std::size_t>(((j % dn) + dn) % dn)]);
+      }
+      bool up = v.size() > 1;
+      for (std::size_t k = 1; k < v.size(); ++k) up = up && v[k] > v[k - 1];
+      out[i] = lg == 3 && up ? avg : *std::max_element(v.begin(), v.end());
     }
   } else {
     const double ex = std::exp(-mu * L);
@@ -560,7 +573,7 @@ bool erlstf(Ctx &c, Val &out) {
   if (k != 2 && (tgt <= 0 || tgt >= 1)) return ckstop(c, "`tgt` must be a share in (0, 1)");
   if (k == 3 && !e.haspat) return ckstop(c, "`by = \"pab\"` needs `pat`, the mean patience");
   int lg = 0;
-  CK(ckarg(c, "lag", {"none", "mean", "inf"}, lg));
+  CK(ckarg(c, "lag", {"none", "mean", "max", "mix", "inf"}, lg));
   const std::vector<double> lam0 = e.lam;
   if (lg != 0) CK(erllag(c, e, lg));
   const std::size_t n = e.lam.size();
@@ -622,7 +635,7 @@ bool erlstf(Ctx &c, Val &out) {
   put(out, "tgt", vnum(tgt));
   const char *bys[] = {"sl", "pw", "wq", "pab"};
   put(out, "by", vstr(bys[k]));
-  const char *lgs[] = {"none", "mean", "inf"};
+  const char *lgs[] = {"none", "mean", "max", "mix", "inf"};
   put(out, "lag", vstr(lgs[lg]));
   put(out, "t", vnum(e.t));
   put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
@@ -2241,7 +2254,8 @@ bool ebsafe(Ctx &c, Val &out) {
     }
     if (pi == 0) return ckstop(c, "no collisions were observed after: no index");
     const double q = 1 + v / (lam * lam), th = (pi / lam) / q;
-    const double sd = std::sqrt(th * th * (1 / pi + v / (lam * lam))) / q;
+    const double o1 = pi / lam;
+    const double sd = std::sqrt(o1 * o1 * (1 / pi + v / (lam * lam))) / q;
     const double z = clab_qnorm(1 - (1 - lv) / 2);
     put(out, "theta", vnum(th));
     put(out, "sd", vnum(sd));

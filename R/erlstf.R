@@ -33,7 +33,8 @@
 #'   alpha = 1 / (1 + beta Phi(beta) / phi(beta)),}
 #' the limit of Erlang C as \eqn{a \to \infty}{a -> infinity} with
 #' \eqn{(c - a)/\sqrt{a} \to \beta}{(c - a)/sqrt(a) -> beta} (Halfin and
-#' Whitt 1981); it is solved by bisection on \eqn{[0, 40]} to
+#' Whitt 1981; Shortle et al. 2018, section 3.4, theorem 3.1 and
+#' equation 3.46); it is solved by bisection on \eqn{[0, 40]} to
 #' \eqn{10^{-12}} and given as `csr` when `by = "pw"` (else `NA`). For
 #' every period `beta` is \eqn{(c^* - a)/\sqrt{a}}{(c* - a)/sqrt(a)}, the
 #' safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}.
@@ -67,7 +68,13 @@
 #' the lagged SIPP of Green, Kolesar and Soares (2001) as Green, Kolesar
 #' and Whitt (2007, section 4.1) describe it ("shift the arrival rate to
 #' the right by the mean service time before applying those simple
-#' stationary-model methods"). `"inf"` staffs at the mean of the
+#' stationary-model methods"), the "Lag Avg" of Green, Kolesar and
+#' Soares (2001, section 3.3), whose lag is \eqn{L \approx 1/\mu}{L = 1 /
+#' mu} (their approximation to the infinite-server lag). `"max"` (their
+#' "Lag Max") takes the largest rate in the lagged interval and `"mix"`
+#' ("Lag Mix") its average where the rate rises strictly through the
+#' lagged interval and its largest value otherwise (their SIPP Mix rule,
+#' section 3.2, on the lagged interval). `"inf"` staffs at the mean of the
 #' infinite-server offered load of the cycle, \eqn{m(t) = \int_{-\infty}^t
 #' e^{-\mu(t - u)} \lambda(u)\, du}{m(t) = integral of exp(-mu (t - u))
 #' lam(u) du} (their equation 4.1 for exponential service), averaged over
@@ -101,9 +108,9 @@
 #'   (probability of waiting), `"wq"` (mean wait) or `"pab"` (share
 #'   abandoning, with `pat`).
 #' @param pat `NULL` (Erlang C) or the mean patience (Erlang A).
-#' @param lag `"none"` (plain SIPP), `"mean"` (rate lagged by a mean
-#'   service time) or `"inf"` (infinite-server offered load): see the
-#'   section.
+#' @param lag `"none"` (plain SIPP), `"mean"`, `"max"` or `"mix"` (the
+#'   rate lagged by a mean service time: average, largest, or the mixed
+#'   rule) or `"inf"` (infinite-server offered load): see the section.
 #' @param plen The length of each period in the unit of time of `lam`
 #'   (with `lag`): one positive number.
 #' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
@@ -120,6 +127,10 @@
 #'   `t`, `pat`, `model` and `need`, the sum of \eqn{c^*} over the periods
 #'   (staff-periods).
 #' @references
+#'   Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
+#'   *Fundamentals of Queueing Theory*, 5th edition. Wiley, Hoboken, NJ.
+#'   \doi{10.1002/9781119453765}
+#'
 #'   Halfin, S. and Whitt, W. (1981). Heavy-traffic limits for queues with
 #'   many exponential servers. *Operations Research*, 29(3), 567-588.
 #'   \doi{10.1287/opre.29.3.567}
@@ -127,7 +138,8 @@
 #'   Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
 #'   approach for staffing service systems that have cyclic demands.
 #'   *Operations Research*, 49(4), 549-564.
-#'   \doi{10.1287/opre.49.4.549.11228}
+#'   \doi{10.1287/opre.49.4.549.11228} (sections 3.1 to 3.3: SIPP Max,
+#'   SIPP Mix and the lagged variants).
 #'
 #'   Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 #'   time-varying demand when setting staffing requirements for a service
@@ -145,7 +157,8 @@
 #' @export
 erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
                    by = c("sl", "pw", "wq", "pab"), pat = NULL,
-                   cmax = NULL, lag = c("none", "mean", "inf"), plen = 1,
+                   cmax = NULL,
+                   lag = c("none", "mean", "max", "mix", "inf"), plen = 1,
                    pre = NULL, pfile = NULL, presets = NULL) {
   fn <- "erlstf"
   .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
@@ -218,6 +231,27 @@ print.erlstf <- function(x, ...) {
     }
     s <- (seq_len(n) - 1) * plen - 1 / mu
     return((f(s + plen) - f(s)) / plen)
+  }
+  if (lag %in% c("max", "mix")) {
+    s <- (seq_len(n) - 1) * plen - 1 / mu
+    return(vapply(seq_len(n), function(i) {
+      j <- floor(s[i] / plen):(ceiling((s[i] + plen) / plen) - 1)
+      v <- l[j %% n + 1]
+      up <- length(v) > 1L && all(diff(v) > 0)
+      if (lag == "mix" && up) {
+        cum <- c(0, cumsum(l * plen))
+        tl <- n * plen
+        f <- function(x) {
+          k <- floor(x / tl)
+          r <- x - k * tl
+          jj <- pmin(floor(r / plen), n - 1)
+          k * cum[n + 1L] + cum[jj + 1L] + (r - jj * plen) * l[jj + 1L]
+        }
+        (f(s[i] + plen) - f(s[i])) / plen
+      } else {
+        max(v)
+      }
+    }, 0))
   }
   e <- exp(-mu * plen)
   m <- 0
