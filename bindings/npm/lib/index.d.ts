@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+import type { Fns } from "./fns.js";
+export type { Fns };
 /** A result as JSON.parse gives it. */
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 /** Runs the function `name` (its R name) on its named arguments, JavaScript functions among them called back with their arguments as JSON.parse gives them; throws an Error with the reason when it refuses them (the failure of a function given, its cause). */
@@ -7,8 +9,8 @@ export function jrun(name: string, args?: Record<string, unknown> | string): Jso
 export class Stop extends Error {}
 /** The functions and their argument names ("?" marks an optional one). */
 export function jfns(): Record<string, string[]>;
-/** Every function as a method, by its R name. */
-declare const crimlab: Readonly<Record<string, (args?: Record<string, unknown> | string) => Json>>;
+/** Every function as a method, by its R name, each documented in fns.d.ts (made from its R help page by dev/rdoc.R). */
+declare const crimlab: Readonly<Fns & Record<string, (args?: Record<string, unknown> | string) => Json>>;
 export default crimlab;
 
 /** The network clients: they fetch, so their methods return a Promise. */
