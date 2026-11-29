@@ -1872,5 +1872,628 @@ bool fcroll(Ctx &c, Val &out) {
 }
 
 
+// ---------------------------------------------------------------- trfx
+
+// .trfnum(): numbers from 0 or missing (null).
+inline bool trfnum(Ctx &c, const char *nm, std::vector<double> &x) {
+  const Val &o = c[nm];
+  Dv d;
+  bool lg = false;
+  const char *cl = jcls(o, lg);
+  bool allna = o.t == Val::ARR;
+  for (const Val &e : o.a) allna = allna && e.t == Val::NUL;
+  if ((cl != nullptr && !(lg && allna)) || readd(o, d) != NUM || d.v.empty()) return ckstop(c, "`%s` must be numbers", nm);
+  for (double v : d.v) {
+    if (std::isinf(v) || (!std::isnan(v) && v < 0)) return ckstop(c, "`%s` must be finite numbers from 0", nm);
+  }
+  x = d.v;
+  for (double &v : x) {
+    if (std::isnan(v)) v = NA;
+  }
+  return true;
+}
+
+bool trfx(Ctx &c, Val &out) {
+  Nv yr;
+  CK(cknumd(c, "yrs", 1, yr, -HUGE_VAL, HUGE_VAL, true));
+  const double yrs = yr[0];
+  auto len1 = [&](std::size_t m, std::size_t n) {
+    return m == n || ckstop(c, "every argument must have one value per row, %d", static_cast<int>(n));
+  };
+  if (c.has("tev")) {
+    if (c.has("aadt") || c.has("len")) return ckstop(c, "give `tev` (intersections) or `aadt` and `len`, not both");
+    std::vector<double> tev, n, mev, rt;
+    CK(trfnum(c, "tev", tev));
+    for (double v : tev) mev.push_back(v * yrs * 365 / 1e6);
+    put(out, "tev", col(tev));
+    put(out, "mev", col(mev));
+    if (c.has("n")) {
+      CK(trfnum(c, "n", n));
+      CK(len1(n.size(), tev.size()));
+      for (std::size_t i = 0; i < n.size(); ++i) rt.push_back(n[i] / mev[i]);
+      put(out, "rate", col(rt));
+    }
+    return true;
+  }
+  if (!c.has("aadt") || !c.has("len")) return ckstop(c, "give `aadt` and `len` (sections) or `tev` (intersections)");
+  std::vector<double> a, l;
+  CK(trfnum(c, "aadt", a));
+  const std::size_t n = a.size();
+  CK(trfnum(c, "len", l));
+  CK(len1(l.size(), n));
+  Nv dy;
+  CK(cknumd(c, "days", 365, dy, 1, 366));
+  std::vector<double> dd(n, dy[0]);
+  if (c.has("year")) {
+    Nv y;
+    CK(cknum(c, c["year"], "year", y, false, -HUGE_VAL, HUGE_VAL, false, true));
+    CK(len1(y.n(), n));
+    for (std::size_t i = 0; i < n; ++i) {
+      const double v = y[i];
+      const bool leap = (fmod2(v, 4) == 0 && fmod2(v, 100) != 0) || fmod2(v, 400) == 0;
+      dd[i] = leap ? 366 : 365;
+    }
+  }
+  std::vector<double> vkt(n), mv(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    vkt[i] = a[i] * l[i] * dd[i];
+    mv[i] = vkt[i] / 1e6;
+  }
+  put(out, "aadt", col(a));
+  put(out, "len", col(l));
+  put(out, "days", col(dd));
+  put(out, "vkt", col(vkt));
+  put(out, "mvkm", col(mv));
+  const char *on[] = {"dhv", "dsplit", "trk", "sadt", "sawdt", "wadt", "n"};
+  std::vector<double> ov[7];
+  bool hv[7];
+  for (int k = 0; k < 7; ++k) {
+    hv[k] = c.has(on[k]);
+    if (hv[k]) {
+      CK(trfnum(c, on[k], ov[k]));
+      CK(len1(ov[k].size(), n));
+    }
+  }
+  auto mk = [&](auto f) {
+    std::vector<double> r(n);
+    for (std::size_t i = 0; i < n; ++i) r[i] = f(i);
+    return col(r);
+  };
+  if (hv[0]) put(out, "dhvv", mk([&](std::size_t i) { return ov[0][i] / 100 * a[i]; }));
+  if (hv[0] && hv[1]) put(out, "ddhv", mk([&](std::size_t i) { return ov[0][i] / 100 * ov[1][i] / 100 * a[i]; }));
+  if (hv[2]) put(out, "aadtt", mk([&](std::size_t i) { return a[i] * ov[2][i] / 100; }));
+  if (hv[3]) put(out, "rsadt", mk([&](std::size_t i) { return ov[3][i] / a[i]; }));
+  if (hv[4]) put(out, "rsawdt", mk([&](std::size_t i) { return ov[4][i] / a[i]; }));
+  if (hv[5]) put(out, "rwadt", mk([&](std::size_t i) { return ov[5][i] / a[i]; }));
+  if (hv[6]) put(out, "rate", mk([&](std::size_t i) { return ov[6][i] / (yrs * mv[i]); }));
+  return true;
+}
+
+// --------------------------------------------------------------- crtrt
+
+// Labels of an argument as .eblab() codes them: sorted levels, each row's.
+inline bool labsof(Ctx &c, const char *nm, std::size_t n, std::vector<std::string> &g) {
+  const Val &o = c[nm];
+  const std::size_t m = o.t == Val::ARR ? o.a.size() : 1;
+  if (m != n) return ckstop(c, "`%s` must have one label per value, %d", nm, static_cast<int>(n));
+  g.assign(n, "");
+  for (std::size_t i = 0; i < n; ++i) {
+    const Val &e = o.t == Val::ARR ? o.a[i] : o;
+    if (!lab(e, g[i])) return ckstop(c, "`%s` must be labels (numbers, text or a factor) with no missing values", nm);
+  }
+  return true;
+}
+
+inline std::vector<std::string> levs(std::vector<std::string> g) {
+  std::sort(g.begin(), g.end(), [](const std::string &a, const std::string &b) { return std::strcmp(a.c_str(), b.c_str()) < 0; });
+  g.erase(std::unique(g.begin(), g.end()), g.end());
+  return g;
+}
+
+bool crtrt(Ctx &c, Val &out) {
+  Nv n, ex;
+  CK(cknum(c, c["n"], "n", n, false, 0));
+  CK(cknum(c, c["expo"], "expo", ex, false, -HUGE_VAL, HUGE_VAL, true));
+  const std::size_t m = n.n();
+  if (ex.n() != m) return ckstop(c, "`expo` must have one value per value of `n`, %d", static_cast<int>(m));
+  double lv = 0.95;
+  CK(lvlarg(c, lv));
+  double pp = clab_qnorm(lv);
+  if (c.has("p")) {
+    Nv q;
+    CK(cknum(c, c["p"], "p", q, true, -HUGE_VAL, HUGE_VAL, true));
+    pp = q[0];
+  }
+  std::vector<std::string> g(m, "all");
+  if (c.has("grp")) CK(labsof(c, "grp", m, g));
+  std::vector<double> ra(m), rc(m), r(m), ratio(m);
+  std::vector<std::string> gg = g;
+  Val fl = varr();
+  for (std::size_t i = 0; i < m; ++i) {
+    double sn = 0, se = 0;
+    for (std::size_t j = 0; j < m; ++j) {
+      if (g[j] == g[i]) {
+        sn += n[j];
+        se += ex[j];
+      }
+    }
+    ra[i] = sn / se;
+    rc[i] = ra[i] + pp * std::sqrt(ra[i] / ex[i]) + 1 / (2 * ex[i]);
+    r[i] = n[i] / ex[i];
+    ratio[i] = r[i] / rc[i];
+    fl.a.push_back(vbool(r[i] > rc[i]));
+  }
+  put(out, "grp", vstrs(gg));
+  put(out, "n", col(n.v));
+  put(out, "expo", col(ex.v));
+  put(out, "rate", col(r));
+  put(out, "ra", col(ra));
+  put(out, "rc", col(rc));
+  put(out, "flag", fl);
+  put(out, "ratio", col(ratio));
+  return true;
+}
+
+// -------------------------------------------------------------- ebsafe
+
+bool ebsafe(Ctx &c, Val &out) {
+  Nv ob, pr, kk;
+  CK(cknum(c, c["obs"], "obs", ob, false, 0));
+  const std::size_t m = ob.n();
+  CK(cknum(c, c["pred"], "pred", pr, false, -HUGE_VAL, HUGE_VAL, true));
+  if (pr.n() != m) return ckstop(c, "`pred` must have one value per value of `obs`, %d", static_cast<int>(m));
+  CK(cknum(c, c["k"], "k", kk, false, 0));
+  if (kk.n() != 1 && kk.n() != m) return ckstop(c, "`k` must be one number or one per row, %d", static_cast<int>(m));
+  std::vector<double> k(m);
+  for (std::size_t i = 0; i < m; ++i) k[i] = kk.v[i % kk.n()];
+  double lv = 0.95;
+  CK(lvlarg(c, lv));
+  std::vector<std::string> s(m);
+  if (c.has("site")) {
+    CK(labsof(c, "site", m, s));
+  } else {
+    s = seqlab(m);
+  }
+  std::vector<double> yr(m);
+  if (c.has("year")) {
+    Nv y;
+    CK(cknum(c, c["year"], "year", y, false));
+    if (y.n() != m) return ckstop(c, "`year` must have one value per row, %d", static_cast<int>(m));
+    yr = y.v;
+  } else {
+    for (std::size_t i = 0; i < m; ++i) yr[i] = static_cast<double>(i + 1);
+  }
+  const bool ba = c.has("after");
+  std::vector<char> af(m, 0);
+  if (ba) {
+    const Val &o = c["after"];
+    bool ok = (o.t == Val::ARR && o.a.size() == m) || (o.t == Val::BOOL && m == 1);
+    if (ok && o.t == Val::ARR) {
+      for (std::size_t i = 0; i < m; ++i) {
+        ok = ok && o.a[i].t == Val::BOOL;
+        if (ok) af[i] = o.a[i].b;
+      }
+    } else if (ok) {
+      af[0] = o.b;
+    }
+    if (!ok) return ckstop(c, "`after` must be TRUE or FALSE for each row, %d", static_cast<int>(m));
+  }
+  const std::vector<std::string> lev = levs(s);
+  const char *nm[] = {"pred", "obs", "w", "eb", "var", "last", "vlast", "excess", "pa", "xa", "lam", "vlam"};
+  std::vector<std::vector<double>> cl(12);
+  for (const std::string &u : lev) {
+    std::vector<std::size_t> b, a;
+    for (std::size_t i = 0; i < m; ++i) {
+      if (s[i] != u) continue;
+      (af[i] ? a : b).push_back(i);
+    }
+    std::vector<std::size_t> all = b;
+    all.insert(all.end(), a.begin(), a.end());
+    for (std::size_t i : all) {
+      if (k[i] != k[all[0]]) return ckstop(c, "`k` must be the same on every row of site %s", u.c_str());
+    }
+    if (b.empty() || (ba && a.empty())) return ckstop(c, "site %s needs rows %s", u.c_str(), b.empty() ? "before" : "after");
+    std::stable_sort(b.begin(), b.end(), [&](std::size_t x, std::size_t y) { return yr[x] < yr[y]; });
+    for (const auto *v : {&b, &a}) {
+      for (std::size_t i = 0; i < v->size(); ++i) {
+        for (std::size_t j = 0; j < i; ++j) {
+          if (yr[(*v)[i]] == yr[(*v)[j]]) return ckstop(c, "site %s has a year twice in one period", u.c_str());
+        }
+      }
+    }
+    const double kq = k[all[0]];
+    double p = 0, x = 0, sc = 0;
+    for (std::size_t i : b) {
+      p += pr[i];
+      x += ob[i];
+      sc += pr[i] / pr[b[0]];
+    }
+    const double w = 1 / (1 + kq * p), eb = w * p + (1 - w) * x;
+    const double cy = pr[b.back()] / pr[b[0]];
+    const double last = (w * pr[b[0]] + (1 - w) * x / sc) * cy;
+    double row[12] = {p, x, w, eb, (1 - w) * eb, last, last * (1 - w) * cy / sc, eb - p, 0, 0, 0, 0};
+    if (ba) {
+      double pa = 0, xa = 0;
+      for (std::size_t i : a) {
+        pa += pr[i];
+        xa += ob[i];
+      }
+      const double rr = pa / p;
+      row[8] = pa;
+      row[9] = xa;
+      row[10] = rr * eb;
+      row[11] = rr * eb * rr * (1 - w);
+    }
+    for (int j = 0; j < (ba ? 12 : 8); ++j) cl[static_cast<std::size_t>(j)].push_back(row[j]);
+  }
+  Val tab;
+  put(tab, "site", vstrs(lev));
+  for (int j = 0; j < (ba ? 12 : 8); ++j) put(tab, nm[j], col(cl[static_cast<std::size_t>(j)]));
+  put(out, "tab", tab);
+  if (ba) {
+    double lam = 0, v = 0, pi = 0;
+    for (std::size_t i = 0; i < lev.size(); ++i) {
+      lam += cl[10][i];
+      v += cl[11][i];
+      pi += cl[9][i];
+    }
+    if (pi == 0) return ckstop(c, "no collisions were observed after: no index");
+    const double q = 1 + v / (lam * lam), th = (pi / lam) / q;
+    const double sd = std::sqrt(th * th * (1 / pi + v / (lam * lam))) / q;
+    const double z = clab_qnorm(1 - (1 - lv) / 2);
+    put(out, "theta", vnum(th));
+    put(out, "sd", vnum(sd));
+    put(out, "lo", vnum(th - z * sd));
+    put(out, "hi", vnum(th + z * sd));
+    put(out, "chg", vnum(100 * (1 - th)));
+    put(out, "lam", vnum(lam));
+    put(out, "vlam", vnum(v));
+    put(out, "pi", vnum(pi));
+  }
+  put(out, "level", vnum(lv));
+  return true;
+}
+
+// --------------------------------------------------------------- trfgr
+
+bool trfgr(Ctx &c, Val &out) {
+  std::vector<double> a;
+  CK(trfnum(c, "aadt", a));
+  const std::size_t m = a.size();
+  Nv y;
+  CK(cknum(c, c["year"], "year", y, false, -HUGE_VAL, HUGE_VAL, false, true));
+  if (y.n() != m) return ckstop(c, "`year` must have one value per volume, %d", static_cast<int>(m));
+  std::vector<std::string> g(m, "all");
+  if (c.has("grp")) CK(labsof(c, "grp", m, g));
+  const bool hh = c.has("h");
+  Nv h;
+  if (hh) CK(cknum(c, c["h"], "h", h, false));
+  double lv = 0.95;
+  CK(lvlarg(c, lv));
+  const std::vector<std::string> lev = levs(g);
+  std::vector<std::string> fg;
+  std::vector<double> cn, y0, y1, bb, se, gr, lo, hi, cagr, miss, fy, ff, fl, fh;
+  for (const std::string &u : lev) {
+    std::vector<std::size_t> i, ok;
+    for (std::size_t r = 0; r < m; ++r) {
+      if (g[r] == u) i.push_back(r);
+    }
+    for (std::size_t p = 0; p < i.size(); ++p) {
+      for (std::size_t q = 0; q < p; ++q) {
+        if (y[i[p]] == y[i[q]]) return ckstop(c, "station %s has a year twice", u.c_str());
+      }
+    }
+    for (std::size_t r : i) {
+      if (!isna(a[r]) && a[r] > 0) ok.push_back(r);
+    }
+    std::stable_sort(ok.begin(), ok.end(), [&](std::size_t p, std::size_t q) { return y[p] < y[q]; });
+    const std::size_t n = ok.size();
+    double v[9] = {NA, NA, NA, NA, NA, NA, NA, NA, NA};
+    if (n >= 2) {
+      std::vector<double> t, z;
+      for (std::size_t r : ok) {
+        t.push_back(y[r]);
+        z.push_back(std::log(a[r]));
+      }
+      const double tb = rmean(t), zb = rmean(z);
+      double stt = 0, stz = 0;
+      for (std::size_t r = 0; r < n; ++r) {
+        stt += (t[r] - tb) * (t[r] - tb);
+        stz += (t[r] - tb) * (z[r] - zb);
+      }
+      const double b = stz / stt, a0 = zb - b * tb;
+      v[0] = t[0];
+      v[1] = t[n - 1];
+      v[2] = b;
+      v[4] = std::exp(b) - 1;
+      v[7] = std::pow(a[ok[n - 1]] / a[ok[0]], 1 / (t[n - 1] - t[0])) - 1;
+      double s = NA, q = NA;
+      if (n >= 3) {
+        double ss = 0;
+        for (std::size_t r = 0; r < n; ++r) {
+          const double e = z[r] - a0 - b * t[r];
+          ss += e * e;
+        }
+        s = std::sqrt(ss / static_cast<double>(n - 2));
+        q = clab_qt(1 - (1 - lv) / 2, static_cast<double>(n - 2), 1);
+        v[3] = s / std::sqrt(stt);
+        v[5] = std::exp(b - q * v[3]) - 1;
+        v[6] = std::exp(b + q * v[3]) - 1;
+      }
+      if (hh) {
+        for (double hv : h.v) {
+          const double f = a0 + b * hv;
+          const double e = n >= 3 ? q * s * std::sqrt(1 + 1.0 / static_cast<double>(n) + (hv - tb) * (hv - tb) / stt) : NA;
+          fg.push_back(u);
+          fy.push_back(hv);
+          ff.push_back(std::exp(f));
+          fl.push_back(n >= 3 ? std::exp(f - e) : NA);
+          fh.push_back(n >= 3 ? std::exp(f + e) : NA);
+        }
+      }
+    }
+    cn.push_back(static_cast<double>(n));
+    y0.push_back(v[0]);
+    y1.push_back(v[1]);
+    bb.push_back(v[2]);
+    se.push_back(v[3]);
+    gr.push_back(v[4]);
+    lo.push_back(v[5]);
+    hi.push_back(v[6]);
+    cagr.push_back(v[7]);
+    miss.push_back(static_cast<double>(i.size() - n));
+  }
+  Val tab;
+  put(tab, "grp", vstrs(lev));
+  put(tab, "n", col(cn));
+  put(tab, "y0", col(y0));
+  put(tab, "y1", col(y1));
+  put(tab, "b", col(bb));
+  put(tab, "se", col(se));
+  put(tab, "gr", col(gr));
+  put(tab, "lo", col(lo));
+  put(tab, "hi", col(hi));
+  put(tab, "cagr", col(cagr));
+  put(tab, "miss", col(miss));
+  put(out, "tab", tab);
+  if (hh) {
+    Val fc;
+    put(fc, "grp", vstrs(fg));
+    put(fc, "year", col(fy));
+    put(fc, "fit", col(ff));
+    put(fc, "lo", col(fl));
+    put(fc, "hi", col(fh));
+    put(out, "fc", fc);
+  }
+  put(out, "level", vnum(lv));
+  return true;
+}
+
+// -------------------------------------------------------------- ptintv
+
+bool ptintv(Ctx &c, Val &out) {
+  Nv mi, sp, fu, wc, sl, v;
+  CK(cknum(c, c["miles"], "miles", mi, false, -HUGE_VAL, HUGE_VAL, true));
+  CK(cknum(c, c["speed"], "speed", sp, false, -HUGE_VAL, HUGE_VAL, true));
+  CK(numvd(c, "fu", 1, fu, 0, 1));
+  if (anyzero(fu)) return ckstop(c, "`fu` must be positive");
+  if (c.has("units") == c.has("pi")) return ckstop(c, "give `units` (for the interval) or `pi` (for the units)");
+  CK(numvd(c, "wc", 168, wc, 0, 168));
+  CK(numvd(c, "slen", 8, sl, 0, 24));
+  if (anyzero(wc)) return ckstop(c, "`wc` must be positive");
+  if (anyzero(sl)) return ckstop(c, "`slen` must be positive");
+  const bool hp = c.has("pi");
+  CK(cknum(c, c[hp ? "pi" : "units"], hp ? "pi" : "units", v, false, -HUGE_VAL, HUGE_VAL, true));
+  std::size_t n = 0;
+  CK(recyc(c, {&mi.v, &sp.v, &fu.v, &v.v, &wc.v, &sl.v}, n));
+  std::vector<double> r(n), npp(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!hp) {
+      r[i] = mi.v[i] / (v.v[i] * sp.v[i] * fu.v[i]);
+    } else {
+      r[i] = mi.v[i] * wc.v[i] / (sp.v[i] * fu.v[i] * v.v[i] * 168);
+      npp[i] = r[i] * 24 / sl.v[i];
+    }
+  }
+  put(out, "miles", col(mi.v));
+  put(out, "speed", col(sp.v));
+  put(out, "fu", col(fu.v));
+  if (!hp) {
+    put(out, "units", col(v.v));
+    put(out, "pi", col(r));
+  } else {
+    put(out, "pi", col(v.v));
+    put(out, "units", col(r));
+    put(out, "npp", col(npp));
+  }
+  return true;
+}
+
+// -------------------------------------------------------------- erlpri
+
+bool erlpri(Ctx &c, Val &out) {
+  std::vector<std::string> nm = keys(c["lam"]);
+  Nv l, mu, cc;
+  CK(cknum(c, c["lam"], "lam", l, false, 0));
+  double sl = 0;
+  for (double x : l.v) sl += x;
+  if (sl == 0) return ckstop(c, "`lam` must have a positive total");
+  CK(cknum(c, c["mu"], "mu", mu, true, -HUGE_VAL, HUGE_VAL, true));
+  CK(cknum(c, c["c"], "c", cc, true, 1, HUGE_VAL, false, true));
+  const double m = mu[0], s = cc[0], a = sl / m;
+  if (a >= s) return ckstop(c, "the load `sum(lam) / mu` = %s is not below `c` = %s", rfmt(a).c_str(), rfmt(s).c_str());
+  const double pw = erl1(sl, m, s, 0, 0)[1];
+  std::vector<double> sg, wq;
+  double cs = 0, s0 = 0;
+  for (double x : l.v) {
+    cs += x;
+    const double g = cs / (s * m);
+    sg.push_back(g);
+    wq.push_back(pw / (s * m * (1 - s0) * (1 - g)));
+    s0 = g;
+  }
+  Val tab;
+  put(tab, "cls", vstrs(!nm.empty() ? nm : seqlab(l.n())));
+  put(tab, "lam", col(l.v));
+  put(tab, "sig", col(sg));
+  put(tab, "wq", col(wq));
+  put(out, "tab", tab);
+  put(out, "pw", vnum(pw));
+  put(out, "wfcfs", vnum(pw / (s * m - sl)));
+  return true;
+}
+
+// --------------------------------------------------------------- enfal
+
+bool enfal(Ctx &c, Val &out) {
+  std::vector<std::string> nm = keys(c["w"]);
+  Nv w, tt, mn;
+  CK(cknum(c, c["w"], "w", w, false, 0));
+  double sw = 0;
+  for (double x : w.v) sw += x;
+  if (sw == 0) return ckstop(c, "`w` must have a positive total");
+  CK(cknum(c, c["total"], "total", tt, true, 0, HUGE_VAL, false, true));
+  if (c.has("min")) {
+    CK(cknum(c, c["min"], "min", mn, false, 0, HUGE_VAL, false, true));
+  } else {
+    mn.v.assign(1, 0.0);
+  }
+  const std::size_t n = w.n();
+  if (mn.n() != 1 && mn.n() != n) return ckstop(c, "`min` must be one number or one per site, %d", static_cast<int>(n));
+  std::vector<double> f(n);
+  double sf = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    f[i] = mn.v[i % mn.n()];
+    sf += f[i];
+  }
+  if (sf > tt[0]) return ckstop(c, "the floors sum to more than `total`");
+  const double h = tt[0] - sf;
+  std::vector<double> q(n), b(n), rem(n), add(n, 0.0), sh(n), ex(n), in(n);
+  double sb = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    q[i] = h * w[i] / sw;
+    b[i] = std::floor(q[i] + 1e-9);
+    sb += b[i];
+    rem[i] = q[i] - b[i];
+  }
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t x, std::size_t y) { return rem[x] > rem[y]; });
+  const double left = h - sb;
+  for (std::size_t i = 0; i < n && static_cast<double>(i) < left; ++i) add[o[i]] = 1;
+  for (std::size_t i = 0; i < n; ++i) {
+    sh[i] = w[i] / sw;
+    ex[i] = f[i] + q[i];
+    in[i] = f[i] + b[i] + add[i];
+  }
+  put(out, "site", vstrs(!nm.empty() ? nm : seqlab(n)));
+  put(out, "w", col(w.v));
+  put(out, "share", col(sh));
+  put(out, "exact", col(ex));
+  put(out, "int", col(in));
+  return true;
+}
+
+// --------------------------------------------------------------- mtord
+
+bool mtord(Ctx &c, Val &out) {
+  const Val &fo = c["file"];
+  const Val *fe = fo.t == Val::ARR && fo.a.size() == 1 ? &fo.a[0] : &fo;
+  std::string path = fe->t == Val::STR ? fe->s : "";
+  std::ifstream in(path, std::ios::binary);
+  if (fe->t != Val::STR || !in) return ckstop(c, "`file` must be the path of a file that exists");
+  std::string txt((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  clab_csv::Csv r;
+  clab_csv::csv(txt.data(), txt.data() + txt.size(), r);
+  if (r.code != 0) return ckstop(c, "`file` is not a CSV file this reader can read (line %ld)", r.line);
+  const char *cols[] = {"LHRS", "Offset", "Year", "Hwy No", "Hwy No Suffix", "Hwy. Type", "Description", "Station #",
+                        "Region", "Length", "Conn. Link Length", "Secondary Description", "PDCS #", "Pattern Type",
+                        "DHV %", "Design Hr. Dir Split %", "Design Hr. Dir Split Higher Volume Direction", "AADT",
+                        "SADT", "SAWDT", "WADT", "Truck %", "Truck AADTT", "Alpha Code", "Count Code"};
+  const char *nms[] = {"lhrs", "offset", "year", "hwy", "sfx", "htype", "desc", "stn", "region", "len", "cllen",
+                       "desc2", "pdcs", "ptype", "dhv", "dsplit", "ddir", "aadt", "sadt", "sawdt", "wadt", "trk",
+                       "aadtt", "alpha", "count"};
+  const bool num[] = {true, true, true, false, false, false, false, false, false, true, true, false, false,
+                      false, true, true, false, true, true, true, true, true, true, false, true};
+  std::vector<int> ix(25, -1);
+  for (int k = 0; k < 25; ++k) {
+    for (std::size_t j = 0; j < r.col.size(); ++j) {
+      if (!r.col[j].empty() && r.col[j][0] == cols[k]) ix[static_cast<std::size_t>(k)] = static_cast<int>(j);
+    }
+    if (ix[static_cast<std::size_t>(k)] < 0) return ckstop(c, "the file has no column %s", cols[k]);
+  }
+  const std::size_t nr = r.col[0].size() - 1;
+  std::vector<std::vector<double>> nv(25);
+  std::vector<std::vector<std::string>> sv(25);
+  for (int k = 0; k < 25; ++k) {
+    const auto &cv = r.col[static_cast<std::size_t>(ix[static_cast<std::size_t>(k)])];
+    for (std::size_t i = 1; i <= nr; ++i) {
+      std::string v = cv[i];
+      if (!num[k]) {
+        sv[static_cast<std::size_t>(k)].push_back(v);
+        continue;
+      }
+      std::string s2;
+      for (char ch : v) {
+        if (ch != ',') s2 += ch;
+      }
+      std::string up = s2;
+      for (char &ch : up) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+      double x = NA;
+      if (!(s2.empty() || up == "N/A")) {
+        char *e = nullptr;
+        x = std::strtod(s2.c_str(), &e);
+        if (*e != 0) return ckstop(c, "column %s, data line %d: %s is not a number", cols[k], static_cast<int>(i), v.c_str());
+      }
+      nv[static_cast<std::size_t>(k)].push_back(x);
+    }
+  }
+  bool keep9 = false;
+  if (c.has("keep9999")) {
+    const Val &o = c["keep9999"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    keep9 = e->t == Val::BOOL && e->b;
+  }
+  std::vector<std::size_t> rows;
+  double n9 = 0;
+  for (std::size_t i = 0; i < nr; ++i) {
+    const double yv = nv[2][i];
+    const bool is9 = !isna(yv) && yv == 9999;
+    n9 += is9 ? 1 : 0;
+    if (keep9 || !is9) rows.push_back(i);
+  }
+  std::vector<std::string> key;
+  Val cnt = varr();
+  for (std::size_t i : rows) {
+    char b[64];
+    std::snprintf(b, sizeof b, "%.3f", nv[1][i]);
+    key.push_back(rfmt(nv[0][i]) + "+" + b);
+    const double cc = nv[24][i];
+    cnt.a.push_back(vbool(!isna(cc) && (cc == 4 || cc == 5 || cc == 8 || cc == 9)));
+  }
+  Val tab;
+  put(tab, "key", vstrs(key));
+  for (int k = 0; k < 25; ++k) {
+    if (num[k]) {
+      std::vector<double> x;
+      for (std::size_t i : rows) x.push_back(nv[static_cast<std::size_t>(k)][i]);
+      put(tab, nms[k], col(x));
+    } else {
+      std::vector<std::string> x;
+      for (std::size_t i : rows) x.push_back(sv[static_cast<std::size_t>(k)][i]);
+      put(tab, nms[k], vstrs(x));
+    }
+  }
+  put(tab, "counted", cnt);
+  put(out, "tab", tab);
+  put(out, "nread", vnum(static_cast<double>(nr)));
+  put(out, "n9999", vnum(n9));
+  std::map<std::string, int> seen;
+  for (std::size_t j = 0; j < rows.size(); ++j) seen[key[j] + " " + rfmt(nv[2][rows[j]])] += 1;
+  double nd = 0;
+  for (std::size_t j = 0; j < rows.size(); ++j) nd += seen[key[j] + " " + rfmt(nv[2][rows[j]])] > 1 ? 1 : 0;
+  put(out, "ndup", vnum(nd));
+  return true;
+}
 
 }  // namespace op

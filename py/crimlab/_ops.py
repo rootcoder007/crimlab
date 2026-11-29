@@ -415,3 +415,97 @@ def fcroll(y: Any, per: Any, h: Any = None, mthd: Any = None, n0: Any = None,
     return jcall("fcroll", y=y, per=per, h=h, mthd=mthd, n0=n0, step=step)
 
 
+def trfx(aadt: Any = None, len: Any = None, year: Any = None, days: Any = 365, dhv: Any = None,
+         dsplit: Any = None, trk: Any = None, sadt: Any = None, sawdt: Any = None, wadt: Any = None,
+         n: Any = None, yrs: Any = 1, tev: Any = None) -> Any:
+    r"""Traffic exposure, design volumes and collision rates of road sections.
+
+    The arguments and the result are those of R's ``trfx()``.
+
+    Notes
+    -----
+    :math:`\mathrm{VKT} = A L D` (AADT, km, days: 366 in leap years given
+    ``year``), MVKM = VKT/1e6 (MTO metadata); DHV :math:`= K A`,
+    DDHV :math:`= K D A` with the percentages over 100; AADTT
+    :math:`= A T/100`; seasonal ratios; rate :math:`n/(y\,\mathrm{MVKM})`;
+    intersections: MEV :math:`= \mathrm{TEV}\,y\,365/10^6`, rate
+    :math:`n/\mathrm{MEV}` (HSM eq. 4-2, 4-3).
+    """
+    return jcall("trfx", aadt=aadt, len=len, year=year, days=days, dhv=dhv, dsplit=dsplit,
+                 trk=trk, sadt=sadt, sawdt=sawdt, wadt=wadt, n=n, yrs=yrs, tev=tev)
+
+
+def crtrt(n: Any, expo: Any, grp: Any = None, level: Any = 0.95, p: Any = None) -> Any:
+    r"""Critical crash rate (HSM network screening).
+
+    :math:`R_a = \sum n/\sum M` per population, :math:`R_c = R_a +
+    P\sqrt{R_a/M} + 1/(2M)`, :math:`P` = ``qnorm(level)`` or ``p``; flag
+    :math:`n/M > R_c`. The arguments and result are those of R's ``crtrt()``.
+    """
+    return jcall("crtrt", n=n, expo=expo, grp=grp, level=level, p=p)
+
+
+def ebsafe(obs: Any, pred: Any, k: Any, site: Any = None, year: Any = None, after: Any = None,
+           level: Any = 0.95) -> Any:
+    r"""Empirical Bayes safety: expected collisions and before-after effects.
+
+    :math:`w = 1/(1+kP)`, :math:`N = wP + (1-w)X`, :math:`\mathrm{Var} =
+    (1-w)N`; HSM yearly form :math:`N_Y = (wP_1 + (1-w)X/\sum C)C_Y`;
+    before-after :math:`\lambda = \sum r_i N_{iB}`, :math:`V = \sum
+    \lambda_i r_i(1-w_i)`, :math:`\theta = (\pi/\lambda)/(1+V/\lambda^2)`,
+    :math:`\mathrm{SD} = \sqrt{\theta^2(1/\pi+V/\lambda^2)}/(1+V/\lambda^2)`
+    (Hauer et al. 2002). The arguments and result are those of R's
+    ``ebsafe()``.
+    """
+    return jcall("ebsafe", obs=obs, pred=pred, k=k, site=site, year=year, after=after, level=level)
+
+
+def trfgr(aadt: Any, year: Any, grp: Any = None, h: Any = None, level: Any = 0.95) -> Any:
+    r"""Traffic growth per station, and forecasts of its volume.
+
+    Least squares of :math:`\log A` on year per station: growth
+    :math:`e^b - 1` with its :math:`t` interval, compound growth between the
+    first and last years, forecast :math:`e^{a+bh}` (median) with the
+    log-scale prediction interval. The arguments and result are those of R's
+    ``trfgr()``.
+    """
+    return jcall("trfgr", aadt=aadt, year=year, grp=grp, h=h, level=level)
+
+
+def ptintv(miles: Any, units: Any = None, speed: Any = None, fu: Any = 1, pi: Any = None,
+           wc: Any = 168, slen: Any = 8) -> Any:
+    r"""Patrol interval of the Police Allocation Manual.
+
+    :math:`\mathrm{PI} = M/(N S f_u)`; for a target, :math:`N = M W/(S f_u
+    \mathrm{PI}\,168)`, officers per day :math:`N\cdot 24/L` (Stenzel 1993,
+    D.2). The arguments and result are those of R's ``ptintv()``.
+    """
+    return jcall("ptintv", miles=miles, units=units, speed=speed, fu=fu, pi=pi, wc=wc, slen=slen)
+
+
+def erlpri(lam: Any, mu: Any, c: Any) -> Any:
+    r"""Waiting by priority class in an M/M/c queue (non-preemptive).
+
+    :math:`W_k = C/(c\mu(1-\sigma_{k-1})(1-\sigma_k))`, :math:`\sigma_k =
+    \sum_{j\le k}\lambda_j/(c\mu)` (Cobham 1954). The arguments and result
+    are those of R's ``erlpri()``.
+    """
+    return jcall("erlpri", lam=lam, mu=mu, c=c)
+
+
+def enfal(w: Any, total: Any, min: Any = 0) -> Any:
+    r"""Enforcement hours allocated in proportion to risk or exposure.
+
+    Exact :math:`f_i + (H-\sum f)w_i/\sum w`; whole units by largest
+    remainders. The arguments and result are those of R's ``enfal()``.
+    """
+    return jcall("enfal", w=w, total=total, min=min)
+
+
+def mtord(file: Any, keep9999: Any = False) -> Any:
+    r"""Read the Ontario Ministry of Transportation's provincial traffic
+    volumes (CSV): commas in numbers, ``N/A`` missing, year 9999 rows left
+    out, key LHRS+Offset. The arguments and result are those of R's
+    ``mtord()``.
+    """
+    return jcall("mtord", file=file, keep9999=keep9999)
