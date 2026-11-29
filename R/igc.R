@@ -294,6 +294,13 @@ format.profshr <- function(x, ...) {
 #' to 54, 55 to 64, 65 to 74, 75 and over); collapse them to the age groups of
 #' the rates being standardised.
 #'
+#' With \eqn{P_a} the population of age group \eqn{a} for the group and
+#' geography, \code{weight} is \eqn{w_a = P_a / \sum_{a'} P_{a'}}{w_a =
+#' P_a / sum P_a'}, the sum over the age groups asked for; the weights of
+#' direct standardisation, \eqn{\sum_a w_a r_a}{sum_a w_a r_a} for
+#' age-specific rates \eqn{r_a}. The counts are rounded to multiples of 5
+#' in the profile, and so are the weights' inputs.
+#'
 #' @param grp The group (default \code{"Indigenous identity"}).
 #' @param geo The geography: its name (default \code{"Canada"}) or, where names
 #'   repeat, its DGUID.
@@ -379,6 +386,27 @@ cnsstd <- function(
 #' conditions, close to but not the Department's index, and never as a measure
 #' of the wellness of First Nations, Metis or Inuit people as they define it
 #' (see \code{\link{cwbscr}}).
+#'
+#' In symbols, for one group in one geography, with \eqn{N_r} the income
+#' recipients, \eqn{\bar I}{Ibar} their average income, \eqn{P} the
+#' population in private households, \eqn{(a, b)} = \code{bounds} and all
+#' other inputs in per cent,
+#' \deqn{y = \frac{N_r \bar I}{P}, \quad \mathrm{income} = \min\Big(100,
+#' \max\Big(0, 100\,\frac{\log y - \log a}{\log b - \log a}\Big)\Big),}{y
+#' = N_r Ibar / P, income = 100 (log y - log a) / (log b - log a) kept in
+#' [0, 100],}
+#' \deqn{\mathrm{education} = \tfrac23 h + \tfrac13 u, \quad
+#' \mathrm{housing} = \tfrac12 q + \tfrac12 c, \quad \mathrm{labour} =
+#' \tfrac12 \pi + \tfrac12 (100 - \upsilon),}{education = (2/3) h + (1/3)
+#' u, housing = (1/2) q + (1/2) c, labour = (1/2) part + (1/2) (100 -
+#' unemp),}
+#' \eqn{h} = \code{highsch25p}, \eqn{u} = \code{uni25p}, \eqn{q} =
+#' \code{notcro}, \eqn{c} = \code{nomajrep}, \eqn{\pi}{part} the
+#' participation and \eqn{\upsilon}{unemp} the unemployment rate, and
+#' \eqn{\mathrm{cwb}}{cwb} the mean of the four components (\code{NA} if
+#' any is \code{NA}, or when \eqn{P <} \code{minpop}). No standard error
+#' is given: the long-form (25 per cent sample) inputs carry sampling and
+#' rounding error that the score does not show.
 #'
 #' @param x A \code{\link{cnsprof}} of a population table.
 #' @param dwell Optional \code{\link{cnsprof}} of the matching household table.
