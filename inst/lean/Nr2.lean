@@ -59,7 +59,7 @@ def ecode (nl lev l : ℕ) : ℝ := if lev < nl - 1 then (if lev = l then 1 else
 
 /-- apcie(): the effect coding sums to 0 over the m + 1 levels. -/
 theorem ecode_sum (m l : ℕ) (hl : l < m) : ∑ lev ∈ range (m + 1), ecode (m + 1) lev l = 0 := by
-  rw [sum_range_succ, sum_congr rfl fun lev h => by rw [ecode, Nat.add_sub_cancel, if_pos (mem_range.1 h)]]
+  rw [sum_range_succ, sum_congr rfl fun lev h => by rw [ecode, Nat.add_sub_cancel, ite_eq_left (mem_range.1 h)]]
   simp [ecode, hl]
 
 /-- apcie(): the cohort index j - i + na - 1 of age i < na and period

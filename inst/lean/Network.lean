@@ -34,7 +34,7 @@ open Finset
 namespace Crimlab.Network
 
 /-- Handshake: the degrees of a finite simple graph sum to twice its edges. -/
-theorem handshake {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+theorem handshake {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : ∑ v, G.degree v = 2 * #G.edgeFinset :=
   G.sum_degrees_eq_twice_card_edges
 

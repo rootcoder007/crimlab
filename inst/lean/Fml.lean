@@ -55,7 +55,7 @@ theorem rep_ends (x t : ℝ) : (1 - 0) * x + 0 * t = x ∧ (1 - 1) * x + 1 * t =
   ⟨by ring, by ring⟩
 
 /-- fdrep(): the repaired value is (1 - lambda) |x - t| from the target. -/
-theorem rep_dist (x t l : ℝ) (h0 : 0 ≤ l) (h1 : l ≤ 1) :
+theorem rep_dist (x t l : ℝ) (h1 : l ≤ 1) :
     |(1 - l) * x + l * t - t| = (1 - l) * |x - t| := by
   rw [show (1 - l) * x + l * t - t = (1 - l) * (x - t) by ring, abs_mul,
     abs_of_nonneg (by linarith : 0 ≤ 1 - l)]

@@ -47,7 +47,7 @@ theorem ipw_cell (p : ℝ) (hp : p ≠ 0) : p * (1 / p) = 1 := by field_simp
 /-- rcours(): the linear score after moving feature j by d. -/
 theorem score_move {p : ℕ} (b : ℝ) (x w : Fin p → ℝ) (j : Fin p) (d : ℝ) :
     b + ∑ i, (x i + if i = j then d else 0) * w i = (b + ∑ i, x i * w i) + w j * d := by
-  simp only [add_mul, sum_add_distrib, ite_mul, zero_mul, sum_ite_eq', mem_univ, if_true]
+  simp only [add_mul, sum_add_distrib, ite_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
   ring
 
 /-- rcours(): the change d = (t - s) / w_j of one feature reaches the cut. -/
@@ -71,7 +71,7 @@ theorem three_way {n : ℕ} (e : Fin n → ℝ) :
   have h : ∀ i, ((if e i = 0 then 1 else 0) + (if e i < 0 then 1 else 0) +
       (if 0 < e i then 1 else 0) : ℕ) = 1 := fun i => by
     rcases lt_trichotomy (e i) 0 with h | h | h <;> split_ifs <;>
-      first | rfl | (exfalso; linarith) | simp_all
+      first | rfl | (exfalso; linarith)
   simp_rw [h, sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one]
 
 /-- mmshr(): hence the three shares sum to 1. -/

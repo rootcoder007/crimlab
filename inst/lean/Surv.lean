@@ -96,6 +96,6 @@ theorem cif_mono (Fk S d nr : ℝ) (hS : 0 ≤ S) (hd : 0 ≤ d) (hn : 0 ≤ nr)
 summed relative risks exp(x b) of those at risk, is not negative. -/
 theorem breslow_incr_nonneg (x : Fin n → ℝ) (d b : ℝ) (hd : 0 ≤ d) :
     0 ≤ d / ∑ i, Real.exp (x i * b) :=
-  div_nonneg hd (Finset.sum_nonneg fun i _ => (Real.exp_pos _).le)
+  div_nonneg hd (Finset.sum_nonneg fun _ _ => (Real.exp_pos _).le)
 
 end Crimlab.Surv

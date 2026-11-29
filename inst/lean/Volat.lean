@@ -78,7 +78,7 @@ theorem chg_const (c : α) : ∀ m : List α, (∀ x ∈ m, x = c) → chg m = 0
   | [_], _ => rfl
   | a :: b :: t, h => by
       have hab : a = b := (h a (by simp)).trans (h b (by simp)).symm
-      rw [chg_cons_cons, if_pos hab, zero_add]
+      rw [chg_cons_cons, ite_eq_left hab, zero_add]
       exact chg_const c (b :: t) (fun x hx => h x (List.mem_cons_of_mem a hx))
 
 /-- No change of placement: every record in one region `c`, recorded as
@@ -103,9 +103,9 @@ theorem chg_eq_zero : ∀ (a : α) (t : List α), chg (a :: t) = 0 → ∀ x ∈
       rw [chg_cons_cons] at h
       have hab : a = b := by
         by_contra hne
-        rw [if_neg hne] at h
+        rw [ite_eq_right hne] at h
         omega
-      rw [if_pos hab, zero_add] at h
+      rw [ite_eq_left hab, zero_add] at h
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
       · rfl
@@ -213,7 +213,7 @@ theorem dedup_le_chg : ∀ m : List α, m.dedup.length ≤ chg m + 1
       · rw [List.dedup_cons_of_mem hm]
         split_ifs <;> omega
       · have hab : a ≠ b := fun h => hm (by simp [h])
-        rw [List.dedup_cons_of_notMem hm, List.length_cons, if_neg hab]
+        rw [List.dedup_cons_of_notMem hm, List.length_cons, ite_eq_right hab]
         omega
 
 /-- On records sorted by region the changes are exactly the distinct
@@ -228,7 +228,7 @@ theorem chg_sorted [LinearOrder α] :
       have hab : a ≤ b := List.rel_of_pairwise_cons hs (by simp)
       rw [chg_cons_cons]
       by_cases h : a = b
-      · rw [if_pos h, List.dedup_cons_of_mem (by simp [h])]
+      · rw [ite_eq_left h, List.dedup_cons_of_mem (by simp [h])]
         omega
       · have hlt : a < b := lt_of_le_of_ne hab h
         have hm : a ∉ b :: t := by
@@ -237,7 +237,7 @@ theorem chg_sorted [LinearOrder α] :
           · exact h h'
           · have := List.rel_of_pairwise_cons hs' h'
             exact absurd (lt_of_lt_of_le hlt this) (lt_irrefl a)
-        rw [List.dedup_cons_of_notMem hm, List.length_cons, if_neg h]
+        rw [List.dedup_cons_of_notMem hm, List.length_cons, ite_eq_right h]
         omega
 
 /-- So on sorted records the changes do not depend on the order in which
@@ -311,7 +311,7 @@ theorem wmean_const {ι : Type*} (s : Finset ι) (v : ι → ℝ) (c : ℝ) (hc 
     (∑ i ∈ s, c * v i) / (∑ _i ∈ s, c) = (∑ i ∈ s, v i) / s.card := by
   have hn : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs.card_pos.ne'
   rw [← mul_sum, sum_const, nsmul_eq_mul]
-  field_simp <;> ring
+  field_simp
 
 /-- The weighted mean (weights `w`, say placements) less the unweighted
 mean is the covariance of weights and values over the mean weight: the

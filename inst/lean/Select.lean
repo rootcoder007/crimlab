@@ -53,12 +53,16 @@ def fails (S : Finset Ω) : ℝ := ∑ i ∈ S, P.w i * P.y i
 /-- Failure rate of a release set. -/
 def rate (S : Finset Ω) : ℝ := fails P S / mass P S
 
+omit [DecidableEq Ω] in
 theorem mass_nonneg (S : Finset Ω) : 0 ≤ mass P S := sum_nonneg (fun i _ => P.w_nonneg i)
+omit [DecidableEq Ω] in
 theorem fails_nonneg (S : Finset Ω) : 0 ≤ fails P S :=
   sum_nonneg (fun i _ => mul_nonneg (P.w_nonneg i) (by rcases P.y01 i with h | h <;> simp [h]))
+omit [DecidableEq Ω] in
 theorem fails_le_mass (S : Finset Ω) : fails P S ≤ mass P S :=
   sum_le_sum (fun i _ => by rcases P.y01 i with h | h <;> simp [h, P.w_nonneg i])
 
+omit [DecidableEq Ω] in
 /-- The reported failure rate is the rate among the released, a conditional quantity. -/
 theorem observed_rate_is_conditional (R : Finset Ω) (hR : 0 < mass P R) :
     rate P R * mass P R = fails P R := by
@@ -85,8 +89,8 @@ theorem fails_masked (M R : Finset Ω) (c : ℝ) :
   unfold fails mass
   rw [← filter_mem_eq_inter, sdiff_eq_filter, mul_sum, ← sum_filter_add_sum_filter_not M (fun i => i ∈ R)]
   congr 1
-  · apply sum_congr rfl; intro i hi; rw [if_pos (mem_filter.1 hi).2]
-  · apply sum_congr rfl; intro i hi; rw [if_neg (mem_filter.1 hi).2]; ring
+  · apply sum_congr rfl; intro i hi; rw [ite_eq_left (mem_filter.1 hi).2]
+  · apply sum_congr rfl; intro i hi; rw [ite_eq_right (mem_filter.1 hi).2]; ring
 
 /-- Bounds on the rule's failure rate from the observed part alone. -/
 theorem unobserved_bounds (M R : Finset Ω) (hM : 0 < mass P M) :
@@ -155,6 +159,7 @@ theorem interval_width_antitone (M R R' : Finset Ω) (hRR : R ⊆ R') (hM : 0 < 
 /-- A chain of judges' release sets ordered by leniency: `release k ⊆ release (k+1)`. -/
 def Nested (release : ℕ → Finset Ω) : Prop := ∀ k, release k ⊆ release (k + 1)
 
+omit [Fintype Ω] [DecidableEq Ω] in
 theorem nested_mono {release : ℕ → Finset Ω} (h : Nested release) {j k : ℕ} (hjk : j ≤ k) :
     release j ⊆ release k := by
   induction hjk with
