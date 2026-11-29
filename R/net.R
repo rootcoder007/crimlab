@@ -212,6 +212,19 @@ ntevc <- function(from, to, w = NULL, nodes = NULL, tol = 1e-13,
 #' k-core (`proof("ntcore")`). Edges are taken as undirected, without
 #' weights. Graph rules as in [ntdeg()].
 #'
+#' @details
+#' On the simple undirected graph \eqn{G = (V, E)} that the graph rules
+#' leave (loops dropped, repeated edges merged, directions and weights
+#' ignored), the \eqn{k}-core \eqn{H_k} is the largest subgraph in which
+#' every node has degree at least \eqn{k} within \eqn{H_k}, and
+#' \deqn{\mathrm{core}(v) = \max\{k \ge 0 : v \in H_k\}.}{core(v) =
+#' max{k >= 0 : v in H_k}.}
+#' It is computed by peeling: nodes are bucket-sorted by degree and
+#' repeatedly the node of least current degree is removed, its coreness
+#' being its degree at removal and its neighbours' degrees reduced, never
+#' below that value (Batagelj and Zaversnik 2003). An isolated node has
+#' core 0; the largest core value is the degeneracy of the graph.
+#'
 #' @inheritParams ntdeg
 #' @return A data frame: `node`, `core`.
 #' @references Seidman, S. B. (1983). Network structure and minimum
@@ -235,6 +248,19 @@ ntcore <- function(from, to, nodes = NULL) {
 #' reach each other along the edges' directions. Undirected, the two
 #' coincide. Components are numbered 1, 2, ... in the order of their first
 #' node. Graph rules as in [ntdeg()].
+#'
+#' @details
+#' With \eqn{u \to^* v}{u ->* v} meaning that a directed path leads from
+#' \eqn{u} to \eqn{v} (every node reaches itself), the strong components
+#' are the classes of the equivalence \eqn{u \sim v \iff u \to^* v
+#' \text{ and } v \to^* u}{u ~ v iff u ->* v and v ->* u}, and the weak
+#' components those of the same relation on the graph with every edge
+#' made two-way (breadth-first search). With `dir = FALSE` every edge is
+#' two-way and `strong` equals `weak`. Each numbering is 1, 2, ... in the
+#' order in which the components' first nodes appear in the node order
+#' of [ntdeg()] (not by size). Both take \eqn{O(|V| + |E|)}{O(nodes +
+#' edges)} time; Tarjan's algorithm runs with an explicit stack, so long
+#' paths cannot overflow the C stack.
 #'
 #' @inheritParams ntdeg
 #' @return A data frame: `node`, `weak`, `strong`.
@@ -265,6 +291,41 @@ ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
 #' optima (on Zachary's karate club, modularity from about 0.39 to the
 #' optimum 0.4198), so run several seeds and keep the best. Graph rules as
 #' in [ntdeg()]; isolated nodes stay alone.
+#'
+#' @details
+#' \strong{Objective.} On the undirected weighted graph with merged
+#' weights \eqn{w_{uv}}, strengths \eqn{k_u = \sum_v w_{uv}}{k_u = sum_v
+#' w_uv} and \eqn{2m = \sum_u k_u}{2m = sum_u k_u}, the modularity of a
+#' partition at resolution \eqn{\gamma}{gamma} is that of [ntmod()].
+#'
+#' \strong{Local moving.} At a level whose nodes (the original nodes, or
+#' the communities of the level before, with the weight inside a
+#' community kept as a loop) start in communities of their own, node
+#' \eqn{i} is taken out of its community \eqn{C_i}{C_i}, and the score of
+#' joining community \eqn{c} is
+#' \deqn{g_c = k_{i,c} - \gamma\,\frac{\Sigma_c\, k_i}{2m},}{g_c = k_i,c -
+#' gamma Sigma_c k_i / (2m),}
+#' \eqn{k_{i,c}} the weight from \eqn{i} to the nodes of \eqn{c} (its
+#' loop excluded) and \eqn{\Sigma_c}{Sigma_c} the summed strength of
+#' \eqn{c} without \eqn{i}; \eqn{g_c} is \eqn{m} times the change in
+#' modularity of moving \eqn{i} from alone into \eqn{c}. The node goes to
+#' the neighbouring community of largest \eqn{g_c} provided it exceeds
+#' \eqn{g_{C_i}}{g_C_i} by more than \eqn{10^{-12} k_i}{1e-12 k_i}; among
+#' equal scores the first met along the node's ties wins. Passes over the
+#' nodes, in node order or in a random permutation drawn anew at each
+#' level from `seed`, repeat until a pass moves nothing (at most 1000
+#' passes). A level that moves nothing ends the run; otherwise its
+#' communities, renumbered by first node, become the nodes of the next.
+#' `q` is the modularity of the final partition by [ntmod()].
+#'
+#' \strong{Properties.} Each accepted move raises the modularity, so the
+#' run ends; the partition is a local optimum for moves of the last
+#' level's nodes, not a global one (maximising modularity is NP-hard),
+#' and single original nodes may still gain by moving. No refinement step
+#' (as in the Leiden method) is made, so a community may be internally
+#' disconnected. A level costs \eqn{O(|E|)}{O(edges)} per pass.
+#' `igraph::cluster_louvain()` makes the same kind of moves with its own
+#' order and tie rules, so its partitions can differ from these.
 #'
 #' @inheritParams ntdeg
 #' @param res The resolution: one positive number; above 1 favours smaller
@@ -332,6 +393,22 @@ ntmod <- function(from, to, memb, w = NULL, nodes = NULL, res = 1) {
 #' neighbours counts twice and `repr` equals `gate`.
 #' Weights are not taken. Graph rules as in [ntdeg()]. Raw counts only:
 #' the expected counts and z-scores of Gould and Fernandez are not given.
+#'
+#' @details
+#' With \eqn{A} the directed adjacency of the graph (both directions for
+#' an undirected one) and \eqn{g(\cdot)}{g(.)} the groups, the count of
+#' role \eqn{r} for broker \eqn{v} is
+#' \deqn{b_r(v) = \#\{(i, j) : i \ne j,\ A_{iv} = A_{vj} = 1,\ A_{ij} =
+#' 0,\ \rho(g_i, g_v, g_j) = r\},}{b_r(v) = #{(i, j) : i != j, A_iv =
+#' A_vj = 1, A_ij = 0, rho(g_i, g_v, g_j) = r},}
+#' the role \eqn{\rho}{rho} being the first that holds of: coordinator
+#' \eqn{g_i = g_v = g_j}{g_i = g_v = g_j}; itinerant \eqn{g_i =
+#' g_j}{g_i = g_j}; representative \eqn{g_i = g_v}{g_i = g_v}; gatekeeper
+#' \eqn{g_v = g_j}{g_v = g_j}; liaison otherwise. `total` is
+#' \eqn{\sum_r b_r(v)}{sum_r b_r(v)}. A tie \eqn{j \to i}{j -> i} does not
+#' stop \eqn{(i, j)} from counting in a directed graph: only \eqn{i \to
+#' j}{i -> j} does. Time \eqn{O(\sum_v d^{-}_v d^{+}_v)}{O(sum over v of
+#' in-degree times out-degree)}.
 #'
 #' @inheritParams ntdeg
 #' @param grp The group of each node: labels, named by node or one per
