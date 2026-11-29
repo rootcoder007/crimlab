@@ -64,6 +64,21 @@
 #' @inheritParams cemtch
 #' @inheritParams rndalc
 #' @inheritParams plntfx
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}; columns \eqn{y_1, \dots}{y_1,
+#' ...} to impute and complete columns \eqn{x}; \eqn{m} imputations,
+#' \eqn{k} donors; \eqn{\hat Q_l}{Q_l}, \eqn{U_l}, \eqn{\bar Q}{Qbar},
+#' \eqn{\bar U}{Ubar}, \eqn{B}, \eqn{T}, \eqn{\lambda}{lambda},
+#' \eqn{\nu}{nu}, \eqn{r} as above. The estimand is that of the analysis
+#' (a coefficient or a mean) in the complete data.
+#'
+#' @section Algorithm:
+#' \eqn{m} independent chains of `maxit` rounds of chained equations, each
+#' imputation step the ridge least squares fit, one draw of the scale and
+#' coefficients, and type 1 matching among the \eqn{k} nearest fitted
+#' values; then the analysis on each completed set and Rubin's rules.
+#' No convergence check: `maxit` is fixed.
+#'
 #' @param y The names of the numeric columns to impute (missing values as
 #'   `NA`; observed values finite).
 #' @param x `NULL` or the names of complete numeric columns that predict
