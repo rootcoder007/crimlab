@@ -423,97 +423,138 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
 .sdpsort <- function(a, ind) {
   n <- length(a)
   if (n < 2L) return(a)
-  il <- iu <- indl <- indu <- integer(32L)
+  sk <- list(il = integer(32L), iu = integer(32L), indl = integer(32L),
+             indu = integer(32L))
   jl <- 1L
   ju <- length(ind)
   i <- 1L
   j <- n
   m <- 1L
-  indl[1L] <- 1L
-  indu[1L] <- ju
+  sk$indl[1L] <- 1L
+  sk$indu[1L] <- ju
   st <- if (i < j) 2L else 1L
   repeat {
     if (st == 1L) {
       # the next stretch on the stack
       m <- m - 1L
       if (m < 1L) return(a)
-      i <- il[m]
-      j <- iu[m]
-      jl <- indl[m]
-      ju <- indu[m]
+      i <- sk$il[m]
+      j <- sk$iu[m]
+      jl <- sk$indl[m]
+      ju <- sk$indu[m]
       if (jl <= ju) st <- if (j - i > 10L) 2L else 3L
     } else if (st == 2L) {
       # split the stretch i..j about the median of three
-      k <- i
-      l <- j
-      ij <- (i + j) %/% 2L
-      t <- a[ij]
-      if (a[i] > t) {
-        a[ij] <- a[i]
-        a[i] <- t
-        t <- a[ij]
-      }
-      if (a[j] < t) {
-        a[ij] <- a[j]
-        a[j] <- t
-        t <- a[ij]
-        if (a[i] > t) {
-          a[ij] <- a[i]
-          a[i] <- t
-          t <- a[ij]
-        }
-      }
-      repeat {
-        l <- l - 1L
-        if (a[l] <= t) {
-          tt <- a[l]
-          repeat {
-            k <- k + 1L
-            if (!(a[k] < t)) break
-          }
-          if (k > l) break
-          a[l] <- a[k]
-          a[k] <- tt
-        }
-      }
-      indl[m] <- jl
-      indu[m] <- ju
-      p <- m
+      a <- .sdmed3(a, i, j)
+      q <- .sdpart(a, i, j, a[(i + j) %/% 2L])
+      a <- q$a
+      q <- .sdpush(sk, m, i, j, q$k, q$l, jl, ju, ind)
+      sk <- q$sk
+      i <- q$i
+      j <- q$j
+      jl <- q$jl
+      ju <- q$ju
       m <- m + 1L
-      if (l - i <= j - k) {
-        il[p] <- k
-        iu[p] <- j
-        j <- l
-        while (jl <= ju && ind[ju] > j) ju <- ju - 1L
-        if (jl <= ju) indl[p] <- ju + 1L
-      } else {
-        il[p] <- i
-        iu[p] <- l
-        i <- k
-        while (jl <= ju && ind[jl] < i) jl <- jl + 1L
-        if (jl <= ju) indu[p] <- jl - 1L
-      }
       st <- if (jl > ju) 1L else if (j - i > 10L) 2L else 3L
     } else if (i == 1L) {
       st <- if (i < j) 2L else 1L
     } else {
       # a short stretch: insertion sort
-      while (i < j) {
-        t <- a[i + 1L]
-        if (a[i] > t) {
-          k <- i
-          repeat {
-            a[k + 1L] <- a[k]
-            k <- k - 1L
-            if (t >= a[k]) break
-          }
-          a[k + 1L] <- t
-        }
-        i <- i + 1L
-      }
+      a <- .sdins(a, i, j)
       st <- 1L
     }
   }
+}
+
+#' The median of three of .sdpsort(): a[i], a[(i + j) %/% 2] and a[j]
+#' ordered in place, the median in the middle.
+#' @keywords internal
+#' @noRd
+.sdmed3 <- function(a, i, j) {
+  ij <- (i + j) %/% 2L
+  t <- a[ij]
+  if (a[i] > t) {
+    a[ij] <- a[i]
+    a[i] <- t
+    t <- a[ij]
+  }
+  if (a[j] < t) {
+    a[ij] <- a[j]
+    a[j] <- t
+    t <- a[ij]
+    if (a[i] > t) {
+      a[ij] <- a[i]
+      a[i] <- t
+    }
+  }
+  a
+}
+
+#' The split of .sdpsort() of the stretch i..j about `t`: the values
+#' exchanged in place, and where the two scans met (`k`, `l`).
+#' @keywords internal
+#' @noRd
+.sdpart <- function(a, i, j, t) {
+  k <- i
+  l <- j
+  repeat {
+    l <- l - 1L
+    if (a[l] <= t) {
+      tt <- a[l]
+      repeat {
+        k <- k + 1L
+        if (!(a[k] < t)) break
+      }
+      if (k > l) break
+      a[l] <- a[k]
+      a[k] <- tt
+    }
+  }
+  list(a = a, k = k, l = l)
+}
+
+#' The stack step of .sdpsort() after a split at `k`, `l`: the larger side
+#' of i..j pushed at `m` with its share jl..ju of the wanted order
+#' statistics `ind`, the smaller side kept as the stretch.
+#' @keywords internal
+#' @noRd
+.sdpush <- function(sk, m, i, j, k, l, jl, ju, ind) {
+  sk$indl[m] <- jl
+  sk$indu[m] <- ju
+  if (l - i <= j - k) {
+    sk$il[m] <- k
+    sk$iu[m] <- j
+    j <- l
+    while (jl <= ju && ind[ju] > j) ju <- ju - 1L
+    if (jl <= ju) sk$indl[m] <- ju + 1L
+  } else {
+    sk$il[m] <- i
+    sk$iu[m] <- l
+    i <- k
+    while (jl <= ju && ind[jl] < i) jl <- jl + 1L
+    if (jl <= ju) sk$indu[m] <- jl - 1L
+  }
+  list(sk = sk, i = i, j = j, jl = jl, ju = ju)
+}
+
+#' The insertion sort of .sdpsort() of a short stretch from `i` to `j`.
+#' @keywords internal
+#' @noRd
+.sdins <- function(a, i, j) {
+  while (i < j) {
+    t <- a[i + 1L]
+    if (a[i] > t) {
+      k <- i
+      repeat {
+        a[k + 1L] <- a[k]
+        k <- k - 1L
+        if (t >= a[k]) break
+      }
+      a[k + 1L] <- t
+    }
+    i <- i + 1L
+  }
+  a
 }
 
 #' The robustness weights from the fit: bisquare of the residual over six
