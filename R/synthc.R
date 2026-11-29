@@ -33,6 +33,20 @@
 #' unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
 #' with few comparison units the test cannot reject at the usual levels.
 #'
+#' @details
+#' \strong{Notation.} The treated unit \eqn{1}, comparison units \eqn{j =
+#' 1, \dots, J}{j = 1, ..., J}, periods \eqn{t}, \eqn{T_0} before and
+#' \eqn{T_1} after adoption; \eqn{w} the weights on the simplex.
+#'
+#' \strong{Algorithm.} Wolfe's minimum-norm-point algorithm on the
+#' columns of the matched matrix (one per comparison unit), exact up to
+#' rounding; the placebos repeat it with each comparison unit as the
+#' treated one and the others as its pool.
+#'
+#' \strong{Assumptions.} As stated above: the treated unit's untreated
+#' path is a convex combination of the comparison units' paths, no
+#' spillover to the comparison units, and no anticipation.
+#'
 #' @section Predictors:
 #' With `x`, \eqn{K} columns of predictors (Abadie, Diamond and Hainmueller
 #' 2010: the covariates of their \eqn{X_1}, \eqn{X_0}), each unit's
@@ -198,6 +212,21 @@ print.synthc <- function(x, ...) {
 #' adoption period that is not a period of `time` after the first;
 #' weights that cannot be solved; `reps` not a whole number from 2;
 #' `level` outside 0 to 1.
+#'
+#' @details
+#' \strong{Notation.} As in the displays above: \eqn{N_0}, \eqn{N_1},
+#' \eqn{T_0}, \eqn{T_1}, unit weights \eqn{\omega}{w}, time weights
+#' \eqn{\lambda}{l}.
+#'
+#' \strong{Algorithm.} Both weight problems are penalised least squares
+#' over a simplex with a free intercept; the intercept is profiled out by
+#' centring and the rest solved exactly by Wolfe's minimum-norm point.
+#' The placebo replicates use the package's generator from `seed`.
+#'
+#' \strong{Assumptions.} Arkhangelsky et al. (2021): a latent factor
+#' structure for the untreated outcomes, adoption at one period, no
+#' spillover; the standard errors are asymptotic, and the placebo one
+#' needs exchangeable units.
 #'
 #' @inheritParams synthc
 #' @param first The period each row's unit is first treated, one period for
