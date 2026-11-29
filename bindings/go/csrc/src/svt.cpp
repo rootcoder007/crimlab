@@ -2323,29 +2323,57 @@ bool k_scboot(const Node &a, Node &out, std::string &err) {
     }
     std::vector<double> th;
     if (!fit(Zb, th)) return false;
-    // orthogonal Procrustes in one dimension, reflection allowed: the sign
-    // s in {-1, 1} minimising sum_j (s th_j - ref_j)^2, s = 1 at a tie
-    kutil::ksum ip;
-    for (std::size_t j = 0; j < th.size() && j < ref.size(); ++j) ip.add(th[j] * ref[j]);
-    if (ip.val() < 0) {
-      for (double &e : th) e = -e;
+    // the Procrustean similarity transformation of Schonemann and Carroll
+    // (1970) as Jacoby and Armstrong (2014) apply it, in one dimension:
+    // both centred, rotation T = sign of the cross product (a reflection
+    // when negative), dilation s = |x'y| / y'y, the centroid moved onto the
+    // full-data one; s = 1 when the replicate is constant
+    const std::size_t q = std::min(th.size(), ref.size());
+    kutil::ksum mt, mr;
+    for (std::size_t j = 0; j < q; ++j) {
+      mt.add(th[j]);
+      mr.add(ref[j]);
     }
+    const double tm = q ? mt.val() / static_cast<double>(q) : 0.0;
+    const double rm = q ? mr.val() / static_cast<double>(q) : 0.0;
+    kutil::ksum ip, yy;
+    for (std::size_t j = 0; j < q; ++j) {
+      ip.add((th[j] - tm) * (ref[j] - rm));
+      yy.add((th[j] - tm) * (th[j] - tm));
+    }
+    const double tt = ip.val() < 0 ? -1.0 : 1.0;
+    const double sc = yy.val() > 0 ? std::fabs(ip.val()) / yy.val() : 1.0;
+    for (double &e : th) e = sc * tt * (e - tm) + rm;
     bs.push_back(th);
   }
   const std::size_t p = bs[0].size();
-  std::vector<double> se(p), mn(p), lo(p), hi(p);
+  std::vector<double> se(p), mn(p), lo(p), hi(p), el(p), eh(p);
+  Mat rp(nb, static_cast<int>(p));
+  // the 95% confidence region of Jacoby and Armstrong (2014) in one
+  // dimension: (z - x_j)^2 / S_j = chi^2_(1, 0.95), so x_j +/- sqrt(3.841..)
+  // sd_j, centred on the full-data position
+  const double c95 = 1.959963984540054;
   for (std::size_t j = 0; j < p; ++j) {
     std::vector<double> v(z(nb));
-    for (int b = 0; b < nb; ++b) v[z(b)] = bs[z(b)][j];
+    for (int b = 0; b < nb; ++b) {
+      v[z(b)] = bs[z(b)][j];
+      rp(b, static_cast<int>(j)) = v[z(b)];
+    }
     se[j] = sdv(v.data(), nb);
     mn[j] = mean(v);
     lo[j] = quant(v, 0.025);
     hi[j] = quant(v, 0.975);
+    el[j] = j < ref.size() ? ref[j] - c95 * se[j] : kutil::nan();
+    eh[j] = j < ref.size() ? ref[j] + c95 * se[j] : kutil::nan();
   }
   out.add("se", vec(se));
   out.add("mean", vec(mn));
   out.add("lo", vec(lo));
   out.add("hi", vec(hi));
+  out.add("est", vec(std::vector<double>(ref.begin(), ref.begin() + static_cast<long>(std::min(p, ref.size())))));
+  out.add("elo", vec(el));
+  out.add("ehi", vec(eh));
+  out.add("reps", mnode(rp));
   out.add("nboot", ival(nb));
   return true;
 }

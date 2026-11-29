@@ -322,39 +322,50 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #'
 #' Torgerson scaling: the leading eigenvectors of the double-centred
 #' squared distances ([dblctr()]), each scaled by the square root of its
-#' eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
-#' the kept positive eigenvalues over the sum of all absolute ones (the
-#' first `GOF` of [stats::cmdscale()]); the stress is the square root of
-#' the normalised raw stress of Borg and Groenen (2005, section 11.1)
-#' (see Details). The sign of each dimension is fixed as described
-#' below.
+#' eigenvalue (negative ones set to 0), as Borg and Groenen (2005, chapter
+#' 12, section 12.1, pp. 261-263) construct it: with \eqn{\Delta^{(2)}}{D2}
+#' the squared dissimilarities and \eqn{J = I - n^{-1} 1 1^\top}{J = I -
+#' 11'/n}, \eqn{B = -\tfrac12 J \Delta^{(2)} J = Q \Lambda Q^\top}{B =
+#' -(1/2) J D2 J = Q L Q'} and \eqn{X = Q_+ \Lambda_+^{1/2}}{X = Q+ L+^(1/2)}
+#' on the first `ndim` eigenvalues. Classical scaling minimises strain,
+#' \eqn{\lVert B - X X^\top \rVert^2}{||B - XX'||^2} (Groenen and Borg,
+#' "Past, present, and future of multidimensional scaling", section
+#' 7.3.1), not stress; the two summaries below describe the result.
 #'
-#' @details
-#' With \eqn{\delta_{ij}}{delta_ij} the entries of `D` (\eqn{n \times n}{n x
-#' n}),
-#' \eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
-#' [dblctr()], and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
-#' lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
-#' \lambda_2 \ge \dots}{lambda_1 >= lambda_2 >= ...} and unit
-#' \eqn{u_k}, the coordinates and summaries are
-#' \deqn{X_{ik} = \sqrt{\max(\lambda_k, 0)}\, u_{ik}\ (k \le d), \quad
-#' \mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_{k=1}^n
-#' |\lambda_k|}, \quad \mathrm{stress} = \sqrt{\frac{\sum_{\delta_{ij} >
-#' 0} (\hat d_{ij} - \delta_{ij})^2}{\sum_{\delta_{ij} > 0}
-#' \delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
-#' sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
-#' sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
-#' \eqn{\hat d_{ij}}{d_hat_ij} the Euclidean distances of \eqn{X} and \eqn{d} =
-#' `ndim`. The stress is normalised by the dissimilarities, not by the
-#' fitted distances as in Kruskal's original stress-1; `fit` is 0 when
-#' every eigenvalue is 0. `D` need not be Euclidean: negative eigenvalues
-#' (a non-Euclidean `D`) lower `fit`. The sign of each \eqn{u_k} is fixed
-#' so that its entry of largest absolute value (the first such) is
-#' positive. If \eqn{\delta}{delta} is a Euclidean distance matrix of a
-#' configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
-#' rotation and translation and the stress is 0. The coordinates equal
-#' `stats::cmdscale(D, k = ndim)` up to the sign of each column. The
-#' eigen-decomposition is \eqn{O(n^3)}.
+#' `fit` is Mardia's criterion, the kept positive eigenvalues over the
+#' sum of all absolute ones,
+#' \deqn{\mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_k
+#' |\lambda_k|},}{fit = sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|,}
+#' the first `GOF` of [stats::cmdscale()] when the kept eigenvalues are
+#' positive.
+#'
+#' `stress` is the square root of the normalised stress of Borg and
+#' Groenen (2005, section 11.1, eq. 11.1, p. 248),
+#' \deqn{\sigma_n(X) = \frac{\sum_{i<j} w_{ij} (\delta_{ij} -
+#' d_{ij}(X))^2}{\sum_{i<j} w_{ij} \delta_{ij}^2}, \qquad \mathrm{stress} =
+#' \sqrt{\sigma_n(X)},}{sigma_n(X) = sum_(i<j) w_ij (delta_ij - d_ij(X))^2
+#' / sum_(i<j) w_ij delta_ij^2, stress = sqrt(sigma_n(X)),}
+#' with weights \eqn{w_{ij} = 1}{w_ij = 1} for \eqn{\delta_{ij} > 0}{delta_ij
+#' > 0} and 0 otherwise (a pair of dissimilarity 0 is left out of both
+#' sums), \eqn{d_{ij}(X)} the Euclidean distances of the coordinates.
+#' The book defines three measures: raw stress \eqn{\sigma_r(X) = \sum
+#' (\delta_{ij} - d_{ij}(X))^2}{sigma_r = sum (delta_ij - d_ij)^2} (section
+#' 3.2, eq. 3.9, p. 42, there with transformed proximities
+#' \eqn{f(p_{ij})}), normalised stress \eqn{\sigma_n} above (no square root
+#' is taken in the book), and Kruskal's Stress-1,
+#' \eqn{\sigma_1 = \sqrt{\sigma_r / \sum d_{ij}^2(X)}}{sigma_1 =
+#' sqrt(sigma_r / sum d_ij(X)^2)} (eq. 3.11, p. 42), normalised by the
+#' fitted distances. The value returned is \eqn{\sqrt{\sigma_n}}{sqrt(sigma_n)}
+#' at the classical solution, which is not a minimum of stress, so the
+#' identity \eqn{\sigma_1^2 = \sigma_n}{sigma_1^2 = sigma_n} that holds at
+#' a minimum after rescaling (section 11.1, pp. 249-250) does not apply
+#' and `stress` is not Stress-1.
+#' The sign of each \eqn{u_k} is fixed so that its entry of largest
+#' absolute value (the first such) is positive. If \eqn{\delta}{delta} is
+#' a Euclidean distance matrix of a configuration in \eqn{d} dimensions,
+#' \eqn{X} reproduces it up to a rotation and translation and the stress
+#' is 0. The coordinates equal `stats::cmdscale(D, k = ndim)` up to the
+#' sign of each column. The eigen-decomposition is \eqn{O(n^3)}.
 #'
 #' \strong{Notation and assumptions.} The symbols are those of the
 #' display above. Classical scaling assumes the dissimilarities are (or
@@ -1659,14 +1670,45 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' positions ([amscal()]) or Basic Space weights ([bbscal()], first
 #' dimension, of the matrix or of its transpose) by resampling
 #' respondents with replacement (Efron and Tibshirani 1993). Draws come
-#' from `seed`, as [set.seed()] takes it. The sign of a scaled dimension
-#' is arbitrary, so each replicate \eqn{\theta^*_b}{theta*_b} is first
-#' aligned to the fit on the full data \eqn{\hat\theta}{theta}: it is
-#' multiplied by the \eqn{s \in \{-1, 1\}}{s in {-1, 1}} that minimises
-#' \eqn{\lVert s \theta^*_b - \hat\theta \rVert^2}{||s theta*_b -
-#' theta||^2} (orthogonal Procrustes in one dimension, reflection
-#' allowed; \eqn{s = 1} at a tie), so that a flipped replicate does not
-#' inflate `se`.
+#' from `seed`, as [set.seed()] takes it.
+#'
+#' \strong{Alignment.} The positions of a scaling solution are fixed only
+#' up to reflection, rotation, dilation and translation, so each replicate
+#' is brought onto the full-data fit before it is summarised, by the
+#' Procrustean similarity transformation of
+#' \enc{Schönemann}{Schonemann} and Carroll (1970),
+#' as Jacoby and Armstrong (2014, p. 271) apply it to bootstrap
+#' replicates: with \eqn{\hat\theta}{theta} the \eqn{p} positions on the
+#' full data, \eqn{y} those of replicate \eqn{b}, both centred
+#' (\eqn{\tilde x = \hat\theta - \bar{\hat\theta}}{x = theta -
+#' mean(theta)}, \eqn{\tilde y = y - \bar y}{y~ = y - mean(y)}), the
+#' rotation (in one dimension a sign) \eqn{T = \mathrm{sign}(\tilde x^\top
+#' \tilde y)}{T = sign(x'y~)} (1 at 0), the dilation \eqn{s = |\tilde
+#' x^\top \tilde y| / \tilde y^\top \tilde y}{s = |x'y~| / y~'y~} (1 when
+#' \eqn{\tilde y = 0}{y~ = 0}) and the translation onto the full-data
+#' centroid give the aligned replicate
+#' \deqn{\theta^*_b = s\, T\, \tilde y + \bar{\hat\theta},}{theta*_b = s T
+#' y~ + mean(theta),}
+#' the least-squares fit of \eqn{\hat\theta}{theta} by a similarity
+#' transformation of \eqn{y}. The replicates of all positions are in
+#' `reps`.
+#'
+#' \strong{Summaries.} For each position \eqn{j}, `se` is the standard
+#' deviation of \eqn{\theta^*_{bj}}{theta*_bj} over the \eqn{B} replicates
+#' (divisor \eqn{B - 1}), `mean` their mean, `lo` and `hi` their 2.5% and
+#' 97.5% quantiles (type 7: the percentile interval), and `elo`, `ehi`
+#' the 95% confidence region of Jacoby and Armstrong (2014, p. 271), the
+#' set of \eqn{z} with \eqn{(z - \hat\theta_j)^2 / S_j = \chi^2_{1,
+#' 0.95}}{(z - theta_j)^2 / S_j = qchisq(0.95, 1)}, \eqn{S_j} the variance
+#' of the aligned replicates: in one dimension the ellipse is the
+#' interval \eqn{\hat\theta_j \pm 1.959964\, \mathrm{se}_j}{theta_j +/-
+#' 1.959964 se_j}, centred on the full-data position `est`. The paper
+#' draws ellipses of two-dimensional configurations; positions here are
+#' one-dimensional, so the region is that interval. The bootstrap treats
+#' respondents as independent and identically distributed. With
+#' `"blackbox_t"` the weights belong to the resampled rows, so a
+#' replicate's positions are not the same units as the full-data ones;
+#' the alignment cannot repair that. `nboot = 1` gives `se` `NaN`.
 #'
 #' @details
 #' \strong{Resampling.} With \eqn{n} respondents (rows of `Z`), replicate
@@ -1705,9 +1747,20 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #'   columns of `Z`) must be at most 67108864 (2^26).
 #' @inheritParams bamscl
 #' @return A list of class `scboot`: `se`, `mean`, `lo`, `hi` (2.5% and
-#'   97.5%) and `nboot`.
+#'   97.5%), `est` (the full-data positions), `elo`, `ehi` (the 95% region
+#'   of Jacoby and Armstrong), `reps` (the aligned replicates, one row
+#'   each) and `nboot`.
 #' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
 #'   the Bootstrap*. Chapman & Hall. \doi{10.1007/978-1-4899-4541-9}
+#'
+#'   Jacoby, W. G. and Armstrong, D. A., II (2014). Bootstrap confidence
+#'   regions for multidimensional scaling solutions. *American Journal of
+#'   Political Science*, 58(1), 264-278. \doi{10.1111/ajps.12056}
+#'
+#'   \enc{Schönemann}{Schonemann}, P. H. and Carroll, R. M. (1970).
+#'   Fitting one matrix to another under choice of a central dilation
+#'   and a rigid motion.
+#'   *Psychometrika*, 35(2), 245-255. \doi{10.1007/BF02291266}
 #' @examples
 #' set.seed(1)
 #' Z <- matrix(rnorm(100), 20, 5) + rep(1:5, each = 20)
