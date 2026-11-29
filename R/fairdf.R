@@ -50,8 +50,10 @@
 #' The predictive values condition on the decision, so their denominators
 #' are themselves random; the interval treats them as fixed, as for the
 #' rates. The score is
-#' \eqn{\mathrm{bas} = |dp|_{\max} \cdot G(p_1, \dots, p_k)}{bas =
-#' max|dp| G(p_1, ..., p_k)}, \eqn{G} the Gini coefficient of the groups'
+#' \eqn{\mathrm{bas} = dp^* \cdot G(p_1, \dots, p_k)}{bas = dp* G(p_1,
+#' ..., p_k)}, \eqn{dp^*}{dp*} the signed gap \eqn{dp_g} of largest
+#' absolute value (the first on ties; negative when that group is flagged
+#' less than the base) and \eqn{G} the Gini coefficient of the groups'
 #' shares flagged, each group counted once.
 #'
 #' These numbers describe what the tool did to each group. They do not say
@@ -177,6 +179,37 @@ fairdf <- function(pred, grp = NULL, y = NULL, base = NULL, conf = 0.95,
 #' says the same tool can treat groups differently in different places.
 #' Neither says why. For intervals on one cell, call [fairdf()] on it.
 #'
+#' @details
+#' \strong{Per cell.} In cell \eqn{c} (one city and period), with
+#' \eqn{n_{gc}} cases and \eqn{x_{gc}} flagged in group \eqn{g}, the
+#' groups present \eqn{\mathcal G_c = \{g : n_{gc} > 0\}}{G_c = {g :
+#' n_gc > 0}} and \eqn{p_{gc} = x_{gc} / n_{gc}}{p_gc = x_gc / n_gc}, a
+#' cell is audited when \eqn{|\mathcal G_c| \ge 2}{|G_c| >= 2} and the
+#' base \eqn{b \in \mathcal G_c}{b in G_c}; then
+#' \deqn{\mathrm{di}_c = \min_{g \ne b} \frac{p_{gc}}{p_{bc}}, \quad
+#' \mathrm{dp}_c = p_{g^*c} - p_{bc},\ g^* = \arg\max_{g \ne b} |p_{gc} -
+#' p_{bc}|, \quad \mathrm{bas}_c = \mathrm{dp}_c \cdot
+#' \mathrm{gini}_c,}{di_c = min over g != b of p_gc / p_bc, dp_c = p_g*c -
+#' p_bc with g* the group of largest |p_gc - p_bc|, bas_c = dp_c gini_c,}
+#' the minimum over finite ratios only (`NaN` when \eqn{p_{bc} = 0}{p_bc =
+#' 0}), \eqn{g^*}{g*} the first group on ties, and
+#' \deqn{\mathrm{gini}_c = \frac{2 \sum_{i=1}^k i\, p_{(i)}}{k \sum_i
+#' p_{(i)}} - \frac{k + 1}{k}}{gini_c = 2 sum_i i p_(i) / (k sum_i p_(i))
+#' - (k + 1) / k}
+#' over the \eqn{k = |\mathcal G_c|}{k = |G_c|} rates sorted increasingly
+#' (0 when they are all 0), each group weighted equally whatever its
+#' size. `dp` and `bas` are signed: with the default base, the group
+#' flagged most overall, they are usually negative. The base \eqn{b} is
+#' `base`, or the group with the largest pooled share \eqn{\sum_c x_{gc} /
+#' \sum_c n_{gc}}{sum_c x_gc / sum_c n_gc} (the first on ties).
+#'
+#' \strong{Per city.} Over its audited cells: the means of the finite
+#' `di`, `dp`, `gini` and `bas`; `dimin`, `dimax` the extremes of the
+#' finite `di`, `dirng` \eqn{=}{=} `dimax - dimin`, and `ngt1` the number
+#' of cells with `di` \eqn{> 1}{> 1}. No interval, test or weighting by
+#' cell size is applied; a cell of few cases moves the means as much as a
+#' large one.
+#'
 #' @param period The period of each case: labels (text, numbers or a
 #'   factor), sorted as [fair()] sorts groups; ISO dates as text sort in
 #'   time order.
@@ -229,6 +262,28 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #'
 #' This is the similarity criterion of individual fairness discussed in Barocas,
 #' Hardt and Narayanan (2023, ch. 4).
+#'
+#' @details
+#' For each audited pair \eqn{k = (i, j)} with distance \eqn{d_k \ge 0}{d_k
+#' >= 0} and scores \eqn{h_i, h_j},
+#' \deqn{\mathrm{gap}_k = |h_i - h_j|, \qquad \mathrm{ratio}_k =
+#' \begin{cases} \mathrm{gap}_k / d_k & d_k > 0 \\ \infty & d_k = 0,\
+#' \mathrm{gap}_k > 0 \\ 0 & d_k = 0,\ \mathrm{gap}_k = 0
+#' \end{cases}}{gap_k = |h_i - h_j|, ratio_k = gap_k / d_k (d_k > 0), Inf
+#' (d_k = 0 < gap_k), 0 (both 0),}
+#' \eqn{\mathrm{viol}_k = \mathbf{1}\{\mathrm{gap}_k > L\, d_k\}}{viol_k =
+#' [gap_k > L d_k]} (strict), \eqn{L} = `lip`, and
+#' \deqn{\mathrm{lreq} = \max_k \mathrm{ratio}_k, \quad \mathrm{nviol} =
+#' \sum_k \mathrm{viol}_k, \quad \mathrm{rate} = \mathrm{nviol} / m,}{lreq
+#' = max ratio_k, nviol = sum viol_k, rate = nviol / m,}
+#' over the \eqn{m} pairs, so the scores satisfy \eqn{|h_i - h_j| \le L
+#' d_{ij}}{|h_i - h_j| <= L d_ij} on them exactly when \eqn{L \ge}{L >=}
+#' `lreq`. With `pairs` `NULL` every pair \eqn{i < j} is audited, in the
+#' order \eqn{(1, 2), (1, 3), \dots, (n - 1, n)}{(1, 2), (1, 3), ..., (n
+#' - 1, n)}. `worst` is the first pair of largest ratio and `maxgap` the
+#' largest gap. The audit is exact on the pairs given and says nothing
+#' about pairs left out; no statistical uncertainty is attached (the
+#' scores are taken as fixed).
 #'
 #' @param h The scores: finite numbers, one per person.
 #' @param d The distances: with `pairs` `NULL`, a [stats::dist()] object or
