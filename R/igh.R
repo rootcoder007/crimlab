@@ -140,6 +140,19 @@ qltyrcd <- function(x, suppr = c("F", "x", "..", "..."), caution = "E") {
 #' publishes 90% margins) gives \eqn{s = m / z_{moe}}. The limits are symmetric
 #' on the estimate's scale.
 #'
+#' @section Setting and notation:
+#' \eqn{e} an estimate, \eqn{s}, \eqn{c}, \eqn{m} its standard error,
+#' coefficient of variation (per cent) or margin of error,
+#' \eqn{z_{moe}}{z_moe} the normal quantile of `moelev`, \eqn{z} that of
+#' `conflvl`.
+#'
+#' @section Algorithm:
+#' A closed form, element by element.
+#'
+#' @section Assumptions:
+#' A normal sampling distribution on the estimate's scale (the limits are
+#' symmetric); a margin of error given at the stated level.
+#'
 #' @param est The estimates the limits are centred on.
 #' @param se,cv,moe Give one: standard errors, coefficients of variation
 #'   (relative standard errors, in percent), or margins of error.
@@ -238,6 +251,24 @@ format.limfrom <- function(x, digits = 4L, ...) {
 #' compared and marked; one flagged \code{F}, \code{x}, \code{..} or \code{...},
 #' with no estimate, or whose published interval does not contain its own
 #' estimate, is not compared. Other agencies' flags: \code{\link{qltyrcd}}.
+#'
+#' @section Setting and notation:
+#' Groups \eqn{g} and the reference \eqn{r} with published estimates
+#' \eqn{\hat\theta_g}{g}, \eqn{\hat\theta_r}{r}, limits \eqn{(l, u)}, the
+#' implied standard errors \eqn{s} (estimate scale) and \eqn{\sigma}{sigma}
+#' (log scale), \eqn{z = z_{1-\alpha/2}}{z = z_(1 - alpha/2)} with
+#' \eqn{1 - \alpha}{1 - alpha} = `conflvl`. The difference interval is
+#' \eqn{\hat\theta_g - \hat\theta_r \pm z \sqrt{s_g^2 + s_r^2}}{(g - r) +/-
+#' z sqrt(s_g^2 + s_r^2)} and the ratio interval
+#' \eqn{\exp\{\log(\hat\theta_g / \hat\theta_r) \pm z \sqrt{\sigma_g^2 +
+#' \sigma_r^2}\}}{exp(log(g / r) +/- z sqrt(sigma_g^2 + sigma_r^2))}.
+#'
+#' @section Algorithm:
+#' A closed form per group.
+#'
+#' @section Assumptions:
+#' Independent samples of group and reference, normal errors on the
+#' scale of each interval; see above for why both are approximations.
 #'
 #' @param data A data frame, one row per group (filtered to one period, age
 #'   group, sex and place: a group appearing twice is refused).
@@ -410,6 +441,13 @@ format.indgap <- function(x, ...) {
 #' attended (or, under `"lowerbnd"`, at least one). Vectors are recycled
 #' to a common length.
 #'
+#' @section Algorithm:
+#' The case rule above, element by element.
+#'
+#' @section Assumptions:
+#' The answers are what the respondent knows; an unknown answer is not
+#' imputed.
+#'
 #' @param parent,gparent Logical vectors: did a parent, did a grandparent
 #'   attend.
 #' @param partial What a known attendance with the other generation unknown
@@ -444,6 +482,24 @@ genexpo <- function(parent, gparent, partial = c("na", "lowerbnd")) {
 #' levels. The test is the general one for a trend in proportions: `cases`
 #' and `n` may be the counts of any outcome in any ordered groups (years,
 #' age bands, risk levels), scored by `dose`.
+#'
+#' @section Setting and notation:
+#' Ordered levels \eqn{k = 1, \dots, K}{k = 1, ..., K} with scores
+#' \eqn{d_k} (`dose`), \eqn{a_k} cases among \eqn{n_k}, \eqn{b_k = n_k -
+#' a_k}{b_k = n_k - a_k}, \eqn{z = z_{(1 + \gamma)/2}}{z = qnorm((1 +
+#' conflvl) / 2)}. The trend statistic is that of [stats::prop.trend.test()]:
+#' \eqn{\chi^2 = [\sum_k d_k (a_k - n_k \bar p)]^2 / (\bar p (1 - \bar p)
+#' [\sum_k n_k d_k^2 - (\sum_k n_k d_k)^2 / N])}{chi2 = (sum d_k (a_k - n_k
+#' pbar))^2 / (pbar (1 - pbar) (sum n_k d_k^2 - (sum n_k d_k)^2 / N))} on 1
+#' degree of freedom, \eqn{\bar p = \sum a_k / N}{pbar = sum a_k / N},
+#' \eqn{N = \sum n_k}{N = sum n_k}.
+#'
+#' @section Algorithm:
+#' Closed forms; the half added to every cell when any is 0.
+#'
+#' @section Assumptions:
+#' Independent binomial counts at each level, unweighted; the chi-square
+#' and Woolf intervals are large-sample.
 #'
 #' @param cases Number with the outcome at each exposure level.
 #' @param n Number of people at each level.
@@ -527,6 +583,17 @@ format.exptrnd <- function(x, ...) {
 #' complete, by the year they were completed, to the end of 2022: the only
 #' counts here are those the reports state.
 #'
+#' @section Setting and notation:
+#' \eqn{c_t} the Calls completed in period \eqn{t} and \eqn{C_t =
+#' \sum_{s \le t} c_s}{C_t = sum_(s <= t) c_s} the running count
+#' (`cumulative`).
+#'
+#' @section Algorithm:
+#' A fixed table; `cumulative` is the running sum.
+#'
+#' @section Assumptions:
+#' The counts are the reports' judgements of completion, taken as given.
+#'
 #' @return A data frame of four rows (2015-2019, 2020, 2021, 2022):
 #'   \code{period} (character), \code{yearend} (integer, the year the
 #'   period ends), \code{completed} (integer, the Calls judged completed in
@@ -575,6 +642,21 @@ trccmpl <- function() .igc("trccmpl")
 #' description of the pace so far, not a forecast. Any count of commitments
 #' completed over time can be modelled the same way: set \code{total} and
 #' \code{start}.
+#'
+#' @section Setting and notation:
+#' \eqn{c} the Calls completed by the last count, \eqn{T} the years from
+#' `start` to that count's year end, \eqn{N} = `total`, \eqn{\hat r = c /
+#' T}{r = c / T} the rate, \eqn{(r_l, r_u)} its exact Poisson interval
+#' \eqn{(\chi^2_{2c,\alpha/2} / 2T, \chi^2_{2c+2,1-\alpha/2} /
+#' 2T)}{(qchisq(alpha/2, 2c) / (2T), qchisq(1 - alpha/2, 2c + 2) /
+#' (2T))}, and the projected year \eqn{y_{last} + (N - c) / r}{y_last + (N
+#' - c) / r} at each rate.
+#'
+#' @section Algorithm:
+#' Closed forms.
+#'
+#' @section Assumptions:
+#' A Poisson process of constant rate from `start`, as said above.
 #'
 #' @param done Cumulative number completed at each date (default:
 #'   \code{\link{trccmpl}}).
