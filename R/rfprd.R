@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 #' Forecasts from a kept forest, in R and outside it
 #'
 #' `rfprd()` forecasts new rows from a forest kept by [rfor()] or [rfcls()]

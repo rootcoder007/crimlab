@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """plot() of cartr, cateq, cmprk, crcar, cstcrv, gbtrj, itsreg, locqt,
 mlvlgt, qntreg, ratetc, rfcls, rskval, sgbst and sndcmp through
 plotsvg(): on the arguments of a case of cli/test.tsv, the titles and axis

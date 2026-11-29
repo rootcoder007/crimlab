@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // plotsvg(), fourth part: plot() of the explanations of a prediction
 // function (xpimp, xppdp, xpale, xpcp, xpshap), of the elastic-net path

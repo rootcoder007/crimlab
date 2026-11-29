@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 # lrprd() and lrmdl(): the models of cartr(), sgbst(), svmfit(), mlpfit(),
 # poltr() and ctrhon() in their portable form, read back exactly and
 # forecast from as predict() forecasts, and against the formulas of the

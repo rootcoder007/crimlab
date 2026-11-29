@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The network clients of the R package (ckanres, odtab, fbiget, ...): the
 // request each makes and the reading of each answer are the kernels'

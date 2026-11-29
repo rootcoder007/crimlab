@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Kept forests: the model of rfor(keep=True) and rfcls(keep=True), read
 back from JSON exactly, and rfprd() from it; the plots of the explanations,
 of enpath and smdbal(type="hist") through plotsvg()."""

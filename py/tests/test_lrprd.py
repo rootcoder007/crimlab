@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The models of cartr, sgbst, svmfit, mlpfit, poltr and ctrhon: the
 learners' own forecasts again from the model, after a JSON round trip,
 and refusals of a malformed model."""

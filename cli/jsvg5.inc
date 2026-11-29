@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // plotsvg(), fifth part: plot() of the results of cartr, cateq, cmprk,
 // crcar, cstcrv, gbtrj, itsreg, locqt, mlvlgt, qntreg, ratetc, rfcls,
