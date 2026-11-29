@@ -404,5 +404,53 @@ bool srfac(Ctx &c, Val &out) {
   return true;
 }
 
+// -------------------------------------------------------------- ptstaf
+
+bool ptstaf(Ctx &c, Val &out) {
+  Nv cfs, tpc, bk, pl, days, sha, srf, on;
+  std::vector<std::string> nm = keys(c["cfs"]);
+  CK(numv(c, "cfs", cfs, 0));
+  CK(numv(c, "tpc", tpc, 0));
+  CK(numvd(c, "bkup", 0, bk, 0));
+  CK(numvd(c, "plen", 8, pl, 0, 24));
+  if (anyzero(pl)) return ckstop(c, "`plen` must be positive");
+  CK(numvd(c, "days", 365, days, -HUGE_VAL, HUGE_VAL, true));
+  CK(numvd(c, "share", 1.0 / 3.0, sha, 0, 1));
+  if (anyzero(sha)) return ckstop(c, "`share` must be positive");
+  CK(numvd(c, "srf", 1, srf, -HUGE_VAL, HUGE_VAL, true));
+  const bool ho = c.has("on");
+  if (ho) CK(numv(c, "on", on, -HUGE_VAL, true));
+  std::vector<std::vector<double> *> v = {&cfs.v, &tpc.v, &bk.v, &pl.v, &days.v, &sha.v, &srf.v};
+  if (ho) v.push_back(&on.v);
+  std::size_t n = 0;
+  CK(recyc(c, v, n));
+  std::vector<double> w(n), b(n), du(n), as(n), ni(n), si(n);
+  double tot = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    w[i] = cfs.v[i] * (1 + bk.v[i]) * tpc.v[i];
+    b[i] = w[i] / (pl.v[i] * days.v[i]);
+    du[i] = b[i] / sha.v[i];
+    as[i] = du[i] * srf.v[i];
+    ni[i] = std::ceil(as[i] - 1e-9 * std::max(1.0, as[i]));
+    tot += ni[i];
+    if (ho) si[i] = b[i] / on.v[i];
+  }
+  Val tab;
+  put(tab, "per", vstrs(nm.size() == n && !nm.empty() ? nm : seqlab(n)));
+  put(tab, "work", col(w));
+  put(tab, "busy", col(b));
+  put(tab, "duty", col(du));
+  put(tab, "asgn", col(as));
+  put(tab, "nint", col(ni));
+  if (ho) {
+    put(tab, "on", col(on.v));
+    put(tab, "si", col(si));
+  }
+  put(out, "tab", tab);
+  put(out, "tot", vnum(tot));
+  return true;
+}
+
+
 
 }  // namespace op

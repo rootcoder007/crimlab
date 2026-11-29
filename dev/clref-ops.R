@@ -34,3 +34,13 @@ bad("srfac", len = 0, off = 10)
 bad("srfac", len = 25, off = 10)
 bad("srfac", len = c(8, 10, 12), off = c(1, 2))
 
+# ptstaf()
+ok("ptstaf", cfs = c(one = 3673, two = 5280, three = 2124), tpc = 1, days = 365, share = 0.25,
+   srf = 1.8)
+ok("ptstaf", cfs = c(7.52, 7.12), tpc = 1, plen = 1, days = 1, share = 0.6, srf = 1 / 0.75,
+   on = c(10, 12))
+ok("ptstaf", cfs = 36517, tpc = 31 / 60, bkup = 0.25)
+bad("ptstaf", cfs = -1, tpc = 1)
+bad("ptstaf", cfs = 1, tpc = 1, share = 0)
+bad("ptstaf", cfs = 1:3, tpc = 1:2)
+

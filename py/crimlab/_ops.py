@@ -104,3 +104,26 @@ def srfac(len: Any = 8, off: Any = None, aww: Any = None, days: Any = 365, cover
                  wage=wage, otx=otx, short=short)
 
 
+def ptstaf(cfs: Any, tpc: Any, bkup: Any = 0, plen: Any = 8, days: Any = 365,
+           share: Any = 1 / 3, srf: Any = 1, on: Any = None) -> Any:
+    r"""Patrol officers from workload: the performance-based staffing model.
+
+    The arguments and the result are those of R's ``ptstaf()``.
+
+    Notes
+    -----
+    Workload :math:`W = n(1+b)s` officer-hours (calls, back-up share, hours
+    per call); officers busy :math:`B = W/(hd)` (hours of the period a day
+    times days covered); on duty :math:`N = B/q` for a share :math:`q` of
+    time on calls; to assign :math:`N\,\mathrm{SRF}`, rounded up; saturation
+    index :math:`B/O` with ``on`` :math:`O` (Wilson and Weiss 2014; McCabe,
+    ICMA; Stenzel 1993).
+
+    Examples
+    --------
+    >>> r = ptstaf([3673, 5280, 2124], tpc=1, days=365, share=0.25, srf=1.8)
+    >>> r["tab"]["nint"], r["tot"]
+    ([10, 14, 6], 30)
+    """
+    return jcall("ptstaf", cfs=cfs, tpc=tpc, bkup=bkup, plen=plen, days=days, share=share,
+                 srf=srf, on=on)
