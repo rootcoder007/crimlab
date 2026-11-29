@@ -1,6 +1,9 @@
 # Reference values: rmoriebricklayer 1.1.1, computed once on these inputs
 # (simulated) in a UTF-8 session and printed with 17 significant digits.
 # Generated: do not edit by hand.
+# Except mg1 and mg1r: recomputed from the definition in ?missgrid
+# (shade ceiling(4 m / k)); the reference draws a block with at most one
+# eighth of its cells missing blank.
 
 dsref <- list(
   `inl1` = "\u2581\u2582\u2584\u2588\u2586\u2584\u2585\u2586\u2586\u2582",
@@ -113,19 +116,23 @@ dsref <- list(
   `mg1` = c(paste0(strrep("\u2500", 2), " Missingness map ",
       strrep("\u2500", 47)),
     "         cbsm", "         olco", "         moas", "         pctt",
-    "         lktl", "       1  \u2588\u2591\u2591",
-    "       7  \u2593\u2592\u2588",
+    "         lktl", "       1  \u2588\u2592\u2591",
+    "       7  \u2588\u2592\u2588",
     "      13    \u2588", "      19   \u2592\u2588", "      26   \u2591\u2588",
-    "      32   \u2591\u2588", "", "  legend: ' ' none  '\u2588' all missing",
+    "      32   \u2591\u2588", "",
+    paste0("  legend: ' ' none  '\u2591' >0-25%  '\u2592' >25-50%  ",
+           "'\u2593' >50-75%  '\u2588' >75-100% missing"),
     strrep("\u2500", 66),
     ""),
   `mg1r` = c(paste0(strrep("\u2500", 2), " Missingness map ",
       strrep("\u2500", 47)),
     "         cbsm", "         olco", "         moas", "         pctt",
-    "         lktl", "       1  \u2588\u2591\u2591",
-    "       7  \u2593\u2592\u2588",
+    "         lktl", "       1  \u2588\u2592\u2591",
+    "       7  \u2588\u2592\u2588",
     "      13    \u2588", "      19   \u2592\u2588", "      26   \u2591\u2588",
-    "      32   \u2591\u2588", "", "  legend: ' ' none  '\u2588' all missing",
+    "      32   \u2591\u2588", "",
+    paste0("  legend: ' ' none  '\u2591' >0-25%  '\u2592' >25-50%  ",
+           "'\u2593' >50-75%  '\u2588' >75-100% missing"),
     strrep("\u2500", 66)
     ),
   `mc1` = list(54.13065080796715, 4, -23.730790561001953,
