@@ -181,3 +181,27 @@ def rotcov(pat: Any = "pitman", len: Any = 12, start: Any = 7, off: Any = 0, siz
     return jcall("rotcov", pat=pat, len=len, start=start, off=off, size=size, need=need)
 
 
+def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = None,
+           level: Any = 0.95, narm: Any = False) -> Any:
+    r"""Demand by hour of the week.
+
+    The arguments and the result are those of R's ``howprf()``; times are
+    seconds since 1970-01-01 00:00 UTC (``from_`` is R's ``from``).
+
+    Notes
+    -----
+    Hour of week :math:`h = 24((\lfloor k/24\rfloor + 3) \bmod 7) + k \bmod 24`,
+    :math:`k = \lfloor (t + 3600z)/3600 \rfloor`, Monday 00:00 = 0. Mean
+    :math:`x_h/e_h` with :math:`e_h` the clock hours of the window that are
+    hour :math:`h`; Garwood interval :math:`[\chi^2_{2x,\alpha/2}/2,
+    \chi^2_{2x+2,1-\alpha/2}/2]/e_h`; share :math:`x_h/\sum x`; ratio to the
+    mean hour. Default window: Monday 00:00 before the first event to
+    Monday 00:00 after the last.
+
+    Examples
+    --------
+    >>> r = howprf([1767571260, 1767571320, 1768176030, 1768172405])
+    >>> r["weeks"], r["tab"]["n"][0], r["tab"]["mean"][0]
+    (2, 3, 1.5)
+    """
+    return jcall("howprf", time=time, w=w, tz=tz, from_=from_, to=to, level=level, narm=narm)
