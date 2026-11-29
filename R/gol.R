@@ -186,6 +186,7 @@ gologt <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' @export
 print.gologt <- function(x, ...) {
   .golprt(x, "gologt")
+  invisible(x)
 }
 
 # The printed form of a gologt() or acatlg() result, under the name fn.

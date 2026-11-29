@@ -48,7 +48,7 @@
     names(lrns) <- unlist(lrns)
   }
   if (!is.list(lrns) || !length(lrns) || is.null(names(lrns)) ||
-        anyNA(names(lrns)) || any(!nzchar(names(lrns))) ||
+        anyNA(names(lrns)) || !all(nzchar(names(lrns))) ||
         anyDuplicated(names(lrns))) {
     .ckstop(fn, "`lrns` must name learners: built-in names or a named list")
   }

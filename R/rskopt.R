@@ -166,29 +166,31 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
 #' @keywords internal
 #' @noRd
 .rkcbk <- function(fit, perf, data, fn) {
-  m <- NULL
-  nm <- NULL
+  e <- new.env()
+  e$m <- NULL
+  e$nm <- NULL
   # the data and the model live here; the core draws the resamples and
   # passes their rows. In a resample a failure is a value (the resample is
   # dropped); on the data it is the error itself.
   sub <- function(i) if (is.null(i)) data else data[i, , drop = FALSE]
   fitf <- function(i) {
     if (is.null(i)) {
-      m <<- fit(data)
+      e$m <- fit(data)
       return(TRUE)
     }
     tryCatch({
-      m <<- fit(sub(i))
+      e$m <- fit(sub(i))
       TRUE
-    }, error = function(e) conditionMessage(e))
+    }, error = function(err) conditionMessage(err))
   }
   perff <- function(i) {
-    if (is.null(nm)) {
-      v <- .rkperf(perf(m, data), NULL, fn)
-      nm <<- names(v)
+    if (is.null(e$nm)) {
+      v <- .rkperf(perf(e$m, data), NULL, fn)
+      e$nm <- names(v)
       return(unname(v))
     }
-    v <- tryCatch(perf(m, sub(i)), error = function(e) conditionMessage(e))
+    v <- tryCatch(perf(e$m, sub(i)),
+                  error = function(err) conditionMessage(err))
     if (is.character(v) && length(v) == 1L) {
       return(v)
     }
@@ -197,7 +199,7 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
     }
     as.double(v)
   }
-  list(fitf = fitf, perff = perff, nm = function() nm)
+  list(fitf = fitf, perff = perff, nm = function() e$nm)
 }
 
 #' The value of perf(): finite numbers, k of them when k is given; named

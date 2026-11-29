@@ -81,9 +81,7 @@
     .ckstop(fn, "the columns of `newx` must be those of `x`, in order: %s",
             toString(xi$nm))
   }
-  if (!df) {
-    m <- newx
-  } else {
+  if (df) {
     m <- matrix(0, nrow(newx), p)
     for (j in seq_len(p)) {
       v <- newx[[j]]
@@ -101,6 +99,8 @@
         m[, j] <- as.numeric(v)
       }
     }
+  } else {
+    m <- newx
   }
   if (!all(is.finite(m))) {
     j <- which(colSums(!is.finite(m)) > 0)[1L]

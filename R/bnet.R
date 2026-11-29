@@ -132,7 +132,7 @@ bnet <- function(cpt, ev = NULL) {
 #' @noRd
 .bnck <- function(cpt, fn) {
   if (!is.list(cpt) || !length(cpt) || is.null(names(cpt)) ||
-        anyDuplicated(names(cpt)) || any(!nzchar(names(cpt)))) {
+        anyDuplicated(names(cpt)) || !all(nzchar(names(cpt)))) {
     .ckstop(fn, "`cpt` must be a list of tables named by node, each once")
   }
   nd <- names(cpt)
@@ -196,7 +196,7 @@ bnet <- function(cpt, ev = NULL) {
     free <- left[vapply(left, function(v) !any(pa[[v]] %in% left), NA)]
     if (!length(free)) {
       .ckstop(fn, "the network has a directed cycle among %s",
-              paste(left, collapse = ", "))
+              toString(left))
     }
     left <- setdiff(left, free)
   }

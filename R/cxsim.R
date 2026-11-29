@@ -130,11 +130,13 @@ cxsim <- function(
   conf <- .cknum(conf, "conf", fn, min = -20, max = 20)
   theta <- .cknum(theta, "theta", fn, positive = TRUE)
   st <- .ckseed(seed, "seed", fn)
-  dr <- do.call(rbind, lapply(seq_len(reps), function(r) {
+  dl <- vector("list", reps)
+  for (r in seq_len(reps)) {
     d <- .csdraw(st, n, beta, ncl, sdcl, theta, b0, conf)
-    st <<- attr(d, "state")
-    .csone(d)
-  }))
+    st <- attr(d, "state")
+    dl[[r]] <- .csone(d)
+  }
+  dr <- do.call(rbind, dl)
   res <- do.call(
     rbind,
     lapply(c("crude", "mixed", "matched"), function(e) {

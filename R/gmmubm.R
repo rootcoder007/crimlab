@@ -157,7 +157,7 @@ gmmubm <- function(bg, kn, q, g = 8, tau = 16, init = NULL, maxit = 200,
   if (is.numeric(x) && is.null(dim(x)) && identical(d, 1L)) {
     x <- matrix(x, ncol = 1L)
   }
-  if (!is.matrix(x) || !is.numeric(x) || !nrow(x) || any(!is.finite(x))) {
+  if (!is.matrix(x) || !is.numeric(x) || !nrow(x) || !all(is.finite(x))) {
     .ckstop(fn, "`%s` must be a numeric matrix of finite values", w)
   }
   if (!is.null(d) && ncol(x) != d) {
@@ -171,7 +171,7 @@ gmmubm <- function(bg, kn, q, g = 8, tau = 16, init = NULL, maxit = 200,
 .guinit <- function(bg, g, init, seed, fn) {
   if (!is.null(init)) {
     if (!is.matrix(init) || !is.numeric(init) || nrow(init) != g ||
-          ncol(init) != ncol(bg) || any(!is.finite(init))) {
+          ncol(init) != ncol(bg) || !all(is.finite(init))) {
       .ckstop(fn, "`init` must be a %d by %d numeric matrix", g, ncol(bg))
     }
     return(unname(init))

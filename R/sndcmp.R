@@ -207,7 +207,7 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
   ok <- !is.na(rem) & !is.na(tr)
   st <- function(a) {
     v <- stats::var(l(a[ok]) + l(rem[ok]))
-    if (sum(ok) < 2L || !(v > 0)) return(NA_real_)
+    if (sum(ok) < 2L || v <= 0) return(NA_real_)
     max(0, 1 - stats::var(l(rem[ok])) / v)
   }
   structure(
@@ -318,7 +318,7 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
   w <- 1 - u
   w <- w * w * w
   w[r <= h * 0.001] <- 1
-  w[!(r <= h * 0.999)] <- 0
+  w[r > h * 0.999] <- 0
   if (!is.null(rw)) w <- rw[j] * w
   a <- .sdsum(w)
   ok <- a > 0
@@ -503,7 +503,7 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
       tt <- a[l]
       repeat {
         k <- k + 1L
-        if (!(a[k] < t)) break
+        if (a[k] >= t) break
       }
       if (k > l) break
       a[l] <- a[k]

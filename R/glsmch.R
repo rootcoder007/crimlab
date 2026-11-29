@@ -179,7 +179,7 @@ glsmch <- function(k, r, nsd = 4, rsd = 0.03, mthd = c("astm", "t", "t2"),
 .gmdat <- function(k, r, mthd, log, fn) {
   mx <- function(x, what) {
     if (is.data.frame(x)) x <- as.matrix(x)
-    if (!is.numeric(x) || anyNA(x) || any(!is.finite(x))) {
+    if (!is.numeric(x) || anyNA(x) || !all(is.finite(x))) {
       .ckstop(fn, "`%s` must be finite numbers with no missing values", what)
     }
     x

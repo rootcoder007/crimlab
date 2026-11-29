@@ -369,7 +369,7 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
     }
     # nothing outside the squares seen so far is nearer than r h
     lim <- r * gr[["h"]]
-    act <- act[!(best[act] < lim * lim * (1 - 1e-8))]
+    act <- act[best[act] >= lim * lim * (1 - 1e-8)]
     r <- r + 1
   }
   far <- sort(union(act, which(r0 > 32)))

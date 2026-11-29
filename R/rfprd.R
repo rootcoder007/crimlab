@@ -127,7 +127,8 @@ frmdl <- function(x, file = NULL) {
 #' @noRd
 .frjs <- function(m) {
   es <- function(s) {
-    s <- gsub('"', '\\\\"', gsub("\\\\", "\\\\\\\\", enc2utf8(s)))
+    s <- gsub('"', '\\"', gsub("\\", "\\\\", enc2utf8(s), fixed = TRUE),
+              fixed = TRUE)
     for (k in c(1:31, 127)) {
       s <- gsub(intToUtf8(k), sprintf("\\u%04x", k), s, fixed = TRUE)
     }
@@ -144,7 +145,7 @@ frmdl <- function(x, file = NULL) {
     if (is.matrix(v)) {
       return(paste0("[", paste(apply(v, 1L, ar), collapse = ","), "]"))
     }
-    if (!length(v)) "[]" else paste0("[", paste(one(v), collapse = ","), "]")
+    if (length(v)) paste0("[", paste(one(v), collapse = ","), "]") else "[]"
   }
   f <- vapply(names(m), function(k) {
     v <- m[[k]]
@@ -328,7 +329,7 @@ frmdl <- function(x, file = NULL) {
   }
   v <- .frv(m[[k]])
   if (!is.numeric(v)) .ckstop(fn, "`mdl$%s` must be whole numbers", k)
-  if (anyNA(v) || any(!is.finite(v)) || any(v != floor(v)) || any(v < lo) ||
+  if (anyNA(v) || !all(is.finite(v)) || any(v != floor(v)) || any(v < lo) ||
         any(v > hi)) {
     .ckstop(fn, "`mdl$%s` must be whole numbers from %s to %s", k,
             format(lo, scientific = FALSE), format(hi, scientific = FALSE))
