@@ -21,7 +21,10 @@
 #' counts and days among them, are not checked for labels.
 #'
 #' The presets describe the layouts of published tables, aggregate counts
-#' and de-identified records; crimlab ships none of the tables.
+#' and de-identified records; crimlab ships none of the tables. The `otis`
+#' codes are the labels of the ministry's data dictionary in the Ontario
+#' Data Catalogue, published under the Open Government Licence - Ontario
+#' (see [ckanres()]); only the labels are reproduced. Nothing is fetched.
 #'
 #' @param data The table: a data frame.
 #' @param preset The preset's name, as `clprep()` lists them, or a preset
