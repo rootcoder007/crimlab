@@ -39,6 +39,14 @@
 #' extracts them; Hare et al. 2017), in points of one spacing; [chmb()]
 #' compares the raw profiles of tool marks instead.
 #'
+#' @section Setting and notation:
+#' Signatures \eqn{a}{a} (comparison) and \eqn{b}{b} (reference) at one
+#' spacing; basis segments \eqn{s = 1, \dots, S}{s = 1, ..., S} of
+#' \eqn{\lambda}{len} points; levels \eqn{h = 1, \dots, H}{h = 1, ..., H}
+#' (the elements of `npeaks`, \eqn{k_h}{k_h} peaks at level \eqn{h}{h},
+#' the segment widened to \eqn{2^{h-1} \lambda}{2^(h-1) len} points);
+#' \eqn{t_x}{tx} the tolerance in points.
+#'
 #' In symbols: the cross-correlation of segment \eqn{s} (points
 #' \eqn{t \in s}{t in s} of `a`) with `b` at lag \eqn{\ell}{l} is
 #' \deqn{r_s(\ell) = \mathrm{cor}\{(a_t, b_{t + \ell}) : t \in s,\ a_t,
@@ -50,6 +58,24 @@
 #'   t_x\},}{CMPS = #{s : min over c in C_s of |c - l*| <= tx},}
 #' \eqn{t_x} = `tx`, and `scaled` is CMPS over the number of basis
 #' segments.
+#'
+#' @section Algorithm:
+#' For every segment and level: the correlations \eqn{r_s(\ell)}{r_s(l)}
+#' at every admissible lag (two-pass means and sums over the pairs
+#' present); the local maxima (a value above its left neighbour and not
+#' below its right, after missing correlations are dropped), the
+#' \eqn{k_h}{k_h} highest kept. The candidates of a segment are filtered
+#' from the coarsest level down, as above. All candidates are pooled and
+#' sorted; for each the number of segments with a candidate within
+#' \eqn{t_x}{tx} is counted, the maximum taken, and \eqn{\ell^*}{l*} the
+#' middle of the candidates attaining it. Cost \eqn{O(S H n_b \lambda
+#' 2^H)}{O(S H n_b len 2^H)} for the correlations.
+#'
+#' @section Assumptions:
+#' The two signatures are of comparable land engraved areas, sampled at
+#' the same resolution and orientation, with the curvature removed; a
+#' single shift is assumed to align them (no stretch). The score has no
+#' sampling distribution here: its meaning comes from reference scores.
 #'
 #' The score measures how far two signatures agree; it is evidence about
 #' a source only through the scores of known same- and different-source
