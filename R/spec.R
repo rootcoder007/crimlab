@@ -44,6 +44,28 @@
 #' against another's. Every count, rate and interval is then that of
 #' group \eqn{g} under its own cut.
 #'
+#' @details
+#' \strong{Notation.} Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+#' score \eqn{s_i}, outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}} and group
+#' \eqn{g_i \in \{1, \dots, G\}}{g_i in {1, ..., G}}; \eqn{c_g} the cut of
+#' group \eqn{g}; the prediction is \eqn{\hat y_i = 1\{s_i >
+#' c_{g_i}\}}{yhat_i = 1{s_i > c_(g_i)}} (a score equal to the cut is
+#' negative). \eqn{TP = \sum_{i \in g} \hat y_i y_i}{TP = sum over g of
+#' yhat_i y_i}, \eqn{FP = \sum_{i \in g} \hat y_i (1 - y_i)}{FP = sum
+#' yhat_i (1 - y_i)}, and so on, within the group \eqn{g}.
+#'
+#' \strong{Algorithm.} One pass counts the four cells of each group; the
+#' rates, the Wilson ends (closed form, no iteration) of acc, tpr, tnr,
+#' fpr (\eqn{FP / (FP + TN)}), fnr (\eqn{FN / (FN + TP)}), ppv, npv and
+#' ppos, and the ratios follow from the counts. The bootstrap is that of
+#' the section below.
+#'
+#' \strong{Assumptions.} The Wilson intervals treat the cases of a group
+#' as independent draws with the group's rates (binomial sampling of a
+#' fixed number of cases); they are pointwise, with no adjustment for the
+#' many metrics and groups compared. No interval is given for the ratios
+#' except by the bootstrap.
+#'
 #' @section Bootstrap:
 #' With `nboot` \eqn{= B > 0}{= B > 0}, each replicate redraws the
 #' \eqn{n_g} cases of each group \eqn{g} with replacement, the group sizes
@@ -177,6 +199,27 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' background collection as much as on the two items, so the value is
 #' evidence to weigh, not a decision on identity.
 #'
+#' \strong{Notation.} Items \eqn{i = 1, \dots, m}{i = 1, ..., m} of the
+#' reference collection, replicates \eqn{j = 1, \dots, n_i}{j = 1, ...,
+#' n_i}, \eqn{x_{ij} \in \mathbb{R}^r}{x_ij in R^r} the \eqn{r} variables
+#' (columns of `x`); \eqn{\theta_i}{theta_i} the item's true mean,
+#' \eqn{\mu}{mu}, \eqn{U} and \eqn{C} as above; \eqn{a}, \eqn{b} the two
+#' compared means.
+#'
+#' \strong{Algorithm.} `tlvc()` is closed form (one pass for the item
+#' means, one for the cross products). `tlvlr()` factors each of the four
+#' matrices by Cholesky, \eqn{M = L L^\top}{M = L L'}, and evaluates
+#' \eqn{Q(r, M) = \lVert L^{-1} r \rVert^2 + 2 \sum_k \log L_{kk}}{Q(r, M)
+#' = ||L^-1 r||^2 + 2 sum_k log L_kk} by a triangular solve; `log10` is
+#' `ln` \eqn{/ \log 10}{/ log(10)}.
+#'
+#' \strong{Assumptions.} Measurements normal within an item with a
+#' covariance \eqn{U} common to all items, item means normal across items
+#' (Aitken and Lucy's normal between-item model; their kernel version is
+#' not implemented), and the two compared items measured on the same
+#' instrument as the collection. The ANOVA \eqn{C} can fail to be
+#' positive definite in small collections; `tlvlr()` then refuses.
+#'
 #' Errors: fewer than 2 items, no more observations than items, an item
 #' without a measurement, non-finite values, `bg` not from `tlvc()`, and in
 #' `tlvlr()` a covariance matrix that is not positive definite.
@@ -249,6 +292,31 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #' any period and \eqn{|\cdot|}{|.|} a length of time; `tot` is
 #' \eqn{\sum_i w_{ib}}{sum_i w_ib} (Ratcliffe 2002).
 #'
+#' @details
+#' \strong{Notation.} Events \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+#' interval \eqn{[f_i, e_i)} in seconds UTC; bins \eqn{b = 1, \dots,
+#' n_b}{b = 1, ..., nb} of width \eqn{\Delta}{bw} (`bw`), period
+#' \eqn{P = n_b \Delta}{P = nb bw}; \eqn{o(t)} the clock offset in force
+#' at \eqn{t} (`off` before `tt[1]`, then `toff`). The local clock time
+#' \eqn{c(t) = t + o(t)} falls in bin \eqn{b(t) = \lfloor ((c(t) -
+#' \mathrm{origin}) \bmod P) / \Delta \rfloor + 1}{b(t) = floor(((c(t) -
+#' origin) mod P) / bw) + 1}.
+#'
+#' \strong{Algorithm.} Exact, no sampling of instants: the interval is cut
+#' at the offset changes inside it; each piece is a translate of clock
+#' time and its mass \eqn{1 / (e_i - f_i)} per second is laid bin by bin
+#' from the bin of its start (whole periods first, each adding
+#' \eqn{\Delta / (e_i - f_i)}{bw / (e_i - f_i)} to every bin). The rules
+#' for a missing `to`, a reversed interval and one of length 0 or below
+#' `lo` put weight 1 in the bin of \eqn{b(f_i)}; one of at least `hi`
+#' gives \eqn{1 / n_b}{1 / nb} to every bin.
+#'
+#' \strong{Assumptions.} Every instant of the interval is equally likely
+#' to be the time of the event (Ratcliffe's uniform assumption); a
+#' different within-interval distribution (more burglaries by day, say)
+#' is not modelled. The offsets and their change times must be those of
+#' the place's clock; they are not looked up.
+#'
 #' @param from,to The start and end of each event's interval: date-times
 #'   (POSIXct) or seconds since 1970-01-01 UTC; `NA` allowed as above, not
 #'   infinite values.
@@ -314,6 +382,29 @@ aorwt <- function(from, to, bw = 3600, nb = 168, origin = 259200, off = 0,
 #' 1)}{(1 + #(X2* >= X2)) / (nsim + 1)} (North, Curtis and Sham 2002).
 #' Nigrini (2012) gives conformity ranges for the MAD of the first digit
 #' and of the first two digits.
+#'
+#' \strong{Notation.} Values \eqn{x_i}, \eqn{i = 1, \dots, n}{i = 1, ...,
+#' n}; the prefix of \eqn{x_i} is the integer \eqn{d_i = \lfloor |x_i|
+#' 10^{nd - 1 - \lfloor \log_{10} |x_i| \rfloor} \rfloor}{d_i =
+#' floor(|x_i| 10^(nd - 1 - floor(log10 |x_i|)))} taken on the shortest
+#' round-trip decimal of \eqn{x_i} (`dp = -1`) or on \eqn{x_i} rounded to
+#' `dp` decimals, so that no binary representation error moves a digit.
+#'
+#' \strong{Algorithm.} `bdig()` decides the prefix \eqn{D} by comparing
+#' \eqn{x_i} with the correctly rounded doubles of the block bounds
+#' \eqn{D\, 10^q} and \eqn{(D + 1) 10^q}{(D + 1) 10^q} (exact powers of
+#' ten up to \eqn{10^{22}}{1e22}), so no decimal string is formed and no
+#' rounding of a logarithm decides a digit; values outside that exact
+#' range are set aside. `bnft()` counts the
+#' prefixes, gives \eqn{X^2}, its upper \eqn{\chi^2_{k-1}}{chisq_(k-1)}
+#' tail and the MAD in closed form, and simulates `nsim` Benford samples
+#' of size \eqn{m} for `pmc`.
+#'
+#' \strong{Assumptions.} The chi-square tail is asymptotic (expected
+#' counts \eqn{E_d} small for many cells with two or more digits, and the
+#' digits treated as independent draws); `pmc` is exact for that
+#' multinomial null up to Monte Carlo error. Benford's law itself is
+#' expected only of data spanning several orders of magnitude.
 #'
 #' Errors: `nd` or `dp` out of range, an unknown `sgn`, `dig` values that
 #' are not `nd`-digit numbers (or 0), `nsim` not a whole number from 0.
@@ -391,6 +482,26 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #' consistent with a common source; the grouping does not say they share
 #' one.
 #'
+#' \strong{Notation.} Measurements \eqn{x_1, \dots, x_n}{x_1, ..., x_n},
+#' sorted \eqn{v_{(1)} \le \dots \le v_{(n)}}{v_(1) <= ... <= v_(n)}; a
+#' segment is a run of consecutive sorted values of length \eqn{k};
+#' \eqn{\sigma^2}{sigma^2} the known variance of one measurement.
+#'
+#' \strong{Algorithm.} The whole sample is the first segment. A segment
+#' with \eqn{k \ge 2}{k >= 2} gets \eqn{B_0} and \eqn{\lambda}{lambda};
+#' the simulated \eqn{\lambda^*}{lambda*} are drawn (normal values by
+#' Box-Muller from the package's generator seeded by `seed`) and the
+#' count stops early as soon as the p-value must exceed `alpha`. A
+#' significant segment is cut at the first maximiser of \eqn{B_i} and
+#' both parts are examined, the lower first (a depth-first stack), so
+#' groups are numbered in increasing order of their values; a segment that
+#' is not split is a group.
+#'
+#' \strong{Assumptions.} The measurements are independent normal with the
+#' stated variance, the same for every fragment; an underestimated
+#' `s2` splits too often. Each split is tested at `alpha`, so the overall
+#' error rate of the grouping is not `alpha`.
+#'
 #' Errors: non-finite `x`, `s2` not positive, `alpha` outside (0, 1),
 #' `nsim` below 1.
 #'
@@ -439,6 +550,18 @@ skp <- function(x, s2, alpha = 0.05, nsim = 999, seed = NULL) {
 #' records outside \eqn{[y_0, y_1]}{[y0, y1]} are ignored. Units appear
 #' once each, sorted; no imputation is made for the months not reported
 #' (Maltz 1999 discusses imputation).
+#'
+#' \strong{Notation.} Records \eqn{r} with unit \eqn{u_r}, year \eqn{t_r}
+#' and months \eqn{m_r}, as in the display above.
+#'
+#' \strong{Algorithm.} A table of units by years in \eqn{[y_0, y_1]}{[y0,
+#' y1]} is marked from each qualifying record in one pass; a unit is
+#' constant when every year of its row is marked.
+#'
+#' \strong{Assumptions.} A month reported is taken as complete; the
+#' months a unit reports need not be the same months each year. The
+#' function does not judge whether the reports are complete, only whether
+#' enough months were reported.
 #'
 #' @param unit The unit of each record: labels, no missing values.
 #' @param year The year of each record: whole numbers.
@@ -499,6 +622,24 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #' `gcrit` means
 #' only a strong hidden bias could explain the result away; it does not
 #' show that no such bias exists.
+#'
+#' \strong{Notation.} Pairs \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+#' treated-minus-control differences \eqn{d_i}; \eqn{m} the nonzero ones;
+#' \eqn{\Gamma \ge 1}{Gamma >= 1} the sensitivity parameter.
+#'
+#' \strong{Algorithm.} Closed form: one sort for the ranks. For `rshl()`
+#' the Walsh averages are not stored: the \eqn{k}-th smallest is the
+#' smallest double \eqn{t} with at least \eqn{k} averages \eqn{\le t}{<=
+#' t}, found by bisection on the ordered doubles between the smallest and
+#' largest difference (at most 64 counts of \eqn{O(n)} each on the
+#' sorted differences), so it is exact and needs \eqn{O(n)} memory.
+#'
+#' \strong{Assumptions.} Pairs independent, matched exactly on the
+#' observed covariates, with treatment assigned within a pair with odds at
+#' most \eqn{\Gamma}{Gamma} (Rosenbaum's model). The p-value bounds use
+#' the normal approximation to the signed-rank law (with ties), so they
+#' are asymptotic, one-sided (upper: larger \eqn{T} is evidence of a
+#' positive effect), and not exact for small \eqn{m}.
 #'
 #' Errors: non-finite `d`, a Gamma below 1 or infinite, `alpha` outside
 #' (0, 0.5), more than \eqn{2^{26}} differences in `rshl()`.
@@ -567,6 +708,36 @@ rshl <- function(d, gam = 1) {
 #' |LL|)}. Group membership is a summary of the data, not a label for a
 #' person: a unit's posterior can be spread over several groups.
 #'
+#' @details
+#' \strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, periods
+#' \eqn{t = 1, \dots, T}{t = 1, ..., T}, groups \eqn{k = 1, \dots, K}{k =
+#' 1, ..., K}; \eqn{y_{it}} the count (missing when `NA` or negative, then
+#' left out of the sum over \eqn{t}), \eqn{o_{it}} the log exposure (0
+#' without `off`), \eqn{x_t} and \eqn{z_t} the design rows of period
+#' \eqn{t}; the parameters of group \eqn{k} are the column \eqn{(\beta_k,
+#' \gamma_k)}{(beta_k, gamma_k)} of `par`.
+#'
+#' \strong{Algorithm.} The E-step computes `post` and \eqn{LL} with
+#' log-sum-exp. The M-step sets \eqn{\pi_k = n^{-1} \sum_i w_{ik}}{pi_k =
+#' mean_i w_ik} and, for each group with \eqn{\pi_k > 0}{pi_k > 0},
+#' makes up to 4 Newton steps on \eqn{Q_k = \sum_i w_{ik} \sum_t
+#' \ell_k(y_{it})}{Q_k = sum_i w_ik sum_t l_k(y_it)} with the analytic
+#' gradient and Hessian, damped Levenberg-Marquardt style (\eqn{-H + \mu
+#' I}{-H + mu I}, \eqn{\mu}{mu} raised tenfold from \eqn{10^{-8}(1 +
+#' \max|H_{jj}|)}{1e-8 (1 + max |H_jj|)} until a step does not lower
+#' \eqn{Q_k}), stopping when the largest gradient element is at most
+#' \eqn{10^{-10} (1 + |Q_k|)}{1e-10 (1 + |Q_k|)}. A group whose share
+#' falls to 0 keeps \eqn{10^{-300}}{1e-300}. The loop ends when an
+#' iteration gains at most `tol` \eqn{(1 + |LL|)} or after `maxit`
+#' iterations; no convergence flag is returned beyond `iter`. The
+#' returned `post` and `ll` are those of the last E-step, after the last
+#' update of `prob`, so `prob` is the mean of the previous posteriors.
+#'
+#' \strong{Assumptions.} Units independent; within a group, counts
+#' independent over periods given the group (no serial dependence beyond
+#' the shared trajectory); the number of groups fixed by the caller.
+#' Standard errors are not computed.
+#'
 #' @param y Counts: a matrix with one row per unit and one column per
 #'   period; `NA` or a negative value is a missing period.
 #' @param x The design of the Poisson part: a matrix with one row per
@@ -634,6 +805,28 @@ zgem <- function(y, x, z = NULL, par, prob, off = NULL, maxit = 500,
 #' \eqn{w_{ik}} (one fit for all indicators, as the design is shared) and
 #' \eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross
 #' products; the stopping rule is that of [zgem()].
+#'
+#' \strong{Notation.} Units \eqn{i}, periods \eqn{t}, indicators \eqn{1,
+#' \dots, r}{1, ..., r}, groups \eqn{k}; \eqn{y_{it} \in \mathbb{R}^r}{y_it
+#' in R^r}; \eqn{T_i} the complete periods of unit \eqn{i};
+#' \eqn{w_{ik}} the posterior memberships.
+#'
+#' \strong{Algorithm.} One EM iteration is the E-step (log-sum-exp over
+#' groups, each density by a Cholesky factor of \eqn{S_k}) and the
+#' closed-form M-step
+#' \deqn{\hat B_k = \Big(\sum_i w_{ik} \sum_{t \in T_i} x_t x_t^\top
+#' \Big)^{-1} \sum_i w_{ik} \sum_{t \in T_i} x_t y_{it}^\top, \quad \hat
+#' S_k = \frac{\sum_i w_{ik} \sum_{t \in T_i} e_{it} e_{it}^\top}{\sum_i
+#' w_{ik} |T_i|},}{B_k = (sum_i w_ik sum_(t in T_i) x_t x_t')^-1 sum_i
+#' w_ik sum_(t in T_i) x_t y_it', S_k = sum_i w_ik sum_(t in T_i) e_it
+#' e_it' / sum_i w_ik |T_i|,}
+#' \eqn{e_{it} = y_{it} - \hat B_k^\top x_t}{e_it = y_it - B_k' x_t} (the
+#' new coefficients). The loop stops as in [zgem()]; `iter` counts the
+#' iterations.
+#'
+#' \strong{Assumptions.} Indicators of a period multivariate normal given
+#' the group, periods independent given the group, periods with a missing
+#' indicator missing at random. No standard errors are computed.
 #'
 #' Errors: a covariance that is not positive definite, a weighted design
 #' that is singular, a residual variance that is zero to rounding.
@@ -731,6 +924,18 @@ mvtem <- function(y, x, beta, sig, prob, maxit = 500, tol = 1e-8) {
 #' grid, which adds only to \eqn{P(Y = 0)}). The probabilities of the
 #' counts above `ymax` are not returned, so `p` sums to less than 1.
 #'
+#' \strong{Notation.} As in the model above; \eqn{B} = `nsim` (or 1 when
+#' every rate interval is degenerate).
+#'
+#' \strong{Algorithm.} The quadrature and Monte Carlo steps above, in
+#' that order; there is no iteration.
+#'
+#' \strong{Assumptions.} Those of Curran et al. (1998): transfer,
+#' persistence and recovery independent; loss hour by hour at the drawn
+#' rates; the time since the offence of the stated law. The answer is
+#' only as good as the parameter ranges, which come from experiments
+#' rather than from the case.
+#'
 #' @param par The 17 parameters, in order: `lam`, `lsd` (transfer amount
 #'   N(lam, lsd^2), used as its absolute value), `d` (distance scale), `Q`
 #'   (share of high-persistence fragments), `l0`, `u0` (first-hour loss of
@@ -797,6 +1002,16 @@ tfrp <- function(par, deffect = TRUE, tdist = "nb", ymax = 20, nsim = 1000,
 #' interpolated (ties in \eqn{x} share the fit). These are the
 #' conventions of `clowess`, the C code behind [stats::lowess()], whose
 #' fitted values this function reproduces in input order.
+#'
+#' \strong{Notation.} Points \eqn{(x_j, y_j)}, \eqn{j = 1, \dots, n}{j =
+#' 1, ..., n}, \eqn{f} the span, \eqn{e_j} the residuals of a pass.
+#'
+#' \strong{Algorithm.} As above: one pass of weighted local lines, then
+#' `iter` robustness passes; fixed work, no convergence test beyond the
+#' early stop when the residuals vanish.
+#'
+#' \strong{Assumptions.} A smooth mean of \eqn{y} in \eqn{x}; no
+#' standard errors or bands are returned.
 #'
 #' @param x,y The points: finite numbers of equal length.
 #' @param f The share of points in each neighbourhood: positive.
@@ -865,6 +1080,23 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' one tool. \eqn{u} and \eqn{p} are `NaN` when either set is empty.
 #' Profiles shorter than `wopt` after trimming are refused.
 #'
+#' \strong{Notation.} Profiles \eqn{a} (length \eqn{n_1}) and \eqn{b}
+#' (\eqn{n_2}) as above; windows are numbered from 1 by their first
+#' position.
+#'
+#' \strong{Algorithm.} All \eqn{c_1 c_2}{c1 c2} window pairs of the
+#' optimisation step are scanned one lag at a time with running cross
+#' products (recomputed exactly every 128 steps), \eqn{O(c_1 c_2)}{O(c1
+#' c2)}. In the validation step a window at the same shift is taken while
+#' its start is below the number of windows of each profile, so a window
+#' that ends exactly at the end of a profile is not used. Midranks give
+#' the ties.
+#'
+#' \strong{Assumptions.} The two marks are of comparable resolution and
+#' scale and differ by a shift only (no stretch or rotation); the normal
+#' reference treats the window correlations as independent, which they
+#' are not.
+#'
 #' @param a,b The two profiles: finite numbers (heights along the mark).
 #' @param wopt,wval The window lengths of the optimisation and validation
 #'   steps: whole numbers from 2 with `wval <= wopt`.
@@ -927,6 +1159,27 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #' xbar|)) / (nsim + 1)}. The q-values are those of Benjamini and Hochberg
 #' (1995) over the cells with a p-value. A flagged cell is a place to look
 #' at, not proof of a cause.
+#'
+#' \strong{Notation.} Cells \eqn{j} of the grid (rows by columns); the
+#' \eqn{m} cells with positive exposure \eqn{e_j} (all when `ex` is
+#' `NULL`); the neighbourhood of cell \eqn{i}, the cells with positive
+#' exposure whose centres lie within `rad` cell widths of its centre
+#' (itself included), \eqn{W_i} of them; \eqn{P_i = \sum_{j \in
+#' \mathrm{nbr}(i)} e_j / \sum_j e_j}{P_i = sum over the neighbourhood of
+#' e_j / sum_j e_j}.
+#'
+#' \strong{Algorithm.} Closed form for `gz` and `ze`; `pe` by the exact
+#' binomial tails; the permutation step keeps one permutation of the
+#' other \eqn{m - 1} counts and redraws \eqn{W_i - 1} of them by a partial
+#' Fisher-Yates shuffle for each of the `nsim` draws (the package's
+#' generator, seeded by `seed`).
+#'
+#' \strong{Assumptions.} `gz` and `pz` refer to a normal approximation
+#' of the classic statistic under randomisation of the counts; `ze` and
+#' `pe` to complete spatial randomness given the total, with intensity
+#' proportional to exposure. Neighbouring cells share counts, so the
+#' tests of nearby cells are dependent; the q-values assume the
+#' Benjamini-Hochberg conditions (independence or positive dependence).
 #'
 #' Errors: counts that are not whole numbers from 0, negative or
 #' non-finite exposure, fewer than 2 cells with exposure, `rad` outside 0
@@ -993,6 +1246,22 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' tested one by one, so about \eqn{\alpha E}{alpha E} flags are expected when
 #' the
 #' patterns are alike.
+#'
+#' \strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+#' counts \eqn{a_i} (base) and \eqn{b_i} (test); the units used are those
+#' with neither count missing; a unit is eligible when \eqn{a_i + b_i >
+#' 0}{a_i + b_i > 0}.
+#'
+#' \strong{Algorithm.} Each resample draws the two multinomials by
+#' Walker's alias method (the package's generator seeded by `seed`). The
+#' resamples are streamed twice from the same seed, the first time for
+#' \eqn{\bar D_i^*}{Dbar*_i}, the second to count the centred resamples,
+#' so memory is linear in the number of units.
+#'
+#' \strong{Assumptions.} Points independent given their unit shares (the
+#' multinomial); the per-unit tests are not adjusted for multiplicity, and
+#' the binomial `p` treats the units' flags as independent, which the
+#' fixed totals make only approximately true.
 #'
 #' Errors: counts that are not whole numbers from 0, `nboot` below 1,
 #' `alpha` outside (0, 1), `scale` not positive.
