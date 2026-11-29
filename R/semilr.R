@@ -61,10 +61,9 @@
 #'   unknowns' genotypes when `theta` is above 0.
 #' @param hp,hd The ids of the profiles of `ref` that contribute under each
 #'   account (`NULL`: none).
-#' @param nc The number of contributors: one whole number from 1 to 5.
+#' @inheritParams alfreq
+#' @inheritParams gmixlr
 #' @param d The drop-out chance per allele copy: from 0, below 1.
-#' @param pc The drop-in chance per marker: from 0, below 1.
-#' @param theta The coancestry coefficient: from 0, below 1.
 #' @return A list: `lr`, `log10lr` and `locus`, a data frame (`locus`, `lp`,
 #'   `ld`, the likelihoods under each account, and `log10lr`).
 #'

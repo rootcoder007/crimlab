@@ -165,7 +165,7 @@
 #'   v_l}{log v_k - mean_l log v_l} of the shares (a share of 0 counts as
 #'   the machine epsilon), the scale of the partial response plots of
 #'   Berk (2019, sec. 5.5.3).
-#' @param digits The significant digits printed.
+#' @inheritParams mlpfit
 #' @param ... For `plot()`, passed to [graphics::hist()]; otherwise not
 #'   used.
 #' @return An object of class `rfcls`, a list: `vote`, the out-of-bag

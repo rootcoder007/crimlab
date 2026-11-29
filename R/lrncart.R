@@ -210,7 +210,7 @@
 #'   for a numeric outcome the node mean, whatever `type`); `"prob"`, the
 #'   class shares \eqn{p(k \mid t)}{p(k | t)} of the leaf, one column per
 #'   class; `"node"`, the number of the leaf.
-#' @param digits The significant digits printed.
+#' @inheritParams mlpfit
 #' @param ... For `plot()`, passed to [graphics::plot()]; otherwise not
 #'   used.
 #' @return An object of class `cartr`, a list: `tree`, a data frame of the

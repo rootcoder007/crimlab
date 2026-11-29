@@ -113,7 +113,7 @@
 #' @param pc The drop-in chance per marker: from 0, below 1.
 #' @param lambda The rate of the exponential distribution of drop-in
 #'   heights above `at`: above 0.
-#' @param theta The coancestry coefficient: from 0, below 1.
+#' @inheritParams alfreq
 #' @param stut,deg `TRUE` to model backward stutter and degradation.
 #' @param par `NULL` to fit, or the parameters for both accounts: named
 #'   numbers `mu`, `omega`, `beta` (with `deg`), `xi` (with `stut`) and

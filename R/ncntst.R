@@ -65,8 +65,7 @@
 #'   \eqn{H_d}{Hd}: whole numbers from 0 to 10.
 #' @param nsim The number of draws when the exact distribution is too
 #'   large.
-#' @param seed `NULL` (one is drawn from R's generator) or a whole number
-#'   from 0 to 2147483647.
+#' @inheritParams alfreq
 #' @param level The confidence level of the interval of a simulated
 #'   \eqn{p}.
 #' @param emax The largest number of combinations enumerated exactly.

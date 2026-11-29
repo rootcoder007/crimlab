@@ -103,8 +103,9 @@
 #'
 #' @param score The score of each case: finite numbers, higher meaning
 #'   higher risk.
-#' @param y The outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
-#' @param grp The group of each case: labels, no missing values.
+#' @inheritParams eqbase
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @param crit The rate whose gap between groups is constrained: `"fpr"`,
 #'   `"tpr"` or `"use"` (the share flagged).
 #' @param ratio The cost of a false negative relative to a false positive:
@@ -174,8 +175,6 @@ fairfr <- function(score, y = NULL, grp = NULL,
 }
 
 #' @param x A result of `fairfr()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
 #' @rdname fairfr
 #' @export
 print.fairfr <- function(x, digits = 4, ...) {

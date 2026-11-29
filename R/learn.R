@@ -88,7 +88,7 @@
 #'   with no missing values.
 #' @param y The outcome: one finite number per row of `x`; 0 or 1 for the
 #'   binomial family.
-#' @param fam `"gaussian"` or `"binomial"`.
+#' @inheritParams mlpfit
 #' @param alpha The mixing parameter, from 0 (ridge) to 1 (lasso).
 #' @param lambda `NULL`, or the penalties to fit: non-negative numbers in
 #'   decreasing order.

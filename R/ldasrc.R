@@ -68,7 +68,8 @@
 #'   frame, one column per model, one row per case (probabilities from 0 to
 #'   1, or 0/1).
 #' @param y The outcomes: 0 or 1.
-#' @param grp The groups: labels, or a list of label vectors.
+#' @inheritParams cfair
+#' @inheritParams fdrep
 #' @param eps The tolerance on the loss defining the near-optimal set.
 #' @param loss `"brier"`, `"err"` or `"cost"`.
 #' @param disp `"dfpr"`, `"dtpr"`, `"dp"` or `"di"`.
@@ -78,7 +79,6 @@
 #' @param cost The costs of a false positive and a false negative, for
 #'   `loss = "cost"`: two numbers from 0 (named `fp`, `fn`, or in that
 #'   order).
-#' @param nboot,seed,level,narm As in [gelbd()].
 #' @return An object of class `ldasrc`, a list: `tab`, one row per model:
 #'   `model`, `loss`, `disp`, `near` (in the near-optimal set), `best`,
 #'   `alt`; `best` and `alt`, the two models' names; `range`, the smallest

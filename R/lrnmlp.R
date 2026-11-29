@@ -83,7 +83,7 @@
 #' @param type For `predict()`: `"response"` (\eqn{\hat f}{f}) or
 #'   `"class"` (two classes: the second when \eqn{\hat f > 1/2}{f > 1/2}).
 #' @param digits The significant digits printed.
-#' @param ... Not used.
+#' @inheritParams ctrhon
 #' @return An object of class `mlpfit`, a list: `fit`, \eqn{\hat
 #'   f(x_i)}{f(x_i)}; `pred`, \eqn{\hat f}{f} at `newx`; `wts`, the
 #'   weights; `value`, \eqn{E(\hat\theta)}{E(theta^)}; `iter`; `conv`;

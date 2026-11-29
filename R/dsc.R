@@ -108,7 +108,7 @@ inlhist <- function(x, bins = 10L) {
 #' @param sort Logical: sort by descending count (default \code{TRUE});
 #'   \code{FALSE} keeps the sorted order of the values.
 #' @param x A result of \code{freqtbl()}.
-#' @param ... Not used.
+#' @inheritParams ctrhon
 #' @return A data frame of class \code{c("freqtbl", "data.frame")} with
 #'   columns \code{value} (character), \code{n} (integer count), \code{pct}
 #'   (numeric, percent of all rows) and \code{pctvalid} (numeric, percent of

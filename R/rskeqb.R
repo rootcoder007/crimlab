@@ -175,8 +175,8 @@ eqbase <- function(y, grp, target = NULL, ref = NULL, w = NULL, pred = NULL,
 }
 
 #' @param x A result of `eqbase()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @rdname eqbase
 #' @export
 print.eqbase <- function(x, digits = 4, ...) {

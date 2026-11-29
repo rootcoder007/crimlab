@@ -119,7 +119,9 @@
 #' @param x The predictors: a numeric matrix or data frame, one row per
 #'   case (0/1 indicators in the usual use); for `print()`, a result of
 #'   `rskslm()`.
-#' @param y The outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
+#' @inheritParams eqbase
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @param size The most non-zero points: one whole number, at least 0.
 #' @param cmax The largest absolute point: one whole number, at least 1.
 #' @param imax The largest absolute intercept: one whole number, at least
@@ -207,8 +209,6 @@ rskslm <- function(x, y, size = 5, cmax = 5, imax = 10, c0 = 1e-6,
   out
 }
 
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
 #' @rdname rskslm
 #' @export
 print.rskslm <- function(x, digits = 4, ...) {

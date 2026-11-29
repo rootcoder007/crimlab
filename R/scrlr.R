@@ -88,7 +88,7 @@
 #' @param mthd `"logit"`, `"gauss"` or `"kde"`.
 #' @param bw For `"kde"`: `NULL`, or one or two positive bandwidths (same,
 #'   different).
-#' @param level The confidence level of the interval.
+#' @inheritParams ncvgvf
 #' @return A list: `tab`, a data frame with one row per case score: `x`,
 #'   `llr` (natural log ratio), `log10lr`, `lr`, `lo`, `hi` and `extrap`;
 #'   `par`, the named parameters (`a`, `b`, or `bws`, `bwd`); `mthd`.

@@ -167,9 +167,7 @@
 #'   the variance by linearisation: `"fail"`, `"certainty"` (no variance
 #'   from it) or `"adjust"` (its total centred at the mean of all units'
 #'   totals), as in [svyglr()].
-#' @param df `NULL` or the degrees of freedom: one number from 1.
-#' @param level The confidence level of the intervals: one number strictly
-#'   between 0 and 1.
+#' @inheritParams svyrep
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `den`,
 #'   `strat` or `grp`.
 #' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,

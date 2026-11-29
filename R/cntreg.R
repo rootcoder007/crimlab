@@ -96,8 +96,7 @@
 #' @param gee `TRUE` to fit the exchangeable GEE as well (needs `clus`).
 #' @param cadj `TRUE` for the `G / (G - 1)` factor on the cluster-robust
 #'   variances.
-#' @param level The confidence level of the intervals: one number strictly
-#'   between 0 and 1.
+#' @inheritParams svyrep
 #' @return An object of class `cntreg`, a list: `irr`, a data frame with one
 #'   row per fit and group (`fit`, `term`, `irr`, `lo`, `hi`, `p`, `sep`);
 #'   `coef`, every coefficient of every fit on the log scale (`fit`,

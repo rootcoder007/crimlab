@@ -24,7 +24,8 @@ svmfit(
 }
 \arguments{
 \item{x}{The predictors: a numeric matrix (or a data frame of numeric
-columns), at least two rows, no missing values.}
+columns), at least two rows, no missing values. For \code{print()}, an
+\code{svmfit} object.}
 
 \item{y}{The class of each row, two classes: a factor (its levels in
 order), or text, logical or numeric values (sorted).}

@@ -74,7 +74,9 @@
 #'   probability.
 #' @param newx The rows to predict: a numeric matrix with the columns of
 #'   `x`.
-#' @param ntree The number of trees: one whole number, at least 1.
+#' @inheritParams enpath
+#' @inheritParams ctrhon
+#' @inheritParams rfcls
 #' @param mtry The columns tried at each split: `NULL` for `min(ceiling(
 #'   sqrt(p) + 20), p)`, `p` the number of columns (the rule of 'grf'), or a
 #'   whole number from 1 to the number of columns.
@@ -93,8 +95,6 @@
 #'   0.05).
 #' @param seed The seed of the draws: one number, at least 0. The same
 #'   seed and data give the same forest.
-#' @param w `NULL` (every row 1), or the case weight of each row: positive
-#'   finite numbers (see the section on case weights).
 #' @section Kept forest:
 #' With `keep = TRUE` the result also holds `mdl`, the trees, and has
 #' class `rfor`, so that `predict(f, newx)` forecasts new rows (Berk 2019,
@@ -121,7 +121,6 @@
 #' @param keep `TRUE` to keep the trees in the result (`mdl`, class
 #'   `rfor`) for `predict()`.
 #' @param object An `rfor` result fitted with `keep = TRUE`.
-#' @param ... Not used.
 #' @section Defaults: The defaults were chosen by test error against the true
 #'   function over four data-generating functions (a sparse linear one,
 #'   Friedman's, a step-and-curve one and a probability), p = 20 and 200,

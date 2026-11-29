@@ -77,7 +77,7 @@ tripod <- function(ans = NULL, type = c("D", "V", "DV")) {
 }
 
 #' @param x A result of `tripod()`.
-#' @param ... Not used.
+#' @inheritParams ctrhon
 #' @rdname tripod
 #' @export
 print.tripod <- function(x, ...) {

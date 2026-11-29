@@ -66,8 +66,10 @@
 #' tolerance (tested at `eps = 1e-8`: \eqn{10^{-6}}). 'e1071' scales the
 #' columns by default; here they are used as given.
 #'
+#' @inheritParams mlpfit
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
-#'   columns), at least two rows, no missing values.
+#'   columns), at least two rows, no missing values. For `print()`, an
+#'   `svmfit` object.
 #' @param y The class of each row, two classes: a factor (its levels in
 #'   order), or text, logical or numeric values (sorted).
 #' @param cost The bound \eqn{C}: one positive number.
@@ -79,13 +81,9 @@
 #'   bound of the row; rows of weight 0 are left out.
 #' @param eps The stopping tolerance: one positive number.
 #' @param maxit The most iterations: one whole number.
-#' @param newx The rows to forecast in `pred`: `NULL` for the rows of `x`,
-#'   or a matrix with the columns of `x`.
 #' @param object An `svmfit` object.
 #' @param type For `predict()`: `"class"` (a factor) or `"dec"`, the
 #'   decision values.
-#' @param digits The significant digits printed.
-#' @param ... Not used.
 #' @return An object of class `svmfit`, a list: `dec`, \eqn{f(x_i)};
 #'   `class`, the forecasts at `x`; `conf`, their table against `y` (on
 #'   the rows fitted: optimistic); `pred`, the forecasts at `newx`; `sv`,

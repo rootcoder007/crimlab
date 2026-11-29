@@ -144,11 +144,12 @@
 #' accuracy within a tolerated gap, and the comparison of policies, see
 #' [fairfr()].
 #'
-#' @param score The score of each case: finite numbers, higher meaning
-#'   higher risk.
+#' @inheritParams fairfr
+#' @inheritParams eqbase
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @param y The outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case; may
 #'   be `NULL` with `crit = "use"`.
-#' @param grp The group of each case: labels, no missing values.
 #' @param crit The rate made equal to the target: `"fpr"`, `"tpr"` or
 #'   `"use"` (the share flagged); or `"opp"` (equal opportunity) or
 #'   `"odds"` (equalised odds) at least cost, where `target` is not used.
@@ -244,8 +245,6 @@ eqthr <- function(score, y = NULL, grp = NULL,
 }
 
 #' @param x A result of `eqthr()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
 #' @rdname eqthr
 #' @export
 print.eqthr <- function(x, digits = 4, ...) {

@@ -71,7 +71,7 @@
 #' @param ref The row of `at` the others are compared with.
 #' @param x For a fit of [lgtreg()] only: the matrix of predictors it was
 #'   given.
-#' @param level The level of the intervals.
+#' @inheritParams qntreg
 #' @param nsim 0 for delta-method intervals, or the number of simulated
 #'   coefficient vectors (from 2).
 #' @param seed The seed of the simulation, a whole number from 0 below

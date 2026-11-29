@@ -99,7 +99,7 @@
 #' @param minnode The fewest training rows of a leaf, at least 2.
 #' @param seed The seed of the draw of the training rows; R's random
 #'   state is restored afterwards.
-#' @param level The level of the intervals.
+#' @inheritParams qntreg
 #' @return An object of class `ctrhon`, a list: `tree`, a data frame of
 #'   nodes (children after their parent) with `node`, `var`, `col`,
 #'   `cut` (a row goes `left` when its value is at most `cut`), `left`,

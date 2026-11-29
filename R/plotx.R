@@ -37,7 +37,7 @@
 #' @param lvls The levels of the control limits: probabilities strictly
 #'   between 0 and 1.
 #' @param target The ratio expected under no excess: one positive number.
-#' @param ... Passed to the base-graphics call that draws the frame.
+#' @inheritParams itsreg
 #' @param main `NULL` (a default title) or one string.
 #' @param col `NULL` (the palette) or colours.
 #' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
@@ -618,7 +618,6 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' cohorts rests on a weak parallel-trends assumption; paths that move
 #' together do not prove it.
 #'
-#' @param y The outcome: numbers, one per row.
 #' @param unit,time The unit and the period of each row; `time` numbers.
 #' @param first The period the unit of each row is first treated, `NA` for
 #'   a unit never treated (those are not drawn).
@@ -629,6 +628,7 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @param norm `TRUE` to divide each cohort by its value in the period
 #'   before adoption.
 #' @inheritParams plotlrnz
+#' @inheritParams qntreg
 #' @return Invisibly, a data frame of the points drawn: `cohort`, `evtm`
 #'   (periods since adoption) and `value`.
 #' @examples
