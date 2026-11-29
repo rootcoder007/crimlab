@@ -469,7 +469,8 @@ plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
   d2 <- a[["d2"]][, l]
   dd <- a[["d1"]][, l] + d2
   m <- tr * a[["Sm"]][, l]
-  tie <- ifelse(D1 > 1, ifelse(m > 1, pmax(m - D1, 0) / (m - 1), 0), 1)
+  tie <- ifelse(m > 1, pmax(m - D1, 0) / (m - 1), 0)
+  tie <- ifelse(D1 > 1, tie, 1)
   list(
     b1 = ifelse(Sp > 0, 1 - (1 - F0) / Sp, 0),
     w1 = ifelse(ok, dF / h, 0) * tie,

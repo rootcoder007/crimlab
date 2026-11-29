@@ -2608,7 +2608,8 @@ ncvplt <- function(
     .ckstop(fn, "group %s has no interview of positive weight in %s",
             x[[3L]], .ncvlab(x[[2L]]))
   }
-  lab <- ifelse(ina, "a", ifelse(inb, "b", "-"))
+  lab <- ifelse(inb, "b", "-")
+  lab <- ifelse(ina, "a", lab)
   out <- data.frame(a = .ncvlab(a), b = .ncvlab(b))
   if (!is.null(g)) {
     out[["ga"]] <- p[[1L]]
@@ -3076,8 +3077,9 @@ ncvplt <- function(
   e[["flag"]] <- e[["small"]] | e[["hirse"]] | e[["outl"]] %in% TRUE
   cau <- e[["cov"]] %in% TRUE | e[["rr"]] %in% TRUE | e[["rb"]] %in% TRUE
   pause <- !is.na(top) & top >= 50
-  e[["vrd"]] <- ifelse(pause, "pause", ifelse(e[["flag"]], "flag",
-                                              ifelse(cau, "caution", "none")))
+  vrd <- ifelse(cau, "caution", "none")
+  vrd <- ifelse(e[["flag"]], "flag", vrd)
+  e[["vrd"]] <- ifelse(pause, "pause", vrd)
   x <- cbind(e[["cov"]] %in% TRUE, e[["rr"]] %in% TRUE, e[["rb"]] %in% TRUE,
              e[["small"]], e[["hirse"]], e[["outl"]] %in% TRUE)
   e[["mit"]] <- vapply(seq_len(nrow(e)), function(i) .ncvmit(x[i, ]), "")

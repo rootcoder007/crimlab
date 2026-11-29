@@ -278,8 +278,10 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
   u[l2 == 0] <- 0
   u <- pmin(1, pmax(0, u))
   # the ends themselves, so that pieces meeting at a vertex tie exactly
-  qx <- ifelse(u <= 0, ax, ifelse(u >= 1, bx, ax + u * dx))
-  qy <- ifelse(u <= 0, ay, ifelse(u >= 1, by, ay + u * dy))
+  qx <- ifelse(u >= 1, bx, ax + u * dx)
+  qx <- ifelse(u <= 0, ax, qx)
+  qy <- ifelse(u >= 1, by, ay + u * dy)
+  qy <- ifelse(u <= 0, ay, qy)
   list(d2 = (px - qx) * (px - qx) + (py - qy) * (py - qy), u = u, qx = qx,
        qy = qy)
 }
