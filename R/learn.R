@@ -84,6 +84,21 @@
 #' gradient through the column inner products, formed only for the
 #' columns that enter the model.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with predictors \eqn{x_i \in
+#' \mathbb{R}^p}{x_i} and outcome \eqn{y_i}; case weights \eqn{w_i};
+#' \eqn{\beta_0}{b0}, \eqn{\beta}{b} the coefficients, \eqn{\lambda}{lambda}
+#' the penalty and \eqn{\alpha}{alpha} the mixing parameter of the elastic
+#' net penalty \eqn{\lambda[(1 - \alpha) \lVert\beta\rVert_2^2 / 2 +
+#' \alpha \lVert\beta\rVert_1]}{lambda ((1 - alpha) |b|_2^2 / 2 + alpha
+#' |b|_1)}.
+#'
+#' @section Assumptions:
+#' The path is an algorithm, not a model: the penalised fit is defined
+#' for any data. Its use for prediction assumes new rows like the old;
+#' the coefficients are not effects (see below), and no standard errors
+#' or tests are given.
+#'
 #' @param x The predictors: a numeric matrix, one row per observation,
 #'   with no missing values.
 #' @param y The outcome: one finite number per row of `x`; 0 or 1 for the
@@ -211,6 +226,22 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' coefficients give a logistic analogue of Cleary's criterion, a relaxation of
 #' sufficiency; fitted within each group on the score alone it is the Platt
 #' scaling by group of Barocas, Hardt and Narayanan (2023, ch. 3).
+#'
+#' @section Setting and notation:
+#' Rows \eqn{i} with outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}},
+#' predictors \eqn{x_i}, weights \eqn{w_i}, design \eqn{Z} (an intercept
+#' and the predictors), \eqn{\eta_i = z_i'\beta}{eta_i = z_i'b},
+#' \eqn{\hat\pi_i}{pi_i} the fitted chances, \eqn{\ell}{l} the log
+#' likelihood.
+#'
+#' @section Algorithm:
+#' Newton-Raphson as above, on centred columns, stopping when no
+#' step moves a coefficient by more than `tol` (or an error after
+#' `maxit` steps).
+#'
+#' @section Assumptions:
+#' Independent rows (given the predictors) with a logistic mean; the
+#' standard errors are large-sample and model-based.
 #'
 #' @param x The predictors: a numeric matrix with more rows than columns
 #'   plus one, with no missing values; an intercept is always added.
