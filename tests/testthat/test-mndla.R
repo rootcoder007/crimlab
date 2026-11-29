@@ -142,3 +142,45 @@ test_that("the cumulative days leave out the stays excl removes", {
   r <- mndla(c(10, 10), id = c(1, 1), elig = c(TRUE, FALSE))$tab
   expect_identical(r$k[r$den == "cumul"], 0)
 })
+
+test_that("the cumulative days count each row w times", {
+  # one person, one row standing for 3 stays of 6 days: 18 days, above 15,
+  # exactly as the same person written as three rows of 6 days
+  a <- mndla(days = 6, id = "a", w = 3)$tab
+  b <- mndla(days = c(6, 6, 6), id = c("a", "a", "a"))$tab
+  expect_identical(a$n, c(3, 1, 1))
+  expect_identical(a$k, c(0, 0, 1))
+  expect_identical(a[, c("n", "k", "share")], b[, c("n", "k", "share")])
+  # 10 days x 1.5 = 15 is not above 15; 10 x 1.6 = 16 is
+  k <- function(w) {
+    r <- mndla(days = 10, id = 1, w = w)$tab
+    r$k[r$den == "cumul"]
+  }
+  expect_identical(c(k(1.5), k(1.6)), c(0, 1))
+  # excl and elig take a row's w stays out of the sum: 6 x 3 + 0 = 18 and
+  # 0 + 10 x 1 = 10
+  r <- mndla(c(6, 10), id = c(1, 1), w = c(3, 1), excl = c(FALSE, TRUE))$tab
+  expect_identical(r$k[r$den == "cumul"], 1)
+  r <- mndla(c(6, 10), id = c(1, 1), w = c(3, 1), elig = c(FALSE, TRUE))$tab
+  expect_identical(r$k[r$den == "cumul"], 0)
+  # by group: person 1 has 5 x 2 = 10 days in 2023 and 8 x 2 = 16 in 2024,
+  # 26 over both; person 2 has 16 x 1 in 2023
+  r <- mndla(c(5, 8, 16), id = c(1, 1, 2), by = c(2023, 2024, 2023),
+             w = c(2, 2, 1))$tab
+  cu <- r[r$den == "cumul", ]
+  expect_identical(cu$group, c("2023", "2024", "all"))
+  expect_identical(cu$n, c(2, 1, 2))
+  expect_identical(cu$k, c(1, 1, 2))
+})
+
+test_that("rows with w = 0 stand for no stay", {
+  # person b's only row has w = 0: no stay, so b is in no denominator
+  r <- mndla(c(6, 40), id = c("a", "b"), w = c(3, 0))$tab
+  expect_identical(r$den, c("stays", "people", "cumul"))
+  expect_identical(r$n, c(3, 1, 1))
+  expect_identical(r$k, c(0, 0, 1))
+  # a qualifying row with w = 0 does not make its person qualify
+  r <- mndla(c(6, 40), id = c("a", "a"), w = c(1, 0))$tab
+  expect_identical(r$n, c(1, 1, 1))
+  expect_identical(r$k, c(0, 0, 0))
+})
