@@ -181,19 +181,6 @@ theorem deff_ge_one (m rho : ℝ) (hm : 1 ≤ m) (hr : 0 ≤ rho) :
   · nlinarith
   · ring
 
-/-- The chances g M_i / M of selection with probability proportional to
-size add up to the number of clusters drawn. -/
-theorem pps_sum {G : ℕ} (M : Fin G → ℝ) (g : ℝ) (h : ∑ i, M i ≠ 0) :
-    ∑ i, g * M i / ∑ j, M j = g := by
-  rw [← Finset.sum_div, ← Finset.mul_sum]
-  field_simp
-
-/-- An allocation n a_h / sum a adds up to n. -/
-theorem alloc_sum {H : ℕ} (a : Fin H → ℝ) (m : ℝ) (h : ∑ i, a i ≠ 0) :
-    ∑ i, m * a i / ∑ j, a j = m := by
-  rw [← Finset.sum_div, ← Finset.mul_sum]
-  field_simp
-
 /-- The weights N_h / n_h of the n_h units drawn in a stratum add up to
 N_h. -/
 theorem stratum_weight (Nh nh : ℝ) (h : nh ≠ 0) : nh * (Nh / nh) = Nh := by

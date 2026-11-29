@@ -257,15 +257,6 @@ theorem st_lam_ge {n : ℕ} (mu al om s2 : ℝ) (dt dd : Fin n → ℝ) (hal : 0
   le_add_of_nonneg_right (sum_nonneg fun j _ => div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hal hom)
     (Real.exp_pos _).le) (Real.exp_pos _).le) (by positivity))
 
-/-- sthwk(): the branching ratio s in (0, 1) is optimised on the logit scale
-u = log(s/(1 - s)); the back-transform 1/(1 + exp(-u)) returns s. -/
-theorem logit_inv (s : ℝ) (h0 : 0 < s) (h1 : s < 1) :
-    1 / (1 + Real.exp (-Real.log (s / (1 - s)))) = s := by
-  have h2 : 0 < 1 - s := by linarith
-  rw [Real.exp_neg, Real.exp_log (div_pos h0 h2)]
-  field_simp
-  ring
-
 /-- mvhwk(): with a nonnegative excitation matrix and a nonnegative vector
 whose largest entry v_c is 1, the power-iteration value v_c + sum A v is at
 least 1, so the reported spectral estimate lambda - 1 is not negative. -/
@@ -304,10 +295,6 @@ theorem pers_mem {H : ℕ} (l : Fin H → ℝ) (h0 : ∀ h, 0 ≤ l h) (h1 : ∀
     0 ≤ ∏ h, (1 - l h) ∧ ∏ h, (1 - l h) ≤ 1 :=
   ⟨prod_nonneg fun h _ => by linarith [h1 h],
     prod_le_one₀ (fun h _ => by linarith [h1 h]) fun h _ => by linarith [h0 h]⟩
-
-/-- tlvlr(): the reported log10 LR l / log 10 is log10 of the LR exp(l). -/
-theorem l10 (l : ℝ) : Real.logb 10 (Real.exp l) = l / Real.log 10 := by
-  rw [Real.logb, Real.log_exp]
 
 /-- tpsurf(): the side conditions sum a = 0, sum a x = 0, sum a y = 0 of the
 code's system make the radial coefficients orthogonal to every affine
@@ -385,13 +372,6 @@ theorem newton_ascent (g h : ℝ) (hh : h ≤ -1) : 0 ≤ g * (-g / h) ∧ |(-g 
 to n). -/
 theorem am_w {n : ℕ} (be : Fin n → ℝ) (h : 0 < ∑ i, |be i|) : ∑ i, |be i| / (∑ i', |be i'|) * n = n := by
   rw [← sum_mul, ← sum_div, div_self h.ne', one_mul]
-
-/-- bamscl(), dynirt(): positions standardised as (e - mean)/sd sum to 0. -/
-theorem std_sum {n : ℕ} (hn : 0 < n) (e : Fin n → ℝ) (sd : ℝ) : ∑ i, (e i - (∑ i', e i') / n) / sd = 0 := by
-  have hn' : (n : ℝ) ≠ 0 := by positivity
-  rw [← sum_div, sum_sub_distrib]
-  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [mul_div_cancel₀ _ hn', sub_self, zero_div]
 
 /-- bmdsf(), bunfld(): the residual log D - 0.5 log d2 of the code is
 log(D / d), d = sqrt d2 the model distance. -/

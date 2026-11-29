@@ -121,11 +121,6 @@ theorem ew_mem (a1 p1 p2 t : ℝ) (ha0 : 0 ≤ 1 - a1) (ha1 : 1 - a1 ≤ 1) (hs0
   have e : (1 - a1) + (p1 + p2 + a1 - 1) * t = (1 - t) * (1 - a1) + t * (p1 + p2) := by ring
   rw [e]; constructor <;> nlinarith
 
-/-- sslr(): the reported log10lr, (l0 - l1) / log 10, is log10 of the
-reported lr = exp(l0 - l1). -/
-theorem log10_exp (d : ℝ) : Real.logb 10 (Real.exp d) = d / Real.log 10 := by
-  rw [Real.logb, Real.log_exp]
-
 /-- cnsamp(): decision d2 has the smaller expected loss, (1 - p) L2 < p L1,
 exactly when p is above L2 / (L1 + L2). -/
 theorem dec_iff (p l1 l2 : ℝ) (h : 0 < l1 + l2) :

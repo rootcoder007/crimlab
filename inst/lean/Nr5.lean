@@ -75,23 +75,10 @@ theorem pt_cdf (mu : ℝ) (hmu : 0 ≤ mu) (k : ℕ) :
   have : 0 ≤ Real.exp (-mu) * mu ^ (k + 1) / ((k + 1).factorial : ℝ) := by positivity
   linarith
 
-/-- cxsim() (sample(prob =)): the probabilities scaled by their total sum
-to 1. -/
-theorem norm_sum {n : ℕ} (p : Fin n → ℝ) (hs : 0 < ∑ i, p i) : ∑ i, p i / ∑ j, p j = 1 := by
-  rw [← sum_div, div_self hs.ne']
-
 /-- cxsim() (sample(prob =), Walker's alias method): the starting values
 q_i = n p_i of the table total n. -/
 theorem alias_tot {n : ℕ} (p : Fin n → ℝ) (h1 : ∑ i, p i = 1) : ∑ i, p i * n = n := by
   rw [← sum_mul, h1, one_mul]
-
-/-- predict.rfcls(type = "clogit"): the centred logits l_k - mean(l) sum to
-0. -/
-theorem clog_sum {K : ℕ} (hK : 0 < K) (l : Fin K → ℝ) : ∑ k, (l k - (∑ j, l j) / K) = 0 := by
-  have hK' : (K : ℝ) ≠ 0 := by positivity
-  rw [sum_sub_distrib]
-  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [mul_div_cancel₀ _ hK', sub_self]
 
 /-- predict.rfcls(type = "clogit"): rescaling the votes by c > 0 (counts
 or shares) leaves the centred logits unchanged. -/

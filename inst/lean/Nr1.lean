@@ -189,13 +189,6 @@ theorem weisz (n : ℕ) (c x : Fin n → ℝ) (p : ℝ) (hS : ∑ i, c i ≠ 0) 
   field_simp
   ring
 
-/-- webpt(): with c >= 0 and sum c > 0 the weighted mean stays below any
-upper bound of the coordinates (and, by symmetry, above any lower bound). -/
-theorem wmean_le (n : ℕ) (c x : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i) (hS : 0 < ∑ i, c i) (M : ℝ)
-    (hM : ∀ i, x i ≤ M) : (∑ i, c i * x i) / ∑ i, c i ≤ M := by
-  rw [div_le_iff₀ hS, mul_sum]
-  exact sum_le_sum fun i _ => by nlinarith [mul_le_mul_of_nonneg_left (hM i) (hc i)]
-
 section Chain
 
 variable {P : Type*} (o : P → P → P → ℝ)

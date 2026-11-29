@@ -16,24 +16,6 @@ noncomputable section
 
 namespace Crimlab.Confusion
 
-/-- A rate x / m with 0 <= x <= m lies in [0, 1]. -/
-theorem rate_mem (x m : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ m) : 0 ≤ x / m ∧ x / m ≤ 1 := by
-  constructor
-  · exact div_nonneg h0 (h0.trans h1)
-  · exact div_le_one_of_le₀ h1 (h0.trans h1)
-
-/-- The false positive rate FP / (FP + TN) is 1 - tnr. -/
-theorem fpr_eq (fp tn : ℝ) (h : tn + fp ≠ 0) : fp / (fp + tn) = 1 - tn / (tn + fp) := by
-  have h' : fp + tn ≠ 0 := by rwa [add_comm]
-  field_simp
-  ring
-
-/-- The false negative rate FN / (FN + TP) is 1 - tpr. -/
-theorem fnr_eq (fn tp : ℝ) (h : tp + fn ≠ 0) : fn / (fn + tp) = 1 - tp / (tp + fn) := by
-  have h' : fn + tp ≠ 0 := by rwa [add_comm]
-  field_simp
-  ring
-
 /-- The square of the numerator of the Matthews correlation is at most the
 product of the four margins. -/
 theorem mcc_sq (a b c d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :

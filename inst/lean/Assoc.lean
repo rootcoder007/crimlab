@@ -136,12 +136,6 @@ theorem gof_nonneg {k : ℕ} (O E : Fin k → ℝ) (hE : ∀ j, 0 < E j) :
     0 ≤ ∑ j, (O j - E j) ^ 2 / E j :=
   Finset.sum_nonneg fun j _ => div_nonneg (sq_nonneg _) (hE j).le
 
-/-- The expected counts N e_j / sum e add up to the observed total N. -/
-theorem gof_expected_sum {k : ℕ} (e : Fin k → ℝ) (N : ℝ) (h : ∑ j, e j ≠ 0) :
-    ∑ j, N * e j / ∑ i, e i = N := by
-  rw [← Finset.sum_div, ← Finset.mul_sum]
-  field_simp
-
 /-- The gap between two distribution functions, each in [0, 1], is at most
 1: the Kolmogorov-Smirnov statistic lies in [0, 1]. -/
 theorem ks_gap (a b : ℝ) (a0 : 0 ≤ a) (a1 : a ≤ 1) (b0 : 0 ≤ b) (b1 : b ≤ 1) :
@@ -177,13 +171,6 @@ theorem sev_index_scale {k : ℕ} (w x xb : Fin k → ℝ) (per P Pb a : ℝ) (h
       a * (100 * (per * u / P)) / (a * (per * v / Pb)) := fun u v => by ring
   rw [e3, mul_div_mul_left _ _ ha]
 
-/-- Standardised values (x - mean) / s sum to 0 over the m units. -/
-theorem z_sum_zero {m : ℕ} (x : Fin m → ℝ) (s : ℝ) (hm : 0 < m) :
-    ∑ u, (x u - (∑ v, x v) / m) / s = 0 := by
-  have h : (m : ℝ) ≠ 0 := by positivity
-  rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, mul_div_cancel₀ _ h, sub_self, zero_div]
-
 /-- A weighted composite of columns that each sum to 0 over the units sums
 to 0 over the units. -/
 theorem comp_sum_zero {m k : ℕ} (z : Fin m → Fin k → ℝ) (w : Fin k → ℝ)
@@ -191,10 +178,6 @@ theorem comp_sum_zero {m k : ℕ} (z : Fin m → Fin k → ℝ) (w : Fin k → �
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun cc _ => ?_
   rw [← Finset.mul_sum, hz cc, mul_zero]
-
-/-- The confidence N_ab / N_a of an association rule lies in [0, 1]. -/
-theorem conf_mem (nab na : ℝ) (h0 : 0 ≤ nab) (h1 : nab ≤ na) : 0 ≤ nab / na ∧ nab / na ≤ 1 :=
-  ⟨div_nonneg h0 (h0.trans h1), div_le_one_of_le₀ h1 (h0.trans h1)⟩
 
 /-- The lift N_ab N / (N_a N_b) is the confidence over the share of b. -/
 theorem lift_eq (nab na nb n : ℝ) (ha : na ≠ 0) (hb : nb ≠ 0) (hn : n ≠ 0) :

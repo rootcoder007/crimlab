@@ -64,14 +64,6 @@ theorem gm_one {n : ℕ} (hn : 0 < n) (g : Fin n → ℝ) (hg : ∀ i, 0 < g i) 
   rw [show (∑ i, Real.log (g i)) - n * ((∑ j, Real.log (g j)) / n) = 0 by field_simp; ring]
   simp
 
-/-- hwkres(): the transform of a rescaled gap lies in [0, 1). -/
-theorem unif_mem (t : ℝ) (ht : 0 ≤ t) : 0 ≤ 1 - Real.exp (-t) ∧ 1 - Real.exp (-t) < 1 := by
-  constructor
-  · have := Real.exp_le_one_iff.2 (by linarith : -t ≤ 0)
-    linarith
-  · have := Real.exp_pos (-t)
-    linarith
-
 /-- hwkres(): the transform inverts u to -log(1 - u), so P(1 - exp(-tau) <= u)
 = P(tau <= -log(1 - u)) = u for a unit exponential tau. -/
 theorem unif_inv (u : ℝ) (h1 : u < 1) : 1 - Real.exp (-(-Real.log (1 - u))) = u := by

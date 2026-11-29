@@ -15,6 +15,7 @@
   1). Shares of a complete grouping (shrs()) sum to 100.
 -/
 import Mathlib
+import Base
 
 set_option linter.style.longLine false
 set_option linter.style.header false
@@ -22,6 +23,8 @@ set_option linter.style.header false
 noncomputable section
 
 namespace Crimlab.Interval
+
+open Crimlab.Base
 
 /-- The quantity under the root of Wilson's interval. -/
 def wd (p n z : ℝ) : ℝ := p * (1 - p) / n + z ^ 2 / (4 * n ^ 2)
@@ -113,39 +116,6 @@ sample has the variance s^2 of the survey estimate. -/
 theorem neff_var (p s : ℝ) (hp : p * (1 - p) ≠ 0) :
     p * (1 - p) / (p * (1 - p) / s ^ 2) = s ^ 2 := by
   rw [div_div_eq_mul_div, mul_div_right_comm, div_self hp, one_mul]
-
-/-- The inverse logit. -/
-def expit (x : ℝ) : ℝ := 1 / (1 + Real.exp (-x))
-
-/-- The log odds. -/
-def logit (p : ℝ) : ℝ := Real.log (p / (1 - p))
-
-/-- The inverse logit lies strictly inside (0, 1). -/
-theorem expit_mem (x : ℝ) : 0 < expit x ∧ expit x < 1 := by
-  unfold expit
-  have := Real.exp_pos (-x)
-  constructor
-  · positivity
-  · rw [div_lt_one (by linarith)]
-    linarith
-
-/-- The inverse logit takes the log odds back to the proportion. -/
-theorem expit_logit (p : ℝ) (h0 : 0 < p) (h1 : p < 1) : expit (logit p) = p := by
-  unfold expit logit
-  have h : 0 < p / (1 - p) := div_pos h0 (by linarith)
-  have h1' : 1 - p ≠ 0 := by linarith
-  rw [← Real.log_inv, Real.exp_log (inv_pos.mpr h), inv_div]
-  field_simp
-  ring
-
-/-- The inverse logit does not decrease. -/
-theorem expit_mono {x y : ℝ} (h : x ≤ y) : expit x ≤ expit y := by
-  unfold expit
-  have hx := Real.exp_pos (-x)
-  have hy := Real.exp_pos (-y)
-  apply one_div_le_one_div_of_le (by linarith)
-  have : Real.exp (-y) ≤ Real.exp (-x) := Real.exp_le_exp.mpr (by linarith)
-  linarith
 
 /-- The logit interval expit(logit(p) - h), expit(logit(p) + h), h from 0,
 contains p. -/

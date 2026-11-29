@@ -27,13 +27,6 @@ noncomputable section
 
 namespace Crimlab.Search
 
-/-- Random search: 1 - exp(-C) lies in [0, 1) for coverage from 0. -/
-theorem pod_random_mem (C : ℝ) (hC : 0 ≤ C) :
-    0 ≤ 1 - Real.exp (-C) ∧ 1 - Real.exp (-C) < 1 := by
-  have h1 : Real.exp (-C) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
-  have h2 := Real.exp_pos (-C)
-  constructor <;> linarith
-
 /-- Random search detects more at a larger coverage. -/
 theorem pod_random_mono {C D : ℝ} (h : C ≤ D) : 1 - Real.exp (-C) ≤ 1 - Real.exp (-D) := by
   have : Real.exp (-D) ≤ Real.exp (-C) := Real.exp_le_exp.mpr (by linarith)
@@ -75,15 +68,6 @@ theorem posterior_sum {k : ℕ} (poc pod : Fin k → ℝ) (h1 : ∑ i, poc i = 1
   have : ∑ i, poc i * (1 - pod i) = 1 - ∑ j, poc j * pod j := by
     simp_rw [mul_sub, mul_one, Finset.sum_sub_distrib, h1]
   rw [this, div_self h]
-
-/-- The cumulative detection 1 - prod(1 - POD) over searches lies in
-[0, 1]. -/
-theorem cum_pod_mem {k : ℕ} (pod : Fin k → ℝ) (h0 : ∀ s, 0 ≤ pod s) (h1 : ∀ s, pod s ≤ 1) :
-    0 ≤ 1 - ∏ s, (1 - pod s) ∧ 1 - ∏ s, (1 - pod s) ≤ 1 := by
-  have hp : 0 ≤ ∏ s, (1 - pod s) := Finset.prod_nonneg fun s _ => by linarith [h1 s]
-  have hq : ∏ s, (1 - pod s) ≤ 1 :=
-    Finset.prod_le_one₀ (fun s _ => by linarith [h1 s]) fun s _ => by linarith [h0 s]
-  constructor <;> linarith
 
 /-- The optimal circle succeeds with probability 1 - (1 + u) exp(-u), in
 [0, 1). -/
