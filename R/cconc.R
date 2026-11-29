@@ -39,6 +39,48 @@
 #' curve, `lo` and `hi` its bounds, and `slope` the log-log slope over the
 #' second half.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} with counts \eqn{x_i}{x_i}
+#' and multiplicities \eqn{w_i}{w_i} (1 without `w`), \eqn{W = \sum_i
+#' w_i}{W = sum_i w_i} units in all, \eqn{T = \sum_i w_i x_i}{T = sum_i w_i
+#' x_i}, mean \eqn{\bar x = T / W}{xbar = T / W}, variance \eqn{v =
+#' \sum_i w_i (x_i - \bar x)^2 / (W - 1)}{v = sum_i w_i (x_i - xbar)^2 /
+#' (W - 1)} (`var`), \eqn{v_p}{v_p} the same over \eqn{W}{W} (`vpop`),
+#' `disp` \eqn{= v / \bar x}{= v / xbar}, `ivar` \eqn{= \max(v - \bar x,
+#' 0)}{= max(v - xbar, 0)}, \eqn{z}{z} the share of units at 0. For
+#' events in order, \eqn{K_m}{K_m} the distinct places among the first
+#' \eqn{m}{m} events and \eqn{n}{n} the events.
+#'
+#' @section Algorithm:
+#' The units are sorted by count (stable); the Gini by the Lorenz sum
+#' above, the Lorenz curve one point per unit; the top share of fraction
+#' \eqn{f}{f} is that of the largest \eqn{\lceil f W \rceil}{ceiling(f
+#' W)} units, a unit of multiplicity \eqn{w}{w} counting as \eqn{w}{w}
+#' units (the last one in part). The null: `nsim` vectors of
+#' \eqn{W}{W} Poisson counts at \eqn{\bar x}{xbar} (inversion below a mean
+#' of 10, Hormann's transformed rejection from 10) from the package's
+#' generator at `seed`, and their Gini coefficients; `p` is \eqn{(1 + G) /
+#' (1 + \mathrm{nsim})}{(1 + G) / (1 + nsim)}. Growth: \eqn{\hat M}{M_hat}
+#' solves \eqn{\sum_{j=0}^{n-1} M / (M + j) = K_n}{sum_(j=0..n-1) M / (M +
+#' j) = K_n} by bisection on the log scale (to a relative width of
+#' \eqn{10^{-15}}{1e-15}; 0 when \eqn{K_n = 1}{K_n = 1}, infinite when
+#' every event is at a new place); `expd` \eqn{= \sum_{j < m} \hat M /
+#' (\hat M + j)}{= sum_(j < m) M / (M + j)} and the bounds \eqn{\hat M
+#' \log(1 + m / \hat M)}{M log(1 + m / M)} and \eqn{1 + \hat M \log(1 +
+#' (m - 1) / \hat M)}{1 + M log(1 + (m - 1) / M)} are those of the sum by
+#' integrals (not a probability band); `slope` is the least-squares slope
+#' of \eqn{\log K_m}{log K_m} on \eqn{\log m}{log m} over \eqn{m \ge n /
+#' 2}{m >= n / 2}. Scaling: least squares of \eqn{\log x}{log x} on
+#' \eqn{\log pop}{log pop} over the units with events, `se` the usual
+#' standard error of the slope.
+#'
+#' @section Assumptions:
+#' The Gini describes the counts, not the rates behind them: for that the
+#' Poisson null (independent units with one common rate) is the reference,
+#' and `ivar` assumes the counts are Poisson given the rates. The growth
+#' model takes the events as exchangeable in time; the scaling fit
+#' ignores the units with no events.
+#'
 #' @param x The count of each unit (numbers from 0 with a positive total),
 #'   or the place of each event in the order they happened (labels: text or
 #'   a factor).
@@ -141,6 +183,32 @@ cconc <- function(
 #' \eqn{\max_x |S(x) - P(x)|}{max |S(x) - P(x)|} over the tail values,
 #' \eqn{S} the empirical and \eqn{P} the fitted distribution function of
 #' the tail (Clauset, Shalizi and Newman 2009, section 3).
+#'
+#' @section Setting and notation:
+#' The symbols above; \eqn{n}{n} the tail size (`ntl`), \eqn{\alpha}{alpha}
+#' the exponent, \eqn{P(u)}{P(u)} the fitted distribution function of the
+#' tail: \eqn{1 - \zeta(\alpha, u + 1) / \zeta(\alpha, x_{min})}{1 -
+#' zeta(alpha, u + 1) / zeta(alpha, xmin)} for the discrete law, \eqn{1 -
+#' (u / x_0)^{1 - \alpha}}{1 - (u / x0)^(1 - alpha)} for the closed forms,
+#' \eqn{x_0 = x_{min} - 1/2}{x0 = xmin - 1/2} (`approx`) or \eqn{x_{min}}{xmin}
+#' (`discrete = FALSE`).
+#'
+#' @section Algorithm:
+#' Discrete: golden-section search of the negative log-likelihood on
+#' \eqn{[1.0001, 25]}{[1.0001, 25]} until the bracket is below
+#' \eqn{10^{-11}(1 + \alpha)}{1e-11 (1 + alpha)}; the Hurwitz zeta by
+#' direct terms up to \eqn{q + N \ge \max(20, 2s)}{q + N >= max(20, 2 s)}
+#' and the Euler-Maclaurin tail with ten Bernoulli terms; an estimate
+#' within \eqn{10^{-3}}{1e-3} of either end is not `reliable`. The KS
+#' distance is taken at each distinct tail value (for the continuous law
+#' also just below it). Closed forms otherwise.
+#'
+#' @section Assumptions:
+#' The tail above \eqn{x_{min}}{xmin} follows the power law and the values
+#' are independent; the standard errors are asymptotic and understate the
+#' uncertainty for small tails. `xmin` is taken as given (the default is a
+#' rule of thumb, not the KS-minimising choice of Clauset et al.), and no
+#' goodness-of-fit p-value is computed: `ks` alone does not test the law.
 #'
 #' @param x The values: numbers from 0.
 #' @param xmin `NULL` (the 50th largest value, or the smallest when there
