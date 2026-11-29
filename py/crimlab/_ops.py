@@ -47,3 +47,31 @@ def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> A
     [0.180791, 0.161635, 0.220858]
     """
     return jcall("erlq", lam=lam, mu=mu, c=c, t=t, pat=pat)
+
+
+def erlstf(lam: Any, mu: Any = 1, tgt: Any = 0.8, t: Any = 0, by: Any = "sl", pat: Any = None,
+           cmax: Any = None) -> Any:
+    r"""Staff each period needs: period-by-period Erlang staffing.
+
+    The arguments and the result are those of R's ``erlstf()``.
+
+    Notes
+    -----
+    For each period the least :math:`c \ge c_0` whose measure of ``erlq``
+    meets the target: :math:`SL(t) \ge` ``tgt`` (``by="sl"``), or
+    :math:`P(\text{wait})`, :math:`W_q`, :math:`P(\text{ab}) \le` ``tgt``;
+    :math:`c_0 = \lfloor a \rfloor + 1` (Erlang C) or 1 (Erlang A); a
+    one-server-at-a-time search up to ``cmax``. Square-root rule
+    :math:`\lceil a + \beta\sqrt a\rceil`, :math:`\beta` solving
+    :math:`\alpha = [1 + \beta\Phi(\beta)/\phi(\beta)]^{-1}` (Halfin and
+    Whitt 1981), for ``by="pw"``. Each period is treated as in steady state
+    (SIPP: Green, Kolesar and Soares 2001), which understaffs periods after
+    a fast rise in load (Green, Kolesar and Whitt 2007).
+
+    Examples
+    --------
+    >>> r = erlstf([100, 400], mu=1, tgt=0.2, by="pw")
+    >>> r["tab"]["c"], r["tab"]["csr"]
+    ([111, 422], [111, 422])
+    """
+    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax)

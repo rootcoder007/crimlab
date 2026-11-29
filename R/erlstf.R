@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+#' Staff each period needs: period-by-period Erlang staffing
+#'
+#' The fewest call-takers (or units) in each period for the queue to meet
+#' a target: a share of calls answered within `t` (`by = "sl"`, the form
+#' of the 9-1-1 answering standard), a probability of waiting, a mean
+#' wait, or with `pat` a share of callers who hang up. Each period is
+#' staffed as if its load lasted (the stationary independent
+#' period-by-period method, SIPP), beside the square-root staffing rule.
+#'
+#' @section Setting and notation:
+#' As [erlq()]: in period \eqn{i} Poisson arrivals at rate
+#' \eqn{\lambda_i}{lam_i}, exponential service at rate \eqn{\mu_i}{mu_i},
+#' load \eqn{a_i = \lambda_i/\mu_i}{a_i = lam_i/mu_i}, and with `pat`
+#' exponential patience. The measure \eqn{m(c)} named by `by` is the one
+#' [erlq()] computes with \eqn{c} servers.
+#'
+#' @section Staffing:
+#' For each period the result is
+#' \deqn{c_i^* = \min\{c \ge c_0 : m(c) \text{ meets the target}\},}{c* =
+#'   min { c >= c0 : m(c) meets the target },}
+#' with "meets" \eqn{SL(t) \ge}{SL(t) >=} `tgt` for `"sl"` and \eqn{m(c)
+#' \le}{m(c) <=} `tgt` for `"pw"`, `"wq"` and `"pab"`; \eqn{c_0 =
+#' \lfloor a \rfloor + 1}{c0 = floor(a) + 1} for Erlang C (the least stable
+#' number) and 1 for Erlang A. Every measure is monotone in \eqn{c}, so the
+#' search goes up from \eqn{c_0} one server at a time and stops at the
+#' first \eqn{c} that meets the target, or refuses the call when none up to
+#' `cmax` does. The Halfin-Whitt square-root rule \eqn{c = \lceil a +
+#' \beta\sqrt{a}\rceil}{c = ceiling(a + beta sqrt(a))} for a probability of
+#' waiting \eqn{\alpha}{alpha} takes \eqn{\beta}{beta} solving
+#' \deqn{\alpha = \Big[1 + \frac{\beta\,\Phi(\beta)}{\phi(\beta)}\Big]^{-1}}{
+#'   alpha = 1 / (1 + beta Phi(beta) / phi(beta)),}
+#' the limit of Erlang C as \eqn{a \to \infty}{a -> infinity} with
+#' \eqn{(c - a)/\sqrt{a} \to \beta}{(c - a)/sqrt(a) -> beta} (Halfin and
+#' Whitt 1981); it is solved by bisection on \eqn{[0, 40]} to
+#' \eqn{10^{-12}} and given as `csr` when `by = "pw"` (else `NA`). For
+#' every period `beta` is \eqn{(c^* - a)/\sqrt{a}}{(c* - a)/sqrt(a)}, the
+#' safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}.
+#'
+#' @section Assumptions and limits:
+#' Those of [erlq()], period by period. SIPP treats each period as if it
+#' were in steady state at its own load; when the load changes within a
+#' period, or periods are short compared with the handling time, the queue
+#' lags the arrivals and SIPP understaffs the periods after a rise (Green,
+#' Kolesar and Soares 2001; Green, Kolesar and Whitt 2007). Choose periods
+#' long against the handling time (hours for calls of minutes), and check
+#' the busiest periods by simulation when the load moves fast. The result
+#' counts staff on position: absences are added with [srfac()].
+#'
+#' Errors: those of [erlq()]; `by` not one of the four; `tgt` outside (0,
+#' 1) for `"sl"`, `"pw"`, `"pab"` or not positive for `"wq"`; `by = "pab"`
+#' without `pat`; `cmax` below 1; no number of servers up to `cmax` meeting
+#' the target in a period (named).
+#'
+#' @param lam The arrival rate of each period: numbers from 0.
+#' @param mu The service rate: positive numbers.
+#' @param tgt The target: one number (a share for `"sl"`, `"pw"`, `"pab"`,
+#'   a time for `"wq"`).
+#' @param t The answer-time target of `"sl"`: one number from 0.
+#' @param by `"sl"` (share answered within `t`, the default), `"pw"`
+#'   (probability of waiting), `"wq"` (mean wait) or `"pab"` (share
+#'   abandoning, with `pat`).
+#' @param pat `NULL` (Erlang C) or the mean patience (Erlang A).
+#' @param cmax `NULL` (\eqn{\lceil a \rceil + 10\lceil\sqrt{a}\rceil +
+#'   50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
+#'   the most servers to try: one whole number from 1.
+#' @return A list of class `erlstf`: `tab`, the [erlq()] table at the
+#'   chosen numbers (`c` is \eqn{c^*}) with `beta` and `csr`; `tgt`, `by`,
+#'   `t`, `pat`, `model` and `need`, the sum of \eqn{c^*} over the periods
+#'   (staff-periods).
+#' @references
+#'   Halfin, S. and Whitt, W. (1981). Heavy-traffic limits for queues with
+#'   many exponential servers. *Operations Research*, 29(3), 567-588.
+#'   \doi{10.1287/opre.29.3.567}
+#'
+#'   Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
+#'   approach for staffing service systems that have cyclic demands.
+#'   *Operations Research*, 49(4), 549-564.
+#'   \doi{10.1287/opre.49.4.549.11228}
+#'
+#'   Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+#'   time-varying demand when setting staffing requirements for a service
+#'   system. *Production and Operations Management*, 16(1), 13-39.
+#'   \doi{10.1111/j.1937-5956.2007.tb00164.x}
+#' @seealso [erlq()] for the measures at given numbers, [shmin()] for the
+#'   shifts that cover the numbers, [srfac()] for absences.
+#' @examples
+#' lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
+#'          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)
+#' # 90 per cent of calls answered within 15 seconds, 4-minute calls
+#' s <- erlstf(lam, mu = 15, tgt = 0.9, t = 15 / 3600)
+#' s$tab$c
+#' erlstf(80, mu = 15, tgt = 0.2, by = "pw")$tab[, c("c", "pw", "csr")]
+#' @export
+erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
+                   by = c("sl", "pw", "wq", "pab"), pat = NULL,
+                   cmax = NULL) {
+  fn <- "erlstf"
+  a <- .erlin(lam, mu, NULL, t, pat, fn)
+  by <- .ckmarg("by", fn)
+  tgt <- .cknum(tgt, "tgt", fn)
+  if (by == "wq" && tgt <= 0) .ckstop(fn, "`tgt` must be positive")
+  if (by != "wq" && (tgt <= 0 || tgt >= 1)) {
+    .ckstop(fn, "`tgt` must be a share in (0, 1)")
+  }
+  if (by == "pab" && is.null(pat)) {
+    .ckstop(fn, "`by = \"pab\"` needs `pat`, the mean patience")
+  }
+  ld <- a$lam / a$mu
+  if (is.null(cmax)) {
+    m <- max(ld)
+    cmax <- ceiling(m) + 10 * ceiling(sqrt(m)) + 50
+  } else {
+    cmax <- .cknum(cmax, "cmax", fn, min = 1, whole = TRUE)
+  }
+  n <- length(a$lam)
+  cs <- numeric(n)
+  r <- matrix(NA_real_, n, 7L)
+  k <- match(by, c("sl", "pw", "wq", "pab"))
+  col <- c(5L, 2L, 3L, 6L)[k]
+  for (i in seq_len(n)) {
+    th <- if (is.null(pat)) 0 else 1 / a$pat[i]
+    cc <- if (th == 0) floor(ld[i]) + 1 else 1
+    repeat {
+      if (cc > cmax) {
+        .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
+                          "the target in period %d"),
+                format(cmax, digits = 15), i)
+      }
+      v <- .erl1(a$lam[i], a$mu[i], cc, a$t, th)
+      if (if (k == 1L) v[col] >= tgt else v[col] <= tgt) break
+      cc <- cc + 1
+    }
+    cs[i] <- cc
+    r[i, ] <- v
+  }
+  b <- if (by == "pw") .erlhw(tgt) else NA_real_
+  tab <- data.frame(per = a$per, lam = a$lam, mu = a$mu, c = cs, load = ld,
+                    occ = ld / cs, pb = r[, 1L], pw = r[, 2L], wq = r[, 3L],
+                    lq = r[, 4L], sl = r[, 5L], pab = r[, 6L],
+                    beta = ifelse(ld > 0, (cs - ld) / sqrt(ld), NA_real_),
+                    csr = ceiling(ld + b * sqrt(ld)),
+                    stringsAsFactors = FALSE)
+  structure(list(tab = tab, tgt = tgt, by = by, t = a$t, pat = pat,
+                 model = if (is.null(pat)) "C" else "A", need = sum(cs)),
+            class = "erlstf")
+}
+
+#' @export
+print.erlstf <- function(x, ...) {
+  d <- x[["tab"]]
+  cat("erlstf: Erlang ", x[["model"]], ", target ", x[["by"]],
+      if (x[["by"]] == "sl") " >= " else " <= ", format(x[["tgt"]]),
+      if (x[["by"]] == "sl") paste0(" within t = ", format(x[["t"]])),
+      "; ", format(x[["need"]]), " staff-periods\n", sep = "")
+  print(format(d[, c("per", "lam", "load", "c", "pw", "wq", "sl", "pab")],
+               digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
+#' The Halfin-Whitt beta of a probability of waiting a: bisection of
+#' 1 / (1 + b pnorm(b) / dnorm(b)) = a on [0, 40].
+#' @noRd
+.erlhw <- function(a) {
+  lo <- 0
+  hi <- 40
+  while (hi - lo > 1e-12) {
+    m <- (lo + hi) / 2
+    f <- 1 / (1 + m * stats::pnorm(m) / stats::dnorm(m))
+    if (f > a) lo <- m else hi <- m
+  }
+  (lo + hi) / 2
+}
