@@ -88,6 +88,24 @@
 #'
 #' @inheritParams cemtch
 #' @inheritParams spcure
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i \in \{1,
+#' \dots, M\}}{y_i in {1, ..., M}} (the levels of `lev`, lowest first) and
+#' covariates \eqn{x_i \in \mathbb{R}^p}{x_i} (`x`); thresholds \eqn{j = 1,
+#' \dots, M - 1}{j = 1, ..., M - 1} with intercepts \eqn{\alpha_j}{a_j}
+#' and slopes \eqn{\beta_j}{b_j}; \eqn{\ell}{l} the log likelihood
+#' \eqn{\sum_i \log P(y = y_i \mid x_i)}{sum_i log P(y = y_i | x_i)},
+#' \eqn{\hat V}{V} the inverse of the Hessian of \eqn{-\ell}{-l} at the
+#' estimate, \eqn{q} the parameters.
+#'
+#' @section Assumptions:
+#' Independent rows; the logistic link with the stated pattern of free and
+#' parallel slopes; the standard errors and tests are large-sample (Wald
+#' and likelihood ratio), poor with sparse outcome levels. Under
+#' `"cum"` with free slopes the model is valid only where the fitted
+#' probabilities are positive, which is checked at the data and nowhere
+#' else.
+#'
 #' @param y The name of the ordered outcome column: an ordered factor or a
 #'   factor (its levels in order), numbers (in increasing order) or text
 #'   (with `lev`).
@@ -213,6 +231,22 @@ print.gologt <- function(x, ...) {
 #' the terms asked for: the statistic \eqn{W} on \eqn{M - 2} degrees of
 #' freedom of [gologt()] (`NA` for a parallel covariate). No intervals or
 #' tests of single slopes are added; take them from the fit's `coef`.
+#'
+#' @section Setting and notation:
+#' As in [gologt()]: thresholds \eqn{j}, terms \eqn{k}, estimates
+#' \eqn{\hat\beta_{jk}}{b_jk} and their covariance \eqn{\hat V}{V}.
+#'
+#' @section Algorithm:
+#' A rearrangement of the fit's `coef` table into matrices; nothing is
+#' estimated.
+#'
+#' @section Assumptions:
+#' Those of the [gologt()] fit it reads.
+#'
+#' @references
+#'   Williams, R. (2006). Generalized ordered logit/partial proportional
+#'   odds models for ordinal dependent variables. *The Stata Journal*,
+#'   6(1), 58-82. \doi{10.1177/1536867X0600600104}
 #'
 #' @param object A result of [gologt()].
 #' @param v `NULL` for every term, or the names of terms: `"(Intercept)"`
