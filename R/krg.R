@@ -15,6 +15,20 @@
 #' points to a trend (see [trsurf()]) rather than to spatial dependence.
 #'
 #' @inheritParams cgstat
+#' @section Setting and notation:
+#' Points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2}, \eqn{i = 1, \dots, n}{i =
+#' 1, ..., n}, with values \eqn{v_i}; \eqn{h} a bin centre,
+#' \eqn{N(h)} its pairs, \eqn{\hat\gamma(h)}{gamma(h)} the
+#' semivariance.
+#'
+#' @section Algorithm:
+#' Every pair once, \eqn{O(n^2)}; the bins of width `cutoff / nbins`.
+#'
+#' @section Assumptions:
+#' Intrinsic stationarity and isotropy: \eqn{E(v_i - v_j) = 0}{E(v_i -
+#' v_j) = 0} and \eqn{\mathrm{Var}(v_i - v_j) = 2\gamma(h_{ij})}{Var(v_i -
+#' v_j) = 2 gamma(h_ij)} depending on the distance alone.
+#'
 #' @param v The values: finite numbers, one per point.
 #' @param nbins The number of distance bins: one whole number from 1 to
 #'   67108864 (2^26).
@@ -63,6 +77,16 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
 #'
 #' @inheritParams vgemp
+#' @section Setting and notation:
+#' As in [vgemp()]; \eqn{c_0}, \eqn{c_1}, \eqn{a} the nugget, partial sill
+#' and range, \eqn{\mu}{mu} the constant mean (profiled by generalised
+#' least squares), \eqn{\ell}{l} the Gaussian log-likelihood.
+#'
+#' @section Assumptions:
+#' A Gaussian, second-order stationary, isotropic process with the chosen
+#' covariance family; the likelihood can have several local maxima, and
+#' the simplex returns the one it reaches.
+#'
 #' @param model `"exponential"`, `"spherical"` or `"gaussian"`.
 #' @return A list of class `vgfit`: `model`, `nugget`, `psill`, `range`,
 #'   `loglik` (the log-likelihood less `n / 2 log(2 pi)`), `conv` (`TRUE`
@@ -116,6 +140,22 @@ print.vgfit <- function(x, ...) {
 #' leaves out the error of estimating it.
 #'
 #' @inheritParams vgemp
+#' @section Setting and notation:
+#' Values \eqn{Z(s_i)} at points \eqn{s_i}, a prediction location
+#' \eqn{s_0}, \eqn{\gamma}{gamma} the variogram, \eqn{\lambda_i}{l_i} the
+#' weights, \eqn{m} the Lagrange multiplier, \eqn{\sigma^2(s_0)}{sigma2(s0)}
+#' the kriging variance.
+#'
+#' @section Algorithm:
+#' One \eqn{(n + 1)}{(n + 1)} by \eqn{(n + 1)}{(n + 1)} kriging system
+#' factorised once and solved for every location (\eqn{O(n^3 + n^2
+#' n_0)}{O(n^3 + n^2 n0)}); the default variogram by weighted least
+#' squares on the 15-bin semivariogram.
+#'
+#' @section Assumptions:
+#' Intrinsic stationarity with an unknown constant mean, and a known
+#' variogram (its estimation error is not in the variance).
+#'
 #' @param at The prediction locations: a matrix or data frame of two
 #'   coordinate columns, as `x`.
 #' @param vgm `NULL`, or a list with `model` (`"exponential"`,
@@ -220,6 +260,17 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' gstat's `var1.var` is `se^2`.
 #'
 #' @inheritParams vgemp
+#' @section Algorithm:
+#' The covariance matrix of the points and the ordinary kriging system
+#' factorised once; for each block its point-to-block and block-to-block
+#' averages over the \eqn{M} points (\eqn{O(n M + M^2)}{O(n M + M^2)}),
+#' then the predictor and variance. No iteration.
+#'
+#' @section Assumptions:
+#' A second-order stationary, isotropic process with the given exponential
+#' covariance (known, not estimated) and an unknown constant mean; the
+#' block mean is that of the discretised block.
+#'
 #' @param blocks A list of blocks: each a 2 x 2 matrix (rows: lower and
 #'   upper corner, columns: x and y), or a matrix of two columns of points.
 #' @param nq The size of the grid of a box: one whole number from 1. A box
@@ -291,6 +342,21 @@ bkrig <- function(
 #' nugget)`.
 #'
 #' @inheritParams bkrig
+#' @section Setting and notation:
+#' As in [bkrig()]; \eqn{\hat Z_{-i}(s_i)}{Z_-i(s_i)} the ordinary kriging
+#' prediction of \eqn{v_i} from the other \eqn{n - 1} values, \eqn{r_i =
+#' v_i - \hat Z_{-i}(s_i)}{r_i = v_i - Z_-i(s_i)}; \eqn{\mathrm{mspe} =
+#' n^{-1} \sum r_i^2}{mspe = mean r_i^2}, \eqn{\mathrm{rmspe} =
+#' \sqrt{\mathrm{mspe}}}{rmspe = sqrt(mspe)}, \eqn{\mathrm{mae} = n^{-1}
+#' \sum |r_i|}{mae = mean |r_i|}.
+#'
+#' @section Algorithm:
+#' \eqn{n} ordinary kriging fits, each leaving one point out.
+#'
+#' @section Assumptions:
+#' Those of [bkrig()]; the criterion compares covariance parameters on
+#' the same data.
+#'
 #' @return A list of class `krigcv`: `mspe`, `rmspe`, `mae` and `resid` (the
 #'   leave-one-out residuals).
 #' @inherit bkrig references
@@ -352,6 +418,14 @@ print.krigcv <- function(x, ...) {
 #' coordinates first.
 #'
 #' @inheritParams vgemp
+#' @section Setting and notation:
+#' As above: \eqn{s_i = (x_i, y_i)}, \eqn{F}, \eqn{p}, \eqn{\beta}{beta},
+#' \eqn{\sigma^2}{sigma^2}.
+#'
+#' @section Algorithm:
+#' Least squares in closed form (normal equations, refused when
+#' \eqn{F} is of lower rank).
+#'
 #' @param order The degree: 0, 1, 2 or 3.
 #' @return A list of class `trsurf`: `coef` and `se` (named by monomial),
 #'   `r2`, `order` and `n`. [summary()] gives the table of coefficients.
@@ -443,6 +517,17 @@ summary.trsurf <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' is `sigma2 * (n - p) / n`. For a nugget, use [smixm()].
 #'
 #' @inheritParams vgemp
+#' @section Setting and notation:
+#' Points \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{v_i},
+#' design rows \eqn{z_i} (\eqn{Z}, rank \eqn{p}), distances
+#' \eqn{h_{ij}}{h_ij}; \eqn{\beta}{beta}, \eqn{\sigma^2}{sigma2},
+#' \eqn{\phi}{phi} as above.
+#'
+#' @section Assumptions:
+#' A Gaussian process with exponential covariance and no nugget, isotropic
+#' and stationary; the standard errors treat \eqn{\phi}{phi} as known and
+#' are large-sample.
+#'
 #' @param v The outcome: finite numbers, one per point.
 #' @param z The design: `NULL` for an intercept alone, or a numeric matrix
 #'   (or vector, or data frame) with one row per point; an intercept is
@@ -543,6 +628,16 @@ summary.sglmx <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' optimisers (`tau2 / sigma2` is geoR's relative nugget).
 #'
 #' @inheritParams sglmx
+#' @section Setting and notation:
+#' As in [sglmx()], with the nugget ratio \eqn{\nu}{nu}, \eqn{\tau^2 = \nu
+#' \sigma^2}{tau2 = nu sigma2} and \eqn{\theta = (\phi, \nu)}{theta = (phi,
+#' nu)}.
+#'
+#' @section Assumptions:
+#' A Gaussian process with exponential covariance plus independent
+#' measurement error, isotropic and stationary; REML treats \eqn{\theta}{theta}
+#' as known in the standard errors.
+#'
 #' @return A list of class `smixm`: `coef`, `se`, `sigma2`, `tau2`, `phi`,
 #'   `conv` and `n`. [summary()] gives the table of coefficients.
 #' @references Patterson, H. D. and Thompson, R. (1971). Recovery of
@@ -734,6 +829,17 @@ crsof <- function(x) {
 #' `"OpenStreetMap"`: neither is fitted to the points.
 #'
 #' @inheritParams spxy
+#' @section Setting and notation:
+#' \eqn{(x, y)} planar coordinates in metres (EPSG:3857), \eqn{R} the
+#' sphere's radius, \eqn{\lambda}{lon}, \eqn{\varphi}{lat} longitude and
+#' latitude in degrees.
+#'
+#' @section Algorithm:
+#' The closed forms above, point by point; the mean of each coordinate.
+#'
+#' @section Assumptions:
+#' Coordinates in EPSG:4326 or the spherical Web Mercator of EPSG:3857.
+#'
 #' @return A list: `provider` (`"OpenStreetMap"`), `interactive` (`TRUE`),
 #'   `center` (a numeric vector named `lon`, `lat`, in degrees), `zoom`
 #'   (integer, 8) and `points` (a numeric \eqn{n \times 2}{n x 2} matrix
@@ -779,6 +885,20 @@ lfspec <- function(x) {
 #' refused; \eqn{O(n^2)} time and memory.
 #'
 #' @inheritParams spxy
+#' @section Setting and notation:
+#' Points \eqn{i = 1, \dots, n}{i = 1, ..., n}, distances \eqn{d_{ij}}{d_ij},
+#' \eqn{b}, \eqn{w_i}, \eqn{p_i} and the units left \eqn{U_r} as above.
+#'
+#' @section Algorithm:
+#' The \eqn{n} by \eqn{n} distances (\eqn{O(n^2)}), the weights, then
+#' `size` sequential draws, each from one uniform of the package's
+#' generator.
+#'
+#' @section Assumptions:
+#' None for the draw; the weights are a heuristic for density, with the
+#' median distance as a fixed bandwidth, and the sample is not a design
+#' with known inclusion probabilities (see above).
+#'
 #' @param size The number of points: one whole number from 0 to the number
 #'   of points.
 #' @param dens `TRUE` to sample by local density.
