@@ -8,7 +8,7 @@
 #' inverse of the probability that the region was patrolled restores
 #' shares proportional to the true rates.
 #'
-#' @section Model:
+#' @section Setting, notation and model:
 #' Regions \eqn{r = 1, \dots, R}{r = 1, ..., R} with discovery rates
 #' \eqn{\lambda_r \in [0,
 #' 1]}{lambda_r in [0, 1]} (`lambda`: the chance that a patrol in region
@@ -43,6 +43,13 @@
 #' Two uniforms per run and day from R's generator: \eqn{O(T \cdot
 #' \mathrm{nrep} \cdot R)}{O(days nrep R)} time, \eqn{O(\mathrm{nrep} \cdot
 #' R)}{O(nrep R)} memory beyond the output.
+#'
+#' @section Assumptions:
+#' The conclusions hold under the model: one patrol a day, discoveries
+#' only where the patrol goes, a constant chance \eqn{\lambda_r}{lambda_r}
+#' of discovery, days independent given the urn. The simulation is exact
+#' for that model; the limits quoted above are long-run properties of it,
+#' approached slowly (the shares at `days` are what is reported).
 #'
 #' @section What is not done:
 #' The model has one patrol a day and no incidents reported by the public
