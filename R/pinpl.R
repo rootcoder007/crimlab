@@ -24,6 +24,28 @@
 #' regions that hold units pairs a partial denominator with a whole
 #' numerator, inflating it unevenly.
 #'
+#' \strong{Setting and notation.} Points \eqn{s_i = (x_i, y_i)}, \eqn{i
+#' = 1, \dots, n}{i = 1, ..., n}; regions \eqn{r = 1, \dots, R}{r = 1,
+#' ..., R} in the sorted order of their labels, each a set of rings of
+#' vertices \eqn{(v_1, \dots, v_m)}{(v_1, ..., v_m)} closed from
+#' \eqn{v_m} to \eqn{v_1}; \eqn{P_r} = `pop`. Point \eqn{i} is in region
+#' \eqn{r} when it lies on an edge of \eqn{r} or when the number of edges
+#' \eqn{(v_k, v_{k+1})}{(v_k, v_k+1)} of all rings of \eqn{r} with
+#' \eqn{1\{y_k > y_i\} \ne 1\{y_{k+1} > y_i\}}{1{y_k > y_i} != 1{y_k+1 >
+#' y_i}} and \eqn{x_i < x_k + (y_i - y_k)(x_{k+1} - x_k) / (y_{k+1} -
+#' y_k)}{x_i < x_k + (y_i - y_k)(x_k+1 - x_k) / (y_k+1 - y_k)} is odd.
+#'
+#' \strong{Algorithm.} For each point and region, a bounding-box test,
+#' then one pass over the region's edges: \eqn{O(n V)}{O(n V)} for
+#' \eqn{V} vertices in all. "On an edge" is a cross product of at most
+#' \eqn{10^{-12}}{1e-12} relative to the edge's length (and the point
+#' within the edge's box), so boundary points are inside up to rounding.
+#' Exact, no iteration.
+#'
+#' \strong{Assumptions.} Planar coordinates; rings that do not cross
+#' themselves; regions that tile without overlap if each point is to have
+#' one region.
+#'
 #' Polygons from a spatial file convert with, for instance,
 #' `sf::st_coordinates()`, whose columns `X`, `Y`, `L1` (ring) and `L2` or
 #' `L3` (feature) become `x`, `y`, `ring` and `id`.
@@ -104,6 +126,24 @@ print.pinpl <- function(x, ...) {
 #' targets' values sorted and \eqn{C_i} their running sums; \eqn{G} is 0
 #' when the values are equal and near 1 when one target holds nearly all
 #' (meaningful for non-negative values; 0 when the total is 0).
+#'
+#' \strong{Setting and notation.} Sources \eqn{s} with values
+#' \eqn{x_s}, pairs \eqn{(s, t)} with overlap sizes \eqn{a_{st} \ge
+#' 0}{a_st >= 0}, \eqn{k_s} the pairs of source \eqn{s}; the share of a
+#' pair is \eqn{\pi_{st} = a_{st} / \sum_{t'} a_{st'}}{pi_st = a_st /
+#' sum_t' a_st'} (or \eqn{1 / k_s}), the main target of \eqn{s} the
+#' \eqn{t} of largest \eqn{\pi_{st}}{pi_st} (the first pair given at a
+#' tie), `lost` \eqn{= \sum_{s: k_s = 0} x_s}{= sum of x_s over the
+#' sources with no pair} and `exact` true when every \eqn{k_s \le 1}{k_s
+#' <= 1}.
+#'
+#' \strong{Algorithm.} Two passes over the pairs, compensated sums for
+#' the Gini coefficient after one sort of the targets' values: \eqn{O(P +
+#' n \log n)}{O(P + n log n)} for \eqn{P} pairs and \eqn{n} targets.
+#' Nothing is estimated, so there is no variance.
+#'
+#' \strong{Assumptions.} Areal weighting assumes each source's value is
+#' spread over it in proportion to `area`.
 #'
 #' The split is a model, not a measurement: crime and people cluster
 #' within units, so a source split by area puts counts where nobody lives.
