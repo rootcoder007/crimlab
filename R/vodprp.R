@@ -290,16 +290,9 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
     z <- .vdx(d, use, k, dow, by, x, clus, n, fn)
     or <- .vdor(tab, g, dark, z, level, fn)
   }
-  tm <- d[["time"]]
   structure(
     list(
-      win = c(lo = cl[["lo"]], hi = cl[["hi"]], n = n, kept = length(use),
-              light = sum(!dark), dark = sum(dark),
-              twil = sum(lt == "twilight", na.rm = TRUE),
-              outside = sum(lt == "outside", na.rm = TRUE), miss = sum(!ok),
-              nodusk = sum(cl[["none"]] & ok),
-              midn = if (any(!is.na(tm))) mean(tm == 0, na.rm = TRUE) else
-                NA_real_),
+      win = .vdwin(cl, n, use, dark, lt, ok, d[["time"]]),
       tab = tab, or = or,
       stops = data.frame(rise = ev[["rise"]], set = ev[["set"]],
                          dawn = ev[["dawn"]], dusk = ev[["dusk"]],
@@ -446,6 +439,21 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
   st <- ifelse(a > 1, 1, 0)
   st <- ifelse(a < -1, -1, st)
   list(m = m, st = ifelse(is.na(a), NA, st))
+}
+
+#' The counts of vodprp(): the window, stops kept, in daylight and dark,
+#' in twilight, outside the window, missing, on days without dusk, and the
+#' share of stops at midnight exactly (`tm` the times).
+#' @keywords internal
+#' @noRd
+.vdwin <- function(cl, n, use, dark, lt, ok, tm) {
+  c(lo = cl[["lo"]], hi = cl[["hi"]], n = n, kept = length(use),
+    light = sum(!dark), dark = sum(dark),
+    twil = sum(lt == "twilight", na.rm = TRUE),
+    outside = sum(lt == "outside", na.rm = TRUE), miss = sum(!ok),
+    nodusk = sum(cl[["none"]] & ok),
+    midn = if (any(!is.na(tm))) mean(tm == 0, na.rm = TRUE) else
+      NA_real_)
 }
 
 #' Sunrise, sunset, dawn and dusk in minutes UTC, and whether the sun
