@@ -39,6 +39,24 @@
 #' to judges not as an instrument for the effect of the decision but to compare
 #' release rules with the decisions of judges of different leniency.
 #'
+#' @section Setting and notation:
+#' Cases \eqn{i} with instrument \eqn{z_i \in \{0, 1\}}{z_i in {0, 1}}
+#' (the strict or the lenient judge), decision \eqn{d_i}, outcome
+#' \eqn{y_i}, weight \eqn{w_i}; \eqn{\bar y_z}{ybar_z}, \eqn{\bar
+#' d_z}{dbar_z} the weighted means by \eqn{z}; \eqn{s} a defier share and
+#' \eqn{e} the defiers' effect. The estimand is the local average
+#' treatment effect \eqn{E[Y(1) - Y(0) \mid \text{complier}]}{E[Y(1) -
+#' Y(0) | complier]}.
+#'
+#' @section Algorithm:
+#' Weighted means and the closed forms above; the grid is every pair of
+#' `dsh` and `deff`. No standard error is computed.
+#'
+#' @section Assumptions:
+#' As-good-as-random assignment, exclusion, a non-zero first stage and,
+#' for `wald` to be the compliers' effect, monotonicity (no defiers); the
+#' grid shows what a violation of the last does.
+#'
 #' @param z `NULL`, or the instrument of each case: 0 for the strict judge,
 #'   1 for the lenient (or `FALSE`, `TRUE`).
 #' @param d The decision of each case: 0 or 1; with `z = NULL`, two
@@ -109,6 +127,23 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #' al. (2018, sec. IV.B) do, rests on another assumption: that judges who
 #' release the same share of a cell release people who are alike on average in
 #' what the data do not show. These checks do not test it.
+#'
+#' @section Setting and notation:
+#' Judges \eqn{j}, \eqn{k}; \eqn{\bar d_j}{d_j} and \eqn{\bar y_j}{y_j} the
+#' (weighted) decision rate and mean outcome of judge \eqn{j}; \eqn{[lo,
+#' hi]} the range of the outcome; groups \eqn{g} of cases.
+#'
+#' @section Algorithm:
+#' Rates by judge; every pair of judges for the bound; for each group and
+#' pair with at least `minn` cases each, the pooled two-proportion
+#' \eqn{z}, its one-sided normal p-value and [stats::p.adjust()]; the
+#' slopes by weighted least squares of the group rates on the overall
+#' rates. \eqn{O(J^2 G)}{O(J^2 G)} for \eqn{J} judges and \eqn{G} groups.
+#'
+#' @section Assumptions:
+#' The checks are necessary conditions of nested (monotone) judges under
+#' random assignment: passing them does not establish monotonicity. The
+#' z tests assume independent cases (large-sample).
 #'
 #' @param judge The judge of each case: labels.
 #' @param d The decision of each case: 0 or 1 (or `FALSE`, `TRUE`).
@@ -184,6 +219,16 @@ jmono <- function(
 #' the equality \eqn{e_i = 0} exact in floating point (sentences in days
 #' or months, whole numbers, compare exactly). The row `"all"` pools every
 #' case. No interval or test is given; the shares are descriptive.
+#'
+#' @section Setting and notation:
+#' Cases \eqn{i} with sentence \eqn{s_i}, minimum \eqn{m_i}, group
+#' \eqn{g}; \eqn{e_i} and \eqn{n_g} as above.
+#'
+#' @section Algorithm:
+#' Counts and means by group (closed form).
+#'
+#' @section Assumptions:
+#' None: the shares describe the cases given, in one unit of sentence.
 #'
 #' @param sent The sentence of each case: numbers.
 #' @param min The mandatory minimum: one number, or one per case.
