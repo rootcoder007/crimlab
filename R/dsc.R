@@ -78,11 +78,19 @@ inlhist <- function(x, bins = 10L) {
 #' is 40\% missing those two differ enormously, and only the second describes
 #' the values that are actually there.
 #'
+#' With \eqn{N} values in all, \eqn{N_{NA}} of them missing, and
+#' \eqn{n_v} occurrences of value \eqn{v},
+#' \deqn{\mathrm{pct}_v = 100\,\frac{n_v}{N}, \qquad
+#'   \mathrm{pctvalid}_v = 100\,\frac{n_v}{N - N_{NA}}}{pct_v = 100 n_v / N,
+#'   pctvalid_v = 100 n_v / (N - N_NA)}
+#' (\code{pctvalid} is \code{NA} on every row when no value is present).
+#'
 #' Values are tabulated as text (\code{as.character()}), so numbers and
 #' factors are counted by their printed value, and factor levels that do not
-#' occur get no row. Rows are sorted by descending count (ties in the order
-#' \code{table()} gives) or kept in sorted value order with
-#' \code{sort = FALSE}. Beyond \code{maxlvl} distinct values, the rest are
+#' occur get no row. Rows are sorted by descending count (ties in
+#' \code{sort()} order of the text values, a stable sort) or kept in
+#' \code{sort()} order with \code{sort = FALSE}. Beyond \code{maxlvl}
+#' distinct values, the rest are
 #' folded into one \code{"(other)"} row so the percentages still sum to 100.
 #' The missing row, when there is one, comes last, with \code{value}
 #' \code{NA} and \code{pctvalid} \code{NA}. An empty input gives a table with
@@ -841,11 +849,17 @@ print.missruns <- function(x, ...) {
 #' instantly recognisable shapes that a column of percentages is not.
 #'
 #' @details
-#' The rows are split into at most \code{height} consecutive blocks of nearly
-#' equal size; each map line is one block, labelled with its first row
-#' number, and each map column is one column of \code{data}. A cell's shade is
-#' its block's proportion missing rounded to the nearest quarter: blank (0),
-#' light, medium, dark, full (1). Where the console cannot show Unicode the
+#' The \eqn{n} rows are split at the cut points
+#' \code{unique(round(seq(0, n, length.out = b + 1)))} with
+#' \eqn{b = \min(\mathrm{height}, n)}{b = min(height, n)}, giving
+#' consecutive blocks of nearly equal size; each map line is one block,
+#' labelled with its first row number, and each map column is one column of
+#' \code{data}. A cell's shade is \code{round(4 * m / k)} for \code{m}
+#' missing cells among the block's \code{k} rows (ties to even): blank (0),
+#' light, medium, dark, full (4). So a block with less than one eighth of
+#' its cells missing (and one with exactly one eighth) is drawn blank:
+#' a blank cell means "under 12.5\% missing", not "complete". Where the
+#' console cannot show Unicode the
 #' shades are \code{" .-+#"}. Column names are written vertically above the
 #' map, cut to \code{width} characters. A table with no rows prints
 #' \code{"(no rows)"}. Errors: \code{data} not a data frame or without
@@ -856,8 +870,11 @@ print.missruns <- function(x, ...) {
 #'   blocks) in the map.
 #' @param width Whole number, default 12: column names are cut to this many
 #'   characters in the vertical legend.
-#' @return A character vector of the map's lines, invisibly; the map is
-#'   printed with \code{cat()} as a side effect.
+#' @return A character vector of the printed lines, invisibly: a title
+#'   rule, the vertical column names, one line per block (a right-aligned
+#'   first row number, then one shade character per column), a blank line,
+#'   the legend and a closing rule. The map is printed with \code{cat()} as
+#'   a side effect.
 #' @seealso \code{\link{misspat}}, \code{\link{missruns}}
 #' @examples
 #' set.seed(1)
@@ -1062,9 +1079,12 @@ print.mcartst <- function(x, ...) {
 #'
 #' Each row is coded as a string with one character per column, \code{X}
 #' where \code{is.na()} is true and \code{.} otherwise, and the codes are
-#' tabulated. Patterns are sorted by descending frequency and the first
+#' tabulated. Patterns are sorted by descending frequency (ties in byte
+#' order of the code, \code{.} before \code{X}) and the first
 #' \code{maxpat} kept, so \code{pctrows} may not sum to 100 when patterns are
-#' cut. A frame with no rows gives an empty table.
+#' cut. With \eqn{N} rows and \eqn{n_p} rows showing pattern \eqn{p},
+#' \eqn{\mathrm{pctrows}_p = 100\, n_p / N}{pctrows_p = 100 n_p / N}.
+#' A frame with no rows gives an empty table.
 #'
 #' Errors: \code{data} not a data frame, without columns, or with missing or
 #' duplicated names; \code{maxpat} not one positive whole number.
@@ -1156,8 +1176,10 @@ print.misspat <- function(x, ...) {
 #' @param quiet Logical: \code{TRUE} skips the count of duplicate rows and
 #'   groups, which is otherwise sent through \code{message()}; default
 #'   \code{FALSE}.
-#' @return A data frame: the duplicated rows (every occurrence, including the
-#'   first), ordered so each group sits together, with an integer
+#' @return A data frame with the columns of \code{data}: the duplicated rows
+#'   (every occurrence, including the first). Groups are ordered by
+#'   \code{sort()} of their key (the text values of \code{cols} joined), and
+#'   rows within a group keep their original order; there is an integer
 #'   \code{dupe_count} column giving each group's size and row names reset.
 #'   Zero rows (with the same columns) when there are none.
 #' @seealso \code{\link{misssmry}}
@@ -1233,8 +1255,12 @@ duprows <- function(data, cols = NULL, quiet = FALSE) {
 #' @details
 #' A cell is missing when \code{is.na()} is \code{TRUE} (so \code{NaN}
 #' counts, and an empty string does not). A row is complete when no cell in
-#' it is missing (\code{stats::complete.cases()}). Percentages are of all
-#' cells and of all rows. A table with no rows gives zeros. Columns are taken
+#' it is missing (\code{stats::complete.cases()}). With \eqn{n} rows,
+#' \eqn{p} columns, \eqn{M} missing cells and \eqn{C} complete rows,
+#' \deqn{\mathrm{pct\_missing} = 100\,\frac{M}{np}, \qquad
+#'   \mathrm{pct\_complete\_rows} = 100\,\frac{C}{n}.}{pct_missing =
+#'   100 M / (n p), pct_complete_rows = 100 C / n.}
+#' A table with no rows gives zeros. Columns are taken
 #' by position, so duplicate or empty column names are fine. Errors when
 #' \code{data} is not a data frame or has no columns.
 #'
