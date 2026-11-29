@@ -131,6 +131,30 @@
 abcbf <- function(obs, sim0, sim1, n = 1e4, q = 0.01, tol = NULL,
                   prior = c(0.5, 0.5), dist = NULL, seed = NULL) {
   fn <- "abcbf"
+  a <- .abin(obs, sim0, sim1, n, q, tol, prior, dist, seed, fn)
+  obs <- a$obs
+  k <- length(obs)
+  simf <- .absim(sim0, sim1, k)
+  distf <- .abdst(dist, obs, k)
+  run <- function() {
+    .Call(C_clab_r_abcbf, as.double(obs), as.integer(a$n), a$prior[1L],
+          if (!is.null(a$tol)) as.double(a$tol), as.double(a$q), .cbst(),
+          simf, distf, .cbrs)
+  }
+  r <- if (is.null(a$seed)) run() else .clseed(a$seed, run())
+  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
+  list(bf = r$bf, rr = r$rr, tol = r$tol,
+       acc = c(h0 = as.integer(r$a0), h1 = as.integer(r$a1)),
+       n = c(h0 = as.integer(r$n0), h1 = as.integer(r$n1)),
+       prof = data.frame(q = r$q, tol = r$ptol, a0 = r$pa0, a1 = r$pa1,
+                         bf = r$pbf, rr = r$prr))
+}
+
+#' The argument checks of abcbf(): `obs`, `n`, `prior` (scaled to sum to
+#' 1), `q` (only when `tol` is NULL) or `tol`, `dist` and `seed`.
+#' @keywords internal
+#' @noRd
+.abin <- function(obs, sim0, sim1, n, q, tol, prior, dist, seed, fn) {
   obs <- .cknum(obs, "obs", fn, scalar = FALSE)
   if (!is.function(sim0) || !is.function(sim1)) {
     .ckstop(fn, "`sim0` and `sim1` must be functions of `n`")
@@ -151,8 +175,18 @@ abcbf <- function(obs, sim0, sim1, n = 1e4, q = 0.01, tol = NULL,
     .ckstop(fn, "`dist` must be NULL or a function")
   }
   if (!is.null(seed)) seed <- .ckseed(seed, "seed", fn)
-  k <- length(obs)
-  simf <- function(h, m) {
+  list(obs = obs, n = n, prior = prior, q = q, tol = tol, seed = seed)
+}
+
+#' The simulator callback of abcbf(): `m` draws under hypothesis `h` as one
+#' row-major vector, or the message naming the simulator of the wrong shape.
+#' @keywords internal
+#' @noRd
+.absim <- function(sim0, sim1, k) {
+  force(sim0)
+  force(sim1)
+  force(k)
+  function(h, m) {
     w <- if (h == 0L) "sim0" else "sim1"
     x <- (if (h == 0L) sim0 else sim1)(m)
     if (is.null(dim(x)) && k == 1L) x <- matrix(x, ncol = 1L)
@@ -162,25 +196,20 @@ abcbf <- function(obs, sim0, sim1, n = 1e4, q = 0.01, tol = NULL,
     }
     as.double(t(x))
   }
-  distf <- if (!is.null(dist)) {
-    function(x, m) {
-      d <- dist(obs, matrix(x, m, k, byrow = TRUE))
-      if (!is.numeric(d)) {
-        return("`dist` must return one finite distance, at least 0, per row")
-      }
-      as.double(d)
+}
+
+#' The distance callback of abcbf(), or NULL when `dist` is NULL.
+#' @keywords internal
+#' @noRd
+.abdst <- function(dist, obs, k) {
+  if (is.null(dist)) return(NULL)
+  force(obs)
+  force(k)
+  function(x, m) {
+    d <- dist(obs, matrix(x, m, k, byrow = TRUE))
+    if (!is.numeric(d)) {
+      return("`dist` must return one finite distance, at least 0, per row")
     }
+    as.double(d)
   }
-  run <- function() {
-    .Call(C_clab_r_abcbf, as.double(obs), as.integer(n), prior[1L],
-          if (!is.null(tol)) as.double(tol), as.double(q), .cbst(), simf,
-          distf, .cbrs)
-  }
-  r <- if (is.null(seed)) run() else .clseed(seed, run())
-  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
-  list(bf = r$bf, rr = r$rr, tol = r$tol,
-       acc = c(h0 = as.integer(r$a0), h1 = as.integer(r$a1)),
-       n = c(h0 = as.integer(r$n0), h1 = as.integer(r$n1)),
-       prof = data.frame(q = r$q, tol = r$ptol, a0 = r$pa0, a1 = r$pa1,
-                         bf = r$pbf, rr = r$prr))
 }
