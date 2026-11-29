@@ -35,6 +35,8 @@ def wlo (p n z : ℝ) : ℝ := (p + z ^ 2 / (2 * n) - z * Real.sqrt (wd p n z)) 
 /-- The upper end of Wilson's interval. -/
 def whi (p n z : ℝ) : ℝ := (p + z ^ 2 / (2 * n) + z * Real.sqrt (wd p n z)) / (1 + z ^ 2 / n)
 
+/-- The discriminant p (1 − p) / n + z² / (4 n²) of the Wilson interval is not
+negative. -/
 theorem wd_nonneg (p n z : ℝ) (hn : 0 < n) (h0 : 0 ≤ p) (h1 : p ≤ 1) : 0 ≤ wd p n z := by
   unfold wd
   have : 0 ≤ p * (1 - p) := mul_nonneg h0 (by linarith)

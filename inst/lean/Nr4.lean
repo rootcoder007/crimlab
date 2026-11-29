@@ -320,6 +320,8 @@ def gterm (a x : ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => gterm a x n * (x / (a + (n + 1)))
 
+/-- cgamcdf(): every term x^n / ((a + 1) ... (a + n)) of the series is not
+negative for a, x from 0. -/
 theorem gterm_nonneg (a x : ℝ) (ha : 0 ≤ a) (hx : 0 ≤ x) : ∀ n, 0 ≤ gterm a x n
   | 0 => by simp [gterm]
   | n + 1 => by

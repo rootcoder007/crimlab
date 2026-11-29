@@ -58,10 +58,14 @@ def chg : List α → ℕ
 /-- Placement volatility of a person-year's records, in the order given. -/
 def vol (l : List (α × α)) : ℕ := within l + chg (l.map Prod.fst)
 
+/-- The empty sequence has no changes. -/
 theorem chg_nil : chg ([] : List α) = 0 := rfl
 
+/-- A one-element sequence has no changes. -/
 theorem chg_single (a : α) : chg [a] = 0 := rfl
 
+/-- The number of changes of a :: b :: t counts a ≠ b and the changes of b ::
+t. -/
 theorem chg_cons_cons (a b : α) (t : List α) :
     chg (a :: b :: t) = (if a = b then 0 else 1) + chg (b :: t) := rfl
 
@@ -132,9 +136,11 @@ theorem vol_eq_zero_iff (r : α × α) (l : List (α × α)) :
   · intro h
     exact vol_stable r.1 _ h
 
+/-- At most every record has a within-record change. -/
 theorem within_le (l : List (α × α)) : within l ≤ l.length :=
   List.countP_le_length
 
+/-- A sequence of length m has at most m − 1 changes. -/
 theorem chg_le : ∀ m : List α, chg m ≤ m.length - 1
   | [] => Nat.zero_le _
   | [_] => Nat.zero_le _
@@ -330,6 +336,7 @@ variable {γ : Type*} [DecidableEq γ]
 records. -/
 def acx (l : List γ) : ℕ := l.toFinset.card
 
+/-- The empty list has no alert codes. -/
 theorem acx_nil : acx ([] : List γ) = 0 := by simp [acx]
 
 /-- One record, or several in one configuration: complexity 1. -/
@@ -337,11 +344,13 @@ theorem acx_replicate (n : ℕ) (hn : 0 < n) (c : γ) : acx (List.replicate n c)
   unfold acx
   rw [List.toFinset_replicate_of_ne_zero hn.ne', card_singleton]
 
+/-- A nonempty list has at least one alert code. -/
 theorem acx_pos (l : List γ) (h : l ≠ []) : 0 < acx l := by
   unfold acx
   obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil l h
   exact card_pos.mpr ⟨a, List.mem_toFinset.mpr ha⟩
 
+/-- There are at most as many alert codes as alerts. -/
 theorem acx_le_length (l : List γ) : acx l ≤ l.length := List.toFinset_card_le l
 
 /-- At most the number of configurations allowed: with every record in a

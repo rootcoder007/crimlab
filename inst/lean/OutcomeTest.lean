@@ -33,6 +33,8 @@ namespace Crimlab.OutcomeTest
 def stopped (q w t : ℝ) : ℝ := if t < q then w else 0
 def hits (q w t : ℝ) : ℝ := if t < q then w * q else 0
 
+/-- outtst(), thrtst(): a numeric case of infra-marginality: equal hit rates
+with different thresholds. -/
 theorem infra_marginality :
     let stopA := stopped 0.3 (1 / 2) 0.5 + stopped 0.9 (1 / 2) 0.5
     let hitA := (hits 0.3 (1 / 2) 0.5 + hits 0.9 (1 / 2) 0.5) / stopA
@@ -42,6 +44,7 @@ theorem infra_marginality :
   simp only [stopped, hits]
   norm_num
 
+/-- outtst(): a numeric case: equal thresholds with unequal hit rates. -/
 theorem equal_thresholds_unequal_hits :
     let hitA := (hits 0.3 (1 / 2) 0.5 + hits 0.9 (1 / 2) 0.5) / (stopped 0.3 (1 / 2) 0.5 + stopped 0.9 (1 / 2) 0.5)
     let hitB := (hits 0.6 (1 / 2) 0.5 + hits 0.9 (1 / 2) 0.5) / (stopped 0.6 (1 / 2) 0.5 + stopped 0.9 (1 / 2) 0.5)
@@ -52,6 +55,7 @@ theorem equal_thresholds_unequal_hits :
 /-- The hit rate of a uniform signal at threshold `t ∈ [0, 1)`: `E[q | q > t] = (1 + t)/2`. -/
 def uniformHitRate (t : ℝ) : ℝ := (∫ q in t..1, q) / (1 - t)
 
+/-- With guilt uniform on (0, 1) and threshold t the hit rate is (1 + t) / 2. -/
 theorem uniform_hit_rate (t : ℝ) (ht : t < 1) : uniformHitRate t = (1 + t) / 2 := by
   unfold uniformHitRate
   rw [integral_id]
@@ -59,6 +63,7 @@ theorem uniform_hit_rate (t : ℝ) (ht : t < 1) : uniformHitRate t = (1 + t) / 2
   field_simp
   ring
 
+/-- With uniform guilt equal hit rates imply equal thresholds. -/
 theorem uniform_equal_hits_equal_thresholds (t s : ℝ) (ht : t < 1) (hs : s < 1)
     (h : uniformHitRate t = uniformHitRate s) : t = s := by
   rw [uniform_hit_rate t ht, uniform_hit_rate s hs] at h

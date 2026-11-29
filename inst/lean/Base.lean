@@ -66,6 +66,8 @@ theorem le_wmean (w x : ι → ℝ) (m : ℝ) (hw : ∀ i, 0 ≤ w i) (hW : 0 < 
   rw [le_div_iff₀ hW, mul_sum]
   exact sum_le_sum fun i _ => by nlinarith [hw i, h i]
 
+/-- The weighted sum of squares about a, expanded in the moments ∑ w x², ∑ w x
+and ∑ w. -/
 lemma ssq_expand (w x : ι → ℝ) (a : ℝ) :
     ssq w x a = (∑ i, w i * x i ^ 2) - 2 * a * (∑ i, w i * x i) + a ^ 2 * ∑ i, w i := by
   unfold ssq

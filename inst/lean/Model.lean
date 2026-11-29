@@ -36,6 +36,7 @@ variable {K : ℕ}
 /-- The multinomial logit probability of class k. -/
 def smax (v : Fin K → ℝ) (k : Fin K) : ℝ := Real.exp (v k) / ∑ l, Real.exp (v l)
 
+/-- The softmax denominator ∑ e^(v_l) is positive. -/
 theorem denom_pos (v : Fin K → ℝ) (k : Fin K) : 0 < ∑ l, Real.exp (v l) :=
   Finset.sum_pos (fun _ _ => Real.exp_pos _) ⟨k, Finset.mem_univ _⟩
 

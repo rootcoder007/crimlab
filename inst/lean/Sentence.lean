@@ -51,6 +51,7 @@ def pz (t : Bool) : ℝ := ∑ i, if P.z i = t then P.w i else 0
 def counterfactual (t : Bool) (fill : Ω → ℝ) : ℝ :=
   ∑ i, if P.z i = t then P.w i * P.y i else P.w i * fill i
 
+/-- The two treatment arms' masses sum to 1. -/
 theorem pz_compl (t : Bool) : (pz P) t + (pz P) (!t) = 1 := by
   unfold pz
   rw [← sum_add_distrib, ← P.w_total]
@@ -71,9 +72,11 @@ theorem outcome_bounds (t : Bool) (fill : Ω → ℝ) (h0 : ∀ i, 0 ≤ fill i)
     have hw := P.w_nonneg i
     cases P.z i <;> cases t <;> simp <;> nlinarith [h1 i]
 
+/-- sntbnd(): filling the unobserved arm with 0 attains the lower bound. -/
 theorem lower_attained (t : Bool) : (counterfactual P) t (fun _ => 0) = (joint P) t := by
   unfold counterfactual joint; apply sum_congr rfl; intro i _; split_ifs <;> simp
 
+/-- sntbnd(): filling the unobserved arm with 1 attains the upper bound. -/
 theorem upper_attained (t : Bool) : (counterfactual P) t (fun _ => 1) = (joint P) t + (pz P) (!t) := by
   unfold counterfactual joint pz
   rw [← sum_add_distrib]; apply sum_congr rfl; intro i _

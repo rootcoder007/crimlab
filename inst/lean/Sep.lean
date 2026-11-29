@@ -41,6 +41,7 @@ theorem gauss_ker (u : ℝ) :
 /-- kerexp(): the quartic kernel, 3/pi (1 - u^2)^2 below 1 and 0 from 1. -/
 def quart (u : ℝ) : ℝ := if u < 1 then 3 / Real.pi * (1 - u * u) * (1 - u * u) else 0
 
+/-- kerexp(): the quartic kernel 3/π (1 − u²)² on u < 1 is not negative. -/
 theorem quart_nonneg (u : ℝ) : 0 ≤ quart u := by
   unfold quart
   split_ifs

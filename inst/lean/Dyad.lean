@@ -30,10 +30,14 @@ namespace Crimlab.Dyad
 /-- Expected A-on-B offences under random mixing. -/
 def mixing (k pA pB N : ℝ) : ℝ := k * pA * pB * N
 
+/-- dyadrt(): under random mixing the victimisation rate per offender of group
+A is k p_B, free of p_A and N. -/
 theorem rate_per_offender_group (k pA pB N : ℝ) (hA : 0 < pA) (hN : 0 < N) :
     mixing k pA pB N / (pA * N) = k * pB := by
   unfold mixing; field_simp
 
+/-- dyadrt(): under random mixing the rate per offender rises with the victim
+group's share, so a positive slope alone is no evidence of targeting. -/
 theorem null_slope_positive (k pA N pB₁ pB₂ : ℝ) (hk : 0 < k) (hA : 0 < pA) (hN : 0 < N) (h : pB₁ < pB₂) :
     mixing k pA pB₁ N / (pA * N) < mixing k pA pB₂ N / (pA * N) := by
   rw [rate_per_offender_group k pA pB₁ N hA hN, rate_per_offender_group k pA pB₂ N hA hN]

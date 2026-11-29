@@ -25,6 +25,7 @@ namespace Crimlab.RelRisk
 def oddsRatio (a b : ℝ) : ℝ := (a / (1 - a)) / (b / (1 - b))
 def relRisk (a b : ℝ) : ℝ := a / b
 
+/-- orrisk(): the odds ratio is the relative risk times (1 − b)/(1 − a). -/
 theorem or_eq_rr_mul (a b : ℝ) (ha0 : 0 < a) (ha1 : a < 1) (hb0 : 0 < b) (hb1 : b < 1) :
     oddsRatio a b = relRisk a b * ((1 - b) / (1 - a)) := by
   unfold oddsRatio relRisk

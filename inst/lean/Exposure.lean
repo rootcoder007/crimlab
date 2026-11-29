@@ -48,6 +48,8 @@ def Grp.rate (G : Grp) : ℝ := G.y / G.e
 /-- Proxy rate per unit of the observed measure. -/
 def Grp.proxyRate (G : Grp) : ℝ := G.y / G.m
 
+/-- expbnd(): if true exposure lies within a factor γ of the proxy, the true
+rate lies within a factor γ of the proxy rate. Not covered: how γ is chosen. -/
 theorem rate_bounds (G : Grp) (γ : ℝ) (hγ : 1 ≤ γ) (h : G.Within γ) :
     G.proxyRate / γ ≤ G.rate ∧ G.rate ≤ γ * G.proxyRate := by
   obtain ⟨hlo, hhi⟩ := h

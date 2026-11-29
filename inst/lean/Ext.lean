@@ -133,6 +133,7 @@ theorem tails {n : ℕ} (f : ℕ → ℝ) (hs : ∑ i ∈ range (n + 1), f i = 1
   rw [e, sum_insert (by simp), ← hs, ← sum_filter_add_sum_filter_not (range (n + 1)) (fun i => k ≤ i)]
   ring
 
+/-- rndtst(): the two-sided p-value min(1, 2 min(p_≥, p_≤)) lies in [0, 1]. -/
 theorem two_sided_mem (pg pl : ℝ) (h0 : 0 ≤ pg) (h1 : 0 ≤ pl) :
     0 ≤ min 1 (2 * min pg pl) ∧ min 1 (2 * min pg pl) ≤ 1 :=
   ⟨le_min zero_le_one (by have := le_min h0 h1; linarith), min_le_left _ _⟩

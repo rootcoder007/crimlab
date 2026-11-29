@@ -47,9 +47,13 @@ def bnHom (θ p : ℝ) : ℝ :=
 def bnHet (θ p q : ℝ) : ℝ :=
   2 * (θ + (1 - θ) * p) * (θ + (1 - θ) * q) / ((1 + θ) * (1 + 2 * θ))
 
+/-- gtmp(), alfreq(): with θ = 0 the Balding-Nichols homozygote probability is
+the Hardy-Weinberg p². -/
 theorem bn_hom_zero (p : ℝ) : bnHom 0 p = p ^ 2 := by
   unfold bnHom; ring
 
+/-- gtmp(): with θ = 0 the Balding-Nichols heterozygote probability is the
+Hardy-Weinberg 2 p q. -/
 theorem bn_het_zero (p q : ℝ) : bnHet 0 p q = 2 * p * q := by
   unfold bnHet; ring
 
@@ -76,6 +80,8 @@ theorem bn_het_not_ge_product :
 /-- Posterior probability from prior probability π and likelihood ratio L. -/
 def post (π L : ℝ) : ℝ := 1 / (1 + (1 - π) / (π * L))
 
+/-- lrpost(): the posterior 1 / (1 + (1 − π)/(π L)) is π L / (π L + 1 − π),
+Bayes' rule on the odds scale. -/
 theorem post_eq (π L : ℝ) (hπ : 0 < π) (hL : 0 < L) (hπ1 : π < 1) :
     post π L = π * L / (π * L + (1 - π)) := by
   unfold post

@@ -58,6 +58,7 @@ def Ein (s : Finset Ω) (f : Ω → ℝ) : ℝ := ∑ ω ∈ s, P.p ω * f ω
 /-- Mass of a subpopulation. -/
 def mass (s : Finset Ω) : ℝ := ∑ ω ∈ s, P.p ω
 
+/-- The partial expectation of 1 over a set is its probability mass. -/
 lemma Ein_one (s : Finset Ω) : P.Ein s (fun _ => 1) = P.mass s := by
   simp [Ein, mass]
 
@@ -329,27 +330,32 @@ def Mbad : Model (Fin 4) (Fin 1) where
   Y1 := fun ω => if ω.val < 2 then 0 else 10
   Y0 := fun _ => 0
 
+/-- The counterexample population: the stratum has mass 1. -/
 lemma px_eq : Mbad.px 0 = 1 := by
   simp only [Model.px, Model.stratum, FinPop.mass, Finset.sum_filter, Mbad, P4,
              Fin.sum_univ_four]
   norm_num
 
+/-- The counterexample population: the treated mass is 1/2. -/
 lemma q1_eq : Mbad.q1 0 = 1 / 2 := by
   simp only [Model.q1, Model.treatedIn, Model.stratum, FinPop.mass,
              Finset.sum_filter, Finset.filter_filter, Mbad, P4, Fin.sum_univ_four]
   norm_num
 
+/-- The counterexample population: the observed treated mean is 0. -/
 lemma mu1_eq : Mbad.mu1 0 = 0 := by
   simp only [Model.mu1, Model.treatedIn, Model.stratum, Model.Y, FinPop.Ein,
              Finset.sum_filter, Finset.filter_filter, Mbad, P4, Fin.sum_univ_four]
   norm_num
 
+/-- The counterexample population: the counterfactual mean is 5. -/
 lemma nu1_eq : Mbad.nu1 0 = 5 := by
   rw [Model.nu1, px_eq]
   simp only [Model.stratum, FinPop.Ein, Finset.sum_filter, Mbad, P4,
              Fin.sum_univ_four]
   norm_num
 
+/-- The counterexample population: the mean of Y(1) is 5. -/
 lemma EY1_eq : Mbad.P.E Mbad.Y1 = 5 := by
   simp only [FinPop.E, Mbad, P4, Fin.sum_univ_four]
   norm_num

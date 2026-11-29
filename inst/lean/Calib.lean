@@ -44,6 +44,8 @@ def pav (bs : List Blk) : List Blk := bs.foldl push []
 /-- Top block's share strictly above the one below, cross-multiplied. -/
 def Above (x y : Blk) : Prop := y.1 * x.2 < x.1 * y.2
 
+/-- lrcal(): merging a block into the pool-adjacent-violators stack keeps
+every block weight positive. -/
 theorem push_pos (st : List Blk) (b : Blk) (hs : ∀ x ∈ st, 0 < x.2) (hb : 0 < b.2) :
     ∀ x ∈ push st b, 0 < x.2 := by
   induction st generalizing b with
@@ -58,6 +60,8 @@ theorem push_pos (st : List Blk) (b : Blk) (hs : ∀ x ∈ st, 0 < x.2) (hb : 0 
       · exact hb
       · exact hs x (by simpa using hx)
 
+/-- lrcal(): a push keeps the stack strictly increasing in block means (the
+chain of Above). -/
 theorem push_chain (st : List Blk) (b : Blk) (hc : st.IsChain Above) :
     (push st b).IsChain Above := by
   induction st generalizing b with
@@ -69,6 +73,8 @@ theorem push_chain (st : List Blk) (b : Blk) (hc : st.IsChain Above) :
     · refine List.isChain_cons_cons.2 ⟨?_, hc⟩
       unfold Above; exact not_le.mp h
 
+/-- lrcal(): folding pushes over any list keeps positive weights and
+increasing block means. -/
 theorem pav_aux (acc bs : List Blk) (ha : ∀ x ∈ acc, 0 < x.2) (hc : acc.IsChain Above)
     (hb : ∀ x ∈ bs, 0 < x.2) :
     (∀ x ∈ bs.foldl push acc, 0 < x.2) ∧ (bs.foldl push acc).IsChain Above := by
