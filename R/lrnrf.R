@@ -129,6 +129,11 @@
 #' purity, and a kept forest holds about two nodes per distinct bagged
 #' row and tree.
 #'
+#' @section Assumptions:
+#' None for the forest as an algorithm. The out-of-bag error estimates
+#' the error on new rows drawn like the training rows; stratified bags
+#' change the implied costs and hence the forecasts, by design.
+#'
 #' @param x The predictors, at least two rows, no missing values: a
 #'   numeric matrix, or a data frame whose numeric columns are numbers
 #'   (an ordered factor counts as the ranks of its levels) and whose
