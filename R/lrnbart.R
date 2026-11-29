@@ -10,7 +10,7 @@
 #' finds no advantage of BART over forests for risk forecasts; it is here
 #' for comparison.
 #'
-#' @section Model and prior:
+#' @section Setting, notation, model and prior:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i}, an
 #' outcome
 #' \eqn{y_i} and a weight \eqn{w_i > 0}. Numeric outcome: \eqn{y_i =
