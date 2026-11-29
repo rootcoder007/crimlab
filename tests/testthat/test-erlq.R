@@ -117,3 +117,12 @@ test_that("refusals in words", {
   expect_error(erlq(1, 1, 2, t = c(1, 2)), "`t` must be a single number")
   expect_error(erlq(1, 1, 2, pat = 0), "`pat` must be positive")
 })
+
+test_that("PAM's probability of saturation (D.3.2, D.3.3) is Erlang C", {
+  nb <- 6.3
+  nt <- 9
+  p0 <- 1 / (sum(nb^(0:(nt - 1)) / factorial(0:(nt - 1))) +
+               nb^nt / (factorial(nt) * (1 - nb / nt)))
+  psat <- nb^nt / (factorial(nt) * (1 - nb / nt)) * p0
+  expect_equal(erlq(nb, 1, nt)$tab$pw, psat, tolerance = 1e-13)
+})

@@ -98,7 +98,11 @@ Worked cases of the sources: eight-hour shifts with 1,222.5 hours off,
 2.15}; twelve-hour, 2,704 off, \eqn{4380/1676 = 2.61} (Wilson and Weiss
 2014, tables 3.5 to 3.7); a 40-hour week with 275.2 benefit and 138.7
 temporary-assignment hours, \eqn{2920/1671.81 = 1.747} (Stenzel 1993,
-worksheet 8.2). The tests reproduce each.
+worksheet 8.2); the Manual's state version (1991, p. 21): 1,770 on-duty
+hours, 8-hour shifts, an SRF of 1.65; Fritsch, Liederbach and Taylor
+(2009, pp. 51-52): 1,550 net hours of 2,086 contracted, "almost six"
+officers for one position around the clock (\eqn{8760/1550 = 5.65}).
+The tests reproduce each.
 }
 
 \section{Assumptions}{
@@ -137,6 +141,11 @@ Wilson, J. M. and Weiss, A. (2014). \emph{A Performance-Based Approach to
 Police Staffing and Allocation}. Office of Community Oriented Policing
 Services, U.S. Department of Justice, Washington, DC. ISBN
 978-1-932582-60-4.
+
+Fritsch, E. J., Liederbach, J. and Taylor, R. W. (2009). \emph{Police Patrol
+Allocation and Deployment}. Pearson Prentice Hall, Upper Saddle River,
+NJ. ISBN 978-0-13-513183-1 (net annual work hours and the relief
+factor, pp. 51-52).
 
 Stenzel, W. W. (1993). \emph{Police Personnel Allocation Manual: User's
 Guide. Determination of the Number and Allocation of Personnel for

@@ -23,6 +23,15 @@ test_that("Police Allocation Manual, worksheet 8.2", {
   expect_equal(r$nper, 3 * 2920 / r$avail, tolerance = 1e-15)
 })
 
+test_that("PAM state version and Fritsch, Liederbach and Taylor (2009)", {
+  # 1,770 on-duty hours a year, 8-hour shifts: SRF 1.65
+  expect_equal(round(srfac(8, 2920 - 1770)$tab$srf, 2), 1.65)
+  # 1,550 net hours: one position around the clock needs 5.65 officers
+  r <- srfac(8, 2920 - 1550)$tab
+  expect_equal(r$nper, 8760 / 1550, tolerance = 1e-14)
+  expect_equal(round(r$nper, 2), 5.65)
+})
+
 test_that("costs of a shortfall", {
   r <- srfac(8, 1222.5, wage = 50, short = 2000, posts = 4)$tab
   expect_equal(r$ot, 2000 * 50 * 1.5)

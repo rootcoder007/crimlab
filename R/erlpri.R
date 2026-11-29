@@ -40,6 +40,11 @@
 #'   \eqn{\sigma_k}; `wq`); `pw`, the Erlang C probability of waiting;
 #'   `wfcfs`, the first-come first-served mean wait.
 #' @references
+#'   Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
+#'   *Fundamentals of Queueing Theory*, 5th edition. Wiley, Hoboken, NJ.
+#'   \doi{10.1002/9781119453765}
+#'   (section 4.4.2.3, multiple servers, pp. 186-187).
+#'
 #'   Cobham, A. (1954). Priority assignment in waiting line problems.
 #'   *Journal of the Operations Research Society of America*, 2(1), 70-76.
 #'   \doi{10.1287/opre.2.1.70}

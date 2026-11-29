@@ -131,7 +131,12 @@ The Erlang C measures are those of the M/M/c model of the \code{queueing}
 package (\code{QueueingModel(NewInput.MMC(lambda, mu, c))}: \code{Wq}, \code{Lq} and
 its waiting-time distribution); with \eqn{\theta = \mu}{theta = mu} the
 Erlang A chain is that of the infinite-server queue, \eqn{\pi_k} the
-Poisson law of mean \eqn{a}, which the tests use. The targets of call
+Poisson law of mean \eqn{a}, which the tests use. The Police Allocation
+Manual's "probability of saturation" (Stenzel 1991, appendix D.3,
+equations D.3.2 and D.3.3) is this Erlang C probability of waiting with
+the busy officers \eqn{N_b = \lambda/\mu}{Nb = lam / mu} as the load and
+the officers on duty as \eqn{c}; its immediate-response objective
+\eqn{P_{avail} = 1 - P_{sat}}{Pavail = 1 - Psat} is \code{\link[=erlstf]{erlstf()}} with \code{by = "pw"} and \code{tgt} = 1 minus the objective. The targets of call
 answering in North America are of this form: NENA-STA-020.2-2026 takes
 over NFPA 1225's 90 per cent of 9-1-1 calls answered within 15 seconds
 and 95 per cent within 20 seconds, measured monthly.
@@ -153,13 +158,21 @@ q
 erlq(80, mu = 15, c = 6, t = 15 / 3600, pat = 2 / 60)$tab
 }
 \references{
-Gross, D., Shortle, J. F., Thompson, J. M. and Harris, C. M. (2008).
-\emph{Fundamentals of Queueing Theory}. Wiley, Hoboken, NJ.
-\doi{10.1002/9781118625651}
+Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
+\emph{Fundamentals of Queueing Theory}, 5th edition. Wiley, Hoboken, NJ.
+\doi{10.1002/9781119453765}
+(section 3.3, equation 3.40, Erlang C, p. 93; section 3.6, equations
+3.55 and 3.56, Erlang B and its recursion, pp. 105-106; section 3.10,
+queues with impatience, pp. 119-121).
 
 Garnett, O., Mandelbaum, A. and Reiman, M. (2002). Designing a call
 center with impatient customers. \emph{Manufacturing & Service Operations
 Management}, 4(3), 208-227. \doi{10.1287/msom.4.3.208.7753}
+
+Stenzel, W. W. (1991). \emph{Police Personnel Allocation Manual: User's
+Guide}, version 4.0 (state agencies). National Highway Traffic Safety
+Administration, U.S. Department of Transportation; the Traffic
+Institute, Northwestern University.
 
 National Emergency Number Association (2026). \emph{NENA Standard for 9-1-1
 Call Processing}, NENA-STA-020.2-2026.
