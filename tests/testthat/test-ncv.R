@@ -1414,3 +1414,29 @@ test_that("a pooled total is the years' total, a pooled rate their average", {
   # the victimisations coded 1: weights 200 and 240
   expect_equal(w$rate, 1000 * (200 + 240) / a$N, tolerance = 1e-15)
 })
+
+test_that("ci = \"bjs\" gives the limits BJS prints, on the normal", {
+  s <- tiny()
+  r <- ncvrt(s$inc, s$pop, "violent", level = 0.9, ci = "bjs")
+  z <- qnorm(0.95)
+  expect_equal(r$lo, r$rate - z * r$se, tolerance = 1e-15)
+  expect_equal(r$hi, r$rate + z * r$se, tolerance = 1e-15)
+  # the default stays the log interval
+  expect_equal(ncvrt(s$inc, s$pop, "violent", level = 0.9)$hi,
+               r$rate * exp(qt(0.95, r$df) * r$se / r$rate),
+               tolerance = 1e-15)
+  f <- ideal()
+  p <- ncvrt(f$inc, f$pop, est = "prev", ci = "bjs")
+  expect_equal(c(p$lo, p$hi), p$prev + c(-1, 1) * qnorm(0.975) * p$se,
+               tolerance = 1e-14)
+  # a BJS appendix table: the violent victimisation prevalence of
+  # persons in 2021, printed 1.10 % with standard error
+  # 0.041 and limits 1.018 and 1.178. BJS computed the limits from the
+  # unrounded estimate, so from the printed figures the limits agree to
+  # the printed precision of the percentage (half a unit of 0.01, plus
+  # 1.96 times half a unit of 0.001 of the standard error)
+  lim <- .ncvci(1.10, 0.041, qnorm(0.975), "wald")
+  e <- 0.005 + qnorm(0.975) * 0.0005
+  expect_lte(abs(lim$lo - 1.018), e)
+  expect_lte(abs(lim$hi - 1.178), e)
+})
