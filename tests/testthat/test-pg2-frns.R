@@ -27,7 +27,7 @@ test_that("cllr(), lrpost() and dbsrch() are the stated closed forms", {
                tolerance = 1e-14)
   r <- dbsrch(mp = 1e-6, n = 1000, pop = 1e5)
   expect_equal(r[["np"]], 1e-3, tolerance = 1e-14)
-  expect_equal(r[["any"]], 1 - (1 - 1e-6)^1000, tolerance = 1e-12)
+  expect_equal(r[["any"]], -expm1(1000 * log1p(-1e-6)), tolerance = 1e-12)
   expect_equal(r[["post"]], 1 / (1 + (1e5 - 1000) * 1e-6), tolerance = 1e-12)
   expect_equal(r[["pair"]], 1 - prod(1 - (1:999) * 1e-6), tolerance = 1e-12)
 })
@@ -68,7 +68,10 @@ test_that("lrcal(), cllrmin(), tipplt() and eceplt() follow their pages", {
   cal[o] <- q / (1 - q) * 5 / 4
   expect_equal(c(r$same, r$diff), cal, tolerance = 1e-12)
   cm <- cllrmin(s, d)
-  expect_equal(cm[["min"]], cllr(cal[1:4], cal[5:9]), tolerance = 1e-12)
+  cst <- function(a, b) {
+    0.5 * (mean(log2(1 + 1 / a)) + mean(log2(1 + b)))
+  }
+  expect_equal(cm[["min"]], cst(cal[1:4], cal[5:9]), tolerance = 1e-12)
   expect_equal(cm[["cal"]], cllr(s, d) - cm[["min"]], tolerance = 1e-12)
   f <- tempfile(fileext = ".pdf")
   grDevices::pdf(f)
