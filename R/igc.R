@@ -454,6 +454,15 @@ cnsstd <- function(
 #' )
 #' p <- cnsprof(x)
 #' cnscwb(p, groups = c("Indigenous identity", "Non-Indigenous"), minpop = 0)
+#' @usage
+#' cnscwb(
+#'   x,
+#'   dwell = NULL,
+#'   groups = c("First Nations", "M\\u00e9tis", "Inuit", "Non-Indigenous"),
+#'   bounds = c(2650, 75000),
+#'   resid = "Total - Residence on or off reserve",
+#'   minpop = 250
+#' )
 #' @export
 #' @inheritParams cnsstd
 cnscwb <- function(
