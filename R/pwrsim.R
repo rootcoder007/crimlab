@@ -40,7 +40,23 @@
 #' Each design has a stream of its own made from `seed` and its place in
 #' the grid, so a design's power does not depend on the others.
 #'
-#' The simulated trial is only as good as its model: units drawn
+#' \strong{Notation and algorithm.} Design \eqn{c} (the \eqn{c}-th of the
+#' grid, from 0, `n` fastest) has \eqn{n_0} control and \eqn{n_1} treated
+#' units; its stream is xorshift64* seeded with \eqn{2^{32}\,\mathrm{seed}
+#' + c}{2^32 seed + c}, uniforms \eqn{u = (\lfloor r / 2^{11} \rfloor +
+#' 0.5) / 2^{53}}{u = (floor(r / 2^11) + 0.5) / 2^53} strictly inside (0,
+#' 1). Each trial draws the \eqn{n_1} treated outcomes, then the
+#' \eqn{n_0} controls: \eqn{\mathrm{eff} + \mathrm{sd}\,\Phi^{-1}(u)}{eff
+#' + sd qnorm(u)}, \eqn{1\{u < p\}}{1{u < p}} or the Poisson quantile at
+#' \eqn{u}. A permutation relabels by a partial Fisher-Yates shuffle of
+#' the pooled outcomes (the first \eqn{n_1} places), continuing from the
+#' previous relabelling, and a difference counts as at least as extreme
+#' within \eqn{10^{-9}(|\mathrm{obs}| + \max_i |y_i|)}{1e-9 (|obs| +
+#' max |y_i|)}. Cost \eqn{O(N (n_0 + n_1)(1 + B))}{O(N (n0 + n1) (1 +
+#' B))} per design. The Monte Carlo standard error and Wilson's interval
+#' assume the \eqn{N} trials independent, which they are by construction.
+#'
+#' \strong{Assumptions.} The simulated trial is only as good as its model: units drawn
 #' independently, with no clustering, no dropout and no non-compliance. A
 #' real trial with those features has less power than the table shows.
 #'
