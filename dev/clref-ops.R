@@ -133,3 +133,12 @@ bad("fcacc", y = 1:3, f = 1:3, lo = 1:3)
 bad("fcacc", y = 1:3, f = 1:3, lo = 2:4, hi = 1:3)
 bad("fcacc", y = 1:3, f = 1:3, q = 1:4, tau = 0.5)
 
+# fcroll()
+fry <- c(3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8)
+ok("fcroll", y = fry, per = 3, h = 2, mthd = c("naive", "snaive", "smean", "drift"), n0 = 6, step = 2)
+ok("fcroll", y = hwy[1:40], per = 12, h = 3, mthd = "hw", n0 = 30, step = 4)
+ok("fcroll", y = fry, per = 2, h = 4, n0 = 10, mthd = c("snaive", "drift"))
+bad("fcroll", y = 1:10, per = 2, mthd = "x")
+bad("fcroll", y = 1:10, per = 1, mthd = "hw")
+bad("fcroll", y = 1:10, per = 2, n0 = 10)
+

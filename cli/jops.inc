@@ -1694,5 +1694,183 @@ bool fcacc(Ctx &c, Val &out) {
 }
 
 
+// -------------------------------------------------------------- fcroll
+
+// hwfc(x, m, h)$fc$fit: additive, trend, all three parameters estimated.
+inline std::vector<double> hwpoint(const std::vector<double> &y, int f, int h) {
+  const Hws st = hwstart(y, f, false);
+  double p[3] = {0.3, 0.1, 0.1};
+  std::vector<double> z0;
+  for (double v : p) z0.push_back(std::log(v / (1 - v)));
+  auto obj = [&](const std::vector<double> &z) {
+    double q[3];
+    for (int i = 0; i < 3; ++i) q[i] = 1 / (1 + std::exp(-z[static_cast<std::size_t>(i)]));
+    return hwrun(y, f, q, st, false, true).sse;
+  };
+  const Nm o = nmin(obj, z0);
+  for (int i = 0; i < 3; ++i) p[i] = 1 / (1 + std::exp(-o.par[static_cast<std::size_t>(i)]));
+  const Hwr r = hwrun(y, f, p, st, false, true);
+  std::vector<double> ft;
+  for (int k = 1; k <= h; ++k) ft.push_back(r.a + k * r.b + r.s[static_cast<std::size_t>((k - 1) % f)]);
+  return ft;
+}
+
+bool fcroll(Ctx &c, Val &out) {
+  Nv yv, pv, hv, n0v, sv;
+  CK(cknum(c, c["y"], "y", yv, false));
+  CK(cknum(c, c["per"], "per", pv, true, 1, HUGE_VAL, false, true));
+  const int m = static_cast<int>(pv[0]);
+  CK(cknumd(c, "h", m, hv, 1, HUGE_VAL, false, true));
+  const int h = static_cast<int>(hv[0]);
+  const char *ms[] = {"naive", "snaive", "smean", "drift", "hw"};
+  bool want[5] = {true, true, true, true, true};
+  if (c.has("mthd")) {
+    const Val &o = c["mthd"];
+    std::vector<const Val *> e;
+    if (o.t == Val::ARR) {
+      for (const Val &x : o.a) e.push_back(&x);
+    } else {
+      e.push_back(&o);
+    }
+    bool ok = !e.empty();
+    for (bool &w : want) w = false;
+    for (const Val *x : e) {
+      int hit = -1;
+      if (x->t == Val::STR) {
+        for (int i = 0; i < 5; ++i) {
+          if (x->s == ms[i]) hit = i;
+        }
+      }
+      if (hit < 0) ok = false;
+      else want[hit] = true;
+    }
+    if (!ok) return ckstop(c, "`mthd` must be among \"naive\", \"snaive\", \"smean\", \"drift\", \"hw\"");
+  }
+  std::vector<int> mt;
+  for (int i = 0; i < 5; ++i) {
+    if (want[i]) mt.push_back(i);
+  }
+  const bool hw = want[4];
+  if (hw && m < 2) return ckstop(c, "`per` must be at least 2 for \"hw\"");
+  const std::vector<double> &y = yv.v;
+  const int n = static_cast<int>(y.size());
+  const double lo = hw ? 2 * m + 2 : 2;
+  double n0 = 0;
+  if (!c.has("n0")) {
+    n0 = std::max(lo, hw ? lo : static_cast<double>(m + 1));
+  } else {
+    CK(cknum(c, c["n0"], "n0", n0v, true, lo, HUGE_VAL, false, true));
+    n0 = n0v[0];
+  }
+  CK(cknumd(c, "step", 1, sv, 1, HUGE_VAL, false, true));
+  if (n0 >= n) return ckstop(c, "`n0` must be below the length of `y`, %d", n);
+  std::vector<double> orig;
+  for (double t = n0; t <= n - 1; t += sv[0]) orig.push_back(t);
+  const std::size_t no = orig.size(), nm = mt.size(), hh = static_cast<std::size_t>(h);
+  std::vector<double> e(nm * hh * no, NA), sc(no, NA);
+  for (std::size_t o = 0; o < no; ++o) {
+    const int tt = static_cast<int>(orig[o]);
+    const std::vector<double> x(y.begin(), y.begin() + tt);
+    const int kmax = std::min(h, n - tt);
+    if (tt > m) {
+      std::vector<double> d;
+      for (int t = m; t < tt; ++t) d.push_back(std::fabs(x[static_cast<std::size_t>(t)] - x[static_cast<std::size_t>(t - m)]));
+      sc[o] = rmean(d);
+    }
+    for (std::size_t j = 0; j < nm; ++j) {
+      std::vector<double> f(static_cast<std::size_t>(kmax));
+      if (mt[j] == 4) f = hwpoint(x, m, kmax);
+      for (int k = 1; k <= kmax; ++k) {
+        double v = 0;
+        switch (mt[j]) {
+          case 0: v = x.back(); break;
+          case 1: v = x[static_cast<std::size_t>(tt + k - m * static_cast<int>(std::ceil(static_cast<double>(k) / m)) - 1)]; break;
+          case 2: {
+            const int pos = (tt + k - 1) % m;
+            std::vector<double> u;
+            for (int t = 0; t < tt; ++t) {
+              if (t % m == pos) u.push_back(x[static_cast<std::size_t>(t)]);
+            }
+            v = rmean(u);
+            break;
+          }
+          case 3: v = x.back() + k * (x.back() - x.front()) / (tt - 1); break;
+          default: v = f[static_cast<std::size_t>(k - 1)];
+        }
+        e[(j * hh + static_cast<std::size_t>(k - 1)) * no + o] = y[static_cast<std::size_t>(tt + k - 1)] - v;
+      }
+    }
+  }
+  std::vector<std::string> rm, am;
+  std::vector<double> rh, rn, rme, rmae, rrmse, rmase, an, ame, amae, armse, amase;
+  auto score = [&](const std::vector<double> &ev, const std::vector<double> &sv2, double &cn, double &me, double &mae,
+                   double &rmse, double &mase) {
+    std::vector<double> a, b, q, sc2;
+    for (std::size_t i = 0; i < ev.size(); ++i) {
+      if (isna(ev[i])) continue;
+      a.push_back(ev[i]);
+      b.push_back(std::fabs(ev[i]));
+      q.push_back(ev[i] * ev[i]);
+      if (!isna(sv2[i]) && sv2[i] > 0) sc2.push_back(std::fabs(ev[i]) / sv2[i]);
+    }
+    cn = static_cast<double>(a.size());
+    me = rmean(a);
+    mae = rmean(b);
+    rmse = std::sqrt(rmean(q));
+    mase = sc2.empty() ? NA : rmean(sc2);
+  };
+  for (std::size_t j = 0; j < nm; ++j) {
+    std::vector<double> ea, sa;
+    for (std::size_t k = 0; k < hh; ++k) {
+      std::vector<double> ev(e.begin() + static_cast<long>((j * hh + k) * no), e.begin() + static_cast<long>((j * hh + k + 1) * no));
+      double cn, me, mae, rmse, mase;
+      score(ev, sc, cn, me, mae, rmse, mase);
+      rm.push_back(ms[mt[j]]);
+      rh.push_back(static_cast<double>(k + 1));
+      rn.push_back(cn);
+      rme.push_back(me);
+      rmae.push_back(mae);
+      rrmse.push_back(rmse);
+      rmase.push_back(mase);
+    }
+    // as.vector(e[j, , ]): horizons vary fastest, then origins
+    for (std::size_t o = 0; o < no; ++o) {
+      for (std::size_t k = 0; k < hh; ++k) {
+        ea.push_back(e[(j * hh + k) * no + o]);
+        sa.push_back(sc[o]);
+      }
+    }
+    double cn, me, mae, rmse, mase;
+    score(ea, sa, cn, me, mae, rmse, mase);
+    am.push_back(ms[mt[j]]);
+    an.push_back(cn);
+    ame.push_back(me);
+    amae.push_back(mae);
+    armse.push_back(rmse);
+    amase.push_back(mase);
+  }
+  Val tab, all;
+  put(tab, "mthd", vstrs(rm));
+  put(tab, "h", col(rh));
+  put(tab, "n", col(rn));
+  put(tab, "me", col(rme));
+  put(tab, "mae", col(rmae));
+  put(tab, "rmse", col(rrmse));
+  put(tab, "mase", col(rmase));
+  put(all, "mthd", vstrs(am));
+  put(all, "h", col(std::vector<double>(nm, NA)));
+  put(all, "n", col(an));
+  put(all, "me", col(ame));
+  put(all, "mae", col(amae));
+  put(all, "rmse", col(armse));
+  put(all, "mase", col(amase));
+  put(out, "tab", tab);
+  put(out, "all", all);
+  put(out, "orig", unbox(col(orig)));
+  put(out, "per", vnum(m));
+  return true;
+}
+
+
 
 }  // namespace op
