@@ -21,6 +21,8 @@ ok("erlstf", lam = c(100, 400), mu = 1, tgt = 0.2, by = "pw")
 ok("erlstf", lam = 80, mu = 15, tgt = 10 / 3600, by = "wq")
 ok("erlstf", lam = 80, mu = 15, tgt = 0.05, by = "pab", pat = 1 / 60)
 ok("erlstf", lam = c(10, 30, 20, 5), mu = 2, tgt = 0.3, by = "pw", lag = "mean", plen = 1)
+ok("erlstf", lam = c(10, 30, 20, 5), mu = 2, tgt = 0.3, by = "pw", lag = "max")
+ok("erlstf", lam = c(10, 30, 20, 5, 7, 9), mu = 0.8, tgt = 0.3, by = "pw", lag = "mix", plen = 0.5)
 ok("erlstf", lam = c(10, 30, 20, 5), mu = 0.5, tgt = 0.8, t = 0.1, lag = "inf", plen = 2)
 bad("erlstf", lam = 1:4, mu = 1:4, lag = "mean")
 bad("erlstf", lam = 10, mu = 1, by = "x")
@@ -179,3 +181,8 @@ ok("enfal", w = c(a = 10.2, b = 9.6, c = 6.1, d = 4.5), total = 100, min = 5)
 ok("enfal", w = c(1, 1, 1), total = 2)
 bad("enfal", w = c(1, 1), total = 3, min = 2)
 ok("mtord", file = file.path(Sys.getenv("HOME"), "tmp/rev4/wops/inst/extdata/mtosamp.csv"))
+ok("ebsafe", obs = c(16, 6, 4, 16, 1, 5, 17, 12, 8, 3, 9, 9, 16, 2, 2, 2, 1, 1, 1, 9, 0, 0, 0, 5, 6, 1),
+   pred = c(13.18, 13.15, 7.16, 8.56, 3.93, 4.19, 8.26, 5.22, 6.49, 5.31, 5.75, 8.19, 6.79,
+            5.26, 5.25, 2.86, 3.41, 1.57, 1.67, 3.30, 1.92, 2.36, 1.93, 2.09, 2.98, 2.47),
+   k = rep(c(0.212, 0.268, 0.493, 0.236, 0.514, 0.472, 0.239, 0.332, 0.268, 0.328, 0.303, 0.213, 0.257), 2),
+   site = rep(1:13, 2), after = rep(c(FALSE, TRUE), each = 13))

@@ -12,7 +12,7 @@ erlstf(
   by = c("sl", "pw", "wq", "pab"),
   pat = NULL,
   cmax = NULL,
-  lag = c("none", "mean", "inf"),
+  lag = c("none", "mean", "max", "mix", "inf"),
   plen = 1,
   pre = NULL,
   pfile = NULL,
@@ -39,9 +39,9 @@ abandoning, with \code{pat}).}
 50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 the most servers to try: one whole number from 1.}
 
-\item{lag}{\code{"none"} (plain SIPP), \code{"mean"} (rate lagged by a mean
-service time) or \code{"inf"} (infinite-server offered load): see the
-section.}
+\item{lag}{\code{"none"} (plain SIPP), \code{"mean"}, \code{"max"} or \code{"mix"} (the
+rate lagged by a mean service time: average, largest, or the mixed
+rule) or \code{"inf"} (infinite-server offered load): see the section.}
 
 \item{plen}{The length of each period in the unit of time of \code{lam}
 (with \code{lag}): one positive number.}
@@ -96,7 +96,8 @@ waiting \eqn{\alpha}{alpha} takes \eqn{\beta}{beta} solving
   alpha = 1 / (1 + beta Phi(beta) / phi(beta)),}
 the limit of Erlang C as \eqn{a \to \infty}{a -> infinity} with
 \eqn{(c - a)/\sqrt{a} \to \beta}{(c - a)/sqrt(a) -> beta} (Halfin and
-Whitt 1981); it is solved by bisection on \eqn{[0, 40]} to
+Whitt 1981; Shortle et al. 2018, section 3.4, theorem 3.1 and
+equation 3.46); it is solved by bisection on \eqn{[0, 40]} to
 \eqn{10^{-12}} and given as \code{csr} when \code{by = "pw"} (else \code{NA}). For
 every period \code{beta} is \eqn{(c^* - a)/\sqrt{a}}{(c* - a)/sqrt(a)}, the
 safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}.
@@ -136,7 +137,13 @@ mean service time, averaged over the period,
 the lagged SIPP of Green, Kolesar and Soares (2001) as Green, Kolesar
 and Whitt (2007, section 4.1) describe it ("shift the arrival rate to
 the right by the mean service time before applying those simple
-stationary-model methods"). \code{"inf"} staffs at the mean of the
+stationary-model methods"), the "Lag Avg" of Green, Kolesar and
+Soares (2001, section 3.3), whose lag is \eqn{L \approx 1/\mu}{L = 1 /
+mu} (their approximation to the infinite-server lag). \code{"max"} (their
+"Lag Max") takes the largest rate in the lagged interval and \code{"mix"}
+("Lag Mix") its average where the rate rises strictly through the
+lagged interval and its largest value otherwise (their SIPP Mix rule,
+section 3.2, on the lagged interval). \code{"inf"} staffs at the mean of the
 infinite-server offered load of the cycle, \eqn{m(t) = \int_{-\infty}^t
 e^{-\mu(t - u)} \lambda(u)\, du}{m(t) = integral of exp(-mu (t - u))
 lam(u) du} (their equation 4.1 for exponential service), averaged over
@@ -173,6 +180,10 @@ s$tab$c
 erlstf(80, mu = 15, tgt = 0.2, by = "pw")$tab[, c("c", "pw", "csr")]
 }
 \references{
+Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
+\emph{Fundamentals of Queueing Theory}, 5th edition. Wiley, Hoboken, NJ.
+\doi{10.1002/9781119453765}
+
 Halfin, S. and Whitt, W. (1981). Heavy-traffic limits for queues with
 many exponential servers. \emph{Operations Research}, 29(3), 567-588.
 \doi{10.1287/opre.29.3.567}
@@ -180,7 +191,8 @@ many exponential servers. \emph{Operations Research}, 29(3), 567-588.
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
 approach for staffing service systems that have cyclic demands.
 \emph{Operations Research}, 49(4), 549-564.
-\doi{10.1287/opre.49.4.549.11228}
+\doi{10.1287/opre.49.4.549.11228} (sections 3.1 to 3.3: SIPP Max,
+SIPP Mix and the lagged variants).
 
 Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 time-varying demand when setting staffing requirements for a service
