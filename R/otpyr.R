@@ -24,15 +24,26 @@
 #' The pooled mean is the count-weighted mean of the yearly means:
 #' `proof("otpyr")`.
 #'
+#' The release is the Ontario Ministry of the Solicitor General's, in the
+#' Ontario Data Catalogue under the Open Government Licence - Ontario (see
+#' [ckanres()]); the package holds none of it. With a key, `x` is loaded
+#' by [odtab()] (its requests, checks and errors); with a data frame
+#' nothing is fetched.
+#'
 #' @param x A data frame, or the key of a table of the open data service.
 #' @param cols The column names: a named character vector with any of
 #'   `year`, `id`, `ra`, `rb`, `gender`, `age`, `mh`, `sr`, `sw`, `np`
 #'   (the placements of the row), overriding the defaults.
 #' @param years `NULL` for every fiscal year in `x`, or the years to keep.
-#' @param ord The order of the records for [plcvol()].
-#' @param keep The alert configurations counted by [alrtcx()].
+#' @param ord The order of the records for [plcvol()] (default
+#'   `"region"`).
+#' @param keep The alert configurations counted by [alrtcx()]: three-digit
+#'   codes of the flags `mh`, `sr`, `sw` in that order, 1 for yes (default
+#'   the six of the release, `c("100", "010", "110", "011", "111",
+#'   "000")`).
 #' @param base The data service, for a key (see [odtab()]).
-#' @return A data frame of class `otpyr`, one row per person-year: `id`
+#' @return A data frame of class `otpyr`, one row per person-year, in the
+#'   order [plcvol()] gives them: `id`
 #'   (the identifier of the release), `year` (the fiscal year), `n` (rows
 #'   of the release), `np` (placements, the sum of the column `np`),
 #'   `within`, `across` and `vm` (the changes of region within a record,
