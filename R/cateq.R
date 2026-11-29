@@ -17,7 +17,7 @@
 #' spread of the group effects. The function does not fit `tau` or the
 #' nuisances.
 #'
-#' @section Setting and estimand:
+#' @section Setting and notation:
 #' Row \eqn{i} has covariates \eqn{X_i}, treatment \eqn{D_i}, potential
 #' outcomes \eqn{Y_i(0), Y_i(1)} (SUTVA), fold \eqn{k(i)} and a predicted
 #' effect \eqn{\hat\tau_i = \hat\tau_{-k(i)}(X_i)}{tau_i = tau_-k(i)(X_i)}
@@ -64,6 +64,22 @@
 #' each divided by its standard error, are passed as the null statistics
 #' with the \eqn{z_g} as the observed ones. With `nrep = 0` no draws are
 #' made and `padj` is `NA`.
+#'
+#' @section Algorithm:
+#' (1) The scores \eqn{\hat\Gamma_i}{G_i} (or `score` as given). (2) In
+#' each fold the mid-ranks of \eqn{\hat\tau}{tau} and the groups
+#' \eqn{G_i}{G_i}. (3) The group means and standard errors, the
+#' differences and their \eqn{z}{z}. (4) With `nrep` above 0, the normal
+#' draws from R's generator seeded with `seed` (the caller's stream
+#' restored) and the stepdown of [wystep()]. Closed forms besides the
+#' draws; \eqn{O(n \log n + \mathrm{nrep}\, q^2)}{O(n log n + nrep q^2)}.
+#'
+#' @section Assumptions:
+#' Unconfoundedness given \eqn{X_i}{X_i}, overlap, independent rows, and
+#' rankings and nuisances fitted without the row's fold. The groups are
+#' defined by the fitted ranking, so \eqn{\theta_g}{theta_g} is an effect
+#' of that ranking, not of a population subgroup fixed in advance; the
+#' normal intervals ignore the randomness of the ranking itself.
 #'
 #' @section Edge cases:
 #' Missing values are refused. Rows with equal `tau` in a fold fall in
