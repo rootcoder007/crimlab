@@ -55,6 +55,21 @@
 #' the four; `trunc` not `TRUE` or `FALSE`; arguments that are not numeric
 #' or of different lengths (a length of 1 is repeated).
 #'
+#' @details
+#' \strong{Notation.} \eqn{\hat p}{p} = `est`, \eqn{s} = `se`, \eqn{n} =
+#' `n`, \eqn{df} = `df`, \eqn{1 - \alpha}{1 - alpha} = `level`;
+#' \eqn{n_e}, \eqn{n_e^*}{ne*} and \eqn{x^*}{x*} as above; with
+#' `trunc`, \eqn{n_e^* \leftarrow \min(n_e^*, n)}{ne* = min(ne*, n)}.
+#'
+#' \strong{Algorithm.} Closed form for each estimate: \eqn{n_e^*}{ne*},
+#' then the limits by beta or normal quantiles; no iteration.
+#'
+#' \strong{Assumptions.} The design-based \eqn{s} is a consistent
+#' standard error with \eqn{df} degrees of freedom; the modified intervals
+#' then approximate the coverage of the corresponding binomial ones at
+#' the effective size, which is a heuristic, not an exact result, for
+#' complex designs.
+#'
 #' @param est The estimated proportion, from 0 to 1.
 #' @param se Its standard error.
 #' @param n The number of respondents of the sample (unweighted).
@@ -165,6 +180,13 @@ svypci <- function(
 #' freedom is itself uncertain. Missing values: a missing count with
 #' \eqn{c > c_h}{cv > cvhi} still gives `"unacceptable"`; otherwise a
 #' missing count, or a missing `cv` with enough observations, gives `NA`.
+#'
+#' \strong{Notation and algorithm.} As in the display: an elementwise
+#' comparison with the thresholds.
+#'
+#' \strong{Assumptions.} The thresholds are a release rule, not a
+#' statistical test; the grade is only as good as the coefficient of
+#' variation supplied.
 #'
 #' @param cv The coefficient of variation of the estimate, in per cent (as
 #'   [svymx()] reports it).
