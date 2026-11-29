@@ -51,6 +51,14 @@
 #' [gtmp()] gives \eqn{m} and its reciprocal, the ratio with \eqn{f = 0}{f =
 #' 0}; [lrpost()] turns the ratio into a posterior probability.
 #'
+#' @section Algorithm:
+#' The closed form above, element by element (arguments recycled).
+#'
+#' @section Assumptions:
+#' A false positive probability that is the same for every case of the
+#' laboratory, independent of the profiles' match; its value is an input
+#' (from proficiency tests, say), and its uncertainty is not carried.
+#'
 #' @param m The match probability: numbers above 0, at most 1.
 #' @param f The false positive probability: numbers from 0, below 1.
 #' @param fn The false negative probability: numbers from 0, below 1.
