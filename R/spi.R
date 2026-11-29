@@ -29,6 +29,28 @@
 #' targets that have a value: with targets on a regular grid, the mean of
 #' the interpolated surface over the zone.
 #'
+#' @details
+#' \strong{Notation.} Monitors \eqn{m = 1, \dots, M}{m = 1, ..., M} at
+#' \eqn{(x_m, y_m)} with values \eqn{v_m}; targets \eqn{t} at \eqn{(x_t,
+#' y_t)}; with `lonlat = TRUE`, \eqn{d_{tm}}{d_tm} is the haversine
+#' distance \eqn{2 R \arcsin \sqrt{\sin^2(\Delta\varphi / 2) +
+#' \cos\varphi_t \cos\varphi_m \sin^2(\Delta\lambda / 2)}}{2 R asin(sqrt(
+#' sin^2(dphi / 2) + cos(phi_t) cos(phi_m) sin^2(dlambda / 2)))} in km,
+#' \eqn{R = 6371.0088}, latitude \eqn{\varphi}{phi} and longitude
+#' \eqn{\lambda}{lambda} in radians.
+#'
+#' \strong{Algorithm.} For each target, one scan of the monitors with a
+#' value: those at distance 0 decide alone; else those with \eqn{d_{tm}
+#' \le}{d_tm <=} `rad` are partially sorted by (distance, monitor
+#' index) and the first `k` (all when `k = 0`) are weighted. `used` is
+#' the number of monitors averaged. Zonal means are plain means of the
+#' zone's targets with a value; `n` counts them.
+#'
+#' \strong{Assumptions.} IDW is a deterministic interpolator: it gives
+#' no standard error, its value lies between the smallest and largest
+#' monitor used, and it assumes that nearer monitors resemble the target
+#' more, with no account of the monitors' clustering or of anisotropy.
+#'
 #' @param mx,my The coordinates of the monitors.
 #' @param mv The value of each monitor (`NA` allowed).
 #' @param tx,ty The coordinates of the targets.
@@ -126,6 +148,35 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' They ignore the choice of the bandwidth, so local tests from them are
 #' too optimistic; maps of local coefficients describe the data and are
 #' not separate findings for each place.
+#'
+#' @details
+#' \strong{Notation.} Observations \eqn{i, j = 1, \dots, n}{i, j = 1, ...,
+#' n} at \eqn{(u_i, v_i)} and time \eqn{t_i}; \eqn{d_s} the Euclidean
+#' distance of \eqn{(u, v)} (the haversine in km with `lonlat`),
+#' \eqn{d_t = |t_i - t_j|}{dt = |t_i - t_j|}; \eqn{x_i} the row of the
+#' regressors, an intercept first when `cons = TRUE`; \eqn{p} its length.
+#'
+#' \strong{Algorithm.} For each pair \eqn{(h, \tau)}{(h, tau)} of the
+#' grid (all of `h` crossed with all of `tau`), every local fit is made:
+#' \eqn{A_i = X^\top W_i X}{A_i = X'W_i X} inverted by Cholesky (a
+#' singular \eqn{A_i} is refused), \eqn{S_{ii} = x_i^\top A_i^{-1}
+#' x_i}{S_ii = x_i' A_i^-1 x_i} (\eqn{w_{ii} = 1}), the loo residual
+#' \eqn{e_i / (1 - S_{ii})}{e_i / (1 - S_ii)} (exactly the residual of
+#' the weighted fit at \eqn{i} without observation \eqn{i}), `trs`
+#' \eqn{= \mathrm{tr} S}{= tr S}, `trss` \eqn{= \mathrm{tr}(S^\top
+#' S)}{= tr(S'S)}, `edf` \eqn{= n - 2\,\mathrm{tr} S +
+#' \mathrm{tr}(S^\top S)}{= n - 2 tr S + tr(S'S)} and `sigma2` \eqn{=
+#' \mathrm{RSS} / \mathrm{edf}}{= RSS / edf}; `aicc` is `NaN` when
+#' \eqn{n - 2 - \mathrm{tr} S \le 0}{n - 2 - tr S <= 0}. The pair with
+#' the smallest `crit` (the first on ties) is refitted and returned;
+#' `r2` \eqn{= 1 - \mathrm{RSS} / \sum_i (y_i - \bar y)^2}{= 1 - RSS /
+#' sum (y_i - ybar)^2}. Cost \eqn{O(n^2 p^2)}{O(n^2 p^2)} per pair.
+#'
+#' \strong{Assumptions.} Independent errors with a common variance; the
+#' coefficients vary smoothly over space and time at the scale of
+#' \eqn{h}; the standard errors treat \eqn{h} and \eqn{\tau}{tau} as
+#' fixed and the local fits as unbiased. No test of nonstationarity is
+#' made.
 #'
 #' @param y The outcome: finite numbers.
 #' @param x The regressors: a numeric matrix or data frame, one row per
@@ -228,6 +279,24 @@ print.gtwreg <- function(x, ...) {
 #' \eqn{N_a = N}). A rule is an association in these data, not a cause. Two
 #' levels of one variable never occur together, so no rule joins them, and a
 #' pair of levels never observed together is no rule.
+#'
+#' @details
+#' \strong{Notation.} Observations \eqn{i = 1, \dots, N}{i = 1, ..., N}
+#' with one level \eqn{a} of `x` and one level \eqn{b} of `y`; the items
+#' are the levels of either variable, named `name=level`.
+#'
+#' \strong{Algorithm.} One cross-tabulation gives \eqn{N_a}, \eqn{N_b}
+#' and \eqn{N_{ab}}{N_ab}. The candidate rules are \eqn{\{\} \Rightarrow
+#' b}{{} => b} for every level of either variable (with `empty`), and
+#' \eqn{a \Rightarrow b}{a => b} for every pair of levels of the two
+#' variables in either direction; a rule is kept when its support is at
+#' least `minsup` and its confidence at least `minconf` (the same
+#' thresholds as Apriori, which with two variables finds exactly these
+#' rules).
+#'
+#' \strong{Assumptions.} None beyond the counts: the measures are
+#' descriptive shares of these data, with no sampling error or test, and
+#' a rule found among many candidates can be chance.
 #'
 #' @param x,y The two variables: factors (their levels, in order) or
 #'   vectors (their sorted values), one value per observation, no `NA`.
