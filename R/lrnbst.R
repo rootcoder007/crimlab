@@ -168,6 +168,12 @@
 #' per cent of their total; it describes this fit, falls on columns with
 #' many cut points, and is not a test or a causal effect.
 #'
+#' @section Assumptions:
+#' None for the fit, an algorithm defined for any data. Its forecasts
+#' assume new rows drawn like the training rows; the cross-validation
+#' error estimates that, with folds assumed independent. The trees'
+#' variable importances and partial effects are not causal effects.
+#'
 #' @param x The predictors, at least two rows, no missing values: a
 #'   numeric matrix, or a data frame whose numeric columns are numbers (an
 #'   ordered factor counts as the ranks of its levels) and whose factor,
