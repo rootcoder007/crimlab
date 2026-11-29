@@ -86,8 +86,8 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     matches, the relationship given by the probabilities :math:`k_0, k_1, k_2` that the
     two share 0, 1 or 2 alleles identical by descent (the names of ``kinidx()``:
     parent, sibling, half, cousin). The four alleles of the two people reduce to the
-    sets that are not identical by descent, and the sampling formula :math:`\\Pr(u \\mid
-    n_u \\text{ of } n) = [n_u \\theta + (1 - \\theta) p_u] / [1 + (n - 1) \\theta]` (Weir
+    sets that are not identical by descent, and the sampling formula
+    :math:`\\Pr(u \\mid n_u \\text{ of } n) = [n_u \\theta + (1 - \\theta) p_u] / [1 + (n - 1) \\theta]` (Weir
     2021, eq. 12.3) gives each set's chance, so that
 
     .. math::
@@ -101,9 +101,9 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     with :math:`M_{uu}` and :math:`M_{uv}` the unrelated match probabilities above
     (Weir 2021, sec. 12.2.2.1; checked by derivation from the sampling formula). ``mp``
     is then the chance that the relative has the profile, and ``log10lr`` the weight of
-    the evidence for the person against the relative as the source. With :math:`\\theta
-    = 0` and full siblings a homozygote gives :math:`(1 + p)^2 / 4`, the ratio :math:`4
-    / (1 + p)^2` of Weir (2021, sec. 12.2.2). ``rel = c(1, 0, 0)`` gives the unrelated
+    the evidence for the person against the relative as the source. With
+    :math:`\\theta = 0` and full siblings a homozygote gives :math:`(1 + p)^2 / 4`, the ratio
+    :math:`4 / (1 + p)^2` of Weir (2021, sec. 12.2.2). ``rel = c(1, 0, 0)`` gives the unrelated
     values. The loci are still multiplied, which assumes that the relationship acts
     independently at each locus.
 
@@ -136,12 +136,12 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     with :math:`P_l(s)` the product-rule probability (or that with ``f``) at locus
     :math:`l` with the frequencies of subpopulation :math:`s`; this is not the product
     rule on averaged frequencies. ``log10mp`` is :math:`\\log_{10} P`, computed as
-    :math:`m + \\log_{10} \\sum_s w_s 10^{L_s - m}` with :math:`L_s` the subpopulation's
-    log10 probability and :math:`m` their largest; ``locus$mp`` is the mixed
-    probability of each locus alone, :math:`\\sum_s w_s P_l(s)`, whose product is not
-    :math:`P`; ``sub`` gives :math:`L_s` and the posterior :math:`w_s 10^{L_s} / \\sum_t
-    w_t 10^{L_t}` of each subpopulation given the profile. ``w`` is not combined with
-    :math:`\\theta` or ``rel`` here.
+    :math:`m + \\log_{10} \\sum_s w_s 10^{L_s - m}` with :math:`L_s` the subpopulation's log10
+    probability and :math:`m` their largest; ``locus$mp`` is the mixed probability of
+    each locus alone, :math:`\\sum_s w_s P_l(s)`, whose product is not :math:`P`; ``sub``
+    gives :math:`L_s` and the posterior :math:`w_s 10^{L_s} / \\sum_t w_t 10^{L_t}` of each
+    subpopulation given the profile. ``w`` is not combined with :math:`\\theta` or
+    ``rel`` here.
 
     **References**
 
@@ -298,9 +298,9 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
     court may not let an expert state one.
 
     The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett (2021,
-    ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 ``lrpost(0.997 / 0.015,
-    0.0034)`` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3) discusses reporting a
-    table of prior against posterior probabilities.
+    ch. 3, sec. 3.2) work the ELISA example, whose 0.1848
+    ``lrpost(0.997 / 0.015, 0.0034)`` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3)
+    discusses reporting a table of prior against posterior probabilities.
 
     **References**
 
@@ -379,10 +379,10 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
 
        P_x(U) = \\sum_{T \\subseteq U} (-1)^{|T|} \\Big(P - \\sum_{j \\in T} p_j\\Big)^{2x},
 
-    (0 when :math:`U` has more than :math:`2x` alleles), and :math:`\\mathrm{LR} =
-    P_{x_p}(U_p) / P_{x_d}(U_d)` (Weir et al. 1997). Combine loci by multiplying their
-    ratios. A mixture read without peak heights can be explained in more ways than the
-    two accounts compared; the ratio weighs only those two.
+    (0 when :math:`U` has more than :math:`2x` alleles), and
+    :math:`\\mathrm{LR} = P_{x_p}(U_p) / P_{x_d}(U_d)` (Weir et al. 1997). Combine loci by
+    multiplying their ratios. A mixture read without peak heights can be explained in
+    more ways than the two accounts compared; the ratio weighs only those two.
 
     Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
     excluded, which is ``den`` with no alleles to explain and one unknown.
@@ -458,29 +458,30 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     is innocent of the offence.
 
     Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives ``post``, whose odds are
-    :math:`1 / ((N - n) m)` under equal priors, and the expected count :math:`n m` and
-    the chance :math:`1 - (1 - m)^n` of at least one adventitious match.
+    :math:`1 / ((N - n) m)` under equal priors, and the expected count :math:`n m` and the
+    chance :math:`1 - (1 - m)^n` of at least one adventitious match.
 
     **Prior, two pairs of hypotheses, and Dawid's factor**
 
     Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence :math:`E`
     is that one person, Smith, of the :math:`n` in the database matches and the others
     do not; :math:`\\pi` = ``prior`` is the prior probability that Smith is the donor
-    and :math:`\\delta` = ``delta`` that the donor is in the database (:math:`\\pi \\le
-    \\delta`). For :math:`H_1`: Smith is the donor, against :math:`H_2`: he is not, and
-    for :math:`H_1'`: the donor is in the database, against :math:`H_2'`: he is not,
+    and :math:`\\delta` = ``delta`` that the donor is in the database
+    (:math:`\\pi \\le \\delta`). For :math:`H_1`: Smith is the donor, against :math:`H_2`:
+    he is not, and for :math:`H_1'`: the donor is in the database, against
+    :math:`H_2'`: he is not,
 
     .. math::
 
        \\mathrm{lrs} = \\frac{1 - \\pi}{(1 - \\delta) m}, \\quad \\mathrm{lrd} = \\frac{\\pi}{\\delta m}, \\quad \\mathrm{fac} = \\frac{\\pi / (1 - \\pi)}{\\delta / (1 - \\delta)},
 
     and both pairs give the posterior odds :math:`\\pi / ((1 - \\delta) m)`, so ``post``
-    :math:`= 1 / (1 + (1 - \\delta) m / \\pi)`. ``fac``, at most 1, is the factor moved
-    from the prior odds to the likelihood ratio when the second pair replaces the
-    first: ``lrd = fac * lrs``. With ``pop`` the priors are uniform, :math:`\\pi = 1/N`
-    and :math:`\\delta = n/N`, which gives :math:`\\mathrm{lrs} = (N - 1)/((N - n) m)`,
-    :math:`\\mathrm{lrd} = 1/(n m)` and the ``post`` above. With :math:`n = N`
-    (``delta`` of 1), ``lrs`` is infinite and ``post``
+    :math:`= 1 / (1 + (1 - \\delta) m / \\pi)`. ``fac``, at most 1, is the factor moved from the
+    prior odds to the likelihood ratio when the second pair replaces the first:
+    ``lrd = fac * lrs``. With ``pop`` the priors are uniform, :math:`\\pi = 1/N` and
+    :math:`\\delta = n/N`, which gives :math:`\\mathrm{lrs} = (N - 1)/((N - n) m)`,
+    :math:`\\mathrm{lrd} = 1/(n m)` and the ``post`` above. With :math:`n = N` (``delta`` of
+    1), ``lrs`` is infinite and ``post``
 
     - The match probability is treated as known and the same for everyone; relatives and its estimation error are not allowed for.
 
@@ -494,12 +495,12 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
 
        \\mathrm{pair} = 1 - \\prod_{k=1}^{n-1} (1 - k m) \\approx 1 - e^{-n(n-1)m/2}.
 
-    The product is computed exactly, as the sum of :math:`\\log(1 - k m)`, for :math:`n`
-    up to :math:`10^7`; above that from the first three terms of its series,
-    :math:`-\\sum_j m^j S_j / j` with :math:`S_j = \\sum_{k<n} k^j`, whose omitted terms
-    are below double precision wherever ``pair`` is not already 1. ``pair`` is 1 when
-    :math:`(n - 1) m \\ge 1`, 0 for :math:`n = 1`, and ``NA`` when :math:`n` is not a
-    whole number.
+    The product is computed exactly, as the sum of :math:`\\log(1 - k m)`, for :math:`n` up
+    to :math:`10^7`; above that from the first three terms of its series,
+    :math:`-\\sum_j m^j S_j / j` with :math:`S_j = \\sum_{k<n} k^j`, whose omitted terms are
+    below double precision wherever ``pair`` is not already 1. ``pair`` is 1 when
+    :math:`(n - 1) m \\ge 1`, 0 for :math:`n = 1`, and ``NA`` when :math:`n` is not a whole
+    number.
 
     **References**
 
@@ -680,10 +681,10 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
     -----
 
     The curves are drawn against :math:`\\log_{10}` of the ratio: a point at :math:`t`
-    has height :math:`\\frac{1}{N}\\#\\{i : \\log_{10}\\mathrm{LR}_i \\ge t\\}` over the
-    :math:`N` ratios of that kind. The height of the different-source curve at 0 is the
-    rate of misleading evidence in favour of the same source; one minus the height of
-    the same-source curve just above 0 is the rate in favour of different sources.
+    has height :math:`\\frac{1}{N}\\#\\{i : \\log_{10}\\mathrm{LR}_i \\ge t\\}` over the :math:`N`
+    ratios of that kind. The height of the different-source curve at 0 is the rate of
+    misleading evidence in favour of the same source; one minus the height of the
+    same-source curve just above 0 is the rate in favour of different sources.
 
     Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the rates of
     misleading evidence read off them; they count the values greater than a point, the
@@ -844,28 +845,28 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
 
        \\mathrm{KI} = k_0 + k_1 \\frac{P(G_2 \\mid G_1, 1)}{P(G_2)} + k_2 \\frac{P(G_2 \\mid G_1, 2)}{P(G_2)},
 
-    with :math:`P(G_2)` the product-rule chance of the second genotype and :math:`P(G_2
-    \\mid G_1, j)` its chance given the first when :math:`j` alleles are shared by
-    descent. For :math:`G_1 = ab` with frequencies :math:`p_a, p_b`, the second ratio
-    is :math:`1/(2 p_a p_b)` when :math:`G_2 = G_1` is heterozygous, :math:`1/p_a^2`
+    with :math:`P(G_2)` the product-rule chance of the second genotype and
+    :math:`P(G_2 \\mid G_1, j)` its chance given the first when :math:`j` alleles are
+    shared by descent. For :math:`G_1 = ab` with frequencies :math:`p_a, p_b`, the second
+    ratio is :math:`1/(2 p_a p_b)` when :math:`G_2 = G_1` is heterozygous, :math:`1/p_a^2`
     when it is the homozygote :math:`aa`, and 0 otherwise; the first adds, for each
     allele of :math:`G_1` that :math:`G_2` carries, :math:`1/(4 p)` (or :math:`1/(2 p)`
     when :math:`G_2` is homozygous), with :math:`p` that allele's frequency. The named
     relationships use :math:`(k_0, k_1, k_2)` = (0, 1, 0) for parent and child, (1/4,
     1/2, 1/4) for full siblings, (1/2, 1/2, 0) for half siblings, grandparent or uncle,
     and (3/4, 1/4, 0) for first cousins. The combined index is the product over loci,
-    :math:`\\mathrm{KI} = \\prod_l \\mathrm{KI}_l`, and ``post`` is :math:`\\mathrm{KI} /
-    (1 + \\mathrm{KI})`, the probability of the relationship when it and no relationship
-    were equally likely beforehand.
+    :math:`\\mathrm{KI} = \\prod_l \\mathrm{KI}_l`, and ``post`` is
+    :math:`\\mathrm{KI} / (1 + \\mathrm{KI})`, the probability of the relationship when it
+    and no relationship were equally likely beforehand.
 
     **Coancestry**
 
     With :math:`\\theta` = ``theta`` above 0, the alleles of the two people that are not
-    identical by descent are drawn by the sampling formula :math:`\\Pr(y \\mid n_y \\text{
-    of } n) = [n_y \\theta + (1 - \\theta) p_y] / [1 + (n - 1) \\theta]` (Weir 2021, eq.
-    12.3), as Weir (2021, sec. 12.2.2.1) does for related people in a structured
-    population. For :math:`G_1 = ab` and :math:`G_2 = cd`, with :math:`\\Pr(\\cdot \\mid
-    S)` the formula after the alleles :math:`S`,
+    identical by descent are drawn by the sampling formula
+    :math:`\\Pr(y \\mid n_y \\text{ of } n) = [n_y \\theta + (1 - \\theta) p_y] / [1 + (n - 1) \\theta]` (Weir
+    2021, eq. 12.3), as Weir (2021, sec. 12.2.2.1) does for related people in a
+    structured population. For :math:`G_1 = ab` and :math:`G_2 = cd`, with
+    :math:`\\Pr(\\cdot \\mid S)` the formula after the alleles :math:`S`,
 
     .. math::
 
@@ -875,9 +876,10 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     over the orderings :math:`(x, y)` of :math:`G_2` (one for a homozygote: :math:`x`
     the allele shared by descent, :math:`y` the other), and :math:`n_x(ab)` counts
     :math:`x` in :math:`G_1`. With :math:`\\theta = 0` this is the index above. For
-    example :math:`G_1 = uv`, :math:`G_2 = uw` gives :math:`k_0 + k_1 (1 + 2\\theta) /
-    (4 [\\theta + (1 - \\theta) p_u])`. The frequency of an allele of :math:`G_2` that
-    :math:`G_1` lacks cancels, so ``freq`` still holds only those of ``g1``.
+    example :math:`G_1 = uv`, :math:`G_2 = uw` gives
+    :math:`k_0 + k_1 (1 + 2\\theta) / (4 [\\theta + (1 - \\theta) p_u])`. The frequency of an allele of
+    :math:`G_2` that :math:`G_1` lacks cancels, so ``freq`` still holds only those of
+    ``g1``.
 
     The index weighs the DNA for one relationship against one alternative; it is not
     the probability that the people are related, and ``post`` depends on prior odds of
@@ -983,8 +985,10 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     of the child's other allele when the mother passes :math:`g` (0 when :math:`g` is
     not in :math:`C`). :math:`X` is the chance of the child's genotype given the mother
     and the alleged father, :math:`Y` its chance given the mother and an unrelated man.
-    The combined index is the product over loci and ``post`` is :math:`\\mathrm{PI} / (1 + \\mathrm{PI})`, as for ``kinidx()``. A probability of paternity at prior odds of 1
-    is a convention, not a finding: other priors give other values.
+    The combined index is the product over loci and ``post`` is
+    :math:`\\mathrm{PI} / (1 + \\mathrm{PI})`, as for ``kinidx()``. A probability of
+    paternity at prior odds of 1 is a convention, not a finding: other priors give
+    other values.
 
     With :math:`\\theta` = ``theta`` above 0 (Weir 2021, sec. 12.2.2.2, Table 12.4),
     :math:`X` is unchanged and the paternal allele of an unrelated father is drawn

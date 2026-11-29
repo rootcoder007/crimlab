@@ -49,10 +49,9 @@ def plcvol(ra: Any, rb: Any, id: Any, ord: Any = "region") -> Any:  # noqa: A002
     ``"region"`` sorts each person-year's records by ``ra`` (the order of the published
     analysis code), under which ``across`` is the number of distinct regions at
     placement less one and no longer depends on how the rows arrived; ``"given"`` keeps
-    the rows in the order given. See ``proof("plcvol")``: ``0 <= v <= 2R - 1``, with
-    equality possible; ``v = 0`` when every record stays in one region; the count is
-    unchanged by an injective relabelling of the regions and can fall when two regions
-    are merged.
+    the rows in the order given. See ``proof("plcvol")``: ``0 <= v <= 2R - 1``, with equality
+    possible; ``v = 0`` when every record stays in one region; the count is unchanged by
+    an injective relabelling of the regions and can fall when two regions are merged.
 
     Rows missing ``id``, ``ra`` or ``rb`` are dropped. The work is one ordering of the
     rows, ``O(n log n)`` for ``n`` rows, then one pass.
@@ -106,13 +105,13 @@ def alrtcx(flags: Any, id: Any, keep: Any = None) -> Any:  # noqa: A002
     From the R help page:
 
     ``cx = 1`` holds exactly when two records are in different configurations: a record
-    without alerts and one with a single alert give ``cx = 1``, while one record with
-    all three alerts gives ``cx = 0``. The count measures change of alert state over
-    the records, not alerts held at once (``proof("alrtcx")``). It does not depend on
-    the order of the records or on an injective relabelling of the configurations,
-    never falls when a record is added, and is at most the number of configurations
-    allowed. ``keep`` restricts the count to the configurations given (the published
-    analysis counts the six seen in the release and ignores any other). The work is
+    without alerts and one with a single alert give ``cx = 1``, while one record with all
+    three alerts gives ``cx = 0``. The count measures change of alert state over the
+    records, not alerts held at once (``proof("alrtcx")``). It does not depend on the
+    order of the records or on an injective relabelling of the configurations, never
+    falls when a record is added, and is at most the number of configurations allowed.
+    ``keep`` restricts the count to the configurations given (the published analysis
+    counts the six seen in the release and ignores any other). The work is
     ``O(n log n)``. Records with ``id`` or any flag missing, or with a flag in none of
     the accepted forms, are dropped; ``anyal`` looks at every configuration, counted or
     not.
@@ -311,7 +310,7 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     Returns
     -------
     A list: margA named list, one named numeric vector per node: its distribution given
-    the evidence (the prior marginal without evidence). pev:math:`P(E)`, the
+    the evidence (the prior marginal without evidence). pev\ :math:`P(E)`, the
     probability of the evidence (1 without evidence).
 
     Errors: tables that are not probabilities or do not sum to 1 over the node's states
@@ -338,9 +337,9 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
 
     Discrete variables :math:`X_1, \dots, X_V` (the nodes) on a directed acyclic graph;
     :math:`\mathrm{pa}(v)` are the parents of :math:`v`. Each node carries a
-    conditional probability table :math:`P(X_v = x \mid X_{\mathrm{pa}(v)} = z)`, a
-    table of prior probabilities for a node without parents. The joint distribution is
-    the product (the factorisation that defines the network)
+    conditional probability table :math:`P(X_v = x \mid X_{\mathrm{pa}(v)} = z)`, a table of
+    prior probabilities for a node without parents. The joint distribution is the
+    product (the factorisation that defines the network)
 
     .. math::
 
@@ -358,10 +357,10 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     to the product of the numbers of states, so networks whose joint table exceeds
     :math:`10^6` cells are refused (junction-tree propagation, which handles large
     sparse networks, is not implemented). A likelihood ratio for evidence :math:`E`
-    between two states :math:`a, b` of a node :math:`h` is :math:`P(E \mid h = a) / P(E
-    \mid h = b)`: run ``bnet()`` with :math:`h` fixed at each state and divide the two
-    ``pev``, or, as Dawid and Mortera do, put a uniform prior on :math:`h` and take the
-    posterior odds.
+    between two states :math:`a, b` of a node :math:`h` is
+    :math:`P(E \mid h = a) / P(E \mid h = b)`: run ``bnet()`` with :math:`h` fixed at each state
+    and divide the two ``pev``, or, as Dawid and Mortera do, put a uniform prior on
+    :math:`h` and take the posterior odds.
 
     **Worked example**
 
@@ -542,23 +541,23 @@ def ncvjn(inc: Any, per: Any = None, hh: Any = None, unit: Any = "incident",
 
     ``unit = "incident"``: a row per record of ``inc``, with the columns of the person
     record (``IDPER``, ``YEARQ``) and of the household record (``IDHH``, ``YEARQ``)
-    that ``inc`` does not already have. ``unit = "person"``: a row per record of
-    ``per``, with its household's columns and ``nvic`` and ``vwt``, the series-adjusted
-    count of the person's victimisations in that interview and the sum of their
-    series-adjusted weights (0 without any). ``unit = "household"``: a row per record
-    of ``hh``, with ``nvic`` and ``vwt`` over every victimisation reported in the
-    household in that interview, personal ones included.
+    that ``inc`` does not already have. ``unit = "person"``: a row per record of ``per``,
+    with its household's columns and ``nvic`` and ``vwt``, the series-adjusted count of
+    the person's victimisations in that interview and the sum of their series-adjusted
+    weights (0 without any). ``unit = "household"``: a row per record of ``hh``, with
+    ``nvic`` and ``vwt`` over every victimisation reported in the household in that
+    interview, personal ones included.
 
     The weights (collection-year weights, the ones BJS uses for annual estimates):
     ``whh``, the household weight ``WGTHHCY``; ``wper``, the person weight
     ``WGTPERCY``; ``wvic``, the victimisation weight ``WGTVICCY``; ``nser``, the series
-    count; and ``wser = wvic * nser``, the series-adjusted victimisation weight. A
-    series is six or more similar victimisations the respondent cannot tell apart,
-    recorded once; BJS counts it as the number reported (``V4016``), at most ``cap``
-    (10), and as 6 when the number is not known (``V4016`` 997 or 998). A record is not
-    a series when ``V4017`` is 1 or 8, ``V4018`` 2 or 8, or ``V4019`` 1 or 8 (Shook-Sa,
-    Couzens and Berzofsky 2015, appendix A; Lauritsen et al. 2012). In symbols, the
-    series count and the series-adjusted weight of victimisation :math:`l` are
+    count; and ``wser = wvic * nser``, the series-adjusted victimisation weight. A series
+    is six or more similar victimisations the respondent cannot tell apart, recorded
+    once; BJS counts it as the number reported (``V4016``), at most ``cap`` (10), and
+    as 6 when the number is not known (``V4016`` 997 or 998). A record is not a series
+    when ``V4017`` is 1 or 8, ``V4018`` 2 or 8, or ``V4019`` 1 or 8 (Shook-Sa, Couzens
+    and Berzofsky 2015, appendix A; Lauritsen et al. 2012). In symbols, the series
+    count and the series-adjusted weight of victimisation :math:`l` are
 
     .. math::
 
@@ -569,12 +568,12 @@ def ncvjn(inc: Any, per: Any = None, hh: Any = None, unit: Any = "incident",
     and ``"household"``, ``year`` is the collection year, the year of ``YEARQ``; the
     incident unit has no ``year`` column.
 
-    Coded variables may be numbers or the labelled text of the ICPSR exports (``"(1)
-    1-5 incidents (not a \"series\")"``): the number in brackets is the code.
+    Coded variables may be numbers or the labelled text of the ICPSR exports
+    (``"(1) 1-5 incidents (not a \"series\")"``): the number in brackets is the code.
 
     Errors: a table that is not a data frame; a key or weight column missing; ``per``
-    missing for ``unit = "person"``, ``hh`` for ``unit = "household"``; ``cap`` not a
-    whole number from 6.
+    missing for ``unit = "person"``, ``hh`` for ``unit = "household"``; ``cap`` not a whole
+    number from 6.
 
     **References**
 
@@ -672,11 +671,10 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     estimates its slope rather than fixing it. Without ``expo`` every exposure is 1 and
     the fit is the one above.
 
-    The algorithm: for given ``beta``, ``log sigma`` (and ``log theta``), each
-    cluster's mode of the random intercept is found by Newton's method on its
-    one-dimensional log-density, all clusters at once (``O(n)`` per step, quadratic
-    convergence); the Laplace approximation of the marginal log-likelihood is then a
-    sum over clusters,
+    The algorithm: for given ``beta``, ``log sigma`` (and ``log theta``), each cluster's
+    mode of the random intercept is found by Newton's method on its one-dimensional
+    log-density, all clusters at once (``O(n)`` per step, quadratic convergence); the
+    Laplace approximation of the marginal log-likelihood is then a sum over clusters,
 
     .. math::
 
@@ -778,9 +776,9 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
 
     The question it answers: do person-years with complex alert profiles see more
     regional placement changes than comparable person-years without? In symbols, with
-    :math:`\bar v_1` and :math:`\bar v_0` the mean changes (``vm``) of person-years
-    with and without complex alerts, ``crude`` is :math:`\bar v_1 / \bar v_0` on the
-    whole sample. On the matched frame (``nm`` rows), the count model is
+    :math:`\bar v_1` and :math:`\bar v_0` the mean changes (``vm``) of person-years with
+    and without complex alerts, ``crude`` is :math:`\bar v_1 / \bar v_0` on the whole
+    sample. On the matched frame (``nm`` rows), the count model is
 
     .. math::
 
@@ -790,19 +788,19 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
     :math:`u_j` the normal random intercept of regional cluster :math:`j` (Poisson or
     negative binomial, ``cntmix()``); ``irr`` is :math:`\exp(\hat\beta)`, with ``lo``
     and ``hi`` its interval from ``cntmix()``. With :math:`m_1` and :math:`m_0` the
-    matched means (``vm1m``, ``vm0m``), :math:`q_1` and :math:`q_0 = 1 - q_1` the
-    matched shares of the two groups (one half each after one-to-one matching) and
-    :math:`K` the largest matched count (``ymax``), the no-assumption bounds on the
-    average effect are
+    matched means (``vm1m``, ``vm0m``), :math:`q_1` and :math:`q_0 = 1 - q_1` the matched
+    shares of the two groups (one half each after one-to-one matching) and :math:`K`
+    the largest matched count (``ymax``), the no-assumption bounds on the average
+    effect are
 
     .. math::
 
        [\, q_1 m_1 - q_0 m_0 - q_1 K, \ q_1 m_1 + q_0 K - q_0 m_0 \,]
 
     (``mlo``, ``mhi``; Manski 1990), and under monotone treatment response and monotone
-    treatment selection together the bounds are :math:`[0, m_1 - m_0]` (``bhi`` the
-    upper end; Manski and Pepper 2000). A ``bhi`` below 0 means the data contradict the
-    two assumptions together.
+    treatment selection together the bounds are :math:`[0, m_1 - m_0]` (``bhi`` the upper
+    end; Manski and Pepper 2000). A ``bhi`` below 0 means the data contradict the two
+    assumptions together.
 
     Read ``irr`` as the ratio of expected changes, complex against not, among matched
     person-years of the same age group, gender and year: above 1, more changes with
@@ -812,8 +810,8 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
     beside it.
 
     A single fiscal year cannot identify a year term: ``by = "pool"`` with one year and
-    ``yterm = TRUE`` is refused; ``by = "year"`` drops the term in each year and says
-    so. A sample with no complex person-year, or none without, is refused, naming it.
+    ``yterm = TRUE`` is refused; ``by = "year"`` drops the term in each year and says so. A
+    sample with no complex person-year, or none without, is refused, naming it.
 
     ``proof("cxvol")`` names the machine-checked theorems behind this measure.
 
@@ -881,9 +879,9 @@ def cxdml(x: Any, by: Any = "pool", yterm: Any = True, lrn: Any = "forest", ntre
     -----
 
     With :math:`\hat g_d(X)` the cross-fitted outcome regressions for :math:`cx = d`,
-    :math:`\hat m(X)` the cross-fitted propensity (kept in :math:`[trim, 1 - trim]`)
-    and :math:`D` the indicator of complex alerts, the ATE is the mean of the
-    orthogonal score
+    :math:`\hat m(X)` the cross-fitted propensity (kept in :math:`[trim, 1 - trim]`) and
+    :math:`D` the indicator of complex alerts, the ATE is the mean of the orthogonal
+    score
 
     .. math::
 
@@ -891,10 +889,10 @@ def cxdml(x: Any, by: Any = "pool", yterm: Any = True, lrn: Any = "forest", ntre
 
     and the ATTE the solution of the score of the treated (Chernozhukov et al. 2018,
     sec. 5.1), both with the standard errors of ``dmlx()`` and intervals
-    :math:`\hat\theta \pm 1.96 \, se`. The effects are differences in expected changes
-    per person-year (additive), not ratios as in ``cxvol()``. They rest on the
-    covariates holding every common cause of alerts and changes, which records of this
-    kind do not guarantee.
+    :math:`\hat\theta \pm 1.96 \, se`. The effects are differences in expected changes per
+    person-year (additive), not ratios as in ``cxvol()``. They rest on the covariates
+    holding every common cause of alerts and changes, which records of this kind do not
+    guarantee.
 
     ``proof("cxdml")`` names the machine-checked theorems behind this measure.
 
@@ -932,9 +930,9 @@ def lrncmp(x: Any, y: Any, lrns: Any = None, test: Any = None, nfold: Any = 5, c
         The outcomes: 0 or 1 (or ``FALSE``/``TRUE``), one per case.
     lrns
         The learners: built-in names (``"glm"``, ``"lasso"``, ``"forest"``), or a named
-        list whose elements are such a name or a list with functions ``fit(x, y, w,
-        par)`` and ``pred(m, newx)`` and optionally ``grid`` (a list of tuning values)
-        and ``size(m)``.
+        list whose elements are such a name or a list with functions ``fit(x, y, w, par)``
+        and ``pred(m, newx)`` and optionally ``grid`` (a list of tuning values) and
+        ``size(m)``.
     test
         The test cases: a share of the cases in (0, 1) drawn at random, or a logical
         vector, one per case.
@@ -982,23 +980,23 @@ def lrncmp(x: Any, y: Any, lrns: Any = None, test: Any = None, nfold: Any = 5, c
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` have predictors :math:`x_i` and an outcome :math:`y_i
-    \in \{0, 1\}`. They are split into test cases :math:`T` and training cases
+    Cases :math:`i = 1, \dots, n` have predictors :math:`x_i` and an outcome
+    :math:`y_i \in \{0, 1\}`. They are split into test cases :math:`T` and training cases
     :math:`S`. A learner is a pair of functions: ``fit(x, y, w, par)`` returns a model
-    from cases with case weights :math:`w` and a tuning value ``par``, and ``pred(m,
-    newx)`` returns probabilities :math:`\hat p(x)`; optionally ``grid``, a list of
-    tuning values, and ``size(m)``, the size of a model. The built-in learners have the
-    names ``suplrn()`` uses: ``"glm"`` (logistic regression by weighted maximum
-    likelihood, ``stats::glm.fit()`` with the quasi-binomial family so that weights
-    need not be whole), ``"lasso"`` (``enpath()`` with ``fam = "binomial"`` and the
-    weights as its ``w``, so that the loss of row :math:`i` is weighted by :math:`w_i /
-    \sum_k w_k`, the penalty chosen by its own 5-fold cross-validation at the least
-    weighted deviance, folds dealt round robin in row order) and ``"forest"``
+    from cases with case weights :math:`w` and a tuning value ``par``, and
+    ``pred(m, newx)`` returns probabilities :math:`\hat p(x)`; optionally ``grid``, a
+    list of tuning values, and ``size(m)``, the size of a model. The built-in learners
+    have the names ``suplrn()`` uses: ``"glm"`` (logistic regression by weighted
+    maximum likelihood, ``stats::glm.fit()`` with the quasi-binomial family so that
+    weights need not be whole), ``"lasso"`` (``enpath()`` with ``fam = "binomial"`` and
+    the weights as its ``w``, so that the loss of row :math:`i` is weighted by
+    :math:`w_i / \sum_k w_k`, the penalty chosen by its own 5-fold cross-validation at the
+    least weighted deviance, folds dealt round robin in row order) and ``"forest"``
     (``rfor()`` on the 0/1 outcome, 500 trees, its bootstrap bags drawn with
     probabilities :math:`w_i / \sum_k w_k`, its predictions clipped to [0, 1]). Class
-    weights :math:`w_i = c` for :math:`y_i = 1` and 1 for :math:`y_i = 0` take each
-    value :math:`c` of ``cw`` (the :math:`W^+` of Zeng, Ustun and Rudin; Berk 2019,
-    sec. 5.3, uses such weights to set the cost ratio).
+    weights :math:`w_i = c` for :math:`y_i = 1` and 1 for :math:`y_i = 0` take each value
+    :math:`c` of ``cw`` (the :math:`W^+` of Zeng, Ustun and Rudin; Berk 2019, sec. 5.3,
+    uses such weights to set the cost ratio).
 
     **Tuning**
 

@@ -53,10 +53,10 @@ def incap(lam: Vec, q: Vec, s: Vec, share: Vec | None = None) -> Table:
        \\mathrm{rate} = \\frac{\\lambda}{1 + \\lambda q s}, \\qquad \\mathrm{prev} = \\frac{\\lambda q s}{1 + \\lambda q s}, \\qquad \\mathrm{marg} = \\frac{\\lambda^2 q}{(1 + \\lambda q s)(1 + \\lambda q (s + 1))},
 
     ``marg`` being the fall in ``rate`` from :math:`s` to :math:`s + 1`. With shares
-    :math:`\\pi_g`, the ``all`` row holds :math:`\\sum_g \\pi_g \\lambda_g`, :math:`\\sum_g
-    \\pi_g \\mathrm{rate}_g` and one minus their ratio. The rates are those of a model
-    with assumed inputs; the result is a projection, not a measured effect of
-    sentencing.
+    :math:`\\pi_g`, the ``all`` row holds :math:`\\sum_g \\pi_g \\lambda_g`,
+    :math:`\\sum_g \\pi_g \\mathrm{rate}_g` and one minus their ratio. The rates are those
+    of a model with assumed inputs; the result is a projection, not a measured effect
+    of sentencing.
 
     **References**
 
@@ -168,8 +168,8 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     -----
 
     With weights :math:`w_i`, :math:`R` the rule's releases, :math:`J` the judge's,
-    :math:`W_R = \\sum_{i \\in R} w_i` and :math:`F = \\sum_{i \\in R \\cap J} w_i y_i`, the
-    rule's failure rate lies in
+    :math:`W_R = \\sum_{i \\in R} w_i` and :math:`F = \\sum_{i \\in R \\cap J} w_i y_i`, the rule's
+    failure rate lies in
 
     .. math::
 
@@ -181,10 +181,10 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     Rules that release different shares of the defendants are compared per defendant
     heard, not per release (Kleinberg et al. 2018, section IV.C): with ``per = "all"``
     and :math:`W = \\sum_i w_i`, ``lower``, ``upper`` and ``width`` are :math:`F / W`,
-    :math:`(F + \\sum_{i \\in R \\setminus J} w_i) / W` and their difference, and ``obs``
-    is the judge's failures over :math:`W`; ``unobs`` and ``naive`` stay as they are.
-    Each bound is the per-release one times :math:`W_R / W`, so the interval says the
-    same thing in other units.
+    :math:`(F + \\sum_{i \\in R \\setminus J} w_i) / W` and their difference, and ``obs`` is the
+    judge's failures over :math:`W`; ``unobs`` and ``naive`` stay as they are. Each
+    bound is the per-release one times :math:`W_R / W`, so the interval says the same
+    thing in other units.
 
     ``upper`` is the worst case of Kleinberg et al. (2018, sec. IV.C), in which
     everyone the judge detained would fail. They narrow it by imputing, for the
@@ -319,9 +319,9 @@ def sntbnd(y: Vec, z: Any, treat: Any = None, w: Vec | None = None) -> Table:
     Notes
     -----
 
-    With :math:`P(z = k)` the weighted share given sentence :math:`k` and :math:`p_k`
-    the observed rate among them, the outcome rate under sentence :math:`k` for
-    everyone lies in
+    With :math:`P(z = k)` the weighted share given sentence :math:`k` and :math:`p_k` the
+    observed rate among them, the outcome rate under sentence :math:`k` for everyone
+    lies in
 
     .. math::
 

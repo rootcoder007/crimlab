@@ -99,9 +99,9 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
 
        \\mathrm{ratio}_g = \\frac{D_g / D_r}{N_g / N_r}, \\qquad \\mathrm{adj}_g = \\frac{\\mathrm{ratio}_g}{\\sigma_g / \\sigma_r},
 
-    and ``shday``, ``shnight`` are :math:`D_g / \\sum D` and :math:`N_g / \\sum N`. A
-    ratio above 1 is consistent with the group being stopped more when it can be seen;
-    it is a screen of a pattern of stops, not a finding about any officer or stop.
+    and ``shday``, ``shnight`` are :math:`D_g / \\sum D` and :math:`N_g / \\sum N`. A ratio
+    above 1 is consistent with the group being stopped more when it can be seen; it is
+    a screen of a pattern of stops, not a finding about any officer or stop.
 
     With ``level``, the ratio is an odds ratio of the two-by-two table of group
     :math:`g` and the reference by daylight and darkness, and its interval is that of
@@ -113,12 +113,12 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
        \\widehat{\\mathrm{se}}_g = \\sqrt{\\frac{1}{D_g} + \\frac{1}{D_r} + \\frac{1}{N_g} + \\frac{1}{N_r}}, \\qquad \\exp\\left(\\log \\mathrm{ratio}_g \\pm z_{1 - \\alpha/2} \\widehat{\\mathrm{se}}_g\\right),
 
     with :math:`z_{1-\\alpha/2}` the normal quantile at ``level``, and ``p`` the
-    two-sided Wald test of :math:`\\mathrm{ratio}_g = 1`, :math:`2 \\Phi(-|\\log
-    \\mathrm{ratio}_g| / \\widehat{\\mathrm{se}}_g)`, asymptotic (large counts). ``shift``
-    is taken as known, so ``adjlo``, ``adjhi`` are ``lo``, ``hi`` divided by
-    :math:`\\sigma_g / \\sigma_r`. The reference row, and a group with no daylight stops
-    (its ratio 0), have ``NA`` there. The test assumes stops independent of one
-    another; stops clustered by officer or place make the interval too narrow.
+    two-sided Wald test of :math:`\\mathrm{ratio}_g = 1`,
+    :math:`2 \\Phi(-|\\log \\mathrm{ratio}_g| / \\widehat{\\mathrm{se}}_g)`, asymptotic (large
+    counts). ``shift`` is taken as known, so ``adjlo``, ``adjhi`` are ``lo``, ``hi``
+    divided by :math:`\\sigma_g / \\sigma_r`. The reference row, and a group with no
+    daylight stops (its ratio 0), have ``NA`` there. The test assumes stops independent
+    of one another; stops clustered by officer or place make the interval too narrow.
     Clock-time adjustment and the restriction to the inter-twilight window (Grogger and
     Ridgeway 2006) are not done here: they come before the counts (see ``vodprp()``).
 
@@ -264,8 +264,8 @@ def outtst(q: Vec, t: float, w: Vec | None = None) -> Vector:
     -----
 
     With chances of guilt :math:`q_i`, weights :math:`w_i` and threshold :math:`t`,
-    :math:`\\mathrm{stop} = \\sum_i w_i 1(q_i > t) / \\sum_i w_i` and :math:`\\mathrm{hit}
-    = \\sum_i w_i q_i 1(q_i > t) / \\sum_i w_i 1(q_i > t)`.
+    :math:`\\mathrm{stop} = \\sum_i w_i 1(q_i > t) / \\sum_i w_i` and
+    :math:`\\mathrm{hit} = \\sum_i w_i q_i 1(q_i > t) / \\sum_i w_i 1(q_i > t)`.
 
     The outcome test and the threshold test are rows 7 and 8 of the summary of tests in
     Barocas, Hardt and Narayanan (2023, Table 7.1), which notes infra-marginality as
@@ -380,8 +380,8 @@ def dyadrt(count: Any, pop: Vec) -> Table:
     With :math:`y_{ab}` the offences by group :math:`a` against group :math:`b`,
     populations :math:`P_a` and :math:`P = \\sum_a P_a`, the pairs exposed are
     :math:`E_{ab} = P_a P_b / P`; the rates are :math:`y_{ab} / P_a` per offender and
-    :math:`y_{ab} / E_{ab}` per pair, and ``ratio`` is the rate per pair over the
-    pooled :math:`\\sum y / \\sum E`.
+    :math:`y_{ab} / E_{ab}` per pair, and ``ratio`` is the rate per pair over the pooled
+    :math:`\\sum y / \\sum E`.
 
     **References**
 
@@ -456,9 +456,9 @@ def impfpr(p: Vec, ppv: Vec, fnr: Vec) -> Vector | list[float]:
 
     Barocas, Hardt and Narayanan (2023, ch. 3, Proposition 5) prove the conflict
     between separation and sufficiency for a binary classifier with a non-zero false
-    positive rate from :math:`\\mathrm{ppv} = (1 - \\mathrm{fnr})\\, p / ((1 -
-    \\mathrm{fnr})\\, p + \\mathrm{fpr} (1 - p))`, which solved for ``fpr`` is the
-    identity above.
+    positive rate from
+    :math:`\\mathrm{ppv} = (1 - \\mathrm{fnr})\\, p / ((1 - \\mathrm{fnr})\\, p + \\mathrm{fpr} (1 - p))`,
+    which solved for ``fpr`` is the identity above.
 
     **References**
 

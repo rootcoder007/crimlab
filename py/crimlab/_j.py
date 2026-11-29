@@ -71,20 +71,19 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
 
        acc = \\frac{TP + TN}{n}, \\quad tpr = \\frac{TP}{TP + FN}, \\quad tnr = \\frac{TN}{TN + FP}, \\quad ppv = \\frac{TP}{TP + FP}, \\quad npv = \\frac{TN}{TN + FN},
 
-    :math:`fpr = 1 - tnr`, :math:`fnr = 1 - tpr`, :math:`ppos = (TP + FP) / n`,
-    :math:`npos = TP + FP` and
+    :math:`fpr = 1 - tnr`, :math:`fnr = 1 - tpr`, :math:`ppos = (TP + FP) / n`, :math:`npos = TP + FP`
+    and
 
     .. math::
 
        mcc = \\frac{TP \\cdot TN - FP \\cdot FN}{\\sqrt{(TP + FP)(TP + FN) (TN + FP)(TN + FN)}}.
 
-    Each of the first eight is a proportion :math:`x / m`; its Wilson interval is the
-    set of :math:`p` with :math:`(x - m p)^2 \\le z^2 m p (1 - p)`, that is :math:`c \\pm
-    h` with :math:`c = (x + z^2/2) / (m + z^2)` and :math:`h = \\frac{z}{m + z^2}
-    \\sqrt{x (m - x) / m + z^2 / 4}`, :math:`z` the normal quantile of :math:`(1 + conf)
-    / 2`. The ratios are plain divisions by the base group's value (``Inf`` or ``NaN``
-    when that value is 0). The rates describe the tool on these cases; they say nothing
-    about any one person scored.
+    Each of the first eight is a proportion :math:`x / m`; its Wilson interval is the set
+    of :math:`p` with :math:`(x - m p)^2 \\le z^2 m p (1 - p)`, that is :math:`c \\pm h` with
+    :math:`c = (x + z^2/2) / (m + z^2)` and :math:`h = \\frac{z}{m + z^2} \\sqrt{x (m - x) / m + z^2 / 4}`,
+    :math:`z` the normal quantile of :math:`(1 + conf) / 2`. The ratios are plain divisions
+    by the base group's value (``Inf`` or ``NaN`` when that value is 0). The rates
+    describe the tool on these cases; they say nothing about any one person scored.
 
     The column ``fnfp`` is :math:`FN / FP`, the false negatives per false positive: the
     cost ratio row of the tables of Berk (2019, sec. 7.3), and the quantity whose
@@ -99,19 +98,19 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
 
     **Bootstrap**
 
-    With ``nboot`` :math:`= B > 0`, each replicate redraws the :math:`n_g` cases of
-    each group :math:`g` with replacement, the group sizes held (a stratified
-    bootstrap; since a case enters only through its cell, this is a multinomial draw of
-    the four counts of each group at their observed shares), and recomputes the eleven
-    metrics and their ratios to the base group. ``blo``, ``bhi`` (metrics) and ``rlo``,
-    ``rhi`` (ratios) are the percentile ends, R's quantile of type 7 at :math:`(1 -
-    conf) / 2` and :math:`(1 + conf) / 2` over the replicates in which the value is
-    defined (a replicate with an empty denominator is left out; ``NaN`` when none is
-    defined; an infinite value is kept, so an end can be ``Inf``); the base group's own
-    ratios, 1 in every replicate, get ``NaN``. These are percentile intervals (Efron
-    and Tibshirani 1993, ch. 13): no bias correction, and with few cases in a cell they
-    can be far from their nominal coverage; the Wilson intervals of the first eight
-    metrics in ``lo`` and ``hi`` do not change.
+    With ``nboot`` :math:`= B > 0`, each replicate redraws the :math:`n_g` cases of each
+    group :math:`g` with replacement, the group sizes held (a stratified bootstrap;
+    since a case enters only through its cell, this is a multinomial draw of the four
+    counts of each group at their observed shares), and recomputes the eleven metrics
+    and their ratios to the base group. ``blo``, ``bhi`` (metrics) and ``rlo``, ``rhi``
+    (ratios) are the percentile ends, R's quantile of type 7 at :math:`(1 - conf) / 2` and
+    :math:`(1 + conf) / 2` over the replicates in which the value is defined (a replicate
+    with an empty denominator is left out; ``NaN`` when none is defined; an infinite
+    value is kept, so an end can be ``Inf``); the base group's own ratios, 1 in every
+    replicate, get ``NaN``. These are percentile intervals (Efron and Tibshirani 1993,
+    ch. 13): no bias correction, and with few cases in a cell they can be far from
+    their nominal coverage; the Wilson intervals of the first eight metrics in ``lo``
+    and ``hi`` do not change.
 
     Errors: ``score`` not finite, ``y`` not 0 or 1, missing or mismatched ``grp``,
     ``cut`` neither one number nor one per group, an unknown ``base``, ``conf`` outside
@@ -245,8 +244,8 @@ def fairdf(pred: Any, grp: Any = None, y: Any = None, base: Any = None, conf: An
     Gini coefficient's, are percentile intervals from redrawing each group's decisions
     with replacement (Efron and Tibshirani 1993), the base group held.
 
-    With :math:`x_g` of the :math:`n_g` cases of group :math:`g` flagged, :math:`p_g =
-    x_g / n_g` and base group :math:`b`,
+    With :math:`x_g` of the :math:`n_g` cases of group :math:`g` flagged,
+    :math:`p_g = x_g / n_g` and base group :math:`b`,
 
     .. math::
 
@@ -268,10 +267,10 @@ def fairdf(pred: Any, grp: Any = None, y: Any = None, base: Any = None, conf: An
 
     The predictive values condition on the decision, so their denominators are
     themselves random; the interval treats them as fixed, as for the rates. The score
-    is :math:`\\mathrm{bas} = dp^* \\cdot G(p_1, \\dots, p_k)`, :math:`dp^*` the signed
-    gap :math:`dp_g` of largest absolute value (the first on ties; negative when that
-    group is flagged less than the base) and :math:`G` the Gini coefficient of the
-    groups' shares flagged, each group counted once.
+    is :math:`\\mathrm{bas} = dp^* \\cdot G(p_1, \\dots, p_k)`, :math:`dp^*` the signed gap
+    :math:`dp_g` of largest absolute value (the first on ties; negative when that group
+    is flagged less than the base) and :math:`G` the Gini coefficient of the groups'
+    shares flagged, each group counted once.
 
     These numbers describe what the tool did to each group. They do not say why: a gap
     in shares flagged can come from a gap in the outcomes the tool was built to
@@ -394,9 +393,9 @@ def tmpaud(pred: Any, grp: Any = None, period: Any = None, city: Any = None,
     intervals on one cell, call ``fairdf()`` on it.
 
     **Per cell.** In cell :math:`c` (one city and period), with :math:`n_{gc}` cases
-    and :math:`x_{gc}` flagged in group :math:`g`, the groups present :math:`\\mathcal
-    G_c = \\{g : n_{gc} > 0\\}` and :math:`p_{gc} = x_{gc} / n_{gc}`, a cell is audited
-    when :math:`|\\mathcal G_c| \\ge 2` and the base :math:`b \\in \\mathcal G_c`; then
+    and :math:`x_{gc}` flagged in group :math:`g`, the groups present
+    :math:`\\mathcal G_c = \\{g : n_{gc} > 0\\}` and :math:`p_{gc} = x_{gc} / n_{gc}`, a cell is
+    audited when :math:`|\\mathcal G_c| \\ge 2` and the base :math:`b \\in \\mathcal G_c`; then
 
     .. math::
 
@@ -409,10 +408,10 @@ def tmpaud(pred: Any, grp: Any = None, period: Any = None, city: Any = None,
 
        \\mathrm{gini}_c = \\frac{2 \\sum_{i=1}^k i\\, p_{(i)}}{k \\sum_i p_{(i)}} - \\frac{k + 1}{k}
 
-    over the :math:`k = |\\mathcal G_c|` rates sorted increasingly (0 when they are all
-    0), each group weighted equally whatever its size. ``dp`` and ``bas`` are signed:
-    with the default base, the group flagged most overall, they are usually negative.
-    The base :math:`b` is ``base``, or the group with the largest pooled share
+    over the :math:`k = |\\mathcal G_c|` rates sorted increasingly (0 when they are all 0),
+    each group weighted equally whatever its size. ``dp`` and ``bas`` are signed: with
+    the default base, the group flagged most overall, they are usually negative. The
+    base :math:`b` is ``base``, or the group with the largest pooled share
     :math:`\\sum_c x_{gc} / \\sum_c n_{gc}` (the first on ties).
 
     **Per city.** Over its audited cells: the means of the finite ``di``, ``dp``,
@@ -485,19 +484,19 @@ def lipaud(h: Any, d: Any = None, pairs: Any = None, lip: Any = 1) -> Any:
 
        \\mathrm{gap}_k = |h_i - h_j|, \\qquad \\mathrm{ratio}_k = \\begin{cases} \\mathrm{gap}_k / d_k & d_k > 0 \\\\ \\infty & d_k = 0,\\ \\mathrm{gap}_k > 0 \\\\ 0 & d_k = 0,\\ \\mathrm{gap}_k = 0 \\end{cases}
 
-    :math:`\\mathrm{viol}_k = \\mathbf{1}\\{\\mathrm{gap}_k > L\\, d_k\\}` (strict),
-    :math:`L` = ``lip``, and
+    :math:`\\mathrm{viol}_k = \\mathbf{1}\\{\\mathrm{gap}_k > L\\, d_k\\}` (strict), :math:`L` =
+    ``lip``, and
 
     .. math::
 
        \\mathrm{lreq} = \\max_k \\mathrm{ratio}_k, \\quad \\mathrm{nviol} = \\sum_k \\mathrm{viol}_k, \\quad \\mathrm{rate} = \\mathrm{nviol} / m,
 
-    over the :math:`m` pairs, so the scores satisfy :math:`|h_i - h_j| \\le L d_{ij}` on
-    them exactly when :math:`L \\ge` ``lreq``. With ``pairs`` ``NULL`` every pair
-    :math:`i < j` is audited, in the order :math:`(1, 2), (1, 3), \\dots, (n - 1, n)`.
-    ``worst`` is the first pair of largest ratio and ``maxgap`` the largest gap. The
-    audit is exact on the pairs given and says nothing about pairs left out; no
-    statistical uncertainty is attached (the scores are taken as fixed).
+    over the :math:`m` pairs, so the scores satisfy :math:`|h_i - h_j| \\le L d_{ij}` on them
+    exactly when :math:`L \\ge` ``lreq``. With ``pairs`` ``NULL`` every pair :math:`i < j`
+    is audited, in the order :math:`(1, 2), (1, 3), \\dots, (n - 1, n)`. ``worst`` is the first
+    pair of largest ratio and ``maxgap`` the largest gap. The audit is exact on the
+    pairs given and says nothing about pairs left out; no statistical uncertainty is
+    attached (the scores are taken as fixed).
 
     **References**
 
@@ -556,19 +555,19 @@ def nsbnd(pobs: Any, a: Any, b: Any) -> Any:
     Notes
     -----
 
-    The true rate :math:`p = (p_{obs} - a) / (1 - a - b)` falls as ``a`` grows and
-    rises as ``b`` grows, so its ends are reached at corners of the boxes:
+    The true rate :math:`p = (p_{obs} - a) / (1 - a - b)` falls as ``a`` grows and rises as ``b``
+    grows, so its ends are reached at corners of the boxes:
 
     .. math::
 
        \\mathrm{lo} = \\frac{p_{obs} - a^*}{1 - a^* - b_{lo}}, \\quad \\mathrm{hi} = \\frac{p_{obs} - a_{lo}}{1 - a_{lo} - b^*}, \\quad a^* = \\min(a_{hi}, p_{obs}), \\quad b^* = \\min(b_{hi}, 1 - p_{obs}),
 
     the lower end at the largest ``a`` (capped at ``pobs``) and smallest ``b``, the
-    upper at the smallest ``a`` and largest ``b`` (capped at ``1 - pobs``). Both ends
-    are attained, so no narrower interval follows from the boxes alone; with known
-    noise rates (each box one point) the interval is the one true rate. A recorded rate
-    that no admissible noise can produce (below the smallest ``a``, or above ``1 - ``
-    the smallest ``b``) has no interval (``NaN``).
+    upper at the smallest ``a`` and largest ``b`` (capped at ``1 - pobs``). Both ends are
+    attained, so no narrower interval follows from the boxes alone; with known noise
+    rates (each box one point) the interval is the one true rate. A recorded rate that
+    no admissible noise can produce (below the smallest ``a``, or above ``1 - `` the
+    smallest ``b``) has no interval (``NaN``).
 
     Two groups' true rates are ordered whatever the noise exactly when their intervals
     do not overlap; when they overlap there is admissible noise under which either is
@@ -707,8 +706,8 @@ def nordet(x: Any, off: Any, radius: Any, p: Any = 0.85, draw: Any = False,
     Notes
     -----
 
-    With :math:`k_i = \\#\\{j : \\| x_i - o_j \\| \\le r\\}` the officers within :math:`r` =
-    ``radius`` of incident :math:`i`,
+    With :math:`k_i = \\#\\{j : \\| x_i - o_j \\| \\le r\\}` the officers within :math:`r` = ``radius``
+    of incident :math:`i`,
 
     .. math::
 
@@ -775,23 +774,23 @@ def fairsim(n: Any = 2000, groups: Any = None, props: Any = None, nareas: Any = 
     -----
 
     Each record draws its group by ``props``, then an area among those its group lives
-    in (with ``g`` groups, areas 1, ``g + 1``, ``2 g + 1``, ... hold the first group
-    only, areas 2, ``g + 2``, ... the second, and so on), then ``truth``, 1 with
-    probability ``base`` whatever the group; ``det``, the recorded outcome, 1 with
-    probability ``base`` in the reference group and ``base (1 - bias)`` in the others
-    (clamped to 0 and 1), so that the other groups' incidents are recorded less when
-    ``bias`` is positive; and ``risk``, normal with mean 250 in the reference group and
-    ``250 + 100 bias`` in the others and standard deviation 40, clamped to 0 and 500.
-    So ``fairdf()`` on ``det`` should find a ratio near ``1 - bias``, ``scrdsp()`` on
-    ``risk`` a gap near ``100 bias``, and ``calaud()`` the other groups' areas ranked
-    as riskier than their recorded outcomes.
+    in (with ``g`` groups, areas 1, ``g + 1``, ``2 g + 1``, ... hold the first group only,
+    areas 2, ``g + 2``, ... the second, and so on), then ``truth``, 1 with probability
+    ``base`` whatever the group; ``det``, the recorded outcome, 1 with probability
+    ``base`` in the reference group and ``base (1 - bias)`` in the others (clamped to 0
+    and 1), so that the other groups' incidents are recorded less when ``bias`` is
+    positive; and ``risk``, normal with mean 250 in the reference group and
+    ``250 + 100 bias`` in the others and standard deviation 40, clamped to 0 and 500. So
+    ``fairdf()`` on ``det`` should find a ratio near ``1 - bias``, ``scrdsp()`` on
+    ``risk`` a gap near ``100 bias``, and ``calaud()`` the other groups' areas ranked as
+    riskier than their recorded outcomes.
 
     In symbols, for a record of group :math:`g` with :math:`\\beta` = ``bias``,
-    :math:`p_0` = ``base`` and :math:`\\delta_g = 0` for the reference group and 1 for
-    the others: :math:`P(\\mathrm{truth} = 1) = p_0`, :math:`P(\\mathrm{det} = 1) =
-    \\min(1, \\max(0, p_0 (1 - \\delta_g \\beta)))` and :math:`\\mathrm{risk} \\sim N(250 +
-    100 \\delta_g \\beta, 40^2)` clamped to :math:`[0, 500]`. ``truth``, ``det`` and
-    ``risk`` are drawn independently given the group.
+    :math:`p_0` = ``base`` and :math:`\\delta_g = 0` for the reference group and 1 for the
+    others: :math:`P(\\mathrm{truth} = 1) = p_0`,
+    :math:`P(\\mathrm{det} = 1) = \\min(1, \\max(0, p_0 (1 - \\delta_g \\beta)))` and
+    :math:`\\mathrm{risk} \\sim N(250 + 100 \\delta_g \\beta, 40^2)` clamped to :math:`[0, 500]`.
+    ``truth``, ``det`` and ``risk`` are drawn independently given the group.
 
     The records are made up, for testing an audit; they describe no real place or
     people.
@@ -858,10 +857,10 @@ def oaxbd(y: Any, x: Any, grp: Any, ref: Any = 1, conf: Any = 0.95) -> Any:
     Notes
     -----
 
-    With :math:`\\bar x_A` and :math:`\\bar x_B` the covariate means of the two groups
-    (the constant first), :math:`b_A` and :math:`b_B` their least squares coefficients,
-    :math:`D = \\bar x_A - \\bar x_B` and :math:`\\Delta = b_A - b_B`, the gap in mean
-    outcome :math:`\\bar y_A - \\bar y_B = \\bar x_A' b_A - \\bar x_B' b_B` is exactly
+    With :math:`\\bar x_A` and :math:`\\bar x_B` the covariate means of the two groups (the
+    constant first), :math:`b_A` and :math:`b_B` their least squares coefficients,
+    :math:`D = \\bar x_A - \\bar x_B` and :math:`\\Delta = b_A - b_B`, the gap in mean outcome
+    :math:`\\bar y_A - \\bar y_B = \\bar x_A' b_A - \\bar x_B' b_B` is exactly
 
     .. math::
 
@@ -872,8 +871,8 @@ def oaxbd(y: Any, x: Any, grp: Any, ref: Any = 1, conf: Any = 0.95) -> Any:
     exactly the interaction, so how much of a gap is "explained" depends on which
     group's coefficients are taken as the standard: ``oaxbd()`` reports both. ``by``
     splits the first decomposition by covariate :math:`j`, into :math:`D_j b_{B,j}`
-    (``exp``) and :math:`\\bar x_{A,j} \\Delta_j` (``unexp``), with ``shift`` :math:`=
-    \\Delta_j`; its unexplained lines are not identified one by one: moving a
+    (``exp``) and :math:`\\bar x_{A,j} \\Delta_j` (``unexp``), with ``shift``
+    :math:`= \\Delta_j`; its unexplained lines are not identified one by one: moving a
     covariate's origin by ``c`` for everyone moves ``c`` times its ``shift`` between
     that line and the constant's, leaving the total alone (Oaxaca and Ransom 1999), and
     for a factor coded as indicators the split depends on the category left out. See
@@ -889,16 +888,16 @@ def oaxbd(y: Any, x: Any, grp: Any, ref: Any = 1, conf: Any = 0.95) -> Any:
     with :math:`V(\\bar x)` the covariance of the covariates over the group's size,
     :math:`V(D)` the sum of the two groups' and :math:`V(\\Delta)` the sum of the two
     coefficient covariances (classical least squares variances); the gap's own standard
-    error is :math:`\\sqrt{s_A^2 / n_A + s_B^2 / n_B}`, with :math:`s^2` and :math:`n`
-    each group's outcome variance and size. The intervals are ``est`` :math:`\\pm z
-    \\cdot` ``se``, with :math:`z` the normal quantile at ``conf``.
+    error is :math:`\\sqrt{s_A^2 / n_A + s_B^2 / n_B}`, with :math:`s^2` and :math:`n` each
+    group's outcome variance and size. The intervals are ``est`` :math:`\\pm z \\cdot`
+    ``se``, with :math:`z` the normal quantile at ``conf``.
 
     The standard errors treat the two groups, and the means and coefficients within
-    each, as independent, and leave out the term :math:`\\mathrm{tr}(V_u V_w)` of
-    smaller order, as Jann (2008) does. The unexplained part is what the model's
-    covariates do not account for. It is not a measure of discrimination: it holds
-    every influence the covariates miss, and the covariates can themselves carry
-    earlier unequal treatment.
+    each, as independent, and leave out the term :math:`\\mathrm{tr}(V_u V_w)` of smaller
+    order, as Jann (2008) does. The unexplained part is what the model's covariates do
+    not account for. It is not a measure of discrimination: it holds every influence
+    the covariates miss, and the covariates can themselves carry earlier unequal
+    treatment.
 
     Errors: outcomes or covariates not finite, a factor or text column in ``x``, rows
     of ``x`` not matching ``y``, ``grp`` without exactly two groups, a group with no
@@ -980,18 +979,17 @@ def tlvc(x: Any, item: Any) -> Any:
     Notes
     -----
 
-    With :math:`m` items, :math:`n_i` measurements of item :math:`i`, :math:`n = \\sum_i
-    n_i`, item means :math:`\\bar x_i` and overall mean :math:`\\mu = \\bar x`, the
-    background is
+    With :math:`m` items, :math:`n_i` measurements of item :math:`i`,
+    :math:`n = \\sum_i n_i`, item means :math:`\\bar x_i` and overall mean :math:`\\mu = \\bar x`,
+    the background is
 
     .. math::
 
        U = \\frac{1}{n - m} \\sum_i \\sum_j (x_{ij} - \\bar x_i)(x_{ij} - \\bar x_i)', \\quad C = \\frac{S_B - (m - 1) U}{n - \\sum_i n_i^2 / n},
 
-    with :math:`S_B = \\sum_i n_i (\\bar x_i - \\mu)(\\bar x_i - \\mu)'`. For item means
-    :math:`a`, :math:`b` from :math:`n_a`, :math:`n_b` replicates, :math:`n_t = n_a +
-    n_b` and :math:`w = (n_a a + n_b b) / n_t`, write :math:`Q(r, M) = r' M^{-1} r +
-    \\log\\det M`. Then
+    with :math:`S_B = \\sum_i n_i (\\bar x_i - \\mu)(\\bar x_i - \\mu)'`. For item means :math:`a`,
+    :math:`b` from :math:`n_a`, :math:`n_b` replicates, :math:`n_t = n_a + n_b` and
+    :math:`w = (n_a a + n_b b) / n_t`, write :math:`Q(r, M) = r' M^{-1} r + \\log\\det M`. Then
 
     .. math::
 
@@ -1080,18 +1078,17 @@ def tlvlr(xa: Any, xb: Any, na: Any, nb: Any, bg: Any) -> Any:
     Notes
     -----
 
-    With :math:`m` items, :math:`n_i` measurements of item :math:`i`, :math:`n = \\sum_i
-    n_i`, item means :math:`\\bar x_i` and overall mean :math:`\\mu = \\bar x`, the
-    background is
+    With :math:`m` items, :math:`n_i` measurements of item :math:`i`,
+    :math:`n = \\sum_i n_i`, item means :math:`\\bar x_i` and overall mean :math:`\\mu = \\bar x`,
+    the background is
 
     .. math::
 
        U = \\frac{1}{n - m} \\sum_i \\sum_j (x_{ij} - \\bar x_i)(x_{ij} - \\bar x_i)', \\quad C = \\frac{S_B - (m - 1) U}{n - \\sum_i n_i^2 / n},
 
-    with :math:`S_B = \\sum_i n_i (\\bar x_i - \\mu)(\\bar x_i - \\mu)'`. For item means
-    :math:`a`, :math:`b` from :math:`n_a`, :math:`n_b` replicates, :math:`n_t = n_a +
-    n_b` and :math:`w = (n_a a + n_b b) / n_t`, write :math:`Q(r, M) = r' M^{-1} r +
-    \\log\\det M`. Then
+    with :math:`S_B = \\sum_i n_i (\\bar x_i - \\mu)(\\bar x_i - \\mu)'`. For item means :math:`a`,
+    :math:`b` from :math:`n_a`, :math:`n_b` replicates, :math:`n_t = n_a + n_b` and
+    :math:`w = (n_a a + n_b b) / n_t`, write :math:`Q(r, M) = r' M^{-1} r + \\log\\det M`. Then
 
     .. math::
 
@@ -1176,12 +1173,12 @@ def aorwt(from_: Any, to: Any, bw: Any = 3600, nb: Any = 168, origin: Any = 2592
         increasing) and the new offsets.
     lo
         The lengths in seconds below which an interval counts at its start and from
-        which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread
-        every interval exactly).
+        which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread every
+        interval exactly).
     hi
         The lengths in seconds below which an interval counts at its start and from
-        which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread
-        every interval exactly).
+        which it counts everywhere, ``0 <= lo < hi`` (``lo = 0``, ``hi = Inf`` spread every
+        interval exactly).
     each
         ``TRUE`` to return each event's weights.
 
@@ -1254,7 +1251,7 @@ def bdig(x: Any, nd: Any = 1, dp: Any = -1, sgn: Any = "pos") -> Any:
     -------
     ``bdig()``: a list of ``dig`` (an integer per value, 0 when set aside) and ``cnt``
     (zeros, non-finite, excluded sign, out of range). ``bnft()``: a list of ``obs`` (a
-    data frame of ``digit``, observed ``count`` and Benford ``exp``ected count) and
+    data frame of ``digit``, observed ``count`` and Benford ``exp``\\ ected count) and
     ``stat`` (``m`` digits used, ``chisq``, ``df``, ``p``, ``pmc`` (Monte Carlo,
     ``NaN`` without samples) and ``mad``).
 
@@ -1266,18 +1263,19 @@ def bdig(x: Any, nd: Any = 1, dp: Any = -1, sgn: Any = "pos") -> Any:
     Notes
     -----
 
-    With :math:`nd` digits the prefixes run over :math:`d = 10^{nd-1}, \\ldots, 10^{nd} - 1` (:math:`k = 9 \\cdot 10^{nd-1}` cells), :math:`P(d) = \\log_{10}(1 + 1/d)`,
-    :math:`O_d` the observed counts of the :math:`m` digits used and :math:`E_d = m
-    P(d)`:
+    With :math:`nd` digits the prefixes run over :math:`d = 10^{nd-1}, \\ldots, 10^{nd} - 1`
+    (:math:`k = 9 \\cdot 10^{nd-1}` cells), :math:`P(d) = \\log_{10}(1 + 1/d)`, :math:`O_d` the
+    observed counts of the :math:`m` digits used and :math:`E_d = m P(d)`:
 
     .. math::
 
        X^2 = \\sum_d \\frac{(O_d - E_d)^2}{E_d}, \\quad p = P(\\chi^2_{k-1} \\ge X^2), \\quad MAD = \\frac{1}{k} \\sum_d |O_d / m - P(d)|.
 
     The Monte Carlo p-value draws ``nsim`` samples of :math:`m` Benford prefixes,
-    :math:`\\lfloor 10^{nd - 1 + u} \\rfloor` with :math:`u` uniform, and is :math:`(1 +
-    \\#\\{X^{2*} \\ge X^2\\}) / (nsim + 1)` (North, Curtis and Sham 2002). Nigrini (2012)
-    gives conformity ranges for the MAD of the first digit and of the first two digits.
+    :math:`\\lfloor 10^{nd - 1 + u} \\rfloor` with :math:`u` uniform, and is
+    :math:`(1 + \\#\\{X^{2*} \\ge X^2\\}) / (nsim + 1)` (North, Curtis and Sham 2002). Nigrini
+    (2012) gives conformity ranges for the MAD of the first digit and of the first two
+    digits.
 
     Errors: ``nd`` or ``dp`` out of range, an unknown ``sgn``, ``dig`` values that are
     not ``nd``-digit numbers (or 0), ``nsim`` not a whole number from 0.
@@ -1331,7 +1329,7 @@ def bnft(dig: Any, nd: Any = 1, nsim: Any = 0, seed: Any = None) -> Any:
     -------
     ``bdig()``: a list of ``dig`` (an integer per value, 0 when set aside) and ``cnt``
     (zeros, non-finite, excluded sign, out of range). ``bnft()``: a list of ``obs`` (a
-    data frame of ``digit``, observed ``count`` and Benford ``exp``ected count) and
+    data frame of ``digit``, observed ``count`` and Benford ``exp``\\ ected count) and
     ``stat`` (``m`` digits used, ``chisq``, ``df``, ``p``, ``pmc`` (Monte Carlo,
     ``NaN`` without samples) and ``mad``).
 
@@ -1343,18 +1341,19 @@ def bnft(dig: Any, nd: Any = 1, nsim: Any = 0, seed: Any = None) -> Any:
     Notes
     -----
 
-    With :math:`nd` digits the prefixes run over :math:`d = 10^{nd-1}, \\ldots, 10^{nd} - 1` (:math:`k = 9 \\cdot 10^{nd-1}` cells), :math:`P(d) = \\log_{10}(1 + 1/d)`,
-    :math:`O_d` the observed counts of the :math:`m` digits used and :math:`E_d = m
-    P(d)`:
+    With :math:`nd` digits the prefixes run over :math:`d = 10^{nd-1}, \\ldots, 10^{nd} - 1`
+    (:math:`k = 9 \\cdot 10^{nd-1}` cells), :math:`P(d) = \\log_{10}(1 + 1/d)`, :math:`O_d` the
+    observed counts of the :math:`m` digits used and :math:`E_d = m P(d)`:
 
     .. math::
 
        X^2 = \\sum_d \\frac{(O_d - E_d)^2}{E_d}, \\quad p = P(\\chi^2_{k-1} \\ge X^2), \\quad MAD = \\frac{1}{k} \\sum_d |O_d / m - P(d)|.
 
     The Monte Carlo p-value draws ``nsim`` samples of :math:`m` Benford prefixes,
-    :math:`\\lfloor 10^{nd - 1 + u} \\rfloor` with :math:`u` uniform, and is :math:`(1 +
-    \\#\\{X^{2*} \\ge X^2\\}) / (nsim + 1)` (North, Curtis and Sham 2002). Nigrini (2012)
-    gives conformity ranges for the MAD of the first digit and of the first two digits.
+    :math:`\\lfloor 10^{nd - 1 + u} \\rfloor` with :math:`u` uniform, and is
+    :math:`(1 + \\#\\{X^{2*} \\ge X^2\\}) / (nsim + 1)` (North, Curtis and Sham 2002). Nigrini
+    (2012) gives conformity ranges for the MAD of the first digit and of the first two
+    digits.
 
     Errors: ``nd`` or ``dp`` out of range, an unknown ``sgn``, ``dig`` values that are
     not ``nd``-digit numbers (or 0), ``nsim`` not a whole number from 0.
@@ -1419,21 +1418,21 @@ def skp(x: Any, s2: Any, alpha: Any = 0.05, nsim: Any = 999, seed: Any = None) -
     -----
 
     For a segment of :math:`k` sorted values with mean :math:`\\bar v`, the split after
-    the :math:`i`-th value has between-groups sum of squares :math:`B_i = k C_i^2 / (i
-    (k - i))`, with :math:`C_i = \\sum_{l \\le i} (v_l - \\bar v)`; :math:`B_0 = \\max_i
-    B_i` (the first maximum on ties) and the statistic is
+    the :math:`i`-th value has between-groups sum of squares
+    :math:`B_i = k C_i^2 / (i (k - i))`, with :math:`C_i = \\sum_{l \\le i} (v_l - \\bar v)`;
+    :math:`B_0 = \\max_i B_i` (the first maximum on ties) and the statistic is
 
     .. math::
 
        \\lambda = \\frac{\\pi}{2 (\\pi - 2)} \\frac{B_0}{\\sigma^2},
 
-    :math:`\\sigma^2 =` ``s2``. The split is made when :math:`(1 + \\#\\{\\lambda^* \\ge
-    \\lambda\\}) / (nsim + 1) \\le \\alpha`, :math:`\\lambda^*` computed on :math:`k`
-    independent normal values of variance :math:`\\sigma^2`; the two parts are then
-    examined in turn. Scott and Knott compare :math:`\\lambda` with a chi-square law on
-    :math:`k / (\\pi - 2)` degrees of freedom; the simulation replaces that
-    approximation. Two fragments in one group are consistent with a common source; the
-    grouping does not say they share one.
+    :math:`\\sigma^2 =` ``s2``. The split is made when
+    :math:`(1 + \\#\\{\\lambda^* \\ge \\lambda\\}) / (nsim + 1) \\le \\alpha`, :math:`\\lambda^*` computed
+    on :math:`k` independent normal values of variance :math:`\\sigma^2`; the two parts
+    are then examined in turn. Scott and Knott compare :math:`\\lambda` with a
+    chi-square law on :math:`k / (\\pi - 2)` degrees of freedom; the simulation replaces
+    that approximation. Two fragments in one group are consistent with a common source;
+    the grouping does not say they share one.
 
     Errors: non-finite ``x``, ``s2`` not positive, ``alpha`` outside (0, 1), ``nsim``
     below 1.
@@ -1488,8 +1487,8 @@ def rptc(unit: Any, year: Any, rep: Any, y0: Any, y1: Any, minrep: Any = 12) -> 
 
     From the R help page:
 
-    With records :math:`(u_r, t_r, m_r)` (unit, year, months reported), unit :math:`u`
-    is a constant reporter when
+    With records :math:`(u_r, t_r, m_r)` (unit, year, months reported), unit :math:`u` is
+    a constant reporter when
 
     .. math::
 
@@ -1552,27 +1551,28 @@ def rswp(d: Any, gam: Any = 1, alpha: Any = 0.05) -> Any:
 
     Zero differences are dropped and the :math:`m` others ranked by absolute value
     (midranks for ties), ranks :math:`q_i`. With :math:`T` the sum of the ranks of
-    positive differences, :math:`S_1 = \\sum q_i`, :math:`S_2 = \\sum q_i^2`, :math:`p^+
-    = \\Gamma / (1 + \\Gamma)` and :math:`p^- = 1 / (1 + \\Gamma)`,
+    positive differences, :math:`S_1 = \\sum q_i`, :math:`S_2 = \\sum q_i^2`,
+    :math:`p^+ = \\Gamma / (1 + \\Gamma)` and :math:`p^- = 1 / (1 + \\Gamma)`,
 
     .. math::
 
        p_{up} = 1 - \\Phi\\left(\\frac{T - p^+ S_1}{\\sqrt{p^+ p^- S_2}} \\right), \\quad p_{lo} = 1 - \\Phi\\left(\\frac{T - p^- S_1}{\\sqrt{p^+ p^- S_2}}\\right),
 
     with no continuity correction; :math:`\\Gamma = 1` gives the usual normal
-    approximation (with ties) of the signed-rank test. ``gcrit`` solves :math:`p_{up} =
-    \\alpha` in closed form: with :math:`z` the upper :math:`\\alpha` normal quantile and
-    :math:`T^- = S_1 - T`,
+    approximation (with ties) of the signed-rank test. ``gcrit`` solves
+    :math:`p_{up} = \\alpha` in closed form: with :math:`z` the upper :math:`\\alpha`
+    normal quantile and :math:`T^- = S_1 - T`,
 
     .. math::
 
        \\Gamma_c = \\frac{2 T^2}{2 T T^- + z^2 S_2 + z \\sqrt{S_2 (z^2 S_2 + 4 T T^-)}}.
 
-    For ``rshl()``, with :math:`W_{(1)} \\le \\ldots \\le W_{(M)}` the :math:`M = n (n + 1) / 2` Walsh averages :math:`(d_i + d_j) / 2`, :math:`i \\le j`, of all :math:`n`
-    differences, each bound is :math:`(W_{(\\lceil a \\rceil)} + W_{(\\lfloor a \\rfloor +
-    1)}) / 2`, with :math:`a = M \\Gamma / (1 + \\Gamma)` for ``hi`` and :math:`a = M /
-    (1 + \\Gamma)` for ``lo``. A large ``gcrit`` means only a strong hidden bias could
-    explain the result away; it does not show that no such bias exists.
+    For ``rshl()``, with :math:`W_{(1)} \\le \\ldots \\le W_{(M)}` the :math:`M = n (n + 1) / 2`
+    Walsh averages :math:`(d_i + d_j) / 2`, :math:`i \\le j`, of all :math:`n` differences,
+    each bound is :math:`(W_{(\\lceil a \\rceil)} + W_{(\\lfloor a \\rfloor + 1)}) / 2`, with
+    :math:`a = M \\Gamma / (1 + \\Gamma)` for ``hi`` and :math:`a = M / (1 + \\Gamma)` for ``lo``. A
+    large ``gcrit`` means only a strong hidden bias could explain the result away; it
+    does not show that no such bias exists.
 
     Errors: non-finite ``d``, a Gamma below 1 or infinite, ``alpha`` outside (0, 0.5),
     more than :math:`2^{26}` differences in ``rshl()``.
@@ -1631,27 +1631,28 @@ def rshl(d: Any, gam: Any = 1) -> Any:
 
     Zero differences are dropped and the :math:`m` others ranked by absolute value
     (midranks for ties), ranks :math:`q_i`. With :math:`T` the sum of the ranks of
-    positive differences, :math:`S_1 = \\sum q_i`, :math:`S_2 = \\sum q_i^2`, :math:`p^+
-    = \\Gamma / (1 + \\Gamma)` and :math:`p^- = 1 / (1 + \\Gamma)`,
+    positive differences, :math:`S_1 = \\sum q_i`, :math:`S_2 = \\sum q_i^2`,
+    :math:`p^+ = \\Gamma / (1 + \\Gamma)` and :math:`p^- = 1 / (1 + \\Gamma)`,
 
     .. math::
 
        p_{up} = 1 - \\Phi\\left(\\frac{T - p^+ S_1}{\\sqrt{p^+ p^- S_2}} \\right), \\quad p_{lo} = 1 - \\Phi\\left(\\frac{T - p^- S_1}{\\sqrt{p^+ p^- S_2}}\\right),
 
     with no continuity correction; :math:`\\Gamma = 1` gives the usual normal
-    approximation (with ties) of the signed-rank test. ``gcrit`` solves :math:`p_{up} =
-    \\alpha` in closed form: with :math:`z` the upper :math:`\\alpha` normal quantile and
-    :math:`T^- = S_1 - T`,
+    approximation (with ties) of the signed-rank test. ``gcrit`` solves
+    :math:`p_{up} = \\alpha` in closed form: with :math:`z` the upper :math:`\\alpha`
+    normal quantile and :math:`T^- = S_1 - T`,
 
     .. math::
 
        \\Gamma_c = \\frac{2 T^2}{2 T T^- + z^2 S_2 + z \\sqrt{S_2 (z^2 S_2 + 4 T T^-)}}.
 
-    For ``rshl()``, with :math:`W_{(1)} \\le \\ldots \\le W_{(M)}` the :math:`M = n (n + 1) / 2` Walsh averages :math:`(d_i + d_j) / 2`, :math:`i \\le j`, of all :math:`n`
-    differences, each bound is :math:`(W_{(\\lceil a \\rceil)} + W_{(\\lfloor a \\rfloor +
-    1)}) / 2`, with :math:`a = M \\Gamma / (1 + \\Gamma)` for ``hi`` and :math:`a = M /
-    (1 + \\Gamma)` for ``lo``. A large ``gcrit`` means only a strong hidden bias could
-    explain the result away; it does not show that no such bias exists.
+    For ``rshl()``, with :math:`W_{(1)} \\le \\ldots \\le W_{(M)}` the :math:`M = n (n + 1) / 2`
+    Walsh averages :math:`(d_i + d_j) / 2`, :math:`i \\le j`, of all :math:`n` differences,
+    each bound is :math:`(W_{(\\lceil a \\rceil)} + W_{(\\lfloor a \\rfloor + 1)}) / 2`, with
+    :math:`a = M \\Gamma / (1 + \\Gamma)` for ``hi`` and :math:`a = M / (1 + \\Gamma)` for ``lo``. A
+    large ``gcrit`` means only a strong hidden bias could explain the result away; it
+    does not show that no such bias exists.
 
     Errors: non-finite ``d``, a Gamma below 1 or infinite, ``alpha`` outside (0, 0.5),
     more than :math:`2^{26}` differences in ``rshl()``.
@@ -1703,9 +1704,10 @@ def lwss(x: Any, y: Any, f: Any = None, iter: Any = 3, delta: Any = None) -> Any
 
     From the R help page:
 
-    With the points sorted by :math:`x` and :math:`q = \\max(\\min(\\lfloor f n + 10^{-7}
-    \\rfloor, n), 2)`, the fit at :math:`x_i` is the weighted least-squares line through
-    the :math:`q` nearest points, evaluated at :math:`x_i`, with tricube weights
+    With the points sorted by :math:`x` and
+    :math:`q = \\max(\\min(\\lfloor f n + 10^{-7} \\rfloor, n), 2)`, the fit at :math:`x_i` is the
+    weighted least-squares line through the :math:`q` nearest points, evaluated at
+    :math:`x_i`, with tricube weights
 
     .. math::
 
@@ -1772,22 +1774,22 @@ def chmb(a: Any, b: Any, wopt: Any, wval: Any, coarse: Any = 0.25) -> Any:
 
     **Detrending.** Each profile of length :math:`n` is trimmed to the positions
     :math:`\\mathrm{round}(0.01 n)` (at least 1) to :math:`\\mathrm{round}(0.99 n)` (R's
-    rounding, halves to even), and its residuals from ``lwss()`` against :math:`1,
-    \\dots, m` (span ``coarse``, 3 robustness steps, ``delta`` :math:`0.01(m - 1)`) are
-    kept: :math:`y^{(1)}` and :math:`y^{(2)}`.
+    rounding, halves to even), and its residuals from ``lwss()`` against
+    :math:`1, \\dots, m` (span ``coarse``, 3 robustness steps, ``delta``
+    :math:`0.01(m - 1)`) are kept: :math:`y^{(1)}` and :math:`y^{(2)}`.
 
     **Optimisation.** With :math:`\\rho(i, j; w)` the Pearson correlation of
-    :math:`y^{(1)}_{i..i+w-1}` and :math:`y^{(2)}_{j..j+w-1}`, the pair :math:`(i^*,
-    j^*) = \\arg\\max_{i,j} \\rho(i, j; w_{opt})` is found over all windows (the smallest
-    :math:`i`, then :math:`j`, among equal values); windows whose spread is at the
-    rounding level of the profile are left out.
+    :math:`y^{(1)}_{i..i+w-1}` and :math:`y^{(2)}_{j..j+w-1}`, the pair
+    :math:`(i^*, j^*) = \\arg\\max_{i,j} \\rho(i, j; w_{opt})` is found over all windows (the
+    smallest :math:`i`, then :math:`j`, among equal values); windows whose spread is at
+    the rounding level of the profile are left out.
 
     **Validation.** Windows of :math:`w_{val}` points are taken in steps of
-    :math:`w_{val}` from the best pair: at the same shift :math:`j - i = j^* - i^*`
-    (forward from the end of the best windows and backward from their start), giving
-    the correlations :math:`s_1, \\dots, s_{n_s}`, and along the anti-diagonal through
-    the best pair (one profile moving forward, the other back), giving :math:`d_1,
-    \\dots, d_{n_d}`. With :math:`N = n_s + n_d`, :math:`R_k` the mid-ranks of all
+    :math:`w_{val}` from the best pair: at the same shift :math:`j - i = j^* - i^*` (forward
+    from the end of the best windows and backward from their start), giving the
+    correlations :math:`s_1, \\dots, s_{n_s}`, and along the anti-diagonal through the
+    best pair (one profile moving forward, the other back), giving
+    :math:`d_1, \\dots, d_{n_d}`. With :math:`N = n_s + n_d`, :math:`R_k` the mid-ranks of all
     :math:`N` correlations and :math:`W` the sum of the ranks of the :math:`s`'s,
 
     .. math::
@@ -1873,21 +1875,21 @@ def gstr(cnt: Any, ex: Any = None, rad: Any = 1.5, nsim: Any = 0, seed: Any = No
     -----
 
     Over the :math:`m` cells with positive exposure, with counts :math:`x_j`, mean
-    :math:`\\bar x` and :math:`s^2 = \\sum_j x_j^2 / m - \\bar x^2`, let :math:`G_i` be
-    the total count of the :math:`W_i` cells of the neighbourhood of cell :math:`i`
-    (inside the grid and the window). The classic statistic is
+    :math:`\\bar x` and :math:`s^2 = \\sum_j x_j^2 / m - \\bar x^2`, let :math:`G_i` be the total
+    count of the :math:`W_i` cells of the neighbourhood of cell :math:`i` (inside the
+    grid and the window). The classic statistic is
 
     .. math::
 
        z_i = \\frac{G_i - W_i \\bar x}{s \\sqrt{(m W_i - W_i^2) / (m - 1)}},
 
-    ``pz`` its two-sided normal p-value. With :math:`N = \\sum_j x_j` and :math:`P_i`
-    the neighbourhood's share of the exposure, :math:`ze = (G_i - N P_i) / \\sqrt{N P_i
-    (1 - P_i)}` and ``pe`` is twice the smaller exact Binomial:math:`(N, P_i)` tail at
-    :math:`G_i`, at most 1. The permutation p-value keeps the cell's own count and
-    draws its :math:`W_i - 1` neighbours from the other counts: :math:`(1 + \\#\\{|G^* -
-    W_i \\bar x| \\ge |G_i - W_i \\bar x|\\}) / (nsim + 1)`. The q-values are those of
-    Benjamini and Hochberg (1995) over the cells with a p-value. A flagged cell is a
+    ``pz`` its two-sided normal p-value. With :math:`N = \\sum_j x_j` and :math:`P_i` the
+    neighbourhood's share of the exposure, :math:`ze = (G_i - N P_i) / \\sqrt{N P_i (1 - P_i)}` and
+    ``pe`` is twice the smaller exact Binomial\\ :math:`(N, P_i)` tail at :math:`G_i`, at
+    most 1. The permutation p-value keeps the cell's own count and draws its
+    :math:`W_i - 1` neighbours from the other counts:
+    :math:`(1 + \\#\\{|G^* - W_i \\bar x| \\ge |G_i - W_i \\bar x|\\}) / (nsim + 1)`. The q-values are those
+    of Benjamini and Hochberg (1995) over the cells with a p-value. A flagged cell is a
     place to look at, not proof of a cause.
 
     Errors: counts that are not whole numbers from 0, negative or non-finite exposure,
@@ -1953,7 +1955,7 @@ def sptst(a: Any, b: Any, nboot: Any = 200, seed: Any = None, alpha: Any = 0.05,
     A list: ``units``, a data frame with one row per unit of ``diff``, ``p`` and
     ``flag`` (the sign of a significant difference, 0 otherwise; ``NaN`` without a
     p-value); ``glob``, a named vector: units ``left`` out, ``empty`` in both,
-    ``elig``ible and ``flagged``, the S index ``s``, its ``z`` against ``1 - alpha``,
+    ``elig``\\ ible and ``flagged``, the S index ``s``, its ``z`` against ``1 - alpha``,
     the exact ``p`` of so many flags and ``nboot``.
 
     .. rdoc end
@@ -1965,20 +1967,19 @@ def sptst(a: Any, b: Any, nboot: Any = 200, seed: Any = None, alpha: Any = 0.05,
     -----
 
     With totals :math:`N_a`, :math:`N_b` over the units used and :math:`c` = ``scale``,
-    unit :math:`i` has :math:`D_i = c (b_i / N_b - a_i / N_a)`. Each resample draws
-    :math:`N_a` points over the units with probabilities :math:`a_i / N_a`, and
-    :math:`N_b` with :math:`b_i / N_b`; with :math:`\\bar D_i^*` the mean of the
-    resampled differences,
+    unit :math:`i` has :math:`D_i = c (b_i / N_b - a_i / N_a)`. Each resample draws :math:`N_a`
+    points over the units with probabilities :math:`a_i / N_a`, and :math:`N_b` with
+    :math:`b_i / N_b`; with :math:`\\bar D_i^*` the mean of the resampled differences,
 
     .. math::
 
        p_i = \\frac{1 + \\#\\{|D_i^* - \\bar D_i^*| \\ge |D_i|\\}}{nboot + 1}.
 
     Over the :math:`E` eligible units (not empty in both) with :math:`F` flagged at
-    :math:`p_i \\le \\alpha`, :math:`S = 1 - F / E`, :math:`z = (S - (1 - \\alpha)) /
-    \\sqrt{\\alpha (1 - \\alpha) / E}` and :math:`p = P(X \\ge F)`, :math:`X`
-    Binomial:math:`(E, \\alpha)`. Units are tested one by one, so about :math:`\\alpha E`
-    flags are expected when the patterns are alike.
+    :math:`p_i \\le \\alpha`, :math:`S = 1 - F / E`,
+    :math:`z = (S - (1 - \\alpha)) / \\sqrt{\\alpha (1 - \\alpha) / E}` and :math:`p = P(X \\ge F)`,
+    :math:`X` Binomial\\ :math:`(E, \\alpha)`. Units are tested one by one, so about
+    :math:`\\alpha E` flags are expected when the patterns are alike.
 
     Errors: counts that are not whole numbers from 0, ``nboot`` below 1, ``alpha``
     outside (0, 1), ``scale`` not positive.
@@ -2051,40 +2052,39 @@ def tfrp(par: Any, deffect: Any = True, tdist: Any = "nb", ymax: Any = 20, nsim:
        V = M\\, R\\, \\Big[(1 - Q) \\prod_{h=1}^{H} (1 - L_h) + Q \\prod_{h=1}^{H} (1 - S_h)\\Big],
 
     :math:`M = |X|\\, e^{1 - D/d}` (or :math:`M = |X|` with ``deffect = FALSE``),
-    :math:`X \\sim N(\\mathrm{lam}, \\mathrm{lsd}^2)`, :math:`D \\sim
-    \\mathrm{Gamma}(\\mathrm{shape} = d, \\mathrm{rate} = 1)`, :math:`R \\sim U(l_R, u_R)`,
-    :math:`L_1 \\sim U(l_0, u_0)`, :math:`L_h \\sim U(l_j, u_j)` and :math:`S_1 \\sim
-    U(l_{s0}, u_{s0})`, :math:`S_h \\sim U(l_{sj}, u_{sj})` for :math:`h \\ge 2`, all
-    independent, and :math:`H = \\max(T, 1)` hours of loss, :math:`T` the time: fixed at
-    ``lt`` when ``lt == ut`` (then a whole number); else, with size :math:`\\nu = (l_t +
-    u_t)/2`, :math:`P(T = t) = \\binom{t + \\nu - 1}{t} r^\\nu (1 - r)^t` on :math:`t = 0,
-    1, \\dots` (``"nb"``, the tail beyond the point where it is below :math:`10^{-16}`
-    left out and reported in ``cut``), that law restricted to :math:`\\lfloor l_t
-    \\rfloor, \\dots, \\lceil u_t \\rceil` and renormalised (``"nbtrunc"``), or uniform on
-    those hours (``"unif"``).
+    :math:`X \\sim N(\\mathrm{lam}, \\mathrm{lsd}^2)`,
+    :math:`D \\sim \\mathrm{Gamma}(\\mathrm{shape} = d, \\mathrm{rate} = 1)`,
+    :math:`R \\sim U(l_R, u_R)`, :math:`L_1 \\sim U(l_0, u_0)`, :math:`L_h \\sim U(l_j, u_j)` and
+    :math:`S_1 \\sim U(l_{s0}, u_{s0})`, :math:`S_h \\sim U(l_{sj}, u_{sj})` for :math:`h \\ge 2`,
+    all independent, and :math:`H = \\max(T, 1)` hours of loss, :math:`T` the time: fixed
+    at ``lt`` when ``lt == ut`` (then a whole number); else, with size
+    :math:`\\nu = (l_t + u_t)/2`, :math:`P(T = t) = \\binom{t + \\nu - 1}{t} r^\\nu (1 - r)^t` on
+    :math:`t = 0, 1, \\dots` (``"nb"``, the tail beyond the point where it is below
+    :math:`10^{-16}` left out and reported in ``cut``), that law restricted to
+    :math:`\\lfloor l_t \\rfloor, \\dots, \\lceil u_t \\rceil` and renormalised (``"nbtrunc"``),
+    or uniform on those hours (``"unif"``).
 
-    **Computation.** :math:`P(Y = y) = E[e^{-V} V^y / y!]`, :math:`y = 0, \\dots,`
-    ``ymax``. The law of :math:`M` is integrated deterministically: :math:`\\log M` has
-    a density tabulated on a grid of step ``hl`` from :math:`\\log 10^{-17}` to
-    :math:`\\log(\\mathrm{lam} + 12\\,\\mathrm{lsd}) + 1` with trapezoid weights, the
-    distance effect entering it by a composite 8-point Gauss-Legendre rule with ``nq``
-    panels in :math:`w = D^d` on :math:`[0, (d + 60 + 10\\sqrt d)^d]` (with ``lsd = 0``
-    that rule alone gives the nodes); nodes below :math:`10^{-20}` of the total weight
-    are dropped. The law of :math:`H` is summed exactly. The rates :math:`(R, L_1, S_1,
-    \\dots, L_{H}, S_{H})` are drawn ``nsim`` times from the package's generator (in
-    that order, one set of hourly rates shared by every :math:`H`); with every rate
-    interval degenerate one replicate is exact. With :math:`p^{(b)}_y` the probability
-    of replicate :math:`b`,
+    **Computation.** :math:`P(Y = y) = E[e^{-V} V^y / y!]`, :math:`y = 0, \\dots,` ``ymax``. The
+    law of :math:`M` is integrated deterministically: :math:`\\log M` has a density
+    tabulated on a grid of step ``hl`` from :math:`\\log 10^{-17}` to
+    :math:`\\log(\\mathrm{lam} + 12\\,\\mathrm{lsd}) + 1` with trapezoid weights, the distance
+    effect entering it by a composite 8-point Gauss-Legendre rule with ``nq`` panels in
+    :math:`w = D^d` on :math:`[0, (d + 60 + 10\\sqrt d)^d]` (with ``lsd = 0`` that rule alone
+    gives the nodes); nodes below :math:`10^{-20}` of the total weight are dropped. The
+    law of :math:`H` is summed exactly. The rates :math:`(R, L_1, S_1, \\dots, L_{H}, S_{H})`
+    are drawn ``nsim`` times from the package's generator (in that order, one set of
+    hourly rates shared by every :math:`H`); with every rate interval degenerate one
+    replicate is exact. With :math:`p^{(b)}_y` the probability of replicate :math:`b`,
 
     .. math::
 
        \\hat p_y = \\frac{1}{B}\\sum_b p^{(b)}_y, \\qquad \\mathrm{se}_y = \\sqrt{\\frac{1}{B(B - 1)}\\sum_b (p^{(b)}_y - \\hat p_y)^2},
 
-    :math:`B` the replicates (``se`` 0 when :math:`B = 1`). ``cut`` gives the
-    probability of the time law left out and the total weight of the intensity nodes (1
-    up to quadrature error and the mass below the grid, which adds only to :math:`P(Y =
-    0)`). The probabilities of the counts above ``ymax`` are not returned, so ``p``
-    sums to less than 1.
+    :math:`B` the replicates (``se`` 0 when :math:`B = 1`). ``cut`` gives the probability
+    of the time law left out and the total weight of the intensity nodes (1 up to
+    quadrature error and the mass below the grid, which adds only to :math:`P(Y = 0)`).
+    The probabilities of the counts above ``ymax`` are not returned, so ``p`` sums to
+    less than 1.
 
     **References**
 
@@ -2149,8 +2149,8 @@ def zgll(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
     -----
 
     With :math:`\\eta_{it} = o_{it} + x_t'\\beta_k`, :math:`\\lambda = e^\\eta` and
-    :math:`\\rho_t = 1 / (1 + e^{-z_t'\\gamma_k})` (:math:`\\rho = 0` without ``z``), a
-    count has log-probability
+    :math:`\\rho_t = 1 / (1 + e^{-z_t'\\gamma_k})` (:math:`\\rho = 0` without ``z``), a count has
+    log-probability
 
     .. math::
 
@@ -2162,12 +2162,12 @@ def zgll(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
        LL = \\sum_i \\log \\sum_k \\pi_k \\exp\\left(\\sum_t \\ell_k(y_{it}) \\right),
 
-    :math:`\\pi_k` = ``prob[k]``; ``post`` holds :math:`\\pi_k \\exp(\\sum_t \\ell_k) /
-    \\sum_l \\pi_l \\exp(\\sum_t \\ell_l)`. Each EM step sets :math:`\\pi_k` to the mean
-    posterior and raises each group's expected log-likelihood by up to four damped
-    Newton steps; it stops when the gain is at most :math:`tol (1 + |LL|)`. Group
-    membership is a summary of the data, not a label for a person: a unit's posterior
-    can be spread over several groups.
+    :math:`\\pi_k` = ``prob[k]``; ``post`` holds
+    :math:`\\pi_k \\exp(\\sum_t \\ell_k) / \\sum_l \\pi_l \\exp(\\sum_t \\ell_l)`. Each EM step sets
+    :math:`\\pi_k` to the mean posterior and raises each group's expected log-likelihood
+    by up to four damped Newton steps; it stops when the gain is at most
+    :math:`tol (1 + |LL|)`. Group membership is a summary of the data, not a label for a
+    person: a unit's posterior can be spread over several groups.
 
     **References**
 
@@ -2251,8 +2251,8 @@ def zgem(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
     -----
 
     With :math:`\\eta_{it} = o_{it} + x_t'\\beta_k`, :math:`\\lambda = e^\\eta` and
-    :math:`\\rho_t = 1 / (1 + e^{-z_t'\\gamma_k})` (:math:`\\rho = 0` without ``z``), a
-    count has log-probability
+    :math:`\\rho_t = 1 / (1 + e^{-z_t'\\gamma_k})` (:math:`\\rho = 0` without ``z``), a count has
+    log-probability
 
     .. math::
 
@@ -2264,12 +2264,12 @@ def zgem(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
        LL = \\sum_i \\log \\sum_k \\pi_k \\exp\\left(\\sum_t \\ell_k(y_{it}) \\right),
 
-    :math:`\\pi_k` = ``prob[k]``; ``post`` holds :math:`\\pi_k \\exp(\\sum_t \\ell_k) /
-    \\sum_l \\pi_l \\exp(\\sum_t \\ell_l)`. Each EM step sets :math:`\\pi_k` to the mean
-    posterior and raises each group's expected log-likelihood by up to four damped
-    Newton steps; it stops when the gain is at most :math:`tol (1 + |LL|)`. Group
-    membership is a summary of the data, not a label for a person: a unit's posterior
-    can be spread over several groups.
+    :math:`\\pi_k` = ``prob[k]``; ``post`` holds
+    :math:`\\pi_k \\exp(\\sum_t \\ell_k) / \\sum_l \\pi_l \\exp(\\sum_t \\ell_l)`. Each EM step sets
+    :math:`\\pi_k` to the mean posterior and raises each group's expected log-likelihood
+    by up to four damped Newton steps; it stops when the gain is at most
+    :math:`tol (1 + |LL|)`. Group membership is a summary of the data, not a label for a
+    person: a unit's posterior can be spread over several groups.
 
     **References**
 
@@ -2508,9 +2508,9 @@ def ntdeg(from_: Any, to: Any, w: Any = None, nodes: Any = None, dir: Any = Fals
     Returns
     -------
     A data frame with one row per node: ``node``, ``deg`` (distinct neighbours) and
-    ``wdeg`` (summed weight); directed, ``node``, ``in``, ``out``, ``deg`` (``in +
-    out``), ``win``, ``wout`` and ``wdeg``. The degrees sum to twice the number of
-    distinct edges: see ``proof("ntdeg")``.
+    ``wdeg`` (summed weight); directed, ``node``, ``in``, ``out``, ``deg``
+    (``in + out``), ``win``, ``wout`` and ``wdeg``. The degrees sum to twice the number
+    of distinct edges: see ``proof("ntdeg")``.
 
     .. rdoc end
 
@@ -2526,10 +2526,10 @@ def ntdeg(from_: Any, to: Any, w: Any = None, nodes: Any = None, dir: Any = Fals
     - A missing value in any argument is an error.
 
     Undirected, the degree of node :math:`v` is :math:`d_v = |N(v)|`, the count of its
-    distinct neighbours :math:`N(v)`, and its strength is :math:`s_v = \\sum_{u \\in
-    N(v)} w_{uv}`, with :math:`w_{uv}` the merged weight of the tie; directed, ``in``
-    and ``out`` count the distinct senders and receivers and ``win`` and ``wout`` sum
-    the weights of the ties in and out.
+    distinct neighbours :math:`N(v)`, and its strength is
+    :math:`s_v = \\sum_{u \\in N(v)} w_{uv}`, with :math:`w_{uv}` the merged weight of the
+    tie; directed, ``in`` and ``out`` count the distinct senders and receivers and
+    ``win`` and ``wout`` sum the weights of the ties in and out.
 
     **References**
 
@@ -2572,9 +2572,8 @@ def ntbtw(from_: Any, to: Any, nodes: Any = None, dir: Any = False, norm: Any = 
         ``TRUE`` for a directed graph (``from`` sends a tie to ``to``).
     norm
         ``TRUE`` to divide by the number of pairs of other nodes, ``(n - 1)(n - 2)``
-        directed or ``(n - 1)(n - 2) / 2`` undirected, as
-        ``igraph::betweenness(normalized`` ``= TRUE)`` does; ``NaN`` for fewer than 3
-        nodes.
+        directed or ``(n - 1)(n - 2) / 2`` undirected, as ``igraph::betweenness(normalized``
+        ``= TRUE)`` does; ``NaN`` for fewer than 3 nodes.
 
     Returns
     -------
@@ -2818,15 +2817,15 @@ def ntcmp(from_: Any, to: Any, nodes: Any = None, dir: Any = False) -> Any:
 
     From the R help page:
 
-    With :math:`u \\to^* v` meaning that a directed path leads from :math:`u` to
-    :math:`v` (every node reaches itself), the strong components are the classes of the
-    equivalence :math:`u \\sim v \\iff u \\to^* v \\text{ and } v \\to^* u`, and the weak
-    components those of the same relation on the graph with every edge made two-way
-    (breadth-first search). With ``dir = FALSE`` every edge is two-way and ``strong``
-    equals ``weak``. Each numbering is 1, 2, ... in the order in which the components'
-    first nodes appear in the node order of ``ntdeg()`` (not by size). Both take
-    :math:`O(|V| + |E|)` time; Tarjan's algorithm runs with an explicit stack, so long
-    paths cannot overflow the C stack.
+    With :math:`u \\to^* v` meaning that a directed path leads from :math:`u` to :math:`v`
+    (every node reaches itself), the strong components are the classes of the
+    equivalence :math:`u \\sim v \\iff u \\to^* v \\text{ and } v \\to^* u`, and the weak components
+    those of the same relation on the graph with every edge made two-way (breadth-first
+    search). With ``dir = FALSE`` every edge is two-way and ``strong`` equals ``weak``.
+    Each numbering is 1, 2, ... in the order in which the components' first nodes
+    appear in the node order of ``ntdeg()`` (not by size). Both take :math:`O(|V| + |E|)`
+    time; Tarjan's algorithm runs with an explicit stack, so long paths cannot overflow
+    the C stack.
 
     **References**
 
@@ -2884,8 +2883,8 @@ def ntlvn(from_: Any, to: Any, w: Any = None, nodes: Any = None, res: Any = 1,
     alone.
 
     **Objective.** On the undirected weighted graph with merged weights :math:`w_{uv}`,
-    strengths :math:`k_u = \\sum_v w_{uv}` and :math:`2m = \\sum_u k_u`, the modularity
-    of a partition at resolution :math:`\\gamma` is that of ``ntmod()``.
+    strengths :math:`k_u = \\sum_v w_{uv}` and :math:`2m = \\sum_u k_u`, the modularity of a
+    partition at resolution :math:`\\gamma` is that of ``ntmod()``.
 
     **Local moving.** At a level whose nodes (the original nodes, or the communities of
     the level before, with the weight inside a community kept as a loop) start in
@@ -3031,10 +3030,10 @@ def ntbrk(from_: Any, to: Any, grp: Any, nodes: Any = None, dir: Any = False) ->
 
        b_r(v) = \\#\\{(i, j) : i \\ne j,\\ A_{iv} = A_{vj} = 1,\\ A_{ij} = 0,\\ \\rho(g_i, g_v, g_j) = r\\},
 
-    the role :math:`\\rho` being the first that holds of: coordinator :math:`g_i = g_v =
-    g_j`; itinerant :math:`g_i = g_j`; representative :math:`g_i = g_v`; gatekeeper
-    :math:`g_v = g_j`; liaison otherwise. ``total`` is :math:`\\sum_r b_r(v)`. A tie
-    :math:`j \\to i` does not stop :math:`(i, j)` from counting in a directed graph:
+    the role :math:`\\rho` being the first that holds of: coordinator
+    :math:`g_i = g_v = g_j`; itinerant :math:`g_i = g_j`; representative :math:`g_i = g_v`;
+    gatekeeper :math:`g_v = g_j`; liaison otherwise. ``total`` is :math:`\\sum_r b_r(v)`. A
+    tie :math:`j \\to i` does not stop :math:`(i, j)` from counting in a directed graph:
     only :math:`i \\to j` does. Time :math:`O(\\sum_v d^{-}_v d^{+}_v)`.
 
     **References**
@@ -3086,9 +3085,9 @@ def ntchg(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
 
     Returns
     -------
-    A list: ``bound``, a named vector ``lambda2``, ``lower`` (``lambda2 / 2``),
-    ``upper`` (``sqrt(2 lambda2)``) and ``sweep``; ``set``, the labels of the sweep
-    set; ``iter``; ``conv``.
+    A list: ``bound``, a named vector ``lambda2``, ``lower`` (``lambda2 / 2``), ``upper``
+    (``sqrt(2 lambda2)``) and ``sweep``; ``set``, the labels of the sweep set; ``iter``;
+    ``conv``.
 
     .. rdoc end
 
@@ -3098,12 +3097,12 @@ def ntchg(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
     Notes
     -----
 
-    ``lambda2`` is found by power iteration on ``(I + D^-1/2 A D^-1/2) / 2`` kept
-    orthogonal to ``D^1/2 1``, from a fixed pseudo-random start, until the residual is
-    below ``tol`` or after ``maxit`` steps (``conv`` ``FALSE``). Convergence is slow
-    when ``lambda2`` and the next eigenvalue are close (long paths, large sparse
-    graphs). The graph is undirected and must be connected; weights are tie strengths.
-    Graph rules as in ``ntdeg()``.
+    ``lambda2`` is found by power iteration on ``(I + D^-1/2 A D^-1/2) / 2`` kept orthogonal
+    to ``D^1/2 1``, from a fixed pseudo-random start, until the residual is below
+    ``tol`` or after ``maxit`` steps (``conv`` ``FALSE``). Convergence is slow when
+    ``lambda2`` and the next eigenvalue are close (long paths, large sparse graphs).
+    The graph is undirected and must be connected; weights are tie strengths. Graph
+    rules as in ``ntdeg()``.
 
     **References**
 
@@ -3257,10 +3256,10 @@ def relchk(x: Any, value: Any, type: Any = "or", group: Any = None, ref: Any = N
     groups in the rows and, the table transposed, in the columns, and all three kinds
     of contrast: an :math:`r \\times c` table gives :math:`3 r c (r + c - 2)` readings.
 
-    A reading matches when :math:`|y - v| \\le t + 4 \\epsilon m`, with :math:`y` the
-    reading, :math:`v` the reported ``value``, :math:`m = \\max(|y|, |v|)`, :math:`t`
-    the tolerance (half a unit of the last decimal, :math:`0.5 \\times 10^{-k}` for
-    :math:`k` = ``digits``, or ``tol``) and :math:`\\epsilon` the machine epsilon.
+    A reading matches when :math:`|y - v| \\le t + 4 \\epsilon m`, with :math:`y` the reading,
+    :math:`v` the reported ``value``, :math:`m = \\max(|y|, |v|)`, :math:`t` the tolerance
+    (half a unit of the last decimal, :math:`0.5 \\times 10^{-k}` for :math:`k` =
+    ``digits``, or ``tol``) and :math:`\\epsilon` the machine epsilon.
 
     No correction is made for zero cells: a reading whose denominator is 0 is ``Inf``
     (a positive numerator) or ``NaN`` (0 over 0) and matches nothing. Counts need not
@@ -3407,17 +3406,15 @@ def hvdist(from_: Any, to: Any, r: Any = 6371008.8) -> Any:
     from_
         The two ends of each pair, in degrees: a matrix or data frame with columns
         ``lon`` and ``lat`` (an unnamed two-column matrix is read as longitude then
-        latitude), or one point as ``c(lon, lat)``. Both have the same number of
-        points, or one of them has one point, which is paired with every point of the
-        other. Longitudes from -180 to 180, latitudes from -90 to 90; no missing
-        values.
+        latitude), or one point as ``c(lon, lat)``. Both have the same number of points,
+        or one of them has one point, which is paired with every point of the other.
+        Longitudes from -180 to 180, latitudes from -90 to 90; no missing values.
     to
         The two ends of each pair, in degrees: a matrix or data frame with columns
         ``lon`` and ``lat`` (an unnamed two-column matrix is read as longitude then
-        latitude), or one point as ``c(lon, lat)``. Both have the same number of
-        points, or one of them has one point, which is paired with every point of the
-        other. Longitudes from -180 to 180, latitudes from -90 to 90; no missing
-        values.
+        latitude), or one point as ``c(lon, lat)``. Both have the same number of points,
+        or one of them has one point, which is paired with every point of the other.
+        Longitudes from -180 to 180, latitudes from -90 to 90; no missing values.
     r
         The radius of the sphere, positive; the distances come back in its unit. The
         default is the mean Earth radius in metres.
@@ -3435,15 +3432,16 @@ def hvdist(from_: Any, to: Any, r: Any = 6371008.8) -> Any:
     -----
 
     With latitudes :math:`\\varphi_1, \\varphi_2`, the difference of longitudes
-    :math:`\\lambda` (taken in :math:`[-180, 180]`) and :math:`\\Delta\\varphi = \\varphi_2 - \\varphi_1`,
+    :math:`\\lambda` (taken in :math:`[-180, 180]`) and
+    :math:`\\Delta\\varphi = \\varphi_2 - \\varphi_1`,
 
     .. math::
 
        d = r \\operatorname{atan2}\\Big(\\sqrt{a^2 + b^2},\\ \\cos\\Delta\\varphi - \\cos\\varphi_1 \\cos\\varphi_2 (1 - \\cos\\lambda)\\Big),
 
-    :math:`a = \\cos\\varphi_2 \\sin\\lambda`, :math:`b = \\sin\\Delta\\varphi + \\sin\\varphi_1
-    \\cos\\varphi_2 (1 - \\cos\\lambda)`: the angle between the two unit vectors, from
-    their cross and dot products.
+    :math:`a = \\cos\\varphi_2 \\sin\\lambda`,
+    :math:`b = \\sin\\Delta\\varphi + \\sin\\varphi_1 \\cos\\varphi_2 (1 - \\cos\\lambda)`: the angle
+    between the two unit vectors, from their cross and dot products.
 
     Errors: points outside the ranges below, missing, or not paired; ``r`` not a
     positive number.
@@ -3513,8 +3511,8 @@ def eqproj(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 6
     -----
 
     About the centre :math:`(\\lambda_0, \\varphi_0)`, with :math:`\\lambda` the longitude
-    difference and :math:`\\Delta\\varphi = \\varphi - \\varphi_0` (Snyder 1987, eqs. 24-2
-    to 24-4, rearranged so that nothing cancels),
+    difference and :math:`\\Delta\\varphi = \\varphi - \\varphi_0` (Snyder 1987, eqs. 24-2 to
+    24-4, rearranged so that nothing cancels),
 
     .. math::
 
@@ -3587,8 +3585,8 @@ def eqinv(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 63
     -----
 
     About the centre :math:`(\\lambda_0, \\varphi_0)`, with :math:`\\lambda` the longitude
-    difference and :math:`\\Delta\\varphi = \\varphi - \\varphi_0` (Snyder 1987, eqs. 24-2
-    to 24-4, rearranged so that nothing cancels),
+    difference and :math:`\\Delta\\varphi = \\varphi - \\varphi_0` (Snyder 1987, eqs. 24-2 to
+    24-4, rearranged so that nothing cancels),
 
     .. math::
 
@@ -3626,24 +3624,24 @@ def cgstat(x: Any, y: Any = None, w: Any = None, k: Any = 1, lonlat: Any = False
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     w
         ``NULL`` for equal weights, or one non-negative weight per point (counts at a
@@ -3662,9 +3660,9 @@ def cgstat(x: Any, y: Any = None, w: Any = None, k: Any = 1, lonlat: Any = False
     in degrees when ``lonlat = TRUE``), ``sx``, ``sy`` (standard deviations of the
     coordinates), ``sdd`` (the standard distance deviation), ``gx``, ``gy`` (geometric
     means) and ``hx``, ``hy`` (harmonic means). The last four are ``NaN`` for a
-    coordinate with a non-positive value under positive weight, and for ``lonlat =
-    TRUE`` (they depend on the origin of the coordinates). Lengths are in the unit of
-    the coordinates, or metres.
+    coordinate with a non-positive value under positive weight, and for ``lonlat = TRUE``
+    (they depend on the origin of the coordinates). Lengths are in the unit of the
+    coordinates, or metres.
 
     .. rdoc end
 
@@ -3733,12 +3731,12 @@ def cgmedn(x: Any, y: Any = None, lonlat: Any = False) -> Any:
        \\tilde c = \\big(\\mathrm{med}(x_1, \\dots, x_n),\\ \\mathrm{med}(y_1, \\dots, y_n)\\big),
 
     the median being the middle order statistic for odd :math:`n` and the mean of the
-    two middle ones for even :math:`n`. It minimises the city-block sum :math:`\\sum_i
-    (|x_i - a| + |y_i - b|)` over :math:`(a, b)`; for even :math:`n` every point
-    between the middle values minimises it and the midpoint is returned. With ``lonlat
-    = TRUE`` the medians are of the coordinates projected by ``eqproj()`` about the
-    points' centre, and the result is projected back by ``eqinv()``, so on the sphere
-    it depends on that projection. There are no weights.
+    two middle ones for even :math:`n`. It minimises the city-block sum
+    :math:`\\sum_i (|x_i - a| + |y_i - b|)` over :math:`(a, b)`; for even :math:`n` every point
+    between the middle values minimises it and the midpoint is returned. With
+    ``lonlat = TRUE`` the medians are of the coordinates projected by ``eqproj()`` about
+    the points' centre, and the result is projected back by ``eqinv()``, so on the
+    sphere it depends on that projection. There are no weights.
 
     **References**
 
@@ -3771,31 +3769,31 @@ def webpt(x: Any, y: Any = None, w: Any = None, start: Any = None, tol: Any = 1e
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     w
         ``NULL`` for equal weights, or one non-negative weight per point (counts at a
         location, say), with a positive sum.
     start
-        ``NULL`` to start at the mean centre, or ``c(x, y)`` (in degrees when ``lonlat
-        = TRUE``).
+        ``NULL`` to start at the mean centre, or ``c(x, y)`` (in degrees when
+        ``lonlat = TRUE``).
     tol
         Stop when a step is at most ``tol`` times the root mean squared distance to the
         mean centre: one positive number.
@@ -3809,9 +3807,9 @@ def webpt(x: Any, y: Any = None, w: Any = None, start: Any = None, tol: Any = 1e
 
     Returns
     -------
-    A named numeric vector: ``x``, ``y`` (the centre, in degrees when ``lonlat =
-    TRUE``), ``obj`` (the weighted sum of distances), ``gap`` (the optimality gap, 0 at
-    a minimiser), ``iter`` (steps taken) and ``code``: 2 at an exact minimiser, 1 when
+    A named numeric vector: ``x``, ``y`` (the centre, in degrees when ``lonlat = TRUE``),
+    ``obj`` (the weighted sum of distances), ``gap`` (the optimality gap, 0 at a
+    minimiser), ``iter`` (steps taken) and ``code``: 2 at an exact minimiser, 1 when
     the step fell below ``tol``, 0 when ``maxit`` was reached.
 
     .. rdoc end
@@ -3857,24 +3855,24 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     w
         ``NULL`` for equal weights, or one non-negative weight per point (counts at a
@@ -3891,11 +3889,11 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
 
     Returns
     -------
-    A named numeric vector: ``mx``, ``my`` (the mean centre, in degrees when ``lonlat =
-    TRUE``), ``a`` and ``b`` (the semi-major and semi-minor axes, ``a >= b``, in the
-    unit of the coordinates or metres), ``angle`` (of the major axis, in radians
-    anticlockwise from the x axis (east), in ``[0, pi)``; 0 when ``a == b``) and
-    ``area`` (``pi * a * b``).
+    A named numeric vector: ``mx``, ``my`` (the mean centre, in degrees when
+    ``lonlat = TRUE``), ``a`` and ``b`` (the semi-major and semi-minor axes, ``a >= b``, in
+    the unit of the coordinates or metres), ``angle`` (of the major axis, in radians
+    anticlockwise from the x axis (east), in ``[0, pi)``; 0 when ``a == b``) and ``area``
+    (``pi * a * b``).
 
     .. rdoc end
 
@@ -3962,8 +3960,8 @@ def cvhull(x: Any, y: Any = None, lonlat: Any = False) -> Any:
 
     From the R help page:
 
-    With the hull's vertices :math:`v_1, \\dots, v_h` anticlockwise and :math:`v_{h+1} =
-    v_1`,
+    With the hull's vertices :math:`v_1, \\dots, v_h` anticlockwise and
+    :math:`v_{h+1} = v_1`,
 
     .. math::
 
@@ -3972,8 +3970,8 @@ def cvhull(x: Any, y: Any = None, lonlat: Any = False) -> Any:
     (the shoelace formula; positive for an anticlockwise polygon). The hull is the
     smallest convex set holding the points; Andrew's monotone chain sorts them by
     :math:`x` then :math:`y` and builds the lower and upper chains, keeping a point
-    only when the turn is strictly to the left, in :math:`O(n \\log n)`. With ``lonlat =
-    TRUE`` the hull, area and perimeter are those of the points projected by
+    only when the turn is strictly to the left, in :math:`O(n \\log n)`. With
+    ``lonlat = TRUE`` the hull, area and perimeter are those of the points projected by
     ``eqproj()`` about their centre (an azimuthal equidistant projection, not
     equal-area), so the area is approximate for wide extents.
 
@@ -4023,8 +4021,8 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
         two-column matrix is read as ``x`` then ``y``). At least two points, all inside
         ``win``; no missing values.
     win
-        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the
-        coordinates. The intensity is the number of points over its area.
+        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the coordinates.
+        The intensity is the number of points over its area.
     kmax
         The highest neighbour order: one whole number from 1 to the number of points
         less 1.
@@ -4040,8 +4038,8 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
         The distance: ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``, a street grid
         aligned with the axes), as in ``spwt()`` and ``jtsurf()``. Under Manhattan
         distance the expectations use the area of the Manhattan ball, ``2 r^2``: the
-        mean k-th distance is ``sqrt(pi / 2)`` times the Euclidean expectation and ``E
-        R_k^2 = k / (2 lambda)``; no edge-corrected (Donnelly) expectation is published
+        mean k-th distance is ``sqrt(pi / 2)`` times the Euclidean expectation and
+        ``E R_k^2 = k / (2 lambda)``; no edge-corrected (Donnelly) expectation is published
         for it, so ``ce`` holds ``NaN`` except ``z``, about the uncorrected expectation
         with ``Var R_1 = (4 - pi) / (8 lambda)``. The Monte Carlo test is unchanged.
 
@@ -4067,24 +4065,23 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
     -----
 
     With :math:`n` points in a rectangle of area :math:`A` and perimeter :math:`P`,
-    :math:`\\lambda = n / A`, and :math:`\\bar r_k` the mean :math:`k`-th neighbour
-    distance,
+    :math:`\\lambda = n / A`, and :math:`\\bar r_k` the mean :math:`k`-th neighbour distance,
 
     .. math::
 
        E(r_k) = \\frac{c_k}{\\sqrt\\lambda}, \\quad c_1 = \\frac12, \\quad c_{k+1} = c_k \\frac{2k + 1}{2k}, \\qquad \\mathrm{sd}(r_k) = \\sqrt{\\frac{k}{\\pi\\lambda} - E(r_k)^2}
 
-    (Thompson 1956), ``ratio`` is :math:`\\bar r_k / E(r_k)` (below 1: clustered, above
-    1: regular), and for the first order
+    (Thompson 1956), ``ratio`` is :math:`\\bar r_k / E(r_k)` (below 1: clustered, above 1:
+    regular), and for the first order
 
     .. math::
 
        E_D = \\frac{0.5}{\\sqrt\\lambda} + \\Big(0.0514 + \\frac{0.0412}{\\sqrt n}\\Big) \\frac{P}{n}, \\qquad \\mathrm{se} = \\sqrt{\\frac{4 - \\pi}{4 \\pi \\lambda n}}, \\qquad z = \\frac{\\bar r_1 - E}{\\mathrm{se}},
 
     with :math:`E` the plain or Donnelly expectation (Clark and Evans 1954; Donnelly
-    1978). The Monte Carlo p-values are :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 +
-    B)` against clustering and :math:`(1 + \\#\\{\\bar r^* \\ge \\bar r\\}) / (1 + B)`
-    against regularity, over the :math:`B` = ``nsim`` simulated patterns.
+    1978). The Monte Carlo p-values are :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 + B)` against
+    clustering and :math:`(1 + \\#\\{\\bar r^* \\ge \\bar r\\}) / (1 + B)` against regularity, over the
+    :math:`B` = ``nsim`` simulated patterns.
 
     **References**
 
@@ -4142,8 +4139,8 @@ def ripk(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "iso
         two-column matrix is read as ``x`` then ``y``). At least two points, all inside
         ``win``; no missing values.
     win
-        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the
-        coordinates. The intensity is the number of points over its area.
+        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the coordinates.
+        The intensity is the number of points over its area.
     r
         The radii: non-negative numbers in strictly increasing order, in the unit of
         the coordinates.
@@ -4152,11 +4149,11 @@ def ripk(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "iso
     metric
         The distance: ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``, a street grid
         aligned with the axes), as in ``spwt()`` and ``jtsurf()``. Under Manhattan
-        distance ``K(r) = 2 r^2`` and ``L = sqrt(K / 2)`` under randomness; the border
-        and modified border corrections carry over (a Manhattan ball of radius ``r``
-        lies in the rectangle exactly when its centre is at least ``r`` from every
-        edge), while the isotropic correction, the share of a circle, has no Manhattan
-        form and is refused.
+        distance ``K(r) = 2 r^2`` and ``L = sqrt(K / 2)`` under randomness; the border and
+        modified border corrections carry over (a Manhattan ball of radius ``r`` lies
+        in the rectangle exactly when its centre is at least ``r`` from every edge),
+        while the isotropic correction, the share of a circle, has no Manhattan form
+        and is refused.
 
     Returns
     -------
@@ -4222,8 +4219,8 @@ def ripenv(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "i
         two-column matrix is read as ``x`` then ``y``). At least two points, all inside
         ``win``; no missing values.
     win
-        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the
-        coordinates. The intensity is the number of points over its area.
+        The study rectangle ``c(xmin, xmax, ymin, ymax)``, in the unit of the coordinates.
+        The intensity is the number of points over its area.
     r
         The radii: non-negative numbers in strictly increasing order, in the unit of
         the coordinates.
@@ -4301,7 +4298,7 @@ def fzmode(x: Any, y: Any = None, r: Any = None, count: Any = None, metric: Any 
         zones' centroids); the result is then each zone's total count within ``r`` of it,
         its own included.
     metric
-        The distance: ``"euclid"`` or ``"manhattan"`` (|dx| + |dy|), as in ``spwt()`` and
+        The distance: ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``), as in ``spwt()`` and
         ``jtsurf()``.
     lonlat
         ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
@@ -4332,9 +4329,9 @@ def fzmode(x: Any, y: Any = None, r: Any = None, count: Any = None, metric: Any 
     ``count``. The neighbourhoods overlap, so the :math:`f_i` sum to more than
     :math:`n` whenever two points are within :math:`r`. The point (or zone) of largest
     :math:`f_i` is the fuzzy mode; ties are not broken. Points are found through a grid
-    of cells of side at least :math:`r`; the test is :math:`\\Delta x^2 + \\Delta y^2 \\le
-    r^2` in floating point (Euclidean), so a pair at distance :math:`r` up to rounding
-    may fall either way.
+    of cells of side at least :math:`r`; the test is :math:`\\Delta x^2 + \\Delta y^2 \\le r^2`
+    in floating point (Euclidean), so a pair at distance :math:`r` up to rounding may
+    fall either way.
 
     **References**
 
@@ -4423,10 +4420,10 @@ def kmpart(x: Any, y: Any = None, k: Any = None, init: Any = "pp", cell: Any = N
     :math:`\\sum_i \\min_j \\lVert p_i - c_j \\rVert^2` and ``upd = "weber"`` decreases
     :math:`\\sum_i \\min_j \\lVert p_i - c_j \\rVert`, each to a local minimum.
 
-    **Iteration.** Each round assigns :math:`g_i = \\arg\\min_j \\lVert p_i - c_j
-    \\rVert^2` (the lowest :math:`j` on ties); if no :math:`g_i` changed the run has
-    converged (``conv = 1``); otherwise, unless ``maxit`` updates have been made, every
-    non-empty group's centre becomes
+    **Iteration.** Each round assigns :math:`g_i = \\arg\\min_j \\lVert p_i - c_j \\rVert^2` (the
+    lowest :math:`j` on ties); if no :math:`g_i` changed the run has converged
+    (``conv = 1``); otherwise, unless ``maxit`` updates have been made, every non-empty
+    group's centre becomes
 
     .. math::
 
@@ -4440,13 +4437,13 @@ def kmpart(x: Any, y: Any = None, k: Any = None, init: Any = "pp", cell: Any = N
     point drawn with probability :math:`D(p_i)^2 / \\sum_l D(p_l)^2`, :math:`D` the
     distance to the nearest centre chosen (fewer than :math:`k` distinct points are
     refused), from the package's own generator seeded by ``seed``. ``"cells"``: cell
-    :math:`(a, b)` holds the points with :math:`\\lfloor (x - x_{\\min})/s \\rfloor = a`
-    and :math:`\\lfloor (y - y_{\\min})/s \\rfloor = b`; cells are taken by decreasing
-    count (then cell number, :math:`x` fastest), a cell's centre becoming a seed when
-    it is at least the separation from every earlier seed; fewer than :math:`k` seeds
-    is an error. The summaries ``ss`` and ``sd`` are taken about the final centres.
-    With ``lonlat = TRUE`` everything is computed on the ``eqproj()`` projection and
-    the centres are returned in degrees. The result is not compared with
+    :math:`(a, b)` holds the points with :math:`\\lfloor (x - x_{\\min})/s \\rfloor = a` and
+    :math:`\\lfloor (y - y_{\\min})/s \\rfloor = b`; cells are taken by decreasing count (then
+    cell number, :math:`x` fastest), a cell's centre becoming a seed when it is at
+    least the separation from every earlier seed; fewer than :math:`k` seeds is an
+    error. The summaries ``ss`` and ``sd`` are taken about the final centres. With
+    ``lonlat = TRUE`` everything is computed on the ``eqproj()`` projection and the
+    centres are returned in degrees. The result is not compared with
     ``stats::kmeans()``, whose Hartigan-Wong default moves points one at a time and can
     reach other optima; ``kmeans(algorithm = "Lloyd")`` from the same centres takes the
     same steps.
@@ -4493,24 +4490,24 @@ def nnhclu(x: Any, y: Any = None, area: Any = None, fixd: Any = None, p: Any = 0
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     area
         The study area for the random-expectation threshold, in the square of the
@@ -4640,24 +4637,24 @@ def stacel(x: Any, y: Any = None, win: Any = None, nx: Any = 20, ny: Any = 20, r
 
     From the R help page:
 
-    The grid nodes are :math:`g_{ab} = (x_{\\min} + a (x_{\\max} - x_{\\min})/(n_x - 1),\\
-    y_{\\min} + b (y_{\\max} - y_{\\min})/(n_y - 1))`, :math:`a = 0, \\dots, n_x - 1`,
-    :math:`b = 0, \\dots, n_y - 1`, numbered :math:`q = a + n_x b`, and the circle of
-    node :math:`q` holds :math:`S_q = \\{i : \\lVert p_i - g_q \\rVert \\le r\\}` (with
+    The grid nodes are
+    :math:`g_{ab} = (x_{\\min} + a (x_{\\max} - x_{\\min})/(n_x - 1),\\ y_{\\min} + b (y_{\\max} - y_{\\min})/(n_y - 1))`,
+    :math:`a = 0, \\dots, n_x - 1`, :math:`b = 0, \\dots, n_y - 1`, numbered :math:`q = a + n_x b`, and
+    the circle of node :math:`q` holds :math:`S_q = \\{i : \\lVert p_i - g_q \\rVert \\le r\\}` (with
     ``count``, a zone counts its ``count``). Circles are ranked by :math:`|S_q|`
-    decreasing (then :math:`q` increasing); the first :math:`\\min(\\mathrm{top}, \\#\\{q :
-    |S_q| \\ge 2\\})` are kept. Two kept circles are joined when they share a point, and
-    the joining is closed transitively (union-find): a hot-spot area is the union of
-    the :math:`S_q` of one connected group of circles. Areas of fewer than ``minpts``
-    points are dropped, the rest numbered by decreasing size (then the rank of their
-    best circle). For each area, ``mx``, ``my`` is the mean centre, ``wx``, ``wy`` the
-    centre of minimum distance of ``webpt()`` (tolerance :math:`10^{-12}`, at most 1000
-    steps), and ``a``, ``b``, ``angle`` the axes :math:`c\\sqrt{\\lambda_1}`,
-    :math:`c\\sqrt{\\lambda_2}` and orientation of the eigen-decomposition of the
-    covariance matrix of its points with divisor :math:`m - k`, as ``sdell()`` computes
-    it (``NA`` when :math:`m \\le k`). Planar coordinates only. No significance is
-    attached to an area: the counts are not compared with what complete spatial
-    randomness would give.
+    decreasing (then :math:`q` increasing); the first
+    :math:`\\min(\\mathrm{top}, \\#\\{q : |S_q| \\ge 2\\})` are kept. Two kept circles are joined
+    when they share a point, and the joining is closed transitively (union-find): a
+    hot-spot area is the union of the :math:`S_q` of one connected group of circles.
+    Areas of fewer than ``minpts`` points are dropped, the rest numbered by decreasing
+    size (then the rank of their best circle). For each area, ``mx``, ``my`` is the
+    mean centre, ``wx``, ``wy`` the centre of minimum distance of ``webpt()``
+    (tolerance :math:`10^{-12}`, at most 1000 steps), and ``a``, ``b``, ``angle`` the
+    axes :math:`c\\sqrt{\\lambda_1}`, :math:`c\\sqrt{\\lambda_2}` and orientation of the
+    eigen-decomposition of the covariance matrix of its points with divisor
+    :math:`m - k`, as ``sdell()`` computes it (``NA`` when :math:`m \\le k`). Planar
+    coordinates only. No significance is attached to an area: the counts are not
+    compared with what complete spatial randomness would give.
 
     **References**
 
@@ -4701,24 +4698,24 @@ def mantst(x: Any, y: Any = None, t: Any = None, cs: Any = 0, ct: Any = 0, nsim:
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     t
         The time of each event: finite numbers (for dates, ``as.numeric()`` of them, in
@@ -4746,9 +4743,9 @@ def mantst(x: Any, y: Any = None, t: Any = None, cs: Any = 0, ct: Any = 0, nsim:
     Returns
     -------
     A named numeric vector: ``r`` (the correlation), ``pairs``, and the permutation
-    p-values ``pup`` (``(1 + #{r_perm >= r}) / (nsim + 1)``, large r: events close in
-    space are close in time when both are raw distances), ``plo`` (``r_perm <= r``) and
-    ``p2`` (``|r_perm| >= |r|``); ``NaN`` without permutations. 3 to 46340 events.
+    p-values ``pup`` (``(1 + #{r_perm >= r}) / (nsim + 1)``, large r: events close in space are
+    close in time when both are raw distances), ``plo`` (``r_perm <= r``) and ``p2``
+    (``|r_perm| >= |r|``); ``NaN`` without permutations. 3 to 46340 events.
 
     .. rdoc end
 
@@ -4818,17 +4815,17 @@ def stmavg(x: Any, y: Any = None, t: Any = None, span: Any = 5, lonlat: Any = Fa
 
     From the R help page:
 
-    With the events sorted by time, :math:`t_{(1)} \\le \\dots \\le t_{(n)}` (ties in
-    input order), :math:`h = (\\mathrm{span} - 1)/2` and :math:`W_q = \\{\\max(1, q - h),
-    \\dots, \\min(n, q + h)\\}`, the event of rank :math:`q` gets
+    With the events sorted by time, :math:`t_{(1)} \\le \\dots \\le t_{(n)}` (ties in input
+    order), :math:`h = (\\mathrm{span} - 1)/2` and
+    :math:`W_q = \\{\\max(1, q - h), \\dots, \\min(n, q + h)\\}`, the event of rank :math:`q` gets
 
     .. math::
 
        (\\bar x_q, \\bar y_q) = \\frac{1}{|W_q|} \\sum_{l \\in W_q} (x_{(l)}, y_{(l)}), \\qquad n_q = |W_q|,
 
     returned in input order. Windows are counts of events, not spans of time: unequal
-    gaps between events are not taken into account. With ``lonlat = TRUE`` the means
-    are taken on the ``eqproj()`` projection and returned in degrees.
+    gaps between events are not taken into account. With ``lonlat = TRUE`` the means are
+    taken on the ``eqproj()`` projection and returned in degrees.
 
     .. rdoc end
 
@@ -4946,9 +4943,9 @@ def jtsurf(x: Any, y: Any = None, win: Any = None, nx: Any = None, ny: Any = Non
     Returns
     -------
     A list. ``raw`` and ``prob``, matrices of ``nx`` rows (across) and ``ny`` columns
-    (up), cell ``[i, j]`` centred at ``(xmin + (i - 1/2) dx, ymin +`` ``(j - 1/2)
-    dy)``: the surface and its normalised version (summing to 1). ``peak``, a named
-    vector: ``cell`` (the first cell of maximum value, numbered down the columns of the
+    (up), cell ``[i, j]`` centred at ``(xmin + (i - 1/2) dx, ymin +`` ``(j - 1/2) dy)``: the
+    surface and its normalised version (summing to 1). ``peak``, a named vector:
+    ``cell`` (the first cell of maximum value, numbered down the columns of the
     matrix), ``x`` and ``y`` (its centre).
 
     .. rdoc end
@@ -5072,11 +5069,12 @@ def jtacc(prob: Any, win: Any, base: Any) -> Any:
 
     From the R help page:
 
-    The grid has :math:`N = n_x n_y` cells of size :math:`\\Delta_x = (x_{\\max} -
-    x_{\\min})/n_x` by :math:`\\Delta_y`; the base :math:`(h_x, h_y)` lies in cell
-    :math:`(\\lfloor (h_x - x_{\\min})/\\Delta_x \\rfloor, \\lfloor (h_y -
-    y_{\\min})/\\Delta_y \\rfloor)` (a base on the upper or right edge in the last cell).
-    With :math:`p_h` the value of that cell and :math:`p_c` those of all cells,
+    The grid has :math:`N = n_x n_y` cells of size
+    :math:`\\Delta_x = (x_{\\max} - x_{\\min})/n_x` by :math:`\\Delta_y`; the base
+    :math:`(h_x, h_y)` lies in cell
+    :math:`(\\lfloor (h_x - x_{\\min})/\\Delta_x \\rfloor, \\lfloor (h_y - y_{\\min})/\\Delta_y \\rfloor)`
+    (a base on the upper or right edge in the last cell). With :math:`p_h` the value of
+    that cell and :math:`p_c` those of all cells,
 
     .. math::
 
@@ -5191,7 +5189,7 @@ def spwt(x: Any = None, y: Any = None, type: Any = "knn", k: Any = 4, d: Any = N
     style
         ``"row"`` or ``"raw"``.
     metric
-        ``"euclid"`` or ``"manhattan"`` (|dx| + |dy|).
+        ``"euclid"`` or ``"manhattan"`` (``|dx| + |dy|``).
     lonlat
         ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
         unit; ``True`` when they are longitude and latitude in degrees, which are then
@@ -5212,11 +5210,11 @@ def spwt(x: Any = None, y: Any = None, type: Any = "knn", k: Any = 4, d: Any = N
 
     From the R help page:
 
-    For units :math:`i = 1, \\dots, n` at points :math:`s_i` with distance
-    :math:`d_{ij}` (``metric = "euclid"``: :math:`\\lVert s_i - s_j \\rVert_2`;
-    ``"manhattan"``: :math:`|\\Delta x| + |\\Delta y|`; with ``lonlat = TRUE`` both are
-    taken on the azimuthal equidistant projection of ``eqproj()`` about the centre of
-    the points, in metres), the neighbour set :math:`N(i)` is
+    For units :math:`i = 1, \\dots, n` at points :math:`s_i` with distance :math:`d_{ij}`
+    (``metric = "euclid"``: :math:`\\lVert s_i - s_j \\rVert_2`; ``"manhattan"``:
+    :math:`|\\Delta x| + |\\Delta y|`; with ``lonlat = TRUE`` both are taken on the azimuthal
+    equidistant projection of ``eqproj()`` about the centre of the points, in metres),
+    the neighbour set :math:`N(i)` is
 
     .. math::
 
@@ -5231,12 +5229,12 @@ def spwt(x: Any = None, y: Any = None, type: Any = "knn", k: Any = 4, d: Any = N
        w^{0}_{ij} = \\begin{cases} 1 & \\alpha = 0 \\\\ d_{ij}^{-\\alpha} & \\alpha > 0 \\end{cases}, \\qquad w_{ij} = \\frac{w^0_{ij}}{\\sum_{k \\in N(i)} w^0_{ik}}\\ (\\text{row}), \\quad w_{ij} = w^0_{ij}\\ (\\text{raw}),
 
     for :math:`j \\in N(i)` and 0 otherwise, :math:`\\alpha` = ``idw``. With row
-    standardisation each unit with neighbours has weights summing to 1, so :math:`S_0 =
-    \\sum_{ij} w_{ij}` is the number of such units. Inverse-distance weights need every
-    neighbour distance positive: two neighbours at the same place are refused. Only the
-    pairs with :math:`j \\in N(i)` are returned (sparse form). The k nearest neighbours
-    are found on a grid of cells holding about :math:`k + 1` points each, searched ring
-    by ring until no closer point can remain; the result is exact.
+    standardisation each unit with neighbours has weights summing to 1, so
+    :math:`S_0 = \\sum_{ij} w_{ij}` is the number of such units. Inverse-distance weights
+    need every neighbour distance positive: two neighbours at the same place are
+    refused. Only the pairs with :math:`j \\in N(i)` are returned (sparse form). The k
+    nearest neighbours are found on a grid of cells holding about :math:`k + 1` points
+    each, searched ring by ring until no closer point can remain; the result is exact.
 
     **References**
 
@@ -5280,8 +5278,9 @@ def gearc(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
     Returns
     -------
     A named numeric vector: ``c``, ``vn`` and ``vr`` (its variance under normality and
-    randomisation), ``zn``, ``zr``, ``pn``, ``pr``, ``pperm`` (``(1 + #{C* <= C}) /
-    (nsim + 1)``, ``NaN`` without permutations) and ``s0`` (the sum of the weights).
+    randomisation), ``zn``, ``zr``, ``pn``, ``pr``, ``pperm``
+    (``(1 + #{C* <= C}) / (nsim + 1)``, ``NaN`` without permutations) and ``s0`` (the sum of
+    the weights).
 
     .. rdoc end
 
@@ -5336,7 +5335,8 @@ def gorg(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
 
     Returns
     -------
-    A named numeric vector: ``g``, ``e``, ``v``, ``z``, ``p`` and ``pperm`` (``(1 + #{G* >= G}) / (nsim + 1)``).
+    A named numeric vector: ``g``, ``e``, ``v``, ``z``, ``p`` and ``pperm``
+    (``(1 + #{G* >= G}) / (nsim + 1)``).
 
     .. rdoc end
 
@@ -5487,28 +5487,28 @@ def dirmn(x: Any = None, y: Any = None, origin: Any = None, w: Any = None, angle
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     origin
-        For points: the origin ``c(x, y)`` (in degrees when ``lonlat = TRUE``); no
-        point may lie on it.
+        For points: the origin ``c(x, y)`` (in degrees when ``lonlat = TRUE``); no point
+        may lie on it.
     w
         ``NULL``, or one weight from 0 per direction, positive sum.
     angle
@@ -5522,9 +5522,9 @@ def dirmn(x: Any = None, y: Any = None, origin: Any = None, w: Any = None, angle
     Returns
     -------
     A named numeric vector: ``theta`` (the mean direction in radians anticlockwise from
-    east, in ``[0, 2 pi)``; ``NaN`` when ``R`` is 0), ``bearing`` (the same as a
-    compass bearing, degrees clockwise from north), ``r``, ``var``, ``sd``, ``w`` (the
-    total weight) and ``n``.
+    east, in ``[0, 2 pi)``; ``NaN`` when ``R`` is 0), ``bearing`` (the same as a compass
+    bearing, degrees clockwise from north), ``r``, ``var``, ``sd``, ``w`` (the total
+    weight) and ``n``.
 
     .. rdoc end
 
@@ -5604,10 +5604,10 @@ def hdbang(x: Any, y: Any = None, v: Any = None, w: Any = None, nn: Any = 8, ang
 
        T_i = \\Big\\{(j, k) : j, k \\in N(i),\\ \\frac{(p_j - p_i)^\\top (p_k - p_i)}{\\lVert p_j - p_i \\rVert\\, \\lVert p_k - p_i \\rVert} \\le \\cos\\theta + 10^{-12}\\Big\\},
 
-    cut to the ``ntrip`` of smallest :math:`\\lVert p_j - p_i \\rVert + \\lVert p_k - p_i
-    \\rVert` (ties in the order of the neighbours) when ``ntrip > 0``. With
-    :math:`v^{(t)}` the values of pass :math:`t` (:math:`v^{(0)} = v`), one pass sets,
-    for every :math:`i` with :math:`T_i \\ne \\emptyset`,
+    cut to the ``ntrip`` of smallest :math:`\\lVert p_j - p_i \\rVert + \\lVert p_k - p_i \\rVert`
+    (ties in the order of the neighbours) when ``ntrip > 0``. With :math:`v^{(t)}` the
+    values of pass :math:`t` (:math:`v^{(0)} = v`), one pass sets, for every :math:`i`
+    with :math:`T_i \\ne \\emptyset`,
 
     .. math::
 
@@ -5615,13 +5615,13 @@ def hdbang(x: Any, y: Any = None, v: Any = None, w: Any = None, nn: Any = 8, ang
 
     all from :math:`v^{(t)}` (a simultaneous, Jacobi-type update). The unweighted
     median of an even number of values is the mean of the two middle ones; the weighted
-    one is the smallest value :math:`u_{(q)}` with :math:`\\sum_{l \\le q} w_{(l)} \\ge
-    \\tfrac12 \\sum_l w_l`, each low or high value carrying the weight of the unit it
-    comes from, so equal weights need not give the unweighted result. Since :math:`L_i
-    \\le H_i`, a value inside :math:`[L_i, H_i]` is unchanged. ``iter = 0`` returns
-    ``v``. The smoother is nonlinear and has no variance or bias formula; it does not
-    adjust for the differing precision of rates from small areas except through ``w``.
-    Time :math:`O(n\\, \\mathrm{nn}^2)` per pass.
+    one is the smallest value :math:`u_{(q)}` with
+    :math:`\\sum_{l \\le q} w_{(l)} \\ge \\tfrac12 \\sum_l w_l`, each low or high value carrying
+    the weight of the unit it comes from, so equal weights need not give the unweighted
+    result. Since :math:`L_i \\le H_i`, a value inside :math:`[L_i, H_i]` is unchanged.
+    ``iter = 0`` returns ``v``. The smoother is nonlinear and has no variance or bias
+    formula; it does not adjust for the differing precision of rates from small areas
+    except through ``w``. Time :math:`O(n\\, \\mathrm{nn}^2)` per pass.
 
     **References**
 
@@ -5669,24 +5669,24 @@ def crwalk(x: Any, y: Any = None, h: Any = 1, nsim: Any = 999, seed: Any = None,
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     h
         The number of steps ahead: a whole number from 1.
@@ -5709,8 +5709,8 @@ def crwalk(x: Any, y: Any = None, h: Any = 1, nsim: Any = 999, seed: Any = None,
     with one row per step ahead ``k``: ``obs`` (the observed mean squared displacement
     over ``k`` moves, ``NA`` beyond the series), ``exp`` (its expectation; it assumes
     ``s`` near 0), and ``x``, ``y``, ``sdx``, ``sdy`` (the mean and standard deviations
-    of the simulated positions; the means in degrees when ``lonlat = TRUE``, the rest
-    in metres). ``sim``, the simulated positions: matrices ``x`` and ``y``, one row per
+    of the simulated positions; the means in degrees when ``lonlat = TRUE``, the rest in
+    metres). ``sim``, the simulated positions: matrices ``x`` and ``y``, one row per
     walk and one column per step (planar, metres when ``lonlat = TRUE``).
 
     .. rdoc end
@@ -5754,24 +5754,24 @@ def rnnhcl(x: Any, y: Any = None, base: Any = None, bw: Any = None, h: Any = Non
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     base
         The baseline units: coordinates as for ``x`` (zone centroids, or points), in
@@ -5802,8 +5802,8 @@ def rnnhcl(x: Any, y: Any = None, base: Any = None, bw: Any = None, h: Any = Non
     -------
     A list: ``cl``, each point's cluster (a row of ``clusters``) or ``NA``;
     ``clusters``, a data frame of ``points``, ``mx``, ``my``, ``wx``, ``wy``, ``a``,
-    ``b`` and ``angle`` as in ``nnhclu()``; ``thr``, each point's own threshold ``f /
-    sqrt(lambda_i)``.
+    ``b`` and ``angle`` as in ``nnhclu()``; ``thr``, each point's own threshold
+    ``f / sqrt(lambda_i)``.
 
     .. rdoc end
 
@@ -5900,12 +5900,12 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
 
        R^2 = 1 - \\frac{\\sum_i w_i (y_i - a - b x_i)^2}{\\sum_i w_i (y_i - \\bar y_w)^2}, \\qquad \\mathrm{LOD} = \\frac{k_1 s}{|b|}, \\qquad \\mathrm{LOQ} = \\frac{k_2 s}{|b|}, \\qquad \\hat x = \\frac{y - a}{b}.
 
-    An unknown is ``below_lod`` when :math:`\\hat x <` LOD, ``below_loq`` when below
-    LOQ, and ``quantifiable`` otherwise.
+    An unknown is ``below_lod`` when :math:`\\hat x <` LOD, ``below_loq`` when below LOQ,
+    and ``quantifiable`` otherwise.
 
     Read the limits with care when the line is weighted: :math:`s` is the weighted
-    residual standard error, so LOD and LOQ are in units of concentration only with ``w
-    = "none"`` (or weights without units). With ``"1/x^2"`` the limits do not change
+    residual standard error, so LOD and LOQ are in units of concentration only with
+    ``w = "none"`` (or weights without units). With ``"1/x^2"`` the limits do not change
     when the concentrations are given in other units, and with ``"1/x"`` they change by
     the square root of the factor; the ICH rule takes :math:`\\sigma` as the standard
     deviation of the response. A concentration read off the line is an estimate with
@@ -6035,10 +6035,10 @@ def pmrrat(cen: Any, per: Any, cut: Any = None) -> Any:
     -----
 
     With :math:`C` the central and :math:`P` the peripheral concentration, the ratio is
-    :math:`r = C / P`, ``minimal`` when :math:`r \\le c_1`, ``modest`` when :math:`c_1 <
-    r \\le c_2`, and ``significant`` above :math:`c_2`. The cut points are conventions
-    for reading the ratio, not a test; the ratio varies by drug and by the interval to
-    the autopsy (Yarema and Becker 2005).
+    :math:`r = C / P`, ``minimal`` when :math:`r \\le c_1`, ``modest`` when
+    :math:`c_1 < r \\le c_2`, and ``significant`` above :math:`c_2`. The cut points are
+    conventions for reading the ratio, not a test; the ratio varies by drug and by the
+    interval to the autopsy (Yarema and Becker 2005).
 
     Errors: ``cen`` or ``per`` not positive; ``cut`` not two increasing positive
     numbers.
@@ -6099,11 +6099,11 @@ def etohlr(eth: Any, prop: Any = 0, but: Any = 0, etg: Any = None, thr: Any = 0)
     Notes
     -----
 
-    With :math:`h = \\max(\\mathrm{prop}, \\mathrm{but})` (the one measured when the other
-    is ``NA``), the verdict is ``antemortem`` when ``etg`` :math:`> 0`, else
-    ``postmortem`` when :math:`h >` ``thr``, else ``indeterminate`` (also when nothing
-    beyond ethanol was measured). A rule of thumb for screening a case, not a finding
-    on its own; the interpretation rests with the toxicologist.
+    With :math:`h = \\max(\\mathrm{prop}, \\mathrm{but})` (the one measured when the other is
+    ``NA``), the verdict is ``antemortem`` when ``etg`` :math:`> 0`, else ``postmortem``
+    when :math:`h >` ``thr``, else ``indeterminate`` (also when nothing beyond ethanol
+    was measured). A rule of thumb for screening a case, not a finding on its own; the
+    interpretation rests with the toxicologist.
 
     Errors: ``eth`` not a number from 0; ``thr`` not finite.
 
@@ -6402,8 +6402,8 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
         or a whole number from 0 to 2147483647.
     pay
         For ``"perc"``: ``"each"``, the inspection cost paid at each of the four
-        encounters (:math:`\\gamma N_C - 4 \\alpha`), or ``"once"``, the paper's equation
-        3 as printed (:math:`\\gamma N_C - \\alpha`).
+        encounters (:math:`\\gamma N_C - 4 \\alpha`), or ``"once"``, the paper's equation 3
+        as printed (:math:`\\gamma N_C - \\alpha`).
 
     Returns
     -------
@@ -6422,13 +6422,12 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
     Notes
     -----
 
-    ``model = "perc"`` plays instead the spatial game of Perc, Donnay and Helbing
-    (2013) on a ``size`` by ``size`` square lattice with periodic boundaries, each
-    player meeting its four nearest neighbours. With :math:`N_O`, :math:`N_C`,
-    :math:`N_I` the ordinary people, criminals and inspectors among them, :math:`\\beta`
-    the temptation ``temp``, :math:`\\alpha` the inspection cost ``cost`` and
-    :math:`\\gamma` the inspection incentive ``rew`` (all relative to the fine), the
-    payoffs are
+    ``model = "perc"`` plays instead the spatial game of Perc, Donnay and Helbing (2013)
+    on a ``size`` by ``size`` square lattice with periodic boundaries, each player
+    meeting its four nearest neighbours. With :math:`N_O`, :math:`N_C`, :math:`N_I` the
+    ordinary people, criminals and inspectors among them, :math:`\\beta` the temptation
+    ``temp``, :math:`\\alpha` the inspection cost ``cost`` and :math:`\\gamma` the
+    inspection incentive ``rew`` (all relative to the fine), the payoffs are
 
     .. math::
 
@@ -6437,10 +6436,10 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
     an ordinary person loses :math:`\\beta` to each criminal met, a criminal gains
     :math:`\\beta` from each ordinary person and :math:`\\beta - 1` (the temptation less
     the fine, 1) from each inspector, and an inspector pays the cost at each encounter
-    and is rewarded for each criminal met. The paper's equation 3 prints :math:`\\pi_I =
-    \\gamma N_C - \\alpha`, the cost charged once; its text charges it at every encounter
-    (:math:`r - c` with a criminal, :math:`-c` otherwise), which sums to the form
-    above, as equations 2 and 4 are sums of its encounters. ``pay = "each"`` (the
+    and is rewarded for each criminal met. The paper's equation 3 prints
+    :math:`\\pi_I = \\gamma N_C - \\alpha`, the cost charged once; its text charges it at every
+    encounter (:math:`r - c` with a criminal, :math:`-c` otherwise), which sums to the
+    form above, as equations 2 and 4 are sums of its encounters. ``pay = "each"`` (the
     default) charges the cost at each of the four encounters, the form that reproduces
     the paper's Fig. 3; ``pay = "once"`` uses the equation as printed, which does not:
     with temptation 0.4 and incentive 1 on a lattice of 100 the three strategies keep
@@ -6679,9 +6678,9 @@ def zcomp(x: Any, unit: Any, cat: Any, w: Any = None) -> Any:
     Notes
     -----
 
-    With :math:`x_{uc}` the count of unit :math:`u` in category :math:`c`, :math:`\\bar
-    x_c` and :math:`s_c` its mean and standard deviation over the :math:`m` units
-    (divisor :math:`m - 1`),
+    With :math:`x_{uc}` the count of unit :math:`u` in category :math:`c`,
+    :math:`\\bar x_c` and :math:`s_c` its mean and standard deviation over the :math:`m`
+    units (divisor :math:`m - 1`),
 
     .. math::
 
@@ -6731,8 +6730,8 @@ def cconc(x: Any, w: Any = None, by: Any = None, fracs: Any = None, pop: Any = N
         The top shares to report: shares from 0 to 1 of the units.
     pop
         ``NULL``, or the population of each unit (positive numbers; counts only): the
-        urban-scaling exponent of the counts on the population is fitted, ``log x = log
-        pref + beta log pop``, over the units with events.
+        urban-scaling exponent of the counts on the population is fitted,
+        ``log x = log pref + beta log pop``, over the units with events.
     nsim
         The number of Poisson samples at the observed mean for the null distribution of
         the Gini (0 for none): a whole number, at most 67108864 (2^26). It needs a
@@ -6771,14 +6770,15 @@ def cconc(x: Any, w: Any = None, by: Any = None, fracs: Any = None, pop: Any = N
 
     over the units in ascending order (:math:`p_i` a unit's share of the units,
     :math:`L_i` the cumulative share of the total, :math:`L_0 = 0`), which for unit
-    weights is :math:`G = 2 \\sum_i i\\, x_{(i)} / (n T) - (n + 1) / n`, :math:`x_{(i)}`
-    the sorted counts and :math:`T` their total. It splits exactly as :math:`G = z + (1 - z) G_+` (``zero`` and ``gpos``), the share of units at zero plus the rest times
-    the Gini of the units with events; ``gnull`` is the same split at the share of
-    zeros a Poisson process at the observed mean leaves, ``exp(-mean)``. The variance
-    over the mean (``disp``) is 1 for Poisson counts, and its excess estimates the
-    variance of the places' underlying rates (``ivar``). The Gini of counts is at most
-    ``sqrt(vpop / 2) / mean`` (``cvb``), so for Poisson counts chance alone can produce
-    a Gini up to ``1 / sqrt(2 mean)`` (``nullb``); the simulated null gives its
+    weights is :math:`G = 2 \\sum_i i\\, x_{(i)} / (n T) - (n + 1) / n`, :math:`x_{(i)}` the sorted
+    counts and :math:`T` their total. It splits exactly as :math:`G = z + (1 - z) G_+`
+    (``zero`` and ``gpos``), the share of units at zero plus the rest times the Gini of
+    the units with events; ``gnull`` is the same split at the share of zeros a Poisson
+    process at the observed mean leaves, ``exp(-mean)``. The variance over the mean
+    (``disp``) is 1 for Poisson counts, and its excess estimates the variance of the
+    places' underlying rates (``ivar``). The Gini of counts is at most
+    ``sqrt(vpop / 2) / mean`` (``cvb``), so for Poisson counts chance alone can produce a
+    Gini up to ``1 / sqrt(2 mean)`` (``nullb``); the simulated null gives its
     distribution. See ``proof("cconc")``.
 
     A high Gini says the events sit in few units; with few events per unit it can come
@@ -6787,8 +6787,8 @@ def cconc(x: Any, w: Any = None, by: Any = None, fracs: Any = None, pop: Any = N
 
     Given the place of each event in order (``x`` as labels), the counts are per place,
     and ``grow`` follows the number of distinct places as events accumulate against
-    preferential allocation, where an event goes to a new place with chance ``M / (M +
-    i)`` (the Chinese restaurant process): ``mhat`` is the ``M`` that matches the final
+    preferential allocation, where an event goes to a new place with chance ``M / (M + i)``
+    (the Chinese restaurant process): ``mhat`` is the ``M`` that matches the final
     count, ``expd`` the expected curve, ``lo`` and ``hi`` its bounds, and ``slope`` the
     log-log slope over the second half.
 
@@ -6846,10 +6846,10 @@ def hilltl(x: Any, xmin: Any = None, discrete: Any = True, approx: Any = False,
     Returns
     -------
     An object of class ``hilltl``, a list: ``alpha`` and its standard error ``se`` (the
-    observed information for the discrete estimate, ``(alpha - 1) / sqrt(n)``
-    otherwise; both ``NA`` when no fit is made), ``xmin``, ``ntl`` (the tail size),
-    ``ks``, ``reliable`` (``TRUE`` with 50 or more tail values and an estimate inside
-    the search interval ``[1.0001, 25]``) and ``method``.
+    observed information for the discrete estimate, ``(alpha - 1) / sqrt(n)`` otherwise;
+    both ``NA`` when no fit is made), ``xmin``, ``ntl`` (the tail size), ``ks``,
+    ``reliable`` (``TRUE`` with 50 or more tail values and an estimate inside the
+    search interval ``[1.0001, 25]``) and ``method``.
 
     .. rdoc end
 
@@ -6866,15 +6866,15 @@ def hilltl(x: Any, xmin: Any = None, discrete: Any = True, approx: Any = False,
 
        \\ell(\\alpha) = -n \\log \\zeta(\\alpha, x_{min}) - \\alpha \\sum_i \\log x_i
 
-    on :math:`[1.0001, 25]`, :math:`\\zeta(\\alpha, x_{min}) = \\sum_{k \\ge 0} (k +
-    x_{min})^{-\\alpha}`, with standard error :math:`1 / \\sqrt{-\\ell''(\\hat\\alpha)}`,
-    the second derivative taken by a central difference of step :math:`10^{-4}`.
-    ``approx = TRUE`` gives :math:`\\hat\\alpha = 1 + n / \\sum_i \\log(x_i / (x_{min} -
-    1/2))` and ``discrete = FALSE`` :math:`\\hat\\alpha = 1 + n / \\sum_i \\log(x_i /
-    x_{min})` (Hill 1975), each with standard error :math:`(\\hat\\alpha - 1) / \\sqrt n`.
-    ``ks`` is :math:`\\max_x |S(x) - P(x)|` over the tail values, :math:`S` the
-    empirical and :math:`P` the fitted distribution function of the tail (Clauset,
-    Shalizi and Newman 2009, section 3).
+    on :math:`[1.0001, 25]`,
+    :math:`\\zeta(\\alpha, x_{min}) = \\sum_{k \\ge 0} (k + x_{min})^{-\\alpha}`, with standard
+    error :math:`1 / \\sqrt{-\\ell''(\\hat\\alpha)}`, the second derivative taken by a
+    central difference of step :math:`10^{-4}`. ``approx = TRUE`` gives
+    :math:`\\hat\\alpha = 1 + n / \\sum_i \\log(x_i / (x_{min} - 1/2))` and ``discrete = FALSE``
+    :math:`\\hat\\alpha = 1 + n / \\sum_i \\log(x_i / x_{min})` (Hill 1975), each with standard
+    error :math:`(\\hat\\alpha - 1) / \\sqrt n`. ``ks`` is :math:`\\max_x |S(x) - P(x)|` over the
+    tail values, :math:`S` the empirical and :math:`P` the fitted distribution function
+    of the tail (Clauset, Shalizi and Newman 2009, section 3).
 
     **References**
 
@@ -7026,44 +7026,45 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
 
     **Rates.** Let :math:`\\theta` be the true victimisation rate, :math:`v` the
     survey's rate and :math:`r` the recorded rate, and assume :math:`r \\le \\theta`
-    (recording never exceeds what happened) and :math:`v = \\theta(1 - \\beta) + (1 -
-    \\theta)\\alpha` with misclassification rates :math:`0 \\le \\alpha \\le \\alpha_{\\max}`
-    and :math:`0 \\le \\beta \\le \\beta_{\\max}`. Then :math:`\\theta` lies in
+    (recording never exceeds what happened) and
+    :math:`v = \\theta(1 - \\beta) + (1 - \\theta)\\alpha` with misclassification rates
+    :math:`0 \\le \\alpha \\le \\alpha_{\\max}` and :math:`0 \\le \\beta \\le \\beta_{\\max}`. Then
+    :math:`\\theta` lies in
 
     .. math::
 
        \\Big[\\max\\Big(r, \\frac{v - \\alpha_{\\max}}{1 - \\alpha_{\\max}}\\Big),\\ \\min\\Big(1, \\frac{v}{1 - \\beta_{\\max}}\\Big)\\Big],
 
-    the outer bounds over the error rates allowed (they are attained at :math:`\\beta =
-    0, \\alpha = \\alpha_{\\max}` and :math:`\\alpha = 0, \\beta = \\beta_{\\max}`), and the
-    dark figure :math:`\\theta - r` in ``[lo - r, hi - r]``; ``ratio`` is ``hi / r``
-    (``NA`` when :math:`r = 0`). When the data contradict the assumptions (:math:`r > v
-    / (1 - \\beta_{\\max})`) the set is empty: ``lo``, ``hi``, ``dlo``, ``dhi`` and
-    ``ratio`` are then ``NaN`` for that row and a warning names the rows (before 0.1.0
-    a point :math:`[lo, lo]` was returned silently). ``brk`` :math:`= 1 -
-    v/\\mathrm{thr}` is the supremum of :math:`\\beta_{\\max}` for which :math:`v / (1 -
-    \\beta_{\\max}) < \\mathrm{thr}`, so the conclusion :math:`\\theta < \\mathrm{thr}`
-    holds for every smaller :math:`\\beta_{\\max}`; it does not involve :math:`r` or
-    :math:`\\alpha_{\\max}`.
+    the outer bounds over the error rates allowed (they are attained at
+    :math:`\\beta = 0, \\alpha = \\alpha_{\\max}` and :math:`\\alpha = 0, \\beta = \\beta_{\\max}`), and
+    the dark figure :math:`\\theta - r` in ``[lo - r, hi - r]``; ``ratio`` is ``hi / r`` (``NA``
+    when :math:`r = 0`). When the data contradict the assumptions
+    (:math:`r > v / (1 - \\beta_{\\max})`) the set is empty: ``lo``, ``hi``, ``dlo``, ``dhi``
+    and ``ratio`` are then ``NaN`` for that row and a warning names the rows (before
+    0.1.0 a point :math:`[lo, lo]` was returned silently). ``brk``
+    :math:`= 1 - v/\\mathrm{thr}` is the supremum of :math:`\\beta_{\\max}` for which
+    :math:`v / (1 - \\beta_{\\max}) < \\mathrm{thr}`, so the conclusion
+    :math:`\\theta < \\mathrm{thr}` holds for every smaller :math:`\\beta_{\\max}`; it does
+    not involve :math:`r` or :math:`\\alpha_{\\max}`.
 
     **Partial coverage.** With :math:`V_A` = ``va`` offences of type A in the survey
     (taken as their true number), :math:`R_A` = ``ra`` of them recorded, :math:`R_B` =
-    ``rb`` recorded offences of type B and B's recording rate between :math:`\\kappa =
-    \\lambda R_A / V_A` and 1,
+    ``rb`` recorded offences of type B and B's recording rate between
+    :math:`\\kappa = \\lambda R_A / V_A` and 1,
 
     .. math::
 
        \\mathrm{tot} \\in \\big[V_A + R_B,\\ V_A + R_B / \\kappa\\big], \\quad \\mathrm{dark} \\in \\big[V_A - R_A,\\ V_A - R_A + R_B(1/\\kappa - 1)\\big],
 
-    ``width`` :math:`= R_B (1 - \\kappa)/\\kappa`, ``rate`` :math:`= R_A / V_A` and
-    ``rateup`` :math:`= (R_A + R_B)/(V_A + R_B)`, the overall recording rate when every
-    B offence is recorded.
+    ``width`` :math:`= R_B (1 - \\kappa)/\\kappa`, ``rate`` :math:`= R_A / V_A` and ``rateup``
+    :math:`= (R_A + R_B)/(V_A + R_B)`, the overall recording rate when every B offence is
+    recorded.
 
-    **Hierarchy rule.** With :math:`k_1, \\dots, k_n` offences in the :math:`n`
-    incidents, ``offen`` :math:`= \\sum k_i`, ``ratio`` :math:`= \\bar k`, ``extra``
-    :math:`= \\bar k - 1`, and ``lower`` :math:`= n` and ``upper`` :math:`= n \\max_i
-    k_i`: the bounds on the offences that someone who sees only the :math:`n` counted
-    incidents and the largest :math:`k` can state.
+    **Hierarchy rule.** With :math:`k_1, \\dots, k_n` offences in the :math:`n` incidents,
+    ``offen`` :math:`= \\sum k_i`, ``ratio`` :math:`= \\bar k`, ``extra`` :math:`= \\bar k - 1`,
+    and ``lower`` :math:`= n` and ``upper`` :math:`= n \\max_i k_i`: the bounds on the
+    offences that someone who sees only the :math:`n` counted incidents and the largest
+    :math:`k` can state.
 
     These are bounds, not estimates: no sampling error of :math:`v` (a survey estimate)
     is taken into account, and no interval for it is formed. Every value is exact
@@ -7337,13 +7338,13 @@ def preslr(x: Any, m1: Any, s1: Any, m2: Any, s2: Any) -> Any:
 
        \\ell_k = \\sum_i \\Big\\{\\log \\phi\\Big(\\frac{x_i - m_{ki}}{s_{ki}}\\Big) - \\log s_{ki}\\Big\\}, \\qquad \\mathrm{LR} = \\exp(\\ell_1 - \\ell_2),
 
-    with :math:`\\phi` the standard normal density. The bands, on :math:`a = |\\log_{10}
-    \\mathrm{LR}|`, are: no support either way at :math:`a = 0`, weak for :math:`0 < a
-    \\le 1`, moderate to 2, moderately strong to 3, strong to 4, very strong to 6,
-    extremely strong above 6, for H1 when :math:`\\mathrm{LR} > 1` and for H2 when
-    below. The ratio is only as good as the two models: their means and spreads must
-    come from reference data, not from the case, and correlated measurements count the
-    same evidence twice.
+    with :math:`\\phi` the standard normal density. The bands, on
+    :math:`a = |\\log_{10} \\mathrm{LR}|`, are: no support either way at :math:`a = 0`, weak
+    for :math:`0 < a \\le 1`, moderate to 2, moderately strong to 3, strong to 4, very
+    strong to 6, extremely strong above 6, for H1 when :math:`\\mathrm{LR} > 1` and for H2
+    when below. The ratio is only as good as the two models: their means and spreads
+    must come from reference data, not from the case, and correlated measurements count
+    the same evidence twice.
 
     Errors: ``x`` not finite; ``m1`` or ``m2`` not finite; ``s1`` or ``s2`` not
     positive; a parameter neither one number nor one per measurement.
@@ -7421,9 +7422,9 @@ def tpdmc(pres: Any = 0, decay: Any = 0.5, mum: Any = 0.5, states: Any = None, s
 
     With :math:`k` transient stages, :math:`a = \\mathrm{decay}(1 - \\mathrm{pres})` and
     :math:`u = \\mathrm{mum} \\cdot \\mathrm{pres}`, each transient stage stays with
-    probability :math:`1 - a - u`, advances with :math:`a` and mummifies with
-    :math:`u`. With :math:`Q` the transient block of ``P`` and :math:`R` its columns
-    into the two absorbing states (Kemeny and Snell 1960),
+    probability :math:`1 - a - u`, advances with :math:`a` and mummifies with :math:`u`.
+    With :math:`Q` the transient block of ``P`` and :math:`R` its columns into the two
+    absorbing states (Kemeny and Snell 1960),
 
     .. math::
 
@@ -7434,8 +7435,8 @@ def tpdmc(pres: Any = 0, decay: Any = 0.5, mum: Any = 0.5, states: Any = None, s
     to reason about the stages, not a dating method.
 
     Errors: ``pres`` or ``mum`` outside 0 to 1; ``decay`` not above 0 or above 1;
-    :math:`a + u = 0` (no stage is ever left); ``states`` not distinct labels;
-    ``start`` not a stage; ``steps`` outside its range.
+    :math:`a + u = 0` (no stage is ever left); ``states`` not distinct labels; ``start``
+    not a stage; ``steps`` outside its range.
 
     **References**
 
@@ -7502,9 +7503,9 @@ def tpbhm(y: Any, x: Any, grp: Any = None, pm: Any = 0, psd: Any = 10, level: An
 
     With :math:`X` the design (an intercept and the columns of ``x``, :math:`p` terms),
     :math:`s^2` the least-squares residual variance on :math:`n - p` (the variance of
-    ``y`` when the fit is exact), prior means :math:`m_0` and :math:`D =
-    \\mathrm{diag}(1 / \\mathrm{psd}^2)`, the posterior of the coefficients is normal
-    with
+    ``y`` when the fit is exact), prior means :math:`m_0` and
+    :math:`D = \\mathrm{diag}(1 / \\mathrm{psd}^2)`, the posterior of the coefficients is
+    normal with
 
     .. math::
 
@@ -7583,19 +7584,20 @@ def dirsim(n: Any, alpha: Any, total: Any = 1, seed: Any = None) -> Any:
 
     The gammas are drawn part by part, ``n`` of each, from R's generator
     (Mersenne-Twister with inversion, as ``set.seed()`` seeds it), so that
-    ``set.seed(seed); g <-`` ``matrix(rgamma(n * k,`` ``rep(alpha, each = n)), n)``
-    gives the same draws and ``g / rowSums(g) * total`` the same result. Without
-    ``seed`` one is drawn from R's generator.
+    ``set.seed(seed); g <-`` ``matrix(rgamma(n * k,`` ``rep(alpha, each = n)), n)`` gives the
+    same draws and ``g / rowSums(g) * total`` the same result. Without ``seed`` one is
+    drawn from R's generator.
 
-    With :math:`\\alpha = (\\alpha_1, \\dots, \\alpha_k)`, :math:`\\alpha_0 = \\sum_j
-    \\alpha_j` and :math:`T` = ``total``, each row is
+    With :math:`\\alpha = (\\alpha_1, \\dots, \\alpha_k)`, :math:`\\alpha_0 = \\sum_j \\alpha_j` and
+    :math:`T` = ``total``, each row is
 
     .. math::
 
        X = T\\, \\frac{(G_1, \\dots, G_k)}{\\sum_j G_j}, \\quad G_j \\sim \\mathrm{Gamma}(\\alpha_j, 1)\\ \\text{independent}, \\quad X / T \\sim \\mathrm{Dirichlet}(\\alpha),
 
-    with density :math:`\\frac{\\Gamma(\\alpha_0)}{\\prod_j \\Gamma(\\alpha_j)} \\prod_j
-    u_j^{\\alpha_j - 1}` on the simplex :math:`u = X / T`, and
+    with density
+    :math:`\\frac{\\Gamma(\\alpha_0)}{\\prod_j \\Gamma(\\alpha_j)} \\prod_j u_j^{\\alpha_j - 1}` on
+    the simplex :math:`u = X / T`, and
 
     .. math::
 
@@ -7698,12 +7700,12 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
     -----
 
     Speed against accuracy: ``tol`` and ``maxit`` set how far the descent goes. The
-    default ``tol = 1e-7`` is glmnet's; ``tol = 1e-20, maxit = 1e7`` is the exact
-    setting, which reproduces glmnet run at the same threshold to 1e-8 in every
-    coefficient (tests). Between the two, the penalised objective at each penalty
-    differs by less than 1e-6 of its value (tested on the gaussian and binomial paths).
-    ``nlam`` and ``lmr`` set the length and the end of a path chosen here, and ``scr``
-    the screening of a binomial path.
+    default ``tol = 1e-7`` is glmnet's; ``tol = 1e-20, maxit = 1e7`` is the exact setting,
+    which reproduces glmnet run at the same threshold to 1e-8 in every coefficient
+    (tests). Between the two, the penalised objective at each penalty differs by less
+    than 1e-6 of its value (tested on the gaussian and binomial paths). ``nlam`` and
+    ``lmr`` set the length and the end of a path chosen here, and ``scr`` the screening
+    of a binomial path.
 
     Each coordinate step is the minimiser of its one-dimensional objective, by
     soft-thresholding, the proximal map of the absolute value: see ``proof("enpath")``.
@@ -7717,27 +7719,27 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
     **Case weights**
 
     With case weights :math:`w_i > 0` (``w``), each fit (the path, and the path of each
-    fold) uses its rows' shares :math:`v_i = w_i / \\sum_k w_k` of the weight in place
-    of :math:`1/n`: the column means and population standard deviations :math:`\\bar x_j
-    = \\sum_i v_i x_{ij}` and :math:`s_j^2 = \\sum_i v_i (x_{ij} - \\bar x_j)^2` (and the
-    mean and standard deviation of a gaussian outcome), and the losses
+    fold) uses its rows' shares :math:`v_i = w_i / \\sum_k w_k` of the weight in place of
+    :math:`1/n`: the column means and population standard deviations
+    :math:`\\bar x_j = \\sum_i v_i x_{ij}` and :math:`s_j^2 = \\sum_i v_i (x_{ij} - \\bar x_j)^2` (and
+    the mean and standard deviation of a gaussian outcome), and the losses
 
     .. math::
 
        \\frac{1}{2} \\sum_i v_i (y_i - a_0 - x_i' b)^2 \\quad \\mathrm{and} \\quad -\\sum_i v_i \\big[y_i \\eta_i - \\log(1 + e^{\\eta_i})\\big],
 
-    so that the largest penalty of a path is :math:`\\max_j |\\sum_i v_i (x_{ij} - \\bar
-    x_j)(y_i - \\bar y)| / (s_j \\alpha)` (over :math:`\\alpha` at least 0.001). A fold's
-    held-out loss is the weighted mean :math:`L_f = \\sum_{i \\in f} w_i \\ell_i / W_f`,
-    :math:`W_f = \\sum_{i \\in f} w_i`, and
+    so that the largest penalty of a path is
+    :math:`\\max_j |\\sum_i v_i (x_{ij} - \\bar x_j)(y_i - \\bar y)| / (s_j \\alpha)` (over
+    :math:`\\alpha` at least 0.001). A fold's held-out loss is the weighted mean
+    :math:`L_f = \\sum_{i \\in f} w_i \\ell_i / W_f`, :math:`W_f = \\sum_{i \\in f} w_i`, and
 
     .. math::
 
        \\mathrm{cvm} = \\frac{\\sum_f W_f L_f}{\\sum_f W_f}, \\qquad \\mathrm{cvsd} = \\sqrt{\\frac{\\sum_f W_f (L_f - \\mathrm{cvm})^2}{(F - 1) \\sum_f W_f}},
 
-    with :math:`F` folds. This is ``glmnet(weights = w)`` and ``cv.glmnet(weights =
-    w)`` (tests: to 1e-8 at the exact setting); without ``w`` every row weighs 1 and
-    the formulas above are those of the unweighted fit. Only the ratios of the weights
+    with :math:`F` folds. This is ``glmnet(weights = w)`` and ``cv.glmnet(weights = w)``
+    (tests: to 1e-8 at the exact setting); without ``w`` every row weighs 1 and the
+    formulas above are those of the unweighted fit. Only the ratios of the weights
     matter. A whole-number weight is that many copies of the row, the copies in the
     row's fold (tests). The weights are taken as given: they are not a sampling design,
     and no variance is computed from them.
@@ -7811,8 +7813,8 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     y
         The outcome: 0 or 1, one per row of ``x``, both present.
     tol
-        Newton steps stop when none moves a coefficient by more than ``tol (1 +
-        |coefficient|)``: one positive number.
+        Newton steps stop when none moves a coefficient by more than
+        ``tol (1 + |coefficient|)``: one positive number.
     maxit
         The most Newton steps: one whole number.
     w
@@ -7831,15 +7833,16 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     Notes
     -----
 
-    Case weights :math:`w_i` (``w``) multiply each row's term: :math:`\\ell = \\sum_i w_i
-    \\big[y_i \\eta_i - \\log(1 + e^{\\eta_i})\\big]`, :math:`W` becomes the diagonal of
-    :math:`w_i \\hat\\pi_i (1 - \\hat\\pi_i)`, the columns are centred at their weighted
-    means, and the step solves :math:`(Z' W Z) \\delta = Z' \\mathrm{diag}(w) (y -
-    \\hat\\pi)`: the fit of ``glm(..., weights = w)``. A weight of :math:`k` is :math:`k`
-    copies of the row, and so the standard errors treat the weights as frequencies; for
-    costs of errors (Berk 2019, section 5.3: a weight for the positives and another for
-    the negatives) the coefficients are the cost-weighted fit, and those standard
-    errors are not those of a sample of the size of ``x``.
+    Case weights :math:`w_i` (``w``) multiply each row's term:
+    :math:`\\ell = \\sum_i w_i \\big[y_i \\eta_i - \\log(1 + e^{\\eta_i})\\big]`, :math:`W` becomes the
+    diagonal of :math:`w_i \\hat\\pi_i (1 - \\hat\\pi_i)`, the columns are centred at their
+    weighted means, and the step solves
+    :math:`(Z' W Z) \\delta = Z' \\mathrm{diag}(w) (y - \\hat\\pi)`: the fit of
+    ``glm(..., weights = w)``. A weight of :math:`k` is :math:`k` copies of the row, and
+    so the standard errors treat the weights as frequencies; for costs of errors (Berk
+    2019, section 5.3: a weight for the positives and another for the negatives) the
+    coefficients are the cost-weighted fit, and those standard errors are not those of
+    a sample of the size of ``x``.
 
     Kleinberg et al. (2018, sec. IV.A, Table II) compare such a logistic regression
     with boosted trees on the same covariates: of the defendants in the top percentile
@@ -7915,9 +7918,9 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     ntree
         The number of trees: one whole number, at least 1.
     mtry
-        The columns tried at each split: ``NULL`` for ``min(ceiling( sqrt(p) + 20),
-        p)``, ``p`` the number of columns (the rule of 'grf'), or a whole number from 1
-        to the number of columns.
+        The columns tried at each split: ``NULL`` for ``min(ceiling( sqrt(p) + 20), p)``,
+        ``p`` the number of columns (the rule of 'grf'), or a whole number from 1 to
+        the number of columns.
     minnode
         Nodes of at most this many rows are not split: one whole number, at least 1 (5
         is the default of 'ranger' for regression, 10 for probabilities).
@@ -7947,11 +7950,11 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     -------
     A list: ``pred``, the predictions at the rows of ``newx``, and ``oob``, the
     out-of-bag prediction at each row of ``x`` (``NaN`` for a row that every tree's bag
-    holds); with ``keep = TRUE`` also ``mdl``, the trees (``off``, the first node of
-    each tree and one past the last; ``var``, the column of each node from 0, -1 for a
-    leaf; ``cut``; ``lft`` and ``rgt``, the children from 0; ``val``, the leaf values;
-    ``p``, the columns), and the class ``rfor``. ``predict()`` returns the forecasts at
-    the rows of ``newx``, one number per row.
+    holds); with ``keep = TRUE`` also ``mdl``, the trees (``off``, the first node of each
+    tree and one past the last; ``var``, the column of each node from 0, -1 for a leaf;
+    ``cut``; ``lft`` and ``rgt``, the children from 0; ``val``, the leaf values; ``p``,
+    the columns), and the class ``rfor``. ``predict()`` returns the forecasts at the
+    rows of ``newx``, one number per row.
 
     .. rdoc end
 
@@ -7975,8 +7978,8 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     class. Here case weights with ``repl = TRUE``, larger for the costlier class, shift
     the class mix of the bags in expectation; or the probabilities are cut: by his eq.
     4.3 the class of least expected cost is failure when the probability exceeds
-    :math:`R_{fp} / (R_{fp} + R_{fn})`, :math:`R_{fp}` and :math:`R_{fn}` the costs of
-    a false positive and a false negative.
+    :math:`R_{fp} / (R_{fp} + R_{fn})`, :math:`R_{fp}` and :math:`R_{fn}` the costs of a
+    false positive and a false negative.
 
     Berk and Hyatt (2015, sec. IV) describe the classification forest used for
     sentencing forecasts, which classifies by the plurality of the trees' votes and
@@ -7986,33 +7989,33 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
 
     **Case weights**
 
-    Case weights :math:`w_i > 0` (``w``) enter in one of two ways, so that the forest
-    is grown for the population in which row :math:`i` counts :math:`w_i` times, and
-    the weights are never applied twice. With ``repl = TRUE`` each of the :math:`m =
-    \\mathrm{round}(f n)` draws of a bag (:math:`f` = ``frac``) is row :math:`i` with
-    probability :math:`w_i / \\sum_k w_k`, as the ``case.weights`` of 'ranger', and each
-    draw then counts once in the tree. With ``repl = FALSE`` the bag is drawn as
+    Case weights :math:`w_i > 0` (``w``) enter in one of two ways, so that the forest is
+    grown for the population in which row :math:`i` counts :math:`w_i` times, and the
+    weights are never applied twice. With ``repl = TRUE`` each of the
+    :math:`m = \\mathrm{round}(f n)` draws of a bag (:math:`f` = ``frac``) is row :math:`i`
+    with probability :math:`w_i / \\sum_k w_k`, as the ``case.weights`` of 'ranger', and
+    each draw then counts once in the tree. With ``repl = FALSE`` the bag is drawn as
     without weights (all the rows when ``frac = 1``), and the rows of a node :math:`N`
-    carry their weights: its value is :math:`\\bar y_N = \\sum_{i \\in N} w_i y_i /
-    \\sum_{i \\in N} w_i`, and the split of :math:`N` into :math:`L` and :math:`R`
-    maximises
+    carry their weights: its value is
+    :math:`\\bar y_N = \\sum_{i \\in N} w_i y_i / \\sum_{i \\in N} w_i`, and the split of :math:`N` into
+    :math:`L` and :math:`R` maximises
 
     .. math::
 
        \\frac{(\\sum_{i \\in L} w_i y_i)^2}{\\sum_{i \\in L} w_i} + \\frac{(\\sum_{i \\in R} w_i y_i)^2}{\\sum_{i \\in R} w_i},
 
-    which is to minimise the weighted sum of squares :math:`\\sum_{c \\in \\{L, R\\}}
-    \\sum_{i \\in c} w_i (y_i - \\bar y_c)^2`; the honest leaf means are weighted alike. A
-    split must improve on no split by more than a relative 1e-12, and the first such
-    best split in the order of columns tried and of cut points is kept. ``minnode`` and
-    ``imb`` count rows, not weights, and the out-of-bag prediction is the unweighted
-    mean over the trees that left the row out. Whole-number weights: with ``repl =
-    FALSE``, ``frac = 1``, ``minnode = 1`` and ``imb = 0`` the trees predict the rows
-    of ``x`` as the trees grown on the rows written out :math:`w_i` times (tests); with
-    ``repl = TRUE`` the bags have the distribution of bags of the same size drawn from
-    those copies, so the two forests agree in distribution, not draw for draw (tests:
-    the mean of a forest of unsplit trees is the weighted mean of ``y`` within its
-    Monte Carlo error, and forests with splits agree within theirs). Without ``w``
+    which is to minimise the weighted sum of squares
+    :math:`\\sum_{c \\in \\{L, R\\}} \\sum_{i \\in c} w_i (y_i - \\bar y_c)^2`; the honest leaf means are
+    weighted alike. A split must improve on no split by more than a relative 1e-12, and
+    the first such best split in the order of columns tried and of cut points is kept.
+    ``minnode`` and ``imb`` count rows, not weights, and the out-of-bag prediction is
+    the unweighted mean over the trees that left the row out. Whole-number weights:
+    with ``repl = FALSE``, ``frac = 1``, ``minnode = 1`` and ``imb = 0`` the trees predict the
+    rows of ``x`` as the trees grown on the rows written out :math:`w_i` times (tests);
+    with ``repl = TRUE`` the bags have the distribution of bags of the same size drawn
+    from those copies, so the two forests agree in distribution, not draw for draw
+    (tests: the mean of a forest of unsplit trees is the weighted mean of ``y`` within
+    its Monte Carlo error, and forests with splits agree within theirs). Without ``w``
     every row weighs 1 and the forest is the same, draw for draw, as before weights
     existed. The weights are not a sampling design: no variance is computed from them.
 
@@ -8022,10 +8025,9 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     ``rfor``, so that ``predict(f, newx)`` forecasts new rows (Berk 2019, ch. 8,
     forecasts in production) without growing the forest again. A tree's node :math:`k`
     with column :math:`j_k \\ge 0` sends a row :math:`x` to its left child when
-    :math:`x_{j_k} \\le c_k`, :math:`c_k` the cut point of the bin the split was found
-    at; a leaf carries its value :math:`v_k` (with ``hon = TRUE``, the estimation mean
-    of its deepest ancestor, itself included, that holds estimation rows). The forecast
-    is
+    :math:`x_{j_k} \\le c_k`, :math:`c_k` the cut point of the bin the split was found at;
+    a leaf carries its value :math:`v_k` (with ``hon = TRUE``, the estimation mean of its
+    deepest ancestor, itself included, that holds estimation rows). The forecast is
 
     .. math::
 
@@ -8035,18 +8037,18 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     ``ntree``; since a row's bin is at most :math:`b` exactly when the row is at most
     the :math:`b`-th cut point, this is ``pred`` of a fit with the same arguments and
     that ``newx``, to the last bit (tests). A tree has at most :math:`2m + 1` nodes,
-    :math:`m` the rows of a bag, so the kept forest takes up to ``ntree`` :math:`(2m +
-    1)` times 28 bytes while it is grown. No out-of-bag quantity is computed for new
-    rows, and the training data are not kept.
+    :math:`m` the rows of a bag, so the kept forest takes up to ``ntree``
+    :math:`(2m + 1)` times 28 bytes while it is grown. No out-of-bag quantity is computed
+    for new rows, and the training data are not kept.
 
     **Defaults**
 
     The defaults were chosen by test error against the true function over four
     data-generating functions (a sparse linear one, Friedman's, a step-and-curve one
     and a probability), p = 20 and 200, ten seeds each (``dev/rftune.R``). Like for
-    like (the same trees, ``mtry``, node size, half-samples without replacement, ``imb
-    = 0.05``, honest or not), ``rfor()`` and 'grf' have test errors within 1 to 3 per
-    cent of each other, inside two standard errors in almost every cell. The one
+    like (the same trees, ``mtry``, node size, half-samples without replacement,
+    ``imb = 0.05``, honest or not), ``rfor()`` and 'grf' have test errors within 1 to 3
+    per cent of each other, inside two standard errors in almost every cell. The one
     setting that mattered was ``mtry``: the rule of 'grf' lowers the error against the
     square root of ``p`` by 30 to 50 per cent on the sparse and step functions, so it
     is the default. Bags of all rows drawn with replacement gave the lowest error with
@@ -8126,7 +8128,8 @@ def crchyp(x: Any, y: Any, home: Any = None) -> Any:
     -----
 
     Of several pairs equally far apart, the first in the order of the sites is used. A
-    point lies within the circle when its distance from the centre is at most :math:`r + 10^{-12} \\max(1, r)`.
+    point lies within the circle when its distance from the centre is at most
+    :math:`r + 10^{-12} \\max(1, r)`.
 
     **References**
 
@@ -8263,12 +8266,12 @@ def rtmfit(y: Any, lay: Any, cell: Any = None, rad: Any = None, kind: Any = "pro
        y_i \\sim \\mathrm{Poisson}(\\mu_i), \\qquad \\log \\mu_i = \\beta_0 + \\sum_l \\beta_l z_{il},
 
     the relative risk value of layer :math:`l` is :math:`e^{\\beta_l}`, with the Wald
-    interval :math:`e^{\\beta_l \\mp z\\,\\mathrm{se}_l}`, and the relative risk of a cell
-    is :math:`\\mathrm{rr}_i = \\prod_l (e^{\\beta_l})^{z_{il}}` (aliased layers left
-    out); ``score`` is :math:`\\mathrm{rr}_i / \\min_j \\mathrm{rr}_j`. A cell with a
-    score of 4 has four times the expected count of the least risky cell, all else in
-    the model equal. The scores rank places by their features, not people; a high score
-    is a reason to look at a place, and the counts are of recorded crime, which follows
+    interval :math:`e^{\\beta_l \\mp z\\,\\mathrm{se}_l}`, and the relative risk of a cell is
+    :math:`\\mathrm{rr}_i = \\prod_l (e^{\\beta_l})^{z_{il}}` (aliased layers left out);
+    ``score`` is :math:`\\mathrm{rr}_i / \\min_j \\mathrm{rr}_j`. A cell with a score of 4
+    has four times the expected count of the least risky cell, all else in the model
+    equal. The scores rank places by their features, not people; a high score is a
+    reason to look at a place, and the counts are of recorded crime, which follows
     where police look.
 
     **References**
@@ -8345,11 +8348,11 @@ def agemix(curves: Any = None, shares: Any = None, ages: Any = None, panel: Any 
        \\bar f(a) = \\sum_k w_k f_k(a), \\qquad C(a, b) = \\sum_k w_k \\{f_k(a) - \\bar f(a)\\}\\{f_k(b) - \\bar f(b)\\}.
 
     With a panel of :math:`n` individuals with outcomes :math:`y_{i1}`, :math:`y_{i2}`
-    at two ages, the observed covariance is :math:`n^{-1} \\sum_i y_{i1} y_{i2} - \\bar
-    y_1 \\bar y_2` (divisor :math:`n`). The test permutes the second age's outcomes
-    ``nperm`` times; ``p`` is :math:`(1 + G) / (1 + B)`, with :math:`B` = ``nperm`` and
-    :math:`G` the permutations whose covariance is at least the observed one in
-    absolute value (two-sided).
+    at two ages, the observed covariance is
+    :math:`n^{-1} \\sum_i y_{i1} y_{i2} - \\bar y_1 \\bar y_2` (divisor :math:`n`). The test
+    permutes the second age's outcomes ``nperm`` times; ``p`` is :math:`(1 + G) / (1 + B)`,
+    with :math:`B` = ``nperm`` and :math:`G` the permutations whose covariance is at
+    least the observed one in absolute value (two-sided).
 
     A small ``p`` says the panel's outcomes at the two ages go together more than one
     type with independent ages would allow; it does not say how many types there are,
@@ -8423,33 +8426,33 @@ def cumrsk(age: Any, ev: Any, pop: Any, atrisk: Any = None, dth: Any = None,
     -----
 
     The interval is that of :math:`\\log(-\\log S)`, with :math:`S` one less the
-    cumulative risk and Greenwood's variance of :math:`\\log S`, :math:`V = \\sum h_j /
-    (n_j (1 - h_j))` over the ages so far (:math:`h_j` the hazard, :math:`n_j` those at
-    risk):
+    cumulative risk and Greenwood's variance of :math:`\\log S`,
+    :math:`V = \\sum h_j / (n_j (1 - h_j))` over the ages so far (:math:`h_j` the hazard,
+    :math:`n_j` those at risk):
 
     .. math::
 
        \\mathrm{lo} = 1 - S^{\\exp(w)}, \\qquad \\mathrm{hi} = 1 - S^{\\exp(-w)}, \\qquad w = \\frac{z \\sqrt{V}}{\\log S},
 
     with :math:`z` the normal quantile of ``level`` (Kalbfleisch and Prentice 2002;
-    ``conf.type = "log-log"`` of ``survival::survfit()``). Unlike the interval on the
-    log scale of :math:`S` alone, it stays inside :math:`[0, 1]`: with few events and
-    :math:`S` near 1 that one gives a lower limit below 0. Before any event (:math:`S =
-    1`) the interval is the point 0, and once every one has had an event it is the
-    point 1.
+    ``conf.type = "log-log"`` of ``survival::survfit()``). Unlike the interval on the log
+    scale of :math:`S` alone, it stays inside :math:`[0, 1]`: with few events and
+    :math:`S` near 1 that one gives a lower limit below 0. Before any event
+    (:math:`S = 1`) the interval is the point 0, and once every one has had an event it
+    is the point 1.
 
     At age :math:`a_j`, with :math:`e_j` first events and :math:`N_j` at risk
-    (``atrisk``, or the population :math:`P_j` times :math:`1 - F_{j-1}`), the hazard
-    is :math:`h_j = e_j / N_j` and
+    (``atrisk``, or the population :math:`P_j` times :math:`1 - F_{j-1}`), the hazard is
+    :math:`h_j = e_j / N_j` and
 
     .. math::
 
        F_j = 1 - S_j, \\qquad S_j = \\prod_{i \\le j} (1 - h_i),
 
-    with Greenwood's variance of :math:`\\log S_j`, :math:`V_j = \\sum_{i \\le j} h_i /
-    \\{N_i (1 - h_i)\\}`, the :math:`V` of the interval above. With death rates
-    :math:`q_i`, :math:`F_j = \\sum_{i \\le j} L_i h_i`, with :math:`L_1 = 1` and
-    :math:`L_{i+1} = L_i (1 - h_i - q_i)` the share alive and without a first event.
+    with Greenwood's variance of :math:`\\log S_j`,
+    :math:`V_j = \\sum_{i \\le j} h_i / \\{N_i (1 - h_i)\\}`, the :math:`V` of the interval above.
+    With death rates :math:`q_i`, :math:`F_j = \\sum_{i \\le j} L_i h_i`, with :math:`L_1 = 1`
+    and :math:`L_{i+1} = L_i (1 - h_i - q_i)` the share alive and without a first event.
 
     The cumulative risk is a synthetic-cohort figure: it applies the hazards of one
     period to a single cohort, and reads as "the share who would have a first event by
@@ -8586,18 +8589,18 @@ def smdbal(x: Any, d: Any, w: Any = None, ps: Any = None, thr: Any = 0.1) -> Any
     Notes
     -----
 
-    The standardised mean difference is :math:`(m_1 - m_0) / \\sqrt{(s_1^2 + s_0^2) /
-    2}` (Imbens and Rubin 2015): means weighted by ``w`` when given, the standard
+    The standardised mean difference is :math:`(m_1 - m_0) / \\sqrt{(s_1^2 + s_0^2) / 2}`
+    (Imbens and Rubin 2015): means weighted by ``w`` when given, the standard
     deviations always those of the unweighted arms, as 'cobalt' computes it by default,
     so that weighting moves only the numerator. Exactly, with :math:`n_a` units in arm
     :math:`a`, :math:`m_a = \\sum_{i \\in a} w_i x_i / \\sum_{i \\in a} w_i` and
-    :math:`s_a^2 = \\sum_{i \\in a} (x_i - \\bar x_a)^2 / (n_a - 1)`, :math:`\\bar x_a` the
-    unweighted mean. Some texts and tutorials (the Golub Capital Social Impact Lab
-    2023, sec. 3.7.1, among them) divide by :math:`\\sqrt{s_1^2 + s_0^2}` instead: their
-    values are these divided by :math:`\\sqrt 2`, so a threshold of 0.1 here is one of
-    about 0.071 there. ``plot(b, type = "hist", data = list(x =, d =, w =, ps =))``
-    draws each covariate's density in each arm (weighted by ``w`` when given) and that
-    of the propensity (``ps``, or the logistic regression of ``d`` on ``x`` fitted by
+    :math:`s_a^2 = \\sum_{i \\in a} (x_i - \\bar x_a)^2 / (n_a - 1)`, :math:`\\bar x_a` the unweighted
+    mean. Some texts and tutorials (the Golub Capital Social Impact Lab 2023, sec.
+    3.7.1, among them) divide by :math:`\\sqrt{s_1^2 + s_0^2}` instead: their values are
+    these divided by :math:`\\sqrt 2`, so a threshold of 0.1 here is one of about 0.071
+    there. ``plot(b, type = "hist", data = list(x =, d =, w =, ps =))`` draws each covariate's
+    density in each arm (weighted by ``w`` when given) and that of the propensity
+    (``ps``, or the logistic regression of ``d`` on ``x`` fitted by
     ``stats::glm.fit()``): the covariates and weights are not kept in the result, so
     they are given again. The variance ratio is ``s1^2 / s0^2``, weighted when ``w`` is
     given (with the unbiased correction for weights). ``bal`` is ``TRUE`` when every
@@ -8694,13 +8697,13 @@ def evlx(est: Any, lo: Any = None, hi: Any = None, type: Any = "rr", rare: Any =
 
     a ratio below 1 is inverted first. An odds or hazard ratio is a risk ratio when the
     outcome is rare (``rare = TRUE``); otherwise an odds ratio is taken to
-    :math:`\\sqrt{OR}` and a hazard ratio to :math:`(1 - 0.5^{\\sqrt{HR}}) / (1 -
-    0.5^{\\sqrt{1 / HR}})`. A standardised mean difference :math:`d` is taken to
-    :math:`\\exp(0.91 d)`, its limits to :math:`\\exp(0.91 d \\mp 1.78\\, \\mathrm{sd})`
-    from its standard error ``sd``. A large E-value says only a strong confounder could
-    explain the estimate away; it does not show that none exists. The limit's E-value
-    is 1 when the interval holds the null. These are the conversions of the 'EValue'
-    package.
+    :math:`\\sqrt{OR}` and a hazard ratio to
+    :math:`(1 - 0.5^{\\sqrt{HR}}) / (1 - 0.5^{\\sqrt{1 / HR}})`. A standardised mean difference
+    :math:`d` is taken to :math:`\\exp(0.91 d)`, its limits to
+    :math:`\\exp(0.91 d \\mp 1.78\\, \\mathrm{sd})` from its standard error ``sd``. A large
+    E-value says only a strong confounder could explain the estimate away; it does not
+    show that none exists. The limit's E-value is 1 when the interval holds the null.
+    These are the conversions of the 'EValue' package.
 
     Against a true value other than the null (``true``, on the scale of ``est`` and
     converted as it is), the estimate and its limits are divided by it first: the
@@ -8785,13 +8788,13 @@ def jdgiv(z: Any = None, d: Any = None, y: Any = None, w: Any = None, dsh: Any =
        \\mathrm{fs} = \\bar d_1 - \\bar d_0, \\quad \\mathrm{itt} = \\bar y_1 - \\bar y_0, \\quad \\mathrm{wald} = \\frac{\\mathrm{itt}}{\\mathrm{fs}}, \\quad \\mathrm{ceff}(s, e) = \\frac{\\mathrm{wald} \\cdot \\mathrm{fs} + s e}{\\mathrm{fs} + s},
 
     with complier share :math:`\\mathrm{fs} + s`; without defiers the always-takers are
-    :math:`\\bar d_0` and the never-takers :math:`1 - \\bar d_1`. The ratio is causal
-    only if assignment to judges is as good as random and the judge affects the outcome
-    only through the decision (exclusion); neither is tested here.
+    :math:`\\bar d_0` and the never-takers :math:`1 - \\bar d_1`. The ratio is causal only if
+    assignment to judges is as good as random and the judge affects the outcome only
+    through the decision (exclusion); neither is tested here.
 
-    Given the decisions and outcomes of a whole population under both judges (``z =
-    NULL``, ``d`` and ``y`` two columns each), the exact decomposition: the shares and
-    mean effects of compliers, defiers, always- and never-takers, the
+    Given the decisions and outcomes of a whole population under both judges
+    (``z = NULL``, ``d`` and ``y`` two columns each), the exact decomposition: the shares
+    and mean effects of compliers, defiers, always- and never-takers, the
     intention-to-treat effect and the first stage, whose ratio is the compliers' effect
     when there are no defiers. See ``proof("jdgiv")``.
 
@@ -8850,8 +8853,8 @@ def mmshr(sent: Any, min: Any, grp: Any = None) -> Any:
 
     From the R help page:
 
-    With :math:`e_i = s_i - m_i` the difference between the sentence and its minimum
-    and :math:`n_g` the cases of group :math:`g`,
+    With :math:`e_i = s_i - m_i` the difference between the sentence and its minimum and
+    :math:`n_g` the cases of group :math:`g`,
 
     .. math::
 
@@ -8964,18 +8967,18 @@ def hwksim(par: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: An
 
     From the R help page:
 
-    **Process.** The conditional intensity is that of ``hwkfit()``, :math:`\\lambda(t) =
-    \\nu(t) + \\eta \\sum_{t_j < t} g(t - t_j)`, with :math:`g` the exponential, Weibull
-    or Lomax density there. It is simulated as a cluster process:
+    **Process.** The conditional intensity is that of ``hwkfit()``,
+    :math:`\\lambda(t) = \\nu(t) + \\eta \\sum_{t_j < t} g(t - t_j)`, with :math:`g` the exponential,
+    Weibull or Lomax density there. It is simulated as a cluster process:
 
     - immigrants (generation 0): a Poisson process of rate :math:`\\nu(t)` on :math:`[0, \\mathrm{hor})`, drawn as a homogeneous process of rate :math:`\\bar\\nu = e^{a_0 + \\max(0, a_1) + \\sqrt{a_2^2 + a_3^2}}` (an upper bound of the cyclic baseline; :math:`e^{a_0}` for a constant one) thinned with probability :math:`\\nu(t)/\\bar\\nu`;
     - every event, in the order made, has :math:`C \\sim \\mathrm{Poisson}(\\eta)` children at lags :math:`L = G^{-1}(U)` drawn by inversion: :math:`-\\log U / \\beta`, :math:`s(-\\log U)^{1/k}` and :math:`s(U^{-1/k} - 1)` for the three kernels; a child at or after ``hor`` (or, with ``win``, outside the rectangle) is discarded with its descendants.
 
     With ``win``, immigrants are uniform on the rectangle and a child lies at its
     parent's position plus :math:`N_2(0, \\sigma^2 I)`, so the space-time intensity is
-    :math:`\\nu + \\eta \\sum_j g(t - t_j) \\phi_\\sigma(s - s_j)` with :math:`\\nu` per unit
-    area. Discarding the children outside the window is the edge effect of a window cut
-    from a larger process.
+    :math:`\\nu + \\eta \\sum_j g(t - t_j) \\phi_\\sigma(s - s_j)` with :math:`\\nu` per unit area.
+    Discarding the children outside the window is the edge effect of a window cut from
+    a larger process.
 
     **Properties.** For :math:`\\eta < 1` the clusters are a.s. finite; with a constant
     baseline and the exponential kernel the expected number of events in :math:`[0, T]`
@@ -8986,9 +8989,9 @@ def hwksim(par: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: An
        E\\,N(T) = \\frac{\\nu T}{1 - \\eta} - \\frac{\\nu \\eta}{\\beta (1 - \\eta)^2}\\big(1 - e^{-\\beta(1 - \\eta) T}\\big).
 
     No events before 0 are simulated (no burn-in), so early intensity is below the
-    stationary :math:`\\nu / (1 - \\eta)`. The draws come from the package's generator
-    seeded by ``seed``; a child count is capped at 100000 and a run exceeding ``nmax``
-    events, or with :math:`\\bar\\nu\\,\\mathrm{hor} > 10^{12}`, is an error.
+    stationary :math:`\\nu / (1 - \\eta)`. The draws come from the package's generator seeded
+    by ``seed``; a child count is capped at 100000 and a run exceeding ``nmax`` events,
+    or with :math:`\\bar\\nu\\,\\mathrm{hor} > 10^{12}`, is an error.
 
     **References**
 
@@ -9185,22 +9188,22 @@ def bandx(x: Any, cnts: Any = None, rule: Any = "midpoint", cap: Any = None, fac
     Notes
     -----
 
-    A label is a range (``"5-10"``, ``"5 to 10"``, ``"5 through 10"``; any dash), a
-    single number, or a number with a word that opens it: ``"60+"``, ``"60 and over"``,
+    A label is a range (``"5-10"``, ``"5 to 10"``, ``"5 through 10"``; any dash), a single
+    number, or a number with a word that opens it: ``"60+"``, ``"60 and over"``,
     ``"60 or more"`` (from 60), ``"over 60"``, ``"more than 60"`` (from 61 for whole
     numbers, ``intsca``), ``"10 or less"`` (to 10), ``"under 10"``, ``"less than 10"``,
     ``"<10"`` (to 9 for whole numbers). Thousands separators are dropped. A unit word
-    after a range, a single number or a ``+`` is ignored (``"1 day"``, ``"3 to 5
-    days"``, ``"6+ days"``). With ``clsup = FALSE`` a ``"60+"`` band starts at 61. An
-    open top band ends at ``cap``, or at ``fac`` times its start; an open bottom band
-    starts at ``floor``, or at 0 (at its end, when the end is below 0).
+    after a range, a single number or a ``+`` is ignored (``"1 day"``, ``"3 to 5 days"``,
+    ``"6+ days"``). With ``clsup = FALSE`` a ``"60+"`` band starts at 61. An open top band
+    ends at ``cap``, or at ``fac`` times its start; an open bottom band starts at
+    ``floor``, or at 0 (at its end, when the end is below 0).
 
     With :math:`a` and :math:`b` the lower and upper ends used for a band (for an open
-    top band :math:`b =` ``cap``, or :math:`b = f a` with :math:`f` = ``fac``), the
-    value placed in it is :math:`(a + b) / 2` for ``"midpoint"``, :math:`a` for
-    ``"lower"``, :math:`b` for ``"upper"`` and :math:`\\sqrt{a b}` for ``"geometric"``
-    (the midpoint where :math:`a \\le 0`). With ``cnts`` = :math:`n_j`, band :math:`j`'s
-    value is repeated :math:`n_j` times (rounded to a whole number). With ``stat``, the
+    top band :math:`b =` ``cap``, or :math:`b = f a` with :math:`f` = ``fac``), the value
+    placed in it is :math:`(a + b) / 2` for ``"midpoint"``, :math:`a` for ``"lower"``,
+    :math:`b` for ``"upper"`` and :math:`\\sqrt{a b}` for ``"geometric"`` (the midpoint
+    where :math:`a \\le 0`). With ``cnts`` = :math:`n_j`, band :math:`j`'s value is
+    repeated :math:`n_j` times (rounded to a whole number). With ``stat``, the
     statistic :math:`T` of the expanded values is recomputed at each cap :math:`c` in
     ``caps``; ``span`` is :math:`\\max_c T(c) - \\min_c T(c)` and ``relspan`` is ``span``
     over the median of :math:`|T(c)|`. A large ``relspan`` means the published table
@@ -9214,9 +9217,8 @@ def bandx(x: Any, cnts: Any = None, rule: Any = "midpoint", cap: Any = None, fac
     or ``FALSE``; ``rule`` not one of the four; ``fac`` not above 0; a ``cap`` below
     the start of the open top band, or a ``floor`` above the end of the open bottom
     band; ``cnts`` not finite numbers from 0, one per band; with counts, a band that
-    cannot be read and ``drop = FALSE``; ``stat`` not a function, given without
-    ``cnts`` or without an open top band, or not giving one number; ``caps`` not
-    numbers.
+    cannot be read and ``drop = FALSE``; ``stat`` not a function, given without ``cnts``
+    or without an open top band, or not giving one number; ``caps`` not numbers.
 
     **References**
 
@@ -9272,8 +9274,8 @@ def bklog(arrive: Any, dispose: Any, horizon: Any = None, target: Any = None) ->
     -----
 
     With :math:`n` cases arriving at :math:`a_i` in the window from 0 to the horizon
-    :math:`h`, :math:`d_i` the disposition, and :math:`e_i = \\min(d_i, h)` (:math:`h`
-    for a pending case),
+    :math:`h`, :math:`d_i` the disposition, and :math:`e_i = \\min(d_i, h)` (:math:`h` for
+    a pending case),
 
     .. math::
 
@@ -9283,9 +9285,9 @@ def bklog(arrive: Any, dispose: Any, horizon: Any = None, target: Any = None) ->
     case-time. ``resid`` is 0 up to rounding when no case is pending and ``NA``
     otherwise. The backlog counts each pending case to the horizon; the mean time is
     over the disposed cases, which understates the truth when cases are pending (see
-    ``losbnd()``). Given a target backlog :math:`L^*`, ``need`` is :math:`L^* /
-    \\lambda`, the mean time to disposition that holds it at the present filing rate.
-    See ``proof("bklog")``.
+    ``losbnd()``). Given a target backlog :math:`L^*`, ``need`` is :math:`L^* / \\lambda`,
+    the mean time to disposition that holds it at the present filing rate. See
+    ``proof("bklog")``.
 
     Errors: an arrival below 0 or after the horizon; a disposition before its arrival
     or infinite; ``horizon`` not positive; ``target`` below 0.
@@ -9321,24 +9323,24 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     site
         The sites and the comparison points, as coordinates in the form of ``x``
@@ -9374,11 +9376,11 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
 
     With :math:`d_s(i)` the distance from place :math:`i` to the nearest site and
     :math:`d_c(i)` to the nearest comparison point, place :math:`i` is treated when
-    :math:`d_s(i) \\le r`, a comparison when :math:`d_s(i) > r`, :math:`d_c(i) \\le r`
-    and :math:`d_s(i) >` ``buf``, and excluded otherwise. A place within ``r`` of both
-    a site and a comparison point is treated. Distances are straight lines in the plane
-    of the coordinates (projected to metres when ``lonlat = TRUE``). The assignment is
-    a design, not a finding: whether the buffer is wide enough is a judgement about how
+    :math:`d_s(i) \\le r`, a comparison when :math:`d_s(i) > r`, :math:`d_c(i) \\le r` and
+    :math:`d_s(i) >` ``buf``, and excluded otherwise. A place within ``r`` of both a
+    site and a comparison point is treated. Distances are straight lines in the plane
+    of the coordinates (projected to metres when ``lonlat = TRUE``). The assignment is a
+    design, not a finding: whether the buffer is wide enough is a judgement about how
     far an effect can travel, and the counts in ``n`` show how many places each choice
     leaves.
 
@@ -9423,8 +9425,8 @@ def bvmor(x: Any, y: Any, w: Any, nsim: Any = 999, seed: Any = None) -> Any:
     y
         The two variables: finite numbers, one per unit, neither constant.
     w
-        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n``
-        matrix of weights from 0 (zero diagonal).
+        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
+        of weights from 0 (zero diagonal).
     nsim
         The number of permutations: a whole number from 0.
     seed
@@ -9435,8 +9437,7 @@ def bvmor(x: Any, y: Any, w: Any, nsim: Any = 999, seed: Any = None) -> Any:
     -------
     A named numeric vector: ``i``, ``mean`` and ``sd`` (of the permuted statistics),
     ``z`` (``(i - mean) / sd``), ``p`` (``(1 + #{I* >= I}) / (nsim + 1)``) and ``ptwo``
-    (``(1 + min(#{I* >= I}, #{I* <=`` ``I})) / (nsim + 1)``); ``NaN`` without
-    permutations.
+    (``(1 + min(#{I* >= I}, #{I* <=`` ``I})) / (nsim + 1)``); ``NaN`` without permutations.
 
     .. rdoc end
 
@@ -9568,14 +9569,15 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
     by the between-group sum of squares of the gaps (the gaps sum to 0).
 
     With :math:`R_j` and :math:`Q_j` the risk and outcome ranks of area :math:`j` of
-    :math:`m`, the gap is :math:`g_j = Q_j - R_j`, Spearman's statistic :math:`S =
-    \\sum_j (R_j - Q_j)^2`, :math:`\\rho` the Pearson correlation of the ranks (equal to
-    :math:`1 - 6 S / (m^3 - m)` without ties) and :math:`t = \\rho \\sqrt{(m - 2) / (1 -
-    \\rho^2)}` on :math:`m - 2` degrees of freedom. With :math:`m_h` the areas of group
-    :math:`h` and :math:`\\bar g_h` their mean gap, ``between`` is :math:`SS = \\sum_h
-    m_h \\bar g_h^2`. A group's ``p`` is :math:`(1 + G) / (1 + B)`, :math:`B` =
-    ``nperm`` and :math:`G` the permutations whose group sum of gaps is at least the
-    observed one in absolute value; ``between``'s ``p`` is the same with :math:`SS`.
+    :math:`m`, the gap is :math:`g_j = Q_j - R_j`, Spearman's statistic
+    :math:`S = \\sum_j (R_j - Q_j)^2`, :math:`\\rho` the Pearson correlation of the ranks
+    (equal to :math:`1 - 6 S / (m^3 - m)` without ties) and
+    :math:`t = \\rho \\sqrt{(m - 2) / (1 - \\rho^2)}` on :math:`m - 2` degrees of freedom. With
+    :math:`m_h` the areas of group :math:`h` and :math:`\\bar g_h` their mean gap,
+    ``between`` is :math:`SS = \\sum_h m_h \\bar g_h^2`. A group's ``p`` is
+    :math:`(1 + G) / (1 + B)`, :math:`B` = ``nperm`` and :math:`G` the permutations whose
+    group sum of gaps is at least the observed one in absolute value; ``between``'s
+    ``p`` is the same with :math:`SS`.
 
     The audit compares the algorithm with the records, not with crime: a recorded
     outcome follows where the police looked as well as what happened, so a group's
@@ -9721,8 +9723,8 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
        \\hat\\tau = \\frac{\\sum_i d_i y_i / e_i}{\\sum_i d_i / e_i} - \\frac{\\sum_i (1 - d_i) y_i / (1 - e_i)}{\\sum_i (1 - d_i) / (1 - e_i)},
 
     the other targets changing the weights as listed. Entropy balancing chooses control
-    weights :math:`w_i \\propto \\exp(\\lambda^\\top x_i)` with :math:`\\sum_{d_i = 0} w_i
-    x_i = \\bar x_1`, :math:`\\sum w_i = 1`.
+    weights :math:`w_i \\propto \\exp(\\lambda^\\top x_i)` with
+    :math:`\\sum_{d_i = 0} w_i x_i = \\bar x_1`, :math:`\\sum w_i = 1`.
 
     Every estimator here assumes no unmeasured confounding given ``x`` and overlap
     (each unit could have been in either arm); check the second with ``smdbal()``.
@@ -9863,17 +9865,17 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
 
        \\log E(y_i) = \\log E_i + \\beta_0 + \\beta_{g(i)} + x_i^\\top \\gamma,
 
-    :math:`\\beta_{ref} = 0`, and the IRR of group :math:`g` is :math:`\\exp(\\beta_g)`:
-    the ratio of its expected rate to the reference group's at the same adjustment
-    values. An IRR of 1.5 is a rate half as high again; 0.8 is one fifth lower.
+    :math:`\\beta_{ref} = 0`, and the IRR of group :math:`g` is :math:`\\exp(\\beta_g)`: the
+    ratio of its expected rate to the reference group's at the same adjustment values.
+    An IRR of 1.5 is a rate half as high again; 0.8 is one fifth lower.
 
     The Poisson fit takes the steps of ``stats::glm()`` (iteratively reweighted least
-    squares from ``y + 0.1``, stopping when the relative change of the deviance is
-    below 1e-8), and the negative binomial fit (variance ``mu + mu^2 / theta``) those
-    of ``MASS::glm.nb()``: ``theta`` by maximum likelihood and the coefficients in
-    turn. A column of the design that the columns before it explain (an adjustment
-    level the group determines, say) is aliased and dropped, as R does: its
-    coefficients are ``NA``.
+    squares from ``y + 0.1``, stopping when the relative change of the deviance is below
+    1e-8), and the negative binomial fit (variance ``mu + mu^2 / theta``) those of
+    ``MASS::glm.nb()``: ``theta`` by maximum likelihood and the coefficients in turn. A
+    column of the design that the columns before it explain (an adjustment level the
+    group determines, say) is aliased and dropped, as R does: its coefficients are
+    ``NA``.
 
     With ``clus``, each fit also gets cluster-robust (sandwich) standard errors, rows
     ``"poiscl"`` and ``"nbcl"``:
@@ -9883,40 +9885,42 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
        V = c\\, (X^\\top W X)^{-1} \\Big(\\sum_{h=1}^{G} U_h U_h^\\top\\Big) (X^\\top W X)^{-1}
 
     over the clusters' scores :math:`U_h`, with :math:`c = G / (G - 1)` for :math:`G`
-    clusters when ``cadj`` (the default of ``sandwich::vcovCL()``; ``cadj = FALSE``
-    gives the independence GEE variance of 'geepack'). With ``gee = TRUE`` the Poisson
-    model is also fitted by generalised estimating equations with an exchangeable
-    working correlation (row ``"gee"``), as ``geepack::geeglm(corstr =``
-    ``"exchangeable")`` estimates it.
+    clusters when ``cadj`` (the default of ``sandwich::vcovCL()``; ``cadj = FALSE`` gives
+    the independence GEE variance of 'geepack'). With ``gee = TRUE`` the Poisson model is
+    also fitted by generalised estimating equations with an exchangeable working
+    correlation (row ``"gee"``), as ``geepack::geeglm(corstr =`` ``"exchangeable")``
+    estimates it.
 
     Without ``grp`` the model is a regression of the count on the adjustment columns
     alone (an intercept when there are none): ``irr`` then has no rows, ``ref`` is
     ``NA``, and the rate ratios are those of ``coef``, which gives, for every term of
     every fit, :math:`\\exp(\\hat\\beta)` and its interval.
 
-    ``lr`` is the likelihood-ratio statistic of overdispersion, :math:`LR = 2(\\ell_{NB} - \\ell_{P})`, the negative binomial log-likelihood against the Poisson one. The
-    Poisson model is the negative binomial at :math:`1/\\theta = 0`, on the boundary of
-    the parameter space, so its null distribution is the half-and-half mixture of a
-    point mass at 0 and :math:`\\chi^2_1` (Self and Liang 1987; Cameron and Trivedi
-    2013), and ``plr`` is :math:`\\frac12 P(\\chi^2_1 > LR)` (1 when :math:`LR = 0`). A
-    small ``plr`` says the counts vary more than a Poisson model allows, and the
+    ``lr`` is the likelihood-ratio statistic of overdispersion,
+    :math:`LR = 2(\\ell_{NB} - \\ell_{P})`, the negative binomial log-likelihood against the
+    Poisson one. The Poisson model is the negative binomial at :math:`1/\\theta = 0`, on
+    the boundary of the parameter space, so its null distribution is the half-and-half
+    mixture of a point mass at 0 and :math:`\\chi^2_1` (Self and Liang 1987; Cameron and
+    Trivedi 2013), and ``plr`` is :math:`\\frac12 P(\\chi^2_1 > LR)` (1 when :math:`LR = 0`).
+    A small ``plr`` says the counts vary more than a Poisson model allows, and the
     negative binomial rows are the ones to read.
 
-    Intervals are Wald intervals on the log scale, :math:`\\exp(\\hat\\beta \\pm z\\,
-    \\mathrm{se})`, with :math:`z` the normal quantile for ``level``. ``sep`` flags a
-    ratio whose group or reference has no counts at all: the estimate then runs off
-    towards 0 or infinity and its interval means nothing.
+    Intervals are Wald intervals on the log scale,
+    :math:`\\exp(\\hat\\beta \\pm z\\, \\mathrm{se})`, with :math:`z` the normal quantile for
+    ``level``. ``sep`` flags a ratio whose group or reference has no counts at all: the
+    estimate then runs off towards 0 or infinity and its interval means nothing.
 
     Counts need not be whole numbers (a median duration, say): the estimating equations
-    are those of the Poisson pseudo-likelihood, and the log-likelihood uses ``lgamma(y + 1)``, where ``stats::glm()`` reports an infinite AIC.
+    are those of the Poisson pseudo-likelihood, and the log-likelihood uses
+    ``lgamma(y + 1)``, where ``stats::glm()`` reports an infinite AIC.
 
     A rate ratio between groups describes the counts; it is not by itself a measure of
     unequal treatment, which depends on what the exposure and the adjustment leave out.
 
     Errors: ``y`` not finite numbers from 0, or all 0; ``grp`` not one label per count,
     or one group only; ``adj``, ``expo`` or ``clus`` not one value per count, ``expo``
-    not positive; ``clus`` with one cluster; ``gee = TRUE`` without ``clus``; ``ref``
-    not a group; ``level`` not between 0 and 1.
+    not positive; ``clus`` with one cluster; ``gee = TRUE`` without ``clus``; ``ref`` not
+    a group; ``level`` not between 0 and 1.
 
     Swapping the groups inverts the rate ratio and its interval: ``proof("cntreg")``
     (rr_swap, ci_swap).
@@ -10016,10 +10020,10 @@ def crossk(x: Any, y: Any = None, marks: Any = None, i: Any = None, j: Any = Non
        T = \\sum_{a=1}^{n} \\sum_{m} \\big(\\hat p_m(a) - \\bar p_m\\big)^2, \\qquad \\hat p_m(a) = \\frac{\\sum_{b \\ne a} k_{ab} 1\\{b \\in m\\}}{\\sum_{b \\ne a} k_{ab}}, \\quad k_{ab} = \\exp\\Big(-\\frac{d_{ab}^2}{2 \\sigma^2}\\Big),
 
     :math:`\\bar p_m` the share of type :math:`m` among all :math:`n` points, with the
-    p-value :math:`(1 + \\#\\{T^* \\ge T\\}) / (n_{sim} + 1)` from ``nsim`` random
-    relabellings of the types, the statistic of
-    ``spatstat.explore::segregation.test()``. A small p-value says the mix of types
-    varies over the area more than random labels would make it.
+    p-value :math:`(1 + \\#\\{T^* \\ge T\\}) / (n_{sim} + 1)` from ``nsim`` random relabellings of
+    the types, the statistic of ``spatstat.explore::segregation.test()``. A small
+    p-value says the mix of types varies over the area more than random labels would
+    make it.
 
     **References**
 
@@ -10113,22 +10117,23 @@ def ctabx(row: Any, col: Any = None, w: Any = None, agg: Any = None, correct: An
 
     Rows or columns with no counts are dropped before the statistics (their number is
     ``drop``), as an unused factor level carries no information; the table ``tab``
-    keeps them. With counts :math:`n_{ij}`, expected counts :math:`E_{ij} = n_{i+}
-    n_{+j} / n`,
+    keeps them. With counts :math:`n_{ij}`, expected counts
+    :math:`E_{ij} = n_{i+} n_{+j} / n`,
 
     .. math::
 
        X^2 = \\sum_{ij} \\frac{(n_{ij} - E_{ij})^2}{E_{ij}}, \\qquad G^2 = 2 \\sum_{ij} n_{ij} \\log \\frac{n_{ij}}{E_{ij}}, \\qquad V = \\sqrt{\\frac{X^2}{n (k - 1)}},
 
-    on :math:`(r - 1)(c - 1)` degrees of freedom, :math:`k` the smaller of :math:`r`
-    rows and :math:`c` columns; the contingency coefficient is :math:`\\sqrt{X^2 / (X^2 + n)}` and the Pearson residuals :math:`(n_{ij} - E_{ij}) / \\sqrt{E_{ij}}`. V uses
-    the uncorrected statistic even when ``correct`` is ``TRUE``; its interval inverts
-    the noncentral chi-square distribution, :math:`\\sqrt{\\lambda / (n (k - 1))}` at the
-    limits :math:`\\lambda` of the noncentrality, as the default of
-    ``DescTools::CramerV()``; the bias-corrected V is Bergsma's. The exact test
-    enumerates every table with the observed margins and refuses one that would take
-    more than 1e7 tables. With ``agg`` other than ``"n"``, ``"sum"`` or ``"dist"`` the
-    table holds values, not counts, and the statistics are ``NA``.
+    on :math:`(r - 1)(c - 1)` degrees of freedom, :math:`k` the smaller of :math:`r` rows
+    and :math:`c` columns; the contingency coefficient is :math:`\\sqrt{X^2 / (X^2 + n)}`
+    and the Pearson residuals :math:`(n_{ij} - E_{ij}) / \\sqrt{E_{ij}}`. V uses the
+    uncorrected statistic even when ``correct`` is ``TRUE``; its interval inverts the
+    noncentral chi-square distribution, :math:`\\sqrt{\\lambda / (n (k - 1))}` at the limits
+    :math:`\\lambda` of the noncentrality, as the default of ``DescTools::CramerV()``;
+    the bias-corrected V is Bergsma's. The exact test enumerates every table with the
+    observed margins and refuses one that would take more than 1e7 tables. With ``agg``
+    other than ``"n"``, ``"sum"`` or ``"dist"`` the table holds values, not counts, and
+    the statistics are ``NA``.
 
     A test says whether rows and columns are associated in these records, and V how
     strongly; neither says why, and records of police or court activity count what was
@@ -10293,8 +10298,8 @@ def dastd(x: Any, n: Any, strat: Any, grp: Any = None, std: Any = None, ref: Any
        \\left[\\frac{v_g}{2 y_g} \\chi^2_{\\alpha/2}\\left(\\frac{2 y_g^2}{v_g} \\right),\\; \\frac{v_g + m_g^2}{2 (y_g + m_g)} \\chi^2_{1-\\alpha/2} \\left(\\frac{2 (y_g + m_g)^2}{v_g + m_g^2}\\right)\\right]
 
     (lower limit 0 when :math:`y_g = 0`). The ratio :math:`y_g / y_0` has the interval
-    :math:`(y_g / y_0) \\exp(\\mp z \\sqrt{v_g / y_g^2 + v_0 / y_0^2})` and the difference
-    the variance :math:`v_g + v_0`. Rates, limits, ``var`` (times ``per`` squared) and
+    :math:`(y_g / y_0) \\exp(\\mp z \\sqrt{v_g / y_g^2 + v_0 / y_0^2})` and the difference the
+    variance :math:`v_g + v_0`. Rates, limits, ``var`` (times ``per`` squared) and
     differences are given per ``per``.
 
     Errors: a group with two rows for one stratum, or none for a stratum of positive
@@ -10346,24 +10351,24 @@ def dbscn(x: Any, y: Any = None, eps: Any = None, minpts: Any = 5, border: Any =
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     eps
         The neighbourhood radius: positive, in the unit of the coordinates (metres when
@@ -10393,11 +10398,11 @@ def dbscn(x: Any, y: Any = None, eps: Any = None, minpts: Any = 5, border: Any =
     Notes
     -----
 
-    In symbols, with :math:`N_\\varepsilon(p) = \\{q : d(p, q) \\le \\varepsilon\\}` (the
-    point itself included), :math:`p` is a core point when :math:`|N_\\varepsilon(p)|
-    \\ge` ``minpts``. A cluster is a set of core points joined by chains of core points
-    each within :math:`\\varepsilon` of the next, with (when ``border = TRUE``) the
-    non-core points within :math:`\\varepsilon` of one of them.
+    In symbols, with :math:`N_\\varepsilon(p) = \\{q : d(p, q) \\le \\varepsilon\\}` (the point
+    itself included), :math:`p` is a core point when :math:`|N_\\varepsilon(p)| \\ge`
+    ``minpts``. A cluster is a set of core points joined by chains of core points each
+    within :math:`\\varepsilon` of the next, with (when ``border = TRUE``) the non-core
+    points within :math:`\\varepsilon` of one of them.
 
     A cluster is a region of dense points under the chosen ``eps`` and ``minpts``;
     other values give other clusters. It is a description of where incidents bunch, not
@@ -10522,8 +10527,8 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
     and :math:`\\alpha_i`, :math:`\\mu_t` the unit and period effects; :math:`\\beta` is
     the effect, in the units of ``y``. It is fitted by least squares after the within
     transformation (alternating projections, so an unbalanced panel is fine; weights
-    ``w`` give weighted least squares with weighted means). With ``fe = "time"`` the
-    unit effects are left out. The variance is the cluster-robust CR1 estimator,
+    ``w`` give weighted least squares with weighted means). With ``fe = "time"`` the unit
+    effects are left out. The variance is the cluster-robust CR1 estimator,
 
     .. math::
 
@@ -10535,16 +10540,16 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
     in a cluster; with two kinds of cluster it is :math:`V_1 + V_2 - V_{12}` (Cameron,
     Gelbach and Miller 2011) with :math:`G` the smaller number of clusters. With ``w``,
     the weights enter the bread and the scores as in weighted least squares. Tests and
-    intervals use Student's t on ``G - 1`` degrees of freedom. These are the
-    conventions of 'fixest' and Stata's 'reghdfe'. Fewer than ten clusters given in
-    ``clus`` give a warning: ``wcbx()`` is the tool for so few (the default clustering
-    by unit does not warn). A variance that vanishes against the classical one
-    (diagonal element below :math:`10^{-20}` times :math:`\\hat\\sigma^2 [(\\tilde X^\\top
-    \\tilde X)^{-1}]_{jj}`) is not an estimate: with two units in a design with unit and
-    period effects the residuals and the demeaned regressors of the two units are
-    opposite in each period, every cluster score is 0, and CR1 is 0 by construction.
-    Such terms get ``NA`` for ``se``, ``lo``, ``hi``, ``stat`` and ``p`` (and ``NaN``
-    in ``vcov``), with a warning.
+    intervals use Student's t on ``G - 1`` degrees of freedom. These are the conventions
+    of 'fixest' and Stata's 'reghdfe'. Fewer than ten clusters given in ``clus`` give a
+    warning: ``wcbx()`` is the tool for so few (the default clustering by unit does not
+    warn). A variance that vanishes against the classical one (diagonal element below
+    :math:`10^{-20}` times :math:`\\hat\\sigma^2 [(\\tilde X^\\top \\tilde X)^{-1}]_{jj}`) is
+    not an estimate: with two units in a design with unit and period effects the
+    residuals and the demeaned regressors of the two units are opposite in each period,
+    every cluster score is 0, and CR1 is 0 by construction. Such terms get ``NA`` for
+    ``se``, ``lo``, ``hi``, ``stat`` and ``p`` (and ``NaN`` in ``vcov``), with a
+    warning.
 
     With ``fam = "pois"`` or ``"nb"`` the model is ``E(y_it) = exp(b trt_it +``
     ``adj_it'g + a_i + m_t)`` times the exposure ``expo``, fitted by maximum likelihood
@@ -10587,11 +10592,11 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
 
     Errors: ``trt`` not 0 and 1 in some rows each; ``fe``, ``fam`` not one of theirs;
     ``expo`` without ``fam = "pois"`` or ``"nb"``; ``bacon`` or ``mtch`` with a count
-    family, or on an unbalanced panel; ``bacon`` with ``adj``, ``w`` or ``fe =
-    "time"``; ``mtch`` not a whole number from 0, with no unit never treated, no period
-    before the first adoption, or pre-period outcomes collinear across units; ``exact``
-    or ``calip`` without ``mtch``; ``exact`` not constant within units; ``calip`` below
-    0; no treated unit with a match; ``level`` not between 0 and 1.
+    family, or on an unbalanced panel; ``bacon`` with ``adj``, ``w`` or ``fe = "time"``;
+    ``mtch`` not a whole number from 0, with no unit never treated, no period before
+    the first adoption, or pre-period outcomes collinear across units; ``exact`` or
+    ``calip`` without ``mtch``; ``exact`` not constant within units; ``calip`` below 0;
+    no treated unit with a match; ``level`` not between 0 and 1.
 
     The two-way fixed-effects coefficient of a 2 x 2 design is the difference of
     differences, and unit and period effects cancel in it: ``proof("didfe")``.
@@ -10786,13 +10791,13 @@ def dktflw(recv: Any = None, disp: Any = None, pend: Any = None, prd: Any = None
     (shorter at the start; ``rclear`` is ``NA`` until the window is full). The interval
     of a clearance rate treats :math:`d` and :math:`r` as Poisson counts: with
     :math:`(\\pi_L, \\pi_U)` the Clopper-Pearson interval of :math:`d` successes in
-    :math:`d + r` trials, it is :math:`(\\pi_L / (1 - \\pi_L), \\pi_U / (1 - \\pi_U))`.
-    Without ``pend``, ``cumnet`` is the running sum of ``net``. With ``span``, the
-    filing rate is :math:`f_t = r_t / s_t`, the implied mean time :math:`p_t / f_t`,
-    and with ``mtime`` :math:`m_t`, ``ratio`` is :math:`(p_t / f_t) / m_t` and
-    ``ltlbk`` the backlog the published mean implies, :math:`f_t m_t`. With ``shares``,
-    ``floorbd`` is :math:`\\sum_j \\mathrm{share}_j\\, \\mathrm{floor}_j / \\sum_j
-    \\mathrm{share}_j`, the mean if every case took the least time of its band.
+    :math:`d + r` trials, it is :math:`(\\pi_L / (1 - \\pi_L), \\pi_U / (1 - \\pi_U))`. Without
+    ``pend``, ``cumnet`` is the running sum of ``net``. With ``span``, the filing rate
+    is :math:`f_t = r_t / s_t`, the implied mean time :math:`p_t / f_t`, and with ``mtime``
+    :math:`m_t`, ``ratio`` is :math:`(p_t / f_t) / m_t` and ``ltlbk`` the backlog the
+    published mean implies, :math:`f_t m_t`. With ``shares``, ``floorbd`` is
+    :math:`\\sum_j \\mathrm{share}_j\\, \\mathrm{floor}_j / \\sum_j \\mathrm{share}_j`, the mean
+    if every case took the least time of its band.
 
     With ``mix``, the counts of each outcome (conviction, withdrawal, acquittal) by
     period: each period's shares with Goodman's simultaneous intervals, the chi-square
@@ -10809,8 +10814,8 @@ def dktflw(recv: Any = None, disp: Any = None, pend: Any = None, prd: Any = None
 
     The homogeneity test is Pearson's :math:`X^2` on the periods by the outcomes that
     occur (:math:`k'` of them), on :math:`(T - 1)(k' - 1)` degrees of freedom, and
-    :math:`V = \\sqrt{X^2 / (N \\min(T - 1, k' - 1))}`. The trend statistic of outcome
-    :math:`j`, with scores :math:`c_t` and :math:`\\hat p` its overall share, is
+    :math:`V = \\sqrt{X^2 / (N \\min(T - 1, k' - 1))}`. The trend statistic of outcome :math:`j`,
+    with scores :math:`c_t` and :math:`\\hat p` its overall share, is
 
     .. math::
 
@@ -10901,9 +10906,9 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         cross-validation within the training folds), or ``"forest"`` (the random forest
         of ``rfor()`` with ``ntree`` trees and ``mtry`` columns per split, nodes of 5
         rows, or 10 for a probability, left unsplit), ``"cart"`` (the regression tree
-        of ``cartr()`` with ``minsplit = 20``, ``minbkt = 7`` and ``cp = 0.01``; its
-        leaf means are the probabilities for a 0/1 target), ``"boost"`` (the boosting
-        of ``sgbst()``: squared error, or the binomial deviance for a 0/1 target,
+        of ``cartr()`` with ``minsplit = 20``, ``minbkt = 7`` and ``cp = 0.01``; its leaf
+        means are the probabilities for a 0/1 target), ``"boost"`` (the boosting of
+        ``sgbst()``: squared error, or the binomial deviance for a 0/1 target,
         ``ntree`` trees of 3 splits, shrinkage 0.1, half the rows per tree, nodes of at
         least 10 rows, drawn from ``seed``), or ``"stack"`` (the super learner of
         ``suplrn()`` over the learners ``stk``, fitted on ``nstk`` inner folds of each
@@ -10925,8 +10930,8 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         The convergence threshold and the screening of the elastic net learners, as in
         ``enpath()``.
     hon
-        ``TRUE`` for honest forests, on half-samples without replacement with ``imb =
-        0.05``, as 'grf' grows them (see ``rfor()``).
+        ``TRUE`` for honest forests, on half-samples without replacement with
+        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``).
     ntree
         The number of trees of ``"forest"`` and of ``"boost"``: a whole number, at
         least 1.
@@ -10937,8 +10942,8 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
         Propensities are kept within ``trim`` of 0 and 1: ``NULL`` for the default of
         the reference implementation (1e-12 for ``"irm"``, ``"iivm"`` and ``"ssm"``, as
         'DoubleML'; 0.01 for ``"did"`` and ``"didcs"``, as 'DoubleML' for 'Python';
-        0.025 for ``"aipw"``, as 'AIPW'; for ``"tmle"``, ``5 / sqrt(n) / log(n)``, a
-        lower bound only, as 'tmle').
+        0.025 for ``"aipw"``, as 'AIPW'; for ``"tmle"``, ``5 / sqrt(n) / log(n)``, a lower
+        bound only, as 'tmle').
     clu
         ``NULL``, or the cluster of each row (whole numbers from 1 to the number of
         clusters, each used), for ``"plr"`` and ``"pliv"``; folds must then be constant
@@ -10971,11 +10976,11 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
     -------
     A list: ``coef`` and ``se``, the estimate and its standard error; ``reps``, a data
     frame with each repetition's ``coef`` and ``se``; ``psia`` and ``psib``, the score
-    elements (one column per repetition; the estimate solves ``mean(psia * coef + psib)
-    = 0``); ``pred``, the out-of-fold predictions, an array named by nuisance; with
-    ``arm = TRUE``, ``arm``, a data frame with rows ``mu1`` and ``mu0`` (``term``,
-    ``est``, ``se``), and ``score``, the n x 2 doubly robust scores (``g0``, ``g1``) of
-    the average effect (``NULL`` for ``"atte"``; see Details).
+    elements (one column per repetition; the estimate solves
+    ``mean(psia * coef + psib) = 0``); ``pred``, the out-of-fold predictions, an array named
+    by nuisance; with ``arm = TRUE``, ``arm``, a data frame with rows ``mu1`` and ``mu0``
+    (``term``, ``est``, ``se``), and ``score``, the n x 2 doubly robust scores (``g0``,
+    ``g1``) of the average effect (``NULL`` for ``"atte"``; see Details).
 
     .. rdoc end
 
@@ -11000,21 +11005,23 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
     either nuisance is right, and the estimate is the root of the empirical score: see
     ``proof("dmlx")``.
 
-    Every score is linear in the parameter, :math:`\\psi_i(\\theta) = \\psi^a_i \\theta +
-    \\psi^b_i`, with the nuisances at their out-of-fold predictions. For ``"plr"`` with
-    ``"po"``, :math:`\\psi^a_i = -(d_i - \\hat m_i)^2` and :math:`\\psi^b_i = (y_i - \\hat
-    l_i)(d_i - \\hat m_i)`; for ``"irm"`` with ``"ate"``, :math:`\\psi^a_i = -1` and
+    Every score is linear in the parameter,
+    :math:`\\psi_i(\\theta) = \\psi^a_i \\theta + \\psi^b_i`, with the nuisances at their
+    out-of-fold predictions. For ``"plr"`` with ``"po"``,
+    :math:`\\psi^a_i = -(d_i - \\hat m_i)^2` and :math:`\\psi^b_i = (y_i - \\hat l_i)(d_i - \\hat m_i)`;
+    for ``"irm"`` with ``"ate"``, :math:`\\psi^a_i = -1` and
 
     .. math::
 
        \\psi^b_i = \\hat g_1(x_i) - \\hat g_0(x_i) + \\frac{d_i (y_i - \\hat g_1(x_i))}{\\hat m(x_i)} - \\frac{(1 - d_i)(y_i - \\hat g_0(x_i))}{1 - \\hat m(x_i)}.
 
-    The estimate is :math:`\\hat\\theta = -\\sum_i \\psi^b_i / \\sum_i \\psi^a_i` over all
-    folds (DoubleML's ``"dml2"``), and its variance :math:`n^{-1} \\overline{\\psi^2} /
-    \\overline{\\psi^a}^2`, or, with clusters (one-way, models ``"plr"`` and ``"pliv"``),
-    the cluster-robust form of Chiang et al. (2022). With several repetitions of the
-    folds (columns of ``fold``), the estimate is the median over repetitions and the
-    variance the median of :math:`\\hat\\sigma_r^2 + (\\hat\\theta_r - \\hat\\theta)^2`.
+    The estimate is :math:`\\hat\\theta = -\\sum_i \\psi^b_i / \\sum_i \\psi^a_i` over all folds
+    (DoubleML's ``"dml2"``), and its variance
+    :math:`n^{-1} \\overline{\\psi^2} / \\overline{\\psi^a}^2`, or, with clusters (one-way,
+    models ``"plr"`` and ``"pliv"``), the cluster-robust form of Chiang et al. (2022).
+    With several repetitions of the folds (columns of ``fold``), the estimate is the
+    median over repetitions and the variance the median of
+    :math:`\\hat\\sigma_r^2 + (\\hat\\theta_r - \\hat\\theta)^2`.
 
     The estimate is causal only under the model's own assumptions (no unmeasured
     confounding given ``x`` for ``"plr"`` and ``"irm"``, a valid instrument for
@@ -11057,62 +11064,60 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
     scores of the two arms, columns ``g0`` and ``g1``: row :math:`i` holds
     :math:`(\\psi_{0i}, \\psi_{1i})` above, with the out-of-fold nuisances and the
     propensity clipped to :math:`[t, 1 - t]` as the estimate clips it; for ``"tmle"``,
-    :math:`\\psi_{1i} = q_{1i} + d_i (y_i - q_{1i}) / \\max(m_i, t)` and :math:`\\psi_{0i}
-    = q_{0i} + (1 - d_i)(y_i - q_{0i}) / \\max(1 - m_i, t)`, with :math:`q` the
+    :math:`\\psi_{1i} = q_{1i} + d_i (y_i - q_{1i}) / \\max(m_i, t)` and
+    :math:`\\psi_{0i} = q_{0i} + (1 - d_i)(y_i - q_{0i}) / \\max(1 - m_i, t)`, with :math:`q` the
     fluctuated predictions. The column means are ``mu0`` and ``mu1`` (for ``"tmle"`` to
-    the convergence of the fluctuation, about :math:`10^{-13}`), and ``g1 - g0`` are
-    the effect scores whose mean is ``coef``. These are the scores ``polval()``,
+    the convergence of the fluctuation, about :math:`10^{-13}`), and ``g1 - g0`` are the
+    effect scores whose mean is ``coef``. These are the scores ``polval()``,
     ``ratetc()``, ``cateq()``, ``catcal()``, ``blproj()``, ``poltr()``, ``cstcrv()``,
     ``cfrst()`` and ``ctrhon()`` take as ``score``; they also take the result of
     ``dmlx()`` itself there. On the treated (``"atte"``) no such per-row arm scores
     exist (the estimate is a ratio of sums) and ``score`` is ``NULL``.
 
     Nuisances learned elsewhere (or on the whole sample, as ``aipwx()`` fits them) go
-    in ``pred``; ``fold = NULL`` and ``x = NULL`` then give the closed form on all
-    rows. The cross-fitted estimate needs the folds: without them, predictions fitted
-    on the same rows they are evaluated on can bias the estimate when the learners are
+    in ``pred``; ``fold = NULL`` and ``x = NULL`` then give the closed form on all rows.
+    The cross-fitted estimate needs the folds: without them, predictions fitted on the
+    same rows they are evaluated on can bias the estimate when the learners are
     flexible.
 
     Errors, beyond each argument's own: ``x`` ``NULL`` without ``pred``, or ``fold``
     ``NULL`` without ``pred`` when there are fewer than five rows or ``seed`` is not a
-    number from 0; ``arm = TRUE`` for another model or with several columns of
-    ``fold``; an arm mean that is not finite.
+    number from 0; ``arm = TRUE`` for another model or with several columns of ``fold``;
+    an arm mean that is not finite.
 
     **Forest propensities**
 
-    The default ``mtry`` of ``"forest"``, :math:`\\min(\\lceil \\sqrt p + 20 \\rceil, p)`
-    (the rule of 'grf', chosen for ``rfor()`` by prediction error with 20 and 200
-    columns), is every column when :math:`p \\le 26`. The trees are then bagged trees
-    grown to nodes of 10 rows, strongly correlated with each other, and with coarse
-    covariates (integer codes) their out-of-fold propensities pile up at 0 and 1. The
-    scores then carry weights :math:`1 / \\hat m` and :math:`1 / (1 - \\hat m)` of up to
-    :math:`1 / t`, and the estimate itself is more variable: its standard error is wide
-    because the estimate is, not because the variance formula is wrong. On the welfare
-    experiment of the General Social Survey made observational by selecting rows on age
-    and political views (9078 rows, six integer covariates, true propensities from 0.15
-    to 0.85), ``model = "irm"``, ``lrn = "forest"``, ``ntree = 200`` and ``trim =
-    0.01`` gave out-of-fold propensities from 0 to 1 (3.3 per cent outside 0.02 to
-    0.98) and a standard error of 0.037; on the same folds ``mtry = 2`` gave 0.013 and
-    ``hon = TRUE`` 0.011, and 'grf' 0.012 on the same rows. In 100 simulated samples of
-    2000 rows with such covariates (``dev/dmlcov.R``), the 95 per cent intervals
-    covered the true effect in 95, 97 and 96 per cent of the samples for the default
-    forests, honest forests (``hon = TRUE``) and a forest outcome with a logistic
-    propensity (``lrnd = "glm"``), with mean standard errors 0.066, 0.025 and 0.033
-    against standard deviations of the estimates of 0.060, 0.028 and 0.028: the default
-    is valid but wasteful. For propensities from a forest with few columns use ``hon =
-    TRUE``, a smaller ``mtry``, or another ``lrnd``, and look at the range of ``pred[,
-    "m", ]`` first; trimming bounds the scores, it does not make the propensities
-    right.
+    The default ``mtry`` of ``"forest"``, :math:`\\min(\\lceil \\sqrt p + 20 \\rceil, p)` (the
+    rule of 'grf', chosen for ``rfor()`` by prediction error with 20 and 200 columns),
+    is every column when :math:`p \\le 26`. The trees are then bagged trees grown to nodes
+    of 10 rows, strongly correlated with each other, and with coarse covariates
+    (integer codes) their out-of-fold propensities pile up at 0 and 1. The scores then
+    carry weights :math:`1 / \\hat m` and :math:`1 / (1 - \\hat m)` of up to :math:`1 / t`, and the
+    estimate itself is more variable: its standard error is wide because the estimate
+    is, not because the variance formula is wrong. On the welfare experiment of the
+    General Social Survey made observational by selecting rows on age and political
+    views (9078 rows, six integer covariates, true propensities from 0.15 to 0.85),
+    ``model = "irm"``, ``lrn = "forest"``, ``ntree = 200`` and ``trim = 0.01`` gave out-of-fold
+    propensities from 0 to 1 (3.3 per cent outside 0.02 to 0.98) and a standard error
+    of 0.037; on the same folds ``mtry = 2`` gave 0.013 and ``hon = TRUE`` 0.011, and 'grf'
+    0.012 on the same rows. In 100 simulated samples of 2000 rows with such covariates
+    (``dev/dmlcov.R``), the 95 per cent intervals covered the true effect in 95, 97 and
+    96 per cent of the samples for the default forests, honest forests (``hon = TRUE``)
+    and a forest outcome with a logistic propensity (``lrnd = "glm"``), with mean
+    standard errors 0.066, 0.025 and 0.033 against standard deviations of the estimates
+    of 0.060, 0.028 and 0.028: the default is valid but wasteful. For propensities from
+    a forest with few columns use ``hon = TRUE``, a smaller ``mtry``, or another
+    ``lrnd``, and look at the range of ``pred[, "m", ]`` first; trimming bounds the
+    scores, it does not make the propensities right.
 
     **Worked example**
 
     The tutorial of the Golub Capital Social Impact Lab (2023, ch. 3) derives the AIPW
     estimator step by step on the public GSS welfare-wording data. On a subsample drawn
     by the rule of its sec. 3.3 (not the tutorial's draw: seed 1, 9078 rows),
-    ``dmlx(model = "aipw", lrn = "lasso")`` with five folds gives -0.357 (standard
-    error 0.0099); the tutorial prints -0.355 (0.0090) for its own draw (sec. 3.6). The
-    two agree to the second decimal; the draws differ, so closer agreement is not
-    expected.
+    ``dmlx(model = "aipw", lrn = "lasso")`` with five folds gives -0.357 (standard error
+    0.0099); the tutorial prints -0.355 (0.0090) for its own draw (sec. 3.6). The two
+    agree to the second decimal; the draws differ, so closer agreement is not expected.
 
     **References**
 
@@ -11225,19 +11230,18 @@ def ebshr(y: Any, v: Any = None, w: Any = None, b: Any = None) -> Any:
     Notes
     -----
 
-    With weights :math:`w_i` (1 by default) and :math:`W = \\sum_i w_i`, the code
-    computes
+    With weights :math:`w_i` (1 by default) and :math:`W = \\sum_i w_i`, the code computes
 
     .. math::
 
        \\bar y = \\frac{1}{W} \\sum_i w_i y_i, \\qquad S_y = \\frac{1}{W} \\sum_i w_i (y_i - \\bar y)^2, \\qquad \\hat S_\\theta = \\max(S_y - v, 0),
 
     :math:`B^* = v / (v + \\hat S_\\theta)` (0 when both are 0), the shrunk value
-    :math:`(1 - B) y_i + B \\bar y` and the fall :math:`B (y_i - \\bar y)`, with
-    :math:`v` = ``v`` (by default :math:`\\bar y`) and :math:`B` = ``b`` or :math:`B^*`.
-    ``S_y`` has divisor :math:`W`, not :math:`W - 1`. The guarantee that shrinkage does
-    no worse holds at the true variances; with :math:`\\hat S_\\theta` estimated from a
-    few places it holds only approximately.
+    :math:`(1 - B) y_i + B \\bar y` and the fall :math:`B (y_i - \\bar y)`, with :math:`v` = ``v``
+    (by default :math:`\\bar y`) and :math:`B` = ``b`` or :math:`B^*`. ``S_y`` has
+    divisor :math:`W`, not :math:`W - 1`. The guarantee that shrinkage does no worse
+    holds at the true variances; with :math:`\\hat S_\\theta` estimated from a few places
+    it holds only approximately.
 
     The shrunk count is an estimate of a place's underlying rate, not a forecast that
     it will fall; a place whose count does not fall by ``fall`` after a programme is
@@ -11314,8 +11318,8 @@ def etasf(times: Any, hor: Any, mag: Any = None, m0: Any = None, start: Any = No
        \\ell = \\sum_i \\log \\lambda(t_i) - \\mu\\, \\mathrm{hor} - K \\sum_j e^{\\alpha (m_j - m_0)} \\frac{c^{-(p-1)} - (\\mathrm{hor} - t_j + c)^{-(p-1)}}{p - 1};
 
     it is maximised with its analytic gradient by BFGS over the logarithms of
-    :math:`\\mu`, :math:`K`, :math:`c` and :math:`p - 1` (and :math:`\\alpha` itself),
-    from two starts or ``start``; standard errors from the numerical Hessian of the
+    :math:`\\mu`, :math:`K`, :math:`c` and :math:`p - 1` (and :math:`\\alpha` itself), from
+    two starts or ``start``; standard errors from the numerical Hessian of the
     gradient. ``aic`` is :math:`-2\\ell + 2q`, with :math:`q` = 5 parameters, or 4 when
     :math:`\\alpha` is fixed. ``branch`` is the branching ratio
 
@@ -11459,8 +11463,9 @@ def evtst(y: Any, unit: Any, time: Any, first: Any, leads: Any = 4, lags: Any = 
     Units never treated have every indicator 0. The variance, the clusters and the
     degrees of freedom are those of ``didfe()``. The pre-trend test is the Wald
     statistic :math:`W = \\hat\\gamma_{pre}^\\top V_{pre}^{-1} \\hat\\gamma_{pre}` over the
-    :math:`q` leads estimated, reported as :math:`F = W / q` on :math:`q` and :math:`G - 1` degrees of freedom, :math:`G` the clusters. A large p-value is weak comfort: a
-    test of few leads with wide intervals passes trends that would bias the effects
+    :math:`q` leads estimated, reported as :math:`F = W / q` on :math:`q` and :math:`G - 1`
+    degrees of freedom, :math:`G` the clusters. A large p-value is weak comfort: a test
+    of few leads with wide intervals passes trends that would bias the effects
     (Freyaldenhoven, Hansen and Shapiro 2019).
 
     With staggered adoption and effects that change over time, the lead and lag
@@ -11469,25 +11474,25 @@ def evtst(y: Any, unit: Any, time: Any, first: Any, leads: Any = 4, lags: Any = 
 
     ``coh`` is the mean outcome of each cohort (the units first treated in one period)
     in each period, as a trailing moving average over ``ma`` periods, by time since
-    adoption within the window, and with ``norm = TRUE`` scaled to 1 in the period
-    before adoption: a check, before any model, that the cohorts moved together before
-    the policy.
+    adoption within the window, and with ``norm = TRUE`` scaled to 1 in the period before
+    adoption: a check, before any model, that the cohorts moved together before the
+    policy.
 
     With ``mbar``, the effects are bounded when the trend after adoption may depart
     from parallel by up to ``mbar`` times the largest departure seen before it (the
-    relative magnitudes of Rambachan and Roth 2023): with :math:`D = \\max_k
-    |\\gamma_{k+1} - \\gamma_k|` over the pre-period coefficients (the reference at 0),
-    the bias at event time :math:`e \\ge 0` is at most :math:`(e + 1) \\bar M D`,
-    :math:`\\bar M` = ``mbar``, so the identified set of the target (the mean effect
-    after adoption, or the event time ``target``) is its estimate :math:`\\pm` the mean
-    over its event times of :math:`(e + 1) \\bar M D` (``lob``, ``upb``). The interval
-    (``lo``, ``hi``) draws the coefficients ``draws`` times from their normal
-    distribution with the cluster-robust covariance, computes the bounds for each, and
-    takes the ``(1 - level) / 2`` quantile of the lower and the ``(1 + level) / 2``
-    quantile of the upper: by Bonferroni it covers the identified set with probability
-    at least ``level``. It is conservative; the conditional and hybrid intervals of
-    Rambachan and Roth are shorter. ``brk`` is the smallest ``mbar`` (by bisection, up
-    to 10; ``Inf`` beyond) whose interval holds 0.
+    relative magnitudes of Rambachan and Roth 2023): with
+    :math:`D = \\max_k |\\gamma_{k+1} - \\gamma_k|` over the pre-period coefficients (the
+    reference at 0), the bias at event time :math:`e \\ge 0` is at most
+    :math:`(e + 1) \\bar M D`, :math:`\\bar M` = ``mbar``, so the identified set of the target
+    (the mean effect after adoption, or the event time ``target``) is its estimate
+    :math:`\\pm` the mean over its event times of :math:`(e + 1) \\bar M D` (``lob``,
+    ``upb``). The interval (``lo``, ``hi``) draws the coefficients ``draws`` times from
+    their normal distribution with the cluster-robust covariance, computes the bounds
+    for each, and takes the ``(1 - level) / 2`` quantile of the lower and the
+    ``(1 + level) / 2`` quantile of the upper: by Bonferroni it covers the identified set
+    with probability at least ``level``. It is conservative; the conditional and hybrid
+    intervals of Rambachan and Roth are shorter. ``brk`` is the smallest ``mbar`` (by
+    bisection, up to 10; ``Inf`` beyond) whose interval holds 0.
 
     Errors: ``leads`` not a whole number from 1, ``lags`` from 0, or the two adding to
     more than the rows; ``ref`` outside ``-leads`` to ``lags``; ``time`` not whole
@@ -11554,8 +11559,8 @@ def gmoran(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
         The values: finite numbers, one per unit; or a matrix or data frame with one
         column per variable.
     w
-        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n``
-        matrix of weights from 0 (zero diagonal).
+        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
+        of weights from 0 (zero diagonal).
     nsim
         The number of permutations: a whole number from 0.
     seed
@@ -11699,13 +11704,15 @@ def grprr(x: Any, n: Any = None, grp: Any = None, ref: Any = None, type: Any = "
 
     For group :math:`g` write :math:`x_g` for its events, :math:`n_g` for its exposure
     (or trials) and :math:`r_g = x_g / n_g` for its rate (or proportion); the reference
-    group is :math:`0`, :math:`z` is the normal quantile of ``level`` and :math:`\\alpha
-    = 1 -` ``level``.
+    group is :math:`0`, :math:`z` is the normal quantile of ``level`` and
+    :math:`\\alpha = 1 -` ``level``.
 
     For a rate the approximate interval is :math:`r_g \\exp(\\mp z / \\sqrt{x_g})` and the
-    exact one Garwood's Poisson interval, :math:`[G_{\\alpha/2}(x_g), G_{1-\\alpha/2}(x_g + 1)] / n_g` with :math:`G_q(a)` the :math:`q` quantile of a gamma distribution of
-    shape :math:`a` (lower limit 0 when :math:`x_g = 0`), as ``stats::poisson.test()``.
-    The ratio :math:`R = r_g / r_0` has the log-normal interval
+    exact one Garwood's Poisson interval,
+    :math:`[G_{\\alpha/2}(x_g), G_{1-\\alpha/2}(x_g + 1)] / n_g` with :math:`G_q(a)` the
+    :math:`q` quantile of a gamma distribution of shape :math:`a` (lower limit 0 when
+    :math:`x_g = 0`), as ``stats::poisson.test()``. The ratio :math:`R = r_g / r_0` has the
+    log-normal interval
 
     .. math::
 
@@ -11725,9 +11732,9 @@ def grprr(x: Any, n: Any = None, grp: Any = None, ref: Any = None, type: Any = "
 
     cut to :math:`[0, 1]`, and the exact one Clopper-Pearson's beta-quantile interval
     (``stats::binom.test()``). The ratio's interval is log-normal with Katz et al.'s
-    variance :math:`1 / x_g - 1 / n_g + 1 / x_0 - 1 / n_0`, with no exact interval
-    (``NA``). The difference has Newcombe's hybrid score interval: with :math:`[l_g,
-    u_g]` and :math:`[l_0, u_0]` the Wilson limits,
+    variance :math:`1 / x_g - 1 / n_g + 1 / x_0 - 1 / n_0`, with no exact interval (``NA``). The
+    difference has Newcombe's hybrid score interval: with :math:`[l_g, u_g]` and
+    :math:`[l_0, u_0]` the Wilson limits,
 
     .. math::
 
@@ -11808,24 +11815,24 @@ def hsper(x: Any, y: Any = None, prd: Any = None, cell: Any = None, top: Any = 0
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     prd
         The period of each incident: labels (a year, a month, a quarter), taken in
@@ -11967,8 +11974,8 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
 
        \\lambda(t) = \\nu(t) + \\eta \\sum_{t_j < t} g(t - t_j)
 
-    over the window ``[0, hor]``, with a normalised kernel ``g`` (it integrates to 1,
-    so :math:`\\eta` is the mean number of events one event triggers): exponential
+    over the window ``[0, hor]``, with a normalised kernel ``g`` (it integrates to 1, so
+    :math:`\\eta` is the mean number of events one event triggers): exponential
     (``"exp"``, rate ``beta``: a Markovian process), Weibull (``"weibull"``, ``shape``
     and ``scale``) or Lomax (``"lomax"``, the power-law kernel of seismology's modified
     Omori law, ``shape`` and ``scale``),
@@ -11993,12 +12000,12 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
        \\ell = \\sum_i \\log \\lambda(t_i) - \\int_0^{\\mathrm{hor}} \\lambda(t)\\, dt;
 
     it is maximised with its analytic gradient by BFGS over the baseline terms, the
-    logit of ``eta`` (so ``0 < eta < 1``) and the logarithms of the kernel parameters.
-    The exponential kernel is fitted from two starts and the better optimum kept; the
+    logit of ``eta`` (so ``0 < eta < 1``) and the logarithms of the kernel parameters. The
+    exponential kernel is fitted from two starts and the better optimum kept; the
     others from their own start and from the exponential fit (the shape-1 member).
     Standard errors come from the inverse of the numerical Hessian of the analytic
-    gradient. ``aic`` is :math:`-2\\ell + 2q` and ``bic`` :math:`-2\\ell + q \\log n`,
-    with :math:`q` the parameters and :math:`n` the events.
+    gradient. ``aic`` is :math:`-2\\ell + 2q` and ``bic`` :math:`-2\\ell + q \\log n`, with
+    :math:`q` the parameters and :math:`n` the events.
 
     A branching ratio near 1 can also come from a baseline that changes more than the
     model allows (a trend or season left out), so compare baselines before reading
@@ -12010,13 +12017,13 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
     non-Markovian process) and the one with the least AIC is returned. ``branch`` holds
     the arithmetic of the branching process: a cluster started by one background event
     has ``1 / (1 - eta)`` events on average, a constant baseline :math:`\\nu` gives the
-    stationary rate :math:`\\nu / (1 - \\eta)`, and the share of events that are
-    triggered is ``eta`` (``proof("hwkfit")``).
+    stationary rate :math:`\\nu / (1 - \\eta)`, and the share of events that are triggered is
+    ``eta`` (``proof("hwkfit")``).
 
     Events at one instant do not excite each other: the sum runs over strictly earlier
     events. Times recorded to a resolution (dates, whole hours) carry ties the process
-    never makes; ``res`` spreads each time uniformly over ``[t, t + res)`` first (cut
-    at ``hor``), from ``seed``. The exponential kernel costs O(n) per likelihood, the
+    never makes; ``res`` spreads each time uniformly over ``[t, t + res)`` first (cut at
+    ``hor``), from ``seed``. The exponential kernel costs O(n) per likelihood, the
     others O(n^2).
 
     **References**
@@ -12085,8 +12092,8 @@ def hypq(lam: Any, pref: Any, mu: Any = 1, queue: Any = "loss", tt: Any = None) 
     summary figures.
 
     Errors: a call rate not positive; an order that does not list each unit once; more
-    than 10 units; ``mu`` not positive; with ``"wait"``, :math:`\\rho \\ge 1`; travel
-    times not a matrix of one row per unit and one column per atom.
+    than 10 units; ``mu`` not positive; with ``"wait"``, :math:`\\rho \\ge 1`; travel times
+    not a matrix of one row per unit and one column per atom.
 
     .. rdoc end
 
@@ -12097,14 +12104,14 @@ def hypq(lam: Any, pref: Any, mu: Any = 1, queue: Any = "loss", tt: Any = None) 
     -----
 
     In symbols, with :math:`B` a set of busy units, :math:`\\lambda_j` the call rate of
-    atom :math:`j`, :math:`\\Lambda = \\sum_j \\lambda_j` and :math:`u_j(B)` the first
-    unit of atom :math:`j`'s order not in :math:`B`, the chain moves from :math:`B` to
-    :math:`B \\cup \\{u_j(B)\\}` at rate :math:`\\lambda_j` and from :math:`B` to :math:`B
-    \\setminus \\{u\\}` at rate :math:`\\mu` for each busy :math:`u`. The probabilities
-    :math:`\\pi_B` solve the balance equations :math:`\\pi Q = 0`, :math:`\\sum_B \\pi_B =
-    1` (:math:`Q` the generator), by elimination. Then the workload of unit :math:`u`
-    is :math:`\\sum_{B \\ni u} \\pi_B`, the share of calls from :math:`j` answered by
-    :math:`u` is :math:`\\sum_{B: u_j(B) = u} \\lambda_j \\pi_B / \\Lambda`, and with
+    atom :math:`j`, :math:`\\Lambda = \\sum_j \\lambda_j` and :math:`u_j(B)` the first unit
+    of atom :math:`j`'s order not in :math:`B`, the chain moves from :math:`B` to
+    :math:`B \\cup \\{u_j(B)\\}` at rate :math:`\\lambda_j` and from :math:`B` to
+    :math:`B \\setminus \\{u\\}` at rate :math:`\\mu` for each busy :math:`u`. The
+    probabilities :math:`\\pi_B` solve the balance equations :math:`\\pi Q = 0`,
+    :math:`\\sum_B \\pi_B = 1` (:math:`Q` the generator), by elimination. Then the workload
+    of unit :math:`u` is :math:`\\sum_{B \\ni u} \\pi_B`, the share of calls from :math:`j`
+    answered by :math:`u` is :math:`\\sum_{B: u_j(B) = u} \\lambda_j \\pi_B / \\Lambda`, and with
     :math:`\\rho = \\Lambda / (n\\mu)`,
 
     .. math::
@@ -12112,11 +12119,11 @@ def hypq(lam: Any, pref: Any, mu: Any = 1, queue: Any = "loss", tt: Any = None) 
        L_q = \\pi_{\\mathrm{full}} \\frac{\\rho}{1 - \\rho}, \\quad W_q = \\frac{L_q}{\\Lambda}
 
     for ``"wait"``, where the full state leaves at rate :math:`n\\mu(1 - \\rho)` in all.
-    For ``"loss"``, :math:`\\pi_{\\mathrm{full}}` is Erlang's loss formula :math:`B(n,
-    \\Lambda/\\mu)`. The mean travel time is :math:`\\sum_{u,j} f_{uj} \\tau_{uj} /
-    \\sum_{u,j} f_{uj}` over the calls answered at once (:math:`f_{uj}` the shares
-    ``disp``, :math:`\\tau_{uj}` the travel times), and by atom the same within each
-    column.
+    For ``"loss"``, :math:`\\pi_{\\mathrm{full}}` is Erlang's loss formula
+    :math:`B(n, \\Lambda/\\mu)`. The mean travel time is
+    :math:`\\sum_{u,j} f_{uj} \\tau_{uj} / \\sum_{u,j} f_{uj}` over the calls answered at once
+    (:math:`f_{uj}` the shares ``disp``, :math:`\\tau_{uj}` the travel times), and by
+    atom the same within each column.
 
     The model assumes Poisson calls, exponential service times of one mean for every
     unit and call, and dispatch by fixed orders; it is a planning tool for comparing
@@ -12264,8 +12271,8 @@ def kdsurf(x: Any, y: Any = None, w: Any = None, h: Any = None, win: Any = None,
         ``NULL`` for the normal reference bandwidths, or one or two positive numbers:
         the kernel's standard deviations along x and y.
     win
-        ``NULL``, or the study rectangle ``c(xmin, xmax, ymin, ymax)``: the grid's
-        extent (otherwise the points' range widened by ``3 h``), and needed by an edge
+        ``NULL``, or the study rectangle ``c(xmin, xmax, ymin, ymax)``: the grid's extent
+        (otherwise the points' range widened by ``3 h``), and needed by an edge
         correction.
     nx
         The grid's number of columns and rows: whole numbers from 2.
@@ -12379,12 +12386,12 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
 
        \\hat S(t) = \\prod_{t_j \\le t} \\Big(1 - \\frac{d_j}{n_j}\\Big), \\quad \\mathrm{se}(t) = \\hat S(t) \\sqrt{\\sum_{t_j \\le t} \\frac{d_j}{n_j (n_j - d_j)}},
 
-    and the interval is :math:`\\hat S(t) \\exp(\\pm z\\, \\mathrm{se}(t) / \\hat S(t))`, cut
-    at 1, with :math:`z` the normal quantile of ``level``. The log-rank statistic is
-    :math:`(O - E)^\\top V^{-} (O - E)` over the groups' observed and expected events,
-    on the number of groups less one degrees of freedom. Censoring is taken as
-    unrelated to the risk of the event; a curve of recorded events (rearrests,
-    readmissions) is a curve of what was recorded, not of behaviour.
+    and the interval is :math:`\\hat S(t) \\exp(\\pm z\\, \\mathrm{se}(t) / \\hat S(t))`, cut at 1,
+    with :math:`z` the normal quantile of ``level``. The log-rank statistic is
+    :math:`(O - E)^\\top V^{-} (O - E)` over the groups' observed and expected events, on the
+    number of groups less one degrees of freedom. Censoring is taken as unrelated to
+    the risk of the event; a curve of recorded events (rearrests, readmissions) is a
+    curve of what was recorded, not of behaviour.
 
     The column ``cumhaz`` is the Nelson-Aalen estimate of the cumulative hazard (Nelson
     1972; Aalen 1978),
@@ -12395,9 +12402,10 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
 
     as ``survival::survfit(ctype = 1)`` gives it (``cumhaz``); with the event indicator
     it is the covariate that White and Royston (2009) recommend for imputing a variable
-    missing in survival data. No variance of it is computed. It is not :math:`-\\log
-    \\hat S(t)`, which is larger after every event, since :math:`-\\log(1 - a) > a` for
-    :math:`0 < a < 1`; the two are close while each :math:`d_j / n_j` is small.
+    missing in survival data. No variance of it is computed. It is not
+    :math:`-\\log \\hat S(t)`, which is larger after every event, since
+    :math:`-\\log(1 - a) > a` for :math:`0 < a < 1`; the two are close while each
+    :math:`d_j / n_j` is small.
 
     Durations are given directly (``time``, with ``event`` 0 where a duration was cut
     short), or, with ``unit``, ``time`` holds the times of events and the durations are
@@ -12464,24 +12472,24 @@ def knxnr(x: Any, y: Any = None, t: Any = None, ds: Any = None, dt: Any = None, 
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     t
         The times: numbers (days, say), or ``Date`` or ``POSIXct`` (taken in days), one
@@ -12507,7 +12515,8 @@ def knxnr(x: Any, y: Any = None, t: Any = None, ds: Any = None, dt: Any = None, 
     -------
     A list of class ``knxnr``: ``tab``, a data frame with one row per cell, distance
     bands varying fastest: ``dlo``, ``dhi``, ``tlo``, ``thi``, ``obs`` (pairs),
-    ``exp``, ``ratio`` (``obs / exp``, ``NaN`` when nothing is expected), ``p`` (``(1 + #{obs* >= obs}) / (nsim + 1)``, ``NaN`` without permutations) and ``ppois``; ``n``
+    ``exp``, ``ratio`` (``obs / exp``, ``NaN`` when nothing is expected), ``p``
+    (``(1 + #{obs* >= obs}) / (nsim + 1)``, ``NaN`` without permutations) and ``ppois``; ``n``
     (incidents), ``pairs`` (pairs within the largest distance) and ``nsim``.
 
     .. rdoc end
@@ -12561,24 +12570,24 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     t
         The times: numbers (days, say), or ``Date`` or ``POSIXct`` (taken in days), one
@@ -12609,7 +12618,8 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
     likely first: its centre ``x``, ``y`` (in degrees when ``lonlat = TRUE``), ``r``,
     ``start`` and ``end`` (the window ``[start, end)``), ``n`` (incidents in the
     cylinder), ``exp``, ``ncirc`` and ``nwin`` (incidents in its circle and in its
-    window), ``rr`` (the relative risk inside against outside), ``llr`` and ``p`` (``(1 + #{max* >= llr}) / (nsim + 1)``, ``NaN`` without permutations); ``memb``, each
+    window), ``rr`` (the relative risk inside against outside), ``llr`` and ``p``
+    (``(1 + #{max* >= llr}) / (nsim + 1)``, ``NaN`` without permutations); ``memb``, each
     incident's cluster or ``NA``; ``n`` and ``nsim``.
 
     .. rdoc end
@@ -12703,20 +12713,20 @@ def lftab(breaks: Any, events: Any = None, cens: Any = 0, level: Any = 0.95, ci:
 
     with :math:`q_j` capped at 1 and the hazard ``NA`` in an open last band. With
     :math:`g_j = \\sqrt{\\widehat V(S_j)} / S_j` and :math:`z` the normal quantile of the
-    ``level``, the intervals are :math:`S_j \\pm z\\, \\mathrm{se}_j` (``"plain"``,
-    clipped to 0 and 1), :math:`S_j e^{\\pm z g_j}` (``"log"``, capped at 1) and
-    :math:`S_j^{\\exp(\\pm z g_j / \\log S_j)}` (``"log-log"``, inside 0 and 1); ``NA``
-    when :math:`S_j` is 0 or 1. The median is :math:`l_j + h_j (S_{j-1} - 1/2) /
-    (S_{j-1} - S_j)` in the first band where :math:`S_j \\le 1/2`. The half-case rule
-    assumes the censored leave evenly over their band.
+    ``level``, the intervals are :math:`S_j \\pm z\\, \\mathrm{se}_j` (``"plain"``, clipped
+    to 0 and 1), :math:`S_j e^{\\pm z g_j}` (``"log"``, capped at 1) and
+    :math:`S_j^{\\exp(\\pm z g_j / \\log S_j)}` (``"log-log"``, inside 0 and 1); ``NA`` when
+    :math:`S_j` is 0 or 1. The median is :math:`l_j + h_j (S_{j-1} - 1/2) / (S_{j-1} - S_j)` in
+    the first band where :math:`S_j \\le 1/2`. The half-case rule assumes the censored
+    leave evenly over their band.
 
     From published conditional probabilities: ``q`` in place of ``events`` gives the
     :math:`q_j` directly (a table that reports the share of the cases entering each
-    band that end in it, not the counts). Then :math:`S_j = \\prod_{i \\le j} (1 - q_i)`,
-    the hazard is :math:`q_j / (h_j (1 - q_j / 2))`, the value of the formula above,
-    and the median is as above; with no counts there is no standard error, so
-    ``entering``, ``atrisk``, ``events``, ``cens``, ``se``, ``lo`` and ``hi`` are
-    ``NA``. ``level`` and ``ci`` are still checked.
+    band that end in it, not the counts). Then :math:`S_j = \\prod_{i \\le j} (1 - q_i)`, the
+    hazard is :math:`q_j / (h_j (1 - q_j / 2))`, the value of the formula above, and the
+    median is as above; with no counts there is no standard error, so ``entering``,
+    ``atrisk``, ``events``, ``cens``, ``se``, ``lo`` and ``hi`` are ``NA``. ``level``
+    and ``ci`` are still checked.
 
     Errors: bands not contiguous, not increasing, open other than the last, or with no
     case; neither or both of ``events`` and ``q``; ``events`` or ``cens`` below 0 or of
@@ -12784,12 +12794,13 @@ def lostay(days: Any, w: Any = None, breaks: Any = None, thr: Any = None, flag: 
     Notes
     -----
 
-    With stays :math:`x_i` counted :math:`w_i` times (1 without ``w``) and :math:`N =
-    \\sum_i w_i`, the mean is :math:`\\bar x = \\sum_i w_i x_i / N`, the standard
-    deviation :math:`s` is on :math:`N - 1`, and the interval is :math:`\\bar x \\pm t_{1 - \\alpha/2, N - 1}\\, s / \\sqrt N`, with :math:`1 - \\alpha` the ``level``; it is a
-    rough guide when the stays are skewed. The median and quartiles are the type-7
-    quantiles of ``stats::quantile()`` of the stays repeated by their counts. A band is
-    :math:`(lo, hi]`; ``atmost`` is the share of stays :math:`x_i \\le` ``thr``.
+    With stays :math:`x_i` counted :math:`w_i` times (1 without ``w``) and
+    :math:`N = \\sum_i w_i`, the mean is :math:`\\bar x = \\sum_i w_i x_i / N`, the standard
+    deviation :math:`s` is on :math:`N - 1`, and the interval is
+    :math:`\\bar x \\pm t_{1 - \\alpha/2, N - 1}\\, s / \\sqrt N`, with :math:`1 - \\alpha` the ``level``;
+    it is a rough guide when the stays are skewed. The median and quartiles are the
+    type-7 quantiles of ``stats::quantile()`` of the stays repeated by their counts. A
+    band is :math:`(lo, hi]`; ``atmost`` is the share of stays :math:`x_i \\le` ``thr``.
 
     The fits use the :math:`m` stays above 0 (weighted). With :math:`\\hat\\mu` and
     :math:`\\hat\\sigma^2` the mean and variance (on :math:`m`) of :math:`\\log x`,
@@ -12904,13 +12915,13 @@ def mndla(days: Any, id: Any = None, by: Any = None, w: Any = None, thr: Any = 1
     ``excl`` removes those where meaningful contact was recorded. Rows of an aggregate
     table enter with their counts as ``w``; the people denominators then need ids.
 
-    In each group the share is :math:`k / n`, with :math:`n` the stays (the sum of
-    ``w``) or the people with a stay in the group, and :math:`k` those that qualify. A
-    person with stays in two groups is counted in each. ``cumul`` sums a person's days
-    over all their stays in the group (consecutive or not) and counts the person when
-    the sum exceeds ``thr`` and at least one of the stays is eligible under ``elig``;
-    it ignores ``excl`` and the alert rule. People are counted once whatever ``w``
-    says. ``lo`` and ``hi`` are the exact (Clopper-Pearson) interval
+    In each group the share is :math:`k / n`, with :math:`n` the stays (the sum of ``w``)
+    or the people with a stay in the group, and :math:`k` those that qualify. A person
+    with stays in two groups is counted in each. ``cumul`` sums a person's days over
+    all their stays in the group (consecutive or not) and counts the person when the
+    sum exceeds ``thr`` and at least one of the stays is eligible under ``elig``; it
+    ignores ``excl`` and the alert rule. People are counted once whatever ``w`` says.
+    ``lo`` and ``hi`` are the exact (Clopper-Pearson) interval
 
     .. math::
 
@@ -13135,14 +13146,14 @@ def pbbnd(x: Any, rnd: Any = None, kind: Any = "nearest", suplim: Any = None, su
 
     For a published count :math:`x` rounded to base :math:`r` = ``rnd``, the true count
     lies in :math:`[\\max(0, x - r/2), x + r/2]` for ``"nearest"`` and in
-    :math:`[\\max(0, x - (r - 1)), x + (r - 1)]` for ``"random"``. A cell suppressed
-    below :math:`k` lies in :math:`[0, k - 1]`. With the bounds :math:`[L_1, U_1]` now
-    and :math:`[L_0, U_0]` before, the change lies in :math:`[L_1 - U_0, U_1 - L_0]`
-    and the percent change in :math:`[100 (L_1 / U_0 - 1), 100 (U_1 / L_0 - 1)]`
-    (``NA`` where the divisor is 0). With a population :math:`P`, a rate's bounds are
-    :math:`\\mathrm{per} \\cdot L / P` and :math:`\\mathrm{per} \\cdot U / P`. These are
-    the bounds of every count the table allows, not a confidence interval: no
-    probability is attached to the values inside.
+    :math:`[\\max(0, x - (r - 1)), x + (r - 1)]` for ``"random"``. A cell suppressed below
+    :math:`k` lies in :math:`[0, k - 1]`. With the bounds :math:`[L_1, U_1]` now and
+    :math:`[L_0, U_0]` before, the change lies in :math:`[L_1 - U_0, U_1 - L_0]` and the
+    percent change in :math:`[100 (L_1 / U_0 - 1), 100 (U_1 / L_0 - 1)]` (``NA`` where the divisor
+    is 0). With a population :math:`P`, a rate's bounds are
+    :math:`\\mathrm{per} \\cdot L / P` and :math:`\\mathrm{per} \\cdot U / P`. These are the bounds
+    of every count the table allows, not a confidence interval: no probability is
+    attached to the values inside.
 
     Errors: ``x`` or ``prev`` not numbers or text cells, a number below 0 or not
     finite, or a text cell that is neither a number nor a suppression mark; ``prev``
@@ -13216,10 +13227,10 @@ def pinpl(x: Any, y: Any = None, poly: Any = None, pop: Any = None) -> Any:
 
     with :math:`U` the regions holding at least one point (``covpop`` the numerator,
     ``totpop`` the denominator, ``uncpop`` their difference; ``popshr`` is each
-    region's :math:`P_r / \\sum P`). That share is not a rate denominator. A region
-    without a unit is not unserved: units serve catchments, which a location does not
-    state, and a rate built on the regions that hold units pairs a partial denominator
-    with a whole numerator, inflating it unevenly.
+    region's :math:`P_r / \\sum P`). That share is not a rate denominator. A region without
+    a unit is not unserved: units serve catchments, which a location does not state,
+    and a rate built on the regions that hold units pairs a partial denominator with a
+    whole numerator, inflating it unevenly.
 
     Polygons from a spatial file convert with, for instance, ``sf::st_coordinates()``,
     whose columns ``X``, ``Y``, ``L1`` (ring) and ``L2`` or ``L3`` (feature) become
@@ -13466,11 +13477,11 @@ def scrdsp(score: Any, group: Any = None, ref: Any = None, conf: Any = 0.95) -> 
 
     With :math:`k` groups, :math:`n_h` cases, means :math:`\\bar x_h` and variances
     :math:`s_h^2` in group :math:`h`, :math:`n` cases in all and the pooled variance
-    :math:`s_p^2 = \\sum_h (n_h - 1) s_h^2 / (n - k)`, a gap to the reference :math:`r`
-    has interval :math:`\\bar x_h - \\bar x_r \\pm t_{n - k}\\, s_p \\sqrt{1/n_h + 1/n_r}`.
-    Welch's statistic, with :math:`w_h = n_h / s_h^2`, :math:`W = \\sum_h w_h`,
-    :math:`\\tilde x = \\sum_h w_h \\bar x_h / W` and :math:`\\Lambda = \\sum_h (1 - w_h /
-    W)^2 / (n_h - 1)`, is
+    :math:`s_p^2 = \\sum_h (n_h - 1) s_h^2 / (n - k)`, a gap to the reference :math:`r` has
+    interval :math:`\\bar x_h - \\bar x_r \\pm t_{n - k}\\, s_p \\sqrt{1/n_h + 1/n_r}`. Welch's
+    statistic, with :math:`w_h = n_h / s_h^2`, :math:`W = \\sum_h w_h`,
+    :math:`\\tilde x = \\sum_h w_h \\bar x_h / W` and :math:`\\Lambda = \\sum_h (1 - w_h / W)^2 / (n_h - 1)`,
+    is
 
     .. math::
 
@@ -13589,17 +13600,17 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
     -----
 
     In the ``"agent"`` model each offender at :math:`s` (``rho``, whole numbers per
-    site) burgles with probability :math:`1 - e^{-A_s \\delta t}` and leaves, or else
-    moves to one of the four neighbours :math:`s'` with probability :math:`A_{s'} /
-    \\sum_{s'' \\sim s} A_{s''}`. Then, with :math:`E_s` the burglaries at :math:`s` in
-    the step,
+    site) burgles with probability :math:`1 - e^{-A_s \\delta t}` and leaves, or else moves
+    to one of the four neighbours :math:`s'` with probability
+    :math:`A_{s'} / \\sum_{s'' \\sim s} A_{s''}`. Then, with :math:`E_s` the burglaries at
+    :math:`s` in the step,
 
     .. math::
 
        B_s \\leftarrow \\Big\\{(1 - \\eta) B_s + \\frac{\\eta}{4} \\sum_{s' \\sim s} B_{s'}\\Big\\} (1 - \\omega\\, \\delta t) + \\theta E_s,
 
-    and new offenders arrive at each site as a Poisson count of mean :math:`\\gamma\\,
-    \\delta t`.
+    and new offenders arrive at each site as a Poisson count of mean
+    :math:`\\gamma\\, \\delta t`.
 
     In the ``"pde"`` model the densities follow the continuum limit
 
@@ -13609,24 +13620,23 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
 
     with :math:`D` = ``dif``, :math:`\\epsilon` = ``eps``, :math:`\\Delta` the five-point
     Laplacian on a grid of spacing ``dx`` and explicit Euler steps; ``sup`` marks sites
-    where policing suppresses crime (the crime rate :math:`\\rho A` is 0 there). The
-    step must satisfy :math:`\\delta t \\le z\\, \\delta x^2 / (4 D \\max(1, \\eta))`.
-    ``tot`` is the burglaries at each site (``"agent"``) or :math:`\\sum_t \\rho A\\,
-    \\delta t` (``"pde"``).
+    where policing suppresses crime (the crime rate :math:`\\rho A` is 0 there). The step
+    must satisfy :math:`\\delta t \\le z\\, \\delta x^2 / (4 D \\max(1, \\eta))`. ``tot`` is the
+    burglaries at each site (``"agent"``) or :math:`\\sum_t \\rho A\\, \\delta t` (``"pde"``).
 
     The model is a stylised mechanism for how hot spots form; its constants are not
     estimated from data, and a simulated hot spot is not a forecast for a real place.
 
-    Errors: constants outside the ranges below, or :math:`\\omega\\, \\delta t > 1`;
-    ``b``, ``rho`` or ``sup`` not ``n`` by ``n``, or below 0; for ``"pde"``, a step too
-    large for the bound above, or a field that goes below 0 during the run (take a
-    smaller ``dt``).
+    Errors: constants outside the ranges below, or :math:`\\omega\\, \\delta t > 1`; ``b``,
+    ``rho`` or ``sup`` not ``n`` by ``n``, or below 0; for ``"pde"``, a step too large
+    for the bound above, or a field that goes below 0 during the run (take a smaller
+    ``dt``).
 
     Started at the uniform steady state ``sdbthr()`` gives, the ``"pde"`` model stays
     there; started near it, a mode grows or dies at the rate ``sdbthr()`` predicts for
     its wavenumber. Without offenders the attractiveness only decays: each step
-    multiplies its largest value by at most ``1 - omega dt`` (``proof("sdbsim")``) and
-    its mean by exactly that.
+    multiplies its largest value by at most ``1 - omega dt`` (``proof("sdbsim")``) and its
+    mean by exactly that.
 
     **References**
 
@@ -13690,8 +13700,8 @@ def sdbthr(a0: Any, omega: Any, eps: Any, dif: Any, gam: Any, eta: Any, z: Any =
     -------
     An object of class ``sdbthr``, a list: ``steady`` (``b``, ``a``, ``rho``); ``p``,
     ``q``, ``r``, the determinant's coefficients; ``thr``, the two sides of the
-    threshold (``lhs`` :math:`3 \\epsilon D \\bar\\rho`, ``rhs`` :math:`\\omega + \\eta \\bar
-    A`); ``unstable``; ``kcrit``, ``detcrit``, ``grcrit``, the critical mode, its
+    threshold (``lhs`` :math:`3 \\epsilon D \\bar\\rho`, ``rhs`` :math:`\\omega + \\eta \\bar A`);
+    ``unstable``; ``kcrit``, ``detcrit``, ``grcrit``, the critical mode, its
     determinant and growth rate (``NA`` unless ``p`` and ``q`` are positive); and
     ``disp``, ``NULL`` or a data frame (``k``, ``trace``, ``det``, ``growth``).
 
@@ -13774,8 +13784,8 @@ def sdidx(y: Any, unit: Any, time: Any, first: Any, reps: Any = 200, seed: Any =
 
        (\\hat\\omega_0, \\hat\\omega) = \\arg\\min \\frac{1}{T_0} \\sum_{t \\le T_0} \\Big(\\omega_0 + \\sum_j \\omega_j y_{jt} - \\bar y_{1t}\\Big)^2 + \\zeta^2 \\|\\omega\\|^2, \\qquad \\zeta = (N_1 T_1)^{1/4} \\hat\\sigma,
 
-    over :math:`\\omega` on the simplex (:math:`\\omega_j \\ge 0`, :math:`\\sum_j \\omega_j
-    = 1`) with a free intercept :math:`\\omega_0`, and :math:`\\hat\\sigma` the standard
+    over :math:`\\omega` on the simplex (:math:`\\omega_j \\ge 0`, :math:`\\sum_j \\omega_j = 1`)
+    with a free intercept :math:`\\omega_0`, and :math:`\\hat\\sigma` the standard
     deviation (on :math:`N_0 (T_0 - 1) - 1`) of the comparison units' first differences
     before adoption. The time weights solve the same problem across comparison units,
     predicting each unit's mean after adoption :math:`\\bar y_{j,post}` from its periods
@@ -13798,16 +13808,16 @@ def sdidx(y: Any, unit: Any, time: Any, first: Any, reps: Any = 200, seed: Any =
     The standard error is the placebo one when one unit is treated (Arkhangelsky et al.
     2021, algorithm 4): a comparison unit drawn at random is treated as if adopting,
     the rest its comparison, the weights solved again, :math:`B` = ``reps`` times, and
-    :math:`\\mathrm{se} = \\{(B - 1)/B\\}^{1/2} s_B`, with :math:`s_B` the standard
-    deviation of the placebo estimates (draws whose weights fail are dropped).
-    Otherwise it is the jackknife over the :math:`N = N_0 + N_1` units with the weights
-    held (algorithm 3): dropping unit :math:`i`, renormalising the remaining
-    :math:`\\hat\\omega`, gives :math:`\\hat\\tau_{(i)}`, and :math:`\\mathrm{se}^2 =
-    \\frac{N - 1}{N} \\sum_i (\\hat\\tau_{(i)} - \\bar\\tau)^2`; ``NA`` when one comparison
-    unit carries all the weight. The interval is :math:`\\hat\\tau \\pm z_{1 - \\alpha/2}
-    \\mathrm{se}`, with :math:`1 - \\alpha` the ``level``. The placebo standard error
-    assumes the comparison units are exchangeable with the treated one; with few
-    comparison units it is rough.
+    :math:`\\mathrm{se} = \\{(B - 1)/B\\}^{1/2} s_B`, with :math:`s_B` the standard deviation
+    of the placebo estimates (draws whose weights fail are dropped). Otherwise it is
+    the jackknife over the :math:`N = N_0 + N_1` units with the weights held (algorithm 3):
+    dropping unit :math:`i`, renormalising the remaining :math:`\\hat\\omega`, gives
+    :math:`\\hat\\tau_{(i)}`, and
+    :math:`\\mathrm{se}^2 = \\frac{N - 1}{N} \\sum_i (\\hat\\tau_{(i)} - \\bar\\tau)^2`; ``NA`` when
+    one comparison unit carries all the weight. The interval is
+    :math:`\\hat\\tau \\pm z_{1 - \\alpha/2} \\mathrm{se}`, with :math:`1 - \\alpha` the ``level``.
+    The placebo standard error assumes the comparison units are exchangeable with the
+    treated one; with few comparison units it is rough.
 
     Errors: an unbalanced panel; no treated unit; treated units with different adoption
     periods; fewer than two comparison units; an adoption period that is not a period
@@ -13917,10 +13927,10 @@ def sirex(x: Any, n: Any, strat: Any, grp: Any, rates: Any = None, level: Any = 
 
        \\mu = \\frac{\\sum_g O_g}{\\sum_g E_g}, \\qquad \\sigma^2 = \\frac{\\sum_g E_g (\\mathrm{SIR}_g - \\mu)^2}{\\sum_g E_g} - \\frac{\\mu}{\\bar E},
 
-    with :math:`\\bar E` the mean expected count; and, with :math:`a = \\mu / \\sigma^2`
-    and :math:`\\nu = \\mu^2 / \\sigma^2`, the shrunk ratio is :math:`(O_g + \\nu) / (E_g +
-    a)`, of which the share :math:`a / (E_g + a)` (``shr``) is the prior's. When
-    :math:`\\sigma^2 \\le 0` every shrunk ratio is :math:`\\mu` and ``shr`` is 1.
+    with :math:`\\bar E` the mean expected count; and, with :math:`a = \\mu / \\sigma^2` and
+    :math:`\\nu = \\mu^2 / \\sigma^2`, the shrunk ratio is :math:`(O_g + \\nu) / (E_g + a)`, of which
+    the share :math:`a / (E_g + a)` (``shr``) is the prior's. When :math:`\\sigma^2 \\le 0`
+    every shrunk ratio is :math:`\\mu` and ``shr`` is 1.
 
     A ratio above 1 or outside the funnel marks a group with more recorded events than
     the strata predict; it is a reason to look, not a finding about the group's conduct
@@ -13975,8 +13985,8 @@ def spill(fit: Any = None, w: Any = None, rho: Any = None, b: Any = None, th: An
         without ``durbin``); or ``NULL``, with ``w``, ``rho``, ``b`` (and ``th``)
         given.
     w
-        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n``
-        matrix of weights from 0 (zero diagonal).
+        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
+        of weights from 0 (zero diagonal).
     rho
         The spatial lag coefficient.
     b
@@ -14074,8 +14084,8 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
         The period each row's unit is first treated (constant within units; ``NA``, 0
         or ``Inf`` for never), or ``NULL`` with ``trt``.
     trt
-        The treatment of each row, 0 or 1, or ``NULL`` with ``first``. For ``mthd =
-        "csa"`` and ``"wool"`` it must stay on once on.
+        The treatment of each row, 0 or 1, or ``NULL`` with ``first``. For
+        ``mthd = "csa"`` and ``"wool"`` it must stay on once on.
     mthd
         ``"csa"``, ``"wool"`` or ``"dcdh"``.
     ctrl
@@ -14114,20 +14124,20 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     Let cohort :math:`g` be the units first treated in period :math:`g`, with
     :math:`n_g` units, :math:`Y_{it}` the outcome of unit :math:`i` in period
-    :math:`t`, and the comparison units :math:`C_{gt}` those never treated (``ctrl =
-    "never"``) or not yet treated by period :math:`\\max(t, b)` (``"notyet"``, outside
-    cohort :math:`g`). For ``mthd = "csa"`` the group-time effect is the cohort's mean
-    change from the base period :math:`b` less the comparison units',
+    :math:`t`, and the comparison units :math:`C_{gt}` those never treated
+    (``ctrl = "never"``) or not yet treated by period :math:`\\max(t, b)` (``"notyet"``,
+    outside cohort :math:`g`). For ``mthd = "csa"`` the group-time effect is the cohort's
+    mean change from the base period :math:`b` less the comparison units',
 
     .. math::
 
        \\widehat{\\mathrm{ATT}}(g, t) = \\frac{1}{n_g} \\sum_{i \\in g} \\Delta_i - \\frac{1}{|C_{gt}|} \\sum_{i \\in C_{gt}} \\Delta_i, \\qquad \\Delta_i = Y_{it} - Y_{ib},
 
-    with :math:`b = g - 1` from adoption on (:math:`t \\ge g`) and :math:`b = t - 1`
-    before (the ``"varying"`` base of the 'did' package), so an effect before adoption
-    is a placebo over one period. With ``adj``, parallel trends need hold only given
-    the covariates :math:`X_i`, taken at the base period, and each cell is the
-    estimator of Sant'Anna and Zhao (2020) on the cohort and its comparison units:
+    with :math:`b = g - 1` from adoption on (:math:`t \\ge g`) and :math:`b = t - 1` before (the
+    ``"varying"`` base of the 'did' package), so an effect before adoption is a placebo
+    over one period. With ``adj``, parallel trends need hold only given the covariates
+    :math:`X_i`, taken at the base period, and each cell is the estimator of Sant'Anna
+    and Zhao (2020) on the cohort and its comparison units:
 
     .. math::
 
@@ -14135,9 +14145,9 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     with :math:`\\hat m` the least-squares fit of :math:`\\Delta` on :math:`X` among the
     comparison units and :math:`\\hat p` the logistic propensity of belonging to the
-    cohort, fitted on the cohort and its comparison units (capped at :math:`1 -
-    10^{-6}`). ``"ipw"`` is the same with :math:`\\hat m = 0`; ``"reg"`` is the first
-    term alone, :math:`n_g^{-1} \\sum_{i \\in g} \\{\\Delta_i - \\hat m(X_i)\\}`. Comparison
+    cohort, fitted on the cohort and its comparison units (capped at
+    :math:`1 - 10^{-6}`). ``"ipw"`` is the same with :math:`\\hat m = 0`; ``"reg"`` is the
+    first term alone, :math:`n_g^{-1} \\sum_{i \\in g} \\{\\Delta_i - \\hat m(X_i)\\}`. Comparison
     units with :math:`\\hat p \\ge 0.995` get weight 0, as 'DRDID' does. Use covariates
     fixed before treatment.
 
@@ -14164,10 +14174,9 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
     :math:`e < 0` are the placebo cells. Units treated from the first period are left
     out.
 
-    For ``mthd = "dcdh"``, in each period :math:`t` the :math:`N_{+,t}` units that
-    switch into treatment are compared with the units untreated in :math:`t - 1` and
-    :math:`t`, and the :math:`N_{-,t}` units that switch out with the units treated in
-    both:
+    For ``mthd = "dcdh"``, in each period :math:`t` the :math:`N_{+,t}` units that switch
+    into treatment are compared with the units untreated in :math:`t - 1` and :math:`t`,
+    and the :math:`N_{-,t}` units that switch out with the units treated in both:
 
     .. math::
 
@@ -14176,14 +14185,15 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
     with :math:`\\bar\\Delta` the mean change :math:`Y_{it} - Y_{i,t-1}` of each group; a
     period enters only for the switchers that have a comparison group in it, and ``n``
     counts those switchers. The placebo runs the same comparison one period earlier
-    (change from :math:`t - 2` to :math:`t - 1`), for units whose treatment did not
-    change over those two periods; it should be near zero.
+    (change from :math:`t - 2` to :math:`t - 1`), for units whose treatment did not change
+    over those two periods; it should be near zero.
 
     Standard errors are the standard deviations (on :math:`R - 1`) over the :math:`R` =
     ``reps`` bootstrap samples of the clusters (units by default), drawn with
     replacement, with everything recomputed; a sample in which an estimate cannot be
-    computed is dropped for that estimate. Intervals are normal: :math:`\\hat\\theta \\pm
-    z_{1 - \\alpha/2}\\, \\mathrm{se}`, with :math:`1 - \\alpha` the ``level``.
+    computed is dropped for that estimate. Intervals are normal:
+    :math:`\\hat\\theta \\pm z_{1 - \\alpha/2}\\, \\mathrm{se}`, with :math:`1 - \\alpha` the
+    ``level``.
 
     The effects are averages over the treated places under the parallel trends
     assumption; they say nothing about why one place changed, and a placebo far from
@@ -14270,8 +14280,8 @@ def sthwk(times: Any, x: Any, y: Any, hor: Any, win: Any = None, par: Any = None
     hor
         The end of the window in time: one positive number.
     win
-        ``NULL`` (the events' bounding box) or the rectangle ``c(xmin, xmax, ymin,
-        ymax)`` holding every event.
+        ``NULL`` (the events' bounding box) or the rectangle ``c(xmin, xmax, ymin, ymax)``
+        holding every event.
     par
         ``NULL`` to fit, or the parameters ``mu``, ``eta``, ``beta``, ``sigma`` at
         which to evaluate.
@@ -14419,9 +14429,9 @@ def stkflw(people: Any = None, days: Any = None, adp: Any = None, alos: Any = No
 
     The percent changes are :math:`100 (v_i / v_b - 1)` with :math:`b` the first period
     (``base = "first"``) or the one before (``"previous"``). When the length of stay
-    moves, the stock and the flow can move in opposite directions. Since :math:`D_i /
-    D_b = (P_i / P_b)(L_i / L_b)`, the share of the change in days (on the log scale)
-    that the change in people accounts for is
+    moves, the stock and the flow can move in opposite directions. Since
+    :math:`D_i / D_b = (P_i / P_b)(L_i / L_b)`, the share of the change in days (on the log
+    scale) that the change in people accounts for is
 
     .. math::
 
@@ -14429,8 +14439,8 @@ def stkflw(people: Any = None, days: Any = None, adp: Any = None, alos: Any = No
 
     the rest coming from the length of stay (``NA`` when days did not change). With
     ``expo``, the rates are :math:`\\mathrm{per} \\cdot P / E` (``flowrate``) and
-    :math:`\\mathrm{per} \\cdot A / E` (``stkrate``), :math:`E` the population at risk.
-    See ``proof("stkflw")``.
+    :math:`\\mathrm{per} \\cdot A / E` (``stkrate``), :math:`E` the population at risk. See
+    ``proof("stkflw")``.
 
     Given the releases :math:`R` of each period and a number of days :math:`e` by which
     every release is brought forward, ``cut`` is the stock that removes in a steady
@@ -14537,10 +14547,10 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
     Notes
     -----
 
-    Each learner :math:`\\ell = 1, \\dots, L` is fitted :math:`K` times, on the rows
-    outside each fold, and predicts the fold left out, giving the cross-fitted
-    prediction :math:`\\hat f_\\ell^{(-k(i))}(x_i)` of row :math:`i` from the fit without
-    its fold :math:`k(i)`. The risk of a learner and the meta-weights are
+    Each learner :math:`\\ell = 1, \\dots, L` is fitted :math:`K` times, on the rows outside
+    each fold, and predicts the fold left out, giving the cross-fitted prediction
+    :math:`\\hat f_\\ell^{(-k(i))}(x_i)` of row :math:`i` from the fit without its fold
+    :math:`k(i)`. The risk of a learner and the meta-weights are
 
     .. math::
 
@@ -14565,8 +14575,8 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
     ``"lasso"``, ``"ridge"`` and ``"enet"`` take them as ``enpath()`` does (the weights
     of glmnet; the penalty's inner folds are dealt as without weights), ``"forest"``
     draws its bootstrap bags with probabilities :math:`w_i / \\sum_k w_k` (as ``rfor()``
-    with ``w`` and ``repl = TRUE``), and ``"cart"`` and ``"boost"`` take them as the
-    case weights of ``cartr()`` and ``sgbst()``. The risk and the meta-weights become
+    with ``w`` and ``repl = TRUE``), and ``"cart"`` and ``"boost"`` take them as the case
+    weights of ``cartr()`` and ``sgbst()``. The risk and the meta-weights become
 
     .. math::
 
@@ -14717,9 +14727,8 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
 
     for a total, a mean and a ratio. With :math:`U_{hj}` the sum of the :math:`u_i` of
     first-stage unit :math:`j` of stratum :math:`h`, :math:`\\bar U_h` their mean over
-    the :math:`n_h` first-stage units sampled in the stratum, and :math:`f_h = n_h /
-    N_h` (:math:`N_h` from ``fpc``; 0 without it, first-stage units drawn with
-    replacement),
+    the :math:`n_h` first-stage units sampled in the stratum, and :math:`f_h = n_h / N_h`
+    (:math:`N_h` from ``fpc``; 0 without it, first-stage units drawn with replacement),
 
     .. math::
 
@@ -14727,8 +14736,8 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
 
     A stratum with one first-stage unit (:math:`n_h = 1`) has no estimate of its
     variance: ``lonely = "fail"`` (the default) refuses it; ``"certainty"`` gives it
-    none, the unit taken as sampled with certainty; ``"adjust"`` gives it :math:`(1 -
-    f_h) (U_{h1} - \\bar U)^2`, :math:`\\bar U` the mean of the totals of all the
+    none, the unit taken as sampled with certainty; ``"adjust"`` gives it
+    :math:`(1 - f_h) (U_{h1} - \\bar U)^2`, :math:`\\bar U` the mean of the totals of all the
     first-stage units, which is conservative. These are the ``survey.lonely.psu``
     options ``"fail"``, ``"certainty"`` and ``"adjust"`` of the 'survey' package, whose
     results they reproduce; ``"average"`` is not offered. The degrees of freedom stay
@@ -14743,21 +14752,20 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
 
     with :math:`k` the number of respondents in the domain, as ``survey::svyvar()``
     gives it; its influence values are those of a mean of :math:`z_i`. The interval is
-    :math:`\\hat\\theta \\pm t_{1 - \\alpha / 2, d} \\sqrt{\\widehat V}` with :math:`1 -
-    \\alpha` the ``level`` and :math:`d` the design's degrees of freedom, first-stage
-    units less strata; ``cv`` is :math:`100 \\sqrt{\\widehat V} / |\\hat\\theta|`. A
-    comparison of domain :math:`g` with the reference :math:`r` takes the influence
-    values :math:`u_{gi} - u_{ri}` for the variance of :math:`\\hat\\theta_g -
-    \\hat\\theta_r` (the two domains share first-stage units, so the covariance counts),
-    and ``stat`` is the difference over its standard error, with a two-sided :math:`p`
-    from Student's :math:`t` on :math:`d`. A first-stage unit label is read within its
-    stratum.
+    :math:`\\hat\\theta \\pm t_{1 - \\alpha / 2, d} \\sqrt{\\widehat V}` with :math:`1 - \\alpha` the
+    ``level`` and :math:`d` the design's degrees of freedom, first-stage units less
+    strata; ``cv`` is :math:`100 \\sqrt{\\widehat V} / |\\hat\\theta|`. A comparison of domain
+    :math:`g` with the reference :math:`r` takes the influence values
+    :math:`u_{gi} - u_{ri}` for the variance of :math:`\\hat\\theta_g - \\hat\\theta_r` (the
+    two domains share first-stage units, so the covariance counts), and ``stat`` is the
+    difference over its standard error, with a two-sided :math:`p` from Student's
+    :math:`t` on :math:`d`. A first-stage unit label is read within its stratum.
 
     Without ``w``, ``strata`` and ``psu`` the sample is simple random: the variance of
-    a mean is :math:`s^2 / n` with :math:`s^2` on :math:`n - 1` (Bessel's correction,
-    for a sample from a large population); with ``fpc`` the population size :math:`N`,
-    :math:`(1 - n / N) s^2 / n` (a sample without replacement from a finite
-    population), 0 when :math:`n = N` (a census describes its population exactly).
+    a mean is :math:`s^2 / n` with :math:`s^2` on :math:`n - 1` (Bessel's correction, for a
+    sample from a large population); with ``fpc`` the population size :math:`N`,
+    :math:`(1 - n / N) s^2 / n` (a sample without replacement from a finite population), 0
+    when :math:`n = N` (a census describes its population exactly).
 
     ``des`` describes the design: units, strata, first-stage units, the sum of the
     weights (the estimated population), the degrees of freedom, and Kish's (1965)
@@ -14775,12 +14783,12 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
     large ``cv`` marks an unstable estimate; small domains and few first-stage units
     (small :math:`d`) widen the interval.
 
-    Errors: ``y`` with fewer than two values or not finite; ``stat = "prop"`` with
-    ``y`` other than 0 and 1; ``stat = "ratio"`` without ``den``, or ``den`` with
-    another ``stat``; ``w`` not positive; a stratum with one first-stage unit under
-    ``lonely = "fail"``; ``fpc`` not constant within a stratum, or below the
-    first-stage units sampled in it; ``den`` summing to 0 in a domain; ``"var"`` in a
-    domain of one respondent; ``level`` outside 0 to 1.
+    Errors: ``y`` with fewer than two values or not finite; ``stat = "prop"`` with ``y``
+    other than 0 and 1; ``stat = "ratio"`` without ``den``, or ``den`` with another
+    ``stat``; ``w`` not positive; a stratum with one first-stage unit under
+    ``lonely = "fail"``; ``fpc`` not constant within a stratum, or below the first-stage
+    units sampled in it; ``den`` summing to 0 in a domain; ``"var"`` in a domain of one
+    respondent; ``level`` outside 0 to 1.
 
     A ``clpre`` list from ``clprep()`` may be given as ``y``: its elements fill the
     arguments.
@@ -14871,32 +14879,32 @@ def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True, x: Any = 
     The problem is the nearest point of a convex hull to the origin, solved exactly by
     Wolfe's (1976) minimum-norm-point algorithm. Without ``x`` the weights match the
     outcomes before adoption only. The effect in each period is the gap
-    :math:`\\hat\\alpha_t = y_{1t} - \\sum_j \\hat w_j y_{jt}`, and the fit is summarised
-    by the root mean squared gap before and after adoption,
+    :math:`\\hat\\alpha_t = y_{1t} - \\sum_j \\hat w_j y_{jt}`, and the fit is summarised by the
+    root mean squared gap before and after adoption,
 
     .. math::
 
        \\mathrm{rmspe}_{pre} = \\Big(\\frac{1}{T_0} \\sum_{t \\le T_0} \\hat\\alpha_t^2\\Big)^{1/2}, \\qquad \\mathrm{rmspe}_{post} = \\Big(\\frac{1}{T_1} \\sum_{t > T_0} \\hat\\alpha_t^2\\Big)^{1/2}, \\qquad r = \\frac{\\mathrm{rmspe}_{post}}{\\mathrm{rmspe}_{pre}},
 
     with :math:`T_1` the periods after. For inference each comparison unit in turn is
-    treated as if it had adopted, with the other :math:`J - 1` as its donors, giving
-    its ratio :math:`r_j`; the placebo :math:`p`-value (Abadie, Diamond and Hainmueller 2010) is
+    treated as if it had adopted, with the other :math:`J - 1` as its donors, giving its
+    ratio :math:`r_j`; the placebo :math:`p`-value (Abadie, Diamond and Hainmueller 2010) is
 
     .. math::
 
        p = \\frac{1 + \\#\\{j : r_j \\ge r\\}}{1 + J}.
 
     A placebo whose weights cannot be solved counts as below the treated unit. The
-    smallest :math:`p` possible is :math:`1 / (1 + J)`, so with few comparison units
-    the test cannot reject at the usual levels.
+    smallest :math:`p` possible is :math:`1 / (1 + J)`, so with few comparison units the
+    test cannot reject at the usual levels.
 
     **Predictors**
 
     With ``x``, :math:`K` columns of predictors (Abadie, Diamond and Hainmueller 2010:
     the covariates of their :math:`X_1`, :math:`X_0`), each unit's predictor :math:`k`
     is its mean over its periods before adoption, :math:`\\bar x_{jk}`, divided by
-    :math:`s_k`, the standard deviation of :math:`\\bar x_{\\cdot k}` over all :math:`J +
-    1` units (denominator :math:`J`), and the weights solve
+    :math:`s_k`, the standard deviation of :math:`\\bar x_{\\cdot k}` over all :math:`J + 1`
+    units (denominator :math:`J`), and the weights solve
 
     .. math::
 
@@ -15024,23 +15032,25 @@ def trndrr(y: Any, x: Any = None, expo: Any = None, seas: Any = None, alt: Any =
        S = \\sum_{i < j} \\mathrm{sign}(y_j - y_i), \\quad \\mathrm{Var}(S) = \\frac{n(n - 1)(2n + 5) - \\sum_u g_u (g_u - 1)(2 g_u + 5)}{18}, \\quad \\tau = \\frac{S}{m}.
 
     The p-value is exact over every ordering of the observed values up to 8 periods
-    (ties kept) and otherwise normal with the continuity correction, :math:`Z = (S -
-    \\mathrm{sign}(S)) / \\sqrt{\\mathrm{Var}(S)}`. The Theil-Sen slope is the median of
-    the :math:`m` pairwise slopes :math:`(y_j - y_i) / (x_j - x_i)`, the intercept the
-    median of :math:`y_t - \\hat b x_t`, and Sen's (1968) interval runs from the
-    :math:`M_1`-th to the :math:`M_2`-th ordered slope, :math:`M_1 = \\lfloor (m - C)/2
-    \\rfloor`, :math:`M_2 = \\lceil (m + C)/2 \\rceil + 1`, :math:`C = q
-    \\sqrt{\\mathrm{Var}(S)}`. Negating the series negates :math:`S`, so rises and falls
-    are treated alike (``proof("trndrr")``). The tests assume independent periods; a
-    series with autocorrelation gives p-values that are too small (Hamed and Rao 1998).
+    (ties kept) and otherwise normal with the continuity correction,
+    :math:`Z = (S - \\mathrm{sign}(S)) / \\sqrt{\\mathrm{Var}(S)}`. The Theil-Sen slope is the
+    median of the :math:`m` pairwise slopes :math:`(y_j - y_i) / (x_j - x_i)`, the intercept
+    the median of :math:`y_t - \\hat b x_t`, and Sen's (1968) interval runs from the
+    :math:`M_1`-th to the :math:`M_2`-th ordered slope,
+    :math:`M_1 = \\lfloor (m - C)/2 \\rfloor`, :math:`M_2 = \\lceil (m + C)/2 \\rceil + 1`,
+    :math:`C = q \\sqrt{\\mathrm{Var}(S)}`. Negating the series negates :math:`S`, so rises
+    and falls are treated alike (``proof("trndrr")``). The tests assume independent
+    periods; a series with autocorrelation gives p-values that are too small (Hamed and
+    Rao 1998).
 
     ``yoy`` holds the change on the period before. With ``seas`` the totals :math:`N_g`
-    of the :math:`G` seasons are tested for equality, :math:`X^2 = \\sum_g (N_g - \\bar
-    N)^2 / \\bar N` on :math:`G - 1` degrees of freedom, :math:`\\bar N` the mean total;
-    so give every season the same number of periods (and no exposure enters this test).
-    Given the counts of one cycle with each season once (incidents by month of the
-    year, by day of the week or by hour of the day), that test is the one that the
-    counts are spread evenly over the cycle, as ``chisq.test(y)``.
+    of the :math:`G` seasons are tested for equality,
+    :math:`X^2 = \\sum_g (N_g - \\bar N)^2 / \\bar N` on :math:`G - 1` degrees of freedom,
+    :math:`\\bar N` the mean total; so give every season the same number of periods (and
+    no exposure enters this test). Given the counts of one cycle with each season once
+    (incidents by month of the year, by day of the week or by hour of the day), that
+    test is the one that the counts are spread evenly over the cycle, as
+    ``chisq.test(y)``.
 
     When every count falls in the first or the last period the likelihood rises without
     bound: the rate ratio is 0 or ``Inf``, with ``NA`` for the rest of its row, and a
@@ -15105,10 +15115,10 @@ def trnmat(state: Any, id: Any, time: Any = None) -> Any:
 
     With :math:`n_{ab}` the moves from state :math:`a` to :math:`b`, the probabilities
     are :math:`p_{ab} = n_{ab} / \\sum_c n_{ac}`, and the stationary distribution solves
-    :math:`\\pi P = \\pi` with :math:`\\sum_a \\pi_a = 1` (Kemeny and Snell 1960). ``stay``
-    is :math:`\\sum_a n_{aa} / \\sum_{ab} n_{ab}`. With :math:`s_{ab}` the share of the
-    moves between states (:math:`a \\ne b`) that go from :math:`a` to :math:`b`, and
-    :math:`q` the number of such pairs with at least one move,
+    :math:`\\pi P = \\pi` with :math:`\\sum_a \\pi_a = 1` (Kemeny and Snell 1960). ``stay`` is
+    :math:`\\sum_a n_{aa} / \\sum_{ab} n_{ab}`. With :math:`s_{ab}` the share of the moves
+    between states (:math:`a \\ne b`) that go from :math:`a` to :math:`b`, and :math:`q`
+    the number of such pairs with at least one move,
 
     .. math::
 
@@ -15129,9 +15139,8 @@ def trnmat(state: Any, id: Any, time: Any = None) -> Any:
 
        \\mathrm{theil} = \\sum_{a \\ne b} s_{ab} \\log\\left(k (k - 1) s_{ab}\\right),
 
-    over all :math:`k (k - 1)` pairs, with :math:`0 \\log 0 = 0` (Theil 1967): 0 when
-    every pair carries the same share, :math:`\\log(k (k - 1))` when one pair carries
-    them all.
+    over all :math:`k (k - 1)` pairs, with :math:`0 \\log 0 = 0` (Theil 1967): 0 when every
+    pair carries the same share, :math:`\\log(k (k - 1))` when one pair carries them all.
 
     **References**
 
@@ -15229,19 +15238,19 @@ def wcbx(y: Any, unit: Any, time: Any, trt: Any = None, adj: Any = None, clus: A
     -----
 
     ``mthd = "wild"`` is the restricted wild cluster bootstrap-t (WCR) of Cameron,
-    Gelbach and Miller (2008): the model is fitted with the null ``b = b0`` imposed,
-    each bootstrap outcome is that fit plus its residuals multiplied cluster by cluster
-    by a random sign (``wtype = "rad"``) or one of Webb's six values (``"webb"``), and
-    the CR1 t statistic of ``didfe()`` is recomputed. The p-value is the share of draws
-    with ``|t*|`` at least ``|t|`` (``ties = "count"``: the sign patterns that
-    reproduce the data are among the draws, as the observed assignment is in a
-    permutation test) or above it (``"strict"``, as 'fwildclusterboot' counts). With
-    Rademacher weights and ``2^G <= reps`` every sign pattern is enumerated. The
-    interval collects the ``b0`` not rejected at ``1 - level``, by bisection with the
-    same draws; with Rademacher weights the smallest attainable p-value is ``2 / 2^G``,
-    so with four clusters nothing is rejected at 5% and the interval is the whole line:
-    the honest answer. In symbols, with :math:`t` the observed CR1 statistic for
-    :math:`b_0`, :math:`t^*_r` that of draw :math:`r` of :math:`R`,
+    Gelbach and Miller (2008): the model is fitted with the null ``b = b0`` imposed, each
+    bootstrap outcome is that fit plus its residuals multiplied cluster by cluster by a
+    random sign (``wtype = "rad"``) or one of Webb's six values (``"webb"``), and the CR1
+    t statistic of ``didfe()`` is recomputed. The p-value is the share of draws with
+    ``|t*|`` at least ``|t|`` (``ties = "count"``: the sign patterns that reproduce the
+    data are among the draws, as the observed assignment is in a permutation test) or
+    above it (``"strict"``, as 'fwildclusterboot' counts). With Rademacher weights and
+    ``2^G <= reps`` every sign pattern is enumerated. The interval collects the ``b0``
+    not rejected at ``1 - level``, by bisection with the same draws; with Rademacher
+    weights the smallest attainable p-value is ``2 / 2^G``, so with four clusters nothing
+    is rejected at 5% and the interval is the whole line: the honest answer. In
+    symbols, with :math:`t` the observed CR1 statistic for :math:`b_0`, :math:`t^*_r`
+    that of draw :math:`r` of :math:`R`,
 
     .. math::
 
@@ -15251,13 +15260,14 @@ def wcbx(y: Any, unit: Any, time: Any, trt: Any = None, adj: Any = None, clus: A
     together; never is a period too) among the clusters, keeping the number adopting at
     each date, and recomputes the t statistic (``stat = "t"``) or the estimate
     (``"est"``). When the distinct assignments number at most ``reps`` they are all
-    enumerated and ``p`` is the exact share at least as extreme; otherwise ``p = (b + 1) / (R + 1)`` over ``R`` random ones. The test is Fisher's: valid in any sample
+    enumerated and ``p`` is the exact share at least as extreme; otherwise
+    ``p = (b + 1) / (R + 1)`` over ``R`` random ones. The test is Fisher's: valid in any sample
     when the dates were assigned at random. With several outcomes (the columns of
     ``y``), ``pstep`` holds the Westfall-Young stepdown p-values of ``wystep()`` over
     the same assignments.
 
-    ``mthd = "power"`` draws ``ntrt`` clusters, gives each an adoption period drawn
-    from ``adopt``, adds each effect of ``eff`` to their outcomes from adoption on, and
+    ``mthd = "power"`` draws ``ntrt`` clusters, gives each an adoption period drawn from
+    ``adopt``, adds each effect of ``eff`` to their outcomes from adoption on, and
     counts the CR1 t tests that reject at ``alpha``; on real untreated data the serial
     correlation and clustering are carried, as formula-based power calculations do not
     (Burlig, Preonas and Woerman 2020). ``size`` is the rejection rate at effect 0 (it
@@ -15340,11 +15350,11 @@ def wystep(obs: Any, null: Any) -> Any:
     Notes
     -----
 
-    The statistics are ordered by size, ``|t_(1)| >= ... >= |t_(K)|``. For each null
-    draw ``b``, ``q_bj = max_{r >= j} |t*_b(r)|``; the adjusted p-value of the ``j``-th
-    is the share of draws with ``q_bj >= |t_(j)|``, made monotone: ``p~_(j) =
-    max(p~_(j-1), p_(j))`` (Westfall and Young 1993, algorithm 2.8). Draws with a
-    missing or infinite statistic are left out. In LaTeX, with :math:`B` draws:
+    The statistics are ordered by size, ``|t_(1)| >= ... >= |t_(K)|``. For each null draw
+    ``b``, ``q_bj = max_{r >= j} |t*_b(r)|``; the adjusted p-value of the ``j``-th is the
+    share of draws with ``q_bj >= |t_(j)|``, made monotone:
+    ``p~_(j) = max(p~_(j-1), p_(j))`` (Westfall and Young 1993, algorithm 2.8). Draws with
+    a missing or infinite statistic are left out. In LaTeX, with :math:`B` draws:
 
     .. math::
 
@@ -15512,27 +15522,26 @@ def yoypx(x: Any, prd: Any, by: Any = None, lag: Any = 1, units: Any = "count", 
     a change with no earlier period, an earlier period of 0, or one below ``minbase``.
 
     With :math:`x_1` the value now and :math:`x_0` the value ``lag`` periods before in
-    the same group, ``change`` is :math:`x_1 - x_0` and ``pctchg`` is :math:`100 (x_1 -
-    x_0) / x_0`. For counts, the two are taken as Poisson with means :math:`\\lambda_1`
-    and :math:`\\lambda_0`; given their sum, :math:`x_1` is binomial with :math:`\\pi =
-    \\lambda_1 / (\\lambda_1 + \\lambda_0)` (Przyborowski and Wilenski 1940). The Clopper
-    and Pearson (1934) limits of :math:`\\pi` at level :math:`1 - \\alpha`,
+    the same group, ``change`` is :math:`x_1 - x_0` and ``pctchg`` is
+    :math:`100 (x_1 - x_0) / x_0`. For counts, the two are taken as Poisson with means
+    :math:`\\lambda_1` and :math:`\\lambda_0`; given their sum, :math:`x_1` is binomial
+    with :math:`\\pi = \\lambda_1 / (\\lambda_1 + \\lambda_0)` (Przyborowski and Wilenski 1940).
+    The Clopper and Pearson (1934) limits of :math:`\\pi` at level :math:`1 - \\alpha`,
 
     .. math::
 
        \\pi_L = B(\\alpha/2; x_1, x_0 + 1), \\quad \\pi_U = B(1 - \\alpha/2; x_1 + 1, x_0),
 
     with :math:`B(q; a, b)` the :math:`q` quantile of the beta distribution
-    (:math:`\\pi_L = 0` when :math:`x_1 = 0`, :math:`\\pi_U = 1` when :math:`x_0 = 0`),
-    give ``pctlo`` and ``pctup`` as :math:`100 (\\pi / (1 - \\pi) - 1)`, an upper end of
-    ``Inf`` when :math:`\\pi_U = 1`. ``p`` is the exact two-sided binomial p-value of
-    :math:`\\pi = 1/2` (no change), as ``stats::binom.test()``. The interval and the
-    test assume the two periods have the same exposure (population, length): for a
-    change in rate, compare rates, not counts. ``padj`` adjusts the p-values of all the
-    changes together, by ``adj`` (Benjamini and Hochberg 1995 for the default
-    ``"BH"``). With ``rnd``, ``envlo`` to ``envpup`` are the bounds of ``pbbnd()`` on
-    the change, and ``cpctlo``, ``cpctup`` the wider of the exact interval and that
-    envelope.
+    (:math:`\\pi_L = 0` when :math:`x_1 = 0`, :math:`\\pi_U = 1` when :math:`x_0 = 0`), give
+    ``pctlo`` and ``pctup`` as :math:`100 (\\pi / (1 - \\pi) - 1)`, an upper end of ``Inf`` when
+    :math:`\\pi_U = 1`. ``p`` is the exact two-sided binomial p-value of :math:`\\pi = 1/2`
+    (no change), as ``stats::binom.test()``. The interval and the test assume the two
+    periods have the same exposure (population, length): for a change in rate, compare
+    rates, not counts. ``padj`` adjusts the p-values of all the changes together, by
+    ``adj`` (Benjamini and Hochberg 1995 for the default ``"BH"``). With ``rnd``,
+    ``envlo`` to ``envpup`` are the bounds of ``pbbnd()`` on the change, and
+    ``cpctlo``, ``cpctup`` the wider of the exact interval and that envelope.
 
     A significant change says the count moved by more than chance alone would make
     likely; it does not say why. A flagged row (a small or zero base) gives a percent
@@ -15631,10 +15640,10 @@ def clprep(data: Any = None, preset: Any = None) -> Any:
     person's rows; ``vm``, the region changes, within a row and from the person's
     previous row; ``hiac``, ``ac >= 2``; ``pyr``: ``np``, the placements; ``nreg``, the
     distinct regions; ``ac``), and ``acnv`` does so the naive way (``acn``, the most
-    alert flags on one row; ``vmany``, 1 when any row changes region; ``hiacn``, ``acn
-    >= 2``); ``pairb`` adds ``tb`` (two or more of the three alert flags) and ``yb``
-    (``Number_Of_Placements`` of 2 or more); ``pairc`` adds ``tc`` (the region at
-    placement differs from the most recent) and ``yc``
+    alert flags on one row; ``vmany``, 1 when any row changes region; ``hiacn``,
+    ``acn >= 2``); ``pairb`` adds ``tb`` (two or more of the three alert flags) and
+    ``yb`` (``Number_Of_Placements`` of 2 or more); ``pairc`` adds ``tc`` (the region
+    at placement differs from the most recent) and ``yc``
     (``NumberConsecutiveDays_Segregation`` capped at its 99th percentile); ``gent``
     takes the columns ``inc,rent,colg,rentg`` named in ``recode`` (and optionally the
     two quantiles, ``0.5,0.667`` by default) and adds ``gent``, a factor:
@@ -15648,16 +15657,16 @@ def clprep(data: Any = None, preset: Any = None) -> Any:
 
     The few numbers a preset computes, exactly: ``pct`` gives :math:`x / 100`; ``pop``
     gives :math:`\\mathrm{pop} = \\mathrm{count} / \\mathrm{rate} \\times \\mathrm{per}`;
-    ``pairc`` gives :math:`y^c_i = \\min(y_i, q_{0.99})` with :math:`q_{0.99}` the
-    type-7 sample quantile (``stats::quantile()``) of the segregation days over the
-    rows kept, a day count that is not a number counting as 0; ``gent``, with
-    :math:`Q_p(v)` the type-7 quantile over all rows (missing values left out) and
-    :math:`(p_1, p_2)` the two quantiles (default 0.5 and 0.667), calls a row eligible
-    when :math:`\\mathrm{inc} \\le Q_{p_1}(\\mathrm{inc})` and :math:`\\mathrm{rent} \\le
-    Q_{p_1}(\\mathrm{rent})`, and gentrified when it is eligible and
-    :math:`\\mathrm{colg} \\ge Q_{p_2}(\\mathrm{colg})` and :math:`\\mathrm{rentg} \\ge
-    Q_{p_2}(\\mathrm{rentg})` (the quantiles are of every row, not of the eligible rows
-    only). Every other recode copies, relabels or counts.
+    ``pairc`` gives :math:`y^c_i = \\min(y_i, q_{0.99})` with :math:`q_{0.99}` the type-7
+    sample quantile (``stats::quantile()``) of the segregation days over the rows kept,
+    a day count that is not a number counting as 0; ``gent``, with :math:`Q_p(v)` the
+    type-7 quantile over all rows (missing values left out) and :math:`(p_1, p_2)` the
+    two quantiles (default 0.5 and 0.667), calls a row eligible when
+    :math:`\\mathrm{inc} \\le Q_{p_1}(\\mathrm{inc})` and
+    :math:`\\mathrm{rent} \\le Q_{p_1}(\\mathrm{rent})`, and gentrified when it is eligible
+    and :math:`\\mathrm{colg} \\ge Q_{p_2}(\\mathrm{colg})` and
+    :math:`\\mathrm{rentg} \\ge Q_{p_2}(\\mathrm{rentg})` (the quantiles are of every row,
+    not of the eligible rows only). Every other recode copies, relabels or counts.
 
     Rows with a missing value in any column the preset reads are dropped, as the source
     analyses drop them; their number is the attribute ``drop``.
@@ -15928,24 +15937,23 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
     The model is the gamma model of peak heights (Cowell et al. 2015; Bleka, Storvik
     and Gill 2016). Contributor ``k`` has mixture proportion ``m_k`` (the proportions
     sum to 1) and carries 0, 1 or 2 copies ``n_k(a)`` of allele ``a``. The height of
-    the peak at ``a`` is gamma with shape ``s(a) / omega^2`` and scale ``mu omega^2``,
-    so its mean is ``mu s(a)`` and a single heterozygous contributor's peaks have
+    the peak at ``a`` is gamma with shape ``s(a) / omega^2`` and scale ``mu omega^2``, so
+    its mean is ``mu s(a)`` and a single heterozygous contributor's peaks have
     coefficient of variation ``omega``, where ``s(a) = sum_k m_k n_k(a) d(a)``. With
-    ``deg = TRUE``, ``d(a) = beta^((size(a) - 125)`` ``/ 100)``, degradation by
-    fragment size in bases (``beta`` fitted, above 0); otherwise ``d(a) = 1``. With
-    ``stut = TRUE``, each allele seen passes the share ``xi`` of its signal to the
-    position one repeat shorter (backward stutter): ``s(a)`` becomes ``(1 - xi) s(a) +
-    xi s(a + 1)``, ``xi`` fitted. A peak lower than the analytical threshold ``at`` is
-    not seen, with the chance the gamma gives (drop-out). A peak seen where ``s(a) =
-    0`` is a drop-in, of chance ``pc`` times the allele's frequency times an
-    exponential density of rate ``lambda`` for its height above ``at``; a marker
-    without drop-in has chance ``1 - pc``. Unknown contributors' genotypes are drawn
-    from the frequencies with the coancestry correction ``theta`` (Balding and
-    Nichols), given the alleles of every profile in ``ref``; markers are independent.
-    The alleles not seen at a marker, those of the reference profiles among them, are
-    taken together as one allele that does not stutter and has the largest size listed
-    at the marker; the positions one repeat below the alleles seen are kept as
-    positions no one carries.
+    ``deg = TRUE``, ``d(a) = beta^((size(a) - 125)`` ``/ 100)``, degradation by fragment size
+    in bases (``beta`` fitted, above 0); otherwise ``d(a) = 1``. With ``stut = TRUE``, each
+    allele seen passes the share ``xi`` of its signal to the position one repeat
+    shorter (backward stutter): ``s(a)`` becomes ``(1 - xi) s(a) + xi s(a + 1)``, ``xi``
+    fitted. A peak lower than the analytical threshold ``at`` is not seen, with the
+    chance the gamma gives (drop-out). A peak seen where ``s(a) = 0`` is a drop-in, of
+    chance ``pc`` times the allele's frequency times an exponential density of rate
+    ``lambda`` for its height above ``at``; a marker without drop-in has chance
+    ``1 - pc``. Unknown contributors' genotypes are drawn from the frequencies with the
+    coancestry correction ``theta`` (Balding and Nichols), given the alleles of every
+    profile in ``ref``; markers are independent. The alleles not seen at a marker,
+    those of the reference profiles among them, are taken together as one allele that
+    does not stutter and has the largest size listed at the marker; the positions one
+    repeat below the alleles seen are kept as positions no one carries.
 
     In symbols, for genotypes :math:`g` of the contributors at a marker,
 
@@ -16235,19 +16243,19 @@ def thrtst(stops: Any, srch: Any, hits: Any, grp: Any, area: Any = None, off: An
     ``p`` against the reference), ``NULL`` when the model is not identified; ``lrt``,
     the likelihood-ratio test of equal thresholds (``stat``, ``df``, ``p``, the
     log-likelihoods ``llfull`` and ``llsame``, and the number of ``cells``); ``fit``,
-    one row per model (``model``, ``conv``, ``iter``; with ``fit = "bayes"`` one row
-    with ``chains``, the divergent transitions ``div``, the mean acceptance ``acc`` and
-    the step size ``eps`` as well); ``cells``, the fitted ``phi``, ``delta``, ``thr``,
+    one row per model (``model``, ``conv``, ``iter``; with ``fit = "bayes"`` one row with
+    ``chains``, the divergent transitions ``div``, the mean acceptance ``acc`` and the
+    step size ``eps`` as well); ``cells``, the fitted ``phi``, ``delta``, ``thr``,
     ``srate`` and ``hrate`` of each group and area with stops; ``rank``, ``NULL``
-    without ``off``, otherwise with ``rank = "pair"`` one row per pair of officer
-    groups and measure (``off1``, ``off2``, ``meas``, ``zmin``, ``zmax``, ``rej``) and
-    with ``rank = "joint"`` one row per measure and officer group (``meas``, ``off``,
+    without ``off``, otherwise with ``rank = "pair"`` one row per pair of officer groups
+    and measure (``off1``, ``off2``, ``meas``, ``zmin``, ``zmax``, ``rej``) and with
+    ``rank = "joint"`` one row per measure and officer group (``meas``, ``off``,
     ``rank``, ``rej``); ``ref``; and ``mono``, ``NULL`` without ``off``, otherwise one
     row per group of the people stopped and measure (``grp``, ``meas``, ``chisq``,
     ``df``, ``p``); ``post``, ``NULL`` unless ``fit = "bayes"``, otherwise one row per
     quantity (``param``, ``mean``, ``sd``, ``lo``, ``hi``, ``ess``, ``rhat``). With
-    ``fit = "bayes"`` ``thr`` has the columns ``group``, ``thr``, ``se``, ``lo``,
-    ``hi``, ``diff``, ``dse``, ``dlo`` and ``dhi``, and ``lrt`` is ``NULL``.
+    ``fit = "bayes"`` ``thr`` has the columns ``group``, ``thr``, ``se``, ``lo``, ``hi``,
+    ``diff``, ``dse``, ``dlo`` and ``dhi``, and ``lrt`` is ``NULL``.
 
     .. rdoc end
 
@@ -16261,36 +16269,36 @@ def thrtst(stops: Any, srch: Any, hits: Any, grp: Any, area: Any = None, off: An
     - The threshold test of Simoiu, Corbett-Davies and Goel (2017), in the fast form of Pierson, Corbett-Davies and Goel (2017). Each stopped person carries a signal, normal with mean ``delta`` for those who carry contraband (a share ``phi`` of the stopped) and mean 0 for the rest; the officer's estimate of the chance of a hit is the posterior given the signal (a "discriminant distribution"), and a search follows when that chance exceeds the threshold ``t``. In each group and area ``phi``, ``delta`` and ``t`` are the logistic (``phi``, ``t``) or exponential (``delta``) of a group term plus an area term, so a group's threshold may differ from another's by the same amount on the logit scale in every area. With ``fit = "ml"`` (the default) the model is fitted by maximum likelihood to the binomial counts of searches among stops and hits among searches. A lower threshold for a group is evidence of discrimination against it. ``thr`` is each group's threshold averaged over the areas, weighted by the areas' stops, with a delta-method standard error; the likelihood-ratio test compares the fit with one threshold for every group. The model is fitted only when it has more rates (two per group and area with stops) than parameters (``3 (groups + areas - 1)``): with ``area`` ``NULL`` it is not.
     - The tests of Anwar and Fang (2006), when ``off`` gives the officer's group. If officers of no group are prejudiced relative to the others, the ranking of the officer groups by search rate is the same for people of every group, and likewise the ranking by hit rate (Proposition 3; Section 2.1.2). ``mono`` is their test of monolithic behaviour (Proposition 2, equations 3 and 4; Section 3.2.3): for each group of the people stopped and each measure, Pearson's chi-square of equal rates across the officer groups, on (officer groups - 1) df. With ``rank = "pair"`` (the default) each pair of officer groups is taken alone: for each measure the z statistics of the difference across the suspects' groups are given, and ``rej`` is ``TRUE`` when one is significantly positive and another significantly negative at ``level`` (two-sided), a ranking that changes with the suspect's group. With ``rank = "joint"`` the ranking of all officer groups is tested at once, as the paper states it: each one-sided z of their equation 7 (the difference of two rates over the root of the sum of the sample variances of the 0/1 outcomes over the counts) beyond the normal quantile at ``level`` orders two officer groups among the people of one group; the null of no prejudice holds when one ranking agrees with every such order in every group, and is rejected (``rej``) when the orders form a cycle (a above b in one group, b above c in another, c above a in a third, or a reversed pair). The common ``rank`` (1 the highest rate, ties broken by the pooled rate) is given when it is not rejected. As the paper notes, the test has power below one: a group of officers prejudiced against every group alike is not detected. The paper's p-values come from the normal and chi-square distributions, as here; its resampling (Section 2.2) that balances the officers' assignment across stations needs data on single officers and is not done.
 
-    With ``fit = "bayes"`` the threshold test is fitted as the papers fit it, by
-    Bayesian inference. The signal distributions are those above, with the area with
-    the most stops as the reference (its terms 0), and each group and area has its own
+    With ``fit = "bayes"`` the threshold test is fitted as the papers fit it, by Bayesian
+    inference. The signal distributions are those above, with the area with the most
+    stops as the reference (its terms 0), and each group and area has its own
     threshold. The priors are those of Simoiu, Corbett-Davies and Goel (2017, Section
     2): normal priors with standard deviation 2 on the groups' terms ``phi_r`` and
-    ``delta_r``; the areas' terms drawn from ``N(mu, sigma)``, with ``mu ~ N(0, 2)``
-    and ``sigma`` half normal with scale 2, for each of ``phi`` and ``delta``; and each
+    ``delta_r``; the areas' terms drawn from ``N(mu, sigma)``, with ``mu ~ N(0, 2)`` and
+    ``sigma`` half normal with scale 2, for each of ``phi`` and ``delta``; and each
     threshold on the logit scale drawn from ``N(mu_t, sigma_t)`` of its group, again
-    with ``mu_t ~ N(0, 2)`` and half-normal ``sigma_t``. Pierson, Corbett-Davies and
-    Goel (2017) keep this model and put the discriminant distributions in place of the
-    beta distributions of Simoiu et al. The posterior is sampled by Hamiltonian Monte
-    Carlo, as both papers do with Stan, here with the No-U-Turn sampler of Hoffman and
-    Gelman (2014) and a diagonal mass matrix: ``chains`` chains of ``iter`` steps, the
-    first half of each tuning the step size (to an acceptance of 0.8) and the scale of
-    each parameter and then dropped, at most 2^10 leapfrog steps a draw; ``seed`` fixes
-    the draws. Each chain starts at the maximum-likelihood fit with every parameter
-    moved at random by up to 0.25, because random starts can leave a chain in a far
-    worse mode. ``thr`` then holds each group's threshold averaged over its areas by
-    their stops (posterior mean ``thr``, standard deviation ``se`` and the interval
-    ``lo``, ``hi`` of probability ``level``) and its difference from the reference
-    group's (``diff``, ``dse``, ``dlo``, ``dhi``); ``post`` gives the same summaries
-    with the effective sample size and the split R-hat of Gelman et al. (2013) for
-    every parameter. The function refuses to report chains that have not mixed: an
-    R-hat of 1.05 or more for any parameter (the rule of Simoiu et al., Section 3.1),
-    or fewer than 100 effective draws of a threshold or a difference; more iterations
-    then help. The data identify the model only when there are more cells with stops
-    than ``2 (groups + areas - 1)``, three groups and five areas at least (Simoiu et
-    al., Section 2); with fewer the function refuses. The authors' published code for
-    the faster model sets other priors (a threshold scale shared by the groups, tighter
-    priors on the areas); the priors here are those the paper states.
+    with ``mu_t ~ N(0, 2)`` and half-normal ``sigma_t``. Pierson, Corbett-Davies and Goel
+    (2017) keep this model and put the discriminant distributions in place of the beta
+    distributions of Simoiu et al. The posterior is sampled by Hamiltonian Monte Carlo,
+    as both papers do with Stan, here with the No-U-Turn sampler of Hoffman and Gelman
+    (2014) and a diagonal mass matrix: ``chains`` chains of ``iter`` steps, the first
+    half of each tuning the step size (to an acceptance of 0.8) and the scale of each
+    parameter and then dropped, at most 2^10 leapfrog steps a draw; ``seed`` fixes the
+    draws. Each chain starts at the maximum-likelihood fit with every parameter moved
+    at random by up to 0.25, because random starts can leave a chain in a far worse
+    mode. ``thr`` then holds each group's threshold averaged over its areas by their
+    stops (posterior mean ``thr``, standard deviation ``se`` and the interval ``lo``,
+    ``hi`` of probability ``level``) and its difference from the reference group's
+    (``diff``, ``dse``, ``dlo``, ``dhi``); ``post`` gives the same summaries with the
+    effective sample size and the split R-hat of Gelman et al. (2013) for every
+    parameter. The function refuses to report chains that have not mixed: an R-hat of
+    1.05 or more for any parameter (the rule of Simoiu et al., Section 3.1), or fewer
+    than 100 effective draws of a threshold or a difference; more iterations then help.
+    The data identify the model only when there are more cells with stops than
+    ``2 (groups + areas - 1)``, three groups and five areas at least (Simoiu et al., Section
+    2); with fewer the function refuses. The authors' published code for the faster
+    model sets other priors (a threshold scale shared by the groups, tighter priors on
+    the areas); the priors here are those the paper states.
 
     The two fits answer under different models and should be reported as such, not as
     checks of one another. The Bayesian model gives each group and area its own
@@ -16404,8 +16412,8 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
     hours the officer never works, the usual case for an officer who works in one
     precinct), the likelihood of the propensity model has no maximum: its supremum
     gives the stops in those circumstances a propensity of 0. The fit is then repeated
-    with the ridge penalty :math:`10^{-6} \\lVert \\beta \\rVert^2 / 2` on the slopes (not
-    the intercept), whose weights are 0 to within :math:`10^{-6}` there and otherwise
+    with the ridge penalty :math:`10^{-6} \\lVert \\beta \\rVert^2 / 2` on the slopes (not the
+    intercept), whose weights are 0 to within :math:`10^{-6}` there and otherwise
     within about 1e-6 (relative) of those of the limit, so the benchmark is the share
     among the other officers' stops in the same circumstances; a warning gives the
     number of officers so fitted (and the doubly robust outcome regression uses the
@@ -16413,17 +16421,17 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
     warning.
 
     In symbols, for officer :math:`k` with :math:`n_k` stops and outcome share
-    :math:`r_k`, and the other officers' stops :math:`i` with weights :math:`w_i = \\hat
-    e(x_i) / (1 - \\hat e(x_i))`,
+    :math:`r_k`, and the other officers' stops :math:`i` with weights
+    :math:`w_i = \\hat e(x_i) / (1 - \\hat e(x_i))`,
 
     .. math::
 
        b_k = \\frac{\\sum_i w_i y_i}{\\sum_i w_i}, \\quad n^{*}_k = \\frac{(\\sum_i w_i)^2}{\\sum_i w_i^2}, \\quad z_k = \\frac{r_k - b_k}{\\sqrt{r_k(1 - r_k)/n_k + b_k(1 - b_k)/n^{*}_k}},
 
-    with the two-sided normal :math:`p_k = 2\\{1 - \\Phi(|z_k|)\\}`, and, for the
-    :math:`m` officers tested with p-values sorted :math:`p_{(1)} \\le \\dots \\le
-    p_{(m)}`, :math:`q_{(i)} = \\min_{j \\ge i} \\min(1, m\\, p_{(j)} / j)`. A positive
-    :math:`z` means the officer's share is above the benchmark.
+    with the two-sided normal :math:`p_k = 2\\{1 - \\Phi(|z_k|)\\}`, and, for the :math:`m`
+    officers tested with p-values sorted :math:`p_{(1)} \\le \\dots \\le p_{(m)}`,
+    :math:`q_{(i)} = \\min_{j \\ge i} \\min(1, m\\, p_{(j)} / j)`. A positive :math:`z` means the
+    officer's share is above the benchmark.
 
     Two options follow Ridgeway and MacDonald (2009) further:
 
@@ -16534,8 +16542,8 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
 
        \\mathrm{hr}(c) = \\frac{S_{TP}(c)}{N_{TP}}, \\quad \\mathrm{far}(c) = \\frac{S_{TA}(c)}{N_{TA}}, \\quad \\mathrm{dr}(c) = \\frac{\\mathrm{hr}(c)}{\\mathrm{far}(c)},
 
-    and with the points :math:`(f_0, h_0) = (0, 0), (f_1, h_1), \\dots` in order of
-    falling cut, cut at :math:`F` = ``far``,
+    and with the points :math:`(f_0, h_0) = (0, 0), (f_1, h_1), \\dots` in order of falling
+    cut, cut at :math:`F` = ``far``,
 
     .. math::
 
@@ -16757,10 +16765,10 @@ def rptvic(id: Any, t: Any = None, pop: Any = None, brk: Any = None, w: Any = No
     The Poisson comparison uses :math:`\\lambda = I / N`: the expected victims with
     :math:`k` incidents are :math:`N e^{-\\lambda} \\lambda^k / k!`, the expected repeat
     victims :math:`\\mathrm{erep} = N (1 - e^{-\\lambda} - \\lambda e^{-\\lambda})`, and
-    :math:`\\mathrm{ratio} = \\mathrm{rvict} / \\mathrm{erep}`, with :math:`\\mathrm{rvict}
-    = \\sum_{k \\ge 2} V_k`. The figures describe how recorded crime is spread over
-    targets; a high count for one target is a reason for prevention there, not a
-    judgement of the people at it.
+    :math:`\\mathrm{ratio} = \\mathrm{rvict} / \\mathrm{erep}`, with
+    :math:`\\mathrm{rvict} = \\sum_{k \\ge 2} V_k`. The figures describe how recorded crime is
+    spread over targets; a high count for one target is a reason for prevention there,
+    not a judgement of the people at it.
 
     **References**
 
@@ -16894,8 +16902,8 @@ def prohs(x: Any, y: Any = None, t: Any = None, at: Any = None, win: Any = None,
         The moment of the forecast: incidents before it make the risk, incidents from
         it on test it.
     win
-        The study rectangle ``c(xmin, xmax, ymin, ymax)``, cut into square cells of
-        side ``cell`` from its lower left corner.
+        The study rectangle ``c(xmin, xmax, ymin, ymax)``, cut into square cells of side
+        ``cell`` from its lower left corner.
     cell
         The side of a cell: one positive number.
     bw
@@ -17243,10 +17251,9 @@ def hsacc(pred: Any, obs: Any, area: Any = None, top: Any = 0.1, prev: Any = Non
     - the predictive efficiency index ``PEI = n / nmax``, the crimes caught over the most an area of the same size could have caught, its cells taken by observed crimes per unit area, of equal density the larger first (Drawve 2016): 1 for a perfect map of that size;
     - with ``prev``, the counts of the period the map was made from, the recapture rate index of Levine (2008), ``(n / n_prev) / (N / N_prev)``: whether the hot cells kept their crimes better than the whole area.
 
-    In symbols, with :math:`H` the hot cells, :math:`a = \\sum_{i \\in H} a_i` of total
-    area :math:`A`, :math:`n = \\sum_{i \\in H} o_i` of :math:`N` crimes in the
-    evaluation period, and :math:`n_{\\mathrm{prev}}` of :math:`N_{\\mathrm{prev}}` in
-    the period before,
+    In symbols, with :math:`H` the hot cells, :math:`a = \\sum_{i \\in H} a_i` of total area
+    :math:`A`, :math:`n = \\sum_{i \\in H} o_i` of :math:`N` crimes in the evaluation period,
+    and :math:`n_{\\mathrm{prev}}` of :math:`N_{\\mathrm{prev}}` in the period before,
 
     .. math::
 
@@ -17413,9 +17420,8 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
         give it with ``effort`` and ``area`` in place of ``coverage``; default
-        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be
-        finite, and positive where ``poc`` is (a width of 5e-324 makes every density
-        0).
+        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be finite,
+        and positive where ``poc`` is (a width of 5e-324 makes every density 0).
     model
         For ``ltrlrng()`` and ``pswppod()``: ``"invcube"`` (the default),
         ``"definite"`` or ``"mbeta"``. For ``srchpod()``: ``"random"`` (the default),
@@ -17450,12 +17456,12 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -17472,26 +17478,26 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -17509,8 +17515,8 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -17519,12 +17525,12 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -17611,12 +17617,12 @@ def swpwdth(x: Any, p: Any) -> Any:
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -17633,26 +17639,26 @@ def swpwdth(x: Any, p: Any) -> Any:
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -17670,8 +17676,8 @@ def swpwdth(x: Any, p: Any) -> Any:
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -17680,12 +17686,12 @@ def swpwdth(x: Any, p: Any) -> Any:
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -17757,9 +17763,8 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
         give it with ``effort`` and ``area`` in place of ``coverage``; default
-        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be
-        finite, and positive where ``poc`` is (a width of 5e-324 makes every density
-        0).
+        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be finite,
+        and positive where ``poc`` is (a width of 5e-324 makes every density 0).
     effort
         Non-negative number: the total effort, as track length (the distance the
         searchers travel while searching, in the unit of ``W``). For ``srchpod()``, the
@@ -17795,12 +17800,12 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -17817,26 +17822,26 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -17854,8 +17859,8 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -17864,12 +17869,12 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -17930,9 +17935,8 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
         give it with ``effort`` and ``area`` in place of ``coverage``; default
-        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be
-        finite, and positive where ``poc`` is (a width of 5e-324 makes every density
-        0).
+        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be finite,
+        and positive where ``poc`` is (a width of 5e-324 makes every density 0).
     S
         Positive number: the track spacing.
     model
@@ -17977,12 +17981,12 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -17999,26 +18003,26 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -18036,8 +18040,8 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -18046,12 +18050,12 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -18143,12 +18147,12 @@ def srchscs(poc: Any, pod: Any) -> Any:
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -18165,26 +18169,26 @@ def srchscs(poc: Any, pod: Any) -> Any:
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -18202,8 +18206,8 @@ def srchscs(poc: Any, pod: Any) -> Any:
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -18212,12 +18216,12 @@ def srchscs(poc: Any, pod: Any) -> Any:
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -18276,12 +18280,14 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
     ----------
     xedg
         Strictly increasing numeric vectors: the cell edges of the grid laid over the
-        search area, east-west and north-south, in the distance unit (``seq(-5, 5, by =
-        0.5)``: half-unit cells over ten units). Cells may differ in size.
+        search area, east-west and north-south, in the distance unit
+        (``seq(-5, 5, by = 0.5)``: half-unit cells over ten units). Cells may differ in
+        size.
     yedg
         Strictly increasing numeric vectors: the cell edges of the grid laid over the
-        search area, east-west and north-south, in the distance unit (``seq(-5, 5, by =
-        0.5)``: half-unit cells over ten units). Cells may differ in size.
+        search area, east-west and north-south, in the distance unit
+        (``seq(-5, 5, by = 0.5)``: half-unit cells over ten units). Cells may differ in
+        size.
     datum
         ``"point"`` (the default), ``"line"``, ``"area"``, ``"corridor"`` or
         ``"general"``.
@@ -18291,8 +18297,8 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
         datum. Default ``c(0, 0)``.
     sigma
         Positive number: the standard deviation of the circular normal position error,
-        in the distance unit (a total probable error ``E`` is ``1.1774 sigma``).
-        Default 1.
+        in the distance unit (a total probable error ``E`` is ``1.1774 sigma``). Default
+        1.
     end
         Two numbers: the end of a line datum or the opposite corner of an area datum;
         ``NULL`` for a point datum.
@@ -18327,12 +18333,12 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -18349,26 +18355,26 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -18386,8 +18392,8 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -18396,12 +18402,12 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -18460,15 +18466,14 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
     ----------
     sigma
         Positive number: the standard deviation of the circular normal position error,
-        in the distance unit (a total probable error ``E`` is ``1.1774 sigma``).
-        Default 1.
+        in the distance unit (a total probable error ``E`` is ``1.1774 sigma``). Default
+        1.
     W
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
         give it with ``effort`` and ``area`` in place of ``coverage``; default
-        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be
-        finite, and positive where ``poc`` is (a width of 5e-324 makes every density
-        0).
+        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be finite,
+        and positive where ``poc`` is (a width of 5e-324 makes every density 0).
     effort
         Non-negative number: the total effort, as track length (the distance the
         searchers travel while searching, in the unit of ``W``). For ``srchpod()``, the
@@ -18499,12 +18504,12 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -18521,26 +18526,26 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -18558,8 +18563,8 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -18568,12 +18573,12 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -18645,9 +18650,8 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
         Positive number: the sweep width, in the distance unit of the grid and the
         effort (nautical miles, kilometres: one unit throughout). For ``srchpod()``,
         give it with ``effort`` and ``area`` in place of ``coverage``; default
-        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be
-        finite, and positive where ``poc`` is (a width of 5e-324 makes every density
-        0).
+        ``NULL``. For ``opteffort()``, ``poc * W / area`` and ``area / W`` must be finite,
+        and positive where ``poc`` is (a width of 5e-324 makes every density 0).
     effort
         Non-negative number: the total effort, as track length (the distance the
         searchers travel while searching, in the unit of ``W``). For ``srchpod()``, the
@@ -18680,12 +18684,12 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
     Notes
     -----
 
-    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z`
-    over the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
-    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting
-    the object at distance :math:`x` from the track, are: definite range, :math:`p(x) =
-    1` for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2
-    m)`; inverse cube,
+    Coverage is :math:`C = W z / A`: sweep width :math:`W` times track length :math:`z` over
+    the area searched :math:`A` (for a parallel sweep at track spacing :math:`S`,
+    :math:`C = W / S`). The lateral range curves, the chance :math:`p(x)` of detecting the
+    object at distance :math:`x` from the track, are: definite range, :math:`p(x) = 1`
+    for :math:`|x| \\le W / 2`; M-Beta, :math:`p(x) = m` for :math:`|x| \\le W / (2 m)`; inverse
+    cube,
 
     .. math::
 
@@ -18702,26 +18706,26 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
 
     ``srchpod()``: random search :math:`1 - e^{-C}`; definite range :math:`\\min(C, 1)`;
     inverse cube parallel sweep :math:`\\mathrm{erf}(\\sqrt{\\pi} C / 2)` (Koopman 1956);
-    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}`
-    above it (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a
-    whole number of times.
+    M-Beta parallel sweep :math:`C` for :math:`C < M` and :math:`1 - (1 - M)^{C / M}` above it
+    (Frost 1996, equation 5-11), which is exact wherever the tracks overlap a whole
+    number of times.
 
     ``pswppod()`` integrates over one track spacing (Simpson's rule on ``npts`` points)
     the probability that at least one of the tracks ``-ntrk, ..., ntrk`` detects the
     object; for the inverse cube model the tracks beyond ``ntrk`` are added in closed
-    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With
-    ``navsd > 0`` the lateral range curve is averaged over a normal cross-track error
-    (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without
-    navigation error the inverse cube result equals ``srchpod(W / S, "invcube")``.
+    form from :math:`\\sum_k (x - k S)^{-2} = (\\pi / S)^2 / \\sin^2(\\pi x / S)`. With ``navsd > 0`` the
+    lateral range curve is averaged over a normal cross-track error (40-point
+    Gauss-Hermite quadrature, nodes by the Golub-Welsch method). Without navigation
+    error the inverse cube result equals ``srchpod(W / S, "invcube")``.
 
-    ``srchscs()``: the probability of success is :math:`\\mathrm{POS} = \\sum_i
-    \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`; after an unsuccessful
-    search the containment probabilities become :math:`\\mathrm{POC}_i (1 -
-    \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several searches (``pod`` a
-    matrix, one row per search) the update is applied in turn and the cumulative POD is
-    :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches :math:`s`, per area.
-    When a search is certain to succeed (``POS = 1``) the update is undefined: it is
-    returned as ``NA``, with a warning.
+    ``srchscs()``: the probability of success is
+    :math:`\\mathrm{POS} = \\sum_i \\mathrm{POC}_i \\mathrm{POD}_i` over the areas :math:`i`;
+    after an unsuccessful search the containment probabilities become
+    :math:`\\mathrm{POC}_i (1 - \\mathrm{POD}_i) / (1 - \\mathrm{POS})` (Bayes). With several
+    searches (``pod`` a matrix, one row per search) the update is applied in turn and
+    the cumulative POD is :math:`1 - \\prod_s (1 - \\mathrm{POD}_s)` over the searches
+    :math:`s`, per area. When a search is certain to succeed (``POS = 1``) the update is
+    undefined: it is returned as ``NA``, with a warning.
 
     ``datumpmap()``: a point datum is a circular normal of standard deviation ``sigma``
     about ``center``; a line datum the same spread along the segment from ``center`` to
@@ -18739,8 +18743,8 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
 
        R = \\left(\\frac{4 \\sigma^2 W L}{\\pi}\\right)^{1/4},
 
-    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2
-    \\sigma^2)` (Koopman 1957).
+    and succeeds with probability :math:`1 - (1 + u) e^{-u}`, :math:`u = R^2 / (2 \\sigma^2)`
+    (Koopman 1957).
 
     ``opteffort()``: under random search detection the optimal effort in cell :math:`i`
     of area :math:`A_i` is
@@ -18749,12 +18753,12 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
 
        z_i = \\frac{A_i}{W} \\log\\frac{r_i}{\\lambda}, \\qquad r_i = \\frac{\\mathrm{POC}_i W}{A_i},
 
-    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier
-    :math:`\\lambda` is found by bisection on its logarithm so that the efforts add up
-    to ``effort`` (Stone 1975, chapter 2). It assumes random search detection in every
-    cell (the exponential POD curve, ``srchpod(model = "random")``), the conservative
-    choice when the tracks are not laid evenly; a plan searched by parallel sweeps does
-    at least as well.
+    where :math:`r_i > \\lambda`, and 0 elsewhere; the Lagrange multiplier :math:`\\lambda`
+    is found by bisection on its logarithm so that the efforts add up to ``effort``
+    (Stone 1975, chapter 2). It assumes random search detection in every cell (the
+    exponential POD curve, ``srchpod(model = "random")``), the conservative choice when
+    the tracks are not laid evenly; a plan searched by parallel sweeps does at least as
+    well.
 
     All distances (``x``, ``W``, ``S``, ``navsd``, the grid edges, ``center``, ``end``,
     ``sigma``, ``effort``) are in one unit of the user's choice, and areas in its
@@ -18830,19 +18834,18 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
     From the R help page:
 
     **Setting.** The object lies at :math:`X \\sim N_2(0, \\sigma^2 I)` about the datum;
-    :math:`E = \\sqrt{2 \\log 2}\\,\\sigma \\approx 1.1774\\,\\sigma` is the radius of the
-    circle holding half of it. Search :math:`s` spreads the effort :math:`Z_s` (sweep
-    width times track length) evenly over the square :math:`Q_s` of half side
-    :math:`f_s E` centred on the datum, with relative effort :math:`z_s = Z_s / E^2`
-    and coverage
+    :math:`E = \\sqrt{2 \\log 2}\\,\\sigma \\approx 1.1774\\,\\sigma` is the radius of the circle
+    holding half of it. Search :math:`s` spreads the effort :math:`Z_s` (sweep width
+    times track length) evenly over the square :math:`Q_s` of half side :math:`f_s E`
+    centred on the datum, with relative effort :math:`z_s = Z_s / E^2` and coverage
 
     .. math::
 
        C_s = \\frac{z_s}{(2 f_s)^2}, \\qquad \\mathrm{POD}(C) = \\begin{cases} 1 - e^{-C} & \\text{random} \\\\ \\min(C, 1) & \\text{definite} \\\\ \\operatorname{erf}(\\sqrt{\\pi}\\, C / 2) & \\text{inverse cube} \\\\ C\\ (C < m),\\ 1 - (1 - m)^{C/m}\\ (C \\ge m) & \\text{M-Beta} \\end{cases}
 
     **Optimisation.** With :math:`g_s(h)` the (unnormalised) mass of the position
-    density left after searches :math:`1, \\dots, s - 1` inside the centred square of
-    half side :math:`h`,
+    density left after searches :math:`1, \\dots, s - 1` inside the centred square of half
+    side :math:`h`,
 
     .. math::
 
@@ -18850,10 +18853,10 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 
     (computed exactly over the nested shells between the earlier squares), :math:`f_s`
     maximises :math:`g_s(f E)\\, \\mathrm{POD}(z_s / (2f)^2)`: the best of 241 values of
-    :math:`f` equally spaced in :math:`\\log f` on :math:`[0.02, 10]`, refined by
-    Brent's minimiser on the two neighbouring grid points (tolerance :math:`10^{-10}`);
-    a maximum outside :math:`[0.02, 10]` is not found. With :math:`\\ell_{s}` the mass
-    not yet found before search :math:`s` (:math:`\\ell_1 = 1`),
+    :math:`f` equally spaced in :math:`\\log f` on :math:`[0.02, 10]`, refined by Brent's
+    minimiser on the two neighbouring grid points (tolerance :math:`10^{-10}`); a
+    maximum outside :math:`[0.02, 10]` is not found. With :math:`\\ell_{s}` the mass not
+    yet found before search :math:`s` (:math:`\\ell_1 = 1`),
 
     .. math::
 
@@ -18924,19 +18927,19 @@ def srchfig(fig: Any = None, num: Any = None) -> Any:
     surface is illustrative; it is drawn from the cells of figure 3-14), 6-6 (the
     book's random efforts are not given) and 5-9. Figure 5-9 (its plate is blank in the
     published file) is drawn from the text as two inverse cube lateral range curves of
-    the same sweep width :math:`W = 0.8`: ideal is the curve itself and poor is the
-    same curve seen through a normal cross-track navigation error of standard deviation
-    0.3, i.e. the convolution :math:`\\tilde p(x) = \\int p(x - t)\\, \\phi(t / 0.3) / 0.3
-    \\, dt` computed by the trapezoid rule on 641 points over 8 standard deviations
-    either side (see ``ltrlrng()``). Both curves have area :math:`W`: poor conditions
-    are represented by navigation error only, not by a smaller sweep width, so the
-    book's poor-conditions curve is not reproduced. So the table has 28 ``"model"``, 4
-    ``"schematic"`` and 4 ``"approximation"`` rows. Each ``yours`` line runs as it is
-    (base graphics: ``image()`` of a map's ``t(poc)`` cells for the chapter 3 maps,
-    ``plot()`` or ``matplot()`` of the curves, a dashed rectangle of width :math:`W`
-    and height 1 for the equivalent definite range sensor, two tracks drawn as the
-    curve shifted by half the spacing either way); before 0.1.0 22 of the lines called
-    ``plot()`` methods that do not exist.
+    the same sweep width :math:`W = 0.8`: ideal is the curve itself and poor is the same
+    curve seen through a normal cross-track navigation error of standard deviation 0.3,
+    i.e. the convolution :math:`\\tilde p(x) = \\int p(x - t)\\, \\phi(t / 0.3) / 0.3 \\, dt` computed by
+    the trapezoid rule on 641 points over 8 standard deviations either side (see
+    ``ltrlrng()``). Both curves have area :math:`W`: poor conditions are represented by
+    navigation error only, not by a smaller sweep width, so the book's poor-conditions
+    curve is not reproduced. So the table has 28 ``"model"``, 4 ``"schematic"`` and 4
+    ``"approximation"`` rows. Each ``yours`` line runs as it is (base graphics:
+    ``image()`` of a map's ``t(poc)`` cells for the chapter 3 maps, ``plot()`` or
+    ``matplot()`` of the curves, a dashed rectangle of width :math:`W` and height 1 for
+    the equivalent definite range sensor, two tracks drawn as the curve shifted by half
+    the spacing either way); before 0.1.0 22 of the lines called ``plot()`` methods
+    that do not exist.
 
     **References**
 
@@ -19000,34 +19003,34 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19035,15 +19038,15 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19051,8 +19054,8 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -19194,34 +19197,34 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19229,15 +19232,15 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19245,8 +19248,8 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -19378,34 +19381,34 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19413,15 +19416,15 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19429,8 +19432,8 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -19563,34 +19566,34 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19598,15 +19601,15 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19614,8 +19617,8 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -19751,34 +19754,34 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19786,15 +19789,15 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19802,8 +19805,8 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -19943,34 +19946,34 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
 
        \\sigma_y = a_y x (1 + c x)^{-1/2}, \\qquad \\sigma_z = a_z x (1 + b_z x)^{e_z},
 
-    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004
-    urban, and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural
-    A: 0.22, 0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban
-    D: 0.16, 0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity,
-    :math:`d` the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures
-    and :math:`u` the wind speed, the buoyancy flux and the final rise are
+    :math:`x` the downwind distance in metres, :math:`c = 0.0001` rural and 0.0004 urban,
+    and :math:`(a_y, a_z, b_z, e_z)` Briggs's coefficients of the class (rural A: 0.22,
+    0.20, 0, 0; D: 0.08, 0.06, 0.0015, -1/2; F: 0.04, 0.016, 0.0003, -1; urban D: 0.16,
+    0.14, 0.0003, -1/2). ``briggs()``: with :math:`v_s` the exit velocity, :math:`d`
+    the diameter, :math:`T_s` and :math:`T_a` the stack and air temperatures and
+    :math:`u` the wind speed, the buoyancy flux and the final rise are
 
     .. math::
 
        F = \\frac{g v_s d^2 (T_s - T_a)}{4 T_s}, \\qquad \\Delta h = \\frac{21.425 F^{3/4}}{u} \\ (F < 55), \\quad \\frac{38.71 F^{3/5}}{u} \\ (F \\ge 55)
 
-    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E
-    and F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
+    for classes A-D, reached at :math:`x_f = 49 F^{5/8}` or :math:`119 F^{2/5}`; for E and
+    F, with :math:`s = g \\, (d\\theta/dz) / T_a`,
 
     .. math::
 
        \\Delta h = 2.6 \\Big(\\frac{F}{u s}\\Big)^{1/3}, \\qquad x_f = \\frac{2.0715 \\, u}{\\sqrt{s}};
 
-    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)`
-    (Briggs 1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
+    before :math:`x_f` the rise is :math:`\\min(1.6 F^{1/3} x^{2/3} / u, \\Delta h)` (Briggs
+    1975). ``gplume()``: at a receptor :math:`(x, y, z)` with :math:`x > 0`,
 
     .. math::
 
        C = \\frac{Q}{2 \\pi u \\sigma_y \\sigma_z} \\exp\\Big(-\\frac{y^2}{2\\sigma_y^2}\\Big) V, \\qquad V = \\sum_{j=-J}^{J} \\Big[e^{-(z - h + 2 j L)^2 / (2\\sigma_z^2)} + e^{-(z + h + 2 j L)^2 / (2\\sigma_z^2)}\\Big],
 
     the sigmas at :math:`x`, :math:`h` the effective height, :math:`L` the ``mixh`` and
-    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid)
-    (Turner 1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
+    :math:`J` the ``nimg`` (:math:`J = 0`, ground reflection only, without a lid) (Turner
+    1970). ``gspuff()``: with the sigmas at the travel distance :math:`u t` and
     :math:`\\sigma_x = \\sigma_y`,
 
     .. math::
@@ -19978,15 +19981,15 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
        C = \\frac{M}{(2\\pi)^{3/2} \\sigma_y^2 \\sigma_z} \\exp\\Big(-\\frac{(x - u t)^2 + y^2}{2 \\sigma_y^2}\\Big) V.
 
     ``advdif2d()``: explicit upwind advection, central diffusion, forward Euler, zero
-    boundaries. The explicit scheme is stable when ``|u dt/dx| + |v dt/dy| + 2 (kx
-    dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind advection with
-    forward-time centred-space diffusion); that sum is returned as ``stabn`` with
-    ``stable``. A call outside the bound is not run as given: each step is split into
-    enough sub-steps of a smaller ``dt`` to satisfy it (reported as ``substeps`` and
-    ``dt``), with a warning, so the field is a solution over the same physical time
-    rather than a numerical explosion. The separate ``cfl`` and ``difn`` are reported
-    for reference; each below 1 is necessary, not sufficient. ``lagrprt()``: the random
-    walk
+    boundaries. The explicit scheme is stable when
+    ``|u dt/dx| + |v dt/dy| + 2 (kx dt/dx^2 + ky dt/dy^2) <= 1`` (the von Neumann bound for upwind
+    advection with forward-time centred-space diffusion); that sum is returned as
+    ``stabn`` with ``stable``. A call outside the bound is not run as given: each step
+    is split into enough sub-steps of a smaller ``dt`` to satisfy it (reported as
+    ``substeps`` and ``dt``), with a warning, so the field is a solution over the same
+    physical time rather than a numerical explosion. The separate ``cfl`` and ``difn``
+    are reported for reference; each below 1 is necessary, not sufficient.
+    ``lagrprt()``: the random walk
 
     .. math::
 
@@ -19994,8 +19997,8 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
 
     (Thomson 1987) with an optional counting grid. The standard normals ``xi`` of step
     ``k`` (from 0) come from the splitmix64 uniform stream (Steele, Lea and Flood 2014)
-    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1``
-    for y, through the normal quantile; R's own random number stream is not touched.
+    seeded with ``(seed * 65536 + s) mod 2147483647``, ``s = 2k`` for x and ``2k + 1`` for y,
+    through the normal quantile; R's own random number stream is not touched.
 
     The stability classes run from ``"A"`` (very unstable, sunny with light wind)
     through ``"D"`` (neutral, overcast or windy) to ``"F"`` (stable, clear night with
@@ -20116,10 +20119,10 @@ def plmfld(q: Any, u: Any, h: Any, x: Any, y: Any, z: Any = 0, stab: Any = None,
     Notes
     -----
 
-    Every grid point :math:`(x_i, y_j, z)` is passed to ``gplume`` in one call, with
-    the source at the origin and the wind along :math:`+x`; the field is therefore zero
-    (or vanishingly small) upwind and at :math:`x \\le 0`. The concentration is in the
-    mass unit of ``q`` per cubic metre (grams per cubic metre for ``q`` in grams per
+    Every grid point :math:`(x_i, y_j, z)` is passed to ``gplume`` in one call, with the
+    source at the origin and the wind along :math:`+x`; the field is therefore zero (or
+    vanishingly small) upwind and at :math:`x \\le 0`. The concentration is in the mass
+    unit of ``q`` per cubic metre (grams per cubic metre for ``q`` in grams per
     second). ``dx`` and ``dy`` are the median grid spacings. The cost is one plume
     evaluation per grid point.
 
@@ -20470,10 +20473,10 @@ def attrfrac(rr: Any, expoprev: Any, rrlo: Any = None, rrup: Any = None) -> Any:
 
        PAF = \\frac{p (RR - 1)}{1 + p (RR - 1)},
 
-    with :math:`p` the proportion exposed. With everyone exposed it is :math:`1 -
-    1/RR`. It assumes the relative risk is causal and unconfounded and that removing
-    the exposure changes nothing else. A relative risk below 1 gives a negative
-    fraction (the exposure protects).
+    with :math:`p` the proportion exposed. With everyone exposed it is :math:`1 - 1/RR`.
+    It assumes the relative risk is causal and unconfounded and that removing the
+    exposure changes nothing else. A relative risk below 1 gives a negative fraction
+    (the exposure protects).
 
     When both confidence limits of the RR are given, the fraction's limits are the
     formula applied to them: the formula increases with the RR, so the interval of the
@@ -20766,9 +20769,9 @@ def expconcidx(data: Any, expo: Any, income: Any) -> Any:
 
        CI = \\frac{2}{\\mu} \\, \\mbox{cov}(h_i, R_i) = \\frac{2}{n \\mu} \\sum_i (h_i - \\mu)(R_i - \\bar R)
 
-    with :math:`h_i` the exposure, :math:`\\mu` its mean, :math:`R_i = (rank_i - 0.5) /
-    n` the fractional income rank (tied incomes share their average rank, so the index
-    does not depend on row order) and the population covariance. Negative values mean
+    with :math:`h_i` the exposure, :math:`\\mu` its mean, :math:`R_i = (rank_i - 0.5) / n` the
+    fractional income rank (tied incomes share their average rank, so the index does
+    not depend on row order) and the population covariance. Negative values mean
     lower-income units bear more exposure. Both columns must be numeric: a factor or
     character income is refused rather than ranked by its level codes, and exposures
     must be non-negative.
@@ -20831,9 +20834,9 @@ def onlsmry(x: Any = None) -> Any:
     in two passes, as ``var()`` takes them, so values far from zero keep their digits.
     Memory stays constant in the number of blocks.
 
-    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i -
-    \\bar{x})^k`. Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar
-    x_B - \\bar x_A` and :math:`n = n_A + n_B`, as
+    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
+    Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
+    :math:`n = n_A + n_B`, as
 
     .. math::
 
@@ -20844,16 +20847,16 @@ def onlsmry(x: Any = None) -> Any:
        M_3 = M_{3A} + M_{3B} + \\delta^3 \\frac{n_A n_B (n_A - n_B)}{n^2} + 3 \\delta \\frac{n_A M_{2B} - n_B M_{2A}}{n},
 
     and :math:`M_4` in the same way. ``smrystat()`` reports the sample variance
-    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}`
-    and the excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment
-    estimators, without small-sample correction). ``NA`` values are dropped from every
-    block. Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance
-    for :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n <
-    4`, and both shape statistics for a constant column.
+    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}` and the
+    excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment estimators,
+    without small-sample correction). ``NA`` values are dropped from every block.
+    Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance for
+    :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n < 4`, and
+    both shape statistics for a constant column.
 
     The object is a plain list and is copied on assignment like any other R value, so
-    ``smryupd()`` returns the new accumulator, which must be kept: ``acc <-
-    smryupd(acc, block)``.
+    ``smryupd()`` returns the new accumulator, which must be kept:
+    ``acc <- smryupd(acc, block)``.
 
     Errors: a block that is not numeric or holds an infinite value; an accumulator that
     does not come from ``onlsmry()``.
@@ -20912,9 +20915,9 @@ def smryupd(acc: Any, x: Any) -> Any:
     in two passes, as ``var()`` takes them, so values far from zero keep their digits.
     Memory stays constant in the number of blocks.
 
-    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i -
-    \\bar{x})^k`. Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar
-    x_B - \\bar x_A` and :math:`n = n_A + n_B`, as
+    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
+    Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
+    :math:`n = n_A + n_B`, as
 
     .. math::
 
@@ -20925,16 +20928,16 @@ def smryupd(acc: Any, x: Any) -> Any:
        M_3 = M_{3A} + M_{3B} + \\delta^3 \\frac{n_A n_B (n_A - n_B)}{n^2} + 3 \\delta \\frac{n_A M_{2B} - n_B M_{2A}}{n},
 
     and :math:`M_4` in the same way. ``smrystat()`` reports the sample variance
-    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}`
-    and the excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment
-    estimators, without small-sample correction). ``NA`` values are dropped from every
-    block. Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance
-    for :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n <
-    4`, and both shape statistics for a constant column.
+    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}` and the
+    excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment estimators,
+    without small-sample correction). ``NA`` values are dropped from every block.
+    Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance for
+    :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n < 4`, and
+    both shape statistics for a constant column.
 
     The object is a plain list and is copied on assignment like any other R value, so
-    ``smryupd()`` returns the new accumulator, which must be kept: ``acc <-
-    smryupd(acc, block)``.
+    ``smryupd()`` returns the new accumulator, which must be kept:
+    ``acc <- smryupd(acc, block)``.
 
     Errors: a block that is not numeric or holds an infinite value; an accumulator that
     does not come from ``onlsmry()``.
@@ -20992,9 +20995,9 @@ def smrymrg(a: Any, b: Any) -> Any:
     in two passes, as ``var()`` takes them, so values far from zero keep their digits.
     Memory stays constant in the number of blocks.
 
-    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i -
-    \\bar{x})^k`. Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar
-    x_B - \\bar x_A` and :math:`n = n_A + n_B`, as
+    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
+    Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
+    :math:`n = n_A + n_B`, as
 
     .. math::
 
@@ -21005,16 +21008,16 @@ def smrymrg(a: Any, b: Any) -> Any:
        M_3 = M_{3A} + M_{3B} + \\delta^3 \\frac{n_A n_B (n_A - n_B)}{n^2} + 3 \\delta \\frac{n_A M_{2B} - n_B M_{2A}}{n},
 
     and :math:`M_4` in the same way. ``smrystat()`` reports the sample variance
-    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}`
-    and the excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment
-    estimators, without small-sample correction). ``NA`` values are dropped from every
-    block. Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance
-    for :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n <
-    4`, and both shape statistics for a constant column.
+    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}` and the
+    excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment estimators,
+    without small-sample correction). ``NA`` values are dropped from every block.
+    Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance for
+    :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n < 4`, and
+    both shape statistics for a constant column.
 
     The object is a plain list and is copied on assignment like any other R value, so
-    ``smryupd()`` returns the new accumulator, which must be kept: ``acc <-
-    smryupd(acc, block)``.
+    ``smryupd()`` returns the new accumulator, which must be kept:
+    ``acc <- smryupd(acc, block)``.
 
     Errors: a block that is not numeric or holds an infinite value; an accumulator that
     does not come from ``onlsmry()``.
@@ -21070,9 +21073,9 @@ def smrystat(acc: Any) -> Any:
     in two passes, as ``var()`` takes them, so values far from zero keep their digits.
     Memory stays constant in the number of blocks.
 
-    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i -
-    \\bar{x})^k`. Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar
-    x_B - \\bar x_A` and :math:`n = n_A + n_B`, as
+    The state is :math:`(n, \\bar{x}, M_2, M_3, M_4)` with :math:`M_k = \\sum (x_i - \\bar{x})^k`.
+    Two states :math:`A` and :math:`B` merge, with :math:`\\delta = \\bar x_B - \\bar x_A` and
+    :math:`n = n_A + n_B`, as
 
     .. math::
 
@@ -21083,16 +21086,16 @@ def smrystat(acc: Any) -> Any:
        M_3 = M_{3A} + M_{3B} + \\delta^3 \\frac{n_A n_B (n_A - n_B)}{n^2} + 3 \\delta \\frac{n_A M_{2B} - n_B M_{2A}}{n},
 
     and :math:`M_4` in the same way. ``smrystat()`` reports the sample variance
-    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}`
-    and the excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment
-    estimators, without small-sample correction). ``NA`` values are dropped from every
-    block. Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance
-    for :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n <
-    4`, and both shape statistics for a constant column.
+    :math:`M_2 / (n - 1)`, the moment skewness :math:`g_1 = (M_3/n) / (M_2/n)^{3/2}` and the
+    excess kurtosis :math:`g_2 = (M_4/n) / (M_2/n)^2 - 3` (the biased moment estimators,
+    without small-sample correction). ``NA`` values are dropped from every block.
+    Undefined quantities are ``NaN``: the mean for :math:`n = 0`, the variance for
+    :math:`n < 2`, the skewness for :math:`n < 3` and the kurtosis for :math:`n < 4`, and
+    both shape statistics for a constant column.
 
     The object is a plain list and is copied on assignment like any other R value, so
-    ``smryupd()`` returns the new accumulator, which must be kept: ``acc <-
-    smryupd(acc, block)``.
+    ``smryupd()`` returns the new accumulator, which must be kept:
+    ``acc <- smryupd(acc, block)``.
 
     Errors: a block that is not numeric or holds an infinite value; an accumulator that
     does not come from ``onlsmry()``.
@@ -21147,9 +21150,9 @@ def rsvidx(n: Any, k: Any, seed: Any = 42) -> Any:
 
     The first ``k`` items fill the reservoir; item :math:`i > k` then replaces a
     uniformly chosen slot with probability :math:`k / i` (a draw :math:`t` uniform on
-    :math:`1, \\dots, i` replaces slot :math:`t` when :math:`t \\le k`), so after
-    :math:`n` items every item is in the sample with probability :math:`k / n` (Vitter
-    1985). The positions are returned sorted.
+    :math:`1, \\dots, i` replaces slot :math:`t` when :math:`t \\le k`), so after :math:`n`
+    items every item is in the sample with probability :math:`k / n` (Vitter 1985). The
+    positions are returned sorted.
 
     The stream is sampled with the package's own generator seeded by ``seed``, not R's,
     so the sample is reproducible and R's random stream is left alone. The generator is
@@ -21212,9 +21215,9 @@ def rsvsmp(x: Any, k: Any, seed: Any = 42) -> Any:
 
     The first ``k`` items fill the reservoir; item :math:`i > k` then replaces a
     uniformly chosen slot with probability :math:`k / i` (a draw :math:`t` uniform on
-    :math:`1, \\dots, i` replaces slot :math:`t` when :math:`t \\le k`), so after
-    :math:`n` items every item is in the sample with probability :math:`k / n` (Vitter
-    1985). The positions are returned sorted.
+    :math:`1, \\dots, i` replaces slot :math:`t` when :math:`t \\le k`), so after :math:`n`
+    items every item is in the sample with probability :math:`k / n` (Vitter 1985). The
+    positions are returned sorted.
 
     The stream is sampled with the package's own generator seeded by ``seed``, not R's,
     so the sample is reproducible and R's random stream is left alone. The generator is
@@ -21275,23 +21278,23 @@ def dstnskch(x: Any, p: Any = 14, regstr: Any = None) -> Any:
     Notes
     -----
 
-    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p`
-    registers; the register keeps the longest run of leading zeros (plus one) seen in
-    the remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et
-    al. (2007),
+    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p` registers;
+    the register keeps the longest run of leading zeros (plus one) seen in the
+    remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et al.
+    (2007),
 
     .. math::
 
        \\hat N = \\frac{\\alpha_m m^2}{\\sum_j 2^{-M_j}}, \\qquad \\alpha_m = \\frac{0.7213}{1 + 1.079 / m}
 
     (0.673, 0.697 and 0.709 for :math:`m` = 16, 32 and 64), with :math:`M_j` the
-    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0,
-    linear counting :math:`m \\log(m / V)` is used instead.
+    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0, linear
+    counting :math:`m \\log(m / V)` is used instead.
 
-    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so
-    0.8% at the default. It is an estimate: ``length(unique(x))`` is exact when the
-    column fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator
-    switches to linear counting, which is near-exact in that range.
+    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so 0.8%
+    at the default. It is an estimate: ``length(unique(x))`` is exact when the column
+    fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator switches to
+    linear counting, which is near-exact in that range.
 
     Values are hashed with SHA-256 (FIPS 180-4) of their UTF-8 text, so the sketch is
     identical on every platform and across sessions. Values are compared as text
@@ -21349,23 +21352,23 @@ def dstncnt(regstr: Any) -> Any:
     Notes
     -----
 
-    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p`
-    registers; the register keeps the longest run of leading zeros (plus one) seen in
-    the remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et
-    al. (2007),
+    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p` registers;
+    the register keeps the longest run of leading zeros (plus one) seen in the
+    remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et al.
+    (2007),
 
     .. math::
 
        \\hat N = \\frac{\\alpha_m m^2}{\\sum_j 2^{-M_j}}, \\qquad \\alpha_m = \\frac{0.7213}{1 + 1.079 / m}
 
     (0.673, 0.697 and 0.709 for :math:`m` = 16, 32 and 64), with :math:`M_j` the
-    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0,
-    linear counting :math:`m \\log(m / V)` is used instead.
+    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0, linear
+    counting :math:`m \\log(m / V)` is used instead.
 
-    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so
-    0.8% at the default. It is an estimate: ``length(unique(x))`` is exact when the
-    column fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator
-    switches to linear counting, which is near-exact in that range.
+    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so 0.8%
+    at the default. It is an estimate: ``length(unique(x))`` is exact when the column
+    fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator switches to
+    linear counting, which is near-exact in that range.
 
     Values are hashed with SHA-256 (FIPS 180-4) of their UTF-8 text, so the sketch is
     identical on every platform and across sessions. Values are compared as text
@@ -21424,23 +21427,23 @@ def skchmrg(a: Any, b: Any) -> Any:
     Notes
     -----
 
-    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p`
-    registers; the register keeps the longest run of leading zeros (plus one) seen in
-    the remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et
-    al. (2007),
+    Each value is hashed and the first ``p`` bits pick one of :math:`m = 2^p` registers;
+    the register keeps the longest run of leading zeros (plus one) seen in the
+    remaining bits. The estimate is the bias-corrected harmonic mean of Flajolet et al.
+    (2007),
 
     .. math::
 
        \\hat N = \\frac{\\alpha_m m^2}{\\sum_j 2^{-M_j}}, \\qquad \\alpha_m = \\frac{0.7213}{1 + 1.079 / m}
 
     (0.673, 0.697 and 0.709 for :math:`m` = 16, 32 and 64), with :math:`M_j` the
-    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0,
-    linear counting :math:`m \\log(m / V)` is used instead.
+    register values. When :math:`\\hat N \\le 2.5 m` and :math:`V > 0` registers are 0, linear
+    counting :math:`m \\log(m / V)` is used instead.
 
-    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so
-    0.8% at the default. It is an estimate: ``length(unique(x))`` is exact when the
-    column fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator
-    switches to linear counting, which is near-exact in that range.
+    The estimate carries a relative standard error of about ``1.04 / sqrt(2^p)``, so 0.8%
+    at the default. It is an estimate: ``length(unique(x))`` is exact when the column
+    fits in memory. Below roughly ``2.5 * 2^p`` distinct values the estimator switches to
+    linear counting, which is near-exact in that range.
 
     Values are hashed with SHA-256 (FIPS 180-4) of their UTF-8 text, so the sketch is
     identical on every platform and across sessions. Values are compared as text
@@ -21488,8 +21491,8 @@ def sctidy(x: Any) -> Any:
     Returns
     -------
     The data frame with ``VALUE`` numeric and a factor column ``quality`` with levels
-    ``"ok"``, ``"E"``, ``"F"``, ``"x"``, ``".."``, ``"..."``, of class ``c("sctidy",
-    "data.frame")``.
+    ``"ok"``, ``"E"``, ``"F"``, ``"x"``, ``".."``, ``"..."``, of class
+    ``c("sctidy", "data.frame")``.
 
     .. rdoc end
 
@@ -21516,8 +21519,8 @@ def sctidy(x: Any) -> Any:
 
     A label that names two members of one dimension (the census tables repeat labels
     under different parents, and the file drops the hierarchy) gets its member number
-    from the coordinate: ``"Without children [3]"`` and ``"Without children [7]"``.
-    Other labels are left as they are.
+    from the coordinate: ``"Without children [3]"`` and ``"Without children [7]"``. Other
+    labels are left as they are.
 
     **References**
 
@@ -21549,8 +21552,8 @@ def qltyrcd(x: Any, suppr: Any = None, caution: Any = None) -> Any:
     x
         The flags, one per row.
     suppr
-        Flags meaning the value must not be used (it becomes ``"x"``); default ``c("F",
-        "x", "..", "...")``, Statistics Canada's.
+        Flags meaning the value must not be used (it becomes ``"x"``); default
+        ``c("F", "x", "..", "...")``, Statistics Canada's.
     caution
         Flags meaning the value may be used with caution (it becomes ``"E"``); default
         ``"E"``.
@@ -21627,10 +21630,10 @@ def limfrom(est: Any, se: Any = None, cv: Any = None, moe: Any = None, moelev: A
     -----
 
     With an estimate :math:`e` and :math:`z = \\Phi^{-1}(1 - \\alpha/2)` for the level
-    wanted, a standard error :math:`s` gives :math:`e \\pm z s`; a coefficient of
-    variation :math:`c` (in percent) gives :math:`s = e c / 100`; a margin of error
-    :math:`m` at level ``moelev`` (the American Community Survey publishes 90% margins)
-    gives :math:`s = m / z_{moe}`. The limits are symmetric on the estimate's scale.
+    wanted, a standard error :math:`s` gives :math:`e \\pm z s`; a coefficient of variation
+    :math:`c` (in percent) gives :math:`s = e c / 100`; a margin of error :math:`m` at level
+    ``moelev`` (the American Community Survey publishes 90% margins) gives
+    :math:`s = m / z_{moe}`. The limits are symmetric on the estimate's scale.
 
     .. rdoc end
 
@@ -21679,9 +21682,9 @@ def indgap(data: Any, grp: Any, est: Any, lower: Any, upper: Any, ref: Any = "No
         The confidence level of the published intervals and of the ones returned
         (default 0.95).
     pooled
-        Optional labels of the rows that pool other groups (for example ``"Aboriginal
-        and Torres Strait Islander"`` beside its parts, or a Total Indigenous row); by
-        default the labels described in Details. Each label must be a group of
+        Optional labels of the rows that pool other groups (for example
+        ``"Aboriginal and Torres Strait Islander"`` beside its parts, or a Total Indigenous
+        row); by default the labels described in Details. Each label must be a group of
         ``data``: one that matches no row (a typo) is refused rather than ignored.
 
     Returns
@@ -21699,22 +21702,22 @@ def indgap(data: Any, grp: Any, est: Any, lower: Any, upper: Any, ref: Any = "No
     Notes
     -----
 
-    Each published interval gives a standard error, :math:`s = (u - l) / (2 z)`, on the
-    scale of the estimate for the difference and on the log scale, :math:`\\sigma =
-    (\\log u - \\log l) / (2 z)`, for the ratio, with :math:`z = \\Phi^{-1}(1 -
-    \\alpha/2)`. This takes the interval as symmetric on that scale; for asymmetric
-    (gamma, logit, Wilson) limits it averages the two sides. With a standard error, a
-    coefficient of variation or a margin of error instead of limits, make limits with
-    ``limfrom`` first. The groups are treated as independent samples, so the standard
-    error of a difference is :math:`\\sqrt{s_g^2 + s_r^2}` and of a log ratio
-    :math:`\\sqrt{\\sigma_g^2 + \\sigma_r^2}`. Disjoint domains of one survey are nearly
-    independent but not exactly (they share the design's strata and clusters): the
-    intervals are approximations, and the exact ones need the survey's replicate
-    weights (for Statistics Canada's surveys, in its Research Data Centres). The
-    reference must not contain the groups: compare with non-Indigenous people, not with
-    a total, whose covariance with each group is large and positive (the function warns
-    when the reference looks like a total). A lower limit of 0 (a limit cut at zero)
-    leaves the ratio's interval ``NA``.
+    Each published interval gives a standard error, :math:`s = (u - l) / (2 z)`, on the scale
+    of the estimate for the difference and on the log scale,
+    :math:`\\sigma = (\\log u - \\log l) / (2 z)`, for the ratio, with
+    :math:`z = \\Phi^{-1}(1 - \\alpha/2)`. This takes the interval as symmetric on that
+    scale; for asymmetric (gamma, logit, Wilson) limits it averages the two sides. With
+    a standard error, a coefficient of variation or a margin of error instead of
+    limits, make limits with ``limfrom`` first. The groups are treated as independent
+    samples, so the standard error of a difference is :math:`\\sqrt{s_g^2 + s_r^2}` and of
+    a log ratio :math:`\\sqrt{\\sigma_g^2 + \\sigma_r^2}`. Disjoint domains of one survey
+    are nearly independent but not exactly (they share the design's strata and
+    clusters): the intervals are approximations, and the exact ones need the survey's
+    replicate weights (for Statistics Canada's surveys, in its Research Data Centres).
+    The reference must not contain the groups: compare with non-Indigenous people, not
+    with a total, whose covariance with each group is large and positive (the function
+    warns when the reference looks like a total). A lower limit of 0 (a limit cut at
+    zero) leaves the ratio's interval ``NA``.
 
     Distinctions-based: each group is compared on its own. A row that pools groups is
     kept but marked ``poogrp = TRUE``, since a pooled figure can hide what differs
@@ -21775,9 +21778,9 @@ def genexpo(parent: Any, gparent: Any, partial: Any = "na") -> Any:
     unknown answer may hide an attendance, so the count is unknown (``NA``) whenever an
     unknown answer could change it: always when the known answer is ``FALSE``, and,
     with ``partial = "na"`` (the default), also when the known answer is ``TRUE`` (the
-    count is 1 or 2). ``partial = "lowerbnd"`` codes that case 1, a lower bound: it
-    keeps the person but can classify them a level too low, which biases a trend toward
-    no effect.
+    count is 1 or 2). ``partial = "lowerbnd"`` codes that case 1, a lower bound: it keeps
+    the person but can classify them a level too low, which biases a trend toward no
+    effect.
 
     In symbols, with :math:`p, g \\in \\{0, 1, \\mathrm{NA}\\}` the answers for parents and
     grandparents,
@@ -21844,14 +21847,14 @@ def exptrnd(cases: Any, n: Any, dose: Any = None, conflvl: Any = 0.95) -> Any:
     Notes
     -----
 
-    With :math:`a_k` cases and :math:`b_k = n_k - a_k` non-cases at level :math:`k`,
-    the odds ratio against the lowest level is :math:`(a_k/b_k)/(a_1/b_1)`, with
-    Woolf's interval :math:`\\exp\\{\\log OR \\pm z\\sqrt{1/a_k + 1/b_k + 1/a_1 + 1/b_1}\\}`.
-    When any cell is empty, one half is added to every cell of every level
-    (Haldane-Anscombe), so every odds ratio is finite. The trend test is the
-    Cochran-Armitage test (``prop.trend.test``) with the levels as scores. Counts must
-    be unweighted. For a complex survey, take the weighted analysis from the survey
-    itself (``svymx``): this function is for published or aggregated counts.
+    With :math:`a_k` cases and :math:`b_k = n_k - a_k` non-cases at level :math:`k`, the
+    odds ratio against the lowest level is :math:`(a_k/b_k)/(a_1/b_1)`, with Woolf's
+    interval :math:`\\exp\\{\\log OR \\pm z\\sqrt{1/a_k + 1/b_k + 1/a_1 + 1/b_1}\\}`. When any cell is
+    empty, one half is added to every cell of every level (Haldane-Anscombe), so every
+    odds ratio is finite. The trend test is the Cochran-Armitage test
+    (``prop.trend.test``) with the levels as scores. Counts must be unweighted. For a
+    complex survey, take the weighted analysis from the survey itself (``svymx``): this
+    function is for published or aggregated counts.
 
     **References**
 
@@ -22018,26 +22021,27 @@ def mhcont(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, hope
     community and culture, a sense of meaning and of how one's life fits into creation,
     and purpose in daily life. It has no numeric scoring, and no survey table measures
     the four directions as the Framework defines them. This function takes the
-    indicators a user names as proxies for each (``hope = "Always or often has a
-    hopeful outlook"``, ...), reports each direction's level (the mean of its proxies,
-    their standard errors combined as independent; the proxies share respondents, so if
-    they are positively correlated that standard error is too small), marks every row
-    as a proxy, and reports a direction given no proxy as missing rather than filling
-    it from another. One indicator named for two directions (Statistics Canada asks
-    about meaning and purpose together) is used for both and marked ``shared``.
+    indicators a user names as proxies for each
+    (``hope = "Always or often has a hopeful outlook"``, ...), reports each direction's level
+    (the mean of its proxies, their standard errors combined as independent; the
+    proxies share respondents, so if they are positively correlated that standard error
+    is too small), marks every row as a proxy, and reports a direction given no proxy
+    as missing rather than filling it from another. One indicator named for two
+    directions (Statistics Canada asks about meaning and purpose together) is used for
+    both and marked ``shared``.
 
     The result is read as a ``welprof``. For the balance across the directions, call
-    ``holbal`` on the rows with a proxy (``x[x$domain != "no published proxy", ]``,
-    with ``"domain"`` as its domain column): a missing direction otherwise leaves the
+    ``holbal`` on the rows with a proxy (``x[x$domain != "no published proxy", ]``, with
+    ``"domain"`` as its domain column): a missing direction otherwise leaves the
     balance ``NA``, and a shared proxy counts once per direction it serves, so give
     such directions half weight. Other frameworks of wellness (Te Whare Tapa Wha, the
     Social and Emotional Wellbeing domains, a Nation's own) take the same route through
     ``welprof`` and ``holbal``, which accept any set of domains.
 
     In symbols, with :math:`z = \\Phi^{-1}((1 + \\gamma)/2)` and the published limits
-    :math:`(l_j, u_j)` of proxy :math:`j`, its standard error is taken as :math:`s_j =
-    (u_j - l_j)/(2z)` (a symmetric normal interval), and a direction with :math:`k`
-    proxies gets
+    :math:`(l_j, u_j)` of proxy :math:`j`, its standard error is taken as
+    :math:`s_j = (u_j - l_j)/(2z)` (a symmetric normal interval), and a direction with
+    :math:`k` proxies gets
 
     .. math::
 
@@ -22213,11 +22217,11 @@ def connassoc(data: Any, place: Any, x: Any, y: Any, xlo: Any = None, xup: Any =
     that connection has a testable shadow: where more people are on the land (or
     belong, or finish school), do more report wellness? This function measures it by
     Spearman's :math:`\\rho`. Its p-value is exact when there are at most 8 places (over
-    all :math:`n!` orderings) and a Monte Carlo estimate otherwise (:math:`(b + 1)/(R +
-    1)` for :math:`b` of :math:`R` = ``reps`` random orderings at least as extreme).
-    Each estimate carries sampling error, so ``rholo`` and ``rhoup`` are the quantiles
-    of :math:`\\rho` over ``reps`` draws of both indicators from normal distributions
-    with their published standard errors. That is a sensitivity band, not a confidence
+    all :math:`n!` orderings) and a Monte Carlo estimate otherwise (:math:`(b + 1)/(R + 1)`
+    for :math:`b` of :math:`R` = ``reps`` random orderings at least as extreme). Each
+    estimate carries sampling error, so ``rholo`` and ``rhoup`` are the quantiles of
+    :math:`\\rho` over ``reps`` draws of both indicators from normal distributions with
+    their published standard errors. That is a sensitivity band, not a confidence
     interval for a correlation across places: it shows how much the published sampling
     error alone moves :math:`\\rho` for these places, it is pulled toward 0 (noise is
     added to estimates that are already noisy), and it ignores the sampling of the
@@ -22324,11 +22328,11 @@ def healchg(data: Any, grp: Any, ind: Any, prd: Any, est: Any, lower: Any, upper
 
     Stewart (2008) describes Indigenous mental health as wellness and as a process of
     healing; a process is seen in change. The change :math:`p_2 - p_1` has the interval
-    :math:`p_2 - p_1 \\pm z\\sqrt{s_1^2 + s_2^2}`, with the standard errors from the
-    published intervals and the two periods' samples independent (separate cycles of a
-    survey are). A change is only as comparable as the two periods' questions and
-    designs: Statistics Canada flags breaks in a series, and a change across one is not
-    a change in the people.
+    :math:`p_2 - p_1 \\pm z\\sqrt{s_1^2 + s_2^2}`, with the standard errors from the published
+    intervals and the two periods' samples independent (separate cycles of a survey
+    are). A change is only as comparable as the two periods' questions and designs:
+    Statistics Canada flags breaks in a series, and a change across one is not a change
+    in the people.
 
     **Acknowledgement**
 
@@ -22412,12 +22416,12 @@ def commidx(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, w: 
     mental distress) and protective factors (among them cultural continuity, social
     equity, family strength, healthy child development). How much each matters is a
     judgement for the people the index describes, so the function takes the weights as
-    given: positive for protective, negative for risk. The index is :math:`\\sum_i w_i
-    p_i / \\sum_i |w_i|`, with standard error :math:`\\sqrt{\\sum_i w_i^2 s_i^2} / \\sum_i
-    |w_i|` from the published intervals (independent estimates). It is a summary of the
-    indicators under the weights given; with other weights it ranks places otherwise,
-    and it is never a ranking of Nations or communities on their culture. For Inuit
-    regions, use Inuit data only.
+    given: positive for protective, negative for risk. The index is
+    :math:`\\sum_i w_i p_i / \\sum_i |w_i|`, with standard error
+    :math:`\\sqrt{\\sum_i w_i^2 s_i^2} / \\sum_i |w_i|` from the published intervals
+    (independent estimates). It is a summary of the indicators under the weights given;
+    with other weights it ranks places otherwise, and it is never a ranking of Nations
+    or communities on their culture. For Inuit regions, use Inuit data only.
 
     **References**
 
@@ -22541,22 +22545,22 @@ def scests(x: Any) -> Any:
     - ``"Standard error"``.
 
     A limit that names its measure is matched to it (ignoring case and spacing); one
-    that names none, or a name that fits several measures (``"potential years of life
-    lost"`` in a table with a number, a crude rate and an age-standardised rate of
-    them), is matched to the measure with the same unit (``UOM``) whose estimates it
-    contains in every cell, and left unmatched (said in the attribute ``unmatched``) if
-    no single measure fits. A coefficient of variation :math:`c` (in percent) gives
-    log-normal limits :math:`e \\exp(\\mp z \\sqrt{\\log(1 + (c/100)^2)})`, which stay
-    positive however large :math:`c` is; a standard error :math:`s` the limits :math:`e
-    \\mp z s`; the column ``cisou`` says which (``"published"``, ``"cv"`` or ``"se"``).
-    When the unit of measure (``UOM``) of the estimate starts with "Percent", the
-    limits computed so are cut at 0 and 100, the range of a percentage; other units are
-    left as they are, and so are published limits. Published limits that do not contain
-    their own estimate (it happens: a 100% with limits 85.5 to 98.6 in table
-    41-10-0012) are kept as published and marked ``"inconsistent"``; every comparison
-    of the family warns and leaves such a row out. A limit is matched to a measure when
-    it fits 95% of the cells. Labels are read in English: use the English-language
-    tables.
+    that names none, or a name that fits several measures
+    (``"potential years of life lost"`` in a table with a number, a crude rate and an
+    age-standardised rate of them), is matched to the measure with the same unit
+    (``UOM``) whose estimates it contains in every cell, and left unmatched (said in
+    the attribute ``unmatched``) if no single measure fits. A coefficient of variation
+    :math:`c` (in percent) gives log-normal limits
+    :math:`e \\exp(\\mp z \\sqrt{\\log(1 + (c/100)^2)})`, which stay positive however large
+    :math:`c` is; a standard error :math:`s` the limits :math:`e \\mp z s`; the column
+    ``cisou`` says which (``"published"``, ``"cv"`` or ``"se"``). When the unit of
+    measure (``UOM``) of the estimate starts with "Percent", the limits computed so are
+    cut at 0 and 100, the range of a percentage; other units are left as they are, and
+    so are published limits. Published limits that do not contain their own estimate
+    (it happens: a 100% with limits 85.5 to 98.6 in table 41-10-0012) are kept as
+    published and marked ``"inconsistent"``; every comparison of the family warns and
+    leaves such a row out. A limit is matched to a measure when it fits 95% of the
+    cells. Labels are read in English: use the English-language tables.
 
     Every other column but the metadata (``VECTOR``, ``COORDINATE``, ``UOM``, ...)
     identifies the cell, ``DGUID`` among them (one place name can name several
@@ -22646,15 +22650,15 @@ def ordcmp(data: Any, grp: Any, cat: Any, est: Any, lower: Any, upper: Any, lvls
     reference as the standard (Bross 1958). 0.5 is no difference; :math:`2A - 1` is
     Cliff's :math:`\\delta`, the share rating higher less the share rating lower.
 
-    Its variance is that of the two-sample U statistic, :math:`\\sigma_1^2 / n_1 +
-    \\sigma_0^2 / n_0`, with :math:`\\sigma_1^2` the variance over the group of each
-    category's placement in the reference and :math:`\\sigma_0^2` the converse (Brunner
-    and Munzel 2000). The sample sizes are the effective ones the published limits
-    imply: for each category, :math:`n = p(1 - p) / s^2` with :math:`s` the standard
-    error from the limits' width, taking the median over the categories. That carries
-    the design effect of the survey's weights and clusters, which the counts of persons
-    (population totals) do not. The interval is built on the logit scale, so it stays
-    inside 0 and 1.
+    Its variance is that of the two-sample U statistic,
+    :math:`\\sigma_1^2 / n_1 + \\sigma_0^2 / n_0`, with :math:`\\sigma_1^2` the variance over
+    the group of each category's placement in the reference and :math:`\\sigma_0^2` the
+    converse (Brunner and Munzel 2000). The sample sizes are the effective ones the
+    published limits imply: for each category, :math:`n = p(1 - p) / s^2` with :math:`s` the
+    standard error from the limits' width, taking the median over the categories. That
+    carries the design effect of the survey's weights and clusters, which the counts of
+    persons (population totals) do not. The interval is built on the logit scale, so it
+    stays inside 0 and 1.
 
     The categories given in ``lvls`` are taken as the whole scale: rows for totals, for
     combined categories (Excellent or very good) and for not specified are left out,
@@ -22740,8 +22744,8 @@ def stdprev(est: Any, lower: Any, upper: Any, std: Any, grp: Any = None, qual: A
     Notes
     -----
 
-    With estimates :math:`p_i`, standard errors :math:`s_i = (u_i - l_i) / (2z)` and
-    standard weights :math:`w_i` (the standard's shares), the standardised estimate is
+    With estimates :math:`p_i`, standard errors :math:`s_i = (u_i - l_i) / (2z)` and standard
+    weights :math:`w_i` (the standard's shares), the standardised estimate is
     :math:`\\sum w_i p_i` with standard error :math:`\\sqrt{\\sum w_i^2 s_i^2}`, the age
     groups being disjoint domains of the survey (treated as independent: see
     ``indgap``). The interval is normal, cut at 0 and at ``scale``. A group with a
@@ -22986,10 +22990,10 @@ def holbal(data: Any, grp: Any, domain: Any, est: Any, lower: Any, upper: Any, w
     only at equal levels, so noise in the levels tends to pull the draws below
     :math:`\\hat B` (:math:`B` is not concave; the direction of the bias is seen in the
     draws, not guaranteed): the percentile interval is shifted back by the draws' mean
-    bias (:math:`\\bar B^* - \\hat B`), kept inside :math:`(0, 1]` and widened if need be
-    to contain :math:`\\hat B`. The level's interval is normal. A group with a
-    suppressed or missing domain, or one whose published interval misses its own
-    estimate, has no balance: the domain is not imputed.
+    bias (:math:`\\bar B^* - \\hat B`), kept inside :math:`(0, 1]` and widened if need be to
+    contain :math:`\\hat B`. The level's interval is normal. A group with a suppressed or
+    missing domain, or one whose published interval misses its own estimate, has no
+    balance: the domain is not imputed.
 
     What the domains mean, and which indicators stand for each, is for the communities
     to say; the published tables have few measures of spiritual wellness, and a domain
@@ -23073,13 +23077,13 @@ def dualcont(x: Any, well: Any, distress: Any, conflvl: Any = 0.95) -> Any:
     That is how Indigenous scholars of mental health describe it too, as wellness and
     as a process of healing rather than as illness alone (Stewart 2008). Plotting the
     groups on both axes keeps a strength visible beside the burden it sits next to. The
-    ``strratio`` is :math:`R = W / D`, wellness over distress, with the log-normal
-    interval :math:`\\exp\\{\\log R \\pm z\\sqrt{\\sigma_W^2 + \\sigma_D^2}\\}` from the two
-    published intervals: above 1, more people report the wellness than the distress.
-    The two estimates come from the same respondents; their covariance is not
-    published, so the interval treats them as independent and is too narrow when they
-    are negatively correlated, as answers about wellness and distress usually are. Any
-    two indicators on one scale can be set against each other.
+    ``strratio`` is :math:`R = W / D`, wellness over distress, with the log-normal interval
+    :math:`\\exp\\{\\log R \\pm z\\sqrt{\\sigma_W^2 + \\sigma_D^2}\\}` from the two published
+    intervals: above 1, more people report the wellness than the distress. The two
+    estimates come from the same respondents; their covariance is not published, so the
+    interval treats them as independent and is too narrow when they are negatively
+    correlated, as answers about wellness and distress usually are. Any two indicators
+    on one scale can be set against each other.
 
     **Acknowledgement**
 
@@ -23237,11 +23241,11 @@ def profshr(x: Any, num: Any, den: Any = None, smpfrac: Any = 0.25, deff: Any = 
 
        V = \\frac{d (1 - f) p (1 - p)}{f N} + \\frac{c (1 + p^2)}{N^2}.
 
-    The interval is Wilson's at the effective sample size :math:`n_e = \\max(p(1-p),
-    1/N) / V` (the floor :math:`1/N` keeps a share of 0 or 100% from an infinite
-    :math:`n_e`), so it stays inside 0 and 100. It does not carry non-response (see
-    ``tnrlf``) or the edit and imputation error, so it is narrower than the full error;
-    treat it as a lower bound on the uncertainty.
+    The interval is Wilson's at the effective sample size
+    :math:`n_e = \\max(p(1-p), 1/N) / V` (the floor :math:`1/N` keeps a share of 0 or 100%
+    from an infinite :math:`n_e`), so it stays inside 0 and 100. It does not carry
+    non-response (see ``tnrlf``) or the edit and imputation error, so it is narrower
+    than the full error; treat it as a lower bound on the uncertainty.
 
     **References**
 
@@ -23304,10 +23308,10 @@ def cnsstd(x: Any, grp: Any = "Indigenous identity", geo: Any = "Canada", ages: 
     groups of the rates being standardised.
 
     With :math:`P_a` the population of age group :math:`a` for the group and geography,
-    ``weight`` is :math:`w_a = P_a / \\sum_{a'} P_{a'}`, the sum over the age groups
-    asked for; the weights of direct standardisation, :math:`\\sum_a w_a r_a` for
-    age-specific rates :math:`r_a`. The counts are rounded to multiples of 5 in the
-    profile, and so are the weights' inputs.
+    ``weight`` is :math:`w_a = P_a / \\sum_{a'} P_{a'}`, the sum over the age groups asked
+    for; the weights of direct standardisation, :math:`\\sum_a w_a r_a` for age-specific
+    rates :math:`r_a`. The counts are rounded to multiples of 5 in the profile, and so
+    are the weights' inputs.
 
     **References**
 
@@ -23382,8 +23386,8 @@ def cnscwb(x: Any, dwell: Any = None, groups: Any = None, bounds: Any = None,
     ``cwbscr``).
 
     In symbols, for one group in one geography, with :math:`N_r` the income recipients,
-    :math:`\\bar I` their average income, :math:`P` the population in private
-    households, :math:`(a, b)` = ``bounds`` and all other inputs in per cent,
+    :math:`\\bar I` their average income, :math:`P` the population in private households,
+    :math:`(a, b)` = ``bounds`` and all other inputs in per cent,
 
     .. math::
 
@@ -23492,8 +23496,8 @@ def trchlthgap(health: Any = None, lifeexp: Any = None, infmort: Any = None, sui
     agetot
         The label of the all-ages row in the ``age`` column, one string for both tables
         or two (``health``, then ``suiide``). Default ``NULL``: Statistics Canada's
-        ``"Total, 18 years and over"`` and ``"Total, 15 years and over"``. A table of
-        your own with no ``age`` column is used whole.
+        ``"Total, 18 years and over"`` and ``"Total, 15 years and over"``. A table of your own
+        with no ``age`` column is used whole.
 
     Returns
     -------
@@ -23586,18 +23590,18 @@ def polex(seed: Any = 20240101) -> Any:
     end of the package (the draws are those of R's default generator after
     ``set.seed(seed)``), and the policy functions' examples use it.
 
-    The generating model, for districts :math:`i = 1, \\dots, 20` and months :math:`t =
-    1, \\dots, 36`, with :math:`U` uniform on (0, 1) and :math:`Z` standard normal draws
-    taken in this order (all populations, all district levels, all month effects, then
-    the counts, then the two rates, district by district and month by month):
+    The generating model, for districts :math:`i = 1, \\dots, 20` and months
+    :math:`t = 1, \\dots, 36`, with :math:`U` uniform on (0, 1) and :math:`Z` standard
+    normal draws taken in this order (all populations, all district levels, all month
+    effects, then the counts, then the two rates, district by district and month by
+    month):
 
     .. math::
 
        N_i = \\mathrm{round}(40000 + 210000\\,U_i), \\quad a_i = 30 + 5 Z_i, \\quad m_t = 1.5 Z_t,
 
-    district :math:`i` lies in region :math:`g = ((i - 1) \\bmod 4) + 1`, adopting in
-    month :math:`s_g = 13, 19, 25` or never (:math:`g = 4`), :math:`r_{it} = 1\\{t \\ge
-    s_g\\}`, and
+    district :math:`i` lies in region :math:`g = ((i - 1) \\bmod 4) + 1`, adopting in month
+    :math:`s_g = 13, 19, 25` or never (:math:`g = 4`), :math:`r_{it} = 1\\{t \\ge s_g\\}`, and
 
     .. math::
 
@@ -23608,9 +23612,9 @@ def polex(seed: Any = 20240101) -> Any:
        \\mathrm{crimes}_{it} \\sim \\mathrm{Poisson}(\\lambda_{it} N_i / 10^5), \\quad \\mathrm{crmrate}_{it} = \\lambda_{it} + Z_{it}, \\quad \\mathrm{arrrate}_{it} = 0.4\\,\\lambda_{it} + 1.2\\,r_{it} + 0.8\\,Z'_{it},
 
     the rates rounded to 3 decimals. So the effect of the reform is :math:`-3` on
-    ``crmrate`` (exactly, where :math:`\\lambda > 1` with and without it) and :math:`-3
-    \\times 0.4 + 1.2 = 0` on ``arrrate``, with a common linear trend of 0.05 a month;
-    the adoption is staggered and the effect constant over time and districts.
+    ``crmrate`` (exactly, where :math:`\\lambda > 1` with and without it) and
+    :math:`-3 \\times 0.4 + 1.2 = 0` on ``arrrate``, with a common linear trend of 0.05 a
+    month; the adoption is staggered and the effect constant over time and districts.
 
     .. rdoc end
 
@@ -23637,24 +23641,24 @@ def vgemp(x: Any, y: Any = None, v: Any = None, nbins: Any = 15, cutoff: Any = N
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     v
         The values: finite numbers, one per point.
@@ -23717,24 +23721,24 @@ def vgfit(x: Any, y: Any = None, v: Any = None, model: Any = "exponential") -> A
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     v
         The values: finite numbers, one per point.
@@ -23763,9 +23767,10 @@ def vgfit(x: Any, y: Any = None, v: Any = None, model: Any = "exponential") -> A
 
        s(h) = \\tfrac{3}{2}\\tfrac{h}{a} - \\tfrac{1}{2}\\big(\\tfrac{h}{a}\\big)^3 \\ (h < a),\\ 1\\ (h \\ge a); \\quad s(h) = 1 - e^{-h/a}; \\quad s(h) = 1 - e^{-(h/a)^2}
 
-    for the spherical, exponential and Gaussian models; the covariance is :math:`c_0 +
-    c_1 - \\gamma(h)`. For the exponential and Gaussian models ``range`` is a scale: the
-    semivariance reaches 95% of the sill at about :math:`3a` and :math:`\\sqrt{3}\\,a`.
+    for the spherical, exponential and Gaussian models; the covariance is
+    :math:`c_0 + c_1 - \\gamma(h)`. For the exponential and Gaussian models ``range`` is a
+    scale: the semivariance reaches 95% of the sill at about :math:`3a` and
+    :math:`\\sqrt{3}\\,a`.
 
     **References**
 
@@ -23798,24 +23803,24 @@ def okrge(x: Any, y: Any = None, v: Any = None, at: Any = None, vgm: Any = None)
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     v
         The values: finite numbers, one per point.
@@ -23847,8 +23852,8 @@ def okrge(x: Any, y: Any = None, v: Any = None, at: Any = None, vgm: Any = None)
        \\sum_j \\lambda_j \\gamma(s_i - s_j) + m = \\gamma(s_i - s_0), \\quad \\sum_j \\lambda_j = 1,
 
     with :math:`m` the Lagrange multiplier, and the kriging variance is
-    :math:`\\sigma^2(s_0) = \\sum_i \\lambda_i \\gamma(s_i - s_0) + m`. The variance
-    assumes the variogram known: it leaves out the error of estimating it.
+    :math:`\\sigma^2(s_0) = \\sum_i \\lambda_i \\gamma(s_i - s_0) + m`. The variance assumes the
+    variogram known: it leaves out the error of estimating it.
 
     **References**
 
@@ -23910,10 +23915,10 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
 
     From the R help page:
 
-    **Setting.** Values :math:`Z(s_1), \\dots, Z(s_n)` at points :math:`s_i \\in
-    \\mathbb{R}^2` (planar coordinates, Euclidean distance :math:`h`) follow :math:`Z(s)
-    = \\mu + \\varepsilon(s)` with :math:`\\mu` an unknown constant and the isotropic
-    covariance, known and not estimated,
+    **Setting.** Values :math:`Z(s_1), \\dots, Z(s_n)` at points
+    :math:`s_i \\in \\mathbb{R}^2` (planar coordinates, Euclidean distance :math:`h`)
+    follow :math:`Z(s) = \\mu + \\varepsilon(s)` with :math:`\\mu` an unknown constant and the
+    isotropic covariance, known and not estimated,
 
     .. math::
 
@@ -23922,22 +23927,22 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
     so ``sill`` is the total variance :math:`C(0)` and ``range`` a scale (the
     correlation falls to :math:`e^{-1}` at :math:`h = a`). A block :math:`B` is
     represented by points :math:`u_1, \\dots, u_M`: for a box with corners
-    :math:`(\\ell_1, \\ell_2)` and :math:`(r_1, r_2)`, the :math:`M = k^2` points of the
-    grid :math:`\\ell + (i - \\tfrac12)(r - \\ell)/k`, :math:`i = 1, \\dots, k`, on each
-    axis: the centres of :math:`k^2` equal cells (the midpoint rule), :math:`k` the
-    nearest whole number to :math:`\\sqrt{nq}`; for :math:`k = 1` the centre of the box
-    alone, which makes the result the ordinary kriging of that point. (Before 0.1.0 the
-    grid was ``seq(l, r, length.out = k)``, corners included and the lower corner alone
-    for :math:`k = 1`: results for boxes differ from 0.0.4.) The estimand is the
-    discretised block mean :math:`Z(B) = M^{-1} \\sum_m Z(u_m)`.
+    :math:`(\\ell_1, \\ell_2)` and :math:`(r_1, r_2)`, the :math:`M = k^2` points of the grid
+    :math:`\\ell + (i - \\tfrac12)(r - \\ell)/k`, :math:`i = 1, \\dots, k`, on each axis: the centres
+    of :math:`k^2` equal cells (the midpoint rule), :math:`k` the nearest whole number
+    to :math:`\\sqrt{nq}`; for :math:`k = 1` the centre of the box alone, which makes the
+    result the ordinary kriging of that point. (Before 0.1.0 the grid was
+    ``seq(l, r, length.out = k)``, corners included and the lower corner alone for
+    :math:`k = 1`: results for boxes differ from 0.0.4.) The estimand is the discretised
+    block mean :math:`Z(B) = M^{-1} \\sum_m Z(u_m)`.
 
     **Predictor.** With :math:`\\mathbf{C} = [C(\\lVert s_i - s_j \\rVert)]_{ij}`, the
-    point-to-block covariances :math:`c_{B,i} = M^{-1} \\sum_m C(\\lVert s_i - u_m
-    \\rVert)` and the block-to-block covariance :math:`\\bar C_{BB} = M^{-2} \\sum_m
-    \\sum_l C(\\lVert u_m - u_l \\rVert)` (the nugget enters it through the :math:`M`
-    terms :math:`m = l`, and enters :math:`c_{B,i}` only where a data point coincides
-    with a grid point), the weights :math:`\\lambda` and the Lagrange multiplier
-    :math:`\\kappa` solve
+    point-to-block covariances :math:`c_{B,i} = M^{-1} \\sum_m C(\\lVert s_i - u_m \\rVert)` and
+    the block-to-block covariance
+    :math:`\\bar C_{BB} = M^{-2} \\sum_m \\sum_l C(\\lVert u_m - u_l \\rVert)` (the nugget enters it
+    through the :math:`M` terms :math:`m = l`, and enters :math:`c_{B,i}` only where a
+    data point coincides with a grid point), the weights :math:`\\lambda` and the
+    Lagrange multiplier :math:`\\kappa` solve
 
     .. math::
 
@@ -23949,21 +23954,21 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
 
        \\hat Z(B) = \\lambda^\\top Z, \\qquad \\sigma^2_B = \\bar C_{BB} - \\lambda^\\top c_B - \\kappa, \\qquad \\mathrm{se} = \\sqrt{\\max(\\sigma^2_B, 0)}.
 
-    :math:`\\sigma^2_B` is the minimised mean squared prediction error :math:`E[(\\hat
-    Z(B) - Z(B))^2]` under the model; it leaves out the error of choosing the
-    covariance parameters. No interval is formed; under Gaussianity :math:`\\hat Z(B)
-    \\pm z_{1-\\alpha/2}\\,\\mathrm{se}` would be one.
+    :math:`\\sigma^2_B` is the minimised mean squared prediction error
+    :math:`E[(\\hat Z(B) - Z(B))^2]` under the model; it leaves out the error of choosing
+    the covariance parameters. No interval is formed; under Gaussianity
+    :math:`\\hat Z(B) \\pm z_{1-\\alpha/2}\\,\\mathrm{se}` would be one.
 
-    **Algorithm.** One LU factorisation with partial pivoting of the :math:`(n + 1)
-    \\times (n + 1)` system, solved for all blocks at once: :math:`O(n^3 + n N + \\sum_b
-    M_b^2)` operations, :math:`N` the points of all blocks. A singular system (two data
-    points at the same place with ``nugget = 0``) is refused.
+    **Algorithm.** One LU factorisation with partial pivoting of the
+    :math:`(n + 1) \\times (n + 1)` system, solved for all blocks at once:
+    :math:`O(n^3 + n N + \\sum_b M_b^2)` operations, :math:`N` the points of all blocks. A
+    singular system (two data points at the same place with ``nugget = 0``) is refused.
 
     **Relation to other software.** With a box discretised by ``nq = 16``, the results
     equal those of ``gstat::krige()`` with a block given as the same :math:`4 \\times 4`
     grid of points relative to the centre of the box (tested on grids given to both as
-    points) and ``vgm(psill = sill - nugget, "Exp", range, nugget)``; gstat's
-    ``var1.var`` is ``se^2``.
+    points) and ``vgm(psill = sill - nugget, "Exp", range, nugget)``; gstat's ``var1.var`` is
+    ``se^2``.
 
     **References**
 
@@ -24013,9 +24018,9 @@ def krigcv(x: Any, y: Any = None, v: Any = None, nugget: Any = 0, sill: Any = 1,
 
     From the R help page:
 
-    The model and the covariance :math:`C(h) = c_1 e^{-h/a} + c_0 \\mathbf{1}\\{h = 0\\}`
-    are those of ``bkrig()`` (:math:`c_0` = ``nugget``, :math:`c_1` = ``sill -
-    nugget``, :math:`a` = ``range``). For each :math:`i`, the ordinary kriging weights
+    The model and the covariance :math:`C(h) = c_1 e^{-h/a} + c_0 \\mathbf{1}\\{h = 0\\}` are
+    those of ``bkrig()`` (:math:`c_0` = ``nugget``, :math:`c_1` = ``sill - nugget``,
+    :math:`a` = ``range``). For each :math:`i`, the ordinary kriging weights
     :math:`\\lambda^{(-i)}` of the other :math:`n - 1` points solve
 
     .. math::
@@ -24034,8 +24039,8 @@ def krigcv(x: Any, y: Any = None, v: Any = None, nugget: Any = 0, sill: Any = 1,
     :math:`O(n^4)` in all. The kriging variances are not returned, so standardised
     residuals are not formed. At least 3 points are needed; a singular system (two
     points at the same place with ``nugget = 0``) is refused. The residuals equal
-    ``residual`` of ``gstat::krige.cv()`` with ``vgm(psill = sill - nugget, "Exp",
-    range, nugget)``.
+    ``residual`` of ``gstat::krige.cv()`` with
+    ``vgm(psill = sill - nugget, "Exp", range, nugget)``.
 
     **References**
 
@@ -24086,8 +24091,8 @@ def trsurf(x: Any, y: Any = None, v: Any = None, order: Any = 2) -> Any:
     From the R help page:
 
     With :math:`s_i = (x_i, y_i)` the raw coordinates (not centred or scaled) and
-    :math:`F` the :math:`n \\times p` matrix of the monomials, :math:`p = 1, 3, 6, 10`
-    for ``order`` 0 to 3 (the complete polynomial of that degree, columns in the order
+    :math:`F` the :math:`n \\times p` matrix of the monomials, :math:`p = 1, 3, 6, 10` for
+    ``order`` 0 to 3 (the complete polynomial of that degree, columns in the order
     above), the model is :math:`v = F\\beta + \\varepsilon`, :math:`E\\varepsilon = 0`,
     :math:`\\mathrm{Var}\\,\\varepsilon = \\sigma^2 I`, and
 
@@ -24100,14 +24105,13 @@ def trsurf(x: Any, y: Any = None, v: Any = None, order: Any = 2) -> Any:
        R^2 = 1 - \\frac{\\lVert v - F\\hat\\beta \\rVert^2}{\\sum_i (v_i - \\bar v)^2}
 
     (1 when the values are constant). These are the estimates, standard errors and
-    R-squared of ``lm(v ~ x + y + I(x^2) + I(y^2) + I(x * y))`` for order 2. The
-    standard errors assume independent errors of equal variance: with spatially
-    correlated residuals they are too small, and ``sglmx()`` or ``smixm()`` model the
-    correlation. No test or interval is returned (``summary()`` gives ``est / se`` as
-    ``z``). With :math:`n = p` the fit is exact and the standard errors are 0.
-    Collinear monomials (for example all points on a line) are refused. High orders on
-    raw coordinates far from the origin are ill-conditioned: centre the coordinates
-    first.
+    R-squared of ``lm(v ~ x + y + I(x^2) + I(y^2) + I(x * y))`` for order 2. The standard errors
+    assume independent errors of equal variance: with spatially correlated residuals
+    they are too small, and ``sglmx()`` or ``smixm()`` model the correlation. No test
+    or interval is returned (``summary()`` gives ``est / se`` as ``z``). With :math:`n = p`
+    the fit is exact and the standard errors are 0. Collinear monomials (for example
+    all points on a line) are refused. High orders on raw coordinates far from the
+    origin are ill-conditioned: centre the coordinates first.
 
     **References**
 
@@ -24158,11 +24162,11 @@ def sglmx(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
 
     From the R help page:
 
-    **Model.** :math:`v \\sim N(Z\\beta, \\sigma^2 R_\\phi)` with :math:`(R_\\phi)_{ij} =
-    \\exp(-h_{ij}/\\phi) + 10^{-8} \\mathbf{1}\\{i = j\\}`, :math:`h_{ij}` the Euclidean
-    distance between points :math:`i` and :math:`j` and :math:`Z` of rank :math:`p <
-    n`. The :math:`10^{-8}` keeps :math:`R_\\phi` positive definite; there is no nugget
-    otherwise.
+    **Model.** :math:`v \\sim N(Z\\beta, \\sigma^2 R_\\phi)` with
+    :math:`(R_\\phi)_{ij} = \\exp(-h_{ij}/\\phi) + 10^{-8} \\mathbf{1}\\{i = j\\}`, :math:`h_{ij}`
+    the Euclidean distance between points :math:`i` and :math:`j` and :math:`Z` of rank
+    :math:`p < n`. The :math:`10^{-8}` keeps :math:`R_\\phi` positive definite; there is
+    no nugget otherwise.
 
     **Estimator.** For fixed :math:`\\phi`,
 
@@ -24177,29 +24181,29 @@ def sglmx(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
 
        -\\ell_p(\\phi) = \\tfrac{1}{2}\\big[n \\log(2\\pi Q(\\phi)/n) + \\log |R_\\phi| + n\\big]
 
-    is minimised over :math:`\\log\\phi \\in [\\log \\max(h_{\\max}/100, 10^{-3}), \\log
-    \\max(3 h_{\\max}, 1)]` by Brent's golden-section and parabolic search with tolerance
-    :math:`\\epsilon^{1/4}` on :math:`\\log\\phi`, :math:`\\epsilon` the double precision
-    machine epsilon (the default of ``optimize()``). The search finds a local minimum
-    in that interval; a maximum outside it is returned at the end point without
-    warning. Each evaluation costs a Cholesky factorisation, :math:`O(n^3)`.
+    is minimised over
+    :math:`\\log\\phi \\in [\\log \\max(h_{\\max}/100, 10^{-3}), \\log \\max(3 h_{\\max}, 1)]` by
+    Brent's golden-section and parabolic search with tolerance :math:`\\epsilon^{1/4}`
+    on :math:`\\log\\phi`, :math:`\\epsilon` the double precision machine epsilon (the
+    default of ``optimize()``). The search finds a local minimum in that interval; a
+    maximum outside it is returned at the end point without warning. Each evaluation
+    costs a Cholesky factorisation, :math:`O(n^3)`.
 
-    **Variance.** Returned are :math:`\\hat\\phi`, :math:`\\hat\\beta =
-    \\hat\\beta(\\hat\\phi)`,
+    **Variance.** Returned are :math:`\\hat\\phi`, :math:`\\hat\\beta = \\hat\\beta(\\hat\\phi)`,
 
     .. math::
 
        \\hat\\sigma^2 = \\frac{Q(\\hat\\phi)}{n - p}, \\qquad \\mathrm{se}(\\hat\\beta_j) = \\sqrt{\\hat\\sigma^2\\,[(Z^\\top R_{\\hat\\phi}^{-1} Z)^{-1}]_{jj}},
 
     so ``sigma2`` is not the maximum likelihood value :math:`Q/n`; the standard errors
-    treat :math:`\\phi` as known. ``summary()`` gives the Wald ratio ``z = est / se``;
-    no p-value or interval is returned (:math:`z` is approximately standard normal for
+    treat :math:`\\phi` as known. ``summary()`` gives the Wald ratio ``z = est / se``; no
+    p-value or interval is returned (:math:`z` is approximately standard normal for
     large :math:`n`).
 
     **Relation to other software.** The estimates of :math:`\\beta` and :math:`\\phi`
     agree with ``geoR::likfit()`` with the nugget fixed at 0 to the tolerance of the
-    two optimisers, and its :math:`\\hat\\sigma^2` is ``sigma2 * (n - p) / n``. For a
-    nugget, use ``smixm()``.
+    two optimisers, and its :math:`\\hat\\sigma^2` is ``sigma2 * (n - p) / n``. For a nugget,
+    use ``smixm()``.
 
     **References**
 
@@ -24250,18 +24254,18 @@ def smixm(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
 
     From the R help page:
 
-    **Model.** :math:`v \\sim N(Z\\beta, \\sigma^2 V_\\theta)`, :math:`V_\\theta = R_\\phi +
-    \\nu I`, :math:`(R_\\phi)_{ij} = \\exp(-h_{ij}/\\phi)`, :math:`h_{ij}` the Euclidean
-    distance, :math:`\\theta = (\\phi, \\nu)`, :math:`Z` of rank :math:`p < n`. So the
-    partial sill is :math:`\\sigma^2`, the nugget :math:`\\tau^2 = \\nu \\sigma^2` and the
-    total sill :math:`\\sigma^2 + \\tau^2`; ``phi`` is a scale, as in ``sglmx()``.
+    **Model.** :math:`v \\sim N(Z\\beta, \\sigma^2 V_\\theta)`, :math:`V_\\theta = R_\\phi + \\nu I`,
+    :math:`(R_\\phi)_{ij} = \\exp(-h_{ij}/\\phi)`, :math:`h_{ij}` the Euclidean distance,
+    :math:`\\theta = (\\phi, \\nu)`, :math:`Z` of rank :math:`p < n`. So the partial sill is
+    :math:`\\sigma^2`, the nugget :math:`\\tau^2 = \\nu \\sigma^2` and the total sill
+    :math:`\\sigma^2 + \\tau^2`; ``phi`` is a scale, as in ``sglmx()``.
 
-    **Estimator.** For fixed :math:`\\theta`, :math:`\\hat\\beta(\\theta) = (Z^\\top V^{-1}
-    Z)^{-1} Z^\\top V^{-1} v`, :math:`Q(\\theta) = (v - Z\\hat\\beta)^\\top V^{-1} (v -
-    Z\\hat\\beta)` and :math:`\\hat\\sigma^2(\\theta) = Q/(n - p)`, the restricted
-    (residual) maximum likelihood value. The objective is the negative restricted
-    log-likelihood with :math:`\\sigma^2` profiled out, up to the constant
-    :math:`-\\tfrac12 \\log|Z^\\top Z|`:
+    **Estimator.** For fixed :math:`\\theta`,
+    :math:`\\hat\\beta(\\theta) = (Z^\\top V^{-1} Z)^{-1} Z^\\top V^{-1} v`,
+    :math:`Q(\\theta) = (v - Z\\hat\\beta)^\\top V^{-1} (v - Z\\hat\\beta)` and
+    :math:`\\hat\\sigma^2(\\theta) = Q/(n - p)`, the restricted (residual) maximum likelihood
+    value. The objective is the negative restricted log-likelihood with
+    :math:`\\sigma^2` profiled out, up to the constant :math:`-\\tfrac12 \\log|Z^\\top Z|`:
 
     .. math::
 
@@ -24275,9 +24279,10 @@ def smixm(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
     :math:`f_0` the value at the start, as ``optim()`` does (``conv = TRUE``), or after
     400 evaluations or a shrink that fails to reduce the simplex (``conv = FALSE``: the
     best point found is still returned). A :math:`\\theta` at which :math:`V` is not
-    numerically positive definite, or :math:`\\hat\\sigma^2 \\le \\sqrt{\\epsilon}\\max(1,
-    \\lVert L^{-1} v \\rVert^2 / n)` (:math:`L` the Cholesky factor of :math:`V`), is
-    given the value :math:`10^{12}`. Each evaluation is :math:`O(n^3)`.
+    numerically positive definite, or
+    :math:`\\hat\\sigma^2 \\le \\sqrt{\\epsilon}\\max(1, \\lVert L^{-1} v \\rVert^2 / n)` (:math:`L`
+    the Cholesky factor of :math:`V`), is given the value :math:`10^{12}`. Each
+    evaluation is :math:`O(n^3)`.
 
     **Variance.** At :math:`\\hat\\theta`,
 
@@ -24286,13 +24291,13 @@ def smixm(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
        \\mathrm{se}(\\hat\\beta_j) = \\sqrt{\\hat\\sigma^2 [(Z^\\top V_{\\hat\\theta}^{-1} Z)^{-1}]_{jj}},
 
     which treats :math:`\\theta` as known (no Kenward-Roger or similar correction).
-    ``summary()`` gives the Wald ratio ``z = est / se``; no p-value, interval,
-    likelihood or standard error of :math:`\\hat\\theta` is returned.
+    ``summary()`` gives the Wald ratio ``z = est / se``; no p-value, interval, likelihood
+    or standard error of :math:`\\hat\\theta` is returned.
 
     **Relation to other software.** The estimates agree with the REML fit of
-    ``geoR::likfit(lik.method = "REML")`` with an exponential covariance and an
-    estimated nugget to the tolerance of the two optimisers (``tau2 / sigma2`` is
-    geoR's relative nugget).
+    ``geoR::likfit(lik.method = "REML")`` with an exponential covariance and an estimated
+    nugget to the tolerance of the two optimisers (``tau2 / sigma2`` is geoR's relative
+    nugget).
 
     **References**
 
@@ -24443,10 +24448,10 @@ def lfspec(x: Any) -> Any:
        \\lambda = \\frac{180}{\\pi}\\,\\frac{x}{R}, \\qquad \\varphi = \\frac{180}{\\pi}\\left(2\\arctan e^{y/R} - \\frac{\\pi}{2} \\right)
 
     in degrees; 4326 coordinates are copied. The centre is the arithmetic mean of the
-    :math:`n` longitudes and of the :math:`n` latitudes, :math:`(\\bar\\lambda,
-    \\bar\\varphi)`, not a geodesic centroid (points either side of the antimeridian give
-    a centre far from both). The zoom is always 8 and the provider always
-    ``"OpenStreetMap"``: neither is fitted to the points.
+    :math:`n` longitudes and of the :math:`n` latitudes,
+    :math:`(\\bar\\lambda, \\bar\\varphi)`, not a geodesic centroid (points either side of
+    the antimeridian give a centre far from both). The zoom is always 8 and the
+    provider always ``"OpenStreetMap"``: neither is fitted to the points.
 
     .. rdoc end
 
@@ -24495,13 +24500,13 @@ def spsamp(x: Any, size: Any = None, dens: Any = True, seed: Any = None) -> Any:
 
        w_i = \\sum_{j=1}^{n} \\exp\\{-(d_{ij}/b)^2\\}, \\qquad p_i = \\frac{w_i}{\\sum_k w_k},
 
-    the sum including :math:`j = i` (a term 1); ``dens = FALSE`` gives :math:`p_i =
-    1/n`. The draws are sequential without replacement: at draw :math:`r`, unit
-    :math:`i` not yet drawn is chosen with probability :math:`p_i / \\sum_{k \\in U_r}
-    p_k`, :math:`U_r` the units left (successive sampling). The attribute ``prob`` is
-    :math:`p`, the probability at the first draw only: the inclusion probabilities of a
-    sample of ``size`` > 1 are not proportional to :math:`p` and are not computed, so
-    the sample is not a probability-proportional-to-size design with known inclusion
+    the sum including :math:`j = i` (a term 1); ``dens = FALSE`` gives :math:`p_i = 1/n`. The
+    draws are sequential without replacement: at draw :math:`r`, unit :math:`i` not yet
+    drawn is chosen with probability :math:`p_i / \\sum_{k \\in U_r} p_k`, :math:`U_r` the
+    units left (successive sampling). The attribute ``prob`` is :math:`p`, the
+    probability at the first draw only: the inclusion probabilities of a sample of
+    ``size`` > 1 are not proportional to :math:`p` and are not computed, so the sample
+    is not a probability-proportional-to-size design with known inclusion
     probabilities. The draws come from the package's own generator seeded by ``seed``;
     they are the same on every platform for the same seed, and R's random number state
     is used only to draw a seed when ``seed`` is ``NULL``. Points that all coincide (no
@@ -24542,8 +24547,8 @@ def bayout(x: Any, freq: Any = 52, b: Any = 0, w: Any = 6, acty: Any = True, alp
     alpha
         The level: one number strictly between 0 and 1.
     at
-        ``NULL`` for every time from ``b freq + w + 1`` on, or the times to evaluate
-        (from 1).
+        ``NULL`` for every time from ``b freq + w + 1`` on, or the times to evaluate (from
+        1).
 
     Returns
     -------
@@ -24615,20 +24620,20 @@ def bufexp(x: Any, y: Any = None, src: Any = None, r: Any = None, w: Any = None,
 
     From the R help page:
 
-    For receptor :math:`i` and sources :math:`j = 1, \\dots, m` with weights :math:`w_j`
-    and distance :math:`d_{ij}`,
+    For receptor :math:`i` and sources :math:`j = 1, \\dots, m` with weights :math:`w_j` and
+    distance :math:`d_{ij}`,
 
     .. math::
 
        \\mathrm{count}_i = \\sum_j \\mathbf{1}\\{d_{ij} \\le r\\}, \\quad \\mathrm{wsum}_i = \\sum_j w_j \\mathbf{1}\\{d_{ij} \\le r\\}, \\quad \\mathrm{near}_i = \\min_j d_{ij},
 
     :math:`d_{ij}` Euclidean, or with ``lonlat = TRUE`` the haversine distance on a
-    sphere of radius :math:`R = 6371008.8` m, :math:`d = 2R
-    \\arcsin\\sqrt{\\sin^2(\\Delta\\varphi/2) + \\cos\\varphi_1 \\cos\\varphi_2
-    \\sin^2(\\Delta\\lambda/2)}` (latitudes :math:`\\varphi`, longitudes :math:`\\lambda` in
-    radians). A source at exactly :math:`r` counts. This is a crude exposure measure:
-    it ignores the distance within the buffer (see the kernel measures of the same
-    family) and the time spent at the receptor. :math:`O(nm)`.
+    sphere of radius :math:`R = 6371008.8` m,
+    :math:`d = 2R \\arcsin\\sqrt{\\sin^2(\\Delta\\varphi/2) + \\cos\\varphi_1 \\cos\\varphi_2 \\sin^2(\\Delta\\lambda/2)}`
+    (latitudes :math:`\\varphi`, longitudes :math:`\\lambda` in radians). A source at
+    exactly :math:`r` counts. This is a crude exposure measure: it ignores the distance
+    within the buffer (see the kernel measures of the same family) and the time spent
+    at the receptor. :math:`O(nm)`.
 
     **References**
 
@@ -24662,24 +24667,24 @@ def kerexp(x: Any, y: Any = None, src: Any = None, h: Any = None, w: Any = None,
     x
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     y
         The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix
         or data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
-        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat =
-        TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT geometries,
-        whose coordinate reference system must agree with ``lonlat``. An unnamed
-        two-column matrix is read as ``x`` then ``y``; other columns are never taken by
-        position. Vectors given separately (``x``, ``y``, and ``w`` or ``t`` where a
-        function takes them) are matched by name when every one is named and no name
-        repeats, as elsewhere in the package; otherwise by position. No missing or
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with
+        ``lonlat = TRUE``) and ``y`` ``NULL``; or ``x`` an sf or sfc object of POINT
+        geometries, whose coordinate reference system must agree with ``lonlat``. An
+        unnamed two-column matrix is read as ``x`` then ``y``; other columns are never
+        taken by position. Vectors given separately (``x``, ``y``, and ``w`` or ``t``
+        where a function takes them) are matched by name when every one is named and no
+        name repeats, as elsewhere in the package; otherwise by position. No missing or
         infinite values.
     src
         The sources: a matrix or data frame of two coordinate columns, as ``x``.
@@ -24967,8 +24972,8 @@ def spsir(i0: Any, w: Any = None, pop: Any = None, beta: Any = 0.5, gamma: Any =
     Returns
     -------
     A list of class ``spsir``: ``attack`` (the final attack rate, ``sum R / sum N``),
-    ``r0`` (``beta / gamma``), ``t`` (the times) and ``S``, ``I``, ``R`` (matrices: a
-    row per time, a column per patch).
+    ``r0`` (``beta / gamma``), ``t`` (the times) and ``S``, ``I``, ``R`` (matrices: a row
+    per time, a column per patch).
 
     .. rdoc end
 
@@ -25381,8 +25386,8 @@ def csdev(x: Any, ddof: Any = 1) -> Any:
     x
         Numeric (or logical) vectors; ``a`` and ``b`` of the same length.
     ddof
-        The delta degrees of freedom, one whole number from 0: the divisor is ``n -
-        ddof``.
+        The delta degrees of freedom, one whole number from 0: the divisor is
+        ``n - ddof``.
 
     Returns
     -------
@@ -25403,9 +25408,8 @@ def csdev(x: Any, ddof: Any = 1) -> Any:
 
        s = \\sqrt{\\frac{1}{n - \\mathrm{ddof}} \\sum_{i=1}^n (x_i - \\bar x)^2},
 
-    so ``ddof = 1`` is the sample standard deviation of ``stats::sd()`` and ``ddof =
-    0`` the population figure. ``cdistm()`` computes :math:`\\sqrt{\\sum_i (a_i -
-    b_i)^2}`.
+    so ``ddof = 1`` is the sample standard deviation of ``stats::sd()`` and ``ddof = 0``
+    the population figure. ``cdistm()`` computes :math:`\\sqrt{\\sum_i (a_i - b_i)^2}`.
 
     Missing values propagate: one ``NA`` makes the result ``NA``. A vector with no more
     than ``ddof`` values has no defined spread and gives ``NaN``. Two empty vectors are
@@ -25457,9 +25461,8 @@ def cdistm(a: Any, b: Any) -> Any:
 
        s = \\sqrt{\\frac{1}{n - \\mathrm{ddof}} \\sum_{i=1}^n (x_i - \\bar x)^2},
 
-    so ``ddof = 1`` is the sample standard deviation of ``stats::sd()`` and ``ddof =
-    0`` the population figure. ``cdistm()`` computes :math:`\\sqrt{\\sum_i (a_i -
-    b_i)^2}`.
+    so ``ddof = 1`` is the sample standard deviation of ``stats::sd()`` and ``ddof = 0``
+    the population figure. ``cdistm()`` computes :math:`\\sqrt{\\sum_i (a_i - b_i)^2}`.
 
     Missing values propagate: one ``NA`` makes the result ``NA``. A vector with no more
     than ``ddof`` values has no defined spread and gives ``NaN``. Two empty vectors are
@@ -25604,16 +25607,16 @@ def cmom(x: Any) -> Any:
     deviations from it are divided by their largest magnitude before any power is
     taken, and the scale is restored at the end, which avoids both the cancellation of
     the textbook formula and the overflow of fourth powers beyond about
-    :math:`10^{77}`. The variance uses the ``n - 1`` denominator of ``stats::var()``.
-    The shape statistics are the sample moment ratios
+    :math:`10^{77}`. The variance uses the ``n - 1`` denominator of ``stats::var()``. The
+    shape statistics are the sample moment ratios
 
     .. math::
 
        g_1 = m_3 / m_2^{3/2}, \\qquad g_2 = m_4 / m_2^2 - 3,
 
-    with :math:`m_k = n^{-1} \\sum_i (x_i - \\bar x)^k`, so kurtosis is EXCESS kurtosis
-    (a normal sample sits near zero). These are the uncorrected ratios (type 1 of
-    Joanes and Gill, 1998).
+    with :math:`m_k = n^{-1} \\sum_i (x_i - \\bar x)^k`, so kurtosis is EXCESS kurtosis (a
+    normal sample sits near zero). These are the uncorrected ratios (type 1 of Joanes
+    and Gill, 1998).
 
     Edge cases are ``NaN``, never an error: an empty vector gives four ``NaN``; one
     value gives its mean and ``NaN`` for the rest; skewness needs three values and
@@ -25669,10 +25672,10 @@ def cqnt(x: Any, probs: Any = None) -> Any:
 
     The type-7 quantile at probability :math:`p` interpolates between the order
     statistics :math:`x_{(j)}` and :math:`x_{(j+1)}` with :math:`h = (n - 1)p + 1`,
-    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} -
-    x_{(j)})` (Hyndman and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`; the IQR :math:`Q(0.75) - Q(0.25)`; the fences
-    :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and :math:`Q(0.75) + k \\cdot \\mathrm{IQR}`
-    (Tukey, 1977).
+    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})` (Hyndman
+    and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`;
+    the IQR :math:`Q(0.75) - Q(0.25)`; the fences :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and
+    :math:`Q(0.75) + k \\cdot \\mathrm{IQR}` (Tukey, 1977).
 
     Missing values are not removed: an ``NA`` or ``NaN`` anywhere makes every result
     ``NaN`` (where ``stats::quantile()`` stops). An empty ``x`` gives ``NaN``.
@@ -25728,10 +25731,10 @@ def cmed(x: Any) -> Any:
 
     The type-7 quantile at probability :math:`p` interpolates between the order
     statistics :math:`x_{(j)}` and :math:`x_{(j+1)}` with :math:`h = (n - 1)p + 1`,
-    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} -
-    x_{(j)})` (Hyndman and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`; the IQR :math:`Q(0.75) - Q(0.25)`; the fences
-    :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and :math:`Q(0.75) + k \\cdot \\mathrm{IQR}`
-    (Tukey, 1977).
+    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})` (Hyndman
+    and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`;
+    the IQR :math:`Q(0.75) - Q(0.25)`; the fences :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and
+    :math:`Q(0.75) + k \\cdot \\mathrm{IQR}` (Tukey, 1977).
 
     Missing values are not removed: an ``NA`` or ``NaN`` anywhere makes every result
     ``NaN`` (where ``stats::quantile()`` stops). An empty ``x`` gives ``NaN``.
@@ -25790,10 +25793,10 @@ def cmad(x: Any, const: Any = 1.4826) -> Any:
 
     The type-7 quantile at probability :math:`p` interpolates between the order
     statistics :math:`x_{(j)}` and :math:`x_{(j+1)}` with :math:`h = (n - 1)p + 1`,
-    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} -
-    x_{(j)})` (Hyndman and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`; the IQR :math:`Q(0.75) - Q(0.25)`; the fences
-    :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and :math:`Q(0.75) + k \\cdot \\mathrm{IQR}`
-    (Tukey, 1977).
+    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})` (Hyndman
+    and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`;
+    the IQR :math:`Q(0.75) - Q(0.25)`; the fences :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and
+    :math:`Q(0.75) + k \\cdot \\mathrm{IQR}` (Tukey, 1977).
 
     Missing values are not removed: an ``NA`` or ``NaN`` anywhere makes every result
     ``NaN`` (where ``stats::quantile()`` stops). An empty ``x`` gives ``NaN``.
@@ -25848,10 +25851,10 @@ def ciqr(x: Any) -> Any:
 
     The type-7 quantile at probability :math:`p` interpolates between the order
     statistics :math:`x_{(j)}` and :math:`x_{(j+1)}` with :math:`h = (n - 1)p + 1`,
-    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} -
-    x_{(j)})` (Hyndman and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`; the IQR :math:`Q(0.75) - Q(0.25)`; the fences
-    :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and :math:`Q(0.75) + k \\cdot \\mathrm{IQR}`
-    (Tukey, 1977).
+    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})` (Hyndman
+    and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`;
+    the IQR :math:`Q(0.75) - Q(0.25)`; the fences :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and
+    :math:`Q(0.75) + k \\cdot \\mathrm{IQR}` (Tukey, 1977).
 
     Missing values are not removed: an ``NA`` or ``NaN`` anywhere makes every result
     ``NaN`` (where ``stats::quantile()`` stops). An empty ``x`` gives ``NaN``.
@@ -25909,10 +25912,10 @@ def ctkyfnc(x: Any, k: Any = 1.5) -> Any:
 
     The type-7 quantile at probability :math:`p` interpolates between the order
     statistics :math:`x_{(j)}` and :math:`x_{(j+1)}` with :math:`h = (n - 1)p + 1`,
-    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} -
-    x_{(j)})` (Hyndman and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`; the IQR :math:`Q(0.75) - Q(0.25)`; the fences
-    :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and :math:`Q(0.75) + k \\cdot \\mathrm{IQR}`
-    (Tukey, 1977).
+    :math:`j = \\lfloor h \\rfloor`: :math:`Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})` (Hyndman
+    and Fan, 1996). The MAD is :math:`c \\cdot \\mathrm{median}_i |x_i - \\mathrm{median}(x)|`;
+    the IQR :math:`Q(0.75) - Q(0.25)`; the fences :math:`Q(0.25) - k \\cdot \\mathrm{IQR}` and
+    :math:`Q(0.75) + k \\cdot \\mathrm{IQR}` (Tukey, 1977).
 
     Missing values are not removed: an ``NA`` or ``NaN`` anywhere makes every result
     ``NaN`` (where ``stats::quantile()`` stops). An empty ``x`` gives ``NaN``.
@@ -25967,12 +25970,12 @@ def ctrmmean(x: Any, trim: Any = 0.1) -> Any:
     -----
 
     With :math:`g = \\lfloor n \\cdot \\mathrm{trim} \\rfloor` and the sorted values
-    :math:`x_{(1)} \\le \\dots \\le x_{(n)}`, the trimmed mean is :math:`\\frac{1}{n - 2g}
-    \\sum_{i=g+1}^{n-g} x_{(i)}` and the winsorized mean replaces :math:`x_{(1)}, \\dots,
-    x_{(g)}` by :math:`x_{(g+1)}` and :math:`x_{(n-g+1)}, \\dots, x_{(n)}` by
-    :math:`x_{(n-g)}` before averaging all :math:`n` values. At ``trim = 0.5`` both
-    return the median, as ``mean()`` does. An empty ``x``, or any ``NA`` or ``NaN``,
-    gives ``NaN``.
+    :math:`x_{(1)} \\le \\dots \\le x_{(n)}`, the trimmed mean is
+    :math:`\\frac{1}{n - 2g} \\sum_{i=g+1}^{n-g} x_{(i)}` and the winsorized mean replaces
+    :math:`x_{(1)}, \\dots, x_{(g)}` by :math:`x_{(g+1)}` and
+    :math:`x_{(n-g+1)}, \\dots, x_{(n)}` by :math:`x_{(n-g)}` before averaging all
+    :math:`n` values. At ``trim = 0.5`` both return the median, as ``mean()`` does. An
+    empty ``x``, or any ``NA`` or ``NaN``, gives ``NaN``.
 
     .. rdoc end
 
@@ -26013,12 +26016,12 @@ def cwinsmean(x: Any, trim: Any = 0.1) -> Any:
     -----
 
     With :math:`g = \\lfloor n \\cdot \\mathrm{trim} \\rfloor` and the sorted values
-    :math:`x_{(1)} \\le \\dots \\le x_{(n)}`, the trimmed mean is :math:`\\frac{1}{n - 2g}
-    \\sum_{i=g+1}^{n-g} x_{(i)}` and the winsorized mean replaces :math:`x_{(1)}, \\dots,
-    x_{(g)}` by :math:`x_{(g+1)}` and :math:`x_{(n-g+1)}, \\dots, x_{(n)}` by
-    :math:`x_{(n-g)}` before averaging all :math:`n` values. At ``trim = 0.5`` both
-    return the median, as ``mean()`` does. An empty ``x``, or any ``NA`` or ``NaN``,
-    gives ``NaN``.
+    :math:`x_{(1)} \\le \\dots \\le x_{(n)}`, the trimmed mean is
+    :math:`\\frac{1}{n - 2g} \\sum_{i=g+1}^{n-g} x_{(i)}` and the winsorized mean replaces
+    :math:`x_{(1)}, \\dots, x_{(g)}` by :math:`x_{(g+1)}` and
+    :math:`x_{(n-g+1)}, \\dots, x_{(n)}` by :math:`x_{(n-g)}` before averaging all
+    :math:`n` values. At ``trim = 0.5`` both return the median, as ``mean()`` does. An
+    empty ``x``, or any ``NA`` or ``NaN``, gives ``NaN``.
 
     .. rdoc end
 
@@ -26117,10 +26120,10 @@ def cspr(x: Any, y: Any) -> Any:
 
        \\rho = \\frac{\\sum_i (r_i - \\bar r)(s_i - \\bar s)} {\\sqrt{\\sum_i (r_i - \\bar r)^2 \\sum_i (s_i - \\bar s)^2}}
 
-    (Spearman, 1904); the shortcut :math:`1 - 6 \\sum d_i^2 / (n(n^2 - 1))` is not used,
-    so ties are handled correctly. ``cspr()`` gives ``NaN`` for an ``NA`` in either
-    vector and for a constant vector. ``cmidrk()`` keeps an ``NA`` in place and ranks
-    the rest, as ``rank(x, na.last = "keep")`` does.
+    (Spearman, 1904); the shortcut :math:`1 - 6 \\sum d_i^2 / (n(n^2 - 1))` is not used, so ties
+    are handled correctly. ``cspr()`` gives ``NaN`` for an ``NA`` in either vector and
+    for a constant vector. ``cmidrk()`` keeps an ``NA`` in place and ranks the rest, as
+    ``rank(x, na.last = "keep")`` does.
 
     **References**
 
@@ -26171,10 +26174,10 @@ def cmidrk(x: Any) -> Any:
 
        \\rho = \\frac{\\sum_i (r_i - \\bar r)(s_i - \\bar s)} {\\sqrt{\\sum_i (r_i - \\bar r)^2 \\sum_i (s_i - \\bar s)^2}}
 
-    (Spearman, 1904); the shortcut :math:`1 - 6 \\sum d_i^2 / (n(n^2 - 1))` is not used,
-    so ties are handled correctly. ``cspr()`` gives ``NaN`` for an ``NA`` in either
-    vector and for a constant vector. ``cmidrk()`` keeps an ``NA`` in place and ranks
-    the rest, as ``rank(x, na.last = "keep")`` does.
+    (Spearman, 1904); the shortcut :math:`1 - 6 \\sum d_i^2 / (n(n^2 - 1))` is not used, so ties
+    are handled correctly. ``cspr()`` gives ``NaN`` for an ``NA`` in either vector and
+    for a constant vector. ``cmidrk()`` keeps an ``NA`` in place and ranks the rest, as
+    ``rank(x, na.last = "keep")`` does.
 
     **References**
 
@@ -26219,11 +26222,11 @@ def ccovm(x: Any) -> Any:
     Notes
     -----
 
-    Entry :math:`(j, k)` is :math:`\\frac{1}{n - 1} \\sum_i (x_{ij} - \\bar x_j)(x_{ik} -
-    \\bar x_k)`, as ``stats::cov()`` gives it; the diagonal holds the column variances.
-    Missing values are not removed: an ``NA`` in a column makes every covariance with
-    that column ``NA``. A single row gives ``NaN`` throughout. A plain vector, and a
-    data frame with a column that is not numeric, are refused.
+    Entry :math:`(j, k)` is :math:`\\frac{1}{n - 1} \\sum_i (x_{ij} - \\bar x_j)(x_{ik} - \\bar x_k)`,
+    as ``stats::cov()`` gives it; the diagonal holds the column variances. Missing
+    values are not removed: an ``NA`` in a column makes every covariance with that
+    column ``NA``. A single row gives ``NaN`` throughout. A plain vector, and a data
+    frame with a column that is not numeric, are refused.
 
     .. rdoc end
 
@@ -26325,8 +26328,8 @@ def cipw(treat: Any, ps: Any, trimlo: Any = 0.01, trimhi: Any = 0.99) -> Any:
     With the clamped score :math:`\\tilde e_i = \\min(\\max(e_i, l), u)`, the weight is
     :math:`1 / \\tilde e_i` when :math:`T_i = 1` and :math:`1 / (1 - \\tilde e_i)` when
     :math:`T_i = 0`; with the defaults none exceeds 100. A treatment coded other than
-    0/1, a propensity outside :math:`[0, 1]` and bounds without :math:`0 < l < u < 1`
-    are refused. A missing treatment or propensity gives a missing weight for that unit
+    0/1, a propensity outside :math:`[0, 1]` and bounds without :math:`0 < l < u < 1` are
+    refused. A missing treatment or propensity gives a missing weight for that unit
     only. The weights are not normalised.
 
     **References**
@@ -26378,10 +26381,10 @@ def cgamcdf(shape: Any, x: Any) -> Any:
 
        P(a, x) = \\frac{1}{\\Gamma(a)} \\int_0^x t^{a-1} e^{-t} \\, dt,
 
-    computed by the package's own gamma kernel, which agrees with ``stats::pgamma(x,
-    shape)`` to rounding. For a rate :math:`r`, pass ``x * r``. A negative ``x`` gives
-    0, ``NA`` gives ``NA`` and ``Inf`` gives 1; ``shape = Inf`` gives 0 for every
-    finite ``x``, as ``pgamma()`` does.
+    computed by the package's own gamma kernel, which agrees with
+    ``stats::pgamma(x, shape)`` to rounding. For a rate :math:`r`, pass ``x * r``. A
+    negative ``x`` gives 0, ``NA`` gives ``NA`` and ``Inf`` gives 1; ``shape = Inf``
+    gives 0 for every finite ``x``, as ``pgamma()`` does.
 
     .. rdoc end
 
@@ -26524,8 +26527,8 @@ def asciifb(x: Any, force: Any = False) -> Any:
     -----
 
     Each element is tested on its bytes with ``validUTF8()``, so the outcome does not
-    depend on the session locale. A missing value is kept as ``NA`` unless ``force =
-    TRUE``, when it becomes ``""``.
+    depend on the session locale. A missing value is kept as ``NA`` unless
+    ``force = TRUE``, when it becomes ``""``.
 
     .. rdoc end
 
@@ -26698,8 +26701,8 @@ def deccodes(x: Any, vlabs: Any, keepna: Any = True) -> Any:
     The rule: each value of ``x`` is compared, as text (``as.character()``), with the
     names of the mapping, so a numeric code ``1`` matches the name ``"1"`` but not
     ``"01"``; a value equal to a name becomes that name's label, a value in ``keep`` is
-    copied, ``NA`` stays ``NA``. Example: ``grdrcd(c("M", "X", NA), c(M = "Male"), keep
-    = "X")`` is ``c("Male", "X", NA)``.
+    copied, ``NA`` stays ``NA``. Example:
+    ``grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")`` is ``c("Male", "X", NA)``.
 
     .. rdoc end
 
@@ -26721,8 +26724,8 @@ def deccodes(x: Any, vlabs: Any, keepna: Any = True) -> Any:
 
     Errors: ``x`` not a vector; ``map`` or ``vlabs`` not a named character vector
     (every name present and not empty); ``keep`` not labels; an observed value that is
-    neither mapped nor kept (in ``relbl()``, a level, seen or not); with ``keepna =
-    FALSE``, a missing code.
+    neither mapped nor kept (in ``relbl()``, a level, seen or not); with
+    ``keepna = FALSE``, a missing code.
 
     .. rdoc end
 
@@ -26763,8 +26766,8 @@ def grdrcd(x: Any, map: Any, keep: Any = None) -> Any:
     The rule: each value of ``x`` is compared, as text (``as.character()``), with the
     names of the mapping, so a numeric code ``1`` matches the name ``"1"`` but not
     ``"01"``; a value equal to a name becomes that name's label, a value in ``keep`` is
-    copied, ``NA`` stays ``NA``. Example: ``grdrcd(c("M", "X", NA), c(M = "Male"), keep
-    = "X")`` is ``c("Male", "X", NA)``.
+    copied, ``NA`` stays ``NA``. Example:
+    ``grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")`` is ``c("Male", "X", NA)``.
 
     .. rdoc end
 
@@ -26786,8 +26789,8 @@ def grdrcd(x: Any, map: Any, keep: Any = None) -> Any:
 
     Errors: ``x`` not a vector; ``map`` or ``vlabs`` not a named character vector
     (every name present and not empty); ``keep`` not labels; an observed value that is
-    neither mapped nor kept (in ``relbl()``, a level, seen or not); with ``keepna =
-    FALSE``, a missing code.
+    neither mapped nor kept (in ``relbl()``, a level, seen or not); with
+    ``keepna = FALSE``, a missing code.
 
     .. rdoc end
 
@@ -26828,8 +26831,8 @@ def relbl(x: Any, map: Any, keep: Any = None) -> Any:
     The rule: each value of ``x`` is compared, as text (``as.character()``), with the
     names of the mapping, so a numeric code ``1`` matches the name ``"1"`` but not
     ``"01"``; a value equal to a name becomes that name's label, a value in ``keep`` is
-    copied, ``NA`` stays ``NA``. Example: ``grdrcd(c("M", "X", NA), c(M = "Male"), keep
-    = "X")`` is ``c("Male", "X", NA)``.
+    copied, ``NA`` stays ``NA``. Example:
+    ``grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")`` is ``c("Male", "X", NA)``.
 
     .. rdoc end
 
@@ -26851,8 +26854,8 @@ def relbl(x: Any, map: Any, keep: Any = None) -> Any:
 
     Errors: ``x`` not a vector; ``map`` or ``vlabs`` not a named character vector
     (every name present and not empty); ``keep`` not labels; an observed value that is
-    neither mapped nor kept (in ``relbl()``, a level, seen or not); with ``keepna =
-    FALSE``, a missing code.
+    neither mapped nor kept (in ``relbl()``, a level, seen or not); with
+    ``keepna = FALSE``, a missing code.
 
     .. rdoc end
 
@@ -27094,11 +27097,11 @@ def vrfmrg(x: Any, pub: Any, tol: Any = 0, strict: Any = True) -> Any:
 
     With :math:`n_l` the count of label :math:`l` in ``x`` and :math:`P_l` its
     published count, the counts agree when :math:`|n_l - P_l| \\le` ``tol`` for every
-    label. A permutation :math:`\\pi` of the labels is reported when :math:`|n_l -
-    P_{\\pi(l)}| \\le` ``tol`` for every :math:`l` (label :math:`l` of ``x`` would read
-    :math:`\\pi(l)`): the first one found, so where several labels have equal counts
-    other permutations fit as well. A fitting permutation is a strong hint of swapped
-    labels, not a proof: counts can match by chance.
+    label. A permutation :math:`\\pi` of the labels is reported when
+    :math:`|n_l - P_{\\pi(l)}| \\le` ``tol`` for every :math:`l` (label :math:`l` of ``x``
+    would read :math:`\\pi(l)`): the first one found, so where several labels have equal
+    counts other permutations fit as well. A fitting permutation is a strong hint of
+    swapped labels, not a proof: counts can match by chance.
 
     Errors: ``x`` not a vector; ``tol`` not one number from 0; ``pub`` not a named
     numeric vector without missing values; with ``strict``, a label of ``x`` not in
@@ -27199,8 +27202,8 @@ def rgnmapintg(map: Any, unit: Any, reg: Any, regs: Any = None) -> Any:
     A data frame of class ``c("rgnmapintg", "data.frame")``, one row per check (two, or
     three with ``regs``): ``check`` (character, the check as named above), ``observed``
     (numeric, the count of offending rows), ``expected`` (numeric, always 0) and
-    ``pass`` (logical, ``observed == expected``). Example: a map with the rows ``("A",
-    "1"), ("A", "1"), ("B", "")`` observes 1 and 1.
+    ``pass`` (logical, ``observed == expected``). Example: a map with the rows
+    ``("A", "1"), ("A", "1"), ("B", "")`` observes 1 and 1.
 
     .. rdoc end
 
@@ -27614,12 +27617,12 @@ def drfthomog(x: Any, y: Any, seed: Any = 1) -> Any:
 
     on :math:`k - 1` degrees of freedom. Three branches, named in the attribute
     ``method``: ``"chi-square approximation"`` when every expected count is at least 5;
-    ``"Monte Carlo permutation`` ``(small expected counts)"`` otherwise, the p-value
-    from ``stats::chisq.test()`` with ``simulate.p.value = TRUE`` and ``B = 10000``
-    tables with the same margins, drawn under ``seed`` with the caller's random stream
-    restored (``p_value`` is then at least 1/(B+1)); and ``"inapplicable: ..."`` for a
-    single category or fewer than two observations per category, where no test has
-    power and ``p_value`` is ``NA`` rather than 1.
+    ``"Monte Carlo permutation`` ``(small expected counts)"`` otherwise, the p-value from
+    ``stats::chisq.test()`` with ``simulate.p.value = TRUE`` and ``B = 10000`` tables with
+    the same margins, drawn under ``seed`` with the caller's random stream restored
+    (``p_value`` is then at least 1/(B+1)); and ``"inapplicable: ..."`` for a single
+    category or fewer than two observations per category, where no test has power and
+    ``p_value`` is ``NA`` rather than 1.
 
     ``drftchisq()`` takes the reference as known; when it is itself a finite sample,
     that ignores its sampling error and reports drift too readily. This test estimates
@@ -27707,9 +27710,9 @@ def yoylbl(x: Any, labels: Any) -> Any:
     ----------
     x
         A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year
-        as two digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so
-        ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
+        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
+        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
     labels
         A function of the period column returning one label per row, a named vector or
         one label per distinct period.
@@ -27757,9 +27760,9 @@ def yoysmry(x: Any, lag: Any = 1) -> Any:
     ----------
     x
         A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year
-        as two digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so
-        ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
+        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
+        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
     lag
         The periods per step, in the units of the periods: the ``lag`` the table was
         made with.
@@ -27788,12 +27791,13 @@ def yoysmry(x: Any, lag: Any = 1) -> Any:
        \\mathrm{totalpct} = 100 \\left(\\frac{v_m}{v_1} - 1\\right), \\qquad \\mathrm{cagrpct} = 100 \\left(\\left(\\frac{v_m}{v_1}\\right)^{1/s} - 1\\right), \\qquad s = \\frac{t_m - t_1}{\\mathrm{lag}},
 
     so :math:`s` is the span of the periods in steps of ``lag``, whatever periods are
-    missing between: a doubling from 2019 to 2023 is :math:`s = 4` and :math:`100
-    (2^{1/4} - 1) = 18.92` percent a step. When the periods are not numbers (a table
-    built by hand with dates or labels) they have no span, and :math:`s = (m - 1) /
-    \\mathrm{lag}` with :math:`m` the number of values present: the values are taken as
-    consecutive. ``cagrpct`` is ``NA`` when :math:`s = 0` (one value) or a period is
-    missing. ``up``, ``down`` and ``flat`` count the changes above, below and equal to 0.
+    missing between: a doubling from 2019 to 2023 is :math:`s = 4` and
+    :math:`100 (2^{1/4} - 1) = 18.92` percent a step. When the periods are not numbers (a
+    table built by hand with dates or labels) they have no span, and
+    :math:`s = (m - 1) / \\mathrm{lag}` with :math:`m` the number of values present: the
+    values are taken as consecutive. ``cagrpct`` is ``NA`` when :math:`s = 0` (one value)
+    or a period is missing. ``up``, ``down`` and ``flat`` count the changes above,
+    below and equal to 0.
 
     .. rdoc end
 
@@ -28081,9 +28085,9 @@ def yoywr(x: Any, file: Any,
     ----------
     x
         A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year
-        as two digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so
-        ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
+        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
+        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
@@ -28172,11 +28176,11 @@ def co2int(loc: Any = None) -> Any:
 
     The country rows (source beginning ``"Ember"``) are under Creative Commons
     Attribution (CC BY), as Our World in Data publishes them; cite Ember and Our World
-    in Data when reporting them. The sub-national rows (source beginning ``"Electricity
-    Maps"``) are reproduced as the Green Algorithms data release v3.1 redistributes
-    them; the table records no licence statement for them, so check the terms of that
-    release before redistributing those figures. Nothing is fetched: the table is fixed
-    at the package's build, 378 rows.
+    in Data when reporting them. The sub-national rows (source beginning
+    ``"Electricity Maps"``) are reproduced as the Green Algorithms data release v3.1
+    redistributes them; the table records no licence statement for them, so check the
+    terms of that release before redistributing those figures. Nothing is fetched: the
+    table is fixed at the package's build, 378 rows.
 
     **References**
 
@@ -28254,11 +28258,11 @@ def co2inttab() -> Any:
 
     The country rows (source beginning ``"Ember"``) are under Creative Commons
     Attribution (CC BY), as Our World in Data publishes them; cite Ember and Our World
-    in Data when reporting them. The sub-national rows (source beginning ``"Electricity
-    Maps"``) are reproduced as the Green Algorithms data release v3.1 redistributes
-    them; the table records no licence statement for them, so check the terms of that
-    release before redistributing those figures. Nothing is fetched: the table is fixed
-    at the package's build, 378 rows.
+    in Data when reporting them. The sub-national rows (source beginning
+    ``"Electricity Maps"``) are reproduced as the Green Algorithms data release v3.1
+    redistributes them; the table records no licence statement for them, so check the
+    terms of that release before redistributing those figures. Nothing is fetched: the
+    table is fixed at the package's build, 378 rows.
 
     **References**
 
@@ -28309,8 +28313,8 @@ def dtctloc(envloc: Any = None, codloc: Any = None, tz: Any = None, locale: Any 
     -------
     A list with ``location`` (one string, a code present in ``co2inttab()``,
     ``"WORLD"`` when nothing matched) and ``method`` (one string saying which input
-    gave it, as ``"system time zone America/New_York"``). Nothing is fetched and
-    nothing is written.
+    gave it, as ``"system time zone America/New_York"``). Nothing is fetched and nothing
+    is written.
 
     .. rdoc end
 
@@ -28507,20 +28511,20 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     outcome per unit of exposure.
 
     The built-in estimator (``estr = NULL``) is the partially linear regression
-    :math:`y = \\theta d + g(x) + e` fitted by double machine learning with
-    cross-fitting (the DML2 estimator of Chernozhukov et al. 2018): the rows with every
-    column present are split at random into five folds, the outcome and the exposure
-    are each regressed on the confounders by ordinary least squares on four folds and
-    predicted on the fifth, and :math:`\\theta` is the regression of the outcome's
-    residuals on the exposure's, with the heteroskedasticity-robust standard error:
+    :math:`y = \\theta d + g(x) + e` fitted by double machine learning with cross-fitting (the
+    DML2 estimator of Chernozhukov et al. 2018): the rows with every column present are
+    split at random into five folds, the outcome and the exposure are each regressed on
+    the confounders by ordinary least squares on four folds and predicted on the fifth,
+    and :math:`\\theta` is the regression of the outcome's residuals on the exposure's,
+    with the heteroskedasticity-robust standard error:
 
     .. math::
 
        \\hat\\theta = \\frac{\\sum_i \\tilde v_i \\tilde u_i}{\\sum_i \\tilde v_i^2}, \\qquad se(\\hat\\theta) = \\frac{\\sqrt{\\sum_i \\tilde v_i^2 (\\tilde u_i - \\hat\\theta \\tilde v_i)^2}}{\\sum_i \\tilde v_i^2},
 
-    with :math:`\\tilde u_i = y_i - \\hat\\ell(x_i)` and :math:`\\tilde v_i = d_i - \\hat
-    m(x_i)` the residuals of the outcome and the exposure on the confounders (with a
-    constant), each predicted from the four folds that do not hold row :math:`i`.
+    with :math:`\\tilde u_i = y_i - \\hat\\ell(x_i)` and :math:`\\tilde v_i = d_i - \\hat m(x_i)` the
+    residuals of the outcome and the exposure on the confounders (with a constant),
+    each predicted from the four folds that do not hold row :math:`i`.
     :math:`\\hat\\theta` is the change in the mean outcome per unit of exposure at fixed
     confounders, causal only if the confounders hold every common cause of the two and
     their effect on both is linear (OLS nuisances). The folds are drawn from R's
@@ -28529,14 +28533,14 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     ten complete rows, and an exposure with no variation left after the confounders are
     partialled out.
 
-    Each resample draws ``nrow(data)`` rows with replacement and calls ``estr(resample,
-    y, expo, confs)``; a resample on which the estimator fails is skipped, and the run
-    stops if fewer than 10 succeed. With the built-in estimator the rows of a resample
-    with a missing value are then left out (so resamples differ in size), and a
-    resample with fewer than ten complete rows is skipped. The interval is the 2.5\\\\
-    ``seboot`` their standard deviation. Resampling uses R's generator seeded with
-    ``rstate`` and restores R's own random stream afterwards. The cost is ``nboot + 1``
-    estimator calls; the built-in estimator runs in the compiled core.
+    Each resample draws ``nrow(data)`` rows with replacement and calls
+    ``estr(resample, y, expo, confs)``; a resample on which the estimator fails is
+    skipped, and the run stops if fewer than 10 succeed. With the built-in estimator
+    the rows of a resample with a missing value are then left out (so resamples differ
+    in size), and a resample with fewer than ten complete rows is skipped. The interval
+    is the 2.5\\\\ ``seboot`` their standard deviation. Resampling uses R's generator
+    seeded with ``rstate`` and restores R's own random stream afterwards. The cost is
+    ``nboot + 1`` estimator calls; the built-in estimator runs in the compiled core.
 
     Refusals: column names that are not strings, an ``nboot`` that is not a single
     non-negative whole number, an estimator that is not a function, and the estimator's
@@ -28600,8 +28604,8 @@ def inlhist(x: Any, bins: Any = 10) -> Any:
     each bin's count is drawn as one of eight Unicode block heights, scaled to the
     largest bin; an empty bin is a space, and a bin with any values is at least the
     lowest block. When the session is not UTF-8, or the environment variable
-    ``CRIMLAB_ASCII_ONLY`` is set, five ASCII levels (``. : - = #``) are used instead.
-    A column with no spread gives one full block in the middle; no finite values give
+    ``CRIMLAB_ASCII_ONLY`` is set, five ASCII levels (``. : - = #``) are used instead. A
+    column with no spread gives one full block in the middle; no finite values give
     spaces.
 
     Errors: ``x`` that is not numeric; ``bins`` that is not one positive whole number.
@@ -28701,8 +28705,8 @@ def cortbl(data: Any, mthd: Any = None, minprs: Any = 3) -> Any:
 
     Returns
     -------
-    A data frame of class ``c("cortbl", "data.frame")`` with one row per pair of
-    numeric columns and the columns ``x`` and ``y`` (character, the column names),
+    A data frame of class ``c("cortbl", "data.frame")`` with one row per pair of numeric
+    columns and the columns ``x`` and ``y`` (character, the column names),
     ``correlation`` (numeric, in :math:`[-1, 1]` or ``NA``) and ``nprs`` (integer); the
     method is in ``attr(, "method")``.
 
@@ -28871,8 +28875,8 @@ def drpconst(data: Any, naasval: Any = False, quiet: Any = False) -> Any:
     data
         A data frame whose empty rows or columns are dropped.
     naasval
-        Logical: treat ``NA`` as a distinct value, so a column of ``NA``s plus one real
-        value counts as two (default ``FALSE``).
+        Logical: treat ``NA`` as a distinct value, so a column of ``NA``\\ s plus one
+        real value counts as two (default ``FALSE``).
     quiet
         Logical: ``TRUE`` skips the summary of what was dropped (rows and columns
         before and after, the columns removed), which is otherwise sent through
@@ -28955,8 +28959,8 @@ def clncolnms(data: Any, case: Any = None, sep: Any = "_", quiet: Any = False) -
     Notes
     -----
 
-    Open-data extracts arrive with names like ``"Total Population (2021)"`` and ``"%
-    change"``, which need backticks everywhere and break silently when a re-release
+    Open-data extracts arrive with names like ``"Total Population (2021)"`` and
+    ``"% change"``, which need backticks everywhere and break silently when a re-release
     renames ``"% change"`` to ``"% Change"`` or adds a trailing space. Normalising once
     at ingestion makes the schema stable against that.
 
@@ -29157,21 +29161,21 @@ def missgrid(data: Any, height: Any = 20, width: Any = 12) -> Any:
     band, a block of rows, or a single ragged column are all instantly recognisable
     shapes that a column of percentages is not.
 
-    The :math:`n` rows are split at the cut points ``unique(round(seq(0, n, length.out
-    = b + 1)))`` with :math:`b = \\min(\\mathrm{height}, n)`, giving consecutive blocks
-    of nearly equal size; each map line is one block, labelled with its first row
-    number, and each map column is one column of ``data``. A cell's shade is :math:`s =
-    \\lceil 4 m / k \\rceil` for :math:`m` missing cells among the block's :math:`k` rows
-    (computed in whole numbers): blank (:math:`s = 0`) only when :math:`m = 0`; light
-    (1) for a share :math:`m / k` in :math:`(0, 1/4]`, medium (2) in :math:`(1/4,
-    1/2]`, dark (3) in :math:`(1/2, 3/4]` and full (4) in :math:`(3/4, 1]`, as the
-    legend line states. So a single missing cell in a block is always visible, and a
-    full block need not be all missing. (Before 0.1.0 the shade was ``round(4 * m /
-    k)``, and a block with at most one eighth of its cells missing was drawn blank.)
-    Where the console cannot show Unicode the shades are ``" .-+#"``. Column names are
-    written vertically above the map, cut to ``width`` characters. A table with no rows
-    prints ``"(no rows)"``. Errors: ``data`` not a data frame or without columns;
-    ``height`` not a positive whole number.
+    The :math:`n` rows are split at the cut points
+    ``unique(round(seq(0, n, length.out = b + 1)))`` with :math:`b = \\min(\\mathrm{height}, n)`,
+    giving consecutive blocks of nearly equal size; each map line is one block,
+    labelled with its first row number, and each map column is one column of ``data``.
+    A cell's shade is :math:`s = \\lceil 4 m / k \\rceil` for :math:`m` missing cells among the
+    block's :math:`k` rows (computed in whole numbers): blank (:math:`s = 0`) only when
+    :math:`m = 0`; light (1) for a share :math:`m / k` in :math:`(0, 1/4]`, medium (2) in
+    :math:`(1/4, 1/2]`, dark (3) in :math:`(1/2, 3/4]` and full (4) in :math:`(3/4, 1]`,
+    as the legend line states. So a single missing cell in a block is always visible,
+    and a full block need not be all missing. (Before 0.1.0 the shade was
+    ``round(4 * m / k)``, and a block with at most one eighth of its cells missing was
+    drawn blank.) Where the console cannot show Unicode the shades are ``" .-+#"``.
+    Column names are written vertically above the map, cut to ``width`` characters. A
+    table with no rows prints ``"(no rows)"``. Errors: ``data`` not a data frame or
+    without columns; ``height`` not a positive whole number.
 
     .. rdoc end
 
@@ -29237,8 +29241,8 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
     with :math:`n_j` the rows of pattern :math:`j`, :math:`\\bar x_j` their means of the
     :math:`p_j` variables observed in it, and :math:`\\hat\\mu_j` and
     :math:`\\hat\\Sigma_j` the parts of the overall estimates for those variables, and is
-    compared with a chi-square distribution on :math:`\\sum_j p_j - p` degrees of
-    freedom (Little 1988).
+    compared with a chi-square distribution on :math:`\\sum_j p_j - p` degrees of freedom
+    (Little 1988).
 
     The overall :math:`\\hat\\mu` and :math:`\\hat\\Sigma` are the MAXIMUM-LIKELIHOOD
     estimates under multivariate normality WITH the missing data, obtained by
@@ -29323,8 +29327,7 @@ def misspat(data: Any, maxpat: Any = 20) -> Any:
     sorted by descending frequency (ties in byte order of the code, ``.`` before ``X``)
     and the first ``maxpat`` kept, so ``pctrows`` may not sum to 100 when patterns are
     cut. With :math:`N` rows and :math:`n_p` rows showing pattern :math:`p`,
-    :math:`\\mathrm{pctrows}_p = 100\\, n_p / N`. A frame with no rows gives an empty
-    table.
+    :math:`\\mathrm{pctrows}_p = 100\\, n_p / N`. A frame with no rows gives an empty table.
 
     Errors: ``data`` not a data frame, without columns, or with missing or duplicated
     names; ``maxpat`` not one positive whole number.
@@ -29375,9 +29378,9 @@ def duprows(data: Any, cols: Any = None, quiet: Any = False) -> Any:
     -----
 
     Two rows are duplicates when their values, converted to text, are equal in every
-    column of ``cols``; two ``NA``s are equal. Columns are taken by position when
-    ``cols = NULL``, so a table with repeated column names can still be inspected.
-    Errors when ``data`` is not a data frame, a named column does not exist, or a named
+    column of ``cols``; two ``NA``\\ s are equal. Columns are taken by position when
+    ``cols = NULL``, so a table with repeated column names can still be inspected. Errors
+    when ``data`` is not a data frame, a named column does not exist, or a named
     column's name is shared by two columns.
 
     .. rdoc end
@@ -29476,14 +29479,14 @@ def profcols(data: Any, qnts: Any = None) -> Any:
     (character, factor, logical, ``Date``, ...) is treated as categorical, and ``top``
     is its most frequent non-missing value as text (ties broken by the order of
     ``sort(table())``). For a numeric column, over its non-missing values: ``sd`` is
-    the sample standard deviation (:math:`n - 1`), ``mad`` the median absolute
-    deviation scaled by 1.4826, ``skewness`` the population moment ratio :math:`m_3 /
-    m_2^{3/2}`, ``n_outliers`` the count outside the Tukey fences (1.5 interquartile
-    ranges beyond the quartiles), and the quantiles are type 7. Infinite values are
-    counted in ``ninf`` (and in ``nneg``, ``n_distinct``) and left out of every other
-    numeric statistic, which are taken over the finite values only: a column with an
-    infinite value keeps a finite mean and range, and a column with no finite value has
-    ``NA`` statistics. Errors when ``data`` is not a data frame, has no columns, or has
+    the sample standard deviation (:math:`n - 1`), ``mad`` the median absolute deviation
+    scaled by 1.4826, ``skewness`` the population moment ratio :math:`m_3 / m_2^{3/2}`,
+    ``n_outliers`` the count outside the Tukey fences (1.5 interquartile ranges beyond
+    the quartiles), and the quantiles are type 7. Infinite values are counted in
+    ``ninf`` (and in ``nneg``, ``n_distinct``) and left out of every other numeric
+    statistic, which are taken over the finite values only: a column with an infinite
+    value keeps a finite mean and range, and a column with no finite value has ``NA``
+    statistics. Errors when ``data`` is not a data frame, has no columns, or has
     duplicate or empty column names.
 
     .. rdoc end
@@ -29642,17 +29645,17 @@ def dstfit(x: Any, fams: Any = None, nboot: Any = 200, conflvl: Any = 0.95, seed
     1e-14, central-difference gradients), the algorithms of ``optim()``, in the
     compiled core.
 
-    With ``fams = NULL`` every family the data allow is fitted: for whole numbers of 0
-    or more the count families; otherwise the positive families for values above 0
+    With ``fams = NULL`` every family the data allow is fitted: for whole numbers of 0 or
+    more the count families; otherwise the positive families for values above 0
     (``exponential`` for values of 0 or more) and ``beta`` for values strictly between
     0 and 1; and ``normal`` and ``t`` always. A family named in ``fams`` that the data
     do not allow is refused. A fit that fails (the optimiser stops at a non-finite
     likelihood) is a row with ``converged = FALSE`` and no statistics.
 
-    AIC is :math:`2p - 2\\ell` and BIC :math:`p \\log n - 2\\ell`, :math:`p` the
-    parameters and :math:`\\ell` the maximised log-likelihood; the smaller, the better
-    the trade of fit against parameters. With :math:`u_i = \\hat F(x_{(i)})` the fitted
-    distribution function at the sorted values,
+    AIC is :math:`2p - 2\\ell` and BIC :math:`p \\log n - 2\\ell`, :math:`p` the parameters and
+    :math:`\\ell` the maximised log-likelihood; the smaller, the better the trade of fit
+    against parameters. With :math:`u_i = \\hat F(x_{(i)})` the fitted distribution
+    function at the sorted values,
 
     .. math::
 
@@ -29837,9 +29840,8 @@ def bbscal(X: Any, ndim: Any = 2, minscale: Any = 8) -> Any:
     -------
     A list of class ``bbscal``: ``ideal`` (respondents by dimensions, ``NA`` rows for
     those not scaled), ``weights`` (issues by dimensions), ``eigen`` and ``singular``
-    (of the fitted :math:`\\Psi W'`), ``fit`` (:math:`1 - SSE/SS`, SS about the grand
-    mean of the observed cells), ``cmeans`` (the issue intercepts :math:`c`) and
-    ``ndim``.
+    (of the fitted :math:`\\Psi W'`), ``fit`` (:math:`1 - SSE/SS`, SS about the grand mean
+    of the observed cells), ``cmeans`` (the issue intercepts :math:`c`) and ``ndim``.
 
     .. rdoc end
 
@@ -29897,9 +29899,9 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
     From the R help page:
 
     **Notation.** Votes :math:`y_{ij} \\in \\{1, 0, \\mathrm{NA}\\}` of legislators
-    :math:`i = 1, \\dots, n` on votes :math:`j = 1, \\dots, m`; :math:`J_i` the votes
-    :math:`i` cast, :math:`Y_j` and :math:`N_j` the yea and nay voters of vote
-    :math:`j`; :math:`s_{ij} = +1` for a yea and :math:`-1` for a nay. Ideal points
+    :math:`i = 1, \\dots, n` on votes :math:`j = 1, \\dots, m`; :math:`J_i` the votes :math:`i`
+    cast, :math:`Y_j` and :math:`N_j` the yea and nay voters of vote :math:`j`;
+    :math:`s_{ij} = +1` for a yea and :math:`-1` for a nay. Ideal points
     :math:`x_i \\in \\mathbb{R}^d` and unit normals :math:`n_j`, :math:`d` = ``ndim``.
 
     **Sweeps.** Each start draws :math:`X^{(0)}` as ``ndim`` columns of :math:`n`
@@ -29918,11 +29920,11 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
     Exactly ``maxit`` sweeps are made: there is no convergence test. Each :math:`x_i`
     is a mean of unit vectors, so :math:`\\lVert x_i \\rVert \\le 1`.
 
-    **Classification errors.** For vote :math:`j`, with projections :math:`p_i =
-    x_i^\\top n_j` of its voters sorted, every split between two distinct consecutive
-    projections is tried with yea on either side, and also no split (everyone on the
-    majority side); :math:`e_j` is the fewest errors found and :math:`e^0_j =
-    \\min(|Y_j|, |N_j|)` those of the majority. Then
+    **Classification errors.** For vote :math:`j`, with projections
+    :math:`p_i = x_i^\\top n_j` of its voters sorted, every split between two distinct
+    consecutive projections is tried with yea on either side, and also no split
+    (everyone on the majority side); :math:`e_j` is the fewest errors found and
+    :math:`e^0_j = \\min(|Y_j|, |N_j|)` those of the majority. Then
 
     .. math::
 
@@ -29949,8 +29951,8 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
     and was 1, 2 and 3 errors above it in 41, 32 and 4; on 50 tables generated without
     error by one-dimensional cut points it found 0 errors every time. Treat ``errors``
     and ``pre`` as those of this configuration, not of the best one. The sign and
-    rotation of the space are not fixed. Cost :math:`O(\\mathrm{nstart} \\cdot
-    \\mathrm{maxit} \\cdot n m d)`.
+    rotation of the space are not fixed. Cost
+    :math:`O(\\mathrm{nstart} \\cdot \\mathrm{maxit} \\cdot n m d)`.
 
     **References**
 
@@ -30038,10 +30040,11 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
 
     From the R help page:
 
-    With :math:`\\delta_{ij}` the entries of ``D`` (:math:`n \\times n`), :math:`B =
-    -\\tfrac12 H \\Delta^{(2)} H` as in ``dblctr()``, and :math:`B = \\sum_k \\lambda_k u_k
-    u_k^\\top` its eigen-decomposition with :math:`\\lambda_1 \\ge \\lambda_2 \\ge \\dots`
-    and unit :math:`u_k`, the coordinates and summaries are
+    With :math:`\\delta_{ij}` the entries of ``D`` (:math:`n \\times n`),
+    :math:`B = -\\tfrac12 H \\Delta^{(2)} H` as in ``dblctr()``, and
+    :math:`B = \\sum_k \\lambda_k u_k u_k^\\top` its eigen-decomposition with
+    :math:`\\lambda_1 \\ge \\lambda_2 \\ge \\dots` and unit :math:`u_k`, the coordinates and
+    summaries are
 
     .. math::
 
@@ -30054,8 +30057,9 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
     sign of each :math:`u_k` is fixed so that its entry of largest absolute value (the
     first such) is positive. If :math:`\\delta` is a Euclidean distance matrix of a
     configuration in :math:`d` dimensions, :math:`X` reproduces it up to a rotation and
-    translation and the stress is 0. The coordinates equal ``stats::cmdscale(D, k =
-    ndim)`` up to the sign of each column. The eigen-decomposition is :math:`O(n^3)`.
+    translation and the stress is 0. The coordinates equal
+    ``stats::cmdscale(D, k = ndim)`` up to the sign of each column. The
+    eigen-decomposition is :math:`O(n^3)`.
 
     **References**
 
@@ -30178,24 +30182,24 @@ def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     From the R help page:
 
     **Notation.** Dissimilarities :math:`\\delta_{ij}`, :math:`i < j`, of :math:`n`
-    objects (only the upper triangle of ``D`` is read); the :math:`P = n(n - 1)/2`
-    pairs ordered by increasing :math:`\\delta`, ties kept in the order of the pairs
-    (column by column of the upper triangle); :math:`X` the :math:`n \\times d`
-    configuration and :math:`d_{ij}(X)` its Euclidean distances.
+    objects (only the upper triangle of ``D`` is read); the :math:`P = n(n - 1)/2` pairs
+    ordered by increasing :math:`\\delta`, ties kept in the order of the pairs (column
+    by column of the upper triangle); :math:`X` the :math:`n \\times d` configuration and
+    :math:`d_{ij}(X)` its Euclidean distances.
 
     **Step.** With :math:`X^{(0)}` = ``matrix(rnorm(n * ndim), n)`` after
-    ``set.seed(42)``, step :math:`t` computes the disparities :math:`\\hat d =
-    \\mathrm{PAVA}(d(X^{(t)}))`, the least squares nondecreasing fit to the distances in
-    the order of :math:`\\delta` (pool-adjacent-violators, equal weights), and one
-    Guttman transform towards them with unit weights,
+    ``set.seed(42)``, step :math:`t` computes the disparities
+    :math:`\\hat d = \\mathrm{PAVA}(d(X^{(t)}))`, the least squares nondecreasing fit to the
+    distances in the order of :math:`\\delta` (pool-adjacent-violators, equal weights),
+    and one Guttman transform towards them with unit weights,
 
     .. math::
 
        X^{(t+1)} = \\frac{1}{n} B(X^{(t)}) X^{(t)}, \\quad B_{ij} = -\\frac{\\hat d_{ij}}{d_{ij}(X^{(t)})}\\ (i \\ne j,\\ d_{ij} > 10^{-12}), \\quad B_{ii} = -\\sum_{j \\ne i} B_{ij}
 
     (:math:`\\frac1n` times the identity on centred configurations is the pseudo-inverse
-    of :math:`V = nI - \\mathbf{1}\\mathbf{1}^\\top`, so this is the step of ``smacf()``).
-    The stress reported is Kruskal's stress-1 of the distances before the step,
+    of :math:`V = nI - \\mathbf{1}\\mathbf{1}^\\top`, so this is the step of ``smacf()``). The
+    stress reported is Kruskal's stress-1 of the distances before the step,
 
     .. math::
 
@@ -30353,12 +30357,11 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
 
     From the R help page:
 
-    **Notation.** Dissimilarities :math:`\\delta_{ij} \\ge 0` of respondents :math:`i =
-    1, \\dots, r` to stimuli :math:`j = 1, \\dots, c`, observed on the set :math:`O` of
-    non-missing cells; :math:`O_i = \\{j : (i, j) \\in O\\}` and :math:`O^j = \\{i : (i, j)
-    \\in O\\}`; respondent points :math:`x_i` and stimulus points :math:`z_j` in
-    :math:`\\mathbb{R}^d`, :math:`d` = ``ndim``, and :math:`d_{ij} = \\lVert x_i - z_j
-    \\rVert`.
+    **Notation.** Dissimilarities :math:`\\delta_{ij} \\ge 0` of respondents
+    :math:`i = 1, \\dots, r` to stimuli :math:`j = 1, \\dots, c`, observed on the set :math:`O`
+    of non-missing cells; :math:`O_i = \\{j : (i, j) \\in O\\}` and :math:`O^j = \\{i : (i, j) \\in O\\}`;
+    respondent points :math:`x_i` and stimulus points :math:`z_j` in
+    :math:`\\mathbb{R}^d`, :math:`d` = ``ndim``, and :math:`d_{ij} = \\lVert x_i - z_j \\rVert`.
 
     **Objective.** The raw stress
 
@@ -30368,9 +30371,9 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
 
     the same quantity that ``unfstr()`` computes and that is returned.
 
-    **Steps.** Each start draws :math:`X` (:math:`r \\times d`) then :math:`Z` (:math:`c
-    \\times d`) as standard normals from one stream seeded 42 (R's ``rnorm()`` after
-    ``set.seed(42)``, the starts in turn). A sweep updates every respondent with
+    **Steps.** Each start draws :math:`X` (:math:`r \\times d`) then :math:`Z`
+    (:math:`c \\times d`) as standard normals from one stream seeded 42 (R's ``rnorm()``
+    after ``set.seed(42)``, the starts in turn). A sweep updates every respondent with
     :math:`Z` fixed, then every stimulus with the new :math:`X` fixed:
 
     .. math::
@@ -30378,22 +30381,22 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
        x_i \\leftarrow \\frac{1}{|O_i|} \\sum_{j \\in O_i} \\Big(z_j + \\delta_{ij} \\frac{x_i - z_j}{d_{ij}}\\Big), \\qquad z_j \\leftarrow \\frac{1}{|O^j|} \\sum_{i \\in O^j} \\Big(x_i + \\delta_{ij} \\frac{z_j - x_i}{d_{ij}}\\Big),
 
     a fraction with :math:`d_{ij} = 0` taken as 0. With the other set fixed, the stress
-    of one point is :math:`f(x) = \\sum_j (\\lVert x - z_j \\rVert - \\delta_{ij})^2`; by
-    the Cauchy-Schwarz inequality :math:`\\lVert x - z_j \\rVert \\ge (x - z_j)^\\top (y -
-    z_j) / \\lVert y - z_j \\rVert`, so with :math:`\\delta \\ge 0` the quadratic
-    :math:`g(x, y)` obtained by that substitution majorises :math:`f` and touches it at
-    :math:`x = y`; the update is the minimiser of :math:`g(\\cdot, x_i)`, hence
-    :math:`f` does not increase (de Leeuw 1977; Borg and Groenen 2005, chapter 8). The
-    points of one set do not interact, so the whole sweep does not increase :math:`S`.
-    In one dimension the update reads :math:`x_i \\leftarrow |O_i|^{-1} \\sum_j (z_j +
-    \\delta_{ij} \\operatorname{sign}(x_i - z_j))`.
+    of one point is :math:`f(x) = \\sum_j (\\lVert x - z_j \\rVert - \\delta_{ij})^2`; by the
+    Cauchy-Schwarz inequality
+    :math:`\\lVert x - z_j \\rVert \\ge (x - z_j)^\\top (y - z_j) / \\lVert y - z_j \\rVert`, so with
+    :math:`\\delta \\ge 0` the quadratic :math:`g(x, y)` obtained by that substitution
+    majorises :math:`f` and touches it at :math:`x = y`; the update is the minimiser of
+    :math:`g(\\cdot, x_i)`, hence :math:`f` does not increase (de Leeuw 1977; Borg and
+    Groenen 2005, chapter 8). The points of one set do not interact, so the whole sweep
+    does not increase :math:`S`. In one dimension the update reads
+    :math:`x_i \\leftarrow |O_i|^{-1} \\sum_j (z_j + \\delta_{ij} \\operatorname{sign}(x_i - z_j))`.
 
-    **Stopping.** After sweep :math:`t` the iteration stops when :math:`S_{t-1} - S_t
-    \\le \\mathrm{tol} \\cdot S_{t-1}` (:math:`S_0` the stress of the start), or after
-    ``maxit`` sweeps; ``conv`` is ``TRUE`` exactly when the criterion stopped it. The
-    returned configuration is translated so that the mean of all :math:`r + c` points
-    is 0 (distances unchanged). The start of lowest final :math:`S` is returned (the
-    first one on ties).
+    **Stopping.** After sweep :math:`t` the iteration stops when
+    :math:`S_{t-1} - S_t \\le \\mathrm{tol} \\cdot S_{t-1}` (:math:`S_0` the stress of the
+    start), or after ``maxit`` sweeps; ``conv`` is ``TRUE`` exactly when the criterion
+    stopped it. The returned configuration is translated so that the mean of all
+    :math:`r + c` points is 0 (distances unchanged). The start of lowest final :math:`S`
+    is returned (the first one on ties).
 
     **What is not done.** Poole (1984) finds, in one dimension, the conditional global
     minimum of each point; here each point takes one majorisation step per sweep, which
@@ -30458,14 +30461,14 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
     From the R help page:
 
-    **Notation.** :math:`\\delta_{ij} \\ge 0` the dissimilarity of respondent :math:`i =
-    1, \\dots, r` to stimulus :math:`j = 1, \\dots, c`, observed on the cells :math:`O`;
-    the joint configuration :math:`X` stacks the :math:`r` respondent rows :math:`x_i`
-    over the :math:`c` stimulus rows :math:`z_j` (:math:`N = r + c` points in :math:`d`
-    = ``ndim`` dimensions); :math:`W` is the symmetric :math:`N \\times N` matrix with
-    :math:`w = 1` for a respondent-stimulus pair in :math:`O` and 0 otherwise,
-    :math:`\\Delta` holds :math:`\\delta` in those cells, and :math:`V = \\mathrm{diag}(W
-    \\mathbf{1}) - W`.
+    **Notation.** :math:`\\delta_{ij} \\ge 0` the dissimilarity of respondent
+    :math:`i = 1, \\dots, r` to stimulus :math:`j = 1, \\dots, c`, observed on the cells
+    :math:`O`; the joint configuration :math:`X` stacks the :math:`r` respondent rows
+    :math:`x_i` over the :math:`c` stimulus rows :math:`z_j` (:math:`N = r + c` points in
+    :math:`d` = ``ndim`` dimensions); :math:`W` is the symmetric :math:`N \\times N`
+    matrix with :math:`w = 1` for a respondent-stimulus pair in :math:`O` and 0
+    otherwise, :math:`\\Delta` holds :math:`\\delta` in those cells, and
+    :math:`V = \\mathrm{diag}(W \\mathbf{1}) - W`.
 
     **Objective and step.** The raw stress
 
@@ -30479,12 +30482,12 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
        X^{(t+1)} = V^{+} B(X^{(t)}) X^{(t)}, \\quad B_{kl} = -\\frac{w_{kl} \\Delta_{kl}}{d_{kl}(X)}\\ (k \\ne l,\\ d_{kl} > 10^{-12}), \\quad B_{kk} = -\\sum_{l \\ne k} B_{kl},
 
-    :math:`V^{+}` the Moore-Penrose inverse (singular values below :math:`N \\cdot
-    s_{\\max} \\cdot \\epsilon` dropped). With :math:`\\delta \\ge 0` this is the
-    majorisation step of de Leeuw (1977), so :math:`\\sigma(X^{(t+1)}) \\le
-    \\sigma(X^{(t)})`. The iteration stops when :math:`\\sigma` changes by less than
-    ``tol`` in absolute value, or after ``maxit`` steps; ``conv`` is ``TRUE`` exactly
-    when the criterion stopped it.
+    :math:`V^{+}` the Moore-Penrose inverse (singular values below
+    :math:`N \\cdot s_{\\max} \\cdot \\epsilon` dropped). With :math:`\\delta \\ge 0` this is the
+    majorisation step of de Leeuw (1977), so
+    :math:`\\sigma(X^{(t+1)}) \\le \\sigma(X^{(t)})`. The iteration stops when
+    :math:`\\sigma` changes by less than ``tol`` in absolute value, or after ``maxit``
+    steps; ``conv`` is ``TRUE`` exactly when the criterion stopped it.
 
     **What is not done.** No penalty against degenerate solutions (PREFSCAL), no
     transformation of the data, no row-conditional stress and no random restarts; the
@@ -30538,12 +30541,12 @@ def ipsrec(xr: Any, xs: Any = None) -> Any:
 
     From the R help page:
 
-    No computation is made: ``ideal`` is ``xr`` as a numeric matrix, :math:`\\hat x_i =
-    x_i`, the respondent rows of an unfolding (respondents by dimensions). ``xs``, if
-    given, must be a numeric matrix but is not used. The ideal points inherit the
-    indeterminacy of the unfolding they come from (rotation, reflection, translation
-    and, for some methods, scale): compare them across fits only after aligning, for
-    example with ``procrs()``.
+    No computation is made: ``ideal`` is ``xr`` as a numeric matrix,
+    :math:`\\hat x_i = x_i`, the respondent rows of an unfolding (respondents by
+    dimensions). ``xs``, if given, must be a numeric matrix but is not used. The ideal
+    points inherit the indeterminacy of the unfolding they come from (rotation,
+    reflection, translation and, for some methods, scale): compare them across fits
+    only after aligning, for example with ``procrs()``.
 
     **References**
 
@@ -30652,10 +30655,10 @@ def nompr(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
     the logistic function of the utility difference of ``nomutl()`` (the errors of the
     two utilities are taken to differ by a standard logistic variable). The weights
     enter squared, so their signs do not matter; :math:`\\beta = 0` or :math:`z_y = z_n`
-    gives 0.5, and :math:`\\beta < 0` is accepted and reverses the model. In the
-    midpoint and spread form of the outcomes, :math:`z_y = m - s` and :math:`z_n = m +
-    s` or the reverse, depending on the convention. ``x``, ``zy``, ``zn`` (and ``w``)
-    must have one value per dimension.
+    gives 0.5, and :math:`\\beta < 0` is accepted and reverses the model. In the midpoint
+    and spread form of the outcomes, :math:`z_y = m - s` and :math:`z_n = m + s` or the
+    reverse, depending on the convention. ``x``, ``zy``, ``zn`` (and ``w``) must have
+    one value per dimension.
 
     **References**
 
@@ -30848,26 +30851,25 @@ def irtpst(chain: Any, std: Any = True) -> Any:
 
     From the R help page:
 
-    With draws :math:`x^{(s)}_{ik}`, :math:`s = 1, \\dots, S` draws, :math:`i = 1,
-    \\dots, n` legislators and :math:`k = 1, \\dots, d` dimensions, ``std = TRUE`` first
-    replaces each draw by
+    With draws :math:`x^{(s)}_{ik}`, :math:`s = 1, \\dots, S` draws, :math:`i = 1, \\dots, n`
+    legislators and :math:`k = 1, \\dots, d` dimensions, ``std = TRUE`` first replaces each
+    draw by
 
     .. math::
 
        \\tilde x^{(s)}_{ik} = \\frac{x^{(s)}_{ik} - \\bar x^{(s)}_{\\cdot k}}{s^{(s)}_k}, \\quad s^{(s)}_k = \\Big[\\frac{1}{n - 1} \\sum_i (x^{(s)}_{ik} - \\bar x^{(s)}_{\\cdot k})^2\\Big]^{1/2},
 
-    the mean and standard deviation (divisor :math:`n - 1`) taken over legislators
-    within the draw and dimension; a standard deviation that is 0 or undefined
-    (:math:`n = 1`) is replaced by 1. Then, for each :math:`(i, k)` over the :math:`S`
-    draws, ``mean`` is the sample mean, ``sd`` the standard deviation with divisor
-    :math:`S - 1` (``NaN`` when :math:`S = 1`), and ``lo``, ``hi`` the 0.025 and 0.975
-    quantiles of type 7, :math:`Q(p) = (1 - h) x_{(\\lfloor u \\rfloor)} + h\\, x_{(\\lceil
-    u \\rceil)}`, :math:`u = 1 + (S - 1)p`, :math:`h = u - \\lfloor u \\rfloor`, as
-    ``quantile(type = 7)``. The interval is an equal-tailed posterior interval only if
-    the draws come from the posterior. Standardising fixes location and scale but not
-    the sign (reflection) or, for :math:`d > 1`, the rotation: a chain that flips
-    between reflections gives means near 0 and wide intervals. No convergence
-    diagnostic is computed.
+    the mean and standard deviation (divisor :math:`n - 1`) taken over legislators within
+    the draw and dimension; a standard deviation that is 0 or undefined (:math:`n = 1`)
+    is replaced by 1. Then, for each :math:`(i, k)` over the :math:`S` draws, ``mean``
+    is the sample mean, ``sd`` the standard deviation with divisor :math:`S - 1` (``NaN``
+    when :math:`S = 1`), and ``lo``, ``hi`` the 0.025 and 0.975 quantiles of type 7,
+    :math:`Q(p) = (1 - h) x_{(\\lfloor u \\rfloor)} + h\\, x_{(\\lceil u \\rceil)}`, :math:`u = 1 + (S - 1)p`,
+    :math:`h = u - \\lfloor u \\rfloor`, as ``quantile(type = 7)``. The interval is an
+    equal-tailed posterior interval only if the draws come from the posterior.
+    Standardising fixes location and scale but not the sign (reflection) or, for
+    :math:`d > 1`, the rotation: a chain that flips between reflections gives means near
+    0 and wide intervals. No convergence diagnostic is computed.
 
     **References**
 
@@ -30968,8 +30970,8 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
     From the R help page:
 
     **Definition.** For respondent :math:`i` with self-rating :math:`y_i` and vignette
-    ratings :math:`z_{i1}, \\dots, z_{iJ}` (the columns of ``V``, in the assumed order
-    of increasing level), the :math:`2J + 1` conditions are
+    ratings :math:`z_{i1}, \\dots, z_{iJ}` (the columns of ``V``, in the assumed order of
+    increasing level), the :math:`2J + 1` conditions are
 
     .. math::
 
@@ -30977,14 +30979,14 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
 
     and :math:`C_{s,i}` and :math:`C_{e,i}` are the smallest and the largest :math:`c`
     whose condition holds (at least one always holds). When the vignette ratings are
-    strictly increasing exactly one holds and :math:`C_i = C_{s,i} = C_{e,i}`;
-    otherwise the interval may span several values (for :math:`J = 2`, :math:`z_2 < y <
-    z_1` gives :math:`[1, 5]`). ``scores`` is :math:`C_i` when the interval is a single
-    value and ``NA`` otherwise; ``incons`` is ``TRUE`` when the ratings of respondent
-    :math:`i` are not strictly increasing across the columns (a tie or an order
-    violation); ``order`` lists the vignettes by increasing mean rating over the
-    respondents who rated them (ties in column order, a vignette rated by no one last),
-    a check on the assumed order.
+    strictly increasing exactly one holds and :math:`C_i = C_{s,i} = C_{e,i}`; otherwise
+    the interval may span several values (for :math:`J = 2`, :math:`z_2 < y < z_1` gives
+    :math:`[1, 5]`). ``scores`` is :math:`C_i` when the interval is a single value and
+    ``NA`` otherwise; ``incons`` is ``TRUE`` when the ratings of respondent :math:`i`
+    are not strictly increasing across the columns (a tie or an order violation);
+    ``order`` lists the vignettes by increasing mean rating over the respondents who
+    rated them (ties in column order, a vignette rated by no one last), a check on the
+    assumed order.
 
     **Missing values.** A respondent with a missing self-rating or any missing vignette
     rating gets ``NA`` in ``scores``, ``cs``, ``ce`` and ``incons``; drop the vignette
@@ -31053,10 +31055,10 @@ def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     :math:`d^{(k)}_{ij} = [\\sum_s w_{ks} (x_{is} - x_{js})^2]^{1/2}` between stimuli
     :math:`i, j = 1, \\dots, n`, with one configuration :math:`X` (:math:`n \\times d`,
     :math:`d` = ``ndim``) and weights :math:`w_{ks}`. Then the scalar products
-    :math:`B_k = -\\tfrac12 H \\Delta_k^{(2)} H` (as ``dblctr()``, :math:`H = I -
-    n^{-1}\\mathbf{1}\\mathbf{1}^\\top`, :math:`\\Delta_k^{(2)}` the squared
-    dissimilarities) equal :math:`X W_k X^\\top` with :math:`W_k = \\mathrm{diag}(w_{k1},
-    \\dots, w_{kd})` for a centred :math:`X`.
+    :math:`B_k = -\\tfrac12 H \\Delta_k^{(2)} H` (as ``dblctr()``,
+    :math:`H = I - n^{-1}\\mathbf{1}\\mathbf{1}^\\top`, :math:`\\Delta_k^{(2)}` the squared
+    dissimilarities) equal :math:`X W_k X^\\top` with
+    :math:`W_k = \\mathrm{diag}(w_{k1}, \\dots, w_{kd})` for a centred :math:`X`.
 
     **Fit.** Carroll and Chang (1970) minimise
 
@@ -31077,22 +31079,23 @@ def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
     :math:`x_s`, :math:`y_s` the columns. Each step minimises :math:`L` over its block
     exactly, so :math:`L` does not increase; ``hist`` holds :math:`L` after each sweep.
-    Start: :math:`X = Y` the classical scaling of the mean scalar products :math:`\\bar
-    B = K^{-1} \\sum_k B_k` (the leading eigenvectors times the square roots of their
-    eigenvalues), :math:`W = 1`. Stop when :math:`L_{t-1} - L_t \\le \\mathrm{tol} \\cdot
-    L_{t-1}` (:math:`L_0` at the start) or after ``maxit`` sweeps; ``conv`` is ``TRUE``
-    exactly when the criterion stopped it.
+    Start: :math:`X = Y` the classical scaling of the mean scalar products
+    :math:`\\bar B = K^{-1} \\sum_k B_k` (the leading eigenvectors times the square roots of
+    their eigenvalues), :math:`W = 1`. Stop when
+    :math:`L_{t-1} - L_t \\le \\mathrm{tol} \\cdot L_{t-1}` (:math:`L_0` at the start) or after
+    ``maxit`` sweeps; ``conv`` is ``TRUE`` exactly when the criterion stopped it.
 
     **Result.** With symmetric :math:`B_k`, :math:`X` and :math:`Y` usually converge to
     the same columns up to scale, but this is not enforced during the sweeps. The
     configuration returned is :math:`X`, each column scaled to sum of squares :math:`n`
     and signed so that its entry of largest absolute value (the first such) is positive
     (a convention of this function), and the weights are then refitted by least squares
-    with :math:`Y = X`, :math:`w_k = [(X^\\top X) \\circ (X^\\top X)]^{-1} (x_s^\\top B_k
-    x_s)_s`. ``strain`` is :math:`\\sum_k \\lVert B_k - X W_k X^\\top \\rVert_F^2 / \\sum_k
-    \\lVert B_k \\rVert_F^2` for that final pair, and ``stress`` is :math:`\\sum_k
-    \\sum_{i,j} (\\delta^{(k)}_{ij} - d^{(k)}_{ij})^2` over all ordered pairs with
-    :math:`d^{(k)}` from :math:`\\max(w_{ks}, 0)`. Weights are not constrained to be
+    with :math:`Y = X`, :math:`w_k = [(X^\\top X) \\circ (X^\\top X)]^{-1} (x_s^\\top B_k x_s)_s`.
+    ``strain`` is
+    :math:`\\sum_k \\lVert B_k - X W_k X^\\top \\rVert_F^2 / \\sum_k \\lVert B_k \\rVert_F^2` for that
+    final pair, and ``stress`` is
+    :math:`\\sum_k \\sum_{i,j} (\\delta^{(k)}_{ij} - d^{(k)}_{ij})^2` over all ordered pairs
+    with :math:`d^{(k)}` from :math:`\\max(w_{ks}, 0)`. Weights are not constrained to be
     non-negative: a negative weight says the model does not fit that individual.
 
     **Assumptions and limits.** The dimensions are identified (up to order and scale)
@@ -31435,13 +31438,13 @@ def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42) -> Any:
 
     From the R help page:
 
-    **Resampling.** With :math:`n` respondents (rows of ``Z``), replicate :math:`b = 1,
-    \\dots, B` (:math:`B` = ``nboot``) draws row numbers :math:`r_1, \\dots, r_n`
-    independently and uniformly with replacement, as ``sample.int(n, n, replace =
-    TRUE)`` does after ``set.seed(seed)`` (the replicates in turn from one stream), and
+    **Resampling.** With :math:`n` respondents (rows of ``Z``), replicate
+    :math:`b = 1, \\dots, B` (:math:`B` = ``nboot``) draws row numbers :math:`r_1, \\dots, r_n`
+    independently and uniformly with replacement, as ``sample.int(n, n, replace = TRUE)``
+    does after ``set.seed(seed)`` (the replicates in turn from one stream), and
     recomputes :math:`\\hat\\theta^*_b`: the stimulus positions ``zhat`` of ``amscal()``
-    (``"am"``), or the first column of the weights of ``bbscal()`` with ``ndim = 2``
-    and ``minscale = 8`` on the resampled matrix (``"blackbox"``) or on its transpose
+    (``"am"``), or the first column of the weights of ``bbscal()`` with ``ndim = 2`` and
+    ``minscale = 8`` on the resampled matrix (``"blackbox"``) or on its transpose
     (``"blackbox_t"``).
 
     **Summaries.** For each position :math:`j`,
@@ -32283,9 +32286,9 @@ def ousim(y: Any, npath: Any = 100, days: Any = 365, dt: Any = 1, seed: Any = 42
 
     Returns
     -------
-    A list of class ``ousim``: ``theta``, ``mu``, ``sigma``, ``halflife`` (:math:`\\log
-    2 / \\theta`), ``q`` (the 5%, 50% and 95% points at the last time, ``days``),
-    ``paths`` (paths by the :math:`m + 1` times) and ``n``.
+    A list of class ``ousim``: ``theta``, ``mu``, ``sigma``, ``halflife``
+    (:math:`\\log 2 / \\theta`), ``q`` (the 5%, 50% and 95% points at the last time,
+    ``days``), ``paths`` (paths by the :math:`m + 1` times) and ``n``.
 
     .. rdoc end
 
@@ -32444,9 +32447,9 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
         The names of the regressors: the exposure and any controls (numeric columns).
         For ``print()`` and ``plot()``, an object of class ``ppmlfe``.
     fe
-        The names of one or more fixed-effect columns (labels), for example ``c("area",
-        "day")``, or ``c("area", "day", "hour")`` for a third set: each is absorbed
-        (see the alternating projections above).
+        The names of one or more fixed-effect columns (labels), for example
+        ``c("area", "day")``, or ``c("area", "day", "hour")`` for a third set: each is
+        absorbed (see the alternating projections above).
     expo
         ``NULL`` or the name of a column of positive exposures (population): its
         logarithm is the offset.
@@ -32510,23 +32513,24 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
        E(y_{it} \\mid x_{it}) = \\mu_{it} = \\exp(x_{it}'b + a_i + g_t + \\log expo_{it}),
 
     :math:`a_i` the place and :math:`g_t` the day effects, and the estimate solves the
-    Poisson score equations :math:`\\sum_{i,t} (y_{it} - \\hat\\mu_{it}) \\, (x_{it},
-    d_{it}) = 0`, :math:`d_{it}` the indicators of the effects. With :math:`\\tilde X`
-    the regressors demeaned by the effects with weights :math:`\\hat\\mu`, :math:`W =
-    \\mbox{diag}(\\hat\\mu)` and :math:`s_g = \\sum_{(i,t) \\in g} (y_{it} - \\hat\\mu_{it})
-    \\tilde x_{it}` the score of cluster :math:`g`, the clustered variance is
+    Poisson score equations :math:`\\sum_{i,t} (y_{it} - \\hat\\mu_{it}) \\, (x_{it}, d_{it}) = 0`,
+    :math:`d_{it}` the indicators of the effects. With :math:`\\tilde X` the regressors
+    demeaned by the effects with weights :math:`\\hat\\mu`,
+    :math:`W = \\mbox{diag}(\\hat\\mu)` and
+    :math:`s_g = \\sum_{(i,t) \\in g} (y_{it} - \\hat\\mu_{it}) \\tilde x_{it}` the score of cluster
+    :math:`g`, the clustered variance is
 
     .. math::
 
        \\hat V = c \\, (\\tilde X' W \\tilde X)^{-1} \\Big(\\sum_g s_g s_g'\\Big) (\\tilde X' W \\tilde X)^{-1},
 
     :math:`c` the small-sample factor ``ssc`` below. :math:`\\exp(b_k)` is the rate
-    ratio per unit of regressor :math:`k`; :math:`100 (e^{b_k} - 1)` the percent
-    change. Poisson pseudo-maximum likelihood (Santos Silva and Tenreyro 2006) needs
-    only that mean to be right: the counts need not be Poisson, their variance need not
-    equal their mean, and zero counts are kept (a regression of the log of the count
-    would have to drop them). The fixed effects take out everything about a place that
-    does not change from day to day, and everything about a day that is common to all
+    ratio per unit of regressor :math:`k`; :math:`100 (e^{b_k} - 1)` the percent change.
+    Poisson pseudo-maximum likelihood (Santos Silva and Tenreyro 2006) needs only that
+    mean to be right: the counts need not be Poisson, their variance need not equal
+    their mean, and zero counts are kept (a regression of the log of the count would
+    have to drop them). The fixed effects take out everything about a place that does
+    not change from day to day, and everything about a day that is common to all
     places; the coefficients are then identified from changes within a place over days,
     relative to the other places on the same day. What is left that moves with the
     exposure from day to day in one place and not the others (traffic, an event, the
@@ -32537,9 +32541,9 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     working response and the regressors by the fixed effects (alternating projections,
     until the group means left are below ``tol`` of each column's largest value; with
     three or more sets each sweep takes every set in turn, and one or two sets are done
-    exactly as before), starting from ``mu = (y + mean(y)) / 2``, until the relative
-    change of the deviance is below 1e-10. A regressor that does not vary within the
-    fixed effects is refused.
+    exactly as before), starting from ``mu = (y + mean(y)) / 2``, until the relative change
+    of the deviance is below 1e-10. A regressor that does not vary within the fixed
+    effects is refused.
 
     Separation (``sep``). The Poisson estimates may not exist: the likelihood can rise
     without end as a coefficient goes to infinity. Santos Silva and Tenreyro (2010, p. 311) show that this happens when regressors are perfectly collinear on the rows
@@ -32547,16 +32551,16 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     positive), depending on their range among the zeros; a fit that converges anyway
     then fits the zeros almost exactly. A place (or a day) whose counts are all zero is
     the simplest case: its fixed effect is minus infinity and says nothing about the
-    other coefficients. ``sep = "fe"`` (the default) drops the rows of such groups with
-    a warning, the rule of 'fixest' and of Stata's ppmlhdfe. ``sep = "sst"`` does that
-    and then the check of Santos Silva and Tenreyro (p. 311, steps 1 to 3): on the rows
+    other coefficients. ``sep = "fe"`` (the default) drops the rows of such groups with a
+    warning, the rule of 'fixest' and of Stata's ppmlhdfe. ``sep = "sst"`` does that and
+    then the check of Santos Silva and Tenreyro (p. 311, steps 1 to 3): on the rows
     with positive counts, the regressors that are linear combinations of the others
     after the fixed effects (found in order, as least squares drops aliased columns)
     are dropped from the fit with a warning naming them (``xdrop``); as the authors
     say, this drops every regressor that might cause the problem, including some that
-    do not, so each should be looked at again. ``sep = "none"`` keeps everything (the
-    fit then converges slowly towards the boundary). Correia, Guimaraes and Zylkin
-    (2020, p. 101-102) drop the separated rows instead of the regressors, which always
+    do not, so each should be looked at again. ``sep = "none"`` keeps everything (the fit
+    then converges slowly towards the boundary). Correia, Guimaraes and Zylkin (2020,
+    p. 101-102) drop the separated rows instead of the regressors, which always
     restores existence, by the iterative rectifier ("ir") and other methods of Correia,
     Guimaraes and Zylkin (2019); their 2020 paper names these methods but does not
     state them, so they are not built. Neither Bondy, Roth and Sager nor Herrnstadt and
@@ -32577,14 +32581,14 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     monitor and date; given two ``clus`` columns, ``"cluster"`` means this too);
     ``"hc1"`` (each row alone, the robust errors of Herrnstadt and others 2021);
     ``"nw"`` (Newey-West within each unit of the first ``clus`` column over the days of
-    ``time``, Bartlett weights ``1 - d / (lag + 1)`` for days ``d`` apart up to
-    ``lag``; by default the automatic bandwidth of Newey and West (1994, equation 2.2,
-    p. 634, and p. 635) for the Bartlett kernel without their prewhitening: ``lag =
-    floor(gamma T^(1/3))``, ``gamma = 1.1447 ((s1 / s0)^2)^(1/3)``, ``s1 = 2 sum_j j
-    sigma_j``, ``s0 = sigma_0 + 2 sum_j sigma_j`` over ``j = 1..n``, ``n = floor(4 (T /
-    100)^(2/9))``, ``T`` the most days of a unit and ``sigma_j`` the sum of the
-    products of the rows' scores (summed over the coefficients) of one unit ``j`` days
-    apart (the earlier default here, ``floor(4 (T / 100)^(2/9))``, is their
+    ``time``, Bartlett weights ``1 - d / (lag + 1)`` for days ``d`` apart up to ``lag``; by
+    default the automatic bandwidth of Newey and West (1994, equation 2.2, p. 634, and
+    p. 635) for the Bartlett kernel without their prewhitening:
+    ``lag = floor(gamma T^(1/3))``, ``gamma = 1.1447 ((s1 / s0)^2)^(1/3)``,
+    ``s1 = 2 sum_j j sigma_j``, ``s0 = sigma_0 + 2 sum_j sigma_j`` over ``j = 1..n``,
+    ``n = floor(4 (T / 100)^(2/9))``, ``T`` the most days of a unit and ``sigma_j`` the sum
+    of the products of the rows' scores (summed over the coefficients) of one unit
+    ``j`` days apart (the earlier default here, ``floor(4 (T / 100)^(2/9))``, is their
     lag-selection parameter ``n``, not the lag); the appendix of Herrnstadt and others
     2021); ``"boot"`` (a cluster bootstrap over the first ``clus`` column, ``nboot``
     draws from R's generator, each refitting the model); ``"quasi"`` (the quasi-Poisson
@@ -32593,19 +32597,19 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     coefficients and the effects' levels less one each and the intercept, as Armstrong,
     Gasparrini and Tobias (2014, p. 4) estimate the overdispersion of a case-crossover
     count, returned as ``psi``; not robust to correlation, and ``ssc`` does not apply).
-    The small-sample factor ``ssc``: ``"G"`` (the default) ``G / (G - 1)`` with ``G``
-    the (smaller) number of clusters, or ``n / (n - 1)`` for ``"hc1"`` and ``"nw"``;
-    ``"nk"`` that times ``(n - 1) / (n - K)``, ``K`` the coefficients, an intercept and
-    the levels less one of each fixed effect not nested in a cluster (fixest's default
-    for clustered errors); ``"none"`` no factor. ``"cluster"`` with ``"G"`` equals
+    The small-sample factor ``ssc``: ``"G"`` (the default) ``G / (G - 1)`` with ``G`` the
+    (smaller) number of clusters, or ``n / (n - 1)`` for ``"hc1"`` and ``"nw"``; ``"nk"``
+    that times ``(n - 1) / (n - K)``, ``K`` the coefficients, an intercept and the levels
+    less one of each fixed effect not nested in a cluster (fixest's default for
+    clustered errors); ``"none"`` no factor. ``"cluster"`` with ``"G"`` equals
     ``fixest::fepois()`` with ``ssc(K.adj = FALSE, G.adj =`` ``TRUE, G.df = "min")``.
 
     Two-way clustering (``twc``, ``psd``), as Cameron, Gelbach and Miller (2011, p. 241) give it: ``twc = "min"`` (the default, their second method and fixest's) puts
-    the one factor of ``G = min(G, H)`` on all three components; ``"each"`` (their
-    first, which they use in their simulations and applications) gives each component
-    its own, ``G``, ``H`` and ``I``, the number of intersections. The two-way matrix
-    need not be positive semi-definite; ``psd = "eig"`` sets its negative eigenvalues
-    to 0 (their p. 241-242, after Politis 2007), ``"none"`` (the default) leaves it.
+    the one factor of ``G = min(G, H)`` on all three components; ``"each"`` (their first,
+    which they use in their simulations and applications) gives each component its own,
+    ``G``, ``H`` and ``I``, the number of intersections. The two-way matrix need not be
+    positive semi-definite; ``psd = "eig"`` sets its negative eigenvalues to 0 (their p.
+    241-242, after Politis 2007), ``"none"`` (the default) leaves it.
 
     ``plot()`` draws the rate ratio ``exp(est)`` of each term with its interval on a
     log scale, and returns the rows drawn. The fits of ``ccross()`` are of this class
@@ -32764,13 +32768,13 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     ``Pi``; under that null the rk statistic (``kp`` times ``ninst``) is chi-squared on
     ``ninst - length(endo) + 1`` degrees of freedom (their Corollary 1); dividing by
     ``ninst`` is the convention of the "F" form, not the paper's. ``eff``, the
-    effective F of Montiel Olea and Pflueger (2013, equation 3, p. 360), ``b'Qb / tr(V
-    Q)`` with ``b`` the instruments' first-stage coefficients, ``V`` their robust
-    covariance and ``Q`` their cross products after the controls and the fixed effects:
-    the paper's ``Y'ZZ'Y / (S tr(W2))`` once the instruments are made orthonormal
+    effective F of Montiel Olea and Pflueger (2013, equation 3, p. 360),
+    ``b'Qb / tr(V Q)`` with ``b`` the instruments' first-stage coefficients, ``V`` their
+    robust covariance and ``Q`` their cross products after the controls and the fixed
+    effects: the paper's ``Y'ZZ'Y / (S tr(W2))`` once the instruments are made orthonormal
     (their step 1), checked to be the same; ``keff``, its effective degrees of freedom
-    for their simplified test (equation 4 with ``x = 1 / tau``, ``tau = 10%``), and
-    ``cv``, the simplified test's 5% critical value, the upper 5% point of a noncentral
+    for their simplified test (equation 4 with ``x = 1 / tau``, ``tau = 10%``), and ``cv``,
+    the simplified test's 5% critical value, the upper 5% point of a noncentral
     chi-squared on ``keff`` degrees of freedom with noncentrality ``10 keff``, over
     ``keff`` (section 2.2.2 and table 1; 23.1 for one instrument): the Nagar bias of
     two-stage least squares is less than 10% of the benchmark when ``eff`` exceeds
@@ -32781,24 +32785,24 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
 
     Over-identification. With more instruments than endogenous columns, ``overid``
     gives the two statistics the review of Yamada (2026, section 4.3, section 7 and
-    table 8, item 6) asks for, across instrument definitions: the Sargan statistic ``n
-    u'Z(Z'Z)^-1 Z'u / u'u`` at the two-stage least squares residuals ``u``, and the
-    cluster-robust Hansen J, ``u2'Z S^-1 Z'u2``, with ``S`` the sum over the clusters
-    of ``(Z_g'u_g)(Z_g'u_g)'`` at ``u`` (two-way: ``S1 + S2 - S12``) and ``u2`` the
-    residuals of the two-step GMM estimate ``(X'Z S^-1 Z'X)^-1 X'Z S^-1 Z'y`` (returned
-    as ``gmm``), all after the fixed effects, ``Z`` the excluded instruments and the
-    controls. Both are chi-squared on the number of instruments less the number of
-    endogenous columns when all the instruments are valid (the J statistic of Hansen as
-    Mullahy 1997, p. 590, states it for GMM). The clusters are those of the first stage
-    (below). Instruments from two families (pressure-level and surface inversions, say)
-    put together in ``inst`` give the review's cross-family test.
+    table 8, item 6) asks for, across instrument definitions: the Sargan statistic
+    ``n u'Z(Z'Z)^-1 Z'u / u'u`` at the two-stage least squares residuals ``u``, and the
+    cluster-robust Hansen J, ``u2'Z S^-1 Z'u2``, with ``S`` the sum over the clusters of
+    ``(Z_g'u_g)(Z_g'u_g)'`` at ``u`` (two-way: ``S1 + S2 - S12``) and ``u2`` the residuals
+    of the two-step GMM estimate ``(X'Z S^-1 Z'X)^-1 X'Z S^-1 Z'y`` (returned as ``gmm``),
+    all after the fixed effects, ``Z`` the excluded instruments and the controls. Both
+    are chi-squared on the number of instruments less the number of endogenous columns
+    when all the instruments are valid (the J statistic of Hansen as Mullahy 1997, p.
+    590, states it for GMM). The clusters are those of the first stage (below).
+    Instruments from two families (pressure-level and surface inversions, say) put
+    together in ``inst`` give the review's cross-family test.
 
     Standard errors (``se``, ``ssc``, ``time``, ``lag``, ``nboot``, ``seed``) are as in
     ``ppmlfe()``, on the second-stage design with the structural residuals (the outcome
     less the actual, not the fitted, endogenous columns times their coefficients). With
-    ``"cluster"`` and ``ssc = "G"`` they equal ``fixest::feols()`` with ``ssc(K.adj =
-    FALSE, G.adj =`` ``TRUE, G.df = "min")``. Tests use the t distribution on ``G - 1``
-    degrees of freedom for clustered errors and the normal otherwise.
+    ``"cluster"`` and ``ssc = "G"`` they equal ``fixest::feols()`` with
+    ``ssc(K.adj = FALSE, G.adj =`` ``TRUE, G.df = "min")``. Tests use the t distribution on
+    ``G - 1`` degrees of freedom for clustered errors and the normal otherwise.
 
     Other designs this estimator fits. Hener (2022, sec. 3) instruments the daily noise
     of the municipalities near Frankfurt Airport by the landing direction: with the
@@ -32812,28 +32816,28 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     direction, with hour, weekday, month, year and station effects and errors clustered
     by station. Batkeyev and DeRemer (2023, sec. 4.4) instrument the log of PM2.5 by
     mountain winds and inversions (``windiv()``, ``invsn()``) with the errors of
-    Driscoll and Kraay (``se = "dk"``, below), and report the Kleibergen-Paap
-    first-stage statistic (``first$kp``).
+    Driscoll and Kraay (``se = "dk"``, below), and report the Kleibergen-Paap first-stage
+    statistic (``first$kp``).
 
     ``se = "dk"`` (beyond those of ``ppmlfe()``): the errors of Driscoll and Kraay,
     robust to correlation across units and over time. With ``h_t`` the sum of the rows'
     scores over the rows of time ``t`` (the ``time`` column), the middle of the
-    sandwich is ``sum_t h_t h_t'`` plus, for each pair of times ``d`` apart with ``0 <
-    d <= lag``, ``(1 - d / (lag + 1)) (h_a`` ``h_b' + h_b h_a')``, the Newey-West
-    estimator of the series of the summed scores. Batkeyev and DeRemer (2023) do not
-    give their lag; the default is the bandwidth of Newey and West (1994) of ``"nw"``
-    computed on that one series. The small-sample factor ``"G"`` is ``T / (T - 1)``
-    with ``T`` the times; the first-stage statistics cluster by the first ``clus``
-    column, as for ``"nw"``. Ayesh (2023, eqs 1-3) and Bao and Da (2026, sec. 4)
-    instrument district- and county-level pollution by downwind exposure
-    (``dwnexp()``). Singh and Visaria (2021, eqs 2 and 4) regress the daily complaints
-    of each police station of Bihar on PM2.5 instrumented by octant-by-division wind
-    indicators (``windiv()``), with weather in quartile indicators, station, year,
-    month, calendar-week and weekday effects and errors clustered by station. Without
-    ``endo`` this is least squares with absorbed effects, as Wesselbaum (2022, eq 1)
-    fits the hourly counts of crimes near each pair of weather and pollution stations
-    on the pollutants and their squares, with station, year, month, day and hour
-    effects and errors clustered by hour (each crime matched to the nearest stations).
+    sandwich is ``sum_t h_t h_t'`` plus, for each pair of times ``d`` apart with
+    ``0 < d <= lag``, ``(1 - d / (lag + 1)) (h_a`` ``h_b' + h_b h_a')``, the Newey-West estimator of
+    the series of the summed scores. Batkeyev and DeRemer (2023) do not give their lag;
+    the default is the bandwidth of Newey and West (1994) of ``"nw"`` computed on that
+    one series. The small-sample factor ``"G"`` is ``T / (T - 1)`` with ``T`` the times;
+    the first-stage statistics cluster by the first ``clus`` column, as for ``"nw"``.
+    Ayesh (2023, eqs 1-3) and Bao and Da (2026, sec. 4) instrument district- and
+    county-level pollution by downwind exposure (``dwnexp()``). Singh and Visaria
+    (2021, eqs 2 and 4) regress the daily complaints of each police station of Bihar on
+    PM2.5 instrumented by octant-by-division wind indicators (``windiv()``), with
+    weather in quartile indicators, station, year, month, calendar-week and weekday
+    effects and errors clustered by station. Without ``endo`` this is least squares
+    with absorbed effects, as Wesselbaum (2022, eq 1) fits the hourly counts of crimes
+    near each pair of weather and pollution stations on the pollutants and their
+    squares, with station, year, month, day and hour effects and errors clustered by
+    hour (each crime matched to the nearest stations).
 
     ``plot()`` draws the coefficients with their intervals and, with endogenous
     columns, the first-stage coefficient of each instrument (``fstab``, with normal
@@ -32989,11 +32993,11 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     With a log link this is consistent when the first-stage residual enters the mean as
     a linear index (Wooldridge 2014), and it is the default for that reason.
 
-    ``how = "plug"``, the fitted exposure (the exposure less its first-stage residual)
-    in place of the exposure in the Poisson fit: the second stage as Bondy, Roth and
-    Sager (2020, equation 3, p. 565) write it, with "AQI-hat". With a log link the
-    plug-in is not consistent in general (the mean of ``exp()`` of a fitted value is
-    not ``exp()`` of the mean); it is offered to reproduce the paper's specification.
+    ``how = "plug"``, the fitted exposure (the exposure less its first-stage residual) in
+    place of the exposure in the Poisson fit: the second stage as Bondy, Roth and Sager
+    (2020, equation 3, p. 565) write it, with "AQI-hat". With a log link the plug-in is
+    not consistent in general (the mean of ``exp()`` of a fitted value is not ``exp()``
+    of the mean); it is offered to reproduce the paper's specification.
 
     In symbols, with :math:`e_{it}` the endogenous column, :math:`z_{it}` the
     instruments, :math:`w_{it}` the controls and :math:`\\alpha`, :math:`\\gamma` the
@@ -33010,13 +33014,13 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
        E[y_{it} | \\cdot] = \\exp(\\log o_{it} + \\beta e_{it} + w_{it}'\\theta + \\rho \\hat v_{it} + \\alpha_i + \\gamma_t)
 
     for ``"cf"`` (:math:`\\rho` is the ``vhat:`` row; :math:`\\rho = 0` is the test of
-    exogeneity), or of the same mean with :math:`\\hat e_{it}` in place of
-    :math:`e_{it}` and no :math:`\\hat v` for ``"plug"``; :math:`o_{it}` is ``expo`` (1
-    without it). ``rr`` is :math:`\\exp(\\hat\\beta)`, the rate ratio of one unit of
-    exposure. With ``se = "boot"`` the standard error is the standard deviation of the
-    :math:`B` fitted draws and the interval and p-value are normal, :math:`\\hat\\beta
-    \\pm z_{1 - (1 - level)/2} \\, se`; the full-sample fit gives the estimate. An
-    instrumental-variable effect rests on the exclusion restriction (the wind, the
+    exogeneity), or of the same mean with :math:`\\hat e_{it}` in place of :math:`e_{it}`
+    and no :math:`\\hat v` for ``"plug"``; :math:`o_{it}` is ``expo`` (1 without it).
+    ``rr`` is :math:`\\exp(\\hat\\beta)`, the rate ratio of one unit of exposure. With
+    ``se = "boot"`` the standard error is the standard deviation of the :math:`B` fitted
+    draws and the interval and p-value are normal,
+    :math:`\\hat\\beta \\pm z_{1 - (1 - level)/2} \\, se`; the full-sample fit gives the estimate.
+    An instrumental-variable effect rests on the exclusion restriction (the wind, the
     pipes, reach crime only through the exposure), which the data cannot test.
 
     Standard errors (``se``): ``"boot"`` (the default), a cluster bootstrap that refits
@@ -33030,8 +33034,8 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     of moments of Mullahy (1997) and Windmeijer and Santos Silva (1997), which needs no
     first-stage model, is ``expgmm()``.
 
-    The negative binomial second stage (``family = "nb"``): Feigenbaum and Muller
-    (2016, secs. 5-6 and table 2) model city homicides as negative binomial with the
+    The negative binomial second stage (``family = "nb"``): Feigenbaum and Muller (2016,
+    secs. 5-6 and table 2) model city homicides as negative binomial with the
     population as the exposure (``expo``) and instrument a city's use of lead pipes by
     its rail distance to the nearest lead refinery, estimating "the IV negative
     binomial regressions following the control function procedure described by Cameron
@@ -33183,41 +33187,41 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
 
     From hours to days (``by``, ``avg``, ``share``). With ``by``, ``dir`` holds several
     directions per day (hours) and each group gives one row. ``avg = "vector"`` (the
-    default) takes the direction of the mean wind vector, ``atan2(mean(sin),
-    mean(cos))``, weighted by ``spd`` when given: Herrnstadt and Muehlegger (2015,
-    footnote 7) point out that 1 and 359 degrees average to north, not south. ``avg =
-    "mode"`` takes the sector most hours fall in (ties: the first), the "predominant
-    wind direction" of Bondy, Roth and Sager's figure A1. ``avg = "mean"`` is the plain
-    mean of the angles, wrong across north and given only for comparison. ``share =
-    TRUE`` instead gives the share of each group's hours in each sector, Bondy, Roth
-    and Sager's instrument ("the share of hours in the 24 hours of each day", footnote
-    18); ``avg`` is then not used.
+    default) takes the direction of the mean wind vector,
+    ``atan2(mean(sin), mean(cos))``, weighted by ``spd`` when given: Herrnstadt and
+    Muehlegger (2015, footnote 7) point out that 1 and 359 degrees average to north,
+    not south. ``avg = "mode"`` takes the sector most hours fall in (ties: the first),
+    the "predominant wind direction" of Bondy, Roth and Sager's figure A1.
+    ``avg = "mean"`` is the plain mean of the angles, wrong across north and given only
+    for comparison. ``share = TRUE`` instead gives the share of each group's hours in
+    each sector, Bondy, Roth and Sager's instrument ("the share of hours in the 24
+    hours of each day", footnote 18); ``avg`` is then not used.
 
     Other papers that use the indicators, and their choices. Karamik and von Graevenitz
     (2022, sec. 3.1) cut the circle into four 90-degree bins, "North-East is equivalent
     to [0 till 90)", with "the South-West ... the most common wind direction in
-    Germany" left out (``width = 90, base = 3``), the direction averaged per region and
-    day and allowed to act differently in each region (``area``; their robustness check
+    Germany" left out (``width = 90, base = 3``), the direction averaged per region and day
+    and allowed to act differently in each region (``area``; their robustness check
     narrows the bins to 60 degrees). Batkeyev and DeRemer (2023, sec. 4.3) use "the
     ``[0,1]`` share of weather observations within each time period for which winds are
     blowing from the southeast, south-by-southeast, or east-by-southeast", the three
-    22.5-degree points from 101.25 to 168.75 degrees (``sect = c(101.25, 168.75)``,
-    ``by`` the period, ``share = TRUE``), for the city's five southern districts and 0
-    for the northern ones. Singh and Visaria (2021, eq 4) assign each police station
-    the wind of the nearest grid point and use "eight wind direction bins ... based on
-    the octant from which the wind blows", interacted with the nine administrative
+    22.5-degree points from 101.25 to 168.75 degrees (``sect = c(101.25, 168.75)``, ``by``
+    the period, ``share = TRUE``), for the city's five southern districts and 0 for the
+    northern ones. Singh and Visaria (2021, eq 4) assign each police station the wind
+    of the nearest grid point and use "eight wind direction bins ... based on the
+    octant from which the wind blows", interacted with the nine administrative
     divisions of Bihar, with "wind from the east as the base" (63 instruments); with
-    octants centred on the compass points that is ``width = 45, start = 22.5, base =
-    2`` and ``area`` the division (the paper does not say where its octants start).
-    Sarmiento (2020, eqs 7-8) enters "wind direction" in an hourly station-level first
-    stage without saying in what form; the sectors here are one form, and the choice
-    should be reported.
+    octants centred on the compass points that is ``width = 45, start = 22.5, base = 2`` and
+    ``area`` the division (the paper does not say where its octants start). Sarmiento
+    (2020, eqs 7-8) enters "wind direction" in an hourly station-level first stage
+    without saying in what form; the sectors here are one form, and the choice should
+    be reported.
 
-    In symbols, with :math:`a = (\\theta - start) \\bmod 360` and :math:`w` = ``width``,
-    the sector of direction :math:`\\theta` is :math:`\\lfloor a / w \\rfloor + 1`
-    (``"halfopen"``) or :math:`\\lceil a / w \\rceil`, with :math:`a = 0` in the first
-    (``"paper"``). The vector average of the directions :math:`\\theta_h` of a group,
-    with speeds :math:`s_h` (1 without ``spd``), is
+    In symbols, with :math:`a = (\\theta - start) \\bmod 360` and :math:`w` = ``width``, the
+    sector of direction :math:`\\theta` is :math:`\\lfloor a / w \\rfloor + 1` (``"halfopen"``)
+    or :math:`\\lceil a / w \\rceil`, with :math:`a = 0` in the first (``"paper"``). The vector
+    average of the directions :math:`\\theta_h` of a group, with speeds :math:`s_h` (1
+    without ``spd``), is
 
     .. math::
 
@@ -33311,8 +33315,8 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
     wrap
         ``TRUE`` for the angle about the circle (``rule = "angle"``).
     dwt
-        ``"mult"``, ``"div"`` or ``"none"``: the distance weight of the angle (``rule =
-        "angle"``).
+        ``"mult"``, ``"div"`` or ``"none"``: the distance weight of the angle
+        (``rule = "angle"``).
 
     Returns
     -------
@@ -33331,9 +33335,9 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
     The sources are rows (``sx``, ``sy``) with a period each (``sper``: a day, a
     plume-day's date, a year) and the wind there (``sdir``, degrees clockwise from
     north, where the wind blows from with ``from = TRUE``: ``sdir + 180`` is then the
-    direction it blows to). The places are points (``rx``, ``ry``) or, for ``rule =
-    "wedge"``, polygons whose vertices are the rows of each ``rid`` in order. Three
-    rules:
+    direction it blows to). The places are points (``rx``, ``ry``) or, for
+    ``rule = "wedge"``, polygons whose vertices are the rows of each ``rid`` in order.
+    Three rules:
 
     - ``"sector"``: a place is downwind of a source when the bearing from the source to the place is within ``half`` degrees of the direction the wind blows to, and the place within ``rad`` of the source (a place at the source counts). This is the point ("centroid") instrument of Bao and Da (2026, sec. 3.3), each county collapsed to one point and "the great-circle bearing from the plume anchor to that point" within 30 degrees either side of the mean wind to-direction (``half = 30``, ``rad = Inf``).
     - ``"wedge"``: a place's polygon meets the wedge of half-angle ``half`` and radius ``rad`` about that direction from the source: their baseline instrument, "a wedge-shaped transport corridor" with a half-angle of 30 degrees and a radius of 1,000 km, a county downwind "if its census polygon intersects this wedge" (sec. 3.3). Planar coordinates only (projected, ``rad`` in their unit). The polygon meets the wedge when a vertex lies in it, the apex lies in the polygon, or an edge crosses a side or the arc.
@@ -33346,31 +33350,30 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
     day's period.
 
     In symbols, with :math:`\\theta_s` the direction the wind blows to at source
-    :math:`s` (:math:`(sdir_s + 180) \\bmod 360` with ``from = TRUE``), :math:`\\beta(a,
-    b)` the bearing from point :math:`a` to point :math:`b`, :math:`d(a, b)` their
-    distance and
+    :math:`s` (:math:`(sdir_s + 180) \\bmod 360` with ``from = TRUE``), :math:`\\beta(a, b)` the
+    bearing from point :math:`a` to point :math:`b`, :math:`d(a, b)` their distance and
 
     .. math::
 
        \\delta(u, v) = \\min\\big(|u - v| \\bmod 360, \\ 360 - |u - v| \\bmod 360\\big)
 
     the angle between two directions (0 to 180), place :math:`r` is reached by source
-    :math:`s` under ``"sector"`` when :math:`d(s, r) = 0`, or when :math:`d(s, r) \\le
-    rad` and :math:`\\delta(\\beta(s, r), \\theta_s) \\le half`; and ``n`` is the number of
-    a period's sources that reach it. Under ``"angle"``, with :math:`\\bar s_p` the mean
-    of the coordinates of the :math:`n_p` sources of period :math:`p`,
+    :math:`s` under ``"sector"`` when :math:`d(s, r) = 0`, or when :math:`d(s, r) \\le rad`
+    and :math:`\\delta(\\beta(s, r), \\theta_s) \\le half`; and ``n`` is the number of a
+    period's sources that reach it. Under ``"angle"``, with :math:`\\bar s_p` the mean of
+    the coordinates of the :math:`n_p` sources of period :math:`p`,
 
     .. math::
 
        \\bar\\theta_p = \\mbox{atan2}\\Big(\\sum_s \\sin\\theta_s, \\sum_s \\cos\\theta_s\\Big), \\qquad angle_{rp} = \\delta(\\beta(\\bar s_p, r), \\bar\\theta_p), \\qquad dist_{rp} = \\frac{1}{k_{rp}} \\sum_{s: d(s, r) > 0} d(s, r),
 
     the mean of unit vectors (wind speed plays no part), :math:`k_{rp}` the sources not
-    at the place (with ``wrap = FALSE`` the angle is :math:`|\\beta - \\bar\\theta_p|`, 0
-    to 360). Planar bearings are :math:`\\mbox{atan2}(\\Delta x, \\Delta y)`; with
-    ``lonlat``, :math:`\\beta = \\mbox{atan2}(\\sin\\Delta\\lambda \\cos\\phi_1, \\cos\\phi_0
-    \\sin\\phi_1 - \\sin\\phi_0 \\cos\\phi_1 \\cos\\Delta\\lambda)` and :math:`d = 2R
-    \\arcsin\\sqrt{\\sin^2(\\Delta\\phi / 2) + \\cos\\phi_0 \\cos\\phi_1 \\sin^2(\\Delta\\lambda /
-    2)}`, :math:`R = 6371.0088` km, :math:`\\phi` the latitudes and :math:`\\lambda` the
+    at the place (with ``wrap = FALSE`` the angle is :math:`|\\beta - \\bar\\theta_p|`, 0 to
+    360). Planar bearings are :math:`\\mbox{atan2}(\\Delta x, \\Delta y)`; with ``lonlat``,
+    :math:`\\beta = \\mbox{atan2}(\\sin\\Delta\\lambda \\cos\\phi_1, \\cos\\phi_0 \\sin\\phi_1 - \\sin\\phi_0 \\cos\\phi_1 \\cos\\Delta\\lambda)`
+    and
+    :math:`d = 2R \\arcsin\\sqrt{\\sin^2(\\Delta\\phi / 2) + \\cos\\phi_0 \\cos\\phi_1 \\sin^2(\\Delta\\lambda / 2)}`,
+    :math:`R = 6371.0088` km, :math:`\\phi` the latitudes and :math:`\\lambda` the
     longitudes of the start (0) and the end (1). The mean point :math:`\\bar s_p` is the
     plain mean of longitudes and latitudes, close to the centre only for sources near
     one another (not across the 180th meridian).
@@ -33559,11 +33562,11 @@ def gtwreg(y: Any, x: Any, u: Any, v: Any, t: Any = None, h: Any = None, tau: An
 
        d_{ij}^2 = d_s^2 + \\tau d_t^2, \\qquad w_{ij} = \\exp(-d_{ij}^2 / h^2), \\qquad \\hat\\beta_i = (X^\\top W_i X)^{-1} X^\\top W_i y
 
-    (eqs 5, 7 and 8, the spatial scale set to 1), with :math:`W_i =
-    \\mathrm{diag}(w_{i1}, \\dots, w_{in})`. Without ``t`` (or with ``tau = 0``) it is
-    geographically weighted regression. With :math:`S` the hat matrix (row :math:`i` is
-    :math:`x_i^\\top (X^\\top W_i X)^{-1} X^\\top W_i`) and :math:`e_i` the residuals, the
-    scores are
+    (eqs 5, 7 and 8, the spatial scale set to 1), with
+    :math:`W_i = \\mathrm{diag}(w_{i1}, \\dots, w_{in})`. Without ``t`` (or with ``tau = 0``)
+    it is geographically weighted regression. With :math:`S` the hat matrix (row
+    :math:`i` is :math:`x_i^\\top (X^\\top W_i X)^{-1} X^\\top W_i`) and :math:`e_i` the
+    residuals, the scores are
 
     .. math::
 
@@ -33846,26 +33849,26 @@ def chomap(polys: Any, v: Any, brk: Any = 5, mthd: Any = "quantile") -> Any:
     Notes
     -----
 
-    With ``brk`` a number of classes, ``mthd = "quantile"`` puts the breaks at R's
-    type-7 quantiles of the finite values (so the classes hold about equal counts;
-    breaks that repeat are merged, which leaves fewer classes) and ``mthd = "equal"``
-    cuts their range into classes of equal width, as ``seq(min, max, length.out =``
-    ``brk + 1)``. A value falls in the class whose interval holds it, intervals closed
-    on the left and the last closed on both sides, as ``findInterval(v, breaks,``
-    ``rightmost.closed = TRUE,`` ``all.inside = TRUE)`` gives. When every finite value
-    is the same, the one class runs from 0.5 below it to 0.5 above. Values that are
+    With ``brk`` a number of classes, ``mthd = "quantile"`` puts the breaks at R's type-7
+    quantiles of the finite values (so the classes hold about equal counts; breaks that
+    repeat are merged, which leaves fewer classes) and ``mthd = "equal"`` cuts their
+    range into classes of equal width, as ``seq(min, max, length.out =`` ``brk + 1)``. A
+    value falls in the class whose interval holds it, intervals closed on the left and
+    the last closed on both sides, as ``findInterval(v, breaks,``
+    ``rightmost.closed = TRUE,`` ``all.inside = TRUE)`` gives. When every finite value is
+    the same, the one class runs from 0.5 below it to 0.5 above. Values that are
     missing or not finite are left unshaded.
 
     In symbols, with :math:`K` the number of classes, :math:`m` the number of finite
-    values and :math:`v_{(1)} \\le \\dots \\le v_{(m)}` those values sorted, the
-    equal-width breaks are
+    values and :math:`v_{(1)} \\le \\dots \\le v_{(m)}` those values sorted, the equal-width
+    breaks are
 
     .. math::
 
        b_k = v_{(1)} + k \\frac{v_{(m)} - v_{(1)}}{K}, \\quad k = 0, \\dots, K,
 
-    and the quantile breaks are :math:`b_k = Q(k / K)`, with the type-7 sample quantile
-    of Hyndman and Fan (1996)
+    and the quantile breaks are :math:`b_k = Q(k / K)`, with the type-7 sample quantile of
+    Hyndman and Fan (1996)
 
     .. math::
 
@@ -34076,8 +34079,9 @@ def eofst(z: Any, k: Any = None) -> Any:
     Notes
     -----
 
-    Each column is centred on its mean over the periods, and the centred :math:`n
-    \\times p` matrix :math:`A` (:math:`n` periods, :math:`p` places) is decomposed as
+    Each column is centred on its mean over the periods, and the centred
+    :math:`n \\times p` matrix :math:`A` (:math:`n` periods, :math:`p` places) is
+    decomposed as
 
     .. math::
 
@@ -34086,8 +34090,8 @@ def eofst(z: Any, k: Any = None) -> Any:
     (Lorenz 1956; Hannachi, Jolliffe and Stephenson 2007), with :math:`D` the diagonal
     of singular values :math:`d_1 \\ge d_2 \\ge \\dots`. The EOFs are the columns of
     :math:`V`, the series the columns of :math:`A V = U D`, and ``explained`` is
-    :math:`d_j^2 / \\sum_{t, s} A_{ts}^2`, the share of the total sum of squares;
-    ``sdev`` is :math:`d_j / \\sqrt{n - 1}`, the standard deviation of each series, as
+    :math:`d_j^2 / \\sum_{t, s} A_{ts}^2`, the share of the total sum of squares; ``sdev``
+    is :math:`d_j / \\sqrt{n - 1}`, the standard deviation of each series, as
     ``stats::prcomp()`` gives it. An EOF is defined up to its sign: each is signed so
     that its largest loading in absolute value is positive. The compiled kernel finds
     ``V`` and ``d`` from the eigendecomposition (cyclic Jacobi) of the smaller of
@@ -34166,8 +34170,8 @@ def tpsurf(x: Any, y: Any, z: Any, lam: Any = 0, nx: Any = 50, ny: Any = None) -
     Notes
     -----
 
-    With points :math:`s_i = (x_i, y_i)` and values :math:`z_i`, :math:`i = 1, \\dots,
-    n`, the surface is
+    With points :math:`s_i = (x_i, y_i)` and values :math:`z_i`, :math:`i = 1, \\dots, n`, the
+    surface is
 
     .. math::
 
@@ -34179,15 +34183,16 @@ def tpsurf(x: Any, y: Any, z: Any, lam: Any = 0, nx: Any = 50, ny: Any = None) -
 
        (K + \\lambda I)\\, a + T b = z, \\qquad T^\\top a = 0,
 
-    with :math:`K_{ij} = \\phi(\\|s_i - s_j\\|)` and :math:`T` the rows :math:`(1, x_i,
-    y_i)` (Wahba 1990, ch. 2); this is the minimiser of :math:`\\sum_i (z_i - f(s_i))^2 + \\lambda' J(f)`, with :math:`J` the bending energy (the integral of the squared
-    second derivatives) and :math:`\\lambda'` proportional to :math:`\\lambda`.
-    :math:`\\lambda` is in the units of :math:`\\phi`, so its useful size depends on the
-    scale of the coordinates: try a few values and look at ``resid``. The compiled
-    kernel solves the system by LU decomposition and evaluates the grid. ``fitted`` is
-    the surface at the points, so ``resid`` is 0 for ``lam = 0`` up to rounding. The
-    grid spans the box of the points; values outside the convex hull of the points are
-    extrapolated and should not be read as measured.
+    with :math:`K_{ij} = \\phi(\\|s_i - s_j\\|)` and :math:`T` the rows :math:`(1, x_i, y_i)`
+    (Wahba 1990, ch. 2); this is the minimiser of
+    :math:`\\sum_i (z_i - f(s_i))^2 + \\lambda' J(f)`, with :math:`J` the bending energy (the
+    integral of the squared second derivatives) and :math:`\\lambda'` proportional to
+    :math:`\\lambda`. :math:`\\lambda` is in the units of :math:`\\phi`, so its useful
+    size depends on the scale of the coordinates: try a few values and look at
+    ``resid``. The compiled kernel solves the system by LU decomposition and evaluates
+    the grid. ``fitted`` is the surface at the points, so ``resid`` is 0 for ``lam = 0``
+    up to rounding. The grid spans the box of the points; values outside the convex
+    hull of the points are extrapolated and should not be read as measured.
 
     Errors: ``x``, ``y`` and ``z`` not finite numbers of one length, or fewer than
     three points; more than 4000 points; points that all lie on one line (the plane is
@@ -34234,8 +34239,8 @@ def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None
         The labels of the cause and the effect of each edge: vectors of the same length
         (at least one edge) with no missing values.
     triple
-        ``NULL`` or three labels of nodes, ``a``, ``c`` and ``b``: whether ``a -> c <-
-        b`` is a collider of the graph, and whether it is shielded.
+        ``NULL`` or three labels of nodes, ``a``, ``c`` and ``b``: whether ``a -> c <- b``
+        is a collider of the graph, and whether it is shielded.
     x
         The exposure, a label of a node (for ``print()``, a ``dagcol`` result).
     y
@@ -34272,9 +34277,9 @@ def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None
     The compiled kernel refuses a graph with a cycle (Kahn's algorithm), a self-loop
     included.
 
-    In symbols, :math:`(a, c, b)` with :math:`a \\ne b` is a collider when :math:`a \\to
-    c` and :math:`b \\to c` are edges; it is shielded when :math:`a \\to b` or :math:`b
-    \\to a` is an edge too. Each unordered pair of causes is listed once.
+    In symbols, :math:`(a, c, b)` with :math:`a \\ne b` is a collider when :math:`a \\to c` and
+    :math:`b \\to c` are edges; it is shielded when :math:`a \\to b` or :math:`b \\to a` is an
+    edge too. Each unordered pair of causes is listed once.
 
     The list is a property of the graph given, which is an assumption about causes; the
     data do not check it.
@@ -34299,21 +34304,21 @@ def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None
        P(y \\mid do(x)) = \\sum_z P(y \\mid x, z) P(z).
 
     A path is blocked by :math:`Z` when one of its inner nodes is a non-collider on the
-    path (not :math:`a \\to v \\leftarrow b`) that is in :math:`Z`, or a collider on the
-    path that is not in :math:`Z` and has no descendant in :math:`Z` (d-separation;
-    Pearl 2009). The paths are enumerated: every simple path from :math:`x` that starts
-    along an edge into :math:`x` and ends at :math:`y`, by depth-first search over the
+    path (not :math:`a \\to v \\leftarrow b`) that is in :math:`Z`, or a collider on the path
+    that is not in :math:`Z` and has no descendant in :math:`Z` (d-separation; Pearl
+    2009). The paths are enumerated: every simple path from :math:`x` that starts along
+    an edge into :math:`x` and ends at :math:`y`, by depth-first search over the
     neighbours of each node in the order of ``nodes``; the work grows with the number
     of paths, so graphs with more than 10000 back-door paths are refused. ``valid`` is
-    the verdict, ``open`` the paths left open, written with arrows (``"Z <- R -> Y"``),
-    and ``desc`` the members of :math:`Z` that descend from :math:`x`.
+    the verdict, ``open`` the paths left open, written with arrows (``"Z <- R -> Y"``), and
+    ``desc`` the members of :math:`Z` that descend from :math:`x`.
 
-    With ``find = TRUE``, the sets of at most ``maxk`` nodes that are neither
-    :math:`x`, :math:`y` nor descendants of :math:`x` are tried by size and, within a
-    size, in the order of ``utils::combn()`` on ``nodes``; ``sets`` lists the valid
-    ones that contain no smaller valid set (the minimal valid sets up to that size; the
-    empty set when there is no back-door path). A set of more than ``maxk`` nodes is
-    never tried, so an empty ``sets`` says only that no valid set of that size exists.
+    With ``find = TRUE``, the sets of at most ``maxk`` nodes that are neither :math:`x`,
+    :math:`y` nor descendants of :math:`x` are tried by size and, within a size, in the
+    order of ``utils::combn()`` on ``nodes``; ``sets`` lists the valid ones that
+    contain no smaller valid set (the minimal valid sets up to that size; the empty set
+    when there is no back-door path). A set of more than ``maxk`` nodes is never tried,
+    so an empty ``sets`` says only that no valid set of that size exists.
 
     The criterion is one sufficient condition: an effect may be identified by other
     means (the front-door criterion, instruments, the general adjustment criterion)
@@ -34427,11 +34432,11 @@ def lrcce(object: Any, x: Any, ylag: Any = None, level: Any = 0.95) -> Any:
 
     The cross-sectionally augmented distributed lag (CS-DL) estimator of the same paper
     needs no function of its own: ``ccepnl()`` with ``x`` and its first differences
-    ``x_t - x_t-1``, ..., lagged up to ``floor(T^(1/3)) - 1``, as regressors and ``ylag
-    = 0`` estimates ``theta`` as the coefficient of ``x`` (Ditzen 2021, sec. 3.3); see
-    the examples. Ditzen (2021, sec. 3.3) also lags the averages of ``x`` up to
-    ``floor(T^(1/3))`` and keeps the average of ``y`` unlagged, where ``ccepnl(lags =
-    )`` lags both.
+    ``x_t - x_t-1``, ..., lagged up to ``floor(T^(1/3)) - 1``, as regressors and ``ylag = 0``
+    estimates ``theta`` as the coefficient of ``x`` (Ditzen 2021, sec. 3.3); see the
+    examples. Ditzen (2021, sec. 3.3) also lags the averages of ``x`` up to
+    ``floor(T^(1/3))`` and keeps the average of ``y`` unlagged, where ``ccepnl(lags = )``
+    lags both.
 
     The exponent of cross-sectional dependence of Bailey, Kapetanios and Pesaran
     (2016), the other topic of Ditzen (2021), is not built here (its bias correction is
@@ -34521,9 +34526,9 @@ def ifesc(data: Any, y: Any, d: Any, unit: Any, time: Any, x: Any = None, r: Any
     frame of ``r`` and ``mspe`` (``NULL`` when ``r`` was given); ``beta``, the
     covariates' coefficients; ``cf``, one row per treated unit and time (``unit``,
     ``time``, ``e``, ``y``, ``y0``, ``eff``); ``factors``, ``T x r``; ``draws``, the
-    bootstrap's ``att`` then ``eff`` per draw, a row each (``NULL`` for ``se =
-    "none"``); ``ntr``, ``nco``, ``nt``; ``iter``, ``conv``; ``nboot``, ``nfail``,
-    ``level``. ``summary()`` returns ``eff``.
+    bootstrap's ``att`` then ``eff`` per draw, a row each (``NULL`` for ``se = "none"``);
+    ``ntr``, ``nco``, ``nt``; ``iter``, ``conv``; ``nboot``, ``nfail``, ``level``.
+    ``summary()`` returns ``eff``.
 
     .. rdoc end
 
@@ -34533,22 +34538,21 @@ def ifesc(data: Any, y: Any, d: Any, unit: Any, time: Any, x: Any = None, r: Any
     Notes
     -----
 
-    The untreated outcome of unit i at time t is ``y_it = x_it'b + mu + alpha_i`` ``+
-    xi_t + lambda_i'f_t + e_it``, the interactive fixed effects model of Bai (2009):
+    The untreated outcome of unit i at time t is ``y_it = x_it'b + mu + alpha_i``
+    ``+ xi_t + lambda_i'f_t + e_it``, the interactive fixed effects model of Bai (2009):
     unit and time effects plus ``r`` common factors ``f_t`` with unit loadings
     ``lambda_i``, which let units follow different trends (a difference in differences
     assumes :math:`r = 0`). On the never-treated units the estimator of Bai (2009)
     alternates the factors, ``sqrt(T)`` times the first ``r`` eigenvectors of ``W W'``
-    for the doubly demeaned residuals ``W`` net of covariates (normalised ``F'F / T =
-    I``), and ``b``, by least squares of the doubly demeaned outcome less the common
+    for the doubly demeaned residuals ``W`` net of covariates (normalised ``F'F / T = I``),
+    and ``b``, by least squares of the doubly demeaned outcome less the common
     component on the doubly demeaned covariates, until ``b`` changes by less than
     ``tol``. Each treated unit's ``alpha_i`` and ``lambda_i`` come from least squares
-    of its residuals on ``(1, f_t)`` over its periods before adoption, which must
-    number more than 1; its counterfactual ``y0`` is the model's value at every period,
-    and its effect at a period is ``y - y0``. ``att`` averages the effects of the
-    treated periods; ``eff`` averages them by periods since adoption (event time ``e``,
-    0 the first treated period; the effects before adoption are the fit's in-sample
-    gaps).
+    of its residuals on ``(1, f_t)`` over its periods before adoption, which must number
+    more than 1; its counterfactual ``y0`` is the model's value at every period, and
+    its effect at a period is ``y - y0``. ``att`` averages the effects of the treated
+    periods; ``eff`` averages them by periods since adoption (event time ``e``, 0 the
+    first treated period; the effects before adoption are the fit's in-sample gaps).
 
     In symbols, the model of the untreated outcome is
 
@@ -34662,14 +34666,14 @@ def tailwd(dir: Any, spd: Any, course: Any = 250, by: Any = None, agg: Any = "ma
 
     "positive for tailwinds and negative for headwinds in the direction of the West25
     landing approach", 0 for "no wind at all or if it is blowing exactly perpendicular
-    to the runway (i.e., from 340 or 160 degrees)" (Hener 2022, sec. 3, for ``course =
-    250``). With ``by`` (the day of hourly readings), each group gives one value: ``agg
-    = "max"``, the paper's "daily maximum partial wind speed ... calculated from hourly
-    wind data", or ``"mean"``, over the group's readings with both a direction and a
-    speed (readings with ``NA`` are left out). The instrument is then 1 for a
-    municipality under the eastbound approach on a day whose tailwind exceeds 2.6 m/s,
-    1 for one under the westbound approach on a day whose tailwind is at most 2.6, and
-    0 otherwise (sec. 3; see ``ivfe()`` for the estimate).
+    to the runway (i.e., from 340 or 160 degrees)" (Hener 2022, sec. 3, for
+    ``course = 250``). With ``by`` (the day of hourly readings), each group gives one
+    value: ``agg = "max"``, the paper's "daily maximum partial wind speed ... calculated
+    from hourly wind data", or ``"mean"``, over the group's readings with both a
+    direction and a speed (readings with ``NA`` are left out). The instrument is then 1
+    for a municipality under the eastbound approach on a day whose tailwind exceeds 2.6
+    m/s, 1 for one under the westbound approach on a day whose tailwind is at most 2.6,
+    and 0 otherwise (sec. 3; see ``ivfe()`` for the estimate).
 
     **References**
 
@@ -34733,8 +34737,8 @@ def invsn(tlow: Any, tup: Any, sign: Any = "upper", brk: Any = None, by: Any = N
 
     The choices. The paper does not say which temperature is subtracted from which:
     ``sign = "upper"`` (the default) gives the upper temperature less the ground one,
-    positive in an inversion; ``sign = "ground"`` the reverse, as the paper's words
-    run. ``inv`` is 1 in an inversion (upper warmer than ground) whatever the sign; the
+    positive in an inversion; ``sign = "ground"`` the reverse, as the paper's words run.
+    ``inv`` is 1 in an inversion (upper warmer than ground) whatever the sign; the
     indicator, rather than the continuous difference, is the other common form of the
     instrument. With ``brk``, ``bin`` gives the strength in bins of the difference (by
     the chosen sign), for an instrument that lets weak and strong inversions act
@@ -34743,9 +34747,9 @@ def invsn(tlow: Any, tup: Any, sign: Any = "upper", brk: Any = None, by: Any = N
     From readings to days (``by``, ``rule``). Batkeyev and DeRemer (2023, sec. 4.3, p. 297) compare a station at the city's elevation with one in its high southeast
     corner, read every three hours, and define "a dummy which equals 1 if within a day
     all low-elevation temperature readings are less than high-elevation temperature
-    readings" (``by`` the day, ``rule = "all"``, the default), a demanding standard
-    that still finds inversions on more than 35% of their days; where evening readings
-    were missing they use the readings there are, as ``"all"`` does here. ``"any"`` and
+    readings" (``by`` the day, ``rule = "all"``, the default), a demanding standard that
+    still finds inversions on more than 35% of their days; where evening readings were
+    missing they use the readings there are, as ``"all"`` does here. ``"any"`` and
     ``"mean"`` are weaker rules, and ``diff`` (the mean difference) is the continuous
     form of their appendix (sec. A3). Their other instrument, the share of a period's
     readings with the wind from the mountains (from the southeast, south-by-southeast
@@ -34781,11 +34785,11 @@ def invsn(tlow: Any, tup: Any, sign: Any = "upper", brk: Any = None, by: Any = N
     the exposure against ground monitors at the scale of the contrasts used.
 
     In symbols, with :math:`T^{up}` and :math:`T^{low}` the two temperatures,
-    :math:`\\Delta = T^{up} - T^{low}` (``"upper"``) or :math:`-\\Delta` (``"ground"``)
-    is ``diff`` and :math:`inv = 1(\\Delta > 0)`. With ``by``, over the :math:`n_g`
-    readings of group :math:`g` with both temperatures, ``diff`` is the mean difference
-    and :math:`inv_g = \\prod_h 1(\\Delta_h > 0)` (``"all"``), :math:`\\max_h 1(\\Delta_h >
-    0)` (``"any"``) or :math:`1(\\bar\\Delta_g > 0)` (``"mean"``).
+    :math:`\\Delta = T^{up} - T^{low}` (``"upper"``) or :math:`-\\Delta` (``"ground"``) is
+    ``diff`` and :math:`inv = 1(\\Delta > 0)`. With ``by``, over the :math:`n_g` readings of
+    group :math:`g` with both temperatures, ``diff`` is the mean difference and
+    :math:`inv_g = \\prod_h 1(\\Delta_h > 0)` (``"all"``), :math:`\\max_h 1(\\Delta_h > 0)`
+    (``"any"``) or :math:`1(\\bar\\Delta_g > 0)` (``"mean"``).
 
     **References**
 
@@ -34844,8 +34848,8 @@ def updwn(data: Any, y: Any, ax: Any, ay: Any, day: Any, wind: Any, src: Any, ar
         A data frame of sources: columns ``x0``, ``y0``, and ``x1``, ``y1`` (``NA`` for
         a point source; the columns may be left out when every source is a point).
     area
-        ``NULL`` or the name of the area column (needed for point sources and for ``agg
-        = FALSE``).
+        ``NULL`` or the name of the area column (needed for point sources and for
+        ``agg = FALSE``).
     tol
         The angle in degrees, above 0 and at most 90.
     band
@@ -34918,13 +34922,13 @@ def updwn(data: Any, y: Any, ax: Any, ay: Any, day: Any, wind: Any, src: Any, ar
     day is dropped for that road otherwise (wind along the road). For a point source
     the same rule applies to the direction from the source to the area: this extends
     the design and is not in the papers. In symbols, with :math:`\\theta` the direction
-    the wind blows from, the wind blows to :math:`t = (-\\sin\\theta, -\\cos\\theta)`
-    (east, north); with :math:`\\nu` the normal of the road towards the area (for a
-    point, the vector from the source to the area) and :math:`\\phi` the angle between
-    :math:`t` and :math:`\\nu` in degrees, the row is downwind when :math:`\\phi \\le
-    tol`, upwind when :math:`\\phi \\ge 180 - tol`, and along otherwise. The distance to
-    a segment is to its nearest point (the foot of the perpendicular, clamped to the
-    ends); an area on the line itself is ``onsource``.
+    the wind blows from, the wind blows to :math:`t = (-\\sin\\theta, -\\cos\\theta)` (east,
+    north); with :math:`\\nu` the normal of the road towards the area (for a point, the
+    vector from the source to the area) and :math:`\\phi` the angle between :math:`t`
+    and :math:`\\nu` in degrees, the row is downwind when :math:`\\phi \\le tol`, upwind
+    when :math:`\\phi \\ge 180 - tol`, and along otherwise. The distance to a segment is to
+    its nearest point (the foot of the perpendicular, clamped to the ends); an area on
+    the line itself is ``onsource``.
 
     The choices, with the paper's own first:
 
@@ -35131,8 +35135,8 @@ def smkiv(data: Any, plume: Any, unit: Any, day: Any, pm: Any = None, adj: Any =
 
     (``"own"``); ``"nbr"`` gives row :math:`(i, t)` the :math:`S` of its neighbour on
     the same day, and ``"raw"`` keeps :math:`S_{it} = h_{it}`. Smoke PM2.5 is
-    :math:`spm_{it} = S_{it} \\max(p_{it} - b_{it}, 0)`, with :math:`b_{it}` the
-    place-season mean or median of the days without a plume; with ``cf = "childs"``,
+    :math:`spm_{it} = S_{it} \\max(p_{it} - b_{it}, 0)`, with :math:`b_{it}` the place-season
+    mean or median of the days without a plume; with ``cf = "childs"``,
 
     .. math::
 
@@ -35234,8 +35238,8 @@ def exprun(data: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: Any = 3,
 
        r_{it} = e_{it} \\, (1 + r_{i,t-\\delta}),
 
-    :math:`\\delta` the ``step``, with :math:`r_{i,t-\\delta} = 0` when place :math:`i`
-    has no row on day :math:`t - \\delta`. ``runfx()`` fits
+    :math:`\\delta` the ``step``, with :math:`r_{i,t-\\delta} = 0` when place :math:`i` has
+    no row on day :math:`t - \\delta`. ``runfx()`` fits
 
     .. math::
 
@@ -35322,20 +35326,21 @@ def lmdix(y: Any, q: Any, unit: Any, time: Any, type: Any = "time", at: Any = No
     -----
 
     The identity is built as a chain from the quantities ``q_1, ..., q_m`` (the columns
-    of ``q``, in order): ``y = (y / q_1) (q_1 / q_2)`` ``... (q_{m-1} / q_m) q_m``, ``m + 1`` factors that multiply to ``y`` whatever the quantities. Duan et al.'s eq 1 is
-    the chain of population ``P``, area ``S``, emissions ``W``, GDP, population again
-    and the unemployed ``UN``: ``CPEs = CPER x PD x EIPA^-1 x`` ``PEI x EDL x UR^-1 x
-    UN``, the case rate per head, population density, area per unit of emission,
-    emission per unit of GDP, GDP per head, people per unemployed person and the
-    unemployed (see the example). The factor values themselves, the rates of the
-    identity, are returned in ``fac``. In symbols,
+    of ``q``, in order): ``y = (y / q_1) (q_1 / q_2)`` ``... (q_{m-1} / q_m) q_m``, ``m + 1``
+    factors that multiply to ``y`` whatever the quantities. Duan et al.'s eq 1 is the
+    chain of population ``P``, area ``S``, emissions ``W``, GDP, population again and
+    the unemployed ``UN``: ``CPEs = CPER x PD x EIPA^-1 x`` ``PEI x EDL x UR^-1 x UN``, the case
+    rate per head, population density, area per unit of emission, emission per unit of
+    GDP, GDP per head, people per unemployed person and the unemployed (see the
+    example). The factor values themselves, the rates of the identity, are returned in
+    ``fac``. In symbols,
 
     .. math::
 
        y = \\prod_{j=1}^{m+1} f_j, \\qquad f_1 = \\frac{y}{q_1}, \\ f_j = \\frac{q_{j-1}}{q_j} \\ (1 < j \\le m), \\ f_{m+1} = q_m.
 
-    With ``type = "time"`` the change of each unit between consecutive periods
-    :math:`O` and :math:`T` of ``at`` is (eqs 2-3)
+    With ``type = "time"`` the change of each unit between consecutive periods :math:`O`
+    and :math:`T` of ``at`` is (eqs 2-3)
 
     .. math::
 
@@ -35348,16 +35353,15 @@ def lmdix(y: Any, q: Any, unit: Any, time: Any, type: Any = "time", at: Any = No
     factor. With ``type = "space"`` each unit of each period in ``at`` is set against a
     reference region of the same period (eqs 4-5), the same sum with :math:`y_T` and
     :math:`f_{jT}` those of the unit and :math:`y_O` and :math:`f_{jO}` those of the
-    reference: with ``ref = "mean"``, the region whose count and quantities are the
-    means over the units present, so its count is the average count Duan et al.
-    benchmark against; with ``ref = "gmean"``, the geometric means. Duan et al. do not
-    say how the reference region's factors were formed; the arithmetic means of the
-    quantities are this function's reading of "the national average", and ``"gmean"``
-    the alternative. The decomposition has no residual: the contributions add up to
-    ``dy``.
+    reference: with ``ref = "mean"``, the region whose count and quantities are the means
+    over the units present, so its count is the average count Duan et al. benchmark
+    against; with ``ref = "gmean"``, the geometric means. Duan et al. do not say how the
+    reference region's factors were formed; the arithmetic means of the quantities are
+    this function's reading of "the national average", and ``"gmean"`` the alternative.
+    The decomposition has no residual: the contributions add up to ``dy``.
 
-    A zero count or quantity has no logarithm. With ``zero = 0`` (Duan et al.'s "Null:
-    no numerical value", figs 5-6) the rows it touches get ``NA`` contributions; with
+    A zero count or quantity has no logarithm. With ``zero = 0`` (Duan et al.'s "Null: no
+    numerical value", figs 5-6) the rows it touches get ``NA`` contributions; with
     ``zero`` positive, zeros are replaced by it first. The contributions then depend on
     ``zero``, and only slowly fade as it shrinks (as one over its logarithm), so a
     replaced zero should be reported as such.
@@ -35479,26 +35483,26 @@ def fepnl(y: Any, x: Any, unit: Any, time: Any, int: Any = None, clus: Any = Non
     (:math:`a_i` the unit and :math:`m_t` the period effects), fitted by least squares
     after the within transformation (the kernel of ``didfe()``, so an unbalanced panel
     is fine); with ``int = c("a", "b")`` the column ``a:b``, the product of ``a`` and
-    ``b``, is added to ``x``. The variance is CR1 by ``clus`` (``G / (G - 1) (n - 1) /
-    (n - K)`` times the sandwich, as in ``didfe()``); ``ssc = "none"`` drops the
-    factor. Duan et al. fitted the model with the 'linearmodels' PanelOLS estimator
-    clustered by province and do not state its small-sample factor. Tests and intervals
-    use Student's t on ``G - 1`` degrees of freedom.
+    ``b``, is added to ``x``. The variance is CR1 by ``clus`` (``G / (G - 1) (n - 1) / (n - K)``
+    times the sandwich, as in ``didfe()``); ``ssc = "none"`` drops the factor. Duan et
+    al. fitted the model with the 'linearmodels' PanelOLS estimator clustered by
+    province and do not state its small-sample factor. Tests and intervals use
+    Student's t on ``G - 1`` degrees of freedom.
 
-    ``beta`` is the standardised coefficient ``b SD_x / SD_y`` of Duan et al.'s step 4
-    (p. 11), with the standard deviations of the columns as given (the interaction
-    column for its term). ``vif`` is the variance inflation factor ``1 / (1 - R2_j)``
-    of each column of ``x`` (with the interaction) regressed on a constant and the
-    others over the rows used; Duan et al. drop drivers with a VIF above 10 before the
-    fit (p. 10) and do not say whether their VIFs were pooled, as here, or within. The
-    simple slope of ``int[1]`` at a value ``m`` of ``int[2]`` is ``b_a + b_ab m`` with
-    variance ``V_aa + m^2 V_ab,ab + 2 m V_a,ab``; by default at the mean and the mean
-    plus and minus one standard deviation of ``int[2]``, Duan et al.'s points. ``r2``
-    is ``1 - RSS / TSS`` of the full model (unit and period effects counted as fitted),
-    ``r2w`` the within R-squared. The Jarque-Bera statistic is ``n / 6 (S^2 + (K - 3)^2
-    / 4)`` of the residuals, with moments divided by ``n``, on two degrees of freedom
-    (Jarque and Bera 1980). In symbols, with :math:`m` the value of ``int[2]`` and
-    :math:`V` the coefficients' variance,
+    ``beta`` is the standardised coefficient ``b SD_x / SD_y`` of Duan et al.'s step 4 (p.
+    11), with the standard deviations of the columns as given (the interaction column
+    for its term). ``vif`` is the variance inflation factor ``1 / (1 - R2_j)`` of each
+    column of ``x`` (with the interaction) regressed on a constant and the others over
+    the rows used; Duan et al. drop drivers with a VIF above 10 before the fit (p. 10)
+    and do not say whether their VIFs were pooled, as here, or within. The simple slope
+    of ``int[1]`` at a value ``m`` of ``int[2]`` is ``b_a + b_ab m`` with variance
+    ``V_aa + m^2 V_ab,ab + 2 m V_a,ab``; by default at the mean and the mean plus and minus
+    one standard deviation of ``int[2]``, Duan et al.'s points. ``r2`` is ``1 - RSS / TSS``
+    of the full model (unit and period effects counted as fitted), ``r2w`` the within
+    R-squared. The Jarque-Bera statistic is ``n / 6 (S^2 + (K - 3)^2 / 4)`` of the residuals,
+    with moments divided by ``n``, on two degrees of freedom (Jarque and Bera 1980). In
+    symbols, with :math:`m` the value of ``int[2]`` and :math:`V` the coefficients'
+    variance,
 
     .. math::
 
@@ -35661,18 +35665,17 @@ def olsdx(y: Any, x: Any, at: Any = None, int: Any = True, pred: Any = "mean", l
 
     The fit is ordinary least squares of ``y`` on a constant (with ``int``) and the
     columns of ``x``; tests and intervals use Student's t on ``n - k`` degrees of
-    freedom, ``k`` the coefficients. ``beta`` is ``b sd(x) / sd(y)``; ``vif`` is ``1 /
-    (1 - R2_j)``, ``R2_j`` that of column ``j`` regressed on a constant and the other
+    freedom, ``k`` the coefficients. ``beta`` is ``b sd(x) / sd(y)``; ``vif`` is
+    ``1 / (1 - R2_j)``, ``R2_j`` that of column ``j`` regressed on a constant and the other
     columns, and ``tol`` its inverse. ``dw`` is the sum of the squared differences of
     successive residuals over their sum of squares, taken in the order of the rows:
     give the months in time order. In ``cases``, ``zres`` is the residual over ``s``,
     ``sres`` the internally and ``tres`` the externally studentised residual, ``hat``
-    the leverage ``h`` and ``cook`` Cook's distance ``sres^2 h / (k (1 - h))``: the
-    values of ``stats::rstandard()``, ``stats::rstudent()``, ``stats::hatvalues()`` and
+    the leverage ``h`` and ``cook`` Cook's distance ``sres^2 h / (k (1 - h))``: the values of
+    ``stats::rstandard()``, ``stats::rstudent()``, ``stats::hatvalues()`` and
     ``stats::cooks.distance()``. Without the constant, ``r2`` and ``f`` are about 0, as
     ``stats::summary.lm()`` has them. In symbols, with :math:`e_i` the residuals,
-    :math:`s^2 = \\sum e_i^2 / (n - k)`, :math:`h_i` the leverage and :math:`X` the
-    design,
+    :math:`s^2 = \\sum e_i^2 / (n - k)`, :math:`h_i` the leverage and :math:`X` the design,
 
     .. math::
 
@@ -35683,13 +35686,13 @@ def olsdx(y: Any, x: Any, at: Any = None, int: Any = True, pred: Any = "mean", l
     the standard errors too small.
 
     At each point of ``at`` (a row of predictor values), ``fit`` is the fitted value
-    and ``se`` the standard error of the mean of rows with those values (``pred =
-    "mean"``: the estimate the paper gives, with its interval, for a month of 35
-    degrees, 74 per cent humidity and 25 days of haze), or of one new row (``pred =
-    "new"``, which adds the residual variance: a prediction interval): with :math:`x_0`
-    the point (and 1 for the constant), :math:`\\hat y_0 = x_0'\\hat b` and :math:`se = s
-    \\sqrt{x_0'(X'X)^{-1}x_0}`, or :math:`s \\sqrt{1 + x_0'(X'X)^{-1}x_0}` for a new row,
-    the interval :math:`\\hat y_0 \\pm t_{n-k} \\, se`. A weather-crime association in
+    and ``se`` the standard error of the mean of rows with those values
+    (``pred = "mean"``: the estimate the paper gives, with its interval, for a month of
+    35 degrees, 74 per cent humidity and 25 days of haze), or of one new row
+    (``pred = "new"``, which adds the residual variance: a prediction interval): with
+    :math:`x_0` the point (and 1 for the constant), :math:`\\hat y_0 = x_0'\\hat b` and
+    :math:`se = s \\sqrt{x_0'(X'X)^{-1}x_0}`, or :math:`s \\sqrt{1 + x_0'(X'X)^{-1}x_0}` for a
+    new row, the interval :math:`\\hat y_0 \\pm t_{n-k} \\, se`. A weather-crime association in
     monthly counts is an association across months, not the effect of a hot day on any
     person.
 
@@ -35816,7 +35819,8 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     test without the level GMM-style instruments and the difference-in-Hansen test, or
     their Sargan counterparts with the conventional one-step variance); ``wald``, one
     row (``test``, ``"Wald"`` or ``"F"``, ``stat``, ``df1``, ``df2``, ``p``);
-    ``xwald``, the same as xtabond2 prints it (over every coefficient); ``resid``, ``y - x b`` in levels, one per row of ``y``; ``fit``, one row: ``n`` (the rows of the
+    ``xwald``, the same as xtabond2 prints it (over every coefficient); ``resid``,
+    ``y - x b`` in levels, one per row of ``y``; ``fit``, one row: ``n`` (the rows of the
     transformed equation for difference GMM, of the levels for system GMM, as xtabond2
     counts), ``groups``, ``inst``, ``omin``, ``oavg``, ``omax`` (rows per group),
     ``steps``, ``k`` and ``sigma2``; ``vcov``; ``inst``, the instruments' names;
@@ -35843,9 +35847,9 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     in a period has a gap there. A row enters the levels when the unit has the ``ylag``
     periods before it; the transformed equation is the first difference of two such
     rows in consecutive periods (``trans = "fd"``), or the forward orthogonal deviation
-    of a row from the mean of the unit's later rows, scaled by ``sqrt(T / (T + 1))``
-    and dated one period later (``trans = "fod"``, Arellano and Bover 1995, sec. 3;
-    Roodman 2009, eq 21),
+    of a row from the mean of the unit's later rows, scaled by ``sqrt(T / (T + 1))`` and
+    dated one period later (``trans = "fod"``, Arellano and Bover 1995, sec. 3; Roodman
+    2009, eq 21),
 
     .. math::
 
@@ -35859,44 +35863,45 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     transformed equation dated ``t``, the levels of the variable at ``t - l`` for ``l``
     from ``lagmin`` to ``lagmax``, zero where the unit has no row, one column per
     period and lag, or one per lag with ``collapse = TRUE``. For the level equation of
-    system GMM, the difference at ``t - lagmin + 1`` (one column per period, or one);
-    the other lags are redundant (Roodman 2009, sec. 3.4). Lags count from the
-    variable: the default ``lagmin = 2`` takes ``y_i,t-2`` and earlier for the equation
-    in ``t``, the standard choice for an endogenous variable, and ``lagmin = 1`` treats
-    a column as predetermined. IV-style instruments (one column each, transformed in
-    the transformed equation and in levels in the level equation, Roodman 2009, eq 24)
-    are the columns of ``x`` in ``iv``, the columns of ``z``, the time dummies and, in
+    system GMM, the difference at ``t - lagmin + 1`` (one column per period, or one); the
+    other lags are redundant (Roodman 2009, sec. 3.4). Lags count from the variable:
+    the default ``lagmin = 2`` takes ``y_i,t-2`` and earlier for the equation in ``t``,
+    the standard choice for an endogenous variable, and ``lagmin = 1`` treats a column as
+    predetermined. IV-style instruments (one column each, transformed in the
+    transformed equation and in levels in the level equation, Roodman 2009, eq 24) are
+    the columns of ``x`` in ``iv``, the columns of ``z``, the time dummies and, in
     system GMM, the constant (which is in the level equation only). Columns of
     instruments that are zero throughout are dropped; time dummies collinear with the
     other regressors in the stacked equations are dropped, and named in ``dropped``.
 
     With :math:`X_i`, :math:`y_i` and :math:`Z_i` the stacked regressors, outcomes and
     instruments of unit :math:`i` (the transformed rows, and in system GMM the level
-    rows below them), :math:`X = (X_1', \\dots, X_N')'` and so on, the estimate with
-    weight :math:`A` is
+    rows below them), :math:`X = (X_1', \\dots, X_N')'` and so on, the estimate with weight
+    :math:`A` is
 
     .. math::
 
        \\hat b = (X'Z A Z'X)^{-1} X'Z A Z'y, \\qquad A_1 = \\Big(\\sum_i Z_i' H_i Z_i\\Big)^{-1}, \\qquad A_2 = \\Big(\\sum_i Z_i' \\hat e_i \\hat e_i' Z_i\\Big)^{-1},
 
     :math:`\\hat e_i` the one-step residuals; ``steps`` chooses :math:`A_1` or
-    :math:`A_2`. The one-step weight is ``(sum_i Z_i' H_i Z_i)^-1``. With ``hmat =
-    "ab"`` (the default), ``H_i`` is what the errors' variance would be with
-    independent, homoskedastic idiosyncratic errors and no unit effects in the level
-    equation: ``M M'`` for the transformed rows (2 on the diagonal and -1 next to it
-    for differences, the identity for deviations), ``M`` between transformed and level
-    rows and the identity for the levels (Roodman 2009, eqs 22-23 and 26); ``"dpd"``
-    zeroes the blocks between the equations, and ``"id"`` takes the identity
-    throughout, as Blundell and Bond (1998) did. The two-step weight is the inverse of
-    ``sum_i Z_i' e_i e_i' Z_i`` with the one-step residuals. A singular weight matrix
-    is replaced by its Moore-Penrose inverse, and the result says so. With ``robust =
-    TRUE`` (the default) the one-step variance is the robust sandwich (Roodman 2009, eq 15) and the two-step variance is corrected as Windmeijer (2005) shows (Roodman
-    2009, eq 18); with ``robust = FALSE`` the one-step variance is the conventional
-    ``s2 (X'Z A Z'X)^-1``, eq 14 with ``Var(z e) = s2 Z'HZ``, ``A = (Z'HZ)^-1`` and
-    ``s2`` as for Sargan's statistic below, and the two-step variance is the
-    uncorrected ``(X'Z A_2 Z'X)^-1`` (Roodman 2009, p. 96). ``wc`` is the older name of
-    the two-step choice: left ``NULL`` it follows ``robust``, and a value that
-    contradicts ``robust``, or ``wc`` with one step, is refused.
+    :math:`A_2`. The one-step weight is ``(sum_i Z_i' H_i Z_i)^-1``. With ``hmat = "ab"``
+    (the default), ``H_i`` is what the errors' variance would be with independent,
+    homoskedastic idiosyncratic errors and no unit effects in the level equation:
+    ``M M'`` for the transformed rows (2 on the diagonal and -1 next to it for
+    differences, the identity for deviations), ``M`` between transformed and level rows
+    and the identity for the levels (Roodman 2009, eqs 22-23 and 26); ``"dpd"`` zeroes
+    the blocks between the equations, and ``"id"`` takes the identity throughout, as
+    Blundell and Bond (1998) did. The two-step weight is the inverse of
+    ``sum_i Z_i' e_i e_i' Z_i`` with the one-step residuals. A singular weight matrix is
+    replaced by its Moore-Penrose inverse, and the result says so. With ``robust = TRUE``
+    (the default) the one-step variance is the robust sandwich (Roodman 2009, eq 15)
+    and the two-step variance is corrected as Windmeijer (2005) shows (Roodman 2009, eq
+    18); with ``robust = FALSE`` the one-step variance is the conventional
+    ``s2 (X'Z A Z'X)^-1``, eq 14 with ``Var(z e) = s2 Z'HZ``, ``A = (Z'HZ)^-1`` and ``s2`` as
+    for Sargan's statistic below, and the two-step variance is the uncorrected
+    ``(X'Z A_2 Z'X)^-1`` (Roodman 2009, p. 96). ``wc`` is the older name of the two-step
+    choice: left ``NULL`` it follows ``robust``, and a value that contradicts
+    ``robust``, or ``wc`` with one step, is refused.
 
     Roodman (2009, p. 123) describes ``small`` of xtabond2 only as "small-sample
     corrections to the covariance matrix estimate, resulting in t-test instead of
@@ -35905,61 +35910,60 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     them. With ``n`` the rows of the equation reported (``fit$n``), ``w`` the rows of
     the transformed equation in system GMM with ``hmat`` other than ``"id"`` and ``n``
     otherwise, ``G`` the groups, ``k`` the coefficients and ``c`` 1 for the constant of
-    system GMM (0 otherwise): the conventional one-step variance is multiplied by ``w /
-    (w - k)``, and the robust one-step variance and both two-step variances by ``(n - 1) / (n - k) * G / (G - 1)``; ``sigma2`` is multiplied by ``w / (w - k)``. The
-    coefficients have t statistics on ``df_r`` degrees of freedom and the joint test is
-    ``F = W / q`` on ``q`` and ``df_r``, with ``df_r = n - q - c`` for the conventional
-    one-step variance and ``G - c`` otherwise. The Sargan and Hansen statistics are
-    unchanged; so are the Arellano-Bond statistics, except after the conventional
-    one-step variance, where the program scales ``sigma2`` in the errors' variance by
-    ``w / (w - k)`` and leaves the coefficients' variance in the statistic unscaled,
-    and so does this function. Roodman's program also lets the variance be clustered on
-    other variables, which multiplies each cluster's terms of the moments' variance by
-    ``G / (G - 1)`` and drops that factor from the variance; this function clusters by
-    unit only.
+    system GMM (0 otherwise): the conventional one-step variance is multiplied by
+    ``w / (w - k)``, and the robust one-step variance and both two-step variances by
+    ``(n - 1) / (n - k) * G / (G - 1)``; ``sigma2`` is multiplied by ``w / (w - k)``. The coefficients
+    have t statistics on ``df_r`` degrees of freedom and the joint test is ``F = W / q`` on
+    ``q`` and ``df_r``, with ``df_r = n - q - c`` for the conventional one-step variance and
+    ``G - c`` otherwise. The Sargan and Hansen statistics are unchanged; so are the
+    Arellano-Bond statistics, except after the conventional one-step variance, where
+    the program scales ``sigma2`` in the errors' variance by ``w / (w - k)`` and leaves the
+    coefficients' variance in the statistic unscaled, and so does this function.
+    Roodman's program also lets the variance be clustered on other variables, which
+    multiplies each cluster's terms of the moments' variance by ``G / (G - 1)`` and drops
+    that factor from the variance; this function clusters by unit only.
 
-    ``wald`` is the joint test that the coefficients other than the constant are 0, ``W
-    = b' V^-1 b`` over them, on ``q`` degrees of freedom counted as xtabond2 3.7.2
+    ``wald`` is the joint test that the coefficients other than the constant are 0,
+    ``W = b' V^-1 b`` over them, on ``q`` degrees of freedom counted as xtabond2 3.7.2
     counts them, with or without ``small``: the rank of the regressors in the levels
     (system GMM; the transformed equation is left out of the test) or in the
     transformed equation, less ``c``; without a constant, one less again when the
     vector of ones ``i`` lies in their column space, which the program finds when
-    ``i'X_p (X'X)^-1 X_p'i``, ``X_p`` those rows and ``X`` the whole stack, is within
-    the machine epsilon times the groups times the periods of the rows of ``X_p``,
+    ``i'X_p (X'X)^-1 X_p'i``, ``X_p`` those rows and ``X`` the whole stack, is within the
+    machine epsilon times the groups times the periods of the rows of ``X_p``,
     relatively. The program's own statistic takes ``b' V^-1 b`` over every coefficient,
     the constant's included, while counting ``q`` without it; this function leaves the
     constant out of the statistic too, so that the two agree when no constant is
-    estimated. ``xwald`` is the program's statistic, ``b' V^-1 b`` over every
-    coefficient on the same ``q`` (and ``F = W / q`` with ``small``), so that its
-    printed line can be reproduced; ``print()`` shows it on a second line when it
-    differs from ``wald``.
+    estimated. ``xwald`` is the program's statistic, ``b' V^-1 b`` over every coefficient
+    on the same ``q`` (and ``F = W / q`` with ``small``), so that its printed line can be
+    reproduced; ``print()`` shows it on a second line when it differs from ``wald``.
 
     Two values differ from the program's by design. ``sigma2`` is that of the one-step
     residuals, which Sargan's statistic uses, also with ``steps = 2``, where xtabond2
     reports the two-step residuals' value. With the conventional one-step variance the
     Arellano-Bond statistics take the error variance as ``s2`` times the covariances of
     independent errors through the differences whatever ``hmat`` (Roodman 2009, n. 19),
-    where with ``hmat = "id"`` in system GMM the program takes ``sigma2`` from the
-    levels and ``H = I`` there; the identity is the weight of Blundell and Bond's first
-    step, not the covariance of differenced errors.
+    where with ``hmat = "id"`` in system GMM the program takes ``sigma2`` from the levels
+    and ``H = I`` there; the identity is the weight of Blundell and Bond's first step,
+    not the covariance of differenced errors.
 
-    ``resid`` holds ``y - x b`` in levels for every row of the level equation (``NA``
-    for rows without the ``ylag`` periods before), the unit effects included; Andreatta
-    et al. (2023, p. 1376) pass such residuals of the dynamic model to Pesaran's test
-    of cross-sectional dependence (``pcdtst()``) and to Moran's I for each year
+    ``resid`` holds ``y - x b`` in levels for every row of the level equation (``NA`` for
+    rows without the ``ylag`` periods before), the unit effects included; Andreatta et
+    al. (2023, p. 1376) pass such residuals of the dynamic model to Pesaran's test of
+    cross-sectional dependence (``pcdtst()``) and to Moran's I for each year
     (``gmoran()``).
 
     **Andreatta et al. (2023), step by step.** Their table 3 is one-step system GMM
     with robust errors "with small-sample adjustments" (note): ``type = "system"``,
-    ``steps = 1``, ``robust = TRUE``, ``small = TRUE``; time effects, ``tdum = TRUE``;
-    the lagged rate, ``ylag = 1``, and the four enforcement and organised-crime
-    variables in ``gmm``, instrumented by "their second and third lags" (p. 1373),
-    ``lagmin = 2, lagmax = 3``, or by "Lag 2 and earlier lags" (table note), ``lagmax =
-    Inf``, the other drivers IV-style (``iv``); the difference of lag 1 in the level
-    equation is what ``lagmin = 2`` gives there. Their tests are the rows of ``tests``:
-    AR(1) and AR(2), Hansen, "Hansen-level", the Hansen test of the first-differenced
-    model ("Hansen without level GMM"), and "Hansen-diff" ("Difference-in-Hansen");
-    "No. of instruments" is ``fit$inst``, kept below the 102 provinces (``note`` warns
+    ``steps = 1``, ``robust = TRUE``, ``small = TRUE``; time effects, ``tdum = TRUE``; the
+    lagged rate, ``ylag = 1``, and the four enforcement and organised-crime variables in
+    ``gmm``, instrumented by "their second and third lags" (p. 1373),
+    ``lagmin = 2, lagmax = 3``, or by "Lag 2 and earlier lags" (table note), ``lagmax = Inf``,
+    the other drivers IV-style (``iv``); the difference of lag 1 in the level equation
+    is what ``lagmin = 2`` gives there. Their tests are the rows of ``tests``: AR(1) and
+    AR(2), Hansen, "Hansen-level", the Hansen test of the first-differenced model
+    ("Hansen without level GMM"), and "Hansen-diff" ("Difference-in-Hansen"); "No. of
+    instruments" is ``fit$inst``, kept below the 102 provinces (``note`` warns
     otherwise). The supplementary "standard" model with first lags as instruments is
     ``lagmin = 1`` for the variables taken as predetermined. Before choosing a dynamic
     model they ran Wooldridge's test on the static model's residuals (``wsctst()``, n.
@@ -35976,9 +35980,9 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     the log rate of persons held in prison on its lag, the log forest area per person
     and the log CO2 emissions per head, with the controls the tests found endogenous
     instrumented GMM-style; where AR(2) rejected, "the instruments were used at least
-    with their third lags" (``lagmin = 3``, with ``ar = 3``), and the instruments were
-    kept no more than the countries (``collapse``, ``lagmax``; ``note`` warns
-    otherwise), with the Hansen test above 0.10.
+    with their third lags" (``lagmin = 3``, with ``ar = 3``), and the instruments were kept
+    no more than the countries (``collapse``, ``lagmax``; ``note`` warns otherwise),
+    with the Hansen test above 0.10.
 
     The Arellano-Bond statistics (Arellano and Bond 1991, eqs 8-9) are those of serial
     correlation of orders 1 to ``ar`` in the differenced residuals of the estimate
@@ -35998,9 +36002,9 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
     (:math:`J` with the two-step residuals, :math:`S` with the one-step ones); a small
     p-value says some instruments are correlated with the errors. Too many instruments
     weaken :math:`J` and can give p-values near 1 that prove nothing (Roodman 2009,
-    sec. 2.6). Sargan's is that of the one-step residuals, ``e'Z (Z'HZ)^-1 Z'e / s2``
-    with ``s2`` the sum of the squared one-step residuals of the transformed equation
-    over the sum of their diagonal elements of ``H`` (this function's estimate of the
+    sec. 2.6). Sargan's is that of the one-step residuals, ``e'Z (Z'HZ)^-1 Z'e / s2`` with
+    ``s2`` the sum of the squared one-step residuals of the transformed equation over
+    the sum of their diagonal elements of ``H`` (this function's estimate of the
     variance; Arellano and Bond 1991, p. 282, write the statistic with an estimate of
     it). In system GMM the Hansen test without the GMM-style instruments of the level
     equation re-estimates the model with the rest, weighted by the corresponding block
@@ -36158,8 +36162,8 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
         ``TRUE`` (default) for a constant among the observed factors, unit-specific
         intercepts.
     w
-        ``NULL`` (equal weights ``1 / N``, as Pesaran 2006, sec. 5.2, says is typical)
-        or a positive weight of each row, constant within each unit; they are scaled to
+        ``NULL`` (equal weights ``1 / N``, as Pesaran 2006, sec. 5.2, says is typical) or
+        a positive weight of each row, constant within each unit; they are scaled to
         sum to 1 over the units.
     avg
         ``NULL`` (default: the averages of ``y`` and of every column of ``x``,
@@ -36210,21 +36214,21 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     remains straightforward in unbalanced panels"): the averages of a period are taken
     over the units observed in that period, their weights scaled to sum to 1 over those
     units, and each unit's regression runs over its own periods, with its rows of
-    ``H``. CCEMG and its variance are then as above. CCEP is ``(sum w_i X_i'M_i X_i)^-1
-    sum`` ``w_i X_i'M_i y_i``, and in its variance each ``X_i'M_i X_i`` is divided by
-    the unit's own number of periods, which is this function's reading of ``T`` there.
-    On a balanced panel all of this is Pesaran's estimator. Su, Wang and Wang (2026,
-    sec. 6.3, p. 20) compute CCE on unbalanced panels in the same way, after Zhou and
-    Zhang (2016, eq 12), and caution (p. 2 and n. 7, p. 4) that when whether a unit is
-    observed is related to its loadings and varies over time, the averages no longer
-    proxy the factors well; the estimators for unbalanced panels with interactive
-    effects of Czarnowske and Stammann (2026, Assumption 1 and Remark 1, p. 1309)
-    likewise assume that the data are missing at random, which excludes selection
-    related to the idiosyncratic errors. Neither paper gives a diagnostic or correction
-    for CCE estimators, and this function makes none. A period observed for one unit
-    only, or a unit with fewer periods than its regression needs (twice the regressors
-    and lags of ``y``, the averages kept with their lags and the observed factors), is
-    refused by name.
+    ``H``. CCEMG and its variance are then as above. CCEP is
+    ``(sum w_i X_i'M_i X_i)^-1 sum`` ``w_i X_i'M_i y_i``, and in its variance each
+    ``X_i'M_i X_i`` is divided by the unit's own number of periods, which is this
+    function's reading of ``T`` there. On a balanced panel all of this is Pesaran's
+    estimator. Su, Wang and Wang (2026, sec. 6.3, p. 20) compute CCE on unbalanced
+    panels in the same way, after Zhou and Zhang (2016, eq 12), and caution (p. 2 and
+    n. 7, p. 4) that when whether a unit is observed is related to its loadings and
+    varies over time, the averages no longer proxy the factors well; the estimators for
+    unbalanced panels with interactive effects of Czarnowske and Stammann (2026,
+    Assumption 1 and Remark 1, p. 1309) likewise assume that the data are missing at
+    random, which excludes selection related to the idiosyncratic errors. Neither paper
+    gives a diagnostic or correction for CCE estimators, and this function makes none.
+    A period observed for one unit only, or a unit with fewer periods than its
+    regression needs (twice the regressors and lags of ``y``, the averages kept with
+    their lags and the observed factors), is refused by name.
 
     **Dynamic panels.** With ``ylag > 0`` the lags ``1..ylag`` of ``y`` join the
     regressors (as ``L1.y``, ...), and with ``lags = p`` the averages kept enter ``H``
@@ -36233,35 +36237,36 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     variable and weakly exogenous regressors (lags of ``x``, as their eq 1 has, are
     columns of ``x``). A unit's regression runs over the periods in which it is
     observed together with its ``ylag`` periods before, from the ``p + 1``-th period on
-    (eqs 25-26); the averages are those of every observed unit-period, as above. ``lags
-    = NULL`` takes ``p = 0`` for the static model and, with ``ylag > 0``, the integer
+    (eqs 25-26); the averages are those of every observed unit-period, as above.
+    ``lags = NULL`` takes ``p = 0`` for the static model and, with ``ylag > 0``, the integer
     part of ``T^(1/3)``, ``T`` the periods, as Chudik and Pesaran recommend (sec. 5.2,
-    eq 40, and p. 404: "we recommend setting ``pT = [T^1/3]``"). The mean group
-    estimator is the mean of the unit estimates (eq 27) with the nonparametric variance
-    of eq 32 over ``N``. Pooled dynamic CCE is not supported: Chudik and Pesaran (2015,
-    n. 5) recall that with heterogeneous slopes "pooled estimators are inconsistent in
-    the case of panel data models with lagged dependent variables" (Pesaran and Smith
+    eq 40, and p. 404: "we recommend setting ``pT = [T^1/3]``"). The mean group estimator
+    is the mean of the unit estimates (eq 27) with the nonparametric variance of eq 32
+    over ``N``. Pooled dynamic CCE is not supported: Chudik and Pesaran (2015, n. 5)
+    recall that with heterogeneous slopes "pooled estimators are inconsistent in the
+    case of panel data models with lagged dependent variables" (Pesaran and Smith
     1995), and their theory is that of the mean group estimator; ``pool = NULL``
-    (default) makes CCEP only for the static model, and ``pool = TRUE`` with ``ylag >
-    0`` or with ``bias`` is refused.
+    (default) makes CCEP only for the static model, and ``pool = TRUE`` with ``ylag > 0``
+    or with ``bias`` is refused.
 
     ``bias`` corrects the mean group estimate for the small-T time-series bias as
     Chudik and Pesaran (2015, sec. 4.1) define the corrections. ``"jack"`` is the
-    half-panel jackknife (sec. 4.1.1, the unnumbered equation after eq 32), ``2 b_MG -
-    (b_MG^a + b_MG^b) / 2``, ``a`` and ``b`` the estimates over periods ``1..[T/2]``
-    and ``[T/2]+1..T``; each half is taken as a panel of its own, so that the lags of
-    ``y`` and of the averages of its first rows come from inside the half, as "computed
-    from the first half of the available time period" reads, with the same ``p``.
-    ``"rma"`` is recursive mean adjustment (sec. 4.1.2 and n. 13): ``y`` and each
-    column of ``x`` less the mean of the unit's values in the periods before, ``y_it -
-    (t - 1)^-1 sum_{s<t} y_is``, a unit's first period dropped, and the estimator
+    half-panel jackknife (sec. 4.1.1, the unnumbered equation after eq 32),
+    ``2 b_MG - (b_MG^a + b_MG^b) / 2``, ``a`` and ``b`` the estimates over periods
+    ``1..[T/2]`` and ``[T/2]+1..T``; each half is taken as a panel of its own, so that
+    the lags of ``y`` and of the averages of its first rows come from inside the half,
+    as "computed from the first half of the available time period" reads, with the same
+    ``p``. ``"rma"`` is recursive mean adjustment (sec. 4.1.2 and n. 13): ``y`` and
+    each column of ``x`` less the mean of the unit's values in the periods before,
+    ``y_it - (t - 1)^-1 sum_{s<t} y_is``, a unit's first period dropped, and the estimator
     applied to these series, so that the lags of ``y`` are lags of the adjusted ``y``
     and the averages are those of the adjusted values; observed factors are not
     adjusted (Ditzen 2018, p. 589, leaves the constant out). The paper states no
     variance for the corrected estimators: ``vmg`` is the nonparametric mean group
-    variance (eq 32) applied to the corrected unit estimates (``bi``: ``2 b_i - (b_i^a + b_i^b) / 2`` for the jackknife, the estimates on the adjusted series for
-    ``"rma"``), and the uncorrected estimate and its variance are returned in ``mg0``
-    and ``vmg0`` for comparison.
+    variance (eq 32) applied to the corrected unit estimates (``bi``:
+    ``2 b_i - (b_i^a + b_i^b) / 2`` for the jackknife, the estimates on the adjusted series
+    for ``"rma"``), and the uncorrected estimate and its variance are returned in
+    ``mg0`` and ``vmg0`` for comparison.
 
     **Five lessons.** Juodis and Reese (2026) draw five lessons for applied work. (1)
     The averages are factor estimates measured with error, which can bias the estimates
@@ -36271,23 +36276,23 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     correction, which this function does not make (sec. 3.1). ``nfac`` reports the
     number of factors that the averages kept identify, by the two regularized
     procedures of their appendix A.1 on a balanced panel: ``er``, the eigenvalue ratio
-    of Ahn and Horenstein (2013) on the averages normalised by ``Sigma^-1/2``, ``Sigma
-    = sum_i (Z_i -`` ``Zbar)'(Z_i - Zbar) / (N T)`` (Juodis 2022; steps 1-3, ``r_max``
+    of Ahn and Horenstein (2013) on the averages normalised by ``Sigma^-1/2``,
+    ``Sigma = sum_i (Z_i -`` ``Zbar)'(Z_i - Zbar) / (N T)`` (Juodis 2022; steps 1-3, ``r_max``
     the averages less one); ``thr``, the number of eigenvalues of ``Zbar'Zbar / T`` at
     least 0.01 times the largest (Vogt et al. 2025; steps 1-2); and ``avg``, the
     averages kept; ``NA`` where undefined. More averages than factors is the case in
     which the paper warns of extra bias; the regularized estimators themselves are not
     made. (2) A two-way fixed-effects estimator (``fepnl()``) may still be consistent
     and should be compared and tested. ``hb`` is their test of heterogeneity bias in
-    CCEP (sec. 3.2, case study 2): ``delta_i = (X_i'M_i X_i -`` ``N^-1 sum_j X_j'M_j
-    X_j) (b_i`` ``- b_MG)``, ``HB = delta' V^-1 delta`` with ``delta`` their mean and
-    ``V = N^-2 sum delta_i delta_i'``, chi-squared on ``k`` degrees of freedom
-    (``stat``, ``df``, ``p``); a rejection says that CCEP is biased by slopes that vary
-    with the regressors. (3) Dynamic models need the dynamics of every observed
-    variable specified, and a bias correction is recommended in short panels (sec. 3.3;
-    ``ylag``, ``lags``, ``bias`` above). (4) The CIPS panel unit-root test does not
-    test what CCE estimation needs; they recommend the CSB test of Pesaran et al.
-    (2013) (sec. 3.4), which this package does not provide. (5) There is no general
+    CCEP (sec. 3.2, case study 2): ``delta_i = (X_i'M_i X_i -``
+    ``N^-1 sum_j X_j'M_j X_j) (b_i`` ``- b_MG)``, ``HB = delta' V^-1 delta`` with ``delta``
+    their mean and ``V = N^-2 sum delta_i delta_i'``, chi-squared on ``k`` degrees of
+    freedom (``stat``, ``df``, ``p``); a rejection says that CCEP is biased by slopes
+    that vary with the regressors. (3) Dynamic models need the dynamics of every
+    observed variable specified, and a bias correction is recommended in short panels
+    (sec. 3.3; ``ylag``, ``lags``, ``bias`` above). (4) The CIPS panel unit-root test
+    does not test what CCE estimation needs; they recommend the CSB test of Pesaran et
+    al. (2013) (sec. 3.4), which this package does not provide. (5) There is no general
     recipe for nonlinear models, where the average of ``y`` should not be among the
     proxies (sec. 3.5); this function is linear. For cross-sectional dependence in the
     residuals see ``pcdtst()``.
@@ -36296,13 +36301,13 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
     show that CCEP is the pooled least-squares estimate of ``y`` on the regressors with
     the columns of ``H`` partialled out unit by unit, and that time-varying regressors
     ``d_t`` added to it get coefficients of exactly 0. Their fixed-T variance of CCEP,
-    which counts the sampling error of the averages (sec. 5.4, eqs 36-40, with ``Psi =
-    H`` and ``q_i = vec(Z_i - Zbar)``, 0 in the columns of the observed factors), is
-    ``pvar = "bsw"``: ``A^-1 B A^-1 / N``, ``A = N^-1 sum X_i'M X_i``, ``B = N^-1 sum
-    s_i s_i'``, ``s_i = X_i'M u_i - G'(I +`` ``K)[Psi (Psi'Psi)^-1 (x) M]`` ``q_i``,
-    ``u_i = y_i - X_i b``, ``G = N^-1 sum u_i (x) (X_i - Xbar)`` and ``K`` the
-    commutation matrix (eq 33); it is for the static pooled estimator with equal
-    weights on a balanced panel, and refused otherwise.
+    which counts the sampling error of the averages (sec. 5.4, eqs 36-40, with
+    ``Psi = H`` and ``q_i = vec(Z_i - Zbar)``, 0 in the columns of the observed factors), is
+    ``pvar = "bsw"``: ``A^-1 B A^-1 / N``, ``A = N^-1 sum X_i'M X_i``, ``B = N^-1 sum s_i s_i'``,
+    ``s_i = X_i'M u_i - G'(I +`` ``K)[Psi (Psi'Psi)^-1 (x) M]`` ``q_i``, ``u_i = y_i - X_i b``,
+    ``G = N^-1 sum u_i (x) (X_i - Xbar)`` and ``K`` the commutation matrix (eq 33); it is for
+    the static pooled estimator with equal weights on a balanced panel, and refused
+    otherwise.
 
     The plot draws the CCEMG and, when made, CCEP estimates of each regressor with
     their intervals and returns what it drew.
@@ -36424,8 +36429,8 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
     estimate is local: it holds for units near the cutoff, and it is credible only when
     units cannot place themselves on one side of it (see ``rddens()``).
 
-    The fit. With :math:`r_i` the running variable less ``cut``, :math:`D_i = 1(r_i \\ge
-    0)` and :math:`h` the bandwidth,
+    The fit. With :math:`r_i` the running variable less ``cut``, :math:`D_i = 1(r_i \\ge 0)`
+    and :math:`h` the bandwidth,
 
     .. math::
 
@@ -36433,29 +36438,29 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
 
     and the jump :math:`\\hat\\tau` is the difference of the two local-linear intercepts.
     Fuzzy (``trt`` given): two-stage least squares of ``y`` on the treatment,
-    instrumented by ``D``, with ``1, r, D r`` and the same weights, which is the ratio
-    of the jumps in ``y`` and in the treatment. Kernels (``kern``, each on :math:`[-1,
-    1]`): ``"tri"`` (the default, :math:`K(u) = 1 - |u|`, the edge kernel Imbens and
-    Kalyanaraman recommend, p. 941), ``"uni"`` (a constant: a plain window, as Carrillo
-    et al.), ``"epa"`` (:math:`K(u) = \\frac{3}{4}(1 - u^2)`).
+    instrumented by ``D``, with ``1, r, D r`` and the same weights, which is the ratio of
+    the jumps in ``y`` and in the treatment. Kernels (``kern``, each on
+    :math:`[-1, 1]`): ``"tri"`` (the default, :math:`K(u) = 1 - |u|`, the edge kernel Imbens
+    and Kalyanaraman recommend, p. 941), ``"uni"`` (a constant: a plain window, as
+    Carrillo et al.), ``"epa"`` (:math:`K(u) = \\frac{3}{4}(1 - u^2)`).
 
     The bandwidth (``bw``): ``"ik"`` (the default), the algorithm of Imbens and
     Kalyanaraman (2012, section 4.2, steps 1-3, equations 11-17, p. 941-943) for the
-    outcome: a pilot :math:`h_1 = 1.84 S_X N^{-1/5}` (:math:`S_X` the standard
-    deviation of the running variable, :math:`N` the rows) for the density :math:`f`
-    and the variances :math:`\\sigma_-^2`, :math:`\\sigma_+^2` at the cutoff, a cubic
-    with a jump for the third derivative, local quadratics within :math:`h_{2,\\pm}` for
-    the second derivatives :math:`m_\\pm''`, the regularisation terms :math:`r_\\pm =
-    2160 \\sigma_\\pm^2 / (N_{2,\\pm} h_{2,\\pm}^4)` (:math:`N_{2,\\pm}` the rows within
-    :math:`h_{2,\\pm}`), and
+    outcome: a pilot :math:`h_1 = 1.84 S_X N^{-1/5}` (:math:`S_X` the standard deviation of
+    the running variable, :math:`N` the rows) for the density :math:`f` and the
+    variances :math:`\\sigma_-^2`, :math:`\\sigma_+^2` at the cutoff, a cubic with a jump
+    for the third derivative, local quadratics within :math:`h_{2,\\pm}` for the second
+    derivatives :math:`m_\\pm''`, the regularisation terms
+    :math:`r_\\pm = 2160 \\sigma_\\pm^2 / (N_{2,\\pm} h_{2,\\pm}^4)` (:math:`N_{2,\\pm}` the rows
+    within :math:`h_{2,\\pm}`), and
 
     .. math::
 
        h = C_K \\left(\\frac{\\sigma_-^2 + \\sigma_+^2}{f \\, ((m_+'' - m_-'')^2 + r_+ + r_-)}\\right)^{1/5} N^{-1/5}
 
-    with :math:`C_K = (C_2 / (4 C_1))^{1/5}` from the kernel's moments (their Lemma
-    3.1; 3.4375 for the triangle, 2.70 for the uniform on ``[-1, 1]``, which is their
-    5.40 for the uniform on ``[-1/2, 1/2]``). For a fuzzy design it is the outcome's
+    with :math:`C_K = (C_2 / (4 C_1))^{1/5}` from the kernel's moments (their Lemma 3.1;
+    3.4375 for the triangle, 2.70 for the uniform on ``[-1, 1]``, which is their 5.40
+    for the uniform on ``[-1/2, 1/2]``). For a fuzzy design it is the outcome's
     bandwidth, the simplification the paper offers (p. 946); its fuzzy formula
     (equation 24) is not built, as the paper does not say at which bandwidth its
     preliminary ``tau`` is estimated. ``"user"``: the bandwidth ``h``. The selector of
@@ -36467,12 +36472,12 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
     widen the variance accordingly; with ``b = h`` the bias-corrected estimate is the
     local-quadratic estimate and its robust variance is that estimate's variance (their
     Remark 7, p. 2305), which is what is computed: the row ``"robust"`` gives the
-    local-quadratic estimate, its standard error and interval (``b != h`` is not
-    built). ``"conventional"``: the local-linear estimate with its own standard error,
-    which ignores the smoothing bias. Standard errors (``se``) from the rows' scores:
+    local-quadratic estimate, its standard error and interval (``b != h`` is not built).
+    ``"conventional"``: the local-linear estimate with its own standard error, which
+    ignores the smoothing bias. Standard errors (``se``) from the rows' scores:
     ``"hc1"``, heteroskedasticity-robust, or ``"cluster"`` by ``clus``; ``ssc = "G"``
-    multiplies by ``G / (G - 1)`` (``G`` the clusters or the rows), ``"none"`` does
-    not. The normal gives the intervals.
+    multiplies by ``G / (G - 1)`` (``G`` the clusters or the rows), ``"none"`` does not.
+    The normal gives the intervals.
 
     Placebo cutoffs (``plac``): at each false cutoff the same sharp fit of ``y`` (the
     same ``h`` and kernel, conventional errors) on the rows of that side of the true
@@ -36564,24 +36569,25 @@ def rddens(r: Any, cut: Any = 0, b: Any = None, h: Any = None, level: Any = 0.95
     Notes
     -----
 
-    The steps, as the paper states them. The bins: :math:`g(R) = \\lfloor (R - c) / b
-    \\rfloor b + b / 2 + c` (equation 2, p. 702), with :math:`c` the cutoff, so no bin
-    straddles the cutoff, on a grid of width :math:`b` over the support, each height
-    the share of the rows in the bin over :math:`b`; the binsize by default :math:`b =
-    2 s n^{-1/2}` with :math:`s` the standard deviation of the running variable and
-    :math:`n` the rows (p. 705, step 1). The bandwidth by default: a quartic in the bin
-    midpoints on each side, and
+    The steps, as the paper states them. The bins:
+    :math:`g(R) = \\lfloor (R - c) / b \\rfloor b + b / 2 + c` (equation 2, p. 702), with :math:`c` the
+    cutoff, so no bin straddles the cutoff, on a grid of width :math:`b` over the
+    support, each height the share of the rows in the bin over :math:`b`; the binsize
+    by default :math:`b = 2 s n^{-1/2}` with :math:`s` the standard deviation of the
+    running variable and :math:`n` the rows (p. 705, step 1). The bandwidth by default:
+    a quartic in the bin midpoints on each side, and
 
     .. math::
 
        h = 3.348 \\left(\\frac{\\hat\\sigma^2 (b_{\\max} - b_{\\min})}{\\sum_j \\hat f''(X_j)^2}\\right)^{1/5}
 
-    with :math:`\\hat\\sigma^2` the quartic's mean squared error, :math:`b_{\\max} -
-    b_{\\min}` the side's length and :math:`\\hat f''(X_j)` the quartic's second
-    derivative at bin midpoint :math:`X_j`, averaged over the two sides (p. 705, step
-    2; the paper calls it a guide for subjective choice and halves it to undersmooth in
-    its simulations, p. 702-703). The estimate and its standard error (equation 5),
-    from the two local-linear intercepts :math:`\\hat f^+` and :math:`\\hat f^-`:
+    with :math:`\\hat\\sigma^2` the quartic's mean squared error,
+    :math:`b_{\\max} - b_{\\min}` the side's length and :math:`\\hat f''(X_j)` the quartic's
+    second derivative at bin midpoint :math:`X_j`, averaged over the two sides (p. 705,
+    step 2; the paper calls it a guide for subjective choice and halves it to
+    undersmooth in its simulations, p. 702-703). The estimate and its standard error
+    (equation 5), from the two local-linear intercepts :math:`\\hat f^+` and
+    :math:`\\hat f^-`:
 
     .. math::
 
@@ -36648,8 +36654,8 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     expo
         As in ``ppmlfe()``.
     clus
-        ``NULL`` (the first ``fe`` column) or the name of one cluster column, for ``se
-        = "cluster"``.
+        ``NULL`` (the first ``fe`` column) or the name of one cluster column, for
+        ``se = "cluster"``.
     err
         ``"mult"`` or ``"add"``: the residual.
     step
@@ -36684,12 +36690,12 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     Notes
     -----
 
-    ``"mult"`` (the default), ``u = y exp(-x'b) - 1``, the transformed residual "IV-T"
-    of Mullahy (1997, equations 4-5, p. 589) and the multiplicative model of Windmeijer
+    ``"mult"`` (the default), ``u = y exp(-x'b) - 1``, the transformed residual "IV-T" of
+    Mullahy (1997, equations 4-5, p. 589) and the multiplicative model of Windmeijer
     and Santos Silva (1997, equation 3, p. 284). It is consistent when the unmeasured
-    causes multiply the mean, ``y = exp(x'b) h + e`` with ``E(h | z) = 1``: the
-    omitted-variable model in which observed and unobserved causes enter alike, which
-    Mullahy argues is the natural one, and the default for that reason.
+    causes multiply the mean, ``y = exp(x'b) h + e`` with ``E(h | z) = 1``: the omitted-variable
+    model in which observed and unobserved causes enter alike, which Mullahy argues is
+    the natural one, and the default for that reason.
 
     ``"add"``, ``u = y - exp(x'b)``, the additive error of Windmeijer and Santos Silva
     (1997, equation 2, p. 283; Mullahy's "IV-A", p. 588, which he shows inconsistent
@@ -36708,42 +36714,42 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     Santos Silva, table 2 notes). Each step minimises ``g'Wg`` by Gauss-Newton from the
     Poisson start below, halving any step that does not lower it.
 
-    Variance. ``S`` is the sum over the clusters of ``clus`` of ``(Z_g'u_g)
-    (Z_g'u_g)'`` (``se = "cluster"``), or over the rows (``"hc1"``, the ``sum_i (y_i -
-    mu_i)^2 z_i z_i'`` of Windmeijer and Santos Silva, p. 283). Two-step and iterated:
-    ``(G'S^-1 G)^-1``, ``G = sum_i z_i du_i / db'`` (Mullahy, p. 589; Windmeijer and
-    Santos Silva, p. 284), with ``S`` from the previous estimate; one step: the
-    sandwich ``(G'WG)^-1 G'W S W G (G'WG)^-1`` with ``S`` at the estimate. ``ssc =
-    "G"`` multiplies it by ``G / (G - 1)``, ``G`` the clusters (rows for ``"hc1"``);
-    ``"none"`` does not. Tests use the normal.
+    Variance. ``S`` is the sum over the clusters of ``clus`` of ``(Z_g'u_g) (Z_g'u_g)'``
+    (``se = "cluster"``), or over the rows (``"hc1"``, the ``sum_i (y_i - mu_i)^2 z_i z_i'``
+    of Windmeijer and Santos Silva, p. 283). Two-step and iterated: ``(G'S^-1 G)^-1``,
+    ``G = sum_i z_i du_i / db'`` (Mullahy, p. 589; Windmeijer and Santos Silva, p. 284), with
+    ``S`` from the previous estimate; one step: the sandwich
+    ``(G'WG)^-1 G'W S W G (G'WG)^-1`` with ``S`` at the estimate. ``ssc = "G"`` multiplies it
+    by ``G / (G - 1)``, ``G`` the clusters (rows for ``"hc1"``); ``"none"`` does not. Tests
+    use the normal.
 
-    In symbols, with :math:`\\eta_i = \\log o_i + x_i'b`, the residual is :math:`u_i =
-    y_i e^{-\\eta_i} - 1` (``"mult"``) or :math:`u_i = y_i - e^{\\eta_i}` (``"add"``),
-    the moments :math:`g(b) = \\sum_i z_i u_i(b)` and :math:`G = \\partial g / \\partial
-    b'`, and each step solves
+    In symbols, with :math:`\\eta_i = \\log o_i + x_i'b`, the residual is
+    :math:`u_i = y_i e^{-\\eta_i} - 1` (``"mult"``) or :math:`u_i = y_i - e^{\\eta_i}`
+    (``"add"``), the moments :math:`g(b) = \\sum_i z_i u_i(b)` and
+    :math:`G = \\partial g / \\partial b'`, and each step solves
 
     .. math::
 
        \\hat b = \\arg\\min_b \\; g(b)' W g(b), \\quad W_1 = (Z'Z)^{-1}, \\quad W_2 = \\hat S^{-1}, \\quad \\hat S = \\sum_c (Z_c'u_c)(Z_c'u_c)',
 
-    the sum over clusters :math:`c` (single rows for ``"hc1"``, so that :math:`\\hat S =
-    \\sum_i u_i^2 z_i z_i'`: the form quoted above for the additive residual, with the
-    multiplicative residual in its place for ``"mult"``). Then
+    the sum over clusters :math:`c` (single rows for ``"hc1"``, so that
+    :math:`\\hat S = \\sum_i u_i^2 z_i z_i'`: the form quoted above for the additive residual,
+    with the multiplicative residual in its place for ``"mult"``). Then
 
     .. math::
 
        V = (G'\\hat S^{-1}G)^{-1} \\; (two, iter), \\quad V = (G'WG)^{-1} G'W\\hat S W G (G'WG)^{-1} \\; (one),
 
-    times :math:`G_c / (G_c - 1)` for ``ssc = "G"``, and :math:`J = g(\\hat b)' \\hat
-    S^{-1} g(\\hat b)` on :math:`q - k` degrees of freedom, :math:`q` the moment
-    conditions and :math:`k` the coefficients (with the effects in both, the excluded
-    instruments less the endogenous columns). A small J p-value says the instruments
-    disagree; a large one does not show they are valid.
+    times :math:`G_c / (G_c - 1)` for ``ssc = "G"``, and
+    :math:`J = g(\\hat b)' \\hat S^{-1} g(\\hat b)` on :math:`q - k` degrees of freedom, :math:`q`
+    the moment conditions and :math:`k` the coefficients (with the effects in both, the
+    excluded instruments less the endogenous columns). A small J p-value says the
+    instruments disagree; a large one does not show they are valid.
 
     Hansen's J. The criterion ``g'S^-1 g`` at the two-step (or iterated) estimate,
     chi-squared on the number of instruments less the number of endogenous columns when
-    they are valid (Mullahy 1997, p. 590); not given for ``step = "one"`` (its weight
-    is not the efficient one) or when exactly identified.
+    they are valid (Mullahy 1997, p. 590); not given for ``step = "one"`` (its weight is
+    not the efficient one) or when exactly identified.
 
     Fixed effects. They enter as indicator columns in both the regressors and the
     instruments (every level of the first ``fe`` column, standing for the constant, all
@@ -36848,8 +36854,8 @@ def runfx(data: Any, y: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: A
 
        r_{it} = e_{it} \\, (1 + r_{i,t-\\delta}),
 
-    :math:`\\delta` the ``step``, with :math:`r_{i,t-\\delta} = 0` when place :math:`i`
-    has no row on day :math:`t - \\delta`. ``runfx()`` fits
+    :math:`\\delta` the ``step``, with :math:`r_{i,t-\\delta} = 0` when place :math:`i` has
+    no row on day :math:`t - \\delta`. ``runfx()`` fits
 
     .. math::
 
@@ -36932,7 +36938,8 @@ def hetfx(data: Any, var: Any, mod: Any, est: Any = None, how: Any = "inter", **
     the fixed effects common; Bondy, Roth and Sager report that this "joint regression
     including quantile interactions" gives similar estimates (footnote 29). Its test
     uses the fit's covariance, so it allows for clusters spanning levels. Neither paper
-    reports a test of equality; it is the Wald test of ``b_1 = b_2 = ... = b_K`` on ``K - 1`` degrees of freedom:
+    reports a test of equality; it is the Wald test of ``b_1 = b_2 = ... = b_K`` on ``K - 1``
+    degrees of freedom:
 
     .. math::
 
@@ -36941,11 +36948,10 @@ def hetfx(data: Any, var: Any, mod: Any, est: Any = None, how: Any = "inter", **
     with :math:`b` the :math:`K` effects in the sorted order of the levels and
     :math:`V` their covariance (the fit's covariance with ``"inter"``; the diagonal of
     the squared standard errors with ``"split"``), referred to the chi-squared
-    distribution on :math:`K - 1` degrees of freedom. When :math:`R V R'` has rank
-    below :math:`K - 1` (a cluster-robust covariance with too few clusters) the test is
-    not computed: ``NA``, with a warning. A small p-value says the effects differ
-    between levels; it does not say why (the levels may differ in more than the
-    moderator).
+    distribution on :math:`K - 1` degrees of freedom. When :math:`R V R'` has rank below
+    :math:`K - 1` (a cluster-robust covariance with too few clusters) the test is not
+    computed: ``NA``, with a warning. A small p-value says the effects differ between
+    levels; it does not say why (the levels may differ in more than the moderator).
 
     ``plot()`` draws the effect of each level with its interval, the p-value of the
     test of equal effects in the axis title, and returns the rows drawn.
@@ -37009,8 +37015,8 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     lag
         The lag in days for ``lagv``.
     ns
-        ``NULL`` or degrees of freedom named by column, for example ``c(temp = 6, rh =
-        3)``: natural cubic splines of those columns join the controls ``x`` (named
+        ``NULL`` or degrees of freedom named by column, for example ``c(temp = 6, rh = 3)``:
+        natural cubic splines of those columns join the controls ``x`` (named
         ``"<col>:ns<j>"``).
     est
         The estimator, ``ppmlfe()`` or ``ppmlcf()``.
@@ -37040,17 +37046,17 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     paper does not state it.
 
     Han et al. (2026, Methods, p. 2) run the design on 483,718 crime events in China,
-    2013-19: control days the same weekday of the same calendar month (``strat =
-    "ymw"``), conditional logistic regression (equivalent to the Poisson with stratum
-    effects on daily counts by place, as above), an indicator of public holidays,
-    natural cubic splines of temperature (6 degrees of freedom) and relative humidity
-    (3) (``ns``), single-day lags 0 to 6 (``lagv``, ``lag``; their main table is lag
-    0), exposure-response curves by a natural spline of the pollutant with 3 degrees of
-    freedom (give the pollutant in ``ns`` and plot its fitted terms), effect
+    2013-19: control days the same weekday of the same calendar month
+    (``strat = "ymw"``), conditional logistic regression (equivalent to the Poisson with
+    stratum effects on daily counts by place, as above), an indicator of public
+    holidays, natural cubic splines of temperature (6 degrees of freedom) and relative
+    humidity (3) (``ns``), single-day lags 0 to 6 (``lagv``, ``lag``; their main table
+    is lag 0), exposure-response curves by a natural spline of the pollutant with 3
+    degrees of freedom (give the pollutant in ``ns`` and plot its fitted terms), effect
     modification by stratified fits compared by two-sample z-tests (fit each subset, or
     ``hetfx()`` with ``how = "split"``), and two-pollutant models (two exposures in
-    ``x``), reporting percent changes per interquartile range, ``100 (exp(b IQR) -
-    1)``. Their weighted quantile sum regression and air quality score are not built.
+    ``x``), reporting percent changes per interquartile range, ``100 (exp(b IQR) - 1)``.
+    Their weighted quantile sum regression and air quality score are not built.
 
     The model: with :math:`y_{it}` the count of place :math:`i` on day :math:`t` and
     :math:`s(i, t)` its stratum,
@@ -37064,12 +37070,12 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     average is taken). :math:`\\exp(\\beta)` is the rate ratio per unit of exposure, and
     :math:`100(\\exp(\\beta \\Delta) - 1)` the percent change per :math:`\\Delta` units (an
     interquartile range, say). A spline of :math:`d` degrees of freedom in ``ns`` has
-    :math:`d + 1` knots, at the minimum, the quantiles :math:`1/d, \\dots, (d-1)/d` and
-    the maximum (the knots of ``splines::ns(x, df = d)``), written in the restricted
-    cubic basis of ``jntx()``, which spans the same functions. Exposures in a stratum
-    are compared with each other only, so anything constant within a stratum (season,
-    the trend across months, a place's fixed traits) cannot bias :math:`\\beta`; what
-    varies by day within a month (weather, holidays) must be among the controls.
+    :math:`d + 1` knots, at the minimum, the quantiles :math:`1/d, \\dots, (d-1)/d` and the
+    maximum (the knots of ``splines::ns(x, df = d)``), written in the restricted cubic
+    basis of ``jntx()``, which spans the same functions. Exposures in a stratum are
+    compared with each other only, so anything constant within a stratum (season, the
+    trend across months, a place's fixed traits) cannot bias :math:`\\beta`; what varies
+    by day within a month (weather, holidays) must be among the controls.
 
     The choices: ``strat = "ymw"`` (place, year, month and weekday) or ``"ym"`` (place,
     year and month, the plain time-stratified design); ``ma``, the columns to replace
@@ -37087,8 +37093,8 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     conditional logistic likelihood of the individuals is the conditional Poisson
     likelihood of the tract's daily counts: the individuals of one tract, month and
     weekday share their referent days and exposures, so that design is this one with
-    ``unit`` the tract, ``strat = "ymw"``, ``lagv`` and ``lag`` for the lag and ``ns =
-    c(rh = 3)``, its coefficients the log odds ratios.
+    ``unit`` the tract, ``strat = "ymw"``, ``lagv`` and ``lag`` for the lag and
+    ``ns = c(rh = 3)``, its coefficients the log odds ratios.
 
     **References**
 
@@ -37203,8 +37209,8 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     here: ``form = "spline"`` (the default) uses the tensor product of two restricted
     cubic spline bases (Harrell), ``k1`` and ``k2`` knots at fixed quantiles (5 and 4
     give the paper's dimensions four and three), without the penalty of the paper's
-    smooth, so the fit is that of a fixed basis, not of 'mgcv'; ``form = "linear"``
-    uses ``x1``, ``x2`` and ``x1 x2``, the common product-term model. The meta-analysis
+    smooth, so the fit is that of a fixed basis, not of 'mgcv'; ``form = "linear"`` uses
+    ``x1``, ``x2`` and ``x1 x2``, the common product-term model. The meta-analysis
     across cities is not done here: fit each city and pool the ``cond`` rows. Berman et
     al. (2019) estimate the risk of violent and property crime from daily PM2.5, ozone
     and temperature in some 300 US counties with "a two-stage hierarchical time series
@@ -37212,8 +37218,8 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     ``ccross()``'s ``ma`` for the lag01 averages, and the fixed effects of ``ppmlfe()``
     for the paper's spline of calendar time and day of week (or give them in ``...``).
 
-    The basis: with knots :math:`t_1 < \\dots < t_k` at fixed quantiles of the exposure
-    (3 knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5: 0.05, 0.275, 0.5, 0.725,
+    The basis: with knots :math:`t_1 < \\dots < t_k` at fixed quantiles of the exposure (3
+    knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5: 0.05, 0.275, 0.5, 0.725,
     0.95; Harrell 2015, sec. 2.4.6), the restricted cubic spline of :math:`x` is
     :math:`x` and, for :math:`j = 1, \\dots, k - 2`,
 
@@ -37223,21 +37229,20 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
 
     :math:`u_+ = \\max(u, 0)`, linear beyond the outer knots. With :math:`a(x_1)` and
     :math:`c(x_2)` the two bases (:math:`k_1 - 1` and :math:`k_2 - 1` columns), the
-    regressors are :math:`f(x_1, x_2) = (a, c, a \\otimes c)`, every product of a column
-    of one with a column of the other, and :math:`\\log E(y) = f(x_1, x_2)'\\beta +
-    \\dots`. Each reported effect is a change of the linear predictor between two
-    points,
+    regressors are :math:`f(x_1, x_2) = (a, c, a \\otimes c)`, every product of a column of one
+    with a column of the other, and :math:`\\log E(y) = f(x_1, x_2)'\\beta + \\dots`. Each
+    reported effect is a change of the linear predictor between two points,
 
     .. math::
 
        \\hat\\Delta = (f(u, w) - f(u_0, w_0))'\\hat\\beta, \\qquad se = \\sqrt{d' V d}, \\ d = f(u, w) - f(u_0, w_0),
 
-    with the interval :math:`\\hat\\Delta \\pm 1.96 \\, se` and ``rr`` :math:`=
-    \\exp(\\hat\\Delta)`: in ``cond``, :math:`u` and :math:`u_0` the ``p1`` quantiles of
-    :math:`x_1` and :math:`w = w_0` each ``p2`` quantile of :math:`x_2`; in ``surf``,
-    each grid point against ``ref``. ``test`` is the Wald test that the :math:`(k_1 -
-    1)(k_2 - 1)` product coefficients (one with ``"linear"``) are all 0; a small
-    p-value says the effect of one exposure changes with the level of the other.
+    with the interval :math:`\\hat\\Delta \\pm 1.96 \\, se` and ``rr``
+    :math:`= \\exp(\\hat\\Delta)`: in ``cond``, :math:`u` and :math:`u_0` the ``p1``
+    quantiles of :math:`x_1` and :math:`w = w_0` each ``p2`` quantile of :math:`x_2`; in
+    ``surf``, each grid point against ``ref``. ``test`` is the Wald test that the
+    :math:`(k_1 - 1)(k_2 - 1)` product coefficients (one with ``"linear"``) are all 0; a
+    small p-value says the effect of one exposure changes with the level of the other.
 
     ``plot()`` draws the rate ratio of ``x1`` (``p1[2]`` against ``p1[1]``) at each
     quantile of ``x2`` with its interval on a log scale, and the surface of rate ratios
@@ -37344,10 +37349,10 @@ def dosebin(data: Any, y: Any, var: Any, nq: Any = 5, brk: Any = None, ref: Any 
        \\frac{\\beta_j}{m_j - m_r} = \\frac{\\beta_{j_1}}{m_{j_1} - m_r}
 
     for every other bin :math:`j`, :math:`j_1` the first bin that is not the reference
-    (:math:`K - 2` degrees of freedom). Both are :math:`W =
-    (R\\beta)'(RVR')^{-1}(R\\beta)` against the chi-squared distribution, as in
-    ``hetfx()``. A small ``linear`` p-value says the effect is not a straight line in
-    the exposure (a threshold, a plateau); it says nothing on where the bend is.
+    (:math:`K - 2` degrees of freedom). Both are :math:`W = (R\\beta)'(RVR')^{-1}(R\\beta)`
+    against the chi-squared distribution, as in ``hetfx()``. A small ``linear`` p-value
+    says the effect is not a straight line in the exposure (a threshold, a plateau); it
+    says nothing on where the bend is.
 
     ``plot()`` draws the effect of each bin with its interval at the bin's median
     exposure, the reference bin (0) marked, the p-values of the two tests in the axis
@@ -37416,8 +37421,8 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     ``"none"``. Corrections that use the correlation of the estimates (Romano-Wolf) are
     not offered.
 
-    With the :math:`m` p-values sorted, :math:`p_{(1)} \\le \\dots \\le p_{(m)}`, the
-    adjusted values are
+    With the :math:`m` p-values sorted, :math:`p_{(1)} \\le \\dots \\le p_{(m)}`, the adjusted
+    values are
 
     .. math::
 
@@ -37521,11 +37526,11 @@ def plcday(data: Any, var: Any, unit: Any, day: Any, shifts: Any = None, est: An
     The shift is by the day's value, :math:`\\tilde x_{u,t} = x_{u,t+s}` for shift
     :math:`s`: row ``(place, day)`` gets the value of ``(place, day + shift)`` and is
     dropped when that row does not exist; ``n`` reports the rows left. For the
-    instrumental-variable estimators the papers do not say what is moved: ``shift =
-    "both"`` (the default) moves the exposure ``var`` and the columns in ``with`` (the
-    instruments) together, a placebo of the whole design on another day; ``"x"`` moves
-    the exposure alone and keeps the same-day instruments; ``"z"`` moves the
-    instruments alone (a reduced-form placebo).
+    instrumental-variable estimators the papers do not say what is moved:
+    ``shift = "both"`` (the default) moves the exposure ``var`` and the columns in
+    ``with`` (the instruments) together, a placebo of the whole design on another day;
+    ``"x"`` moves the exposure alone and keeps the same-day instruments; ``"z"`` moves
+    the instruments alone (a reduced-form placebo).
 
     ``plot()`` draws the coefficient of each shift with its interval, from the earliest
     day to the latest, the same day in its own colour and shape, and returns the rows
@@ -37576,12 +37581,15 @@ def blpal(name: Any = "okabe", n: Any = None) -> Any:
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"`` ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"`` ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is
-    linear in RGB between consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives
-    the first anchor. ``plotopt()``: the named list of the six options in force,
-    invisibly when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
+    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
+    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
+    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
+    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
+    consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
+    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
+    when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -37606,12 +37614,12 @@ def blpal(name: Any = "okabe", n: Any = None) -> Any:
     ``"sequential"`` are interpolated.
 
     The session options are kept in ``options(crimlab.plot)``; the defaults are
-    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"``
-    and ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey
-    on white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
-    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =``
-    ``"#EEF1F6")``. Setting some options keeps the others; an unusable value set by
-    hand with ``options()`` falls back to its default.
+    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"`` and
+    ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey on
+    white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
+    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =`` ``"#EEF1F6")``.
+    Setting some options keeps the others; an unusable value set by hand with
+    ``options()`` falls back to its default.
 
     ``yoypals()`` lists the palettes of the year-over-year change tables:
     ``"diverging"`` (orange-red for a rise judged bad, teal for one judged good),
@@ -37643,12 +37651,15 @@ def yoypals() -> Any:
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"`` ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"`` ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is
-    linear in RGB between consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives
-    the first anchor. ``plotopt()``: the named list of the six options in force,
-    invisibly when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
+    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
+    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
+    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
+    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
+    consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
+    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
+    when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -37673,12 +37684,12 @@ def yoypals() -> Any:
     ``"sequential"`` are interpolated.
 
     The session options are kept in ``options(crimlab.plot)``; the defaults are
-    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"``
-    and ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey
-    on white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
-    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =``
-    ``"#EEF1F6")``. Setting some options keeps the others; an unusable value set by
-    hand with ``options()`` falls back to its default.
+    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"`` and
+    ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey on
+    white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
+    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =`` ``"#EEF1F6")``.
+    Setting some options keeps the others; an unusable value set by hand with
+    ``options()`` falls back to its default.
 
     ``yoypals()`` lists the palettes of the year-over-year change tables:
     ``"diverging"`` (orange-red for a rise judged bad, teal for one judged good),
@@ -37743,10 +37754,10 @@ def plotcdfs(x: Any, grp: Any = None) -> Any:
 
     with :math:`h` the bandwidth ``bw`` and :math:`K` the standard normal density
     (Silverman 1986); a smaller ``bw`` shows more bumps, some of them noise. The
-    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} /
-    n`: the share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987)
-    counts the points in each cell of a hexagonal grid, which shows where points pile
-    up when a scatter plot would be a solid blot.
+    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} / n`: the
+    share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987) counts
+    the points in each cell of a hexagonal grid, which shows where points pile up when
+    a scatter plot would be a solid blot.
 
     **References**
 
@@ -37879,10 +37890,10 @@ def plotgain(x: Any, grp: Any = None) -> Any:
 
     with :math:`h` the bandwidth ``bw`` and :math:`K` the standard normal density
     (Silverman 1986); a smaller ``bw`` shows more bumps, some of them noise. The
-    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} /
-    n`: the share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987)
-    counts the points in each cell of a hexagonal grid, which shows where points pile
-    up when a scatter plot would be a solid blot.
+    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} / n`: the
+    share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987) counts
+    the points in each cell of a hexagonal grid, which shows where points pile up when
+    a scatter plot would be a solid blot.
 
     **References**
 
@@ -37937,12 +37948,12 @@ def plotmult(y: Any, prd: Any, grp: Any = None) -> Any:
     Notes
     -----
 
-    The horizon chart (Heer, Kong and Agrawala 2009) plots :math:`d_t = y_t -
-    \\mathrm{median}(y)` of each series; with :math:`D` the largest :math:`|d_t|` over
-    all series, each band covers :math:`D /` ``bands`` and ``band`` is :math:`\\lceil
-    |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the largest
-    distances. The calendar shades each day by its value in nine equal steps between
-    the least and the greatest value.
+    The horizon chart (Heer, Kong and Agrawala 2009) plots
+    :math:`d_t = y_t - \\mathrm{median}(y)` of each series; with :math:`D` the largest
+    :math:`|d_t|` over all series, each band covers :math:`D /` ``bands`` and ``band``
+    is :math:`\\lceil |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the
+    largest distances. The calendar shades each day by its value in nine equal steps
+    between the least and the greatest value.
 
     **References**
 
@@ -37996,12 +38007,12 @@ def plothrz(y: Any, prd: Any, grp: Any = None, bands: Any = 3) -> Any:
     Notes
     -----
 
-    The horizon chart (Heer, Kong and Agrawala 2009) plots :math:`d_t = y_t -
-    \\mathrm{median}(y)` of each series; with :math:`D` the largest :math:`|d_t|` over
-    all series, each band covers :math:`D /` ``bands`` and ``band`` is :math:`\\lceil
-    |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the largest
-    distances. The calendar shades each day by its value in nine equal steps between
-    the least and the greatest value.
+    The horizon chart (Heer, Kong and Agrawala 2009) plots
+    :math:`d_t = y_t - \\mathrm{median}(y)` of each series; with :math:`D` the largest
+    :math:`|d_t|` over all series, each band covers :math:`D /` ``bands`` and ``band``
+    is :math:`\\lceil |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the
+    largest distances. The calendar shades each day by its value in nine equal steps
+    between the least and the greatest value.
 
     **References**
 
@@ -38055,12 +38066,12 @@ def plotbump(y: Any, prd: Any, grp: Any, desc: Any = True) -> Any:
     Notes
     -----
 
-    The horizon chart (Heer, Kong and Agrawala 2009) plots :math:`d_t = y_t -
-    \\mathrm{median}(y)` of each series; with :math:`D` the largest :math:`|d_t|` over
-    all series, each band covers :math:`D /` ``bands`` and ``band`` is :math:`\\lceil
-    |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the largest
-    distances. The calendar shades each day by its value in nine equal steps between
-    the least and the greatest value.
+    The horizon chart (Heer, Kong and Agrawala 2009) plots
+    :math:`d_t = y_t - \\mathrm{median}(y)` of each series; with :math:`D` the largest
+    :math:`|d_t|` over all series, each band covers :math:`D /` ``bands`` and ``band``
+    is :math:`\\lceil |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the
+    largest distances. The calendar shades each day by its value in nine equal steps
+    between the least and the greatest value.
 
     **References**
 
@@ -38185,12 +38196,12 @@ def plotcal(x: Any, y: Any) -> Any:
     Notes
     -----
 
-    The horizon chart (Heer, Kong and Agrawala 2009) plots :math:`d_t = y_t -
-    \\mathrm{median}(y)` of each series; with :math:`D` the largest :math:`|d_t|` over
-    all series, each band covers :math:`D /` ``bands`` and ``band`` is :math:`\\lceil
-    |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the largest
-    distances. The calendar shades each day by its value in nine equal steps between
-    the least and the greatest value.
+    The horizon chart (Heer, Kong and Agrawala 2009) plots
+    :math:`d_t = y_t - \\mathrm{median}(y)` of each series; with :math:`D` the largest
+    :math:`|d_t|` over all series, each band covers :math:`D /` ``bands`` and ``band``
+    is :math:`\\lceil |d_t| \\, \\mathrm{bands} / D \\rceil`, so the darkest shade marks the
+    largest distances. The calendar shades each day by its value in nine equal steps
+    between the least and the greatest value.
 
     **References**
 
@@ -38258,10 +38269,10 @@ def plotrdg(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
 
     with :math:`h` the bandwidth ``bw`` and :math:`K` the standard normal density
     (Silverman 1986); a smaller ``bw`` shows more bumps, some of them noise. The
-    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} /
-    n`: the share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987)
-    counts the points in each cell of a hexagonal grid, which shows where points pile
-    up when a scatter plot would be a solid blot.
+    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} / n`: the
+    share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987) counts
+    the points in each cell of a hexagonal grid, which shows where points pile up when
+    a scatter plot would be a solid blot.
 
     **References**
 
@@ -38332,10 +38343,10 @@ def plotvln(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
 
     with :math:`h` the bandwidth ``bw`` and :math:`K` the standard normal density
     (Silverman 1986); a smaller ``bw`` shows more bumps, some of them noise. The
-    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} /
-    n`: the share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987)
-    counts the points in each cell of a hexagonal grid, which shows where points pile
-    up when a scatter plot would be a solid blot.
+    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} / n`: the
+    share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987) counts
+    the points in each cell of a hexagonal grid, which shows where points pile up when
+    a scatter plot would be a solid blot.
 
     **References**
 
@@ -38417,10 +38428,9 @@ def hwpwr(
 
     From the R help page:
 
-    Each row is one device (``scope = "device"``), the share of a device that belongs
-    to the process ``pid`` (``scope = "process"``), the whole machine (``scope =
-    "machine"``, the battery) or the total over the devices (``kind = "total"``).
-    ``how`` is one of
+    Each row is one device (``scope = "device"``), the share of a device that belongs to
+    the process ``pid`` (``scope = "process"``), the whole machine (``scope = "machine"``,
+    the battery) or the total over the devices (``kind = "total"``). ``how`` is one of
 
     - ``"measured counter"``: the difference of an energy counter;
     - ``"measured power integrated"``: power read at every sample, integrated by the trapezoid rule;
@@ -38443,20 +38453,21 @@ def hwpwr(
     package; Intel GPUs on Windows and macOS, and GPUs of other vendors on Windows;
     CPUs of Intel Macs.
 
-    Two readings: ``a <- hwpwr(0)`` before a computation and ``hwpwr(since = a)`` after
-    it give the energy of the computation. Counters are exact over any interval (but
-    for a counter that could wrap more than once between the readings, which the row
-    notes); a device that gives only power is integrated from the two readings alone.
-    Over ``dt`` the devices are read every ``step`` seconds. Nothing is written,
-    nothing runs in the background and no network is used.
+    Two readings: ``a <- hwpwr(0)`` before a computation and ``hwpwr(since = a)`` after it
+    give the energy of the computation. Counters are exact over any interval (but for a
+    counter that could wrap more than once between the readings, which the row notes);
+    a device that gives only power is integrated from the two readings alone. Over
+    ``dt`` the devices are read every ``step`` seconds. Nothing is written, nothing
+    runs in the background and no network is used.
 
     In symbols, over an interval of length :math:`\\Delta`: a counter read as
-    :math:`c_0, c_1` with range :math:`M` gives :math:`E = c_1 - c_0`, plus :math:`M`
-    when it wrapped; power samples :math:`P_0, \\dots, P_K` at times :math:`t_k` give
-    :math:`E = \\sum_k \\tfrac12 (P_k + P_{k+1})(t_{k+1} - t_k)`; an estimate is :math:`E
-    = P_{\\mathrm{rated}}\\, u\\, \\Delta` with :math:`u` the mean utilisation, within
-    :math:`[0.4E, 2.9E]`; the process's share is :math:`E\\, \\tau_{\\mathrm{pid}} /
-    \\tau_{\\mathrm{busy}}` (CPU times); and ``watts`` is :math:`E / \\Delta`.
+    :math:`c_0, c_1` with range :math:`M` gives :math:`E = c_1 - c_0`, plus :math:`M` when
+    it wrapped; power samples :math:`P_0, \\dots, P_K` at times :math:`t_k` give
+    :math:`E = \\sum_k \\tfrac12 (P_k + P_{k+1})(t_{k+1} - t_k)`; an estimate is
+    :math:`E = P_{\\mathrm{rated}}\\, u\\, \\Delta` with :math:`u` the mean utilisation, within
+    :math:`[0.4E, 2.9E]`; the process's share is
+    :math:`E\\, \\tau_{\\mathrm{pid}} / \\tau_{\\mathrm{busy}}` (CPU times); and ``watts`` is
+    :math:`E / \\Delta`.
 
     **References**
 
@@ -38584,14 +38595,14 @@ def co2fp(
     Notes
     -----
 
-    **Measured** (``mthd = "rapl"``): the CPU package energy counters (RAPL,
-    microjoules, read from ``rapldir``) before and after, with wrap-around handled
-    through ``max_energy_range_uj``. This is what codecarbon does on Linux; the
-    counters cover the CPU packages only, so memory is still modelled. Available when
-    ``raplok()`` is ``TRUE``.
+    **Measured** (``mthd = "rapl"``): the CPU package energy counters (RAPL, microjoules,
+    read from ``rapldir``) before and after, with wrap-around handled through
+    ``max_energy_range_uj``. This is what codecarbon does on Linux; the counters cover
+    the CPU packages only, so memory is still modelled. Available when ``raplok()`` is
+    ``TRUE``.
 
-    **Modelled** (``mthd = "model"``): the Green Algorithms formula (Lannelongue,
-    Grealey and Inouye 2021),
+    **Modelled** (``mthd = "model"``): the Green Algorithms formula (Lannelongue, Grealey
+    and Inouye 2021),
 
     .. math::
 
@@ -38599,9 +38610,9 @@ def co2fp(
 
     :math:`E` in kWh, with :math:`t` the running time in hours, :math:`P_{cpu}` the
     CPU's thermal design power in watts, :math:`u` its utilisation, :math:`M` the
-    memory in GB, :math:`P_{mem} = 0.3725` W/GB, :math:`PUE` the data-centre overhead
-    and :math:`I` the carbon intensity of the grid in gCO2e/kWh (``co2int()``). When
-    the CPU's power is unknown (``cpupwrw = NULL``) the fallback is codecarbon's: 50\\\\
+    memory in GB, :math:`P_{mem} = 0.3725` W/GB, :math:`PUE` the data-centre overhead and
+    :math:`I` the carbon intensity of the grid in gCO2e/kWh (``co2int()``). When the
+    CPU's power is unknown (``cpupwrw = NULL``) the fallback is codecarbon's: 50\\\\
     running time whatever the measured utilisation (the utilisation is still reported,
     but not applied).
 
@@ -38615,8 +38626,8 @@ def co2fp(
     process figure is used and the assumptions say so. A number between 0 and 1 fixes
     the utilisation, as the Green Algorithms calculator asks for it. ``loadcur``
     chooses how power scales with that utilisation: linearly (Green Algorithms) or
-    along codecarbon's curves, a floor at 10\\\\ :math:`0.1 + 0.9 u^3` for a machine, so
-    a figure can be made comparable with either tool.
+    along codecarbon's curves, a floor at 10\\\\ :math:`0.1 + 0.9 u^3` for a machine, so a
+    figure can be made comparable with either tool.
 
     **Other devices** (``devices``): the CPU counters and the model cover the CPU and
     memory only. The energy of a graphics card or another accelerator, measured by its
@@ -38633,8 +38644,8 @@ def co2fp(
 
     Emissions are :math:`E \\times` the carbon intensity of the location (``co2int``: a
     table compiled into the package of every country at its latest published year and
-    of sub-national zones, so no network access is needed anywhere). With ``loc =
-    NULL`` the location is detected from the environment, the time zone or the locale
+    of sub-national zones, so no network access is needed anywhere). With ``loc = NULL``
+    the location is detected from the environment, the time zone or the locale
     (``dtctloc``) and the detection is recorded. Every default that stood in for a
     measurement is listed in ``assumptions``, so a report can say what was measured and
     what was assumed.
@@ -38650,10 +38661,9 @@ def co2fp(
     ``loc``; ``pue`` below 1 or not a single finite number; ``cpupwrw`` or ``cores``
     not a single positive number (``cores`` also whole); ``memgb`` or ``mempwrwpergb``
     negative; ``usage`` other than ``"process"``, ``"machine"`` or one number in
-    :math:`[0, 1]`; ``mthd = "rapl"`` where the counters are not readable; a
-    ``devices`` table without its columns or with a negative or infinite figure. An
-    error inside ``expr`` propagates unchanged. Nothing is written and nothing is
-    fetched.
+    :math:`[0, 1]`; ``mthd = "rapl"`` where the counters are not readable; a ``devices``
+    table without its columns or with a negative or infinite figure. An error inside
+    ``expr`` propagates unchanged. Nothing is written and nothing is fetched.
 
     **References**
 
@@ -38731,10 +38741,10 @@ def plothex(x: Any, y: Any, bins: Any = 30) -> Any:
 
     with :math:`h` the bandwidth ``bw`` and :math:`K` the standard normal density
     (Silverman 1986); a smaller ``bw`` shows more bumps, some of them noise. The
-    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} /
-    n`: the share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987)
-    counts the points in each cell of a hexagonal grid, which shows where points pile
-    up when a scatter plot would be a solid blot.
+    distribution functions are the empirical :math:`\\hat F(x) = \\#\\{i : x_i \\le x\\} / n`: the
+    share of values at or below :math:`x`. Hexagonal binning (Carr et al. 1987) counts
+    the points in each cell of a hexagonal grid, which shows where points pile up when
+    a scatter plot would be a solid blot.
 
     **References**
 
@@ -38836,20 +38846,19 @@ def rvwtim(days: Any, first: Any, due: Any, by: Any = None, cuts: Any = None, le
     :math:`1 + \\#\\{l : L_i > c_l\\}` ("up to :math:`c_1`", "over :math:`c_l` to
     :math:`c_{l+1}`", "over :math:`c_q`"). In each band and group, ``share`` is
     :math:`k/n` with :math:`k` the stays never reviewed; in ``sum``, ``past`` counts
-    :math:`L_i > \\delta`, ``share`` is the share of those never reviewed, ``late``
-    counts :math:`F_i > \\delta` and ``med`` is the median of the :math:`F_i` observed.
-    Each share of :math:`k` of :math:`n` has the Clopper-Pearson interval
+    :math:`L_i > \\delta`, ``share`` is the share of those never reviewed, ``late`` counts
+    :math:`F_i > \\delta` and ``med`` is the median of the :math:`F_i` observed. Each
+    share of :math:`k` of :math:`n` has the Clopper-Pearson interval
 
     .. math::
 
        \\Big[B^{-1}\\big(\\tfrac{\\alpha}{2}; k, n - k + 1\\big),\\ B^{-1}\\big(1 - \\tfrac{\\alpha}{2}; k + 1, n - k\\big)\\Big],
 
-    :math:`B^{-1}(\\cdot; a, b)` the beta quantile, :math:`\\alpha = 1 -` ``level``, the
-    lower limit 0 when :math:`k = 0` and the upper 1 when :math:`k = n` (``NA`` for
-    :math:`n = 0`); exact in coverage at least ``level``, and conservative. The median
-    of the review day is over the stays reviewed only: stays still open and not yet
-    reviewed are censored, and that median is not a Kaplan-Meier estimate of the time
-    to review.
+    :math:`B^{-1}(\\cdot; a, b)` the beta quantile, :math:`\\alpha = 1 -` ``level``, the lower
+    limit 0 when :math:`k = 0` and the upper 1 when :math:`k = n` (``NA`` for :math:`n = 0`);
+    exact in coverage at least ``level``, and conservative. The median of the review
+    day is over the stays reviewed only: stays still open and not yet reviewed are
+    censored, and that median is not a Kaplan-Meier estimate of the time to review.
 
     **References**
 
@@ -38917,20 +38926,20 @@ def entcmp(miss: Any, days: Any = None, by: Any = None, hours: Any = None, ref: 
 
     From the R help page:
 
-    With :math:`m_i` = ``miss`` and cuts :math:`c_1 < \\dots < c_q`, stay :math:`i` is
-    in band "0" when :math:`m_i = 0`, "100" when :math:`m_i = 100`, and otherwise in
-    band :math:`1 + \\#\\{l : m_i > c_l\\}` of "over 0 to :math:`c_1`", ..., "over
-    :math:`c_q` to under 100". In ``sum``, ``share`` is the share :math:`k/n` of stays
-    with :math:`m_i = 100`, with the Clopper-Pearson interval ``lo``, ``hi``,
+    With :math:`m_i` = ``miss`` and cuts :math:`c_1 < \\dots < c_q`, stay :math:`i` is in
+    band "0" when :math:`m_i = 0`, "100" when :math:`m_i = 100`, and otherwise in band
+    :math:`1 + \\#\\{l : m_i > c_l\\}` of "over 0 to :math:`c_1`", ..., "over :math:`c_q` to
+    under 100". In ``sum``, ``share`` is the share :math:`k/n` of stays with
+    :math:`m_i = 100`, with the Clopper-Pearson interval ``lo``, ``hi``,
 
     .. math::
 
        \\Big[B^{-1}\\big(\\tfrac{\\alpha}{2}; k, n - k + 1\\big),\\ B^{-1}\\big(1 - \\tfrac{\\alpha}{2}; k + 1, n - k\\big)\\Big],
 
-    :math:`B^{-1}(\\cdot; a, b)` the beta quantile, :math:`\\alpha = 1 -` ``level``, the
-    lower limit 0 when :math:`k = 0` and the upper 1 when :math:`k = n` (``NA`` for
-    :math:`n = 0`); exact in coverage at least ``level``, and conservative. ``half``
-    counts :math:`m_i \\ge 50`, and, with stay lengths :math:`d_i`,
+    :math:`B^{-1}(\\cdot; a, b)` the beta quantile, :math:`\\alpha = 1 -` ``level``, the lower
+    limit 0 when :math:`k = 0` and the upper 1 when :math:`k = n` (``NA`` for :math:`n = 0`);
+    exact in coverage at least ``level``, and conservative. ``half`` counts
+    :math:`m_i \\ge 50`, and, with stay lengths :math:`d_i`,
 
     .. math::
 
@@ -39003,19 +39012,18 @@ def dmvar(dec: Any, dm: Any, out: Any, nmin: Any = None, level: Any = None) -> A
 
     The test is Pearson's chi-square on the table of decisions by decision maker: with
     :math:`n_j` the cases of decision maker :math:`j`, :math:`k_j` those decided
-    ``out``, :math:`m` the decision makers and :math:`\\hat p = \\sum_j k_j / \\sum_j
-    n_j`,
+    ``out``, :math:`m` the decision makers and :math:`\\hat p = \\sum_j k_j / \\sum_j n_j`,
 
     .. math::
 
        X^2 = \\sum_j \\left[\\frac{(k_j - n_j \\hat p)^2}{n_j \\hat p} + \\frac{(n_j - k_j - n_j (1 - \\hat p))^2}{n_j (1 - \\hat p)}\\right]
 
     on :math:`m - 1` degrees of freedom, with no continuity correction (``NA`` when
-    :math:`m < 2` or :math:`\\hat p` is 0 or 1). ``low`` counts the expected counts
-    under 5, where the chi-square approximation is poor. The rates carry
-    Clopper-Pearson intervals. A small p-value says the rates differ by more than
-    chance would make them if the cases were shared at random; it is not a finding that
-    any one decision maker decides wrongly.
+    :math:`m < 2` or :math:`\\hat p` is 0 or 1). ``low`` counts the expected counts under
+    5, where the chi-square approximation is poor. The rates carry Clopper-Pearson
+    intervals. A small p-value says the rates differ by more than chance would make
+    them if the cases were shared at random; it is not a finding that any one decision
+    maker decides wrongly.
 
     **References**
 
@@ -39095,11 +39103,11 @@ def plotcoh(
     -----
 
     A cohort is the units first treated in the same period. Its mean in a period is
-    over its units observed then; the moving average is over that period and the ``ma -
-    1`` periods before it in which the cohort is observed, so the first ``ma - 1``
+    over its units observed then; the moving average is over that period and the
+    ``ma - 1`` periods before it in which the cohort is observed, so the first ``ma - 1``
     periods of a cohort have no value. With :math:`g` the cohort's first period and
-    :math:`\\bar y_{g,t}` the smoothed mean, the point drawn at :math:`e = t - g`
-    periods since adoption is
+    :math:`\\bar y_{g,t}` the smoothed mean, the point drawn at :math:`e = t - g` periods
+    since adoption is
 
     .. math::
 
@@ -39223,12 +39231,15 @@ def plotopt(
     Returns
     -------
     ``blpal()``: a character vector of colours as ``"#RRGGBB"`` hex strings, of length
-    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"`` ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
-    ``#2166AC #8C8C8C #D6604D``; ``"sequential"`` ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"`` ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is
-    linear in RGB between consecutive anchors (``grDevices::colorRampPalette()``), so
-    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives
-    the first anchor. ``plotopt()``: the named list of the six options in force,
-    invisibly when setting.
+    ``n`` (or the palette's own 8, 3, 5 or 5). The colours: ``"okabe"``
+    ``#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000``; ``"diverging"``
+    ``#2166AC #8C8C8C #D6604D``; ``"sequential"``
+    ``#C6DBEF #6BAED6 #2171B5 #08306B #041E42``; ``"grey"``
+    ``#000000 #636363 #969696 #3D3D3D #B0B0B0``. Interpolation is linear in RGB between
+    consecutive anchors (``grDevices::colorRampPalette()``), so
+    ``blpal("diverging", 4)`` is ``#2166AC #687F96 #A47D77 #D6604D``; ``n = 1`` gives the
+    first anchor. ``plotopt()``: the named list of the six options in force, invisibly
+    when setting.
 
     ``yoypals()``: the names of the change-table palettes.
 
@@ -39253,12 +39264,12 @@ def plotopt(
     ``"sequential"`` are interpolated.
 
     The session options are kept in ``options(crimlab.plot)``; the defaults are
-    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"``
-    and ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey
-    on white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
-    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =``
-    ``"#EEF1F6")``. Setting some options keeps the others; an unusable value set by
-    hand with ``options()`` falls back to its default.
+    ``palette = "grey"``, ``grid = FALSE``, ``cex = 1``, ``las = 1``, ``bg = "white"`` and
+    ``panel = NA`` (the fill of the plot region; ``NA`` for none): black and grey on
+    white, as a journal prints it. For colour, ``plotopt(palette = "okabe")``; for a
+    tinted panel behind white grid lines, ``plotopt(grid = TRUE, panel =`` ``"#EEF1F6")``.
+    Setting some options keeps the others; an unusable value set by hand with
+    ``options()`` falls back to its default.
 
     ``yoypals()`` lists the palettes of the year-over-year change tables:
     ``"diverging"`` (orange-red for a rise judged bad, teal for one judged good),
@@ -39374,15 +39385,15 @@ def yoyhtml(
     ----------
     x
         A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year
-        as two digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so
-        ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
+        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
+        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
     title
-        The heading (and the page title); one string, default ``"Year-over-year
-        change"``.
+        The heading (and the page title); one string, default
+        ``"Year-over-year change"``.
     sub
         The line under the heading; one string, default ``""``.
     pal
@@ -39432,9 +39443,9 @@ def yoyhtml(
     when the table has it), is coloured ``good``, ``bad`` or ``flat`` by ``better``
     (with ``"lower"``, :math:`c_i < 0` is good and :math:`c_i > 0` bad; reversed for
     ``"higher"``; missing and zero changes flat), and with ``bars`` its bar is
-    :math:`\\min(100, 100 |c_i| / \\max_j |c_j|)` percent of the cell wide (the largest
-    change in the table fills it). The cards give, per series, the ``yoysmry()`` row:
-    first and last period and value, ``totalpct`` and ``cagrpct``.
+    :math:`\\min(100, 100 |c_i| / \\max_j |c_j|)` percent of the cell wide (the largest change
+    in the table fills it). The cards give, per series, the ``yoysmry()`` row: first
+    and last period and value, ``totalpct`` and ``cagrpct``.
 
     .. rdoc end
 
@@ -39478,15 +39489,15 @@ def yoypdf(
     ----------
     x
         A change table (``yoypx()``). The rule of ``fylbl()``: a fiscal year ending in
-        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year
-        as two digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so
-        ``fylbl(2023)`` is ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
+        year :math:`y` is named ``paste0(y - 1, sep, y %% 100)`` with the second year as two
+        digits (``short = TRUE``), or ``paste0(y - 1, sep, y)``; so ``fylbl(2023)`` is
+        ``"2022/23"`` and ``fylbl(2000)`` is ``"1999/00"``.
     file
         The file path. A name with no suffix is given the format's own (``.html``,
         ``.pdf``).
     title
-        The heading (and the page title); one string, default ``"Year-over-year
-        change"``.
+        The heading (and the page title); one string, default
+        ``"Year-over-year change"``.
     sub
         The line under the heading; one string, default ``""``.
     pal
@@ -39540,9 +39551,9 @@ def yoypdf(
     when the table has it), is coloured ``good``, ``bad`` or ``flat`` by ``better``
     (with ``"lower"``, :math:`c_i < 0` is good and :math:`c_i > 0` bad; reversed for
     ``"higher"``; missing and zero changes flat), and with ``bars`` its bar is
-    :math:`\\min(100, 100 |c_i| / \\max_j |c_j|)` percent of the cell wide (the largest
-    change in the table fills it). The cards give, per series, the ``yoysmry()`` row:
-    first and last period and value, ``totalpct`` and ``cagrpct``.
+    :math:`\\min(100, 100 |c_i| / \\max_j |c_j|)` percent of the cell wide (the largest change
+    in the table fills it). The cards give, per series, the ``yoysmry()`` row: first
+    and last period and value, ``totalpct`` and ``cagrpct``.
 
     .. rdoc end
 
@@ -39629,8 +39640,8 @@ def polrpttxt(report: Any) -> str:
        PAF = \\frac{p (RR - 1)}{1 + p (RR - 1)},
 
     with :math:`p` the share exposed (``expoprev``), and its interval from the curve's
-    interval of :math:`RR`; ``mortdisp`` for removing the excess exposure :math:`\\Delta
-    = \\max(0, \\bar x - x_{ref})` over the exposed population, the cases
+    interval of :math:`RR`; ``mortdisp`` for removing the excess exposure
+    :math:`\\Delta = \\max(0, \\bar x - x_{ref})` over the exposed population, the cases
 
     .. math::
 
@@ -39790,8 +39801,8 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
        PAF = \\frac{p (RR - 1)}{1 + p (RR - 1)},
 
     with :math:`p` the share exposed (``expoprev``), and its interval from the curve's
-    interval of :math:`RR`; ``mortdisp`` for removing the excess exposure :math:`\\Delta
-    = \\max(0, \\bar x - x_{ref})` over the exposed population, the cases
+    interval of :math:`RR`; ``mortdisp`` for removing the excess exposure
+    :math:`\\Delta = \\max(0, \\bar x - x_{ref})` over the exposed population, the cases
 
     .. math::
 
@@ -39940,11 +39951,11 @@ def synfix(kind: Any = None, n: Any = 100, seed: Any = 1) -> Any:
     A data frame of ``n`` rows, its columns in the preset's (or the list's) order: a
     labels column is character, a range column integer, an identifier column character,
     and a column of one's own list has the type of its values. Worked case:
-    ``synfix(list(year = 2019:2023, sex = c("F", "M")), n = 4, seed = 9)`` is the rows
-    of ``set.seed(9); i <- sample.int(5, 4, TRUE); j <- sample.int(2, 4, TRUE)``,
-    ``year = (2019:2023)[i]``, ``sex = c("F", "M")[j]``. For a family, a named list of
-    them (named ``"a01"``, ..., or ``"incidents"``, ...); for ``kind = NULL``, a data
-    frame with one row per column of every preset: ``kind``, ``column``, ``type``
+    ``synfix(list(year = 2019:2023, sex = c("F", "M")), n = 4, seed = 9)`` is the rows of
+    ``set.seed(9); i <- sample.int(5, 4, TRUE); j <- sample.int(2, 4, TRUE)``,
+    ``year = (2019:2023)[i]``, ``sex = c("F", "M")[j]``. For a family, a named list of them
+    (named ``"a01"``, ..., or ``"incidents"``, ...); for ``kind = NULL``, a data frame
+    with one row per column of every preset: ``kind``, ``column``, ``type``
     (``"labels"``, ``"range"`` or ``"id"``) and ``values`` (the labels separated by
     ``"|"``, or the ends of the range).
 
@@ -39968,8 +39979,7 @@ def synfix(kind: Any = None, n: Any = 100, seed: Any = 1) -> Any:
     whole number from a range, or a synthetic identifier (``"syn-00001"`` to ``"syn-"``
     and ``max(2, n %/% 4)`` in five digits, so that identifiers repeat as people's do).
     ``"otis"`` or ``"cuof"`` alone gives the list of every table of the family, the
-    ``i``-th drawn with the seed ``(seed + i) %% 2^31``. ``kind = NULL`` lists the
-    presets.
+    ``i``-th drawn with the seed ``(seed + i) %% 2^31``. ``kind = NULL`` lists the presets.
 
     Any other table is a named list, one element per column, each a vector of the
     values the column takes (labels or numbers), drawn with replacement; a value given
@@ -40028,9 +40038,9 @@ def ovrtxt(x: Any, html: Any = None) -> Any:
     spaces, as a browser shows them. Named entities common on report pages and every
     numeric entity are decoded (curly quotes and dashes to their plain forms). Spaces
     are collapsed, lines trimmed, and at most one empty line is kept between
-    paragraphs. Plain text (with ``html = FALSE``, or with no markup when ``html =
-    NA``) is only tidied that way, its line breaks kept. Nothing is fetched and nothing
-    is written; the pass is linear in the length of the page.
+    paragraphs. Plain text (with ``html = FALSE``, or with no markup when ``html = NA``) is
+    only tidied that way, its line breaks kept. Nothing is fetched and nothing is
+    written; the pass is linear in the length of the page.
 
     .. rdoc end
 
@@ -40071,8 +40081,8 @@ def ovrdte(x: Any) -> Any:
 
     Month names are English or French, whole or abbreviated (with or without a full
     stop), in any case, French accents optional; the day may carry an ordinal
-    (``"1st"``, ``"1er"``). A day that does not exist (``"February 30, 2023"``) is
-    passed over, and the search goes on to the next date in the text. The reading never
+    (``"1st"``, ``"1er"``). A day that does not exist (``"February 30, 2023"``) is passed
+    over, and the search goes on to the next date in the text. The reading never
     depends on the session's locale.
 
     .. rdoc end
@@ -40233,13 +40243,13 @@ def ovrsoc(x: Any, tag: Any = "SO", term: Any = None, wtag: Any = "WO", head: An
     tag
         The tag of a subject official in the report: one text (default ``"SO"``).
     term
-        The words for a subject official, singular: text (default ``c("subject
-        official", "subject officer")``).
+        The words for a subject official, singular: text (default
+        ``c("subject official", "subject officer")``).
     wtag
         The tag of a witness official: one text (default ``"WO"``).
     head
-        The headings of the roster of subject officials: text (default ``c("Subject
-        Officials", "Subject Officers")``).
+        The headings of the roster of subject officials: text (default
+        ``c("Subject Officials", "Subject Officers")``).
     html
         ``NA`` (the default) to read each element as HTML when it holds markup (a ``<``
         followed by a letter, ``/`` or ``!``), ``TRUE`` or ``FALSE`` to say.
@@ -40441,9 +40451,9 @@ def tabrpt(data: Any, value: Any, prd: Any, by: Any = None, pop: Any = None, rnd
     group (by period when there is no ``by``), per ``per``; and for each group with
     three periods or more and a count above 0, ``trndrr()`` of its totals by period
     (over its population by period with ``pop``). A group is the combination of its
-    ``by`` columns, labelled with them joined by ``" / "``. The refusals and warnings
-    of the steps are given under the name ``tabrpt``. Without ``by`` the trend is
-    listed under the name ``"all"``.
+    ``by`` columns, labelled with them joined by ``" / "``. The refusals and warnings of
+    the steps are given under the name ``tabrpt``. Without ``by`` the trend is listed
+    under the name ``"all"``.
 
     The rate of group :math:`g` pools its periods: with counts :math:`x_{gt}` and
     populations :math:`N_{gt}`,
@@ -40515,9 +40525,10 @@ def gocoef(object: Any, v: Any = None) -> Any:
 
     From the R help page:
 
-    No new estimate is computed. With the fit of ``gologt()``, thresholds :math:`j = 1,
-    \\dots, M - 1` (rows, named by the two levels they separate) and terms :math:`k`
-    (columns: the intercept :math:`\\alpha_j` and the covariates), the tables are
+    No new estimate is computed. With the fit of ``gologt()``, thresholds
+    :math:`j = 1, \\dots, M - 1` (rows, named by the two levels they separate) and terms
+    :math:`k` (columns: the intercept :math:`\\alpha_j` and the covariates), the tables
+    are
 
     .. math::
 
@@ -40602,15 +40613,15 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
     threshold (the test 'gologit2' uses to choose the parallel ones), and ``lr`` is the
     likelihood-ratio test of the fit against the proportional-odds model.
 
-    In symbols, with :math:`F(u) = 1 / (1 + e^{-u})` and :math:`\\eta_j = \\alpha_j +
-    x^\\top \\beta_j` for :math:`j = 1, \\dots, M - 1`,
+    In symbols, with :math:`F(u) = 1 / (1 + e^{-u})` and
+    :math:`\\eta_j = \\alpha_j + x^\\top \\beta_j` for :math:`j = 1, \\dots, M - 1`,
 
     .. math::
 
        P(y = 1) = 1 - F(\\eta_1), \\quad P(y = j) = F(\\eta_{j-1}) - F(\\eta_j), \\quad P(y = M) = F(\\eta_{M-1}),
 
-    with :math:`\\beta_{jk} = \\beta_k` for every :math:`j` when covariate :math:`k` is
-    in ``par``. A positive slope raises the chance of being above cut :math:`j`;
+    with :math:`\\beta_{jk} = \\beta_k` for every :math:`j` when covariate :math:`k` is in
+    ``par``. A positive slope raises the chance of being above cut :math:`j`;
     :math:`e^{\\beta_{jk}}` is the odds ratio for :math:`y > j` per unit of covariate
     :math:`k`. For a free covariate, the Wald statistic is
 
@@ -40618,8 +40629,8 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
 
        W = (R\\hat\\beta_k)^\\top (R \\hat V_k R^\\top)^{-1} (R\\hat\\beta_k)
 
-    with :math:`\\hat\\beta_k` its :math:`M - 1` slopes, :math:`\\hat V_k` their
-    covariance and :math:`R` the :math:`M - 2` successive differences, referred to
+    with :math:`\\hat\\beta_k` its :math:`M - 1` slopes, :math:`\\hat V_k` their covariance
+    and :math:`R` the :math:`M - 2` successive differences, referred to
     :math:`\\chi^2_{M-2}`; the likelihood-ratio statistic is :math:`2(\\ell - \\ell_0)`,
     :math:`\\ell_0` the log likelihood with every covariate parallel, on :math:`(M - 2)`
     times the number of free covariates degrees of freedom. Intervals are
@@ -40634,17 +40645,17 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
 
        \\log\\frac{P(y = j + 1)}{P(y = j)} = \\alpha_j + x^\\top\\beta_j, \\quad j = 1, \\dots, M - 1,
 
-    so that, with :math:`S_1 = 0` and :math:`S_m = \\sum_{j < m} (\\alpha_j +
-    x^\\top\\beta_j)`, :math:`P(y = m) = e^{S_m} / \\sum_l e^{S_l}`. Here
-    :math:`e^{\\beta_{jk}}` is the odds ratio of level :math:`j + 1` against level
-    :math:`j` per unit of covariate :math:`k`, and :math:`-\\alpha_j` is the threshold
-    :math:`\\tau_j` of the form :math:`x^\\top\\beta_j - \\tau_j`. The probabilities are
-    positive for every :math:`x`, so slopes that differ by threshold never cross, and
-    the likelihood is concave; with every slope free the model is the baseline-category
-    (multinomial) logit reparameterised, its coefficients of level :math:`m` the sums
-    of the :math:`\\alpha_j` and :math:`\\beta_j` below it. ``par`` holds a slope equal
-    across the pairs, ``wald`` and ``lr`` test the same equality, and the covariance is
-    the inverse of the analytic Hessian. The two families are different models: their
+    so that, with :math:`S_1 = 0` and :math:`S_m = \\sum_{j < m} (\\alpha_j + x^\\top\\beta_j)`,
+    :math:`P(y = m) = e^{S_m} / \\sum_l e^{S_l}`. Here :math:`e^{\\beta_{jk}}` is the odds ratio
+    of level :math:`j + 1` against level :math:`j` per unit of covariate :math:`k`, and
+    :math:`-\\alpha_j` is the threshold :math:`\\tau_j` of the form
+    :math:`x^\\top\\beta_j - \\tau_j`. The probabilities are positive for every :math:`x`,
+    so slopes that differ by threshold never cross, and the likelihood is concave; with
+    every slope free the model is the baseline-category (multinomial) logit
+    reparameterised, its coefficients of level :math:`m` the sums of the
+    :math:`\\alpha_j` and :math:`\\beta_j` below it. ``par`` holds a slope equal across
+    the pairs, ``wald`` and ``lr`` test the same equality, and the covariance is the
+    inverse of the analytic Hessian. The two families are different models: their
     coefficients are on different scales and are not to be compared with each other.
     Use ``"acat"`` when a study reports adjacent-category effects, as the figures of
     O'Connell and Laniyonu (2025) appear to, or when a free cumulative fit crosses.
@@ -40738,8 +40749,8 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
         The convergence threshold and the screening of the elastic net learners, as in
         ``enpath()``.
     hon
-        ``TRUE`` for honest forests, on half-samples without replacement with ``imb =
-        0.05``, as 'grf' grows them (see ``rfor()``).
+        ``TRUE`` for honest forests, on half-samples without replacement with
+        ``imb = 0.05``, as 'grf' grows them (see ``rfor()``).
     ntree
         The number of trees of ``"forest"`` and of ``"boost"``: a whole number, at
         least 1.
@@ -40777,8 +40788,8 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
     Notes
     -----
 
-    The denominator ``d - e`` is near 0 for a treated row with a propensity near 1 or
-    an untreated row with one near 0, where ``u`` explodes: it is moved to ``clip`` (or
+    The denominator ``d - e`` is near 0 for a treated row with a propensity near 1 or an
+    untreated row with one near 0, where ``u`` explodes: it is moved to ``clip`` (or
     ``-clip``) when nearer 0 than that. The learners, the folds, the clipping and the
     final fit are all compiled.
 
@@ -40790,12 +40801,12 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
        u_i = \\frac{y_i - \\hat m_{-k(i)}(x_i)}{\\tilde r_i}, \\quad \\tilde r_i = r_i \\; (|r_i| \\ge c), \\quad \\tilde r_i = c \\, sign(r_i) \\; (|r_i| < c),
 
     :math:`c` = ``clip`` (a denominator of exactly 0 is moved to :math:`+c`), and
-    :math:`\\hat\\tau` is ``lrnt`` fitted to :math:`u` on :math:`x`; :math:`ate = n^{-1}
-    \\sum_i \\hat\\tau(x_i)`. Without unconfoundedness and overlap (propensities away from
-    0 and 1) the effects are not causal; Nie and Wager (2021) show the U-learner is
-    unstable where :math:`d - e` is small, which the clipping only bounds. The effect
-    at a row is a model's prediction for cases like it, not a measured effect on that
-    person.
+    :math:`\\hat\\tau` is ``lrnt`` fitted to :math:`u` on :math:`x`;
+    :math:`ate = n^{-1} \\sum_i \\hat\\tau(x_i)`. Without unconfoundedness and overlap
+    (propensities away from 0 and 1) the effects are not causal; Nie and Wager (2021)
+    show the U-learner is unstable where :math:`d - e` is small, which the clipping only
+    bounds. The effect at a row is a model's prediction for cases like it, not a
+    measured effect on that person.
 
     With ``oof = TRUE`` the final fit is cross-fitted on the folds of ``fold``:
 
@@ -40809,11 +40820,11 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
     not be used to rank rows, to form groups (``cateq()``), to test calibration
     (``catcal()``) or to choose whom to treat: a flexible ``lrnt`` reproduces each
     row's own noisy :math:`u_i`, so a ranking on it follows the noise and the groups'
-    scores are biased apart. Use ``oof = TRUE`` for those (with ``"glm"`` the two
-    differ little). The out-of-fold effects come from ``nf`` fits of ``lrnt`` rather
-    than one, each on :math:`(nf - 1) / nf` of the rows; ``ate`` is then their mean.
-    The tutorial of the Golub Capital Social Impact Lab (2023, sec. 4.2.2.1) ranks and
-    groups rows on effects predicted in this way, for rows left out of the fit.
+    scores are biased apart. Use ``oof = TRUE`` for those (with ``"glm"`` the two differ
+    little). The out-of-fold effects come from ``nf`` fits of ``lrnt`` rather than one,
+    each on :math:`(nf - 1) / nf` of the rows; ``ate`` is then their mean. The tutorial of
+    the Golub Capital Social Impact Lab (2023, sec. 4.2.2.1) ranks and groups rows on
+    effects predicted in this way, for rows left out of the fit.
 
     **References**
 
@@ -40972,15 +40983,15 @@ def xpale(x: Any, f: Any, v: Any, y: Any = None, nbin: Any = 10, lctl: Any = Non
     compiled core; ``f`` is called once on all the rows.
 
     With edges :math:`z_0 < \\ldots < z_K`, :math:`N_k` the rows in interval
-    :math:`(z_{k-1}, z_k]` and :math:`\\hat f(x_i; z)` the prediction at row :math:`i`
-    with the input set to :math:`z`,
+    :math:`(z_{k-1}, z_k]` and :math:`\\hat f(x_i; z)` the prediction at row :math:`i` with
+    the input set to :math:`z`,
 
     .. math::
 
        eff_k = \\frac{1}{|N_k|} \\sum_{i \\in N_k} [\\hat f(x_i; z_k) - \\hat f(x_i; z_{k-1})], \\quad A_k = \\sum_{l \\le k} eff_l,
 
-    :math:`A_0 = 0`, and ``ale`` is :math:`A_k - \\frac{1}{n} \\sum_l |N_l| (A_{l-1} +
-    A_l) / 2`; an empty interval has :math:`eff = 0`.
+    :math:`A_0 = 0`, and ``ale`` is :math:`A_k - \\frac{1}{n} \\sum_l |N_l| (A_{l-1} + A_l) / 2`; an
+    empty interval has :math:`eff = 0`.
 
     **References**
 
@@ -41143,29 +41154,29 @@ def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "e
     -----
 
     The grid is ``grid`` values of the column, evenly spaced from its minimum to its
-    maximum (``gtype = "even"``) or at its quantiles (``gtype = "quant"``,
-    ``quantile()``'s default type 7, repeated values dropped), or the values given. The
-    rows are written in the compiled core; ``f`` is called once on all of them.
+    maximum (``gtype = "even"``) or at its quantiles (``gtype = "quant"``, ``quantile()``'s
+    default type 7, repeated values dropped), or the values given. The rows are written
+    in the compiled core; ``f`` is called once on all of them.
 
     With ``scale = "clogit"``, ``f`` returns the probability :math:`p` of one of two
     classes and each prediction is put on the centred logit scale of Berk (2019, sec.
-    5.5.3) and of ``randomForest::partialPlot()`` before the average: :math:`\\log p -
-    (\\log p + \\log(1 - p)) / 2 = \\mathrm{logit}(p) / 2`, with :math:`p` kept within the
-    machine epsilon of 0 and 1, so
+    5.5.3) and of ``randomForest::partialPlot()`` before the average:
+    :math:`\\log p - (\\log p + \\log(1 - p)) / 2 = \\mathrm{logit}(p) / 2`, with :math:`p` kept within
+    the machine epsilon of 0 and 1, so
 
     .. math::
 
        pd(g) = \\frac{1}{n} \\sum_{i=1}^n \\frac{1}{2} \\mathrm{logit}\\,\\hat f(x_{i,-v}, x_v = g).
 
     More than two classes (the centring over all :math:`K` logits) need the vote shares
-    of ``rfcls()``: ``predict(fit, z, "clogit")`` gives that scale for each class, and
-    a function returning one column of it can be given as ``f`` with the default
+    of ``rfcls()``: ``predict(fit, z, "clogit")`` gives that scale for each class, and a
+    function returning one column of it can be given as ``f`` with the default
     ``scale``.
 
     Berk (2019, sec. 5.5.3, eq. 5.6) draws the partial response of a classification
     forest from the shares :math:`p_k` of rows assigned to each of :math:`K` classes,
-    on the centred-logit scale :math:`f_k = \\log p_k - K^{-1} \\sum_l \\log p_l`, and
-    warns that with no model there is no causal reading.
+    on the centred-logit scale :math:`f_k = \\log p_k - K^{-1} \\sum_l \\log p_l`, and warns that
+    with no model there is no causal reading.
 
     **References**
 
@@ -41224,8 +41235,8 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
         ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``,
         ``nfin``, ``ntree``, ``mtry``, ``seed``); empty for a function.
     by
-        ``NULL``, or a group for each row of ``x`` (labels, no missing values; ``by =
-        y`` for the importance within each outcome class).
+        ``NULL``, or a group for each row of ``x`` (labels, no missing values; ``by = y``
+        for the importance within each outcome class).
 
     Returns
     -------
@@ -41253,9 +41264,9 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     :math:`L_0` the loss at ``x`` and :math:`L_{jr}` after shuffle :math:`r` of column
     :math:`j`, each repetition gives :math:`L_{jr} - L_0` (or :math:`L_{jr} / L_0` with
     ``ratio``), and ``imp`` and ``sd`` are their mean and standard deviation (divisor
-    :math:`nrep - 1`) over the :math:`nrep` shuffles. A large value means the tool
-    leans on the input; it does not mean the input causes the outcome, and two
-    correlated inputs can each look unimportant.
+    :math:`nrep - 1`) over the :math:`nrep` shuffles. A large value means the tool leans
+    on the input; it does not mean the input causes the outcome, and two correlated
+    inputs can each look unimportant.
 
     ``f`` is the prediction function: an R function that takes a numeric matrix with
     the columns of ``x`` and returns one prediction per row, or the names of learners
@@ -41267,15 +41278,15 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     and ``x`` and ``y`` as the new rows.
 
     With ``loss = "ce"``, for a 0/1 outcome and predictions that are probabilities of 1
-    (or 0/1 forecasts), the loss is the classification error :math:`\\ell_i = 1\\{1(\\hat
-    f_i > 1/2) \\ne y_i\\}`, so ``imp`` is the rise in the share misclassified (Berk
-    2019, sec. 5.5.2: importance in units of forecasting accuracy). With ``by`` (``by =
-    y`` for Berk's importance by outcome class) the same shuffles, made over all the
-    rows, are also scored within each group :math:`h`: :math:`L^{(h)} = n_h^{-1}
-    \\sum_{i \\in h} \\ell_i` before and after each shuffle, giving ``byimp`` and
-    ``bybase``; for the class :math:`y = 1` under ``"ce"`` it is the rise in the share
-    of failures forecast as successes. A cut other than 1/2 (Berk's costs): give ``f``
-    as a function returning 0/1 forecasts at that cut.
+    (or 0/1 forecasts), the loss is the classification error
+    :math:`\\ell_i = 1\\{1(\\hat f_i > 1/2) \\ne y_i\\}`, so ``imp`` is the rise in the share
+    misclassified (Berk 2019, sec. 5.5.2: importance in units of forecasting accuracy).
+    With ``by`` (``by = y`` for Berk's importance by outcome class) the same shuffles,
+    made over all the rows, are also scored within each group :math:`h`:
+    :math:`L^{(h)} = n_h^{-1} \\sum_{i \\in h} \\ell_i` before and after each shuffle, giving
+    ``byimp`` and ``bybase``; for the class :math:`y = 1` under ``"ce"`` it is the rise
+    in the share of failures forecast as successes. A cut other than 1/2 (Berk's
+    costs): give ``f`` as a function returning 0/1 forecasts at that cut.
 
     The shuffles are drawn in the compiled core from ``seed``, the same on every
     platform; ``perm`` returns them, so that every value can be checked.
@@ -41351,9 +41362,9 @@ def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None
 
     From the R help page:
 
-    With ``block = 0`` each participant is allocated alone (simple randomisation), to
-    arm ``a`` with chance ``ratio[a] / sum(ratio)``. Otherwise blocks are made one
-    after another, each of a size drawn with equal chances from ``block`` (every size a
+    With ``block = 0`` each participant is allocated alone (simple randomisation), to arm
+    ``a`` with chance ``ratio[a] / sum(ratio)``. Otherwise blocks are made one after
+    another, each of a size drawn with equal chances from ``block`` (every size a
     multiple of ``sum(ratio)``), holding the arms in the ratio in an order drawn
     uniformly (a Fisher-Yates shuffle). Block sizes drawn at random keep the next
     allocation hard to guess at a site (Schulz and Grimes 2002). The list stops at the
@@ -41367,16 +41378,16 @@ def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None
     left to other tools.
 
     **Formally.** With arms :math:`a = 1, \\dots, K`, ratio :math:`(r_1, \\dots, r_K)`,
-    :math:`R = \\sum_a r_a` and block sizes :math:`B = \\{b_1, \\dots, b_q\\}` (each a
-    multiple of :math:`R`): simple randomisation draws each arm independently with
-    :math:`P(A_i = a) = r_a / R`; block randomisation draws, for each new block, its
-    size :math:`b` uniformly from the :math:`q` values listed (a repeated value counts
+    :math:`R = \\sum_a r_a` and block sizes :math:`B = \\{b_1, \\dots, b_q\\}` (each a multiple of
+    :math:`R`): simple randomisation draws each arm independently with
+    :math:`P(A_i = a) = r_a / R`; block randomisation draws, for each new block, its size
+    :math:`b` uniformly from the :math:`q` values listed (a repeated value counts
     twice) and a uniformly random permutation of the multiset with :math:`r_a b / R`
     copies of arm :math:`a`. In every complete block the arms are in the exact ratio,
     so after any number of participants a stratum's imbalance between arms :math:`a`
-    and :math:`c` satisfies :math:`|N_a - N_c r_a / r_c| \\le r_a \\max B / R` (at most
-    one incomplete block). Strata are filled in the order given, each with its own
-    blocks, all from one stream of the generator.
+    and :math:`c` satisfies :math:`|N_a - N_c r_a / r_c| \\le r_a \\max B / R` (at most one
+    incomplete block). Strata are filled in the order given, each with its own blocks,
+    all from one stream of the generator.
 
     **Not done.** No minimisation or other covariate-adaptive allocation, no
     response-adaptive allocation, and no concealment: the list is fully determined by
@@ -41457,10 +41468,10 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     An object of class ``blkprm``, a list: ``est`` (the observed statistic), ``p``,
     ``nperm`` (the arrangements used), ``nge`` (those at least as extreme), ``nblock``,
     ``stat``, ``alt``, ``exact``, ``dist`` (the permuted values) and ``seed`` (``NA``
-    with ``exact``); with ``ci = TRUE`` also ``ci`` (``lo``, ``hi``), ``level``,
-    ``pone`` (the one-sided p-values ``greater`` and ``less``) and ``z``, a logical
-    matrix with a column per arrangement in the order of ``dist``, ``TRUE`` for the
-    units it treats.
+    with ``exact``); with ``ci = TRUE`` also ``ci`` (``lo``, ``hi``), ``level``, ``pone``
+    (the one-sided p-values ``greater`` and ``less``) and ``z``, a logical matrix with
+    a column per arrangement in the order of ``dist``, ``TRUE`` for the units it
+    treats.
 
     .. rdoc end
 
@@ -41473,11 +41484,11 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     ``stat = "diff"`` is the difference between the mean outcome of the treated and of
     the controls over all units; ``stat = "strat"`` is the mean over blocks of the
     blocks' own differences, weighted by the blocks' sizes, the stratified estimate of
-    the average effect (every block then needs treated and control units). With ``exact
-    = TRUE`` every arrangement is enumerated (at most 1000000) and ``p`` is the share
-    at least as extreme as the observed value; otherwise ``nperm`` arrangements are
-    drawn from the package's generator and ``p = (1 + k) / (1 + nperm)``, ``k`` of them
-    at least as extreme, which is never 0 (Phipson and Smyth 2010). Values within
+    the average effect (every block then needs treated and control units). With
+    ``exact = TRUE`` every arrangement is enumerated (at most 1000000) and ``p`` is the
+    share at least as extreme as the observed value; otherwise ``nperm`` arrangements
+    are drawn from the package's generator and ``p = (1 + k) / (1 + nperm)``, ``k`` of them at
+    least as extreme, which is never 0 (Phipson and Smyth 2010). Values within
     ``1e-9 (|T| + max|y|)`` of the observed ``T`` count as at least as extreme, so that
     arrangements equal to it in exact arithmetic are never lost to rounding.
 
@@ -41489,36 +41500,35 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     ``ci = TRUE`` inverts the test into an interval for a constant additive effect
     :math:`\\tau`: the values of :math:`\\tau` for which the outcomes with :math:`\\tau`
     taken from the treated, :math:`y_i - \\tau d_i`, are not rejected under the same
-    arrangements (Rosenbaum 2002, ch. 2), by each one-sided test at :math:`(1 - level)
-    / 2` (``alt = "two.sided"``) or by the one of ``alt`` at :math:`1 - level`, the
-    other end then infinite. Each one-sided p-value is :math:`(c + k) / (M + c)` over
-    the :math:`M` arrangements, :math:`c` 0 when they are enumerated and 1 when drawn.
-    For ``"diff"`` and ``"strat"`` the statistic of :math:`y - \\tau d` under an
-    arrangement :math:`\\pi` is :math:`A_\\pi - \\tau B_\\pi` (:math:`A_\\pi` that of
-    :math:`y`, :math:`B_\\pi` that of :math:`d`, at most 1), so the ends are order
-    statistics of
+    arrangements (Rosenbaum 2002, ch. 2), by each one-sided test at :math:`(1 - level) / 2`
+    (``alt = "two.sided"``) or by the one of ``alt`` at :math:`1 - level`, the other end
+    then infinite. Each one-sided p-value is :math:`(c + k) / (M + c)` over the :math:`M`
+    arrangements, :math:`c` 0 when they are enumerated and 1 when drawn. For ``"diff"``
+    and ``"strat"`` the statistic of :math:`y - \\tau d` under an arrangement :math:`\\pi`
+    is :math:`A_\\pi - \\tau B_\\pi` (:math:`A_\\pi` that of :math:`y`, :math:`B_\\pi` that of
+    :math:`d`, at most 1), so the ends are order statistics of
 
     .. math::
 
        \\tau_\\pi = (A_\\pi - T) / (B_\\pi - 1)
 
     over the arrangements other than the observed one, exactly; for ``"rank"`` they are
-    found by 60 bisections between :math:`\\pm 2 (\\max y - \\min y)`. An end is infinite
-    when too few arrangements exist to reject any effect there. The interval goes with
-    the one-sided p-values ``pone``, not with ``p`` (which counts :math:`|T^*| \\ge
-    |T|`): twice the smaller of ``pone`` is the two-sided p-value that agrees with it.
+    found by 60 bisections between :math:`\\pm 2 (\\max y - \\min y)`. An end is infinite when
+    too few arrangements exist to reject any effect there. The interval goes with the
+    one-sided p-values ``pone``, not with ``p`` (which counts :math:`|T^*| \\ge |T|`):
+    twice the smaller of ``pone`` is the two-sided p-value that agrees with it.
 
-    With :math:`n` units, :math:`m_b` of them in block :math:`b`, and :math:`\\bar
-    y_{1b}`, :math:`\\bar y_{0b}` the block's treated and control means,
+    With :math:`n` units, :math:`m_b` of them in block :math:`b`, and
+    :math:`\\bar y_{1b}`, :math:`\\bar y_{0b}` the block's treated and control means,
 
     .. math::
 
        T_{\\mathrm{diff}} = \\bar y_1 - \\bar y_0, \\qquad T_{\\mathrm{strat}} = \\sum_b \\frac{m_b}{n} (\\bar y_{1b} - \\bar y_{0b}),
 
     with :math:`\\bar y_1`, :math:`\\bar y_0` the means over all units. "At least as
-    extreme" is :math:`|T| \\ge |T_{obs}|` for ``"two.sided"``, :math:`T \\ge T_{obs}`
-    for ``"greater"`` and :math:`T \\le T_{obs}` for ``"less"``. The test needs no model
-    of the outcome: its only assumption is that treatment was assigned at random within
+    extreme" is :math:`|T| \\ge |T_{obs}|` for ``"two.sided"``, :math:`T \\ge T_{obs}` for
+    ``"greater"`` and :math:`T \\le T_{obs}` for ``"less"``. The test needs no model of
+    the outcome: its only assumption is that treatment was assigned at random within
     blocks, with the numbers treated fixed. Without that design (an observational
     comparison), ``p`` is a description of how unusual the split is, not a
     randomisation test.
@@ -41604,23 +41614,23 @@ def pwranv(k: Any, n: Any = None, f: Any = None, alpha: Any = 0.05, power: Any =
     Notes
     -----
 
-    The statistic has :math:`\\nu_1 = k - 1` and :math:`\\nu_2 = k (n - 1)` degrees of
-    freedom and noncentrality :math:`\\lambda = k n f^2` (Cohen 1988, ch. 8), with
+    The statistic has :math:`\\nu_1 = k - 1` and :math:`\\nu_2 = k (n - 1)` degrees of freedom and
+    noncentrality :math:`\\lambda = k n f^2` (Cohen 1988, ch. 8), with
     :math:`f = \\sigma_m / \\sigma`, :math:`\\sigma_m` the standard deviation of the group
     means about their mean (divisor :math:`k`) and :math:`\\sigma` the common standard
-    deviation. The power is the chance that it passes ``fcrit`` :math:`c = F_{1 -
-    \\alpha; \\nu_1, \\nu_2}`, the upper ``alpha`` quantile of the central F. The
-    noncentral upper tail is the Poisson mixture of beta upper tails (Johnson, Kotz and
-    Balakrishnan 1995, ch. 30),
+    deviation. The power is the chance that it passes ``fcrit``
+    :math:`c = F_{1 - \\alpha; \\nu_1, \\nu_2}`, the upper ``alpha`` quantile of the central F.
+    The noncentral upper tail is the Poisson mixture of beta upper tails (Johnson, Kotz
+    and Balakrishnan 1995, ch. 30),
 
     .. math::
 
        \\mathrm{power} = \\sum_{j=0}^\\infty \\frac{e^{-\\lambda/2} (\\lambda/2)^j}{j!} \\Big[1 - I_x\\Big(\\frac{\\nu_1}{2} + j, \\frac{\\nu_2}{2}\\Big)\\Big], \\quad x = \\frac{\\nu_1 c}{\\nu_1 c + \\nu_2},
 
-    with :math:`I_x` the regularised incomplete beta function; it equals ``pf(fcrit,
-    df1, df2, ncp,`` ``lower.tail = FALSE)``. With ``power``, ``n`` is searched over
-    the whole numbers from 2 to 10000000; where no such ``n`` reaches it (``f = 0``, or
-    too small an effect) the row is ``NA`` from ``df2`` on. Cohen's conventions are
+    with :math:`I_x` the regularised incomplete beta function; it equals
+    ``pf(fcrit, df1, df2, ncp,`` ``lower.tail = FALSE)``. With ``power``, ``n`` is searched
+    over the whole numbers from 2 to 10000000; where no such ``n`` reaches it (``f = 0``,
+    or too small an effect) the row is ``NA`` from ``df2`` on. Cohen's conventions are
     0.1, 0.25 and 0.4 for a small, medium and large effect.
 
     The calculation assumes equal group sizes, normal outcomes with a common variance
@@ -41717,26 +41727,26 @@ def pwrsim(n: Any, eff: Any, fam: Any = None, sd: Any = 1, p0: Any = 0.5, mu0: A
     Notes
     -----
 
-    The control arm has ``n`` units and the treated arm ``round(ratio * n)``. The
-    outcome is normal with standard deviation ``sd`` and mean 0 in the control arm and
-    ``eff`` in the treated arm (``fam = "normal"``), 0 or 1 with chance ``p0`` and ``p0 + eff`` (``"binary"``), or Poisson with mean ``mu0`` and ``mu0 + eff``
-    (``"poisson"``), drawn by inversion from the package's generator. The test is
-    Welch's t test (``test = "welch"``; with no spread in either arm the p-value is 0
-    when the means differ in the direction tested, else 1) or the permutation test of
-    the difference in means with ``nperm`` relabellings (``"perm"``; :math:`p = (1 + k)
-    / (1 + B)`, with :math:`B` = ``nperm`` and :math:`k` the relabellings whose
-    difference is at least as extreme as the observed one in the direction tested).
-    With :math:`\\bar y_1, s_1^2, n_1` and :math:`\\bar y_0, s_0^2, n_0` the mean,
-    variance and size of the treated and control arms, Welch's statistic and degrees of
-    freedom are
+    The control arm has ``n`` units and the treated arm ``round(ratio * n)``. The outcome
+    is normal with standard deviation ``sd`` and mean 0 in the control arm and ``eff``
+    in the treated arm (``fam = "normal"``), 0 or 1 with chance ``p0`` and ``p0 + eff``
+    (``"binary"``), or Poisson with mean ``mu0`` and ``mu0 + eff`` (``"poisson"``), drawn
+    by inversion from the package's generator. The test is Welch's t test
+    (``test = "welch"``; with no spread in either arm the p-value is 0 when the means
+    differ in the direction tested, else 1) or the permutation test of the difference
+    in means with ``nperm`` relabellings (``"perm"``; :math:`p = (1 + k) / (1 + B)`, with
+    :math:`B` = ``nperm`` and :math:`k` the relabellings whose difference is at least
+    as extreme as the observed one in the direction tested). With
+    :math:`\\bar y_1, s_1^2, n_1` and :math:`\\bar y_0, s_0^2, n_0` the mean, variance and size
+    of the treated and control arms, Welch's statistic and degrees of freedom are
 
     .. math::
 
        t = \\frac{\\bar y_1 - \\bar y_0}{\\sqrt{a + b}}, \\quad \\nu = \\frac{(a + b)^2}{a^2 / (n_1 - 1) + b^2 / (n_0 - 1)}, \\quad a = \\frac{s_1^2}{n_1}, \\; b = \\frac{s_0^2}{n_0}.
 
-    A trial is rejected when :math:`p \\le \\alpha`. With :math:`R` rejections in
-    :math:`N` = ``nsim`` trials, :math:`\\hat\\pi = R / N`, ``se`` :math:`= \\sqrt{\\hat\\pi
-    (1 - \\hat\\pi) / N}` and Wilson's interval is
+    A trial is rejected when :math:`p \\le \\alpha`. With :math:`R` rejections in :math:`N`
+    = ``nsim`` trials, :math:`\\hat\\pi = R / N`, ``se`` :math:`= \\sqrt{\\hat\\pi (1 - \\hat\\pi) / N}`
+    and Wilson's interval is
 
     .. math::
 
@@ -41838,22 +41848,24 @@ def falsctl(data: Any, y: Any = None, d: Any = None, nc: Any = None, x: Any = No
     -----
 
     Each outcome is regressed on an intercept, the covariates ``x`` and the treatment
-    ``d`` by least squares; ``est`` is the coefficient of ``d`` with a classical (``se
-    = "iid"``) or HC1 (``"hc1"``) standard error, Student's t on the residual degrees
-    of freedom and its interval at ``level``. With ``nperm > 0`` each outcome also has
-    the permutation p-value of Kennedy (1995): the residuals of the outcome on the
-    covariates are permuted against those of ``d``, one permutation of the rows for
-    every outcome, ``pperm = (1 + k) / (1 + nperm)``. The controls' p-values (the
-    permutation ones when drawn) are adjusted for their number by ``adj`` (the methods
-    of ``p.adjust()``); ``nflag`` counts the controls whose adjusted p-value is at most
+    ``d`` by least squares; ``est`` is the coefficient of ``d`` with a classical
+    (``se = "iid"``) or HC1 (``"hc1"``) standard error, Student's t on the residual
+    degrees of freedom and its interval at ``level``. With ``nperm > 0`` each outcome
+    also has the permutation p-value of Kennedy (1995): the residuals of the outcome on
+    the covariates are permuted against those of ``d``, one permutation of the rows for
+    every outcome, ``pperm = (1 + k) / (1 + nperm)``. The controls' p-values (the permutation
+    ones when drawn) are adjusted for their number by ``adj`` (the methods of
+    ``p.adjust()``); ``nflag`` counts the controls whose adjusted p-value is at most
     ``alpha``.
 
-    For each outcome :math:`Y`, the fit is :math:`Y = \\alpha + x^\\top \\gamma + \\beta d + \\varepsilon` and ``est`` is :math:`\\hat\\beta`, with the HC1 variance
-    :math:`\\frac{n}{n - K} (X^\\top X)^{-1} X^\\top \\mathrm{diag}(\\hat e_i^2) X (X^\\top
-    X)^{-1}`, :math:`K` the columns of :math:`X`. Kennedy's test permutes :math:`\\tilde
-    Y`, the residuals of :math:`Y` on the covariates, against :math:`\\tilde d`, those
-    of :math:`d`, and counts in :math:`k` the permutations whose :math:`|\\hat\\beta|` is
-    at least the observed one.
+    For each outcome :math:`Y`, the fit is
+    :math:`Y = \\alpha + x^\\top \\gamma + \\beta d + \\varepsilon` and ``est`` is :math:`\\hat\\beta`,
+    with the HC1 variance
+    :math:`\\frac{n}{n - K} (X^\\top X)^{-1} X^\\top \\mathrm{diag}(\\hat e_i^2) X (X^\\top X)^{-1}`,
+    :math:`K` the columns of :math:`X`. Kennedy's test permutes :math:`\\tilde Y`, the
+    residuals of :math:`Y` on the covariates, against :math:`\\tilde d`, those of
+    :math:`d`, and counts in :math:`k` the permutations whose :math:`|\\hat\\beta|` is at
+    least the observed one.
 
     A clean result is weak evidence: a control can miss a bias that does not reach it.
     A flagged control says the adjustment leaves something out; it does not say how
@@ -41955,13 +41967,13 @@ def plntfx(data: Any, y: Any, d: Any, x: Any = None, eff: Any = None, nrep: Any 
 
     and the interval :math:`\\hat\\beta \\pm t_{n - q} \\sqrt V`. For each effect, over the
     :math:`R` = ``nrep`` estimates :math:`\\hat\\beta_r`: ``mean`` :math:`\\bar\\beta` and
-    ``sd`` (divisor :math:`R - 1`) of the estimates, ``bias`` :math:`= \\bar\\beta -
-    \\delta`, ``rmse`` :math:`= \\sqrt{\\sum_r (\\hat\\beta_r - \\delta)^2 / R}`, ``cover``
-    (the share of intervals holding ``eff``), ``rej`` (the share rejecting 0 at ``1 -
-    level``: the power at ``eff``, the size at 0), and ``ok``, whether ``|bias|`` is at
-    most ``tol``. By default ``tol`` is three Monte Carlo standard errors of the mean,
-    :math:`3\\, \\mathrm{sd} / \\sqrt R` (Morris, White and Crowther 2019). One shuffle
-    serves every effect, and the shuffles come from the package's generator.
+    ``sd`` (divisor :math:`R - 1`) of the estimates, ``bias`` :math:`= \\bar\\beta - \\delta`,
+    ``rmse`` :math:`= \\sqrt{\\sum_r (\\hat\\beta_r - \\delta)^2 / R}`, ``cover`` (the share of
+    intervals holding ``eff``), ``rej`` (the share rejecting 0 at ``1 - level``: the
+    power at ``eff``, the size at 0), and ``ok``, whether ``|bias|`` is at most
+    ``tol``. By default ``tol`` is three Monte Carlo standard errors of the mean,
+    :math:`3\\, \\mathrm{sd} / \\sqrt R` (Morris, White and Crowther 2019). One shuffle serves
+    every effect, and the shuffles come from the package's generator.
 
     The check is a necessary condition, not proof of a sound analysis: shuffling breaks
     every link between the outcome and the covariates, so confounding that lives in
@@ -42057,15 +42069,15 @@ def specrv(data: Any, y: Any, d: Any, x: Any = None, opt: Any = None, se: Any = 
     intercept, the covariates and ``d``, giving the coefficient of ``d`` with a
     classical or HC1 standard error and Student's t. The curve is summarised three ways
     (their sec. 3): the median estimate; the number of specifications significant at
-    ``1 - level`` in the dominant direction (the sign of the median); and the sum of
-    the specifications' t statistics over the square root of their number. Each summary
-    is compared with its values on ``nsim`` data sets where the null holds: with ``null
-    = "perm"`` the treatment is permuted across rows (for a randomised treatment); with
-    ``null = "boot"`` each specification's estimate is removed from its outcome (``y -
-    b d``) and rows are drawn with replacement. With :math:`K` specifications,
+    ``1 - level`` in the dominant direction (the sign of the median); and the sum of the
+    specifications' t statistics over the square root of their number. Each summary is
+    compared with its values on ``nsim`` data sets where the null holds: with
+    ``null = "perm"`` the treatment is permuted across rows (for a randomised treatment);
+    with ``null = "boot"`` each specification's estimate is removed from its outcome
+    (``y - b d``) and rows are drawn with replacement. With :math:`K` specifications,
     estimates :math:`\\hat b_s`, t statistics :math:`t_s` and two-sided p-values
-    :math:`p_s`, and :math:`\\sigma = \\mathrm{sign}(\\mathrm{median}_s \\hat b_s)` (+1 at
-    a median of 0), the summaries are
+    :math:`p_s`, and :math:`\\sigma = \\mathrm{sign}(\\mathrm{median}_s \\hat b_s)` (+1 at a
+    median of 0), the summaries are
 
     .. math::
 
@@ -42074,8 +42086,8 @@ def specrv(data: Any, y: Any, d: Any, x: Any = None, opt: Any = None, se: Any = 
     The p-value of a summary is :math:`(1 + k) / (1 + n_{ok})`, with :math:`k` the
     :math:`n_{ok}` usable null data sets whose summary is at least as extreme in the
     dominant direction (:math:`\\sigma M^* \\ge \\sigma M`, :math:`N^* \\ge N`,
-    :math:`\\sigma Z^* \\ge \\sigma Z`); a bootstrap draw whose fit is singular is left
-    out. The specifications are not independent, so the count of significant ones means
+    :math:`\\sigma Z^* \\ge \\sigma Z`); a bootstrap draw whose fit is singular is left out.
+    The specifications are not independent, so the count of significant ones means
     nothing without its null distribution; the curve shows how much the analyst's
     choices move the estimate, not which choice is right.
 
@@ -42145,11 +42157,11 @@ def gensw(data: Any, s: Any, x: Any, target: Any = None, trim: Any = 0, bins: An
     Notes
     -----
 
-    With ``target = "generalize"`` the target is the population the trial was drawn
-    from, all the rows, and a trial unit's weight is ``1 / ps``; with ``"transport"``
-    it is the units outside the trial, and the weight is the odds ``(1 - ps) / ps``
-    (Stuart et al. 2011; Westreich et al. 2017; Tipton and Hartman 2023, eq.
-    3.11-3.12). Rows outside the trial have weight 0.
+    With ``target = "generalize"`` the target is the population the trial was drawn from,
+    all the rows, and a trial unit's weight is ``1 / ps``; with ``"transport"`` it is the
+    units outside the trial, and the weight is the odds ``(1 - ps) / ps`` (Stuart et al.
+    2011; Westreich et al. 2017; Tipton and Hartman 2023, eq. 3.11-3.12). Rows outside
+    the trial have weight 0.
 
     The diagnostics: ``smd``, the difference of the mean logits of the scores between
     the trial and the target over their standard deviation in the target (Stuart et al.
@@ -42168,17 +42180,19 @@ def gensw(data: Any, s: Any, x: Any, target: Any = None, trim: Any = 0, bins: An
 
        e_i = \\min\\{1 - t, \\max[t, \\mathrm{logit}^{-1}(\\hat\\beta_0 + x_i^\\top \\hat\\beta)]\\},
 
-    and a trial unit's weight is :math:`w_i = 1 / e_i` (generalise) or :math:`w_i = (1 - e_i) / e_i` (transport). With :math:`\\mathcal{T}` the target rows (:math:`N_T` of
-    them), :math:`n_1` the trial units and :math:`\\ell_i = \\mathrm{logit}(e_i)`,
+    and a trial unit's weight is :math:`w_i = 1 / e_i` (generalise) or
+    :math:`w_i = (1 - e_i) / e_i` (transport). With :math:`\\mathcal{T}` the target rows
+    (:math:`N_T` of them), :math:`n_1` the trial units and
+    :math:`\\ell_i = \\mathrm{logit}(e_i)`,
 
     .. math::
 
        \\mathrm{smd} = \\frac{\\bar\\ell_{\\mathrm{trial}} - \\bar\\ell_{\\mathcal{T}}}{s_{\\mathcal{T}}(\\ell)}, \\quad \\mathrm{gindex} = \\sum_{b=1}^{B} \\sqrt{f_{1b} f_{Tb}}, \\quad \\mathrm{ess} = \\frac{(\\sum_i w_i)^2}{\\sum_i w_i^2},
 
-    with :math:`s_{\\mathcal{T}}` the standard deviation (divisor :math:`N_T - 1`) in
-    the target and :math:`f_{1b}`, :math:`f_{Tb}` the shares of the trial and of the
-    target whose scores fall in bin :math:`b` of :math:`B` equal-width bins over the
-    range of all the scores. The weighted trial mean of a covariate in ``bal`` is
+    with :math:`s_{\\mathcal{T}}` the standard deviation (divisor :math:`N_T - 1`) in the
+    target and :math:`f_{1b}`, :math:`f_{Tb}` the shares of the trial and of the target
+    whose scores fall in bin :math:`b` of :math:`B` equal-width bins over the range of
+    all the scores. The weighted trial mean of a covariate in ``bal`` is
     :math:`\\sum_i w_i x_{ij} / \\sum_i w_i` over the trial.
 
     The weights remove differences in the covariates of the model only. A low index, a
@@ -42277,8 +42291,8 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
     Notes
     -----
 
-    The target :math:`\\mathcal{T}` is the rows outside the trial (``target =
-    "transport"``) or all rows, trial included (``"generalize"``). With
+    The target :math:`\\mathcal{T}` is the rows outside the trial
+    (``target = "transport"``) or all rows, trial included (``"generalize"``). With
     :math:`\\hat\\mu_a(x)` the least-squares fit of the outcome on an intercept and ``x``
     in arm :math:`a` of the trial, the outcome-model estimate is
 
@@ -42286,11 +42300,11 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
 
        \\hat\\tau_{om} = \\frac{1}{|\\mathcal{T}|} \\sum_{i \\in \\mathcal{T}} \\{\\hat\\mu_1(x_i) - \\hat\\mu_0(x_i)\\}.
 
-    Inverse odds weighting gives each trial unit the weight of ``gensw()``, :math:`w_i
-    = (1 - p_i) / p_i` to transport and :math:`1 / p_i` to generalise, with :math:`p_i`
-    the logistic sampling score (the probability of being in the trial given ``x``)
-    trimmed to :math:`[\\mathrm{trim}, 1 - \\mathrm{trim}]`, and takes the difference of
-    the arms' weighted means (Tipton and Hartman 2023, eq. 3.10):
+    Inverse odds weighting gives each trial unit the weight of ``gensw()``,
+    :math:`w_i = (1 - p_i) / p_i` to transport and :math:`1 / p_i` to generalise, with
+    :math:`p_i` the logistic sampling score (the probability of being in the trial
+    given ``x``) trimmed to :math:`[\\mathrm{trim}, 1 - \\mathrm{trim}]`, and takes the
+    difference of the arms' weighted means (Tipton and Hartman 2023, eq. 3.10):
 
     .. math::
 
@@ -42302,9 +42316,9 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
     depend on no covariate missing from ``x``. Standard errors are the standard
     deviations (on :math:`B - 1`) of the estimates over :math:`B` = ``nboot`` bootstrap
     draws of the rows within the trial and within the rest, a draw whose fit fails left
-    out (``nfail``); intervals are :math:`\\hat\\tau \\pm z_{1 - \\alpha/2}\\, \\mathrm{se}`,
-    with :math:`1 - \\alpha` the ``level``. The estimate is an average effect for the
-    target population, not the effect for any one person in it.
+    out (``nfail``); intervals are :math:`\\hat\\tau \\pm z_{1 - \\alpha/2}\\, \\mathrm{se}`, with
+    :math:`1 - \\alpha` the ``level``. The estimate is an average effect for the target
+    population, not the effect for any one person in it.
 
     Errors: columns that do not exist, are not numbers, or repeat; ``s`` not 0 or 1, or
     not marking units both in and out of the trial; ``y`` or ``d`` missing in the
@@ -42386,8 +42400,8 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
     level
         The level of the intervals: one number strictly between 0 and 1.
     se
-        The standard error of the ``gcomp`` row: ``"none"``, ``"hc2"`` (``fam =
-        "gaussian"`` only) or ``"if"``.
+        The standard error of the ``gcomp`` row: ``"none"``, ``"hc2"``
+        (``fam = "gaussian"`` only) or ``"if"``.
 
     Returns
     -------
@@ -42405,19 +42419,18 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
     -----
 
     The outcome regression ``Q(d, x)`` is fitted on an intercept, ``d`` and ``x`` (and
-    ``d`` times each covariate with ``inter = TRUE``): least squares for ``fam =
-    "gaussian"``, logistic regression for ``"binomial"`` (an outcome of 0 and 1). The
-    chance of treatment ``g`` is the trial's share treated (``g = NULL``), a known
+    ``d`` times each covariate with ``inter = TRUE``): least squares for
+    ``fam = "gaussian"``, logistic regression for ``"binomial"`` (an outcome of 0 and 1).
+    The chance of treatment ``g`` is the trial's share treated (``g = NULL``), a known
     value (``g``), or a logistic regression on ``x`` (``gx = TRUE``), bounded to
-    ``[gbound, 1 - gbound]``. ``Q`` is then fluctuated along the clever covariate ``H =
-    d / g - (1 - d) / (1 - g)`` by a logistic regression with offset ``logit(Q)``; a
+    ``[gbound, 1 - gbound]``. ``Q`` is then fluctuated along the clever covariate
+    ``H = d / g - (1 - d) / (1 - g)`` by a logistic regression with offset ``logit(Q)``; a
     continuous outcome is first put on ``[0, 1]`` by ``bounds`` (its range by default)
-    and ``Q`` kept in ``[qbound, 1 - qbound]`` (Gruber and van der Laan 2010). The
-    effect is the mean of ``Q*(1, x) - Q*(0, x)``, its standard error that of the
-    influence curve, ``sd(IC) / sqrt(n)``. The table also gives the plug-in of the
-    unfluctuated ``Q`` (``gcomp``, without a standard error) and the difference in
-    means (``unadj``, with the unpooled standard error); intervals and p-values are
-    normal.
+    and ``Q`` kept in ``[qbound, 1 - qbound]`` (Gruber and van der Laan 2010). The effect
+    is the mean of ``Q*(1, x) - Q*(0, x)``, its standard error that of the influence curve,
+    ``sd(IC) / sqrt(n)``. The table also gives the plug-in of the unfluctuated ``Q``
+    (``gcomp``, without a standard error) and the difference in means (``unadj``, with
+    the unpooled standard error); intervals and p-values are normal.
 
     ``se`` gives the ``gcomp`` row a standard error. ``"hc2"`` (continuous outcome) is
     the HC2 sandwich of the least-squares fit (MacKinnon and White 1985): with
@@ -42556,18 +42569,18 @@ def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
        \\Delta = \\left(C^\\top D^{-1} C / n\\right)^{-1} \\left(C^\\top D^{-1} V D^{-1} C\\right),
 
     :math:`C` a basis of the interaction contrasts and :math:`D` the diagonal of
-    :math:`p` (Rao and Scott 1984), with :math:`K = (r - 1)(c - 1)` for an :math:`r
-    \\times c` table. With :math:`\\bar\\delta` their mean (``dbar``) and :math:`a^2 =
-    \\sum_k (\\delta_k - \\bar\\delta)^2 / (K \\bar\\delta^2)` their squared coefficient of
-    variation (``a2``), the tests are: ``pearson``, :math:`X^2` on :math:`K` degrees of
-    freedom, wrong under the design; ``rs1``, the first-order correction :math:`X^2 /
-    \\bar\\delta` on :math:`K`; ``rs2``, the second-order (Satterthwaite) correction
-    :math:`X^2 / (\\bar\\delta (1 + a^2))` on :math:`K / (1 + a^2)`; and ``f``,
-    :math:`X^2 / \\sum_k \\delta_k` as an F on :math:`d_0 = K / (1 + a^2)` and :math:`d_0
-    \\nu` degrees of freedom, :math:`\\nu` the first-stage units less the strata, the
-    form Thomas and Rao (1987) found to hold its level best. A small p-value says the
-    two variables are associated in the population the survey represents; it does not
-    say how strongly (read ``tab``) or why. They agree with ``survey::svychisq()``
+    :math:`p` (Rao and Scott 1984), with :math:`K = (r - 1)(c - 1)` for an :math:`r \\times c`
+    table. With :math:`\\bar\\delta` their mean (``dbar``) and
+    :math:`a^2 = \\sum_k (\\delta_k - \\bar\\delta)^2 / (K \\bar\\delta^2)` their squared coefficient
+    of variation (``a2``), the tests are: ``pearson``, :math:`X^2` on :math:`K` degrees
+    of freedom, wrong under the design; ``rs1``, the first-order correction
+    :math:`X^2 / \\bar\\delta` on :math:`K`; ``rs2``, the second-order (Satterthwaite)
+    correction :math:`X^2 / (\\bar\\delta (1 + a^2))` on :math:`K / (1 + a^2)`; and ``f``,
+    :math:`X^2 / \\sum_k \\delta_k` as an F on :math:`d_0 = K / (1 + a^2)` and :math:`d_0 \\nu`
+    degrees of freedom, :math:`\\nu` the first-stage units less the strata, the form
+    Thomas and Rao (1987) found to hold its level best. A small p-value says the two
+    variables are associated in the population the survey represents; it does not say
+    how strongly (read ``tab``) or why. They agree with ``survey::svychisq()``
     (``"Chisq"`` for ``rs1``, ``"F"`` for ``f``).
 
     **References**
@@ -42667,36 +42680,37 @@ def mipmm(data: Any, y: Any, x: Any = None, m: Any = 5, k: Any = 5, maxit: Any =
     matching). The draws come from the package's generator.
 
     The analysis is the least squares fit of ``fy`` on an intercept and ``fx``
-    (classical variances, residual variance on :math:`\\nu_c = n - p - 1` degrees of
-    freedom with :math:`p` the predictors in ``fx``), or, without ``fy``, the mean of
-    each column of ``y`` (variance :math:`s^2 / n`, :math:`\\nu_c = n - 1`). Pooled by
-    Rubin (1987), with :math:`\\hat Q_l` and :math:`U_l` the estimate and its variance
-    in completed data set :math:`l = 1, \\dots, m`:
+    (classical variances, residual variance on :math:`\\nu_c = n - p - 1` degrees of freedom
+    with :math:`p` the predictors in ``fx``), or, without ``fy``, the mean of each
+    column of ``y`` (variance :math:`s^2 / n`, :math:`\\nu_c = n - 1`). Pooled by Rubin
+    (1987), with :math:`\\hat Q_l` and :math:`U_l` the estimate and its variance in
+    completed data set :math:`l = 1, \\dots, m`:
 
     .. math::
 
        \\bar Q = \\frac{1}{m} \\sum_l \\hat Q_l, \\quad \\bar U = \\frac{1}{m} \\sum_l U_l, \\quad B = \\frac{1}{m - 1} \\sum_l (\\hat Q_l - \\bar Q)^2, \\quad T = \\bar U + \\Big(1 + \\frac{1}{m}\\Big) B;
 
-    ``est`` is :math:`\\bar Q` and ``se`` is :math:`\\sqrt T`. With :math:`\\lambda = (1 +
-    1/m) B / T`, the degrees of freedom ``df`` are those of Barnard and Rubin (1999),
+    ``est`` is :math:`\\bar Q` and ``se`` is :math:`\\sqrt T`. With
+    :math:`\\lambda = (1 + 1/m) B / T`, the degrees of freedom ``df`` are those of Barnard and
+    Rubin (1999),
 
     .. math::
 
        \\nu = \\Big(\\frac{1}{\\nu_{old}} + \\frac{1}{\\nu_{obs}}\\Big)^{-1}, \\quad \\nu_{old} = \\frac{m - 1}{\\lambda^2}, \\quad \\nu_{obs} = \\frac{\\nu_c + 1}{\\nu_c + 3} \\nu_c (1 - \\lambda);
 
-    ``lo`` and ``hi`` are :math:`\\bar Q \\pm t_{\\nu} \\sqrt T` with :math:`t_\\nu` the
-    Student quantile at ``level``, ``p`` the two-sided p-value of :math:`\\bar Q / \\sqrt
-    T` against :math:`t_\\nu`, ``riv`` the relative increase in variance :math:`r = (1 +
-    1/m) B / \\bar U` and ``fmi`` the fraction of missing information :math:`(r + 2 /
-    (\\nu + 3)) / (r + 1)`, as the ``mice`` package pools.
+    ``lo`` and ``hi`` are :math:`\\bar Q \\pm t_{\\nu} \\sqrt T` with :math:`t_\\nu` the Student
+    quantile at ``level``, ``p`` the two-sided p-value of :math:`\\bar Q / \\sqrt T` against
+    :math:`t_\\nu`, ``riv`` the relative increase in variance :math:`r = (1 + 1/m) B / \\bar U`
+    and ``fmi`` the fraction of missing information :math:`(r + 2 / (\\nu + 3)) / (r + 1)`, as the
+    ``mice`` package pools.
 
     The method assumes the values are missing at random given the columns used (``y``
     and ``x``): a value whose chance of being missing depends on the value itself (high
     incomes left blank) is not repaired by imputation. Predictive mean matching cannot
     impute a value outside the observed range, and with few observed rows near a
     missing row's fitted value the same donors recur; check ``fmi`` (a large share
-    means the result rests heavily on the imputation model) and compare a few
-    ``seed``s.
+    means the result rests heavily on the imputation model) and compare a few ``seed``\\
+    s.
 
     Errors: ``y`` not naming numeric columns of ``data``, a column named twice or in
     both ``y`` and ``x``, a non-finite observed value, ``fy`` or ``fx`` not naming the
@@ -42766,17 +42780,17 @@ def cramerv(tbl: Any, biascor: Any = True, level: Any = 0.95) -> Any:
     Notes
     -----
 
-    Cramer's V is :math:`V = \\sqrt{X^2 / (n (k - 1))}`, :math:`X^2` Pearson's
-    uncorrected statistic, :math:`n` the total and :math:`k` the smaller dimension.
-    Bergsma's correction, with :math:`\\tilde\\varphi^2 = \\max(0, X^2/n - (r - 1)(c -
-    1)/(n - 1))`, :math:`\\tilde r = r - (r - 1)^2/(n - 1)` and :math:`\\tilde c` the
-    same for columns, is :math:`\\sqrt{\\tilde\\varphi^2 / (\\min(\\tilde r, \\tilde c) -
-    1)}`. In a small table it is biased upward (it cannot be negative, so sampling
-    noise alone gives a positive value); with ``biascor = TRUE``, the default, ``v`` is
-    Bergsma's bias-corrected form, and ``vraw`` holds the uncorrected one. The interval
-    ``lo`` to ``hi`` inverts the noncentral chi-square distribution and belongs to the
-    uncorrected V. Rows and columns with no counts are dropped first, as an unused
-    factor level carries no information.
+    Cramer's V is :math:`V = \\sqrt{X^2 / (n (k - 1))}`, :math:`X^2` Pearson's uncorrected
+    statistic, :math:`n` the total and :math:`k` the smaller dimension. Bergsma's
+    correction, with :math:`\\tilde\\varphi^2 = \\max(0, X^2/n - (r - 1)(c - 1)/(n - 1))`,
+    :math:`\\tilde r = r - (r - 1)^2/(n - 1)` and :math:`\\tilde c` the same for columns, is
+    :math:`\\sqrt{\\tilde\\varphi^2 / (\\min(\\tilde r, \\tilde c) - 1)}`. In a small table it is
+    biased upward (it cannot be negative, so sampling noise alone gives a positive
+    value); with ``biascor = TRUE``, the default, ``v`` is Bergsma's bias-corrected form,
+    and ``vraw`` holds the uncorrected one. The interval ``lo`` to ``hi`` inverts the
+    noncentral chi-square distribution and belongs to the uncorrected V. Rows and
+    columns with no counts are dropped first, as an unused factor level carries no
+    information.
 
     The p-value is that of the chi-square approximation, which rests on the expected
     counts: ``minexp`` is the smallest of them, and below about 5 the exact test of
@@ -43125,17 +43139,17 @@ def valrules(data: Any, rules: Any) -> Any:
     one.
 
     A ready-made rule holds no function: it is a list of its kind (``rule``) and what
-    it was given, and ``valrules()`` also takes it written by hand, as ``list(rule =
-    "btw", col = "year", lo = 2000, hi = 2026)``. That form is the one the other
+    it was given, and ``valrules()`` also takes it written by hand, as
+    ``list(rule = "btw", col = "year", lo = 2000, hi = 2026)``. That form is the one the other
     languages of the package use, where ``valrules()`` and the ready-made rules exist
     too. There ``rul()`` takes a function of that language (Python, Go, Rust, Java,
     JavaScript), which the C++ core calls with the column (or the table) and which
     answers as here; the command line, which cannot pass a function, takes the
-    comparison ``{"cmp": "<op>", "val": v, "napass": true}`` of the column with ``v``
-    (op one of ``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``; ``v`` one number, or one
+    comparison ``{"cmp": "<op>", "val": v, "napass": true}`` of the column with ``v`` (op
+    one of ``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``; ``v`` one number, or one
     string for ``==`` and ``!=``; a missing value passing when ``napass``), the form of
-    ``function(v) is.na(v) | v >= 0`` and the like. A rule of ``rul()`` written by hand
-    in R (not made by ``rul()``) is refused.
+    ``function(v) is.na(v) | v >= 0`` and the like. A rule of ``rul()`` written by hand in R
+    (not made by ``rul()``) is refused.
 
     Errors: a ``name`` or ``col`` that is not one non-empty string; ``expr`` not a
     function; ``sev`` not ``"warning"`` or ``"fatal"``; ``data`` not a data frame;
@@ -44119,9 +44133,9 @@ def ebac(drinks: Any, weight: Any, hours: Any = 0, sex: Any = "male", height: An
     in grams per 100 mL, with ``d`` drinks of ``g`` grams of ethanol each, ``W`` the
     body weight in kilograms, ``r`` the Widmark factor, ``beta`` the elimination per
     hour and ``t`` the hours since drinking began; a negative value is 0. The form with
-    fluid ounces and pounds (Matthews and Miller 1979), ``5.14 oz / (r lb) - 0.015 t``,
-    is the same formula: 5.14 is 100 times the grams in a fluid ounce of ethanol over
-    the grams in a pound.
+    fluid ounces and pounds (Matthews and Miller 1979), ``5.14 oz / (r lb) - 0.015 t``, is the
+    same formula: 5.14 is 100 times the grams in a fluid ounce of ethanol over the
+    grams in a pound.
 
     The default ``r``, 0.73 for men and 0.66 for women, are the factors of that form;
     Widmark's own means were 0.68 and 0.55. With ``height``, ``r`` is the factor of
@@ -44141,10 +44155,9 @@ def ebac(drinks: Any, weight: Any, hours: Any = 0, sex: Any = "male", height: An
     a drink, the drinks and the hours of the heaviest drinking day, with ``beta``
     0.017; a value of 0.5 or more is set aside there as not survivable, and its
     ``ebac_legal`` is a value above 0.08. The guide writes the elimination inside the
-    division by ten, ``(A / (r W) - 0.017 t) / 10``, which is 0.0017 grams per 100 mL
-    an hour; the values of the public file fall with the hours at that rate, so ``beta
-    = 0.0017`` is what reproduces them, and ``beta = 0.017`` is the rate of Seidl,
-    Jensen and Alt.
+    division by ten, ``(A / (r W) - 0.017 t) / 10``, which is 0.0017 grams per 100 mL an hour;
+    the values of the public file fall with the hours at that rate, so ``beta = 0.0017``
+    is what reproduces them, and ``beta = 0.017`` is the rate of Seidl, Jensen and Alt.
 
     Errors: an argument that is not numeric; a negative ``drinks`` or ``hours``; a
     ``weight``, ``height`` or ``r`` that is not positive (a Seidl factor that is not
@@ -44275,8 +44288,8 @@ def hvydrk(drinks: Any, sex: Any, f: Any = 4, m: Any = 5) -> Any:
     the arguments.
 
     In symbols, with :math:`d` the drinks and :math:`t_s` the threshold of the sex
-    (:math:`t_f` = ``f``, :math:`t_m` = ``m``): ``hvydrk()`` is :math:`\\mathbf{1}\\{d
-    \\ge t_s\\}` and ``lrdg()`` is :math:`\\mathbf{1}\\{d > t_s\\}`.
+    (:math:`t_f` = ``f``, :math:`t_m` = ``m``): ``hvydrk()`` is
+    :math:`\\mathbf{1}\\{d \\ge t_s\\}` and ``lrdg()`` is :math:`\\mathbf{1}\\{d > t_s\\}`.
 
     **References**
 
@@ -44351,8 +44364,8 @@ def lrdg(drinks: Any, sex: Any, f: Any = 2, m: Any = 3) -> Any:
     the arguments.
 
     In symbols, with :math:`d` the drinks and :math:`t_s` the threshold of the sex
-    (:math:`t_f` = ``f``, :math:`t_m` = ``m``): ``hvydrk()`` is :math:`\\mathbf{1}\\{d
-    \\ge t_s\\}` and ``lrdg()`` is :math:`\\mathbf{1}\\{d > t_s\\}`.
+    (:math:`t_f` = ``f``, :math:`t_m` = ``m``): ``hvydrk()`` is
+    :math:`\\mathbf{1}\\{d \\ge t_s\\}` and ``lrdg()`` is :math:`\\mathbf{1}\\{d > t_s\\}`.
 
     **References**
 
@@ -44447,10 +44460,10 @@ def auditc(x: Any, sex: Any = None) -> Any:
     fill the arguments.
 
     In symbols, with :math:`x_{ij}` the answer of respondent :math:`i` to item
-    :math:`j` and :math:`s_j` the item's scoring, every total is :math:`T_i = \\sum_j
-    s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the ASSIST's raw
-    answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`), and for
-    the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
+    :math:`j` and :math:`s_j` the item's scoring, every total is
+    :math:`T_i = \\sum_j s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the
+    ASSIST's raw answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`),
+    and for the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
     :math:`x_{i1} + x_{i2} + x_{i3}`, positive when at least 4 (men) or 3 (women). Each
     level is the band :math:`[a, b]` of the totals given above that holds :math:`T_i`.
 
@@ -44579,10 +44592,10 @@ def dast10(x: Any) -> Any:
     fill the arguments.
 
     In symbols, with :math:`x_{ij}` the answer of respondent :math:`i` to item
-    :math:`j` and :math:`s_j` the item's scoring, every total is :math:`T_i = \\sum_j
-    s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the ASSIST's raw
-    answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`), and for
-    the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
+    :math:`j` and :math:`s_j` the item's scoring, every total is
+    :math:`T_i = \\sum_j s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the
+    ASSIST's raw answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`),
+    and for the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
     :math:`x_{i1} + x_{i2} + x_{i3}`, positive when at least 4 (men) or 3 (women). Each
     level is the band :math:`[a, b]` of the totals given above that holds :math:`T_i`.
 
@@ -44710,10 +44723,10 @@ def cudit(x: Any) -> Any:
     fill the arguments.
 
     In symbols, with :math:`x_{ij}` the answer of respondent :math:`i` to item
-    :math:`j` and :math:`s_j` the item's scoring, every total is :math:`T_i = \\sum_j
-    s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the ASSIST's raw
-    answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`), and for
-    the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
+    :math:`j` and :math:`s_j` the item's scoring, every total is
+    :math:`T_i = \\sum_j s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the
+    ASSIST's raw answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`),
+    and for the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
     :math:`x_{i1} + x_{i2} + x_{i3}`, positive when at least 4 (men) or 3 (women). Each
     level is the band :math:`[a, b]` of the totals given above that holds :math:`T_i`.
 
@@ -44841,10 +44854,10 @@ def canast(x: Any) -> Any:
     fill the arguments.
 
     In symbols, with :math:`x_{ij}` the answer of respondent :math:`i` to item
-    :math:`j` and :math:`s_j` the item's scoring, every total is :math:`T_i = \\sum_j
-    s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the ASSIST's raw
-    answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`), and for
-    the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
+    :math:`j` and :math:`s_j` the item's scoring, every total is
+    :math:`T_i = \\sum_j s_j(x_{ij})`: :math:`s_j(x) = x` for the AUDIT, the CUDIT-R and the
+    ASSIST's raw answers (then weighted by the tables above, :math:`s_j(x) = w_{j,x+1}`),
+    and for the DAST-10 :math:`s_j(x) = x` except :math:`s_3(x) = 1 - x`. The AUDIT-C is
     :math:`x_{i1} + x_{i2} + x_{i3}`, positive when at least 4 (men) or 3 (women). Each
     level is the band :math:`[a, b]` of the totals given above that holds :math:`T_i`.
 
@@ -44945,8 +44958,8 @@ def svypci(est: Any, se: Any, n: Any, df: Any = None, method: Any = "beta", leve
     The first two put the design into an effective sample size, the size of a simple
     random sample with the same variance, corrected for the degrees of freedom of the
     design (Korn and Graubard 1998): with :math:`\\hat p` the estimate, :math:`s` its
-    standard error and :math:`t_\\nu` the :math:`1 - \\alpha/2` quantile of Student's t
-    on :math:`\\nu` degrees of freedom (:math:`1 - \\alpha` the level),
+    standard error and :math:`t_\\nu` the :math:`1 - \\alpha/2` quantile of Student's t on
+    :math:`\\nu` degrees of freedom (:math:`1 - \\alpha` the level),
 
     .. math::
 
@@ -44957,26 +44970,26 @@ def svypci(est: Any, se: Any, n: Any, df: Any = None, method: Any = "beta", leve
     its interval. An estimate of exactly 0 or 1, or a standard error of 0, has no
     effective size of its own and takes ``n``.
 
-    ``"beta"``: the Clopper-Pearson interval at ``ne*`` with :math:`x^* = \\hat p\\,
-    n_e^*` events, by beta quantiles (Korn and Graubard 1998): the "modified
-    Clopper-Pearson" interval,
+    ``"beta"``: the Clopper-Pearson interval at ``ne*`` with :math:`x^* = \\hat p\\, n_e^*`
+    events, by beta quantiles (Korn and Graubard 1998): the "modified Clopper-Pearson"
+    interval,
 
     .. math::
 
        \\left[B(\\alpha/2;\\, x^*, n_e^* - x^* + 1),\\; B(1 - \\alpha/2;\\, x^* + 1, n_e^* - x^*)\\right],
 
     :math:`B(q; a, b)` the :math:`q` quantile of the beta distribution, 0 below when
-    :math:`x^* = 0` and 1 above when :math:`x^* = n_e^*`. ``"wilson"``: the Wilson
-    score interval of ``smlci()`` at ``ne*`` with the normal quantile: the "modified
-    Wilson" interval (Dean and Pagano 2015). ``"logit"``: the Wald interval of the log
-    odds, taken back to a proportion,
+    :math:`x^* = 0` and 1 above when :math:`x^* = n_e^*`. ``"wilson"``: the Wilson score
+    interval of ``smlci()`` at ``ne*`` with the normal quantile: the "modified Wilson"
+    interval (Dean and Pagano 2015). ``"logit"``: the Wald interval of the log odds,
+    taken back to a proportion,
 
     .. math::
 
        \\mathrm{expit}\\left(\\mathrm{logit}\\,\\hat p \\pm \\frac{t_{df}\\, s}{\\hat p (1 - \\hat p)}\\right);
 
-    it does not exist at 0 or 1. ``"wald"``: :math:`\\hat p \\pm t_{df}\\, s`, the
-    interval ``svymx()`` gives.
+    it does not exist at 0 or 1. ``"wald"``: :math:`\\hat p \\pm t_{df}\\, s`, the interval
+    ``svymx()`` gives.
 
     Health Canada's guides to the Canadian surveys of alcohol and drug use recommend,
     in this order, the modified Wilson, the modified Clopper-Pearson and the logit
@@ -45069,9 +45082,9 @@ def svyqual(cv: Any, n: Any, d: Any = None, cvlo: Any = 16.6, cvhi: Any = 33.3, 
     the count condition on :math:`d` applying only when ``d`` is given. The rule takes
     the coefficient of variation as given: it does not compute it, and a coefficient
     from a design-based variance with few degrees of freedom is itself uncertain.
-    Missing values: a missing count with :math:`c > c_h` still gives
-    ``"unacceptable"``; otherwise a missing count, or a missing ``cv`` with enough
-    observations, gives ``NA``.
+    Missing values: a missing count with :math:`c > c_h` still gives ``"unacceptable"``;
+    otherwise a missing count, or a missing ``cv`` with enough observations, gives
+    ``NA``.
 
     **References**
 
@@ -45246,16 +45259,16 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
     Notes
     -----
 
-    With :math:`t` this year and :math:`t - 1` the year before: :math:`DSRI = (rec_t /
-    sales_t) / (rec_{t-1} / sales_{t-1})`, days of sales in receivables; :math:`GMI =
-    gm_{t-1} / gm_t` with :math:`gm = (sales - cogs) / sales`, the gross margin;
-    :math:`AQI = q_t / q_{t-1}` with :math:`q = 1 - (ca + ppe) / ta`, the share of
-    assets that are neither current nor plant; :math:`SGI = sales_t / sales_{t-1}`;
-    :math:`DEPI = r_{t-1} / r_t` with :math:`r = dep / (dep + ppe)`, the rate of
-    depreciation; :math:`SGAI = (sga_t / sales_t) / (sga_{t-1} / sales_{t-1})`;
-    :math:`LVGI = (debt_t / ta_t) / (debt_{t-1} / ta_{t-1})`; and :math:`TATA = (ni_t -
-    cfo_t) / ta_t`, total accruals to total assets, in the form of Beneish, Lee and
-    Nichols (2013).
+    With :math:`t` this year and :math:`t - 1` the year before:
+    :math:`DSRI = (rec_t / sales_t) / (rec_{t-1} / sales_{t-1})`, days of sales in receivables;
+    :math:`GMI = gm_{t-1} / gm_t` with :math:`gm = (sales - cogs) / sales`, the gross margin;
+    :math:`AQI = q_t / q_{t-1}` with :math:`q = 1 - (ca + ppe) / ta`, the share of assets that are
+    neither current nor plant; :math:`SGI = sales_t / sales_{t-1}`;
+    :math:`DEPI = r_{t-1} / r_t` with :math:`r = dep / (dep + ppe)`, the rate of depreciation;
+    :math:`SGAI = (sga_t / sales_t) / (sga_{t-1} / sales_{t-1})`;
+    :math:`LVGI = (debt_t / ta_t) / (debt_{t-1} / ta_{t-1})`; and
+    :math:`TATA = (ni_t - cfo_t) / ta_t`, total accruals to total assets, in the form of
+    Beneish, Lee and Nichols (2013).
 
     .. math::
 
@@ -45336,8 +45349,8 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
     Notes
     -----
 
-    With :math:`\\alpha = 1 -` ``level``, :math:`z` the normal quantile at :math:`1 -
-    \\alpha / 2`, :math:`\\hat p = x / n` and :math:`B(q; a, b)` the :math:`q` quantile
+    With :math:`\\alpha = 1 -` ``level``, :math:`z` the normal quantile at
+    :math:`1 - \\alpha / 2`, :math:`\\hat p = x / n` and :math:`B(q; a, b)` the :math:`q` quantile
     of the beta distribution, the methods for a proportion:
 
     - ``"wilson"`` (the default with ``n``): the score interval of Wilson (1927), .. math:: \\frac{\\hat p + z^2 / (2n) \\pm z \\sqrt{\\hat p (1 - \\hat p) / n + z^2 / (4 n^2)}}{1 + z^2 / n};
@@ -45473,10 +45486,10 @@ def mnarsn(y: Any, d: Any = None, delta: Any = None, arm: Any = "treated",
 
     The delta adjustment of a pattern-mixture model (Rubin 1977; Little 1993; National
     Research Council 2010; Cro et al. 2020): the missing outcomes of an arm are taken
-    to have the mean of its observed outcomes shifted by :math:`\\delta`; :math:`\\delta
-    = 0` is missing at random. With :math:`n` units, :math:`r` of them observed,
-    :math:`\\pi = r / n`, observed mean :math:`\\bar y` and variance :math:`s^2`, the
-    mean of the arm is
+    to have the mean of its observed outcomes shifted by :math:`\\delta`;
+    :math:`\\delta = 0` is missing at random. With :math:`n` units, :math:`r` of them
+    observed, :math:`\\pi = r / n`, observed mean :math:`\\bar y` and variance :math:`s^2`,
+    the mean of the arm is
 
     .. math::
 
@@ -45491,24 +45504,25 @@ def mnarsn(y: Any, d: Any = None, delta: Any = None, arm: Any = "treated",
 
     The tipping points are the shifts nearest 0, below (``down``) and above (``up``),
     at which an end of the interval reaches ``null``: where the interval starts or
-    stops excluding it. With the estimate :math:`e + C\\delta` and the variance :math:`V + Q\\delta^2` they are the roots of :math:`(e - m + C\\delta)^2 = z^2 (V +
-    Q\\delta^2)`, :math:`m` the null and :math:`z` the normal quantile; ``NA`` where
-    there is none (no missing outcomes, say).
+    stops excluding it. With the estimate :math:`e + C\\delta` and the variance
+    :math:`V + Q\\delta^2` they are the roots of :math:`(e - m + C\\delta)^2 = z^2 (V + Q\\delta^2)`,
+    :math:`m` the null and :math:`z` the normal quantile; ``NA`` where there is none
+    (no missing outcomes, say).
 
     With ``lim``, the known least and greatest outcome (0 and 1 for a reoffence), the
-    worst-case bounds of Manski (1990): each arm's mean lies between :math:`\\pi \\bar y + (1 - \\pi) L` and :math:`\\pi \\bar y + (1 - \\pi) U`, whatever the missing outcomes
-    are, computed by ``mtrbnd()`` with no assumption on the observed and the missing as
-    its two groups; the difference lies between the lower bound of the treated less the
-    upper of the controls and the upper less the lower. The bounds are estimates,
-    without sampling error.
+    worst-case bounds of Manski (1990): each arm's mean lies between
+    :math:`\\pi \\bar y + (1 - \\pi) L` and :math:`\\pi \\bar y + (1 - \\pi) U`, whatever the missing
+    outcomes are, computed by ``mtrbnd()`` with no assumption on the observed and the
+    missing as its two groups; the difference lies between the lower bound of the
+    treated less the upper of the controls and the upper less the lower. The bounds are
+    estimates, without sampling error.
 
     How it relates to the other functions: ``mcartst()`` tests whether the values are
     missing completely at random, which, when rejected, says the complete cases
     mislead, but not by how much; ``mipmm()`` imputes under missing at random given
-    covariates, the :math:`\\delta = 0` case of an analysis with covariates; this
-    function asks how wrong missing at random may be before it matters, without
-    covariates. ``misrd()`` is about a group recorded wrongly, not about a value
-    missing.
+    covariates, the :math:`\\delta = 0` case of an analysis with covariates; this function
+    asks how wrong missing at random may be before it matters, without covariates.
+    ``misrd()`` is about a group recorded wrongly, not about a value missing.
 
     The result is a sensitivity analysis: it shows which assumptions about the missing
     outcomes support a conclusion, not which assumption holds.
@@ -45580,9 +45594,9 @@ def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
     ps
         The propensity score of each unit, from 0 to 1; or ``NULL`` with ``w``.
     w
-        The inverse probability weights of the average effect, ``1 / e`` for the
-        treated and ``1 / (1 - e)`` for the controls (as ``cipw()`` gives them), each
-        at least 1; or ``NULL`` with ``ps``. Used as they are, without ``trim``.
+        The inverse probability weights of the average effect, ``1 / e`` for the treated
+        and ``1 / (1 - e)`` for the controls (as ``cipw()`` gives them), each at least 1;
+        or ``NULL`` with ``ps``. Used as they are, without ``trim``.
     tgt
         ``"ate"`` (the default), the average effect, or ``"att"``, the effect on the
         treated.
@@ -45610,18 +45624,18 @@ def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
     score :math:`e_i` kept within ``trim`` of 0 and 1, the weights are those of
     ``cipw()``, :math:`w_i = 1 / e_i` for the treated and :math:`1 / (1 - e_i)` for the
     controls. For the average effect (``"ate"``), with :math:`a_i = d_i w_i` for the
-    treated arm and :math:`(1 - d_i) w_i` for the controls, Horvitz-Thompson (Horvitz
-    and Thompson 1952) is :math:`\\hat\\mu = \\sum a_i y_i / n` and Hajek (1971)
-    :math:`\\hat\\mu = \\sum a_i y_i / \\sum a_i`. For the effect on the treated
-    (``"att"``), the treated mean is :math:`\\sum d_i y_i / n_1` and the controls are
-    weighted by :math:`e_i / (1 - e_i)`, the weight less 1: divided by :math:`n_1`
-    (Horvitz-Thompson) or by the sum of those weights (Hajek). The effect is the
-    treated mean less the control mean.
+    treated arm and :math:`(1 - d_i) w_i` for the controls, Horvitz-Thompson (Horvitz and
+    Thompson 1952) is :math:`\\hat\\mu = \\sum a_i y_i / n` and Hajek (1971)
+    :math:`\\hat\\mu = \\sum a_i y_i / \\sum a_i`. For the effect on the treated (``"att"``), the
+    treated mean is :math:`\\sum d_i y_i / n_1` and the controls are weighted by
+    :math:`e_i / (1 - e_i)`, the weight less 1: divided by :math:`n_1` (Horvitz-Thompson)
+    or by the sum of those weights (Hajek). The effect is the treated mean less the
+    control mean.
 
     The standard errors are :math:`\\sqrt{\\sum_i \\phi_i^2} / n`, with the influence
-    function :math:`\\phi_i = a_i y_i - \\hat\\mu` (Horvitz-Thompson) or :math:`a_i (y_i -
-    \\hat\\mu)` (Hajek), divided by the share treated for the effect on the treated,
-    where Horvitz-Thompson's is :math:`(a_i y_i - d_i \\hat\\mu) / (n_1 / n)`; the
+    function :math:`\\phi_i = a_i y_i - \\hat\\mu` (Horvitz-Thompson) or
+    :math:`a_i (y_i - \\hat\\mu)` (Hajek), divided by the share treated for the effect on
+    the treated, where Horvitz-Thompson's is :math:`(a_i y_i - d_i \\hat\\mu) / (n_1 / n)`; the
     effect's :math:`\\phi` is the treated arm's less the controls' (Lunceford and
     Davidian 2004). The scores are treated as known. For the average effect, scores
     estimated by a correct parametric model make the weighting estimators more precise
@@ -45736,10 +45750,10 @@ def aipwx(y: Any, d: Any, ps: Any = None, m1: Any = None, m0: Any = None, x: Any
        \\psi_{1i} = m_{1i} + d_i w_i (y_i - m_{1i}), \\quad \\psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),
 
     the arm means are the means of :math:`\\psi_1` and :math:`\\psi_0` and the effect the
-    mean of :math:`\\psi_1 - \\psi_0`, the score of ``dmlx()`` with ``model = "aipw"``.
-    Each standard error is the standard deviation of its :math:`\\psi` over :math:`\\sqrt
-    n` (the influence function, with the :math:`n - 1` divisor of the 'AIPW' package
-    and of ``dmlx()``); intervals are normal. The default ``trim``, 0.025, is that of
+    mean of :math:`\\psi_1 - \\psi_0`, the score of ``dmlx()`` with ``model = "aipw"``. Each
+    standard error is the standard deviation of its :math:`\\psi` over :math:`\\sqrt n`
+    (the influence function, with the :math:`n - 1` divisor of the 'AIPW' package and of
+    ``dmlx()``); intervals are normal. The default ``trim``, 0.025, is that of
     ``dmlx()`` for ``"aipw"``.
 
     What is not given is fitted from ``x``: the score by the logistic regression of
@@ -45846,8 +45860,8 @@ def psmtch(d: Any, ps: Any, y: Any = None, k: Any = 1, calip: Any = None,
     recommends a caliper of 0.2 standard deviations of the logit (``calip = 0.2``); a
     treated unit with no control within it is dropped (Rosenbaum and Rubin 1983; Stuart
     2010). With :math:`J(i)` the :math:`k_i` controls of :math:`i`, :math:`\\hat y_i(0)`
-    their mean and :math:`N_1` the treated matched, the effect is :math:`\\hat\\tau =
-    \\sum_i (y_i - \\hat y_i(0)) / N_1`.
+    their mean and :math:`N_1` the treated matched, the effect is
+    :math:`\\hat\\tau = \\sum_i (y_i - \\hat y_i(0)) / N_1`.
 
     The variance is the estimator of Abadie and Imbens (2006) for the effect on the
     treated in the population,
@@ -45959,18 +45973,18 @@ def nbreg(y: Any, x: Any = None, expo: Any = None, level: Any = 0.95, tol: Any =
 
     The fit, the same in every language: the Poisson model by iteratively reweighted
     least squares from :math:`\\mu = y + 0.1`; then, from the moment estimate
-    :math:`\\alpha = \\sum((y - \\mu)^2 - y) / \\sum \\mu^2`, alternate one reweighted
-    least-squares step for :math:`\\beta` (weights :math:`\\mu / (1 + \\alpha\\mu)`) and
-    one Newton step for :math:`\\log \\alpha`, halved until the likelihood does not fall,
-    until no coefficient moves by more than ``tol`` :math:`(1 + |\\beta|)` and
-    :math:`\\log\\alpha` by more than ``tol``. The standard errors of :math:`\\beta` are
-    those of the expected information, as ``MASS::glm.nb()`` reports them; that of
-    :math:`\\theta` comes from the observed information.
+    :math:`\\alpha = \\sum((y - \\mu)^2 - y) / \\sum \\mu^2`, alternate one reweighted least-squares
+    step for :math:`\\beta` (weights :math:`\\mu / (1 + \\alpha\\mu)`) and one Newton step for
+    :math:`\\log \\alpha`, halved until the likelihood does not fall, until no coefficient
+    moves by more than ``tol`` :math:`(1 + |\\beta|)` and :math:`\\log\\alpha` by more than
+    ``tol``. The standard errors of :math:`\\beta` are those of the expected
+    information, as ``MASS::glm.nb()`` reports them; that of :math:`\\theta` comes from
+    the observed information.
 
-    The likelihood ratio :math:`LR = 2(\\ell_{NB} - \\ell_P)` tests :math:`\\alpha = 0`, a
-    value on the boundary of the parameter space: its p-value is half the chi-square
-    tail on 1 degree of freedom (Lawless 1987; Cameron and Trivedi 2013; the general
-    result is Self and Liang 1987). When the Poisson score of :math:`\\alpha` at 0,
+    The likelihood ratio :math:`LR = 2(\\ell_{NB} - \\ell_P)` tests :math:`\\alpha = 0`, a value
+    on the boundary of the parameter space: its p-value is half the chi-square tail on
+    1 degree of freedom (Lawless 1987; Cameron and Trivedi 2013; the general result is
+    Self and Liang 1987). When the Poisson score of :math:`\\alpha` at 0,
     :math:`\\sum((y - \\mu)^2 - y)`, is not positive the data show no overdispersion:
     :math:`\\alpha` is 0, the fit is the Poisson one and the p-value 1.
 
@@ -46065,11 +46079,11 @@ def strsmp(strata: Any, n: Any, alloc: Any = "prop", sd: Any = None, cost: Any =
     With :math:`N_h` the units of stratum :math:`h` in the frame, :math:`S_h` the
     standard deviation of the variable of interest within it (a guess, from an earlier
     survey say) and :math:`c_h` the cost of one interview there, the share of stratum
-    :math:`h` is proportional to :math:`a_h`: ``"prop"``, :math:`a_h = N_h`
-    (proportional allocation); ``"neyman"``, :math:`a_h = N_h S_h`, the allocation of
-    least variance of the stratified mean for a fixed :math:`n` (Neyman 1934);
-    ``"optimal"``, :math:`a_h = N_h S_h / \\sqrt{c_h}`, least variance for a fixed cost
-    (Cochran 1977, section 5.5); ``"equal"``, :math:`a_h = 1`. The real allocation
+    :math:`h` is proportional to :math:`a_h`: ``"prop"``, :math:`a_h = N_h` (proportional
+    allocation); ``"neyman"``, :math:`a_h = N_h S_h`, the allocation of least variance of
+    the stratified mean for a fixed :math:`n` (Neyman 1934); ``"optimal"``,
+    :math:`a_h = N_h S_h / \\sqrt{c_h}`, least variance for a fixed cost (Cochran 1977,
+    section 5.5); ``"equal"``, :math:`a_h = 1`. The real allocation
     :math:`x_h = n a_h / \\sum_g a_g` is kept between :math:`\\min(n_{min}, N_h)` and
     :math:`N_h`: a stratum that would pass its population is taken whole, one that
     would fall below the minimum gets the minimum, and the rest is shared again among
@@ -46083,9 +46097,9 @@ def strsmp(strata: Any, n: Any, alloc: Any = "prop", sd: Any = None, cost: Any =
     (``cunif()``, splitmix64, from ``seed``) and takes in each stratum the :math:`n_h`
     units with the smallest: a simple random sample without replacement within each
     stratum. The design weight of a drawn unit is :math:`N_h / n_h`, its chance of
-    selection :math:`f_h = n_h / N_h`, and ``fpc`` is :math:`N_h`, so that ``svymx(y,
-    draw$w, draw$stratum, fpc = draw$fpc)`` applies the finite population correction
-    :math:`1 - f_h`.
+    selection :math:`f_h = n_h / N_h`, and ``fpc`` is :math:`N_h`, so that
+    ``svymx(y, draw$w, draw$stratum, fpc = draw$fpc)`` applies the finite population
+    correction :math:`1 - f_h`.
 
     Errors: ``strata`` not labels or with a missing value; ``n`` not a whole number
     from 1, above the units of the frame, or below the minimum of every stratum;
@@ -46174,19 +46188,19 @@ def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any 
     First stage, with :math:`G` clusters in the frame of which :math:`g` are drawn and
     :math:`M_i` the size of cluster :math:`i` (its units in the frame, or the measure
     ``msize``): ``"equal"``, a simple random sample of clusters without replacement,
-    :math:`\\pi_{1i} = g / G`; ``"pps"``, systematic sampling with probability
-    proportional to size: the clusters in the order of their sorted labels, the
-    cumulated sizes :math:`C_i` up to the total :math:`M`, the interval :math:`k = M /
-    g`, a start :math:`r = u k` from one uniform :math:`u`, and the cluster drawn at
-    each point :math:`r + (j - 1) k`, :math:`j = 1, \\dots, g`, the one with
-    :math:`C_{i-1} \\le r + (j - 1) k < C_i`; :math:`\\pi_{1i} = g M_i / M` (Hansen and
-    Hurwitz 1943; Lohr 2021, section 6.2). Second stage, in each drawn cluster: all its
-    units (a one-stage cluster sample), ``m`` of them (all when it has fewer) or a
-    fraction ``frac``, :math:`m_i = \\lceil frac\\, M_i \\rceil`, drawn without
-    replacement; :math:`\\pi_{2i} = m_i / M_i`. The weight of a unit is :math:`1 /
-    (\\pi_{1i} \\pi_{2i})`. The uniforms come from the package's generator (``cunif()``,
-    splitmix64, from ``seed``): the first :math:`G` for the clusters (in label order),
-    the next for the units (in frame order).
+    :math:`\\pi_{1i} = g / G`; ``"pps"``, systematic sampling with probability proportional
+    to size: the clusters in the order of their sorted labels, the cumulated sizes
+    :math:`C_i` up to the total :math:`M`, the interval :math:`k = M / g`, a start
+    :math:`r = u k` from one uniform :math:`u`, and the cluster drawn at each point
+    :math:`r + (j - 1) k`, :math:`j = 1, \\dots, g`, the one with :math:`C_{i-1} \\le r + (j - 1) k < C_i`;
+    :math:`\\pi_{1i} = g M_i / M` (Hansen and Hurwitz 1943; Lohr 2021, section 6.2). Second
+    stage, in each drawn cluster: all its units (a one-stage cluster sample), ``m`` of
+    them (all when it has fewer) or a fraction ``frac``,
+    :math:`m_i = \\lceil frac\\, M_i \\rceil`, drawn without replacement;
+    :math:`\\pi_{2i} = m_i / M_i`. The weight of a unit is :math:`1 / (\\pi_{1i} \\pi_{2i})`. The
+    uniforms come from the package's generator (``cunif()``, splitmix64, from
+    ``seed``): the first :math:`G` for the clusters (in label order), the next for the
+    units (in frame order).
 
     For ``svymx()``, ``psu`` is the cluster and, for ``"equal"``, ``fpc`` is :math:`G`,
     the finite population correction of the first stage; its variance from the first
@@ -46205,10 +46219,10 @@ def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any 
 
     (Kish 1965, section 5.4), the factor by which clustering raises the variance of a
     mean over a simple random sample of the same size, and the effective sample size is
-    :math:`n / deff`. Kish's formula is for clusters of equal take; with unequal takes
-    it is an approximation. The variance of a cluster sample has :math:`g - 1` degrees
-    of freedom (first stage units less strata, one stratum here), whatever the number
-    of units: with few clusters, say fewer than 30, intervals need Student's t on those
+    :math:`n / deff`. Kish's formula is for clusters of equal take; with unequal takes it
+    is an approximation. The variance of a cluster sample has :math:`g - 1` degrees of
+    freedom (first stage units less strata, one stratum here), whatever the number of
+    units: with few clusters, say fewer than 30, intervals need Student's t on those
     degrees of freedom, as ``svymx()`` and ``svypci()`` use, and the design is weak
     whatever its :math:`n`.
 
@@ -46289,9 +46303,9 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     for ``"trend"`` ``slope``, ``slse``, ``sslope`` and ``ssse``, the filtered and
     smoothed slope); ``fc``, a data frame of the forecasts (``h``, ``fc``, ``se``,
     ``lo``, ``hi``); ``par``, the variances (``eps``, ``eta`` and for ``"trend"``
-    ``zeta``); ``loglik``; ``aic``, :math:`-2 \\log L + 2k` with :math:`k` the variances
-    and under ``"exact"`` the :math:`d` diffuse elements; ``ml``, ``TRUE`` when they
-    were estimated; and ``model``.
+    ``zeta``); ``loglik``; ``aic``, :math:`-2 \\log L + 2k` with :math:`k` the variances and
+    under ``"exact"`` the :math:`d` diffuse elements; ``ml``, ``TRUE`` when they were
+    estimated; and ``model``.
 
     .. rdoc end
 
@@ -46303,29 +46317,28 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
 
     The Kalman (1960) filter gives, for each :math:`t`, the one-step forecast
     :math:`a_t` of the state (level :math:`a_{t,1}`, slope :math:`a_{t,2}`) from the
-    observations before it and its variance :math:`P_t`, the innovation :math:`v_t =
-    y_t - a_{t,1}` with variance :math:`F_t = P_{t,11} + \\sigma^2_\\varepsilon`, and the
-    filtered state (from the observations up to :math:`t`). The smoothed state, from
-    the whole series, is that of the fixed-interval smoother of Rauch, Tung and
+    observations before it and its variance :math:`P_t`, the innovation
+    :math:`v_t = y_t - a_{t,1}` with variance :math:`F_t = P_{t,11} + \\sigma^2_\\varepsilon`,
+    and the filtered state (from the observations up to :math:`t`). The smoothed state,
+    from the whole series, is that of the fixed-interval smoother of Rauch, Tung and
     Striebel (1965), computed by the backward recursion of Durbin and Koopman (2012,
     section 4.4), which needs no inverse of a state variance.
 
     The start, ``init``. ``"exact"``, the default, is the exact diffuse initialisation
     (Durbin and Koopman 2012, chapter 5; Koopman 1997): the first state has mean 0 and
-    variance :math:`\\kappa I` with :math:`\\kappa \\to \\infty`, nothing known of the
-    first level and slope. The variances are then :math:`P_t = \\kappa P_{\\infty,t} +
-    P_{*,t}` and :math:`F_t = \\kappa F_{\\infty,t} + F_{*,t}`, :math:`F_{\\infty,t} =
-    P_{\\infty,t,11}`, and the filter of section 5.2 follows both parts until
-    :math:`P_\\infty` of the filtered state is 0: after the first value that is not
-    missing for the level, after the second for the trend (:math:`d = 1` or 2 values),
-    later when the first values are missing. The diffuse times are those up to that
-    value: there :math:`F_{\\infty,t} > 0`. After them the filter is the usual one, and
-    every filtered state is the exact mean and variance of the state given the values
-    up to :math:`t` under a flat prior on the first state (de Jong 1991; for the level,
-    the generalised least squares fit of the level at :math:`t`): at the first value
-    the filtered level is that value, with variance :math:`\\sigma^2_\\varepsilon`. The
-    smoother runs on the same filter (section 5.3), so its last state is the last
-    filtered one.
+    variance :math:`\\kappa I` with :math:`\\kappa \\to \\infty`, nothing known of the first
+    level and slope. The variances are then :math:`P_t = \\kappa P_{\\infty,t} + P_{*,t}` and
+    :math:`F_t = \\kappa F_{\\infty,t} + F_{*,t}`, :math:`F_{\\infty,t} = P_{\\infty,t,11}`, and
+    the filter of section 5.2 follows both parts until :math:`P_\\infty` of the filtered
+    state is 0: after the first value that is not missing for the level, after the
+    second for the trend (:math:`d = 1` or 2 values), later when the first values are
+    missing. The diffuse times are those up to that value: there
+    :math:`F_{\\infty,t} > 0`. After them the filter is the usual one, and every filtered
+    state is the exact mean and variance of the state given the values up to :math:`t`
+    under a flat prior on the first state (de Jong 1991; for the level, the generalised
+    least squares fit of the level at :math:`t`): at the first value the filtered level
+    is that value, with variance :math:`\\sigma^2_\\varepsilon`. The smoother runs on the
+    same filter (section 5.3), so its last state is the last filtered one.
 
     Under ``"exact"`` some columns of ``states`` are ``NA``, where the quantity has no
     finite variance: ``pred``, ``predse`` and ``resid`` at the diffuse times (the
@@ -46343,11 +46356,12 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
 
        \\log L_d = -\\frac{m}{2} \\log 2\\pi - \\frac12 \\sum_{t \\in D} \\log F_{\\infty,t} - \\frac12 \\sum_{t \\notin D} \\left(\\log F_t + \\frac{v_t^2}{F_t}\\right),
 
-    :math:`D` the :math:`d` values of the diffuse times (where :math:`F_{\\infty,t} >
-    0`); the constant counts all :math:`m`. It is the limit of :math:`\\log L_\\kappa +
-    \\frac{d}{2} \\log \\kappa`, with :math:`L_\\kappa` the likelihood of the start of
-    variance :math:`\\kappa I`, and for the level it is the restricted likelihood of the
-    :math:`m - 1` differences of successive values less :math:`\\frac12 \\log 2\\pi`.
+    :math:`D` the :math:`d` values of the diffuse times (where :math:`F_{\\infty,t} > 0`);
+    the constant counts all :math:`m`. It is the limit of
+    :math:`\\log L_\\kappa + \\frac{d}{2} \\log \\kappa`, with :math:`L_\\kappa` the likelihood of
+    the start of variance :math:`\\kappa I`, and for the level it is the restricted
+    likelihood of the :math:`m - 1` differences of successive values less
+    :math:`\\frac12 \\log 2\\pi`.
 
     ``"approx"`` starts the filter from the first value that is not missing, with slope
     0 and a variance of :math:`10^6` times the variance of the series (:math:`10^6`
@@ -46355,31 +46369,35 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     ``stats::StructTS()`` uses (it starts from the first value, or the mean when that
     is missing, and puts :math:`10^4` times the variance of the series in every element
     of the first state's variance, the covariances included). No column is ``NA`` but
-    ``resid`` at missing times. Its log-likelihood is :math:`-\\frac12 \\sum_t (\\log 2\\pi + \\log F_t + v_t^2 / F_t)` over the values after the first :math:`d`, the
-    approximate diffuse likelihood (Harvey 1989, section 3.4). Its filtered states
-    differ from the exact ones by about the variances over the start variance. The
-    smoother takes the exact diffuse start under both: from the large finite variance
-    the smoothed variances at the first times would be the small difference of two
-    large numbers, wrong in their leading digits.
+    ``resid`` at missing times. Its log-likelihood is
+    :math:`-\\frac12 \\sum_t (\\log 2\\pi + \\log F_t + v_t^2 / F_t)` over the values after the first
+    :math:`d`, the approximate diffuse likelihood (Harvey 1989, section 3.4). Its
+    filtered states differ from the exact ones by about the variances over the start
+    variance. The smoother takes the exact diffuse start under both: from the large
+    finite variance the smoothed variances at the first times would be the small
+    difference of two large numbers, wrong in their leading digits.
 
     Without ``var`` the variances are estimated by maximising that log-likelihood, with
-    :math:`\\sigma^2_\\varepsilon` concentrated out: for ratios :math:`q_\\eta =
-    \\sigma^2_\\eta / \\sigma^2_\\varepsilon` (and :math:`q_\\zeta`) the filter is run with
-    :math:`\\sigma^2_\\varepsilon = 1`, and :math:`\\hat\\sigma^2_\\varepsilon = \\sum v_t^2
-    / F_t` over the :math:`m - d` values after the first :math:`d`, divided by :math:`m - d` (Harvey 1989, section 3.4; :math:`F_{\\infty,t}` does not depend on the
-    variances). The search is over :math:`\\log_{10}` of the ratios from -6 to 3: a grid
-    by 0.5, then a compass search from its best point (each ratio moved up and down by
-    a step, halved when no move helps, from 0.25 down to :math:`10^{-7}`), the same
-    steps in R and on the command line. A ratio at -6 is a level (or slope) that does
-    not move; at 3, one that follows the data. The AIC is :math:`-2 \\log L + 2k`, of
-    the log-likelihood of ``init``, with :math:`k` the variances (2 or 3) and, under
-    ``"exact"``, the :math:`d` diffuse elements of the start, which Durbin and Koopman
-    (2012, section 7.4) count with the parameters.
+    :math:`\\sigma^2_\\varepsilon` concentrated out: for ratios
+    :math:`q_\\eta = \\sigma^2_\\eta / \\sigma^2_\\varepsilon` (and :math:`q_\\zeta`) the filter
+    is run with :math:`\\sigma^2_\\varepsilon = 1`, and
+    :math:`\\hat\\sigma^2_\\varepsilon = \\sum v_t^2 / F_t` over the :math:`m - d` values after
+    the first :math:`d`, divided by :math:`m - d` (Harvey 1989, section 3.4;
+    :math:`F_{\\infty,t}` does not depend on the variances). The search is over
+    :math:`\\log_{10}` of the ratios from -6 to 3: a grid by 0.5, then a compass search
+    from its best point (each ratio moved up and down by a step, halved when no move
+    helps, from 0.25 down to :math:`10^{-7}`), the same steps in R and on the command
+    line. A ratio at -6 is a level (or slope) that does not move; at 3, one that
+    follows the data. The AIC is :math:`-2 \\log L + 2k`, of the log-likelihood of ``init``,
+    with :math:`k` the variances (2 or 3) and, under ``"exact"``, the :math:`d` diffuse
+    elements of the start, which Durbin and Koopman (2012, section 7.4) count with the
+    parameters.
 
     The forecasts carry on the last predicted state :math:`a_{n+1}`, :math:`P_{n+1}` of
     the filter of ``init`` (under ``"exact"`` the exact mean and variance of the state
-    given the series): :math:`h` steps ahead the forecast is :math:`a_{n+1,1} + (h - 1)
-    a_{n+1,2}`, with variance :math:`P_{n+h,11} + \\sigma^2_\\varepsilon`, where
+    given the series): :math:`h` steps ahead the forecast is
+    :math:`a_{n+1,1} + (h - 1) a_{n+1,2}`, with variance
+    :math:`P_{n+h,11} + \\sigma^2_\\varepsilon`, where
 
     .. math::
 
@@ -46490,41 +46508,41 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
     Notes
     -----
 
-    ``"ns"``: the natural (restricted) cubic spline with ``k`` knots :math:`t_1 < \\dots
-    < t_k` at the quantiles of ``x`` that Harrell (2015, section 2.4.6, table 2.3)
-    recommends, linear beyond the outer knots. Its basis is :math:`1`, :math:`x` and,
-    for :math:`j = 1, \\dots, k - 2`,
+    ``"ns"``: the natural (restricted) cubic spline with ``k`` knots
+    :math:`t_1 < \\dots < t_k` at the quantiles of ``x`` that Harrell (2015, section 2.4.6,
+    table 2.3) recommends, linear beyond the outer knots. Its basis is :math:`1`,
+    :math:`x` and, for :math:`j = 1, \\dots, k - 2`,
 
     .. math::
 
        \\frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3 \\frac{t_k - t_j}{t_k - t_{k-1}} + (x - t_k)_+^3 \\frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2},
 
     the truncated-power form (the basis of ``jntx()``); it spans the same curves as
-    ``splines::ns()`` with those knots, so the fitted values are those of ``lm(y ~
-    ns(x, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)]))``. The effective degrees
-    of freedom are :math:`k`.
+    ``splines::ns()`` with those knots, so the fitted values are those of
+    ``lm(y ~ ns(x, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)]))``. The effective degrees of
+    freedom are :math:`k`.
 
     ``"ps"``: the P-spline of Eilers and Marx (1996): a cubic B-spline basis :math:`B`
     (de Boor 2001) on ``nseg`` equal segments of the range of ``x`` (``nseg + 3``
     functions), with a penalty on the second differences of adjacent coefficients,
-    :math:`\\hat\\beta = (B'B + \\lambda D'D)^{-1} B'y`. The effective degrees of freedom
-    are the trace of the hat matrix :math:`H = B (B'B + \\lambda D'D)^{-1} B'`. Without
-    ``lambda`` it is chosen on the grid :math:`\\lambda = 10^{-4}, 10^{-3.75}, \\dots,
-    10^{8}` by generalised cross-validation, :math:`GCV = n\\,RSS / (n - tr H)^2`
-    (Craven and Wahba 1978), the first smallest on a tie. As :math:`\\lambda` grows the
-    fit goes to a straight line.
+    :math:`\\hat\\beta = (B'B + \\lambda D'D)^{-1} B'y`. The effective degrees of freedom are
+    the trace of the hat matrix :math:`H = B (B'B + \\lambda D'D)^{-1} B'`. Without ``lambda``
+    it is chosen on the grid :math:`\\lambda = 10^{-4}, 10^{-3.75}, \\dots, 10^{8}` by
+    generalised cross-validation, :math:`GCV = n\\,RSS / (n - tr H)^2` (Craven and Wahba 1978),
+    the first smallest on a tie. As :math:`\\lambda` grows the fit goes to a straight
+    line.
 
-    With :math:`\\hat\\sigma^2 = RSS / (n - tr H)`, the standard error of the fit at
-    :math:`x` with basis row :math:`b` is :math:`\\hat\\sigma \\sqrt{b' (B'B + \\lambda
-    D'D)^{-1} b}`: the usual one for ``"ns"`` (:math:`\\lambda = 0`) and the Bayesian
-    one of a penalised fit for ``"ps"``, whose intervals hold their level on average
-    over ``x`` (Nychka 1988; Wood 2017, section 6.10). The intervals use Student's t on
-    :math:`n - tr H` degrees of freedom. A P-spline is not defined outside the range of
-    ``x``; a natural spline goes on as a straight line.
+    With :math:`\\hat\\sigma^2 = RSS / (n - tr H)`, the standard error of the fit at :math:`x`
+    with basis row :math:`b` is :math:`\\hat\\sigma \\sqrt{b' (B'B + \\lambda D'D)^{-1} b}`: the
+    usual one for ``"ns"`` (:math:`\\lambda = 0`) and the Bayesian one of a penalised fit
+    for ``"ps"``, whose intervals hold their level on average over ``x`` (Nychka 1988;
+    Wood 2017, section 6.10). The intervals use Student's t on :math:`n - tr H` degrees of
+    freedom. A P-spline is not defined outside the range of ``x``; a natural spline
+    goes on as a straight line.
 
     Errors: ``y`` or ``x`` not finite numbers of one length; too few points for the
-    basis (``n`` must be above its functions, ``k`` or ``nseg + 3``); ``x`` with too
-    few distinct values for its knots; ``type`` not one of the two; ``k`` not a whole
+    basis (``n`` must be above its functions, ``k`` or ``nseg + 3``); ``x`` with too few
+    distinct values for its knots; ``type`` not one of the two; ``k`` not a whole
     number from 3 to 7; ``nseg`` not a whole number from 1 to 100; ``lambda`` not a
     number from 0; ``newx`` not finite numbers, or outside the range of ``x`` for
     ``"ps"``; ``level`` outside (0, 1).
@@ -46621,42 +46639,42 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
     With :math:`n_{js}` the cases of judge :math:`j` in stratum :math:`s` (the cell
     within which assignment is random; one stratum without ``strata``), :math:`p_s` the
     decision rate of the stratum and :math:`O_j` the judge's decisions, the expected
-    decisions under equal treatment are :math:`E_j = \\sum_s n_{js} p_s`. The judge's
-    rate :math:`O_j / n_j` has a Wilson interval; its effect is :math:`a_j = (O_j -
-    E_j) / n_j`, the rate less the rate expected from the judge's mix of strata, with
-    sampling variance :math:`v_j = \\sum_s n_{js} p_s (1 - p_s) / n_j^2` under equal
-    treatment.
+    decisions under equal treatment are :math:`E_j = \\sum_s n_{js} p_s`. The judge's rate
+    :math:`O_j / n_j` has a Wilson interval; its effect is :math:`a_j = (O_j - E_j) / n_j`, the
+    rate less the rate expected from the judge's mix of strata, with sampling variance
+    :math:`v_j = \\sum_s n_{js} p_s (1 - p_s) / n_j^2` under equal treatment.
 
     The test of equal treatment within strata is the generalised
-    Cochran-Mantel-Haenszel statistic (Landis, Heyman and Koch 1978) :math:`Q = u'
-    V^{-} u` with :math:`u = O - E` and :math:`V = \\sum_s \\frac{D_s (n_s - D_s)}{n_s^2
-    (n_s - 1)} (n_s\\, \\mathrm{diag}(n_{\\cdot s}) - n_{\\cdot s} n_{\\cdot s}')`, the
-    hypergeometric variance of the judges' decisions given the margins of each stratum
-    (:math:`D_s` its decisions), on as many degrees of freedom as the rank of :math:`V`
-    (the judges less one when the strata link them all). It is what
+    Cochran-Mantel-Haenszel statistic (Landis, Heyman and Koch 1978) :math:`Q = u' V^{-} u`
+    with :math:`u = O - E` and
+    :math:`V = \\sum_s \\frac{D_s (n_s - D_s)}{n_s^2 (n_s - 1)} (n_s\\, \\mathrm{diag}(n_{\\cdot s}) - n_{\\cdot s} n_{\\cdot s}')`,
+    the hypergeometric variance of the judges' decisions given the margins of each
+    stratum (:math:`D_s` its decisions), on as many degrees of freedom as the rank of
+    :math:`V` (the judges less one when the strata link them all). It is what
     ``stats::mantelhaen.test()`` gives for the table of judge by decision by stratum,
     and with one stratum it is :math:`(n - 1) / n` times Pearson's chi-square of
     ``jmono()``'s ``homog``. The rank and a generalised inverse come from a Cholesky
     factorisation that passes over a pivot below :math:`10^{-10}` times the largest
     diagonal element. With ``nperm``, the decisions are also permuted within strata
     ``nperm`` times, each from a seed of its own drawn from ``seed`` by ``cunif()`` (as
-    ``drftcal()`` draws them), and the permutation p-value is :math:`(1 + \\#\\{Q^* \\ge
-    Q\\}) / (1 + nperm)`, values within :math:`10^{-9} (1 + Q)` of :math:`Q` counting as
-    ties: exact in small strata, where the chi-square law is poor.
+    ``drftcal()`` draws them), and the permutation p-value is
+    :math:`(1 + \\#\\{Q^* \\ge Q\\}) / (1 + nperm)`, values within :math:`10^{-9} (1 + Q)` of
+    :math:`Q` counting as ties: exact in small strata, where the chi-square law is
+    poor.
 
     The spread of the judges' true effects, net of the noise, is estimated by the
-    method of moments, :math:`\\hat\\tau^2 = \\max(0, \\frac1J \\sum_j a_j^2 - \\frac1J
-    \\sum_j v_j)`, whose root is the standard deviation of judge effects in the sense of
-    Anderson, Kling and Stith (1999) and Fischman (2014): the noise of small caseloads
-    is not counted as disparity. The empirical-Bayes rate shrinks each effect toward 0
-    by :math:`B_j = v_j / (v_j + \\hat\\tau^2)` (1 when both are 0): :math:`E_j / n_j +
-    (1 - B_j) a_j`, the shrinkage of ``ebshr()`` with a noise variance for each judge.
-    The range and standard deviation are given raw and net; the raw range overstates
-    the disparity, the more so the smaller the caseloads.
+    method of moments, :math:`\\hat\\tau^2 = \\max(0, \\frac1J \\sum_j a_j^2 - \\frac1J \\sum_j v_j)`,
+    whose root is the standard deviation of judge effects in the sense of Anderson,
+    Kling and Stith (1999) and Fischman (2014): the noise of small caseloads is not
+    counted as disparity. The empirical-Bayes rate shrinks each effect toward 0 by
+    :math:`B_j = v_j / (v_j + \\hat\\tau^2)` (1 when both are 0): :math:`E_j / n_j + (1 - B_j) a_j`,
+    the shrinkage of ``ebshr()`` with a noise variance for each judge. The range and
+    standard deviation are given raw and net; the raw range overstates the disparity,
+    the more so the smaller the caseloads.
 
     With ``grp`` (two groups of defendants, the first in sorted order the reference),
-    each judge's gap is :math:`g_j = r_{2j} - r_{1j}`, with :math:`r_{gj}` the share of
-    the :math:`n_{gj}` cases of group :math:`g` before judge :math:`j` that got the
+    each judge's gap is :math:`g_j = r_{2j} - r_{1j}`, with :math:`r_{gj}` the share of the
+    :math:`n_{gj}` cases of group :math:`g` before judge :math:`j` that got the
     decision, and its standard error is
 
     .. math::
@@ -46664,13 +46682,13 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
        s_j = \\sqrt{r_{1j} (1 - r_{1j}) / n_{1j} + r_{2j} (1 - r_{2j}) / n_{2j}};
 
     the judges with both groups and :math:`s_j > 0` give the weighted mean gap
-    :math:`\\bar g = \\sum w_j g_j / \\sum w_j` (``pooled``), :math:`w_j = 1 / s_j^2`,
-    Cochran's heterogeneity statistic :math:`Q_g = \\sum w_j (g_j - \\bar g)^2` on their
-    number less one degrees of freedom, and the between-judge variance of the gap
-    :math:`\\max(0, (Q_g - df) / (\\sum w - \\sum w^2 / \\sum w))`. Gaps that differ across
-    judges, all of whom see the same mix of cases, are the evidence of differential
-    treatment that Abrams, Bertrand and Mullainathan (2012) look for; the gaps are
-    within judges, not adjusted for strata.
+    :math:`\\bar g = \\sum w_j g_j / \\sum w_j` (``pooled``), :math:`w_j = 1 / s_j^2`, Cochran's
+    heterogeneity statistic :math:`Q_g = \\sum w_j (g_j - \\bar g)^2` on their number less one
+    degrees of freedom, and the between-judge variance of the gap
+    :math:`\\max(0, (Q_g - df) / (\\sum w - \\sum w^2 / \\sum w))`. Gaps that differ across judges, all
+    of whom see the same mix of cases, are the evidence of differential treatment that
+    Abrams, Bertrand and Mullainathan (2012) look for; the gaps are within judges, not
+    adjusted for strata.
 
     How the pieces relate: ``jmono()`` checks the monotonicity a judge-leniency design
     rests on; ``jdgiv()`` uses the leniency as an instrument for the effect of the
@@ -46692,14 +46710,14 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
     Leniency groups (``q``; Kleinberg et al. 2018, section IV.B): in each stratum the
     judges are ordered by their rate of ``d = 1``, largest first (equal rates by the
     judge's label in byte order), and the judge in position :math:`p` of :math:`J` gets
-    group :math:`\\lceil q p / J \\rceil`: quantiles of judges, not of cases. A stratum
-    with fewer than ``q`` judges gets no groups (``NA``). This is the rule
-    ``cntrct()``, ``rernkr()``, ``jdgbal()`` and ``jdgdm()`` apply when they are not
-    given ``len``, with one weight per case, so ``len`` here can be passed to them.
-    ``loo`` is the leave-one-out leniency of each case, the rate of its judge in its
-    stratum over the judge's other cases there, :math:`(D_{jc} - d_i) / (n_{jc} - 1)`
-    (``NA`` for a judge with one case in the stratum), the instrument of the
-    judge-leniency designs (see ``jdgiv()``).
+    group :math:`\\lceil q p / J \\rceil`: quantiles of judges, not of cases. A stratum with
+    fewer than ``q`` judges gets no groups (``NA``). This is the rule ``cntrct()``,
+    ``rernkr()``, ``jdgbal()`` and ``jdgdm()`` apply when they are not given ``len``,
+    with one weight per case, so ``len`` here can be passed to them. ``loo`` is the
+    leave-one-out leniency of each case, the rate of its judge in its stratum over the
+    judge's other cases there, :math:`(D_{jc} - d_i) / (n_{jc} - 1)` (``NA`` for a judge with
+    one case in the stratum), the instrument of the judge-leniency designs (see
+    ``jdgiv()``).
 
     Kleinberg et al. (2018, sec. IV.B) form such leniency quintiles of judges within
     cells of borough, court house, year, month and day of week, after a permutation
@@ -46828,21 +46846,22 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     less its block's mean (the plain ranks, and the Wilcoxon rank-sum test, without
     blocks).
 
-    When the design has at most ``nperm`` assignments (:math:`\\prod_b
-    \\binom{m_b}{n_{1b}}`) all are enumerated and the p-value is the share at least as
-    extreme as the observed one, the observed assignment included. Otherwise ``nperm``
-    assignments are drawn, block by block the units with the smallest of uniforms from
-    ``cunif()`` at ``seed`` (the same draws in every language), and :math:`p = (1 + k)
-    / (1 + nperm)` with :math:`k` of them at least as extreme (Phipson and Smyth 2010).
-    Values within :math:`10^{-9}(|T| + \\max|v|)` of the observed one count as at least
-    as extreme. The two-sided p-value is twice the smaller one-sided one, at most 1.
+    When the design has at most ``nperm`` assignments
+    (:math:`\\prod_b \\binom{m_b}{n_{1b}}`) all are enumerated and the p-value is the
+    share at least as extreme as the observed one, the observed assignment included.
+    Otherwise ``nperm`` assignments are drawn, block by block the units with the
+    smallest of uniforms from ``cunif()`` at ``seed`` (the same draws in every
+    language), and :math:`p = (1 + k) / (1 + nperm)` with :math:`k` of them at least as extreme
+    (Phipson and Smyth 2010). Values within :math:`10^{-9}(|T| + \\max|v|)` of the
+    observed one count as at least as extreme. The two-sided p-value is twice the
+    smaller one-sided one, at most 1.
 
     With ``stat = "diff"`` the statistic of :math:`y - \\tau z` under an assignment
     :math:`\\pi` is :math:`a_\\pi - \\tau b_\\pi`, with :math:`a_\\pi = T(\\pi, y)` and
     :math:`b_\\pi = T(\\pi, z) \\le 1`, so each one-sided p-value is a step function of
-    :math:`\\tau` that jumps at :math:`\\tau_\\pi = (a_\\pi - T_0) / (b_\\pi - 1)`: the ends
-    of the interval are order statistics of the :math:`\\tau_\\pi`, exactly. With ``stat
-    = "rank"`` they are found by 60 bisections between :math:`\\pm 2 (\\max y - \\min y)`.
+    :math:`\\tau` that jumps at :math:`\\tau_\\pi = (a_\\pi - T_0) / (b_\\pi - 1)`: the ends of the
+    interval are order statistics of the :math:`\\tau_\\pi`, exactly. With
+    ``stat = "rank"`` they are found by 60 bisections between :math:`\\pm 2 (\\max y - \\min y)`.
     The interval at ``level`` is two-sided for ``alt = "two.sided"`` (each end at
     :math:`(1 - level) / 2`) and one-sided otherwise. When too few assignments exist to
     reject anything, an end is infinite: the honest answer.
@@ -46856,27 +46875,28 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
     **Matched pairs with a binary outcome (``stat = "ratio"``)**
 
     For a paired audit or correspondence study (two testers who differ in the treatment
-    apply to the same employer or landlord; ``y`` is 1 for a callback), ``stat =
-    "ratio"`` reports the ratio of the callback rates of the two arms, ``est`` :math:`=
-    \\sum_i y_{1i} / \\sum_i y_{0i}` (the arms have one unit per pair), and the exact
+    apply to the same employer or landlord; ``y`` is 1 for a callback),
+    ``stat = "ratio"`` reports the ratio of the callback rates of the two arms, ``est``
+    :math:`= \\sum_i y_{1i} / \\sum_i y_{0i}` (the arms have one unit per pair), and the exact
     McNemar test (McNemar 1947). With :math:`n_{10}` the pairs where only the treated
     unit has a callback and :math:`n_{01}` those where only the control has one, the
     concordant pairs add the same to both arms under every assignment, so the
     randomisation distribution of the statistic under no effect is that of
-    :math:`n_{10}` given :math:`n_d = n_{10} + n_{01}`: binomial with size :math:`n_d`
-    and chance 1/2. ``p`` is :math:`\\Pr(X \\ge n_{10})` for ``"greater"``, :math:`\\Pr(X
-    \\le n_{10})` for ``"less"``, and twice the smaller, at most 1, for ``"two.sided"``,
-    exactly, whatever ``nperm``. ``stat`` is :math:`\\hat\\psi = n_{10} / n_{01}`, the
-    ratio of the two kinds of discordant pairs (the conditional odds ratio of matched
-    pairs), and ``lo``, ``hi`` the interval for :math:`\\psi = \\pi / (1 - \\pi)` that
-    inverts the same test for every :math:`\\pi`, the chance that a discordant pair
-    favours the treated unit: the Clopper and Pearson (1934) interval for :math:`\\pi`,
-    :math:`[B_{\\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \\alpha/2}(n_{10} + 1, n_{01})]`
-    with :math:`B_q` the beta quantile (one-sided at :math:`\\alpha` for the one-sided
+    :math:`n_{10}` given :math:`n_d = n_{10} + n_{01}`: binomial with size :math:`n_d` and
+    chance 1/2. ``p`` is :math:`\\Pr(X \\ge n_{10})` for ``"greater"``,
+    :math:`\\Pr(X \\le n_{10})` for ``"less"``, and twice the smaller, at most 1, for
+    ``"two.sided"``, exactly, whatever ``nperm``. ``stat`` is
+    :math:`\\hat\\psi = n_{10} / n_{01}`, the ratio of the two kinds of discordant pairs (the
+    conditional odds ratio of matched pairs), and ``lo``, ``hi`` the interval for
+    :math:`\\psi = \\pi / (1 - \\pi)` that inverts the same test for every :math:`\\pi`, the
+    chance that a discordant pair favours the treated unit: the Clopper and Pearson
+    (1934) interval for :math:`\\pi`,
+    :math:`[B_{\\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \\alpha/2}(n_{10} + 1, n_{01})]` with
+    :math:`B_q` the beta quantile (one-sided at :math:`\\alpha` for the one-sided
     alternatives), mapped to :math:`\\psi`. It is not an interval for the ratio of
-    callback rates: that ratio, :math:`(p_{11} + p_{10}) / (p_{11} + p_{01})`, depends
-    on the concordant pairs too, and no interval is given for it. ``dist`` holds the
-    null probabilities of :math:`n_{10} = 0, \\dots, n_d`, ``nassign`` the
+    callback rates: that ratio, :math:`(p_{11} + p_{10}) / (p_{11} + p_{01})`, depends on the
+    concordant pairs too, and no interval is given for it. ``dist`` holds the null
+    probabilities of :math:`n_{10} = 0, \\dots, n_d`, ``nassign`` the
     :math:`2^{\\text{pairs}}` assignments the binomial sums over, and ``exact`` is
     ``TRUE``.
 
@@ -46982,38 +47002,39 @@ def ltnsq(k: Any = None, y: Any = None, row: Any = None, col: Any = None, trt: A
     Notes
     -----
 
-    To build one, give ``k``. The square starts as the cyclic square :math:`L_{ij} = (i + j) \\bmod k`; its rows, columns and symbols are then permuted at random (the
-    orders of uniforms from ``cunif()`` at ``seed``: rows, columns, Latin symbols,
-    Greek symbols, :math:`k` each). The result is a random square isotopic to the
-    cyclic one, the usual practical randomisation; for :math:`k \\ge 4` it is not a
-    uniform draw from all the Latin squares of order :math:`k` (at :math:`k = 4`, the
-    144 squares of the Klein group are never drawn; Fisher and Yates 1934 enumerate the
+    To build one, give ``k``. The square starts as the cyclic square
+    :math:`L_{ij} = (i + j) \\bmod k`; its rows, columns and symbols are then permuted at
+    random (the orders of uniforms from ``cunif()`` at ``seed``: rows, columns, Latin
+    symbols, Greek symbols, :math:`k` each). The result is a random square isotopic to
+    the cyclic one, the usual practical randomisation; for :math:`k \\ge 4` it is not a
+    uniform draw from all the Latin squares of order :math:`k` (at :math:`k = 4`, the 144
+    squares of the Klein group are never drawn; Fisher and Yates 1934 enumerate the
     squares of order 6). A Graeco-Latin square needs two orthogonal squares. For odd
-    :math:`k` they are :math:`(i + j)` and :math:`(2i + j) \\bmod k`; for :math:`k =
-    2^a`, :math:`a \\ge 2`, :math:`i + j` and :math:`\\alpha i + j` in the field of
-    :math:`2^a` elements (:math:`\\alpha` the class of :math:`x`); for :math:`k = 2^a o`
-    the product of the two. These cover every order from 3 to 26 that is odd or a
-    multiple of 4. No pair exists of order 2 or 6; pairs exist of every other order
-    (Bose, Shrikhande and Parker 1960), but those of orders 10, 14, 18, 22 and 26 need
-    constructions not built here.
+    :math:`k` they are :math:`(i + j)` and :math:`(2i + j) \\bmod k`; for :math:`k = 2^a`,
+    :math:`a \\ge 2`, :math:`i + j` and :math:`\\alpha i + j` in the field of :math:`2^a`
+    elements (:math:`\\alpha` the class of :math:`x`); for :math:`k = 2^a o` the product of
+    the two. These cover every order from 3 to 26 that is odd or a multiple of 4. No
+    pair exists of order 2 or 6; pairs exist of every other order (Bose, Shrikhande and
+    Parker 1960), but those of orders 10, 14, 18, 22 and 26 need constructions not
+    built here.
 
     To analyse one, give ``y`` with its ``row``, ``col`` and ``trt`` (and ``greek``).
     With :math:`\\bar y` the grand mean and :math:`\\bar y_{r}`, :math:`\\bar y_{c}`,
     :math:`\\bar y_{t}` the means of a row, a column and a treatment, each factor's sum
-    of squares is :math:`k \\sum (\\bar y_{\\cdot} - \\bar y)^2` on :math:`k - 1` degrees
-    of freedom, and the error is what is left of the total, on :math:`(k - 1)(k - 2)`
-    degrees of freedom (:math:`(k - 1)(k - 3)` with Greek symbols). Each factor is
-    tested by :math:`F = MS / MS_E`. Tukey's intervals for every pair of treatments
-    (Montgomery 2013, ch. 3) are :math:`\\bar y_{t'} - \\bar y_t \\pm q_{1 - \\alpha; k,
-    \\nu} \\sqrt{MS_E / k}`, with :math:`q` the quantile of the studentised range and
-    :math:`\\nu` the error's degrees of freedom; the adjusted p-value is the upper tail
-    of the range at :math:`|\\bar y_{t'} - \\bar y_t| / \\sqrt{MS_E / k}`. The
-    distribution of the range is computed here by Gauss-Legendre quadrature of its
-    double integral (16 points on each of 16 panels of :math:`[-8, 8]` for the normal
-    range, 32 panels for the scale), and its quantile by 60 bisections, so that every
-    language gives the same numbers; they agree with ``stats::ptukey()`` to about
-    :math:`10^{-6}`, the accuracy of that function, and with a quadrature on four times
-    as many points to about :math:`10^{-12}`.
+    of squares is :math:`k \\sum (\\bar y_{\\cdot} - \\bar y)^2` on :math:`k - 1` degrees of
+    freedom, and the error is what is left of the total, on :math:`(k - 1)(k - 2)` degrees
+    of freedom (:math:`(k - 1)(k - 3)` with Greek symbols). Each factor is tested by
+    :math:`F = MS / MS_E`. Tukey's intervals for every pair of treatments (Montgomery 2013,
+    ch. 3) are :math:`\\bar y_{t'} - \\bar y_t \\pm q_{1 - \\alpha; k, \\nu} \\sqrt{MS_E / k}`, with
+    :math:`q` the quantile of the studentised range and :math:`\\nu` the error's degrees
+    of freedom; the adjusted p-value is the upper tail of the range at
+    :math:`|\\bar y_{t'} - \\bar y_t| / \\sqrt{MS_E / k}`. The distribution of the range is
+    computed here by Gauss-Legendre quadrature of its double integral (16 points on
+    each of 16 panels of :math:`[-8, 8]` for the normal range, 32 panels for the scale),
+    and its quantile by 60 bisections, so that every language gives the same numbers;
+    they agree with ``stats::ptukey()`` to about :math:`10^{-6}`, the accuracy of that
+    function, and with a quadrature on four times as many points to about
+    :math:`10^{-12}`.
 
     Errors: neither ``k`` nor ``y``; ``k`` not a whole number from 2 to 26; ``graeco``
     not ``TRUE`` or ``FALSE``, or a Graeco-Latin square asked of an order without one
@@ -47080,7 +47101,7 @@ def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
     A list: ``design``, the runs (a data frame of -1 and +1, one column per factor);
     ``gen``, the generators as words; ``defrel``, the defining relation (``""`` for a
     full factorial); ``res``, the resolution (``NA`` for a full factorial); ``alias``,
-    a data frame with the estimable ``effect``s and their ``alias`` chains; and with
+    a data frame with the estimable ``effect``\\ s and their ``alias`` chains; and with
     ``y`` also ``eff``, a data frame (``effect``, ``est``, ``se``, ``t``, ``p``; ``se``
     is Lenth's pseudo standard error and ``p`` is ``NA`` without replicates), ``mean``,
     ``df`` (:math:`R (r - 1)`, or :math:`m / 3` for Lenth's method), ``method``
@@ -47095,26 +47116,27 @@ def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
     -----
 
     The factors are named ``A``, ``B``, ... and coded -1 and +1; the runs are in
-    standard (Yates) order, ``A`` changing fastest. A fraction keeps the first :math:`k - p` factors as a full factorial and sets each added factor to the product of a
-    word of them (``gen``, one word per added factor, such as ``"ABC"`` or ``"E =
-    -ABD"``). The words of the generators and all their products form the defining
+    standard (Yates) order, ``A`` changing fastest. A fraction keeps the first
+    :math:`k - p` factors as a full factorial and sets each added factor to the product
+    of a word of them (``gen``, one word per added factor, such as ``"ABC"`` or
+    ``"E = -ABD"``). The words of the generators and all their products form the defining
     relation :math:`I = \\ldots`; its shortest word is the design's resolution, and each
     estimable effect is aliased with its products with every word.
 
     With responses ``y`` (the runs in standard order, then again for each replicate),
-    the effect of a column :math:`x` of :math:`\\pm 1` is :math:`\\hat\\theta =
-    \\frac{2}{N} \\sum_i x_i y_i`, the mean response at +1 less the mean at -1 (:math:`N`
-    observations); it equals twice the least-squares coefficient of the coded column.
-    With :math:`r \\ge 2` replicates of each of :math:`R` runs, the standard error is
-    :math:`2 s / \\sqrt{N}` with :math:`s^2` the pooled variance within runs on :math:`R
-    (r - 1)` degrees of freedom, and each effect has a t test. Without replicates the
-    :math:`m = R - 1` effects are judged by Lenth's (1989) pseudo standard error:
-    :math:`s_0 = 1.5 \\, \\mathrm{median} |\\hat\\theta_j|`, :math:`PSE = 1.5 \\,
-    \\mathrm{median} \\{ |\\hat\\theta_j| : |\\hat\\theta_j| < 2.5 s_0 \\}`, the margin of
-    error :math:`ME = t_{1 - (1 - level) / 2, m / 3} PSE` and the simultaneous margin
-    :math:`SME = t_{\\gamma, m / 3} PSE` with :math:`\\gamma = (1 + level^{1/m}) / 2`; an
-    effect beyond :math:`ME` is active, one beyond :math:`SME` active with all the
-    others considered together. Daniel's (1959) half-normal plot of the effects is the
+    the effect of a column :math:`x` of :math:`\\pm 1` is
+    :math:`\\hat\\theta = \\frac{2}{N} \\sum_i x_i y_i`, the mean response at +1 less the mean
+    at -1 (:math:`N` observations); it equals twice the least-squares coefficient of
+    the coded column. With :math:`r \\ge 2` replicates of each of :math:`R` runs, the
+    standard error is :math:`2 s / \\sqrt{N}` with :math:`s^2` the pooled variance within
+    runs on :math:`R (r - 1)` degrees of freedom, and each effect has a t test. Without
+    replicates the :math:`m = R - 1` effects are judged by Lenth's (1989) pseudo standard
+    error: :math:`s_0 = 1.5 \\, \\mathrm{median} |\\hat\\theta_j|`,
+    :math:`PSE = 1.5 \\, \\mathrm{median} \\{ |\\hat\\theta_j| : |\\hat\\theta_j| < 2.5 s_0 \\}`, the
+    margin of error :math:`ME = t_{1 - (1 - level) / 2, m / 3} PSE` and the simultaneous margin
+    :math:`SME = t_{\\gamma, m / 3} PSE` with :math:`\\gamma = (1 + level^{1/m}) / 2`; an effect
+    beyond :math:`ME` is active, one beyond :math:`SME` active with all the others
+    considered together. Daniel's (1959) half-normal plot of the effects is the
     graphical form of the same judgement.
 
     Errors: ``k`` not a whole number from 2 to 15; ``gen`` not words of the first
@@ -47185,28 +47207,28 @@ def blndix(x: Any, level: Any = 0.95) -> Any:
     ``x`` is the table of counts with one row per arm (treatment, then control) and one
     column per guess (treatment, control, don't know). With :math:`P_{gj}` the share of
     all participants who guessed :math:`g` in arm :math:`j`, :math:`P_{g+}` the share
-    who guessed :math:`g`, :math:`Q_j = \\sum_g P_{gj}` the share of all participants
-    who are in arm :math:`j` and gave a guess, :math:`P_{dk}` the share who did not
-    know, and weights :math:`w_{gj}` of 0 for a correct and 1/2 for a wrong guess,
-    James, Bloch, Lee, Kraemer and Fuller (1996) compare the observed and expected
+    who guessed :math:`g`, :math:`Q_j = \\sum_g P_{gj}` the share of all participants who
+    are in arm :math:`j` and gave a guess, :math:`P_{dk}` the share who did not know,
+    and weights :math:`w_{gj}` of 0 for a correct and 1/2 for a wrong guess, James,
+    Bloch, Lee, Kraemer and Fuller (1996) compare the observed and expected
     disagreement among those who guessed,
 
     .. math::
 
        P_o = \\sum w_{gj} P_{gj} / (1 - P_{dk}), \\quad P_e = \\sum w_{gj} P_{g+} Q_j / (1 - P_{dk})^2, \\quad \\kappa = (P_o - P_e) / P_e,
 
-    and the index is :math:`BI = (1 + P_{dk} + (1 - P_{dk}) \\kappa) / 2`, with the
-    large-sample variance of their paper. It runs from 0 (every guess right) through
-    0.5 (guesses no better than chance) to 1 (no one knows); James et al. read a value
-    whose upper confidence limit is below 0.5 as a lack of blinding. When every answer
-    is "don't know" the index is 1 with standard error 0.
+    and the index is :math:`BI = (1 + P_{dk} + (1 - P_{dk}) \\kappa) / 2`, with the large-sample
+    variance of their paper. It runs from 0 (every guess right) through 0.5 (guesses no
+    better than chance) to 1 (no one knows); James et al. read a value whose upper
+    confidence limit is below 0.5 as a lack of blinding. When every answer is "don't
+    know" the index is 1 with standard error 0.
 
     Bang, Ni and Davis (2004) give an index per arm: with :math:`n` in the arm,
     :math:`p_c` the share who guessed their arm and :math:`p_w` the share who guessed
-    the other, :math:`BI = p_c - p_w` and :math:`se^2 = (p_c (1 - p_c) + p_w (1 - p_w) + 2 p_c p_w) / n`. It reads 0 as guessing at random (or not knowing), 1 as everyone
-    right (unblinded) and -1 as everyone wrong (unblinded in the opposite direction,
-    sometimes a sign of a strong placebo response). Intervals are normal, two-sided at
-    ``level``.
+    the other, :math:`BI = p_c - p_w` and :math:`se^2 = (p_c (1 - p_c) + p_w (1 - p_w) + 2 p_c p_w) / n`.
+    It reads 0 as guessing at random (or not knowing), 1 as everyone right (unblinded)
+    and -1 as everyone wrong (unblinded in the opposite direction, sometimes a sign of
+    a strong placebo response). Intervals are normal, two-sided at ``level``.
 
     The numbers agree with the 'BI' package (version 1.2.0) of M. Schwartz, which
     writes the table with guesses as rows. They describe beliefs about the assignment,
@@ -47300,16 +47322,17 @@ def rctanc(y: Any, tr: Any, x: Any = None, fam: Any = "gaussian", level: Any = 0
        \\widehat{V}(\\hat\\tau) = \\sum_i a_i^2 \\hat e_i^2 / (1 - h_i),
 
     :math:`a_i` the element for :math:`\\tau` of :math:`(Z'Z)^{-1} Z_i`, :math:`Z` the
-    design matrix of the fit and :math:`Z_i` its :math:`i`th row. Without covariates it
-    is Neyman's (Samii and Aronow 2012). The unadjusted row is the difference in means
-    with Neyman's standard error :math:`\\sqrt{s_1^2 / n_1 + s_0^2 / n_0}`.
+    design matrix of the fit and :math:`Z_i` its :math:`i`\\ th row. Without covariates
+    it is Neyman's (Samii and Aronow 2012). The unadjusted row is the difference in
+    means with Neyman's standard error :math:`\\sqrt{s_1^2 / n_1 + s_0^2 / n_0}`.
 
     With ``fam = "binomial"`` a third row standardises a logistic model of :math:`y` on
     :math:`z` and :math:`x` (fitted by ``lgtreg()``): with :math:`\\hat m_1(x)` and
-    :math:`\\hat m_0(x)` its predictions for every participant as treated and as
-    control, the risk difference is :math:`\\hat\\Delta = \\frac{1}{n} \\sum (\\hat m_1(x_i) - \\hat m_0(x_i))` (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao, Yi and Zhao
-    2023), and its standard error is :math:`\\sqrt{\\sum \\phi_i^2} / n` with the
-    influence function
+    :math:`\\hat m_0(x)` its predictions for every participant as treated and as control,
+    the risk difference is
+    :math:`\\hat\\Delta = \\frac{1}{n} \\sum (\\hat m_1(x_i) - \\hat m_0(x_i))` (Tsiatis, Davidian,
+    Zhang and Lu 2008; Ye, Shao, Yi and Zhao 2023), and its standard error is
+    :math:`\\sqrt{\\sum \\phi_i^2} / n` with the influence function
 
     .. math::
 
@@ -47440,21 +47463,20 @@ def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = 
     Notes
     -----
 
-    After a dose :math:`D` taken at time :math:`\\tau` by mouth (``route = "oral"``),
-    with bioavailability :math:`F`, volume of distribution :math:`V` (litres),
-    absorption rate :math:`k_a = \\ln 2 / t_{1/2,a}` and elimination rate :math:`k_e =
-    \\ln 2 / t_{1/2}`, the concentration at :math:`s = t - \\tau \\ge 0` is Bateman's
-    function
+    After a dose :math:`D` taken at time :math:`\\tau` by mouth (``route = "oral"``), with
+    bioavailability :math:`F`, volume of distribution :math:`V` (litres), absorption
+    rate :math:`k_a = \\ln 2 / t_{1/2,a}` and elimination rate :math:`k_e = \\ln 2 / t_{1/2}`, the
+    concentration at :math:`s = t - \\tau \\ge 0` is Bateman's function
 
     .. math::
 
        C(t) = \\frac{F D k_a}{V (k_a - k_e)} (e^{-k_e s} - e^{-k_a s}),
 
-    or :math:`F D k_e s e^{-k_e s} / V` when :math:`k_a = k_e`; after an intravenous
-    bolus (``"iv"``) it is :math:`D e^{-k_e s} / V` (Gibaldi and Perrier 1982). Doses
-    add (superposition). :math:`V` is ``vd`` times the body weight, or the total volume
-    of the table when it gives one. The area under the curve to infinity is :math:`\\sum
-    F D / (V k_e)`. The peak is the highest concentration after a dose (found by
+    or :math:`F D k_e s e^{-k_e s} / V` when :math:`k_a = k_e`; after an intravenous bolus
+    (``"iv"``) it is :math:`D e^{-k_e s} / V` (Gibaldi and Perrier 1982). Doses add
+    (superposition). :math:`V` is ``vd`` times the body weight, or the total volume of
+    the table when it gives one. The area under the curve to infinity is
+    :math:`\\sum F D / (V k_e)`. The peak is the highest concentration after a dose (found by
     bisection on the derivative between each dose and the single-dose peak time
     :math:`\\ln(k_a / k_e) / (k_a - k_e)` after it). ``tbelow`` is the time at which the
     concentration, falling after the last dose's single-dose peak time, reaches
@@ -47462,7 +47484,7 @@ def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = 
     earlier: read ``conc``).
 
     The concentration is in the unit of ``dose`` per litre: a dose in mg gives mg/L (=
-    :math:`\\mu`g/mL), in :math:`\\mu`g gives :math:`\\mu`g/L (= ng/mL).
+    :math:`\\mu`\\ g/mL), in :math:`\\mu`\\ g gives :math:`\\mu`\\ g/L (= ng/mL).
 
     ``sub`` fills, from published averages, the parameters not given; a value the
     sources below do not give is not filled, and the function asks for it. Oral studies
@@ -47470,7 +47492,7 @@ def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = 
     which gives the same curve.
 
     - ``"psilocin"`` (the active form, after oral psilocybin; give the dose of psilocin, or of psilocybin with ``f`` for its conversion): :math:`t_{1/2}` 1.8 h, the unconjugated psilocin after 25 mg of psilocybin (Becker et al. 2022, table 2; 1.8, 1.4 and 1.8 h after 15, 25 and 30 mg in Holze et al. 2023; Brown et al. 2017 reported 3 h). ``f``, ``vd`` and ``tabs``: not given there.
-    - ``"lsd"``: :math:`t_{1/2}` 2.6 h, :math:`V/F` 46 L in all (not per kg; the subjects weighed 68 kg on average) and :math:`k_a` 1.4 per hour, so :math:`t_{1/2,a} = \\ln 2 / 1.4` h: the geometric means of the one-compartment fit after 100 :math:`\\mu`g by mouth (Dolder et al. 2017, table 1).
+    - ``"lsd"``: :math:`t_{1/2}` 2.6 h, :math:`V/F` 46 L in all (not per kg; the subjects weighed 68 kg on average) and :math:`k_a` 1.4 per hour, so :math:`t_{1/2,a} = \\ln 2 / 1.4` h: the geometric means of the one-compartment fit after 100 :math:`\\mu`\\ g by mouth (Dolder et al. 2017, table 1).
     - ``"mdma"``: :math:`t_{1/2}` 6.9 h and :math:`V/F` 5.5 L/kg after 1.0 mg/kg by mouth (Kolbrich et al. 2008, tables 2-3); ``tabs``: not given (the analysis had no compartments). MDMA's kinetics are not linear: the concentration rises more than in proportion to the dose (de la Torre et al. 2000), which this model does not follow.
     - ``"ketamine"``: :math:`t_{1/2}` 186 min, the terminal half-life of a two-compartment fit, and :math:`F` 0.17 by mouth (0.93 by intramuscular injection) (Clements, Nimmo and Grant 1982); ``vd`` and ``tabs``: not given in that abstract.
 
@@ -47580,7 +47602,7 @@ def psydose(weight: Any = None, dose: Any = None, mush: Any = None, unit: Any = 
     - Psilocybin 0.3, 0.45 and 0.6 mg/kg by mouth, and the fixed 25 mg that their simulation found to approximate the exposure of 0.3 mg/kg (Brown et al. 2017).
     - Psilocybin 20 and 30 mg/70 kg (weight-adjusted), and about 25 mg fixed, in ten studies of 288 participants, where body weight (49 to 113 kg) did not change the subjective effects (Garcia-Romeu et al. 2021).
     - Psilocybin 15, 25 and 30 mg fixed (Holze et al. 2023).
-    - LSD 25, 50, 100 and 200 :math:`\\mu`g by mouth (Holze et al. 2021) and 100 and 200 :math:`\\mu`g (Dolder et al. 2017).
+    - LSD 25, 50, 100 and 200 :math:`\\mu`\\ g by mouth (Holze et al. 2021) and 100 and 200 :math:`\\mu`\\ g (Dolder et al. 2017).
 
     Mushrooms: psilocybin and psilocin together ran from 0.1% to nearly 2% of the dry
     weight across collections of the species in use in the Pacific Northwest (Beug and
@@ -47682,17 +47704,17 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
 
     The amounts used are the finite ones of at least ``lo`` (10 by default, as Nigrini
     2012 drops amounts below 10 from the first-two digits tests); :math:`n` is their
-    number. With :math:`D(x)` the first two digits of :math:`x` (``bdig()`` with ``nd =
-    2``):
+    number. With :math:`D(x)` the first two digits of :math:`x` (``bdig()`` with
+    ``nd = 2``):
 
     The summation test. :math:`S_d` is the sum of the amounts whose first two digits
-    are :math:`d`, :math:`d = 10, \\ldots, 99`; under Benford's law the 90 sums are
-    equal, so each share :math:`S_d / \\sum_k S_k` is expected to be :math:`1 / 90`. A
-    share well above it is a few large amounts, or many amounts of one size.
+    are :math:`d`, :math:`d = 10, \\ldots, 99`; under Benford's law the 90 sums are equal,
+    so each share :math:`S_d / \\sum_k S_k` is expected to be :math:`1 / 90`. A share well
+    above it is a few large amounts, or many amounts of one size.
 
-    The last-two digits test. :math:`L(x) = \\lfloor x \\rfloor \\bmod 100`, of the
-    amounts from 10 to :math:`2^{53}` (where doubles stop holding every whole number);
-    the 100 values are expected to be equally frequent, and
+    The last-two digits test. :math:`L(x) = \\lfloor x \\rfloor \\bmod 100`, of the amounts from
+    10 to :math:`2^{53}` (where doubles stop holding every whole number); the 100
+    values are expected to be equally frequent, and
 
     .. math::
 
@@ -47706,10 +47728,10 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
     their share of :math:`n`.
 
     The conformity of the first, second and first-two digits by the mean absolute
-    deviation :math:`MAD = (1 / K) \\sum_d |p_d - e_d|` over the :math:`K` digits: for
-    the first and first-two digits the ``mad`` of ``bnft()``; for the second digit,
-    with :math:`p_d` the share of second digits :math:`d = 0, \\ldots, 9` and :math:`e_d
-    = \\sum_{k=1}^{9} \\log_{10}(1 + 1 / (10 k + d))`. The labels are Nigrini's (2012,
+    deviation :math:`MAD = (1 / K) \\sum_d |p_d - e_d|` over the :math:`K` digits: for the first
+    and first-two digits the ``mad`` of ``bnft()``; for the second digit, with
+    :math:`p_d` the share of second digits :math:`d = 0, \\ldots, 9` and
+    :math:`e_d = \\sum_{k=1}^{9} \\log_{10}(1 + 1 / (10 k + d))`. The labels are Nigrini's (2012,
     table 7.1): first digits below 0.006 close conformity, below 0.012 acceptable,
     below 0.015 marginally acceptable, from 0.015 nonconformity; second digits 0.008,
     0.010 and 0.012; first-two digits 0.0012, 0.0018 and 0.0022. A value at a cut-off
@@ -47856,24 +47878,24 @@ def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
     The round number test. The amounts are recorded to ``dp`` decimals; an amount is a
     multiple of :math:`m` when :math:`\\mathrm{round}(x 10^{dp})` is a multiple of
     :math:`m 10^{dp}`. When the amounts are spread smoothly over many multiples of
-    :math:`m`, each is one with probability :math:`p_0 = 1 / (m 10^{dp})`, so with
-    :math:`k` multiples among :math:`n` amounts the p-value is the upper binomial tail
+    :math:`m`, each is one with probability :math:`p_0 = 1 / (m 10^{dp})`, so with :math:`k`
+    multiples among :math:`n` amounts the p-value is the upper binomial tail
     :math:`P(K \\ge k)`, :math:`K \\sim \\mathrm{Binomial}(n, p_0)`.
 
     The limit test, with a limit :math:`L` and a band of width :math:`w`: :math:`n_b`
-    amounts in :math:`[L - w, L)` and :math:`n_a` in :math:`[L, L + w)`. A smooth
-    density gives about as many in each narrow band, so the p-value is :math:`P(B \\ge
-    n_b)`, :math:`B \\sim \\mathrm{Binomial}(n_b + n_a, 1/2)` (``NA`` with both bands
-    empty). The band is ``w``, a tenth of the limit by default (9,000 to 9,999.99 under
-    10,000): a choice of the analyst, not a rule of law; a band too wide holds the
-    slope of the density as well. The density test of McCrary (2008), ``rddens()`` with
-    its own binsize and bandwidth on the logarithms of the amounts at :math:`\\log L`
-    (amounts spread over orders of magnitude have a smooth density on that scale, and a
-    gap on either), asks the same of the whole spread of the amounts: :math:`\\theta`,
-    the log of the density just above the limit less the log just below, is negative
-    when amounts are held under it; its p-value is two-sided. It is ``NA`` where the
-    density cannot be estimated (fewer than 10 amounts, or a side of the limit with too
-    few bins).
+    amounts in :math:`[L - w, L)` and :math:`n_a` in :math:`[L, L + w)`. A smooth density
+    gives about as many in each narrow band, so the p-value is :math:`P(B \\ge n_b)`,
+    :math:`B \\sim \\mathrm{Binomial}(n_b + n_a, 1/2)` (``NA`` with both bands empty). The
+    band is ``w``, a tenth of the limit by default (9,000 to 9,999.99 under 10,000): a
+    choice of the analyst, not a rule of law; a band too wide holds the slope of the
+    density as well. The density test of McCrary (2008), ``rddens()`` with its own
+    binsize and bandwidth on the logarithms of the amounts at :math:`\\log L` (amounts
+    spread over orders of magnitude have a smooth density on that scale, and a gap on
+    either), asks the same of the whole spread of the amounts: :math:`\\theta`, the log
+    of the density just above the limit less the log just below, is negative when
+    amounts are held under it; its p-value is two-sided. It is ``NA`` where the density
+    cannot be estimated (fewer than 10 amounts, or a side of the limit with too few
+    bins).
 
     Errors: ``x`` not numeric; ``by`` not ``NULL`` or of the length of ``x``; no
     positive amount; ``dp`` not a whole number from 0 to 6; ``mult`` not positive whole
@@ -47954,10 +47976,10 @@ def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
     not have, or has twice).
 
     In symbols, with :math:`\\kappa_S(i)` the text of the columns :math:`S` of row
-    :math:`i`, the same-same-same groups are the classes of :math:`\\{i : \\kappa_{S \\cup
-    D}(i) = \\kappa_{S \\cup D}(i')\\}` with at least two rows, and the
-    same-same-different groups the classes of :math:`\\kappa_S` with at least two rows
-    among which :math:`\\kappa_D` takes at least two values (:math:`S` = ``same``,
+    :math:`i`, the same-same-same groups are the classes of
+    :math:`\\{i : \\kappa_{S \\cup D}(i) = \\kappa_{S \\cup D}(i')\\}` with at least two rows, and
+    the same-same-different groups the classes of :math:`\\kappa_S` with at least two
+    rows among which :math:`\\kappa_D` takes at least two values (:math:`S` = ``same``,
     :math:`D` = ``diff``). Without ``diff``, only the first kind, on :math:`S`.
 
     **References**
@@ -48011,8 +48033,8 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
     long
         ``TRUE`` (the default) for wide to long, ``FALSE`` for long to wide.
     time
-        The name of the period column: made in the long result, read when ``long =
-        FALSE`` (default ``"time"``).
+        The name of the period column: made in the long result, read when
+        ``long = FALSE`` (default ``"time"``).
     keep
         ``NULL`` or the names of columns measured once per person, repeated on each of
         the person's rows.
@@ -48023,13 +48045,13 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
 
     Returns
     -------
-    With ``long = TRUE``, a data frame of one row per person and period, in the order
-    of the persons and then of the periods: ``id``, ``time``, the ``keep`` columns,
-    then one column per item in the order of their first column; attribute
-    ``"unparsed"`` (character, the names left out; empty when none). ``time`` is
-    numeric; a code column is numeric, any other item column keeps its type. Persons
-    are in their order in ``d``. With ``long = FALSE``, a data frame of one row per
-    person: ``id``, ``keep``, then for each item one column per period.
+    With ``long = TRUE``, a data frame of one row per person and period, in the order of
+    the persons and then of the periods: ``id``, ``time``, the ``keep`` columns, then
+    one column per item in the order of their first column; attribute ``"unparsed"``
+    (character, the names left out; empty when none). ``time`` is numeric; a code
+    column is numeric, any other item column keeps its type. Persons are in their order
+    in ``d``. With ``long = FALSE``, a data frame of one row per person: ``id``,
+    ``keep``, then for each item one column per period.
 
     .. rdoc end
 
@@ -48040,8 +48062,8 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
     -----
 
     A column's name is read as ``<item><sep><prefix><period>`` (``pos = "end"``, the
-    default) or ``<prefix><period><sep><item>`` (``pos = "start"``), the period being
-    one or more digits, read as a number (so ``"04"`` is the period 4). ``sep`` and
+    default) or ``<prefix><period><sep><item>`` (``pos = "start"``), the period being one
+    or more digits, read as a number (so ``"04"`` is the period 4). ``sep`` and
     ``prefix`` are plain text, not patterns, and either may be empty. A column whose
     name does not have that form, and is neither ``id`` nor in ``keep``, is left out
     and listed in the attribute ``"unparsed"`` of the result: a variable measured once
@@ -48050,19 +48072,19 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
 
     Every person gets a row for every period found in any column name; an item not
     measured in a period (a question asked in some years only) is ``NA`` there, so
-    missing periods stay visible. With ``codes = TRUE`` (the default) a text column
-    whose values are all labelled codes, as ``"(1) Yes"``, or empty, becomes the
-    numbers of the codes, an empty value ``NA``: the form of the ICPSR text exports.
+    missing periods stay visible. With ``codes = TRUE`` (the default) a text column whose
+    values are all labelled codes, as ``"(1) Yes"``, or empty, becomes the numbers of
+    the codes, an empty value ``NA``: the form of the ICPSR text exports.
 
-    Back to wide (``long = FALSE``), each column other than ``id``, ``time`` and
-    ``keep`` becomes one column per period, named in the same pattern (the period
-    written as R writes the number); ``keep`` takes each person's first value.
+    Back to wide (``long = FALSE``), each column other than ``id``, ``time`` and ``keep``
+    becomes one column per period, named in the same pattern (the period written as R
+    writes the number); ``keep`` takes each person's first value.
 
     Errors: ``d`` not a data frame; ``id``, ``time`` or a ``keep`` name that is not a
     column; ``sep`` or ``prefix`` not one piece of text; no column whose name has the
     pattern; two columns for one item and period; an item named as ``id``, ``time`` or
-    a ``keep`` column; a person with two rows for one period (``long = FALSE``);
-    ``time`` not numeric.
+    a ``keep`` column; a person with two rows for one period (``long = FALSE``); ``time``
+    not numeric.
 
     **References**
 
@@ -48166,14 +48188,13 @@ def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
     shrinks.
 
     For the population, by period: ``n`` observed, ``off`` with an offence,
-    participation ``prev = off / n``, cumulative participation ``cum`` (the share of
-    those observed in the period who have offended in it or in an earlier observed
-    period; its denominator is those observed in the period, so with persons who enter
-    or leave observation at different periods it can fall from one period to the next),
-    ``lambda``, offences per offender in the period, and ``rate = prev * lambda``,
-    offences per person, which by age is the aggregate age-crime curve (Farrington
-    1986). With :math:`n_t` persons observed in period :math:`t` and :math:`o_t` of
-    them offending,
+    participation ``prev = off / n``, cumulative participation ``cum`` (the share of those
+    observed in the period who have offended in it or in an earlier observed period;
+    its denominator is those observed in the period, so with persons who enter or leave
+    observation at different periods it can fall from one period to the next),
+    ``lambda``, offences per offender in the period, and ``rate = prev * lambda``, offences
+    per person, which by age is the aggregate age-crime curve (Farrington 1986). With
+    :math:`n_t` persons observed in period :math:`t` and :math:`o_t` of them offending,
 
     .. math::
 
@@ -48332,12 +48353,12 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     picked, summed per interview with their series counts, the sums merged onto the
     person or household file (0 for an interview without any), and divided by the
     interview's weight, the victimisation adjustment factor of its section 2.2.4 times
-    the count. With :math:`y_i = \\sum_{l \\in i, C} v_l`, :math:`x_i = w_i` and :math:`X
-    = \\sum_{i \\in D} w_i`, the linearised values of the rate are :math:`z_i = (y_i - R
-    x_i) / X` inside the domain and 0 outside it, those of the total :math:`z_i = y_i`;
-    with :math:`Z_{hj}` the sum of the :math:`z_i` of first-stage unit :math:`j` of
-    stratum :math:`h` and :math:`\\bar Z_h` their mean over its :math:`n_h` units, the
-    Taylor variance is
+    the count. With :math:`y_i = \\sum_{l \\in i, C} v_l`, :math:`x_i = w_i` and
+    :math:`X = \\sum_{i \\in D} w_i`, the linearised values of the rate are
+    :math:`z_i = (y_i - R x_i) / X` inside the domain and 0 outside it, those of the total
+    :math:`z_i = y_i`; with :math:`Z_{hj}` the sum of the :math:`z_i` of first-stage unit
+    :math:`j` of stratum :math:`h` and :math:`\\bar Z_h` their mean over its :math:`n_h`
+    units, the Taylor variance is
 
     .. math::
 
@@ -48365,17 +48386,17 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
 
     Pooled years (``pool``, each element the years of one estimate) are estimated
     together. With :math:`Y` the years pooled, a pooled total is the total of all of
-    them, :math:`\\hat t_Y = \\sum_{y \\in Y} \\hat t_y` (divide it and its standard error
-    by the number of years for an annual average), and a pooled rate is the
-    victimisations of all the years over the interviews of all the years, :math:`R_Y =
-    1000 \\sum_y \\hat t_y / \\sum_y \\hat N_y`, an average annual rate, the years weighted
-    by their populations. The same first-stage units are used for every year of a Year
-    Group, so the years of a group are correlated and those of different groups are
-    independent: the strata are then the pairs (Year Group, ``V2117``), written
-    ``group:V2117``, with ``V2118`` within them (Williams et al. 2015, exhibits 2.2A
-    and 2.2.2A; Shook-Sa, Couzens and Berzofsky 2015, section 2.1). ``ygrp`` gives the
-    first year of each Year Group and, last, the year after the last one, ``Inf`` for a
-    last group without an end. Its default ``c(1993, 1997, 2006, 2016, Inf)`` is the
+    them, :math:`\\hat t_Y = \\sum_{y \\in Y} \\hat t_y` (divide it and its standard error by the
+    number of years for an annual average), and a pooled rate is the victimisations of
+    all the years over the interviews of all the years,
+    :math:`R_Y = 1000 \\sum_y \\hat t_y / \\sum_y \\hat N_y`, an average annual rate, the years
+    weighted by their populations. The same first-stage units are used for every year
+    of a Year Group, so the years of a group are correlated and those of different
+    groups are independent: the strata are then the pairs (Year Group, ``V2117``),
+    written ``group:V2117``, with ``V2118`` within them (Williams et al. 2015, exhibits
+    2.2A and 2.2.2A; Shook-Sa, Couzens and Berzofsky 2015, section 2.1). ``ygrp`` gives
+    the first year of each Year Group and, last, the year after the last one, ``Inf``
+    for a last group without an end. Its default ``c(1993, 1997, 2006, 2016, Inf)`` is the
     three groups of the sources, 1993 to 1996 (Williams et al.; the guide's design
     variables start in 1994), 1997 to 2005 and 2006 to 2015 (the guide, section 2.1,
     which places 2013 to 2015 in the third group), and the years from 2016 on as one
@@ -48384,48 +48405,47 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     group is this package's reading, that the sample of first-stage units phased in
     from 2016 is one design, so that its years share their units and are correlated.
     Give ``ygrp`` to say otherwise: more boundaries where the survey's documentation of
-    a later year names a new sample, or ``c(1993, 1997, 2006, 2016)`` to have the
-    pooled years from 2016 on refused. A year in no group is refused with the ``ygrp``
-    to give. A single year needs no Year Group.
+    a later year names a new sample, or ``c(1993, 1997, 2006, 2016)`` to have the pooled
+    years from 2016 on refused. A year in no group is refused with the ``ygrp`` to
+    give. A single year needs no Year Group.
 
     ``var = "brr"`` gives the standard error by balanced repeated replication (Williams
     et al. 2015, section 2.2.3): each half-sample takes one of the two first-stage
-    units of every stratum, the weights of that unit are multiplied by :math:`2 - k`
-    and those of the other by :math:`k`, the estimate is computed again on each of the
+    units of every stratum, the weights of that unit are multiplied by :math:`2 - k` and
+    those of the other by :math:`k`, the estimate is computed again on each of the
     :math:`G` half-samples, and
 
     .. math::
 
        V_{BRR} = \\frac{1}{G (1 - k)^2} \\sum_{g = 1}^{G} (\\hat\\theta_g - \\hat\\theta)^2.
 
-    With :math:`k = 0` (``fay = 0``, the default) the weights are doubled and set to
-    zero and :math:`V_{BRR}` is the formula of Williams et al.; a :math:`k` between 0
-    and 1 is Fay's method, which BJS uses (Tapp and Coen 2025, Methodology; Wolter
-    2007, chapter 3). The sources name Fay's method but no coefficient, so the default
-    is the construction they write out. The half-samples are in full orthogonal
-    balance: with the :math:`H` strata in the order they first appear and :math:`G` the
-    smallest power of 2 above :math:`H`, half-sample :math:`g` takes the first unit of
-    stratum :math:`h` (in the order the units first appear) when :math:`(-1)^{b(g - 1,
-    h)} = 1`, :math:`b(g - 1, h)` the number of bits that :math:`g - 1` and :math:`h`
-    share, the entry of row :math:`g` and column :math:`h + 1` of Sylvester's Hadamard
-    matrix of order :math:`G` (Wolter 2007, chapter 3). The half-samples come from
-    ``V2117`` and ``V2118`` (or the strata of the Year Groups), as Williams et al.
-    built them, so no replicate weights are needed; every stratum must have exactly two
-    first-stage units. For a total, BRR and Taylor give the same variance, whatever
-    :math:`k`: with :math:`d_h = Z_{h1} - Z_{h2}` and :math:`\\epsilon_{gh} = \\pm 1` as
-    half-sample :math:`g` takes the first or the second unit of stratum :math:`h`,
-    :math:`\\hat\\theta_g - \\hat\\theta = (1 - k) \\sum_h \\epsilon_{gh} d_h`; the columns
-    of the Hadamard matrix are orthogonal, :math:`\\sum_g \\epsilon_{gh} \\epsilon_{gh'} =
-    0` for :math:`h \\ne h'`, so :math:`V_{BRR} = \\sum_h d_h^2`, and with :math:`n_h =
-    2`, :math:`V_{TSL} = \\sum_h 2 \\cdot 2 (d_h / 2)^2 = \\sum_h d_h^2` (Wolter 2007,
-    chapter 3).
+    With :math:`k = 0` (``fay = 0``, the default) the weights are doubled and set to zero
+    and :math:`V_{BRR}` is the formula of Williams et al.; a :math:`k` between 0 and 1
+    is Fay's method, which BJS uses (Tapp and Coen 2025, Methodology; Wolter 2007,
+    chapter 3). The sources name Fay's method but no coefficient, so the default is the
+    construction they write out. The half-samples are in full orthogonal balance: with
+    the :math:`H` strata in the order they first appear and :math:`G` the smallest
+    power of 2 above :math:`H`, half-sample :math:`g` takes the first unit of stratum
+    :math:`h` (in the order the units first appear) when :math:`(-1)^{b(g - 1, h)} = 1`,
+    :math:`b(g - 1, h)` the number of bits that :math:`g - 1` and :math:`h` share, the entry
+    of row :math:`g` and column :math:`h + 1` of Sylvester's Hadamard matrix of order
+    :math:`G` (Wolter 2007, chapter 3). The half-samples come from ``V2117`` and
+    ``V2118`` (or the strata of the Year Groups), as Williams et al. built them, so no
+    replicate weights are needed; every stratum must have exactly two first-stage
+    units. For a total, BRR and Taylor give the same variance, whatever :math:`k`: with
+    :math:`d_h = Z_{h1} - Z_{h2}` and :math:`\\epsilon_{gh} = \\pm 1` as half-sample :math:`g`
+    takes the first or the second unit of stratum :math:`h`,
+    :math:`\\hat\\theta_g - \\hat\\theta = (1 - k) \\sum_h \\epsilon_{gh} d_h`; the columns of the
+    Hadamard matrix are orthogonal, :math:`\\sum_g \\epsilon_{gh} \\epsilon_{gh'} = 0` for
+    :math:`h \\ne h'`, so :math:`V_{BRR} = \\sum_h d_h^2`, and with :math:`n_h = 2`,
+    :math:`V_{TSL} = \\sum_h 2 \\cdot 2 (d_h / 2)^2 = \\sum_h d_h^2` (Wolter 2007, chapter 3).
 
-    ``var = "jkn"`` is the stratified delete-one jackknife, for the files whose strata
-    do not all have two first-stage units (from 2017 on some pseudo-strata have three,
-    and balanced half-samples cannot be formed): replicate :math:`(h, j)` leaves
-    first-stage unit :math:`j` of stratum :math:`h` out and multiplies the weights of
-    the other units of the stratum by :math:`n_h / (n_h - 1)`, the estimate is computed
-    again on each, :math:`\\hat\\theta_{(hj)}`, and
+    ``var = "jkn"`` is the stratified delete-one jackknife, for the files whose strata do
+    not all have two first-stage units (from 2017 on some pseudo-strata have three, and
+    balanced half-samples cannot be formed): replicate :math:`(h, j)` leaves first-stage
+    unit :math:`j` of stratum :math:`h` out and multiplies the weights of the other
+    units of the stratum by :math:`n_h / (n_h - 1)`, the estimate is computed again on
+    each, :math:`\\hat\\theta_{(hj)}`, and
 
     .. math::
 
@@ -48440,9 +48460,9 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     error ``cv`` above ``cvmax``, or 10 or fewer victimisations in the estimate
     (``nvic``), counted with their series as the guide prescribes (Shook-Sa, Couzens
     and Berzofsky 2015, section 4). The default ``cvmax = 30`` is the rule Williams et
-    al. (2015, section 3.3) and the guide (sections 4.1 and 4.3) recommend; ``cvmax =
-    50`` gives the rule printed in BJS's bulletins ("Estimate is based on 10 or fewer
-    sample cases, or coefficient of variation is greater than 50%", Tapp and Coen
+    al. (2015, section 3.3) and the guide (sections 4.1 and 4.3) recommend;
+    ``cvmax = 50`` gives the rule printed in BJS's bulletins ("Estimate is based on 10 or
+    fewer sample cases, or coefficient of variation is greater than 50%", Tapp and Coen
     2025). The guide also recommends that an estimate that rounds to 0 at the digits
     shown not be displayed (BJS prints a dash, section 4): the result is a plain data
     frame, so that rule is left to the table that shows it.
@@ -48457,8 +48477,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
        \\hat\\theta \\exp(-q\\, s / \\hat\\theta), \\qquad \\hat\\theta \\exp(q\\, s / \\hat\\theta),
 
     :math:`s` the standard error: never below 0, and a point at 0 for an estimate of 0.
-    ``ci = "wald"`` is :math:`\\hat\\theta \\pm q s`, which for a rare crime or a small
-    domain can go below 0.
+    ``ci = "wald"`` is :math:`\\hat\\theta \\pm q s`, which for a rare crime or a small domain
+    can go below 0.
 
     The types of crime are those of BJS, from the type-of-crime code ``V4529`` (BJS,
     "NCVS type of crime" recodes): ``"violent"`` (codes 1 to 20), ``"rsa"`` rape or
@@ -48477,13 +48497,14 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     persons victimised in the incident as the respondent reported it; for a property
     crime, whose victim is the household, the incident weight is the series-adjusted
     victimisation weight itself (BJS 2017, chapter 5, "Series crimes" and "Multiple
-    victims"; Tapp and Coen 2025, Methodology). The total is :math:`\\hat t = \\sum_{l
-    \\in C, D} u_l` (BJS 2017, chapter 6, "Total crime estimates"), with the variance of
-    a total above. The incident weight is read from ``SERIES_IWEIGHT`` of the incident
-    records of the concatenated file, ICPSR 38604 (BJS's series incident weight, kept
-    by ``ncvjn()`` as ``winc``); without that column a property crime takes the
-    series-adjusted victimisation weight and a personal crime is refused. ``nvic``
-    still counts the victimisations of the estimate.
+    victims"; Tapp and Coen 2025, Methodology). The total is
+    :math:`\\hat t = \\sum_{l \\in C, D} u_l` (BJS 2017, chapter 6, "Total crime estimates"),
+    with the variance of a total above. The incident weight is read from
+    ``SERIES_IWEIGHT`` of the incident records of the concatenated file, ICPSR 38604
+    (BJS's series incident weight, kept by ``ncvjn()`` as ``winc``); without that
+    column a property crime takes the series-adjusted victimisation weight and a
+    personal crime is refused. ``nvic`` still counts the victimisations of the
+    estimate.
 
     ``est = "prev"`` is the prevalence: the percentage of persons (personal crimes) or
     households (property crimes) victimised at least once in the year, ``prev``, and
@@ -48518,20 +48539,20 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     taken where a file gives several, whatever the order of its records; a person or
     household with more than two interviews in a year of the estimate is refused (the
     groups of the method are those of one or two), with the number of such persons and
-    never their identifiers; when no victim has exactly one victimisation, :math:`f_1 =
-    1`, and the bounding factor is 1 without interviews in time in sample 1 or without
-    a victim among them, the mean being over the times 2 to 7 present. The standard
-    errors treat the prevalence weights as fixed: the linearised values of the ratio
-    are :math:`z_i = p_i (V_{k(i)} - \\hat P / 100) / \\sum_{i \\in D} p_i` in the domain,
-    0 outside it, and of the number :math:`p_i V_{k(i)}`, with the Taylor variance
-    above (BJS computed its prevalence standard errors by Taylor linearisation, Berg
-    and Tapp 2024, Methodology; Berzofsky, Zimmer and Krebs 2024, table 6). With ``var
-    = "brr"`` the weights are built again in each half-sample from its person,
-    household and victimisation weights, as BJS builds its replicate prevalence weights
-    (Berg and Tapp 2024, Methodology). The interval of ``ci = "log"`` is the logit
-    interval of ``ncvpc()``; ``ci = "wald"`` is that of BJS's report (:math:`P \\pm q
-    s`, Berg and Tapp 2024, Methodology); ``rse`` and the flag are those of
-    ``ncvpc()``, ``nvic`` there the victims of the sample.
+    never their identifiers; when no victim has exactly one victimisation,
+    :math:`f_1 = 1`, and the bounding factor is 1 without interviews in time in sample 1
+    or without a victim among them, the mean being over the times 2 to 7 present. The
+    standard errors treat the prevalence weights as fixed: the linearised values of the
+    ratio are :math:`z_i = p_i (V_{k(i)} - \\hat P / 100) / \\sum_{i \\in D} p_i` in the domain, 0
+    outside it, and of the number :math:`p_i V_{k(i)}`, with the Taylor variance above
+    (BJS computed its prevalence standard errors by Taylor linearisation, Berg and Tapp
+    2024, Methodology; Berzofsky, Zimmer and Krebs 2024, table 6). With ``var = "brr"``
+    the weights are built again in each half-sample from its person, household and
+    victimisation weights, as BJS builds its replicate prevalence weights (Berg and
+    Tapp 2024, Methodology). The interval of ``ci = "log"`` is the logit interval of
+    ``ncvpc()``; ``ci = "wald"`` is that of BJS's report (:math:`P \\pm q s`, Berg and Tapp
+    2024, Methodology); ``rse`` and the flag are those of ``ncvpc()``, ``nvic`` there
+    the victims of the sample.
 
     The Taylor standard errors from the public file are the direct method Williams et
     al. (2015) evaluated and recommend; BJS's bulletins give standard errors from
@@ -48642,10 +48663,9 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
         reported to the police, say).
     val
         The codes of ``chr`` that have the characteristic: numbers (a labelled value
-        ``"(1) Yes"`` is read as its code). ``NULL`` (or ``"all"``, the form the
-        command line and the other languages take) gives the whole distribution: the
-        percentage of each code found in the victimisations of the type, one after the
-        other.
+        ``"(1) Yes"`` is read as its code). ``NULL`` (or ``"all"``, the form the command
+        line and the other languages take) gives the whole distribution: the percentage
+        of each code found in the victimisations of the type, one after the other.
     type
         The type of crime: one of the names above, or ``V4529`` codes.
     by
@@ -48689,8 +48709,8 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
 
     Returns
     -------
-    A data frame with a row per year (or pool) and domain (and, with ``val = NULL``,
-    per code, in the column ``val`` after the year): ``year`` (or ``pool``), ``group``
+    A data frame with a row per year (or pool) and domain (and, with ``val = NULL``, per
+    code, in the column ``val`` after the year): ``year`` (or ``pool``), ``group``
     (with ``by``), ``pc`` (percent), ``se``, ``lo``, ``hi``, ``cv``, ``rse``, ``nvic``
     (the victimisations of the denominator, with their series), ``df``, ``flag`` and
     ``zero`` (a percentage of 0); attribute ``"unmatched"`` as for ``ncvrt()``.
@@ -48714,9 +48734,9 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
 
     (Shook-Sa, Couzens and Berzofsky 2015, section 3.1.2). A victimisation whose
     ``chr`` is another code counts in the denominator only. One whose ``chr`` is
-    missing (no code: ``NA``, or text that is not a labelled value) does too with ``na
-    = "denominator"``, the default, which gives the percentages of BJS's bulletins (of
-    all victimisations of the type); ``na = "drop"`` leaves it out of the denominator
+    missing (no code: ``NA``, or text that is not a labelled value) does too with
+    ``na = "denominator"``, the default, which gives the percentages of BJS's bulletins
+    (of all victimisations of the type); ``na = "drop"`` leaves it out of the denominator
     as well, and of ``nvic``, the listwise deletion of the worked examples of the
     guide's appendix F (a Stata ``subpop`` on the non-missing values): the two differ
     in the third digit where few values are missing. A residue code of the file (8 or
@@ -48724,22 +48744,23 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     As for ``ncvrt()``, the victimisations are summed onto the interview that reported
     them, :math:`y_i` those with the characteristic and :math:`x_i` all of the type, so
     that the person or household file gives every first-stage unit (the guide's dummy
-    records, its section 2.1); the linearised values of the ratio are :math:`z_i = (y_i - \\hat p x_i) / \\sum_D x_i` in the domain and 0 outside it, and their Taylor
-    variance is that of ``ncvrt()`` (Williams et al. 2015, section 2.2.2), here by
-    ``svymx()``. ``var = "brr"``, ``var = "jkn"`` (a replicate that keeps none of a
+    records, its section 2.1); the linearised values of the ratio are
+    :math:`z_i = (y_i - \\hat p x_i) / \\sum_D x_i` in the domain and 0 outside it, and their
+    Taylor variance is that of ``ncvrt()`` (Williams et al. 2015, section 2.2.2), here
+    by ``svymx()``. ``var = "brr"``, ``var = "jkn"`` (a replicate that keeps none of a
     domain's victimisations gives ``NaN`` there too), ``pool`` and the Year Groups
-    ``ygrp`` are those of ``ncvrt()``. With ``fay = 0`` a half-sample that keeps none
-    of a small domain's victimisations has no percentage, and the standard error is
-    then ``NaN``: Fay's coefficient above 0 keeps every unit in every half-sample, the
+    ``ygrp`` are those of ``ncvrt()``. With ``fay = 0`` a half-sample that keeps none of
+    a small domain's victimisations has no percentage, and the standard error is then
+    ``NaN``: Fay's coefficient above 0 keeps every unit in every half-sample, the
     reason BJS uses it for rare outcomes (Tapp and Coen 2025, Methodology). A year
     whose interviews lack ``V2117`` or ``V2118`` (2016, and part of 1993) has its
     percentage without a standard error, with a warning, as in ``ncvrt()``.
 
     The interval is the logit-transform interval of Williams et al. (2015, section
-    4.1): with :math:`s` the standard error of :math:`\\hat p`, :math:`z = \\log(\\hat p /
-    (1 - \\hat p))`, :math:`s_z = s / (\\hat p (1 - \\hat p))` and :math:`q` Student's t
-    at ``level`` on the design's degrees of freedom (Williams et al. use 1.96), the
-    limits are
+    4.1): with :math:`s` the standard error of :math:`\\hat p`,
+    :math:`z = \\log(\\hat p / (1 - \\hat p))`, :math:`s_z = s / (\\hat p (1 - \\hat p))` and :math:`q`
+    Student's t at ``level`` on the design's degrees of freedom (Williams et al. use
+    1.96), the limits are
 
     .. math::
 
@@ -48748,9 +48769,9 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     their :math:`100 e^{z}/(1 + e^{z})` written so that it does not overflow; they stay
     within 0 and 100, and a percentage of exactly 0 or 100 gives the point 0 or 100.
 
-    ``rse`` is the percent relative standard error of :math:`\\log P` when :math:`P \\le
-    50` and of :math:`\\log(100 - P)` when :math:`P > 50`, with :math:`S` the standard
-    error of :math:`P`:
+    ``rse`` is the percent relative standard error of :math:`\\log P` when :math:`P \\le 50`
+    and of :math:`\\log(100 - P)` when :math:`P > 50`, with :math:`S` the standard error of
+    :math:`P`:
 
     .. math::
 
@@ -48759,16 +48780,15 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     (Williams et al. 2015, section 3.4). ``flag`` marks an estimate with ``rse`` above
     ``cvmax`` or not defined (a percentage of 100, or of a domain without a
     victimisation), or with 10 or fewer victimisations in the denominator counted with
-    their series (``nvic``): the rule of Williams et al. (2015, section 3.4 and exhibit 5) and the guide (section 4.2) with ``cvmax = 30``. A percentage of 0 has no
-    relative standard error and is not flagged for it: ``zero`` marks it instead, the
-    "rounds to zero" column of the guide's table F-2 (Shook-Sa, Couzens and Berzofsky
-    2015, appendix F, example 8B), an estimate the guide says should not be displayed
-    (BJS prints a dash, its section 4). Only an estimate of exactly 0 is marked:
-    whether a small one rounds to 0 depends on the digits of the table that shows it.
-    ``cv`` is the plain percent relative standard error of :math:`P`, which these
-    sources set aside for percentages because it grows without bound near 0. A domain
-    without a victimisation of the type has no percentage: its row holds ``NaN`` and is
-    flagged.
+    their series (``nvic``): the rule of Williams et al. (2015, section 3.4 and exhibit 5) and the guide (section 4.2) with ``cvmax = 30``. A percentage of 0 has no relative
+    standard error and is not flagged for it: ``zero`` marks it instead, the "rounds to
+    zero" column of the guide's table F-2 (Shook-Sa, Couzens and Berzofsky 2015,
+    appendix F, example 8B), an estimate the guide says should not be displayed (BJS
+    prints a dash, its section 4). Only an estimate of exactly 0 is marked: whether a
+    small one rounds to 0 depends on the digits of the table that shows it. ``cv`` is
+    the plain percent relative standard error of :math:`P`, which these sources set
+    aside for percentages because it grows without bound near 0. A domain without a
+    victimisation of the type has no percentage: its row holds ``NaN`` and is flagged.
 
     ``est = "incident"`` gives the percentage of incidents instead, each victimisation
     weighted by its incident weight (``SERIES_IWEIGHT``, see ``ncvrt()``): the
@@ -48776,8 +48796,8 @@ def ncvpc(inc: Any, pop: Any, chr: Any, val: Any = 1, type: Any = "violent", by:
     bulletins (Tapp and Coen 2025, table 11).
 
     With ``val = NULL`` the percentages of a year and domain are those of one
-    distribution: with ``na = "drop"`` they sum to 100, with ``na = "denominator"`` to
-    100 less the share of the victimisations without a code. Each has its own standard
+    distribution: with ``na = "drop"`` they sum to 100, with ``na = "denominator"`` to 100
+    less the share of the victimisations without a code. Each has its own standard
     error; a code that no victimisation of a domain carries has 0 there.
 
     Errors: those of ``ncvrt()``; ``chr`` not one piece of text or not a column of
@@ -48888,22 +48908,22 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
         the stratified delete-one jackknife of ``ncvrt()``: the difference is computed
         again in each replicate, so the covariance of the two estimates is in it.
     chr
-        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of
-        missing ones, as in ``ncvpc()``.
+        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of missing
+        ones, as in ``ncvpc()``.
     val
-        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of
-        missing ones, as in ``ncvpc()``.
+        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of missing
+        ones, as in ``ncvpc()``.
     na
-        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of
-        missing ones, as in ``ncvpc()``.
+        For ``est = "pc"``, the column of ``inc``, its codes and the treatment of missing
+        ones, as in ``ncvpc()``.
 
     Returns
     -------
     A data frame with a row per comparison: ``a`` and ``b`` (the labels of the years),
     ``ga`` and ``gb`` (the groups, with ``by``), ``ea`` and ``eb`` (the rates per
     1,000, totals, prevalences or percentages in percent or numbers of incidents),
-    ``sea`` and ``seb`` (their standard errors), ``diff`` (:math:`\\hat\\theta_a -
-    \\hat\\theta_b`), ``se`` (its standard error), ``z`` and ``p``.
+    ``sea`` and ``seb`` (their standard errors), ``diff``
+    (:math:`\\hat\\theta_a - \\hat\\theta_b`), ``se`` (its standard error), ``z`` and ``p``.
 
     .. rdoc end
 
@@ -48913,8 +48933,8 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     Notes
     -----
 
-    The hypothesis is :math:`H_0: \\theta_a = \\theta_b` against :math:`\\theta_a \\neq
-    \\theta_b`, tested by
+    The hypothesis is :math:`H_0: \\theta_a = \\theta_b` against
+    :math:`\\theta_a \\neq \\theta_b`, tested by
 
     .. math::
 
@@ -48924,17 +48944,16 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     2.5 and 2.6). The variance of the difference is estimated directly: the two
     estimates are domains of one Taylor linearisation over the interviews of the years
     of ``a`` and ``b`` (see ``ncvrt()``), each interview's linearised value that of
-    :math:`a` less that of :math:`b`, so that :math:`\\widehat V(\\hat\\theta_a -
-    \\hat\\theta_b) = \\widehat V(\\hat\\theta_a) + \\widehat V(\\hat\\theta_b) - 2 \\widehat
-    C(\\hat\\theta_a, \\hat\\theta_b)` with the covariance the shared first-stage units
-    carry. The strata are those of the Year Groups of ``ygrp``, as for pooled years in
-    ``ncvrt()``: years of one group share their first-stage units and are correlated
-    (2004 and 2005), years of different groups are independent (2001 and 2011); 2005
-    and 2006, across the phase-in of a new sample, are in different groups, the
-    approximation the sources make (Williams et al. 2015, section 2.2). Two groups in
-    the same single year need no Year Group. BJS notes that its estimates for 2006
-    should not be compared to other years (Tapp and Coen 2025, figure 1); the test does
-    not refuse them.
+    :math:`a` less that of :math:`b`, so that
+    :math:`\\widehat V(\\hat\\theta_a - \\hat\\theta_b) = \\widehat V(\\hat\\theta_a) + \\widehat V(\\hat\\theta_b) - 2 \\widehat C(\\hat\\theta_a, \\hat\\theta_b)`
+    with the covariance the shared first-stage units carry. The strata are those of the
+    Year Groups of ``ygrp``, as for pooled years in ``ncvrt()``: years of one group
+    share their first-stage units and are correlated (2004 and 2005), years of
+    different groups are independent (2001 and 2011); 2005 and 2006, across the
+    phase-in of a new sample, are in different groups, the approximation the sources
+    make (Williams et al. 2015, section 2.2). Two groups in the same single year need
+    no Year Group. BJS notes that its estimates for 2006 should not be compared to
+    other years (Tapp and Coen 2025, figure 1); the test does not refuse them.
 
     Without ``by`` the two estimates are those of the years ``a`` and ``b``; with
     ``by`` and no ``grp``, one row per group compares the group in ``a`` with itself in
@@ -48942,16 +48961,16 @@ def ncvdf(inc: Any, pop: Any, a: Any, b: Any, type: Any = "violent", by: Any = N
     in ``b``, which may be the same years (two groups of one year, as in the guide to
     generalised variance functions, section 3.1).
 
-    ``est = "prev"`` compares two prevalences (percent), the domains of one
-    linearisation with the prevalence weights of ``prev`` built year by year (see
-    ``ncvrt()``), as BJS's bulletins test the prevalence of one year against another
-    ("significantly different from", Tapp and Coen 2025, figure 3); ``est =
-    "incident"`` two numbers of incidents. ``est = "pc"`` compares two percentages of
-    ``ncvpc()`` (the victimisations of the type whose ``chr`` is among ``val``, with
-    its ``na``): the two ratios are domains of the same linearisation, :math:`z_i =
-    (y_i - \\hat p x_i) / \\sum x_i` within each, so that the covariance of two years of
-    one Year Group is in the standard error of the difference; a percentage of a domain
-    without a victimisation of the type has no test, a row of ``NaN``.
+    ``est = "prev"`` compares two prevalences (percent), the domains of one linearisation
+    with the prevalence weights of ``prev`` built year by year (see ``ncvrt()``), as
+    BJS's bulletins test the prevalence of one year against another ("significantly
+    different from", Tapp and Coen 2025, figure 3); ``est = "incident"`` two numbers of
+    incidents. ``est = "pc"`` compares two percentages of ``ncvpc()`` (the victimisations
+    of the type whose ``chr`` is among ``val``, with its ``na``): the two ratios are
+    domains of the same linearisation, :math:`z_i = (y_i - \\hat p x_i) / \\sum x_i` within each,
+    so that the covariance of two years of one Year Group is in the standard error of
+    the difference; a percentage of a domain without a victimisation of the type has no
+    test, a row of ``NaN``.
 
     The degrees of freedom of the design (first-stage units less strata) are counted on
     the interviews of the years compared. A program that first deletes the records with
@@ -49062,10 +49081,10 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
 
     Returns
     -------
-    With ``table = TRUE``, a list of two data frames, ``par`` and ``rho``. With ``test
-    = FALSE``, a data frame with a row per estimate: ``est``, ``a``, ``b`` and ``c``
-    (the parameters used, pooled for a pooled estimate), ``se``, ``lo``, ``hi`` and
-    ``cv``. With ``test = TRUE``, one row: ``ea``, ``sea``, ``eb``, ``seb``, ``diff``
+    With ``table = TRUE``, a list of two data frames, ``par`` and ``rho``. With
+    ``test = FALSE``, a data frame with a row per estimate: ``est``, ``a``, ``b`` and
+    ``c`` (the parameters used, pooled for a pooled estimate), ``se``, ``lo``, ``hi``
+    and ``cv``. With ``test = TRUE``, one row: ``ea``, ``sea``, ``eb``, ``seb``, ``diff``
     (the first less the second), ``se`` (its standard error), ``z`` and ``p``.
 
     .. rdoc end
@@ -49097,8 +49116,8 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
     Bureau's parameters of the year, the type of crime (personal or property) and the
     kind of estimate (overall or domain). The standard error is :math:`\\sqrt{V}`:
     ``NaN`` when :math:`V` is negative, which a negative :math:`a` gives a very large
-    total. ``cv`` is its percent relative standard error, :math:`100 \\sqrt{V} /
-    \\hat\\theta`.
+    total. ``cv`` is its percent relative standard error,
+    :math:`100 \\sqrt{V} / \\hat\\theta`.
 
     For an estimate pooled over :math:`n_Y` years the parameters are those of the years
     combined with :math:`\\hat\\rho`, the correlation of the two most recent years of the
@@ -49110,12 +49129,12 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
 
     :math:`\\bar a` the mean of the years' :math:`a` (Couzens et al., section 3.2.1).
     Give a list for ``a``, ``b`` or ``c`` to pool: one vector of the years' values per
-    estimate; a single number is the same in every year. A single year (:math:`n_Y =
-    1`) takes its parameters as they are. A pooled total is the total over the years
-    (an annual average is it and its standard error divided by :math:`n_Y`).
+    estimate; a single number is the same in every year. A single year (:math:`n_Y = 1`)
+    takes its parameters as they are. A pooled total is the total over the years (an
+    annual average is it and its standard error divided by :math:`n_Y`).
 
-    The interval: with :math:`q` the normal quantile at ``level`` (1.96 at 95%), ``ci =
-    "wald"`` is :math:`\\hat\\theta \\pm q \\sqrt{V}`, the interval of BJS's bulletins
+    The interval: with :math:`q` the normal quantile at ``level`` (1.96 at 95%),
+    ``ci = "wald"`` is :math:`\\hat\\theta \\pm q \\sqrt{V}`, the interval of BJS's bulletins
     (Tapp and Coen 2025, Methodology), and ``ci = "log"`` (the default) the
     range-preserving one that Williams et al. (2015, section 4.1) recommend: the
     log-transform interval of ``ncvrt()`` for totals and rates, the logit interval of
@@ -49128,8 +49147,8 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
        z = \\frac{|\\hat\\theta_1 - \\hat\\theta_2|}{\\sqrt{V_1 + V_2 - 2 \\hat\\rho \\sqrt{V_1 V_2}}},
 
     with :math:`\\hat\\rho` (``rho``) the crime-specific correlation of two consecutive
-    years, and :math:`p = 2 \\Phi(-z)` from the normal. The guide sets :math:`\\hat\\rho =
-    0` for two domains of one year, two pooled estimates, two years that are not
+    years, and :math:`p = 2 \\Phi(-z)` from the normal. The guide sets :math:`\\hat\\rho = 0`
+    for two domains of one year, two pooled estimates, two years that are not
     consecutive and two types of crime (Couzens et al., section 3.1.1).
 
     The parameters and the correlations are published by year, and those of 1993 to
@@ -49434,8 +49453,8 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
     on the guide's stacked file (section 5.3, step 5): the interviews of each period,
     those of the years both share included twice, each copy in its period, so that
     overlapping periods and the panel's repeated interviews give their covariance
-    through the shared units. :math:`t = (\\hat\\theta_a - \\hat\\theta_b) / \\sqrt{\\widehat
-    V}` and :math:`p = 2 P(T_{d} > |t|)` on the design's degrees of freedom :math:`d`
+    through the shared units. :math:`t = (\\hat\\theta_a - \\hat\\theta_b) / \\sqrt{\\widehat V}`
+    and :math:`p = 2 P(T_{d} > |t|)` on the design's degrees of freedom :math:`d`
     (first-stage units less strata). The guide prescribes no adjustment for multiple
     comparisons and none is made. A percentage of an area without a victimisation of
     the type has no test: its row holds ``NaN``.
@@ -49445,9 +49464,9 @@ def ncvst(inc: Any, pop: Any, by: Any, type: Any = "violent", est: Any = "rate",
     row.
 
     Errors: those of ``ncvrt()`` and ``ncvpc()``; a year whose interviews lack
-    ``V2117`` or ``V2118``; ``by`` missing or no area code; ``chr`` missing for ``est =
-    "pc"``; ``cov`` or ``rsp`` not a data frame with their columns, a weight or count
-    not a number, a control or eligible count not positive, more respondents than
+    ``V2117`` or ``V2118``; ``by`` missing or no area code; ``chr`` missing for
+    ``est = "pc"``; ``cov`` or ``rsp`` not a data frame with their columns, a weight or
+    count not a number, a control or eligible count not positive, more respondents than
     eligible; ``cvmax`` not positive, ``nmin`` or ``rbmax`` below 0, ``rrmin`` outside
     0 to 100.
 
@@ -49546,12 +49565,12 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
     ``b<deg>``, ``gamma`` for ``"zip"``, ``logsigma`` for ``"cnorm"``; ``est``, ``se``,
     ``z``, ``p``); ``post``, one row per person with an observed period (``id``, ``p1``
     to ``p<k>``, ``group``); ``fit``, one row per period and group (``time``,
-    ``group``, ``fit`` the expected outcome: :math:`e^\\eta`, :math:`(1 - \\omega)
-    e^\\eta`, the probability, or :math:`\\eta` for ``"cnorm"``; ``obs``, the mean
-    outcome of those assigned to the group, ``NA`` where none is observed); ``stat``, a
-    named vector (``loglik``, ``npar``, ``n`` persons, ``nobs`` periods observed,
-    ``bic``, ``aic``, ``entropy``, ``iter``, ``conv`` 1 when converged, ``start``);
-    ``model``, ``center`` and ``scale``.
+    ``group``, ``fit`` the expected outcome: :math:`e^\\eta`, :math:`(1 - \\omega) e^\\eta`,
+    the probability, or :math:`\\eta` for ``"cnorm"``; ``obs``, the mean outcome of
+    those assigned to the group, ``NA`` where none is observed); ``stat``, a named
+    vector (``loglik``, ``npar``, ``n`` persons, ``nobs`` periods observed, ``bic``,
+    ``aic``, ``entropy``, ``iter``, ``conv`` 1 when converged, ``start``); ``model``,
+    ``center`` and ``scale``.
 
     .. rdoc end
 
@@ -49565,8 +49584,8 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
     mean outcome and cut into ``k`` groups at the fractions :math:`(j / k)^a` of the
     ranking, :math:`a` = 1 for the first start and 2/3, 3/2, 1/2 and 2 for the further
     ones (``starts``, at most 5); each group's intercept starts at the link of its
-    mean, the other coefficients at 0, :math:`\\gamma_j` at -2 and :math:`\\log \\sigma`
-    at the log of the standard deviation of ``y``. Each iteration sets :math:`\\pi_j` to
+    mean, the other coefficients at 0, :math:`\\gamma_j` at -2 and :math:`\\log \\sigma` at
+    the log of the standard deviation of ``y``. Each iteration sets :math:`\\pi_j` to
     the mean posterior probability of the group, takes one Newton step on each group's
     weighted log-likelihood (halved until it does not fall), then for ``"cnorm"`` one
     on :math:`\\log \\sigma`, and computes the posterior probabilities (E-step). For
@@ -49588,14 +49607,14 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
     from the multinomial logits.
 
     To choose ``k``, compare ``bic`` (:math:`-2 \\log L + p \\log N`, :math:`N` persons,
-    smaller is better; Nagin 2005 writes it as :math:`\\log L - p \\log(N) / 2`, larger
-    is better: the same order) and ``aic`` across fits. For each group ``avepp`` is the
+    smaller is better; Nagin 2005 writes it as :math:`\\log L - p \\log(N) / 2`, larger is
+    better: the same order) and ``aic`` across fits. For each group ``avepp`` is the
     average posterior probability of those assigned to it and ``occ`` the odds of
-    correct classification, :math:`(avepp / (1 - avepp)) / (\\pi / (1 - \\pi))`; Nagin
-    (2005, chapter 5) asks for an average posterior probability of at least 0.7 and
-    odds of at least 5 (as do Nagin and Odgers 2010). ``entropy`` is the relative
-    entropy :math:`1 - \\sum_i \\sum_j -\\tau_{ij} \\log \\tau_{ij} / (N \\log k)`, 1 for a
-    clean separation (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
+    correct classification, :math:`(avepp / (1 - avepp)) / (\\pi / (1 - \\pi))`; Nagin (2005,
+    chapter 5) asks for an average posterior probability of at least 0.7 and odds of at
+    least 5 (as do Nagin and Odgers 2010). ``entropy`` is the relative entropy
+    :math:`1 - \\sum_i \\sum_j -\\tau_{ij} \\log \\tau_{ij} / (N \\log k)`, 1 for a clean separation
+    (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
 
     The groups are a summary of a continuous spread of courses, not types of people
     that exist: a model with more groups usually fits better, and groups appear even in
@@ -49711,10 +49730,10 @@ def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
 
     A profile is a row of ``at``: one value for each covariate of the fit. With
     :math:`\\eta_j = a_j + x'b_j` for the thresholds :math:`j = 1, \\dots, M - 1` and
-    :math:`F(t) = 1 / (1 + e^{-t})`: for a cumulative fit (``gologt()``, or
-    ``bayord()`` with ``fam = "cum"``), :math:`p_1 = 1 - F(\\eta_1)`, :math:`p_m =
-    F(\\eta_{m-1}) - F(\\eta_m)` and :math:`p_M = F(\\eta_{M-1})`; for an
-    adjacent-category fit (``acatlg()``, ``bayord()`` with ``fam = "acat"``),
+    :math:`F(t) = 1 / (1 + e^{-t})`: for a cumulative fit (``gologt()``, or ``bayord()`` with
+    ``fam = "cum"``), :math:`p_1 = 1 - F(\\eta_1)`, :math:`p_m = F(\\eta_{m-1}) - F(\\eta_m)` and
+    :math:`p_M = F(\\eta_{M-1})`; for an adjacent-category fit (``acatlg()``, ``bayord()``
+    with ``fam = "acat"``),
 
     .. math::
 
@@ -49723,17 +49742,16 @@ def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
     for ``lgtreg()``, :math:`p = F(\\eta_1)` for the level ``"1"`` and :math:`1 - p` for
     ``"0"``.
 
-    Standard errors are by the delta method: :math:`se(p) = \\sqrt{g'Vg}`, with
-    :math:`g` the gradient of :math:`p` in the coefficients and :math:`V` their
-    covariance, and the interval :math:`p \\pm z\\,se` is kept within 0 and 1. A
-    difference between a profile :math:`a` and the reference :math:`r` is :math:`100
-    (p_a - p_r)` percentage points, gradient :math:`100 (g_a - g_r)`; a ratio
-    :math:`p_a / p_r` has its interval :math:`\\exp(\\log(p_a / p_r) \\pm z s)`,
-    :math:`s^2 = h'Vh`, :math:`h = g_a / p_a - g_r / p_r`, and ``se`` is :math:`(p_a /
-    p_r) s`. With ``nsim > 0`` the intervals are instead the quantiles
-    (``quantile()``'s type 7) of the quantities computed at ``nsim`` coefficient
-    vectors :math:`\\hat\\theta + L z`, :math:`L L' = V`, :math:`z` standard normal by
-    the Box-Muller transform of ``cunif()``'s uniforms from ``seed``, and ``se`` is
+    Standard errors are by the delta method: :math:`se(p) = \\sqrt{g'Vg}`, with :math:`g`
+    the gradient of :math:`p` in the coefficients and :math:`V` their covariance, and
+    the interval :math:`p \\pm z\\,se` is kept within 0 and 1. A difference between a
+    profile :math:`a` and the reference :math:`r` is :math:`100 (p_a - p_r)` percentage
+    points, gradient :math:`100 (g_a - g_r)`; a ratio :math:`p_a / p_r` has its interval
+    :math:`\\exp(\\log(p_a / p_r) \\pm z s)`, :math:`s^2 = h'Vh`, :math:`h = g_a / p_a - g_r / p_r`, and
+    ``se`` is :math:`(p_a / p_r) s`. With ``nsim > 0`` the intervals are instead the
+    quantiles (``quantile()``'s type 7) of the quantities computed at ``nsim``
+    coefficient vectors :math:`\\hat\\theta + L z`, :math:`L L' = V`, :math:`z` standard normal
+    by the Box-Muller transform of ``cunif()``'s uniforms from ``seed``, and ``se`` is
     their standard deviation; the point estimates stay those of the fit. A ``bayord()``
     fit kept with its draws (``keep = TRUE``) is summarised over its draws: posterior
     means, standard deviations and credible intervals; without them it is treated as a
@@ -49830,8 +49848,8 @@ def acatlg(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
     times), and the steps stop when none moves a coefficient by more than
     :math:`10^{-10} (1 + |\\theta|)`. Standard errors come from the inverse of the
     information matrix. ``wald`` tests, for each free covariate, that its slopes are
-    equal at every threshold, :math:`W = (Cb)'(CVC')^{-1}(Cb)` on :math:`M - 2` degrees
-    of freedom with :math:`C` the differences of neighbouring slopes; ``lr`` is the
+    equal at every threshold, :math:`W = (Cb)'(CVC')^{-1}(Cb)` on :math:`M - 2` degrees of
+    freedom with :math:`C` the differences of neighbouring slopes; ``lr`` is the
     likelihood-ratio test of the fit against the model with every slope held equal.
 
     With all slopes free the model is the baseline-category logit
@@ -49885,8 +49903,8 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
         The covariates: a numeric vector, matrix or data frame, one row per unit (no
         intercept column when ``int = TRUE``).
     w
-        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n``
-        matrix of weights from 0 (zero diagonal).
+        The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
+        of weights from 0 (zero diagonal).
     int
         ``TRUE`` to add an intercept.
 
@@ -49905,9 +49923,9 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
     -----
 
     With :math:`e` the residuals of :math:`y` on :math:`X` (:math:`n` units, :math:`k`
-    columns), :math:`M = I - X(X'X)^{-1}X'`, :math:`W` the weights and :math:`S_0`
-    their sum, Moran's I of the residuals is :math:`I = (n / S_0)\\, e'We / e'e`, with
-    its exact mean and variance under independent normal errors (Cliff and Ord 1981, as
+    columns), :math:`M = I - X(X'X)^{-1}X'`, :math:`W` the weights and :math:`S_0` their
+    sum, Moran's I of the residuals is :math:`I = (n / S_0)\\, e'We / e'e`, with its exact mean
+    and variance under independent normal errors (Cliff and Ord 1981, as
     ``spdep::lm.morantest()``):
 
     .. math::
@@ -49919,21 +49937,22 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
     raw variable.
 
     The Lagrange multiplier tests (Anselin 1988; Anselin, Bera, Florax and Yoon 1996),
-    with :math:`\\sigma^2 = e'e / n`, :math:`T = tr(W'W + W^2)`, :math:`d_e = e'We /
-    \\sigma^2`, :math:`d_l = e'Wy / \\sigma^2` and :math:`nJ =
-    [(WX\\hat\\beta)'M(WX\\hat\\beta) + T\\sigma^2] / \\sigma^2`: ``lmerr`` :math:`= d_e^2 /
-    T`, the test of a spatial error (Burridge 1980 showed it is the score test that
-    Moran's I approximates); ``lmlag`` :math:`= d_l^2 / nJ`, of a spatial lag; the
-    robust forms, which allow for the other kind of dependence, ``rlmerr`` :math:`=
-    (d_e - T d_l / nJ)^2 / (T - T^2 / nJ)` and ``rlmlag`` :math:`= (d_l - d_e)^2 / (nJ - T)`, each on 1 degree of freedom; and ``sarma`` :math:`=` ``rlmlag`` :math:`+`
+    with :math:`\\sigma^2 = e'e / n`, :math:`T = tr(W'W + W^2)`, :math:`d_e = e'We / \\sigma^2`,
+    :math:`d_l = e'Wy / \\sigma^2` and
+    :math:`nJ = [(WX\\hat\\beta)'M(WX\\hat\\beta) + T\\sigma^2] / \\sigma^2`: ``lmerr``
+    :math:`= d_e^2 / T`, the test of a spatial error (Burridge 1980 showed it is the score
+    test that Moran's I approximates); ``lmlag`` :math:`= d_l^2 / nJ`, of a spatial lag;
+    the robust forms, which allow for the other kind of dependence, ``rlmerr``
+    :math:`= (d_e - T d_l / nJ)^2 / (T - T^2 / nJ)` and ``rlmlag`` :math:`= (d_l - d_e)^2 / (nJ - T)`,
+    each on 1 degree of freedom; and ``sarma`` :math:`=` ``rlmlag`` :math:`+`
     ``lmerr``, on 2, of both at once. These are the statistics of
     ``spdep::lm.RStests()`` (``RSerr``, ``RSlag``, ``adjRSerr``, ``adjRSlag``,
     ``SARMA``). When both robust tests reject, as in Laniyonu (2018), neither simple
     model suffices and a model with both lags, such as the spatial Durbin model, is the
     usual next step.
 
-    The traces are computed from the weights' pairs without forming an :math:`n \\times
-    n` matrix. The weights are used as given: row-standardise them first (``spwt()``'s
+    The traces are computed from the weights' pairs without forming an :math:`n \\times n`
+    matrix. The weights are used as given: row-standardise them first (``spwt()``'s
     default) to test as most applied work does.
 
     Errors: ``y`` or ``x`` not finite numbers; ``x`` with another number of rows than
@@ -50050,16 +50069,16 @@ def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: A
     at the posterior mode: the mode :math:`m` is found by Newton's method as in
     ``acatlg()`` (with the expected information for the cumulative family),
     :math:`\\Sigma` is the inverse of the information plus the prior precision there,
-    :math:`\\theta = m + Lz` with :math:`LL' = \\Sigma`, and the leapfrog runs in
-    :math:`z` with the step :math:`\\epsilon = \\min(1, P^{-1/4})` (:math:`P`
-    coefficients) times a uniform factor from 0.8 to 1.2 drawn at each iteration, and
-    :math:`\\lceil 1.5 / \\epsilon \\rceil` steps. Each chain starts at :math:`z` drawn
-    from :math:`N(0, 4I)`, overdispersed about the mode. A trajectory that reaches an
+    :math:`\\theta = m + Lz` with :math:`LL' = \\Sigma`, and the leapfrog runs in :math:`z`
+    with the step :math:`\\epsilon = \\min(1, P^{-1/4})` (:math:`P` coefficients) times a
+    uniform factor from 0.8 to 1.2 drawn at each iteration, and
+    :math:`\\lceil 1.5 / \\epsilon \\rceil` steps. Each chain starts at :math:`z` drawn from
+    :math:`N(0, 4I)`, overdispersed about the mode. A trajectory that reaches an
     impossible point (a negative probability of the cumulative model) is rejected and
     counted in ``div``. Every random number comes from ``cunif()``: the seed of chain
-    :math:`c` is :math:`\\lfloor 2^{52} u_c \\rfloor`, :math:`u` = ``cunif(chains,
-    seed)``, and the normals are the Box-Muller transforms of its uniforms, so a seed
-    gives the same draws in every language.
+    :math:`c` is :math:`\\lfloor 2^{52} u_c \\rfloor`, :math:`u` = ``cunif(chains, seed)``,
+    and the normals are the Box-Muller transforms of its uniforms, so a seed gives the
+    same draws in every language.
 
     Each parameter is reported with its posterior mean, median, standard deviation and
     equal-tailed credible interval, the rank-normalised split R-hat (the larger of the

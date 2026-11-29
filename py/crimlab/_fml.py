@@ -115,14 +115,14 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
 
     Cases :math:`i = 1, \dots, n` with outcome :math:`y_i`, group :math:`g_i` among
     :math:`K` groups (the levels of ``grp``), weights :math:`w_i \ge 0` (``w``, 1 by
-    default). :math:`D` is the :math:`n \times (K - 1)` matrix of indicators of the
-    groups other than the base group ``base``; :math:`X_1` holds the constant and the
-    columns of ``keep`` (always included); :math:`X_2` (:math:`n \times p`) the columns
-    of ``x``, a factor or text column expanded into indicators of every level but its
-    first, each column in one block :math:`k = 1, \dots, B` (``blocks``; by default
-    each input column is its own block). :math:`Z = [D, X_1]` and :math:`X = [Z, X_2]`.
-    All fits are weighted least squares with weights :math:`w_i`; the regressors are
-    fixed, the outcomes random.
+    default). :math:`D` is the :math:`n \times (K - 1)` matrix of indicators of the groups
+    other than the base group ``base``; :math:`X_1` holds the constant and the columns
+    of ``keep`` (always included); :math:`X_2` (:math:`n \times p`) the columns of ``x``,
+    a factor or text column expanded into indicators of every level but its first, each
+    column in one block :math:`k = 1, \dots, B` (``blocks``; by default each input column
+    is its own block). :math:`Z = [D, X_1]` and :math:`X = [Z, X_2]`. All fits are weighted
+    least squares with weights :math:`w_i`; the regressors are fixed, the outcomes
+    random.
 
     **Estimator**
 
@@ -132,9 +132,9 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
 
        y = D\beta^{b} + X_1 a + e^{b}, \qquad y = D\beta^{f} + X_1 c + X_2\gamma + e
 
-    and the auxiliary fits of each column of :math:`X_2` on :math:`Z`, :math:`X_{2j} =
-    D\Gamma_{\cdot j} + X_1 h_j + u_j`, give the omitted-variable identity, exact in
-    every sample:
+    and the auxiliary fits of each column of :math:`X_2` on :math:`Z`,
+    :math:`X_{2j} = D\Gamma_{\cdot j} + X_1 h_j + u_j`, give the omitted-variable identity,
+    exact in every sample:
 
     .. math::
 
@@ -143,16 +143,16 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
     It holds because the full-fit residual is orthogonal (in the weighted inner
     product) to every column of :math:`X`. :math:`\hat\delta_k` (one value per non-base
     group) is the part of the change in the group coefficients that block :math:`k`
-    accounts for; ``share`` is :math:`\hat\delta_k / (\hat\beta^b - \hat\beta^f)`.
-    Adding the blocks one after another instead gives parts that depend on the order;
-    this split does not.
+    accounts for; ``share`` is :math:`\hat\delta_k / (\hat\beta^b - \hat\beta^f)`. Adding
+    the blocks one after another instead gives parts that depend on the order; this
+    split does not.
 
     **Variance**
 
-    With :math:`A = (X'WX)^{-1}` and :math:`A_Z = (Z'WZ)^{-1}`, the influence rows of
-    the full fit are :math:`\psi_i = A x_i w_i e_i` and those of the auxiliary
-    coefficients :math:`\psi^{\Gamma_j}_i = [A_Z z_i w_i]_D\,u_{ij}`. By the delta
-    method on the bilinear form,
+    With :math:`A = (X'WX)^{-1}` and :math:`A_Z = (Z'WZ)^{-1}`, the influence rows of the
+    full fit are :math:`\psi_i = A x_i w_i e_i` and those of the auxiliary coefficients
+    :math:`\psi^{\Gamma_j}_i = [A_Z z_i w_i]_D\,u_{ij}`. By the delta method on the
+    bilinear form,
 
     .. math::
 
@@ -164,14 +164,14 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
     equals the difference of the base and full rows of the group coefficient), the base
     and full coefficients their own rows. :math:`c = n / (n - q)` (HC1, :math:`q` the
     coefficients of the full fit); with clusters ``clus``, the rows are first summed
-    within each of the :math:`G` clusters and :math:`c = G/(G-1) \cdot (n-1)/(n-q)`,
-    the factor Stata's ``vce(cluster)`` uses. Intervals are :math:`\hat\theta \pm
-    z_{(1+\mathrm{level})/2}\,\mathrm{se}`; ``p`` is the two-sided normal p-value of
-    :math:`\hat\theta / \mathrm{se}` for the hypothesis that the part is 0
-    (asymptotic). With ``nboot`` :math:`> 0` the standard errors are those of ``nboot``
-    pairs bootstrap replicates (cases, or whole clusters, drawn with replacement) and
-    the intervals their percentile intervals; ``p`` then uses the bootstrap standard
-    error.
+    within each of the :math:`G` clusters and :math:`c = G/(G-1) \cdot (n-1)/(n-q)`, the
+    factor Stata's ``vce(cluster)`` uses. Intervals are
+    :math:`\hat\theta \pm z_{(1+\mathrm{level})/2}\,\mathrm{se}`; ``p`` is the two-sided
+    normal p-value of :math:`\hat\theta / \mathrm{se}` for the hypothesis that the part
+    is 0 (asymptotic). With ``nboot`` :math:`> 0` the standard errors are those of
+    ``nboot`` pairs bootstrap replicates (cases, or whole clusters, drawn with
+    replacement) and the intervals their percentile intervals; ``p`` then uses the
+    bootstrap standard error.
 
     **Algorithm**
 
@@ -331,8 +331,8 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
     Cases :math:`i = 1, \dots, n` with outcome :math:`y_i`, group :math:`A_i` (``a``),
     mediator :math:`M_i` (``m``) and pre-group covariates :math:`C_i` (``x``), each
     case standing for :math:`w_i` people (``w``: frequency weights, 1 by default;
-    :math:`N = \sum_i w_i`). :math:`a_0` is the reference group ``ref``, :math:`a_1`
-    each other group in turn. :math:`Y(a, m)` is the outcome under group :math:`a` and
+    :math:`N = \sum_i w_i`). :math:`a_0` is the reference group ``ref``, :math:`a_1` each
+    other group in turn. :math:`Y(a, m)` is the outcome under group :math:`a` and
     mediator :math:`m`, :math:`M(a)` the mediator under group :math:`a`, and
 
     .. math::
@@ -345,29 +345,29 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
 
        \begin{aligned} \mathrm{te} &= \Psi(a_1, a_1) - \Psi(a_0, a_0), \\ \mathrm{nde0} &= \Psi(a_1, a_0) - \Psi(a_0, a_0), & \mathrm{nie1} &= \Psi(a_1, a_1) - \Psi(a_1, a_0), \\ \mathrm{nde1} &= \Psi(a_1, a_1) - \Psi(a_0, a_1), & \mathrm{nie0} &= \Psi(a_0, a_1) - \Psi(a_0, a_0), \\ \mathrm{int} &= \mathrm{nde1} - \mathrm{nde0} = \mathrm{nie1} - \mathrm{nie0}, & \mathrm{cde}(m) &= E[Y(a_1, m) - Y(a_0, m)], \end{aligned}
 
-    so that :math:`\mathrm{te} = \mathrm{nde0} + \mathrm{nie1} = \mathrm{nde1} +
-    \mathrm{nie0}` exactly. ``nde0`` and ``nie0`` are the pure natural direct and
-    indirect effects, the "natural direct effect" :math:`E[Y_{X:=1, Z:=Z_{X:=0}} -
-    Y_{X:=0, Z:=Z_{X:=0}}]` and "natural indirect effect" :math:`E[Y_{X:=0,
-    Z:=Z_{X:=1}} - Y_{X:=0, Z:=Z_{X:=0}}]` of Barocas, Hardt and Narayanan (2023, ch.
-    5); these two do not add up to ``te`` unless ``int`` is 0. ``nie1`` is the total
-    indirect effect, the one that completes ``nde0`` to ``te``. ``pm`` is each row over
-    ``te`` (the share mediated, for ``nie1`` and ``nie0``).
+    so that :math:`\mathrm{te} = \mathrm{nde0} + \mathrm{nie1} = \mathrm{nde1} + \mathrm{nie0}`
+    exactly. ``nde0`` and ``nie0`` are the pure natural direct and indirect effects,
+    the "natural direct effect" :math:`E[Y_{X:=1, Z:=Z_{X:=0}} - Y_{X:=0, Z:=Z_{X:=0}}]`
+    and "natural indirect effect" :math:`E[Y_{X:=0, Z:=Z_{X:=1}} - Y_{X:=0, Z:=Z_{X:=0}}]`
+    of Barocas, Hardt and Narayanan (2023, ch. 5); these two do not add up to ``te``
+    unless ``int`` is 0. ``nie1`` is the total indirect effect, the one that completes
+    ``nde0`` to ``te``. ``pm`` is each row over ``te`` (the share mediated, for
+    ``nie1`` and ``nie0``).
 
     **Estimator est = "plug"**
 
     Discrete :math:`M` and :math:`C`: with cell means :math:`\hat\mu(a, m, c)` of
-    :math:`y`, mediator shares :math:`\hat p(m \mid a, c)`, group shares :math:`\hat
-    P(a \mid c)` and covariate shares :math:`\hat P(c)`, all weighted by :math:`w`, the
-    mediation formula (Pearl 2001)
+    :math:`y`, mediator shares :math:`\hat p(m \mid a, c)`, group shares
+    :math:`\hat P(a \mid c)` and covariate shares :math:`\hat P(c)`, all weighted by
+    :math:`w`, the mediation formula (Pearl 2001)
 
     .. math::
 
        \hat\Psi(a, a^*) = \sum_c \hat P(c) \sum_m \hat\mu(a, m, c)\, \hat p(m \mid a^*, c), \qquad \widehat{\mathrm{cde}}(m) = \sum_c \hat P(c) \big(\hat\mu(a_1, m, c) - \hat\mu(a_0, m, c)\big).
 
     With ``n``, ``y`` is the count of outcomes equal to 1 among ``n`` people of the row
-    (a cell table): the row becomes two rows of outcome 1 and 0 with weights :math:`w
-    y` and :math:`w (n - y)`.
+    (a cell table): the row becomes two rows of outcome 1 and 0 with weights :math:`w y`
+    and :math:`w (n - y)`.
 
     **Estimator est = "reg"**
 
@@ -379,9 +379,9 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
        E[Y \mid a, m, c] = \theta_0 + \theta_1' d + \theta_2 m + \theta_3' d\, m + \theta_4' c, \qquad E[M \mid a, c] = \beta_0 + \beta_1' d + \beta_2' c,
 
     :math:`d` the indicators of the non-reference groups. For group :math:`g` with
-    :math:`\bar c` the weighted mean of :math:`C` and :math:`b = \beta_0 + \beta_2'\bar
-    c` (VanderWeele 2015, ch. 2, averaged over :math:`C` at its mean because the
-    formulas are linear in :math:`c`):
+    :math:`\bar c` the weighted mean of :math:`C` and :math:`b = \beta_0 + \beta_2'\bar c`
+    (VanderWeele 2015, ch. 2, averaged over :math:`C` at its mean because the formulas
+    are linear in :math:`c`):
 
     .. math::
 
@@ -403,19 +403,19 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
        \begin{aligned} \phi_i(a, a^*) ={}& \frac{1\{A_i = a\}\, p(M_i \mid a^*, C_i)}{P(a \mid C_i)\, p(M_i \mid a, C_i)} \big(y_i - \mu(a, M_i, C_i)\big) \\ &+ \frac{1\{A_i = a^*\}}{P(a^* \mid C_i)} \big(\mu(a, M_i, C_i) - \eta(C_i)\big) + \eta(C_i) - \Psi(a, a^*), \end{aligned}
 
     :math:`\eta(c) = \sum_m \mu(a, m, c) p(m \mid a^*, c)`; an effect's function is the
-    difference of those of its two terms (for ``cde(m)``: :math:`1\{A_i = a_1, M_i =
-    m\}/(P(a_1, m \mid C_i))(y_i - \mu(a_1, m, C_i))` minus the same at :math:`a_0`,
-    plus :math:`\mu(a_1, m, C_i) - \mu(a_0, m, C_i) - \mathrm{cde}(m)`), and
+    difference of those of its two terms (for ``cde(m)``:
+    :math:`1\{A_i = a_1, M_i = m\}/(P(a_1, m \mid C_i))(y_i - \mu(a_1, m, C_i))` minus the same at
+    :math:`a_0`, plus :math:`\mu(a_1, m, C_i) - \mu(a_0, m, C_i) - \mathrm{cde}(m)`), and
     :math:`\widehat{\mathrm{Var}} = \sum_i w_i \hat\phi_i^2 / N^2`. For ``"reg"``, the
-    influence rows of the two fits, :math:`(X'WX)^{-1} x_i w_i e_i`, and of :math:`\bar
-    c`, :math:`w_i (c_i - \bar c) / N`, are stacked and multiplied by the gradient of
-    each effect (HC0: no small-sample factor; the two fits' covariance is kept).
-    Intervals :math:`\hat\theta \pm z_{(1+\mathrm{level})/2}\,\mathrm{se}`; ``p`` is
-    the two-sided normal p-value for the hypothesis that the effect is 0 (asymptotic).
-    With ``nboot`` :math:`> 0`: for ``"plug"`` each replicate draws :math:`N` people
-    with replacement (multinomial weights; whole weights needed), for ``"reg"`` cases
-    with replacement; standard errors are the replicates' standard deviation and
-    intervals their percentile intervals.
+    influence rows of the two fits, :math:`(X'WX)^{-1} x_i w_i e_i`, and of :math:`\bar c`,
+    :math:`w_i (c_i - \bar c) / N`, are stacked and multiplied by the gradient of each effect
+    (HC0: no small-sample factor; the two fits' covariance is kept). Intervals
+    :math:`\hat\theta \pm z_{(1+\mathrm{level})/2}\,\mathrm{se}`; ``p`` is the two-sided
+    normal p-value for the hypothesis that the effect is 0 (asymptotic). With ``nboot``
+    :math:`> 0`: for ``"plug"`` each replicate draws :math:`N` people with replacement
+    (multinomial weights; whole weights needed), for ``"reg"`` cases with replacement;
+    standard errors are the replicates' standard deviation and intervals their
+    percentile intervals.
 
     **Algorithm**
 
@@ -571,9 +571,9 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
 
     Rows :math:`i = 1, \dots, n` of ``data``; :math:`A` the group (column ``a``,
     :math:`K \ge 2` levels, the first the reference of its indicators :math:`d(A)`);
-    :math:`V_1, \dots, V_J` the modelled variables (the names of ``dag``), each
-    numeric, with parents :math:`\mathrm{pa}(j)` among :math:`A`, the other modelled
-    variables and observed root columns. The structural causal model is
+    :math:`V_1, \dots, V_J` the modelled variables (the names of ``dag``), each numeric,
+    with parents :math:`\mathrm{pa}(j)` among :math:`A`, the other modelled variables
+    and observed root columns. The structural causal model is
 
     .. math::
 
@@ -581,16 +581,15 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
 
     with :math:`A` entering through :math:`d(A)`, the graph acyclic, :math:`A` without
     parents (a root), the root columns fixed and the :math:`U_j` additive. The score is
-    :math:`\hat Y = f(V, A)`: an R function of the data frame, or coefficients
-    :math:`c` (named by columns, ``"(const)"`` the constant) with :math:`f = c_0 +
-    \sum_v c_v v` (``link = "identity"``) or its logistic transform (``"logit"``).
+    :math:`\hat Y = f(V, A)`: an R function of the data frame, or coefficients :math:`c`
+    (named by columns, ``"(const)"`` the constant) with :math:`f = c_0 + \sum_v c_v v`
+    (``link = "identity"``) or its logistic transform (``"logit"``).
 
     **Estimand**
 
     For row :math:`i` and target level :math:`a'` (``to``; for two levels the other
     one), the counterfactual :math:`V_i(a')` by abduction, action and prediction (Pearl
-    2009, sec. 7.1): :math:`\hat U_{ij} = V_{ij} - \hat V_{ij}`, then in topological
-    order
+    2009, sec. 7.1): :math:`\hat U_{ij} = V_{ij} - \hat V_{ij}`, then in topological order
 
     .. math::
 
@@ -598,22 +597,21 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
 
     the parent :math:`A` moving from :math:`d(a_i)` to :math:`d(a')`. The row's
     difference is :math:`\Delta_i = f(V_i, a_i) - f(V_i(a'), a')`; the score is
-    counterfactually fair at row :math:`i` when :math:`\Delta_i = 0`. Summaries over
-    the rows not already at :math:`a'`, overall and by group: ``mean`` of
-    :math:`\Delta_i` (the counterfactual parity gap), ``meanabs``, ``maxabs``, and
-    ``share`` with :math:`|\Delta_i| >` ``tol``. With ``paths``, a modelled variable
-    outside ``paths`` keeps its factual value (it is not recomputed), and :math:`A`
-    reaches :math:`f` directly only when ``a`` is in ``paths``: the change then travels
-    only along directed paths from :math:`A` to :math:`f` whose intermediate variables
-    are all in ``paths``, the path-specific counterfactual of Chiappa (2019) for a
-    linear model.
+    counterfactually fair at row :math:`i` when :math:`\Delta_i = 0`. Summaries over the
+    rows not already at :math:`a'`, overall and by group: ``mean`` of :math:`\Delta_i`
+    (the counterfactual parity gap), ``meanabs``, ``maxabs``, and ``share`` with
+    :math:`|\Delta_i| >` ``tol``. With ``paths``, a modelled variable outside ``paths``
+    keeps its factual value (it is not recomputed), and :math:`A` reaches :math:`f`
+    directly only when ``a`` is in ``paths``: the change then travels only along
+    directed paths from :math:`A` to :math:`f` whose intermediate variables are all in
+    ``paths``, the path-specific counterfactual of Chiappa (2019) for a linear model.
 
     **Estimator and variance**
 
-    :math:`\alpha_j, \beta_{jk}` by least squares of each :math:`V_j` on its parents.
-    No analytic variance: with ``nboot`` :math:`> 0`, rows are drawn with replacement,
-    the model refitted and the summaries recomputed; ``sum`` gives the replicates'
-    standard deviation and their percentile interval for ``mean`` and ``meanabs``.
+    :math:`\alpha_j, \beta_{jk}` by least squares of each :math:`V_j` on its parents. No
+    analytic variance: with ``nboot`` :math:`> 0`, rows are drawn with replacement, the
+    model refitted and the summaries recomputed; ``sum`` gives the replicates' standard
+    deviation and their percentile interval for ``mean`` and ``meanabs``.
 
     **Algorithm**
 
@@ -741,24 +739,24 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` with outcome :math:`y_i \in \{0, 1\}`, group
-    :math:`g_i` (base group :math:`b`), and :math:`J` candidate models with predictions
+    Cases :math:`i = 1, \dots, n` with outcome :math:`y_i \in \{0, 1\}`, group :math:`g_i`
+    (base group :math:`b`), and :math:`J` candidate models with predictions
     :math:`p_{ij}` (column :math:`j` of ``pred``; probabilities, or 0/1 decisions),
-    decisions :math:`\delta_{ij} = 1\{p_{ij} \ge t\}`, :math:`t` = ``cut``. The
-    predictions should be out of sample (held-out or cross-fitted): ``ldasrc()`` takes
-    them as given and does not refit anything.
+    decisions :math:`\delta_{ij} = 1\{p_{ij} \ge t\}`, :math:`t` = ``cut``. The predictions
+    should be out of sample (held-out or cross-fitted): ``ldasrc()`` takes them as
+    given and does not refit anything.
 
     **Estimator**
 
     Loss of model :math:`j`: ``"brier"`` :math:`L_j = n^{-1}\sum_i (p_{ij} - y_i)^2`;
     ``"err"`` :math:`n^{-1}\sum_i 1\{\delta_{ij} \ne y_i\}`; ``"cost"``
-    :math:`n^{-1}\sum_i (c_{fp} \delta_{ij}(1 - y_i) + c_{fn} (1 - \delta_{ij}) y_i)`.
-    Disparity of model :math:`j` for group :math:`g`: with :math:`r_g` the share
-    flagged (``"dp"``, ``"di"``), the true positive rate (``"dtpr"``) or the false
-    positive rate (``"dfpr"``) of group :math:`g`, the gap :math:`r_g - r_b` or, for
-    ``"di"``, the ratio :math:`r_g / r_b`; with more than two groups the model's
-    disparity :math:`D_j` is the gap of largest size (for ``"di"``, the ratio farthest
-    from 1 on the log scale), signed. The near-optimal set
+    :math:`n^{-1}\sum_i (c_{fp} \delta_{ij}(1 - y_i) + c_{fn} (1 - \delta_{ij}) y_i)`. Disparity
+    of model :math:`j` for group :math:`g`: with :math:`r_g` the share flagged
+    (``"dp"``, ``"di"``), the true positive rate (``"dtpr"``) or the false positive
+    rate (``"dfpr"``) of group :math:`g`, the gap :math:`r_g - r_b` or, for ``"di"``, the
+    ratio :math:`r_g / r_b`; with more than two groups the model's disparity :math:`D_j`
+    is the gap of largest size (for ``"di"``, the ratio farthest from 1 on the log
+    scale), signed. The near-optimal set
 
     .. math::
 
@@ -771,13 +769,13 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
 
     **Variance**
 
-    With ``nboot`` :math:`> 0`, cases are drawn with replacement (paired: the same
-    cases for every model) and ``boot`` gives, for the alternative against the best
-    model, the difference in loss ``dloss`` :math:`= L_{j^\dagger} - L_{j^*}` and in
-    disparity ``ddisp``, with the replicates' standard deviation, percentile interval
-    and the normal p-value of est / se. The models compared are those chosen on the
-    full data (the selection itself is not redone in each replicate, so the interval
-    does not account for it).
+    With ``nboot`` :math:`> 0`, cases are drawn with replacement (paired: the same cases
+    for every model) and ``boot`` gives, for the alternative against the best model,
+    the difference in loss ``dloss`` :math:`= L_{j^\dagger} - L_{j^*}` and in disparity
+    ``ddisp``, with the replicates' standard deviation, percentile interval and the
+    normal p-value of est / se. The models compared are those chosen on the full data
+    (the selection itself is not redone in each replicate, so the interval does not
+    account for it).
 
     **Assumptions and what is not done**
 
@@ -790,8 +788,8 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
 
     A rate with an empty denominator (no case with :math:`y = 0` in a group, for
     ``"dfpr"``) makes the disparity ``NaN``; such a model is never the alternative.
-    Missing values: refused unless ``narm = TRUE``. Groups are sorted as ``fair()``
-    sorts them.
+    Missing values: refused unless ``narm = TRUE``. Groups are sorted as ``fair()`` sorts
+    them.
 
     **Relation to other functions**
 
@@ -879,21 +877,20 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
 
     Regions :math:`r = 1, \dots, R` with discovery rates :math:`\lambda_r \in [0, 1]`
     (``lambda``: the chance that a patrol in region :math:`r` discovers an incident on
-    a day). The urn holds weights :math:`n_r(0)` (``prior``). On day :math:`t = 1,
-    \dots, T` (``days``) one patrol goes to region :math:`r` with probability
-    :math:`p_r(t) = n_r(t-1) / \sum_k n_k(t-1)`; it discovers an incident with
-    probability :math:`\lambda_r`, and a discovery adds to the patrolled region's
-    weight
+    a day). The urn holds weights :math:`n_r(0)` (``prior``). On day
+    :math:`t = 1, \dots, T` (``days``) one patrol goes to region :math:`r` with probability
+    :math:`p_r(t) = n_r(t-1) / \sum_k n_k(t-1)`; it discovers an incident with probability
+    :math:`\lambda_r`, and a discovery adds to the patrolled region's weight
 
     .. math::
 
        n_r(t) = n_r(t-1) + \begin{cases} 1 & \text{fix = FALSE (the Polya urn)}, \\ 1 / p_r(t) & \text{fix = TRUE (inverse-probability weighting)}. \end{cases}
 
-    The expected daily addition to region :math:`r` is :math:`p_r \lambda_r` without
-    the fix and :math:`\lambda_r` with it, so with the fix the shares :math:`p_r(t)`
-    tend to :math:`\lambda_r / \sum_k \lambda_k` (``target``); without it, with equal
-    rates the shares converge to a random limit (that of a Pólya urn) and with unequal
-    rates the region of highest rate takes all the patrols (Ensign et al. 2018).
+    The expected daily addition to region :math:`r` is :math:`p_r \lambda_r` without the
+    fix and :math:`\lambda_r` with it, so with the fix the shares :math:`p_r(t)` tend
+    to :math:`\lambda_r / \sum_k \lambda_k` (``target``); without it, with equal rates the
+    shares converge to a random limit (that of a Pólya urn) and with unequal rates the
+    region of highest rate takes all the patrols (Ensign et al. 2018).
 
     **Output and Monte Carlo error**
 
@@ -905,8 +902,9 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
 
     **Algorithm**
 
-    Two uniforms per run and day from R's generator: :math:`O(T \cdot \mathrm{nrep}
-    \cdot R)` time, :math:`O(\mathrm{nrep} \cdot R)` memory beyond the output.
+    Two uniforms per run and day from R's generator:
+    :math:`O(T \cdot \mathrm{nrep} \cdot R)` time, :math:`O(\mathrm{nrep} \cdot R)` memory
+    beyond the output.
 
     **What is not done**
 
@@ -1010,9 +1008,8 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
     People :math:`i = 1, \dots, n` with features :math:`x_i \in \mathbb{R}^p` (rows of
     ``x``); the score :math:`s(x) = b + w'x` flags :math:`i` when :math:`s(x_i) > t`.
     :math:`A` is the set of actionable features (``act``), :math:`[l_j, u_j]` their
-    bounds (``lo``, ``hi``), :math:`h_j \ge 0` their steps (``step``; 0 for a
-    continuous feature) and :math:`c_j \ge 0` the cost of one unit of change
-    (``cost``).
+    bounds (``lo``, ``hi``), :math:`h_j \ge 0` their steps (``step``; 0 for a continuous
+    feature) and :math:`c_j \ge 0` the cost of one unit of change (``cost``).
 
     **Estimand**
 
@@ -1032,13 +1029,13 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
     cost, so each feature moves one way only, by at most its room to the bound
     :math:`r_j` (:math:`x_{ij} - l_j` when :math:`w_j > 0`, :math:`u_j - x_{ij}` when
     :math:`w_j < 0`). With continuous features only, the problem is a fractional
-    knapsack: with the needed reduction :math:`g = s(x_i) - t`, features are used in
-    order of :math:`c_j / |w_j|`, each up to its room, until :math:`g` is covered:
-    exact (the linear programme has one constraint besides the boxes). With stepped
-    features, every count of steps :math:`k_j \in \{0, \dots, \min(\lfloor r_j / h_j
-    \rfloor, \lceil g / (|w_j| h_j) \rceil)\}` is enumerated and the rest covered by
-    the continuous features as above: exact, at a cost of the product of the counts per
-    person (refused above ``maxcomb``).
+    knapsack: with the needed reduction :math:`g = s(x_i) - t`, features are used in order
+    of :math:`c_j / |w_j|`, each up to its room, until :math:`g` is covered: exact (the
+    linear programme has one constraint besides the boxes). With stepped features,
+    every count of steps
+    :math:`k_j \in \{0, \dots, \min(\lfloor r_j / h_j \rfloor, \lceil g / (|w_j| h_j) \rceil)\}` is
+    enumerated and the rest covered by the continuous features as above: exact, at a
+    cost of the product of the counts per person (refused above ``maxcomb``).
 
     **What is not done**
 
@@ -1132,12 +1129,12 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
 
     People :math:`i = 1, \dots, n` with outcome :math:`y_i`, type :math:`\tau_i`
     (``type``), optional effort :math:`e_i` (``effort``) and weights :math:`w_i`. For a
-    type :math:`\tau` and :math:`\pi \in (0, 1]` (``probs``), the weighted type-1
-    quantile of a variable :math:`v` within :math:`\tau` is :math:`Q_\tau^v(\pi) =
-    \min\{v_i : \tau_i = \tau,\, F_\tau^v(v_i) \ge \pi\}` with :math:`F_\tau^v` the
-    weighted distribution function of :math:`v` in :math:`\tau` (no interpolation;
-    :math:`F \ge \pi` is tested as :math:`F \ge \pi - 10^{-12}`, so that a cumulative
-    weight equal to :math:`\pi` up to rounding counts).
+    type :math:`\tau` and :math:`\pi \in (0, 1]` (``probs``), the weighted type-1 quantile
+    of a variable :math:`v` within :math:`\tau` is
+    :math:`Q_\tau^v(\pi) = \min\{v_i : \tau_i = \tau,\, F_\tau^v(v_i) \ge \pi\}` with
+    :math:`F_\tau^v` the weighted distribution function of :math:`v` in :math:`\tau`
+    (no interpolation; :math:`F \ge \pi` is tested as :math:`F \ge \pi - 10^{-12}`, so that a
+    cumulative weight equal to :math:`\pi` up to rounding counts).
 
     **Estimand and estimator**
 
@@ -1158,9 +1155,9 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
 
     **Variance**
 
-    With ``nboot`` :math:`> 0`, people are drawn with replacement within each type
-    (type sizes fixed) and ``boot`` gives the replicates' standard deviation and
-    percentile intervals of ``iop`` and ``value``.
+    With ``nboot`` :math:`> 0`, people are drawn with replacement within each type (type
+    sizes fixed) and ``boot`` gives the replicates' standard deviation and percentile
+    intervals of ``iop`` and ``value``.
 
     **Assumptions and what is not done**
 
@@ -1172,8 +1169,7 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
     **Edge cases**
 
     A type with one person gives that person's outcome at every quantile. Missing
-    values: refused unless ``narm = TRUE``. Types are sorted as ``fair()`` sorts
-    groups.
+    values: refused unless ``narm = TRUE``. Types are sorted as ``fair()`` sorts groups.
 
     **References**
 
@@ -1238,15 +1234,15 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
 
     **Setting and notation**
 
-    People :math:`i = 1, \dots, n` in groups :math:`g = 1, \dots, K`; for one numeric
-    feature :math:`x`, :math:`n_g` the non-missing values of group :math:`g` and
-    :math:`Q_g(u) = \min\{x_i : g_i = g,\, F_g(x_i) \ge u\}` its type-1 quantile
-    function (:math:`F_g` the empirical distribution function).
+    People :math:`i = 1, \dots, n` in groups :math:`g = 1, \dots, K`; for one numeric feature
+    :math:`x`, :math:`n_g` the non-missing values of group :math:`g` and
+    :math:`Q_g(u) = \min\{x_i : g_i = g,\, F_g(x_i) \ge u\}` its type-1 quantile function
+    (:math:`F_g` the empirical distribution function).
 
     **Estimator**
 
-    Each person's within-group quantile level is :math:`u_i = \mathrm{rank}_g(x_i) /
-    n_g` (ties get their average rank), and
+    Each person's within-group quantile level is :math:`u_i = \mathrm{rank}_g(x_i) / n_g`
+    (ties get their average rank), and
 
     .. math::
 
@@ -1255,9 +1251,9 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
     the median over groups being R's ``median()`` (the mean of the two middle values
     for an even number of groups). With :math:`\lambda = 1` (full repair) and no ties
     every group's repaired values have the same distribution when the groups are of
-    equal size; with :math:`\lambda < 1` each value moves the fraction :math:`\lambda`
-    of the way (the geometric partial repair of Feldman et al.). Ranks within groups
-    are kept, so a model that uses only within-group order is unaffected.
+    equal size; with :math:`\lambda < 1` each value moves the fraction :math:`\lambda` of
+    the way (the geometric partial repair of Feldman et al.). Ranks within groups are
+    kept, so a model that uses only within-group order is unaffected.
 
     **What is not done**
 
@@ -1272,8 +1268,8 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
 
     Non-numeric columns are returned unchanged and not listed in ``cols``. Missing
     values in a feature stay missing and are left out of that feature's ranks; a
-    missing group label is refused unless ``narm = TRUE``, which leaves that person's
-    row unchanged. A group with one value maps it to the median of the groups' maxima.
+    missing group label is refused unless ``narm = TRUE``, which leaves that person's row
+    unchanged. A group with one value maps it to the median of the groups' maxima.
 
     **References**
 
@@ -1332,8 +1328,8 @@ def ladrbd(loss: Any, eta: Any = 0.01) -> Any:
     **Mechanism**
 
     Losses :math:`L_1, \dots, L_T` of the submissions in order (``loss``, each computed
-    on the same holdout set) and a margin :math:`\eta > 0` (``eta``). With :math:`R_0 =
-    \infty` and :math:`[x]_\eta = \eta\, \mathrm{round}(x / \eta)`,
+    on the same holdout set) and a margin :math:`\eta > 0` (``eta``). With
+    :math:`R_0 = \infty` and :math:`[x]_\eta = \eta\, \mathrm{round}(x / \eta)`,
 
     .. math::
 

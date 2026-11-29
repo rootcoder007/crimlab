@@ -139,25 +139,25 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
 
     **Setting and notation**
 
-    Rows :math:`i = 1, \dots, n` with outcome :math:`y_i \in \{1, \dots, K\}` (category
-    1 the reference ``ref``), the row :math:`x_i \in \mathbb{R}^p` of the design (a 1,
-    then the covariates; a factor or text column contributes an indicator of each of
-    its levels but the first), a fixed case weight :math:`w_i \ge 0` (1 without ``w``)
-    and, with ``clus``, a cluster :math:`g(i) \in \{1, \dots, G\}`. :math:`W = \sum_i
-    w_i`. The outcomes are random, the covariates and weights fixed. The model is
+    Rows :math:`i = 1, \dots, n` with outcome :math:`y_i \in \{1, \dots, K\}` (category 1 the
+    reference ``ref``), the row :math:`x_i \in \mathbb{R}^p` of the design (a 1, then the
+    covariates; a factor or text column contributes an indicator of each of its levels
+    but the first), a fixed case weight :math:`w_i \ge 0` (1 without ``w``) and, with
+    ``clus``, a cluster :math:`g(i) \in \{1, \dots, G\}`. :math:`W = \sum_i w_i`. The outcomes
+    are random, the covariates and weights fixed. The model is
 
     .. math::
 
        \pi_{ik} = P(y_i = k \mid x_i) = \frac{\exp(x_i^\top\beta_k)}{ \sum_{l = 1}^{K} \exp(x_i^\top\beta_l)}, \qquad \beta_1 = 0,
 
     with parameter :math:`\theta = (\beta_2^\top, \dots, \beta_K^\top)^\top` of length
-    :math:`q = (K - 1)p`, category by category: the order of ``coef`` and ``vcov``.
-    Then :math:`\log(\pi_{ik} / \pi_{i1}) = x_i^\top\beta_k`, and
-    :math:`\exp(\beta_{kj})` (``rrr``, the relative-risk ratio) multiplies the odds of
-    category :math:`k` against the reference per unit of covariate :math:`j`. With
-    another reference :math:`r` the coefficients are :math:`\beta_k - \beta_r`. A
-    positive :math:`\beta_{kj}` does not by itself say that :math:`\pi_{ik}` rises with
-    the covariate: that depends on the other categories' slopes, and is what ``ame``
+    :math:`q = (K - 1)p`, category by category: the order of ``coef`` and ``vcov``. Then
+    :math:`\log(\pi_{ik} / \pi_{i1}) = x_i^\top\beta_k`, and :math:`\exp(\beta_{kj})`
+    (``rrr``, the relative-risk ratio) multiplies the odds of category :math:`k`
+    against the reference per unit of covariate :math:`j`. With another reference
+    :math:`r` the coefficients are :math:`\beta_k - \beta_r`. A positive
+    :math:`\beta_{kj}` does not by itself say that :math:`\pi_{ik}` rises with the
+    covariate: that depends on the other categories' slopes, and is what ``ame``
     reports.
 
     **Estimator**
@@ -186,15 +186,15 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
 
     at :math:`\hat\theta`, with no further correction for the number of parameters.
     ``se`` is the square root of the diagonal; ``z`` :math:`= \hat\beta / se` and ``p``
-    :math:`= 2\Phi(-|z|)` test :math:`\beta_{kj} = 0` (two-sided, asymptotic normal);
-    the interval of ``rrr`` is :math:`\exp(\hat\beta \pm z_{(1 + c)/2}\, se)` at
-    ``level`` :math:`c`.
+    :math:`= 2\Phi(-|z|)` test :math:`\beta_{kj} = 0` (two-sided, asymptotic normal); the
+    interval of ``rrr`` is :math:`\exp(\hat\beta \pm z_{(1 + c)/2}\, se)` at ``level``
+    :math:`c`.
 
     **Tests and fit statistics**
 
     For covariate :math:`j` with columns :math:`C_j` of the design (one, or a factor's
-    indicators) and :math:`d_j = (K - 1)|C_j|`, ``test`` gives, for the hypothesis that
-    all its coefficients are 0, the likelihood-ratio statistic and the Wald statistic,
+    indicators) and :math:`d_j = (K - 1)|C_j|`, ``test`` gives, for the hypothesis that all
+    its coefficients are 0, the likelihood-ratio statistic and the Wald statistic,
 
     .. math::
 
@@ -203,18 +203,18 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
     :math:`\hat\theta_{-j}` the maximum without the columns :math:`C_j` (a second fit)
     and :math:`\hat\theta_j`, :math:`\hat V_{jj}` the coefficients of :math:`C_j` and
     their block of :math:`\hat V`; both are referred to :math:`\chi^2_{d_j}`
-    (asymptotic; ``p`` and ``pw``). ``lr`` is the test of all slopes, :math:`2(\ell -
-    \ell_0)` on :math:`q - (K - 1)` degrees of freedom, with the log-likelihood of the
-    model with intercepts only in closed form,
+    (asymptotic; ``p`` and ``pw``). ``lr`` is the test of all slopes,
+    :math:`2(\ell - \ell_0)` on :math:`q - (K - 1)` degrees of freedom, with the
+    log-likelihood of the model with intercepts only in closed form,
 
     .. math::
 
        \ell_0 = \sum_{k = 1}^{K} W_k \log(W_k / W), \qquad W_k = \sum_{i:\, y_i = k} w_i.
 
     The likelihood-ratio tests take the rows as independent: with ``clus`` read the
-    Wald columns, which use the sandwich. In ``fit``, McFadden's :math:`R^2 = 1 - \ell
-    / \ell_0`, :math:`AIC = -2\ell + 2q` and :math:`BIC = -2\ell + q \log W` (:math:`W
-    = n` without weights).
+    Wald columns, which use the sandwich. In ``fit``, McFadden's
+    :math:`R^2 = 1 - \ell / \ell_0`, :math:`AIC = -2\ell + 2q` and :math:`BIC = -2\ell + q \log W`
+    (:math:`W = n` without weights).
 
     **Marginal effects and predicted probabilities**
 
@@ -236,27 +236,27 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
     factor's other indicators at 0 in both: the level against the first level). The
     effects of a column sum to 0 over :math:`k`. With ``at``, ``prob`` holds
     :math:`\pi_k(x)` at each profile. Standard errors are by the delta method,
-    :math:`\sqrt{g^\top \hat V g}`, with the analytic gradient :math:`g` in
-    :math:`\theta` built from
+    :math:`\sqrt{g^\top \hat V g}`, with the analytic gradient :math:`g` in :math:`\theta`
+    built from
 
     .. math::
 
        \frac{\partial \pi_k(x)}{\partial \beta_l} = \pi_k(x)\{1(k = l) - \pi_l(x)\}\, x,
 
     the covariates held fixed (their sampling is not accounted for). Intervals are
-    estimate :math:`\pm z\, se`, for ``prob`` cut at 0 and 1; ``z`` and ``p`` of
-    ``ame`` are as for the coefficients.
+    estimate :math:`\pm z\, se`, for ``prob`` cut at 0 and 1; ``z`` and ``p`` of ``ame``
+    are as for the coefficients.
 
     **Algorithm**
 
-    Newton-Raphson on the full :math:`q \times q` block system, :math:`\theta
-    \leftarrow \theta + t A^{-1} U` (by the Cholesky factor of :math:`A`), from
-    :math:`\theta = 0`, with :math:`t = 1` halved (at most 30 times) while the step
-    lowers :math:`\ell`. It stops, converged (``conv`` 1), when no coefficient moves by
-    more than :math:`10^{-10}(1 + |\theta_j|)`; at ``maxit`` steps, with a warning
-    (``conv`` 0); or on separation (below). The probabilities are computed by the
-    log-sum-exp, so large linear predictors do not overflow. A step costs :math:`O(n
-    p^2 K^2 + q^3)`; the tests of the covariates add one fit each.
+    Newton-Raphson on the full :math:`q \times q` block system,
+    :math:`\theta \leftarrow \theta + t A^{-1} U` (by the Cholesky factor of :math:`A`), from
+    :math:`\theta = 0`, with :math:`t = 1` halved (at most 30 times) while the step lowers
+    :math:`\ell`. It stops, converged (``conv`` 1), when no coefficient moves by more
+    than :math:`10^{-10}(1 + |\theta_j|)`; at ``maxit`` steps, with a warning (``conv``
+    0); or on separation (below). The probabilities are computed by the log-sum-exp, so
+    large linear predictors do not overflow. A step costs :math:`O(n p^2 K^2 + q^3)`; the
+    tests of the covariates add one fit each.
 
     **Assumptions**
 
@@ -277,13 +277,13 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
     counts the rows used). A category with no row is dropped with a note; with two
     categories the fit is the logistic regression. The categories are the levels of a
     factor in their order, else the sorted distinct values (text in the order of its
-    bytes, as ``sort(method = "radix")``, the same in every locale); a factor
-    covariate's first level is its reference, a text covariate's its first value in
-    that order. A column of the design that is constant or a combination of the others
-    is refused by name. When a covariate separates a category from the reference
-    (completely, or but for ties) the likelihood has no maximum and the coefficients
-    concerned run off: the steps stop when, twice running, :math:`\ell` rose by no more
-    than :math:`10^{-10}(1 + |\ell|)` while a coefficient still moved by more than
+    bytes, as ``sort(method = "radix")``, the same in every locale); a factor covariate's
+    first level is its reference, a text covariate's its first value in that order. A
+    column of the design that is constant or a combination of the others is refused by
+    name. When a covariate separates a category from the reference (completely, or but
+    for ties) the likelihood has no maximum and the coefficients concerned run off: the
+    steps stop when, twice running, :math:`\ell` rose by no more than
+    :math:`10^{-10}(1 + |\ell|)` while a coefficient still moved by more than
     :math:`10^{-3}(1 + |\theta_j|)` (a heuristic sign of separation, not a proof), or
     when :math:`A` is no longer positive definite; ``conv`` is 0 and a warning and
     ``notes`` name the coefficients still moving, whose estimates and standard errors
@@ -294,9 +294,9 @@ def mnlogt(data: Any, y: Any, x: Any, ref: Any = None, clus: Any = None, w: Any 
     The estimates are those of ``nnet::multinom()`` (which stops earlier by default:
     tighten its ``reltol``) and of Stata's ``mlogit`` with ``baseoutcome()`` set to
     ``ref`` (Stata's default base is the most frequent category; here the first),
-    ``rrr`` its ``rrr`` option, ``clus`` its ``vce(cluster)`` with the same :math:`G /
-    (G - 1)` factor, and ``ame`` and ``prob`` what ``margins, dydx(*)`` and ``margins,
-    at()`` report after it for each outcome.
+    ``rrr`` its ``rrr`` option, ``clus`` its ``vce(cluster)`` with the same
+    :math:`G / (G - 1)` factor, and ``ame`` and ``prob`` what ``margins, dydx(*)`` and
+    ``margins, at()`` report after it for each outcome.
 
     Errors: ``data`` not a data frame with rows; ``y``, ``x``, ``clus`` or ``w`` not
     columns of it, or with missing values; fewer than two categories with rows; ``ref``
@@ -462,20 +462,20 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     **Setting and notation**
 
-    Groups :math:`j = 1, \dots, J` with rows :math:`i = 1, \dots, n_j`, :math:`n =
-    \sum_j n_j`; outcome :math:`y_{ij} \in \{0, 1\}`, the row :math:`x_{ij} \in
-    \mathbb{R}^p` of the design (a 1, then the covariates; a factor contributes an
-    indicator of each level but the first), a fixed case weight :math:`w_{ij} \ge 0` (1
-    without ``w``), :math:`W = \sum w_{ij}`. With :math:`F(t) = 1 / (1 + e^{-t})`,
+    Groups :math:`j = 1, \dots, J` with rows :math:`i = 1, \dots, n_j`, :math:`n = \sum_j n_j`;
+    outcome :math:`y_{ij} \in \{0, 1\}`, the row :math:`x_{ij} \in \mathbb{R}^p` of the
+    design (a 1, then the covariates; a factor contributes an indicator of each level
+    but the first), a fixed case weight :math:`w_{ij} \ge 0` (1 without ``w``),
+    :math:`W = \sum w_{ij}`. With :math:`F(t) = 1 / (1 + e^{-t})`,
 
     .. math::
 
        P(y_{ij} = 1 \mid u_j) = F(x_{ij}^\top\beta + u_j), \qquad u_j \sim N(0, \sigma^2) \ \mathrm{independent},
 
-    the :math:`y_{ij}` independent given :math:`u_j`. The parameters are :math:`\theta
-    = (\beta, \tau)` with :math:`\tau = \log \sigma`: the scale on which the fit and
-    ``vcov`` work. ``sigma`` is the standard deviation :math:`\sigma` (as 'lme4' prints
-    it); Stata's ``melogit`` reports the variance :math:`\sigma^2`.
+    the :math:`y_{ij}` independent given :math:`u_j`. The parameters are
+    :math:`\theta = (\beta, \tau)` with :math:`\tau = \log \sigma`: the scale on which the
+    fit and ``vcov`` work. ``sigma`` is the standard deviation :math:`\sigma` (as
+    'lme4' prints it); Stata's ``melogit`` reports the variance :math:`\sigma^2`.
     :math:`\exp(\beta_k)` (``or``) is an odds ratio within a group (at :math:`u_j`
     fixed), larger in absolute value than the population-averaged one.
 
@@ -489,8 +489,8 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     :math:`\eta_{ij} = x_{ij}^\top\beta + \sigma v`. It is approximated by adaptive
     Gauss-Hermite quadrature (Pinheiro and Bates 1995) with the ``nq`` nodes
-    :math:`z_k` and weights :math:`\omega_k` of the rule for :math:`\int e^{-z^2}
-    f(z)\, dz`, centred and scaled at the mode of :math:`h_j`:
+    :math:`z_k` and weights :math:`\omega_k` of the rule for
+    :math:`\int e^{-z^2} f(z)\, dz`, centred and scaled at the mode of :math:`h_j`:
 
     .. math::
 
@@ -498,21 +498,21 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     where :math:`h_j'(v) = \sigma \sum_i w_{ij}(y_{ij} - \pi_{ij}) - v` and
     :math:`h_j''(v) = -\sigma^2 \sum_i w_{ij} \pi_{ij}(1 - \pi_{ij}) - 1`,
-    :math:`\pi_{ij} = F(\eta_{ij})`. ``nq = 1`` (:math:`z_1 = 0`, :math:`\omega_1 =
-    \sqrt\pi`) is the Laplace approximation :math:`\tilde L_j = \sqrt{2\pi}\, \hat s_j
-    \exp\{h_j(\hat v_j)\}` that ``cntmix()`` uses (Breslow and Clayton 1993).
-    :math:`\hat\theta` maximises :math:`\tilde\ell(\theta) = \sum_j \log \tilde L_j`,
-    reported as ``loglik``; it is a full log-likelihood, comparable with that of the
-    logistic regression (``ll0``).
+    :math:`\pi_{ij} = F(\eta_{ij})`. ``nq = 1`` (:math:`z_1 = 0`, :math:`\omega_1 = \sqrt\pi`)
+    is the Laplace approximation
+    :math:`\tilde L_j = \sqrt{2\pi}\, \hat s_j \exp\{h_j(\hat v_j)\}` that ``cntmix()`` uses
+    (Breslow and Clayton 1993). :math:`\hat\theta` maximises
+    :math:`\tilde\ell(\theta) = \sum_j \log \tilde L_j`, reported as ``loglik``; it is a
+    full log-likelihood, comparable with that of the logistic regression (``ll0``).
 
     **Variance and intervals**
 
     :math:`\hat V = \{-\nabla^2 \tilde\ell(\hat\theta)\}^{-1}`, the inverse observed
     information of :math:`(\beta, \tau)` (``vcov``). For the coefficients, ``z``
-    :math:`= \hat\beta / se`, ``p`` :math:`= 2\Phi(-|z|)`, and the interval of ``or``
-    is :math:`\exp(\hat\beta \pm z_{(1 + c)/2}\, se)` at ``level`` :math:`c`. For the
-    spread, the interval is formed on the log scale and transformed: with
-    :math:`se_\tau` the standard error of :math:`\hat\tau`,
+    :math:`= \hat\beta / se`, ``p`` :math:`= 2\Phi(-|z|)`, and the interval of ``or`` is
+    :math:`\exp(\hat\beta \pm z_{(1 + c)/2}\, se)` at ``level`` :math:`c`. For the spread,
+    the interval is formed on the log scale and transformed: with :math:`se_\tau` the
+    standard error of :math:`\hat\tau`,
 
     .. math::
 
@@ -521,8 +521,8 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
     and the two measures below, increasing in :math:`\sigma`, take their interval from
     its ends. The intraclass correlation on the latent scale (the share of the variance
     of the latent propensity :math:`x^\top\beta + u + \varepsilon`, :math:`\varepsilon`
-    standard logistic with variance :math:`\pi^2 / 3`, that lies between groups) and
-    the median odds ratio of Larsen and Merlo (2005) are
+    standard logistic with variance :math:`\pi^2 / 3`, that lies between groups) and the
+    median odds ratio of Larsen and Merlo (2005) are
 
     .. math::
 
@@ -535,10 +535,10 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     **Test of no group differences**
 
-    ``lr`` tests :math:`H_0: \sigma = 0` against :math:`\sigma > 0` with :math:`LR =
-    2\{\tilde\ell(\hat\theta) - \ell_0\}`, :math:`\ell_0` the maximised log-likelihood
-    of the logistic regression without random intercepts. As 0 is on the boundary of
-    the parameter space, the asymptotic null distribution is the mixture
+    ``lr`` tests :math:`H_0: \sigma = 0` against :math:`\sigma > 0` with
+    :math:`LR = 2\{\tilde\ell(\hat\theta) - \ell_0\}`, :math:`\ell_0` the maximised
+    log-likelihood of the logistic regression without random intercepts. As 0 is on the
+    boundary of the parameter space, the asymptotic null distribution is the mixture
     :math:`\frac{1}{2}\chi^2_0 + \frac{1}{2}\chi^2_1` (Self and Liang 1987), so
 
     .. math::
@@ -556,11 +556,11 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
        E(v \mid y_j) \approx \sum_k q_{jk} v_{jk}, \quad Var(v \mid y_j) \approx \sum_k q_{jk} v_{jk}^2 - \Big(\sum_k q_{jk} v_{jk}\Big)^2, \quad q_{jk} \propto \omega_k e^{z_k^2} \exp\{h_j( v_{jk})\},
 
-    :math:`v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k`, :math:`\sum_k q_{jk} = 1`,
-    times :math:`\hat\sigma` (for ``nq = 1``: the mode and :math:`\hat\sigma \hat
-    s_j`), with the interval mean :math:`\pm z` sd. They take :math:`\hat\theta` as
-    known (no allowance for its error) and are shrunk towards 0, the more so the
-    smaller the group. ``plot()`` draws them in order with their intervals.
+    :math:`v_{jk} = \hat v_j + \sqrt{2}\, \hat s_j z_k`, :math:`\sum_k q_{jk} = 1`, times
+    :math:`\hat\sigma` (for ``nq = 1``: the mode and :math:`\hat\sigma \hat s_j`), with the
+    interval mean :math:`\pm z` sd. They take :math:`\hat\theta` as known (no allowance
+    for its error) and are shrunk towards 0, the more so the smaller the group.
+    ``plot()`` draws them in order with their intervals.
 
     With ``at``, ``prob`` gives for each profile :math:`x` the probability in the
     median group, ``cond`` :math:`= F(x^\top\hat\beta)`, and the population-averaged
@@ -570,8 +570,8 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
        p(x) = \int F(x^\top\hat\beta + \hat\sigma v)\, \phi(v)\, dv,
 
-    by the trapezoid rule on the 2001 points :math:`v = -9, -8.991, \dots, 9` (the
-    integrand is analytic, so the rule converges geometrically: exact to rounding for
+    by the trapezoid rule on the 2001 points :math:`v = -9, -8.991, \dots, 9` (the integrand
+    is analytic, so the rule converges geometrically: exact to rounding for
     :math:`\sigma` below 50). Its standard error is by the delta method,
     :math:`\sqrt{g^\top \hat V g}`, with
 
@@ -586,24 +586,24 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     The nodes :math:`z_k` are the eigenvalues of the symmetric tridiagonal Jacobi
     matrix with off-diagonal :math:`\sqrt{k / 2}` (Golub and Welsch 1969), made
-    symmetric, and :math:`\omega_k e^{z_k^2} = 1 / \sum_{m = 0}^{nq - 1} \psi_m(z_k)^2`
-    from the orthonormal Hermite functions :math:`\psi_m` by their three-term
-    recurrence, which keeps the small weights accurate. Each :math:`\hat v_j` is found
-    by Newton's method from 0 (:math:`h_j` is strictly concave; steps capped at 2, to
-    :math:`10^{-13}`). :math:`\tilde\ell` is maximised by Newton's method on
-    :math:`(\beta, \tau)` from the logistic regression without random intercepts and
-    :math:`\tau = 0` (:math:`\sigma = 1`), with the exact gradient of
-    :math:`\tilde\ell` (the derivative of the formula above, including :math:`\partial
-    \hat v_j / \partial\theta = -h_{j, v\theta} / h_j''` and :math:`\partial \hat s_j /
-    \partial\theta = \frac{1}{2} \hat s_j^3\, d h_j''(\hat v_j) / d\theta`) and its
-    Hessian by central differences of that gradient (steps :math:`10^{-5}(1 +
-    |\theta_k|)`); the diagonal of the system is inflated when it is not positive
-    definite, and a step is halved (at most 30 times) while it lowers
+    symmetric, and :math:`\omega_k e^{z_k^2} = 1 / \sum_{m = 0}^{nq - 1} \psi_m(z_k)^2` from the
+    orthonormal Hermite functions :math:`\psi_m` by their three-term recurrence, which
+    keeps the small weights accurate. Each :math:`\hat v_j` is found by Newton's method
+    from 0 (:math:`h_j` is strictly concave; steps capped at 2, to :math:`10^{-13}`).
+    :math:`\tilde\ell` is maximised by Newton's method on :math:`(\beta, \tau)` from the
+    logistic regression without random intercepts and :math:`\tau = 0`
+    (:math:`\sigma = 1`), with the exact gradient of :math:`\tilde\ell` (the derivative
+    of the formula above, including
+    :math:`\partial \hat v_j / \partial\theta = -h_{j, v\theta} / h_j''` and
+    :math:`\partial \hat s_j / \partial\theta = \frac{1}{2} \hat s_j^3\, d h_j''(\hat v_j) / d\theta`)
+    and its Hessian by central differences of that gradient (steps
+    :math:`10^{-5}(1 + |\theta_k|)`); the diagonal of the system is inflated when it is
+    not positive definite, and a step is halved (at most 30 times) while it lowers
     :math:`\tilde\ell`. It stops, converged, when no parameter moves by more than
     :math:`10^{-9}(1 + |\theta_k|)`, or after 200 steps (``conv`` 0, with a note). The
     Hessian for :math:`\hat V` is by Richardson extrapolation of the differences at
-    steps :math:`10^{-3}` and :math:`5 \times 10^{-4}` times :math:`(1 + |\theta_k|)`.
-    One evaluation costs :math:`O(nq \cdot n p)`.
+    steps :math:`10^{-3}` and :math:`5 \times 10^{-4}` times :math:`(1 + |\theta_k|)`. One
+    evaluation costs :math:`O(nq \cdot n p)`.
 
     ``stab`` reports the stability of the quadrature: the model is fitted again with
     :math:`2\, nq` nodes from :math:`\hat\theta`; ``dll`` is the change of the
@@ -633,8 +633,8 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
     separates the outcome in the logistic regression is refused by name, as is a column
     of the design that is constant or a combination of the others. Groups are reported
     in the sorted order of their labels (text, and the labels of a factor, in the order
-    of their bytes, as ``sort(method = "radix")``); the levels of a text covariate are
-    in that order too, the first its reference.
+    of their bytes, as ``sort(method = "radix")``); the levels of a text covariate are in
+    that order too, the first its reference.
 
     **Other software**
 
@@ -826,10 +826,10 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     **Setting and notation**
 
-    Rows :math:`i = 1, \dots, n` with outcome :math:`y_i`, the row :math:`x_i \in
-    \mathbb{R}^p` of the design :math:`X` (a 1, then the covariates; a factor
-    contributes an indicator of each level but the first) and a fixed case weight
-    :math:`w_i \ge 0` (1 without ``w``). For :math:`0 < \tau < 1` the estimand is the
+    Rows :math:`i = 1, \dots, n` with outcome :math:`y_i`, the row
+    :math:`x_i \in \mathbb{R}^p` of the design :math:`X` (a 1, then the covariates; a
+    factor contributes an indicator of each level but the first) and a fixed case
+    weight :math:`w_i \ge 0` (1 without ``w``). For :math:`0 < \tau < 1` the estimand is the
     coefficient vector of the conditional quantile, assumed linear,
 
     .. math::
@@ -847,14 +847,14 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
        \hat\beta(\tau) \in \arg\min_{b} \sum_{i = 1}^{n} w_i\, \rho_\tau(y_i - x_i^\top b), \qquad \rho_\tau(e) = e\,\{\tau - 1(e < 0)\}
 
     (``obj`` is the minimum). As :math:`w \rho_\tau(e) = \rho_\tau(w e)`, this is the
-    unweighted problem on the rows :math:`\tilde y_i = w_i y_i`, :math:`\tilde x_i =
-    w_i x_i`, written :math:`y`, :math:`X` below. It is a linear programme whose dual
-    is :math:`\max_a y^\top a` subject to :math:`X^\top a = (1 - \tau) X^\top 1`,
-    :math:`a \in [0, 1]^n`. A minimum is attained at a vertex :math:`b = X_h^{-1} y_h`,
-    the fit through a set :math:`h` of :math:`p` rows, and a vertex with residuals
-    :math:`r = y - Xb` is a minimum if and only if, with :math:`a_i = 1` where
-    :math:`r_i > 0` and :math:`a_i = 0` where :math:`r_i < 0` (for a row off :math:`h`
-    with :math:`r_i = 0`, some choice of 0 or 1),
+    unweighted problem on the rows :math:`\tilde y_i = w_i y_i`, :math:`\tilde x_i = w_i x_i`,
+    written :math:`y`, :math:`X` below. It is a linear programme whose dual is
+    :math:`\max_a y^\top a` subject to :math:`X^\top a = (1 - \tau) X^\top 1`,
+    :math:`a \in [0, 1]^n`. A minimum is attained at a vertex :math:`b = X_h^{-1} y_h`, the
+    fit through a set :math:`h` of :math:`p` rows, and a vertex with residuals
+    :math:`r = y - Xb` is a minimum if and only if, with :math:`a_i = 1` where :math:`r_i > 0`
+    and :math:`a_i = 0` where :math:`r_i < 0` (for a row off :math:`h` with :math:`r_i = 0`,
+    some choice of 0 or 1),
 
     .. math::
 
@@ -874,37 +874,38 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
     independent rows in the order of the pivoted QR decomposition of :math:`X^\top`
     (for the second and later ``tau``, from the vertex of the ``tau`` before). At a
     vertex that fails the certificate, the row :math:`l` of :math:`h` whose :math:`a_l`
-    lies furthest outside :math:`[0, 1]` leaves; :math:`b` moves along the edge on
-    which the other rows of :math:`h` still fit, in the direction that lowers the
-    objective (its slope there is :math:`1 - a_l` when :math:`a_l > 1` and :math:`a_l`
-    when :math:`a_l < 0`), past every row whose residual changes sign while the slope,
-    which rises by :math:`|x_i^\top d|` at each such row (:math:`d` the direction), is
-    still negative; the row where it turns non-negative enters :math:`h`. This is the
+    lies furthest outside :math:`[0, 1]` leaves; :math:`b` moves along the edge on which
+    the other rows of :math:`h` still fit, in the direction that lowers the objective
+    (its slope there is :math:`1 - a_l` when :math:`a_l > 1` and :math:`a_l` when
+    :math:`a_l < 0`), past every row whose residual changes sign while the slope, which
+    rises by :math:`|x_i^\top d|` at each such row (:math:`d` the direction), is still
+    negative; the row where it turns non-negative enters :math:`h`. This is the
     weighted-median line search of Barrodale and Roberts (1973), here in the form of a
-    dual simplex step with bound flipping. A residual within :math:`10^{-10} \max(1,
-    \max_i |y_i|)` of 0 is taken as 0; after a step of length 0 (possible only with
-    ties) the lowest-numbered row outside :math:`[0, 1]` leaves and ties between
-    entering rows go to the lowest row, against cycling. A step costs :math:`O(np + n
-    \log n + p^3)`; the number of steps (``iter``) grows slowly with :math:`n`, so tens
-    of thousands of rows are practical. Should the steps not end within :math:`50n +
-    1000` (not seen), an error is raised: no uncertified fit is returned.
+    dual simplex step with bound flipping. A residual within
+    :math:`10^{-10} \max(1, \max_i |y_i|)` of 0 is taken as 0; after a step of length 0
+    (possible only with ties) the lowest-numbered row outside :math:`[0, 1]` leaves and
+    ties between entering rows go to the lowest row, against cycling. A step costs
+    :math:`O(np + n \log n + p^3)`; the number of steps (``iter``) grows slowly with
+    :math:`n`, so tens of thousands of rows are practical. Should the steps not end
+    within :math:`50n + 1000` (not seen), an error is raised: no uncertified fit is
+    returned.
 
     **Variance and intervals**
 
     ``se`` chooses the covariance :math:`\hat V` of the stacked coefficients
-    :math:`(\hat\beta(\tau_1), \dots, \hat\beta(\tau_m))` (``vcov``); ``z`` :math:`=
-    \hat\beta / se`, ``p`` :math:`= 2\Phi(-|z|)` and the interval :math:`\hat\beta \pm
-    z_{(1 + c)/2}\, se` at ``level`` :math:`c` are asymptotic normal.
+    :math:`(\hat\beta(\tau_1), \dots, \hat\beta(\tau_m))` (``vcov``); ``z``
+    :math:`= \hat\beta / se`, ``p`` :math:`= 2\Phi(-|z|)` and the interval
+    :math:`\hat\beta \pm z_{(1 + c)/2}\, se` at ``level`` :math:`c` are asymptotic normal.
 
     ``"boot"``: the pairs bootstrap. For :math:`r = 1, \dots, B` (``nboot``), :math:`n`
-    rows :math:`(y_i, x_i, w_i)` are drawn with replacement, row :math:`\lfloor n u
-    \rfloor + 1` for the uniforms :math:`u` of ``cunif()`` from ``seed`` in order, and
-    every ``tau`` is refitted; :math:`\hat V` is the sample covariance (divisor
-    :math:`B - 1`) of the :math:`B` stacked replicates. With ``clus``, the :math:`G`
-    clusters are drawn instead, :math:`G` of them with replacement, each with all its
-    rows (the cluster bootstrap), which keeps the dependence within a judge or a court.
-    A sample whose design is not of full rank (a rare level absent) is left out and
-    counted in ``notes``.
+    rows :math:`(y_i, x_i, w_i)` are drawn with replacement, row
+    :math:`\lfloor n u \rfloor + 1` for the uniforms :math:`u` of ``cunif()`` from ``seed``
+    in order, and every ``tau`` is refitted; :math:`\hat V` is the sample covariance
+    (divisor :math:`B - 1`) of the :math:`B` stacked replicates. With ``clus``, the
+    :math:`G` clusters are drawn instead, :math:`G` of them with replacement, each with
+    all its rows (the cluster bootstrap), which keeps the dependence within a judge or
+    a court. A sample whose design is not of full rank (a rare level absent) is left
+    out and counted in ``notes``.
 
     ``"iid"``: errors :math:`y_i - x_i^\top\beta(\tau)` with one distribution whatever
     :math:`x` (Koenker and Bassett 1978),
@@ -914,10 +915,10 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
        \hat V(\tau) = \tau(1 - \tau)\, \hat s(\tau)^2\, (X^\top X)^{-1}, \qquad \hat s(\tau) = \frac{\hat Q(\tau + h) - \hat Q(\tau - h)}{2h},
 
     :math:`\hat s` the difference-quotient estimate (Siddiqui 1960) of the sparsity
-    :math:`s(\tau) = 1 / f(F^{-1}(\tau))`, with :math:`\hat Q` the sample quantile
-    (type 7 of ``stats::quantile()``) of the residuals :math:`|r_i| \ge
-    \sqrt{\epsilon}` (:math:`\epsilon` the machine precision: the :math:`p` or more
-    residuals that are 0 at the fit are set aside).
+    :math:`s(\tau) = 1 / f(F^{-1}(\tau))`, with :math:`\hat Q` the sample quantile (type 7
+    of ``stats::quantile()``) of the residuals :math:`|r_i| \ge \sqrt{\epsilon}`
+    (:math:`\epsilon` the machine precision: the :math:`p` or more residuals that are 0
+    at the fit are set aside).
 
     ``"nid"``: errors whose density at the quantile varies with :math:`x`, the sandwich
     (Hendricks and Koenker 1992; Koenker 2005)
@@ -928,32 +929,32 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     from two further fits at :math:`\tau \pm h`.
 
-    In both, :math:`h` is the bandwidth of Hall and Sheather (1988) at :math:`\alpha =
-    0.05`,
+    In both, :math:`h` is the bandwidth of Hall and Sheather (1988) at
+    :math:`\alpha = 0.05`,
 
     .. math::
 
        h = n^{-1/3}\, z_{0.975}^{2/3} \left[\frac{1.5\, \phi(\Phi^{-1}(\tau))^2}{2\, \Phi^{-1}(\tau)^2 + 1}\right]^{1/3},
 
-    halved until :math:`0 < \tau - h` and :math:`\tau + h < 1`; with weights the
-    formulas are applied to the rows multiplied by their weights (:math:`y`, :math:`X`,
-    :math:`r` as redefined above). The covariance between two quantiles is
+    halved until :math:`0 < \tau - h` and :math:`\tau + h < 1`; with weights the formulas are
+    applied to the rows multiplied by their weights (:math:`y`, :math:`X`, :math:`r` as
+    redefined above). The covariance between two quantiles is
 
     .. math::
 
        \widehat{Cov}\{\hat\beta(\tau_1), \hat\beta(\tau_2)\} = \{\min(\tau_1, \tau_2) - \tau_1\tau_2\}\, H_1^{-1} X^\top X H_2^{-1},
 
-    with :math:`H^{-1} = \hat s(\tau) (X^\top X)^{-1}` for ``"iid"`` (Koenker and
-    Bassett 1978 for iid errors; Koenker 2005 for the general form). When :math:`\hat
-    s` or :math:`H` cannot be formed (an exact fit; :math:`H` not positive definite)
-    the standard errors at that ``tau`` are ``NA``, with a note.
+    with :math:`H^{-1} = \hat s(\tau) (X^\top X)^{-1}` for ``"iid"`` (Koenker and Bassett
+    1978 for iid errors; Koenker 2005 for the general form). When :math:`\hat s` or
+    :math:`H` cannot be formed (an exact fit; :math:`H` not positive definite) the
+    standard errors at that ``tau`` are ``NA``, with a note.
 
     **Tests and fit statistics**
 
     With several ``tau``, ``eq`` tests for each column :math:`j \ge 2` of the design
     :math:`H_0: \beta_j(\tau_1) = \dots = \beta_j(\tau_m)` (the covariate shifts the
-    location only), and in the row ``(all)`` the same for every :math:`j \ge 2`
-    jointly, by the Wald statistic
+    location only), and in the row ``(all)`` the same for every :math:`j \ge 2` jointly,
+    by the Wald statistic
 
     .. math::
 
@@ -991,22 +992,22 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     Missing values are refused. Rows of weight 0 are left out. ``tau`` is reported in
     increasing order. The levels of a text covariate are in the order of their bytes
-    (``sort(method = "radix")``), the first its reference. A column of the design that
-    is constant or a combination of the others is refused by name; there must be more
-    rows than columns. Ties and repeated rows are handled exactly (the objective is the
+    (``sort(method = "radix")``), the first its reference. A column of the design that is
+    constant or a combination of the others is refused by name; there must be more rows
+    than columns. Ties and repeated rows are handled exactly (the objective is the
     minimum), with ``uniq`` ``FALSE`` and a note where the minimiser may not be unique.
     An outcome fitted exactly has ``obj`` 0, :math:`R^1 = 1` and no ``"iid"`` or
     ``"nid"`` standard errors.
 
     **Other software**
 
-    The coefficients are those of ``quantreg::rq(method = "br")`` whenever the minimum
-    is unique, and ``se = "nid"`` reproduces ``summary(rq(...), se = "nid")``, weights
+    The coefficients are those of ``quantreg::rq(method = "br")`` whenever the minimum is
+    unique, and ``se = "nid"`` reproduces ``summary(rq(...), se = "nid")``, weights
     included. ``se = "iid"`` uses the sparsity estimate above, not the one 'quantreg'
     uses (the slope of a median regression through the ordered residuals nearest 0), so
     its standard errors are close to but not equal to ``summary(..., se = "iid")``.
-    ``se = "boot"`` is the scheme of ``bsmethod = "xy"`` with another generator. ``eq``
-    is the Wald statistic of ``anova(rq1, rq2, ..., se = "nid")`` (its ``Tn`` times the
+    ``se = "boot"`` is the scheme of ``bsmethod = "xy"`` with another generator. ``eq`` is
+    the Wald statistic of ``anova(rq1, rq2, ..., se = "nid")`` (its ``Tn`` times the
     numerator degrees of freedom), which 'quantreg' refers to an F distribution and
     this function to chi-square.
 

@@ -37,11 +37,11 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
     beta
         The log rate ratio of ``cx``, from -20 to 20.
     ncl
-        The clusters (a whole number from 2 to ``n / 10``) and the standard deviation
-        of their intercepts (from 0 to 10).
+        The clusters (a whole number from 2 to ``n / 10``) and the standard deviation of
+        their intercepts (from 0 to 10).
     sdcl
-        The clusters (a whole number from 2 to ``n / 10``) and the standard deviation
-        of their intercepts (from 0 to 10).
+        The clusters (a whole number from 2 to ``n / 10``) and the standard deviation of
+        their intercepts (from 0 to 10).
     theta
         The negative binomial dispersion (the size): above 0; a larger value is closer
         to Poisson.
@@ -127,9 +127,9 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
     intervals holding ``beta`` (``NA`` for ``crude``, which reports no interval). Each
     replicate is a fresh table from ``seed``; a fit that fails is left out and counted.
     Over the :math:`R` fitted replicates with estimates :math:`\hat\beta_r`:
-    :math:`\mathrm{bias} = \bar{\hat\beta} - \beta`, ``sd`` the standard deviation of
-    the :math:`\hat\beta_r` (divisor :math:`R - 1`) and :math:`\mathrm{rmse} =
-    \sqrt{R^{-1} \sum_r (\hat\beta_r - \beta)^2}`.
+    :math:`\mathrm{bias} = \bar{\hat\beta} - \beta`, ``sd`` the standard deviation of the
+    :math:`\hat\beta_r` (divisor :math:`R - 1`) and
+    :math:`\mathrm{rmse} = \sqrt{R^{-1} \sum_r (\hat\beta_r - \beta)^2}`.
 
     The results hold for this model only. They show how the estimators behave when the
     model is true (or, with ``conf``, wrong in one known way); they do not show that
@@ -145,17 +145,17 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
     Mersenne-Twister seeded as ``set.seed(seed)`` seeds it (past 2147483647 as the
     package's other functions set it), uniforms as ``runif()``, normals by inversion
     (Wichura's AS241 with R's coefficients), ``sample.int()`` by rejection sampling,
-    ``sample(prob = )`` by inversion over the probabilities sorted into decreasing
-    order, ``rbinom()`` by inversion of the distribution function (BTPE of
-    Kachitvichyanukul and Schmeiser 1988 from :math:`n \min(p, 1 - p) = 30`), and
-    ``rnbinom(mu = )`` as a Poisson draw (Ahrens and Dieter 1982) at a gamma mean
-    (Ahrens and Dieter 1982) of shape :math:`\theta` and scale :math:`\mu_i / \theta`,
-    in the order R's own functions drew them: the tables, and so every result, are
-    those of R's functions after ``set.seed(seed)`` (the package's tests compare them
-    draw for draw). The command line and the Python, Go, Rust, Java and JavaScript
-    packages draw the same tables from the same seed and fit them with the C++
-    ``cntmix()`` and ``cxvol()``, whose estimates agree with R's to the stopping rule
-    of BFGS (about :math:`10^{-5}`), not to the last digit.
+    ``sample(prob = )`` by inversion over the probabilities sorted into decreasing order,
+    ``rbinom()`` by inversion of the distribution function (BTPE of Kachitvichyanukul
+    and Schmeiser 1988 from :math:`n \min(p, 1 - p) = 30`), and ``rnbinom(mu = )`` as a Poisson
+    draw (Ahrens and Dieter 1982) at a gamma mean (Ahrens and Dieter 1982) of shape
+    :math:`\theta` and scale :math:`\mu_i / \theta`, in the order R's own functions drew
+    them: the tables, and so every result, are those of R's functions after
+    ``set.seed(seed)`` (the package's tests compare them draw for draw). The command
+    line and the Python, Go, Rust, Java and JavaScript packages draw the same tables
+    from the same seed and fit them with the C++ ``cntmix()`` and ``cxvol()``, whose
+    estimates agree with R's to the stopping rule of BFGS (about :math:`10^{-5}`), not
+    to the last digit.
 
     **References**
 
@@ -276,21 +276,20 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     **Setting and notation**
 
     Two propositions :math:`H_0` and :math:`H_1` (for fingerprints, the same-source
-    proposition and the different-source one) with prior probabilities :math:`\pi_0,
-    \pi_1` (``prior``). Under :math:`H_h` the data arise from :math:`f(e \mid \theta)`
-    with :math:`\theta \sim \pi(\theta \mid H_h)`; the user's simulator ``sim0`` or
-    ``sim1`` does both draws and returns the summary :math:`\eta(e^*)` of each
-    pseudo-observation. :math:`\eta(e_u)` (``obs``) is the summary of the observed
-    trace and :math:`\kappa` a distance between summaries (``dist``; Euclidean by
-    default).
+    proposition and the different-source one) with prior probabilities
+    :math:`\pi_0, \pi_1` (``prior``). Under :math:`H_h` the data arise from
+    :math:`f(e \mid \theta)` with :math:`\theta \sim \pi(\theta \mid H_h)`; the user's
+    simulator ``sim0`` or ``sim1`` does both draws and returns the summary
+    :math:`\eta(e^*)` of each pseudo-observation. :math:`\eta(e_u)` (``obs``) is the
+    summary of the observed trace and :math:`\kappa` a distance between summaries
+    (``dist``; Euclidean by default).
 
     **Estimator**
 
-    :math:`N` iterations; :math:`N_0 \sim \mathrm{Bin}(N, \pi_0)` of them draw
-    :math:`H_0` and :math:`N_1 = N - N_0` draw :math:`H_1` (the same as drawing the
-    proposition at each iteration). With :math:`d_i = \kappa(\eta(e_u),
-    \eta(e^{*(i)}))` and the accepted counts :math:`A_h(t) = \#\{i : H^{(i)} = H_h, d_i
-    \le t\}`,
+    :math:`N` iterations; :math:`N_0 \sim \mathrm{Bin}(N, \pi_0)` of them draw :math:`H_0`
+    and :math:`N_1 = N - N_0` draw :math:`H_1` (the same as drawing the proposition at each
+    iteration). With :math:`d_i = \kappa(\eta(e_u), \eta(e^{*(i)}))` and the accepted
+    counts :math:`A_h(t) = \#\{i : H^{(i)} = H_h, d_i \le t\}`,
 
     .. math::
 
@@ -303,48 +302,48 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
 
        \widehat{\mathrm{rr}}(t) = \frac{A_0(t) / N_0}{A_1(t) / N_1},
 
-    which is :math:`\mathrm{ROC}(p) / p` at the false-positive rate :math:`p = A_1(t) /
-    N_1` of eq. 13.14 (Hendricks et al. 2019); the two differ only through :math:`N_0 /
-    N_1` versus :math:`\pi_0 / \pi_1`. The tolerance is ``tol`` when given, otherwise
-    the ``q`` quantile (type 1, an observed distance) of all :math:`N` distances. When
-    :math:`A_1(t) = 0` the estimates are ``Inf`` (``NaN`` when :math:`A_0(t)` is 0
-    too). ``prof`` gives both at a range of tolerances (the quantiles 0.001, 0.002,
-    0.005, 0.01, 0.02, 0.05, 0.1, 0.2 of the distances) to show whether they have
-    settled as :math:`t` decreases.
+    which is :math:`\mathrm{ROC}(p) / p` at the false-positive rate :math:`p = A_1(t) / N_1`
+    of eq. 13.14 (Hendricks et al. 2019); the two differ only through :math:`N_0 / N_1`
+    versus :math:`\pi_0 / \pi_1`. The tolerance is ``tol`` when given, otherwise the
+    ``q`` quantile (type 1, an observed distance) of all :math:`N` distances. When
+    :math:`A_1(t) = 0` the estimates are ``Inf`` (``NaN`` when :math:`A_0(t)` is 0 too).
+    ``prof`` gives both at a range of tolerances (the quantiles 0.001, 0.002, 0.005,
+    0.01, 0.02, 0.05, 0.1, 0.2 of the distances) to show whether they have settled as
+    :math:`t` decreases.
 
     **Algorithm**
 
-    :math:`N_0` is drawn by the package's C++ core as R's ``rbinom(1, N, pi0)`` draws
-    it (inversion of the distribution function below :math:`N \min(\pi_0, 1 - \pi_0) =
-    30`, BTPE of Kachitvichyanukul and Schmeiser (1988) from 30, the corrected Stirling
-    term of R 4.7), from the session's stream (set from ``seed`` when it is given),
-    which then passes on to ``sim0(N0)`` and ``sim1(N - N0)``: the draws of R's own
-    ``rbinom()`` followed by the simulators. (With ``RNGkind()`` not the default, the
-    core draws :math:`N_0` from its own copy of the default generator, seeded from the
-    session's stream.) The distances, the quantile and the counts are computed in the
-    core; ``sim0``, ``sim1`` and ``dist`` are called back from it, and an error in them
-    is that error. Then :math:`O(N k)` work for :math:`k` = ``length(obs)`` beyond the
+    :math:`N_0` is drawn by the package's C++ core as R's ``rbinom(1, N, pi0)`` draws it
+    (inversion of the distribution function below :math:`N \min(\pi_0, 1 - \pi_0) = 30`, BTPE
+    of Kachitvichyanukul and Schmeiser (1988) from 30, the corrected Stirling term of R
+    4.7), from the session's stream (set from ``seed`` when it is given), which then
+    passes on to ``sim0(N0)`` and ``sim1(N - N0)``: the draws of R's own ``rbinom()``
+    followed by the simulators. (With ``RNGkind()`` not the default, the core draws
+    :math:`N_0` from its own copy of the default generator, seeded from the session's
+    stream.) The distances, the quantile and the counts are computed in the core;
+    ``sim0``, ``sim1`` and ``dist`` are called back from it, and an error in them is
+    that error. Then :math:`O(N k)` work for :math:`k` = ``length(obs)`` beyond the
     simulations, and :math:`O(N \log N)` for the sort.
 
     Outside R (the command line, Python, Go, Rust, Java, JavaScript) the same core
     runs: ``sim0``, ``sim1`` and ``dist`` are functions of that language, or the
-    built-in simulators ``{"norm": {"mean": m, "sd": s}}``, ``{"pois": {"mean": m}}``
-    and ``{"binom": {"size": k, "prob": p}}`` (independent coordinates, drawn on the
-    core's stream after :math:`N_0`, row by row: one coordinate draws what
-    ``function(n) rnorm(n, m, s)``, ``rpois(n, m)`` or ``rbinom(n, k, p)`` draws in R)
-    and the distances ``"manhattan"`` and ``"max"``; a seed left out there is drawn
-    from the operating system.
+    built-in simulators ``{"norm": {"mean": m, "sd": s}}``, ``{"pois": {"mean": m}}`` and
+    ``{"binom": {"size": k, "prob": p}}`` (independent coordinates, drawn on the core's
+    stream after :math:`N_0`, row by row: one coordinate draws what
+    ``function(n) rnorm(n, m, s)``, ``rpois(n, m)`` or ``rbinom(n, k, p)`` draws in R) and
+    the distances ``"manhattan"`` and ``"max"``; a seed left out there is drawn from
+    the operating system.
 
     **Properties and assumptions**
 
-    As :math:`N \to \infty` and then :math:`t \to 0` the estimate tends to the Bayes
-    factor of the summaries, :math:`f(\eta(e_u) \mid H_0) / f(\eta(e_u) \mid H_1)`;
-    that equals the Bayes factor of the data only when :math:`\eta` is sufficient
-    across both propositions (Didelot et al. 2011; Robert et al. 2011). At a fixed
-    :math:`t > 0` it is the ratio of the probabilities of a ball of radius :math:`t`,
-    biased towards 1 as :math:`t` grows; with few acceptances it is noisy. No standard
-    error is given; rerun with other seeds or look at ``prof``. The cost is :math:`N`
-    simulations and distances.
+    As :math:`N \to \infty` and then :math:`t \to 0` the estimate tends to the Bayes factor
+    of the summaries, :math:`f(\eta(e_u) \mid H_0) / f(\eta(e_u) \mid H_1)`; that equals the
+    Bayes factor of the data only when :math:`\eta` is sufficient across both
+    propositions (Didelot et al. 2011; Robert et al. 2011). At a fixed :math:`t > 0` it
+    is the ratio of the probabilities of a ball of radius :math:`t`, biased towards 1
+    as :math:`t` grows; with few acceptances it is noisy. No standard error is given;
+    rerun with other seeds or look at ``prof``. The cost is :math:`N` simulations and
+    distances.
 
     **References**
 
@@ -448,17 +447,17 @@ def rul(name: Any, expr: Any, col: Any = None, sev: Any = ("warning", "fatal"), 
     one.
 
     A ready-made rule holds no function: it is a list of its kind (``rule``) and what
-    it was given, and ``valrules()`` also takes it written by hand, as ``list(rule =
-    "btw", col = "year", lo = 2000, hi = 2026)``. That form is the one the other
+    it was given, and ``valrules()`` also takes it written by hand, as
+    ``list(rule = "btw", col = "year", lo = 2000, hi = 2026)``. That form is the one the other
     languages of the package use, where ``valrules()`` and the ready-made rules exist
     too. There ``rul()`` takes a function of that language (Python, Go, Rust, Java,
     JavaScript), which the C++ core calls with the column (or the table) and which
     answers as here; the command line, which cannot pass a function, takes the
-    comparison ``{"cmp": "<op>", "val": v, "napass": true}`` of the column with ``v``
-    (op one of ``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``; ``v`` one number, or one
+    comparison ``{"cmp": "<op>", "val": v, "napass": true}`` of the column with ``v`` (op
+    one of ``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``; ``v`` one number, or one
     string for ``==`` and ``!=``; a missing value passing when ``napass``), the form of
-    ``function(v) is.na(v) | v >= 0`` and the like. A rule of ``rul()`` written by hand
-    in R (not made by ``rul()``) is refused.
+    ``function(v) is.na(v) | v >= 0`` and the like. A rule of ``rul()`` written by hand in R
+    (not made by ``rul()``) is refused.
 
     Errors: a ``name`` or ``col`` that is not one non-empty string; ``expr`` not a
     function; ``sev`` not ``"warning"`` or ``"fatal"``; ``data`` not a data frame;
@@ -535,13 +534,13 @@ def ncvplt(x: Any, y: Any = None, type: Any = ("trend", "cmp")) -> Any:  # noqa:
     its ``est``: each area over the periods, flagged by the criteria of the state-level
     guide.
 
-    ``type = "cmp"`` puts the percent relative standard errors (``cv``) of ``y``
-    against those of ``x``, row by row, with the 45-degree line of equality: estimates
-    on the line have the same precision by both methods (Williams et al. 2015, exhibits
-    2.3A, 2.3B and 2.4A, Taylor against GVF or replication). When both results have
-    p-values (``p``, from ``ncvdf()`` or ``ncvgvf()`` with ``test = TRUE``), the
-    p-values are compared instead (exhibits 2.5A and 2.6A). The two results must hold
-    the same estimates in the same order.
+    ``type = "cmp"`` puts the percent relative standard errors (``cv``) of ``y`` against
+    those of ``x``, row by row, with the 45-degree line of equality: estimates on the
+    line have the same precision by both methods (Williams et al. 2015, exhibits 2.3A,
+    2.3B and 2.4A, Taylor against GVF or replication). When both results have p-values
+    (``p``, from ``ncvdf()`` or ``ncvgvf()`` with ``test = TRUE``), the p-values are
+    compared instead (exhibits 2.5A and 2.6A). The two results must hold the same
+    estimates in the same order.
 
     Outside R (the command line, Python, Go, Rust, Java, JavaScript) ``ncvplt()``
     returns the rows drawn, and ``plotsvg("ncvplt", args)`` draws them as an SVG
