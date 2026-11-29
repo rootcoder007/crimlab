@@ -104,3 +104,33 @@ test_that("optbs: a perf that returns no numbers in a resample fails it", {
                "optbs: `fit` or `perf` failed in every resample.",
                fixed = TRUE)
 })
+
+test_that("dbsrch with prior and delta, as the formulas", {
+  m <- 1e-6
+  a <- 1e-4
+  d <- 0.01
+  r <- dbsrch(m, 1000, prior = a, delta = d)
+  expect_equal(r[["post"]], 1 / (1 + (1 - d) * m / a), tolerance = 1e-14)
+  expect_equal(r[["lrs"]], (1 - a) / ((1 - d) * m), tolerance = 1e-14)
+  expect_equal(r[["lrd"]], a / (d * m), tolerance = 1e-14)
+  expect_equal(r[["fac"]], (a / (1 - a)) / (d / (1 - d)), tolerance = 1e-14)
+  expect_error(dbsrch(m, 1000, pop = 1e6, prior = a, delta = d),
+               "dbsrch: give `pop`, or `prior` and `delta`, not both.",
+               fixed = TRUE)
+  expect_error(dbsrch(m, 1000, prior = 0.5, delta = 0.1),
+               "0 < `prior` <= `delta` < 1", fixed = TRUE)
+})
+
+test_that("lftab refusals and a kept forest through lrprd with a type", {
+  expect_error(lftab(c(0, 1, 2)),
+               "lftab: give `events` or `q`, one of the two.", fixed = TRUE)
+  expect_error(lftab(c("0-4", "xx"), events = 1:2),
+               "lftab: these bands cannot be read: xx.", fixed = TRUE)
+  expect_error(lftab(1, events = 1),
+               "lftab: `breaks` must be at least two band edges.",
+               fixed = TRUE)
+  set.seed(7)
+  x <- matrix(rnorm(60), 20)
+  f <- rfor(x, x[, 1], ntree = 3, keep = TRUE)
+  expect_identical(lrprd(f, x[1:2, ], "vote"), rfprd(f, x[1:2, ], "vote"))
+})

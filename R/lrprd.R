@@ -152,35 +152,9 @@ lrprd <- function(mdl, newx, type = NULL) {
   }
   o <- .lrobj(mdl, fn)
   m <- o$mdl
-  k <- m$kind
-  ch <- .lrtys[[k]]
-  if (is.null(ch)) {
-    if (!is.null(type)) .ckstop(fn, "`type` is not used for a %s() model", k)
-  } else {
-    type <- if (is.null(type)) ch[1L] else .ckarg(type, ch, "type", fn)
-  }
-  if (!is.null(ch) && type == "class" && !length(m$lev) && k != "cartr") {
-    .ckstop(fn, "`type = \"class\"` is for two classes")
-  }
+  type <- .lrtype(type, m, fn)
   z <- .lrnnew(newx, .lrxi(m), fn)
-  cl <- function(f, at) factor(m$lev[(f > at) + 1L], levels = m$lev)
-  pred <- switch(
-    k,
-    cartr = .cartprd(o, z, type, m$cp),
-    sgbst = .bstprd(o, z, type, m$ntree),
-    svmfit = {
-      d <- .svmdec(o, z)
-      if (type == "dec") d else cl(d, 0)
-    },
-    mlpfit = {
-      f <- .Call(C_clab_r_mlpp, m$p, m$size, as.integer(m$fam == "binomial"),
-                 m$wts, z)
-      if (type == "class") cl(f, 0.5) else f
-    },
-    poltr = m$act[.lrwalk(m, z)],
-    m$est[.lrwalk(m, z)]
-  )
-  out <- list(pred = pred)
+  out <- list(pred = .lrpred(o, m, z, type))
   if (length(m$lev)) out$lev <- m$lev
   out
 }
@@ -245,6 +219,48 @@ lrmdl <- function(x, file = NULL) {
     } else {
       x
     }, fixed = TRUE)
+}
+
+#' The checked `type` of lrprd() for a model `m`: NULL for kinds without
+#' types, else the first type when NULL; "class" refused for one class.
+#' @keywords internal
+#' @noRd
+.lrtype <- function(type, m, fn) {
+  k <- m$kind
+  ch <- .lrtys[[k]]
+  if (is.null(ch)) {
+    if (!is.null(type)) .ckstop(fn, "`type` is not used for a %s() model", k)
+  } else {
+    type <- if (is.null(type)) ch[1L] else .ckarg(type, ch, "type", fn)
+  }
+  if (!is.null(ch) && type == "class" && !length(m$lev) && k != "cartr") {
+    .ckstop(fn, "`type = \"class\"` is for two classes")
+  }
+  type
+}
+
+#' The forecasts of lrprd() for the rows `z` from a model `o` of kind
+#' `m$kind`.
+#' @keywords internal
+#' @noRd
+.lrpred <- function(o, m, z, type) {
+  cl <- function(f, at) factor(m$lev[(f > at) + 1L], levels = m$lev)
+  switch(
+    m$kind,
+    cartr = .cartprd(o, z, type, m$cp),
+    sgbst = .bstprd(o, z, type, m$ntree),
+    svmfit = {
+      d <- .svmdec(o, z)
+      if (type == "dec") d else cl(d, 0)
+    },
+    mlpfit = {
+      f <- .Call(C_clab_r_mlpp, m$p, m$size, as.integer(m$fam == "binomial"),
+                 m$wts, z)
+      if (type == "class") cl(f, 0.5) else f
+    },
+    poltr = m$act[.lrwalk(m, z)],
+    m$est[.lrwalk(m, z)]
+  )
 }
 
 #' The leaf (from 1) each row of z reaches in the tree of a poltr() or

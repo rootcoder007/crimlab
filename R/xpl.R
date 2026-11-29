@@ -113,17 +113,7 @@ xpimp <- function(x, f, y, nrep = 10, loss = c("se", "ae", "ce"),
   y <- .xpy(y, n, fn)
   nrep <- .cknum(nrep, "nrep", fn, min = 1, whole = TRUE)
   loss <- .ckarg(loss, c("se", "ae", "ce"), "loss", fn)
-  if (loss == "ce" && !all(y == 0 | y == 1)) {
-    .ckstop(fn, "`loss = \"ce\"` needs `y` of 0 and 1")
-  }
-  if (!isTRUE(ratio) && !isFALSE(ratio)) {
-    .ckstop(fn, "`ratio` must be TRUE or FALSE")
-  }
-  seed <- .cknum(seed, "seed", fn, min = 0)
-  if (!is.null(by) && (length(by) != n || anyNA(by) || !is.atomic(by))) {
-    .ckstop(fn, paste("`by` must be NULL or one label per row of `x`, %d,",
-                      "none missing"), n)
-  }
+  seed <- .xpck2(y, loss, ratio, seed, by, n, fn)
   .xpbig(n * p * nrep, p, "nrep", fn)
   d <- .Call(C_clab_r_xpperm, x, nrep, seed)
   v <- .xpf(f, x, y, lctl, rbind(x, d$des), fn)
@@ -667,4 +657,23 @@ print.xpshap <- function(x, ...) {
   storage.mode(newx) <- "double"
   colnames(newx) <- colnames(x)
   newx
+}
+
+#' The checks of xpimp() on `loss` against `y`, `ratio`, `seed` and `by`
+#' (`n` rows); the checked seed.
+#' @keywords internal
+#' @noRd
+.xpck2 <- function(y, loss, ratio, seed, by, n, fn) {
+  if (loss == "ce" && !all(y == 0 | y == 1)) {
+    .ckstop(fn, "`loss = \"ce\"` needs `y` of 0 and 1")
+  }
+  if (!isTRUE(ratio) && !isFALSE(ratio)) {
+    .ckstop(fn, "`ratio` must be TRUE or FALSE")
+  }
+  seed <- .cknum(seed, "seed", fn, min = 0)
+  if (!is.null(by) && (length(by) != n || anyNA(by) || !is.atomic(by))) {
+    .ckstop(fn, paste("`by` must be NULL or one label per row of `x`, %d,",
+                      "none missing"), n)
+  }
+  seed
 }

@@ -451,26 +451,9 @@ lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
   if (is.null(q) == is.null(events)) {
     .ckstop("lftab", "give `events` or `q`, one of the two")
   }
-  if (is.character(breaks) || is.factor(breaks)) {
-    b <- .clas("lftab", .bands(breaks, TRUE, FALSE))
-    lo <- b$lower
-    lo[b$openlo] <- 0
-    hi <- ifelse(b$openup, Inf, b$upper)
-    if (anyNA(lo) || anyNA(hi)) {
-      stop(
-        "lftab: these bands cannot be read: ",
-        toString(b$label[is.na(lo) | is.na(hi)]),
-        ".",
-        call. = FALSE
-      )
-    }
-  } else {
-    if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks)) {
-      stop("lftab: `breaks` must be at least two band edges.", call. = FALSE)
-    }
-    lo <- as.numeric(breaks[-length(breaks)])
-    hi <- as.numeric(breaks[-1L])
-  }
+  e <- .lfbrk(breaks)
+  lo <- e$lo
+  hi <- e$hi
   if (!is.null(q)) {
     return(.lfq(lo, hi, q, cens, level, ci))
   }
@@ -676,4 +659,33 @@ print.trnmat <- function(x, ...) {
     stop("stkflw: `to` must not precede `from`, one per period.", call. = FALSE)
   }
   as.numeric(b - a) + 1
+}
+
+#' The lower and upper edges of the bands of lftab(): band labels read by
+#' .bands() (an open lower band from 0, an open upper band to Inf), or the
+#' numeric edges.
+#' @keywords internal
+#' @noRd
+.lfbrk <- function(breaks) {
+  if (is.character(breaks) || is.factor(breaks)) {
+    b <- .clas("lftab", .bands(breaks, TRUE, FALSE))
+    lo <- b$lower
+    lo[b$openlo] <- 0
+    hi <- ifelse(b$openup, Inf, b$upper)
+    if (anyNA(lo) || anyNA(hi)) {
+      stop(
+        "lftab: these bands cannot be read: ",
+        toString(b$label[is.na(lo) | is.na(hi)]),
+        ".",
+        call. = FALSE
+      )
+    }
+  } else {
+    if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks)) {
+      stop("lftab: `breaks` must be at least two band edges.", call. = FALSE)
+    }
+    lo <- as.numeric(breaks[-length(breaks)])
+    hi <- as.numeric(breaks[-1L])
+  }
+  list(lo = lo, hi = hi)
 }
