@@ -285,12 +285,9 @@ int clab_bkpts(const double *lo, const double *hi, int nq, double *px, double *p
   if (nq < 1) return CLAB_EARG;
   const int k = static_cast<int>(std::nearbyint(std::sqrt(static_cast<double>(nq))));
   if (static_cast<double>(k) * k > kutil::maxcell) return CLAB_EARG;
-  // seq(lo, hi, length.out = k) on each axis, the first axis fastest
-  auto seq = [&](double a, double b, int i) {
-    if (k == 1) return a;
-    if (i == k - 1) return b;
-    return a + i * ((b - a) / (k - 1));
-  };
+  // the centres of a k by k grid of equal cells, lo + (i + 1/2) (hi - lo)
+  // / k on each axis (the midpoint rule), the first axis fastest
+  auto seq = [&](double a, double b, int i) { return a + (i + 0.5) * ((b - a) / k); };
   for (int j = 0; j < k; ++j)
     for (int i = 0; i < k; ++i) {
       px[j * k + i] = seq(lo[0], hi[0], i);

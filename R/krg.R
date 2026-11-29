@@ -169,9 +169,14 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' \eqn{B} is represented by points \eqn{u_1, \dots, u_M}{u_1, ..., u_M}:
 #' for a box with corners \eqn{(\ell_1, \ell_2)}{(l1, l2)} and
 #' \eqn{(r_1, r_2)}, the \eqn{M = k^2}{M = k^2} points of the grid
-#' `seq(l, r, length.out = k)` on each axis, \eqn{k} the nearest whole
-#' number to \eqn{\sqrt{nq}}{sqrt(nq)} (the corners included; for
-#' \eqn{k = 1} the lower corner alone). The estimand is the discretised
+#' \eqn{\ell + (i - \tfrac12)(r - \ell)/k}{l + (i - 1/2)(r - l) / k},
+#' \eqn{i = 1, \dots, k}{i = 1, ..., k}, on each axis: the centres of
+#' \eqn{k^2} equal cells (the midpoint rule), \eqn{k} the nearest whole
+#' number to \eqn{\sqrt{nq}}{sqrt(nq)}; for \eqn{k = 1} the centre of the
+#' box alone, which makes the result the ordinary kriging of that point.
+#' (Before 0.1.0 the grid was `seq(l, r, length.out = k)`, corners
+#' included and the lower corner alone for \eqn{k = 1}: results for boxes
+#' differ from 0.0.4.) The estimand is the discretised
 #' block mean \eqn{Z(B) = M^{-1} \sum_m Z(u_m)}{Z(B) = (1 / M) sum_m
 #' Z(u_m)}.
 #'
@@ -209,8 +214,9 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #'
 #' \strong{Relation to other software.} With a box discretised by
 #' `nq = 16`, the results equal those of `gstat::krige()` with a block
-#' given as the same \eqn{4 \times 4}{4 x 4} grid relative to the centre
-#' of the box and `vgm(psill = sill - nugget, "Exp", range, nugget)`;
+#' given as the same \eqn{4 \times 4}{4 x 4} grid of points relative to the
+#' centre of the box (tested on grids given to both as points) and `vgm(psill =
+#' sill - nugget, "Exp", range, nugget)`;
 #' gstat's `var1.var` is `se^2`.
 #'
 #' @inheritParams vgemp
