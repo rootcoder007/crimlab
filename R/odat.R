@@ -115,10 +115,26 @@
 #'   holding `manifest.json` and `<db>/<table>.csv.gz`, which may be a
 #'   `file://` address). The default is `getOption("crimlab.data")`, or
 #'   the project's service when that is not set.
-#' @return `odls()` a data frame with a row per table: `key`, `rows`,
-#'   `bytes` (of the gzip file), `sha256` (`NA` for a table that cannot be
-#'   checked) and `columns`, a list of the column names. `odtab()` the
-#'   table as a data frame.
+#' @section Requests and licence:
+#' `odls()` makes one GET of `<base>/manifest.json`; `odtab()` that one
+#' and, unless a matching copy is kept, a GET of
+#' `<base>/<db>/<table>.csv.gz` (`db` and `table` from the table's entry
+#' in the manifest), written to a part file in the cache folder and kept
+#' only when its SHA-256 matches. When the service cannot be reached the
+#' call stops with an error and returns nothing; a kept copy is not used
+#' without the manifest. The tables are their publishers', mirrored
+#' under the licence each publisher states (the manifest's `meta` of a
+#' table names it, as [indtabs()] shows); read it before redistributing
+#' a table. The package itself holds no table.
+#'
+#' @return `odls()` a data frame with a row per table: `key` (character),
+#'   `rows` (numeric, as the manifest lists it), `bytes` (numeric, of the
+#'   gzip file; `NA` where the manifest does not say), `sha256` (character,
+#'   64 lower-case hexadecimal digits; `NA` for a table that cannot be
+#'   checked) and `columns`, a list of character vectors of the column
+#'   names. `odtab()` the table as a data frame, its columns character,
+#'   integer or double as described above, in the file's order (or in the
+#'   order of `cols`).
 #' @references
 #'   National Institute of Standards and Technology (2015). *Secure Hash
 #'   Standard (SHS)*. Federal Information Processing Standards Publication
@@ -131,8 +147,31 @@
 #'   Yergeau, F. (2003). *UTF-8, a transformation format of ISO 10646*.
 #'   Request for Comments 3629. RFC Editor. \doi{10.17487/RFC3629}
 #' @examples
+#' # offline: a mirror of one table in a temporary folder, read through a
+#' # file:// address, with the cache in the temporary folder too (the
+#' # guard: a file:// address of a Windows path is not tried here)
+#' if (.Platform$OS.type != "windows") {
+#'   m <- file.path(tempdir(), "odmirror")
+#'   dir.create(file.path(m, "demo"), recursive = TRUE)
+#'   f <- file.path(m, "demo", "cases.csv.gz")
+#'   con <- gzfile(f, "w")
+#'   writeLines(c("id,n", "007,3", "012,5"), con)
+#'   close(con)
+#'   sha <- srcget(paste0("file://", f), tempfile())$sha256
+#'   writeLines(paste0('{"datasets": [{"key": "demo/cases", "db": "demo", ',
+#'                     '"table": "cases", "rows": 2, "sha256": "', sha,
+#'                     '", "columns": ["id", "n"]}]}'),
+#'              file.path(m, "manifest.json"))
+#'   old <- Sys.getenv("R_USER_CACHE_DIR", NA)
+#'   Sys.setenv(R_USER_CACHE_DIR = tempdir())
+#'   odls(paste0("file://", m))
+#'   x <- odtab("demo/cases", base = paste0("file://", m))
+#'   str(x) # "007" stays text; n is integer
+#'   if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else
+#'     Sys.setenv(R_USER_CACHE_DIR = old)
+#' }
 #' \dontrun{
-#' # needs the internet
+#' # the project's service: needs the internet
 #' tabs <- odls()
 #' head(tabs[, c("key", "rows")])
 #' x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
