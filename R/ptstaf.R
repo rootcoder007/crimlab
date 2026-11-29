@@ -49,6 +49,16 @@
 #' per 1,000 residents, which they criticise, measures no workload).
 #' Arithmetic only: no variance is computed.
 #'
+#' @section Defaults and presets:
+#' The default share, 1/3, is the IACP model's as Wilson and Weiss (2014,
+#' p. 35) report it (`pre = "iacp"`); `delaware` (0.25 with a relief
+#' factor of 1.8, their worked case) and `icma60` (0.6 with 1/0.75,
+#' McCabe's) are the other shipped presets ([opspre()]); the share is a
+#' policy choice and an agency's own value, given as `share` or in a
+#' user's file, is what the model is meant for. The other defaults (8-hour
+#' periods, 365 days, no back-up share, no relief factor) are plain
+#' choices.
+#'
 #' Errors: an argument not numeric or not finite; `cfs` or `tpc` below 0;
 #' `bkup` below 0; `plen` not in (0, 24]; `days` not positive; `share` not
 #' in (0, 1]; `srf` not positive; `on` not positive; lengths that do not
@@ -67,6 +77,12 @@
 #'   (0, 1].
 #' @param srf The shift-relief factor: positive numbers (1 for officers on
 #'   duty only).
+#' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
+#'   list of values: the values are used for the arguments the call does
+#'   not give.
+#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
+#' @param presets `NULL`, or presets for this call only: a named list of
+#'   named lists of values (see [opsreg()]).
 #' @param on `NULL`, or the officers on duty now in each period: positive
 #'   numbers (for the saturation index).
 #' @return A list of class `ptstaf`: `tab`, a data frame with a row per
@@ -99,8 +115,14 @@
 #'        on = 10)$tab
 #' @export
 ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
-                   srf = 1, on = NULL) {
+                   srf = 1, on = NULL, pre = NULL, pfile = NULL,
+                   presets = NULL) {
   fn <- "ptstaf"
+  .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
+          environment(), presets)
+  if (missing(tpc)) {
+    .ckstop(fn, "`tpc` must be given (or a preset that sets it)")
+  }
   nm <- names(cfs)
   cfs <- .cknum(cfs, "cfs", fn, scalar = FALSE, min = 0)
   tpc <- .cknum(tpc, "tpc", fn, scalar = FALSE, min = 0)

@@ -81,42 +81,14 @@
 howprf <- function(time, w = NULL, tz = 0, from = NULL, to = NULL,
                    level = 0.95, narm = FALSE) {
   fn <- "howprf"
-  s <- .howsec(time, "time", fn)
-  .eblev(level, fn)
-  tz <- .cknum(tz, "tz", fn, min = -24, max = 24)
-  n <- length(s)
-  w <- if (is.null(w)) rep(1, n) else .cknum(w, "w", fn, scalar = FALSE,
-                                              min = 0)
-  if (length(w) != n) {
-    .ckstop(fn, "`w` must have one count per value of `time`, %d", n)
-  }
-  na <- is.na(s)
-  if (any(na) && !isTRUE(narm)) {
-    .ckstop(fn, "`time` has %d missing values (give `narm = TRUE`)",
-            sum(na))
-  }
-  miss <- sum(w[na])
-  s <- s[!na]
-  w <- w[!na]
-  if (!length(s) && (is.null(from) || is.null(to))) {
-    .ckstop(fn, "there are no events: give `from` and `to`")
-  }
-  off <- 3600 * tz
-  # Monday 00:00 local of an instant, in seconds UTC
-  mon <- function(x) {
-    k <- floor((x + off) / 86400)
-    (k - (k + 3) %% 7) * 86400 - off
-  }
-  f <- if (is.null(from)) mon(min(s)) else .howsec(from, "from", fn)
-  e <- if (is.null(to)) mon(max(s)) + 7 * 86400 else .howsec(to, "to", fn)
-  if (length(f) != 1L || length(e) != 1L || is.na(f) || is.na(e) ||
-        f >= e) {
-    .ckstop(fn, "`from` must be one time before `to`")
-  }
-  if (length(s) && (min(s) < f || max(s) >= e)) {
-    .ckstop(fn, "%d events lie outside the window [`from`, `to`)",
-            sum(s < f | s >= e))
-  }
+  v <- .howin(time, w, level, tz, narm, fn)
+  s <- v$s
+  w <- v$w
+  off <- 3600 * v$tz
+  wn <- .howwin(s, from, to, off, fn)
+  f <- wn[1L]
+  e <- wn[2L]
+  miss <- v$miss
   x <- vapply(split(w, factor(.howidx(s, off), levels = 0:167)), sum, 0)
   # exposure: the clock hours of the window by hour of week
   k0 <- floor((f + off) / 3600)
@@ -148,6 +120,50 @@ print.howprf <- function(x, ...) {
   m <- matrix(t[["mean"]], 24, dimnames = list(0:23, unique(t[["day"]])))
   print(round(m, 2))
   invisible(x)
+}
+
+#' The times (missing ones dropped with narm), weights and offset checked.
+#' @noRd
+.howin <- function(time, w, level, tz, narm, fn) {
+  s <- .howsec(time, "time", fn)
+  .eblev(level, fn)
+  tz <- .cknum(tz, "tz", fn, min = -24, max = 24)
+  n <- length(s)
+  w <- if (is.null(w)) rep(1, n) else .cknum(w, "w", fn, scalar = FALSE,
+                                              min = 0)
+  if (length(w) != n) {
+    .ckstop(fn, "`w` must have one count per value of `time`, %d", n)
+  }
+  na <- is.na(s)
+  if (any(na) && !isTRUE(narm)) {
+    .ckstop(fn, "`time` has %d missing values (give `narm = TRUE`)",
+            sum(na))
+  }
+  list(s = s[!na], w = w[!na], tz = tz, miss = sum(w[na]))
+}
+
+#' The window [from, to) in seconds: by default the Mondays 00:00 (local)
+#' around the events.
+#' @noRd
+.howwin <- function(s, from, to, off, fn) {
+  if (!length(s) && (is.null(from) || is.null(to))) {
+    .ckstop(fn, "there are no events: give `from` and `to`")
+  }
+  mon <- function(x) {
+    k <- floor((x + off) / 86400)
+    (k - (k + 3) %% 7) * 86400 - off
+  }
+  f <- if (is.null(from)) mon(min(s)) else .howsec(from, "from", fn)
+  e <- if (is.null(to)) mon(max(s)) + 7 * 86400 else .howsec(to, "to", fn)
+  if (length(f) != 1L || length(e) != 1L || is.na(f) || is.na(e) ||
+        f >= e) {
+    .ckstop(fn, "`from` must be one time before `to`")
+  }
+  if (length(s) && (min(s) < f || max(s) >= e)) {
+    .ckstop(fn, "%d events lie outside the window [`from`, `to`)",
+            sum(s < f | s >= e))
+  }
+  c(f, e)
 }
 
 #' Seconds since the epoch of date-times or numbers.

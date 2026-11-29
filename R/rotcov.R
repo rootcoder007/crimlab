@@ -3,8 +3,9 @@
 #' Cover produced by a shift rotation
 #'
 #' The officers on duty in every hour when squads work a rotation of days
-#' on and off (five on two off, four on four off, the Pitman 2-2-3 and
-#' others, or any pattern): the cover by hour of day and of week over a
+#' on and off, given as the runs of days on and off (`runs = c(2, 2, 3,
+#' 2, 2, 3)`) or one 0/1 value per day of the cycle: the cover by hour of day
+#' and of week over a
 #' whole number of cycles, the hours each officer works a week on average,
 #' the squads a pattern needs for round-the-clock cover, and against a
 #' required number on duty, the staff-hours short and in surplus.
@@ -31,21 +32,32 @@
 #' max(c_h - r_h, 0)} over the \eqn{24H} hours, divided by \eqn{H/7} to
 #' give staff-hours per week.
 #'
-#' @section Presets:
-#' `"5-2"`: 1111100 (7 days); `"4-4"`: 11110000 (8); `"5-3"`: 11111000
-#' (8); `"pitman"`: 11001110011000 (14, the 2-2-3). These are the patterns
-#' as written here, named by convention; give the 0/1 vector for any
-#' other. Arithmetic only: legal limits on hours, rest between shifts and
-#' overtime rules are not checked.
+#' @section Patterns:
+#' `runs` gives the cycle as alternating runs of days on and off, starting
+#' with a run on: \eqn{r_1} on, \eqn{r_2} off, \eqn{r_3} on, ..., an even
+#' count of whole positive numbers so that the cycle closes after an off
+#' run; `pat` gives it day by day. Patterns often called by names, which
+#' agencies use for different schedules (check the roster): five on, two
+#' off, `runs = c(5, 2)` (7 days); four on, four off, `c(4, 4)` (8); five
+#' on, three off, `c(5, 3)` (8); the 14-day rotation often called 2-2-3 or
+#' Pitman, `c(2, 2, 3, 2, 2, 3)`. No pattern is
+#' shipped as a named preset because no source at hand defines one (see
+#' [opspre()]); a user's file of named rotations gives `pre` its own. The
+#' defaults `len = 12` and `start = 7` are plain choices. Arithmetic only:
+#' legal limits on hours, rest between shifts and overtime rules are not
+#' checked.
 #'
-#' Errors: `pat` not a preset or a 0/1 vector with a day on; `len` not a
+#' Errors: neither or both of `pat` and `runs`; `pat` not a 0/1 vector
+#' with a day on; `runs` not an even count of whole positive numbers; `len` not
+#' a
 #' whole number from 1 to 24; `start` not whole hours from 0 to 23; `off`
 #' not whole numbers from 0; `size` below 0; lengths of `start`, `off`
 #' and `size` that do not recycle; `need` not of length 1, 24 or 168 or
 #' below 0.
 #'
-#' @param pat A preset (`"5-2"`, `"4-4"`, `"5-3"`, `"pitman"`) or a vector
-#'   of 0 and 1, one per day of the cycle.
+#' @param pat `NULL`, or the cycle day by day: 0 (off) and 1 (on).
+#' @param runs `NULL`, or the cycle as runs of days on and off, starting
+#'   with days on: whole positive numbers, an even count.
 #' @param len The shift length: one whole number of hours from 1 to 24.
 #' @param start The start hour of each squad's shift: whole numbers from 0
 #'   to 23.
@@ -54,6 +66,12 @@
 #' @param size The officers in each squad: numbers from 0.
 #' @param need `NULL`, or the officers required on duty: one number, 24
 #'   (by hour of day) or 168 (by hour of week).
+#' @param pre `NULL`, the name of a user's preset (see [opspre()]) or a
+#'   named list of values: the values are used for the arguments the call
+#'   does not give.
+#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
+#' @param presets `NULL`, or presets for this call only: a named list of
+#'   named lists of values (see [opsreg()]).
 #' @return A list of class `rotcov`: `cov`, the officers on duty in each
 #'   of the \eqn{24H} hours; `hod`, a data frame by hour of day (`hour`,
 #'   `min`, `mean`, `max`); `how`, the mean cover by hour of week (168
@@ -61,17 +79,22 @@
 #'   (\eqn{n}); with `need`, `short` and `surp` (staff-hours a week).
 #' @seealso [shmin()] for the fewest shifts covering a curve, [srfac()].
 #' @examples
-#' # Pitman 2-2-3, 12-hour shifts: two day and two night squads
-#' r <- rotcov("pitman", 12, start = c(7, 7, 19, 19), off = c(0, 7, 0, 7))
+#' # the 14-day 2-2-3 rotation, 12-hour shifts: two day and two night squads
+#' r <- rotcov(runs = c(2, 2, 3, 2, 2, 3), len = 12, start = c(7, 7, 19, 19),
+#'             off = c(0, 7, 0, 7))
 #' range(r$cov)
 #' r$wkh
 #' # five on, two off, 8-hour shifts, five squads staggered by a day
-#' rotcov("5-2", 8, start = 8, off = 0:4, size = 2, need = 8)$hod
+#' rotcov(runs = c(5, 2), len = 8, start = 8, off = 0:4, size = 2,
+#'        need = 8)$hod
 #' @export
-rotcov <- function(pat = "pitman", len = 12, start = 7, off = 0, size = 1,
-                   need = NULL) {
+rotcov <- function(pat = NULL, len = 12, start = 7, off = 0, size = 1,
+                   need = NULL, runs = NULL, pre = NULL, pfile = NULL,
+                   presets = NULL) {
   fn <- "rotcov"
-  p <- .rotpat(pat, fn)
+  .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
+          environment(), presets)
+  p <- .rotpat(pat, runs, fn)
   len <- .cknum(len, "len", fn, min = 1, max = 24, whole = TRUE)
   start <- .cknum(start, "start", fn, scalar = FALSE, min = 0, max = 23,
                   whole = TRUE)
@@ -132,19 +155,20 @@ print.rotcov <- function(x, ...) {
   invisible(x)
 }
 
-#' A rotation pattern: a preset name or a 0/1 vector.
+#' A rotation pattern from a 0/1 vector or from runs of days on and off.
 #' @noRd
-.rotpat <- function(pat, fn) {
-  pre <- list(`5-2` = c(1, 1, 1, 1, 1, 0, 0), `4-4` = rep(1:0, each = 4),
-              `5-3` = c(rep(1, 5), rep(0, 3)),
-              pitman = c(1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0))
-  if (is.character(pat)) {
-    i <- if (length(pat) == 1L && !is.na(pat)) match(pat, names(pre)) else NA
-    if (is.na(i)) {
-      .ckstop(fn, "`pat` must be one of %s, or a 0/1 vector",
-              toString(dQuote(names(pre), FALSE)))
+.rotpat <- function(pat, runs, fn) {
+  if (is.null(pat) == is.null(runs)) {
+    .ckstop(fn, "give the rotation as `pat` or as `runs`, one of them")
+  }
+  if (!is.null(runs)) {
+    r <- .cknum(runs, "runs", fn, scalar = FALSE, positive = TRUE,
+                whole = TRUE)
+    if (length(r) %% 2L != 0L) {
+      .ckstop(fn, paste("`runs` must be an even count of runs (on and off,",
+                        "so that the cycle closes)"))
     }
-    return(pre[[i]])
+    return(rep(rep(c(1, 0), length(r) / 2L), as.vector(r)))
   }
   p <- .cknum(pat, "pat", fn, scalar = FALSE, min = 0, max = 1, whole = TRUE)
   if (!any(p == 1)) .ckstop(fn, "`pat` must have at least one day on")

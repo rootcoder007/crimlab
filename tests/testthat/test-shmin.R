@@ -23,8 +23,10 @@ test_that("the optimum of small cycles, by enumeration", {
     expect_true(all(s$cov >= d))
     expect_identical(s$tot, brute(d, len, rep(TRUE, tt), 3))
     ok <- c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE)
-    if (all(vapply(0:5, function(h) any(ok[(h - 0:(len - 1)) %% 6 + 1]) ||
-                     d[h + 1] == 0, NA))) {
+    cv <- vapply(0:5, function(h) {
+      any(ok[(h - 0:(len - 1)) %% 6 + 1]) || d[h + 1] == 0
+    }, NA)
+    if (all(cv)) {
       r <- shmin(d, len, start = which(ok) - 1)
       expect_true(all(r$x[!ok] == 0))
       expect_true(all(r$cov >= d))

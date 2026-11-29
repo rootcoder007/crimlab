@@ -12,7 +12,10 @@ ptstaf(
   days = 365,
   share = 1/3,
   srf = 1,
-  on = NULL
+  on = NULL,
+  pre = NULL,
+  pfile = NULL,
+  presets = NULL
 )
 }
 \arguments{
@@ -38,6 +41,15 @@ duty only).}
 
 \item{on}{\code{NULL}, or the officers on duty now in each period: positive
 numbers (for the saturation index).}
+
+\item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
+list of values: the values are used for the arguments the call does
+not give.}
+
+\item{pfile}{\code{NULL}, or a user's file of presets (see \code{\link[=opspre]{opspre()}}).}
+
+\item{presets}{\code{NULL}, or presets for this call only: a named list of
+named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 }
 \value{
 A list of class \code{ptstaf}: \code{tab}, a data frame with a row per
@@ -96,6 +108,18 @@ it does not ask whether a unit is free when a call comes (use
 estimate (Wilson and Weiss 2014 discuss how agencies set it; officers
 per 1,000 residents, which they criticise, measures no workload).
 Arithmetic only: no variance is computed.
+}
+
+\section{Defaults and presets}{
+
+The default share, 1/3, is the IACP model's as Wilson and Weiss (2014,
+p. 35) report it (\code{pre = "iacp"}); \code{delaware} (0.25 with a relief
+factor of 1.8, their worked case) and \code{icma60} (0.6 with 1/0.75,
+McCabe's) are the other shipped presets (\code{\link[=opspre]{opspre()}}); the share is a
+policy choice and an agency's own value, given as \code{share} or in a
+user's file, is what the model is meant for. The other defaults (8-hour
+periods, 365 days, no back-up share, no relief factor) are plain
+choices.
 
 Errors: an argument not numeric or not finite; \code{cfs} or \code{tpc} below 0;
 \code{bkup} below 0; \code{plen} not in (0, 24]; \code{days} not positive; \code{share} not

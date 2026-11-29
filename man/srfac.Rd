@@ -13,7 +13,10 @@ srfac(
   posts = 1,
   wage = NULL,
   otx = 1.5,
-  short = 0
+  short = 0,
+  pre = NULL,
+  pfile = NULL,
+  presets = NULL
 )
 }
 \arguments{
@@ -38,6 +41,15 @@ T}): positive numbers.}
 
 \item{short}{The hours a year to be covered beyond the roster: numbers
 from 0 (with \code{wage}).}
+
+\item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
+list of values: the values are used for the arguments the call does
+not give.}
+
+\item{pfile}{\code{NULL}, or a user's file of presets (see \code{\link[=opspre]{opspre()}}).}
+
+\item{presets}{\code{NULL}, or presets for this call only: a named list of
+named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 }
 \value{
 A list of class \code{srfac}: \code{tab}, a data frame with a row per
@@ -98,6 +110,14 @@ assume all leave is used, which errs toward more officers). The two
 sources differ in what \eqn{T} holds: in Wilson and Weiss it includes
 the regular days off of the shift pattern, in the Manual these are
 already out of the paid week. Arithmetic only: no variance is computed.
+}
+
+\section{Defaults and presets}{
+
+The defaults are plain choices, not standards: 8-hour shifts, 365
+days, cover around the clock (24), overtime at time and a half (1.5).
+The hours off are the agency's own; \code{pre} names a sourced example
+(\code{ww8}, \code{ww10}, \code{ww12}, \code{pam93}: see \code{\link[=opspre]{opspre()}}) or a user's own.
 
 Errors: an argument not numeric or not finite; \code{len} not in (0, 24];
 \code{off} below 0; \code{aww} not positive; \code{days} not in \link{1, 366}; \code{cover} not in
