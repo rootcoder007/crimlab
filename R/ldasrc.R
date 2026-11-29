@@ -65,6 +65,12 @@
 #' The disparities are the gaps `dp`, `dtpr`, `dfpr` and ratio `di` of
 #' [fairdf()] (against a fixed base group).
 #'
+#' @section Algorithm:
+#' The loss and disparity of every model in closed form (\eqn{O(n J)}{O(n
+#' J)}), the set and the choices by the rules above; with `nboot`, each
+#' replicate one draw of \eqn{n} case indices (from `seed`) applied to
+#' both chosen models.
+#'
 #' @param pred The candidate models' predictions: a numeric matrix or data
 #'   frame, one column per model, one row per case (probabilities from 0 to
 #'   1, or 0/1).
