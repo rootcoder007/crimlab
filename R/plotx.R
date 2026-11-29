@@ -552,6 +552,9 @@ plotbump <- function(y, prd, grp, desc = TRUE, ..., main = NULL, col = NULL,
 #' Draws the event-study path of each result in a named list, one panel
 #' each, as `plot()` draws one: estimates by time since adoption with their
 #' intervals, before adoption in open circles and after in filled ones.
+#' In each panel the horizontal axis is the event time `t` (periods
+#' relative to adoption) and the vertical axis the estimate `est` with its
+#' interval `lo` to `hi`, all taken from that result's event-study table.
 #'
 #' @param x A named list of results of [evtst()] or [stgdid()].
 #' @param ... Passed to the base-graphics call that draws each panel;
