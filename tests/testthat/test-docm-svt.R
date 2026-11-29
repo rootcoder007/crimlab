@@ -207,48 +207,99 @@ test_that("nompr(), irtpst() and anchv() are the formulas of their help", {
                tolerance = 1e-12)
   expect_equal(unname(p$hi), apply(st, 2:3, quantile, 0.975, names = FALSE),
                tolerance = 1e-12)
+  # anchv: the thirteen cases of two vignettes, Wand, King and Lau (2011),
+  # Table 1: z1 < z2 (2, 4), z1 = z2 (3, 3), z1 > z2 (4, 2)
+  y <- c(1:5, 2:4, 1:5)
+  v <- rbind(matrix(c(2, 4), 5, 2, byrow = TRUE),
+             matrix(c(3, 3), 3, 2, byrow = TRUE),
+             matrix(c(4, 2), 5, 2, byrow = TRUE))
+  a <- anchv(y, v, ncat = 5)
+  expect_identical(a$cs, c(1:5, 1L, 2L, 5L, 1L, 1L, 1L, 2L, 5L))
+  expect_identical(a$ce, c(1:5, 1L, 4L, 5L, 1L, 4L, 5L, 5L, 5L))
+  expect_identical(a$scores,
+                   c(1:5, 1L, NA, 5L, 1L, NA, NA, NA, 5L))
+  expect_identical(a$incons, rep(c(FALSE, TRUE), c(5, 8)))
+  # three vignettes, missing values, the order by mean rating
   y <- c(3, 1, NA, 5, 2)
-  v <- rbind(c(2, 4, 1), c(NA, 3, NA), c(1, 2, 3), c(5, 5, 4), c(3, 1, NA))
-  k <- 5
-  th <- t(apply(v, 1, function(r) {
-    r <- sort(r[!is.na(r)])
-    m <- length(r)
-    if (m < 2) return(seq(1, k, length.out = k - 1))
-    r[pmin(floor((seq_len(k - 1) - 1) * m / (k - 1)) + 1, m)]
-  }))
-  a <- anchv(y, v, ncat = k)
-  expect_equal(unname(a$thresh), th, tolerance = 0)
-  expect_identical(as.numeric(a$scores),
-                   ifelse(is.na(y), NA, rowSums(th <= y)))
-  expect_equal(a$dif, apply(th, 2, sd), tolerance = 1e-12)
-  expect_identical(as.integer(a$order),
-                   order(colMeans(v, na.rm = TRUE)))
+  v <- rbind(c(2, 4, 1), c(NA, 3, NA), c(1, 2, 3), c(5, 5, 4), c(3, 1, 4))
+  a <- anchv(y, v, ncat = 5)
+  cc <- function(y, z) {
+    h <- c(y < z[1], rbind(y == z, c(z[-3] < y & y < z[-1], y > z[3])))
+    range(which(h))
+  }
+  ref <- rbind(cc(3, v[1, ]), NA, NA, cc(5, v[4, ]), cc(2, v[5, ]))
+  expect_identical(a$cs, as.integer(ref[, 1]))
+  expect_identical(a$ce, as.integer(ref[, 2]))
+  expect_identical(as.integer(a$order), order(colMeans(v, na.rm = TRUE)))
+  expect_error(anchv(c(1, 6), v[1:2, ], ncat = 5), "row 2 does not")
+  expect_error(anchv(c(1, 2.5), v[1:2, ], ncat = 5), "whole ratings")
 })
 
-test_that("indscl() and scboot() take the steps of their help", {
+test_that("indscl() takes the CANDECOMP steps of its help", {
   set.seed(9)
-  dl <- lapply(1:2, function(i) as.matrix(dist(matrix(rnorm(10), 5))))
-  x <- unname(cmdsf((dl[[1]] + dl[[2]]) / 2, 2)$coords)
-  w <- matrix(1, 2, 2)
-  for (it in 1:2) {
-    for (k in 1:2) for (s in 1:2) {
-      a <- sqrt(outer(x[, s], x[, s], "-")^2 + 1e-12)
-      w[k, s] <- max(sum(dl[[k]] * a) / (sum(a^2) + 1e-12), 0.01)
-    }
-    for (j in 1:5) for (s in 1:2) {
-      nu <- sum(vapply(1:2, function(k) {
-        w[k, s] * sum(dl[[k]][j, -j] * x[-j, s])
-      }, 0))
-      x[j, s] <- nu / sum(4 * (w[, s]^2 + 1e-12))
-    }
+  dl <- lapply(1:3, function(i) as.matrix(dist(matrix(rnorm(12), 6))))
+  n <- 6
+  h <- diag(n) - 1 / n
+  bl <- lapply(dl, function(d) -0.5 * h %*% d^2 %*% h)
+  e <- eigen(Reduce(`+`, bl) / 3, symmetric = TRUE)
+  x <- e$vectors[, 1:2] %*% diag(sqrt(e$values[1:2]))
+  y <- x
+  w <- matrix(1, 3, 2)
+  loss <- function(x, y, w) {
+    sum(vapply(1:3, function(k) {
+      sum((bl[[k]] - x %*% diag(w[k, ]) %*% t(y))^2)
+    }, 0))
   }
-  st <- sum(vapply(1:2, function(k) {
-    sum((dl[[k]] - as.matrix(dist(x %*% diag(sqrt(w[k, ])))))^2)
-  }, 0))
-  f <- indscl(dl, maxit = 2, tol = 0)
+  sm <- function(y, w) {
+    Reduce(`+`, lapply(1:3, function(k) bl[[k]] %*% y %*% diag(w[k, ])))
+  }
+  wfit <- function(x, y) {
+    t(solve(crossprod(x) * crossprod(y),
+            vapply(1:3, function(k) colSums(x * (bl[[k]] %*% y)), c(0, 0))))
+  }
+  hs <- NULL
+  for (it in 1:4) {
+    x <- sm(y, w) %*% solve(crossprod(y) * crossprod(w))
+    y <- sm(x, w) %*% solve(crossprod(x) * crossprod(w))
+    w <- wfit(x, y)
+    hs <- c(hs, loss(x, y, w))
+  }
+  x <- sweep(x, 2, sqrt(colSums(x^2) / n), "/")
+  x <- sweep(x, 2, sign(x[cbind(apply(abs(x), 2, which.max), 1:2)]), "*")
+  w <- wfit(x, x)
+  f <- indscl(dl, maxit = 4, tol = 0)
+  expect_equal(f$hist, hs, tolerance = 1e-10)
   expect_equal(unname(f$config), x, tolerance = 1e-8)
   expect_equal(unname(f$weights), w, tolerance = 1e-8)
-  expect_equal(f$stress, st, tolerance = 1e-8)
+  expect_equal(f$strain, loss(x, x, w) / sum(unlist(bl)^2),
+               tolerance = 1e-10)
+  st <- sum(vapply(1:3, function(k) {
+    sum((dl[[k]] - as.matrix(dist(x %*% diag(sqrt(pmax(w[k, ], 0))))))^2)
+  }, 0))
+  expect_equal(f$stress, st, tolerance = 1e-10)
+  expect_false(f$conv)
+  # the defining property: the loss never increases
+  g <- indscl(dl, maxit = 200, tol = 0)
+  hg <- g$hist
+  expect_true(all(diff(hg) <= 1e-12 * hg[-length(hg)]))
+  # an exact weighted Euclidean structure is recovered: X W_k X' = B_k
+  x0 <- scale(matrix(rnorm(16), 8), scale = FALSE)
+  w0 <- rbind(c(1, 0.5), c(0.3, 2), c(1.5, 1.5))
+  d0 <- lapply(1:3, function(k) {
+    as.matrix(dist(x0 %*% diag(sqrt(w0[k, ]))))
+  })
+  r <- indscl(d0, maxit = 5000, tol = 1e-14)
+  h8 <- diag(8) - 1 / 8
+  for (k in 1:3) {
+    expect_equal(unname(r$config %*% diag(r$weights[k, ]) %*% t(r$config)),
+                 unname(-0.5 * h8 %*% d0[[k]]^2 %*% h8), tolerance = 1e-6)
+  }
+  expect_lt(r$strain, 1e-10)
+  expect_error(indscl(list(dl[[1]], dl[[2]] + upper.tri(dl[[2]]))),
+               "symmetric")
+})
+
+test_that("scboot() takes the steps of its help", {
   set.seed(10)
   z <- matrix(rnorm(60), 15, 4) + rep(1:4, each = 15)
   set.seed(11)

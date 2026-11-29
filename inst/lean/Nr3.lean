@@ -26,7 +26,7 @@
       accurate model and its loss is within eps of the best.
     * pwranv(): the doubling-then-halving search returns an n with power
       >= target whose predecessor misses it (or n = 2).
-    * anchv(), ordocl(): the score #{thresholds <= y} does not change when
+    * ordocl(): the score #{thresholds <= y} does not change when
       the answers and thresholds are recoded by one increasing map, does
       not fall as y rises and lies in 0..K; the reported correct share lies
       in [0, 1].
@@ -254,11 +254,11 @@ theorem srch_spec (P : ℕ → Prop) [DecidablePred P] (a b : ℕ) (ha : a = 1 �
 termination_by b - a
 decreasing_by all_goals omega
 
-/-- anchv(), ordocl(): the score of the code, the number of thresholds at
+/-- ordocl(): the score of the code, the number of thresholds at
 most y. -/
 def fint {K : ℕ} (t : Fin K → ℝ) (y : ℝ) : ℕ := (univ.filter fun k => t k ≤ y).card
 
-/-- anchv(): recoding the answer and the thresholds by one strictly
+/-- Recoding the answer and the thresholds by one strictly
 increasing map leaves the score unchanged. -/
 theorem fint_inv {K : ℕ} (t : Fin K → ℝ) (y : ℝ) (f : ℝ → ℝ) (hf : StrictMono f) :
     fint (fun k => f (t k)) (f y) = fint t y := by
@@ -267,7 +267,7 @@ theorem fint_inv {K : ℕ} (t : Fin K → ℝ) (y : ℝ) (f : ℝ → ℝ) (hf :
   ext k
   simp [hf.le_iff_le]
 
-/-- anchv(), ordocl(): the score lies in 0..K and does not fall as y rises. -/
+/-- ordocl(): the score lies in 0..K and does not fall as y rises. -/
 theorem fint_mono {K : ℕ} (t : Fin K → ℝ) {y y' : ℝ} (h : y ≤ y') : fint t y ≤ fint t y' ∧ fint t y' ≤ K := by
   refine ⟨card_le_card fun k hk => ?_, ?_⟩
   · simp only [mem_filter] at hk ⊢

@@ -317,11 +317,12 @@ test_that("every exported function answers one valid call in its shape", {
          c("mean", "sd", "lo", "hi", "nsamp", "std")),
     list(quote(ordocl(Y = sv_z, ndim = 1, maxit = 5)),
          c("ideal", "cuts", "normals", "correct", "iter")),
-    list(quote(anchv(y = c(1, 3, 5, NA, 2, 4), V = sv_z[, 1:3])),
-         c("scores", "thresh", "dif", "order", "n", "nvig")),
-    list(quote(indscl(D = list(sv_d, sv_d * c(1, 1.2, 0.9, 1.1, 1)), maxit
-               = 10)),
-         c("config", "weights", "stress", "iter", "nind", "nstim")),
+    list(quote(anchv(y = c(1, 3, 5, NA, 2, 4), V = sv_z[, 1:3], ncat = 6)),
+         c("scores", "cs", "ce", "incons", "order", "n", "nvig")),
+    list(quote(indscl(D = list(sv_d, sv_d * outer(c(1, 1.2, 0.9, 1.1, 1),
+               c(1, 1.2, 0.9, 1.1, 1))), maxit = 10)),
+         c("config", "weights", "strain", "stress", "hist", "iter", "conv",
+           "nind", "nstim")),
     list(quote(nrmvec(x = sv_d[, 1:2], y = c(1, 2, NA, 4, 3))),
          c("normal", "degrees", "radians", "r2", "coef")),
     list(quote(cutlns(normals = rbind(c(0.6, 0.8), c(1, 0), c(0, 0)), cuts

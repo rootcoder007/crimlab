@@ -438,49 +438,8 @@ test_that("ordocl() equals the reference ordered classification", {
 })
 
 
-test_that("anchv() equals the reference vignette correction", {
-  set.seed(12)
-  y <- sample(1:5, 10, TRUE)
-  V <- matrix(sample(1:5, 30, TRUE), 10)
-  V[4, 2] <- NA
-  V[5, 1:2] <- NA
-  y[6] <- NA
-  r <- anchv(y, V)
-  # rmorie 1.5.0: R$morie_spatial_voting_anchoring_vignettes(), the same input,
-  # its values printed with 17 significant digits
-  ref <- c(2, 2, 0, 4, 4, NA, 2, 3, 2, 4)
-  expect_equal(unname(c(r$scores)), c(ref), tolerance = 1e-10)
-  ref <- c(2, 1, 4, 2, 1, 2, 2, 1, 2, 3, 2, 1, 4, 2, 2.333333333333333, 2, 2, 1,
-        2, 3, 4, 4, 5, 5, 3.6666666666666665, 5, 4, 3, 4, 3, 5, 4, 5, 5, 5,
-        5, 4, 4, 5, 4)
-  expect_equal(unname(c(r$thresh)), c(ref), tolerance = 1e-10)
-  ref <- c(0.94280904158206336, 0.87770745147251106, 0.75030857849485033,
-        0.5163977794943222)
-  expect_equal(unname(c(r$dif)), c(ref), tolerance = 1e-10)
-  ref <- c(1, 2, 3)
-  expect_equal(unname(c(r$order)), c(ref), tolerance = 1e-10)
-})
 
 
-test_that("indscl() equals the reference INDSCAL fit", {
-  set.seed(13)
-  D1 <- as.matrix(dist(matrix(rnorm(10), 5)))
-  D2 <- as.matrix(dist(matrix(rnorm(10), 5)))
-  r <- indscl(list(D1, D2), maxit = 20)
-  # rmorie 1.5.0: R$morie_spatial_voting_indscal(), the same input,
-  # its values printed with 17 significant digits
-  ref <- c(8.2028999136934179e-34, 8.1656051096257012e-37,
-        3.6943023677271783e-38, 5.178855824760028e-39,
-        1.9218139428718008e-40, -1.1435603671161978e-41,
-        -2.9505574644837055e-43, -2.2514067942700399e-44,
-        -1.2853643008711673e-45, -2.769819702276587e-48)
-  expect_equal(unname(c(colsgn(r$config, ref))), c(ref), tolerance = 1e-10)
-  ref <- c(1082151.4044401974, 1070329.6815013324, 1082151.4044401974,
-        1070329.6815013324)
-  expect_equal(unname(c(r$weights)), c(ref), tolerance = 1e-10)
-  ref <- 93.249833256970476
-  expect_equal(unname(c(r$stress)), c(ref), tolerance = 1e-10)
-})
 
 
 test_that("nrmvec() equals the reference normal vector", {
@@ -859,10 +818,9 @@ test_that("Optimal Classification beats the null model on clean votes", {
   expect_lte(g$correct, 1)
 })
 
-test_that("anchoring vignettes recode each rating by its own thresholds", {
-  f <- anchv(c(2, 4, NA), rbind(c(1, 3, 5), c(1, 3, 5), c(2, 2, NA)), ncat = 3)
-  expect_equal(f$thresh[1, ], c(1, 3), tolerance = testthat_tolerance())
-  expect_equal(f$scores, c(1, 2, NA), tolerance = testthat_tolerance())
+test_that("anchoring vignettes place each rating among its own vignettes", {
+  f <- anchv(c(2, 4, NA), rbind(c(1, 3, 5), c(1, 3, 5), c(2, 2, NA)), ncat = 5)
+  expect_identical(f$scores, c(3L, 5L, NA))
   expect_identical(f$order, c(1L, 2L, 3L))
   expect_error(anchv(1:2, matrix(1, 3, 2)), "one row per rating")
 })
@@ -872,9 +830,11 @@ test_that("INDSCAL weights follow each individual's stretch", {
   X <- matrix(rnorm(16), 8)
   D1 <- as.matrix(dist(X))
   D2 <- as.matrix(dist(X %*% diag(c(2, 0.5))))
-  f <- indscl(list(D1, D2), maxit = 50)
+  f <- indscl(list(D1, D2), maxit = 500)
   expect_identical(dim(f$weights), c(2L, 2L))
-  expect_true(all(f$weights >= 0.01))
+  # the stretch of each dimension is recovered as a ratio of weights
+  r <- f$weights[2, ] / f$weights[1, ]
+  expect_equal(sort(r), c(0.25, 4), tolerance = 1e-6)
   expect_identical(f$nind, 2L)
   expect_error(indscl(list(D1, D1[1:3, 1:3])), "one size")
   expect_error(indscl(1:3), "list of square")
@@ -1133,8 +1093,6 @@ test_that("dimensions and replicates past their bounds are refused at once", {
   ef(irtem(V, ndim = 1e9), paste("irtem:", nd))
   ef(scboot(Y, nboot = 1e9),
      "scboot: `nboot` times the positions must be at most 67108864.")
-  ef(anchv(c(1, 2, 3, 2), Y, ncat = 1e9),
-     "anchv: `ncat` times the ratings must be at most 67108864.")
 })
 
 test_that("the vote scalings refuse codes other than 1, 0 and NA", {
