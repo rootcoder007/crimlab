@@ -149,10 +149,13 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' Y_j - mean over N_j) / its length; x_i = (1 / |J_i|) sum over J_i of
 #' s_ij n_j,}
 #' \eqn{\bar x_{Y_j}}{the mean} the mean ideal point of the yea voters.
-#' A vote with no yea or no nay keeps its normal (0 from the start), and
-#' so adds 0 to the sum while counting in \eqn{|J_i|}; a zero difference
-#' of means also keeps the normal. Exactly `maxit` sweeps are made: there
-#' is no convergence test. Each \eqn{x_i} is a mean of unit vectors, so
+#' A vote with no yea or no nay, or with a zero difference of means,
+#' keeps its normal (0 from the start); a vote whose normal is 0 is left
+#' out of \eqn{J_i} in the mean (before 0.1.0 it counted in the divisor
+#' and pulled such legislators towards the origin: results differ from
+#' 0.0.4), and a legislator with no such vote is put at the origin.
+#' Exactly `maxit` sweeps are made: there is no convergence test. Each \eqn{x_i}
+#' is a mean of unit vectors, so
 #' \eqn{\lVert x_i \rVert \le 1}{|x_i| <= 1}.
 #'
 #' \strong{Classification errors.} For vote \eqn{j}, with projections

@@ -658,6 +658,11 @@ bool k_optcls(const Node &a, Node &out, std::string &err) {
         int nv = 0;
         for (int j = 0; j < m; ++j) {
           if (std::isnan(V(i, j))) continue;
+          // note: a vote with no normal yet (unanimous, or equal means)
+          // carries no direction and is left out of the mean
+          double l = 0;
+          for (int d = 0; d < nd; ++d) l += std::fabs(nr(j, d));
+          if (!(l > 0)) continue;
           ++nv;
           for (int d = 0; d < nd; ++d) dir[z(d)] += V(i, j) == 1 ? nr(j, d) : -nr(j, d);
         }
