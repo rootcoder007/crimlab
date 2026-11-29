@@ -111,7 +111,8 @@ format.sctidy <- function(x, ...) {
 #'   \code{"E"}); default \code{"E"}.
 #' @return A character vector the length of \code{x} of \code{"ok"},
 #'   \code{"E"} and \code{"x"}; empty and missing flags are \code{"ok"}.
-#'   \code{x} must be character (or a factor); a flag in neither \code{suppr} nor \code{caution} (other than
+#'   \code{x} must be character (or a factor); a flag in neither
+#'   \code{suppr} nor \code{caution} (other than
 #'   \code{"ok"}) becomes \code{"ok"} and is named in a warning.
 #' @seealso \code{\link{limfrom}}, \code{\link{indgap}}.
 #' @examples
