@@ -93,7 +93,9 @@ chomap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #' with the same class breaks and colours, so that a change between
 #' periods is a change of shade. The areas, breaks and classes are those
 #' of [chomap()], the breaks computed from the values of every period
-#' together; the legend is drawn in the last panel.
+#' together; the legend is drawn in the last panel. Each panel is a map in
+#' the coordinates of `polys` (x horizontal, y vertical, at an aspect of
+#' 1), with no axes drawn.
 #'
 #' @inheritParams chomap
 #' @param v A numeric matrix (or a data frame of numeric columns), one row
@@ -149,7 +151,9 @@ smmap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #' cluster has its own colour and point shape (so the clusters read in
 #' grey print too) and its number at its centre, the mean of its points;
 #' noise is drawn as grey crosses. The box and the cluster centres are
-#' computed by the compiled kernel; R only draws. `plot()` of a [dbscn()]
+#' computed by the compiled kernel; R only draws. The plot is in the
+#' coordinates of the points (x horizontal, y vertical, one unit the same
+#' length on both); no axes are drawn. `plot()` of a [dbscn()]
 #' result draws it through `ptmap()`, given the points it was found in.
 #'
 #' @param x The points: a numeric matrix or data frame of two columns (x

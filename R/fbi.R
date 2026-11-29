@@ -8,7 +8,11 @@
 #'
 #' Asks the interface (API) of the FBI's Crime Data Explorer for counts
 #' and rates of crime by month, of the nation, a state or an agency, and
-#' returns them as a tidy table. `what` is one of the interface's groups:
+#' returns them as a tidy table. The counts are those the FBI publishes;
+#' as works of the United States government they are not subject to
+#' copyright in the United States (17 U.S.C. 105), and the Explorer's own
+#' terms apply to the use of the interface. `what` is one of the
+#' interface's groups:
 #' `"summarized"` (offenses and clearances of the Summary Reporting
 #' System), `"arrest"`, `"hate"` (hate crime by bias), `"nibrs"` (offenses
 #' of the National Incident-Based Reporting System), `"shr"` (expanded
@@ -160,7 +164,10 @@ fbiget <- function(
 #' The FBI's bulk files of crime data
 #'
 #' Lists, and with `dir` downloads, the files of the FBI's Crime Data
-#' Explorer (its "Documents & Downloads"): the NIBRS incident files of a
+#' Explorer (its "Documents & Downloads"; works of the United States
+#' government, not subject to copyright in the United States, 17 U.S.C.
+#' 105; the copies listed by `"alt"` carry the terms of their own
+#' publishers): the NIBRS incident files of a
 #' state and year (`"nibrs"`), the master files of the Summary Reporting
 #' System (`"srs"`: Return A, arrests, arson, cargo theft, hate crime,
 #' human trafficking, law enforcement employees, NIBRS flat files, the

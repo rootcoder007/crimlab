@@ -13,7 +13,14 @@
 #' published, into one row per geography, gender, age group,
 #' characteristic and group: First Nations, Metis, Inuit, the other identity
 #' groups and non-Indigenous people (or, in the household tables, Indigenous and
-#' non-Indigenous households), each in its own rows.
+#' non-Indigenous households), each in its own rows. The function reads a
+#' table the user has downloaded (published under the Statistics Canada
+#' Open Licence); it serves no data. \code{value} is numeric, in the unit
+#' of the characteristic (persons, dollars, percent or years, as its name
+#' says); \code{level}, \code{chaid}, \code{parid} and \code{rootid} are
+#' integers; \code{quality} is a factor (\code{ok}, \code{E}, \code{F},
+#' \code{x}, \code{..}, \code{...}); \code{tnrsf} and \code{tnrlf} are
+#' numeric (percent); the other columns are character.
 #'
 #' @details The profile gives each characteristic in a hierarchy shown only by
 #' indentation (\dQuote{Total - Highest certificate, diploma or degree},
