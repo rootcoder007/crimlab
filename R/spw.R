@@ -40,6 +40,13 @@
 #' \eqn{k + 1} points each, searched ring by ring until no closer point
 #' can remain; the result is exact.
 #'
+#' \strong{Notation, algorithm and assumptions.} The symbols are those of
+#' the display above. The band set holds every pair within `d`; the
+#' contiguity set is `nb` as given. The weights encode an assumption the
+#' statistics that use them inherit: that interaction falls off as the
+#' chosen neighbourhood says; results can change with `k`, `d` or the
+#' style, so a choice made after seeing the results is not neutral.
+#'
 #' @inheritParams cgstat
 #' @param type `"knn"`, `"band"` or `"contig"`.
 #' @param k For `"knn"`: the number of neighbours, from 1 to the number of
@@ -85,6 +92,42 @@ spwt <- function(x = NULL, y = NULL, type = "knn", k = 4, d = NULL,
 #' That C has expectation 1 under randomisation is proved in Lean: see
 #' `proof("gearc")`.
 #'
+#' @details
+#' \strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+#' values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+#' [spwt()] returns them, \eqn{\bar x}{xbar} the mean;
+#' \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+#' \sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+#' \eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+#' w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+#' \eqn{w_{\cdot i}}{w_.i}.
+#'
+#' \strong{Variances.} With \eqn{m_2 = \sum_i (x_i - \bar x)^2}{m2 = sum
+#' (x_i - xbar)^2} and the kurtosis \eqn{b_2 = n \sum_i (x_i - \bar x)^4 /
+#' m_2^2}{b2 = n sum (x_i - xbar)^4 / m2^2},
+#' \deqn{V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},}{vn
+#' = ((2 S1 + S2)(n - 1) - 4 S0^2) / (2 (n + 1) S0^2),}
+#' \deqn{V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14
+#' (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n -
+#' 1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
+#' (n - 1) b2) - (1/4)(n - 1) S2 (n^2 + 3 n - 6 - (n^2 - n + 2) b2) + S0^2
+#' (n^2 - 3 - (n - 1)^2 b2)) / (n (n - 2)(n - 3) S0^2),}
+#' `zn` \eqn{= (1 - C) / \sqrt{V_N}}{= (1 - C) / sqrt(vn)}, `zr` likewise
+#' with \eqn{V_R}{vr}, and `pn`, `pr` their upper normal tails (a
+#' one-sided test against positive autocorrelation, asymptotic).
+#'
+#' \strong{Algorithm.} Closed form over the sparse weights. The
+#' permutation p-value shuffles \eqn{x} over the units `nsim` times
+#' (Fisher-Yates, the package's generator from `seed`) and counts
+#' \eqn{C^* \le C}{C* <= C} with a tolerance of \eqn{10^{-12}}{1e-12}
+#' times the numerator.
+#'
+#' \strong{Assumptions.} Normality: \eqn{x} independent normal with a
+#' common mean; randomisation: every permutation of the observed values
+#' equally likely. Neither covers a trend in the mean, which shows as
+#' autocorrelation. At least 4 units, a non-constant `x` and \eqn{S_0 >
+#' 0}{S0 > 0} are needed.
+#'
 #' @param x The values: finite numbers, one per unit.
 #' @param w The weights: [spwt()]'s list, or an spdep `listw` object, for as
 #'   many units as `x`.
@@ -124,6 +167,41 @@ gearc <- function(x, w, nsim = 0, seed = NULL) {
 #' `proof("gorg")`.
 #'
 #' @inheritParams gearc
+#' @details
+#' \strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+#' values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+#' [spwt()] returns them, \eqn{\bar x}{xbar} the mean;
+#' \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+#' \sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+#' \eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+#' w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+#' \eqn{w_{\cdot i}}{w_.i}.
+#'
+#' \strong{Variance.} With \eqn{m_k = \sum_i x_i^k}{m_k = sum x_i^k}
+#' and \eqn{n^{(4)} = n(n - 1)(n - 2)(n - 3)}{n4 = n (n - 1)(n - 2)(n -
+#' 3)}, Getis and Ord's (1992) second moment under randomisation is
+#' \deqn{E(G^2) = \frac{B_0 m_2^2 + B_1 m_4 + B_2 m_1^2 m_2 + B_3 m_1 m_3
+#' + B_4 m_1^4}{(m_1^2 - m_2)^2\, n^{(4)}},}{E(G^2) = (B0 m2^2 + B1 m4 +
+#' B2 m1^2 m2 + B3 m1 m3 + B4 m1^4) / ((m1^2 - m2)^2 n4),}
+#' \eqn{B_0 = (n^2 - 3n + 3) S_1 - n S_2 + 3 S_0^2}{B0 = (n^2 - 3 n + 3)
+#' S1 - n S2 + 3 S0^2}, \eqn{B_1 = -[(n^2 - n) S_1 - 2n S_2 + 6
+#' S_0^2]}{B1 = -((n^2 - n) S1 - 2 n S2 + 6 S0^2)}, \eqn{B_2 = -[2n S_1 -
+#' (n + 3) S_2 + 6 S_0^2]}{B2 = -(2 n S1 - (n + 3) S2 + 6 S0^2)},
+#' \eqn{B_3 = 4(n - 1) S_1 - 2(n + 1) S_2 + 8 S_0^2}{B3 = 4 (n - 1) S1 -
+#' 2 (n + 1) S2 + 8 S0^2}, \eqn{B_4 = S_1 - S_2 + S_0^2}{B4 = S1 - S2 +
+#' S0^2}; `v` \eqn{= E(G^2) - E(G)^2}{= E(G^2) - E(G)^2}, `z` \eqn{= (G -
+#' E(G)) / \sqrt v}{= (G - E(G)) / sqrt(v)} and `p` its upper normal
+#' tail (asymptotic).
+#'
+#' \strong{Algorithm.} Closed form; the permutation p-value shuffles
+#' \eqn{x} `nsim` times and counts \eqn{G^* \ge G}{G* >= G} (tolerance
+#' \eqn{10^{-12}}{1e-12} relative).
+#'
+#' \strong{Assumptions.} Randomisation of the observed values over the
+#' units; non-negative values on a ratio scale (G changes with a shift
+#' of \eqn{x}); the normal reference is poor for skewed values and few
+#' units.
+#'
 #' @param x The values: finite numbers from 0, at least two positive.
 #' @return A named numeric vector: `g`, `e`, `v`, `z`, `p` and `pperm`
 #'   (`(1 + #{G* >= G}) / (nsim + 1)`).
@@ -157,6 +235,40 @@ gorg <- function(x, w, nsim = 0, seed = NULL) {
 #' `proof("lmorn")`.
 #'
 #' @inheritParams gearc
+#' @details
+#' \strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+#' values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+#' [spwt()] returns them, \eqn{\bar x}{xbar} the mean;
+#' \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+#' \sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+#' \eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+#' w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+#' \eqn{w_{\cdot i}}{w_.i}.
+#'
+#' \strong{Moments.} With \eqn{w_{i\cdot} = \sum_j w_{ij}}{w_i. = sum_j
+#' w_ij}, \eqn{w_{i(2)} = \sum_j w_{ij}^2}{w_i(2) = sum_j w_ij^2} and
+#' \eqn{b_2 = n^{-1} \sum_i z_i^4 / m_2^2}{b2 = mean(z^4) / m2^2},
+#' \deqn{E(I_i) = -\frac{w_{i\cdot}}{n - 1}, \quad \mathrm{Var}(I_i) =
+#' w_{i(2)} \frac{n - b_2}{n - 1} + (w_{i\cdot}^2 - w_{i(2)}) \frac{2 b_2
+#' - n}{(n - 1)(n - 2)} - E(I_i)^2}{E(I_i) = -w_i. / (n - 1), Var(I_i) =
+#' w_i(2) (n - b2) / (n - 1) + (w_i.^2 - w_i(2)) (2 b2 - n) / ((n - 1)(n -
+#' 2)) - E(I_i)^2}
+#' (Anselin 1995, under total randomisation), `z` \eqn{= (I_i - E) /
+#' \sqrt V}{= (I_i - E) / sqrt(V)} and `p` \eqn{= 2(1 - \Phi(|z|))}{= 2
+#' (1 - Phi(|z|))}, asymptotic.
+#'
+#' \strong{Algorithm.} Closed form per unit. For `pperm`, unit
+#' \eqn{i}'s \eqn{|N(i)|} neighbour values are drawn without replacement
+#' from the other \eqn{n - 1} values by a partial Fisher-Yates shuffle,
+#' `nsim` times per unit from one stream of the package's generator;
+#' ties within \eqn{10^{-12}(1 + |I_i|)}{1e-12 (1 + |I_i|)} count on both
+#' sides. The quadrant compares the signs of \eqn{z_i} and of its lag
+#' \eqn{\sum_j w_{ij} z_j}{sum_j w_ij z_j}.
+#'
+#' \strong{Assumptions.} Randomisation; the normal reference is often
+#' poor for local statistics (skewed, few neighbours), so `pperm` is
+#' preferred; the tests of neighbouring units are dependent.
+#'
 #' @return A data frame with one row per unit: `ii` (I_i), `e`, `v`, `z`,
 #'   `p`, `pperm` (`(1 + min(#{I* >= I}, #{I* <=` `I})) / (nsim + 1)`, `NaN`
 #'   without permutations) and `quad` (1 high-high, 2 low-low, 3 low-high,
@@ -199,6 +311,25 @@ lmorn <- function(x, w, nsim = 0, seed = NULL) {
 #' not independent tests: adjust them before calling a place a hot spot.
 #'
 #' @inheritParams gearc
+#' @details
+#' \strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+#' values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+#' [spwt()] returns them, \eqn{\bar x}{xbar} the mean;
+#' \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+#' \sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+#' \eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+#' w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+#' \eqn{w_{\cdot i}}{w_.i}.
+#'
+#' \strong{Algorithm.} Closed form per unit from the sparse rows: the
+#' leave-one-out mean and standard deviation for \eqn{G_i}, the full ones
+#' for \eqn{G^*_i}{G*_i}; no permutation.
+#'
+#' \strong{Assumptions.} Ord and Getis (1995): the z values are
+#' approximately normal when the neighbourhood holds enough units and
+#' the values are not strongly skewed; G of a unit whose neighbours are
+#' all its reference values is undefined (`NaN`).
+#'
 #' @param star `TRUE` for G*, `FALSE` for G.
 #' @return A numeric vector of z values, one per unit; `NaN` for a unit
 #'   without neighbours and, for G, for a unit whose value is the only one
@@ -234,6 +365,23 @@ locgi <- function(x, w, star = TRUE) {
 #' offender's base, say). The mean direction of points depends on the
 #' origin chosen. That `R` lies in `[0, 1]` is proved in Lean: see
 #' `proof("dirmn")`.
+#'
+#' @details
+#' \strong{Notation.} Directions \eqn{\theta_i}{theta_i}, \eqn{i = 1,
+#' \dots, n}{i = 1, ..., n}, in radians anticlockwise from east; for
+#' points, \eqn{\theta_i = \operatorname{atan2}(y_i - o_y, x_i -
+#' o_x)}{theta_i = atan2(y_i - oy, x_i - ox)} from the origin \eqn{o}
+#' (planar; with `lonlat = TRUE` from the degrees as for [cgstat()]);
+#' weights \eqn{w_i \ge 0}{w_i >= 0}, 1 each by default.
+#'
+#' \strong{Algorithm.} Closed form; `theta` is reduced to \eqn{[0, 2\pi)}{[0,
+#' 2 pi)} and `bearing` \eqn{= (90 - 180 \bar\theta / \pi) \bmod
+#' 360}{= (90 - 180 theta / pi) mod 360}. `sd` is `Inf` at \eqn{R = 0}.
+#'
+#' \strong{Assumptions.} A descriptive summary: no test of uniformity
+#' (such as Rayleigh's) is made, and a bimodal set of directions (two
+#' opposite routes) gives a small `R` and a mean direction that
+#' describes neither.
 #'
 #' @inheritParams cgstat
 #' @param origin For points: the origin `c(x, y)` (in degrees when
