@@ -195,8 +195,10 @@ print.rgnmapcmp <- function(x, ...) {
 #' @return A data frame of the disagreements, the unexplained ones first
 #'   and then by unit in byte order: `unit`, `primary` (the map's region),
 #'   `second` (the route's), all three character with spaces trimmed, and
-#'   `known` (logical). A unit whose region in `map` is missing but which
-#'   the route covers gives a row of `NA` (the unit is not named).
+#'   `known` (logical). A unit whose region in `map` is missing (`NA` or
+#'   blank) but which the route covers is a disagreement: its row names the
+#'   unit and the route's region, with `primary` `NA` (before 0.1.0 such a
+#'   unit gave a row of `NA` that did not name it).
 #'   `sum(!x$known)` unexplained disagreements is the result, zero the
 #'   pass; `nrow(x)` should equal the number of documented cases, as a
 #'   documented case that stops disagreeing means the route changed.
@@ -229,9 +231,12 @@ rgnmapalt <- function(map, unit, reg, route, known = character()) {
   }
   names(route) <- trimws(names(route))
   known <- trimws(as.character(known))
+  r[!nzchar(r)] <- NA_character_
   i <- which(u %in% names(route))
   second <- trimws(as.character(route[u[i]]))
-  bad <- i[second != r[i]]
+  # note: a unit with no region in `map` disagrees with any route entry;
+  # `is.na()` first keeps its row (and its name) instead of an NA index
+  bad <- i[is.na(r[i]) | second != r[i]]
   out <- data.frame(unit = u[bad], primary = r[bad],
                     second = trimws(as.character(route[u[bad]])),
                     known = u[bad] %in% known)

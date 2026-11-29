@@ -44,3 +44,17 @@ test_that("missgrid() marks a block with one missing cell", {
   expect_identical(grep("^ +[0-9]+ ", r, value = TRUE), mgref(d, 6))
 })
 
+test_that("rgnmapalt() names a unit whose region is missing", {
+  cw <- data.frame(inst = c("N", "S", "W", "E"),
+                   cd = c(NA, "3520", " ", "3506"))
+  d <- rgnmapalt(cw, "inst", "cd", c(N = "1", S = "2", W = "3", E = "3506"))
+  expect_identical(d$unit, c("N", "S", "W"))
+  expect_identical(d$primary, c(NA, "3520", NA))
+  expect_identical(d$second, c("1", "2", "3"))
+  expect_identical(d$known, rep(FALSE, 3))
+  expect_false(anyNA(d$unit))
+  d <- rgnmapalt(cw, "inst", "cd", c(N = "1"), known = "N")
+  expect_identical(d$unit, "N")
+  expect_true(d$known)
+})
+
