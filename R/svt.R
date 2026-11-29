@@ -119,16 +119,22 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
   .sv("bbscal", list(X = X, ndim = ndim, minscale = minscale))
 }
 
-#' Optimal Classification scaling
+#' Ideal points from binary votes by a classification-error heuristic
 #'
-#' Nonparametric ideal points from binary votes in the spirit of Poole
-#' (2000): each vote's cutting direction is the unit-length difference of
-#' the mean positions of its yea and nay voters, each legislator moves to
-#' the mean of the directions of the sides taken, for `maxit` sweeps
-#' from each of `nstart` random starts; the start with the fewest
-#' classification errors is kept. A vote is split at the point of its
-#' direction that misclassifies fewest of its voters, either side voting
-#' yea, so no vote has more errors than voting with the majority.
+#' Places legislators and votes in `ndim` dimensions so that each vote is
+#' split by one cutting plane, and reports the number of votes the planes
+#' misclassify. The criterion is the total classification error defined
+#' below (the criterion of Poole's (2000) nonparametric unfolding); the
+#' search is a heuristic of averaging steps, not Poole's algorithm, and it
+#' has no optimality guarantee: on small tables it often stops above the
+#' fewest errors possible (see Details for measured gaps). Each vote's
+#' cutting direction is the unit-length difference of the mean positions
+#' of its yea and nay voters, each legislator moves to the mean of the
+#' directions of the sides taken, for `maxit` sweeps from each of `nstart`
+#' random starts; the start with the fewest classification errors is
+#' kept. A vote is split at the point of its direction that misclassifies
+#' fewest of its voters, either side voting yea, so no vote has more
+#' errors than voting with the majority.
 #'
 #' @details
 #' \strong{Notation.} Votes \eqn{y_{ij} \in \{1, 0, \mathrm{NA}\}}{y_ij in
@@ -169,10 +175,28 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' \mathrm{errors}}{\mathrm{null}}}{errors = sum e_j, null = sum e0_j,
 #' pre = (null - errors) / null}
 #' (`pre` = 0 when `null` = 0). Of the `nstart` starts the first with
-#' the fewest errors is returned. The split points are not returned, and
-#' the sweeps do not minimise the errors directly: this is a heuristic in
-#' the spirit of Poole's method, not his algorithm (which moves each
-#' legislator to the point of fewest errors given the cutting planes).
+#' the fewest errors is returned. The split points are not returned.
+#'
+#' \strong{The criterion and the gap.} The quantity the result is judged
+#' by is
+#' \deqn{E(X) = \sum_j \min_{n_j, c_j, \pm} \operatorname{card}\{i \in
+#' Y_j \cup N_j : i \text{ on the wrong side of } x^\top n_j =
+#' c_j\},}{E(X) = sum over j of the fewest voters of j on the wrong side
+#' of a plane x' n_j = c_j,}
+#' minimised over the planes for fixed ideal points; `errors` is
+#' \eqn{E(X)} at the returned points with the directions \eqn{n_j} of the
+#' last sweep (only the split point \eqn{c_j} and the side are optimised
+#' for them). The sweeps do not minimise \eqn{E} directly (they neither
+#' search over \eqn{n_j} for fewest errors nor move a legislator to the
+#' region of fewest errors given the planes), so the result is a heuristic
+#' with no guarantee of the minimum of \eqn{E}. Measured on 100 random
+#' 6 by 8 tables of yea/nay with \eqn{d = 1} and the default `maxit` and
+#' `nstart` (the minimum found exhaustively over all 720 orderings of the
+#' legislators, which in one dimension fix \eqn{E}), the result reached
+#' the minimum in 23 of 100 tables and was 1, 2 and 3 errors above it in
+#' 41, 32 and 4; on 50 tables generated without error by one-dimensional
+#' cut points it found 0 errors every time. Treat `errors` and `pre` as
+#' those of this configuration, not of the best one.
 #' The sign and rotation of the space are not fixed. Cost
 #' \eqn{O(\mathrm{nstart} \cdot \mathrm{maxit} \cdot n m d)}{O(nstart
 #' maxit n m d)}.
