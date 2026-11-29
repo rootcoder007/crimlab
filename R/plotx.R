@@ -28,6 +28,20 @@
 #'   areas some fall outside by chance (one in twenty outside 95 per cent
 #'   limits).
 #'
+#'   Notation: \eqn{O_a} and \eqn{E_a} the observed and expected counts
+#'   of area \eqn{a}, \eqn{\theta}{theta} = `target`, \eqn{q_u(\mu)}{q_u(mu)}
+#'   the smallest \eqn{k} with \eqn{P(\mathrm{Poisson}(\mu) \le k) \ge
+#'   u}{P(Poisson(mu) <= k) >= u} (`qpois()`). Area \eqn{a} is `outside`
+#'   when \eqn{O_a / E_a < q_{(1-p)/2}(\theta E_a) / E_a}{O_a / E_a <
+#'   q_((1-p)/2)(theta E_a) / E_a} or \eqn{O_a / E_a > q_{(1+p)/2}(\theta
+#'   E_a) / E_a}{O_a / E_a > q_((1+p)/2)(theta E_a) / E_a}, \eqn{p} the
+#'   largest of `lvls` (strict inequalities: an area on a limit is
+#'   inside). Algorithm: one sort; the limits are step functions of
+#'   \eqn{E}, evaluated at the distinct expected counts only, with no
+#'   interpolation or continuity correction. Assumptions: counts Poisson
+#'   with the expected counts known; with overdispersion more areas fall
+#'   outside than the levels say, and no adjustment for it is made.
+#'
 #' @param x For `plotlrnz()`, non-negative values, one per unit, or a data
 #'   frame with columns `pop` and `share` (a Lorenz curve already computed,
 #'   such as `lorenz` of [cconc()]).
@@ -150,6 +164,15 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #' (Carr et al. 1987) counts the points in each cell of a hexagonal grid,
 #' which shows where points pile up when a scatter plot would be a solid
 #' blot.
+#'
+#' Notation: values \eqn{x_i} in groups \eqn{g} (in order of first
+#' appearance; values that are not finite left out). Algorithm: the
+#' densities are those of [stats::density()] on its grid of 512 points
+#' (closed form, no iteration; a rule such as `"sj"` solves its own
+#' equation), each group with its own bandwidth when `bw` is a rule; the
+#' ridgelines are stacked at a step of 0.7 times the tallest density.
+#' Assumptions: the kernel density is a smoothed description; its bumps
+#' and tails depend on `bw`, and it spills beyond the range of the data.
 #'
 #' @param x Numbers (non-negative for `plotgain()`).
 #' @param y For `plothex()`, numbers, one per value of `x`.
@@ -381,6 +404,13 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #' shade \eqn{1 + \min(8, \lfloor 9 (y - m) / (M - m) \rfloor)}{1 +
 #' min(8, floor(9 (y - m) / (M - m)))}, the greatest value in the ninth
 #' step with the others of the top ninth.
+#' The week of a date is \eqn{\lfloor (\delta + u_1 - 1) / 7
+#' \rfloor}{floor((delta + u_1 - 1) / 7)}, \eqn{\delta}{delta} the days
+#' since 1 January and \eqn{u_1} the ISO weekday (1 for Monday) of 1
+#' January: weeks start on Monday and week 0 holds 1 January.
+#' `plotbump()` ranks within each period with ties given the smallest
+#' rank (`rank(ties.method = "min")`); `plothrz()` takes the median of
+#' each series over its finite values. Nothing is estimated or iterated.
 #'
 #' @param x For `plotcal()`, dates (or text `as.Date()` reads), one per
 #'   value of `y`.
@@ -621,6 +651,19 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' cohorts rests on a weak parallel-trends assumption; paths that move
 #' together do not prove it.
 #'
+#' Notation and algorithm: units \eqn{i} observed at periods \eqn{t} with
+#' outcome \eqn{y_{it}}{y_it} and first treated period \eqn{g_i}; cohort
+#' \eqn{g} is \eqn{\{i : g_i = g\}}{{i : g_i = g}}, its raw mean at
+#' \eqn{t} is over its units observed at \eqn{t}, the smoothed mean the
+#' plain average of the raw means of that period and the `ma - 1`
+#' periods before it in which the cohort is observed, and only \eqn{e =
+#' t - g} inside `win` is kept. Rows with a missing or non-finite value
+#' are dropped; never-treated units are not drawn. The assumption a
+#' difference-in-differences on these cohorts needs is parallel trends:
+#' the plot shows the observed paths, not the untreated counterfactual
+#' after adoption.
+#'
+#' @param y The outcome: numbers, one per row.
 #' @param unit,time The unit and the period of each row; `time` numbers.
 #' @param first The period the unit of each row is first treated, `NA` for
 #'   a unit never treated (those are not drawn).
