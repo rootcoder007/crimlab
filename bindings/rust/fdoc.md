@@ -13338,7 +13338,7 @@ set to g, if the strata are the parents of the group in the causal graph.
 
 Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for directly standardized rates: a
 method based on the gamma distribution. *Statistics in Medicine*, 16(7), 791-801.
-<https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#>
+<https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-%23>
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
 Limitations and Opportunities*. MIT Press. <https://fairmlbook.org>

@@ -19374,7 +19374,7 @@ static const Fdoc fdoc[] = {
     "Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for\n"
     "directly standardized rates: a method based on the gamma\n"
     "distribution. _Statistics in Medicine_, 16(7), 791-801.\n"
-    "<https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#>\n"
+    "<https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-%23>\n"
     "\n"
     "Barocas, S., Hardt, M. and Narayanan, A. (2023). _Fairness and\n"
     "Machine Learning: Limitations and Opportunities_. MIT Press.\n"

@@ -33,7 +33,8 @@ undoi <- function(x) {
   if (tag(x) == "\\Sexpr") {
     d <- regmatches(flat(x), regexec('Rd_expr_doi\\("([^"]+)"\\)', flat(x)))[[1L]]
     if (length(d) == 2L) {
-      u <- paste0("https://doi.org/", d[2L])
+      # a # of a DOI is part of it, not a fragment
+      u <- paste0("https://doi.org/", gsub("#", "%23", d[2L], fixed = TRUE))
       return(structure(list(structure(u, Rd_tag = "VERB")),
                        Rd_tag = "\\url"))
     }
@@ -526,7 +527,7 @@ bib <- function() {
         r <- squash(gsub("\\\\([\\\\`*|_])", "\\1", r))
         r <- gsub("\\*", "", r, fixed = FALSE)
         r <- gsub("`([^ `]+) <[^>]*>`__", "\\1", r)
-        for (c1 in c("<", ">", " ", "`")) {
+        for (c1 in c("<", ">", " ", "`", "#")) {
           r <- gsub(sprintf("%%%02X", utf8ToInt(c1)), c1, r, fixed = TRUE)
         }
         if (!nzchar(r) || r %in% seen) next
