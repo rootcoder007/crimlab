@@ -169,6 +169,25 @@ format.cnsprof <- function(x, ...) {
 #' \code{tnrlf}) or the edit and imputation error, so it is narrower than the
 #' full error; treat it as a lower bound on the uncertainty.
 #'
+#' @section Setting and notation:
+#' For one geography, gender, age group and group: \eqn{N} the
+#' denominator's count, \eqn{p} the share (numerator over \eqn{N}),
+#' \eqn{f} the long-form sampling fraction, \eqn{d} the design effect,
+#' \eqn{b} the rounding base, \eqn{c} the rounding variance,
+#' \eqn{V} the approximate variance of \eqn{p}, \eqn{n_e} the effective
+#' sample size and \eqn{z = z_{1-\alpha/2}}{z = z_(1 - alpha/2)} with
+#' \eqn{1 - \alpha}{1 - alpha} = `conflvl`.
+#'
+#' @section Algorithm:
+#' A closed form per row: the share, \eqn{V}, \eqn{n_e}, then the Wilson
+#' interval at \eqn{n_e}.
+#'
+#' @section Assumptions:
+#' The long-form count behaves as a simple random sample of fraction
+#' \eqn{f} inflated by \eqn{d}; random rounding is unbiased and independent
+#' between the two counts; the numerator is a subset of the denominator.
+#' Non-response and imputation error are not carried.
+#'
 #' @param x A \code{\link{cnsprof}}.
 #' @param num The characteristic counted: its \code{chaid}, or its name
 #'   exactly.
@@ -308,6 +327,19 @@ format.profshr <- function(x, ...) {
 #' age-specific rates \eqn{r_a}. The counts are rounded to multiples of 5
 #' in the profile, and so are the weights' inputs.
 #'
+#' @section Setting and notation:
+#' Age groups \eqn{a} of the population in private households of one group
+#' and geography, \eqn{P_a} their counts, \eqn{w_a} the weights,
+#' \eqn{r_a} age-specific rates to be standardised.
+#'
+#' @section Algorithm:
+#' The counts of the age groups asked for, divided by their sum.
+#'
+#' @section Assumptions:
+#' The rounded counts stand for the true ones (rounding to 5 moves a weight
+#' by at most \eqn{2.5 / \sum_a P_a}{2.5 / sum P_a} per group in practice);
+#' the age groups do not overlap.
+#'
 #' @param grp The group (default \code{"Indigenous identity"}).
 #' @param geo The geography: its name (default \code{"Canada"}) or, where names
 #'   repeat, its DGUID.
@@ -414,6 +446,20 @@ cnsstd <- function(
 #' any is \code{NA}, or when \eqn{P <} \code{minpop}). No standard error
 #' is given: the long-form (25 per cent sample) inputs carry sampling and
 #' rounding error that the score does not show.
+#'
+#' @section Setting and notation:
+#' For one group in one geography, the symbols of the formulas below:
+#' \eqn{N_r}, \eqn{\bar I}{Ibar}, \eqn{P}, \eqn{(a, b)}, \eqn{y}, \eqn{h},
+#' \eqn{u}, \eqn{q}, \eqn{c}, \eqn{\pi}{part}, \eqn{\upsilon}{unemp}, all
+#' published figures (percentages in per cent).
+#'
+#' @section Algorithm:
+#' Closed forms per geography and group, geographies matched by DGUID.
+#'
+#' @section Assumptions:
+#' The published profile figures stand for the census microdata the index
+#' is defined on; the departures listed above (age ranges, household
+#' housing figures) are accepted as approximations.
 #'
 #' @param x A \code{\link{cnsprof}} of a population table.
 #' @param dwell Optional \code{\link{cnsprof}} of the matching household table.
@@ -601,6 +647,24 @@ trcind <- function() .igc("trcind")
 #' publishes Indigenous groups only, so it adds a gap only when given a table
 #' with \code{ref} rows.
 #'
+#' @section Setting and notation:
+#' For an indicator, a group \eqn{g} and the reference \eqn{r}:
+#' \eqn{\hat\theta_g}{g} and \eqn{\hat\theta_r}{r} the published estimates
+#' of the latest period, \eqn{D} the disadvantage ratio, its interval that
+#' of [indgap()].
+#'
+#' @section Algorithm:
+#' For each table given: the latest period with estimates, the all-ages
+#' rows, [indgap()] against `ref`, then the orientation by the indicator's
+#' better direction (a ratio and its interval inverted where higher is
+#' better).
+#'
+#' @section Assumptions:
+#' The published intervals are taken as given (from the surveys' own
+#' designs); groups and reference are measured in the same way in each
+#' table, and the ratio of the estimates is read as a description, not a
+#' causal or risk ratio.
+#'
 #' @param health A health indicators table (table 13-10-0924), or \code{NULL}
 #'   (the default).
 #' @param lifeexp Life expectancy (table 17-10-0160), or \code{NULL} (the
@@ -740,6 +804,18 @@ format.trchlthgap <- function(x, ...) {
 #' without it) and \eqn{-3 \times 0.4 + 1.2 = 0}{-3 x 0.4 + 1.2 = 0} on
 #' \code{arrrate}, with a common linear trend of 0.05 a month; the
 #' adoption is staggered and the effect constant over time and districts.
+#'
+#' @section Setting and notation:
+#' Districts \eqn{i = 1, \dots, 20}{i = 1, ..., 20}, months \eqn{t = 1,
+#' \dots, 36}{t = 1, ..., 36}, regions \eqn{g}, and the symbols of the
+#' generating model above; every quantity is a draw of that model.
+#'
+#' @section Algorithm:
+#' `set.seed(seed)`, then the draws in the stated order (R's default
+#' generator: `runif`, `rnorm`, `rpois`).
+#'
+#' @section Assumptions:
+#' None: the data are made up, and the model holds by construction.
 #'
 #' @param seed The seed, one whole number (default 20240101).
 #' @return A data frame of 720 rows (20 districts by 36 months, district
