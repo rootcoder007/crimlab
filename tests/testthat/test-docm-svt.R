@@ -145,8 +145,9 @@ test_that("mlsmu() and smunf() take the steps of their help", {
   expect_equal(unfstr(m$xr, m$xs, d)$stress, m$stress, tolerance = 1e-10)
   # the defining property: the stress never increases
   expect_true(all(diff(s) <= 1e-12))
-  sm <- vapply(1:25, function(t) mlsmu(d, nstart = 1, maxit = t,
-                                       tol = 0)$stress, 0)
+  sm <- vapply(1:25, function(t) {
+    mlsmu(d, nstart = 1, maxit = t, tol = 0)$stress
+  }, 0)
   expect_true(all(diff(sm) <= 1e-12 * sm[-25]))
   expect_false(m$conv)
   expect_true(mlsmu(d, nstart = 1, maxit = 5000, tol = 1e-8)$conv)
