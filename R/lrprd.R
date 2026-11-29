@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 #' Forecasts from a kept learner, in R and outside it
 #'
 #' `lrprd()` forecasts new rows from the model a learner keeps: the `mdl`

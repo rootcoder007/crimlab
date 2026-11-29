@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // The network clients: saved answers, a fetch of the test's, a server on
 // this machine; the public services only with CRIMLAB_NET=1.
 import { test } from 'node:test';

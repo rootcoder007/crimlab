@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 # The reference rows of the network clients (cli/jweb.inc): each case a
 # call of the installed R package whose requests are answered from saved
 # answers instead of the network, written as a line of cli/test.tsv whose

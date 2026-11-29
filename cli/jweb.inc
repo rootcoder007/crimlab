@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The network clients of the R package (R/src.R, R/odat.R, R/fbi.R,
 // R/upd.R): the requests each one makes and the reading of the answers,

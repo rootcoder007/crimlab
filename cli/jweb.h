@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The headers jweb.inc (the network clients' requests and answers) needs
 // beyond those jrun.cpp includes: jrun.cpp includes the .inc files inside

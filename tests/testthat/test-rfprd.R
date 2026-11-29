@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 # rfprd() and frmdl(): the kept forests of rfor() and rfcls() in their
 # portable form, read back exactly and forecast from in every language
 
