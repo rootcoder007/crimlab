@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// Police operations and traffic (R/erlq.R and the files named at each
+// entry): queues of call-taking and dispatch, staffing, shift arithmetic,
+// demand profiles and forecasts, and the exposure and safety measures of
+// road sections. Each entry mirrors the R function of its name: the same
+// checks in the same order with the same words, and the same formulas in
+// the same order of operations.
+
+namespace op {
+
+// ------------------------------------------------------------- shared
+
+// A numeric vector argument (cknum with scalar = false) and, for an
+// object, its names.
+inline bool numv(Ctx &c, const char *nm, Nv &d, double mn = -HUGE_VAL, bool pos = false, bool whole = false) {
+  return cknum(c, c[nm], nm, d, false, mn, HUGE_VAL, pos, whole);
+}
+
+inline std::vector<std::string> keys(const Val &o) {
+  if (o.t == Val::OBJ) return o.k;
+  return {};
+}
+
+inline std::vector<std::string> seqlab(std::size_t n) {
+  std::vector<std::string> s;
+  for (std::size_t i = 0; i < n; ++i) s.push_back(std::to_string(i + 1));
+  return s;
+}
+
+// A column of a data frame: numbers.
+inline Val col(const std::vector<double> &x) { return vnums(x); }
+
+// ---------------------------------------------------------------- erlq
+
+struct Erl {
+  std::vector<double> lam, mu, c, pat, pat0;
+  std::vector<std::string> per;
+  double t = 0;
+  bool haspat = false, hasc = false;
+};
+
+// .erlin(): the arguments checked and recycled.
+inline bool erlin(Ctx &c, Erl &e, bool needc) {
+  Nv lam, mu, cc, t, pat;
+  std::vector<std::string> nm = keys(c["lam"]);
+  CK(numv(c, "lam", lam, 0));
+  if (c.has("mu")) {
+    CK(numv(c, "mu", mu, -HUGE_VAL, true));
+  } else {
+    mu.v.assign(1, 1.0);
+  }
+  if (needc || c.has("c")) {
+    CK(cknum(c, c["c"], "c", cc, false, 1, HUGE_VAL, false, true));
+    e.hasc = true;
+  }
+  CK(cknumd(c, "t", 0, t, 0));
+  e.haspat = c.has("pat");
+  if (e.haspat) CK(numv(c, "pat", pat, -HUGE_VAL, true));
+  std::vector<std::vector<double> *> v = {&lam.v, &mu.v};
+  if (e.hasc) v.push_back(&cc.v);
+  if (e.haspat) v.push_back(&pat.v);
+  std::size_t n = 0;
+  for (auto *p : v) n = std::max(n, p->size());
+  std::string ls;
+  bool bad = false;
+  for (auto *p : v) {
+    ls += (ls.empty() ? "" : ", ") + std::to_string(p->size());
+    bad = bad || n % p->size() != 0;
+  }
+  if (bad) return ckstop(c, "`lam`, `mu`, `c` and `pat` must have lengths that recycle to a common length (%s)", ls.c_str());
+  auto rep = [n](const std::vector<double> &x) {
+    std::vector<double> r(n);
+    for (std::size_t i = 0; i < n; ++i) r[i] = x[i % x.size()];
+    return r;
+  };
+  e.lam = rep(lam.v);
+  e.mu = rep(mu.v);
+  if (e.hasc) e.c = rep(cc.v);
+  if (e.haspat) {
+    e.pat = rep(pat.v);
+    e.pat0 = pat.v;
+  }
+  e.per = nm.size() == n && !nm.empty() ? nm : seqlab(n);
+  e.t = t[0];
+  return true;
+}
+
+// .erlpi(): the stationary law of the Erlang A chain.
+inline std::vector<double> erlpi(double lam, double mu, double c, double th) {
+  std::vector<double> lt(1, 0.0);
+  double l = 0, mx = 0;
+  for (double k = 1;; k += 1) {
+    const double d = std::min(k, c) * mu + std::max(k - c, 0.0) * th;
+    l = l + std::log(lam) - std::log(d);
+    lt.push_back(l);
+    mx = std::max(mx, l);
+    if (k > c && d > lam && l < mx - 40) break;
+  }
+  std::vector<double> p(lt.size());
+  double s = 0;
+  for (std::size_t i = 0; i < lt.size(); ++i) {
+    p[i] = std::exp(lt[i] - mx);
+    s += p[i];
+  }
+  for (double &x : p) x /= s;
+  return p;
+}
+
+// .erlsla(): P(T_j <= t, T_j < tau) for j = 0..J.
+inline std::vector<double> erlsla(double c, double mu, double th, double t, std::size_t J) {
+  std::vector<double> r(J + 1), q(J + 1), pre(J + 1);
+  double cs = 0;
+  for (std::size_t i = 0; i <= J; ++i) {
+    r[i] = c * mu + static_cast<double>(i) * th;
+    q[i] = r[i] + th;
+    cs += std::log(r[i]) - std::log(q[i]);
+    pre[i] = std::exp(cs);
+  }
+  if (t == 0) return std::vector<double>(J + 1, 0.0);
+  const double lb = q[J] * t;
+  std::vector<double> v(J + 2, 0.0), f(J + 2, 0.0), mv(J + 2, 0.0), mvv(J + 2);
+  v[0] = 1;
+  for (std::size_t i = 0; i <= J; ++i) mv[i] = q[i] / q[J];
+  double tot = 0;
+  for (double n = 0;; n += 1) {
+    const double w = std::exp(-lb + n * std::log(lb) - std::lgamma(n + 1));
+    for (std::size_t i = 0; i < J + 2; ++i) f[i] = f[i] + w * v[i];
+    tot = tot + w;
+    if (tot >= 1 - 1e-15 || (n > lb && w < 1e-300)) break;
+    for (std::size_t i = 0; i < J + 2; ++i) mvv[i] = mv[i] * v[i];
+    for (std::size_t i = J + 2; i-- > 0;) v[i] = v[i] - mvv[i] + (i > 0 ? mvv[i - 1] : 0.0);
+  }
+  // g_j = sum_{s >= j + 1} f_s
+  std::vector<double> g(J + 1);
+  double acc = 0;
+  for (std::size_t s = J + 2; s-- > 1;) {
+    acc += f[s];
+    g[s - 1] = acc;
+  }
+  for (std::size_t j = 0; j <= J; ++j) g[j] = pre[j] * std::min(g[j], 1.0);
+  return g;
+}
+
+// .erl1(): pb, pw, wq, lq, sl, pab, K.
+inline std::array<double, 7> erl1(double lam, double mu, double c, double t, double th) {
+  const double a = lam / mu;
+  double b = 1;
+  for (double k = 1; k <= c; k += 1) b = a * b / (k + a * b);
+  if (lam == 0) return {b, 0, 0, 0, 1, 0, 0};
+  if (th == 0) {
+    const double pw = c * b / (c - a * (1 - b));
+    const double g = c * mu - lam;
+    const double wq = pw / g;
+    return {b, pw, wq, lam * wq, 1 - pw * std::exp(-g * t), 0, 0};
+  }
+  const std::vector<double> p = erlpi(lam, mu, c, th);
+  const std::size_t K = p.size() - 1, ci = static_cast<std::size_t>(c);
+  double pw = 0, lq = 0, s0 = 0;
+  for (std::size_t k = 0; k <= K; ++k) {
+    if (k >= ci) pw += p[k];
+    if (k > ci) lq += (static_cast<double>(k) - c) * p[k];
+    if (k < ci) s0 += p[k];
+  }
+  const std::vector<double> g = erlsla(c, mu, th, t, K - ci);
+  double s1 = 0;
+  for (std::size_t j = 0; j + ci <= K; ++j) s1 += p[ci + j] * g[j];
+  return {b, pw, lq / lam, lq, s0 + s1, th * lq / lam, static_cast<double>(K)};
+}
+
+inline Val erltab(const Erl &e, const std::vector<std::array<double, 7>> &r) {
+  const std::size_t n = e.lam.size();
+  std::vector<double> ld(n), occ(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    ld[i] = e.lam[i] / e.mu[i];
+    occ[i] = ld[i] / e.c[i];
+  }
+  Val tab;
+  put(tab, "per", vstrs(e.per));
+  put(tab, "lam", col(e.lam));
+  put(tab, "mu", col(e.mu));
+  put(tab, "c", col(e.c));
+  put(tab, "load", col(ld));
+  put(tab, "occ", col(occ));
+  const char *nm[] = {"pb", "pw", "wq", "lq", "sl", "pab"};
+  for (int j = 0; j < 6; ++j) {
+    std::vector<double> x(n);
+    for (std::size_t i = 0; i < n; ++i) x[i] = r[i][static_cast<std::size_t>(j)];
+    put(tab, nm[j], col(x));
+  }
+  return tab;
+}
+
+bool erlq(Ctx &c, Val &out) {
+  Erl e;
+  CK(erlin(c, e, true));
+  const std::size_t n = e.lam.size();
+  std::vector<std::array<double, 7>> r(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const double th = e.haspat ? 1 / e.pat[i] : 0;
+    if (th == 0 && e.lam[i] / e.mu[i] >= e.c[i]) {
+      return ckstop(c,
+                    "in period %d the load `lam / mu` = %s is not below `c` = %s: the queue grows without bound (give "
+                    "`pat` for callers who hang up)",
+                    static_cast<int>(i + 1), rfmt(e.lam[i] / e.mu[i]).c_str(), rfmt(e.c[i]).c_str());
+    }
+    r[i] = erl1(e.lam[i], e.mu[i], e.c[i], e.t, th);
+  }
+  put(out, "tab", erltab(e, r));
+  put(out, "t", vnum(e.t));
+  put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
+  put(out, "model", vstr(e.haspat ? "A" : "C"));
+  return true;
+}
+
+}  // namespace op
