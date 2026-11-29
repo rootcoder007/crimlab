@@ -1094,5 +1094,189 @@ bool howprf(Ctx &c, Val &out) {
 }
 
 
+// --------------------------------------------------------------- rtpct
+
+// R's qbinom(): the least k with pbinom(k) >= p (1 - 64 eps), by bisection.
+inline double qbinom(double p, double n, double pr) {
+  const double t = p * (1 - 64 * std::numeric_limits<double>::epsilon());
+  double lo = 0, hi = n;
+  if (clab_pbinom(0, n, pr, 1) >= t) return 0;
+  while (hi - lo > 1) {
+    const double m = std::floor((lo + hi) / 2);
+    if (clab_pbinom(m, n, pr, 1) >= t) {
+      hi = m;
+    } else {
+      lo = m;
+    }
+  }
+  return hi;
+}
+
+// quantile() of type 7 or 1 of sorted v.
+inline double rquant(const std::vector<double> &v, double p, int type) {
+  const double n = static_cast<double>(v.size());
+  if (type == 7) {
+    const double index = 1 + std::max(n - 1, 0.0) * p;
+    const double lo = std::floor(index), hi = std::ceil(index);
+    double q = v[static_cast<std::size_t>(lo) - 1];
+    const double xh = v[static_cast<std::size_t>(hi) - 1];
+    if (index > lo && xh != q) {
+      const double h = index - lo;
+      q = (1 - h) * q + h * xh;
+    }
+    return q;
+  }
+  const double fuzz = 4 * std::numeric_limits<double>::epsilon();
+  const double nppm = n * p;
+  const double j = std::floor(nppm * (1 + fuzz));
+  const bool h = nppm > j;
+  // x padded as c(x1, x1, x, xn, xn): element j + 2 (from 1) is x_(j), x_(0) = x1
+  auto at = [&](double k) {
+    if (k < 1) return v.front();
+    if (k > n) return v.back();
+    return v[static_cast<std::size_t>(k) - 1];
+  };
+  return h ? at(j + 1) : at(j);
+}
+
+bool rtpct(Ctx &c, Val &out) {
+  Dv xd;
+  const Val &xo = c["x"];
+  bool lg = false;
+  const char *cl = xo.t == Val::NUL ? "NULL" : jcls(xo, lg);
+  bool allna = true;
+  if (xo.t == Val::ARR) {
+    for (const Val &e : xo.a) allna = allna && e.t == Val::NUL;
+  } else {
+    allna = xo.t == Val::NUL;
+  }
+  if ((cl != nullptr && !(lg && allna)) || readd(xo, xd) != NUM) return ckstop(c, "`x` must be numeric");
+  if (xd.v.empty()) return ckstop(c, "`x` must have at least one value");
+  for (double v : xd.v) {
+    if (std::isinf(v) || (!std::isnan(v) && v < 0)) return ckstop(c, "`x` must be finite numbers from 0");
+  }
+  Nv pp, tg, ty;
+  if (c.has("p")) {
+    CK(cknum(c, c["p"], "p", pp, false, 0, 1));
+  } else {
+    pp.v = {0.5, 0.9};
+  }
+  for (double v : pp.v) {
+    if (v == 0 || v == 1) return ckstop(c, "`p` must lie in (0, 1)");
+  }
+  const bool ht = c.has("tgt");
+  if (ht) CK(cknum(c, c["tgt"], "tgt", tg, true, 0));
+  CK(cknumd(c, "type", 7, ty));
+  if (ty[0] != 1 && ty[0] != 7) return ckstop(c, "`type` must be 1 or 7");
+  const int type = static_cast<int>(ty[0]);
+  double lv = 0.95;
+  if (c.has("level")) {
+    const Val &o = c["level"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    if (e->t != Val::NUM || !std::isfinite(e->n) || e->n <= 0 || e->n >= 1) {
+      return ckstop(c, "`level` must be one number in (0, 1)");
+    }
+    lv = e->n;
+  }
+  const std::size_t n = xd.v.size();
+  std::vector<std::string> g(n, "all");
+  std::vector<char> gna(n, 0);
+  if (c.has("grp")) {
+    const Val &o = c["grp"];
+    std::vector<std::string> s;
+    std::size_t m = o.t == Val::ARR ? o.a.size() : 1;
+    if (m != n) return ckstop(c, "`grp` must have one label per time, %d", static_cast<int>(n));
+    for (std::size_t i = 0; i < n; ++i) {
+      const Val &e = o.t == Val::ARR ? o.a[i] : o;
+      if (e.t == Val::NUL) {
+        gna[i] = 1;
+      } else if (!lab(e, g[i])) {
+        return ckstop(c, "`grp` must be labels (numbers, text or a factor) with no missing values");
+      }
+    }
+  }
+  int nb = 0;
+  for (std::size_t i = 0; i < n; ++i) nb += (std::isnan(xd.v[i]) || gna[i]) ? 1 : 0;
+  bool narm = false;
+  if (c.has("narm")) {
+    const Val &o = c["narm"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    narm = e->t == Val::BOOL && e->b;
+  }
+  if (nb > 0 && !narm) return ckstop(c, "%d times or groups are missing (give `narm = TRUE`)", nb);
+  std::vector<double> x;
+  std::vector<std::string> gg;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (std::isnan(xd.v[i]) || gna[i]) continue;
+    x.push_back(xd.v[i]);
+    gg.push_back(g[i]);
+  }
+  if (x.empty()) return ckstop(c, "there are no times");
+  std::vector<std::string> lev = gg;
+  auto lt = [](const std::string &a, const std::string &b) { return std::strcmp(a.c_str(), b.c_str()) < 0; };
+  std::sort(lev.begin(), lev.end(), lt);
+  lev.erase(std::unique(lev.begin(), lev.end()), lev.end());
+  const double a = 1 - lv;
+  std::vector<std::string> rg, tg2;
+  std::vector<double> rp, rn, rq, rlo, rhi, rl, ru, rc, tn, tk, ts, tlo, thi;
+  for (const std::string &k : lev) {
+    std::vector<double> v;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      if (gg[i] == k) v.push_back(x[i]);
+    }
+    std::sort(v.begin(), v.end());
+    const double m = static_cast<double>(v.size());
+    for (double p : pp.v) {
+      const double l = qbinom(a / 2, m, p), u = qbinom(1 - a / 2, m, p) + 1;
+      rg.push_back(k);
+      rp.push_back(p);
+      rn.push_back(m);
+      rq.push_back(rquant(v, p, type));
+      rlo.push_back(l >= 1 ? v[static_cast<std::size_t>(l) - 1] : NA);
+      rhi.push_back(u <= m ? v[static_cast<std::size_t>(u) - 1] : NA);
+      rl.push_back(l);
+      ru.push_back(u);
+      rc.push_back(clab_pbinom(u - 1, m, p, 1) - (l >= 1 ? clab_pbinom(l - 1, m, p, 1) : 0));
+    }
+    if (ht) {
+      double kk = 0;
+      for (double y : v) kk += y <= tg[0] ? 1 : 0;
+      tg2.push_back(k);
+      tn.push_back(m);
+      tk.push_back(kk);
+      ts.push_back(kk / m);
+      tlo.push_back(kk == 0 ? 0 : clab_qbeta(a / 2, kk, m - kk + 1, 1));
+      thi.push_back(kk == m ? 1 : clab_qbeta(1 - a / 2, kk + 1, m - kk, 1));
+    }
+  }
+  Val tab;
+  put(tab, "grp", vstrs(rg));
+  put(tab, "p", col(rp));
+  put(tab, "n", col(rn));
+  put(tab, "q", col(rq));
+  put(tab, "lo", col(rlo));
+  put(tab, "hi", col(rhi));
+  put(tab, "l", col(rl));
+  put(tab, "u", col(ru));
+  put(tab, "cover", col(rc));
+  put(out, "tab", tab);
+  if (ht) {
+    Val t2;
+    put(t2, "grp", vstrs(tg2));
+    put(t2, "n", col(tn));
+    put(t2, "k", col(tk));
+    put(t2, "share", col(ts));
+    put(t2, "lo", col(tlo));
+    put(t2, "hi", col(thi));
+    put(out, "tgt", t2);
+    put(out, "time", vnum(tg[0]));
+  }
+  put(out, "type", vnum(type));
+  put(out, "level", vnum(lv));
+  put(out, "miss", vnum(nb));
+  return true;
+}
+
+
 
 }  // namespace op
