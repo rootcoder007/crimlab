@@ -54,6 +54,22 @@
 #' (its bias correction is not set out in Ditzen 2021);
 #' Pesaran's CD test is [pcdtst()].
 #'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, N}{i = 1, ..., N}, their estimates
+#' \eqn{\hat\lambda_{l,i}}{lambda_l,i} (lags \eqn{l = 1, \dots, p}{l = 1,
+#' ..., p} of \eqn{y}) and \eqn{\hat\beta_{l,i}}{beta_l,i} (lags \eqn{l = 0,
+#' \dots, q}{l = 0, ..., q} of \eqn{x}); \eqn{\theta_i}{theta_i},
+#' \eqn{\phi_i}{phi_i} and their means as above.
+#'
+#' @section Algorithm:
+#' The closed forms unit by unit, then the mean group estimate and its
+#' variance.
+#'
+#' @section Assumptions:
+#' Those of the [ccepnl()] fit; the mean group variance treats the unit
+#' estimates as independent draws around a common mean (random
+#' coefficients) and is large-\eqn{N}{N}.
+#'
 #' @param object An object of class `ccepnl`, or a data frame or matrix
 #'   of unit estimates with one named column per term (as its `bi`).
 #' @param x The terms of one regressor and its lags (columns of `bi`), or
