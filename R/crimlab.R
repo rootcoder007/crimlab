@@ -12,6 +12,19 @@
 #' interactive (a script, a check, a test) never asks.
 #' `options(crimlab.update = FALSE)`, or unsetting the variable, turns the
 #' notice off again.
+#' @section Data and the network:
+#' The package ships no data set beyond fixed reference tables (the
+#' carbon intensities of [co2int()], the TRIPOD items, the catalogues of
+#' [srchfig()], [trcind()] and [proof()], the presets of [clprep()]) and
+#' simulated examples ([polex()], [synfix()]). Requests are made only by
+#' the functions that say so on their pages, when called: [fbiget()] and
+#' [fbiblk()] (the Crime Data Explorer), [ckanres()] and its companions
+#' (publishers' portals), [odls()], [odtab()], [indtabs()] and
+#' [indiex()] (the project's open data service), [ovrget()] (one
+#' oversight report), [otpyr()] given a key, and [updchk()]. Downloaded
+#' tables are cached in `tools::R_user_dir("crimlab", "cache")`; nothing
+#' else is written outside the paths the user names.
+#'
 #' @keywords internal
 #' @useDynLib crimlab, .registration = TRUE
 "_PACKAGE"
