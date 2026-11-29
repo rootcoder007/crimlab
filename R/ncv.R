@@ -1215,31 +1215,17 @@ ncvgvf <- function(
     rho <- p[["rho"]]
   }
   if (is.null(a)) a <- 0
-  if (is.null(rhoy)) rhoy <- 0
-  if (is.null(rho)) rho <- 0
-  rhoy <- .ncvrep(.cknum(rhoy, "rhoy", fn, scalar = FALSE, min = -1,
-                         max = 1), k, "rhoy", fn)
-  rho <- .cknum(rho, "rho", fn, min = -1, max = 1)
-  level <- .cknum(level, "level", fn)
-  if (!(level > 0 && level < 1)) {
-    .ckstop(fn, "`level` must be strictly between 0 and 1")
-  }
-  if (test && k != 2L) {
-    .ckstop(fn, "`test = TRUE` compares two estimates: `x` must have two")
-  }
+  r <- .ncvgck(rhoy, rho, level, test, k, fn)
+  rhoy <- r$rhoy
+  rho <- r$rho
+  level <- r$level
   p <- .ncvgpar(list(a = a, b = b, c = c), k, rhoy, fn)
   v <- .ncvgv(kind, x, n, p, np)
   se <- rep(NaN, k)
   se[v >= 0] <- sqrt(v[v >= 0])
   if (test) return(.ncvgt(x, v, se, rho))
   q <- stats::qnorm(0.5 + level / 2)
-  iv <- if (ci == "wald") {
-    list(lo = x - q * se, hi = x + q * se)
-  } else if (kind == "pc") {
-    .ncvlgt(x, se, q)
-  } else {
-    .ncvci(x, se, q, "log")
-  }
+  iv <- .ncvgiv(x, se, q, ci, kind)
   cv <- rep(NA_real_, k)
   cv[x != 0] <- 100 * se[x != 0] / x[x != 0]
   data.frame(est = x, a = p$a, b = p$b, c = p$c, se = se, lo = iv$lo,
@@ -1864,16 +1850,11 @@ ncvplt <- function(
   }
   # na = "drop": the victimisations without a code of chr are not counted
   if (identical(opt$na, "drop")) keep <- keep & !is.na(.pnlcod(inc[[chr]]))
-  w <- .pnlcod(pop[[wn]])
-  pos <- !is.na(w) & w > 0
-  if (!any(pos)) .ckstop(fn, "`pop` has no interview of positive weight")
-  pp <- pop[pos, , drop = FALSE]
-  kp <- .ncvkey(pp, ks)
-  if (anyDuplicated(kp)) {
-    .ckstop(fn, "`pop` holds an interview twice (one %s and YEARQ)",
-            ks[[1L]])
-  }
-  s <- .ncvsum(inc[keep, , drop = FALSE], pp, ks, kp)
+  q <- .ncvpos(pop, wn, ks, fn)
+  w <- q$w
+  pos <- q$pos
+  pp <- q$pp
+  s <- .ncvsum(inc[keep, , drop = FALSE], pp, ks, q$kp)
   if (!all(is.finite(s[["w"]]))) {
     .ckstop(fn, "`inc$%s` has missing values in victimisations of the type",
             if (isTRUE(opt$ie) && !is.null(inc[["winc"]])) {
@@ -1886,17 +1867,7 @@ ncvplt <- function(
             st = as.character(.pnlv(pp[["V2117"]])),
             ps = as.character(.pnlv(pp[["V2118"]])), vw = s[["w"]],
             nv = s[["n"]], out = s[["out"]])
-  if (!is.null(by)) {
-    g <- as.character(.pnlv(pp[[by]]))
-    g[is.na(g)] <- "(missing)"
-    d[["g"]] <- g
-  }
-  if (!is.null(chr)) {
-    d[["ii"]] <- s[["i"]]
-    d[["iw"]] <- inc[["wser"]][keep]
-    d[["ic"]] <- .pnlcod(inc[[chr]])[keep]
-    if (!is.null(val)) d[["va"]] <- .ncvva(d, val)
-  }
+  d <- .ncvdx(d, pp, by, chr, val, inc, keep, s)
   if (isTRUE(opt$pv)) {
     d <- .ncvpvd(d, inc[keep, , drop = FALSE], pp, ks, opt$tis, pers)
   }
@@ -2407,15 +2378,7 @@ ncvplt <- function(
     sum(d[["nv"]][s][gg == k])
   }, 0))
   out[["df"]] <- df
-  # a percentage of 0 is not flagged by its relative standard error, which
-  # it does not have: it is marked as rounding to zero (the guide's
-  # appendix F, table F-2)
-  zero <- out[["pc"]] %in% 0
-  out[["flag"]] <- (!zero & (is.na(out[["rse"]]) |
-                               out[["rse"]] > o[["cvmax"]])) |
-    out[["nvic"]] <= 10
-  out[["zero"]] <- zero
-  out
+  .ncvzfl(out, o[["cvmax"]])
 }
 
 # The percent relative standard error, NA for an estimate of 0.
@@ -2610,11 +2573,7 @@ ncvplt <- function(
   }
   lab <- ifelse(inb, "b", "-")
   lab <- ifelse(ina, "a", lab)
-  out <- data.frame(a = .ncvlab(a), b = .ncvlab(b))
-  if (!is.null(g)) {
-    out[["ga"]] <- p[[1L]]
-    out[["gb"]] <- p[[2L]]
-  }
+  out <- .ncvdhd(a, b, g, p)
   den <- NULL
   if (kind == "pc") {
     # two percentages: the ratios of two domains of one linearisation; a
@@ -2643,15 +2602,7 @@ ncvplt <- function(
     se <- .ncvdfj(d, s, st, lab == "a", lab == "b", o, y, w,
                   c(e[["est"]][[ia]], e[["est"]][[ib]]), fn)
   }
-  out[["ea"]] <- m * e[["est"]][[ia]]
-  out[["sea"]] <- m * se[[1L]]
-  out[["eb"]] <- m * e[["est"]][[ib]]
-  out[["seb"]] <- m * se[[2L]]
-  out[["diff"]] <- m * k[["diff"]][[kc]]
-  out[["se"]] <- m * se[[3L]]
-  out[["z"]] <- abs(out[["diff"]]) / out[["se"]]
-  out[["p"]] <- 2 * stats::pnorm(-out[["z"]])
-  out
+  .ncvdfo(out, m, e[["est"]][[ia]], e[["est"]][[ib]], k[["diff"]][[kc]], se)
 }
 
 # The jackknife standard errors of the estimates th of the domains ina
@@ -3170,27 +3121,150 @@ ncvplt <- function(
   i1 <- match("a", e[["dom"]])
   i2 <- match("b", e[["dom"]])
   kc <- match("a", c2[["dom"]])
-  se <- c(e[["se"]][[i1]], e[["se"]][[i2]], c2[["se"]][[kc]])
-  tt <- c2[["stat"]][[kc]]
-  pv <- c2[["p"]][[kc]]
+  jk <- list(se = c(e[["se"]][[i1]], e[["se"]][[i2]], c2[["se"]][[kc]]),
+             tt = c2[["stat"]][[kc]], pv = c2[["p"]][[kc]])
   if (o[["var"]] == "jkn") {
-    # the jackknife of the stacked file: its replicates leave out a unit
-    # in both periods
-    hs <- .ncvhs(st, d[["ps"]][j], 0, fn, "jkn")
-    num <- switch(k, rate = d[["vw"]][j], total = d[["vw"]][j] / ny,
-                  pc = d[["va"]][j])
-    dn <- switch(k, rate = w, total = NULL, pc = d[["vw"]][j])
-    ta <- .ncvrg(num, dn, lab == "a", hs)
-    tb <- .ncvrg(num, dn, lab == "b", hs)
-    th <- c(e[["est"]][[i1]], e[["est"]][[i2]])
-    se <- sqrt(c(.ncvrv(ta, th[[1L]], hs, 0), .ncvrv(tb, th[[2L]], hs, 0),
-                 .ncvrv(ta - tb, th[[1L]] - th[[2L]], hs, 0)))
-    tt <- c2[["diff"]][[kc]] / se[[3L]]
-    pv <- 2 * stats::pt(-abs(tt), e[["df"]][[1L]])
+    jk <- .ncvstj(d, j, st, k, w, ny, lab,
+                  c(e[["est"]][[i1]], e[["est"]][[i2]]), c2[["diff"]][[kc]],
+                  e[["df"]][[1L]], fn)
   }
-  v <- c(m * e[["est"]][[i1]], m * se[[1L]], m * e[["est"]][[i2]],
-         m * se[[2L]], m * c2[["diff"]][[kc]], m * se[[3L]], tt,
-         e[["df"]][[1L]], pv)
+  v <- c(m * e[["est"]][[i1]], m * jk$se[[1L]], m * e[["est"]][[i2]],
+         m * jk$se[[2L]], m * c2[["diff"]][[kc]], m * jk$se[[3L]], jk$tt,
+         e[["df"]][[1L]], jk$pv)
   out[nm] <- as.list(v)
   out
+}
+
+#' The checked `rhoy`, `rho` and `level` of ncvgvf() (a missing `rhoy` or
+#' `rho` is 0), and the refusal of `test` for other than two estimates.
+#' @keywords internal
+#' @noRd
+.ncvgck <- function(rhoy, rho, level, test, k, fn) {
+  if (is.null(rhoy)) rhoy <- 0
+  if (is.null(rho)) rho <- 0
+  rhoy <- .ncvrep(.cknum(rhoy, "rhoy", fn, scalar = FALSE, min = -1,
+                         max = 1), k, "rhoy", fn)
+  rho <- .cknum(rho, "rho", fn, min = -1, max = 1)
+  level <- .cknum(level, "level", fn)
+  if (!(level > 0 && level < 1)) {
+    .ckstop(fn, "`level` must be strictly between 0 and 1")
+  }
+  if (test && k != 2L) {
+    .ckstop(fn, "`test = TRUE` compares two estimates: `x` must have two")
+  }
+  list(rhoy = rhoy, rho = rho, level = level)
+}
+
+#' The interval of ncvgvf() at the normal quantile `q`: Wald, logit for a
+#' percentage, else on the log scale.
+#' @keywords internal
+#' @noRd
+.ncvgiv <- function(x, se, q, ci, kind) {
+  if (ci == "wald") {
+    list(lo = x - q * se, hi = x + q * se)
+  } else if (kind == "pc") {
+    .ncvlgt(x, se, q)
+  } else {
+    .ncvci(x, se, q, "log")
+  }
+}
+
+#' The interviews of positive weight of the person or household file
+#' `pop` (weight column `wn`), their keys `ks`; an interview twice is
+#' refused.
+#' @keywords internal
+#' @noRd
+.ncvpos <- function(pop, wn, ks, fn) {
+  w <- .pnlcod(pop[[wn]])
+  pos <- !is.na(w) & w > 0
+  if (!any(pos)) .ckstop(fn, "`pop` has no interview of positive weight")
+  pp <- pop[pos, , drop = FALSE]
+  kp <- .ncvkey(pp, ks)
+  if (anyDuplicated(kp)) {
+    .ckstop(fn, "`pop` holds an interview twice (one %s and YEARQ)",
+            ks[[1L]])
+  }
+  list(w = w, pos = pos, pp = pp, kp = kp)
+}
+
+#' The groups `by` and the victimisations of characteristic `chr` (and the
+#' values `val` counted) added to the data `d` of .ncvdat().
+#' @keywords internal
+#' @noRd
+.ncvdx <- function(d, pp, by, chr, val, inc, keep, s) {
+  if (!is.null(by)) {
+    g <- as.character(.pnlv(pp[[by]]))
+    g[is.na(g)] <- "(missing)"
+    d[["g"]] <- g
+  }
+  if (!is.null(chr)) {
+    d[["ii"]] <- s[["i"]]
+    d[["iw"]] <- inc[["wser"]][keep]
+    d[["ic"]] <- .pnlcod(inc[[chr]])[keep]
+    if (!is.null(val)) d[["va"]] <- .ncvva(d, val)
+  }
+  d
+}
+
+#' The flags of the percentages of .ncvpc1(): a relative standard error
+#' over `cvmax` or missing, or 10 victimisations or fewer.
+#' @keywords internal
+#' @noRd
+.ncvzfl <- function(out, cvmax) {
+  # a percentage of 0 is not flagged by its relative standard error, which
+  # it does not have: it is marked as rounding to zero (the guide's
+  # appendix F, table F-2)
+  zero <- out[["pc"]] %in% 0
+  out[["flag"]] <- (!zero & (is.na(out[["rse"]]) |
+                               out[["rse"]] > cvmax)) |
+    out[["nvic"]] <= 10
+  out[["zero"]] <- zero
+  out
+}
+
+#' The labels of the two periods `a` and `b` of .ncvdf1(), and of the two
+#' groups `p` when there are groups `g`.
+#' @keywords internal
+#' @noRd
+.ncvdhd <- function(a, b, g, p) {
+  out <- data.frame(a = .ncvlab(a), b = .ncvlab(b))
+  if (!is.null(g)) {
+    out[["ga"]] <- p[[1L]]
+    out[["gb"]] <- p[[2L]]
+  }
+  out
+}
+
+#' The estimates `ea`, `eb`, their difference `dd` and the standard errors
+#' `se` of .ncvdf1() on the scale `m`, with the z test.
+#' @keywords internal
+#' @noRd
+.ncvdfo <- function(out, m, ea, eb, dd, se) {
+  out[["ea"]] <- m * ea
+  out[["sea"]] <- m * se[[1L]]
+  out[["eb"]] <- m * eb
+  out[["seb"]] <- m * se[[2L]]
+  out[["diff"]] <- m * dd
+  out[["se"]] <- m * se[[3L]]
+  out[["z"]] <- abs(out[["diff"]]) / out[["se"]]
+  out[["p"]] <- 2 * stats::pnorm(-out[["z"]])
+  out
+}
+
+#' The jackknife standard errors of .ncvst2(): the replicates of the
+#' stacked file leave out a unit in both periods; `th` the two estimates,
+#' `dd` their difference, `df` the degrees of freedom of the t test.
+#' @keywords internal
+#' @noRd
+.ncvstj <- function(d, j, st, k, w, ny, lab, th, dd, df, fn) {
+  hs <- .ncvhs(st, d[["ps"]][j], 0, fn, "jkn")
+  num <- switch(k, rate = d[["vw"]][j], total = d[["vw"]][j] / ny,
+                pc = d[["va"]][j])
+  dn <- switch(k, rate = w, total = NULL, pc = d[["vw"]][j])
+  ta <- .ncvrg(num, dn, lab == "a", hs)
+  tb <- .ncvrg(num, dn, lab == "b", hs)
+  se <- sqrt(c(.ncvrv(ta, th[[1L]], hs, 0), .ncvrv(tb, th[[2L]], hs, 0),
+               .ncvrv(ta - tb, th[[1L]] - th[[2L]], hs, 0)))
+  tt <- dd / se[[3L]]
+  list(se = se, tt = tt, pv = 2 * stats::pt(-abs(tt), df))
 }
