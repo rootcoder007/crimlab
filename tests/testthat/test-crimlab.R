@@ -2647,6 +2647,29 @@ test_that("every exported function answers one valid call in its shape", {
                              y = rep(c(0, 1, 1, 0, 1), 4)),
                   nboot = 5, seed = 1)),
       c("perf", "rep", "nok", "nboot")
+    ),
+    list(
+      quote(rfprd(rfor(cbind(a = 1:8, b = c(2, 1, 4, 3, 6, 5, 8, 7)),
+                       c(1, 3, 2, 5, 4, 7, 6, 9), ntree = 5, keep = TRUE),
+                  cbind(a = 1:2, b = 2:1))),
+      "pred"
+    ),
+    list(
+      quote(frmdl(frmdl(rfor(cbind(a = 1:8, b = c(2, 1, 4, 3, 6, 5, 8, 7)),
+                             c(1, 3, 2, 5, 4, 7, 6, 9), ntree = 5,
+                             keep = TRUE)))),
+      "mdl"
+    ),
+    list(
+      quote(lrprd(cartr(cbind(a = 1:8, b = c(2, 1, 4, 3, 6, 5, 8, 7)),
+                        rep(c("u", "v"), each = 4)),
+                  cbind(a = 1:2, b = 2:1))),
+      c("pred", "lev")
+    ),
+    list(
+      quote(lrmdl(lrmdl(cartr(cbind(a = 1:8, b = c(2, 1, 4, 3, 6, 5, 8, 7)),
+                              rep(c("u", "v"), each = 4))))),
+      c("cp", "type", "mdl")
     )
   )
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")
