@@ -22,6 +22,20 @@
       number of servers from there that meets the target (scan_least); for
       a target that holds for all larger c once it holds (as for P(wait) by
       ec_anti) every larger staffing meets it too (scan_up).
+    * srfac(): the relief factor H / A is at least 1, grows as the available
+      hours fall, and SRF · cover / L officers cover the post (srf_ge_one,
+      srf_mono, srf_post). ptstaf(): the officers are the least whole number
+      at least the tolerance-shifted workload (staff_ceil). rotcov(): the
+      squads for 24-hour cover times the weekly hours give 168 (rot_week).
+      shmin(): coverage summed over a cyclic horizon is L times the shifts,
+      hence the lower bounds ⌈∑ d / L⌉ and max d of the bisection, and
+      adding shifts never uncovers an hour (cov_total, shift_lb,
+      shift_lb_max, cov_mono). howprf(): the hourly rate ratios average to 1
+      under the exposure weights (ratio_mean).
+    * From the specification, to recheck when the code lands: trfx()
+      exposure adds over sections; crtrt()'s critical rate exceeds the
+      average and falls with exposure; ebsafe()'s weight lies in (0, 1) and
+      its estimate between the count and the prediction.
 
   Not proved here: that the birth-death chain of Erlang A has the
   stationary law the code computes, and P(T ≤ t, T < τ) = E[e^(−θT) 1(T ≤ t)]
@@ -216,35 +230,101 @@ theorem scan_up (P : ℕ → Prop) (hP : ∀ c, P c → P (c + 1)) (c : ℕ) (hc
   | base => exact hc
   | succ d _ ih => exact hP d ih
 
-/-! ### From the specification (wops.MAP.md), before the code
+/-! ### srfac(), ptstaf(), rotcov(), shmin(), howprf() (checked against the code on ops)
 
-The statements below follow the formulas of the specification of srfac(),
-ptstaf(), trfx(), crtrt() and ebsafe(); recheck each against the code when
-the function is committed, before its rows enter the proof table. -/
+srfac(): H = D L hours a post needs a year, A the hours an officer is
+available (D L − off, or D aww / 7 − off), SRF = H / A, officers per post
+SRF · cover / L. ptstaf(): asgn = work / (plen · days) / share · SRF,
+nint = ⌈asgn − 10⁻⁹ max(1, asgn)⌉. rotcov(): weekly hours L · on · 7 / cycle,
+squads for 24-hour cover cycle / on · 24 / L. shmin(): coverage of hour h,
+∑_{i < L} x_(h − i) on a cyclic horizon, and the lower bound of the
+bisection. howprf(): rates x / exposure and their ratio to the overall rate. -/
 
-/-- srfac(): the shift-relief factor 365 L / (365 L − T) of a post of shift
-length L with T hours off per officer per year is at least 1 when
-0 ≤ T < 365 L. -/
-theorem srf_ge_one (L T : ℝ) (hT : 0 ≤ T) (hTL : T < 365 * L) : 1 ≤ 365 * L / (365 * L - T) := by
-  rw [le_div_iff₀ (by linarith)]
+/-- srfac(): the relief factor H / A is at least 1 when the available hours
+A lie in (0, H]. -/
+theorem srf_ge_one (H A : ℝ) (hA : 0 < A) (h : A ≤ H) : 1 ≤ H / A := by
+  rw [le_div_iff₀ hA]
   linarith
 
-/-- srfac(): more hours off never lower the relief factor. -/
-theorem srf_mono (L T T' : ℝ) (hT' : T' < 365 * L) (h : T ≤ T') (hL : 0 < L) :
-    365 * L / (365 * L - T) ≤ 365 * L / (365 * L - T') :=
-  div_le_div_of_nonneg_left (by positivity) (by linarith) (by linarith)
+/-- srfac(): fewer available hours (more hours off) never lower the relief
+factor. -/
+theorem srf_mono (H A A' : ℝ) (hH : 0 ≤ H) (hA' : 0 < A') (h : A' ≤ A) : H / A ≤ H / A' :=
+  div_le_div_of_nonneg_left hH hA' h
 
-/-- srfac(): (24 / L) SRF officers per post fill it around the clock: on
-duty they give (24 / L) SRF (365 L − T) = 24 · 365 hours a year. -/
-theorem srf_post (L T : ℝ) (hL : L ≠ 0) (hTL : 365 * L - T ≠ 0) :
-    24 / L * (365 * L / (365 * L - T)) * (365 * L - T) = 24 * 365 := by
-  rw [mul_assoc, div_mul_cancel₀ _ hTL]
+/-- srfac(): SRF · cover / L officers per post, each available A hours, give
+cover · D hours a year: the post is covered cover hours every day. -/
+theorem srf_post (D L A cv : ℝ) (hL : L ≠ 0) (hA : A ≠ 0) :
+    D * L / A * cv / L * A = cv * D := by
   field_simp
 
-/-- ptstaf(): the officers ⌈x⌉₊ (x the officers the workload needs) are the
-least whole number that is at least x. -/
-theorem staff_ceil (x : ℝ) : x ≤ ⌈x⌉₊ ∧ ∀ N : ℕ, x ≤ N → ⌈x⌉₊ ≤ N :=
-  ⟨Nat.le_ceil x, fun _ h => Nat.ceil_le.mpr h⟩
+/-- ptstaf(): nint = ⌈y⌉₊, y = asgn − 10⁻⁹ max(1, asgn) the officers the
+workload needs less the rounding tolerance, is the least whole number at
+least y. Not covered: nint may be below asgn by at most the tolerance (a
+product such as 5 × 1.8 that is whole up to rounding is not lifted). -/
+theorem staff_ceil (y : ℝ) : y ≤ ⌈y⌉₊ ∧ ∀ N : ℕ, y ≤ N → ⌈y⌉₊ ≤ N :=
+  ⟨Nat.le_ceil y, fun _ h => Nat.ceil_le.mpr h⟩
+
+/-- rotcov(): the squads cycle / on · 24 / L of a rotation working L hours
+a week on `on` of `cycle` days, each officer working L · on · 7 / cycle hours
+a week, give the 168 hours of the week. -/
+theorem rot_week (cl on L : ℝ) (hcl : cl ≠ 0) (hon : on ≠ 0) (hL : L ≠ 0) :
+    cl / on * 24 / L * (L * on / cl * 7) = 168 := by
+  field_simp
+  ring
+
+/-- shmin(): on a cyclic horizon of T hours the coverage ∑_{i < L} x_(h − i)
+summed over the hours is L times the number of shifts. -/
+theorem cov_total {T : ℕ} [NeZero T] (x : ZMod T → ℝ) (L : ℕ) :
+    ∑ h, ∑ i ∈ range L, x (h - i) = L * ∑ h, x h := by
+  rw [sum_comm]
+  have e : ∀ i ∈ range L, ∑ h, x (h - i) = ∑ h, x h := fun i _ =>
+    Fintype.sum_equiv (Equiv.subRight (i : ZMod T)) _ _ fun _ => rfl
+  rw [sum_congr rfl e, sum_const, card_range, nsmul_eq_mul]
+
+/-- shmin(): any shift counts from 0 that meet the demand d need at least
+∑ d / L shifts, the bound ⌈∑ d / L⌉ the bisection starts from. -/
+theorem shift_lb {T : ℕ} [NeZero T] (x d : ZMod T → ℝ) (L : ℕ) (hL : 0 < L)
+    (hd : ∀ h, d h ≤ ∑ i ∈ range L, x (h - i)) : (∑ h, d h) / L ≤ ∑ h, x h := by
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  rw [div_le_iff₀ hL', mul_comm, ← cov_total x L]
+  exact sum_le_sum fun h _ => hd h
+
+/-- shmin(): with shifts no longer than the horizon (L ≤ T), each hour's
+demand is at most the number of shifts: the bound max d. -/
+theorem shift_lb_max {T : ℕ} [NeZero T] (x d : ZMod T → ℝ) (L : ℕ) (hLT : L ≤ T)
+    (hx : ∀ s, 0 ≤ x s) (hd : ∀ h, d h ≤ ∑ i ∈ range L, x (h - i)) (h : ZMod T) :
+    d h ≤ ∑ s, x s := by
+  refine (hd h).trans ?_
+  have inj : Set.InjOn (fun i : ℕ => h - (i : ZMod T)) (range L) := by
+    intro i hi j hj e
+    simp only [coe_range, Set.mem_Iio] at hi hj
+    have e' : ((i : ℕ) : ZMod T) = (j : ℕ) := by simpa using e
+    rw [ZMod.natCast_eq_natCast_iff'] at e'
+    rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at e'
+  rw [← sum_image (f := x) inj]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun s _ _ => hx s
+
+/-- shmin(): adding shifts never uncovers an hour, so feasibility is
+monotone in the total and bisection on the total is exact. -/
+theorem cov_mono {T : ℕ} (x x' : ZMod T → ℝ) (L : ℕ) (h : ∀ s, x s ≤ x' s) (t : ZMod T) :
+    ∑ i ∈ range L, x (t - i) ≤ ∑ i ∈ range L, x' (t - i) :=
+  sum_le_sum fun _ _ => h _
+
+/-- howprf(): the hourly rates x_k / e_k over the overall rate ∑ x / ∑ e
+average to 1 when weighted by the exposures e_k. -/
+theorem ratio_mean {K : ℕ} (x e : Fin K → ℝ) (he : ∀ k, e k ≠ 0) (hx : ∑ k, x k ≠ 0)
+    (hE : ∑ k, e k ≠ 0) : (∑ k, e k * (x k / e k / ((∑ j, x j) / ∑ j, e j))) / ∑ k, e k = 1 := by
+  have : ∀ k, e k * (x k / e k / ((∑ j, x j) / ∑ j, e j)) = x k * ((∑ j, e j) / ∑ j, x j) := by
+    intro k
+    field_simp [he k]
+  rw [sum_congr rfl fun k _ => this k, ← sum_mul]
+  field_simp
+
+/-! ### From the specification (wops.MAP.md), before the code
+
+The statements below follow the formulas of the specification of trfx(),
+crtrt() and ebsafe(); recheck each against the code when the function is
+committed, before its rows enter the proof table. -/
 
 /-- trfx(): vehicle-kilometres AADT × length × days add up over sections:
 the exposure of a route is the sum of its sections' exposures. -/
