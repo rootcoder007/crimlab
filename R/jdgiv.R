@@ -172,6 +172,18 @@ jmono <- function(
 #' court found a way around it) and above it, and the mean excess of those
 #' above, overall and by group (offence, court).
 #'
+#' @details
+#' With \eqn{e_i = s_i - m_i}{e_i = s_i - m_i} the difference between the
+#' sentence and its minimum and \eqn{n_g} the cases of group \eqn{g},
+#' \deqn{\mathrm{at} = \frac{\#\{e_i = 0\}}{n_g}, \quad \mathrm{below} =
+#' \frac{\#\{e_i < 0\}}{n_g}, \quad \mathrm{above} = \frac{\#\{e_i >
+#' 0\}}{n_g}, \quad \mathrm{mexcess} = \frac{\sum_{e_i > 0}
+#' e_i}{\#\{e_i > 0\}},}{at = #{e_i = 0} / n_g, below = #{e_i < 0} / n_g,
+#' above = #{e_i > 0} / n_g, mexcess = mean of the e_i > 0,}
+#' the equality \eqn{e_i = 0} exact in floating point (sentences in days
+#' or months, whole numbers, compare exactly). The row `"all"` pools every
+#' case. No interval or test is given; the shares are descriptive.
+#'
 #' @param sent The sentence of each case: numbers.
 #' @param min The mandatory minimum: one number, or one per case.
 #' @inheritParams jmono
