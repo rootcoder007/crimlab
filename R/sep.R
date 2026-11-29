@@ -58,6 +58,23 @@ bayout <- function(
 #' assessment. Distances are planar, or great-circle metres when `lonlat =
 #' TRUE` (the coordinates then longitude and latitude in degrees).
 #'
+#' @details
+#' For receptor \eqn{i} and sources \eqn{j = 1, \dots, m}{j = 1, ..., m}
+#' with weights \eqn{w_j} and distance \eqn{d_{ij}},
+#' \deqn{\mathrm{count}_i = \sum_j \mathbf{1}\{d_{ij} \le r\}, \quad
+#' \mathrm{wsum}_i = \sum_j w_j \mathbf{1}\{d_{ij} \le r\}, \quad
+#' \mathrm{near}_i = \min_j d_{ij},}{count_i = #{j : d_ij <= r}, wsum_i
+#' = sum_j w_j [d_ij <= r], near_i = min_j d_ij,}
+#' \eqn{d_{ij}} Euclidean, or with `lonlat = TRUE` the haversine distance
+#' on a sphere of radius \eqn{R = 6371008.8}{R = 6371008.8} m,
+#' \eqn{d = 2R \arcsin\sqrt{\sin^2(\Delta\varphi/2) + \cos\varphi_1
+#' \cos\varphi_2 \sin^2(\Delta\lambda/2)}}{d = 2 R asin(sqrt(sin^2(dphi /
+#' 2) + cos(phi1) cos(phi2) sin^2(dlambda / 2)))} (latitudes
+#' \eqn{\varphi}{phi}, longitudes \eqn{\lambda}{lambda} in radians). A
+#' source at exactly \eqn{r} counts. This is a crude exposure measure: it
+#' ignores the distance within the buffer (see the kernel measures of the
+#' same family) and the time spent at the receptor. \eqn{O(nm)}{O(n m)}.
+#'
 #' @inheritParams cgstat
 #' @param src The sources: a matrix or data frame of two coordinate
 #'   columns, as `x`.
@@ -268,6 +285,17 @@ print.ecolrg <- function(x, ...) {
 #' last for every larger distance), and `ub` for pairs that cannot reach
 #' each other (distance `-1`). A bias inside the softmax keeps distant
 #' nodes reachable but discouraged.
+#'
+#' @details
+#' With \eqn{b = (b_0, \dots, b_{K-1})}{b = (b_0, ..., b_(K-1))} (`b[1]`
+#' is \eqn{b_0}), the result is
+#' \deqn{B_{ij} = \begin{cases} u_b & d_{ij} = -1 \\ b_{\min(d_{ij}, K -
+#' 1)} & d_{ij} \ge 0, \end{cases}}{B_ij = ub if d_ij = -1, else
+#' b[min(d_ij, K - 1) + 1],}
+#' a lookup: no parameter is learned here (in a model the \eqn{b_k} are
+#' trained with the network). In Graphormer the attention of node
+#' \eqn{i} to \eqn{j} is \eqn{\mathrm{softmax}_j(q_i^\top k_j / \sqrt{d_k} +
+#' B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}.
 #'
 #' @param d The hop distances: a matrix of whole numbers from 0, `-1` for
 #'   an unreachable pair.
