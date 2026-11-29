@@ -65,6 +65,30 @@
 #' \prod_m \frac{L_m(\mathtt{ped})}{L_m(\mathtt{alt})},}{LR = prod_m
 #' L_m(ped) / L_m(alt),} above 1 when the profiles favour `ped`.
 #'
+#' \strong{Setting and notation.} People of a tree with two allele
+#' variables each, \eqn{x_{cF}}{x_cF} received from the father and
+#' \eqn{x_{cM}}{x_cM} from the mother (for a founder the pair
+#' \eqn{(a_f, b_f)}{(a_f, b_f)}); a typed person's pair is restricted to
+#' the two orders of their alleles (the phases), an untyped person's
+#' ranges over all \eqn{K} alleles of the marker. \eqn{p_a} is the
+#' frequency of allele \eqn{a} (`freq`, the rest lumped as one allele as
+#' above), \eqn{r} the parent's `rate` (the first of two is the
+#' maternal), \eqn{\rho}{range} = `range`. The markers \eqn{m} are those
+#' of `freq` at which someone is typed.
+#'
+#' \strong{Algorithm.} Each marker is a product of factors (a founder's
+#' two frequencies; each transmission a table over the child's allele and
+#' the parent's two), summed by variable elimination: at each step the
+#' variable whose elimination builds the smallest table is multiplied out
+#' and summed (greedy minimum size; ties to the lower variable), the
+#' tables rescaled with the logarithm of the scale kept, so \eqn{\log_{10} L_m}{log10 L_m} does not underflow. Exact, not
+#' iterative; a first or intermediate table of more than
+#' \eqn{2^{26}}{2^26} cells is refused before it is built.
+#'
+#' \strong{Assumptions.} Hardy-Weinberg founders, no coancestry, no
+#' linkage between markers, no drop-out, drop-in or typing error; the
+#' trees and the frequencies are taken as known.
+#'
 #' The ratio weighs the profiles under two stated trees and frequencies;
 #' it is not the probability that a tree is true, which needs prior odds
 #' (see [lrpost()]). Wrong frequencies (a population other than the
