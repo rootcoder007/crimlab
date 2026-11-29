@@ -22,13 +22,22 @@
 #' appearance.
 #'
 #' @param x A change table ([yoypx()]).
-#' @param labels A function, a named vector or one label per period.
-#' @param endyear The year each fiscal year ends, whole numbers (or text
-#'   holding them).
-#' @param sep The text between the two years.
-#' @param short `TRUE` writes the second year with two digits.
-#' @return `yoylbl()`: `x` with a column `perlbl`. `fylbl()`: text, `NA`
-#'   where `endyear` is missing.
+#' The rule of `fylbl()`: a fiscal year ending in year \eqn{y} is named
+#' `paste0(y - 1, sep, y %% 100)` with the second year as two digits
+#' (`short = TRUE`), or `paste0(y - 1, sep, y)`; so `fylbl(2023)` is
+#' `"2022/23"` and `fylbl(2000)` is `"1999/00"`.
+#'
+#' @param labels A function of the period column returning one label per
+#'   row, a named vector or one label per distinct period.
+#' @param endyear The year each fiscal year ends, positive whole numbers
+#'   (or text holding them).
+#' @param sep The text between the two years, one string (default `"/"`).
+#' @param short `TRUE` (default) writes the second year with two digits;
+#'   `FALSE` with all of them.
+#' @return `yoylbl()`: `x`, with its class and every column unchanged,
+#'   plus a character column `perlbl` (replaced when `x` already has one).
+#'   `fylbl()`: a character vector the length of `endyear`, `NA` where
+#'   `endyear` is missing or is text that is not a number.
 #' @seealso [yoypx()], [yoysmry()], [yoywr()].
 #' @examples
 #' fylbl(c(2023, 2024))
@@ -205,18 +214,29 @@ print.yoysmry <- function(x, ...) {
 #'   `yoyjs()` take any data frame.
 #' @param file A file path, or `NULL` to return the text. A name with no
 #'   suffix is given the format's own (`.csv`, `.tsv`, `.json`, `.md`).
-#' @param digits `NULL`, or the decimals of the percentage columns (0 to
-#'   15); in `yoymd()` the decimals of the change shown.
-#' @param na The text of a missing value.
-#' @param meta `NULL`, or lines that describe the table (its source, its
-#'   settings), written as comments or as the table's caption.
-#' @param comment The comment mark of the `meta` line.
-#' @param pretty `TRUE` indents the JSON.
-#' @param align `TRUE` pads the Markdown columns to a common width.
+#' @param digits `NULL` (default of the delimited and JSON writers: every
+#'   digit), or the decimals of the percentage columns (0 to 15); in
+#'   `yoymd()` the decimals of the change shown (default 1).
+#' @param na The text of a missing value (default `""`).
+#' @param meta `NULL` (default), or lines that describe the table (its
+#'   source, its settings), written as comments, as the `meta` member of
+#'   the JSON, or as the table's caption.
+#' @param comment The comment mark of the `meta` lines (default `"#"`).
+#' @param pretty `TRUE` (default) indents the JSON.
+#' @param align `TRUE` (default) pads the Markdown columns to a common
+#'   width.
 #' @param lag `yoyjs()`: the periods per step of the table, for its summary
 #'   ([yoysmry()]), as [yoyhtml()] takes it.
-#' @return The text when `file` is `NULL`, otherwise the path written,
-#'   invisibly.
+#' @return The text when `file` is `NULL` (one string, lines separated
+#'   and ended by `"\n"`), otherwise the path written (with its suffix),
+#'   invisibly. The delimited text is the `meta` lines, a header of the
+#'   column names, then one line per row. The JSON is an object with the
+#'   members `meta` (when given), `summary` (the [yoysmry()] rows, when `x`
+#'   is a change table with rows) and `rows` (one object per row, missing
+#'   values as `null`). The Markdown table has the columns period (the
+#'   group first when there is one), value, previous, change, change in
+#'   percent (or in points), the interval when the table has one, and
+#'   note (the `flag`); missing values are shown as a dash.
 #' @seealso [yoywr()], [yoyhtml()].
 #' @examples
 #' # simulated police-reported counts by offence and year, any agency

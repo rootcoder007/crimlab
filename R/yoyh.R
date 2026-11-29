@@ -27,23 +27,41 @@
 #' row. The PDF holds ASCII only: dashes and arrows become `-` and `+`,
 #' other characters their transliteration ([toascii()]).
 #'
+#' What is drawn: one row per row of `x` with the columns of [yoymd()]
+#' (group, period or `perlbl`, value, previous, change, the change in
+#' percent or points with an arrow up, down or a dash for none, the
+#' interval when `intv` and the table has one, the note). The change of
+#' row \eqn{i}, \eqn{c_i} (`pctchg`, or `ppchg` when the table has it), is
+#' coloured `good`, `bad` or `flat` by `better` (with `"lower"`,
+#' \eqn{c_i < 0} is good and \eqn{c_i > 0} bad; reversed for `"higher"`;
+#' missing and zero changes flat), and with `bars` its bar is
+#' \eqn{\min(100, 100 |c_i| / \max_j |c_j|)}{min(100, 100 |c_i| /
+#' max_j |c_j|)} percent of the cell wide (the largest change in the table
+#' fills it). The cards give, per series, the [yoysmry()] row: first and
+#' last period and value, `totalpct` and `cagrpct`.
+#'
 #' @inheritParams yoylbl
 #' @param file The file path. A name with no suffix is given the
 #'   format's own (`.html`, `.pdf`).
-#' @param title The heading (and the page title).
-#' @param sub The line under the heading.
-#' @param pal The palette: `"diverging"`, `"safe"` or `"mono"`.
-#' @param better Which direction is better: `"neutral"`, `"higher"` or
-#'   `"lower"`.
-#' @param digits The decimals of the change shown.
-#' @param bars `TRUE` draws a bar under each change, proportional to its
-#'   size.
-#' @param intv `TRUE` shows the interval column of a count table.
-#' @param notes `NULL`, or footnotes.
+#' @param title The heading (and the page title); one string, default
+#'   `"Year-over-year change"`.
+#' @param sub The line under the heading; one string, default `""`.
+#' @param pal The palette: `"diverging"` (default), `"safe"` or `"mono"`.
+#' @param better Which direction is better: `"neutral"` (default),
+#'   `"higher"` or `"lower"`.
+#' @param digits The decimals of the change shown, 0 to 15 (default 1).
+#' @param bars `TRUE` (default) draws a bar under each change,
+#'   proportional to its size.
+#' @param intv `TRUE` (default) shows the interval column of a count
+#'   table.
+#' @param notes `NULL` (default), or footnotes, a character vector.
 #' @param lag The periods per step of the table, for the summary and the
-#'   note on the first periods.
-#' @param width,height The PDF page in inches, each from 2 to 200.
-#' @return The path written, invisibly.
+#'   note on the first periods (default 1).
+#' @param width,height The PDF page in inches, each from 2 to 200
+#'   (default 11 by 8.5, US Letter landscape).
+#' @return The path written (one string, with its suffix), invisibly. The
+#'   file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
+#'   overwritten.
 #' @seealso [yoywr()], [yoycsv()].
 #' @examples
 #' # simulated police-reported counts by offence and year, any agency
@@ -138,7 +156,10 @@ yoypdf <- function(x, file, title = "Year-over-year change", sub = "",
 #' @param format `"auto"` (from the extension), or one of `"html"`, `"pdf"`,
 #'   `"csv"`, `"tsv"`, `"json"`, `"markdown"`.
 #' @param ... The arguments of the chosen writer.
-#' @return The path written, invisibly.
+#' @return What the chosen writer returns for a `file`: the path written
+#'   (one string, with its suffix), invisibly. The extension is read
+#'   without regard to case; any other extension, with `format = "auto"`,
+#'   is an error naming the file.
 #' @seealso [yoycsv()], [yoyhtml()].
 #' @examples
 #' # simulated police-reported counts by offence and year
