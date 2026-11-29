@@ -509,6 +509,16 @@ polbrdn <- function(
 #' not in the table, an empty table, and a non-numeric exposure, population
 #' or rate column. The area labels can be of any type.
 #'
+#' In symbols, for area \eqn{a} with exposure \eqn{z_a}, population
+#' \eqn{N_a} and baseline rate \eqn{y_a},
+#' \deqn{\mathrm{rr}_a = RR(z_a), \quad \mathrm{paf}_a = 1 -
+#' \frac{1}{\mathrm{rr}_a}, \quad \mathrm{basecases}_a = y_a N_a, \quad
+#' \mathrm{attrcases}_a = \mathrm{paf}_a\, y_a N_a,}{rr_a = RR(z_a), paf_a
+#' = 1 - 1 / rr_a, basecases_a = y_a N_a, attrcases_a = paf_a y_a N_a,}
+#' \eqn{RR} the concentration-response function of \code{\link{polbrdn}}
+#' for \code{poll} and \code{y} (the PAF with \eqn{p = 1}). No interval
+#' is given: the uncertainty of the relative risk is not propagated.
+#'
 #' @param areatab A data frame with one row per area: a label, the exposure
 #'   in micrograms per cubic metre, the population in persons and the
 #'   baseline rate per person-year.
