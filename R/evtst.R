@@ -63,6 +63,26 @@
 #' not between 0 and 1; and the errors of [didfe()] for `y`, `unit`,
 #' `adj`, `clus` and `w`.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i} observed in periods \eqn{t}, outcome \eqn{y_{it}}{y_it},
+#' adoption period \eqn{G_i} (\eqn{G_i = \infty}{G_i = Inf} for a unit
+#' never treated), event time \eqn{k = t - G_i}{k = t - G_i} (binned to
+#' \eqn{[-leads, lags]} with `bin = TRUE`), reference \eqn{r}, \eqn{q}
+#' the leads estimated besides \eqn{r}, \eqn{G} the clusters,
+#' \eqn{\bar M}{mbar} the argument `mbar`. The estimands are the
+#' \eqn{\gamma_k}{g_k}: the mean effect \eqn{k} periods after adoption
+#' relative to period \eqn{r}, under the assumptions below.
+#'
+#' @section Assumptions:
+#' Parallel trends (the untreated outcomes of all cohorts move together),
+#' no anticipation before the leads, treatment that stays on, and, for
+#' the \eqn{\gamma_k}{g_k} to be clean event-time effects, effects that
+#' are the same across cohorts (else see [stgdid()]). The variance is
+#' cluster-robust, valid with many clusters; with few the \eqn{F} on
+#' \eqn{G - 1} degrees of freedom is an approximation. The sensitivity
+#' bounds assume the relative-magnitude restriction holds with the given
+#' \eqn{\bar M}{mbar}; they say nothing outside it.
+#'
 #' @inheritParams didfe
 #' @param time The period of each row: whole numbers (a year, a month
 #'   counted from a start); each unit at most once per period.
