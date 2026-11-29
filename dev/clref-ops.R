@@ -25,3 +25,12 @@ bad("erlstf", lam = 10, mu = 1, tgt = 1)
 bad("erlstf", lam = 10, mu = 1, tgt = 0, by = "wq")
 bad("erlstf", lam = 10, mu = 1, by = "pab")
 bad("erlstf", lam = 10, mu = 1, tgt = 0.99, cmax = 11)
+
+# srfac()
+ok("srfac", len = c(8, 10, 12), off = c(1222.5, 1950.5, 2704))
+ok("srfac", len = 8, off = 413.9, aww = 40, wage = 50, short = 2000, posts = 4)
+bad("srfac", len = 8, off = 3000)
+bad("srfac", len = 0, off = 10)
+bad("srfac", len = 25, off = 10)
+bad("srfac", len = c(8, 10, 12), off = c(1, 2))
+

@@ -75,3 +75,32 @@ def erlstf(lam: Any, mu: Any = 1, tgt: Any = 0.8, t: Any = 0, by: Any = "sl", pa
     ([111, 422], [111, 422])
     """
     return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax)
+
+
+def srfac(len: Any = 8, off: Any = None, aww: Any = None, days: Any = 365, cover: Any = 24,
+          posts: Any = 1, wage: Any = None, otx: Any = 1.5, short: Any = 0) -> Any:
+    r"""Shift-relief factor: officers to assign for each one on duty.
+
+    The arguments and the result are those of R's ``srfac()``.
+
+    Notes
+    -----
+    Hours a post needs :math:`H = DL` (days times shift length); available
+    hours :math:`A = DL - T` (Wilson and Weiss 2014, :math:`T` all hours off
+    incl. regular days off) or :math:`A = DW/7 - T` with ``aww`` :math:`W`
+    (Police Allocation Manual, Stenzel 1993, :math:`T` benefit and
+    temporary-assignment hours); :math:`\mathrm{SRF} = H/A`; officers per
+    post covered :math:`h` hours a day :math:`N = \mathrm{SRF}\,h/L`; with
+    ``wage`` :math:`w`, a shortfall :math:`S` costs :math:`Swm` at overtime
+    (``otx`` :math:`m`) and :math:`Sw` at straight time, :math:`S/A` officers.
+
+    Examples
+    --------
+    >>> r = srfac([8, 10, 12], [1222.5, 1950.5, 2704])
+    >>> [round(v, 4) for v in r["tab"]["srf"]]
+    [1.7202, 2.1477, 2.6134]
+    """
+    return jcall("srfac", len=len, off=off, aww=aww, days=days, cover=cover, posts=posts,
+                 wage=wage, otx=otx, short=short)
+
+
