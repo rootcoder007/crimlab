@@ -76,3 +76,54 @@ test_that("every srchfig() line runs; 5-9 is an approximation", {
   }
 })
 
+# The fewest classification errors of a one-dimensional configuration, by
+# definition: each vote split once between distinct positions, either side
+# yea, or not split.
+ocverr <- function(pos, y) {
+  k <- !is.na(y)
+  pos <- pos[k]
+  y <- y[k] == 1
+  u <- sort(unique(pos))
+  cut <- c(-Inf, (u[-1L] + u[-length(u)]) / 2)
+  min(vapply(cut, function(cc) {
+    a <- pos > cc
+    min(sum(a != y), sum(a == y))
+  }, 0))
+}
+octot <- function(pos, V) sum(apply(V, 2L, function(y) ocverr(pos, y)))
+# in one dimension the errors depend only on the order of the points:
+# the minimum over all orders is the minimum over all configurations
+ocperm <- function(n) {
+  if (n == 1L) return(matrix(1L))
+  p <- ocperm(n - 1L)
+  do.call(rbind, lapply(seq_len(n), function(i) {
+    cbind(i, ifelse(p >= i, p + 1L, p))
+  }))
+}
+
+test_that("optcls() errors are the criterion, and can exceed its minimum", {
+  P <- ocperm(6L)
+  set.seed(11)
+  gaps <- integer(0)
+  for (r in 1:6) {
+    V <- matrix(stats::rbinom(48, 1, 0.5), 6, 8)
+    V[sample(48, 3)] <- NA
+    f <- optcls(V, maxit = 50, nstart = 5, seed = r)
+    best <- min(apply(P, 1L, function(o) octot(order(o), V)))
+    expect_equal(f$errors, octot(f$ideal[, 1L], V))
+    expect_equal(f$null,
+                     sum(apply(V, 2L, function(y) {
+                       min(sum(y == 1, na.rm = TRUE), sum(y == 0, na.rm = TRUE))
+                     })))
+    expect_gte(f$errors, best)
+    gaps <- c(gaps, f$errors - best)
+  }
+  # the search is a heuristic: on these tables it stops above the minimum
+  expect_true(any(gaps > 0))
+  # votes cut without error along one dimension: the minimum, 0, is found
+  x <- c(-1.2, -0.4, 0.1, 0.5, 1.3, 2)
+  V <- outer(x, c(-1, -0.2, 0.3, 0.8, 1.5, 0, 0.9, -0.5), ">") * 1
+  f <- optcls(V, maxit = 50, nstart = 5)
+  expect_equal(f$errors, 0)
+  expect_identical(octot(f$ideal[, 1L], V), 0)
+})
