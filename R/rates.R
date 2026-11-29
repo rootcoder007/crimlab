@@ -9,7 +9,7 @@
 #' For group \eqn{g} write \eqn{x_g} for its events, \eqn{n_g} for its
 #' exposure (or trials) and \eqn{r_g = x_g / n_g} for its rate (or
 #' proportion); the reference group is \eqn{0}, \eqn{z} is the normal
-#' quantile of `level` and \eqn{\alpha = 1 - } `level`.
+#' quantile of `level` and \eqn{\alpha = 1 - }{alpha = 1 -} `level`.
 #'
 #' For a rate the approximate interval is
 #' \eqn{r_g \exp(\mp z / \sqrt{x_g})}{r_g exp(-+ z / sqrt(x_g))} and the
@@ -234,13 +234,15 @@ dastd <- function(
 #' area's ratio, its exact interval, the funnel limits at its expected count
 #' and the shrunk ratio.
 #'
-#' With \eqn{\rho_s} the rate of stratum \eqn{s} (`rates`, or the events
+#' With \eqn{\rho_s}{rho_s} the rate of stratum \eqn{s} (`rates`, or the events
 #' over the exposure of the stratum pooled over every group), group
-#' \eqn{g} has the expected count \eqn{E_g = \sum_s n_{gs} \rho_s} and the
+#' \eqn{g} has the expected count \eqn{E_g = \sum_s n_{gs} \rho_s}{E_g = sum_s
+#' n_gs rho_s} and the
 #' ratio \eqn{\mathrm{SIR}_g = O_g / E_g}{SIR_g = O_g / E_g}, \eqn{O_g} its
 #' events. The exact interval is Garwood's Poisson interval of \eqn{O_g}
-#' over \eqn{E_g}; the funnel limits are the \eqn{\alpha/2} and
-#' \eqn{1 - \alpha/2} quantiles of a Poisson count of mean \eqn{E_g} over
+#' over \eqn{E_g}; the funnel limits are the \eqn{\alpha/2}{alpha/2} and
+#' \eqn{1 - \alpha/2}{1 - alpha/2} quantiles of a Poisson count of mean
+#' \eqn{E_g} over
 #' \eqn{E_g}, and `out` marks a ratio outside them. Marshall's moment
 #' estimates of the gamma prior are
 #' \deqn{\mu = \frac{\sum_g O_g}{\sum_g E_g}, \qquad
@@ -248,10 +250,13 @@ dastd <- function(
 #'   \frac{\mu}{\bar E},}{mu = sum O / sum E, sigma^2 = sum E_g (SIR_g -
 #'   mu)^2 / sum E - mu / Ebar,}
 #' with \eqn{\bar E}{Ebar} the mean expected count; and, with
-#' \eqn{a = \mu / \sigma^2} and \eqn{\nu = \mu^2 / \sigma^2}, the shrunk
-#' ratio is \eqn{(O_g + \nu) / (E_g + a)}, of which the share
+#' \eqn{a = \mu / \sigma^2}{a = mu / sigma^2} and \eqn{\nu = \mu^2 /
+#' \sigma^2}{nu = mu^2 / sigma^2}, the shrunk
+#' ratio is \eqn{(O_g + \nu) / (E_g + a)}{(O_g + nu) / (E_g + a)}, of which the
+#' share
 #' \eqn{a / (E_g + a)} (`shr`) is the prior's. When
-#' \eqn{\sigma^2 \le 0} every shrunk ratio is \eqn{\mu} and `shr` is 1.
+#' \eqn{\sigma^2 \le 0}{sigma^2 <= 0} every shrunk ratio is \eqn{\mu}{mu} and
+#' `shr` is 1.
 #'
 #' A ratio above 1 or outside the funnel marks a group with more recorded
 #' events than the strata predict; it is a reason to look, not a finding

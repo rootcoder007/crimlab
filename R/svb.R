@@ -6,10 +6,14 @@
 #' Respondent \eqn{i} places stimulus \eqn{j} at \eqn{z_{ij} \sim N(a_i +
 #' b_i \hat z_j, 1 / (\tau_i \tau_j))}{z_ij ~ N(a_i + b_i zhat_j, 1 / (tau_i
 #' tau_j))}: a respondent's shift and stretch of the common positions \eqn{\hat
-#' z}, with noise whose precision factors into a respondent and a stimulus part
-#' (Hare et al. 2015). Priors: \eqn{a_i, b_i \sim U(-100, 100)}, \eqn{\tau_j
-#' \sim G(0.1, 0.1)}, \eqn{\tau_i \sim G(g_a, g_b)} with \eqn{g_a, g_b \sim
-#' G(0.1, 0.1)}, and \eqn{\hat z} the standardised \eqn{z^* \sim N(0, 1)}, the
+#' z}{z_hat}, with noise whose precision factors into a respondent and a
+#' stimulus part
+#' (Hare et al. 2015). Priors: \eqn{a_i, b_i \sim U(-100, 100)}{a_i, b_i ~
+#' U(-100, 100)}, \eqn{\tau_j
+#' \sim G(0.1, 0.1)}{tau_j ~ G(0.1, 0.1)}, \eqn{\tau_i \sim G(g_a, g_b)}{tau_i ~
+#' G(g_a, g_b)} with \eqn{g_a, g_b \sim
+#' G(0.1, 0.1)}{g_a, g_b ~ G(0.1, 0.1)}, and \eqn{\hat z}{z_hat} the
+#' standardised \eqn{z^* \sim N(0, 1)}{z^(*) ~ N(0, 1)}, the
 #' `polarity` stimulus restricted to the left. Gibbs sampling:
 #' \eqn{a_i} and \eqn{b_i} from truncated normals, the precisions and
 #' \eqn{g_b} from conjugate gammas, \eqn{g_a} and each \eqn{z^*_j} by
@@ -55,9 +59,11 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #'
 #' Each observed dissimilarity is lognormal about the distance between
 #' the two objects' coordinates, \eqn{\log \delta_{ij} \sim N(\log
-#' d_{ij}, 1 / \tau)}, with \eqn{x_{ik} \sim N(0, 10^2)} and \eqn{\tau
-#' \sim U(0, 10)} (Bakker and Poole 2013). Coordinates are slice sampled
-#' one at a time (Neal 2003), \eqn{\tau} drawn from its truncated gamma;
+#' d_{ij}, 1 / \tau)}{log delta_ij ~ N(log d_ij, 1 / tau)}, with \eqn{x_{ik}
+#' \sim N(0, 10^2)}{x_ik ~ N(0, 10^2)} and \eqn{\tau
+#' \sim U(0, 10)}{tau ~ U(0, 10)} (Bakker and Poole 2013). Coordinates are slice
+#' sampled
+#' one at a time (Neal 2003), \eqn{\tau}{tau} drawn from its truncated gamma;
 #' the chain starts from classical scaling plus small normal noise. The
 #' likelihood is unchanged by translation, rotation and reflection, so
 #' every draw is aligned (translation and rotation) onto the posterior
@@ -67,7 +73,7 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' @param D A square matrix of dissimilarities.
 #' @inheritParams bamscl
 #' @inheritParams optcls
-#' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}.
+#' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.
 #' @return A list of class `bmdsf`: `pos` (aligned posterior means), `sd`,
 #'   `dist` (posterior mean distances), `sigma`, `tau`, `draws` (draws by
 #'   objects by dimensions) and `nsamp`.
@@ -95,8 +101,10 @@ bmdsf <- function(D, ndim = 2, nsamp = 1000, burn = 200, sigma = 1,
 #' The lognormal model of [bmdsf()] for a respondent-by-stimulus matrix:
 #' \eqn{\log \delta_{ij} \sim N(\log \|x_i - z_j\|, 1 / \tau)}{log delta_ij ~
 #' N(log ||x_i - z_j||, 1 / tau)}, \eqn{N(0, 10^2)} priors on every coordinate
-#' and \eqn{\tau \sim U(0, 10)} (Bakker and Poole 2013). Feeling thermometers
-#' \eqn{T} on 0-100 enter as \eqn{\delta = (100 - T) / 50}. Given the stimuli
+#' and \eqn{\tau \sim U(0, 10)}{tau ~ U(0, 10)} (Bakker and Poole 2013). Feeling
+#' thermometers
+#' \eqn{T} on 0-100 enter as \eqn{\delta = (100 - T) / 50}{delta = (100 - T) /
+#' 50}. Given the stimuli
 #' the respondents are independent, and the other way round, so each block is
 #' slice sampled at once, dimension by dimension; draws are aligned on
 #' the stimuli. The chain starts from the singular value decomposition of
@@ -129,10 +137,13 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #' Clinton-Jackman-Rivers Bayesian IRT
 #'
 #' The probit ideal-point model \eqn{P(y_{ij} = 1) = \Phi(\beta_j' x_i -
-#' \alpha_j)} with priors \eqn{x_i \sim N(0, I)} and \eqn{(\alpha_j,
-#' \beta_j) \sim N(0, v I)} (Clinton, Jackman and Rivers 2004), by the
+#' \alpha_j)}{P(y_ij = 1) = Phi(beta_j' x_i - alpha_j)} with priors \eqn{x_i
+#' \sim N(0, I)}{x_i ~ N(0, I)} and \eqn{(\alpha_j,
+#' \beta_j) \sim N(0, v I)}{(alpha_j, beta_j) ~ N(0, v I)} (Clinton, Jackman and
+#' Rivers 2004), by the
 #' Gibbs sampler of Albert and Chib (1993): latent utilities from
-#' truncated normals, then every \eqn{(\alpha_j, \beta_j)} and every
+#' truncated normals, then every \eqn{(\alpha_j, \beta_j)}{(alpha_j, beta_j)}
+#' and every
 #' \eqn{x_i} from its normal full conditional. Every draw is an inverse
 #' normal of a uniform of Philox4x32-10 (Salmon et al. 2011), sweep
 #' \eqn{t} on stream \eqn{t} of key `seed`, so a chain is the same on
@@ -177,17 +188,20 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #' Alpha-NOMINATE
 #'
 #' Legislator \eqn{i} votes yea on roll call \eqn{j} with probability
-#' \eqn{\Phi(u_{ij})}, \eqn{u_{ij} = Q_{ij} + \alpha (G_{ij} - Q_{ij})},
+#' \eqn{\Phi(u_{ij})}{Phi(u_ij)}, \eqn{u_{ij} = Q_{ij} + \alpha (G_{ij} -
+#' Q_{ij})}{u_ij = Q_ij + alpha (G_ij - Q_ij)},
 #' where \eqn{Q} is the quadratic and \eqn{G} the Gaussian utility
 #' difference of the distances to the yea and nay outcomes, with weight
-#' 0.5 (Carroll et al. 2013): \eqn{\alpha = 1} is Gaussian utility,
-#' \eqn{\alpha = 0} quadratic. \eqn{\beta} has a flat prior on
-#' \eqn{(0, \infty)}, \eqn{\alpha} on \eqn{[0, 1]}; coordinates carry the
+#' 0.5 (Carroll et al. 2013): \eqn{\alpha = 1}{alpha = 1} is Gaussian utility,
+#' \eqn{\alpha = 0}{alpha = 0} quadratic. \eqn{\beta}{beta} has a flat prior on
+#' \eqn{(0, \infty)}{(0, Inf)}, \eqn{\alpha}{alpha} on \eqn{[0, 1]}; coordinates
+#' carry the
 #' hierarchical penalty \eqn{-x'Sx/2} with \eqn{S} redrawn each sweep
-#' from an inverse Wishart. Every coordinate, \eqn{\beta} and
-#' \eqn{\alpha} are slice sampled (Neal 2003: width 8, at most 3 steps
-#' out); starts are uniform on \eqn{(-1, 1)}, \eqn{\beta = 10},
-#' \eqn{\alpha = 0.7}. Each draw is then centred on its legislators and
+#' from an inverse Wishart. Every coordinate, \eqn{\beta}{beta} and
+#' \eqn{\alpha}{alpha} are slice sampled (Neal 2003: width 8, at most 3 steps
+#' out); starts are uniform on \eqn{(-1, 1)}, \eqn{\beta = 10}{beta = 10},
+#' \eqn{\alpha = 0.7}{alpha = 0.7}. Each draw is then centred on its legislators
+#' and
 #' rotated onto the posterior mean, the `polarity` legislator positive.
 #' Roll calls whose minority side is below `lop` and legislators with
 #' fewer than `minvotes` votes are dropped first. Draws come from `seed`,
@@ -202,10 +216,10 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #' @param minvotes The fewest kept roll calls of a kept legislator.
 #' @param polarity The row of the legislator placed on the positive side
 #'   of each dimension (recycled).
-#' @param fixalpha Whether to fix \eqn{\alpha = 1}.
+#' @param fixalpha Whether to fix \eqn{\alpha = 1}{alpha = 1}.
 #' @return A list of class `anomin`: `ideal` and `sd` (kept legislators
 #'   by dimensions), `yea` and `nay` (outcome locations), `alpha`,
-#'   `interval` (2.5% and 97.5% of \eqn{\alpha}), `beta`, `draws` (`X`,
+#'   `interval` (2.5% and 97.5% of \eqn{\alpha}{alpha}), `beta`, `draws` (`X`,
 #'   `Y`, `N` arrays, draws first, and `beta`, `alpha`), `legis` and
 #'   `votes` (the kept rows and columns) and `ndim`.
 #' @references Carroll, R., Lewis, J. B., Lo, J., Poole, K. T. and
@@ -240,10 +254,14 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' Ordinal IRT (ordinal factor model)
 #'
 #' Each ordinal response is a thresholded latent normal, \eqn{y^*_{ij} =
-#' \lambda_{j0} + \lambda_j' \phi_i + e_{ij}}, \eqn{y_{ij} = c} when
-#' \eqn{\gamma_{j,c-1} < y^*_{ij} \le \gamma_{j,c}}, with
-#' \eqn{\gamma_{j1} = 0}, \eqn{\phi_i \sim N(0, I)}, loadings
-#' \eqn{\lambda_j \sim N(0, I / L_0)} and a flat prior on the free
+#' \lambda_{j0} + \lambda_j' \phi_i + e_{ij}}{y^(*)_ij = lambda_j0 + lambda_j'
+#' phi_i + e_ij}, \eqn{y_{ij} = c} when
+#' \eqn{\gamma_{j,c-1} < y^*_{ij} \le \gamma_{j,c}}{gamma_(j,c-1) < y^(*)_ij <=
+#' gamma_(j,c)}, with
+#' \eqn{\gamma_{j1} = 0}{gamma_j1 = 0}, \eqn{\phi_i \sim N(0, I)}{phi_i ~ N(0,
+#' I)}, loadings
+#' \eqn{\lambda_j \sim N(0, I / L_0)}{lambda_j ~ N(0, I / L_0)} and a flat prior
+#' on the free
 #' cutpoints (Quinn 2004). Each sweep updates the free cutpoints of every
 #' item by the Metropolis-Hastings step of Cowles (1996) with \eqn{y^*}
 #' integrated out (step sizes tuned during the burn-in only), then draws
@@ -291,11 +309,16 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'
 #' The one-dimensional dynamic item response model of Martin and Quinn
 #' (2002), made for courts: a vote is cast when \eqn{z_{jk} = -\alpha_k +
-#' \beta_k \theta_{j,t(k)} + \varepsilon_{jk} > 0}; the ideal points
-#' follow a random walk, \eqn{\theta_{j,0} \sim N(e_0, E_0)},
-#' \eqn{\theta_{j,t} \sim N(\theta_{j,t-1}, \tau^2_j)}; \eqn{\alpha_k
-#' \sim N(a_0, 1/A_0)}, \eqn{\beta_k \sim N(b_0, 1/B_0)}. Each sweep
-#' draws the latent utilities, every case's \eqn{(\alpha, \beta)}, every
+#' \beta_k \theta_{j,t(k)} + \varepsilon_{jk} > 0}{z_jk = -alpha_k + beta_k
+#' theta_(j,t(k)) + epsilon_jk > 0}; the ideal points
+#' follow a random walk, \eqn{\theta_{j,0} \sim N(e_0, E_0)}{theta_(j,0) ~
+#' N(e_0, E_0)},
+#' \eqn{\theta_{j,t} \sim N(\theta_{j,t-1}, \tau^2_j)}{theta_(j,t) ~
+#' N(theta_(j,t-1), tau^2_j)}; \eqn{\alpha_k
+#' \sim N(a_0, 1/A_0)}{alpha_k ~ N(a_0, 1/A_0)}, \eqn{\beta_k \sim N(b_0,
+#' 1/B_0)}{beta_k ~ N(b_0, 1/B_0)}. Each sweep
+#' draws the latent utilities, every case's \eqn{(\alpha, \beta)}{(alpha,
+#' beta)}, every
 #' justice's path by forward filtering and backward sampling and, when
 #' `c0` and `d0` are positive, the evolution variances from
 #' \eqn{IG((c_0 + T)/2, (d_0 + SS)/2)}. A draw is reflected whenever the
@@ -310,11 +333,11 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @inheritParams bamscl
 #' @param thin Keep every `thin`-th sweep.
 #' @param tau2 The evolution variance (its start when estimated).
-#' @param c0,d0 The inverse-gamma prior of \eqn{\tau^2}, held at `tau2`
+#' @param c0,d0 The inverse-gamma prior of \eqn{\tau^2}{tau^2}, held at `tau2`
 #'   unless both are positive.
 #' @param e0,E0 The prior mean and variance of the first ideal point.
-#' @param a0,A0 The prior mean and precision of \eqn{\alpha}.
-#' @param b0,B0 The prior mean and precision of \eqn{\beta}.
+#' @param a0,A0 The prior mean and precision of \eqn{\alpha}{alpha}.
+#' @param b0,B0 The prior mean and precision of \eqn{\beta}{beta}.
 #' @param anchor `NULL` (the largest first principal component score) or
 #'   the row kept on the positive side.
 #' @return A list of class `dynirt`: `theta` and `sd` (members by

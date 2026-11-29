@@ -6,13 +6,13 @@
 #' aftershock sequence (ETAS) model of Ogata (1988) to event times with
 #' marks: \deqn{\lambda(t) = \mu + K \sum_{t_j < t} e^{\alpha (m_j - m_0)}
 #' (t - t_j + c)^{-p},}{lambda(t) = mu + K sum_(t_j < t) exp(alpha (m_j -
-#' m0)) (t - t_j + c)^(-p),} with \eqn{\mu} the background rate per unit
+#' m0)) (t - t_j + c)^(-p),} with \eqn{\mu}{mu} the background rate per unit
 #' of time, \eqn{K} the productivity, \eqn{m_j} the mark of event \eqn{j},
-#' \eqn{m_0} the reference mark (`m0`), \eqn{\alpha} the gain in
+#' \eqn{m_0} the reference mark (`m0`), \eqn{\alpha}{alpha} the gain in
 #' triggering per unit of mark, and \eqn{c > 0} and \eqn{p > 1} the offset
 #' and power of the decay. So bigger events trigger more, and the
 #' triggering decays as a power of the time since (the modified Omori
-#' law). Without marks, or with constant ones, \eqn{\alpha} is fixed at 0
+#' law). Without marks, or with constant ones, \eqn{\alpha}{alpha} is fixed at 0
 #' and the model is a Hawkes process with a Lomax kernel (that of
 #' [hwkfit()] with shape \eqn{p - 1} and scale \eqn{c}).
 #'
@@ -21,11 +21,11 @@
 #' \frac{c^{-(p-1)} - (\mathrm{hor} - t_j + c)^{-(p-1)}}{p - 1};}{l =
 #' sum_i log lambda(t_i) - mu hor - K sum_j exp(alpha (m_j - m0)) (c^(-(p -
 #' 1)) - (hor - t_j + c)^(-(p - 1))) / (p - 1);} it is maximised with its
-#' analytic gradient by BFGS over the logarithms of \eqn{\mu}, \eqn{K},
-#' \eqn{c} and \eqn{p - 1} (and \eqn{\alpha} itself), from two starts or
+#' analytic gradient by BFGS over the logarithms of \eqn{\mu}{mu}, \eqn{K},
+#' \eqn{c} and \eqn{p - 1} (and \eqn{\alpha}{alpha} itself), from two starts or
 #' `start`; standard errors from the numerical Hessian of the gradient.
 #' `aic` is \eqn{-2\ell + 2q}{-2 l + 2 q}, with \eqn{q} = 5 parameters,
-#' or 4 when \eqn{\alpha} is fixed. `branch` is the branching ratio
+#' or 4 when \eqn{\alpha}{alpha} is fixed. `branch` is the branching ratio
 #' \deqn{K \, \overline{e^{\alpha (m - m_0)}} \, \frac{c^{1 - p}}{p -
 #' 1},}{K mean(exp(alpha (m - m0))) c^(1 - p) / (p - 1),} the mean number
 #' of events each event triggers, with the mean taken over the observed
@@ -39,7 +39,7 @@
 #' kernel is the better model. The fit describes the timing of recorded
 #' events; it does not say which event caused which, and a branching
 #' ratio near 1 can also come from a trend or season the constant
-#' \eqn{\mu} leaves out.
+#' \eqn{\mu}{mu} leaves out.
 #'
 #' Errors: fewer than 10 times, times not sorted or outside `[0, hor]`, a
 #' non-finite mark, `mag` of another length than `times`, a `start` with
@@ -92,7 +92,8 @@ print.etasf <- function(x, ...) {
 #' \deqn{\lambda_c(t) = \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \,
 #' \mathrm{type}_j = l} e^{-\beta (t - t_j)},}{lambda_c(t) = mu_c + beta
 #' sum_l A_cl sum_(t_j < t, type_j = l) exp(-beta (t - t_j)),} with
-#' \eqn{\mu_c} the background rate of type \eqn{c}, \eqn{\beta} the decay
+#' \eqn{\mu_c}{mu_c} the background rate of type \eqn{c}, \eqn{\beta}{beta} the
+#' decay
 #' rate shared by all pairs, and \eqn{A_{cl}} the expected number of events
 #' of type \eqn{c} triggered by one event of type \eqn{l}. The
 #' log-likelihood over `[0, hor]` is \deqn{\ell = \sum_i \log
@@ -177,7 +178,7 @@ print.mvhwk <- function(x, ...) {
 #' x_j, y - y_j),} with \eqn{\phi_\sigma(u, v) = e^{-(u^2 + v^2) / (2
 #' \sigma^2)} / (2 \pi \sigma^2)}{phi_sigma(u, v) = exp(-(u^2 + v^2) / (2
 #' sigma^2)) / (2 pi sigma^2)} the circular normal density: a constant
-#' background \eqn{\mu} per unit area and time over the window and, after
+#' background \eqn{\mu}{mu} per unit area and time over the window and, after
 #' each event, `eta` expected offspring at exponential lags (rate `beta`)
 #' and normal offsets (standard deviation `sigma`, in the units of `x` and
 #' `y`). The log-likelihood is \deqn{\ell = \sum_i \log \lambda(t_i, x_i,

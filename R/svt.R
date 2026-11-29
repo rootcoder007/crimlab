@@ -43,8 +43,10 @@ votagr <- function(x) .sv("votagr", list(x = x))
 #' an own shift and stretch of the scale: \eqn{z_{ij} = a_i + b_i \hat
 #' z_j + \epsilon_{ij}}{z_ij = a_i + b_i zhat_j + epsilon_ij}. The positions are
 #' the least-squares solution of Aldrich and McKelvey (1977): with \eqn{X_i =
-#' [1, z_i]} and \eqn{P_i} the projection onto its columns, \eqn{\hat z} is the
-#' eigenvector of \eqn{\sum_i (I - P_i)} with the smallest eigenvalue orthogonal
+#' [1, z_i]} and \eqn{P_i} the projection onto its columns, \eqn{\hat z}{z_hat}
+#' is the
+#' eigenvector of \eqn{\sum_i (I - P_i)}{sum_i (I - P_i)} with the smallest
+#' eigenvalue orthogonal
 #' to the constant. Respondents with a missing placement, or who place every
 #' stimulus at the same point, are left out of that sum. The positions
 #' are standardised to mean 0 and standard deviation 1, the first
@@ -83,13 +85,15 @@ amscal <- function(Z) .sv("amscal", list(Z = Z))
 #'
 #' Recovers respondents' positions from a respondent-by-issue matrix of
 #' responses by the decomposition of Poole (1998), \eqn{X_0 = \Psi W' +
-#' J_n c' + E_0} over the observed cells. Each dimension starts from the
+#' J_n c' + E_0}{X_0 = Psi W' + J_n c' + E_0} over the observed cells. Each
+#' dimension starts from the
 #' sign-corrected respondent means (column polarities from the pairwise
 #' correlations) and is refined by four alternating least-squares sweeps
 #' on the residuals of the earlier dimensions; up to five joint sweeps
 #' follow, stopping once the two half-step error sums of squares differ
-#' by less than 0.01; the fitted \eqn{\Psi W'} is then re-expressed by
-#' its singular value decomposition, \eqn{\Psi = U D^{1/2}}, \eqn{W = V
+#' by less than 0.01; the fitted \eqn{\Psi W'}{Psi W'} is then re-expressed by
+#' its singular value decomposition, \eqn{\Psi = U D^{1/2}}{Psi = U D^(1/2)},
+#' \eqn{W = V
 #' D^{1/2}}. Respondents with fewer than `minscale` responses are not
 #' scaled. The sign of each dimension is arbitrary.
 #'
@@ -100,7 +104,7 @@ amscal <- function(Z) .sv("amscal", list(Z = Z))
 #'   (capped at the number of issues).
 #' @return A list of class `bbscal`: `ideal` (respondents by dimensions,
 #'   `NA` rows for those not scaled), `weights` (issues by dimensions),
-#'   `eigen` and `singular` (of the fitted \eqn{\Psi W'}), `fit`
+#'   `eigen` and `singular` (of the fitted \eqn{\Psi W'}{Psi W'}), `fit`
 #'   (\eqn{1 - SSE/SS}, SS about the grand mean of the observed cells), `cmeans`
 #'   (the issue intercepts \eqn{c}) and `ndim`.
 #' @references Poole, K. T. (1998). Recovering a basic space from a set of
@@ -259,7 +263,8 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' of each dimension is fixed as described below.
 #'
 #' @details
-#' With \eqn{\delta_{ij}} the entries of `D` (\eqn{n \times n}{n x n}),
+#' With \eqn{\delta_{ij}}{delta_ij} the entries of `D` (\eqn{n \times n}{n x
+#' n}),
 #' \eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
 #' [dblctr()], and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
 #' lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
@@ -272,13 +277,13 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' \delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
 #' sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
 #' sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
-#' \eqn{\hat d_{ij}} the Euclidean distances of \eqn{X} and \eqn{d} =
+#' \eqn{\hat d_{ij}}{d_hat_ij} the Euclidean distances of \eqn{X} and \eqn{d} =
 #' `ndim`. The stress is normalised by the dissimilarities, not by the
 #' fitted distances as in Kruskal's original stress-1; `fit` is 0 when
 #' every eigenvalue is 0. `D` need not be Euclidean: negative eigenvalues
 #' (a non-Euclidean `D`) lower `fit`. The sign of each \eqn{u_k} is fixed
 #' so that its entry of largest absolute value (the first such) is
-#' positive. If \eqn{\delta} is a Euclidean distance matrix of a
+#' positive. If \eqn{\delta}{delta} is a Euclidean distance matrix of a
 #' configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
 #' rotation and translation and the stress is 0. The coordinates equal
 #' `stats::cmdscale(D, k = ndim)` up to the sign of each column. The
@@ -306,9 +311,12 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' SMACOF stress minimisation
 #'
 #' Metric scaling by majorisation (de Leeuw 1977): each step is the
-#' Guttman transform \eqn{X \leftarrow V^{+} B(X) X} with \eqn{V =
-#' \mathrm{diag}(W 1) - W}, until the raw stress \eqn{\frac{1}{2} \sum
-#' w_{ij} (d_{ij} - \delta_{ij})^2} changes by less than `tol`.
+#' Guttman transform \eqn{X \leftarrow V^{+} B(X) X}{X <- V^(+) B(X) X} with
+#' \eqn{V =
+#' \mathrm{diag}(W 1) - W}{V = diag(W 1) - W}, until the raw stress
+#' \eqn{\frac{1}{2} \sum
+#' w_{ij} (d_{ij} - \delta_{ij})^2}{(1 / 2) sum w_ij (d_ij - delta_ij)^2}
+#' changes by less than `tol`.
 #'
 #' @param D A symmetric matrix of dissimilarities.
 #' @inheritParams optcls
@@ -349,10 +357,11 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' last step. The start is normal from seed 42, as [set.seed()] takes it.
 #'
 #' @details
-#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}}, \eqn{i < j}, of
+#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}}{delta_ij}, \eqn{i < j},
+#' of
 #' \eqn{n} objects (only the upper triangle of `D` is read); the
 #' \eqn{P = n(n - 1)/2}{P = n (n - 1) / 2} pairs ordered by increasing
-#' \eqn{\delta}, ties kept in the order of the pairs (column by column of
+#' \eqn{\delta}{delta}, ties kept in the order of the pairs (column by column of
 #' the upper triangle); \eqn{X} the \eqn{n \times d}{n x d} configuration
 #' and \eqn{d_{ij}(X)} its Euclidean distances.
 #'
@@ -360,7 +369,7 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' `set.seed(42)`, step \eqn{t} computes the disparities
 #' \eqn{\hat d = \mathrm{PAVA}(d(X^{(t)}))}{dhat = PAVA(d(X))}, the least
 #' squares nondecreasing fit to the distances in the order of
-#' \eqn{\delta} (pool-adjacent-violators, equal weights), and one Guttman
+#' \eqn{\delta}{delta} (pool-adjacent-violators, equal weights), and one Guttman
 #' transform towards them with unit weights,
 #' \deqn{X^{(t+1)} = \frac{1}{n} B(X^{(t)}) X^{(t)}, \quad
 #' B_{ij} = -\frac{\hat d_{ij}}{d_{ij}(X^{(t)})}\ (i \ne j,\ d_{ij} >
@@ -374,7 +383,8 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' \deqn{S = \sqrt{\frac{\sum_{i<j} (d_{ij}(X^{(t)}) - \hat
 #' d_{ij})^2}{\sum_{i<j} d_{ij}(X^{(t)})^2}}.}{S = sqrt(sum (d_ij - dhat_ij)^2
 #' / sum d_ij^2).}
-#' The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <} `tol` or
+#' The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <}{max |X^(t+1) -
+#' X^(t)| <} `tol` or
 #' after `maxit` steps; the configuration returned is \eqn{X^{(t+1)}},
 #' one step after the one whose stress is reported. `conv` is `TRUE`
 #' exactly when the criterion stopped the iteration, also at step `maxit`
@@ -520,7 +530,7 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #' matrix, no weights, no transformation of the data (such as feeling
 #' thermometers to distances) and no standard errors. The solution is
 #' defined up to rotation and reflection. A respondent or stimulus with
-#' no observed cell, and a negative or infinite \eqn{\delta}, are
+#' no observed cell, and a negative or infinite \eqn{\delta}{delta}, are
 #' refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
 #' were gradient steps against row-centred dissimilarities while the
 #' stress was measured against the raw ones, each set was centred on its
@@ -575,8 +585,8 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' rows \eqn{x_i} over the \eqn{c} stimulus rows \eqn{z_j} (\eqn{N = r +
 #' c}{N = r + c} points in \eqn{d} = `ndim` dimensions); \eqn{W} is the
 #' symmetric \eqn{N \times N}{N x N} matrix with \eqn{w = 1} for a
-#' respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}
-#' holds \eqn{\delta} in those cells, and \eqn{V = \mathrm{diag}(W
+#' respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}{Delta}
+#' holds \eqn{\delta}{delta} in those cells, and \eqn{V = \mathrm{diag}(W
 #' \mathbf{1}) - W}{V = diag(W 1) - W}.
 #'
 #' \strong{Objective and step.} The raw stress
@@ -603,7 +613,7 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' and no random restarts; the solution is a local minimum from one start
 #' and is defined up to rotation, reflection and translation. A
 #' respondent or stimulus with no observed cell, and a negative or
-#' infinite \eqn{\delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
+#' infinite \eqn{\delta}{delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
 #' d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
 #' step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
 #' instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
@@ -784,7 +794,8 @@ procrs <- function(X, target) .sv("procrs", list(X = X, target = target))
 #'
 #' The log-likelihood of the votes under the probit item response model
 #' of Clinton, Jackman and Rivers (2004), \eqn{P(y_{ij} = 1) =
-#' \Phi(\beta_j' x_i - \alpha_j)} (clamped to \eqn{[10^{-10}, 1 -
+#' \Phi(\beta_j' x_i - \alpha_j)}{P(y_ij = 1) = Phi(beta_j' x_i - alpha_j)}
+#' (clamped to \eqn{[10^{-10}, 1 -
 #' 10^{-10}]}), with the share of votes classified correctly.
 #'
 #' @inheritParams optcls
@@ -1110,7 +1121,8 @@ cutlns <- function(normals, cuts, xlim = c(-1, 1)) {
 #' mean of the outcome locations (midpoint plus or minus half the normal)
 #' of the sides taken, the cloud shrunk into the unit ball, for `maxit`
 #' sweeps. The log-likelihood and the share classified correctly use the
-#' probit of the Gaussian utility difference with \eqn{\beta = 15} and
+#' probit of the Gaussian utility difference with \eqn{\beta = 15}{beta = 15}
+#' and
 #' equal dimension weights.
 #'
 #' @inheritParams optcls
@@ -1134,7 +1146,7 @@ dwnom <- function(votes, ndim = 2, maxit = 100) {
 #'
 #' Standard errors of ideal points by the parametric bootstrap of Lewis
 #' and Poole (2004): votes are simulated from the fitted logistic
-#' probabilities (\eqn{\beta = 15} times the projection minus the
+#' probabilities (\eqn{\beta = 15}{beta = 15} times the projection minus the
 #' cutpoint), absences kept, and each legislator re-estimated by 20
 #' gradient steps from the fitted point plus normal noise of standard
 #' deviation 0.1. Draws come from `seed`, as [set.seed()] takes it.
@@ -1168,12 +1180,16 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' EM estimation of binary IRT ideal points
 #'
 #' The EM algorithm of Imai, Lo and Olmsted (2016) for the probit model
-#' \eqn{y^*_{ij} = \alpha_j + \beta_j' x_i + e_{ij}}, yea when
-#' \eqn{y^*_{ij} > 0}, with priors \eqn{x_i \sim N(\mu_x, s^2_x I)} and
-#' \eqn{(\alpha_j, \beta_j) \sim N(\mu_b, s^2_b I)}. The E-step replaces
+#' \eqn{y^*_{ij} = \alpha_j + \beta_j' x_i + e_{ij}}{y^(*)_ij = alpha_j +
+#' beta_j' x_i + e_ij}, yea when
+#' \eqn{y^*_{ij} > 0}, with priors \eqn{x_i \sim N(\mu_x, s^2_x I)}{x_i ~
+#' N(mu_x, s^2_x I)} and
+#' \eqn{(\alpha_j, \beta_j) \sim N(\mu_b, s^2_b I)}{(alpha_j, beta_j) ~ N(mu_b,
+#' s^2_b I)}. The E-step replaces
 #' \eqn{y^*} by its truncated-normal mean (untruncated when absent); the
 #' M-step is the pair of ridge regressions; the fixed point is the
-#' posterior mode. The default start is \eqn{\alpha = \beta = 0} and
+#' posterior mode. The default start is \eqn{\alpha = \beta = 0}{alpha = beta =
+#' 0} and
 #' \eqn{x} from 50 steps of orthogonal iteration on the cross-product of
 #' the column-centred +1/-1 votes.
 #'
@@ -1269,9 +1285,10 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42) {
 #'
 #' The Poisson scaling model of Slapin and Proksch (2008),
 #' \eqn{y_{ij} \sim \mathrm{Poisson}(\exp(\psi_i + \alpha_j + \beta_j
-#' \omega_i))}, for documents (judgments, briefs, platforms) by their
+#' \omega_i))}{y_ij ~ Poisson(exp(psi_i + alpha_j + beta_j omega_i))}, for
+#' documents (judgments, briefs, platforms) by their
 #' word counts: alternating Newton steps on the document positions
-#' \eqn{\omega} (standardised after each sweep, the word parameters
+#' \eqn{\omega}{omega} (standardised after each sweep, the word parameters
 #' adjusted to keep the linear predictor) and on the word parameters,
 #' from normal starts (seed 42, as [set.seed()] takes it), until the
 #' positions change by a relative `tol`. The sign of the scale is
@@ -1280,7 +1297,7 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42) {
 #' @param dtm A document-by-term matrix of counts.
 #' @inheritParams ordocl
 #' @param tol The convergence tolerance.
-#' @return A list of class `wrdfsh`: `pos` (\eqn{\omega}), `beta`,
+#' @return A list of class `wrdfsh`: `pos` (\eqn{\omega}{omega}), `beta`,
 #'   `alpha`, `psi`, `loglik` and `iter`.
 #' @references Slapin, J. B. and Proksch, S.-O. (2008). A scaling model
 #'   for estimating time-series party positions from texts. *American

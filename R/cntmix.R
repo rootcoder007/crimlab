@@ -34,7 +34,7 @@
 #'   l = sum_j [sum_(i in j) w_ij log f(y_ij | x_ij'b + u_j) - u_j^2 / (2
 #'   sigma^2) - log(sigma^2) / 2 - log(-h_j) / 2],}
 #' with \eqn{\hat u_j}{u_j} the mode, \eqn{h_j} the second derivative of
-#' the cluster's log-density in \eqn{u_j} there (the \eqn{2\pi} of the
+#' the cluster's log-density in \eqn{u_j} there (the \eqn{2\pi}{2pi} of the
 #' normal density and of the Laplace approximation cancel), and \eqn{f}
 #' the Poisson or negative binomial probability. `irr` is
 #' \eqn{\exp(\hat\beta)}{exp(b)} with the interval \eqn{\exp(\hat\beta \pm

@@ -18,24 +18,33 @@
 #' probabilities between groups.
 #'
 #' A profile is a row of `at`: one value for each covariate of the fit.
-#' With \eqn{\eta_j = a_j + x'b_j} for the thresholds \eqn{j = 1, \dots,
-#' M - 1} and \eqn{F(t) = 1 / (1 + e^{-t})}: for a cumulative fit
+#' With \eqn{\eta_j = a_j + x'b_j}{eta_j = a_j + x'b_j} for the thresholds
+#' \eqn{j = 1, \dots,
+#' M - 1}{j = 1, ..., M - 1} and \eqn{F(t) = 1 / (1 + e^{-t})}: for a cumulative
+#' fit
 #' ([gologt()], or [bayord()] with `fam = "cum"`),
-#' \eqn{p_1 = 1 - F(\eta_1)}, \eqn{p_m = F(\eta_{m-1}) - F(\eta_m)} and
-#' \eqn{p_M = F(\eta_{M-1})}; for an adjacent-category fit ([acatlg()],
+#' \eqn{p_1 = 1 - F(\eta_1)}{p_1 = 1 - F(eta_1)}, \eqn{p_m = F(\eta_{m-1}) -
+#' F(\eta_m)}{p_m = F(eta_(m-1)) - F(eta_m)} and
+#' \eqn{p_M = F(\eta_{M-1})}{p_M = F(eta_(M-1))}; for an adjacent-category fit
+#' ([acatlg()],
 #' [bayord()] with `fam = "acat"`),
 #' \deqn{p_m = \exp(s_m) / \sum_{k=1}^M \exp(s_k), \quad
-#'   s_m = \sum_{l < m} \eta_l;}
-#' for [lgtreg()], \eqn{p = F(\eta_1)} for the level `"1"` and \eqn{1 - p}
+#'   s_m = \sum_{l < m} \eta_l;}{p_m = exp(s_m) / sum_(k=1)^M exp(s_k), s_m =
+#' sum_(l < m) eta_l;}
+#' for [lgtreg()], \eqn{p = F(\eta_1)}{p = F(eta_1)} for the level `"1"` and
+#' \eqn{1 - p}
 #' for `"0"`.
 #'
-#' Standard errors are by the delta method: \eqn{se(p) = \sqrt{g'Vg}}, with
+#' Standard errors are by the delta method: \eqn{se(p) = \sqrt{g'Vg}}{se(p) =
+#' sqrt(g'Vg)}, with
 #' \eqn{g} the gradient of \eqn{p} in the coefficients and \eqn{V} their
-#' covariance, and the interval \eqn{p \pm z\,se} is kept within 0 and 1.
+#' covariance, and the interval \eqn{p \pm z\,se}{p +/- z se} is kept within 0
+#' and 1.
 #' A difference between a profile \eqn{a} and the reference \eqn{r} is
 #' \eqn{100 (p_a - p_r)} percentage points, gradient \eqn{100 (g_a - g_r)};
 #' a ratio \eqn{p_a / p_r} has its interval
-#' \eqn{\exp(\log(p_a / p_r) \pm z s)}, \eqn{s^2 = h'Vh},
+#' \eqn{\exp(\log(p_a / p_r) \pm z s)}{exp(log(p_a / p_r) +/- z s)}, \eqn{s^2 =
+#' h'Vh},
 #' \eqn{h = g_a / p_a - g_r / p_r}, and `se` is \eqn{(p_a / p_r) s}. With
 #' `nsim > 0` the intervals are instead the quantiles (`quantile()`'s type
 #' 7) of the quantities computed at `nsim` coefficient vectors
@@ -134,7 +143,8 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' The adjacent-category logit compares each level of an ordered outcome
 #' with the level just below it:
 #' \deqn{\log\{P(y = j + 1) / P(y = j)\} = a_j + x'b_j, \quad
-#'   j = 1, \dots, M - 1.}
+#'   j = 1, \dots, M - 1.}{log{P(y = j + 1) / P(y = j)} = a_j + x'b_j, j = 1,
+#' ..., M - 1.}
 #' It is the model of [gologt()] with `fam = "acat"`, which gives the same
 #' estimates and standard errors; here it is fitted by Newton's method,
 #' `fit` adds `bic`, and the result has class `acatlg`. [gologt()] by
@@ -163,7 +173,8 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' log of the ratio of the counts of its two levels and every slope at 0, a
 #' step is halved until the log-likelihood does not fall (at most 30
 #' times), and the steps stop when none moves a coefficient by more than
-#' \eqn{10^{-10} (1 + |\theta|)}. Standard errors come from the inverse of
+#' \eqn{10^{-10} (1 + |\theta|)}{10^(-10) (1 + |theta|)}. Standard errors come
+#' from the inverse of
 #' the information matrix. `wald` tests, for each free covariate, that its
 #' slopes are equal at every threshold, \eqn{W = (Cb)'(CVC')^{-1}(Cb)} on
 #' \eqn{M - 2} degrees of freedom with \eqn{C} the differences of
@@ -172,7 +183,8 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #'
 #' With all slopes free the model is the baseline-category logit
 #' (`nnet::multinom()`) written in other coefficients: the log odds of
-#' level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}. A
+#' level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}{sum_(l <
+#' m)(a_l + x'b_l)}. A
 #' covariate that separates two neighbouring levels has no finite estimate:
 #' its coefficient runs off with a vast standard error and `conv` 0 (the
 #' steps have not settled within `maxit`), or the fit is refused once the
@@ -261,14 +273,19 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' `spdep::lm.morantest()`):
 #' \deqn{E(I) = \frac{n}{S_0} \frac{tr(MW)}{n - k}, \quad
 #'   Var(I) = \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) +
-#'   tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,}
-#' and \eqn{z = (I - E(I)) / \sqrt{Var(I)}} with its upper normal tail
+#'   tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,}{E(I) = (n / S_0) (tr(MW) / (n -
+#' k)), Var(I) = (n / S_0)^2 ((tr(MWMW') + tr(MWMW) + tr(MW)^2) / ((n - k)(n - k
+#' + 2))) - E(I)^2,}
+#' and \eqn{z = (I - E(I)) / \sqrt{Var(I)}}{z = (I - E(I)) / sqrt(Var(I))} with
+#' its upper normal tail
 #' (residuals of neighbours alike). These are not the moments of
 #' [gmoran()], which are those of a raw variable.
 #'
 #' The Lagrange multiplier tests (Anselin 1988; Anselin, Bera, Florax and
-#' Yoon 1996), with \eqn{\sigma^2 = e'e / n}, \eqn{T = tr(W'W + W^2)},
-#' \eqn{d_e = e'We / \sigma^2}, \eqn{d_l = e'Wy / \sigma^2} and
+#' Yoon 1996), with \eqn{\sigma^2 = e'e / n}{sigma^2 = e'e / n}, \eqn{T = tr(W'W
+#' + W^2)},
+#' \eqn{d_e = e'We / \sigma^2}{d_e = e'We / sigma^2}, \eqn{d_l = e'Wy /
+#' \sigma^2}{d_l = e'Wy / sigma^2} and
 #' \eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}{nJ = [(W X
 #' beta)' M (W X beta) + T sigma^2] / sigma^2}: `lmerr` \eqn{= d_e^2 / T}, the
 #' test of a spatial error (Burridge 1980 showed it is the score test that
@@ -283,7 +300,8 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' usual next step.
 #'
 #' The traces are computed from the weights' pairs without forming an
-#' \eqn{n \times n} matrix. The weights are used as given: row-standardise
+#' \eqn{n \times n}{n x n} matrix. The weights are used as given:
+#' row-standardise
 #' them first ([spwt()]'s default) to test as most applied work does.
 #'
 #' Errors: `y` or `x` not finite numbers; `x` with another number of rows
@@ -399,17 +417,22 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' The sampler is Hamiltonian Monte Carlo (Neal 2011) on the coefficients
 #' standardised at the posterior mode: the mode \eqn{m} is found by
 #' Newton's method as in [acatlg()] (with the expected information for the
-#' cumulative family), \eqn{\Sigma} is the inverse of the information plus
-#' the prior precision there, \eqn{\theta = m + Lz} with
-#' \eqn{LL' = \Sigma}, and the leapfrog runs in \eqn{z} with the step
-#' \eqn{\epsilon = \min(1, P^{-1/4})} (\eqn{P} coefficients) times a
+#' cumulative family), \eqn{\Sigma}{Sigma} is the inverse of the information
+#' plus
+#' the prior precision there, \eqn{\theta = m + Lz}{theta = m + Lz} with
+#' \eqn{LL' = \Sigma}{LL' = Sigma}, and the leapfrog runs in \eqn{z} with the
+#' step
+#' \eqn{\epsilon = \min(1, P^{-1/4})}{epsilon = min(1, P^(-1/4))} (\eqn{P}
+#' coefficients) times a
 #' uniform factor from 0.8 to 1.2 drawn at each iteration, and
-#' \eqn{\lceil 1.5 / \epsilon \rceil} steps. Each chain starts at
+#' \eqn{\lceil 1.5 / \epsilon \rceil}{ceiling(1.5 / epsilon)} steps. Each chain
+#' starts at
 #' \eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode. A
 #' trajectory that reaches an impossible point (a negative probability of
 #' the cumulative model) is rejected and counted in `div`. Every random
 #' number comes from [cunif()]: the seed of chain \eqn{c} is
-#' \eqn{\lfloor 2^{52} u_c \rfloor}, \eqn{u} = `cunif(chains, seed)`, and
+#' \eqn{\lfloor 2^{52} u_c \rfloor}{floor(2^52 u_c)}, \eqn{u} = `cunif(chains,
+#' seed)`, and
 #' the normals are the Box-Muller transforms of its uniforms, so a seed
 #' gives the same draws in every language.
 #'

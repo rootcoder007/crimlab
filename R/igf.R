@@ -276,15 +276,18 @@ format.cwbscr <- function(x, digits = 4L, ...) {
 #' well-being}; Mashford-Pringle (2016) describes Indigenous health and
 #' education as interconnected. Across places, that connection has a testable
 #' shadow: where more people are on the land (or belong, or finish school), do
-#' more report wellness? This function measures it by Spearman's \eqn{\rho}. Its
+#' more report wellness? This function measures it by Spearman's
+#' \eqn{\rho}{rho}. Its
 #' p-value is exact when there are at most 8 places (over all \eqn{n!}
 #' orderings) and a Monte Carlo estimate otherwise (\eqn{(b + 1)/(R + 1)} for
 #' \eqn{b} of \eqn{R} = \code{reps} random orderings at least as extreme). Each
 #' estimate carries sampling error, so \code{rholo} and \code{rhoup} are the
-#' quantiles of \eqn{\rho} over \code{reps} draws of both indicators from normal
+#' quantiles of \eqn{\rho}{rho} over \code{reps} draws of both indicators from
+#' normal
 #' distributions with their published standard errors. That is a sensitivity
 #' band, not a confidence interval for a correlation across places: it shows how
-#' much the published sampling error alone moves \eqn{\rho} for these places, it
+#' much the published sampling error alone moves \eqn{\rho}{rho} for these
+#' places, it
 #' is pulled toward 0 (noise is added to estimates that are already noisy), and
 #' it ignores the sampling of the places themselves. Quality flags are not
 #' carried: filter suppressed rows out first.
@@ -557,7 +560,8 @@ format.healchg <- function(x, ...) {
 #' development). How much each matters is a judgement for the people the index
 #' describes, so the function takes the weights as given: positive for
 #' protective, negative for risk. The index is \eqn{\sum_i w_i p_i / \sum_i
-#' |w_i|}, with standard error \eqn{\sqrt{\sum_i w_i^2 s_i^2} / \sum_i |w_i|}
+#' |w_i|}{sum_i w_i p_i / sum_i |w_i|}, with standard error \eqn{\sqrt{\sum_i
+#' w_i^2 s_i^2} / \sum_i |w_i|}{sqrt(sum_i w_i^2 s_i^2) / sum_i |w_i|}
 #' from the published intervals (independent estimates). It is a summary of the
 #' indicators under the weights given; with other weights it ranks places
 #' otherwise, and it is never a ranking of Nations or communities on their

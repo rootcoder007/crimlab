@@ -207,7 +207,8 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #' \deqn{\log \mu_i = \log e_i + x_i^\top \beta,}{log mu_i = log e_i + x_i'
 #'   beta,}
 #' so that \eqn{e^{\beta_k}}{exp(beta_k)} multiplies the standardised
-#' ratio \eqn{\mu_i / e_i} per unit of covariate \eqn{k}. The negative
+#' ratio \eqn{\mu_i / e_i}{mu_i / e_i} per unit of covariate \eqn{k}. The
+#' negative
 #' binomial has variance \eqn{\mu_i + \mu_i^2 / \theta}{mu_i + mu_i^2 /
 #' theta}, as `MASS::glm.nb()` (whose estimates it reproduces); the
 #' zero-inflated Poisson has
@@ -534,7 +535,7 @@ summary.sfcure <- function(object, ...) {
 #' Griffith 2007). The Moran eigenvectors are the eigenvectors of the
 #' symmetrised weights \eqn{(W + W^\top) / 2}{(W + W') / 2} orthogonal to
 #' the constant (computed in the Helmert basis), each with Moran's I
-#' \eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k} its
+#' \eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k}{lambda_k} its
 #' eigenvalue and \eqn{S_0} the sum of the weights; the candidates are
 #' those with Moran's I above \eqn{-1 / (n - 1)} (`"positive"`,
 #' the usual choice), below it, or all. Selection by `method`: `"moran"`

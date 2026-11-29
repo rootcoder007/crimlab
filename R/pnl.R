@@ -337,7 +337,7 @@ print.crcar <- function(x, ...) {
 #' time, and the polynomial course of each: the group-based trajectory
 #' model (Nagin and Land 1993; Nagin 1999, 2005), a finite mixture in
 #' which person \eqn{i} belongs to group \eqn{j} with probability
-#' \eqn{\pi_j} and, within the group, the outcomes at the periods
+#' \eqn{\pi_j}{pi_j} and, within the group, the outcomes at the periods
 #' \eqn{t} are independent with a mean that is a polynomial of degree
 #' `deg` in time,
 #' \deqn{\eta_{jt} = \beta_{j0} + \beta_{j1} x_t + \dots +
@@ -345,13 +345,17 @@ print.crcar <- function(x, ...) {
 #' with \eqn{x_t = (t - c) / s} the period centred on the middle of the
 #' range of times and scaled by half its width (so \eqn{x} runs from -1
 #' to 1; `center` and `scale` are returned). The person's likelihood is
-#' \eqn{\sum_j \pi_j \prod_t f(y_{it} | \eta_{jt})}, with \eqn{f}:
-#' `"poisson"`, counts with mean \eqn{e^{\eta}}; `"zip"`, the same with
-#' a share \eqn{\omega_j} of structural zeros in each group,
-#' \eqn{\omega_j = 1 / (1 + e^{-\gamma_j})} (Jones, Nagin and Roeder 2001
+#' \eqn{\sum_j \pi_j \prod_t f(y_{it} | \eta_{jt})}{sum_j pi_j prod_t f(y_it |
+#' eta_jt)}, with \eqn{f}:
+#' `"poisson"`, counts with mean \eqn{e^{\eta}}{e^eta}; `"zip"`, the same with
+#' a share \eqn{\omega_j}{omega_j} of structural zeros in each group,
+#' \eqn{\omega_j = 1 / (1 + e^{-\gamma_j})}{omega_j = 1 / (1 + e^(-gamma_j))}
+#' (Jones, Nagin and Roeder 2001
 #' give one zero-inflation parameter per group); `"logit"`, 0 and 1 with
-#' probability \eqn{1 / (1 + e^{-\eta})}; `"cnorm"`, a normal with mean
-#' \eqn{\eta} and one standard deviation \eqn{\sigma} for all groups,
+#' probability \eqn{1 / (1 + e^{-\eta})}{1 / (1 + e^(-eta))}; `"cnorm"`, a
+#' normal with mean
+#' \eqn{\eta}{eta} and one standard deviation \eqn{\sigma}{sigma} for all
+#' groups,
 #' censored below `lo` and above `hi`. Periods with `y` missing are left
 #' out of the person's product, so people may be seen in different
 #' periods.
@@ -361,13 +365,15 @@ print.crcar <- function(x, ...) {
 #' \eqn{(j / k)^a} of the ranking, \eqn{a} = 1 for the first start and
 #' 2/3, 3/2, 1/2 and 2 for the further ones (`starts`, at most 5); each
 #' group's intercept starts at the link of its mean, the other
-#' coefficients at 0, \eqn{\gamma_j} at -2 and \eqn{\log \sigma} at the
+#' coefficients at 0, \eqn{\gamma_j}{gamma_j} at -2 and \eqn{\log \sigma}{log
+#' sigma} at the
 #' log of the standard deviation of `y`. Each iteration sets
-#' \eqn{\pi_j} to the mean posterior probability of the group, takes one
+#' \eqn{\pi_j}{pi_j} to the mean posterior probability of the group, takes one
 #' Newton step on each group's weighted log-likelihood (halved until it
-#' does not fall), then for `"cnorm"` one on \eqn{\log \sigma}, and
+#' does not fall), then for `"cnorm"` one on \eqn{\log \sigma}{log sigma}, and
 #' computes the posterior probabilities (E-step). For `"zip"`, whose
-#' log-likelihood is not concave in \eqn{\beta_j} and \eqn{\gamma_j}
+#' log-likelihood is not concave in \eqn{\beta_j}{beta_j} and
+#' \eqn{\gamma_j}{gamma_j}
 #' together, a Hessian \eqn{H} that is not negative definite is shifted
 #' to \eqn{H - cI}, with \eqn{c} the first of \eqn{10^{-4}},
 #' \eqn{10^{-3}}, ... times its largest absolute diagonal element (at
@@ -386,16 +392,20 @@ print.crcar <- function(x, ...) {
 #' posterior mean of the complete-data score); the shares' by the delta
 #' method from the multinomial logits.
 #'
-#' To choose `k`, compare `bic` (\eqn{-2 \log L + p \log N}, \eqn{N}
+#' To choose `k`, compare `bic` (\eqn{-2 \log L + p \log N}{-2 log L + p log N},
+#' \eqn{N}
 #' persons, smaller is better; Nagin 2005 writes it as
-#' \eqn{\log L - p \log(N) / 2}, larger is better: the same order) and
+#' \eqn{\log L - p \log(N) / 2}{log L - p log(N) / 2}, larger is better: the
+#' same order) and
 #' `aic` across fits. For each group `avepp` is the average posterior
 #' probability of those assigned to it and `occ` the odds of correct
-#' classification, \eqn{(avepp / (1 - avepp)) / (\pi / (1 - \pi))};
+#' classification, \eqn{(avepp / (1 - avepp)) / (\pi / (1 - \pi))}{(avepp / (1 -
+#' avepp)) / (pi / (1 - pi))};
 #' Nagin (2005, chapter 5) asks for an average posterior probability of
 #' at least 0.7 and odds of at least 5 (as do Nagin and Odgers 2010).
 #' `entropy` is the relative entropy
-#' \eqn{1 - \sum_i \sum_j -\tau_{ij} \log \tau_{ij} / (N \log k)}, 1 for a
+#' \eqn{1 - \sum_i \sum_j -\tau_{ij} \log \tau_{ij} / (N \log k)}{1 - sum_i
+#' sum_j -tau_ij log tau_ij / (N log k)}, 1 for a
 #' clean separation (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
 #'
 #' The groups are a summary of a continuous spread of courses, not types
@@ -433,8 +443,9 @@ print.crcar <- function(x, ...) {
 #'   `"cnorm"`; `est`, `se`, `z`, `p`); `post`, one row per person with an
 #'   observed period (`id`, `p1` to `p<k>`, `group`); `fit`, one row per
 #'   period and group (`time`, `group`, `fit` the expected outcome:
-#'   \eqn{e^\eta}, \eqn{(1 - \omega) e^\eta}, the probability, or
-#'   \eqn{\eta} for `"cnorm"`; `obs`, the mean outcome of those assigned
+#'   \eqn{e^\eta}{e^eta}, \eqn{(1 - \omega) e^\eta}{(1 - omega) e^eta}, the
+#' probability, or
+#'   \eqn{\eta}{eta} for `"cnorm"`; `obs`, the mean outcome of those assigned
 #'   to the group, `NA` where none is observed); `stat`, a named vector
 #'   (`loglik`, `npar`, `n` persons, `nobs` periods observed, `bic`,
 #'   `aic`, `entropy`, `iter`, `conv` 1 when converged, `start`); `model`,

@@ -18,16 +18,20 @@
 #' of \eqn{x} ([bdig()] with `nd = 2`):
 #'
 #' The summation test. \eqn{S_d} is the sum of the amounts whose first two
-#' digits are \eqn{d}, \eqn{d = 10, \ldots, 99}; under Benford's law the
-#' 90 sums are equal, so each share \eqn{S_d / \sum_k S_k} is expected to
+#' digits are \eqn{d}, \eqn{d = 10, \ldots, 99}{d = 10, ..., 99}; under
+#' Benford's law the
+#' 90 sums are equal, so each share \eqn{S_d / \sum_k S_k}{S_d / sum_k S_k} is
+#' expected to
 #' be \eqn{1 / 90}. A share well above it is a few large amounts, or many
 #' amounts of one size.
 #'
-#' The last-two digits test. \eqn{L(x) = \lfloor x \rfloor \bmod 100}, of
+#' The last-two digits test. \eqn{L(x) = \lfloor x \rfloor \bmod 100}{L(x) =
+#' floor(x) mod 100}, of
 #' the amounts from 10 to \eqn{2^{53}} (where doubles stop holding every
 #' whole number); the 100 values are expected to be equally
 #' frequent, and
-#' \deqn{\chi^2 = \sum_{l=0}^{99} (O_l - m / 100)^2 / (m / 100),}
+#' \deqn{\chi^2 = \sum_{l=0}^{99} (O_l - m / 100)^2 / (m / 100),}{chi^2 =
+#' sum_(l=0)^99 (O_l - m / 100)^2 / (m / 100),}
 #' with \eqn{m} amounts, on 99 degrees of freedom. Invented amounts tend
 #' to end in 00, 50 or a favourite pair.
 #'
@@ -36,11 +40,13 @@
 #' their count and their share of \eqn{n}.
 #'
 #' The conformity of the first, second and first-two digits by the mean
-#' absolute deviation \eqn{MAD = (1 / K) \sum_d |p_d - e_d|} over the
+#' absolute deviation \eqn{MAD = (1 / K) \sum_d |p_d - e_d|}{MAD = (1 / K) sum_d
+#' |p_d - e_d|} over the
 #' \eqn{K} digits: for the first and first-two digits the `mad` of
 #' [bnft()]; for the second digit, with \eqn{p_d} the share of second
-#' digits \eqn{d = 0, \ldots, 9} and
-#' \eqn{e_d = \sum_{k=1}^{9} \log_{10}(1 + 1 / (10 k + d))}.
+#' digits \eqn{d = 0, \ldots, 9}{d = 0, ..., 9} and
+#' \eqn{e_d = \sum_{k=1}^{9} \log_{10}(1 + 1 / (10 k + d))}{e_d = sum_(k=1)^9
+#' log_10(1 + 1 / (10 k + d))}.
 #' The labels are Nigrini's (2012, table 7.1): first digits below 0.006
 #' close conformity, below 0.012 acceptable, below 0.015 marginally
 #' acceptable, from 0.015 nonconformity; second digits 0.008, 0.010 and
@@ -145,7 +151,8 @@ nigtst <- function(x, lo = 10, top = 10) {
 #' and next largest \eqn{x_{(2)}} (equal to it when the largest occurs
 #' twice),
 #' \deqn{RSF = x_{(1)} / x_{(2)}, \qquad
-#'   RSF_m = x_{(1)} / \bar{x}_{-(1)},}
+#'   RSF_m = x_{(1)} / \bar{x}_{-(1)},}{RSF = x_(1) / x_(2), RSF_m = x_(1) /
+#' xbar_(-(1)),}
 #' with \eqn{\bar{x}_{-(1)}}{xbar_-(1)} the mean of the \eqn{n - 1} amounts
 #' other than the largest. Both are `NA` for a subset of one amount. The rows
 #' come in decreasing order of \eqn{RSF} (`NA` last; equal factors by subset, in
@@ -232,21 +239,23 @@ rsfac <- function(x, by, cut = NULL) {
 #' smoothly over many multiples of \eqn{m}, each is one with probability
 #' \eqn{p_0 = 1 / (m 10^{dp})}, so with \eqn{k} multiples among \eqn{n}
 #' amounts the p-value is the upper binomial tail
-#' \eqn{P(K \ge k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}.
+#' \eqn{P(K \ge k)}{P(K >= k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}{K ~
+#' Binomial(n, p_0)}.
 #'
 #' The limit test, with a limit \eqn{L} and a band of width \eqn{w}:
 #' \eqn{n_b} amounts in \eqn{[L - w, L)} and \eqn{n_a} in
 #' \eqn{[L, L + w)}. A smooth density gives about as many in each narrow
-#' band, so the p-value is \eqn{P(B \ge n_b)},
-#' \eqn{B \sim \mathrm{Binomial}(n_b + n_a, 1/2)} (`NA` with both
+#' band, so the p-value is \eqn{P(B \ge n_b)}{P(B >= n_b)},
+#' \eqn{B \sim \mathrm{Binomial}(n_b + n_a, 1/2)}{B ~ Binomial(n_b + n_a, 1/2)}
+#' (`NA` with both
 #' bands empty). The band is `w`, a
 #' tenth of the limit by default (9,000 to 9,999.99 under 10,000): a choice
 #' of the analyst, not a rule of law; a band too wide holds the slope of
 #' the density as well. The density test of McCrary (2008), [rddens()]
 #' with its own binsize and bandwidth on the logarithms of the amounts at
-#' \eqn{\log L} (amounts spread over orders of magnitude have a smooth
+#' \eqn{\log L}{log L} (amounts spread over orders of magnitude have a smooth
 #' density on that scale, and a gap on either), asks the same of the whole
-#' spread of the amounts: \eqn{\theta}, the log of the density just above
+#' spread of the amounts: \eqn{\theta}{theta}, the log of the density just above
 #' the limit less the log just below, is negative when amounts are held
 #' under it; its p-value is two-sided. It is `NA` where the density
 #' cannot be estimated (fewer than 10 amounts, or a side of the limit with

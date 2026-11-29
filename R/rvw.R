@@ -27,7 +27,8 @@
 #' B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
 #' k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
 #' \eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
-#' 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+#' 1 -}{alpha = 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1
+#' when
 #' \eqn{k = n} (`NA` for \eqn{n = 0}); exact in coverage at least
 #' `level`, and conservative.
 #' The median of the review day is over the stays reviewed only: stays
@@ -126,7 +127,8 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #' B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
 #' k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
 #' \eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
-#' 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+#' 1 -}{alpha = 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1
+#' when
 #' \eqn{k = n} (`NA` for \eqn{n = 0}); exact in coverage at least
 #' `level`, and conservative.
 #' `half` counts \eqn{m_i \ge 50}{m_i >= 50}, and, with stay lengths

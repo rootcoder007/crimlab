@@ -26,33 +26,39 @@
 #' Wilcoxon rank-sum test without blocks and resists outlying outcomes.
 #'
 #' `ci = TRUE` inverts the test into an interval for a constant additive
-#' effect \eqn{\tau}: the values of \eqn{\tau} for which the outcomes
-#' with \eqn{\tau} taken from the treated, \eqn{y_i - \tau d_i}, are not
+#' effect \eqn{\tau}{tau}: the values of \eqn{\tau}{tau} for which the outcomes
+#' with \eqn{\tau}{tau} taken from the treated, \eqn{y_i - \tau d_i}{y_i - tau
+#' d_i}, are not
 #' rejected under the same arrangements (Rosenbaum 2002, ch. 2), by each
 #' one-sided test at \eqn{(1 - level) / 2} (`alt = "two.sided"`) or by the
 #' one of `alt` at \eqn{1 - level}, the other end then infinite. Each
 #' one-sided p-value is \eqn{(c + k) / (M + c)} over the \eqn{M}
 #' arrangements, \eqn{c} 0 when they are enumerated and 1 when drawn. For
-#' `"diff"` and `"strat"` the statistic of \eqn{y - \tau d} under an
-#' arrangement \eqn{\pi} is \eqn{A_\pi - \tau B_\pi} (\eqn{A_\pi} that
-#' of \eqn{y}, \eqn{B_\pi} that of \eqn{d}, at most 1), so the ends are
+#' `"diff"` and `"strat"` the statistic of \eqn{y - \tau d}{y - tau d} under an
+#' arrangement \eqn{\pi}{pi} is \eqn{A_\pi - \tau B_\pi}{A_pi - tau B_pi}
+#' (\eqn{A_\pi}{A_pi} that
+#' of \eqn{y}, \eqn{B_\pi}{B_pi} that of \eqn{d}, at most 1), so the ends are
 #' order statistics of
-#' \deqn{\tau_\pi = (A_\pi - T) / (B_\pi - 1)}
+#' \deqn{\tau_\pi = (A_\pi - T) / (B_\pi - 1)}{tau_pi = (A_pi - T) / (B_pi - 1)}
 #' over the arrangements other than the observed one, exactly; for
 #' `"rank"` they are found by 60 bisections between \eqn{\pm 2 (\max y -
-#' \min y)}. An end is infinite when too few arrangements exist to reject
+#' \min y)}{+/- 2 (max y - min y)}. An end is infinite when too few arrangements
+#' exist to reject
 #' any effect there. The interval goes with the one-sided p-values
-#' `pone`, not with `p` (which counts \eqn{|T^*| \ge |T|}): twice the
+#' `pone`, not with `p` (which counts \eqn{|T^*| \ge |T|}{|T^(*)| >= |T|}):
+#' twice the
 #' smaller of `pone` is the two-sided p-value that agrees with it.
 #'
 #' With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
-#' \eqn{\bar y_{1b}}, \eqn{\bar y_{0b}} the block's treated and control
+#' \eqn{\bar y_{1b}}{ybar_1b}, \eqn{\bar y_{0b}}{ybar_0b} the block's treated
+#' and control
 #' means,
 #' \deqn{T_{\mathrm{diff}} = \bar y_1 - \bar y_0, \qquad
 #'   T_{\mathrm{strat}} = \sum_b \frac{m_b}{n} (\bar y_{1b} - \bar
 #'   y_{0b}),}{T_diff = ybar_1 - ybar_0,  T_strat = sum_b (m_b / n)
 #'   (ybar_1b - ybar_0b),}
-#' with \eqn{\bar y_1}, \eqn{\bar y_0} the means over all units. "At least
+#' with \eqn{\bar y_1}{ybar_1}, \eqn{\bar y_0}{ybar_0} the means over all units.
+#' "At least
 #' as extreme" is \eqn{|T| \ge |T_{obs}|}{|T| >= |T_obs|} for
 #' `"two.sided"`, \eqn{T \ge T_{obs}}{T >= T_obs} for `"greater"` and
 #' \eqn{T \le T_{obs}}{T <= T_obs} for `"less"`. The test needs no model

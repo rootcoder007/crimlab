@@ -13,7 +13,9 @@
 #' \deqn{\bar x = \frac{1}{n}\sum_i x_i, \qquad
 #'   s^2 = \frac{1}{n - 1}\sum_i (x_i - \bar x)^2, \qquad
 #'   r = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}
-#'   {\sqrt{\sum_i (x_i - \bar x)^2 \sum_i (y_i - \bar y)^2}}.}
+#'   {\sqrt{\sum_i (x_i - \bar x)^2 \sum_i (y_i - \bar y)^2}}.}{xbar = (1 / n)
+#' sum_i x_i, s^2 = (1 / (n - 1)) sum_i (x_i - xbar)^2, r = ((sum_i (x_i -
+#' xbar)(y_i - ybar)) / (sqrt(sum_i (x_i - xbar)^2 sum_i (y_i - ybar)^2))).}
 #' The variance uses the \eqn{n - 1} (sample) denominator, as
 #' [stats::var()] does. The mean is base R's (an extended-precision sum
 #' and one corrective pass), and a sum of finite values that would
@@ -67,9 +69,11 @@ ccorr <- function(x, y) {
 #' of the same length.
 #'
 #' `csdev()` computes \deqn{s = \sqrt{\frac{1}{n - \mathrm{ddof}}
-#' \sum_{i=1}^n (x_i - \bar x)^2},} so `ddof = 1` is the sample standard
+#' \sum_{i=1}^n (x_i - \bar x)^2},}{s = sqrt((1 / (n - ddof)) sum_(i=1)^n (x_i -
+#' xbar)^2),} so `ddof = 1` is the sample standard
 #' deviation of [stats::sd()] and `ddof = 0` the population figure.
-#' `cdistm()` computes \eqn{\sqrt{\sum_i (a_i - b_i)^2}}.
+#' `cdistm()` computes \eqn{\sqrt{\sum_i (a_i - b_i)^2}}{sqrt(sum_i (a_i -
+#' b_i)^2)}.
 #'
 #' Missing values propagate: one `NA` makes the result `NA`. A vector with
 #' no more than `ddof` values has no defined spread and gives `NaN`. Two
@@ -127,8 +131,8 @@ cdistm <- function(a, b) {
 #' refused.
 #'
 #' @param x Numeric vector of quantiles.
-#' @param mean The mean \eqn{\mu}, one finite number.
-#' @param sd The standard deviation \eqn{\sigma}, one positive finite
+#' @param mean The mean \eqn{\mu}{mu}, one finite number.
+#' @param sd The standard deviation \eqn{\sigma}{sigma}, one positive finite
 #'   number.
 #' @return A numeric vector the length of `x`.
 #' @seealso [stats::dnorm()].
@@ -162,7 +166,8 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' both the cancellation of the textbook formula and the overflow of
 #' fourth powers beyond about \eqn{10^{77}}. The variance uses the `n - 1`
 #' denominator of [stats::var()]. The shape statistics are the sample
-#' moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}
+#' moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}{g_1
+#' = m_3 / m_2^(3/2), g_2 = m_4 / m_2^2 - 3,}
 #' with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
 #' n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
 #' are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
@@ -210,9 +215,11 @@ cmom <- function(x) {
 #' 1)p + 1}, \eqn{j = \lfloor h \rfloor}{j = floor(h)}:
 #' \eqn{Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})} (Hyndman and Fan,
 #' 1996). The MAD is \eqn{c \cdot
-#' \mathrm{median}_i |x_i - \mathrm{median}(x)|}; the IQR \eqn{Q(0.75) -
-#' Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}} and
-#' \eqn{Q(0.75) + k \cdot \mathrm{IQR}} (Tukey, 1977).
+#' \mathrm{median}_i |x_i - \mathrm{median}(x)|}{c * median_i |x_i -
+#' median(x)|}; the IQR \eqn{Q(0.75) -
+#' Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}}{Q(0.25) - k * IQR}
+#' and
+#' \eqn{Q(0.75) + k \cdot \mathrm{IQR}}{Q(0.75) + k * IQR} (Tukey, 1977).
 #'
 #' Missing values are not removed: an `NA` or `NaN` anywhere makes every
 #' result `NaN` (where [stats::quantile()] stops). An empty `x` gives
@@ -303,10 +310,14 @@ ctkyfnc <- function(x, k = 1.5) {
 #' are real measurements rather than errors.
 #'
 #' With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor}{g = floor(n trim)} and
-#' the sorted values \eqn{x_{(1)} \le \dots \le x_{(n)}}, the trimmed mean is
-#' \eqn{\frac{1}{n - 2g} \sum_{i=g+1}^{n-g} x_{(i)}} and the winsorized
-#' mean replaces \eqn{x_{(1)}, \dots, x_{(g)}} by \eqn{x_{(g+1)}} and
-#' \eqn{x_{(n-g+1)}, \dots, x_{(n)}} by \eqn{x_{(n-g)}} before averaging all
+#' the sorted values \eqn{x_{(1)} \le \dots \le x_{(n)}}{x_(1) <= ... <= x_(n)},
+#' the trimmed mean is
+#' \eqn{\frac{1}{n - 2g} \sum_{i=g+1}^{n-g} x_{(i)}}{(1 / (n - 2g))
+#' sum_(i=g+1)^(n-g) x_(i)} and the winsorized
+#' mean replaces \eqn{x_{(1)}, \dots, x_{(g)}}{x_(1), ..., x_(g)} by
+#' \eqn{x_{(g+1)}} and
+#' \eqn{x_{(n-g+1)}, \dots, x_{(n)}}{x_(n-g+1), ..., x_(n)} by \eqn{x_{(n-g)}}
+#' before averaging all
 #' \eqn{n} values. At `trim = 0.5` both return the median, as `mean()`
 #' does. An empty `x`, or any `NA` or `NaN`, gives `NaN`.
 #'
@@ -346,10 +357,12 @@ cwinsmean <- function(x, trim = 0.1) {
 #' The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}{xbar_w = sum_i w_i
 #' x_i / sum_i w_i}. The weights are read as RELIABILITY weights, so the
 #' variance is \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
-#'   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}
+#'   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}{s_w^2 = ((sum_i w_i (x_i -
+#' xbar_w)^2) / (sum_i w_i - sum_i w_i^2 / sum_i w_i)),}
 #' the unbiased estimator under that reading; with every weight 1 it is
 #' [stats::var()]. Frequency weights (a weight of 3 meaning three
-#' identical rows) call for \eqn{\sum w - 1} instead, and survey design
+#' identical rows) call for \eqn{\sum w - 1}{sum w - 1} instead, and survey
+#' design
 #' weights for a design-based variance: do not use this variance for
 #' those. An `NA` in either vector gives `NaN` for both entries.
 #'
@@ -389,8 +402,11 @@ cwtd <- function(x, w) {
 #'
 #' With \eqn{r_i} and \eqn{s_i} the midranks of \eqn{x_i} and \eqn{y_i},
 #' \deqn{\rho = \frac{\sum_i (r_i - \bar r)(s_i - \bar s)}
-#'   {\sqrt{\sum_i (r_i - \bar r)^2 \sum_i (s_i - \bar s)^2}}}
-#' (Spearman, 1904); the shortcut \eqn{1 - 6 \sum d_i^2 / (n(n^2 - 1))}
+#'   {\sqrt{\sum_i (r_i - \bar r)^2 \sum_i (s_i - \bar s)^2}}}{rho = ((sum_i
+#' (r_i - rbar)(s_i - sbar)) / (sqrt(sum_i (r_i - rbar)^2 sum_i (s_i -
+#' sbar)^2)))}
+#' (Spearman, 1904); the shortcut \eqn{1 - 6 \sum d_i^2 / (n(n^2 - 1))}{1 - 6
+#' sum d_i^2 / (n(n^2 - 1))}
 #' is not used, so ties are handled correctly. `cspr()` gives `NaN` for an
 #' `NA` in either vector and for a constant vector. `cmidrk()` keeps an
 #' `NA` in place and ranks the rest, as `rank(x, na.last = "keep")` does.
@@ -484,7 +500,8 @@ ccovm <- function(x) {
 #' R's random stream is left untouched.
 #'
 #' Replicate \eqn{b} draws \eqn{n} indices uniformly from \eqn{1, \dots,
-#' n} (`std::mt19937_64` seeded with `seed`, an unbiased draw by Lemire's
+#' n}{1, ..., n} (`std::mt19937_64` seeded with `seed`, an unbiased draw by
+#' Lemire's
 #' multiply-and-reject) and returns the mean of the values drawn,
 #' accumulated in extended precision. The replicates are one stream: the
 #' first `B` for a seed are the same whatever larger `B` is asked for. An
@@ -525,8 +542,10 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #' score (Rosenbaum and Rubin, 1983).
 #'
 #' With the clamped score \eqn{\tilde e_i = \min(\max(e_i, l), u)}{etilde_i =
-#' min(max(e_i, l), u)}, the weight is \eqn{1 / \tilde e_i} when \eqn{T_i = 1}
-#' and \eqn{1 / (1 - \tilde e_i)} when \eqn{T_i = 0}; with the defaults none
+#' min(max(e_i, l), u)}, the weight is \eqn{1 / \tilde e_i}{1 / e_tilde_i} when
+#' \eqn{T_i = 1}
+#' and \eqn{1 / (1 - \tilde e_i)}{1 / (1 - e_tilde_i)} when \eqn{T_i = 0}; with
+#' the defaults none
 #' exceeds 100. A treatment coded other than 0/1, a propensity outside \eqn{[0,
 #' 1]} and bounds without \eqn{0 < l < u < 1} are refused. A missing treatment
 #' or propensity gives a missing weight for that unit only. The weights are
@@ -575,7 +594,8 @@ cipw <- function(treat, ps, trimlo = 0.01, trimhi = 0.99) {
 #' rate; the p-value of a chi-square statistic \eqn{q} on \eqn{k} degrees
 #' of freedom is \eqn{1 - P(k/2, q/2)}.
 #'
-#' \deqn{P(a, x) = \frac{1}{\Gamma(a)} \int_0^x t^{a-1} e^{-t} \, dt,}
+#' \deqn{P(a, x) = \frac{1}{\Gamma(a)} \int_0^x t^{a-1} e^{-t} \, dt,}{P(a, x) =
+#' (1 / Gamma(a)) int_0^x t^(a-1) e^(-t) dt,}
 #' computed by the package's own gamma kernel, which agrees with
 #' `stats::pgamma(x, shape)` to rounding. For a rate \eqn{r}, pass `x * r`.
 #' A negative `x` gives 0, `NA` gives `NA` and `Inf` gives 1; `shape = Inf`

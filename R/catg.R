@@ -332,10 +332,11 @@ vrfrcd <- function(orig, recd, decl) {
 #' is returned with `ok` `FALSE` and its `message`.
 #'
 #' With \eqn{n_l} the count of label \eqn{l} in `x` and \eqn{P_l} its
-#' published count, the counts agree when \eqn{|n_l - P_l| \le} `tol`
-#' for every label. A permutation \eqn{\pi} of the labels is reported
+#' published count, the counts agree when \eqn{|n_l - P_l| \le}{|n_l - P_l| <=}
+#' `tol`
+#' for every label. A permutation \eqn{\pi}{pi} of the labels is reported
 #' when \eqn{|n_l - P_{\pi(l)}| \le}{|n_l - P_pi(l)| <=} `tol` for every
-#' \eqn{l} (label \eqn{l} of `x` would read \eqn{\pi(l)}): the first one
+#' \eqn{l} (label \eqn{l} of `x` would read \eqn{\pi(l)}{pi(l)}): the first one
 #' found, so where several labels have equal counts
 #' other permutations fit as well. A fitting permutation is a strong hint
 #' of swapped labels, not a proof: counts can match by chance.

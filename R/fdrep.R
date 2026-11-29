@@ -7,7 +7,8 @@
 #' feature says about group membership through its distribution.
 #'
 #' @section Setting and notation:
-#' People \eqn{i = 1, \dots, n} in groups \eqn{g = 1, \dots, K}; for one
+#' People \eqn{i = 1, \dots, n}{i = 1, ..., n} in groups \eqn{g = 1, \dots, K}{g
+#' = 1, ..., K}; for one
 #' numeric feature \eqn{x}, \eqn{n_g} the non-missing values of group
 #' \eqn{g} and \eqn{Q_g(u) = \min\{x_i : g_i = g,\, F_g(x_i) \ge u\}}{Q_g(u)
 #' = min{x_i in g : F_g(x_i) >= u}} its type-1 quantile function

@@ -32,13 +32,14 @@
 #' micrograms per cubic metre for all-cause mortality),
 #' \deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10),}{RR(z) = exp(beta (z -
 #'   z_cf) / 10),}
-#' \eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the `refconc` and \eqn{\beta}
+#' \eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the `refconc` and \eqn{\beta}{beta}
 #' the log RR per 10 micrograms per cubic metre.
 #' A vector of exposures gives the mean RR and log-RR; the per-unit
 #' relative risks are then in \code{extra$rrperunit}.
 #'
 #' Every function has zero excess risk at and below the reference
-#' concentration (\eqn{z \le z_{cf}} gives RR 1). The published 95% limits
+#' concentration (\eqn{z \le z_{cf}}{z <= z_cf} gives RR 1). The published 95%
+#' limits
 #' of the log-linear coefficients are carried through the same curve into
 #' \code{rrlo} and \code{rrup}; the IER parameters come without an interval,
 #' so those are \code{NA} for \code{"ihd"} and \code{"stroke"}, and also
@@ -309,8 +310,8 @@ print.attrfrac <- function(x, ...) {
 #' The BenMAP-CE health-impact function (US EPA 2018; Anenberg et al.
 #' 2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),}{dY = y0 N (1 -
 #'   exp(-beta dx)),} with \eqn{y_0}
-#' the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}
-#' the log relative risk per unit of exposure and \eqn{\Delta x} the
+#' the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}{beta}
+#' the log relative risk per unit of exposure and \eqn{\Delta x}{Delta x} the
 #' reduction. A negative \code{expdel} (an increase) gives a negative
 #' number, the extra cases. A coefficient published per 10 units must be
 #' divided by 10 first (for example \code{log(1.08) / 10} for the PM2.5
@@ -594,7 +595,7 @@ polbrdarea <- function(
 #' Wagstaff, Paci and van Doorslaer (1991):
 #' \deqn{CI = \frac{2}{\mu} \, \mbox{cov}(h_i, R_i) = \frac{2}{n \mu} \sum_i
 #'   (h_i - \mu)(R_i - \bar R)}{CI = (2 / mu) cov(h_i, R_i)}
-#' with \eqn{h_i} the exposure, \eqn{\mu} its mean, \eqn{R_i = (rank_i -
+#' with \eqn{h_i} the exposure, \eqn{\mu}{mu} its mean, \eqn{R_i = (rank_i -
 #' 0.5) / n}{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
 #' incomes share their average rank, so the index does not depend on row
 #' order) and the population covariance. Negative values mean lower-income

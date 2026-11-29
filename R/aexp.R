@@ -15,12 +15,13 @@
 #'
 #' @details
 #' The built-in estimator (\code{estr = NULL}) is the partially linear
-#' regression \eqn{y = \theta d + g(x) + e} fitted by double machine
+#' regression \eqn{y = \theta d + g(x) + e}{y = theta d + g(x) + e} fitted by
+#' double machine
 #' learning with cross-fitting (the DML2 estimator of Chernozhukov et al.
 #' 2018): the rows with every column present are split at random into five
 #' folds, the outcome and the exposure are each regressed on the confounders
 #' by ordinary least squares on four folds and predicted on the fifth, and
-#' \eqn{\theta} is the regression of the outcome's residuals on the
+#' \eqn{\theta}{theta} is the regression of the outcome's residuals on the
 #' exposure's, with the heteroskedasticity-robust standard error:
 #' \deqn{\hat\theta = \frac{\sum_i \tilde v_i \tilde u_i}{\sum_i \tilde
 #'   v_i^2}, \qquad se(\hat\theta) = \frac{\sqrt{\sum_i \tilde v_i^2

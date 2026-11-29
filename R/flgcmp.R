@@ -15,7 +15,8 @@
 #' 2023, ch. 8). It gives no intervals.
 #'
 #' @section Setting and notation:
-#' Cases \eqn{i = 1, \dots, n} with weights \eqn{w_i \ge 0}{w_i >= 0}
+#' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with weights \eqn{w_i \ge 0}{w_i
+#' >= 0}
 #' (1 when `w` is `NULL`), scores \eqn{a_i} and \eqn{b_i} (a larger score
 #' flags first), an outcome \eqn{y_i \in \{0, 1\}}{y_i = 0 or 1} known
 #' for the cases with \eqn{o_i = 1} (`obs`; by default those with a

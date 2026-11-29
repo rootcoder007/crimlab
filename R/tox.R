@@ -40,7 +40,8 @@
 #' concentration only with `w = "none"` (or weights without units). With
 #' `"1/x^2"` the limits do not change when the concentrations are given in
 #' other units, and with `"1/x"` they change by the square root of the
-#' factor; the ICH rule takes \eqn{\sigma} as the standard deviation of the
+#' factor; the ICH rule takes \eqn{\sigma}{sigma} as the standard deviation of
+#' the
 #' response. A concentration read off the line is an estimate with its own
 #' error; a flag is a screen to be confirmed by the laboratory.
 #'
