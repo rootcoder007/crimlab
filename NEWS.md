@@ -17,7 +17,12 @@
   `dkfig()` gives no bounds, with a warning, where the recorded rate
   exceeds what the survey allows, instead of a point. `smacf()`,
   `nmdsf()`, `smunf()` and `mlsmu()` report `conv = TRUE` for a stop by
-  the criterion at the last allowed step.
+  the criterion at the last allowed step. `missgrid()` draws a block with
+  any missing cell (shade ceiling(4 m / k)); before, a block with at most
+  one eighth missing was blank. `rgnmapalt()` names a unit whose region
+  is missing instead of a row of NA. `srchfig()`: figure 5-9 is an
+  approximation, and every `yours` line runs (22 called plot methods that
+  do not exist).
 * Small counts and missing outcomes. `smlci()` gives intervals for small
   counts: for a proportion Wilson's, Clopper and Pearson's exact, Agresti
   and Coull's, the Jeffreys and the mid-p interval; for a count or a rate
