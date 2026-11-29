@@ -40,6 +40,31 @@
 #' theirs; `nperm` not a whole number from 0 to 1000000; `alpha` or
 #' `level` not strictly between 0 and 1; `seed` out of range.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}; treatment \eqn{d_i} (`d`);
+#' covariates \eqn{x_i \in \mathbb{R}^{p}}{x_i} (`x`); outcomes \eqn{Y}:
+#' the primary (`y`) and the negative controls (`nc`); \eqn{X} the \eqn{n}
+#' by \eqn{K = p + 2} matrix of the intercept, \eqn{x} and \eqn{d};
+#' \eqn{\hat e_i}{e_i} the residuals; \eqn{\beta}{b} the coefficient of
+#' \eqn{d}, whose true value is 0 for a negative control.
+#'
+#' @section Algorithm:
+#' One least squares fit per outcome (closed form). With `nperm`, one
+#' permutation of the rows per replicate, from the package's generator
+#' seeded by `seed`, applied to every outcome's \eqn{\tilde Y}{Yt}; the
+#' coefficient of \eqn{\tilde d}{dt} recomputed on the permuted
+#' residuals. The adjustment is that of [stats::p.adjust()] over the
+#' controls only (the primary outcome is not adjusted).
+#'
+#' @section Assumptions:
+#' The test of a control is valid when its regression is correctly
+#' specified for its mean and its errors are independent (HC1 allows
+#' unequal variances; `"iid"` assumes them equal); Kennedy's test is
+#' approximate (the residuals are not exchangeable exactly). The
+#' falsification logic assumes the control shares the confounding of
+#' the primary outcome and has no causal path from \eqn{d}: a control
+#' outside that is no check.
+#'
 #' @inheritParams plntfx
 #' @param y `NULL` or the name of the outcome of interest (numbers).
 #' @param nc The names of the negative-control outcome columns (numbers).
