@@ -383,6 +383,17 @@ format.indgap <- function(x, ...) {
 #' person but can classify them a level too low, which biases a trend toward no
 #' effect.
 #'
+#' In symbols, with \eqn{p, g \in \{0, 1, \mathrm{NA}\}}{p, g in {0, 1,
+#' NA}} the answers for parents and grandparents,
+#' \deqn{G = \begin{cases} p + g & p, g \text{ known} \\ 1 & \text{one
+#' known and } 1, \text{ the other NA, } \texttt{partial = "lowerbnd"} \\
+#' \mathrm{NA} & \text{otherwise}, \end{cases}}{G = p + g when both are
+#' known; 1 when one is TRUE and the other NA with partial = "lowerbnd";
+#' NA otherwise,}
+#' so \eqn{G = 1}{G = 1} means exactly one of the two generations
+#' attended (or, under `"lowerbnd"`, at least one). Vectors are recycled
+#' to a common length.
+#'
 #' @param parent,gparent Logical vectors: did a parent, did a grandparent
 #'   attend.
 #' @param partial What a known attendance with the other generation unknown
