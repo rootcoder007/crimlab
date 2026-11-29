@@ -50,6 +50,24 @@
 #' sampling weight: the standard errors and the test treat every copy as
 #' an observed duration. Not read with `unit`.
 #'
+#' @section Setting and notation:
+#' Durations \eqn{T_i} with event indicators \eqn{\delta_i}{delta_i}
+#' (`event`), groups \eqn{g}; the distinct event times \eqn{t_j}, the
+#' at-risk counts \eqn{n_j} and events \eqn{d_j} (sums of `w`);
+#' \eqn{\hat S}{S}, \eqn{\hat H}{H} the survival and cumulative hazard;
+#' \eqn{O}, \eqn{E}, \eqn{V} the observed and expected events and their
+#' covariance in the log-rank test.
+#'
+#' @section Algorithm:
+#' One sort and one pass per group for the curves (closed forms); the
+#' log-rank sums over the pooled distinct times, \eqn{V^-}{V^-} a
+#' generalised inverse.
+#'
+#' @section Assumptions:
+#' Independent durations and non-informative censoring (censoring
+#' unrelated to the risk of the event); the intervals and the test are
+#' large-sample.
+#'
 #' @param time Durations from 0, or with `unit` the times of events:
 #'   finite numbers from 0.
 #' @param event `NULL` (every duration ends in an event) or 1 for an event
