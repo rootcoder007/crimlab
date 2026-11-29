@@ -24,6 +24,7 @@
       1 − ∏ (1 − p_k) lie in [0, 1] (one_sub_pow_mem, one_sub_prod_mem);
       1 − e^(−t) lies in [0, 1) for t from 0 (one_sub_exp_mem); the
       difference of two probabilities lies in [−1, 1] (sub_mem).
+    * A convex combination lies between its two ends (convex_between).
     * log10(e^d) = d / ln 10 (logb10_exp).
 
   Not proved here: anything about how the code computes these numbers in
@@ -203,6 +204,16 @@ theorem one_sub_exp_mem (t : ℝ) (ht : 0 ≤ t) : 0 ≤ 1 - Real.exp (-t) ∧ 1
 theorem sub_mem (p q : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (q0 : 0 ≤ q) (q1 : q ≤ 1) :
     -1 ≤ p - q ∧ p - q ≤ 1 := by
   constructor <;> linarith
+
+/-- A convex combination w x + (1 − w) y, w in [0, 1], lies between y and x
+(the empirical-Bayes estimate between count and prediction, a smoothed
+level between the new value and the old one). -/
+theorem convex_between (w x y : ℝ) (h0 : 0 ≤ w) (h1 : w ≤ 1) :
+    min y x ≤ w * x + (1 - w) * y ∧ w * x + (1 - w) * y ≤ max y x := by
+  constructor
+  · have := min_le_left y x; have := min_le_right y x; nlinarith
+  · have := le_max_left y x; have := le_max_right y x; nlinarith
+
 
 /-- log10(e^d) = d / ln 10: a natural-log likelihood ratio on the log10
 scale. -/

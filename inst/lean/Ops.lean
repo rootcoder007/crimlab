@@ -32,10 +32,16 @@
       adding shifts never uncovers an hour (cov_total, shift_lb,
       shift_lb_max, cov_mono). howprf(): the hourly rate ratios average to 1
       under the exposure weights (ratio_mean).
-    * From the specification, to recheck when the code lands: trfx()
-      exposure adds over sections; crtrt()'s critical rate exceeds the
-      average and falls with exposure; ebsafe()'s weight lies in (0, 1) and
-      its estimate between the count and the prediction.
+    * erlpri(): class waits pw / (D (1 − S_k)(1 − S_(k+1))) are positive,
+      do not decrease down the priority order, reduce to the Erlang C wait
+      for one class, and conserve work: ∑ λ_k W_k = pw Λ / (D − Λ)
+      (pwait_pos, pwait_mono, pwait_one, pwait_cons). ptintv(): the units
+      and interval formulas invert each other, the officers per day are the
+      PAM form, more units shorten the interval (pi_inv, npp_eq, pi_anti).
+      enfal(): largest remainders: the floors of the quotas plus a
+      tolerance leave 0..n − 1 hours, giving them out makes the total
+      exact, each allocation is within 1 of its quota and keeps its floor
+      (lr_left, lr_sum, lr_near, lr_floor).
 
   Not proved here: that the birth-death chain of Erlang A has the
   stationary law the code computes, and P(T ≤ t, T < τ) = E[e^(−θT) 1(T ≤ t)]
@@ -320,52 +326,166 @@ theorem ratio_mean {K : ℕ} (x e : Fin K → ℝ) (he : ∀ k, e k ≠ 0) (hx :
   rw [sum_congr rfl fun k _ => this k, ← sum_mul]
   field_simp
 
-/-! ### From the specification (wops.MAP.md), before the code
+/-! ### erlpri(), ptintv(), enfal() (checked against the code on ops, c78c8dec)
 
-The statements below follow the formulas of the specification of trfx(),
-crtrt() and ebsafe(); recheck each against the code when the function is
-committed, before its rows enter the proof table. -/
+erlpri(): classes k = 0, 1, ... with arrival rates λ_k ≥ 0, D = c μ,
+S k = (∑_{j < k} λ_j) / D the load of the classes above k, and
+W_k = pw / (D (1 − S k)(1 − S (k + 1))) with pw the Erlang C probability of
+the pooled load. ptintv(): PI = M / (N S f) and N = M W / (S f PI 168),
+officers per day N 24 / L. enfal(): the hours above the floors, h, split as
+q_i = h w_i / ∑ w, rounded down after adding a tolerance ε (10⁻⁹ in the
+code), the remaining whole hours to the largest remainders. -/
 
-/-- trfx(): vehicle-kilometres AADT × length × days add up over sections:
-the exposure of a route is the sum of its sections' exposures. -/
-theorem vkt_add {n : ℕ} (aadt len : Fin n → ℝ) (days : ℝ) :
-    ∑ i, aadt i * len i * days = days * ∑ i, aadt i * len i := by
-  rw [mul_sum]
-  exact sum_congr rfl fun i _ => by ring
+/-- The load (∑_{j < k} λ_j) / D of the classes ahead of class k. -/
+def sload (lam : ℕ → ℝ) (D : ℝ) (k : ℕ) : ℝ := (∑ j ∈ range k, lam j) / D
 
-/-- crtrt(): the critical rate R_a + P √(R_a / M) + 1 / (2 M) exceeds the
-average rate R_a for P ≥ 0 and exposure M > 0. -/
-theorem crit_gt (Ra P M : ℝ) (hP : 0 ≤ P) (hM : 0 < M) :
-    Ra < Ra + P * Real.sqrt (Ra / M) + 1 / (2 * M) := by
-  have := mul_nonneg hP (Real.sqrt_nonneg (Ra / M))
-  have : 0 < 1 / (2 * M) := by positivity
-  linarith
+lemma sload_mono {lam : ℕ → ℝ} {D : ℝ} (hl : ∀ j, 0 ≤ lam j) (hD : 0 < D) {k m : ℕ} (h : k ≤ m) :
+    sload lam D k ≤ sload lam D m := by
+  unfold sload
+  gcongr
+  exact fun j _ _ => hl j
 
-/-- crtrt(): more exposure lowers the critical rate towards R_a. -/
-theorem crit_anti (Ra P M M' : ℝ) (hR : 0 ≤ Ra) (hP : 0 ≤ P) (hM : 0 < M) (h : M ≤ M') :
-    Ra + P * Real.sqrt (Ra / M') + 1 / (2 * M') ≤ Ra + P * Real.sqrt (Ra / M) + 1 / (2 * M) := by
-  have h1 : Real.sqrt (Ra / M') ≤ Real.sqrt (Ra / M) :=
-    Real.sqrt_le_sqrt (div_le_div_of_nonneg_left hR hM h)
-  have h2 : 1 / (2 * M') ≤ 1 / (2 * M) := one_div_le_one_div_of_le (by positivity) (by linarith)
-  nlinarith
+/-- erlpri(): the mean wait of class k, pw / (D (1 − S k)(1 − S (k + 1))). -/
+def pwait (pw D : ℝ) (lam : ℕ → ℝ) (k : ℕ) : ℝ :=
+  pw / (D * (1 - sload lam D k) * (1 - sload lam D (k + 1)))
 
-/-- ebsafe(): the weight w = 1 / (1 + k P) of the model prediction lies in
-(0, 1) for overdispersion k > 0 and prediction P > 0. -/
-theorem eb_w_mem (k P : ℝ) (hk : 0 < k) (hP : 0 < P) : 0 < 1 / (1 + k * P) ∧ 1 / (1 + k * P) < 1 := by
-  have : 0 < k * P := mul_pos hk hP
-  exact ⟨by positivity, (div_lt_one (by linarith)).2 (by linarith)⟩
+/-- erlpri(): with K classes of total load below 1 every class's wait is
+positive when the pooled waiting probability is. -/
+theorem pwait_pos (pw D : ℝ) (lam : ℕ → ℝ) (K : ℕ) (hl : ∀ j, 0 ≤ lam j) (hD : 0 < D)
+    (hs : sload lam D K < 1) (hp : 0 < pw) (k : ℕ) (hk : k < K) : 0 < pwait pw D lam k := by
+  have h1 := sload_mono hl hD (show k ≤ K by omega)
+  have h2 := sload_mono hl hD (show k + 1 ≤ K by omega)
+  unfold pwait
+  have : 0 < 1 - sload lam D k := by linarith
+  have : 0 < 1 - sload lam D (k + 1) := by linarith
+  positivity
 
-/-- ebsafe(): the estimate w P + (1 − w) X, w in [0, 1], lies between the
-observed count X and the prediction P. -/
-theorem eb_between (w P X : ℝ) (h0 : 0 ≤ w) (h1 : w ≤ 1) :
-    min X P ≤ w * P + (1 - w) * X ∧ w * P + (1 - w) * X ≤ max X P := by
-  constructor
-  · have := min_le_left X P; have := min_le_right X P; nlinarith
-  · have := le_max_left X P; have := le_max_right X P; nlinarith
+/-- erlpri(): a lower-priority class (larger k) never waits less than the
+class above it. -/
+theorem pwait_mono (pw D : ℝ) (lam : ℕ → ℝ) (K : ℕ) (hl : ∀ j, 0 ≤ lam j) (hD : 0 < D)
+    (hs : sload lam D K < 1) (hp : 0 ≤ pw) (k : ℕ) (hk : k + 1 < K) :
+    pwait pw D lam k ≤ pwait pw D lam (k + 1) := by
+  have h0 := sload_mono hl hD (show k ≤ k + 1 by omega)
+  have h1 := sload_mono hl hD (show k + 1 ≤ k + 2 by omega)
+  have h2 := sload_mono hl hD (show k + 2 ≤ K by omega)
+  unfold pwait
+  apply div_le_div_of_nonneg_left hp
+  · have : 0 < 1 - sload lam D (k + 1 + 1) := by linarith
+    have : 0 < 1 - sload lam D (k + 1) := by linarith
+    positivity
+  · have a : 0 < 1 - sload lam D (k + 1) := by linarith
+    have b : 1 - sload lam D (k + 1 + 1) ≤ 1 - sload lam D k := by
+      have : sload lam D k ≤ sload lam D (k + 1 + 1) := h0.trans h1
+      linarith
+    have c : 0 ≤ 1 - sload lam D (k + 1 + 1) := by linarith
+    calc D * (1 - sload lam D (k + 1)) * (1 - sload lam D (k + 1 + 1))
+        ≤ D * (1 - sload lam D (k + 1)) * (1 - sload lam D k) :=
+          mul_le_mul_of_nonneg_left b (by positivity)
+      _ = D * (1 - sload lam D k) * (1 - sload lam D (k + 1)) := by ring
 
-/-- ebsafe(): the variance (1 − w) N_EB is not negative for w ≤ 1 and
-N_EB ≥ 0. -/
-theorem eb_var_nonneg (w N : ℝ) (h1 : w ≤ 1) (hN : 0 ≤ N) : 0 ≤ (1 - w) * N :=
-  mul_nonneg (by linarith) hN
+/-- erlpri(): with one class the wait is the first-come wait pw / (D − λ)
+of Erlang C. -/
+theorem pwait_one (pw D : ℝ) (lam : ℕ → ℝ) (hD : 0 < D) (h : lam 0 ≠ D) :
+    pwait pw D lam 0 = pw / (D - lam 0) := by
+  unfold pwait sload
+  have : D - lam 0 ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
+  simp only [range_zero, sum_empty, zero_div, sub_zero, mul_one, zero_add, range_one, sum_singleton]
+  rw [mul_sub, mul_one, mul_div_cancel₀ _ hD.ne']
+
+/-- erlpri(): work conservation. The class waits weighted by the arrival
+rates sum to the first-come total: ∑_{k < K} λ_k W_k = pw Λ / (D − Λ), Λ
+the total rate, so their average is the Erlang C wait pw / (D − Λ). -/
+theorem pwait_cons (pw D : ℝ) (lam : ℕ → ℝ) (K : ℕ) (hl : ∀ j, 0 ≤ lam j) (hD : 0 < D)
+    (hs : sload lam D K < 1) :
+    ∑ k ∈ range K, lam k * pwait pw D lam k = pw * (∑ j ∈ range K, lam j) / (D - ∑ j ∈ range K, lam j) := by
+  -- telescoping: λ_k / (D (1 − S k)(1 − S (k+1))) = 1/(1 − S (k+1)) − 1/(1 − S k)
+  have step : ∀ k, k < K → lam k * pwait pw D lam k =
+      pw * (1 / (1 - sload lam D (k + 1)) - 1 / (1 - sload lam D k)) := by
+    intro k hk
+    have h1 := sload_mono hl hD (show k ≤ K by omega)
+    have h2 := sload_mono hl hD (show k + 1 ≤ K by omega)
+    have a : 1 - sload lam D k ≠ 0 := by linarith
+    have b : 1 - sload lam D (k + 1) ≠ 0 := by linarith
+    have e : sload lam D (k + 1) = sload lam D k + lam k / D := by
+      unfold sload; rw [sum_range_succ, add_div]
+    have hl' : lam k = lam k / D * D := (div_mul_cancel₀ _ hD.ne').symm
+    unfold pwait
+    rw [e] at b ⊢
+    set t := lam k / D
+    set u := sload lam D k
+    rw [hl']
+    field_simp
+    ring
+  rw [sum_congr rfl fun k hk => step k (mem_range.mp hk), ← mul_sum,
+    sum_range_sub (fun i => 1 / (1 - sload lam D i)) K]
+  have hK : sload lam D K ≠ 1 := hs.ne
+  have h0 : sload lam D 0 = 0 := by simp [sload]
+  rw [h0]
+  unfold sload at hK hs ⊢
+  have : D - ∑ j ∈ range K, lam j ≠ 0 := by
+    intro h; apply hK; rw [show ∑ j ∈ range K, lam j = D by linarith, div_self hD.ne']
+  have : 1 - (∑ j ∈ range K, lam j) / D ≠ 0 := by
+    intro h; apply hK; linarith
+  field_simp
+  ring
+
+/-- ptintv(): the units N = M W / (S f PI 168) computed for the interval
+PI = M / (N₀ S f) of N₀ units, with W = 168 hours of cover, are N₀ again. -/
+theorem pi_inv (M S f N : ℝ) (hM : M ≠ 0) (hS : S ≠ 0) (hf : f ≠ 0) (hN : N ≠ 0) :
+    M * 168 / (S * f * (M / (N * S * f)) * 168) = N := by
+  field_simp
+
+/-- ptintv(): the officers per day N 24 / L equal M W / (7 S f L PI), the
+form of the PAM worksheet (D.2.14 with f = 1). -/
+theorem npp_eq (M W S f PI L : ℝ) (hS : S ≠ 0) (hf : f ≠ 0) (hP : PI ≠ 0) (hL : L ≠ 0) :
+    M * W / (S * f * PI * 168) * 24 / L = M * W / (7 * S * f * L * PI) := by
+  field_simp
+  ring
+
+/-- ptintv(): more units give a shorter patrol interval. -/
+theorem pi_anti (M S f N N' : ℝ) (hM : 0 ≤ M) (hS : 0 < S) (hf : 0 < f) (hN : 0 < N) (h : N ≤ N') :
+    M / (N' * S * f) ≤ M / (N * S * f) :=
+  div_le_div_of_nonneg_left hM (by positivity) (by gcongr)
+
+/-- enfal(): with quotas q_i ≥ 0 summing to h whole hours and a tolerance
+ε with n ε < 1, the rounded-down quotas ⌊q_i + ε⌋ sum to at most h and to
+more than h − n (n ≥ 1 sites), so the remaining h − ∑ ⌊q_i + ε⌋ hours fit in 0..n − 1. -/
+theorem lr_left {n : ℕ} (hn0 : 0 < n) (q : Fin n → ℝ) (h : ℕ) (eps : ℝ) (he : 0 ≤ eps)
+    (hn : n * eps < 1) (hq : ∑ i, q i = h) :
+    ∑ i, ⌊q i + eps⌋ ≤ h ∧ (h : ℤ) - ∑ i, ⌊q i + eps⌋ < n := by
+  have up : ∑ i, (⌊q i + eps⌋ : ℝ) < h + 1 := by
+    have : ∑ i, (⌊q i + eps⌋ : ℝ) ≤ ∑ i, (q i + eps) := sum_le_sum fun i _ => Int.floor_le _
+    rw [sum_add_distrib, hq, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
+    linarith
+  have lo : (h : ℝ) - n < ∑ i, (⌊q i + eps⌋ : ℝ) := by
+    have : ∑ i, (q i + eps - 1) < ∑ i, (⌊q i + eps⌋ : ℝ) :=
+      sum_lt_sum_of_nonempty ⟨⟨0, hn0⟩, mem_univ _⟩ fun i _ => Int.sub_one_lt_floor _
+    rw [sum_sub_distrib, sum_add_distrib, hq, sum_const, card_univ, Fintype.card_fin,
+      nsmul_eq_mul, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
+    nlinarith
+  have up' : ∑ i, ⌊q i + eps⌋ < (h : ℤ) + 1 := by exact_mod_cast up
+  have lo' : (h : ℤ) - n < ∑ i, ⌊q i + eps⌋ := by exact_mod_cast lo
+  constructor <;> omega
+
+/-- enfal(): giving one more hour to any set A of h − ∑ ⌊q_i + ε⌋ sites
+(the largest remainders) makes the whole allocations sum to h. -/
+theorem lr_sum {n : ℕ} (b : Fin n → ℤ) (h : ℤ) (A : Finset (Fin n))
+    (hA : (A.card : ℤ) = h - ∑ i, b i) : ∑ i, (b i + if i ∈ A then 1 else 0) = h := by
+  rw [sum_add_distrib, sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, mul_one, hA]
+  ring
+
+/-- enfal(): each whole allocation ⌊q_i + ε⌋ (+ 1 for a largest remainder)
+lies within 1 of the quota: above q_i − 1 and at most q_i + 1 + ε. -/
+theorem lr_near (q eps : ℝ) (he : 0 ≤ eps) (a : ℤ) (ha : a = 0 ∨ a = 1) :
+    q - 1 < ((⌊q + eps⌋ + a : ℤ) : ℝ) ∧ ((⌊q + eps⌋ + a : ℤ) : ℝ) ≤ q + 1 + eps := by
+  have h1 := Int.sub_one_lt_floor (q + eps)
+  have h2 := Int.floor_le (q + eps)
+  push_cast
+  rcases ha with rfl | rfl <;> constructor <;> push_cast <;> linarith
+
+/-- enfal(): a quota from 0 rounds down to an allocation from 0, so every
+site keeps at least its floor. -/
+theorem lr_floor (q eps : ℝ) (hq : 0 ≤ q) (he : 0 ≤ eps) : 0 ≤ ⌊q + eps⌋ :=
+  Int.floor_nonneg.mpr (by linarith)
 
 end Crimlab.Ops
