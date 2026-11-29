@@ -19,7 +19,7 @@
 #' deepest ancestor holding estimation rows). It does not choose a policy
 #' ([poltr()] does) and does not test calibration ([catcal()] does).
 #'
-#' @section Setting and estimand:
+#' @section Setting and notation:
 #' Rows \eqn{i = 1, \dots, n}{i = 1..n} are independent draws of
 #' \eqn{(X_i, D_i, Y_i)}, \eqn{X_i \in \mathbb{R}^p}{X_i in R^p}, \eqn{D_i
 #' \in \{0, 1\}}{D_i in {0, 1}}, \eqn{Y_i = Y_i(D_i)} (SUTVA). The
@@ -148,6 +148,16 @@
 #' with standard error \eqn{sd(\Gamma_{i1} - \Gamma_{i0}) /
 #' \sqrt{n}}{sd(G_i1 - G_i0) / sqrt(n)} and a normal interval. With
 #' `score` the same is computed from the scores given.
+#'
+#' @section Algorithm:
+#' For each fold \eqn{k}{k}: (1) the nuisance forests on \eqn{T_k}{T_k}
+#' (seed `seed + k`) and the residuals; (2) the causal forest of the
+#' section Trees on \eqn{T_k}{T_k} (seed `seed + 1000 + k`), each tree
+#' grown greedily by the gradient criterion until no node can be split;
+#' (3) the estimate and its variance at the rows of fold \eqn{k}{k}, as
+#' below. Then the AIPW scores and the average effect over all rows. No
+#' iterative fitting: each tree is a fixed number of greedy splits. Cost
+#' about \eqn{O(K B\, \mathrm{mtry}\, N \log N)}{O(K B mtry N log N)}.
 #'
 #' @section Assumptions:
 #' Unconfoundedness (\eqn{\{Y_i(0), Y_i(1)\}}{(Y_i(0), Y_i(1))}
