@@ -81,6 +81,33 @@
 #' separation, called equalized odds there, and `dtpr` alone 0 the relaxation
 #' called equal opportunity (Table 3.5).
 #'
+#' @section Setting and notation:
+#' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with decision \eqn{\hat
+#' y_i \in \{0, 1\}}{pred_i in {0, 1}} (`pred`), outcome \eqn{y_i}
+#' (`y`, when given) and group \eqn{g = 1, \dots, G}{g = 1, ..., G}
+#' (`grp`, in its order); \eqn{n_g}, \eqn{x_g}, \eqn{p_g}, \eqn{TP_g},
+#' \eqn{TN_g} as above, \eqn{b} the base group, \eqn{z = z_{1-\alpha/2}}{z
+#' = z_(1 - alpha/2)} with \eqn{1 - \alpha = }{1 - alpha = } `conf`, and
+#' \eqn{k} the number of groups in the Gini coefficient. The decisions
+#' are taken as fixed; the intervals treat each group's cases as a
+#' binomial sample of its population.
+#'
+#' @section Algorithm:
+#' Closed forms for every rate, gap, ratio and interval (Wilson, Newcombe,
+#' Katz). The bootstrap redraws the \eqn{n_g} decisions of every group
+#' with replacement (a count of \eqn{\mathrm{Bin}(n_g, p_g)}{Bin(n_g,
+#' p_g)} flagged) `nboot` times from the package's generator seeded by
+#' `seed`, the base group kept as chosen, recomputes `gini` and `bas`,
+#' and takes the type 7 quantiles at \eqn{\alpha/2}{alpha/2} and
+#' \eqn{1 - \alpha/2}{1 - alpha/2}.
+#'
+#' @section Assumptions:
+#' Independent cases within and between groups (binomial sampling); the
+#' intervals are large-sample (Wilson, Newcombe, Katz are good down to
+#' moderate counts; Katz needs \eqn{x_g > 0}{x_g > 0}). The bootstrap
+#' keeps the choice of base group fixed, so the uncertainty of that
+#' choice is not in the intervals of `gini` and `bas`.
+#'
 #' @param pred The tool's decisions: 1 (or `TRUE`) for a case it flags, 0
 #'   (or `FALSE`) otherwise, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
@@ -210,6 +237,22 @@ fairdf <- function(pred, grp = NULL, y = NULL, base = NULL, conf = 0.95,
 #' cell size is applied; a cell of few cases moves the means as much as a
 #' large one.
 #'
+#' @section Setting and notation:
+#' Cases with decision \eqn{\hat y_i}{pred_i}, group \eqn{g}, period and
+#' city; a cell \eqn{c} is one city in one period; \eqn{n_{gc}},
+#' \eqn{x_{gc}}, \eqn{p_{gc}}, \eqn{\mathcal G_c}{G_c}, \eqn{b} and
+#' \eqn{k} as in the details.
+#'
+#' @section Algorithm:
+#' One pass to count \eqn{n_{gc}} and \eqn{x_{gc}}; the base from the
+#' pooled shares; then the closed forms of the details for each cell and
+#' the summaries for each city. No iteration, no randomness.
+#'
+#' @section Assumptions:
+#' None for the numbers, which describe the data; reading a change of
+#' `di` over periods as a change in the tool's treatment assumes the cases
+#' of each cell are comparable across periods and cities.
+#'
 #' @param period The period of each case: labels (text, numbers or a
 #'   factor), sorted as [fair()] sorts groups; ISO dates as text sort in
 #'   time order.
@@ -284,6 +327,23 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #' largest gap. The audit is exact on the pairs given and says nothing
 #' about pairs left out; no statistical uncertainty is attached (the
 #' scores are taken as fixed).
+#'
+#' @section Setting and notation:
+#' People \eqn{i = 1, \dots, n}{i = 1, ..., n} with scores \eqn{h_i}; a
+#' distance \eqn{d_{ij}}{d_ij} between people \eqn{i} and \eqn{j} (or one
+#' \eqn{d_k} per audited pair \eqn{k = 1, \dots, m}{k = 1, ..., m}); the
+#' Lipschitz constant \eqn{L} (`lip`).
+#'
+#' @section Algorithm:
+#' A closed form for each pair, then a maximum and a count over the
+#' \eqn{m} pairs: \eqn{O(m)}, \eqn{m = n (n - 1) / 2}{m = n (n - 1) / 2}
+#' with all pairs.
+#'
+#' @section Assumptions:
+#' The scores and distances are taken as fixed and exact; the result is
+#' a statement about them, not an estimate. That the distance measures
+#' who should be treated alike is the assumption the criterion rests on
+#' and is not checked.
 #'
 #' @param h The scores: finite numbers, one per person.
 #' @param d The distances: with `pairs` `NULL`, a [stats::dist()] object or
