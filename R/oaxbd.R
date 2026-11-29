@@ -47,8 +47,40 @@
 #' size. The intervals are `est` \eqn{\pm z \cdot}{+/- z} `se`, with
 #' \eqn{z} the normal quantile at `conf`.
 #'
-#' The standard errors treat the two groups, and the means and coefficients
-#' within each, as independent, and leave out the term
+#' \strong{Setting and notation.} Cases \eqn{i = 1, \dots, n}{i = 1,
+#' ..., n} in groups \eqn{g \in \{A, B\}}{g in {A, B}} of sizes
+#' \eqn{n_g}, \eqn{X_g} the \eqn{n_g \times (p + 1)}{n_g x (p + 1)}
+#' design of group \eqn{g} with a constant first and \eqn{y_g} its
+#' outcomes. Then \eqn{b_g = (X_g^\top X_g)^{-1} X_g^\top y_g}{b_g =
+#' (X_g'X_g)^-1 X_g'y_g}, \eqn{V_g = \hat\sigma^2_g (X_g^\top
+#' X_g)^{-1}}{V_g = sigma2_g (X_g'X_g)^-1} with \eqn{\hat\sigma^2_g =
+#' \lVert y_g - X_g b_g \rVert^2 / (n_g - p - 1)}{sigma2_g = ||y_g - X_g
+#' b_g||^2 / (n_g - p - 1)}, \eqn{V(\bar x_g) = S_g / n_g}{V(xbar_g) = S_g
+#' / n_g} with \eqn{S_g} the sample covariance of the covariates
+#' (divisor \eqn{n_g - 1}; row and column of the constant 0),
+#' \eqn{V(D) = V(\bar x_A) + V(\bar x_B)}{V(D) = V(xbar_A) + V(xbar_B)}
+#' and \eqn{V(\Delta) = V_A + V_B}{V(Delta) = V_A + V_B}. So
+#' \eqn{\mathrm{se}(\mathrm{exp})^2 = b_B^\top V(D) b_B + D^\top V_B
+#' D}{se(exp)^2 = b_B' V(D) b_B + D' V_B D}, and likewise for each part
+#' with its own pair; on a line of `by` the variance is \eqn{D_j^2
+#' [V_B]_{jj} + b_{B,j}^2 [V(D)]_{jj}}{D_j^2 [V_B]_jj + b_B,j^2 [V(D)]_jj}
+#' (`expse`) and \eqn{\bar x_{A,j}^2 [V(\Delta)]_{jj} + \Delta_j^2
+#' [V(\bar x_A)]_{jj}}{xbar_A,j^2 [V(Delta)]_jj + Delta_j^2
+#' [V(xbar_A)]_jj} (`unexpse`). The gap's \eqn{s_g^2} has divisor
+#' \eqn{n_g - 1}.
+#'
+#' \strong{Algorithm.} Each group's least squares fit is a Householder
+#' QR factorisation in closed form (no iteration), means and sums with
+#' compensated summation; a column whose remaining norm is below
+#' \eqn{10^{-9}}{1e-9} of its norm (collinear covariates within a group,
+#' or a covariate constant in a group) is refused. \eqn{O(n p^2)}{O(n
+#' p^2)}.
+#'
+#' \strong{Assumptions.} The parts are exact identities of the fitted
+#' means; reading them as effects assumes the linear model holds in each
+#' group with the same covariates. The standard errors treat the two
+#' groups, and the means and coefficients within each, as independent,
+#' and leave out the term
 #' \eqn{\mathrm{tr}(V_u V_w)}{tr(V_u V_w)} of smaller order, as Jann (2008)
 #' does. The unexplained part is what the model's covariates do
 #' not account for. It is not a measure of discrimination: it holds every
