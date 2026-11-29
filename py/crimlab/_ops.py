@@ -127,3 +127,32 @@ def ptstaf(cfs: Any, tpc: Any, bkup: Any = 0, plen: Any = 8, days: Any = 365,
     """
     return jcall("ptstaf", cfs=cfs, tpc=tpc, bkup=bkup, plen=plen, days=days, share=share,
                  srf=srf, on=on)
+
+
+def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
+    r"""Fewest shifts that cover an hourly staffing curve.
+
+    The arguments and the result are those of R's ``shmin()``.
+
+    Notes
+    -----
+    :math:`\min \sum_j x_j` subject to :math:`\sum_{k<L} x_{(h-k) \bmod T}
+    \ge d_h` for every hour :math:`h` of a cyclic horizon of :math:`T`
+    hours, :math:`x_j \ge 0` whole, :math:`x_j = 0` at starts not allowed.
+    With partial sums :math:`y_t = \sum_{j\le t} x_j` and the total
+    :math:`S` fixed the constraints are difference constraints, decided
+    exactly by Bellman-Ford (no negative cycle); the least :math:`S` by
+    bisection between :math:`\max(\max d, \lceil \sum d / L\rceil)` and
+    :math:`\sum d` (Bartholdi, Orlin and Ratliff 1980). One shift length;
+    days off and rostering are not solved.
+
+    Examples
+    --------
+    >>> d = [6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10, 11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7]
+    >>> r = shmin(d, len=8)
+    >>> r["tot"], r["lb"]
+    (27, 26)
+    """
+    return jcall("shmin", dem=dem, len=len, start=start, srf=srf)
+
+
