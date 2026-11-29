@@ -85,3 +85,13 @@ test_that("rfprd refusals of a kept forest, moved into helpers", {
   b$cs <- b$cs[seq_len(b$cat[s] + 1L)]
   ec(b, sprintf("rfprd: `mdl`: node %d has a category split outside", s - 1L))
 })
+
+test_that("cstcut bootstrap replicates without a usable cut are NaN", {
+  s <- c(0.1, 0.4, 0.35, 0.8, 0.6, 0.2)
+  y <- c(0, 0, 1, 1, 1, 0)
+  r <- cstcut(s, y, ratio = 1, nboot = 50, seed = 1)
+  expect_identical(r$cutlo, 0.35)
+  expect_identical(r$cuthi, 0.35)
+  expect_identical(r$nboot, 50L)
+  expect_identical(dim(r$lo), c(1L, 9L))
+})
