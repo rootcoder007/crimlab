@@ -95,3 +95,12 @@ test_that("cstcut bootstrap replicates without a usable cut are NaN", {
   expect_identical(r$nboot, 50L)
   expect_identical(dim(r$lo), c(1L, 9L))
 })
+
+test_that("optbs: a perf that returns no numbers in a resample fails it", {
+  d <- data.frame(x = 1:20, y = (1:20) %% 3)
+  f <- function(z) mean(z$y)
+  p <- function(m, z) if (identical(z, d)) c(a = m) else TRUE
+  expect_error(optbs(f, p, d, nboot = 5, seed = 1),
+               "optbs: `fit` or `perf` failed in every resample.",
+               fixed = TRUE)
+})
