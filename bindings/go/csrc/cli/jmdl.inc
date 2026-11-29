@@ -1688,11 +1688,9 @@ bool qntreg(Ctx &c, Val &out) {
     // .qntbt()
     const std::size_t G = rows.size(), nb = sat<std::size_t>(nboot);
     Vec u;
-    try {
-      u.assign(nb * G, 0.0);
-    } catch (const std::bad_alloc &) {
-      return c.fail("not enough memory for this size.");
-    }
+    // a failed allocation is answered at clab_jrun() ("qntreg: not enough
+    // memory for this size."), or by the new-handler without exceptions
+    u.assign(nb * G, 0.0);
     clab_unif(seed, sat<int>(nb * G), u.data());
     std::vector<Vec> est;
     for (std::size_t r = 0; r < nb; ++r) {

@@ -1255,6 +1255,31 @@ inline Node grow(const Sc &g, const std::vector<Bin> &bn, const std::vector<int>
   return t;
 }
 
+// The model lrprd() forecasts from (R/lrprd.R): the tree of nodes from 1
+// (NA at a leaf) with indices from 0, -1 and 0 at the leaves; v the
+// action (an integer) or the estimate (NA null) of each leaf.
+inline Val pqmdl(const char *kind, const std::vector<std::string> &nm, const std::vector<double> &col,
+                 const std::vector<double> &cut, const std::vector<double> &lft, const std::vector<double> &rgt,
+                 const std::vector<double> &v, bool act) {
+  std::vector<int> vr, l, r;
+  std::vector<double> ct, e;
+  for (std::size_t k = 0; k < col.size(); ++k) {
+    const bool sp = !std::isnan(col[k]);
+    vr.push_back(sp ? sat<int>(col[k]) - 1 : -1);
+    l.push_back(sp ? sat<int>(lft[k]) - 1 : -1);
+    r.push_back(sp ? sat<int>(rgt[k]) - 1 : -1);
+    ct.push_back(sp ? cut[k] : 0.0);
+    e.push_back(sp ? 0.0 : v[k]);
+  }
+  Val m = jlrn::mhead(kind, nm);
+  put(m, "var", jlrn::ivs(vr));
+  put(m, "cut", vauto(ct));
+  put(m, "lft", jlrn::ivs(l));
+  put(m, "rgt", jlrn::ivs(r));
+  put(m, act ? "act" : "est", unbox(jlrn::nulls(e)));
+  return m;
+}
+
 struct Flat {
   std::vector<double> node, col, cut, left, right, action, n, total;
   std::vector<int> var;
@@ -1354,6 +1379,7 @@ bool poltr(Ctx &c, Val &out) {
   put(out, "depth", vnum(dp[0]));
   put(out, "exact", vbool(ex));
   put(out, "names", unbox(vstrs(nm)));
+  put(out, "mdl", pqmdl("poltr", nm, f.col, f.cut, f.left, f.right, f.action, true));
   return true;
 }
 
@@ -1810,6 +1836,7 @@ bool ctrhon(Ctx &c, Val &out) {
   put(out, "crit", vnum(crit));
   put(out, "names", unbox(vstrs(nm)));
   put(out, "level", vnum(lv));
+  put(out, "mdl", pqmdl("ctrhon", nm, t.col, t.cut, t.left, t.right, e2, false));
   return true;
 }
 
