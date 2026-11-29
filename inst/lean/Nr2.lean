@@ -53,16 +53,6 @@ namespace Crimlab.Nr2
 
 open Finset Matrix
 
-/-- apcie(): the intrinsic estimator b - (B0'b / B0'B0) B0 is orthogonal to
-the null vector B0 of the design. -/
-theorem ie_orth {p : ℕ} (b B : Fin p → ℝ) (hB : ∑ k, B k * B k ≠ 0) :
-    ∑ k, (b k - (∑ q, B q * b q) / (∑ q, B q * B q) * B k) * B k = 0 := by
-  have e : ∑ k, (b k - (∑ q, B q * b q) / (∑ q, B q * B q) * B k) * B k =
-      ∑ k, B k * b k - (∑ q, B q * b q) / (∑ q, B q * B q) * ∑ k, B k * B k := by
-    rw [mul_sum, ← sum_sub_distrib]
-    exact sum_congr rfl fun k _ => by ring
-  rw [e, div_mul_cancel₀ _ hB, sub_self]
-
 /-- apcie(): the effect code of level lev in column l: 1 if lev = l, 0 for
 the other non-last levels, -1 for the last level. -/
 def ecode (nl lev l : ℕ) : ℝ := if lev < nl - 1 then (if lev = l then 1 else 0) else -1
@@ -77,33 +67,6 @@ j < np lies in 0..na+np-2. -/
 theorem coh_mem (na np i j : ℤ) (hi : 0 ≤ i ∧ i < na) (hj : 0 ≤ j ∧ j < np) :
     0 ≤ j - i + na - 1 ∧ j - i + na - 1 < na + np - 1 := by
   omega
-
-/-- dstntst(): with pe = sum w y / sum w, sum w (y - m)^2 = Q + (sum w)(m - pe)^2
-for every m, Q = sum w (y - pe)^2. -/
-theorem cochq_decomp {g : ℕ} (w y : Fin g → ℝ) (hw : ∑ i, w i ≠ 0) (m : ℝ) :
-    ∑ i, w i * (y i - m) ^ 2 =
-      ∑ i, w i * (y i - (∑ i', w i' * y i') / ∑ i', w i') ^ 2 +
-        (∑ i, w i) * (m - (∑ i', w i' * y i') / ∑ i', w i') ^ 2 := by
-  set pe := (∑ i', w i' * y i') / ∑ i', w i'
-  have h0 : ∑ i, w i * (y i - pe) = 0 := by
-    have : ∑ i, w i * (y i - pe) = ∑ i, w i * y i - (∑ i, w i) * pe := by
-      rw [sum_mul, ← sum_sub_distrib]
-      exact sum_congr rfl fun i _ => by ring
-    rw [this, mul_div_cancel₀ _ hw, sub_self]
-  have e : ∀ i, w i * (y i - m) ^ 2 = w i * (y i - pe) ^ 2 + 2 * (pe - m) * (w i * (y i - pe)) +
-      w i * (m - pe) ^ 2 := by
-    intro i
-    ring
-  simp only [e, sum_add_distrib, ← mul_sum, ← sum_mul, h0]
-  ring
-
-/-- dstntst(): the pooled estimate minimises the weighted sum of squares
-(positive weights). -/
-theorem cochq_min {g : ℕ} (w y : Fin g → ℝ) (hw : 0 < ∑ i, w i) (m : ℝ) :
-    ∑ i, w i * (y i - (∑ i', w i' * y i') / ∑ i', w i') ^ 2 ≤ ∑ i, w i * (y i - m) ^ 2 := by
-  rw [cochq_decomp w y hw.ne' m]
-  have := mul_nonneg hw.le (sq_nonneg (m - (∑ i', w i' * y i') / ∑ i', w i'))
-  linarith
 
 /-- dstntst(): I^2 = max(0, (Q - df)/Q) lies in [0, 1]. -/
 theorem i2_mem (q df : ℝ) (hq : 0 < q) (hdf : 0 ≤ df) :
@@ -296,16 +259,6 @@ theorem gc_noint {n p : ℕ} (hn : 0 < n) (x : Fin n → Fin p → ℝ) (c0 c1 :
     nsmul_eq_mul]
   field_simp
 
-/-- exprspplr(): theta = sum V U / sum V^2 of the cross-fitted residuals
-solves the orthogonal (Neyman) moment sum (U - theta V) V = 0. -/
-theorem dml_moment {m : ℕ} (U V : Fin m → ℝ) (h : ∑ i, V i * V i ≠ 0) :
-    ∑ i, (U i - (∑ i', V i' * U i') / (∑ i', V i' * V i') * V i) * V i = 0 := by
-  have e : ∑ i, (U i - (∑ i', V i' * U i') / (∑ i', V i' * V i') * V i) * V i =
-      ∑ i, V i * U i - (∑ i', V i' * U i') / (∑ i', V i' * V i') * ∑ i, V i * V i := by
-    rw [mul_sum, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => by ring
-  rw [e, div_mul_cancel₀ _ h, sub_self]
-
 /-- ibench(): for the logistic e = 1/(1 + exp(-eta)) the weight e/(1 - e)
 of the code is exp(eta). -/
 theorem odds_exp (eta : ℝ) :
@@ -325,15 +278,6 @@ theorem ess_le {m : ℕ} (w : Fin m → ℝ) (hw : 0 < ∑ i, w i ^ 2) : (∑ i,
   simp only [card_univ, Fintype.card_fin] at hcs
   rw [div_le_iff₀ hw]
   exact hcs
-
-/-- ccepnl(): the unit estimates' deviations from the mean-group estimate
-sum to 0. -/
-theorem mg_dev {nu : ℕ} (hn : 0 < nu) (b : Fin nu → ℝ) : ∑ i, (b i - (∑ i', b i') / nu) = 0 := by
-  have hn' : (nu : ℝ) ≠ 0 := by positivity
-  rw [sum_sub_distrib]
-  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-  field_simp
-  ring
 
 /-- ccepnl(): the mean-group variance sum (b_i - m)^2 / (nu (nu - 1)) is
 not negative. -/

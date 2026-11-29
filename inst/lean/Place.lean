@@ -75,12 +75,6 @@ theorem ma_weights (p : ℝ) (hp : p ≠ 0) : 2 * (1 / (2 * p)) + (p - 1) * (1 /
   field_simp
   ring
 
-/-- Seasonal figures centred on their mean sum to 0. -/
-theorem seasonal_sum {S : ℕ} (f : Fin S → ℝ) (hS : 0 < S) : ∑ s, (f s - (∑ u, f u) / S) = 0 := by
-  have h : (S : ℝ) ≠ 0 := by positivity
-  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    mul_div_cancel₀ _ h, sub_self]
-
 /-- The strength max(0, 1 - a / b) of a component lies in [0, 1]. -/
 theorem strength_mem (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     0 ≤ max 0 (1 - a / b) ∧ max 0 (1 - a / b) ≤ 1 := by

@@ -34,12 +34,6 @@ noncomputable section
 
 namespace Crimlab.Predict
 
-/-- The contributions along one order add up to the prediction at the
-person's values, v(p), less that at the reference row, v(0). -/
-theorem shap_efficiency (v : ℕ → ℝ) (p : ℕ) :
-    ∑ j ∈ Finset.range p, (v (j + 1) - v j) = v p - v 0 :=
-  Finset.sum_range_sub v p
-
 /-- Partial dependence of an additive model a + b(rest) at a value whose
 own term is a: a plus the mean of the rest. -/
 theorem pdp_additive {n : ℕ} (a : ℝ) (b : Fin n → ℝ) (hn : 0 < n) :
@@ -57,11 +51,6 @@ theorem ale_effect {m : ℕ} (a1 a0 : ℝ) (b : Fin m → ℝ) (hm : 0 < m) :
   simp
   field_simp
 
-/-- Accumulated local effects telescope to a(z_k) - a(z_0). -/
-theorem ale_additive (a : ℕ → ℝ) (k : ℕ) :
-    ∑ l ∈ Finset.range k, (a (l + 1) - a l) = a k - a 0 :=
-  Finset.sum_range_sub a k
-
 /-- A map that is hot everywhere has an accuracy index of 1. -/
 theorem pai_all (N A : ℝ) (hN : N ≠ 0) (hA : A ≠ 0) : N / N / (A / A) = 1 := by
   rw [div_self hN, div_self hA, div_one]
@@ -73,11 +62,6 @@ theorem pai_le (nh N a A : ℝ) (hN : 0 < N) (ha : 0 < a) (hA : 0 < A) (h : nh �
   have e : A / a * (a / A) = 1 := by field_simp
   rw [e, div_le_one hN]
   exact h
-
-/-- The efficiency index lies in [0, 1]. -/
-theorem pei_mem (nh nmax : ℝ) (h0 : 0 ≤ nh) (h1 : nh ≤ nmax) :
-    0 ≤ nh / nmax ∧ nh / nmax ≤ 1 :=
-  ⟨div_nonneg h0 (h0.trans h1), div_le_one_of_le₀ h1 (h0.trans h1)⟩
 
 /-- A partial area by trapezoids is at most the last false alarm rate. -/
 theorem pauc_le (f h : ℕ → ℝ) (m : ℕ) (f0 : f 0 = 0) (hf : ∀ r, f r ≤ f (r + 1))

@@ -76,11 +76,6 @@ theorem split_gain (a b : Fin K → ℝ) (A B : ℝ) (hA : 0 < A) (hB : 0 < B) :
     exact Finset.sum_le_sum fun k _ => split_term (a k) (b k) A B hA hB
   linarith
 
-/-- A vote margin lies in [-1, 1]. -/
-theorem margin_mem (v u : ℝ) (v0 : 0 ≤ v) (v1 : v ≤ 1) (u0 : 0 ≤ u) (u1 : u ≤ 1) :
-    -1 ≤ v - u ∧ v - u ≤ 1 := by
-  constructor <;> linarith
-
 /-- With two classes the margin is 2 v - 1. -/
 theorem margin_two (v : ℝ) : v - (1 - v) = 2 * v - 1 := by
   ring

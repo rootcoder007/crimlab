@@ -145,12 +145,6 @@ theorem check_scale (tau e c : ℝ) (hc : 0 < c) : check tau (c * e) = c * check
     simp [h, this]
     ring
 
-/-- A partial effect on the probability scale, the difference of two
-probabilities, lies in [-1, 1]. -/
-theorem prob_diff_mem (p q : ℝ) (p0 : 0 ≤ p) (p1 : p ≤ 1) (q0 : 0 ≤ q) (q1 : q ≤ 1) :
-    -1 ≤ p - q ∧ p - q ≤ 1 := by
-  constructor <;> linarith
-
 /-- The share of the latent variance due to a random intercept of variance
 s2 in a probit, s2 / (1 + s2), lies in [0, 1). -/
 theorem probit_icc_mem (s2 : ℝ) (h : 0 ≤ s2) : 0 ≤ s2 / (1 + s2) ∧ s2 / (1 + s2) < 1 := by

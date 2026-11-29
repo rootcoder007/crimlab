@@ -41,6 +41,7 @@
       positive for v other than 0.
 -/
 import Mathlib
+import Base
 
 set_option linter.style.longLine false
 set_option linter.style.header false
@@ -48,6 +49,8 @@ set_option linter.style.header false
 noncomputable section
 
 namespace Crimlab.Prim
+
+open Crimlab.Base
 
 variable {n : ℕ}
 
@@ -385,23 +388,6 @@ ordered absolute deviations d, times a constant from 0. -/
 theorem mad_nonneg (d : ℕ → ℝ) (c h : ℝ) (hd : Monotone d) (h0 : 0 ≤ h) (hc : 0 ≤ c)
     (hp : ∀ j, 0 ≤ d j) : 0 ≤ c * q7 d h :=
   mul_nonneg hc ((hp _).trans (q7_mem d h hd h0).1)
-
-/-- The weighted mean. -/
-def wmean (w x : Fin n → ℝ) : ℝ := (∑ i, w i * x i) / ∑ i, w i
-
-/-- The weighted mean is at most any upper bound on the values. -/
-theorem wmean_le (w x : Fin n → ℝ) (M : ℝ) (hw : ∀ i, 0 ≤ w i) (hW : 0 < ∑ i, w i)
-    (h : ∀ i, x i ≤ M) : wmean w x ≤ M := by
-  unfold wmean
-  rw [div_le_iff₀ hW, Finset.mul_sum]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [hw i, h i]
-
-/-- The weighted mean is at least any lower bound on the values. -/
-theorem le_wmean (w x : Fin n → ℝ) (m : ℝ) (hw : ∀ i, 0 ≤ w i) (hW : 0 < ∑ i, w i)
-    (h : ∀ i, m ≤ x i) : m ≤ wmean w x := by
-  unfold wmean
-  rw [le_div_iff₀ hW, Finset.mul_sum]
-  exact Finset.sum_le_sum fun i _ => by nlinarith [hw i, h i]
 
 /-- Weights from 0 have a sum of squares at most the square of their sum. -/
 theorem sum_sq_le_sq_sum (w : Fin n → ℝ) (hw : ∀ i, 0 ≤ w i) :

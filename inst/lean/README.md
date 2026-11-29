@@ -1,7 +1,8 @@
 # Proofs
 
-The Lean 4 theorems `crimlab::proof()` names. Each file imports Mathlib and
-nothing else.
+The Lean 4 theorems `crimlab::proof()` names. Each file imports Mathlib;
+facts that several files use (the weighted mean, the inverse logit, shares
+and centred sums) are proved once in `Base.lean` and imported from there.
 
 To check them (the first run downloads a prebuilt Mathlib, about 5 GB):
 

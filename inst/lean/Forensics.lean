@@ -259,12 +259,6 @@ theorem any_match_eq (p : ℝ) (n : ℕ) :
     1 - ∏ _i ∈ range n, (1 - p) = 1 - (1 - p) ^ n := by
   rw [prod_const, card_range]
 
-/-- It lies in `[0, 1]`. -/
-theorem any_match_mem (p : ℝ) (n : ℕ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    0 ≤ 1 - (1 - p) ^ n ∧ 1 - (1 - p) ^ n ≤ 1 := by
-  have h0 : 0 ≤ 1 - p := by linarith
-  exact ⟨by linarith [pow_le_one₀ h0 (by linarith : 1 - p ≤ 1) (n := n)], by linarith [pow_nonneg h0 n]⟩
-
 /-- The kernel's form `−expm1(n log1p(−p))` is the same number for `p < 1`. -/
 theorem any_match_kernel (p : ℝ) (n : ℕ) (hp1 : p < 1) :
     -(Real.exp (n * Real.log (1 + -p)) - 1) = 1 - (1 - p) ^ n := by

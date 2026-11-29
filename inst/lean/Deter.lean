@@ -66,13 +66,6 @@ theorem fermi_mem (d K : ℝ) : 0 < 1 / (1 + Real.exp (d / K)) ∧ 1 / (1 + Real
 theorem fermi_half (K : ℝ) : 1 / (1 + Real.exp (0 / K)) = 1 / 2 := by
   norm_num
 
-/-- Noisy-OR detection lies in [0, 1]. -/
-theorem nor_mem (p : ℝ) (k : ℕ) (p0 : 0 ≤ p) (p1 : p ≤ 1) :
-    0 ≤ 1 - (1 - p) ^ k ∧ 1 - (1 - p) ^ k ≤ 1 := by
-  have h0 : 0 ≤ (1 - p) ^ k := pow_nonneg (by linarith) k
-  have h1 : (1 - p) ^ k ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
-  constructor <;> linarith
-
 /-- With no officer near nothing is seen; with one, the chance is p. -/
 theorem nor_small (p : ℝ) : 1 - (1 - p) ^ 0 = 0 ∧ 1 - (1 - p) ^ 1 = p := by
   constructor <;> ring

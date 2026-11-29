@@ -29,15 +29,6 @@ theorem simp_const (m : ℕ) (hm : 1 ≤ m) (S : ℝ) (hS : 0 < S) :
   field_simp
   ring
 
-/-- pswppod(): a point's detection 1 - prod_k (1 - p_k) over the tracks
-lies in [0, 1] when every p_k does. -/
-theorem det_mem {T : ℕ} (p : Fin T → ℝ) (h0 : ∀ k, 0 ≤ p k) (h1 : ∀ k, p k ≤ 1) :
-    0 ≤ 1 - ∏ k, (1 - p k) ∧ 1 - ∏ k, (1 - p k) ≤ 1 := by
-  have a := prod_nonneg fun k (_ : k ∈ univ) => (by linarith [h1 k] : 0 ≤ 1 - p k)
-  have b := prod_le_one₀ (s := univ) (fun k _ => (by linarith [h1 k] : 0 ≤ 1 - p k))
-    (fun k _ => (by linarith [h0 k] : 1 - p k ≤ 1))
-  constructor <;> linarith
-
 /-- pswppod(): with the end values a, b, the m odd and m - 1 even interior
 values all in [0, 1], the Simpson average lies in [0, 1]. -/
 theorem simp_mem (m : ℕ) (hm : 1 ≤ m) (S : ℝ) (hS : 0 < S) (a b : ℝ) (o : Fin m → ℝ) (e : Fin (m - 1) → ℝ)

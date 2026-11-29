@@ -28,10 +28,6 @@ noncomputable section
 
 namespace Crimlab.Weights
 
-/-- Weights divided by their sum add up to 1. -/
-theorem normalise {k : ℕ} (w : Fin k → ℝ) (h : ∑ i, w i ≠ 0) : ∑ i, w i / ∑ j, w j = 1 := by
-  rw [← Finset.sum_div, div_self h]
-
 /-- Posterior group probabilities pi_k L_k / sum_l pi_l L_l sum to 1. -/
 theorem posterior_sum {k : ℕ} (p L : Fin k → ℝ) (h : ∑ l, p l * L l ≠ 0) :
     ∑ j, p j * L j / ∑ l, p l * L l = 1 := by

@@ -5,9 +5,9 @@
 
   * The weighted mean centre minimises the weighted sum of squared
     distances (cgstat(), sdell()): coordinate by coordinate,
-        ∑ w (x − c)² = ∑ w (x − m)² + W (m − c)²     (parallel_axis)
-    with m the weighted mean and W the total weight, so with non-negative
-    weights the sum is smallest at c = m (mean_minimises), and in the plane
+        ∑ w (x − c)² = ∑ w (x − m)² + W (m − c)²
+    with m the weighted mean and W the total weight (Base.parallel_axis), so
+    for W > 0 the sum is smallest at c = m (Base.mean_minimises), and in the plane
     the mean centre minimises the sum of squared distances
     (mean_centre_minimises).
   * The local Moran statistics of lmorn() add up to S0 times global
@@ -26,6 +26,7 @@
   expectations, which are statements about a Poisson process.
 -/
 import Mathlib
+import Base
 
 set_option linter.style.longLine false
 set_option linter.style.header false
@@ -35,46 +36,17 @@ open Finset
 
 namespace Crimlab.Spatial
 
+open Crimlab.Base
+
 variable {ι : Type*} [Fintype ι]
 
-/-- The weighted sum of squared deviations of `x` from `c`. -/
-def ssq (w x : ι → ℝ) (c : ℝ) : ℝ := ∑ i, w i * (x i - c) ^ 2
-
-/-- The weighted mean of `x`. -/
-def wmean (w x : ι → ℝ) : ℝ := (∑ i, w i * x i) / ∑ i, w i
-
-lemma ssq_expand (w x : ι → ℝ) (a : ℝ) :
-    ssq w x a = (∑ i, w i * x i ^ 2) - 2 * a * (∑ i, w i * x i) + a ^ 2 * ∑ i, w i := by
-  unfold ssq
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl (fun i _ => by ring)
-
-/-- The parallel-axis identity: deviations about any point are those about
-the weighted mean plus the total weight times the squared offset. -/
-theorem parallel_axis (w x : ι → ℝ) (hW : ∑ i, w i ≠ 0) (c : ℝ) :
-    ssq w x c = ssq w x (wmean w x) + (∑ i, w i) * (wmean w x - c) ^ 2 := by
-  rw [ssq_expand, ssq_expand]
-  unfold wmean
-  field_simp
-  ring
-
-/-- With non-negative weights the weighted mean minimises the weighted sum
-of squared deviations. -/
-theorem mean_minimises (w x : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hW : ∑ i, w i ≠ 0) (c : ℝ) :
-    ssq w x (wmean w x) ≤ ssq w x c := by
-  rw [parallel_axis w x hW c]
-  have : 0 ≤ (∑ i, w i) * (wmean w x - c) ^ 2 :=
-    mul_nonneg (Finset.sum_nonneg (fun i _ => hw i)) (sq_nonneg _)
-  linarith
-
-/-- In the plane: the weighted mean centre minimises the weighted sum of
-squared distances. -/
-theorem mean_centre_minimises (w x y : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hW : ∑ i, w i ≠ 0)
-    (cx cy : ℝ) :
+/-- cgstat(): in the plane the weighted mean centre minimises the weighted
+sum of squared distances, for any weights with a positive total. -/
+theorem mean_centre_minimises (w x y : ι → ℝ) (hW : 0 < ∑ i, w i) (cx cy : ℝ) :
     ∑ i, w i * ((x i - wmean w x) ^ 2 + (y i - wmean w y) ^ 2) ≤
       ∑ i, w i * ((x i - cx) ^ 2 + (y i - cy) ^ 2) := by
-  have hx := mean_minimises w x hw hW cx
-  have hy := mean_minimises w y hw hW cy
+  have hx := mean_minimises w x hW cx
+  have hy := mean_minimises w y hW cy
   unfold ssq at hx hy
   have e1 : ∑ i, w i * ((x i - wmean w x) ^ 2 + (y i - wmean w y) ^ 2) =
       (∑ i, w i * (x i - wmean w x) ^ 2) + ∑ i, w i * (y i - wmean w y) ^ 2 := by

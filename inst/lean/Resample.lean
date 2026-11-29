@@ -96,10 +96,4 @@ theorem split_ss_nonneg (i k C : ℝ) (hi : 0 < i) (hk : i < k) : 0 ≤ k * C ^ 
   have : 0 < k := by linarith
   positivity
 
-/-- The block weights m_b / N of the stratified difference in means sum
-to 1. -/
-theorem block_weights {B : ℕ} (m : Fin B → ℝ) (h : ∑ b, m b ≠ 0) :
-    ∑ b, m b / ∑ c, m c = 1 := by
-  rw [← Finset.sum_div, div_self h]
-
 end Crimlab.Resample
