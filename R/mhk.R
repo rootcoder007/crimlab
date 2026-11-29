@@ -48,6 +48,22 @@
 #' The Omori kernel is the branching ratio times a Lomax density:
 #' `proof("etasf")`.
 #'
+#' @section Setting and notation:
+#' Events \eqn{i = 1, \dots, n}{i = 1, ..., n} at times \eqn{t_i} with
+#' marks \eqn{m_i}; \eqn{\lambda(t)}{lambda(t)}, \eqn{\mu}{mu}, \eqn{K},
+#' \eqn{\alpha}{alpha}, \eqn{c}, \eqn{p}, \eqn{m_0} as above; \eqn{q} the
+#' parameters, \eqn{\ell}{l} the log-likelihood.
+#'
+#' @section Algorithm:
+#' The likelihood and its gradient by a direct sum over earlier events
+#' (\eqn{O(n^2)}); BFGS from two starts (or `start`), the better kept;
+#' standard errors from the numerical Hessian of the analytic gradient.
+#'
+#' @section Assumptions:
+#' The events follow the ETAS process on the window (constant background,
+#' the Omori decay, the exponential mark effect), started empty; the
+#' standard errors are large-sample.
+#'
 #' @param times Event times: numbers sorted in `[0, hor]`, at least 10.
 #' @inheritParams hwksim
 #' @param mag `NULL` or the mark of each event: finite numbers.
@@ -123,6 +139,17 @@ print.etasf <- function(x, ...) {
 #' Errors: fewer than 10 times, times not sorted or outside `[0, hor]`,
 #' more than 10 types, a `beta` not above 0, a `start` with a value not
 #' above 0.
+#'
+#' @section Setting and notation:
+#' Events \eqn{i} at times \eqn{t_i} of types \eqn{c_i \in \{1, \dots,
+#' k\}}{c_i in {1, ..., k}}; \eqn{\mu_c}{mu_c}, \eqn{A = (A_{cl})}{A},
+#' \eqn{\beta}{beta}, \eqn{n_c} as above; `rad` the spectral radius of
+#' \eqn{A}.
+#'
+#' @section Assumptions:
+#' A multivariate Hawkes process with exponential kernels of one shared
+#' decay and constant backgrounds, on the window, started empty;
+#' stationarity needs `rad` below 1. Standard errors are large-sample.
 #'
 #' @param type The type of each event: labels, at most 10 types.
 #' @inheritParams hwksim
@@ -205,6 +232,16 @@ print.mvhwk <- function(x, ...) {
 #' without `win`, `at` without columns `t`, `x` and `y` of one length,
 #' `par` or `start` with `mu`, `beta` or `sigma` not above 0 (or a
 #' `start` with `eta` not below 1).
+#'
+#' @section Setting and notation:
+#' Events \eqn{i} at times \eqn{t_i} and places \eqn{(x_i, y_i)} in the
+#' window \eqn{W} of area \eqn{|W|}; \eqn{\mu}{mu}, \eqn{\eta}{eta},
+#' \eqn{\beta}{beta}, \eqn{\sigma}{sigma} as above.
+#'
+#' @section Assumptions:
+#' The space-time Hawkes process with a constant background, exponential
+#' lags and circular normal offsets, the offspring mass taken as 1 inside
+#' the window (an edge approximation); standard errors are large-sample.
 #'
 #' @param x,y The places of the events: finite numbers in planar units.
 #' @param hor The end of the window in time: one positive number.
