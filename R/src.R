@@ -97,6 +97,22 @@
 #' libraries can. R's fetching of a large file in chunks that a later call
 #' continues is R's alone: elsewhere a file comes in one request, tried
 #' again as R tries it.
+#'
+#' @section Requests:
+#' Each call makes these HTTP GET requests and nothing else (no key, no
+#' cookie, no cache): `ckanres()` `<portal>/api/3/action/package_show?id=`;
+#' `ckanls()` `<portal>/api/3/action/package_search?q=&rows=`; `socres()`
+#' `https://<domain>/api/views/<id>.json`; `arcres()` `<layer>?f=json`
+#' and `<layer>/query?where=1=1&returnCountOnly=true&f=json`; `scres()`
+#' `https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/`
+#' `<pid>/<lang>`; `srcurl()` the request of its source's kind (none for a
+#' page or a portal); `srcget()` `url` itself, written to `dest.part` and
+#' renamed to `dest` only when complete. A metadata request waits at most
+#' 60 seconds. When a portal is unreachable, slow or answers with an error
+#' or with something that is not its JSON, the call stops with an error
+#' naming the host; nothing is returned and no file is left at `dest`.
+#' `srcls()` makes no request.
+#'
 #' @section Large files and poor connections:
 #' `srcget()` tries a failed request again and fetches a large file in
 #' chunks that a later call continues; see this section of [odtab()].
@@ -105,26 +121,34 @@
 #'   `"https://data.ontario.ca"`.
 #' @param id A dataset's identifier on its portal: a CKAN package name or
 #'   id, a Socrata four-by-four (`"ijzp-q8t2"`).
-#' @param q Search words.
-#' @param rows The most datasets `ckanls()` returns, 1 to 1000.
+#' @param q Search words, one string.
+#' @param rows The most datasets `ckanls()` returns, a whole number from 1
+#'   to 1000 (default 50).
 #' @param domain The host of a Socrata portal, such as
 #'   `"data.cityofchicago.org"`.
 #' @param layer The address of an ArcGIS feature layer, ending in its
 #'   number (`.../FeatureServer/0`).
 #' @param url The address to download.
 #' @param dest The file to write.
-#' @param over `TRUE` replaces `dest` when it exists.
-#' @param wait The seconds to wait for the file (`getOption("timeout")`
-#'   when that is longer).
+#' @param over `TRUE` replaces `dest` when it exists; `FALSE` (default)
+#'   refuses.
+#' @param wait The seconds to wait for the file, one positive number
+#'   (default 600; `getOption("timeout")` when that is longer).
 #' @param key A source's key, as `srcls()` lists it.
 #' @return `ckanres()` a data frame with a row per file: `name`, `format`,
-#'   `url`, `modified` and `bytes` (`NA` where the portal does not say).
-#'   `ckanls()` a data frame with a row per dataset: `id`, `title`, `files`
-#'   (their number) and `licence`. `socres()` and `arcres()` a list:
-#'   `name`, `url` (the CSV export, or the GeoJSON query), `columns` (their
-#'   names), `updated` (a `POSIXct`, or `NA`), and for a layer `rows` and
-#'   `max`. `srcget()`, invisibly, a list: `path`, `bytes`, `sha256` and
-#'   `url`. `scres()` the address of the table's zipped CSV file.
+#'   `url` and `modified` (character, as the portal writes them; `modified`
+#'   is the last-modified time, else the creation time, as text) and
+#'   `bytes` (numeric; `NA` where the portal does not say).
+#'   `ckanls()` a data frame with a row per dataset: `id` and `title`
+#'   (character), `files` (integer, their number) and `licence`
+#'   (character, the portal's licence title). `socres()` and `arcres()` a
+#'   list: `name` (character), `url` (the CSV export, or the GeoJSON
+#'   query of every row and field), `columns` (character, their names),
+#'   `updated` (a `POSIXct`, or `NA`), and for a layer `rows` and `max`
+#'   (numeric: the row count and the most rows one query returns).
+#'   `srcget()`, invisibly, a list: `path` (character), `bytes` (numeric,
+#'   file size), `sha256` (character, 64 hexadecimal digits) and `url`.
+#'   `scres()` the address of the table's zipped CSV file (one string).
 #'   `srcls()` a data frame: `key`, `publisher`, `what`, `kind` (`"ckan"`,
 #'   `"socrata"`, `"arcgis"`, `"statcan"`, `"url"` or `"page"`), `portal`
 #'   and `id`. `srcurl()` one address: for a CKAN dataset the first CSV
@@ -409,11 +433,19 @@ scres <- function(pid, lang = c("en", "fr")) {
 #' Errors: `pat` not one non-empty string or not a valid regular
 #' expression; those of [odls()].
 #'
+#' The list is read from the service's manifest, one GET of
+#' `<base>/manifest.json` (waiting at most 60 seconds), and filtered to
+#' the keys starting `statcan_indigenous/` or `census2021_ipp/`; when the
+#' service cannot be reached the call stops with an error and returns
+#' nothing. No table is downloaded.
+#'
 #' @param pat A regular expression matched against the descriptions
-#'   without regard to case, or `NULL` (all tables).
+#'   without regard to case, or `NULL` (the default: all tables).
 #' @inheritParams odtab
-#' @return A data frame with a row per table: `key`, `rows`,
-#'   `description`, `licence` and `source`.
+#' @return A data frame with a row per table: `key` (character, the
+#'   [odtab()] key), `rows` (numeric, the table's row count as the
+#'   manifest states it), `description`, `licence` and `source`
+#'   (character, from the manifest; `""` where it states none).
 #' @references
 #'   Statistics Canada. *Indigenous Population Profile, 2021 Census of
 #'   Population*. Ottawa.
@@ -527,10 +559,21 @@ indtabs <- function(
 #' @param name The subject: `"health"`, `"mentalhealth"`, `"wellbeing"`,
 #'   `"suicide"`, `"censuspop"`, `"censushh"`, `"lifeexp"` or
 #'   `"infantmort"`.
-#' @param load `TRUE` loads the first table found, with [odtab()].
+#' The rule: the rows of [indtabs()] whose description matches, without
+#' regard to case, the regular expression of the subject: `health`
+#' `"health indicator|chronic condition|health characteristic"`,
+#' `mentalhealth` `"mental health"`, `wellbeing`
+#' `"well-?being|life satisfaction"`, `suicide` `"suicid"`, `censuspop`
+#' `"population|identity"`, `censushh` `"household|dwelling"`, `lifeexp`
+#' `"life expectancy"`, `infantmort` `"infant mortal"`; for `censuspop`
+#' and `censushh` only the keys starting `census2021_ipp/` are kept.
+#' "First" is the first in the manifest's order.
+#'
+#' @param load `FALSE` (default) lists; `TRUE` loads the first table
+#'   found, with [odtab()].
 #' @inheritParams odtab
-#' @return The rows of [indtabs()] for the subject; with `load = TRUE`,
-#'   the first of those tables as a data frame.
+#' @return The rows of [indtabs()] for the subject (same columns); with
+#'   `load = TRUE`, the first of those tables as [odtab()] returns it.
 #' @references
 #'   Statistics Canada. *Indigenous Population Profile, 2021 Census of
 #'   Population*. Ottawa.
@@ -620,13 +663,22 @@ indiex <- function(
 #' [ovrtxt()] then gives its text and [ovrpar()] codes it into fields.
 #'
 #' The report number is the `drid` in the address of a report's page. The
-#' Unit publishes each report in English and in French.
+#' Unit publishes each report in English and in French. The request is one
+#' GET of `https://www.siu.on.ca/<lang>/directors_report_details.php?drid=`
+#' `<drid>`, through [srcget()]; the page is saved as served, and nothing
+#' checks that it holds a report (a number with no report gives whatever
+#' page the Unit serves for it). The page is the Unit's: its use is
+#' governed by the terms stated on the Unit's site; the package holds no
+#' report. When the site cannot be reached, the call stops with the error
+#' of [srcget()] and leaves no file at `dest`.
 #'
 #' Errors: `drid` not one positive whole number; `lang` not `"en"` or
 #' `"fr"`; those of [srcget()].
 #'
 #' @param drid The report number: one positive whole number.
 #' @param lang `"en"` (the default) or `"fr"`.
+#' @param wait The seconds to wait for the page, one positive number
+#'   (default 120).
 #' @inheritParams ckanres
 #' @return As [srcget()]: invisibly, a list of `path`, `bytes`, `sha256`
 #'   and `url`.
