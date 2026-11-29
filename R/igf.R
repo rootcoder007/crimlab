@@ -53,6 +53,22 @@
 #' intervals near 0 or 100 per cent), and the independence it assumes is
 #' discussed above.
 #'
+#' @section Setting and notation:
+#' For a group, proxies \eqn{j = 1, \dots, k}{j = 1, ..., k} of a
+#' direction with published estimates \eqn{\hat p_j}{p_j} and limits
+#' \eqn{(l_j, u_j)}, \eqn{s_j} their implied standard errors,
+#' \eqn{\gamma}{conflvl} the confidence level, \eqn{\hat m}{m} the level
+#' of the direction.
+#'
+#' @section Algorithm:
+#' A closed form per group and direction.
+#'
+#' @section Assumptions:
+#' The published intervals are symmetric normal intervals at `conflvl`
+#' and the proxies of a direction are independent; both may fail, as said
+#' above. The proxies stand for the directions only as far as the user's
+#' choice of them does.
+#'
 #' @param data A data frame, one row per group and indicator.
 #' @param grp,ind,est,lower,upper Column names: the group, the indicator,
 #'   the estimate (percent) and its published limits.
@@ -189,6 +205,19 @@ format.mhcont <- function(x, ...) {
 #' dollars of its series: for another country, set \code{bounds} in its currency
 #' and read the result as a CWB-style score, not comparable with Canada's.
 #'
+#' @section Setting and notation:
+#' For one community: \eqn{y} the income per capita, \eqn{(a, b)} the
+#' bounds, and the four percentages of each component as named by the
+#' arguments; the components and the index are on 0 to 100.
+#'
+#' @section Algorithm:
+#' A closed form per community (row).
+#'
+#' @section Assumptions:
+#' The inputs are the census figures the index is defined on; the equal
+#' weights of the four components are the index's definition, not an
+#' estimate.
+#'
 #' @param incpercap Income per capita, in the dollars of the series' bounds.
 #' @param highsch20p,uni25p Percentages for education.
 #' @param notcro,nomajrep Percentages for housing.
@@ -297,6 +326,24 @@ format.cwbscr <- function(x, digits = 4L, ...) {
 #' handful of places gives little power; and a correlation is not a measure of
 #' the relationship the authors describe. It is a description of how the
 #' published indicators move together.
+#'
+#' @section Setting and notation:
+#' Places \eqn{i = 1, \dots, n}{i = 1, ..., n} with estimates \eqn{x_i},
+#' \eqn{y_i} and, optionally, published limits from which standard errors
+#' \eqn{s_{x,i}}{s_x,i}, \eqn{s_{y,i}}{s_y,i} are taken as in [mhcont()];
+#' \eqn{\rho}{rho} Spearman's correlation of the \eqn{x_i} and
+#' \eqn{y_i}, \eqn{R} = `reps`.
+#'
+#' @section Algorithm:
+#' \eqn{\rho}{rho} as the Pearson correlation of the ranks (average ranks
+#' on ties). The p-value over all \eqn{n!} orderings of \eqn{y} for \eqn{n
+#' \le 8}{n <= 8}, otherwise over \eqn{R} random orderings; the band over
+#' \eqn{R} normal draws of both indicators, all from `seed`.
+#'
+#' @section Assumptions:
+#' Under the null the orderings are exchangeable (no association across
+#' places); the band assumes normal, independent sampling errors with the
+#' published standard errors.
 #'
 #' @param data A data frame, one row per place.
 #' @param place Column of place names.
@@ -430,6 +477,19 @@ format.connassoc <- function(x, ...) {
 #' change is only as comparable as the two periods' questions and designs:
 #' Statistics Canada flags breaks in a series, and a change across one is not a
 #' change in the people.
+#'
+#' @section Setting and notation:
+#' For a group and indicator: \eqn{p_1}, \eqn{p_2} the published estimates
+#' of the periods `from` and `to`, \eqn{s_1}, \eqn{s_2} their standard
+#' errors (half the published interval over \eqn{z}), \eqn{z = z_{(1 +
+#' \gamma)/2}}{z = qnorm((1 + conflvl) / 2)}.
+#'
+#' @section Algorithm:
+#' A closed form per group and indicator.
+#'
+#' @section Assumptions:
+#' Independent samples in the two periods, normal sampling errors, and
+#' comparable questions and designs across the periods.
 #'
 #' @param data A data frame, one row per group, indicator and period.
 #' @param grp,ind,prd,est,lower,upper Column names: the change is in the
@@ -567,6 +627,20 @@ format.healchg <- function(x, ...) {
 #' otherwise, and it is never a ranking of Nations or communities on their
 #' culture. For Inuit regions, use Inuit data only.
 #'
+#' @section Setting and notation:
+#' For a group, indicators \eqn{i} with estimates \eqn{p_i}, standard
+#' errors \eqn{s_i} (from the published limits, as in [mhcont()]) and the
+#' given weights \eqn{w_i}.
+#'
+#' @section Algorithm:
+#' A closed form per group; the interval \eqn{\pm z}{+/- z} standard
+#' errors.
+#'
+#' @section Assumptions:
+#' Independent estimates (indicators from one survey share respondents,
+#' so the standard error is too small when they are positively
+#' correlated); the weights are the community's and are not tested.
+#'
 #' @param data A data frame, one row per group (or place) and indicator.
 #' @param grp,ind,est,lower,upper Column names; every indicator must be on one
 #'   scale (percent, for example: a rate per 1,000 beside a percentage makes the
@@ -683,6 +757,13 @@ format.commidx <- function(x, ...) {
 #' + D_g), defonly = {g : W_g = 0},}
 #' (`NA` for a group with neither). The counts are of indicators, not of
 #' their values or weights; a group with no rows is not listed.
+#'
+#' @section Algorithm:
+#' Counts of rows by group and side, then the shares above.
+#'
+#' @section Assumptions:
+#' The side of each indicator (wellness or distress) is as the
+#' [welprof()] result labels it.
 #'
 #' @param x A \code{\link{welprof}} result, whose rows are counted by side.
 #' @return A list of class \code{frmaud}: \code{bygrp} (a data frame of
