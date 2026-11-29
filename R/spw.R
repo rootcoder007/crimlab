@@ -10,6 +10,36 @@
 #' divides each unit's weights by their sum (a unit without neighbours keeps
 #' none), `"raw"` leaves them.
 #'
+#' @details
+#' For units \eqn{i = 1, \dots, n}{i = 1, ..., n} at points \eqn{s_i} with
+#' distance \eqn{d_{ij}} (`metric = "euclid"`: \eqn{\lVert s_i - s_j
+#' \rVert_2}{sqrt(dx^2 + dy^2)}; `"manhattan"`: \eqn{|\Delta x| + |\Delta
+#' y|}{|dx| + |dy|}; with `lonlat = TRUE` both are taken on the
+#' azimuthal equidistant projection of [eqproj()] about the centre of the
+#' points, in metres), the neighbour set \eqn{N(i)} is
+#' \deqn{N(i) = \begin{cases} \text{the } k \text{ units } j \ne i
+#' \text{ of smallest } d_{ij} & \text{knn} \\ \{j \ne i : d_{ij} \le d\}
+#' & \text{band} \\ \{j : j \in nb_i\} & \text{contig} \end{cases}}{N(i)
+#' = the k nearest j != i (knn); {j != i : d_ij <= d} (band); nb[[i]]
+#' (contig)}
+#' (for knn, ties at the \eqn{k}-th distance go to the lower row
+#' number, so \eqn{|N(i)| = k} exactly and the relation need not be
+#' symmetric). The raw and row-standardised weights are
+#' \deqn{w^{0}_{ij} = \begin{cases} 1 & \alpha = 0 \\ d_{ij}^{-\alpha} &
+#' \alpha > 0 \end{cases}, \qquad w_{ij} = \frac{w^0_{ij}}{\sum_{k \in
+#' N(i)} w^0_{ik}}\ (\text{row}), \quad w_{ij} = w^0_{ij}\
+#' (\text{raw}),}{w0_ij = 1 (alpha = 0) or d_ij^(-alpha) (alpha > 0); w_ij
+#' = w0_ij / sum_(k in N(i)) w0_ik (row), w_ij = w0_ij (raw),}
+#' for \eqn{j \in N(i)}{j in N(i)} and 0 otherwise, \eqn{\alpha} =
+#' `idw`. With row standardisation each unit with neighbours has weights
+#' summing to 1, so \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum w_ij} is the
+#' number of such units. Inverse-distance weights need every neighbour
+#' distance positive: two neighbours at the same place are refused. Only
+#' the pairs with \eqn{j \in N(i)}{j in N(i)} are returned (sparse form).
+#' The k nearest neighbours are found on a grid of cells holding about
+#' \eqn{k + 1} points each, searched ring by ring until no closer point
+#' can remain; the result is exact.
+#'
 #' @inheritParams cgstat
 #' @param type `"knn"`, `"band"` or `"contig"`.
 #' @param k For `"knn"`: the number of neighbours, from 1 to the number of
