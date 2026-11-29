@@ -55,6 +55,38 @@
 #' 9-1-1 calls within 15 seconds, 95 per cent within 20) with `t` in hours,
 #' so `lam` and `mu` must be per hour; see [opspre()] for a user's own.
 #'
+#' @section Lagged SIPP:
+#' With `lag`, the periods are taken as one cycle of equal periods of
+#' length \eqn{L} (`plen`, in the unit of time of the rates) with the rate
+#' constant within each and repeating, and one service rate \eqn{\mu}.
+#' `"mean"` staffs period \eqn{i} at the arrival rate shifted later by one
+#' mean service time, averaged over the period,
+#' \deqn{\tilde\lambda_i = \frac{1}{L}\int_{s_i}^{s_i + L} \lambda(u -
+#'   1/\mu)\, du,}{lam~_i = (1 / L) integral over the period of lam(u - 1 /
+#'   mu) du,}
+#' the lagged SIPP of Green, Kolesar and Soares (2001) as Green, Kolesar
+#' and Whitt (2007, section 4.1) describe it ("shift the arrival rate to
+#' the right by the mean service time before applying those simple
+#' stationary-model methods"). `"inf"` staffs at the mean of the
+#' infinite-server offered load of the cycle, \eqn{m(t) = \int_{-\infty}^t
+#' e^{-\mu(t - u)} \lambda(u)\, du}{m(t) = integral of exp(-mu (t - u))
+#' lam(u) du} (their equation 4.1 for exponential service), averaged over
+#' the period, \eqn{\tilde\lambda_i = \mu \bar m_i}{lam~_i = mu mbar_i}:
+#' with \eqn{m} entering period \eqn{i} at \eqn{m_0} and rate
+#' \eqn{\lambda_i}, \eqn{m(\tau) = \lambda_i/\mu + (m_0 -
+#' \lambda_i/\mu)e^{-\mu\tau}}{m = lam_i / mu + (m0 - lam_i / mu)
+#' exp(-mu tau)}, so \eqn{\bar m_i = \lambda_i/\mu + (m_0 -
+#' \lambda_i/\mu)(1 - e^{-\mu L})/(\mu L)}{mbar_i = lam_i / mu + (m0 -
+#' lam_i / mu)(1 - exp(-mu L)) / (mu L)}, and the periodic \eqn{m_0} of the
+#' first period is \eqn{A/(1 - e^{-\mu n L})}{A / (1 - exp(-mu n L))} with
+#' \eqn{A} the value after one cycle started from 0. The search of each
+#' period then runs at \eqn{\tilde\lambda_i}{lam~_i} (column `leff`).
+#' With rates constant within periods, "SIPP Max" (the largest rate in the
+#' period) is plain SIPP and is not a separate option. The tests solve the
+#' time-varying \eqn{M_t/M/c_t} queue's Kolmogorov equations on a cyclic
+#' example and show the lagged staffing meets the target in periods where
+#' plain SIPP does not.
+#'
 #' Errors: those of [erlq()]; `by` not one of the four; `tgt` outside (0,
 #' 1) for `"sl"`, `"pw"`, `"pab"` or not positive for `"wq"`; `by = "pab"`
 #' without `pat`; `cmax` below 1; no number of servers up to `cmax` meeting
@@ -69,6 +101,11 @@
 #'   (probability of waiting), `"wq"` (mean wait) or `"pab"` (share
 #'   abandoning, with `pat`).
 #' @param pat `NULL` (Erlang C) or the mean patience (Erlang A).
+#' @param lag `"none"` (plain SIPP), `"mean"` (rate lagged by a mean
+#'   service time) or `"inf"` (infinite-server offered load): see the
+#'   section.
+#' @param plen The length of each period in the unit of time of `lam`
+#'   (with `lag`): one positive number.
 #' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
 #'   list of values: the values are used for the arguments the call does
 #'   not give.
@@ -108,14 +145,17 @@
 #' @export
 erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
                    by = c("sl", "pw", "wq", "pab"), pat = NULL,
-                   cmax = NULL, pre = NULL, pfile = NULL,
-                   presets = NULL) {
+                   cmax = NULL, lag = c("none", "mean", "inf"), plen = 1,
+                   pre = NULL, pfile = NULL, presets = NULL) {
   fn <- "erlstf"
   .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
           environment(), presets)
   a <- .erlin(lam, mu, NULL, t, pat, fn)
   by <- .ckmarg("by", fn)
   tgt <- .erltgt(tgt, by, pat, fn)
+  lag <- .ckmarg("lag", fn)
+  lam0 <- a$lam
+  if (lag != "none") a$lam <- .erllag(a, lag, plen, fn)
   ld <- a$lam / a$mu
   cmax <- if (is.null(cmax)) {
     ceiling(max(ld)) + 10 * ceiling(sqrt(max(ld))) + 50
@@ -131,13 +171,15 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
     r[i, ] <- v[[2L]]
   }
   b <- if (by == "pw") .erlhw(tgt) else NA_real_
-  tab <- data.frame(per = a$per, lam = a$lam, mu = a$mu, c = cs, load = ld,
+  tab <- data.frame(per = a$per, lam = lam0, leff = a$lam, mu = a$mu,
+                    c = cs, load = ld,
                     occ = ld / cs, pb = r[, 1L], pw = r[, 2L], wq = r[, 3L],
                     lq = r[, 4L], sl = r[, 5L], pab = r[, 6L],
                     beta = ifelse(ld > 0, (cs - ld) / sqrt(ld), NA_real_),
                     csr = ceiling(ld + b * sqrt(ld)),
                     stringsAsFactors = FALSE)
-  structure(list(tab = tab, tgt = tgt, by = by, t = a$t, pat = pat,
+  structure(list(tab = tab, tgt = tgt, by = by, lag = lag, t = a$t,
+                 pat = pat,
                  model = if (is.null(pat)) "C" else "A", need = sum(cs)),
             class = "erlstf")
 }
@@ -152,6 +194,41 @@ print.erlstf <- function(x, ...) {
   print(format(d[, c("per", "lam", "load", "c", "pw", "wq", "sl", "pab")],
                digits = 4), row.names = FALSE)
   invisible(x)
+}
+
+#' The effective arrival rates of lagged SIPP for one cycle of periods.
+#' @noRd
+.erllag <- function(a, lag, plen, fn) {
+  if (length(unique(a$mu)) != 1L) {
+    .ckstop(fn, "`lag` needs one service rate `mu` for all periods")
+  }
+  plen <- .cknum(plen, "plen", fn, positive = TRUE)
+  mu <- a$mu[1L]
+  l <- a$lam
+  n <- length(l)
+  if (lag == "mean") {
+    # integral of the cyclic step function from 0 to x
+    cum <- c(0, cumsum(l * plen))
+    tl <- n * plen
+    f <- function(x) {
+      k <- floor(x / tl)
+      r <- x - k * tl
+      j <- pmin(floor(r / plen), n - 1)
+      k * cum[n + 1L] + cum[j + 1L] + (r - j * plen) * l[j + 1L]
+    }
+    s <- (seq_len(n) - 1) * plen - 1 / mu
+    return((f(s + plen) - f(s)) / plen)
+  }
+  e <- exp(-mu * plen)
+  m <- 0
+  for (i in seq_len(n)) m <- l[i] / mu + (m - l[i] / mu) * e
+  m <- m / (1 - exp(-mu * n * plen))
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    out[i] <- mu * (l[i] / mu + (m - l[i] / mu) * (1 - e) / (mu * plen))
+    m <- l[i] / mu + (m - l[i] / mu) * e
+  }
+  out
 }
 
 #' The target checked for its measure.

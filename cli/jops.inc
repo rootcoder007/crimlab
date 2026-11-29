@@ -56,6 +56,14 @@ nena15	erlstf	t	0.0041666666666666666	15 seconds in hours: give lam and mu per h
 nena20	erlstf	by	sl	share answered within t	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
 nena20	erlstf	tgt	0.94999999999999996	95%	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
 nena20	erlstf	t	0.0055555555555555558	20 seconds in hours: give lam and mu per hour	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
+amd5x8	rotcov	runs	5,2	five consecutive 8-hour shifts followed by two days off	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. iv
+amd5x8	rotcov	len	8	8-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. iv
+jax10	rotcov	runs	5,4,5,4,6,4	5 on, 4 off; 5 on, 4 off; 6 on, 4 off (Jacksonville, Florida, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 2
+jax10	rotcov	len	10	10-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 2
+pd7x8	rotcov	runs	7,2,7,2,7,3	7 consecutive 8-hour days, 2 off after two cycles, 3 off after the third (Pierce and Dunham 1992, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd7x8	rotcov	len	8	8-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd4x12	rotcov	runs	4,4	4 consecutive 12-hour days on, then 4 off (Pierce and Dunham 1992, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd4x12	rotcov	len	12	12-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
 )OPS";
 
 struct Orow {
@@ -494,6 +502,50 @@ inline double erlhw(double a) {
   return (lo + hi) / 2;
 }
 
+// .erllag(): the effective rates of lagged SIPP for one cycle.
+inline bool erllag(Ctx &c, Erl &e, int lg) {
+  for (double m : e.mu) {
+    if (m != e.mu[0]) return ckstop(c, "`lag` needs one service rate `mu` for all periods");
+  }
+  Nv pl;
+  CK(cknumd(c, "plen", 1, pl, -HUGE_VAL, HUGE_VAL, true));
+  const double L = pl[0], mu = e.mu[0];
+  const std::vector<double> l = e.lam;
+  const std::size_t n = l.size();
+  std::vector<double> out(n);
+  if (lg == 1) {
+    std::vector<double> cum(n + 1, 0.0);
+    double acc = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      acc += l[i] * L;
+      cum[i + 1] = acc;
+    }
+    const double tl = static_cast<double>(n) * L;
+    auto f = [&](double x) {
+      const double k = std::floor(x / tl);
+      const double r = x - k * tl;
+      const double j = std::min(std::floor(r / L), static_cast<double>(n - 1));
+      const std::size_t ji = static_cast<std::size_t>(j);
+      return k * cum[n] + cum[ji] + (r - j * L) * l[ji];
+    };
+    for (std::size_t i = 0; i < n; ++i) {
+      const double s0 = static_cast<double>(i) * L - 1 / mu;
+      out[i] = (f(s0 + L) - f(s0)) / L;
+    }
+  } else {
+    const double ex = std::exp(-mu * L);
+    double m = 0;
+    for (std::size_t i = 0; i < n; ++i) m = l[i] / mu + (m - l[i] / mu) * ex;
+    m = m / (1 - std::exp(-mu * static_cast<double>(n) * L));
+    for (std::size_t i = 0; i < n; ++i) {
+      out[i] = mu * (l[i] / mu + (m - l[i] / mu) * (1 - ex) / (mu * L));
+      m = l[i] / mu + (m - l[i] / mu) * ex;
+    }
+  }
+  e.lam = out;
+  return true;
+}
+
 bool erlstf(Ctx &c, Val &out) {
   Val pm;
   CK(opsset(c, "erlstf", pm));
@@ -507,6 +559,10 @@ bool erlstf(Ctx &c, Val &out) {
   if (k == 2 && tgt <= 0) return ckstop(c, "`tgt` must be positive");
   if (k != 2 && (tgt <= 0 || tgt >= 1)) return ckstop(c, "`tgt` must be a share in (0, 1)");
   if (k == 3 && !e.haspat) return ckstop(c, "`by = \"pab\"` needs `pat`, the mean patience");
+  int lg = 0;
+  CK(ckarg(c, "lag", {"none", "mean", "inf"}, lg));
+  const std::vector<double> lam0 = e.lam;
+  if (lg != 0) CK(erllag(c, e, lg));
   const std::size_t n = e.lam.size();
   std::vector<double> ld(n);
   double mx = -HUGE_VAL;
@@ -543,7 +599,16 @@ bool erlstf(Ctx &c, Val &out) {
     r[i] = v;
   }
   const double b = k == 1 ? erlhw(tgt) : 0;
-  Val tab = erltab(e, r);
+  Val tab0 = erltab(e, r);
+  Val tab;
+  for (std::size_t i = 0; i < tab0.k.size(); ++i) {
+    if (tab0.k[i] == "lam") {
+      put(tab, "lam", col(lam0));
+      put(tab, "leff", col(e.lam));
+    } else {
+      put(tab, tab0.k[i].c_str(), tab0.a[i]);
+    }
+  }
   std::vector<double> be(n), cs(n);
   double need = 0;
   for (std::size_t i = 0; i < n; ++i) {
@@ -557,6 +622,8 @@ bool erlstf(Ctx &c, Val &out) {
   put(out, "tgt", vnum(tgt));
   const char *bys[] = {"sl", "pw", "wq", "pab"};
   put(out, "by", vstr(bys[k]));
+  const char *lgs[] = {"none", "mean", "inf"};
+  put(out, "lag", vstr(lgs[lg]));
   put(out, "t", vnum(e.t));
   put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
   put(out, "model", vstr(e.haspat ? "A" : "C"));
@@ -1501,6 +1568,10 @@ bool hwfc(Ctx &c, Val &out) {
     }
     lv = e->n;
   }
+  Nv ns;
+  CK(cknumd(c, "nsim", 2000, ns, 10, 1e6, false, true));
+  int seed = 42;
+  CK(pq::rseed(c, 42, seed));
   const std::vector<double> &y = yv.v;
   if (static_cast<int>(y.size()) < 2 * f + 2) return ckstop(c, "`y` must have at least 2 `per` + 2 = %d values", 2 * f + 2);
   const bool mult = ty == 1;
@@ -1537,6 +1608,36 @@ bool hwfc(Ctx &c, Val &out) {
   }
   const Hwr r = hwrun(y, f, p, st, mult, trend);
   const double s2 = rvar(r.res), z = clab_qnorm((1 + lv) / 2);
+  std::vector<double> qlo, qhi;
+  if (mult) {
+    // .hwsim(): paths of the recursion with normal errors, path by path
+    const std::size_t ni = static_cast<std::size_t>(ns[0]), hk = static_cast<std::size_t>(h);
+    svk::rng g(seed);
+    std::vector<double> zz(ni * hk);
+    for (double &x : zz) x = g.norm();
+    std::vector<std::vector<double>> ys(hk, std::vector<double>(ni));
+    const double sg = std::sqrt(s2);
+    for (std::size_t j = 0; j < ni; ++j) {
+      double l0 = r.a, b0 = r.b;
+      std::vector<double> sv = r.s;
+      for (std::size_t k = 0; k < hk; ++k) {
+        const std::size_t i = k % static_cast<std::size_t>(f);
+        const double sm = sv[i];
+        const double yy = (l0 + b0) * sm + sg * zz[j * hk + k];
+        ys[k][j] = yy;
+        const double l1 = p[0] * (yy / sm) + (1 - p[0]) * (l0 + b0);
+        if (trend) b0 = p[1] * (l1 - l0) + (1 - p[1]) * b0;
+        sv[i] = p[2] * (yy / l1) + (1 - p[2]) * sm;
+        l0 = l1;
+      }
+    }
+    const double aq = (1 - lv) / 2;
+    for (std::size_t k = 0; k < hk; ++k) {
+      std::sort(ys[k].begin(), ys[k].end());
+      qlo.push_back(rquant(ys[k], aq, 7));
+      qhi.push_back(rquant(ys[k], 1 - aq, 7));
+    }
+  }
   std::vector<double> hh(static_cast<std::size_t>(h)), fit(hh.size()), lo(hh.size()), hi(hh.size());
   for (int k = 1; k <= h; ++k) {
     const double sv = r.s[static_cast<std::size_t>((k - 1) % f)];
@@ -1554,8 +1655,8 @@ bool hwfc(Ctx &c, Val &out) {
     const std::size_t i = static_cast<std::size_t>(k - 1);
     hh[i] = k;
     fit[i] = ft;
-    lo[i] = mult ? NA : ft - z * std::sqrt(v);
-    hi[i] = mult ? NA : ft + z * std::sqrt(v);
+    lo[i] = mult ? qlo[i] : ft - z * std::sqrt(v);
+    hi[i] = mult ? qhi[i] : ft + z * std::sqrt(v);
   }
   Val fc;
   put(fc, "h", col(hh));
@@ -1998,6 +2099,7 @@ bool crtrt(Ctx &c, Val &out) {
   if (ex.n() != m) return ckstop(c, "`expo` must have one value per value of `n`, %d", static_cast<int>(m));
   double lv = 0.95;
   CK(lvlarg(c, lv));
+  if (lv <= 0.5) return ckstop(c, "`level` must be above 0.5: the critical rate is an upper limit above the average rate");
   double pp = clab_qnorm(lv);
   if (c.has("p")) {
     Nv q;
@@ -2471,6 +2573,36 @@ bool mtord(Ctx &c, Val &out) {
     const double cc = nv[24][i];
     cnt.a.push_back(vbool(!isna(cc) && (cc == 4 || cc == 5 || cc == 8 || cc == 9)));
   }
+  // keys holding more than one section: the station number appended,
+  // then #1, #2 in file order where a year still repeats
+  auto yk = [&](std::size_t j) { return key[j] + " " + rfmt(nv[2][rows[j]]); };
+  std::map<std::string, int> seen;
+  for (std::size_t j = 0; j < rows.size(); ++j) seen[yk(j)] += 1;
+  double nd = 0;
+  std::map<std::string, bool> badk;
+  for (std::size_t j = 0; j < rows.size(); ++j) {
+    if (seen[yk(j)] > 1) {
+      nd += 1;
+      badk[key[j]] = true;
+    }
+  }
+  if (nd > 0) {
+    for (std::size_t j = 0; j < rows.size(); ++j) {
+      if (badk.count(key[j])) key[j] += "/" + sv[7][rows[j]];
+    }
+    std::map<std::string, int> s2, n2;
+    for (std::size_t j = 0; j < rows.size(); ++j) s2[yk(j)] += 1;
+    for (std::size_t j = 0; j < rows.size(); ++j) {
+      const std::string u = yk(j);
+      if (s2[u] > 1) key[j] += "#" + std::to_string(++n2[u]);
+    }
+    char wb[256];
+    std::snprintf(wb, sizeof wb,
+                  "mtord: %d LHRS key(s) hold more than one section (%d rows with a repeated year): their keys carry the "
+                  "station number",
+                  static_cast<int>(badk.size()), static_cast<int>(nd));
+    c.warn.push_back(wb);
+  }
   Val tab;
   put(tab, "key", vstrs(key));
   for (int k = 0; k < 25; ++k) {
@@ -2488,11 +2620,20 @@ bool mtord(Ctx &c, Val &out) {
   put(out, "tab", tab);
   put(out, "nread", vnum(static_cast<double>(nr)));
   put(out, "n9999", vnum(n9));
-  std::map<std::string, int> seen;
-  for (std::size_t j = 0; j < rows.size(); ++j) seen[key[j] + " " + rfmt(nv[2][rows[j]])] += 1;
-  double nd = 0;
-  for (std::size_t j = 0; j < rows.size(); ++j) nd += seen[key[j] + " " + rfmt(nv[2][rows[j]])] > 1 ? 1 : 0;
   put(out, "ndup", vnum(nd));
+  double nna = 0;
+  std::vector<double> yrs;
+  for (std::size_t i : rows) {
+    nna += isna(nv[17][i]) ? 1 : 0;
+    if (!isna(nv[2][i]) && nv[2][i] != 9999) yrs.push_back(nv[2][i]);
+  }
+  put(out, "nna", vnum(nna));
+  std::sort(yrs.begin(), yrs.end());
+  std::vector<double> gaps;
+  for (std::size_t i = 1; i < yrs.size(); ++i) {
+    for (double y = yrs[i - 1] + 1; y < yrs[i]; y += 1) gaps.push_back(y);
+  }
+  put(out, "gaps", unbox(col(gaps)));
   return true;
 }
 

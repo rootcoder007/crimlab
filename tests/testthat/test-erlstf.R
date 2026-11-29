@@ -57,3 +57,73 @@ test_that("refusals in words", {
   expect_error(erlstf(10, 1, by = "pab"), "needs `pat`")
   expect_error(erlstf(10, 1, tgt = 0.99, cmax = 11), "period 1")
 })
+
+test_that("lagged rates by their definitions", {
+  l <- c(10, 30, 20, 5)
+  a <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "mean", plen = 1)$tab
+  # lam(u - 1/2) averaged over each hour: half of the previous hour's rate
+  # and half of its own
+  expect_equal(a$leff, (l + l[c(4, 1, 2, 3)]) / 2)
+  b <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "inf", plen = 1)$tab
+  # m' = lam - mu m over many cycles by small Euler steps
+  m <- 0
+  h <- 1e-4
+  avg <- numeric(4)
+  for (cy in 1:30) {
+    for (i in 1:4) {
+      s <- 0
+      for (k in 1:10000) {
+        m <- m + h * (l[i] - 2 * m)
+        s <- s + m * h
+      }
+      if (cy == 30) avg[i] <- s
+    }
+  }
+  expect_equal(b$leff, 2 * avg, tolerance = 1e-3)
+  expect_error(erlstf(l, mu = 1:4, lag = "mean"), "one service rate")
+})
+
+test_that("lagged SIPP meets the target where plain SIPP fails", {
+  n <- 24
+  lam <- 20 + 15 * sin(2 * pi * (seq_len(n) - 1) / n)
+  mu <- 0.5 # two-hour calls: the queue lags the arrivals
+  s0 <- erlstf(lam, mu, tgt = 0.2, by = "pw")$tab$c
+  s1 <- erlstf(lam, mu, tgt = 0.2, by = "pw", lag = "mean")$tab$c
+  # time-average P(all busy) in each hour, from the Kolmogorov forward
+  # equations of the M_t/M/c_t queue (RK4, states 0..N), third cycle
+  pw <- function(cs) {
+    nn <- 200
+    p <- c(1, rep(0, nn))
+    k <- 0:nn
+    dt <- 0.01
+    out <- numeric(n)
+    f <- function(p, l, c) {
+      d <- pmin(k, c) * mu
+      b <- l * p
+      q <- -b - d * p
+      q[-1] <- q[-1] + b[-(nn + 1)]
+      q[-(nn + 1)] <- q[-(nn + 1)] + (d * p)[-1]
+      q[nn + 1] <- q[nn + 1] + b[nn + 1]
+      q
+    }
+    for (cy in 1:3) {
+      for (i in seq_len(n)) {
+        acc <- 0
+        for (st in 1:100) {
+          k1 <- f(p, lam[i], cs[i])
+          k2 <- f(p + dt / 2 * k1, lam[i], cs[i])
+          k3 <- f(p + dt / 2 * k2, lam[i], cs[i])
+          k4 <- f(p + dt * k3, lam[i], cs[i])
+          p <- p + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+          acc <- acc + sum(p[k >= cs[i]]) * dt
+        }
+        if (cy == 3) out[i] <- acc
+      }
+    }
+    out
+  }
+  w0 <- pw(s0)
+  w1 <- pw(s1)
+  expect_gt(sum(w0 > 0.25), sum(w1 > 0.25))
+  expect_lt(max(w1), max(w0))
+})
