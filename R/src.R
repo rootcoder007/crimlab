@@ -964,7 +964,7 @@ ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120) {
     "Government of the United Kingdom",
     "data.gov.uk",
     "ckan",
-    "https://data.gov.uk",
+    "https://ckan.publishing.service.gov.uk",
     "",
     "portal-australia",
     "Australian Government",

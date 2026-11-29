@@ -678,7 +678,7 @@ const char *const srtab[][6] = {
     {"portal-montreal", "Ville de Montreal", "Donnees ouvertes",
      "ckan", "https://donnees.montreal.ca", ""},
     {"portal-uk", "Government of the United Kingdom", "data.gov.uk",
-     "ckan", "https://data.gov.uk", ""},
+     "ckan", "https://ckan.publishing.service.gov.uk", ""},
     {"portal-australia", "Australian Government", "data.gov.au",
      "ckan", "https://data.gov.au/data", ""},
 };
