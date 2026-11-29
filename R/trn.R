@@ -53,6 +53,20 @@
 #' rest of its row, and a warning. Sen's interval needs enough periods:
 #' `clamp` is `TRUE` when an end had to be the extreme slope.
 #'
+#' @details
+#' \strong{Notation.} Periods \eqn{t = 1, \dots, n}{t = 1, ..., n} with
+#' counts \eqn{y_t}, times \eqn{x_t} (1, 2, ... by default) and exposures
+#' \eqn{e_t}; \eqn{\mu_t} the fitted mean.
+#'
+#' \strong{Algorithm.} The Poisson fit by iteratively reweighted least
+#' squares, the steps and convergence rule of [stats::glm()]; the exact
+#' Mann-Kendall law by enumerating the orderings (at most 8 periods);
+#' the rest closed form.
+#'
+#' \strong{Assumptions.} Independent periods (see above); a log-linear
+#' trend in the rate for the rate ratio; the quasi-Poisson switch at
+#' \eqn{\hat\phi > 1.5}{phi > 1.5} is a rule of thumb, not a test.
+#'
 #' @param y The counts, in period order: numbers from 0, not all 0, at
 #'   least 3.
 #' @param x `NULL` for the periods 1, 2, ..., or the periods: strictly
@@ -148,6 +162,16 @@ print.trndrr <- function(x, ...) {
 #' Errors: `y` not finite or with fewer than `2 * minseg` values; `minseg`
 #' or `nperm` not a whole number from 1; `x` of another length.
 #'
+#' @details
+#' \strong{Notation.} Values \eqn{y_1, \dots, y_n}{y_1, ..., y_n} in
+#' period order; \eqn{k} the split; \eqn{K = \max_t |U_t|}{K = max |U_t|}.
+#'
+#' \strong{Algorithm.} One scan of the splits for \eqn{T} and for
+#' \eqn{K}; the reorderings enumerated, or drawn at random from `seed`.
+#'
+#' \strong{Assumptions.} Exchangeable periods under no change (above);
+#' one step at most; Pettitt's p-value is approximate.
+#'
 #' @param y The series, in period order: finite numbers.
 #' @param x `NULL`, or the periods (any vector, one per value): `at` then
 #'   names the last period before each change.
@@ -216,6 +240,18 @@ print.stpcp <- function(x, ...) {
 #' Errors: counts below 0 or not finite; `expd` not positive; neither
 #' `expd` nor `start`; `start` beyond the counts; counts before `start`
 #' all 0; `k` not finite; `h` not positive.
+#'
+#' @details
+#' \strong{Notation.} Periods \eqn{t} watched from `start`, counts
+#' \eqn{y_t}, expected counts \eqn{m_t}, reference value \eqn{k} and
+#' decision interval \eqn{h}.
+#'
+#' \strong{Algorithm.} One pass, the recursion above.
+#'
+#' \strong{Assumptions.} Poisson counts with the expected means when
+#' nothing has changed (the transforms are for Poisson counts);
+#' independent periods; the in-control run length depends on \eqn{k}
+#' and \eqn{h} and is not computed here.
 #'
 #' @inheritParams ecolrg
 #' @param expd `NULL`, or the expected count of each period: positive
@@ -286,6 +322,18 @@ cusrv <- function(
 #' not evenly spaced (2019, 2020, 2022): a change over a gap is not a
 #' change from one period to the next. Unnamed series, and names that are
 #' not numbers, are taken as consecutive.
+#'
+#' @details
+#' \strong{Notation.} The matched periods \eqn{t = 1, \dots, n}{t = 1,
+#' ..., n} with values \eqn{x_t}, \eqn{y_t} (their changes with `dif`).
+#'
+#' \strong{Algorithm.} Closed form; the t-test p-value of
+#' \eqn{r \sqrt{(n - 2)/(1 - r^2)}}{r sqrt((n - 2) / (1 - r^2))} on
+#' \eqn{n - 2} degrees of freedom.
+#'
+#' \strong{Assumptions.} Fisher's interval and the t-test assume
+#' independent bivariate normal pairs; serial correlation in the series
+#' makes both too narrow.
 #'
 #' @param x,y The series: finite numbers, of one length, or both named by
 #'   period. A series whose values are all the same is refused: its
