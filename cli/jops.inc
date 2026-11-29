@@ -575,5 +575,124 @@ bool shmin(Ctx &c, Val &out) {
   return true;
 }
 
+// -------------------------------------------------------------- rotcov
+
+bool rotcov(Ctx &c, Val &out) {
+  std::vector<double> p;
+  const Val &po = c["pat"];
+  const char *pn[] = {"5-2", "4-4", "5-3", "pitman"};
+  const std::vector<std::vector<double>> pv = {{1, 1, 1, 1, 1, 0, 0},
+                                               {1, 1, 1, 1, 0, 0, 0, 0},
+                                               {1, 1, 1, 1, 1, 0, 0, 0},
+                                               {1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0}};
+  bool lg = false;
+  const char *cl = po.t == Val::NUL ? "character" : jcls(po, lg);
+  if (cl != nullptr && std::string(cl) == "character") {
+    const Val *s = po.t == Val::NUL ? nullptr : (po.t == Val::ARR && po.a.size() == 1 ? &po.a[0] : &po);
+    int hit = -1;
+    if (s == nullptr) hit = 3;
+    else if (s->t == Val::STR) {
+      for (int i = 0; i < 4; ++i) {
+        if (s->s == pn[i]) hit = i;
+      }
+    }
+    if (hit < 0) return ckstop(c, "`pat` must be one of \"5-2\", \"4-4\", \"5-3\", \"pitman\", or a 0/1 vector");
+    p = pv[static_cast<std::size_t>(hit)];
+  } else {
+    Nv pt;
+    CK(cknum(c, po, "pat", pt, false, 0, 1, false, true));
+    bool any = false;
+    for (double x : pt.v) any = any || x == 1;
+    if (!any) return ckstop(c, "`pat` must have at least one day on");
+    p = pt.v;
+  }
+  Nv ln, st, of, sz;
+  CK(cknumd(c, "len", 12, ln, 1, 24, false, true));
+  CK(numvd(c, "start", 7, st, 0, 23));
+  for (double x : st.v) {
+    if (x != std::nearbyint(x)) return ckstop(c, "`start` must be a whole number");
+  }
+  CK(numvd(c, "off", 0, of, 0));
+  for (double x : of.v) {
+    if (x != std::nearbyint(x)) return ckstop(c, "`off` must be a whole number");
+  }
+  CK(numvd(c, "size", 1, sz, 0));
+  std::vector<std::vector<double> *> v = {&st.v, &of.v, &sz.v};
+  std::size_t n = 0;
+  for (auto *q : v) n = std::max(n, q->size());
+  std::string ls;
+  bool bad = false;
+  for (auto *q : v) {
+    ls += (ls.empty() ? "" : ", ") + std::to_string(q->size());
+    bad = bad || n % q->size() != 0;
+  }
+  if (bad) return ckstop(c, "`start`, `off` and `size` must have lengths that recycle to a common length (%s)", ls.c_str());
+  CK(recyc(c, v, n));
+  const long cl2 = static_cast<long>(p.size());
+  long g = cl2, b = 7;
+  while (b != 0) {
+    const long r = g % b;
+    g = b;
+    b = r;
+  }
+  const long hd = cl2 * 7 / g, nh = 24 * hd;
+  const long len = static_cast<long>(ln[0]);
+  std::vector<double> cov(static_cast<std::size_t>(nh), 0.0);
+  for (std::size_t q = 0; q < n; ++q) {
+    for (long t = 0; t < hd; ++t) {
+      if (p[static_cast<std::size_t>((t + static_cast<long>(of.v[q])) % cl2)] != 1) continue;
+      for (long k = 0; k < len; ++k) {
+        const long h = (24 * t + static_cast<long>(st.v[q]) + k) % nh;
+        cov[static_cast<std::size_t>(h)] += sz.v[q];
+      }
+    }
+  }
+  std::vector<double> hr(24), mn(24, HUGE_VAL), me(24, 0.0), mx(24, -HUGE_VAL), how(168, 0.0);
+  for (long h = 0; h < nh; ++h) {
+    const std::size_t i = static_cast<std::size_t>(h % 24);
+    const double x = cov[static_cast<std::size_t>(h)];
+    mn[i] = std::min(mn[i], x);
+    mx[i] = std::max(mx[i], x);
+    me[i] += x;
+    how[static_cast<std::size_t>(h % 168)] += x;
+  }
+  for (std::size_t i = 0; i < 24; ++i) {
+    hr[i] = static_cast<double>(i);
+    me[i] /= static_cast<double>(hd);
+  }
+  for (double &x : how) x /= static_cast<double>(hd) / 7;
+  double sp = 0;
+  for (double x : p) sp += x;
+  put(out, "cov", col(cov));
+  Val hod;
+  put(hod, "hour", col(hr));
+  put(hod, "min", col(mn));
+  put(hod, "mean", col(me));
+  put(hod, "max", col(mx));
+  put(out, "hod", hod);
+  put(out, "how", col(how));
+  put(out, "pat", unbox(col(p)));
+  put(out, "days", vnum(static_cast<double>(hd)));
+  put(out, "wkh", vnum(static_cast<double>(len) * sp / static_cast<double>(cl2) * 7));
+  put(out, "nsq", vnum(static_cast<double>(cl2) / sp * 24 / static_cast<double>(len)));
+  if (c.has("need")) {
+    Nv nd;
+    CK(cknum(c, c["need"], "need", nd, false, 0));
+    if (nd.n() != 1 && nd.n() != 24 && nd.n() != 168) {
+      return ckstop(c, "`need` must have 1, 24 or 168 values, not %d", static_cast<int>(nd.n()));
+    }
+    double s1 = 0, s2 = 0;
+    for (long h = 0; h < nh; ++h) {
+      const double r = nd.v[static_cast<std::size_t>(h) % nd.n()], x = cov[static_cast<std::size_t>(h)];
+      s1 += std::max(r - x, 0.0);
+      s2 += std::max(x - r, 0.0);
+    }
+    put(out, "short", vnum(s1 / (static_cast<double>(hd) / 7)));
+    put(out, "surp", vnum(s2 / (static_cast<double>(hd) / 7)));
+  }
+  return true;
+}
+
+
 
 }  // namespace op

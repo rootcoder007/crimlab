@@ -56,3 +56,13 @@ bad("shmin", dem = 1:6, len = 7)
 bad("shmin", dem = c(0, 1, 0, 0), len = 1, start = 0)
 bad("shmin", dem = 1:4, len = 2, start = c(TRUE, FALSE))
 
+# rotcov()
+ok("rotcov", pat = "pitman", len = 12, start = c(7, 7, 19, 19), off = c(0, 7, 0, 7))
+ok("rotcov", pat = "5-2", len = 8, start = 8, off = 0:4, size = 2, need = 8)
+ok("rotcov", pat = c(1, 0), len = 24, start = 0, need = rep(1, 168))
+bad("rotcov", pat = "x")
+bad("rotcov", pat = c(0, 0))
+bad("rotcov", len = 25)
+bad("rotcov", start = 1:3, off = 1:2)
+bad("rotcov", need = 1:5)
+
