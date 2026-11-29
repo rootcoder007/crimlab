@@ -545,9 +545,14 @@ format.cnscwb <- function(x, ...) {
 #' the availability of services) only through proxies. The direction is the
 #' direction of better health for the people measured.
 #'
-#' @return A data frame with \code{call}, \code{indicator} (the Call's words),
-#'   \code{table}, \code{measure}, \code{better} (\code{"higher"} or
-#'   \code{"lower"}) and \code{note}.
+#' @return A data frame of 23 rows (18 for Call 19, 5 for Call 55) and six
+#'   character columns: \code{call} (\code{"19"} or \code{"55"}),
+#'   \code{indicator} (the Call's words), \code{table} (a Statistics Canada
+#'   table number such as \code{"17-10-0161"}, without its view digits, or
+#'   \code{"census profile"}), \code{measure} (the table's measure),
+#'   \code{better} (\code{"higher"} or \code{"lower"}) and \code{note}
+#'   (\code{""} when none). The list is fixed in the package; nothing is
+#'   fetched.
 #' @references Truth and Reconciliation Commission of Canada (2015). Truth and
 #' Reconciliation Commission of Canada: Calls to Action. Winnipeg. Government of
 #' Canada catalogue IR4-8/2015E.
@@ -708,11 +713,41 @@ format.trchlthgap <- function(x, ...) {
 #' default generator after \code{set.seed(seed)}), and the policy functions'
 #' examples use it.
 #'
-#' @param seed The seed (default 20240101).
-#' @return A data frame: \code{district}, \code{region}, \code{month},
-#' \code{refmonth} (\code{NA} for never), \code{reformed} (0 or 1),
-#' \code{population}, \code{logpop}, \code{crimes}, \code{crmrate},
-#' \code{arrrate}.
+#' @details
+#' The generating model, for districts \eqn{i = 1, \dots, 20} and months
+#' \eqn{t = 1, \dots, 36}, with \eqn{U} uniform on (0, 1) and \eqn{Z}
+#' standard normal draws taken in this order (all populations, all
+#' district levels, all month effects, then the counts, then the two
+#' rates, district by district and month by month):
+#' \deqn{N_i = \mathrm{round}(40000 + 210000\,U_i), \quad a_i = 30 + 5 Z_i,
+#'   \quad m_t = 1.5 Z_t,}{N_i = round(40000 + 210000 U_i), a_i = 30 +
+#'   5 Z_i, m_t = 1.5 Z_t,}
+#' district \eqn{i} lies in region \eqn{g = ((i - 1) \bmod 4) + 1}{g =
+#' ((i - 1) mod 4) + 1}, adopting in month \eqn{s_g = 13, 19, 25} or never
+#' (\eqn{g = 4}), \eqn{r_{it} = 1\{t \ge s_g\}}{r_it = 1(t >= s_g)}, and
+#' \deqn{\lambda_{it} = \max(1,\; a_i + m_t + 0.05\,t - 3\,r_{it}),}{lambda_it
+#'   = max(1, a_i + m_t + 0.05 t - 3 r_it),}
+#' \deqn{\mathrm{crimes}_{it} \sim \mathrm{Poisson}(\lambda_{it} N_i /
+#'   10^5), \quad \mathrm{crmrate}_{it} = \lambda_{it} + Z_{it}, \quad
+#'   \mathrm{arrrate}_{it} = 0.4\,\lambda_{it} + 1.2\,r_{it} +
+#'   0.8\,Z'_{it},}{crimes_it ~ Poisson(lambda_it N_i / 1e5), crmrate_it =
+#'   lambda_it + Z_it, arrrate_it = 0.4 lambda_it + 1.2 r_it + 0.8 Z'_it,}
+#' the rates rounded to 3 decimals. So the effect of the reform is
+#' \eqn{-3} on \code{crmrate} (exactly, where \eqn{\lambda > 1} with and
+#' without it) and \eqn{-3 \times 0.4 + 1.2 = 0}{-3 x 0.4 + 1.2 = 0} on
+#' \code{arrrate}, with a common linear trend of 0.05 a month; the
+#' adoption is staggered and the effect constant over time and districts.
+#'
+#' @param seed The seed, one whole number (default 20240101).
+#' @return A data frame of 720 rows (20 districts by 36 months, district
+#' by district): \code{district} (character, \code{"D01"} to
+#' \code{"D20"}), \code{region} (character, \code{"R1"} to \code{"R4"}),
+#' \code{month} (integer, 1 to 36), \code{refmonth} (numeric, the month of
+#' adoption 13, 19 or 25; \code{NA} for never, region R4), \code{reformed}
+#' (numeric 0 or 1, \eqn{r_{it}}{r_it}), \code{population} (numeric, the
+#' district's population, constant over months), \code{logpop} (its
+#' natural log), \code{crimes} (integer count), \code{crmrate} and
+#' \code{arrrate} (numeric, crimes and arrests per 100,000 people).
 #' @examples
 #' # the panel is simulated: made-up numbers with a known effect of -3
 #' p <- polex()

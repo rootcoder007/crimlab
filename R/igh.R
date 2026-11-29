@@ -96,14 +96,22 @@ format.sctidy <- function(x, ...) {
 #' maps them to the package's vocabulary, so suppressed cells are never compared
 #' and uncertain ones are marked.
 #'
+#' The rule, for each flag: spaces around it are removed; then a flag in
+#' \code{suppr} gives \code{"x"}, one in \code{caution} gives \code{"E"}
+#' (\code{suppr} wins when a flag is in both), and an empty or missing
+#' flag, or \code{"ok"}, gives \code{"ok"}. Flags are compared as written:
+#' \code{"e"} is not \code{"E"}. So \code{qltyrcd(c(" E ", "F", "e"))} is
+#' \code{c("E", "x", "ok")} with a warning naming \code{"e"}.
+#'
 #' @param x The flags, one per row.
 #' @param suppr Flags meaning the value must not be used (it becomes
-#'   \code{"x"}).
+#'   \code{"x"}); default \code{c("F", "x", "..", "...")}, Statistics
+#'   Canada's.
 #' @param caution Flags meaning the value may be used with caution (it becomes
-#'   \code{"E"}).
-#' @return A character vector of \code{"ok"}, \code{"E"} and \code{"x"}; empty
-#'   and missing flags are \code{"ok"}. \code{x} must be character (or a
-#'   factor); a flag in neither \code{suppr} nor \code{caution} (other than
+#'   \code{"E"}); default \code{"E"}.
+#' @return A character vector the length of \code{x} of \code{"ok"},
+#'   \code{"E"} and \code{"x"}; empty and missing flags are \code{"ok"}.
+#'   \code{x} must be character (or a factor); a flag in neither \code{suppr} nor \code{caution} (other than
 #'   \code{"ok"}) becomes \code{"ok"} and is named in a warning.
 #' @seealso \code{\link{limfrom}}, \code{\link{indgap}}.
 #' @examples
@@ -513,8 +521,13 @@ format.exptrnd <- function(x, ...) {
 #' complete, by the year they were completed, to the end of 2022: the only
 #' counts here are those the reports state.
 #'
-#' @return A data frame with \code{period}, \code{yearend}, \code{completed},
-#'   \code{cumulative} and \code{source}.
+#' @return A data frame of four rows (2015-2019, 2020, 2021, 2022):
+#'   \code{period} (character), \code{yearend} (integer, the year the
+#'   period ends), \code{completed} (integer, the Calls judged completed in
+#'   the period), \code{cumulative} (integer, the running sum of
+#'   \code{completed}: 8, 8, 11, 13) and \code{source} (character, the
+#'   report the count is taken from). The counts are fixed in the package;
+#'   nothing is fetched.
 #' @details 2015-2019: 8 (13 in all by December 2022, less those of 2020-2022);
 #' 2020: none; 2021: 3, all in June; 2022: 2 (Jewell and Mosby 2021, 2022).
 #' Other trackers count otherwise: the federal government reports by theme
