@@ -24,7 +24,8 @@
 #'   (\eqn{j_k = -1}{j_k = -1}: a leaf) with cut point \eqn{c_k}, or for a
 #'   column of \eqn{L} categories the set of levels sent left (the
 #'   entry `cs[cat_k + l + 1]` is 1 for level \eqn{l} from 0, and
-#'   \eqn{l = -1}{l = -1} for a level the tree did not see). A row stops at the first node \eqn{t}
+#'   \eqn{l = -1}{l = -1} for a level the tree did not see). A row stops
+#'   at the first node \eqn{t}
 #'   on its path that is a leaf or whose complexity is
 #'   \eqn{g(t) / R(\mathrm{root}) \le \mathrm{cp}}{g(t) / R(root) <= cp}
 #'   (`cmpl`), so the subtree pruned at the `cp` chosen by the fit is
@@ -48,7 +49,8 @@
 #'   where \eqn{f(x) > 0}{f(x) > 0}; `type = "dec"` gives \eqn{f(x)}.
 #' \item [mlpfit()]: one hidden layer of \eqn{H} = `size` logistic units,
 #'   the weights `wts` in the order of [mlpfit()]'s help
-#'   (\eqn{H (p + 2) + 1}{H (p + 2) + 1} values); the output is linear (gaussian) or
+#'   (\eqn{H (p + 2) + 1}{H (p + 2) + 1} values); the output is linear
+#'   (gaussian) or
 #'   logistic (binomial, the second class where it exceeds 0.5 with
 #'   `type = "class"`).
 #' \item [poltr()], [ctrhon()]: a tree, node \eqn{k} (from 0) sending a

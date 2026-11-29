@@ -112,7 +112,8 @@ response" (\code{crimlab -V} names the transport). Each also runs from saved
 answers (\verb{crimlab -r FILE}, the argument \code{resp}) and from a fetch
 function of the caller's. Each sends the User-Agent
 \verb{crimlab/<version> (+https://crimlab.dev)} and no other header of its
-own (and \code{X-Api-Key}, the key, sent to api.usa.gov only), verifies certificates and host names, follows redirects only to
+own (and \code{X-Api-Key}, the key, sent to api.usa.gov only), verifies
+certificates and host names, follows redirects only to
 the same host and never from https to http, and keeps nothing but what
 R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS 1.2 its
 transport cannot reach the hosts that offer nothing newer (Statistics

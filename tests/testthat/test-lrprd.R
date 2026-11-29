@@ -119,8 +119,9 @@ test_that("the forecasts are the help page's formulas", {
   w <- m$wts
   sg <- function(a) 1 / (1 + exp(-a))
   fz <- apply(z, 1L, function(r) {
-    u <- vapply(1:2, function(k) sg(w[(k - 1) * 4 + 1] +
-                                        sum(w[(k - 1) * 4 + 2:4] * r)), 0)
+    u <- vapply(1:2, function(k) {
+      sg(w[(k - 1) * 4 + 1] + sum(w[(k - 1) * 4 + 2:4] * r))
+    }, 0)
     sg(w[9] + sum(w[10:11] * u))
   })
   expect_equal(lrprd(m, z)$pred, fz, tolerance = 1e-14)

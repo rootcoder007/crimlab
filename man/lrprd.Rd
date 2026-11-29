@@ -61,7 +61,8 @@ left child of a split at \eqn{k + 1}) a split on column \eqn{j_k}
 (\eqn{j_k = -1}{j_k = -1}: a leaf) with cut point \eqn{c_k}, or for a
 column of \eqn{L} categories the set of levels sent left (the
 entry \code{cs[cat_k + l + 1]} is 1 for level \eqn{l} from 0, and
-\eqn{l = -1}{l = -1} for a level the tree did not see). A row stops at the first node \eqn{t}
+\eqn{l = -1}{l = -1} for a level the tree did not see). A row stops
+at the first node \eqn{t}
 on its path that is a leaf or whose complexity is
 \eqn{g(t) / R(\mathrm{root}) \le \mathrm{cp}}{g(t) / R(root) <= cp}
 (\code{cmpl}), so the subtree pruned at the \code{cp} chosen by the fit is
@@ -85,7 +86,8 @@ support vectors \eqn{x_s} (rows of \code{x}) and \eqn{\beta_s = y_s
 where \eqn{f(x) > 0}{f(x) > 0}; \code{type = "dec"} gives \eqn{f(x)}.
 \item \code{\link[=mlpfit]{mlpfit()}}: one hidden layer of \eqn{H} = \code{size} logistic units,
 the weights \code{wts} in the order of \code{\link[=mlpfit]{mlpfit()}}'s help
-(\eqn{H (p + 2) + 1}{H (p + 2) + 1} values); the output is linear (gaussian) or
+(\eqn{H (p + 2) + 1}{H (p + 2) + 1} values); the output is linear
+(gaussian) or
 logistic (binomial, the second class where it exceeds 0.5 with
 \code{type = "class"}).
 \item \code{\link[=poltr]{poltr()}}, \code{\link[=ctrhon]{ctrhon()}}: a tree, node \eqn{k} (from 0) sending a
