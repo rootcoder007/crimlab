@@ -65,7 +65,8 @@ test_that("evlx: RR + sqrt(RR (RR - 1)) and its conversions", {
   expect_equal(r[["evalue"]], ev(2.5), tolerance = 1e-14, ignore_attr = TRUE)
   expect_equal(r[["evlim"]], ev(1.6), tolerance = 1e-14, ignore_attr = TRUE)
   o <- evlx(3, type = "or")
-  expect_equal(o[["evalue"]], ev(sqrt(3)), tolerance = 1e-14, ignore_attr = TRUE)
+  expect_equal(o[["evalue"]], ev(sqrt(3)), tolerance = 1e-14,
+               ignore_attr = TRUE)
   m <- evlx(0.4, type = "smd")
   expect_equal(m[["evalue"]], ev(exp(0.91 * 0.4)), tolerance = 1e-14,
                ignore_attr = TRUE)
