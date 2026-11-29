@@ -367,3 +367,27 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
                  trend=trend, level=level)
 
 
+def fcacc(y: Any, f: Any, ins: Any = None, per: Any = 1, lo: Any = None, hi: Any = None,
+          level: Any = 0.95, q: Any = None, tau: Any = None) -> Any:
+    r"""Accuracy of forecasts: errors, scaled errors, intervals and quantiles.
+
+    The arguments and the result are those of R's ``fcacc()``.
+
+    Notes
+    -----
+    ME, MAE, RMSE, MAPE (over :math:`y \ne 0`); MASE = MAE over the mean
+    absolute lag-``per`` difference of ``ins`` (Hyndman and Koehler 2006);
+    interval coverage and score
+    :math:`(u-l) + \tfrac{2}{\alpha}(l-y)1\{y<l\} + \tfrac{2}{\alpha}(y-u)1\{y>u\}`
+    (Gneiting and Raftery 2007); pinball loss
+    :math:`(y-q)(\tau - 1\{y<q\})` (Koenker and Bassett 1978).
+
+    Examples
+    --------
+    >>> r = fcacc([10, 12, 0, 8], [11, 10, 1, 8], ins=[5, 7, 6, 9, 8], per=2)
+    >>> r["acc"]["mase"]
+    [0.6]
+    """
+    return jcall("fcacc", y=y, f=f, ins=ins, per=per, lo=lo, hi=hi, level=level, q=q, tau=tau)
+
+

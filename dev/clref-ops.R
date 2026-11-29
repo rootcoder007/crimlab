@@ -122,3 +122,14 @@ bad("hwfc", y = c(0, 1:60), per = 4, type = "multiplicative")
 bad("hwfc", y = 1:60, per = 4, alpha = 0)
 bad("hwfc", y = 1:60, per = 4, gamma = 2)
 
+# fcacc()
+ok("fcacc", y = c(10, 12, 0, 8), f = c(11, 10, 1, 8), ins = c(5, 7, 6, 9, 8), per = 2)
+ok("fcacc", y = c(1, 5, 9), f = c(2, 5, 6), lo = c(0, 4, 6), hi = c(2, 6, 8), level = 0.8,
+   q = cbind(c(1.5, 4.5, 7), c(2.5, 5.5, 8)), tau = c(0.1, 0.9))
+ok("fcacc", y = c(0, 0), f = c(1, 2))
+bad("fcacc", y = 1:3, f = 1:2)
+bad("fcacc", y = 1:3, f = 1:3, ins = c(1, 1, 1))
+bad("fcacc", y = 1:3, f = 1:3, lo = 1:3)
+bad("fcacc", y = 1:3, f = 1:3, lo = 2:4, hi = 1:3)
+bad("fcacc", y = 1:3, f = 1:3, q = 1:4, tau = 0.5)
+
