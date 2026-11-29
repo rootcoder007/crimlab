@@ -49,6 +49,12 @@
 #' Unrelated people sampled at random; one test per marker, so with many
 #' markers some small p-values are expected by chance (see [p.adjust()]).
 #'
+#' @section Algorithm:
+#' Two alleles: the probabilities of every table with the observed allele
+#' counts, by \eqn{H}, summed where they do not exceed the observed one.
+#' More alleles: `nsim` permutations as above, \eqn{O(\mathrm{nsim}\,
+#' n)}{O(nsim n)} per marker; no stopping rule.
+#'
 #' @param geno The genotypes: a data frame with columns `locus`, `a1` and
 #'   `a2`, one row per person and marker.
 #' @param nsim The number of permutations for markers of more than two
