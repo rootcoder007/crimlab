@@ -27,8 +27,12 @@
 #' @param unit,reg The names of its unit and region columns.
 #' @param regs `NULL`, or every valid region code (the identifier column of
 #'   the population table); with `NULL` the third check is not run.
-#' @return A data frame of class `rgnmapintg`, one row per check: `check`,
-#'   `observed`, `expected` (always 0) and `pass`.
+#' @return A data frame of class `c("rgnmapintg", "data.frame")`, one row
+#'   per check (two, or three with `regs`): `check` (character, the check
+#'   as named above), `observed` (numeric, the count of offending rows),
+#'   `expected` (numeric, always 0) and `pass` (logical,
+#'   `observed == expected`). Example: a map with the rows
+#'   `("A", "1"), ("A", "1"), ("B", "")` observes 1 and 1.
 #' @seealso [rgnmapcmp()], [rgnmapalt()].
 #' @examples
 #' # a simulated crosswalk of facilities to census divisions
@@ -183,10 +187,16 @@ print.rgnmapcmp <- function(x, ...) {
 #' @param map The region map, a data frame.
 #' @inheritParams rgnmapintg
 #' @param route The second method's assignment: a vector named by unit, or
-#'   a data frame with the columns `unit` and `reg`.
-#' @param known The units whose disagreement is expected and documented.
-#' @return A data frame of the disagreements, unexplained first: `unit`,
-#'   `primary` (the map's region), `second` (the route's) and `known`.
+#'   a data frame with the columns named by `unit` and `reg` (the same
+#'   names as in `map`). A unit the route names twice takes its first
+#'   entry.
+#' @param known The units whose disagreement is expected and documented
+#'   (default `character()`, none).
+#' @return A data frame of the disagreements, the unexplained ones first
+#'   and then by unit in byte order: `unit`, `primary` (the map's region),
+#'   `second` (the route's), all three character with spaces trimmed, and
+#'   `known` (logical). A unit whose region in `map` is missing but which
+#'   the route covers gives a row of `NA` (the unit is not named).
 #'   `sum(!x$known)` unexplained disagreements is the result, zero the
 #'   pass; `nrow(x)` should equal the number of documented cases, as a
 #'   documented case that stops disagreeing means the route changed.
