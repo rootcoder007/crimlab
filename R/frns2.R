@@ -76,6 +76,21 @@
 #'   matched exactly, in lower case.
 #' @param theta The coancestry coefficient: one number from 0 up to, not
 #'   including, 1 (0, the default, ignores population structure).
+#' @section Setting and notation:
+#' Two people with genotypes \eqn{G_1}{G1} (`g1`) and \eqn{G_2}{G2}
+#' (`g2`) at loci \eqn{l}; \eqn{p_a, p_b}{p_a, p_b} the frequencies of
+#' the alleles of \eqn{G_1}{G1} (`freq`); \eqn{(k_0, k_1, k_2)} of `rel`;
+#' \eqn{\theta}{theta} the coancestry coefficient. \eqn{\mathrm{KI}_l}{KI_l}
+#' the index of locus \eqn{l}, \eqn{\mathrm{KI}}{KI} their product.
+#'
+#' @section Algorithm:
+#' Closed forms locus by locus, the product as a sum of base-10
+#' logarithms; no iteration.
+#'
+#' @section Assumptions:
+#' Independent loci, Hardy-Weinberg proportions, no mutation, no
+#' relatives other than the stated one, frequencies known without error.
+#'
 #' @return A list: `locus`, a data frame with `locus` and `idx`; `log10idx`,
 #'   the base-10 logarithm of the combined index; and `post`, the probability
 #'   of the relationship at even prior odds.
@@ -159,6 +174,22 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' @param mother `NULL`, or the mother's genotype in the same form. When all
 #'   the tables have row names, their rows are matched to `child` by locus
 #'   name; otherwise by position.
+#' @section Setting and notation:
+#' At each locus \eqn{C}, \eqn{M}, \eqn{F} the genotypes of the child,
+#' the mother (`mother`) and the alleged father (`father`), \eqn{p_y} the
+#' frequency of allele \eqn{y} (`freq`, of the child's alleles),
+#' \eqn{\theta}{theta}; \eqn{X}, \eqn{Y} and \eqn{\mathrm{PI} = X / Y}{PI =
+#' X / Y} as above.
+#'
+#' @section Algorithm:
+#' A closed form at each locus (the sums run over the two alleles of each
+#' parent); the product as a sum of base-10 logarithms.
+#'
+#' @section Assumptions:
+#' The mother is the child's mother; the alternative father is unrelated
+#' to the alleged one; Mendelian transmission without mutation; independent
+#' loci and frequencies known without error.
+#'
 #' @inheritParams kinidx
 #' @return A list: `locus`, a data frame with `locus` and `idx` (`NaN` where
 #'   the mother's genotype rules her out as mother); `log10idx`; and `post`,
@@ -220,6 +251,22 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0) {
 #' @param np,nd The alleles left unexplained under the first and the second
 #'   account: names of `p` (or `character(0)`), at most 20.
 #' @param xp,xd The number of unknown contributors under each account.
+#' @section Setting and notation:
+#' At one locus, \eqn{p_i} the frequencies of the alleles of the mixture
+#' (`p`), \eqn{P} their sum; for the prosecution (`np`, `xp`) and the
+#' defence (`nd`, `xd`) accounts, \eqn{x} the unknown contributors and
+#' \eqn{U} the alleles they must explain (names of `p`).
+#'
+#' @section Algorithm:
+#' The inclusion-exclusion sum over the \eqn{2^{|U|}}{2^|U|} subsets of
+#' \eqn{U} (a closed form).
+#'
+#' @section Assumptions:
+#' Unknown contributors unrelated to everyone and to each other, in
+#' Hardy-Weinberg proportions, with no drop-out and no drop-in: every
+#' allele of every contributor is in the mixture and every allele of the
+#' mixture comes from a contributor.
+#'
 #' @return A named numeric vector: `num` (\eqn{P_{x_p}(U_p)}{P_xp(U_p)}),
 #'   `den` (\eqn{P_{x_d}(U_d)}{P_xd(U_d)}) and `lr`, their ratio (`Inf` or
 #'   `NaN` when `den` is 0).
@@ -313,6 +360,14 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' when \eqn{(n - 1) m \ge 1}{(n - 1) m >= 1}, 0 for \eqn{n = 1}, and
 #' `NA` when \eqn{n} is not a whole number.
 #'
+#' @section Setting and notation:
+#' \eqn{m} the profile's match probability, \eqn{n} the database size,
+#' \eqn{N} the possible sources (`pop`), \eqn{\pi}{pi} and
+#' \eqn{\delta}{delta} the priors of the section above.
+#'
+#' @section Algorithm:
+#' Closed forms; `pair` by the sum of logarithms or the series above.
+#'
 #' @param mp The profile match probability: one number above 0 and at most 1.
 #' @param n The number of profiles searched, the match included.
 #' @param pop `NULL`, or the number of possible sources, at least `n`.
@@ -394,6 +449,20 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #' out this split into discrimination and calibration and its place in
 #' validation.
 #'
+#' @section Setting and notation:
+#' \eqn{\mathrm{LR}_i}{LR_i} (\eqn{N_s} same-source) and
+#' \eqn{\mathrm{LR}_j}{LR_j} (\eqn{N_d} different-source) as in [cllr()];
+#' `min` the cost of the calibrated ratios of [lrcal()].
+#'
+#' @section Algorithm:
+#' The pool-adjacent-violators fit of [lrcal()] (one pass over the sorted
+#' ratios, \eqn{O(N \log N)}{O(N log N)} for the sort), then the cost of
+#' both sets of ratios in closed form.
+#'
+#' @section Assumptions:
+#' As for [cllr()]; in addition the calibration is fitted to the same
+#' data, so `min` is optimistic for new data.
+#'
 #' @inheritParams cllr
 #' @return A named numeric vector: `cllr`, `min` and `cal`, with
 #'   `cllr = min + cal`.
@@ -433,6 +502,19 @@ cllrmin <- function(same, diff) {
 #' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
 #' pool-adjacent-violators algorithm as the means of separating discrimination
 #' from calibration.
+#'
+#' @section Setting and notation:
+#' \eqn{N_s}, \eqn{N_d} as in [cllr()]; \eqn{\hat q}{q} the share of
+#' same-source comparisons in a pooled block of the sorted ratios.
+#'
+#' @section Algorithm:
+#' Sort all \eqn{N_s + N_d}{N_s + N_d} ratios, form a block per distinct
+#' value, then merge adjacent blocks while a share falls (pool adjacent
+#' violators); each ratio takes its block's share, mapped as above.
+#'
+#' @section Assumptions:
+#' The truth of every comparison is known and the set represents casework;
+#' only the order of the ratios is used.
 #'
 #' @inheritParams cllr
 #' @return A list: `same` and `diff`, the calibrated ratios in the order
@@ -475,6 +557,18 @@ lrcal <- function(same, diff) {
 #' rates of misleading evidence read off them; they count the values greater
 #' than a point, the curves here those at or above it, which differs only at
 #' ties.
+#'
+#' @section Setting and notation:
+#' \eqn{\mathrm{LR}_i}{LR_i} of each kind as in [cllr()], \eqn{t} a point
+#' on the \eqn{\log_{10}}{log10} axis, \eqn{N} the ratios of the kind.
+#'
+#' @section Algorithm:
+#' Each kind sorted; the share at or above each of its distinct values (a
+#' step function), in closed form.
+#'
+#' @section Assumptions:
+#' The curves describe the given comparisons; read as rates of
+#' misleading evidence they assume the comparisons represent casework.
 #'
 #' @inheritParams cllr
 #' @param ... Passed to [graphics::plot()].
@@ -534,6 +628,19 @@ tipplt <- function(same, diff, ...) {
 #'
 #' The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1,
 #' sec. 1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
+#'
+#' @section Setting and notation:
+#' \eqn{o} the prior log10 odds (`lo`), \eqn{O = 10^o}{O = 10^o},
+#' \eqn{\pi}{pi} the prior probability, \eqn{N_s}, \eqn{N_d} as in
+#' [cllr()].
+#'
+#' @section Algorithm:
+#' The calibrated ratios once ([lrcal()]), then the closed form at each
+#' \eqn{o}: \eqn{O(N)} per point.
+#'
+#' @section Assumptions:
+#' As for [cllr()]: the comparisons represent casework; `min` is fitted
+#' to the same data.
 #'
 #' @inheritParams cllr
 #' @inheritParams tipplt
