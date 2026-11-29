@@ -10478,8 +10478,8 @@ def dastd(x: Any, n: Any, strat: Any, grp: Any = None, std: Any = None, ref: Any
     Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for directly standardized
     rates: a method based on the gamma distribution. *Statistics in Medicine*, 16(7),
     791-801.
-    `https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#
-    <https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#>`__
+    `https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-%23
+    <https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-%23>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
