@@ -21,7 +21,7 @@
 #'   \ \min(n^{ref}_c, n^{cur}_c) \ge n_{min}\Big),}{p_c < alpha or (PSI_c >
 #'   psithr and min(nref_c, ncur_c) >= psiminn),}
 #' \eqn{p_c} the p-value of its test, \eqn{PSI_c} its population
-#' stability index (numeric columns only), \eqn{\psi} the `psithr` and
+#' stability index (numeric columns only), \eqn{\psi}{psi} the `psithr` and
 #' \eqn{n_{min}}{psiminn} the `psiminn`.
 #'
 #' Many columns mean many tests: at `alpha` 0.01, one column in a hundred

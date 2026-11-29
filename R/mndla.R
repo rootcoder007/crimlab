@@ -39,7 +39,7 @@
 #' \deqn{\mathrm{lo} = B_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} =
 #' B_{1-\alpha/2}(k + 1, n - k),}{lo = qbeta(alpha / 2, k, n - k + 1), hi
 #' = qbeta(1 - alpha / 2, k + 1, n - k),} with \eqn{B_q(a, b)} the
-#' \eqn{q} quantile of the beta distribution, \eqn{\alpha = 1 -}
+#' \eqn{q} quantile of the beta distribution, \eqn{\alpha = 1 -}{alpha = 1 -}
 #' `level`, `lo` = 0 when \eqn{k = 0} and `hi` = 1 when \eqn{k = n};
 #' they are `NA` when \eqn{n} or \eqn{k} is not a whole number
 #' (fractional weights).

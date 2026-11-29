@@ -12,9 +12,11 @@
 #' forest.
 #'
 #' @section Notation and algorithm:
-#' Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i} and a class
-#' \eqn{c_i \in \{1, \dots, K\}}; \eqn{n_k} rows are of class \eqn{k}. For
-#' each tree \eqn{b = 1, \dots, B} (`ntree`):
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i} and a
+#' class
+#' \eqn{c_i \in \{1, \dots, K\}}{c_i in {1, ..., K}}; \eqn{n_k} rows are of
+#' class \eqn{k}. For
+#' each tree \eqn{b = 1, \dots, B}{b = 1, ..., B} (`ntree`):
 #' \enumerate{
 #' \item A bag is drawn. With `nbag = NULL`, \eqn{n} rows from all rows
 #'   (the bootstrap sample of Breiman 2001). With `nbag`, \eqn{m_k} rows
@@ -84,8 +86,8 @@
 #' @section Costs through the bags:
 #' In a bag with \eqn{m_k} rows of class \eqn{k} the classes have the
 #' shares \eqn{m_k / \sum_l m_l}{m_k / sum_l m_l} in place of \eqn{n_k /
-#' n}. Growing trees under a prior \eqn{\pi'} with equal costs is, for
-#' two classes, growing them under the prior \eqn{\pi} with costs
+#' n}. Growing trees under a prior \eqn{\pi'}{pi'} with equal costs is, for
+#' two classes, growing them under the prior \eqn{\pi}{pi} with costs
 #' \eqn{C_k} of missing class \eqn{k} such that \eqn{C_1 \pi_1 : C_2
 #' \pi_2 = \pi'_1 : \pi'_2}{C_1 pi_1 : C_2 pi_2 = pi'_1 : pi'_2} (Breiman
 #' et al. 1984, sec. 4.4), so the bags imply the relative cost

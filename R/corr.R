@@ -11,14 +11,14 @@
 #' the rate fixed over the career and replaces nobody; see [incapr()] for
 #' both. See `proof("incap")`.
 #'
-#' With \eqn{\lambda} = `lam`, \eqn{q} = `q` and \eqn{s} = `s`:
+#' With \eqn{\lambda}{lambda} = `lam`, \eqn{q} = `q` and \eqn{s} = `s`:
 #' \deqn{\mathrm{rate} = \frac{\lambda}{1 + \lambda q s}, \qquad
 #'   \mathrm{prev} = \frac{\lambda q s}{1 + \lambda q s}, \qquad
 #'   \mathrm{marg} = \frac{\lambda^2 q}{(1 + \lambda q s)(1 + \lambda q
 #'   (s + 1))},}{rate = lam / (1 + lam q s), prev = lam q s / (1 + lam q
 #'   s), marg = lam^2 q / ((1 + lam q s)(1 + lam q (s + 1))),}
 #' `marg` being the fall in `rate` from \eqn{s} to \eqn{s + 1}. With
-#' shares \eqn{\pi_g}, the `all` row holds \eqn{\sum_g \pi_g
+#' shares \eqn{\pi_g}{pi_g}, the `all` row holds \eqn{\sum_g \pi_g
 #' \lambda_g}{sum pi_g lam_g}, \eqn{\sum_g \pi_g \mathrm{rate}_g}{sum
 #' pi_g rate_g} and one minus their ratio. The rates are those of a
 #' model with assumed inputs; the result is a projection, not a measured
@@ -63,7 +63,7 @@ incap <- function(lam, q, s, share = NULL) {
 #' therefore overstates what a sentence buys under both assumptions. See
 #' `proof("incapr")`.
 #'
-#' With \eqn{\lambda_t} the rate at career age \eqn{t} (`lam[t + 1]`),
+#' With \eqn{\lambda_t}{lambda_t} the rate at career age \eqn{t} (`lam[t + 1]`),
 #' \deqn{\mathrm{prev} = \sum_{j=0}^{s-1} \lambda_{t_0 + j}, \qquad
 #'   \mathrm{net} = (1 - r)\, \mathrm{prev}, \qquad s \lambda_{t_0 + s}
 #'   \le \mathrm{prev} \le s \lambda_{t_0},}{prev = sum_(j = 0)^(s - 1)

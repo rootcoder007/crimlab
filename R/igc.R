@@ -714,8 +714,10 @@ format.trchlthgap <- function(x, ...) {
 #' examples use it.
 #'
 #' @details
-#' The generating model, for districts \eqn{i = 1, \dots, 20} and months
-#' \eqn{t = 1, \dots, 36}, with \eqn{U} uniform on (0, 1) and \eqn{Z}
+#' The generating model, for districts \eqn{i = 1, \dots, 20}{i = 1, ..., 20}
+#' and months
+#' \eqn{t = 1, \dots, 36}{t = 1, ..., 36}, with \eqn{U} uniform on (0, 1) and
+#' \eqn{Z}
 #' standard normal draws taken in this order (all populations, all
 #' district levels, all month effects, then the counts, then the two
 #' rates, district by district and month by month):
@@ -733,7 +735,8 @@ format.trchlthgap <- function(x, ...) {
 #'   0.8\,Z'_{it},}{crimes_it ~ Poisson(lambda_it N_i / 1e5), crmrate_it =
 #'   lambda_it + Z_it, arrrate_it = 0.4 lambda_it + 1.2 r_it + 0.8 Z'_it,}
 #' the rates rounded to 3 decimals. So the effect of the reform is
-#' \eqn{-3} on \code{crmrate} (exactly, where \eqn{\lambda > 1} with and
+#' \eqn{-3} on \code{crmrate} (exactly, where \eqn{\lambda > 1}{lambda > 1} with
+#' and
 #' without it) and \eqn{-3 \times 0.4 + 1.2 = 0}{-3 x 0.4 + 1.2 = 0} on
 #' \code{arrrate}, with a common linear trend of 0.05 a month; the
 #' adoption is staggered and the effect constant over time and districts.

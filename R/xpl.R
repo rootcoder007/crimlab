@@ -9,7 +9,7 @@
 #' the standard deviation of the increases are reported.
 #'
 #' With \eqn{\ell(e) = e^2}{l(e) = e^2} (`"se"`) or \eqn{|e|} (`"ae"`), the loss
-#' of predictions \eqn{\hat f} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
+#' of predictions \eqn{\hat f}{f_hat} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
 #' f_i)}{L = mean of l(y_i - f_i)}. With \eqn{L_0} the loss at `x` and
 #' \eqn{L_{jr}} after shuffle \eqn{r} of column \eqn{j}, each repetition
 #' gives \eqn{L_{jr} - L_0} (or \eqn{L_{jr} / L_0} with `ratio`), and
@@ -263,7 +263,7 @@ print.xppdp <- function(x, ...) {
 #' carries over to the group's consequences (Barocas, Hardt and Narayanan 2023,
 #' ch. 5).
 #'
-#' In symbols, with \eqn{\hat f} the prediction function, \eqn{v} the
+#' In symbols, with \eqn{\hat f}{f_hat} the prediction function, \eqn{v} the
 #' column profiled, grid \eqn{z_1, \dots, z_G}{z_1, ..., z_G} and
 #' \eqn{x_r} a row of `newx`,
 #' \deqn{\mathrm{prof}_{rg} = \hat f\big(x_r \text{ with } x_{rv} :=
@@ -350,8 +350,10 @@ print.xpcp <- function(x, ...) {
 #' authors' 'ALEPlot'. The rows are written and the effects accumulated in
 #' the compiled core; `f` is called once on all the rows.
 #'
-#' With edges \eqn{z_0 < \ldots < z_K}, \eqn{N_k} the rows in interval
-#' \eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)} the prediction at row
+#' With edges \eqn{z_0 < \ldots < z_K}{z_0 < ... < z_K}, \eqn{N_k} the rows in
+#' interval
+#' \eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)}{f_hat(x_i; z)} the prediction
+#' at row
 #' \eqn{i} with the input set to \eqn{z},
 #' \deqn{eff_k = \frac{1}{|N_k|} \sum_{i \in N_k} [\hat f(x_i; z_k) -
 #'   \hat f(x_i; z_{k-1})], \quad A_k = \sum_{l \le k} eff_l,}{eff_k =
@@ -426,8 +428,8 @@ print.xpale <- function(x, ...) {
 #' standard error their standard deviation over `sqrt(nsamp)`. Over all the
 #' inputs the values add up, in expectation, to the person's prediction
 #' less the mean prediction over `x`. In symbols, for sample \eqn{t} with
-#' order \eqn{\pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
-#' person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}
+#' order \eqn{\pi_t}{pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
+#' person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}{pi_t}
 #' and \eqn{w_t}'s elsewhere, and \eqn{b_2} the same with \eqn{j} from
 #' \eqn{w_t}; then
 #' \deqn{\hat\phi_j = \frac{1}{M} \sum_{t=1}^M [\hat f(b_1) - \hat

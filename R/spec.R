@@ -23,8 +23,9 @@
 #'   (TN + FP)(TN + FN)}}.}{mcc = (TP TN - FP FN) / sqrt((TP + FP)(TP + FN)
 #'   (TN + FP)(TN + FN)).}
 #' Each of the first eight is a proportion \eqn{x / m}; its Wilson interval
-#' is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}, that
-#' is \eqn{c \pm h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
+#' is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}{(x - m p)^2
+#' <= z^2 m p (1 - p)}, that
+#' is \eqn{c \pm h}{c +/- h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
 #' \eqn{h = \frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}}{h = z / (m +
 #' z^2) sqrt(x (m - x) / m + z^2 / 4)}, \eqn{z} the normal quantile of
 #' \eqn{(1 + conf) / 2}. The ratios are plain divisions by the base group's
@@ -154,13 +155,15 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' that atypical or distant items give a finite value.
 #'
 #' With \eqn{m} items, \eqn{n_i} measurements of item \eqn{i},
-#' \eqn{n = \sum_i n_i}, item means \eqn{\bar x_i} and overall mean
-#' \eqn{\mu = \bar x}, the background is
+#' \eqn{n = \sum_i n_i}{n = sum_i n_i}, item means \eqn{\bar x_i}{xbar_i} and
+#' overall mean
+#' \eqn{\mu = \bar x}{mu = xbar}, the background is
 #' \deqn{U = \frac{1}{n - m} \sum_i \sum_j (x_{ij} - \bar x_i)(x_{ij} -
 #'   \bar x_i)', \quad C = \frac{S_B - (m - 1) U}{n - \sum_i n_i^2 / n},}{U
 #'   = sum_ij (x_ij - xbar_i)(x_ij - xbar_i)' / (n - m), C = (S_B - (m - 1)
 #'   U) / (n - sum_i n_i^2 / n),}
-#' with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}. For item
+#' with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}{S_B = sum_i n_i
+#' (xbar_i - mu)(xbar_i - mu)'}. For item
 #' means \eqn{a}, \eqn{b} from \eqn{n_a}, \eqn{n_b} replicates,
 #' \eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
 #' \eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.
@@ -376,12 +379,14 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #' ties) and the statistic is
 #' \deqn{\lambda = \frac{\pi}{2 (\pi - 2)} \frac{B_0}{\sigma^2},}{lambda =
 #'   pi / (2 (pi - 2)) B_0 / sigma^2,}
-#' \eqn{\sigma^2 = } `s2`. The split is made when \eqn{(1 + \#\{\lambda^*
+#' \eqn{\sigma^2 = }{sigma^2 =} `s2`. The split is made when \eqn{(1 +
+#' \#\{\lambda^*
 #' \ge \lambda\}) / (nsim + 1) \le \alpha}{(1 + #(lambda* >= lambda)) /
-#' (nsim + 1) <= alpha}, \eqn{\lambda^*} computed on \eqn{k} independent
-#' normal values of variance \eqn{\sigma^2}; the two parts are then
-#' examined in turn. Scott and Knott compare \eqn{\lambda} with a
-#' chi-square law on \eqn{k / (\pi - 2)} degrees of freedom; the
+#' (nsim + 1) <= alpha}, \eqn{\lambda^*}{lambda^(*)} computed on \eqn{k}
+#' independent
+#' normal values of variance \eqn{\sigma^2}{sigma^2}; the two parts are then
+#' examined in turn. Scott and Knott compare \eqn{\lambda}{lambda} with a
+#' chi-square law on \eqn{k / (\pi - 2)}{k / (pi - 2)} degrees of freedom; the
 #' simulation replaces that approximation. Two fragments in one group are
 #' consistent with a common source; the grouping does not say they share
 #' one.
@@ -470,24 +475,28 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #' value (midranks for ties), ranks \eqn{q_i}. With \eqn{T} the sum of the
 #' ranks of positive differences, \eqn{S_1 = \sum q_i}{S_1 = sum q_i},
 #' \eqn{S_2 = \sum q_i^2}{S_2 = sum q_i^2}, \eqn{p^+ = \Gamma / (1 +
-#' \Gamma)} and \eqn{p^- = 1 / (1 + \Gamma)},
+#' \Gamma)}{p^(+) = Gamma / (1 + Gamma)} and \eqn{p^- = 1 / (1 + \Gamma)}{p^(-)
+#' = 1 / (1 + Gamma)},
 #' \deqn{p_{up} = 1 - \Phi\left(\frac{T - p^+ S_1}{\sqrt{p^+ p^- S_2}}
 #'   \right), \quad p_{lo} = 1 - \Phi\left(\frac{T - p^- S_1}{\sqrt{p^+
 #'   p^- S_2}}\right),}{pup = 1 - Phi((T - p+ S_1) / sqrt(p+ p- S_2)), plo
 #'   = 1 - Phi((T - p- S_1) / sqrt(p+ p- S_2)),}
-#' with no continuity correction; \eqn{\Gamma = 1} gives the usual normal
+#' with no continuity correction; \eqn{\Gamma = 1}{Gamma = 1} gives the usual
+#' normal
 #' approximation (with ties) of the signed-rank test. `gcrit` solves
 #' \eqn{p_{up} = \alpha}{pup = alpha} in closed form: with \eqn{z} the
-#' upper \eqn{\alpha} normal quantile and \eqn{T^- = S_1 - T},
+#' upper \eqn{\alpha}{alpha} normal quantile and \eqn{T^- = S_1 - T},
 #' \deqn{\Gamma_c = \frac{2 T^2}{2 T T^- + z^2 S_2 + z \sqrt{S_2 (z^2 S_2 +
 #'   4 T T^-)}}.}{Gamma_c = 2 T^2 / (2 T T- + z^2 S_2 + z sqrt(S_2 (z^2 S_2
 #'   + 4 T T-))).}
 #' For `rshl()`, with \eqn{W_{(1)} \le \ldots \le W_{(M)}}{W_(1) <= ... <=
 #' W_(M)} the \eqn{M = n (n + 1) / 2} Walsh averages \eqn{(d_i + d_j) / 2},
-#' \eqn{i \le j}, of all \eqn{n} differences, each bound is
+#' \eqn{i \le j}{i <= j}, of all \eqn{n} differences, each bound is
 #' \eqn{(W_{(\lceil a \rceil)} + W_{(\lfloor a \rfloor + 1)}) / 2}{(W_(ceil
-#' a) + W_(floor a + 1)) / 2}, with \eqn{a = M \Gamma / (1 + \Gamma)} for
-#' `hi` and \eqn{a = M / (1 + \Gamma)} for `lo`. A large `gcrit` means
+#' a) + W_(floor a + 1)) / 2}, with \eqn{a = M \Gamma / (1 + \Gamma)}{a = M
+#' Gamma / (1 + Gamma)} for
+#' `hi` and \eqn{a = M / (1 + \Gamma)}{a = M / (1 + Gamma)} for `lo`. A large
+#' `gcrit` means
 #' only a strong hidden bias could explain the result away; it does not
 #' show that no such bias exists.
 #'
@@ -542,7 +551,7 @@ rshl <- function(d, gam = 1) {
 #' With \eqn{\eta_{it} = o_{it} + x_t'\beta_k}{eta_it = o_it + x_t'
 #' beta_k}, \eqn{\lambda = e^\eta}{lambda = exp(eta)} and \eqn{\rho_t =
 #' 1 / (1 + e^{-z_t'\gamma_k})}{rho_t = plogis(z_t' gamma_k)} (\eqn{\rho =
-#' 0} without `z`), a count has log-probability
+#' 0}{rho = 0} without `z`), a count has log-probability
 #' \deqn{\ell(0) = \log(\rho + (1 - \rho) e^{-\lambda}), \quad \ell(y) =
 #'   \log(1 - \rho) + y \eta - \lambda - \log y! \; (y > 0),}{l(0) =
 #'   log(rho + (1 - rho) exp(-lambda)), l(y) = log(1 - rho) + y eta -
@@ -550,9 +559,9 @@ rshl <- function(d, gam = 1) {
 #' and the log-likelihood over units \eqn{i} and their observed periods is
 #' \deqn{LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it})
 #'   \right),}{LL = sum_i log sum_k pi_k exp(sum_t l_k(y_it)),}
-#' \eqn{\pi_k} = `prob[k]`; `post` holds \eqn{\pi_k \exp(\sum_t
+#' \eqn{\pi_k}{pi_k} = `prob[k]`; `post` holds \eqn{\pi_k \exp(\sum_t
 #' \ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)}{pi_k exp(sum_t l_k) / sum_l
-#' pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k} to the mean
+#' pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k}{pi_k} to the mean
 #' posterior and raises each group's expected log-likelihood by up to four
 #' damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
 #' |LL|)}. Group membership is a summary of the data, not a label for a
@@ -618,8 +627,9 @@ zgem <- function(y, x, z = NULL, par, prob, off = NULL, maxit = 500,
 #' The log-likelihood is
 #' \deqn{LL = \sum_i \log \sum_k \pi_k \prod_t \phi_r(y_{it}; B_k' x_t,
 #'   S_k),}{LL = sum_i log sum_k pi_k prod_t phi_r(y_it; B_k' x_t, S_k),}
-#' \eqn{\phi_r} the \eqn{r}-variate normal density and the product over the
-#' unit's complete periods. The M-step sets \eqn{\pi_k} to the mean
+#' \eqn{\phi_r}{phi_r} the \eqn{r}-variate normal density and the product over
+#' the
+#' unit's complete periods. The M-step sets \eqn{\pi_k}{pi_k} to the mean
 #' posterior \eqn{w_{ik}}, \eqn{B_k} by least squares with weights
 #' \eqn{w_{ik}} (one fit for all indicators, as the design is shared) and
 #' \eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross
@@ -905,7 +915,8 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #' and the window). The classic statistic is
 #' \deqn{z_i = \frac{G_i - W_i \bar x}{s \sqrt{(m W_i - W_i^2) / (m -
 #'   1)}},}{z_i = (G_i - W_i xbar) / (s sqrt((m W_i - W_i^2) / (m - 1))),}
-#' `pz` its two-sided normal p-value. With \eqn{N = \sum_j x_j} and
+#' `pz` its two-sided normal p-value. With \eqn{N = \sum_j x_j}{N = sum_j x_j}
+#' and
 #' \eqn{P_i} the neighbourhood's share of the exposure,
 #' \eqn{ze = (G_i - N P_i) / \sqrt{N P_i (1 - P_i)}}{ze = (G_i - N P_i) /
 #' sqrt(N P_i (1 - P_i))} and `pe` is twice the smaller exact
@@ -974,10 +985,13 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' \deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
 #'   1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
 #' Over the \eqn{E} eligible units (not empty in both) with \eqn{F}
-#' flagged at \eqn{p_i \le \alpha}, \eqn{S = 1 - F / E},
-#' \eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}} and
-#' \eqn{p = P(X \ge F)}, \eqn{X} Binomial\eqn{(E, \alpha)}. Units are
-#' tested one by one, so about \eqn{\alpha E} flags are expected when the
+#' flagged at \eqn{p_i \le \alpha}{p_i <= alpha}, \eqn{S = 1 - F / E},
+#' \eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}}{z = (S - (1 -
+#' alpha)) / sqrt(alpha (1 - alpha) / E)} and
+#' \eqn{p = P(X \ge F)}{p = P(X >= F)}, \eqn{X} Binomial\eqn{(E, \alpha)}{(E,
+#' alpha)}. Units are
+#' tested one by one, so about \eqn{\alpha E}{alpha E} flags are expected when
+#' the
 #' patterns are alike.
 #'
 #' Errors: counts that are not whole numbers from 0, `nboot` below 1,

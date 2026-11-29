@@ -6,7 +6,7 @@
 #' both, the Lincoln-Petersen estimate \eqn{\hat N = n_1 n_2 / m}{N = n1
 #' n2 / m} (Lincoln 1930) assumes the lists are independent; when being on
 #' one list changes the odds of being on the other by at most a factor
-#' \eqn{\kappa} = `kappa`, the truth lies within
+#' \eqn{\kappa}{kappa} = `kappa`, the truth lies within
 #' \eqn{[n_1 n_2 / (\kappa m), \kappa n_1 n_2 / m]}{[n1 n2 / (kappa m),
 #' kappa n1 n2 / m]} (`lower`, `upper`), and no data can narrow that box.
 #' Chapman's estimate and Seber's standard error are
@@ -92,7 +92,7 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' See `proof("dkfig")`.
 #'
 #' @details
-#' \strong{Rates.} Let \eqn{\theta} be the true victimisation rate,
+#' \strong{Rates.} Let \eqn{\theta}{theta} be the true victimisation rate,
 #' \eqn{v} the survey's rate and \eqn{r} the recorded rate, and assume
 #' \eqn{r \le \theta}{r <= theta} (recording never exceeds what happened)
 #' and \eqn{v = \theta(1 - \beta) + (1 - \theta)\alpha}{v = theta (1 -

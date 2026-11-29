@@ -22,7 +22,7 @@
 #' @details
 #' With \eqn{N(i)} the `nn` nearest neighbours of unit \eqn{i}
 #' (Euclidean, ties to the lower row number, as in [spwt()]; points that
-#' coincide with \eqn{i} are left out of the triples) and \eqn{\theta} =
+#' coincide with \eqn{i} are left out of the triples) and \eqn{\theta}{theta} =
 #' `ang`, the triples are
 #' \deqn{T_i = \Big\{(j, k) : j, k \in N(i),\ \frac{(p_j - p_i)^\top (p_k -
 #' p_i)}{\lVert p_j - p_i \rVert\, \lVert p_k - p_i \rVert} \le

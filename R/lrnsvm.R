@@ -10,7 +10,8 @@
 #' new rows.
 #'
 #' @section Model and estimator:
-#' Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i \in R^p} and a class
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
+#' R^p}{x_i in R^p} and a class
 #' coded \eqn{y_i = +1} (the second class of `y`) or \eqn{-1} (the first).
 #' With the kernel \eqn{K(u, v) = \exp(-\gamma \lVert u - v \rVert^2)}{K(u,
 #' v) = exp(-gamma |u - v|^2)} and the bounds \eqn{C_i = cost \cdot

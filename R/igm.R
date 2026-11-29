@@ -34,7 +34,8 @@
 #' A coefficient of variation \eqn{c} (in percent) gives log-normal limits
 #' \eqn{e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})}{e exp(-/+ z sqrt(log(1 +
 #' (c/100)^2)))}, which stay positive however large \eqn{c} is; a standard error
-#' \eqn{s} the limits \eqn{e \mp z s}; the column \code{cisou} says which
+#' \eqn{s} the limits \eqn{e \mp z s}{e -/+ z s}; the column \code{cisou} says
+#' which
 #' (\code{"published"}, \code{"cv"} or \code{"se"}). When the unit of measure
 #' (\code{UOM}) of the estimate starts with "Percent", the limits computed so
 #' are cut at 0 and 100, the range of a percentage; other units are left as they
@@ -108,17 +109,23 @@ scests <- function(x) .igc("scests", x = x)
 #'
 #' @details With shares \eqn{p_i} in the group and \eqn{q_j} in the reference
 #' over categories ordered from lowest to highest, the probability of a higher
-#' rating, ties counted half, is \eqn{A = \sum_i p_i (Q_{i-1} + q_i / 2)} with
+#' rating, ties counted half, is \eqn{A = \sum_i p_i (Q_{i-1} + q_i / 2)}{A =
+#' sum_i p_i (Q_(i-1) + q_i / 2)} with
 #' \eqn{Q_i} the reference's cumulative shares and \eqn{Q_0 = 0}: the
-#' Mann-Whitney probability, equal to \eqn{\alpha / (1 + \alpha)} for Agresti's
-#' (1980) generalized odds ratio \eqn{\alpha} with ties split equally, and to
+#' Mann-Whitney probability, equal to \eqn{\alpha / (1 + \alpha)}{alpha / (1 +
+#' alpha)} for Agresti's
+#' (1980) generalized odds ratio \eqn{\alpha}{alpha} with ties split equally,
+#' and to
 #' the mean ridit of the group with the reference as the standard (Bross 1958).
-#' 0.5 is no difference; \eqn{2A - 1} is Cliff's \eqn{\delta}, the share rating
+#' 0.5 is no difference; \eqn{2A - 1} is Cliff's \eqn{\delta}{delta}, the share
+#' rating
 #' higher less the share rating lower.
 #'
 #' Its variance is that of the two-sample U statistic, \eqn{\sigma_1^2 / n_1 +
-#' \sigma_0^2 / n_0}, with \eqn{\sigma_1^2} the variance over the group of each
-#' category's placement in the reference and \eqn{\sigma_0^2} the converse
+#' \sigma_0^2 / n_0}{sigma_1^2 / n_1 + sigma_0^2 / n_0}, with
+#' \eqn{\sigma_1^2}{sigma_1^2} the variance over the group of each
+#' category's placement in the reference and \eqn{\sigma_0^2}{sigma_0^2} the
+#' converse
 #' (Brunner and Munzel 2000). The sample sizes are the effective ones the
 #' published limits imply: for each category, \eqn{n = p(1 - p) / s^2} with
 #' \eqn{s} the standard error from the limits' width, taking the median over the
@@ -270,8 +277,9 @@ format.ordcmp <- function(x, ...) {
 #'
 #' @details With estimates \eqn{p_i}, standard errors \eqn{s_i = (u_i - l_i) /
 #' (2z)} and standard weights \eqn{w_i} (the standard's shares), the
-#' standardised estimate is \eqn{\sum w_i p_i} with standard error
-#' \eqn{\sqrt{\sum w_i^2 s_i^2}}, the age groups being disjoint domains of the
+#' standardised estimate is \eqn{\sum w_i p_i}{sum w_i p_i} with standard error
+#' \eqn{\sqrt{\sum w_i^2 s_i^2}}{sqrt(sum w_i^2 s_i^2)}, the age groups being
+#' disjoint domains of the
 #' survey (treated as independent: see \code{\link{indgap}}). The interval is
 #' normal, cut at 0 and at \code{scale}. A group with a suppressed or missing
 #' age group, or one whose published interval misses its own estimate, has no
@@ -533,7 +541,7 @@ format.welprof <- function(x, ...) {
 #' 1} exactly when every domain with a positive weight is at the same level, and
 #' it falls toward 0 as one domain falls behind the others; it does not depend
 #' on the overall level, which is reported beside it (\code{level}, \eqn{\sum_k
-#' w_k p_k}) with the weakest domain.
+#' w_k p_k}{sum_k w_k p_k}) with the weakest domain.
 #'
 #' The weights \code{w} say how much each domain counts. They are equal by
 #' default; a community that holds its own view of the domains sets its own (the
@@ -546,10 +554,13 @@ format.welprof <- function(x, ...) {
 #' domain level from a normal distribution on the logit scale with the standard
 #' error of its published interval, the domains independent. \eqn{B} is at most
 #' 1 and reaches 1 only at equal levels, so noise in the levels tends to pull
-#' the draws below \eqn{\hat B} (\eqn{B} is not concave; the direction of the
+#' the draws below \eqn{\hat B}{B_hat} (\eqn{B} is not concave; the direction of
+#' the
 #' bias is seen in the draws, not guaranteed): the percentile interval is
-#' shifted back by the draws' mean bias (\eqn{\bar B^* - \hat B}), kept inside
-#' \eqn{(0, 1]} and widened if need be to contain \eqn{\hat B}. The level's
+#' shifted back by the draws' mean bias (\eqn{\bar B^* - \hat B}{Bbar^(*) -
+#' B_hat}), kept inside
+#' \eqn{(0, 1]} and widened if need be to contain \eqn{\hat B}{B_hat}. The
+#' level's
 #' interval is normal. A group with a suppressed or missing domain, or one whose
 #' published interval misses its own estimate, has no balance: the domain is not
 #' imputed.

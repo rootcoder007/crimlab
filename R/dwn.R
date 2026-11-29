@@ -45,15 +45,17 @@
 #' `stats::aggregate()` gives (see the examples). With several plumes a day,
 #' give each its own row with that day's period.
 #'
-#' In symbols, with \eqn{\theta_s} the direction the wind blows to at
+#' In symbols, with \eqn{\theta_s}{theta_s} the direction the wind blows to at
 #' source \eqn{s} (\eqn{(sdir_s + 180) \bmod 360}{(sdir_s + 180) mod 360}
-#' with `from = TRUE`), \eqn{\beta(a, b)} the bearing from point \eqn{a}
+#' with `from = TRUE`), \eqn{\beta(a, b)}{beta(a, b)} the bearing from point
+#' \eqn{a}
 #' to point \eqn{b}, \eqn{d(a, b)} their distance and
 #' \deqn{\delta(u, v) = \min\big(|u - v| \bmod 360, \ 360 - |u - v| \bmod
 #'   360\big)}{delta(u, v) = min(|u - v| mod 360, 360 - |u - v| mod 360)}
 #' the angle between two directions (0 to 180), place \eqn{r} is reached
 #' by source \eqn{s} under `"sector"` when \eqn{d(s, r) = 0}, or when
-#' \eqn{d(s, r) \le rad} and \eqn{\delta(\beta(s, r), \theta_s) \le
+#' \eqn{d(s, r) \le rad}{d(s, r) <= rad} and \eqn{\delta(\beta(s, r), \theta_s)
+#' \le
 #' half}{delta(beta(s, r), theta_s) <= half}; and `n` is the number of a
 #' period's sources that reach it. Under `"angle"`, with \eqn{\bar s_p}{sbar_p}
 #' the mean of the coordinates of the \eqn{n_p} sources of period

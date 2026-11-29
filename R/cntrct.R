@@ -13,7 +13,8 @@
 #' groups are given (`len`) or formed within cells from `dm` and `strata`.
 #'
 #' @section Setting and notation:
-#' Cases \eqn{i = 1, \dots, n} with weights \eqn{w_i \ge 0}{w_i >= 0}
+#' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with weights \eqn{w_i \ge 0}{w_i
+#' >= 0}
 #' (1 when `w` is `NULL`), the decision \eqn{r_i = 1}{r_i = 1} for
 #' released (`rel`), the outcome \eqn{y_i \in \{0, 1\}}{y_i = 0 or 1}
 #' (failure: a new arrest, a missed court date) seen when \eqn{r_i = 1},
@@ -58,7 +59,7 @@
 #' (Table III: a `jratio` below 1 or a `cratio` above 1 means the rule
 #' does better than \eqn{h}). Since \eqn{C(R_L) = 0}, `xcrime` always
 #' exists. Misranking (Figure VI): with \eqn{c_h} the priority of the
-#' block at which the contraction reaches \eqn{\Delta_h} and \eqn{T_h =
+#' block at which the contraction reaches \eqn{\Delta_h}{Delta_h} and \eqn{T_h =
 #' \{i : s_i \ge c_h\}}{T_h = (i : s_i >= c_h)}, `tail` is the share
 #' \eqn{N_L^{-1} \sum_{i \in L \cap T_h} w_i}{sum over L and T_h of w_i /
 #' N_L} of \eqn{L}'s caseload in that top tail of priority, and `intail`
@@ -179,7 +180,7 @@
 #'   \eqn{x}, `release`, `crime` \eqn{C(x)}, `random`, and with `grp`
 #'   `fjail` \eqn{B(x)}); `cmp`, a data frame with a row per other group
 #'   (`grp`, `n` its weight, `rel` \eqn{R_h}, `crime` \eqn{C_h}, `djail`
-#'   \eqn{\Delta_h}, `dcrime` \eqn{C_L - C_h}, `cjail`, `rcrime`,
+#'   \eqn{\Delta_h}{Delta_h}, `dcrime` \eqn{C_L - C_h}, `cjail`, `rcrime`,
 #'   `xcrime`, `jratio`, `cratio`, `random`, `tail`, `intail`, and with
 #'   `grp` `fjail`, `fshare`, `frule`, `fcrime`, `xcap`, `ccap`); `marg`,
 #'   a data frame (`bin`, `grp`, `n`, `rate`, `diff` the reference rate

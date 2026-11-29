@@ -158,7 +158,7 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' \strong{Setting.} Values \eqn{Z(s_1), \dots, Z(s_n)}{Z(s_1), ...,
 #' Z(s_n)} at points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2} (planar
 #' coordinates, Euclidean distance \eqn{h}) follow \eqn{Z(s) = \mu +
-#' \varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu} an unknown constant
+#' \varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu}{mu} an unknown constant
 #' and the isotropic covariance, known and not estimated,
 #' \deqn{C(h) = c_1 e^{-h/a} + c_0 \mathbf{1}\{h = 0\}, \qquad c_0 =
 #' \mathrm{nugget},\ c_1 = \mathrm{sill} - \mathrm{nugget},\ a =
@@ -188,7 +188,7 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' \rVert)}{C_BB = (1 / M^2) sum_m sum_l C(|u_m - u_l|)} (the nugget
 #' enters it through the \eqn{M} terms \eqn{m = l}, and enters
 #' \eqn{c_{B,i}}{c_B,i} only where a data point coincides with a grid
-#' point), the weights \eqn{\lambda} and the Lagrange multiplier
+#' point), the weights \eqn{\lambda}{lambda} and the Lagrange multiplier
 #' \eqn{\kappa}{kappa} solve
 #' \deqn{\begin{pmatrix} \mathbf{C} & \mathbf{1} \\ \mathbf{1}^\top & 0
 #' \end{pmatrix} \begin{pmatrix} \lambda \\ \kappa \end{pmatrix} =
@@ -269,7 +269,7 @@ bkrig <- function(
 #' \mathbf{1}\{h = 0\}}{C(h) = c1 exp(-h / a) + c0 [h = 0]} are those of
 #' [bkrig()] (\eqn{c_0} = `nugget`, \eqn{c_1} = `sill - nugget`, \eqn{a} =
 #' `range`). For each \eqn{i}, the ordinary kriging weights
-#' \eqn{\lambda^{(-i)}} of the other \eqn{n - 1} points solve
+#' \eqn{\lambda^{(-i)}}{lambda^(-i)} of the other \eqn{n - 1} points solve
 #' \deqn{\begin{pmatrix} \mathbf{C}_{-i} & \mathbf{1} \\ \mathbf{1}^\top
 #' & 0 \end{pmatrix} \begin{pmatrix} \lambda^{(-i)} \\ m \end{pmatrix} =
 #' \begin{pmatrix} c_{-i}(s_i) \\ 1 \end{pmatrix},}{[C_-i 1; 1' 0]
@@ -407,12 +407,12 @@ summary.trsurf <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' \eqn{j} and \eqn{Z} of rank \eqn{p < n}. The \eqn{10^{-8}}{1e-8} keeps
 #' \eqn{R_\phi}{R_phi} positive definite; there is no nugget otherwise.
 #'
-#' \strong{Estimator.} For fixed \eqn{\phi},
+#' \strong{Estimator.} For fixed \eqn{\phi}{phi},
 #' \deqn{\hat\beta(\phi) = (Z^\top R_\phi^{-1} Z)^{-1} Z^\top R_\phi^{-1}
 #' v, \quad Q(\phi) = (v - Z\hat\beta)^\top R_\phi^{-1} (v -
 #' Z\hat\beta),}{beta(phi) = (Z' R^-1 Z)^-1 Z' R^-1 v, Q(phi) = (v - Z
 #' beta)' R^-1 (v - Z beta),}
-#' and, with \eqn{\sigma^2} profiled out at \eqn{Q/n}, the negative
+#' and, with \eqn{\sigma^2}{sigma^2} profiled out at \eqn{Q/n}, the negative
 #' profile log-likelihood
 #' \deqn{-\ell_p(\phi) = \tfrac{1}{2}\big[n \log(2\pi Q(\phi)/n) + \log
 #' |R_\phi| + n\big]}{-l(phi) = (1/2) [n log(2 pi Q / n) + log|R_phi| +
@@ -433,12 +433,12 @@ summary.trsurf <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' R_{\hat\phi}^{-1} Z)^{-1}]_{jj}},}{sigma2 = Q(phi) / (n - p), se_j =
 #' sqrt(sigma2 [(Z' R^-1 Z)^-1]_jj),}
 #' so `sigma2` is not the maximum likelihood value \eqn{Q/n}; the
-#' standard errors treat \eqn{\phi} as known. `summary()` gives the
+#' standard errors treat \eqn{\phi}{phi} as known. `summary()` gives the
 #' Wald ratio `z = est / se`; no p-value or interval is returned
 #' (\eqn{z} is approximately standard normal for large \eqn{n}).
 #'
-#' \strong{Relation to other software.} The estimates of \eqn{\beta} and
-#' \eqn{\phi} agree with `geoR::likfit()` with the nugget fixed at 0 to
+#' \strong{Relation to other software.} The estimates of \eqn{\beta}{beta} and
+#' \eqn{\phi}{phi} agree with `geoR::likfit()` with the nugget fixed at 0 to
 #' the tolerance of the two optimisers, and its \eqn{\hat\sigma^2}{sigma2}
 #' is `sigma2 * (n - p) / n`. For a nugget, use [smixm()].
 #'
@@ -499,13 +499,13 @@ summary.sglmx <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' \sigma^2}{tau2 = nu sigma2} and the total sill \eqn{\sigma^2 +
 #' \tau^2}{sigma2 + tau2}; `phi` is a scale, as in [sglmx()].
 #'
-#' \strong{Estimator.} For fixed \eqn{\theta}, \eqn{\hat\beta(\theta) =
+#' \strong{Estimator.} For fixed \eqn{\theta}{theta}, \eqn{\hat\beta(\theta) =
 #' (Z^\top V^{-1} Z)^{-1} Z^\top V^{-1} v}{beta(theta) = (Z' V^-1 Z)^-1 Z'
 #' V^-1 v}, \eqn{Q(\theta) = (v - Z\hat\beta)^\top V^{-1} (v -
 #' Z\hat\beta)}{Q = (v - Z beta)' V^-1 (v - Z beta)} and
 #' \eqn{\hat\sigma^2(\theta) = Q/(n - p)}{sigma2(theta) = Q / (n - p)},
 #' the restricted (residual) maximum likelihood value. The objective is
-#' the negative restricted log-likelihood with \eqn{\sigma^2} profiled
+#' the negative restricted log-likelihood with \eqn{\sigma^2}{sigma^2} profiled
 #' out, up to the constant \eqn{-\tfrac12 \log|Z^\top Z|}{-(1/2)
 #' log|Z'Z|}:
 #' \deqn{-\ell_R(\theta) = \tfrac{1}{2}\big[\log|V_\theta| + \log|Z^\top
@@ -532,7 +532,7 @@ summary.sglmx <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' \deqn{\mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(Z^\top
 #' V_{\hat\theta}^{-1} Z)^{-1}]_{jj}},}{se_j = sqrt(sigma2 [(Z' V^-1
 #' Z)^-1]_jj),}
-#' which treats \eqn{\theta} as known (no Kenward-Roger or similar
+#' which treats \eqn{\theta}{theta} as known (no Kenward-Roger or similar
 #' correction). `summary()` gives the Wald ratio `z = est / se`; no
 #' p-value, interval, likelihood or standard error of
 #' \eqn{\hat\theta}{theta} is returned.

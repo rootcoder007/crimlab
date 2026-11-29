@@ -12,7 +12,8 @@
 #' the method and how case weights carry unequal costs of errors.
 #'
 #' @section Notation and model:
-#' Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i}, an outcome
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i}, an
+#' outcome
 #' \eqn{y_i} and a case weight \eqn{w_i \ge 0}{w_i >= 0} (rows of weight
 #' 0 are left out of the fit and still get fitted values). The model is
 #' \deqn{F_M(x) = F_0 + \nu \sum_{m=1}^{M} T_m(x),}{F_M(x) = F_0 + nu
@@ -31,7 +32,7 @@
 #'     E(Y \mid x)}{log E(Y | x)} \cr
 #'   `"laplace"` \tab \eqn{|y - F|} \tab the median of \eqn{Y} given
 #'     \eqn{x} \cr
-#'   `"quantile"` \tab \eqn{\alpha (y - F)} if \eqn{y > F}, else
+#'   `"quantile"` \tab \eqn{\alpha (y - F)}{alpha (y - F)} if \eqn{y > F}, else
 #'     \eqn{(1 - \alpha)(F - y)}{(1 - alpha)(F - y)} \tab the
 #'     \eqn{\alpha}{alpha}-quantile of \eqn{Y} given \eqn{x} \cr
 #'   `"adaboost"` \tab \eqn{\exp\{-(2y - 1) F\}}{exp(-(2 y - 1) F)} \tab
@@ -53,7 +54,8 @@
 #'   \eqn{\log(\sum w_i y_i / \sum w_i)}{log(sum w_i y_i / sum w_i)}
 #'   (`"poisson"`); the weighted median or \eqn{\alpha}{alpha}-quantile of
 #'   \eqn{y} (below).
-#' \item For \eqn{m = 1, \dots, M}: draw the bag \eqn{S_m}, \eqn{\lfloor
+#' \item For \eqn{m = 1, \dots, M}{m = 1, ..., M}: draw the bag \eqn{S_m},
+#' \eqn{\lfloor
 #'   bag \cdot N \rfloor}{floor(bag N)} of the \eqn{N} rows of positive
 #'   weight without replacement, each set of that size equally likely
 #'   (all rows when `bag = 1`); compute the negative gradient
@@ -121,7 +123,8 @@
 #' \deqn{CV(m) = \frac{\sum_k \sum_{i \in k} w_i \ell(y_i,
 #'   F_m^{(-k)}(x_i))}{\sum_i w_i}}{CV(m) = sum_k sum_(i in k) w_i l(y_i,
 #'   F_m^(-k)(x_i)) / sum_i w_i}
-#' is recorded for \eqn{m = 1, \dots, M}; `cvtab` gives for each pair the
+#' is recorded for \eqn{m = 1, \dots, M}{m = 1, ..., M}; `cvtab` gives for each
+#' pair the
 #' \eqn{m} of least \eqn{CV(m)} (the first on ties) and that value, and
 #' the pair and \eqn{m} of least value overall (the first in `cvtab` on
 #' ties) are refitted on all rows. The chosen \eqn{CV} is biased down as an

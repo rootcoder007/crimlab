@@ -30,7 +30,8 @@
 #'
 #' With \eqn{R_j} and \eqn{Q_j} the risk and outcome ranks of area
 #' \eqn{j} of \eqn{m}, the gap is \eqn{g_j = Q_j - R_j}, Spearman's
-#' statistic \eqn{S = \sum_j (R_j - Q_j)^2}, \eqn{\rho} the Pearson
+#' statistic \eqn{S = \sum_j (R_j - Q_j)^2}{S = sum_j (R_j - Q_j)^2},
+#' \eqn{\rho}{rho} the Pearson
 #' correlation of the ranks (equal to \eqn{1 - 6 S / (m^3 - m)} without
 #' ties) and \eqn{t = \rho \sqrt{(m - 2) / (1 - \rho^2)}}{t = rho sqrt((m
 #' - 2) / (1 - rho^2))} on \eqn{m - 2} degrees of freedom. With \eqn{m_h}

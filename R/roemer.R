@@ -8,7 +8,8 @@
 #' (Roemer 1998).
 #'
 #' @section Setting and notation:
-#' People \eqn{i = 1, \dots, n} with outcome \eqn{y_i}, type \eqn{\tau_i}{tau_i}
+#' People \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i}, type
+#' \eqn{\tau_i}{tau_i}
 #' (`type`), optional effort \eqn{e_i} (`effort`) and weights \eqn{w_i}.
 #' For a type \eqn{\tau}{tau} and \eqn{\pi \in (0, 1]}{pi in (0, 1]}
 #' (`probs`), the weighted type-1 quantile of a variable \eqn{v} within

@@ -13,12 +13,14 @@
 #' orders, the number of busy units follows Erlang's loss or delay system.
 #' The noisy-OR chance that patrols detect an event is [nordet()].
 #'
-#' In symbols, with \eqn{B} a set of busy units, \eqn{\lambda_j} the call
+#' In symbols, with \eqn{B} a set of busy units, \eqn{\lambda_j}{lambda_j} the
+#' call
 #' rate of atom \eqn{j}, \eqn{\Lambda = \sum_j \lambda_j}{Lambda = sum_j
 #' lambda_j} and \eqn{u_j(B)} the first unit of atom \eqn{j}'s order not
 #' in \eqn{B}, the chain moves from \eqn{B} to \eqn{B \cup \{u_j(B)\}}{B
-#' + u_j(B)} at rate \eqn{\lambda_j} and from \eqn{B} to \eqn{B \setminus
-#' \{u\}}{B - u} at rate \eqn{\mu} for each busy \eqn{u}. The probabilities
+#' + u_j(B)} at rate \eqn{\lambda_j}{lambda_j} and from \eqn{B} to \eqn{B
+#' \setminus
+#' \{u\}}{B - u} at rate \eqn{\mu}{mu} for each busy \eqn{u}. The probabilities
 #' \eqn{\pi_B}{p_B} solve the balance equations \eqn{\pi Q = 0}{p Q = 0},
 #' \eqn{\sum_B \pi_B = 1}{sum p_B = 1} (\eqn{Q} the generator), by
 #' elimination. Then the workload of unit \eqn{u} is \eqn{\sum_{B \ni u}

@@ -7,7 +7,7 @@
 #' flagged people for whom no such change exists.
 #'
 #' @section Setting and notation:
-#' People \eqn{i = 1, \dots, n} with features \eqn{x_i \in
+#' People \eqn{i = 1, \dots, n}{i = 1, ..., n} with features \eqn{x_i \in
 #' \mathbb{R}^p}{x_i in R^p} (rows of `x`); the score \eqn{s(x) = b +
 #' w'x} flags \eqn{i} when \eqn{s(x_i) > t}. \eqn{A} is the set of
 #' actionable features (`act`), \eqn{[l_j, u_j]} their bounds (`lo`,

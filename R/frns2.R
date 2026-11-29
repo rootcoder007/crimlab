@@ -47,7 +47,7 @@
 #' the sum runs over the orderings \eqn{(x, y)} of \eqn{G_2}{G2} (one
 #' for a homozygote: \eqn{x} the allele shared by descent, \eqn{y} the
 #' other), and \eqn{n_x(ab)} counts \eqn{x} in \eqn{G_1}{G1}. With
-#' \eqn{\theta = 0} this is the index above. For example
+#' \eqn{\theta = 0}{theta = 0} this is the index above. For example
 #' \eqn{G_1 = uv}{G1 = uv}, \eqn{G_2 = uw}{G2 = uw} gives
 #' \eqn{k_0 + k_1 (1 + 2\theta) / (4 [\theta + (1 - \theta) p_u])}{k0 +
 #' k1 (1 + 2 theta) / (4 (theta + (1 - theta) p_u))}. The frequency of an
@@ -143,9 +143,10 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' y = C minus g,}
 #' with \eqn{n_y} the copies of \eqn{y} among those four alleles. Every
 #' row of Table 12.4 follows; the row with mother \eqn{uv}, child
-#' \eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v} where the
-#' derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
-#' \eqn{\pi_u}. Without the mother, `theta` goes to [kinidx()].
+#' \eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v}{pi_v} where the
+#' derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}{theta = 0},
+#' give
+#' \eqn{\pi_u}{pi_u}. Without the mother, `theta` goes to [kinidx()].
 #'
 #' Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
 #' marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
@@ -196,7 +197,8 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0) {
 #' With no alleles to explain and one unknown, the denominator is the chance
 #' a random person is not excluded from the mixture.
 #'
-#' With \eqn{P = \sum_i p_i} the summed frequency of the alleles in the
+#' With \eqn{P = \sum_i p_i}{P = sum_i p_i} the summed frequency of the alleles
+#' in the
 #' mixture, \eqn{U} the alleles left unexplained and \eqn{x} the number of
 #' unknown contributors, the chance that \eqn{x} unrelated people carry
 #' only alleles of the mixture and between them every allele of \eqn{U}
@@ -272,8 +274,8 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' @section Prior, two pairs of hypotheses, and Dawid's factor:
 #' Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
 #' \eqn{E} is that one person, Smith, of the \eqn{n} in the database
-#' matches and the others do not; \eqn{\pi} = `prior` is the prior
-#' probability that Smith is the donor and \eqn{\delta} = `delta` that
+#' matches and the others do not; \eqn{\pi}{pi} = `prior` is the prior
+#' probability that Smith is the donor and \eqn{\delta}{delta} = `delta` that
 #' the donor is in the database (\eqn{\pi \le \delta}{pi <= delta}).
 #' For \eqn{H_1}{H1}: Smith is the donor, against \eqn{H_2}{H2}: he is
 #' not, and for \eqn{H_1'}{H1'}: the donor is in the database, against
@@ -288,7 +290,8 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' m / \pi)}{= 1 / (1 + (1 - delta) m / pi)}. `fac`, at most 1, is the
 #' factor moved from the prior odds to the likelihood ratio when the
 #' second pair replaces the first: `lrd = fac * lrs`. With `pop` the
-#' priors are uniform, \eqn{\pi = 1/N} and \eqn{\delta = n/N}, which
+#' priors are uniform, \eqn{\pi = 1/N}{pi = 1/N} and \eqn{\delta = n/N}{delta =
+#' n/N}, which
 #' gives \eqn{\mathrm{lrs} = (N - 1)/((N - n) m)}{lrs = (N - 1) / ((N - n)
 #' m)}, \eqn{\mathrm{lrd} = 1/(n m)}{lrd = 1 / (n m)} and the `post`
 #' above. With \eqn{n = N} (`delta` of 1), `lrs` is infinite and `post`
@@ -518,7 +521,8 @@ tipplt <- function(same, diff, ...) {
 #' theorem for this plot.
 #'
 #' With prior log10 odds \eqn{o}, prior odds \eqn{O = 10^o} and prior
-#' probability \eqn{\pi = O / (1 + O)}, the empirical cross-entropy is
+#' probability \eqn{\pi = O / (1 + O)}{pi = O / (1 + O)}, the empirical
+#' cross-entropy is
 #' \deqn{\mathrm{ECE}(o) = \frac{\pi}{N_s} \sum_i \log_2\Big(1 +
 #' \frac{1}{\mathrm{LR}_i O}\Big) + \frac{1 - \pi}{N_d} \sum_j
 #' \log_2(1 + \mathrm{LR}_j O),}{ECE(o) = (pi / N_s) sum_i log2(1 + 1 /

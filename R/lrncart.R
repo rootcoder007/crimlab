@@ -12,16 +12,19 @@
 #' change of the data can change its splits.
 #'
 #' @section Notation:
-#' Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i}, a case weight
-#' \eqn{w_i \ge 0} (rows of weight 0 are left out) and either a class
-#' \eqn{c_i \in \{1, \dots, K\}} or a number \eqn{y_i}. A node \eqn{t} is
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i}, a case
+#' weight
+#' \eqn{w_i \ge 0}{w_i >= 0} (rows of weight 0 are left out) and either a class
+#' \eqn{c_i \in \{1, \dots, K\}}{c_i in {1, ..., K}} or a number \eqn{y_i}. A
+#' node \eqn{t} is
 #' a set of rows; \eqn{N_k(t) = \sum_{i \in t, c_i = k} w_i}{N_k(t) = sum
 #' of w_i over rows of t in class k}, \eqn{N_k} is that sum over all rows
-#' and \eqn{W = \sum_i w_i}{W = sum_i w_i}. The priors are \eqn{\pi_k}
+#' and \eqn{W = \sum_i w_i}{W = sum_i w_i}. The priors are \eqn{\pi_k}{pi_k}
 #' (default \eqn{N_k / W}) and the loss of forecasting class \eqn{j} for a
 #' row of class \eqn{k} is \eqn{L(k, j)} (default 1 for \eqn{j \ne k}{j !=
 #' k}, 0 for \eqn{j = k}). Every row of class \eqn{k} carries the factor
-#' \eqn{f_k = \pi_k W / N_k}, which is 1 under the default priors.
+#' \eqn{f_k = \pi_k W / N_k}{f_k = pi_k W / N_k}, which is 1 under the default
+#' priors.
 #'
 #' The class shares of a node, its risk and its forecast are
 #' \deqn{p(k \mid t) = \frac{f_k N_k(t)}{\sum_l f_l N_l(t)}, \qquad
@@ -158,7 +161,8 @@
 #' `xerror` of 'rpart' 4.1 differs from the \eqn{L(c_i, \hat c)}{L(c_i, c^)}
 #' above (it agrees with the transposed matrix).
 #'
-#' The work is of order \eqn{p\, n \log n} for each level of the tree and
+#' The work is of order \eqn{p\, n \log n}{p n log n} for each level of the tree
+#' and
 #' the memory of order \eqn{n p}; with `fold`, once more for each fold.
 #'
 #' @param x The predictors, at least two rows, no missing values: a

@@ -11,7 +11,8 @@
 #' `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic and
 #' interval of `stat = "diff"` and `"rank"` here, and twice the smaller of
 #' its `pone` is the two-sided `p` here; its own `p` counts
-#' \eqn{|T^*| \ge |T|}, and it draws assignments with another generator.
+#' \eqn{|T^*| \ge |T|}{|T^(*)| >= |T|}, and it draws assignments with another
+#' generator.
 #'
 #' The test of Fisher (1935) and Pitman (1937) for an experiment that
 #' assigned a treatment at random: the statistic is recomputed for every
@@ -20,8 +21,8 @@
 #' the randomisation itself is the basis of the inference (Ernst 2004;
 #' Taback 2022, ch. 3).
 #' The interval inverts the test under a constant additive effect: it
-#' holds the effects \eqn{\tau} for which the outcomes with \eqn{\tau}
-#' taken from the treated, \eqn{y_i - \tau z_i}, are not rejected
+#' holds the effects \eqn{\tau}{tau} for which the outcomes with \eqn{\tau}{tau}
+#' taken from the treated, \eqn{y_i - \tau z_i}{y_i - tau z_i}, are not rejected
 #' (Rosenbaum 2002, ch. 2).
 #'
 #' The design is read from `block`: none, a completely randomised
@@ -34,7 +35,8 @@
 #' values \eqn{v} is the block-weighted difference in means
 #' \deqn{T(z, v) = \sum_b \frac{m_b}{N} \left( \frac{1}{n_{1b}}
 #'   \sum_{i \in b} z_i v_i - \frac{1}{n_{0b}} \sum_{i \in b}
-#'   (1 - z_i) v_i \right),}
+#'   (1 - z_i) v_i \right),}{T(z, v) = sum_b (m_b / N) ((1 / n_1b) sum_(i in b)
+#' z_i v_i - (1 / n_0b) sum_(i in b) (1 - z_i) v_i),}
 #' the difference in means of the two arms without blocks, the mean of the
 #' pairs' differences with pairs. `stat = "diff"` takes \eqn{v = y};
 #' `"rank"` takes the aligned ranks of Hodges and Lehmann (1962): the
@@ -42,25 +44,30 @@
 #' and the Wilcoxon rank-sum test, without blocks).
 #'
 #' When the design has at most `nperm` assignments
-#' (\eqn{\prod_b \binom{m_b}{n_{1b}}}) all are enumerated and the p-value
+#' (\eqn{\prod_b \binom{m_b}{n_{1b}}}{prod_b choose(m_b, n_1b)}) all are
+#' enumerated and the p-value
 #' is the share at least as extreme as the observed one, the observed
 #' assignment included. Otherwise `nperm` assignments are drawn, block by
 #' block the units with the smallest of uniforms from [cunif()] at `seed`
 #' (the same draws in every language), and
 #' \eqn{p = (1 + k) / (1 + nperm)} with \eqn{k} of them at least as
 #' extreme (Phipson and Smyth 2010). Values within
-#' \eqn{10^{-9}(|T| + \max|v|)} of the observed one count as at least as
+#' \eqn{10^{-9}(|T| + \max|v|)}{10^(-9)(|T| + max|v|)} of the observed one count
+#' as at least as
 #' extreme. The two-sided p-value is twice the smaller one-sided one, at
 #' most 1.
 #'
-#' With `stat = "diff"` the statistic of \eqn{y - \tau z} under an
-#' assignment \eqn{\pi} is \eqn{a_\pi - \tau b_\pi}, with
-#' \eqn{a_\pi = T(\pi, y)} and \eqn{b_\pi = T(\pi, z) \le 1}, so each
-#' one-sided p-value is a step function of \eqn{\tau} that jumps at
-#' \eqn{\tau_\pi = (a_\pi - T_0) / (b_\pi - 1)}: the ends of the interval
-#' are order statistics of the \eqn{\tau_\pi}, exactly. With
+#' With `stat = "diff"` the statistic of \eqn{y - \tau z}{y - tau z} under an
+#' assignment \eqn{\pi}{pi} is \eqn{a_\pi - \tau b_\pi}{a_pi - tau b_pi}, with
+#' \eqn{a_\pi = T(\pi, y)}{a_pi = T(pi, y)} and \eqn{b_\pi = T(\pi, z) \le
+#' 1}{b_pi = T(pi, z) <= 1}, so each
+#' one-sided p-value is a step function of \eqn{\tau}{tau} that jumps at
+#' \eqn{\tau_\pi = (a_\pi - T_0) / (b_\pi - 1)}{tau_pi = (a_pi - T_0) / (b_pi -
+#' 1)}: the ends of the interval
+#' are order statistics of the \eqn{\tau_\pi}{tau_pi}, exactly. With
 #' `stat = "rank"` they are found by 60 bisections between
-#' \eqn{\pm 2 (\max y - \min y)}. The interval at `level` is two-sided for
+#' \eqn{\pm 2 (\max y - \min y)}{+/- 2 (max y - min y)}. The interval at `level`
+#' is two-sided for
 #' `alt = "two.sided"` (each end at \eqn{(1 - level) / 2}) and one-sided
 #' otherwise. When too few assignments exist to reject anything, an end is
 #' infinite: the honest answer.
@@ -91,12 +98,12 @@
 #' of the two kinds of discordant pairs (the conditional odds ratio of
 #' matched pairs), and `lo`, `hi` the interval for \eqn{\psi = \pi / (1 -
 #' \pi)}{psi = pi / (1 - pi)} that inverts the same test for every
-#' \eqn{\pi}, the chance that a discordant pair favours the treated unit:
-#' the Clopper and Pearson (1934) interval for \eqn{\pi},
+#' \eqn{\pi}{pi}, the chance that a discordant pair favours the treated unit:
+#' the Clopper and Pearson (1934) interval for \eqn{\pi}{pi},
 #' \eqn{[B_{\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \alpha/2}(n_{10} + 1,
 #' n_{01})]}{(B_(alpha / 2)(n10, n01 + 1), B_(1 - alpha / 2)(n10 + 1,
-#' n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha} for
-#' the one-sided alternatives), mapped to \eqn{\psi}. It is not an
+#' n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha}{alpha} for
+#' the one-sided alternatives), mapped to \eqn{\psi}{psi}. It is not an
 #' interval for the ratio of callback rates: that ratio,
 #' \eqn{(p_{11} + p_{10}) / (p_{11} + p_{01})}{(p11 + p10) / (p11 + p01)},
 #' depends on the concordant pairs too, and no interval is given for it.
@@ -257,13 +264,16 @@ rndtst <- function(
 #' symbols are then permuted at random (the orders of uniforms from [cunif()] at
 #' `seed`: rows, columns, Latin symbols, Greek symbols, \eqn{k} each). The
 #' result is a random square isotopic to the cyclic one, the usual practical
-#' randomisation; for \eqn{k \ge 4} it is not a uniform draw from all the
+#' randomisation; for \eqn{k \ge 4}{k >= 4} it is not a uniform draw from all
+#' the
 #' Latin squares of order \eqn{k} (at \eqn{k = 4}, the 144 squares of the
 #' Klein group are never drawn; Fisher and Yates 1934 enumerate the
 #' squares of order 6). A Graeco-Latin square needs two
 #' orthogonal squares. For odd \eqn{k} they are \eqn{(i + j)} and
-#' \eqn{(2i + j) \bmod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}, \eqn{i + j} and
-#' \eqn{\alpha i + j} in the field of \eqn{2^a} elements (\eqn{\alpha} the
+#' \eqn{(2i + j) \bmod k}{(2i + j) mod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}{a >=
+#' 2}, \eqn{i + j} and
+#' \eqn{\alpha i + j}{alpha i + j} in the field of \eqn{2^a} elements
+#' (\eqn{\alpha}{alpha} the
 #' class of \eqn{x}); for \eqn{k = 2^a o} the product of the two. These
 #' cover every order from 3 to 26 that is odd or a multiple of 4. No pair
 #' exists of order 2 or 6; pairs exist of every other order (Bose,
@@ -271,19 +281,23 @@ rndtst <- function(
 #' need constructions not built here.
 #'
 #' To analyse one, give `y` with its `row`, `col` and `trt` (and `greek`).
-#' With \eqn{\bar y} the grand mean and \eqn{\bar y_{r}}, \eqn{\bar y_{c}},
-#' \eqn{\bar y_{t}} the means of a row, a column and a treatment, each
-#' factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2} on
+#' With \eqn{\bar y}{ybar} the grand mean and \eqn{\bar y_{r}}{ybar_r},
+#' \eqn{\bar y_{c}}{ybar_c},
+#' \eqn{\bar y_{t}}{ybar_t} the means of a row, a column and a treatment, each
+#' factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2}{k sum
+#' (ybar_(.) - ybar)^2} on
 #' \eqn{k - 1} degrees of freedom, and the error is what is left of the
 #' total, on \eqn{(k - 1)(k - 2)} degrees of freedom
 #' (\eqn{(k - 1)(k - 3)} with Greek symbols). Each factor is tested by
 #' \eqn{F = MS / MS_E}. Tukey's intervals for every pair of treatments
 #' (Montgomery 2013, ch. 3) are
 #' \eqn{\bar y_{t'} - \bar y_t \pm q_{1 - \alpha; k, \nu}
-#' \sqrt{MS_E / k}}, with \eqn{q} the quantile of the studentised range
-#' and \eqn{\nu} the error's degrees of freedom; the adjusted p-value is
+#' \sqrt{MS_E / k}}{ybar_t' - ybar_t +/- q_(1 - alpha; k, nu) sqrt(MS_E / k)},
+#' with \eqn{q} the quantile of the studentised range
+#' and \eqn{\nu}{nu} the error's degrees of freedom; the adjusted p-value is
 #' the upper tail of the range at \eqn{|\bar y_{t'} - \bar y_t| /
-#' \sqrt{MS_E / k}}. The distribution of the range is computed here by
+#' \sqrt{MS_E / k}}{|ybar_t' - ybar_t| / sqrt(MS_E / k)}. The distribution of
+#' the range is computed here by
 #' Gauss-Legendre quadrature of its double integral (16 points on each of
 #' 16 panels of \eqn{[-8, 8]} for the normal range, 32 panels for the
 #' scale), and its quantile by 60 bisections, so that every language gives
@@ -400,25 +414,29 @@ ltnsq <- function(
 #' first \eqn{k - p} factors as a full factorial and sets each added
 #' factor to the product of a word of them (`gen`, one word per added
 #' factor, such as `"ABC"` or `"E = -ABD"`). The words of the generators
-#' and all their products form the defining relation \eqn{I = \ldots};
+#' and all their products form the defining relation \eqn{I = \ldots}{I = ...};
 #' its shortest word is the design's resolution, and each estimable
 #' effect is aliased with its products with every word.
 #'
 #' With responses `y` (the runs in standard order, then again for each
-#' replicate), the effect of a column \eqn{x} of \eqn{\pm 1} is
+#' replicate), the effect of a column \eqn{x} of \eqn{\pm 1}{+/- 1} is
 #' \eqn{\hat\theta = \frac{2}{N} \sum_i x_i y_i}{theta = (2 / N) sum_i x_i y_i},
 #' the mean response at +1 less the mean at -1 (\eqn{N} observations); it equals
-#' twice the least-squares coefficient of the coded column. With \eqn{r \ge 2}
+#' twice the least-squares coefficient of the coded column. With \eqn{r \ge 2}{r
+#' >= 2}
 #' replicates of each of \eqn{R} runs, the standard error is
-#' \eqn{2 s / \sqrt{N}} with \eqn{s^2} the pooled variance within runs on
+#' \eqn{2 s / \sqrt{N}}{2 s / sqrt(N)} with \eqn{s^2} the pooled variance within
+#' runs on
 #' \eqn{R (r - 1)} degrees of freedom, and each effect has a t test.
 #' Without replicates the \eqn{m = R - 1} effects are judged by Lenth's
 #' (1989) pseudo standard error: \eqn{s_0 = 1.5 \, \mathrm{median}
 #' |\hat\theta_j|}{s0 = 1.5 median |theta_j|}, \eqn{PSE = 1.5 \, \mathrm{median}
 #' \{ |\hat\theta_j| : |\hat\theta_j| < 2.5 s_0 \}}{PSE = 1.5 median {|theta_j|
 #' : |theta_j| < 2.5 s0}}, the margin of error \eqn{ME = t_{1 - (1 - level) / 2,
-#' m / 3} PSE} and the simultaneous margin \eqn{SME = t_{\gamma, m / 3} PSE}
-#' with \eqn{\gamma = (1 + level^{1/m}) / 2}; an effect beyond \eqn{ME} is
+#' m / 3} PSE} and the simultaneous margin \eqn{SME = t_{\gamma, m / 3} PSE}{SME
+#' = t_(gamma, m / 3) PSE}
+#' with \eqn{\gamma = (1 + level^{1/m}) / 2}{gamma = (1 + level^(1/m)) / 2}; an
+#' effect beyond \eqn{ME} is
 #' active, one beyond \eqn{SME} active with all the others considered
 #' together. Daniel's (1959) half-normal plot of the effects is the
 #' graphical form of the same judgement.
@@ -522,15 +540,18 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #' control) and one column per guess (treatment, control, don't know).
 #' With \eqn{P_{gj}} the share of all participants who guessed \eqn{g} in
 #' arm \eqn{j}, \eqn{P_{g+}} the share who guessed \eqn{g},
-#' \eqn{Q_j = \sum_g P_{gj}} the share of all participants who are in arm
+#' \eqn{Q_j = \sum_g P_{gj}}{Q_j = sum_g P_gj} the share of all participants who
+#' are in arm
 #' \eqn{j} and gave a guess, \eqn{P_{dk}} the
 #' share who did not know, and weights \eqn{w_{gj}} of 0 for a correct and
 #' 1/2 for a wrong guess, James, Bloch, Lee, Kraemer and Fuller (1996)
 #' compare the observed and expected disagreement among those who guessed,
 #' \deqn{P_o = \sum w_{gj} P_{gj} / (1 - P_{dk}), \quad
 #'   P_e = \sum w_{gj} P_{g+} Q_j / (1 - P_{dk})^2, \quad
-#'   \kappa = (P_o - P_e) / P_e,}
-#' and the index is \eqn{BI = (1 + P_{dk} + (1 - P_{dk}) \kappa) / 2}, with
+#'   \kappa = (P_o - P_e) / P_e,}{P_o = sum w_gj P_gj / (1 - P_dk), P_e = sum
+#' w_gj P_(g+) Q_j / (1 - P_dk)^2, kappa = (P_o - P_e) / P_e,}
+#' and the index is \eqn{BI = (1 + P_{dk} + (1 - P_{dk}) \kappa) / 2}{BI = (1 +
+#' P_dk + (1 - P_dk) kappa) / 2}, with
 #' the large-sample variance of their paper. It runs from 0 (every guess
 #' right) through 0.5 (guesses no better than chance) to 1 (no one knows);
 #' James et al. read a value whose upper confidence limit is below 0.5 as
@@ -622,7 +643,8 @@ blndix <- function(x, level = 0.95) {
 #' Lin (2013) answers Freedman's (2008) critique of regression adjustment
 #' in experiments: with \eqn{x} centred at its mean over all participants,
 #' the least-squares fit of
-#' \deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}
+#' \deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}{y_i = a + tau z_i +
+#' x_i' b + z_i x_i' c + e_i}
 #' (\eqn{z_i} the arm `tr`) gives in \eqn{\hat\tau}{tau} an estimate of the
 #' average effect that is consistent, and never less precise
 #' asymptotically than the difference
@@ -630,25 +652,28 @@ blndix <- function(x, level = 0.95) {
 #' sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
 #' \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}{
 #'   V(tau) = sum_i a_i^2 e_i^2 / (1 - h_i),}
-#' \eqn{a_i} the element for \eqn{\tau} of \eqn{(Z'Z)^{-1} Z_i},
+#' \eqn{a_i} the element for \eqn{\tau}{tau} of \eqn{(Z'Z)^{-1} Z_i},
 #' \eqn{Z} the design matrix of the fit and \eqn{Z_i} its \eqn{i}th row.
 #' Without covariates it is Neyman's (Samii and Aronow 2012). The unadjusted row
 #' is the difference in means with Neyman's standard error
-#' \eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}.
+#' \eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}{sqrt(s_1^2 / n_1 + s_0^2 / n_0)}.
 #'
 #' With `fam = "binomial"` a third row standardises a logistic model of
 #' \eqn{y} on \eqn{z} and \eqn{x} (fitted by [lgtreg()]): with
-#' \eqn{\hat m_1(x)} and \eqn{\hat m_0(x)} its predictions for every
+#' \eqn{\hat m_1(x)}{m_hat_1(x)} and \eqn{\hat m_0(x)}{m_hat_0(x)} its
+#' predictions for every
 #' participant as treated and as control, the risk difference is
 #' \eqn{\hat\Delta = \frac{1}{n} \sum (\hat m_1(x_i) - \hat m_0(x_i))}{Delta =
 #' sum (m1(x_i) - m0(x_i)) / n} (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao,
-#' Yi and Zhao 2023), and its standard error is \eqn{\sqrt{\sum \phi_i^2} / n}
+#' Yi and Zhao 2023), and its standard error is \eqn{\sqrt{\sum \phi_i^2} /
+#' n}{sqrt(sum phi_i^2) / n}
 #' with the influence function
 #' \deqn{\phi_i = \frac{z_i}{\pi} (y_i - \hat m_1) + \hat m_1 -
 #'   \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,}{
 #'   phi_i = z_i / pi (y_i - m1) + m1 - (1 - z_i) / (1 - pi) (y_i - m0) - m0 -
 #'   Delta,}
-#' \eqn{\pi = n_1 / n}. The rows of Lin and of the difference in means are
+#' \eqn{\pi = n_1 / n}{pi = n_1 / n}. The rows of Lin and of the difference in
+#' means are
 #' then risk differences too. Intervals and p-values are normal.
 #'
 #' The adjustment is pre-specified in a trial, covariates measured before

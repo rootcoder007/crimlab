@@ -28,7 +28,8 @@
 #' values and \eqn{a_i} the weight of participant \eqn{i} in the estimate (a
 #' combination of the coefficients: that of `d`, plus those of `d` times
 #' each covariate at the covariate's mean with `inter = TRUE`),
-#' \deqn{\widehat{V} = \sum_i a_i^2 \hat e_i^2 / (1 - h_i);}
+#' \deqn{\widehat{V} = \sum_i a_i^2 \hat e_i^2 / (1 - h_i);}{V_hat = sum_i a_i^2
+#' e_hat_i^2 / (1 - h_i);}
 #' with `inter = TRUE` this is Lin's (2013) estimate and error. `"if"`
 #' (either outcome) is the influence function of the g-computation
 #' (Tsiatis, Davidian, Zhang and Lu 2008), with \eqn{Q_1}, \eqn{Q_0} the
@@ -37,7 +38,8 @@
 #'   \frac{1 - d_i}{1 - g_i} (y_i - Q_{0i}) - Q_{0i} - \hat\Delta,}{
 #'   phi_i = d_i / g_i (y_i - Q1_i) + Q1_i - (1 - d_i) / (1 - g_i) (y_i -
 #'   Q0_i) - Q0_i - Delta,}
-#' standard error \eqn{\sqrt{\sum \phi_i^2} / n}. Prefer `"hc2"` for a
+#' standard error \eqn{\sqrt{\sum \phi_i^2} / n}{sqrt(sum phi_i^2) / n}. Prefer
+#' `"hc2"` for a
 #' continuous outcome analysed by regression, as regulators describe it
 #' (FDA 2023), and `"if"` for the standardised risk difference of a 0/1
 #' outcome. The default `"none"` leaves the row without one, as before.

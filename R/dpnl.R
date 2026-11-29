@@ -53,7 +53,8 @@
 #'
 #' With \eqn{X_i}, \eqn{y_i} and \eqn{Z_i} the stacked regressors,
 #' outcomes and instruments of unit \eqn{i} (the transformed rows, and in
-#' system GMM the level rows below them), \eqn{X = (X_1', \dots, X_N')'}
+#' system GMM the level rows below them), \eqn{X = (X_1', \dots, X_N')'}{X =
+#' (X_1', ..., X_N')'}
 #' and so on, the estimate with weight \eqn{A} is
 #' \deqn{\hat b = (X'Z A Z'X)^{-1} X'Z A Z'y, \qquad A_1 = \Big(\sum_i
 #'   Z_i' H_i Z_i\Big)^{-1}, \qquad A_2 = \Big(\sum_i Z_i' \hat e_i \hat

@@ -743,7 +743,8 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' is offered to reproduce the paper's specification.
 #'
 #' In symbols, with \eqn{e_{it}} the endogenous column, \eqn{z_{it}} the
-#' instruments, \eqn{w_{it}} the controls and \eqn{\alpha}, \eqn{\gamma}
+#' instruments, \eqn{w_{it}} the controls and \eqn{\alpha}{alpha},
+#' \eqn{\gamma}{gamma}
 #' the fixed effects, the first stage is the least-squares fit
 #' \deqn{e_{it} = z_{it}'\pi + w_{it}'\delta + \alpha^1_i + \gamma^1_t +
 #'   v_{it}, \quad \hat v_{it} = e_{it} - \hat e_{it},}{e_it = z_it' pi +
@@ -752,9 +753,10 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' \deqn{E[y_{it} | \cdot] = \exp(\log o_{it} + \beta e_{it} + w_{it}'\theta
 #'   + \rho \hat v_{it} + \alpha_i + \gamma_t)}{E[y_it | .] = exp(log o_it
 #'   + beta e_it + w_it' theta + rho vhat_it + a_i + g_t)}
-#' for `"cf"` (\eqn{\rho} is the `vhat:` row; \eqn{\rho = 0} is the test of
-#' exogeneity), or of the same mean with \eqn{\hat e_{it}} in place of
-#' \eqn{e_{it}} and no \eqn{\hat v} for `"plug"`; \eqn{o_{it}} is `expo`
+#' for `"cf"` (\eqn{\rho}{rho} is the `vhat:` row; \eqn{\rho = 0}{rho = 0} is
+#' the test of
+#' exogeneity), or of the same mean with \eqn{\hat e_{it}}{e_hat_it} in place of
+#' \eqn{e_{it}} and no \eqn{\hat v}{v_hat} for `"plug"`; \eqn{o_{it}} is `expo`
 #' (1 without it). `rr` is \eqn{\exp(\hat\beta)}{exp(beta)}, the rate ratio of
 #' one unit of exposure. With `se = "boot"` the standard error is the standard
 #' deviation of the \eqn{B} fitted draws and the interval and p-value are
@@ -1269,10 +1271,11 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #'
 #' In symbols, with \eqn{a = (\theta - start) \bmod 360}{a = (theta -
 #' start) mod 360} and \eqn{w} = `width`, the sector of direction
-#' \eqn{\theta} is \eqn{\lfloor a / w \rfloor + 1}{floor(a / w) + 1}
+#' \eqn{\theta}{theta} is \eqn{\lfloor a / w \rfloor + 1}{floor(a / w) + 1}
 #' (`"halfopen"`) or \eqn{\lceil a / w \rceil}{ceiling(a / w)}, with
 #' \eqn{a = 0} in the first (`"paper"`). The vector average of the
-#' directions \eqn{\theta_h} of a group, with speeds \eqn{s_h} (1 without
+#' directions \eqn{\theta_h}{theta_h} of a group, with speeds \eqn{s_h} (1
+#' without
 #' `spd`), is
 #' \deqn{\bar\theta = atan2\left(\frac{1}{H} \sum_h s_h \sin\theta_h,
 #'   \frac{1}{H} \sum_h s_h \cos\theta_h\right) \bmod 360,}{theta-bar =
@@ -1458,7 +1461,8 @@ windiv <- function(
 #' ground monitors at the scale of the contrasts used.
 #'
 #' In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
-#' \eqn{\Delta = T^{up} - T^{low}} (`"upper"`) or \eqn{-\Delta}
+#' \eqn{\Delta = T^{up} - T^{low}}{Delta = T^up - T^low} (`"upper"`) or
+#' \eqn{-\Delta}{-Delta}
 #' (`"ground"`) is `diff` and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
 #' 0}. With `by`, over the \eqn{n_g} readings of group \eqn{g} with both
 #' temperatures, `diff` is the mean difference and \eqn{inv_g =
@@ -1663,13 +1667,17 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' when within `tol` of the opposite direction, and the day is dropped for
 #' that road otherwise (wind along the road). For a point source the same
 #' rule applies to the direction from the source to the area: this extends
-#' the design and is not in the papers. In symbols, with \eqn{\theta} the
+#' the design and is not in the papers. In symbols, with \eqn{\theta}{theta} the
 #' direction the wind blows from, the wind blows to \eqn{t = (-\sin\theta,
-#' -\cos\theta)}{t = (-sin(theta), -cos(theta))} (east, north); with \eqn{\nu}
+#' -\cos\theta)}{t = (-sin(theta), -cos(theta))} (east, north); with
+#' \eqn{\nu}{nu}
 #' the normal of the road towards the area (for a point, the vector from the
-#' source to the area) and \eqn{\phi} the angle between \eqn{t} and \eqn{\nu} in
-#' degrees, the row is downwind when \eqn{\phi \le tol}, upwind when \eqn{\phi
-#' \ge 180 - tol}, and along otherwise. The distance to a segment is to its
+#' source to the area) and \eqn{\phi}{phi} the angle between \eqn{t} and
+#' \eqn{\nu}{nu} in
+#' degrees, the row is downwind when \eqn{\phi \le tol}{phi <= tol}, upwind when
+#' \eqn{\phi
+#' \ge 180 - tol}{phi >= 180 - tol}, and along otherwise. The distance to a
+#' segment is to its
 #' nearest point (the foot of the perpendicular, clamped to the ends); an
 #' area on the line itself is `onsource`.
 #'

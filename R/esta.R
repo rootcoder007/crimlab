@@ -19,37 +19,48 @@
 #' deaths in custody, the escapes of one year or the complaints against one
 #' unit are such counts. Every argument is vectorised.
 #'
-#' With \eqn{\alpha = 1 - } `level`, \eqn{z} the normal quantile at
-#' \eqn{1 - \alpha / 2}, \eqn{\hat p = x / n} and \eqn{B(q; a, b)} the
+#' With \eqn{\alpha = 1 - }{alpha = 1 -} `level`, \eqn{z} the normal quantile at
+#' \eqn{1 - \alpha / 2}{1 - alpha / 2}, \eqn{\hat p = x / n}{p_hat = x / n} and
+#' \eqn{B(q; a, b)} the
 #' \eqn{q} quantile of the beta distribution, the methods for a
 #' proportion:
 #' * `"wilson"` (the default with `n`): the score interval of Wilson
 #'   (1927),
 #'   \deqn{\frac{\hat p + z^2 / (2n) \pm z \sqrt{\hat p (1 - \hat p) / n +
-#'   z^2 / (4 n^2)}}{1 + z^2 / n};}
+#'   z^2 / (4 n^2)}}{1 + z^2 / n};}{((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
+#' p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));}
 #' * `"cp"`: the exact interval of Clopper and Pearson (1934),
-#'   \eqn{B(\alpha / 2; x, n - x + 1)} to \eqn{B(1 - \alpha / 2; x + 1,
-#'   n - x)}, 0 below when \eqn{x = 0} and 1 above when \eqn{x = n};
+#'   \eqn{B(\alpha / 2; x, n - x + 1)}{B(alpha / 2; x, n - x + 1)} to \eqn{B(1 -
+#' \alpha / 2; x + 1,
+#'   n - x)}{B(1 - alpha / 2; x + 1, n - x)}, 0 below when \eqn{x = 0} and 1
+#' above when \eqn{x = n};
 #' * `"ac"`: the interval of Agresti and Coull (1998), the Wald interval
-#'   at \eqn{\tilde n = n + z^2} and \eqn{\tilde p = (x + z^2 / 2) /
-#'   \tilde n}, \eqn{\tilde p \pm z \sqrt{\tilde p (1 - \tilde p) /
-#'   \tilde n}}, kept within 0 and 1;
+#'   at \eqn{\tilde n = n + z^2}{n_tilde = n + z^2} and \eqn{\tilde p = (x + z^2
+#' / 2) /
+#'   \tilde n}{p_tilde = (x + z^2 / 2) / n_tilde}, \eqn{\tilde p \pm z
+#' \sqrt{\tilde p (1 - \tilde p) /
+#'   \tilde n}}{p_tilde +/- z sqrt(p_tilde (1 - p_tilde) / n_tilde)}, kept
+#' within 0 and 1;
 #' * `"jeffreys"`: the quantiles of the Jeffreys posterior,
-#'   \eqn{B(\alpha / 2; x + 1/2, n - x + 1/2)} to
-#'   \eqn{B(1 - \alpha / 2; x + 1/2, n - x + 1/2)}, with the lower end 0
+#'   \eqn{B(\alpha / 2; x + 1/2, n - x + 1/2)}{B(alpha / 2; x + 1/2, n - x +
+#' 1/2)} to
+#'   \eqn{B(1 - \alpha / 2; x + 1/2, n - x + 1/2)}{B(1 - alpha / 2; x + 1/2, n -
+#' x + 1/2)}, with the lower end 0
 #'   when \eqn{x = 0} and the upper end 1 when \eqn{x = n}, as Brown, Cai
 #'   and DasGupta (2001) set it;
 #' * `"midp"`: the mid-p interval (Berry and Armitage 1995), the
 #'   proportions \eqn{p} at which \eqn{P(X > x) + P(X = x) / 2} and
 #'   \eqn{P(X < x) + P(X = x) / 2}, for \eqn{X} binomial on \eqn{n} and
-#'   \eqn{p}, equal \eqn{\alpha / 2}: the exact interval with half the
+#'   \eqn{p}, equal \eqn{\alpha / 2}{alpha / 2}: the exact interval with half
+#' the
 #'   chance of the count observed, less conservative than `"cp"`. Each end
 #'   is found by bisection on \eqn{[0, 1]} until the halves meet in the
 #'   last digit of a double.
 #'
 #' For a count, without `n`:
 #' * `"garwood"` (the default without `n`): the exact interval of Garwood
-#'   (1936), \eqn{G(\alpha / 2; x)} to \eqn{G(1 - \alpha / 2; x + 1)},
+#'   (1936), \eqn{G(\alpha / 2; x)}{G(alpha / 2; x)} to \eqn{G(1 - \alpha / 2; x
+#' + 1)}{G(1 - alpha / 2; x + 1)},
 #'   \eqn{G(q; a)} the \eqn{q} quantile of the gamma distribution of shape
 #'   \eqn{a} (half the chi-square quantiles on \eqn{2x} and \eqn{2x + 2}
 #'   degrees of freedom), 0 below when \eqn{x = 0};
@@ -58,7 +69,8 @@
 #'   writes it out,
 #'   \deqn{x \left(1 - \frac{1}{9x} - \frac{z}{3 \sqrt x}\right)^3
 #'   \quad\textrm{to}\quad (x + 1) \left(1 - \frac{1}{9(x + 1)} +
-#'   \frac{z}{3 \sqrt{x + 1}}\right)^3,}
+#'   \frac{z}{3 \sqrt{x + 1}}\right)^3,}{x (1 - (1 / (9x)) - (z / (3
+#' sqrt(x))))^3 to (x + 1) (1 - (1 / (9(x + 1))) + (z / (3 sqrt(x + 1))))^3,}
 #'   the lower end 0 when \eqn{x = 0} (and when the cube would be below 0,
 #'   at a level far above 0.99).
 #'
@@ -201,16 +213,20 @@ smlci <- function(
 #' The delta adjustment of a pattern-mixture model (Rubin 1977; Little
 #' 1993; National Research Council 2010; Cro et al. 2020): the
 #' missing outcomes of an arm are taken to have the mean of its observed
-#' outcomes shifted by \eqn{\delta}; \eqn{\delta = 0} is missing at
+#' outcomes shifted by \eqn{\delta}{delta}; \eqn{\delta = 0}{delta = 0} is
+#' missing at
 #' random. With \eqn{n} units, \eqn{r} of them observed, \eqn{\pi = r /
-#' n}, observed mean \eqn{\bar y} and variance \eqn{s^2}, the mean of the
+#' n}{pi = r / n}, observed mean \eqn{\bar y}{ybar} and variance \eqn{s^2}, the
+#' mean of the
 #' arm is
-#' \deqn{\mu(\delta) = \bar y + (1 - \pi)\,\delta,}
-#' with the variance \eqn{s^2 / r + \delta^2 \pi (1 - \pi) / n} by the
-#' delta method (\eqn{\delta} fixed, the share observed estimated). It is
+#' \deqn{\mu(\delta) = \bar y + (1 - \pi)\,\delta,}{mu(delta) = ybar + (1 - pi)
+#' delta,}
+#' with the variance \eqn{s^2 / r + \delta^2 \pi (1 - \pi) / n}{s^2 / r +
+#' delta^2 pi (1 - pi) / n} by the
+#' delta method (\eqn{\delta}{delta} fixed, the share observed estimated). It is
 #' the estimate that delta-adjusted imputation without covariates
 #' approaches as the imputations grow. With `d`, the estimate is the
-#' difference of the two arms' means, \eqn{\delta} shifting the treated
+#' difference of the two arms' means, \eqn{\delta}{delta} shifting the treated
 #' arm, the control arm, or both by the same amount (`arm`), and the
 #' variances add. The interval is normal.
 #'
@@ -225,8 +241,10 @@ smlci <- function(
 #'
 #' With `lim`, the known least and greatest outcome (0 and 1 for a
 #' reoffence), the worst-case bounds of Manski (1990): each arm's mean lies
-#' between \eqn{\pi \bar y + (1 - \pi) L} and \eqn{\pi \bar y + (1 - \pi)
-#' U}, whatever the missing outcomes are, computed by [mtrbnd()] with no
+#' between \eqn{\pi \bar y + (1 - \pi) L}{pi ybar + (1 - pi) L} and \eqn{\pi
+#' \bar y + (1 - \pi)
+#' U}{pi ybar + (1 - pi) U}, whatever the missing outcomes are, computed by
+#' [mtrbnd()] with no
 #' assumption on the observed and the missing as its two groups; the
 #' difference lies between the lower bound of the treated less the upper
 #' of the controls and the upper less the lower. The bounds are estimates,
@@ -235,7 +253,8 @@ smlci <- function(
 #' How it relates to the other functions: [mcartst()] tests whether the
 #' values are missing completely at random, which, when rejected, says the
 #' complete cases mislead, but not by how much; [mipmm()] imputes under
-#' missing at random given covariates, the \eqn{\delta = 0} case of an
+#' missing at random given covariates, the \eqn{\delta = 0}{delta = 0} case of
+#' an
 #' analysis with covariates; this function asks how wrong missing at
 #' random may be before it matters, without covariates. [misrd()] is about
 #' a group recorded wrongly, not about a value missing.
@@ -375,17 +394,20 @@ mnarsn <- function(
 #' controls, Horvitz-Thompson (Horvitz and Thompson 1952) is
 #' \eqn{\hat\mu = \sum a_i y_i / n}{mu = sum a_i y_i / n} and Hajek (1971)
 #' \eqn{\hat\mu = \sum a_i y_i / \sum a_i}{mu = sum a_i y_i / sum a_i}. For the
-#' effect on the treated (`"att"`), the treated mean is \eqn{\sum d_i y_i / n_1}
+#' effect on the treated (`"att"`), the treated mean is \eqn{\sum d_i y_i /
+#' n_1}{sum d_i y_i / n_1}
 #' and the controls are weighted by \eqn{e_i / (1 - e_i)}, the weight less 1:
 #' divided by \eqn{n_1} (Horvitz-Thompson) or by the sum of those weights
 #' (Hajek). The effect is the treated mean less the control mean.
 #'
-#' The standard errors are \eqn{\sqrt{\sum_i \phi_i^2} / n}, with the
+#' The standard errors are \eqn{\sqrt{\sum_i \phi_i^2} / n}{sqrt(sum_i phi_i^2)
+#' / n}, with the
 #' influence function \eqn{\phi_i = a_i y_i - \hat\mu}{phi_i = a_i y_i - mu}
 #' (Horvitz-Thompson) or \eqn{a_i (y_i - \hat\mu)}{a_i (y_i - mu)} (Hajek),
 #' divided by the share treated for the effect on the treated, where
 #' Horvitz-Thompson's is \eqn{(a_i y_i - d_i \hat\mu) / (n_1 / n)}{(a_i y_i -
-#' d_i mu) / (n_1 / n)}; the effect's \eqn{\phi} is the treated arm's less the
+#' d_i mu) / (n_1 / n)}; the effect's \eqn{\phi}{phi} is the treated arm's less
+#' the
 #' controls' (Lunceford and Davidian 2004). The scores are treated as known. For
 #' the average effect, scores estimated by a correct parametric model make the
 #' weighting estimators more precise than known ones would (Hirano, Imbens and
@@ -522,11 +544,14 @@ hjkipw <- function(
 #' of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
 #' treatment and control:
 #' \deqn{\psi_{1i} = m_{1i} + d_i w_i (y_i - m_{1i}), \quad
-#'   \psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),}
-#' the arm means are the means of \eqn{\psi_1} and \eqn{\psi_0} and the
-#' effect the mean of \eqn{\psi_1 - \psi_0}, the score of [dmlx()] with
+#'   \psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),}{psi_1i = m_1i + d_i w_i
+#' (y_i - m_1i), psi_0i = m_0i + (1 - d_i) w_i (y_i - m_0i),}
+#' the arm means are the means of \eqn{\psi_1}{psi_1} and \eqn{\psi_0}{psi_0}
+#' and the
+#' effect the mean of \eqn{\psi_1 - \psi_0}{psi_1 - psi_0}, the score of
+#' [dmlx()] with
 #' `model = "aipw"`. Each standard error is the standard deviation of its
-#' \eqn{\psi} over \eqn{\sqrt n} (the influence function, with the
+#' \eqn{\psi}{psi} over \eqn{\sqrt n}{sqrt(n)} (the influence function, with the
 #' \eqn{n - 1} divisor of the 'AIPW' package and of [dmlx()]); intervals
 #' are normal. The default `trim`, 0.025, is that of [dmlx()] for
 #' `"aipw"`.
@@ -675,8 +700,10 @@ aipwx <- function(
 #'   \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}{
 #'   V = [sum_i (y_i - yhat_i(0) - tau)^2 + sum_j (K_j^2 - K'_j) sigma_j^2] /
 #'   N_1^2,}
-#' with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i} the weight of control
-#' \eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2} (with every
+#' with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i}{K_j = sum_i 1{j in J(i)} / k_i}
+#' the weight of control
+#' \eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2}{K'_j = sum_i 1{j in
+#' J(i)} / k_i^2} (with every
 #' \eqn{k_i = M}, \eqn{K_j^2 - K'_j = K_M(j)(K_M(j) - 1) / M^2}, their
 #' form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2}{sigma_j^2 = (y_j -
 #' y_l)^2 / 2} from the control \eqn{l} nearest to \eqn{j} (their estimator with
@@ -800,32 +827,40 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' ratios between groups and cluster-robust errors.
 #'
 #' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
-#' \eqn{E_i} the exposure, and the variance \eqn{\mu_i + \alpha \mu_i^2}
-#' (Cameron and Trivedi 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}. The
+#' \eqn{E_i} the exposure, and the variance \eqn{\mu_i + \alpha \mu_i^2}{mu_i +
+#' alpha mu_i^2}
+#' (Cameron and Trivedi 2013; Hilbe 2011); \eqn{\theta = 1 / \alpha}{theta = 1 /
+#' alpha}. The
 #' log-likelihood is \deqn{\ell = \sum_i \log\Gamma(y_i + \theta) -
 #'   \log\Gamma(\theta) - \log y_i! + \theta \log\frac{\theta}{\theta + \mu_i} +
 #'   y_i \log\frac{\mu_i}{\theta + \mu_i}.}{
 #'   l = sum_i log Gamma(y_i + theta) - log Gamma(theta) - log y_i! + theta
 #'   log(theta / (theta + mu_i)) + y_i log(mu_i / (theta + mu_i)).}
 #' The fit, the same in every language: the Poisson model by iteratively
-#' reweighted least squares from \eqn{\mu = y + 0.1}; then, from the
-#' moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2},
-#' alternate one reweighted least-squares step for \eqn{\beta} (weights
+#' reweighted least squares from \eqn{\mu = y + 0.1}{mu = y + 0.1}; then, from
+#' the
+#' moment estimate \eqn{\alpha = \sum((y - \mu)^2 - y) / \sum \mu^2}{alpha =
+#' sum((y - mu)^2 - y) / sum mu^2},
+#' alternate one reweighted least-squares step for \eqn{\beta}{beta} (weights
 #' \eqn{\mu / (1 + \alpha\mu)}{mu / (1 + alpha mu)}) and one Newton step for
-#' \eqn{\log \alpha}, halved until the likelihood does not fall, until no
-#' coefficient moves by more than `tol` \eqn{(1 + |\beta|)} and
+#' \eqn{\log \alpha}{log alpha}, halved until the likelihood does not fall,
+#' until no
+#' coefficient moves by more than `tol` \eqn{(1 + |\beta|)}{(1 + |beta|)} and
 #' \eqn{\log\alpha}{log(alpha)} by more than `tol`. The standard errors of
-#' \eqn{\beta} are those of the expected information, as
-#' `MASS::glm.nb()` reports them; that of \eqn{\theta} comes from the
+#' \eqn{\beta}{beta} are those of the expected information, as
+#' `MASS::glm.nb()` reports them; that of \eqn{\theta}{theta} comes from the
 #' observed information.
 #'
-#' The likelihood ratio \eqn{LR = 2(\ell_{NB} - \ell_P)} tests
-#' \eqn{\alpha = 0}, a value on the boundary of the parameter space: its
+#' The likelihood ratio \eqn{LR = 2(\ell_{NB} - \ell_P)}{LR = 2(l_NB - l_P)}
+#' tests
+#' \eqn{\alpha = 0}{alpha = 0}, a value on the boundary of the parameter space:
+#' its
 #' p-value is half the chi-square tail on 1 degree of freedom (Lawless
 #' 1987; Cameron and Trivedi 2013; the general result is Self and Liang
-#' 1987). When the Poisson score of \eqn{\alpha}
-#' at 0, \eqn{\sum((y - \mu)^2 - y)}, is not positive the data show no
-#' overdispersion: \eqn{\alpha} is 0, the fit is the Poisson one and the
+#' 1987). When the Poisson score of \eqn{\alpha}{alpha}
+#' at 0, \eqn{\sum((y - \mu)^2 - y)}{sum((y - mu)^2 - y)}, is not positive the
+#' data show no
+#' overdispersion: \eqn{\alpha}{alpha} is 0, the fit is the Poisson one and the
 #' p-value 1.
 #'
 #' Rate ratios describe associations in the data; a count regression is

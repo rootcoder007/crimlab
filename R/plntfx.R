@@ -5,7 +5,7 @@
 #' whatever association it had with the treatment and the covariates
 #' while keeping its distribution, an effect `eff` is added to the treated
 #' (\eqn{y^*_i = y_{\pi(i)} + \delta d_i}{y*_i = y_pi(i) + eff d_i}, with
-#' \eqn{\pi} a random permutation of the rows and \eqn{\delta}{eff} the
+#' \eqn{\pi}{pi} a random permutation of the rows and \eqn{\delta}{eff} the
 #' planted effect), and the analysis is run again, `nrep` times for each
 #' effect. An analysis that is biased, or whose intervals are too narrow,
 #' shows it here on data where the truth is known: a positive control,

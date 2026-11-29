@@ -457,12 +457,13 @@ print.hetfx <- function(x, ...) {
 #' D) - 1)} the
 #' percent change per \eqn{\Delta}{D} units (an interquartile range, say).
 #' A spline of \eqn{d} degrees of freedom in `ns` has \eqn{d + 1} knots,
-#' at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d} and the
+#' at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d}{1/d, ..., (d-1)/d}
+#' and the
 #' maximum (the knots of `splines::ns(x, df = d)`), written in the
 #' restricted cubic basis of [jntx()], which spans the same functions.
 #' Exposures in a stratum are compared with each other only, so anything
 #' constant within a stratum (season, the trend across months, a place's
-#' fixed traits) cannot bias \eqn{\beta}; what varies by day within a
+#' fixed traits) cannot bias \eqn{\beta}{beta}; what varies by day within a
 #' month (weather, holidays) must be among the controls.
 #'
 #' The choices: `strat = "ymw"` (place, year, month and weekday) or `"ym"`
@@ -623,17 +624,19 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #' the paper's spline of calendar time and day of week (or give them in
 #' `...`).
 #'
-#' The basis: with knots \eqn{t_1 < \dots < t_k} at fixed quantiles of
+#' The basis: with knots \eqn{t_1 < \dots < t_k}{t_1 < ... < t_k} at fixed
+#' quantiles of
 #' the exposure (3 knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5:
 #' 0.05, 0.275, 0.5, 0.725, 0.95; Harrell 2015, sec. 2.4.6), the
 #' restricted cubic spline of \eqn{x} is \eqn{x} and, for \eqn{j = 1,
-#' \dots, k - 2},
+#' \dots, k - 2}{j = 1, ..., k - 2},
 #' \deqn{B_j(x) = \frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3 \frac{t_k -
 #'   t_j}{t_k - t_{k-1}} + (x - t_k)_+^3 \frac{t_{k-1} - t_j}{t_k -
 #'   t_{k-1}}}{(t_k - t_1)^2},}{B_j(x) = [(x - t_j)+^3 - (x - t_(k-1))+^3
 #'   (t_k - t_j) / (t_k - t_(k-1)) + (x - t_k)+^3 (t_(k-1) - t_j) / (t_k -
 #'   t_(k-1))] / (t_k - t_1)^2,}
-#' \eqn{u_+ = \max(u, 0)}, linear beyond the outer knots. With
+#' \eqn{u_+ = \max(u, 0)}{u_(+) = max(u, 0)}, linear beyond the outer knots.
+#' With
 #' \eqn{a(x_1)} and \eqn{c(x_2)} the two bases (\eqn{k_1 - 1} and
 #' \eqn{k_2 - 1} columns), the regressors are \eqn{f(x_1, x_2) = (a, c,
 #' a \otimes c)}{f(x1, x2) = (a, c, a x c)}, every product of a column of
@@ -788,7 +791,7 @@ print.jntx <- function(x, ...) {
 #'   \dots}{log E(y) = sum_j!=r b_j 1{x in bin j} + ...}
 #' (the identity link with [ivfe()]); \eqn{\exp(\beta_j)}{exp(b_j)} is the rate
 #' ratio of bin \eqn{j} against the reference. `all` tests \eqn{\beta_j =
-#' 0}{b_j = 0} for every \eqn{j \ne r} (\eqn{K - 1} degrees of freedom);
+#' 0}{b_j = 0} for every \eqn{j \ne r}{j != r} (\eqn{K - 1} degrees of freedom);
 #' `linear` tests
 #' \deqn{\frac{\beta_j}{m_j - m_r} = \frac{\beta_{j_1}}{m_{j_1} - m_r}}{b_j
 #'   / (m_j - m_r) = b_j1 / (m_j1 - m_r)}
@@ -898,7 +901,7 @@ print.dosebin <- function(x, ...) {
 #' not offered.
 #'
 #' With the \eqn{m} p-values sorted, \eqn{p_{(1)} \le \dots \le
-#' p_{(m)}}, the adjusted values are
+#' p_{(m)}}{p_(1) <= ... <= p_(m)}, the adjusted values are
 #' \deqn{\tilde p_{(i)}^{\mbox{Holm}} = \max_{j \le i} \min\{1, (m - j + 1)
 #'   p_{(j)}\}, \qquad \tilde p_{(i)}^{\mbox{BH}} = \min_{j \ge i}
 #'   \min\{1, m \, p_{(j)} / j\},}{p~_(i)(Holm) = max_j<=i min(1, (m - j

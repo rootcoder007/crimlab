@@ -18,10 +18,13 @@
 #' `"prop"`, \eqn{a_h = N_h} (proportional allocation); `"neyman"`,
 #' \eqn{a_h = N_h S_h}, the allocation of least variance of the
 #' stratified mean for a fixed \eqn{n} (Neyman 1934); `"optimal"`,
-#' \eqn{a_h = N_h S_h / \sqrt{c_h}}, least variance for a fixed cost
+#' \eqn{a_h = N_h S_h / \sqrt{c_h}}{a_h = N_h S_h / sqrt(c_h)}, least variance
+#' for a fixed cost
 #' (Cochran 1977, section 5.5); `"equal"`, \eqn{a_h = 1}. The real
-#' allocation \eqn{x_h = n a_h / \sum_g a_g} is kept between
-#' \eqn{\min(n_{min}, N_h)} and \eqn{N_h}: a stratum that would pass its
+#' allocation \eqn{x_h = n a_h / \sum_g a_g}{x_h = n a_h / sum_g a_g} is kept
+#' between
+#' \eqn{\min(n_{min}, N_h)}{min(n_min, N_h)} and \eqn{N_h}: a stratum that would
+#' pass its
 #' population is taken whole, one that would fall below the minimum gets
 #' the minimum, and the rest is shared again among the others, until none
 #' is out of bounds (Lohr 2021, section 3.4). Where every remaining
@@ -145,19 +148,23 @@ strsmp <- function(
 #' First stage, with \eqn{G} clusters in the frame of which \eqn{g} are
 #' drawn and \eqn{M_i} the size of cluster \eqn{i} (its units in the
 #' frame, or the measure `msize`): `"equal"`, a simple random sample of
-#' clusters without replacement, \eqn{\pi_{1i} = g / G}; `"pps"`,
+#' clusters without replacement, \eqn{\pi_{1i} = g / G}{pi_1i = g / G}; `"pps"`,
 #' systematic sampling with probability proportional to size: the
 #' clusters in the order of their sorted labels, the cumulated sizes
 #' \eqn{C_i} up to the total \eqn{M}, the interval \eqn{k = M / g}, a
 #' start \eqn{r = u k} from one uniform \eqn{u}, and the cluster drawn at
-#' each point \eqn{r + (j - 1) k}, \eqn{j = 1, \dots, g}, the one with
-#' \eqn{C_{i-1} \le r + (j - 1) k < C_i}; \eqn{\pi_{1i} = g M_i / M}
+#' each point \eqn{r + (j - 1) k}, \eqn{j = 1, \dots, g}{j = 1, ..., g}, the one
+#' with
+#' \eqn{C_{i-1} \le r + (j - 1) k < C_i}{C_(i-1) <= r + (j - 1) k < C_i};
+#' \eqn{\pi_{1i} = g M_i / M}{pi_1i = g M_i / M}
 #' (Hansen and Hurwitz 1943; Lohr 2021, section 6.2). Second stage, in
 #' each drawn cluster: all its units (a one-stage cluster sample), `m` of
 #' them (all when it has fewer) or a fraction `frac`, \eqn{m_i =
-#' \lceil frac\, M_i \rceil}, drawn without replacement;
-#' \eqn{\pi_{2i} = m_i / M_i}. The weight of a unit is
-#' \eqn{1 / (\pi_{1i} \pi_{2i})}. The uniforms come from the package's
+#' \lceil frac\, M_i \rceil}{m_i = ceiling(frac M_i)}, drawn without
+#' replacement;
+#' \eqn{\pi_{2i} = m_i / M_i}{pi_2i = m_i / M_i}. The weight of a unit is
+#' \eqn{1 / (\pi_{1i} \pi_{2i})}{1 / (pi_1i pi_2i)}. The uniforms come from the
+#' package's
 #' generator ([cunif()], splitmix64, from `seed`): the first \eqn{G} for
 #' the clusters (in label order), the next for the units (in frame
 #' order).
@@ -169,10 +176,10 @@ strsmp <- function(
 #' leave it out, and the clusters are treated as drawn with replacement
 #' (Hansen and Hurwitz 1943), a slight overstatement of the variance.
 #'
-#' Given an intracluster correlation \eqn{\rho} (Killip, Mahfoud and
+#' Given an intracluster correlation \eqn{\rho}{rho} (Killip, Mahfoud and
 #' Pearce 2004 explain it and give typical values), the design effect of
-#' clusters of mean take \eqn{\bar m} is
-#' \deqn{deff = 1 + (\bar m - 1) \rho}
+#' clusters of mean take \eqn{\bar m}{mbar} is
+#' \deqn{deff = 1 + (\bar m - 1) \rho}{deff = 1 + (mbar - 1) rho}
 #' (Kish 1965, section 5.4), the factor by which clustering raises the
 #' variance of a mean over a simple random sample of the same size, and
 #' the effective sample size is \eqn{n / deff}. Kish's formula is for
@@ -299,17 +306,22 @@ clssmp <- function(
 #' 2.3; Durbin and Koopman 2012, sections 2.1 and 3.2):
 #' \deqn{y_t = \mu_t + \varepsilon_t, \quad
 #'   \mu_{t+1} = \mu_t + \nu_t + \eta_t, \quad
-#'   \nu_{t+1} = \nu_t + \zeta_t,}
-#' with \eqn{\varepsilon_t}, \eqn{\eta_t}, \eqn{\zeta_t} independent and
-#' normal of variances \eqn{\sigma^2_\varepsilon}{s2_eps}, \eqn{\sigma^2_\eta}
-#' and \eqn{\sigma^2_\zeta}; the local level has no slope (\eqn{\nu_t = 0}).
+#'   \nu_{t+1} = \nu_t + \zeta_t,}{y_t = mu_t + epsilon_t, mu_(t+1) = mu_t +
+#' nu_t + eta_t, nu_(t+1) = nu_t + zeta_t,}
+#' with \eqn{\varepsilon_t}{epsilon_t}, \eqn{\eta_t}{eta_t},
+#' \eqn{\zeta_t}{zeta_t} independent and
+#' normal of variances \eqn{\sigma^2_\varepsilon}{s2_eps},
+#' \eqn{\sigma^2_\eta}{sigma^2_eta}
+#' and \eqn{\sigma^2_\zeta}{sigma^2_zeta}; the local level has no slope
+#' (\eqn{\nu_t = 0}{nu_t = 0}).
 #' A missing observation is allowed: the filter predicts through it.
 #'
 #' The Kalman (1960) filter gives, for each \eqn{t}, the one-step
 #' forecast \eqn{a_t} of the state (level \eqn{a_{t,1}}, slope
 #' \eqn{a_{t,2}}) from the observations before it and its variance
 #' \eqn{P_t}, the innovation \eqn{v_t = y_t - a_{t,1}} with
-#' variance \eqn{F_t = P_{t,11} + \sigma^2_\varepsilon}, and the filtered
+#' variance \eqn{F_t = P_{t,11} + \sigma^2_\varepsilon}{F_t = P_(t,11) +
+#' sigma^2_epsilon}, and the filtered
 #' state (from the observations up to \eqn{t}). The smoothed state, from
 #' the whole series, is that of the fixed-interval smoother of Rauch,
 #' Tung and Striebel (1965), computed by the backward recursion of Durbin
@@ -318,15 +330,20 @@ clssmp <- function(
 #'
 #' The start, `init`. `"exact"`, the default, is the exact diffuse
 #' initialisation (Durbin and Koopman 2012, chapter 5; Koopman 1997): the
-#' first state has mean 0 and variance \eqn{\kappa I} with \eqn{\kappa \to
-#' \infty}, nothing known of the first level and slope. The variances are
-#' then \eqn{P_t = \kappa P_{\infty,t} + P_{*,t}} and \eqn{F_t = \kappa
-#' F_{\infty,t} + F_{*,t}}, \eqn{F_{\infty,t} = P_{\infty,t,11}}, and the
-#' filter of section 5.2 follows both parts until \eqn{P_\infty} of the
+#' first state has mean 0 and variance \eqn{\kappa I}{kappa I} with \eqn{\kappa
+#' \to
+#' \infty}{kappa -> Inf}, nothing known of the first level and slope. The
+#' variances are
+#' then \eqn{P_t = \kappa P_{\infty,t} + P_{*,t}}{P_t = kappa P_(Inf,t) +
+#' P_(.,t)} and \eqn{F_t = \kappa
+#' F_{\infty,t} + F_{*,t}}{F_t = kappa F_(Inf,t) + F_(.,t)}, \eqn{F_{\infty,t} =
+#' P_{\infty,t,11}}{F_(Inf,t) = P_(Inf,t,11)}, and the
+#' filter of section 5.2 follows both parts until \eqn{P_\infty}{P_(Inf)} of the
 #' filtered state is 0: after the first value that is not missing for the
 #' level, after the second for the trend (\eqn{d = 1} or 2 values), later
 #' when the first values are missing. The diffuse times are those up to
-#' that value: there \eqn{F_{\infty,t} > 0}. After them the filter is the
+#' that value: there \eqn{F_{\infty,t} > 0}{F_(Inf,t) > 0}. After them the
+#' filter is the
 #' usual one, and every filtered state is the exact mean and variance of
 #' the state given the values up to \eqn{t} under a flat prior on the
 #' first state (de Jong 1991; for the level, the generalised least squares
@@ -338,7 +355,8 @@ clssmp <- function(
 #' Under `"exact"` some columns of `states` are `NA`, where the quantity
 #' has no finite variance: `pred`, `predse` and `resid` at the diffuse
 #' times (the variance of the prediction of \eqn{y_t} grows as
-#' \eqn{\kappa F_{\infty,t}}); `filt` and `fse` at the times before the
+#' \eqn{\kappa F_{\infty,t}}{kappa F_(Inf,t)}); `filt` and `fse` at the times
+#' before the
 #' first value and, for the trend, at the missing times between the
 #' first and the second value (the level there moves with the unknown
 #' slope); `slope` and `slse` at every time before the second value.
@@ -352,11 +370,15 @@ clssmp <- function(
 #'   \frac{v_t^2}{F_t}\right),}{log Ld = -m/2 log(2 pi) - 1/2 sum[t in D]
 #'   log Finf[t] - 1/2 sum[t not in D] (log F[t] + v[t]^2 / F[t]),}
 #' \eqn{D} the \eqn{d} values of the diffuse times (where
-#' \eqn{F_{\infty,t} > 0}); the constant counts all \eqn{m}. It is the
-#' limit of \eqn{\log L_\kappa + \frac{d}{2} \log \kappa}, with
-#' \eqn{L_\kappa} the likelihood of the start of variance \eqn{\kappa I},
+#' \eqn{F_{\infty,t} > 0}{F_(Inf,t) > 0}); the constant counts all \eqn{m}. It
+#' is the
+#' limit of \eqn{\log L_\kappa + \frac{d}{2} \log \kappa}{log L_kappa + (d / 2)
+#' log kappa}, with
+#' \eqn{L_\kappa}{L_kappa} the likelihood of the start of variance \eqn{\kappa
+#' I}{kappa I},
 #' and for the level it is the restricted likelihood of the \eqn{m - 1}
-#' differences of successive values less \eqn{\frac12 \log 2\pi}.
+#' differences of successive values less \eqn{\frac12 \log 2\pi}{(1 / 2) log
+#' 2pi}.
 #'
 #' `"approx"` starts the filter from the first value that is not missing,
 #' with slope 0 and a variance of \eqn{10^6} times the variance of the
@@ -367,7 +389,8 @@ clssmp <- function(
 #' first state's variance, the covariances included). No column is `NA`
 #' but `resid` at missing times. Its
 #' log-likelihood is \eqn{-\frac12 \sum_t (\log 2\pi + \log F_t + v_t^2 /
-#' F_t)} over the values after the first \eqn{d}, the approximate diffuse
+#' F_t)}{-(1 / 2) sum_t (log 2pi + log F_t + v_t^2 / F_t)} over the values after
+#' the first \eqn{d}, the approximate diffuse
 #' likelihood (Harvey 1989, section 3.4). Its filtered states differ from
 #' the exact ones by about the variances over the start variance. The
 #' smoother takes the exact diffuse start under both: from the large
@@ -376,17 +399,21 @@ clssmp <- function(
 #'
 #' Without `var` the variances are estimated by maximising that
 #' log-likelihood, with \eqn{\sigma^2_\varepsilon}{s2_eps} concentrated out: for
-#' ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon} (and
-#' \eqn{q_\zeta}) the filter is run with \eqn{\sigma^2_\varepsilon = 1},
+#' ratios \eqn{q_\eta = \sigma^2_\eta / \sigma^2_\varepsilon}{q_eta =
+#' sigma^2_eta / sigma^2_epsilon} (and
+#' \eqn{q_\zeta}{q_zeta}) the filter is run with \eqn{\sigma^2_\varepsilon =
+#' 1}{sigma^2_epsilon = 1},
 #' and \eqn{\hat\sigma^2_\varepsilon = \sum v_t^2 / F_t}{s2_eps = sum v_t^2 /
 #' F_t} over the \eqn{m - d} values after the first \eqn{d}, divided by \eqn{m -
-#' d} (Harvey 1989, section 3.4; \eqn{F_{\infty,t}} does not depend on the
-#' variances). The search is over \eqn{\log_{10}} of the ratios from
+#' d} (Harvey 1989, section 3.4; \eqn{F_{\infty,t}}{F_(Inf,t)} does not depend
+#' on the
+#' variances). The search is over \eqn{\log_{10}}{log_10} of the ratios from
 #' -6 to 3: a grid by 0.5, then a compass search from its best point
 #' (each ratio moved up and down by a step, halved when no move helps,
 #' from 0.25 down to \eqn{10^{-7}}), the same steps in R and on the
 #' command line. A ratio at -6 is a level (or slope) that does not move;
-#' at 3, one that follows the data. The AIC is \eqn{-2 \log L + 2k}, of
+#' at 3, one that follows the data. The AIC is \eqn{-2 \log L + 2k}{-2 log L +
+#' 2k}, of
 #' the log-likelihood of `init`, with \eqn{k} the variances (2 or 3) and,
 #' under `"exact"`, the \eqn{d} diffuse elements of the start, which
 #' Durbin and Koopman (2012, section 7.4) count with the parameters.
@@ -395,12 +422,13 @@ clssmp <- function(
 #' \eqn{P_{n+1}} of the filter of `init` (under `"exact"` the exact mean
 #' and variance of the state given the series): \eqn{h} steps ahead
 #' the forecast is \eqn{a_{n+1,1} + (h - 1) a_{n+1,2}}, with variance
-#' \eqn{P_{n+h,11} + \sigma^2_\varepsilon}, where
+#' \eqn{P_{n+h,11} + \sigma^2_\varepsilon}{P_(n+h,11) + sigma^2_epsilon}, where
 #' \deqn{P_{n+j+1} = T P_{n+j} T' + \mathrm{diag}(\sigma^2_\eta,
 #'   \sigma^2_\zeta), \quad T = \begin{pmatrix} 1 & 1 \\ 0 & 1
 #'   \end{pmatrix}}{P[n+j+1] = T P[n+j] T' + diag(s2_eta, s2_zeta),
 #'   T = [1, 1; 0, 1]}
-#' (the slope and \eqn{\sigma^2_\zeta} 0 for the local level), and the
+#' (the slope and \eqn{\sigma^2_\zeta}{sigma^2_zeta} 0 for the local level), and
+#' the
 #' interval is normal at `level`.
 #'
 #' When to use which: [arimfc()] fits an ARIMA(1,1,1) model and
@@ -428,8 +456,9 @@ clssmp <- function(
 #' @param y The series, in time order: numbers, `NA` for a missing one.
 #' @param model `"level"` (the default) or `"trend"`.
 #' @param var `NULL` (estimated), or the variances: for `"level"`
-#'   \eqn{\sigma^2_\varepsilon}{s2_eps} and \eqn{\sigma^2_\eta}, for `"trend"`
-#'   also \eqn{\sigma^2_\zeta}.
+#'   \eqn{\sigma^2_\varepsilon}{s2_eps} and \eqn{\sigma^2_\eta}{sigma^2_eta},
+#' for `"trend"`
+#'   also \eqn{\sigma^2_\zeta}{sigma^2_zeta}.
 #' @param h The periods to forecast: one whole number from 0.
 #' @param level The confidence level of the forecast intervals.
 #' @param init The start of the filter: `"exact"` (the default), the
@@ -437,7 +466,8 @@ clssmp <- function(
 #'   times the variance of the series.
 #' @return A list: `states`, a data frame with a row per time (`t`, `y`,
 #'   `pred` the one-step forecast of `y` and `predse` its standard error,
-#'   `resid` the standardised innovation \eqn{v_t / \sqrt{F_t}} (`NA`
+#'   `resid` the standardised innovation \eqn{v_t / \sqrt{F_t}}{v_t / sqrt(F_t)}
+#' (`NA`
 #'   where `y` is missing; under `"exact"` these and the filtered
 #'   columns are also `NA` where the start leaves them undefined, as
 #'   above), `filt` and `fse` the filtered level and its
@@ -445,7 +475,8 @@ clssmp <- function(
 #'   error, and for `"trend"` `slope`, `slse`, `sslope` and `ssse`, the
 #'   filtered and smoothed slope); `fc`, a data frame of the forecasts
 #'   (`h`, `fc`, `se`, `lo`, `hi`); `par`, the variances (`eps`, `eta`
-#'   and for `"trend"` `zeta`); `loglik`; `aic`, \eqn{-2 \log L + 2k}
+#'   and for `"trend"` `zeta`); `loglik`; `aic`, \eqn{-2 \log L + 2k}{-2 log L +
+#' 2k}
 #'   with \eqn{k} the variances and under `"exact"` the \eqn{d} diffuse
 #'   elements; `ml`, `TRUE` when they were estimated;
 #'   and `model`.
@@ -541,12 +572,16 @@ kalfl <- function(
 #' intervals, and predicts it at new values.
 #'
 #' `"ns"`: the natural (restricted) cubic spline with `k` knots
-#' \eqn{t_1 < \dots < t_k} at the quantiles of `x` that Harrell (2015,
+#' \eqn{t_1 < \dots < t_k}{t_1 < ... < t_k} at the quantiles of `x` that Harrell
+#' (2015,
 #' section 2.4.6, table 2.3) recommends, linear beyond the outer knots.
-#' Its basis is \eqn{1}, \eqn{x} and, for \eqn{j = 1, \dots, k - 2},
+#' Its basis is \eqn{1}, \eqn{x} and, for \eqn{j = 1, \dots, k - 2}{j = 1, ...,
+#' k - 2},
 #' \deqn{\frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3
 #'   \frac{t_k - t_j}{t_k - t_{k-1}} + (x - t_k)_+^3
-#'   \frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2},}
+#'   \frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2},}{(((x - t_j)_(+)^3 -
+#' (x - t_(k-1))_(+)^3 ((t_k - t_j) / (t_k - t_(k-1))) + (x - t_k)_(+)^3
+#' ((t_(k-1) - t_j) / (t_k - t_(k-1)))) / ((t_k - t_1)^2)),}
 #' the truncated-power form (the basis of [jntx()]); it spans the same
 #' curves as `splines::ns()` with those knots, so the fitted values are
 #' those of `lm(y ~ ns(x, knots = t[2:(k - 1)], Boundary.knots =
@@ -557,16 +592,20 @@ kalfl <- function(
 #' (`nseg + 3` functions), with a penalty on the second differences of
 #' adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}{beta =
 #' (B'B + lambda D'D)^-1 B'y}. The effective degrees of freedom are the trace of
-#' the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without `lambda` it
-#' is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
+#' the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}{H = B (B'B + lambda
+#' D'D)^(-1) B'}. Without `lambda` it
+#' is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots,
+#' 10^{8}}{lambda = 10^(-4), 10^(-3.75), ..., 10^8} by
 #' generalised cross-validation, \eqn{GCV = n\,RSS / (n - tr H)^2}
-#' (Craven and Wahba 1978), the first smallest on a tie. As \eqn{\lambda}
+#' (Craven and Wahba 1978), the first smallest on a tie. As
+#' \eqn{\lambda}{lambda}
 #' grows the fit goes to a straight line.
 #'
 #' With \eqn{\hat\sigma^2 = RSS / (n - tr H)}{sigma^2 = RSS / (n - tr H)}, the
 #' standard error of the fit at \eqn{x} with basis row \eqn{b} is
 #' \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
-#' lambda D'D)^-1 b)}: the usual one for `"ns"` (\eqn{\lambda = 0}) and the
+#' lambda D'D)^-1 b)}: the usual one for `"ns"` (\eqn{\lambda = 0}{lambda = 0})
+#' and the
 #' Bayesian one of a penalised fit for `"ps"`, whose intervals hold their level
 #' on average over `x` (Nychka 1988; Wood 2017, section 6.10). The intervals use
 #' Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined
@@ -695,17 +734,21 @@ splfit <- function(
 #' cell within which assignment is random; one stratum without
 #' `strata`), \eqn{p_s} the decision rate of the stratum and \eqn{O_j}
 #' the judge's decisions, the expected decisions under equal treatment
-#' are \eqn{E_j = \sum_s n_{js} p_s}. The judge's rate \eqn{O_j / n_j}
+#' are \eqn{E_j = \sum_s n_{js} p_s}{E_j = sum_s n_js p_s}. The judge's rate
+#' \eqn{O_j / n_j}
 #' has a Wilson interval; its effect is \eqn{a_j = (O_j - E_j) / n_j},
 #' the rate less the rate expected from the judge's mix of strata, with
-#' sampling variance \eqn{v_j = \sum_s n_{js} p_s (1 - p_s) / n_j^2}
+#' sampling variance \eqn{v_j = \sum_s n_{js} p_s (1 - p_s) / n_j^2}{v_j = sum_s
+#' n_js p_s (1 - p_s) / n_j^2}
 #' under equal treatment.
 #'
 #' The test of equal treatment within strata is the generalised
 #' Cochran-Mantel-Haenszel statistic (Landis, Heyman and Koch 1978)
 #' \eqn{Q = u' V^{-} u} with
 #' \eqn{u = O - E} and \eqn{V = \sum_s \frac{D_s (n_s - D_s)}{n_s^2 (n_s
-#' - 1)} (n_s\, \mathrm{diag}(n_{\cdot s}) - n_{\cdot s} n_{\cdot s}')},
+#' - 1)} (n_s\, \mathrm{diag}(n_{\cdot s}) - n_{\cdot s} n_{\cdot s}')}{V =
+#' sum_s ((D_s (n_s - D_s)) / (n_s^2 (n_s - 1))) (n_s diag(n_(.s)) - n_(.s)
+#' n_(.s)')},
 #' the hypergeometric variance of the judges' decisions given the margins
 #' of each stratum (\eqn{D_s} its decisions), on as many degrees of
 #' freedom as the rank of \eqn{V} (the judges less one when the strata
@@ -717,7 +760,8 @@ splfit <- function(
 #' diagonal element. With `nperm`, the decisions are also permuted within
 #' strata `nperm` times, each from a seed of its own drawn from `seed`
 #' by [cunif()] (as [drftcal()] draws them), and the permutation p-value
-#' is \eqn{(1 + \#\{Q^* \ge Q\}) / (1 + nperm)}, values within
+#' is \eqn{(1 + \#\{Q^* \ge Q\}) / (1 + nperm)}{(1 + #{Q^(*) >= Q}) / (1 +
+#' nperm)}, values within
 #' \eqn{10^{-9} (1 + Q)} of \eqn{Q} counting as ties: exact in small
 #' strata, where the chi-square law is poor.
 #'
@@ -739,13 +783,17 @@ splfit <- function(
 #' \eqn{r_{gj}} the share of the \eqn{n_{gj}} cases of group \eqn{g}
 #' before judge \eqn{j} that got the decision, and its standard error is
 #' \deqn{s_j = \sqrt{r_{1j} (1 - r_{1j}) / n_{1j} +
-#'   r_{2j} (1 - r_{2j}) / n_{2j}};}
+#'   r_{2j} (1 - r_{2j}) / n_{2j}};}{s_j = sqrt(r_1j (1 - r_1j) / n_1j + r_2j (1
+#' - r_2j) / n_2j);}
 #' the judges with both groups and \eqn{s_j > 0} give the weighted mean
-#' gap \eqn{\bar g = \sum w_j g_j / \sum w_j} (`pooled`),
+#' gap \eqn{\bar g = \sum w_j g_j / \sum w_j}{gbar = sum w_j g_j / sum w_j}
+#' (`pooled`),
 #' \eqn{w_j = 1 / s_j^2}, Cochran's heterogeneity statistic
-#' \eqn{Q_g = \sum w_j (g_j - \bar g)^2} on their number less one
+#' \eqn{Q_g = \sum w_j (g_j - \bar g)^2}{Q_g = sum w_j (g_j - gbar)^2} on their
+#' number less one
 #' degrees of freedom, and the between-judge variance of the gap
-#' \eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}.
+#' \eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}{max(0, (Q_g - df) /
+#' (sum w - sum w^2 / sum w))}.
 #' Gaps that differ across judges, all of whom see the same mix of cases,
 #' are the evidence of differential treatment that Abrams, Bertrand and
 #' Mullainathan (2012) look for; the gaps are within judges, not adjusted

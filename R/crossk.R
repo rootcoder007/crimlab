@@ -146,7 +146,8 @@ print.qdrtst <- function(x, ...) {
 
 #' Morisita's index of dispersion
 #'
-#' Morisita's (1959) index of the counts \eqn{x_1, \dots, x_n} in \eqn{n}
+#' Morisita's (1959) index of the counts \eqn{x_1, \dots, x_n}{x_1, ..., x_n} in
+#' \eqn{n}
 #' equal quadrats,
 #' \deqn{I = n \, \frac{\sum_i x_i^2 - S}{S^2 - S}, \qquad S = \sum_i
 #'   x_i,}{I = n (sum x_i^2 - S) / (S^2 - S), S = sum x_i,}
@@ -161,7 +162,8 @@ print.qdrtst <- function(x, ...) {
 #' and the standardised index of Smith-Gill (1975) maps \eqn{I} onto
 #' \eqn{[-1, 1]} with \eqn{M_u} at \eqn{-0.5} and \eqn{M_c} at
 #' \eqn{0.5}: \eqn{0.5 + 0.5 (I - M_c) / (n - M_c)} when \eqn{I \ge M_c >
-#' 1}, \eqn{0.5 (I - 1) / (M_c - 1)} when \eqn{M_c > I \ge 1}, \eqn{-0.5
+#' 1}{I >= M_c > 1}, \eqn{0.5 (I - 1) / (M_c - 1)} when \eqn{M_c > I \ge 1}{M_c
+#' > I >= 1}, \eqn{-0.5
 #' (I - 1) / (M_u - 1)} when \eqn{1 > I > M_u}, and \eqn{-0.5 + 0.5 (I -
 #' M_u) / M_u} when \eqn{1 > M_u > I}. \eqn{\chi^2 = I (S - 1) + n -
 #' S}{chi = I (S - 1) + n - S} has the chi-square distribution on \eqn{n -
@@ -217,7 +219,7 @@ morsta <- function(counts, crit = 0.05) {
 #'   (sum_i (1 - p_i)^(1 - delta) p_i^delta t_i / (P T))^(1 / (1 - delta)),
 #'   G = sum_i sum_j t_i t_j |p_i - p_j| / (2 T^2 P (1 - P)),}
 #' the segregation index, Theil's entropy index, Atkinson's index with
-#' shape \eqn{\delta} (`delta`) and the Gini index; all four are 0 when
+#' shape \eqn{\delta}{delta} (`delta`) and the Gini index; all four are 0 when
 #' every unit has the group's overall share and 1 at complete separation
 #' (`NA` when the group is everyone). With weights \eqn{w_{ij}} between
 #' the units, Morrill's (1991) adjusted

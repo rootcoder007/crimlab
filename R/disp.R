@@ -11,11 +11,13 @@
 #' difference taken out. See `proof("vodtst")`.
 #'
 #' With \eqn{D_g} and \eqn{N_g} the stops of group \eqn{g} in daylight
-#' and darkness, \eqn{r} the reference group and \eqn{\sigma_g} = `shift`,
+#' and darkness, \eqn{r} the reference group and \eqn{\sigma_g}{sigma_g} =
+#' `shift`,
 #' \deqn{\mathrm{ratio}_g = \frac{D_g / D_r}{N_g / N_r}, \qquad
 #'   \mathrm{adj}_g = \frac{\mathrm{ratio}_g}{\sigma_g / \sigma_r},}{ratio_g
 #'   = (D_g / D_r) / (N_g / N_r), adj_g = ratio_g / (shift_g / shift_r),}
-#' and `shday`, `shnight` are \eqn{D_g / \sum D} and \eqn{N_g / \sum N}.
+#' and `shday`, `shnight` are \eqn{D_g / \sum D}{D_g / sum D} and \eqn{N_g /
+#' \sum N}{N_g / sum N}.
 #' A ratio above 1 is consistent with the group being stopped more when
 #' it can be seen; it is a screen of a pattern of stops, not a finding
 #' about any officer or stop.

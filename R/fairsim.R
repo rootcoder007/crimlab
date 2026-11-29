@@ -19,8 +19,9 @@
 #' [scrdsp()] on `risk` a gap near `100 bias`, and [calaud()] the other
 #' groups' areas ranked as riskier than their recorded outcomes.
 #'
-#' In symbols, for a record of group \eqn{g} with \eqn{\beta} = `bias`,
-#' \eqn{p_0} = `base` and \eqn{\delta_g = 0} for the reference group and
+#' In symbols, for a record of group \eqn{g} with \eqn{\beta}{beta} = `bias`,
+#' \eqn{p_0} = `base` and \eqn{\delta_g = 0}{delta_g = 0} for the reference
+#' group and
 #' 1 for the others: \eqn{P(\mathrm{truth} = 1) = p_0}{P(truth = 1) =
 #' p0}, \eqn{P(\mathrm{det} = 1) = \min(1, \max(0, p_0 (1 - \delta_g
 #' \beta)))}{P(det = 1) = min(1, max(0, p0 (1 - d_g beta)))} and

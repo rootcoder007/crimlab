@@ -13,7 +13,8 @@
 #' (its release rate is reported), or is given as `rule`.
 #'
 #' @section Setting and notation:
-#' Cases \eqn{i = 1, \dots, n} with weights \eqn{w_i \ge 0}{w_i >= 0},
+#' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with weights \eqn{w_i \ge 0}{w_i
+#' >= 0},
 #' \eqn{W = \sum_i w_i}{W = sum_i w_i}, the decision \eqn{r_i} (1 for
 #' released, `rel`), the outcome \eqn{y_i \in \{0, 1\}}{y_i = 0 or 1}
 #' seen when \eqn{r_i = 1}, the rule's score \eqn{m_i} (`risk`; the rule

@@ -25,7 +25,7 @@
 #' `mp`: the match probability at the sample proportions \eqn{n_{lu} /
 #' N_l}{n_lu / N_l} (0, and the ratio infinite, for an allele unseen).
 #' `mean` and `up`: the mean and the `q` quantile (type 7) of
-#' \eqn{\mathrm{MP}} over `nsim` posterior draws; `log10lr` is
+#' \eqn{\mathrm{MP}}{MP} over `nsim` posterior draws; `log10lr` is
 #' \eqn{-\log_{10} \mathrm{mp}}{-log10 mp} and `log10lo` \eqn{-\log_{10}
 #' \mathrm{up}}{-log10 up}, the ratio not exceeded with posterior
 #' probability `q`. For \eqn{\theta = 0}{theta = 0} the posterior mean is

@@ -24,7 +24,8 @@
 #' sqrt(E_ij)}. V uses the uncorrected statistic even when
 #' `correct` is `TRUE`; its interval inverts the noncentral chi-square
 #' distribution, \eqn{\sqrt{\lambda / (n (k - 1))}}{sqrt(ncp / (n (k -
-#' 1)))} at the limits \eqn{\lambda} of the noncentrality, as the default of
+#' 1)))} at the limits \eqn{\lambda}{lambda} of the noncentrality, as the
+#' default of
 #' `DescTools::CramerV()`; the bias-corrected V is Bergsma's. The exact
 #' test enumerates every table with the observed margins and refuses one
 #' that would take more than 1e7 tables. With `agg` other than `"n"`,
