@@ -40,6 +40,14 @@ on Alcohol and Health, which gives a continuum of risk by drinks a
 week and no daily limit by sex; the survey variables, and so the
 defaults here, are those of 2011.
 
+The limits are by sex, so \code{sex} is the respondent's sex (in the Canadian
+surveys the sex that routes the drinking items), not gender; a gender
+variable gives other rows where the two differ. The United States'
+heavy drinking of the Behavioral Risk Factor Surveillance System, more
+than 7 drinks a week for women and 14 for men (its variable \verb{_RFDRHV8},
+from the weekly drinks \verb{_DRNKWK2} and the sex \verb{_SEX}), is
+\code{lrdg(drinks, sex, f = 7, m = 14)} with the drinks of a week.
+
 Errors: \code{drinks} not numeric or negative; \code{sex} not \code{"male"} or
 \code{"female"}; \code{f} or \code{m} not one number from 0; \code{drinks} and \code{sex} of
 different lengths (a length of 1 is repeated).

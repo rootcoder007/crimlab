@@ -73,8 +73,11 @@ them (0, 2, 3, 4, 6; 0, 3, 4, 5, 6; 0, 4, 5, 6, 7; 0, 5, 6, 7, 8; and
 0, 3, 6 for each of the last two), total 0 to 39: 0 to 3 low risk, 4
 to 26 moderate, 27 and over high (Humeniuk et al. 2008).
 
-A respondent with a missing item has missing scores. These are
-screens: a score says who to assess, not who has a disorder.
+A respondent with a missing item has missing scores. Items the
+questionnaire skips are entered as 0, not \code{NA}: in the AUDIT, items 2
+and 3 (and 4 to 8) when item 1 is "never", and items 4 to 8 when
+items 2 and 3 add up to 0. These are screens: a score says who to
+assess, not who has a disorder.
 
 Errors: \code{x} not a matrix or data frame of numbers with the columns of
 the questionnaire (\code{canast()}: six); an answer outside its item's
