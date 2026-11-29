@@ -48,6 +48,13 @@
 #' the busiest periods by simulation when the load moves fast. The result
 #' counts staff on position: absences are added with [srfac()].
 #'
+#' @section Defaults and presets:
+#' The default target, 80 per cent answered (with `t = 0`, answered at
+#' once), is a plain default, not a standard. `pre = "nena15"` and
+#' `"nena20"` set the targets of NENA-STA-020.2-2026 (90 per cent of
+#' 9-1-1 calls within 15 seconds, 95 per cent within 20) with `t` in hours,
+#' so `lam` and `mu` must be per hour; see [opspre()] for a user's own.
+#'
 #' Errors: those of [erlq()]; `by` not one of the four; `tgt` outside (0,
 #' 1) for `"sl"`, `"pw"`, `"pab"` or not positive for `"wq"`; `by = "pab"`
 #' without `pat`; `cmax` below 1; no number of servers up to `cmax` meeting
@@ -62,6 +69,12 @@
 #'   (probability of waiting), `"wq"` (mean wait) or `"pab"` (share
 #'   abandoning, with `pat`).
 #' @param pat `NULL` (Erlang C) or the mean patience (Erlang A).
+#' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
+#'   list of values: the values are used for the arguments the call does
+#'   not give.
+#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
+#' @param presets `NULL`, or presets for this call only: a named list of
+#'   named lists of values (see [opsreg()]).
 #' @param cmax `NULL` (\eqn{\lceil a \rceil + 10\lceil\sqrt{a}\rceil +
 #'   50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 #'   the most servers to try: one whole number from 1.
@@ -95,45 +108,27 @@
 #' @export
 erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
                    by = c("sl", "pw", "wq", "pab"), pat = NULL,
-                   cmax = NULL) {
+                   cmax = NULL, pre = NULL, pfile = NULL,
+                   presets = NULL) {
   fn <- "erlstf"
+  .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
+          environment(), presets)
   a <- .erlin(lam, mu, NULL, t, pat, fn)
   by <- .ckmarg("by", fn)
-  tgt <- .cknum(tgt, "tgt", fn)
-  if (by == "wq" && tgt <= 0) .ckstop(fn, "`tgt` must be positive")
-  if (by != "wq" && (tgt <= 0 || tgt >= 1)) {
-    .ckstop(fn, "`tgt` must be a share in (0, 1)")
-  }
-  if (by == "pab" && is.null(pat)) {
-    .ckstop(fn, "`by = \"pab\"` needs `pat`, the mean patience")
-  }
+  tgt <- .erltgt(tgt, by, pat, fn)
   ld <- a$lam / a$mu
-  if (is.null(cmax)) {
-    m <- max(ld)
-    cmax <- ceiling(m) + 10 * ceiling(sqrt(m)) + 50
+  cmax <- if (is.null(cmax)) {
+    ceiling(max(ld)) + 10 * ceiling(sqrt(max(ld))) + 50
   } else {
-    cmax <- .cknum(cmax, "cmax", fn, min = 1, whole = TRUE)
+    .cknum(cmax, "cmax", fn, min = 1, whole = TRUE)
   }
   n <- length(a$lam)
   cs <- numeric(n)
   r <- matrix(NA_real_, n, 7L)
-  k <- match(by, c("sl", "pw", "wq", "pab"))
-  col <- c(5L, 2L, 3L, 6L)[k]
   for (i in seq_len(n)) {
-    th <- if (is.null(pat)) 0 else 1 / a$pat[i]
-    cc <- if (th == 0) floor(ld[i]) + 1 else 1
-    repeat {
-      if (cc > cmax) {
-        .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
-                          "the target in period %d"),
-                format(cmax, digits = 15), i)
-      }
-      v <- .erl1(a$lam[i], a$mu[i], cc, a$t, th)
-      if (if (k == 1L) v[col] >= tgt else v[col] <= tgt) break
-      cc <- cc + 1
-    }
-    cs[i] <- cc
-    r[i, ] <- v
+    v <- .erlsrch(a, i, pat, by, tgt, cmax, fn)
+    cs[i] <- v[[1L]]
+    r[i, ] <- v[[2L]]
   }
   b <- if (by == "pw") .erlhw(tgt) else NA_real_
   tab <- data.frame(per = a$per, lam = a$lam, mu = a$mu, c = cs, load = ld,
@@ -157,6 +152,40 @@ print.erlstf <- function(x, ...) {
   print(format(d[, c("per", "lam", "load", "c", "pw", "wq", "sl", "pab")],
                digits = 4), row.names = FALSE)
   invisible(x)
+}
+
+#' The target checked for its measure.
+#' @noRd
+.erltgt <- function(tgt, by, pat, fn) {
+  tgt <- .cknum(tgt, "tgt", fn)
+  if (by == "wq" && tgt <= 0) .ckstop(fn, "`tgt` must be positive")
+  if (by != "wq" && (tgt <= 0 || tgt >= 1)) {
+    .ckstop(fn, "`tgt` must be a share in (0, 1)")
+  }
+  if (by == "pab" && is.null(pat)) {
+    .ckstop(fn, "`by = \"pab\"` needs `pat`, the mean patience")
+  }
+  tgt
+}
+
+#' The least servers of period i meeting the target, and the measures.
+#' @noRd
+.erlsrch <- function(a, i, pat, by, tgt, cmax, fn) {
+  k <- match(by, c("sl", "pw", "wq", "pab"))
+  col <- c(5L, 2L, 3L, 6L)[k]
+  th <- if (is.null(pat)) 0 else 1 / a$pat[i]
+  cc <- if (th == 0) floor(a$lam[i] / a$mu[i]) + 1 else 1
+  repeat {
+    if (cc > cmax) {
+      .ckstop(fn, paste("no number of servers up to `cmax` = %s meets",
+                        "the target in period %d"),
+              format(cmax, digits = 15), i)
+    }
+    v <- .erl1(a$lam[i], a$mu[i], cc, a$t, th)
+    if (if (k == 1L) v[col] >= tgt else v[col] <= tgt) break
+    cc <- cc + 1
+  }
+  list(cc, v)
 }
 
 #' The Halfin-Whitt beta of a probability of waiting a: bisection of

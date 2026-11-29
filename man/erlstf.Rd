@@ -11,7 +11,10 @@ erlstf(
   t = 0,
   by = c("sl", "pw", "wq", "pab"),
   pat = NULL,
-  cmax = NULL
+  cmax = NULL,
+  pre = NULL,
+  pfile = NULL,
+  presets = NULL
 )
 }
 \arguments{
@@ -33,6 +36,15 @@ abandoning, with \code{pat}).}
 \item{cmax}{\code{NULL} (\eqn{\lceil a \rceil + 10\lceil\sqrt{a}\rceil +
 50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 the most servers to try: one whole number from 1.}
+
+\item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
+list of values: the values are used for the arguments the call does
+not give.}
+
+\item{pfile}{\code{NULL}, or a user's file of presets (see \code{\link[=opspre]{opspre()}}).}
+
+\item{presets}{\code{NULL}, or presets for this call only: a named list of
+named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 }
 \value{
 A list of class \code{erlstf}: \code{tab}, the \code{\link[=erlq]{erlq()}} table at the
@@ -91,6 +103,15 @@ Kolesar and Soares 2001; Green, Kolesar and Whitt 2007). Choose periods
 long against the handling time (hours for calls of minutes), and check
 the busiest periods by simulation when the load moves fast. The result
 counts staff on position: absences are added with \code{\link[=srfac]{srfac()}}.
+}
+
+\section{Defaults and presets}{
+
+The default target, 80 per cent answered (with \code{t = 0}, answered at
+once), is a plain default, not a standard. \code{pre = "nena15"} and
+\code{"nena20"} set the targets of NENA-STA-020.2-2026 (90 per cent of
+9-1-1 calls within 15 seconds, 95 per cent within 20) with \code{t} in hours,
+so \code{lam} and \code{mu} must be per hour; see \code{\link[=opspre]{opspre()}} for a user's own.
 
 Errors: those of \code{\link[=erlq]{erlq()}}; \code{by} not one of the four; \code{tgt} outside (0,
 \enumerate{

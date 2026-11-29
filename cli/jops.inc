@@ -31,6 +31,268 @@ inline std::vector<std::string> seqlab(std::size_t n) {
 // A column of a data frame: numbers.
 inline Val col(const std::vector<double> &x) { return vnums(x); }
 
+// ------------------------------------------------------- presets (opspre)
+
+// inst/presets/ops.tsv, as shipped: keep the two the same (the reference
+// rows of opspre() compare them).
+const char *const opsship = R"OPS(preset	generic	arg	value	note	source
+ww8	srfac	len	8	five 8-hour shifts weekly	Wilson and Weiss (2014), table 3.5 (notional data for illustration)
+ww8	srfac	off	1222.5	hours off per officer a year, regular days off included	Wilson and Weiss (2014), table 3.5 (notional data for illustration)
+ww10	srfac	len	10	four 10-hour shifts weekly	Wilson and Weiss (2014), table 3.6 (notional data for illustration)
+ww10	srfac	off	1950.5	hours off per officer a year, regular days off included	Wilson and Weiss (2014), table 3.6 (notional data for illustration)
+ww12	srfac	len	12	12-hour shifts, 7 days off in each 14	Wilson and Weiss (2014), table 3.7 (notional data for illustration)
+ww12	srfac	off	2704	hours off per officer a year, regular days off included	Wilson and Weiss (2014), table 3.7 (notional data for illustration)
+pam93	srfac	len	8	shift length	Stenzel (1993), Police Allocation Manual M3.0, worksheet 8.2 (example)
+pam93	srfac	aww	40	paid hours of the average week	Stenzel (1993), Police Allocation Manual M3.0, worksheet 8.2 (example)
+pam93	srfac	off	413.9	275.2 benefit hours plus 138.7 hours of temporary assignments	Stenzel (1993), Police Allocation Manual M3.0, worksheet 8.2 (example)
+iacp	ptstaf	share	0.33333333333333331	one third of time on calls for service	Wilson and Weiss (2014), p. 35, on the IACP workload model
+delaware	ptstaf	share	0.25	25% of time on calls for service	Wilson and Weiss (2014), p. 38 (Delaware, Ohio)
+delaware	ptstaf	srf	1.8	the relief factor of Delaware, Ohio	Wilson and Weiss (2014), p. 38 (Delaware, Ohio)
+icma60	ptstaf	share	0.59999999999999998	saturation index of 60%, the Rule of 60, part 2	McCabe, ICMA Center for Public Safety Management white paper
+icma60	ptstaf	srf	1.3333333333333333	25% of assigned officers unavailable on a typical shift (12.5 / 0.75)	McCabe, ICMA Center for Public Safety Management white paper
+nena15	erlstf	by	sl	share answered within t	NENA-STA-020.2-2026 (adopting NFPA 1225): 90% of 9-1-1 calls answered within 15 seconds
+nena15	erlstf	tgt	0.90000000000000002	90%	NENA-STA-020.2-2026 (adopting NFPA 1225): 90% of 9-1-1 calls answered within 15 seconds
+nena15	erlstf	t	0.0041666666666666666	15 seconds in hours: give lam and mu per hour	NENA-STA-020.2-2026 (adopting NFPA 1225): 90% of 9-1-1 calls answered within 15 seconds
+nena20	erlstf	by	sl	share answered within t	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
+nena20	erlstf	tgt	0.94999999999999996	95%	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
+nena20	erlstf	t	0.0055555555555555558	20 seconds in hours: give lam and mu per hour	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
+)OPS";
+
+struct Orow {
+  std::string preset, generic, arg, value, note, source, from;
+};
+
+inline const std::vector<std::pair<std::string, std::vector<std::pair<std::string, bool>>>> &opsargs() {
+  static const std::vector<std::pair<std::string, std::vector<std::pair<std::string, bool>>>> a = {
+      {"srfac", {{"len", false}, {"off", false}, {"aww", false}, {"days", false}, {"cover", false}, {"posts", false},
+                 {"wage", false}, {"otx", false}, {"short", false}}},
+      {"ptstaf", {{"tpc", false}, {"bkup", false}, {"plen", false}, {"days", false}, {"share", false}, {"srf", false}}},
+      {"erlstf", {{"mu", false}, {"tgt", false}, {"t", false}, {"by", true}, {"pat", false}, {"cmax", false}}},
+      {"rotcov", {{"pat", false}, {"runs", false}, {"len", false}, {"start", false}, {"off", false}, {"size", false},
+                  {"need", false}}}};
+  return a;
+}
+
+inline std::vector<std::string> splitc(const std::string &s, char d) {
+  std::vector<std::string> r;
+  std::string t;
+  for (char ch : s) {
+    if (ch == d) {
+      r.push_back(t);
+      t.clear();
+    } else {
+      t += ch;
+    }
+  }
+  r.push_back(t);
+  return r;
+}
+
+// as.numeric() of comma-separated text; false at a field that is not a number.
+inline bool numsplit(const std::string &v, std::vector<double> &x) {
+  x.clear();
+  for (std::string t : splitc(v, ',')) {
+    while (!t.empty() && std::isspace(static_cast<unsigned char>(t.front()))) t.erase(t.begin());
+    while (!t.empty() && std::isspace(static_cast<unsigned char>(t.back()))) t.pop_back();
+    if (t.empty()) return false;
+    char *e = nullptr;
+    const double d = std::strtod(t.c_str(), &e);
+    if (*e != 0 || std::isnan(d)) return false;
+    x.push_back(d);
+  }
+  return !x.empty();
+}
+
+// .opsrow()
+inline bool opsrow(Ctx &c, const std::vector<std::string> &v, const std::string &where, const char *who, Orow &r) {
+  const auto &ag = opsargs();
+  const std::vector<std::pair<std::string, bool>> *a = nullptr;
+  for (const auto &g : ag) {
+    if (g.first == v[1]) a = &g.second;
+  }
+  if (a == nullptr) return ckstop(c, "%s: `generic` must be one of srfac, ptstaf, erlstf, rotcov", where.c_str());
+  int k = -1;
+  for (std::size_t i = 0; i < a->size(); ++i) {
+    if ((*a)[i].first == v[2]) k = static_cast<int>(i);
+  }
+  if (k < 0) return ckstop(c, "%s: %s takes no argument `%s` from a preset", where.c_str(), v[1].c_str(), v[2].c_str());
+  if (!(*a)[static_cast<std::size_t>(k)].second) {
+    std::vector<double> x;
+    if (!numsplit(v[3], x)) return ckstop(c, "%s: the value of `%s` must be numbers", where.c_str(), v[2].c_str());
+    if (v[2] == "runs") {
+      bool bad = x.size() % 2 != 0;
+      for (double d : x) bad = bad || d <= 0 || d != std::nearbyint(d);
+      if (bad) {
+        return ckstop(c, "%s: `runs` must be an even number of whole positive numbers (on and off runs that close the cycle)",
+                      where.c_str());
+      }
+    }
+  }
+  r = {v[0], v[1], v[2], v[3], v[4], v[5], who};
+  return true;
+}
+
+// .opsread() of text (a file's or the shipped table).
+inline bool opsread(Ctx &c, const std::string &txt, const std::string &f, const char *who, std::vector<Orow> &out) {
+  std::vector<std::string> ln = splitc(txt, '\n');
+  std::vector<std::string> keep;
+  std::vector<int> no;
+  for (std::size_t i = 0; i < ln.size(); ++i) {
+    std::string l = ln[i];
+    if (!l.empty() && l.back() == '\r') l.pop_back();
+    if (l.empty() || l[0] == '#') continue;
+    keep.push_back(l);
+    no.push_back(static_cast<int>(i + 1));
+  }
+  if (keep.empty() || keep[0] != "preset\tgeneric\targ\tvalue\tnote\tsource") {
+    return ckstop(c, "%s: the first line must be the header preset generic arg value note source", f.c_str());
+  }
+  out.clear();
+  for (std::size_t i = 1; i < keep.size(); ++i) {
+    std::vector<std::string> v = splitc(keep[i], '\t');
+    const std::string where = f + ", line " + std::to_string(no[i]);
+    if (v.size() > 6 || v[0].empty()) return ckstop(c, "%s: a row must have a preset name and at most 6 fields", where.c_str());
+    v.resize(6);
+    Orow r;
+    CK(opsrow(c, v, where, who, r));
+    out.push_back(r);
+  }
+  for (std::size_t i = 0; i < out.size(); ++i) {
+    for (std::size_t j = 0; j < i; ++j) {
+      if (out[i].preset == out[j].preset && out[i].arg == out[j].arg) {
+        return ckstop(c, "%s: preset %s sets `%s` twice", f.c_str(), out[i].preset.c_str(), out[i].arg.c_str());
+      }
+    }
+  }
+  return true;
+}
+
+// .opstab(): shipped rows, then the user's file (argument pfile, else
+// CRIMLAB_OPSFILE) replacing presets of the same name.
+inline bool opstab(Ctx &c, std::vector<Orow> &d) {
+  CK(opsread(c, opsship, "ops.tsv", "shipped", d));
+  std::string uf;
+  if (c.has("pfile")) {
+    const Val &o = c["pfile"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    if (e->t != Val::STR) return ckstop(c, "the settings file %s does not exist", jdep(o).c_str());
+    uf = e->s;
+  } else {
+    const char *ev = std::getenv("CRIMLAB_OPSFILE");
+    if (ev != nullptr && *ev) uf = ev;
+  }
+  if (uf.empty()) return true;
+  std::ifstream in(uf, std::ios::binary);
+  if (!in) return ckstop(c, "the settings file %s does not exist", uf.c_str());
+  std::string txt((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  std::vector<Orow> du;
+  CK(opsread(c, txt, uf, "user", du));
+  std::vector<Orow> r;
+  for (const Orow &x : d) {
+    bool rep = false;
+    for (const Orow &y : du) rep = rep || y.preset == x.preset;
+    if (!rep) r.push_back(x);
+  }
+  for (const Orow &y : du) r.push_back(y);
+  d = r;
+  return true;
+}
+
+// A number or numbers (or a word) of a preset value as a JSON value.
+inline Val opsval(const Orow &r) {
+  std::vector<double> x;
+  if (!numsplit(r.value, x)) return vstr(r.value);
+  return unbox(vnums(x));
+}
+
+// Rows of a preset given as an object of values (inline, or in presets).
+inline bool opsobj(Ctx &c, const std::string &name, const char *fn, const Val &o, const char *who, std::vector<Orow> &d) {
+  if (o.t != Val::OBJ || o.k.empty()) return ckstop(c, "preset %s must be a named list of values", name.c_str());
+  d.clear();
+  for (std::size_t i = 0; i < o.k.size(); ++i) {
+    const Val &e = o.a[i];
+    std::string v;
+    Dv dv;
+    if (e.t == Val::STR) {
+      v = e.s;
+    } else if (readd(e, dv) == NUM && !dv.v.empty()) {
+      for (std::size_t j = 0; j < dv.v.size(); ++j) {
+        if (std::isnan(dv.v[j])) return ckstop(c, "preset %s: `%s` must be numbers or a word", name.c_str(), o.k[i].c_str());
+        v += (j ? "," : "") + rfmt(dv.v[j]);
+      }
+    } else {
+      return ckstop(c, "preset %s: `%s` must be numbers or a word", name.c_str(), o.k[i].c_str());
+    }
+    Orow r;
+    CK(opsrow(c, {name, fn, o.k[i], v, "", ""}, "preset " + name, who, r));
+    d.push_back(r);
+  }
+  return true;
+}
+
+// .opsset(): the input with the preset's values for the arguments the call
+// does not give; c.in then points at it.
+inline bool opsset(Ctx &c, const char *fn, Val &merged) {
+  if (!c.has("pre")) return true;
+  const Val &po = c["pre"];
+  std::vector<Orow> d;
+  std::string nm;
+  if (po.t == Val::OBJ) {
+    nm = "(inline)";
+    CK(opsobj(c, nm, fn, po, "inline", d));
+  } else {
+    const Val *e = po.t == Val::ARR && po.a.size() == 1 ? &po.a[0] : &po;
+    if (e->t != Val::STR) return ckstop(c, "`pre` must be the name of a preset or a named list");
+    nm = e->s;
+    const Val &ps = c["presets"];
+    if (ps.t != Val::NUL && ps.t != Val::OBJ) return ckstop(c, "`presets` must be a named list of named lists");
+    bool inps = false;
+    for (std::size_t i = 0; ps.t == Val::OBJ && i < ps.k.size(); ++i) {
+      if (ps.k[i] == nm) {
+        CK(opsobj(c, nm, fn, ps.a[i], "call", d));
+        inps = true;
+      }
+    }
+    if (!inps) CK(opstab(c, d));
+  }
+  merged = *c.in;
+  bool any = false;
+  for (const Orow &r : d) {
+    if (r.preset != nm || r.generic != fn) continue;
+    any = true;
+    if (!c.has(r.arg.c_str())) put(merged, r.arg.c_str(), opsval(r));
+  }
+  if (!any) return ckstop(c, "there is no preset %s for %s (opspre() lists them)", nm.c_str(), fn);
+  c.in = &merged;
+  return true;
+}
+
+bool opspre(Ctx &c, Val &out) {
+  std::string g;
+  if (c.has("generic")) {
+    const Val &o = c["generic"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    bool ok = e->t == Val::STR;
+    if (ok) {
+      ok = false;
+      for (const auto &x : opsargs()) ok = ok || x.first == e->s;
+    }
+    if (!ok) return ckstop(c, "`generic` must be one of \"srfac\", \"ptstaf\", \"erlstf\", \"rotcov\"");
+    g = e->s;
+  }
+  std::vector<Orow> d;
+  CK(opstab(c, d));
+  std::vector<std::string> cols[7];
+  for (const Orow &r : d) {
+    if (!g.empty() && r.generic != g) continue;
+    const std::string *f[] = {&r.preset, &r.generic, &r.arg, &r.value, &r.note, &r.source, &r.from};
+    for (int j = 0; j < 7; ++j) cols[j].push_back(*f[j]);
+  }
+  const char *nm[] = {"preset", "generic", "arg", "value", "note", "source", "from"};
+  for (int j = 0; j < 7; ++j) put(out, nm[j], vstrs(cols[j]));
+  return true;
+}
+
 // ---------------------------------------------------------------- erlq
 
 struct Erl {
@@ -233,6 +495,8 @@ inline double erlhw(double a) {
 }
 
 bool erlstf(Ctx &c, Val &out) {
+  Val pm;
+  CK(opsset(c, "erlstf", pm));
   Erl e;
   CK(erlin(c, e, false));
   int k = 0;
@@ -341,9 +605,12 @@ inline bool anyzero(const Nv &d) {
 // --------------------------------------------------------------- srfac
 
 bool srfac(Ctx &c, Val &out) {
+  Val pm;
+  CK(opsset(c, "srfac", pm));
   Nv len, off, aww, days, cover, posts, wage, otx, sh;
   CK(numvd(c, "len", 8, len, 0, 24));
   if (anyzero(len)) return ckstop(c, "`len` must be positive");
+  if (!c.has("off")) return ckstop(c, "`off` must be given (or a preset that sets it)");
   CK(cknum(c, c["off"], "off", off, false, 0));
   const bool ha = c.has("aww"), hw = c.has("wage");
   if (ha) CK(numv(c, "aww", aww, -HUGE_VAL, true));
@@ -407,9 +674,12 @@ bool srfac(Ctx &c, Val &out) {
 // -------------------------------------------------------------- ptstaf
 
 bool ptstaf(Ctx &c, Val &out) {
+  Val pm;
+  CK(opsset(c, "ptstaf", pm));
   Nv cfs, tpc, bk, pl, days, sha, srf, on;
   std::vector<std::string> nm = keys(c["cfs"]);
   CK(numv(c, "cfs", cfs, 0));
+  if (!c.has("tpc")) return ckstop(c, "`tpc` must be given (or a preset that sets it)");
   CK(numv(c, "tpc", tpc, 0));
   CK(numvd(c, "bkup", 0, bk, 0));
   CK(numvd(c, "plen", 8, pl, 0, 24));
@@ -578,29 +848,20 @@ bool shmin(Ctx &c, Val &out) {
 // -------------------------------------------------------------- rotcov
 
 bool rotcov(Ctx &c, Val &out) {
+  Val pm;
+  CK(opsset(c, "rotcov", pm));
   std::vector<double> p;
-  const Val &po = c["pat"];
-  const char *pn[] = {"5-2", "4-4", "5-3", "pitman"};
-  const std::vector<std::vector<double>> pv = {{1, 1, 1, 1, 1, 0, 0},
-                                               {1, 1, 1, 1, 0, 0, 0, 0},
-                                               {1, 1, 1, 1, 1, 0, 0, 0},
-                                               {1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0}};
-  bool lg = false;
-  const char *cl = po.t == Val::NUL ? "character" : jcls(po, lg);
-  if (cl != nullptr && std::string(cl) == "character") {
-    const Val *s = po.t == Val::NUL ? nullptr : (po.t == Val::ARR && po.a.size() == 1 ? &po.a[0] : &po);
-    int hit = -1;
-    if (s == nullptr) hit = 3;
-    else if (s->t == Val::STR) {
-      for (int i = 0; i < 4; ++i) {
-        if (s->s == pn[i]) hit = i;
-      }
+  if (c.has("pat") == c.has("runs")) return ckstop(c, "give the rotation as `pat` or as `runs`, one of them");
+  if (c.has("runs")) {
+    Nv r;
+    CK(cknum(c, c["runs"], "runs", r, false, -HUGE_VAL, HUGE_VAL, true, true));
+    if (r.n() % 2 != 0) return ckstop(c, "`runs` must be an even count of runs (on and off, so that the cycle closes)");
+    for (std::size_t i = 0; i < r.n(); ++i) {
+      for (double k = 0; k < r[i]; k += 1) p.push_back(i % 2 == 0 ? 1 : 0);
     }
-    if (hit < 0) return ckstop(c, "`pat` must be one of \"5-2\", \"4-4\", \"5-3\", \"pitman\", or a 0/1 vector");
-    p = pv[static_cast<std::size_t>(hit)];
   } else {
     Nv pt;
-    CK(cknum(c, po, "pat", pt, false, 0, 1, false, true));
+    CK(cknum(c, c["pat"], "pat", pt, false, 0, 1, false, true));
     bool any = false;
     for (double x : pt.v) any = any || x == 1;
     if (!any) return ckstop(c, "`pat` must have at least one day on");

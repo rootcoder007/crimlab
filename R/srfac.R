@@ -50,6 +50,12 @@
 #' the regular days off of the shift pattern, in the Manual these are
 #' already out of the paid week. Arithmetic only: no variance is computed.
 #'
+#' @section Defaults and presets:
+#' The defaults are plain choices, not standards: 8-hour shifts, 365
+#' days, cover around the clock (24), overtime at time and a half (1.5).
+#' The hours off are the agency's own; `pre` names a sourced example
+#' (`ww8`, `ww10`, `ww12`, `pam93`: see [opspre()]) or a user's own.
+#'
 #' Errors: an argument not numeric or not finite; `len` not in (0, 24];
 #' `off` below 0; `aww` not positive; `days` not in [1, 366]; `cover` not in
 #' (0, 24]; `posts`, `wage`, `otx` or `short` below 0; lengths that do not
@@ -66,6 +72,12 @@
 #' @param posts The posts: numbers from 0.
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
 #' @param otx The overtime premium: numbers from 0 (1.5).
+#' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
+#'   list of values: the values are used for the arguments the call does
+#'   not give.
+#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
+#' @param presets `NULL`, or presets for this call only: a named list of
+#'   named lists of values (see [opsreg()]).
 #' @param short The hours a year to be covered beyond the roster: numbers
 #'   from 0 (with `wage`).
 #' @return A list of class `srfac`: `tab`, a data frame with a row per
@@ -96,8 +108,14 @@
 #' srfac(8, 275.2 + 138.7, aww = 40, wage = 50, short = 2000)$tab
 #' @export
 srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
-                  posts = 1, wage = NULL, otx = 1.5, short = 0) {
+                  posts = 1, wage = NULL, otx = 1.5, short = 0, pre = NULL,
+                  pfile = NULL, presets = NULL) {
   fn <- "srfac"
+  .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
+          environment(), presets)
+  if (missing(off)) {
+    .ckstop(fn, "`off` must be given (or a preset that sets it)")
+  }
   len <- .cknum(len, "len", fn, scalar = FALSE, min = 0, max = 24)
   if (any(len == 0)) .ckstop(fn, "`len` must be positive")
   off <- .cknum(off, "off", fn, scalar = FALSE, min = 0)

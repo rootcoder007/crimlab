@@ -11,6 +11,25 @@ from typing import Any
 
 from ._util import jcall
 
+# Presets registered in this Python session by opsreg(): name -> (generic,
+# values, note, source). Passed on to the bridge as `presets` (the call's
+# own `presets` win), so a registered name works as `pre=name`.
+_REG: dict = {}
+
+_ARGS = {
+    "srfac": ("len", "off", "aww", "days", "cover", "posts", "wage", "otx", "short"),
+    "ptstaf": ("tpc", "bkup", "plen", "days", "share", "srf"),
+    "erlstf": ("mu", "tgt", "t", "by", "pat", "cmax"),
+    "rotcov": ("pat", "runs", "len", "start", "off", "size", "need"),
+}
+
+
+def _presets(fn: str, presets: Any) -> Any:
+    reg = {k: v[1] for k, v in _REG.items() if v[0] == fn}
+    if presets is not None:
+        reg.update(presets)
+    return reg or None
+
 
 def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> Any:
     r"""Queue measures of call-taking and dispatch: Erlang B, C and A.
@@ -49,8 +68,8 @@ def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> A
     return jcall("erlq", lam=lam, mu=mu, c=c, t=t, pat=pat)
 
 
-def erlstf(lam: Any, mu: Any = 1, tgt: Any = 0.8, t: Any = 0, by: Any = "sl", pat: Any = None,
-           cmax: Any = None) -> Any:
+def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = None, pat: Any = None,
+           cmax: Any = None, pre: Any = None, pfile: Any = None, presets: Any = None) -> Any:
     r"""Staff each period needs: period-by-period Erlang staffing.
 
     The arguments and the result are those of R's ``erlstf()``.
@@ -74,11 +93,13 @@ def erlstf(lam: Any, mu: Any = 1, tgt: Any = 0.8, t: Any = 0, by: Any = "sl", pa
     >>> r["tab"]["c"], r["tab"]["csr"]
     ([111, 422], [111, 422])
     """
-    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax)
+    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax, pre=pre,
+                 pfile=pfile, presets=_presets("erlstf", presets))
 
 
-def srfac(len: Any = 8, off: Any = None, aww: Any = None, days: Any = 365, cover: Any = 24,
-          posts: Any = 1, wage: Any = None, otx: Any = 1.5, short: Any = 0) -> Any:
+def srfac(len: Any = None, off: Any = None, aww: Any = None, days: Any = None, cover: Any = None,
+          posts: Any = None, wage: Any = None, otx: Any = None, short: Any = None, pre: Any = None,
+          pfile: Any = None, presets: Any = None) -> Any:
     r"""Shift-relief factor: officers to assign for each one on duty.
 
     The arguments and the result are those of R's ``srfac()``.
@@ -101,11 +122,13 @@ def srfac(len: Any = 8, off: Any = None, aww: Any = None, days: Any = 365, cover
     [1.7202, 2.1477, 2.6134]
     """
     return jcall("srfac", len=len, off=off, aww=aww, days=days, cover=cover, posts=posts,
-                 wage=wage, otx=otx, short=short)
+                 wage=wage, otx=otx, short=short, pre=pre, pfile=pfile,
+                 presets=_presets("srfac", presets))
 
 
-def ptstaf(cfs: Any, tpc: Any, bkup: Any = 0, plen: Any = 8, days: Any = 365,
-           share: Any = 1 / 3, srf: Any = 1, on: Any = None) -> Any:
+def ptstaf(cfs: Any, tpc: Any = None, bkup: Any = None, plen: Any = None, days: Any = None,
+           share: Any = None, srf: Any = None, on: Any = None, pre: Any = None, pfile: Any = None,
+           presets: Any = None) -> Any:
     r"""Patrol officers from workload: the performance-based staffing model.
 
     The arguments and the result are those of R's ``ptstaf()``.
@@ -126,7 +149,7 @@ def ptstaf(cfs: Any, tpc: Any, bkup: Any = 0, plen: Any = 8, days: Any = 365,
     ([10, 14, 6], 30)
     """
     return jcall("ptstaf", cfs=cfs, tpc=tpc, bkup=bkup, plen=plen, days=days, share=share,
-                 srf=srf, on=on)
+                 srf=srf, on=on, pre=pre, pfile=pfile, presets=_presets("ptstaf", presets))
 
 
 def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
@@ -156,8 +179,9 @@ def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
     return jcall("shmin", dem=dem, len=len, start=start, srf=srf)
 
 
-def rotcov(pat: Any = "pitman", len: Any = 12, start: Any = 7, off: Any = 0, size: Any = 1,
-           need: Any = None) -> Any:
+def rotcov(pat: Any = None, len: Any = None, start: Any = None, off: Any = None, size: Any = None,
+           need: Any = None, runs: Any = None, pre: Any = None, pfile: Any = None,
+           presets: Any = None) -> Any:
     r"""Cover produced by a shift rotation.
 
     The arguments and the result are those of R's ``rotcov()``.
@@ -169,16 +193,18 @@ def rotcov(pat: Any = "pitman", len: Any = 12, start: Any = 7, off: Any = 0, siz
     :math:`H = \mathrm{lcm}(C, 7)` days; average week
     :math:`L (\sum p / C) 7` hours; squads of one for 24-hour cover
     :math:`(C/\sum p)(24/L)`; with ``need``, staff-hours a week short
-    :math:`\sum \max(r - c, 0)/(H/7)` and in surplus. Presets "5-2",
-    "4-4", "5-3", "pitman" (2-2-3).
+    :math:`\sum \max(r - c, 0)/(H/7)` and in surplus. The cycle is given
+    as ``runs`` (alternating runs of days on and off, starting on, an even
+    count) or ``pat`` (0/1 per day); no named rotation is shipped.
 
     Examples
     --------
-    >>> r = rotcov("pitman", 12, start=[7, 7, 19, 19], off=[0, 7, 0, 7])
+    >>> r = rotcov(runs=[2, 2, 3, 2, 2, 3], len=12, start=[7, 7, 19, 19], off=[0, 7, 0, 7])
     >>> r["wkh"], r["nsq"], min(r["cov"]), max(r["cov"])
     (42, 4, 1, 1)
     """
-    return jcall("rotcov", pat=pat, len=len, start=start, off=off, size=size, need=need)
+    return jcall("rotcov", pat=pat, len=len, start=start, off=off, size=size, need=need,
+                 runs=runs, pre=pre, pfile=pfile, presets=_presets("rotcov", presets))
 
 
 def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = None,
@@ -205,3 +231,88 @@ def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = N
     (2, 3, 1.5)
     """
     return jcall("howprf", time=time, w=w, tz=tz, from_=from_, to=to, level=level, narm=narm)
+
+
+def opspre(generic: Any = None, pfile: Any = None) -> Any:
+    r"""Named settings of the operations functions: shipped, the user's file
+    and this session's (``opsreg``).
+
+    The arguments and the result are those of R's ``opspre()``: rows
+    ``preset``, ``generic``, ``arg``, ``value``, ``note``, ``source``,
+    ``from``. The file layout and the checks are described on R's page.
+    """
+    r = jcall("opspre", generic=generic, pfile=pfile)
+    for name, (g, vals, note, src) in _REG.items():
+        if generic is not None and g != generic:
+            continue
+        keep = [i for i, p in enumerate(r["preset"]) if p != name]
+        r = {k: [v[i] for i in keep] for k, v in r.items()}
+        for a, v in vals.items():
+            v = v if isinstance(v, (list, tuple)) else [v]
+            row = [name, g, a, ",".join(repr(float(x)) if not isinstance(x, str) else x for x in v),
+                   note, src, "session"]
+            for k, x in zip(("preset", "generic", "arg", "value", "note", "source", "from"), row):
+                r[k].append(x)
+    return r
+
+
+def opsreg(name: str, generic: str, note: str = "", source: str = "", **vals: Any) -> dict:
+    r"""Register a named preset for this Python session (R's ``opsreg()``).
+
+    The values are checked as a file's rows are: ``generic`` one of srfac,
+    ptstaf, erlstf, rotcov; each value an argument the generic takes,
+    numbers (a word for ``by``); ``runs`` an even count of whole positive
+    numbers. Overriding a shipped or file preset of the name is allowed.
+
+    Examples
+    --------
+    >>> _ = opsreg("our223", "rotcov", runs=[2, 2, 3, 2, 2, 3], len=12)
+    >>> rotcov(pre="our223", start=7)["wkh"]
+    42
+    >>> opsdel("our223")
+    """
+    import re
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+        raise ValueError("opsreg: `name` must be one word (letters, digits, . _ -).")
+    if generic not in _ARGS:
+        raise ValueError("opsreg: `generic` must be one of " + ", ".join(_ARGS) + ".")
+    if not vals:
+        raise ValueError(f"opsreg: preset {name} must be a named list of values.")
+    for a, v in vals.items():
+        if a not in _ARGS[generic]:
+            raise ValueError(f"opsreg: preset {name}: {generic} takes no argument `{a}` from a preset.")
+        xs = v if isinstance(v, (list, tuple)) else [v]
+        if a == "by":
+            continue
+        if not xs or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in xs):
+            raise ValueError(f"opsreg: preset {name}: the value of `{a}` must be numbers.")
+        if a == "runs" and (len(xs) % 2 or any(x <= 0 or x != int(x) for x in xs)):
+            raise ValueError(f"opsreg: preset {name}: `runs` must be an even number of whole positive "
+                             "numbers (on and off runs that close the cycle).")
+    _REG[name] = (generic, dict(vals), note, source)
+    return dict(_REG)
+
+
+def opsdel(name: str) -> None:
+    """Remove a preset registered by ``opsreg`` (R's ``opsdel()``)."""
+    if name not in _REG:
+        raise ValueError(f"opsdel: no preset {name} is registered in this session.")
+    del _REG[name]
+
+
+def opswr(file: str) -> str:
+    """Write this session's presets to a file of the layout ``opspre`` reads
+    (R's ``opswr()``)."""
+    if not _REG:
+        raise ValueError("opswr: no preset is registered.")
+    lines = ["preset\tgeneric\targ\tvalue\tnote\tsource"]
+    for name, (g, vals, note, src) in _REG.items():
+        for a, v in vals.items():
+            xs = v if isinstance(v, (list, tuple)) else [v]
+            val = ",".join(x if isinstance(x, str) else repr(float(x)) for x in xs)
+            lines.append("\t".join([name, g, a, val, note, src]))
+    with open(file, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return file
+
+
