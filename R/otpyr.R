@@ -21,8 +21,37 @@
 #' missing one. Alert complexity counts the six configurations the release
 #' shows (`keep`), as the published analysis does.
 #'
-#' The pooled mean is the count-weighted mean of the yearly means:
-#' `proof("otpyr")`.
+#' \strong{Setting and notation.} A release row \eqn{r} carries a
+#' person-year \eqn{(i, t)} (identifier and fiscal year), the regions
+#' \eqn{A_r} at placement and \eqn{B_r} of the most recent placement,
+#' the flags \eqn{(f_{r1}, f_{r2}, f_{r3})}{(f_r1, f_r2, f_r3)} of `mh`,
+#' `sr`, `sw` and the placement count \eqn{N_r} (`np`). For the rows
+#' \eqn{R_{it}}{R_it} of person-year \eqn{(i, t)}, \eqn{n = |R_{it}|}{n
+#' = |R_it|}, \eqn{\mathrm{np} = \sum_{r \in R_{it}} N_r}{np = sum_(r in
+#' R_it) N_r}, `within`, `across`, `vm` are \eqn{v} of [plcvol()] and
+#' `ac`, `cx`, `anyal` those of [alrtcx()] on the same rows, and
+#' \deqn{\mathrm{rc} = \mathrm{join}\big(\mathrm{sort}\{A_r, B_r : r \in
+#' R_{it}\}, \text{" + "}\big)}{rc = the distinct A_r and B_r of R_it,
+#' sorted (radix, C locale) and joined by " + "}
+#' (the distinct regions, sorted bytewise); `gender` and `age` are those
+#' of the first row of the person-year. The printed yearly means are
+#' \eqn{\bar{\mathrm{cx}}_t}{mean cx_t} and \eqn{\bar v_t}{mean vm_t}
+#' over the person-years of year \eqn{t}; the pooled mean over years is
+#' \eqn{\sum_t m_t \bar v_t / \sum_t m_t}{sum_t m_t vbar_t / sum_t m_t},
+#' \eqn{m_t} the person-years of year \eqn{t}, that is the mean over all
+#' person-years: `proof("otpyr")`.
+#'
+#' \strong{Algorithm.} The columns are matched, the rows with any used
+#' column missing (or a flag in none of the accepted forms) dropped, so
+#' both counts see the same rows; [plcvol()] and [alrtcx()] run on the
+#' kept rows with the key (identifier, year), and their person-years
+#' must agree. One ordering of the rows, \eqn{O(n \log n)}{O(n log n)};
+#' nothing is estimated, so there is no variance.
+#'
+#' \strong{Assumptions.} An identifier names one person within a fiscal
+#' year only (the release reassigns them); rows of the release are
+#' complete records of placements. The release has no dates, so `across`
+#' rests on the order `ord` imposes.
 #'
 #' The release is the Ontario Ministry of the Solicitor General's, in the
 #' Ontario Data Catalogue under the Open Government Licence - Ontario (see
