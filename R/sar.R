@@ -856,17 +856,23 @@ print.optsqr <- function(x, ...) {
 #' (the density implied by boxing in two circles is drawn as the
 #' \code{"line"} datum, a circular normal spread along the segment), 3-13
 #' (the book's surface is illustrative; it is drawn from the cells of
-#' figure 3-14), 5-9 (the plate is blank in the published file; it is drawn
-#' from the text, an inverse cube curve with a smaller sweep width and
-#' flattened by navigation error), 6-6 (the book's random efforts are not
-#' given).
+#' figure 3-14), 6-6 (the book's random efforts are not given). Figure 5-9
+#' is labelled \code{"model"} in the table although its plate is blank in
+#' the published file: it is drawn from the text, an inverse cube curve
+#' with a smaller sweep width and flattened by navigation error. So the
+#' table has 29 \code{"model"}, 4 \code{"schematic"} and 3
+#' \code{"approximation"} rows.
 #' @param fig A figure number as text, \code{"5-7"}, or the chapter as a
 #'   number with \code{num}; \code{NULL} (the default) lists every figure.
 #' @param num The figure's number within chapter \code{fig}, or \code{NULL}.
-#' @return A data frame of \code{fig}, \code{caption}, \code{how} and
-#'   \code{yours} (the line of R behind the figure, with example inputs to
-#'   replace; for a schematic, the computation it pictures): every figure,
-#'   or the one asked for.
+#' @return A data frame of four character columns, \code{fig} (as
+#'   \code{"3-4"}), \code{caption}, \code{how} (\code{"model"},
+#'   \code{"schematic"} or \code{"approximation"}) and \code{yours} (the
+#'   line of R behind the figure, with example inputs to replace; for a
+#'   schematic, the computation it pictures): every figure (36 rows, in
+#'   the book's order), or the one row asked for. The catalogue is fixed in
+#'   the package; nothing is drawn, computed or fetched, and the book's
+#'   text is not reproduced beyond the captions.
 #' @references Frost, J. R. (1996). The Theory of Search: A Simplified
 #'   Explanation. Soza and Company and U.S. Coast Guard Office of Search and
 #'   Rescue. Chapters 3-6.
