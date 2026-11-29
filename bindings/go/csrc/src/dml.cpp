@@ -321,9 +321,9 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
     // probabilities for fam 1; minsplit 20, minbkt 7, cp 0.01) or the
     // boosting of sgbst() (gaussian, or binomial for fam 1; ntree trees of
     // 3 splits, shrinkage 0.1, half the rows per tree, minnode 10), on
-    // copies of the training and test rows; kernels that allocate, so an
-    // allocation failure is reported as CLAB_EARG
-    try {
+    // copies of the training and test rows (a failed allocation reaches
+    // the CLAB_TRY of the clab_* function, as everywhere in the kernels)
+    {
       const std::size_t P = static_cast<std::size_t>(p);
       std::vector<double> xs(static_cast<std::size_t>(mt) * P), xt(static_cast<std::size_t>(me) * P),
           ys(static_cast<std::size_t>(mt)), ws(static_cast<std::size_t>(mt), 1.0);
@@ -357,8 +357,6 @@ int nfit(const clab_lrn &l, int fam, const double *x, int n, int p,
                   o.m.cat.data(), o.m.cs.data(), o.m.lft.data(), o.m.rgt.data(), o.m.val.data(), eta);
       for (int i = 0; i < me; ++i) out[te[i]] = fam == 1 ? expit(eta[i]) : eta[i];
       return CLAB_OK;
-    } catch (const std::bad_alloc &) {
-      return CLAB_EARG;
     }
   }
   if (l.kind == 2) {

@@ -2051,7 +2051,7 @@ bool dviscr(Ctx &c, Val &out) {
   }
   if (rv.t == Val::OBJ) rnm = rv.k;
   if (rel.size() == 1 && rv.t != Val::OBJ) {
-    rel.assign(rf.id.size(), rel[0]);
+    rel = decltype(rel)(rf.id.size(), rel[0]);
     rnm = rf.id;
   }
   for (const std::string &id : rf.id) {

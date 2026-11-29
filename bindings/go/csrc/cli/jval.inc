@@ -1370,7 +1370,7 @@ inline bool facnum(Ctx &c, const char *const *nm, int n, bool rec, std::vector<s
     if (v.size() == k) continue;
     if (!rec) return ckstop(c, "the arguments must have one length");
     if (v.size() != 1) return ckstop(c, "the arguments must have one length, or length 1");
-    v.assign(k, v[0]);
+    v = std::vector<double>(k, v[0]);  // not assign(): v[0] would alias v
   }
   return true;
 }

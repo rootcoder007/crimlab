@@ -64,6 +64,19 @@ void clab_jset(void *res, const char *json);
  * {"orrisk": ["or", "rate", "share"], ...}. Static storage. */
 const char *clab_jfns(void);
 
+/* The network clients (cli/jweb.inc) run to their result (cli/web.cpp, in
+ * the command line and the Rust crate; not in builds without it): every
+ * request the client gives back is answered from the n saved files of
+ * from, in order, then by get(user, request) when get is not NULL (its
+ * answer malloc'd, freed here), else fetched; *out (malloc'd: free() it)
+ * is the result or the refusal; the return is clab_jrun()'s. */
+int clab_wrun(const char *fn, const char *args, const char *const *from, int n,
+              char *(*get)(void *, const char *), void *user, char **out);
+/* The transports of this build: "noqtis", "curl", "noqtis curl" or "". */
+const char *clab_wtrans(void);
+/* One request of a client (JSON) fetched; its answer (malloc'd). */
+char *clab_wfetch(const char *req);
+
 /* 1 when the module stopped because an allocation failed (a build without
  * exceptions, where nothing can be unwound), 0 otherwise. */
 int clab_oomed(void);

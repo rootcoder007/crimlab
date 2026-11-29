@@ -2581,7 +2581,7 @@ bool ncvst(Ctx &c, Val &out) {
 // .ncvrep(): one value, or one per estimate.
 inline bool ncvrep(Ctx &c, std::vector<double> &v, std::size_t k, const char *nm) {
   if (v.size() != 1 && v.size() != k) return ckstop(c, "`%s` must have one value per estimate, or one", nm);
-  if (v.size() == 1) v.assign(k, v[0]);
+  if (v.size() == 1) v = std::vector<double>(k, v[0]);
   return true;
 }
 
@@ -2696,7 +2696,7 @@ inline bool ncvglk(Ctx &c, std::size_t k, bool test, std::vector<std::vector<dou
   if (yl.empty() || (yl.size() != 1 && yl.size() != k)) {
     return ckstop(c, "`year` must have one year (or vector of years) per estimate, or one");
   }
-  if (yl.size() == 1) yl.assign(k, yl[0]);
+  if (yl.size() == 1) yl = decltype(yl)(k, yl[0]);
   static const char *const pn[] = {"a", "b", "c"};
   bool any = false;
   for (int j = 0; j < 3; ++j) any = any || !c.has(pn[j]);
@@ -2712,7 +2712,7 @@ inline bool ncvglk(Ctx &c, std::size_t k, bool test, std::vector<std::vector<dou
     }
     if (!ok) return ckstop(c, "`set` must be one of \"person\", \"pdom\", \"property\", \"propdom\"");
     if (st.size() != 1 && st.size() != k) return ckstop(c, "`set` must have one value per estimate, or one");
-    if (st.size() == 1) st.assign(k, st[0]);
+    if (st.size() == 1) st = decltype(st)(k, st[0]);
     for (int j = 0; j < 3; ++j) {
       if (c.has(pn[j])) continue;
       pv[j].assign(k, std::vector<double>());

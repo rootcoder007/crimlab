@@ -1705,7 +1705,7 @@ func Plotevgrid(args string) (string, error) { return Jrun("plotevgrid", args) }
 // Plotcoh runs plotcoh() of the R package (arguments: y unit time first win? ma? norm?; ? marks an optional one).
 func Plotcoh(args string) (string, error) { return Jrun("plotcoh", args) }
 
-// Plotsvg runs plotsvg() of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms?; ? marks an optional one).
+// Plotsvg runs plotsvg() of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term?; ? marks an optional one).
 func Plotsvg(args string) (string, error) { return Jrun("plotsvg", args) }
 
 // Rvwtim runs rvwtim() of the R package (arguments: days first due by? cuts? level?; ? marks an optional one).
@@ -1989,6 +1989,60 @@ func Optbs(args string) (string, error) { return Jrun("optbs", args) }
 
 // Lrncmp runs lrncmp() of the R package (arguments: x y lrns? test? nfold? cw? fold? cut? seed?; ? marks an optional one).
 func Lrncmp(args string) (string, error) { return Jrun("lrncmp", args) }
+
+// Rfprd runs rfprd() of the R package (arguments: mdl newx type?; ? marks an optional one).
+func Rfprd(args string) (string, error) { return Jrun("rfprd", args) }
+
+// Lrprd runs lrprd() of the R package (arguments: mdl newx type?; ? marks an optional one).
+func Lrprd(args string) (string, error) { return Jrun("lrprd", args) }
+
+// Ckanres runs ckanres() of the R package (arguments: portal id resp?; ? marks an optional one).
+func Ckanres(args string) (string, error) { return Jrun("ckanres", args) }
+
+// Ckanls runs ckanls() of the R package (arguments: portal q rows? resp?; ? marks an optional one).
+func Ckanls(args string) (string, error) { return Jrun("ckanls", args) }
+
+// Socres runs socres() of the R package (arguments: domain id resp?; ? marks an optional one).
+func Socres(args string) (string, error) { return Jrun("socres", args) }
+
+// Arcres runs arcres() of the R package (arguments: layer resp?; ? marks an optional one).
+func Arcres(args string) (string, error) { return Jrun("arcres", args) }
+
+// Scres runs scres() of the R package (arguments: pid lang? resp?; ? marks an optional one).
+func Scres(args string) (string, error) { return Jrun("scres", args) }
+
+// Srcls runs srcls() of the R package (no arguments; ? marks an optional one).
+func Srcls(args string) (string, error) { return Jrun("srcls", args) }
+
+// Srcurl runs srcurl() of the R package (arguments: key resp?; ? marks an optional one).
+func Srcurl(args string) (string, error) { return Jrun("srcurl", args) }
+
+// Srcget runs srcget() of the R package (arguments: url dest over? wait? resp?; ? marks an optional one).
+func Srcget(args string) (string, error) { return Jrun("srcget", args) }
+
+// Ovrget runs ovrget() of the R package (arguments: drid dest lang? over? wait? resp?; ? marks an optional one).
+func Ovrget(args string) (string, error) { return Jrun("ovrget", args) }
+
+// Odls runs odls() of the R package (arguments: base? resp?; ? marks an optional one).
+func Odls(args string) (string, error) { return Jrun("odls", args) }
+
+// Odtab runs odtab() of the R package (arguments: key cols? refresh? base? resp?; ? marks an optional one).
+func Odtab(args string) (string, error) { return Jrun("odtab", args) }
+
+// Indtabs runs indtabs() of the R package (arguments: pat? base? resp?; ? marks an optional one).
+func Indtabs(args string) (string, error) { return Jrun("indtabs", args) }
+
+// Indiex runs indiex() of the R package (arguments: name? load? base? resp?; ? marks an optional one).
+func Indiex(args string) (string, error) { return Jrun("indiex", args) }
+
+// Fbiget runs fbiget() of the R package (arguments: what? place? offense? from? to? type? key? wait? resp?; ? marks an optional one).
+func Fbiget(args string) (string, error) { return Jrun("fbiget", args) }
+
+// Fbiblk runs fbiblk() of the R package (arguments: set? state? year? dir? over? wait? resp?; ? marks an optional one).
+func Fbiblk(args string) (string, error) { return Jrun("fbiblk", args) }
+
+// Updchk runs updchk() of the R package (arguments: resp?; ? marks an optional one).
+func Updchk(args string) (string, error) { return Jrun("updchk", args) }
 
 // Selftest runs selftest() of the R package (no arguments; ? marks an optional one).
 func Selftest(args string) (string, error) { return Jrun("selftest", args) }
