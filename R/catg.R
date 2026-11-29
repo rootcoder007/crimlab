@@ -36,11 +36,22 @@
 #' @param x The labels or codes: a vector or a factor.
 #' @param map,vlabs A named character vector: old label (or code) =
 #'   new label.
-#' @param keep Values that pass through unchanged.
-#' @param keepna `FALSE` refuses missing codes.
+#' @param keep Values that pass through unchanged (default `character()`,
+#'   none).
+#' @param keepna Logical, default `TRUE` (missing codes stay `NA`); `FALSE`
+#'   refuses missing codes.
 #' @return `grdrcd()` and `deccodes()`: a character vector the length of
-#'   `x`, `NA` where `x` is missing, with the attribute `recode` (a list:
-#'   `mapping`, `kept`). `relbl()`: a factor with the same attribute.
+#'   `x`, `NA` where `x` is missing, with the attribute `recode`, a list of
+#'   `mapping` (the named character vector `map` or `vlabs` as given) and
+#'   `kept` (character, the `keep` values; empty for `deccodes()`).
+#'   `relbl()`: a factor with the same attribute.
+#'
+#'   The rule: each value of `x` is compared, as text (`as.character()`),
+#'   with the names of the mapping, so a numeric code `1` matches the name
+#'   `"1"` but not `"01"`; a value equal to a name becomes that name's
+#'   label, a value in `keep` is copied, `NA` stays `NA`. Example:
+#'   `grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")` is
+#'   `c("Male", "X", NA)`.
 #' @seealso [grdlvls()], [declbld()], [vrfrcd()], [vrfmrg()].
 #' @examples
 #' # simulated race codes of an imported file
@@ -107,8 +118,12 @@ relbl <- function(x, map, keep = character()) {
 #' @param x The labels: a vector or a factor.
 #' @param lvls The levels, a non-empty character vector without `NA`, the
 #'   reference first.
-#' @param ref `NULL`, or the reference level, which must be `lvls[1]`.
-#' @return A factor with levels `lvls`.
+#' @param ref `NULL` (default, no check), or the reference level, which
+#'   must be `lvls[1]`.
+#' @return A factor the length of `x` with levels exactly `lvls` in that
+#'   order (levels that do not occur are kept), `NA` where `x` is missing;
+#'   no other attributes. Example: `grdlvls(c("b", NA), c("a", "b"))` is a
+#'   factor `b, NA` with levels `a, b`.
 #' @seealso [grdrcd()].
 #' @examples
 #' grdlvls(c("Male", "Female", "Male"), c("Male", "Female"), ref = "Male")
@@ -158,9 +173,14 @@ grdlvls <- function(x, lvls, ref = NULL) {
 #' code with no label.
 #'
 #' @param x The codes, with or without a `labels` attribute.
-#' @param vlabs `NULL`, or a named character vector code = label, used when
-#'   `x` has no `labels` attribute.
-#' @return A factor.
+#' @param vlabs `NULL` (default), or a named character vector code = label,
+#'   used only when `x` has no `labels` attribute (a `labels` attribute
+#'   always wins).
+#' @return A factor the length of `x`, `NA` where the code is missing, with
+#'   levels the distinct labels ordered by their codes (numerically when the
+#'   code text is a number, else as text; two codes with one label give one
+#'   level) and the attribute `recode` as for [grdrcd()] (`mapping` code =
+#'   label). Codes are matched as text, as in [deccodes()].
 #' @seealso [deccodes()], [xfrvrf()].
 #' @examples
 #' x <- structure(c(2, 1, 3, 2), labels = c(Female = 1, Male = 2, Other = 3))
@@ -204,9 +224,10 @@ declbld <- function(x, vlabs = NULL) {
 #' Errors: `col` not one name; `x` not an atomic vector, a factor or text,
 #' or holding a value other than 0, 1 (or `FALSE`, `TRUE`) and `NA`.
 #'
-#' @param x The column.
-#' @param col Its name, for the message.
-#' @return `TRUE`, invisibly; an error otherwise.
+#' @param x The column: numeric, integer or logical; `NA` is allowed.
+#' @param col Its name, for the message (one string, required).
+#' @return `TRUE`, invisibly; an error otherwise. Nothing is converted or
+#'   returned besides: the column is only checked.
 #' @seealso [grdrcd()].
 #' @examples
 #' grdbin(c(0, 1, 1, NA), "custody")
@@ -250,9 +271,13 @@ grdbin <- function(x, col) {
 #' to two new ones; an original label sent elsewhere than `decl` says.
 #'
 #' @param orig,recd The column before and after the recode.
-#' @param decl The declared mapping, a named vector old = new.
-#' @return The cross-tabulation as a data frame (`original`, `recoded`,
-#'   `Freq`), invisibly; an error at the first failed check.
+#' @param decl The declared mapping, a named vector old = new; an original
+#'   label not named in it must be left unchanged.
+#' @return The cross-tabulation of the non-missing rows as a data frame,
+#'   invisibly: `original` and `recoded` (factors, levels sorted) and `Freq`
+#'   (integer count), one row for every pair of an original and a recoded
+#'   label, pairs that never occur included with `Freq` 0. An error at the
+#'   first failed check.
 #' @seealso [grdrcd()], [vrfmrg()].
 #' @examples
 #' o <- c("M", "F", "F", NA)
@@ -323,7 +348,7 @@ vrfrcd <- function(orig, recd, decl) {
 #' @param pub The published counts, a named numeric vector (label = count).
 #' @param tol The largest difference counted as agreement, one number from
 #'   0.
-#' @param strict `TRUE` stops at a failure.
+#' @param strict `TRUE` (default) stops at a failure; `FALSE` returns it.
 #' @return A list of class `vrfmrg` (invisibly when the counts agree):
 #'   `counts`, `published`, `ok`, `permutation` (the labels that would fit,
 #'   or `NULL`) and `message`.
@@ -397,9 +422,16 @@ print.vrfmrg <- function(x, ...) {
 #' @param codebook `NULL`, or the source's code book, a named vector code =
 #'   label.
 #' @inheritParams vrfmrg
-#' @return A list of class `xfrvrf`: `ok`, `decoded` (a factor), `marginals`
-#'   (the [vrfmrg()] check), `codebook` (`TRUE`, `FALSE`, or `NA` when there
-#'   was nothing to compare) and `reasons`.
+#' @return A list of class `xfrvrf`: `ok` (logical: the code book check
+#'   did not fail and the counts agree), `decoded` (a factor; levels as
+#'   [declbld()] gives them, or, when the values are taken as labels, the
+#'   names of `soucnts` then the other values in order of appearance),
+#'   `marginals` (the [vrfmrg()] list: `counts` and `published` named
+#'   numeric, `ok`, `permutation`, `message`), `codebook` (logical: `TRUE`
+#'   when every code has the same label in the `labels` attribute and in
+#'   `codebook`, `FALSE` otherwise, `NA` when either is absent) and
+#'   `reasons` (character, the failures; `NULL` when there are none).
+#'   Defaults: `tol = 0`, `strict = TRUE`.
 #' @seealso [declbld()], [vrfmrg()].
 #' @examples
 #' imp <- structure(c(1, 2, 2, 1, 1), labels = c(No = 1, Yes = 2))
