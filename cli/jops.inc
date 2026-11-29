@@ -300,4 +300,109 @@ bool erlstf(Ctx &c, Val &out) {
   return true;
 }
 
+
+// Vectors recycled to a common length, or the refusal naming their lengths.
+inline bool recyc(Ctx &c, std::vector<std::vector<double> *> v, std::size_t &n) {
+  n = 0;
+  for (auto *p : v) n = std::max(n, p->size());
+  std::string ls;
+  bool bad = false;
+  for (auto *p : v) {
+    ls += (ls.empty() ? "" : ", ") + std::to_string(p->size());
+    bad = bad || n % p->size() != 0;
+  }
+  if (bad) return ckstop(c, "the arguments must have lengths that recycle to a common length (%s)", ls.c_str());
+  for (auto *p : v) {
+    std::vector<double> r(n);
+    for (std::size_t i = 0; i < n; ++i) r[i] = (*p)[i % p->size()];
+    *p = r;
+  }
+  return true;
+}
+
+// A numeric vector argument with a default when left out.
+inline bool numvd(Ctx &c, const char *nm, double def, Nv &d, double mn = -HUGE_VAL, double mx = HUGE_VAL,
+                  bool pos = false) {
+  if (!c.has(nm)) {
+    d = Nv();
+    d.v.assign(1, def);
+    return true;
+  }
+  return cknum(c, c[nm], nm, d, false, mn, mx, pos);
+}
+
+inline bool anyzero(const Nv &d) {
+  for (double x : d.v) {
+    if (x == 0) return true;
+  }
+  return false;
+}
+
+// --------------------------------------------------------------- srfac
+
+bool srfac(Ctx &c, Val &out) {
+  Nv len, off, aww, days, cover, posts, wage, otx, sh;
+  CK(numvd(c, "len", 8, len, 0, 24));
+  if (anyzero(len)) return ckstop(c, "`len` must be positive");
+  CK(cknum(c, c["off"], "off", off, false, 0));
+  const bool ha = c.has("aww"), hw = c.has("wage");
+  if (ha) CK(numv(c, "aww", aww, -HUGE_VAL, true));
+  CK(cknumd(c, "days", 365, days, 1, 366));
+  CK(numvd(c, "cover", 24, cover, 0, 24));
+  if (anyzero(cover)) return ckstop(c, "`cover` must be positive");
+  CK(numvd(c, "posts", 1, posts, 0));
+  if (hw) CK(numv(c, "wage", wage, 0));
+  CK(numvd(c, "otx", 1.5, otx, 0));
+  CK(numvd(c, "short", 0, sh, 0));
+  std::vector<std::vector<double> *> v = {&len.v, &off.v};
+  if (ha) v.push_back(&aww.v);
+  v.push_back(&cover.v);
+  v.push_back(&posts.v);
+  if (hw) v.push_back(&wage.v);
+  v.push_back(&otx.v);
+  v.push_back(&sh.v);
+  std::size_t n = 0;
+  CK(recyc(c, v, n));
+  const double d = days[0];
+  std::vector<double> need(n), av(n), srf(n), nper(n), nall(n), ot(n), st(n), fte(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    need[i] = d * len.v[i];
+    av[i] = ha ? d * aww.v[i] / 7 - off.v[i] : need[i] - off.v[i];
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    if (av[i] <= 0) {
+      return ckstop(c, "scheme %d leaves %s available hours a year: `off` is too large", static_cast<int>(i + 1),
+                    rfmt(av[i]).c_str());
+    }
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    srf[i] = need[i] / av[i];
+    nper[i] = srf[i] * cover.v[i] / len.v[i];
+    nall[i] = nper[i] * posts.v[i];
+    if (hw) {
+      ot[i] = sh.v[i] * wage.v[i] * otx.v[i];
+      st[i] = sh.v[i] * wage.v[i];
+      fte[i] = sh.v[i] / av[i];
+    }
+  }
+  Val tab;
+  put(tab, "len", col(len.v));
+  put(tab, "off", col(off.v));
+  put(tab, "need", col(need));
+  put(tab, "avail", col(av));
+  put(tab, "srf", col(srf));
+  put(tab, "nper", col(nper));
+  put(tab, "nall", col(nall));
+  if (hw) {
+    put(tab, "ot", col(ot));
+    put(tab, "st", col(st));
+    put(tab, "fte", col(fte));
+  }
+  put(out, "tab", tab);
+  put(out, "form", vstr(ha ? "pam" : "ww"));
+  put(out, "days", vnum(d));
+  return true;
+}
+
+
 }  // namespace op
