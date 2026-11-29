@@ -81,10 +81,9 @@
 #' Missing values are refused. Predictions that are all equal, or all
 #' 0, leave a column of zeros and are refused by name (`dif`, `mean`).
 #'
-#' @param y The outcome: one finite number per row. Not needed with
-#'   `score`.
-#' @param d The treatment received: 0 or 1 per row. Not needed with
-#'   `score`.
+#' @inheritParams blproj
+#' @inheritParams polval
+#' @inheritParams ctrhon
 #' @param tau The predicted effect of each row, out of fold.
 #' @param m `NULL`, or the predicted outcome of each row given its
 #'   covariates alone, out of fold.
@@ -92,12 +91,10 @@
 #'   trial), above 0 and below 1. Not needed with `score`.
 #' @param m1 With `m0`, in place of `m`: the predicted outcome of each
 #'   row if treated.
-#' @param m0 The predicted outcome of each row if untreated.
 #' @param score `NULL`, or doubly robust scores: an n x 2 matrix
 #'   (untreated, treated), a vector of effect scores, or the result of
 #'   [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m`,
 #'   `ps`, `m1` and `m0` are then not used.
-#' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `catcal`, a list: `coef`, a data frame
 #'   with rows `mean` (the mean prediction) and `dif` (the differential
 #'   prediction) and columns `term`, `est`, `se`, `t`, `p` (one-sided),
@@ -157,7 +154,6 @@ catcal <- function(y = NULL, d = NULL, tau, m = NULL, ps = NULL,
 
 #' @rdname catcal
 #' @param x A result of `catcal()`.
-#' @param ... Not used.
 #' @export
 print.catcal <- function(x, ...) {
   cat("catcal: calibration of predicted effects, ", x[["n"]],

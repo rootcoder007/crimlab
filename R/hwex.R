@@ -53,8 +53,7 @@
 #'   `a2`, one row per person and marker.
 #' @param nsim The number of permutations for markers of more than two
 #'   alleles: a whole number from 1 to 1e7.
-#' @param seed `NULL` (one is drawn from R's generator) or a whole number
-#'   from 0 to 2147483647.
+#' @inheritParams alfreq
 #' @param narm `TRUE` to drop rows with a missing allele.
 #' @return A list: `tab`, a data frame with one row per marker: `locus`,
 #'   `n`, `nall` (alleles seen), `het`, `ehet`, `p`, `se` (0 when exact) and

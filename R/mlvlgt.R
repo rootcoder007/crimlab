@@ -227,16 +227,12 @@
 #' (0, 1).
 #'
 #' @param y The outcomes: 0 or 1, one per row.
-#' @param x The covariates: a data frame (numbers and logicals as they
-#'   are, factors and text as indicators of each level but the first) or a
-#'   numeric matrix, one row per outcome; an intercept is added.
+#' @inheritParams qntreg
 #' @param grp The group of each row: labels, at least two groups, one of
 #'   them with two rows or more.
-#' @param w `NULL` or a case weight from 0 for each row.
 #' @param nq The number of quadrature nodes, 1 (Laplace) to 100.
 #' @param at `NULL`, or a data frame of covariate profiles, one per row,
 #'   with a column for every covariate, for predicted probabilities.
-#' @param level The level of the intervals.
 #' @return An object of class `mlvlgt`, a list: `coef`, a data frame
 #'   (`term`, `est`, `se`, `z`, `p`, `or`, `lo`, `hi`, the last two the
 #'   interval of `or`); `sigma` (`est`, `se`, `lo`, `hi`); `icc` and `mor`
@@ -332,7 +328,6 @@ mlvlgt <- function(y, x, grp, w = NULL, nq = 12, at = NULL, level = 0.95) {
 }
 
 #' @rdname mlvlgt
-#' @param ... Not used by `print()`; passed to the plot by `plot()`.
 #' @export
 print.mlvlgt <- function(x, ...) {
   f <- x[["fit"]]
@@ -359,7 +354,6 @@ print.mlvlgt <- function(x, ...) {
 }
 
 #' @rdname mlvlgt
-#' @param main The title, or `NULL` for the default.
 #' @param col,pal The colour, or a palette of the package to take it from.
 #' @details `plot()` returns, invisibly, the rows drawn: the groups in
 #'   order of their posterior mean, with `label`, `est`, `lo` and `hi`.

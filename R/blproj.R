@@ -73,10 +73,8 @@
 #' @param x The chosen covariates: a numeric matrix or a data frame of
 #'   numeric columns, one row per observation; column names label the
 #'   coefficients. `NULL` for the constant alone (the average effect).
-#' @param y The outcome: one finite number per row. Not needed with
-#'   `score`.
-#' @param d The treatment received: 0 or 1 per row. Not needed with
-#'   `score`.
+#' @inheritParams polval
+#' @inheritParams ctrhon
 #' @param m1 The predicted outcome of each row if treated.
 #' @param m0 The predicted outcome of each row if untreated.
 #' @param ps The probability of treatment of each row (one number for a
@@ -84,7 +82,6 @@
 #' @param score `NULL`, or the doubly robust scores: a matrix of two
 #'   columns (untreated, treated), the vector of their differences, or the
 #'   result of [dmlx()] with `arm = TRUE` (its `score`).
-#' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `blproj`, a list: `coef`, a data frame
 #'   with a row per coefficient (`term`, `"(Intercept)"` first) and `est`,
 #'   `se`, `t`, `p`, `lo`, `hi`; `vcov`, the HC3 covariance matrix; `n`,
@@ -132,7 +129,6 @@ blproj <- function(x = NULL, y = NULL, d = NULL, m1 = NULL, m0 = NULL,
 }
 
 #' @rdname blproj
-#' @param ... Not used.
 #' @export
 print.blproj <- function(x, ...) {
   cat("blproj: best linear projection of the effect, ", x[["n"]],

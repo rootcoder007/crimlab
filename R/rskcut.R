@@ -113,7 +113,8 @@
 #'   one number from 0 to 1.
 #' @param grp `NULL`, or the group of each case, for the table by group.
 #' @param mthd With `ratio`: `"ratio"`, `"cost"` or `"bayes"`.
-#' @param level The confidence level, strictly between 0 and 1.
+#' @inheritParams cnftab
+#' @inheritParams ctrhon
 #' @param nboot 0 for no intervals, or the number of bootstrap replicates.
 #' @param seed `NULL` to draw from R's generator, or one whole number: the
 #'   generator is set from it and restored afterwards.
@@ -176,7 +177,6 @@ cstcut <- function(score, y, ratio = NULL, cap = NULL, grp = NULL,
 
 #' @param x A result of `cstcut()`.
 #' @param digits The number of significant digits printed.
-#' @param ... Not used.
 #' @rdname cstcut
 #' @export
 print.cstcut <- function(x, digits = 4, ...) {

@@ -106,7 +106,8 @@
 #'
 #' @param y The outcome of each row (one row per unit and time),
 #'   numbers.
-#' @param unit The unit of each row: labels.
+#' @inheritParams didfe
+#' @inheritParams ctrhon
 #' @param time The period of each row: numbers or labels, sorted by
 #'   value; each unit at most once per period.
 #' @param trt The treatment of each row: 0 or 1 (or `FALSE` or `TRUE`).
@@ -198,7 +199,6 @@ mcnnm <- function(y, unit, time, trt, lam = NULL, nlam = 10, nfold = 5,
 
 #' @rdname mcnnm
 #' @param x A result of `mcnnm()`.
-#' @param ... Not used.
 #' @export
 print.mcnnm <- function(x, ...) {
   cat("mcnnm: matrix completion, ", nrow(x[["y0"]]), " units, ",

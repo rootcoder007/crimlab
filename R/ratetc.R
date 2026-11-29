@@ -75,23 +75,11 @@
 #' order of the rows. At least four rows are needed for the bootstrap.
 #'
 #' @param pri The priority of each row: larger is treated first.
-#' @param y The outcome: one finite number per row. Not needed with
-#'   `score`.
-#' @param d The treatment received: 0 or 1 per row. Not needed with
-#'   `score`.
-#' @param m1 The predicted outcome of each row if treated.
-#' @param m0 The predicted outcome of each row if untreated.
-#' @param ps The probability of treatment of each row (one number for a
-#'   trial), above 0 and below 1.
-#' @param score `NULL`, or the doubly robust scores: a matrix of two
-#'   columns (untreated, treated), the vector of their differences, or the
-#'   result of [dmlx()] with `arm = TRUE` (its `score`).
+#' @inheritParams cstcrv
+#' @inheritParams blproj
+#' @inheritParams polval
+#' @inheritParams cateq
 #' @param q The shares at which the TOC is reported: above 0, at most 1.
-#' @param nboot The half-sample replicates: a whole number, 0 for no
-#'   standard errors.
-#' @param seed The seed of the replicates; the random number state is
-#'   restored afterwards.
-#' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `ratetc`, a list: `est`, a data frame with
 #'   rows `autoc` and `qini` and columns `term`, `est`, `se`, `lo`, `hi`,
 #'   `z`, `p`; `toc`, a data frame with a row per share: `q`, `est`,
@@ -161,7 +149,6 @@ ratetc <- function(pri, y = NULL, d = NULL, m1 = NULL, m0 = NULL,
 
 #' @rdname ratetc
 #' @param x A result of `ratetc()`.
-#' @param ... For `plot()`, graphical parameters passed on.
 #' @export
 print.ratetc <- function(x, ...) {
   cat("ratetc: rank-weighted average treatment effects, ", x[["n"]],

@@ -195,10 +195,7 @@
 #'   where not observed).
 #' @param nq The number of quadrature points: a whole number from 2 to
 #'   200.
-#' @param level The confidence level of the intervals: one number
-#'   strictly between 0 and 1.
-#' @param maxit The most Newton-Raphson iterations: a whole number from
-#'   1.
+#' @inheritParams coxphr
 #' @param tol The largest change of a parameter in a step that ends the
 #'   iterations: one positive number.
 #' @return An object of class `dynprb`, a list: `coef`, one row per

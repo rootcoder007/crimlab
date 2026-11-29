@@ -162,8 +162,8 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
 }
 
 #' @param x A result of `optbs()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @rdname optbs
 #' @export
 print.optbs <- function(x, digits = 4, ...) {

@@ -62,20 +62,12 @@
 #' @param x The covariates: a numeric matrix or a data frame of numeric
 #'   columns, one row per observation. For `print()`, a result of
 #'   `poltr()`.
-#' @param y The outcome: one finite number per row. Not needed with
-#'   `score`.
-#' @param d The treatment received: 0 or 1 per row. Not needed with
-#'   `score`.
-#' @param m1 The predicted outcome of each row if treated.
-#' @param m0 The predicted outcome of each row if untreated.
-#' @param ps The probability of treatment of each row (one number for a
-#'   trial), above 0 and below 1.
+#' @inheritParams blproj
+#' @inheritParams polval
+#' @inheritParams ctrhon
 #' @param score `NULL`, or the matrix of doubly robust scores, one row
 #'   per observation and one column per action (untreated then treated
 #'   for two), or the result of [dmlx()] with `arm = TRUE` (its `score`).
-#' @param cost The cost of treatment in units of the outcome: one number
-#'   or one per row; with more than two actions one per action or a
-#'   matrix as `score`.
 #' @param depth The depth of the tree: 1 or 2.
 #' @param minnode The fewest rows in a leaf: a whole number, at least 1.
 #' @param bins The most cut points tried per covariate: a whole number,
@@ -144,7 +136,6 @@ poltr <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
 #'   then the covariates of the rows to assign.
 #' @param newx The rows to assign an action: a matrix or data frame with
 #'   the columns of the `x` of the fit, in its order.
-#' @param ... Not used.
 #' @return `predict()` returns the action of each row of `newx`.
 #' @export
 predict.poltr <- function(object, newx, ...) {

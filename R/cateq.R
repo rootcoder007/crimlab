@@ -73,23 +73,13 @@
 #'   without the row's fold.
 #' @param fold `NULL` for one ranking of all the rows, or the fold of
 #'   each row (numbers, text or a factor): rows are ranked within folds.
-#' @param y The outcome: one finite number per row. Not needed with
-#'   `score`.
-#' @param d The treatment received: 0 or 1 per row. Not needed with
-#'   `score`.
-#' @param m1 The predicted outcome of each row if treated.
-#' @param m0 The predicted outcome of each row if untreated.
-#' @param ps The probability of treatment of each row (one number for a
-#'   trial), above 0 and below 1.
-#' @param score `NULL`, or the doubly robust scores: a matrix of two
-#'   columns (untreated, treated), the vector of their differences, or the
-#'   result of [dmlx()] with `arm = TRUE` (its `score`).
+#' @inheritParams blproj
+#' @inheritParams polval
 #' @param q The number of groups: a whole number, at least 2.
 #' @param nrep The draws for the adjusted p-values: a whole number, 0
 #'   for none.
 #' @param seed The seed of the draws; the random number state is
 #'   restored afterwards.
-#' @param level The level of the intervals: above 0, below 1.
 #' @return An object of class `cateq`, a list: `grp`, a data frame with
 #'   a row per group: `group`, `n`, `tau` (the mean predicted effect),
 #'   `est`, `se`, `lo`, `hi`; `dif`, a data frame with a row per group

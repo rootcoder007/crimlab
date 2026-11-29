@@ -264,7 +264,7 @@ cnftab <- function(y, pred, grp = NULL, loss = NULL, base = 1, level = 0.95,
 
 #' @param x A result of `cnftab()`.
 #' @param digits The number of decimals printed.
-#' @param ... Not used.
+#' @inheritParams ctrhon
 #' @rdname cnftab
 #' @export
 print.cnftab <- function(x, digits = 4, ...) {

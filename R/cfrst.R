@@ -201,7 +201,8 @@
 #' @param seed A whole number: the seeds of the nuisance forests are
 #'   `seed + k` and of the causal forests `seed + 1000 + k`. The forests
 #'   draw from their own generator: R's random state is not used.
-#' @param level The level of the intervals.
+#' @inheritParams ctrhon
+#' @inheritParams qntreg
 #' @return An object of class `cfrst`, a list: `tau`, `var`, `lo`, `hi`
 #'   (the out-of-fold effect of each row, its variance and interval);
 #'   `ate`, a one-row data frame (`term`, `est`, `se`, `lo`, `hi`);
@@ -291,7 +292,6 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
 }
 
 #' @rdname cfrst
-#' @param ... Not used.
 #' @export
 print.cfrst <- function(x, ...) {
   cat("cfrst: ", if (x[["mthd"]] == "rlearner") "causal" else

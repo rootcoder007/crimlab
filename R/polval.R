@@ -107,10 +107,7 @@
 #'   than two columns a vector is the action of each row, from 1.
 #' @param pol2 `NULL`, or a second policy, as `pol`: the difference
 #'   `pol` minus `pol2` is then reported.
-#' @param m1 `NULL`, or the predicted outcome of each row if treated.
-#' @param m0 `NULL`, or the predicted outcome of each row if untreated.
-#' @param ps `NULL`, or the probability of treatment of each row (one
-#'   number for a trial), above 0 and below 1.
+#' @inheritParams ctrhon
 #' @param score `NULL`, or the matrix of doubly robust scores, one row
 #'   per observation and one column per action (untreated then treated
 #'   for two), or the result of [dmlx()] with `arm = TRUE` (its `score`);
@@ -180,7 +177,6 @@ polval <- function(y = NULL, d = NULL, pol, pol2 = NULL, m1 = NULL,
 
 #' @rdname polval
 #' @param x A result of `polval()`.
-#' @param ... Not used.
 #' @export
 print.polval <- function(x, ...) {
   cat("polval: value of a policy by ",

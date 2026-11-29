@@ -73,8 +73,7 @@
 #'   `"error"`.
 #' @param level The confidence level.
 #' @param nboot The number of examiner resamples, 0 for none.
-#' @param seed `NULL` (one is drawn from R's generator) or a whole number
-#'   from 0 to 2147483647.
+#' @inheritParams alfreq
 #' @param narm `TRUE` to drop responses with a missing value.
 #' @return A list: `rate`, a data frame (`kind` `"fpr"`/`"fnr"`, `x`, `n`,
 #'   `est`, `lo`, `hi`, `up`, and `blo`, `bhi` with resampling); `lr`, a data

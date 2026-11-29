@@ -118,7 +118,7 @@
 #'   labels.
 #' @param nperm The permutations of the test of `sys`: a whole number from
 #'   0 (no test).
-#' @param seed `NULL` (drawn from R's generator) or a whole number from 0.
+#' @inheritParams jdgbal
 #' @param narm `FALSE` refuses missing scores, weights, groups or strata;
 #'   `TRUE` drops those cases.
 #' @return A list of class `flgcmp`: `tab`, a data frame with one row per

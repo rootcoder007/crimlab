@@ -89,8 +89,8 @@
 #' @param y The outcome: numbers (`"gaussian"`) or two classes
 #'   (`"binomial"`: a factor, its second level the class 1; or values,
 #'   sorted).
-#' @param fam `"gaussian"` or `"binomial"`.
-#' @param w `NULL` for 1, or one weight per row, none negative.
+#' @inheritParams mlpfit
+#' @inheritParams ctrhon
 #' @param ntree The trees \eqn{m}.
 #' @param ndpost,nskip The iterations kept and dropped first.
 #' @param base,power The split probability \eqn{base (1 + d)^{-power}}{base
@@ -106,8 +106,6 @@
 #'   `x`.
 #' @param seed The seed of the chain: one whole number from 0 to
 #'   4294967295.
-#' @param digits The significant digits printed.
-#' @param ... Not used.
 #' @return An object of class `bartfx`, a list: `fit` and (with `newx`)
 #'   `pred`, data frames (`est`, `sd`, `lo`, `hi`) for the rows of `x` and
 #'   `newx`; `dtr`, `dte`, the kept draws (one row per draw); `sigma`, the

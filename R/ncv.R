@@ -1630,7 +1630,7 @@ ncvst <- function(
 #'   horizontal axis).
 #' @param y For `type = "cmp"`, the result on the vertical axis.
 #' @param type `"trend"` (the default) or `"cmp"`.
-#' @param ... Passed to the base-graphics call that draws the frame.
+#' @inheritParams itsreg
 #' @param main `NULL` (a title from the data) or the title.
 #' @param col `NULL` or colours, which override the palette.
 #' @param pal `NULL` (the session palette) or a palette of [blpal()].

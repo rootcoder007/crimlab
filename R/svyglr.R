@@ -187,13 +187,11 @@
 #' @param x `NULL` (an intercept alone) or the predictors: a data frame
 #'   or a numeric matrix, one row per respondent. Factor, text and logical
 #'   columns enter as indicators of each level but the first.
-#' @param w `NULL` or the sampling weights: finite numbers from 0.
+#' @inheritParams svystd
+#' @inheritParams svyrep
 #' @param strata `NULL` or the stratum of each respondent: labels.
-#' @param psu `NULL` (each respondent its own) or the first-stage unit of
-#'   each respondent: labels.
 #' @param fpc `NULL` or the number of first-stage units in the population
 #'   of each respondent's stratum (constant within strata).
-#' @param rep `NULL` or the replicate weights, as in [svyrep()].
 #' @param fam `"gaussian"` (linear), `"binomial"` (logistic) or
 #'   `"poisson"` (log-linear).
 #' @param lonely What a stratum with one first-stage unit does to the
@@ -202,15 +200,11 @@
 #'   respondent, positive numbers; its logarithm is the offset.
 #' @param df `NULL` or the degrees of freedom of the tests and intervals:
 #'   one number from 1.
-#' @param level The confidence level of the intervals: one number strictly
-#'   between 0 and 1.
 #' @param tol The convergence tolerance on the coefficients: one positive
 #'   number.
 #' @param maxit The most iterations: one whole number from 1.
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `x` or
 #'   `expo`.
-#' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
-#'   `scale`, `rscales`, `ctr`, `id` and `key` of [svyrep()].
 #' @return An object of class `svyglr`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `t`, `p`, `lo`, `hi`, and `or`, the
 #'   odds ratio, for `"binomial"` or `irr`, the rate ratio, for

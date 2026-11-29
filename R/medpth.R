@@ -173,8 +173,7 @@
 #' @param w `NULL`, or frequency weights: numbers from 0.
 #' @param level The confidence level, between 0 and 1.
 #' @param nboot 0 for the delta method, or the bootstrap replicates.
-#' @param seed `NULL` to use R's generator as it stands, or one whole number
-#'   (the caller's stream is restored).
+#' @inheritParams fbloop
 #' @param narm `TRUE` to drop cases with a missing value.
 #' @return An object of class `medpth`, a list: `eff`, one row per
 #'   non-reference group and effect (`te`, `nde0`, `nie1`, `nde1`, `nie0`,

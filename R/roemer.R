@@ -59,7 +59,7 @@
 #' @param effort `NULL`, or a measure of effort: numbers.
 #' @param probs The effort quantiles: numbers in (0, 1].
 #' @param w `NULL`, or weights: numbers from 0.
-#' @param nboot,seed,level,narm As in [gelbd()].
+#' @inheritParams cfair
 #' @return An object of class `roemer`, a list: `q`, a data frame with one
 #'   row per quantile: `prob`, one column per type, `range`, `low`; `sum`,
 #'   named numbers `iop` and `value`; `boot` (with `nboot`): `stat`, `est`,

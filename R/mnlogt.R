@@ -198,8 +198,9 @@
 #' @param at `NULL`, or a data frame of covariate profiles, one per row,
 #'   with a column for every covariate in `x`, for predicted
 #'   probabilities.
-#' @param level The level of the intervals.
-#' @param maxit The most Newton steps.
+#' @inheritParams ctrhon
+#' @inheritParams acatlg
+#' @inheritParams qntreg
 #' @return An object of class `mnlogt`, a list: `coef`, one row per
 #'   category but the reference and term (`out`, `term`, `est`, `se`, `z`,
 #'   `p`, `rrr`, and `lo`, `hi`, the interval of `rrr`); `test`, one row
@@ -272,7 +273,6 @@ mnlogt <- function(data, y, x, ref = NULL, clus = NULL, w = NULL,
 }
 
 #' @rdname mnlogt
-#' @param ... Not used.
 #' @export
 print.mnlogt <- function(x, ...) {
   f <- x[["fit"]]

@@ -94,8 +94,7 @@
 #' @param method `NULL` (`"wilson"` with `n`, `"garwood"` without), or
 #'   one of `"wilson"`, `"cp"`, `"ac"`, `"jeffreys"`, `"midp"` (with `n`),
 #'   `"garwood"`, `"byar"` (without).
-#' @param level The confidence level: one number strictly between 0 and
-#'   1.
+#' @inheritParams cmprk
 #' @param per The scale of a rate or a proportion: one positive number.
 #' @return A data frame with a row per count: `x`, `est` (the proportion,
 #'   the count or the rate) and the interval `lo`, `hi`, on the scale of
@@ -268,8 +267,7 @@ smlci <- function(
 #'   the worst-case bounds.
 #' @param null The value of the mean or the difference against which the
 #'   conclusion is drawn: one number.
-#' @param level The confidence level: one number strictly between 0 and
-#'   1.
+#' @inheritParams cmprk
 #' @return A list: `tab`, a data frame with a row per shift (`delta`,
 #'   `est`, `se`, `lo`, `hi`); `tip`, the tipping points (`down`, `up`);
 #'   `bounds`, the worst-case bounds (`lower`, `upper`; `NA` without
@@ -406,6 +404,7 @@ mnarsn <- function(
 #' below 1; `trim` not one number in (0, 0.5); `tgt` not
 #' `"ate"` or `"att"`; `level` outside (0, 1).
 #'
+#' @inheritParams cmprk
 #' @inheritParams cbatt
 #' @param d The treatment: 0 or 1 (or `FALSE`, `TRUE`), one per unit,
 #'   two units in each arm at least.
@@ -419,8 +418,6 @@ mnarsn <- function(
 #'   effect on the treated.
 #' @param trim The scores are kept within `trim` of 0 and 1 (as
 #'   [cipw()] does): one number in (0, 0.5).
-#' @param level The confidence level: one number strictly between 0 and
-#'   1.
 #' @return A data frame of six rows, `method` (`"ht"`, `"hajek"`) by
 #'   `term` (`"mu1"`, `"mu0"`, and `"ate"` or `"att"`): `est`, `se`, `lo`,
 #'   `hi`.

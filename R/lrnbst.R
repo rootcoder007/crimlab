@@ -201,7 +201,7 @@
 #' @param type For `predict()`: `"response"` (the forecast on the scale of
 #'   \eqn{y}), `"link"` (\eqn{F}) or `"class"` (two classes only: a
 #'   factor).
-#' @param digits The significant digits printed.
+#' @inheritParams mlpfit
 #' @param ... For `plot()`, passed to [graphics::matplot()]; otherwise
 #'   not used.
 #' @return An object of class `sgbst`, a list: `f0`, \eqn{F_0}; `fit`,

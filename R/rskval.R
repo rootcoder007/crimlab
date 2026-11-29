@@ -319,8 +319,7 @@
 #'   any number, such as later contacts, days in custody, a need):
 #'   finite numbers, one per case. Its mean is given by bin of the score
 #'   and group (`alt`, `altdif`): the label-choice audit below.
-#' @param level The confidence level of the intervals: one number
-#'   strictly between 0 and 1.
+#' @inheritParams coxphr
 #' @return An object of class `rskval`, a list of data frames with the
 #'   group in `grp` (`"all"` for all cases, then one row per group):
 #'   `auc` (`grp`, `n`, `n1`, `n0`, the cases with and without the

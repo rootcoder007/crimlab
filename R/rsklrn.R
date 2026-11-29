@@ -83,7 +83,9 @@
 #'
 #' @param x The predictors: a numeric matrix or data frame, one row per
 #'   case; for `print()`, a result of `lrncmp()`.
-#' @param y The outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
+#' @inheritParams eqbase
+#' @inheritParams cstcut
+#' @inheritParams ctrhon
 #' @param lrns The learners: built-in names (`"glm"`, `"lasso"`,
 #'   `"forest"`), or a named list whose elements are such a name or a list
 #'   with functions `fit(x, y, w, par)` and `pred(m, newx)` and optionally
@@ -160,8 +162,6 @@ lrncmp <- function(x, y, lrns = c("glm", "lasso", "forest"), test = 1 / 3,
   out
 }
 
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
 #' @rdname lrncmp
 #' @export
 print.lrncmp <- function(x, digits = 4, ...) {

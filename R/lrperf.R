@@ -66,7 +66,7 @@
 #' @param p0 The prior of the same-source proposition for `brier`, in (0,
 #'   1).
 #' @param k The thresholds of `bound`: numbers above 1.
-#' @param level The confidence level of the intervals.
+#' @inheritParams ppmlfe
 #' @return A list: `stat`, a named vector (`cllr`, `min`, `cal`, `brier`,
 #'   `auc`, `auclo`, `auchi`, `eer`); `rme`, a data frame (`kind`, `n`, `x`,
 #'   `rate`, `lo`, `hi`); `det`, a data frame (`log10lr`, the threshold;

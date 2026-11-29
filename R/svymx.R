@@ -93,19 +93,13 @@
 #' @param y The analysis variable: finite numbers, one per respondent (0 or
 #'   1 for `"prop"`).
 #' @param w `NULL` or the sampling weights: positive numbers.
-#' @param strata `NULL` or the stratum of each respondent: labels.
-#' @param psu `NULL` (each respondent its own) or the first-stage unit of
-#'   each respondent: labels.
-#' @param fpc `NULL` or the number of first-stage units in the population
-#'   of each respondent's stratum (constant within strata).
 #' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"var"`.
-#' @param den For `"ratio"`, the denominator variable.
-#' @param by `NULL` or the domain of each respondent: labels.
-#' @param ref The reference domain of the comparisons: a label or a
-#'   position; the first by default.
 #' @param lonely What a stratum with one first-stage unit does to the
 #'   variance: `"fail"` (refused), `"certainty"` or `"adjust"`.
 #' @inheritParams ppmlfe
+#' @inheritParams svyglr
+#' @inheritParams svyrep
+#' @inheritParams svystd
 #' @return An object of class `svymx`, a list: `est`, one row per domain
 #'   (`dom`, `est`, `se`, `lo`, `hi`, `cv` the coefficient of variation in
 #'   percent, `n` the respondents, `df`); `cmp`, each domain against the

@@ -262,9 +262,9 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #' @param cut The cutoff.
 #' @param b `NULL` (the rule above) or the binsize.
 #' @param h `NULL` (the rule above) or the bandwidth.
-#' @param level The confidence level.
 #' @param x An object of class `rddens`.
 #' @param object An object of class `rddens`.
+#' @inheritParams bbxerr
 #' @inheritParams ppmlfe
 #' @return An object of class `rddens`, a list: `tab`, one row (`theta`,
 #'   `se`, `stat`, `p`, `lo`, `hi`, `fl`, `fr`, the densities left and

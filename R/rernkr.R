@@ -104,7 +104,6 @@
 #' @param y The outcome: 0 or 1, one per case, or several outcomes as
 #'   named columns (a matrix or data frame); read only where `rel` is
 #'   `TRUE`.
-#' @param rel Released: `TRUE`/`FALSE` (or 1/0), one per case.
 #' @param risk The rule's score: numbers, one per case; the lowest is
 #'   released first.
 #' @param imp `NULL` (`risk`), or the imputed risk of each case: numbers
