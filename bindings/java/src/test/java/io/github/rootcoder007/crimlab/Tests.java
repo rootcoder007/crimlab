@@ -107,6 +107,37 @@ public final class Tests {
     }
   }
 
+  // Fns: the function by name, and its Javadoc, which carries the formulas
+  // (in plain text) and the references of its R help page (dev/rdoc.R)
+  private static void docs() {
+    String a = "{\"day\": [40, 60], \"night\": [50, 50]}";
+    ck("Fns.vodtst", Fns.vodtst(a).equals(Crimlab.jrun("vodtst", a)));
+    java.nio.file.Path f = java.nio.file.Path.of("src/main/java/io/github/rootcoder007/crimlab/Fns.java");
+    if (!java.nio.file.Files.isRegularFile(f)) {
+      return;
+    }
+    String s;
+    try {
+      s = java.nio.file.Files.readString(f).replaceAll("\n\\s*\\* ?", " ").replaceAll("\\s+", " ");
+    } catch (java.io.IOException e) {
+      ck("Fns.java: " + e.getMessage(), false);
+      return;
+    }
+    String[][] want = {
+      {"vodtst", "ratio_g = (D_g / D_r) / (N_g / N_r)", "10.1198/016214506000000168"},
+      {"tfrp", "prod_h (1 - L_h)", "10.1016/S1355-0306(98)72068-4"},
+      {"bnet", "P(x_1, ..., x_V) = prod over v", "10.1111/j.2517-6161.1988.tb01721.x"},
+      {"abcbf", "(A_0(t) / A_1(t))", "10.1145/42372.42381"},
+    };
+    for (String[] w : want) {
+      int e = s.indexOf("public static String " + w[0] + "(");
+      int b = s.lastIndexOf("/**", e);
+      String d = e < 0 || b < 0 ? "" : s.substring(b, e);
+      ck("Javadoc of " + w[0] + " holds " + w[1], d.contains(w[1]));
+      ck("Javadoc of " + w[0] + " holds " + w[2], d.contains(w[2]));
+    }
+  }
+
   public static void main(String[] args) {
     String r = Crimlab.jrun("losbnd", "{\"done\": [30, 45, 60, 90, 120], \"open\": [100, 150, 200]}");
     ck("losbnd " + r, r.equals("{\"mean\":69,\"age\":150,\"lower\":99.375,\"bias\":30.375}"));
@@ -136,6 +167,7 @@ public final class Tests {
     } catch (java.io.IOException e) {
       ck("the network clients: " + e, false);
     }
+    docs();
     System.out.println("Tests: " + (bad == 0 ? "all passed" : bad + " failed"));
     if (bad != 0) {
       System.exit(1);
