@@ -11,7 +11,7 @@
 #' and it does not model autocorrelation beyond these two corrections
 #' (see [sarfc()]).
 #'
-#' @section Model:
+#' @section Setting, notation and model:
 #' For periods \eqn{t_1 < \dots < t_n}{t_1 < ... < t_n} with outcomes
 #' \eqn{y_i}, and interruptions \eqn{a_1 < \dots < a_m}{a_1 < ... < a_m}
 #' (`at`, each the last period before a change), let \eqn{D_{ij} = 1(t_i >
