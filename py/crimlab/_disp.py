@@ -74,13 +74,65 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
     Notes
     -----
     With ``level``, Woolf's (1955) interval of the odds ratio,
-    :math:`\exp(\log \mathrm{ratio}_g \pm z\,\mathrm{se}_g)` with
-    :math:`\mathrm{se}_g = \sqrt{1/D_g + 1/D_r + 1/N_g + 1/N_r}`, and the
+    :math:`\\exp(\\log \\mathrm{ratio}_g \\pm z\\,\\mathrm{se}_g)` with
+    :math:`\\mathrm{se}_g = \\sqrt{1/D_g + 1/D_r + 1/N_g + 1/N_r}`, and the
     two-sided Wald test of a ratio of 1,
-    :math:`2\Phi(-|\log \mathrm{ratio}_g| / \mathrm{se}_g)`; ``shift`` is
+    :math:`2\\Phi(-|\\log \\mathrm{ratio}_g| / \\mathrm{se}_g)`; ``shift`` is
     taken as known. The reference row and a group with no daylight stops
     have None there. Stops clustered by officer or place make the interval
     too narrow.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    The ratio identifies the visibility effect only when the mix of drivers on the road
+    is the same in daylight and darkness. ``shift`` states how much each group's
+    exposure differs between the two, and ``adj`` is the ratio with that difference
+    taken out. See ``proof("vodtst")``.
+
+    With :math:`D_g` and :math:`N_g` the stops of group :math:`g` in daylight and
+    darkness, :math:`r` the reference group and :math:`\\sigma_g` = ``shift``,
+
+    .. math::
+
+       \\mathrm{ratio}_g = \\frac{D_g / D_r}{N_g / N_r}, \\qquad \\mathrm{adj}_g = \\frac{\\mathrm{ratio}_g}{\\sigma_g / \\sigma_r},
+
+    and ``shday``, ``shnight`` are :math:`D_g / \\sum D` and :math:`N_g / \\sum N`. A
+    ratio above 1 is consistent with the group being stopped more when it can be seen;
+    it is a screen of a pattern of stops, not a finding about any officer or stop.
+
+    With ``level``, the ratio is an odds ratio of the two-by-two table of group
+    :math:`g` and the reference by daylight and darkness, and its interval is that of
+    Woolf (1955), treating the counts as independent Poisson (or the table as
+    multinomial) counts:
+
+    .. math::
+
+       \\widehat{\\mathrm{se}}_g = \\sqrt{\\frac{1}{D_g} + \\frac{1}{D_r} + \\frac{1}{N_g} + \\frac{1}{N_r}}, \\qquad \\exp\\left(\\log \\mathrm{ratio}_g \\pm z_{1 - \\alpha/2} \\widehat{\\mathrm{se}}_g\\right),
+
+    with :math:`z_{1-\\alpha/2}` the normal quantile at ``level``, and ``p`` the
+    two-sided Wald test of :math:`\\mathrm{ratio}_g = 1`, :math:`2 \\Phi(-|\\log
+    \\mathrm{ratio}_g| / \\widehat{\\mathrm{se}}_g)`, asymptotic (large counts). ``shift``
+    is taken as known, so ``adjlo``, ``adjhi`` are ``lo``, ``hi`` divided by
+    :math:`\\sigma_g / \\sigma_r`. The reference row, and a group with no daylight stops
+    (its ratio 0), have ``NA`` there. The test assumes stops independent of one
+    another; stops clustered by officer or place make the interval too narrow.
+    Clock-time adjustment and the restriction to the inter-twilight window (Grogger and
+    Ridgeway 2006) are not done here: they come before the counts (see ``vodprp()``).
+
+    **References**
+
+    Grogger, J. and Ridgeway, G. (2006). Testing for racial profiling in traffic stops
+    from behind a veil of darkness. *Journal of the American Statistical Association*,
+    101(475), 878-887. https://doi.org/10.1198/016214506000000168
+
+    Woolf, B. (1955). On estimating the relation between blood group and disease.
+    *Annals of Human Genetics*, 19(4), 251-253.
+    https://doi.org/10.1111/j.1469-1809.1955.tb01348.x
+
+    .. rdoc end
 
     Examples
     --------
@@ -146,6 +198,23 @@ def orrisk(*args: float, **kwargs: float) -> Vector:
     ``exposed`` and ``unexposed`` (the two risks), ``rr`` (their ratio) and
     ``or``. A risk closer to 1 than a double can hold is returned as 1.
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`OR` = ``or``, :math:`q` = ``rate`` and :math:`s` = ``share``, the risks
+    :math:`a` (exposed) and :math:`b` (unexposed) solve
+
+    .. math::
+
+       s a + (1 - s) b = q, \\qquad \\frac{a / (1 - a)}{b / (1 - b)} = OR,
+
+    and ``rr`` is :math:`a / b`.
+
+    .. rdoc end
+
     Examples
     --------
     >>> {k: round(v, 4) for k, v in orrisk(3, 0.4, 0.5).items()}
@@ -188,6 +257,34 @@ def outtst(q: Vec, t: float, w: Vec | None = None) -> Vector:
     ``stop`` (the weighted share searched) and ``hit`` (the weighted mean
     chance of guilt among them; NaN when nobody is searched).
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With chances of guilt :math:`q_i`, weights :math:`w_i` and threshold :math:`t`,
+    :math:`\\mathrm{stop} = \\sum_i w_i 1(q_i > t) / \\sum_i w_i` and :math:`\\mathrm{hit}
+    = \\sum_i w_i q_i 1(q_i > t) / \\sum_i w_i 1(q_i > t)`.
+
+    The outcome test and the threshold test are rows 7 and 8 of the summary of tests in
+    Barocas, Hardt and Narayanan (2023, Table 7.1), which notes infra-marginality as
+    the limit of the first.
+
+    **References**
+
+    Ayres, I. (2002). Outcome tests of racial disparities in police practices. *Justice
+    Research and Policy*, 4(1-2), 131-142. https://doi.org/10.3818/JRP.4.1.2002.131
+
+    Simoiu, C., Corbett-Davies, S. and Goel, S. (2017). The problem of
+    infra-marginality in outcome tests for discrimination. *The Annals of Applied
+    Statistics*, 11(3), 1193-1216. https://doi.org/10.1214/17-AOAS1058
+
+    Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
+    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+
+    .. rdoc end
+
     Examples
     --------
     >>> outtst([0.1, 0.5, 0.9], 0.3)
@@ -219,6 +316,24 @@ def dspbm(pop: Vec, contact: Vec, force: Vec, ref: Any = 1) -> Table:
     reference group), ``cd`` (contact per resident), ``fd`` (force
     per contact) and ``rd`` (force per resident), each against the
     reference group, with ``rd = cd * fd``.
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With population :math:`P_g`, contacts :math:`C_g` and uses of force :math:`F_g` of
+    group :math:`g`, against the reference :math:`r`,
+
+    .. math::
+
+       \\underbrace{\\frac{F_g / P_g}{F_r / P_r}}_{rd} = \\underbrace{\\frac{C_g / P_g}{C_r / P_r}}_{cd} \\times \\underbrace{\\frac{F_g / C_g}{F_r / C_r}}_{fd}.
+
+    Which benchmark (residents, contacts) is right is a question the arithmetic does
+    not settle.
+
+    .. rdoc end
 
     Examples
     --------
@@ -255,6 +370,25 @@ def dyadrt(count: Any, pop: Vec) -> Table:
     A data frame with one row per dyad: ``off``, ``vic``, ``count``,
     ``rtoff``, ``rtpair``, ``nulloff`` (the rate per offender under random
     mixing) and ``ratio`` (``rtpair`` over the pooled pair rate).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`y_{ab}` the offences by group :math:`a` against group :math:`b`,
+    populations :math:`P_a` and :math:`P = \\sum_a P_a`, the pairs exposed are
+    :math:`E_{ab} = P_a P_b / P`; the rates are :math:`y_{ab} / P_a` per offender and
+    :math:`y_{ab} / E_{ab}` per pair, and ``ratio`` is the rate per pair over the
+    pooled :math:`\\sum y / \\sum E`.
+
+    **References**
+
+    O'Brien, R. M. (1987). The interracial nature of violent crimes: a reexamination.
+    *American Journal of Sociology*, 92(4), 817-835. https://doi.org/10.1086/228584
+
+    .. rdoc end
 
     Examples
     --------
@@ -306,6 +440,39 @@ def impfpr(p: Vec, ppv: Vec, fnr: Vec) -> Vector | list[float]:
     -------
     The false positive rates, one per triple: named by the first argument
     of full length that is named, a list otherwise.
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    Errors: a base rate not strictly between 0 and 1, a ``ppv`` not above 0 or above 1,
+    an ``fnr`` below 0 or not below 1, lengths that do not match.
+
+    Berk (2019, sec. 6.4) gives the practical reading: except in very improbable
+    settings, equal false positive and false negative rates across groups and equal
+    forecasting accuracy cannot both hold.
+
+    Barocas, Hardt and Narayanan (2023, ch. 3, Proposition 5) prove the conflict
+    between separation and sufficiency for a binary classifier with a non-zero false
+    positive rate from :math:`\\mathrm{ppv} = (1 - \\mathrm{fnr})\\, p / ((1 -
+    \\mathrm{fnr})\\, p + \\mathrm{fpr} (1 - p))`, which solved for ``fpr`` is the
+    identity above.
+
+    **References**
+
+    Chouldechova, A. (2017). Fair prediction with disparate impact: a study of bias in
+    recidivism prediction instruments. *Big Data*, 5(2), 153-163.
+    https://doi.org/10.1089/big.2016.0047
+
+    Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
+    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+
+    Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
+    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+
+    .. rdoc end
 
     Examples
     --------
