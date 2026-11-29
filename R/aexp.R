@@ -57,6 +57,83 @@
 #' single non-negative whole number, an estimator that is not a function, and
 #' the estimator's own errors on the full sample.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (the complete rows of
+#' `data` in the columns named), outcome \eqn{y_i}{y_i} (`y`), exposure
+#' \eqn{d_i}{d_i} (`expo`; the treatment \eqn{D_i}{D_i} of the shared
+#' notation, here continuous) and confounders \eqn{x_i \in
+#' \mathbb{R}^p}{x_i} (`confs`). The model is \eqn{y_i = \theta d_i +
+#' g(x_i) + e_i}{y_i = theta d_i + g(x_i) + e_i}, \eqn{E[e_i \mid d_i,
+#' x_i] = 0}{E[e_i | d_i, x_i] = 0}; the estimand is \eqn{\theta}{theta}.
+#' The nuisances \eqn{\ell(x) = E[y \mid x]}{l(x) = E[y | x]} and \eqn{m(x)
+#' = E[d \mid x]}{m(x) = E[d | x]} are fitted by least squares on
+#' \eqn{(1, x_i^\top)}{(1, t(x_i))}. Folds \eqn{k(i) \in \{1, \dots,
+#' 5\}}{k(i) in 1..5}; \eqn{\hat\ell_{-k}, \hat m_{-k}}{l_-k, m_-k} the
+#' fits on the rows outside fold \eqn{k}{k}. Bootstrap replicates
+#' \eqn{\hat\theta^*_b}{theta*_b}, \eqn{b = 1, \dots, B}{b = 1, ..., B}
+#' (\eqn{B}{B} those that succeeded, `nboot` in the result).
+#'
+#' @section Estimator and standard errors:
+#' \eqn{\hat\theta}{theta_hat} and \eqn{\mathrm{se}(\hat\theta)}{se} are
+#' the formulas above, with \eqn{\tilde u_i = y_i -
+#' \hat\ell_{-k(i)}(x_i)}{u_i = y_i - l_-k(i)(x_i)} and \eqn{\tilde v_i =
+#' d_i - \hat m_{-k(i)}(x_i)}{v_i = d_i - m_-k(i)(x_i)}. The standard error
+#' is the plug-in sandwich \eqn{\{\hat J^{-2} n^{-1} \sum_i
+#' \hat\psi_i^2 / n\}^{1/2}}{sqrt(J^-2 mean(psi^2) / n)} with \eqn{\hat
+#' J = n^{-1} \sum_i \tilde v_i^2}{J = mean(v^2)} and \eqn{\hat\psi_i =
+#' (\tilde u_i - \hat\theta \tilde v_i) \tilde v_i}{psi_i = (u_i - theta
+#' v_i) v_i}: no degrees-of-freedom correction. Then
+#' \deqn{\mathrm{se}_{boot} = \Big\{\frac{1}{B - 1} \sum_b
+#' (\hat\theta^*_b - \bar\theta^*)^2\Big\}^{1/2}, \qquad [\hat
+#' Q^*(0.025), \hat Q^*(0.975)],}{se_boot = sqrt(sum_b (theta*_b -
+#' mean(theta*))^2 / (B - 1)), [Q*(0.025), Q*(0.975)],}
+#' \eqn{\hat Q^*(p)}{Q*(p)} the type-7 quantile of the replicates: with the
+#' sorted replicates \eqn{\theta^*_{(1)} \le \dots \le
+#' \theta^*_{(B)}}{theta*_(1) <= ... <= theta*_(B)} and \eqn{h = 1 + (B -
+#' 1) p}{h = 1 + (B - 1) p}, \eqn{\hat Q^*(p) = \theta^*_{(\lfloor h
+#' \rfloor)} + (h - \lfloor h \rfloor)(\theta^*_{(\lceil h \rceil)} -
+#' \theta^*_{(\lfloor h \rfloor)})}{Q*(p) = theta*_(floor h) + (h - floor
+#' h) (theta*_(ceil h) - theta*_(floor h))}. The interval is on the scale
+#' of \eqn{\theta}{theta}; nothing is transformed.
+#'
+#' @section Algorithm:
+#' (1) The complete rows are kept (at least 10). (2) The folds are
+#' `sample(rep_len(1:5, m))` for a sample of \eqn{m}{m} rows, drawn with
+#' `set.seed(1)` (so every sample of the same size gets the same fold
+#' pattern by position). (3) The resamples are `sample.int(n, n, replace =
+#' TRUE)` for \eqn{b = 1, \dots,}{b = 1, ...} `nboot` after `set.seed(rstate)`
+#' (`n = nrow(data)`), each then cut to its complete rows and skipped
+#' below 10. (4) For each sample and fold, \eqn{y}{y} and \eqn{d}{d} are
+#' regressed on the intercept and the confounders of the other folds: by
+#' the Cholesky factor of the cross-products of the design with the
+#' confounders centred and scaled by their mean and root mean square
+#' deviation in the sample, or, when that factor fails or its reciprocal
+#' 1-norm condition number is below \eqn{10^{-5}}{1e-5}, by the
+#' Householder QR with limited pivoting of `lm.fit()` (tolerance
+#' \eqn{10^{-7}}{1e-7}, aliased coefficients 0). (5) The residuals of the
+#' held-out fold are formed and \eqn{\hat\theta}{theta_hat} and its
+#' standard error computed (sums in long double). A sample with \eqn{\sum_i
+#' \tilde v_i^2 \le 10^{-10} \max\{1, \sum_i (d_i - \bar d)^2\}}{sum v_i^2
+#' <= 1e-10 max(1, sum (d_i - dbar)^2)} has no estimate: an error for the
+#' full sample, a skipped replicate otherwise. Cost \eqn{O((B + 1)\, 5\,
+#' m p^2)}{O((B + 1) 5 m p^2)}. With `estr` given, steps (2) to (5) are
+#' that function's, called on `data[idx, ]` (the incomplete rows kept).
+#'
+#' @section Assumptions:
+#' \eqn{\hat\theta}{theta_hat} is consistent for \eqn{\theta}{theta} and
+#' asymptotically normal when \eqn{g}{g} and \eqn{m}{m} are linear in
+#' \eqn{x}{x} (the least squares nuisances are then correctly specified;
+#' otherwise the estimate is the partialling-out coefficient of the linear
+#' projection, not \eqn{\theta}{theta}), the rows are independent, and
+#' \eqn{\mathrm{Var}(d \mid x) > 0}{Var(d | x) > 0}. A causal reading also
+#' needs no unmeasured confounding and a constant effect per unit of
+#' exposure. The row bootstrap assumes independent rows: with areas
+#' observed over several periods or spatially dependent units it
+#' understates the variability, as does the analytic error. With five
+#' folds and least squares nuisances the cross-fitting changes little
+#' against ordinary regression of `y` on `expo` and `confs`; it is the
+#' building block for other learners in [dmlx()].
+#'
 #' @param data A data frame, one row per unit (an area and period, a person).
 #' @param y,expo,confs Column names: the outcome and the exposure (single
 #'   strings) and the confounders (one or more strings).
