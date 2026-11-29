@@ -32,6 +32,15 @@
 #' for \eqn{k} = `digits`, or `tol`) and \eqn{\epsilon}{epsilon} the machine
 #' epsilon.
 #'
+#' Notation: an \eqn{r \times c}{r x c} table of counts \eqn{n_{jk}}{n_jk};
+#' for a reading, \eqn{a = n_{gE}}{a = n_gE}, \eqn{b = \sum_{k \ne E}
+#' n_{gk}}{b = sum_(k != E) n_gk}, and \eqn{c}, \eqn{d} likewise for the
+#' reference row (the transposed table for the column readings).
+#' Algorithm: every reading enumerated, closed forms, \eqn{O(r c (r +
+#' c))}{O(r c (r + c))}. Assumptions: the reported figure is an
+#' unadjusted contrast of this very table; nothing is estimated and no
+#' sampling error is involved.
+#'
 #' No correction is made for zero cells: a reading whose denominator is 0
 #' is `Inf` (a positive numerator) or `NaN` (0 over 0) and matches nothing.
 #' Counts need not be whole numbers (weighted totals are read as they are).
