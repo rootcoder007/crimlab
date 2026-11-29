@@ -339,3 +339,31 @@ def rtpct(x: Any, p: Any = None, tgt: Any = None, grp: Any = None, type: Any = 7
     return jcall("rtpct", x=x, p=p, tgt=tgt, grp=grp, type=type, level=level, narm=narm)
 
 
+def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = None,
+         beta: Any = None, gamma: Any = None, trend: Any = True, level: Any = 0.95) -> Any:
+    r"""Holt-Winters forecasts of calls and incidents, with intervals.
+
+    The arguments and the result are those of R's ``hwfc()``.
+
+    Notes
+    -----
+    Additive recursion :math:`\hat y_t = \ell_{t-1} + b_{t-1} + s_{t-m}`,
+    :math:`\ell_t = \alpha(y_t - s_{t-m}) + (1-\alpha)(\ell_{t-1}+b_{t-1})`,
+    :math:`b_t = \beta(\ell_t-\ell_{t-1}) + (1-\beta)b_{t-1}`,
+    :math:`s_t = \gamma(y_t-\ell_t) + (1-\gamma)s_{t-m}` (multiplicative with
+    ratios), start values as ``stats::HoltWinters``; free parameters by
+    Nelder-Mead on the logit scale minimising the one-step SSE; additive
+    interval :math:`\pm z\hat\sigma\sqrt{1+\sum_{j<h}\psi_j^2}`,
+    :math:`\psi_j = \alpha(1+j\beta)+\gamma(1-\alpha)1\{j \bmod m = 0\}`; no
+    interval for the multiplicative form.
+
+    Examples
+    --------
+    >>> r = hwfc([10, 20, 30, 12, 22, 31, 11, 21, 33, 13, 23, 32], per=3, h=2, alpha=0.5, beta=0.1, gamma=0.2)
+    >>> [round(v, 4) for v in r["fc"]["fit"]]
+    [13.9798, 23.9937]
+    """
+    return jcall("hwfc", y=y, per=per, type=type, h=h, alpha=alpha, beta=beta, gamma=gamma,
+                 trend=trend, level=level)
+
+
