@@ -699,7 +699,7 @@ test_that("srchfig() lists the book's figures", {
   expect_identical(srchfig(5, 8)$caption, "Inverse cube")
   expect_identical(srchfig("6-1")$yours, "optsqr(effort = 2)")
   # each figure's own-numbers line that computes without drawing runs
-  for (y in tab$yours[!grepl("^plot|^with", tab$yours)]) {
+  for (y in tab$yours[!grepl("^plot|^with|^x <-|^C <-", tab$yours)]) {
     expect_type(unlist(eval(str2lang(y))), "double")
   }
   expect_error(srchfig("9-9"), "srchfig: `fig` must be one of the book's")

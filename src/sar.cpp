@@ -550,70 +550,81 @@ namespace {
 // R that computes a version of it from the reader's own numbers.
 const char *const figs[][4] = {
     {"3-1", "Probability density distribution for a point datum with top view", "model",
-     "plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), view = \"both\")"},
+     "with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), image(xedg, "
+     "yedg, t(poc)))"},
     {"3-2", "Circle of radius one standard deviation and its circumscribed square", "model",
      "sum(datumpmap(c(-1.5, 1.5), c(-1.5, 1.5), sigma = 1.5)$poc)"},
     {"3-3", "Circle of radius E and its circumscribed square", "model",
      "sum(datumpmap(c(-1, 1) * 1.177 * 1.5, c(-1, 1) * 1.177 * 1.5, sigma = 1.5)$poc)"},
     {"3-4", "Probability map for a point datum", "model",
-     "plot(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), view = \"cells\")"},
+     "with(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), image(xedg, yedg, t(poc)))"},
     {"3-5", "Circle of radius 1.1 E and its circumscribed square", "model",
      "sum(datumpmap(c(-1, 1) * 1.295 * 1.5, c(-1, 1) * 1.295 * 1.5, sigma = 1.5)$poc)"},
     {"3-6", "Line datum: circles at the end points boxed in", "schematic",
-     "plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"line\", center = c(0, -2), end = c(0, 2), "
-     "sigma = 1), view = \"both\")"},
+     "with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"line\", center = c(0, -2), end = c(0, 2), "
+     "sigma = 1), image(xedg, yedg, t(poc)))"},
     {"3-7", "Probability density distribution for a line datum connecting two point datums", "approximation",
-     "plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"line\", center = c(0, -2), end = c(0, 2), "
-     "sigma = 1), view = \"both\")"},
+     "with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"line\", center = c(0, -2), end = c(0, 2), "
+     "sigma = 1), image(xedg, yedg, t(poc)))"},
     {"3-8", "Probability density distribution for a line datum with top view", "model",
-     "plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"corridor\", center = c(0, -2), end = c(0, 2), "
-     "sigma = 1), view = \"both\")"},
+     "with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"corridor\", center = c(0, -2), end = c(0, "
+     "2), sigma = 1), image(xedg, yedg, t(poc)))"},
     {"3-9", "Strip of width 2 E centred on the datum line", "model",
-     "plot(datumpmap(c(-5, 5), c(-1.18, 1.18), \"corridor\", center = c(-4, 0), end = c(4, 0), sigma = 1), "
-     "view = \"cells\")"},
+     "with(datumpmap(c(-5, 5), c(-1.18, 1.18), \"corridor\", center = c(-4, 0), end = c(4, 0), sigma = 1), "
+     "image(xedg, yedg, t(poc)))"},
     {"3-10", "Example of a completed probability map for a line datum", "model",
-     "plot(datumpmap(0:10, c(-3, -1.8, -0.6, 0.6, 1.8, 3), \"corridor\", center = c(0, 0), end = c(10, 0), "
-     "sigma = 1), view = \"cells\")"},
+     "with(datumpmap(0:10, c(-3, -1.8, -0.6, 0.6, 1.8, 3), \"corridor\", center = c(0, 0), end = c(10, 0), "
+     "sigma = 1), image(xedg, yedg, t(poc)))"},
     {"3-11", "Uniform probability density distribution with top view", "model",
-     "plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"area\", center = c(-2, -1.5), end = c(2, 1.5)), "
-     "view = \"both\")"},
+     "with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), \"area\", center = c(-2, -1.5), end = c(2, "
+     "1.5)), image(xedg, yedg, t(poc)))"},
     {"3-12", "Probability map for an area datum", "model",
-     "plot(datumpmap(0:5, 0:4, \"area\", center = c(0, 0), end = c(5, 4)), view = \"cells\")"},
+     "with(datumpmap(0:5, 0:4, \"area\", center = c(0, 0), end = c(5, 4)), image(xedg, yedg, t(poc)))"},
     {"3-13", "Generalized probability density distribution with top view", "approximation",
-     "plot(datumpmap(0:5, 0:4, \"general\", wts = matrix(c(1:10, 10:1), 4, 5)), view = \"both\")"},
+     "with(datumpmap(0:5, 0:4, \"general\", wts = matrix(c(1:10, 10:1), 4, 5)), image(xedg, yedg, t(poc)))"},
     {"3-14", "Probability map for a generalized datum", "model",
-     "plot(datumpmap(0:5, 0:4, \"general\", wts = matrix(c(1:10, 10:1), 4, 5)), view = \"cells\")"},
+     "with(datumpmap(0:5, 0:4, \"general\", wts = matrix(c(1:10, 10:1), 4, 5)), image(xedg, yedg, t(poc)))"},
     {"4-1", "Lateral range curves: definite range, M-Beta, inverse cube and another sensor", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"mbeta\", m = 0.5))"},
+     "x <- seq(-3, 3, by = 0.05); matplot(x, cbind(ltrlrng(x, W = 0.8, model = \"definite\"), ltrlrng(x, "
+     "W = 0.8, model = \"mbeta\", m = 0.5), ltrlrng(x, W = 0.8, model = \"invcube\")), type = \"l\")"},
     {"4-2", "Definite range lateral range curve", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"definite\"))"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"definite\"), type = \"l\")"},
     {"4-3", "The area swept by a definite range sensor", "schematic",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"definite\"), equiv = TRUE)"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"definite\"), type = \"l\"); rect(-0.4, "
+     "0, 0.4, 1, lty = 2)"},
     {"4-4", "M-Beta lateral range curve, M = 0.5", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"mbeta\", m = 0.5), equiv = TRUE)"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"mbeta\", m = 0.5), type = \"l\"); "
+     "rect(-0.4, 0, 0.4, 1, lty = 2)"},
     {"4-5", "M-Beta lateral range curve, M = 0.25", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"mbeta\", m = 0.25), equiv = TRUE)"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"mbeta\", m = 0.25), type = \"l\"); "
+     "rect(-0.4, 0, 0.4, 1, lty = 2)"},
     {"4-6", "The geometry of the inverse cube law", "schematic",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"invcube\"))"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"invcube\"), type = \"l\")"},
     {"4-7", "Inverse cube lateral range curve and its sweep width", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"invcube\"), equiv = TRUE)"},
-    {"5-1", "Random search", "model", "plot(srchpod(seq(0, 3, by = 0.1), model = \"random\"))"},
+     "x <- seq(-3, 3, by = 0.05); plot(x, ltrlrng(x, W = 0.8, model = \"invcube\"), type = \"l\"); rect(-0.4, "
+     "0, 0.4, 1, lty = 2)"},
+    {"5-1", "Random search", "model", "C <- seq(0, 3, by = 0.1); plot(C, srchpod(C, \"random\"), type = \"l\")"},
     {"5-2", "Parallel sweep search", "schematic", "pswppod(W = 0.8, S = 1, model = \"invcube\")"},
     {"5-3", "Definite range curves of two tracks 2 W apart", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"definite\"), spacing = 1.6)"},
+     "x <- seq(-3, 3, by = 0.05); matplot(x, cbind(ltrlrng(x - 0.8, W = 0.8, model = \"definite\"), "
+     "ltrlrng(x + 0.8, W = 0.8, model = \"definite\")), type = \"l\")"},
     {"5-4", "Definite range curves of two tracks W apart", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"definite\"), spacing = 0.8)"},
+     "x <- seq(-3, 3, by = 0.05); matplot(x, cbind(ltrlrng(x - 0.4, W = 0.8, model = \"definite\"), "
+     "ltrlrng(x + 0.4, W = 0.8, model = \"definite\")), type = \"l\")"},
     {"5-5", "Definite range and random search", "model",
-     "plot(srchpod(seq(0, 3, by = 0.1), \"definite\"), models = c(\"definite\", \"random\"))"},
+     "C <- seq(0, 3, by = 0.1); matplot(C, cbind(srchpod(C, \"definite\"), srchpod(C, \"random\")), type = \"l\")"},
     {"5-6", "M-Beta (M = 0.5) curves of two tracks 2 W apart", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"mbeta\", m = 0.5), spacing = 1.6)"},
+     "x <- seq(-3, 3, by = 0.05); matplot(x, cbind(ltrlrng(x - 0.8, W = 0.8, model = \"mbeta\", m = 0.5), "
+     "ltrlrng(x + 0.8, W = 0.8, model = \"mbeta\", m = 0.5)), type = \"l\")"},
     {"5-7", "M-Beta (M = 0.25 and M = 0.5)", "model",
-     "plot(srchpod(seq(0, 3, by = 0.1), \"mbeta\", m = 0.5), models = c(\"mbeta\", \"definite\", \"random\"), "
-     "m = c(0.5, 0.25))"},
+     "C <- seq(0, 3, by = 0.1); matplot(C, cbind(srchpod(C, \"mbeta\", m = 0.5), srchpod(C, \"mbeta\", "
+     "m = 0.25), srchpod(C, \"definite\"), srchpod(C, \"random\")), type = \"l\")"},
     {"5-8", "Inverse cube", "model",
-     "plot(srchpod(seq(0, 3, by = 0.1), \"invcube\"), models = c(\"invcube\", \"definite\", \"random\"))"},
-    {"5-9", "Lateral range curves under ideal and poor search conditions", "model",
-     "plot(ltrlrng(seq(-3, 3, by = 0.05), W = 0.8, model = \"invcube\", navsd = 0.3), spacing = 1)"},
+     "C <- seq(0, 3, by = 0.1); matplot(C, cbind(srchpod(C, \"invcube\"), srchpod(C, \"definite\"), srchpod(C, "
+     "\"random\")), type = \"l\")"},
+    {"5-9", "Lateral range curves under ideal and poor search conditions", "approximation",
+     "x <- seq(-3, 3, by = 0.05); matplot(x, cbind(ltrlrng(x, W = 0.8, model = \"invcube\"), "
+     "ltrlrng(x, W = 0.8, model = \"invcube\", navsd = 0.3)), type = \"l\")"},
     {"6-1", "A simple non-uniform distribution", "model", "optsqr(effort = 2)"},
     {"6-2", "The trial search square of half the area", "model", "optsqr(effort = 2)$side"},
     {"6-3", "Optimal search factors for point datums (effort to 18)", "model",
