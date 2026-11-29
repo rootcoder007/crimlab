@@ -812,7 +812,7 @@ format.trchlthgap <- function(x, ...) {
 #'
 #' @section Algorithm:
 #' `set.seed(seed)`, then the draws in the stated order (R's default
-#' generator: `runif`, `rnorm`, `rpois`).
+#' generator, uniform, normal and Poisson draws), in every front end.
 #'
 #' @section Assumptions:
 #' None: the data are made up, and the model holds by construction.
