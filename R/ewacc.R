@@ -170,39 +170,54 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
     s <- ifelse(b == 0, 0, s)
     sum(s)
   }
-  th <- if (sc(0) <= 0) {
-    0
-  } else if (sc(1) >= 0) {
-    1
-  } else {
-    lo <- 0
-    hi <- 1
-    while (hi - lo > 1e-14) {
-      md <- (lo + hi) / 2
-      if (sc(md) > 0) lo <- md else hi <- md
-    }
-    (lo + hi) / 2
-  }
+  th <- .ewmax(sc)
   l0 <- ll(th)
   p <- a + b * th
   info <- sum(b^2 * ifelse(x == 1, 1 / p^2, 1 / (1 - p)^2))
   se <- if (th > 0 && th < 1) 1 / sqrt(info) else NA_real_
   q <- stats::qchisq(level, 1)
   dv <- function(t) 2 * (l0 - ll(t)) - q
-  end <- function(e) {
-    if (e == th || !is.finite(dv(e)) || dv(e) > 0) {
-      if (e == th) {
-        return(e)
-      }
-      return(stats::uniroot(function(t) {
-        d <- dv(t)
-        if (is.finite(d)) d else 1e300
-      }, sort(c(th, e)), tol = 1e-12)$root)
-    }
-    e
-  }
   list(
-    theta = th, se = se, ci = c(lo = end(0), hi = end(1)),
+    theta = th, se = se,
+    ci = c(lo = .ewend(0, th, dv), hi = .ewend(1, th, dv)),
     acc = p1 * th + a1 * (1 - th), loglik = l0, n = length(x)
   )
+}
+
+#' The maximum of ewacc() on [0, 1]: an end when the score `sc` does not
+#' change sign, else bisection on the score to width 1e-14.
+#' @keywords internal
+#' @noRd
+.ewmax <- function(sc) {
+  if (sc(0) <= 0) {
+    return(0)
+  }
+  if (sc(1) >= 0) {
+    return(1)
+  }
+  lo <- 0
+  hi <- 1
+  while (hi - lo > 1e-14) {
+    md <- (lo + hi) / 2
+    if (sc(md) > 0) lo <- md else hi <- md
+  }
+  (lo + hi) / 2
+}
+
+#' One end of the likelihood-ratio interval of ewacc(): `e` (0 or 1) when
+#' the deviance `dv` stays below the cut-off up to it, else the root of
+#' `dv` between the maximum `th` and `e`.
+#' @keywords internal
+#' @noRd
+.ewend <- function(e, th, dv) {
+  if (e == th || !is.finite(dv(e)) || dv(e) > 0) {
+    if (e == th) {
+      return(e)
+    }
+    return(stats::uniroot(function(t) {
+      d <- dv(t)
+      if (is.finite(d)) d else 1e300
+    }, sort(c(th, e)), tol = 1e-12)$root)
+  }
+  e
 }
