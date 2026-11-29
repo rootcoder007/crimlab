@@ -23,6 +23,23 @@
 #' speaks to timing, not to its cause.
 #'
 #' @inheritParams cgstat
+#' @section Setting and notation:
+#' Incidents \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{s_i} and times
+#' \eqn{t_i}; pairs \eqn{(i, i')}, their distance \eqn{d_{ii'}}{d_ii'}
+#' and time gap \eqn{|t_i - t_{i'}|}{|t_i - t_i'|}; bands \eqn{k}, \eqn{l};
+#' \eqn{O_{kl}}{O_kl}, \eqn{E_{kl}}{E_kl}, \eqn{S_k}, \eqn{T_l}, \eqn{P}
+#' as above.
+#'
+#' @section Algorithm:
+#' Every pair within the largest distance band, \eqn{O(n^2)}; the
+#' permutations shuffle the times among the locations (`nsim` times from
+#' `seed`) and recount; the Poisson tail by `ppois`.
+#'
+#' @section Assumptions:
+#' Under the null the times are exchangeable among the locations (space
+#' and time independent); the Poisson tail is an approximation, the
+#' permutation p-value exact for that null.
+#'
 #' @param t The times: numbers (days, say), or `Date` or `POSIXct` (taken
 #'   in days), one per incident.
 #' @param ds The upper edges of the distance bands: positive and
