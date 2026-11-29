@@ -260,6 +260,27 @@ tpbhm <- function(y, x, grp = NULL, pm = 0, psd = 10, level = 0.95) {
 #' gives the same draws and `g / rowSums(g) * total` the same result.
 #' Without `seed` one is drawn from R's generator.
 #'
+#' @details
+#' With \eqn{\alpha = (\alpha_1, \dots, \alpha_k)}{alpha = (alpha_1, ...,
+#' alpha_k)}, \eqn{\alpha_0 = \sum_j \alpha_j}{alpha0 = sum alpha_j} and
+#' \eqn{T} = `total`, each row is
+#' \deqn{X = T\, \frac{(G_1, \dots, G_k)}{\sum_j G_j}, \quad G_j \sim
+#' \mathrm{Gamma}(\alpha_j, 1)\ \text{independent}, \quad X / T \sim
+#' \mathrm{Dirichlet}(\alpha),}{X = T (G_1, ..., G_k) / sum G_j, G_j ~
+#' Gamma(alpha_j, 1) independent, X / T ~ Dirichlet(alpha),}
+#' with density \eqn{\frac{\Gamma(\alpha_0)}{\prod_j \Gamma(\alpha_j)}
+#' \prod_j u_j^{\alpha_j - 1}}{Gamma(alpha0) / prod Gamma(alpha_j) prod
+#' u_j^(alpha_j - 1)} on the simplex \eqn{u = X / T}, and
+#' \deqn{E X_j = T\frac{\alpha_j}{\alpha_0}, \quad \mathrm{Var}\, X_j =
+#' T^2 \frac{\alpha_j(\alpha_0 - \alpha_j)}{\alpha_0^2(\alpha_0 + 1)},
+#' \quad \mathrm{Cov}(X_j, X_l) = -T^2 \frac{\alpha_j
+#' \alpha_l}{\alpha_0^2(\alpha_0 + 1)}.}{E X_j = T alpha_j / alpha0, Var
+#' X_j = T^2 alpha_j (alpha0 - alpha_j) / (alpha0^2 (alpha0 + 1)),
+#' Cov(X_j, X_l) = -T^2 alpha_j alpha_l / (alpha0^2 (alpha0 + 1)).}
+#' The negative covariances are forced by the closure, not by any
+#' relation between the parts. Very small concentrations can give
+#' shares that underflow to 0 in double precision.
+#'
 #' @param n The number of compositions: a whole number from 1 to
 #'   2147483647.
 #' @param alpha The concentration of each part: positive finite numbers,
