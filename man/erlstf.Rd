@@ -12,6 +12,8 @@ erlstf(
   by = c("sl", "pw", "wq", "pab"),
   pat = NULL,
   cmax = NULL,
+  lag = c("none", "mean", "inf"),
+  plen = 1,
   pre = NULL,
   pfile = NULL,
   presets = NULL
@@ -36,6 +38,13 @@ abandoning, with \code{pat}).}
 \item{cmax}{\code{NULL} (\eqn{\lceil a \rceil + 10\lceil\sqrt{a}\rceil +
 50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 the most servers to try: one whole number from 1.}
+
+\item{lag}{\code{"none"} (plain SIPP), \code{"mean"} (rate lagged by a mean
+service time) or \code{"inf"} (infinite-server offered load): see the
+section.}
+
+\item{plen}{The length of each period in the unit of time of \code{lam}
+(with \code{lag}): one positive number.}
 
 \item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
 list of values: the values are used for the arguments the call does
@@ -112,6 +121,40 @@ once), is a plain default, not a standard. \code{pre = "nena15"} and
 \code{"nena20"} set the targets of NENA-STA-020.2-2026 (90 per cent of
 9-1-1 calls within 15 seconds, 95 per cent within 20) with \code{t} in hours,
 so \code{lam} and \code{mu} must be per hour; see \code{\link[=opspre]{opspre()}} for a user's own.
+}
+
+\section{Lagged SIPP}{
+
+With \code{lag}, the periods are taken as one cycle of equal periods of
+length \eqn{L} (\code{plen}, in the unit of time of the rates) with the rate
+constant within each and repeating, and one service rate \eqn{\mu}.
+\code{"mean"} staffs period \eqn{i} at the arrival rate shifted later by one
+mean service time, averaged over the period,
+\deqn{\tilde\lambda_i = \frac{1}{L}\int_{s_i}^{s_i + L} \lambda(u -
+  1/\mu)\, du,}{lam~_i = (1 / L) integral over the period of lam(u - 1 /
+  mu) du,}
+the lagged SIPP of Green, Kolesar and Soares (2001) as Green, Kolesar
+and Whitt (2007, section 4.1) describe it ("shift the arrival rate to
+the right by the mean service time before applying those simple
+stationary-model methods"). \code{"inf"} staffs at the mean of the
+infinite-server offered load of the cycle, \eqn{m(t) = \int_{-\infty}^t
+e^{-\mu(t - u)} \lambda(u)\, du}{m(t) = integral of exp(-mu (t - u))
+lam(u) du} (their equation 4.1 for exponential service), averaged over
+the period, \eqn{\tilde\lambda_i = \mu \bar m_i}{lam~_i = mu mbar_i}:
+with \eqn{m} entering period \eqn{i} at \eqn{m_0} and rate
+\eqn{\lambda_i}, \eqn{m(\tau) = \lambda_i/\mu + (m_0 -
+\lambda_i/\mu)e^{-\mu\tau}}{m = lam_i / mu + (m0 - lam_i / mu)
+exp(-mu tau)}, so \eqn{\bar m_i = \lambda_i/\mu + (m_0 -
+\lambda_i/\mu)(1 - e^{-\mu L})/(\mu L)}{mbar_i = lam_i / mu + (m0 -
+lam_i / mu)(1 - exp(-mu L)) / (mu L)}, and the periodic \eqn{m_0} of the
+first period is \eqn{A/(1 - e^{-\mu n L})}{A / (1 - exp(-mu n L))} with
+\eqn{A} the value after one cycle started from 0. The search of each
+period then runs at \eqn{\tilde\lambda_i}{lam~_i} (column \code{leff}).
+With rates constant within periods, "SIPP Max" (the largest rate in the
+period) is plain SIPP and is not a separate option. The tests solve the
+time-varying \eqn{M_t/M/c_t} queue's Kolmogorov equations on a cyclic
+example and show the lagged staffing meets the target in periods where
+plain SIPP does not.
 
 Errors: those of \code{\link[=erlq]{erlq()}}; \code{by} not one of the four; \code{tgt} outside (0,
 \enumerate{
