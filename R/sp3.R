@@ -20,7 +20,13 @@
 #' previous pass's values.
 #'
 #' @details
-#' With \eqn{N(i)} the `nn` nearest neighbours of unit \eqn{i}
+#' \strong{Notation.} Points \eqn{p_i \in \mathbb{R}^2}{p_i in R^2},
+#' \eqn{i = 1, \dots, n}{i = 1, ..., n} (planar coordinates; with
+#' `lonlat = TRUE` the degrees projected to metres as in [cgstat()]),
+#' values \eqn{v_i} and optional weights \eqn{w_i > 0}{w_i > 0}.
+#'
+#' \strong{Algorithm.} With \eqn{N(i)} the `nn` nearest neighbours of
+#' unit \eqn{i}
 #' (Euclidean, ties to the lower row number, as in [spwt()]; points that
 #' coincide with \eqn{i} are left out of the triples) and \eqn{\theta}{theta} =
 #' `ang`, the triples are
@@ -49,6 +55,15 @@
 #' smoother is nonlinear and has no variance or bias formula; it does not
 #' adjust for the differing precision of rates from small areas except
 #' through `w`. Time \eqn{O(n\, \mathrm{nn}^2)}{O(n nn^2)} per pass.
+#'
+#' \strong{Assumptions and limits.} The rule assumes that a unit's
+#' neighbours on either side of it estimate its level, so it keeps steps
+#' between regions but flattens any feature narrower than a neighbour
+#' spacing, real or not. The neighbours and triples are fixed by the
+#' locations alone and are formed once, before the passes. Repeated
+#' passes need not converge to a fixed point in a stated number of
+#' steps; `iter` is applied as given. Missing or infinite `v`, non-positive
+#' `w`, fewer than 3 points and `nn` outside 2 to \eqn{n - 1} are refused.
 #'
 #' @inheritParams cgstat
 #' @param v The values to smooth: finite numbers, one per point.
@@ -101,6 +116,52 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' correlated random walk), and the simulated positions summarise where
 #' the next events may fall. It describes movement; it does not identify
 #' anyone, and a series with few events gives a rough walk.
+#'
+#' @details
+#' \strong{Notation.} Locations \eqn{p_t = (x_t, y_t)}{p_t = (x_t, y_t)},
+#' \eqn{t = 1, \dots, n}{t = 1, ..., n}, in time order (planar; with
+#' `lonlat = TRUE` projected to metres as in [cgstat()]); steps
+#' \eqn{l_t = \lVert p_{t+1} - p_t \rVert}{l_t = ||p_(t+1) - p_t||} and
+#' headings \eqn{\phi_t = \operatorname{atan2}(y_{t+1} - y_t, x_{t+1} -
+#' x_t)}{phi_t = atan2(y_(t+1) - y_t, x_(t+1) - x_t)}, \eqn{t \le n - 1};
+#' turns \eqn{\tau_t = \phi_{t+1} - \phi_t}{tau_t = phi_(t+1) - phi_t}
+#' wrapped to \eqn{(-\pi, \pi]}{(-pi, pi]}, \eqn{t \le n - 2}.
+#'
+#' \strong{Fit.} The components of `fit` are
+#' \deqn{\mathrm{ml} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t, \quad
+#' \mathrm{ml2} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t^2, \quad c =
+#' \frac{1}{n - 2} \sum_{t=1}^{n-2} \cos\tau_t, \quad s = \frac{1}{n -
+#' 2} \sum_{t=1}^{n-2} \sin\tau_t,}{ml = mean of l_t, ml2 = mean of
+#' l_t^2, c = mean of cos(tau_t), s = mean of sin(tau_t),}
+#' `head` \eqn{= \phi_{n-1}}{= phi_(n-1)} and `steps` \eqn{= n - 1}. The
+#' observed mean squared displacement over \eqn{k} moves is
+#' \deqn{\mathrm{obs}_k = \frac{1}{n - k} \sum_{t=1}^{n-k} \lVert
+#' p_{t+k} - p_t \rVert^2 \quad (k < n),}{obs_k = (1 / (n - k)) sum_(t =
+#' 1)^(n - k) ||p_(t+k) - p_t||^2 (k < n),}
+#' overlapping windows, `NA` for \eqn{k \ge n}{k >= n}; `exp` is the
+#' formula above with \eqn{E l} = `ml`, \eqn{E l^2} = `ml2` and \eqn{c},
+#' and \eqn{k\, \mathrm{ml2} + \mathrm{ml}^2 k (k - 1)}{k ml2 + ml^2 k
+#' (k - 1)} when \eqn{c = 1}.
+#'
+#' \strong{Algorithm: simulation.} Each of the `nsim` walks starts at
+#' \eqn{p_n} with heading \eqn{\phi_{n-1}}{phi_(n-1)}; move
+#' \eqn{k = 1, \dots, h}{k = 1,
+#' ..., h} adds a turn drawn uniformly from the \eqn{n - 2} observed
+#' \eqn{\tau_t} to the heading and then moves a step drawn uniformly
+#' from the \eqn{n - 1} observed \eqn{l_t}, with replacement and
+#' independently. The draws use the package's own generator seeded by
+#' `seed` (from R's generator when `seed = NULL`), so they do not match
+#' R's `sample()`. `x` and `y` of `msd` are the means of the simulated
+#' positions at move \eqn{k}, `sdx` and `sdy` their standard deviations
+#' with divisor `nsim` - 1 (`NA` when `nsim = 1`).
+#'
+#' \strong{Assumptions.} The expectation `exp` holds for independent,
+#' identically distributed steps and turns with \eqn{E \sin\tau = 0};
+#' a series that turns mostly one way (`s` far from 0), or whose steps
+#' and turns are related (long steps straight, short ones turning), is not
+#' described by it. The observed windows overlap, so `obs` for large
+#' \eqn{k} rests on few, dependent differences. Fewer than 3 locations
+#' and two successive equal locations (no heading) are refused.
 #'
 #' @inheritParams cgstat
 #' @param h The number of steps ahead: a whole number from 1.
@@ -162,6 +223,36 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #' the two ends combine); a uniform baseline gives back [nnhclu()]'s
 #' threshold. Grouping is [nnhclu()]'s first order; higher orders are not
 #' formed.
+#'
+#' @details
+#' \strong{Notation.} Incident locations \eqn{p_i}, \eqn{i = 1, \dots,
+#' n}{i = 1, ..., n}; baseline locations \eqn{q} with sizes \eqn{s_q \ge
+#' 0}{s_q >= 0} (`bw`, 1 each when `NULL`) and \eqn{B = \sum_q s_q}{B =
+#' sum_q s_q}; \eqn{h} the kernel bandwidth; \eqn{z = \Phi^{-1}(p)}{z =
+#' qnorm(p)} for the argument `p` (so the default 0.5 gives \eqn{z = 0},
+#' the threshold at the expected mean distance).
+#'
+#' \strong{Algorithm.} (1) \eqn{\lambda_i} by the kernel sum above for
+#' every incident, and `thr` \eqn{= f / \sqrt{\lambda_i}}{= f /
+#' sqrt(lambda_i)} (`Inf` when \eqn{\lambda_i = 0}{lambda_i = 0}).
+#' (2) Each unit's number of links, by a scan of all
+#' \eqn{n(n-1)/2}{n (n - 1) / 2} pairs with the rule above. (3) The units
+#' are taken in decreasing number of links (ties by row); each one with
+#' at least one link and not yet in a group starts a group and takes
+#' every unit linked to it that is not yet in a group (one pass, not a
+#' transitive closure). (4) Groups of at least `minpts` units are kept and
+#' numbered by decreasing size (ties by the order they were started);
+#' their centres, centres of minimum distance and ellipses are those of
+#' [nnhclu()] with `k` and `c`. Cost \eqn{O(n^2 + n\, m)}{O(n^2 + n m)}
+#' for \eqn{m} baseline units.
+#'
+#' \strong{Assumptions.} The threshold is calibrated to the
+#' nearest-neighbour distance of a Poisson process of intensity
+#' \eqn{\lambda_i} without edge correction (Clark and Evans 1954); the
+#' baseline must be in the same coordinates as `x`, and the result depends
+#' on `h` as much as on the incidents. No significance is attached to a
+#' cluster. `bw` with a zero sum, a negative size, a non-positive `h`, and
+#' a `p` that makes \eqn{f \le 0}{f <= 0} are refused.
 #'
 #' @inheritParams cgstat
 #' @param base The baseline units: coordinates as for `x` (zone centroids,
