@@ -33,13 +33,19 @@
 #'
 #' @param ans `NULL`, or where each item is reported: a named character
 #'   vector or list, names the item identifiers.
-#' @param type The study: `"D"` (development), `"V"` (validation) or
-#'   `"DV"` (both).
+#' @param type The study: `"D"` (development, the default), `"V"`
+#'   (validation) or `"DV"` (both).
 #' @return A list of class `"tripod"`:
-#'   \item{tab}{A data frame with one row per item: `item`, `section`,
-#'     `topic`, `study`, `need`, `where`, `done`.}
-#'   \item{miss}{The identifiers of the items needed and not reported.}
-#'   \item{type}{As given.}
+#'   \item{tab}{A data frame of 37 rows, one per item in the statement's
+#'     order: `item`, `section`, `topic` and `study` (character, as in the
+#'     section above), `need` (logical: the item applies to `type`),
+#'     `where` (character, the value from `ans`; `NA` when not reported)
+#'     and `done` (logical, `!is.na(where)`, whether or not `need`).}
+#'   \item{miss}{Character: the identifiers of the items needed and not
+#'     reported, in the statement's order.}
+#'   \item{type}{As given (one string).}
+#'   Worked case: with `type = "D"` and `ans` naming items 1, 10b and 16,
+#'   `miss` holds the other 28 of the 31 development items.
 #' @references Collins, G. S., Reitsma, J. B., Altman, D. G. and Moons,
 #'   K. G. M. (2015). Transparent reporting of a multivariable prediction
 #'   model for individual prognosis or diagnosis (TRIPOD): the TRIPOD
