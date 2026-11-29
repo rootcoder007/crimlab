@@ -103,6 +103,7 @@
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 499-571. Chapman and Hall/CRC, Boca Raton. Section 21.7.
+#'   \doi{10.1201/9780367527709-21}
 #' @seealso [lnroc()], [lgtreg()]
 #' @examples
 #' ewacc(x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
