@@ -31,9 +31,25 @@
 #' input is read as 0 and 1. `ccorr()` refuses `x` and `y` of different
 #' lengths.
 #'
+#' Notation: \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (and \eqn{y_i}) the
+#' values, fixed numbers; nothing is assumed about how they arose. The
+#' algorithm is two passes: the mean is summed in extended precision
+#' (long double where the platform has it) and corrected by one pass over
+#' the residuals \eqn{\bar x \leftarrow \bar x + n^{-1} \sum_i (x_i -
+#' \bar x)}{xbar <- xbar + sum_i (x_i - xbar) / n}; when that sum
+#' overflows, a running mean \eqn{m_i = m_{i-1} + (x_i - m_{i-1}) /
+#' i}{m_i = m_(i-1) + (x_i - m_(i-1)) / i}. The variance is the two-pass
+#' sum of squared deviations from that mean (Chan, Golub and LeVeque
+#' 1983), the correlation the two-pass centred sums in extended
+#' precision. \eqn{O(n)}, no iteration.
+#'
 #' @param x,y Numeric (or logical) vectors; `x` and `y` of the same length
 #'   in `ccorr()`.
 #' @return A number.
+#' @references Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+#'   Algorithms for computing the sample variance: analysis and
+#'   recommendations. *The American Statistician*, 37(3), 242-247.
+#'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cspr()], [ccovm()].
 #' @examples
 #' cmn(1:10)
@@ -81,12 +97,24 @@ ccorr <- function(x, y) {
 #' is refused, and so are `a` and `b` of different lengths; logical input
 #' counts as 0 and 1.
 #'
+#' Notation: \eqn{x_i}, \eqn{a_i}, \eqn{b_i} the values, \eqn{\bar x} the
+#' mean of [cmn()]. Algorithm: `csdev()` is the square root of the
+#' two-pass sum of squared deviations (Chan, Golub and LeVeque 1983) over
+#' \eqn{n - \mathrm{ddof}}{n - ddof}; `cdistm()` one pass of squared
+#' differences in double precision (no rescaling, so differences beyond
+#' about \eqn{10^{154}}{1e154} overflow to `Inf`). \eqn{O(n)}.
+#' Assumptions: none; these are descriptions of the numbers given.
+#'
 #' @param x,a,b Numeric (or logical) vectors; `a` and `b` of the same
 #'   length.
 #' @param ddof The delta degrees of freedom, one whole number from 0: the
 #'   divisor is `n - ddof`.
 #' @return A number: the standard deviation in the units of `x`, or the
 #'   distance in the units of `a` and `b`.
+#' @references Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+#'   Algorithms for computing the sample variance: analysis and
+#'   recommendations. *The American Statistician*, 37(3), 242-247.
+#'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cmad()].
 #' @examples
 #' csdev(c(2, 4, 4, 4, 5, 5, 7, 9))
@@ -130,6 +158,15 @@ cdistm <- function(a, b) {
 #' positive finite number. `NA` in `x` gives `NA`; text, a factor or a list is
 #' refused.
 #'
+#' Notation: \eqn{\mu}{mu} = `mean`, \eqn{\sigma}{sigma} = `sd`, \eqn{z =
+#' (x - \mu) / \sigma}{z = (x - mu) / sigma}. Algorithm: closed form,
+#' \eqn{f = \sigma^{-1} (2\pi)^{-1/2} e^{-z^2/2}}{f = exp(-z^2 / 2) /
+#' (sigma sqrt(2 pi))} and \eqn{\log f = -\log\sigma - \tfrac12
+#' \log(2\pi) - z^2/2}{log f = -log(sigma) - log(2 pi) / 2 - z^2 / 2},
+#' with the constants \eqn{(2\pi)^{-1/2}}{1 / sqrt(2 pi)} and
+#' \eqn{\tfrac12\log(2\pi)}{log(2 pi) / 2} to 20 digits; no assumption
+#' about the data (the density of a normal is evaluated, not fitted).
+#'
 #' @param x Numeric vector of quantiles.
 #' @param mean The mean \eqn{\mu}{mu}, one finite number.
 #' @param sd The standard deviation \eqn{\sigma}{sigma}, one positive finite
@@ -171,6 +208,16 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
 #' n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
 #' are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
+#'
+#' Notation: \eqn{x_i} the values, \eqn{\bar x} the mean of [cmn()],
+#' \eqn{s = \max_i |x_i - \bar x|}{s = max_i |x_i - xbar|} the scale and
+#' \eqn{z_i = (x_i - \bar x) / s}{z_i = (x_i - xbar) / s}; then
+#' \eqn{m_k = s^k n^{-1} \sum_i z_i^k}{m_k = s^k sum_i z_i^k / n} with the
+#' sums in extended precision, \eqn{s^2 \sum_i z_i^2 / (n - 1)}{s^2 sum_i
+#' z_i^2 / (n - 1)} the variance, and the ratios free of \eqn{s}. One
+#' pass after the mean, \eqn{O(n)}. The ratios are descriptions; as
+#' estimators of population skewness and kurtosis they are biased in
+#' small samples (Joanes and Gill 1998 compare the corrected forms).
 #'
 #' Edge cases are `NaN`, never an error: an empty vector gives four `NaN`;
 #' one value gives its mean and `NaN` for the rest; skewness needs three
@@ -220,6 +267,16 @@ cmom <- function(x) {
 #' Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}}{Q(0.25) - k * IQR}
 #' and
 #' \eqn{Q(0.75) + k \cdot \mathrm{IQR}}{Q(0.75) + k * IQR} (Tukey, 1977).
+#'
+#' Notation: \eqn{x_{(1)} \le \dots \le x_{(n)}}{x_(1) <= ... <= x_(n)}
+#' the sorted values, \eqn{c} = `const`, \eqn{k} = `k`,
+#' \eqn{\mathrm{IQR} = Q(0.75) - Q(0.25)}{IQR = Q(0.75) - Q(0.25)}.
+#' Algorithm: one sort (\eqn{O(n \log n)}{O(n log n)}); \eqn{Q(p)} is
+#' \eqn{x_{(j)}} alone when \eqn{h = j} (no weight on the upper value),
+#' else the interpolation above; the MAD sorts the absolute deviations
+#' from the type-7 median and takes their type-7 median. Assumptions:
+#' `const = 1.4826` makes the MAD consistent for \eqn{\sigma}{sigma} only
+#' under normality; the fences flag values for inspection, not as errors.
 #'
 #' Missing values are not removed: an `NA` or `NaN` anywhere makes every
 #' result `NaN` (where [stats::quantile()] stops). An empty `x` gives
@@ -318,8 +375,13 @@ ctkyfnc <- function(x, k = 1.5) {
 #' \eqn{x_{(g+1)}} and
 #' \eqn{x_{(n-g+1)}, \dots, x_{(n)}}{x_(n-g+1), ..., x_(n)} by \eqn{x_{(n-g)}}
 #' before averaging all
-#' \eqn{n} values. At `trim = 0.5` both return the median, as `mean()`
-#' does. An empty `x`, or any `NA` or `NaN`, gives `NaN`.
+#' \eqn{n} values. At `trim = 0.5` (and for the winsorized mean whenever
+#' \eqn{2g \ge n}{2g >= n}) both return the type-7 median, as `mean()`
+#' does. Algorithm: one sort, then one sum in double precision; \eqn{O(n
+#' \log n)}{O(n log n)}. Notation: \eqn{n} values, \eqn{g} cut at each
+#' end. Assumptions: none for the numbers; as estimators of a centre they
+#' target the population mean only for a symmetric distribution. An
+#' empty `x`, or any `NA` or `NaN`, gives `NaN`.
 #'
 #' @inheritParams cmom
 #' @param trim The proportion trimmed (or winsorized) at each end, one
@@ -366,9 +428,21 @@ cwinsmean <- function(x, trim = 0.1) {
 #' weights for a design-based variance: do not use this variance for
 #' those. An `NA` in either vector gives `NaN` for both entries.
 #'
+#' Notation: values \eqn{x_i}, weights \eqn{w_i \ge 0}{w_i >= 0},
+#' \eqn{W = \sum_i w_i}{W = sum_i w_i}. Algorithm: one pass for
+#' \eqn{W}, \eqn{\sum w_i x_i}{sum w_i x_i} and \eqn{\sum w_i^2}{sum
+#' w_i^2}, a second for the squared deviations (double precision). The
+#' variance is `NaN` with fewer than two values or when \eqn{W^2 = \sum
+#' w_i^2}{W^2 = sum w_i^2} (one positive weight); the mean is `NaN` when
+#' \eqn{W = 0}. Assumption: reliability weights, as above.
+#'
 #' @param x Numeric vector of observations.
 #' @param w Non-negative finite weights, the length of `x`, not all zero.
 #' @return A named numeric vector: `mean` and `variance`.
+#' @references Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+#'   Algorithms for computing the sample variance: analysis and
+#'   recommendations. *The American Statistician*, 37(3), 242-247.
+#'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cipw()].
 #' @examples
 #' x <- c(10, 20, 30, 40)
@@ -410,6 +484,15 @@ cwtd <- function(x, w) {
 #' is not used, so ties are handled correctly. `cspr()` gives `NaN` for an
 #' `NA` in either vector and for a constant vector. `cmidrk()` keeps an
 #' `NA` in place and ranks the rest, as `rank(x, na.last = "keep")` does.
+#'
+#' Notation: \eqn{r_i}, \eqn{s_i} the midranks (1 to \eqn{n}; a tied
+#' block of ranks \eqn{a, \dots, b}{a, ..., b} all gets \eqn{(a + b) /
+#' 2}). Algorithm: one sort per vector, then \eqn{\rho = (n \sum r_i s_i
+#' - \sum r_i \sum s_i) / \sqrt{(n \sum r_i^2 - (\sum r_i)^2)(n \sum
+#' s_i^2 - (\sum s_i)^2)}}{rho = (n sum r s - sum r sum s) / sqrt((n sum
+#' r^2 - (sum r)^2) (n sum s^2 - (sum s)^2))}, the same number as the
+#' centred form up to rounding; \eqn{O(n \log n)}{O(n log n)}. No test
+#' or interval is returned; no assumption is made about the data.
 #'
 #' @param x,y Numeric (or logical) vectors of the same length.
 #' @return `cspr()`: a number in \eqn{[-1, 1]}. `cmidrk()`: the rank of
@@ -460,9 +543,22 @@ cmidrk <- function(x) {
 #' column `NA`. A single row gives `NaN` throughout. A plain vector, and a data
 #' frame with a column that is not numeric, are refused.
 #'
+#' Notation: \eqn{x_{ij}}{x_ij}, rows \eqn{i = 1, \dots, n}{i = 1, ...,
+#' n}, columns \eqn{j = 1, \dots, p}{j = 1, ..., p}, \eqn{\bar x_j}{xbar_j}
+#' the plain double-precision column mean. Algorithm: two passes (means,
+#' then the centred cross products of each pair \eqn{j \le k}{j <= k},
+#' mirrored), \eqn{O(n p^2)}{O(n p^2)}, double precision without
+#' compensation (Chan, Golub and LeVeque 1983 analyse the two-pass
+#' algorithm). Assumptions: none; the result is a description, and it is
+#' positive semi-definite up to rounding.
+#'
 #' @param x A numeric matrix, or a data frame of numeric columns (rows
 #'   observations, columns variables).
 #' @return A symmetric `ncol(x)` by `ncol(x)` matrix.
+#' @references Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+#'   Algorithms for computing the sample variance: analysis and
+#'   recommendations. *The American Statistician*, 37(3), 242-247.
+#'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [ccorr()], [cmom()].
 #' @examples
 #' X <- cbind(a = c(1, 2, 3, 4), b = c(2, 4, 7, 8), c = c(5, 3, 2, 1))
@@ -508,6 +604,17 @@ ccovm <- function(x) {
 #' empty `x` gives `B` values of `NaN`; an `NA` in `x` makes every
 #' replicate that draws it `NA`. A long run can be interrupted.
 #'
+#' Notation: \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{B} replicates,
+#' \eqn{\bar x^*_b = n^{-1} \sum_i x_{I_{bi}}}{xbar*_b = sum_i x_(I_bi) /
+#' n} with \eqn{I_{bi}}{I_bi} independent and uniform on \eqn{\{1, \dots,
+#' n\}}{{1, ..., n}}. The bootstrap standard error of the mean, the
+#' standard deviation of the replicates, is left to the caller; as
+#' \eqn{B} grows it approaches the plug-in \eqn{\{n^{-2} \sum_i (x_i -
+#' \bar x)^2\}^{1/2}}{sqrt(sum_i (x_i - xbar)^2) / n}. Algorithm:
+#' \eqn{O(n B)}. Assumptions: the values are an independent, identically
+#' distributed sample; with dependent rows (clusters, time series) the
+#' replicates understate the spread.
+#'
 #' @param x Numeric (or logical) vector to resample.
 #' @param B The number of replicates, one whole number from 1.
 #' @param seed The seed of the core's generator, one whole number from 0,
@@ -550,6 +657,14 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #' 1]} and bounds without \eqn{0 < l < u < 1} are refused. A missing treatment
 #' or propensity gives a missing weight for that unit only. The weights are
 #' not normalised.
+#'
+#' Notation: \eqn{T_i \in \{0, 1\}}{T_i in {0, 1}} the treatment,
+#' \eqn{e_i} the propensity \eqn{P(T_i = 1 \mid X_i)}{P(T_i = 1 | X_i)},
+#' \eqn{l} = `trimlo`, \eqn{u} = `trimhi`. Algorithm: one pass, closed
+#' form. Assumptions: the weights balance the covariates only when the
+#' propensity is correct; the estimand they serve assumes
+#' unconfoundedness and overlap, and clamping changes the estimand
+#' slightly wherever it binds.
 #'
 #' @param treat Treatment indicator, 0/1 or `TRUE`/`FALSE`; `NA` allowed.
 #' @param ps Propensity scores in \eqn{[0, 1]}, the length of `treat`;
@@ -601,10 +716,28 @@ cipw <- function(treat, ps, trimlo = 0.01, trimhi = 0.99) {
 #' A negative `x` gives 0, `NA` gives `NA` and `Inf` gives 1; `shape = Inf`
 #' gives 0 for every finite `x`, as `pgamma()` does.
 #'
+#' Algorithm (notation: \eqn{a} the shape, \eqn{x} the point,
+#' \eqn{\epsilon}{eps} the double epsilon): for \eqn{a < 1, x < 1} the
+#' series \eqn{P = x^a / \Gamma(a + 1) \{1 + a \sum_{n \ge 1} (-x)^n /
+#' (n! (a + n))\}}{P = x^a / Gamma(a + 1) (1 + a sum_(n >= 1) (-x)^n /
+#' (n! (a + n)))}, stopped when a term is below \eqn{\epsilon}{eps} times
+#' the sum; for \eqn{a \ge 1, x < a + 1}{a >= 1, x < a + 1} the series
+#' \eqn{x^a e^{-x} / \Gamma(a + 1) \sum_{n \ge 0} x^n / ((a + 1) \cdots (a
+#' + n))}{x^a e^-x / Gamma(a + 1) sum_(n >= 0) x^n / ((a + 1) ... (a +
+#' n))} with compensated summation; otherwise the continued fraction for
+#' \eqn{1 - P} by the modified Lentz method (Press et al. 2007, section
+#' 6.2); for \eqn{a > 10^7}{a > 1e7} a 15-point Gauss-Kronrod integral of
+#' the density over the smaller tail. No assumption about data: a
+#' function is evaluated.
+#'
 #' @param shape The shape \eqn{a}, one positive number.
 #' @param x Numeric vector: the points at which the distribution function
 #'   of the gamma variable is taken.
 #' @return A numeric vector of probabilities, the length of `x`.
+#' @references
+#'   Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
+#'   (2007). *Numerical Recipes: The Art of Scientific Computing*, 3rd ed.
+#'   Cambridge University Press.
 #' @seealso [stats::pgamma()].
 #' @examples
 #' cgamcdf(3.5, c(0.5, 1, 4, 12))
@@ -637,6 +770,17 @@ cgamcdf <- function(shape, x) {
 #' rounds; the top 53 bits of each output divided by \eqn{2^{53}} give a
 #' double in [0, 1). R's own generator and `set.seed()` are neither used
 #' nor changed. It is not a statistical replacement for R's generators.
+#'
+#' In symbols, with state \eqn{s_0} = `seed` and \eqn{\gamma}{gamma} =
+#' `0x9E3779B97F4A7C15`, all arithmetic modulo \eqn{2^{64}}{2^64}:
+#' \eqn{s_i = s_{i-1} + \gamma}{s_i = s_(i-1) + gamma}, \eqn{z = (s_i
+#' \oplus (s_i \gg 30)) \cdot}{z = (s_i xor (s_i >> 30)) *}
+#' `0xBF58476D1CE4E5B9`, \eqn{z \leftarrow (z \oplus (z \gg 27))
+#' \cdot}{z <- (z xor (z >> 27)) *} `0x94D049BB133111EB`, \eqn{z \leftarrow
+#' z \oplus (z \gg 31)}{z <- z xor (z >> 31)}, \eqn{u_i = \lfloor z /
+#' 2^{11} \rfloor / 2^{53}}{u_i = floor(z / 2^11) / 2^53}. Notation and
+#' algorithm are those; no statistical assumption is made, and the
+#' stream is not cryptographic.
 #'
 #' @param n The number of uniforms, one whole number from 0.
 #' @param seed The seed, one whole number from 0, below \eqn{2^{53}} (so
