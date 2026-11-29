@@ -32,6 +32,29 @@
 #' The records are made up, for testing an audit; they describe no real
 #' place or people.
 #'
+#' @section Setting and notation:
+#' Records \eqn{i = 1, \dots, n}{i = 1, ..., n}; groups \eqn{g = 1, \dots,
+#' G}{g = 1, ..., G} (`groups`, the first the reference) with shares
+#' \eqn{\pi_g}{pi_g} proportional to `props` (equal without it); areas
+#' \eqn{a = 1, \dots, A}{a = 1, ..., A} (`nareas`); \eqn{p_0}, \eqn{\beta}{beta}
+#' and \eqn{\delta_g}{delta_g} as above. Everything is a draw from the
+#' stated model; nothing is estimated.
+#'
+#' @section Algorithm:
+#' One generator (the package's, seeded by `seed`) and, for each record in
+#' turn: the group (a uniform index, or by the cumulated `props`); an area
+#' uniform among the \eqn{\lfloor (A - g) / G \rfloor + 1}{floor((A - g) /
+#' G) + 1} areas \eqn{g, g + G, g + 2G, \dots}{g, g + G, g + 2G, ...} of
+#' its group; `truth` and `det` from one uniform each; `risk` from a
+#' standard normal by the Box-Muller transform (its cosine half), scaled
+#' and clamped. \eqn{O(n)}.
+#'
+#' @section Assumptions:
+#' The data obey the model exactly: equal true rates, a recording gap and
+#' a risk gap fixed by `bias`, full segregation of areas. An audit run on
+#' them is checked against this known truth; the model makes no claim
+#' about real recording or real patrols.
+#'
 #' @param n The number of records: a whole number from 1.
 #' @param groups The group labels, at least two, the reference first.
 #' @param props `NULL` for equal shares, or one weight from 0 per group (not
@@ -79,6 +102,25 @@ fairsim <- function(n = 2000, groups = c("A", "B"), props = NULL,
 #' \deqn{P(\mathrm{seen}_i) = 1 - (1 - p)^{k_i},}{P(seen_i) = 1 - (1 -
 #'   p)^k_i,}
 #' 0 when no officer is in range.
+#'
+#' @section Setting and notation:
+#' Incidents \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{x_i \in
+#' \mathbb{R}^2}{x_i}; officers \eqn{j = 1, \dots, m}{j = 1, ..., m} at
+#' \eqn{o_j}; \eqn{r} the radius, \eqn{p} the chance one officer in range
+#' sees an incident, \eqn{k_i} the officers within \eqn{r} (Euclidean
+#' distance, the boundary counted in).
+#'
+#' @section Algorithm:
+#' Every pair of incident and officer, \eqn{O(n m)}; the probability by
+#' \eqn{-\mathrm{expm1}(k_i \log(1 - p))}{-expm1(k_i log1p(-p))} (1 when
+#' \eqn{p = 1} and \eqn{k_i > 0}{k_i > 0}); with `draw`, detection
+#' \eqn{1\{u_i < P(\mathrm{seen}_i)\}}{1{u_i < P(seen_i)}} from one
+#' uniform per incident of the package's generator, in incident order.
+#'
+#' @section Assumptions:
+#' Officers detect independently and equally (the noisy-OR), only within
+#' the radius, all with the same \eqn{p}; positions are fixed. None of
+#' this is checked: it is the model the result follows from.
 #'
 #' @param x The incidents: a numeric matrix of two columns, or a data frame
 #'   with columns `x` and `y` (or two columns), planar coordinates.
