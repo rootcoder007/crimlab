@@ -11,10 +11,18 @@
 #' attached unless a notice has been turned on (see the section "Notice
 #' of a newer release" of [crimlab-package]).
 #'
-#' @return Invisibly, a list: `current` (the installed version), `latest`
-#'   (the latest release, `NA` when the page could not be reached) and
-#'   `newer` (`TRUE` when `latest` is above `current`). One line is
-#'   printed.
+#' The request is one HTTP HEAD of
+#' `https://github.com/rootcoder007/crimlab/releases/latest`
+#' ([curlGetHeaders()], redirects not followed, `timeout` 2 seconds); the
+#' version is read from the `Location` header (`.../releases/tag/v<x.y.z>`)
+#' and compared with [utils::compareVersion()]. Any failure (no network,
+#' a timeout, an answer without that header) gives `latest = NA` and no
+#' error or warning.
+#'
+#' @return Invisibly, a list: `current` (character, the installed
+#'   version), `latest` (character, the latest release, `NA` when the page
+#'   could not be reached) and `newer` (logical, `TRUE` when `latest` is
+#'   above `current`; `FALSE` when `latest` is `NA`). One line is printed.
 #' @examples
 #' \dontrun{
 #' # needs the internet
