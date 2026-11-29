@@ -25,7 +25,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "build": "sh build.sh",
-    "test": "node --test test/api.test.js test/web.test.js",
+    "test": "node --test test/api.test.js test/web.test.js test/cb.test.js",
     "prepack": "test -f dist/crimlab.wasm"
   },
   "publishConfig": { "access": "public", "provenance": true, "registry": "https://registry.npmjs.org/" }
