@@ -1,0 +1,16 @@
+# Reference cases of the police operations and traffic functions (wops):
+# erlq(), ... ; in the format of dev/clref.R (ok() and bad() of its
+# prelude), appended to its cases at integration.
+
+# erlq()
+ok("erlq", lam = c(20, 40, 80), mu = 15, c = c(3, 5, 8), t = 15 / 3600)
+ok("erlq", lam = c(a = 5, b = 0, c = 9), mu = 1, c = c(7, 7, 12), t = 0.2)
+ok("erlq", lam = 8, mu = 2, c = 4, t = 0.4, pat = 1 / 6)
+ok("erlq", lam = 30, mu = 1, c = 20, t = 0.1, pat = 0.5)
+ok("erlq", lam = 9500, mu = 1, c = 10000, t = 0.01)
+bad("erlq", lam = 10, mu = 1, c = 10)
+bad("erlq", lam = c(1, 12), mu = 1, c = 10)
+bad("erlq", lam = -1, mu = 1, c = 2)
+bad("erlq", lam = 1, mu = 1, c = 2.5)
+bad("erlq", lam = 1:3, mu = 1, c = 1:2)
+bad("erlq", lam = 1, mu = 1, c = 2, pat = 0)

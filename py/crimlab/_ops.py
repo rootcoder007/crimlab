@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+r"""Police operations and traffic through clab_jrun() (cli/jops.inc): queues
+of call-taking and dispatch, staffing, shift arithmetic, demand profiles and
+forecasts, and the exposure and safety measures of road sections; the
+functions of R of the same names, as in ``_j``. Each docstring carries the
+formulas of the R help page in short; the R page has them at length."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from ._util import jcall
+
+
+def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> Any:
+    r"""Queue measures of call-taking and dispatch: Erlang B, C and A.
+
+    The arguments and the result are those of R's ``erlq()``: every argument
+    one value per period (recycled); ``lam`` arrivals and ``mu`` services per
+    unit of time, ``c`` servers, ``t`` the answer-time target, ``pat`` the
+    mean patience (Erlang A) or None (Erlang C).
+
+    Notes
+    -----
+    Load :math:`a = \lambda/\mu`, occupancy :math:`a/c`. Erlang B by the
+    recursion :math:`B(0)=1`, :math:`B(k) = aB(k-1)/(k + aB(k-1))`; Erlang C
+    :math:`C = cB/(c - a(1-B))` for :math:`a < c` (a period with
+    :math:`a \ge c` is refused), :math:`W_q = C/(c\mu-\lambda)`,
+    :math:`L_q = \lambda W_q`, :math:`SL(t) = 1 - C e^{-(c\mu-\lambda)t}`.
+    Erlang A: birth-death chain with death rates
+    :math:`\min(k,c)\mu + \max(k-c,0)\theta`, :math:`\theta = 1/`\ ``pat``,
+    stationary law in logarithms truncated 40 log units below its peak;
+    :math:`P(\text{wait}) = \sum_{k\ge c}\pi_k`, :math:`W_q = L_q/\lambda`,
+    :math:`P(\text{ab}) = \theta L_q/\lambda`; :math:`SL(t)` the share of
+    arrivals answered within :math:`t`, from
+    :math:`P(T\le t, T<\tau) = \prod_{i\le j} r_i/(r_i+\theta)\,
+    P(\sum_{i\le j} E_i \le t)`, :math:`r_i = c\mu + i\theta`,
+    :math:`E_i \sim \mathrm{Exp}(r_i+\theta)`, by uniformisation.
+    Assumes Poisson arrivals, exponential times, one FCFS queue and a
+    steady state in each period (Garnett, Mandelbaum and Reiman 2002,
+    doi:10.1287/msom.4.3.208.7753).
+
+    Examples
+    --------
+    >>> r = erlq([20, 40, 80], mu=15, c=[3, 5, 8], t=15 / 3600)
+    >>> [round(v, 6) for v in r["tab"]["pw"]]
+    [0.180791, 0.161635, 0.220858]
+    """
+    return jcall("erlq", lam=lam, mu=mu, c=c, t=t, pat=pat)
