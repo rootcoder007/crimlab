@@ -21,7 +21,8 @@ package; otherwise by position. No missing or infinite values.}
 \item{t}{The time of each event: finite numbers (for dates, \code{as.numeric()}
 of them, in days or seconds).}
 
-\item{span}{The window: one odd whole number from 1.}
+\item{span}{The window: one odd whole number from 1 (CrimeStat's
+default is 5).}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -37,9 +38,23 @@ A data frame with one row per event, in input order: \code{mx}, \code{my}
 \description{
 For each event, the mean centre of the \code{span} events centred on it in
 time order (ties in input order), the window shortened at the ends of
-the series. It traces how the centre of a series of incidents moves
-over time. It is a descriptive device of the crime-mapping literature
-with no original paper to cite; the mean centre is that of \code{\link[=cgstat]{cgstat()}}.
+the series: the spatial-temporal moving average of the CrimeStat IV
+manual (Levine 2013, chapter 12, "Space-Time Analysis", pp. 12.13-12.14),
+which defines it as "the moving mean center of M observations", the
+span M centred on each observation in order of occurrence, with fewer
+observations at the ends (span 5: three at the first and last, four at
+the second and next-to-last). With the events sorted by \code{t} as
+\eqn{1, \dots, n}{1, ..., n} and \eqn{h = (\mathrm{span} - 1) / 2}{h =
+(span - 1) / 2},
+\deqn{\bar x_i = \frac{1}{|W_i|} \sum_{j \in W_i} x_j, \qquad W_i =
+\{\max(1, i - h), \dots, \min(n, i + h)\},}{mx_i = mean of x_j over
+W_i = max(1, i - h), ..., min(n, i + h),}
+and likewise \eqn{\bar y_i}{my_i}. The manual allows an even span
+(the window then falls between two events) and recommends an odd one;
+here the span must be odd. The manual describes the mean centre in
+projected coordinates; with \code{lonlat = TRUE} the mean centre is that of
+\code{\link[=cgstat]{cgstat()}}. It traces how the centre of a series of incidents moves
+over time, a descriptive device; it tests nothing.
 }
 \details{
 With the events sorted by time, \eqn{t_{(1)} \le \dots \le
@@ -57,4 +72,10 @@ returned in degrees.
 }
 \examples{
 stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)
+}
+\references{
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics Program for the
+Analysis of Crime Incident Locations} (version 4.0). Ned Levine &
+Associates, Houston, TX, and the National Institute of Justice,
+Washington, DC.
 }

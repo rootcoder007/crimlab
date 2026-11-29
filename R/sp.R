@@ -658,6 +658,35 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   distances to the centre) and `sd` (sum of distances). `fit`, a named
 #'   vector: `ss` and `sd` (totals), `iter` (moves made) and `conv` (1 if no
 #'   point changed group at the end).
+#' @details
+#' \strong{The `"cells"` start and CrimeStat.} The K-means routine of
+#' CrimeStat IV (Levine 2013, chapter 8, pp. 8.20-8.23 and endnote i, pp.
+#' 8.40-8.41) seeds from a 100 by 100 grid over the points' bounding box:
+#' the cells are taken by decreasing count, and a cell's centroid becomes a
+#' seed when it is at least the separation \eqn{t \cdot 0.5
+#' \sqrt{A / N}}{t * 0.5 * sqrt(A / N)} from every earlier seed (\eqn{A}
+#' the area of the region, \eqn{N} the points, \eqn{t} 2.358 in the formula
+#' and 4 by default in the routine); then points go to the nearest seed and
+#' each seed moves to its cluster's centre of minimum distance until no
+#' point changes cluster; when fewer than \eqn{K} seeds are separated
+#' enough, CrimeStat keeps the ones found. `init = "cells"` extends that
+#' rule: the cells are squares of side `cell[1]` from the lower-left corner
+#' of the bounding box instead of the 100 by 100 grid, the separation is
+#' `cell[2]` as given instead of the formula, ties in count go to the lower
+#' cell number (row by row from the lower left), and fewer than `k` seeds
+#' is an error. With `upd = "weber"`, a square bounding box, `cell[1]` its
+#' side over 100 and `cell[2]` = \eqn{t \cdot 0.5 \sqrt{A/N}}{t * 0.5 *
+#' sqrt(A / N)}, the result is CrimeStat's rule as the manual states it (except
+#' that a point on a cell's upper edge, the points at the maximum among them,
+#' falls in the next cell here, a 101st column or row; the manual does not say
+#' how it bins them). It is a seeding heuristic like the others Celebi, Kingravi
+#' and Vela (2013) compare, not one of them.
+#'
+#' \strong{The `"pp"` start} is k-means++ (Arthur and Vassilvitskii 2007):
+#' the first centre one of the points drawn uniformly, each next one a
+#' point drawn with probability proportional to its squared distance
+#' \eqn{D(x)^2}{D(x)^2} to the nearest centre chosen so far.
+#'
 #' @references Lloyd, S. (1982). Least squares quantization in PCM. *IEEE
 #'   Transactions on Information Theory*, 28(2), 129-137.
 #'   \doi{10.1109/TIT.1982.1056489}
@@ -665,6 +694,16 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   Arthur, D. and Vassilvitskii, S. (2007). k-means++: the advantages of
 #'   careful seeding. *Proceedings of the Eighteenth Annual ACM-SIAM
 #'   Symposium on Discrete Algorithms*, 1027-1035.
+#'
+#'   Celebi, M. E., Kingravi, H. A. and Vela, P. A. (2013). A comparative
+#'   study of efficient initialization methods for the k-means clustering
+#'   algorithm. *Expert Systems with Applications*, 40(1), 200-210.
+#'   \doi{10.1016/j.eswa.2012.07.021}
+#'
+#'   Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the
+#'   Analysis of Crime Incident Locations* (version 4.0). Ned Levine &
+#'   Associates, Houston, TX, and the National Institute of Justice,
+#'   Washington, DC.
 #' @examples
 #' set.seed(1)
 #' x <- c(rnorm(30, 0), rnorm(30, 5))
@@ -863,9 +902,23 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #'
 #' For each event, the mean centre of the `span` events centred on it in
 #' time order (ties in input order), the window shortened at the ends of
-#' the series. It traces how the centre of a series of incidents moves
-#' over time. It is a descriptive device of the crime-mapping literature
-#' with no original paper to cite; the mean centre is that of [cgstat()].
+#' the series: the spatial-temporal moving average of the CrimeStat IV
+#' manual (Levine 2013, chapter 12, "Space-Time Analysis", pp. 12.13-12.14),
+#' which defines it as "the moving mean center of M observations", the
+#' span M centred on each observation in order of occurrence, with fewer
+#' observations at the ends (span 5: three at the first and last, four at
+#' the second and next-to-last). With the events sorted by `t` as
+#' \eqn{1, \dots, n}{1, ..., n} and \eqn{h = (\mathrm{span} - 1) / 2}{h =
+#' (span - 1) / 2},
+#' \deqn{\bar x_i = \frac{1}{|W_i|} \sum_{j \in W_i} x_j, \qquad W_i =
+#' \{\max(1, i - h), \dots, \min(n, i + h)\},}{mx_i = mean of x_j over
+#' W_i = max(1, i - h), ..., min(n, i + h),}
+#' and likewise \eqn{\bar y_i}{my_i}. The manual allows an even span
+#' (the window then falls between two events) and recommends an odd one;
+#' here the span must be odd. The manual describes the mean centre in
+#' projected coordinates; with `lonlat = TRUE` the mean centre is that of
+#' [cgstat()]. It traces how the centre of a series of incidents moves
+#' over time, a descriptive device; it tests nothing.
 #'
 #' @details
 #' With the events sorted by time, \eqn{t_{(1)} \le \dots \le
@@ -882,10 +935,16 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #' returned in degrees.
 #'
 #' @inheritParams mantst
-#' @param span The window: one odd whole number from 1.
+#' @param span The window: one odd whole number from 1 (CrimeStat's
+#'   default is 5).
 #' @return A data frame with one row per event, in input order: `mx`, `my`
 #'   (the window's mean centre, in degrees when `lonlat = TRUE`) and `n`
 #'   (events in the window).
+#' @references
+#'   Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the
+#'   Analysis of Crime Incident Locations* (version 4.0). Ned Levine &
+#'   Associates, Houston, TX, and the National Institute of Justice,
+#'   Washington, DC.
 #' @examples
 #' stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)
 #' @export
