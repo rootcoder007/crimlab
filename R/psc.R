@@ -21,6 +21,13 @@
 #' not of this arithmetic. The time left is the sentence less the credit,
 #' and nothing when the credit is the larger.
 #'
+#' Notation: \eqn{d_i}, \eqn{\rho_i}{ratio_i} and \eqn{S_i} as above,
+#' one row per value of `days` (`ratio` and `sentence` recycled from one
+#' value). Algorithm: the closed form, element by element; no rounding.
+#' Assumptions: the user's ratio is the one the court gives, and every
+#' day of `days` is a day of custody for the offence sentenced. The
+#' sources are statute and case law, which have no DOI.
+#'
 #' The function does the arithmetic of the statute for a ratio the user
 #' supplies; whether enhanced credit is justified in a case is for the
 #' court, and the result is not legal advice. It does not model remission,
