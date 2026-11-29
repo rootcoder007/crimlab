@@ -358,25 +358,38 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
   m <- as.double(mp)
   nv <- as.double(n)
   if (hp) {
-    one <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x)
-    ok <- one(prior) && one(delta) && prior > 0 && delta < 1 &&
-      prior <= delta
-    if (!ok) {
-      .ckstop(f, paste("`prior` and `delta` must be one number each, with",
-                       "0 < `prior` <= `delta` < 1"))
-    }
-    a <- as.double(prior)
-    d <- as.double(delta)
+    .dbpd(prior, delta, f)
+    r <- .dbpost(r, m, as.double(prior), as.double(delta), TRUE)
   } else if (!is.null(pop)) {
-    a <- 1 / as.double(pop)
-    d <- nv / as.double(pop)
-  }
-  if (hp || !is.null(pop)) {
-    post <- if (hp) 1 / (1 + (1 - d) * m / a) else r[["post"]]
-    r <- c(r[c("np", "any")], post = post, lrs = (1 - a) / ((1 - d) * m),
-           lrd = a / (d * m), fac = (a / (1 - a)) / (d / (1 - d)))
+    r <- .dbpost(r, m, 1 / as.double(pop), nv / as.double(pop), FALSE)
   }
   c(r, pair = .dbpair(m, nv))
+}
+
+#' The refusal of dbsrch() unless `prior` and `delta` are one number each
+#' with 0 < prior <= delta < 1.
+#' @keywords internal
+#' @noRd
+.dbpd <- function(prior, delta, f) {
+  one <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x)
+  ok <- one(prior) && one(delta) && prior > 0 && delta < 1 &&
+    prior <= delta
+  if (!ok) {
+    .ckstop(f, paste("`prior` and `delta` must be one number each, with",
+                     "0 < `prior` <= `delta` < 1"))
+  }
+  invisible(NULL)
+}
+
+#' The posterior, likelihood ratios and factor of dbsrch() from the prior
+#' `a` and the share searched `d` (`hp`: from `prior` and `delta`, else the
+#' kernel's posterior is kept).
+#' @keywords internal
+#' @noRd
+.dbpost <- function(r, m, a, d, hp) {
+  post <- if (hp) 1 / (1 + (1 - d) * m / a) else r[["post"]]
+  c(r[c("np", "any")], post = post, lrs = (1 - a) / ((1 - d) * m),
+    lrd = a / (d * m), fac = (a / (1 - a)) / (d / (1 - d)))
 }
 
 #' Log-likelihood-ratio cost after recalibration

@@ -1195,9 +1195,7 @@ ncvgvf <- function(
   if (.ckflag(table, "table", fn)) {
     return(.ncvgtab())
   }
-  if (is.null(year) && (is.null(b) || is.null(c))) {
-    .ckstop(fn, "`b` and `c` must be given")
-  }
+  .ncvgbc(year, b, c, fn)
   kind <- .ckmarg("est", fn)
   ci <- .ckmarg("ci", fn)
   test <- .ckflag(test, "test", fn)
@@ -1205,21 +1203,13 @@ ncvgvf <- function(
   k <- length(x)
   np <- .cknum(np, "np", fn, positive = TRUE)
   if (kind != "total") n <- .ncvgn(x, n, kind, np, fn)
-  if (!is.null(year)) {
-    p <- .ncvglk(year, set, crime, k, test && k == 2L,
-                 list(a = a, b = b, c = c), rhoy, rho, fn)
-    a <- p[["a"]]
-    b <- p[["b"]]
-    c <- p[["c"]]
-    rhoy <- p[["rhoy"]]
-    rho <- p[["rho"]]
-  }
-  if (is.null(a)) a <- 0
-  r <- .ncvgck(rhoy, rho, level, test, k, fn)
+  g <- .ncvgabc(year, set, crime, k, test, list(a = a, b = b, c = c), rhoy,
+                rho, fn)
+  r <- .ncvgck(g$rhoy, g$rho, level, test, k, fn)
   rhoy <- r$rhoy
   rho <- r$rho
   level <- r$level
-  p <- .ncvgpar(list(a = a, b = b, c = c), k, rhoy, fn)
+  p <- .ncvgpar(g$abc, k, rhoy, fn)
   v <- .ncvgv(kind, x, n, p, np)
   se <- rep(NaN, k)
   se[v >= 0] <- sqrt(v[v >= 0])
@@ -3133,6 +3123,31 @@ ncvplt <- function(
          e[["df"]][[1L]], jk$pv)
   out[nm] <- as.list(v)
   out
+}
+
+#' The refusal of ncvgvf() without `year` and without both `b` and `c`.
+#' @keywords internal
+#' @noRd
+.ncvgbc <- function(year, b, c, fn) {
+  if (is.null(year) && (is.null(b) || is.null(c))) {
+    .ckstop(fn, "`b` and `c` must be given")
+  }
+  invisible(NULL)
+}
+
+#' The GVF parameters `abc` (a, b, c) and correlations of ncvgvf(): those
+#' of the year looked up when `year` is given, `a` 0 when missing.
+#' @keywords internal
+#' @noRd
+.ncvgabc <- function(year, set, crime, k, test, abc, rhoy, rho, fn) {
+  if (!is.null(year)) {
+    p <- .ncvglk(year, set, crime, k, test && k == 2L, abc, rhoy, rho, fn)
+    abc <- list(a = p[["a"]], b = p[["b"]], c = p[["c"]])
+    rhoy <- p[["rhoy"]]
+    rho <- p[["rho"]]
+  }
+  if (is.null(abc$a)) abc$a <- 0
+  list(abc = abc, rhoy = rhoy, rho = rho)
 }
 
 #' The checked `rhoy`, `rho` and `level` of ncvgvf() (a missing `rhoy` or

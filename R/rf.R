@@ -191,14 +191,23 @@ predict.rfor <- function(object, newx, ...) {
   if (is.null(m)) {
     .ckstop(fn, "the forest was not kept: fit it with `keep = TRUE`")
   }
-  if (!is.matrix(newx) || !is.numeric(newx) || ncol(newx) != m$p ||
-        nrow(newx) < 1L || !all(is.finite(newx))) {
-    .ckstop(fn, paste("`newx` must be a numeric matrix of finite numbers",
-                      "with the %d columns of `x`"), m$p)
-  }
-  storage.mode(newx) <- "double"
+  newx <- .rfnewx(newx, m$p, fn)
   nn <- length(m$var)
   B <- length(m$off) - 1L
   .Call(C_clab_r_sgbsp, newx, integer(m$p), 0, B, m$off, m$var, m$cut,
         rep(-1L, nn), integer(0), m$lft, m$rgt, m$val) / B
+}
+
+#' The rows of predict.rfor(): a numeric matrix of finite numbers with the
+#' `p` columns of the forest, as doubles.
+#' @keywords internal
+#' @noRd
+.rfnewx <- function(newx, p, fn) {
+  if (!is.matrix(newx) || !is.numeric(newx) || ncol(newx) != p ||
+        nrow(newx) < 1L || !all(is.finite(newx))) {
+    .ckstop(fn, paste("`newx` must be a numeric matrix of finite numbers",
+                      "with the %d columns of `x`"), p)
+  }
+  storage.mode(newx) <- "double"
+  newx
 }
