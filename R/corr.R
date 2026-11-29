@@ -11,6 +11,7 @@
 #' the rate fixed over the career and replaces nobody; see [incapr()] for
 #' both. See `proof("incap")`.
 #'
+#' @section Setting and notation:
 #' With \eqn{\lambda}{lambda} = `lam`, \eqn{q} = `q` and \eqn{s} = `s`:
 #' \deqn{\mathrm{rate} = \frac{\lambda}{1 + \lambda q s}, \qquad
 #'   \mathrm{prev} = \frac{\lambda q s}{1 + \lambda q s}, \qquad
@@ -23,6 +24,18 @@
 #' pi_g rate_g} and one minus their ratio. The rates are those of a
 #' model with assumed inputs; the result is a projection, not a measured
 #' effect of sentencing.
+#'
+#' @section Algorithm:
+#' Closed forms per group (arguments recycled and matched by name), then
+#' the weighted row. No iteration.
+#'
+#' @section Assumptions:
+#' The Avi-Itzhak and Shinnar model: crimes a Poisson process of constant
+#' rate \eqn{\lambda}{lambda} while free, each leading to custody with
+#' probability \eqn{q}{q} independently, a fixed sentence \eqn{s}{s}, no
+#' offending in custody, no career end, no replacement and no deterrent or
+#' criminogenic effect of the sentence. Each departure (desistance,
+#' replacement) lowers the crimes prevented below these values.
 #'
 #' @param lam Offending rates while free (crimes a year): positive numbers,
 #'   one per group, as a numeric vector, a 1-d table, a list of single
@@ -63,6 +76,7 @@ incap <- function(lam, q, s, share = NULL) {
 #' therefore overstates what a sentence buys under both assumptions. See
 #' `proof("incapr")`.
 #'
+#' @section Setting and notation:
 #' With \eqn{\lambda_t}{lambda_t} the rate at career age \eqn{t} (`lam[t + 1]`),
 #' \deqn{\mathrm{prev} = \sum_{j=0}^{s-1} \lambda_{t_0 + j}, \qquad
 #'   \mathrm{net} = (1 - r)\, \mathrm{prev}, \qquad s \lambda_{t_0 + s}
@@ -70,6 +84,16 @@ incap <- function(lam, q, s, share = NULL) {
 #'   lam_(t0 + j), net = (1 - r) prev, s lam_(t0 + s) <= prev <= s
 #'   lam_t0,}
 #' and `later` is the same sum from \eqn{t_0 + 1}{t0 + 1}.
+#'
+#' @section Algorithm:
+#' Sums of the given rates; the non-increase of `lam` is checked, since
+#' the bounds rest on it. No iteration.
+#'
+#' @section Assumptions:
+#' The rates by career age are those of the person sentenced had he been
+#' free (no effect of the sentence on later offending), offending in
+#' custody is 0, and a fixed share \eqn{r}{r} of the prevented crimes is
+#' replaced.
 #'
 #' @param lam Offending rates by career age, `lam[1]` at age 0: non-negative
 #'   numbers that never increase.
@@ -104,6 +128,7 @@ incapr <- function(lam, t0, s, r = 0) {
 #' interval, but reports one point of it as if it were known. See
 #' `proof("sellab")`.
 #'
+#' @section Setting and notation:
 #' With weights \eqn{w_i}, \eqn{R} the rule's releases, \eqn{J} the
 #' judge's, \eqn{W_R = \sum_{i \in R} w_i}{W_R = sum over R of w_i} and
 #' \eqn{F = \sum_{i \in R \cap J} w_i y_i}{F = sum over R and J of w_i
@@ -133,6 +158,17 @@ incapr <- function(lam, t0, s, r = 0) {
 #' problem: error rates measured only on those who received the favourable
 #' decision suffer from selection bias, and the way around it, an experiment, is
 #' row 9 of their Table 7.1.
+#'
+#' @section Algorithm:
+#' Weighted sums over \eqn{R \cap J}{R and J} and \eqn{R \setminus J}{R
+#' not J}; closed forms. `naive` is \eqn{F / \sum_{i \in R \cap J}
+#' w_i}{F / sum over R and J of w_i}.
+#'
+#' @section Assumptions:
+#' None about the detained beyond their outcome being 0 or 1: the bounds
+#' are sharp under that alone. Narrower bounds need assumptions (that the
+#' judge's detained resemble released defendants with the same
+#' observables, or a bound on their failure rate), which are not made.
 #'
 #' @param y Failures: 1 or 0 for each released defendant; values for
 #'   detained defendants are ignored and may be `NA`.
@@ -187,11 +223,21 @@ sellab <- function(y, rel, rule, w = NULL, per = c("released", "all")) {
 #' positive. No upper bound exists without a cap on how long the current
 #' stays will last. See `proof("losbnd")`.
 #'
+#' @section Setting and notation:
 #' With \eqn{n} completed stays \eqn{t_i} and \eqn{m} open stays of
 #' elapsed time \eqn{a_j},
 #' \deqn{\mathrm{lower} = \frac{\sum_i t_i + \sum_j a_j}{n + m}, \qquad
 #'   \mathrm{bias} = \frac{m}{n + m} (\bar a - \bar t).}{lower = (sum t +
 #'   sum a) / (n + m), bias = m / (n + m) (abar - tbar).}
+#'
+#' @section Algorithm:
+#' Means and the two closed forms. No iteration.
+#'
+#' @section Assumptions:
+#' The completed and open stays are all the stays of one admission cohort
+#' (or a census of a period's admissions); an open stay will last at least
+#' its elapsed time. Stays begun before the observation window and ended
+#' within it (left truncation) are not accounted for.
 #'
 #' @param done Completed stays: non-negative numbers.
 #' @param open Elapsed time of the stays still open: non-negative numbers.
@@ -218,6 +264,7 @@ losbnd <- function(done, open) {
 #' width exactly 1 that always contains 0: observational data alone cannot
 #' even sign it. See `proof("sntbnd")`.
 #'
+#' @section Setting and notation:
 #' With \eqn{P(z = k)} the weighted share given sentence \eqn{k} and
 #' \eqn{p_k} the observed rate among them, the outcome rate under
 #' sentence \eqn{k} for everyone lies in
@@ -225,6 +272,17 @@ losbnd <- function(done, open) {
 #'   P(z = k) + 1 - P(z = k)]}
 #' (Manski and Nagin 1998), and the effect, treatment minus comparison,
 #' in the difference of the two intervals, of width 1.
+#'
+#' @section Algorithm:
+#' Weighted shares and rates per sentence, the two intervals, and the
+#' effect interval \eqn{[L_1 - U_0, U_1 - L_0]}{[L1 - U0, U1 - L0]}. Closed
+#' forms.
+#'
+#' @section Assumptions:
+#' Only that the outcome is binary: the bounds are the worst-case
+#' (no-assumption) bounds of Manski. Narrower bounds need assumptions on
+#' selection into sentences (monotone treatment response or selection, an
+#' instrument), which are not made here.
 #'
 #' @param y Outcomes: 0 or 1 for each person.
 #' @param z Sentences: a vector with exactly two distinct values, same
@@ -269,6 +327,7 @@ sntbnd <- function(y, z, treat = NULL, w = NULL) {
 #' period two: a period-by-period hazard ratio is not a causal contrast; a
 #' risk difference at a fixed follow-up is. See `proof("hzdsel")`.
 #'
+#' @section Setting and notation:
 #' With \eqn{a_k} and \eqn{b_k} the period-one survival of the high- and
 #' low-risk types in arm \eqn{k}, the high-risk share among the survivors
 #' and the period-two hazard are
@@ -276,6 +335,15 @@ sntbnd <- function(y, z, treat = NULL, w = NULL) {
 #'   \sigma_k h + (1 - \sigma_k) l,}{share_k = s a_k / (s a_k + (1 - s)
 #'   b_k), haz_k = share_k h + (1 - share_k) l,}
 #' and `ratio` is \eqn{\eta_1 / \eta_0}{haz1 / haz0}.
+#'
+#' @section Algorithm:
+#' Closed forms for the two arms. No iteration.
+#'
+#' @section Assumptions:
+#' Two latent types with constant hazards \eqn{h}{h} and \eqn{l}{l} in
+#' period two, the same in both arms (no effect of the programme in period
+#' two), and a common starting share \eqn{s}{s} (randomised arms). The
+#' result illustrates the selection; it is not an estimator.
 #'
 #' @param s The high-risk share at the start, strictly between 0 and 1.
 #' @param h The period hazard of the high-risk type: at most 1.
