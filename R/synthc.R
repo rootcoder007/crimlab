@@ -219,8 +219,8 @@ print.synthc <- function(x, ...) {
 #' \eqn{\lambda}{l}.
 #'
 #' \strong{Algorithm.} Both weight problems are penalised least squares
-#' over a simplex with a free intercept; the intercept is profiled out by
-#' centring and the rest solved exactly by Wolfe's minimum-norm point.
+#' over a simplex with a free intercept, solved exactly by Wolfe's
+#' minimum-norm point as stated above.
 #' The placebo replicates use the package's generator from `seed`.
 #'
 #' \strong{Assumptions.} Arkhangelsky et al. (2021): a latent factor
