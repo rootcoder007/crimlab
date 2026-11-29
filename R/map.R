@@ -36,6 +36,21 @@
 #'   The colours are a sequential ramp (light for low classes, dark for
 #'   high), so the order of the classes reads in grey print too.
 #'
+#' @section Setting and notation:
+#' Areas \eqn{a = 1, \dots, A}{a = 1, ..., A} with values \eqn{v_a};
+#' \eqn{K} the classes, \eqn{b_0 < \dots < b_K}{b_0 < ... < b_K} the
+#' breaks, \eqn{m} the finite values, \eqn{v_{(j)}}{v(j)} their order
+#' statistics, \eqn{Q(p)} the type-7 quantile.
+#'
+#' @section Algorithm:
+#' The breaks and classes in closed form (a sort for the quantiles), the
+#' bounding box over every vertex; then the drawing.
+#'
+#' @section Assumptions:
+#' None: the classes describe the values. Comparing shades between areas
+#' assumes their values are on one scale (rates, not counts of areas of
+#' different populations).
+#'
 #' @param polys A list of areas, each a numeric matrix of two columns (x
 #'   and y) with at least three points; the rings of one area are separated
 #'   by a row of `NA` (rows of `NA` at the start or end are ignored). Names,
@@ -155,6 +170,18 @@ smmap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #' coordinates of the points (x horizontal, y vertical, one unit the same
 #' length on both); no axes are drawn. `plot()` of a [dbscn()]
 #' result draws it through `ptmap()`, given the points it was found in.
+#'
+#' @section Setting and notation:
+#' Points \eqn{s_i = (x_i, y_i)}{s_i = (x_i, y_i)}, clusters \eqn{g}
+#' (noise apart), \eqn{n_g} the points of cluster \eqn{g}, its centre
+#' \eqn{\bar s_g = n_g^{-1} \sum_{i \in g} s_i}{sbar_g = mean of the s_i
+#' of g}.
+#'
+#' @section Algorithm:
+#' The bounding box and the centres in closed form; then the drawing.
+#'
+#' @section Assumptions:
+#' None: the map shows the points and the clusters given.
 #'
 #' @param x The points: a numeric matrix or data frame of two columns (x
 #'   and y), or the x coordinates with `y`. For `plot()`, a result of
