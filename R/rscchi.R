@@ -36,6 +36,18 @@
 #' \eqn{d_0 = K / (1 + a^2)}{d0 = K / (1 + a^2)} and \eqn{d_0 \nu}{d0 nu}
 #' degrees of freedom, \eqn{\nu}{nu} the first-stage units less the
 #' strata, the form Thomas and Rao (1987) found to hold its level best.
+#' Notation: respondents \eqn{h, c, i} (stratum, first-stage unit,
+#' person) with weights \eqn{w_{hci}}{w_hci}; \eqn{p_{ij} = \sum w 1\{x =
+#' i, y = j\} / \sum w}{p_ij = sum w 1{x = i, y = j} / sum w} over the
+#' \eqn{rc} cells; \eqn{n} the respondents. Algorithm: the linearised
+#' covariance of the \eqn{p_{ij}}{p_ij} in one pass over the units, then
+#' the eigenvalues of the \eqn{K \times K}{K x K} matrix
+#' \eqn{\Delta}{Delta}, closed form otherwise; no iteration beyond the
+#' eigen decomposition. Assumptions: the design as
+#' given (with replacement at the first stage unless `fpc`), enough
+#' first-stage units for \eqn{V} to be stable; the corrections are
+#' asymptotic, and with few units per stratum the F form is the safer.
+#'
 #' A small p-value says the two variables are associated in the
 #' population the survey represents; it does not say how strongly (read
 #' `tab`) or why.
