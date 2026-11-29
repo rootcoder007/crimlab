@@ -52,6 +52,21 @@
 #' The quality flag is the estimate's: an \code{F} or \code{x} estimate is
 #' \code{NA} (see \code{\link{sctidy}}), and so are its limits.
 #'
+#' @section Setting and notation:
+#' For a cell and measure: \eqn{e} the estimate, \eqn{c} a published
+#' coefficient of variation (per cent), \eqn{s} a published standard
+#' error, \eqn{z} the normal quantile of the limits' level (read from the
+#' labels, 95 per cent when they say so).
+#'
+#' @section Algorithm:
+#' The labels parsed by pattern; limits matched to measures as above (by
+#' name, else by unit and containment in at least 95 per cent of the
+#' cells); then the closed forms for the computed limits.
+#'
+#' @section Assumptions:
+#' Limits computed from a coefficient of variation assume a log-normal
+#' estimator; from a standard error, a normal one.
+#'
 #' @param x A table read by \code{\link{sctidy}}, or a data frame as
 #'   downloaded.
 #' @return A data frame, one row per cell and measure: the identifying columns,
@@ -144,6 +159,24 @@ scests <- function(x) .igc("scests", x = x)
 #' A higher rating means better only on a scale that runs that way. Give
 #' \code{lvls} from the least to the most favourable so that \code{probbet}
 #' reads as its name says.
+#'
+#' @section Setting and notation:
+#' Categories \eqn{i = 1, \dots, K}{i = 1, ..., K} (`lvls`, lowest
+#' first); \eqn{p_i}, \eqn{q_i} the shares in the group and the
+#' reference, \eqn{Q_i} the reference's cumulative shares, \eqn{A} the
+#' probability of a higher rating, \eqn{n_1}, \eqn{n_0} the effective
+#' sizes, \eqn{\sigma_1^2}{sigma_1^2}, \eqn{\sigma_0^2}{sigma_0^2} the
+#' placement variances.
+#'
+#' @section Algorithm:
+#' Closed forms; the interval \eqn{\mathrm{logit}^{-1}(\mathrm{logit}(A)
+#' \pm z\, \mathrm{se}(A) / (A (1 - A)))}{plogis(qlogis(A) +/- z se(A) / (A
+#' (1 - A)))}, the delta method on the logit scale.
+#'
+#' @section Assumptions:
+#' Independent samples of group and reference; the effective sizes stand
+#' for the designs (one per group, the median over categories); the scale
+#' is ordinal and runs from least to most favourable.
 #'
 #' @param data A data frame, one row per group and category (as
 #'   \code{\link{scests}} gives, filtered to one geography, age group and
@@ -288,6 +321,18 @@ format.ordcmp <- function(x, ...) {
 #' Metis and Inuit comparisons, the Indigenous population's own
 #' (\code{\link{cnsstd}}; Kumar and Tjepkema 2019).
 #'
+#' @section Setting and notation:
+#' Age groups \eqn{i} with estimates \eqn{p_i}, standard errors \eqn{s_i}
+#' (from the published limits), standard weights \eqn{w_i} (the shares of
+#' `std`, summing to 1), \eqn{z} the normal quantile of `conflvl`.
+#'
+#' @section Algorithm:
+#' A closed form per group.
+#'
+#' @section Assumptions:
+#' Independent age-group estimates with normal errors (see above); the
+#' standard is fixed, not estimated.
+#'
 #' @param est,lower,upper Numeric vectors (not column names): the estimate in
 #'   each age group (and group) and its published limits.
 #' @param std The standard population, one count (or share) per age group.
@@ -407,6 +452,17 @@ format.stdprev <- function(x, ...) {
 #' between groups are the effects of colonial policy and of structural
 #' conditions, not of the people in the groups (Gabriel et al. 2022); their
 #' interpretation belongs with First Nations, Metis and Inuit communities.
+#'
+#' @section Setting and notation:
+#' Groups \eqn{g}, indicators on the wellness side (`well`) and the
+#' distress side (`distress`), each with its published estimate and
+#' limits; nothing is estimated.
+#'
+#' @section Algorithm:
+#' Selection and reordering of rows, by the rule of the value section.
+#'
+#' @section Assumptions:
+#' None: the numbers are copied as published.
 #'
 #' @param data A data frame, one row per group and indicator (as
 #'   \code{\link{scests}} gives).
@@ -570,6 +626,21 @@ format.welprof <- function(x, ...) {
 #' wellness, and a domain with no fitting indicator should be left out rather
 #' than filled with another.
 #'
+#' @section Setting and notation:
+#' For a group, domains \eqn{k} with levels \eqn{p_k} (shares, the
+#' published percentages over 100), standard errors from the published
+#' limits, weights \eqn{w_k} summing to 1; \eqn{B} the balance,
+#' \eqn{\hat B}{B_hat} its estimate, \eqn{B^*}{B*} its draws.
+#'
+#' @section Algorithm:
+#' Closed forms for the level and \eqn{\hat B}{B_hat}; `reps` draws of the
+#' domain levels on the logit scale (from `seed`) for the bias-shifted
+#' percentile interval described above.
+#'
+#' @section Assumptions:
+#' Independent domain estimates with normal errors on the logit scale;
+#' the domains and weights are the community's choice.
+#'
 #' @param grp,domain,est,lower,upper Column names: the group, the domain of the
 #'   indicator (any set of domains: Medicine Wheel, Te Whare Tapa Wha, a
 #'   Nation's own), the percentage of wellness (0 to 100, strictly inside;
@@ -711,6 +782,19 @@ format.holbal <- function(x, ...) {
 #' as independent and is too narrow when they are negatively correlated, as
 #' answers about wellness and distress usually are. Any two indicators on one
 #' scale can be set against each other.
+#'
+#' @section Setting and notation:
+#' For a group, \eqn{W} and \eqn{D} the published wellness and distress
+#' estimates, \eqn{\sigma_W}{sigma_W}, \eqn{\sigma_D}{sigma_D} the log-scale
+#' standard errors from their limits, \eqn{(\log u - \log l) / (2z)}{(log
+#' u - log l) / (2 z)}, \eqn{R = W / D}{R = W / D}.
+#'
+#' @section Algorithm:
+#' A closed form per group.
+#'
+#' @section Assumptions:
+#' The two estimates are treated as independent (see above for why the
+#' interval is then too narrow) with log-normal errors.
 #'
 #' @param x A wellness profile from \code{\link{welprof}}.
 #' @param well,distress One wellness and one distress indicator of \code{x}.
