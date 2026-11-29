@@ -302,3 +302,81 @@ test_that("cmdsf() reproduces Borg and Groenen's classical scaling example", {
   expect_equal(r0$stress, sqrt(sum((D0[k] - d0[k])^2) / sum(D0[k]^2)),
                tolerance = 1e-12)
 })
+
+test_that("stmavg() is CrimeStat's spatial-temporal moving average", {
+  # Levine (2013), chapter 12, p. 12.13: the mean centre of the span
+  # centred on each event in time order; span 5 has 3, 4, 5, ..., 4, 3
+  # events, worked out here by hand on 7 events given out of time order
+  x <- c(0, 10, 2, 6, 4, 12, 8)
+  y <- c(1, 0, 3, 2, 5, 4, 6)
+  t <- c(1, 6, 2, 4, 3, 7, 5)
+  r <- stmavg(x, y, t = t, span = 5)
+  # in time order the x are 0, 2, 4, 6, 8, 10, 12 and the y 1, 3, 5, 2,
+  # 6, 0, 4
+  xs <- c(2, 3, 4, 6, 8, 9, 10)
+  ys <- c(3, 11 / 4, 17 / 5, 16 / 5, 17 / 5, 3, 10 / 3)
+  o <- order(t)
+  expect_equal(r$mx[o], xs, tolerance = 1e-14)
+  expect_equal(r$my[o], ys, tolerance = 1e-14)
+  expect_identical(as.numeric(r$n[o]), c(3, 4, 5, 5, 5, 4, 3))
+})
+
+test_that("kmpart(init = \"cells\") follows CrimeStat's seeding", {
+  # Levine (2013), chapter 8, endnote i: a 100 x 100 grid over the
+  # bounding box, cells by decreasing count, a cell centre a seed when at
+  # least t * 0.5 * sqrt(A / N) from every earlier seed, then points to
+  # the nearest seed and seeds to the centre of minimum distance until no
+  # point moves; written out here on a square box with distinct counts
+  set.seed(12)
+  x <- c(rnorm(40, 20, 3), rnorm(25, 70, 4), rnorm(12, 45, 2), 0, 100)
+  y <- c(rnorm(40, 30, 3), rnorm(25, 60, 4), rnorm(12, 85, 2), 0, 100)
+  b <- c(0, 100, 0, 100)
+  side <- 1
+  sep <- 4 * 0.5 * sqrt(100 * 100 / length(x))
+  ix <- floor((x - b[1]) / side)
+  iy <- floor((y - b[3]) / side)
+  code <- ix + 101 * iy
+  tb <- table(code)
+  cc <- as.numeric(names(tb))
+  ord <- order(-as.vector(tb), cc)
+  sx <- sy <- numeric(0)
+  for (q in ord) {
+    cx <- b[1] + (cc[q] %% 101 + 0.5) * side
+    cy <- b[3] + (cc[q] %/% 101 + 0.5) * side
+    if (all(sqrt((cx - sx)^2 + (cy - sy)^2) >= sep)) {
+      sx <- c(sx, cx)
+      sy <- c(sy, cy)
+    }
+    if (length(sx) == 3) break
+  }
+  r <- kmpart(x, y, k = 3, init = "cells", cell = c(side, sep),
+              upd = "weber")
+  near <- function(px, py) {
+    apply(cbind(x, y), 1, function(p) which.min((p[1] - px)^2 +
+                                                  (p[2] - py)^2))
+  }
+  # the clusters from those seeds: nearest seed, then Weber points by
+  # Weiszfeld's iteration, until no point moves
+  cl <- near(sx, sy)
+  repeat {
+    for (g in 1:3) {
+      m <- cbind(x, y)[cl == g, , drop = FALSE]
+      w <- colMeans(m)
+      for (it in 1:2000) {
+        d <- pmax(sqrt(rowSums((m - rep(w, each = nrow(m)))^2)), 1e-12)
+        w <- colSums(m / d) / sum(1 / d)
+      }
+      sx[g] <- w[1]
+      sy[g] <- w[2]
+    }
+    c2 <- near(sx, sy)
+    if (all(c2 == cl)) break
+    cl <- c2
+  }
+  part <- function(v) {
+    s <- split(seq_along(v), v)
+    unname(s[order(vapply(s, min, 0))])
+  }
+  expect_identical(part(r$cl), part(cl))
+  expect_equal(sort(r$cen$x), sort(sx), tolerance = 1e-6)
+})
