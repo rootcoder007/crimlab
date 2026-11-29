@@ -98,6 +98,36 @@
 #' period; for `"dcdh"`, no switcher with a comparison; `reps` not a whole
 #' number from 0; `level` outside 0 to 1.
 #'
+#' @details
+#' \strong{Notation.} Units \eqn{i}, periods \eqn{t = 1, \dots, T}{t = 1,
+#' ..., T} (the sorted distinct values of `time`), \eqn{G_i} the first
+#' treated period of unit \eqn{i} (\eqn{\infty}{Inf} for never), cohort
+#' \eqn{g = \{i : G_i = g\}}{g = {i : G_i = g}}, \eqn{D_{it} \in \{0,
+#' 1\}}{D_it in {0, 1}} the treatment for `"dcdh"`; the other symbols as
+#' in the displays above. The estimand of each cell is \eqn{\mathrm{ATT}(g,
+#' t) = E[Y_{it}(g) - Y_{it}(\infty) \mid G_i = g]}{ATT(g, t) = E[Y_it(g) -
+#' Y_it(Inf) | G_i = g]}.
+#'
+#' \strong{Algorithm.} `"csa"` without `adj`: means of changes, closed
+#' form. With `adj`: the outcome regression by least squares and the
+#' propensity by logistic regression, each by iteratively reweighted
+#' least squares (tolerance \eqn{10^{-10}}{1e-10}, at most 50 steps); a
+#' cell whose fit fails is `NaN` and left out of the aggregates.
+#' `"wool"`: the two-way fixed-effects fit of [didfe()] (its iterative
+#' projections, tolerance \eqn{10^{-10}}{1e-10}, at most 10000 iterations)
+#' with one indicator per treated cohort-period cell. `"dcdh"`: means of
+#' changes per period, closed form. The bootstrap redraws whole clusters
+#' (only clusters with a unit the estimate uses), a unit drawn twice
+#' entering twice, and recomputes everything, `reps` times from one
+#' stream of the package's generator.
+#'
+#' \strong{Assumptions.} Parallel trends (unconditional, or given
+#' \eqn{X_i} with `adj`) for the comparison chosen; no anticipation
+#' before \eqn{g}; for `"dcdh"` also that the effect does not depend on
+#' past treatment beyond the current one; with `adj`, overlap
+#' (propensities below 1). Clusters independent. The bootstrap intervals
+#' are pointwise and normal; with few clusters they are unreliable.
+#'
 #' @inheritParams didfe
 #' @param first The period each row's unit is first treated (constant
 #'   within units; `NA`, 0 or `Inf` for never), or `NULL` with `trt`.
