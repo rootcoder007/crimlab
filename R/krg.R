@@ -600,10 +600,16 @@ summary.smixm <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' @param data A data frame holding the coordinate columns and any
 #'   attributes.
 #' @param coords The names of the two coordinate columns: x (or longitude)
-#'   first.
-#' @param crs The EPSG code: one whole number.
-#' @return A list of class `spobj`: `coords` (a two-column matrix), `data`
-#'   (the other columns), `cnames`, `crs`, `units` and `n`.
+#'   first (default `c("lon", "lat")`).
+#' @param crs The EPSG code: one positive whole number (default 4326). It
+#'   is recorded, not checked against a registry, and nothing is
+#'   reprojected.
+#' @return A list of class `spobj`: `coords` (a numeric two-column matrix,
+#'   columns named by `coords`, no row names; every value finite, else an
+#'   error), `data` (a data frame of the other columns, in their order),
+#'   `cnames` (character, `coords`), `crs` (the code as given), `units`
+#'   (`"degrees"` for 4326, `"metres"` for every other code) and `n`
+#'   (integer, the number of points).
 #' @examples
 #' d <- data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7), v = c(1, 2))
 #' s <- spobj(d, c("lon", "lat"))
@@ -663,7 +669,9 @@ summary.spobj <- function(object, ...) {
 #' The coordinates of a spatial data object
 #'
 #' @param x A [spobj()] object.
-#' @return The two-column matrix of coordinates, named by their columns.
+#' @return The numeric two-column matrix of coordinates (`x$coords`), in
+#'   the units of `x$crs`, its columns named by the coordinate columns, no
+#'   row names; an error when `x` is not a `spobj`.
 #' @examples
 #' spxy(spobj(data.frame(lon = 1:3, lat = 1:3)))
 #' @family geostatistics
@@ -676,10 +684,14 @@ spxy <- function(x) {
 #' The coordinate reference system of a spatial data object
 #'
 #' Gives the system as its EPSG code and a label in the style of WKT2,
-#' never as a PROJ string.
+#' never as a PROJ string. The label is not a full WKT2 definition: it is
+#' `GEOGCRS["WGS 84", EPSG:4326]` for 4326,
+#' `PROJCRS["WGS 84 / Pseudo-Mercator", EPSG:3857]` for 3857 and
+#' `EPSG:<code>` for any other code.
 #'
 #' @inheritParams spxy
-#' @return A list: `epsg` and `wkt`.
+#' @return A list: `epsg` (the numeric code of `x`) and `wkt` (one string,
+#'   the label above).
 #' @examples
 #' crsof(spobj(data.frame(lon = 1, lat = 1)))
 #' @family geostatistics
@@ -705,10 +717,27 @@ crsof <- function(x) {
 #' latitude), a zoom level and the points in longitude and latitude. Web
 #' Mercator coordinates (EPSG:3857) are taken back to longitude and
 #' latitude by the inverse of the spherical Mercator projection.
+#' Nothing is drawn or fetched.
+#'
+#' @details
+#' Only EPSG:4326 and EPSG:3857 are accepted (any other code is an error).
+#' For 3857, with \eqn{R = 6378137} m and \eqn{(x, y)} in metres,
+#' \deqn{\lambda = \frac{180}{\pi}\,\frac{x}{R}, \qquad
+#'   \varphi = \frac{180}{\pi}\left(2\arctan e^{y/R} - \frac{\pi}{2}
+#'   \right)}{lon = (180 / pi) x / R, lat = (180 / pi) (2 atan(exp(y / R))
+#'   - pi / 2)}
+#' in degrees; 4326 coordinates are copied. The centre is the arithmetic
+#' mean of the \eqn{n} longitudes and of the \eqn{n} latitudes,
+#' \eqn{(\bar\lambda, \bar\varphi)}{(mean lon, mean lat)}, not a geodesic
+#' centroid (points either side of the antimeridian give a centre far from
+#' both). The zoom is always 8 and the provider always
+#' `"OpenStreetMap"`: neither is fitted to the points.
 #'
 #' @inheritParams spxy
-#' @return A list: `provider`, `interactive`, `center` (`lon`, `lat`),
-#'   `zoom` and `points` (a matrix of `lon` and `lat`).
+#' @return A list: `provider` (`"OpenStreetMap"`), `interactive` (`TRUE`),
+#'   `center` (a numeric vector named `lon`, `lat`, in degrees), `zoom`
+#'   (integer, 8) and `points` (a numeric \eqn{n \times 2}{n x 2} matrix
+#'   with columns `lon` and `lat`, in degrees).
 #' @examples
 #' lfspec(spobj(data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7))))
 #' @family geostatistics
