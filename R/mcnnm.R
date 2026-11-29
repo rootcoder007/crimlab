@@ -17,7 +17,7 @@
 #' the untreated cells only: the effect is the mean over the treated
 #' cells, not a population quantity.
 #'
-#' @section Setting and estimand:
+#' @section Setting, notation and estimand:
 #' Units \eqn{i = 1, \dots, N}{i = 1..N} (the sorted distinct `unit`)
 #' and times \eqn{t = 1, \dots, T}{t = 1..T} (the sorted distinct
 #' `time`; text is sorted byte by byte, as in the C locale) form an
