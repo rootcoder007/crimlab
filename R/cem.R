@@ -50,6 +50,24 @@
 #' an unmeasured cause of both treatment and outcome, and the effect is
 #' for the treated units kept, not for those dropped.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{i}{i} with treatment \eqn{d_i \in \{0, 1\}}{d_i in {0, 1}}
+#' and covariates \eqn{x_{ij}}{x_ij}; \eqn{C(x_i)}{C(x_i)} the vector of
+#' bins of row \eqn{i}{i} (its stratum); strata \eqn{s}{s} with
+#' \eqn{m_T^s, m_C^s}{m_T^s, m_C^s} treated and control rows; \eqn{m_T =
+#' \sum_s m_T^s}{m_T = sum_s m_T^s} and \eqn{m_C}{m_C} over the kept
+#' strata. The estimand of the later weighted regression is the effect on
+#' the matched treated, \eqn{E[Y(1) - Y(0) \mid D = 1, \text{kept}]}{E[Y(1) -
+#' Y(0) | D = 1, kept]}.
+#'
+#' @section Algorithm:
+#' (1) The breaks of each numeric covariate (`cut`, or Sturges's number of
+#' equal-width bins over its range) and `findInterval()`-style binning,
+#' left-closed with the last bin closed. (2) The strata as the distinct
+#' combinations of bins. (3) Strata with both arms kept; weights as above. (4) The
+#' \eqn{L_1}{L1} on the coarsening of `lcut`, unweighted before and
+#' weighted after. No iteration; \eqn{O(n p)}{O(n p)} plus a sort.
+#'
 #' Errors: `data` not a data frame, or with fewer than two rows; `d` not
 #' one column of 0 and 1; `x` not columns of `data`, or a numeric one not
 #' finite; `cut` or `lcut` not a list named by columns of `x`, holding a
