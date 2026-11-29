@@ -100,7 +100,7 @@ endif
 $(B)/web.o: web.cpp jrun.h ../src/json.h | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(WEBDEF) $(UPDDEF) -fPIC -I../src -c $< -o $@
 
-$(B)/main.o: main.cpp jrun.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
+$(B)/main.o: main.cpp fdoc.h jrun.h ../src/json.h ../src/crimlab.h ../DESCRIPTION | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(UPDDEF) -I../src -DCLAB_VER='"$(VER)"' -c $< -o $@
 
 # the proof table of the R binding
@@ -144,11 +144,13 @@ install: all
 	install -d $(DESTDIR)$(LIBDIR)
 	install -d $(DESTDIR)$(INCDIR)/crimlab
 	install -d $(DESTDIR)$(MANDIR)/man1
+	install -d $(DESTDIR)$(MANDIR)/man7
 	install -m 755 crimlab $(DESTDIR)$(BINDIR)/crimlab
 	install -m 755 $(SO) $(DESTDIR)$(LIBDIR)/$(SO)
 	ln -sf $(SO) $(DESTDIR)$(LIBDIR)/$(if $(filter Darwin,$(shell uname -s)),libcrimlab.dylib,libcrimlab.so)
 	install -m 644 ../src/crimlab.h jrun.h $(DESTDIR)$(INCDIR)/crimlab/
 	install -m 644 crimlab.1 $(DESTDIR)$(MANDIR)/man1/crimlab.1
+	install -m 644 crimlab-fn.7 $(DESTDIR)$(MANDIR)/man7/crimlab-fn.7
 
 clean:
 	rm -rf $(B) crimlab libcrimlab.a $(SO)

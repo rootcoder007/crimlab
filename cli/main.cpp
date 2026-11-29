@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "fdoc.h"
 #include "jrun.h"
 #include "json.h"
 
@@ -58,7 +59,7 @@ namespace {
 
 const char *const usage =
     "usage: crimlab FN [-j] [-f FILE] [-r FILE ...] [--ARG VALUE ...]\n"
-    "       crimlab -l | -h | -V | --update\n"
+    "       crimlab -l | -h | -V | --update | help FN\n"
     "\n"
     "Runs the crimlab function FN (the name of the R function, such as\n"
     "orrisk) and prints its result as a table, or as JSON with -j.\n"
@@ -77,6 +78,8 @@ const char *const usage =
     "  -l  the functions and their arguments ([optional])\n"
     "  -h  this help\n"
     "  -V  the version\n"
+    "  help FN  what FN computes: its arguments, result, formulas and\n"
+    "           references (crimlab-fn(7) holds them all)\n"
     "  --update  ask whether a newer release exists\n"
     "\n"
     "example: crimlab orrisk --or 2 --rate 0.1 --share 0.3\n"
@@ -550,6 +553,17 @@ static int mainb(int argc, char **argv) {
   if (fn == "-h" || fn == "--help") {
     std::fputs(usage, stdout);
     return 0;
+  }
+  if (fn == "help") {
+    if (argc != 3) return fail("help needs one function name (crimlab -l lists them).", 2);
+    const std::string h = argv[2];
+    for (const Fdoc &e : fdoc) {
+      if (h == e.n) {
+        std::fputs(e.d, stdout);
+        return 0;
+      }
+    }
+    return fail("no help for " + h + " (crimlab -l lists the functions).", 2);
   }
   if (fn == "-V" || fn == "--version") {
     std::printf("crimlab %s\n", CLAB_VER);

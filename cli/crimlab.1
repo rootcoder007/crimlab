@@ -15,6 +15,9 @@ crimlab \- statistical toolkit for criminology and sociolegal research
 .br
 .B crimlab
 .BR \-l " | " \-h " | " \-V " | " \-\-update
+.br
+.B crimlab help
+.I fn
 .SH DESCRIPTION
 .B crimlab
 runs the function
@@ -90,6 +93,15 @@ list the functions and their arguments (optional ones in brackets).
 .B \-h
 print a short help.
 .TP
+.BI help " fn"
+print what
+.I fn
+computes, from its R help page: its arguments, what it returns, its
+notation, formulas (in plain text), variance, algorithm, assumptions and
+references.
+.BR crimlab-fn (7)
+holds the same for every function.
+.TP
 .B \-V
 print the version, and on a second line the https transports the
 program has
@@ -115,4 +127,5 @@ crimlab vodtst \-f stops.csv \-\-ref b
 crimlab proof \-\-fn vodtst
 .fi
 .SH SEE ALSO
+.BR crimlab-fn (7),
 https://github.com/rootcoder007/crimlab
