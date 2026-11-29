@@ -803,17 +803,18 @@ Sm smacof(const Mat &D, Mat W, Mat X, int mi, double tol) {
   }
   st /= 2;
   int it = 0;
+  bool cv = false;
   for (it = 1; it <= mi; ++it) {
     if (kutil::stop(static_cast<double>(n) * n * X.c)) return {X, st, it, false, true};
     double sn;
     const Mat Xn = smstep(X, D, W, Vi, sn);
-    const bool done = std::fabs(st - sn) < tol;
+    cv = std::fabs(st - sn) < tol;
     X = Xn;
     st = sn;
-    if (done) break;
+    if (cv) break;
   }
   if (it > mi) it = mi;
-  return {X, st, it, it < mi};
+  return {X, st, it, cv};
 }
 
 }  // namespace
@@ -907,6 +908,7 @@ bool k_nmdsf(const Node &a, Node &out, std::string &err) {
   std::stable_sort(ord.begin(), ord.end(), [&](std::size_t p, std::size_t q) { return d0[p] < d0[q]; });
   double stress = 0;
   int it = 0;
+  bool cv = false;
   for (it = 1; it <= mi; ++it) {
     if (intr(err, static_cast<double>(n) * n * nd)) return false;
     const Mat dx = pdist(X);
@@ -928,13 +930,14 @@ bool k_nmdsf(const Node &a, Node &out, std::string &err) {
     double mx = 0;
     for (std::size_t e = 0; e < X.v.size(); ++e) mx = std::max(mx, std::fabs(s.X.v[e] - X.v[e]));
     X = s.X;
-    if (mx < tol) break;
+    cv = mx < tol;
+    if (cv) break;
   }
   if (it > mi) it = mi;
   out.add("coords", mnode(X));
   out.add("stress", num(stress));
   out.add("iter", ival(it));
-  out.add("conv", lgl(it < mi));
+  out.add("conv", lgl(cv));
   return true;
 }
 
