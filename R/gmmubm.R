@@ -66,6 +66,14 @@
 #' example [lrcal()]). Weight and variance adaptation, i-vectors and
 #' PLDA are not provided.
 #'
+#' @section Assumptions:
+#' The background sample represents the relevant population of speakers
+#' under the recording conditions of the case; the feature vectors are
+#' treated as independent draws (they are not: consecutive frames are
+#' correlated), so \eqn{S}{S} is a score to be calibrated, not a
+#' likelihood ratio. The diagonal covariance and the number of components
+#' \eqn{G}{G} are modelling choices.
+#'
 #' @param bg Background feature vectors: a numeric matrix (or data frame),
 #'   one row per vector, at least `g` distinct rows.
 #' @param kn Known-speaker feature vectors: a numeric matrix with the
