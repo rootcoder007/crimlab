@@ -16,7 +16,7 @@
 #' rule evaluated on the rows it was fitted on has an optimistic RATE.
 #' It does not fit the rule or the nuisances.
 #'
-#' @section Setting and estimand:
+#' @section Setting, notation and estimand:
 #' Row \eqn{i} has covariates \eqn{X_i}, potential outcomes \eqn{Y_i(0),
 #' Y_i(1)} (SUTVA) and a priority \eqn{S_i = S(X_i)}, larger for rows to
 #' treat first, with distribution function \eqn{F_S}. For a share
@@ -68,6 +68,14 @@
 #' cross-fitted nuisances, unconfoundedness and overlap). With `nboot =
 #' 0` no standard errors are given. The bootstrap does not account for
 #' the fitting of the rule.
+#'
+#' @section Assumptions:
+#' The scores estimate \eqn{E[Y_i(1) - Y_i(0) \mid X_i]}{E[Y_i(1) - Y_i(0)
+#' | X_i]} without bias only under SUTVA, unconfoundedness given
+#' \eqn{X_i}, overlap and cross-fitted nuisances; the priorities are fixed
+#' given the rows evaluated (fitted elsewhere). The half-sample bootstrap
+#' treats the rows as independent draws; clustered rows need a cluster
+#' bootstrap, which is not done.
 #'
 #' @section Edge cases:
 #' Missing values are refused. Constant priorities give a TOC of 0
