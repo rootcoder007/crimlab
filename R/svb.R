@@ -28,6 +28,25 @@
 #'   most 2147483647.
 #' @param polarity The column of the stimulus placed on the left.
 #' @param seed The seed.
+#' @details
+#' \strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n}, stimuli
+#' \eqn{j = 1, \dots, J}{j = 1, ..., J}, placements \eqn{z_{ij}} (`Z`,
+#' missing ones skipped); the other symbols as above.
+#'
+#' \strong{Algorithm.} The Gibbs and slice steps above, one sweep updating every
+#' parameter once.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Placements independent given the parameters, a linear
+#' distortion per respondent, normal errors; the positions are
+#' identified only up to the standardisation and the `polarity`
+#' restriction.
+#'
 #' @return A list of class `bamscl`: `zeta`, `sd` and `interval` (2.5%
 #'   and 97.5% rows) of the stimulus positions, `a` and `b` (posterior
 #'   means), `tau` (stimulus precisions), `draws` (draws by stimuli) and
@@ -74,6 +93,27 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' @inheritParams bamscl
 #' @inheritParams optcls
 #' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.
+#' @details
+#' \strong{Notation.} Objects \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+#' dissimilarities \eqn{\delta_{ij}}{delta_ij} (`D`, upper triangle),
+#' coordinates \eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, \eqn{d} = `ndim`,
+#' \eqn{d_{ij} = \lVert x_i - x_j \rVert}{d_ij = ||x_i - x_j||},
+#' \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.
+#'
+#' \strong{Algorithm.} Slice sampling of each coordinate in turn and a draw of
+#' \eqn{\tau}{tau}, as above; the alignment is a Procrustes rotation and
+#' translation of each draw onto the posterior mean.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Dissimilarities independent lognormal about Euclidean
+#' distances in \eqn{d} dimensions; the configuration is identified up
+#' to translation, rotation and reflection only.
+#'
 #' @return A list of class `bmdsf`: `pos` (aligned posterior means), `sd`,
 #'   `dist` (posterior mean distances), `sigma`, `tau`, `draws` (draws by
 #'   objects by dimensions) and `nsamp`.
@@ -112,6 +152,25 @@ bmdsf <- function(D, ndim = 2, nsamp = 1000, burn = 200, sigma = 1,
 #'
 #' @inheritParams mlsmu
 #' @inheritParams bmdsf
+#' @details
+#' \strong{Notation.} Respondents \eqn{i} with ideal points \eqn{x_i}, stimuli
+#' \eqn{j} with positions \eqn{z_j}, both in \eqn{\mathbb{R}^d}{R^d};
+#' \eqn{\delta_{ij}}{delta_ij} as above.
+#'
+#' \strong{Algorithm.} Block slice sampling (respondents given stimuli, then
+#' stimuli given respondents), dimension by dimension, and a draw of
+#' \eqn{\tau}{tau}; draws aligned on the stimuli.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Those of [bmdsf()] for the rectangular matrix; a
+#' thermometer
+#' score is taken as a linear transform of a distance.
+#'
 #' @return A list of class `bunfld`: `stim` (aligned posterior means),
 #'   `sd`, `ideal`, `dist` (posterior mean respondent-stimulus distances),
 #'   `sigma`, `tau` and `nsamp`.
@@ -155,6 +214,28 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #' @param start `NULL`, or starting ideal points.
 #' @param seed The Philox key, a whole number from 0.
 #' @param chains Whether to return the draws as well.
+#' @details
+#' \strong{Notation.} Legislators \eqn{i = 1, \dots, n}{i = 1, ..., n}, votes
+#' \eqn{j = 1, \dots, m}{j = 1, ..., m}, \eqn{y_{ij} \in \{0, 1\}}{y_ij in
+#' {0, 1}} (missing skipped), ideal points \eqn{x_i \in \mathbb{R}^d}{x_i
+#' in R^d}, \eqn{v} = `bvar`.
+#'
+#' \strong{Algorithm.} Albert and Chib's data augmentation as above: each sweep
+#' draws every latent \eqn{y^*_{ij} \sim N(\beta_j^\top x_i - \alpha_j,
+#' 1)}{y*_ij ~ N(beta_j' x_i - alpha_j, 1)} truncated to the side of the
+#' vote, then the vote and the legislator parameters from their normal
+#' full conditionals.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Probit link, votes independent given the parameters,
+#' quadratic-normal utilities; the space is identified only up to
+#' rotation, reflection and scale, which the priors fix only loosely.
+#'
 #' @return A list of class `cjrirt`: `ideal`, `sd`, `alpha`, `beta`,
 #'   `nsamp` and, with `chains`, `xchain` (draws by legislators by
 #'   dimensions), `achain` and `bchain`.
@@ -217,6 +298,28 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #' @param polarity The row of the legislator placed on the positive side
 #'   of each dimension (recycled).
 #' @param fixalpha Whether to fix \eqn{\alpha = 1}{alpha = 1}.
+#' @details
+#' \strong{Notation.} Legislators \eqn{i}, roll calls \eqn{j}, yea and nay
+#' outcome locations \eqn{y_j}, \eqn{n_j}, ideal points \eqn{x_i}; the
+#' utility difference \eqn{u_{ij}} as above with the scale
+#' \eqn{\beta}{beta}.
+#'
+#' \strong{Algorithm.} Slice sampling of each coordinate, \eqn{\beta}{beta} and
+#' \eqn{\alpha}{alpha} (width 8, at most 3 steps out) and an inverse
+#' Wishart draw of \eqn{S}, as above, then the centring and rotation of
+#' the draw.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Votes independent given the parameters, a probit of the
+#' utility difference, one \eqn{\alpha}{alpha} for all legislators; the
+#' space is identified up to rotation after the centring and the
+#' `polarity` sign.
+#'
 #' @return A list of class `anomin`: `ideal` and `sd` (kept legislators
 #'   by dimensions), `yea` and `nay` (outcome locations), `alpha`,
 #'   `interval` (2.5% and 97.5% of \eqn{\alpha}{alpha}), `beta`, `draws` (`X`,
@@ -277,6 +380,30 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @inheritParams optcls
 #' @param lprec The prior precision \eqn{L_0} of the loadings and
 #'   intercepts (0, flat).
+#' @details
+#' \strong{Notation.} Respondents \eqn{i}, items \eqn{j}, categories \eqn{c = 1,
+#' \dots, C_j}{c = 1, ..., C_j} (the ordered levels of item \eqn{j}),
+#' latent \eqn{y^*_{ij}}{y*_ij}, factors \eqn{\phi_i \in
+#' \mathbb{R}^d}{phi_i in R^d}, loadings \eqn{\lambda_j}{lambda_j},
+#' cutpoints \eqn{\gamma_{jc}}{gamma_jc}.
+#'
+#' \strong{Algorithm.} Cowles's Metropolis-Hastings step for the cutpoints, then
+#' the Gibbs draws of \eqn{y^*}{y*}, the loadings and the factors, as
+#' above; `accept` reports the cutpoint acceptance rate after the
+#' burn-in.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} A normal latent response with unit variance and the
+#' probit
+#' thresholds; items conditionally independent given \eqn{\phi_i}{phi_i};
+#' identification only up to sign (and rotation with several
+#' dimensions), fixed by the reflection above.
+#'
 #' @return A list of class `ordirt`: `ideal` and `sd`, `disc` (items by
 #'   dimensions), `icept`, `cuts` (one vector per item, the first 0),
 #'   `accept` (cutpoint acceptance after the burn-in) and `nsamp`.
@@ -340,6 +467,30 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @param b0,B0 The prior mean and precision of \eqn{\beta}{beta}.
 #' @param anchor `NULL` (the largest first principal component score) or
 #'   the row kept on the positive side.
+#' @details
+#' \strong{Notation.} Members \eqn{j}, votes (cases) \eqn{k} in period \eqn{t(k)
+#' \in \{1, \dots, T\}}{t(k) in {1, ..., T}}, ideal points
+#' \eqn{\theta_{jt}}{theta_jt}; \eqn{SS} the sum of the squared steps of a
+#' member's path.
+#'
+#' \strong{Algorithm.} Each sweep: the latent \eqn{z_{jk}} from truncated
+#' normals;
+#' \eqn{(\alpha_k, \beta_k)}{(alpha_k, beta_k)} from their bivariate
+#' normal full conditional; each member's path by forward filtering and
+#' backward sampling; then the
+#' evolution variances when estimated.
+#' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
+#' no convergence test, so mixing must be checked by the user (several
+#' seeds, the draws where returned). Posterior summaries are the means
+#' and standard deviations (and, where returned, the 2.5 and 97.5 per
+#' cent quantiles) of the
+#' kept draws.
+#'
+#' \strong{Assumptions.} Votes independent given the parameters, a probit link,
+#' a
+#' Gaussian random walk of each ideal point; sign identification by the
+#' `anchor`.
+#'
 #' @return A list of class `dynirt`: `theta` and `sd` (members by
 #'   periods), `alpha`, `beta`, `tau2`, `periods`, `nsamp` and `anchor`.
 #' @references Martin, A. D. and Quinn, K. M. (2002). Dynamic ideal point
