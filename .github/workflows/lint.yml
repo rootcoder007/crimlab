@@ -41,6 +41,8 @@ jobs:
           fi
       - name: every source is in one group of the unity build
         run: python3 dev/unity.py check
+      - name: the references of the bindings are those of the help pages (dev/rdoc.R)
+        run: Rscript dev/rdoc.R check
 
       - name: the first page of the PDF manual lets its lines stretch
         run: |

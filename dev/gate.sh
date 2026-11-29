@@ -43,6 +43,9 @@ for s in $steps; do
     Rscript -e '.libPaths(c(commandArgs(TRUE)[1], .libPaths()))
       roxygen2::roxygenise()' "$srrlib" >/dev/null 2>&1 && say doc ok ||
       { say doc FAILED; rc=1; }
+    # the bindings' references, made from the pages just written
+    Rscript dev/rdoc.R check >/dev/null 2>&1 && say rdoc ok ||
+      { say rdoc "FAILED: run Rscript dev/rdoc.R"; rc=1; }
     clean ;;
   test)
     R CMD INSTALL --library="$lib" . >/dev/null 2>&1 || { say install FAILED; rc=1; }
