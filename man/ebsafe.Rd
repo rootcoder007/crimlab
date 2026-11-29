@@ -50,8 +50,8 @@ overdispersion parameter \eqn{k} of its negative binomial model: \eqn{
   \qquad \mathrm{Var}(N_i) = (1 - w_i) N_i,}{w = 1 / (1 + k P), N = w P
   + (1 - w) X, Var(N) = (1 - w) N,}
 the mean and variance of the gamma posterior of the site's mean over
-the period (Hauer, Harwood, Council and Griffith 2002; HSM equation
-4-26). The final-year estimate follows the HSM's yearly form
+the period (HSM equations C-8, C-9 and 4-26). The final-year
+estimate follows the HSM's yearly form
 (equations 4-25 to 4-32): \eqn{C_t = P_{it}/P_{i1}}, \eqn{N_{i1} = w_i
 P_{i1} + (1 - w_i) X_i / \sum_t C_t}, \eqn{N_{iY} = N_{i1} C_Y}, with
 \eqn{\mathrm{Var}(N_{iY}) = N_{iY} (1 - w_i) C_Y / \sum_t C_t}{Var =
@@ -71,16 +71,21 @@ lambda r (1 - w)}, the collisions expected after had nothing been done;
 \eqn{\lambda = \sum_i \lambda_i} and \eqn{V = \sum_i
 \mathrm{Var}(\lambda_i)},
 \deqn{\hat\theta = \frac{\pi / \lambda}{1 + V/\lambda^2}, \qquad
-  \mathrm{SD}(\hat\theta) = \frac{\sqrt{\hat\theta^2 (1/\pi +
-  V/\lambda^2)}}{1 + V/\lambda^2},}{theta = (pi / lambda) / (1 + V /
-  lambda^2), SD = sqrt(theta^2 (1 / pi + V / lambda^2)) / (1 + V /
-  lambda^2),}
-the index of effectiveness (below 1: fewer collisions than expected)
-with \eqn{\mathrm{Var}(\pi)} estimated by \eqn{\pi} (Poisson), as in
-Hauer's before-after method and the FHWA safety evaluations built on
-it; the interval is \eqn{\hat\theta \pm z\,\mathrm{SD}}{theta +- z SD}
-(normal approximation), and \code{chg} is \eqn{100(1 - \hat\theta)}{100 (1 -
-theta)} per cent fewer collisions.
+  \mathrm{Var}(\hat\theta) = \frac{(\pi/\lambda)^2 (1/\pi +
+  V/\lambda^2)}{(1 + V/\lambda^2)^2},}{theta = (pi / lambda) / (1 + V /
+  lambda^2), Var(theta) = (pi / lambda)^2 (1 / pi + V / lambda^2) / (1 +
+  V / lambda^2)^2,}
+the index of effectiveness (an odds ratio; below 1: fewer collisions
+than expected) and its variance with \eqn{\mathrm{Var}(\pi)} estimated
+by \eqn{\pi} (Poisson), as the Highway Safety Manual's EB before/after
+procedure computes them (chapter 9 and appendix 9A: equations 9A.1-1 to
+9A.1-13; the variance carries the unadjusted ratio \eqn{\pi/\lambda},
+its \eqn{OR'}). \code{sd} is its square root, the interval \eqn{\hat\theta
+\pm z\,\mathrm{SD}}{theta +- z SD} (normal approximation), and \code{chg}
+is \eqn{100(1 - \hat\theta)}{100 (1 - theta)} per cent fewer collisions
+(the manual's "safety effectiveness"). The manual's sample problem
+(section 9.10, 13 passing-lane sites: \eqn{\hat\theta = 0.695},
+SE 0.138, 30.5 per cent) is reproduced in the tests.
 }
 
 \section{Assumptions}{
@@ -110,20 +115,14 @@ ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
        after = d$year >= 2021)
 }
 \references{
-Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S. (2002).
-Estimating safety by the empirical Bayes method: a tutorial.
-\emph{Transportation Research Record}, 1784, 126-131.
-\doi{10.3141/1784-16}
-
-Hauer, E. (1997). \emph{Observational Before-After Studies in Road Safety}.
-Pergamon, Oxford. ISBN 978-0-08-043053-9.
-
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
-screening), section 4.4.2.11. AASHTO, Washington, DC.
-The formulas were checked against the pre-publication text of the
-manual (chapter 4 and the Part C appendix, "current as of April 6,
-2009"); page numbers of the printed edition were not checked.
+screening), section 4.4.2.11, and chapter 9 (safety effectiveness
+evaluation). AASHTO, Washington, DC.
+Checked against the published edition: chapter 4, equations 4-25 to
+4-32; Part C introduction, equations C-8 and C-9; Part C appendix,
+equations A-4 and A-5; chapter 9, section 9.10 and appendix 9A
+(equations 9A.1-1 to 9A.1-13).
 }
 \seealso{
 \code{\link[=crtrt]{crtrt()}} for screening by rates, \code{\link[=trfx]{trfx()}}, \code{\link[=enfal]{enfal()}}.

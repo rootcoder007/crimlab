@@ -28,10 +28,10 @@
 #' sqrt(R_a / M)} is the normal approximation to a Poisson count of mean
 #' \eqn{R_a M_i}, and \eqn{1/(2M_i)} its continuity correction. Worked
 #' case of the HSM: \eqn{R_a = 1.03}, MEV = 24.1 at 95 per cent, for which
-#' the HSM prints \eqn{R_c = 1.40}; the formula gives 1.391, the printed
-#' value carrying the rounding of its intermediate steps. The default level,
-#' 0.95, is the one
-#' the HSM's worked case uses; `p` gives \eqn{P} directly.
+#' the HSM prints \eqn{R_c = 1.40} (p. 4-39); the formula gives 1.391, the
+#' printed value carrying the rounding of its intermediate steps. The
+#' default level, 0.95, is the one the HSM's worked case uses; `p` gives
+#' \eqn{P} directly.
 #'
 #' @section Assumptions:
 #' Collisions at each site are Poisson with mean proportional to exposure
@@ -61,9 +61,8 @@
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening), section 4.4.2.5. AASHTO, Washington, DC.
-#'   The formulas were checked against the pre-publication text of the
-#'   manual (chapter 4 and the Part C appendix, "current as of April 6,
-#'   2009"); page numbers of the printed edition were not checked.
+#'   Checked against the published edition: chapter 4, equations 4-10
+#'   and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
 #' @seealso [trfx()] for exposures, [ebsafe()] for expected crashes with
 #'   regression to the mean, [enfal()].
 #' @examples
