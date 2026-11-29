@@ -23,6 +23,15 @@
 #' than two parts, or with values below 0 or not finite; `ps` below 0; an
 #' unknown `type`.
 #'
+#' @details
+#' \strong{Notation.} Rows \eqn{i}, parts \eqn{j = 1, \dots, d}{j = 1,
+#' ..., d}, closed parts \eqn{x_{ij}} as above.
+#'
+#' \strong{Algorithm.} Closed form, row by row.
+#'
+#' \strong{Assumptions.} The parts are a closed composition; zeros are
+#' handled only by the pseudocount, which changes the small parts' logs.
+#'
 #' @param x The compositions: a numeric matrix or data frame of numbers
 #'   from 0, one row per sample and one column per part, at least two
 #'   parts.
@@ -82,6 +91,17 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #' 1.11) give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6 and above 6 on the
 #' base-10 logarithm.
 #'
+#' @details
+#' \strong{Notation.} \eqn{m_{ki}}{m_ki}, \eqn{s_{ki}}{s_ki} the mean
+#' and standard deviation of measurement \eqn{i} under hypothesis
+#' \eqn{k}.
+#'
+#' \strong{Algorithm.} Closed form; the ratio is formed from the log
+#' likelihoods, so it is finite where both are.
+#'
+#' \strong{Assumptions.} Independent normal measurements under each
+#' hypothesis, with parameters known (from reference data).
+#'
 #' @param x The measurements: finite numbers.
 #' @param m1,s1 The mean and standard deviation of a measurement under H1:
 #'   one number each or one per measurement (`s1` positive).
@@ -136,6 +156,17 @@ preslr <- function(x, m1, s1, m2, s2) {
 #' Errors: `pres` or `mum` outside 0 to 1; `decay` not above 0 or above
 #' 1; \eqn{a + u = 0}{a + u = 0} (no stage is ever left); `states` not
 #' distinct labels; `start` not a stage; `steps` outside its range.
+#'
+#' @details
+#' \strong{Notation.} Transient stages \eqn{1, \dots, k}{1, ..., k}, the
+#' absorbing states skeletal and mummified, \eqn{P}, \eqn{Q}, \eqn{R},
+#' \eqn{N} as above.
+#'
+#' \strong{Algorithm.} \eqn{N} by solving \eqn{(I - Q) N = I}; the path
+#' is drawn step by step from `P`, until absorption or `steps`.
+#'
+#' \strong{Assumptions.} A time-homogeneous Markov chain with the
+#' probabilities given; not estimated, and not a dating method.
 #'
 #' @param pres The preservation: one number from 0 to 1.
 #' @param decay The chance to advance a stage without preservation: one
@@ -204,6 +235,17 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #' another number of rows; a design that is not of full rank; `pm` or
 #' `psd` neither one number nor one per term, or `psd` not positive;
 #' `grp` with fewer than two groups; `level` outside 0 to 1.
+#'
+#' @details
+#' \strong{Notation.} Cases \eqn{i}, design \eqn{X} (\eqn{n \times p}{n x
+#' p}), groups \eqn{j}, as above.
+#'
+#' \strong{Algorithm.} Closed form: the least-squares fit for \eqn{s^2},
+#' the normal posterior, then the moment estimate of \eqn{\tau^2}{tau2}.
+#'
+#' \strong{Assumptions.} A linear model with independent normal errors of
+#' one variance (fixed at its estimate), normal priors, and group effects
+#' independent of the predictors.
 #'
 #' @param y The outcome: finite numbers, at least two cases. A `clpre` list
 #'   from [clprep()] is taken too (the `taph-*` presets): its elements fill
@@ -280,6 +322,11 @@ tpbhm <- function(y, x, grp = NULL, pm = 0, psd = 10, level = 0.95) {
 #' The negative covariances are forced by the closure, not by any
 #' relation between the parts. Very small concentrations can give
 #' shares that underflow to 0 in double precision.
+#'
+#' \strong{Notation, algorithm and assumptions.} As in the display: one
+#' gamma draw per part and row, no iteration; the Dirichlet law has a
+#' single concentration per part, so it cannot give arbitrary
+#' correlations between parts.
 #'
 #' @param n The number of compositions: a whole number from 1 to
 #'   2147483647.
