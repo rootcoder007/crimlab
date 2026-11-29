@@ -1125,8 +1125,8 @@ ncvdf <- function(
 #'   Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (n.d.).
 #'   *Users' Guide to the National Crime Victimization Survey (NCVS)
 #'   Generalized Variance Functions*. RTI International, for the Bureau of
-#'   Justice Statistics, Washington, DC. Appendices B (GVF parameters, 1993-2014)
-#'   and C (2-year correlations, 1993-2014, tables C-1 to C-4).
+#'   Justice Statistics, Washington, DC. Appendices B (GVF parameters,
+#'   1993-2014) and C (2-year correlations, 1993-2014, tables C-1 to C-4).
 #'
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
@@ -1604,8 +1604,22 @@ ncvst <- function(
 #' them as an SVG document with the package's style, the intervals as
 #' bands.
 #'
+#' What is drawn. `"trend"`: horizontal axis the year (or the pool of
+#' years, labelled "Years"); vertical axis the estimate in the unit of the
+#' first of the columns `rate` (per 1,000), `total` (victimizations), `pc`
+#' (percent of victimizations), `prev` (percent victimized) or `incident`
+#' (incidents) that `x` has; one line with points per group (`series`),
+#' the groups offset sideways by 0.06 of a year so their intervals do not
+#' overlap; each interval a vertical segment from `lo` to `hi`, drawn only
+#' where both are finite; the key at the top right when there are groups
+#' or flags. `"cmp"`: one point per row, `x`'s value horizontally and
+#' `y`'s vertically, both percent relative standard errors (from 0 to the
+#' largest) or both p-values (from 0 to 1), with the dashed line
+#' \eqn{y = x}{y = x}; no key.
+#'
 #' The plot draws with the package's style ([plotopt()], [blpal()]):
-#' groups differ in colour, line type and point shape.
+#' groups differ in colour, line type and point shape; the graphics
+#' parameters are restored on exit.
 #'
 #' Errors: `x` (or `y`) not a result of these functions with the columns
 #' the plot needs; `y` missing for `type = "cmp"`, or with other rows than
@@ -1620,9 +1634,10 @@ ncvst <- function(
 #' @param main `NULL` (a title from the data) or the title.
 #' @param col `NULL` or colours, which override the palette.
 #' @param pal `NULL` (the session palette) or a palette of [blpal()].
-#' @return Invisibly, the data drawn: for `"trend"`, `x` (the year or
-#'   pool), `series`, `y` (the estimate), `lo`, `hi` and `flag`; for
-#'   `"cmp"`, `x` and `y`.
+#' @return Invisibly, a data frame of the data drawn: for `"trend"`, `x`
+#'   (the year or pool), `series` (the group), `y` (the estimate, in the
+#'   unit above), `lo`, `hi` and `flag` (logical); for `"cmp"`, `x` and `y`
+#'   (numeric, the two methods' values row by row).
 #' @references
 #'   Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,
 #'   M., Smiley-McDonald, H. and Krebs, C. (2015). *Evaluation of Direct
