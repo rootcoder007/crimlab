@@ -49,7 +49,7 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     >>> r = cartr(x=[[0.1, 1.2], [0.4, -0.3], [-1.1, 0.8], [0.9, 0.2], [-0.5, -1.4], [1.3, 0.6],
     ... [-0.2, 0.1], [0.7, -0.9]], y=["a", "b", "a", "b", "a", "b", "a", "b"], minsplit=2)
     >>> list(r)
-    ['tree', 'cptab', 'cp', 'pred', 'type']
+    ['tree', 'cptab', 'cp', 'pred', 'type', 'mdl']
     """
     return jcall("cartr", x=x, y=y, w=w, prior=prior, loss=loss, crit=crit, minsplit=minsplit,
                  minbkt=minbkt, maxdepth=maxdepth, cp=cp, maxcat=maxcat, fold=fold, rule=rule,
@@ -127,7 +127,8 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     >>> r = sgbst(x=[[0.1, 1.2], [0.4, -0.3], [-1.1, 0.8], [0.9, 0.2], [-0.5, -1.4], [1.3, 0.6],
     ... [-0.2, 0.1], [0.7, -0.9]], y=[0, 1, 0, 1, 0, 1, 0, 1], ntree=5, minnode=1)
     >>> list(r)
-    ['f0', 'fit', 'pred', 'dev', 'cvtab', 'ntree', 'shr', 'nsplit', 'fam', 'lev', 'infl']
+    ['f0', 'fit', 'pred', 'dev', 'cvtab', 'cvpath', 'ntree', 'shr', 'nsplit', 'fam', 'lev',
+     'infl', 'mdl']
     """
     return jcall("sgbst", x=x, y=y, fam=fam, alpha=alpha, w=w, ntree=ntree, shr=shr,
                  nsplit=nsplit, bag=bag, minnode=minnode, fold=fold, newx=newx, seed=seed)
@@ -160,7 +161,7 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
     >>> r = svmfit(x=[[0.1, 1.2], [0.4, -0.3], [-1.1, 0.8], [0.9, 0.2], [-0.5, -1.4],
     ... [1.3, 0.6], [-0.2, 0.1], [0.7, -0.9]], y=["a", "b", "a", "b", "a", "b", "a", "b"])
     >>> list(r)
-    ['dec', 'class', 'pred', 'sv', 'coef', 'rho', 'obj', 'iter', 'conv', 'conf']
+    ['dec', 'class', 'pred', 'sv', 'coef', 'rho', 'obj', 'iter', 'conv', 'conf', 'mdl']
     """
     return jcall("svmfit", x=x, y=y, cost=cost, gamma=gamma, cw=cw, w=w, eps=eps, maxit=maxit,
                  newx=newx)
@@ -193,7 +194,7 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     ... [1.3, 0.6], [-0.2, 0.1], [0.7, -0.9]], y=[1.1, 0.2, -0.4, 0.9, -1.0, 1.5, 0.0,
     ... 0.3], decay=0.1)
     >>> list(r)
-    ['fit', 'pred', 'wts', 'value', 'iter', 'conv']
+    ['fit', 'pred', 'wts', 'value', 'iter', 'conv', 'mdl']
     """
     return jcall("mlpfit", x=x, y=y, size=size, fam=fam, decay=decay, w=w, wts=wts, rang=rang,
                  maxit=maxit, abstol=abstol, reltol=reltol, newx=newx, seed=seed)
