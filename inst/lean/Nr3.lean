@@ -97,6 +97,8 @@ points are kept. -/
 def visit (cl : ℕ → ℤ) (b : ℕ) : ℕ → ℤ :=
   if 0 ≤ cl b then cl else if core b || border then Function.update cl b k else cl
 
+/-- dbscn(): a visit leaves the label of a point already in a cluster
+unchanged. -/
 theorem visit_keep (cl : ℕ → ℤ) (b c : ℕ) (h : 0 ≤ cl c) : visit core border k cl b c = cl c := by
   unfold visit
   split_ifs with h1 h2
@@ -118,6 +120,7 @@ theorem fold_keep (N : List ℕ) : ∀ (cl : ℕ → ℤ) (c : ℕ), 0 ≤ cl c 
     rw [List.foldl_cons, ih _ c (by rw [visit_keep core border k cl b c h]; exact h),
       visit_keep core border k cl b c h]
 
+/-- dbscn(): a visited core or border point gets a cluster label from 0. -/
 theorem visit_lab (hk : 0 ≤ k) (cl : ℕ → ℤ) (b : ℕ) (hb : core b = true ∨ border = true) :
     0 ≤ visit core border k cl b b := by
   unfold visit

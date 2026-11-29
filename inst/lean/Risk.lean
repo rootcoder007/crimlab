@@ -37,6 +37,7 @@ def psi (a b : ℝ) : ℝ := if b < a then 1 else if a = b then 1 / 2 else 0
 /-- The area under the curve: the mean of psi over cases and controls. -/
 def auc (s : Fin m → ℝ) (t : Fin n → ℝ) : ℝ := (∑ i, ∑ j, psi (s i) (t j)) / (m * n)
 
+/-- The pair score ψ (1, 1/2 or 0) lies in [0, 1]. -/
 theorem psi_mem (a b : ℝ) : 0 ≤ psi a b ∧ psi a b ≤ 1 := by
   unfold psi
   split_ifs <;> constructor <;> norm_num

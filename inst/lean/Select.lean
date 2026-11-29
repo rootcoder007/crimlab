@@ -54,11 +54,14 @@ def fails (S : Finset Ω) : ℝ := ∑ i ∈ S, P.w i * P.y i
 def rate (S : Finset Ω) : ℝ := fails P S / mass P S
 
 omit [DecidableEq Ω] in
+/-- The weight of a set of defendants is not negative. -/
 theorem mass_nonneg (S : Finset Ω) : 0 ≤ mass P S := sum_nonneg (fun i _ => P.w_nonneg i)
 omit [DecidableEq Ω] in
+/-- The weighted failures of a set are not negative. -/
 theorem fails_nonneg (S : Finset Ω) : 0 ≤ fails P S :=
   sum_nonneg (fun i _ => mul_nonneg (P.w_nonneg i) (by rcases P.y01 i with h | h <;> simp [h]))
 omit [DecidableEq Ω] in
+/-- A set's weighted failures are at most its weight. -/
 theorem fails_le_mass (S : Finset Ω) : fails P S ≤ mass P S :=
   sum_le_sum (fun i _ => by rcases P.y01 i with h | h <;> simp [h, P.w_nonneg i])
 
@@ -79,6 +82,7 @@ theorem fails_split (M R : Finset Ω) : fails P M = fails P (M ∩ R) + fails P 
   unfold fails
   rw [← filter_mem_eq_inter, sdiff_eq_filter, sum_filter_add_sum_filter_not]
 
+/-- Mass splits over the observed and the unobserved part of a set. -/
 theorem mass_split (M R : Finset Ω) : mass P M = mass P (M ∩ R) + mass P (M \ R) := by
   unfold mass
   rw [← filter_mem_eq_inter, sdiff_eq_filter, sum_filter_add_sum_filter_not]
@@ -160,6 +164,7 @@ theorem interval_width_antitone (M R R' : Finset Ω) (hRR : R ⊆ R') (hM : 0 < 
 def Nested (release : ℕ → Finset Ω) : Prop := ∀ k, release k ⊆ release (k + 1)
 
 omit [Fintype Ω] [DecidableEq Ω] in
+/-- Nested release sets: an earlier judge's set lies in every later one's. -/
 theorem nested_mono {release : ℕ → Finset Ω} (h : Nested release) {j k : ℕ} (hjk : j ≤ k) :
     release j ⊆ release k := by
   induction hjk with
@@ -185,6 +190,8 @@ theorem chain_width_antitone {release : ℕ → Finset Ω} (h : Nested release) 
   intro j k hjk
   exact interval_width_antitone P M (release j) (release k) (nested_mono h hjk) hM
 
+/-- sellab(): the identified interval of a rule has width 0 exactly when the
+rule's set is released by judge k. -/
 theorem chain_width_zero_iff {release : ℕ → Finset Ω} (k : ℕ) (M : Finset Ω)
     (hpos : ∀ i, 0 < P.w i) (hM : 0 < mass P M) :
     mass P (M \ release k) / mass P M = 0 ↔ M ⊆ release k := by

@@ -205,6 +205,7 @@ def pop (p : P) : List P → List P
   | b :: a :: t => if o a b p ≤ 0 then pop p (a :: t) else b :: a :: t
   | l => l
 
+/-- cvhull(): the left-turn condition of a chain holds for its tail. -/
 theorem ok_tail {c : P} : ∀ {l : List P}, ok o (c :: l) → ok o l
   | [], _ => by simp [ok]
   | [_], _ => by simp [ok]
@@ -374,6 +375,8 @@ def helm (k i : ℕ) : ℝ :=
   if i ≤ k then 1 / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2))
   else if i = k + 1 then -((k : ℝ) + 1) / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2)) else 0
 
+/-- evfilt(): the first k + 1 entries of the Helmert row k sum to (k + 1) /
+√((k + 1)(k + 2)). -/
 theorem helm_head (k : ℕ) :
     ∑ i ∈ range (k + 1), helm k i = ((k : ℝ) + 1) * (1 / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2))) := by
   rw [sum_congr rfl fun i hi => by rw [helm, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hi))]]
@@ -386,6 +389,7 @@ theorem helm_sum (k : ℕ) : ∑ i ∈ range (k + 2), helm k i = 0 := by
   simp only [helm, show ¬ (k + 1 ≤ k) by omega, ite_false, ite_true]
   ring
 
+/-- evfilt(): their squares sum to (k + 1) / ((k + 1)(k + 2)). -/
 theorem helm_head_sq (k : ℕ) :
     ∑ i ∈ range (k + 1), helm k i ^ 2 =
       ((k : ℝ) + 1) * (1 / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2))) ^ 2 := by

@@ -40,6 +40,7 @@ def loss (Se St B : ℝ) : ℝ := (1 - B) ^ 2 * Se + B ^ 2 * St
 /-- The shrinkage factor that minimises it. -/
 def bstar (Se St : ℝ) : ℝ := Se / (Se + St)
 
+/-- ebshr(): the shrinkage weight S_e / (S_e + S_t) lies in [0, 1]. -/
 theorem bstar_mem (Se St : ℝ) (he : 0 ≤ Se) (ht : 0 ≤ St) (hp : 0 < Se + St) :
     0 ≤ bstar Se St ∧ bstar Se St ≤ 1 := by
   unfold bstar
@@ -54,12 +55,16 @@ theorem loss_gap (Se St B : ℝ) (hp : 0 < Se + St) :
   field_simp
   ring
 
+/-- ebshr(): the weight S_e / (S_e + S_t) minimises the mean squared error (1
+− B)² S_e + B² S_t. -/
 theorem bstar_min (Se St B : ℝ) (hp : 0 < Se + St) :
     loss Se St (bstar Se St) ≤ loss Se St B := by
   rw [loss_gap Se St B hp]
   have : 0 ≤ (Se + St) * (B - bstar Se St) ^ 2 := mul_nonneg hp.le (sq_nonneg _)
   linarith
 
+/-- ebshr(): the shrunk estimate's error is at most the raw estimate's error
+S_e. -/
 theorem bstar_le_raw (Se St : ℝ) (hp : 0 < Se + St) :
     loss Se St (bstar Se St) ≤ Se := by
   have h := bstar_min Se St 0 hp
@@ -95,12 +100,15 @@ variable {ι : Type*} [Fintype ι]
 def dissim (a b : ι → ℝ) : ℝ :=
   (∑ i, |a i / (∑ j, a j) - b i / (∑ j, b j)|) / 2
 
+/-- dissix(): the index of dissimilarity is not negative. -/
 theorem dissim_nonneg (a b : ι → ℝ) : 0 ≤ dissim a b := by
   unfold dissim
   have : 0 ≤ ∑ i, |a i / (∑ j, a j) - b i / (∑ j, b j)| :=
     Finset.sum_nonneg (fun i _ => abs_nonneg _)
   linarith
 
+/-- dissix(): for counts from 0 with positive totals the index of
+dissimilarity is at most 1. -/
 theorem dissim_le_one (a b : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i)
     (hA : 0 < ∑ j, a j) (hB : 0 < ∑ j, b j) : dissim a b ≤ 1 := by
   unfold dissim

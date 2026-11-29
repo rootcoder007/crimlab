@@ -37,6 +37,8 @@ def D (E r δ : ℝ) : ℝ := E * r * (1 + δ)
 /-- Darkness count. -/
 def N (E r : ℝ) : ℝ := E * r
 
+/-- vodtst(), vodprp(): the odds ratio of stops to the veil benchmark is (1 +
+δ₁)/(1 + δ₂), free of exposure and offending rates. -/
 theorem odds_ratio_identifies_bias (E₁ E₂ r₁ r₂ δ₁ δ₂ : ℝ)
     (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hδ₂ : 0 ≤ δ₂) :
     (D E₁ r₁ δ₁ / D E₂ r₂ δ₂) / (N E₁ r₁ / N E₂ r₂) = (1 + δ₁) / (1 + δ₂) := by

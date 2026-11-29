@@ -45,12 +45,17 @@ def lowerBound : ℝ := (∑ i, t i + ∑ j, a j) / ((n : ℝ) + m)
 /-- Mean elapsed age of the pending cases. -/
 def pendingAge : ℝ := (∑ j, a j) / m
 
+/-- losbnd(): the mean that counts pending cases at their age so far is at
+most the true mean of all cases. Not covered: an upper bound (see
+no_upper_bound). -/
 theorem true_mean_ge (hu : ∀ j, a j ≤ u j) : lowerBound t a ≤ trueMean t u := by
   unfold lowerBound trueMean
   apply div_le_div_of_nonneg_right _ (by positivity)
   have := sum_le_sum (fun j (_ : j ∈ univ) => hu j)
   linarith
 
+/-- losbnd(): the lower bound exceeds the disposed-case mean by the pending
+share times (mean pending age − disposed mean). -/
 theorem lower_bound_sub (hn : 0 < n) (hm : 0 < m) :
     lowerBound t a - disposedMean t = (m / ((n : ℝ) + m)) * (pendingAge a - disposedMean t) := by
   unfold lowerBound disposedMean pendingAge

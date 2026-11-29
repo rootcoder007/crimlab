@@ -48,9 +48,11 @@ def et (a : ℝ) (k : ℕ) : ℝ := a ^ k / k.factorial
 /-- The truncated exponential series ∑_{j ≤ k} a^j / j!. -/
 def es (a : ℝ) (k : ℕ) : ℝ := ∑ j ∈ range (k + 1), et a j
 
+/-- The term a^k / k! is not negative for a from 0. -/
 lemma et_nonneg {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 ≤ et a k := by
   unfold et; positivity
 
+/-- a^(k+1) / (k+1)! = a (a^k / k!) / (k + 1). -/
 lemma et_succ (a : ℝ) (k : ℕ) : et a (k + 1) = a * et a k / (k + 1) := by
   unfold et
   rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
@@ -58,12 +60,16 @@ lemma et_succ (a : ℝ) (k : ℕ) : et a (k + 1) = a * et a k / (k + 1) := by
   push_cast
   field_simp
 
+/-- The truncated exponential series is positive for a from 0 (its first term
+is 1). -/
 lemma es_pos {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 < es a k := by
   have h0 : et a 0 ≤ es a k :=
     single_le_sum (f := et a) (fun j _ => et_nonneg ha j) (by simp : 0 ∈ range (k + 1))
   have : et a 0 = 1 := by simp [et]
   linarith
 
+/-- The truncated exponential series up to k + 1 adds the term a^(k+1) /
+(k+1)!. -/
 lemma es_succ (a : ℝ) (k : ℕ) : es a (k + 1) = es a k + et a (k + 1) := by
   unfold es; rw [sum_range_succ]
 
@@ -90,6 +96,7 @@ theorem eb_mem {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 ≤ eb a k ∧ eb a k ≤ 
     rw [eb]
     exact ⟨div_nonneg hy hd.le, (div_le_one hd).2 (by linarith)⟩
 
+/-- a B(k) ≥ a − (k + 1): the inequality that makes Erlang B decrease in k. -/
 lemma eb_gap {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : a - (k + 1) ≤ a * eb a k := by
   induction k with
   | zero => simp [eb]

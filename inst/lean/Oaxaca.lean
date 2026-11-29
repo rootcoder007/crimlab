@@ -30,9 +30,11 @@ variable {p : ℕ}
 
 def dot (x b : Fin p → ℝ) : ℝ := ∑ j, x j * b j
 
+/-- The dot product is linear in its first argument: (x − y)·b = x·b − y·b. -/
 theorem dot_sub_left (x y b : Fin p → ℝ) : dot (x - y) b = dot x b - dot y b := by
   unfold dot; rw [← sum_sub_distrib]; apply sum_congr rfl; intro j _; simp [sub_mul]
 
+/-- The dot product is linear in its second argument: x·(b − c) = x·b − x·c. -/
 theorem dot_sub_right (x b c : Fin p → ℝ) : dot x (b - c) = dot x b - dot x c := by
   unfold dot; rw [← sum_sub_distrib]; apply sum_congr rfl; intro j _; simp [mul_sub]
 
@@ -51,12 +53,18 @@ def explainedA : ℝ := dot (G.xA - G.xB) G.bA
 def unexplainedB : ℝ := dot G.xB (G.bA - G.bB)
 def interaction : ℝ := dot (G.xA - G.xB) (G.bA - G.bB)
 
+/-- oaxbd(): the gap is the part explained at B's coefficients plus the part
+unexplained at A's means. -/
 theorem twofold_B : G.yA - G.yB = explainedB G + unexplainedA G := by
   unfold explainedB unexplainedA; rw [G.yA_eq, G.yB_eq, dot_sub_left, dot_sub_right]; ring
 
+/-- oaxbd(): the gap is the part explained at A's coefficients plus the part
+unexplained at B's means. -/
 theorem twofold_A : G.yA - G.yB = explainedA G + unexplainedB G := by
   unfold explainedA unexplainedB; rw [G.yA_eq, G.yB_eq, dot_sub_left, dot_sub_right]; ring
 
+/-- oaxbd(): the gap is explained plus unexplained plus interaction
+(Daymont-Andrisani threefold form). -/
 theorem threefold : G.yA - G.yB = explainedB G + unexplainedB G + interaction G := by
   unfold explainedB unexplainedB interaction
   rw [G.yA_eq, G.yB_eq, dot_sub_left, dot_sub_right, dot_sub_left, dot_sub_right, dot_sub_right]; ring
@@ -65,6 +73,8 @@ theorem threefold : G.yA - G.yB = explainedB G + unexplainedB G + interaction G 
 theorem reference_dependence : explainedA G - explainedB G = interaction G := by
   unfold explainedA explainedB interaction; rw [dot_sub_right]
 
+/-- oaxbd(): the two reference choices give the same explained part exactly
+when the interaction is 0. -/
 theorem explained_eq_iff : explainedA G = explainedB G ↔ interaction G = 0 := by
   rw [← reference_dependence]; constructor <;> intro h <;> linarith
 

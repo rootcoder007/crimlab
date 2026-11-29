@@ -57,20 +57,26 @@ def fpr : ℝ := T.fp / (T.fp + T.tn)
 /-- False negative rate. -/
 def fnr : ℝ := T.fn / (T.tp + T.fn)
 
+/-- The total of a confusion table with positive cells is positive. -/
 theorem total_pos : 0 < T.total := by
   unfold total; have := T.tp_pos; have := T.fp_pos; have := T.fn_pos; have := T.tn_pos; linarith
 
+/-- The prevalence of a table with true negatives is below 1. -/
 theorem p_lt_one : T.p < 1 := by
   unfold p; rw [div_lt_one T.total_pos]; unfold total; have := T.fp_pos; have := T.tn_pos; linarith
 
+/-- The positive predictive value of a table with true positives is positive. -/
 theorem ppv_pos : 0 < T.ppv := by unfold ppv; have := T.tp_pos; have := T.fp_pos; positivity
 
+/-- 1 − PPV = FP / (TP + FP). -/
 theorem one_sub_ppv : 1 - T.ppv = T.fp / (T.tp + T.fp) := by
   unfold ppv; have := T.tp_pos; have := T.fp_pos; field_simp; ring
 
+/-- 1 − FNR = TP / (TP + FN), the sensitivity. -/
 theorem one_sub_fnr : 1 - T.fnr = T.tp / (T.tp + T.fn) := by
   unfold fnr; have := T.tp_pos; have := T.fn_pos; field_simp; ring
 
+/-- 1 − prevalence = (FP + TN) / total. -/
 theorem one_sub_p : 1 - T.p = (T.fp + T.tn) / T.total := by
   unfold p total; have := T.tp_pos; have := T.fp_pos; have := T.fn_pos; have := T.tn_pos
   field_simp; ring

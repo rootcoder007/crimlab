@@ -26,6 +26,8 @@ namespace Crimlab.Hazard
 /-- Period-2 hazard among survivors when a share `w` of survivors is high-risk. -/
 def survivorHazard (h l w : ℝ) : ℝ := w * h + (1 - w) * l
 
+/-- hzdsel(): the hazard of a mixed group rises with the share of its
+high-hazard members. -/
 theorem survivor_hazard_mono (h l w₁ w₂ : ℝ) (hl : l < h) (hw : w₁ < w₂) :
     survivorHazard h l w₁ < survivorHazard h l w₂ := by
   unfold survivorHazard; nlinarith
