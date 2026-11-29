@@ -209,4 +209,76 @@ theorem scan_up (P : ℕ → Prop) (hP : ∀ c, P c → P (c + 1)) (c : ℕ) (hc
   | base => exact hc
   | succ d _ ih => exact hP d ih
 
+/-! ### From the specification (wops.MAP.md), before the code
+
+The statements below follow the formulas of the specification of srfac(),
+ptstaf(), trfx(), crtrt() and ebsafe(); recheck each against the code when
+the function is committed, before its rows enter the proof table. -/
+
+/-- srfac(): the shift-relief factor 365 L / (365 L − T) of a post of shift
+length L with T hours off per officer per year is at least 1 when
+0 ≤ T < 365 L. -/
+theorem srf_ge_one (L T : ℝ) (hT : 0 ≤ T) (hTL : T < 365 * L) : 1 ≤ 365 * L / (365 * L - T) := by
+  rw [le_div_iff₀ (by linarith)]
+  linarith
+
+/-- srfac(): more hours off never lower the relief factor. -/
+theorem srf_mono (L T T' : ℝ) (hT' : T' < 365 * L) (h : T ≤ T') (hL : 0 < L) :
+    365 * L / (365 * L - T) ≤ 365 * L / (365 * L - T') :=
+  div_le_div_of_nonneg_left (by positivity) (by linarith) (by linarith)
+
+/-- srfac(): (24 / L) SRF officers per post fill it around the clock: on
+duty they give (24 / L) SRF (365 L − T) = 24 · 365 hours a year. -/
+theorem srf_post (L T : ℝ) (hL : L ≠ 0) (hTL : 365 * L - T ≠ 0) :
+    24 / L * (365 * L / (365 * L - T)) * (365 * L - T) = 24 * 365 := by
+  rw [mul_assoc, div_mul_cancel₀ _ hTL]
+  field_simp
+
+/-- ptstaf(): the officers ⌈x⌉₊ (x the officers the workload needs) are the
+least whole number that is at least x. -/
+theorem staff_ceil (x : ℝ) : x ≤ ⌈x⌉₊ ∧ ∀ N : ℕ, x ≤ N → ⌈x⌉₊ ≤ N :=
+  ⟨Nat.le_ceil x, fun _ h => Nat.ceil_le.mpr h⟩
+
+/-- trfx(): vehicle-kilometres AADT × length × days add up over sections:
+the exposure of a route is the sum of its sections' exposures. -/
+theorem vkt_add {n : ℕ} (aadt len : Fin n → ℝ) (days : ℝ) :
+    ∑ i, aadt i * len i * days = days * ∑ i, aadt i * len i := by
+  rw [mul_sum]
+  exact sum_congr rfl fun i _ => by ring
+
+/-- crtrt(): the critical rate R_a + P √(R_a / M) + 1 / (2 M) exceeds the
+average rate R_a for P ≥ 0 and exposure M > 0. -/
+theorem crit_gt (Ra P M : ℝ) (hP : 0 ≤ P) (hM : 0 < M) :
+    Ra < Ra + P * Real.sqrt (Ra / M) + 1 / (2 * M) := by
+  have := mul_nonneg hP (Real.sqrt_nonneg (Ra / M))
+  have : 0 < 1 / (2 * M) := by positivity
+  linarith
+
+/-- crtrt(): more exposure lowers the critical rate towards R_a. -/
+theorem crit_anti (Ra P M M' : ℝ) (hR : 0 ≤ Ra) (hP : 0 ≤ P) (hM : 0 < M) (h : M ≤ M') :
+    Ra + P * Real.sqrt (Ra / M') + 1 / (2 * M') ≤ Ra + P * Real.sqrt (Ra / M) + 1 / (2 * M) := by
+  have h1 : Real.sqrt (Ra / M') ≤ Real.sqrt (Ra / M) :=
+    Real.sqrt_le_sqrt (div_le_div_of_nonneg_left hR hM h)
+  have h2 : 1 / (2 * M') ≤ 1 / (2 * M) := one_div_le_one_div_of_le (by positivity) (by linarith)
+  nlinarith
+
+/-- ebsafe(): the weight w = 1 / (1 + k P) of the model prediction lies in
+(0, 1) for overdispersion k > 0 and prediction P > 0. -/
+theorem eb_w_mem (k P : ℝ) (hk : 0 < k) (hP : 0 < P) : 0 < 1 / (1 + k * P) ∧ 1 / (1 + k * P) < 1 := by
+  have : 0 < k * P := mul_pos hk hP
+  exact ⟨by positivity, (div_lt_one (by linarith)).2 (by linarith)⟩
+
+/-- ebsafe(): the estimate w P + (1 − w) X, w in [0, 1], lies between the
+observed count X and the prediction P. -/
+theorem eb_between (w P X : ℝ) (h0 : 0 ≤ w) (h1 : w ≤ 1) :
+    min X P ≤ w * P + (1 - w) * X ∧ w * P + (1 - w) * X ≤ max X P := by
+  constructor
+  · have := min_le_left X P; have := min_le_right X P; nlinarith
+  · have := le_max_left X P; have := le_max_right X P; nlinarith
+
+/-- ebsafe(): the variance (1 − w) N_EB is not negative for w ≤ 1 and
+N_EB ≥ 0. -/
+theorem eb_var_nonneg (w N : ℝ) (h1 : w ≤ 1) (hN : 0 ≤ N) : 0 ≤ (1 - w) * N :=
+  mul_nonneg (by linarith) hN
+
 end Crimlab.Ops
