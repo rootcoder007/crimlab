@@ -22,7 +22,8 @@
 #' @param html `NA` (the default) to read each element as HTML when it
 #'   holds markup (a `<` followed by a letter, `/` or `!`), `TRUE` or
 #'   `FALSE` to say.
-#' @return A character vector the length of `x`, in UTF-8.
+#' @return A character vector the length of `x`, in UTF-8: the text of
+#'   each element, its lines separated by `"\n"`; `NA` where `x` is `NA`.
 #' @examples
 #' ovrtxt("<h2>The Team</h2><p>Number of investigators assigned: 3</p>")
 #' ovrtxt("<p>WO\n#1 Interviewed</p><p>WO&nbsp;#2 Interviewed</p>")
@@ -109,9 +110,25 @@ ovrdte <- function(x) {
 #' for charges, the director's name, the municipality, the injuries and
 #' the provisions considered.
 #'
-#' @param preset The name of a preset: `"siu"`.
-#' @return A data frame with one row per field: `name`, `rule`, `cue`,
-#'   `alt`, `sect` and `desc` (what the field records).
+#' The schema is read by [ovrpar()] (every column but `desc`) and by
+#' [ovrchk()] (`name` and `rule`); the `name` column gives the column
+#' names of the table [ovrpar()] returns. The `"siu"` preset has 17
+#' fields: `case_number`, `police_service`, `date_of_incident_iso`,
+#' `date_siu_notified_iso`, `date_of_director_decision_iso`,
+#' `siu_investigators`, `siu_forensics_investigators`,
+#' `number_of_witness_officials`, `number_of_civilian_witnesses`,
+#' `number_of_subject_officials`, `age_affected`, `sex_gender_affected`,
+#' `charges_recommended`, `directors_name`, `location_of_call`,
+#' `specific_injuries` and `relevant_legislation`. No report text ships
+#' with the package; the schema holds only the cue phrases.
+#'
+#' @param preset The name of a preset: `"siu"` (the default and the only
+#'   one).
+#' @return A data frame with one row per field and six character columns:
+#'   `name`, `rule` (one of the rules above), `cue` and `alt` (phrases
+#'   separated by `"|"`, `""` for none), `sect` (headings separated by
+#'   `"|"`, `""` for the whole report) and `desc` (what the field
+#'   records).
 #' @examples
 #' s <- ovrsch()
 #' s[, c("name", "rule")]
@@ -146,7 +163,8 @@ ovrsch <- function(preset = "siu") {
 #' @inheritParams ovrtxt
 #' @param x The reports: their pages (HTML) or texts, a character vector.
 #' @param schema The fields: a data frame with the character columns
-#'   `name`, `rule`, `cue`, `alt` and `sect`, as [ovrsch()] gives them.
+#'   `name`, `rule`, `cue`, `alt` and `sect`, as [ovrsch()] gives them (default
+#'   `ovrsch()`, the SIU preset).
 #' @return A data frame with one row per report and one column per field,
 #'   in the order of `schema`; a row of `NA` for a report that is `NA`.
 #' @examples
@@ -203,17 +221,22 @@ ovrpar <- function(x, schema = ovrsch(), html = NA) {
 #'
 #' Tags and headings are matched as written; `term` in any case. The
 #' defaults are the words of Canadian oversight bodies; give a body's own
-#' (`tag = "AI"`, `term = "agent impliqué"` for a French report).
+#' (for a French report, `tag = "AI"` and as `term` the French words
+#' for a subject official).
 #'
 #' @inheritParams ovrtxt
 #' @param x The reports: pages (HTML) or texts, a character vector.
-#' @param tag The tag of a subject official in the report: one text.
-#' @param term The words for a subject official, singular: text.
-#' @param wtag The tag of a witness official: one text.
-#' @param head The headings of the roster of subject officials: text.
-#' @return A data frame with one row per report: `count` (whole number,
-#'   `NA` when unresolved), `rule` (1 to 6, as above) and `reason` (the
-#'   rule and the words it read).
+#' @param tag The tag of a subject official in the report: one text
+#'   (default `"SO"`).
+#' @param term The words for a subject official, singular: text (default
+#'   `c("subject official", "subject officer")`).
+#' @param wtag The tag of a witness official: one text (default `"WO"`).
+#' @param head The headings of the roster of subject officials: text
+#'   (default `c("Subject Officials", "Subject Officers")`).
+#' @return A data frame with one row per report: `count` (integer, `NA`
+#'   when unresolved), `rule` (integer 1 to 6, as above) and `reason`
+#'   (character, the rule and the words it read); all three `NA` for a
+#'   report that is `NA`.
 #' @examples
 #' ovrsoc(c("Subject Officials\nSO #1 Interviewed\nSO #2 Declined",
 #'          "Two subject officials were designated.",
@@ -259,9 +282,9 @@ ovrsoc <- function(x, tag = "SO", term = c("subject official",
 #'   named list of character vectors (one group each), or a character
 #'   vector (each word a group of its own).
 #' @return A data frame with one row per report: a logical column per
-#'   group (`TRUE` when the report holds a word of it; `NA` for a report
-#'   that is `NA`) and `terms`, the words found, in the order of `vocab`,
-#'   separated by `"; "`.
+#'   group, named by the group (`TRUE` when the report holds a word of it;
+#'   `NA` for a report that is `NA`) and `terms` (character), the words
+#'   found, in the order of `vocab`, separated by `"; "` (`""` when none).
 #' @examples
 #' x <- c("The man had a history of schizophrenia; a crisis team came.",
 #'        "An Indigenous woman was arrested.",
@@ -315,9 +338,11 @@ ovrkwd <- function(x, vocab = "mhr", html = NA) {
 #'   `rule` are read.
 #' @param shape `NULL`, or patterns named by column: a named character
 #'   vector.
-#' @return A data frame with one row per row of `data`: `row`, `issues`
-#'   (how many cells are flagged) and `what` (each flagged column with its
-#'   form, `"date_of_incident_iso: date"`, separated by `"; "`).
+#' @return A data frame with one row per row of `data`: `row` (integer,
+#'   the row number), `issues` (integer, how many cells are flagged) and
+#'   `what` (character: each flagged column with its form, `date`,
+#'   `count`, `flag` or `shape`, as in `"date_of_incident_iso: date"`,
+#'   separated by `"; "`; `""` when none).
 #' @examples
 #' d <- data.frame(case_number = c("23-OFD-001", "23-OFD-1", NA),
 #'                 date_of_incident_iso = c("2023-01-05", "2023-02-30", ""),
