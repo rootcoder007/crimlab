@@ -240,6 +240,19 @@
   and `bartfx()` (Bayesian additive regression trees, numeric or probit).
   `suplrn()`, `dmlx()` and `ulcate()` take the tree of `cartr()` and the
   boosting of `sgbst()` as the learners `"cart"` and `"boost"`.
+* `rfprd()` forecasts from a forest kept by `rfor()` or `rfcls()`, from
+  the result, its model or the model as JSON (`frmdl()`), the same to the
+  last bit in R, on the command line and in every binding; the kept forest
+  is a documented, versioned JSON form.
+* `lrprd()` forecasts from the model that `cartr()`, `sgbst()`,
+  `svmfit()`, `mlpfit()`, `poltr()` and `ctrhon()` keep, in its portable,
+  versioned and checked JSON form (`lrmdl()` writes and reads it), the
+  same to the last bit as `predict()` in R, on the command line and in
+  every binding; each learner's result holds that model as `mdl`.
+* `plotsvg()` draws `plot()` of `xpimp`, `xppdp`, `xpale`, `xpcp`,
+  `xpshap`, `enpath` and `smdbal(type = "hist")`, and of `cartr`,
+  `cateq`, `cmprk`, `crcar`, `cstcrv`, `gbtrj`, `itsreg`, `locqt`,
+  `mlvlgt`, `qntreg`, `ratetc`, `rfcls`, `rskval`, `sgbst` and `sndcmp`.
 * Risk tools: `cnftab()` reads a K-class confusion table by row and
   column with skill, cost ratios and intervals; `cstcut()` finds the cut
   for a cost ratio or a cap; `eqbase()` reweights to equal base rates;
