@@ -34,6 +34,21 @@
 #' that share of the average daily population, \eqn{100\, R e / (t
 #' A)}{100 R e / (t A)}.
 #'
+#' \strong{Notation.} Periods \eqn{i = 1, \dots, I}{i = 1, ..., I} with
+#' \eqn{P_i}, \eqn{D_i}, \eqn{A_i}, \eqn{L_i}, \eqn{t_i} as above; \eqn{b}
+#' the base period of a change; \eqn{E_i} the population at risk;
+#' \eqn{R_i} the releases and \eqn{e} the days brought forward.
+#'
+#' \strong{Algorithm.} Closed form: from the two quantities given the
+#' others follow by \eqn{D = A t = P L}{D = A t = P L}, then the changes,
+#' shares and rates.
+#'
+#' \strong{Assumptions.} Little's law in the form \eqn{A = (P / t) L}{A =
+#' (P / t) L} needs a steady state over the period (admissions and
+#' releases balanced, stays short against the period); `cut` assumes the
+#' early release changes no other flow. No sampling error is attached:
+#' the quantities are counts of a whole population.
+#'
 #' Errors: not exactly two of `people`, `days`, `adp` and `alos`, or
 #' `days` with `adp`; values outside the ranges below; `t`, `expo` or
 #' `prd` of the wrong length; `rel` without `early` or the reverse.
@@ -153,6 +168,19 @@ stkflw <- function(
 #' \eqn{k} = 2, 1 and 2 parameters; `best` marks the least AIC. AIC ranks
 #' the three laws; it does not test that any of them fits.
 #'
+#' \strong{Notation.} Stays \eqn{x_i}, \eqn{i = 1, \dots, n}{i = 1, ...,
+#' n}, frequency weights \eqn{w_i}; the sums in the log-likelihoods are
+#' weighted, \eqn{\sum \log x = \sum_i w_i \log x_i}{sum log x = sum_i w_i
+#' log x_i}, over the stays above 0.
+#'
+#' \strong{Algorithm.} Every fit is closed form (the maximum likelihood
+#' estimates above); there is no iteration.
+#'
+#' \strong{Assumptions.} The stays are independent draws from one law; the
+#' t interval assumes an approximately normal mean (poor for heavy
+#' tails); the Pareto fit takes \eqn{x_{\min}}{xmin} as known; open stays
+#' are treated as complete, which biases every summary downwards.
+#'
 #' Errors: stays not finite numbers from 0; `w` not whole numbers from 0
 #' or with a total of 0; `breaks` not increasing; `thr` below 0; `flag`
 #' not one logical per stay; `level` outside 0 to 1.
@@ -216,6 +244,18 @@ lostay <- function(
 #' target backlog \eqn{L^*}{L*}, `need` is \eqn{L^* / \lambda}{L* / rate},
 #' the mean time to disposition that holds it at the present filing rate.
 #' See `proof("bklog")`.
+#'
+#' \strong{Notation.} Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+#' \eqn{a_i}, \eqn{d_i}, \eqn{e_i} and the horizon \eqn{h} as above;
+#' \eqn{L} the time-average backlog \eqn{h^{-1} \sum_i (e_i - a_i)}{sum
+#' (e_i - a_i) / h}.
+#'
+#' \strong{Algorithm.} Closed form, one pass over the cases.
+#'
+#' \strong{Assumptions.} \eqn{L = \lambda W}{L = lambda W} is an identity
+#' over a window that starts and ends empty; with cases pending at the
+#' horizon (or pending before 0, which the data cannot show) it holds
+#' only approximately, and `resid` is then not reported.
 #'
 #' Errors: an arrival below 0 or after the horizon; a disposition before
 #' its arrival or infinite; `horizon` not positive; `target` below 0.
@@ -305,6 +345,21 @@ bklog <- function(arrive, dispose, horizon = NULL, target = NULL) {
 #' with fewer than three periods), and `change` is the last share less the
 #' first. The tests treat the cases as independent; a significant trend is
 #' a change in the mix, not its cause.
+#'
+#' \strong{Notation.} Periods \eqn{t = 1, \dots, T}{t = 1, ..., T}; the
+#' other symbols as above.
+#'
+#' \strong{Algorithm.} Closed form; the Clopper-Pearson ends are beta
+#' quantiles, \eqn{\pi_L = B^{-1}(\alpha/2; d, r + 1)}{pL = qbeta(alpha /
+#' 2, d, r + 1)} and \eqn{\pi_U = B^{-1}(1 - \alpha/2; d + 1, r)}{pU =
+#' qbeta(1 - alpha / 2, d + 1, r)}; the trend p-values are adjusted by
+#' Holm's step-down rule over the outcomes.
+#'
+#' \strong{Assumptions.} The clearance interval treats \eqn{d} and \eqn{r}
+#' as independent Poisson counts, so it is conditional on \eqn{d + r}
+#' (exact for the ratio of the two means); the implied mean time is
+#' Little's law and needs a steady state; the mix tests treat cases as
+#' independent.
 #'
 #' Errors: neither `recv` with `disp` nor `mix`; counts below 0 or above
 #' 2^53; `span` without `pend`, `mtime` without `span`; `span`, `shares`
@@ -416,6 +471,18 @@ dktflw <- function(
 #' error, so `entering`, `atrisk`, `events`, `cens`, `se`, `lo` and `hi`
 #' are `NA`. `level` and `ci` are still checked.
 #'
+#' \strong{Notation.} Bands \eqn{j = 1, \dots, J}{j = 1, ..., J} as above;
+#' \eqn{n_1} all cases, \eqn{n_{j+1} = n_j - d_j - c_j}{n_(j+1) = n_j -
+#' d_j - c_j}.
+#'
+#' \strong{Algorithm.} One pass down the bands, closed form; the
+#' variance is Greenwood's formula with the effective numbers at risk.
+#'
+#' \strong{Assumptions.} Cases independent, censoring unrelated to the
+#' time to ending, censored cases leaving evenly over their band, and the
+#' hazard constant within a band (for the median's linear
+#' interpolation). The intervals are pointwise and asymptotic.
+#'
 #' Errors: bands not contiguous, not increasing, open other than the last,
 #' or with no case; neither or both of `events` and `q`; `events` or
 #' `cens` below 0 or of the wrong length; `q` not probabilities from 0 to
@@ -475,16 +542,25 @@ lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
 #' sum_c n_ac}, and the stationary distribution solves \eqn{\pi P = \pi}{pi
 #' P = pi} with \eqn{\sum_a \pi_a = 1}{sum pi_a = 1} (Kemeny and Snell
 #' 1960). `stay` is \eqn{\sum_a n_{aa} / \sum_{ab} n_{ab}}{sum n_aa / sum
-#' n_ab}. With \eqn{s_{ab}}{s_ab} the share of the moves between states
-#' (\eqn{a \ne b}{a != b}) that go from \eqn{a} to \eqn{b}, and \eqn{q}
-#' the number of such pairs with at least one move,
-#' \deqn{T = \sum_{a \ne b,\ n_{ab} > 0} s_{ab} \log(q\, s_{ab})}{T =
-#'   sum_(a != b, n_ab > 0) s_ab log(q s_ab)}
-#' (Theil 1967): 0 when the moves spread evenly over the pairs that have
-#' any, up to \eqn{\log q}{log q}. Pairs with no move do not count, so
-#' moves all on one pair also give 0; read `theil` with the `count`
-#' matrix. The chain assumes the next state depends on the present one
-#' only.
+#' n_ab}; `theil` is the index given below. The chain assumes the next
+#' state depends on the present one only.
+#'
+#' \strong{Notation.} States \eqn{a, b = 1, \dots, k}{a, b = 1, ..., k}
+#' (the sorted distinct labels); a move is a pair of consecutive records
+#' of one `id`, in the order of `time` (of the rows when `time` is
+#' `NULL`).
+#'
+#' \strong{Algorithm.} One pass counts the moves; \eqn{\pi}{pi} solves
+#' \eqn{\pi (P - I) = 0}{pi (P - I) = 0} with \eqn{\sum_a \pi_a = 1}{sum
+#' pi_a = 1} by Gaussian elimination with partial pivoting on \eqn{(P -
+#' I)^\top}{t(P - I)} with its last equation replaced by the sum; it is
+#' `NaN` when a state has no move out or the solution is not unique
+#' (several closed classes).
+#'
+#' \strong{Assumptions.} A first-order, time-homogeneous Markov chain,
+#' the same for every person; a stationary distribution describes the
+#' long run only if the chain is irreducible and the probabilities do not
+#' change.
 #'
 #' Errors: `state`, `id` or `time` of different lengths or missing; more
 #' than 5000 states.
