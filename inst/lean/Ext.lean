@@ -23,7 +23,7 @@ open Finset
 /-- kmrec(): the Kaplan-Meier survival prod (1 - d_j / n_j) is at most
 exp(-H) for the Nelson-Aalen cumulative hazard H = sum d_j / n_j the
 column `cumhaz` holds (0 <= d_j <= n_j). -/
-theorem km_le_na {k : ℕ} (d n : Fin k → ℝ) (hn : ∀ j, 0 < n j) (hd : ∀ j, 0 ≤ d j)
+theorem km_le_na {k : ℕ} (d n : Fin k → ℝ) (hn : ∀ j, 0 < n j)
     (hdn : ∀ j, d j ≤ n j) : ∏ j, (1 - d j / n j) ≤ Real.exp (-∑ j, d j / n j) := by
   rw [← sum_neg_distrib, Real.exp_sum]
   gcongr with j hj
@@ -156,10 +156,10 @@ theorem inbred_sum {k : ℕ} (p : Fin k → ℝ) (f : ℝ) (hp : ∑ i, p i = 1)
     ∑ i, ∑ j, (if i = j then p i ^ 2 + f * p i * (1 - p i) else p i * p j * (1 - f)) = 1 := by
   have inner : ∀ i, ∑ j, (if i = j then p i ^ 2 + f * p i * (1 - p i) else p i * p j * (1 - f)) =
       p i := fun i => by
-    rw [← add_sum_erase _ _ (mem_univ i), if_pos rfl]
+    rw [← add_sum_erase _ _ (mem_univ i), ite_eq_left rfl]
     have : ∑ j ∈ univ.erase i, (if i = j then p i ^ 2 + f * p i * (1 - p i) else p i * p j * (1 - f)) =
         ∑ j ∈ univ.erase i, p i * p j * (1 - f) :=
-      sum_congr rfl fun j hj => if_neg (Ne.symm (ne_of_mem_erase hj))
+      sum_congr rfl fun j hj => ite_eq_right (Ne.symm (ne_of_mem_erase hj))
     rw [this, ← sum_mul, ← mul_sum]
     have hs : ∑ j ∈ univ.erase i, p j = 1 - p i := by
       rw [← hp, ← add_sum_erase _ _ (mem_univ i)]; ring
@@ -169,7 +169,7 @@ theorem inbred_sum {k : ℕ} (p : Fin k → ℝ) (f : ℝ) (hp : ∑ i, p i = 1)
 /-- gtmp(rel =): the match probability of a relative, k0 P + k1 a + k2,
 with IBD probabilities summing to 1 and P <= a <= 1, is at least that of
 an unrelated person P. -/
-theorem rel_ge (k0 k1 k2 P a : ℝ) (h0 : 0 ≤ k0) (h1 : 0 ≤ k1) (h2 : 0 ≤ k2) (hs : k0 + k1 + k2 = 1)
+theorem rel_ge (k0 k1 k2 P a : ℝ) (h1 : 0 ≤ k1) (h2 : 0 ≤ k2) (hs : k0 + k1 + k2 = 1)
     (hPa : P ≤ a) (ha : a ≤ 1) : P ≤ k0 * P + k1 * a + k2 := by
   have hP : P ≤ 1 := hPa.trans ha
   nlinarith [mul_le_mul_of_nonneg_left hPa h1, mul_le_mul_of_nonneg_left hP h2]

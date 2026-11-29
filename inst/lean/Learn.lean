@@ -73,19 +73,19 @@ theorem cd_update_min (v u l1 l2 b : ℝ) (hv : 0 < v + l2) (hl : 0 ≤ l1) :
     have hc0 : (0 : ℝ) < c := hv
     by_cases h1 : l1 < u
     · have : l1 / c < u / c := div_lt_div_of_pos_right h1 hc0
-      rw [if_pos h1, if_pos this]; field_simp
+      rw [ite_eq_left h1, ite_eq_left this]; field_simp
     · by_cases h2 : u < -l1
       · have h3 : ¬ (l1 / c < u / c) := by
           intro h; exact h1 ((div_lt_div_iff_of_pos_right hc0).mp h)
         have h4 : u / c < -(l1 / c) := by
           rw [← neg_div]; exact div_lt_div_of_pos_right h2 hc0
-        rw [if_neg h1, if_pos h2, if_neg h3, if_pos h4]; field_simp
+        rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, ite_eq_left h4]; field_simp
       · have h3 : ¬ (l1 / c < u / c) := by
           intro h; exact h1 ((div_lt_div_iff_of_pos_right hc0).mp h)
         have h4 : ¬ (u / c < -(l1 / c)) := by
           intro h; rw [← neg_div] at h
           exact h2 ((div_lt_div_iff_of_pos_right hc0).mp h)
-        rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4]; simp
+        rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4]; simp
   rw [key, key, hs]
   have := soft_threshold_prox (u / c) (l1 / c) b (div_nonneg hl hv.le)
   nlinarith [this]

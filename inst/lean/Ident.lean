@@ -119,7 +119,7 @@ treated units.
 mean in a stratum equals the stratum's counterfactual mean. This is the
 assumption that observational data cannot verify; everything below is a
 theorem *given* it. -/
-structure Ident : Prop where
+structure Cond : Prop where
   posX : ∀ x, 0 < M.px x
   pos1 : ∀ x, 0 < M.q1 x
   ign : ∀ x, M.mu1 x = M.nu1 x
@@ -129,6 +129,7 @@ lemma E_eq_sum_strata' (f : Ω → ℝ) : M.P.E f = ∑ x, M.P.Ein (M.stratum x)
   rw [M.P.E_eq_sum_strata M.X f]
   simp only [stratum]
 
+omit [Fintype Ω] in
 /-- Summing a constant-plus-scaled-term over a subpopulation. -/
 lemma sum_split (s : Finset Ω) (F G : Ω → ℝ) (c : ℝ) :
     (∑ ω ∈ s, F ω) + (∑ ω ∈ s, G ω) / c = ∑ ω ∈ s, (F ω + G ω / c) := by
@@ -152,7 +153,7 @@ lemma Ein_treated_Y (x : K) (hq : M.q1 x ≠ 0) :
 conditional mean ignorability, the mean potential outcome under
 treatment is the covariate-weighted average of the observed treated
 means. Every quantity on the right is estimable. -/
-theorem adjustment (h : M.Ident) :
+theorem adjustment (h : M.Cond) :
     M.P.E M.Y1 = ∑ x, M.px x * M.mu1 x := by
   rw [M.E_eq_sum_strata' M.Y1]
   refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -167,7 +168,7 @@ def ipwTerm : Ω → ℝ :=
 /-- **Theorem 2 (inverse probability weighting).** Weighting the
 observed outcomes of the treated by the reciprocal of their propensity
 score recovers the same estimand as Theorem 1. -/
-theorem ipw (h : M.Ident) : M.P.E M.ipwTerm = M.P.E M.Y1 := by
+theorem ipw (h : M.Cond) : M.P.E M.ipwTerm = M.P.E M.Y1 := by
   rw [M.E_eq_sum_strata' M.ipwTerm, M.adjustment h]
   refine Finset.sum_congr rfl (fun x _ => ?_)
   have hpx : M.px x ≠ 0 := (h.posX x).ne'
@@ -180,7 +181,8 @@ theorem ipw (h : M.Ident) : M.P.E M.ipwTerm = M.P.E M.Y1 := by
     refine Finset.sum_congr rfl (fun ω hω => ?_)
     have hx : M.X ω = x := by
       simpa [stratum] using (Finset.mem_filter.mp hω).2
-    cases hA : M.A ω <;> simp [ipwTerm, hx, hA] <;> ring
+    cases hA : M.A ω <;> simp [ipwTerm, hx, hA]
+    ring
   rw [hstep, ← M.Ein_treated x M.Y, M.Ein_treated_Y x hq, e]
   field_simp
 
@@ -201,7 +203,8 @@ lemma Ein_aipw (x : K) (m et : K → ℝ) (hq : M.q1 x ≠ 0) (het : et x ≠ 0)
     refine Finset.sum_congr rfl (fun ω hω => ?_)
     have hx : M.X ω = x := by
       simpa [stratum] using (Finset.mem_filter.mp hω).2
-    cases hA : M.A ω <;> simp [aipwTerm, hx, hA] <;> ring
+    cases hA : M.A ω <;> simp [aipwTerm, hx, hA]
+    ring
   have hmass : (∑ ω ∈ M.stratum x, M.P.p ω * m x) = M.px x * m x := by
     rw [px, FinPop.mass, Finset.sum_mul]
   have hnum : (∑ ω ∈ M.stratum x, if M.A ω then M.P.p ω * (M.Y ω - m x) else 0)
@@ -210,7 +213,7 @@ lemma Ein_aipw (x : K) (m et : K → ℝ) (hq : M.q1 x ≠ 0) (het : et x ≠ 0)
         = (∑ ω ∈ M.stratum x, if M.A ω then M.P.p ω * M.Y ω else 0)
           - (∑ ω ∈ M.stratum x, if M.A ω then M.P.p ω * m x else 0) := by
       rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun ω _ => by cases hA : M.A ω <;> simp [hA] <;> ring)
+      exact Finset.sum_congr rfl (fun ω _ => by (cases M.A ω <;> simp); ring)
     rw [this, ← M.Ein_treated x M.Y, M.Ein_treated_Y x hq,
         ← M.Ein_treated x (fun _ => m x), FinPop.Ein]
     simp [q1, FinPop.mass, Finset.sum_mul]
@@ -220,7 +223,7 @@ lemma Ein_aipw (x : K) (m et : K → ℝ) (hq : M.q1 x ≠ 0) (het : et x ≠ 0)
 /-- **Theorem 3a (double robustness, correct propensity score).** If the
 propensity model is correct, the augmented estimand equals the target
 for *any* outcome model `m`, including a badly wrong one. -/
-theorem aipw_propensity_correct (h : M.Ident) (m : K → ℝ) :
+theorem aipw_propensity_correct (h : M.Cond) (m : K → ℝ) :
     M.P.E (M.aipwTerm m M.e) = M.P.E M.Y1 := by
   rw [M.E_eq_sum_strata' (M.aipwTerm m M.e), M.adjustment h]
   refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -235,7 +238,7 @@ theorem aipw_propensity_correct (h : M.Ident) (m : K → ℝ) :
 outcome model is correct, the augmented estimand equals the target for
 *any* propensity model `et` that never vanishes, including a badly wrong
 one. -/
-theorem aipw_outcome_correct (h : M.Ident) (et : K → ℝ) (het : ∀ x, et x ≠ 0) :
+theorem aipw_outcome_correct (h : M.Cond) (et : K → ℝ) (het : ∀ x, et x ≠ 0) :
     M.P.E (M.aipwTerm M.mu1 et) = M.P.E M.Y1 := by
   rw [M.E_eq_sum_strata' (M.aipwTerm M.mu1 et), M.adjustment h]
   refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -254,7 +257,7 @@ identical covariate totals — for every covariate function `g`
 simultaneously. The standardized mean differences reported as `0.000`
 in a balance table are therefore a consequence of the
 matching construction, not a finding about the data. -/
-theorem matching_balance {Ω K : Type*} [DecidableEq Ω] [DecidableEq K]
+theorem matching_balance {Ω K : Type*} [DecidableEq Ω]
     (X : Ω → K) (T : Finset Ω) (σ : Ω → Ω)
     (hinj : ∀ a ∈ T, ∀ b ∈ T, σ a = σ b → a = b)
     (hX : ∀ t ∈ T, X (σ t) = X t) (g : K → ℝ) :

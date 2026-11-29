@@ -54,7 +54,7 @@ open Finset
 /-- abcbf(): when the prior odds p1/p0 equal the simulation counts n1/n0
 the Bayes factor a0/a1 * p1/p0 of the code equals the ratio of acceptance
 rates (a0/n0)/(a1/n1). -/
-theorem bf_rr (a0 a1 n0 n1 p0 p1 : ℝ) (hn0 : n0 ≠ 0) (hn1 : n1 ≠ 0) (hp0 : p0 ≠ 0) (ha1 : a1 ≠ 0)
+theorem bf_rr (a0 a1 n0 n1 p0 p1 : ℝ) (hn0 : n0 ≠ 0) (hn1 : n1 ≠ 0) (ha1 : a1 ≠ 0)
     (hp : p1 / p0 = n1 / n0) : a0 / a1 * p1 / p0 = (a0 / n0) / (a1 / n1) := by
   rw [mul_div_assoc, hp]
   field_simp
@@ -149,8 +149,8 @@ end Dbscan
 and minus their total on the diagonal (a[b,b] -= out); it sums to 0. -/
 theorem gen_col {S : ℕ} (q : Fin S → ℝ) (b : Fin S) :
     ∑ c, (if c = b then -(∑ c' ∈ univ.erase b, q c') else q c) = 0 := by
-  rw [← add_sum_erase _ _ (mem_univ b), if_pos rfl,
-    sum_congr rfl fun c hc => if_neg (ne_of_mem_erase hc)]
+  rw [← add_sum_erase _ _ (mem_univ b), ite_eq_left rfl,
+    sum_congr rfl fun c hc => ite_eq_right (ne_of_mem_erase hc)]
   ring
 
 /-- ntbrk(): the role of the broker v on the path i - v - j, coded as in
@@ -162,18 +162,18 @@ def role (gi gv gj : ℕ) : ℕ :=
 /-- ntbrk(): liaison exactly when the three groups are pairwise different. -/
 theorem role_liaison (gi gv gj : ℕ) : role gi gv gj = 4 ↔ gi ≠ gv ∧ gi ≠ gj ∧ gv ≠ gj := by
   unfold role
-  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all <;> omega
+  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all
 
 /-- ntbrk(): coordinator exactly when all three groups agree. -/
 theorem role_coord (gi gv gj : ℕ) : role gi gv gj = 0 ↔ gi = gv ∧ gv = gj := by
   unfold role
-  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all <;> omega
+  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all
 
 /-- ntbrk(): itinerant exactly when the ends share a group the broker is
 not in. -/
 theorem role_itin (gi gv gj : ℕ) : role gi gv gj = 1 ↔ gi = gj ∧ gi ≠ gv := by
   unfold role
-  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all <;> omega
+  by_cases h1 : gi = gv <;> by_cases h2 : gv = gj <;> by_cases h3 : gi = gj <;> simp_all
 
 /-- rptc(): a unit is a constant reporter exactly when the number of years
 in y0..y1 with a qualifying report is the number of years. -/
@@ -215,7 +215,7 @@ def sbias (ub : ℝ) (b : ℕ → ℝ) (nb : ℕ) (d : ℤ) : ℝ := if d = -1 t
 theorem sbias_far (ub : ℝ) (b : ℕ → ℝ) (nb : ℕ) (hnb : 1 ≤ nb) (d : ℤ) (hd : (nb : ℤ) - 1 ≤ d) :
     sbias ub b nb d = b (nb - 1) := by
   unfold sbias
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   congr 1
   omega
 

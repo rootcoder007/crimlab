@@ -69,7 +69,7 @@ theorem outcome_bounds (t : Bool) (fill : Ω → ℝ) (h0 : ∀ i, 0 ≤ fill i)
   · rw [← sum_add_distrib]
     apply sum_le_sum; intro i _
     have hw := P.w_nonneg i
-    cases hz : P.z i <;> cases t <;> simp [hz] <;> nlinarith [h1 i]
+    cases P.z i <;> cases t <;> simp <;> nlinarith [h1 i]
 
 theorem lower_attained (t : Bool) : (counterfactual P) t (fun _ => 0) = (joint P) t := by
   unfold counterfactual joint; apply sum_congr rfl; intro i _; split_ifs <;> simp
@@ -77,7 +77,7 @@ theorem lower_attained (t : Bool) : (counterfactual P) t (fun _ => 0) = (joint P
 theorem upper_attained (t : Bool) : (counterfactual P) t (fun _ => 1) = (joint P) t + (pz P) (!t) := by
   unfold counterfactual joint pz
   rw [← sum_add_distrib]; apply sum_congr rfl; intro i _
-  cases hz : P.z i <;> cases t <;> simp [hz]
+  cases P.z i <;> cases t <;> simp
 
 /-- The ATE interval `[L, U]` has width exactly one. -/
 theorem ate_width_one :

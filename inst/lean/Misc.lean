@@ -48,7 +48,7 @@ theorem block_count_aux (k m : ℕ) (r : ℕ → ℕ) (a : ℕ) :
     rw [e, List.count_append, ih, List.count_replicate]
     by_cases h1 : a < k
     · have : a ≠ k := by omega
-      simp [h1, this, Ne.symm this, show a < k + 1 by omega]
+      simp [h1, Ne.symm this, show a < k + 1 by omega]
     · by_cases h2 : a = k
       · subst h2; simp
       · have : a ≠ k := h2
@@ -58,7 +58,7 @@ theorem block_count_aux (k m : ℕ) (r : ℕ → ℕ) (a : ℕ) :
 r a * m places. -/
 theorem block_count (k m : ℕ) (r : ℕ → ℕ) (l : List ℕ) (hl : l.Perm (block k m r)) (a : ℕ)
     (ha : a < k) : l.count a = r a * m := by
-  rw [hl.count_eq, block_count_aux, if_pos ha]
+  rw [hl.count_eq, block_count_aux, ite_eq_left ha]
 
 /-- hvydrk(), lrdg(): the flag t <= d is kept when the drinks rise. -/
 theorem flag_mono (t d e : ℝ) (h : d ≤ e) (hf : t ≤ d) : t ≤ e := le_trans hf h

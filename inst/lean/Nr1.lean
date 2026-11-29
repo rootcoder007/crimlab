@@ -83,12 +83,12 @@ every site, and within r of a comparison site. -/
 theorem grp_comp (ds dc r buf : ℝ) (h : grp ds dc r buf = 1) : r < ds ∧ buf < ds ∧ dc ≤ r := by
   unfold grp at h
   by_cases h1 : ds ≤ r
-  · rw [if_pos h1] at h
+  · rw [ite_eq_left h1] at h
     exact absurd h (by norm_num)
-  · rw [if_neg h1] at h
+  · rw [ite_eq_right h1] at h
     by_cases h2 : dc ≤ r ∧ buf < ds
     · exact ⟨not_le.mp h1, h2.2, h2.1⟩
-    · rw [if_neg h2] at h
+    · rw [ite_eq_right h2] at h
       exact absurd h (by norm_num)
 
 /-- hsper(): the cell floor((x - x0) / c) of the code holds x. -/
@@ -376,26 +376,26 @@ def helm (k i : ℕ) : ℝ :=
 
 theorem helm_head (k : ℕ) :
     ∑ i ∈ range (k + 1), helm k i = ((k : ℝ) + 1) * (1 / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2))) := by
-  rw [sum_congr rfl fun i hi => by rw [helm, if_pos (Nat.lt_succ_iff.1 (mem_range.1 hi))]]
+  rw [sum_congr rfl fun i hi => by rw [helm, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hi))]]
   simp
 
 /-- evfilt(): each Helmert column sums to 0 (it is orthogonal to the
 constant), so the eigenvectors built from it are centred. -/
 theorem helm_sum (k : ℕ) : ∑ i ∈ range (k + 2), helm k i = 0 := by
   rw [sum_range_succ, helm_head]
-  simp only [helm, show ¬ (k + 1 ≤ k) by omega, if_false, if_true]
+  simp only [helm, show ¬ (k + 1 ≤ k) by omega, ite_false, ite_true]
   ring
 
 theorem helm_head_sq (k : ℕ) :
     ∑ i ∈ range (k + 1), helm k i ^ 2 =
       ((k : ℝ) + 1) * (1 / Real.sqrt (((k : ℝ) + 1) * ((k : ℝ) + 2))) ^ 2 := by
-  rw [sum_congr rfl fun i hi => by rw [helm, if_pos (Nat.lt_succ_iff.1 (mem_range.1 hi))]]
+  rw [sum_congr rfl fun i hi => by rw [helm, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hi))]]
   simp
 
 /-- evfilt(): each Helmert column has length 1. -/
 theorem helm_norm (k : ℕ) : ∑ i ∈ range (k + 2), helm k i ^ 2 = 1 := by
   rw [sum_range_succ, helm_head_sq]
-  simp only [helm, show ¬ (k + 1 ≤ k) by omega, if_false, if_true]
+  simp only [helm, show ¬ (k + 1 ≤ k) by omega, ite_false, ite_true]
   have hp : (0 : ℝ) < ((k : ℝ) + 1) * ((k : ℝ) + 2) := by positivity
   rw [div_pow, div_pow, Real.sq_sqrt hp.le, neg_sq]
   field_simp

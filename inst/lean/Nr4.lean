@@ -185,8 +185,8 @@ theorem left_step (left ms pd : ℝ) (h0 : 0 ≤ ms) (h1 : ms ≤ left) (p0 : 0 
 rate/(na - 1) elsewhere: every row sums to 1. -/
 theorem mut_eq_row {na : ℕ} (h : 2 ≤ na) (rate : ℝ) (i : Fin na) :
     ∑ j, (if j = i then 1 - rate else rate / ((na : ℝ) - 1)) = 1 := by
-  rw [← add_sum_erase _ _ (mem_univ i), if_pos rfl,
-    sum_congr rfl fun j hj => if_neg (ne_of_mem_erase hj), sum_const, card_erase_of_mem (mem_univ i),
+  rw [← add_sum_erase _ _ (mem_univ i), ite_eq_left rfl,
+    sum_congr rfl fun j hj => ite_eq_right (ne_of_mem_erase hj), sum_const, card_erase_of_mem (mem_univ i),
     card_univ, Fintype.card_fin, nsmul_eq_mul]
   have h1 : (1 : ℝ) < na := by exact_mod_cast (show 1 < na by omega)
   have hc : ((na - 1 : ℕ) : ℝ) = (na : ℝ) - 1 := by
@@ -202,8 +202,8 @@ rate r_j / sum_(j /= i) r_j elsewhere: every row sums to 1. -/
 theorem mut_step_row {na : ℕ} (rate : ℝ) (i : Fin na) (r : Fin na → ℝ)
     (ht : ∑ j ∈ univ.erase i, r j ≠ 0) :
     ∑ j, (if j = i then 1 - rate else rate * r j / ∑ j' ∈ univ.erase i, r j') = 1 := by
-  rw [← add_sum_erase _ _ (mem_univ i), if_pos rfl,
-    sum_congr rfl fun j hj => if_neg (ne_of_mem_erase hj), ← sum_div, ← mul_sum, mul_div_assoc,
+  rw [← add_sum_erase _ _ (mem_univ i), ite_eq_left rfl,
+    sum_congr rfl fun j hj => ite_eq_right (ne_of_mem_erase hj), ← sum_div, ← mul_sum, mul_div_assoc,
     div_self ht]
   ring
 
@@ -394,7 +394,7 @@ theorem prec_pos {N K : ℕ} (X : Fin N → Fin K → ℝ) (bv : ℝ) (hb : 0 < 
 
 /-- anomin(): the minority share min(y, c - y)/max(c, 1) used to drop
 lopsided votes is at most 1/2 (0 <= y <= c). -/
-theorem minor_le (y c : ℝ) (hyc : y ≤ c) (hy : 0 ≤ y) : min y (c - y) / max c 1 ≤ 1 / 2 := by
+theorem minor_le (y c : ℝ) : min y (c - y) / max c 1 ≤ 1 / 2 := by
   have hm : 0 < max c 1 := lt_of_lt_of_le one_pos (le_max_right c 1)
   rw [div_le_iff₀ hm]
   have h1 := min_le_left y (c - y)

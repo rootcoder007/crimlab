@@ -76,7 +76,7 @@ theorem steady_state_rate : C.lam * (1 / (C.lam * C.q)) / (1 / (C.lam * C.q) + C
   have hl := C.lam_pos.ne'
   have hq := C.q_pos.ne'
   have h2 := (denom_pos C).ne'
-  field_simp <;> ring
+  field_simp
 
 /-- The realised rate on `N` cycles with free times `f_i` and crimes `λ f_i`. -/
 theorem cycle_rate {N : ℕ} (f : Fin N → ℝ) (hN : 0 < N) (hf : ∀ i, 0 < f i) :
@@ -87,7 +87,7 @@ theorem cycle_rate {N : ℕ} (f : Fin N → ℝ) (hN : 0 < N) (hf : ∀ i, 0 < f
   have hden : (∑ i, f i) + N * C.S ≠ 0 := by
     have := mul_nonneg (Nat.cast_nonneg N : (0 : ℝ) ≤ N) C.S_nonneg
     linarith
-  field_simp <;> ring
+  field_simp
 
 theorem rate_pos : 0 < rate C := div_pos C.lam_pos (denom_pos C)
 
@@ -102,7 +102,7 @@ theorem prevented_share_eq : preventedShare C = 1 - rate C / C.lam := by
   unfold preventedShare rate
   have hl := C.lam_pos.ne'
   have h2 := (denom_pos C).ne'
-  field_simp <;> ring
+  field_simp; ring
 
 theorem prevented_share_lt_one : preventedShare C < 1 := by
   unfold preventedShare
@@ -257,7 +257,7 @@ theorem constant_rate (c : ℝ) (t₀ S : ℕ) : prevented (fun _ => c) t₀ S =
 def preventedNet (lam : ℕ → ℝ) (t₀ S : ℕ) (r : ℝ) : ℝ := (1 - r) * prevented lam t₀ S
 
 theorem prevented_net_le (lam : ℕ → ℝ) (hanti : Antitone lam) (hnn : ∀ t, 0 ≤ lam t)
-    (t₀ S : ℕ) (r : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    (t₀ S : ℕ) (r : ℝ) (hr0 : 0 ≤ r) :
     preventedNet lam t₀ S r ≤ S * lam t₀ := by
   unfold preventedNet
   have h1 := prevented_le_const lam hanti t₀ S
