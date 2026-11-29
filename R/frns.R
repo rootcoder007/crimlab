@@ -110,6 +110,28 @@
 #'   named; `p` and `q` are then numeric matrices with one column per
 #'   subpopulation (row names name the loci). Only with `theta = 0` and no
 #'   `rel`.
+#' @section Setting and notation:
+#' Loci \eqn{l = 1, \dots, L}{l = 1, ..., L}; at each the profile's
+#' alleles of frequencies \eqn{p} (and \eqn{q} for a heterozygote) in the
+#' reference population; \eqn{\theta}{theta} the coancestry coefficient
+#' (\eqn{F_{ST}}{F_ST}), \eqn{f} the inbreeding coefficient, \eqn{k_0,
+#' k_1, k_2} the identity-by-descent probabilities of `rel`, \eqn{w_s}
+#' the weights of the subpopulations. `mp` is the match probability at a
+#' locus, `log10mp` the base-10 logarithm of their product and `log10lr`
+#' its negative.
+#'
+#' @section Algorithm:
+#' Closed forms locus by locus; the product as a sum of base-10
+#' logarithms (and, with `w`, the log-sum-exp above), so that a profile of
+#' many loci does not underflow.
+#'
+#' @section Assumptions:
+#' Hardy-Weinberg proportions within the (sub)population, independent
+#' loci, frequencies known without error (their sampling error is not in
+#' the result), and an alternative source drawn from the population given
+#' by the frequencies (or the stated relative). The Balding-Nichols
+#' formula assumes one \eqn{\theta}{theta} for the population.
+#'
 #' @return A list: `locus`, a data frame with `locus`, `hom` and `mp`;
 #'   `log10mp`, the base-10 logarithm of the profile match probability; and
 #'   `log10lr`, the same with the sign changed, the weight of a single-source
@@ -192,6 +214,21 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #'   numbers.
 #' @param diff Likelihood ratios from different-source comparisons: positive
 #'   numbers.
+#' @section Setting and notation:
+#' \eqn{\mathrm{LR}_i}{LR_i}, \eqn{i = 1, \dots, N_s}{i = 1, ..., N_s}, the
+#' ratios of comparisons known to be of the same source (`same`) and
+#' \eqn{\mathrm{LR}_j}{LR_j}, \eqn{j = 1, \dots, N_d}{j = 1, ..., N_d}, of
+#' different sources (`diff`).
+#'
+#' @section Algorithm:
+#' A closed form: two means of \eqn{\log_2(1 + x)}{log2(1 + x)}
+#' (computed as `log1p` over \eqn{\log 2}{log 2}).
+#'
+#' @section Assumptions:
+#' The comparisons are a fair sample of the casework conditions the
+#' system will meet, and the truth of each is known; the cost weighs the
+#' two kinds equally (prior odds 1).
+#'
 #' @return One number, the cost in bits.
 #'
 #'   Errors: either set empty, or a ratio that is not a positive number.
@@ -234,6 +271,18 @@ cllr <- function(same, diff) {
 #' @param prior The prior probability of the first hypothesis, strictly
 #'   between 0 and 1: one value, or one per ratio, matched to `lr` by name
 #'   when both are named with unique names.
+#' @section Setting and notation:
+#' \eqn{\mathrm{LR}}{LR} the likelihood ratio of the first hypothesis
+#' against the second, \eqn{\pi}{pi} the prior probability of the first,
+#' \eqn{P} its posterior probability.
+#'
+#' @section Algorithm:
+#' The closed form above, element by element (ratios and priors recycled).
+#'
+#' @section Assumptions:
+#' The two hypotheses are exhaustive and exclusive, and the prior and the
+#' ratio are about the same two; the result is only as good as the prior.
+#'
 #' @return The posterior probabilities, one per ratio, between 0 and 1.
 #'
 #'   Errors: a ratio that is not a positive number; a prior not strictly
