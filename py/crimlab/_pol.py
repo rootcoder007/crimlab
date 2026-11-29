@@ -40,6 +40,50 @@ def clrsmp(clra: Vec, reca: Vec, clrb: Vec, recb: Vec) -> Record:
     way and the aggregate the other, 1 when the aggregate change and the
     rate effect differ in sign, 0 otherwise.
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`r_{Ak}` and :math:`r_{Bk}` the clearance rates of type :math:`k`
+    (cleared over recorded), :math:`w_{Ak}` and :math:`w_{Bk}` its shares of the
+    recorded workload, :math:`R_A` and :math:`R_B` the aggregate rates and :math:`\\bar
+    R = (R_A + R_B) / 2`,
+
+    .. math::
+
+       \\mathrm{rateeff}_k = \\frac{w_{Ak} + w_{Bk}}{2} (r_{Bk} - r_{Ak}), \\quad \\mathrm{mixeff}_k = \\Big(\\frac{r_{Ak} + r_{Bk}}{2} - \\bar R\\Big) (w_{Bk} - w_{Ak}),
+
+    and :math:`R_B - R_A = \\sum_k \\mathrm{rateeff}_k + \\sum_k \\mathrm{mixeff}_k`
+    exactly. Each part's mix term is measured from the mean of the two aggregate rates,
+    so a part's term is negative when work moved toward a part that clears below
+    average; the centre changes how the mix effect is shared among the parts, never its
+    total (the shares sum to 1 in each period). ``rateeff`` and ``mixeff`` are
+    Kitagawa's split with midpoint weights, not the natural direct and indirect effects
+    of a causal model: for those, see ``medpth()``.
+
+    A clearance rate counts what the police recorded as cleared; a rise can come from
+    changes in recording or charging practice as well as from more cases solved.
+
+    Errors: a cleared count below 0 or a recorded count not above 0, inputs that do not
+    match by name or length.
+
+    With the 1973 Berkeley admissions of Barocas, Hardt and Narayanan (2023, Table 5.1)
+    (men as A, women as B, departments as types, admissions as clearances) it gives
+    aggregate rates 0.4365 and 0.3033, a positive rate effect and ``simpson = 1``.
+
+    **References**
+
+    Kitagawa, E. M. (1955). Components of a difference between two rates. *Journal of
+    the American Statistical Association*, 50(272), 1168-1194.
+    https://doi.org/10.1080/01621459.1955.10501299
+
+    Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
+    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+
+    .. rdoc end
+
     Examples
     --------
     >>> r = clrsmp(clra={"minor": 90, "serious": 20}, reca=[100, 50],
@@ -80,6 +124,23 @@ def expbnd(y: Vec, m: Vec, gamma: float, ref: Any = 1) -> Table:
     exposure, -1 when it is below 1 for every one, 0 when the data leave it
     open.
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    Errors: a count or proxy not above 0, ``gamma`` below 1, a ``ref`` that names no
+    group, inputs that do not match.
+
+    **References**
+
+    Knox, D., Lowe, W. and Mummolo, J. (2020). Administrative records mask racially
+    biased policing. *American Political Science Review*, 114(3), 619-637.
+    https://doi.org/10.1017/S0003055420000039
+
+    .. rdoc end
+
     Examples
     --------
     >>> r = expbnd(y={"white": 100, "black": 300}, m=[1000, 1000], gamma=1.5)
@@ -110,6 +171,22 @@ def misrd(r1: float, r0: float, prev: float, se: float, sp: float) -> Vector:
     ``true`` (``r1 - r0``), ``measured`` (the difference between the
     recorded groups), ``factor`` (``measured / true`` whenever ``true`` is
     not 0), ``d1`` and ``d0`` (the shares recorded in each group).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    Errors: a risk, ``se`` or ``sp`` outside 0 to 1, ``prev`` not strictly between 0
+    and 1, rates that leave a recorded group empty.
+
+    **References**
+
+    Bross, I. (1954). Misclassification in 2 x 2 tables. *Biometrics*, 10(4), 478-486.
+    https://doi.org/10.2307/3001619
+
+    .. rdoc end
 
     Examples
     --------
@@ -144,6 +221,23 @@ def rtmhs(x1: Vec, x2: Vec, cut: float, w: Vec | None = None) -> Vector:
     swapped copy; never positive), ``excess`` (``change - sym``), ``low``
     (the mean change at places with ``x1 < cut``) and ``lowsym`` (its
     swapped-copy version; never negative). NaN where no place qualifies.
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    Errors: non-finite counts or cut, a negative weight, lengths or names that do not
+    match, no place with weight above the cut.
+
+    **References**
+
+    Barnett, A. G., van der Pols, J. C. and Dobson, A. J. (2005). Regression to the
+    mean: what it is and how to deal with it. *International Journal of Epidemiology*,
+    34(1), 215-220. https://doi.org/10.1093/ije/dyh299
+
+    .. rdoc end
 
     Examples
     --------
@@ -180,6 +274,20 @@ def sqrtlw(area: float, units: float, busy: float = 0, metric: str = "euclid",
     ``dist`` (the mean distance), ``const`` (the constant c), ``avail`` (the
     units available) and ``time`` (the mean travel time; None without
     ``speed``).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    **References**
+
+    Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine response
+    distances. *Management Science*, 19(12), 1368-1378.
+    https://doi.org/10.1287/mnsc.19.12.1368
+
+    .. rdoc end
 
     Examples
     --------

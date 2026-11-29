@@ -16,6 +16,27 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
     The arguments and the result are those of R's ``lrfpp()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    m
+        The match probability: numbers above 0, at most 1.
+    f
+        The false positive probability: numbers from 0, below 1.
+    fn
+        The false negative probability: numbers from 0, below 1.
+
+    Returns
+    -------
+    A data frame, one row per case: ``m``, ``f``, ``fn``, ``lr`` and ``log10lr``.
+
+    Errors: an input that is not numbers in its range, or of a length other than 1 and
+    the longest.
+
+    .. rdoc end
+
     Notes
     -----
     :math:`H_p`: the person of interest is the source; :math:`H_d`: an
@@ -30,6 +51,75 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     interval for :math:`f` as further values. Aitken and Taroni (2021),
     Handbook of Forensic Statistics, sec. 1.8.3.
 
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    :math:`H_p`: the person of interest is the source of the trace; :math:`H_d`: an
+    unknown, unrelated person is. :math:`R` is the event that the laboratory reports a
+    match. :math:`m` is the match probability (the chance that the true source's
+    profile is the same as the person of interest's under :math:`H_d`, as ``gtmp()``
+    gives it), :math:`f = P(R \mid \text{profiles differ})` the false positive
+    probability and :math:`f_n = 1 - P(R \mid \text{profiles agree})` the false
+    negative probability. All three are fixed numbers given by the user.
+
+    **Estimator**
+
+    Under :math:`H_p` the profiles agree, so :math:`P(R \mid H_p) = 1 - f_n`. Under
+    :math:`H_d` the profiles agree with chance :math:`m` and the match is then reported
+    with chance :math:`1 - f_n`, or they differ and a match is reported falsely with
+    chance :math:`f`:
+
+    .. math::
+
+       \mathrm{LR} = \frac{P(R \mid H_p)}{P(R \mid H_d)} = \frac{1 - f_n}{m (1 - f_n) + f (1 - m)}.
+
+    With :math:`f_n = 0` this is :math:`1 / (m + f(1 - m))` of Thompson, Taroni and
+    Aitken (2003); the ratio never exceeds :math:`(1 - f_n) / (f (1 - m))` and, as
+    :math:`m \to 0`, tends to :math:`(1 - f_n)/f`.
+
+    **Variance and intervals**
+
+    None: the inputs are taken as known. To carry the uncertainty of an error rate
+    estimated from a proficiency or black-box study, pass the ends of its interval
+    (from ``bbxerr()`` or ``smlci()``) as further values of ``f``: the ratio decreases
+    in :math:`f`, so the upper end of :math:`f` gives the lower end of the ratio.
+
+    **Assumptions**
+
+    The false positive probability applies to this case (proficiency results need not);
+    a false positive is equally likely whatever the true source's profile; the reported
+    match and the coincidental match are the only routes to :math:`R`; relatives of the
+    person of interest are not among the alternatives.
+
+    **Edge cases**
+
+    Inputs are recycled to the longest; each must have length 1 or that length.
+    :math:`m` must be above 0 (a match probability of 0 is no probability), :math:`f`
+    and :math:`f_n` below 1, so the denominator is positive. With :math:`f = 0` the
+    result is :math:`1/m`.
+
+    **Relation to other functions**
+
+    ``gtmp()`` gives :math:`m` and its reciprocal, the ratio with :math:`f = 0`;
+    ``lrpost()`` turns the ratio into a posterior probability.
+
+    **References**
+
+    Thompson, W. C., Taroni, F. and Aitken, C. G. G. (2003). How the probability of a
+    false positive affects the value of DNA evidence. *Journal of Forensic Sciences*,
+    48(1), 47-54. https://doi.org/10.1520/JFS2001171
+
+    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.8.3. Chapman and
+    Hall/CRC, Boca Raton.
+
+    .. rdoc end
+
     Examples
     --------
     >>> round(lrfpp(m=1e-9, f=1e-3)['lr'][0], 3)
@@ -43,6 +133,33 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
 
     The arguments and the result are those of R's ``hapmp()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    x
+        The number of copies of the haplotype in the database: whole numbers from 0.
+    n
+        The size of the database: whole numbers from 1, not below ``x``.
+    theta
+        The coancestry coefficient: one number from 0, below 1.
+    mthd
+        ``"aug"``, ``"count"`` or ``"cp"``, as in Details.
+    level
+        The one-sided confidence level of ``"cp"``: one number in (0, 1).
+
+    Returns
+    -------
+    A data frame, one row per case: ``x``, ``n``, ``pi`` (the estimate of
+    :math:`\pi_A`), ``mp`` (the match probability), ``lr`` (its reciprocal) and
+    ``log10lr``.
+
+    Errors: counts that are not whole numbers in range; ``x`` of 0 with ``"count"``;
+    ``theta`` or ``level`` out of range.
+
+    .. rdoc end
+
     Notes
     -----
     Equation 11.4 of Weir (2021): :math:`P(A \mid A) = \theta + (1 - \theta)
@@ -52,6 +169,75 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
     :math:`B^{-1}(\mathrm{level}; x + 1, n - x)` (``"cp"``, 1 when
     :math:`x = n`). The ratio is the reciprocal. Close relatives in the
     lineage are not covered.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    A database of :math:`n` haplotypes holds :math:`x` copies of haplotype :math:`A`,
+    the type of the person of interest (the person's own entry not counted).
+    :math:`\pi_A` is the population proportion of :math:`A` and :math:`\theta` the
+    chance that two haplotypes drawn from the population are identical by descent (for
+    20 Y-STR loci of order :math:`10^{-5}`, Weir 2021).
+
+    **Estimator**
+
+    The match probability is equation 11.4 of Weir (2021),
+
+    .. math::
+
+       P(A \mid A) = \theta + (1 - \theta)\,\hat\pi_A,
+
+    and the ratio is its reciprocal. ``mthd`` chooses :math:`\hat\pi_A`: ``"aug"``, the
+    count with the person of interest's haplotype added, :math:`(x + 1)/(n + 1)`;
+    ``"count"``, :math:`x / n` (needs :math:`x > 0`); ``"cp"``, the one-sided upper
+    Clopper-Pearson bound at ``level``,
+
+    .. math::
+
+       \hat\pi_A = B^{-1}(\mathrm{level};\ x + 1,\ n - x),
+
+    the quantile of the beta distribution (:math:`1 - (1 - \mathrm{level})^{1/n}` when
+    :math:`x = 0`; 1 when :math:`x = n`). The bound is the largest proportion not
+    rejected by the exact binomial test of one side, so the ratio it gives is a lower
+    bound for the ratio at the population proportion with confidence ``level``.
+
+    **Variance and intervals**
+
+    None beyond ``"cp"``, which is itself the interval end.
+
+    **Assumptions**
+
+    The database is a random sample of the relevant population, and :math:`\theta`
+    describes the relationship of the person of interest's lineage to that population.
+    Close paternal (Y) or maternal (mtDNA) relatives share the haplotype by descent and
+    are not covered.
+
+    **Edge cases**
+
+    Inputs are recycled to the longest length. :math:`x` may be 0 (an unseen haplotype)
+    except with ``"count"``. For a haplotype never seen the match probability tends to
+    :math:`\theta` as the database grows.
+
+    **Relation to other functions**
+
+    ``gtmp()`` is the autosomal counterpart, multiplied over loci; ``smlci()`` gives
+    two-sided intervals for :math:`x / n`.
+
+    **References**
+
+    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
+    section 11.3.4, equation 11.4. Chapman and Hall/CRC, Boca Raton.
+
+    Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
+    illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
+    https://doi.org/10.1093/biomet/26.4.404
+
+    .. rdoc end
 
     Examples
     --------
@@ -66,6 +252,26 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
 
     The arguments and the result are those of R's ``lrverb()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    lr
+        Likelihood ratios: numbers from 0 (``Inf`` allowed, ``NA`` kept).
+    scale
+        ``"enfsi"``, ``"nordgaard"`` or ``"jeffreys"``.
+
+    Returns
+    -------
+    A data frame, one row per ratio: ``lr``, ``log10lr``, ``grade`` (the band, signed
+    by direction where the scale is), ``words`` (the verbal expression) and ``favours``
+    (``"first"``, ``"second"`` or ``"neither"``).
+
+    Errors: ``lr`` not numbers from 0; an unknown ``scale``.
+
+    .. rdoc end
+
     Notes
     -----
     With :math:`a = |\log_{10}\mathrm{LR}|`: ENFSI bands 0 (:math:`a = 0`),
@@ -77,6 +283,65 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     table, is -2. Jeffreys (Table 1.1): grade 0 for :math:`\mathrm{LR} \le
     1`, grade :math:`g` for :math:`10^{(g-1)/2} < \mathrm{LR} \le 10^{g/2}`,
     5 above 100. A band cannot be read back as a number.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    :math:`\mathrm{LR} = P(E \mid H_1) / P(E \mid H_2)`, the ratio of the probabilities
+    of the findings under the first and the second proposition; :math:`a =
+    |\log_{10}\mathrm{LR}|`. A ratio above 1 supports the first proposition, below 1
+    the second.
+
+    **Scales**
+
+    ``"enfsi"`` (as given by Aitken and Taroni 2021, section 1.11, and as ``preslr()``
+    bands it): no support at :math:`a = 0`; weak for :math:`0 < a \le 1`; moderate for
+    :math:`1 < a \le 2`; moderately strong to 3; strong to 4; very strong to 6;
+    extremely strong above 6. ``grade`` is 0 to 6, negative when the second proposition
+    is supported.
+
+    ``"nordgaard"`` (Table 1.2 of Aitken and Taroni 2021): +4 for :math:`\mathrm{LR}
+    \ge 10^6`, +3 for :math:`6000 \le \mathrm{LR} < 10^6`, +2 for :math:`100 \le
+    \mathrm{LR} < 6000`, +1 for :math:`6 \le \mathrm{LR} < 100`, 0 for :math:`1/6 \le
+    \mathrm{LR} < 6`, :math:`-1` for :math:`1/100 < \mathrm{LR} < 1/6`, :math:`-2` for
+    :math:`1/6000 < \mathrm{LR} \le 1/100`, :math:`-3` for :math:`10^{-6} < \mathrm{LR}
+    \le 1/6000` and :math:`-4` for :math:`\mathrm{LR} \le 10^{-6}`. The printed table
+    puts :math:`\mathrm{LR} = 1/100` in both :math:`-1` and :math:`-2`; it is given
+    :math:`-2` here, the reciprocal of the band of 100.
+
+    ``"jeffreys"`` (Table 1.1 of Aitken and Taroni 2021, from Jeffreys 1983), with
+    Jeffreys's :math:`K` the ratio for the second proposition, :math:`K =
+    1/\mathrm{LR}`: grade 0 (second proposition supported) for :math:`\mathrm{LR} \le
+    1`; grade :math:`g = 1, \dots, 4` for :math:`10^{(g - 1)/2} < \mathrm{LR} \le
+    10^{g/2}` (not worth more than a bare mention, substantial, strong, very strong);
+    grade 5 (decisive) above 100. The printed table uses strict inequalities and leaves
+    the bounds unassigned; each bound goes to the lower grade here. The scale grades
+    support for the first proposition only.
+
+    **Edge cases**
+
+    A ratio of 0 or ``Inf`` takes the extreme band; ``NA`` gives ``NA``.
+
+    **References**
+
+    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.11, Tables 1.1 and
+    1.2. Chapman and Hall/CRC, Boca Raton.
+
+    ENFSI (2015). *ENFSI Guideline for Evaluative Reporting in Forensic Science*.
+    European Network of Forensic Science Institutes.
+
+    Nordgaard, A., Ansell, R., Drotz, W. and Jaeger, L. (2012). Scale of conclusions
+    for the value of evidence. *Law, Probability and Risk*, 11, 1-24.
+
+    Jeffreys, H. (1983). *Theory of Probability* (3rd ed.). Clarendon Press, Oxford.
+
+    .. rdoc end
 
     Examples
     --------
@@ -91,6 +356,39 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
 
     The arguments and the result are those of R's ``lrdec()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    lr
+        Likelihood ratios: numbers from 0 (``Inf`` allowed).
+    prior
+        The prior probability of the first proposition, strictly between 0 and 1: one
+        value or one per ratio.
+    rl
+        ``NULL``, or the loss ratio :math:`r` of the two-action rule: one positive
+        number.
+    alpha
+        The indifference probabilities of an inconclusive and of a false exclusion,
+        :math:`0 < \alpha < \alpha^* < 1`.
+    astar
+        The indifference probabilities of an inconclusive and of a false exclusion,
+        :math:`0 < \alpha < \alpha^* < 1`.
+
+    Returns
+    -------
+    A list: ``tab``, a data frame with one row per ratio: ``lr``, ``prior``, ``post``,
+    ``eu1``, ``eu2``, ``eu3`` (expected utilities of identification, inconclusive,
+    exclusion) and ``dec`` (``"id"``, ``"inc"``, ``"excl"``), and, with ``rl``,
+    ``lrmin`` and ``act`` (``TRUE`` where identification is the better of the two
+    actions); and ``cut``, the transition points in the posterior: ``lo``, ``hi`` and
+    ``mid`` (``NA`` where they do not apply).
+
+    Errors: values out of range; ``alpha`` not below ``astar``.
+
+    .. rdoc end
+
     Notes
     -----
     Posterior :math:`p = \pi\mathrm{LR}/(\pi\mathrm{LR} + 1 - \pi)`. With the
@@ -102,6 +400,75 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
     :math:`1/(1 + \alpha^*)` when inconclusive is never best). With a loss
     ratio :math:`r`, identification iff :math:`\frac{\pi}{1-\pi}\mathrm{LR}
     > r`, i.e. :math:`\mathrm{LR} > r(1 - \pi)/\pi` (eq. 5.9-5.13).
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    :math:`\theta_1`: the person of interest is the source; :math:`\theta_2`: an
+    unknown person is. :math:`\pi = P(\theta_1)` is the prior, :math:`\mathrm{LR}` the
+    likelihood ratio of the findings :math:`E`, and the posterior is
+
+    .. math::
+
+       p = P(\theta_1 \mid E) = \frac{\pi\,\mathrm{LR}}{\pi\,\mathrm{LR} + 1 - \pi}
+
+    (1 when :math:`\mathrm{LR} = \infty`).
+
+    **Three decisions**
+
+    Decisions :math:`d_1` identification, :math:`d_2` inconclusive, :math:`d_3`
+    exclusion, with the utilities of Table 5.3 of Taroni, Bozza and Biedermann (2021)
+    on a (0, 1) scale: :math:`U(d_1, \theta_1) = U(d_3, \theta_2) = 1`, :math:`U(d_1,
+    \theta_2) = 0`, :math:`U(d_2, \cdot) = 1 - \alpha`, :math:`U(d_3, \theta_1) = 1 -
+    \alpha^*`, where :math:`\alpha` (``alpha``) is the chance of a false identification
+    at which the decision maker is indifferent between that gamble and an inconclusive,
+    and :math:`\alpha^*` (``astar``) the same for a false exclusion; coherence needs
+    :math:`0 < \alpha < \alpha^* < 1`. The expected utilities are
+
+    .. math::
+
+       \mathrm{EU}(d_1) = p, \quad \mathrm{EU}(d_2) = 1 - \alpha, \quad \mathrm{EU}(d_3) = (1 - \alpha^*) p + 1 - p,
+
+    and the decision is the one with the largest. The transition points in :math:`p`
+    are :math:`\alpha / \alpha^*` (exclusion to inconclusive) and :math:`1 - \alpha`
+    (inconclusive to identification) when :math:`\alpha/\alpha^* \le 1 - \alpha`;
+    otherwise inconclusive is never best and the single transition, exclusion to
+    identification, is at :math:`1/(1 + \alpha^*)`. At a tie the decision is
+    inconclusive, then exclusion: the handbook's :math:`0.25 \le p \le 0.95` for
+    inconclusive at :math:`\alpha = 0.05`, :math:`\alpha^* = 0.2`.
+
+    **Two decisions and a loss ratio**
+
+    With a 0-:math:`l` loss (no loss for a correct decision), identification minimises
+    expected loss iff the posterior odds exceed the loss ratio :math:`r = L(d_1,
+    \theta_2) / L(d_2, \theta_1)` (equations 5.9 to 5.13 there):
+
+    .. math::
+
+       \frac{\pi}{1 - \pi}\,\mathrm{LR} > r \iff \mathrm{LR} > \mathrm{LR}_{\min} = r\,\frac{1 - \pi}{\pi}.
+
+    **Assumptions and limits**
+
+    Two exhaustive, exclusive propositions; utilities that do not depend on anything
+    but the decision and the truth. No uncertainty in the ratio is carried: pass
+    several values to see how the decision moves.
+
+    **References**
+
+    Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In Banks, D.,
+    Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+    chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1, Tables 5.3 and 5.4. Chapman and
+    Hall/CRC, Boca Raton.
+
+    Biedermann, A., Bozza, S. and Taroni, F. (2008). Decision theoretic properties of
+    forensic identification: underlying logic and argumentative implications. *Forensic
+    Science International*, 177, 120-132.
+
+    .. rdoc end
 
     Examples
     --------
@@ -117,6 +484,37 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
     The arguments and the result are those of R's ``sslr()``; ``cs`` left
     out is ``cu``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    eu
+        The trace measurement: :math:`p` finite numbers.
+    es
+        The control measurements: a numeric vector (:math:`p = 1`) or a matrix with one
+        row per control and :math:`p` columns.
+    mu
+        The population mean: :math:`p` numbers.
+    cb
+        The between-source covariance :math:`C`: a positive number (:math:`p = 1`) or a
+        :math:`p \times p` positive definite matrix.
+    cu
+        The covariance :math:`U` of a trace measurement, same form.
+    cs
+        The covariance :math:`S` of a control measurement, same form; by default
+        ``cu``.
+
+    Returns
+    -------
+    A list: ``lr``, ``log10lr``; ``ln0`` and ``ln1``, the natural log densities of the
+    trace under the two propositions; ``m``, the number of controls.
+
+    Errors: non-finite measurements; dimensions that disagree; a covariance that is not
+    symmetric positive definite.
+
+    .. rdoc end
+
     Notes
     -----
     Model of eq. 13.2 of Neumann, Hendricks and Ausdemore (2021): trace
@@ -129,6 +527,65 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
 
     Background parameters are taken as known (no interval). Log densities by
     Cholesky factors.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    A trace measurement :math:`e_u`, a vector of :math:`p` features, and :math:`m`
+    control measurements :math:`e_{s1}, \dots, e_{sm}` of the known source, with mean
+    :math:`\bar e_s`. The model is that of equation 13.2 of Neumann, Hendricks and
+    Ausdemore (2021): under :math:`H_0` (the known source left the trace) :math:`e_u =
+    \mu_d + u` and :math:`e_{sj} = \mu_d + s_j`; under :math:`H_1` (another source did)
+    :math:`e_u = \mu + d + u`, with :math:`d \sim N(0, C)` the between-source
+    variation, :math:`u \sim N(0, U)` the variation of a trace, :math:`s_j \sim N(0,
+    S)` that of a control measurement, all independent; :math:`\mu`, :math:`C`,
+    :math:`U` and :math:`S` are known (estimated from background data, by ``tlvc()``
+    for example) and :math:`\mu_d`, the known source's mean, is not.
+
+    **Estimator**
+
+    Equation 13.4 there, :math:`\mathrm{LR} = f(e_u \mid H_0) / f(e_u \mid H_1)` (the
+    controls have the same density under both and cancel). With a flat prior on
+    :math:`\mu_d`, its posterior given the controls is :math:`N(\bar e_s, S/m)`, so the
+    predictive density of the trace under :math:`H_0` is normal and
+
+    .. math::
+
+       \mathrm{LR} = \frac{\phi_p(e_u;\ \bar e_s,\ U + S/m)}{\phi_p(e_u;\ \mu,\ C + U)},
+
+    with :math:`\phi_p(x; a, V) = (2\pi)^{-p/2} |V|^{-1/2} \exp\{-\tfrac12 (x - a)^\top
+    V^{-1} (x - a)\}`. As :math:`m \to \infty` the numerator tends to the density at a
+    known :math:`\mu_d`. The integration over :math:`\mu_d` is the derivation of this
+    function, not a formula printed in the handbook.
+
+    **Variance and intervals**
+
+    None: :math:`\mu`, :math:`C`, :math:`U`, :math:`S` are taken as known; their
+    estimation error is not carried.
+
+    **Algorithm**
+
+    Log densities by the Cholesky factor of each covariance (refused when not positive
+    definite); :math:`O(p^3)`.
+
+    **Assumptions**
+
+    Normal measurements; the background parameters describe the relevant population and
+    the conditions of the trace; the control measurements are independent replicates of
+    the known source.
+
+    **References**
+
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
+    Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.3,
+    equations 13.2 and 13.4. Chapman and Hall/CRC, Boca Raton.
+
+    .. rdoc end
 
     Examples
     --------
@@ -144,6 +601,37 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
     The arguments and the result are those of R's ``scrlr()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    x
+        The case scores: finite numbers.
+    same
+        Calibration scores of same-source and different-source pairs: finite numbers,
+        at least two each.
+    diff
+        Calibration scores of same-source and different-source pairs: finite numbers,
+        at least two each.
+    mthd
+        ``"logit"``, ``"gauss"`` or ``"kde"``.
+    bw
+        For ``"kde"``: ``NULL``, or one or two positive bandwidths (same, different).
+    level
+        The confidence level of the interval.
+
+    Returns
+    -------
+    A list: ``tab``, a data frame with one row per case score: ``x``, ``llr`` (natural
+    log ratio), ``log10lr``, ``lr``, ``lo``, ``hi`` and ``extrap``; ``par``, the named
+    parameters (``a``, ``b``, or ``bws``, ``bwd``); ``mthd``.
+
+    Errors: non-finite scores; fewer than two scores in a class; scores that do not
+    vary; separated classes with ``"logit"``.
+
+    .. rdoc end
+
     Notes
     -----
     ``"gauss"`` (Morrison et al. 2021, eq. 20.19-20.22): :math:`\log\mathrm{LR}
@@ -157,6 +645,95 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     separated classes are refused. ``"kde"``: ratio of Gaussian kernel
     densities, bandwidths ``bw`` or ``bw.nrd0``; no interval. Intervals are
     normal on the log scale.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    Calibration scores :math:`s_1, \dots, s_{N_s}` of same-source pairs and :math:`d_1,
+    \dots, d_{N_d}` of different-source pairs, :math:`N = N_s + N_d`; a case score
+    :math:`x`. The ratio is :math:`\mathrm{LR}(x) = f_s(x) / f_d(x)`, the densities of
+    the score among same-source and different-source pairs; ``llr`` is its natural
+    logarithm.
+
+    **Estimators**
+
+    ``"gauss"`` (equations 20.19 to 20.22 of Morrison et al. 2021): the class means
+    :math:`\hat\mu_s, \hat\mu_d` and the pooled variance :math:`\hat\sigma^2 = \{\sum_i
+    (s_i - \hat\mu_s)^2 + \sum_j (d_j - \hat\mu_d)^2\} / (N - 2)` give
+
+    .. math::
+
+       \log \mathrm{LR}(x) = a + b x, \quad b = \frac{\hat\mu_s - \hat\mu_d}{\hat\sigma^2}, \quad a = -b\,\frac{\hat\mu_s + \hat\mu_d}{2}.
+
+    ``"logit"`` (section 20.7 there): :math:`(a, b)` maximise the weighted
+    log-likelihood of a logistic regression of the class (1 same, 0 different) on the
+    score,
+
+    .. math::
+
+       \ell(a, b) = \sum_k w_k \{y_k \eta_k - \log(1 + e^{\eta_k})\}, \quad \eta_k = a + b z_k,
+
+    with weights :math:`w = N / (2 N_s)` for same-source and :math:`N / (2 N_d)` for
+    different-source pairs, so that the two classes weigh equally (prior odds 1) and
+    the fitted log odds :math:`a + b x` is the log ratio.
+
+    ``"kde"`` (section 16.6 of VanderPlas et al. 2021): :math:`\hat f_s(x) = N_s^{-1}
+    \sum_i h_s^{-1} \phi((x - s_i)/h_s)`, likewise :math:`\hat f_d`, with :math:`\phi`
+    the standard normal density and bandwidths ``bw`` (by default ``stats::bw.nrd0()``
+    of each class), and :math:`\mathrm{LR} = \hat f_s / \hat f_d`. It need not be
+    monotone in the score and is unstable in the tails, where one density is estimated
+    from few points.
+
+    **Variance and intervals**
+
+    The interval is :math:`\exp(\widehat{\log\mathrm{LR}} \pm z_{(1 +
+    \mathrm{level})/2} \widehat{\mathrm{se}})`, normal on the log scale. For
+    ``"gauss"`` the delta method with :math:`\mathrm{Var}(\hat\mu_s) = \sigma^2/N_s`,
+    :math:`\mathrm{Var}(\hat\mu_d) = \sigma^2/N_d` and
+    :math:`\mathrm{Var}(\hat\sigma^2) = 2\sigma^4/(N - 2)`, independent, gives
+
+    .. math::
+
+       \widehat{\mathrm{se}}^2 = \frac{(x - \hat\mu_s)^2}{\hat\sigma^2 N_s} + \frac{(x - \hat\mu_d)^2}{\hat\sigma^2 N_d} + \frac{2 (a + b x)^2}{N - 2}.
+
+    For ``"logit"``, :math:`\widehat{\mathrm{se}}^2 = (1, x) V (1, x)^\top` with the
+    sandwich covariance :math:`V = A^{-1} B A^{-1}`, :math:`A = \sum_k w_k p_k (1 -
+    p_k) z_k z_k^\top`, :math:`B = \sum_k w_k^2 (y_k - p_k)^2 z_k z_k^\top`, :math:`z_k
+    = (1, s_k)^\top` (the weights are not frequencies, so the model-based covariance
+    does not apply). ``"kde"`` gives no interval (``lo``, ``hi`` are ``NA``).
+
+    **Algorithm**
+
+    ``"logit"``: Newton-Raphson from :math:`(0, 0)`, stopped when the largest change of
+    a coefficient is below :math:`10^{-10}` (1 + its size), at most 100 steps (a
+    warning if not reached). Complete or quasi-complete separation (every same-source
+    score above every different-source score, or the reverse, ties allowed) leaves no
+    finite maximum and is refused.
+
+    **Assumptions**
+
+    The calibration pairs are independent and represent the conditions and population
+    of the case; ``"gauss"`` assumes normal scores with one variance. Pairs sharing
+    items are not independent and the intervals then understate the uncertainty.
+    ``extrap`` flags case scores outside the range of the calibration scores, where
+    every method extrapolates.
+
+    **References**
+
+    Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
+    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter
+    20, section 20.7. Chapman and Hall/CRC, Boca Raton.
+
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    introduction to firearms examination for researchers in statistics. In the same
+    handbook, chapter 16, section 16.6.
+
+    .. rdoc end
 
     Examples
     --------
@@ -173,6 +750,37 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     The arguments and the result are those of R's ``lrperf()``; ``k`` left
     out is [10, 100, 1000].
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    same
+        Likelihood ratios from same-source and different-source comparisons: positive
+        finite numbers.
+    diff
+        Likelihood ratios from same-source and different-source comparisons: positive
+        finite numbers.
+    p0
+        The prior of the same-source proposition for ``brier``, in (0, 1).
+    k
+        The thresholds of ``bound``: numbers above 1.
+    level
+        The confidence level of the intervals.
+
+    Returns
+    -------
+    A list: ``stat``, a named vector (``cllr``, ``min``, ``cal``, ``brier``, ``auc``,
+    ``auclo``, ``auchi``, ``eer``); ``rme``, a data frame (``kind``, ``n``, ``x``,
+    ``rate``, ``lo``, ``hi``); ``det``, a data frame (``log10lr``, the threshold;
+    ``fpr``; ``fnr``); ``bound``, a data frame (``k``, ``diff``, ``same``, ``bound``);
+    ``cal``, a data frame (``src``, ``lr``, ``cal``).
+
+    Errors: either set empty or not positive finite numbers; ``p0``, ``k`` or ``level``
+    out of range.
+
+    .. rdoc end
+
     Notes
     -----
     Cllr and its PAV split (as ``cllrmin``); Brier score :math:`\pi_0
@@ -183,6 +791,84 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     points (:math:`\max_\pi \min_t \{\pi M_t + (1-\pi)F_t\}`); observed
     :math:`P(\mathrm{LR}\ge k\mid H_d)` beside :math:`1/k`. Intervals assume
     independent comparisons.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    :math:`N_s` same-source ratios :math:`\mathrm{LR}_i` and :math:`N_d`
+    different-source ratios :math:`\mathrm{LR}_j`; a prior :math:`\pi_0` for the
+    same-source proposition and the posterior :math:`P = \pi_0 \mathrm{LR} / (\pi_0
+    \mathrm{LR} + 1 - \pi_0)`.
+
+    **Metrics**
+
+    ``cllr``, ``min``, ``cal``: as ``cllrmin()`` (bits). ``brier``: the quadratic rule
+    of equation 7.2 of Ramos et al. (2021), averaged within each class and weighted by
+    the prior,
+
+    .. math::
+
+       B = \frac{\pi_0}{N_s} \sum_i (1 - P_i)^2 + \frac{1 - \pi_0}{N_d} \sum_j P_j^2.
+
+    Rates of misleading evidence (``rme``): :math:`\#\{\mathrm{LR}_i < 1\} / N_s` and
+    :math:`\#\{\mathrm{LR}_j > 1\} / N_d`, with two-sided Clopper-Pearson intervals at
+    ``level``. ``auc``: :math:`\hat A = (N_s N_d)^{-1} \sum_{i,j} \psi(\mathrm{LR}_i,
+    \mathrm{LR}_j)`, :math:`\psi` 1 when the first is larger, 1/2 when equal, 0
+    otherwise. ``eer``: on the DET points :math:`(F_t, M_t) = (\#\{\mathrm{LR}_j \ge
+    t\}/N_d, \#\{\mathrm{LR}_i < t\}/N_s)` for every threshold :math:`t`, with
+    :math:`(1, 0)` and :math:`(0, 1)`, the lower convex hull is taken and ``eer`` is
+    the false-alarm rate where the hull meets :math:`F = M`; it equals :math:`\max_\pi
+    \min_t \{\pi M_t + (1 - \pi) F_t\}` (the ROCCH-EER of Brummer and du Preez 2006).
+    ``bound``: for each :math:`k`, the observed :math:`\#\{\mathrm{LR}_j \ge k\}/N_d`
+    and :math:`\#\{\mathrm{LR}_i \le 1/k\}/N_s` beside :math:`1/k`, which bounds both
+    for ratios that are calibrated (Royall's bound, as Kaye 2021 gives it). ``cal``:
+    each ratio and its value after ``lrcal()``.
+
+    **Variance and intervals**
+
+    The DeLong variance of :math:`\hat A`: with :math:`V_i = N_d^{-1} \sum_j
+    \psi(\mathrm{LR}_i, \mathrm{LR}_j)` and :math:`W_j = N_s^{-1} \sum_i
+    \psi(\mathrm{LR}_i, \mathrm{LR}_j)`,
+
+    .. math::
+
+       \widehat{\mathrm{Var}}(\hat A) = \frac{s_V^2}{N_s} + \frac{s_W^2}{N_d},
+
+    :math:`s^2` the sample variances (divisor :math:`n - 1`); the interval is
+    :math:`\hat A \pm z \widehat{\mathrm{se}}`, cut to :math:`[0, 1]`. The other
+    metrics have no interval here.
+
+    **Assumptions**
+
+    Independent comparisons. Comparisons sharing items (the usual design of a
+    validation set) are dependent and the intervals understate the uncertainty. ``min``
+    and ``cal`` use calibration fitted to the same data, so ``min`` flatters the
+    system.
+
+    **References**
+
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
+    and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7, section 7.3.
+    Chapman and Hall/CRC, Boca Raton.
+
+    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    chapter 10, section 10.3.3.
+
+    Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
+    detection. *Computer Speech and Language*, 20(2-3), 230-275.
+    https://doi.org/10.1016/j.csl.2005.08.001
+
+    DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988). Comparing the areas
+    under two or more correlated receiver operating characteristic curves: a
+    nonparametric approach. *Biometrics*, 44(3), 837-845.
+    https://doi.org/10.2307/2531595
+
+    .. rdoc end
 
     Examples
     --------
@@ -199,6 +885,47 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
     The arguments and the result are those of R's ``bbxerr()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    truth
+        Whether each pair is mated: ``TRUE``/``FALSE`` or 1/0.
+    call
+        The conclusion of each response: labels.
+    examiner
+        ``NULL``, or the examiner of each response: labels.
+    pos
+        The labels of an identification and of an exclusion.
+    neg
+        The labels of an identification and of an exclusion.
+    inc
+        How inconclusives count: ``"exclude"``, ``"include"`` or ``"error"``.
+    level
+        The confidence level.
+    nboot
+        The number of examiner resamples, 0 for none.
+    seed
+        ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
+        2147483647.
+    narm
+        ``TRUE`` to drop responses with a missing value.
+
+    Returns
+    -------
+    A list: ``rate``, a data frame (``kind`` ``"fpr"``/``"fnr"``, ``x``, ``n``,
+    ``est``, ``lo``, ``hi``, ``up``, and ``blo``, ``bhi`` with resampling); ``lr``, a
+    data frame (``kind`` ``"lr+"``/``"lr-"``, ``est``, ``lo``, ``hi``, ``meth``);
+    ``cat``, a data frame (``call``, in byte order, ``mated``, ``nonmated``, ``lr``,
+    ``lo``, ``hi``); ``inc``; ``seed`` (``NULL`` without resampling).
+
+    Errors: lengths that differ; a truth that is not logical or 0/1; no mated or no
+    non-mated response; missing values without ``narm``; ``nboot`` above 0 without
+    ``examiner``.
+
+    .. rdoc end
+
     Notes
     -----
     FPR and FNR with inconclusives excluded, included as non-errors, or
@@ -211,6 +938,83 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     upper FPR bound. Every category's ratio. With ``examiner`` and
     ``nboot``, percentile limits from resampling examiners (draws of
     ``cunif`` at ``seed``).
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    Each response has a truth (mated: same source, or non-mated) and a conclusion:
+    ``pos`` (identification), ``neg`` (exclusion) or anything else (inconclusive).
+    Among :math:`n_m` mated responses :math:`t_p` are ``pos``, :math:`f_n` ``neg`` and
+    :math:`i_m` inconclusive; among :math:`n_n` non-mated, :math:`f_p` ``pos``,
+    :math:`t_n` ``neg`` and :math:`i_n` inconclusive.
+
+    **Estimators**
+
+    ``inc = "exclude"`` (conclusive responses only, Kaye 2021, Table 2.2):
+    :math:`\mathrm{FPR} = f_p / (f_p + t_n)`, :math:`\mathrm{FNR} = f_n / (f_n + t_p)`;
+    ``"include"`` (inconclusives as correct non-errors): :math:`f_p / n_n`, :math:`f_n
+    / n_m`; ``"error"`` (inconclusives as errors): :math:`(f_p + i_n)/n_n`, :math:`(f_n + i_m)/n_m`. Each is :math:`x / n` with :math:`x` and :math:`n` as listed in
+    ``rate``. The likelihood ratios of a positive and of a negative conclusion are
+
+    .. math::
+
+       \mathrm{LR}^+ = \frac{1 - \mathrm{FNR}}{\mathrm{FPR}}, \qquad \mathrm{LR}^- = \frac{\mathrm{FNR}}{1 - \mathrm{FPR}}
+
+    (equation 10.1 of Kaye 2021), and, for every category :math:`c` of conclusion
+    (``cat``), :math:`\mathrm{LR}_c = (x_{mc}/n_m)/(x_{nc}/n_n)`, the chance of that
+    conclusion for mated over non-mated pairs, all responses counted.
+
+    **Intervals**
+
+    Rates: two-sided Clopper-Pearson, :math:`[B^{-1}(\alpha/2; x, n - x + 1), B^{-1}(1 - \alpha/2; x + 1, n - x)]`, :math:`\alpha = 1 - \mathrm{level}`; ``up`` is the
+    one-sided bound :math:`B^{-1}(\mathrm{level}; x + 1, n - x)`. Ratios
+    :math:`(a/n_1)/(b/n_0)`: Simel et al. (1991), normal on the log scale with
+
+    .. math::
+
+       \widehat{\mathrm{se}}(\log \mathrm{LR}) = \sqrt{1/a - 1/n_1 + 1/b - 1/n_0},
+
+    (for :math:`\mathrm{LR}^+`, :math:`a = n_1 - x_{\mathrm{FNR}}`, :math:`b =
+    x_{\mathrm{FPR}}`; for :math:`\mathrm{LR}^-`, :math:`a = x_{\mathrm{FNR}}`,
+    :math:`b = n_0 - x_{\mathrm{FPR}}`). When :math:`b = 0` (no false positive)
+    :math:`\mathrm{LR}^+ = \infty`: ``lo`` is then :math:`(1 -
+    \mathrm{FNR})/\mathrm{up}` with ``up`` the one-sided bound of the FPR, ``hi`` is
+    ``Inf`` and ``meth`` says ``"bound"``; other zero cells give ``NA`` limits. With
+    ``examiner`` and ``nboot`` above 0, ``blo`` and ``bhi`` are percentile limits
+    (quantiles of type 7) of the rates over ``nboot`` resamples of whole examiners with
+    replacement (draws from ``cunif()`` at ``seed``, so the command line gives the same
+    numbers), which respect the dependence of one examiner's responses that the
+    binomial intervals ignore.
+
+    **Assumptions**
+
+    Responses independent for the binomial intervals; the study's pairs and examiners
+    represent casework. No choice of denominator is neutral: the three are reported
+    side by side so a reader can see what the choice does. A beta-binomial model of
+    examiner heterogeneity is not fitted.
+
+    **References**
+
+    Kaye, D. H. (2021). Frequentist methods for statistical inference. In Banks, D.,
+    Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
+    chapter 2, section 2.4, Tables 2.2 and 2.3. Chapman and Hall/CRC, Boca Raton.
+
+    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    chapter 10, section 10.3.3, equation 10.1.
+
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    conclusions in fingerprint examinations. In the same handbook, chapter 13, section
+    13.5.
+
+    Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios with
+    confidence: sample size estimation for diagnostic test studies. *Journal of
+    Clinical Epidemiology*, 44, 763-770.
+
+    .. rdoc end
 
     Examples
     --------
@@ -227,6 +1031,33 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
 
     The arguments and the result are those of R's ``hwex()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    geno
+        The genotypes: a data frame with columns ``locus``, ``a1`` and ``a2``, one row
+        per person and marker.
+    nsim
+        The number of permutations for markers of more than two alleles: a whole number
+        from 1 to 1e7.
+    seed
+        ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
+        2147483647.
+    narm
+        ``TRUE`` to drop rows with a missing allele.
+
+    Returns
+    -------
+    A list: ``tab``, a data frame with one row per marker: ``locus``, ``n``, ``nall``
+    (alleles seen), ``het``, ``ehet``, ``p``, ``se`` (0 when exact) and ``mthd``
+    (``"exact"``, ``"perm"`` or ``"mono"``); and ``seed``, the seed used.
+
+    Errors: ``geno`` not such a data frame; missing alleles without ``narm``.
+
+    .. rdoc end
+
     Notes
     -----
     Given allele counts, :math:`P(\{n_{uv}\}) = n!\prod n_u!\,2^H /
@@ -236,6 +1067,71 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
     and Thompson 1992), each permutation the order of uniforms of ``cunif``
     at a seed drawn from ``seed + j - 1`` for marker :math:`j`; ``se`` is the
     binomial standard error.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    At a marker, :math:`n` people, allele counts :math:`n_1, \dots, n_k` (:math:`\sum
+    n_u = 2n`), genotype counts :math:`n_{uv}` (:math:`u \le v`) and :math:`H = \sum_{u
+    < v} n_{uv}` heterozygotes. Null hypothesis: the :math:`2n` alleles are paired at
+    random.
+
+    **Test**
+
+    Given the allele counts, under the null every pairing of the :math:`2n` alleles is
+    equally likely, so the genotype counts have the conditional probability (Levene 1949)
+
+    .. math::
+
+       P(\{n_{uv}\} \mid \{n_u\}) = \frac{n!\, \prod_u n_u!\, 2^H}{(2n)!\, \prod_{u \le v} n_{uv}!}.
+
+    The p-value is the total probability of the tables no more probable than the
+    observed one (a relative tolerance of :math:`10^{-7}` counts ties as equal), the
+    test of Wigginton, Cutler and Abecasis (2005). For two alleles every table is
+    enumerated (by :math:`H`, of the parity of the minor count) and the p-value is
+    exact. For more alleles the alleles are permuted ``nsim`` times (Guo and Thompson
+    1992), each permutation the order of :math:`2n` uniforms from ``cunif()`` at a seed
+    of its own, :math:`\lfloor 2^{52} u_s \rfloor` with :math:`u_s` the :math:`s`-th of
+    ``cunif(nsim, seed + j - 1)`` for the :math:`j`-th marker (the alleles listed as
+    all first alleles, then all second alleles), paired as (1, 2), (3, 4), ..., and the
+    p-value is the share of permutations whose table is no more probable than the
+    observed; ``se`` is its binomial standard error :math:`\sqrt{p(1 -
+    p)/\mathrm{nsim}}`. The command line draws the same permutations and gives the same
+    p-values.
+
+    **Edge cases**
+
+    A marker with one allele has p-value 1. Rows with a missing allele are dropped with
+    ``narm = TRUE``. ``ehet`` is :math:`n(1 - \sum_u \hat p_u^2)`, the heterozygotes
+    expected at the sample's allele proportions.
+
+    **Assumptions**
+
+    Unrelated people sampled at random; one test per marker, so with many markers some
+    small p-values are expected by chance (see ``p.adjust()``).
+
+    **References**
+
+    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
+    section 11.3.1. Chapman and Hall/CRC, Boca Raton.
+
+    Levene, H. (1949). On a matching problem arising in genetics. *The Annals of
+    Mathematical Statistics*, 20(1), 91-94. https://doi.org/10.1214/aoms/1177730093
+
+    Guo, S. W. and Thompson, E. A. (1992). Performing the exact test of Hardy-Weinberg
+    proportion for multiple alleles. *Biometrics*, 48(2), 361-372.
+    https://doi.org/10.2307/2532296
+
+    Wigginton, J. E., Cutler, D. J. and Abecasis, G. R. (2005). A note on exact tests
+    of Hardy-Weinberg equilibrium. *American Journal of Human Genetics*, 76(5),
+    887-893. https://doi.org/10.1086/429864
+
+    .. rdoc end
 
     Examples
     --------
@@ -251,6 +1147,34 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     The arguments and the result are those of R's ``betaw()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    cnt
+        Allele counts of populations: a data frame with columns ``pop``, ``locus``,
+        ``allele`` and ``n`` (whole numbers from 0), or ``NULL``.
+    dose
+        SNP dosages: a numeric matrix with one row per individual (row names name them)
+        and one column per SNP, values 0, 1 or 2, or ``NULL``. Give exactly one of
+        ``cnt`` and ``dose``.
+    narm
+        With ``dose``: ``TRUE`` to drop SNPs with a missing dosage.
+
+    Returns
+    -------
+    With ``cnt``, a list: ``pop``, a data frame (``pop``, ``beta``); ``betaw``;
+    ``locus``, a data frame (``locus``, ``mb``). With ``dose``, a list: ``beta``, the
+    symmetric matrix of :math:`\hat\beta_{jj'}`; ``mb``, the :math:`\tilde M_{Bl}` by
+    SNP; ``nsnp``.
+
+    Errors: both or neither input; counts not whole numbers from 0; fewer than two
+    populations, or two individuals; a population with fewer than two alleles at a
+    locus; dosages not 0, 1 or 2.
+
+    .. rdoc end
+
     Notes
     -----
     :math:`\tilde M_{il} = \sum_u n_{ilu}(n_{ilu}-1)/(n_{il}(n_{il}-1))`,
@@ -261,6 +1185,68 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
     Weir 2018). From dosages: :math:`\tilde M_{jj'l} = [1 +
     (X_{jl}-1)(X_{j'l}-1)]/2` and :math:`\hat\beta_{jj'}` likewise (sec.
     12.2.3; Weir and Goudet 2017); diagonal missing. No standard errors.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Populations**
+
+    At locus :math:`l`, population :math:`i` has :math:`n_{il}` alleles of which
+    :math:`n_{ilu}` are of type :math:`u`, sample proportions :math:`\tilde p_{ilu}`.
+    The matching proportion of two distinct alleles drawn from population :math:`i`
+    (without regard to who carries them) and the average over pairs of distinct
+    populations of the matching proportion of one allele from each are
+
+    .. math::
+
+       \tilde M_{il} = \frac{\sum_u n_{ilu}(n_{ilu} - 1)}{n_{il}(n_{il} - 1)}, \qquad \tilde M_{Bl} = \frac{1}{r(r - 1)} \sum_{i \ne i'} \sum_u \tilde p_{ilu} \tilde p_{i'lu},
+
+    with :math:`r` the number of populations, and, over loci (numerator and denominator
+    summed separately, as section 12.2.3 combines SNPs),
+
+    .. math::
+
+       \hat\beta_i = \frac{\sum_l (\tilde M_{il} - \tilde M_{Bl})}{\sum_l (1 - \tilde M_{Bl})}, \qquad \hat\beta_W = \frac1r \sum_i \hat\beta_i.
+
+    A population missing at a locus is left out of that locus's sums.
+
+    **Individuals**
+
+    With dosages :math:`X_{jl} \in \{0, 1, 2\}` (copies of one allele of SNP
+    :math:`l`), the matching proportion of individuals :math:`j \ne j'` is
+    :math:`\tilde M_{jj'l} = [1 + (X_{jl} - 1)(X_{j'l} - 1)]/2`, :math:`\tilde M_{Bl}`
+    its average over all pairs :math:`j \ne j'`, and
+
+    .. math::
+
+       \hat\beta_{jj'} = \frac{\sum_l (\tilde M_{jj'l} - \tilde M_{Bl})}{\sum_l (1 - \tilde M_{Bl})}.
+
+    The diagonal is ``NA`` (the inbreeding of an individual is not estimated here).
+    SNPs with a missing dosage are dropped with ``narm = TRUE``.
+
+    **Assumptions**
+
+    Random samples of the populations (or individuals of the reference set); no
+    standard errors are given (Goudet et al. 2018 use resampling of loci). The value
+    describes the samples relative to their own average, so it changes with the
+    reference set.
+
+    **References**
+
+    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.1 and 12.2.3.
+    Chapman and Hall/CRC, Boca Raton.
+
+    Weir, B. S. and Goudet, J. (2017). A unified characterization of population
+    structure and relatedness. *Genetics*, 206(4), 2085-2103.
+    https://doi.org/10.1534/genetics.116.198424
+
+    Goudet, J., Kay, T. and Weir, B. S. (2018). How to estimate kinship. *Molecular
+    Ecology*, 27(20), 4121-4135. https://doi.org/10.1111/mec.14833
+
+    .. rdoc end
 
     Examples
     --------
@@ -278,6 +1264,39 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
 
     The arguments and the result are those of R's ``ncpost()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    mix
+        The alleles seen: a data frame with columns ``locus`` and ``allele``, one row
+        per allele per marker. Only these markers are used.
+    freq
+        The allele frequencies: a data frame with columns ``locus``, ``allele`` and
+        ``freq``; every allele of ``mix`` must be listed.
+    ref
+        ``NULL``, or reference profiles: a data frame with columns ``id``, ``locus``,
+        ``a1`` and ``a2``.
+    known
+        The ids of ``ref`` taken as contributors (``NULL``: none).
+    xmax
+        The largest number of unknown contributors: a whole number from 1 to 10.
+    prior
+        ``NULL`` (uniform) or the prior of :math:`x_0, \dots, x_{\max}`: non-negative
+        numbers with a positive sum.
+
+    Returns
+    -------
+    A data frame: ``x`` (unknowns), ``nc`` (all contributors), ``log10lik``
+    (:math:`\log_{10} L(x)`) and ``post``.
+
+    Errors: an allele of ``mix`` not in ``freq``; a known profile without a genotype at
+    a marker; more than 20 alleles to explain; every likelihood 0 (the alleles cannot
+    be explained).
+
+    .. rdoc end
+
     Notes
     -----
     :math:`L(x) = \prod_l P_x(U_l)` with :math:`P_x(U) = \sum_{T\subseteq U}
@@ -285,6 +1304,56 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
     alleles the known contributors do not explain; :math:`P(x\mid E) \propto
     \pi(x)L(x)` over :math:`x = x_0..x_{\max}`. No drop-out, drop-in or
     coancestry (Dawid and Mortera 2021, sec. 8.6.1).
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    At marker :math:`l` the set :math:`E_l` of alleles seen, with summed frequency
+    :math:`P_l = \sum_{a \in E_l} p_a`; known contributors :math:`K` with the alleles
+    :math:`A_l(K)`; :math:`U_l = E_l \setminus A_l(K)`, the alleles left to explain;
+    :math:`x` unknown contributors, :math:`x = x_0, \dots, x_{\max}`, :math:`x_0 = 0`
+    with known contributors and 1 without; a prior :math:`\pi(x)`, uniform by default.
+
+    **Estimator**
+
+    The probability that :math:`x` unrelated people carry only alleles of :math:`E_l`
+    and between them all of :math:`U_l` is, by inclusion and exclusion (Weir et al.
+    1997),
+
+    .. math::
+
+       P_x(U_l) = \sum_{T \subseteq U_l} (-1)^{|T|} \Big(P_l - \sum_{a \in T} p_a\Big)^{2x},
+
+    0 when :math:`A_l(K) \not\subseteq E_l`. The likelihood is :math:`L(x) = \prod_l
+    P_x(U_l)` and the posterior
+
+    .. math::
+
+       P(x \mid E) = \frac{\pi(x) L(x)}{\sum_{x'} \pi(x') L(x')}.
+
+    Computed on the log scale.
+
+    **Assumptions and limits**
+
+    No drop-out, drop-in or peak heights (see ``semilr()`` and ``gmixlr()`` for those):
+    a mixture with masked or dropped alleles makes too few contributors look likely. No
+    coancestry. The posterior depends on the prior and on ``xmax``.
+
+    **References**
+
+    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
+    Statistics*, chapter 8, section 8.6.1. Chapman and Hall/CRC, Boca Raton.
+
+    Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A. J. and
+    Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of Forensic Sciences*,
+    42(2), 213-222. https://doi.org/10.1520/JFS14100J
+
+    .. rdoc end
 
     Examples
     --------
@@ -302,6 +1371,51 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
 
     The arguments and the result are those of R's ``ncntst()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    mix
+        The alleles seen: a data frame with columns ``locus`` and ``allele``.
+    freq
+        The allele frequencies: a data frame with columns ``locus``, ``allele`` and
+        ``freq``.
+    ref
+        Reference profiles: a data frame with columns ``id``, ``locus``, ``a1`` and
+        ``a2``.
+    poi
+        The id of the person of interest in ``ref``.
+    known
+        The ids of undisputed contributors in ``ref`` (``NULL``: none).
+    xp
+        The numbers of unknown contributors under :math:`H_p` and :math:`H_d`: whole
+        numbers from 0 to 10.
+    xd
+        The numbers of unknown contributors under :math:`H_p` and :math:`H_d`: whole
+        numbers from 0 to 10.
+    nsim
+        The number of draws when the exact distribution is too large.
+    seed
+        ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
+        2147483647.
+    level
+        The confidence level of the interval of a simulated :math:`p`.
+    emax
+        The largest number of combinations enumerated exactly.
+
+    Returns
+    -------
+    A list: ``lr`` and ``log10lr`` (the person of interest's), ``p``, ``lo``, ``hi``,
+    ``bound`` (:math:`\min(1, 1/\mathrm{LR})`), ``mean``, ``mthd``, ``nsim`` (0 when
+    exact), ``seed`` (``NULL`` when exact) and ``locus``, a data frame (``locus``,
+    ``lr``, ``mean``).
+
+    Errors: as ``ncpost()``; a person of interest or known contributor not in ``ref``;
+    a mixture that the alleles of :math:`H_d` cannot explain.
+
+    .. rdoc end
+
     Notes
     -----
     :math:`p = P\{\mathrm{LR}(g) \ge \mathrm{LR}_{\mathrm{POI}}\}` for an
@@ -311,6 +1425,71 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
     ``cunif`` at ``seed``) with a Clopper-Pearson interval. ``mean`` is
     :math:`E[\mathrm{LR}(g)]`, exactly 1 when ``xd == xp + 1``, whence
     :math:`p \le 1/\mathrm{LR}`.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    At marker :math:`l`: alleles seen :math:`E_l`, summed frequency :math:`P_l`;
+    undisputed known contributors :math:`K` with alleles :math:`A_l(K)`; the person of
+    interest :math:`G`. :math:`H_p`: :math:`K`, :math:`G` and :math:`x_p` unknowns;
+    :math:`H_d`: :math:`K` and :math:`x_d` unknowns. With :math:`P_x(U)` as in
+    ``mixlr()`` and ``ncpost()``,
+
+    .. math::
+
+       \mathrm{LR}_l(g) = \frac{P_{x_p}(E_l \setminus (A_l(K) \cup g))}{P_{x_d}(E_l \setminus A_l(K))}\, 1\{A_l(K) \cup g \subseteq E_l\},
+
+    and :math:`\mathrm{LR}(g) = \prod_l \mathrm{LR}_l(g_l)`. The test statistic is
+    :math:`\mathrm{LR}_{\mathrm{POI}} = \mathrm{LR}(G)`, and its reference distribution
+    that of :math:`\mathrm{LR}(g)` for a random unrelated genotype :math:`g`, drawn in
+    Hardy-Weinberg proportions independently across markers.
+
+    **Test**
+
+    .. math::
+
+       p = P\{\mathrm{LR}(g) \ge \mathrm{LR}_{\mathrm{POI}}\},
+
+    one-sided, ties counted (a relative tolerance of :math:`10^{-9}`). The bound
+    :math:`p \le 1/\mathrm{LR}_{\mathrm{POI}}` holds whenever :math:`E[\mathrm{LR}(g)]
+    \le 1` (Markov's inequality), in particular when :math:`x_d = x_p + 1`, where
+    :math:`E[\mathrm{LR}(g)] = 1` exactly; ``mean`` reports :math:`E[\mathrm{LR}(g)] =
+    \prod_l E[\mathrm{LR}_l]`, exact. Method ``"exact"``: when the product over markers
+    of the numbers of genotypes with a positive ratio is at most ``emax``, every
+    combination is enumerated and :math:`p` is exact (``lo = hi = p``). Method
+    ``"sim"``: ``nsim`` genotypes are drawn, marker by marker by the inverse of the
+    distribution function over the genotypes of positive ratio (alleles in order of
+    first appearance in ``mix``, genotypes :math:`(i, j)`, :math:`i \le j`, by
+    :math:`i` then :math:`j`) and then all others, from the uniforms of ``cunif()`` at
+    ``seed`` (draw :math:`s`, marker :math:`l` uses the :math:`((s - 1)L + l)`-th), and
+    :math:`\hat p` is the share reaching the observed ratio with a two-sided
+    Clopper-Pearson interval at ``level``.
+
+    **Assumptions**
+
+    The ``mixlr()`` model: no drop-out or drop-in, no peak heights, no coancestry; the
+    alternative contributor is unrelated to the person of interest. The test describes
+    the ratio's behaviour for non-contributors; it is not the probability that the
+    person of interest did not contribute.
+
+    **References**
+
+    Gill, P. and Haned, H. (2013). A new methodological framework to interpret complex
+    DNA profiles using likelihood ratios. *Forensic Science International: Genetics*,
+    7(2), 251-263. https://doi.org/10.1016/j.fsigen.2012.11.002
+
+    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
+    section 11.2. Chapman and Hall/CRC, Boca Raton.
+
+    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    chapter 10, section 10.3.3.
+
+    .. rdoc end
 
     Examples
     --------
@@ -330,6 +1509,46 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
 
     The arguments and the result are those of R's ``semilr()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    alle
+        The alleles seen: a data frame with columns ``locus`` and ``allele``. A marker
+        of ``freq`` with no allele seen counts (everything dropped out).
+    freq
+        The allele frequencies: a data frame with columns ``locus``, ``allele`` and
+        ``freq``; every allele seen must be listed.
+    ref
+        ``NULL``, or reference profiles: a data frame with columns ``id``, ``locus``,
+        ``a1`` and ``a2``. Every profile typed at a marker conditions the unknowns'
+        genotypes when ``theta`` is above 0.
+    hp
+        The ids of the profiles of ``ref`` that contribute under each account
+        (``NULL``: none).
+    nc
+        The number of contributors: one whole number from 1 to 5.
+    hd
+        The ids of the profiles of ``ref`` that contribute under each account
+        (``NULL``: none).
+    d
+        The drop-out chance per allele copy: from 0, below 1.
+    pc
+        The drop-in chance per marker: from 0, below 1.
+    theta
+        The coancestry coefficient: from 0, below 1.
+
+    Returns
+    -------
+    A list: ``lr``, ``log10lr`` and ``locus``, a data frame (``locus``, ``lp``, ``ld``,
+    the likelihoods under each account, and ``log10lr``).
+
+    Errors: an allele seen that is not in ``freq``; a contributor without a genotype at
+    a marker; more listed contributors than ``nc``; too many genotype combinations.
+
+    .. rdoc end
+
     Notes
     -----
     :math:`P(E\mid g) = \Delta(g)\prod_{a\in E, m_a>0}(1-D^{m_a})\prod_{a\notin
@@ -339,6 +1558,76 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     every reference profile; unseen alleles merged into one; exact
     enumeration (at most 2 million terms a marker). Weir (2021), sec. 11.4.1;
     Gill et al. (2006). :math:`D` and :math:`C` given, not integrated.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    At marker :math:`l`: :math:`E` the set of alleles seen; contributors :math:`k = 1,
+    \dots, n_c`, those of the account's list (``hp`` or ``hd``) with their reference
+    genotypes, the rest unknown people whose genotypes :math:`g` are summed over;
+    :math:`m_a(g)` the number of copies of allele :math:`a` among all contributors.
+    :math:`D` (``d``) is the chance that one copy of an allele drops out, independently
+    of the others (a homozygote drops out with :math:`D^2`); :math:`C` (``pc``) the
+    drop-in chance, :math:`p_a` the frequencies. Alleles not seen are taken together as
+    one allele :math:`Q` of frequency :math:`1 - \sum_{a \in E} p_a`, which is exact:
+    all their copies must drop out whichever they are.
+
+    **Estimator**
+
+    .. math::
+
+       P(E \mid g) = \Delta(g) \prod_{a \in E,\, m_a > 0} (1 - D^{m_a}) \prod_{a \notin E,\, m_a > 0} D^{m_a},
+
+    with the drop-in factor :math:`\Delta(g) = 1 - C` when every allele seen is carried
+    by a contributor and :math:`\Delta(g) = \prod_{a \in E,\, m_a = 0} C p_a`
+    otherwise: the LRmix convention (Haned 2011): an allele seen that a contributor
+    carries is that contributor's, each allele seen that no contributor carries is a
+    drop-in. The marker's likelihood is :math:`L = \sum_g P(g) P(E \mid g)` with
+    :math:`P(g)` the product, over the unknowns' alleles drawn in turn, of the sampling
+    formula
+
+    .. math::
+
+       \frac{x_a \theta + (1 - \theta) p_a}{1 + (n - 1)\theta},
+
+    :math:`x_a` the copies of :math:`a` among the :math:`n` alleles of every profile in
+    ``ref`` typed at the marker and of the unknowns drawn before, times 2 for each
+    heterozygous unknown. Markers are independent:
+
+    .. math::
+
+       \mathrm{LR} = \prod_l \frac{L_l(H_p)}{L_l(H_d)}.
+
+    **Algorithm and limits**
+
+    Exact enumeration of the unknowns' genotypes over the alleles seen and :math:`Q`:
+    :math:`(K(K + 1)/2)^u` terms for :math:`K` such alleles and :math:`u` unknowns,
+    refused above 2 million at a marker. :math:`D` and :math:`C` are given, not
+    estimated, the same for every contributor and marker; integration over :math:`D` is
+    not done. No relatives among the contributors, no stutter, no degradation. The
+    ratio weighs the two accounts only.
+
+    **References**
+
+    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
+    section 11.4.1. Chapman and Hall/CRC, Boca Raton.
+
+    Gill, P., Brenner, C. H., Buckleton, J. S., Carracedo, A., Krawczak, M., Mayr, W.
+    R., Morling, N., Prinz, M., Schneider, P. M. and Weir, B. S. (2006). DNA commission
+    of the International Society of Forensic Genetics: recommendations on the
+    interpretation of mixtures. *Forensic Science International*, 160(2-3), 90-101.
+    https://doi.org/10.1016/j.forsciint.2006.04.009
+
+    Gill, P. and Haned, H. (2013). A new methodological framework to interpret complex
+    DNA profiles using likelihood ratios. *Forensic Science International: Genetics*,
+    7(2), 251-263. https://doi.org/10.1016/j.fsigen.2012.11.002
+
+    .. rdoc end
 
     Examples
     --------
@@ -358,6 +1647,39 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
 
     The arguments and the result are those of R's ``alfreq()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    prof
+        The profile: a data frame with columns ``locus``, ``a1``, ``a2``.
+    cnt
+        The database counts: a data frame with columns ``locus``, ``allele`` and ``n``
+        (whole numbers from 0); every marker of ``prof`` must appear.
+    theta
+        The coancestry coefficient: from 0, below 1.
+    a
+        The Dirichlet prior parameter: one positive number.
+    q
+        The quantile of the match probability reported: in (0, 1).
+    nsim
+        The number of posterior draws: 100 to 1e6.
+    seed
+        ``NULL`` (one is drawn from R's generator) or a whole number from 0 to
+        2147483647.
+
+    Returns
+    -------
+    A list: ``mp``, ``mean``, ``up``, ``log10lr``, ``log10lo``; ``locus``, a data frame
+    (``locus``, ``a1``, ``a2``, ``mp``, ``mean``, ``up``, the marker's own figures);
+    ``nsim``, ``seed``.
+
+    Errors: ``prof`` with a marker twice or missing from ``cnt``; counts not whole
+    numbers from 0; a marker with no count.
+
+    .. rdoc end
+
     Notes
     -----
     Posterior :math:`\mathrm{Dirichlet}(n_{lu} + a)` of each marker's allele
@@ -367,6 +1689,59 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     ``nsim`` draws (gamma variates by inversion of ``cunif`` uniforms at
     ``seed``). ``log10lo`` is :math:`-\log_{10}` of ``up``. Weir (2021), sec.
     11.2; Dawid and Mortera (2021), sec. 8.7.1.
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    At marker :math:`l` the database holds :math:`n_{lu}` copies of allele :math:`u`
+    among :math:`N_l = \sum_u n_{lu}`; :math:`K_l` alleles are listed (a profile allele
+    not listed is added with count 0). With a symmetric Dirichlet prior of parameter
+    :math:`a` on the :math:`K_l` proportions, the posterior is
+    :math:`\mathrm{Dirichlet}(n_{lu} + a)`. Only the profile's alleles matter, so the
+    other alleles are merged into one category of parameter :math:`\sum (n_{lu} + a)`
+    over them, which is exact for a Dirichlet. The profile's match probability is
+    :math:`\mathrm{MP} = \prod_l m_l(\pi_l)`, :math:`m_l` the Balding-Nichols formula
+    of ``gtmp()`` at :math:`\theta`.
+
+    **Estimators**
+
+    ``mp``: the match probability at the sample proportions :math:`n_{lu} / N_l` (0,
+    and the ratio infinite, for an allele unseen). ``mean`` and ``up``: the mean and
+    the ``q`` quantile (type 7) of :math:`\mathrm{MP}` over ``nsim`` posterior draws;
+    ``log10lr`` is :math:`-\log_{10} \mathrm{mp}` and ``log10lo`` :math:`-\log_{10}
+    \mathrm{up}`, the ratio not exceeded with posterior probability ``q``. For
+    :math:`\theta = 0` the posterior mean is known exactly: :math:`\alpha_u(\alpha_u + 1) / (\alpha_0(\alpha_0 + 1))` for a homozygote and :math:`2\alpha_u\alpha_v /
+    (\alpha_0(\alpha_0 + 1))` for a heterozygote, :math:`\alpha_u = n_u + a`,
+    :math:`\alpha_0 = N + K a`; the Monte Carlo mean estimates it.
+
+    **Algorithm**
+
+    Draw :math:`s` takes, for every marker in order and every category in order (first
+    allele, second allele if different, the rest), the next uniform :math:`u` of
+    ``cunif()`` at ``seed`` and the gamma variate :math:`G^{-1}(u; \alpha)`; the
+    proportions are the variates over their sum. The command line draws the same
+    numbers.
+
+    **Assumptions**
+
+    The database is a random sample of the relevant population; markers are
+    independent; the prior parameter :math:`a` matters for rare alleles (0.5, the
+    default, is Jeffreys's; 1 is uniform).
+
+    **References**
+
+    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
+    section 11.2. Chapman and Hall/CRC, Boca Raton.
+
+    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In the
+    same handbook, chapter 8, section 8.7.1.
+
+    .. rdoc end
 
     Examples
     --------
@@ -383,6 +1758,34 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     The arguments and the result are those of R's ``dviscr()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    rem
+        The profiles to identify: a data frame with columns ``id``, ``locus``, ``a1``
+        and ``a2``.
+    refs
+        The reference profiles, same form.
+    freq
+        The allele frequencies: a data frame with columns ``locus``, ``allele`` and
+        ``freq``; every allele of ``rem`` must be listed.
+    rel
+        The relationship of each reference to the person sought: a character vector
+        named by the ids of ``refs``, or one value for all.
+
+    Returns
+    -------
+    A data frame, one row per pair, by decreasing index (ties by ``rem``, then ``ref``,
+    in byte order): ``rem``, ``ref``, ``rel``, ``nloc``, ``log10lr``, ``lr`` and
+    ``nfp``.
+
+    Errors: profiles not in that form; an unknown relationship or a reference without
+    one; an allele of ``rem`` not in ``freq``.
+
+    .. rdoc end
+
     Notes
     -----
     For every pair, :math:`\mathrm{KI} = k_0 + k_1 \tfrac12\sum_{x\in G_1}
@@ -392,6 +1795,61 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
     ``nfp`` is :math:`\min(N, N/\mathrm{KI})`, Markov's bound on the
     expected unrelated pairs reaching the index. Weir (2021), sec. 12.2.2.3
     and 12.3; Brenner and Weir (2003).
+
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Setting and notation**
+
+    For remains profile :math:`G_2` and reference :math:`G_1` whose relationship to the
+    person sought has identity-by-descent probabilities :math:`(k_0, k_1, k_2)`: (0, 0, 1) for ``"self"``, (0, 1, 0) ``"parent"`` (or child), (1/4, 1/2, 1/4)
+    ``"sibling"``, (1/2, 1/2, 0) ``"half"`` (half sibling, grandparent, uncle) and
+    (3/4, 1/4, 0) ``"cousin"``.
+
+    **Estimator**
+
+    At a marker, with :math:`P(G_2)` the product-rule probability of :math:`G_2`,
+
+    .. math::
+
+       \mathrm{KI} = k_0 + k_1 \frac{\tfrac12 \sum_{x \in G_1} q_x(G_2)}{P(G_2)} + k_2 \frac{1\{G_2 = G_1\}}{P(G_2)},
+
+    the sum over the two alleles of :math:`G_1`, with :math:`q_x(G_2)` the chance that
+    a person given :math:`x` by descent and another allele at random has :math:`G_2`:
+    :math:`p_x` if :math:`G_2 = xx`, :math:`p_y` if :math:`G_2 = xy`, 0 if :math:`G_2`
+    lacks :math:`x`. The pair's index is the product over the markers typed in both;
+    ``nloc`` counts them.
+
+    **Error rates**
+
+    For any relationship the index is a likelihood ratio, so its mean over unrelated
+    pairs is 1 and, by Markov's inequality, an unrelated pair reaches an index
+    :math:`t` with chance at most :math:`1/t`: among :math:`N` unrelated pairs at most
+    :math:`N/t` are expected at or above :math:`t`. ``nfp`` gives that bound for each
+    pair's index (:math:`N` the number of pairs screened, an upper bound on the
+    unrelated ones).
+
+    **Assumptions and limits**
+
+    Unrelated founders, Hardy-Weinberg and independent markers, no mutation (one
+    inconsistent marker gives an index of 0 for parent and self), no coancestry, and
+    frequencies from the relevant population. A pair is compared at the markers both
+    profiles have, so pairs with fewer markers carry less weight. A high index is a
+    lead, not an identification.
+
+    **References**
+
+    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.2.3 and 12.3.
+    Chapman and Hall/CRC, Boca Raton.
+
+    Brenner, C. H. and Weir, B. S. (2003). Issues and strategies in the DNA
+    identification of World Trade Center victims. *Theoretical Population Biology*,
+    63(3), 173-178. https://doi.org/10.1016/S0040-5809(03)00008-X
+
+    .. rdoc end
 
     Examples
     --------

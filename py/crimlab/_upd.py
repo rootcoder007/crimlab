@@ -100,6 +100,37 @@ def updchk(ask: Callable[[], Optional[str]] = latest) -> dict[str, object]:
 
     Returns a mapping: ``current`` (the installed version), ``latest`` (the
     latest release, None when the page could not be reached) and ``newer``.
+
+    .. rdoc begin
+
+    Returns
+    -------
+    Invisibly, a list: ``current`` (character, the installed version), ``latest``
+    (character, the latest release, ``NA`` when the page could not be reached) and
+    ``newer`` (logical, ``TRUE`` when ``latest`` is above ``current``; ``FALSE`` when
+    ``latest`` is ``NA``). One line is printed.
+
+    .. rdoc end
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    The package never asks on its own: no request is made when it is attached unless a
+    notice has been turned on (see the section "Notice of a newer release" of
+    crimlab-package).
+
+    The request is one HTTP HEAD of
+    ``https://github.com/rootcoder007/crimlab/releases/latest`` (``curlGetHeaders()``,
+    redirects not followed, ``timeout`` 2 seconds); the version is read from the
+    ``Location`` header (``.../releases/tag/v<x.y.z>``) and compared with
+    ``utils::compareVersion()``. Any failure (no network, a timeout, an answer without
+    that header) gives ``latest = NA`` and no error or warning.
+
+    .. rdoc end
+
     """
     from ._version import __version__ as cur
 

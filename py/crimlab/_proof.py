@@ -25,6 +25,18 @@ def proof(fn: Any = None) -> Table:
     -------
     A data frame: ``fn``, ``theorem`` and ``file``.
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    A function may rest on several theorems, one row each. The table is fixed in the
+    package (this release lists 1076 theorems for 529 functions); nothing is compiled
+    or checked when it is called.
+
+    .. rdoc end
+
     Examples
     --------
     >>> proof("vodtst")["theorem"]

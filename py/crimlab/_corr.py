@@ -40,6 +40,32 @@ def incap(lam: Vec, q: Vec, s: Vec, share: Vec | None = None) -> Table:
     ``rate`` and the share of all offending prevented in ``prev``; its
     ``q``, ``s`` and ``marg`` are None (R's NA).
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`\\lambda` = ``lam``, :math:`q` = ``q`` and :math:`s` = ``s``:
+
+    .. math::
+
+       \\mathrm{rate} = \\frac{\\lambda}{1 + \\lambda q s}, \\qquad \\mathrm{prev} = \\frac{\\lambda q s}{1 + \\lambda q s}, \\qquad \\mathrm{marg} = \\frac{\\lambda^2 q}{(1 + \\lambda q s)(1 + \\lambda q (s + 1))},
+
+    ``marg`` being the fall in ``rate`` from :math:`s` to :math:`s + 1`. With shares
+    :math:`\\pi_g`, the ``all`` row holds :math:`\\sum_g \\pi_g \\lambda_g`, :math:`\\sum_g
+    \\pi_g \\mathrm{rate}_g` and one minus their ratio. The rates are those of a model
+    with assumed inputs; the result is a projection, not a measured effect of
+    sentencing.
+
+    **References**
+
+    Avi-Itzhak, B. and Shinnar, R. (1973). Quantitative models in crime control.
+    *Journal of Criminal Justice*, 1(3), 185-217.
+    https://doi.org/10.1016/0047-2352(73)90061-5
+
+    .. rdoc end
+
     Examples
     --------
     >>> r = incap(lam={"low": 2, "high": 10}, q=0.1, s=1, share=[0.8, 0.2])
@@ -74,6 +100,28 @@ def incapr(lam: Vec, t0: int, s: int, r: float = 0) -> Vector:
     (``s * lam`` at age ``t0``), ``lower`` (``s * lam`` at age ``t0 + s``)
     and ``later`` (crimes prevented by the same sentence from age
     ``t0 + 1``).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`\\lambda_t` the rate at career age :math:`t` (``lam[t + 1]``),
+
+    .. math::
+
+       \\mathrm{prev} = \\sum_{j=0}^{s-1} \\lambda_{t_0 + j}, \\qquad \\mathrm{net} = (1 - r)\\, \\mathrm{prev}, \\qquad s \\lambda_{t_0 + s} \\le \\mathrm{prev} \\le s \\lambda_{t_0},
+
+    and ``later`` is the same sum from :math:`t_0 + 1`.
+
+    **References**
+
+    Shinnar, S. and Shinnar, R. (1975). The effects of the criminal justice system on
+    the control of crime: a quantitative approach. *Law and Society Review*, 9(4),
+    581-611. https://doi.org/10.2307/3053340
+
+    .. rdoc end
 
     Examples
     --------
@@ -112,6 +160,57 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     ``upper`` (the bounds on the rule's failure rate), ``width`` and
     ``naive`` (the failure rate on the rule's observed releases; NaN when
     none were).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With weights :math:`w_i`, :math:`R` the rule's releases, :math:`J` the judge's,
+    :math:`W_R = \\sum_{i \\in R} w_i` and :math:`F = \\sum_{i \\in R \\cap J} w_i y_i`, the
+    rule's failure rate lies in
+
+    .. math::
+
+       \\Big[\\frac{F}{W_R},\\ \\frac{F + \\sum_{i \\in R \\setminus J} w_i}{W_R}\\Big],
+
+    the lower end if every unobserved release would succeed and the upper if every one
+    would fail.
+
+    Rules that release different shares of the defendants are compared per defendant
+    heard, not per release (Kleinberg et al. 2018, section IV.C): with ``per = "all"``
+    and :math:`W = \\sum_i w_i`, ``lower``, ``upper`` and ``width`` are :math:`F / W`,
+    :math:`(F + \\sum_{i \\in R \\setminus J} w_i) / W` and their difference, and ``obs``
+    is the judge's failures over :math:`W`; ``unobs`` and ``naive`` stay as they are.
+    Each bound is the per-release one times :math:`W_R / W`, so the interval says the
+    same thing in other units.
+
+    ``upper`` is the worst case of Kleinberg et al. (2018, sec. IV.C), in which
+    everyone the judge detained would fail. They narrow it by imputing, for the
+    detained up to the release rate of the most lenient judge in the cell, the failure
+    rate of comparable released defendants, and a multiple :math:`\\alpha` of it (at
+    most 1) beyond.
+
+    Barocas, Hardt and Narayanan (2023, ch. 7) set out the selective labels problem:
+    error rates measured only on those who received the favourable decision suffer from
+    selection bias, and the way around it, an experiment, is row 9 of their Table 7.1.
+
+    **References**
+
+    Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017).
+    The selective labels problem. *Proceedings of the 23rd ACM SIGKDD International
+    Conference on Knowledge Discovery and Data Mining*, 275-284.
+    https://doi.org/10.1145/3097983.3098066
+
+    Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
+    Human decisions and machine predictions. *The Quarterly Journal of Economics*,
+    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+
+    Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
+    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+
+    .. rdoc end
 
     Examples
     --------
@@ -156,6 +255,26 @@ def losbnd(done: Vec, open: Vec) -> Vector:
     the open ones), ``lower`` (the lower bound on the mean over all) and
     ``bias`` (``lower - mean``).
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`n` completed stays :math:`t_i` and :math:`m` open stays of elapsed time
+    :math:`a_j`,
+
+    .. math::
+
+       \\mathrm{lower} = \\frac{\\sum_i t_i + \\sum_j a_j}{n + m}, \\qquad \\mathrm{bias} = \\frac{m}{n + m} (\\bar a - \\bar t).
+
+    **References**
+
+    Manski, C. F. (2003). *Partial Identification of Probability Distributions*. New
+    York: Springer. https://doi.org/10.1007/b97478
+
+    .. rdoc end
+
     Examples
     --------
     >>> losbnd([30, 45, 60, 90, 120], [100, 150, 200])
@@ -194,6 +313,31 @@ def sntbnd(y: Vec, z: Any, treat: Any = None, w: Vec | None = None) -> Table:
     ``effect``: ``term``, ``share`` (None for the effect), ``lower``,
     ``upper`` and ``observed``.
 
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`P(z = k)` the weighted share given sentence :math:`k` and :math:`p_k`
+    the observed rate among them, the outcome rate under sentence :math:`k` for
+    everyone lies in
+
+    .. math::
+
+       [p_k P(z = k),\\ p_k P(z = k) + 1 - P(z = k)]
+
+    (Manski and Nagin 1998), and the effect, treatment minus comparison, in the
+    difference of the two intervals, of width 1.
+
+    **References**
+
+    Manski, C. F. and Nagin, D. S. (1998). Bounding disagreements about treatment
+    effects: a case study of sentencing and recidivism. *Sociological Methodology*,
+    28(1), 99-137. https://doi.org/10.1111/0081-1750.00043
+
+    .. rdoc end
+
     Examples
     --------
     >>> r = sntbnd([1, 0, 1, 1, 0, 0], ["a", "a", "b", "b", "b", "a"], treat="b")
@@ -231,6 +375,29 @@ def hzdsel(s: float, h: float, l: float, surh: Vec, surl: Vec) -> Vector:
     ``share0``, ``share1`` (the high-risk share among the survivors of each
     arm), ``haz0``, ``haz1`` (the period-two hazard in each arm) and
     ``ratio`` (``haz1 / haz0``).
+
+
+    .. rdoc begin
+
+    Notes
+    -----
+
+    With :math:`a_k` and :math:`b_k` the period-one survival of the high- and low-risk
+    types in arm :math:`k`, the high-risk share among the survivors and the period-two
+    hazard are
+
+    .. math::
+
+       \\sigma_k = \\frac{s a_k}{s a_k + (1 - s) b_k}, \\qquad \\eta_k = \\sigma_k h + (1 - \\sigma_k) l,
+
+    and ``ratio`` is :math:`\\eta_1 / \\eta_0`.
+
+    **References**
+
+    Hernan, M. A. (2010). The hazards of hazard ratios. *Epidemiology*, 21(1), 13-15.
+    https://doi.org/10.1097/EDE.0b013e3181c1ea43
+
+    .. rdoc end
 
     Examples
     --------
