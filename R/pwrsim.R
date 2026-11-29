@@ -56,9 +56,10 @@
 #' B))} per design. The Monte Carlo standard error and Wilson's interval
 #' assume the \eqn{N} trials independent, which they are by construction.
 #'
-#' \strong{Assumptions.} The simulated trial is only as good as its model: units drawn
-#' independently, with no clustering, no dropout and no non-compliance. A
-#' real trial with those features has less power than the table shows.
+#' \strong{Assumptions.} The simulated trial is only as good as its
+#' model: units drawn independently, with no clustering, no dropout and
+#' no non-compliance. A real trial with those features has less power
+#' than the table shows.
 #'
 #' Errors: `n` not whole numbers from 2 to 1000000, `eff` not finite,
 #' `sd` or `mu0` not above 0, `p0` or `p0 + eff` outside 0 to 1, `mu0 +
