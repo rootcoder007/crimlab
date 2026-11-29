@@ -2299,6 +2299,22 @@ bool k_scboot(const Node &a, Node &out, std::string &err) {
   const std::string &me = mt->s[0];
   const int n = Z.r;
   if (!cap(static_cast<double>(nb) * (n + Z.c), kutil::maxcell, "`nboot` times the positions", err)) return false;
+  // one replicate's positions; the full-data fit is the reference each
+  // replicate is aligned to
+  auto fit = [&](const Mat &M, std::vector<double> &th) {
+    Node o = list();
+    if (me == "am") {
+      if (!am(M, o, err)) return false;
+      th = o.at("zhat")->d;
+    } else {
+      if (!bb(me == "blackbox" ? M : tr(M), 2, 8, o, err)) return false;
+      const Node *w = o.at("weights");
+      th.assign(w->d.begin(), w->d.begin() + w->dim[0]);
+    }
+    return true;
+  };
+  std::vector<double> ref;
+  if (!fit(Z, ref)) return false;
   rng g(seed);
   std::vector<std::vector<double>> bs;
   for (int b = 0; b < nb; ++b) {
@@ -2308,15 +2324,16 @@ bool k_scboot(const Node &a, Node &out, std::string &err) {
       const int r = static_cast<int>(g.index(n));
       for (int j = 0; j < Z.c; ++j) Zb(i, j) = Z(r, j);
     }
-    Node o = list();
-    if (me == "am") {
-      if (!am(Zb, o, err)) return false;
-      bs.push_back(o.at("zhat")->d);
-    } else {
-      if (!bb(me == "blackbox" ? Zb : tr(Zb), 2, 8, o, err)) return false;
-      const Node *w = o.at("weights");
-      bs.push_back(std::vector<double>(w->d.begin(), w->d.begin() + w->dim[0]));
+    std::vector<double> th;
+    if (!fit(Zb, th)) return false;
+    // orthogonal Procrustes in one dimension, reflection allowed: the sign
+    // s in {-1, 1} minimising sum_j (s th_j - ref_j)^2, s = 1 at a tie
+    kutil::ksum ip;
+    for (std::size_t j = 0; j < th.size() && j < ref.size(); ++j) ip.add(th[j] * ref[j]);
+    if (ip.val() < 0) {
+      for (double &e : th) e = -e;
     }
+    bs.push_back(th);
   }
   const std::size_t p = bs[0].size();
   std::vector<double> se(p), mn(p), lo(p), hi(p);

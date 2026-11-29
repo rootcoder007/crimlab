@@ -25,9 +25,14 @@ Standard errors and percentile intervals of Aldrich-McKelvey stimulus
 positions (\code{\link[=amscal]{amscal()}}) or Basic Space weights (\code{\link[=bbscal]{bbscal()}}, first
 dimension, of the matrix or of its transpose) by resampling
 respondents with replacement (Efron and Tibshirani 1993). Draws come
-from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it. The sign of a Basic Space
-dimension is arbitrary, so its replicates are best compared after
-aligning them.
+from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it. The sign of a scaled dimension
+is arbitrary, so each replicate \eqn{\theta^*_b}{theta*_b} is first
+aligned to the fit on the full data \eqn{\hat\theta}{theta}: it is
+multiplied by the \eqn{s \in \{-1, 1\}}{s in {-1, 1}} that minimises
+\eqn{\lVert s \theta^*_b - \hat\theta \rVert^2}{||s theta*_b -
+theta||^2} (orthogonal Procrustes in one dimension, reflection
+allowed; \eqn{s = 1} at a tie), so that a flipped replicate does not
+inflate \code{se}.
 }
 \details{
 \strong{Resampling.} With \eqn{n} respondents (rows of \code{Z}), replicate
