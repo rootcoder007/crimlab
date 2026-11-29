@@ -126,6 +126,14 @@ badu8csv() { printf 'group,day,night\n\376,40,50\nb,60,50\n' | "$c" vodtst -j 2>
 eq "invalid UTF-8 in CSV" "$(badu8csv)" 'vodtst: `day` holds text that is not valid UTF-8.'
 "$c" -l | grep -q '^vodtst day night \[ref\] \[shift\] \[level\]$' || { bad=$((bad + 1)); echo "FAIL -l"; }
 "$c" -V | grep -q '^crimlab ' || { bad=$((bad + 1)); echo "FAIL -V"; }
+# help FN: the entry of the R help page (cli/fdoc.h, made by dev/rdoc.R)
+h=$("$c" help vodtst | tr -s ' \n' '  ')
+for w in 'vodtst: ' 'ratio_g = (D_g / D_r) / (N_g / N_r)' '10.1198/016214506000000168'; do
+  n=$((n + 1))
+  case $h in *"$w"*) ;; *) bad=$((bad + 1)); echo "FAIL help vodtst lacks $w" ;; esac
+done
+n=$((n + 1))
+"$c" help nope 2>/dev/null && { bad=$((bad + 1)); echo "FAIL help nope"; }
 # --update: one line that starts with the name, and status 0 (an answer)
 # or 1 (no curl, no network, or a build without processes)
 u=$("$c" --update 2>&1)
