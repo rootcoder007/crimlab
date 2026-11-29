@@ -87,7 +87,9 @@ test_that("optcls() sweeps and error counts are those of its help", {
       }
       s <- ifelse(v == 1, 1, -1)
       s[is.na(s)] <- 0
-      x <- (s %*% nr) / rowSums(!is.na(v))
+      # votes whose normal is still 0 are left out of the mean
+      cnt <- (!is.na(v)) %*% (rowSums(abs(nr)) > 0)
+      x <- ifelse(cnt > 0, (s %*% nr) / cnt, 0)
     }
     e <- sapply(1:9, function(j) {
       i <- !is.na(v[, j])
