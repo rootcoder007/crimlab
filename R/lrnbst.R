@@ -270,20 +270,12 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   d <- match(fam, c("gaussian", "binomial", "poisson", "laplace",
                      "quantile", "adaboost")) - 1L
   a <- .bstky(y, d, w, fam, fn)
-  alpha <- .cknum(alpha, "alpha", fn, min = 0, max = 1)
-  if (alpha <= 0 || alpha >= 1) {
-    .ckstop(fn, "`alpha` must be strictly between 0 and 1")
-  }
-  shr <- .cknum(shr, "shr", fn, scalar = FALSE, min = 0)
-  if (any(shr <= 0)) .ckstop(fn, "`shr` must be positive")
-  nsplit <- .cknum(nsplit, "nsplit", fn, scalar = FALSE, min = 1, max = 30,
-                   whole = TRUE)
-  ctl <- c(.cknum(ntree, "ntree", fn, min = 1, whole = TRUE), 1L,
-           .cknum(minnode, "minnode", fn, min = 1, whole = TRUE), 10L)
-  bag <- .cknum(bag, "bag", fn, min = 0, max = 1)
-  if (bag <= 0 || floor(bag * sum(w > 0)) < 1) {
-    .ckstop(fn, "`bag` must leave at least one row in each bag")
-  }
+  k <- .bstck(alpha, shr, nsplit, ntree, minnode, bag, w, fn)
+  alpha <- k$alpha
+  shr <- k$shr
+  nsplit <- k$nsplit
+  ctl <- k$ctl
+  bag <- k$bag
   seed <- .lrnseed(seed, fn)
   newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn)
   if (is.null(fold) && (length(shr) > 1L || length(nsplit) > 1L)) {
@@ -316,6 +308,28 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   class(o) <- "sgbst"
   o$pred <- .bstprd(o, newx, "response", o$ntree)
   o
+}
+
+#' The tuning arguments of sgbst(), checked: `alpha`, `shr`, `nsplit`,
+#' `bag`, and `ctl` = (ntree, 1, minnode, 10) for the kernel.
+#' @keywords internal
+#' @noRd
+.bstck <- function(alpha, shr, nsplit, ntree, minnode, bag, w, fn) {
+  alpha <- .cknum(alpha, "alpha", fn, min = 0, max = 1)
+  if (alpha <= 0 || alpha >= 1) {
+    .ckstop(fn, "`alpha` must be strictly between 0 and 1")
+  }
+  shr <- .cknum(shr, "shr", fn, scalar = FALSE, min = 0)
+  if (any(shr <= 0)) .ckstop(fn, "`shr` must be positive")
+  nsplit <- .cknum(nsplit, "nsplit", fn, scalar = FALSE, min = 1, max = 30,
+                   whole = TRUE)
+  ctl <- c(.cknum(ntree, "ntree", fn, min = 1, whole = TRUE), 1L,
+           .cknum(minnode, "minnode", fn, min = 1, whole = TRUE), 10L)
+  bag <- .cknum(bag, "bag", fn, min = 0, max = 1)
+  if (bag <= 0 || floor(bag * sum(w > 0)) < 1) {
+    .ckstop(fn, "`bag` must leave at least one row in each bag")
+  }
+  list(alpha = alpha, shr = shr, nsplit = nsplit, ctl = ctl, bag = bag)
 }
 
 #' The outcome of sgbst() as numbers: 0/1 for the two classes of
