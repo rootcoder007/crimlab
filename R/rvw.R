@@ -12,6 +12,28 @@
 #' A stay still open is entered with its length to the day the data end.
 #' The shares carry exact (Clopper-Pearson) intervals.
 #'
+#' @details
+#' With stay lengths \eqn{L_i}, first reviews \eqn{F_i} (`NA`: never),
+#' due day \eqn{\delta}{due} and cuts \eqn{c_1 < \dots < c_q}{c_1 < ... <
+#' c_q}, stay \eqn{i} is in band \eqn{1 + \#\{l : L_i > c_l\}}{1 + #{l :
+#' L_i > c_l}} ("up to \eqn{c_1}", "over \eqn{c_l} to \eqn{c_{l+1}}{c_(l+1)}",
+#' "over \eqn{c_q}"). In each band and group, `share` is \eqn{k/n} with
+#' \eqn{k} the stays never reviewed; in `sum`, `past` counts \eqn{L_i >
+#' \delta}{L_i > due}, `share` is the share of those never reviewed,
+#' `late` counts \eqn{F_i > \delta}{F_i > due} and `med` is the median of
+#' the \eqn{F_i} observed. Each share of \eqn{k} of \eqn{n} has the
+#' Clopper-Pearson interval
+#' \deqn{\Big[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\
+#' B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
+#' k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
+#' \eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
+#' 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+#' \eqn{k = n} (`NA` for \eqn{n = 0}); exact in coverage at least
+#' `level`, and conservative.
+#' The median of the review day is over the stays reviewed only: stays
+#' still open and not yet reviewed are censored, and that median is not a
+#' Kaplan-Meier estimate of the time to review.
+#'
 #' @param first The day of the stay on which it was first reviewed, `NA` for
 #'   a stay never reviewed: numbers from 0.
 #' @param due The day by which a review is due: one number above 0.
@@ -92,6 +114,28 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #' than refusal accounts for. These are the tables of Sprott and Doob
 #' (2021, Tables 6, 7, 14, 17 and 21) on the four hours out of cell and the
 #' two hours of human contact in Canada's Structured Intervention Units.
+#'
+#' @details
+#' With \eqn{m_i} = `miss` and cuts \eqn{c_1 < \dots < c_q}{c_1 < ... <
+#' c_q}, stay \eqn{i} is in band "0" when \eqn{m_i = 0}, "100" when
+#' \eqn{m_i = 100}, and otherwise in band \eqn{1 + \#\{l : m_i > c_l\}}{1
+#' + #{l : m_i > c_l}} of "over 0 to \eqn{c_1}", ..., "over \eqn{c_q} to
+#' under 100". In `sum`, `share` is the share \eqn{k/n} of stays with
+#' \eqn{m_i = 100}, with the Clopper-Pearson interval `lo`, `hi`,
+#' \deqn{\Big[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\
+#' B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
+#' k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
+#' \eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
+#' 1 -} `level`, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+#' \eqn{k = n} (`NA` for \eqn{n = 0}); exact in coverage at least
+#' `level`, and conservative.
+#' `half` counts \eqn{m_i \ge 50}{m_i >= 50}, and, with stay lengths
+#' \eqn{d_i},
+#' \deqn{\mathrm{dayshr} = \frac{\sum_i m_i d_i}{100 \sum_i d_i},}{dayshr =
+#' sum m_i d_i / (100 sum d_i),}
+#' the share of all days of the group's stays on which the entitlement
+#' was missed (each stay weighted by its length). Stays are taken as
+#' independent for the intervals; repeated stays of one person are not.
 #'
 #' @param miss The percentage of the days of each stay on which the
 #'   entitlement was missed: numbers from 0 to 100.
