@@ -100,6 +100,24 @@
 #' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
 #' diagnosticity ratios, ROC curves and partial areas for lineups.
 #'
+#' @section Setting and notation:
+#' Witnesses \eqn{i} with \eqn{tp_i}, pick and confidence; per procedure,
+#' \eqn{N_{TP}}{N_TP}, \eqn{N_{TA}}{N_TA}, cuts \eqn{c} (the distinct
+#' confidences, highest first), \eqn{S_{TP}(c)}{S_TP(c)},
+#' \eqn{S_{TA}(c)}{S_TA(c)}, the ROC points \eqn{(f_r, h_r)}, \eqn{F} the
+#' false alarm limit, \eqn{p} the prior of `prev`.
+#'
+#' @section Algorithm:
+#' Cumulative counts over the sorted confidences (closed forms); the
+#' partial area by the trapezoid rule, the last segment interpolated as
+#' said; with `nboot`, resamples of the target-present and target-absent
+#' witnesses within each procedure from `seed`, the standard error the
+#' standard deviation of the replicate areas.
+#'
+#' @section Assumptions:
+#' Independent witnesses; the bootstrap is a large-sample approximation;
+#' `cac` and the predictive values assume the stated base rates.
+#'
 #' @param tp Whether each witness's lineup held the culprit: 0 or 1 (or
 #'   `FALSE` or `TRUE`).
 #' @param pick What each witness picked: `"suspect"`, `"filler"` or
@@ -251,6 +269,21 @@ print.lnroc <- function(x, ...) {
 #' The measures describe how the lineup looks to people who know only
 #' the description; a fair score does not show that an identification by
 #' the real witness is correct.
+#'
+#' @section Setting and notation:
+#' Mock witnesses \eqn{n}, of whom \eqn{m} chose a member; \eqn{k} members,
+#' \eqn{o_i} the choices of member \eqn{i}, \eqn{o_s} those of the
+#' suspect, \eqn{k_a}{ka} the members chosen at least once, \eqn{e_a =
+#' m / k_a}{ea = m / ka}, \eqn{p_i = o_i / m}{p_i = o_i / m}, \eqn{I = 1 -
+#' \sum_i p_i^2}{I = 1 - sum_i p_i^2}.
+#'
+#' @section Algorithm:
+#' Counts and the closed forms above; the binomial tail by `pbinom`.
+#'
+#' @section Assumptions:
+#' Independent mock witnesses who know only the description; the
+#' binomial test and the interval of \eqn{E'}{E'} are large-sample or
+#' assume equal chances \eqn{1 / k} under fairness.
 #'
 #' @param choice The lineup position each mock witness picked: whole
 #'   numbers from 0, 0 for a mock witness who chose no one; one member at
