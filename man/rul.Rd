@@ -33,10 +33,11 @@ failure is. \code{valrules()} records it; the caller decides what follows.}
 \code{rul()} an object of class \code{clrule}, a list: \code{rule} (\code{"fn"}),
 \code{name}, \code{col} (when given), \code{sev}, \code{msg} and \code{expr}. \code{valrules()} an
 object of class \code{valrules}: a list with one element per failed rule,
-named by the rule, each a list of \code{severity}, \code{message} and, for a
-row-wise rule, \code{nfail} (the number of failing rows) and \code{rows} (the
-first ten of them). A table that passes every rule gives an empty
-list.
+named by the rule, each a list of \code{severity} and \code{message} (one
+string each) and, for a row-wise rule, \code{nfail} (integer, the number of
+failing rows) and \code{rows} (integer row numbers, the first ten of
+them), with the attribute \code{nrule} (integer, the rules run). A table
+that passes every rule gives an empty list.
 }
 \description{
 \code{rul()} declares one rule: a name, a function that says whether the

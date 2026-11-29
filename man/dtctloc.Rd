@@ -16,8 +16,11 @@ dtctloc(
 can supply them; the defaults read the running session.}
 }
 \value{
-A list with \code{location} (a code present in
-\code{co2inttab()}) and \code{method} (how it was found).
+A list with \code{location} (one string, a code present in
+\code{co2inttab()}, \code{"WORLD"} when nothing matched) and
+\code{method} (one string saying which input gave it, as
+\code{"system time zone America/New_York"}). Nothing is fetched and
+nothing is written.
 }
 \description{
 Finds a location code for \code{\link{co2int}} without any network access,

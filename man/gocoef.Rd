@@ -26,6 +26,21 @@ covariates, the Wald test that the slopes are equal. For a fit with
 \code{fam = "acat"} the rows are the pairs of neighbouring levels and the
 slopes the log odds ratios of each level against the one below.
 }
+\details{
+No new estimate is computed. With the fit of \code{\link[=gologt]{gologt()}}, thresholds
+\eqn{j = 1, \dots, M - 1}{j = 1, ..., M - 1} (rows, named by the two
+levels they separate) and terms \eqn{k} (columns: the intercept
+\eqn{\alpha_j} and the covariates), the tables are
+\deqn{\mathrm{est}_{jk} = \hat\beta_{jk}, \qquad \mathrm{se}_{jk} =
+\sqrt{\hat V(\hat\beta_{jk})},}{est_jk = b_jk, se_jk = sqrt(Var(b_jk)),}
+read from the fit's \code{coef}; a parallel covariate (in \code{par}) has one
+estimate \eqn{\hat\beta_k}{b_k} and one standard error, repeated on
+every row, so equal entries in a column are one parameter and are not
+independent estimates. \code{wald} is the subset of the fit's \code{wald} for
+the terms asked for: the statistic \eqn{W} on \eqn{M - 2} degrees of
+freedom of \code{\link[=gologt]{gologt()}} (\code{NA} for a parallel covariate). No intervals or
+tests of single slopes are added; take them from the fit's \code{coef}.
+}
 \examples{
 set.seed(8)
 n <- 300

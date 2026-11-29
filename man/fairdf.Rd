@@ -106,8 +106,10 @@ hybrid
 The predictive values condition on the decision, so their denominators
 are themselves random; the interval treats them as fixed, as for the
 rates. The score is
-\eqn{\mathrm{bas} = |dp|_{\max} \cdot G(p_1, \dots, p_k)}{bas =
-max|dp| G(p_1, ..., p_k)}, \eqn{G} the Gini coefficient of the groups'
+\eqn{\mathrm{bas} = dp^* \cdot G(p_1, \dots, p_k)}{bas = dp* G(p_1,
+..., p_k)}, \eqn{dp^*}{dp*} the signed gap \eqn{dp_g} of largest
+absolute value (the first on ties; negative when that group is flagged
+less than the base) and \eqn{G} the Gini coefficient of the groups'
 shares flagged, each group counted once.
 
 These numbers describe what the tool did to each group. They do not say

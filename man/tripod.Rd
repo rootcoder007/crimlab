@@ -13,8 +13,8 @@ tripod(ans = NULL, type = c("D", "V", "DV"))
 \item{ans}{\code{NULL}, or where each item is reported: a named character
 vector or list, names the item identifiers.}
 
-\item{type}{The study: \code{"D"} (development), \code{"V"} (validation) or
-\code{"DV"} (both).}
+\item{type}{The study: \code{"D"} (development, the default), \code{"V"}
+(validation) or \code{"DV"} (both).}
 
 \item{x}{A result of \code{tripod()}.}
 
@@ -22,10 +22,16 @@ vector or list, names the item identifiers.}
 }
 \value{
 A list of class \code{"tripod"}:
-\item{tab}{A data frame with one row per item: \code{item}, \code{section},
-\code{topic}, \code{study}, \code{need}, \code{where}, \code{done}.}
-\item{miss}{The identifiers of the items needed and not reported.}
-\item{type}{As given.}
+\item{tab}{A data frame of 37 rows, one per item in the statement's
+order: \code{item}, \code{section}, \code{topic} and \code{study} (character, as in the
+section above), \code{need} (logical: the item applies to \code{type}),
+\code{where} (character, the value from \code{ans}; \code{NA} when not reported)
+and \code{done} (logical, \code{!is.na(where)}, whether or not \code{need}).}
+\item{miss}{Character: the identifiers of the items needed and not
+reported, in the statement's order.}
+\item{type}{As given (one string).}
+Worked case: with \code{type = "D"} and \code{ans} naming items 1, 10b and 16,
+\code{miss} holds the other 28 of the 31 development items.
 }
 \description{
 Lists the 37 items of the TRIPOD statement for reporting a

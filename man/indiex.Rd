@@ -14,9 +14,19 @@ indiex(
 \arguments{
 \item{name}{The subject: \code{"health"}, \code{"mentalhealth"}, \code{"wellbeing"},
 \code{"suicide"}, \code{"censuspop"}, \code{"censushh"}, \code{"lifeexp"} or
-\code{"infantmort"}.}
+\code{"infantmort"}.
+The rule: the rows of \code{\link[=indtabs]{indtabs()}} whose description matches, without
+regard to case, the regular expression of the subject: \code{health}
+\code{"health indicator|chronic condition|health characteristic"},
+\code{mentalhealth} \code{"mental health"}, \code{wellbeing}
+\code{"well-?being|life satisfaction"}, \code{suicide} \code{"suicid"}, \code{censuspop}
+\code{"population|identity"}, \code{censushh} \code{"household|dwelling"}, \code{lifeexp}
+\code{"life expectancy"}, \code{infantmort} \code{"infant mortal"}; for \code{censuspop}
+and \code{censushh} only the keys starting \verb{census2021_ipp/} are kept.
+"First" is the first in the manifest's order.}
 
-\item{load}{\code{TRUE} loads the first table found, with \code{\link[=odtab]{odtab()}}.}
+\item{load}{\code{FALSE} (default) lists; \code{TRUE} loads the first table
+found, with \code{\link[=odtab]{odtab()}}.}
 
 \item{base}{The address of the service, or of a mirror of it (a folder
 holding \code{manifest.json} and \verb{<db>/<table>.csv.gz}, which may be a
@@ -24,8 +34,8 @@ holding \code{manifest.json} and \verb{<db>/<table>.csv.gz}, which may be a
 the project's service when that is not set.}
 }
 \value{
-The rows of \code{\link[=indtabs]{indtabs()}} for the subject; with \code{load = TRUE},
-the first of those tables as a data frame.
+The rows of \code{\link[=indtabs]{indtabs()}} for the subject (same columns); with
+\code{load = TRUE}, the first of those tables as \code{\link[=odtab]{odtab()}} returns it.
 }
 \description{
 The tables of the project's open data service that hold what is most

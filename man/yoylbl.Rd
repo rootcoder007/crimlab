@@ -10,20 +10,28 @@ yoylbl(x, labels)
 fylbl(endyear, sep = "/", short = TRUE)
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
+The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
+\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
+(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
+\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
 
-\item{labels}{A function, a named vector or one label per period.}
+\item{labels}{A function of the period column returning one label per
+row, a named vector or one label per distinct period.}
 
-\item{endyear}{The year each fiscal year ends, whole numbers (or text
-holding them).}
+\item{endyear}{The year each fiscal year ends, positive whole numbers
+(or text holding them).}
 
-\item{sep}{The text between the two years.}
+\item{sep}{The text between the two years, one string (default \code{"/"}).}
 
-\item{short}{\code{TRUE} writes the second year with two digits.}
+\item{short}{\code{TRUE} (default) writes the second year with two digits;
+\code{FALSE} with all of them.}
 }
 \value{
-\code{yoylbl()}: \code{x} with a column \code{perlbl}. \code{fylbl()}: text, \code{NA}
-where \code{endyear} is missing.
+\code{yoylbl()}: \code{x}, with its class and every column unchanged,
+plus a character column \code{perlbl} (replaced when \code{x} already has one).
+\code{fylbl()}: a character vector the length of \code{endyear}, \code{NA} where
+\code{endyear} is missing or is text that is not a number.
 }
 \description{
 A period's value and its name are not the same thing: a fiscal year

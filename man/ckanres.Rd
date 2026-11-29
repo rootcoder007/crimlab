@@ -34,9 +34,10 @@ scres(pid, lang = c("en", "fr"))
 \item{id}{A dataset's identifier on its portal: a CKAN package name or
 id, a Socrata four-by-four (\code{"ijzp-q8t2"}).}
 
-\item{q}{Search words.}
+\item{q}{Search words, one string.}
 
-\item{rows}{The most datasets \code{ckanls()} returns, 1 to 1000.}
+\item{rows}{The most datasets \code{ckanls()} returns, a whole number from 1
+to 1000 (default 50).}
 
 \item{domain}{The host of a Socrata portal, such as
 \code{"data.cityofchicago.org"}.}
@@ -48,10 +49,11 @@ number (\code{.../FeatureServer/0}).}
 
 \item{dest}{The file to write.}
 
-\item{over}{\code{TRUE} replaces \code{dest} when it exists.}
+\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default)
+refuses.}
 
-\item{wait}{The seconds to wait for the file (\code{getOption("timeout")}
-when that is longer).}
+\item{wait}{The seconds to wait for the file, one positive number
+(default 600; \code{getOption("timeout")} when that is longer).}
 
 \item{key}{A source's key, as \code{srcls()} lists it.}
 
@@ -63,13 +65,19 @@ view, are not part of it).}
 }
 \value{
 \code{ckanres()} a data frame with a row per file: \code{name}, \code{format},
-\code{url}, \code{modified} and \code{bytes} (\code{NA} where the portal does not say).
-\code{ckanls()} a data frame with a row per dataset: \code{id}, \code{title}, \code{files}
-(their number) and \code{licence}. \code{socres()} and \code{arcres()} a list:
-\code{name}, \code{url} (the CSV export, or the GeoJSON query), \code{columns} (their
-names), \code{updated} (a \code{POSIXct}, or \code{NA}), and for a layer \code{rows} and
-\code{max}. \code{srcget()}, invisibly, a list: \code{path}, \code{bytes}, \code{sha256} and
-\code{url}. \code{scres()} the address of the table's zipped CSV file.
+\code{url} and \code{modified} (character, as the portal writes them; \code{modified}
+is the last-modified time, else the creation time, as text) and
+\code{bytes} (numeric; \code{NA} where the portal does not say).
+\code{ckanls()} a data frame with a row per dataset: \code{id} and \code{title}
+(character), \code{files} (integer, their number) and \code{licence}
+(character, the portal's licence title). \code{socres()} and \code{arcres()} a
+list: \code{name} (character), \code{url} (the CSV export, or the GeoJSON
+query of every row and field), \code{columns} (character, their names),
+\code{updated} (a \code{POSIXct}, or \code{NA}), and for a layer \code{rows} and \code{max}
+(numeric: the row count and the most rows one query returns).
+\code{srcget()}, invisibly, a list: \code{path} (character), \code{bytes} (numeric,
+file size), \code{sha256} (character, 64 hexadecimal digits) and \code{url}.
+\code{scres()} the address of the table's zipped CSV file (one string).
 \code{srcls()} a data frame: \code{key}, \code{publisher}, \code{what}, \code{kind} (\code{"ckan"},
 \code{"socrata"}, \code{"arcgis"}, \code{"statcan"}, \code{"url"} or \code{"page"}), \code{portal}
 and \code{id}. \code{srcurl()} one address: for a CKAN dataset the first CSV
@@ -168,6 +176,23 @@ Chicago and Los Angeles, as of November 2026); libcurl and the standard
 libraries can. R's fetching of a large file in chunks that a later call
 continues is R's alone: elsewhere a file comes in one request, tried
 again as R tries it.
+}
+
+\section{Requests}{
+
+Each call makes these HTTP GET requests and nothing else (no key, no
+cookie, no cache): \code{ckanres()} \verb{<portal>/api/3/action/package_show?id=};
+\code{ckanls()} \verb{<portal>/api/3/action/package_search?q=&rows=}; \code{socres()}
+\verb{https://<domain>/api/views/<id>.json}; \code{arcres()} \verb{<layer>?f=json}
+and \verb{<layer>/query?where=1=1&returnCountOnly=true&f=json}; \code{scres()}
+\verb{https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/}
+\verb{<pid>/<lang>}; \code{srcurl()} the request of its source's kind (none for a
+page or a portal); \code{srcget()} \code{url} itself, written to \code{dest.part} and
+renamed to \code{dest} only when complete. A metadata request waits at most
+60 seconds. When a portal is unreachable, slow or answers with an error
+or with something that is not its JSON, the call stops with an error
+naming the host; nothing is returned and no file is left at \code{dest}.
+\code{srcls()} makes no request.
 }
 
 \section{Large files and poor connections}{

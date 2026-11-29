@@ -27,8 +27,8 @@ listed into.}
 
 \item{over}{\code{TRUE} replaces a file already in \code{dir}.}
 
-\item{wait}{The seconds to wait for the file (\code{getOption("timeout")}
-when that is longer).}
+\item{wait}{The seconds to wait for the file, one positive number
+(default 600; \code{getOption("timeout")} when that is longer).}
 }
 \value{
 A data frame with a row per file: \code{set}, \code{file} (the collection:
@@ -40,7 +40,10 @@ and \code{url}.
 }
 \description{
 Lists, and with \code{dir} downloads, the files of the FBI's Crime Data
-Explorer (its "Documents & Downloads"): the NIBRS incident files of a
+Explorer (its "Documents & Downloads"; works of the United States
+government, not subject to copyright in the United States, 17 U.S.C.
+105; the copies listed by \code{"alt"} carry the terms of their own
+publishers): the NIBRS incident files of a
 state and year (\code{"nibrs"}), the master files of the Summary Reporting
 System (\code{"srs"}: Return A, arrests, arson, cargo theft, hate crime,
 human trafficking, law enforcement employees, NIBRS flat files, the

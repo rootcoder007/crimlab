@@ -32,9 +32,10 @@ horizontal axis).}
 \item{pal}{\code{NULL} (the session palette) or a palette of \code{\link[=blpal]{blpal()}}.}
 }
 \value{
-Invisibly, the data drawn: for \code{"trend"}, \code{x} (the year or
-pool), \code{series}, \code{y} (the estimate), \code{lo}, \code{hi} and \code{flag}; for
-\code{"cmp"}, \code{x} and \code{y}.
+Invisibly, a data frame of the data drawn: for \code{"trend"}, \code{x}
+(the year or pool), \code{series} (the group), \code{y} (the estimate, in the
+unit above), \code{lo}, \code{hi} and \code{flag} (logical); for \code{"cmp"}, \code{x} and \code{y}
+(numeric, the two methods' values row by row).
 }
 \description{
 Two plots of the results of \code{\link[=ncvrt]{ncvrt()}}, \code{\link[=ncvpc]{ncvpc()}}, \code{\link[=ncvgvf]{ncvgvf()}} and
@@ -65,8 +66,22 @@ Outside R (the command line, Python, Go, Rust, Java, JavaScript)
 them as an SVG document with the package's style, the intervals as
 bands.
 
+What is drawn. \code{"trend"}: horizontal axis the year (or the pool of
+years, labelled "Years"); vertical axis the estimate in the unit of the
+first of the columns \code{rate} (per 1,000), \code{total} (victimizations), \code{pc}
+(percent of victimizations), \code{prev} (percent victimized) or \code{incident}
+(incidents) that \code{x} has; one line with points per group (\code{series}),
+the groups offset sideways by 0.06 of a year so their intervals do not
+overlap; each interval a vertical segment from \code{lo} to \code{hi}, drawn only
+where both are finite; the key at the top right when there are groups
+or flags. \code{"cmp"}: one point per row, \code{x}'s value horizontally and
+\code{y}'s vertically, both percent relative standard errors (from 0 to the
+largest) or both p-values (from 0 to 1), with the dashed line
+\eqn{y = x}{y = x}; no key.
+
 The plot draws with the package's style (\code{\link[=plotopt]{plotopt()}}, \code{\link[=blpal]{blpal()}}):
-groups differ in colour, line type and point shape.
+groups differ in colour, line type and point shape; the graphics
+parameters are restored on exit.
 
 Errors: \code{x} (or \code{y}) not a result of these functions with the columns
 the plot needs; \code{y} missing for \code{type = "cmp"}, or with other rows than

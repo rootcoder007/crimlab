@@ -28,6 +28,30 @@ draw picks a point with probability proportional to its local density
 (great-circle distance for EPSG:4326), so that dense areas are sampled
 more; otherwise every point is equally likely.
 }
+\details{
+With \eqn{d_{ij}} the distance between points \eqn{i} and \eqn{j}
+(Euclidean in the units of the coordinates; for EPSG:4326 the
+haversine distance on a sphere of radius 6371008.8 m) and \eqn{b} the
+median of the positive \eqn{d_{ij}}, the density weight and its
+normalised form are
+\deqn{w_i = \sum_{j=1}^{n} \exp\{-(d_{ij}/b)^2\}, \qquad p_i =
+\frac{w_i}{\sum_k w_k},}{w_i = sum_j exp(-(d_ij / b)^2), p_i = w_i /
+sum_k w_k,}
+the sum including \eqn{j = i} (a term 1); \code{dens = FALSE} gives
+\eqn{p_i = 1/n}{p_i = 1 / n}. The draws are sequential without
+replacement: at draw \eqn{r}, unit \eqn{i} not yet drawn is chosen
+with probability \eqn{p_i / \sum_{k \in U_r} p_k}{p_i / sum over the
+units left of p_k}, \eqn{U_r} the units left (successive sampling).
+The attribute \code{prob} is \eqn{p}, the probability at the first draw
+only: the inclusion probabilities of a sample of \code{size} > 1 are not
+proportional to \eqn{p} and are not computed, so the sample is not a
+probability-proportional-to-size design with known inclusion
+probabilities. The draws come from the package's own generator seeded
+by \code{seed}; they are the same on every platform for the same seed,
+and R's random number state is used only to draw a seed when \code{seed}
+is \code{NULL}. Points that all coincide (no positive distance) are
+refused; \eqn{O(n^2)} time and memory.
+}
 \examples{
 s <- spobj(expand.grid(lon = 1:5, lat = 1:5))
 spsamp(s, 5, seed = 1)

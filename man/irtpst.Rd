@@ -22,6 +22,31 @@ quantile, type 7) of a chain of ideal points, each draw first
 standardised dimension by dimension when \code{std} is \code{TRUE} (location and
 scale are not identified in IRT models; Jackman 2009).
 }
+\details{
+With draws \eqn{x^{(s)}_{ik}}{x(s)_ik}, \eqn{s = 1, \dots, S}{s = 1,
+..., S} draws, \eqn{i = 1, \dots, n}{i = 1, ..., n} legislators and
+\eqn{k = 1, \dots, d}{k = 1, ..., d} dimensions, \code{std = TRUE} first
+replaces each draw by
+\deqn{\tilde x^{(s)}_{ik} = \frac{x^{(s)}_{ik} - \bar
+x^{(s)}_{\cdot k}}{s^{(s)}_k}, \quad s^{(s)}_k = \Big[\frac{1}{n - 1}
+\sum_i (x^{(s)}_{ik} - \bar x^{(s)}_{\cdot k})^2\Big]^{1/2},}{x~(s)_ik =
+(x(s)_ik - mean_i x(s)_ik) / sd_i(x(s)_ik),}
+the mean and standard deviation (divisor \eqn{n - 1}) taken over
+legislators within the draw and dimension; a standard deviation that
+is 0 or undefined (\eqn{n = 1}) is replaced by 1. Then, for each
+\eqn{(i, k)} over the \eqn{S} draws, \code{mean} is the sample mean, \code{sd}
+the standard deviation with divisor \eqn{S - 1} (\code{NaN} when
+\eqn{S = 1}), and \code{lo}, \code{hi} the 0.025 and 0.975 quantiles of type 7,
+\eqn{Q(p) = (1 - h) x_{(\lfloor u \rfloor)} + h\, x_{(\lceil u
+\rceil)}}{Q(p) = (1 - h) x_(floor(u)) + h x_(ceiling(u))}, \eqn{u = 1 +
+(S - 1)p}{u = 1 + (S - 1) p}, \eqn{h = u - \lfloor u \rfloor}{h = u -
+floor(u)}, as \code{quantile(type = 7)}. The interval is an equal-tailed
+posterior interval only if the draws come from the posterior.
+Standardising fixes location and scale but not the sign (reflection)
+or, for \eqn{d > 1}, the rotation: a chain that flips between
+reflections gives means near 0 and wide intervals. No convergence
+diagnostic is computed.
+}
 \examples{
 set.seed(1)
 irtpst(array(rnorm(100 * 5 * 2), c(100, 5, 2)))$mean

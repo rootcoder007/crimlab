@@ -83,6 +83,16 @@ scoring; \code{sex} not
 
 \code{canast()} takes a \code{clpre} list from \code{\link[=clprep]{clprep()}} as \code{x} too: its
 elements fill the arguments.
+
+In symbols, with \eqn{x_{ij}} the answer of respondent \eqn{i} to item
+\eqn{j} and \eqn{s_j} the item's scoring, every total is \eqn{T_i =
+\sum_j s_j(x_{ij})}{T_i = sum_j s_j(x_ij)}: \eqn{s_j(x) = x} for the
+AUDIT, the CUDIT-R and the ASSIST's raw answers (then weighted by the
+tables above, \eqn{s_j(x) = w_{j,x+1}}{s_j(x) = w_j[x + 1]}), and for
+the DAST-10 \eqn{s_j(x) = x}{s_j(x) = x} except \eqn{s_3(x) = 1 - x}{s_3(x)
+= 1 - x}. The AUDIT-C is \eqn{x_{i1} + x_{i2} + x_{i3}}{x_i1 + x_i2 +
+x_i3}, positive when at least 4 (men) or 3 (women). Each level is the
+band \eqn{[a, b]} of the totals given above that holds \eqn{T_i}.
 }
 \examples{
 # made-up answers of three respondents

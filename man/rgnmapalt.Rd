@@ -12,13 +12,21 @@ rgnmapalt(map, unit, reg, route, known = character())
 \item{unit, reg}{The names of its unit and region columns.}
 
 \item{route}{The second method's assignment: a vector named by unit, or
-a data frame with the columns \code{unit} and \code{reg}.}
+a data frame with the columns named by \code{unit} and \code{reg} (the same
+names as in \code{map}). A unit the route names twice takes its first
+entry.}
 
-\item{known}{The units whose disagreement is expected and documented.}
+\item{known}{The units whose disagreement is expected and documented
+(default \code{character()}, none).}
 }
 \value{
-A data frame of the disagreements, unexplained first: \code{unit},
-\code{primary} (the map's region), \code{second} (the route's) and \code{known}.
+A data frame of the disagreements, the unexplained ones first
+and then by unit in byte order: \code{unit}, \code{primary} (the map's region),
+\code{second} (the route's), all three character with spaces trimmed, and
+\code{known} (logical). A unit whose region in \code{map} is missing (\code{NA} or
+blank) but which the route covers is a disagreement: its row names the
+unit and the route's region, with \code{primary} \code{NA} (before 0.1.0 such a
+unit gave a row of \code{NA} that did not name it).
 \code{sum(!x$known)} unexplained disagreements is the result, zero the
 pass; \code{nrow(x)} should equal the number of documented cases, as a
 documented case that stops disagreeing means the route changed.

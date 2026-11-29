@@ -34,6 +34,32 @@ monomials up to degree \code{order}: \code{1}; \code{x}, \code{y}; \code{x2}, \c
 scale trend is often removed this way before a variogram is fitted to
 the residuals.
 }
+\details{
+With \eqn{s_i = (x_i, y_i)} the raw coordinates (not centred or
+scaled) and \eqn{F} the \eqn{n \times p}{n x p} matrix of the
+monomials, \eqn{p = 1, 3, 6, 10} for \code{order} 0 to 3 (the complete
+polynomial of that degree, columns in the order above), the model is
+\eqn{v = F\beta + \varepsilon}{v = F beta + e},
+\eqn{E\varepsilon = 0}{E e = 0}, \eqn{\mathrm{Var}\,\varepsilon =
+\sigma^2 I}{Var e = sigma^2 I}, and
+\deqn{\hat\beta = (F^\top F)^{-1} F^\top v, \quad \hat\sigma^2 =
+\frac{\lVert v - F\hat\beta \rVert^2}{\max(n - p, 1)}, \quad
+\mathrm{se}_j = \sqrt{\hat\sigma^2 [(F^\top F)^{-1}]_{jj}},}{beta =
+(F'F)^-1 F'v, sigma2 = |v - F beta|^2 / max(n - p, 1), se_j =
+sqrt(sigma2 [(F'F)^-1]_jj),}
+\deqn{R^2 = 1 - \frac{\lVert v - F\hat\beta \rVert^2}{\sum_i (v_i -
+\bar v)^2}}{R2 = 1 - RSS / sum (v_i - mean(v))^2}
+(1 when the values are constant). These are the estimates, standard
+errors and R-squared of \code{lm(v ~ x + y + I(x^2) + I(y^2) + I(x * y))}
+for order 2. The standard errors assume independent errors of equal
+variance: with spatially correlated residuals they are too small, and
+\code{\link[=sglmx]{sglmx()}} or \code{\link[=smixm]{smixm()}} model the correlation. No test or interval is
+returned (\code{summary()} gives \code{est / se} as \code{z}). With \eqn{n = p} the
+fit is exact and the standard errors are 0. Collinear monomials (for
+example all points on a line) are refused. High orders on raw
+coordinates far from the origin are ill-conditioned: centre the
+coordinates first.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))

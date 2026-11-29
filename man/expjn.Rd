@@ -18,7 +18,8 @@ one or more value columns.}
 
 \item{outc}{The outcome table: a data frame with the key columns.}
 
-\item{by}{The names of the key columns, in both tables.}
+\item{by}{The names of the key columns, in both tables (default
+\code{c("area", "day")}).}
 
 \item{...}{Not used.}
 
@@ -26,9 +27,15 @@ one or more value columns.}
 }
 \value{
 An object of class \code{expjn}, a list: \code{data}, the joined table
-(the outcome table's columns, then the exposure's other columns);
-\code{nout}, \code{nexp}; \code{unout}, the keys of the outcome rows left out.
-\code{summary()} returns the counts as a data frame.
+(an inner join: the outcome rows that have an exposure, in the
+outcome table's order, with its columns and types, then the
+exposure's other columns with theirs; row names reset); \code{nout} and
+\code{nexp} (integer counts of the outcome rows without an exposure and of
+the exposure rows without an outcome); \code{unout}, a data frame of the
+key columns of the outcome rows left out, in their order.
+\code{summary()} returns the counts as a data frame. Nothing is computed:
+values are copied. In the example, outcome row (\code{b}, 2) has no
+exposure, so \code{data} has three rows, \code{nout} is 1 and \code{nexp} 0.
 }
 \description{
 Makes the analysis table of the estimators of this family: the rows of

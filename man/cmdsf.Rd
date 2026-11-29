@@ -20,8 +20,35 @@ Torgerson scaling: the leading eigenvectors of the double-centred
 squared distances (\code{\link[=dblctr]{dblctr()}}), each scaled by the square root of its
 eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
 the kept positive eigenvalues over the sum of all absolute ones; the
-stress is Kruskal's stress-1 against the positive distances. The sign
-of each dimension is arbitrary.
+stress is the square root of the raw stress normalised by the sum of
+the squared positive dissimilarities (see Details). The sign
+of each dimension is fixed as described below.
+}
+\details{
+With \eqn{\delta_{ij}} the entries of \code{D} (\eqn{n \times n}{n x n}),
+\eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
+\code{\link[=dblctr]{dblctr()}}, and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
+lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
+\lambda_2 \ge \dots}{lambda_1 >= lambda_2 >= ...} and unit
+\eqn{u_k}, the coordinates and summaries are
+\deqn{X_{ik} = \sqrt{\max(\lambda_k, 0)}\, u_{ik}\ (k \le d), \quad
+\mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_{k=1}^n
+|\lambda_k|}, \quad \mathrm{stress} = \sqrt{\frac{\sum_{\delta_{ij} >
+0} (\hat d_{ij} - \delta_{ij})^2}{\sum_{\delta_{ij} > 0}
+\delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
+sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
+sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
+\eqn{\hat d_{ij}} the Euclidean distances of \eqn{X} and \eqn{d} =
+\code{ndim}. The stress is normalised by the dissimilarities, not by the
+fitted distances as in Kruskal's original stress-1; \code{fit} is 0 when
+every eigenvalue is 0. \code{D} need not be Euclidean: negative eigenvalues
+(a non-Euclidean \code{D}) lower \code{fit}. The sign of each \eqn{u_k} is fixed
+so that its entry of largest absolute value (the first such) is
+positive. If \eqn{\delta} is a Euclidean distance matrix of a
+configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
+rotation and translation and the stress is 0. The coordinates equal
+\code{stats::cmdscale(D, k = ndim)} up to the sign of each column. The
+eigen-decomposition is \eqn{O(n^3)}.
 }
 \examples{
 set.seed(1)

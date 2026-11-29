@@ -7,37 +7,100 @@
 indscl(D, ndim = 2, maxit = 300, tol = 1e-06)
 }
 \arguments{
-\item{D}{A list of square dissimilarity matrices of one size, one per
-individual (judge, panel, survey wave).}
+\item{D}{A list (or a K by n by n array) of symmetric dissimilarity
+matrices of one size, one per individual (judge, panel, survey
+wave).}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
 must be at most 67108864 (2^26).}
 
 \item{maxit}{The most sweeps.}
 
-\item{tol}{The convergence tolerance on the relative change of the
-configuration.}
+\item{tol}{The convergence tolerance on the relative decrease of the
+loss.}
 }
 \value{
 A list of class \code{indscl}: \code{config} (stimuli by dimensions),
-\code{weights} (individuals by dimensions), \code{stress}, \code{iter}, \code{nind} and
-\code{nstim}.
+\code{weights} (individuals by dimensions), \code{strain}, \code{stress}, \code{hist}
+(the loss after each sweep), \code{iter}, \code{conv}, \code{nind} and \code{nstim}.
 }
 \description{
-The weighted Euclidean model of Carroll and Chang (1970): one stimulus
-space shared by every individual, each individual weighting its
-dimensions. The configuration starts from classical scaling of the
-mean dissimilarities; then the weights of each individual and
-dimension (at least 0.01) and the stimulus coordinates are updated in
-turn until the configuration changes by a relative \code{tol}. The stress
-is the sum of squared differences between each individual's
-dissimilarities and the distances in its weighted space.
+The weighted Euclidean model of Carroll and Chang (1970), fitted as
+they fit it: the double-centred scalar products of each individual are
+decomposed by CANDECOMP (three-way alternating least squares) into a
+common stimulus space and one weight per individual and dimension.
+The loss of the alternating steps never increases.
+}
+\details{
+\strong{Model.} Individual \eqn{k = 1, \dots, K}{k = 1, ..., K} sees
+the distances \eqn{d^{(k)}_{ij} = [\sum_s w_{ks} (x_{is} -
+x_{js})^2]^{1/2}}{d(k)_ij = sqrt(sum_s w_ks (x_is - x_js)^2)} between
+stimuli \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}, with one
+configuration \eqn{X} (\eqn{n \times d}{n x d}, \eqn{d} = \code{ndim}) and
+weights \eqn{w_{ks}}. Then the scalar products \eqn{B_k = -\tfrac12 H
+\Delta_k^{(2)} H}{B_k = -(1/2) H D_k^(2) H} (as \code{\link[=dblctr]{dblctr()}}, \eqn{H =
+I - n^{-1}\mathbf{1}\mathbf{1}^\top}{H = I - 11'/n},
+\eqn{\Delta_k^{(2)}}{D_k^(2)} the squared dissimilarities) equal \eqn{X W_k
+X^\top}{X W_k X'} with
+\eqn{W_k = \mathrm{diag}(w_{k1}, \dots, w_{kd})}{W_k = diag(w_k)} for
+a centred \eqn{X}.
+
+\strong{Fit.} Carroll and Chang (1970) minimise
+\deqn{L(X, Y, W) = \sum_k \lVert B_k - X W_k Y^\top \rVert_F^2}{L(X,
+Y, W) = sum_k |B_k - X W_k Y'|_F^2}
+over \eqn{X}, \eqn{Y} and \eqn{W} in turn, each step a linear least
+squares problem: with \eqn{\circ}{*} the elementwise product,
+\deqn{X \leftarrow \Big[\sum_k B_k Y W_k\Big] \big[(Y^\top Y) \circ
+(W^\top W)\big]^{-1},\quad Y \leftarrow \Big[\sum_k B_k X W_k\Big]
+\big[(X^\top X) \circ (W^\top W)\big]^{-1},}{X = [sum_k B_k Y W_k]
+[(Y'Y) * (W'W)]^-1, Y = [sum_k B_k X W_k] [(X'X) * (W'W)]^-1,}
+\deqn{w_k \leftarrow \big[(X^\top X) \circ (Y^\top Y)\big]^{-1}
+\big(x_s^\top B_k y_s\big)_{s=1}^d,}{w_k = [(X'X) * (Y'Y)]^-1 (x_s'
+B_k y_s)_s,}
+\eqn{x_s}, \eqn{y_s} the columns. Each step minimises \eqn{L} over its
+block exactly, so \eqn{L} does not increase; \code{hist} holds \eqn{L}
+after each sweep. Start: \eqn{X = Y} the classical scaling of the mean
+scalar products \eqn{\bar B = K^{-1} \sum_k B_k}{B = mean of B_k} (the
+leading eigenvectors times the square roots of their eigenvalues),
+\eqn{W = 1}. Stop when \eqn{L_{t-1} - L_t \le \mathrm{tol} \cdot
+L_{t-1}}{L(t-1) - L(t) <= tol L(t-1)} (\eqn{L_0} at the start) or after
+\code{maxit} sweeps; \code{conv} is \code{TRUE} exactly when the criterion stopped it.
+
+\strong{Result.} With symmetric \eqn{B_k}, \eqn{X} and \eqn{Y}
+usually converge to the same columns up to scale, but this is not
+enforced during the sweeps. The configuration returned is \eqn{X},
+each column scaled to sum of squares \eqn{n} and signed so that its entry of
+largest absolute value
+(the first such) is positive (a convention of this function), and the
+weights are then refitted by least squares with \eqn{Y = X},
+\eqn{w_k = [(X^\top X) \circ (X^\top X)]^{-1} (x_s^\top B_k
+x_s)_s}{w_k = [(X'X) * (X'X)]^-1 (x_s' B_k x_s)_s}. \code{strain} is
+\eqn{\sum_k \lVert B_k - X W_k X^\top \rVert_F^2 / \sum_k \lVert B_k
+\rVert_F^2}{sum_k |B_k - X W_k X'|^2 / sum_k |B_k|^2} for that final
+pair, and \code{stress} is \eqn{\sum_k \sum_{i,j} (\delta^{(k)}_{ij} -
+d^{(k)}_{ij})^2}{sum_k sum_(i,j) (delta(k)_ij - d(k)_ij)^2} over all
+ordered pairs with \eqn{d^{(k)}} from \eqn{\max(w_{ks}, 0)}{max(w_ks,
+0)}. Weights are not constrained to be non-negative: a negative weight
+says the model does not fit that individual.
+
+\strong{Assumptions and limits.} The dimensions are identified (up to
+order and scale) when the individuals' weight patterns differ; there is
+no rotation freedom then. The loss is that of scalar products
+(strain), not of distances (stress) as in \code{smacof::smacofIndDiff()},
+so the two give different solutions. A local minimum may be found. The
+matrices must be symmetric, finite and of one size; mean scalar
+products with fewer than \code{ndim} positive eigenvalues, or a step that
+meets a singular system, are refused. Each sweep is \eqn{O(K n^2
+d)}{O(K n^2 d)}. Before 0.1.0 the function used a heuristic that mixed
+weights on distances and on squared coordinates and could diverge:
+results differ from 0.0.4.
 }
 \examples{
 set.seed(1)
-D1 <- as.matrix(dist(matrix(rnorm(20), 5)))
-D2 <- as.matrix(dist(matrix(rnorm(20), 5)))
-indscl(list(D1, D2), maxit = 30)$weights
+X <- matrix(rnorm(20), 10)
+D1 <- as.matrix(dist(X \%*\% diag(c(1, 0.5))))
+D2 <- as.matrix(dist(X \%*\% diag(c(0.4, 1.2))))
+indscl(list(D1, D2))$weights
 }
 \references{
 Carroll, J. D. and Chang, J.-J. (1970). Analysis of

@@ -18,7 +18,9 @@ The data frame with \code{VALUE} numeric and a factor column
 \description{
 Tidies a Statistics Canada full-table download (the \dQuote{CSV for database
 loading} form, ): \code{VALUE} as a number, and the
-quality flags kept beside it in \code{quality}.
+quality flags kept beside it in \code{quality}. The function reads a
+table the user has downloaded; it serves no data. Statistics Canada
+publishes its tables under the Statistics Canada Open Licence.
 }
 \details{
 Statistics Canada flags every estimate: \code{E} use with caution,

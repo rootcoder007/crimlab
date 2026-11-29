@@ -11,7 +11,7 @@ indtabs(
 }
 \arguments{
 \item{pat}{A regular expression matched against the descriptions
-without regard to case, or \code{NULL} (all tables).}
+without regard to case, or \code{NULL} (the default: all tables).}
 
 \item{base}{The address of the service, or of a mirror of it (a folder
 holding \code{manifest.json} and \verb{<db>/<table>.csv.gz}, which may be a
@@ -19,8 +19,10 @@ holding \code{manifest.json} and \verb{<db>/<table>.csv.gz}, which may be a
 the project's service when that is not set.}
 }
 \value{
-A data frame with a row per table: \code{key}, \code{rows},
-\code{description}, \code{licence} and \code{source}.
+A data frame with a row per table: \code{key} (character, the
+\code{\link[=odtab]{odtab()}} key), \code{rows} (numeric, the table's row count as the
+manifest states it), \code{description}, \code{licence} and \code{source}
+(character, from the manifest; \code{""} where it states none).
 }
 \description{
 Lists the tables of the project's open data service drawn from
@@ -38,6 +40,12 @@ they are asked for from the Centre.
 
 Errors: \code{pat} not one non-empty string or not a valid regular
 expression; those of \code{\link[=odls]{odls()}}.
+
+The list is read from the service's manifest, one GET of
+\verb{<base>/manifest.json} (waiting at most 60 seconds), and filtered to
+the keys starting \verb{statcan_indigenous/} or \verb{census2021_ipp/}; when the
+service cannot be reached the call stops with an error and returns
+nothing. No table is downloaded.
 }
 \section{Other languages}{
 

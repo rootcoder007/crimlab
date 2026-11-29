@@ -16,22 +16,26 @@ ovrsoc(
 \arguments{
 \item{x}{The reports: pages (HTML) or texts, a character vector.}
 
-\item{tag}{The tag of a subject official in the report: one text.}
+\item{tag}{The tag of a subject official in the report: one text
+(default \code{"SO"}).}
 
-\item{term}{The words for a subject official, singular: text.}
+\item{term}{The words for a subject official, singular: text (default
+\code{c("subject official", "subject officer")}).}
 
-\item{wtag}{The tag of a witness official: one text.}
+\item{wtag}{The tag of a witness official: one text (default \code{"WO"}).}
 
-\item{head}{The headings of the roster of subject officials: text.}
+\item{head}{The headings of the roster of subject officials: text
+(default \code{c("Subject Officials", "Subject Officers")}).}
 
 \item{html}{\code{NA} (the default) to read each element as HTML when it
 holds markup (a \code{<} followed by a letter, \code{/} or \code{!}), \code{TRUE} or
 \code{FALSE} to say.}
 }
 \value{
-A data frame with one row per report: \code{count} (whole number,
-\code{NA} when unresolved), \code{rule} (1 to 6, as above) and \code{reason} (the
-rule and the words it read).
+A data frame with one row per report: \code{count} (integer, \code{NA}
+when unresolved), \code{rule} (integer 1 to 6, as above) and \code{reason}
+(character, the rule and the words it read); all three \code{NA} for a
+report that is \code{NA}.
 }
 \description{
 Counts the subject officials of each report, the officers whose
@@ -58,7 +62,8 @@ real answer;
 
 Tags and headings are matched as written; \code{term} in any case. The
 defaults are the words of Canadian oversight bodies; give a body's own
-(\code{tag = "AI"}, \code{term = "agent impliqué"} for a French report).
+(for a French report, \code{tag = "AI"} and as \code{term} the French words
+for a subject official).
 }
 \examples{
 ovrsoc(c("Subject Officials\nSO #1 Interviewed\nSO #2 Declined",

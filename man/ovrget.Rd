@@ -13,10 +13,11 @@ ovrget(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120)
 
 \item{lang}{\code{"en"} (the default) or \code{"fr"}.}
 
-\item{over}{\code{TRUE} replaces \code{dest} when it exists.}
+\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default)
+refuses.}
 
-\item{wait}{The seconds to wait for the file (\code{getOption("timeout")}
-when that is longer).}
+\item{wait}{The seconds to wait for the page, one positive number
+(default 120).}
 }
 \value{
 As \code{\link[=srcget]{srcget()}}: invisibly, a list of \code{path}, \code{bytes}, \code{sha256}
@@ -29,7 +30,14 @@ Unit by its report number, as the page the Unit serves, to a file.
 }
 \details{
 The report number is the \code{drid} in the address of a report's page. The
-Unit publishes each report in English and in French.
+Unit publishes each report in English and in French. The request is one
+GET of \verb{https://www.siu.on.ca/<lang>/directors_report_details.php?drid=}
+\verb{<drid>}, through \code{\link[=srcget]{srcget()}}; the page is saved as served, and nothing
+checks that it holds a report (a number with no report gives whatever
+page the Unit serves for it). The page is the Unit's: its use is
+governed by the terms stated on the Unit's site; the package holds no
+report. When the site cannot be reached, the call stops with the error
+of \code{\link[=srcget]{srcget()}} and leaves no file at \code{dest}.
 
 Errors: \code{drid} not one positive whole number; \code{lang} not \code{"en"} or
 \code{"fr"}; those of \code{\link[=srcget]{srcget()}}.

@@ -26,6 +26,31 @@ of the classic implementation, so that the fit equals that of
 \code{\link[stats:lowess]{stats::lowess()}}; the fitted values come back in the order of the
 input, not sorted.
 }
+\details{
+With the points sorted by \eqn{x} and \eqn{q = \max(\min(\lfloor f n +
+10^{-7} \rfloor, n), 2)}{q = max(min(floor(f n + 1e-7), n), 2)}, the
+fit at \eqn{x_i} is the weighted least-squares line through the
+\eqn{q} nearest points, evaluated at \eqn{x_i}, with tricube weights
+\deqn{w_j = \delta_j \Big(1 - \Big(\frac{|x_j - x_i|}{h_i}\Big)^3\Big)^3
+\quad (|x_j - x_i| \le 0.999\,h_i;\ w_j = \delta_j \text{ when } |x_j -
+x_i| \le 0.001\,h_i),}{w_j = delta_j (1 - (|x_j - x_i| / h_i)^3)^3 for
+|x_j - x_i| <= 0.999 h_i (delta_j alone within 0.001 h_i), 0
+beyond,}
+\eqn{h_i} the distance to the farthest of the \eqn{q} points and
+\eqn{\delta_j}{delta_j} the robustness weights (1 in the first pass).
+After each pass, with residuals \eqn{e_j} and \eqn{s = 6\,
+\mathrm{median}|e_j|}{s = 6 median |e_j|},
+\deqn{\delta_j = \big(1 - (e_j / s)^2\big)^2 \quad (|e_j| \le 0.999 s),
+\quad 1 \quad (|e_j| \le 0.001 s), \quad 0 \text{ otherwise}}{delta_j
+= (1 - (e_j / s)^2)^2 for |e_j| <= 0.999 s, 1 within 0.001 s, 0
+beyond,}
+and the fit is repeated, \code{iter} times in all after the first (sooner
+when \eqn{s < 10^{-7}}{s < 1e-7} times the mean \eqn{|e_j|}). Points
+within \code{delta} of the last point fitted are not fitted but linearly
+interpolated (ties in \eqn{x} share the fit). These are the
+conventions of \code{clowess}, the C code behind \code{\link[stats:lowess]{stats::lowess()}}, whose
+fitted values this function reproduces in input order.
+}
 \examples{
 lwss(c(3, 1, 2, 5, 4), c(2, 1, 3, 6, 4))
 }

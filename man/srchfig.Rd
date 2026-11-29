@@ -13,10 +13,14 @@ number with \code{num}; \code{NULL} (the default) lists every figure.}
 \item{num}{The figure's number within chapter \code{fig}, or \code{NULL}.}
 }
 \value{
-A data frame of \code{fig}, \code{caption}, \code{how} and
-\code{yours} (the line of R behind the figure, with example inputs to
-replace; for a schematic, the computation it pictures): every figure,
-or the one asked for.
+A data frame of four character columns, \code{fig} (as
+\code{"3-4"}), \code{caption}, \code{how} (\code{"model"},
+\code{"schematic"} or \code{"approximation"}) and \code{yours} (the
+line of R behind the figure, with example inputs to replace; for a
+schematic, the computation it pictures): every figure (36 rows, in
+the book's order), or the one row asked for. The catalogue is fixed in
+the package; nothing is drawn, computed or fetched, and the book's
+text is not reproduced beyond the captions.
 }
 \description{
 Lists the figures of Frost (1996), \dQuote{The Theory of Search: A
@@ -34,10 +38,26 @@ from the model where the book's plate cannot be recovered exactly: 3-7
 (the density implied by boxing in two circles is drawn as the
 \code{"line"} datum, a circular normal spread along the segment), 3-13
 (the book's surface is illustrative; it is drawn from the cells of
-figure 3-14), 5-9 (the plate is blank in the published file; it is drawn
-from the text, an inverse cube curve with a smaller sweep width and
-flattened by navigation error), 6-6 (the book's random efforts are not
-given).
+figure 3-14), 6-6 (the book's random efforts are not given) and 5-9.
+Figure 5-9 (its plate is blank in the published file) is drawn from the
+text as two inverse cube lateral range curves of the same sweep width
+\eqn{W = 0.8}: \dQuote{ideal} is the curve itself and \dQuote{poor} is
+the same curve seen through a normal cross-track navigation error of
+standard deviation 0.3, i.e. the convolution
+\eqn{\tilde p(x) = \int p(x - t)\, \phi(t / 0.3) / 0.3 \, dt}{p~(x) =
+integral of p(x - t) phi(t / 0.3) / 0.3 dt} computed by the trapezoid
+rule on 641 points over 8 standard deviations either side (see
+\code{\link[=ltrlrng]{ltrlrng()}}). Both curves have area \eqn{W}: poor conditions are
+represented by navigation error only, not by a smaller sweep width, so
+the book's poor-conditions curve is not reproduced. So the
+table has 28 \code{"model"}, 4 \code{"schematic"} and 4
+\code{"approximation"} rows. Each \code{yours} line runs as it is
+(base graphics: \code{image()} of a map's \code{t(poc)} cells for the
+chapter 3 maps, \code{plot()} or \code{matplot()} of the curves, a
+dashed rectangle of width \eqn{W} and height 1 for the equivalent
+definite range sensor, two tracks drawn as the curve shifted by half
+the spacing either way); before 0.1.0 22 of the lines called
+\code{plot()} methods that do not exist.
 }
 \examples{
 head(srchfig())

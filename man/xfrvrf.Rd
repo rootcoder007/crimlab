@@ -18,12 +18,19 @@ label.}
 \item{tol}{The largest difference counted as agreement, one number from
 0.}
 
-\item{strict}{\code{TRUE} stops at a failure.}
+\item{strict}{\code{TRUE} (default) stops at a failure; \code{FALSE} returns it.}
 }
 \value{
-A list of class \code{xfrvrf}: \code{ok}, \code{decoded} (a factor), \code{marginals}
-(the \code{\link[=vrfmrg]{vrfmrg()}} check), \code{codebook} (\code{TRUE}, \code{FALSE}, or \code{NA} when there
-was nothing to compare) and \code{reasons}.
+A list of class \code{xfrvrf}: \code{ok} (logical: the code book check
+did not fail and the counts agree), \code{decoded} (a factor; levels as
+\code{\link[=declbld]{declbld()}} gives them, or, when the values are taken as labels, the
+names of \code{soucnts} then the other values in order of appearance),
+\code{marginals} (the \code{\link[=vrfmrg]{vrfmrg()}} list: \code{counts} and \code{published} named
+numeric, \code{ok}, \code{permutation}, \code{message}), \code{codebook} (logical: \code{TRUE}
+when every code has the same label in the \code{labels} attribute and in
+\code{codebook}, \code{FALSE} otherwise, \code{NA} when either is absent) and
+\code{reasons} (character, the failures; \code{NULL} when there are none).
+Defaults: \code{tol = 0}, \code{strict = TRUE}.
 }
 \description{
 Checks a categorical column after it was exported by one program and

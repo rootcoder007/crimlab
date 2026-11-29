@@ -15,8 +15,12 @@ rgnmapintg(map, unit, reg, regs = NULL)
 the population table); with \code{NULL} the third check is not run.}
 }
 \value{
-A data frame of class \code{rgnmapintg}, one row per check: \code{check},
-\code{observed}, \code{expected} (always 0) and \code{pass}.
+A data frame of class \code{c("rgnmapintg", "data.frame")}, one row
+per check (two, or three with \code{regs}): \code{check} (character, the check
+as named above), \code{observed} (numeric, the count of offending rows),
+\code{expected} (numeric, always 0) and \code{pass} (logical,
+\code{observed == expected}). Example: a map with the rows
+\verb{("A", "1"), ("A", "1"), ("B", "")} observes 1 and 1.
 }
 \description{
 Checks that a region map (a crosswalk from units, such as correctional

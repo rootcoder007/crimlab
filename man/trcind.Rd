@@ -7,9 +7,14 @@
 trcind()
 }
 \value{
-A data frame with \code{call}, \code{indicator} (the Call's words),
-\code{table}, \code{measure}, \code{better} (\code{"higher"} or
-\code{"lower"}) and \code{note}.
+A data frame of 23 rows (18 for Call 19, 5 for Call 55) and six
+character columns: \code{call} (\code{"19"} or \code{"55"}),
+\code{indicator} (the Call's words), \code{table} (a Statistics Canada
+table number such as \code{"17-10-0161"}, without its view digits, or
+\code{"census profile"}), \code{measure} (the table's measure),
+\code{better} (\code{"higher"} or \code{"lower"}) and \code{note}
+(\code{""} when none). The list is fixed in the package; nothing is
+fetched.
 }
 \description{
 Call to Action 19 asks the federal government to \dQuote{establish measurable

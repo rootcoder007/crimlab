@@ -10,34 +10,75 @@ anchv(y, V, ncat = 5)
 \item{y}{Each respondent's self-rating, \code{NA} for missing.}
 
 \item{V}{The respondents' ratings of the vignettes (respondents by
-vignettes), \code{NA} for missing.}
+vignettes, in the assumed order of increasing level), \code{NA} for
+missing.}
 
-\item{ncat}{The number of ordered categories; \code{ncat} times the ratings
-must be at most 67108864 (2^26).}
+\item{ncat}{The number of ordered response categories: every rating
+must be a whole number from 1 to \code{ncat}.}
 }
 \value{
-A list of class \code{anchv}: \code{scores} (the corrected ratings),
-\code{thresh} (respondents by thresholds), \code{dif} (the standard deviation
-of each threshold), \code{order} (the vignettes by mean rating), \code{n} and
-\code{nvig}.
+A list of class \code{anchv}: \code{scores} (\eqn{C}, \code{NA} when it is an
+interval), \code{cs} and \code{ce} (\eqn{C_s}{Cs} and \eqn{C_e}{Ce}, integers
+from 1 to \eqn{2J + 1}), \code{incons} (logical), \code{order} (the vignettes
+by mean rating), \code{n} (respondents) and \code{nvig} (\eqn{J}).
 }
 \description{
-Corrects self-ratings for differential item functioning with
-anchoring vignettes, nonparametrically (King et al. 2004): each
-respondent's ratings of the vignettes, sorted, give that respondent's
-thresholds between categories, and the self-rating is recoded as the
-number of thresholds at or below it. The spread of each threshold
-across respondents measures the differential item functioning.
+The nonparametric DIF-corrected self-assessment \eqn{C} of King et al.
+(2004): each respondent's self-rating is placed relative to that
+respondent's own ratings of the vignettes, taken in the order the
+researcher assumes (the columns of \code{V}, lowest first). Ties and order
+violations among the vignette ratings make \eqn{C} an interval
+\eqn{[C_s, C_e]}{[Cs, Ce]}, as defined by Wand, King and Lau (2011).
+}
+\details{
+\strong{Definition.} For respondent \eqn{i} with self-rating \eqn{y_i}
+and vignette ratings \eqn{z_{i1}, \dots, z_{iJ}}{z_i1, ..., z_iJ} (the
+columns of \code{V}, in the assumed order of increasing level), the
+\eqn{2J + 1} conditions are
+\deqn{c = 1: y_i < z_{i1}; \quad c = 2j: y_i = z_{ij}\ (j = 1, \dots,
+J); \quad c = 2j + 1: z_{ij} < y_i < z_{i,j+1}\ (j = 1, \dots, J - 1);
+\quad c = 2J + 1: y_i > z_{iJ},}{c = 1: y_i < z_i1; c = 2j: y_i = z_ij
+(j = 1, ..., J); c = 2j + 1: z_ij < y_i < z_i,j+1 (j = 1, ..., J - 1);
+c = 2J + 1: y_i > z_iJ,}
+and \eqn{C_{s,i}}{Cs_i} and \eqn{C_{e,i}}{Ce_i} are the smallest and the
+largest \eqn{c} whose condition holds (at least one always holds).
+When the vignette ratings are strictly increasing exactly one holds and
+\eqn{C_i = C_{s,i} = C_{e,i}}{C_i = Cs_i = Ce_i}; otherwise the interval
+may span several values (for \eqn{J = 2}, \eqn{z_2 < y < z_1}{z2 < y <
+z1} gives \eqn{[1, 5]}). \code{scores} is \eqn{C_i} when the interval is a
+single value and \code{NA} otherwise; \code{incons} is \code{TRUE} when the ratings
+of respondent \eqn{i} are not strictly increasing across the columns
+(a tie or an order violation); \code{order} lists the vignettes by
+increasing mean rating over the respondents who rated them (ties in
+column order, a vignette rated by no one last), a check on the assumed
+order.
+
+\strong{Missing values.} A respondent with a missing self-rating or
+any missing vignette rating gets \code{NA} in \code{scores}, \code{cs}, \code{ce} and
+\code{incons}; drop the vignette columns you do not want first.
+
+\strong{What is not done.} No allocation of interval values to scalar
+ones (omission, uniform, censored ordered probit or minimum entropy,
+Wand, King and Lau 2011, section 2) and no parametric model (the
+compound hierarchical ordered probit). Before 0.1.0 this function
+sorted each respondent's ratings into thresholds and counted those at
+or below the self-rating, which is not \eqn{C}: results differ from
+0.0.4 (the components \code{thresh} and \code{dif} are gone).
 }
 \examples{
 set.seed(1)
-anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))$dif
+a <- anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))
+table(a$cs, a$ce)
 }
 \references{
 King, G., Murray, C. J. L., Salomon, J. A. and Tandon, A.
 (2004). Enhancing the validity and cross-cultural comparability of
 measurement in survey research. \emph{American Political Science Review},
 98(1), 191-207. \doi{10.1017/S000305540400108X}
+
+Wand, J., King, G. and Lau, O. (2011). anchors: Software for
+anchoring vignette data. \emph{Journal of Statistical Software}, 42(3),
+1-25. \doi{10.18637/jss.v042.i03}
 }
 \seealso{
 Other scaling:

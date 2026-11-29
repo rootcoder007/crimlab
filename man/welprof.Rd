@@ -35,10 +35,20 @@ holistic domain, for example \code{c("Life satisfaction 8 to 10" =
 \item{qual}{Optional column of quality flags, one per row of \code{data}.}
 }
 \value{
-A data frame of class \code{welprof}, wellness rows
-first, with the columns \code{group}, \code{indicator}, \code{side}
-(\code{"wellness"} or \code{"distress"}), \code{domain}, \code{estimate},
-\code{lower}, \code{upper} and \code{usewithcau};
+A data frame of class \code{c("welprof", "data.frame")}, one
+row per group and listed indicator present in \code{data}, with the
+columns \code{group}, \code{indicator}, \code{side}
+(\code{"wellness"} or \code{"distress"}) and \code{domain} (character;
+\code{NA} without \code{domain} or for an indicator it does not name),
+\code{estimate}, \code{lower} and \code{upper} (numeric, as published,
+in the units of \code{est}; \code{NA} where the quality flag
+(\code{\link{qltyrcd}}) says suppressed) and \code{usewithcau}
+(logical, \code{TRUE} where the flag is \code{"E"}). The rule of the
+order: the wellness indicators in the order of \code{well}, then the
+distress indicators in the order of \code{distress}; within an
+indicator, the groups in their order of first appearance in
+\code{data}. Rows are reordered and selected only: every number is
+copied, none computed.
 }
 \description{
 Puts a group's wellness indicators (life satisfaction, perceived mental

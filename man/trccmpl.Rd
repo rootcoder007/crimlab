@@ -7,8 +7,13 @@
 trccmpl()
 }
 \value{
-A data frame with \code{period}, \code{yearend}, \code{completed},
-\code{cumulative} and \code{source}.
+A data frame of four rows (2015-2019, 2020, 2021, 2022):
+\code{period} (character), \code{yearend} (integer, the year the
+period ends), \code{completed} (integer, the Calls judged completed in
+the period), \code{cumulative} (integer, the running sum of
+\code{completed}: 8, 8, 11, 13) and \code{source} (character, the
+report the count is taken from). The counts are fixed in the package;
+nothing is fetched.
 }
 \description{
 The number of the Truth and Reconciliation Commission's 94 Calls to Action

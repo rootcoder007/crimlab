@@ -45,9 +45,12 @@ rate cannot tell the two apart; this can.
 
 Each row is coded as a string with one character per column, \code{X}
 where \code{is.na()} is true and \code{.} otherwise, and the codes are
-tabulated. Patterns are sorted by descending frequency and the first
+tabulated. Patterns are sorted by descending frequency (ties in byte
+order of the code, \code{.} before \code{X}) and the first
 \code{maxpat} kept, so \code{pctrows} may not sum to 100 when patterns are
-cut. A frame with no rows gives an empty table.
+cut. With \eqn{N} rows and \eqn{n_p} rows showing pattern \eqn{p},
+\eqn{\mathrm{pctrows}_p = 100\, n_p / N}{pctrows_p = 100 n_p / N}.
+A frame with no rows gives an empty table.
 
 Errors: \code{data} not a data frame, without columns, or with missing or
 duplicated names; \code{maxpat} not one positive whole number.

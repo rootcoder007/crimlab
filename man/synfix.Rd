@@ -10,12 +10,19 @@ synfix(kind = NULL, n = 100, seed = 1)
 \item{kind}{The name of a preset or of a family of presets, a named
 list of the values of each column, or \code{NULL} for the list of presets.}
 
-\item{n}{The number of rows: one whole number from 1 to 1e7.}
+\item{n}{The number of rows: one whole number from 1 to 1e7 (default
+100).}
 
-\item{seed}{The seed: one whole number from 0 to 2147483647.}
+\item{seed}{The seed: one whole number from 0 to 2147483647 (default 1).}
 }
 \value{
-A data frame of \code{n} rows; for a family, a named list of them
+A data frame of \code{n} rows, its columns in the preset's (or the
+list's) order: a labels column is character, a range column integer,
+an identifier column character, and a column of one's own list has
+the type of its values. Worked case: \code{synfix(list(year = 2019:2023, sex = c("F", "M")), n = 4, seed = 9)} is the rows of
+\verb{set.seed(9); i <- sample.int(5, 4, TRUE); j <- sample.int(2, 4, TRUE)},
+\code{year = (2019:2023)[i]}, \code{sex = c("F", "M")[j]}.
+For a family, a named list of them
 (named \code{"a01"}, ..., or \code{"incidents"}, ...); for \code{kind = NULL}, a data
 frame with one row per column of every preset: \code{kind}, \code{column},
 \code{type} (\code{"labels"}, \code{"range"} or \code{"id"}) and \code{values} (the labels
@@ -50,7 +57,9 @@ of the values the column takes (labels or numbers), drawn with
 replacement; a value given once is a constant column.
 
 The draws are those of R's \code{sample.int(m, n, replace = TRUE)} after
-\code{set.seed(seed)}, made by the package's own copy of R's generator, so
+\code{set.seed(seed)}, one call per column in column order (\eqn{m} the
+number of values of that column), made by the package's own copy of
+R's generator, so
 the result is the same on every system and in every language, and the
 session's random numbers are not touched.
 }

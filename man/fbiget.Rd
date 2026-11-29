@@ -46,7 +46,11 @@ key) and \code{fetched} (the time, UTC).
 \description{
 Asks the interface (API) of the FBI's Crime Data Explorer for counts
 and rates of crime by month, of the nation, a state or an agency, and
-returns them as a tidy table. \code{what} is one of the interface's groups:
+returns them as a tidy table. The counts are those the FBI publishes;
+as works of the United States government they are not subject to
+copyright in the United States (17 U.S.C. 105), and the Explorer's own
+terms apply to the use of the interface. \code{what} is one of the
+interface's groups:
 \code{"summarized"} (offenses and clearances of the Summary Reporting
 System), \code{"arrest"}, \code{"hate"} (hate crime by bias), \code{"nibrs"} (offenses
 of the National Incident-Based Reporting System), \code{"shr"} (expanded

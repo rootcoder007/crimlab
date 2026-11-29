@@ -36,6 +36,22 @@ neighbours counts twice and \code{repr} equals \code{gate}.
 Weights are not taken. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}. Raw counts only:
 the expected counts and z-scores of Gould and Fernandez are not given.
 }
+\details{
+With \eqn{A} the directed adjacency of the graph (both directions for
+an undirected one) and \eqn{g(\cdot)}{g(.)} the groups, the count of
+role \eqn{r} for broker \eqn{v} is
+\deqn{b_r(v) = \#\{(i, j) : i \ne j,\ A_{iv} = A_{vj} = 1,\ A_{ij} =
+0,\ \rho(g_i, g_v, g_j) = r\},}{b_r(v) = #{(i, j) : i != j, A_iv =
+A_vj = 1, A_ij = 0, rho(g_i, g_v, g_j) = r},}
+the role \eqn{\rho}{rho} being the first that holds of: coordinator
+\eqn{g_i = g_v = g_j}{g_i = g_v = g_j}; itinerant \eqn{g_i =
+g_j}{g_i = g_j}; representative \eqn{g_i = g_v}{g_i = g_v}; gatekeeper
+\eqn{g_v = g_j}{g_v = g_j}; liaison otherwise. \code{total} is
+\eqn{\sum_r b_r(v)}{sum_r b_r(v)}. A tie \eqn{j \to i}{j -> i} does not
+stop \eqn{(i, j)} from counting in a directed graph: only \eqn{i \to
+j}{i -> j} does. Time \eqn{O(\sum_v d^{-}_v d^{+}_v)}{O(sum over v of
+in-degree times out-degree)}.
+}
 \examples{
 ntbrk(c("a", "b", "b"), c("b", "c", "d"),
       grp = c(a = "x", b = "y", c = "y", d = "z"), dir = TRUE)

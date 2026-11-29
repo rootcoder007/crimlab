@@ -15,7 +15,9 @@ only those that are not valid UTF-8. Anything but \code{TRUE} counts as
 \code{FALSE}.}
 }
 \value{
-A character vector the length of \code{x}.
+A character vector the length of \code{x} (names and other
+attributes dropped): the valid UTF-8 elements unchanged, the others
+(or all, with \code{force = TRUE}) as \code{\link[=toascii]{toascii()}} gives them.
 }
 \description{
 Returns \code{x} unchanged when it is valid UTF-8 (so an accented name is

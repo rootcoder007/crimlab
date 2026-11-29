@@ -35,6 +35,31 @@ the mean squared prediction error \verb{MSPE = (1 / n) sum (Z(s_i) -}
 Gotway 2005, ch. 4). Comparing it across covariance parameters chooses
 among them.
 }
+\details{
+The model and the covariance \eqn{C(h) = c_1 e^{-h/a} + c_0
+\mathbf{1}\{h = 0\}}{C(h) = c1 exp(-h / a) + c0 [h = 0]} are those of
+\code{\link[=bkrig]{bkrig()}} (\eqn{c_0} = \code{nugget}, \eqn{c_1} = \code{sill - nugget}, \eqn{a} =
+\code{range}). For each \eqn{i}, the ordinary kriging weights
+\eqn{\lambda^{(-i)}} of the other \eqn{n - 1} points solve
+\deqn{\begin{pmatrix} \mathbf{C}_{-i} & \mathbf{1} \\ \mathbf{1}^\top
+& 0 \end{pmatrix} \begin{pmatrix} \lambda^{(-i)} \\ m \end{pmatrix} =
+\begin{pmatrix} c_{-i}(s_i) \\ 1 \end{pmatrix},}{[C_-i 1; 1' 0]
+[lambda; m] = [c_-i(s_i); 1],}
+\eqn{\mathbf{C}_{-i}}{C_-i} the covariance matrix of the other points
+and \eqn{c_{-i}(s_i)}{c_-i(s_i)} their covariances with \eqn{s_i}
+(without the nugget unless a point coincides with \eqn{s_i}). Then
+\deqn{r_i = Z(s_i) - \sum_{j \ne i} \lambda^{(-i)}_j Z(s_j), \quad
+\mathrm{mspe} = \frac{1}{n}\sum_i r_i^2, \quad \mathrm{rmspe} =
+\sqrt{\mathrm{mspe}}, \quad \mathrm{mae} = \frac{1}{n}\sum_i
+|r_i|.}{r_i = Z(s_i) - sum_(j != i) lambda_j Z(s_j), mspe = (1 / n)
+sum r_i^2, rmspe = sqrt(mspe), mae = (1 / n) sum |r_i|.}
+Each of the \eqn{n} systems is solved afresh by LU with partial
+pivoting, \eqn{O(n^4)} in all. The kriging variances are not returned,
+so standardised residuals are not formed. At least 3 points are
+needed; a singular system (two points at the same place with
+\code{nugget = 0}) is refused. The residuals equal \code{residual} of
+\code{gstat::krige.cv()} with \code{vgm(psill = sill - nugget, "Exp", range, nugget)}.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))

@@ -42,6 +42,27 @@ whether the distance is the right one.
 
 This is the similarity criterion of individual fairness discussed in Barocas,
 Hardt and Narayanan (2023, ch. 4).
+
+For each audited pair \eqn{k = (i, j)} with distance \eqn{d_k \ge 0}{d_k
+>= 0} and scores \eqn{h_i, h_j},
+\deqn{\mathrm{gap}_k = |h_i - h_j|, \qquad \mathrm{ratio}_k =
+\begin{cases} \mathrm{gap}_k / d_k & d_k > 0 \\ \infty & d_k = 0,\
+\mathrm{gap}_k > 0 \\ 0 & d_k = 0,\ \mathrm{gap}_k = 0
+\end{cases}}{gap_k = |h_i - h_j|, ratio_k = gap_k / d_k (d_k > 0), Inf
+(d_k = 0 < gap_k), 0 (both 0),}
+\eqn{\mathrm{viol}_k = \mathbf{1}\{\mathrm{gap}_k > L\, d_k\}}{viol_k =
+[gap_k > L d_k]} (strict), \eqn{L} = \code{lip}, and
+\deqn{\mathrm{lreq} = \max_k \mathrm{ratio}_k, \quad \mathrm{nviol} =
+\sum_k \mathrm{viol}_k, \quad \mathrm{rate} = \mathrm{nviol} / m,}{lreq
+= max ratio_k, nviol = sum viol_k, rate = nviol / m,}
+over the \eqn{m} pairs, so the scores satisfy \eqn{|h_i - h_j| \le L
+d_{ij}}{|h_i - h_j| <= L d_ij} on them exactly when \eqn{L \ge}{L >=}
+\code{lreq}. With \code{pairs} \code{NULL} every pair \eqn{i < j} is audited, in the
+order \eqn{(1, 2), (1, 3), \dots, (n - 1, n)}{(1, 2), (1, 3), ..., (n
+- 1, n)}. \code{worst} is the first pair of largest ratio and \code{maxgap} the
+largest gap. The audit is exact on the pairs given and says nothing
+about pairs left out; no statistical uncertainty is attached (the
+scores are taken as fixed).
 }
 \examples{
 x <- c(1, 2, 2.5, 6)

@@ -40,6 +40,22 @@ chain with an exact orientation predicate (Shewchuk 1997), so
 near-collinear points never make a wrong turn. Points on an edge are not
 vertices; of coincident points the first is reported.
 }
+\details{
+With the hull's vertices \eqn{v_1, \dots, v_h}{v_1, ..., v_h}
+anticlockwise and \eqn{v_{h+1} = v_1}{v_(h+1) = v_1},
+\deqn{\mathrm{area} = \frac12 \sum_{i=1}^h (x_i y_{i+1} - x_{i+1}
+y_i), \qquad \mathrm{perim} = \sum_{i=1}^h \lVert v_{i+1} - v_i
+\rVert}{area = (1/2) sum_i (x_i y_(i+1) - x_(i+1) y_i), perim = sum_i
+|v_(i+1) - v_i|}
+(the shoelace formula; positive for an anticlockwise polygon). The
+hull is the smallest convex set holding the points; Andrew's
+monotone chain sorts them by \eqn{x} then \eqn{y} and builds the lower
+and upper chains, keeping a point only when the turn is strictly to
+the left, in \eqn{O(n \log n)}{O(n log n)}. With \code{lonlat = TRUE} the
+hull, area and perimeter are those of the points projected by
+\code{\link[=eqproj]{eqproj()}} about their centre (an azimuthal equidistant projection,
+not equal-area), so the area is approximate for wide extents.
+}
 \examples{
 cvhull(c(0, 1, 1, 0, 0.5), c(0, 0, 1, 1, 0.5))
 }

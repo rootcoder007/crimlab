@@ -29,6 +29,33 @@ from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it. The sign of a
 dimension is arbitrary, so its replicates are best compared after
 aligning them.
 }
+\details{
+\strong{Resampling.} With \eqn{n} respondents (rows of \code{Z}), replicate
+\eqn{b = 1, \dots, B}{b = 1, ..., B} (\eqn{B} = \code{nboot}) draws row
+numbers \eqn{r_1, \dots, r_n}{r_1, ..., r_n} independently and
+uniformly with replacement, as \code{sample.int(n, n, replace = TRUE)} does
+after \code{set.seed(seed)} (the replicates in turn from one stream), and
+recomputes \eqn{\hat\theta^*_b}{theta*_b}: the stimulus positions
+\code{zhat} of \code{\link[=amscal]{amscal()}} (\code{"am"}), or the first column of the weights of
+\code{\link[=bbscal]{bbscal()}} with \code{ndim = 2} and \code{minscale = 8} on the resampled matrix
+(\code{"blackbox"}) or on its transpose (\code{"blackbox_t"}).
+
+\strong{Summaries.} For each position \eqn{j},
+\deqn{\mathrm{se}_j = \Big[\frac{1}{B - 1} \sum_b (\hat\theta^*_{bj} -
+\bar\theta^*_j)^2\Big]^{1/2}, \quad \mathrm{mean}_j =
+\bar\theta^*_j,}{se_j = sd_b(theta*_bj) (divisor B - 1), mean_j =
+mean_b(theta*_bj),}
+and \code{lo}, \code{hi} the 0.025 and 0.975 quantiles of type 7 of the
+\eqn{\hat\theta^*_{bj}}{theta*_bj} (the percentile interval; no bias
+correction or acceleration). The bootstrap treats respondents as
+independent and identically distributed and is valid to the extent
+that the scaling is a smooth function of their empirical distribution.
+The estimate on the full data is not returned (compute it with
+\code{\link[=amscal]{amscal()}} or \code{\link[=bbscal]{bbscal()}}); \code{mean - estimate} estimates the bias. A
+replicate on which the scaling fails stops the whole call. The
+replicates are not aligned: a Basic Space dimension whose sign flips
+between replicates inflates \code{se}. \code{nboot = 1} gives \code{se} \code{NaN}.
+}
 \examples{
 set.seed(1)
 Z <- matrix(rnorm(100), 20, 5) + rep(1:5, each = 20)

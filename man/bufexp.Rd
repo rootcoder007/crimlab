@@ -40,6 +40,23 @@ polluting sites, hot spots) within distance \code{r}, their summed weights
 and the distance to the nearest: the buffer measure of exposure
 assessment. Distances are planar, or great-circle metres when \code{lonlat = TRUE} (the coordinates then longitude and latitude in degrees).
 }
+\details{
+For receptor \eqn{i} and sources \eqn{j = 1, \dots, m}{j = 1, ..., m}
+with weights \eqn{w_j} and distance \eqn{d_{ij}},
+\deqn{\mathrm{count}_i = \sum_j \mathbf{1}\{d_{ij} \le r\}, \quad
+\mathrm{wsum}_i = \sum_j w_j \mathbf{1}\{d_{ij} \le r\}, \quad
+\mathrm{near}_i = \min_j d_{ij},}{count_i = #{j : d_ij <= r}, wsum_i
+= sum_j w_j [d_ij <= r], near_i = min_j d_ij,}
+\eqn{d_{ij}} Euclidean, or with \code{lonlat = TRUE} the haversine distance
+on a sphere of radius \eqn{R = 6371008.8}{R = 6371008.8} m,
+\eqn{d = 2R \arcsin\sqrt{\sin^2(\Delta\varphi/2) + \cos\varphi_1
+\cos\varphi_2 \sin^2(\Delta\lambda/2)}}{d = 2 R asin(sqrt(sin^2(dphi /
+2) + cos(phi1) cos(phi2) sin^2(dlambda / 2)))} (latitudes
+\eqn{\varphi}{phi}, longitudes \eqn{\lambda}{lambda} in radians). A
+source at exactly \eqn{r} counts. This is a crude exposure measure: it
+ignores the distance within the buffer (see the kernel measures of the
+same family) and the time spent at the receptor. \eqn{O(nm)}{O(n m)}.
+}
 \examples{
 rec <- cbind(x = c(0, 1, 5), y = c(0, 1, 5))
 src <- cbind(x = c(0.5, 4), y = c(0.5, 4))

@@ -52,6 +52,36 @@ above 1. A ratio that moves a lot from one period to the next says that one
 audit at one time describes that time only; a spread between cities
 says the same tool can treat groups differently in different places.
 Neither says why. For intervals on one cell, call \code{\link[=fairdf]{fairdf()}} on it.
+
+\strong{Per cell.} In cell \eqn{c} (one city and period), with
+\eqn{n_{gc}} cases and \eqn{x_{gc}} flagged in group \eqn{g}, the
+groups present \eqn{\mathcal G_c = \{g : n_{gc} > 0\}}{G_c = {g :
+n_gc > 0}} and \eqn{p_{gc} = x_{gc} / n_{gc}}{p_gc = x_gc / n_gc}, a
+cell is audited when \eqn{|\mathcal G_c| \ge 2}{|G_c| >= 2} and the
+base \eqn{b \in \mathcal G_c}{b in G_c}; then
+\deqn{\mathrm{di}_c = \min_{g \ne b} \frac{p_{gc}}{p_{bc}}, \quad
+\mathrm{dp}_c = p_{g^*c} - p_{bc},\ g^* = \arg\max_{g \ne b} |p_{gc} -
+p_{bc}|, \quad \mathrm{bas}_c = \mathrm{dp}_c \cdot
+\mathrm{gini}_c,}{di_c = min over g != b of p_gc / p_bc, dp_c = p_g*c -
+p_bc with g* the group of largest |p_gc - p_bc|, bas_c = dp_c gini_c,}
+the minimum over finite ratios only (\code{NaN} when \eqn{p_{bc} = 0}{p_bc =
+0}), \eqn{g^*}{g*} the first group on ties, and
+\deqn{\mathrm{gini}_c = \frac{2 \sum_{i=1}^k i\, p_{(i)}}{k \sum_i
+p_{(i)}} - \frac{k + 1}{k}}{gini_c = 2 sum_i i p_(i) / (k sum_i p_(i))
+- (k + 1) / k}
+over the \eqn{k = |\mathcal G_c|}{k = |G_c|} rates sorted increasingly
+(0 when they are all 0), each group weighted equally whatever its
+size. \code{dp} and \code{bas} are signed: with the default base, the group
+flagged most overall, they are usually negative. The base \eqn{b} is
+\code{base}, or the group with the largest pooled share \eqn{\sum_c x_{gc} /
+\sum_c n_{gc}}{sum_c x_gc / sum_c n_gc} (the first on ties).
+
+\strong{Per city.} Over its audited cells: the means of the finite
+\code{di}, \code{dp}, \code{gini} and \code{bas}; \code{dimin}, \code{dimax} the extremes of the
+finite \code{di}, \code{dirng} \eqn{=}{=} \code{dimax - dimin}, and \code{ngt1} the number
+of cells with \code{di} \eqn{> 1}{> 1}. No interval, test or weighting by
+cell size is applied; a cell of few cases moves the means as much as a
+large one.
 }
 \examples{
 set.seed(2)

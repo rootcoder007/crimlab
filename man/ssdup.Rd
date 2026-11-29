@@ -44,6 +44,14 @@ kinds of group.
 Errors: \code{data} not a data frame; \code{same} not column names; \code{diff} not
 \code{NULL} or column names; a column in both; those of \code{\link[=duprows]{duprows()}} (a
 column \code{data} does not have, or has twice).
+
+In symbols, with \eqn{\kappa_S(i)}{k_S(i)} the text of the columns
+\eqn{S} of row \eqn{i}, the same-same-same groups are the classes of
+\eqn{\{i : \kappa_{S \cup D}(i) = \kappa_{S \cup D}(i')\}}{rows equal
+on S and D} with at least two rows, and the same-same-different groups
+the classes of \eqn{\kappa_S}{k_S} with at least two rows among which
+\eqn{\kappa_D}{k_D} takes at least two values (\eqn{S} = \code{same},
+\eqn{D} = \code{diff}). Without \code{diff}, only the first kind, on \eqn{S}.
 }
 \examples{
 p <- data.frame(

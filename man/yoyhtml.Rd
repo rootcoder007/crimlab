@@ -35,36 +35,45 @@ yoypdf(
 )
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
+The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
+\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
+(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
+\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
 
 \item{file}{The file path. A name with no suffix is given the
 format's own (\code{.html}, \code{.pdf}).}
 
-\item{title}{The heading (and the page title).}
+\item{title}{The heading (and the page title); one string, default
+\code{"Year-over-year change"}.}
 
-\item{sub}{The line under the heading.}
+\item{sub}{The line under the heading; one string, default \code{""}.}
 
-\item{pal}{The palette: \code{"diverging"}, \code{"safe"} or \code{"mono"}.}
+\item{pal}{The palette: \code{"diverging"} (default), \code{"safe"} or \code{"mono"}.}
 
-\item{better}{Which direction is better: \code{"neutral"}, \code{"higher"} or
-\code{"lower"}.}
+\item{better}{Which direction is better: \code{"neutral"} (default),
+\code{"higher"} or \code{"lower"}.}
 
-\item{digits}{The decimals of the change shown.}
+\item{digits}{The decimals of the change shown, 0 to 15 (default 1).}
 
-\item{bars}{\code{TRUE} draws a bar under each change, proportional to its
-size.}
+\item{bars}{\code{TRUE} (default) draws a bar under each change,
+proportional to its size.}
 
-\item{intv}{\code{TRUE} shows the interval column of a count table.}
+\item{intv}{\code{TRUE} (default) shows the interval column of a count
+table.}
 
-\item{notes}{\code{NULL}, or footnotes.}
+\item{notes}{\code{NULL} (default), or footnotes, a character vector.}
 
 \item{lag}{The periods per step of the table, for the summary and the
-note on the first periods.}
+note on the first periods (default 1).}
 
-\item{width, height}{The PDF page in inches, each from 2 to 200.}
+\item{width, height}{The PDF page in inches, each from 2 to 200
+(default 11 by 8.5, US Letter landscape).}
 }
 \value{
-The path written, invisibly.
+The path written (one string, with its suffix), invisibly. The
+file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
+overwritten.
 }
 \description{
 \code{yoyhtml()} writes one self-contained HTML page (every style inlined,
@@ -85,6 +94,19 @@ default) every change in the neutral colour. The palette \code{"safe"}
 compare with, is said once under the table rather than on every first
 row. The PDF holds ASCII only: dashes and arrows become \code{-} and \code{+},
 other characters their transliteration (\code{\link[=toascii]{toascii()}}).
+
+What is drawn: one row per row of \code{x} with the columns of \code{\link[=yoymd]{yoymd()}}
+(group, period or \code{perlbl}, value, previous, change, the change in
+percent or points with an arrow up, down or a dash for none, the
+interval when \code{intv} and the table has one, the note). The change of
+row \eqn{i}, \eqn{c_i} (\code{pctchg}, or \code{ppchg} when the table has it), is
+coloured \code{good}, \code{bad} or \code{flat} by \code{better} (with \code{"lower"},
+\eqn{c_i < 0} is good and \eqn{c_i > 0} bad; reversed for \code{"higher"};
+missing and zero changes flat), and with \code{bars} its bar is
+\eqn{\min(100, 100 |c_i| / \max_j |c_j|)}{min(100, 100 |c_i| /
+max_j |c_j|)} percent of the cell wide (the largest change in the table
+fills it). The cards give, per series, the \code{\link[=yoysmry]{yoysmry()}} row: first and
+last period and value, \code{totalpct} and \code{cagrpct}.
 }
 \examples{
 # simulated police-reported counts by offence and year, any agency

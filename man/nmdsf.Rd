@@ -29,6 +29,46 @@ SMACOF step (\code{\link[=smacf]{smacf()}}) is taken towards the fitted disparit
 no coordinate moves by \code{tol}. The stress is Kruskal's stress-1 of the
 last step. The start is normal from seed 42, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Dissimilarities \eqn{\delta_{ij}}, \eqn{i < j}, of
+\eqn{n} objects (only the upper triangle of \code{D} is read); the
+\eqn{P = n(n - 1)/2}{P = n (n - 1) / 2} pairs ordered by increasing
+\eqn{\delta}, ties kept in the order of the pairs (column by column of
+the upper triangle); \eqn{X} the \eqn{n \times d}{n x d} configuration
+and \eqn{d_{ij}(X)} its Euclidean distances.
+
+\strong{Step.} With \eqn{X^{(0)}} = \code{matrix(rnorm(n * ndim), n)} after
+\code{set.seed(42)}, step \eqn{t} computes the disparities
+\eqn{\hat d = \mathrm{PAVA}(d(X^{(t)}))}{dhat = PAVA(d(X))}, the least
+squares nondecreasing fit to the distances in the order of
+\eqn{\delta} (pool-adjacent-violators, equal weights), and one Guttman
+transform towards them with unit weights,
+\deqn{X^{(t+1)} = \frac{1}{n} B(X^{(t)}) X^{(t)}, \quad
+B_{ij} = -\frac{\hat d_{ij}}{d_{ij}(X^{(t)})}\ (i \ne j,\ d_{ij} >
+10^{-12}), \quad B_{ii} = -\sum_{j \ne i} B_{ij}}{X(t+1) = (1/n) B(X)
+X, B_ij = -dhat_ij / d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j !=
+i) B_ij}
+(\eqn{\frac1n}{1/n} times the identity on centred configurations is the
+pseudo-inverse of \eqn{V = nI - \mathbf{1}\mathbf{1}^\top}{V = n I -
+11'}, so this is the step of \code{\link[=smacf]{smacf()}}). The stress reported is
+Kruskal's stress-1 of the distances before the step,
+\deqn{S = \sqrt{\frac{\sum_{i<j} (d_{ij}(X^{(t)}) - \hat
+d_{ij})^2}{\sum_{i<j} d_{ij}(X^{(t)})^2}}.}{S = sqrt(sum (d_ij - dhat_ij)^2
+/ sum d_ij^2).}
+The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <} \code{tol} or
+after \code{maxit} steps; the configuration returned is \eqn{X^{(t+1)}},
+one step after the one whose stress is reported. \code{conv} is \code{TRUE}
+exactly when the criterion stopped the iteration, also at step \code{maxit}
+(before 0.1.0 a stop at step \code{maxit} counted as not converged).
+
+\strong{Ties.} Tied dissimilarities are neither free (Kruskal's
+primary approach) nor forced equal (the secondary approach): the
+monotone fit runs along the fixed order of the tied pairs above. The
+solution is a local minimum from one start and is defined up to
+rotation, reflection and translation; it is not centred or scaled.
+Each step is \eqn{O(n^2 d)}{O(n^2 d)} plus a sort of the \eqn{P}
+pairs once.
+}
 \examples{
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))

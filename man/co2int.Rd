@@ -13,9 +13,10 @@ co2inttab()
 \method{print}{co2int}(x, ...)
 }
 \arguments{
-\item{loc}{A location code, alpha-3 code or name; a number in
-gCO2e/kWh, returned as a user-supplied value; or \code{NULL} to detect
-the location from the environment, time zone or locale.}
+\item{loc}{A location code, alpha-3 code or name (one string; default
+\code{"WORLD"}, the world average); a number in gCO2e/kWh, returned as
+a user-supplied value; or \code{NULL} to detect the location with
+\code{\link{dtctloc}} (environment, time zone or locale).}
 
 \item{x}{A result of \code{co2int()}.}
 
@@ -23,12 +24,17 @@ the location from the environment, time zone or locale.}
 }
 \value{
 \code{co2int()}: a list of class \code{co2int} with
-\code{g_per_kwh}, \code{location}, \code{name}, \code{year},
-\code{basis}, \code{source} and \code{note} (a character vector, empty
+\code{g_per_kwh} (numeric, grams CO2-equivalent per kilowatt-hour),
+\code{location} (character, the table's code of the row used, or
+\code{"user"}), \code{name} (character), \code{year} (integer, the
+year of the figure; \code{NA} for a user value), \code{basis}
+(\code{"lifecycle"}, or \code{"user"}), \code{source} (character, the
+citation of the row) and \code{note} (a character vector, empty
 unless a fallback or detection was involved). \code{co2inttab()}: the
-full table as a data frame with the columns \code{location},
-\code{iso3}, \code{name}, \code{g_per_kwh}, \code{year}, \code{basis}
-and \code{source}.
+full table as a data frame with the character columns \code{location},
+\code{iso3} (alpha-3, or an \code{OWID_} code for a region),
+\code{name}, \code{basis} and \code{source}, the numeric
+\code{g_per_kwh} (gCO2e/kWh) and the integer \code{year}.
 }
 \description{
 The grams of CO2-equivalent emitted per kilowatt-hour of electricity at a
@@ -68,6 +74,18 @@ once, under the code \code{XK}.
 
 Errors: a location the table does not know; a number that is not a single
 non-negative value; text that is not valid in its encoding.
+}
+
+\section{Licence}{
+
+The country rows (source beginning \code{"Ember"}) are under Creative
+Commons Attribution (CC BY), as Our World in Data publishes them; cite
+Ember and Our World in Data when reporting them. The sub-national rows
+(source beginning \code{"Electricity Maps"}) are reproduced as the Green
+Algorithms data release v3.1 redistributes them; the table records no
+licence statement for them, so check the terms of that release before
+redistributing those figures. Nothing is fetched: the table is fixed at
+the package's build, 378 rows.
 }
 
 \examples{

@@ -67,6 +67,32 @@ and a hot-spot area is the set of points in a merged group, kept if it
 has at least \code{minpts}. Descriptions differ on the circle's radius and on
 the grid; both are the caller's choice here.
 }
+\details{
+The grid nodes are \eqn{g_{ab} = (x_{\min} + a (x_{\max} - x_{\min})/(n_x
+- 1),\ y_{\min} + b (y_{\max} - y_{\min})/(n_y - 1))}{g_ab = (xmin + a
+(xmax - xmin) / (nx - 1), ymin + b (ymax - ymin) / (ny - 1))},
+\eqn{a = 0, \dots, n_x - 1}{a = 0, ..., nx - 1}, \eqn{b = 0, \dots,
+n_y - 1}{b = 0, ..., ny - 1}, numbered \eqn{q = a + n_x b}{q = a + nx
+b}, and the circle of node \eqn{q} holds \eqn{S_q = \{i : \lVert p_i -
+g_q \rVert \le r\}}{S_q = {i : |p_i - g_q| <= r}} (with \code{count}, a zone
+counts its \code{count}). Circles are ranked by \eqn{|S_q|} decreasing
+(then \eqn{q} increasing); the first \eqn{\min(\mathrm{top}, \#\{q :
+|S_q| \ge 2\})}{min(top, #{q : |S_q| >= 2})} are kept. Two kept circles
+are joined when they share a point, and the joining is closed
+transitively (union-find): a hot-spot area is the union of the
+\eqn{S_q} of one connected group of circles. Areas of fewer than
+\code{minpts} points are dropped, the rest numbered by decreasing size (then
+the rank of their best circle). For each area, \code{mx}, \code{my} is the mean
+centre, \code{wx}, \code{wy} the centre of minimum distance of \code{\link[=webpt]{webpt()}}
+(tolerance \eqn{10^{-12}}{1e-12}, at most 1000 steps), and \code{a}, \code{b},
+\code{angle} the axes \eqn{c\sqrt{\lambda_1}}{c sqrt(lambda1)},
+\eqn{c\sqrt{\lambda_2}}{c sqrt(lambda2)} and orientation of the
+eigen-decomposition of the covariance matrix of its points with
+divisor \eqn{m - k}, as \code{\link[=sdell]{sdell()}} computes it (\code{NA} when \eqn{m \le
+k}{m <= k}). Planar coordinates only. No significance is attached to
+an area: the counts are not compared with what complete spatial
+randomness would give.
+}
 \examples{
 set.seed(1)
 x <- c(rnorm(30, 2, 0.2), runif(60, 0, 10))

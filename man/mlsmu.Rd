@@ -7,42 +7,113 @@
 mlsmu(D, ndim = 2, maxit = 200, tol = 1e-06, nstart = 5)
 }
 \arguments{
-\item{D}{A respondent-by-stimulus matrix of dissimilarities.}
+\item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
+missing.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
 must be at most 67108864 (2^26).}
 
 \item{maxit}{The most sweeps per start.}
 
-\item{tol}{The convergence tolerance on the relative change in stress.}
+\item{tol}{The convergence tolerance on the relative decrease in
+stress.}
 
 \item{nstart}{The random starts.}
 }
 \value{
-A list of class \code{mlsmu}: \code{xr}, \code{xs}, \code{stress}, \code{iter} and
-\code{conv}.
+A list of class \code{mlsmu}: \code{xr} (respondents by dimensions),
+\code{xs} (stimuli by dimensions), \code{stress} (\eqn{S}), \code{iter} (the sweeps
+made) and \code{conv}.
 }
 \description{
-Unfolding of a respondent-by-stimulus matrix in the alternating
-least-squares form of MLSMU6 (Poole 1984): respondents and stimuli
-take gradient steps in turn against the row-centred dissimilarities,
-each step scaled by the largest eigenvalue of the gradient's
-cross-product and both clouds centred, until the stress
-(\code{\link[=unfstr]{unfstr()}}) changes by a relative \code{tol}; of \code{nstart} normal starts
-(seed 42, as \code{\link[=set.seed]{set.seed()}} takes it) the lowest stress is kept.
+Metric unfolding of a respondent-by-stimulus matrix by alternating
+least squares in the manner of Poole (1984): the stimuli are held fixed
+while every respondent point moves, then the respondents are held fixed
+while every stimulus point moves. Each move is one majorisation step
+towards the point's conditional least-squares position, so the stress
+(\code{\link[=unfstr]{unfstr()}}) never increases. Missing cells are left out of the
+stress. Of \code{nstart} normal starts (seed 42, as \code{\link[=set.seed]{set.seed()}} takes it)
+the lowest stress is kept.
+}
+\details{
+\strong{Notation.} Dissimilarities \eqn{\delta_{ij} \ge 0}{delta_ij
+>= 0} of respondents \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimuli
+\eqn{j = 1, \dots, c}{j = 1, ..., c}, observed on the set \eqn{O} of
+non-missing cells; \eqn{O_i = \{j : (i, j) \in O\}}{O_i = {j : (i, j)
+in O}} and \eqn{O^j = \{i : (i, j) \in O\}}{O^j = {i : (i, j) in O}};
+respondent points \eqn{x_i} and stimulus points \eqn{z_j} in
+\eqn{\mathbb{R}^d}{R^d}, \eqn{d} = \code{ndim}, and \eqn{d_{ij} = \lVert
+x_i - z_j \rVert}{d_ij = |x_i - z_j|}.
+
+\strong{Objective.} The raw stress
+\deqn{S(X, Z) = \sum_{(i,j) \in O} (d_{ij} - \delta_{ij})^2,}{S(X, Z)
+= sum over observed (i, j) of (d_ij - delta_ij)^2,}
+the same quantity that \code{\link[=unfstr]{unfstr()}} computes and that is returned.
+
+\strong{Steps.} Each start draws \eqn{X} (\eqn{r \times d}{r x d})
+then \eqn{Z} (\eqn{c \times d}{c x d}) as standard normals from one
+stream seeded 42 (R's \code{rnorm()} after \code{set.seed(42)}, the starts in
+turn). A sweep updates every respondent with \eqn{Z} fixed, then every
+stimulus with the new \eqn{X} fixed:
+\deqn{x_i \leftarrow \frac{1}{|O_i|} \sum_{j \in O_i} \Big(z_j +
+\delta_{ij} \frac{x_i - z_j}{d_{ij}}\Big), \qquad z_j \leftarrow
+\frac{1}{|O^j|} \sum_{i \in O^j} \Big(x_i + \delta_{ij} \frac{z_j -
+x_i}{d_{ij}}\Big),}{x_i = mean over j in O_i of (z_j + delta_ij (x_i -
+z_j) / d_ij); z_j = mean over i in O^j of (x_i + delta_ij (z_j - x_i)
+/ d_ij),}
+a fraction with \eqn{d_{ij} = 0} taken as 0. With the other set fixed,
+the stress of one point is \eqn{f(x) = \sum_j (\lVert x - z_j \rVert -
+\delta_{ij})^2}{f(x) = sum_j (|x - z_j| - delta_ij)^2}; by the
+Cauchy-Schwarz inequality \eqn{\lVert x - z_j \rVert \ge (x -
+z_j)^\top (y - z_j) / \lVert y - z_j \rVert}{|x - z_j| >= (x - z_j)'(y
+- z_j) / |y - z_j|}, so with \eqn{\delta \ge 0}{delta >= 0} the
+quadratic \eqn{g(x, y)} obtained by that substitution majorises
+\eqn{f} and touches it at \eqn{x = y}; the update is the minimiser of
+\eqn{g(\cdot, x_i)}{g(., x_i)}, hence \eqn{f} does not increase
+(de Leeuw 1977; Borg and Groenen 2005, chapter 8). The points of one
+set do not interact, so the whole sweep does not increase \eqn{S}. In
+one dimension the update reads \eqn{x_i \leftarrow
+|O_i|^{-1} \sum_j (z_j + \delta_{ij} \operatorname{sign}(x_i -
+z_j))}{x_i = mean_j (z_j + delta_ij sign(x_i - z_j))}.
+
+\strong{Stopping.} After sweep \eqn{t} the iteration stops when
+\eqn{S_{t-1} - S_t \le \mathrm{tol} \cdot S_{t-1}}{S(t-1) - S(t) <=
+tol S(t-1)} (\eqn{S_0} the stress of the start), or after \code{maxit}
+sweeps; \code{conv} is \code{TRUE} exactly when the criterion stopped it. The
+returned configuration is translated so that the mean of all
+\eqn{r + c} points is 0 (distances unchanged). The start of lowest
+final \eqn{S} is returned (the first one on ties).
+
+\strong{What is not done.} Poole (1984) finds, in one dimension, the
+conditional global minimum of each point; here each point takes one
+majorisation step per sweep, which applies in any dimension but may
+stop at a local minimum. No starting values from a double-centred
+matrix, no weights, no transformation of the data (such as feeling
+thermometers to distances) and no standard errors. The solution is
+defined up to rotation and reflection. A respondent or stimulus with
+no observed cell, and a negative or infinite \eqn{\delta}, are
+refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
+were gradient steps against row-centred dissimilarities while the
+stress was measured against the raw ones, each set was centred on its
+own (which moved the two clouds against each other), and any missing
+cell failed: results differ from 0.0.4.
 }
 \examples{
 set.seed(1)
 D <- matrix(runif(120), 20, 6)
+D[3, 2] <- NA
 mlsmu(D, nstart = 1, maxit = 50)$stress
 }
 \references{
 Poole, K. T. (1984). Least squares metric, unidimensional
 unfolding. \emph{Psychometrika}, 49(3), 311-323. \doi{10.1007/BF02306022}
 
-Bakker, R. and Poole, K. T. (2013). Bayesian metric
-multidimensional scaling. \emph{Political Analysis}, 21(1), 125-140.
-\doi{10.1093/pan/mps039}
+de Leeuw, J. (1977). Applications of convex analysis to
+multidimensional scaling. In J. R. Barra et al. (eds.), \emph{Recent
+Developments in Statistics}, 133-145. North-Holland.
+
+Borg, I. and Groenen, P. J. F. (2005). \emph{Modern Multidimensional
+Scaling}, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
 }
 \seealso{
 Other scaling:

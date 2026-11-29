@@ -44,7 +44,10 @@ not codes (\code{clprep()} drops their rows). Columns with no codes listed,
 counts and days among them, are not checked for labels.
 
 The presets describe the layouts of published tables, aggregate counts
-and de-identified records; crimlab ships none of the tables.
+and de-identified records; crimlab ships none of the tables. The \code{otis}
+codes are the labels of the ministry's data dictionary in the Ontario
+Data Catalogue, published under the Open Government Licence - Ontario
+(see \code{\link[=ckanres]{ckanres()}}); only the labels are reproduced. Nothing is fetched.
 }
 \examples{
 # a table laid out as the published OTIS b03 table, simulated

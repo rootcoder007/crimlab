@@ -16,7 +16,7 @@ or list). Matched exactly to the levels as text; a factor by its
 label.}
 
 \item{nmin}{Levels counted fewer times (but at least once) are reported
-as low: one whole number from 1.}
+as low: one whole number from 1 (default 5).}
 }
 \value{
 An object of class \code{catchk}, a list: \code{ok} (\code{TRUE} when no
@@ -37,6 +37,11 @@ reference), \code{state} (\code{"default"}: the stated level is the default;
 \code{levels}: \code{var}, \code{level}, \code{label} (the value label, \code{NA} where none),
 \code{n}, \code{low}, \code{twin} (the level it differs from only by case or white
 space, \code{NA} where none) and \code{ref} (\code{TRUE} for the default reference).
+Types: in \code{vars}, \code{var}, \code{type}, \code{ref}, \code{why}, \code{want} and \code{state} are
+character, \code{bin}, \code{codes} and \code{ok} logical, the counts integer (\code{n}
+counts every value, missing ones included); in \code{levels}, \code{var},
+\code{level}, \code{label} and \code{twin} character, \code{n} integer, \code{low} and \code{ref}
+logical.
 A variable has a problem when it has missing values, unused or low
 levels, twins, value labels, likely codes, fewer than two levels seen,
 or a stated reference in state \code{"low"}, \code{"empty"}, \code{"case"} or

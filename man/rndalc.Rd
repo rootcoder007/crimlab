@@ -68,6 +68,27 @@ The draws come from the package's own generator (xorshift64* seeded
 through splitmix64; Vigna 2016), the same on every platform; the seed
 is returned with the list. Sealing the list (a commitment signed and
 timestamped before enrolment) is left to other tools.
+
+\strong{Formally.} With arms \eqn{a = 1, \dots, K}{a = 1, ..., K},
+ratio \eqn{(r_1, \dots, r_K)}{(r_1, ..., r_K)}, \eqn{R = \sum_a
+r_a}{R = sum r_a} and block sizes \eqn{B = \{b_1, \dots, b_q\}}{B =
+{b_1, ..., b_q}} (each a multiple of \eqn{R}): simple randomisation
+draws each arm independently with \eqn{P(A_i = a) = r_a / R}{P(A_i =
+a) = r_a / R}; block randomisation draws, for each new block, its size
+\eqn{b} uniformly from the \eqn{q} values listed (a repeated value
+counts twice) and a uniformly random permutation of the multiset with
+\eqn{r_a b / R}{r_a b / R} copies of arm \eqn{a}. In every complete
+block the arms are in the exact ratio, so after any number of
+participants a stratum's imbalance between arms \eqn{a} and \eqn{c}
+satisfies \eqn{|N_a - N_c r_a / r_c| \le r_a \max B / R}{|N_a - N_c
+r_a / r_c| <= r_a max(B) / R} (at most one incomplete block). Strata
+are filled in the order given, each with its own blocks, all from one
+stream of the generator.
+
+\strong{Not done.} No minimisation or other covariate-adaptive
+allocation, no response-adaptive allocation, and no concealment: the
+list is fully determined by the seed and the settings, so the seed must
+be kept from those who enrol participants.
 }
 \examples{
 a <- rndalc(40, seed = 12)

@@ -10,11 +10,15 @@ crsof(x)
 \item{x}{A \code{\link[=spobj]{spobj()}} object.}
 }
 \value{
-A list: \code{epsg} and \code{wkt}.
+A list: \code{epsg} (the numeric code of \code{x}) and \code{wkt} (one string,
+the label above).
 }
 \description{
 Gives the system as its EPSG code and a label in the style of WKT2,
-never as a PROJ string.
+never as a PROJ string. The label is not a full WKT2 definition: it is
+\code{GEOGCRS["WGS 84", EPSG:4326]} for 4326,
+\code{PROJCRS["WGS 84 / Pseudo-Mercator", EPSG:3857]} for 3857 and
+\verb{EPSG:<code>} for any other code.
 }
 \examples{
 crsof(spobj(data.frame(lon = 1, lat = 1)))

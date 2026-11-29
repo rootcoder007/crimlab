@@ -73,6 +73,20 @@ directions half weight. Other frameworks of wellness (Te Whare Tapa Wha, the
 Social and Emotional Wellbeing domains, a Nation's own) take the same route
 through \code{\link{welprof}} and \code{\link{holbal}}, which accept any set
 of domains.
+
+In symbols, with \eqn{z = \Phi^{-1}((1 + \gamma)/2)}{z = qnorm((1 +
+conflvl) / 2)} and the published limits \eqn{(l_j, u_j)} of proxy
+\eqn{j}, its standard error is taken as \eqn{s_j = (u_j - l_j)/(2z)}{s_j
+= (u_j - l_j) / (2 z)} (a symmetric normal interval), and a direction
+with \eqn{k} proxies gets
+\deqn{\hat m = \frac1k \sum_{j=1}^k \hat p_j, \qquad \mathrm{se}(\hat m)
+= \frac1k \Big(\sum_j s_j^2\Big)^{1/2}, \qquad \hat m \pm z\,
+\mathrm{se}(\hat m),}{m = mean of the p_j, se(m) = sqrt(sum s_j^2) /
+k, m +/- z se(m),}
+\code{NA} when a proxy is missing or suppressed for the group. The interval
+is symmetric even where the published ones are not (logit or Wilson
+intervals near 0 or 100 per cent), and the independence it assumes is
+discussed above.
 }
 \examples{
 # your own table: made-up percentages for two communities, with limits;

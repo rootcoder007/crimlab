@@ -7,13 +7,23 @@
 nibjn(tabs, unit = c("offense", "incident", "victim"))
 }
 \arguments{
-\item{tabs}{The tables of one download: a named list of data frames.}
+\item{tabs}{The tables of one download: a named list of data frames.
+Nothing is fetched: the files are read by the caller (\code{\link[=fbiblk]{fbiblk()}}
+gives their address).}
 
 \item{unit}{\code{"offense"} (the default), \code{"incident"} or \code{"victim"}.}
 }
 \value{
-A data frame at the unit, with the attribute \code{unmatched}, a
-named integer vector.
+A data frame at the unit, one row per row of the unit's table
+(\code{incident}, \code{offense}, or \code{victim_offense} for \code{"victim"}) in that
+table's order: its own columns with their types as given, then the
+offense's name columns (character), the counts (\code{noff}, \code{nvic},
+\code{nofr}, \code{narr}, \code{nprop}: integer numbers of rows of that segment with
+the same key) and the columns of the joined tables. The attribute
+\code{unmatched} is a named integer vector, in the order \code{incident},
+\code{offense}, \code{victim}, \code{label}, \code{segment}. For \code{"offense"} and
+\code{"victim"} the attribute \code{nolab} (integer, equal to
+\code{unmatched["label"]}) is also left on the result.
 }
 \description{
 The National Incident-Based Reporting System (NIBRS) records each
