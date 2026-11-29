@@ -57,15 +57,32 @@
 #'   psi_j^2),}
 #' as `predict.HoltWinters()` computes it (the variance of the additive
 #' model in its error-correction form). The multiplicative form has no
-#' such closed-form variance and its `lo` and `hi` are `NA`;
-#' `predict.HoltWinters()` gives an approximation there whose seasonal
-#' index is off by one place (it divides by the trend coefficient where
-#' the season wraps), which is not reproduced. The intervals ignore the
-#' uncertainty of the estimated parameters and start
+#' such closed form (Hyndman and Athanasopoulos: "for a few ETS models,
+#' there are no known formulas for prediction intervals", and their
+#' software "uses simulated future sample paths and computes prediction
+#' intervals from the percentiles of these simulated future paths"): its
+#' limits are the
+#' \eqn{(1 \mp \mathrm{level})/2}{(1 -+ level) / 2} quantiles (type 7) of
+#' `nsim` paths simulated from the fitted recursion itself, each step's
+#' value \eqn{y_{n+k} = (\ell + b) s + \hat\sigma z_k}{y = (l + b) s +
+#' sigma z} with \eqn{z_k} independent standard normal (drawn with R's
+#' generator from `seed`, path by path), the states then updated by the
+#' recursion as for data. `predict.HoltWinters()` gives an approximation
+#' there whose seasonal index is off by one place (it divides by the trend
+#' coefficient where the season wraps), which is not reproduced. Both
+#' intervals ignore the uncertainty of the estimated parameters and start
 #' values and treat the errors as normal: for small counts, prefer
 #' [nbreg()] or [sarfc()].
 #'
-#' Errors: `y` not finite numbers, or (multiplicative) with a 0; `per` not
+#' @section Assumptions:
+#' The smoothing recursion is taken as the model: one-step errors
+#' independent, normal, with constant variance (additive form) and the
+#' season of fixed length `per`. Counts of a few events an hour are not
+#' normal; the intervals then misstate their level. Estimated parameters
+#' and start values are treated as known.
+#'
+#' Errors: `nsim` not a whole number from 10 to 1e6; `seed` not a whole
+#' number; `y` not finite numbers, or (multiplicative) with a 0; `per` not
 #' a whole number from 2; fewer than \eqn{2m + 2} values; `h` not a whole
 #' number from 1; `alpha` not in (0, 1], `beta`, `gamma` not in [0, 1];
 #' `level` outside (0, 1).
@@ -79,6 +96,10 @@
 #'   of the level, trend and season: one number in [0, 1] (`alpha` above 0).
 #' @param trend `TRUE` (the default) for a trend term, `FALSE` without.
 #' @param level The level of the prediction intervals.
+#' @param nsim The simulated paths of the multiplicative intervals: one
+#'   whole number from 10 to 1e6.
+#' @param seed The seed of those paths: one whole number (R's generator;
+#'   the caller's random stream is left as it was).
 #' @return A list of class `hwfc`: `fc`, a data frame (`h`, `fit`, `lo`,
 #'   `hi`); `fit` and `res`, the one-step forecasts and errors for \eqn{t =
 #'   m + 1, \dots, n}; `coef` (`a`, `b`, then the seasonal values `s1` to
@@ -89,6 +110,10 @@
 #'   Winters, P. R. (1960). Forecasting sales by exponentially weighted
 #'   moving averages. *Management Science*, 6(3), 324-342.
 #'   \doi{10.1287/mnsc.6.3.324}
+#'
+#'   Hyndman, R. J. and Athanasopoulos, G. *Forecasting: Principles and
+#'   Practice*, 3rd edition. OTexts. <https://otexts.com/fpp3/>, section
+#'   "Forecasting with ETS models".
 #'
 #'   Holt, C. C. (2004). Forecasting seasonals and trends by exponentially
 #'   weighted moving averages. *International Journal of Forecasting*,
@@ -105,7 +130,7 @@
 #' @export
 hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
                  alpha = NULL, beta = NULL, gamma = NULL, trend = TRUE,
-                 level = 0.95) {
+                 level = 0.95, nsim = 2000, seed = 42) {
   fn <- "hwfc"
   y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
   per <- .cknum(per, "per", fn, min = 2, whole = TRUE)
@@ -113,6 +138,8 @@ hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
   h <- .cknum(h, "h", fn, min = 1, whole = TRUE)
   fx <- .hwpar(list(alpha = alpha, beta = beta, gamma = gamma), trend, fn)
   .eblev(level, fn)
+  nsim <- .cknum(nsim, "nsim", fn, min = 10, max = 1e6, whole = TRUE)
+  seed <- .ckseed(seed, "seed", fn)
   if (length(y) < 2 * per + 2) {
     .ckstop(fn, "`y` must have at least 2 `per` + 2 = %d values", 2 * per + 2)
   }
@@ -125,7 +152,7 @@ hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
   p <- e$p
   conv <- e$conv
   r <- .hwrun(y, per, p, st, mult, trend)
-  fc <- .hwpred(r, p, per, h, mult, trend, level)
+  fc <- .hwpred(r, p, per, h, mult, trend, level, nsim, seed)
   structure(list(fc = fc, fit = r$fit, res = r$res,
                  coef = c(a = r$a, b = r$b,
                           stats::setNames(r$s, paste0("s", seq_len(per)))),
@@ -236,22 +263,52 @@ print.hwfc <- function(x, ...) {
 
 #' Forecasts and intervals as predict.HoltWinters().
 #' @noRd
-.hwpred <- function(r, p, f, h, mult, trend, level) {
+.hwpred <- function(r, p, f, h, mult, trend, level, nsim = 2000,
+                    seed = 42) {
   hh <- seq_len(h)
   sv <- r$s[(hh - 1) %% f + 1]
   fit <- r$a + if (trend) hh * r$b else 0
   fit <- if (mult) fit * sv else fit + sv
   s2 <- stats::var(r$res)
+  if (mult) {
+    q <- .clseed(seed, .hwsim(r, p, f, h, trend, sqrt(s2), nsim, level))
+    return(data.frame(h = hh, fit = fit, lo = q[1L, ], hi = q[2L, ]))
+  }
   psi <- function(j) {
     p[1L] * (1 + j * p[2L]) + (j %% f == 0) * p[3L] * (1 - p[1L])
   }
-  # note: no interval for the multiplicative form (see the help)
-  v <- if (mult) rep(NA_real_, h) else
-    vapply(hh, function(k) {
-      s2 * (1 + if (k > 1) sum(psi(seq_len(k - 1))^2) else 0)
-    }, 0)
+  v <- vapply(hh, function(k) {
+    s2 * (1 + if (k > 1) sum(psi(seq_len(k - 1))^2) else 0)
+  }, 0)
   z <- stats::qnorm((1 + level) / 2)
   data.frame(h = hh, fit = fit, lo = fit - z * sqrt(v), hi = fit + z * sqrt(v))
+}
+
+#' Limits of the multiplicative form from nsim simulated paths of the
+#' fitted recursion with normal one-step errors of sd sg: quantiles (type
+#' 7) at (1 - level) / 2 and (1 + level) / 2 for each step; normals drawn
+#' path by path, step by step.
+#' @noRd
+.hwsim <- function(r, p, f, h, trend, sg, nsim, level) {
+  z <- matrix(stats::rnorm(nsim * h), nsim, h, byrow = TRUE)
+  y <- matrix(0, nsim, h)
+  for (j in seq_len(nsim)) {
+    lv <- r$a
+    b <- r$b
+    s <- r$s
+    for (k in seq_len(h)) {
+      i <- (k - 1) %% f + 1
+      sm <- s[i]
+      yy <- (lv + b) * sm + sg * z[j, k]
+      y[j, k] <- yy
+      l1 <- p[1L] * (yy / sm) + (1 - p[1L]) * (lv + b)
+      if (trend) b <- p[2L] * (l1 - lv) + (1 - p[2L]) * b
+      s[i] <- p[3L] * (yy / l1) + (1 - p[3L]) * sm
+      lv <- l1
+    }
+  }
+  a <- (1 - level) / 2
+  apply(y, 2, stats::quantile, probs = c(a, 1 - a), type = 7, names = FALSE)
 }
 
 #' Nelder-Mead minimisation of f from z0 (unit steps), deterministic.
