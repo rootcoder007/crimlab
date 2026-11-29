@@ -30,6 +30,22 @@
 #' Feldman et al.). Ranks within groups are kept, so a model that uses
 #' only within-group order is unaffected.
 #'
+#' @section Algorithm:
+#' For each numeric column: the within-group ranks (average ranks on
+#' ties); for every value its level \eqn{u_i}; \eqn{Q_g(u_i) =
+#' x_{g,(\lceil u_i n_g \rceil)}}{Q_g(u_i) = x_g,(ceiling(u_i n_g))}, the
+#' \eqn{\lceil u_i n_g \rceil}{ceiling(u_i n_g)}-th smallest value of
+#' group \eqn{g} (a fuzz of \eqn{10^{-9}}{1e-9} so that a level that is a
+#' multiple of \eqn{1 / n_g} up to rounding is not pushed up); the
+#' median across groups; the mixture. A closed form, \eqn{O(n K)} per
+#' column after the sorts.
+#'
+#' @section Assumptions:
+#' None for the computation. Reading the repaired feature as free of group
+#' information assumes the group carries its information through the
+#' marginal distribution of that feature alone, and full equality of the
+#' repaired distributions needs groups of equal size without ties.
+#'
 #' @section What is not done:
 #' Features are repaired one at a time: dependence between features that
 #' carries group information is left. The balanced error rate of
