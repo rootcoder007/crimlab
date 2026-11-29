@@ -156,3 +156,28 @@ def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
     return jcall("shmin", dem=dem, len=len, start=start, srf=srf)
 
 
+def rotcov(pat: Any = "pitman", len: Any = 12, start: Any = 7, off: Any = 0, size: Any = 1,
+           need: Any = None) -> Any:
+    r"""Cover produced by a shift rotation.
+
+    The arguments and the result are those of R's ``rotcov()``.
+
+    Notes
+    -----
+    Squad :math:`k` works hours :math:`[24t + s_k, 24t + s_k + L)` of each
+    day :math:`t` with :math:`p_{(t + o_k) \bmod C} = 1`, over
+    :math:`H = \mathrm{lcm}(C, 7)` days; average week
+    :math:`L (\sum p / C) 7` hours; squads of one for 24-hour cover
+    :math:`(C/\sum p)(24/L)`; with ``need``, staff-hours a week short
+    :math:`\sum \max(r - c, 0)/(H/7)` and in surplus. Presets "5-2",
+    "4-4", "5-3", "pitman" (2-2-3).
+
+    Examples
+    --------
+    >>> r = rotcov("pitman", 12, start=[7, 7, 19, 19], off=[0, 7, 0, 7])
+    >>> r["wkh"], r["nsq"], min(r["cov"]), max(r["cov"])
+    (42, 4, 1, 1)
+    """
+    return jcall("rotcov", pat=pat, len=len, start=start, off=off, size=size, need=need)
+
+
