@@ -139,87 +139,101 @@ def dnorm (w : V → V → ℝ) (f : V → ℝ) : ℝ := ∑ v, deg w v * f v ^ 
 lemma split (S : Finset V) (g : V → ℝ) : ∑ v, g v = ∑ v ∈ S, g v + ∑ v ∈ Sᶜ, g v :=
   (sum_add_sum_compl S g).symm
 
-/-- The easy half of Cheeger's inequality: λ₂ / 2 is at most the conductance of every set. -/
-theorem cheeger_lower (w : V → V → ℝ) (hs : ∀ u v, w u v = w v u) (hn : ∀ u v, 0 ≤ w u v)
-    (lam : ℝ) (hlam : ∀ f : V → ℝ, ∑ v, deg w v * f v = 0 → lam * dnorm w f ≤ energy w f)
-    (S : Finset V) (ha : 0 < vol w S) (hb : 0 < vol w Sᶜ) :
-    lam / 2 ≤ cut w S / min (vol w S) (vol w Sᶜ) := by
-  set a := vol w S with ha'
-  set b := vol w Sᶜ with hb'
-  set f : V → ℝ := fun v => if v ∈ S then 1 / a else -(1 / b) with hf
-  have fin : ∀ v ∈ S, f v = 1 / a := fun v hv => by simp [hf, hv]
-  have fout : ∀ v ∈ Sᶜ, f v = -(1 / b) := fun v hv => by
-    simp [hf, (mem_compl.mp hv)]
-  -- the test vector is orthogonal to the degrees
-  have va : ∑ v ∈ S, deg w v = a := rfl
-  have vb : ∑ v ∈ Sᶜ, deg w v = b := rfl
-  have h0 : ∑ v, deg w v * f v = 0 := by
-    have s1 : ∑ v ∈ S, deg w v * f v = (∑ v ∈ S, deg w v) * (1 / a) := by
-      rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [fin v hv]
-    have s2 : ∑ v ∈ Sᶜ, deg w v * f v = (∑ v ∈ Sᶜ, deg w v) * -(1 / b) := by
-      rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [fout v hv]
-    rw [split S, s1, s2, va, vb]
-    field_simp
-    ring
-  -- its degree norm
-  have hd : dnorm w f = 1 / a + 1 / b := by
-    unfold dnorm
-    have s1 : ∑ v ∈ S, deg w v * f v ^ 2 = (∑ v ∈ S, deg w v) * (1 / a) ^ 2 := by
-      rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [fin v hv]
-    have s2 : ∑ v ∈ Sᶜ, deg w v * f v ^ 2 = (∑ v ∈ Sᶜ, deg w v) * (-(1 / b)) ^ 2 := by
-      rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [fout v hv]
-    rw [split S, s1, s2, va, vb]
-    field_simp
-  -- its energy: only edges across the cut count
+/-- The Cheeger test vector of a set S: 1 / a on S and −1 / b off it. -/
+def tvec (S : Finset V) (a b : ℝ) : V → ℝ := fun v => if v ∈ S then 1 / a else -(1 / b)
+
+omit [Fintype V] in
+lemma tvec_in {S : Finset V} {a b : ℝ} {v : V} (hv : v ∈ S) : tvec S a b v = 1 / a := by
+  simp [tvec, hv]
+
+lemma tvec_out {S : Finset V} {a b : ℝ} {v : V} (hv : v ∈ Sᶜ) : tvec S a b v = -(1 / b) := by
+  simp [tvec, mem_compl.mp hv]
+
+/-- With a and b the volumes of S and its complement the test vector is
+orthogonal to the degrees. -/
+lemma tvec_orth (w : V → V → ℝ) (S : Finset V) (ha : 0 < vol w S) (hb : 0 < vol w Sᶜ) :
+    ∑ v, deg w v * tvec S (vol w S) (vol w Sᶜ) v = 0 := by
+  have va : ∑ v ∈ S, deg w v = vol w S := rfl
+  have vb : ∑ v ∈ Sᶜ, deg w v = vol w Sᶜ := rfl
+  have s1 : ∑ v ∈ S, deg w v * tvec S (vol w S) (vol w Sᶜ) v =
+      (∑ v ∈ S, deg w v) * (1 / vol w S) := by
+    rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [tvec_in hv]
+  have s2 : ∑ v ∈ Sᶜ, deg w v * tvec S (vol w S) (vol w Sᶜ) v =
+      (∑ v ∈ Sᶜ, deg w v) * -(1 / vol w Sᶜ) := by
+    rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [tvec_out hv]
+  rw [split S, s1, s2, va, vb]
+  field_simp
+  ring
+
+/-- The degree norm of the test vector is 1 / a + 1 / b. -/
+lemma tvec_dnorm (w : V → V → ℝ) (S : Finset V) (ha : 0 < vol w S) (hb : 0 < vol w Sᶜ) :
+    dnorm w (tvec S (vol w S) (vol w Sᶜ)) = 1 / vol w S + 1 / vol w Sᶜ := by
+  unfold dnorm
+  have va : ∑ v ∈ S, deg w v = vol w S := rfl
+  have vb : ∑ v ∈ Sᶜ, deg w v = vol w Sᶜ := rfl
+  have s1 : ∑ v ∈ S, deg w v * tvec S (vol w S) (vol w Sᶜ) v ^ 2 =
+      (∑ v ∈ S, deg w v) * (1 / vol w S) ^ 2 := by
+    rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [tvec_in hv]
+  have s2 : ∑ v ∈ Sᶜ, deg w v * tvec S (vol w S) (vol w Sᶜ) v ^ 2 =
+      (∑ v ∈ Sᶜ, deg w v) * (-(1 / vol w Sᶜ)) ^ 2 := by
+    rw [sum_mul]; exact sum_congr rfl fun v hv => by rw [tvec_out hv]
+  rw [split S, s1, s2, va, vb]
+  field_simp
+
+/-- The energy of the test vector counts only the edges across the cut:
+cut(S) (1 / a + 1 / b)². -/
+lemma tvec_energy (w : V → V → ℝ) (hs : ∀ u v, w u v = w v u) (S : Finset V) (a b : ℝ) :
+    energy w (tvec S a b) = cut w S * (1 / a + 1 / b) ^ 2 := by
   have hcut' : ∑ u ∈ Sᶜ, ∑ v ∈ S, w u v = cut w S := by
     unfold cut
     rw [sum_comm]
     exact sum_congr rfl fun u _ => sum_congr rfl fun v _ => hs v u
-  have he : energy w f = cut w S * (1 / a + 1 / b) ^ 2 := by
-    unfold energy
-    have inner : ∀ u, ∑ v, w u v * (f u - f v) ^ 2 =
-        ∑ v ∈ S, w u v * (f u - f v) ^ 2 + ∑ v ∈ Sᶜ, w u v * (f u - f v) ^ 2 :=
-      fun u => split S _
-    rw [sum_congr rfl fun u _ => inner u, split S]
-    have b1 : ∑ u ∈ S, (∑ v ∈ S, w u v * (f u - f v) ^ 2 +
-        ∑ v ∈ Sᶜ, w u v * (f u - f v) ^ 2) = cut w S * (1 / a + 1 / b) ^ 2 := by
-      unfold cut
-      rw [sum_mul]
-      refine sum_congr rfl fun u hu => ?_
-      rw [sum_mul]
-      have z : ∑ v ∈ S, w u v * (f u - f v) ^ 2 = 0 :=
-        sum_eq_zero fun v hv => by rw [fin u hu, fin v hv]; ring
-      rw [z, zero_add]
-      exact sum_congr rfl fun v hv => by rw [fin u hu, fout v hv]; ring
-    have b2 : ∑ u ∈ Sᶜ, (∑ v ∈ S, w u v * (f u - f v) ^ 2 +
-        ∑ v ∈ Sᶜ, w u v * (f u - f v) ^ 2) = cut w S * (1 / a + 1 / b) ^ 2 := by
-      rw [← hcut', sum_mul]
-      refine sum_congr rfl fun u hu => ?_
-      rw [sum_mul]
-      have z : ∑ v ∈ Sᶜ, w u v * (f u - f v) ^ 2 = 0 :=
-        sum_eq_zero fun v hv => by rw [fout u hu, fout v hv]; ring
-      rw [z, add_zero]
-      exact sum_congr rfl fun v hv => by rw [fout u hu, fin v hv]; ring
-    rw [b1, b2]
-    ring
+  unfold energy
+  rw [sum_congr rfl fun u _ => split S _, split S]
+  have b1 : ∑ u ∈ S, (∑ v ∈ S, w u v * (tvec S a b u - tvec S a b v) ^ 2 +
+      ∑ v ∈ Sᶜ, w u v * (tvec S a b u - tvec S a b v) ^ 2) = cut w S * (1 / a + 1 / b) ^ 2 := by
+    unfold cut
+    rw [sum_mul]
+    refine sum_congr rfl fun u hu => ?_
+    rw [sum_mul]
+    have z : ∑ v ∈ S, w u v * (tvec S a b u - tvec S a b v) ^ 2 = 0 :=
+      sum_eq_zero fun v hv => by rw [tvec_in hu, tvec_in hv]; ring
+    rw [z, zero_add]
+    exact sum_congr rfl fun v hv => by rw [tvec_in hu, tvec_out hv]; ring
+  have b2 : ∑ u ∈ Sᶜ, (∑ v ∈ S, w u v * (tvec S a b u - tvec S a b v) ^ 2 +
+      ∑ v ∈ Sᶜ, w u v * (tvec S a b u - tvec S a b v) ^ 2) = cut w S * (1 / a + 1 / b) ^ 2 := by
+    rw [← hcut', sum_mul]
+    refine sum_congr rfl fun u hu => ?_
+    rw [sum_mul]
+    have z : ∑ v ∈ Sᶜ, w u v * (tvec S a b u - tvec S a b v) ^ 2 = 0 :=
+      sum_eq_zero fun v hv => by rw [tvec_out hu, tvec_out hv]; ring
+    rw [z, add_zero]
+    exact sum_congr rfl fun v hv => by rw [tvec_out hu, tvec_in hv]; ring
+  rw [b1, b2]
+  ring
+
+/-- ntchg(): the easy half of Cheeger's inequality. If λ bounds the
+Rayleigh quotient of every vector orthogonal to the degrees (λ₂ of the
+normalised Laplacian does), λ / 2 is at most the conductance of every set.
+Not covered: the hard half, conductance ≤ √(2 λ₂). -/
+theorem cheeger_lower (w : V → V → ℝ) (hs : ∀ u v, w u v = w v u) (hn : ∀ u v, 0 ≤ w u v)
+    (lam : ℝ) (hlam : ∀ f : V → ℝ, ∑ v, deg w v * f v = 0 → lam * dnorm w f ≤ energy w f)
+    (S : Finset V) (ha : 0 < vol w S) (hb : 0 < vol w Sᶜ) :
+    lam / 2 ≤ cut w S / min (vol w S) (vol w Sᶜ) := by
+  have h := hlam _ (tvec_orth w S ha hb)
+  rw [tvec_dnorm w S ha hb, tvec_energy w hs] at h
+  set a := vol w S
+  set b := vol w Sᶜ
   have hk : 0 < 1 / a + 1 / b := by positivity
   have hc0 : 0 ≤ cut w S := sum_nonneg fun u _ => sum_nonneg fun v _ => hn u v
-  -- λ₂ ≤ cut (1/a + 1/b)
-  have h1 : lam ≤ cut w S * (1 / a + 1 / b) := by
-    have := hlam f h0
-    rw [hd, he] at this
-    nlinarith
-  -- and 1/a + 1/b ≤ 2 / min a b
+  have h1 : lam ≤ cut w S * (1 / a + 1 / b) := by nlinarith
   have hmin : 0 < min a b := lt_min ha hb
   have h2 : 1 / a + 1 / b ≤ 2 / min a b := by
     have x1 : 1 / a ≤ 1 / min a b := one_div_le_one_div_of_le hmin (min_le_left a b)
     have x2 : 1 / b ≤ 1 / min a b := one_div_le_one_div_of_le hmin (min_le_right a b)
-    have : 2 / min a b = 1 / min a b + 1 / min a b := by ring
-    linarith
-  have h3 : cut w S * (1 / a + 1 / b) ≤ cut w S * (2 / min a b) :=
-    mul_le_mul_of_nonneg_left h2 hc0
-  have h4 : cut w S * (2 / min a b) = 2 * (cut w S / min a b) := by ring
-  linarith
+    linarith [show 2 / min a b = 1 / min a b + 1 / min a b by ring]
+  have h3 := mul_le_mul_of_nonneg_left h2 hc0
+  linarith [show cut w S * (2 / min a b) = 2 * (cut w S / min a b) by ring]
 
 end Cheeger
 
