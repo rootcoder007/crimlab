@@ -93,3 +93,19 @@ test('npx crimlab', () => {
   assert.equal(String(e.stderr), 'losbnd: `open` is missing.\n');
   assert.equal(String(execFileSync(process.execPath, [bin, '-V'])).trim().split(' ')[0], 'crimlab');
 });
+
+test('fns.d.ts: the formulas and references of the R help pages (dev/rdoc.R)', () => {
+  const t = readFileSync(new URL('../lib/fns.d.ts', import.meta.url), 'utf8').replace(/\n\s*\* ?/g, ' ').replace(/\s+/g, ' ');
+  const want = {
+    vodtst: ['ratio_g = (D_g / D_r) / (N_g / N_r)', '\\frac{D_g / D_r}{N_g / N_r}', '10.1198/016214506000000168'],
+    tfrp: ['prod_h (1 - L_h)', '\\prod_{h=1}^{H} (1 - L_h)', '10.1016/S1355-0306(98)72068-4'],
+    bnet: ['P(x_1, ..., x_V) = prod over v', '\\mathrm{pa}(v)', '10.1111/j.2517-6161.1988.tb01721.x'],
+    abcbf: ['(A_0(t) / A_1(t))', '\\frac{A_0(t)}{A_1(t)}', '10.1145/42372.42381'],
+  };
+  for (const [n, w] of Object.entries(want)) {
+    const e = t.indexOf(` ${n}(args?:`);
+    const d = t.slice(t.lastIndexOf('/**', e), e);
+    for (const s of w) assert.ok(d.includes(s), `${n}: ${s}`);
+  }
+  assert.equal(crimlab.vodtst({ day: [40, 60], night: [50, 50] }).ratio.length, 2);
+});
