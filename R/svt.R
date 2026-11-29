@@ -16,6 +16,18 @@
 #' in common. High agreement between two judges says they decided alike on
 #' these cases, not why.
 #'
+#' @details
+#' \strong{Notation.} Legislators \eqn{i, j = 1, \dots, n}{i, j = 1, ...,
+#' n}, votes \eqn{k = 1, \dots, m}{k = 1, ..., m}, \eqn{x_{ik}} the vote
+#' of \eqn{i} on \eqn{k}, missing for an absence.
+#'
+#' \strong{Algorithm.} One pass over the pairs and votes, \eqn{O(n^2
+#' m)}{O(n^2 m)}; exact counts.
+#'
+#' \strong{Assumptions.} None of a model: agreement is a share of these
+#' votes; pairs with few common votes have noisy agreements, and the
+#' agenda (which cases are decided) shapes every value.
+#'
 #' @param x A legislator-by-vote matrix of votes (any coding; equal
 #'   values agree), `NA` for an absence. A vector is one vote.
 #' @return A list of class `votagr`: `agree` (legislators by legislators,
@@ -54,6 +66,24 @@ votagr <- function(x) .sv("votagr", list(x = x))
 #' respondent's least-squares regression of the placements on those
 #' positions (defined with two placements or more; a slope of zero is
 #' set to 1e-10).
+#'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n},
+#' stimuli \eqn{j = 1, \dots, J}{j = 1, ..., J}, \eqn{z_i} the vector of
+#' respondent \eqn{i}'s placements, \eqn{a_i}, \eqn{b_i} the intercept
+#' (`alpha`) and slope (`beta`), \eqn{\hat z}{zhat} the positions.
+#'
+#' \strong{Algorithm.} The \eqn{J \times J}{J x J} matrix \eqn{\sum_i (I -
+#' P_i)}{sum_i (I - P_i)} is accumulated over the complete respondents
+#' and eigen-decomposed; the eigenvector of the smallest eigenvalue
+#' orthogonal to the constant is standardised and signed; each
+#' respondent's \eqn{(a_i, b_i)} is then a least-squares line, no
+#' iteration.
+#'
+#' \strong{Assumptions.} Every respondent sees the same positions up to a
+#' linear distortion, with errors of equal variance across stimuli; the
+#' solution is the least-squares one, with no standard error (see
+#' [scboot()] or [bamscl()]).
 #'
 #' @param Z A respondent-by-stimulus matrix of placements, `NA` for a
 #'   missing one.
@@ -96,6 +126,25 @@ amscal <- function(Z) .sv("amscal", list(Z = Z))
 #' \eqn{W = V
 #' D^{1/2}}. Respondents with fewer than `minscale` responses are not
 #' scaled. The sign of each dimension is arbitrary.
+#'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n},
+#' issues \eqn{j = 1, \dots, m}{j = 1, ..., m}, \eqn{X_0} the observed
+#' cells, \eqn{\Psi}{Psi} (\eqn{n \times d}{n x d}) the positions,
+#' \eqn{W} (\eqn{m \times d}{m x d}) the weights, \eqn{c} the issue
+#' intercepts, \eqn{J_n} a column of ones.
+#'
+#' \strong{Algorithm.} The alternating least-squares sweeps and their
+#' stopping rule described above (at most four sweeps per dimension and
+#' five joint sweeps, the joint ones stopping when the error sums of
+#' squares of two half-steps differ by less than 0.01), then the singular
+#' value decomposition; a fixed amount of work, not a minimisation run to
+#' convergence.
+#'
+#' \strong{Assumptions.} A common low-dimensional space underlies the
+#' issues, each issue a linear function of it plus independent error;
+#' missing responses missing at random. The dimensions are defined up to
+#' sign (and rotation within the space); no standard errors.
 #'
 #' @param X A respondent-by-issue matrix of responses, `NA` for missing.
 #' @param ndim The number of dimensions (at most one fewer than the
@@ -205,6 +254,11 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' \eqn{O(\mathrm{nstart} \cdot \mathrm{maxit} \cdot n m d)}{O(nstart
 #' maxit n m d)}.
 #'
+#' \strong{Assumptions.} Votes are perfect spatial choices up to
+#' classification errors (no error model, no probabilities); the
+#' heuristic finds a good, not necessarily the best, classification, and
+#' the space is identified only up to rotation and reflection.
+#'
 #' @param votes A legislator-by-vote matrix: 1 yea, 0 nay, `NA` absent.
 #' @param ndim The number of dimensions; `ndim` times the points scaled
 #'   must be at most 67108864 (2^26).
@@ -239,6 +293,18 @@ optcls <- function(votes, ndim = 1, maxit = 500, nstart = 10, seed = 42) {
 #' \eqn{B = -\frac{1}{2} H D^{(2)} H}{B = -(1/2) H D^(2) H} with \eqn{H = I -
 #' n^{-1} 1 1'} and \eqn{D^{(2)}} the squared distances: the inner-product
 #' matrix of classical scaling (Torgerson 1952).
+#'
+#' @details
+#' \strong{Notation.} \eqn{D = (d_{ij})}{D = (d_ij)} an \eqn{n \times
+#' n}{n x n} symmetric matrix, \eqn{D^{(2)} = (d_{ij}^2)}{D^(2) = (d_ij^2)},
+#' \eqn{H} the centring matrix, \eqn{1} a column of ones.
+#'
+#' \strong{Algorithm.} Closed form: \eqn{B_{ij} = -\tfrac12 (d^2_{ij} -
+#' \bar d^2_{i\cdot} - \bar d^2_{\cdot j} + \bar d^2_{\cdot\cdot})}{B_ij =
+#' -(1/2) (d_ij^2 - row mean - column mean + grand mean)}, \eqn{O(n^2)}.
+#'
+#' \strong{Assumptions.} None; \eqn{B} is positive semidefinite exactly
+#' when \eqn{D} is a Euclidean distance matrix.
 #'
 #' @param D A symmetric matrix of distances.
 #' @return A list of class `dblctr` with the matrix `B`.
@@ -289,6 +355,11 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' `stats::cmdscale(D, k = ndim)` up to the sign of each column. The
 #' eigen-decomposition is \eqn{O(n^3)}.
 #'
+#' \strong{Notation and assumptions.} The symbols are those of the
+#' display above. Classical scaling assumes the dissimilarities are (or
+#' are close to) Euclidean distances; it is exact for Euclidean input and
+#' otherwise a least-squares fit to \eqn{B}, not to the dissimilarities.
+#'
 #' @inheritParams dblctr
 #' @param ndim The number of dimensions.
 #' @return A list of class `cmdsf`: `coords`, `eigen` (the first `ndim`
@@ -317,6 +388,23 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' \eqn{\frac{1}{2} \sum
 #' w_{ij} (d_{ij} - \delta_{ij})^2}{(1 / 2) sum w_ij (d_ij - delta_ij)^2}
 #' changes by less than `tol`.
+#'
+#' @details
+#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}}{delta_ij} of
+#' \eqn{n} objects, weights \eqn{w_{ij}} (1 without `w`), \eqn{X} the
+#' \eqn{n \times d}{n x d} configuration and \eqn{d_{ij}(X)} its
+#' distances; \eqn{B(X)_{ij} = -w_{ij} \delta_{ij} / d_{ij}(X)}{B(X)_ij =
+#' -w_ij delta_ij / d_ij(X)} for \eqn{i \ne j}{i != j} and \eqn{d_{ij} >
+#' 0}, \eqn{B_{ii} = -\sum_{j \ne i} B_{ij}}{B_ii = -sum_(j != i) B_ij}.
+#'
+#' \strong{Algorithm.} From the start, Guttman transforms with \eqn{V^{+}}
+#' the pseudo-inverse of \eqn{V} (eigenvalues at the tolerance of
+#' Armadillo's `pinv()`: \eqn{n \max \sigma \epsilon}{n max(sigma) eps});
+#' the stress never increases (majorisation); the loop stops when the
+#' stress decreases by less than `tol` or after `maxit` steps.
+#'
+#' \strong{Assumptions.} A local minimum from one start; the solution is
+#' defined up to rotation, reflection and translation.
 #'
 #' @param D A symmetric matrix of dissimilarities.
 #' @inheritParams optcls
@@ -398,6 +486,9 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' Each step is \eqn{O(n^2 d)}{O(n^2 d)} plus a sort of the \eqn{P}
 #' pairs once.
 #'
+#' \strong{Assumptions.} Only the order of the dissimilarities is used
+#' (an ordinal model); the result is a local minimum from one start.
+#'
 #' @inheritParams smacf
 #' @param tol The convergence tolerance on the largest change of a
 #'   coordinate.
@@ -425,6 +516,16 @@ nmdsf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #'   c_k = \sum_{l \le k} f_l.}{f_k = max(lambda_k, 0) / sum_l
 #'   |lambda_l|, c_k = sum_(l <= k) f_l.}
 #'
+#' @details
+#' \strong{Notation.} Eigenvalues \eqn{\lambda_1, \dots,
+#' \lambda_n}{lambda_1, ..., lambda_n} as given (not sorted here).
+#'
+#' \strong{Algorithm.} Closed form.
+#'
+#' \strong{Assumptions.} Meaningful for the eigenvalues of a double
+#' centred matrix ([cmdsf()]); negative eigenvalues measure departure
+#' from a Euclidean configuration.
+#'
 #' @param ev The eigenvalues.
 #' @return A list of class `mdsfit`: `fit`, `cumfit` and `ev` (empty fits
 #'   when every eigenvalue is 0).
@@ -447,6 +548,14 @@ mdsfit <- function(ev) .sv("mdsfit", list(ev = ev))
 #'   delta_ij)^2,}
 #' \eqn{x_i} the rows of `xr`, \eqn{z_j} those of `xs`, \eqn{w_{ij} = 1}
 #' without `w`. The raw stress depends on the units of `D`.
+#'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i}, stimuli \eqn{j}, as above.
+#'
+#' \strong{Algorithm.} One pass over the observed cells.
+#'
+#' \strong{Assumptions.} None; the raw stress has no reference
+#' distribution.
 #'
 #' @param xr Respondent coordinates (respondents by dimensions).
 #' @param xs Stimulus coordinates (stimuli by dimensions).
@@ -537,6 +646,11 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #' own (which moved the two clouds against each other), and any missing
 #' cell failed: results differ from 0.0.4.
 #'
+#' \strong{Assumptions.} Each respondent's dissimilarities are distances
+#' to the stimuli in one common space, observed with error of equal
+#' variance; the result is a local minimum, defined up to rotation,
+#' reflection and translation.
+#'
 #' @inheritParams optcls
 #' @inheritParams smunf
 #' @param maxit The most sweeps per start.
@@ -620,6 +734,9 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' increase the stress, and missing cells were refused: results differ
 #' from 0.0.4.
 #'
+#' \strong{Assumptions.} Those of [mlsmu()]: distances in one common space
+#' with errors of equal variance; a local minimum from one start.
+#'
 #' @param D A respondent-by-stimulus matrix of dissimilarities, `NA` for
 #'   missing.
 #' @inheritParams smacf
@@ -657,6 +774,10 @@ smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' some methods, scale): compare them across fits only after aligning,
 #' for example with [procrs()].
 #'
+#' \strong{Notation, algorithm and assumptions.} \eqn{x_i} the rows of
+#' `xr`; the algorithm is the identity; the assumptions are those of the
+#' unfolding that produced `xr`.
+#'
 #' @param xr Respondent coordinates, as [mlsmu()] or [smunf()] give them.
 #' @param xs The stimulus coordinates (not used).
 #' @return A list of class `ipsrec` with the matrix `ideal`.
@@ -679,6 +800,18 @@ ipsrec <- function(xr, xs = NULL) .sv("ipsrec", list(xr = xr, xs = xs))
 #' z_{jk})^2)}{U = beta exp(-(1/2) sum_k w_k^2 (x_ik - z_jk)^2)} from the
 #' outcome \eqn{z_j}; the probability of a yea is the logistic function of the
 #' yea utility minus the nay utility.
+#'
+#' @details
+#' \strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, dimensions
+#' \eqn{k}; \eqn{U^y_{ij}}{uyea} and \eqn{U^n_{ij}}{unay} the utilities of
+#' the yea and nay outcomes; \eqn{u_{ij} = U^y_{ij} - U^n_{ij}}{udiff}.
+#'
+#' \strong{Algorithm.} Closed form: `prob` \eqn{= 1 / (1 + e^{-u_{ij}})}{=
+#' 1 / (1 + exp(-udiff))}, the logit of [nompr()].
+#'
+#' \strong{Assumptions.} Gaussian utilities with logistic errors on the
+#' utility difference; the weights and \eqn{\beta}{beta} are taken as
+#' given.
 #'
 #' @param x Legislators' ideal points (legislators by dimensions).
 #' @param zy The yea outcomes (votes by dimensions).
@@ -722,6 +855,9 @@ nomutl <- function(x, zy, zn, beta = 15, w = NULL) {
 #' depending on the convention. `x`, `zy`, `zn` (and `w`) must have one
 #' value per dimension.
 #'
+#' \strong{Notation, algorithm and assumptions.} As in [nomutl()]: one
+#' closed-form evaluation, no estimation.
+#'
 #' @param x The ideal point (one value per dimension).
 #' @param zy The yea outcome.
 #' @param zn The nay outcome.
@@ -748,6 +884,17 @@ nompr <- function(x, zy, zn, beta = 15, w = NULL) {
 #' over the votes cast, \eqn{q_{ij}} the clamped probability; a yea is
 #' classified correctly when \eqn{q_{ij} > 0.5} and a nay when
 #' \eqn{q_{ij} < 0.5} (a probability of exactly 0.5 counts as an error).
+#'
+#' @details
+#' \strong{Notation.} \eqn{y_{ij} \in \{0, 1\}}{y_ij in {0, 1}} the
+#' votes cast (absences skipped), \eqn{q_{ij}} the probability of
+#' [nomutl()] clamped to \eqn{[10^{-10}, 1 - 10^{-10}]}{[1e-10, 1 -
+#' 1e-10]}; `gmp` \eqn{=} `correct` \eqn{/} `total`.
+#'
+#' \strong{Algorithm.} One pass, closed form.
+#'
+#' \strong{Assumptions.} Votes independent given the parameters; the
+#' value is a log-likelihood at given parameters, not maximised here.
 #'
 #' @inheritParams nomutl
 #' @inheritParams optcls
@@ -776,6 +923,20 @@ nomll <- function(votes, x, zy, zn, beta = 15, w = NULL) {
 #' least squares, the target's centre added back (Gower and Dijksterhuis
 #' 2004).
 #'
+#' @details
+#' \strong{Notation.} \eqn{X} and \eqn{T} (`target`), \eqn{n \times
+#' d}{n x d}; \eqn{X_c}, \eqn{T_c} centred; \eqn{X_c^\top T_c = U \Sigma
+#' V^\top}{X_c' T_c = U S V'} a singular value decomposition.
+#'
+#' \strong{Algorithm.} Closed form: the rotation \eqn{R = U\,
+#' \mathrm{diag}(1, \dots, 1, \operatorname{sign}\det(U V^\top))\,
+#' V^\top}{R = U diag(1, ..., 1, sign det(U V')) V'} (the last singular
+#' direction flipped when needed to exclude a reflection), `rotated`
+#' \eqn{= X_c R + \bar T}{= X_c R + Tbar}.
+#'
+#' \strong{Assumptions.} None of a model: the least-squares orthogonal
+#' fit among proper rotations.
+#'
 #' @param X The configuration to rotate.
 #' @param target The target configuration, of the same dimensions.
 #' @return A list of class `procrs`: `rotated`, `rotation`, `scale` (the
@@ -797,6 +958,19 @@ procrs <- function(X, target) .sv("procrs", list(X = X, target = target))
 #' \Phi(\beta_j' x_i - \alpha_j)}{P(y_ij = 1) = Phi(beta_j' x_i - alpha_j)}
 #' (clamped to \eqn{[10^{-10}, 1 -
 #' 10^{-10}]}), with the share of votes classified correctly.
+#'
+#' @details
+#' \strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, \eqn{y_{ij}
+#' \in \{0, 1\}}{y_ij in {0, 1}} (absences skipped), \eqn{p_{ij}} the
+#' clamped probit probability.
+#'
+#' \strong{Algorithm.} Closed form: \eqn{\ell = \sum [y \log p + (1 - y)
+#' \log(1 - p)]}{l = sum (y log p + (1 - y) log(1 - p))} over the votes
+#' cast; a vote is classified correctly when \eqn{p > 0.5} for a yea and
+#' \eqn{p < 0.5} for a nay; `accuracy` \eqn{=} `correct` / `total`.
+#'
+#' \strong{Assumptions.} Votes independent given the parameters, which
+#' are taken as given.
 #'
 #' @inheritParams optcls
 #' @param x Ideal points (legislators by dimensions).
@@ -849,6 +1023,11 @@ irtlik <- function(votes, x, alpha, beta) {
 #' reflections gives means near 0 and wide intervals. No convergence
 #' diagnostic is computed.
 #'
+#' \strong{Notation and algorithm.} As above: a pass over the draws.
+#'
+#' \strong{Assumptions.} The draws are from a converged chain of the
+#' posterior, aligned in sign and rotation.
+#'
 #' @param chain An array of draws by legislators by dimensions (a matrix
 #'   for one dimension).
 #' @param std Whether to standardise each draw.
@@ -875,6 +1054,20 @@ irtpst <- function(chain, std = TRUE) {
 #' the median of the midpoints between neighbouring respondents (in
 #' projection order) on either side of it, until the share classified
 #' correctly stops changing.
+#'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i}, items \eqn{j}, ordinal
+#' responses \eqn{y_{ij}} with categories in their order, respondent
+#' points \eqn{x_i}, item directions \eqn{n_j}, cutpoints \eqn{c_{jk}}.
+#'
+#' \strong{Algorithm.} The sweeps above, from the normal start; they stop
+#' when the share classified correctly does not change between two
+#' sweeps, or after `maxit`.
+#'
+#' \strong{Assumptions.} Responses are perfect ordered spatial choices up
+#' to classification errors; a heuristic in the spirit of the cited
+#' method, not its exact algorithm; the space is identified up to
+#' rotation and reflection.
 #'
 #' @param Y A respondent-by-item matrix of ordinal responses, `NA` for
 #'   missing.
@@ -940,6 +1133,12 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #' sorted each respondent's ratings into thresholds and counted those at
 #' or below the self-rating, which is not \eqn{C}: results differ from
 #' 0.0.4 (the components `thresh` and `dif` are gone).
+#'
+#' \strong{Notation.} As above: respondents \eqn{i}, self-rating
+#' \eqn{y_i}, vignette ratings \eqn{z_{ij}}, \eqn{J} vignettes.
+#'
+#' \strong{Algorithm.} The conditions are checked for each respondent, a
+#' direct count with no iteration.
 #'
 #' @param y Each respondent's self-rating, `NA` for missing.
 #' @param V The respondents' ratings of the vignettes (respondents by
@@ -1039,6 +1238,15 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #' weights on distances and on squared coordinates and could diverge:
 #' results differ from 0.0.4.
 #'
+#' \strong{Notation.} Subjects \eqn{k}, stimuli \eqn{i}, the
+#' double-centred matrices \eqn{B_k}, the group space \eqn{X} and the
+#' subject weights \eqn{w_k}, as in the steps above.
+#'
+#' \strong{Assumptions.} Every subject's distances are those of one group
+#' space with its dimensions stretched by subject weights; the dimensions
+#' are identified (no rotation) when the weights differ across subjects,
+#' up to order and sign.
+#'
 #' @param D A list (or a K by n by n array) of symmetric dissimilarity
 #'   matrices of one size, one per individual (judge, panel, survey
 #'   wave).
@@ -1073,6 +1281,20 @@ indscl <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' direction along which the measure rises, with its angle and the
 #' \eqn{R^2} (Armstrong et al. 2021, section 2.6).
 #'
+#' @details
+#' \strong{Notation.} Units \eqn{i} with coordinates \eqn{x_i \in
+#' \mathbb{R}^d}{x_i in R^d} and the measure \eqn{y_i}; \eqn{\hat b} the
+#' slopes of the least-squares fit \eqn{y_i = a + b^\top x_i + e_i}{y_i =
+#' a + b' x_i + e_i} over the units with \eqn{y_i} observed.
+#'
+#' \strong{Algorithm.} Closed form: `normal` \eqn{= \hat b / \lVert \hat
+#' b \rVert}{= b / ||b||}, `radians` \eqn{= \operatorname{atan2}(n_2,
+#' n_1)}{= atan2(n_2, n_1)} of its first two entries, `degrees` the same
+#' in degrees, `r2` the usual \eqn{R^2} of the fit.
+#'
+#' \strong{Assumptions.} A linear relation of the measure to the space;
+#' no standard error of the direction is given.
+#'
 #' @param x Ideal points (units by dimensions).
 #' @param y The outside measure, `NA` for missing.
 #' @return A list of class `nrmvec`: `normal`, `degrees`, `radians`,
@@ -1095,6 +1317,16 @@ nrmvec <- function(x, y) .sv("nrmvec", list(x = x, y = y))
 #' line is vertical), its midpoint and the angle of its normal: the
 #' lines of a Coombs mesh (Poole 2005). The plot itself is not drawn
 #' here.
+#'
+#' @details
+#' \strong{Notation.} Vote \eqn{j} with normal \eqn{(n_{j1}, n_{j2})}{(n_j1,
+#' n_j2)} and cutpoint \eqn{c_j}.
+#'
+#' \strong{Algorithm.} Closed form: the line is solved for \eqn{y} at the
+#' two ends of `xlim`, or for \eqn{x} at \eqn{y = \pm 10}{y = +/- 10} when
+#' \eqn{n_{j2} = 0}{n_j2 = 0}.
+#'
+#' \strong{Assumptions.} None; geometry only.
 #'
 #' @param normals The normal vectors of the votes (votes by 2).
 #' @param cuts Each vote's cutpoint \eqn{c}.
@@ -1125,6 +1357,20 @@ cutlns <- function(normals, cuts, xlim = c(-1, 1)) {
 #' and
 #' equal dimension weights.
 #'
+#' @details
+#' \strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, ideal points
+#' \eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, normals \eqn{n_j}, midpoints
+#' \eqn{m_j}; the outcome locations \eqn{m_j \pm n_j / 2}{m_j +/- n_j /
+#' 2}.
+#'
+#' \strong{Algorithm.} Exactly `maxit` sweeps of the fixed-point updates
+#' above; no likelihood is maximised and there is no convergence test.
+#'
+#' \strong{Assumptions.} A heuristic in the family of DW-NOMINATE, not
+#' its estimator: no dynamics over Congresses, no estimated
+#' \eqn{\beta}{beta} or weights; the space is identified up to rotation
+#' and reflection.
+#'
 #' @inheritParams optcls
 #' @param maxit The sweeps.
 #' @return A list of class `dwnom`: `ideal`, `weights`, `normals`, `mids`
@@ -1150,6 +1396,20 @@ dwnom <- function(votes, ndim = 2, maxit = 100) {
 #' cutpoint), absences kept, and each legislator re-estimated by 20
 #' gradient steps from the fitted point plus normal noise of standard
 #' deviation 0.1. Draws come from `seed`, as [set.seed()] takes it.
+#'
+#' @details
+#' \strong{Notation.} As in [nomll()]: \eqn{x_i}, normals \eqn{n_j},
+#' cutpoints \eqn{c_j}; \eqn{p_{ij} = 1 / (1 + e^{-15 (n_j^\top x_i -
+#' c_j)})}{p_ij = 1 / (1 + exp(-15 (n_j' x_i - c_j)))}.
+#'
+#' \strong{Algorithm.} For each replicate, every cast vote is redrawn as
+#' a Bernoulli \eqn{p_{ij}}; each legislator is re-estimated with the
+#' votes' parameters fixed, by the 20 gradient steps above; `se` and
+#' `mean` are the standard deviation and mean over the replicates.
+#'
+#' \strong{Assumptions.} The fitted model is true (parametric bootstrap);
+#' the vote parameters are held fixed, so their uncertainty is not
+#' carried, and 20 steps need not reach the re-estimate.
 #'
 #' @param x Fitted ideal points.
 #' @param normals Fitted normal vectors (votes by dimensions).
@@ -1192,6 +1452,11 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' 0} and
 #' \eqn{x} from 50 steps of orthogonal iteration on the cross-product of
 #' the column-centred +1/-1 votes.
+#'
+#' @details
+#' \strong{Assumptions.} The probit model with the stated normal priors;
+#' the result is a posterior mode (no standard errors), identified up to
+#' rotation and reflection by the priors.
 #'
 #' @inheritParams optcls
 #' @param maxit The most iterations.
@@ -1262,6 +1527,10 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' replicates are not aligned: a Basic Space dimension whose sign flips
 #' between replicates inflates `se`. `nboot = 1` gives `se` `NaN`.
 #'
+#' \strong{Notation, algorithm and assumptions.} As in the paragraphs
+#' above; the key assumption is that respondents are independent and
+#' identically distributed.
+#'
 #' @param Z A respondent-by-stimulus (or issue) matrix, `NA` for missing.
 #' @param method `"am"`, `"blackbox"` or `"blackbox_t"`.
 #' @param nboot The replicates; `nboot` times the positions (rows and
@@ -1270,7 +1539,7 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' @return A list of class `scboot`: `se`, `mean`, `lo`, `hi` (2.5% and
 #'   97.5%) and `nboot`.
 #' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
-#'   the Bootstrap*. Chapman & Hall.
+#'   the Bootstrap*. Chapman & Hall. \doi{10.1007/978-1-4899-4541-9}
 #' @examples
 #' set.seed(1)
 #' Z <- matrix(rnorm(100), 20, 5) + rep(1:5, each = 20)
@@ -1293,6 +1562,21 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42) {
 #' from normal starts (seed 42, as [set.seed()] takes it), until the
 #' positions change by a relative `tol`. The sign of the scale is
 #' arbitrary.
+#'
+#' @details
+#' \strong{Notation.} Documents \eqn{i}, words \eqn{j}, counts
+#' \eqn{y_{ij}}; document effects \eqn{\psi_i}{psi_i} and positions
+#' \eqn{\omega_i}{omega_i}, word effects \eqn{\alpha_j}{alpha_j} and
+#' weights \eqn{\beta_j}{beta_j}.
+#'
+#' \strong{Algorithm.} The alternating Newton steps above, stopping when
+#' the positions change by less than the relative `tol` or after `maxit`
+#' sweeps; `loglik` is the Poisson log-likelihood at the end.
+#'
+#' \strong{Assumptions.} Counts independent Poisson given the parameters
+#' (no overdispersion); one dimension; the scale is identified by the
+#' standardisation of \eqn{\omega}{omega} and its sign is arbitrary. No
+#' standard errors.
 #'
 #' @param dtm A document-by-term matrix of counts.
 #' @inheritParams ordocl
