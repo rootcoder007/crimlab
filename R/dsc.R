@@ -854,12 +854,17 @@ print.missruns <- function(x, ...) {
 #' \eqn{b = \min(\mathrm{height}, n)}{b = min(height, n)}, giving
 #' consecutive blocks of nearly equal size; each map line is one block,
 #' labelled with its first row number, and each map column is one column of
-#' \code{data}. A cell's shade is \code{round(4 * m / k)} for \code{m}
-#' missing cells among the block's \code{k} rows (ties to even): blank (0),
-#' light, medium, dark, full (4). So a block with less than one eighth of
-#' its cells missing (and one with exactly one eighth) is drawn blank:
-#' a blank cell means "under 12.5\% missing", not "complete". Where the
-#' console cannot show Unicode the
+#' \code{data}. A cell's shade is
+#' \eqn{s = \lceil 4 m / k \rceil}{s = ceiling(4 m / k)} for \eqn{m}
+#' missing cells among the block's \eqn{k} rows (computed in whole
+#' numbers): blank (\eqn{s = 0}) only when \eqn{m = 0}; light (1) for a
+#' share \eqn{m / k} in \eqn{(0, 1/4]}, medium (2) in \eqn{(1/4, 1/2]},
+#' dark (3) in \eqn{(1/2, 3/4]} and full (4) in \eqn{(3/4, 1]}, as the
+#' legend line states. So a single missing cell in a block is always
+#' visible, and a full block need not be all missing. (Before 0.1.0 the
+#' shade was \code{round(4 * m / k)}, and a block with at most one eighth
+#' of its cells missing was drawn blank.) Where the console cannot show
+#' Unicode the
 #' shades are \code{" .-+#"}. Column names are written vertically above the
 #' map, cut to \code{width} characters. A table with no rows prints
 #' \code{"(no rows)"}. Errors: \code{data} not a data frame or without

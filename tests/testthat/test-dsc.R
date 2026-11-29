@@ -487,7 +487,8 @@ test_that("the ASCII sketches are used when Unicode is turned off", {
     r,
     c(paste0("-- Missingness map ", strrep("-", 47)), "         ab",
       "       1  #", "       2 ##", "       3   ", "       4 # ", "",
-      "  legend: ' ' none  '#' all missing", strrep("-", 66))
+      paste0("  legend: ' ' none  '.' >0-25%  '-' >25-50%  '+' >50-75%  ",
+             "'#' >75-100% missing"), strrep("-", 66))
   )
 })
 

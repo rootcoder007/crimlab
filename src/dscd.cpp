@@ -208,7 +208,8 @@ std::vector<std::string> mgrid(const int *na, size_t n, size_t p, const std::vec
     lines.push_back(l);
   }
   lines.emplace_back("");
-  lines.push_back(std::string("  legend: '") + sh[0] + "' none  '" + sh[4] + "' all missing");
+  lines.push_back(std::string("  legend: '") + sh[0] + "' none  '" + sh[1] + "' >0-25%  '" + sh[2] + "' >25-50%  '" +
+                  sh[3] + "' >50-75%  '" + sh[4] + "' >75-100% missing");
   lines.push_back(bot);
   return lines;
 }
