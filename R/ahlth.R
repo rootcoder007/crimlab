@@ -52,6 +52,46 @@
 #' (a protective association) and replaces the table, in which case
 #' \code{y} is only a label.
 #'
+#' @section Setting and notation:
+#' \eqn{z_i}{z_i} the exposures (`expo`, micrograms per cubic metre),
+#' \eqn{i = 1, \dots, n}{i = 1, ..., n}; \eqn{z_{cf}}{z_cf} the reference
+#' (`refconc`); \eqn{e_i = \max(0, z_i - z_{cf})}{e_i = max(0, z_i -
+#' z_cf)} the excess; \eqn{\beta}{beta} the log relative risk per 10
+#' micrograms (\eqn{\log 1.08}{log 1.08} for PM2.5 all-cause; for NO2
+#' \eqn{\log 1.02}{log 1.02} all-cause, \eqn{\log 1.03}{log 1.03}
+#' respiratory, \eqn{(10/4) \log 1.05}{(10/4) log 1.05} childhood asthma)
+#' with limits \eqn{\beta_{lo}, \beta_{up}}{beta_lo, beta_up} (\eqn{\log
+#' 1.06, \log 1.09}{log 1.06, log 1.09}; \eqn{\log 1.01, \log 1.04}{log
+#' 1.01, log 1.04}; \eqn{\log 1.00, \log 1.05}{log 1.00, log 1.05};
+#' \eqn{(10/4) \log 1.02, (10/4) \log 1.07}{(10/4) log 1.02, (10/4) log
+#' 1.07}); \eqn{(\alpha, \gamma, \delta)}{(alpha, gamma, delta)} the IER
+#' parameters, \eqn{(1.91, 0.14, 0.49)}{(1.91, 0.14, 0.49)} for IHD and
+#' \eqn{(1.46, 0.13, 0.61)}{(1.46, 0.13, 0.61)} for stroke. With one
+#' exposure the result is \eqn{RR(z_1)}{RR(z_1)}; with several,
+#' \deqn{rr = \frac{1}{n} \sum_i RR(z_i), \quad logrr = \frac{1}{n} \sum_i
+#' \log RR(z_i), \quad rrlo = \frac{1}{n} \sum_i e^{\beta_{lo} e_i / 10},}{
+#' rr = mean_i RR(z_i), logrr = mean_i log RR(z_i), rrlo = mean_i
+#' exp(beta_lo e_i / 10),}
+#' and `rrup` likewise; the mean RR is not the RR at the mean exposure.
+#'
+#' @section Algorithm:
+#' A closed form at each exposure: the excess is set to 0 below the
+#' reference, the log-linear form computes \eqn{\log RR = \beta e /
+#' 10}{log RR = beta e / 10} and exponentiates, the IER computes
+#' \eqn{RR}{RR} and takes its log. The limits are the log-linear curve at
+#' \eqn{\beta_{lo}}{beta_lo} and \eqn{\beta_{up}}{beta_up}: an interval of
+#' the coefficient carried through, not a pointwise interval of a fitted
+#' curve.
+#'
+#' @section Assumptions:
+#' The functions are pooled estimates from cohorts of long-term exposure
+#' (annual means): applying them to a daily series, as the second example
+#' does, gives a relative risk only in the sense of a scale of exposure,
+#' not an estimated daily risk. They take the association as causal, the
+#' same in every population, and log-linear (or of the IER's shape) over
+#' the exposure range; no exposure measurement error is allowed for. The
+#' IER parameters are point values; no uncertainty is given for them.
+#'
 #' @param expo Ambient concentration in micrograms per cubic metre, a single
 #'   non-negative number or a vector of them (one per area, day or person).
 #' @param y PM2.5: \code{"allcause"}, \code{"ihd"} or \code{"stroke"}
@@ -237,6 +277,32 @@ crfno2 <- function(expo, y = "allcause", refconc = 10, betaper10 = NULL) {
 #' number (logical values included), a prevalence outside \eqn{[0, 1]},
 #' only one of the two limits, or limits that do not enclose \code{rr}.
 #'
+#' @section Setting and notation:
+#' A population in which a share \eqn{p}{p} (`expoprev`) is exposed, the
+#' risk of the outcome among the exposed being \eqn{RR}{RR} (`rr`) times
+#' that among the unexposed, \eqn{\pi_0}{pi0}. The total risk is
+#' \eqn{\pi_0 \{1 + p (RR - 1)\}}{pi0 (1 + p (RR - 1))}, and the
+#' attributable fraction is the share of it that removing the exposure
+#' removes, \eqn{\{\pi_0 (1 + p (RR - 1)) - \pi_0\} / \{\pi_0 (1 + p (RR -
+#' 1))\}}{(pi0 (1 + p (RR - 1)) - pi0) / (pi0 (1 + p (RR - 1)))}, which is
+#' Levin's formula. With limits \eqn{RR_{lo} \le RR \le RR_{up}}{RR_lo <=
+#' RR <= RR_up}, the interval is \eqn{[PAF(RR_{lo}), PAF(RR_{up})]}{[PAF(RR_lo),
+#' PAF(RR_up)]} at the same \eqn{p}{p}: monotone in \eqn{RR}{RR} for
+#' \eqn{p > 0}{p > 0}; the uncertainty of \eqn{p}{p} is not carried.
+#'
+#' @section Algorithm:
+#' The formula, evaluated once for the estimate and once for each limit.
+#' With \eqn{p = 0}{p = 0} the fraction and its limits are 0.
+#'
+#' @section Assumptions:
+#' \eqn{RR}{RR} is the causal relative risk of the exposure in this
+#' population, adjusted for confounders, and \eqn{p}{p} is the prevalence
+#' in the population (not among the cases: with the prevalence among cases
+#' Miettinen's form \eqn{p_c (RR - 1) / RR}{p_c (RR - 1) / RR} applies, and
+#' Levin's formula with an adjusted \eqn{RR}{RR} is biased when there is
+#' confounding). The exposure is binary; for a graded exposure use the
+#' relative risk at each level and sum.
+#'
 #' @param rr Relative risk among the exposed, a single finite positive
 #'   number.
 #' @param expoprev Proportion of the population exposed, in \code{[0, 1]}.
@@ -324,6 +390,24 @@ print.attrfrac <- function(x, ...) {
 #' always refused. Every input must be a single finite number, and the
 #' population and rate non-negative.
 #'
+#' @section Setting and notation:
+#' \eqn{y_0}{y0} the baseline rate per person-year (`brate`), \eqn{N}{N}
+#' the population (`pop`), \eqn{\beta}{beta} the log relative risk per unit
+#' (`betaperunit`), \eqn{\Delta x}{dx} the reduction (`expdel`). With the
+#' log-linear function the rate after the change is \eqn{y_0 e^{-\beta
+#' \Delta x}}{y0 exp(-beta dx)}, so the cases avoided are the formula above.
+#'
+#' @section Algorithm:
+#' The checks (finite scalars, the rate band), then the closed form; no
+#' iteration.
+#'
+#' @section Assumptions:
+#' The rate \eqn{y_0}{y0} is that at the current exposure and the
+#' relative risk is log-linear and causal over the change; the population
+#' is fixed (no change in its size or age structure) and the effect is
+#' immediate. No interval is given: for one, call the function at the
+#' limits of \eqn{\beta}{beta}.
+#'
 #' @param expdel Counterfactual reduction in exposure, in the unit of
 #'   \code{betaperunit} (positive means the exposure goes down).
 #' @param pop At-risk population, a non-negative number of persons.
@@ -398,6 +482,30 @@ mortdisp <- function(
 #' have, any input that is not a single finite non-negative number, and a
 #' baseline rate outside the band described in \code{\link{mortdisp}}
 #' unless \code{rare} or \code{hirate} admits it.
+#'
+#' @section Setting and notation:
+#' \eqn{\bar z}{zbar} the mean exposure of the exposed (`expomean`),
+#' \eqn{p}{p} the share exposed (`expoprev`), \eqn{y_0}{y0} the baseline
+#' rate (`brate`), \eqn{N}{N} the population (`pop`), \eqn{RR(\cdot)}{RR(.)}
+#' the concentration-response function of [crfpm25()] or [crfno2()] with
+#' the reference \eqn{z_{cf}}{z_cf}, and \eqn{PAF(r, p) = p (r - 1) / \{1 +
+#' p (r - 1)\}}{PAF(r, p) = p (r - 1) / (1 + p (r - 1))} the fraction of
+#' [attrfrac()]. `paf` is \eqn{PAF(RR(\bar z), p)}{PAF(RR(zbar), p)},
+#' `basecases` \eqn{y_0 N}{y0 N}, `attrcases` their product.
+#'
+#' @section Algorithm:
+#' The relative risk at \eqn{\bar z}{zbar}, Levin's formula, two products.
+#' No interval is computed (the limits of the coefficient are not carried
+#' into the burden here; [crfpm25()] gives the relative risks at them).
+#'
+#' @section Assumptions:
+#' The relative risk is evaluated at the mean exposure: with exposures
+#' spread around the mean and a convex (log-linear) curve this understates
+#' the burden, a concave IER curve overstates it; give areas separately
+#' ([polbrdarea()]) when exposures differ. The baseline rate \eqn{y_0}{y0}
+#' is treated as the rate at the current exposure, so \eqn{y_0 N}{y0 N}
+#' are the cases now and the attributable ones are a share of them. The
+#' rest is as in [attrfrac()] and [crfpm25()].
 #'
 #' @param expomean The mean exposure among the exposed, in micrograms per
 #'   cubic metre. With \code{expoprev = 1} that is the population mean.
@@ -520,6 +628,26 @@ polbrdn <- function(
 #' for \code{poll} and \code{y} (the PAF with \eqn{p = 1}). No interval
 #' is given: the uncertainty of the relative risk is not propagated.
 #'
+#' @section Setting and notation:
+#' Areas \eqn{a = 1, \dots, A}{a = 1, ..., A}, the rows of `areatab`; the
+#' reference \eqn{z_{cf}}{z_cf} is fixed at the pollutant's default (5.8
+#' for PM2.5, 10 for NO2) and is not an argument here.
+#'
+#' @section Algorithm:
+#' Every row is checked first (a finite exposure and population from 0, a
+#' rate in the band of [mortdisp()]); at the first row that fails the
+#' call stops with what [polbrdn()] says of that row. Then the formulas
+#' above per row, and the rows are ordered by `attrcases`, largest first,
+#' by a stable sort (ties keep their order of the table, a `NaN` last, as
+#' `order(-attrcases)` would). \eqn{O(A \log A)}{O(A log A)}.
+#'
+#' @section Assumptions:
+#' Each area is taken as wholly exposed at its one concentration (no
+#' spread within an area, and no exposure below the reference), with a
+#' baseline rate of its own population; the relative risk is the same in
+#' every area. Areas are independent: no spatial smoothing, and no
+#' allowance for people exposed in an area other than their own.
+#'
 #' @param areatab A data frame with one row per area: a label, the exposure
 #'   in micrograms per cubic metre, the population in persons and the
 #'   baseline rate per person-year.
@@ -608,6 +736,31 @@ polbrdarea <- function(
 #' the rich, and anything between an even distribution. Income only needs
 #' an order: an amount, a quintile number or a rank all give the same
 #' index.
+#'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (the complete rows), exposure
+#' \eqn{h_i \ge 0}{h_i >= 0}, income \eqn{u_i}{u_i}; \eqn{rank_i}{rank_i}
+#' the mid-rank of \eqn{u_i}{u_i} (ties take the mean of their ranks),
+#' \eqn{R_i = (rank_i - 1/2) / n}{R_i = (rank_i - 1/2) / n}, \eqn{\bar R}{Rbar}
+#' its mean (1/2), \eqn{\mu = \bar h}{mu = hbar}. The concentration curve is
+#' the points \eqn{(k / n, \sum_{j \le k} h_{(j)} / \sum_j h_j)}{(k / n,
+#' sum_(j <= k) h_(j) / sum_j h_j)}, \eqn{k = 1, \dots, n}{k = 1, ..., n},
+#' with the units ordered by income and, among equal incomes, by exposure.
+#'
+#' @section Algorithm:
+#' Sort by income (stable), assign mid-ranks, compute the means with a
+#' second correcting pass and the covariance with divisor \eqn{n}{n}
+#' (long double sums), then \eqn{CI = 2\,\mathrm{cov} / \mu}{CI = 2 cov /
+#' mu}; sort again with exposure as the second key for the curve.
+#' \eqn{O(n \log n)}{O(n log n)}. Refused: an exposure that is 0 everywhere
+#' (\eqn{\mu = 0}{mu = 0}) and a single income level (no ranking).
+#'
+#' @section Assumptions:
+#' Each row is one person or an area with the same weight: rows of areas
+#' of different populations are not weighted by population here (repeat
+#' the rows, or use people). No standard error is given (no delta-method
+#' or regression-based variance is implemented). The index measures
+#' association with the income order, not that income causes the exposure.
 #'
 #' @param data A data frame with one row per person or area.
 #' @param expo,income Column names (single strings): the exposure (a
