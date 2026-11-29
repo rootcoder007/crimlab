@@ -82,6 +82,27 @@
 #' Candidates are the starts of the last `nmax` steps (all by default).
 #' Cost: \eqn{O(n^2 G)}{O(n^2 G)} for \eqn{n}{n} candidate starts.
 #'
+#' @section Algorithm:
+#' `"adh"`: the rates \eqn{g_i}{g_i} are reversed so that the first is the
+#' step ending at collection, their cumulative sum times \eqn{\Delta}{dt}
+#' gives \eqn{A_1, \dots, A_n}{A_1, ..., A_n}, and for each value of `req`
+#' the first \eqn{j}{j} with \eqn{A_j \ge R}{A_j >= R} is found by a linear
+#' scan and the start interpolated within that step as above (that step
+#' has \eqn{g > 0}{g > 0}, since \eqn{A_{j-1} < R \le A_j}{A_(j-1) < R <=
+#' A_j}); \eqn{O(n)}{O(n)} per value. No iteration.
+#'
+#' `"curve"`: (1) for every step \eqn{i}{i} the curve at \eqn{T_i}{T_i} is
+#' formed on the grid by the interpolation in temperature (a temperature
+#' equal to the last of `tc` takes that column); (2) for each candidate
+#' start \eqn{s = n, n - 1, \dots}{s = n, n - 1, ...} (latest first) the
+#' Euler recursion runs from \eqn{s}{s} to \eqn{n}{n} with the phase rule,
+#' a length within \eqn{10^{-9} \max(|\mathcal{L}|_\infty, 1)}{1e-9
+#' max(max |L|, 1)} of the curve's maximum counting as having reached it;
+#' (3) \eqn{Q(s)}{Q(s)} is computed for each, and the admissible minimum
+#' taken (the first, so the latest start, among equal values). The
+#' recursion is a fixed number of steps; nothing is iterated to
+#' convergence.
+#'
 #' @section Assumptions and what is not done:
 #' The scene temperatures are those the insects experienced; development
 #' is linear in temperature between the thresholds (ADH) or follows the
@@ -130,11 +151,12 @@
 #'   entomology casework. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 19.
 #'   Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
+#'   \doi{10.1201/9780367527709}
 #'
 #'   Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C.
 #'   and Hall, M. J. R. (2017). Estimation of temperature-dependent growth
 #'   profiles for the assessment of time of hatching in forensic
-#'   entomology. arXiv:1709.00623.
+#'   entomology. arXiv:1709.00623. \doi{10.48550/arXiv.1709.00623}
 #' @seealso [pmrrat()]
 #' @examples
 #' adhpmi(rep(16, 240), ldt = 1, req = c(1800, 3600))$start
