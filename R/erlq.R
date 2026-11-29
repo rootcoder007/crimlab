@@ -121,6 +121,10 @@
 #'   length), `sl` (share answered within `t`) and `pab` (share abandoning,
 #'   0 without `pat`); `t`, `pat` and `model` (`"C"` or `"A"`).
 #' @references
+#'   Gross, D., Shortle, J. F., Thompson, J. M. and Harris, C. M. (2008).
+#'   *Fundamentals of Queueing Theory*. Wiley, Hoboken, NJ.
+#'   \doi{10.1002/9781118625651}
+#'
 #'   Garnett, O., Mandelbaum, A. and Reiman, M. (2002). Designing a call
 #'   center with impatient customers. *Manufacturing & Service Operations
 #'   Management*, 4(3), 208-227. \doi{10.1287/msom.4.3.208.7753}

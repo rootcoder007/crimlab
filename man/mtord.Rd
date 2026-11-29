@@ -18,10 +18,9 @@ section and year: \code{key} (LHRS and offset, \code{"10000+0.000"}), \code{lhrs
 \code{len}, \code{cllen}, \code{desc2}, \code{pdcs}, \code{ptype}, \code{dhv}, \code{dsplit}, \code{ddir},
 \code{aadt}, \code{sadt}, \code{sawdt}, \code{wadt}, \code{trk}, \code{aadtt}, \code{alpha}, \code{count},
 \code{counted}; \code{nread} (rows in the file), \code{n9999} (rows of year 9999
-left out), \code{ndup} (rows whose key and year are those of another row:
-the Ministry's 1988-2024 file has 72, one LHRS key carrying two
-sections, which \code{\link[=trfgr]{trfgr()}} refuses until they are told apart, e.g. by
-\code{desc}).
+left out), \code{ndup} (rows whose LHRS key and year repeat), \code{nna} (rows
+with no AADT, kept as \code{NA}), \code{gaps} (years inside the range of the
+file with no row at all).
 }
 \description{
 Reads the CSV layout of the Ministry's "Traffic volume" data for the
@@ -50,14 +49,39 @@ non-counted sub-section). \code{counted} is \code{TRUE} for count codes 4, 5, 8
 and 9. Columns missing from a file are refused; others are ignored.
 }
 
+\section{Rows the reader treats deliberately}{
+
+Year 9999 rows are, by the metadata, connecting links, highway
+transfers, overlaps and non-assumed sections no longer under the
+Ministry's jurisdiction, with no volumes: they are left out (and
+counted) unless \code{keep9999 = TRUE}. A year with no rows (2020 in the
+Ministry's 1988-2024 file) is reported in \code{gaps} and not filled: no
+interpolation is made. Volumes \code{N/A} stay missing (\code{nna}); \code{\link[=trfx]{trfx()}}
+propagates them and \code{\link[=trfgr]{trfgr()}} leaves them out. When one LHRS key
+(LHRS and offset) holds more than one section, its rows repeat a year:
+then every row of such a key gets the station number appended
+(\code{"17320+0.000/443"}), and if that still repeats a year, \verb{#1}, \verb{#2}
+in file order; a warning says how many keys and rows (the 1988-2024
+file has one such key, 72 rows, two sections of different length and
+station).
+}
+
 \section{Source and licence}{
 
-The Ministry publishes the data on the Ontario Data Catalogue
-(\url{https://data.ontario.ca/dataset/traffic-volume}, under the Open
-Government Licence - Ontario) and in its library's traffic volume
-pages. The package ships no Ministry data: \code{mtosamp.csv} in its
-\code{extdata} folder is a synthetic file of 12 rows in the same layout, for
-the examples; its numbers are invented.
+The file is the "Traffic Volumes 1988-2024 (CSV)" of the Ministry's
+library portal (\url{https://www.library.mto.gov.on.ca}, Technical
+Publications, page "MTO Traffic Volume Data" at
+\verb{/SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx}),
+with the "Traffic Volume Metadata Information" PDF beside it. When the
+page was read (29 November 2026) it showed no terms of use, licence or
+copyright statement and linked to none; it notes that Highway 407 ETR
+is not contained in the data. The user obtains the file from that
+portal under its terms; the package bundles none of it. (The Ontario
+Data Catalogue's older "Traffic volume" dataset, 1998-2010, states the
+Open Government Licence - Ontario; that statement is not assumed for
+the portal's file.) \code{mtosamp.csv} in the package's \code{extdata} folder is
+a synthetic file of 12 rows in the same layout, for the examples; its
+numbers are invented.
 
 Errors: \code{file} not one readable path; a needed column missing (named);
 a value that is not a number, \code{N/A} or empty in a numeric column (its
@@ -71,6 +95,11 @@ if (nzchar(f)) {
   x <- trfx(m$tab$aadt, m$tab$len, year = m$tab$year)
   tapply(x$vkt, m$tab$year, sum, na.rm = TRUE)
 }
+}
+\references{
+Ontario Ministry of Transportation (2022). \emph{Average Annual Daily
+Traffic (AADT): Metadata for the Provincial Volumes Report}, version
+2.0 (file "Traffic Volume Metadata Information - Jul 2021").
 }
 \seealso{
 \code{\link[=trfx]{trfx()}}, \code{\link[=trfgr]{trfgr()}}, \code{\link[=crtrt]{crtrt()}}, \code{\link[=ebsafe]{ebsafe()}}.

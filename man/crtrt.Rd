@@ -65,9 +65,13 @@ a stated error rate over many sites (no multiplicity correction), and
 regression to the mean makes sites flagged on a high year look better
 afterwards whatever is done: confirm with \code{\link[=ebsafe]{ebsafe()}}.
 
+The critical rate is an upper control limit: \eqn{R_{c,i} > R_a} needs
+\eqn{P \ge 0}, so \code{level} must be above 0.5 (usual values 0.90, 0.95
+and 0.99, with \eqn{P} = 1.282, 1.645 and 2.326).
+
 Errors: \code{n} or \code{expo} not numbers from 0 (\code{expo} positive), of
 different lengths; \code{grp} not one label per site; \code{level} outside
-(0, 1); \code{p} not positive; a population without exposure.
+(0.5, 1); \code{p} not positive; a population without exposure.
 }
 
 \examples{
@@ -77,6 +81,9 @@ crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.5. AASHTO, Washington, DC.
+The formulas were checked against the pre-publication text of the
+manual (chapter 4 and the Part C appendix, "current as of April 6,
+2009"); page numbers of the printed edition were not checked.
 }
 \seealso{
 \code{\link[=trfx]{trfx()}} for exposures, \code{\link[=ebsafe]{ebsafe()}} for expected crashes with

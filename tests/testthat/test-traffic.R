@@ -40,6 +40,13 @@ test_that("crtrt: the HSM worked case and the definition", {
   expect_equal(g$ra, c(1.5, 1.5, 7 / 4, 7 / 4))
   expect_equal(crtrt(1, 1, p = 2)$rc, 1 + 2 + 0.5)
   expect_error(crtrt(1:2, 1), "one value per value of `n`, 2")
+  expect_error(crtrt(1, 1, level = 0.1), "`level` must be above 0.5")
+  expect_error(crtrt(1, 1, level = 0.5), "`level` must be above 0.5")
+  # an upper limit: above the average rate at every level allowed
+  for (lv in c(0.51, 0.9, 0.95, 0.99)) {
+    r <- crtrt(c(3, 9, 1), c(2, 5, 0.5), level = lv)
+    expect_true(all(r$rc > r$ra))
+  }
 })
 
 test_that("ebsafe: weights, estimates and the HSM yearly form", {
@@ -150,6 +157,18 @@ test_that("mtord: the synthetic sample", {
   expect_identical(t$key[5], "90010+1.200")
   expect_identical(t$counted[1:2], c(TRUE, FALSE))
   expect_identical(nrow(mtord(f, keep9999 = TRUE)$tab), 12L)
+  expect_identical(m$nna, 1L)
+  expect_length(m$gaps, 0)
+  # one key holding two sections, and a year missing from the file
+  g2 <- tempfile(fileext = ".csv")
+  l <- readLines(f)
+  d2 <- sub(",2023,", ",2022,", l[4])
+  d2 <- sub(",SYNTHETIC A-B,1,", ",SYNTHETIC A-B,9,", d2)
+  writeLines(c(l[1:3], d2, l[6]), g2)
+  expect_warning(m2 <- mtord(g2), "1 LHRS key\\(s\\) hold more than one")
+  expect_identical(m2$ndup, 2L)
+  expect_setequal(m2$tab$key[1:3], c("90000+0.000/1", "90000+0.000/1",
+                                     "90000+0.000/9"))
   g <- tempfile(fileext = ".csv")
   writeLines(c("LHRS,Offset", "1,2"), g)
   expect_error(mtord(g), "the file has no column Year")

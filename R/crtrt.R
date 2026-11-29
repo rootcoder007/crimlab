@@ -40,9 +40,13 @@
 #' regression to the mean makes sites flagged on a high year look better
 #' afterwards whatever is done: confirm with [ebsafe()].
 #'
+#' The critical rate is an upper control limit: \eqn{R_{c,i} > R_a} needs
+#' \eqn{P \ge 0}, so `level` must be above 0.5 (usual values 0.90, 0.95
+#' and 0.99, with \eqn{P} = 1.282, 1.645 and 2.326).
+#'
 #' Errors: `n` or `expo` not numbers from 0 (`expo` positive), of
 #' different lengths; `grp` not one label per site; `level` outside
-#' (0, 1); `p` not positive; a population without exposure.
+#' (0.5, 1); `p` not positive; a population without exposure.
 #'
 #' @param n The collisions of each site: numbers from 0.
 #' @param expo The exposure of each site (MEV or MVKM): positive numbers.
@@ -57,6 +61,9 @@
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening), section 4.4.2.5. AASHTO, Washington, DC.
+#'   The formulas were checked against the pre-publication text of the
+#'   manual (chapter 4 and the Part C appendix, "current as of April 6,
+#'   2009"); page numbers of the printed edition were not checked.
 #' @seealso [trfx()] for exposures, [ebsafe()] for expected crashes with
 #'   regression to the mean, [enfal()].
 #' @examples
@@ -71,6 +78,10 @@ crtrt <- function(n, expo, grp = NULL, level = 0.95, p = NULL) {
     .ckstop(fn, "`expo` must have one value per value of `n`, %d", length(n))
   }
   .eblev(level, fn)
+  if (level <= 0.5) {
+    .ckstop(fn, paste("`level` must be above 0.5: the critical rate is an",
+                      "upper limit above the average rate"))
+  }
   pp <- if (is.null(p)) stats::qnorm(level) else
     .cknum(p, "p", fn, positive = TRUE)
   g <- if (is.null(grp)) rep("all", length(n)) else

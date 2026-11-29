@@ -43,7 +43,7 @@
 #' (1980) solve by a sequence of such problems. Work: \eqn{O(T^2 \log
 #' \sum d)}{O(T^2 log(sum d))}.
 #'
-#' @section Scope:
+#' @section Assumptions and scope:
 #' One shift length at a time and shifts that are worked every day of the
 #' cycle. Days off, several lengths at once, breaks and the officers who
 #' rotate through the shifts (the two-dimensional rostering problem) are

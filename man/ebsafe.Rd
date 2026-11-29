@@ -115,9 +115,15 @@ Estimating safety by the empirical Bayes method: a tutorial.
 \emph{Transportation Research Record}, 1784, 126-131.
 \doi{10.3141/1784-16}
 
+Hauer, E. (1997). \emph{Observational Before-After Studies in Road Safety}.
+Pergamon, Oxford. ISBN 978-0-08-043053-9.
+
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.11. AASHTO, Washington, DC.
+The formulas were checked against the pre-publication text of the
+manual (chapter 4 and the Part C appendix, "current as of April 6,
+2009"); page numbers of the printed edition were not checked.
 }
 \seealso{
 \code{\link[=crtrt]{crtrt()}} for screening by rates, \code{\link[=trfx]{trfx()}}, \code{\link[=enfal]{enfal()}}.
