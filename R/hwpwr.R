@@ -17,8 +17,10 @@
 #'   by the trapezoid rule;
 #' * `"rated x utilisation"`: an estimate, a rated power times the measured
 #'   utilisation, with the factors `flo` and `fhi` between which the true
-#'   figure may lie (0.4 and 2.9: the power-from-load model of CodeCarbon
-#'   was off by -60% to +190% against RAPL in its own comparison);
+#'   figure may lie (0.4 and 2.9: CodeCarbon's load-times-TDP estimate
+#'   deviated from RAPL by -57% to +187% over the load points of the four
+#'   Linux CPUs of its own comparison, machine mode, runs of January
+#'   2025; the factors round that range outward);
 #' * `"unknown"`, with the reason in `why`.
 #'
 #' The sources, by system:
@@ -133,7 +135,10 @@
 #'
 #'   Microsoft. Energy Meter Interface; IOCTL_BATTERY_QUERY_STATUS.
 #'
-#'   CodeCarbon documentation: Accuracy.
+#'   CodeCarbon documentation. Accuracy and validation: the CPU load/TDP
+#'   fallback, measured.
+#'   \url{https://docs.codecarbon.io/latest/explanation/accuracy/}
+#'   (read 2026-11-29).
 #'
 #'   Khan, K. N., Hirki, M., Niemi, T., Nurminen, J. K. and Ou, Z. (2018).
 #'   RAPL in action: experiences in using RAPL for power measurements.
