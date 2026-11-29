@@ -35,7 +35,7 @@
 #' q)(tau - 1(y < q))}, the loss whose expectation the \eqn{\tau} quantile
 #' minimises (Koenker and Bassett 1978).
 #'
-#' @section Use:
+#' @section Assumptions and use:
 #' Scores of one forecast origin are noisy; [fcroll()] collects them over
 #' many origins and horizons. Compare methods on the same actual values.
 #' No test of a difference between methods is made here.

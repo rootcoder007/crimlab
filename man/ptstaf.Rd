@@ -141,7 +141,8 @@ Police Staffing and Allocation}. Office of Community Oriented Policing
 Services, U.S. Department of Justice, Washington, DC. ISBN
 978-1-932582-60-4.
 
-McCabe, J. \emph{An Analysis of Police Department Staffing: How Many
+McCabe, J. (undated; the ICMA file is dated November 2013). \emph{An
+Analysis of Police Department Staffing: How Many
 Officers Do You Really Need?} ICMA Center for Public Safety
 Management white paper, International City/County Management
 Association, Washington, DC.

@@ -72,6 +72,9 @@
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening). AASHTO, Washington, DC.
+#'   The formulas were checked against the pre-publication text of the
+#'   manual (chapter 4 and the Part C appendix, "current as of April 6,
+#'   2009"); page numbers of the printed edition were not checked.
 #' @seealso [mtord()] to read the MTO file, [crtrt()] for critical rates,
 #'   [ebsafe()], [trfgr()], [grprr()] for intervals.
 #' @examples

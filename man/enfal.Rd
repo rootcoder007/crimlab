@@ -36,8 +36,8 @@ remainders, ties to the earlier site (Hamilton's method of largest
 remainders). \eqn{H} and the floors must be whole for \code{int}.
 }
 
-\section{Choosing weights}{
-
+\section{Assumptions}{
+ choosing weights:
 The weights are a policy choice, not an estimate. Raw collision counts
 carry regression to the mean (a site with a bad year gets hours it will
 not need), so expected counts or excesses from \code{\link[=ebsafe]{ebsafe()}} are the

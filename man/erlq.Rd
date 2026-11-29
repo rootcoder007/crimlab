@@ -153,6 +153,10 @@ q
 erlq(80, mu = 15, c = 6, t = 15 / 3600, pat = 2 / 60)$tab
 }
 \references{
+Gross, D., Shortle, J. F., Thompson, J. M. and Harris, C. M. (2008).
+\emph{Fundamentals of Queueing Theory}. Wiley, Hoboken, NJ.
+\doi{10.1002/9781118625651}
+
 Garnett, O., Mandelbaum, A. and Reiman, M. (2002). Designing a call
 center with impatient customers. \emph{Manufacturing & Service Operations
 Management}, 4(3), 208-227. \doi{10.1287/msom.4.3.208.7753}

@@ -73,7 +73,7 @@ This is the circular-ones structure that Bartholdi, Orlin and Ratliff
 \sum d)}{O(T^2 log(sum d))}.
 }
 
-\section{Scope}{
+\section{Assumptions and scope}{
 
 One shift length at a time and shifts that are worked every day of the
 cycle. Days off, several lengths at once, breaks and the officers who

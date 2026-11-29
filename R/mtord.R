@@ -29,13 +29,36 @@
 #' non-counted sub-section). `counted` is `TRUE` for count codes 4, 5, 8
 #' and 9. Columns missing from a file are refused; others are ignored.
 #'
+#' @section Rows the reader treats deliberately:
+#' Year 9999 rows are, by the metadata, connecting links, highway
+#' transfers, overlaps and non-assumed sections no longer under the
+#' Ministry's jurisdiction, with no volumes: they are left out (and
+#' counted) unless `keep9999 = TRUE`. A year with no rows (2020 in the
+#' Ministry's 1988-2024 file) is reported in `gaps` and not filled: no
+#' interpolation is made. Volumes `N/A` stay missing (`nna`); [trfx()]
+#' propagates them and [trfgr()] leaves them out. When one LHRS key
+#' (LHRS and offset) holds more than one section, its rows repeat a year:
+#' then every row of such a key gets the station number appended
+#' (`"17320+0.000/443"`), and if that still repeats a year, `#1`, `#2`
+#' in file order; a warning says how many keys and rows (the 1988-2024
+#' file has one such key, 72 rows, two sections of different length and
+#' station).
+#'
 #' @section Source and licence:
-#' The Ministry publishes the data on the Ontario Data Catalogue
-#' (<https://data.ontario.ca/dataset/traffic-volume>, under the Open
-#' Government Licence - Ontario) and in its library's traffic volume
-#' pages. The package ships no Ministry data: `mtosamp.csv` in its
-#' `extdata` folder is a synthetic file of 12 rows in the same layout, for
-#' the examples; its numbers are invented.
+#' The file is the "Traffic Volumes 1988-2024 (CSV)" of the Ministry's
+#' library portal (<https://www.library.mto.gov.on.ca>, Technical
+#' Publications, page "MTO Traffic Volume Data" at
+#' `/SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx`),
+#' with the "Traffic Volume Metadata Information" PDF beside it. When the
+#' page was read (29 November 2026) it showed no terms of use, licence or
+#' copyright statement and linked to none; it notes that Highway 407 ETR
+#' is not contained in the data. The user obtains the file from that
+#' portal under its terms; the package bundles none of it. (The Ontario
+#' Data Catalogue's older "Traffic volume" dataset, 1998-2010, states the
+#' Open Government Licence - Ontario; that statement is not assumed for
+#' the portal's file.) `mtosamp.csv` in the package's `extdata` folder is
+#' a synthetic file of 12 rows in the same layout, for the examples; its
+#' numbers are invented.
 #'
 #' Errors: `file` not one readable path; a needed column missing (named);
 #' a value that is not a number, `N/A` or empty in a numeric column (its
@@ -49,10 +72,13 @@
 #'   `len`, `cllen`, `desc2`, `pdcs`, `ptype`, `dhv`, `dsplit`, `ddir`,
 #'   `aadt`, `sadt`, `sawdt`, `wadt`, `trk`, `aadtt`, `alpha`, `count`,
 #'   `counted`; `nread` (rows in the file), `n9999` (rows of year 9999
-#'   left out), `ndup` (rows whose key and year are those of another row:
-#'   the Ministry's 1988-2024 file has 72, one LHRS key carrying two
-#'   sections, which [trfgr()] refuses until they are told apart, e.g. by
-#'   `desc`).
+#'   left out), `ndup` (rows whose LHRS key and year repeat), `nna` (rows
+#'   with no AADT, kept as `NA`), `gaps` (years inside the range of the
+#'   file with no row at all).
+#' @references
+#'   Ontario Ministry of Transportation (2022). *Average Annual Daily
+#'   Traffic (AADT): Metadata for the Provincial Volumes Report*, version
+#'   2.0 (file "Traffic Volume Metadata Information - Jul 2021").
 #' @seealso [trfx()], [trfgr()], [crtrt()], [ebsafe()].
 #' @examples
 #' f <- system.file("extdata", "mtosamp.csv", package = "crimlab")
@@ -87,10 +113,17 @@ mtord <- function(file, keep9999 = FALSE) {
                             "+", sprintf("%.3f", out$offset)),
                out, stringsAsFactors = FALSE)
   rownames(out) <- NULL
-  k <- paste(out$key, out$year)
-  nd <- sum(duplicated(k) | duplicated(k, fromLast = TRUE))
-  structure(list(tab = out, nread = nread, n9999 = sum(is9), ndup = nd),
-            class = "mtord")
+  dd <- .mtodup(out)
+  out <- dd$out
+  nd <- dd$nd
+  yr <- sort(unique(out$year[!is.na(out$year) & out$year != 9999]))
+  gaps <- if (length(yr)) {
+    as.numeric(setdiff(seq(min(yr), max(yr)), yr))
+  } else {
+    numeric(0)
+  }
+  structure(list(tab = out, nread = nread, n9999 = sum(is9), ndup = nd,
+                 nna = sum(is.na(out$aadt)), gaps = gaps), class = "mtord")
 }
 
 #' @export
@@ -100,6 +133,30 @@ print.mtord <- function(x, ...) {
       " of year 9999 left out), ", length(unique(t$key)), " sections, ",
       "years ", paste(range(t$year), collapse = " to "), "\n", sep = "")
   invisible(x)
+}
+
+#' Keys that hold more than one section: the station number appended,
+#' then #1, #2 in file order where a year still repeats; with a warning.
+#' @noRd
+.mtodup <- function(out) {
+  k <- paste(out$key, out$year)
+  dup <- duplicated(k) | duplicated(k, fromLast = TRUE)
+  nd <- sum(dup)
+  if (nd) {
+    bad <- out$key %in% unique(out$key[dup])
+    out$key[bad] <- paste0(out$key[bad], "/", out$stn[bad])
+    k <- paste(out$key, out$year)
+    for (u in unique(k[duplicated(k)])) {
+      i <- which(k == u)
+      out$key[i] <- paste0(out$key[i], "#", seq_along(i))
+    }
+    warning(sprintf(paste("mtord: %d LHRS key(s) hold more than one section",
+                          "(%d rows with a repeated year): their keys carry",
+                          "the station number"),
+                    length(unique(sub("/.*", "", out$key[bad]))), nd),
+            call. = FALSE)
+  }
+  list(out = out, nd = nd)
 }
 
 #' The file's columns, the short names and whether they are numbers.
