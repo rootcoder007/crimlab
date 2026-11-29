@@ -42,9 +42,9 @@
 #' \deqn{\hat f(x) = \frac{1}{B} \sum_b \bar y_{L_b(x)},}{f(x) = (1 / B)
 #' sum_b ybar_(L_b(x)),}
 #' and the out-of-bag prediction of row \eqn{i} the same mean over the
-#' trees with \eqn{i \notin S_b}{i not in S_b} (`NA` when there is none).
+#' trees with \eqn{i \notin S_b}{i not in S_b}.
 #' A node is split when it holds more than `minnode` rows, at the best of
-#' `mtry` columns drawn without replacement, by the binned search above
+#' `mtry` columns drawn at random, by the binned search above
 #' (one pass per column, \eqn{O(m \cdot 256)}{O(m 256)} per node of
 #' \eqn{m} rows); the draws come from the package's generator at
 #' `seed`. Nothing is iterated to convergence. The estimand is
