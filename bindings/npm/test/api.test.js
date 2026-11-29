@@ -20,8 +20,8 @@ test('every case of cli/test.tsv, as the R package gives it', () => {
   const tol = {};
   for (const r of readFileSync(new URL('../../../cli/tol.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/)) {
     if (r.startsWith('#')) continue;
-    const [f, rel, abs] = r.split('\t');
-    tol[f] = [Number(rel), Number(abs)];
+    const [f, rel, abs, , args] = r.split('\t');
+    tol[f] = [Number(rel), Number(abs), args];
   }
   for (const r of rows) {
     if (r.startsWith('#')) continue;
@@ -49,17 +49,26 @@ test('every case of cli/test.tsv, as the R package gives it', () => {
       throw e;
     }
     const w = JSON.parse(want);
-    // a row of tol.tsv named function.component (bayord.coef.rhat) bounds
-    // that component only, here only (wasi-libc's last digits)
-    const near = (x, y, [rel, abs], p) =>
+    // a row of tol.tsv named function.component (bayord.coef.rhat,
+    // dstfit.boot.estimate[6]) bounds that component only, here only
+    // (wasi-libc's last digits); with the case's arguments in its fifth
+    // field, in that case only, and a text component there is compared
+    // as cli/test.sh compares texts: its numbers within the bound
+    const tl = (q, t) => (tol[q] && (tol[q][2] === undefined || tol[q][2] === a) ? tol[q] : t);
+    const num = /(-?[0-9.]+(?:e[-+]?[0-9]+)?)/;
+    const close = (x, y, [rel, abs]) =>
+      Math.abs(x - y) <= rel * (y === 0 ? 1 : Math.max(Math.abs(x), Math.abs(y))) || Math.abs(x - y) <= abs;
+    const near = (x, y, t, p) =>
       typeof x === 'number' && typeof y === 'number'
-        ? Math.abs(x - y) <= rel * (y === 0 ? 1 : Math.max(Math.abs(x), Math.abs(y))) || Math.abs(x - y) <= abs
+        ? close(x, y, t)
         : Array.isArray(x)
-          ? x.length === y.length && x.every((v, k) => near(v, y[k], [rel, abs], p))
+          ? x.length === y.length && x.every((v, k) => near(v, y[k], tl(`${p}[${k}]`, t), `${p}[${k}]`))
           : x && typeof x === 'object'
             ? Object.keys(x).join() === Object.keys(y).join() &&
-              Object.keys(x).every((k) => near(x[k], y[k], tol[`${p}.${k}`] ?? [rel, abs], `${p}.${k}`))
-            : x === y;
+              Object.keys(x).every((k) => near(x[k], y[k], tl(`${p}.${k}`, t), `${p}.${k}`))
+            : typeof x === 'string' && typeof y === 'string' && t[2] !== undefined && x !== y
+              ? ((u, v) => u.length === v.length && u.every((s, k) => (k % 2 ? close(Number(s), Number(v[k]), t) : s === v[k])))(x.split(num), y.split(num))
+              : x === y;
     assert.ok(near(got, w, [rel, abs], f), `${f} ${a}`);
   }
 });
