@@ -21,6 +21,8 @@ include = [
   "Cargo.toml",
   "build.rs",
   "README.md",
+  "fdoc.md",
+  "katex.html",
   "LICENSE",
   "NOTICE",
   "src/**/*.rs",
@@ -38,6 +40,11 @@ include = [
 # or from the fetch function given to jweb().
 curl = []
 noqtis = []
+
+# the formulas of the documentation (fdoc.md) in LaTeX, set by KaTeX;
+# locally: RUSTDOCFLAGS="--html-in-header katex.html" cargo doc
+[package.metadata.docs.rs]
+rustdoc-args = ["--html-in-header", "katex.html"]
 
 [dependencies]
 
