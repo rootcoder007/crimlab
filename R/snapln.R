@@ -117,16 +117,9 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
   s <- .snseg(seg, lonlat, fn)
   ok <- !(is.na(p[["x"]]) | is.na(p[["y"]]))
   if (lonlat) {
-    v <- eqproj(s[["vx"]], s[["vy"]])
-    ce <- attr(v, "centre")
-    s[["vx"]] <- v[["x"]]
-    s[["vy"]] <- v[["y"]]
-    if (any(ok)) {
-      q <- eqproj(p[["x"]][ok], p[["y"]][ok], lon0 = ce[[1L]],
-                  lat0 = ce[[2L]])
-      p[["x"]][ok] <- q[["x"]]
-      p[["y"]][ok] <- q[["y"]]
-    }
+    v <- .snprj(p, s, ok)
+    p <- v$p
+    s <- v$s
   }
   g <- .snpcs(s)
   n <- length(ok)
@@ -158,6 +151,24 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
     ),
     class = "snapln"
   )
+}
+
+#' Longitude and latitude of the line vertices `s` and the points `p`
+#' (rows `ok`) projected by eqproj() about the centre of the vertices.
+#' @keywords internal
+#' @noRd
+.snprj <- function(p, s, ok) {
+  v <- eqproj(s[["vx"]], s[["vy"]])
+  ce <- attr(v, "centre")
+  s[["vx"]] <- v[["x"]]
+  s[["vy"]] <- v[["y"]]
+  if (any(ok)) {
+    q <- eqproj(p[["x"]][ok], p[["y"]][ok], lon0 = ce[[1L]],
+                lat0 = ce[[2L]])
+    p[["x"]][ok] <- q[["x"]]
+    p[["y"]][ok] <- q[["y"]]
+  }
+  list(p = p, s = s)
 }
 
 #' The points as two numeric vectors of one length (missing values kept).
