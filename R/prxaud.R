@@ -168,22 +168,13 @@ prxaud <- function(x, y, grp, drop = NULL, lrn = "forest", nfold = 5,
   }
   all <- seq_len(ncol(x))
   rows <- lapply(c(list(integer(0)), sets), function(s) {
-    wh <- if (length(s)) {
-      paste0("of `y` without ", .j2lab(s, colnames(x)))
-    } else {
-      "of `y`"
-    }
+    wh <- .j2wh(s, colnames(x))
     # note: with every column dropped the prediction is the share of 1s
     p <- if (length(setdiff(all, s))) fit(setdiff(all, s), y, wh) else
       rep(mean(y), length(y))
     .j2met(p, y, a, cut)
   })
-  tab <- do.call(rbind, rows)
-  base <- tab[1L, ]
-  for (k in c("brier", "auc", "gflag", "gfpr", "gfnr")) {
-    tab[[paste0("d", sub("^g", "", k))]] <- tab[[k]] - base[[k]]
-  }
-  tab <- cbind(drop = c("", vapply(sets, .j2lab, "", colnames(x))), tab)
+  tab <- .j2dtab(do.call(rbind, rows), sets, colnames(x))
   ag <- .j2auc(fit(all, a, "of `grp`"), a)
   pp <- .j2pp(function(ap) .j2auc(fit(all, ap, "of permuted `grp`"), ap),
               a, if (!is.null(st)) st[keep], ag, nperm, seed)
@@ -191,6 +182,30 @@ prxaud <- function(x, y, grp, drop = NULL, lrn = "forest", nfold = 5,
                  cut = cut, lrn = lrn, nfold = nfold, seed = seed,
                  n = nrow(x), ndrop = sum(!keep)),
             class = "prxaud")
+}
+
+#' The words naming the prediction of `y` without the columns `s` of the
+#' names `nm`, for the messages of prxaud().
+#' @keywords internal
+#' @noRd
+.j2wh <- function(s, nm) {
+  if (length(s)) {
+    paste0("of `y` without ", .j2lab(s, nm))
+  } else {
+    "of `y`"
+  }
+}
+
+#' The table of prxaud(): each set's change from the full set (`d` columns)
+#' and the label of the columns dropped.
+#' @keywords internal
+#' @noRd
+.j2dtab <- function(tab, sets, nm) {
+  base <- tab[1L, ]
+  for (k in c("brier", "auc", "gflag", "gfpr", "gfnr")) {
+    tab[[paste0("d", sub("^g", "", k))]] <- tab[[k]] - base[[k]]
+  }
+  cbind(drop = c("", vapply(sets, .j2lab, "", nm)), tab)
 }
 
 #' The permutation p-value of the statistic t0 = stat(a): a permuted
