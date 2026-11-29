@@ -27,6 +27,18 @@ function jarg(v, fs) {
   return v;
 }
 
+// the result with each {call: tag} given back as the caller's function
+// (the rule of rul() holds its expr, as in Python)
+function jback(v, fs) {
+  if (Array.isArray(v)) return v.map((e) => jback(e, fs));
+  if (v !== null && typeof v === 'object') {
+    const k = Object.keys(v);
+    if (k.length === 1 && k[0] === 'call' && typeof fs[Number(v.call)] === 'function') return fs[Number(v.call)];
+    return Object.fromEntries(k.map((n) => [n, jback(v[n], fs)]));
+  }
+  return v;
+}
+
 /**
  * Runs the function `name` on `args` (an object, or JSON text). A JavaScript
  * function in `args` (abcbf's sim0, sim1 and dist, optbs's fit and perf,
@@ -61,7 +73,7 @@ export function jrun(name, args = {}) {
   const [rc, s] = m.jrunf(String(name), a, h);
   if (stopped) throw stopped;
   if (rc !== 0) throw new Error(s, failed === undefined ? undefined : { cause: failed });
-  return JSON.parse(s);
+  return jback(JSON.parse(s), fs);
 }
 
 /** The functions and their argument names ("?" marks an optional one). */
