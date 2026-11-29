@@ -50,7 +50,7 @@ inline bool erlin(Ctx &c, Erl &e, bool needc) {
   } else {
     mu.v.assign(1, 1.0);
   }
-  if (needc || c.has("c")) {
+  if (needc) {
     CK(cknum(c, c["c"], "c", cc, false, 1, HUGE_VAL, false, true));
     e.hasc = true;
   }
@@ -210,6 +210,93 @@ bool erlq(Ctx &c, Val &out) {
   put(out, "t", vnum(e.t));
   put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
   put(out, "model", vstr(e.haspat ? "A" : "C"));
+  return true;
+}
+
+
+// -------------------------------------------------------------- erlstf
+
+// .erlhw(): the Halfin-Whitt beta of a probability of waiting.
+inline double erlhw(double a) {
+  double lo = 0, hi = 40;
+  while (hi - lo > 1e-12) {
+    const double m = (lo + hi) / 2;
+    const double phi = std::exp(-m * m / 2) / std::sqrt(2 * M_PI);
+    const double f = 1 / (1 + m * clab_pnorm(m) / phi);
+    if (f > a) {
+      lo = m;
+    } else {
+      hi = m;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+bool erlstf(Ctx &c, Val &out) {
+  Erl e;
+  CK(erlin(c, e, false));
+  int k = 0;
+  CK(ckarg(c, "by", {"sl", "pw", "wq", "pab"}, k));
+  Nv tg;
+  CK(cknumd(c, "tgt", 0.8, tg));
+  const double tgt = tg[0];
+  if (k == 2 && tgt <= 0) return ckstop(c, "`tgt` must be positive");
+  if (k != 2 && (tgt <= 0 || tgt >= 1)) return ckstop(c, "`tgt` must be a share in (0, 1)");
+  if (k == 3 && !e.haspat) return ckstop(c, "`by = \"pab\"` needs `pat`, the mean patience");
+  const std::size_t n = e.lam.size();
+  std::vector<double> ld(n);
+  double mx = -HUGE_VAL;
+  for (std::size_t i = 0; i < n; ++i) {
+    ld[i] = e.lam[i] / e.mu[i];
+    mx = std::max(mx, ld[i]);
+  }
+  double cmax = 0;
+  if (!c.has("cmax")) {
+    cmax = std::ceil(mx) + 10 * std::ceil(std::sqrt(mx)) + 50;
+  } else {
+    Nv cm;
+    CK(cknum(c, c["cmax"], "cmax", cm, true, 1, HUGE_VAL, false, true));
+    cmax = cm[0];
+  }
+  const int colk[] = {4, 1, 2, 5};
+  const std::size_t ix = static_cast<std::size_t>(colk[k]);
+  std::vector<std::array<double, 7>> r(n);
+  e.c.assign(n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    const double th = e.haspat ? 1 / e.pat[i] : 0;
+    double cc = th == 0 ? std::floor(ld[i]) + 1 : 1;
+    std::array<double, 7> v{};
+    for (;;) {
+      if (cc > cmax) {
+        return ckstop(c, "no number of servers up to `cmax` = %s meets the target in period %d", rfmt(cmax).c_str(),
+                      static_cast<int>(i + 1));
+      }
+      v = erl1(e.lam[i], e.mu[i], cc, e.t, th);
+      if (k == 0 ? v[ix] >= tgt : v[ix] <= tgt) break;
+      cc += 1;
+    }
+    e.c[i] = cc;
+    r[i] = v;
+  }
+  const double b = k == 1 ? erlhw(tgt) : 0;
+  Val tab = erltab(e, r);
+  std::vector<double> be(n), cs(n);
+  double need = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    be[i] = ld[i] > 0 ? (e.c[i] - ld[i]) / std::sqrt(ld[i]) : NA;
+    cs[i] = k == 1 ? std::ceil(ld[i] + b * std::sqrt(ld[i])) : NA;
+    need += e.c[i];
+  }
+  put(tab, "beta", col(be));
+  put(tab, "csr", col(cs));
+  put(out, "tab", tab);
+  put(out, "tgt", vnum(tgt));
+  const char *bys[] = {"sl", "pw", "wq", "pab"};
+  put(out, "by", vstr(bys[k]));
+  put(out, "t", vnum(e.t));
+  put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
+  put(out, "model", vstr(e.haspat ? "A" : "C"));
+  put(out, "need", vnum(need));
   return true;
 }
 
