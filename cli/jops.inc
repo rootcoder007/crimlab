@@ -694,5 +694,144 @@ bool rotcov(Ctx &c, Val &out) {
 }
 
 
+// -------------------------------------------------------------- howprf
+
+// R's %% for doubles: the remainder with the sign of the divisor.
+inline double fmod2(double a, double b) { return a - b * std::floor(a / b); }
+
+inline double howidx(double s, double off) {
+  const double k = std::floor((s + off) / 3600);
+  const double dd = std::floor(k / 24);
+  return fmod2(dd + 3, 7) * 24 + fmod2(k, 24);
+}
+
+// .howsec(): seconds of numbers (null is missing).
+inline bool howsec(Ctx &c, const Val &o, const char *w, std::vector<double> &x) {
+  Dv d;
+  if (o.t == Val::NUL || readd(o, d) != NUM) return ckstop(c, "`%s` must be date-times or seconds since 1970-01-01", w);
+  for (double v : d.v) {
+    if (std::isinf(v)) return ckstop(c, "`%s` must be finite", w);
+  }
+  x = d.v;
+  return true;
+}
+
+bool howprf(Ctx &c, Val &out) {
+  std::vector<double> s;
+  CK(howsec(c, c["time"], "time", s));
+  double lv = 0.95;
+  if (c.has("level")) {
+    const Val &o = c["level"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    if (e->t != Val::NUM || !std::isfinite(e->n) || e->n <= 0 || e->n >= 1) {
+      return ckstop(c, "`level` must be one number in (0, 1)");
+    }
+    lv = e->n;
+  }
+  Nv tz, w;
+  CK(cknumd(c, "tz", 0, tz, -24, 24));
+  const std::size_t n = s.size();
+  if (c.has("w")) {
+    CK(numv(c, "w", w, 0));
+  } else {
+    w.v.assign(n, 1.0);
+  }
+  if (w.n() != n) return ckstop(c, "`w` must have one count per value of `time`, %d", static_cast<int>(n));
+  int nna = 0;
+  for (double v : s) nna += std::isnan(v) ? 1 : 0;
+  bool narm = false;
+  if (c.has("narm")) {
+    const Val &o = c["narm"];
+    const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    narm = e->t == Val::BOOL && e->b;
+  }
+  if (nna > 0 && !narm) return ckstop(c, "`time` has %d missing values (give `narm = TRUE`)", nna);
+  double miss = 0;
+  std::vector<double> s2, w2;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (std::isnan(s[i])) {
+      miss += w.v[i];
+    } else {
+      s2.push_back(s[i]);
+      w2.push_back(w.v[i]);
+    }
+  }
+  const bool hf = c.has("from"), ht = c.has("to");
+  if (s2.empty() && (!hf || !ht)) return ckstop(c, "there are no events: give `from` and `to`");
+  const double off = 3600 * tz[0];
+  auto mon = [off](double x) {
+    const double k = std::floor((x + off) / 86400);
+    return (k - fmod2(k + 3, 7)) * 86400 - off;
+  };
+  double mn = HUGE_VAL, mx = -HUGE_VAL;
+  for (double v : s2) {
+    mn = std::min(mn, v);
+    mx = std::max(mx, v);
+  }
+  std::vector<double> fv, ev;
+  if (hf) {
+    CK(howsec(c, c["from"], "from", fv));
+  } else {
+    fv.push_back(mon(mn));
+  }
+  if (ht) {
+    CK(howsec(c, c["to"], "to", ev));
+  } else {
+    ev.push_back(mon(mx) + 7 * 86400);
+  }
+  if (fv.size() != 1 || ev.size() != 1 || std::isnan(fv[0]) || std::isnan(ev[0]) || fv[0] >= ev[0]) {
+    return ckstop(c, "`from` must be one time before `to`");
+  }
+  const double f = fv[0], e = ev[0];
+  if (!s2.empty() && (mn < f || mx >= e)) {
+    int k = 0;
+    for (double v : s2) k += (v < f || v >= e) ? 1 : 0;
+    return ckstop(c, "%d events lie outside the window [`from`, `to`)", k);
+  }
+  std::vector<double> x(168, 0.0), ex(168, 0.0);
+  for (std::size_t i = 0; i < s2.size(); ++i) x[static_cast<std::size_t>(howidx(s2[i], off))] += w2[i];
+  const double k0 = std::floor((f + off) / 3600), k1 = std::ceil((e + off) / 3600) - 1;
+  for (double k = k0; k <= k1; k += 1) ex[static_cast<std::size_t>(howidx(k * 3600 - off, off))] += 1;
+  const double a = 1 - lv;
+  double tot = 0, se = 0;
+  for (std::size_t h = 0; h < 168; ++h) {
+    tot += x[h];
+    se += ex[h];
+  }
+  std::vector<double> how(168), hr(168), m(168), lo(168), hi(168), sh(168), ra(168);
+  std::vector<std::string> day(168);
+  const char *dn[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+  for (std::size_t h = 0; h < 168; ++h) {
+    how[h] = static_cast<double>(h);
+    day[h] = dn[h / 24];
+    hr[h] = static_cast<double>(h % 24);
+    m[h] = x[h] / ex[h];
+    lo[h] = x[h] > 0 ? clab_qgamma(a / 2, x[h], 1) / ex[h] : 0;
+    hi[h] = clab_qgamma(1 - a / 2, x[h] + 1, 1) / ex[h];
+    sh[h] = x[h] / tot;
+    ra[h] = m[h] / (tot / se);
+  }
+  Val tab;
+  put(tab, "how", col(how));
+  put(tab, "day", vstrs(day));
+  put(tab, "hour", col(hr));
+  put(tab, "n", col(x));
+  put(tab, "expo", col(ex));
+  put(tab, "mean", col(m));
+  put(tab, "lo", col(lo));
+  put(tab, "hi", col(hi));
+  put(tab, "share", col(sh));
+  put(tab, "ratio", col(ra));
+  put(out, "tab", tab);
+  put(out, "tot", vnum(tot));
+  put(out, "weeks", vnum(se / 168));
+  put(out, "from", vnum(f));
+  put(out, "to", vnum(e));
+  put(out, "miss", vnum(miss));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
+
 
 }  // namespace op
