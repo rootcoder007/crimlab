@@ -5,7 +5,8 @@
 # with MSVC against the values of the R package on x86-64.
 # A row named function.component (bayord.coef.rhat) bounds that component
 # of the result only, and only in the npm tests (WebAssembly, whose
-# wasi-libc exp() and log() differ from glibc in last digits).
+# wasi-libc exp() and log() differ from glibc in last digits); a fifth
+# field holds the arguments of the one case it bounds.
 webpt	1e-12	1e-15	gap is the residual at the stopping point, about 1e-10: its last digits are rounding
 inspg	1e-12	1e-15	drift and dvdt are sums that cancel to about 1e-11 and 1e-19
 enpath	1e-12	1e-15	a coefficient that is zero up to rounding (about 1e-16)
@@ -77,3 +78,6 @@ mlpfit.fit	1e-7	0	WebAssembly: the perceptron trained by BFGS through wasi-libc 
 mlpfit.pred	1e-7	0	WebAssembly: as mlpfit.fit
 mlpfit.wts	1e-7	0	WebAssembly: the weights behind mlpfit.fit, to 6e-9
 mlpfit.mdl	1e-7	0	WebAssembly: the weights behind mlpfit.fit, kept as the model
+dstfit.fits.negbin.size	5e-2	0	WebAssembly, this case only: counts with variance below the mean, whose maximum likelihood size is infinite; Brent's search stops near its upper end exp(15), at 3.26e6 or 3.21e6 by the last digits of log()	{"x":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,1,2,3],"nboot":0}
+dstfit.boot.estimate[6]	5e-2	0	WebAssembly, this case only: counts with variance below the mean, whose maximum likelihood size is infinite; Brent's search stops near its upper end exp(15), at 3.26e6 or 3.21e6 by the last digits of log()	{"x":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,1,2,3],"nboot":0}
+dstfit.table.params[3]	5e-2	0	WebAssembly, this case only: counts with variance below the mean, whose maximum likelihood size is infinite; Brent's search stops near its upper end exp(15), at 3.26e6 or 3.21e6 by the last digits of log()	{"x":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,1,2,3],"nboot":0}
