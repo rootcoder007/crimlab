@@ -341,6 +341,27 @@ vrfrcd <- function(orig, recd, decl) {
 #' other permutations fit as well. A fitting permutation is a strong hint
 #' of swapped labels, not a proof: counts can match by chance.
 #'
+#' @section Setting and notation:
+#' Labels \eqn{l}{l} of `pub` (in its order), \eqn{n_l = \#\{i : x_i =
+#' l\}}{n_l = #{i : x_i = l}} (missing values not counted), \eqn{P_l}{P_l}
+#' the published counts, \eqn{\tau}{tau} = `tol`; a permutation
+#' \eqn{\pi}{pi} of the \eqn{L}{L} labels.
+#'
+#' @section Algorithm:
+#' (1) Count each published label in `x`; a label of `x` outside `pub`
+#' fails at once. (2) Agreement when \eqn{\max_l |n_l - P_l| \le
+#' \tau}{max_l |n_l - P_l| <= tol}. (3) Otherwise, when \eqn{L \le 7}{L
+#' <= 7}, all \eqn{L!}{L!} permutations are listed recursively (the first
+#' label fixed first) and the first under which the counts agree is
+#' returned; with more labels no search is made. \eqn{O(L!\, L)}{O(L! L)}
+#' at most 5040 permutations.
+#'
+#' @section Assumptions:
+#' The published counts are of the same population, period and unit as
+#' `x` (persons against incidents, or a different reference date, make
+#' every comparison fail or match by accident), and `tol` covers the
+#' publisher's rounding.
+#'
 #' Errors: `x` not a vector; `tol` not one number from 0; `pub` not a
 #' named numeric vector without missing values; with `strict`, a label of
 #' `x` not in `pub`, or counts that differ.
