@@ -79,6 +79,20 @@
 #' whole number from 0 to 2147483647; with `stat = "ratio"`, `y` not 0 or
 #' 1 or `block` not pairs.
 #'
+#' @details
+#' \strong{Notation.} Units \eqn{i = 1, \dots, N}{i = 1, ..., N},
+#' outcome \eqn{y_i}, arm \eqn{z_i \in \{0, 1\}}{z_i in {0, 1}}, blocks
+#' \eqn{b}; \eqn{T_0 = T(z, v)} the observed statistic; \eqn{\pi}{pi}
+#' an assignment of the design.
+#'
+#' \strong{Algorithm.} Enumeration or Monte Carlo as stated above; the
+#' interval ends exactly from the jump points (`"diff"`) or by 60
+#' bisections (`"rank"`).
+#'
+#' \strong{Assumptions.} The assignment was randomised as the design
+#' says; the test is exact for the sharp null of no effect for any unit,
+#' and the interval assumes a constant additive effect.
+#'
 #' @section Matched pairs with a binary outcome (`stat = "ratio"`):
 #' For a paired audit or correspondence study (two testers who differ in
 #' the treatment apply to the same employer or landlord; `y` is 1 for a
@@ -312,6 +326,18 @@ rndtst <- function(
 #' per value, or not \eqn{k} distinct ones; data that are not a Latin (or
 #' Graeco-Latin) square; `level` not strictly between 0 and 1.
 #'
+#' @details
+#' \strong{Notation.} Order \eqn{k}; rows \eqn{r}, columns \eqn{c},
+#' treatments \eqn{t} (and Greek symbols); \eqn{\nu}{nu} the error
+#' degrees of freedom.
+#'
+#' \strong{Algorithm.} Building: the cyclic or orthogonal squares
+#' permuted as above. Analysis: closed-form sums of squares; the
+#' studentised range by the quadrature stated above.
+#'
+#' \strong{Assumptions.} Additive effects of rows, columns and treatments
+#' (no interactions), independent normal errors of one variance.
+#'
 #' @param k The order of the square to build: a whole number from 2 to 26.
 #' @param y `NULL` to build a square, or the outcome of each cell of one
 #'   that was run: finite numbers.
@@ -446,6 +472,19 @@ ltnsq <- function(
 #' the wrong added factor; `y` not finite numbers whose count is a
 #' multiple of the runs; `level` not strictly between 0 and 1.
 #'
+#' @details
+#' \strong{Notation.} Factors \eqn{A, B, \dots}, runs \eqn{R = 2^{k -
+#' p}}{R = 2^(k - p)}, replicates \eqn{r}, \eqn{N = R r}{N = R r}
+#' observations, effects \eqn{\hat\theta_j}{theta_j}.
+#'
+#' \strong{Algorithm.} Closed form: the design by the Yates order and the
+#' generators, the defining relation as all products of the generator
+#' words, each effect as the contrast above.
+#'
+#' \strong{Assumptions.} Independent errors of one variance; with
+#' Lenth's method, effect sparsity (most effects null); aliased effects
+#' cannot be told apart.
+#'
 #' @param k The number of factors: a whole number from 2 to 15.
 #' @param gen `NULL` (the full factorial) or the generators of a fraction:
 #'   one word per added factor (the last factors), in the letters of the
@@ -574,6 +613,15 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #' Errors: `x` not a 2 x 3 table of whole counts from 0 with at least one
 #' answer; `level` not strictly between 0 and 1.
 #'
+#' @details
+#' \strong{Notation.} The \eqn{2 \times 3}{2 x 3} table of counts, its
+#' shares \eqn{P_{gj}}{P_gj} and the weights \eqn{w_{gj}}{w_gj} as above.
+#'
+#' \strong{Algorithm.} Closed form.
+#'
+#' \strong{Assumptions.} Participants answer independently; the normal
+#' intervals are asymptotic and poor in small arms.
+#'
 #' @param x The counts: a 2 x 3 matrix (or table), rows the arms
 #'   (treatment, control), columns the guesses (treatment, control, don't
 #'   know).
@@ -684,6 +732,20 @@ blndix <- function(x, level = 0.95) {
 #' covariates, one row per value of `y`, or collinear; an arm with fewer
 #' than the covariates plus two participants; the logistic model not
 #' fitted; `level` not strictly between 0 and 1.
+#'
+#' @details
+#' \strong{Notation.} Participants \eqn{i = 1, \dots, n}{i = 1, ..., n},
+#' arm \eqn{z_i}, outcome \eqn{y_i}, centred covariates \eqn{x_i}; the
+#' estimand is \eqn{\tau = E[Y(1) - Y(0)]}{tau = E[Y(1) - Y(0)]}.
+#'
+#' \strong{Algorithm.} Closed-form least squares and the HC2 sandwich;
+#' the logistic model of the binomial row by [lgtreg()]'s iteratively
+#' reweighted least squares.
+#'
+#' \strong{Assumptions.} Simple randomisation of the arm independent of
+#' the covariates and of the potential outcomes; independent
+#' participants; covariates measured before randomisation. The
+#' intervals are asymptotic.
 #'
 #' @param y The outcome: finite numbers (0 or 1 for `"binomial"`).
 #' @param tr The arm of each participant: 0 or 1 (or `FALSE`, `TRUE`).
