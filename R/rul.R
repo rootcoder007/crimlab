@@ -60,10 +60,11 @@
 #' @return `rul()` an object of class `clrule`, a list: `rule` (`"fn"`),
 #'   `name`, `col` (when given), `sev`, `msg` and `expr`. `valrules()` an
 #'   object of class `valrules`: a list with one element per failed rule,
-#'   named by the rule, each a list of `severity`, `message` and, for a
-#'   row-wise rule, `nfail` (the number of failing rows) and `rows` (the
-#'   first ten of them). A table that passes every rule gives an empty
-#'   list.
+#'   named by the rule, each a list of `severity` and `message` (one
+#'   string each) and, for a row-wise rule, `nfail` (integer, the number of
+#'   failing rows) and `rows` (integer row numbers, the first ten of
+#'   them), with the attribute `nrule` (integer, the rules run). A table
+#'   that passes every rule gives an empty list.
 #' @references
 #'   van der Loo, M. P. J. and de Jonge, E. (2021). Data validation
 #'   infrastructure for R. *Journal of Statistical Software*, 97(10), 1-31.
