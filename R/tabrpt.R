@@ -45,6 +45,18 @@
 #' missing value refused in each); and the refusals of the other
 #' arguments by the steps (for instance `level` outside (0, 1)).
 #'
+#' @details
+#' \strong{Notation.} Periods \eqn{t}, groups \eqn{g}, counts
+#' \eqn{x_{gt}}, populations \eqn{N_{gt}}, as above.
+#'
+#' \strong{Algorithm.} The four steps in turn, each by its own function;
+#' the p-values of all changes are adjusted together by `adj`.
+#'
+#' \strong{Assumptions.} Those of the steps: counts as Poisson (or
+#' binomial) draws for the intervals and tests, rounding of the release
+#' as `rnd` states; the adjustment controls the false discovery rate
+#' under independence or positive dependence of the tests.
+#'
 #' @param data The table: a data frame in long form.
 #' @param value The column of the counts: one name.
 #' @param prd The column of the periods (numbers: a year, a month index):
