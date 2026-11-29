@@ -59,6 +59,22 @@
 #' uniformly over `[t, t + res)` first (cut at `hor`), from `seed`.
 #' The exponential kernel costs O(n) per likelihood, the others O(n^2).
 #'
+#' @section Setting and notation:
+#' Events \eqn{i = 1, \dots, n}{i = 1, ..., n} at times \eqn{0 \le t_1 \le
+#' \dots \le t_n \le \mathrm{hor}}{0 <= t_1 <= ... <= t_n <= hor};
+#' \eqn{\lambda(t)}{lambda(t)} the conditional intensity given the events
+#' before \eqn{t}, \eqn{\nu(t)}{nu(t)} the baseline, \eqn{\eta}{eta} the
+#' branching ratio, \eqn{g} the kernel (parameters \eqn{\beta}{beta}, or
+#' \eqn{k} and \eqn{s}), \eqn{q} the parameters, \eqn{\ell}{l} the log
+#' likelihood.
+#'
+#' @section Assumptions:
+#' The events are a Hawkes process of the stated form on the whole
+#' window: a baseline of the stated shape, one kernel for every event,
+#' no events before 0 affecting the window, and \eqn{\eta < 1}{eta < 1}
+#' (stationarity). The standard errors are large-sample and poor when
+#' \eqn{\eta}{eta} is near 0 or 1 (a boundary of the parameter space).
+#'
 #' @param times Event times: numbers in one unit (days, say), sorted, in
 #'   `[0, hor]`; at least 10 of them.
 #' @param hor The end of the observation window: one positive number.
@@ -144,6 +160,25 @@ print.hwkfit <- function(x, ...) {
 #' with R's exact p-value below 100 events without ties and the limiting
 #' distribution otherwise, as [stats::ks.test()] does. `plot()` draws the
 #' uniform quantile plot with the test's 95% band.
+#'
+#' @section Setting and notation:
+#' \eqn{t_1 \le \dots \le t_n}{t_1 <= ... <= t_n} the events,
+#' \eqn{\Lambda(t)}{Lambda(t)} the compensator of the fitted (or given)
+#' intensity, \eqn{\tau_i}{tau_i} the rescaled gaps, \eqn{u_i = 1 -
+#' e^{-\tau_i}}{u_i = 1 - exp(-tau_i)}, \eqn{D} the Kolmogorov-Smirnov
+#' statistic \eqn{\sup_x |F_n(x) - x|}{sup_x |F_n(x) - x|} of the
+#' \eqn{u_i}.
+#'
+#' @section Algorithm:
+#' \eqn{\Lambda}{Lambda} in closed form for the kernels (the baseline
+#' integral of the `"cycle"` baseline by the Simpson rule of [hwkfit()]),
+#' one pass over the events (\eqn{O(n)} for the exponential kernel,
+#' \eqn{O(n^2)} otherwise); then the test of [stats::ks.test()].
+#'
+#' @section Assumptions:
+#' The time-rescaling theorem holds for the true intensity; with fitted
+#' parameters the p-value is conservative (the parameters were chosen to
+#' fit the same events).
 #'
 #' @param times A fit from [hwkfit()], or event times as there.
 #' @param hor,kernel,base,per As for [hwkfit()] (not read with a fit); one
@@ -237,6 +272,21 @@ print.hwkres <- function(x, ...) {
 #' come from the package's generator seeded by `seed`; a child count is
 #' capped at 100000 and a run exceeding `nmax` events, or with
 #' \eqn{\bar\nu\,\mathrm{hor} > 10^{12}}{nubar hor > 1e12}, is an error.
+#'
+#' @section Setting and notation:
+#' \eqn{\nu(t)}{nu(t)}, \eqn{\eta}{eta}, \eqn{g} and \eqn{G} its
+#' distribution function as in [hwkfit()]; \eqn{\bar\nu}{nubar} the bound
+#' of the baseline; with `win`, \eqn{s \in D \subset \mathbb{R}^2}{s in D}
+#' the locations in the rectangle and \eqn{\sigma}{sigma} the spread.
+#'
+#' @section Algorithm:
+#' The cluster construction above, generation by generation until a
+#' generation has no child in the window; one generator (the package's,
+#' seeded by `seed`) for every uniform, Poisson and normal draw.
+#'
+#' @section Assumptions:
+#' The output is exact for the stated process restricted to the window
+#' and started empty (no events before 0).
 #'
 #' @param par A fit from [hwkfit()] or [sthwk()], or parameters as `par` of
 #'   [hwkfit()] (a space-time fit gives `win` and `sigma` too).
