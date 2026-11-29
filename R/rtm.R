@@ -38,6 +38,18 @@ crchyp <- function(x, y, home = NULL) {
 #' better. Cells scored the same as the home cell are counted both ways:
 #' `hit` searches them after the home, `hitt` before it.
 #'
+#' @details
+#' With \eqn{N} cells, scores \eqn{s_c} and the home cell \eqn{h},
+#' \deqn{a_h = \#\{c : s_c > s_h\}, \quad t_h = \#\{c : s_c = s_h\}, \quad
+#' \mathrm{hit} = 100\,\frac{a_h}{N}, \quad \mathrm{hitt} = 100\,\frac{a_h
+#' + t_h}{N},}{a_h = #{c : s_c > s_h}, t_h = #{c : s_c = s_h}, hit = 100
+#' a_h / N, hitt = 100 (a_h + t_h) / N,}
+#' so `hit` counts the cells searched before the home under the most
+#' favourable order of ties and `hitt` includes the home's cell and every
+#' tie. Compare [jtacc()], whose `hitbest` is \eqn{(a_h + 1)/N} as a share.
+#' The score depends only on the ranks of \eqn{s}; cells of unequal area
+#' are counted equally.
+#'
 #' @param s The scores of the cells: finite numbers, higher searched first
 #'   (a profile from [jtsurf()], say).
 #' @param home The cells holding the home: cell numbers from 1 to
