@@ -71,6 +71,8 @@ const char *const usage =
     "is JSON when it starts with [ { or \", a list when it holds a comma\n"
     "(1,2,3), else one number, true, false, NA or text. A CSV column named\n"
     "group names the rows: the other columns become per-group values.\n"
+    "--preset-file FILE is --pfile FILE: a file of named settings of srfac,\n"
+    "ptstaf, erlstf and rotcov (crimlab opspre lists the settings known).\n"
     "\n"
     "  -r  a saved answer for a network client (ckanres, odtab, fbiget, ...):\n"
     "      each -r FILE answers its next request, in order, instead of the\n"
@@ -625,6 +627,9 @@ static int mainb(int argc, char **argv) {
       } else {
         return fail("--" + k + " needs a value.", 2);
       }
+      // --preset-file FILE: the file of named settings (pfile of the
+      // operations functions)
+      if (k == "preset-file") k = "pfile";
       Val v;
       if (!optval(s, v)) return fail("--" + k + ": the value is not JSON: " + s, 2);
       put(opts, k, v);
