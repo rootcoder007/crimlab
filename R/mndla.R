@@ -28,9 +28,29 @@
 #' meaningful contact was recorded. Rows of an aggregate table enter with
 #' their counts as `w`; the people denominators then need ids.
 #'
-#' In each group the share is \eqn{k / n}, with \eqn{n} the stays (the
-#' sum of `w`) or the people with a stay in the group, and \eqn{k} those
-#' that qualify. A person with stays in two groups is counted in each.
+#' \strong{Setting and notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ...,
+#' n} with \eqn{d_i} the days (`days`), \eqn{w_i} the count (`w`, 1
+#' without it), \eqn{a_i} the number of alerts (the sum over the columns
+#' of `alert`), \eqn{u_i} the hours out of cell (`hours`), \eqn{m_i} the
+#' percentage of days missed (`miss`), \eqn{e_i \in \{0, 1\}}{e_i in {0,
+#' 1}} the `elig` value (1 without `elig`), \eqn{x_i \in \{0, 1\}}{x_i in
+#' {0, 1}} the `excl` value (0 without `excl`), \eqn{\tau}{tau} = `thr`
+#' and \eqn{a_0} = `amin`. The class of row \eqn{i} is
+#' \deqn{c_i = \begin{cases} 1\{d_i > \tau \text{ or } a_i \ge a_0\} &
+#' \text{duration rule,} \\ 1\{u_i \le 2,\ m_i \ge 100\}\,(1 + 1\{d_i >
+#' \tau\}) & \text{with hours,} \end{cases}}{c_i = 1{d_i > tau or a_i >=
+#' a0} (duration rule); c_i = 1{u_i <= 2 and m_i >= 100} * (1 + 1{d_i >
+#' tau}) (with hours),}
+#' then set to 0 when \eqn{x_i = 1} or \eqn{e_i = 0} (the alert term
+#' only with `alert`; \eqn{m_i \ge 100}{m_i >= 100} means every day
+#' missed). A stay qualifies when \eqn{c_i > 0}.
+#'
+#' \strong{The three shares.} In each group the share is \eqn{k / n}.
+#' For `stays`, \eqn{n = \sum_i w_i}{n = sum_i w_i} over the rows of the
+#' group and \eqn{k = \sum_i w_i 1\{c_i > 0\}}{k = sum_i w_i 1{c_i > 0}}
+#' (and `sol`, `tor` the sums of \eqn{w_i} with \eqn{c_i = 1} and
+#' \eqn{c_i = 2}). A person with stays in two groups is counted in each,
+#' and once in `"all"`.
 #' Row \eqn{i} stands for \eqn{w_i} stays (1 without `w`) of
 #' \eqn{d_i} days each. A person is counted once, however many rows or
 #' stays they have; rows with \eqn{w_i = 0} stand for no stay and are
@@ -40,10 +60,9 @@
 #' \deqn{D_p = \sum_{i \in p,\ w_i > 0,\ e_i = 1,\ x_i = 0} w_i d_i,}{D_p
 #' = sum of w_i * d_i over the rows i of p with w_i > 0, elig_i TRUE and
 #' excl_i FALSE,}
-#' with \eqn{e_i} the `elig` value (1 without `elig`) and \eqn{x_i} the
-#' `excl` value (0 without `excl`), and counts the person when
-#' \eqn{D_p >} `thr`: a row of 6 days with `w = 3` adds 18 days, as three
-#' rows of 6 days do. The alert rule plays no part in `cumul`.
+#' and counts the person when \eqn{D_p > \tau}{D_p > tau}: a row of 6
+#' days with `w = 3` adds 18 days, as three rows of 6 days do. The alert
+#' rule plays no part in `cumul`.
 #' `lo` and `hi` are the exact (Clopper-Pearson) interval
 #' \deqn{\mathrm{lo} = B_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} =
 #' B_{1-\alpha/2}(k + 1, n - k),}{lo = qbeta(alpha / 2, k, n - k + 1), hi
@@ -51,7 +70,24 @@
 #' \eqn{q} quantile of the beta distribution, \eqn{\alpha = 1 -}{alpha = 1 -}
 #' `level`, `lo` = 0 when \eqn{k = 0} and `hi` = 1 when \eqn{k = n};
 #' they are `NA` when \eqn{n} or \eqn{k} is not a whole number
-#' (fractional weights).
+#' (fractional weights), and `share` is `NA` when \eqn{n = 0}.
+#'
+#' \strong{Algorithm.} One pass classifies the rows and adds the stay
+#' counts of each group and of all; the people counts sort the rows by
+#' (group, id) and by id (a heap sort, \eqn{O(n \log n)}{O(n log n)}) and
+#' add each person's days with compensated summation. Nothing is
+#' iterated. The classes compare \eqn{d_i} with \eqn{\tau}{tau} strictly
+#' (a stay of exactly `thr` days is not prolonged) and \eqn{u_i \le 2}{u_i
+#' <= 2} inclusively. Missing values in `days`, `w`, `hours` or `miss`
+#' are refused.
+#'
+#' \strong{Assumptions.} Each row is one placement (or \eqn{w_i} alike);
+#' the shares describe the placements recorded, so they are not estimates
+#' of a population share, and the interval is the exact binomial interval
+#' for \eqn{k} of \eqn{n} independent trials, which treats the stays (or
+#' people) as a sample from a process; stays of one person are not
+#' independent, so the `stays` interval is too narrow when people have
+#' many stays.
 #'
 #' Sprott and Doob (2021) left out stays of one day before Table 19;
 #' drop them first to reproduce their counts. The classes rest on what
