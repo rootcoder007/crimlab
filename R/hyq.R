@@ -43,6 +43,18 @@
 #' for every unit and call, and dispatch by fixed orders; it is a planning
 #' tool for comparing beat designs, not a forecast of a given shift.
 #'
+#' @section Setting and notation:
+#' Units \eqn{u = 1, \dots, n}{u = 1, ..., n}, atoms \eqn{j}, states
+#' \eqn{B \subseteq \{1, \dots, n\}}{B, a subset of the units} (the busy
+#' units), \eqn{\lambda_j}{lambda_j}, \eqn{\Lambda}{Lambda}, \eqn{\mu}{mu},
+#' \eqn{u_j(B)}, \eqn{\pi_B}{p_B}, \eqn{\rho}{rho}, \eqn{f_{uj}}{f_uj}
+#' and \eqn{\tau_{uj}}{tt_uj} as above.
+#'
+#' @section Algorithm:
+#' The \eqn{2^n} by \eqn{2^n}{2^n by 2^n} generator, one balance equation
+#' replaced by the normalisation, solved by Gaussian elimination
+#' (\eqn{O(8^n)}{O(8^n)}, hence at most 10 units); then the sums above.
+#'
 #' @param lam The call rate of each atom: positive numbers.
 #' @param pref The dispatch orders: a matrix with one row per atom, each a
 #'   permutation of the unit numbers 1 to `n` (at most 10 units), or a
@@ -110,6 +122,19 @@ print.hypq <- function(x, ...) {
 #' halves the distance and scaling area and units together leaves it
 #' unchanged
 #' (`proof("sqrtlw")`). The busy share can come from [hypq()]'s workloads.
+#'
+#' @section Setting and notation:
+#' \eqn{A} the area, \eqn{u} the units, \eqn{b} the busy share, \eqn{c}
+#' the metric's constant, \eqn{D} the mean distance to the nearest
+#' available unit.
+#'
+#' @section Algorithm:
+#' A closed form.
+#'
+#' @section Assumptions:
+#' The available units form a homogeneous Poisson pattern over a large
+#' region and the calls fall independently of it; edge effects, road
+#' networks and stations are ignored.
 #'
 #' @param area The area served: one positive number (squared distance
 #'   units).
