@@ -45,6 +45,14 @@
 #' by time or at random); a missing time is never after `after`. With no
 #' `clus`, no `time` or a zero share, that step is skipped.
 #'
+#' @section Algorithm:
+#' The four steps of the definition, in order, with the uniforms of the
+#' randomness section; \eqn{O(n \log n)}{O(n log n)} for the sorts.
+#'
+#' @section Assumptions:
+#' None: the split is a design. The lock-box guards the evaluation only if
+#' no one looks at it before the final analysis.
+#'
 #' @param n `NULL` (the length of `clus` or `time`), or the number of
 #'   cases: a whole number from 1.
 #' @param clus `NULL`, or the cluster of each case: labels.
