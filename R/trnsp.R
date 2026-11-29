@@ -45,6 +45,22 @@
 #' only; covariates missing; `trim` not from 0 to below 0.5; `nboot` or
 #' `seed` out of range; a fit that fails on the data.
 #'
+#' @details
+#' \strong{Notation.} Rows \eqn{i} with \eqn{s_i \in \{0, 1\}}{s_i in
+#' {0, 1}} (in the trial), covariates \eqn{x_i}, and in the trial
+#' treatment \eqn{d_i} and outcome \eqn{y_i}; the estimand is
+#' \eqn{\tau = E[Y(1) - Y(0) \mid i \in \mathcal{T}]}{tau = E[Y(1) - Y(0)
+#' | target]}.
+#'
+#' \strong{Algorithm.} Closed-form least squares per arm; the sampling
+#' score by logistic regression as in [gensw()]; the stratified bootstrap
+#' draws from `seed`.
+#'
+#' \strong{Assumptions.} As stated above: randomisation within the
+#' trial, exchangeability of trial and target given \eqn{x} (no effect
+#' modifier left out), positivity, and the working model of each
+#' estimator.
+#'
 #' @inheritParams gensw
 #' @inheritParams plntfx
 #' @param y The name of the outcome column (numbers; read in the trial).
