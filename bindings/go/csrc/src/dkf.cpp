@@ -76,7 +76,10 @@ int clab_dkfig(const double *v, const double *r, int n, double amax, double bmax
     // the true rate: at least the recorded one and what the false
     // positives leave, at most what the false negatives can hide
     lo[i] = std::fmax(r[i], (v[i] - amax) / (1 - amax));
-    hi[i] = std::fmax(lo[i], std::fmin(1.0, v[i] / (1 - bmax)));
+    hi[i] = std::fmin(1.0, v[i] / (1 - bmax));
+    // r above the upper bound: the assumptions contradict the data and
+    // the set is empty
+    if (lo[i] > hi[i]) lo[i] = hi[i] = kutil::nan();
     brk[i] = std::isnan(thr) ? kutil::nan() : 1 - v[i] / thr;
   }
   return CLAB_OK;

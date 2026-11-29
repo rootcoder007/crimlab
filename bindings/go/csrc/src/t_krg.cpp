@@ -91,7 +91,8 @@ void t_krg(tk &T, int big) {
   double bx[9], by[9];
   tk_ieq(T, "bk.pts", clab_bkpts(lo, hi, 9, bx, by), CLAB_OK);
   tk_eq(T, "bk.mid", bx[4], 0.5, 1e-15);
-  tk_eq(T, "bk.last", by[8], 1, 1e-15);
+  tk_eq(T, "bk.first", bx[0], 1.0 / 6, 1e-15);
+  tk_eq(T, "bk.last", by[8], 5.0 / 6, 1e-15);
   tk_ieq(T, "bk.nq", clab_bkpts(lo, hi, 0, bx, by), CLAB_EARG);
   double one1[1] = {0};
   tk_ieq(T, "bk.k1", clab_bkpts(lo, hi, 1, one1, one1 + 0), CLAB_OK);
