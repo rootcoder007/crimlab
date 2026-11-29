@@ -90,6 +90,21 @@
 #' A `clpre` list from [clprep()] may be given as `y`: its elements fill
 #' the arguments.
 #'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i}, strata \eqn{h}, first-stage
+#' units \eqn{(h, j)}, weights \eqn{w_i}, domains \eqn{D}; the other
+#' symbols as above.
+#'
+#' \strong{Algorithm.} Closed form: the estimate, the influence values,
+#' their first-stage unit totals and the stratified variance in one pass
+#' per domain; no iteration.
+#'
+#' \strong{Assumptions.} First-stage units sampled independently within
+#' strata (with replacement, or without with `fpc`); the linearisation is
+#' a first-order (large-sample) approximation, and the t reference with
+#' first-stage units less strata degrees of freedom is a convention, poor
+#' with few first-stage units.
+#'
 #' @param y The analysis variable: finite numbers, one per respondent (0 or
 #'   1 for `"prop"`).
 #' @param w `NULL` or the sampling weights: positive numbers.
