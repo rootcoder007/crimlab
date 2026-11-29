@@ -37,6 +37,25 @@
 #' (a length of 1 is repeated); `sales` missing for a model that uses it;
 #' `model` not one of the three.
 #'
+#' @section Setting and notation:
+#' One row per firm-year; \eqn{WC}, \eqn{RE}, \eqn{EBIT}, \eqn{E}, \eqn{S},
+#' \eqn{TA} and \eqn{TL} the arguments `wc`, `re`, `ebit`, `eq`, `sales`,
+#' `ta` and `tl` of that row, in one currency; \eqn{X_1, \dots, X_5}{X_1,
+#' ..., X_5} the ratios above. The weights are fixed constants, not
+#' estimated here.
+#'
+#' @section Algorithm:
+#' A closed form, row by row: the ratios, the weighted sum, then the zone
+#' \eqn{1 + 1\{Z \ge c_1\} + 1\{Z > c_2\}}{1 + 1{Z >= c_1} + 1{Z > c_2}}
+#' of distress, grey and safe, \eqn{c_1 < c_2} the two cut-offs of the
+#' model. \eqn{TA \le 0}{TA <= 0} or \eqn{TL \le 0}{TL <= 0} gives `NA`.
+#'
+#' @section Assumptions:
+#' The weights are those of linear discriminant functions fitted to
+#' samples of bankrupt and surviving firms; using them elsewhere assumes
+#' the firm resembles those samples (country, period, industry) and that
+#' its accounts are stated on comparable principles.
+#'
 #' @param wc Working capital: current assets less current liabilities.
 #' @param re Retained earnings.
 #' @param ebit Earnings before interest and taxes.
@@ -141,6 +160,24 @@ altz <- function(
 #'
 #' Errors: an argument that is not numeric; fewer than two years;
 #' arguments of different lengths; `cut` not one number.
+#'
+#' @section Setting and notation:
+#' Years \eqn{t = 1, \dots, T}{t = 1, ..., T} of one firm, \eqn{T \ge
+#' 2}{T >= 2}; each lower-case name above is the argument of that name
+#' in year \eqn{t}; a score for each \eqn{t = 2, \dots, T}{t = 2, ...,
+#' T}. The weights and the constant -4.84 are fixed (Beneish 1999, the
+#' unweighted probit), not estimated here.
+#'
+#' @section Algorithm:
+#' A closed form: each index from the two years, then the weighted sum;
+#' an index whose ratio is not finite (a division by 0) is `NA`, and so
+#' is the score.
+#'
+#' @section Assumptions:
+#' The weights are probit coefficients from Beneish's sample of US firms
+#' of 1982-1992; the score is a screen under the assumption that the firm
+#' resembles them, and its threshold trades false alarms for misses as in
+#' that sample.
 #'
 #' @param rec Net receivables.
 #' @param sales Sales.
