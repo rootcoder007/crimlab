@@ -527,11 +527,11 @@ plot.cartr <- function(x, digits = 3L, ...) {
                   cmpl = ifelse(lf, NA_real_, m$cmpl[k]),
                   gain = ifelse(lf, NA_real_, m$gain[k]),
                   stringsAsFactors = FALSE)
-  if (!length(m$lev)) {
-    d$yval <- m$yval[k]
-  } else {
+  if (length(m$lev)) {
     d$yval <- m$lev[m$yval[k] + 1L]
     d <- cbind(d, m$prob[k, , drop = FALSE])
+  } else {
+    d$yval <- m$yval[k]
   }
   rownames(d) <- NULL
   d
