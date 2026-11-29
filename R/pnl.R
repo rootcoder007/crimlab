@@ -182,6 +182,27 @@ wdlng <- function(
 #' (1986) is a rate per unit of time active in the career, which counts
 #' those periods too; compare the two only with that difference in mind.
 #'
+#' \strong{Setting and notation.} Persons \eqn{i}, observed periods
+#' \eqn{t \in T_i}{t in T_i} (rows with `y` present), \eqn{y_{it} \ge
+#' 0}{y_it >= 0}, \eqn{O_i = \{t \in T_i : y_{it} > 0\}}{O_i = {t in T_i
+#' : y_it > 0}} with \eqn{a_i = |O_i|}{a_i = |O_i|}; `first`, `last` the
+#' least and greatest \eqn{t \in T_i}{t in T_i}, `onset` \eqn{= \min
+#' O_i}{= min O_i}, `lastoff` \eqn{= \max O_i}{= max O_i}, `gap` the largest
+#' difference \eqn{t_{(m+1)} - t_{(m)}}{t_(m+1) - t_(m)} of successive
+#' elements of \eqn{O_i} (`NA` with fewer than two), and `status`
+#' `"desisted"` when at least \eqn{k} periods of \eqn{T_i} come after
+#' `lastoff`, `"active"` otherwise. `cum` at \eqn{t}: the share of
+#' the \eqn{n_t} persons observed at \eqn{t} with \eqn{\min O_i \le
+#' t}{min O_i <= t}. Nothing is estimated: no variance or interval.
+#'
+#' \strong{Algorithm.} One sort of the rows by person and period, one
+#' pass per person and one per period: \eqn{O(n \log n)}{O(n log n)}.
+#'
+#' \strong{Assumptions.} The periods are on one scale (years or ages)
+#' and a period without a row or with `y` missing is unobserved, not
+#' offence-free; offences are as recorded (arrests or convictions, not
+#' all offending).
+#'
 #' Desistance here is a statement about the periods observed and nothing
 #' more: the data end at `last`, and a person seen to the age of 25 who
 #' has `"desisted"` by this rule may offend at 30. Desistance is a
@@ -407,6 +428,26 @@ print.crcar <- function(x, ...) {
 #' \eqn{1 - \sum_i \sum_j -\tau_{ij} \log \tau_{ij} / (N \log k)}{1 - sum_i
 #' sum_j -tau_ij log tau_ij / (N log k)}, 1 for a
 #' clean separation (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
+#'
+#' \strong{Notation.} Persons \eqn{i = 1, \dots, N}{i = 1, ..., N} with
+#' observed periods \eqn{t}, outcomes \eqn{y_{it}}{y_it}, groups \eqn{j =
+#' 1, \dots, k}{j = 1, ..., k} with shares \eqn{\pi_j}{pi_j} (multinomial
+#' logits against group 1), coefficients \eqn{\beta_j}{beta_j},
+#' \eqn{\gamma_j}{gamma_j} (`"zip"`) and \eqn{\log\sigma}{log sigma}
+#' (`"cnorm"`); the posterior \deqn{\tau_{ij} = \frac{\pi_j \prod_t
+#' f(y_{it} \mid \eta_{jt})}{\sum_l \pi_l \prod_t f(y_{it} \mid
+#' \eta_{lt})},}{tau_ij = pi_j prod_t f(y_it | eta_jt) / sum_l pi_l prod_t
+#' f(y_it | eta_lt),} a person's `group` the \eqn{j} of largest
+#' \eqn{\tau_{ij}}{tau_ij}, `avepp` the mean of \eqn{\tau_{ij}}{tau_ij}
+#' over those assigned to \eqn{j}, and \eqn{p} (`npar`) the number of free
+#' parameters.
+#'
+#' \strong{Assumptions.} Within a group the outcomes of a person are
+#' independent given time (no serial dependence), the polynomial is the
+#' true course, missing periods are missing at random, and the number of
+#' groups is fixed in advance; the standard errors are conditional on
+#' \eqn{k} and on the maximum found (the likelihood of a mixture has
+#' several local maxima, so `starts` matters).
 #'
 #' The groups are a summary of a continuous spread of courses, not types
 #' of people that exist: a model with more groups usually fits better,
