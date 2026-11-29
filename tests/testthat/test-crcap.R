@@ -111,16 +111,25 @@ test_that("crcap() refuses bad input in words", {
 })
 
 test_that("the survey bounds hold every admissible error and only those", {
-  r <- dkfig(
+  expect_warning(dkfig(
     v = c(0.12, 0.08, 0.02),
     r = c(0.03, 0.03, 0.05),
     amax = 0.02,
     bmax = 0.25,
     thr = 0.15
-  )
+  ), "row\\(s\\) 3: the assumptions contradict the data")
+  r <- suppressWarnings(dkfig(
+    v = c(0.12, 0.08, 0.02),
+    r = c(0.03, 0.03, 0.05),
+    amax = 0.02,
+    bmax = 0.25,
+    thr = 0.15
+  ))
   b <- r$bnd
   lo <- pmax(b$r, (b$v - 0.02) / 0.98)
-  hi <- pmax(lo, pmin(1, b$v / 0.75))
+  hi <- pmin(1, b$v / 0.75)
+  # the third row: r = 0.05 above v / (1 - bmax), an empty set
+  lo[3] <- hi[3] <- NaN
   expect_equal(b$lo, lo, tolerance = 1e-15)
   expect_equal(b$hi, hi, tolerance = 1e-15)
   expect_equal(b$dlo, lo - b$r, tolerance = 1e-15)

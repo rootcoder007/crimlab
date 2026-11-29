@@ -54,9 +54,9 @@ void fig(tk &t) {
   tk_eq(t, "dkfig.lo", lo[0], 0.1 / 0.98, 1e-15);
   tk_eq(t, "dkfig.hi", hi[0], 0.16, 1e-15);
   tk_eq(t, "dkfig.brk", bk[0], 0.2, 1e-14);
-  // the recorded rate binds both ends
-  tk_eq(t, "dkfig.clip", lo[1], 0.05, 0);
-  tk_eq(t, "dkfig.clip2", hi[1], 0.05, 0);
+  // the recorded rate above v / (1 - bmax): the set is empty, both NaN
+  tk_nan(t, "dkfig.empty", lo[1]);
+  tk_nan(t, "dkfig.empty2", hi[1]);
   clab_dkfig(v, r, 2, 0, 0, nan, lo, hi, bk);
   tk_nan(t, "dkfig.nobrk", bk[0]);
   const double v2[1] = {1.5}, v0[1] = {0};
