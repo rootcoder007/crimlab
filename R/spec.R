@@ -250,10 +250,11 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #'   for conclusions in fingerprint examinations. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 13. Chapman and Hall/CRC, Boca Raton.
+#'   \doi{10.1201/9780367527709}
 #'
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
 #'   Lozano-Diez, A. (2021). Statistical models in forensic voice comparison. In
-#'   the same handbook, chapter 20.
+#'   the same handbook, chapter 20. \doi{10.1201/9780367527709}
 #' @examples
 #' set.seed(1)
 #' th <- matrix(rnorm(20, 10, 2), 10, 2)
@@ -1117,7 +1118,7 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #'   (2021). An introduction to firearms examination for researchers in
 #'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
-#'   Raton.
+#'   Raton. \doi{10.1201/9780367527709}
 #' @examples
 #' set.seed(1)
 #' m <- cumsum(rnorm(700))
