@@ -27,6 +27,23 @@
 #' incidents, not the people of the place.
 #'
 #' @inheritParams cgstat
+#' @section Setting and notation:
+#' Incidents at \eqn{(x, y)} with period \eqn{t = 1, \dots, T}{t = 1, ...,
+#' T}; cells of side `cell` from the origin; \eqn{m} the cells with any
+#' incident in any period, \eqn{c_{st}}{c_st} the count of cell \eqn{s} in
+#' period \eqn{t}, \eqn{k} as above, \eqn{H_t} the hot cells.
+#'
+#' @section Algorithm:
+#' Each incident to its cell, \eqn{\lfloor (x - x_0) / \mathrm{cell}
+#' \rfloor}{floor((x - x0) / cell)} and likewise for \eqn{y}; counts by
+#' cell and period; in each period a sort of the counts gives \eqn{H_t}
+#' (with the tie rule above), `nhalf` and the shares; the runs by one pass
+#' over the periods of each cell. No iteration.
+#'
+#' @section Assumptions:
+#' None for the counts; reading persistence as a property of places
+#' assumes recording practices that do not change between periods.
+#'
 #' @param prd The period of each incident: labels (a year, a month, a
 #'   quarter), taken in sorted order (a factor in the order of its levels),
 #'   with no missing values.
