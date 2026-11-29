@@ -3,7 +3,9 @@
 //! does not include R's headers (the rule py/setup.py follows) and
 //! cli/jrun.cpp, from the repository when the crate sits in it, else from
 //! vendor/ (tools/vendor.sh). Writes one Rust function per entry of the
-//! table in jrun.cpp, so the functions here are those of clab_jrun().
+//! table in jrun.cpp, so the functions here are those of clab_jrun(),
+//! each documented by its entry of fdoc.md (dev/rdoc.R writes it from
+//! the R help pages).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -86,7 +88,20 @@ fn main() {
     // the table of jrun.cpp: {"name", "args", f},
     let t = fs::read_to_string(cli.join("jrun.cpp")).unwrap();
     let a = t.find("const Ent ents[] = {").expect("crimlab: no table in jrun.cpp");
-    let mut out = String::from("// Made by build.rs from the table of cli/jrun.cpp.\n");
+    // fdoc.md: "@@ name", then the documentation of that function
+    let me = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    let fd = fs::read_to_string(me.join("fdoc.md")).unwrap_or_default();
+    let mut docs = std::collections::HashMap::new();
+    let mut cur: Option<&str> = None;
+    for l in fd.lines() {
+        if let Some(n) = l.strip_prefix("@@ ") {
+            cur = Some(n);
+        } else if let Some(n) = cur {
+            let d: &mut String = docs.entry(n).or_default();
+            *d += if l.is_empty() { "///\n".to_string() } else { format!("/// {l}\n") }.as_str();
+        }
+    }
+    let mut out = String::from("// Made by build.rs from the table of cli/jrun.cpp and fdoc.md.\n");
     for l in t[a..].lines().skip(1).take_while(|l| !l.starts_with("};")) {
         let q: Vec<&str> = l.split('"').collect();
         if q.len() < 5 {
@@ -94,13 +109,15 @@ fn main() {
         }
         let (name, args) = (q[1], q[3]);
         let doc = if args.is_empty() { "no arguments".to_string() } else { format!("arguments: {args}") };
-        out += &format!(
-            "/// `{name}()` of the R package ({doc}; `?` marks an optional one).\n\
-             pub fn {name}(args: &str) -> Result<String> {{ jrun(\"{name}\", args) }}\n"
-        );
+        match docs.get(name) {
+            Some(d) => out += &format!("{d}///\n/// `{name}()` of the R package ({doc}; `?` marks an optional one).\n"),
+            None => out += &format!("/// `{name}()` of the R package ({doc}; `?` marks an optional one).\n"),
+        }
+        out += &format!("pub fn {name}(args: &str) -> Result<String> {{ jrun(\"{name}\", args) }}\n");
     }
     let o = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("fns.rs");
     fs::write(o, out).unwrap();
     println!("cargo:rerun-if-changed={}", src.display());
     println!("cargo:rerun-if-changed={}", cli.display());
+    println!("cargo:rerun-if-changed={}", me.join("fdoc.md").display());
 }
