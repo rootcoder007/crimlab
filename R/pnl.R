@@ -44,14 +44,16 @@
 #'
 #' @param d The panel: a data frame.
 #' @param id The name of the column that identifies a person.
-#' @param sep The text between the item and the prefix of the period.
-#' @param prefix The text before the period's digits (`""` for none).
+#' @param sep The text between the item and the prefix of the period
+#'   (default `"_"`).
+#' @param prefix The text before the period's digits (default `"CY"`;
+#'   `""` for none).
 #' @param pos `"end"` (the period at the end of the name, the default) or
 #'   `"start"`.
 #' @param long `TRUE` (the default) for wide to long, `FALSE` for long to
 #'   wide.
 #' @param time The name of the period column: made in the long result,
-#'   read when `long = FALSE`.
+#'   read when `long = FALSE` (default `"time"`).
 #' @param keep `NULL` or the names of columns measured once per person,
 #'   repeated on each of the person's rows.
 #' @param codes `TRUE` (the default) turns labelled codes such as
@@ -60,7 +62,10 @@
 #' @return With `long = TRUE`, a data frame of one row per person and
 #'   period, in the order of the persons and then of the periods: `id`,
 #'   `time`, the `keep` columns, then one column per item in the order of
-#'   their first column; attribute `"unparsed"`, the names left out. With
+#'   their first column; attribute `"unparsed"` (character, the names left
+#'   out; empty when none). `time` is numeric; a code column is numeric, any
+#'   other item column keeps its type. Persons are in their order in `d`.
+#'   With
 #'   `long = FALSE`, a data frame of one row per person: `id`, `keep`, then
 #'   for each item one column per period.
 #' @references
