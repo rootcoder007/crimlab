@@ -54,6 +54,37 @@
 #' or `"female"`; arguments of different lengths (a length of 1 is
 #' repeated).
 #'
+#' @section Setting and notation:
+#' For person \eqn{i}{i}: \eqn{d_i}{d_i} standard drinks (`drinks`) of
+#' \eqn{g}{g} grams of ethanol each (`grams`), body weight \eqn{W_i}{W_i}
+#' in kilograms (`weight`, converted from pounds when `unit = "lb"`),
+#' height \eqn{H_i}{H_i} in centimetres (`height`), the Widmark factor
+#' \eqn{r_i}{r_i} (the share of the body weight in which the ethanol is
+#' spread), the elimination rate \eqn{\beta}{beta} in grams per 100 mL an
+#' hour (`beta`, one value for everyone) and \eqn{t_i}{t_i} the hours since
+#' drinking began (`hours`). The result is
+#' \deqn{\widehat{BAC}_i = \max\left(0, \frac{g \, d_i}{10 \, r_i \, W_i} -
+#' \beta t_i\right)}{BAC_i = max(0, g d_i / (10 r_i W_i) - beta t_i)}
+#' in grams per 100 mL (g/dL); \eqn{r_i}{r_i} is `r` when given, else, with
+#' `height`, the Seidl factor above, else 0.73 (men) or 0.66 (women).
+#'
+#' @section Algorithm:
+#' A closed form, vectorised over people: the weight is converted to
+#' kilograms, \eqn{r_i}{r_i} chosen as above (a Seidl factor at or below 0
+#' refused), arguments of length 1 repeated, the formula evaluated and
+#' negative values set to 0. No iteration; a missing input gives `NA`.
+#'
+#' @section Assumptions:
+#' Widmark's model takes the drinks as absorbed at once at the start, the
+#' ethanol as spread evenly in a fixed share \eqn{r}{r} of the body, and
+#' elimination as linear (zero order) at a constant \eqn{\beta}{beta}. It
+#' ignores the absorption phase (the concentration rises for about an hour
+#' after drinking; the formula overstates it then), food, and elimination
+#' that slows at low concentrations; individual \eqn{r}{r} and
+#' \eqn{\beta}{beta} vary enough that the value is an estimate for a
+#' typical person, not for the person. No standard error or interval is
+#' given.
+#'
 #' @param drinks The number of standard drinks.
 #' @param weight The body weight, in `unit`.
 #' @param hours The hours since drinking began.
@@ -149,6 +180,23 @@ ebac <- function(
 #' Errors: `vol` or `abv` not numeric, `vol` negative, `abv` outside 0 to
 #' 100; `std` not one of the standards; `grams` not one positive number;
 #' `vol` and `abv` of different lengths (a length of 1 is repeated).
+#'
+#' @section Setting and notation:
+#' For beverage \eqn{i}{i}: \eqn{v_i}{v_i} millilitres (`vol`) at
+#' \eqn{a_i}{a_i} per cent alcohol by volume (`abv`), 0.789 g/mL the
+#' density of ethanol, and \eqn{g}{g} the grams of one standard drink
+#' (`grams`, or the value of `std`: 13.45, 14, 8, 10, 10). The result is
+#' \eqn{v_i a_i 0.789 / (100 g)}{v_i a_i 0.789 / (100 g)}.
+#'
+#' @section Algorithm:
+#' A closed form, vectorised; a length-1 argument is repeated; a missing
+#' value gives `NA`. No rounding.
+#'
+#' @section Assumptions:
+#' The label's alcohol by volume is taken as exact and the volume as the
+#' volume drunk; the density is that of pure ethanol at 20 degrees
+#' Celsius (volumes of mixtures are not additive, which this ignores, as
+#' every national standard does).
 #'
 #' @param vol The volume, in millilitres.
 #' @param abv The alcohol by volume, in per cent (5 for a beer of 5%).
@@ -251,15 +299,33 @@ stddrk <- function(
 #' `canast()` takes a `clpre` list from [clprep()] as `x` too: its
 #' elements fill the arguments.
 #'
-#' In symbols, with \eqn{x_{ij}} the answer of respondent \eqn{i} to item
-#' \eqn{j} and \eqn{s_j} the item's scoring, every total is \eqn{T_i =
-#' \sum_j s_j(x_{ij})}{T_i = sum_j s_j(x_ij)}: \eqn{s_j(x) = x} for the
-#' AUDIT, the CUDIT-R and the ASSIST's raw answers (then weighted by the
-#' tables above, \eqn{s_j(x) = w_{j,x+1}}{s_j(x) = w_j[x + 1]}), and for
-#' the DAST-10 \eqn{s_j(x) = x}{s_j(x) = x} except \eqn{s_3(x) = 1 - x}{s_3(x)
-#' = 1 - x}. The AUDIT-C is \eqn{x_{i1} + x_{i2} + x_{i3}}{x_i1 + x_i2 +
-#' x_i3}, positive when at least 4 (men) or 3 (women). Each level is the
-#' band \eqn{[a, b]} of the totals given above that holds \eqn{T_i}.
+#' @section Setting and notation:
+#' Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n} (rows of `x`), items
+#' \eqn{j}{j} (columns, in the questionnaire's order), \eqn{x_{ij}}{x_ij}
+#' the coded answer and \eqn{s_j}{s_j} the item's scoring. Every total is
+#' \deqn{T_i = \sum_j s_j(x_{ij}),}{T_i = sum_j s_j(x_ij),}
+#' with \eqn{s_j(x) = x}{s_j(x) = x} for the AUDIT and the CUDIT-R; for the
+#' DAST-10 \eqn{s_j(x) = x}{s_j(x) = x} except \eqn{s_3(x) = 1 - x}{s_3(x)
+#' = 1 - x}; for the ASSIST \eqn{s_j(x) = w_{j,x+1}}{s_j(x) = w_j[x + 1]},
+#' the weights above. The AUDIT-C is \eqn{C_i = x_{i1} + x_{i2} +
+#' x_{i3}}{C_i = x_i1 + x_i2 + x_i3}, and its screen \eqn{1\{C_i \ge
+#' t_s\}}{1{C_i >= t_s}} with \eqn{t_s = 4}{t_s = 4} for men and 3 for
+#' women. Each level is the band \eqn{[a, b]}{[a, b]} of the totals given
+#' above that holds \eqn{T_i}{T_i}.
+#'
+#' @section Algorithm:
+#' The answers are checked column by column (the first item out of its
+#' scoring is named in the error), scored, summed by row, and the band
+#' found by `findInterval()` on the lower ends of the bands (a total equal
+#' to a lower end belongs to that band). A missing answer makes the row's
+#' totals and levels `NA`; nothing is imputed or prorated.
+#'
+#' @section Assumptions:
+#' The answers are coded as the questionnaire codes them (the AUDIT's 0 to
+#' 4 per item, not 1 to 5; the DAST-10's 1 for yes) and the columns are in
+#' its order: a column in the wrong place is scored as the item of that
+#' place. The cut-offs are those of the cited manuals; they were validated
+#' in particular populations and are screens, not diagnoses.
 #'
 #' @param x The answers: a numeric matrix or data frame, a row per
 #'   respondent and a column per item.
@@ -465,10 +531,22 @@ canast <- function(x) {
 #' A `clpre` list from [clprep()] may be given as `drinks`: its elements
 #' fill the arguments.
 #'
-#' In symbols, with \eqn{d} the drinks and \eqn{t_s} the threshold of the
-#' sex (\eqn{t_f} = `f`, \eqn{t_m} = `m`): `hvydrk()` is \eqn{\mathbf{1}\{d
-#' \ge t_s\}}{[d >= t_s]} and `lrdg()` is \eqn{\mathbf{1}\{d >
-#' t_s\}}{[d > t_s]}.
+#' @section Setting and notation:
+#' For person \eqn{i}{i}, \eqn{d_i}{d_i} the drinks and \eqn{t_{s_i}}{t_s_i}
+#' the threshold of the person's sex (\eqn{t_f}{t_f} = `f`, \eqn{t_m}{t_m}
+#' = `m`): `hvydrk()` is \eqn{1\{d_i \ge t_{s_i}\}}{1{d_i >= t_s_i}} and
+#' `lrdg()` is \eqn{1\{d_i > t_{s_i}\}}{1{d_i > t_s_i}}.
+#'
+#' @section Algorithm:
+#' One comparison per value, vectorised (a length-1 `drinks` or `sex` is
+#' repeated); a missing `drinks` gives `NA`. Fractional drinks are
+#' compared as they are, not rounded.
+#'
+#' @section Assumptions:
+#' The drinks are standard drinks of the guideline's standard (13.45 g in
+#' Canada) and were counted over the period the definition names (one
+#' occasion; one day). The flags are survey definitions, not measures of
+#' blood alcohol: see [ebac()] for that.
 #'
 #' @param drinks The number of standard drinks: on one occasion
 #'   (`hvydrk()`), in a day (`lrdg()`).
