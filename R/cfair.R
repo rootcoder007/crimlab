@@ -194,6 +194,28 @@ print.cfair <- function(x, digits = 4, ...) {
     if (length(bad)) .ckstop(fn, "`f` names no column `%s`", bad[1L])
   }
   use <- unique(c(a, vs, unlist(dag), cols))
+  k <- .cfrows(data, a, vs, use, narm, fn)
+  data <- k$data
+  g <- .fmlab(data[[a]], nrow(data), "a", fn)
+  if (nlevels(g) < 2L) .ckstop(fn, "`%s` must hold at least two groups", a)
+  tgt <- .cftgt(g, to, a, fn)
+  if (!is.null(paths)) {
+    if (!is.character(paths)) .ckstop(fn, "`paths` must be names")
+    pb <- setdiff(paths, c(a, vs))
+    if (length(pb)) {
+      .ckstop(fn, "`paths` names `%s`, neither `a` nor a modelled variable",
+              pb[1L])
+    }
+  }
+  list(data = data, dag = dag, a = a, f = f, link = link, g = g, tgt = tgt,
+       paths = paths, ord = ord, ndrop = k$ndrop)
+}
+
+#' The rows of cfair(): columns `use` numeric, missing rows refused or
+#' dropped (`narm`), each modelled variable with more than two values.
+#' @keywords internal
+#' @noRd
+.cfrows <- function(data, a, vs, use, narm, fn) {
   for (v in setdiff(use, a)) {
     if (!is.numeric(data[[v]]) && !is.logical(data[[v]])) {
       .ckstop(fn, "column `%s` must be numeric", v)
@@ -211,27 +233,22 @@ print.cfair <- function(x, digits = 4, ...) {
                         "cannot be recovered for it"), v)
     }
   }
-  g <- .fmlab(data[[a]], nrow(data), "a", fn)
-  if (nlevels(g) < 2L) .ckstop(fn, "`%s` must hold at least two groups", a)
+  list(data = data, ndrop = sum(bad))
+}
+
+#' The target group of each row in cfair(): the other group of two, or
+#' `to` for every row.
+#' @keywords internal
+#' @noRd
+.cftgt <- function(g, to, a, fn) {
   if (is.null(to)) {
     if (nlevels(g) != 2L) {
       .ckstop(fn, "`to` must be given when `%s` has more than two groups", a)
     }
-    tgt <- levels(g)[3L - as.integer(g)]
-  } else {
-    tgt <- levels(g)[.fmref(to, levels(g), "to", fn)]
-    tgt <- rep(tgt, nrow(data))
+    return(levels(g)[3L - as.integer(g)])
   }
-  if (!is.null(paths)) {
-    if (!is.character(paths)) .ckstop(fn, "`paths` must be names")
-    pb <- setdiff(paths, c(a, vs))
-    if (length(pb)) {
-      .ckstop(fn, "`paths` names `%s`, neither `a` nor a modelled variable",
-              pb[1L])
-    }
-  }
-  list(data = data, dag = dag, a = a, f = f, link = link, g = g, tgt = tgt,
-       paths = paths, ord = ord, ndrop = sum(bad))
+  tgt <- levels(g)[.fmref(to, levels(g), "to", fn)]
+  rep(tgt, length(g))
 }
 
 #' Topological order of the modelled variables (Kahn); a cycle is refused.
@@ -255,38 +272,13 @@ print.cfair <- function(x, digits = 4, ...) {
 #' @noRd
 .cffit <- function(d, dat, fn) {
   lv <- levels(d$g)
-  dm <- function(x) {
-    m <- vapply(lv[-1L], function(l) as.numeric(as.character(x) == l),
-                numeric(length(x)))
-    matrix(m, length(x))
-  }
-  des <- function(df, p) {
-    X <- matrix(1, nrow(df), 1L)
-    for (k in p) {
-      X <- cbind(X, if (k == d$a) dm(df[[k]]) else as.numeric(df[[k]]))
-    }
-    X
-  }
-  nmp <- function(p) {
-    unlist(lapply(p, function(k) {
-      if (k == d$a) paste0(k, "=", lv[-1L]) else k
-    }))
-  }
+  des <- function(df, p) .cfdes(df, p, d$a, lv)
   cf <- d$data
-  x <- cf[[d$a]]
-  cf[[d$a]] <- if (is.factor(x)) {
-    factor(d$tgt, levels = levels(x))
-  } else if (is.numeric(x)) {
-    as.numeric(d$tgt)
-  } else if (is.logical(x)) {
-    as.logical(d$tgt)
-  } else {
-    d$tgt
-  }
+  cf[[d$a]] <- .cfto(cf[[d$a]], d$tgt)
   coef <- list()
   for (v in d$ord) {
     X <- des(dat, d$dag[[v]])
-    colnames(X) <- c("(const)", nmp(d$dag[[v]]))
+    colnames(X) <- c("(const)", .cfnmp(d$dag[[v]], d$a, lv))
     b <- .fmols(as.numeric(dat[[v]]), X, rep(1, nrow(X)), fn)$b
     coef[[v]] <- b
     if (is.null(d$paths) || v %in% d$paths) {
@@ -296,24 +288,72 @@ print.cfair <- function(x, digits = 4, ...) {
     }
   }
   if (!is.null(d$paths) && !d$a %in% d$paths) cf[[d$a]] <- d$data[[d$a]]
-  sc <- function(df) {
-    if (is.function(d$f)) {
-      v <- d$f(df)
-      if (!is.numeric(v) || length(v) != nrow(df)) {
-        .ckstop(fn, "`f` must return one number per row")
-      }
-      return(as.numeric(v))
-    }
-    k <- setdiff(names(d$f), "(const)")
-    e <- sum(d$f[names(d$f) == "(const)"]) +
-      drop(as.matrix(df[k]) %*% d$f[k])
-    if (d$link == "logit") stats::plogis(e) else e
-  }
-  fa <- sc(d$data)
-  fc <- sc(cf)
+  fa <- .cfsc(d$data, d$f, d$link, fn)
+  fc <- .cfsc(cf, d$f, d$link, fn)
   df <- fa - fc
   df[as.character(d$g) == d$tgt] <- NA
   list(fact = fa, cf = fc, diff = df, coef = coef, cfd = cf)
+}
+
+#' The design of one structural equation in cfair(): a constant, then for
+#' each parent in `p` its column, or for the group `a` one indicator per
+#' level after the first of `lv`.
+#' @keywords internal
+#' @noRd
+.cfdes <- function(df, p, a, lv) {
+  dm <- function(x) {
+    m <- vapply(lv[-1L], function(l) as.numeric(as.character(x) == l),
+                numeric(length(x)))
+    matrix(m, length(x))
+  }
+  X <- matrix(1, nrow(df), 1L)
+  for (k in p) {
+    X <- cbind(X, if (k == a) dm(df[[k]]) else as.numeric(df[[k]]))
+  }
+  X
+}
+
+#' The coefficient names of the parents `p` in cfair(), the group `a`
+#' expanded to `a=level`.
+#' @keywords internal
+#' @noRd
+.cfnmp <- function(p, a, lv) {
+  unlist(lapply(p, function(k) {
+    if (k == a) paste0(k, "=", lv[-1L]) else k
+  }))
+}
+
+#' The group column `x` set to the target groups `tgt`, in the type of `x`.
+#' @keywords internal
+#' @noRd
+.cfto <- function(x, tgt) {
+  if (is.factor(x)) {
+    factor(tgt, levels = levels(x))
+  } else if (is.numeric(x)) {
+    as.numeric(tgt)
+  } else if (is.logical(x)) {
+    as.logical(tgt)
+  } else {
+    tgt
+  }
+}
+
+#' The score of each row of `df` in cfair(): `f` called, or the linear
+#' score of the coefficients `f`, through the logistic for `link` "logit".
+#' @keywords internal
+#' @noRd
+.cfsc <- function(df, f, link, fn) {
+  if (is.function(f)) {
+    v <- f(df)
+    if (!is.numeric(v) || length(v) != nrow(df)) {
+      .ckstop(fn, "`f` must return one number per row")
+    }
+    return(as.numeric(v))
+  }
+  k <- setdiff(names(f), "(const)")
+  e <- sum(f[names(f) == "(const)"]) +
+    drop(as.matrix(df[k]) %*% f[k])
+  if (link == "logit") stats::plogis(e) else e
 }
 
 #' Summaries of the differences, overall and by group.

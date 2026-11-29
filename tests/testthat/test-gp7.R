@@ -23,3 +23,24 @@ test_that("abcbf with a tolerance ignores q", {
   expect_identical(r$acc[["h0"]], r$n[["h0"]])
   expect_identical(sum(r$n), 10L)
 })
+
+test_that("cfair refusals and a character group, moved into helpers", {
+  cd <- data.frame(g = rep(0:1, each = 3), x = c(0.5, 1, 1.5, 2.5, 3, 3.5))
+  b <- c("(const)" = -2, x = 1)
+  e <- function(m, ...) expect_error(cfair(...), m, fixed = TRUE)
+  e("cfair: `data` must be a data frame with at least one row.",
+    cd[0, ], list(x = "g"), "g", b)
+  e("cfair: `dag` must be a named list of parent names.", cd, list("g"),
+    "g", b)
+  e("cfair: `f` must be a function or named numeric coefficients.", cd,
+    list(x = "g"), "g", "x")
+  cx <- cd
+  cx$x <- as.character(cx$x)
+  e("cfair: column `x` must be numeric.", cx, list(x = "g"), "g", b)
+  cg <- cd
+  cg$g <- as.character(cg$g)
+  r <- cfair(cd, list(x = "g"), "g", b, link = "logit")
+  s <- cfair(cg, list(x = "g"), "g", b, link = "logit")
+  expect_identical(s$rows$diff, r$rows$diff)
+  expect_identical(s$cfdata$g, c("1", "1", "1", "0", "0", "0"))
+})
