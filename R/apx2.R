@@ -84,6 +84,27 @@
 #' or darken the day (Lee and Lee 2026 discuss both), which the exclusion
 #' restriction rules out by assumption.
 #'
+#' @section Setting and notation:
+#' The symbols above: places \eqn{i}{i}, days \eqn{t}{t}, plume
+#' \eqn{h_{it}}{h_it}, PM2.5 \eqn{p_{it}}{p_it}, season \eqn{s}{s},
+#' background \eqn{b_{it}}{b_it}, adjusted indicator \eqn{S_{it}}{S_it}
+#' and \eqn{spm_{it}}{spm_it}. With `by`, group \eqn{g}{g}: `smoke` is
+#' \eqn{\sum_{(i,t) \in g} S_{it}}{sum over g of S_it}, `bg` and `spm` the
+#' means over the group.
+#'
+#' @section Algorithm:
+#' (1) The season of each row (from `seas`, or the meteorological season
+#' of a date `day`). (2) For `"own"`, `"nbr"` and `spm`: per place and
+#' season, the mean, standard deviation (divisor \eqn{n - 1}{n - 1}) or
+#' median of PM2.5 over the days with \eqn{h = 0}{h = 0} (fewer than two
+#' such days is an error). (3) \eqn{S_{it}}{S_it} by the rule of `adj`;
+#' `"nbr"` looks up the neighbour's \eqn{S}{S} on the same day (`NA` when
+#' the neighbour has no row that day). (4) `spm`, the density indicators,
+#' and with `by` the group sums and means (rows in order of first
+#' appearance). For `cf = "childs"` the background of each place and
+#' month is the median over the three-year window, as above. \eqn{O(n \log
+#' n)}{O(n log n)}.
+#'
 #' @param data A data frame, one row per place and day.
 #' @param plume The name of the plume column (0 or 1).
 #' @param unit,day The names of the place and day columns.
@@ -211,6 +232,28 @@ smkiv <- function(
 #' \eqn{k}-th exposed day in a row against an unexposed day. Missing
 #' exposures and two rows of one place on one day are refused.
 #'
+#' @section Setting and notation:
+#' Places \eqn{i}{i}, days \eqn{t}{t} (numbers, or dates as day counts),
+#' \eqn{x_{it}}{x_it} the exposure (`var`), \eqn{e_{it}}{e_it},
+#' \eqn{r_{it}}{r_it}, \eqn{c}{c} and \eqn{\delta}{step} as above; the
+#' indicators are \eqn{1\{r_{it} = k\}}{1{r_it = k}}, \eqn{k < c}{k < c},
+#' and \eqn{1\{r_{it} \ge c\}}{1{r_it >= c}}.
+#'
+#' @section Algorithm:
+#' In the core, each row's run is the recursion above, with the run of the
+#' row of the same place on day \eqn{t - \delta}{t - step} (0 when there is
+#' none), taken in day order within each place; the indicators are
+#' then formed, and `runfx()` fits them with `est` and the arguments in
+#' `...`, reporting their rows (`rr` = \eqn{e^{\hat\beta_k}}{exp(b_k)} for
+#' [ppmlfe()]). \eqn{O(n \log n)}{O(n log n)}.
+#'
+#' @section Assumptions:
+#' The effect of an exposed day depends on how many exposed days came
+#' just before, and on nothing longer ago; the indicators are compared
+#' with unexposed days of the same place and period, so slow trends must
+#' be absorbed by the effects. The day spacing must be regular: a gap in
+#' the data is read as an unexposed day.
+#'
 #' @inheritParams smkiv
 #' @inheritParams dosebin
 #' @param unit,day The names of the place and day columns (days numbers or
@@ -325,6 +368,30 @@ print.runfx <- function(x, ...) {
 #' with too few clusters) the test is not computed: `NA`, with a warning.
 #' A small p-value says the effects differ between levels; it does not say
 #' why (the levels may differ in more than the moderator).
+#'
+#' @section Setting and notation:
+#' Levels \eqn{l = 1, \dots, K}{l = 1, ..., K} of the moderator `mod`
+#' (sorted), \eqn{b_l}{b_l} the effect of the exposure in level
+#' \eqn{l}{l}, \eqn{b = (b_1, \dots, b_K)}{b = (b_1, ..., b_K)}, \eqn{V}{V}
+#' its covariance, \eqn{R}{R} the \eqn{K - 1}{K - 1} by \eqn{K}{K}
+#' difference matrix above.
+#'
+#' @section Algorithm:
+#' `"inter"`: the exposure (and with an instrumental-variable estimator
+#' each instrument) is replaced by its products with the level
+#' indicators, and `est` fitted once; \eqn{b}{b} and \eqn{V}{V} are the
+#' rows of those products and their block of the fit's covariance.
+#' `"split"`: `est` is fitted on each level's rows, and \eqn{V}{V} is
+#' diagonal. Then \eqn{W}{W} by a solve of \eqn{R V R^\top}{R V t(R)}
+#' (rank checked) and \eqn{p = P(\chi^2_{K-1} \ge W)}{p = P(chi2_(K-1) >=
+#' W)}.
+#'
+#' @section Assumptions:
+#' The test is asymptotic (chi-squared) and valid when \eqn{V}{V} is a
+#' consistent covariance of \eqn{b}{b}: with `"split"` that requires the
+#' levels' estimates to be independent (no cluster in two levels); with
+#' `"inter"` the shared coefficients and effects are assumed the same in
+#' every level.
 #'
 #' @inheritParams dosebin
 #' @param var The name of the exposure (a regressor `x` or endogenous
@@ -487,6 +554,32 @@ print.hetfx <- function(x, ...) {
 #' that design is this one with `unit` the tract, `strat = "ymw"`, `lagv`
 #' and `lag` for the lag and `ns = c(rh = 3)`, its coefficients the log
 #' odds ratios.
+#'
+#' @section Setting and notation:
+#' Places \eqn{i}{i}, days \eqn{t}{t}, strata \eqn{s(i, t)}{s(i, t)} (place
+#' by year by month, and by weekday for `"ymw"`), \eqn{\alpha_s}{a_s} the
+#' stratum effects, \eqn{x_{it}}{x_it} the exposures and controls (after
+#' the lags and moving averages above), \eqn{\beta}{beta} their
+#' coefficients; clusters the calendar year-months unless `clus` is given.
+#'
+#' @section Algorithm:
+#' (1) The strata from the dates. (2) The lagged columns
+#' \eqn{x_{i,t-L}}{x_i,t-L} and the moving averages over days \eqn{t - k +
+#' 1, \dots, t}{t - k + 1, ..., t} of the same place, a row lacking one of
+#' those days dropped. (3) The spline columns of `ns`. (4) `est` with the
+#' stratum as the one absorbed effect (and the offset), its standard
+#' errors as chosen; [ppmlfe()] drops strata whose counts are all 0, which
+#' carry no information on \eqn{\beta}{beta} in the conditional model
+#' either.
+#'
+#' @section Assumptions:
+#' Within a stratum, the counts of a place depend on the exposure only
+#' through \eqn{x_{it}^\top \beta}{t(x_it) beta}, on the log scale, and the
+#' rest of their daily variation is unrelated to the exposure (controls
+#' for weather and holidays). Time-varying confounders within a month and
+#' carry-over of exposure beyond the lags modelled bias the estimate. The
+#' stratum design avoids overlap bias of other referent schemes; it does
+#' not remove autocorrelation, which the clustered errors allow for.
 #'
 #' @inheritParams smkiv
 #' @inheritParams jntx
@@ -656,6 +749,28 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #' `"linear"`) are all 0; a small p-value says the effect of one exposure
 #' changes with the level of the other.
 #'
+#' @section Setting and notation:
+#' \eqn{x_1, x_2}{x1, x2} the two exposures, \eqn{a(\cdot)}{a(.)} and
+#' \eqn{c(\cdot)}{c(.)} their bases, \eqn{f}{f} the regressors,
+#' \eqn{\beta}{beta} their coefficients and \eqn{V}{V} the covariance of
+#' the fit; quantiles are type 7 (`quantile()`'s default) of the rows used.
+#'
+#' @section Algorithm:
+#' The knots from the quantiles, the two bases and their products as
+#' columns, one fit by `est` (with `...`), then each contrast \eqn{d}{d}
+#' and \eqn{\hat\Delta, \mathrm{se}}{Delta, se} as above, and the Wald
+#' statistic \eqn{\hat\beta_I^\top V_I^{-1} \hat\beta_I}{t(b_I) V_I^-1 b_I}
+#' of the product block \eqn{I}{I} against \eqn{\chi^2}{chi2} on its
+#' size. The intervals use 1.96, whatever `level` the fit had.
+#'
+#' @section Assumptions:
+#' The surface is a fixed regression spline: with few knots it can miss
+#' sharp features, and it is not penalised, so with many knots it is
+#' noisy. Effects far from the bulk of the joint distribution of
+#' \eqn{(x_1, x_2)}{(x1, x2)} are extrapolations. The interaction is on
+#' the log scale (multiplicative): no interaction there is not the absence
+#' of interaction on the additive scale.
+#'
 #' @inheritParams dosebin
 #' @param y The name of the count column.
 #' @param x1,x2 The names of the two exposures.
@@ -803,6 +918,27 @@ print.jntx <- function(x, ...) {
 #' effect is not a straight line in the exposure (a threshold, a
 #' plateau); it says nothing on where the bend is.
 #'
+#' @section Setting and notation:
+#' Bins \eqn{j = 1, \dots, K}{j = 1, ..., K} of the exposure \eqn{x}{x}:
+#' with `brk` the intervals \eqn{(c_{j-1}, c_j]}{(c_(j-1), c_j]} (the first
+#' closed on the left), otherwise those of the type-7 quantiles at \eqn{0,
+#' 1/q, \dots, 1}{0, 1/q, ..., 1}, \eqn{q}{q} = `nq` (tied quantiles
+#' merged, so fewer bins); \eqn{m_j}{m_j} the median of \eqn{x}{x} in bin
+#' \eqn{j}{j}, \eqn{r}{r} = `ref`.
+#'
+#' @section Algorithm:
+#' The bins are formed with `cut()`, the \eqn{K - 1}{K - 1} indicators
+#' (all but the reference) added to the controls, one fit by `est`, then
+#' the two Wald statistics from the fit's covariance of the indicators'
+#' coefficients. The reference bin is reported with `est` 0 and no
+#' standard error.
+#'
+#' @section Assumptions:
+#' The effect is taken as constant within a bin; the bins compare levels
+#' of the exposure among rows that differ in other ways too, so the
+#' controls and effects of the model carry the identification. The tests
+#' are asymptotic chi-squared tests.
+#'
 #' @param data A data frame.
 #' @param y The name of the outcome column.
 #' @param var The name of the exposure column.
@@ -909,6 +1045,24 @@ print.dosebin <- function(x, ...) {
 #' and \eqn{\min(1, m p_i)}{min(1, m p_i)} for Bonferroni. Reject at level
 #' \eqn{\alpha}{alpha}
 #' the outcomes with `padj` below \eqn{\alpha}{alpha}.
+#'
+#' @section Setting and notation:
+#' Outcomes \eqn{o = 1, \dots, m}{o = 1, ..., m} (`ys`), \eqn{\hat
+#' b_o}{b_o} the coefficient of `term` in the fit of outcome \eqn{o}{o},
+#' \eqn{p_o}{p_o} its p-value from that fit, \eqn{\tilde p_o}{p~_o} the
+#' adjusted value (`padj`).
+#'
+#' @section Algorithm:
+#' One fit of `est` per outcome with the same arguments, the rows of
+#' `term` collected, and `stats::p.adjust(p, adj)` applied to the
+#' \eqn{m}{m} p-values; an error in any fit stops the call.
+#'
+#' @section Assumptions:
+#' Holm and Bonferroni control the family-wise error rate whatever the
+#' dependence between the outcomes' tests; Benjamini-Hochberg controls the
+#' false discovery rate under independence or positive dependence of the
+#' tests. The fits are separate: no joint covariance of the estimates
+#' across outcomes is formed.
 #'
 #' @inheritParams dosebin
 #' @param ys The names of the outcome columns, one fit each.
