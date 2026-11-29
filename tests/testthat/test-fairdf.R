@@ -350,6 +350,8 @@ test_that("predictive values and their gaps follow their formulas", {
   q <- p
   q[g == "c"] <- 0
   u <- fairdf(q, g, y, base = "a")$tab
-  expect_true(is.nan(u$ppv[3]) && is.nan(u$dppv[3]) && is.nan(u$dppvlo[3]))
+  expect_true(is.nan(u$ppv[3]))
+  expect_true(is.nan(u$dppv[3]))
+  expect_true(is.nan(u$dppvlo[3]))
   expect_equal(u$npv[3], mean(y[g == "c"] == 0), tolerance = 1e-15)
 })

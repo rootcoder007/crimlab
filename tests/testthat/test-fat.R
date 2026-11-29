@@ -263,7 +263,8 @@ test_that("ssdup() refuses what it cannot group", {
 
 test_that("rndnum() refuses amounts whose digits a double does not hold", {
   expect_error(rndnum(c(1e15, 2e15, 1e300)),
-               "rndnum: `x` holds amounts of 2^53 / 10^dp or more", fixed = TRUE)
+               "rndnum: `x` holds amounts of 2^53 / 10^dp or more",
+               fixed = TRUE)
   expect_error(rndnum(c(1e14, 3), dp = 2), "2^53 / 10^dp", fixed = TRUE)
   expect_silent(r <- rndnum(c(1e13, 3), dp = 2))
   expect_identical(r$round$k, c(1, 1, 1))

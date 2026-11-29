@@ -44,12 +44,13 @@ test_that("vodtst(level = ) gives Woolf's interval and the Wald test", {
   expect_equal(s$adjhi, r$hi / c(1, 1.2, 1), tolerance = 1e-12)
   # no daylight stops: ratio 0, no interval
   z <- vodtst(c(x = 5, y = 0), c(x = 4, y = 3), level = 0.95)
-  expect_true(is.na(z$se[2]) && is.na(z$lo[2]))
+  expect_true(is.na(z$se[2]))
+  expect_true(is.na(z$lo[2]))
   # the one-table form gives the same
   t <- data.frame(night = night, day = day, row.names = names(day))
   expect_equal(vodtst(t, level = 0.9), r, tolerance = 1e-12)
-  expect_identical(names(vodtst(day, night)),
-                   c("group", "ref", "shday", "shnight", "ratio", "sign"))
+  expect_named(vodtst(day, night),
+               c("group", "ref", "shday", "shnight", "ratio", "sign"))
   expect_error(vodtst(day, night, level = 1), "`level` must be one number")
 })
 

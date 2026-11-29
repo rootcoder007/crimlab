@@ -51,7 +51,7 @@ test_that("hwex permutation p-value agrees with all pairings", {
   pr <- as.numeric(tb) / sum(tb)
   po <- pr[names(tb) == key(c(rbind(1:6, 7:12)))]
   pex <- sum(pr[pr <= po * (1 + 1e-7)])
-  expect_true(pex < 0.5)
+  expect_lt(pex, 0.5)
   expect_lt(abs(r[["p"]] - pex), 4 * sqrt(pex * (1 - pex) / 5000))
   expect_identical(r[["mthd"]], "perm")
   expect_equal(r[["se"]], sqrt(r[["p"]] * (1 - r[["p"]]) / 5000))

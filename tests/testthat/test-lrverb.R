@@ -29,7 +29,8 @@ test_that("lrverb grades Jeffreys's scale of Table 1.1", {
 
 test_that("lrverb keeps NA and refuses bad input", {
   r <- lrverb(c(NA, 5))
-  expect_true(is.na(r[["grade"]][1]) && is.na(r[["words"]][1]))
+  expect_true(is.na(r[["grade"]][1]))
+  expect_true(is.na(r[["words"]][1]))
   expect_error(lrverb(-1), "lrverb: `lr` must be numbers from 0", fixed = TRUE)
   expect_error(lrverb("a"), "lrverb: `lr`", fixed = TRUE)
   expect_error(lrverb(1, "x"), "lrverb: `scale` must be one of", fixed = TRUE)

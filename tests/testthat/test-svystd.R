@@ -161,8 +161,8 @@ test_that("bad input is refused in words", {
 })
 
 test_that("strata of one unit and mean bootstrap weights", {
-  st <- ifelse(d$block == 18, "lone", ifelse(d$block == 17, "lone2",
-                                             d$region))
+  st <- ifelse(d$block == 17, "lone2", d$region)
+  st <- ifelse(d$block == 18, "lone", st)
   f <- function(...) {
     svystd(d$v, d$w, d$age, d$sex, c(a1 = 3, a2 = 5, a3 = 2), st, d$block,
            ...)$est$se
@@ -189,15 +189,15 @@ test_that("the documented influence values and intervals, literally", {
               ref = "f", per = 100)
   s <- pop / sum(pop)
   cellsum <- function(v, g) tapply(v[d$sex == g], d$age[d$sex == g], sum)
-  z <- sapply(c("f", "m"), function(g) {
+  z <- vapply(c("f", "m"), function(g) {
     den <- cellsum(d$w, g)
     rate <- cellsum(d$w * d$v, g) / den
     ifelse(d$sex == g,
            s[d$age] * d$w * (d$v - rate[d$age]) / den[d$age], 0)
-  })
-  R <- sapply(c("f", "m"), function(g) {
+  }, numeric(nrow(d)))
+  R <- vapply(c("f", "m"), function(g) {
     sum(s * cellsum(d$w * d$v, g) / cellsum(d$w, g))
-  })
+  }, 0)
   dv <- function(u) {
     v <- 0
     for (h in unique(d$region)) {

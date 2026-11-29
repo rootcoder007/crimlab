@@ -129,7 +129,7 @@ test_that("medpth: regression forms against lm()", {
   gv[colnames(X) == "gs"] <- 1
   expect_equal(s$se[s$effect == "cde"][1], sqrt(sum((P %*% gv)^2)),
                tolerance = 1e-10)
-  expect_identical(names(r$coef), c("out", "med"))
+  expect_named(r$coef, c("out", "med"))
 })
 
 test_that("medpth: plug and reg agree on a saturated binary model", {

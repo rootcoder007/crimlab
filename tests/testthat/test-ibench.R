@@ -171,7 +171,7 @@ test_that("officers who work in one place are benchmarked on it", {
   pr <- sample(1:8, n, TRUE)
   off <- paste0("p", pr, "o", sample(1:5, n, TRUE))
   y <- rbinom(n, 1, 0.2 + 0.03 * pr)
-  xp <- sapply(2:8, function(k) as.numeric(pr == k))
+  xp <- vapply(2:8, function(k) as.numeric(pr == k), numeric(n))
   expect_warning(r <- ibench(y, off, xp)$tab,
                  "ibench: 40 officer(s) have stops that the circumstances",
                  fixed = TRUE)

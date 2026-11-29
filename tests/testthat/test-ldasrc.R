@@ -29,18 +29,18 @@ test_that("ldasrc: losses and disparities by hand", {
   n <- 200
   g <- sample(c("x", "y", "z"), n, TRUE)
   y <- rbinom(n, 1, 0.4)
-  P <- sapply(1:4, function(k) {
+  P <- vapply(1:4, function(k) {
     plogis(qlogis(0.4) + 1.5 * (y - 0.4) + rnorm(n, 0, k / 2) +
              0.3 * k * (g == "z"))
-  })
+  }, numeric(n))
   colnames(P) <- paste0("s", 1:4)
   r <- ldasrc(P, y, g, eps = 0.02, disp = "dp", base = "y")
   br <- colMeans((P - y)^2)
   expect_equal(r$tab$loss, unname(br), tolerance = 1e-14)
   dec <- P >= 0.5
   rate <- function(j, l) mean(dec[g == l, j])
-  gx <- sapply(1:4, function(j) rate(j, "x") - rate(j, "y"))
-  gz <- sapply(1:4, function(j) rate(j, "z") - rate(j, "y"))
+  gx <- vapply(1:4, function(j) rate(j, "x") - rate(j, "y"), 0)
+  gz <- vapply(1:4, function(j) rate(j, "z") - rate(j, "y"), 0)
   expect_equal(unname(r$gaps), unname(cbind(gx, gz)), tolerance = 1e-14)
   expect_equal(r$tab$disp, ifelse(abs(gx) >= abs(gz), gx, gz))
   near <- br <= min(br) + 0.02
@@ -52,8 +52,8 @@ test_that("ldasrc: losses and disparities by hand", {
   dc <- P >= 0.4
   expect_equal(rc$tab$loss, unname(colMeans(dc * (1 - y) + 3 * (1 - dc) * y)))
   ry <- function(j, l) mean(dc[g == l, j])
-  di <- cbind(sapply(1:4, function(j) ry(j, "y") / ry(j, "x")),
-              sapply(1:4, function(j) ry(j, "z") / ry(j, "x")))
+  di <- cbind(vapply(1:4, function(j) ry(j, "y") / ry(j, "x"), 0),
+              vapply(1:4, function(j) ry(j, "z") / ry(j, "x"), 0))
   expect_equal(unname(rc$gaps), unname(di), tolerance = 1e-14)
   o <- sample(n)
   expect_equal(ldasrc(P[o, ], y[o], g[o], eps = 0.02, disp = "dp",

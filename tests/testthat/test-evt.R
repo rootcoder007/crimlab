@@ -395,7 +395,7 @@ test_that("cmprk: agrees with survival and cmprsk on synthetic data", {
 
 test_that("cmprk: order, labels, one cause, edge cases", {
   r <- cmprk(c2t, c2c, c2g)
-  o <- c(24:1)
+  o <- 24:1
   q <- cmprk(c2t[o], c2c[o], c2g[o])
   expect_equal(q$cif, r$cif)
   expect_equal(q$test, r$test)
@@ -571,7 +571,8 @@ test_that("rskval: counts, levels, ties and degenerate groups", {
   s <- rskval(c(0.1, 0.2, 0.8, 0.9), c(0, 0, 1, 1))
   expect_equal(s$auc$auc, 1)
   expect_equal(s$auc$se, 0)
-  expect_true(is.na(s$auc$lo) && is.na(s$cal$slope))
+  expect_true(is.na(s$auc$lo))
+  expect_true(is.na(s$cal$slope))
   # a group with one outcome only: NA, not an error
   o <- rskval(c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7), c(0, 1, 0, 1, 1, 1),
               grp = c("a", "a", "a", "a", "b", "b"))
@@ -588,7 +589,7 @@ test_that("rskval: counts, levels, ties and degenerate groups", {
     grDevices::dev.off()
     unlink(pf)
   })
-  expect_identical(names(plot(r)), names(r$tab))
+  expect_named(plot(r), names(r$tab))
   expect_identical(nrow(plot(lv)), 4L)
 })
 
@@ -1138,7 +1139,7 @@ test_that("coxphr: absolute risk at given times and covariates", {
                tolerance = 1e-9)
   expect_equal(r$risk$risk, c(0.1699526506, 0.7147461210),
                tolerance = 1e-8)
-  expect_identical(names(r$risk), c("strata", "row", "time", "lp", "risk"))
+  expect_named(r$risk, c("strata", "row", "time", "lp", "risk"))
   lp <- sum(c(1, 30) * r$coef$est)
   expect_equal(r$risk$lp, c(lp, lp))
   expect_equal(r$risk$risk, 1 - exp(-r$base$haz[c(3, 5)] * exp(lp)))
@@ -1427,7 +1428,8 @@ test_that("rskval: weighting recovers what dropping loses", {
   G <- prodlim::prodlim(prodlim::Hist(tm, ev) ~ 1, reverse = TRUE)
   gm <- function(u) stats::predict(G, times = u - 1e-9)
   y1 <- ev == 1 & tm <= 2
-  w <- ifelse(y1, 1 / vapply(tm, gm, 0), ifelse(tm > 2, 1 / gm(2), 0))
+  w <- ifelse(tm > 2, 1 / gm(2), 0)
+  w <- ifelse(y1, 1 / vapply(tm, gm, 0), w)
   r <- rskval(p[1:300], time = tm, event = ev, at = 2)
   expect_equal(r$brier$brier, sum(w * (p[1:300] - y1)^2) / sum(w),
                tolerance = 1e-10)
@@ -1512,7 +1514,8 @@ test_that("cmprk: Gray's score and covariance, term by term", {
     })
     b <- ifelse(Sp[, l] > 0, 1 - (1 - F0) / Sp[, l], 0)
     ml <- Sm[, l] * rowSums(h)
-    tau <- ifelse(D <= 1, 1, ifelse(ml > 1, pmax(ml - D, 0) / (ml - 1), 0))
+    tau <- ifelse(ml > 1, pmax(ml - D, 0) / (ml - 1), 0)
+    tau <- ifelse(D <= 1, 1, tau)
     v1 <- ifelse(h[, l] > 0, dF / h[, l], 0) * tau
     dl <- dk[, l] + oo[, l]
     v2 <- ifelse(nn[, l] > dl,
@@ -1655,7 +1658,9 @@ test_that("rskval: separation leaves the calibration line NA", {
   y <- c(0, 0, 1, 0, 1)
   r <- rskval(p, y)$cal
   # the scores order the outcomes perfectly: no finite maximum
-  expect_true(is.na(r$int) && is.na(r$slope) && is.na(r$intlo))
+  expect_true(is.na(r$int))
+  expect_true(is.na(r$slope))
+  expect_true(is.na(r$intlo))
   # calibration in the large still has one: an intercept with an offset
   f <- suppressWarnings(glm(y ~ 1, binomial, offset = qlogis(p)))
   expect_equal(r$citl, unname(coef(f)), tolerance = 1e-8)
@@ -1701,7 +1706,8 @@ test_that("rskval: alt, the other measure by bin and group, by hand", {
   expect_null(rskval(s, y, alt = a)$altdif)
   h <- rskval(s, time = c(1, 9, 2, 3, 8, 9, 1, 2, 7, 9),
               event = c(1, 0, 1, 0, 1, 0, 1, 1, 0, 1), at = 5, alt = a)
-  expect_true(all(is.na(h$alt$se)) && all(!is.na(h$alt$mean)))
+  expect_true(all(is.na(h$alt$se)))
+  expect_false(anyNA(h$alt$mean))
   expect_error(rskval(s, y, alt = a[-1]), "`alt` must have one value per row")
   expect_error(rskval(s, y, alt = c(NA, a[-1])), "`alt` must be finite")
 })

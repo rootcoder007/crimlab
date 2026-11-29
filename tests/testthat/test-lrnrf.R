@@ -41,12 +41,13 @@ test_that("rfcls: one tree on all rows is the tree of cartr", {
   a <- rfcls(d$x[i, ], d$y[i], nbag = table(d$y[i]), repl = FALSE,
              ntree = 1, mtry = 6, keep = TRUE)
   b <- cartr(d$x[i, ], d$y[i], minsplit = 2, minbkt = 1, cp = 0)
-  expect_identical(length(a$mdl$var), nrow(b$tree))
+  expect_length(a$mdl$var, nrow(b$tree))
   expect_identical(predict(a, d$x), predict(b, d$x))
   expect_identical(sort(a$mdl$cut[a$mdl$var >= 0]),
                    sort(b$tree$cut[b$tree$var != "<leaf>"]))
   # every row in the bag: no out-of-bag vote
-  expect_true(all(a$noob == 0L) && all(is.na(a$class)))
+  expect_true(all(a$noob == 0L))
+  expect_true(all(is.na(a$class)))
   # the same with a categorical column and three classes
   set.seed(3)
   # (distinct values of z, so that every leaf is of one class and cartr
@@ -144,9 +145,13 @@ test_that("rfcls: bags that favour a class move the table (Berk)", {
   b <- rate(c(none = 250, fail = 250))
   c3 <- rate(c(none = 100, fail = 400))
   # more failures in a bag: fewer missed failures, more false alarms
-  expect_true(a["fn"] > b["fn"] && b["fn"] > c3["fn"])
-  expect_true(a["fp"] < b["fp"] && b["fp"] < c3["fp"])
-  expect_true(a["ratio"] < 1 && b["ratio"] > 1 && c3["ratio"] > 10)
+  expect_gt(a["fn"], b["fn"])
+  expect_gt(b["fn"], c3["fn"])
+  expect_lt(a["fp"], b["fp"])
+  expect_lt(b["fp"], c3["fp"])
+  expect_lt(a["ratio"], 1)
+  expect_gt(b["ratio"], 1)
+  expect_gt(c3["ratio"], 10)
   # randomForest(strata = y, sampsize = nb), 300 trees: FN 266, 113, 34
   # and FP 58, 308, 804
   near(unname(c(a["fn"], b["fn"], c3["fn"])), c(266, 113, 34) / 438, 0.04)

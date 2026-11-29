@@ -181,7 +181,7 @@ test_that("synthc(x =): the weights solve the augmented problem", {
   # the matched matrix written out from the help's definition
   pre <- d$year < 2019
   ym <- matrix(d$rate[pre], ncol = 8)
-  xb <- apply(xm[pre, ], 2, function(z) tapply(z, d$town[pre], mean))
+  xb <- apply(xm[pre, ], 2, tapply, d$town[pre], mean)
   xs <- sweep(xb, 2, apply(xb, 2, sd), "/") %*% diag(sqrt(c(2, 0.5)))
   a <- rbind(ym[, -1], t(xs[-1, ]))
   b <- c(ym[, 1], xs[1, ])

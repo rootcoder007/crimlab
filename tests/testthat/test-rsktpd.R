@@ -12,7 +12,7 @@ test_that("37 items, 31 for development, 31 for validation", {
                c("10a", "10b", "14a", "14b", "15a", "15b"))
   expect_equal(r$tab$item[r$tab$study == "V"],
                c("10c", "10e", "12", "13c", "17", "19a"))
-  expect_equal(length(unique(sub("[a-z]$", "", r$tab$item))), 22L)
+  expect_length(unique(sub("[a-z]$", "", r$tab$item)), 22L)
   expect_equal(r$miss, r$tab$item[r$tab$need])
 })
 
@@ -26,7 +26,7 @@ test_that("reported items are recorded and the rest listed", {
   # item 17 is for validation: kept, not needed
   expect_true(r$tab$done[r$tab$item == "17"])
   expect_false(r$tab$need[r$tab$item == "17"])
-  expect_equal(length(r$miss), 31L - 3L)
+  expect_length(r$miss, 31L - 3L)
   expect_false(any(c("1", "10b", "16") %in% r$miss))
   expect_output(print(r), "3 of 31 items reported")
 })

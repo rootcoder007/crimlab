@@ -410,7 +410,8 @@ test_that("lftab(q = ) builds the table from conditional probabilities", {
                c(0.4 / (3 * 0.8), 0.3 / (3 * 0.85), 0.25 / (6 * 0.875)),
                tolerance = 1e-14)
   expect_true(is.na(r$tab$hazard[4]))
-  expect_true(all(is.na(r$tab$se)) && all(is.na(r$tab$events)))
+  expect_true(all(is.na(r$tab$se)))
+  expect_true(all(is.na(r$tab$events)))
   # the q of a table of counts give its survival, hazard and median
   br <- c(0, 3, 6, 12, 24, Inf)
   e <- lftab(br, c(40, 30, 20, 10, 5), c(2, 2, 3, 3, 4))

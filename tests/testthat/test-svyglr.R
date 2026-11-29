@@ -205,8 +205,8 @@ test_that("separation, non-convergence and bad input are refused", {
 })
 
 test_that("strata of one unit: fail, certainty, adjust as in survey", {
-  st <- ifelse(d$block == 18, "lone", ifelse(d$block == 17, "lone2",
-                                             d$region))
+  st <- ifelse(d$block == 17, "lone2", d$region)
+  st <- ifelse(d$block == 18, "lone", st)
   f <- function(...) {
     svyglr(d$yg, d[c("a", "sex")], d$w, st, d$block, ...)
   }

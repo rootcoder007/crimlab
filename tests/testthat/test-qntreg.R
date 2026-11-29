@@ -141,7 +141,7 @@ test_that("qntreg() equals quantreg::rq() on data without ties", {
   expect_lt(max(abs(ri$coef$se / si$coefficients[, 2] - 1)), 0.35)
   # and where the data have ties the objective is no worse than rq()'s
   yt <- round(y)
-  rt <- qntreg(yt, x[c("c")], tau = 0.5, se = "iid")
+  rt <- qntreg(yt, x["c"], tau = 0.5, se = "iid")
   ft <- suppressWarnings(quantreg::rq(yt ~ c, 0.5, x))
   expect_lte(rt$fit$obj, ft$rho + 1e-9)
 })
@@ -322,7 +322,7 @@ test_that("qntreg() takes factors and matrices; exact fits", {
   expect_equal(p$fit$obj, c(0, 0), tolerance = 1e-10)
   expect_equal(p$fit$r1, c(1, 1))
   expect_true(all(is.na(p$coef$se)))
-  expect_true(any(grepl("no standard errors", p$notes)))
+  expect_true(any(grepl("no standard errors", p$notes, fixed = TRUE)))
   pn <- qntreg(y, d["x1"], tau = 0.5, se = "nid")
   expect_true(all(is.na(pn$coef$se)))
   # a constant outcome: nothing to explain
@@ -392,5 +392,5 @@ test_that("plot.qntreg() and print.qntreg() show the process", {
   expect_identical(q, r)
   expect_match(out[1], "qntreg: quantile regression, 61 rows")
   expect_true(any(grepl("^R1: ", out)))
-  expect_true(any(grepl("equal slopes across tau: Wald", out)))
+  expect_true(any(grepl("equal slopes across tau: Wald", out, fixed = TRUE)))
 })

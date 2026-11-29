@@ -10,7 +10,8 @@ test_that("rcours: the worked example", {
   expect_equal(unname(r$delta[1, ]), c(0, 0.25), tolerance = 1e-14)
   expect_equal(r$tab$cost, 0.25, tolerance = 1e-14)
   expect_equal(r$tab$new, 0, tolerance = 1e-14)
-  expect_true(r$tab$flag && r$tab$feasible)
+  expect_true(r$tab$flag)
+  expect_true(r$tab$feasible)
   s <- rcours(c(prior = 4, prog = 0), c(prior = 0.3, prog = -0.8), b = -1,
               act = "prog", step = c(0, 1))
   expect_equal(unname(s$delta[1, ]), c(0, 1))
@@ -55,11 +56,11 @@ test_that("rcours: whole steps against a brute-force search", {
     ok <- s + g %*% w <= 1e-12
     if (s <= 0) {
       expect_equal(r$tab$cost, 0)
-    } else if (!any(ok)) {
-      expect_false(r$tab$feasible)
-    } else {
+    } else if (any(ok)) {
       expect_equal(r$tab$cost, min(abs(g[ok, , drop = FALSE]) %*% cc),
                    tolerance = 1e-12)
+    } else {
+      expect_false(r$tab$feasible)
     }
   }
 })

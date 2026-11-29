@@ -74,7 +74,8 @@ test_that("failed resamples are dropped and counted; refusals", {
   }
   perf <- function(m, d) mean(abs(d$y - m))
   r <- optbs(fit, perf, d, nboot = 40, seed = 5)
-  expect_true(r$nok < 40 && r$nok > 0)
+  expect_lt(r$nok, 40)
+  expect_gt(r$nok, 0)
   expect_equal(sum(is.na(r$rep[, 1])), 40 - r$nok)
   expect_equal(r$perf$opt, mean(r$rep[!is.na(r$rep[, 1]), 1]),
                tolerance = 1e-14)

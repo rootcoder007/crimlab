@@ -55,7 +55,7 @@ test_that("blfeat sequence averages by hand", {
   sa <- c(mean(c(1, 6, 11, 16)), mean(c(5, 10, 15, 4)),
           mean(c(9, 14, 3, 8)), mean(c(13, 2, 7, 12)))
   expect_equal(unname(r$sa), sa)
-  expect_identical(names(r$sa), as.character(0:3))
+  expect_named(r$sa, as.character(0:3))
   expect_equal(r$sam, max(sa))
   scr <- matrix(0.1, 6, 6)
   scr[cbind(1:6, c(3:6, 1:2))] <- 0.8

@@ -4,7 +4,7 @@
 # functions had before the core drew for them.
 
 rdraw <- function(kind, seed, k, a, b = 0) {
-  .Call(crimlab:::C_clab_r_rdraw, kind, seed, as.integer(k), a, b)
+  .Call(C_clab_r_rdraw, kind, seed, as.integer(k), a, b)
 }
 
 test_that("the core's samplers draw what R draws after set.seed()", {

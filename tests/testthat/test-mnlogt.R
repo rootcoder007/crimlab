@@ -392,6 +392,6 @@ test_that("print.mnlogt() shows the fit", {
   expect_identical(p, r)
   expect_match(out[1], "mnlogt: multinomial logit, 300 rows, 3 categories")
   expect_match(out[1], "reference warn")
-  expect_true(any(grepl("McFadden R2", out)))
-  expect_true(any(grepl("clustered, 25 clusters", out)))
+  expect_true(any(grepl("McFadden R2", out, fixed = TRUE)))
+  expect_true(any(grepl("clustered, 25 clusters", out, fixed = TRUE)))
 })
