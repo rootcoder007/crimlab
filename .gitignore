@@ -12,3 +12,5 @@ __pycache__/
 *.o
 *.pyc
 cli/build/
+py/docs/_build/
+py/docs/_gen/

@@ -24,6 +24,16 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+# the manual (py/docs, dev/pydoc.sh); the package itself needs nothing
+docs = [
+    "sphinx==9.2.0",
+    "furo==2025.12.19",
+    "myst-parser==5.2.0",
+    "sphinxcontrib-bibtex==2.7.0",
+    "sphinx-copybutton==0.5.2",
+]
+
 [project.urls]
 Homepage = "https://crimlab.dev/"
 Repository = "https://github.com/rootcoder007/crimlab"
