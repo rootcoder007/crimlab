@@ -1073,6 +1073,8 @@
     {"rfprd", "Base", "centred_sum"},
     {"rfprd", "Nr5", "clog_scale"},
     {"rfprd", "Nr5", "clog_order"},
+    {"rfprd", "Nr7", "walk_ends"},
+    {"lrprd", "Nr7", "walk_ends"},
     {"pswppod", "Nr6", "simp_const"},
     {"pswppod", "Base", "one_sub_prod_mem"},
     {"pswppod", "Nr6", "simp_mem"},
