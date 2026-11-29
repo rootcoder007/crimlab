@@ -248,4 +248,57 @@ test_that("scboot() aligns each Basic Space replicate's sign", {
   expect_identical(sign(r$lo), sign(w))
   expect_identical(sign(r$hi), sign(w))
   expect_identical(sign(r$mean), sign(w))
+  # the Procrustean similarity transformation (Jacoby and Armstrong 2014,
+  # p. 271) makes each replicate the least-squares fit of the full-data
+  # positions by s T y + t: its centroid is theirs and the residual is
+  # orthogonal to it
+  expect_equal(r$est, w, tolerance = 1e-12)
+  expect_identical(dim(r$reps), c(30L, length(w)))
+  for (b in 1:30) {
+    v <- r$reps[b, ]
+    expect_equal(mean(v), mean(w), tolerance = 1e-12)
+    expect_lt(abs(sum((w - v) * (v - mean(v)))), 1e-10)
+  }
+  # the summaries are those of the aligned replicates, and the region is
+  # the ellipse (z - est)^2 / S = qchisq(0.95, 1) in one dimension
+  expect_equal(r$se, apply(r$reps, 2, sd), tolerance = 1e-12)
+  expect_equal(r$mean, colMeans(r$reps), tolerance = 1e-12)
+  expect_equal(r$lo, apply(r$reps, 2, quantile, 0.025, names = FALSE),
+               tolerance = 1e-12)
+  q <- sqrt(qchisq(0.95, 1))
+  expect_equal(r$elo, w - q * r$se, tolerance = 1e-12)
+  expect_equal(r$ehi, w + q * r$se, tolerance = 1e-12)
+})
+
+test_that("cmdsf() reproduces Borg and Groenen's classical scaling example", {
+  # Borg and Groenen (2005), section 12.2, pp. 263-264: the first four
+  # faces of their Table 4.4; the book prints two decimals
+  D <- matrix(c(0, 4.05, 8.25, 5.57,
+                4.05, 0, 2.54, 2.69,
+                8.25, 2.54, 0, 2.11,
+                5.57, 2.69, 2.11, 0), 4)
+  r <- cmdsf(D, ndim = 2)
+  bk <- matrix(c(20.52, 1.64, -18.08, -4.09,
+                 1.64, -0.83, 2.05, -2.87,
+                 -18.08, 2.05, 11.39, 4.63,
+                 -4.09, -2.87, 4.63, 2.33), 4)
+  expect_lt(max(abs(r$B - bk)), 0.006)
+  expect_lt(max(abs(r$eigen - c(35.71, 3.27))), 0.006)
+  xb <- matrix(c(4.62, 0.09, -3.63, -1.08, 0.07, -1.11, -0.34, 1.38), 4)
+  expect_lt(max(abs(abs(r$coords) - abs(xb))), 0.006)
+  # Lambda = 35.71, 3.27, 0, -5.57: fit = (35.71 + 3.27) / 44.55
+  expect_lt(abs(r$fit - (35.71 + 3.27) / (35.71 + 3.27 + 5.57)), 1e-3)
+  # stress is the root of eq. 11.1 with w_ij = 1, here over i < j
+  dh <- as.matrix(dist(r$coords))
+  u <- upper.tri(D)
+  expect_equal(r$stress, sqrt(sum((D[u] - dh[u])^2) / sum(D[u]^2)),
+               tolerance = 1e-12)
+  # a pair of dissimilarity 0 has weight 0 in both sums
+  D0 <- D
+  D0[1, 2] <- D0[2, 1] <- 0
+  r0 <- cmdsf(D0, ndim = 2)
+  d0 <- as.matrix(dist(r0$coords))
+  k <- u & D0 > 0
+  expect_equal(r0$stress, sqrt(sum((D0[k] - d0[k])^2) / sum(D0[k]^2)),
+               tolerance = 1e-12)
 })
