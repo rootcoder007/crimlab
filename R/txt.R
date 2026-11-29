@@ -20,7 +20,9 @@
 #' @param x A character vector (other types are converted with
 #'   [as.character()]).
 #' @return A character vector the length of `x`, holding only printable
-#'   ASCII (bytes 32 to 126).
+#'   ASCII (bytes 32 to 126); names and other attributes of `x` are
+#'   dropped. Example: `toascii(c("Se\u00e1n", NA, "a\tb"))` is
+#'   `c("Sean", "", "ab")`.
 #' @seealso [asciifb()] to transliterate only when needed, [wrtxtfb()] to
 #'   write text.
 #' @examples
@@ -50,7 +52,9 @@ toascii <- function(x) {
 #' @param force `TRUE` transliterates every element; `FALSE` (the default)
 #'   only those that are not valid UTF-8. Anything but `TRUE` counts as
 #'   `FALSE`.
-#' @return A character vector the length of `x`.
+#' @return A character vector the length of `x` (names and other
+#'   attributes dropped): the valid UTF-8 elements unchanged, the others
+#'   (or all, with `force = TRUE`) as [toascii()] gives them.
 #' @seealso [toascii()].
 #' @examples
 #' asciifb("\u00c1ngela")
@@ -81,14 +85,14 @@ asciifb <- function(x, force = FALSE) {
 #' whatever the session locale and its line endings are `"\n"` on every
 #' platform. An existing file is overwritten. A missing element is written
 #' as the two letters `NA`, and an empty `text` writes a file holding a
-#' single newline. A `path` that is not one non-empty string is refused
-#' before anything is written; a directory that does not exist is an error
-#' of the write.
+#' single newline. A `path` that is not one non-empty string, or whose
+#' directory does not exist, is refused before anything is written.
 #'
 #' @param text The lines; [as.character()] converts any other type.
 #' @param path The file, one non-empty string; its directory must exist.
 #'   A name with no suffix is given `.txt`.
-#' @return The path written, invisibly.
+#' @return The path written (one string, `path` with `.txt` appended when
+#'   it had no suffix), invisibly.
 #' @seealso [toascii()].
 #' @examples
 #' p <- wrtxtfb(c("line one", "line two"), tempfile(fileext = ".txt"))
