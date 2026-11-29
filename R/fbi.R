@@ -357,9 +357,19 @@ fbiblk <- function(
 #' package writes offence elsewhere.
 #'
 #' @param tabs The tables of one download: a named list of data frames.
+#'   Nothing is fetched: the files are read by the caller ([fbiblk()]
+#'   gives their address).
 #' @param unit `"offense"` (the default), `"incident"` or `"victim"`.
-#' @return A data frame at the unit, with the attribute `unmatched`, a
-#'   named integer vector.
+#' @return A data frame at the unit, one row per row of the unit's table
+#'   (`incident`, `offense`, or `victim_offense` for `"victim"`) in that
+#'   table's order: its own columns with their types as given, then the
+#'   offense's name columns (character), the counts (`noff`, `nvic`,
+#'   `nofr`, `narr`, `nprop`: integer numbers of rows of that segment with
+#'   the same key) and the columns of the joined tables. The attribute
+#'   `unmatched` is a named integer vector, in the order `incident`,
+#'   `offense`, `victim`, `label`, `segment`. For `"offense"` and
+#'   `"victim"` the attribute `nolab` (integer, equal to
+#'   `unmatched["label"]`) is also left on the result.
 #' @references
 #'   Federal Bureau of Investigation (2025). *2025.0 National
 #'   Incident-Based Reporting System User Manual* (document date
