@@ -1547,6 +1547,16 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
     The arguments and the result are those of R's ``dkfig()``: see its help
     page.
 
+    Notes
+    -----
+    With survey rate v = theta (1 - beta) + (1 - theta) alpha, 0 <= alpha <= amax,
+    0 <= beta <= bmax and recorded rate r <= theta, the true rate theta lies in
+    [max(r, (v - amax) / (1 - amax)), min(1, v / (1 - bmax))]; the dark figure in
+    [lo - r, hi - r]; ratio = hi / r. When r > v / (1 - bmax) the set is empty and
+    lo, hi (and what derives from them) are NaN. brk = 1 - v / thr. With va, ra,
+    rb, lam: total in [va + rb, va + rb / kappa], kappa = lam ra / va. With k: one
+    incident stands for 1 to max(k) offences.
+
     Examples
     --------
     >>> r = dkfig(va=0.2, ra=0.05, rb=0.02, lam=0.5, k=[1, 1, 2, 3])
@@ -4591,6 +4601,18 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
     The arguments and the result are those of R's ``bkrig()``: see its help
     page.
 
+    Notes
+    -----
+    Z(s) = mu + e(s), covariance C(h) = (sill - nugget) exp(-h / range) + nugget [h = 0].
+    A box is represented by the k^2 centres of equal cells, l + (i - 1/2)(r - l)/k on
+    each axis (k = round(sqrt(nq))); for k = 1 its centre. With c_B,i = mean_m
+    C(|s_i - u_m|) and C_BB = mean_m mean_l C(|u_m - u_l|), the weights solve
+    [C 1; 1' 0] [lambda; kappa] = [c_B; 1]; est = lambda' Z, se^2 = C_BB - lambda' c_B -
+    kappa (floored at 0). The covariance is taken as known.
+
+    References: Schabenberger, O. and Gotway, C. A. (2005). Statistical Methods for
+    Spatial Data Analysis. Chapman and Hall/CRC. doi:10.1201/9781315275086.
+
     Examples
     --------
     >>> r = bkrig(x=[[0, 0], [1, 0], [0, 1], [1, 1]], v=[1, 2, 3, 5], blocks=[[[0, 0], [1, 1]]])
@@ -6030,6 +6052,20 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
     The arguments and the result are those of R's ``optcls()``: see its help
     page.
 
+    Notes
+    -----
+    A heuristic in the spirit of Poole (2000), not his algorithm. A sweep sets each
+    vote's unit normal n_j to the normalised difference of the mean ideal points
+    of its yea and nay voters (kept when a side is empty), then each legislator to
+    x_i = mean over the votes cast whose normal is not 0 of s_ij n_j (s = +1 yea,
+    -1 nay). Exactly maxit sweeps per start, nstart starts. Each vote is split at
+    the point of its direction with fewest errors e_j; errors = sum e_j, null =
+    sum min(|yea|, |nay|), pre = (null - errors) / null; the start with fewest
+    errors is kept.
+
+    References: Poole, K. T. (2000). Political Analysis 8(3), 211-237.
+    doi:10.1093/oxfordjournals.pan.a029814.
+
     Examples
     --------
     >>> r = optcls(votes=[[0, 0, 0, 1, 0, 0], [0, 1, None, 0, 1, 1], [0, 0, 0, 1, 0, 1], [0, 0, 1,
@@ -6066,6 +6102,18 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
     The arguments and the result are those of R's ``cmdsf()``: see its help
     page.
 
+    Notes
+    -----
+    B = -(1/2) H D^(2) H with eigenpairs (lambda_k, u_k), lambda decreasing;
+    X_ik = sqrt(max(lambda_k, 0)) u_ik for k <= ndim; fit = sum_(k <= ndim)
+    max(lambda_k, 0) / sum_k |lambda_k|; stress = sqrt(sum (dhat_ij - delta_ij)^2 /
+    sum delta_ij^2) over delta_ij > 0 (normalised by the dissimilarities, not
+    Kruskal's stress-1). Each u_k signed so its largest entry is positive.
+
+    References: Torgerson, W. S. (1952). Psychometrika 17(4), 401-419.
+    doi:10.1007/BF02288916. Mardia, K. V. (1978). Communications in Statistics -
+    Theory and Methods 7(13), 1233-1241. doi:10.1080/03610927808827707.
+
     Examples
     --------
     >>> r = cmdsf(D=[[0, 2.23606797749979, 3.1622776601683795, 5, 4.47213595499958],
@@ -6092,6 +6140,15 @@ def smacf(
     The arguments and the result are those of R's ``smacf()``: see its help
     page.
 
+    Notes
+    -----
+    Guttman transform X <- V^+ B(X) X with V = diag(W 1) - W, B_ij = -w_ij delta_ij /
+    d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j != i) B_ij, until the raw stress
+    (1/2) sum w_ij (d_ij - delta_ij)^2 changes by less than tol or maxit steps;
+    conv says whether the criterion stopped it. Start: normal (seed 42) or init.
+
+    References: de Leeuw (1977); Borg and Groenen (2005), doi:10.1007/0-387-28981-X.
+
     Examples
     --------
     >>> r = smacf(D=[[0, 2.23606797749979, 3.1622776601683795, 5, 4.47213595499958],
@@ -6110,6 +6167,18 @@ def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
     The arguments and the result are those of R's ``nmdsf()``: see its help
     page.
+
+    Notes
+    -----
+    Each step: disparities dhat = PAVA of the current distances in the order of
+    the dissimilarities (upper triangle, ties in pair order), then one Guttman
+    transform X <- (1/n) B(X) X towards dhat with unit weights. stress = Kruskal's
+    stress-1 sqrt(sum (d_ij - dhat_ij)^2 / sum d_ij^2) before the step; stop when
+    no coordinate moves by tol or after maxit steps (conv: stopped by the
+    criterion). Start: normal, seed 42.
+
+    References: Kruskal, J. B. (1964). Psychometrika 29(2), 115-129.
+    doi:10.1007/BF02289694.
 
     Examples
     --------
@@ -6160,6 +6229,30 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
     The arguments and the result are those of R's ``mlsmu()``: see its help
     page.
 
+    Notes
+    -----
+    Respondent points x_i and stimulus points z_j in R^d (d = ndim) are fitted to
+    the observed dissimilarities delta_ij >= 0 (O the non-missing cells) by
+    minimising the raw stress S = sum over (i, j) in O of (|x_i - z_j| - delta_ij)^2.
+    A sweep updates every respondent with the stimuli fixed, then every stimulus
+    with the new respondents fixed, each by one majorisation step::
+
+        x_i <- mean over j in O_i of ( z_j + delta_ij (x_i - z_j) / d_ij )
+        z_j <- mean over i in O^j of ( x_i + delta_ij (z_j - x_i) / d_ij )
+
+    (a fraction with d_ij = 0 taken as 0), so S never increases (de Leeuw 1977;
+    in one dimension x_i <- mean_j(z_j + delta_ij sign(x_i - z_j)), the alternation
+    of Poole 1984). Stop when S(t-1) - S(t) <= tol S(t-1) or after maxit sweeps;
+    conv says whether the criterion stopped it. nstart normal starts (seed 42);
+    the lowest final S is kept and the joint configuration is centred. Missing
+    cells are left out; a row or column with none, or a negative delta, is
+    refused. Not Poole's one-dimensional global search; no standard errors.
+
+    References: Poole, K. T. (1984). Least squares metric, unidimensional
+    unfolding. Psychometrika 49(3), 311-323. doi:10.1007/BF02306022.
+    de Leeuw, J. (1977). Applications of convex analysis to multidimensional
+    scaling. In Recent Developments in Statistics, 133-145. North-Holland.
+
     Examples
     --------
     >>> r = mlsmu(D=[[1, 3, 5, 6], [2, 3, 4, 7], [1, 2, 6, 6], [3, 4, 5, 7], [2, 4, 4, 6], [1, 3, 6,
@@ -6175,6 +6268,24 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
     The arguments and the result are those of R's ``smunf()``: see its help
     page.
+
+    Notes
+    -----
+    The r respondents and c stimuli are stacked in one configuration X (N = r + c
+    points); W has w = 1 for an observed respondent-stimulus pair and 0 otherwise,
+    V = diag(W 1) - W. The raw stress sigma(X) = sum over observed (i, j) of
+    (delta_ij - |x_i - z_j|)^2 is minimised by the SMACOF Guttman transform::
+
+        X <- V^+ B(X) X,  B_kl = -w_kl Delta_kl / d_kl(X) (k != l, d_kl > 1e-12),
+                          B_kk = -sum_(l != k) B_kl,
+
+    V^+ the Moore-Penrose inverse; with delta >= 0 sigma never increases. Stop
+    when sigma changes by less than tol or after maxit steps (conv: stopped by
+    the criterion). One normal start (seed 42); no penalty against degenerate
+    solutions, no restarts. Missing cells get weight 0.
+
+    References: Borg, I. and Groenen, P. J. F. (2005). Modern Multidimensional
+    Scaling, 2nd ed. Springer. doi:10.1007/0-387-28981-X.
 
     Examples
     --------
@@ -6322,12 +6433,27 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
     The arguments and the result are those of R's ``anchv()``: see its help
     page.
 
+    Notes
+    -----
+    For self-rating y_i and vignette ratings z_i1, ..., z_iJ (columns of V in the
+    assumed order), the 2J + 1 conditions are: 1: y < z_1; 2j: y = z_j;
+    2j + 1: z_j < y < z_(j+1); 2J + 1: y > z_J. ``cs`` and ``ce`` are the smallest and
+    largest condition that holds; ``scores`` is C when cs = ce, else missing;
+    ``incons`` flags ratings not strictly increasing. A respondent with any
+    missing rating gets missing values. Ratings must be whole numbers 1..ncat.
+    No allocation of intervals and no parametric model.
+
+    References: King, G., Murray, C. J. L., Salomon, J. A. and Tandon, A. (2004).
+    APSR 98(1), 191-207. doi:10.1017/S000305540400108X. Wand, J., King, G. and
+    Lau, O. (2011). anchors: Software for anchoring vignette data. Journal of
+    Statistical Software 42(3), 1-25. doi:10.18637/jss.v042.i03.
+
     Examples
     --------
     >>> r = anchv(y=[1, 3, 5, None, 2, 4], V=[[1, 3, 5], [2, 3, 4], [1, 2, 6], [3, 4, 5], [2, 4, 4],
-    ... [1, 3, 6]])
+    ... [1, 3, 6]], ncat=6)
     >>> list(r)
-    ['scores', 'thresh', 'dif', 'order', 'n', 'nvig']
+    ['scores', 'cs', 'ce', 'incons', 'order', 'n', 'nvig']
     """
     return jcall("anchv", y=y, V=V, ncat=ncat)
 
@@ -6338,20 +6464,37 @@ def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     The arguments and the result are those of R's ``indscl()``: see its help
     page.
 
+    Notes
+    -----
+    Weighted Euclidean model of Carroll and Chang (1970): individual k sees
+    d(k)_ij = sqrt(sum_s w_ks (x_is - x_js)^2). With B_k = -(1/2) H D_k^(2) H the
+    double-centred squared dissimilarities, B_k = X W_k X' (W_k = diag(w_k)). The
+    loss L = sum_k |B_k - X W_k Y'|_F^2 is minimised by CANDECOMP alternating least
+    squares (* the elementwise product)::
+
+        X <- [sum_k B_k Y W_k] [(Y'Y) * (W'W)]^-1
+        Y <- [sum_k B_k X W_k] [(X'X) * (W'W)]^-1
+        w_k <- [(X'X) * (Y'Y)]^-1 (x_s' B_k y_s)_s
+
+    each step exact, so L never increases (``hist``). Start: X = Y the classical
+    scaling of mean(B_k), W = 1. Stop when L(t-1) - L(t) <= tol L(t-1) or after maxit
+    sweeps. The result is X with columns scaled to sum of squares n (largest entry
+    positive), weights refitted with Y = X; ``strain`` = sum_k |B_k - X W_k X'|^2 /
+    sum_k |B_k|^2; ``stress`` uses max(w, 0). Matrices must be symmetric.
+
+    References: Carroll, J. D. and Chang, J.-J. (1970). Psychometrika 35(3),
+    283-319. doi:10.1007/BF02310791.
+
     Examples
     --------
-    >>> r = indscl(D=[[[0, 2.23606797749979, 3.1622776601683795, 5, 4.47213595499958],
-    ... [2.23606797749979, 0, 2.23606797749979, 3.1622776601683795, 2.23606797749979],
-    ... [3.1622776601683795, 2.23606797749979, 0, 2.23606797749979, 3.1622776601683795], [5,
-    ... 3.1622776601683795, 2.23606797749979, 0, 2.23606797749979], [4.47213595499958,
-    ... 2.23606797749979, 3.1622776601683795, 2.23606797749979, 0]], [[0, 2.23606797749979,
-    ... 3.1622776601683795, 5, 4.47213595499958], [2.6832815729997477, 0, 2.6832815729997477,
-    ... 3.794733192202055, 2.6832815729997477], [2.8460498941515415, 2.012461179749811, 0,
-    ... 2.012461179749811, 2.8460498941515415], [5.5, 3.478505426185218, 2.459674775249769, 0,
-    ... 2.459674775249769], [4.47213595499958, 2.23606797749979, 3.1622776601683795,
-    ... 2.23606797749979, 0]]], maxit=10)
+    >>> import math
+    >>> p = [(0, 0), (1, 0), (0, 2), (1, 2), (2, 1)]
+    >>> d1 = [[math.dist(a, b) for b in p] for a in p]
+    >>> q = [(2 * x, y) for x, y in p]
+    >>> d2 = [[math.dist(a, b) for b in q] for a in q]
+    >>> r = indscl(D=[d1, d2])
     >>> list(r)
-    ['config', 'weights', 'stress', 'iter', 'nind', 'nstim']
+    ['config', 'weights', 'strain', 'stress', 'hist', 'iter', 'conv', 'nind', 'nstim']
     """
     return jcall("indscl", D=D, ndim=ndim, maxit=maxit, tol=tol)
 
