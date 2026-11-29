@@ -14,7 +14,12 @@ test_that("shipped presets give the call with the values written out", {
   d <- opspre("erlstf")
   expect_setequal(unique(d$preset), c("nena15", "nena20"))
   expect_true(all(d$from == "shipped"))
-  expect_identical(nrow(opspre("rotcov")), 0L)
+  r <- opspre("rotcov")
+  expect_setequal(unique(r$preset), c("amd5x8", "jax10", "pd7x8", "pd4x12"))
+  expect_identical(rotcov(pre = "jax10", start = 7)$cov,
+                   rotcov(runs = c(5, 4, 5, 4, 6, 4), len = 10, start = 7)$cov)
+  expect_identical(rotcov(pre = "pd7x8")$wkh, 42)
+  expect_identical(rotcov(pre = "amd5x8")$wkh, 40)
 })
 
 test_that("a user's rotation: written, loaded, same cover as the call", {

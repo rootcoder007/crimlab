@@ -84,7 +84,7 @@ max(c_h - r_h, 0)} over the \eqn{24H} hours, divided by \eqn{H/7} to
 give staff-hours per week.
 }
 
-\section{Patterns}{
+\section{Patterns and assumptions}{
 
 \code{runs} gives the cycle as alternating runs of days on and off, starting
 with a run on: \eqn{r_1} on, \eqn{r_2} off, \eqn{r_3} on, ..., an even
@@ -93,9 +93,17 @@ run; \code{pat} gives it day by day. Patterns often called by names, which
 agencies use for different schedules (check the roster): five on, two
 off, \code{runs = c(5, 2)} (7 days); four on, four off, \code{c(4, 4)} (8); five
 on, three off, \code{c(5, 3)} (8); the 14-day rotation often called 2-2-3 or
-Pitman, \code{c(2, 2, 3, 2, 2, 3)}. No pattern is
-shipped as a named preset because no source at hand defines one (see
-\code{\link[=opspre]{opspre()}}); a user's file of named rotations gives \code{pre} its own. The
+Pitman, \code{c(2, 2, 3, 2, 2, 3)}. These names have no defining source at
+hand and are not shipped. Shipped presets (\code{pre}), each a schedule a
+published report describes, as Amendola et al. (2011) report them:
+\code{amd5x8}, \code{runs = c(5, 2)}, \code{len = 8} (7-day cycle, 40 hours a week:
+"five consecutive, 8-hour shifts, followed by two days off", p. iv);
+\code{jax10}, \code{c(5, 4, 5, 4, 6, 4)}, \code{len = 10} (28 days, 40 hours a week:
+the 10-hour schedule of Jacksonville, Florida, p. 2); \code{pd7x8}, \code{c(7, 2, 7, 2, 7, 3)}, \code{len = 8} (28 days, 42 hours a week) and \code{pd4x12}, \code{c(4, 4)}, \code{len = 12} (8 days, 42 hours a week), the 8- and 12-hour schedules
+of Pierce and Dunham (1992) as described on p. 29. Agencies vary: check
+the roster. A schedule of 10.75-hour shifts (four on, four off, p. 30)
+needs shifts in whole hours here and is not shipped. See \code{\link[=opspre]{opspre()}} for
+a user's own named rotations. The
 defaults \code{len = 12} and \code{start = 7} are plain choices. Arithmetic only:
 legal limits on hours, rest between shifts and overtime rules are not
 checked.
@@ -118,6 +126,13 @@ r$wkh
 # five on, two off, 8-hour shifts, five squads staggered by a day
 rotcov(runs = c(5, 2), len = 8, start = 8, off = 0:4, size = 2,
        need = 8)$hod
+}
+\references{
+Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,
+M. (2011). \emph{The Impact of Shift Length in Policing on Performance,
+Health, Quality of Life, Sleep, Fatigue, and Extra-Duty Employment}.
+Final report, National Institute of Justice award 2005-FS-BX-0057.
+Police Foundation, Washington, DC. NCJ 237330.
 }
 \seealso{
 \code{\link[=shmin]{shmin()}} for the fewest shifts covering a curve, \code{\link[=srfac]{srfac()}}.
