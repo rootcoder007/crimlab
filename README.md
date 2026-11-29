@@ -63,6 +63,15 @@ person, case, incident, transaction or interview):
   paternity, pedigrees with mutation, mixtures from the alleles seen and
   from their peak heights, database searches, and how well two bullet
   signatures line up.
+* Forensics, from the *Handbook of Forensic Statistics*: the weight of a
+  match with a laboratory error rate (`lrfpp()`), lineage-marker and
+  sampling uncertainty in match probabilities (`hapmp()`, `alfreq()`),
+  drop-out and drop-in in mixtures, the number of contributors and
+  non-contributor tests (`semilr()`, `ncpost()`, `ncntst()`), database
+  checks and kinship screens (`hwex()`, `betaw()`, `dviscr()`),
+  specific-source and score-based ratios (`sslr()`, `scrlr()`), the
+  validation of ratio systems and examiners (`lrperf()`, `bbxerr()`), and
+  verbal scales and decisions (`lrverb()`, `lrdec()`).
 * Policing: why an aggregate clearance rate can fall while every offence
   type clears better, what a proxy for exposure allows, what
   misrecorded group membership does, regression to the mean at hot spots.
@@ -113,8 +122,22 @@ person, case, incident, transaction or interview):
   spline (`splfit()`).
 * Durations: Kaplan-Meier curves, medians and the log-rank test, of
   durations or of the gaps between repeat events (`kmrec()`).
-* Patrol operations: Larson's hypercube queue (`hypq()`) and the
-  square-root law of response distance (`sqrtlw()`).
+* Durations, continued: Cox regression with its diagnostics, absolute
+  risks and published models applied as given (`coxphr()`); cumulative
+  incidence when a case can end in several ways, with Gray's test
+  (`cmprk()`); and state dependence against heterogeneity in person-period
+  data (`dynprb()`).
+* Police operations and traffic: Larson's hypercube queue (`hypq()`) and
+  the square-root law of response distance (`sqrtlw()`); call-taking and
+  dispatch queues and staffing to an answering standard (`erlq()`,
+  `erlstf()`, `erlpri()`), relief factors and workload staffing
+  (`srfac()`, `ptstaf()`), shift rotations and the fewest shifts for an
+  hourly demand curve (`rotcov()`, `shmin()`), demand profiles and
+  forecasts with backtests (`howprf()`, `hwfc()`, `fcacc()`, `fcroll()`),
+  and road-section exposure, growth, critical rates and empirical Bayes
+  safety evaluation (`trfx()`, `trfgr()`, `crtrt()`, `ebsafe()`), with a
+  reader for the Ontario Ministry of Transportation's traffic volumes
+  (`mtord()`).
 * Hot spots: the Short-D'Orsogna-Brantingham model of repeat burglary,
   simulated as agents or as its continuum limit (`sdbsim()`), and the
   threshold at which hot spots form (`sdbthr()`).
@@ -137,6 +160,20 @@ person, case, incident, transaction or interview):
   Oaxaca-Blinder split of a gap (`oaxbd()`); and simulated records with a
   known disparity to try them on (`fairsim()`, `nordet()`). They describe
   what a tool or an agency did, not why.
+* Risk tools, continued: how well a score discriminates and is calibrated,
+  overall and by group, at cuts, by a time horizon, and against a second
+  label or measure (`rskval()`); a tool's errors read both ways, its cut
+  for a cost ratio, and what each fairness remedy (reweighting, cut-offs
+  by group, equalised odds) costs in accuracy (`cnftab()`, `cstcut()`,
+  `eqbase()`, `eqthr()`, `fairfr()`); integer point scores (`rskslm()`);
+  and validation and comparison of models without letting tuning see the
+  cases they are judged on (`optbs()`, `lrncmp()`).
+* Learning: trees, classification forests with bags drawn by class (how
+  Berk (2019) sets the relative cost of false negatives and false
+  positives), boosted trees, support vector machines, perceptrons and
+  Bayesian additive regression trees (`cartr()`, `rfcls()`, `sgbst()`,
+  `svmfit()`, `mlpfit()`, `bartfx()`), checked against 'rpart',
+  'randomForest', 'gbm', 'e1071' and 'nnet'.
 * Checks: which labelling of a table reproduces a reported odds ratio,
   risk ratio or risk difference (`relchk()`), and what the functions here
   would make of categorical inputs before an analysis (`catchk()`); rules
@@ -149,6 +186,11 @@ person, case, incident, transaction or interview):
   population and against a base period (`crsev()`), and a composite of
   standardised counts that ranks areas on several kinds of crime at once
   (`zcomp()`).
+* Police and places: stop records prepared for the veil-of-darkness test
+  with twilight computed per stop (`vodprp()`), interrupted time series
+  with level and slope changes (`itsreg()`), seasonal decomposition
+  including STL (`sndcmp()`), location quotients (`locqt()`) and incidents
+  snapped to street segments (`snapln()`).
 * Concentration: how unequally incidents or placements fall across places
   and people, how much of a Gini coefficient comes from units with none,
   what chance alone would show and how distinct places grow (`cconc()`), and
@@ -170,6 +212,16 @@ person, case, incident, transaction or interview):
   by maximum likelihood or by posterior draws, with predicted
   probabilities at chosen profiles (`gologt()`, `acatlg()`, `bayord()`,
   `goprob()`).
+* Courts, continued: unordered outcomes, decisions nested in decision
+  makers and the quantiles of a sentence (`mnlogt()`, multinomial logit
+  with marginal effects; `mlvlgt()`, random-intercept logistic regression
+  with the intraclass correlation and the median odds ratio; `qntreg()`,
+  exact quantile regression with bootstrap or sandwich errors); and a
+  release rule against the decision makers it would replace when outcomes
+  are seen only for the people they released (Kleinberg et al. 2018), by
+  detaining more of the most lenient group's released and by reranking
+  everyone under an imputation whose sensitivity bound runs to the worst
+  case (`cntrct()`, `rernkr()`).
 * Life course and the pipeline: what an aggregate age-crime curve can and
   cannot say about types of offenders (`agemix()`), the cumulative risk of a
   first arrest or admission by age (`cumrsk()`), and rates between stages of
@@ -222,6 +274,10 @@ person, case, incident, transaction or interview):
   Clopper-Pearson, modified Wilson or logit, `svypci()`), and the release
   quality of an estimate by its counts and coefficient of variation
   (`svyqual()`), beside the design-based estimates of `svymx()`.
+* Surveys with replicate weights instead of strata (`svyrep()`: bootstrap,
+  mean bootstrap, BRR, Fay, jackknife), regressions and standardised rates
+  with design-based errors (`svyglr()`, `svystd()`), and panel attrition
+  weights with worst-case bounds (`panatt()`).
 * Small counts and missing outcomes: intervals for a proportion, a count
   or a rate when the counts are small, exact (Clopper-Pearson, Garwood)
   and approximate (Wilson, Agresti-Coull, Jeffreys, mid-p, Byar)
@@ -233,6 +289,11 @@ person, case, incident, transaction or interview):
   probability weighting (`aipwx()`) and nearest-neighbour matching on the
   score with the standard error of Abadie and Imbens (`psmtch()`), beside
   `cbatt()` and `dmlx()`.
+* Policy evaluation and heterogeneous effects: treatment rules valued,
+  learned and ranked from doubly robust scores (`polval()`, `poltr()`,
+  `ratetc()`, `cstcrv()`), heterogeneity estimated and checked (`cfrst()`,
+  `ctrhon()`, `cateq()`, `catcal()`, `blproj()`), and matrix completion
+  for panels (`mcnnm()`).
 * Samples: a sample shared among strata and drawn from a seed
   (`strsmp()`), and clusters drawn with equal chance or in proportion to
   size, then units within them, with the design effect (`clssmp()`); both
@@ -790,6 +851,14 @@ below), argument names and results; its tests check every number against the R p
 runtime dependencies. Install it from a clone with `pip install ./py`; see
 `py/README.md` for how inputs are matched by name and the few differences
 from R.
+
+Each function's documentation in every language is its R help page:
+`help(crimlab.vodtst)` in Python (formulas in LaTeX, `.. math::`), `go doc
+crimlab.Vodtst`, the Javadoc of `Fns.vodtst(json)`, the typed default
+export of the npm package and the Rust documentation (formulas set by
+KaTeX on docs.rs) carry its notation, formulas, variance, algorithm,
+assumptions and references; `crimlab help FN` prints them for the command
+line, and `man crimlab-fn` holds them all.
 
 `cli/` builds the command-line program `crimlab` and the library
 libcrimlab, whose one entry point `clab_jrun()` (`cli/jrun.h`) runs a
