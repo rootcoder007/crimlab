@@ -780,6 +780,8 @@ SEXP C_clab_r_hzta(SEXP, SEXP);
 SEXP C_clab_r_crcap(SEXP, SEXP, SEXP);
 SEXP C_clab_r_dkfig(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_bandx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_blab(SEXP, SEXP, SEXP);
+SEXP C_clab_r_bedge(SEXP);
 SEXP C_clab_r_pbbnd(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
                     SEXP, SEXP);
 SEXP C_clab_r_yoypx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP,
@@ -1252,6 +1254,8 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_crcap", fn<&C_clab_r_crcap>(), 3},
     {"C_clab_r_dkfig", fn<&C_clab_r_dkfig>(), 10},
     {"C_clab_r_bandx", fn<&C_clab_r_bandx>(), 8},
+    {"C_clab_r_blab", fn<&C_clab_r_blab>(), 3},
+    {"C_clab_r_bedge", fn<&C_clab_r_bedge>(), 1},
     {"C_clab_r_pbbnd", fn<&C_clab_r_pbbnd>(), 12},
     {"C_clab_r_yoypx", fn<&C_clab_r_yoypx>(), 11},
     {"C_clab_r_jdgiv", fn<&C_clab_r_jdgiv>(), 6},

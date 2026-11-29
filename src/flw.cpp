@@ -5,8 +5,14 @@
 // distribution of stays (clab_lostay), Little's law on a docket
 // (clab_bklog), case flow and the mix of outcomes over periods
 // (clab_dktflw, clab_dkmix), the actuarial life table (clab_lftab) and
-// the transition matrix between states (clab_trnmat).
+// the transition matrix between states (clab_trnmat); the reader of band
+// labels and their edges (clab_blab, clab_bedge).
+#include <cctype>
 #include <cmath>
+#include <cstdlib>
+#include <regex>
+#include <string>
+#include <vector>
 
 #include "crimlab.h"
 #include "kutil.h"
@@ -485,4 +491,182 @@ int clab_trnmat(const int *from, const int *to, int m, int k, double *cnt, doubl
     st[2] = th.val();
   }
   return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+// Band labels ("1 day", "2-7 days", "Over 60", "<1"): the one reader of
+// bandx and lftab in every language (R and the JSON bridge call it).
+namespace blb {
+
+// The label normalised: lower case (ASCII), trimmed, the dashes U+2010 to
+// U+2015 and the minus sign U+2212 as "-", runs of white space as one
+// space, the commas of thousands dropped.
+std::string norm(const char *lab) {
+  const std::string in(lab);
+  std::string s;
+  for (std::size_t i = 0; i < in.size(); ++i) {
+    const unsigned char ch = static_cast<unsigned char>(in[i]);
+    if (ch == 0xE2 && i + 2 < in.size()) {
+      const unsigned char b1 = static_cast<unsigned char>(in[i + 1]);
+      const unsigned char b2 = static_cast<unsigned char>(in[i + 2]);
+      if ((b1 == 0x80 && b2 >= 0x90 && b2 <= 0x95) || (b1 == 0x88 && b2 == 0x92)) {
+        s += '-';
+        i += 2;
+        continue;
+      }
+    }
+    s += static_cast<char>(std::tolower(ch));
+  }
+  auto ws = [](char ch) {
+    return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\v' || ch == '\f';
+  };
+  std::size_t a = 0, e = s.size();
+  while (a < e && ws(s[a])) ++a;
+  while (e > a && ws(s[e - 1])) --e;
+  std::string t;
+  for (std::size_t i = a; i < e; ++i) {
+    if (ws(s[i])) {
+      if (t.empty() || t.back() != ' ') t += ' ';
+    } else {
+      t += s[i];
+    }
+  }
+  std::string u;
+  auto dig = [&t](std::size_t i) { return i < t.size() && t[i] >= '0' && t[i] <= '9'; };
+  for (std::size_t i = 0; i < t.size(); ++i) {
+    if (t[i] == ',' && i > 0 && dig(i - 1) && dig(i + 1) && dig(i + 2) && dig(i + 3) &&
+        !dig(i + 4))
+      continue;
+    u += t[i];
+  }
+  return u;
+}
+
+// A range "a to b": its ends, unless a word or a plus opens it or the
+// ends are reversed.
+void range(const std::smatch &m, double *r) {
+  static const std::regex cue(
+      "\\b(over|above|more|plus|under|less|below|fewer|greater|than|gt|lt)\\b");
+  const double a = std::strtod(m[2].str().c_str(), nullptr);
+  const double b = std::strtod(m[3].str().c_str(), nullptr);
+  const std::string pre = m[1].str(), post = m[4].str();
+  if (!std::regex_search(pre, cue) && !std::regex_search(post, cue) &&
+      post.find('+') == std::string::npos && a <= b) {
+    r[0] = a;
+    r[1] = b;
+  }
+}
+
+// One normalised label: lower, upper, open below, open above.
+void read(const std::string &z, bool clsup, bool intsca, double *r) {
+  r[0] = r[1] = kutil::nan();
+  r[2] = r[3] = 0;
+  if (z.empty()) return;
+  static const std::string nm = "(-?[0-9]*\\.?[0-9]+)";
+  static const std::regex rng("^([a-z]+ )?" + nm + " ?(?:to|-|through) ?" + nm + "([^0-9]*)$");
+  static const std::regex one("-?[0-9]*\\.?[0-9]+");
+  std::smatch m;
+  if (std::regex_match(z, m, rng)) {
+    range(m, r);
+    return;
+  }
+  // a single value or an open band followed by a unit word ("1 day",
+  // "6+ days") is read without the word; words that open a band stay
+  static const std::regex unitw("^(-?[0-9]*\\.?[0-9]+ ?\\+?) ?([a-z]+)$");
+  static const std::regex kw("^(plus|over|above|under|below|less|more|fewer|gt|lt)$");
+  std::string zu = z;
+  if (std::regex_match(z, m, unitw) && !std::regex_match(m[2].str(), kw)) {
+    zu = m[1].str();
+    while (!zu.empty() && zu.back() == ' ') zu.pop_back();
+  }
+  std::vector<std::string> k;
+  for (auto it = std::sregex_iterator(zu.begin(), zu.end(), one); it != std::sregex_iterator();
+       ++it)
+    k.push_back(it->str());
+  if (k.size() != 1) return;
+  const double v = std::strtod(k[0].c_str(), nullptr);
+  static const std::regex dec("[0-9]\\.[0-9]");
+  const double st = intsca && !std::regex_search(zu, dec) ? 1 : 0;
+  static const std::regex up1("(\\+\\s*$|and over|and above|or more|or over|plus\\s*$)");
+  static const std::regex up2("(greater than|more than|over|above|\\bgt\\b)");
+  static const std::regex dn1("(or less|or fewer|and under|and below|or under)");
+  static const std::regex dn2("(less than|fewer than|under|below|^<|\\blt\\b)");
+  static const std::regex bare("^-?[0-9]*\\.?[0-9]+$");
+  if (std::regex_search(zu, up1)) {
+    r[0] = clsup ? v : v + st;
+    r[3] = 1;
+  } else if (std::regex_search(zu, up2)) {
+    r[0] = v + st;
+    r[3] = 1;
+  } else if (std::regex_search(zu, dn1)) {
+    r[1] = v;
+    r[2] = 1;
+  } else if (std::regex_search(zu, dn2)) {
+    r[1] = v - st;
+    r[2] = 1;
+  } else if (std::regex_search(zu, bare)) {
+    r[0] = r[1] = v;
+  }
+}
+
+// The edges [lo, hi) of n read bands e (4 n: lower, upper, open below,
+// open above) when they join as `whole` says: false, each band starts where
+// the last ends (an open bottom band from 0); true, the ends are whole
+// numbers and each band starts one after the last ends, [a, b] standing
+// for [a, b + 1). bad[i] = 2 where band i does not join (or is open
+// other than first below or last above). True when all join.
+bool join(const std::vector<double> &e, int n, bool whole, double *lo, double *hi, int *bad) {
+  bool ok = true;
+  auto in = [](double v) { return !std::isfinite(v) || v == std::floor(v); };
+  for (int i = 0; i < n; ++i) {
+    const double *b = &e[4 * static_cast<std::size_t>(i)];
+    bool g = !(b[2] != 0 && i > 0) && !(b[3] != 0 && i + 1 < n);
+    lo[i] = b[2] != 0 ? 0.0 : b[0];
+    hi[i] = b[3] != 0 ? INFINITY : whole ? b[1] + 1 : b[1];
+    if (whole) g = g && in(b[0]) && in(b[1]) && !(b[2] != 0 && b[1] < 0);
+    g = g && hi[i] > lo[i] && (i == 0 || lo[i] == hi[i - 1]);
+    if (!g) {
+      ok = false;
+      if (bad[i] == 0) bad[i] = 2;
+    }
+  }
+  return ok;
+}
+
+}  // namespace blb
+
+int clab_blab(const char *lab, int clsup, int intsca, double *r) CLAB_TRY {
+  if (!lab) {
+    r[0] = r[1] = kutil::nan();
+    r[2] = r[3] = 0;
+    return CLAB_OK;
+  }
+  blb::read(blb::norm(lab), clsup != 0, intsca != 0, r);
+  return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_bedge(const char *const *lab, int n, double *lo, double *hi, int *bad) CLAB_TRY {
+  if (n < 1) return CLAB_EARG;
+  const std::size_t sn = static_cast<std::size_t>(n);
+  std::vector<double> a(4 * sn), b(4 * sn);
+  bool rd = true;
+  for (int i = 0; i < n; ++i) {
+    clab_blab(lab[i], 1, 0, &a[4 * static_cast<std::size_t>(i)]);
+    clab_blab(lab[i], 1, 1, &b[4 * static_cast<std::size_t>(i)]);
+    const double *e = &a[4 * static_cast<std::size_t>(i)];
+    bad[i] = (std::isnan(e[0]) && e[2] == 0) || (std::isnan(e[1]) && e[3] == 0) ? 1 : 0;
+    rd = rd && !bad[i];
+  }
+  if (!rd) return CLAB_EDOM;
+  // shared ends first (the reading before whole units were read), then
+  // whole units; neither is an error
+  std::vector<int> b0(sn, 0), b1(sn, 0);
+  if (blb::join(a, n, false, lo, hi, b0.data())) return CLAB_OK;
+  if (blb::join(b, n, true, lo, hi, b1.data())) return CLAB_OK;
+  for (int i = 0; i < n; ++i) bad[i] = b0[i] && b1[i] ? 2 : 0;
+  bool any = false;
+  for (int i = 0; i < n; ++i) any = any || bad[i];
+  if (!any) {
+    for (int i = 0; i < n; ++i) bad[i] = b0[i] || b1[i] ? 2 : 0;
+  }
+  return CLAB_EDOM;
 } CLAB_CATCH(CLAB_ENOMEM)

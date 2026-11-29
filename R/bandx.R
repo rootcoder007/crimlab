@@ -438,13 +438,8 @@ print.yoypx <- function(x, ...) {
     }
   }
   lab <- as.character(x)
-  s <- tolower(trimws(lab))
-  # the hyphens and dashes U+2010 to U+2015 and the minus sign U+2212
-  dash <- intToUtf8(c(0x2010:0x2015, 0x2212), multiple = TRUE)
-  s <- gsub(paste0("[", paste(dash, collapse = ""), "]"), "-", s)
-  s <- gsub("\\s+", " ", s)
-  s <- gsub("(?<=[0-9]),(?=[0-9]{3}(?![0-9]))", "", s, perl = TRUE)
-  e <- vapply(s, .blab, numeric(4L), clsup, intsca, USE.NAMES = FALSE)
+  # the one reader of the labels, shared with the other languages
+  e <- .Call(C_clab_r_blab, enc2utf8(lab), clsup, intsca)
   data.frame(
     label = lab,
     lower = e[1L, ],
@@ -452,78 +447,6 @@ print.yoypx <- function(x, ...) {
     openlo = e[3L, ] == 1,
     openup = e[4L, ] == 1
   )
-}
-
-#' One normalised label read: lower, upper, open below and open above (1
-#' when open), NA ends where it cannot be read.
-#' @noRd
-.blab <- function(z, clsup, intsca) {
-  r <- c(NA_real_, NA_real_, 0, 0)
-  if (is.na(z) || !nzchar(z)) {
-    return(r)
-  }
-  num <- "(-?[0-9]*\\.?[0-9]+)"
-  m <- regmatches(
-    z,
-    regexec(
-      paste0("^([a-z]+ )?", num, " ?(?:to|-|through) ?", num, "([^0-9]*)$"),
-      z,
-      perl = TRUE
-    )
-  )[[1L]]
-  if (length(m) == 5L) {
-    return(.brange(m, r))
-  }
-  z <- .bunit(z)
-  k <- regmatches(z, gregexpr("-?[0-9]*\\.?[0-9]+", z))[[1L]]
-  if (length(k) != 1L) {
-    return(r)
-  }
-  v <- as.numeric(k)
-  st <- if (intsca && !grepl("[0-9]\\.[0-9]", z)) 1 else 0
-  if (grepl("(\\+\\s*$|and over|and above|or more|or over|plus\\s*$)", z)) {
-    r[c(1L, 4L)] <- c(if (clsup) v else v + st, 1)
-  } else if (grepl("(greater than|more than|over|above|\\bgt\\b)", z)) {
-    r[c(1L, 4L)] <- c(v + st, 1)
-  } else if (grepl("(or less|or fewer|and under|and below|or under)", z)) {
-    r[c(2L, 3L)] <- c(v, 1)
-  } else if (grepl("(less than|fewer than|under|below|^<|\\blt\\b)", z)) {
-    r[c(2L, 3L)] <- c(v - st, 1)
-  } else if (grepl("^-?[0-9]*\\.?[0-9]+$", z)) {
-    r[1:2] <- v
-  }
-  r
-}
-
-#' A single value or an open band followed by a unit word ("1 day",
-#' "2 days", "6+ days") without the word; words that open a band stay.
-#' @noRd
-.bunit <- function(z) {
-  m <- regmatches(z, regexec("^(-?[0-9]*\\.?[0-9]+ ?\\+?) ?([a-z]+)$", z))[[1L]]
-  kw <- c("plus", "over", "above", "under", "below", "less", "more",
-          "fewer", "gt", "lt")
-  if (length(m) == 3L && !m[3L] %in% kw) trimws(m[2L]) else z
-}
-
-#' A range label (the regexec match `m`) read into `r`: its two ends, unless
-#' a word or a plus opens it or the ends are reversed.
-#' @noRd
-.brange <- function(m, r) {
-  cue <- paste0(
-    "\\b(over|above|more|plus|under|less|below|fewer|greater|",
-    "than|gt|lt)\\b"
-  )
-  a <- as.numeric(m[3L])
-  b <- as.numeric(m[4L])
-  if (
-    !grepl(cue, m[2L], perl = TRUE) &&
-      !grepl(cue, m[5L], perl = TRUE) &&
-      !grepl("+", m[5L], fixed = TRUE) &&
-      a <= b
-  ) {
-    r[1:2] <- c(a, b)
-  }
-  r
 }
 
 #' The values expanded from the counts of the bands (`val` the band values).

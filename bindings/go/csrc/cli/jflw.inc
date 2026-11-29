@@ -559,108 +559,6 @@ struct Bands {
   std::vector<int> olo, oup;
 };
 
-// The range "a to b": its ends unless a word or a plus opens it or the
-// ends are reversed.
-void brange(const std::smatch &m, double *r) {
-  static const std::regex cue("\\b(over|above|more|plus|under|less|below|fewer|greater|than|gt|lt)\\b");
-  const double a = std::strtod(m[2].str().c_str(), nullptr), b = std::strtod(m[3].str().c_str(), nullptr);
-  const std::string pre = m[1].str(), post = m[4].str();
-  if (!std::regex_search(pre, cue) && !std::regex_search(post, cue) && post.find('+') == std::string::npos && a <= b) {
-    r[0] = a;
-    r[1] = b;
-  }
-}
-
-// .blab(): one normalised label: lower, upper, open below, open above.
-void blab(const std::string &z, bool clsup, bool intsca, double *r) {
-  r[0] = r[1] = NA;
-  r[2] = r[3] = 0;
-  if (z.empty()) return;
-  static const std::string nm = "(-?[0-9]*\\.?[0-9]+)";
-  static const std::regex rng("^([a-z]+ )?" + nm + " ?(?:to|-|through) ?" + nm + "([^0-9]*)$");
-  static const std::regex one1("-?[0-9]*\\.?[0-9]+");
-  std::smatch m;
-  if (std::regex_match(z, m, rng)) {
-    brange(m, r);
-    return;
-  }
-  // a single value or an open band followed by a unit word ("1 day",
-  // "6+ days") is read without the word; words that open a band stay
-  static const std::regex unitw("^(-?[0-9]*\\.?[0-9]+ ?\\+?) ?([a-z]+)$");
-  static const std::regex kw("^(plus|over|above|under|below|less|more|fewer|gt|lt)$");
-  std::string zu = z;
-  if (std::regex_match(z, m, unitw) && !std::regex_match(m[2].str(), kw)) {
-    zu = m[1].str();
-    while (!zu.empty() && zu.back() == ' ') zu.pop_back();
-  }
-  auto it = std::sregex_iterator(zu.begin(), zu.end(), one1);
-  std::vector<std::string> k;
-  for (; it != std::sregex_iterator(); ++it) k.push_back(it->str());
-  if (k.size() != 1) return;
-  const double v = std::strtod(k[0].c_str(), nullptr);
-  static const std::regex dec("[0-9]\\.[0-9]");
-  const double st = intsca && !std::regex_search(zu, dec) ? 1 : 0;
-  static const std::regex up1("(\\+\\s*$|and over|and above|or more|or over|plus\\s*$)");
-  static const std::regex up2("(greater than|more than|over|above|\\bgt\\b)");
-  static const std::regex dn1("(or less|or fewer|and under|and below|or under)");
-  static const std::regex dn2("(less than|fewer than|under|below|^<|\\blt\\b)");
-  static const std::regex bare("^-?[0-9]*\\.?[0-9]+$");
-  if (std::regex_search(zu, up1)) {
-    r[0] = clsup ? v : v + st;
-    r[3] = 1;
-  } else if (std::regex_search(zu, up2)) {
-    r[0] = v + st;
-    r[3] = 1;
-  } else if (std::regex_search(zu, dn1)) {
-    r[1] = v;
-    r[2] = 1;
-  } else if (std::regex_search(zu, dn2)) {
-    r[1] = v - st;
-    r[2] = 1;
-  } else if (std::regex_search(zu, bare)) {
-    r[0] = r[1] = v;
-  }
-}
-
-// The labels normalised as .bands() does: lower case (ASCII), trimmed,
-// dashes and the minus sign as "-", runs of spaces as one, and the commas
-// of thousands dropped.
-std::string bnorm(const std::string &lab) {
-  std::string s;
-  for (std::size_t i = 0; i < lab.size(); ++i) {
-    const unsigned char ch = static_cast<unsigned char>(lab[i]);
-    // U+2010 to U+2015 (E2 80 90 to 95) and U+2212 (E2 88 92)
-    if (ch == 0xE2 && i + 2 < lab.size()) {
-      const unsigned char b1 = static_cast<unsigned char>(lab[i + 1]), b2 = static_cast<unsigned char>(lab[i + 2]);
-      if ((b1 == 0x80 && b2 >= 0x90 && b2 <= 0x95) || (b1 == 0x88 && b2 == 0x92)) {
-        s += '-';
-        i += 2;
-        continue;
-      }
-    }
-    s += static_cast<char>(std::tolower(ch));
-  }
-  auto ws = [](char ch) { return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n' || ch == '\v' || ch == '\f'; };
-  std::size_t a = 0, e = s.size();
-  while (a < e && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) ++a;
-  while (e > a && (s[e - 1] == ' ' || s[e - 1] == '\t' || s[e - 1] == '\r' || s[e - 1] == '\n')) --e;
-  std::string t;
-  for (std::size_t i = a; i < e; ++i) {
-    if (ws(s[i])) {
-      if (t.empty() || t.back() != ' ') t += ' ';
-    } else {
-      t += s[i];
-    }
-  }
-  std::string u;
-  auto dig = [&t](std::size_t i) { return i < t.size() && t[i] >= '0' && t[i] <= '9'; };
-  for (std::size_t i = 0; i < t.size(); ++i) {
-    if (t[i] == ',' && i > 0 && dig(i - 1) && dig(i + 1) && dig(i + 2) && dig(i + 3) && !dig(i + 4)) continue;
-    u += t[i];
-  }
-  return u;
-}
-
 bool bxok(Ctx &c, const Val &x) {
   const char *m = "bandx: `x` must be band labels: text or a factor.";
   const bool arr = x.t == Val::ARR || x.t == Val::OBJ;
@@ -687,7 +585,11 @@ bool bands(Ctx &c, const Val &x, bool clsup, bool intsca, Bands &b) {
       r[0] = r[1] = NA;
       r[2] = r[3] = 0;
     } else {
-      blab(bnorm(e.s), clsup, intsca, r);
+      clab_blab(e.s.c_str(), clsup, intsca, r);
+      // no end: the bridge's NA, as R's
+      for (int k = 0; k < 2; ++k) {
+        if (std::isnan(r[k])) r[k] = NA;
+      }
     }
     b.lab.push_back(isn ? std::string() : e.s);
     b.isna.push_back(isn);
@@ -948,17 +850,29 @@ bool lftab(Ctx &c, Val &out) {
   std::vector<double> lo, hi;
   const bool txt = !isnum(br) && (br.t == Val::STR || br.t == Val::ARR);
   if (txt) {
+    // the edges by clab_bedge(), as R's .lfbrk(): shared ends, else whole
+    // units
     Bands b;
     CK(bands(c, br, true, false, b));
-    std::vector<int> bad(b.lab.size());
-    bool any = false;
-    for (std::size_t i = 0; i < b.lab.size(); ++i) {
-      lo.push_back(b.olo[i] ? 0.0 : b.lo[i]);
-      hi.push_back(b.oup[i] ? Inf : b.hi[i]);
-      bad[i] = std::isnan(lo[i]) || std::isnan(hi[i]);
-      any = any || bad[i];
+    const std::size_t nb = b.lab.size();
+    std::vector<const char *> ls(nb);
+    for (std::size_t i = 0; i < nb; ++i) ls[i] = b.isna[i] ? nullptr : b.lab[i].c_str();
+    lo.assign(nb, 0.0);
+    hi.assign(nb, 0.0);
+    std::vector<int> bad(nb, 0), b1(nb, 0), b2(nb, 0);
+    clab_bedge(ls.data(), sat<int>(nb), lo.data(), hi.data(), bad.data());
+    bool a1 = false, a2 = false;
+    for (std::size_t i = 0; i < nb; ++i) {
+      b1[i] = bad[i] == 1;
+      b2[i] = bad[i] == 2;
+      a1 = a1 || b1[i];
+      a2 = a2 || b2[i];
     }
-    if (any) return failas(c, "lftab: these bands cannot be read: " + blist(b, bad) + ".");
+    if (a1) return failas(c, "lftab: these bands cannot be read: " + blist(b, b1) + ".");
+    if (a2)
+      return failas(c, "lftab: these bands follow the band before them neither with shared ends (\"0-3\", "
+                       "\"3-6\") nor as whole units (\"1-3\", \"4-6\"), or are open in the middle: " +
+                           blist(b, b2) + ". Give the edges as numbers.");
   } else {
     std::vector<double> e = dbl(br);
     bool ok = isnum(br) && e.size() >= 2;
