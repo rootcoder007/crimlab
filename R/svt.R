@@ -427,71 +427,99 @@ unfstr <- function(xr, xs, D, w = NULL) {
 
 #' Least-squares metric unfolding
 #'
-#' Unfolding of a respondent-by-stimulus matrix in the alternating
-#' least-squares form of MLSMU6 (Poole 1984): respondents and stimuli
-#' take gradient steps in turn against the row-centred dissimilarities,
-#' each step scaled by the largest eigenvalue of the gradient's
-#' cross-product and both clouds centred, until the stress
-#' ([unfstr()]) changes by a relative `tol`; of `nstart` normal starts
-#' (seed 42, as [set.seed()] takes it) the lowest stress is kept.
+#' Metric unfolding of a respondent-by-stimulus matrix by alternating
+#' least squares in the manner of Poole (1984): the stimuli are held fixed
+#' while every respondent point moves, then the respondents are held fixed
+#' while every stimulus point moves. Each move is one majorisation step
+#' towards the point's conditional least-squares position, so the stress
+#' ([unfstr()]) never increases. Missing cells are left out of the
+#' stress. Of `nstart` normal starts (seed 42, as [set.seed()] takes it)
+#' the lowest stress is kept.
 #'
 #' @details
-#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}} of respondents
-#' \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimuli \eqn{j = 1, \dots,
-#' c}{j = 1, ..., c}; respondent points \eqn{x_i} and stimulus points
-#' \eqn{z_j} in \eqn{\mathbb{R}^d}{R^d}, \eqn{d_{ij} = \max(\lVert x_i -
-#' z_j \rVert, 10^{-12})}{d_ij = max(|x_i - z_j|, 1e-12)}; the
-#' row-centred targets \eqn{\tilde\delta_{ij} = \delta_{ij} - \bar
-#' \delta_{i\cdot}}{dt_ij = delta_ij - mean_j(delta_ij)}.
+#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij} \ge 0}{delta_ij
+#' >= 0} of respondents \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimuli
+#' \eqn{j = 1, \dots, c}{j = 1, ..., c}, observed on the set \eqn{O} of
+#' non-missing cells; \eqn{O_i = \{j : (i, j) \in O\}}{O_i = {j : (i, j)
+#' in O}} and \eqn{O^j = \{i : (i, j) \in O\}}{O^j = {i : (i, j) in O}};
+#' respondent points \eqn{x_i} and stimulus points \eqn{z_j} in
+#' \eqn{\mathbb{R}^d}{R^d}, \eqn{d} = `ndim`, and \eqn{d_{ij} = \lVert
+#' x_i - z_j \rVert}{d_ij = |x_i - z_j|}.
+#'
+#' \strong{Objective.} The raw stress
+#' \deqn{S(X, Z) = \sum_{(i,j) \in O} (d_{ij} - \delta_{ij})^2,}{S(X, Z)
+#' = sum over observed (i, j) of (d_ij - delta_ij)^2,}
+#' the same quantity that [unfstr()] computes and that is returned.
 #'
 #' \strong{Steps.} Each start draws \eqn{X} (\eqn{r \times d}{r x d})
 #' then \eqn{Z} (\eqn{c \times d}{c x d}) as standard normals from one
 #' stream seeded 42 (R's `rnorm()` after `set.seed(42)`, the starts in
-#' turn) and centres both column-wise. A sweep is
-#' \deqn{G_X = \frac{1}{c} \Big[\sum_j \frac{2(d_{ij} -
-#' \tilde\delta_{ij})}{d_{ij}} (x_i - z_j)\Big]_i, \quad X \leftarrow X -
-#' \frac{2}{c\,\lambda_{\max}(G_X^\top G_X)} G_X,}{G_X = (1/c) [sum_j
-#' 2 (d_ij - dt_ij) (x_i - z_j) / d_ij]_i, X = X - 2 / (c
-#' lambda_max(G_X' G_X)) G_X,}
-#' then \eqn{X} centred, then the same for \eqn{Z} with \eqn{G_Z} the mean
-#' over respondents (\eqn{\frac1r}{1/r}; the distances are those from
-#' before the sweep, the \eqn{x_i} those just updated) and step
-#' \eqn{2 / (r \lambda_{\max}(G_Z^\top G_Z))}{2 / (r lambda_max(G_Z'
-#' G_Z))}, \eqn{\lambda_{\max}}{lambda_max} at least
-#' \eqn{10^{-10}}{1e-10}. \eqn{G_X} is the gradient of
-#' \eqn{\sum_{ij} (d_{ij} - \tilde\delta_{ij})^2}{sum (d_ij - dt_ij)^2}
-#' divided by \eqn{c}. After each sweep the stress \eqn{S = \sum_{ij}
-#' (\lVert x_i - z_j \rVert - \delta_{ij})^2}{S = sum (|x_i - z_j| -
-#' delta_ij)^2} of [unfstr()] is computed against the uncentred
-#' \eqn{\delta}; the sweeps stop when \eqn{|S_{t-1} - S_t| /
-#' \max(S_{t-1}, 10^{-12}) <}{|S(t-1) - S(t)| / max(S(t-1), 1e-12) <}
-#' `tol`, or after `maxit` sweeps. The start of lowest final \eqn{S} is
-#' returned; `conv` is `TRUE` when it stopped before sweep `maxit`.
+#' turn). A sweep updates every respondent with \eqn{Z} fixed, then every
+#' stimulus with the new \eqn{X} fixed:
+#' \deqn{x_i \leftarrow \frac{1}{|O_i|} \sum_{j \in O_i} \Big(z_j +
+#' \delta_{ij} \frac{x_i - z_j}{d_{ij}}\Big), \qquad z_j \leftarrow
+#' \frac{1}{|O^j|} \sum_{i \in O^j} \Big(x_i + \delta_{ij} \frac{z_j -
+#' x_i}{d_{ij}}\Big),}{x_i = mean over j in O_i of (z_j + delta_ij (x_i -
+#' z_j) / d_ij); z_j = mean over i in O^j of (x_i + delta_ij (z_j - x_i)
+#' / d_ij),}
+#' a fraction with \eqn{d_{ij} = 0} taken as 0. With the other set fixed,
+#' the stress of one point is \eqn{f(x) = \sum_j (\lVert x - z_j \rVert -
+#' \delta_{ij})^2}{f(x) = sum_j (|x - z_j| - delta_ij)^2}; by the
+#' Cauchy-Schwarz inequality \eqn{\lVert x - z_j \rVert \ge (x -
+#' z_j)^\top (y - z_j) / \lVert y - z_j \rVert}{|x - z_j| >= (x - z_j)'(y
+#' - z_j) / |y - z_j|}, so with \eqn{\delta \ge 0}{delta >= 0} the
+#' quadratic \eqn{g(x, y)} obtained by that substitution majorises
+#' \eqn{f} and touches it at \eqn{x = y}; the update is the minimiser of
+#' \eqn{g(\cdot, x_i)}{g(., x_i)}, hence \eqn{f} does not increase
+#' (de Leeuw 1977; Borg and Groenen 2005, chapter 8). The points of one
+#' set do not interact, so the whole sweep does not increase \eqn{S}. In
+#' one dimension the update reads \eqn{x_i \leftarrow
+#' |O_i|^{-1} \sum_j (z_j + \delta_{ij} \operatorname{sign}(x_i -
+#' z_j))}{x_i = mean_j (z_j + delta_ij sign(x_i - z_j))}.
 #'
-#' \strong{Caveats.} The steps fit the distances to the row-centred
-#' \eqn{\tilde\delta}{dt} while the stress that stops and selects is
-#' measured against \eqn{\delta}: the objective of the steps and the
-#' reported criterion differ, and \eqn{S} need not decrease. A missing
-#' cell of `D` makes every start fail ("no start reached a finite
-#' stress"): missing dissimilarities are not supported. The solution is
-#' defined up to rotation and reflection. Each sweep is \eqn{O(r c
-#' d)}{O(r c d)}.
+#' \strong{Stopping.} After sweep \eqn{t} the iteration stops when
+#' \eqn{S_{t-1} - S_t \le \mathrm{tol} \cdot S_{t-1}}{S(t-1) - S(t) <=
+#' tol S(t-1)} (\eqn{S_0} the stress of the start), or after `maxit`
+#' sweeps; `conv` is `TRUE` exactly when the criterion stopped it. The
+#' returned configuration is translated so that the mean of all
+#' \eqn{r + c} points is 0 (distances unchanged). The start of lowest
+#' final \eqn{S} is returned (the first one on ties).
+#'
+#' \strong{What is not done.} Poole (1984) finds, in one dimension, the
+#' conditional global minimum of each point; here each point takes one
+#' majorisation step per sweep, which applies in any dimension but may
+#' stop at a local minimum. No starting values from a double-centred
+#' matrix, no weights, no transformation of the data (such as feeling
+#' thermometers to distances) and no standard errors. The solution is
+#' defined up to rotation and reflection. A respondent or stimulus with
+#' no observed cell, and a negative or infinite \eqn{\delta}, are
+#' refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
+#' were gradient steps against row-centred dissimilarities while the
+#' stress was measured against the raw ones, each set was centred on its
+#' own (which moved the two clouds against each other), and any missing
+#' cell failed: results differ from 0.0.4.
 #'
 #' @inheritParams optcls
 #' @inheritParams smunf
 #' @param maxit The most sweeps per start.
-#' @param tol The convergence tolerance on the relative change in stress.
-#' @return A list of class `mlsmu`: `xr`, `xs`, `stress`, `iter` and
-#'   `conv`.
+#' @param tol The convergence tolerance on the relative decrease in
+#'   stress.
+#' @return A list of class `mlsmu`: `xr` (respondents by dimensions),
+#'   `xs` (stimuli by dimensions), `stress` (\eqn{S}), `iter` (the sweeps
+#'   made) and `conv`.
 #' @references Poole, K. T. (1984). Least squares metric, unidimensional
 #'   unfolding. *Psychometrika*, 49(3), 311-323. \doi{10.1007/BF02306022}
 #'
-#'   Bakker, R. and Poole, K. T. (2013). Bayesian metric
-#'   multidimensional scaling. *Political Analysis*, 21(1), 125-140.
-#'   \doi{10.1093/pan/mps039}
+#'   de Leeuw, J. (1977). Applications of convex analysis to
+#'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
+#'   Developments in Statistics*, 133-145. North-Holland.
+#'
+#'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
+#'   Scaling*, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
 #' @examples
 #' set.seed(1)
 #' D <- matrix(runif(120), 20, 6)
+#' D[3, 2] <- NA
 #' mlsmu(D, nstart = 1, maxit = 50)$stress
 #' @family scaling
 #' @export
@@ -504,51 +532,67 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 
 #' SMACOF unfolding
 #'
-#' Unfolding in the manner of SMACOF: respondents and stimuli are embedded
-#' in one space by steps on the joint configuration with weight 1 between
-#' a respondent and a stimulus and 0 within each set (Borg and Groenen
-#' 2005, chapter 14). The step replaces the pseudo-inverse of SMACOF's
-#' Guttman transform by a diagonal matrix (see Details), so it is not the
-#' step of [smacf()]. The start is normal from seed 42, as [set.seed()]
-#' takes it.
+#' Unfolding by SMACOF (Borg and Groenen 2005, chapter 14): respondents
+#' and stimuli are embedded in one space by Guttman transforms of the
+#' joint configuration, with weight 1 between a respondent and a stimulus
+#' whose dissimilarity is observed and 0 otherwise (within each set and
+#' for missing cells). The stress never increases. The start is normal
+#' from seed 42, as [set.seed()] takes it.
 #'
 #' @details
-#' \strong{Notation.} \eqn{\delta_{ij}} the dissimilarity of respondent
-#' \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimulus \eqn{j = 1, \dots,
-#' c}{j = 1, ..., c}; the joint configuration \eqn{X} stacks the
-#' \eqn{r} respondent rows over the \eqn{c} stimulus rows (\eqn{N = r +
+#' \strong{Notation.} \eqn{\delta_{ij} \ge 0}{delta_ij >= 0} the
+#' dissimilarity of respondent \eqn{i = 1, \dots, r}{i = 1, ..., r} to
+#' stimulus \eqn{j = 1, \dots, c}{j = 1, ..., c}, observed on the cells
+#' \eqn{O}; the joint configuration \eqn{X} stacks the \eqn{r} respondent
+#' rows \eqn{x_i} over the \eqn{c} stimulus rows \eqn{z_j} (\eqn{N = r +
 #' c}{N = r + c} points in \eqn{d} = `ndim` dimensions); \eqn{W} is the
-#' \eqn{N \times N}{N x N} weight matrix with \eqn{w = 1} between a
-#' respondent and a stimulus and 0 otherwise, and \eqn{\Delta} holds
-#' \eqn{\delta} in those cells.
+#' symmetric \eqn{N \times N}{N x N} matrix with \eqn{w = 1} for a
+#' respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}
+#' holds \eqn{\delta} in those cells, and \eqn{V = \mathrm{diag}(W
+#' \mathbf{1}) - W}{V = diag(W 1) - W}.
 #'
-#' \strong{Step.} From \eqn{X^{(0)}} (respondents then stimuli, standard
-#' normals after `set.seed(42)`, not centred),
-#' \deqn{X^{(t+1)} = \mathrm{diag}(W\mathbf{1})^{-1} B(X^{(t)}) X^{(t)},
-#' \quad B_{kl} = -\frac{w_{kl} \Delta_{kl}}{d_{kl}(X)}\ (k \ne l,\
-#' d_{kl} > 10^{-12}), \quad B_{kk} = -\sum_{l \ne k} B_{kl},}{X(t+1) =
-#' diag(W 1)^-1 B(X) X, B_kl = -w_kl Delta_kl / d_kl(X) (k != l, d_kl >
-#' 1e-12), B_kk = -sum_(l != k) B_kl,}
-#' so a respondent is divided by \eqn{c} and a stimulus by \eqn{r}. The
-#' raw stress after each step is
-#' \deqn{\sigma(X) = \sum_{i=1}^r \sum_{j=1}^c (\delta_{ij} - \lVert
-#' x_i - z_j \rVert)^2,}{sigma(X) = sum_i sum_j (delta_ij - |x_i -
-#' z_j|)^2,}
-#' and the iteration stops when it changes by less than `tol` in absolute
-#' value, or after `maxit` steps (`conv` is `TRUE` when the stop came
-#' before step `maxit`). SMACOF proper multiplies by the Moore-Penrose
-#' inverse of \eqn{V = \mathrm{diag}(W\mathbf{1}) - W}{V = diag(W 1) -
-#' W}; the diagonal matrix used here is not that inverse, so the
-#' majorisation argument that makes SMACOF's stress decrease does not
-#' apply and \eqn{\sigma} need not decrease. `D` may not have missing
-#' values. The solution is defined up to rotation, reflection and
-#' translation; each step is \eqn{O(N^2 d)}{O(N^2 d)}.
+#' \strong{Objective and step.} The raw stress
+#' \deqn{\sigma(X) = \sum_{(i,j) \in O} (\delta_{ij} - \lVert x_i - z_j
+#' \rVert)^2 = \tfrac12 \sum_{k,l} w_{kl} (\Delta_{kl} -
+#' d_{kl}(X))^2}{sigma(X) = sum over observed (i, j) of (delta_ij - |x_i -
+#' z_j|)^2 = (1/2) sum_kl w_kl (Delta_kl - d_kl(X))^2}
+#' is minimised by the Guttman transform of [smacf()],
+#' \deqn{X^{(t+1)} = V^{+} B(X^{(t)}) X^{(t)}, \quad B_{kl} =
+#' -\frac{w_{kl} \Delta_{kl}}{d_{kl}(X)}\ (k \ne l,\ d_{kl} > 10^{-12}),
+#' \quad B_{kk} = -\sum_{l \ne k} B_{kl},}{X(t+1) = V^+ B(X) X, B_kl =
+#' -w_kl Delta_kl / d_kl(X) (k != l, d_kl > 1e-12), B_kk = -sum_(l != k)
+#' B_kl,}
+#' \eqn{V^{+}}{V^+} the Moore-Penrose inverse (singular values below
+#' \eqn{N \cdot s_{\max} \cdot \epsilon}{N s_max eps} dropped). With
+#' \eqn{\delta \ge 0}{delta >= 0} this is the majorisation step of de
+#' Leeuw (1977), so \eqn{\sigma(X^{(t+1)}) \le \sigma(X^{(t)})}{sigma does
+#' not increase}. The iteration stops when \eqn{\sigma}{sigma} changes by
+#' less than `tol` in absolute value, or after `maxit` steps; `conv` is
+#' `TRUE` exactly when the criterion stopped it.
 #'
-#' @param D A respondent-by-stimulus matrix of dissimilarities.
+#' \strong{What is not done.} No penalty against degenerate solutions
+#' (PREFSCAL), no transformation of the data, no row-conditional stress
+#' and no random restarts; the solution is a local minimum from one start
+#' and is defined up to rotation, reflection and translation. A
+#' respondent or stimulus with no observed cell, and a negative or
+#' infinite \eqn{\delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
+#' d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
+#' step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
+#' instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
+#' increase the stress, and missing cells were refused: results differ
+#' from 0.0.4.
+#'
+#' @param D A respondent-by-stimulus matrix of dissimilarities, `NA` for
+#'   missing.
 #' @inheritParams smacf
-#' @return A list of class `smunf`: `xr`, `xs`, `stress`, `iter` and
-#'   `conv`.
-#' @references Borg, I. and Groenen, P. J. F. (2005). *Modern
+#' @return A list of class `smunf`: `xr` (respondents by dimensions),
+#'   `xs` (stimuli by dimensions), `stress` (\eqn{\sigma}{sigma}), `iter`
+#'   and `conv`.
+#' @references de Leeuw, J. (1977). Applications of convex analysis to
+#'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
+#'   Developments in Statistics*, 133-145. North-Holland.
+#'
+#'   Borg, I. and Groenen, P. J. F. (2005). *Modern
 #'   Multidimensional Scaling*, 2nd ed. Springer.
 #'   \doi{10.1007/0-387-28981-X}
 #' @examples

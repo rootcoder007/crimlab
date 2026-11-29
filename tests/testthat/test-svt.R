@@ -267,50 +267,12 @@ test_that("unfstr() equals the reference stress", {
 })
 
 
-test_that("mlsmu() equals the reference unfolding", {
-  set.seed(7)
-  Dm <- matrix(runif(32), 8)
-  r <- mlsmu(Dm, maxit = 30, nstart = 2)
-  # rmorie 1.5.0: R$morie_spatial_voting_mlsmu6(), the same input,
-  # its values printed with 17 significant digits
-  ref <- c(0.19702564349045115, -0.0062469271168970946, 0.096512604335521945,
-        0.020641500146212601, 0.098037554800090659, -0.13943926112969732,
-        -0.20841070910955412, -0.058120405416127861, 0.15694714025682976,
-        -0.17459432442651268, -0.047834469627150163, -0.21877841468661205,
-        -0.31887826023902455, 0.059024973391177654, -0.031390152106662912,
-        0.57550350743795498)
-  expect_equal(unname(c(r$xr)), c(ref), tolerance = 1e-09)
-  ref <- c(0.084707694176971604, -0.0068616903819012504, 0.066676849083221065,
-        -0.14452285287829142, -0.28742910419470968, 0.19576589040742981,
-        -0.28392620251301376, 0.37558941630029358)
-  expect_equal(unname(c(r$xs)), c(ref), tolerance = 1e-09)
-  ref <- 2.9461106199472185
-  expect_equal(unname(c(r$stress)), c(ref), tolerance = 1e-09)
-  ref <- 30
-  expect_equal(unname(c(r$iter)), c(ref), tolerance = 1e-09)
-})
+# mlsmu(), smunf(), anchv() and indscl() no longer follow the rmorie 1.5.0
+# ports (gradient steps on centred data, a diagonal SMACOF step, threshold
+# counts, a divergent INDSCAL heuristic): test-docm-svt.R checks the
+# methods of their help pages step by step and by their defining properties.
 
 
-test_that("smunf() equals the reference SMACOF unfolding", {
-  set.seed(7)
-  Dm <- matrix(runif(32), 8)
-  r <- smunf(Dm, maxit = 30)
-  # rmorie 1.5.0: R$morie_spatial_voting_smacof_unfolding(), the same input,
-  # its values printed with 17 significant digits
-  ref <- c(0.61597656290590397, 0.21212535350108197, 0.43290310737559617,
-        0.25248895097851348, 0.59852224317032199, 0.35209456593758037,
-        0.56275284837813211, 0.50715552028624966, 0.27857900131946739,
-        0.095909378347548868, 0.19563373027191805, 0.11409598187469779,
-        0.27037580426620234, 0.15926243577354032, 0.25432160416584604,
-        0.22940337057109289)
-  expect_equal(unname(c(r$xr)), c(ref), tolerance = 1e-10)
-  ref <- c(-0.44643643664619437, -0.27742855218340223, -0.53638691223485024,
-        -0.50675767520224302, -0.20197221275773347, -0.12534552621461398,
-        -0.24244926035238795, -0.22902365397042143)
-  expect_equal(unname(c(r$xs)), c(ref), tolerance = 1e-10)
-  ref <- 9.7518435687469065
-  expect_equal(unname(c(r$stress)), c(ref), tolerance = 1e-10)
-})
 
 
 test_that("ipsrec() passes the respondent coordinates through", {
@@ -1045,10 +1007,11 @@ test_that("each scaling kernel refuses arguments it cannot use", {
      "nmdsf: `maxit` must be one whole number of at least 1.")
   ef(unfstr(matrix(1:4, 2), matrix(1:4, 2), matrix(1, 2, 2), w = "a"),
      "unfstr: `w` must be a numeric matrix.")
-  # a respondent with no dissimilarity at all: every start is NaN
+  # a respondent with no dissimilarity at all
   dm <- matrix(runif(12), 3)
   dm[2, ] <- NA
-  ef(mlsmu(dm, ndim = 1), "mlsmu: no start reached a finite stress.")
+  ef(mlsmu(dm, ndim = 1),
+     "mlsmu: `D` row 2 (a respondent) has no observed dissimilarity.")
   ef(smunf(D, maxit = 0),
      "smunf: `maxit` must be one whole number of at least 1.")
   x <- matrix(rnorm(6), 3, 2)

@@ -109,50 +109,79 @@ test_that("optcls() sweeps and error counts are those of its help", {
 test_that("mlsmu() and smunf() take the steps of their help", {
   set.seed(7)
   d <- matrix(runif(24), 6, 4)
-  # mlsmu, one start, three sweeps
-  set.seed(42)
-  xr <- scale(matrix(rnorm(12), 6), scale = FALSE)
-  xs <- scale(matrix(rnorm(8), 4), scale = FALSE)
-  dt <- d - rowMeans(d)
+  d[2, 3] <- NA
+  o <- !is.na(d)
   dist2 <- function(a, b) {
-    pmax(sqrt(outer(rowSums(a^2), rowSums(b^2), "+") - 2 * a %*% t(b)),
-         1e-12)
+    sqrt(outer(rowSums(a^2), rowSums(b^2), "+") - 2 * a %*% t(b))
   }
+  st <- function(a, b) sum(((dist2(a, b) - d)^2)[o])
+  # mlsmu: one start, three sweeps of the majorisation steps
+  mstep <- function(p, q, dl) {
+    for (i in seq_len(nrow(p))) {
+      j <- which(!is.na(dl[i, ]))
+      e <- -sweep(q[j, , drop = FALSE], 2, p[i, ])
+      r <- sqrt(rowSums(e^2))
+      f <- ifelse(r > 0, dl[i, j] / r, 0)
+      p[i, ] <- colMeans(q[j, , drop = FALSE] + f * e)
+    }
+    p
+  }
+  set.seed(42)
+  xr <- matrix(rnorm(12), 6)
+  xs <- matrix(rnorm(8), 4)
+  s <- st(xr, xs)
   for (it in 1:3) {
-    dm <- dist2(xr, xs)
-    q <- 2 * (dm - dt) / dm
-    gr <- (rowSums(q) * xr - q %*% xs) / 4
-    xr <- xr - 2 / (4 * max(eigen(crossprod(gr))$values, 1e-10)) * gr
-    xr <- scale(xr, scale = FALSE)
-    gs <- (colSums(q) * xs - t(q) %*% xr) / 6
-    xs <- xs - 2 / (6 * max(eigen(crossprod(gs))$values, 1e-10)) * gs
-    xs <- scale(xs, scale = FALSE)
+    xr <- mstep(xr, xs, d)
+    xs <- mstep(xs, xr, t(d))
+    s <- c(s, st(xr, xs))
   }
+  m0 <- colMeans(rbind(xr, xs))
   m <- mlsmu(d, nstart = 1, maxit = 3, tol = 0)
-  expect_equal(unname(m$xr), unname(xr[, ]), tolerance = 1e-8)
-  expect_equal(unname(m$xs), unname(xs[, ]), tolerance = 1e-8)
-  expect_equal(m$stress, sum((dist2(xr, xs) - d)^2), tolerance = 1e-8)
-  # smunf, three steps
+  expect_equal(unname(m$xr), unname(sweep(xr, 2, m0)), tolerance = 1e-10)
+  expect_equal(unname(m$xs), unname(sweep(xs, 2, m0)), tolerance = 1e-10)
+  expect_equal(m$stress, s[4], tolerance = 1e-10)
+  expect_equal(unfstr(m$xr, m$xs, d)$stress, m$stress, tolerance = 1e-10)
+  # the defining property: the stress never increases
+  expect_true(all(diff(s) <= 1e-12))
+  sm <- vapply(1:25, function(t) mlsmu(d, nstart = 1, maxit = t,
+                                       tol = 0)$stress, 0)
+  expect_true(all(diff(sm) <= 1e-12 * sm[-25]))
+  expect_false(m$conv)
+  expect_true(mlsmu(d, nstart = 1, maxit = 5000, tol = 1e-8)$conv)
+  # smunf: three Guttman transforms with V^+ (missing cell weight 0)
   set.seed(42)
   x <- rbind(matrix(rnorm(12), 6), matrix(rnorm(8), 4))
   w <- matrix(0, 10, 10)
-  w[1:6, 7:10] <- 1
-  w[7:10, 1:6] <- 1
+  w[1:6, 7:10] <- o
+  w[7:10, 1:6] <- t(o)
   dd <- matrix(0, 10, 10)
-  dd[1:6, 7:10] <- d
-  dd[7:10, 1:6] <- t(d)
+  dd[1:6, 7:10] <- ifelse(o, d, 0)
+  dd[7:10, 1:6] <- t(dd[1:6, 7:10])
+  vm <- diag(rowSums(w)) - w
+  sv <- svd(vm)
+  k <- sv$d > 10 * sv$d[1] * .Machine$double.eps
+  vp <- sv$v[, k] %*% (t(sv$u[, k]) / sv$d[k])
+  su <- st(x[1:6, ], x[7:10, ])
   for (it in 1:3) {
     dx <- as.matrix(dist(x))
-    bm <- -w * dd / dx
+    bm <- ifelse(dx > 1e-12, -w * dd / dx, 0)
     diag(bm) <- 0
     diag(bm) <- -rowSums(bm)
-    x <- (bm %*% x) / rowSums(w)
+    x <- vp %*% bm %*% x
+    su <- c(su, st(x[1:6, ], x[7:10, ]))
   }
   u <- smunf(d, maxit = 3, tol = 0)
   expect_equal(unname(rbind(u$xr, u$xs)), unname(x), tolerance = 1e-8)
-  dx <- as.matrix(dist(x))
-  expect_equal(u$stress, sum((d - dx[1:6, 7:10])^2), tolerance = 1e-8)
+  expect_equal(u$stress, su[4], tolerance = 1e-10)
+  expect_true(all(diff(su) <= 1e-12))
+  su <- vapply(1:25, function(t) smunf(d, maxit = t, tol = 0)$stress, 0)
+  expect_true(all(diff(su) <= 1e-12 * su[-25]))
   expect_identical(ipsrec(u$xr, u$xs)$ideal, u$xr)
+  # missing and negative cells
+  d[3, ] <- NA
+  expect_error(mlsmu(d), "row 3 \\(a respondent\\) has no observed")
+  expect_error(smunf(d), "row 3 \\(a respondent\\) has no observed")
+  expect_error(smunf(-abs(d[-3, ])), "finite non-negative")
 })
 
 test_that("nompr(), irtpst() and anchv() are the formulas of their help", {
