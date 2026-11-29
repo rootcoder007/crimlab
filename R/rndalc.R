@@ -33,8 +33,9 @@
 #' block the arms are in the exact ratio, so after any number of
 #' participants a stratum's imbalance between arms \eqn{a} and \eqn{c}
 #' satisfies \eqn{|N_a - N_c r_a / r_c| \le r_a \max B / R}{|N_a - N_c
-#' r_a / r_c| <= r_a max(B) / R} (at most one incomplete block). Strata are filled in the order given, each with its
-#' own blocks, all from one stream of the generator.
+#' r_a / r_c| <= r_a max(B) / R} (at most one incomplete block). Strata
+#' are filled in the order given, each with its own blocks, all from one
+#' stream of the generator.
 #'
 #' \strong{Not done.} No minimisation or other covariate-adaptive
 #' allocation, no response-adaptive allocation, and no concealment: the
