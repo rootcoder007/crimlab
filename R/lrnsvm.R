@@ -9,7 +9,7 @@
 #' learners. The result keeps its support vectors: `predict()` forecasts
 #' new rows.
 #'
-#' @section Model and estimator:
+#' @section Notation, model and estimator:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
 #' R^p}{x_i in R^p} and a class
 #' coded \eqn{y_i = +1} (the second class of `y`) or \eqn{-1} (the first).

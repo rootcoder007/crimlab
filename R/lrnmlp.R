@@ -10,7 +10,7 @@
 #' forecasts; they are here for comparison. `predict()` forecasts new
 #' rows.
 #'
-#' @section Model:
+#' @section Notation and model:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
 #' R^p}{x_i in R^p}, an
 #' outcome \eqn{y_i} (0/1 for two classes: 1 the second class) and a
