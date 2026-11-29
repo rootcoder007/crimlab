@@ -85,6 +85,15 @@ print.rgnmapintg <- function(x, ...) {
 #' change; everything else is compared as text after trimming. Two missing
 #' values agree; a missing value against a present one does not.
 #'
+#' Notation and algorithm: \eqn{U_p} and \eqn{U_o} the trimmed units of
+#' the two maps; row `"rows"` has `cells` \eqn{= |U_p \cup U_o|}{= |U_p
+#' union U_o|} and `mismatched` \eqn{= |U_p \setminus U_o| + |U_o
+#' \setminus U_p|}{= |U_p minus U_o| + |U_o minus U_p|}; each column row
+#' has `cells` \eqn{= |U_p \cap U_o|}{= |U_p intersect U_o|} and counts
+#' the shared units whose cells disagree under the rule above, in the
+#' order of first appearance in `pub`. One match per unit, no iteration.
+#' Assumptions: the unit labels identify the same units in both maps.
+#'
 #' What this establishes is that the recomputation reproduced the
 #' published assignment, not that the assignment is right: the same method
 #' on the same boundary file reproduces a definitional error perfectly.
