@@ -72,6 +72,16 @@
 #' prob}: 58 for \eqn{\theta^* = p = 0.95}{thr = prob = 0.95}. For a large
 #' consignment and \eqn{\beta}{b} small the level may need more units than
 #' \eqn{2^{31}}{2^31}; `nreq` is then `NA`.
+#' @section Algorithm:
+#' The posterior is \eqn{\mathrm{Beta}(\alpha + z, \beta + n - z)}{Beta(a
+#' + z, b + n - z)}; \eqn{P(H_2)}{P(H2)} is the regularised incomplete beta
+#' function (`pbeta()`), or for a finite consignment the beta-binomial
+#' tail summed term by term over the \eqn{N - n}{N - n} units not
+#' inspected. The expected losses and decisions follow in closed form.
+#' `nreq`: \eqn{m = 1, 2, 4, \dots}{m = 1, 2, 4, ...} until the level is
+#' reached (or \eqn{m}{m} passes \eqn{2^{31}}{2^31}, then `NA`), then
+#' bisection on the whole numbers between the last two values.
+#'
 #' @section Assumptions and what is not done:
 #' The inspected units are a simple random sample of the consignment and
 #' each is classified without error. The prior is the user's: the decision
@@ -119,7 +129,7 @@
 #'   Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook
 #'   of Forensic Statistics*, 103-130. Chapman and Hall/CRC, Boca Raton.
-#'   Section 5.3.2.3.
+#'   Section 5.3.2.3. \doi{10.1201/9780367527709}
 #'
 #'   Aitken, C. G. G. (1999). Sampling: how big a sample? *Journal of
 #'   Forensic Sciences*, 44(4), 750-760.
