@@ -134,6 +134,35 @@
 #' semi-definite; `psd = "eig"` sets its negative eigenvalues to 0 (their
 #' p. 241-242, after Politis 2007), `"none"` (the default) leaves it.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{(i, t)}{(i, t)}: a place \eqn{i}{i} (the first `fe` column)
+#' and a period \eqn{t}{t} (the second), \eqn{n}{n} rows in all after
+#' separated groups are dropped; \eqn{y_{it} \ge 0}{y_it >= 0} the count,
+#' \eqn{x_{it} \in \mathbb{R}^p}{x_it} the regressors (`x`),
+#' \eqn{expo_{it}}{expo_it} the exposure, \eqn{b}{b} the \eqn{p}{p}
+#' coefficients (the \eqn{\beta}{beta} of the shared notation),
+#' \eqn{a_i, g_t}{a_i, g_t} the absorbed effects (a third set adds one more
+#' term to the index). Clusters \eqn{g = 1, \dots, G}{g = 1, ..., G};
+#' \eqn{K}{K} the coefficients plus the levels less one of each effect
+#' plus the intercept. The estimand is \eqn{b}{b} of the conditional mean;
+#' \eqn{\hat b}{b_hat} solves the score equations, and each interval is
+#' \eqn{\hat b_k \pm z_{1 - \alpha/2}\, \mathrm{se}_k}{b_k +- z_(1 -
+#' alpha/2) se_k} on the log scale (`stat` = \eqn{\hat b_k /
+#' \mathrm{se}_k}{b_k / se_k}, `p` two-sided from the normal), with
+#' `rr` = \eqn{e^{\hat b_k}}{exp(b_k)} and the limits exponentiated for
+#' the rate ratio.
+#'
+#' @section Assumptions:
+#' Consistency needs only the conditional mean to be right, \eqn{E(y_{it}
+#' \mid x, a, g) = \mu_{it}}{E(y_it | x, a, g) = mu_it}, with the
+#' regressors strictly exogenous given the effects (no feedback from past
+#' counts to the exposure). No correction for incidental-parameter bias
+#' is made. The clustered variance is valid as the number of clusters grows (a
+#' few dozen at least); with few clusters use `"boot"` or `ssc = "nk"` and
+#' read the intervals with care. A causal reading needs the exposure to be
+#' as good as random within place and day, which is what the instruments of
+#' [ivfe()] and [ppmlcf()] relax.
+#'
 #' @param data A data frame, one row per place and period.
 #' @param y The name of the count column: numbers from 0, not all 0.
 #' @param x The names of the regressors: the exposure and any controls
@@ -470,6 +499,47 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #' of weather and pollution stations on the pollutants and their squares,
 #' with station, year, month, day and hour effects and errors clustered by
 #' hour (each crime matched to the nearest stations).
+#'
+#' @section Setting and notation:
+#' Rows \eqn{r = 1, \dots, n}{r = 1, ..., n} (place and period), outcome
+#' \eqn{y_r}{y_r}, endogenous columns \eqn{D_r}{D_r} (`endo`, \eqn{m}{m}
+#' of them), excluded instruments \eqn{Z^{ex}_r}{Zex_r} (`inst`, \eqn{q
+#' \ge m}{q >= m}) and controls \eqn{x_r}{x_r} (`x`); \eqn{X = (D,
+#' x)}{X = (D, x)}, \eqn{Z = (Z^{ex}, x)}{Z = (Zex, x)}, a tilde the
+#' column demeaned by the absorbed effects (unweighted). The model is
+#' \eqn{y_r = D_r^\top b_D + x_r^\top b_x + a_{i(r)} + g_{t(r)} +
+#' e_r}{y_r = t(D_r) b_D + t(x_r) b_x + a_i(r) + g_t(r) + e_r} with
+#' \eqn{E[Z_r e_r] = 0}{E[Z_r e_r] = 0} after the effects. The structural
+#' residuals are \eqn{\hat e = \tilde y - \tilde X \hat b}{e = y - X b}.
+#' The variance is the sandwich of [ppmlfe()] with bread \eqn{(\tilde X^\top
+#' P_Z \tilde X)^{-1}}{(t(X) P_Z X)^-1} and the scores \eqn{(P_Z \tilde
+#' X)_r \hat e_r}{(P_Z X)_r e_r} summed over each cluster, times
+#' `ssc`; intervals are \eqn{\hat b_k \pm t_{G-1, 1 - \alpha/2}\,
+#' \mathrm{se}_k}{b_k +- t_(G-1, 1 - alpha/2) se_k} for clustered errors
+#' (\eqn{G}{G} the clusters, the smaller number for two-way) and with
+#' \eqn{z_{1 - \alpha/2}}{z_(1 - alpha/2)} otherwise.
+#'
+#' @section Algorithm:
+#' (1) The outcome, the endogenous columns, the instruments and the
+#' controls are demeaned by the effects as [ppmlfe()] demeans them (a
+#' third or further set by alternating projections, each set in turn until
+#' the group means left are below `tol` times the column's largest
+#' value). (2) The
+#' first stage, \eqn{\tilde D}{D} on \eqn{\tilde Z}{Z}, by least squares
+#' (and its statistics). (3) The second stage, \eqn{\tilde y}{y} on
+#' \eqn{P_Z \tilde X}{P_Z X}, giving \eqn{\hat b}{b_hat}. (4) The
+#' variance from the structural residuals; for `"boot"` the whole of (1) to
+#' (3) on each cluster resample. A column with no variation left after the
+#' effects is refused, as are collinear columns in either stage.
+#'
+#' @section Assumptions:
+#' Relevance and exclusion as above, the effects additive, and for the
+#' variance independence across clusters (or the weaker dependence each
+#' `se` allows). With weak instruments (`eff` below `cv`) the estimate is
+#' biased towards least squares and the Wald intervals undercover; no
+#' weak-instrument-robust interval (Anderson-Rubin) is computed. A model
+#' of a log count drops the zero counts and is not the Poisson model: for
+#' counts see [ppmlcf()].
 #'
 #' @param y The name of the outcome column (numeric).
 #' @param endo `NULL` or the names of the endogenous columns (the
@@ -810,6 +880,44 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' instrument without variation in it, say) is left out and counted in
 #' `nfail`. The first-stage table is that of [ivfe()], clustered by `clus`.
 #'
+#' @section Setting and notation:
+#' As in [ppmlfe()] and [ivfe()]: rows \eqn{(i, t)}{(i, t)}, count
+#' \eqn{y_{it}}{y_it}, endogenous column \eqn{e_{it}}{e_it} (one or more),
+#' instruments \eqn{z_{it}}{z_it}, controls \eqn{w_{it}}{w_it}, offset
+#' \eqn{\log o_{it}}{log o_it}; \eqn{\hat v_{it} = e_{it} - \hat
+#' e_{it}}{v_hat_it = e_it - e_hat_it} the first-stage residual (with the
+#' effects), \eqn{\hat\beta}{beta_hat} the coefficient of \eqn{e}{e},
+#' \eqn{\hat\rho}{rho_hat} that of \eqn{\hat v}{v_hat}. Clusters \eqn{c = 1,
+#' \dots, G}{c = 1, ..., G} (`clus`); bootstrap draws \eqn{b = 1, \dots,
+#' B}{b = 1, ..., B} with weights \eqn{m_{bc}}{m_bc}, the times cluster
+#' \eqn{c}{c} was drawn; \eqn{\mathrm{se}_{boot}}{se_boot} the standard
+#' deviation (divisor \eqn{B' - 1}{B' - 1}) of the \eqn{B'}{B'} draws that
+#' could be fitted.
+#'
+#' @section Algorithm:
+#' (1) The first stages by least squares with the absorbed effects, as in
+#' [ivfe()]. (2) The second stage by the iteratively reweighted least
+#' squares of [ppmlfe()] (the same start, demeaning, separation rule and
+#' convergence test, at most `maxit` steps), with \eqn{\hat v}{v_hat}
+#' (`"cf"`) or \eqn{\hat e}{e_hat} (`"plug"`) as a column; for `family =
+#' "nb"` the negative binomial fit with the effects as indicator columns.
+#' (3) For `se = "boot"`, the cluster draws are made in R, `nboot` times
+#' `sample.int(G, G, replace = TRUE)`, and steps (1) and (2) rerun with
+#' each row weighted by \eqn{m_{bc}}{m_bc}; a draw that fails is left out.
+#' Cost \eqn{B + 1}{B + 1} fits of both stages.
+#'
+#' @section Assumptions:
+#' The control function needs \eqn{e_{it} = z_{it}^\top \pi + w_{it}^\top
+#' \delta + \alpha_i + \gamma_t + v_{it}}{e_it = t(z_it) pi + t(w_it)
+#' delta + alpha_i + gamma_t + v_it} with \eqn{v}{v} independent of the
+#' instruments and controls, and the unmeasured cause of the count to
+#' enter its mean only as \eqn{\exp(\rho v_{it})}{exp(rho v_it)} times a
+#' term independent of the instruments (Wooldridge 2014): then
+#' \eqn{\hat\beta}{beta_hat} is consistent. The instruments must be
+#' excluded from the count's mean. The bootstrap treats clusters as
+#' independent; with fewer than about 30 clusters its standard error is
+#' itself unstable. The plug-in is inconsistent under a log link, as above.
+#'
 #' @param data,y,fe,expo,level,tol,maxit As in [ppmlfe()].
 #' @param endo The names of the endogenous columns.
 #' @param inst The names of the excluded instruments, at least as many.
@@ -1054,6 +1162,33 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #' effect at the log of its group's counts over its exposure (the constant
 #' at the overall one), everything else at 0.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, count \eqn{y_i}{y_i}, offset
+#' \eqn{\log o_i}{log o_i} (`expo`; 0 without it), regressors \eqn{x_i \in
+#' \mathbb{R}^k}{x_i} (the endogenous columns, the controls and the
+#' effects' indicators), instruments \eqn{z_i \in \mathbb{R}^q}{z_i}
+#' (`inst`, the controls and the same indicators), \eqn{q \ge k}{q >= k};
+#' \eqn{Z}{Z} the \eqn{n}{n} by \eqn{q}{q} matrix of them. \eqn{W}{W} the
+#' weight of the step, \eqn{\hat S}{S_hat} the estimated variance of the
+#' moments, \eqn{G_c}{G_c} the number of clusters. The estimand is the
+#' \eqn{b}{b} of \eqn{E[y_i \mid x_i, h_i] = o_i e^{x_i^\top b} h_i}{E[y_i
+#' | x_i, h_i] = o_i exp(t(x_i) b) h_i}, \eqn{E[h_i \mid z_i] = 1}{E[h_i |
+#' z_i] = 1} (`"mult"`), or of \eqn{E[y_i - o_i e^{x_i^\top b} \mid z_i] =
+#' 0}{E[y_i - o_i exp(t(x_i) b) | z_i] = 0} (`"add"`); `rr` is
+#' \eqn{e^{\hat b_k}}{exp(b_k)} and the intervals \eqn{\hat b_k \pm z_{1 -
+#' \alpha/2} \mathrm{se}_k}{b_k +- z_(1 - alpha/2) se_k} on the log scale.
+#'
+#' @section Assumptions:
+#' The moment conditions at the true \eqn{b}{b} (instruments uncorrelated
+#' with the residual of the chosen form), identification (\eqn{G}{G} of
+#' full column rank \eqn{k}{k} near the solution), and clusters independent
+#' with their number large against \eqn{q}{q} (the efficient weight
+#' \eqn{\hat S^{-1}}{S^-1} is poor when \eqn{q}{q} is close to \eqn{G_c}{G_c};
+#' two-step standard errors are then too small, and no Windmeijer
+#' correction is applied). With weak instruments the estimator is biased
+#' towards the Poisson fit. The two residuals rest on different models,
+#' and the data cannot choose between them beyond the J test.
+#'
 #' @param data,y,expo,level As in [ppmlfe()].
 #' @inheritParams ppmlcf
 #' @param x `NULL` or the names of the exogenous controls. For
@@ -1288,6 +1423,33 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #' direction affects the outcome through the exposure alone (see
 #' [ivfe()]).
 #'
+#' @section Setting and notation:
+#' Readings \eqn{h = 1, \dots, H}{h = 1, ..., H} of a group (all readings
+#' when `by` is `NULL`, each then its own group), direction
+#' \eqn{\theta_h}{theta_h} in degrees (where the wind blows from), speed
+#' \eqn{s_h}{s_h}; \eqn{w}{w} = `width`, \eqn{m = 360 / w}{m = 360 / w}
+#' sectors, \eqn{b}{b} = `base`; with `area`, \eqn{R}{R} areas. The
+#' result has \eqn{(m - 1) R}{(m - 1) R} indicator columns, one per sector
+#' but the base and area, or with `sect` one column (per area).
+#'
+#' @section Algorithm:
+#' Each direction is reduced modulo 360 and its sector found by the floor
+#' (or ceiling) rule above; the indicator of every sector but `base` is
+#' set, and with `area` multiplied by the area's indicator. With `by`, the
+#' group's direction is first formed by `avg`: `"vector"`, the mean vector
+#' above; `"mean"`, the arithmetic mean of the degrees (not circular: 350
+#' and 10 average to 180); `"mode"`, the most frequent sector (ties to the
+#' lowest-numbered), placed at its middle. `share = TRUE` gives instead
+#' the share of the group's readings in each sector. Missing readings are
+#' left out of a group. \eqn{O(n)}{O(n)} plus the grouping.
+#'
+#' @section Assumptions:
+#' The directions are in degrees from north, of where the wind comes
+#' from; a source that reports where it blows to must be turned by 180
+#' first. As instruments the indicators need the exclusion restriction of
+#' [ivfe()]; with many sectors by many areas the first stage is weak per
+#' instrument, which `eff` in [ivfe()] measures.
+#'
 #' @param dir Wind directions in degrees (numbers; `NA` gives a row of
 #'   `NA`, and is left out of a group's average).
 #' @param width The width of a sector in degrees; it must divide 360 into
@@ -1460,7 +1622,9 @@ windiv <- function(
 #' to place-by-month fixed effects; (9) validate the exposure against
 #' ground monitors at the scale of the contrasts used.
 #'
-#' In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
+#' @section Setting and notation:
+#' Readings \eqn{h}{h} (rows), groups \eqn{g}{g} (`by`). With \eqn{T^{up}}{T^up}
+#' and \eqn{T^{low}}{T^low} the two temperatures,
 #' \eqn{\Delta = T^{up} - T^{low}}{Delta = T^up - T^low} (`"upper"`) or
 #' \eqn{-\Delta}{-Delta}
 #' (`"ground"`) is `diff` and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
@@ -1469,6 +1633,22 @@ windiv <- function(
 #' \prod_h 1(\Delta_h > 0)}{inv_g = 1 when every Delta_h > 0} (`"all"`),
 #' \eqn{\max_h 1(\Delta_h > 0)}{1 when some Delta_h > 0} (`"any"`) or
 #' \eqn{1(\bar\Delta_g > 0)}{1 when mean Delta_g > 0} (`"mean"`).
+#'
+#' @section Algorithm:
+#' Element by element: the difference by `sign`, the indicator \eqn{\Delta
+#' > 0}{Delta > 0} (equal temperatures are not an inversion), the bins by
+#' `cut(diff, brk)` (right-closed). With `by`, the readings with both
+#' temperatures are grouped (groups sorted), `n` counted, `diff` averaged
+#' and `inv` set by `rule`; a group without such a reading has `NA`.
+#' `diag` counts the rows (or groups) with a value, the share with
+#' \eqn{inv = 0}{inv = 0} and the range of `diff`. \eqn{O(n)}{O(n)}.
+#'
+#' @section Assumptions:
+#' The two series are at the same place and time and in the same unit;
+#' the upper one is a real layer above the ground everywhere (check 1
+#' above), and readings near dawn are what an inversion measure needs
+#' (check 2). The rule `"all"` over readings with gaps judges a day by
+#' the readings it has, which favours inversions on days with few.
 #'
 #' @param tlow Temperatures at the ground (numbers, `NA` allowed).
 #' @param tup Temperatures aloft, at the same places and times, in the same
@@ -1561,6 +1741,30 @@ invsn <- function(tlow, tup, sign = c("upper", "ground"), brk = NULL,
 #' a placebo of the whole design on another day; `"x"` moves the exposure
 #' alone and keeps the same-day instruments; `"z"` moves the instruments
 #' alone (a reduced-form placebo).
+#'
+#' @section Setting and notation:
+#' Places \eqn{u}{u} (`unit`), days \eqn{t}{t} (`day`), the exposure
+#' \eqn{x_{u,t}}{x_u,t} (`var`) and the moved columns; shifts \eqn{s \in
+#' S}{s in S} (`shifts`), with \eqn{s = 0}{s = 0} the original fit.
+#' \eqn{\hat b(s)}{b_hat(s)} is the coefficient of `var` of the estimator
+#' fitted on the rows \eqn{(u, t)}{(u, t)} for which \eqn{(u, t + s)}{(u, t
+#' + s)} exists, with \eqn{x_{u,t}}{x_u,t} replaced by \eqn{x_{u,t+s}}{x_u,t+s};
+#' `se`, `lo`, `hi` and `p` are that fit's own.
+#'
+#' @section Algorithm:
+#' For each shift the day of every row is moved by \eqn{s}{s} (days as
+#' numbers, dates as day counts), the shifted values are matched by place
+#' and day, unmatched rows dropped, and `est` is called on the rest with
+#' `...`; one fit per shift and one for \eqn{s = 0}{s = 0}. No adjustment
+#' for testing several shifts is made.
+#'
+#' @section Assumptions:
+#' The placebo is informative only when the exposure has little
+#' persistence beyond the shift: the correlation of \eqn{x_{u,t}}{x_u,t}
+#' with \eqn{x_{u,t+s}}{x_u,t+s} makes \eqn{\hat b(s)}{b_hat(s)} about
+#' that correlation times \eqn{\hat b(0)}{b_hat(0)} even with no bias.
+#' The fits at different shifts use different rows, so their differences
+#' are not tests of equal coefficients.
 #'
 #' @inheritParams smkiv
 #' @inheritParams dosebin
@@ -1721,6 +1925,41 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' sideways by each offset and re-estimate, the paper's placebo
 #' interstates drawn parallel to I-290 a mile apart (pp. 17-18): the effect
 #' should peak at offset 0.
+#'
+#' @section Setting and notation:
+#' Routes (sources) \eqn{i}{i}, sides \eqn{s}{s} (the two sides of a
+#' segment; for a point source, the areas), days \eqn{t}{t}; areas
+#' \eqn{a}{a} with coordinates \eqn{(x_a, y_a)}{(x_a, y_a)};
+#' \eqn{downwind_{ist}}{downwind_ist} the indicator of the classification
+#' above (one per ring with `dist`), \eqn{y_{ist}}{y_ist} the outcome as
+#' `norm` makes it. The estimand \eqn{b}{b} is the difference in the
+#' outcome between the downwind and the upwind side of the same route on
+#' the same day, averaged over routes and days; with `norm = "mean"` it is
+#' a share of the mean count and with `"pois"` a log rate ratio.
+#'
+#' @section Algorithm:
+#' (1) Each area is assigned to the sources within `band` (by the
+#' distance to the segment or point; `twin` settles areas near two), and
+#' its side found by the sign of the cross product with the segment's
+#' direction. (2) Each row is classified from \eqn{\phi}{phi}; rows along
+#' the road, without a source or with a missing wind are dropped and
+#' counted in `class`. (3) With `agg`, the counts are summed by route,
+#' side and day. (4) The outcome is transformed by `norm` and fitted with
+#' [ivfe()] (least squares) or [ppmlfe()] (`"pois"`) with the route-side
+#' and route-date effects absorbed, `wx` interactions added as columns,
+#' and the errors of `se`. (5) With `offs`, steps (1) to (4) rerun with
+#' every segment moved by each offset along its left normal.
+#'
+#' @section Assumptions:
+#' Identification comes from the day-to-day change of which side is
+#' downwind: it needs the wind direction to be as good as random with
+#' respect to other causes of the outcome that differ between the two
+#' sides on the same day, and the side effects to capture fixed
+#' differences between the sides. Straight segments and one wind per row
+#' are assumed; the planar coordinates must be projected (in degrees of
+#' longitude and latitude the angles are distorted). The rows of one side
+#' are correlated over days: robust (`"hc1"`) errors ignore that, and
+#' clustering by side or Newey-West errors are safer.
 #'
 #' @param data A data frame, one row per area and day.
 #' @inheritParams rddens
