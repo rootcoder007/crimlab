@@ -3,3 +3,4 @@
 /NOTICE
 /node_modules/
 *.tgz
+/build/
