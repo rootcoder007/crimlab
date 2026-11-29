@@ -179,37 +179,11 @@
   fr <- function(m) {
     data.frame(group = gl, m, stringsAsFactors = FALSE, row.names = NULL)
   }
-  lim <- NULL
-  cl <- c(NaN, NaN)
-  if (nb > 0L) {
-    bt <- .rksd(seed, fn, vapply(seq_len(nb), function(b) {
-      w <- tabulate(sample.int(n, n, TRUE), n)
-      ib <- .rkpick(.rkpath(j, length(u), y, w), u, mthd, r, cap)
-      if (is.na(ib[1L])) {
-        return(rep(NaN, 1L + 8L * length(gl)))
-      }
-      c(val(ib), st(.rkcnt(s, y, g, val(ib), w)))
-    }, numeric(1L + 8L * length(gl))))
-    q <- .rkpct(bt[-1L, , drop = FALSE], a$z)
-    lim <- lapply(1:2, function(k) {
-      m <- matrix(q[, k], length(gl), 8L)
-      colnames(m) <- colnames(st(cnt))
-      fr(od(m))
-    })
-    # the cut moves over the scores (and -Inf): its limits are order
-    # statistics of the replicates
-    cv <- bt[1L, !is.nan(bt[1L, ])]
-    al <- stats::pnorm(-a$z)
-    if (length(cv)) {
-      cl <- stats::quantile(cv, c(al, 1 - al), names = FALSE, type = 1)
-    }
-  }
-  pth <- data.frame(
-    cut = cuts, tp = p$tp, fp = p$fp, tn = p$tn, fn = p$fn,
-    use = (p$tp + p$fp) / n, fpfn = p$fp / p$fn,
-    loss = (p$fp + r1 * p$fn) / n,
-    ok = if (is.null(cap)) TRUE else (p$tp + p$fp) / n <= cap
-  )
+  bs <- list(lim = NULL, cl = c(NaN, NaN))
+  if (nb > 0L) bs <- .rkcbt(environment(), seed, fn)
+  lim <- bs$lim
+  cl <- bs$cl
+  pth <- .rkpth(cuts, p, n, r1, cap)
   list(
     cut = val(i), cutlo = cl[1L], cuthi = cl[2L], capped = i[2L] == 1L,
     bayes = cb,
@@ -217,6 +191,59 @@
     lo = lim[[1L]], hi = lim[[2L]], path = pth, mthd = mthd,
     ratio = if (is.null(r)) NaN else r,
     cap = if (is.null(cap)) NaN else cap, level = NA_real_, nboot = nb
+  )
+}
+
+#' The bootstrap of .rkcutr(): the percentile limits `lim` of the table
+#' and the order-statistic limits `cl` of the cut; `z` is the frame of
+#' .rkcutr().
+#' @keywords internal
+#' @noRd
+.rkcbt <- function(z, seed, fn) {
+  n <- z$n
+  j <- z$j
+  u <- z$u
+  y <- z$y
+  s <- z$s
+  g <- z$g
+  gl <- z$gl
+  val <- z$val
+  st <- z$st
+  bt <- .rksd(seed, fn, vapply(seq_len(z$nb), function(b) {
+    w <- tabulate(sample.int(n, n, TRUE), n)
+    ib <- .rkpick(.rkpath(j, length(u), y, w), u, z$mthd, z$r, z$cap)
+    if (is.na(ib[1L])) {
+      return(rep(NaN, 1L + 8L * length(gl)))
+    }
+    c(val(ib), st(.rkcnt(s, y, g, val(ib), w)))
+  }, numeric(1L + 8L * length(gl))))
+  q <- .rkpct(bt[-1L, , drop = FALSE], z$a$z)
+  lim <- lapply(1:2, function(k) {
+    m <- matrix(q[, k], length(gl), 8L)
+    colnames(m) <- colnames(st(z$cnt))
+    z$fr(z$od(m))
+  })
+  # the cut moves over the scores (and -Inf): its limits are order
+  # statistics of the replicates
+  cl <- c(NaN, NaN)
+  cv <- bt[1L, !is.nan(bt[1L, ])]
+  al <- stats::pnorm(-z$a$z)
+  if (length(cv)) {
+    cl <- stats::quantile(cv, c(al, 1 - al), names = FALSE, type = 1)
+  }
+  list(lim = lim, cl = cl)
+}
+
+#' The path of .rkcutr(): the counts, share flagged, ratio of false
+#' positives to false negatives and loss at each cut `cuts`.
+#' @keywords internal
+#' @noRd
+.rkpth <- function(cuts, p, n, r1, cap) {
+  data.frame(
+    cut = cuts, tp = p$tp, fp = p$fp, tn = p$tn, fn = p$fn,
+    use = (p$tp + p$fp) / n, fpfn = p$fp / p$fn,
+    loss = (p$fp + r1 * p$fn) / n,
+    ok = if (is.null(cap)) TRUE else (p$tp + p$fp) / n <= cap
   )
 }
 
