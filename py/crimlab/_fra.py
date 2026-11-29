@@ -111,7 +111,8 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
     Thompson, W. C., Taroni, F. and Aitken, C. G. G. (2003). How the probability of a
     false positive affects the value of DNA evidence. *Journal of Forensic Sciences*,
-    48(1), 47-54. https://doi.org/10.1520/JFS2001171
+    48(1), 47-54. `https://doi.org/10.1520/JFS2001171
+    <https://doi.org/10.1520/JFS2001171>`__
 
     Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
@@ -235,7 +236,8 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     .. rdoc end
 
@@ -864,12 +866,13 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
     detection. *Computer Speech and Language*, 20(2-3), 230-275.
-    https://doi.org/10.1016/j.csl.2005.08.001
+    `https://doi.org/10.1016/j.csl.2005.08.001
+    <https://doi.org/10.1016/j.csl.2005.08.001>`__
 
     DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988). Comparing the areas
     under two or more correlated receiver operating characteristic curves: a
     nonparametric approach. *Biometrics*, 44(3), 837-845.
-    https://doi.org/10.2307/2531595
+    `https://doi.org/10.2307/2531595 <https://doi.org/10.2307/2531595>`__
 
     .. rdoc end
 
@@ -1126,15 +1129,16 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
     section 11.3.1. Chapman and Hall/CRC, Boca Raton.
 
     Levene, H. (1949). On a matching problem arising in genetics. *The Annals of
-    Mathematical Statistics*, 20(1), 91-94. https://doi.org/10.1214/aoms/1177730093
+    Mathematical Statistics*, 20(1), 91-94. `https://doi.org/10.1214/aoms/1177730093
+    <https://doi.org/10.1214/aoms/1177730093>`__
 
     Guo, S. W. and Thompson, E. A. (1992). Performing the exact test of Hardy-Weinberg
     proportion for multiple alleles. *Biometrics*, 48(2), 361-372.
-    https://doi.org/10.2307/2532296
+    `https://doi.org/10.2307/2532296 <https://doi.org/10.2307/2532296>`__
 
     Wigginton, J. E., Cutler, D. J. and Abecasis, G. R. (2005). A note on exact tests
     of Hardy-Weinberg equilibrium. *American Journal of Human Genetics*, 76(5),
-    887-893. https://doi.org/10.1086/429864
+    887-893. `https://doi.org/10.1086/429864 <https://doi.org/10.1086/429864>`__
 
     .. rdoc end
 
@@ -1246,10 +1250,12 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     Weir, B. S. and Goudet, J. (2017). A unified characterization of population
     structure and relatedness. *Genetics*, 206(4), 2085-2103.
-    https://doi.org/10.1534/genetics.116.198424
+    `https://doi.org/10.1534/genetics.116.198424
+    <https://doi.org/10.1534/genetics.116.198424>`__
 
     Goudet, J., Kay, T. and Weir, B. S. (2018). How to estimate kinship. *Molecular
-    Ecology*, 27(20), 4121-4135. https://doi.org/10.1111/mec.14833
+    Ecology*, 27(20), 4121-4135. `https://doi.org/10.1111/mec.14833
+    <https://doi.org/10.1111/mec.14833>`__
 
     .. rdoc end
 
@@ -1356,7 +1362,8 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
 
     Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A. J. and
     Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of Forensic Sciences*,
-    42(2), 213-222. https://doi.org/10.1520/JFS14100J
+    42(2), 213-222. `https://doi.org/10.1520/JFS14100J
+    <https://doi.org/10.1520/JFS14100J>`__
 
     .. rdoc end
 
@@ -1485,7 +1492,8 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
 
     Gill, P. and Haned, H. (2013). A new methodological framework to interpret complex
     DNA profiles using likelihood ratios. *Forensic Science International: Genetics*,
-    7(2), 251-263. https://doi.org/10.1016/j.fsigen.2012.11.002
+    7(2), 251-263. `https://doi.org/10.1016/j.fsigen.2012.11.002
+    <https://doi.org/10.1016/j.fsigen.2012.11.002>`__
 
     Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
@@ -1625,11 +1633,13 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     R., Morling, N., Prinz, M., Schneider, P. M. and Weir, B. S. (2006). DNA commission
     of the International Society of Forensic Genetics: recommendations on the
     interpretation of mixtures. *Forensic Science International*, 160(2-3), 90-101.
-    https://doi.org/10.1016/j.forsciint.2006.04.009
+    `https://doi.org/10.1016/j.forsciint.2006.04.009
+    <https://doi.org/10.1016/j.forsciint.2006.04.009>`__
 
     Gill, P. and Haned, H. (2013). A new methodological framework to interpret complex
     DNA profiles using likelihood ratios. *Forensic Science International: Genetics*,
-    7(2), 251-263. https://doi.org/10.1016/j.fsigen.2012.11.002
+    7(2), 251-263. `https://doi.org/10.1016/j.fsigen.2012.11.002
+    <https://doi.org/10.1016/j.fsigen.2012.11.002>`__
 
     .. rdoc end
 
@@ -1852,7 +1862,8 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     Brenner, C. H. and Weir, B. S. (2003). Issues and strategies in the DNA
     identification of World Trade Center victims. *Theoretical Population Biology*,
-    63(3), 173-178. https://doi.org/10.1016/S0040-5809(03)00008-X
+    63(3), 173-178. `https://doi.org/10.1016/S0040-5809(03)00008-X
+    <https://doi.org/10.1016/S0040-5809(03)00008-X>`__
 
     .. rdoc end
 

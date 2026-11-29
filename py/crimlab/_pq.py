@@ -162,11 +162,13 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
     **References**
 
     Athey, S. and Wager, S. (2021). Policy learning with observational data.
-    *Econometrica*, 89(1), 133-161. https://doi.org/10.3982/ECTA15732
+    *Econometrica*, 89(1), 133-161. `https://doi.org/10.3982/ECTA15732
+    <https://doi.org/10.3982/ECTA15732>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -306,11 +308,13 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
 
     Semenova, V. and Chernozhukov, V. (2021). Debiased machine learning of conditional
     average treatment effects and other causal functions. *The Econometrics Journal*,
-    24(2), 264-289. https://doi.org/10.1093/ectj/utaa027
+    24(2), 264-289. `https://doi.org/10.1093/ectj/utaa027
+    <https://doi.org/10.1093/ectj/utaa027>`__
 
     MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity- consistent
     covariance matrix estimators with improved finite sample properties. *Journal of
-    Econometrics*, 29(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7
+    Econometrics*, 29(3), 305-325. `https://doi.org/10.1016/0304-4076(85)90158-7
+    <https://doi.org/10.1016/0304-4076(85)90158-7>`__
 
     .. rdoc end
 
@@ -448,15 +452,18 @@ def cateq(tau: Any, fold: Any = None, y: Any = None, d: Any = None, m1: Any = No
     Chernozhukov, V., Demirer, M., Duflo, E. and Fernandez-Val, I. (2025).
     Fisher-Schultz lecture: generic machine learning inference on heterogeneous
     treatment effects in randomized experiments, with an application to immunization in
-    India. *Econometrica*, 93(4), 1121-1164. https://doi.org/10.3982/ECTA19303
+    India. *Econometrica*, 93(4), 1121-1164. `https://doi.org/10.3982/ECTA19303
+    <https://doi.org/10.3982/ECTA19303>`__
 
     Romano, J. P. and Wolf, M. (2005). Stepwise multiple testing as formalized data
     snooping. *Econometrica*, 73(4), 1237-1282.
-    https://doi.org/10.1111/j.1468-0262.2005.00615.x
+    `https://doi.org/10.1111/j.1468-0262.2005.00615.x
+    <https://doi.org/10.1111/j.1468-0262.2005.00615.x>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -597,10 +604,12 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     Chernozhukov, V., Demirer, M., Duflo, E. and Fernandez-Val, I. (2025).
     Fisher-Schultz lecture: generic machine learning inference on heterogeneous
     treatment effects in randomized experiments, with an application to immunization in
-    India. *Econometrica*, 93(4), 1121-1164. https://doi.org/10.3982/ECTA19303
+    India. *Econometrica*, 93(4), 1121-1164. `https://doi.org/10.3982/ECTA19303
+    <https://doi.org/10.3982/ECTA19303>`__
 
     Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random forests. *The
-    Annals of Statistics*, 47(2), 1148-1178. https://doi.org/10.1214/18-AOS1709
+    Annals of Statistics*, 47(2), 1148-1178. `https://doi.org/10.1214/18-AOS1709
+    <https://doi.org/10.1214/18-AOS1709>`__
 
     .. rdoc end
 
@@ -747,11 +756,13 @@ def ratetc(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     Yadlowsky, S., Fleming, S., Shah, N., Brunskill, E. and Wager, S. (2025).
     Evaluating treatment prioritization rules via rank-weighted average treatment
     effects. *Journal of the American Statistical Association*, 120(549), 38-51.
-    https://doi.org/10.1080/01621459.2024.2393466
+    `https://doi.org/10.1080/01621459.2024.2393466
+    <https://doi.org/10.1080/01621459.2024.2393466>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -876,11 +887,12 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     **References**
 
     Athey, S. and Wager, S. (2021). Policy learning with observational data.
-    *Econometrica*, 89(1), 133-161. https://doi.org/10.3982/ECTA15732
+    *Econometrica*, 89(1), 133-161. `https://doi.org/10.3982/ECTA15732
+    <https://doi.org/10.3982/ECTA15732>`__
 
     Zhou, Z., Athey, S. and Wager, S. (2023). Offline multi-action policy learning:
     generalization and optimization. *Operations Research*, 71(1), 148-183.
-    https://doi.org/10.1287/opre.2022.2271
+    `https://doi.org/10.1287/opre.2022.2271 <https://doi.org/10.1287/opre.2022.2271>`__
 
     .. rdoc end
 
@@ -1028,11 +1040,13 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     **References**
 
     Sun, H., Du, S. and Wager, S. (2021). Treatment allocation under uncertain costs.
-    arXiv:2103.11066v1. https://doi.org/10.48550/arXiv.2103.11066
+    arXiv:2103.11066v1. `https://doi.org/10.48550/arXiv.2103.11066
+    <https://doi.org/10.48550/arXiv.2103.11066>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -1279,22 +1293,26 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     **References**
 
     Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random forests. *The
-    Annals of Statistics*, 47(2), 1148-1178. https://doi.org/10.1214/18-AOS1709
+    Annals of Statistics*, 47(2), 1148-1178. `https://doi.org/10.1214/18-AOS1709
+    <https://doi.org/10.1214/18-AOS1709>`__
 
     Nie, X. and Wager, S. (2021). Quasi-oracle estimation of heterogeneous treatment
-    effects. *Biometrika*, 108(2), 299-319. https://doi.org/10.1093/biomet/asaa076
+    effects. *Biometrika*, 108(2), 299-319. `https://doi.org/10.1093/biomet/asaa076
+    <https://doi.org/10.1093/biomet/asaa076>`__
 
     Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous
     causal effects. *Electronic Journal of Statistics*, 17(2), 3008-3049.
-    https://doi.org/10.1214/23-EJS2157
+    `https://doi.org/10.1214/23-EJS2157 <https://doi.org/10.1214/23-EJS2157>`__
 
     Wager, S. and Athey, S. (2018). Estimation and inference of heterogeneous treatment
     effects using random forests. *Journal of the American Statistical Association*,
-    113(523), 1228-1242. https://doi.org/10.1080/01621459.2017.1319839
+    113(523), 1228-1242. `https://doi.org/10.1080/01621459.2017.1319839
+    <https://doi.org/10.1080/01621459.2017.1319839>`__
 
     Sexton, J. and Laake, P. (2009). Standard errors for bagged and random forest
     estimators. *Computational Statistics and Data Analysis*, 53(3), 801-811.
-    https://doi.org/10.1016/j.csda.2008.08.007
+    `https://doi.org/10.1016/j.csda.2008.08.007
+    <https://doi.org/10.1016/j.csda.2008.08.007>`__
 
     .. rdoc end
 
@@ -1439,11 +1457,13 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
 
     Athey, S. and Imbens, G. (2016). Recursive partitioning for heterogeneous causal
     effects. *Proceedings of the National Academy of Sciences*, 113(27), 7353-7360.
-    https://doi.org/10.1073/pnas.1510489113
+    `https://doi.org/10.1073/pnas.1510489113
+    <https://doi.org/10.1073/pnas.1510489113>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -1605,7 +1625,8 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
     Athey, S., Bayati, M., Doudchenko, N., Imbens, G. and Khosravi, K. (2021). Matrix
     completion methods for causal panel data models. *Journal of the American
     Statistical Association*, 116(536), 1716-1730.
-    https://doi.org/10.1080/01621459.2021.1891924
+    `https://doi.org/10.1080/01621459.2021.1891924
+    <https://doi.org/10.1080/01621459.2021.1891924>`__
 
     Mazumder, R., Hastie, T. and Tibshirani, R. (2010). Spectral regularization
     algorithms for learning large incomplete matrices. *Journal of Machine Learning

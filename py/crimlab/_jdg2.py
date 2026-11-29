@@ -187,14 +187,17 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Kleinberg, J. and Raghavan, M. (2021). Algorithmic monoculture and social welfare.
     *Proceedings of the National Academy of Sciences*, 118(22), e2018340118.
-    https://doi.org/10.1073/pnas.2018340118
+    `https://doi.org/10.1073/pnas.2018340118
+    <https://doi.org/10.1073/pnas.2018340118>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org/
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org/
+    <https://fairmlbook.org/>`__
 
     .. rdoc end
 
@@ -295,7 +298,8 @@ def lckbox(n: Any = None, clus: Any = None, time: Any = None, after: Any = None,
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -439,11 +443,12 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Marsaglia, G., Tsang, W. W. and Wang, J. (2003). Evaluating Kolmogorov's
     distribution. *Journal of Statistical Software*, 8(18).
-    https://doi.org/10.18637/jss.v008.i18
+    `https://doi.org/10.18637/jss.v008.i18 <https://doi.org/10.18637/jss.v008.i18>`__
 
     .. rdoc end
 
@@ -678,12 +683,14 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017).
     The selective labels problem. *Proceedings of the 23rd ACM SIGKDD International
     Conference on Knowledge Discovery and Data Mining*, 275-284.
-    https://doi.org/10.1145/3097983.3098066
+    `https://doi.org/10.1145/3097983.3098066
+    <https://doi.org/10.1145/3097983.3098066>`__
 
     .. rdoc end
 
@@ -871,7 +878,8 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -1017,7 +1025,8 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -1173,11 +1182,13 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
 
     Berk, R. A. and Hyatt, J. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Ojala, M. and Garriga, G. C. (2010). Permutation tests for studying classifier
     performance. *Journal of Machine Learning Research*, 11, 1833-1863.
@@ -1186,7 +1197,8 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
     privacy settings. *Proceedings on Privacy Enhancing Technologies*, 2015(1), 92-112.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org/
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org/
+    <https://fairmlbook.org/>`__
 
     .. rdoc end
 

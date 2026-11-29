@@ -268,7 +268,8 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
     Grogger, J. and Ridgeway, G. (2006). Testing for racial profiling in traffic stops
     from behind a veil of darkness. *Journal of the American Statistical Association*,
-    101(475), 878-887. https://doi.org/10.1198/016214506000000168
+    101(475), 878-887. `https://doi.org/10.1198/016214506000000168
+    <https://doi.org/10.1198/016214506000000168>`__
 
     Ridgeway, G. (2009). *Cincinnati Police Department Traffic Stops: Applying RAND's
     Framework to Analyze Racial Disparities*. RAND Corporation, Santa Monica, CA.
@@ -277,19 +278,23 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
     A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R. and Goel, S. (2020).
     A large-scale analysis of racial disparities in police stops across the United
     States. *Nature Human Behaviour*, 4(7), 736-745.
-    https://doi.org/10.1038/s41562-020-0858-1
+    `https://doi.org/10.1038/s41562-020-0858-1
+    <https://doi.org/10.1038/s41562-020-0858-1>`__
 
     Meeus, J. (1998). *Astronomical Algorithms*, 2nd ed. Willmann-Bell, Richmond, VA.
 
     Woolf, B. (1955). On estimating the relation between blood group and disease.
     *Annals of Human Genetics*, 19(4), 251-253.
-    https://doi.org/10.1111/j.1469-1809.1955.tb01348.x
+    `https://doi.org/10.1111/j.1469-1809.1955.tb01348.x
+    <https://doi.org/10.1111/j.1469-1809.1955.tb01348.x>`__
 
     Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed. Springer, New
-    York. https://doi.org/10.1007/978-3-319-19425-7
+    York. `https://doi.org/10.1007/978-3-319-19425-7
+    <https://doi.org/10.1007/978-3-319-19425-7>`__
 
     Liang, K.-Y. and Zeger, S. L. (1986). Longitudinal data analysis using generalized
-    linear models. *Biometrika*, 73(1), 13-22. https://doi.org/10.1093/biomet/73.1.13
+    linear models. *Biometrika*, 73(1), 13-22. `https://doi.org/10.1093/biomet/73.1.13
+    <https://doi.org/10.1093/biomet/73.1.13>`__
 
     .. rdoc end
 
@@ -544,34 +549,39 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
     Wagner, A. K., Soumerai, S. B., Zhang, F. and Ross-Degnan, D. (2002). Segmented
     regression analysis of interrupted time series studies in medication use research.
     *Journal of Clinical Pharmacy and Therapeutics*, 27(4), 299-309.
-    https://doi.org/10.1046/j.1365-2710.2002.00430.x
+    `https://doi.org/10.1046/j.1365-2710.2002.00430.x
+    <https://doi.org/10.1046/j.1365-2710.2002.00430.x>`__
 
     Bernal, J. L., Cummins, S. and Gasparrini, A. (2017). Interrupted time series
     regression for the evaluation of public health interventions: a tutorial.
     *International Journal of Epidemiology*, 46(1), 348-355.
-    https://doi.org/10.1093/ije/dyw098
+    `https://doi.org/10.1093/ije/dyw098 <https://doi.org/10.1093/ije/dyw098>`__
 
     Newey, W. K. and West, K. D. (1987). A simple, positive semi-definite,
     heteroskedasticity and autocorrelation consistent covariance matrix.
-    *Econometrica*, 55(3), 703-708. https://doi.org/10.2307/1913610
+    *Econometrica*, 55(3), 703-708. `https://doi.org/10.2307/1913610
+    <https://doi.org/10.2307/1913610>`__
 
     Newey, W. K. and West, K. D. (1994). Automatic lag selection in covariance matrix
     estimation. *The Review of Economic Studies*, 61(4), 631-653.
-    https://doi.org/10.2307/2297912
+    `https://doi.org/10.2307/2297912 <https://doi.org/10.2307/2297912>`__
 
     Driscoll, J. C. and Kraay, A. C. (1998). Consistent covariance matrix estimation
     with spatially dependent panel data. *The Review of Economics and Statistics*,
-    80(4), 549-560. https://doi.org/10.1162/003465398557825
+    80(4), 549-560. `https://doi.org/10.1162/003465398557825
+    <https://doi.org/10.1162/003465398557825>`__
 
     Prais, S. J. and Winsten, C. B. (1954). Trend estimators and serial correlation.
     Cowles Commission Discussion Paper 383, Chicago.
 
     Ljung, G. M. and Box, G. E. P. (1978). On a measure of lack of fit in time series
-    models. *Biometrika*, 65(2), 297-303. https://doi.org/10.1093/biomet/65.2.297
+    models. *Biometrika*, 65(2), 297-303. `https://doi.org/10.1093/biomet/65.2.297
+    <https://doi.org/10.1093/biomet/65.2.297>`__
 
     Durbin, J. and Watson, G. S. (1950). Testing for serial correlation in least
     squares regression: I. *Biometrika*, 37(3-4), 409-428.
-    https://doi.org/10.1093/biomet/37.3-4.409
+    `https://doi.org/10.1093/biomet/37.3-4.409
+    <https://doi.org/10.1093/biomet/37.3-4.409>`__
 
     .. rdoc end
 
@@ -774,7 +784,8 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
 
     Wang, X., Smith, K. and Hyndman, R. (2006). Characteristic-based clustering for
     time series data. *Data Mining and Knowledge Discovery*, 13(3), 335-364.
-    https://doi.org/10.1007/s10618-005-0039-x
+    `https://doi.org/10.1007/s10618-005-0039-x
+    <https://doi.org/10.1007/s10618-005-0039-x>`__
 
     .. rdoc end
 
@@ -923,11 +934,12 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
 
     Andresen, M. A. (2007). Location quotients, ambient populations, and the spatial
     analysis of crime in Vancouver, Canada. *Environment and Planning A*, 39(10),
-    2423-2444. https://doi.org/10.1068/a38187
+    2423-2444. `https://doi.org/10.1068/a38187 <https://doi.org/10.1068/a38187>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     .. rdoc end
 
@@ -1052,15 +1064,18 @@ def snapln(x: Any, y: Any = None, seg: Any = None, maxd: Any = None,
     **References**
 
     Weisburd, D. (2015). The law of crime concentration and the criminology of place.
-    *Criminology*, 53(2), 133-157. https://doi.org/10.1111/1745-9125.12070
+    *Criminology*, 53(2), 133-157. `https://doi.org/10.1111/1745-9125.12070
+    <https://doi.org/10.1111/1745-9125.12070>`__
 
     Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004). Trajectories of crime at
     places: a longitudinal study of street segments in the city of Seattle.
-    *Criminology*, 42(2), 283-322. https://doi.org/10.1111/j.1745-9125.2004.tb00521.x
+    *Criminology*, 42(2), 283-322. `https://doi.org/10.1111/j.1745-9125.2004.tb00521.x
+    <https://doi.org/10.1111/j.1745-9125.2004.tb00521.x>`__
 
     Bernasco, W. and Steenbeek, W. (2017). More places than crimes: implications for
     evaluating the law of crime concentration at place. *Journal of Quantitative
-    Criminology*, 33(3), 451-467. https://doi.org/10.1007/s10940-016-9324-7
+    Criminology*, 33(3), 451-467. `https://doi.org/10.1007/s10940-016-9324-7
+    <https://doi.org/10.1007/s10940-016-9324-7>`__
 
     .. rdoc end
 

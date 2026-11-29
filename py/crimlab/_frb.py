@@ -458,10 +458,12 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
 
     Pan, K. and Kafadar, K. (2018). Statistical modeling and analysis of trace element
     concentrations in forensic glass evidence. *Annals of Applied Statistics*, 12(2),
-    788-814. https://doi.org/10.1214/18-AOAS1187
+    788-814. `https://doi.org/10.1214/18-AOAS1187
+    <https://doi.org/10.1214/18-AOAS1187>`__
 
     Hotelling, H. (1931). The generalization of Student's ratio. *Annals of
-    Mathematical Statistics*, 2(3), 360-378. https://doi.org/10.1214/aoms/1177732979
+    Mathematical Statistics*, 2(3), 360-378. `https://doi.org/10.1214/aoms/1177732979
+    <https://doi.org/10.1214/aoms/1177732979>`__
 
     .. rdoc end
 
@@ -765,7 +767,7 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
 
     Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of bullet land
     impressions. *Annals of Applied Statistics*, 11(4), 2332-2356.
-    https://doi.org/10.1214/17-AOAS1080
+    `https://doi.org/10.1214/17-AOAS1080 <https://doi.org/10.1214/17-AOAS1080>`__
 
     .. rdoc end
 
@@ -908,11 +910,12 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
 
     Reynolds, D. A., Quatieri, T. F. and Dunn, R. B. (2000). Speaker verification using
     adapted Gaussian mixture models. *Digital Signal Processing*, 10(1-3), 19-41.
-    https://doi.org/10.1006/dspr.1999.0361
+    `https://doi.org/10.1006/dspr.1999.0361 <https://doi.org/10.1006/dspr.1999.0361>`__
 
     Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from
     incomplete data via the EM algorithm. *Journal of the Royal Statistical Society,
-    Series B*, 39(1), 1-38. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    Series B*, 39(1), 1-38. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>`__
 
     .. rdoc end
 
@@ -1048,20 +1051,23 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M., Bossuyt, P.
     M. and Zwinderman, A. H. (2005). Bivariate analysis of sensitivity and specificity
     produces informative summary measures in diagnostic reviews. *Journal of Clinical
-    Epidemiology*, 58(10), 982-990. https://doi.org/10.1016/j.jclinepi.2005.02.022
+    Epidemiology*, 58(10), 982-990. `https://doi.org/10.1016/j.jclinepi.2005.02.022
+    <https://doi.org/10.1016/j.jclinepi.2005.02.022>`__
 
     Chu, H. and Cole, S. R. (2006). Bivariate meta-analysis of sensitivity and
     specificity with sparse data: a generalized linear mixed model approach. *Journal
     of Clinical Epidemiology*, 59(12), 1331-1332.
-    https://doi.org/10.1016/j.jclinepi.2006.06.011
+    `https://doi.org/10.1016/j.jclinepi.2006.06.011
+    <https://doi.org/10.1016/j.jclinepi.2006.06.011>`__
 
     Zapf, A., Hoyer, A., Kramer, K. and Kuss, O. (2015). Nonparametric meta-analysis
     for diagnostic accuracy studies. *Statistics in Medicine*, 34(29), 3831-3841.
-    https://doi.org/10.1002/sim.6583
+    `https://doi.org/10.1002/sim.6583 <https://doi.org/10.1002/sim.6583>`__
 
     Pinheiro, J. C. and Bates, D. M. (1995). Approximations to the log-likelihood
     function in the nonlinear mixed-effects model. *Journal of Computational and
-    Graphical Statistics*, 4(1), 12-35. https://doi.org/10.1080/10618600.1995.10474663
+    Graphical Statistics*, 4(1), 12-35. `https://doi.org/10.1080/10618600.1995.10474663
+    <https://doi.org/10.1080/10618600.1995.10474663>`__
 
     .. rdoc end
 

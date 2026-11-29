@@ -148,10 +148,12 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     Balding, D. J. and Nichols, R. A. (1994). DNA profile match probability
     calculation: how to allow for population stratification, relatedness, database
     selection and single bands. *Forensic Science International*, 64(2-3), 125-140.
-    https://doi.org/10.1016/0379-0738(94)90222-4
+    `https://doi.org/10.1016/0379-0738(94)90222-4
+    <https://doi.org/10.1016/0379-0738(94)90222-4>`__
 
     National Research Council (1996). *The Evaluation of Forensic DNA Evidence*.
-    National Academy Press, Washington, DC. Chapter 4. https://doi.org/10.17226/5141
+    National Academy Press, Washington, DC. Chapter 4. `https://doi.org/10.17226/5141
+    <https://doi.org/10.17226/5141>`__
 
     Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
@@ -246,7 +248,8 @@ def cllr(same: Vec, diff: Vec) -> float:
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
     detection. *Computer Speech and Language*, 20(2-3), 230-275.
-    https://doi.org/10.1016/j.csl.2005.08.001
+    `https://doi.org/10.1016/j.csl.2005.08.001
+    <https://doi.org/10.1016/j.csl.2005.08.001>`__
 
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
@@ -306,7 +309,8 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
 
     Thompson, W. C. and Schumann, E. L. (1987). Interpretation of statistical evidence
     in criminal trials: the prosecutor's fallacy and the defense attorney's fallacy.
-    *Law and Human Behavior*, 11(3), 167-187. https://doi.org/10.1007/BF01044641
+    *Law and Human Behavior*, 11(3), 167-187. `https://doi.org/10.1007/BF01044641
+    <https://doi.org/10.1007/BF01044641>`__
 
     Kaye, D. H. (2021). Forensic statistics in the courtroom. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
@@ -391,7 +395,8 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
 
     Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K. A. J. and
     Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of Forensic Sciences*,
-    42(2), 213-222. https://doi.org/10.1520/JFS14100J
+    42(2), 213-222. `https://doi.org/10.1520/JFS14100J
+    <https://doi.org/10.1520/JFS14100J>`__
 
     Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
@@ -505,15 +510,18 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     **References**
 
     National Research Council (1996). *The Evaluation of Forensic DNA Evidence*.
-    National Academy Press, Washington, DC. Chapter 5. https://doi.org/10.17226/5141
+    National Academy Press, Washington, DC. Chapter 5. `https://doi.org/10.17226/5141
+    <https://doi.org/10.17226/5141>`__
 
     Balding, D. J. and Donnelly, P. (1996). Evaluating DNA profile evidence when the
     suspect is identified through a database search. *Journal of Forensic Sciences*,
-    41(4), 603-607. https://doi.org/10.1520/JFS13961J
+    41(4), 603-607. `https://doi.org/10.1520/JFS13961J
+    <https://doi.org/10.1520/JFS13961J>`__
 
     Dawid, A. P. (2001). Comment on Stockmarr's "Likelihood ratios for evaluating DNA
     evidence when the suspect is found through a database search". *Biometrics*, 57(3),
-    976-978. https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x
+    976-978. `https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x
+    <https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x>`__
 
     Sjerps, M. J. (2021). Probabilistic considerations when interpreting data base
     search and selection effects. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett,
@@ -571,7 +579,8 @@ def cllrmin(same: Vec, diff: Vec) -> Vector:
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
     detection. *Computer Speech and Language*, 20(2-3), 230-275.
-    https://doi.org/10.1016/j.csl.2005.08.001
+    `https://doi.org/10.1016/j.csl.2005.08.001
+    <https://doi.org/10.1016/j.csl.2005.08.001>`__
 
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
@@ -633,7 +642,8 @@ def lrcal(same: Vec, diff: Vec) -> Record:
     Ayer, M., Brunk, H. D., Ewing, G. M., Reid, W. T. and Silverman, E. (1955). An
     empirical distribution function for sampling with incomplete information. *The
     Annals of Mathematical Statistics*, 26(4), 641-647.
-    https://doi.org/10.1214/aoms/1177728423
+    `https://doi.org/10.1214/aoms/1177728423
+    <https://doi.org/10.1214/aoms/1177728423>`__
 
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
@@ -694,7 +704,8 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
 
     Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline for the validation of
     likelihood ratio methods used for forensic evidence evaluation. *Forensic Science
-    International*, 276, 142-153. https://doi.org/10.1016/j.forsciint.2016.03.048
+    International*, 276, 142-153. `https://doi.org/10.1016/j.forsciint.2016.03.048
+    <https://doi.org/10.1016/j.forsciint.2016.03.048>`__
 
     Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
@@ -758,7 +769,8 @@ def eceplt(same: Vec, diff: Vec, lo: Vec = LO) -> Table:
 
     Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support: measuring
     calibration of likelihood ratios. *Forensic Science International*, 230(1-3),
-    156-169. https://doi.org/10.1016/j.forsciint.2013.04.014
+    156-169. `https://doi.org/10.1016/j.forsciint.2013.04.014
+    <https://doi.org/10.1016/j.forsciint.2013.04.014>`__
 
     Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
@@ -898,7 +910,7 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
 
     Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic relatedness
     analysis: modern data and new challenges. *Nature Reviews Genetics*, 7(10),
-    771-780. https://doi.org/10.1038/nrg1960
+    771-780. `https://doi.org/10.1038/nrg1960 <https://doi.org/10.1038/nrg1960>`__
 
     Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca

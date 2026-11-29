@@ -164,7 +164,11 @@ mk <- function(x, fl) {
     "\\dQuote" = , "\\link" = , "\\linkS4class" = , "\\special" = ch(),
     "\\emph" = paste0("*", ch(), "*"),
     "\\bold" = , "\\strong" = paste0("**", ch(), "**"),
-    "\\url" = if (fl == "md") paste0("<", uenc(flat(x)), ">") else flat(x),
+    "\\url" = {
+      u <- uenc(flat(x))
+      # an explicit link: a bare URL ends at the first ( : < or # it cannot hold
+      if (fl == "md") paste0("<", u, ">") else paste0("`", u, " <", u, ">`__")
+    },
     "\\href" = {
       u <- flat(x[[1L]])
       if (fl == "md") paste0("[", ch(x[[2L]]), "](", u, ")")
@@ -521,6 +525,10 @@ bib <- function() {
       for (r in para(mk(e, "rst"), "rst")) {
         r <- squash(gsub("\\\\([\\\\`*|_])", "\\1", r))
         r <- gsub("\\*", "", r, fixed = FALSE)
+        r <- gsub("`([^ `]+) <[^>]*>`__", "\\1", r)
+        for (c1 in c("<", ">", " ", "`")) {
+          r <- gsub(sprintf("%%%02X", utf8ToInt(c1)), c1, r, fixed = TRUE)
+        }
         if (!nzchar(r) || r %in% seen) next
         seen <- c(seen, r)
         u <- regmatches(r, regexpr("https?://[^ ]+[^ .,;)]", r))

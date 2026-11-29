@@ -274,7 +274,8 @@ def cxyoy(x: Any, level: Any = 0.95, **kw: Any) -> Any:
     Sociolegal Studies, University of Toronto.
 
     Garwood, F. (1936). Fiducial limits for the Poisson distribution. *Biometrika*,
-    28(3-4), 437-442. https://doi.org/10.1093/biomet/28.3-4.437
+    28(3-4), 437-442. `https://doi.org/10.1093/biomet/28.3-4.437
+    <https://doi.org/10.1093/biomet/28.3-4.437>`__
 
     .. rdoc end
 
@@ -385,7 +386,8 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations with
     probabilities on graphical structures and their application to expert systems.
     *Journal of the Royal Statistical Society, Series B*, 50(2), 157-224.
-    https://doi.org/10.1111/j.2517-6161.1988.tb01721.x
+    `https://doi.org/10.1111/j.2517-6161.1988.tb01721.x
+    <https://doi.org/10.1111/j.2517-6161.1988.tb01721.x>`__
 
     .. rdoc end
 
@@ -479,11 +481,13 @@ def nibjn(tabs: Any, unit: Any = "offense") -> Any:
     Services Division, Uniform Crime Reporting Program.
 
     Kaplan, J. (2025). *Decoding FBI Crime Data: Uniform Crime Reporting (UCR) Program
-    Data: An Opinionated Guide to FBI Data*. https://ucrbook.com/
+    Data: An Opinionated Guide to FBI Data*. `https://ucrbook.com/
+    <https://ucrbook.com/>`__
 
     Maltz, M. D. and Targonski, J. (2002). A note on the use of county-level UCR data.
     *Journal of Quantitative Criminology*, 18(3), 297-318.
-    https://doi.org/10.1023/A:1016060020848
+    `https://doi.org/10.1023/A:1016060020848
+    <https://doi.org/10.1023/A:1016060020848>`__
 
     .. rdoc end
 
@@ -588,7 +592,7 @@ def ncvjn(inc: Any, per: Any = None, hh: Any = None, unit: Any = "incident",
     United States, Bureau of Justice Statistics (2023). *National Crime Victimization
     Survey, Concatenated File, [United States], 1992-2022*. ICPSR 38604, version 1.
     Inter-university Consortium for Political and Social Research.
-    https://doi.org/10.3886/ICPSR38604.v1
+    `https://doi.org/10.3886/ICPSR38604.v1 <https://doi.org/10.3886/ICPSR38604.v1>`__
 
     .. rdoc end
 
@@ -714,16 +718,19 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
 
     Breslow, N. E. and Clayton, D. G. (1993). Approximate inference in generalized
     linear mixed models. *Journal of the American Statistical Association*, 88(421),
-    9-25. https://doi.org/10.1080/01621459.1993.10594284
+    9-25. `https://doi.org/10.1080/01621459.1993.10594284
+    <https://doi.org/10.1080/01621459.1993.10594284>`__
 
     Brooks, M. E., Kristensen, K., van Benthem, K. J., Magnusson, A., Berg, C. W.,
     Nielsen, A., Skaug, H. J., Maechler, M. and Bolker, B. M. (2017). glmmTMB balances
     speed and flexibility among packages for zero-inflated generalized linear mixed
-    modeling. *The R Journal*, 9(2), 378-400. https://doi.org/10.32614/RJ-2017-066
+    modeling. *The R Journal*, 9(2), 378-400. `https://doi.org/10.32614/RJ-2017-066
+    <https://doi.org/10.32614/RJ-2017-066>`__
 
     Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police use of force
     and injury among persons with serious mental illness. *BMC Psychiatry*, 21, 500.
-    https://doi.org/10.1186/s12888-021-03510-w
+    `https://doi.org/10.1186/s12888-021-03510-w
+    <https://doi.org/10.1186/s12888-021-03510-w>`__
 
     .. rdoc end
 
@@ -826,7 +833,8 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
 
     Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental variables: with an
     application to the returns to schooling. *Econometrica*, 68(4), 997-1010.
-    https://doi.org/10.1111/1468-0262.00144
+    `https://doi.org/10.1111/1468-0262.00144
+    <https://doi.org/10.1111/1468-0262.00144>`__
 
     .. rdoc end
 
@@ -901,7 +909,7 @@ def cxdml(x: Any, by: Any = "pool", yterm: Any = True, lrn: Any = "forest", ntre
     Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W.
     and Robins, J. (2018). Double/debiased machine learning for treatment and
     structural parameters. *The Econometrics Journal*, 21(1), C1-C68.
-    https://doi.org/10.1111/ectj.12097
+    `https://doi.org/10.1111/ectj.12097 <https://doi.org/10.1111/ectj.12097>`__
 
     .. rdoc end
 
@@ -1049,14 +1057,16 @@ def lrncmp(x: Any, y: Any, lrns: Any = None, test: Any = None, nfold: Any = 5, c
 
     Zeng, J., Ustun, B. and Rudin, C. (2017). Interpretable classification models for
     recidivism prediction. *Journal of the Royal Statistical Society, Series A*,
-    180(3), 689-722. https://doi.org/10.1111/rssa.12227
+    180(3), 689-722. `https://doi.org/10.1111/rssa.12227
+    <https://doi.org/10.1111/rssa.12227>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Varma, S. and Simon, R. (2006). Bias in error estimation when using
     cross-validation for model selection. *BMC Bioinformatics*, 7, 91.
-    https://doi.org/10.1186/1471-2105-7-91
+    `https://doi.org/10.1186/1471-2105-7-91 <https://doi.org/10.1186/1471-2105-7-91>`__
 
     .. rdoc end
 

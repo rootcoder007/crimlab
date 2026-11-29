@@ -384,34 +384,41 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
     Cox, D. R. (1972). Regression models and life-tables. *Journal of the Royal
     Statistical Society, Series B*, 34(2), 187-220.
-    https://doi.org/10.1111/j.2517-6161.1972.tb00899.x
+    `https://doi.org/10.1111/j.2517-6161.1972.tb00899.x
+    <https://doi.org/10.1111/j.2517-6161.1972.tb00899.x>`__
 
     Breslow, N. (1974). Covariance analysis of censored survival data. *Biometrics*,
-    30(1), 89-99. https://doi.org/10.2307/2529620
+    30(1), 89-99. `https://doi.org/10.2307/2529620 <https://doi.org/10.2307/2529620>`__
 
     Efron, B. (1977). The efficiency of Cox's likelihood function for censored data.
     *Journal of the American Statistical Association*, 72(359), 557-565.
-    https://doi.org/10.1080/01621459.1977.10480613
+    `https://doi.org/10.1080/01621459.1977.10480613
+    <https://doi.org/10.1080/01621459.1977.10480613>`__
 
     Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati, R. A. (1982).
     Evaluating the yield of medical tests. *JAMA*, 247(18), 2543-2546.
-    https://doi.org/10.1001/jama.1982.03320430047030
+    `https://doi.org/10.1001/jama.1982.03320430047030
+    <https://doi.org/10.1001/jama.1982.03320430047030>`__
 
     Lin, D. Y. and Wei, L. J. (1989). The robust inference for the Cox proportional
     hazards model. *Journal of the American Statistical Association*, 84(408),
-    1074-1078. https://doi.org/10.1080/01621459.1989.10478874
+    1074-1078. `https://doi.org/10.1080/01621459.1989.10478874
+    <https://doi.org/10.1080/01621459.1989.10478874>`__
 
     Grambsch, P. M. and Therneau, T. M. (1994). Proportional hazards tests and
     diagnostics based on weighted residuals. *Biometrika*, 81(3), 515-526.
-    https://doi.org/10.1093/biomet/81.3.515
+    `https://doi.org/10.1093/biomet/81.3.515
+    <https://doi.org/10.1093/biomet/81.3.515>`__
 
     Therneau, T. M. and Grambsch, P. M. (2000). *Modeling Survival Data: Extending the
-    Cox Model*. Springer, New York. https://doi.org/10.1007/978-1-4757-3294-8
+    Cox Model*. Springer, New York. `https://doi.org/10.1007/978-1-4757-3294-8
+    <https://doi.org/10.1007/978-1-4757-3294-8>`__
 
     Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P., Larsson, H.
     and Mallett, S. (2016). Prediction of violent reoffending on release from prison:
     derivation and external validation of a scalable tool. *The Lancet Psychiatry*,
-    3(6), 535-543. https://doi.org/10.1016/S2215-0366(16)00103-6
+    3(6), 535-543. `https://doi.org/10.1016/S2215-0366(16)00103-6
+    <https://doi.org/10.1016/S2215-0366(16)00103-6>`__
 
     .. rdoc end
 
@@ -687,14 +694,16 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
     Gray, R. J. (1988). A class of K-sample tests for comparing the cumulative
     incidence of a competing risk. *The Annals of Statistics*, 16(3), 1141-1154.
-    https://doi.org/10.1214/aos/1176350951
+    `https://doi.org/10.1214/aos/1176350951 <https://doi.org/10.1214/aos/1176350951>`__
 
     Kalbfleisch, J. D. and Prentice, R. L. (2002). *The Statistical Analysis of Failure
-    Time Data*, 2nd ed. Wiley, Hoboken, NJ. https://doi.org/10.1002/9781118032985
+    Time Data*, 2nd ed. Wiley, Hoboken, NJ. `https://doi.org/10.1002/9781118032985
+    <https://doi.org/10.1002/9781118032985>`__
 
     Fine, J. P. and Gray, R. J. (1999). A proportional hazards model for the
     subdistribution of a competing risk. *Journal of the American Statistical
-    Association*, 94(446), 496-509. https://doi.org/10.1080/01621459.1999.10474144
+    Association*, 94(446), 496-509. `https://doi.org/10.1080/01621459.1999.10474144
+    <https://doi.org/10.1080/01621459.1999.10474144>`__
 
     .. rdoc end
 
@@ -1121,35 +1130,42 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
 
     Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the area under a
     receiver operating characteristic (ROC) curve. *Radiology*, 143(1), 29-36.
-    https://doi.org/10.1148/radiology.143.1.7063747
+    `https://doi.org/10.1148/radiology.143.1.7063747
+    <https://doi.org/10.1148/radiology.143.1.7063747>`__
 
     DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988). Comparing the areas
     under two or more correlated receiver operating characteristic curves: a
     nonparametric approach. *Biometrics*, 44(3), 837-845.
-    https://doi.org/10.2307/2531595
+    `https://doi.org/10.2307/2531595 <https://doi.org/10.2307/2531595>`__
 
     Sun, X. and Xu, W. (2014). Fast implementation of DeLong's algorithm for comparing
     the areas under correlated receiver operating characteristic curves. *IEEE Signal
-    Processing Letters*, 21(11), 1389-1393. https://doi.org/10.1109/LSP.2014.2337313
+    Processing Letters*, 21(11), 1389-1393. `https://doi.org/10.1109/LSP.2014.2337313
+    <https://doi.org/10.1109/LSP.2014.2337313>`__
 
     Brier, G. W. (1950). Verification of forecasts expressed in terms of probability.
     *Monthly Weather Review*, 78(1), 1-3.
-    https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2
+    `https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2
+    <https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2>`__
 
     Murphy, A. H. (1973). A new vector partition of the probability score. *Journal of
     Applied Meteorology*, 12(4), 595-600.
-    https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2
+    `https://doi.org/10.1175/1520-0450(1973)012%3C0595:ANVPOT%3E2.0.CO;2
+    <https://doi.org/10.1175/1520-0450(1973)012%3C0595:ANVPOT%3E2.0.CO;2>`__
 
     Cox, D. R. (1958). Two further applications of a model for binary regression.
-    *Biometrika*, 45(3-4), 562-565. https://doi.org/10.1093/biomet/45.3-4.562
+    *Biometrika*, 45(3-4), 562-565. `https://doi.org/10.1093/biomet/45.3-4.562
+    <https://doi.org/10.1093/biomet/45.3-4.562>`__
 
     Hosmer, D. W. and Lemeshow, S. (1980). Goodness of fit tests for the multiple
     logistic regression model. *Communications in Statistics - Theory and Methods*,
-    9(10), 1043-1069. https://doi.org/10.1080/03610928008827941
+    9(10), 1043-1069. `https://doi.org/10.1080/03610928008827941
+    <https://doi.org/10.1080/03610928008827941>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Graf, E., Schmoor, C., Sauerbrei, W. and Schumacher, M. (1999). Assessment and
     comparison of prognostic classification schemes for survival data. *Statistics in
@@ -1157,7 +1173,8 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
 
     Obermeyer, Z., Powers, B., Vogeli, C. and Mullainathan, S. (2019). Dissecting
     racial bias in an algorithm used to manage the health of populations. *Science*,
-    366(6464), 447-453. https://doi.org/10.1126/science.aax2342
+    366(6464), 447-453. `https://doi.org/10.1126/science.aax2342
+    <https://doi.org/10.1126/science.aax2342>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press, Cambridge, MA.
@@ -1169,19 +1186,23 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     Steyerberg, E. W., Vickers, A. J., Cook, N. R., Gerds, T., Gonen, M., Obuchowski,
     N., Pencina, M. J. and Kattan, M. W. (2010). Assessing the performance of
     prediction models: a framework for traditional and novel measures. *Epidemiology*,
-    21(1), 128-138. https://doi.org/10.1097/EDE.0b013e3181c30fb2
+    21(1), 128-138. `https://doi.org/10.1097/EDE.0b013e3181c30fb2
+    <https://doi.org/10.1097/EDE.0b013e3181c30fb2>`__
 
     Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P., Larsson, H.
     and Mallett, S. (2016). Prediction of violent reoffending on release from prison:
     derivation and external validation of a scalable tool. *The Lancet Psychiatry*,
-    3(6), 535-543. https://doi.org/10.1016/S2215-0366(16)00103-6
+    3(6), 535-543. `https://doi.org/10.1016/S2215-0366(16)00103-6
+    <https://doi.org/10.1016/S2215-0366(16)00103-6>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -1493,27 +1514,32 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
 
     Wooldridge, J. M. (2005). Simple solutions to the initial conditions problem in
     dynamic, nonlinear panel data models with unobserved heterogeneity. *Journal of
-    Applied Econometrics*, 20(1), 39-54. https://doi.org/10.1002/jae.770
+    Applied Econometrics*, 20(1), 39-54. `https://doi.org/10.1002/jae.770
+    <https://doi.org/10.1002/jae.770>`__
 
     Stewart, M. B. (2007). The interrelated dynamics of unemployment and low-wage
     employment. *Journal of Applied Econometrics*, 22(3), 511-531.
-    https://doi.org/10.1002/jae.922
+    `https://doi.org/10.1002/jae.922 <https://doi.org/10.1002/jae.922>`__
 
     Rabe-Hesketh, S. and Skrondal, A. (2013). Avoiding biased versions of Wooldridge's
     simple solution to the initial conditions problem. *Economics Letters*, 120(2),
-    346-349. https://doi.org/10.1016/j.econlet.2013.05.009
+    346-349. `https://doi.org/10.1016/j.econlet.2013.05.009
+    <https://doi.org/10.1016/j.econlet.2013.05.009>`__
 
     Liu, Q. and Pierce, D. A. (1994). A note on Gauss-Hermite quadrature. *Biometrika*,
-    81(3), 624-629. https://doi.org/10.1093/biomet/81.3.624
+    81(3), 624-629. `https://doi.org/10.1093/biomet/81.3.624
+    <https://doi.org/10.1093/biomet/81.3.624>`__
 
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
     estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
     American Statistical Association*, 82(398), 605-610.
-    https://doi.org/10.1080/01621459.1987.10478472
+    `https://doi.org/10.1080/01621459.1987.10478472
+    <https://doi.org/10.1080/01621459.1987.10478472>`__
 
     Nagin, D. and Paternoster, R. (2000). Population heterogeneity and state
     dependence: state of the evidence and directions for future research. *Journal of
-    Quantitative Criminology*, 16(2), 117-144. https://doi.org/10.1023/A:1007502804941
+    Quantitative Criminology*, 16(2), 117-144. `https://doi.org/10.1023/A:1007502804941
+    <https://doi.org/10.1023/A:1007502804941>`__
 
     .. rdoc end
 

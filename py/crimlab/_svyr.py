@@ -380,7 +380,8 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     Rao, J. N. K. and Wu, C. F. J. (1988). Resampling inference with complex survey
     data. *Journal of the American Statistical Association*, 83(401), 231-241.
-    https://doi.org/10.1080/01621459.1988.10478591
+    `https://doi.org/10.1080/01621459.1988.10478591
+    <https://doi.org/10.1080/01621459.1988.10478591>`__
 
     Rao, J. N. K., Wu, C. F. J. and Yue, K. (1992). Some recent work on resampling
     methods for complex surveys. *Survey Methodology*, 18(2), 209-217.
@@ -393,7 +394,8 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     Statistics*, 6(3), 223-239.
 
     Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-0-387-35099-8
+    `https://doi.org/10.1007/978-0-387-35099-8
+    <https://doi.org/10.1007/978-0-387-35099-8>`__
 
     .. rdoc end
 
@@ -762,15 +764,17 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
     Binder, D. A. (1983). On the variances of asymptotically normal estimators from
     complex surveys. *International Statistical Review*, 51(3), 279-292.
-    https://doi.org/10.2307/1402588
+    `https://doi.org/10.2307/1402588 <https://doi.org/10.2307/1402588>`__
 
     Lumley, T. (2004). Analysis of complex survey samples. *Journal of Statistical
-    Software*, 9(8), 1-19. https://doi.org/10.18637/jss.v009.i08
+    Software*, 9(8), 1-19. `https://doi.org/10.18637/jss.v009.i08
+    <https://doi.org/10.18637/jss.v009.i08>`__
 
     Korn, E. L. and Graubard, B. I. (1990). Simultaneous testing of regression
     coefficients with complex survey data: use of Bonferroni t statistics. *The
     American Statistician*, 44(4), 270-276.
-    https://doi.org/10.1080/00031305.1990.10475737
+    `https://doi.org/10.1080/00031305.1990.10475737
+    <https://doi.org/10.1080/00031305.1990.10475737>`__
 
     .. rdoc end
 
@@ -1061,10 +1065,11 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
     **References**
 
     Korn, E. L. and Graubard, B. I. (1999). *Analysis of Health Surveys*. Wiley, New
-    York. https://doi.org/10.1002/9781118032619
+    York. `https://doi.org/10.1002/9781118032619
+    <https://doi.org/10.1002/9781118032619>`__
 
     Lumley, T. (2010). *Complex Surveys: A Guide to Analysis Using R*. Wiley, Hoboken.
-    https://doi.org/10.1002/9780470580066
+    `https://doi.org/10.1002/9780470580066 <https://doi.org/10.1002/9780470580066>`__
 
     .. rdoc end
 
@@ -1369,19 +1374,23 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1995). Analysis of semiparametric
     regression models for repeated outcomes in the presence of missing data. *Journal
     of the American Statistical Association*, 90(429), 106-121.
-    https://doi.org/10.1080/01621459.1995.10476493
+    `https://doi.org/10.1080/01621459.1995.10476493
+    <https://doi.org/10.1080/01621459.1995.10476493>`__
 
     Fitzgerald, J., Gottschalk, P. and Moffitt, R. (1998). An analysis of sample
     attrition in panel data: the Michigan Panel Study of Income Dynamics. *Journal of
-    Human Resources*, 33(2), 251-299. https://doi.org/10.2307/146433
+    Human Resources*, 33(2), 251-299. `https://doi.org/10.2307/146433
+    <https://doi.org/10.2307/146433>`__
 
     Horowitz, J. L. and Manski, C. F. (2000). Nonparametric analysis of randomized
     experiments with missing covariate and outcome data. *Journal of the American
     Statistical Association*, 95(449), 77-84.
-    https://doi.org/10.1080/01621459.2000.10473902
+    `https://doi.org/10.1080/01621459.2000.10473902
+    <https://doi.org/10.1080/01621459.2000.10473902>`__
 
     Manski, C. F. (2003). *Partial Identification of Probability Distributions*.
-    Springer, New York. https://doi.org/10.1007/b97478
+    Springer, New York. `https://doi.org/10.1007/b97478
+    <https://doi.org/10.1007/b97478>`__
 
     Kish, L. (1965). *Survey Sampling*. Wiley, New York. ISBN 978-0-471-48900-9.
 
