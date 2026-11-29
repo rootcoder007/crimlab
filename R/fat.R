@@ -381,6 +381,14 @@ rndnum <- function(
 #' `NULL` or column names; a column in both; those of [duprows()] (a
 #' column `data` does not have, or has twice).
 #'
+#' In symbols, with \eqn{\kappa_S(i)}{k_S(i)} the text of the columns
+#' \eqn{S} of row \eqn{i}, the same-same-same groups are the classes of
+#' \eqn{\{i : \kappa_{S \cup D}(i) = \kappa_{S \cup D}(i')\}}{rows equal
+#' on S and D} with at least two rows, and the same-same-different groups
+#' the classes of \eqn{\kappa_S}{k_S} with at least two rows among which
+#' \eqn{\kappa_D}{k_D} takes at least two values (\eqn{S} = `same`,
+#' \eqn{D} = `diff`). Without `diff`, only the first kind, on \eqn{S}.
+#'
 #' @param data The transactions: a data frame with a row per transaction.
 #' @param same The columns on which the rows of a group are equal.
 #' @param diff `NULL` (only the exact duplicates on `same`), or the
