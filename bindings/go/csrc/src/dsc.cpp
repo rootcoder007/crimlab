@@ -841,8 +841,10 @@ int clab_mgrid(const int *na, int n, int p, int bins, int *start, int *shade) CL
     for (int j = 0; j < p; ++j) {
       int m = 0;
       for (int i = lo; i < hi; ++i) m += na[static_cast<size_t>(j) * n + i] != 0;
-      const double fr = static_cast<double>(m) / (hi - lo);
-      shade[static_cast<size_t>(j) * nb + b] = static_cast<int>(std::nearbyint(fr * 4));
+      // shade ceil(4 m / k) in whole numbers: 0 only when nothing is
+      // missing, 1 for (0, 1/4], ..., 4 for (3/4, 1]
+      const int k = hi - lo;
+      shade[static_cast<size_t>(j) * nb + b] = (4 * m + k - 1) / k;
     }
   }
   return nb;

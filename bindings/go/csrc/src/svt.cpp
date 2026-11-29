@@ -658,6 +658,11 @@ bool k_optcls(const Node &a, Node &out, std::string &err) {
         int nv = 0;
         for (int j = 0; j < m; ++j) {
           if (std::isnan(V(i, j))) continue;
+          // note: a vote with no normal yet (unanimous, or equal means)
+          // carries no direction and is left out of the mean
+          double l = 0;
+          for (int d = 0; d < nd; ++d) l += std::fabs(nr(j, d));
+          if (!(l > 0)) continue;
           ++nv;
           for (int d = 0; d < nd; ++d) dir[z(d)] += V(i, j) == 1 ? nr(j, d) : -nr(j, d);
         }
@@ -803,17 +808,18 @@ Sm smacof(const Mat &D, Mat W, Mat X, int mi, double tol) {
   }
   st /= 2;
   int it = 0;
+  bool cv = false;
   for (it = 1; it <= mi; ++it) {
     if (kutil::stop(static_cast<double>(n) * n * X.c)) return {X, st, it, false, true};
     double sn;
     const Mat Xn = smstep(X, D, W, Vi, sn);
-    const bool done = std::fabs(st - sn) < tol;
+    cv = std::fabs(st - sn) < tol;
     X = Xn;
     st = sn;
-    if (done) break;
+    if (cv) break;
   }
   if (it > mi) it = mi;
-  return {X, st, it, it < mi};
+  return {X, st, it, cv};
 }
 
 }  // namespace
@@ -907,6 +913,7 @@ bool k_nmdsf(const Node &a, Node &out, std::string &err) {
   std::stable_sort(ord.begin(), ord.end(), [&](std::size_t p, std::size_t q) { return d0[p] < d0[q]; });
   double stress = 0;
   int it = 0;
+  bool cv = false;
   for (it = 1; it <= mi; ++it) {
     if (intr(err, static_cast<double>(n) * n * nd)) return false;
     const Mat dx = pdist(X);
@@ -928,13 +935,14 @@ bool k_nmdsf(const Node &a, Node &out, std::string &err) {
     double mx = 0;
     for (std::size_t e = 0; e < X.v.size(); ++e) mx = std::max(mx, std::fabs(s.X.v[e] - X.v[e]));
     X = s.X;
-    if (mx < tol) break;
+    cv = mx < tol;
+    if (cv) break;
   }
   if (it > mi) it = mi;
   out.add("coords", mnode(X));
   out.add("stress", num(stress));
   out.add("iter", ival(it));
-  out.add("conv", lgl(it < mi));
+  out.add("conv", lgl(cv));
   return true;
 }
 
@@ -1002,11 +1010,73 @@ bool k_unfstr(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+namespace {
+
+// An unfolding's dissimilarities: non-negative where observed, NaN where
+// missing, every respondent (row) and stimulus (column) with one at least.
+bool unfd(const Node &a, Mat &D, std::string &err) {
+  if (!getm(a, "D", D, err, true)) return false;
+  std::vector<int> rc(z(D.r)), cc(z(D.c));
+  for (int i = 0; i < D.r; ++i) {
+    for (int j = 0; j < D.c; ++j) {
+      if (std::isnan(D(i, j))) continue;
+      if (!(D(i, j) >= 0) || !std::isfinite(D(i, j))) {
+        err = "`D` must hold finite non-negative dissimilarities (NA for missing).";
+        return false;
+      }
+      ++rc[z(i)];
+      ++cc[z(j)];
+    }
+  }
+  for (int i = 0; i < D.r; ++i) {
+    if (!rc[z(i)]) {
+      err = msg("`D` row %d (a respondent) has no observed dissimilarity.", i + 1);
+      return false;
+    }
+  }
+  for (int j = 0; j < D.c; ++j) {
+    if (!cc[z(j)]) {
+      err = msg("`D` column %d (a stimulus) has no observed dissimilarity.", j + 1);
+      return false;
+    }
+  }
+  return true;
+}
+
+// One majorisation step for every point of `p` with the points of `q`
+// fixed: p_i <- mean over observed j of q_j + delta_ij (p_i - q_j) / d_ij
+// (the term (p_i - q_j) / d_ij is 0 when d_ij = 0). `tp` reads D
+// transposed (stimuli as the moving set).
+void unfstep(Mat &p, const Mat &q, const Mat &D, bool tp) {
+  const int d = p.c;
+  std::vector<double> s(z(d)), e(z(d));
+  for (int i = 0; i < p.r; ++i) {
+    std::fill(s.begin(), s.end(), 0.0);
+    int m = 0;
+    for (int j = 0; j < q.r; ++j) {
+      const double dl = tp ? D(j, i) : D(i, j);
+      if (std::isnan(dl)) continue;
+      ++m;
+      double r = 0;
+      for (int k = 0; k < d; ++k) {
+        e[z(k)] = p(i, k) - q(j, k);
+        r += e[z(k)] * e[z(k)];
+      }
+      r = std::sqrt(r);
+      const double f = r > 0 ? dl / r : 0.0;
+      for (int k = 0; k < d; ++k) s[z(k)] += q(j, k) + f * e[z(k)];
+    }
+    for (int k = 0; k < d; ++k) p(i, k) = s[z(k)] / m;
+  }
+}
+
+}  // namespace
+
 bool k_mlsmu(const Node &a, Node &out, std::string &err) {
   Mat D;
   int nd, mi, ns;
   double tol;
-  if (!getm(a, "D", D, err, true) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
+  if (!unfd(a, D, err) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
       !getd(a, "tol", tol, err, 0, HUGE_VAL) || !geti(a, "nstart", ns, err, 1)) {
     return false;
   }
@@ -1014,81 +1084,39 @@ bool k_mlsmu(const Node &a, Node &out, std::string &err) {
   if (!dims(static_cast<double>(nr) + nc, nd, err)) return false;
   rng g(42);
   double best = std::numeric_limits<double>::infinity();
-  bool any = false;
   for (int r = 0; r < ns; ++r) {
     Mat Xr = rnormm(g, nr, nd), Xs = rnormm(g, nc, nd);
-    ccen(Xr);
-    ccen(Xs);
-    Mat Dh(nr, nc);
-    for (int i = 0; i < nr; ++i) {
-      double s = 0, c = 0;
-      for (int j = 0; j < nc; ++j) {
-        if (!std::isnan(D(i, j))) {
-          s += D(i, j);
-          c += 1;
-        }
-      }
-      for (int j = 0; j < nc; ++j) Dh(i, j) = D(i, j) - s / c;
-    }
-    double prev = std::numeric_limits<double>::infinity(), stress = prev;
+    double prev = ustress(Xr, Xs, D, nullptr), stress = prev;
     int it = 0;
+    bool cv = false;
     for (it = 1; it <= mi; ++it) {
       if (intr(err, static_cast<double>(nr) * nc * nd)) return false;
-      Mat dm(nr, nc);
-      for (int i = 0; i < nr; ++i) {
-        for (int j = 0; j < nc; ++j) {
-          double s = 0;
-          for (int k = 0; k < nd; ++k) s += (Xr(i, k) - Xs(j, k)) * (Xr(i, k) - Xs(j, k));
-          dm(i, j) = std::max(std::sqrt(s), 1e-12);
-        }
-      }
-      Mat gr(nr, nd);
-      for (int i = 0; i < nr; ++i) {
-        for (int j = 0; j < nc; ++j) {
-          for (int k = 0; k < nd; ++k) {
-            gr(i, k) += 2 * (dm(i, j) - Dh(i, j)) * (Xr(i, k) - Xs(j, k)) / dm(i, j);
-          }
-        }
-      }
-      for (double &e : gr.v) e /= nc;
-      std::vector<double> ev;
-      Mat vv;
-      eigsym(tmul(gr, gr), ev, vv);
-      const double gmr = 2 / (nc * std::max(ev[0], 1e-10));
-      for (std::size_t e = 0; e < Xr.v.size(); ++e) Xr.v[e] -= gmr * gr.v[e];
-      ccen(Xr);
-      Mat gs(nc, nd);
-      for (int j = 0; j < nc; ++j) {
-        for (int i = 0; i < nr; ++i) {
-          for (int k = 0; k < nd; ++k) {
-            gs(j, k) += 2 * (dm(i, j) - Dh(i, j)) * (Xs(j, k) - Xr(i, k)) / dm(i, j);
-          }
-        }
-      }
-      for (double &e : gs.v) e /= nr;
-      eigsym(tmul(gs, gs), ev, vv);
-      const double gms = 2 / (nr * std::max(ev[0], 1e-10));
-      for (std::size_t e = 0; e < Xs.v.size(); ++e) Xs.v[e] -= gms * gs.v[e];
-      ccen(Xs);
+      unfstep(Xr, Xs, D, false);
+      unfstep(Xs, Xr, D, true);
       stress = ustress(Xr, Xs, D, nullptr);
-      if (std::isfinite(prev) && std::fabs(prev - stress) / std::max(prev, 1e-12) < tol) break;
+      cv = prev - stress <= tol * std::max(prev, 1e-300);
       prev = stress;
+      if (cv) break;
     }
     if (it > mi) it = mi;
+    // centre the joint configuration: the distances do not change
+    for (int k = 0; k < nd; ++k) {
+      double m = 0;
+      for (int i = 0; i < nr; ++i) m += Xr(i, k);
+      for (int j = 0; j < nc; ++j) m += Xs(j, k);
+      m /= nr + nc;
+      for (int i = 0; i < nr; ++i) Xr(i, k) -= m;
+      for (int j = 0; j < nc; ++j) Xs(j, k) -= m;
+    }
     if (stress < best) {
       best = stress;
-      any = true;
       out = list();
       out.add("xr", mnode(Xr));
       out.add("xs", mnode(Xs));
       out.add("stress", num(stress));
       out.add("iter", ival(it));
-      out.add("conv", lgl(it < mi));
+      out.add("conv", lgl(cv));
     }
-  }
-  if (!any) {
-    err = "no start reached a finite stress.";
-    return false;
   }
   return true;
 }
@@ -1097,7 +1125,7 @@ bool k_smunf(const Node &a, Node &out, std::string &err) {
   Mat D;
   int nd, mi;
   double tol;
-  if (!getm(a, "D", D, err) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
+  if (!unfd(a, D, err) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
       !getd(a, "tol", tol, err, 0, HUGE_VAL)) {
     return false;
   }
@@ -1108,6 +1136,7 @@ bool k_smunf(const Node &a, Node &out, std::string &err) {
   Mat Df(n, n), W(n, n), X(n, nd);
   for (int i = 0; i < nr; ++i) {
     for (int j = 0; j < nc; ++j) {
+      if (std::isnan(D(i, j))) continue;
       Df(i, nr + j) = Df(nr + j, i) = D(i, j);
       W(i, nr + j) = W(nr + j, i) = 1;
     }
@@ -1116,56 +1145,19 @@ bool k_smunf(const Node &a, Node &out, std::string &err) {
     for (int i = 0; i < nr; ++i) X(i, k) = Xr(i, k);
     for (int j = 0; j < nc; ++j) X(nr + j, k) = Xs(j, k);
   }
-  std::vector<double> vi(z(n));
-  for (int i = 0; i < n; ++i) {
-    double s = 0;
-    for (int j = 0; j < n; ++j) s += W(i, j);
-    vi[z(i)] = s > 1e-12 ? 1 / s : 0.0;
-  }
-  Mat dx = pdist(X);
-  double st = 0;
-  for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < n; ++j) st += W(i, j) * (Df(i, j) - dx(i, j)) * (Df(i, j) - dx(i, j));
-  }
-  st /= 2;
-  int it = 0;
-  for (it = 1; it <= mi; ++it) {
-    if (intr(err, static_cast<double>(n) * n * nd)) return false;
-    Mat B(n, n);
-    for (int i = 0; i < n; ++i) {
-      double rs = 0;
-      for (int j = 0; j < n; ++j) {
-        if (i != j && dx(i, j) > 1e-12) B(i, j) = -W(i, j) * Df(i, j) / dx(i, j);
-        rs += B(i, j);
-      }
-      B(i, i) = -rs;
-    }
-    Mat Xn = mul(B, X);
-    for (int i = 0; i < n; ++i) {
-      for (int k = 0; k < nd; ++k) Xn(i, k) *= vi[z(i)];
-    }
-    dx = pdist(Xn);
-    double sn = 0;
-    for (int i = 0; i < n; ++i) {
-      for (int j = 0; j < n; ++j) sn += W(i, j) * (Df(i, j) - dx(i, j)) * (Df(i, j) - dx(i, j));
-    }
-    sn /= 2;
-    const bool done = std::fabs(st - sn) < tol;
-    X = Xn;
-    st = sn;
-    if (done) break;
-  }
-  if (it > mi) it = mi;
+  // SMACOF on the joint configuration: X <- V^+ B(X) X
+  const Sm s = smacof(Df, W, X, mi, tol);
+  if (s.stop) return intr(err, 0);
   Mat xr(nr, nd), xs(nc, nd);
   for (int k = 0; k < nd; ++k) {
-    for (int i = 0; i < nr; ++i) xr(i, k) = X(i, k);
-    for (int j = 0; j < nc; ++j) xs(j, k) = X(nr + j, k);
+    for (int i = 0; i < nr; ++i) xr(i, k) = s.X(i, k);
+    for (int j = 0; j < nc; ++j) xs(j, k) = s.X(nr + j, k);
   }
   out.add("xr", mnode(xr));
   out.add("xs", mnode(xs));
-  out.add("stress", num(st));
-  out.add("iter", ival(it));
-  out.add("conv", lgl(it < mi));
+  out.add("stress", num(s.stress));
+  out.add("iter", ival(s.it));
+  out.add("conv", lgl(s.conv));
   return true;
 }
 
@@ -1527,15 +1519,23 @@ bool k_anchv(const Node &a, Node &out, std::string &err) {
   Mat V;
   int K;
   if (!getv(a, "y", y, err, true) || !getm(a, "V", V, err, true) || !geti(a, "ncat", K, err, 2)) return false;
-  const int n = static_cast<int>(y.size()), nv = V.c;
+  const int n = static_cast<int>(y.size()), J = V.c;
   if (V.r != n) {
     err = msg("`V` must have one row per rating in `y`, %d.", n);
     return false;
   }
-  // the thresholds, n by ncat - 1
-  if (!cap((K - 1.0) * std::max(n, 1), kutil::maxcell, "`ncat` times the ratings", err)) return false;
-  std::vector<double> vm(z(nv));
-  for (int j = 0; j < nv; ++j) {
+  auto ok = [&](double v) { return std::isnan(v) || (v >= 1 && v <= K && v == std::floor(v)); };
+  for (int i = 0; i < n; ++i) {
+    bool g = ok(y[z(i)]);
+    for (int j = 0; j < J; ++j) g = g && ok(V(i, j));
+    if (!g) {
+      err = msg("`y` and `V` must hold whole ratings from 1 to `ncat` = %d (NA for missing); row %d does not.", K,
+                i + 1);
+      return false;
+    }
+  }
+  std::vector<double> vm(z(J));
+  for (int j = 0; j < J; ++j) {
     double s = 0, c = 0;
     for (int i = 0; i < n; ++i) {
       if (!std::isnan(V(i, j))) {
@@ -1545,58 +1545,128 @@ bool k_anchv(const Node &a, Node &out, std::string &err) {
     }
     vm[z(j)] = c > 0 ? s / c : NaN;
   }
-  std::vector<double> ord(z(nv));
+  std::vector<double> ord(z(J));
   {
-    std::vector<int> o(z(nv));
-    for (int j = 0; j < nv; ++j) o[z(j)] = j;
+    std::vector<int> o(z(J));
+    for (int j = 0; j < J; ++j) o[z(j)] = j;
     std::stable_sort(o.begin(), o.end(), [&](int p, int q) {
       if (std::isnan(vm[z(p)])) return false;
       if (std::isnan(vm[z(q)])) return true;
       return vm[z(p)] < vm[z(q)];
     });
-    for (int j = 0; j < nv; ++j) ord[z(j)] = o[z(j)] + 1;
+    for (int j = 0; j < J; ++j) ord[z(j)] = o[z(j)] + 1;
   }
-  Mat th(n, K - 1);
+  // C of King et al. (2004) with the vignettes in column order: the
+  // conditions 1: y < z_1, 2j: y = z_j, 2j + 1: z_j < y < z_(j+1),
+  // 2J + 1: y > z_J; cs and ce the lowest and highest that hold
+  std::vector<double> sc(z(n), NaN), cs(z(n), NaN), ce(z(n), NaN), ic(z(n), NaN);
   for (int i = 0; i < n; ++i) {
-    std::vector<double> sv;
-    for (int j = 0; j < nv; ++j) {
-      if (!std::isnan(V(i, j))) sv.push_back(V(i, j));
-    }
-    if (sv.size() >= 2) {
-      std::sort(sv.begin(), sv.end());
-      const int ns = static_cast<int>(sv.size());
-      for (int k = 1; k <= K - 1; ++k) {
-        int ix = static_cast<int>((k - 1) * ns / (K - 1.0));
-        ix = std::min(ix + 1, ns);
-        th(i, k - 1) = sv[z(ix - 1)];
+    bool miss = std::isnan(y[z(i)]);
+    for (int j = 0; j < J; ++j) miss = miss || std::isnan(V(i, j));
+    if (miss) continue;
+    const double yi = y[z(i)];
+    int lo = 0, hi = 0;
+    for (int c = 1; c <= 2 * J + 1; ++c) {
+      const int j = c / 2;
+      bool h;
+      if (c % 2 == 0) {
+        h = yi == V(i, j - 1);
+      } else {
+        h = (j == 0 || V(i, j - 1) < yi) && (j == J || yi < V(i, j));
       }
-    } else {
-      const std::vector<double> s = seqn(1, K, K - 1);
-      for (int k = 0; k < K - 1; ++k) th(i, k) = s[z(k)];
+      if (!h) continue;
+      if (!lo) lo = c;
+      hi = c;
     }
+    cs[z(i)] = lo;
+    ce[z(i)] = hi;
+    if (lo == hi) sc[z(i)] = lo;
+    bool bad = false;
+    for (int j = 1; j < J; ++j) bad = bad || !(V(i, j - 1) < V(i, j));
+    ic[z(i)] = bad;
   }
-  std::vector<double> cs(z(n)), dif(z(K - 1));
-  for (int i = 0; i < n; ++i) {
-    if (std::isnan(y[z(i)])) {
-      cs[z(i)] = NaN;
-      continue;
-    }
-    std::vector<double> t(z(K - 1));
-    for (int k = 0; k < K - 1; ++k) t[z(k)] = th(i, k);
-    std::sort(t.begin(), t.end());
-    cs[z(i)] = fint(y[z(i)], t);
-  }
-  for (int k = 0; k < K - 1; ++k) dif[z(k)] = sdv(&th.v[z(k) * z(n)], n);
-  out.add("scores", vec(cs));
-  out.add("thresh", mnode(th));
-  out.add("dif", vec(dif));
+  Node b = vec(ic);
+  b.k = Node::LGL;
+  out.add("scores", ivec(sc));
+  out.add("cs", ivec(cs));
+  out.add("ce", ivec(ce));
+  out.add("incons", b);
   out.add("order", ivec(ord));
   out.add("n", ival(n));
-  out.add("nvig", ival(nv));
+  out.add("nvig", ival(J));
   return true;
 }
 
 // --- INDSCAL -----------------------------------------------------------------
+
+namespace {
+
+// sum_k |B_k - X diag(w_k) Y'|_F^2
+double cploss(const std::vector<Mat> &B, const Mat &X, const Mat &Y, const Mat &W) {
+  const int n = X.r, d = X.c;
+  double s = 0;
+  for (std::size_t k = 0; k < B.size(); ++k) {
+    for (int j = 0; j < n; ++j) {
+      for (int i = 0; i < n; ++i) {
+        double f = 0;
+        for (int a = 0; a < d; ++a) f += X(i, a) * W(static_cast<int>(k), a) * Y(j, a);
+        const double e = B[k](i, j) - f;
+        s += e * e;
+      }
+    }
+  }
+  return s;
+}
+
+// (A'A) * (C'C), elementwise
+Mat hada(const Mat &A, const Mat &C) {
+  const Mat p = tmul(A, A), q = tmul(C, C);
+  Mat h(p.r, p.c);
+  for (std::size_t e = 0; e < h.v.size(); ++e) h.v[e] = p.v[e] * q.v[e];
+  return h;
+}
+
+// The CANDECOMP step for one mode: [sum_k B_k Y diag(w_k)] G^{-1}.
+bool cpmode(const std::vector<Mat> &B, const Mat &Y, const Mat &W, const Mat &G, Mat &X) {
+  const int n = Y.r, d = Y.c;
+  Mat R(n, d);
+  for (std::size_t k = 0; k < B.size(); ++k) {
+    const Mat by = mul(B[k], Y);
+    for (int a = 0; a < d; ++a) {
+      for (int i = 0; i < n; ++i) R(i, a) += by(i, a) * W(static_cast<int>(k), a);
+    }
+  }
+  Mat s;
+  if (!solve(G, tr(R), s)) return false;
+  X = tr(s);
+  for (double e : X.v) {
+    if (!std::isfinite(e)) return false;
+  }
+  return true;
+}
+
+// The weights step: w_k = G^{-1} (x_a' B_k y_a)_a.
+bool cpwgt(const std::vector<Mat> &B, const Mat &X, const Mat &Y, Mat &W) {
+  const int d = X.c, K = static_cast<int>(B.size());
+  Mat v(d, K);
+  for (int k = 0; k < K; ++k) {
+    const Mat by = mul(B[z(k)], Y);
+    for (int a = 0; a < d; ++a) {
+      double s = 0;
+      for (int i = 0; i < X.r; ++i) s += X(i, a) * by(i, a);
+      v(a, k) = s;
+    }
+  }
+  Mat s;
+  if (!solve(hada(X, Y), v, s)) return false;
+  W = tr(s);
+  for (double e : W.v) {
+    if (!std::isfinite(e)) return false;
+  }
+  return true;
+}
+
+}  // namespace
 
 bool k_indscl(const Node &a, Node &out, std::string &err) {
   const Node *dl = a.at("D");
@@ -1641,75 +1711,96 @@ bool k_indscl(const Node &a, Node &out, std::string &err) {
         return false;
       }
     }
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < i; ++j) {
+        if (std::fabs(m(i, j) - m(j, i)) > 1e-10 * std::max({1.0, std::fabs(m(i, j)), std::fabs(m(j, i))})) {
+          err = "`D` must hold symmetric matrices.";
+          return false;
+        }
+      }
+    }
   }
   if (nd > n) {
     err = msg("`ndim` must be at most the number of stimuli, %d.", n);
     return false;
   }
-  Mat Da(n, n);
+  // the scalar products B_k = -(1/2) H D_k^(2) H; the start from their mean
+  std::vector<Mat> B;
+  Mat Ba(n, n);
+  double tb = 0;
   for (const Mat &m : Ds) {
-    for (std::size_t e = 0; e < Da.v.size(); ++e) Da.v[e] += m.v[e];
+    B.push_back(dcen(m));
+    for (std::size_t e = 0; e < Ba.v.size(); ++e) {
+      Ba.v[e] += B.back().v[e] / K;
+      tb += B.back().v[e] * B.back().v[e];
+    }
   }
-  for (double &e : Da.v) e /= K;
   std::vector<double> ev;
   Mat vc;
-  eigsym(dcen(Da), ev, vc);
+  eigsym(Ba, ev, vc);
+  if (!(ev[z(nd - 1)] > 1e-10 * std::max(ev[0], 0.0)) || !(ev[0] > 0)) {
+    err = msg("the mean scalar products have fewer than `ndim` = %d positive eigenvalues; lower `ndim`.", nd);
+    return false;
+  }
   Mat X(n, nd), W(K, nd, 1.0);
   for (int s = 0; s < nd; ++s) {
-    for (int i = 0; i < n; ++i) X(i, s) = vc(i, s) * std::sqrt(std::max(ev[z(s)], 0.0));
+    for (int i = 0; i < n; ++i) X(i, s) = vc(i, s) * std::sqrt(ev[z(s)]);
   }
+  Mat Y = X;
+  const char *dg = "the fit is degenerate (a dimension vanished); lower `ndim`.";
+  std::vector<double> hist;
+  double lp = cploss(B, X, Y, W);
   int it = 0;
+  bool cv = false;
   for (it = 1; it <= mi; ++it) {
     if (intr(err, static_cast<double>(K) * n * n * nd)) return false;
-    const Mat Xo = X;
-    for (int k = 0; k < K; ++k) {
-      for (int s = 0; s < nd; ++s) {
-        double nu = 0, de = 0;
-        for (int j = 0; j < n; ++j) {
-          for (int i = 0; i < n; ++i) {
-            const double df = X(i, s) - X(j, s);
-            const double ds = std::sqrt(df * df + 1e-12);
-            nu += Ds[z(k)](i, j) * ds;
-            de += ds * ds;
-          }
-        }
-        W(k, s) = std::max(nu / (de + 1e-12), 0.01);
-      }
+    if (!cpmode(B, Y, W, hada(Y, W), X) || !cpmode(B, X, W, hada(X, W), Y) || !cpwgt(B, X, Y, W)) {
+      err = dg;
+      return false;
     }
-    for (int j = 0; j < n; ++j) {
-      for (int s = 0; s < nd; ++s) {
-        double nu = 0, de = 0;
-        for (int k = 0; k < K; ++k) {
-          for (int l = 0; l < n; ++l) {
-            if (l == j) continue;
-            nu += W(k, s) * Ds[z(k)](j, l) * X(l, s);
-            de += W(k, s) * W(k, s) + 1e-12;
-          }
-        }
-        if (de > 0 && std::isfinite(nu)) X(j, s) = nu / de;
-      }
-    }
-    double ch = 0, no = 0;
-    for (std::size_t e = 0; e < X.v.size(); ++e) {
-      ch += (X.v[e] - Xo.v[e]) * (X.v[e] - Xo.v[e]);
-      no += Xo.v[e] * Xo.v[e];
-    }
-    if (std::sqrt(ch) / (std::sqrt(no) + 1e-12) < tol) break;
+    const double l = cploss(B, X, Y, W);
+    hist.push_back(l);
+    cv = lp - l <= tol * lp;
+    lp = l;
+    if (cv) break;
   }
   if (it > mi) it = mi;
+  // one configuration: X's columns to sum of squares n, the sign of the
+  // entry of largest size positive, then the weights by least squares
+  for (int s = 0; s < nd; ++s) {
+    double q = 0, mx = 0;
+    int im = 0;
+    for (int i = 0; i < n; ++i) {
+      q += X(i, s) * X(i, s);
+      if (std::fabs(X(i, s)) > mx) {
+        mx = std::fabs(X(i, s));
+        im = i;
+      }
+    }
+    const double f = (X(im, s) < 0 ? -1.0 : 1.0) * std::sqrt(n / q);
+    for (int i = 0; i < n; ++i) X(i, s) *= f;
+  }
+  if (!cpwgt(B, X, X, W)) {
+    err = dg;
+    return false;
+  }
+  const double ls = cploss(B, X, X, W);
   double ts = 0;
   for (int k = 0; k < K; ++k) {
     Mat Xw = X;
     for (int s = 0; s < nd; ++s) {
-      for (int i = 0; i < n; ++i) Xw(i, s) *= std::sqrt(W(k, s));
+      for (int i = 0; i < n; ++i) Xw(i, s) *= std::sqrt(std::max(W(k, s), 0.0));
     }
     const Mat dm = pdist(Xw);
     for (std::size_t e = 0; e < dm.v.size(); ++e) ts += (Ds[z(k)].v[e] - dm.v[e]) * (Ds[z(k)].v[e] - dm.v[e]);
   }
   out.add("config", mnode(X));
   out.add("weights", mnode(W));
+  out.add("strain", num(tb > 0 ? ls / tb : 0.0));
   out.add("stress", num(ts));
+  out.add("hist", vec(hist));
   out.add("iter", ival(it));
+  out.add("conv", lgl(cv));
   out.add("nind", ival(K));
   out.add("nstim", ival(n));
   return true;
