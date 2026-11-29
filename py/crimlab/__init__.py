@@ -578,6 +578,7 @@ from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, medpth, rcours, roemer
 from ._otp import alrtcx, bnet, cntmix, cxdml, cxvol, cxyoy, lrncmp, ncvjn, nibjn, otpyr, plcvol
 from ._cbk import abcbf, cxsim, ncvplt, rul
+from ._web import arcres, ckanls, ckanres, fbiblk, fbiget, indiex, indtabs, odls, odtab, ovrget, scres, socres, srcget, srcls, srcurl
 from ._out import Ece, Record, Table, Tip, Vector
 from ._pol import clrsmp, expbnd, misrd, rtmhs, sqrtlw
 from ._proof import proof
@@ -668,6 +669,21 @@ __all__ = [
     "svyrep",
     "svystd",
     "updchk",
+    "arcres",
+    "ckanls",
+    "ckanres",
+    "fbiblk",
+    "fbiget",
+    "indiex",
+    "indtabs",
+    "odls",
+    "odtab",
+    "ovrget",
+    "scres",
+    "socres",
+    "srcget",
+    "srcls",
+    "srcurl",
     "spsir",
     "spbias",
     "sfrail",
