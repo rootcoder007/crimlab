@@ -100,6 +100,25 @@
 #' \tau_{\mathrm{busy}}}{E tau_pid / tau_busy} (CPU times); and `watts`
 #' is \eqn{E / \Delta}{E / dt}.
 #'
+#' @section Setting and notation:
+#' \eqn{\Delta}{dt} the interval, \eqn{c_0, c_1}{c0, c1} the readings of
+#' an energy counter of range \eqn{M}, \eqn{P_k} power samples at times
+#' \eqn{t_k}, \eqn{u} a mean utilisation, \eqn{P_{\mathrm{rated}}}{rated}
+#' a rated power, \eqn{\tau_{\mathrm{pid}}}{tau_pid} and
+#' \eqn{\tau_{\mathrm{busy}}}{tau_busy} CPU times; \eqn{E} the energy in
+#' joules.
+#'
+#' @section Algorithm:
+#' One reading of every source at the start, one every `step` seconds
+#' (or the earlier reading of `since`), one at the end; the formulas
+#' above per device; no smoothing, no retry.
+#'
+#' @section Assumptions:
+#' The counters measure what their drivers say (RAPL is itself a model
+#' on some CPUs); the estimates assume power proportional to utilisation
+#' at the rated power, which the factors `flo` and `fhi` bound only as
+#' far as the comparison they come from goes.
+#'
 #' @param dt Seconds to measure over: one number from 0 to 604800 (a
 #'   week). With 0, one reading
 #'   (power where a device gives it, for a later `since`). Not used with
