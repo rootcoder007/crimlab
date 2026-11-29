@@ -94,7 +94,9 @@
       }
       if (cj) {
         k <- match(as.character(v), xi$lev[[j]]) - 1
-        m[, j] <- ifelse(is.na(v), NA, ifelse(is.na(k), -1, k))
+        k[is.na(k)] <- -1
+        k[is.na(v)] <- NA
+        m[, j] <- k
       } else {
         m[, j] <- as.numeric(v)
       }

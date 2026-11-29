@@ -443,8 +443,9 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
     m <- 720 - 4 * (lon + sgn * ha) - p[["eq"]]
   }
   m[!is.na(a) & abs(a) > 1] <- NA_real_
-  list(m = m, st = ifelse(is.na(a), NA, ifelse(a < -1, -1, ifelse(a > 1, 1,
-                                                                   0))))
+  st <- ifelse(a > 1, 1, 0)
+  st <- ifelse(a < -1, -1, st)
+  list(m = m, st = ifelse(is.na(a), NA, st))
 }
 
 #' Sunrise, sunset, dawn and dusk in minutes UTC, and whether the sun

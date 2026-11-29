@@ -93,7 +93,8 @@ lrverb <- function(lr, scale = c("enfsi", "nordgaard", "jeffreys")) {
                  "not worth more than a bare mention", "substantial", "strong",
                  "very strong", "decisive")[g + 1L]
   )
-  fav <- ifelse(g > 0, "first", ifelse(g < 0, "second", "neither"))
+  fav <- ifelse(g < 0, "second", "neither")
+  fav <- ifelse(g > 0, "first", fav)
   if (scale == "jeffreys") fav <- ifelse(g > 0, "first", "second")
   fav[is.na(g)] <- NA
   data.frame(lr = lr, log10lr = l10, grade = g, words = w, favours = fav)

@@ -945,8 +945,9 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   E <- tab[["n"]] * tab[["pred"]]
   # a bin predicted 0 or 1 adds nothing when it is right, infinity when not
   ok <- E > 0 & tab[["pred"]] < 1
+  hl <- ifelse(tab[["events"]] == E, 0, Inf)
   hl <- sum(ifelse(ok, (tab[["events"]] - E)^2 / (E * (1 - tab[["pred"]])),
-                   ifelse(tab[["events"]] == E, 0, Inf)))
+                   hl))
   df <- nrow(tab) - 2
   o[["ece"]] <- sum(tab[["n"]] * gap) / N
   o[["mce"]] <- max(gap)

@@ -166,7 +166,8 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   }
   sc <- function(t) {
     p <- a + b * t
-    s <- ifelse(b == 0, 0, ifelse(x == 1, b / p, -b / (1 - p)))
+    s <- ifelse(x == 1, b / p, -b / (1 - p))
+    s <- ifelse(b == 0, 0, s)
     sum(s)
   }
   th <- if (sc(0) <= 0) {
