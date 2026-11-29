@@ -42,7 +42,7 @@
 #'   or list). Matched exactly to the levels as text; a factor by its
 #'   label.
 #' @param nmin Levels counted fewer times (but at least once) are reported
-#'   as low: one whole number from 1.
+#'   as low: one whole number from 1 (default 5).
 #' @return An object of class `catchk`, a list: `ok` (`TRUE` when no
 #'   variable has a problem), `nmin`, `vars`, a data frame with one row per
 #'   variable, and `levels`, one row per level. `vars`: `var`, `type`, `n`
@@ -61,6 +61,11 @@
 #'   `levels`: `var`, `level`, `label` (the value label, `NA` where none),
 #'   `n`, `low`, `twin` (the level it differs from only by case or white
 #'   space, `NA` where none) and `ref` (`TRUE` for the default reference).
+#'   Types: in `vars`, `var`, `type`, `ref`, `why`, `want` and `state` are
+#'   character, `bin`, `codes` and `ok` logical, the counts integer (`n`
+#'   counts every value, missing ones included); in `levels`, `var`,
+#'   `level`, `label` and `twin` character, `n` integer, `low` and `ref`
+#'   logical.
 #'   A variable has a problem when it has missing values, unused or low
 #'   levels, twins, value labels, likely codes, fewer than two levels seen,
 #'   or a stated reference in state `"low"`, `"empty"`, `"case"` or
