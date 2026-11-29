@@ -133,28 +133,34 @@ def fair(score: Any, y: Any, grp: Any, cut: Any = 0.5, base: Any = 1, conf: Any 
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     Chouldechova, A. (2017). Fair prediction with disparate impact: a study of bias in
     recidivism prediction instruments. *Big Data*, 5(2), 153-163.
-    https://doi.org/10.1089/big.2016.0047
+    `https://doi.org/10.1089/big.2016.0047 <https://doi.org/10.1089/big.2016.0047>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021). Fairness in
     criminal justice risk assessments: the state of the art. *Sociological Methods &
-    Research*, 50(1), 3-44. https://doi.org/10.1177/0049124118782533
+    Research*, 50(1), 3-44. `https://doi.org/10.1177/0049124118782533
+    <https://doi.org/10.1177/0049124118782533>`__
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
-    York: Chapman and Hall. https://doi.org/10.1007/978-1-4899-4541-9
+    York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
+    <https://doi.org/10.1007/978-1-4899-4541-9>`__
 
     Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -301,36 +307,43 @@ def fairdf(pred: Any, grp: Any = None, y: Any = None, base: Any = None, conf: An
     Newcombe, R. G. (1998). Interval estimation for the difference between independent
     proportions: comparison of eleven methods. *Statistics in Medicine*, 17(8),
     873-890.
-    https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I
+    `https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I
+    <https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I>`__
 
     Katz, D., Baptista, J., Azen, S. P. and Pike, M. C. (1978). Obtaining confidence
     intervals for the risk ratio in cohort studies. *Biometrics*, 34(3), 469-474.
-    https://doi.org/10.2307/2530610
+    `https://doi.org/10.2307/2530610 <https://doi.org/10.2307/2530610>`__
 
     Zou, G. Y. and Donner, A. (2008). Construction of confidence limits about effect
     measures: a general approach. *Statistics in Medicine*, 27(10), 1693-1702.
-    https://doi.org/10.1002/sim.3095
+    `https://doi.org/10.1002/sim.3095 <https://doi.org/10.1002/sim.3095>`__
 
     Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated patrol
     detection: a reproducible generative-model audit across Baltimore and Chicago.
-    https://doi.org/10.48550/arXiv.2603.18987
+    `https://doi.org/10.48550/arXiv.2603.18987
+    <https://doi.org/10.48550/arXiv.2603.18987>`__
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
-    York: Chapman and Hall. https://doi.org/10.1007/978-1-4899-4541-9
+    York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
+    <https://doi.org/10.1007/978-1-4899-4541-9>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Berk, R., Heidari, H., Jabbari, S., Kearns, M. and Roth, A. (2021). Fairness in
     criminal justice risk assessments: the state of the art. *Sociological Methods &
-    Research*, 50(1), 3-44. https://doi.org/10.1177/0049124118782533
+    Research*, 50(1), 3-44. `https://doi.org/10.1177/0049124118782533
+    <https://doi.org/10.1177/0049124118782533>`__
 
     Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -424,7 +437,8 @@ def tmpaud(pred: Any, grp: Any = None, period: Any = None, city: Any = None,
 
     Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated patrol
     detection: a reproducible generative-model audit across Baltimore and Chicago.
-    https://doi.org/10.48550/arXiv.2603.18987
+    `https://doi.org/10.48550/arXiv.2603.18987
+    <https://doi.org/10.48550/arXiv.2603.18987>`__
 
     .. rdoc end
 
@@ -502,10 +516,12 @@ def lipaud(h: Any, d: Any = None, pairs: Any = None, lip: Any = 1) -> Any:
 
     Dwork, C., Hardt, M., Pitassi, T., Reingold, O. and Zemel, R. (2012). Fairness
     through awareness. *Proceedings of the 3rd Innovations in Theoretical Computer
-    Science Conference*, 214-226. https://doi.org/10.1145/2090236.2090255
+    Science Conference*, 214-226. `https://doi.org/10.1145/2090236.2090255
+    <https://doi.org/10.1145/2090236.2090255>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -596,10 +612,12 @@ def nsbnd(pobs: Any, a: Any, b: Any) -> Any:
     Fogliato, R., Chouldechova, A. and G'Sell, M. (2020). Fairness evaluation in
     presence of biased noisy labels. *Proceedings of the 23rd International Conference
     on Artificial Intelligence and Statistics*, PMLR 108, 2325-2336. The DOI is that of
-    the arXiv version. https://doi.org/10.48550/arXiv.2003.13808
+    the arXiv version. `https://doi.org/10.48550/arXiv.2003.13808
+    <https://doi.org/10.48550/arXiv.2003.13808>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -651,7 +669,7 @@ def rnkres(est: Any, hw: Any) -> Any:
     Goldstein, H. and Spiegelhalter, D. J. (1996). League tables and their limitations:
     statistical issues in comparisons of institutional performance. *Journal of the
     Royal Statistical Society, Series A*, 159(3), 385-443.
-    https://doi.org/10.2307/2983325
+    `https://doi.org/10.2307/2983325 <https://doi.org/10.2307/2983325>`__
 
     .. rdoc end
 
@@ -719,7 +737,8 @@ def nordet(x: Any, off: Any, radius: Any, p: Any = 0.85, draw: Any = False,
 
     Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated patrol
     detection: a reproducible generative-model audit across Baltimore and Chicago.
-    arXiv preprint 2603.18987, version 3. https://doi.org/10.48550/arXiv.2603.18987
+    arXiv preprint 2603.18987, version 3. `https://doi.org/10.48550/arXiv.2603.18987
+    <https://doi.org/10.48550/arXiv.2603.18987>`__
 
     .. rdoc end
 
@@ -799,7 +818,8 @@ def fairsim(n: Any = 2000, groups: Any = None, props: Any = None, nareas: Any = 
 
     Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated patrol
     detection: a reproducible generative-model audit across Baltimore and Chicago.
-    arXiv preprint 2603.18987, version 3. https://doi.org/10.48550/arXiv.2603.18987
+    arXiv preprint 2603.18987, version 3. `https://doi.org/10.48550/arXiv.2603.18987
+    <https://doi.org/10.48550/arXiv.2603.18987>`__
 
     .. rdoc end
 
@@ -912,20 +932,25 @@ def oaxbd(y: Any, x: Any, grp: Any, ref: Any = 1, conf: Any = 0.95) -> Any:
     **References**
 
     Oaxaca, R. (1973). Male-female wage differentials in urban labor markets.
-    *International Economic Review*, 14(3), 693-709. https://doi.org/10.2307/2525981
+    *International Economic Review*, 14(3), 693-709. `https://doi.org/10.2307/2525981
+    <https://doi.org/10.2307/2525981>`__
 
     Blinder, A. S. (1973). Wage discrimination: reduced form and structural estimates.
-    *Journal of Human Resources*, 8(4), 436-455. https://doi.org/10.2307/144855
+    *Journal of Human Resources*, 8(4), 436-455. `https://doi.org/10.2307/144855
+    <https://doi.org/10.2307/144855>`__
 
     Oaxaca, R. L. and Ransom, M. R. (1999). Identification in detailed wage
     decompositions. *Review of Economics and Statistics*, 81(1), 154-157.
-    https://doi.org/10.1162/003465399767923908
+    `https://doi.org/10.1162/003465399767923908
+    <https://doi.org/10.1162/003465399767923908>`__
 
     Jann, B. (2008). The Blinder-Oaxaca decomposition for linear regression models.
-    *The Stata Journal*, 8(4), 453-479. https://doi.org/10.1177/1536867X0800800401
+    *The Stata Journal*, 8(4), 453-479. `https://doi.org/10.1177/1536867X0800800401
+    <https://doi.org/10.1177/1536867X0800800401>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -1012,7 +1037,8 @@ def tlvc(x: Any, item: Any) -> Any:
 
     Aitken, C. G. G. and Lucy, D. (2004). Evaluation of trace evidence in the form of
     multivariate data. *Journal of the Royal Statistical Society, Series C*, 53(1),
-    109-122. https://doi.org/10.1046/j.0035-9254.2003.05271.x
+    109-122. `https://doi.org/10.1046/j.0035-9254.2003.05271.x
+    <https://doi.org/10.1046/j.0035-9254.2003.05271.x>`__
 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
@@ -1111,7 +1137,8 @@ def tlvlr(xa: Any, xb: Any, na: Any, nb: Any, bg: Any) -> Any:
 
     Aitken, C. G. G. and Lucy, D. (2004). Evaluation of trace evidence in the form of
     multivariate data. *Journal of the Royal Statistical Society, Series C*, 53(1),
-    109-122. https://doi.org/10.1046/j.0035-9254.2003.05271.x
+    109-122. `https://doi.org/10.1046/j.0035-9254.2003.05271.x
+    <https://doi.org/10.1046/j.0035-9254.2003.05271.x>`__
 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
@@ -1211,7 +1238,8 @@ def aorwt(from_: Any, to: Any, bw: Any = 3600, nb: Any = 168, origin: Any = 2592
 
     Ratcliffe, J. H. (2002). Aoristic signatures and the spatio-temporal analysis of
     high volume crime patterns. *Journal of Quantitative Criminology*, 18(1), 23-43.
-    https://doi.org/10.1023/A:1013240828824
+    `https://doi.org/10.1023/A:1013240828824
+    <https://doi.org/10.1023/A:1013240828824>`__
 
     .. rdoc end
 
@@ -1286,11 +1314,13 @@ def bdig(x: Any, nd: Any = 1, dp: Any = -1, sgn: Any = "pos") -> Any:
     Philosophical Society*, 78(4), 551-572.
 
     Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic Accounting,
-    Auditing, and Fraud Detection*. Wiley. https://doi.org/10.1002/9781119203094
+    Auditing, and Fraud Detection*. Wiley. `https://doi.org/10.1002/9781119203094
+    <https://doi.org/10.1002/9781119203094>`__
 
     North, B. V., Curtis, D. and Sham, P. C. (2002). A note on the calculation of
     empirical p values from Monte Carlo procedures. *The American Journal of Human
-    Genetics*, 71(2), 439-441. https://doi.org/10.1086/341527
+    Genetics*, 71(2), 439-441. `https://doi.org/10.1086/341527
+    <https://doi.org/10.1086/341527>`__
 
     .. rdoc end
 
@@ -1364,11 +1394,13 @@ def bnft(dig: Any, nd: Any = 1, nsim: Any = 0, seed: Any = None) -> Any:
     Philosophical Society*, 78(4), 551-572.
 
     Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic Accounting,
-    Auditing, and Fraud Detection*. Wiley. https://doi.org/10.1002/9781119203094
+    Auditing, and Fraud Detection*. Wiley. `https://doi.org/10.1002/9781119203094
+    <https://doi.org/10.1002/9781119203094>`__
 
     North, B. V., Curtis, D. and Sham, P. C. (2002). A note on the calculation of
     empirical p values from Monte Carlo procedures. *The American Journal of Human
-    Genetics*, 71(2), 439-441. https://doi.org/10.1086/341527
+    Genetics*, 71(2), 439-441. `https://doi.org/10.1086/341527
+    <https://doi.org/10.1086/341527>`__
 
     .. rdoc end
 
@@ -1441,11 +1473,12 @@ def skp(x: Any, s2: Any, alpha: Any = 0.05, nsim: Any = 999, seed: Any = None) -
 
     Scott, A. J. and Knott, M. (1974). A cluster analysis method for grouping means in
     the analysis of variance. *Biometrics*, 30(3), 507-512.
-    https://doi.org/10.2307/2529204
+    `https://doi.org/10.2307/2529204 <https://doi.org/10.2307/2529204>`__
 
     Triggs, C. M., Curran, J. M., Buckleton, J. S. and Walsh, K. A. J. (1997). The
     grouping problem in forensic glass analysis: a divisive approach. *Forensic Science
-    International*, 85(1), 1-14. https://doi.org/10.1016/S0379-0738(96)02037-3
+    International*, 85(1), 1-14. `https://doi.org/10.1016/S0379-0738(96)02037-3
+    <https://doi.org/10.1016/S0379-0738(96)02037-3>`__
 
     .. rdoc end
 
@@ -1502,7 +1535,8 @@ def rptc(unit: Any, year: Any, rep: Any, y0: Any, y1: Any, minrep: Any = 12) -> 
     **References**
 
     Maltz, M. D. (1999). *Bridging Gaps in Police Crime Data*. Bureau of Justice
-    Statistics, NCJ 176365. https://bjs.ojp.gov/content/pub/pdf/bgpcd.pdf
+    Statistics, NCJ 176365. `https://bjs.ojp.gov/content/pub/pdf/bgpcd.pdf
+    <https://bjs.ojp.gov/content/pub/pdf/bgpcd.pdf>`__
 
     .. rdoc end
 
@@ -1581,11 +1615,12 @@ def rswp(d: Any, gam: Any = 1, alpha: Any = 0.05) -> Any:
 
     Rosenbaum, P. R. (1987). Sensitivity analysis for certain permutation inferences in
     matched observational studies. *Biometrika*, 74(1), 13-26.
-    https://doi.org/10.1093/biomet/74.1.13
+    `https://doi.org/10.1093/biomet/74.1.13 <https://doi.org/10.1093/biomet/74.1.13>`__
 
     Rosenbaum, P. R. (1993). Hodges-Lehmann point estimates of treatment effect in
     observational studies. *Journal of the American Statistical Association*, 88(424),
-    1250-1253. https://doi.org/10.1080/01621459.1993.10476405
+    1250-1253. `https://doi.org/10.1080/01621459.1993.10476405
+    <https://doi.org/10.1080/01621459.1993.10476405>`__
 
     .. rdoc end
 
@@ -1661,11 +1696,12 @@ def rshl(d: Any, gam: Any = 1) -> Any:
 
     Rosenbaum, P. R. (1987). Sensitivity analysis for certain permutation inferences in
     matched observational studies. *Biometrika*, 74(1), 13-26.
-    https://doi.org/10.1093/biomet/74.1.13
+    `https://doi.org/10.1093/biomet/74.1.13 <https://doi.org/10.1093/biomet/74.1.13>`__
 
     Rosenbaum, P. R. (1993). Hodges-Lehmann point estimates of treatment effect in
     observational studies. *Journal of the American Statistical Association*, 88(424),
-    1250-1253. https://doi.org/10.1080/01621459.1993.10476405
+    1250-1253. `https://doi.org/10.1080/01621459.1993.10476405
+    <https://doi.org/10.1080/01621459.1993.10476405>`__
 
     .. rdoc end
 
@@ -1731,7 +1767,8 @@ def lwss(x: Any, y: Any, f: Any = None, iter: Any = 3, delta: Any = None) -> Any
 
     Cleveland, W. S. (1979). Robust locally weighted regression and smoothing
     scatterplots. *Journal of the American Statistical Association*, 74(368), 829-836.
-    https://doi.org/10.1080/01621459.1979.10481038
+    `https://doi.org/10.1080/01621459.1979.10481038
+    <https://doi.org/10.1080/01621459.1979.10481038>`__
 
     .. rdoc end
 
@@ -1808,11 +1845,13 @@ def chmb(a: Any, b: Any, wopt: Any, wval: Any, coarse: Any = 0.25) -> Any:
     Chumbley, L. S., Morris, M. D., Kreiser, M. J. et al. (2010). Validation of tool
     mark comparisons obtained using a quantitative, comparative, statistical algorithm.
     *Journal of Forensic Sciences*, 55(4), 953-961.
-    https://doi.org/10.1111/j.1556-4029.2010.01424.x
+    `https://doi.org/10.1111/j.1556-4029.2010.01424.x
+    <https://doi.org/10.1111/j.1556-4029.2010.01424.x>`__
 
     Hadler, J. R. and Morris, M. D. (2018). An improved version of a tool mark
     comparison algorithm. *Journal of Forensic Sciences*, 63(3), 849-855.
-    https://doi.org/10.1111/1556-4029.13640
+    `https://doi.org/10.1111/1556-4029.13640
+    <https://doi.org/10.1111/1556-4029.13640>`__
 
     VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
@@ -1899,16 +1938,19 @@ def gstr(cnt: Any, ex: Any = None, rad: Any = 1.5, nsim: Any = 0, seed: Any = No
 
     Getis, A. and Ord, J. K. (1992). The analysis of spatial association by use of
     distance statistics. *Geographical Analysis*, 24(3), 189-206.
-    https://doi.org/10.1111/j.1538-4632.1992.tb00261.x
+    `https://doi.org/10.1111/j.1538-4632.1992.tb00261.x
+    <https://doi.org/10.1111/j.1538-4632.1992.tb00261.x>`__
 
     Ord, J. K. and Getis, A. (1995). Local spatial autocorrelation statistics:
     distributional issues and an application. *Geographical Analysis*, 27(4), 286-306.
-    https://doi.org/10.1111/j.1538-4632.1995.tb00912.x
+    `https://doi.org/10.1111/j.1538-4632.1995.tb00912.x
+    <https://doi.org/10.1111/j.1538-4632.1995.tb00912.x>`__
 
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
     Statistical Society, Series B*, 57(1), 289-300.
-    https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    `https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>`__
 
     .. rdoc end
 
@@ -1988,7 +2030,8 @@ def sptst(a: Any, b: Any, nboot: Any = 200, seed: Any = None, alpha: Any = 0.05,
 
     Andresen, M. A. (2009). Testing for similarity in area-based spatial patterns: a
     nonparametric Monte Carlo approach. *Applied Geography*, 29(3), 333-345.
-    https://doi.org/10.1016/j.apgeog.2008.12.004
+    `https://doi.org/10.1016/j.apgeog.2008.12.004
+    <https://doi.org/10.1016/j.apgeog.2008.12.004>`__
 
     .. rdoc end
 
@@ -2091,7 +2134,8 @@ def tfrp(par: Any, deffect: Any = True, tdist: Any = "nb", ymax: Any = 20, nsim:
     Curran, J. M., Triggs, C. M., Buckleton, J. S., Walsh, K. A. J. and Hicks, T.
     (1998). Assessing transfer probabilities in a Bayesian interpretation of forensic
     glass evidence. *Science and Justice*, 38(1), 15-21.
-    https://doi.org/10.1016/S1355-0306(98)72068-4
+    `https://doi.org/10.1016/S1355-0306(98)72068-4
+    <https://doi.org/10.1016/S1355-0306(98)72068-4>`__
 
     .. rdoc end
 
@@ -2173,16 +2217,18 @@ def zgll(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
     Nagin, D. S. (1999). Analyzing developmental trajectories: a semiparametric,
     group-based approach. *Psychological Methods*, 4(2), 139-157.
-    https://doi.org/10.1037/1082-989X.4.2.139
+    `https://doi.org/10.1037/1082-989X.4.2.139
+    <https://doi.org/10.1037/1082-989X.4.2.139>`__
 
     Nielsen, J. D., Rosenthal, J. S., Sun, Y., Day, D. M., Bevc, I. and Duchesne, T.
     (2014). Group-based criminal trajectory analysis using cross-validation criteria.
     *Communications in Statistics - Theory and Methods*, 43(20), 4337-4356.
-    https://doi.org/10.1080/03610926.2012.719986
+    `https://doi.org/10.1080/03610926.2012.719986
+    <https://doi.org/10.1080/03610926.2012.719986>`__
 
     Lambert, D. (1992). Zero-inflated Poisson regression, with an application to
     defects in manufacturing. *Technometrics*, 34(1), 1-14.
-    https://doi.org/10.2307/1269547
+    `https://doi.org/10.2307/1269547 <https://doi.org/10.2307/1269547>`__
 
     .. rdoc end
 
@@ -2275,16 +2321,18 @@ def zgem(y: Any, x: Any, z: Any = None, par: Any = None, prob: Any = None, off: 
 
     Nagin, D. S. (1999). Analyzing developmental trajectories: a semiparametric,
     group-based approach. *Psychological Methods*, 4(2), 139-157.
-    https://doi.org/10.1037/1082-989X.4.2.139
+    `https://doi.org/10.1037/1082-989X.4.2.139
+    <https://doi.org/10.1037/1082-989X.4.2.139>`__
 
     Nielsen, J. D., Rosenthal, J. S., Sun, Y., Day, D. M., Bevc, I. and Duchesne, T.
     (2014). Group-based criminal trajectory analysis using cross-validation criteria.
     *Communications in Statistics - Theory and Methods*, 43(20), 4337-4356.
-    https://doi.org/10.1080/03610926.2012.719986
+    `https://doi.org/10.1080/03610926.2012.719986
+    <https://doi.org/10.1080/03610926.2012.719986>`__
 
     Lambert, D. (1992). Zero-inflated Poisson regression, with an application to
     defects in manufacturing. *Technometrics*, 34(1), 1-14.
-    https://doi.org/10.2307/1269547
+    `https://doi.org/10.2307/1269547 <https://doi.org/10.2307/1269547>`__
 
     .. rdoc end
 
@@ -2362,7 +2410,8 @@ def mvtll(y: Any, x: Any, beta: Any, sig: Any, prob: Any) -> Any:
 
     Magrini, A. (2022). Assessment of agricultural sustainability in European Union
     countries: a group-based multivariate trajectory approach. *AStA Advances in
-    Statistical Analysis*, 106(4), 673-703. https://doi.org/10.1007/s10182-022-00437-9
+    Statistical Analysis*, 106(4), 673-703. `https://doi.org/10.1007/s10182-022-00437-9
+    <https://doi.org/10.1007/s10182-022-00437-9>`__
 
     .. rdoc end
 
@@ -2451,7 +2500,8 @@ def mvtem(y: Any, x: Any, beta: Any, sig: Any, prob: Any, maxit: Any = 500, tol:
 
     Magrini, A. (2022). Assessment of agricultural sustainability in European Union
     countries: a group-based multivariate trajectory approach. *AStA Advances in
-    Statistical Analysis*, 106(4), 673-703. https://doi.org/10.1007/s10182-022-00437-9
+    Statistical Analysis*, 106(4), 673-703. `https://doi.org/10.1007/s10182-022-00437-9
+    <https://doi.org/10.1007/s10182-022-00437-9>`__
 
     .. rdoc end
 
@@ -2534,7 +2584,9 @@ def ntdeg(from_: Any, to: Any, w: Any = None, nodes: Any = None, dir: Any = Fals
     **References**
 
     Wasserman, S. and Faust, K. (1994). *Social Network Analysis: Methods and
-    Applications*. Cambridge University Press. https://doi.org/10.1017/CBO9780511815478
+    Applications*. Cambridge University Press.
+    `https://doi.org/10.1017/CBO9780511815478
+    <https://doi.org/10.1017/CBO9780511815478>`__
 
     .. rdoc end
 
@@ -2591,10 +2643,12 @@ def ntbtw(from_: Any, to: Any, nodes: Any = None, dir: Any = False, norm: Any = 
 
     Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of
     Mathematical Sociology*, 25(2), 163-177.
-    https://doi.org/10.1080/0022250X.2001.9990249
+    `https://doi.org/10.1080/0022250X.2001.9990249
+    <https://doi.org/10.1080/0022250X.2001.9990249>`__
 
     Freeman, L. C. (1977). A set of measures of centrality based on betweenness.
-    *Sociometry*, 40(1), 35-41. https://doi.org/10.2307/3033543
+    *Sociometry*, 40(1), 35-41. `https://doi.org/10.2307/3033543
+    <https://doi.org/10.2307/3033543>`__
 
     .. rdoc end
 
@@ -2649,10 +2703,12 @@ def ntcls(from_: Any, to: Any, nodes: Any = None, dir: Any = False) -> Any:
     **References**
 
     Freeman, L. C. (1978). Centrality in social networks: conceptual clarification.
-    *Social Networks*, 1(3), 215-239. https://doi.org/10.1016/0378-8733(78)90021-7
+    *Social Networks*, 1(3), 215-239. `https://doi.org/10.1016/0378-8733(78)90021-7
+    <https://doi.org/10.1016/0378-8733(78)90021-7>`__
 
     Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A*,
-    285(3-4), 539-546. https://doi.org/10.1016/S0378-4371(00)00311-3
+    285(3-4), 539-546. `https://doi.org/10.1016/S0378-4371(00)00311-3
+    <https://doi.org/10.1016/S0378-4371(00)00311-3>`__
 
     .. rdoc end
 
@@ -2720,7 +2776,8 @@ def ntevc(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
 
     Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique
     identification. *Journal of Mathematical Sociology*, 2(1), 113-120.
-    https://doi.org/10.1080/0022250X.1972.9989806
+    `https://doi.org/10.1080/0022250X.1972.9989806
+    <https://doi.org/10.1080/0022250X.1972.9989806>`__
 
     .. rdoc end
 
@@ -2775,10 +2832,12 @@ def ntcore(from_: Any, to: Any, nodes: Any = None) -> Any:
     **References**
 
     Seidman, S. B. (1983). Network structure and minimum degree. *Social Networks*,
-    5(3), 269-287. https://doi.org/10.1016/0378-8733(83)90028-X
+    5(3), 269-287. `https://doi.org/10.1016/0378-8733(83)90028-X
+    <https://doi.org/10.1016/0378-8733(83)90028-X>`__
 
     Batagelj, V. and Zaversnik, M. (2003). An O(m) algorithm for cores decomposition of
-    networks. arXiv preprint cs/0310049. https://doi.org/10.48550/arXiv.cs/0310049
+    networks. arXiv preprint cs/0310049. `https://doi.org/10.48550/arXiv.cs/0310049
+    <https://doi.org/10.48550/arXiv.cs/0310049>`__
 
     .. rdoc end
 
@@ -2830,7 +2889,8 @@ def ntcmp(from_: Any, to: Any, nodes: Any = None, dir: Any = False) -> Any:
     **References**
 
     Tarjan, R. (1972). Depth-first search and linear graph algorithms. *SIAM Journal on
-    Computing*, 1(2), 146-160. https://doi.org/10.1137/0201010
+    Computing*, 1(2), 146-160. `https://doi.org/10.1137/0201010
+    <https://doi.org/10.1137/0201010>`__
 
     .. rdoc end
 
@@ -2919,7 +2979,8 @@ def ntlvn(from_: Any, to: Any, w: Any = None, nodes: Any = None, res: Any = 1,
     Blondel, V. D., Guillaume, J.-L., Lambiotte, R. and Lefebvre, E. (2008). Fast
     unfolding of communities in large networks. *Journal of Statistical Mechanics:
     Theory and Experiment*, 2008(10), P10008.
-    https://doi.org/10.1088/1742-5468/2008/10/P10008
+    `https://doi.org/10.1088/1742-5468/2008/10/P10008
+    <https://doi.org/10.1088/1742-5468/2008/10/P10008>`__
 
     .. rdoc end
 
@@ -2979,7 +3040,8 @@ def ntmod(from_: Any, to: Any, memb: Any, w: Any = None, nodes: Any = None, res:
 
     Newman, M. E. J. and Girvan, M. (2004). Finding and evaluating community structure
     in networks. *Physical Review E*, 69(2), 026113.
-    https://doi.org/10.1103/PhysRevE.69.026113
+    `https://doi.org/10.1103/PhysRevE.69.026113
+    <https://doi.org/10.1103/PhysRevE.69.026113>`__
 
     .. rdoc end
 
@@ -3040,7 +3102,7 @@ def ntbrk(from_: Any, to: Any, grp: Any, nodes: Any = None, dir: Any = False) ->
 
     Gould, R. V. and Fernandez, R. M. (1989). Structures of mediation: a formal
     approach to brokerage in transaction networks. *Sociological Methodology*, 19,
-    89-126. https://doi.org/10.2307/270949
+    89-126. `https://doi.org/10.2307/270949 <https://doi.org/10.2307/270949>`__
 
     .. rdoc end
 
@@ -3107,7 +3169,8 @@ def ntchg(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
     **References**
 
     Chung, F. R. K. (1997). *Spectral Graph Theory*. CBMS Regional Conference Series in
-    Mathematics 92. American Mathematical Society. https://doi.org/10.1090/cbms/092
+    Mathematics 92. American Mathematical Society. `https://doi.org/10.1090/cbms/092
+    <https://doi.org/10.1090/cbms/092>`__
 
     .. rdoc end
 
@@ -3162,7 +3225,7 @@ def coofg(inc: Any, off: Any) -> Any:
     **References**
 
     Reiss, A. J. (1988). Co-offending and criminal careers. *Crime and Justice*, 10,
-    117-170. https://doi.org/10.1086/449145
+    117-170. `https://doi.org/10.1086/449145 <https://doi.org/10.1086/449145>`__
 
     .. rdoc end
 
@@ -3284,11 +3347,13 @@ def relchk(x: Any, value: Any, type: Any = "or", group: Any = None, ref: Any = N
 
     Sinclair, J. C. and Bracken, M. B. (1994). Clinically useful measures of effect in
     binary analyses of randomized trials. *Journal of Clinical Epidemiology*, 47(8),
-    881-889. https://doi.org/10.1016/0895-4356(94)90191-0
+    881-889. `https://doi.org/10.1016/0895-4356(94)90191-0
+    <https://doi.org/10.1016/0895-4356(94)90191-0>`__
 
     Altman, D. G., Deeks, J. J. and Sackett, D. L. (1998). Odds ratios should be
     avoided when events are common. *BMJ*, 317(7168), 1318.
-    https://doi.org/10.1136/bmj.317.7168.1318
+    `https://doi.org/10.1136/bmj.317.7168.1318
+    <https://doi.org/10.1136/bmj.317.7168.1318>`__
 
     .. rdoc end
 
@@ -3450,7 +3515,8 @@ def hvdist(from_: Any, to: Any, r: Any = 6371008.8) -> Any:
 
     Vincenty, T. (1975). Direct and inverse solutions of geodesics on the ellipsoid
     with application of nested equations. *Survey Review*, 23(176), 88-93.
-    https://doi.org/10.1179/sre.1975.23.176.88
+    `https://doi.org/10.1179/sre.1975.23.176.88
+    <https://doi.org/10.1179/sre.1975.23.176.88>`__
 
     .. rdoc end
 
@@ -3523,7 +3589,8 @@ def eqproj(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 6
     **References**
 
     Snyder, J. P. (1987). *Map Projections: A Working Manual*. U.S. Geological Survey
-    Professional Paper 1395, chapter 24. https://doi.org/10.3133/pp1395
+    Professional Paper 1395, chapter 24. `https://doi.org/10.3133/pp1395
+    <https://doi.org/10.3133/pp1395>`__
 
     .. rdoc end
 
@@ -3597,7 +3664,8 @@ def eqinv(x: Any, y: Any = None, lon0: Any = None, lat0: Any = None, r: Any = 63
     **References**
 
     Snyder, J. P. (1987). *Map Projections: A Working Manual*. U.S. Geological Survey
-    Professional Paper 1395, chapter 24. https://doi.org/10.3133/pp1395
+    Professional Paper 1395, chapter 24. `https://doi.org/10.3133/pp1395
+    <https://doi.org/10.3133/pp1395>`__
 
     .. rdoc end
 
@@ -3824,11 +3892,12 @@ def webpt(x: Any, y: Any = None, w: Any = None, start: Any = None, tol: Any = 1e
 
     Weiszfeld, E. and Plastria, F. (2009). On the point for which the sum of the
     distances to n given points is minimum. *Annals of Operations Research*, 167, 7-41
-    (translation of the 1937 paper). https://doi.org/10.1007/s10479-008-0352-z
+    (translation of the 1937 paper). `https://doi.org/10.1007/s10479-008-0352-z
+    <https://doi.org/10.1007/s10479-008-0352-z>`__
 
     Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and associated data
     depth. *Proceedings of the National Academy of Sciences*, 97(4), 1423-1426.
-    https://doi.org/10.1073/pnas.97.4.1423
+    `https://doi.org/10.1073/pnas.97.4.1423 <https://doi.org/10.1073/pnas.97.4.1423>`__
 
     .. rdoc end
 
@@ -3907,10 +3976,12 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
 
     Wang, B., Shi, W. and Miao, Z. (2015). Confidence analysis of standard deviational
     ellipse and its extension into higher dimensional Euclidean space. *PLoS ONE*,
-    10(3), e0118537. https://doi.org/10.1371/journal.pone.0118537
+    10(3), e0118537. `https://doi.org/10.1371/journal.pone.0118537
+    <https://doi.org/10.1371/journal.pone.0118537>`__
 
     Gong, J. (2002). Clarifying the standard deviational ellipse. *Geographical
-    Analysis*, 34(2), 155-167. https://doi.org/10.1111/j.1538-4632.2002.tb01082.x
+    Analysis*, 34(2), 155-167. `https://doi.org/10.1111/j.1538-4632.2002.tb01082.x
+    <https://doi.org/10.1111/j.1538-4632.2002.tb01082.x>`__
 
     .. rdoc end
 
@@ -3979,11 +4050,12 @@ def cvhull(x: Any, y: Any = None, lonlat: Any = False) -> Any:
 
     Andrew, A. M. (1979). Another efficient algorithm for convex hulls in two
     dimensions. *Information Processing Letters*, 9(5), 216-219.
-    https://doi.org/10.1016/0020-0190(79)90072-3
+    `https://doi.org/10.1016/0020-0190(79)90072-3
+    <https://doi.org/10.1016/0020-0190(79)90072-3>`__
 
     Shewchuk, J. R. (1997). Adaptive precision floating-point arithmetic and fast
     robust geometric predicates. *Discrete and Computational Geometry*, 18(3), 305-363.
-    https://doi.org/10.1007/PL00009321
+    `https://doi.org/10.1007/PL00009321 <https://doi.org/10.1007/PL00009321>`__
 
     .. rdoc end
 
@@ -4087,11 +4159,11 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
 
     Clark, P. J. and Evans, F. C. (1954). Distance to nearest neighbor as a measure of
     spatial relationships in populations. *Ecology*, 35(4), 445-453.
-    https://doi.org/10.2307/1931034
+    `https://doi.org/10.2307/1931034 <https://doi.org/10.2307/1931034>`__
 
     Thompson, H. R. (1956). Distribution of distance to nth neighbour in a population
     of randomly distributed individuals. *Ecology*, 37(2), 391-394.
-    https://doi.org/10.2307/1933159
+    `https://doi.org/10.2307/1933159 <https://doi.org/10.2307/1933159>`__
 
     Donnelly, K. P. (1978). Simulations to determine the variance and edge effect of
     total nearest-neighbour distance. In I. Hodder (ed.), *Simulation Studies in
@@ -4172,11 +4244,13 @@ def ripk(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "iso
     **References**
 
     Ripley, B. D. (1976). The second-order analysis of stationary point processes.
-    *Journal of Applied Probability*, 13(2), 255-266. https://doi.org/10.2307/3212829
+    *Journal of Applied Probability*, 13(2), 255-266. `https://doi.org/10.2307/3212829
+    <https://doi.org/10.2307/3212829>`__
 
     Ripley, B. D. (1977). Modelling spatial patterns. *Journal of the Royal Statistical
     Society, Series B*, 39(2), 172-192.
-    https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    `https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    <https://doi.org/10.1111/j.2517-6161.1977.tb01615.x>`__
 
     .. rdoc end
 
@@ -4252,11 +4326,13 @@ def ripenv(x: Any, y: Any = None, win: Any = None, r: Any = None, corr: Any = "i
     **References**
 
     Diggle, P. J. (2013). *Statistical Analysis of Spatial and Spatio-Temporal Point
-    Patterns* (3rd ed.), chapter 6. CRC Press. https://doi.org/10.1201/b15326
+    Patterns* (3rd ed.), chapter 6. CRC Press. `https://doi.org/10.1201/b15326
+    <https://doi.org/10.1201/b15326>`__
 
     Ripley, B. D. (1977). Modelling spatial patterns. *Journal of the Royal Statistical
     Society, Series B*, 39(2), 172-192.
-    https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    `https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    <https://doi.org/10.1111/j.2517-6161.1977.tb01615.x>`__
 
     .. rdoc end
 
@@ -4336,7 +4412,8 @@ def fzmode(x: Any, y: Any = None, r: Any = None, count: Any = None, metric: Any 
     **References**
 
     Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and Wilson, R. E. (2005).
-    *Mapping Crime: Understanding Hot Spots*. National Institute of Justice, NCJ 209393. https://www.ojp.gov/pdffiles1/nij/209393.pdf
+    *Mapping Crime: Understanding Hot Spots*. National Institute of Justice, NCJ 209393. `https://www.ojp.gov/pdffiles1/nij/209393.pdf
+    <https://www.ojp.gov/pdffiles1/nij/209393.pdf>`__
 
     .. rdoc end
 
@@ -4451,7 +4528,8 @@ def kmpart(x: Any, y: Any = None, k: Any = None, init: Any = "pp", cell: Any = N
     **References**
 
     Lloyd, S. (1982). Least squares quantization in PCM. *IEEE Transactions on
-    Information Theory*, 28(2), 129-137. https://doi.org/10.1109/TIT.1982.1056489
+    Information Theory*, 28(2), 129-137. `https://doi.org/10.1109/TIT.1982.1056489
+    <https://doi.org/10.1109/TIT.1982.1056489>`__
 
     Arthur, D. and Vassilvitskii, S. (2007). k-means++: the advantages of careful
     seeding. *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete
@@ -4564,10 +4642,12 @@ def nnhclu(x: Any, y: Any = None, area: Any = None, fixd: Any = None, p: Any = 0
     **References**
 
     Johnson, S. C. (1967). Hierarchical clustering schemes. *Psychometrika*, 32(3),
-    241-254. https://doi.org/10.1007/BF02289588
+    241-254. `https://doi.org/10.1007/BF02289588
+    <https://doi.org/10.1007/BF02289588>`__
 
     Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and Wilson, R. E. (2005).
-    *Mapping Crime: Understanding Hot Spots*. National Institute of Justice, NCJ 209393. https://www.ojp.gov/pdffiles1/nij/209393.pdf
+    *Mapping Crime: Understanding Hot Spots*. National Institute of Justice, NCJ 209393. `https://www.ojp.gov/pdffiles1/nij/209393.pdf
+    <https://www.ojp.gov/pdffiles1/nij/209393.pdf>`__
 
     .. rdoc end
 
@@ -4882,7 +4962,7 @@ def jtdecay(d: Any, type: Any, par: Any, tab: Any = None) -> Any:
 
     Levine, N. (2009). Introduction to the special issue on Bayesian journey-to-crime
     modelling. *Journal of Investigative Psychology and Offender Profiling*, 6(3),
-    167-185. https://doi.org/10.1002/jip.107
+    167-185. `https://doi.org/10.1002/jip.107 <https://doi.org/10.1002/jip.107>`__
 
     .. rdoc end
 
@@ -4967,11 +5047,12 @@ def jtsurf(x: Any, y: Any = None, win: Any = None, nx: Any = None, ny: Any = Non
 
     Canter, D., Coffey, T., Huntley, M. and Missen, C. (2000). Predicting serial
     killers' home base using a decision support system. *Journal of Quantitative
-    Criminology*, 16(4), 457-478. https://doi.org/10.1023/A:1007551316253
+    Criminology*, 16(4), 457-478. `https://doi.org/10.1023/A:1007551316253
+    <https://doi.org/10.1023/A:1007551316253>`__
 
     O'Leary, M. (2009). The mathematics of geographic profiling. *Journal of
     Investigative Psychology and Offender Profiling*, 6(3), 253-265.
-    https://doi.org/10.1002/jip.111
+    `https://doi.org/10.1002/jip.111 <https://doi.org/10.1002/jip.111>`__
 
     .. rdoc end
 
@@ -5026,11 +5107,12 @@ def jtcal(d: Any, t: Any, h: Any, w: Any = None, kern: Any = "normal", refl: Any
     **References**
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
-    Chapman and Hall; reissued 2018 by Routledge. https://doi.org/10.1201/9781315140919
+    Chapman and Hall; reissued 2018 by Routledge.
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Levine, N. (2009). Introduction to the special issue on Bayesian journey-to-crime
     modelling. *Journal of Investigative Psychology and Offender Profiling*, 6(3),
-    167-185. https://doi.org/10.1002/jip.107
+    167-185. `https://doi.org/10.1002/jip.107 <https://doi.org/10.1002/jip.107>`__
 
     .. rdoc end
 
@@ -5143,7 +5225,8 @@ def bjtc(pj: Any, od: Any, dest: Any) -> Any:
 
     Levine, N. and Block, R. (2011). Bayesian journey-to-crime estimation: an
     improvement in geographic profiling methodology. *The Professional Geographer*,
-    63(2), 213-229. https://doi.org/10.1080/00330124.2010.547152
+    63(2), 213-229. `https://doi.org/10.1080/00330124.2010.547152
+    <https://doi.org/10.1080/00330124.2010.547152>`__
 
     .. rdoc end
 
@@ -5293,7 +5376,8 @@ def gearc(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
     **References**
 
     Geary, R. C. (1954). The contiguity ratio and statistical mapping. *The
-    Incorporated Statistician*, 5(3), 115-145. https://doi.org/10.2307/2986645
+    Incorporated Statistician*, 5(3), 115-145. `https://doi.org/10.2307/2986645
+    <https://doi.org/10.2307/2986645>`__
 
     Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and Applications*.
     Pion, London.
@@ -5350,7 +5434,8 @@ def gorg(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
 
     Getis, A. and Ord, J. K. (1992). The analysis of spatial association by use of
     distance statistics. *Geographical Analysis*, 24(3), 189-206.
-    https://doi.org/10.1111/j.1538-4632.1992.tb00261.x
+    `https://doi.org/10.1111/j.1538-4632.1992.tb00261.x
+    <https://doi.org/10.1111/j.1538-4632.1992.tb00261.x>`__
 
     .. rdoc end
 
@@ -5405,7 +5490,8 @@ def lmorn(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
     **References**
 
     Anselin, L. (1995). Local indicators of spatial association: LISA. *Geographical
-    Analysis*, 27(2), 93-115. https://doi.org/10.1111/j.1538-4632.1995.tb00338.x
+    Analysis*, 27(2), 93-115. `https://doi.org/10.1111/j.1538-4632.1995.tb00338.x
+    <https://doi.org/10.1111/j.1538-4632.1995.tb00338.x>`__
 
     .. rdoc end
 
@@ -5457,7 +5543,8 @@ def locgi(x: Any, w: Any, star: Any = True) -> Any:
 
     Ord, J. K. and Getis, A. (1995). Local spatial autocorrelation statistics:
     distributional issues and an application. *Geographical Analysis*, 27(4), 286-306.
-    https://doi.org/10.1111/j.1538-4632.1995.tb00912.x
+    `https://doi.org/10.1111/j.1538-4632.1995.tb00912.x
+    <https://doi.org/10.1111/j.1538-4632.1995.tb00912.x>`__
 
     .. rdoc end
 
@@ -5537,7 +5624,7 @@ def dirmn(x: Any = None, y: Any = None, origin: Any = None, w: Any = None, angle
     **References**
 
     Mardia, K. V. and Jupp, P. E. (2000). *Directional Statistics*. Wiley.
-    https://doi.org/10.1002/9780470316979
+    `https://doi.org/10.1002/9780470316979 <https://doi.org/10.1002/9780470316979>`__
 
     .. rdoc end
 
@@ -5627,12 +5714,13 @@ def hdbang(x: Any, y: Any = None, v: Any = None, w: Any = None, nn: Any = 8, ang
 
     Hansen, K. M. (1991). Head-banging: robust smoothing in the plane. *IEEE
     Transactions on Geoscience and Remote Sensing*, 29(3), 369-378.
-    https://doi.org/10.1109/36.79427
+    `https://doi.org/10.1109/36.79427 <https://doi.org/10.1109/36.79427>`__
 
     Mungiole, M., Pickle, L. W. and Simonson, K. H. (1999). Application of a weighted
     head-banging algorithm to mortality data maps. *Statistics in Medicine*, 18(23),
     3201-3209.
-    https://doi.org/10.1002/(SICI)1097-0258(19991215)18:23<3201::AID-SIM310>3.0.CO;2-U
+    `https://doi.org/10.1002/(SICI)1097-0258(19991215)18:23%3C3201::AID-SIM310%3E3.0.CO;2-U
+    <https://doi.org/10.1002/(SICI)1097-0258(19991215)18:23%3C3201::AID-SIM310%3E3.0.CO;2-U>`__
 
     .. rdoc end
 
@@ -5724,7 +5812,8 @@ def crwalk(x: Any, y: Any = None, h: Any = 1, nsim: Any = 999, seed: Any = None,
     **References**
 
     Kareiva, P. M. and Shigesada, N. (1983). Analyzing insect movement as a correlated
-    random walk. *Oecologia*, 56(2-3), 234-238. https://doi.org/10.1007/BF00379695
+    random walk. *Oecologia*, 56(2-3), 234-238. `https://doi.org/10.1007/BF00379695
+    <https://doi.org/10.1007/BF00379695>`__
 
     .. rdoc end
 
@@ -5816,11 +5905,12 @@ def rnnhcl(x: Any, y: Any = None, base: Any = None, bw: Any = None, h: Any = Non
     **References**
 
     Johnson, S. C. (1967). Hierarchical clustering schemes. *Psychometrika*, 32(3),
-    241-254. https://doi.org/10.1007/BF02289588
+    241-254. `https://doi.org/10.1007/BF02289588
+    <https://doi.org/10.1007/BF02289588>`__
 
     Clark, P. J. and Evans, F. C. (1954). Distance to nearest neighbor as a measure of
     spatial relationships in populations. *Ecology*, 35(4), 445-453.
-    https://doi.org/10.2307/1931034
+    `https://doi.org/10.2307/1931034 <https://doi.org/10.2307/1931034>`__
 
     .. rdoc end
 
@@ -5920,7 +6010,8 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
     ICH (2023). *ICH Harmonised Guideline Q2(R2): Validation of Analytical Procedures*,
     final version adopted 1 November 2023, section 3.2.3.3. International Council for
     Harmonisation of Technical Requirements for Pharmaceuticals for Human Use.
-    https://www.ich.org/page/quality-guidelines
+    `https://www.ich.org/page/quality-guidelines
+    <https://www.ich.org/page/quality-guidelines>`__
 
     .. rdoc end
 
@@ -5988,7 +6079,8 @@ def lodimp(x: Any, lod: Any, mthd: Any = "half") -> Any:
 
     Hornung, R. W. and Reed, L. D. (1990). Estimation of average concentration in the
     presence of nondetectable values. *Applied Occupational and Environmental Hygiene*,
-    5(1), 46-51. https://doi.org/10.1080/1047322X.1990.10389587
+    5(1), 46-51. `https://doi.org/10.1080/1047322X.1990.10389587
+    <https://doi.org/10.1080/1047322X.1990.10389587>`__
 
     .. rdoc end
 
@@ -6047,7 +6139,7 @@ def pmrrat(cen: Any, per: Any, cut: Any = None) -> Any:
 
     Yarema, M. C. and Becker, C. E. (2005). Key concepts in postmortem drug
     redistribution. *Clinical Toxicology*, 43(4), 235-241.
-    https://doi.org/10.1081/CLT-58950
+    `https://doi.org/10.1081/CLT-58950 <https://doi.org/10.1081/CLT-58950>`__
 
     .. rdoc end
 
@@ -6111,7 +6203,8 @@ def etohlr(eth: Any, prop: Any = 0, but: Any = 0, etg: Any = None, thr: Any = 0)
 
     Kugelberg, F. C. and Jones, A. W. (2007). Interpreting results of ethanol analysis
     in postmortem specimens: a review of the literature. *Forensic Science
-    International*, 165(1), 10-29. https://doi.org/10.1016/j.forsciint.2006.05.004
+    International*, 165(1), 10-29. `https://doi.org/10.1016/j.forsciint.2006.05.004
+    <https://doi.org/10.1016/j.forsciint.2006.05.004>`__
 
     .. rdoc end
 
@@ -6178,7 +6271,8 @@ def mtxrel(base: Any, dil: Any, days: Any = 0, stage: Any = 0, dmax: Any = 30, d
     Dinis-Oliveira, R. J., Carvalho, F., Duarte, J. A., Remiao, F., Marques, A.,
     Santos, A. and Magalhaes, T. (2010). Collection of biological samples in forensic
     toxicology. *Toxicology Mechanisms and Methods*, 20(7), 363-414.
-    https://doi.org/10.3109/15376516.2010.497976
+    `https://doi.org/10.3109/15376516.2010.497976
+    <https://doi.org/10.3109/15376516.2010.497976>`__
 
     .. rdoc end
 
@@ -6230,7 +6324,8 @@ def detrsp(x: Any, ben: Any, sanc: Any, p: Any) -> Any:
     **References**
 
     Becker, G. S. (1968). Crime and punishment: an economic approach. *Journal of
-    Political Economy*, 76(2), 169-217. https://doi.org/10.1086/259394
+    Political Economy*, 76(2), 169-217. `https://doi.org/10.1086/259394
+    <https://doi.org/10.1086/259394>`__
 
     .. rdoc end
 
@@ -6291,7 +6386,7 @@ def dtrid(p: Any, s: Any, c: Any, y: Any = None, log: Any = False, rho: Any = No
     **References**
 
     Nagin, D. S. (2013). Deterrence in the twenty-first century. *Crime and Justice*,
-    42(1), 199-263. https://doi.org/10.1086/670398
+    42(1), 199-263. `https://doi.org/10.1086/670398 <https://doi.org/10.1086/670398>`__
 
     .. rdoc end
 
@@ -6343,14 +6438,17 @@ def inspg(a: Any, x: Any, steps: Any = 1000, dt: Any = 0.01) -> Any:
     **References**
 
     D'Orsogna, M. R. and Perc, M. (2015). Statistical physics of crime: a review.
-    *Physics of Life Reviews*, 12, 1-21. https://doi.org/10.1016/j.plrev.2014.11.001
+    *Physics of Life Reviews*, 12, 1-21. `https://doi.org/10.1016/j.plrev.2014.11.001
+    <https://doi.org/10.1016/j.plrev.2014.11.001>`__
 
     Hofbauer, J. and Sigmund, K. (1998). *Evolutionary Games and Population Dynamics*.
-    Cambridge University Press. https://doi.org/10.1017/CBO9781139173179
+    Cambridge University Press. `https://doi.org/10.1017/CBO9781139173179
+    <https://doi.org/10.1017/CBO9781139173179>`__
 
     Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent crime as
     system-immanent collective behavior. *PLoS ONE*, 8(10), e76063.
-    https://doi.org/10.1371/journal.pone.0076063
+    `https://doi.org/10.1371/journal.pone.0076063
+    <https://doi.org/10.1371/journal.pone.0076063>`__
 
     .. rdoc end
 
@@ -6474,7 +6572,8 @@ def insphs(temp: Any = None, cost: Any = None, steps: Any = 600, rate: Any = 0.0
 
     Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent crime as
     system-immanent collective behavior. *PLoS ONE*, 8(10), e76063.
-    https://doi.org/10.1371/journal.pone.0076063
+    `https://doi.org/10.1371/journal.pone.0076063
+    <https://doi.org/10.1371/journal.pone.0076063>`__
 
     .. rdoc end
 
@@ -6529,10 +6628,12 @@ def colarr(a: Any, e: Any, bg: Any) -> Any:
     **References**
 
     Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*. Boca Raton:
-    Chapman and Hall/CRC. https://miguelhernan.org/whatifbook
+    Chapman and Hall/CRC. `https://miguelhernan.org/whatifbook
+    <https://miguelhernan.org/whatifbook>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -6627,7 +6728,8 @@ def crsev(x: Any, off: Any, w: Any, unit: Any = None, time: Any = None, pop: Any
     Wallace, M., Turner, J., Matarazzo, A. and Babyak, C. (2009). *Measuring Crime in
     Canada: Introducing the Crime Severity Index and Improvements to the Uniform Crime
     Reporting Survey*. Statistics Canada, catalogue 85-004-X.
-    https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001
+    `https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001
+    <https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001>`__
 
     .. rdoc end
 
@@ -6795,16 +6897,19 @@ def cconc(x: Any, w: Any = None, by: Any = None, fracs: Any = None, pop: Any = N
     **References**
 
     Weisburd, D. (2015). The law of crime concentration and the criminology of place.
-    *Criminology*, 53(2), 133-157. https://doi.org/10.1111/1745-9125.12070
+    *Criminology*, 53(2), 133-157. `https://doi.org/10.1111/1745-9125.12070
+    <https://doi.org/10.1111/1745-9125.12070>`__
 
     Bernasco, W. and Steenbeek, W. (2017). More places than crimes: implications for
     evaluating the law of crime concentration at place. *Journal of Quantitative
-    Criminology*, 33(3), 451-467. https://doi.org/10.1007/s10940-016-9324-7
+    Criminology*, 33(3), 451-467. `https://doi.org/10.1007/s10940-016-9324-7
+    <https://doi.org/10.1007/s10940-016-9324-7>`__
 
     Bettencourt, L. M. A., Lobo, J., Helbing, D., Kuhnert, C. and West, G. B. (2007).
     Growth, innovation, scaling, and the pace of life in cities. *Proceedings of the
     National Academy of Sciences*, 104(17), 7301-7306.
-    https://doi.org/10.1073/pnas.0610172104
+    `https://doi.org/10.1073/pnas.0610172104
+    <https://doi.org/10.1073/pnas.0610172104>`__
 
     .. rdoc end
 
@@ -6879,11 +6984,12 @@ def hilltl(x: Any, xmin: Any = None, discrete: Any = True, approx: Any = False,
     **References**
 
     Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009). Power-law distributions in
-    empirical data. *SIAM Review*, 51(4), 661-703. https://doi.org/10.1137/070710111
+    empirical data. *SIAM Review*, 51(4), 661-703. `https://doi.org/10.1137/070710111
+    <https://doi.org/10.1137/070710111>`__
 
     Hill, B. M. (1975). A simple general approach to inference about the tail of a
     distribution. *The Annals of Statistics*, 3(5), 1163-1174.
-    https://doi.org/10.1214/aos/1176343247
+    `https://doi.org/10.1214/aos/1176343247 <https://doi.org/10.1214/aos/1176343247>`__
 
     .. rdoc end
 
@@ -6960,11 +7066,13 @@ def crcap(x: Any, kappa: Any = 1, int: Any = None) -> Any:
     in Statistics*, 1, 131-160.
 
     Seber, G. A. F. (1970). The effects of trap response on tag recapture estimates.
-    *Biometrics*, 26(1), 13-22. https://doi.org/10.2307/2529040
+    *Biometrics*, 26(1), 13-22. `https://doi.org/10.2307/2529040
+    <https://doi.org/10.2307/2529040>`__
 
     Fienberg, S. E. (1972). The multiple recapture census for closed populations and
     incomplete 2^k contingency tables. *Biometrika*, 59(3), 591-603.
-    https://doi.org/10.1093/biomet/59.3.591
+    `https://doi.org/10.1093/biomet/59.3.591
+    <https://doi.org/10.1093/biomet/59.3.591>`__
 
     .. rdoc end
 
@@ -7073,7 +7181,7 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
     **References**
 
     Manski, C. F. (2003). *Partial Identification of Probability Distributions*. New
-    York: Springer. https://doi.org/10.1007/b97478
+    York: Springer. `https://doi.org/10.1007/b97478 <https://doi.org/10.1007/b97478>`__
 
     .. rdoc end
 
@@ -7206,11 +7314,13 @@ def synexp(y: Any, x: Any, ax: Any, pop: Any) -> Any:
 
     Gonzalez, M. E. and Hoza, C. (1978). Small-area estimation with application to
     unemployment and housing estimates. *Journal of the American Statistical
-    Association*, 73(361), 7-15. https://doi.org/10.1080/01621459.1978.10479991
+    Association*, 73(361), 7-15. `https://doi.org/10.1080/01621459.1978.10479991
+    <https://doi.org/10.1080/01621459.1978.10479991>`__
 
     Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police use of force
     and injury among persons with serious mental illness. *BMC Psychiatry*, 21, 500.
-    https://doi.org/10.1186/s12888-021-03510-w (this estimate of the adults with
+    `https://doi.org/10.1186/s12888-021-03510-w
+    <https://doi.org/10.1186/s12888-021-03510-w>`__ (this estimate of the adults with
     serious mental illness, from the National Comorbidity Survey Replication and the
     American Community Survey, as the benchmark of force and injury).
 
@@ -7277,11 +7387,13 @@ def clrilr(x: Any, type: Any = "clr", ps: Any = 1e-6) -> Any:
     **References**
 
     Aitchison, J. (1986). *The Statistical Analysis of Compositional Data*. Chapman and
-    Hall. https://doi.org/10.1007/978-94-009-4109-0
+    Hall. `https://doi.org/10.1007/978-94-009-4109-0
+    <https://doi.org/10.1007/978-94-009-4109-0>`__
 
     Egozcue, J. J., Pawlowsky-Glahn, V., Mateu-Figueras, G. and Barcelo-Vidal, C.
     (2003). Isometric logratio transformations for compositional data analysis.
-    *Mathematical Geology*, 35(3), 279-300. https://doi.org/10.1023/A:1023818214614
+    *Mathematical Geology*, 35(3), 279-300. `https://doi.org/10.1023/A:1023818214614
+    <https://doi.org/10.1023/A:1023818214614>`__
 
     .. rdoc end
 
@@ -7357,7 +7469,8 @@ def preslr(x: Any, m1: Any, s1: Any, m2: Any, s2: Any) -> Any:
 
     ENFSI (2015). *ENFSI Guideline for Evaluative Reporting in Forensic Science*,
     approved version 3.0, 8 March 2015. European Network of Forensic Science
-    Institutes. https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf
+    Institutes. `https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf
+    <https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf>`__
 
     Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
@@ -7534,7 +7647,7 @@ def tpbhm(y: Any, x: Any, grp: Any = None, pm: Any = 0, psd: Any = 10, level: An
 
     Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A. and Rubin, D.
     B. (2013). *Bayesian Data Analysis*, 3rd ed. CRC Press.
-    https://doi.org/10.1201/b16018
+    `https://doi.org/10.1201/b16018 <https://doi.org/10.1201/b16018>`__
 
     .. rdoc end
 
@@ -7610,7 +7723,8 @@ def dirsim(n: Any, alpha: Any, total: Any = 1, seed: Any = None) -> Any:
     **References**
 
     Aitchison, J. (1986). *The Statistical Analysis of Compositional Data*. Chapman and
-    Hall. https://doi.org/10.1007/978-94-009-4109-0
+    Hall. `https://doi.org/10.1007/978-94-009-4109-0
+    <https://doi.org/10.1007/978-94-009-4109-0>`__
 
     .. rdoc end
 
@@ -7765,16 +7879,19 @@ def enpath(x: Any, y: Any, fam: Any = "gaussian", alpha: Any = 1, lambda_: Any =
 
     Friedman, J., Hastie, T. and Tibshirani, R. (2010). Regularization paths for
     generalized linear models via coordinate descent. *Journal of Statistical
-    Software*, 33(1), 1-22. https://doi.org/10.18637/jss.v033.i01
+    Software*, 33(1), 1-22. `https://doi.org/10.18637/jss.v033.i01
+    <https://doi.org/10.18637/jss.v033.i01>`__
 
     Tibshirani, R., Bien, J., Friedman, J., Hastie, T., Simon, N., Taylor, J. and
     Tibshirani, R. J. (2012). Strong rules for discarding predictors in lasso-type
     problems. *Journal of the Royal Statistical Society: Series B*, 74(2), 245-266.
-    https://doi.org/10.1111/j.1467-9868.2011.01004.x
+    `https://doi.org/10.1111/j.1467-9868.2011.01004.x
+    <https://doi.org/10.1111/j.1467-9868.2011.01004.x>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -7860,14 +7977,17 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     **References**
 
     McCullagh, P. and Nelder, J. A. (1989). *Generalized Linear Models* (2nd ed.).
-    Chapman and Hall. https://doi.org/10.1007/978-1-4899-3242-6
+    Chapman and Hall. `https://doi.org/10.1007/978-1-4899-3242-6
+    <https://doi.org/10.1007/978-1-4899-3242-6>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
@@ -7875,7 +7995,8 @@ def lgtreg(x: Any, y: Any, tol: Any = 1e-10, maxit: Any = 50, w: Any = None) -> 
     and Hall/CRC, Boca Raton.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -8059,18 +8180,22 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     **References**
 
     Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5-32.
-    https://doi.org/10.1023/A:1010933404324
+    `https://doi.org/10.1023/A:1010933404324
+    <https://doi.org/10.1023/A:1010933404324>`__
 
     Wager, S. and Athey, S. (2018). Estimation and inference of heterogeneous treatment
     effects using random forests. *Journal of the American Statistical Association*,
-    113(523), 1228-1242. https://doi.org/10.1080/01621459.2017.1319839
+    113(523), 1228-1242. `https://doi.org/10.1080/01621459.2017.1319839
+    <https://doi.org/10.1080/01621459.2017.1319839>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     .. rdoc end
 
@@ -8135,7 +8260,8 @@ def crchyp(x: Any, y: Any, home: Any = None) -> Any:
 
     Canter, D. and Larkin, P. (1993). The environmental range of serial rapists.
     *Journal of Environmental Psychology*, 13(1), 63-69.
-    https://doi.org/10.1016/S0272-4944(05)80215-4
+    `https://doi.org/10.1016/S0272-4944(05)80215-4
+    <https://doi.org/10.1016/S0272-4944(05)80215-4>`__
 
     .. rdoc end
 
@@ -8278,7 +8404,8 @@ def rtmfit(y: Any, lay: Any, cell: Any = None, rad: Any = None, kind: Any = "pro
 
     Caplan, J. M., Kennedy, L. W. and Miller, J. (2011). Risk terrain modeling:
     brokering criminological theory and GIS methods for crime forecasting. *Justice
-    Quarterly*, 28(2), 360-381. https://doi.org/10.1080/07418825.2010.486037
+    Quarterly*, 28(2), 360-381. `https://doi.org/10.1080/07418825.2010.486037
+    <https://doi.org/10.1080/07418825.2010.486037>`__
 
     .. rdoc end
 
@@ -8368,7 +8495,8 @@ def agemix(curves: Any = None, shares: Any = None, ages: Any = None, panel: Any 
 
     Moffitt, T. E. (1993). Adolescence-limited and life-course-persistent antisocial
     behavior: a developmental taxonomy. *Psychological Review*, 100(4), 674-701.
-    https://doi.org/10.1037/0033-295X.100.4.674
+    `https://doi.org/10.1037/0033-295X.100.4.674
+    <https://doi.org/10.1037/0033-295X.100.4.674>`__
 
     Gottfredson, M. R. and Hirschi, T. (1990). *A General Theory of Crime*. Stanford,
     CA: Stanford University Press.
@@ -8472,11 +8600,13 @@ def cumrsk(age: Any, ev: Any, pop: Any, atrisk: Any = None, dth: Any = None,
     and Medical Subjects, 33. London: His Majesty's Stationery Office.
 
     Kalbfleisch, J. D. and Prentice, R. L. (2002). *The Statistical Analysis of Failure
-    Time Data*, 2nd ed. Hoboken, NJ: Wiley. https://doi.org/10.1002/9781118032985
+    Time Data*, 2nd ed. Hoboken, NJ: Wiley. `https://doi.org/10.1002/9781118032985
+    <https://doi.org/10.1002/9781118032985>`__
 
     Pettit, B. and Western, B. (2004). Mass imprisonment and the life course: race and
     class inequality in U.S. incarceration. *American Sociological Review*, 69(2),
-    151-169. https://doi.org/10.1177/000312240406900201
+    151-169. `https://doi.org/10.1177/000312240406900201
+    <https://doi.org/10.1177/000312240406900201>`__
 
     .. rdoc end
 
@@ -8622,15 +8752,17 @@ def smdbal(x: Any, d: Any, w: Any = None, ps: Any = None, thr: Any = 0.1) -> Any
 
     Imbens, G. W. and Rubin, D. B. (2015). *Causal Inference for Statistics, Social,
     and Biomedical Sciences*. Cambridge: Cambridge University Press.
-    https://doi.org/10.1017/CBO9781139025751
+    `https://doi.org/10.1017/CBO9781139025751
+    <https://doi.org/10.1017/CBO9781139025751>`__
 
     Cole, S. R. and Hernan, M. A. (2008). Constructing inverse probability weights for
     marginal structural models. *American Journal of Epidemiology*, 168(6), 656-664.
-    https://doi.org/10.1093/aje/kwn164
+    `https://doi.org/10.1093/aje/kwn164 <https://doi.org/10.1093/aje/kwn164>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -8718,11 +8850,12 @@ def evlx(est: Any, lo: Any = None, hi: Any = None, type: Any = "rr", rare: Any =
 
     VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in observational
     research: introducing the E-value. *Annals of Internal Medicine*, 167(4), 268-274.
-    https://doi.org/10.7326/M16-2607
+    `https://doi.org/10.7326/M16-2607 <https://doi.org/10.7326/M16-2607>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -8806,15 +8939,16 @@ def jdgiv(z: Any = None, d: Any = None, y: Any = None, w: Any = None, dsh: Any =
 
     Imbens, G. W. and Angrist, J. D. (1994). Identification and estimation of local
     average treatment effects. *Econometrica*, 62(2), 467-475.
-    https://doi.org/10.2307/2951620
+    `https://doi.org/10.2307/2951620 <https://doi.org/10.2307/2951620>`__
 
     de Chaisemartin, C. (2017). Tolerating defiance? Local average treatment effects
     without monotonicity. *Quantitative Economics*, 8(2), 367-396.
-    https://doi.org/10.3982/QE601
+    `https://doi.org/10.3982/QE601 <https://doi.org/10.3982/QE601>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -8918,7 +9052,8 @@ def hwkres(times: Any, hor: Any = None, par: Any = None, kernel: Any = "exp", ba
 
     Ogata, Y. (1988). Statistical models for earthquake occurrences and residual
     analysis for point processes. *Journal of the American Statistical Association*,
-    83(401), 9-27. https://doi.org/10.1080/01621459.1988.10478560
+    83(401), 9-27. `https://doi.org/10.1080/01621459.1988.10478560
+    <https://doi.org/10.1080/01621459.1988.10478560>`__
 
     .. rdoc end
 
@@ -8997,7 +9132,7 @@ def hwksim(par: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: An
 
     Hawkes, A. G. and Oakes, D. (1974). A cluster process representation of a
     self-exciting process. *Journal of Applied Probability*, 11(3), 493-503.
-    https://doi.org/10.2307/3212693
+    `https://doi.org/10.2307/3212693 <https://doi.org/10.2307/3212693>`__
 
     .. rdoc end
 
@@ -9056,7 +9191,7 @@ def stpcp(y: Any, x: Any = None, minseg: Any = 2, nperm: Any = 9999, seed: Any =
 
     Pettitt, A. N. (1979). A non-parametric approach to the change-point problem.
     *Journal of the Royal Statistical Society, Series C*, 28(2), 126-135.
-    https://doi.org/10.2307/2346729
+    `https://doi.org/10.2307/2346729 <https://doi.org/10.2307/2346729>`__
 
     .. rdoc end
 
@@ -9122,7 +9257,8 @@ def arwt(x: Any, from_: Any, to: Any, area: Any = None, id: Any = None, top: Any
     **References**
 
     Lam, N. S.-N. (1983). Spatial interpolation methods: a review. *The American
-    Cartographer*, 10(2), 129-150. https://doi.org/10.1559/152304083783914958
+    Cartographer*, 10(2), 129-150. `https://doi.org/10.1559/152304083783914958
+    <https://doi.org/10.1559/152304083783914958>`__
 
     .. rdoc end
 
@@ -9223,7 +9359,8 @@ def bandx(x: Any, cnts: Any = None, rule: Any = "midpoint", cap: Any = None, fac
     **References**
 
     Heitjan, D. F. (1989). Inference from grouped continuous data: a review.
-    *Statistical Science*, 4(2), 164-179. https://doi.org/10.1214/ss/1177012601
+    *Statistical Science*, 4(2), 164-179. `https://doi.org/10.1214/ss/1177012601
+    <https://doi.org/10.1214/ss/1177012601>`__
 
     .. rdoc end
 
@@ -9295,7 +9432,8 @@ def bklog(arrive: Any, dispose: Any, horizon: Any = None, target: Any = None) ->
     **References**
 
     Little, J. D. C. (1961). A proof for the queuing formula: L = lambda W. *Operations
-    Research*, 9(3), 383-387. https://doi.org/10.1287/opre.9.3.383
+    Research*, 9(3), 383-387. `https://doi.org/10.1287/opre.9.3.383
+    <https://doi.org/10.1287/opre.9.3.383>`__
 
     .. rdoc end
 
@@ -9391,7 +9529,8 @@ def bufas(x: Any, y: Any = None, site: Any = None, comp: Any = None, r: Any = No
 
     Bowers, K. J. and Johnson, S. D. (2003). Measuring the geographical displacement
     and diffusion of benefit effects of crime prevention activity. *Journal of
-    Quantitative Criminology*, 19(3), 275-301. https://doi.org/10.1023/A:1024909009240
+    Quantitative Criminology*, 19(3), 275-301. `https://doi.org/10.1023/A:1024909009240
+    <https://doi.org/10.1023/A:1024909009240>`__
 
     .. rdoc end
 
@@ -9451,7 +9590,8 @@ def bvmor(x: Any, y: Any, w: Any, nsim: Any = 999, seed: Any = None) -> Any:
 
     Wartenberg, D. (1985). Multivariate spatial correlation: a method for exploratory
     geographical analysis. *Geographical Analysis*, 17(4), 263-283.
-    https://doi.org/10.1111/j.1538-4632.1985.tb00849.x
+    `https://doi.org/10.1111/j.1538-4632.1985.tb00849.x
+    <https://doi.org/10.1111/j.1538-4632.1985.tb00849.x>`__
 
     .. rdoc end
 
@@ -9596,15 +9736,18 @@ def calaud(area: Any, risk: Any = None, outcome: Any = None, group: Any = None,
     **References**
 
     Spearman, C. (1904). The proof and measurement of association between two things.
-    *American Journal of Psychology*, 15(1), 72-101. https://doi.org/10.2307/1412159
+    *American Journal of Psychology*, 15(1), 72-101. `https://doi.org/10.2307/1412159
+    <https://doi.org/10.2307/1412159>`__
 
     Best, D. J. and Roberts, D. E. (1975). Algorithm AS 89: the upper tail
     probabilities of Spearman's rho. *Journal of the Royal Statistical Society, Series
-    C (Applied Statistics)*, 24(3), 377-379. https://doi.org/10.2307/2347111
+    C (Applied Statistics)*, 24(3), 377-379. `https://doi.org/10.2307/2347111
+    <https://doi.org/10.2307/2347111>`__
 
     Lacherade, P., Szabo, B., Krikava, J. and Aeby, M. (2021). Predictive policing in
     the City of Chicago. Group project, Decoding Biases in AI, Sciences Po.
-    https://github.com/marquito95/Predictive-policing-Chicago
+    `https://github.com/marquito95/Predictive-policing-Chicago
+    <https://github.com/marquito95/Predictive-policing-Chicago>`__
 
     .. rdoc end
 
@@ -9750,27 +9893,33 @@ def cbatt(y: Any, d: Any, x: Any = None, est: Any = "ipw", tgt: Any = "ate", ps:
 
     Hainmueller, J. (2012). Entropy balancing for causal effects: a multivariate
     reweighting method to produce balanced samples in observational studies. *Political
-    Analysis*, 20(1), 25-46. https://doi.org/10.1093/pan/mpr025
+    Analysis*, 20(1), 25-46. `https://doi.org/10.1093/pan/mpr025
+    <https://doi.org/10.1093/pan/mpr025>`__
 
     Imbens, G. W. and Rubin, D. B. (2015). *Causal Inference for Statistics, Social,
     and Biomedical Sciences*. Cambridge: Cambridge University Press.
-    https://doi.org/10.1017/CBO9781139025751
+    `https://doi.org/10.1017/CBO9781139025751
+    <https://doi.org/10.1017/CBO9781139025751>`__
 
     Austin, P. C. (2011). An introduction to propensity score methods for reducing the
     effects of confounding in observational studies. *Multivariate Behavioral
-    Research*, 46(3), 399-424. https://doi.org/10.1080/00273171.2011.568786
+    Research*, 46(3), 399-424. `https://doi.org/10.1080/00273171.2011.568786
+    <https://doi.org/10.1080/00273171.2011.568786>`__
 
     Horvitz, D. G. and Thompson, D. J. (1952). A generalization of sampling without
     replacement from a finite universe. *Journal of the American Statistical
-    Association*, 47(260), 663-685. https://doi.org/10.1080/01621459.1952.10483446
+    Association*, 47(260), 663-685. `https://doi.org/10.1080/01621459.1952.10483446
+    <https://doi.org/10.1080/01621459.1952.10483446>`__
 
     Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting via the
     propensity score in estimation of causal treatment effects: a comparative study.
-    *Statistics in Medicine*, 23(19), 2937-2960. https://doi.org/10.1002/sim.1903
+    *Statistics in Medicine*, 23(19), 2937-2960. `https://doi.org/10.1002/sim.1903
+    <https://doi.org/10.1002/sim.1903>`__
 
     Abadie, A. and Imbens, G. W. (2006). Large sample properties of matching estimators
     for average treatment effects. *Econometrica*, 74(1), 235-267.
-    https://doi.org/10.1111/j.1468-0262.2006.00655.x
+    `https://doi.org/10.1111/j.1468-0262.2006.00655.x
+    <https://doi.org/10.1111/j.1468-0262.2006.00655.x>`__
 
     .. rdoc end
 
@@ -9928,22 +10077,26 @@ def cntreg(y: Any, grp: Any = None, adj: Any = None, expo: Any = None, clus: Any
     **References**
 
     Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with S*, 4th
-    ed. New York: Springer. https://doi.org/10.1007/978-0-387-21706-2
+    ed. New York: Springer. `https://doi.org/10.1007/978-0-387-21706-2
+    <https://doi.org/10.1007/978-0-387-21706-2>`__
 
     Liang, K.-Y. and Zeger, S. L. (1986). Longitudinal data analysis using generalized
-    linear models. *Biometrika*, 73(1), 13-22. https://doi.org/10.1093/biomet/73.1.13
+    linear models. *Biometrika*, 73(1), 13-22. `https://doi.org/10.1093/biomet/73.1.13
+    <https://doi.org/10.1093/biomet/73.1.13>`__
 
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
     estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
     American Statistical Association*, 82(398), 605-610.
-    https://doi.org/10.1080/01621459.1987.10478472
+    `https://doi.org/10.1080/01621459.1987.10478472
+    <https://doi.org/10.1080/01621459.1987.10478472>`__
 
     Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of Count Data*, 2nd
-    ed. Cambridge University Press. https://doi.org/10.1017/CBO9781139013567
+    ed. Cambridge University Press. `https://doi.org/10.1017/CBO9781139013567
+    <https://doi.org/10.1017/CBO9781139013567>`__
 
     Cameron, A. C. and Miller, D. L. (2015). A practitioner's guide to cluster-robust
     inference. *Journal of Human Resources*, 50(2), 317-372.
-    https://doi.org/10.3368/jhr.50.2.317
+    `https://doi.org/10.3368/jhr.50.2.317 <https://doi.org/10.3368/jhr.50.2.317>`__
 
     .. rdoc end
 
@@ -10029,16 +10182,19 @@ def crossk(x: Any, y: Any = None, marks: Any = None, i: Any = None, j: Any = Non
 
     Ripley, B. D. (1977). Modelling spatial patterns. *Journal of the Royal Statistical
     Society, Series B*, 39(2), 172-192.
-    https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    `https://doi.org/10.1111/j.2517-6161.1977.tb01615.x
+    <https://doi.org/10.1111/j.2517-6161.1977.tb01615.x>`__
 
     Lotwick, H. W. and Silverman, B. W. (1982). Methods for analysing spatial processes
     of several types of points. *Journal of the Royal Statistical Society, Series B*,
-    44(3), 406-413. https://doi.org/10.1111/j.2517-6161.1982.tb01221.x
+    44(3), 406-413. `https://doi.org/10.1111/j.2517-6161.1982.tb01221.x
+    <https://doi.org/10.1111/j.2517-6161.1982.tb01221.x>`__
 
     Diggle, P. J., Zheng, P. and Durr, P. (2005). Nonparametric estimation of spatial
     segregation in a multivariate point process: bovine tuberculosis in Cornwall, UK.
     *Journal of the Royal Statistical Society, Series C*, 54(3), 645-658.
-    https://doi.org/10.1111/j.1467-9876.2005.05373.x
+    `https://doi.org/10.1111/j.1467-9876.2005.05373.x
+    <https://doi.org/10.1111/j.1467-9876.2005.05373.x>`__
 
     .. rdoc end
 
@@ -10152,10 +10308,12 @@ def ctabx(row: Any, col: Any = None, w: Any = None, agg: Any = None, correct: An
 
     Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T. *Journal of
     the Korean Statistical Society*, 42(3), 323-328.
-    https://doi.org/10.1016/j.jkss.2012.10.002
+    `https://doi.org/10.1016/j.jkss.2012.10.002
+    <https://doi.org/10.1016/j.jkss.2012.10.002>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -10215,11 +10373,13 @@ def cusrv(y: Any, expd: Any = None, start: Any = None, k: Any = 1.04, h: Any = 2
     **References**
 
     Page, E. S. (1954). Continuous inspection schemes. *Biometrika*, 41(1-2), 100-115.
-    https://doi.org/10.1093/biomet/41.1-2.100
+    `https://doi.org/10.1093/biomet/41.1-2.100
+    <https://doi.org/10.1093/biomet/41.1-2.100>`__
 
     Rossi, G., Lampugnani, L. and Marchi, M. (1999). An approximate CUSUM procedure for
     surveillance of health events. *Statistics in Medicine*, 18(16), 2111-2122.
-    https://doi.org/10.1002/(SICI)1097-0258(19990830)18:16<2111::AID-SIM171>3.0.CO;2-Q
+    `https://doi.org/10.1002/(SICI)1097-0258(19990830)18:16%3C2111::AID-SIM171%3E3.0.CO;2-Q
+    <https://doi.org/10.1002/(SICI)1097-0258(19990830)18:16%3C2111::AID-SIM171%3E3.0.CO;2-Q>`__
 
     .. rdoc end
 
@@ -10318,10 +10478,12 @@ def dastd(x: Any, n: Any, strat: Any, grp: Any = None, std: Any = None, ref: Any
     Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for directly standardized
     rates: a method based on the gamma distribution. *Statistics in Medicine*, 16(7),
     791-801.
-    https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7<791::AID-SIM500>3.0.CO;2-#
+    `https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#
+    <https://doi.org/10.1002/(SICI)1097-0258(19970415)16:7%3C791::AID-SIM500%3E3.0.CO;2-#>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -10422,7 +10584,8 @@ def dbscn(x: Any, y: Any = None, eps: Any = None, minpts: Any = 5, border: Any =
     Campello, R. J. G. B., Moulavi, D. and Sander, J. (2013). Density-based clustering
     based on hierarchical density estimates. *Advances in Knowledge Discovery and Data
     Mining* (PAKDD 2013), Lecture Notes in Computer Science 7819, 160-172.
-    https://doi.org/10.1007/978-3-642-37456-2_14
+    `https://doi.org/10.1007/978-3-642-37456-2_14
+    <https://doi.org/10.1007/978-3-642-37456-2_14>`__
 
     .. rdoc end
 
@@ -10609,30 +10772,37 @@ def didfe(y: Any, unit: Any, time: Any, trt: Any, adj: Any = None, clus: Any = N
 
     Bertrand, M., Duflo, E. and Mullainathan, S. (2004). How much should we trust
     differences-in-differences estimates? *Quarterly Journal of Economics*, 119(1),
-    249-275. https://doi.org/10.1162/003355304772839588
+    249-275. `https://doi.org/10.1162/003355304772839588
+    <https://doi.org/10.1162/003355304772839588>`__
 
     Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2011). Robust inference with
     multiway clustering. *Journal of Business and Economic Statistics*, 29(2), 238-249.
-    https://doi.org/10.1198/jbes.2010.07136
+    `https://doi.org/10.1198/jbes.2010.07136
+    <https://doi.org/10.1198/jbes.2010.07136>`__
 
     Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment
     timing. *Journal of Econometrics*, 225(2), 254-277.
-    https://doi.org/10.1016/j.jeconom.2021.03.014
+    `https://doi.org/10.1016/j.jeconom.2021.03.014
+    <https://doi.org/10.1016/j.jeconom.2021.03.014>`__
 
     Wooldridge, J. M. (1999). Distribution-free estimation of some nonlinear panel data
     models. *Journal of Econometrics*, 90(1), 77-97.
-    https://doi.org/10.1016/S0304-4076(98)00033-5
+    `https://doi.org/10.1016/S0304-4076(98)00033-5
+    <https://doi.org/10.1016/S0304-4076(98)00033-5>`__
 
     Allison, P. D. and Waterman, R. P. (2002). Fixed-effects negative binomial
     regression models. *Sociological Methodology*, 32, 247-265.
-    https://doi.org/10.1111/1467-9531.00117
+    `https://doi.org/10.1111/1467-9531.00117
+    <https://doi.org/10.1111/1467-9531.00117>`__
 
     Daw, J. R. and Hatfield, L. A. (2018). Matching and regression to the mean in
     difference-in-differences analysis. *Health Services Research*, 53(6), 4138-4156.
-    https://doi.org/10.1111/1475-6773.12993
+    `https://doi.org/10.1111/1475-6773.12993
+    <https://doi.org/10.1111/1475-6773.12993>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -10698,13 +10868,15 @@ def dissix(x: Any, delta: Any = 0.5, w: Any = None) -> Any:
 
     Duncan, O. D. and Duncan, B. (1955). A methodological analysis of segregation
     indexes. *American Sociological Review*, 20(2), 210-217.
-    https://doi.org/10.2307/2088328
+    `https://doi.org/10.2307/2088328 <https://doi.org/10.2307/2088328>`__
 
     Massey, D. S. and Denton, N. A. (1988). The dimensions of residential segregation.
-    *Social Forces*, 67(2), 281-315. https://doi.org/10.2307/2579183
+    *Social Forces*, 67(2), 281-315. `https://doi.org/10.2307/2579183
+    <https://doi.org/10.2307/2579183>`__
 
     Morrill, R. L. (1991). On the measure of geographic segregation. *Geography
-    Research Forum*, 11, 25-36. https://doi.org/10.64166/p1b4ca43
+    Research Forum*, 11, 25-36. `https://doi.org/10.64166/p1b4ca43
+    <https://doi.org/10.64166/p1b4ca43>`__
 
     .. rdoc end
 
@@ -10836,7 +11008,8 @@ def dktflw(recv: Any = None, disp: Any = None, pend: Any = None, prd: Any = None
 
     Goodman, L. A. (1965). On simultaneous confidence intervals for multinomial
     proportions. *Technometrics*, 7(2), 247-254.
-    https://doi.org/10.1080/00401706.1965.10490252
+    `https://doi.org/10.1080/00401706.1965.10490252
+    <https://doi.org/10.1080/00401706.1965.10490252>`__
 
     .. rdoc end
 
@@ -11124,31 +11297,35 @@ def dmlx(y: Any, d: Any, x: Any = None, model: Any = "plr", fold: Any = None, z:
     Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W.
     and Robins, J. (2018). Double/debiased machine learning for treatment and
     structural parameters. *The Econometrics Journal*, 21(1), C1-C68.
-    https://doi.org/10.1111/ectj.12097
+    `https://doi.org/10.1111/ectj.12097 <https://doi.org/10.1111/ectj.12097>`__
 
     Chiang, H. D., Kato, K., Ma, Y. and Sasaki, Y. (2022). Multiway cluster robust
     double/debiased machine learning. *Journal of Business and Economic Statistics*,
-    40(3), 1046-1056. https://doi.org/10.1080/07350015.2021.1895815
+    40(3), 1046-1056. `https://doi.org/10.1080/07350015.2021.1895815
+    <https://doi.org/10.1080/07350015.2021.1895815>`__
 
     Sant'Anna, P. H. C. and Zhao, J. (2020). Doubly robust difference-in-differences
     estimators. *Journal of Econometrics*, 219(1), 101-122.
-    https://doi.org/10.1016/j.jeconom.2020.06.003
+    `https://doi.org/10.1016/j.jeconom.2020.06.003
+    <https://doi.org/10.1016/j.jeconom.2020.06.003>`__
 
     Chang, N.-C. (2020). Double/debiased machine learning for difference-in-differences
     models. *The Econometrics Journal*, 23(2), 177-191.
-    https://doi.org/10.1093/ectj/utaa001
+    `https://doi.org/10.1093/ectj/utaa001 <https://doi.org/10.1093/ectj/utaa001>`__
 
     Bia, M., Huber, M. and Laffers, L. (2024). Double machine learning for sample
     selection models. *Journal of Business and Economic Statistics*, 42(3), 958-969.
-    https://doi.org/10.1080/07350015.2023.2271071
+    `https://doi.org/10.1080/07350015.2023.2271071
+    <https://doi.org/10.1080/07350015.2023.2271071>`__
 
     Gruber, S. and van der Laan, M. J. (2012). tmle: an R package for targeted maximum
     likelihood estimation. *Journal of Statistical Software*, 51(13), 1-35.
-    https://doi.org/10.18637/jss.v051.i13
+    `https://doi.org/10.18637/jss.v051.i13 <https://doi.org/10.18637/jss.v051.i13>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -11258,7 +11435,8 @@ def ebshr(y: Any, v: Any = None, w: Any = None, b: Any = None) -> Any:
 
     Efron, B. and Morris, C. (1975). Data analysis using Stein's estimator and its
     generalizations. *Journal of the American Statistical Association*, 70(350),
-    311-319. https://doi.org/10.1080/01621459.1975.10479864
+    311-319. `https://doi.org/10.1080/01621459.1975.10479864
+    <https://doi.org/10.1080/01621459.1975.10479864>`__
 
     .. rdoc end
 
@@ -11349,7 +11527,8 @@ def etasf(times: Any, hor: Any, mag: Any = None, m0: Any = None, start: Any = No
 
     Ogata, Y. (1988). Statistical models for earthquake occurrences and residual
     analysis for point processes. *Journal of the American Statistical Association*,
-    83(401), 9-27. https://doi.org/10.1080/01621459.1988.10478560
+    83(401), 9-27. `https://doi.org/10.1080/01621459.1988.10478560
+    <https://doi.org/10.1080/01621459.1988.10478560>`__
 
     .. rdoc end
 
@@ -11506,15 +11685,16 @@ def evtst(y: Any, unit: Any, time: Any, first: Any, leads: Any = 4, lags: Any = 
 
     Sun, L. and Abraham, S. (2021). Estimating dynamic treatment effects in event
     studies with heterogeneous treatment effects. *Journal of Econometrics*, 225(2),
-    175-199. https://doi.org/10.1016/j.jeconom.2020.09.006
+    175-199. `https://doi.org/10.1016/j.jeconom.2020.09.006
+    <https://doi.org/10.1016/j.jeconom.2020.09.006>`__
 
     Freyaldenhoven, S., Hansen, C. and Shapiro, J. M. (2019). Pre-event trends in the
     panel event-study design. *American Economic Review*, 109(9), 3307-3338.
-    https://doi.org/10.1257/aer.20180609
+    `https://doi.org/10.1257/aer.20180609 <https://doi.org/10.1257/aer.20180609>`__
 
     Rambachan, A. and Roth, J. (2023). A more credible approach to parallel trends.
     *The Review of Economic Studies*, 90(5), 2555-2591.
-    https://doi.org/10.1093/restud/rdad018
+    `https://doi.org/10.1093/restud/rdad018 <https://doi.org/10.1093/restud/rdad018>`__
 
     .. rdoc end
 
@@ -11592,20 +11772,23 @@ def gmoran(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
     **References**
 
     Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. *Biometrika*,
-    37(1-2), 17-23. https://doi.org/10.2307/2332142
+    37(1-2), 17-23. `https://doi.org/10.2307/2332142
+    <https://doi.org/10.2307/2332142>`__
 
     Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and Applications*.
     Pion, London.
 
     Bivand, R. S., Pebesma, E. and Gomez-Rubio, V. (2013). *Applied Spatial Data
     Analysis with R*, 2nd ed., sec. 9.3. Springer.
-    https://doi.org/10.1007/978-1-4614-7618-4
+    `https://doi.org/10.1007/978-1-4614-7618-4
+    <https://doi.org/10.1007/978-1-4614-7618-4>`__
 
     Laniyonu, A. (2018). Coffee shops and street stops: policing practices in
     gentrifying neighborhoods. *Urban Affairs Review*, 54(5), 898-930.
-    https://doi.org/10.1177/1078087416689728 (Moran's I and robust Lagrange multiplier
-    tests on the residuals of a least-squares fit of stops by census tract, which lead
-    to spatial Durbin models).
+    `https://doi.org/10.1177/1078087416689728
+    <https://doi.org/10.1177/1078087416689728>`__ (Moran's I and robust Lagrange
+    multiplier tests on the residuals of a least-squares fit of stops by census tract,
+    which lead to spatial Durbin models).
 
     .. rdoc end
 
@@ -11769,24 +11952,28 @@ def grprr(x: Any, n: Any = None, grp: Any = None, ref: Any = None, type: Any = "
     **References**
 
     Garwood, F. (1936). Fiducial limits for the Poisson distribution. *Biometrika*,
-    28(3-4), 437-442. https://doi.org/10.1093/biomet/28.3-4.437
+    28(3-4), 437-442. `https://doi.org/10.1093/biomet/28.3-4.437
+    <https://doi.org/10.1093/biomet/28.3-4.437>`__
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Katz, D., Baptista, J., Azen, S. P. and Pike, M. C. (1978). Obtaining confidence
     intervals for the risk ratio in cohort studies. *Biometrics*, 34(3), 469-474.
-    https://doi.org/10.2307/2530610
+    `https://doi.org/10.2307/2530610 <https://doi.org/10.2307/2530610>`__
 
     Newcombe, R. G. (1998). Interval estimation for the difference between independent
     proportions: comparison of eleven methods. *Statistics in Medicine*, 17(8),
     873-890.
-    https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I
+    `https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I
+    <https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I>`__
 
     .. rdoc end
 
@@ -11890,7 +12077,8 @@ def hsper(x: Any, y: Any = None, prd: Any = None, cell: Any = None, top: Any = 0
 
     Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004). Trajectories of crime at
     places: a longitudinal study of street segments in the city of Seattle.
-    *Criminology*, 42(2), 283-322. https://doi.org/10.1111/j.1745-9125.2004.tb00521.x
+    *Criminology*, 42(2), 283-322. `https://doi.org/10.1111/j.1745-9125.2004.tb00521.x
+    <https://doi.org/10.1111/j.1745-9125.2004.tb00521.x>`__
 
     .. rdoc end
 
@@ -12029,16 +12217,18 @@ def hwkfit(times: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: 
     **References**
 
     Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point
-    processes. *Biometrika*, 58(1), 83-90. https://doi.org/10.1093/biomet/58.1.83
+    processes. *Biometrika*, 58(1), 83-90. `https://doi.org/10.1093/biomet/58.1.83
+    <https://doi.org/10.1093/biomet/58.1.83>`__
 
     Ozaki, T. (1979). Maximum likelihood estimation of Hawkes' self-exciting point
     processes. *Annals of the Institute of Statistical Mathematics*, 31(1), 145-155.
-    https://doi.org/10.1007/BF02480272
+    `https://doi.org/10.1007/BF02480272 <https://doi.org/10.1007/BF02480272>`__
 
     Mohler, G. O., Short, M. B., Brantingham, P. J., Schoenberg, F. P. and Tita, G. E.
     (2011). Self-exciting point process modeling of crime. *Journal of the American
     Statistical Association*, 106(493), 100-108.
-    https://doi.org/10.1198/jasa.2011.ap09546
+    `https://doi.org/10.1198/jasa.2011.ap09546
+    <https://doi.org/10.1198/jasa.2011.ap09546>`__
 
     .. rdoc end
 
@@ -12133,7 +12323,8 @@ def hypq(lam: Any, pref: Any, mu: Any = 1, queue: Any = "loss", tt: Any = None) 
 
     Larson, R. C. (1974). A hypercube queuing model for facility location and
     redistricting in urban emergency services. *Computers and Operations Research*,
-    1(1), 67-95. https://doi.org/10.1016/0305-0548(74)90076-8
+    1(1), 67-95. `https://doi.org/10.1016/0305-0548(74)90076-8
+    <https://doi.org/10.1016/0305-0548(74)90076-8>`__
 
     .. rdoc end
 
@@ -12217,11 +12408,12 @@ def jmono(judge: Any, d: Any, y: Any = None, grp: Any = None, w: Any = None, lo:
 
     Frandsen, B. R., Lefgren, L. J. and Leslie, E. C. (2023). Judging judge fixed
     effects. *American Economic Review*, 113(1), 253-277.
-    https://doi.org/10.1257/aer.20201860
+    `https://doi.org/10.1257/aer.20201860 <https://doi.org/10.1257/aer.20201860>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -12307,14 +12499,16 @@ def kdsurf(x: Any, y: Any = None, w: Any = None, h: Any = None, win: Any = None,
 
     Diggle, P. J. (1985). A kernel method for smoothing point process data. *Journal of
     the Royal Statistical Society, Series C*, 34(2), 138-147.
-    https://doi.org/10.2307/2347366
+    `https://doi.org/10.2307/2347366 <https://doi.org/10.2307/2347366>`__
 
     Jones, M. C. (1993). Simple boundary correction for kernel density estimation.
-    *Statistics and Computing*, 3(3), 135-146. https://doi.org/10.1007/BF00147776
+    *Statistics and Computing*, 3(3), 135-146. `https://doi.org/10.1007/BF00147776
+    <https://doi.org/10.1007/BF00147776>`__
 
     Hyndman, R. J. (1996). Computing and graphing highest density regions. *The
     American Statistician*, 50(2), 120-126.
-    https://doi.org/10.1080/00031305.1996.10474359
+    `https://doi.org/10.1080/00031305.1996.10474359
+    <https://doi.org/10.1080/00031305.1996.10474359>`__
 
     .. rdoc end
 
@@ -12423,7 +12617,8 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
 
     Kaplan, E. L. and Meier, P. (1958). Nonparametric estimation from incomplete
     observations. *Journal of the American Statistical Association*, 53(282), 457-481.
-    https://doi.org/10.1080/01621459.1958.10501452
+    `https://doi.org/10.1080/01621459.1958.10501452
+    <https://doi.org/10.1080/01621459.1958.10501452>`__
 
     Maltz, M. D. (1984). *Recidivism*. Academic Press, Orlando, FL.
 
@@ -12433,14 +12628,16 @@ def kmrec(time: Any, event: Any = None, grp: Any = None, unit: Any = None, end: 
 
     Nelson, W. (1972). Theory and applications of hazard plotting for censored failure
     data. *Technometrics*, 14(4), 945-966.
-    https://doi.org/10.1080/00401706.1972.10488991
+    `https://doi.org/10.1080/00401706.1972.10488991
+    <https://doi.org/10.1080/00401706.1972.10488991>`__
 
     Aalen, O. (1978). Nonparametric inference for a family of counting processes. *The
-    Annals of Statistics*, 6(4), 701-726. https://doi.org/10.1214/aos/1176344247
+    Annals of Statistics*, 6(4), 701-726. `https://doi.org/10.1214/aos/1176344247
+    <https://doi.org/10.1214/aos/1176344247>`__
 
     White, I. R. and Royston, P. (2009). Imputing missing covariate values for the Cox
     model. *Statistics in Medicine*, 28(15), 1982-1998.
-    https://doi.org/10.1002/sim.3618
+    `https://doi.org/10.1002/sim.3618 <https://doi.org/10.1002/sim.3618>`__
 
     Mantel, N. (1966). Evaluation of survival data and two new rank order statistics
     arising in its consideration. *Cancer Chemotherapy Reports*, 50(3), 163-170.
@@ -12530,11 +12727,12 @@ def knxnr(x: Any, y: Any = None, t: Any = None, ds: Any = None, dt: Any = None, 
     **References**
 
     Knox, E. G. (1964). The detection of space-time interactions. *Journal of the Royal
-    Statistical Society, Series C*, 13(1), 25-30. https://doi.org/10.2307/2985220
+    Statistical Society, Series C*, 13(1), 25-30. `https://doi.org/10.2307/2985220
+    <https://doi.org/10.2307/2985220>`__
 
     Townsley, M., Homel, R. and Chaseling, J. (2003). Infectious burglaries: a test of
     the near repeat hypothesis. *British Journal of Criminology*, 43(3), 615-633.
-    https://doi.org/10.1093/bjc/43.3.615
+    `https://doi.org/10.1093/bjc/43.3.615 <https://doi.org/10.1093/bjc/43.3.615>`__
 
     .. rdoc end
 
@@ -12633,11 +12831,13 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
     **References**
 
     Kulldorff, M. (1997). A spatial scan statistic. *Communications in Statistics -
-    Theory and Methods*, 26(6), 1481-1496. https://doi.org/10.1080/03610929708831995
+    Theory and Methods*, 26(6), 1481-1496. `https://doi.org/10.1080/03610929708831995
+    <https://doi.org/10.1080/03610929708831995>`__
 
     Kulldorff, M., Heffernan, R., Hartman, J., Assuncao, R. and Mostashari, F. (2005).
     A space-time permutation scan statistic for disease outbreak detection. *PLoS
-    Medicine*, 2(3), e59. https://doi.org/10.1371/journal.pmed.0020059
+    Medicine*, 2(3), e59. `https://doi.org/10.1371/journal.pmed.0020059
+    <https://doi.org/10.1371/journal.pmed.0020059>`__
 
     .. rdoc end
 
@@ -12737,7 +12937,8 @@ def lftab(breaks: Any, events: Any = None, cens: Any = 0, level: Any = 0.95, ci:
 
     Cutler, S. J. and Ederer, F. (1958). Maximum utilization of the life table method
     in analyzing survival. *Journal of Chronic Diseases*, 8(6), 699-712.
-    https://doi.org/10.1016/0021-9681(58)90126-7
+    `https://doi.org/10.1016/0021-9681(58)90126-7
+    <https://doi.org/10.1016/0021-9681(58)90126-7>`__
 
     .. rdoc end
 
@@ -12823,7 +13024,8 @@ def lostay(days: Any, w: Any = None, breaks: Any = None, thr: Any = None, flag: 
     **References**
 
     Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009). Power-law distributions in
-    empirical data. *SIAM Review*, 51(4), 661-703. https://doi.org/10.1137/070710111
+    empirical data. *SIAM Review*, 51(4), 661-703. `https://doi.org/10.1137/070710111
+    <https://doi.org/10.1137/070710111>`__
 
     .. rdoc end
 
@@ -12949,7 +13151,7 @@ def mndla(days: Any, id: Any = None, by: Any = None, w: Any = None, thr: Any = 1
 
     United Nations (2015). *United Nations Standard Minimum Rules for the Treatment of
     Prisoners (the Nelson Mandela Rules)*. General Assembly resolution 70/175.
-    https://docs.un.org/A/RES/70/175
+    `https://docs.un.org/A/RES/70/175 <https://docs.un.org/A/RES/70/175>`__
 
     Sprott, J. B. and Doob, A. N. (2021). *Solitary Confinement, Torture, and Canada's
     Structured Intervention Units*. University of Toronto, Centre for Criminology and
@@ -13006,7 +13208,8 @@ def morsta(counts: Any, crit: Any = 0.05) -> Any:
     Smith-Gill, S. J. (1975). Cytophysiological basis of disruptive pigmentary patterns
     in the leopard frog *Rana pipiens*. II. Wild type and mutant cell-specific
     patterns. *Journal of Morphology*, 146(1), 35-54.
-    https://doi.org/10.1002/jmor.1051460103
+    `https://doi.org/10.1002/jmor.1051460103
+    <https://doi.org/10.1002/jmor.1051460103>`__
 
     .. rdoc end
 
@@ -13069,11 +13272,13 @@ def mvhwk(times: Any, type: Any, hor: Any, beta: Any = None, start: Any = None,
     **References**
 
     Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point
-    processes. *Biometrika*, 58(1), 83-90. https://doi.org/10.1093/biomet/58.1.83
+    processes. *Biometrika*, 58(1), 83-90. `https://doi.org/10.1093/biomet/58.1.83
+    <https://doi.org/10.1093/biomet/58.1.83>`__
 
     Linderman, S. W. and Adams, R. P. (2014). Discovering latent network structure in
     point process data. *Proceedings of the 31st International Conference on Machine
-    Learning*, 32(2), 1413-1421. https://proceedings.mlr.press/v32/linderman14.html
+    Learning*, 32(2), 1413-1421. `https://proceedings.mlr.press/v32/linderman14.html
+    <https://proceedings.mlr.press/v32/linderman14.html>`__
 
     .. rdoc end
 
@@ -13243,7 +13448,8 @@ def pinpl(x: Any, y: Any = None, poly: Any = None, pop: Any = None) -> Any:
     **References**
 
     Shimrat, M. (1962). Algorithm 112: position of point relative to polygon.
-    *Communications of the ACM*, 5(8), 434. https://doi.org/10.1145/368637.368653
+    *Communications of the ACM*, 5(8), 434. `https://doi.org/10.1145/368637.368653
+    <https://doi.org/10.1145/368637.368653>`__
 
     .. rdoc end
 
@@ -13304,7 +13510,8 @@ def qdrtst(x: Any, y: Any = None, win: Any = None, nx: Any = None, ny: Any = Non
 
     Greig-Smith, P. (1952). The use of random and contiguous quadrats in the study of
     the structure of plant communities. *Annals of Botany*, 16(2), 293-316.
-    https://doi.org/10.1093/oxfordjournals.aob.a083317
+    `https://doi.org/10.1093/oxfordjournals.aob.a083317
+    <https://doi.org/10.1093/oxfordjournals.aob.a083317>`__
 
     .. rdoc end
 
@@ -13379,16 +13586,19 @@ def sarml(y: Any, x: Any, w: Any, model: Any = "lag", durbin: Any = False, metho
     **References**
 
     Anselin, L. (1988). *Spatial Econometrics: Methods and Models*. Kluwer, Dordrecht.
-    https://doi.org/10.1007/978-94-015-7799-1
+    `https://doi.org/10.1007/978-94-015-7799-1
+    <https://doi.org/10.1007/978-94-015-7799-1>`__
 
     Ord, K. (1975). Estimation methods for models of spatial interaction. *Journal of
     the American Statistical Association*, 70(349), 120-126.
-    https://doi.org/10.1080/01621459.1975.10480272
+    `https://doi.org/10.1080/01621459.1975.10480272
+    <https://doi.org/10.1080/01621459.1975.10480272>`__
 
     Kelejian, H. H. and Prucha, I. R. (1998). A generalized spatial two-stage least
     squares procedure for estimating a spatial autoregressive model with autoregressive
     disturbances. *Journal of Real Estate Finance and Economics*, 17(1), 99-121.
-    https://doi.org/10.1023/A:1007707430416
+    `https://doi.org/10.1023/A:1007707430416
+    <https://doi.org/10.1023/A:1007707430416>`__
 
     .. rdoc end
 
@@ -13502,10 +13712,13 @@ def scrdsp(score: Any, group: Any = None, ref: Any = None, conf: Any = 0.95) -> 
     **References**
 
     Welch, B. L. (1951). On the comparison of several mean values: an alternative
-    approach. *Biometrika*, 38(3-4), 330-336. https://doi.org/10.1093/biomet/38.3-4.330
+    approach. *Biometrika*, 38(3-4), 330-336.
+    `https://doi.org/10.1093/biomet/38.3-4.330
+    <https://doi.org/10.1093/biomet/38.3-4.330>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -13643,7 +13856,8 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
     Short, M. B., D'Orsogna, M. R., Pasour, V. B., Tita, G. E., Brantingham, P. J.,
     Bertozzi, A. L. and Chayes, L. B. (2008). A statistical model of criminal behavior.
     *Mathematical Models and Methods in Applied Sciences*, 18(supp01), 1249-1267.
-    https://doi.org/10.1142/S0218202508003029
+    `https://doi.org/10.1142/S0218202508003029
+    <https://doi.org/10.1142/S0218202508003029>`__
 
     .. rdoc end
 
@@ -13717,7 +13931,8 @@ def sdbthr(a0: Any, omega: Any, eps: Any, dif: Any, gam: Any, eta: Any, z: Any =
 
     Short, M. B., Bertozzi, A. L. and Brantingham, P. J. (2010). Nonlinear patterns in
     urban crime: hotspots, bifurcations, and suppression. *SIAM Journal on Applied
-    Dynamical Systems*, 9(2), 462-483. https://doi.org/10.1137/090759069
+    Dynamical Systems*, 9(2), 462-483. `https://doi.org/10.1137/090759069
+    <https://doi.org/10.1137/090759069>`__
 
     .. rdoc end
 
@@ -13836,11 +14051,13 @@ def sdidx(y: Any, unit: Any, time: Any, first: Any, reps: Any = 200, seed: Any =
 
     Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. and Wager, S. (2021).
     Synthetic difference-in-differences. *American Economic Review*, 111(12),
-    4088-4118. https://doi.org/10.1257/aer.20190159
+    4088-4118. `https://doi.org/10.1257/aer.20190159
+    <https://doi.org/10.1257/aer.20190159>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -13947,10 +14164,11 @@ def sirex(x: Any, n: Any, strat: Any, grp: Any, rates: Any = None, level: Any = 
 
     Marshall, R. J. (1991). Mapping disease and mortality rates using empirical Bayes
     estimators. *Journal of the Royal Statistical Society, Series C*, 40(2), 283-294.
-    https://doi.org/10.2307/2347593
+    `https://doi.org/10.2307/2347593 <https://doi.org/10.2307/2347593>`__
 
     Spiegelhalter, D. J. (2005). Funnel plots for comparing institutional performance.
-    *Statistics in Medicine*, 24(8), 1185-1202. https://doi.org/10.1002/sim.1970
+    *Statistics in Medicine*, 24(8), 1185-1202. `https://doi.org/10.1002/sim.1970
+    <https://doi.org/10.1002/sim.1970>`__
 
     Breslow, N. E. and Day, N. E. (1987). *Statistical Methods in Cancer Research,
     Volume II: The Design and Analysis of Cohort Studies*. IARC Scientific Publications
@@ -14011,7 +14229,8 @@ def spill(fit: Any = None, w: Any = None, rho: Any = None, b: Any = None, th: An
     **References**
 
     LeSage, J. and Pace, R. K. (2009). *Introduction to Spatial Econometrics*. Chapman
-    and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781420064254
+    and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781420064254
+    <https://doi.org/10.1201/9781420064254>`__
 
     .. rdoc end
 
@@ -14217,22 +14436,27 @@ def stgdid(y: Any, unit: Any, time: Any, first: Any = None, trt: Any = None, mth
 
     Callaway, B. and Sant'Anna, P. H. C. (2021). Difference-in-differences with
     multiple time periods. *Journal of Econometrics*, 225(2), 200-230.
-    https://doi.org/10.1016/j.jeconom.2020.12.001
+    `https://doi.org/10.1016/j.jeconom.2020.12.001
+    <https://doi.org/10.1016/j.jeconom.2020.12.001>`__
 
     Sant'Anna, P. H. C. and Zhao, J. (2020). Doubly robust difference-in-differences
     estimators. *Journal of Econometrics*, 219(1), 101-122.
-    https://doi.org/10.1016/j.jeconom.2020.06.003
+    `https://doi.org/10.1016/j.jeconom.2020.06.003
+    <https://doi.org/10.1016/j.jeconom.2020.06.003>`__
 
     Wooldridge, J. M. (2021). Two-way fixed effects, the two-way Mundlak regression,
-    and difference-in-differences estimators. https://doi.org/10.2139/ssrn.3906345
+    and difference-in-differences estimators. `https://doi.org/10.2139/ssrn.3906345
+    <https://doi.org/10.2139/ssrn.3906345>`__
 
     de Chaisemartin, C. and D'Haultfoeuille, X. (2020). Two-way fixed effects
     estimators with heterogeneous treatment effects. *American Economic Review*,
-    110(9), 2964-2996. https://doi.org/10.1257/aer.20181169
+    110(9), 2964-2996. `https://doi.org/10.1257/aer.20181169
+    <https://doi.org/10.1257/aer.20181169>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -14322,11 +14546,12 @@ def sthwk(times: Any, x: Any, y: Any, hor: Any, win: Any = None, par: Any = None
     Mohler, G. O., Short, M. B., Brantingham, P. J., Schoenberg, F. P. and Tita, G. E.
     (2011). Self-exciting point process modeling of crime. *Journal of the American
     Statistical Association*, 106(493), 100-108.
-    https://doi.org/10.1198/jasa.2011.ap09546
+    `https://doi.org/10.1198/jasa.2011.ap09546
+    <https://doi.org/10.1198/jasa.2011.ap09546>`__
 
     Reinhart, A. (2018). A review of self-exciting spatio-temporal point processes and
     their applications. *Statistical Science*, 33(3), 299-318.
-    https://doi.org/10.1214/17-STS629
+    `https://doi.org/10.1214/17-STS629 <https://doi.org/10.1214/17-STS629>`__
 
     .. rdoc end
 
@@ -14458,7 +14683,8 @@ def stkflw(people: Any = None, days: Any = None, adp: Any = None, alos: Any = No
     Planners*. University of Illinois at Urbana-Champaign.
 
     Little, J. D. C. (1961). A proof for the queuing formula: L = lambda W. *Operations
-    Research*, 9(3), 383-387. https://doi.org/10.1287/opre.9.3.383
+    Research*, 9(3), 383-387. `https://doi.org/10.1287/opre.9.3.383
+    <https://doi.org/10.1287/opre.9.3.383>`__
 
     .. rdoc end
 
@@ -14608,14 +14834,15 @@ def suplrn(x: Any, y: Any, fam: Any = "gaussian", lrns: Any = ["glm", "lasso", "
 
     van der Laan, M. J., Polley, E. C. and Hubbard, A. E. (2007). Super learner.
     *Statistical Applications in Genetics and Molecular Biology*, 6(1), 25.
-    https://doi.org/10.2202/1544-6115.1309
+    `https://doi.org/10.2202/1544-6115.1309 <https://doi.org/10.2202/1544-6115.1309>`__
 
     Lawson, C. L. and Hanson, R. J. (1974). *Solving Least Squares Problems*.
     Prentice-Hall, Englewood Cliffs, NJ.
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -14796,10 +15023,12 @@ def svymx(y: Any, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any =
     **References**
 
     Lumley, T. (2004). Analysis of complex survey samples. *Journal of Statistical
-    Software*, 9(8), 1-19. https://doi.org/10.18637/jss.v009.i08
+    Software*, 9(8), 1-19. `https://doi.org/10.18637/jss.v009.i08
+    <https://doi.org/10.18637/jss.v009.i08>`__
 
     Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-0-387-35099-8
+    `https://doi.org/10.1007/978-0-387-35099-8
+    <https://doi.org/10.1007/978-0-387-35099-8>`__
 
     Kish, L. (1965). *Survey Sampling*. Wiley, New York. ISBN 978-0-471-48900-9.
 
@@ -14941,14 +15170,17 @@ def synthc(y: Any, unit: Any, time: Any, first: Any, plac: Any = True, x: Any = 
     Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control methods for
     comparative case studies: estimating the effect of California's tobacco control
     program. *Journal of the American Statistical Association*, 105(490), 493-505.
-    https://doi.org/10.1198/jasa.2009.ap08746
+    `https://doi.org/10.1198/jasa.2009.ap08746
+    <https://doi.org/10.1198/jasa.2009.ap08746>`__
 
     Wolfe, P. (1976). Finding the nearest point in a polytope. *Mathematical
-    Programming*, 11, 128-149. https://doi.org/10.1007/BF01580381
+    Programming*, 11, 128-149. `https://doi.org/10.1007/BF01580381
+    <https://doi.org/10.1007/BF01580381>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -15061,11 +15293,13 @@ def trndrr(y: Any, x: Any = None, expo: Any = None, seas: Any = None, alt: Any =
 
     Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau.
     *Journal of the American Statistical Association*, 63(324), 1379-1389.
-    https://doi.org/10.1080/01621459.1968.10480934
+    `https://doi.org/10.1080/01621459.1968.10480934
+    <https://doi.org/10.1080/01621459.1968.10480934>`__
 
     Hamed, K. H. and Rao, A. R. (1998). A modified Mann-Kendall trend test for
     autocorrelated data. *Journal of Hydrology*, 204(1-4), 182-196.
-    https://doi.org/10.1016/S0022-1694(97)00125-X
+    `https://doi.org/10.1016/S0022-1694(97)00125-X
+    <https://doi.org/10.1016/S0022-1694(97)00125-X>`__
 
     .. rdoc end
 
@@ -15282,17 +15516,21 @@ def wcbx(y: Any, unit: Any, time: Any, trt: Any = None, adj: Any = None, clus: A
 
     Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-based
     improvements for inference with clustered errors. *Review of Economics and
-    Statistics*, 90(3), 414-427. https://doi.org/10.1162/rest.90.3.414
+    Statistics*, 90(3), 414-427. `https://doi.org/10.1162/rest.90.3.414
+    <https://doi.org/10.1162/rest.90.3.414>`__
 
     Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors.
-    *Canadian Journal of Economics*, 56(3), 839-858. https://doi.org/10.1111/caje.12661
+    *Canadian Journal of Economics*, 56(3), 839-858.
+    `https://doi.org/10.1111/caje.12661 <https://doi.org/10.1111/caje.12661>`__
 
     Burlig, F., Preonas, L. and Woerman, M. (2020). Panel data and experimental design.
     *Journal of Development Economics*, 144, 102458.
-    https://doi.org/10.1016/j.jdeveco.2020.102458
+    `https://doi.org/10.1016/j.jdeveco.2020.102458
+    <https://doi.org/10.1016/j.jdeveco.2020.102458>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -15378,7 +15616,8 @@ def wystep(obs: Any, null: Any) -> Any:
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -15557,16 +15796,19 @@ def yoypx(x: Any, prd: Any, by: Any = None, lag: Any = 1, units: Any = "count", 
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Przyborowski, J. and Wilenski, H. (1940). Homogeneity of results in testing samples
     from Poisson series. *Biometrika*, 31(3-4), 313-323.
-    https://doi.org/10.1093/biomet/31.3-4.313
+    `https://doi.org/10.1093/biomet/31.3-4.313
+    <https://doi.org/10.1093/biomet/31.3-4.313>`__
 
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
     Statistical Society: Series B (Methodological)*, 57(1), 289-300.
-    https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    `https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>`__
 
     .. rdoc end
 
@@ -15827,17 +16069,22 @@ def pedlr(ped: Any, geno: Any, freq: Any, alt: Any = None, mut: Any = "none", ra
     **References**
 
     Elston, R. C. and Stewart, J. (1971). A general model for the genetic analysis of
-    pedigree data. *Human Heredity*, 21(6), 523-542. https://doi.org/10.1159/000152448
+    pedigree data. *Human Heredity*, 21(6), 523-542. `https://doi.org/10.1159/000152448
+    <https://doi.org/10.1159/000152448>`__
 
     Egeland, T., Mostad, P. F., Mevag, B. and Stenersen, M. (2000). Beyond traditional
     paternity and identification cases. *Forensic Science International*, 110(1),
-    47-59. https://doi.org/10.1016/S0379-0738(00)00147-X
+    47-59. `https://doi.org/10.1016/S0379-0738(00)00147-X
+    <https://doi.org/10.1016/S0379-0738(00)00147-X>`__
 
     Lauritzen, S. L. and Sheehan, N. A. (2003). Graphical models for genetic analyses.
-    *Statistical Science*, 18(4), 489-514. https://doi.org/10.1214/ss/1081443232
+    *Statistical Science*, 18(4), 489-514. `https://doi.org/10.1214/ss/1081443232
+    <https://doi.org/10.1214/ss/1081443232>`__
 
     Simonsson, I. and Mostad, P. (2016). Stationary mutation models. *Forensic Science
-    International: Genetics*, 23, 217-225. https://doi.org/10.1016/j.fsigen.2016.04.005
+    International: Genetics*, 23, 217-225.
+    `https://doi.org/10.1016/j.fsigen.2016.04.005
+    <https://doi.org/10.1016/j.fsigen.2016.04.005>`__
 
     Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
@@ -16016,17 +16263,20 @@ def gmixlr(peaks: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = Non
 
     Cowell, R. G., Graversen, T., Lauritzen, S. L. and Mortera, J. (2015). Analysis of
     forensic DNA mixtures with artefacts. *Journal of the Royal Statistical Society
-    Series C: Applied Statistics*, 64(1), 1-48. https://doi.org/10.1111/rssc.12071
+    Series C: Applied Statistics*, 64(1), 1-48. `https://doi.org/10.1111/rssc.12071
+    <https://doi.org/10.1111/rssc.12071>`__
 
     Bleka, O., Storvik, G. and Gill, P. (2016). EuroForMix: An open source software
     based on a continuous model to evaluate STR DNA profiles from a mixture of
     contributors with artefacts. *Forensic Science International: Genetics*, 21, 35-44.
-    https://doi.org/10.1016/j.fsigen.2015.11.008
+    `https://doi.org/10.1016/j.fsigen.2015.11.008
+    <https://doi.org/10.1016/j.fsigen.2015.11.008>`__
 
     Balding, D. J. and Nichols, R. A. (1994). DNA profile match probability
     calculation: how to allow for population stratification, relatedness, database
     selection and single bands. *Forensic Science International*, 64(2-3), 125-140.
-    https://doi.org/10.1016/0379-0738(94)90222-4
+    `https://doi.org/10.1016/0379-0738(94)90222-4
+    <https://doi.org/10.1016/0379-0738(94)90222-4>`__
 
     Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
@@ -16157,15 +16407,16 @@ def cmpsc(a: Any, b: Any, len: Any = 50, npeaks: Any = (5, 3, 1), tx: Any = 25,
     Chen, Z., Chu, W., Soons, J. A., Thompson, R. M., Song, J. and Zhao, X. (2019).
     Fired bullet signature correlation using the Congruent Matching Profile Segments
     (CMPS) method. *Forensic Science International*, 305, 109964.
-    https://doi.org/10.1016/j.forsciint.2019.109964
+    `https://doi.org/10.1016/j.forsciint.2019.109964
+    <https://doi.org/10.1016/j.forsciint.2019.109964>`__
 
     Ju, W. and Hofmann, H. (2022). An open-source implementation of the CMPS algorithm
     for assessing similarity of bullets. *The R Journal*, 14(2), 268-287.
-    https://doi.org/10.32614/RJ-2022-035
+    `https://doi.org/10.32614/RJ-2022-035 <https://doi.org/10.32614/RJ-2022-035>`__
 
     Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of bullet land
     impressions. *The Annals of Applied Statistics*, 11(4), 2332-2356.
-    https://doi.org/10.1214/17-AOAS1080
+    `https://doi.org/10.1214/17-AOAS1080 <https://doi.org/10.1214/17-AOAS1080>`__
 
     VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
     introduction to firearms examination for researchers in statistics. In Banks, D.,
@@ -16321,30 +16572,34 @@ def thrtst(stops: Any, srch: Any, hits: Any, grp: Any, area: Any = None, off: An
 
     Knowles, J., Persico, N. and Todd, P. (2001). Racial bias in motor vehicle
     searches: theory and evidence. *Journal of Political Economy*, 109(1), 203-229.
-    https://doi.org/10.1086/318603
+    `https://doi.org/10.1086/318603 <https://doi.org/10.1086/318603>`__
 
     Anwar, S. and Fang, H. (2006). An alternative test of racial prejudice in motor
     vehicle searches: theory and evidence. *American Economic Review*, 96(1), 127-151.
-    https://doi.org/10.1257/000282806776157579
+    `https://doi.org/10.1257/000282806776157579
+    <https://doi.org/10.1257/000282806776157579>`__
 
     Simoiu, C., Corbett-Davies, S. and Goel, S. (2017). The problem of
     infra-marginality in outcome tests for discrimination. *The Annals of Applied
-    Statistics*, 11(3), 1193-1216. https://doi.org/10.1214/17-AOAS1058
+    Statistics*, 11(3), 1193-1216. `https://doi.org/10.1214/17-AOAS1058
+    <https://doi.org/10.1214/17-AOAS1058>`__
 
     Pierson, E., Corbett-Davies, S. and Goel, S. (2017). Fast threshold tests for
     detecting discrimination. arXiv:1702.08536.
-    https://doi.org/10.48550/arXiv.1702.08536
+    `https://doi.org/10.48550/arXiv.1702.08536
+    <https://doi.org/10.48550/arXiv.1702.08536>`__
 
     Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A. and Rubin, D.
     B. (2013). *Bayesian Data Analysis*, 3rd ed. Chapman and Hall/CRC.
-    https://doi.org/10.1201/b16018
+    `https://doi.org/10.1201/b16018 <https://doi.org/10.1201/b16018>`__
 
     Hoffman, M. D. and Gelman, A. (2014). The No-U-Turn sampler: adaptively setting
     path lengths in Hamiltonian Monte Carlo. *Journal of Machine Learning Research*,
     15, 1593-1623.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -16452,16 +16707,18 @@ def ibench(y: Any, off: Any, x: Any = None, minn: Any = 20, fdr: Any = 0.05, dr:
     Ridgeway, G. and MacDonald, J. M. (2009). Doubly robust internal benchmarking and
     false discovery rates for detecting racial bias in police stops. *Journal of the
     American Statistical Association*, 104(486), 661-668.
-    https://doi.org/10.1198/jasa.2009.0034
+    `https://doi.org/10.1198/jasa.2009.0034 <https://doi.org/10.1198/jasa.2009.0034>`__
 
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
     Statistical Society, Series B*, 57(1), 289-300.
-    https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    `https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>`__
 
     Efron, B. (2004). Large-scale simultaneous hypothesis testing: the choice of a null
     hypothesis. *Journal of the American Statistical Association*, 99(465), 96-104.
-    https://doi.org/10.1198/016214504000000089
+    `https://doi.org/10.1198/016214504000000089
+    <https://doi.org/10.1198/016214504000000089>`__
 
     .. rdoc end
 
@@ -16582,13 +16839,15 @@ def lnroc(tp: Any, pick: Any, conf: Any, proc: Any = None, size: Any = None, far
     Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver operating
     characteristic analysis of eyewitness memory: comparing the diagnostic accuracy of
     simultaneous versus sequential lineups. *Journal of Experimental Psychology:
-    Applied*, 18(4), 361-376. https://doi.org/10.1037/a0030609
+    Applied*, 18(4), 361-376. `https://doi.org/10.1037/a0030609
+    <https://doi.org/10.1037/a0030609>`__
 
     Mickes, L. (2015). Receiver operating characteristic analysis and
     confidence-accuracy characteristic analysis in investigations of system variables
     and estimator variables that affect eyewitness memory. *Journal of Applied Research
     in Memory and Cognition*, 4(2), 93-102.
-    https://doi.org/10.1016/j.jarmac.2015.01.003
+    `https://doi.org/10.1016/j.jarmac.2015.01.003
+    <https://doi.org/10.1016/j.jarmac.2015.01.003>`__
 
     Smith, A. M., Lampinen, J. M., Wells, G. L., Smalarz, L. and Mackovichova, S.
     (2019). Deviation from perfect performance measures the diagnostic utility of
@@ -16668,25 +16927,29 @@ def lnsize(choice: Any, k: Any = None, susp: Any = 1, level: Any = 0.95) -> Any:
 
     Malpass, R. S. (1981). Effective size and defendant bias in eyewitness
     identification lineups. *Law and Human Behavior*, 5(4), 299-309.
-    https://doi.org/10.1007/BF01044945
+    `https://doi.org/10.1007/BF01044945 <https://doi.org/10.1007/BF01044945>`__
 
     Tredoux, C. G. (1996). *Evaluating the Fairness of Identification Parades with
     Measures of Facial Similarity*. PhD thesis, Department of Psychology, University of
-    Cape Town. https://hdl.handle.net/11427/21840
+    Cape Town. `https://hdl.handle.net/11427/21840
+    <https://hdl.handle.net/11427/21840>`__
 
     Tredoux, C. G. (1998). Statistical inference on measures of lineup fairness. *Law
-    and Human Behavior*, 22(2), 217-237. https://doi.org/10.1023/A:1025746220886
+    and Human Behavior*, 22(2), 217-237. `https://doi.org/10.1023/A:1025746220886
+    <https://doi.org/10.1023/A:1025746220886>`__
 
     Tredoux, C. (1999). Statistical considerations when determining measures of lineup
     size and lineup bias. *Applied Cognitive Psychology*, 13(S1), S9-S26.
-    https://doi.org/10.1002/(SICI)1099-0720(199911)13:1+<S9::AID-ACP634>3.0.CO;2-1
+    `https://doi.org/10.1002/(SICI)1099-0720(199911)13:1+%3CS9::AID-ACP634%3E3.0.CO;2-1
+    <https://doi.org/10.1002/(SICI)1099-0720(199911)13:1+%3CS9::AID-ACP634%3E3.0.CO;2-1>`__
 
     Agresti, A. and Agresti, B. F. (1978). Statistical analysis of qualitative
-    variation. *Sociological Methodology*, 9, 204-237. https://doi.org/10.2307/270810
+    variation. *Sociological Methodology*, 9, 204-237. `https://doi.org/10.2307/270810
+    <https://doi.org/10.2307/270810>`__
 
     Wells, G. L., Leippe, M. R. and Ostrom, T. M. (1979). Guidelines for empirically
     assessing the fairness of a lineup. *Law and Human Behavior*, 3(4), 285-293.
-    https://doi.org/10.1007/BF01039807
+    `https://doi.org/10.1007/BF01039807 <https://doi.org/10.1007/BF01039807>`__
 
     .. rdoc end
 
@@ -16774,11 +17037,13 @@ def rptvic(id: Any, t: Any = None, pop: Any = None, brk: Any = None, w: Any = No
 
     Trickett, A., Osborn, D. R., Seymour, J. and Pease, K. (1992). What is different
     about high crime areas? *The British Journal of Criminology*, 32(1), 81-89.
-    https://doi.org/10.1093/oxfordjournals.bjc.a048181
+    `https://doi.org/10.1093/oxfordjournals.bjc.a048181
+    <https://doi.org/10.1093/oxfordjournals.bjc.a048181>`__
 
     Johnson, S. D. (2008). Repeat burglary victimisation: a tale of two theories.
     *Journal of Experimental Criminology*, 4(3), 215-240.
-    https://doi.org/10.1007/s11292-008-9055-3
+    `https://doi.org/10.1007/s11292-008-9055-3
+    <https://doi.org/10.1007/s11292-008-9055-3>`__
 
     Farrell, G. and Pease, K. (1993). *Once Bitten, Twice Bitten: Repeat Victimisation
     and its Implications for Crime Prevention*. Crime Prevention Unit Series Paper 46.
@@ -16858,7 +17123,8 @@ def wdqx(a: Any, b: Any, c: Any) -> Any:
 
     Bowers, K. J. and Johnson, S. D. (2003). Measuring the geographical displacement
     and diffusion of benefit effects of crime prevention activity. *Journal of
-    Quantitative Criminology*, 19(3), 275-301. https://doi.org/10.1023/A:1024909009240
+    Quantitative Criminology*, 19(3), 275-301. `https://doi.org/10.1023/A:1024909009240
+    <https://doi.org/10.1023/A:1024909009240>`__
 
     Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*. Tool Guide
     No. 10. Center for Problem-Oriented Policing, Arizona State University.
@@ -16947,11 +17213,12 @@ def prohs(x: Any, y: Any = None, t: Any = None, at: Any = None, win: Any = None,
 
     Bowers, K. J., Johnson, S. D. and Pease, K. (2004). Prospective hot-spotting: the
     future of crime mapping? *British Journal of Criminology*, 44(5), 641-658.
-    https://doi.org/10.1093/bjc/azh036
+    `https://doi.org/10.1093/bjc/azh036 <https://doi.org/10.1093/bjc/azh036>`__
 
     Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of hotspot mapping for
     predicting spatial patterns of crime. *Security Journal*, 21(1-2), 4-28.
-    https://doi.org/10.1057/palgrave.sj.8350066
+    `https://doi.org/10.1057/palgrave.sj.8350066
+    <https://doi.org/10.1057/palgrave.sj.8350066>`__
 
     .. rdoc end
 
@@ -17047,7 +17314,8 @@ def lnkpr(x: Any, y: Any = None, t: Any = None, series: Any = None, mo: Any = No
 
     Bennell, C. and Canter, D. V. (2002). Linking commercial burglaries by modus
     operandi: tests using regression and ROC analysis. *Science & Justice*, 42(3),
-    153-164. https://doi.org/10.1016/S1355-0306(02)71820-0
+    153-164. `https://doi.org/10.1016/S1355-0306(02)71820-0
+    <https://doi.org/10.1016/S1355-0306(02)71820-0>`__
 
     .. rdoc end
 
@@ -17116,7 +17384,8 @@ def spcure(time: Any, event: Any, x: Any = None, dist: Any = "weibull", level: A
 
     Schmidt, P. and Witte, A. D. (1989). Predicting criminal recidivism using 'split
     population' survival time models. *Journal of Econometrics*, 40(1), 141-159.
-    https://doi.org/10.1016/0304-4076(89)90034-1
+    `https://doi.org/10.1016/0304-4076(89)90034-1
+    <https://doi.org/10.1016/0304-4076(89)90034-1>`__
 
     Maltz, M. D. (1984). *Recidivism*. Academic Press, Orlando.
 
@@ -17180,7 +17449,8 @@ def apcie(y: Any, expo: Any, level: Any = 0.95, maxit: Any = 100) -> Any:
     Yang, Y., Fu, W. J. and Land, K. C. (2004). A methodological comparison of
     age-period-cohort models: the intrinsic estimator and conventional generalized
     linear models. *Sociological Methodology*, 34(1), 75-110.
-    https://doi.org/10.1111/j.0081-1750.2004.00148.x
+    `https://doi.org/10.1111/j.0081-1750.2004.00148.x
+    <https://doi.org/10.1111/j.0081-1750.2004.00148.x>`__
 
     .. rdoc end
 
@@ -17273,14 +17543,17 @@ def hsacc(pred: Any, obs: Any, area: Any = None, top: Any = 0.1, prev: Any = Non
 
     Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of hotspot mapping for
     predicting spatial patterns of crime. *Security Journal*, 21(1-2), 4-28.
-    https://doi.org/10.1057/palgrave.sj.8350066
+    `https://doi.org/10.1057/palgrave.sj.8350066
+    <https://doi.org/10.1057/palgrave.sj.8350066>`__
 
     Levine, N. (2008). The "hottest" part of a hotspot: comments on "The utility of
     hotspot mapping for predicting spatial patterns of crime". *Security Journal*,
-    21(4), 295-302. https://doi.org/10.1057/sj.2008.5
+    21(4), 295-302. `https://doi.org/10.1057/sj.2008.5
+    <https://doi.org/10.1057/sj.2008.5>`__
 
     Drawve, G. (2016). A metric comparison of predictive hot spot techniques and RTM.
-    *Justice Quarterly*, 33(3), 369-397. https://doi.org/10.1080/07418825.2014.904393
+    *Justice Quarterly*, 33(3), 369-397. `https://doi.org/10.1080/07418825.2014.904393
+    <https://doi.org/10.1080/07418825.2014.904393>`__
 
     .. rdoc end
 
@@ -17388,7 +17661,8 @@ def mtrbnd(y: Any, z: Any, ylo: Any = 0, yhi: Any = 1, assume: Any = "both", w: 
 
     Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental variables: with an
     application to the returns to schooling. *Econometrica*, 68(4), 997-1010.
-    https://doi.org/10.1111/1468-0262.00144
+    `https://doi.org/10.1111/1468-0262.00144
+    <https://doi.org/10.1111/1468-0262.00144>`__
 
     .. rdoc end
 
@@ -17547,21 +17821,24 @@ def ltrlrng(x: Any, W: Any, model: Any = None, m: Any = 1, navsd: Any = 0) -> An
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -17708,21 +17985,24 @@ def swpwdth(x: Any, p: Any) -> Any:
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -17891,21 +18171,24 @@ def srchpod(coverage: Any = None, model: Any = None, m: Any = 1, W: Any = None, 
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18072,21 +18355,24 @@ def pswppod(W: Any, S: Any, model: Any = None, m: Any = 1, navsd: Any = 0, npts:
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18238,21 +18524,24 @@ def srchscs(poc: Any, pod: Any) -> Any:
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18424,21 +18713,24 @@ def datumpmap(xedg: Any, yedg: Any, datum: Any = None, center: Any = (0, 0), sig
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18595,21 +18887,24 @@ def optcrcsrch(sigma: Any, W: Any, effort: Any) -> Any:
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18775,21 +19070,24 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
     Group, Office of the Chief of Naval Operations.
 
     Koopman, B. O. (1956). The theory of search. I. Kinematic bases. Operations
-    Research 4(3), 324-346. https://doi.org/10.1287/opre.4.3.324
+    Research 4(3), 324-346. `https://doi.org/10.1287/opre.4.3.324
+    <https://doi.org/10.1287/opre.4.3.324>`__
 
     Koopman, B. O. (1956). The theory of search. II. Target detection. Operations
-    Research 4(5), 503-531. https://doi.org/10.1287/opre.4.5.503
+    Research 4(5), 503-531. `https://doi.org/10.1287/opre.4.5.503
+    <https://doi.org/10.1287/opre.4.5.503>`__
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Frost, J. R. (1996). The Theory of Search: A Simplified Explanation. Soza and
     Company and U.S. Coast Guard Office of Search and Rescue.
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     Mathematics of Computation 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Stone, L. D. (1975). Theory of Optimal Search. Academic Press.
 
@@ -18875,7 +19173,7 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 
     Koopman, B. O. (1957). The theory of search. III. The optimum distribution of
     searching effort. Operations Research 5(5), 613-626.
-    https://doi.org/10.1287/opre.5.5.613
+    `https://doi.org/10.1287/opre.5.5.613 <https://doi.org/10.1287/opre.5.5.613>`__
 
     Brent, R. P. (1973). Algorithms for Minimization without Derivatives.
     Prentice-Hall. Chapter 5.
@@ -19085,13 +19383,14 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -19108,12 +19407,14 @@ def pgsig(x: Any, stab: Any = None, set: Any = None) -> Any:
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -19279,13 +19580,14 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -19302,12 +19604,14 @@ def briggs(x: Any, u: Any, diam: Any, exitvel: Any, stktmp: Any, ambtmp: Any, st
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -19463,13 +19767,14 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -19486,12 +19791,14 @@ def gplume(q: Any, u: Any, h: Any, rcpt: Any, stab: Any = None, set: Any = None,
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -19648,13 +19955,14 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -19671,12 +19979,14 @@ def gspuff(mass: Any, u: Any, h: Any, rcpt: Any, t: Any, stab: Any = None, set: 
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -19836,13 +20146,14 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -19859,12 +20170,14 @@ def advdif2d(c0: Any, u: Any, v: Any, kx: Any, ky: Any, dx: Any, dy: Any, dt: An
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -20028,13 +20341,14 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Briggs, G. A. (1973). *Diffusion Estimation for Small Emissions*. ATDL Contribution
     File No. 79. Oak Ridge, TN: Atmospheric Turbulence and Diffusion Laboratory.
@@ -20051,12 +20365,14 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
 
     Thomson, D. J. (1987). Criteria for the selection of stochastic models of particle
     trajectories in turbulent flows. *Journal of Fluid Mechanics*, 180, 529-556.
-    https://doi.org/10.1017/S0022112087001940
+    `https://doi.org/10.1017/S0022112087001940
+    <https://doi.org/10.1017/S0022112087001940>`__
 
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -20238,36 +20554,41 @@ def crfpm25(expo: Any, y: Any = None, refconc: Any = 5.8) -> Any:
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause and
     cause-specific mortality: a systematic review and meta-analysis. *Environment
-    International*, 143, 105974. https://doi.org/10.1016/j.envint.2020.105974
+    International*, 143, 105974. `https://doi.org/10.1016/j.envint.2020.105974
+    <https://doi.org/10.1016/j.envint.2020.105974>`__
 
     Huangfu, P. and Atkinson, R. (2020). Long-term exposure to NO2 and O3 and all-cause
     and respiratory mortality: a systematic review and meta-analysis. *Environment
-    International*, 144, 105998. https://doi.org/10.1016/j.envint.2020.105998
+    International*, 144, 105998. `https://doi.org/10.1016/j.envint.2020.105998
+    <https://doi.org/10.1016/j.envint.2020.105998>`__
 
     Khreis, H., Kelly, C., Tate, J., Parslow, R., Lucas, K. and Nieuwenhuijsen, M.
     (2017). Exposure to traffic-related air pollution and risk of development of
     childhood asthma: a systematic review and meta-analysis. *Environment
-    International*, 100, 1-31. https://doi.org/10.1016/j.envint.2016.11.012
+    International*, 100, 1-31. `https://doi.org/10.1016/j.envint.2016.11.012
+    <https://doi.org/10.1016/j.envint.2016.11.012>`__
 
     GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk factors in 204
     countries and territories, 1990-2019: a systematic analysis for the Global Burden
     of Disease Study 2019. *The Lancet*, 396(10258), 1223-1249.
-    https://doi.org/10.1016/S0140-6736(20)30752-2
+    `https://doi.org/10.1016/S0140-6736(20)30752-2
+    <https://doi.org/10.1016/S0140-6736(20)30752-2>`__
 
     Burnett, R. T., Pope, C. A., Ezzati, M. and others (2014). An integrated risk
     function for estimating the global burden of disease attributable to ambient fine
     particulate matter exposure. *Environmental Health Perspectives*, 122(4), 397-403.
-    https://doi.org/10.1289/ehp.1307049
+    `https://doi.org/10.1289/ehp.1307049 <https://doi.org/10.1289/ehp.1307049>`__
 
     World Health Organization (2021). *WHO Global Air Quality Guidelines: Particulate
     Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon
@@ -20386,36 +20707,41 @@ def crfno2(expo: Any, y: Any = None, refconc: Any = 10, betaper10: Any = None) -
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper. Published as Herrnstadt, E., Heyes, A.,
     Muehlegger, E. and Saberian, S. (2021). Air pollution and criminal activity:
     microgeographic evidence from Chicago. *American Economic Journal: Applied
-    Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Chen, J. and Hoek, G. (2020). Long-term exposure to PM and all-cause and
     cause-specific mortality: a systematic review and meta-analysis. *Environment
-    International*, 143, 105974. https://doi.org/10.1016/j.envint.2020.105974
+    International*, 143, 105974. `https://doi.org/10.1016/j.envint.2020.105974
+    <https://doi.org/10.1016/j.envint.2020.105974>`__
 
     Huangfu, P. and Atkinson, R. (2020). Long-term exposure to NO2 and O3 and all-cause
     and respiratory mortality: a systematic review and meta-analysis. *Environment
-    International*, 144, 105998. https://doi.org/10.1016/j.envint.2020.105998
+    International*, 144, 105998. `https://doi.org/10.1016/j.envint.2020.105998
+    <https://doi.org/10.1016/j.envint.2020.105998>`__
 
     Khreis, H., Kelly, C., Tate, J., Parslow, R., Lucas, K. and Nieuwenhuijsen, M.
     (2017). Exposure to traffic-related air pollution and risk of development of
     childhood asthma: a systematic review and meta-analysis. *Environment
-    International*, 100, 1-31. https://doi.org/10.1016/j.envint.2016.11.012
+    International*, 100, 1-31. `https://doi.org/10.1016/j.envint.2016.11.012
+    <https://doi.org/10.1016/j.envint.2016.11.012>`__
 
     GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk factors in 204
     countries and territories, 1990-2019: a systematic analysis for the Global Burden
     of Disease Study 2019. *The Lancet*, 396(10258), 1223-1249.
-    https://doi.org/10.1016/S0140-6736(20)30752-2
+    `https://doi.org/10.1016/S0140-6736(20)30752-2
+    <https://doi.org/10.1016/S0140-6736(20)30752-2>`__
 
     Burnett, R. T., Pope, C. A., Ezzati, M. and others (2014). An integrated risk
     function for estimating the global burden of disease attributable to ambient fine
     particulate matter exposure. *Environmental Health Perspectives*, 122(4), 397-403.
-    https://doi.org/10.1289/ehp.1307049
+    `https://doi.org/10.1289/ehp.1307049 <https://doi.org/10.1289/ehp.1307049>`__
 
     World Health Organization (2021). *WHO Global Air Quality Guidelines: Particulate
     Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon
@@ -20570,7 +20896,8 @@ def mortdisp(expdel: Any, pop: Any, brate: Any, betaperunit: Any, rare: Any = Fa
     Anenberg, S. C., Horowitz, L. W., Tong, D. Q. and West, J. J. (2010). An estimate
     of the global burden of anthropogenic ozone and fine particulate matter on
     premature human mortality using atmospheric modeling. *Environmental Health
-    Perspectives*, 118(9), 1189-1195. https://doi.org/10.1289/ehp.0901220
+    Perspectives*, 118(9), 1189-1195. `https://doi.org/10.1289/ehp.0901220
+    <https://doi.org/10.1289/ehp.0901220>`__
 
     .. rdoc end
 
@@ -20655,7 +20982,8 @@ def polbrdn(expomean: Any, expoprev: Any, brate: Any, pop: Any, poll: Any = None
     GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk factors in 204
     countries and territories, 1990-2019: a systematic analysis for the Global Burden
     of Disease Study 2019. *The Lancet*, 396(10258), 1223-1249.
-    https://doi.org/10.1016/S0140-6736(20)30752-2
+    `https://doi.org/10.1016/S0140-6736(20)30752-2
+    <https://doi.org/10.1016/S0140-6736(20)30752-2>`__
 
     .. rdoc end
 
@@ -20785,7 +21113,8 @@ def expconcidx(data: Any, expo: Any, income: Any) -> Any:
 
     Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the measurement of
     inequalities in health. *Social Science and Medicine*, 33(5), 545-557.
-    https://doi.org/10.1016/0277-9536(91)90212-U
+    `https://doi.org/10.1016/0277-9536(91)90212-U
+    <https://doi.org/10.1016/0277-9536(91)90212-U>`__
 
     .. rdoc end
 
@@ -20865,7 +21194,8 @@ def onlsmry(x: Any = None) -> Any:
 
     Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for computing the
     sample variance: analysis and recommendations. The American Statistician 37(3),
-    242-247. https://doi.org/10.1080/00031305.1983.10483115
+    242-247. `https://doi.org/10.1080/00031305.1983.10483115
+    <https://doi.org/10.1080/00031305.1983.10483115>`__
 
     .. rdoc end
 
@@ -20946,7 +21276,8 @@ def smryupd(acc: Any, x: Any) -> Any:
 
     Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for computing the
     sample variance: analysis and recommendations. The American Statistician 37(3),
-    242-247. https://doi.org/10.1080/00031305.1983.10483115
+    242-247. `https://doi.org/10.1080/00031305.1983.10483115
+    <https://doi.org/10.1080/00031305.1983.10483115>`__
 
     .. rdoc end
 
@@ -21026,7 +21357,8 @@ def smrymrg(a: Any, b: Any) -> Any:
 
     Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for computing the
     sample variance: analysis and recommendations. The American Statistician 37(3),
-    242-247. https://doi.org/10.1080/00031305.1983.10483115
+    242-247. `https://doi.org/10.1080/00031305.1983.10483115
+    <https://doi.org/10.1080/00031305.1983.10483115>`__
 
     .. rdoc end
 
@@ -21104,7 +21436,8 @@ def smrystat(acc: Any) -> Any:
 
     Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for computing the
     sample variance: analysis and recommendations. The American Statistician 37(3),
-    242-247. https://doi.org/10.1080/00031305.1983.10483115
+    242-247. `https://doi.org/10.1080/00031305.1983.10483115
+    <https://doi.org/10.1080/00031305.1983.10483115>`__
 
     .. rdoc end
 
@@ -21166,10 +21499,12 @@ def rsvidx(n: Any, k: Any, seed: Any = 42) -> Any:
     **References**
 
     Vitter, J. S. (1985). Random sampling with a reservoir. ACM Transactions on
-    Mathematical Software 11(1), 37-57. https://doi.org/10.1145/3147.3165
+    Mathematical Software 11(1), 37-57. `https://doi.org/10.1145/3147.3165
+    <https://doi.org/10.1145/3147.3165>`__
 
     Lemire, D. (2019). Fast random integer generation in an interval. ACM Transactions
-    on Modeling and Computer Simulation 29(1), 3. https://doi.org/10.1145/3230636
+    on Modeling and Computer Simulation 29(1), 3. `https://doi.org/10.1145/3230636
+    <https://doi.org/10.1145/3230636>`__
 
     .. rdoc end
 
@@ -21231,10 +21566,12 @@ def rsvsmp(x: Any, k: Any, seed: Any = 42) -> Any:
     **References**
 
     Vitter, J. S. (1985). Random sampling with a reservoir. ACM Transactions on
-    Mathematical Software 11(1), 37-57. https://doi.org/10.1145/3147.3165
+    Mathematical Software 11(1), 37-57. `https://doi.org/10.1145/3147.3165
+    <https://doi.org/10.1145/3147.3165>`__
 
     Lemire, D. (2019). Fast random integer generation in an interval. ACM Transactions
-    on Modeling and Computer Simulation 29(1), 3. https://doi.org/10.1145/3230636
+    on Modeling and Computer Simulation 29(1), 3. `https://doi.org/10.1145/3230636
+    <https://doi.org/10.1145/3230636>`__
 
     .. rdoc end
 
@@ -21312,7 +21649,8 @@ def dstnskch(x: Any, p: Any = 14, regstr: Any = None) -> Any:
     Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007). HyperLogLog: the
     analysis of a near-optimal cardinality estimation algorithm. *Discrete Mathematics
     and Theoretical Computer Science*, DMTCS Proceedings vol. AH (Analysis of
-    Algorithms 2007), 137-156. https://doi.org/10.46298/dmtcs.3545
+    Algorithms 2007), 137-156. `https://doi.org/10.46298/dmtcs.3545
+    <https://doi.org/10.46298/dmtcs.3545>`__
 
     .. rdoc end
 
@@ -21386,7 +21724,8 @@ def dstncnt(regstr: Any) -> Any:
     Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007). HyperLogLog: the
     analysis of a near-optimal cardinality estimation algorithm. *Discrete Mathematics
     and Theoretical Computer Science*, DMTCS Proceedings vol. AH (Analysis of
-    Algorithms 2007), 137-156. https://doi.org/10.46298/dmtcs.3545
+    Algorithms 2007), 137-156. `https://doi.org/10.46298/dmtcs.3545
+    <https://doi.org/10.46298/dmtcs.3545>`__
 
     .. rdoc end
 
@@ -21461,7 +21800,8 @@ def skchmrg(a: Any, b: Any) -> Any:
     Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007). HyperLogLog: the
     analysis of a near-optimal cardinality estimation algorithm. *Discrete Mathematics
     and Theoretical Computer Science*, DMTCS Proceedings vol. AH (Analysis of
-    Algorithms 2007), 137-156. https://doi.org/10.46298/dmtcs.3545
+    Algorithms 2007), 137-156. `https://doi.org/10.46298/dmtcs.3545
+    <https://doi.org/10.46298/dmtcs.3545>`__
 
     .. rdoc end
 
@@ -21737,7 +22077,7 @@ def indgap(data: Any, grp: Any, est: Any, lower: Any, upper: Any, ref: Any = "No
 
     Carroll SR, Garba I, Figueroa-Rodriguez OL, et al. (2020). The CARE Principles for
     Indigenous Data Governance. Data Science Journal 19:43.
-    https://doi.org/10.5334/dsj-2020-043
+    `https://doi.org/10.5334/dsj-2020-043 <https://doi.org/10.5334/dsj-2020-043>`__
 
     .. rdoc end
 
@@ -21797,11 +22137,13 @@ def genexpo(parent: Any, gparent: Any, partial: Any = "na") -> Any:
     McQuaid RJ, Bombay A, McInnis OA, Humeny C, Matheson K, Anisman H (2017). Suicide
     ideation and attempts among First Nations peoples living on-reserve in Canada: the
     intergenerational and cumulative effects of Indian Residential Schools. Canadian
-    Journal of Psychiatry 62(6):422-430. https://doi.org/10.1177/0706743717702075
+    Journal of Psychiatry 62(6):422-430. `https://doi.org/10.1177/0706743717702075
+    <https://doi.org/10.1177/0706743717702075>`__
 
     Bombay A, Matheson K, Anisman H (2014). The intergenerational effects of Indian
     Residential Schools: implications for the concept of historical trauma.
-    Transcultural Psychiatry 51(3):320-338. https://doi.org/10.1177/1363461513503380
+    Transcultural Psychiatry 51(3):320-338. `https://doi.org/10.1177/1363461513503380
+    <https://doi.org/10.1177/1363461513503380>`__
 
     .. rdoc end
 
@@ -22246,11 +22588,13 @@ def connassoc(data: Any, place: Any, x: Any, y: Any, xlo: Any = None, xup: Any =
 
     Mashford-Pringle A, Stewart SL (2019). Akiikaa (it is the land): exploring
     land-based experiences with university students in Ontario. Global Health Promotion
-    26(3_suppl):64-72. https://doi.org/10.1177/1757975919828722
+    26(3_suppl):64-72. `https://doi.org/10.1177/1757975919828722
+    <https://doi.org/10.1177/1757975919828722>`__
 
     Mashford-Pringle A (2016). Aboriginal health and Aboriginal education are
     interconnected. Research in the Sociology of Health Care 34:85-96.
-    https://doi.org/10.1108/s0275-495920160000034005
+    `https://doi.org/10.1108/s0275-495920160000034005
+    <https://doi.org/10.1108/s0275-495920160000034005>`__
 
     .. rdoc end
 
@@ -22488,10 +22832,12 @@ def frmaud(x: Any) -> Any:
 
     Walter M (2016). Data politics and Indigenous representation in Australian
     statistics. In Kukutai T, Taylor J (eds), Indigenous Data Sovereignty: Toward an
-    Agenda, 79-97. ANU Press. https://doi.org/10.22459/caepr38.11.2016.05
+    Agenda, 79-97. ANU Press. `https://doi.org/10.22459/caepr38.11.2016.05
+    <https://doi.org/10.22459/caepr38.11.2016.05>`__
 
     Walter M, Andersen C (2013). Indigenous Statistics: A Quantitative Research
-    Methodology. Left Coast Press, Walnut Creek, CA. Reissued by Routledge, New York, 2016. https://doi.org/10.4324/9781315426570
+    Methodology. Left Coast Press, Walnut Creek, CA. Reissued by Routledge, New York, 2016. `https://doi.org/10.4324/9781315426570
+    <https://doi.org/10.4324/9781315426570>`__
 
     .. rdoc end
 
@@ -22572,7 +22918,8 @@ def scests(x: Any) -> Any:
 
     Statistics Canada (2023). Self-perceived mental health of First Nations people
     living off reserve, Metis and Inuit by age group and gender. Table 41-10-0067-01.
-    https://doi.org/10.25318/4110006701-eng
+    `https://doi.org/10.25318/4110006701-eng
+    <https://doi.org/10.25318/4110006701-eng>`__
 
     .. rdoc end
 
@@ -22673,14 +23020,15 @@ def ordcmp(data: Any, grp: Any, cat: Any, est: Any, lower: Any, upper: Any, lvls
     **References**
 
     Agresti A (1980). Generalized odds ratios for ordinal data. Biometrics 36(1):59-67.
-    https://doi.org/10.2307/2530495
+    `https://doi.org/10.2307/2530495 <https://doi.org/10.2307/2530495>`__
 
     Bross IDJ (1958). How to use ridit analysis. Biometrics 14(1):18-38.
-    https://doi.org/10.2307/2527727
+    `https://doi.org/10.2307/2527727 <https://doi.org/10.2307/2527727>`__
 
     Brunner E, Munzel U (2000). The nonparametric Behrens-Fisher problem: asymptotic
     theory and a small-sample approximation. Biometrical Journal 42(1):17-25.
-    https://doi.org/10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U
+    `https://doi.org/10.1002/(SICI)1521-4036(200001)42:1%3C17::AID-BIMJ17%3E3.0.CO;2-U
+    <https://doi.org/10.1002/(SICI)1521-4036(200001)42:1%3C17::AID-BIMJ17%3E3.0.CO;2-U>`__
 
     .. rdoc end
 
@@ -22870,16 +23218,20 @@ def welprof(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, wel
 
     Stewart SL (2008). Promoting Indigenous mental health: cultural perspectives on
     healing from Native counsellors in Canada. International Journal of Health
-    Promotion and Education 46(2):49-56. https://doi.org/10.1080/14635240.2008.10708129
+    Promotion and Education 46(2):49-56.
+    `https://doi.org/10.1080/14635240.2008.10708129
+    <https://doi.org/10.1080/14635240.2008.10708129>`__
 
     Stewart S (2020). Addressing strengths and disparities in Indigenous health.
     International Journal of Indigenous Health 15(1):4.
-    https://doi.org/10.32799/ijih.v15i1.34976
+    `https://doi.org/10.32799/ijih.v15i1.34976
+    <https://doi.org/10.32799/ijih.v15i1.34976>`__
 
     Gabriel MD, Mirza S, Stewart SL (2022). Exploring mental health and holistic
     healing through the life stories of Indigenous youth who have experienced
     homelessness. International Journal of Environmental Research and Public Health
-    19(20):13402. https://doi.org/10.3390/ijerph192013402
+    19(20):13402. `https://doi.org/10.3390/ijerph192013402
+    <https://doi.org/10.3390/ijerph192013402>`__
 
     .. rdoc end
 
@@ -23010,20 +23362,24 @@ def holbal(data: Any, grp: Any, domain: Any, est: Any, lower: Any, upper: Any, w
     **References**
 
     Atkinson AB (1970). On the measurement of inequality. Journal of Economic Theory
-    2(3):244-263. https://doi.org/10.1016/0022-0531(70)90039-6
+    2(3):244-263. `https://doi.org/10.1016/0022-0531(70)90039-6
+    <https://doi.org/10.1016/0022-0531(70)90039-6>`__
 
     Carroll SR, Garba I, Figueroa-Rodriguez OL, et al. (2020). The CARE Principles for
     Indigenous Data Governance. Data Science Journal 19:43.
-    https://doi.org/10.5334/dsj-2020-043
+    `https://doi.org/10.5334/dsj-2020-043 <https://doi.org/10.5334/dsj-2020-043>`__
 
     Gabriel MD, Mirza S, Stewart SL (2022). Exploring mental health and holistic
     healing through the life stories of Indigenous youth who have experienced
     homelessness. International Journal of Environmental Research and Public Health
-    19(20):13402. https://doi.org/10.3390/ijerph192013402
+    19(20):13402. `https://doi.org/10.3390/ijerph192013402
+    <https://doi.org/10.3390/ijerph192013402>`__
 
     Stewart SL (2008). Promoting Indigenous mental health: cultural perspectives on
     healing from Native counsellors in Canada. International Journal of Health
-    Promotion and Education 46(2):49-56. https://doi.org/10.1080/14635240.2008.10708129
+    Promotion and Education 46(2):49-56.
+    `https://doi.org/10.1080/14635240.2008.10708129
+    <https://doi.org/10.1080/14635240.2008.10708129>`__
 
     .. rdoc end
 
@@ -23097,11 +23453,12 @@ def dualcont(x: Any, well: Any, distress: Any, conflvl: Any = 0.95) -> Any:
 
     Keyes CLM (2002). The mental health continuum: from languishing to flourishing in
     life. Journal of Health and Social Behavior 43(2):207-222.
-    https://doi.org/10.2307/3090197
+    `https://doi.org/10.2307/3090197 <https://doi.org/10.2307/3090197>`__
 
     Keyes CLM (2005). Mental illness and/or mental health? Investigating axioms of the
     complete state model of health. Journal of Consulting and Clinical Psychology
-    73(3):539-548. https://doi.org/10.1037/0022-006X.73.3.539
+    73(3):539-548. `https://doi.org/10.1037/0022-006X.73.3.539
+    <https://doi.org/10.1037/0022-006X.73.3.539>`__
 
     Stewart SL (2008), see ``holbal``.
 
@@ -23255,7 +23612,8 @@ def profshr(x: Any, num: Any, den: Any = None, smpfrac: Any = 0.25, deff: Any = 
 
     Wilson EB (1927). Probable inference, the law of succession, and statistical
     inference. Journal of the American Statistical Association 22(158):209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     .. rdoc end
 
@@ -23694,7 +24052,8 @@ def vgemp(x: Any, y: Any = None, v: Any = None, nbins: Any = 15, cutoff: Any = N
     **References**
 
     Matheron, G. (1963). Principles of geostatistics. *Economic Geology*, 58(8),
-    1246-1266. https://doi.org/10.2113/gsecongeo.58.8.1246
+    1246-1266. `https://doi.org/10.2113/gsecongeo.58.8.1246
+    <https://doi.org/10.2113/gsecongeo.58.8.1246>`__
 
     .. rdoc end
 
@@ -23776,7 +24135,8 @@ def vgfit(x: Any, y: Any = None, v: Any = None, model: Any = "exponential") -> A
 
     Mardia, K. V. and Marshall, R. J. (1984). Maximum likelihood estimation of models
     for residual covariance in spatial regression. *Biometrika*, 71(1), 135-146.
-    https://doi.org/10.1093/biomet/71.1.135
+    `https://doi.org/10.1093/biomet/71.1.135
+    <https://doi.org/10.1093/biomet/71.1.135>`__
 
     .. rdoc end
 
@@ -23858,10 +24218,12 @@ def okrge(x: Any, y: Any = None, v: Any = None, at: Any = None, vgm: Any = None)
     **References**
 
     Cressie, N. (1985). Fitting variogram models by weighted least squares.
-    *Mathematical Geology*, 17(5), 563-586. https://doi.org/10.1007/BF01032109
+    *Mathematical Geology*, 17(5), 563-586. `https://doi.org/10.1007/BF01032109
+    <https://doi.org/10.1007/BF01032109>`__
 
     Cressie, N. (1993). *Statistics for Spatial Data*, revised edition. Wiley, New
-    York. https://doi.org/10.1002/9781119115151
+    York. `https://doi.org/10.1002/9781119115151
+    <https://doi.org/10.1002/9781119115151>`__
 
     .. rdoc end
 
@@ -23973,7 +24335,8 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
     **References**
 
     Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for Spatial Data
-    Analysis*. Chapman and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781315275086
+    Analysis*. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315275086
+    <https://doi.org/10.1201/9781315275086>`__
 
     .. rdoc end
 
@@ -24045,7 +24408,8 @@ def krigcv(x: Any, y: Any = None, v: Any = None, nugget: Any = 0, sill: Any = 1,
     **References**
 
     Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for Spatial Data
-    Analysis*. Chapman and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781315275086
+    Analysis*. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315275086
+    <https://doi.org/10.1201/9781315275086>`__
 
     .. rdoc end
 
@@ -24116,7 +24480,8 @@ def trsurf(x: Any, y: Any = None, v: Any = None, order: Any = 2) -> Any:
     **References**
 
     Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for Spatial Data
-    Analysis*. Chapman and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781315275086
+    Analysis*. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315275086
+    <https://doi.org/10.1201/9781315275086>`__
 
     .. rdoc end
 
@@ -24208,7 +24573,8 @@ def sglmx(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
     **References**
 
     Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for Spatial Data
-    Analysis*. Chapman and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781315275086
+    Analysis*. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315275086
+    <https://doi.org/10.1201/9781315275086>`__
 
     .. rdoc end
 
@@ -24303,10 +24669,12 @@ def smixm(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
 
     Patterson, H. D. and Thompson, R. (1971). Recovery of inter-block information when
     block sizes are unequal. *Biometrika*, 58(3), 545-554.
-    https://doi.org/10.1093/biomet/58.3.545
+    `https://doi.org/10.1093/biomet/58.3.545
+    <https://doi.org/10.1093/biomet/58.3.545>`__
 
     Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for Spatial Data
-    Analysis*. Chapman and Hall/CRC, Boca Raton. https://doi.org/10.1201/9781315275086
+    Analysis*. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315275086
+    <https://doi.org/10.1201/9781315275086>`__
 
     .. rdoc end
 
@@ -24567,7 +24935,8 @@ def bayout(x: Any, freq: Any = 52, b: Any = 0, w: Any = 6, acty: Any = True, alp
 
     Hoehle, M. (2007). surveillance: an R package for the monitoring of infectious
     diseases. *Computational Statistics*, 22(4), 571-582.
-    https://doi.org/10.1007/s00180-007-0074-8
+    `https://doi.org/10.1007/s00180-007-0074-8
+    <https://doi.org/10.1007/s00180-007-0074-8>`__
 
     Riebler, A. (2004). *Empirischer Vergleich von statistischen Methoden zur
     Ausbruchserkennung bei Surveillance Daten*. Bachelor's thesis, University of
@@ -24640,7 +25009,7 @@ def bufexp(x: Any, y: Any = None, src: Any = None, r: Any = None, w: Any = None,
     Nuckols, J. R., Ward, M. H. and Jarup, L. (2004). Using geographic information
     systems for exposure assessment in environmental epidemiology studies.
     *Environmental Health Perspectives*, 112(9), 1007-1015.
-    https://doi.org/10.1289/ehp.6738
+    `https://doi.org/10.1289/ehp.6738 <https://doi.org/10.1289/ehp.6738>`__
 
     .. rdoc end
 
@@ -24759,7 +25128,8 @@ def lerprc(w: Any, rho: Any, tau: Any = 1) -> Any:
     Leroux, B. G., Lei, X. and Breslow, N. (2000). Estimation of disease rates in small
     areas: a new mixed model for spatial dependence. In M. E. Halloran and D. Berry
     (eds), *Statistical Models in Epidemiology, the Environment, and Clinical Trials*,
-    179-191. Springer, New York. https://doi.org/10.1007/978-1-4612-1284-3_4
+    179-191. Springer, New York. `https://doi.org/10.1007/978-1-4612-1284-3_4
+    <https://doi.org/10.1007/978-1-4612-1284-3_4>`__
 
     .. rdoc end
 
@@ -24809,11 +25179,13 @@ def bym2sc(w: Any, tau: Any = 1, phi: Any = 0.5, tol: Any = 1e-10) -> Any:
 
     Riebler, A., Sorbye, S. H., Simpson, D. and Rue, H. (2016). An intuitive Bayesian
     spatial model for disease mapping that accounts for scaling. *Statistical Methods
-    in Medical Research*, 25(4), 1145-1165. https://doi.org/10.1177/0962280216660421
+    in Medical Research*, 25(4), 1145-1165. `https://doi.org/10.1177/0962280216660421
+    <https://doi.org/10.1177/0962280216660421>`__
 
     Besag, J., York, J. and Mollie, A. (1991). Bayesian image restoration, with two
     applications in spatial statistics. *Annals of the Institute of Statistical
-    Mathematics*, 43(1), 1-20. https://doi.org/10.1007/BF00116466
+    Mathematics*, 43(1), 1-20. `https://doi.org/10.1007/BF00116466
+    <https://doi.org/10.1007/BF00116466>`__
 
     .. rdoc end
 
@@ -24873,10 +25245,11 @@ def ecolrg(y: Any, e: Any, x: Any = None, family: Any = "poisson", z: Any = None
 
     Lambert, D. (1992). Zero-inflated Poisson regression, with an application to
     defects in manufacturing. *Technometrics*, 34(1), 1-14.
-    https://doi.org/10.2307/1269547
+    `https://doi.org/10.2307/1269547 <https://doi.org/10.2307/1269547>`__
 
     Lawson, A. B. (2018). *Bayesian Disease Mapping*, third edition. Chapman and
-    Hall/CRC, Boca Raton. https://doi.org/10.1201/9781351271769
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781351271769
+    <https://doi.org/10.1201/9781351271769>`__
 
     .. rdoc end
 
@@ -24927,7 +25300,8 @@ def spbias(d: Any, b: Any, ub: Any = -10) -> Any:
     Ying, C., Cai, T., Luo, S., Zheng, S., Ke, G., He, D., Shen, Y. and Liu, T.-Y.
     (2021). Do transformers really perform badly for graph representation? *Advances in
     Neural Information Processing Systems*, 34, 28877-28888.
-    https://doi.org/10.48550/arXiv.2106.05234
+    `https://doi.org/10.48550/arXiv.2106.05234
+    <https://doi.org/10.48550/arXiv.2106.05234>`__
 
     .. rdoc end
 
@@ -24987,7 +25361,7 @@ def spsir(i0: Any, w: Any = None, pop: Any = None, beta: Any = 0.5, gamma: Any =
 
     Keeling, M. J. and Rohani, P. (2008). *Modeling Infectious Diseases in Humans and
     Animals*. Princeton University Press, Princeton.
-    https://doi.org/10.1515/9781400841035
+    `https://doi.org/10.1515/9781400841035 <https://doi.org/10.1515/9781400841035>`__
 
     .. rdoc end
 
@@ -25049,11 +25423,13 @@ def sfrail(time: Any, event: Any, x: Any = None, reg: Any = None, w: Any = None,
 
     Banerjee, S., Wall, M. M. and Carlin, B. P. (2003). Frailty modeling for spatially
     correlated survival data, with application to infant mortality in Minnesota.
-    *Biostatistics*, 4(1), 123-142. https://doi.org/10.1093/biostatistics/4.1.123
+    *Biostatistics*, 4(1), 123-142. `https://doi.org/10.1093/biostatistics/4.1.123
+    <https://doi.org/10.1093/biostatistics/4.1.123>`__
 
     Chen, M.-H., Ibrahim, J. G. and Sinha, D. (1999). A new Bayesian model for survival
     data with a surviving fraction. *Journal of the American Statistical Association*,
-    94(447), 909-919. https://doi.org/10.1080/01621459.1999.10474196
+    94(447), 909-919. `https://doi.org/10.1080/01621459.1999.10474196
+    <https://doi.org/10.1080/01621459.1999.10474196>`__
 
     .. rdoc end
 
@@ -25116,11 +25492,13 @@ def sfcure(time: Any, event: Any, x: Any = None, reg: Any = None, w: Any = None,
 
     Banerjee, S., Wall, M. M. and Carlin, B. P. (2003). Frailty modeling for spatially
     correlated survival data, with application to infant mortality in Minnesota.
-    *Biostatistics*, 4(1), 123-142. https://doi.org/10.1093/biostatistics/4.1.123
+    *Biostatistics*, 4(1), 123-142. `https://doi.org/10.1093/biostatistics/4.1.123
+    <https://doi.org/10.1093/biostatistics/4.1.123>`__
 
     Chen, M.-H., Ibrahim, J. G. and Sinha, D. (1999). A new Bayesian model for survival
     data with a surviving fraction. *Journal of the American Statistical Association*,
-    94(447), 909-919. https://doi.org/10.1080/01621459.1999.10474196
+    94(447), 909-919. `https://doi.org/10.1080/01621459.1999.10474196
+    <https://doi.org/10.1080/01621459.1999.10474196>`__
 
     .. rdoc end
 
@@ -25181,11 +25559,12 @@ def evfilt(v: Any, w: Any, x: Any = None, method: Any = "moran", cand: Any = "po
     **References**
 
     Griffith, D. A. (2003). *Spatial Autocorrelation and Spatial Filtering*. Springer,
-    Berlin. https://doi.org/10.1007/978-3-540-24806-4
+    Berlin. `https://doi.org/10.1007/978-3-540-24806-4
+    <https://doi.org/10.1007/978-3-540-24806-4>`__
 
     Tiefelsdorf, M. and Griffith, D. A. (2007). Semiparametric filtering of spatial
     autocorrelation: the eigenvector approach. *Environment and Planning A*, 39(5),
-    1193-1221. https://doi.org/10.1068/a37378
+    1193-1221. `https://doi.org/10.1068/a37378 <https://doi.org/10.1068/a37378>`__
 
     .. rdoc end
 
@@ -25627,7 +26006,8 @@ def cmom(x: Any) -> Any:
 
     Joanes, D. N. and Gill, C. A. (1998). Comparing measures of sample skewness and
     kurtosis. *Journal of the Royal Statistical Society: Series D (The Statistician)*,
-    47(1), 183-189. https://doi.org/10.1111/1467-9884.00122
+    47(1), 183-189. `https://doi.org/10.1111/1467-9884.00122
+    <https://doi.org/10.1111/1467-9884.00122>`__
 
     .. rdoc end
 
@@ -25686,7 +26066,8 @@ def cqnt(x: Any, probs: Any = None) -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley, Reading, MA.
 
@@ -25745,7 +26126,8 @@ def cmed(x: Any) -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley, Reading, MA.
 
@@ -25807,7 +26189,8 @@ def cmad(x: Any, const: Any = 1.4826) -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley, Reading, MA.
 
@@ -25865,7 +26248,8 @@ def ciqr(x: Any) -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley, Reading, MA.
 
@@ -25926,7 +26310,8 @@ def ctkyfnc(x: Any, k: Any = 1.5) -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley, Reading, MA.
 
@@ -26129,7 +26514,7 @@ def cspr(x: Any, y: Any) -> Any:
 
     Spearman, C. (1904). The proof and measurement of association between two things.
     *The American Journal of Psychology*, 15(1), 72-101.
-    https://doi.org/10.2307/1412159
+    `https://doi.org/10.2307/1412159 <https://doi.org/10.2307/1412159>`__
 
     .. rdoc end
 
@@ -26183,7 +26568,7 @@ def cmidrk(x: Any) -> Any:
 
     Spearman, C. (1904). The proof and measurement of association between two things.
     *The American Journal of Psychology*, 15(1), 72-101.
-    https://doi.org/10.2307/1412159
+    `https://doi.org/10.2307/1412159 <https://doi.org/10.2307/1412159>`__
 
     .. rdoc end
 
@@ -26280,7 +26665,8 @@ def cbootmean(x: Any, B: Any = 1000, seed: Any = 42) -> Any:
     **References**
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman
-    and Hall, New York. https://doi.org/10.1201/9780429246593
+    and Hall, New York. `https://doi.org/10.1201/9780429246593
+    <https://doi.org/10.1201/9780429246593>`__
 
     .. rdoc end
 
@@ -26336,7 +26722,7 @@ def cipw(treat: Any, ps: Any, trimlo: Any = 0.01, trimhi: Any = 0.99) -> Any:
 
     Rosenbaum, P. R. and Rubin, D. B. (1983). The central role of the propensity score
     in observational studies for causal effects. *Biometrika*, 70(1), 41-55.
-    https://doi.org/10.1093/biomet/70.1.41
+    `https://doi.org/10.1093/biomet/70.1.41 <https://doi.org/10.1093/biomet/70.1.41>`__
 
     .. rdoc end
 
@@ -26436,7 +26822,8 @@ def cunif(n: Any, seed: Any) -> Any:
     Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable pseudorandom number
     generators. *Proceedings of the 2014 ACM International Conference on Object
     Oriented Programming Systems Languages and Applications (OOPSLA)*, 453-472.
-    https://doi.org/10.1145/2660193.2660195
+    `https://doi.org/10.1145/2660193.2660195
+    <https://doi.org/10.1145/2660193.2660195>`__
 
     .. rdoc end
 
@@ -26658,7 +27045,8 @@ def shrs(x: Any, count: Any = None, by: Any = None, total: Any = None, conflvl: 
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     .. rdoc end
 
@@ -27401,11 +27789,13 @@ def drftks(x: Any, y: Any) -> Any:
 
     Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit. *Journal of
     the American Statistical Association*, 46(253), 68-78.
-    https://doi.org/10.1080/01621459.1951.10500769
+    `https://doi.org/10.1080/01621459.1951.10500769
+    <https://doi.org/10.1080/01621459.1951.10500769>`__
 
     Smirnov, N. (1948). Table for estimating the goodness of fit of empirical
     distributions. *The Annals of Mathematical Statistics*, 19(2), 279-281.
-    https://doi.org/10.1214/aoms/1177730256
+    `https://doi.org/10.1214/aoms/1177730256
+    <https://doi.org/10.1214/aoms/1177730256>`__
 
     .. rdoc end
 
@@ -27487,11 +27877,11 @@ def drftpsi(x: Any, y: Any, bins: Any = 10, eps: Any = 1e-06) -> Any:
 
     Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping with model risk
     in a large bank. *Journal of the Operational Research Society*, 61(2), 179-190.
-    https://doi.org/10.1057/jors.2008.144
+    `https://doi.org/10.1057/jors.2008.144 <https://doi.org/10.1057/jors.2008.144>`__
 
     Lin, J. (1991). Divergence measures based on the Shannon entropy. *IEEE
     Transactions on Information Theory*, 37(1), 145-151.
-    https://doi.org/10.1109/18.61115
+    `https://doi.org/10.1109/18.61115 <https://doi.org/10.1109/18.61115>`__
 
     .. rdoc end
 
@@ -27560,10 +27950,12 @@ def drftchisq(obs: Any, expd: Any) -> Any:
     probable in the case of a correlated system of variables is such that it can be
     reasonably supposed to have arisen from random sampling. *The London, Edinburgh,
     and Dublin Philosophical Magazine and Journal of Science*, 50(302), 157-175.
-    https://doi.org/10.1080/14786440009463897
+    `https://doi.org/10.1080/14786440009463897
+    <https://doi.org/10.1080/14786440009463897>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -27636,7 +28028,8 @@ def drfthomog(x: Any, y: Any, seed: Any = 1) -> Any:
     probable in the case of a correlated system of variables is such that it can be
     reasonably supposed to have arisen from random sampling. *The London, Edinburgh,
     and Dublin Philosophical Magazine and Journal of Science*, 50(302), 157-175.
-    https://doi.org/10.1080/14786440009463897
+    `https://doi.org/10.1080/14786440009463897
+    <https://doi.org/10.1080/14786440009463897>`__
 
     .. rdoc end
 
@@ -28191,7 +28584,7 @@ def co2int(loc: Any = None) -> Any:
 
     Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green Algorithms: quantifying
     the carbon footprint of computation. Advanced Science 8(12), 2100707.
-    https://doi.org/10.1002/advs.202100707
+    `https://doi.org/10.1002/advs.202100707 <https://doi.org/10.1002/advs.202100707>`__
 
     .. rdoc end
 
@@ -28273,7 +28666,7 @@ def co2inttab() -> Any:
 
     Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green Algorithms: quantifying
     the carbon footprint of computation. Advanced Science 8(12), 2100707.
-    https://doi.org/10.1002/advs.202100707
+    `https://doi.org/10.1002/advs.202100707 <https://doi.org/10.1002/advs.202100707>`__
 
     .. rdoc end
 
@@ -28444,11 +28837,13 @@ def fpeqv(co2eg: Any) -> Any:
     Helmers, E., Leitao, J., Tietge, U. and Butler, T. (2019). CO2-equivalent emissions
     from European passenger vehicles in the years 1995-2015 based on real-world use:
     assessing the climate benefit of the European "diesel boom". *Atmospheric
-    Environment*, 198, 122-132. https://doi.org/10.1016/j.atmosenv.2018.10.039
+    Environment*, 198, 122-132. `https://doi.org/10.1016/j.atmosenv.2018.10.039
+    <https://doi.org/10.1016/j.atmosenv.2018.10.039>`__
 
     Bernal, B., Murray, L. T. and Pearson, T. R. H. (2018). Global carbon dioxide
     removal rates from forest landscape restoration activities. *Carbon Balance and
-    Management*, 13, 22. https://doi.org/10.1186/s13021-018-0110-8
+    Management*, 13, 22. `https://doi.org/10.1186/s13021-018-0110-8
+    <https://doi.org/10.1186/s13021-018-0110-8>`__
 
     .. rdoc end
 
@@ -28549,12 +28944,13 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     **References**
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
-    York: Chapman and Hall. https://doi.org/10.1007/978-1-4899-4541-9
+    York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
+    <https://doi.org/10.1007/978-1-4899-4541-9>`__
 
     Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W.
     and Robins, J. (2018). Double/debiased machine learning for treatment and
     structural parameters. *The Econometrics Journal*, 21(1), C1-C68.
-    https://doi.org/10.1111/ectj.12097
+    `https://doi.org/10.1111/ectj.12097 <https://doi.org/10.1111/ectj.12097>`__
 
     .. rdoc end
 
@@ -28733,7 +29129,7 @@ def cortbl(data: Any, mthd: Any = None, minprs: Any = 3) -> Any:
 
     Spearman, C. (1904). The proof and measurement of association between two things.
     *The American Journal of Psychology*, 15(1), 72-101.
-    https://doi.org/10.2307/1412159
+    `https://doi.org/10.2307/1412159 <https://doi.org/10.2307/1412159>`__
 
     .. rdoc end
 
@@ -29275,11 +29671,13 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
 
     Little, R. J. A. (1988). A test of missing completely at random for multivariate
     data with missing values. *Journal of the American Statistical Association*,
-    83(404), 1198-1202. https://doi.org/10.1080/01621459.1988.10478722
+    83(404), 1198-1202. `https://doi.org/10.1080/01621459.1988.10478722
+    <https://doi.org/10.1080/01621459.1988.10478722>`__
 
     Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from
     incomplete data via the EM algorithm. *Journal of the Royal Statistical Society,
-    Series B*, 39(1), 1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    Series B*, 39(1), 1-22. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>`__
 
     .. rdoc end
 
@@ -29571,7 +29969,7 @@ def dstntst(data: Any, grp: Any, est: Any, lower: Any, upper: Any, qual: Any = N
 
     Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying heterogeneity in a
     meta-analysis. *Statistics in Medicine*, 21(11), 1539-1558.
-    https://doi.org/10.1002/sim.1186
+    `https://doi.org/10.1002/sim.1186 <https://doi.org/10.1002/sim.1186>`__
 
     .. rdoc end
 
@@ -29686,18 +30084,21 @@ def dstfit(x: Any, fams: Any = None, nboot: Any = 200, conflvl: Any = 0.95, seed
 
     Hill, B. M. (1975). A simple general approach to inference about the tail of a
     distribution. *The Annals of Statistics*, 3(5), 1163-1174.
-    https://doi.org/10.1214/aos/1176343247
+    `https://doi.org/10.1214/aos/1176343247 <https://doi.org/10.1214/aos/1176343247>`__
 
     Anderson, T. W. and Darling, D. A. (1954). A test of goodness of fit. *Journal of
     the American Statistical Association*, 49(268), 765-769.
-    https://doi.org/10.1080/01621459.1954.10501232
+    `https://doi.org/10.1080/01621459.1954.10501232
+    <https://doi.org/10.1080/01621459.1954.10501232>`__
 
     Nelder, J. A. and Mead, R. (1965). A simplex method for function minimization. *The
-    Computer Journal*, 7(4), 308-313. https://doi.org/10.1093/comjnl/7.4.308
+    Computer Journal*, 7(4), 308-313. `https://doi.org/10.1093/comjnl/7.4.308
+    <https://doi.org/10.1093/comjnl/7.4.308>`__
 
     Akaike, H. (1974). A new look at the statistical model identification. *IEEE
     Transactions on Automatic Control*, 19(6), 716-723.
-    https://doi.org/10.1109/TAC.1974.1100705
+    `https://doi.org/10.1109/TAC.1974.1100705
+    <https://doi.org/10.1109/TAC.1974.1100705>`__
 
     .. rdoc end
 
@@ -29753,7 +30154,8 @@ def votagr(x: Any) -> Any:
 
     Armstrong, D. A., Bakker, R., Carroll, R., Hare, C., Poole, K. T. and Rosenthal, H.
     (2021). *Analyzing Spatial Models of Choice and Judgment*, 2nd ed. Chapman &
-    Hall/CRC. https://doi.org/10.1201/9781315197609
+    Hall/CRC. `https://doi.org/10.1201/9781315197609
+    <https://doi.org/10.1201/9781315197609>`__
 
     .. rdoc end
 
@@ -29799,10 +30201,12 @@ def amscal(Z: Any) -> Any:
 
     Aldrich, J. H. and McKelvey, R. D. (1977). A method of scaling with applications to
     the 1968 and 1972 presidential elections. *American Political Science Review*,
-    71(1), 111-130. https://doi.org/10.2307/1956957
+    71(1), 111-130. `https://doi.org/10.2307/1956957
+    <https://doi.org/10.2307/1956957>`__
 
     Poole, K. T. (1998). Recovering a basic space from a set of issue scales. *American
-    Journal of Political Science*, 42(3), 954-993. https://doi.org/10.2307/2991737
+    Journal of Political Science*, 42(3), 954-993. `https://doi.org/10.2307/2991737
+    <https://doi.org/10.2307/2991737>`__
 
     .. rdoc end
 
@@ -29854,7 +30258,8 @@ def bbscal(X: Any, ndim: Any = 2, minscale: Any = 8) -> Any:
     **References**
 
     Poole, K. T. (1998). Recovering a basic space from a set of issue scales. *American
-    Journal of Political Science*, 42(3), 954-993. https://doi.org/10.2307/2991737
+    Journal of Political Science*, 42(3), 954-993. `https://doi.org/10.2307/2991737
+    <https://doi.org/10.2307/2991737>`__
 
     .. rdoc end
 
@@ -29957,7 +30362,8 @@ def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: 
     **References**
 
     Poole, K. T. (2000). Nonparametric unfolding of binary choice data. *Political
-    Analysis*, 8(3), 211-237. https://doi.org/10.1093/oxfordjournals.pan.a029814
+    Analysis*, 8(3), 211-237. `https://doi.org/10.1093/oxfordjournals.pan.a029814
+    <https://doi.org/10.1093/oxfordjournals.pan.a029814>`__
 
     .. rdoc end
 
@@ -30001,7 +30407,8 @@ def dblctr(D: Any) -> Any:
     **References**
 
     Torgerson, W. S. (1952). Multidimensional scaling: I. Theory and method.
-    *Psychometrika*, 17(4), 401-419. https://doi.org/10.1007/BF02288916
+    *Psychometrika*, 17(4), 401-419. `https://doi.org/10.1007/BF02288916
+    <https://doi.org/10.1007/BF02288916>`__
 
     .. rdoc end
 
@@ -30064,11 +30471,13 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
     **References**
 
     Torgerson, W. S. (1952). Multidimensional scaling: I. Theory and method.
-    *Psychometrika*, 17(4), 401-419. https://doi.org/10.1007/BF02288916
+    *Psychometrika*, 17(4), 401-419. `https://doi.org/10.1007/BF02288916
+    <https://doi.org/10.1007/BF02288916>`__
 
     Mardia, K. V. (1978). Some properties of classical multi-dimensional scaling.
     *Communications in Statistics - Theory and Methods*, 7(13), 1233-1241.
-    https://doi.org/10.1080/03610927808827707
+    `https://doi.org/10.1080/03610927808827707
+    <https://doi.org/10.1080/03610927808827707>`__
 
     .. rdoc end
 
@@ -30138,7 +30547,8 @@ def smacf(
     North-Holland.
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
-    Springer. https://doi.org/10.1007/0-387-28981-X
+    Springer. `https://doi.org/10.1007/0-387-28981-X
+    <https://doi.org/10.1007/0-387-28981-X>`__
 
     .. rdoc end
 
@@ -30220,7 +30630,8 @@ def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     **References**
 
     Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a numerical method.
-    *Psychometrika*, 29(2), 115-129. https://doi.org/10.1007/BF02289694
+    *Psychometrika*, 29(2), 115-129. `https://doi.org/10.1007/BF02289694
+    <https://doi.org/10.1007/BF02289694>`__
 
     .. rdoc end
 
@@ -30268,7 +30679,8 @@ def mdsfit(ev: Any) -> Any:
 
     Mardia, K. V. (1978). Some properties of classical multi-dimensional scaling.
     *Communications in Statistics - Theory and Methods*, 7(13), 1233-1241.
-    https://doi.org/10.1080/03610927808827707
+    `https://doi.org/10.1080/03610927808827707
+    <https://doi.org/10.1080/03610927808827707>`__
 
     .. rdoc end
 
@@ -30413,14 +30825,16 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
     **References**
 
     Poole, K. T. (1984). Least squares metric, unidimensional unfolding.
-    *Psychometrika*, 49(3), 311-323. https://doi.org/10.1007/BF02306022
+    *Psychometrika*, 49(3), 311-323. `https://doi.org/10.1007/BF02306022
+    <https://doi.org/10.1007/BF02306022>`__
 
     de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling.
     In J. R. Barra et al. (eds.), *Recent Developments in Statistics*, 133-145.
     North-Holland.
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
-    Springer. https://doi.org/10.1007/0-387-28981-X
+    Springer. `https://doi.org/10.1007/0-387-28981-X
+    <https://doi.org/10.1007/0-387-28981-X>`__
 
     .. rdoc end
 
@@ -30506,7 +30920,8 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     North-Holland.
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
-    Springer. https://doi.org/10.1007/0-387-28981-X
+    Springer. `https://doi.org/10.1007/0-387-28981-X
+    <https://doi.org/10.1007/0-387-28981-X>`__
 
     .. rdoc end
 
@@ -30552,7 +30967,8 @@ def ipsrec(xr: Any, xs: Any = None) -> Any:
 
     Armstrong, D. A., Bakker, R., Carroll, R., Hare, C., Poole, K. T. and Rosenthal, H.
     (2021). *Analyzing Spatial Models of Choice and Judgment*, 2nd ed. Chapman &
-    Hall/CRC. https://doi.org/10.1201/9781315197609
+    Hall/CRC. `https://doi.org/10.1201/9781315197609
+    <https://doi.org/10.1201/9781315197609>`__
 
     .. rdoc end
 
@@ -30604,7 +31020,7 @@ def nomutl(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
 
     Poole, K. T. and Rosenthal, H. (1985). A spatial model for legislative roll call
     analysis. *American Journal of Political Science*, 29(2), 357-384.
-    https://doi.org/10.2307/2111172
+    `https://doi.org/10.2307/2111172 <https://doi.org/10.2307/2111172>`__
 
     .. rdoc end
 
@@ -30664,7 +31080,7 @@ def nompr(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
 
     Poole, K. T. and Rosenthal, H. (1985). A spatial model for legislative roll call
     analysis. *American Journal of Political Science*, 29(2), 357-384.
-    https://doi.org/10.2307/2111172
+    `https://doi.org/10.2307/2111172 <https://doi.org/10.2307/2111172>`__
 
     .. rdoc end
 
@@ -30815,7 +31231,8 @@ def irtlik(votes: Any, x: Any, alpha: Any, beta: Any) -> Any:
 
     Clinton, J., Jackman, S. and Rivers, D. (2004). The statistical analysis of roll
     call data. *American Political Science Review*, 98(2), 355-370.
-    https://doi.org/10.1017/S0003055404001194
+    `https://doi.org/10.1017/S0003055404001194
+    <https://doi.org/10.1017/S0003055404001194>`__
 
     .. rdoc end
 
@@ -30874,7 +31291,7 @@ def irtpst(chain: Any, std: Any = True) -> Any:
     **References**
 
     Jackman, S. (2009). *Bayesian Analysis for the Social Sciences*. Wiley.
-    https://doi.org/10.1002/9780470686621
+    `https://doi.org/10.1002/9780470686621 <https://doi.org/10.1002/9780470686621>`__
 
     .. rdoc end
 
@@ -30928,7 +31345,8 @@ def ordocl(Y: Any, ndim: Any = 2, maxit: Any = 500) -> Any:
     Hare, C., Liu, T.-P. and Lupton, R. N. (2018). What Ordered Optimal Classification
     reveals about ideological structure, cleavages, and polarization in the American
     mass public. *Public Choice*, 176(1-2), 57-78.
-    https://doi.org/10.1007/s11127-018-0540-6
+    `https://doi.org/10.1007/s11127-018-0540-6
+    <https://doi.org/10.1007/s11127-018-0540-6>`__
 
     .. rdoc end
 
@@ -31004,11 +31422,12 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
     King, G., Murray, C. J. L., Salomon, J. A. and Tandon, A. (2004). Enhancing the
     validity and cross-cultural comparability of measurement in survey research.
     *American Political Science Review*, 98(1), 191-207.
-    https://doi.org/10.1017/S000305540400108X
+    `https://doi.org/10.1017/S000305540400108X
+    <https://doi.org/10.1017/S000305540400108X>`__
 
     Wand, J., King, G. and Lau, O. (2011). anchors: Software for anchoring vignette
     data. *Journal of Statistical Software*, 42(3), 1-25.
-    https://doi.org/10.18637/jss.v042.i03
+    `https://doi.org/10.18637/jss.v042.i03 <https://doi.org/10.18637/jss.v042.i03>`__
 
     .. rdoc end
 
@@ -31112,7 +31531,8 @@ def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 
     Carroll, J. D. and Chang, J.-J. (1970). Analysis of individual differences in
     multidimensional scaling via an N-way generalization of "Eckart-Young"
-    decomposition. *Psychometrika*, 35(3), 283-319. https://doi.org/10.1007/BF02310791
+    decomposition. *Psychometrika*, 35(3), 283-319. `https://doi.org/10.1007/BF02310791
+    <https://doi.org/10.1007/BF02310791>`__
 
     .. rdoc end
 
@@ -31163,7 +31583,8 @@ def nrmvec(x: Any, y: Any) -> Any:
 
     Armstrong, D. A., Bakker, R., Carroll, R., Hare, C., Poole, K. T. and Rosenthal, H.
     (2021). *Analyzing Spatial Models of Choice and Judgment*, 2nd ed. Chapman &
-    Hall/CRC. https://doi.org/10.1201/9781315197609
+    Hall/CRC. `https://doi.org/10.1201/9781315197609
+    <https://doi.org/10.1201/9781315197609>`__
 
     .. rdoc end
 
@@ -31212,7 +31633,8 @@ def cutlns(normals: Any, cuts: Any, xlim: Any = (-1, 1)) -> Any:
     **References**
 
     Poole, K. T. (2005). *Spatial Models of Parliamentary Voting*. Cambridge University
-    Press. https://doi.org/10.1017/CBO9780511614644
+    Press. `https://doi.org/10.1017/CBO9780511614644
+    <https://doi.org/10.1017/CBO9780511614644>`__
 
     .. rdoc end
 
@@ -31316,7 +31738,7 @@ def nombt(votes: Any, x: Any, normals: Any, cuts: Any, nboot: Any = 100, seed: A
 
     Lewis, J. B. and Poole, K. T. (2004). Measuring bias and uncertainty in ideal point
     estimates via the parametric bootstrap. *Political Analysis*, 12(2), 105-127.
-    https://doi.org/10.1093/pan/mph015
+    `https://doi.org/10.1093/pan/mph015 <https://doi.org/10.1093/pan/mph015>`__
 
     .. rdoc end
 
@@ -31386,7 +31808,8 @@ def irtem(
 
     Imai, K., Lo, J. and Olmsted, J. (2016). Fast estimation of ideal points with
     massive data. *American Political Science Review*, 110(4), 631-656.
-    https://doi.org/10.1017/S000305541600037X
+    `https://doi.org/10.1017/S000305541600037X
+    <https://doi.org/10.1017/S000305541600037X>`__
 
     .. rdoc end
 
@@ -31515,7 +31938,8 @@ def wrdfsh(dtm: Any, maxit: Any = 100, tol: Any = 1e-06) -> Any:
 
     Slapin, J. B. and Proksch, S.-O. (2008). A scaling model for estimating time-series
     party positions from texts. *American Journal of Political Science*, 52(3),
-    705-722. https://doi.org/10.1111/j.1540-5907.2008.00338.x
+    705-722. `https://doi.org/10.1111/j.1540-5907.2008.00338.x
+    <https://doi.org/10.1111/j.1540-5907.2008.00338.x>`__
 
     .. rdoc end
 
@@ -31570,10 +31994,10 @@ def bamscl(Z: Any, nsamp: Any = 1000, burn: Any = 200, polarity: Any = 1, seed: 
     Hare, C., Armstrong, D. A., Bakker, R., Carroll, R. and Poole, K. T. (2015). Using
     Bayesian Aldrich-McKelvey scaling to study citizens' ideological preferences and
     perceptions. *American Journal of Political Science*, 59(3), 759-774.
-    https://doi.org/10.1111/ajps.12151
+    `https://doi.org/10.1111/ajps.12151 <https://doi.org/10.1111/ajps.12151>`__
 
     Neal, R. M. (2003). Slice sampling. *Annals of Statistics*, 31(3), 705-767.
-    https://doi.org/10.1214/aos/1056562461
+    `https://doi.org/10.1214/aos/1056562461 <https://doi.org/10.1214/aos/1056562461>`__
 
     .. rdoc end
 
@@ -31637,7 +32061,8 @@ def bmdsf(
     **References**
 
     Bakker, R. and Poole, K. T. (2013). Bayesian metric multidimensional scaling.
-    *Political Analysis*, 21(1), 125-140. https://doi.org/10.1093/pan/mps039
+    *Political Analysis*, 21(1), 125-140. `https://doi.org/10.1093/pan/mps039
+    <https://doi.org/10.1093/pan/mps039>`__
 
     .. rdoc end
 
@@ -31695,7 +32120,8 @@ def bunfld(D: Any, ndim: Any = 2, nsamp: Any = 1000, burn: Any = 200, seed: Any 
     **References**
 
     Bakker, R. and Poole, K. T. (2013). Bayesian metric multidimensional scaling.
-    *Political Analysis*, 21(1), 125-140. https://doi.org/10.1093/pan/mps039
+    *Political Analysis*, 21(1), 125-140. `https://doi.org/10.1093/pan/mps039
+    <https://doi.org/10.1093/pan/mps039>`__
 
     .. rdoc end
 
@@ -31766,16 +32192,19 @@ def cjrirt(
 
     Clinton, J., Jackman, S. and Rivers, D. (2004). The statistical analysis of roll
     call data. *American Political Science Review*, 98(2), 355-370.
-    https://doi.org/10.1017/S0003055404001194
+    `https://doi.org/10.1017/S0003055404001194
+    <https://doi.org/10.1017/S0003055404001194>`__
 
     Albert, J. H. and Chib, S. (1993). Bayesian analysis of binary and polychotomous
     response data. *Journal of the American Statistical Association*, 88(422), 669-679.
-    https://doi.org/10.1080/01621459.1993.10476321
+    `https://doi.org/10.1080/01621459.1993.10476321
+    <https://doi.org/10.1080/01621459.1993.10476321>`__
 
     Salmon, J. K., Moraes, M. A., Dror, R. O. and Shaw, D. E. (2011). Parallel random
     numbers: as easy as 1, 2, 3. *Proceedings of the International Conference for High
     Performance Computing, Networking, Storage and Analysis* (SC11).
-    https://doi.org/10.1145/2063384.2063405
+    `https://doi.org/10.1145/2063384.2063405
+    <https://doi.org/10.1145/2063384.2063405>`__
 
     .. rdoc end
 
@@ -31867,10 +32296,11 @@ def anomin(
 
     Carroll, R., Lewis, J. B., Lo, J., Poole, K. T. and Rosenthal, H. (2013). The
     structure of utility in spatial models of voting. *American Journal of Political
-    Science*, 57(4), 1008-1028. https://doi.org/10.1111/ajps.12029
+    Science*, 57(4), 1008-1028. `https://doi.org/10.1111/ajps.12029
+    <https://doi.org/10.1111/ajps.12029>`__
 
     Neal, R. M. (2003). Slice sampling. *Annals of Statistics*, 31(3), 705-767.
-    https://doi.org/10.1214/aos/1056562461
+    `https://doi.org/10.1214/aos/1056562461 <https://doi.org/10.1214/aos/1056562461>`__
 
     .. rdoc end
 
@@ -31951,11 +32381,13 @@ def ordirt(
     **References**
 
     Quinn, K. M. (2004). Bayesian factor analysis for mixed ordinal and continuous
-    responses. *Political Analysis*, 12(4), 338-353. https://doi.org/10.1093/pan/mph022
+    responses. *Political Analysis*, 12(4), 338-353.
+    `https://doi.org/10.1093/pan/mph022 <https://doi.org/10.1093/pan/mph022>`__
 
     Cowles, M. K. (1996). Accelerating Monte Carlo Markov chain convergence for
     cumulative-link generalized linear models. *Statistics and Computing*, 6(2),
-    101-111. https://doi.org/10.1007/BF00162520
+    101-111. `https://doi.org/10.1007/BF00162520
+    <https://doi.org/10.1007/BF00162520>`__
 
     .. rdoc end
 
@@ -32052,7 +32484,8 @@ def dynirt(
 
     Martin, A. D. and Quinn, K. M. (2002). Dynamic ideal point estimation via Markov
     chain Monte Carlo for the U.S. Supreme Court, 1953-1999. *Political Analysis*,
-    10(2), 134-153. https://doi.org/10.1093/pan/10.2.134
+    10(2), 134-153. `https://doi.org/10.1093/pan/10.2.134
+    <https://doi.org/10.1093/pan/10.2.134>`__
 
     .. rdoc end
 
@@ -32126,7 +32559,8 @@ def arimfc(y: Any, h: Any = 12) -> Any:
     Gardner, G., Harvey, A. C. and Phillips, G. D. A. (1980). Algorithm AS 154: an
     algorithm for exact maximum likelihood estimation of autoregressive-moving average
     models by means of Kalman filtering. *Journal of the Royal Statistical Society C*,
-    29(3), 311-322. https://doi.org/10.2307/2346910
+    29(3), 311-322. `https://doi.org/10.2307/2346910
+    <https://doi.org/10.2307/2346910>`__
 
     .. rdoc end
 
@@ -32185,7 +32619,8 @@ def sarfc(y: Any, h: Any = 12, order: Any = (1, 1, 1), seasonal: Any = (0, 1, 1,
     Gardner, G., Harvey, A. C. and Phillips, G. D. A. (1980). Algorithm AS 154: an
     algorithm for exact maximum likelihood estimation of autoregressive-moving average
     models by means of Kalman filtering. *Journal of the Royal Statistical Society C*,
-    29(3), 311-322. https://doi.org/10.2307/2346910
+    29(3), 311-322. `https://doi.org/10.2307/2346910
+    <https://doi.org/10.2307/2346910>`__
 
     .. rdoc end
 
@@ -32248,7 +32683,8 @@ def catcor(units: Any) -> Any:
 
     Pearson, K. (1896). Mathematical contributions to the theory of evolution. III.
     Regression, heredity, and panmixia. *Philosophical Transactions of the Royal
-    Society A*, 187, 253-318. https://doi.org/10.1098/rsta.1896.0007
+    Society A*, 187, 253-318. `https://doi.org/10.1098/rsta.1896.0007
+    <https://doi.org/10.1098/rsta.1896.0007>`__
 
     .. rdoc end
 
@@ -32305,10 +32741,12 @@ def ousim(y: Any, npath: Any = 100, days: Any = 365, dt: Any = 1, seed: Any = 42
     **References**
 
     Uhlenbeck, G. E. and Ornstein, L. S. (1930). On the theory of the Brownian motion.
-    *Physical Review*, 36(5), 823-841. https://doi.org/10.1103/PhysRev.36.823
+    *Physical Review*, 36(5), 823-841. `https://doi.org/10.1103/PhysRev.36.823
+    <https://doi.org/10.1103/PhysRev.36.823>`__
 
     Kloeden, P. E. and Platen, E. (1992). *Numerical Solution of Stochastic
-    Differential Equations*. Springer. https://doi.org/10.1007/978-3-662-12616-5
+    Differential Equations*. Springer. `https://doi.org/10.1007/978-3-662-12616-5
+    <https://doi.org/10.1007/978-3-662-12616-5>`__
 
     .. rdoc end
 
@@ -32359,7 +32797,8 @@ def fpdens(y: Any, ngrid: Any = 64, nstep: Any = 200) -> Any:
     **References**
 
     Risken, H. (1989). *The Fokker-Planck Equation*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-3-642-61544-3
+    `https://doi.org/10.1007/978-3-642-61544-3
+    <https://doi.org/10.1007/978-3-642-61544-3>`__
 
     Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P. (2007).
     *Numerical Recipes: The Art of Scientific Computing*, 3rd ed. Cambridge University
@@ -32411,7 +32850,8 @@ def lvfit(y: Any, year: Any = None) -> Any:
     **References**
 
     D'Orsogna, M. R. and Perc, M. (2015). Statistical physics of crime: a review.
-    *Physics of Life Reviews*, 12, 1-21. https://doi.org/10.1016/j.plrev.2014.11.001
+    *Physics of Life Reviews*, 12, 1-21. `https://doi.org/10.1016/j.plrev.2014.11.001
+    <https://doi.org/10.1016/j.plrev.2014.11.001>`__
 
     .. rdoc end
 
@@ -32620,47 +33060,56 @@ def ppmlfe(data: Any, y: Any, x: Any, fe: Any, expo: Any = None, clus: Any = Non
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air pollution
     and criminal activity: microgeographic evidence from Chicago. *American Economic
-    Journal: Applied Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Journal: Applied Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional Poisson models:
     a flexible alternative to conditional logistic case cross-over analysis. *BMC
-    Medical Research Methodology*, 14, 122. https://doi.org/10.1186/1471-2288-14-122
+    Medical Research Methodology*, 14, 122. `https://doi.org/10.1186/1471-2288-14-122
+    <https://doi.org/10.1186/1471-2288-14-122>`__
 
     Santos Silva, J. M. C. and Tenreyro, S. (2010). On the existence of the maximum
     likelihood estimates in Poisson regression. *Economics Letters*, 107(2), 310-312.
-    https://doi.org/10.1016/j.econlet.2010.02.020
+    `https://doi.org/10.1016/j.econlet.2010.02.020
+    <https://doi.org/10.1016/j.econlet.2010.02.020>`__
 
     Correia, S., Guimaraes, P. and Zylkin, T. (2020). Fast Poisson estimation with
     high-dimensional fixed effects. *The Stata Journal*, 20(1), 95-115.
-    https://doi.org/10.1177/1536867X20909691
+    `https://doi.org/10.1177/1536867X20909691
+    <https://doi.org/10.1177/1536867X20909691>`__
 
     Santos Silva, J. M. C. and Tenreyro, S. (2006). The log of gravity. *Review of
-    Economics and Statistics*, 88(4), 641-658. https://doi.org/10.1162/rest.88.4.641
+    Economics and Statistics*, 88(4), 641-658. `https://doi.org/10.1162/rest.88.4.641
+    <https://doi.org/10.1162/rest.88.4.641>`__
 
     Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2011). Robust inference with
     multiway clustering. *Journal of Business and Economic Statistics*, 29(2), 238-249.
-    https://doi.org/10.1198/jbes.2010.07136
+    `https://doi.org/10.1198/jbes.2010.07136
+    <https://doi.org/10.1198/jbes.2010.07136>`__
 
     Newey, W. K. and West, K. D. (1994). Automatic lag selection in covariance matrix
     estimation. *Review of Economic Studies*, 61(4), 631-653.
-    https://doi.org/10.2307/2297912
+    `https://doi.org/10.2307/2297912 <https://doi.org/10.2307/2297912>`__
 
     Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2018). Polluted morality: air
     pollution predicts criminal activity and unethical behavior. *Psychological
-    Science*, 29(3), 340-355. https://doi.org/10.1177/0956797617735807
+    Science*, 29(3), 340-355. `https://doi.org/10.1177/0956797617735807
+    <https://doi.org/10.1177/0956797617735807>`__
 
     Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2020). Air pollution, state
     anxiety, and unethical behavior: a meta-analytic review. *Psychological Science*,
-    31(6), 748-755. https://doi.org/10.1177/0956797620924765
+    31(6), 748-755. `https://doi.org/10.1177/0956797620924765
+    <https://doi.org/10.1177/0956797620924765>`__
 
     Heck, D. W., Thielmann, I., Klein, S. A. and Hilbig, B. E. (2020). On the limited
     generality of air pollution and anxiety as causal determinants of unethical
     behavior: commentary on Lu, Lee, Gino, and Galinsky (2018). *Psychological
-    Science*, 31(6), 741-747. https://doi.org/10.1177/0956797619866627
+    Science*, 31(6), 741-747. `https://doi.org/10.1177/0956797619866627
+    <https://doi.org/10.1177/0956797619866627>`__
 
     .. rdoc end
 
@@ -32853,51 +33302,61 @@ def ivfe(data: Any, y: Any, endo: Any = None, inst: Any = None, x: Any = None, f
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Kleibergen, F. and Paap, R. (2006). Generalized reduced rank tests using the
     singular value decomposition. *Journal of Econometrics*, 133(1), 97-126.
-    https://doi.org/10.1016/j.jeconom.2005.02.011
+    `https://doi.org/10.1016/j.jeconom.2005.02.011
+    <https://doi.org/10.1016/j.jeconom.2005.02.011>`__
 
     Chen, S. and Li, T. (2020). The effect of air pollution on criminal activities:
     evidence from the NOx Budget Trading Program. *Regional Science and Urban
-    Economics*, 83, 103528. https://doi.org/10.1016/j.regsciurbeco.2020.103528
+    Economics*, 83, 103528. `https://doi.org/10.1016/j.regsciurbeco.2020.103528
+    <https://doi.org/10.1016/j.regsciurbeco.2020.103528>`__
 
     Hener, T. (2022). Noise pollution and violent crime. *Journal of Public Economics*,
-    215, 104748. https://doi.org/10.1016/j.jpubeco.2022.104748
+    215, 104748. `https://doi.org/10.1016/j.jpubeco.2022.104748
+    <https://doi.org/10.1016/j.jpubeco.2022.104748>`__
 
     Sarmiento, L. (2020). I am innocent: hourly variations in air pollution and crime
-    behavior. DIW Berlin Discussion Paper. https://doi.org/10.2139/ssrn.3639084
+    behavior. DIW Berlin Discussion Paper. `https://doi.org/10.2139/ssrn.3639084
+    <https://doi.org/10.2139/ssrn.3639084>`__
 
     Batkeyev, B. and DeRemer, D. R. (2023). Mountains of evidence: the effects of
     abnormal air pollution on crime. *Journal of Economic Behavior and Organization*,
-    210, 288-319. https://doi.org/10.1016/j.jebo.2023.04.009
+    210, 288-319. `https://doi.org/10.1016/j.jebo.2023.04.009
+    <https://doi.org/10.1016/j.jebo.2023.04.009>`__
 
     Ayesh, A. (2023). Burned agricultural biomass, air pollution and crime. *Journal of
     Environmental Economics and Management*, 122, 102887.
-    https://doi.org/10.1016/j.jeem.2023.102887
+    `https://doi.org/10.1016/j.jeem.2023.102887
+    <https://doi.org/10.1016/j.jeem.2023.102887>`__
 
     Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and crime.
     Evidence from India. Working paper, Hong Kong University of Science and Technology.
 
     Wesselbaum, D. (2022). Violent crimes and homicide in New York City: the role of
     weather and pollution. *Journal of Forensic and Legal Medicine*, 91, 102430.
-    https://doi.org/10.1016/j.jflm.2022.102430
+    `https://doi.org/10.1016/j.jflm.2022.102430
+    <https://doi.org/10.1016/j.jflm.2022.102430>`__
 
     Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from California.
     Working paper, Renmin University of China.
 
     Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix estimation with
     spatially dependent panel data. *Review of Economics and Statistics*, 80(4),
-    549-560. https://doi.org/10.1162/003465398557825
+    549-560. `https://doi.org/10.1162/003465398557825
+    <https://doi.org/10.1162/003465398557825>`__
 
     Carrillo, P. E., Lopez-Luzuriaga, A. and Malik, A. S. (2018). Pollution or crime:
     the effect of driving restrictions on criminal activity. *Journal of Public
-    Economics*, 164, 50-69. https://doi.org/10.1016/j.jpubeco.2018.05.007
+    Economics*, 164, 50-69. `https://doi.org/10.1016/j.jpubeco.2018.05.007
+    <https://doi.org/10.1016/j.jpubeco.2018.05.007>`__
 
     Montiel Olea, J. L. and Pflueger, C. (2013). A robust test for weak instruments.
     *Journal of Business and Economic Statistics*, 31(3), 358-369.
-    https://doi.org/10.1080/00401706.2013.806694
+    `https://doi.org/10.1080/00401706.2013.806694
+    <https://doi.org/10.1080/00401706.2013.806694>`__
 
     Yamada, H. (2026). When the air doesn't move the data: the thermal inversion
     instrument in developing countries. Keio-IES Discussion Paper DP2026-018, Keio
@@ -33074,30 +33533,35 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Wooldridge, J. M. (2014). Quasi-maximum likelihood estimation and testing for
     nonlinear models with endogenous explanatory variables. *Journal of Econometrics*,
-    182(1), 226-234. https://doi.org/10.1016/j.jeconom.2014.04.020
+    182(1), 226-234. `https://doi.org/10.1016/j.jeconom.2014.04.020
+    <https://doi.org/10.1016/j.jeconom.2014.04.020>`__
 
     Feigenbaum, J. J. and Muller, C. (2016). Lead exposure and violent crime in the
     early twentieth century. *Explorations in Economic History*, 62, 51-86.
-    https://doi.org/10.1016/j.eeh.2016.03.002
+    `https://doi.org/10.1016/j.eeh.2016.03.002
+    <https://doi.org/10.1016/j.eeh.2016.03.002>`__
 
     Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of Count Data*, 2nd
-    ed. Cambridge University Press. https://doi.org/10.1017/CBO9781139013567
+    ed. Cambridge University Press. `https://doi.org/10.1017/CBO9781139013567
+    <https://doi.org/10.1017/CBO9781139013567>`__
 
     Talayero, M. J., Robbins, C. R., Smith, E. R. and Santos-Burgoa, C. (2023). The
     association between lead exposure and crime: a systematic review. *PLOS Global
-    Public Health*, 3(8), e0002177. https://doi.org/10.1371/journal.pgph.0002177
+    Public Health*, 3(8), e0002177. `https://doi.org/10.1371/journal.pgph.0002177
+    <https://doi.org/10.1371/journal.pgph.0002177>`__
 
     Karamik, Y. and von Graevenitz, K. (2022). Gone with the wind: the effect of air
     pollution on crime. Evidence from Germany. ZEW Mannheim working paper.
-    https://doi.org/10.2139/ssrn.4130091
+    `https://doi.org/10.2139/ssrn.4130091 <https://doi.org/10.2139/ssrn.4130091>`__
 
     Batkeyev, B. and DeRemer, D. R. (2023). Mountains of evidence: the effects of
     abnormal air pollution on crime. *Journal of Economic Behavior and Organization*,
-    210, 288-319. https://doi.org/10.1016/j.jebo.2023.04.009
+    210, 288-319. `https://doi.org/10.1016/j.jebo.2023.04.009
+    <https://doi.org/10.1016/j.jebo.2023.04.009>`__
 
     .. rdoc end
 
@@ -33238,25 +33702,27 @@ def windiv(dir: Any, width: Any = 90, start: Any = 0, area: Any = None, base: An
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper.
 
     Herrnstadt, E. and Muehlegger, E. (2015). Air pollution and criminal activity:
     evidence from Chicago microdata. NBER Working Paper 21787.
-    https://doi.org/10.3386/w21787
+    `https://doi.org/10.3386/w21787 <https://doi.org/10.3386/w21787>`__
 
     Karamik, Y. and von Graevenitz, K. (2022). Gone with the wind: the effect of air
     pollution on crime. Evidence from Germany. ZEW Mannheim working paper.
-    https://doi.org/10.2139/ssrn.4130091
+    `https://doi.org/10.2139/ssrn.4130091 <https://doi.org/10.2139/ssrn.4130091>`__
 
     Batkeyev, B. and DeRemer, D. R. (2023). Mountains of evidence: the effects of
     abnormal air pollution on crime. *Journal of Economic Behavior and Organization*,
-    210, 288-319. https://doi.org/10.1016/j.jebo.2023.04.009
+    210, 288-319. `https://doi.org/10.1016/j.jebo.2023.04.009
+    <https://doi.org/10.1016/j.jebo.2023.04.009>`__
 
     Sarmiento, L. (2020). I am innocent: hourly variations in air pollution and crime
-    behavior. DIW Berlin Discussion Paper. https://doi.org/10.2139/ssrn.3639084
+    behavior. DIW Berlin Discussion Paper. `https://doi.org/10.2139/ssrn.3639084
+    <https://doi.org/10.2139/ssrn.3639084>`__
 
     Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and crime.
     Evidence from India. Working paper, Hong Kong University of Science and Technology.
@@ -33398,7 +33864,8 @@ def dwnexp(sx: Any, sy: Any, sper: Any, sdir: Any, rx: Any, ry: Any, rid: Any = 
 
     Ayesh, A. (2023). Burned agricultural biomass, air pollution and crime. *Journal of
     Environmental Economics and Management*, 122, 102887.
-    https://doi.org/10.1016/j.jeem.2023.102887
+    `https://doi.org/10.1016/j.jeem.2023.102887
+    <https://doi.org/10.1016/j.jeem.2023.102887>`__
 
     .. rdoc end
 
@@ -33484,15 +33951,18 @@ def idwint(mx: Any, my: Any, mv: Any, tx: Any, ty: Any, p: Any = 2, k: Any = 0, 
     Hurlburt, M., Silva, S., Gauderman, W. J., McConnell, R. and Garcia, E. (2023).
     Ambient temperature and air pollution associations with suicide and homicide
     mortality in California: a statewide case-crossover study. *Science of the Total
-    Environment*, 874, 162462. https://doi.org/10.1016/j.scitotenv.2023.162462
+    Environment*, 874, 162462. `https://doi.org/10.1016/j.scitotenv.2023.162462
+    <https://doi.org/10.1016/j.scitotenv.2023.162462>`__
 
     Wongchanapai, P., Green, R., Ku, C. S., Peltier, M. R. and Ranjan, S. (2025). Air
     pollution and intimate partner violence in New Jersey: examining the evidence.
-    *Psychology of Violence*, 15(6), 682-688. https://doi.org/10.1037/vio0000653
+    *Psychology of Violence*, 15(6), 682-688. `https://doi.org/10.1037/vio0000653
+    <https://doi.org/10.1037/vio0000653>`__
 
     Wesselbaum, D. (2022). Violent crimes and homicide in New York City: the role of
     weather and pollution. *Journal of Forensic and Legal Medicine*, 91, 102430.
-    https://doi.org/10.1016/j.jflm.2022.102430
+    `https://doi.org/10.1016/j.jflm.2022.102430
+    <https://doi.org/10.1016/j.jflm.2022.102430>`__
 
     .. rdoc end
 
@@ -33591,12 +34061,14 @@ def gtwreg(y: Any, x: Any, u: Any, v: Any, t: Any = None, h: Any = None, tau: An
 
     Kuo, P.-F. and Putra, I. G. B. (2021). Analyzing the relationship between air
     pollution and various types of crime. *PLoS ONE*, 16(8), e0255653.
-    https://doi.org/10.1371/journal.pone.0255653
+    `https://doi.org/10.1371/journal.pone.0255653
+    <https://doi.org/10.1371/journal.pone.0255653>`__
 
     Huang, B., Wu, B. and Barry, M. (2010). Geographically and temporally weighted
     regression for modeling spatio-temporal variation in house prices. *International
     Journal of Geographical Information Science*, 24(3), 383-401.
-    https://doi.org/10.1080/13658810802672469
+    `https://doi.org/10.1080/13658810802672469
+    <https://doi.org/10.1080/13658810802672469>`__
 
     .. rdoc end
 
@@ -33673,7 +34145,8 @@ def asrule(x: Any, y: Any, minsup: Any = 0.1, minconf: Any = 0.2, empty: Any = T
 
     Wongchanapai, P., Green, R., Ku, C. S., Peltier, M. R. and Ranjan, S. (2025). Air
     pollution and intimate partner violence in New Jersey: examining the evidence.
-    *Psychology of Violence*, 15(6), 682-688. https://doi.org/10.1037/vio0000653
+    *Psychology of Violence*, 15(6), 682-688. `https://doi.org/10.1037/vio0000653
+    <https://doi.org/10.1037/vio0000653>`__
 
     .. rdoc end
 
@@ -33779,23 +34252,27 @@ def cemtch(data: Any, d: Any, x: Any, cut: Any = None, lcut: Any = None) -> Any:
 
     Iacus, S. M., King, G. and Porro, G. (2012). Causal inference without balance
     checking: coarsened exact matching. *Political Analysis*, 20(1), 1-24.
-    https://doi.org/10.1093/pan/mpr013
+    `https://doi.org/10.1093/pan/mpr013 <https://doi.org/10.1093/pan/mpr013>`__
 
     Iacus, S. M., King, G. and Porro, G. (2011). Multivariate matching methods that are
     monotonic imbalance bounding. *Journal of the American Statistical Association*,
-    106(493), 345-361. https://doi.org/10.1198/jasa.2011.tm09599
+    106(493), 345-361. `https://doi.org/10.1198/jasa.2011.tm09599
+    <https://doi.org/10.1198/jasa.2011.tm09599>`__
 
     Blackwell, M., Iacus, S., King, G. and Porro, G. (2009). cem: coarsened exact
     matching in Stata. *The Stata Journal*, 9(4), 524-546.
-    https://doi.org/10.1177/1536867X0900900402
+    `https://doi.org/10.1177/1536867X0900900402
+    <https://doi.org/10.1177/1536867X0900900402>`__
 
     Sampson, R. J. and Winter, A. S. (2018). Poisoned development: assessing childhood
     lead exposure as a cause of crime in a birth cohort followed through adolescence.
-    *Criminology*, 56(2), 269-301. https://doi.org/10.1111/1745-9125.12171
+    *Criminology*, 56(2), 269-301. `https://doi.org/10.1111/1745-9125.12171
+    <https://doi.org/10.1111/1745-9125.12171>`__
 
     Talayero, M. J., Robbins, C. R., Smith, E. R. and Santos-Burgoa, C. (2023). The
     association between lead exposure and crime: a systematic review. *PLOS Global
-    Public Health*, 3(8), e0002177. https://doi.org/10.1371/journal.pgph.0002177
+    Public Health*, 3(8), e0002177. `https://doi.org/10.1371/journal.pgph.0002177
+    <https://doi.org/10.1371/journal.pgph.0002177>`__
 
     .. rdoc end
 
@@ -33886,7 +34363,8 @@ def chomap(polys: Any, v: Any, brk: Any = 5, mthd: Any = "quantile") -> Any:
 
     Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. *The
     American Statistician*, 50(4), 361-365.
-    https://doi.org/10.1080/00031305.1996.10473566
+    `https://doi.org/10.1080/00031305.1996.10473566
+    <https://doi.org/10.1080/00031305.1996.10473566>`__
 
     .. rdoc end
 
@@ -34115,7 +34593,8 @@ def eofst(z: Any, k: Any = None) -> Any:
 
     Hannachi, A., Jolliffe, I. T. and Stephenson, D. B. (2007). Empirical orthogonal
     functions and related techniques in atmospheric science: a review. *International
-    Journal of Climatology*, 27(9), 1119-1152. https://doi.org/10.1002/joc.1499
+    Journal of Climatology*, 27(9), 1119-1152. `https://doi.org/10.1002/joc.1499
+    <https://doi.org/10.1002/joc.1499>`__
 
     .. rdoc end
 
@@ -34204,10 +34683,11 @@ def tpsurf(x: Any, y: Any, z: Any, lam: Any = 0, nx: Any = 50, ny: Any = None) -
     Duchon, J. (1977). Splines minimizing rotation-invariant semi-norms in Sobolev
     spaces. In W. Schempp and K. Zeller (eds.), *Constructive Theory of Functions of
     Several Variables*, Lecture Notes in Mathematics 571, 85-100. Springer.
-    https://doi.org/10.1007/BFb0086566
+    `https://doi.org/10.1007/BFb0086566 <https://doi.org/10.1007/BFb0086566>`__
 
     Wahba, G. (1990). *Spline Models for Observational Data*. SIAM.
-    https://doi.org/10.1137/1.9781611970128
+    `https://doi.org/10.1137/1.9781611970128
+    <https://doi.org/10.1137/1.9781611970128>`__
 
     .. rdoc end
 
@@ -34332,18 +34812,22 @@ def dagcol(from_: Any, to: Any, triple: Any = None, x: Any = None, y: Any = None
     **References**
 
     Pearl, J. (2009). *Causality: Models, Reasoning, and Inference* (2nd ed.).
-    Cambridge: Cambridge University Press. https://doi.org/10.1017/CBO9780511803161
+    Cambridge: Cambridge University Press. `https://doi.org/10.1017/CBO9780511803161
+    <https://doi.org/10.1017/CBO9780511803161>`__
 
     Verma, T. and Pearl, J. (1990). Equivalence and synthesis of causal models.
     *Proceedings of the Sixth Conference on Uncertainty in Artificial Intelligence*,
     255-270. Reprinted in *Probabilistic and Causal Inference: The Works of Judea
-    Pearl* (2022), 221-236. https://doi.org/10.1145/3501714.3501732
+    Pearl* (2022), 221-236. `https://doi.org/10.1145/3501714.3501732
+    <https://doi.org/10.1145/3501714.3501732>`__
 
     Hernan, M. A. and Robins, J. M. (2020). *Causal Inference: What If*. Boca Raton:
-    Chapman and Hall/CRC. https://miguelhernan.org/whatifbook
+    Chapman and Hall/CRC. `https://miguelhernan.org/whatifbook
+    <https://miguelhernan.org/whatifbook>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -34446,20 +34930,23 @@ def lrcce(object: Any, x: Any, ylag: Any = None, level: Any = 0.95) -> Any:
 
     Ditzen, J. (2021). Estimating long-run effects and the exponent of cross-sectional
     dependence: an update to xtdcce2. *The Stata Journal*, 21(3), 687-707.
-    https://doi.org/10.1177/1536867X211045560
+    `https://doi.org/10.1177/1536867X211045560
+    <https://doi.org/10.1177/1536867X211045560>`__
 
     Chudik, A., Mohaddes, K., Pesaran, M. H. and Raissi, M. (2016). Long-run effects in
     large heterogeneous panel data models with cross-sectionally correlated errors. In
     *Essays in Honor of Aman Ullah* (Advances in Econometrics, vol. 36), 85-135.
-    Emerald. https://doi.org/10.1108/S0731-905320160000036013
+    Emerald. `https://doi.org/10.1108/S0731-905320160000036013
+    <https://doi.org/10.1108/S0731-905320160000036013>`__
 
     Pesaran, M. H. and Smith, R. (1995). Estimating long-run relationships from dynamic
     heterogeneous panels. *Journal of Econometrics*, 68(1), 79-113.
-    https://doi.org/10.1016/0304-4076(94)01644-F
+    `https://doi.org/10.1016/0304-4076(94)01644-F
+    <https://doi.org/10.1016/0304-4076(94)01644-F>`__
 
     Bailey, N., Kapetanios, G. and Pesaran, M. H. (2016). Exponent of cross-sectional
     dependence: estimation and inference. *Journal of Applied Econometrics*, 31(6),
-    929-960. https://doi.org/10.1002/jae.2476
+    929-960. `https://doi.org/10.1002/jae.2476 <https://doi.org/10.1002/jae.2476>`__
 
     .. rdoc end
 
@@ -34598,11 +35085,12 @@ def ifesc(data: Any, y: Any, d: Any, unit: Any, time: Any, x: Any = None, r: Any
     **References**
 
     Bai, J. (2009). Panel data models with interactive fixed effects. *Econometrica*,
-    77(4), 1229-1279. https://doi.org/10.3982/ECTA6135
+    77(4), 1229-1279. `https://doi.org/10.3982/ECTA6135
+    <https://doi.org/10.3982/ECTA6135>`__
 
     Xu, Y. (2017). Generalized synthetic control method: causal inference with
     interactive fixed effects models. *Political Analysis*, 25(1), 57-76.
-    https://doi.org/10.1017/pan.2016.2
+    `https://doi.org/10.1017/pan.2016.2 <https://doi.org/10.1017/pan.2016.2>`__
 
     Barber, T. J. (2026). *The New York City congestion charge: air quality, traffic,
     and crime*. MS thesis, Cornell University.
@@ -34678,7 +35166,8 @@ def tailwd(dir: Any, spd: Any, course: Any = 250, by: Any = None, agg: Any = "ma
     **References**
 
     Hener, T. (2022). Noise pollution and violent crime. *Journal of Public Economics*,
-    215, 104748. https://doi.org/10.1016/j.jpubeco.2022.104748
+    215, 104748. `https://doi.org/10.1016/j.jpubeco.2022.104748
+    <https://doi.org/10.1016/j.jpubeco.2022.104748>`__
 
     .. rdoc end
 
@@ -34796,7 +35285,7 @@ def invsn(tlow: Any, tup: Any, sign: Any = "upper", brk: Any = None, by: Any = N
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Yamada, H. (2026). When the air doesn't move the data: the thermal inversion
     instrument in developing countries. Keio-IES Discussion Paper DP2026-018, Keio
@@ -34804,7 +35293,8 @@ def invsn(tlow: Any, tup: Any, sign: Any = "upper", brk: Any = None, by: Any = N
 
     Batkeyev, B. and DeRemer, D. R. (2023). Mountains of evidence: the effects of
     abnormal air pollution on crime. *Journal of Economic Behavior and Organization*,
-    210, 288-319. https://doi.org/10.1016/j.jebo.2023.04.009
+    210, 288-319. `https://doi.org/10.1016/j.jebo.2023.04.009
+    <https://doi.org/10.1016/j.jebo.2023.04.009>`__
 
     .. rdoc end
 
@@ -34966,11 +35456,12 @@ def updwn(data: Any, y: Any, ax: Any, ay: Any, day: Any, wind: Any, src: Any, ar
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air pollution
     and criminal activity: microgeographic evidence from Chicago. *American Economic
-    Journal: Applied Economics*, 13(4), 70-100. https://doi.org/10.1257/app.20190091
+    Journal: Applied Economics*, 13(4), 70-100. `https://doi.org/10.1257/app.20190091
+    <https://doi.org/10.1257/app.20190091>`__
 
     Herrnstadt, E. and Muehlegger, E. (2015). Air pollution and criminal activity:
     evidence from Chicago microdata. NBER Working Paper 21787.
-    https://doi.org/10.3386/w21787
+    `https://doi.org/10.3386/w21787 <https://doi.org/10.3386/w21787>`__
 
     .. rdoc end
 
@@ -35154,20 +35645,25 @@ def smkiv(data: Any, plume: Any, unit: Any, day: Any, pm: Any = None, adj: Any =
     Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S., Gould, C.
     F., Qiu, M., Burney, J. and Burke, M. (2022). Daily local-level estimates of
     ambient wildfire smoke PM2.5 for the contiguous US. *Environmental Science and
-    Technology*, 56(19), 13607-13621. https://doi.org/10.1021/acs.est.2c02934
+    Technology*, 56(19), 13607-13621. `https://doi.org/10.1021/acs.est.2c02934
+    <https://doi.org/10.1021/acs.est.2c02934>`__
 
     Burkhardt, J., Bayham, J., Wilson, A., Berman, J. D., O'Dell, K., Ford, B.,
     Fischer, E. V. and Pierce, J. R. (2019). The relationship between monthly air
     pollution and violent crime across the United States. *Journal of Environmental
-    Economics and Policy*, 9(2), 188-205. https://doi.org/10.1080/21606544.2019.1630014
+    Economics and Policy*, 9(2), 188-205.
+    `https://doi.org/10.1080/21606544.2019.1630014
+    <https://doi.org/10.1080/21606544.2019.1630014>`__
 
     Kircheis, L. (2026). Wildfire smoke increases assaults: evidence from Seattle.
     *Environmental Research Letters*, 21(4), 044020.
-    https://doi.org/10.1088/1748-9326/ae436c
+    `https://doi.org/10.1088/1748-9326/ae436c
+    <https://doi.org/10.1088/1748-9326/ae436c>`__
 
     Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on crime.
     *Environmental and Resource Economics*, 89, 5.
-    https://doi.org/10.1007/s10640-025-01053-2
+    `https://doi.org/10.1007/s10640-025-01053-2
+    <https://doi.org/10.1007/s10640-025-01053-2>`__
 
     Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from California.
     Working paper, Renmin University of China.
@@ -35257,7 +35753,8 @@ def exprun(data: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: Any = 3,
 
     Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on crime.
     *Environmental and Resource Economics*, 89, 5.
-    https://doi.org/10.1007/s10640-025-01053-2
+    `https://doi.org/10.1007/s10640-025-01053-2
+    <https://doi.org/10.1007/s10640-025-01053-2>`__
 
     .. rdoc end
 
@@ -35399,14 +35896,17 @@ def lmdix(y: Any, q: Any, unit: Any, time: Any, type: Any = "time", at: Any = No
     Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and Gao, Z.
     (2026). A multi-method framework for decoding the spatiotemporal patterns and
     driving factors of environmental pollution crimes in China. *Humanities and Social
-    Sciences Communications*. https://doi.org/10.1057/s41599-026-08766-9
+    Sciences Communications*. `https://doi.org/10.1057/s41599-026-08766-9
+    <https://doi.org/10.1057/s41599-026-08766-9>`__
 
     Ang, B. W. (2005). The LMDI approach to decomposition analysis: a practical guide.
-    *Energy Policy*, 33(7), 867-871. https://doi.org/10.1016/j.enpol.2003.10.010
+    *Energy Policy*, 33(7), 867-871. `https://doi.org/10.1016/j.enpol.2003.10.010
+    <https://doi.org/10.1016/j.enpol.2003.10.010>`__
 
     Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023). Digging into
     waste: an analysis of waste crime in the Italian provinces. *Regional Studies*,
-    57(7), 1367-1379. https://doi.org/10.1080/00343404.2022.2135697
+    57(7), 1367-1379. `https://doi.org/10.1080/00343404.2022.2135697
+    <https://doi.org/10.1080/00343404.2022.2135697>`__
 
     Pitoulis, T. T. (2014). *Bloody Oil: A Critical Discourse Analysis of Safety Crimes
     in the Alberta Oil and Gas Industry*. MA thesis in criminology, University of
@@ -35534,19 +36034,23 @@ def fepnl(y: Any, x: Any, unit: Any, time: Any, int: Any = None, clus: Any = Non
     Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and Gao, Z.
     (2026). A multi-method framework for decoding the spatiotemporal patterns and
     driving factors of environmental pollution crimes in China. *Humanities and Social
-    Sciences Communications*. https://doi.org/10.1057/s41599-026-08766-9
+    Sciences Communications*. `https://doi.org/10.1057/s41599-026-08766-9
+    <https://doi.org/10.1057/s41599-026-08766-9>`__
 
     Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023). Digging into
     waste: an analysis of waste crime in the Italian provinces. *Regional Studies*,
-    57(7), 1367-1379. https://doi.org/10.1080/00343404.2022.2135697
+    57(7), 1367-1379. `https://doi.org/10.1080/00343404.2022.2135697
+    <https://doi.org/10.1080/00343404.2022.2135697>`__
 
     Melhim, S. (2026). From air quality to public safety: rethinking crime dynamics and
     social costs of pollution in the United States. *Journal of Environmental Health*,
-    89(3), 18-25. https://doi.org/10.70387/001c.171786
+    89(3), 18-25. `https://doi.org/10.70387/001c.171786
+    <https://doi.org/10.70387/001c.171786>`__
 
     Jarque, C. M. and Bera, A. K. (1980). Efficient tests for normality,
     homoscedasticity and serial independence of regression residuals. *Economics
-    Letters*, 6(3), 255-259. https://doi.org/10.1016/0165-1765(80)90024-5
+    Letters*, 6(3), 255-259. `https://doi.org/10.1016/0165-1765(80)90024-5
+    <https://doi.org/10.1016/0165-1765(80)90024-5>`__
 
     .. rdoc end
 
@@ -35596,11 +36100,13 @@ def pcdtst(x: Any, unit: Any, time: Any) -> Any:
 
     Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023). Digging into
     waste: an analysis of waste crime in the Italian provinces. *Regional Studies*,
-    57(7), 1367-1379. https://doi.org/10.1080/00343404.2022.2135697
+    57(7), 1367-1379. `https://doi.org/10.1080/00343404.2022.2135697
+    <https://doi.org/10.1080/00343404.2022.2135697>`__
 
     Pesaran, M. H. (2021). General diagnostic tests for cross-sectional dependence in
     panels. *Empirical Economics*, 60(1), 13-50.
-    https://doi.org/10.1007/s00181-020-01875-7
+    `https://doi.org/10.1007/s00181-020-01875-7
+    <https://doi.org/10.1007/s00181-020-01875-7>`__
 
     .. rdoc end
 
@@ -35706,14 +36212,17 @@ def olsdx(y: Any, x: Any, at: Any = None, int: Any = True, pred: Any = "mean", l
 
     Algahtany, M., Kumar, L. and Barclay, E. (2022). A tested method for assessing and
     predicting weather-crime associations. *Environmental Science and Pollution
-    Research*, 29(49), 75013-75030. https://doi.org/10.1007/s11356-022-20440-6
+    Research*, 29(49), 75013-75030. `https://doi.org/10.1007/s11356-022-20440-6
+    <https://doi.org/10.1007/s11356-022-20440-6>`__
 
     Durbin, J. and Watson, G. S. (1950). Testing for serial correlation in least
     squares regression. I. *Biometrika*, 37(3-4), 409-428.
-    https://doi.org/10.1093/biomet/37.3-4.409
+    `https://doi.org/10.1093/biomet/37.3-4.409
+    <https://doi.org/10.1093/biomet/37.3-4.409>`__
 
     Cook, R. D. (1977). Detection of influential observation in linear regression.
-    *Technometrics*, 19(1), 15-18. https://doi.org/10.1080/00401706.1977.10489493
+    *Technometrics*, 19(1), 15-18. `https://doi.org/10.1080/00401706.1977.10489493
+    <https://doi.org/10.1080/00401706.1977.10489493>`__
 
     .. rdoc end
 
@@ -36028,32 +36537,39 @@ def gmmpnl(y: Any, x: Any = None, unit: Any = None, time: Any = None, ylag: Any 
 
     Arellano, M. and Bond, S. (1991). Some tests of specification for panel data: Monte
     Carlo evidence and an application to employment equations. *The Review of Economic
-    Studies*, 58(2), 277-297. https://doi.org/10.2307/2297968
+    Studies*, 58(2), 277-297. `https://doi.org/10.2307/2297968
+    <https://doi.org/10.2307/2297968>`__
 
     Arellano, M. and Bover, O. (1995). Another look at the instrumental variable
     estimation of error-components models. *Journal of Econometrics*, 68(1), 29-51.
-    https://doi.org/10.1016/0304-4076(94)01642-D
+    `https://doi.org/10.1016/0304-4076(94)01642-D
+    <https://doi.org/10.1016/0304-4076(94)01642-D>`__
 
     Blundell, R. and Bond, S. (1998). Initial conditions and moment restrictions in
     dynamic panel data models. *Journal of Econometrics*, 87(1), 115-143.
-    https://doi.org/10.1016/S0304-4076(98)00009-8
+    `https://doi.org/10.1016/S0304-4076(98)00009-8
+    <https://doi.org/10.1016/S0304-4076(98)00009-8>`__
 
     Windmeijer, F. (2005). A finite sample correction for the variance of linear
     efficient two-step GMM estimators. *Journal of Econometrics*, 126(1), 25-51.
-    https://doi.org/10.1016/j.jeconom.2004.02.005
+    `https://doi.org/10.1016/j.jeconom.2004.02.005
+    <https://doi.org/10.1016/j.jeconom.2004.02.005>`__
 
     Roodman, D. (2009). How to do xtabond2: an introduction to difference and system
     GMM in Stata. *The Stata Journal*, 9(1), 86-136.
-    https://doi.org/10.1177/1536867X0900900106
+    `https://doi.org/10.1177/1536867X0900900106
+    <https://doi.org/10.1177/1536867X0900900106>`__
 
     Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023). Digging into
     waste: an analysis of waste crime in the Italian provinces. *Regional Studies*,
-    57(7), 1367-1379. https://doi.org/10.1080/00343404.2022.2135697
+    57(7), 1367-1379. `https://doi.org/10.1080/00343404.2022.2135697
+    <https://doi.org/10.1080/00343404.2022.2135697>`__
 
     Demir, C. and Ozcan, S. E. (2023). Do air quality and green space reduce propensity
     to crime?: an empirical investigation of OECD countries. *Management of
     Environmental Quality: An International Journal*, 34(2), 351-367.
-    https://doi.org/10.1108/MEQ-08-2022-0235
+    `https://doi.org/10.1108/MEQ-08-2022-0235
+    <https://doi.org/10.1108/MEQ-08-2022-0235>`__
 
     .. rdoc end
 
@@ -36113,14 +36629,16 @@ def wsctst(y: Any, x: Any = None, unit: Any = None, time: Any = None, cons: Any 
     **References**
 
     Drukker, D. M. (2003). Testing for serial correlation in linear panel-data models.
-    *The Stata Journal*, 3(2), 168-177. https://doi.org/10.1177/1536867X0300300206
+    *The Stata Journal*, 3(2), 168-177. `https://doi.org/10.1177/1536867X0300300206
+    <https://doi.org/10.1177/1536867X0300300206>`__
 
     Wooldridge, J. M. (2002). *Econometric Analysis of Cross Section and Panel Data*.
     MIT Press.
 
     Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023). Digging into
     waste: an analysis of waste crime in the Italian provinces. *Regional Studies*,
-    57(7), 1367-1379. https://doi.org/10.1080/00343404.2022.2135697
+    57(7), 1367-1379. `https://doi.org/10.1080/00343404.2022.2135697
+    <https://doi.org/10.1080/00343404.2022.2135697>`__
 
     .. rdoc end
 
@@ -36316,29 +36834,36 @@ def ccepnl(y: Any, x: Any, unit: Any, time: Any, fac: Any = None, cons: Any = Tr
 
     Pesaran, M. H. (2006). Estimation and inference in large heterogeneous panels with
     a multifactor error structure. *Econometrica*, 74(4), 967-1012.
-    https://doi.org/10.1111/j.1468-0262.2006.00692.x
+    `https://doi.org/10.1111/j.1468-0262.2006.00692.x
+    <https://doi.org/10.1111/j.1468-0262.2006.00692.x>`__
 
     Ditzen, J. (2018). Estimating dynamic common-correlated effects in Stata. *The
-    Stata Journal*, 18(3), 585-617. https://doi.org/10.1177/1536867X1801800306
+    Stata Journal*, 18(3), 585-617. `https://doi.org/10.1177/1536867X1801800306
+    <https://doi.org/10.1177/1536867X1801800306>`__
 
     Su, L., Wang, F. and Wang, Y. (2026). Estimation and inference for unbalanced panel
     data models with interactive fixed effects. *Journal of Econometrics*, 255, 106222.
-    https://doi.org/10.1016/j.jeconom.2026.106222
+    `https://doi.org/10.1016/j.jeconom.2026.106222
+    <https://doi.org/10.1016/j.jeconom.2026.106222>`__
 
     Juodis, A. and Reese, S. (2026). Five lessons for applied researchers from twenty
-    years of common correlated effects estimation. *Journal of Econometrics*, 253, 106120. https://doi.org/10.1016/j.jeconom.2025.106120
+    years of common correlated effects estimation. *Journal of Econometrics*, 253, 106120. `https://doi.org/10.1016/j.jeconom.2025.106120
+    <https://doi.org/10.1016/j.jeconom.2025.106120>`__
 
     Chudik, A. and Pesaran, M. H. (2015). Common correlated effects estimation of
     heterogeneous dynamic panel data models with weakly exogenous regressors. *Journal
-    of Econometrics*, 188(2), 393-420. https://doi.org/10.1016/j.jeconom.2015.03.007
+    of Econometrics*, 188(2), 393-420. `https://doi.org/10.1016/j.jeconom.2015.03.007
+    <https://doi.org/10.1016/j.jeconom.2015.03.007>`__
 
     Brown, N. L., Schmidt, P. and Wooldridge, J. M. (2026). A simple reformulation of
     the common correlated effects model. *Econometric Reviews*, 45(5), 760-772.
-    https://doi.org/10.1080/07474938.2026.2615434
+    `https://doi.org/10.1080/07474938.2026.2615434
+    <https://doi.org/10.1080/07474938.2026.2615434>`__
 
     Czarnowske, D. and Stammann, A. (2026). Inference in unbalanced panel data models
     with interactive fixed effects. *Econometric Reviews*, 45(9), 1306-1337.
-    https://doi.org/10.1080/07474938.2026.2681519
+    `https://doi.org/10.1080/07474938.2026.2681519
+    <https://doi.org/10.1080/07474938.2026.2681519>`__
 
     .. rdoc end
 
@@ -36497,22 +37022,25 @@ def rdloc(data: Any, y: Any, run: Any, cut: Any = 0, trt: Any = None, bw: Any = 
 
     Imbens, G. and Kalyanaraman, K. (2012). Optimal bandwidth choice for the regression
     discontinuity estimator. *Review of Economic Studies*, 79(3), 933-959.
-    https://doi.org/10.1093/restud/rdr043
+    `https://doi.org/10.1093/restud/rdr043 <https://doi.org/10.1093/restud/rdr043>`__
 
     Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust nonparametric
     confidence intervals for regression-discontinuity designs. *Econometrica*, 82(6),
-    2295-2326. https://doi.org/10.3982/ECTA11757
+    2295-2326. `https://doi.org/10.3982/ECTA11757
+    <https://doi.org/10.3982/ECTA11757>`__
 
     Carrillo, P. E., Lopez-Luzuriaga, A. and Malik, A. S. (2018). Pollution or crime:
     the effect of driving restrictions on criminal activity. *Journal of Public
-    Economics*, 164, 50-69. https://doi.org/10.1016/j.jpubeco.2018.05.007
+    Economics*, 164, 50-69. `https://doi.org/10.1016/j.jpubeco.2018.05.007
+    <https://doi.org/10.1016/j.jpubeco.2018.05.007>`__
 
     Lee, D. S. and Lemieux, T. (2010). Regression discontinuity designs in economics.
     *Journal of Economic Literature*, 48(2), 281-355.
-    https://doi.org/10.1257/jel.48.2.281
+    `https://doi.org/10.1257/jel.48.2.281 <https://doi.org/10.1257/jel.48.2.281>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -36608,10 +37136,12 @@ def rddens(r: Any, cut: Any = 0, b: Any = None, h: Any = None, level: Any = 0.95
 
     McCrary, J. (2008). Manipulation of the running variable in the regression
     discontinuity design: a density test. *Journal of Econometrics*, 142(2), 698-714.
-    https://doi.org/10.1016/j.jeconom.2007.05.005
+    `https://doi.org/10.1016/j.jeconom.2007.05.005
+    <https://doi.org/10.1016/j.jeconom.2007.05.005>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -36770,12 +37300,14 @@ def expgmm(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
 
     Mullahy, J. (1997). Instrumental-variable estimation of count data models:
     applications to models of cigarette smoking behavior. *Review of Economics and
-    Statistics*, 79(4), 586-593. https://doi.org/10.1162/003465397557169
+    Statistics*, 79(4), 586-593. `https://doi.org/10.1162/003465397557169
+    <https://doi.org/10.1162/003465397557169>`__
 
     Windmeijer, F. A. G. and Santos Silva, J. M. C. (1997). Endogeneity in count data
     models: an application to demand for health care. *Journal of Applied
     Econometrics*, 12(3), 281-294.
-    https://doi.org/10.1002/(SICI)1099-1255(199705)12:3<281::AID-JAE436>3.0.CO;2-1
+    `https://doi.org/10.1002/(SICI)1099-1255(199705)12:3%3C281::AID-JAE436%3E3.0.CO;2-1
+    <https://doi.org/10.1002/(SICI)1099-1255(199705)12:3%3C281::AID-JAE436%3E3.0.CO;2-1>`__
 
     .. rdoc end
 
@@ -36873,7 +37405,8 @@ def runfx(data: Any, y: Any, var: Any, unit: Any, day: Any, thr: Any = 0, cap: A
 
     Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on crime.
     *Environmental and Resource Economics*, 89, 5.
-    https://doi.org/10.1007/s10640-025-01053-2
+    `https://doi.org/10.1007/s10640-025-01053-2
+    <https://doi.org/10.1007/s10640-025-01053-2>`__
 
     .. rdoc end
 
@@ -36960,12 +37493,13 @@ def hetfx(data: Any, var: Any, mod: Any, est: Any = None, how: Any = "inter", **
 
     Kishore, S., Tsaneva, M. and Balakrishnan, U. (2026). Air pollution and intimate
     partner violence in India. *Review of Economics of the Household*.
-    https://doi.org/10.1007/s11150-026-09851-3
+    `https://doi.org/10.1007/s11150-026-09851-3
+    <https://doi.org/10.1007/s11150-026-09851-3>`__
 
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     .. rdoc end
 
@@ -37102,33 +37636,38 @@ def ccross(data: Any, y: Any, unit: Any, day: Any, strat: Any = "ymw", ma: Any =
     Yu, P., Zhou, S., Wu, Y., Wen, B., Xu, Z., Saldiva, P. H. N., Coelho, M. S. Z. S.,
     Song, J., Li, S. and Guo, Y. (2026). Causal effects of wildfire PM2.5 on hospital
     costs and length of stay in Brazil. *Nature Communications*, 17, 8375.
-    https://doi.org/10.1038/s41467-026-75157-8
+    `https://doi.org/10.1038/s41467-026-75157-8
+    <https://doi.org/10.1038/s41467-026-75157-8>`__
 
     Heo, S., Berman, J. D. and Bell, M. L. (2026). Multi-city study of the joint
     effects of ozone and temperature exposure on violent crime during warm months in
     the United States. *Environmental Research*, 310, 125969.
-    https://doi.org/10.1016/j.envres.2026.125969
+    `https://doi.org/10.1016/j.envres.2026.125969
+    <https://doi.org/10.1016/j.envres.2026.125969>`__
 
     Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional Poisson models:
     a flexible alternative to conditional logistic case cross-over analysis. *BMC
-    Medical Research Methodology*, 14, 122. https://doi.org/10.1186/1471-2288-14-122
+    Medical Research Methodology*, 14, 122. `https://doi.org/10.1186/1471-2288-14-122
+    <https://doi.org/10.1186/1471-2288-14-122>`__
 
     Burkhardt, J., Bayham, J., Wilson, A., Carter, E., Berman, J. D., O'Dell, K., Ford,
     B., Fischer, E. V. and Pierce, J. R. (2019). The effect of pollution on crime:
     evidence from data on particulate matter and ozone. *Journal of Environmental
-    Economics and Management*, 98, 102267. https://doi.org/10.1016/j.jeem.2019.102267
+    Economics and Management*, 98, 102267. `https://doi.org/10.1016/j.jeem.2019.102267
+    <https://doi.org/10.1016/j.jeem.2019.102267>`__
 
     Han, D., Guo, Y., Jiang, Y., Niu, Y., Chen, R., Kan, H. and others (2026). Air
     pollution and criminal behavior: a nationwide case-crossover analysis in China.
     *International Journal of Epidemiology*, 55(5), dyag214.
-    https://doi.org/10.1093/ije/dyag214
+    `https://doi.org/10.1093/ije/dyag214 <https://doi.org/10.1093/ije/dyag214>`__
 
     Rahman, M. M., Lorenzo, M., Ban-Weiss, G., Hasan, Z., Azzouz, M., Eckel, S. P.,
     Conti, D. V., Lurmann, F., Schlaerth, H., Johnston, J., Ko, J., Palinkas, L.,
     Hurlburt, M., Silva, S., Gauderman, W. J., McConnell, R. and Garcia, E. (2023).
     Ambient temperature and air pollution associations with suicide and homicide
     mortality in California: a statewide case-crossover study. *Science of the Total
-    Environment*, 874, 162462. https://doi.org/10.1016/j.scitotenv.2023.162462
+    Environment*, 874, 162462. `https://doi.org/10.1016/j.scitotenv.2023.162462
+    <https://doi.org/10.1016/j.scitotenv.2023.162462>`__
 
     .. rdoc end
 
@@ -37254,14 +37793,16 @@ def jntx(data: Any, y: Any, x1: Any, x2: Any, form: Any = "spline", k1: Any = 5,
     Heo, S., Berman, J. D. and Bell, M. L. (2026). Multi-city study of the joint
     effects of ozone and temperature exposure on violent crime during warm months in
     the United States. *Environmental Research*, 310, 125969.
-    https://doi.org/10.1016/j.envres.2026.125969
+    `https://doi.org/10.1016/j.envres.2026.125969
+    <https://doi.org/10.1016/j.envres.2026.125969>`__
 
     Berman, J., Burkhardt, J., Bayham, J., Carter, E. and Wilson, A. (2019). Acute air
     pollution exposure, temperature, and the risk of violent behavior in the United
     States. Conference abstract, *Environmental Epidemiology* (ISEE 2019 abstracts).
 
     Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-3-319-19425-7
+    `https://doi.org/10.1007/978-3-319-19425-7
+    <https://doi.org/10.1007/978-3-319-19425-7>`__
 
     .. rdoc end
 
@@ -37362,7 +37903,7 @@ def dosebin(data: Any, y: Any, var: Any, nq: Any = 5, brk: Any = None, ref: Any 
 
     Chin, S., Lurbe, S. and Shakya, P. (2026). Air pollution and crime: heterogeneity
     by offense types and exposure intensity. SSRN working paper.
-    https://doi.org/10.2139/ssrn.6906621
+    `https://doi.org/10.2139/ssrn.6906621 <https://doi.org/10.2139/ssrn.6906621>`__
 
     .. rdoc end
 
@@ -37439,11 +37980,11 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Chin, S., Lurbe, S. and Shakya, P. (2026). Air pollution and crime: heterogeneity
     by offense types and exposure intensity. SSRN working paper.
-    https://doi.org/10.2139/ssrn.6906621
+    `https://doi.org/10.2139/ssrn.6906621 <https://doi.org/10.2139/ssrn.6906621>`__
 
     Holm, S. (1979). A simple sequentially rejective multiple test procedure.
     *Scandinavian Journal of Statistics*, 6(2), 65-70.
@@ -37451,7 +37992,8 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
     Statistical Society: Series B (Methodological)*, 57(1), 289-300.
-    https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    `https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>`__
 
     .. rdoc end
 
@@ -37541,7 +38083,7 @@ def plcday(data: Any, var: Any, unit: Any, day: Any, shifts: Any = None, est: An
     Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the contemporaneous
     relationship between air pollution and crime. *Journal of the Association of
     Environmental and Resource Economists*, 7(3), 555-585.
-    https://doi.org/10.1086/707127
+    `https://doi.org/10.1086/707127 <https://doi.org/10.1086/707127>`__
 
     Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air pollution as
     a cause of violent crime. Working paper.
@@ -37630,7 +38172,8 @@ def blpal(name: Any = "okabe", n: Any = None) -> Any:
 
     Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make figures and
     presentations that are friendly to colorblind people. Web page, first published 20
-    November 2002, last modified 24 September 2008. https://jfly.uni-koeln.de/color/
+    November 2002, last modified 24 September 2008. `https://jfly.uni-koeln.de/color/
+    <https://jfly.uni-koeln.de/color/>`__
 
     .. rdoc end
 
@@ -37700,7 +38243,8 @@ def yoypals() -> Any:
 
     Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make figures and
     presentations that are friendly to colorblind people. Web page, first published 20
-    November 2002, last modified 24 September 2008. https://jfly.uni-koeln.de/color/
+    November 2002, last modified 24 September 2008. `https://jfly.uni-koeln.de/color/
+    <https://jfly.uni-koeln.de/color/>`__
 
     .. rdoc end
 
@@ -37763,11 +38307,12 @@ def plotcdfs(x: Any, grp: Any = None) -> Any:
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
     Chapman and Hall, London. Reissued by Routledge (2018).
-    https://doi.org/10.1201/9781315140919
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S. (1987).
     Scatterplot matrix techniques for large N. *Journal of the American Statistical
-    Association*, 82(398), 424-436. https://doi.org/10.2307/2289444
+    Association*, 82(398), 424-436. `https://doi.org/10.2307/2289444
+    <https://doi.org/10.2307/2289444>`__
 
     .. rdoc end
 
@@ -37833,10 +38378,12 @@ def plotlrnz(x: Any) -> Any:
 
     Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
     *Publications of the American Statistical Association*, 9(70), 209-219.
-    https://doi.org/10.1080/15225437.1905.10503443
+    `https://doi.org/10.1080/15225437.1905.10503443
+    <https://doi.org/10.1080/15225437.1905.10503443>`__
 
     Spiegelhalter, D. J. (2005). Funnel plots for comparing institutional performance.
-    *Statistics in Medicine*, 24(8), 1185-1202. https://doi.org/10.1002/sim.1970
+    *Statistics in Medicine*, 24(8), 1185-1202. `https://doi.org/10.1002/sim.1970
+    <https://doi.org/10.1002/sim.1970>`__
 
     .. rdoc end
 
@@ -37899,11 +38446,12 @@ def plotgain(x: Any, grp: Any = None) -> Any:
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
     Chapman and Hall, London. Reissued by Routledge (2018).
-    https://doi.org/10.1201/9781315140919
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S. (1987).
     Scatterplot matrix techniques for large N. *Journal of the American Statistical
-    Association*, 82(398), 424-436. https://doi.org/10.2307/2289444
+    Association*, 82(398), 424-436. `https://doi.org/10.2307/2289444
+    <https://doi.org/10.2307/2289444>`__
 
     .. rdoc end
 
@@ -37960,7 +38508,8 @@ def plotmult(y: Any, prd: Any, grp: Any = None) -> Any:
     Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the horizon: the effects of
     chart size and layering on the graphical perception of time series visualizations.
     *Proceedings of the SIGCHI Conference on Human Factors in Computing Systems*,
-    1303-1312. https://doi.org/10.1145/1518701.1518897
+    1303-1312. `https://doi.org/10.1145/1518701.1518897
+    <https://doi.org/10.1145/1518701.1518897>`__
 
     .. rdoc end
 
@@ -38019,7 +38568,8 @@ def plothrz(y: Any, prd: Any, grp: Any = None, bands: Any = 3) -> Any:
     Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the horizon: the effects of
     chart size and layering on the graphical perception of time series visualizations.
     *Proceedings of the SIGCHI Conference on Human Factors in Computing Systems*,
-    1303-1312. https://doi.org/10.1145/1518701.1518897
+    1303-1312. `https://doi.org/10.1145/1518701.1518897
+    <https://doi.org/10.1145/1518701.1518897>`__
 
     .. rdoc end
 
@@ -38078,7 +38628,8 @@ def plotbump(y: Any, prd: Any, grp: Any, desc: Any = True) -> Any:
     Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the horizon: the effects of
     chart size and layering on the graphical perception of time series visualizations.
     *Proceedings of the SIGCHI Conference on Human Factors in Computing Systems*,
-    1303-1312. https://doi.org/10.1145/1518701.1518897
+    1303-1312. `https://doi.org/10.1145/1518701.1518897
+    <https://doi.org/10.1145/1518701.1518897>`__
 
     .. rdoc end
 
@@ -38151,10 +38702,12 @@ def plotfnl(obs: Any, expd: Any, area: Any = None, lvls: Any = None, target: Any
 
     Lorenz, M. O. (1905). Methods of measuring the concentration of wealth.
     *Publications of the American Statistical Association*, 9(70), 209-219.
-    https://doi.org/10.1080/15225437.1905.10503443
+    `https://doi.org/10.1080/15225437.1905.10503443
+    <https://doi.org/10.1080/15225437.1905.10503443>`__
 
     Spiegelhalter, D. J. (2005). Funnel plots for comparing institutional performance.
-    *Statistics in Medicine*, 24(8), 1185-1202. https://doi.org/10.1002/sim.1970
+    *Statistics in Medicine*, 24(8), 1185-1202. `https://doi.org/10.1002/sim.1970
+    <https://doi.org/10.1002/sim.1970>`__
 
     .. rdoc end
 
@@ -38208,7 +38761,8 @@ def plotcal(x: Any, y: Any) -> Any:
     Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the horizon: the effects of
     chart size and layering on the graphical perception of time series visualizations.
     *Proceedings of the SIGCHI Conference on Human Factors in Computing Systems*,
-    1303-1312. https://doi.org/10.1145/1518701.1518897
+    1303-1312. `https://doi.org/10.1145/1518701.1518897
+    <https://doi.org/10.1145/1518701.1518897>`__
 
     .. rdoc end
 
@@ -38278,11 +38832,12 @@ def plotrdg(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
     Chapman and Hall, London. Reissued by Routledge (2018).
-    https://doi.org/10.1201/9781315140919
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S. (1987).
     Scatterplot matrix techniques for large N. *Journal of the American Statistical
-    Association*, 82(398), 424-436. https://doi.org/10.2307/2289444
+    Association*, 82(398), 424-436. `https://doi.org/10.2307/2289444
+    <https://doi.org/10.2307/2289444>`__
 
     .. rdoc end
 
@@ -38352,11 +38907,12 @@ def plotvln(x: Any, grp: Any = None, bw: Any = "nrd0") -> Any:
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
     Chapman and Hall, London. Reissued by Routledge (2018).
-    https://doi.org/10.1201/9781315140919
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S. (1987).
     Scatterplot matrix techniques for large N. *Journal of the American Statistical
-    Association*, 82(398), 424-436. https://doi.org/10.2307/2289444
+    Association*, 82(398), 424-436. `https://doi.org/10.2307/2289444
+    <https://doi.org/10.2307/2289444>`__
 
     .. rdoc end
 
@@ -38480,13 +39036,13 @@ def hwpwr(
     Microsoft. Energy Meter Interface; IOCTL_BATTERY_QUERY_STATUS.
 
     CodeCarbon documentation. Accuracy and validation: the CPU load/TDP fallback,
-    measured. https://docs.codecarbon.io/latest/explanation/accuracy/ (read
-    2026-11-29).
+    measured. `https://docs.codecarbon.io/latest/explanation/accuracy/
+    <https://docs.codecarbon.io/latest/explanation/accuracy/>`__ (read 2026-11-29).
 
     Khan, K. N., Hirki, M., Niemi, T., Nurminen, J. K. and Ou, Z. (2018). RAPL in
     action: experiences in using RAPL for power measurements. *ACM Transactions on
     Modeling and Performance Evaluation of Computing Systems*, 3(2), 1-26.
-    https://doi.org/10.1145/3177754
+    `https://doi.org/10.1145/3177754 <https://doi.org/10.1145/3177754>`__
 
     .. rdoc end
 
@@ -38669,14 +39225,16 @@ def co2fp(
 
     Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green Algorithms: quantifying
     the carbon footprint of computation. *Advanced Science*, 8(12), 2100707.
-    https://doi.org/10.1002/advs.202100707
+    `https://doi.org/10.1002/advs.202100707 <https://doi.org/10.1002/advs.202100707>`__
 
     Courty, B. et al. (2024). CodeCarbon: estimate and track carbon emissions from
-    machine learning computing. https://doi.org/10.5281/zenodo.4658424
+    machine learning computing. `https://doi.org/10.5281/zenodo.4658424
+    <https://doi.org/10.5281/zenodo.4658424>`__
 
     Lacoste, A., Luccioni, A., Schmidt, V. and Dandres, T. (2019). Quantifying the
     carbon emissions of machine learning. arXiv preprint.
-    https://doi.org/10.48550/arXiv.1910.09700
+    `https://doi.org/10.48550/arXiv.1910.09700
+    <https://doi.org/10.48550/arXiv.1910.09700>`__
 
     .. rdoc end
 
@@ -38750,11 +39308,12 @@ def plothex(x: Any, y: Any, bins: Any = 30) -> Any:
 
     Silverman, B. W. (1986). *Density Estimation for Statistics and Data Analysis*.
     Chapman and Hall, London. Reissued by Routledge (2018).
-    https://doi.org/10.1201/9781315140919
+    `https://doi.org/10.1201/9781315140919 <https://doi.org/10.1201/9781315140919>`__
 
     Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S. (1987).
     Scatterplot matrix techniques for large N. *Journal of the American Statistical
-    Association*, 82(398), 424-436. https://doi.org/10.2307/2289444
+    Association*, 82(398), 424-436. `https://doi.org/10.2307/2289444
+    <https://doi.org/10.2307/2289444>`__
 
     .. rdoc end
 
@@ -38868,7 +39427,8 @@ def rvwtim(days: Any, first: Any, due: Any, by: Any = None, cuts: Any = None, le
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     .. rdoc end
 
@@ -39033,13 +39593,15 @@ def dmvar(dec: Any, dm: Any, out: Any, nmin: Any = None, level: Any = None) -> A
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Pearson, K. (1900). On the criterion that a given system of deviations from the
     probable in the case of a correlated system of variables is such that it can be
     reasonably supposed to have arisen from random sampling. *The London, Edinburgh,
     and Dublin Philosophical Magazine and Journal of Science*, 50(302), 157-175.
-    https://doi.org/10.1080/14786440009463897
+    `https://doi.org/10.1080/14786440009463897
+    <https://doi.org/10.1080/14786440009463897>`__
 
     .. rdoc end
 
@@ -39280,7 +39842,8 @@ def plotopt(
 
     Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make figures and
     presentations that are friendly to colorblind people. Web page, first published 20
-    November 2002, last modified 24 September 2008. https://jfly.uni-koeln.de/color/
+    November 2002, last modified 24 September 2008. `https://jfly.uni-koeln.de/color/
+    <https://jfly.uni-koeln.de/color/>`__
 
     .. rdoc end
 
@@ -39666,7 +40229,8 @@ def polrpttxt(report: Any) -> str:
     monoxide*. World Health Organization, Geneva.
 
     South, N. (1998). A green field for criminology? *Theoretical Criminology*, 2(2),
-    211-233. https://doi.org/10.1177/1362480698002002004
+    211-233. `https://doi.org/10.1177/1362480698002002004
+    <https://doi.org/10.1177/1362480698002002004>`__
 
     .. rdoc end
 
@@ -39827,7 +40391,8 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
     monoxide*. World Health Organization, Geneva.
 
     South, N. (1998). A green field for criminology? *Theoretical Criminology*, 2(2),
-    211-233. https://doi.org/10.1177/1362480698002002004
+    211-233. `https://doi.org/10.1177/1362480698002002004
+    <https://doi.org/10.1177/1362480698002002004>`__
 
     .. rdoc end
 
@@ -40485,7 +41050,8 @@ def tabrpt(data: Any, value: Any, prd: Any, by: Any = None, pop: Any = None, rnd
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
     Statistical Society: Series B (Methodological)*, 57(1), 289-300.
-    https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    `https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
+    <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>`__
 
     .. rdoc end
 
@@ -40675,18 +41241,21 @@ def gologt(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
 
     Peterson, B. and Harrell, F. E. (1990). Partial proportional odds models for
     ordinal response variables. *Journal of the Royal Statistical Society Series C*,
-    39(2), 205-217. https://doi.org/10.2307/2347760
+    39(2), 205-217. `https://doi.org/10.2307/2347760
+    <https://doi.org/10.2307/2347760>`__
 
     Williams, R. (2006). Generalized ordered logit/partial proportional odds models for
     ordinal dependent variables. *The Stata Journal*, 6(1), 58-82.
-    https://doi.org/10.1177/1536867X0600600104
+    `https://doi.org/10.1177/1536867X0600600104
+    <https://doi.org/10.1177/1536867X0600600104>`__
 
     O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk assessments in
     Canadian federal prison. *Race and Justice*, 15(3), 428-453.
-    https://doi.org/10.1177/21533687231153993
+    `https://doi.org/10.1177/21533687231153993
+    <https://doi.org/10.1177/21533687231153993>`__
 
     Agresti, A. (2010). *Analysis of Ordinal Categorical Data*, 2nd ed. Wiley.
-    https://doi.org/10.1002/9780470594001
+    `https://doi.org/10.1002/9780470594001 <https://doi.org/10.1002/9780470594001>`__
 
     .. rdoc end
 
@@ -40831,14 +41400,17 @@ def ulcate(y: Any, d: Any, x: Any, fold: Any, lrn: Any = "lasso", lrnd: Any = No
     Kunzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019). Metalearners for
     estimating heterogeneous treatment effects using machine learning. *Proceedings of
     the National Academy of Sciences*, 116(10), 4156-4165.
-    https://doi.org/10.1073/pnas.1804597116
+    `https://doi.org/10.1073/pnas.1804597116
+    <https://doi.org/10.1073/pnas.1804597116>`__
 
     Nie, X. and Wager, S. (2021). Quasi-oracle estimation of heterogeneous treatment
-    effects. *Biometrika*, 108(2), 299-319. https://doi.org/10.1093/biomet/asaa076
+    effects. *Biometrika*, 108(2), 299-319. `https://doi.org/10.1093/biomet/asaa076
+    <https://doi.org/10.1093/biomet/asaa076>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -40911,11 +41483,13 @@ def xpshap(x: Any, f: Any, newx: Any = None, y: Any = None, nsamp: Any = 200, se
 
     Strumbelj, E. and Kononenko, I. (2014). Explaining prediction models and individual
     predictions with feature contributions. *Knowledge and Information Systems*, 41(3),
-    647-665. https://doi.org/10.1007/s10115-013-0679-x
+    647-665. `https://doi.org/10.1007/s10115-013-0679-x
+    <https://doi.org/10.1007/s10115-013-0679-x>`__
 
     Shapley, L. S. (1953). A value for n-person games. In Kuhn, H. W. and Tucker, A. W.
     (eds), *Contributions to the Theory of Games II*, 307-318. Princeton University
-    Press. https://doi.org/10.1515/9781400881970-018
+    Press. `https://doi.org/10.1515/9781400881970-018
+    <https://doi.org/10.1515/9781400881970-018>`__
 
     .. rdoc end
 
@@ -40997,7 +41571,8 @@ def xpale(x: Any, f: Any, v: Any, y: Any = None, nbin: Any = 10, lctl: Any = Non
 
     Apley, D. W. and Zhu, J. (2020). Visualizing the effects of predictor variables in
     black box supervised learning models. *Journal of the Royal Statistical Society
-    Series B*, 82(4), 1059-1086. https://doi.org/10.1111/rssb.12377
+    Series B*, 82(4), 1059-1086. `https://doi.org/10.1111/rssb.12377
+    <https://doi.org/10.1111/rssb.12377>`__
 
     .. rdoc end
 
@@ -41080,13 +41655,16 @@ def xpcp(x: Any, f: Any, v: Any, newx: Any = None, y: Any = None, grid: Any = 20
     Goldstein, A., Kapelner, A., Bleich, J. and Pitkin, E. (2015). Peeking inside the
     black box: visualizing statistical learning with plots of individual conditional
     expectation. *Journal of Computational and Graphical Statistics*, 24(1), 44-65.
-    https://doi.org/10.1080/10618600.2014.907095
+    `https://doi.org/10.1080/10618600.2014.907095
+    <https://doi.org/10.1080/10618600.2014.907095>`__
 
     Biecek, P. and Burzykowski, T. (2021). *Explanatory Model Analysis*. Chapman and
-    Hall/CRC, New York, ch. 10. https://doi.org/10.1201/9780429027192
+    Hall/CRC, New York, ch. 10. `https://doi.org/10.1201/9780429027192
+    <https://doi.org/10.1201/9780429027192>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -41181,10 +41759,12 @@ def xppdp(x: Any, f: Any, v: Any, y: Any = None, grid: Any = 20, gtype: Any = "e
     **References**
 
     Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine.
-    *Annals of Statistics*, 29(5), 1189-1232. https://doi.org/10.1214/aos/1013203451
+    *Annals of Statistics*, 29(5), 1189-1232. `https://doi.org/10.1214/aos/1013203451
+    <https://doi.org/10.1214/aos/1013203451>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -41299,15 +41879,18 @@ def xpimp(x: Any, f: Any, y: Any, nrep: Any = 10, loss: Any = "se", ratio: Any =
     **References**
 
     Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5-32.
-    https://doi.org/10.1023/A:1010933404324
+    `https://doi.org/10.1023/A:1010933404324
+    <https://doi.org/10.1023/A:1010933404324>`__
 
     Fisher, A., Rudin, C. and Dominici, F. (2019). All models are wrong, but many are
     useful: learning a variable's importance by studying an entire class of prediction
     models simultaneously. *Journal of Machine Learning Research*, 20(177), 1-81.
-    https://jmlr.org/papers/v20/18-760.html
+    `https://jmlr.org/papers/v20/18-760.html
+    <https://jmlr.org/papers/v20/18-760.html>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -41397,15 +41980,17 @@ def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None
     **References**
 
     Rosenberger, W. F. and Lachin, J. M. (2016). *Randomization in Clinical Trials:
-    Theory and Practice*, 2nd ed. Wiley. https://doi.org/10.1002/9781118742112
+    Theory and Practice*, 2nd ed. Wiley. `https://doi.org/10.1002/9781118742112
+    <https://doi.org/10.1002/9781118742112>`__
 
     Schulz, K. F. and Grimes, D. A. (2002). Generation of allocation sequences in
     randomised trials: chance, not choice. *The Lancet*, 359(9305), 515-519.
-    https://doi.org/10.1016/S0140-6736(02)07683-3
+    `https://doi.org/10.1016/S0140-6736(02)07683-3
+    <https://doi.org/10.1016/S0140-6736(02)07683-3>`__
 
     Vigna, S. (2016). An experimental exploration of Marsaglia's xorshift generators,
     scrambled. *ACM Transactions on Mathematical Software*, 42(4), 30.
-    https://doi.org/10.1145/2845077
+    `https://doi.org/10.1145/2845077 <https://doi.org/10.1145/2845077>`__
 
     .. rdoc end
 
@@ -41546,22 +42131,26 @@ def blkprm(data: Any, y: Any, d: Any, block: Any, stat: Any = None, alt: Any = N
     **References**
 
     Rosenbaum, P. R. (2002). *Observational Studies*, 2nd ed. New York: Springer.
-    https://doi.org/10.1007/978-1-4757-3692-2
+    `https://doi.org/10.1007/978-1-4757-3692-2
+    <https://doi.org/10.1007/978-1-4757-3692-2>`__
 
     Good, P. I. (2005). *Permutation, Parametric, and Bootstrap Tests of Hypotheses*,
-    3rd ed. New York: Springer. https://doi.org/10.1007/b138696
+    3rd ed. New York: Springer. `https://doi.org/10.1007/b138696
+    <https://doi.org/10.1007/b138696>`__
 
     Phipson, B. and Smyth, G. K. (2010). Permutation p-values should never be zero:
     calculating exact p-values when permutations are randomly drawn. *Statistical
     Applications in Genetics and Molecular Biology*, 9(1), 39.
-    https://doi.org/10.2202/1544-6115.1585
+    `https://doi.org/10.2202/1544-6115.1585 <https://doi.org/10.2202/1544-6115.1585>`__
 
     Hodges, J. L. and Lehmann, E. L. (1962). Rank methods for combination of
     independent experiments in analysis of variance. *The Annals of Mathematical
-    Statistics*, 33(2), 482-497. https://doi.org/10.1214/aoms/1177704575
+    Statistics*, 33(2), 482-497. `https://doi.org/10.1214/aoms/1177704575
+    <https://doi.org/10.1214/aoms/1177704575>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -41646,7 +42235,7 @@ def pwranv(k: Any, n: Any = None, f: Any = None, alpha: Any = 0.05, power: Any =
 
     Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences*, 2nd ed.
     Lawrence Erlbaum, Hillsdale, NJ. Reissued by Routledge (2013).
-    https://doi.org/10.4324/9780203771587
+    `https://doi.org/10.4324/9780203771587 <https://doi.org/10.4324/9780203771587>`__
 
     Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous Univariate
     Distributions*, vol. 2, 2nd ed. Wiley, New York.
@@ -41770,15 +42359,17 @@ def pwrsim(n: Any, eff: Any, fam: Any = None, sd: Any = 1, p0: Any = 0.5, mu0: A
 
     Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to
     evaluate statistical methods. *Statistics in Medicine*, 38(11), 2074-2102.
-    https://doi.org/10.1002/sim.8086
+    `https://doi.org/10.1002/sim.8086 <https://doi.org/10.1002/sim.8086>`__
 
     Welch, B. L. (1947). The generalization of 'Student's' problem when several
     different population variances are involved. *Biometrika*, 34(1-2), 28-35.
-    https://doi.org/10.1093/biomet/34.1-2.28
+    `https://doi.org/10.1093/biomet/34.1-2.28
+    <https://doi.org/10.1093/biomet/34.1-2.28>`__
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     .. rdoc end
 
@@ -41881,15 +42472,18 @@ def falsctl(data: Any, y: Any = None, d: Any = None, nc: Any = None, x: Any = No
 
     Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative controls: a tool
     for detecting confounding and bias in observational studies. *Epidemiology*, 21(3),
-    383-388. https://doi.org/10.1097/EDE.0b013e3181d61eeb
+    383-388. `https://doi.org/10.1097/EDE.0b013e3181d61eeb
+    <https://doi.org/10.1097/EDE.0b013e3181d61eeb>`__
 
     Shi, X., Miao, W. and Tchetgen Tchetgen, E. (2020). A selective review of negative
     control methods in epidemiology. *Current Epidemiology Reports*, 7(4), 190-202.
-    https://doi.org/10.1007/s40471-020-00243-4
+    `https://doi.org/10.1007/s40471-020-00243-4
+    <https://doi.org/10.1007/s40471-020-00243-4>`__
 
     Kennedy, P. E. (1995). Randomization tests in econometrics. *Journal of Business
     and Economic Statistics*, 13(1), 85-94.
-    https://doi.org/10.1080/07350015.1995.10524581
+    `https://doi.org/10.1080/07350015.1995.10524581
+    <https://doi.org/10.1080/07350015.1995.10524581>`__
 
     .. rdoc end
 
@@ -41990,11 +42584,12 @@ def plntfx(data: Any, y: Any, d: Any, x: Any = None, eff: Any = None, nrep: Any 
 
     Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative controls: a tool
     for detecting confounding and bias in observational studies. *Epidemiology*, 21(3),
-    383-388. https://doi.org/10.1097/EDE.0b013e3181d61eeb
+    383-388. `https://doi.org/10.1097/EDE.0b013e3181d61eeb
+    <https://doi.org/10.1097/EDE.0b013e3181d61eeb>`__
 
     Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using simulation studies to
     evaluate statistical methods. *Statistics in Medicine*, 38(11), 2074-2102.
-    https://doi.org/10.1002/sim.8086
+    `https://doi.org/10.1002/sim.8086 <https://doi.org/10.1002/sim.8086>`__
 
     .. rdoc end
 
@@ -42095,11 +42690,13 @@ def specrv(data: Any, y: Any, d: Any, x: Any = None, opt: Any = None, se: Any = 
 
     Simonsohn, U., Simmons, J. P. and Nelson, L. D. (2020). Specification curve
     analysis. *Nature Human Behaviour*, 4(11), 1208-1214.
-    https://doi.org/10.1038/s41562-020-0912-z
+    `https://doi.org/10.1038/s41562-020-0912-z
+    <https://doi.org/10.1038/s41562-020-0912-z>`__
 
     Steegen, S., Tuerlinckx, F., Gelman, A. and Vanpaemel, W. (2016). Increasing
     transparency through a multiverse analysis. *Perspectives on Psychological
-    Science*, 11(5), 702-712. https://doi.org/10.1177/1745691616658637
+    Science*, 11(5), 702-712. `https://doi.org/10.1177/1745691616658637
+    <https://doi.org/10.1177/1745691616658637>`__
 
     .. rdoc end
 
@@ -42210,20 +42807,24 @@ def gensw(data: Any, s: Any, x: Any, target: Any = None, trim: Any = 0, bins: An
     Stuart, E. A., Cole, S. R., Bradshaw, C. P. and Leaf, P. J. (2011). The use of
     propensity scores to assess the generalizability of results from randomized trials.
     *Journal of the Royal Statistical Society, Series A*, 174(2), 369-386.
-    https://doi.org/10.1111/j.1467-985X.2010.00673.x
+    `https://doi.org/10.1111/j.1467-985X.2010.00673.x
+    <https://doi.org/10.1111/j.1467-985X.2010.00673.x>`__
 
     Tipton, E. (2014). How generalizable is your experiment? An index for comparing
     experimental samples and populations. *Journal of Educational and Behavioral
-    Statistics*, 39(6), 478-501. https://doi.org/10.3102/1076998614558486
+    Statistics*, 39(6), 478-501. `https://doi.org/10.3102/1076998614558486
+    <https://doi.org/10.3102/1076998614558486>`__
 
     Westreich, D., Edwards, J. K., Lesko, C. R., Stuart, E. and Cole, S. R. (2017).
     Transportability of trial results using inverse odds of sampling weights. *American
-    Journal of Epidemiology*, 186(8), 1010-1014. https://doi.org/10.1093/aje/kwx164
+    Journal of Epidemiology*, 186(8), 1010-1014. `https://doi.org/10.1093/aje/kwx164
+    <https://doi.org/10.1093/aje/kwx164>`__
 
     Tipton, E. and Hartman, E. (2023). Generalizability and transportability. In
     Zubizarreta, J. R., Stuart, E. A., Small, D. S. and Rosenbaum, P. R. (eds),
     *Handbook of Matching and Weighting Adjustments for Causal Inference*, ch. 3.
-    Chapman and Hall/CRC. https://doi.org/10.1201/9781003102670
+    Chapman and Hall/CRC. `https://doi.org/10.1201/9781003102670
+    <https://doi.org/10.1201/9781003102670>`__
 
     .. rdoc end
 
@@ -42331,16 +42932,18 @@ def trnsp(data: Any, y: Any, d: Any, s: Any, x: Any, target: Any = None, trim: A
     Dahabreh, I. J., Robertson, S. E., Steingrimsson, J. A., Stuart, E. A. and Hernan,
     M. A. (2020). Extending inferences from a randomized trial to a new target
     population. *Statistics in Medicine*, 39(14), 1999-2014.
-    https://doi.org/10.1002/sim.8426
+    `https://doi.org/10.1002/sim.8426 <https://doi.org/10.1002/sim.8426>`__
 
     Westreich, D., Edwards, J. K., Lesko, C. R., Stuart, E. and Cole, S. R. (2017).
     Transportability of trial results using inverse odds of sampling weights. *American
-    Journal of Epidemiology*, 186(8), 1010-1014. https://doi.org/10.1093/aje/kwx164
+    Journal of Epidemiology*, 186(8), 1010-1014. `https://doi.org/10.1093/aje/kwx164
+    <https://doi.org/10.1093/aje/kwx164>`__
 
     Tipton, E. and Hartman, E. (2023). Generalizability and transportability. In
     Zubizarreta, J. R., Stuart, E. A., Small, D. S. and Rosenbaum, P. R. (eds),
     *Handbook of Matching and Weighting Adjustments for Causal Inference*, ch. 3.
-    Chapman and Hall/CRC. https://doi.org/10.1201/9781003102670
+    Chapman and Hall/CRC. `https://doi.org/10.1201/9781003102670
+    <https://doi.org/10.1201/9781003102670>`__
 
     .. rdoc end
 
@@ -42461,28 +43064,31 @@ def rcttml(data: Any, y: Any, d: Any, x: Any = None, fam: Any = None, inter: Any
 
     Moore, K. L. and van der Laan, M. J. (2009). Covariate adjustment in randomized
     trials with binary outcomes: targeted maximum likelihood estimation. *Statistics in
-    Medicine*, 28(1), 39-64. https://doi.org/10.1002/sim.3445
+    Medicine*, 28(1), 39-64. `https://doi.org/10.1002/sim.3445
+    <https://doi.org/10.1002/sim.3445>`__
 
     Gruber, S. and van der Laan, M. J. (2010). A targeted maximum likelihood estimator
     of a causal effect on a bounded continuous outcome. *The International Journal of
-    Biostatistics*, 6(1), 26. https://doi.org/10.2202/1557-4679.1260
+    Biostatistics*, 6(1), 26. `https://doi.org/10.2202/1557-4679.1260
+    <https://doi.org/10.2202/1557-4679.1260>`__
 
     van der Laan, M. J. and Rubin, D. (2006). Targeted maximum likelihood learning.
     *The International Journal of Biostatistics*, 2(1), 11.
-    https://doi.org/10.2202/1557-4679.1043
+    `https://doi.org/10.2202/1557-4679.1043 <https://doi.org/10.2202/1557-4679.1043>`__
 
     Lin, W. (2013). Agnostic notes on regression adjustments to experimental data:
     reexamining Freedman's critique. *The Annals of Applied Statistics*, 7(1), 295-318.
-    https://doi.org/10.1214/12-AOAS583
+    `https://doi.org/10.1214/12-AOAS583 <https://doi.org/10.1214/12-AOAS583>`__
 
     MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity-consistent
     covariance matrix estimators with improved finite sample properties. *Journal of
-    Econometrics*, 29(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7
+    Econometrics*, 29(3), 305-325. `https://doi.org/10.1016/0304-4076(85)90158-7
+    <https://doi.org/10.1016/0304-4076(85)90158-7>`__
 
     Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate adjustment for
     two-sample treatment comparisons in randomized clinical trials: a principled yet
     flexible approach. *Statistics in Medicine*, 27(23), 4658-4677.
-    https://doi.org/10.1002/sim.3113
+    `https://doi.org/10.1002/sim.3113 <https://doi.org/10.1002/sim.3113>`__
 
     U.S. Food and Drug Administration (2023). *Adjusting for Covariates in Randomized
     Clinical Trials for Drugs and Biological Products*. Guidance for Industry, May 2023
@@ -42588,19 +43194,23 @@ def rscchi(x: Any, y: Any, w: Any = None, strata: Any = None, psu: Any = None,
     Rao, J. N. K. and Scott, A. J. (1981). The analysis of categorical data from
     complex sample surveys: chi-squared tests for goodness of fit and independence in
     two-way tables. *Journal of the American Statistical Association*, 76(374),
-    221-230. https://doi.org/10.1080/01621459.1981.10477633
+    221-230. `https://doi.org/10.1080/01621459.1981.10477633
+    <https://doi.org/10.1080/01621459.1981.10477633>`__
 
     Rao, J. N. K. and Scott, A. J. (1984). On chi-squared tests for multiway
     contingency tables with cell proportions estimated from survey data. *The Annals of
-    Statistics*, 12(1), 46-60. https://doi.org/10.1214/aos/1176346391
+    Statistics*, 12(1), 46-60. `https://doi.org/10.1214/aos/1176346391
+    <https://doi.org/10.1214/aos/1176346391>`__
 
     Thomas, D. R. and Rao, J. N. K. (1987). Small-sample comparisons of level and power
     for simple goodness-of-fit statistics under cluster sampling. *Journal of the
     American Statistical Association*, 82(398), 630-636.
-    https://doi.org/10.1080/01621459.1987.10478476
+    `https://doi.org/10.1080/01621459.1987.10478476
+    <https://doi.org/10.1080/01621459.1987.10478476>`__
 
     Lumley, T. (2004). Analysis of complex survey samples. *Journal of Statistical
-    Software*, 9(8), 1-19. https://doi.org/10.18637/jss.v009.i08
+    Software*, 9(8), 1-19. `https://doi.org/10.18637/jss.v009.i08
+    <https://doi.org/10.18637/jss.v009.i08>`__
 
     .. rdoc end
 
@@ -42721,17 +43331,20 @@ def mipmm(data: Any, y: Any, x: Any = None, m: Any = 5, k: Any = 5, maxit: Any =
     **References**
 
     van Buuren, S. (2018). *Flexible Imputation of Missing Data*, 2nd ed. Chapman and
-    Hall/CRC. https://doi.org/10.1201/9780429492259
+    Hall/CRC. `https://doi.org/10.1201/9780429492259
+    <https://doi.org/10.1201/9780429492259>`__
 
     Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in Surveys*. Wiley.
-    https://doi.org/10.1002/9780470316696
+    `https://doi.org/10.1002/9780470316696 <https://doi.org/10.1002/9780470316696>`__
 
     Barnard, J. and Rubin, D. B. (1999). Small-sample degrees of freedom with multiple
-    imputation. *Biometrika*, 86(4), 948-955. https://doi.org/10.1093/biomet/86.4.948
+    imputation. *Biometrika*, 86(4), 948-955. `https://doi.org/10.1093/biomet/86.4.948
+    <https://doi.org/10.1093/biomet/86.4.948>`__
 
     Little, R. J. A. (1988). Missing-data adjustments in large surveys. *Journal of
     Business and Economic Statistics*, 6(3), 287-296.
-    https://doi.org/10.1080/07350015.1988.10509663
+    `https://doi.org/10.1080/07350015.1988.10509663
+    <https://doi.org/10.1080/07350015.1988.10509663>`__
 
     .. rdoc end
 
@@ -42806,7 +43419,8 @@ def cramerv(tbl: Any, biascor: Any = True, level: Any = 0.95) -> Any:
 
     Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T. *Journal of
     the Korean Statistical Society*, 42(3), 323-328.
-    https://doi.org/10.1016/j.jkss.2012.10.002
+    `https://doi.org/10.1016/j.jkss.2012.10.002
+    <https://doi.org/10.1016/j.jkss.2012.10.002>`__
 
     .. rdoc end
 
@@ -42935,18 +43549,21 @@ def drfttab(ref: Any, cur: Any, alpha: Any = 0.01, psithr: Any = 0.25, psiminn: 
 
     Dunn, O. J. (1961). Multiple comparisons among means. *Journal of the American
     Statistical Association*, 56(293), 52-64.
-    https://doi.org/10.1080/01621459.1961.10482090
+    `https://doi.org/10.1080/01621459.1961.10482090
+    <https://doi.org/10.1080/01621459.1961.10482090>`__
 
     Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit. *Journal of
     the American Statistical Association*, 46(253), 68-78.
-    https://doi.org/10.1080/01621459.1951.10500769
+    `https://doi.org/10.1080/01621459.1951.10500769
+    <https://doi.org/10.1080/01621459.1951.10500769>`__
 
     Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping with model risk
     in a large bank. *Journal of the Operational Research Society*, 61(2), 179-190.
-    https://doi.org/10.1057/jors.2008.144
+    `https://doi.org/10.1057/jors.2008.144 <https://doi.org/10.1057/jors.2008.144>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -43069,18 +43686,21 @@ def drftcal(data: Any, n: Any = 50, alpha: Any = 0.01, seed: Any = 1, psithr: An
 
     Dunn, O. J. (1961). Multiple comparisons among means. *Journal of the American
     Statistical Association*, 56(293), 52-64.
-    https://doi.org/10.1080/01621459.1961.10482090
+    `https://doi.org/10.1080/01621459.1961.10482090
+    <https://doi.org/10.1080/01621459.1961.10482090>`__
 
     Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit. *Journal of
     the American Statistical Association*, 46(253), 68-78.
-    https://doi.org/10.1080/01621459.1951.10500769
+    `https://doi.org/10.1080/01621459.1951.10500769
+    <https://doi.org/10.1080/01621459.1951.10500769>`__
 
     Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping with model risk
     in a large bank. *Journal of the Operational Research Society*, 61(2), 179-190.
-    https://doi.org/10.1057/jors.2008.144
+    `https://doi.org/10.1057/jors.2008.144 <https://doi.org/10.1057/jors.2008.144>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -43159,10 +43779,11 @@ def valrules(data: Any, rules: Any) -> Any:
 
     van der Loo, M. P. J. and de Jonge, E. (2021). Data validation infrastructure for
     R. *Journal of Statistical Software*, 97(10), 1-31.
-    https://doi.org/10.18637/jss.v097.i10
+    `https://doi.org/10.18637/jss.v097.i10 <https://doi.org/10.18637/jss.v097.i10>`__
 
     de Jonge, E. and van der Loo, M. (2018). *Statistical Data Cleaning with
-    Applications in R*. Wiley. https://doi.org/10.1002/9781118897126
+    Applications in R*. Wiley. `https://doi.org/10.1002/9781118897126
+    <https://doi.org/10.1002/9781118897126>`__
 
     .. rdoc end
 
@@ -43255,11 +43876,13 @@ def ruleinset(col: Any, set: Any, napass: Any = True, sev: Any = "warning") -> A
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43349,11 +43972,13 @@ def rulebtw(col: Any, lo: Any, hi: Any, napass: Any = True, sev: Any = "warning"
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43437,11 +44062,13 @@ def rulenull(col: Any, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43525,11 +44152,13 @@ def ruleuniq(col: Any, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43617,11 +44246,13 @@ def rulerx(col: Any, pat: Any, napass: Any = True, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43707,11 +44338,13 @@ def ruleincr(col: Any, strict: Any = False, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43800,11 +44433,13 @@ def rulemad(col: Any, n: Any = 3, napass: Any = True, sev: Any = "warning") -> A
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43886,11 +44521,13 @@ def rulecmpl(sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -43974,11 +44611,13 @@ def ruledstn(cols: Any = None, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -44063,11 +44702,13 @@ def rulecolcnt(n: Any, sev: Any = "warning") -> Any:
     Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013). Detecting
     outliers: do not use standard deviation around the mean, use absolute deviation
     around the median. *Journal of Experimental Social Psychology*, 49(4), 764-766.
-    https://doi.org/10.1016/j.jesp.2013.03.013
+    `https://doi.org/10.1016/j.jesp.2013.03.013
+    <https://doi.org/10.1016/j.jesp.2013.03.013>`__
 
     Hampel, F. R. (1974). The influence curve and its role in robust estimation.
     *Journal of the American Statistical Association*, 69(346), 383-393.
-    https://doi.org/10.1080/01621459.1974.10482962
+    `https://doi.org/10.1080/01621459.1974.10482962
+    <https://doi.org/10.1080/01621459.1974.10482962>`__
 
     .. rdoc end
 
@@ -44173,11 +44814,13 @@ def ebac(drinks: Any, weight: Any, hours: Any = 0, sex: Any = "male", height: An
 
     Matthews, D. B. and Miller, W. R. (1979). Estimating blood alcohol concentration:
     two computer programs and their applications in therapy and research. *Addictive
-    Behaviors*, 4(1), 55-60. https://doi.org/10.1016/0306-4603(79)90021-2
+    Behaviors*, 4(1), 55-60. `https://doi.org/10.1016/0306-4603(79)90021-2
+    <https://doi.org/10.1016/0306-4603(79)90021-2>`__
 
     Seidl, S., Jensen, U. and Alt, A. (2000). The calculation of blood ethanol
     concentrations in males and females. *International Journal of Legal Medicine*,
-    114(1-2), 71-77. https://doi.org/10.1007/s004140000154
+    114(1-2), 71-77. `https://doi.org/10.1007/s004140000154
+    <https://doi.org/10.1007/s004140000154>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variables
@@ -44237,7 +44880,8 @@ def stddrk(vol: Any, abv: Any, std: Any = "ca", grams: Any = None) -> Any:
 
     Kalinowski, A. and Humphreys, K. (2016). Governmental standard drink definitions
     and low-risk alcohol consumption guidelines in 37 countries. *Addiction*, 111(7),
-    1293-1298. https://doi.org/10.1111/add.13341
+    1293-1298. `https://doi.org/10.1111/add.13341
+    <https://doi.org/10.1111/add.13341>`__
 
     .. rdoc end
 
@@ -44295,12 +44939,14 @@ def hvydrk(drinks: Any, sex: Any, f: Any = 4, m: Any = 5) -> Any:
 
     Wechsler, H., Dowdall, G. W., Davenport, A. and Rimm, E. B. (1995). A
     gender-specific measure of binge drinking among college students. *American Journal
-    of Public Health*, 85(7), 982-985. https://doi.org/10.2105/AJPH.85.7.982
+    of Public Health*, 85(7), 982-985. `https://doi.org/10.2105/AJPH.85.7.982
+    <https://doi.org/10.2105/AJPH.85.7.982>`__
 
     Stockwell, T., Butt, P., Beirness, D., Gliksman, L. and Paradis, C. (2012). The
     basis for Canada's new low-risk drinking guidelines: a relative risk approach to
     estimating hazardous levels and patterns of alcohol use. *Drug and Alcohol Review*,
-    31(2), 126-134. https://doi.org/10.1111/j.1465-3362.2011.00342.x
+    31(2), 126-134. `https://doi.org/10.1111/j.1465-3362.2011.00342.x
+    <https://doi.org/10.1111/j.1465-3362.2011.00342.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variables
@@ -44371,12 +45017,14 @@ def lrdg(drinks: Any, sex: Any, f: Any = 2, m: Any = 3) -> Any:
 
     Wechsler, H., Dowdall, G. W., Davenport, A. and Rimm, E. B. (1995). A
     gender-specific measure of binge drinking among college students. *American Journal
-    of Public Health*, 85(7), 982-985. https://doi.org/10.2105/AJPH.85.7.982
+    of Public Health*, 85(7), 982-985. `https://doi.org/10.2105/AJPH.85.7.982
+    <https://doi.org/10.2105/AJPH.85.7.982>`__
 
     Stockwell, T., Butt, P., Beirness, D., Gliksman, L. and Paradis, C. (2012). The
     basis for Canada's new low-risk drinking guidelines: a relative risk approach to
     estimating hazardous levels and patterns of alcohol use. *Drug and Alcohol Review*,
-    31(2), 126-134. https://doi.org/10.1111/j.1465-3362.2011.00342.x
+    31(2), 126-134. `https://doi.org/10.1111/j.1465-3362.2011.00342.x
+    <https://doi.org/10.1111/j.1465-3362.2011.00342.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variables
@@ -44473,37 +45121,44 @@ def auditc(x: Any, sex: Any = None) -> Any:
     (1993). Development of the Alcohol Use Disorders Identification Test (AUDIT): WHO
     collaborative project on early detection of persons with harmful alcohol
     consumption-II. *Addiction*, 88(6), 791-804.
-    https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    `https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    <https://doi.org/10.1111/j.1360-0443.1993.tb02093.x>`__
 
     Bush, K., Kivlahan, D. R., McDonell, M. B., Fihn, S. D. and Bradley, K. A. (1998).
     The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening
     test for problem drinking. *Archives of Internal Medicine*, 158(16), 1789-1795.
-    https://doi.org/10.1001/archinte.158.16.1789
+    `https://doi.org/10.1001/archinte.158.16.1789
+    <https://doi.org/10.1001/archinte.158.16.1789>`__
 
     Bradley, K. A., Bush, K. R., Epler, A. J., Dobie, D. J., Davis, T. M., Sporleder,
     J. L., Maynard, C., Burman, M. L. and Kivlahan, D. R. (2003). Two brief
     alcohol-screening tests from the Alcohol Use Disorders Identification Test (AUDIT).
     *Archives of Internal Medicine*, 163(7), 821-829.
-    https://doi.org/10.1001/archinte.163.7.821
+    `https://doi.org/10.1001/archinte.163.7.821
+    <https://doi.org/10.1001/archinte.163.7.821>`__
 
     Skinner, H. A. (1982). The drug abuse screening test. *Addictive Behaviors*, 7(4),
-    363-371. https://doi.org/10.1016/0306-4603(82)90005-3
+    363-371. `https://doi.org/10.1016/0306-4603(82)90005-3
+    <https://doi.org/10.1016/0306-4603(82)90005-3>`__
 
     Adamson, S. J., Kay-Lambkin, F. J., Baker, A. L., Lewin, T. J., Thornton, L.,
     Kelly, B. J. and Sellman, J. D. (2010). An improved brief measure of cannabis
     misuse: the Cannabis Use Disorders Identification Test-Revised (CUDIT-R). *Drug and
     Alcohol Dependence*, 110(1-2), 137-143.
-    https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    `https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    <https://doi.org/10.1016/j.drugalcdep.2010.02.017>`__
 
     WHO ASSIST Working Group (2002). The Alcohol, Smoking and Substance Involvement
     Screening Test (ASSIST): development, reliability and feasibility. *Addiction*,
-    97(9), 1183-1194. https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    97(9), 1183-1194. `https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    <https://doi.org/10.1046/j.1360-0443.2002.00185.x>`__
 
     Humeniuk, R., Ali, R., Babor, T. F., Farrell, M., Formigoni, M. L., Jittiwutikarn,
     J., de Lacerda, R. B., Ling, W., Marsden, J., Monteiro, M., Nhiwatiwa, S., Pal, H.,
     Poznyak, V. and Simon, S. (2008). Validation of the Alcohol, Smoking and Substance
     Involvement Screening Test (ASSIST). *Addiction*, 103(6), 1039-1047.
-    https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    `https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    <https://doi.org/10.1111/j.1360-0443.2007.02114.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variable
@@ -44605,37 +45260,44 @@ def dast10(x: Any) -> Any:
     (1993). Development of the Alcohol Use Disorders Identification Test (AUDIT): WHO
     collaborative project on early detection of persons with harmful alcohol
     consumption-II. *Addiction*, 88(6), 791-804.
-    https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    `https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    <https://doi.org/10.1111/j.1360-0443.1993.tb02093.x>`__
 
     Bush, K., Kivlahan, D. R., McDonell, M. B., Fihn, S. D. and Bradley, K. A. (1998).
     The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening
     test for problem drinking. *Archives of Internal Medicine*, 158(16), 1789-1795.
-    https://doi.org/10.1001/archinte.158.16.1789
+    `https://doi.org/10.1001/archinte.158.16.1789
+    <https://doi.org/10.1001/archinte.158.16.1789>`__
 
     Bradley, K. A., Bush, K. R., Epler, A. J., Dobie, D. J., Davis, T. M., Sporleder,
     J. L., Maynard, C., Burman, M. L. and Kivlahan, D. R. (2003). Two brief
     alcohol-screening tests from the Alcohol Use Disorders Identification Test (AUDIT).
     *Archives of Internal Medicine*, 163(7), 821-829.
-    https://doi.org/10.1001/archinte.163.7.821
+    `https://doi.org/10.1001/archinte.163.7.821
+    <https://doi.org/10.1001/archinte.163.7.821>`__
 
     Skinner, H. A. (1982). The drug abuse screening test. *Addictive Behaviors*, 7(4),
-    363-371. https://doi.org/10.1016/0306-4603(82)90005-3
+    363-371. `https://doi.org/10.1016/0306-4603(82)90005-3
+    <https://doi.org/10.1016/0306-4603(82)90005-3>`__
 
     Adamson, S. J., Kay-Lambkin, F. J., Baker, A. L., Lewin, T. J., Thornton, L.,
     Kelly, B. J. and Sellman, J. D. (2010). An improved brief measure of cannabis
     misuse: the Cannabis Use Disorders Identification Test-Revised (CUDIT-R). *Drug and
     Alcohol Dependence*, 110(1-2), 137-143.
-    https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    `https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    <https://doi.org/10.1016/j.drugalcdep.2010.02.017>`__
 
     WHO ASSIST Working Group (2002). The Alcohol, Smoking and Substance Involvement
     Screening Test (ASSIST): development, reliability and feasibility. *Addiction*,
-    97(9), 1183-1194. https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    97(9), 1183-1194. `https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    <https://doi.org/10.1046/j.1360-0443.2002.00185.x>`__
 
     Humeniuk, R., Ali, R., Babor, T. F., Farrell, M., Formigoni, M. L., Jittiwutikarn,
     J., de Lacerda, R. B., Ling, W., Marsden, J., Monteiro, M., Nhiwatiwa, S., Pal, H.,
     Poznyak, V. and Simon, S. (2008). Validation of the Alcohol, Smoking and Substance
     Involvement Screening Test (ASSIST). *Addiction*, 103(6), 1039-1047.
-    https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    `https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    <https://doi.org/10.1111/j.1360-0443.2007.02114.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variable
@@ -44736,37 +45398,44 @@ def cudit(x: Any) -> Any:
     (1993). Development of the Alcohol Use Disorders Identification Test (AUDIT): WHO
     collaborative project on early detection of persons with harmful alcohol
     consumption-II. *Addiction*, 88(6), 791-804.
-    https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    `https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    <https://doi.org/10.1111/j.1360-0443.1993.tb02093.x>`__
 
     Bush, K., Kivlahan, D. R., McDonell, M. B., Fihn, S. D. and Bradley, K. A. (1998).
     The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening
     test for problem drinking. *Archives of Internal Medicine*, 158(16), 1789-1795.
-    https://doi.org/10.1001/archinte.158.16.1789
+    `https://doi.org/10.1001/archinte.158.16.1789
+    <https://doi.org/10.1001/archinte.158.16.1789>`__
 
     Bradley, K. A., Bush, K. R., Epler, A. J., Dobie, D. J., Davis, T. M., Sporleder,
     J. L., Maynard, C., Burman, M. L. and Kivlahan, D. R. (2003). Two brief
     alcohol-screening tests from the Alcohol Use Disorders Identification Test (AUDIT).
     *Archives of Internal Medicine*, 163(7), 821-829.
-    https://doi.org/10.1001/archinte.163.7.821
+    `https://doi.org/10.1001/archinte.163.7.821
+    <https://doi.org/10.1001/archinte.163.7.821>`__
 
     Skinner, H. A. (1982). The drug abuse screening test. *Addictive Behaviors*, 7(4),
-    363-371. https://doi.org/10.1016/0306-4603(82)90005-3
+    363-371. `https://doi.org/10.1016/0306-4603(82)90005-3
+    <https://doi.org/10.1016/0306-4603(82)90005-3>`__
 
     Adamson, S. J., Kay-Lambkin, F. J., Baker, A. L., Lewin, T. J., Thornton, L.,
     Kelly, B. J. and Sellman, J. D. (2010). An improved brief measure of cannabis
     misuse: the Cannabis Use Disorders Identification Test-Revised (CUDIT-R). *Drug and
     Alcohol Dependence*, 110(1-2), 137-143.
-    https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    `https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    <https://doi.org/10.1016/j.drugalcdep.2010.02.017>`__
 
     WHO ASSIST Working Group (2002). The Alcohol, Smoking and Substance Involvement
     Screening Test (ASSIST): development, reliability and feasibility. *Addiction*,
-    97(9), 1183-1194. https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    97(9), 1183-1194. `https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    <https://doi.org/10.1046/j.1360-0443.2002.00185.x>`__
 
     Humeniuk, R., Ali, R., Babor, T. F., Farrell, M., Formigoni, M. L., Jittiwutikarn,
     J., de Lacerda, R. B., Ling, W., Marsden, J., Monteiro, M., Nhiwatiwa, S., Pal, H.,
     Poznyak, V. and Simon, S. (2008). Validation of the Alcohol, Smoking and Substance
     Involvement Screening Test (ASSIST). *Addiction*, 103(6), 1039-1047.
-    https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    `https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    <https://doi.org/10.1111/j.1360-0443.2007.02114.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variable
@@ -44867,37 +45536,44 @@ def canast(x: Any) -> Any:
     (1993). Development of the Alcohol Use Disorders Identification Test (AUDIT): WHO
     collaborative project on early detection of persons with harmful alcohol
     consumption-II. *Addiction*, 88(6), 791-804.
-    https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    `https://doi.org/10.1111/j.1360-0443.1993.tb02093.x
+    <https://doi.org/10.1111/j.1360-0443.1993.tb02093.x>`__
 
     Bush, K., Kivlahan, D. R., McDonell, M. B., Fihn, S. D. and Bradley, K. A. (1998).
     The AUDIT alcohol consumption questions (AUDIT-C): an effective brief screening
     test for problem drinking. *Archives of Internal Medicine*, 158(16), 1789-1795.
-    https://doi.org/10.1001/archinte.158.16.1789
+    `https://doi.org/10.1001/archinte.158.16.1789
+    <https://doi.org/10.1001/archinte.158.16.1789>`__
 
     Bradley, K. A., Bush, K. R., Epler, A. J., Dobie, D. J., Davis, T. M., Sporleder,
     J. L., Maynard, C., Burman, M. L. and Kivlahan, D. R. (2003). Two brief
     alcohol-screening tests from the Alcohol Use Disorders Identification Test (AUDIT).
     *Archives of Internal Medicine*, 163(7), 821-829.
-    https://doi.org/10.1001/archinte.163.7.821
+    `https://doi.org/10.1001/archinte.163.7.821
+    <https://doi.org/10.1001/archinte.163.7.821>`__
 
     Skinner, H. A. (1982). The drug abuse screening test. *Addictive Behaviors*, 7(4),
-    363-371. https://doi.org/10.1016/0306-4603(82)90005-3
+    363-371. `https://doi.org/10.1016/0306-4603(82)90005-3
+    <https://doi.org/10.1016/0306-4603(82)90005-3>`__
 
     Adamson, S. J., Kay-Lambkin, F. J., Baker, A. L., Lewin, T. J., Thornton, L.,
     Kelly, B. J. and Sellman, J. D. (2010). An improved brief measure of cannabis
     misuse: the Cannabis Use Disorders Identification Test-Revised (CUDIT-R). *Drug and
     Alcohol Dependence*, 110(1-2), 137-143.
-    https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    `https://doi.org/10.1016/j.drugalcdep.2010.02.017
+    <https://doi.org/10.1016/j.drugalcdep.2010.02.017>`__
 
     WHO ASSIST Working Group (2002). The Alcohol, Smoking and Substance Involvement
     Screening Test (ASSIST): development, reliability and feasibility. *Addiction*,
-    97(9), 1183-1194. https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    97(9), 1183-1194. `https://doi.org/10.1046/j.1360-0443.2002.00185.x
+    <https://doi.org/10.1046/j.1360-0443.2002.00185.x>`__
 
     Humeniuk, R., Ali, R., Babor, T. F., Farrell, M., Formigoni, M. L., Jittiwutikarn,
     J., de Lacerda, R. B., Ling, W., Marsden, J., Monteiro, M., Nhiwatiwa, S., Pal, H.,
     Poznyak, V. and Simon, S. (2008). Validation of the Alcohol, Smoking and Substance
     Involvement Screening Test (ASSIST). *Addiction*, 103(6), 1039-1047.
-    https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    `https://doi.org/10.1111/j.1360-0443.2007.02114.x
+    <https://doi.org/10.1111/j.1360-0443.2007.02114.x>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Table 3, derived variable
@@ -45008,15 +45684,18 @@ def svypci(est: Any, se: Any, n: Any, df: Any = None, method: Any = "beta", leve
 
     Dean, N. and Pagano, M. (2015). Evaluating confidence interval methods for binomial
     proportions in clustered surveys. *Journal of Survey Statistics and Methodology*,
-    3(4), 484-503. https://doi.org/10.1093/jssam/smv024
+    3(4), 484-503. `https://doi.org/10.1093/jssam/smv024
+    <https://doi.org/10.1093/jssam/smv024>`__
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Health Canada (2022). *Canadian Postsecondary Education Alcohol and Drug Use
     Survey, 2021-22: Public Use Microdata File user guide*. Section 7.3, release
@@ -45186,16 +45865,19 @@ def altz(wc: Any, re: Any, ebit: Any, eq: Any, ta: Any, tl: Any, sales: Any = No
 
     Altman, E. I. (1968). Financial ratios, discriminant analysis and the prediction of
     corporate bankruptcy. *The Journal of Finance*, 23(4), 589-609.
-    https://doi.org/10.1111/j.1540-6261.1968.tb00843.x
+    `https://doi.org/10.1111/j.1540-6261.1968.tb00843.x
+    <https://doi.org/10.1111/j.1540-6261.1968.tb00843.x>`__
 
     Altman, E. I., Iwanicz-Drozdowska, M., Laitinen, E. K. and Suvas, A. (2017).
     Financial distress prediction in an international context: a review and empirical
     analysis of Altman's Z-score model. *Journal of International Financial Management
-    & Accounting*, 28(2), 131-171. https://doi.org/10.1111/jifm.12053
+    & Accounting*, 28(2), 131-171. `https://doi.org/10.1111/jifm.12053
+    <https://doi.org/10.1111/jifm.12053>`__
 
     Altman, E. I. (2005). An emerging market credit scoring system for corporate bonds.
     *Emerging Markets Review*, 6(4), 311-323.
-    https://doi.org/10.1016/j.ememar.2005.09.007
+    `https://doi.org/10.1016/j.ememar.2005.09.007
+    <https://doi.org/10.1016/j.ememar.2005.09.007>`__
 
     .. rdoc end
 
@@ -45286,11 +45968,12 @@ def benm(rec: Any, sales: Any, cogs: Any, ca: Any, ppe: Any, ta: Any, dep: Any, 
     **References**
 
     Beneish, M. D. (1999). The detection of earnings manipulation. *Financial Analysts
-    Journal*, 55(5), 24-36. https://doi.org/10.2469/faj.v55.n5.2296
+    Journal*, 55(5), 24-36. `https://doi.org/10.2469/faj.v55.n5.2296
+    <https://doi.org/10.2469/faj.v55.n5.2296>`__
 
     Beneish, M. D., Lee, C. M. C. and Nichols, D. C. (2013). Earnings manipulation and
     expected returns. *Financial Analysts Journal*, 69(2), 57-82.
-    https://doi.org/10.2469/faj.v69.n2.1
+    `https://doi.org/10.2469/faj.v69.n2.1 <https://doi.org/10.2469/faj.v69.n2.1>`__
 
     .. rdoc end
 
@@ -45392,25 +46075,30 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Garwood, F. (1936). Fiducial limits for the Poisson distribution. *Biometrika*,
-    28(3-4), 437-442. https://doi.org/10.1093/biomet/28.3-4.437
+    28(3-4), 437-442. `https://doi.org/10.1093/biomet/28.3-4.437
+    <https://doi.org/10.1093/biomet/28.3-4.437>`__
 
     Agresti, A. and Coull, B. A. (1998). Approximate is better than "exact" for
     interval estimation of binomial proportions. *The American Statistician*, 52(2),
-    119-126. https://doi.org/10.1080/00031305.1998.10480550
+    119-126. `https://doi.org/10.1080/00031305.1998.10480550
+    <https://doi.org/10.1080/00031305.1998.10480550>`__
 
     Brown, L. D., Cai, T. T. and DasGupta, A. (2001). Interval estimation for a
     binomial proportion. *Statistical Science*, 16(2), 101-133.
-    https://doi.org/10.1214/ss/1009213286
+    `https://doi.org/10.1214/ss/1009213286 <https://doi.org/10.1214/ss/1009213286>`__
 
     Berry, G. and Armitage, P. (1995). Mid-P confidence intervals: a brief review. *The
-    Statistician*, 44(4), 417-423. https://doi.org/10.2307/2348891
+    Statistician*, 44(4), 417-423. `https://doi.org/10.2307/2348891
+    <https://doi.org/10.2307/2348891>`__
 
     Rothman, K. J. and Boice, J. D. Jr. (1979). *Epidemiologic Analysis with a
     Programmable Calculator*. NIH Publication 79-1649. US Government Printing Office.
@@ -45423,7 +46111,8 @@ def smlci(x: Any, n: Any = None, expo: Any = None, method: Any = None,
     chapter 2. Chapman and Hall/CRC, Boca Raton.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -45541,27 +46230,30 @@ def mnarsn(y: Any, d: Any = None, delta: Any = None, arm: Any = "treated",
 
     Rubin, D. B. (1977). Formalizing subjective notions about the effect of
     nonrespondents in sample surveys. *Journal of the American Statistical
-    Association*, 72(359), 538-543. https://doi.org/10.1080/01621459.1977.10480610
+    Association*, 72(359), 538-543. `https://doi.org/10.1080/01621459.1977.10480610
+    <https://doi.org/10.1080/01621459.1977.10480610>`__
 
     Little, R. J. A. (1993). Pattern-mixture models for multivariate incomplete data.
     *Journal of the American Statistical Association*, 88(421), 125-134.
-    https://doi.org/10.1080/01621459.1993.10594302
+    `https://doi.org/10.1080/01621459.1993.10594302
+    <https://doi.org/10.1080/01621459.1993.10594302>`__
 
     Manski, C. F. (1990). Nonparametric bounds on treatment effects. *American Economic
     Review*, 80(2), 319-323.
 
     National Research Council (2010). *The Prevention and Treatment of Missing Data in
     Clinical Trials*. National Academies Press. ISBN 978-0-309-15814-5.
-    https://doi.org/10.17226/12955
+    `https://doi.org/10.17226/12955 <https://doi.org/10.17226/12955>`__
 
     Cro, S., Morris, T. P., Kenward, M. G. and Carpenter, J. R. (2020). Sensitivity
     analysis for clinical trials with missing continuous outcome data using controlled
     multiple imputation: a practical guide. *Statistics in Medicine*, 39(21),
-    2815-2842. https://doi.org/10.1002/sim.8569
+    2815-2842. `https://doi.org/10.1002/sim.8569 <https://doi.org/10.1002/sim.8569>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -45663,7 +46355,8 @@ def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
 
     Horvitz, D. G. and Thompson, D. J. (1952). A generalization of sampling without
     replacement from a finite universe. *Journal of the American Statistical
-    Association*, 47(260), 663-685. https://doi.org/10.1080/01621459.1952.10483446
+    Association*, 47(260), 663-685. `https://doi.org/10.1080/01621459.1952.10483446
+    <https://doi.org/10.1080/01621459.1952.10483446>`__
 
     Hájek, J. (1971). Comment on a paper by D. Basu. In V. P. Godambe and D. A. Sprott
     (eds.), *Foundations of Statistical Inference*, p. 236. Holt, Rinehart and Winston,
@@ -45671,15 +46364,18 @@ def hjkipw(y: Any, d: Any, ps: Any = None, w: Any = None, tgt: Any = "ate",
 
     Lunceford, J. K. and Davidian, M. (2004). Stratification and weighting via the
     propensity score in estimation of causal treatment effects: a comparative study.
-    *Statistics in Medicine*, 23(19), 2937-2960. https://doi.org/10.1002/sim.1903
+    *Statistics in Medicine*, 23(19), 2937-2960. `https://doi.org/10.1002/sim.1903
+    <https://doi.org/10.1002/sim.1903>`__
 
     Hirano, K., Imbens, G. W. and Ridder, G. (2003). Efficient estimation of average
     treatment effects using the estimated propensity score. *Econometrica*, 71(4),
-    1161-1189. https://doi.org/10.1111/1468-0262.00442
+    1161-1189. `https://doi.org/10.1111/1468-0262.00442
+    <https://doi.org/10.1111/1468-0262.00442>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -45783,19 +46479,22 @@ def aipwx(y: Any, d: Any, ps: Any = None, m1: Any = None, m0: Any = None, x: Any
     Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1994). Estimation of regression
     coefficients when some regressors are not always observed. *Journal of the American
     Statistical Association*, 89(427), 846-866.
-    https://doi.org/10.1080/01621459.1994.10476818
+    `https://doi.org/10.1080/01621459.1994.10476818
+    <https://doi.org/10.1080/01621459.1994.10476818>`__
 
     Bang, H. and Robins, J. M. (2005). Doubly robust estimation in missing data and
     causal inference models. *Biometrics*, 61(4), 962-973.
-    https://doi.org/10.1111/j.1541-0420.2005.00377.x
+    `https://doi.org/10.1111/j.1541-0420.2005.00377.x
+    <https://doi.org/10.1111/j.1541-0420.2005.00377.x>`__
 
     Glynn, A. N. and Quinn, K. M. (2010). An introduction to the augmented inverse
     propensity weighted estimator. *Political Analysis*, 18(1), 36-56.
-    https://doi.org/10.1093/pan/mpp036
+    `https://doi.org/10.1093/pan/mpp036 <https://doi.org/10.1093/pan/mpp036>`__
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -45891,22 +46590,25 @@ def psmtch(d: Any, ps: Any, y: Any = None, k: Any = 1, calip: Any = None,
 
     Rosenbaum, P. R. and Rubin, D. B. (1983). The central role of the propensity score
     in observational studies for causal effects. *Biometrika*, 70(1), 41-55.
-    https://doi.org/10.1093/biomet/70.1.41
+    `https://doi.org/10.1093/biomet/70.1.41 <https://doi.org/10.1093/biomet/70.1.41>`__
 
     Abadie, A. and Imbens, G. W. (2006). Large sample properties of matching estimators
     for average treatment effects. *Econometrica*, 74(1), 235-267.
-    https://doi.org/10.1111/j.1468-0262.2006.00655.x
+    `https://doi.org/10.1111/j.1468-0262.2006.00655.x
+    <https://doi.org/10.1111/j.1468-0262.2006.00655.x>`__
 
     Abadie, A. and Imbens, G. W. (2016). Matching on the estimated propensity score.
-    *Econometrica*, 84(2), 781-807. https://doi.org/10.3982/ECTA11293
+    *Econometrica*, 84(2), 781-807. `https://doi.org/10.3982/ECTA11293
+    <https://doi.org/10.3982/ECTA11293>`__
 
     Austin, P. C. (2011). Optimal caliper widths for propensity-score matching when
     estimating differences in means and differences in proportions in observational
     studies. *Pharmaceutical Statistics*, 10(2), 150-161.
-    https://doi.org/10.1002/pst.433
+    `https://doi.org/10.1002/pst.433 <https://doi.org/10.1002/pst.433>`__
 
     Stuart, E. A. (2010). Matching methods for causal inference: a review and a look
-    forward. *Statistical Science*, 25(1), 1-21. https://doi.org/10.1214/09-STS313
+    forward. *Statistical Science*, 25(1), 1-21. `https://doi.org/10.1214/09-STS313
+    <https://doi.org/10.1214/09-STS313>`__
 
     .. rdoc end
 
@@ -46000,22 +46702,27 @@ def nbreg(y: Any, x: Any = None, expo: Any = None, level: Any = 0.95, tol: Any =
 
     Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of Count Data*, 2nd
     ed. Cambridge University Press. ISBN 978-1-107-01416-9.
-    https://doi.org/10.1017/CBO9781139013567
+    `https://doi.org/10.1017/CBO9781139013567
+    <https://doi.org/10.1017/CBO9781139013567>`__
 
     Hilbe, J. M. (2011). *Negative Binomial Regression*, 2nd ed. Cambridge University
-    Press. ISBN 978-0-521-19815-8. https://doi.org/10.1017/CBO9780511973420
+    Press. ISBN 978-0-521-19815-8. `https://doi.org/10.1017/CBO9780511973420
+    <https://doi.org/10.1017/CBO9780511973420>`__
 
     Lawless, J. F. (1987). Negative binomial and mixed Poisson regression. *Canadian
-    Journal of Statistics*, 15(3), 209-225. https://doi.org/10.2307/3314912
+    Journal of Statistics*, 15(3), 209-225. `https://doi.org/10.2307/3314912
+    <https://doi.org/10.2307/3314912>`__
 
     Osgood, D. W. (2000). Poisson-based regression analysis of aggregate crime rates.
     *Journal of Quantitative Criminology*, 16(1), 21-43.
-    https://doi.org/10.1023/A:1007521427059
+    `https://doi.org/10.1023/A:1007521427059
+    <https://doi.org/10.1023/A:1007521427059>`__
 
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
     estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
     American Statistical Association*, 82(398), 605-610.
-    https://doi.org/10.1080/01621459.1987.10478472
+    `https://doi.org/10.1080/01621459.1987.10478472
+    <https://doi.org/10.1080/01621459.1987.10478472>`__
 
     .. rdoc end
 
@@ -46112,13 +46819,14 @@ def strsmp(strata: Any, n: Any, alloc: Any = "prop", sd: Any = None, cost: Any =
 
     Neyman, J. (1934). On the two different aspects of the representative method: the
     method of stratified sampling and the method of purposive selection. *Journal of
-    the Royal Statistical Society*, 97(4), 558-625. https://doi.org/10.2307/2342192
+    the Royal Statistical Society*, 97(4), 558-625. `https://doi.org/10.2307/2342192
+    <https://doi.org/10.2307/2342192>`__
 
     Cochran, W. G. (1977). *Sampling Techniques*, 3rd ed. Wiley, New York. ISBN
     978-0-471-16240-7.
 
     Lohr, S. L. (2021). *Sampling: Design and Analysis*, 3rd ed. Chapman and Hall/CRC.
-    https://doi.org/10.1201/9780429298899
+    `https://doi.org/10.1201/9780429298899 <https://doi.org/10.1201/9780429298899>`__
 
     .. rdoc end
 
@@ -46238,16 +46946,18 @@ def clssmp(cluster: Any, nclus: Any, m: Any = None, frac: Any = None, size: Any 
 
     Hansen, M. H. and Hurwitz, W. N. (1943). On the theory of sampling from finite
     populations. *The Annals of Mathematical Statistics*, 14(4), 333-362.
-    https://doi.org/10.1214/aoms/1177731356
+    `https://doi.org/10.1214/aoms/1177731356
+    <https://doi.org/10.1214/aoms/1177731356>`__
 
     Kish, L. (1965). *Survey Sampling*. Wiley, New York. ISBN 978-0-471-48900-9.
 
     Killip, S., Mahfoud, Z. and Pearce, K. (2004). What is an intracluster correlation
     coefficient? Crucial concepts for primary care researchers. *Annals of Family
-    Medicine*, 2(3), 204-208. https://doi.org/10.1370/afm.141
+    Medicine*, 2(3), 204-208. `https://doi.org/10.1370/afm.141
+    <https://doi.org/10.1370/afm.141>`__
 
     Lohr, S. L. (2021). *Sampling: Design and Analysis*, 3rd ed. Chapman and Hall/CRC.
-    https://doi.org/10.1201/9780429298899
+    `https://doi.org/10.1201/9780429298899 <https://doi.org/10.1201/9780429298899>`__
 
     .. rdoc end
 
@@ -46428,25 +47138,30 @@ def kalfl(y: Any, model: Any = "level", var: Any = None, h: Any = 12,
     **References**
 
     Kalman, R. E. (1960). A new approach to linear filtering and prediction problems.
-    *Journal of Basic Engineering*, 82(1), 35-45. https://doi.org/10.1115/1.3662552
+    *Journal of Basic Engineering*, 82(1), 35-45. `https://doi.org/10.1115/1.3662552
+    <https://doi.org/10.1115/1.3662552>`__
 
     Rauch, H. E., Tung, F. and Striebel, C. T. (1965). Maximum likelihood estimates of
     linear dynamic systems. *AIAA Journal*, 3(8), 1445-1450.
-    https://doi.org/10.2514/3.3166
+    `https://doi.org/10.2514/3.3166 <https://doi.org/10.2514/3.3166>`__
 
     Durbin, J. and Koopman, S. J. (2012). *Time Series Analysis by State Space
     Methods*, 2nd ed. Oxford University Press.
-    https://doi.org/10.1093/acprof:oso/9780199641178.001.0001
+    `https://doi.org/10.1093/acprof:oso/9780199641178.001.0001
+    <https://doi.org/10.1093/acprof:oso/9780199641178.001.0001>`__
 
     Koopman, S. J. (1997). Exact initial Kalman filtering and smoothing for
     nonstationary time series models. *Journal of the American Statistical
-    Association*, 92(440), 1630-1638. https://doi.org/10.1080/01621459.1997.10473685
+    Association*, 92(440), 1630-1638. `https://doi.org/10.1080/01621459.1997.10473685
+    <https://doi.org/10.1080/01621459.1997.10473685>`__
 
     Harvey, A. C. (1989). *Forecasting, Structural Time Series Models and the Kalman
-    Filter*. Cambridge University Press. https://doi.org/10.1017/CBO9781107049994
+    Filter*. Cambridge University Press. `https://doi.org/10.1017/CBO9781107049994
+    <https://doi.org/10.1017/CBO9781107049994>`__
 
     de Jong, P. (1991). The diffuse Kalman filter. *The Annals of Statistics*, 19(2),
-    1073-1083. https://doi.org/10.1214/aos/1176348139
+    1073-1083. `https://doi.org/10.1214/aos/1176348139
+    <https://doi.org/10.1214/aos/1176348139>`__
 
     .. rdoc end
 
@@ -46554,20 +47269,24 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
 
     Eilers, P. H. C. and Marx, B. D. (1996). Flexible smoothing with B-splines and
     penalties. *Statistical Science*, 11(2), 89-121.
-    https://doi.org/10.1214/ss/1038425655
+    `https://doi.org/10.1214/ss/1038425655 <https://doi.org/10.1214/ss/1038425655>`__
 
     Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-3-319-19425-7
+    `https://doi.org/10.1007/978-3-319-19425-7
+    <https://doi.org/10.1007/978-3-319-19425-7>`__
 
     Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline functions.
-    *Numerische Mathematik*, 31(4), 377-403. https://doi.org/10.1007/BF01404567
+    *Numerische Mathematik*, 31(4), 377-403. `https://doi.org/10.1007/BF01404567
+    <https://doi.org/10.1007/BF01404567>`__
 
     Nychka, D. (1988). Bayesian confidence intervals for smoothing splines. *Journal of
     the American Statistical Association*, 83(404), 1134-1143.
-    https://doi.org/10.1080/01621459.1988.10478711
+    `https://doi.org/10.1080/01621459.1988.10478711
+    <https://doi.org/10.1080/01621459.1988.10478711>`__
 
     Wood, S. N. (2017). *Generalized Additive Models: An Introduction with R*, 2nd ed.
-    Chapman and Hall/CRC. https://doi.org/10.1201/9781315370279
+    Chapman and Hall/CRC. `https://doi.org/10.1201/9781315370279
+    <https://doi.org/10.1201/9781315370279>`__
 
     .. rdoc end
 
@@ -46728,22 +47447,24 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
 
     Anderson, J. M., Kling, J. R. and Stith, K. (1999). Measuring interjudge sentencing
     disparity: before and after the federal sentencing guidelines. *The Journal of Law
-    and Economics*, 42(S1), 271-308. https://doi.org/10.1086/467426
+    and Economics*, 42(S1), 271-308. `https://doi.org/10.1086/467426
+    <https://doi.org/10.1086/467426>`__
 
     Abrams, D. S., Bertrand, M. and Mullainathan, S. (2012). Do judges vary in their
     treatment of race? *The Journal of Legal Studies*, 41(2), 347-383.
-    https://doi.org/10.1086/666006
+    `https://doi.org/10.1086/666006 <https://doi.org/10.1086/666006>`__
 
     Arnold, D., Dobbie, W. and Yang, C. S. (2018). Racial bias in bail decisions. *The
     Quarterly Journal of Economics*, 133(4), 1885-1932.
-    https://doi.org/10.1093/qje/qjy012
+    `https://doi.org/10.1093/qje/qjy012 <https://doi.org/10.1093/qje/qjy012>`__
 
     Kling, J. R. (2006). Incarceration length, employment, and earnings. *American
-    Economic Review*, 96(3), 863-876. https://doi.org/10.1257/aer.96.3.863
+    Economic Review*, 96(3), 863-876. `https://doi.org/10.1257/aer.96.3.863
+    <https://doi.org/10.1257/aer.96.3.863>`__
 
     Fischman, J. B. (2014). Measuring inconsistency, indeterminacy, and error in
     adjudication. *American Law and Economics Review*, 16(1), 40-85.
-    https://doi.org/10.1093/aler/aht011
+    `https://doi.org/10.1093/aler/aht011 <https://doi.org/10.1093/aler/aht011>`__
 
     Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial association in
     three-way contingency tables: a review and discussion of alternative tests.
@@ -46751,7 +47472,8 @@ def jdgdsp(judge: Any, d: Any, strata: Any = None, grp: Any = None, nperm: Any =
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -46909,36 +47631,43 @@ def rndtst(y: Any, tr: Any, block: Any = None, stat: Any = "diff", alt: Any = "t
 
     Pitman, E. J. G. (1937). Significance tests which may be applied to samples from
     any populations. *Supplement to the Journal of the Royal Statistical Society*,
-    4(1), 119-130. https://doi.org/10.2307/2984124
+    4(1), 119-130. `https://doi.org/10.2307/2984124
+    <https://doi.org/10.2307/2984124>`__
 
     Hodges, J. L. and Lehmann, E. L. (1962). Rank methods for combination of
     independent experiments in analysis of variance. *The Annals of Mathematical
-    Statistics*, 33(2), 482-497. https://doi.org/10.1214/aoms/1177704575
+    Statistics*, 33(2), 482-497. `https://doi.org/10.1214/aoms/1177704575
+    <https://doi.org/10.1214/aoms/1177704575>`__
 
     Rosenbaum, P. R. (2002). *Observational Studies*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-1-4757-3692-2
+    `https://doi.org/10.1007/978-1-4757-3692-2
+    <https://doi.org/10.1007/978-1-4757-3692-2>`__
 
     Ernst, M. D. (2004). Permutation methods: a basis for exact inference. *Statistical
-    Science*, 19(4), 676-685. https://doi.org/10.1214/088342304000000396
+    Science*, 19(4), 676-685. `https://doi.org/10.1214/088342304000000396
+    <https://doi.org/10.1214/088342304000000396>`__
 
     Phipson, B. and Smyth, G. K. (2010). Permutation p-values should never be zero:
     calculating exact p-values when permutations are randomly drawn. *Statistical
     Applications in Genetics and Molecular Biology*, 9(1), 39.
-    https://doi.org/10.2202/1544-6115.1585
+    `https://doi.org/10.2202/1544-6115.1585 <https://doi.org/10.2202/1544-6115.1585>`__
 
     Taback, N. (2022). *Design and Analysis of Experiments and Observational Studies
-    using R*, ch. 3. Chapman and Hall/CRC. https://doi.org/10.1201/9781003033691
+    using R*, ch. 3. Chapman and Hall/CRC. `https://doi.org/10.1201/9781003033691
+    <https://doi.org/10.1201/9781003033691>`__
 
     McNemar, Q. (1947). Note on the sampling error of the difference between correlated
     proportions or percentages. *Psychometrika*, 12(2), 153-157.
-    https://doi.org/10.1007/BF02295996
+    `https://doi.org/10.1007/BF02295996 <https://doi.org/10.1007/BF02295996>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
-    https://doi.org/10.1093/biomet/26.4.404
+    `https://doi.org/10.1093/biomet/26.4.404
+    <https://doi.org/10.1093/biomet/26.4.404>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -47047,18 +47776,20 @@ def ltnsq(k: Any = None, y: Any = None, row: Any = None, col: Any = None, trt: A
 
     Fisher, R. A. and Yates, F. (1934). The 6 x 6 Latin squares. *Mathematical
     Proceedings of the Cambridge Philosophical Society*, 30(4), 492-507.
-    https://doi.org/10.1017/S0305004100012731
+    `https://doi.org/10.1017/S0305004100012731
+    <https://doi.org/10.1017/S0305004100012731>`__
 
     Bose, R. C., Shrikhande, S. S. and Parker, E. T. (1960). Further results on the
     construction of mutually orthogonal Latin squares and the falsity of Euler's
     conjecture. *Canadian Journal of Mathematics*, 12, 189-203.
-    https://doi.org/10.4153/CJM-1960-016-5
+    `https://doi.org/10.4153/CJM-1960-016-5 <https://doi.org/10.4153/CJM-1960-016-5>`__
 
     Montgomery, D. C. (2013). *Design and Analysis of Experiments*, 8th ed. Wiley. ISBN
     978-1-118-14692-7.
 
     Taback, N. (2022). *Design and Analysis of Experiments and Observational Studies
-    using R*, ch. 5. Chapman and Hall/CRC. https://doi.org/10.1201/9781003033691
+    using R*, ch. 5. Chapman and Hall/CRC. `https://doi.org/10.1201/9781003033691
+    <https://doi.org/10.1201/9781003033691>`__
 
     .. rdoc end
 
@@ -47151,13 +47882,16 @@ def fct2k(k: Any, gen: Any = None, y: Any = None, level: Any = 0.95) -> Any:
 
     Daniel, C. (1959). Use of half-normal plots in interpreting factorial two-level
     experiments. *Technometrics*, 1(4), 311-341.
-    https://doi.org/10.1080/00401706.1959.10489866
+    `https://doi.org/10.1080/00401706.1959.10489866
+    <https://doi.org/10.1080/00401706.1959.10489866>`__
 
     Lenth, R. V. (1989). Quick and easy analysis of unreplicated factorials.
-    *Technometrics*, 31(4), 469-473. https://doi.org/10.1080/00401706.1989.10488595
+    *Technometrics*, 31(4), 469-473. `https://doi.org/10.1080/00401706.1989.10488595
+    <https://doi.org/10.1080/00401706.1989.10488595>`__
 
     Taback, N. (2022). *Design and Analysis of Experiments and Observational Studies
-    using R*, ch. 6. Chapman and Hall/CRC. https://doi.org/10.1201/9781003033691
+    using R*, ch. 6. Chapman and Hall/CRC. `https://doi.org/10.1201/9781003033691
+    <https://doi.org/10.1201/9781003033691>`__
 
     .. rdoc end
 
@@ -47243,15 +47977,17 @@ def blndix(x: Any, level: Any = 0.95) -> Any:
     index for assessing blindness in a multi-centre clinical trial: disulfiram for
     alcohol cessation, a VA cooperative study. *Statistics in Medicine*, 15(13),
     1421-1434.
-    https://doi.org/10.1002/(SICI)1097-0258(19960715)15:13<1421::AID-SIM266>3.0.CO;2-H
+    `https://doi.org/10.1002/(SICI)1097-0258(19960715)15:13%3C1421::AID-SIM266%3E3.0.CO;2-H
+    <https://doi.org/10.1002/(SICI)1097-0258(19960715)15:13%3C1421::AID-SIM266%3E3.0.CO;2-H>`__
 
     Bang, H., Ni, L. and Davis, C. E. (2004). Assessment of blinding in clinical
     trials. *Controlled Clinical Trials*, 25(2), 143-156.
-    https://doi.org/10.1016/j.cct.2003.10.016
+    `https://doi.org/10.1016/j.cct.2003.10.016
+    <https://doi.org/10.1016/j.cct.2003.10.016>`__
 
     Schulz, K. F., Altman, D. G. and Moher, D. (2010). CONSORT 2010 statement: updated
     guidelines for reporting parallel group randomised trials. *BMJ*, 340, c332.
-    https://doi.org/10.1136/bmj.c332
+    `https://doi.org/10.1136/bmj.c332 <https://doi.org/10.1136/bmj.c332>`__
 
     International Conference on Harmonisation (1998). *Statistical Principles for
     Clinical Trials E9*. ICH Harmonised Tripartite Guideline, Step 4, 5 February 1998.
@@ -47358,28 +48094,32 @@ def rctanc(y: Any, tr: Any, x: Any = None, fam: Any = "gaussian", level: Any = 0
 
     Lin, W. (2013). Agnostic notes on regression adjustments to experimental data:
     reexamining Freedman's critique. *The Annals of Applied Statistics*, 7(1), 295-318.
-    https://doi.org/10.1214/12-AOAS583
+    `https://doi.org/10.1214/12-AOAS583 <https://doi.org/10.1214/12-AOAS583>`__
 
     Freedman, D. A. (2008). On regression adjustments to experimental data. *Advances
-    in Applied Mathematics*, 40(2), 180-193. https://doi.org/10.1016/j.aam.2006.12.003
+    in Applied Mathematics*, 40(2), 180-193. `https://doi.org/10.1016/j.aam.2006.12.003
+    <https://doi.org/10.1016/j.aam.2006.12.003>`__
 
     MacKinnon, J. G. and White, H. (1985). Some heteroskedasticity-consistent
     covariance matrix estimators with improved finite sample properties. *Journal of
-    Econometrics*, 29(3), 305-325. https://doi.org/10.1016/0304-4076(85)90158-7
+    Econometrics*, 29(3), 305-325. `https://doi.org/10.1016/0304-4076(85)90158-7
+    <https://doi.org/10.1016/0304-4076(85)90158-7>`__
 
     Samii, C. and Aronow, P. M. (2012). On equivalencies between design-based and
     regression-based variance estimators for randomized experiments. *Statistics &
-    Probability Letters*, 82(2), 365-370. https://doi.org/10.1016/j.spl.2011.10.024
+    Probability Letters*, 82(2), 365-370. `https://doi.org/10.1016/j.spl.2011.10.024
+    <https://doi.org/10.1016/j.spl.2011.10.024>`__
 
     Tsiatis, A. A., Davidian, M., Zhang, M. and Lu, X. (2008). Covariate adjustment for
     two-sample treatment comparisons in randomized clinical trials: a principled yet
     flexible approach. *Statistics in Medicine*, 27(23), 4658-4677.
-    https://doi.org/10.1002/sim.3113
+    `https://doi.org/10.1002/sim.3113 <https://doi.org/10.1002/sim.3113>`__
 
     Ye, T., Shao, J., Yi, Y. and Zhao, Q. (2023). Toward better practice of covariate
     adjustment in analyzing randomized clinical trials. *Journal of the American
     Statistical Association*, 118(544), 2370-2382.
-    https://doi.org/10.1080/01621459.2022.2049278
+    `https://doi.org/10.1080/01621459.2022.2049278
+    <https://doi.org/10.1080/01621459.2022.2049278>`__
 
     U.S. Food and Drug Administration (2023). *Adjusting for Covariates in Randomized
     Clinical Trials for Drugs and Biological Products*. Guidance for Industry, May 2023
@@ -47391,7 +48131,8 @@ def rctanc(y: Any, tr: Any, x: Any = None, fam: Any = "gaussian", level: Any = 0
 
     Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal Inference
     Tutorial* (version of 11 May 2023).
-    https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    `https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/
+    <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>`__
 
     .. rdoc end
 
@@ -47513,37 +48254,42 @@ def pkconc(t: Any, dose: Any, weight: Any = None, sub: Any = None, route: Any = 
     Liechti, M. E. (2022). Acute effects of psilocybin after escitalopram or placebo
     pretreatment in a randomized, double-blind, placebo-controlled, crossover study in
     healthy subjects. *Clinical Pharmacology & Therapeutics*, 111(4), 886-895.
-    https://doi.org/10.1002/cpt.2487
+    `https://doi.org/10.1002/cpt.2487 <https://doi.org/10.1002/cpt.2487>`__
 
     Holze, F., Becker, A. M., Kolaczynska, K. E., Duthaler, U. and Liechti, M. E.
     (2023). Pharmacokinetics and pharmacodynamics of oral psilocybin administration in
     healthy participants. *Clinical Pharmacology & Therapeutics*, 113(4), 822-831.
-    https://doi.org/10.1002/cpt.2821
+    `https://doi.org/10.1002/cpt.2821 <https://doi.org/10.1002/cpt.2821>`__
 
     Brown, R. T., Nicholas, C. R., Cozzi, N. V., Gassman, M. C., Cooper, K. M., Muller,
     D., Thomas, C. D., Hetzel, S. J., Henriquez, K. M., Ribaudo, A. S. and Hutson, P.
     R. (2017). Pharmacokinetics of escalating doses of oral psilocybin in healthy
     adults. *Clinical Pharmacokinetics*, 56(12), 1543-1554.
-    https://doi.org/10.1007/s40262-017-0540-6
+    `https://doi.org/10.1007/s40262-017-0540-6
+    <https://doi.org/10.1007/s40262-017-0540-6>`__
 
     Dolder, P. C., Schmid, Y., Steuer, A. E., Kraemer, T., Rentsch, K. M., Hammann, F.
     and Liechti, M. E. (2017). Pharmacokinetics and pharmacodynamics of lysergic acid
     diethylamide in healthy subjects. *Clinical Pharmacokinetics*, 56(10), 1219-1230.
-    https://doi.org/10.1007/s40262-017-0513-9
+    `https://doi.org/10.1007/s40262-017-0513-9
+    <https://doi.org/10.1007/s40262-017-0513-9>`__
 
     Kolbrich, E. A., Goodwin, R. S., Gorelick, D. A., Hayes, R. J., Stein, E. A. and
     Huestis, M. A. (2008). Plasma pharmacokinetics of 3,4-methylenedioxymethamphetamine
     after controlled oral administration to young adults. *Therapeutic Drug
-    Monitoring*, 30(3), 320-332. https://doi.org/10.1097/FTD.0b013e3181684fa0
+    Monitoring*, 30(3), 320-332. `https://doi.org/10.1097/FTD.0b013e3181684fa0
+    <https://doi.org/10.1097/FTD.0b013e3181684fa0>`__
 
     de la Torre, R., Farré, M., Ortuño, J., Mas, M., Brenneisen, R., Roset, P. N.,
     Segura, J. and Camí, J. (2000). Non-linear pharmacokinetics of MDMA ('ecstasy') in
     humans. *British Journal of Clinical Pharmacology*, 49(2), 104-109.
-    https://doi.org/10.1046/j.1365-2125.2000.00121.x
+    `https://doi.org/10.1046/j.1365-2125.2000.00121.x
+    <https://doi.org/10.1046/j.1365-2125.2000.00121.x>`__
 
     Clements, J. A., Nimmo, W. S. and Grant, I. S. (1982). Bioavailability,
     pharmacokinetics, and analgesic activity of ketamine in humans. *Journal of
-    Pharmaceutical Sciences*, 71(5), 539-542. https://doi.org/10.1002/jps.2600710516
+    Pharmaceutical Sciences*, 71(5), 539-542. `https://doi.org/10.1002/jps.2600710516
+    <https://doi.org/10.1002/jps.2600710516>`__
 
     .. rdoc end
 
@@ -47621,38 +48367,44 @@ def psydose(weight: Any = None, dose: Any = None, mush: Any = None, unit: Any = 
     D., Thomas, C. D., Hetzel, S. J., Henriquez, K. M., Ribaudo, A. S. and Hutson, P.
     R. (2017). Pharmacokinetics of escalating doses of oral psilocybin in healthy
     adults. *Clinical Pharmacokinetics*, 56(12), 1543-1554.
-    https://doi.org/10.1007/s40262-017-0540-6
+    `https://doi.org/10.1007/s40262-017-0540-6
+    <https://doi.org/10.1007/s40262-017-0540-6>`__
 
     Garcia-Romeu, A., Barrett, F. S., Carbonaro, T. M., Johnson, M. W. and Griffiths,
     R. R. (2021). Optimal dosing for psilocybin pharmacotherapy: considering
     weight-adjusted and fixed dosing approaches. *Journal of Psychopharmacology*,
-    35(4), 353-361. https://doi.org/10.1177/0269881121991822
+    35(4), 353-361. `https://doi.org/10.1177/0269881121991822
+    <https://doi.org/10.1177/0269881121991822>`__
 
     Holze, F., Becker, A. M., Kolaczynska, K. E., Duthaler, U. and Liechti, M. E.
     (2023). Pharmacokinetics and pharmacodynamics of oral psilocybin administration in
     healthy participants. *Clinical Pharmacology & Therapeutics*, 113(4), 822-831.
-    https://doi.org/10.1002/cpt.2821
+    `https://doi.org/10.1002/cpt.2821 <https://doi.org/10.1002/cpt.2821>`__
 
     Holze, F., Vizeli, P., Ley, L., Müller, F., Dolder, P., Stocker, M., Duthaler, U.,
     Varghese, N., Eckert, A., Borgwardt, S. and Liechti, M. E. (2021). Acute
     dose-dependent effects of lysergic acid diethylamide in a double-blind
     placebo-controlled study in healthy subjects. *Neuropsychopharmacology*, 46(3),
-    537-544. https://doi.org/10.1038/s41386-020-00883-6
+    537-544. `https://doi.org/10.1038/s41386-020-00883-6
+    <https://doi.org/10.1038/s41386-020-00883-6>`__
 
     Dolder, P. C., Schmid, Y., Steuer, A. E., Kraemer, T., Rentsch, K. M., Hammann, F.
     and Liechti, M. E. (2017). Pharmacokinetics and pharmacodynamics of lysergic acid
     diethylamide in healthy subjects. *Clinical Pharmacokinetics*, 56(10), 1219-1230.
-    https://doi.org/10.1007/s40262-017-0513-9
+    `https://doi.org/10.1007/s40262-017-0513-9
+    <https://doi.org/10.1007/s40262-017-0513-9>`__
 
     Beug, M. W. and Bigwood, J. (1982). Psilocybin and psilocin levels in twenty
     species from seven genera of wild mushrooms in the Pacific Northwest, U.S.A.
     *Journal of Ethnopharmacology*, 5(3), 271-285.
-    https://doi.org/10.1016/0378-8741(82)90013-7
+    `https://doi.org/10.1016/0378-8741(82)90013-7
+    <https://doi.org/10.1016/0378-8741(82)90013-7>`__
 
     Bigwood, J. and Beug, M. W. (1982). Variation of psilocybin and psilocin levels
     with repeated flushes (harvests) of mature sporocarps of *Psilocybe cubensis*
     (Earle) Singer. *Journal of Ethnopharmacology*, 5(3), 287-291.
-    https://doi.org/10.1016/0378-8741(82)90014-9
+    `https://doi.org/10.1016/0378-8741(82)90014-9
+    <https://doi.org/10.1016/0378-8741(82)90014-9>`__
 
     .. rdoc end
 
@@ -47746,14 +48498,15 @@ def nigtst(x: Any, lo: Any = 10, top: Any = 10) -> Any:
 
     Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic Accounting,
     Auditing, and Fraud Detection*. Wiley. ISBN 9781118152850.
-    https://doi.org/10.1002/9781119203094
+    `https://doi.org/10.1002/9781119203094 <https://doi.org/10.1002/9781119203094>`__
 
     Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques for Forensic
     Accounting Investigations*. Wiley. ISBN 9780470890462.
-    https://doi.org/10.1002/9781118386798
+    `https://doi.org/10.1002/9781118386798 <https://doi.org/10.1002/9781118386798>`__
 
     Cerqueti, R. and Lupi, C. (2023). Severe testing of Benford's law. *TEST*, 32(2),
-    677-694. https://doi.org/10.1007/s11749-023-00848-z
+    677-694. `https://doi.org/10.1007/s11749-023-00848-z
+    <https://doi.org/10.1007/s11749-023-00848-z>`__
 
     .. rdoc end
 
@@ -47818,7 +48571,7 @@ def rsfac(x: Any, by: Any, cut: Any = None) -> Any:
 
     Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques for Forensic
     Accounting Investigations*. Wiley. ISBN 9780470890462.
-    https://doi.org/10.1002/9781118386798
+    `https://doi.org/10.1002/9781118386798 <https://doi.org/10.1002/9781118386798>`__
 
     .. rdoc end
 
@@ -47907,22 +48660,24 @@ def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
 
     Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques for Forensic
     Accounting Investigations*. Wiley. ISBN 9780470890462.
-    https://doi.org/10.1002/9781118386798
+    `https://doi.org/10.1002/9781118386798 <https://doi.org/10.1002/9781118386798>`__
 
     Nigrini, M. J. (2012). *Benford's Law: Applications for Forensic Accounting,
     Auditing, and Fraud Detection*. Wiley. ISBN 9781118152850.
-    https://doi.org/10.1002/9781119203094
+    `https://doi.org/10.1002/9781119203094 <https://doi.org/10.1002/9781119203094>`__
 
     McCrary, J. (2008). Manipulation of the running variable in the regression
     discontinuity design: a density test. *Journal of Econometrics*, 142(2), 698-714.
-    https://doi.org/10.1016/j.jeconom.2007.05.005
+    `https://doi.org/10.1016/j.jeconom.2007.05.005
+    <https://doi.org/10.1016/j.jeconom.2007.05.005>`__
 
     Proceeds of Crime (Money Laundering) and Terrorist Financing Act, S.C. 2000, c. 17
     (Canada).
 
     Financial Transactions and Reports Analysis Centre of Canada (FINTRAC). *Reporting
     large cash transactions to FINTRAC*; *Money laundering and terrorist financing
-    indicators*. Compliance guidance. https://fintrac-canafe.canada.ca
+    indicators*. Compliance guidance. `https://fintrac-canafe.canada.ca
+    <https://fintrac-canafe.canada.ca>`__
 
     31 U.S.C. 5324. Structuring transactions to evade reporting requirement prohibited
     (United States).
@@ -47986,14 +48741,14 @@ def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
 
     Nigrini, M. J. (2011). *Forensic Analytics: Methods and Techniques for Forensic
     Accounting Investigations*. Wiley. ISBN 9780470890462.
-    https://doi.org/10.1002/9781118386798
+    `https://doi.org/10.1002/9781118386798 <https://doi.org/10.1002/9781118386798>`__
 
     The Institute of Internal Auditors (2009). *Global Technology Audit Guide (GTAG)
     13: Fraud Prevention and Detection in an Automated World*. Altamonte Springs, FL:
     The IIA.
 
     Association of Certified Fraud Examiners. *Fraud Examiners Manual*. Austin, TX:
-    ACFE (updated continuously). https://www.acfe.com/
+    ACFE (updated continuously). `https://www.acfe.com/ <https://www.acfe.com/>`__
 
     .. rdoc end
 
@@ -48091,7 +48846,8 @@ def wdlng(d: Any, id: Any, sep: Any = "_", prefix: Any = "CY", pos: Any = "end",
     United States Department of Justice, Office of Justice Programs, Bureau of Justice
     Statistics (2014). *Recidivism in the National Longitudinal Survey of Youth 1997 -
     Standalone Data (Rounds 1 to 13)*, ICPSR 34562, version 1. Inter-university
-    Consortium for Political and Social Research. https://doi.org/10.3886/ICPSR34562.v1
+    Consortium for Political and Social Research.
+    `https://doi.org/10.3886/ICPSR34562.v1 <https://doi.org/10.3886/ICPSR34562.v1>`__
 
     .. rdoc end
 
@@ -48213,23 +48969,26 @@ def crcar(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 3, chr: Any = 5,
 
     Blumstein, A., Cohen, J., Roth, J. A. and Visher, C. A. (eds.) (1986). *Criminal
     Careers and "Career Criminals"*. National Academy Press, Washington, DC.
-    https://doi.org/10.17226/922
+    `https://doi.org/10.17226/922 <https://doi.org/10.17226/922>`__
 
     Piquero, A. R., Farrington, D. P. and Blumstein, A. (2003). The criminal career
-    paradigm. *Crime and Justice*, 30, 359-506. https://doi.org/10.1086/652234
+    paradigm. *Crime and Justice*, 30, 359-506. `https://doi.org/10.1086/652234
+    <https://doi.org/10.1086/652234>`__
 
     Wolfgang, M. E., Figlio, R. M. and Sellin, T. (1972). *Delinquency in a Birth
     Cohort*. University of Chicago Press, Chicago. ISBN 978-0-226-90553-2.
 
     Farrington, D. P. (1986). Age and crime. *Crime and Justice*, 7, 189-250.
-    https://doi.org/10.1086/449114
+    `https://doi.org/10.1086/449114 <https://doi.org/10.1086/449114>`__
 
     Laub, J. H. and Sampson, R. J. (2001). Understanding desistance from crime. *Crime
-    and Justice*, 28, 1-69. https://doi.org/10.1086/652208
+    and Justice*, 28, 1-69. `https://doi.org/10.1086/652208
+    <https://doi.org/10.1086/652208>`__
 
     Bushway, S. D., Piquero, A. R., Broidy, L. M., Cauffman, E. and Mazerolle, P.
     (2001). An empirical framework for studying desistance as a process. *Criminology*,
-    39(2), 491-516. https://doi.org/10.1111/j.1745-9125.2001.tb00931.x
+    39(2), 491-516. `https://doi.org/10.1111/j.1745-9125.2001.tb00931.x
+    <https://doi.org/10.1111/j.1745-9125.2001.tb00931.x>`__
 
     .. rdoc end
 
@@ -48584,7 +49343,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     Bureau of Justice Statistics, Washington, DC.
 
     Wolter, K. M. (2007). *Introduction to Variance Estimation*, 2nd ed. Springer.
-    https://doi.org/10.1007/978-0-387-35099-8
+    `https://doi.org/10.1007/978-0-387-35099-8
+    <https://doi.org/10.1007/978-0-387-35099-8>`__
 
     Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex surveys using
     replication techniques. *Statistical Methods in Medical Research*, 5(3), 283-310.
@@ -48608,7 +49368,8 @@ def ncvrt(inc: Any, pop: Any, type: Any = "violent", by: Any = None, year: Any =
     Bureau of Justice Statistics, Washington, DC.
 
     Lohr, S. L. (2019). *Measuring Crime: Behind the Statistics*. Chapman and Hall/CRC,
-    Boca Raton. https://doi.org/10.1201/9780429201189
+    Boca Raton. `https://doi.org/10.1201/9780429201189
+    <https://doi.org/10.1201/9780429201189>`__
 
     .. rdoc end
 
@@ -49637,33 +50398,41 @@ def gbtrj(d: Any, id: Any, y: Any, time: Any = "time", k: Any = 2, deg: Any = 2,
     Nagin, D. S. and Land, K. C. (1993). Age, criminal careers, and population
     heterogeneity: specification and estimation of a nonparametric, mixed Poisson
     model. *Criminology*, 31(3), 327-362.
-    https://doi.org/10.1111/j.1745-9125.1993.tb01133.x
+    `https://doi.org/10.1111/j.1745-9125.1993.tb01133.x
+    <https://doi.org/10.1111/j.1745-9125.1993.tb01133.x>`__
 
     Nagin, D. S. (1999). Analyzing developmental trajectories: a semiparametric,
     group-based approach. *Psychological Methods*, 4(2), 139-157.
-    https://doi.org/10.1037/1082-989X.4.2.139
+    `https://doi.org/10.1037/1082-989X.4.2.139
+    <https://doi.org/10.1037/1082-989X.4.2.139>`__
 
     Nagin, D. S. (2005). *Group-Based Modeling of Development*. Harvard University
-    Press, Cambridge, MA. https://doi.org/10.4159/9780674041318
+    Press, Cambridge, MA. `https://doi.org/10.4159/9780674041318
+    <https://doi.org/10.4159/9780674041318>`__
 
     Jones, B. L., Nagin, D. S. and Roeder, K. (2001). A SAS procedure based on mixture
     models for estimating developmental trajectories. *Sociological Methods &
-    Research*, 29(3), 374-393. https://doi.org/10.1177/0049124101029003005
+    Research*, 29(3), 374-393. `https://doi.org/10.1177/0049124101029003005
+    <https://doi.org/10.1177/0049124101029003005>`__
 
     Nagin, D. S. and Odgers, C. L. (2010). Group-based trajectory modeling in clinical
     research. *Annual Review of Clinical Psychology*, 6, 109-138.
-    https://doi.org/10.1146/annurev.clinpsy.121208.131413
+    `https://doi.org/10.1146/annurev.clinpsy.121208.131413
+    <https://doi.org/10.1146/annurev.clinpsy.121208.131413>`__
 
     Nagin, D. S. and Tremblay, R. E. (2005). Developmental trajectory groups: fact or a
     useful statistical fiction? *Criminology*, 43(4), 873-904.
-    https://doi.org/10.1111/j.1745-9125.2005.00026.x
+    `https://doi.org/10.1111/j.1745-9125.2005.00026.x
+    <https://doi.org/10.1111/j.1745-9125.2005.00026.x>`__
 
     Skardhamar, T. (2010). Distinguishing facts and artifacts in group-based modeling.
-    *Criminology*, 48(1), 295-320. https://doi.org/10.1111/j.1745-9125.2010.00185.x
+    *Criminology*, 48(1), 295-320. `https://doi.org/10.1111/j.1745-9125.2010.00185.x
+    <https://doi.org/10.1111/j.1745-9125.2010.00185.x>`__
 
     Ramaswamy, V., DeSarbo, W. S., Reibstein, D. J. and Robinson, W. T. (1993). An
     empirical pooling approach for estimating marketing mix elasticities with PIMS
-    data. *Marketing Science*, 12(1), 103-124. https://doi.org/10.1287/mksc.12.1.103
+    data. *Marketing Science*, 12(1), 103-124. `https://doi.org/10.1287/mksc.12.1.103
+    <https://doi.org/10.1287/mksc.12.1.103>`__
 
     Louis, T. A. (1982). Finding the observed information matrix when using the EM
     algorithm. *Journal of the Royal Statistical Society, Series B*, 44(2), 226-233.
@@ -49777,10 +50546,11 @@ def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
 
     O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk assessments in
     Canadian federal prison. *Race and Justice*, 15(3), 428-453.
-    https://doi.org/10.1177/21533687231153993
+    `https://doi.org/10.1177/21533687231153993
+    <https://doi.org/10.1177/21533687231153993>`__
 
     Agresti, A. (2010). *Analysis of Ordinal Categorical Data* (2nd ed.). Wiley.
-    https://doi.org/10.1002/9780470594001
+    `https://doi.org/10.1002/9780470594001 <https://doi.org/10.1002/9780470594001>`__
 
     .. rdoc end
 
@@ -49868,11 +50638,12 @@ def acatlg(data: Any, y: Any, x: Any, par: Any = None, lev: Any = None, level: A
     **References**
 
     Agresti, A. (2010). *Analysis of Ordinal Categorical Data* (2nd ed.). Wiley.
-    https://doi.org/10.1002/9780470594001
+    `https://doi.org/10.1002/9780470594001 <https://doi.org/10.1002/9780470594001>`__
 
     O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk assessments in
     Canadian federal prison. *Race and Justice*, 15(3), 428-453.
-    https://doi.org/10.1177/21533687231153993
+    `https://doi.org/10.1177/21533687231153993
+    <https://doi.org/10.1177/21533687231153993>`__
 
     .. rdoc end
 
@@ -49966,19 +50737,23 @@ def lmspd(y: Any, x: Any, w: Any, int: Any = True) -> Any:
 
     Anselin, L. (1988). Lagrange multiplier test diagnostics for spatial dependence and
     spatial heterogeneity. *Geographical Analysis*, 20(1), 1-17.
-    https://doi.org/10.1111/j.1538-4632.1988.tb00159.x
+    `https://doi.org/10.1111/j.1538-4632.1988.tb00159.x
+    <https://doi.org/10.1111/j.1538-4632.1988.tb00159.x>`__
 
     Anselin, L., Bera, A. K., Florax, R. and Yoon, M. J. (1996). Simple diagnostic
     tests for spatial dependence. *Regional Science and Urban Economics*, 26(1),
-    77-104. https://doi.org/10.1016/0166-0462(95)02111-6
+    77-104. `https://doi.org/10.1016/0166-0462(95)02111-6
+    <https://doi.org/10.1016/0166-0462(95)02111-6>`__
 
     Burridge, P. (1980). On the Cliff-Ord test for spatial correlation. *Journal of the
     Royal Statistical Society Series B*, 42(1), 107-108.
-    https://doi.org/10.1111/j.2517-6161.1980.tb01108.x
+    `https://doi.org/10.1111/j.2517-6161.1980.tb01108.x
+    <https://doi.org/10.1111/j.2517-6161.1980.tb01108.x>`__
 
     Laniyonu, A. (2018). Coffee shops and street stops: policing practices in
     gentrifying neighborhoods. *Urban Affairs Review*, 54(5), 898-930.
-    https://doi.org/10.1177/1078087416689728
+    `https://doi.org/10.1177/1078087416689728
+    <https://doi.org/10.1177/1078087416689728>`__
 
     .. rdoc end
 
@@ -50105,19 +50880,22 @@ def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: A
 
     O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk assessments in
     Canadian federal prison. *Race and Justice*, 15(3), 428-453.
-    https://doi.org/10.1177/21533687231153993
+    `https://doi.org/10.1177/21533687231153993
+    <https://doi.org/10.1177/21533687231153993>`__
 
     Bürkner, P.-C. and Vuorre, M. (2019). Ordinal regression models in psychology: a
     tutorial. *Advances in Methods and Practices in Psychological Science*, 2(1),
-    77-101. https://doi.org/10.1177/2515245918823199
+    77-101. `https://doi.org/10.1177/2515245918823199
+    <https://doi.org/10.1177/2515245918823199>`__
 
     Vehtari, A., Gelman, A., Simpson, D., Carpenter, B. and Bürkner, P.-C. (2021).
     Rank-normalization, folding, and localization: an improved R-hat for assessing
     convergence of MCMC. *Bayesian Analysis*, 16(2), 667-718.
-    https://doi.org/10.1214/20-BA1221
+    `https://doi.org/10.1214/20-BA1221 <https://doi.org/10.1214/20-BA1221>`__
 
     Neal, R. M. (2011). MCMC using Hamiltonian dynamics. In *Handbook of Markov Chain
-    Monte Carlo*, 113-162. Chapman and Hall/CRC. https://doi.org/10.1201/b10905-6
+    Monte Carlo*, 113-162. Chapman and Hall/CRC. `https://doi.org/10.1201/b10905-6
+    <https://doi.org/10.1201/b10905-6>`__
 
     .. rdoc end
 

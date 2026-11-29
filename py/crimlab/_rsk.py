@@ -259,23 +259,28 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
     **References**
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Berk, R. and Hyatt, J. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
     inference. *Journal of the American Statistical Association*, 22(158), 209-212.
-    https://doi.org/10.1080/01621459.1927.10502953
+    `https://doi.org/10.1080/01621459.1927.10502953
+    <https://doi.org/10.1080/01621459.1927.10502953>`__
 
     Newcombe, R. G. (1998). Interval estimation for the difference between independent
     proportions: comparison of eleven methods. *Statistics in Medicine*, 17(8),
     873-890.
-    https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I
+    `https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I
+    <https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I>`__
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
-    York: Chapman and Hall. https://doi.org/10.1007/978-1-4899-4541-9
+    York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
+    <https://doi.org/10.1007/978-1-4899-4541-9>`__
 
     .. rdoc end
 
@@ -489,18 +494,21 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     **References**
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Berk, R. and Hyatt, J. (2015). Machine learning forecasts of risk to inform
     sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
-    https://doi.org/10.1525/fsr.2015.27.4.222
+    `https://doi.org/10.1525/fsr.2015.27.4.222
+    <https://doi.org/10.1525/fsr.2015.27.4.222>`__
 
     Elkan, C. (2001). The foundations of cost-sensitive learning. In *Proceedings of
     the Seventeenth International Joint Conference on Artificial Intelligence
     (IJCAI-01)*, 973-978.
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
-    York: Chapman and Hall. https://doi.org/10.1007/978-1-4899-4541-9
+    York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
+    <https://doi.org/10.1007/978-1-4899-4541-9>`__
 
     .. rdoc end
 
@@ -673,11 +681,13 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
     **References**
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Kamiran, F. and Calders, T. (2012). Data preprocessing techniques for
     classification without discrimination. *Knowledge and Information Systems*, 33(1),
-    1-33. https://doi.org/10.1007/s10115-011-0463-8
+    1-33. `https://doi.org/10.1007/s10115-011-0463-8
+    <https://doi.org/10.1007/s10115-011-0463-8>`__
 
     Kish, L. (1965). *Survey Sampling*. New York: Wiley.
 
@@ -905,18 +915,20 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     **References**
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org/, ch. 3
-    (separation, pp. 56-60).
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org/
+    <https://fairmlbook.org/>`__, ch. 3 (separation, pp. 56-60).
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
     learning. *Advances in Neural Information Processing Systems*, 29, 3315-3323.
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     .. rdoc end
 
@@ -1101,11 +1113,12 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     **References**
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org/, ch. 3 (credit
-    scoring, pp. 67-71).
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org/
+    <https://fairmlbook.org/>`__, ch. 3 (credit scoring, pp. 67-71).
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
     learning. *Advances in Neural Information Processing Systems*, 29, 3315-3323.
@@ -1311,10 +1324,12 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
 
     Zeng, J., Ustun, B. and Rudin, C. (2017). Interpretable classification models for
     recidivism prediction. *Journal of the Royal Statistical Society, Series A*,
-    180(3), 689-722. https://doi.org/10.1111/rssa.12227
+    180(3), 689-722. `https://doi.org/10.1111/rssa.12227
+    <https://doi.org/10.1111/rssa.12227>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer. https://doi.org/10.1007/978-3-030-02272-3
+    Springer. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -1473,7 +1488,8 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
 
     Efron, B. (1983). Estimating the error rate of a prediction rule: improvement on
     cross-validation. *Journal of the American Statistical Association*, 78(382),
-    316-331. https://doi.org/10.1080/01621459.1983.10477973
+    316-331. `https://doi.org/10.1080/01621459.1983.10477973
+    <https://doi.org/10.1080/01621459.1983.10477973>`__
 
     Harrell, F. E., Lee, K. L. and Mark, D. B. (1996). Multivariable prognostic models:
     issues in developing models, evaluating assumptions and adequacy, and measuring and
@@ -1601,7 +1617,7 @@ def tripod(ans: Any = None, type: Any = "D") -> Any:
     Collins, G. S., Reitsma, J. B., Altman, D. G. and Moons, K. G. M. (2015).
     Transparent reporting of a multivariable prediction model for individual prognosis
     or diagnosis (TRIPOD): the TRIPOD statement. *Annals of Internal Medicine*, 162(1),
-    55-63. https://doi.org/10.7326/M14-0697
+    55-63. `https://doi.org/10.7326/M14-0697 <https://doi.org/10.7326/M14-0697>`__
 
     Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P., Larsson, H.
     and Mallett, S. (2016). Prediction of violent reoffending on release from prison:

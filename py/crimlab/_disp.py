@@ -126,11 +126,13 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
 
     Grogger, J. and Ridgeway, G. (2006). Testing for racial profiling in traffic stops
     from behind a veil of darkness. *Journal of the American Statistical Association*,
-    101(475), 878-887. https://doi.org/10.1198/016214506000000168
+    101(475), 878-887. `https://doi.org/10.1198/016214506000000168
+    <https://doi.org/10.1198/016214506000000168>`__
 
     Woolf, B. (1955). On estimating the relation between blood group and disease.
     *Annals of Human Genetics*, 19(4), 251-253.
-    https://doi.org/10.1111/j.1469-1809.1955.tb01348.x
+    `https://doi.org/10.1111/j.1469-1809.1955.tb01348.x
+    <https://doi.org/10.1111/j.1469-1809.1955.tb01348.x>`__
 
     .. rdoc end
 
@@ -274,14 +276,17 @@ def outtst(q: Vec, t: float, w: Vec | None = None) -> Vector:
     **References**
 
     Ayres, I. (2002). Outcome tests of racial disparities in police practices. *Justice
-    Research and Policy*, 4(1-2), 131-142. https://doi.org/10.3818/JRP.4.1.2002.131
+    Research and Policy*, 4(1-2), 131-142. `https://doi.org/10.3818/JRP.4.1.2002.131
+    <https://doi.org/10.3818/JRP.4.1.2002.131>`__
 
     Simoiu, C., Corbett-Davies, S. and Goel, S. (2017). The problem of
     infra-marginality in outcome tests for discrimination. *The Annals of Applied
-    Statistics*, 11(3), 1193-1216. https://doi.org/10.1214/17-AOAS1058
+    Statistics*, 11(3), 1193-1216. `https://doi.org/10.1214/17-AOAS1058
+    <https://doi.org/10.1214/17-AOAS1058>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -386,7 +391,8 @@ def dyadrt(count: Any, pop: Vec) -> Table:
     **References**
 
     O'Brien, R. M. (1987). The interracial nature of violent crimes: a reexamination.
-    *American Journal of Sociology*, 92(4), 817-835. https://doi.org/10.1086/228584
+    *American Journal of Sociology*, 92(4), 817-835. `https://doi.org/10.1086/228584
+    <https://doi.org/10.1086/228584>`__
 
     .. rdoc end
 
@@ -464,13 +470,15 @@ def impfpr(p: Vec, ppv: Vec, fnr: Vec) -> Vector | list[float]:
 
     Chouldechova, A. (2017). Fair prediction with disparate impact: a study of bias in
     recidivism prediction instruments. *Big Data*, 5(2), 153-163.
-    https://doi.org/10.1089/big.2016.0047
+    `https://doi.org/10.1089/big.2016.0047 <https://doi.org/10.1089/big.2016.0047>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 

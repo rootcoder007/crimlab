@@ -62,7 +62,8 @@ def incap(lam: Vec, q: Vec, s: Vec, share: Vec | None = None) -> Table:
 
     Avi-Itzhak, B. and Shinnar, R. (1973). Quantitative models in crime control.
     *Journal of Criminal Justice*, 1(3), 185-217.
-    https://doi.org/10.1016/0047-2352(73)90061-5
+    `https://doi.org/10.1016/0047-2352(73)90061-5
+    <https://doi.org/10.1016/0047-2352(73)90061-5>`__
 
     .. rdoc end
 
@@ -119,7 +120,7 @@ def incapr(lam: Vec, t0: int, s: int, r: float = 0) -> Vector:
 
     Shinnar, S. and Shinnar, R. (1975). The effects of the criminal justice system on
     the control of crime: a quantitative approach. *Law and Society Review*, 9(4),
-    581-611. https://doi.org/10.2307/3053340
+    581-611. `https://doi.org/10.2307/3053340 <https://doi.org/10.2307/3053340>`__
 
     .. rdoc end
 
@@ -201,14 +202,17 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017).
     The selective labels problem. *Proceedings of the 23rd ACM SIGKDD International
     Conference on Knowledge Discovery and Data Mining*, 275-284.
-    https://doi.org/10.1145/3097983.3098066
+    `https://doi.org/10.1145/3097983.3098066
+    <https://doi.org/10.1145/3097983.3098066>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -271,7 +275,7 @@ def losbnd(done: Vec, open: Vec) -> Vector:
     **References**
 
     Manski, C. F. (2003). *Partial Identification of Probability Distributions*. New
-    York: Springer. https://doi.org/10.1007/b97478
+    York: Springer. `https://doi.org/10.1007/b97478 <https://doi.org/10.1007/b97478>`__
 
     .. rdoc end
 
@@ -334,7 +338,8 @@ def sntbnd(y: Vec, z: Any, treat: Any = None, w: Vec | None = None) -> Table:
 
     Manski, C. F. and Nagin, D. S. (1998). Bounding disagreements about treatment
     effects: a case study of sentencing and recidivism. *Sociological Methodology*,
-    28(1), 99-137. https://doi.org/10.1111/0081-1750.00043
+    28(1), 99-137. `https://doi.org/10.1111/0081-1750.00043
+    <https://doi.org/10.1111/0081-1750.00043>`__
 
     .. rdoc end
 
@@ -395,7 +400,8 @@ def hzdsel(s: float, h: float, l: float, surh: Vec, surl: Vec) -> Vector:
     **References**
 
     Hernan, M. A. (2010). The hazards of hazard ratios. *Epidemiology*, 21(1), 13-15.
-    https://doi.org/10.1097/EDE.0b013e3181c1ea43
+    `https://doi.org/10.1097/EDE.0b013e3181c1ea43
+    <https://doi.org/10.1097/EDE.0b013e3181c1ea43>`__
 
     .. rdoc end
 

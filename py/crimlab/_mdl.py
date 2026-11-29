@@ -656,26 +656,31 @@ def mlvlgt(y: Any, x: Any, grp: Any, w: Any = None, nq: Any = 12, at: Any = None
 
     Pinheiro, J. C. and Bates, D. M. (1995). Approximations to the log-likelihood
     function in the nonlinear mixed-effects model. *Journal of Computational and
-    Graphical Statistics*, 4(1), 12-35. https://doi.org/10.1080/10618600.1995.10474663
-    (Adaptive Gauss-Hermite quadrature.)
+    Graphical Statistics*, 4(1), 12-35. `https://doi.org/10.1080/10618600.1995.10474663
+    <https://doi.org/10.1080/10618600.1995.10474663>`__ (Adaptive Gauss-Hermite
+    quadrature.)
 
     Breslow, N. E. and Clayton, D. G. (1993). Approximate inference in generalized
     linear mixed models. *Journal of the American Statistical Association*, 88(421),
-    9-25. https://doi.org/10.1080/01621459.1993.10594284
+    9-25. `https://doi.org/10.1080/01621459.1993.10594284
+    <https://doi.org/10.1080/01621459.1993.10594284>`__
 
     Golub, G. H. and Welsch, J. H. (1969). Calculation of Gauss quadrature rules.
     *Mathematics of Computation*, 23(106), 221-230.
-    https://doi.org/10.1090/S0025-5718-69-99647-1
+    `https://doi.org/10.1090/S0025-5718-69-99647-1
+    <https://doi.org/10.1090/S0025-5718-69-99647-1>`__
 
     Larsen, K. and Merlo, J. (2005). Appropriate assessment of neighborhood effects on
     individual health: integrating random and fixed effects in multilevel logistic
     regression. *American Journal of Epidemiology*, 161(1), 81-88.
-    https://doi.org/10.1093/aje/kwi017 (The median odds ratio.)
+    `https://doi.org/10.1093/aje/kwi017 <https://doi.org/10.1093/aje/kwi017>`__ (The
+    median odds ratio.)
 
     Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood
     estimators and likelihood ratio tests under nonstandard conditions. *Journal of the
     American Statistical Association*, 82(398), 605-610.
-    https://doi.org/10.1080/01621459.1987.10478472 (The boundary test.)
+    `https://doi.org/10.1080/01621459.1987.10478472
+    <https://doi.org/10.1080/01621459.1987.10478472>`__ (The boundary test.)
 
     .. rdoc end
 
@@ -1023,16 +1028,17 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
     **References**
 
     Koenker, R. and Bassett, G. (1978). Regression quantiles. *Econometrica*, 46(1),
-    33-50. https://doi.org/10.2307/1913643 (The estimator; the iid covariance, within
-    and between quantiles.)
+    33-50. `https://doi.org/10.2307/1913643 <https://doi.org/10.2307/1913643>`__ (The
+    estimator; the iid covariance, within and between quantiles.)
 
     Koenker, R. (2005). *Quantile Regression*. Cambridge University Press.
-    https://doi.org/10.1017/CBO9780511754098 (The linear programme and its dual; the
-    sandwich covariance.)
+    `https://doi.org/10.1017/CBO9780511754098
+    <https://doi.org/10.1017/CBO9780511754098>`__ (The linear programme and its dual;
+    the sandwich covariance.)
 
     Barrodale, I. and Roberts, F. D. K. (1973). An improved algorithm for discrete
     :math:`l_1` linear approximation. *SIAM Journal on Numerical Analysis*, 10(5),
-    839-848. https://doi.org/10.1137/0710069
+    839-848. `https://doi.org/10.1137/0710069 <https://doi.org/10.1137/0710069>`__
 
     Hall, P. and Sheather, S. J. (1988). On the distribution of a studentized quantile.
     *Journal of the Royal Statistical Society Series B*, 50(3), 381-391. (The

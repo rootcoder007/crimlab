@@ -77,10 +77,12 @@ def clrsmp(clra: Vec, reca: Vec, clrb: Vec, recb: Vec) -> Record:
 
     Kitagawa, E. M. (1955). Components of a difference between two rates. *Journal of
     the American Statistical Association*, 50(272), 1168-1194.
-    https://doi.org/10.1080/01621459.1955.10501299
+    `https://doi.org/10.1080/01621459.1955.10501299
+    <https://doi.org/10.1080/01621459.1955.10501299>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -137,7 +139,8 @@ def expbnd(y: Vec, m: Vec, gamma: float, ref: Any = 1) -> Table:
 
     Knox, D., Lowe, W. and Mummolo, J. (2020). Administrative records mask racially
     biased policing. *American Political Science Review*, 114(3), 619-637.
-    https://doi.org/10.1017/S0003055420000039
+    `https://doi.org/10.1017/S0003055420000039
+    <https://doi.org/10.1017/S0003055420000039>`__
 
     .. rdoc end
 
@@ -184,7 +187,7 @@ def misrd(r1: float, r0: float, prev: float, se: float, sp: float) -> Vector:
     **References**
 
     Bross, I. (1954). Misclassification in 2 x 2 tables. *Biometrics*, 10(4), 478-486.
-    https://doi.org/10.2307/3001619
+    `https://doi.org/10.2307/3001619 <https://doi.org/10.2307/3001619>`__
 
     .. rdoc end
 
@@ -235,7 +238,8 @@ def rtmhs(x1: Vec, x2: Vec, cut: float, w: Vec | None = None) -> Vector:
 
     Barnett, A. G., van der Pols, J. C. and Dobson, A. J. (2005). Regression to the
     mean: what it is and how to deal with it. *International Journal of Epidemiology*,
-    34(1), 215-220. https://doi.org/10.1093/ije/dyh299
+    34(1), 215-220. `https://doi.org/10.1093/ije/dyh299
+    <https://doi.org/10.1093/ije/dyh299>`__
 
     .. rdoc end
 
@@ -285,7 +289,8 @@ def sqrtlw(area: float, units: float, busy: float = 0, metric: str = "euclid",
 
     Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine response
     distances. *Management Science*, 19(12), 1368-1378.
-    https://doi.org/10.1287/mnsc.19.12.1368
+    `https://doi.org/10.1287/mnsc.19.12.1368
+    <https://doi.org/10.1287/mnsc.19.12.1368>`__
 
     .. rdoc end
 

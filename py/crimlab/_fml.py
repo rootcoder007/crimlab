@@ -212,10 +212,12 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
     **References**
 
     Gelbach, J. B. (2016). When do covariates matter? And which ones, and how much?
-    *Journal of Labor Economics*, 34(2), 509-543. https://doi.org/10.1086/683668
+    *Journal of Labor Economics*, 34(2), 509-543. `https://doi.org/10.1086/683668
+    <https://doi.org/10.1086/683668>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -467,13 +469,14 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
     Tchetgen Tchetgen, E. J. and Shpitser, I. (2012). Semiparametric theory for causal
     mediation analysis: efficiency bounds, multiple robustness and sensitivity
     analysis. *Annals of Statistics*, 40(3), 1816-1845.
-    https://doi.org/10.1214/12-AOS990
+    `https://doi.org/10.1214/12-AOS990 <https://doi.org/10.1214/12-AOS990>`__
 
     Jackson, J. W. and VanderWeele, T. J. (2018). Decomposition analysis to identify
     intervention targets for reducing disparities. *Epidemiology*, 29(6), 825-835.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -645,13 +648,16 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
 
     Chiappa, S. (2019). Path-specific counterfactual fairness. *Proceedings of the AAAI
     Conference on Artificial Intelligence*, 33, 7801-7808.
-    https://doi.org/10.1609/aaai.v33i01.33017801
+    `https://doi.org/10.1609/aaai.v33i01.33017801
+    <https://doi.org/10.1609/aaai.v33i01.33017801>`__
 
     Pearl, J. (2009). *Causality: Models, Reasoning, and Inference* (2nd ed.).
-    Cambridge: Cambridge University Press. https://doi.org/10.1017/CBO9780511803161
+    Cambridge: Cambridge University Press. `https://doi.org/10.1017/CBO9780511803161
+    <https://doi.org/10.1017/CBO9780511803161>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -800,10 +806,13 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
 
     Black, E., Raghavan, M. and Barocas, S. (2022). Model multiplicity: opportunities,
     concerns, and solutions. *Proceedings of the 2022 ACM Conference on Fairness,
-    Accountability, and Transparency*, 850-863. https://doi.org/10.1145/3531146.3533149
+    Accountability, and Transparency*, 850-863.
+    `https://doi.org/10.1145/3531146.3533149
+    <https://doi.org/10.1145/3531146.3533149>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -922,10 +931,12 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
     Conference on Fairness, Accountability and Transparency*, PMLR 81, 160-171.
 
     Lum, K. and Isaac, W. (2016). To predict and serve? *Significance*, 13(5), 14-19.
-    https://doi.org/10.1111/j.1740-9713.2016.00960.x
+    `https://doi.org/10.1111/j.1740-9713.2016.00960.x
+    <https://doi.org/10.1111/j.1740-9713.2016.00960.x>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -1054,10 +1065,12 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
 
     Ustun, B., Spangher, A. and Liu, Y. (2019). Actionable recourse in linear
     classification. *Proceedings of the Conference on Fairness, Accountability, and
-    Transparency*, 10-19. https://doi.org/10.1145/3287560.3287566
+    Transparency*, 10-19. `https://doi.org/10.1145/3287560.3287566
+    <https://doi.org/10.1145/3287560.3287566>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -1177,7 +1190,8 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
     Press.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -1276,10 +1290,12 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
     Feldman, M., Friedler, S. A., Moeller, J., Scheidegger, C. and Venkatasubramanian,
     S. (2015). Certifying and removing disparate impact. *Proceedings of the 21st ACM
     SIGKDD International Conference on Knowledge Discovery and Data Mining*, 259-268.
-    https://doi.org/10.1145/2783258.2783311
+    `https://doi.org/10.1145/2783258.2783311
+    <https://doi.org/10.1145/2783258.2783311>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 
@@ -1354,7 +1370,8 @@ def ladrbd(loss: Any, eta: Any = 0.01) -> Any:
     Learning*, PMLR 37, 1006-1014.
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
-    Limitations and Opportunities*. MIT Press. https://fairmlbook.org
+    Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
+    <https://fairmlbook.org>`__
 
     .. rdoc end
 

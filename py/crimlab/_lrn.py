@@ -274,11 +274,13 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     *Classification and Regression Trees*. Wadsworth, Belmont, CA.
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Fisher, W. D. (1958). On grouping for maximum homogeneity. *Journal of the American
     Statistical Association*, 53(284), 789-798.
-    https://doi.org/10.1080/01621459.1958.10501479
+    `https://doi.org/10.1080/01621459.1958.10501479
+    <https://doi.org/10.1080/01621459.1958.10501479>`__
 
     Therneau, T. M. and Atkinson, E. J. (2023). An introduction to recursive
     partitioning using the RPART routines. Vignette of the R package 'rpart'.
@@ -486,17 +488,20 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     **References**
 
     Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5-32.
-    https://doi.org/10.1023/A:1010933404324
+    `https://doi.org/10.1023/A:1010933404324
+    <https://doi.org/10.1023/A:1010933404324>`__
 
     Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J. (1984).
     *Classification and Regression Trees*. Wadsworth, Belmont, CA.
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random sampling with a
     reservoir. *Information Processing Letters*, 97(5), 181-185.
-    https://doi.org/10.1016/j.ipl.2005.11.003
+    `https://doi.org/10.1016/j.ipl.2005.11.003
+    <https://doi.org/10.1016/j.ipl.2005.11.003>`__
 
     .. rdoc end
 
@@ -711,21 +716,25 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
     Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine.
     *The Annals of Statistics*, 29(5), 1189-1232.
-    https://doi.org/10.1214/aos/1013203451
+    `https://doi.org/10.1214/aos/1013203451 <https://doi.org/10.1214/aos/1013203451>`__
 
     Friedman, J. H. (2002). Stochastic gradient boosting. *Computational Statistics and
-    Data Analysis*, 38(4), 367-378. https://doi.org/10.1016/S0167-9473(01)00065-2
+    Data Analysis*, 38(4), 367-378. `https://doi.org/10.1016/S0167-9473(01)00065-2
+    <https://doi.org/10.1016/S0167-9473(01)00065-2>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
-    133(1), 237-293. https://doi.org/10.1093/qje/qjx032
+    133(1), 237-293. `https://doi.org/10.1093/qje/qjx032
+    <https://doi.org/10.1093/qje/qjx032>`__
 
     Fisher, W. D. (1958). On grouping for maximum homogeneity. *Journal of the American
     Statistical Association*, 53(284), 789-798.
-    https://doi.org/10.1080/01621459.1958.10501479
+    `https://doi.org/10.1080/01621459.1958.10501479
+    <https://doi.org/10.1080/01621459.1958.10501479>`__
 
     Ridgeway, G. (2007). Generalized boosted models: a guide to the gbm package.
     Vignette of the R package 'gbm'.
@@ -870,7 +879,8 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
     **References**
 
     Cortes, C. and Vapnik, V. (1995). Support-vector networks. *Machine Learning*,
-    20(3), 273-297. https://doi.org/10.1007/BF00994018
+    20(3), 273-297. `https://doi.org/10.1007/BF00994018
+    <https://doi.org/10.1007/BF00994018>`__
 
     Fan, R.-E., Chen, P.-H. and Lin, C.-J. (2005). Working set selection using second
     order information for training support vector machines. *Journal of Machine
@@ -878,11 +888,13 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
 
     Chang, C.-C. and Lin, C.-J. (2011). LIBSVM: a library for support vector machines.
     *ACM Transactions on Intelligent Systems and Technology*, 2(3), 27.
-    https://doi.org/10.1145/1961189.1961199
+    `https://doi.org/10.1145/1961189.1961199
+    <https://doi.org/10.1145/1961189.1961199>`__
 
     Zeng, J., Ustun, B. and Rudin, C. (2017). Interpretable classification models for
     recidivism prediction. *Journal of the Royal Statistical Society: Series A*,
-    180(3), 689-722. https://doi.org/10.1111/rssa.12227
+    180(3), 689-722. `https://doi.org/10.1111/rssa.12227
+    <https://doi.org/10.1111/rssa.12227>`__
 
     .. rdoc end
 
@@ -1024,13 +1036,15 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     University Press, Cambridge.
 
     Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics with S*, 4th
-    ed. Springer, New York. https://doi.org/10.1007/978-0-387-21706-2
+    ed. Springer, New York. `https://doi.org/10.1007/978-0-387-21706-2
+    <https://doi.org/10.1007/978-0-387-21706-2>`__
 
     Nash, J. C. (1990). *Compact Numerical Methods for Computers*, 2nd ed. Adam Hilger,
     Bristol.
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 
@@ -1203,17 +1217,20 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
 
     Chipman, H. A., George, E. I. and McCulloch, R. E. (2010). BART: Bayesian additive
     regression trees. *The Annals of Applied Statistics*, 4(1), 266-298.
-    https://doi.org/10.1214/09-AOAS285
+    `https://doi.org/10.1214/09-AOAS285 <https://doi.org/10.1214/09-AOAS285>`__
 
     Albert, J. H. and Chib, S. (1993). Bayesian analysis of binary and polychotomous
     response data. *Journal of the American Statistical Association*, 88(422), 669-679.
-    https://doi.org/10.1080/01621459.1993.10476321
+    `https://doi.org/10.1080/01621459.1993.10476321
+    <https://doi.org/10.1080/01621459.1993.10476321>`__
 
     Robert, C. P. (1995). Simulation of truncated normal variables. *Statistics and
-    Computing*, 5(2), 121-125. https://doi.org/10.1007/BF00143942
+    Computing*, 5(2), 121-125. `https://doi.org/10.1007/BF00143942
+    <https://doi.org/10.1007/BF00143942>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
-    Springer, Cham. https://doi.org/10.1007/978-3-030-02272-3
+    Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
+    <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     .. rdoc end
 

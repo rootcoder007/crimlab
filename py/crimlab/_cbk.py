@@ -165,11 +165,12 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
 
     Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random variate
     generation. *Communications of the ACM*, 31(2), 216-222.
-    https://doi.org/10.1145/42372.42381
+    `https://doi.org/10.1145/42372.42381 <https://doi.org/10.1145/42372.42381>`__
 
     Ahrens, J. H. and Dieter, U. (1982). Computer generation of Poisson deviates from
     modified normal distributions. *ACM Transactions on Mathematical Software*, 8(2),
-    163-179. https://doi.org/10.1145/355993.355997
+    163-179. `https://doi.org/10.1145/355993.355997
+    <https://doi.org/10.1145/355993.355997>`__
 
     .. rdoc end
 
@@ -354,11 +355,11 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
 
     Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random variate
     generation. *Communications of the ACM*, 31(2), 216-222.
-    https://doi.org/10.1145/42372.42381
+    `https://doi.org/10.1145/42372.42381 <https://doi.org/10.1145/42372.42381>`__
 
     Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
     Likelihood-free estimation of model evidence. *Bayesian Analysis*, 6(1), 49-76.
-    https://doi.org/10.1214/11-BA602
+    `https://doi.org/10.1214/11-BA602 <https://doi.org/10.1214/11-BA602>`__
 
     .. rdoc end
 
@@ -467,10 +468,11 @@ def rul(name: Any, expr: Any, col: Any = None, sev: Any = ("warning", "fatal"), 
 
     van der Loo, M. P. J. and de Jonge, E. (2021). Data validation infrastructure for
     R. *Journal of Statistical Software*, 97(10), 1-31.
-    https://doi.org/10.18637/jss.v097.i10
+    `https://doi.org/10.18637/jss.v097.i10 <https://doi.org/10.18637/jss.v097.i10>`__
 
     de Jonge, E. and van der Loo, M. (2018). *Statistical Data Cleaning with
-    Applications in R*. Wiley. https://doi.org/10.1002/9781118897126
+    Applications in R*. Wiley. `https://doi.org/10.1002/9781118897126
+    <https://doi.org/10.1002/9781118897126>`__
 
     .. rdoc end
 
