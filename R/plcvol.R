@@ -22,8 +22,19 @@
 #' an injective relabelling of the regions and can fall when two regions
 #' are merged.
 #'
-#' Rows missing `id`, `ra` or `rb` are dropped. The work is one ordering
-#' of the rows, `O(n log n)` for `n` rows, then one pass.
+#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R} of one
+#' person-year, \eqn{A_r} = `ra` and \eqn{B_r} = `rb` compared as text;
+#' \eqn{1(\cdot)}{1(.)} the indicator. Under `ord = "region"` the records
+#' are sorted by \eqn{A_r} (radix order, bytewise, ties in the order
+#' given), so \eqn{\mathrm{across} = |\{A_r\}| - 1}{across = (number of
+#' distinct A_r) - 1}; under `"given"` they stay in input order.
+#'
+#' \strong{Algorithm.} Rows missing `id`, `ra` or `rb` are dropped. The
+#' work is one ordering of the rows, \eqn{O(n \log n)}{O(n log n)} for
+#' \eqn{n} rows, then one pass; nothing is estimated.
+#'
+#' \strong{Assumptions.} The person-year key names one person; under
+#' `"given"` the input order is the order of placement.
 #'
 #' The count describes how records move a person between regions; a
 #' high value can come from transfers made for the person's safety, from
@@ -131,7 +142,24 @@ print.plcvol <- function(x, ...) {
 #' the release and ignores any other). The work is `O(n log n)`.
 #' Records with `id` or any flag missing, or with a flag in none of the
 #' accepted forms, are dropped; `anyal` looks at every configuration,
-#' counted or not.
+#' counted or not:
+#' \eqn{\mathrm{anyal} = 1(\max_r \sum_j f_{rj} > 0)}{anyal = 1(some
+#' record has a flag 1)}.
+#'
+#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R} of one
+#' person-year with flags \eqn{f_{rj} \in \{0, 1\}}{f_rj in {0, 1}}, \eqn{j
+#' = 1, \dots, J}{j = 1, ..., J} (the columns of `flags`), and
+#' \eqn{c_r} the code \eqn{f_{r1} f_{r2} \cdots f_{rJ}}{f_r1 f_r2 ...
+#' f_rJ} written as text. Accepted forms: 0 and 1 (exactly), `TRUE` and
+#' `FALSE`, and text yes, y, true, 1, no, n, false, 0 (case and spaces
+#' ignored).
+#'
+#' \strong{Algorithm.} The codes are pasted, those outside `keep` set
+#' aside, and the distinct codes counted per person-year (one
+#' factor split); nothing is estimated or iterated.
+#'
+#' \strong{Assumptions.} The person-year key names one person; the
+#' flags record the alerts that held at each placement.
 #'
 #' Errors: `flags` not columns of one length, `id` not one label per
 #' record, no record with `id` and every flag present, `keep` not codes
