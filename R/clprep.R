@@ -47,6 +47,25 @@
 #' and adds `pop`, the population `count / rate * per` that a published rate
 #' implies.
 #'
+#' @section Derived quantities:
+#' The few numbers a preset computes, exactly: `pct` gives \eqn{x / 100};
+#' `pop` gives \eqn{\mathrm{pop} = \mathrm{count} / \mathrm{rate} \times
+#' \mathrm{per}}{pop = count / rate * per}; `pairc` gives
+#' \eqn{y^c_i = \min(y_i, q_{0.99})}{yc_i = min(y_i, q_0.99)} with
+#' \eqn{q_{0.99}}{q_0.99} the type-7 sample quantile
+#' ([stats::quantile()]) of the segregation days over the rows kept, a
+#' day count that is not a number counting as 0; `gent`, with
+#' \eqn{Q_p(v)}{Q_p(v)} the type-7 quantile over all rows (missing values
+#' left out) and \eqn{(p_1, p_2)}{(p1, p2)} the two quantiles (default
+#' 0.5 and 0.667), calls a row eligible when
+#' \eqn{\mathrm{inc} \le Q_{p_1}(\mathrm{inc})}{inc <= Q_p1(inc)} and
+#' \eqn{\mathrm{rent} \le Q_{p_1}(\mathrm{rent})}{rent <= Q_p1(rent)},
+#' and gentrified when it is eligible and
+#' \eqn{\mathrm{colg} \ge Q_{p_2}(\mathrm{colg})}{colg >= Q_p2(colg)} and
+#' \eqn{\mathrm{rentg} \ge Q_{p_2}(\mathrm{rentg})}{rentg >= Q_p2(rentg)}
+#' (the quantiles are of every row, not of the eligible rows only).
+#' Every other recode copies, relabels or counts.
+#'
 #' Rows with a missing value in any column the preset reads are dropped,
 #' as the source analyses drop them; their number is the attribute
 #' `drop`.
@@ -69,16 +88,21 @@
 #' recipe; a label that a mapping does not cover and no `*` row.
 #'
 #' @param data The dataset: a data frame with the columns the preset names.
-#'   `NULL` (with `preset` `NULL`) lists the presets.
+#'   `NULL` (the default, with `preset` `NULL`) lists the presets.
 #' @param preset The preset's name, as `clprep()` lists them, or a preset
 #'   of one's own: a data frame of rows laid out as those of `presets.tsv`
 #'   (`preset`, `generic` and `arg` needed, the other columns optional);
 #'   `NULL` for the list.
 #' @return With a preset, an object of class `clpre`: a list of the
-#'   generic's arguments, which the generic takes as its first argument,
-#'   with attributes `preset`, `generic`, `source`, `units`, `note` and
-#'   `drop`. Without one, a data frame of the presets: `preset`, `generic`,
-#'   `args` and `source`.
+#'   generic's arguments, named by argument (a vector, or a data frame
+#'   when several rows give one argument), which the generic takes as its
+#'   first argument, with attributes `preset`, `generic`, `source`, `units`
+#'   and `note` (character) and `drop` (integer, the rows dropped).
+#'   Without one, a data frame of the presets, one row each (140 in this
+#'   release) and four character columns: `preset`, `generic` (the
+#'   function it feeds: [cntreg()], [ctabx()], [grprr()], [fairdf()] and
+#'   others), `args` (the arguments it fills, separated by spaces) and
+#'   `source` (the publisher and table it lays out).
 #' @seealso [prechk()] to check a table against a preset's layout, and
 #'   [catchk()] to audit categorical columns.
 #' @examples
