@@ -44,6 +44,10 @@
 #' [gtmp()] is the autosomal counterpart, multiplied over loci; [smlci()]
 #' gives two-sided intervals for \eqn{x / n}.
 #'
+#' @section Algorithm:
+#' Closed forms case by case; the Clopper-Pearson bound by the beta
+#' quantile function (`qbeta`).
+#'
 #' @param x The number of copies of the haplotype in the database: whole
 #'   numbers from 0.
 #' @param n The size of the database: whole numbers from 1, not below `x`.
