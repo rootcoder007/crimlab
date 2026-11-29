@@ -39,6 +39,20 @@
 #' through \code{\link{welprof}} and \code{\link{holbal}}, which accept any set
 #' of domains.
 #'
+#' In symbols, with \eqn{z = \Phi^{-1}((1 + \gamma)/2)}{z = qnorm((1 +
+#' conflvl) / 2)} and the published limits \eqn{(l_j, u_j)} of proxy
+#' \eqn{j}, its standard error is taken as \eqn{s_j = (u_j - l_j)/(2z)}{s_j
+#' = (u_j - l_j) / (2 z)} (a symmetric normal interval), and a direction
+#' with \eqn{k} proxies gets
+#' \deqn{\hat m = \frac1k \sum_{j=1}^k \hat p_j, \qquad \mathrm{se}(\hat m)
+#' = \frac1k \Big(\sum_j s_j^2\Big)^{1/2}, \qquad \hat m \pm z\,
+#' \mathrm{se}(\hat m),}{m = mean of the p_j, se(m) = sqrt(sum s_j^2) /
+#' k, m +/- z se(m),}
+#' `NA` when a proxy is missing or suppressed for the group. The interval
+#' is symmetric even where the published ones are not (logit or Wilson
+#' intervals near 0 or 100 per cent), and the independence it assumes is
+#' discussed above.
+#'
 #' @param data A data frame, one row per group and indicator.
 #' @param grp,ind,est,lower,upper Column names: the group, the indicator,
 #'   the estimate (percent) and its published limits.
@@ -655,6 +669,16 @@ format.commidx <- function(x, ...) {
 #' report: the share of its indicators that are deficit-framed, overall and per
 #' group, so a report can be balanced before it is published. Pair each gap with
 #' a strength-framed level (\code{\link{welprof}}, \code{\link{dualcont}}).
+#'
+#' In symbols, with \eqn{W_g} and \eqn{D_g} the rows of group \eqn{g}
+#' on the wellness and distress sides (rows with no side are not
+#' counted),
+#' \deqn{\mathrm{shrdef}_g = \frac{D_g}{W_g + D_g}, \qquad \mathrm{shrdef}
+#' = \frac{\sum_g D_g}{\sum_g (W_g + D_g)}, \qquad \mathrm{defonly} = \{g
+#' : W_g = 0\},}{shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g
+#' + D_g), defonly = {g : W_g = 0},}
+#' (`NA` for a group with neither). The counts are of indicators, not of
+#' their values or weights; a group with no rows is not listed.
 #'
 #' @param x A \code{\link{welprof}} result, whose rows are counted by side.
 #' @return A list of class \code{frmaud}: \code{bygrp} (a data frame of
