@@ -144,6 +144,28 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
   }
   nb <- .rknb(nboot, fn, min = 1)
   if (!is.null(seed)) seed <- .ckseed(seed, "seed", fn)
+  cb <- .rkcbk(fit, perf, data, fn)
+  run <- function() {
+    .Call(C_clab_r_optbs, n, nb, .cbst(), cb$fitf, cb$perff, .cbrs)
+  }
+  r <- if (is.null(seed)) run() else .clseed(seed, run())
+  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
+  nm <- cb$nm()
+  rp <- matrix(r$rep, ncol = r$k, byrow = TRUE, dimnames = list(NULL, nm))
+  out <- list(
+    perf = data.frame(measure = nm, app = r$app, opt = r$opt,
+                      corr = r$corr, se = r$se, stringsAsFactors = FALSE),
+    rep = rp, nok = r$nok, nboot = nb
+  )
+  class(out) <- "optbs"
+  out
+}
+
+#' The callbacks of optbs(): the fit and the measures on the rows the core
+#' passes (NULL for the data), and `nm()`, the names of the measures.
+#' @keywords internal
+#' @noRd
+.rkcbk <- function(fit, perf, data, fn) {
   m <- NULL
   nm <- NULL
   # the data and the model live here; the core draws the resamples and
@@ -175,17 +197,7 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
     }
     as.double(v)
   }
-  run <- function() .Call(C_clab_r_optbs, n, nb, .cbst(), fitf, perff, .cbrs)
-  r <- if (is.null(seed)) run() else .clseed(seed, run())
-  if (!is.null(r$err)) .ckstop(fn, "%s", r$err)
-  rp <- matrix(r$rep, ncol = r$k, byrow = TRUE, dimnames = list(NULL, nm))
-  out <- list(
-    perf = data.frame(measure = nm, app = r$app, opt = r$opt,
-                      corr = r$corr, se = r$se, stringsAsFactors = FALSE),
-    rep = rp, nok = r$nok, nboot = nb
-  )
-  class(out) <- "optbs"
-  out
+  list(fitf = fitf, perff = perff, nm = function() nm)
 }
 
 #' The value of perf(): finite numbers, k of them when k is given; named
