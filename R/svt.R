@@ -864,137 +864,166 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 
 #' Anchoring vignettes
 #'
-#' Corrects self-ratings for differential item functioning with
-#' anchoring vignettes, nonparametrically (King et al. 2004): each
-#' respondent's ratings of the vignettes, sorted, give that respondent's
-#' thresholds between categories, and the self-rating is recoded as the
-#' number of thresholds at or below it. The spread of each threshold
-#' across respondents measures the differential item functioning.
+#' The nonparametric DIF-corrected self-assessment \eqn{C} of King et al.
+#' (2004): each respondent's self-rating is placed relative to that
+#' respondent's own ratings of the vignettes, taken in the order the
+#' researcher assumes (the columns of `V`, lowest first). Ties and order
+#' violations among the vignette ratings make \eqn{C} an interval
+#' \eqn{[C_s, C_e]}{[Cs, Ce]}, as defined by Wand, King and Lau (2011).
 #'
 #' @details
-#' \strong{As implemented.} For respondent \eqn{i} with \eqn{m_i \ge 2}{m_i
-#' >= 2} non-missing vignette ratings sorted, \eqn{v_{i(1)} \le \dots \le
-#' v_{i(m_i)}}{v_i(1) <= ... <= v_i(m_i)}, and \eqn{K} = `ncat`, the
-#' \eqn{K - 1} thresholds are the order statistics
-#' \deqn{\tau_{ik} = v_{i(q_k)}, \qquad q_k = \min\Big(\Big\lfloor
-#' \frac{(k - 1) m_i}{K - 1} \Big\rfloor + 1,\ m_i\Big), \quad k = 1,
-#' \dots, K - 1;}{tau_ik = v_i(q_k), q_k = min(floor((k - 1) m_i / (K -
-#' 1)) + 1, m_i), k = 1, ..., K - 1;}
-#' with fewer than 2 vignette ratings they are `seq(1, K, length.out = K
-#' - 1)`. The corrected score is the number of thresholds at or below the
-#' self-rating,
-#' \deqn{C_i = \#\{k : \tau_{ik} \le y_i\} \in \{0, \dots, K -
-#' 1\},}{C_i = #{k : tau_ik <= y_i}, from 0 to K - 1,}
-#' `NA` when \eqn{y_i} is missing; `dif` is the standard deviation
-#' (divisor \eqn{n - 1}) of each threshold over all respondents, those
-#' with the default thresholds included; `order` lists the vignettes by
-#' increasing mean rating (missing ratings left out, ties in column
-#' order, a vignette rated by no one last).
+#' \strong{Definition.} For respondent \eqn{i} with self-rating \eqn{y_i}
+#' and vignette ratings \eqn{z_{i1}, \dots, z_{iJ}}{z_i1, ..., z_iJ} (the
+#' columns of `V`, in the assumed order of increasing level), the
+#' \eqn{2J + 1} conditions are
+#' \deqn{c = 1: y_i < z_{i1}; \quad c = 2j: y_i = z_{ij}\ (j = 1, \dots,
+#' J); \quad c = 2j + 1: z_{ij} < y_i < z_{i,j+1}\ (j = 1, \dots, J - 1);
+#' \quad c = 2J + 1: y_i > z_{iJ},}{c = 1: y_i < z_i1; c = 2j: y_i = z_ij
+#' (j = 1, ..., J); c = 2j + 1: z_ij < y_i < z_i,j+1 (j = 1, ..., J - 1);
+#' c = 2J + 1: y_i > z_iJ,}
+#' and \eqn{C_{s,i}}{Cs_i} and \eqn{C_{e,i}}{Ce_i} are the smallest and the
+#' largest \eqn{c} whose condition holds (at least one always holds).
+#' When the vignette ratings are strictly increasing exactly one holds and
+#' \eqn{C_i = C_{s,i} = C_{e,i}}{C_i = Cs_i = Ce_i}; otherwise the interval
+#' may span several values (for \eqn{J = 2}, \eqn{z_2 < y < z_1}{z2 < y <
+#' z1} gives \eqn{[1, 5]}). `scores` is \eqn{C_i} when the interval is a
+#' single value and `NA` otherwise; `incons` is `TRUE` when the ratings
+#' of respondent \eqn{i} are not strictly increasing across the columns
+#' (a tie or an order violation); `order` lists the vignettes by
+#' increasing mean rating over the respondents who rated them (ties in
+#' column order, a vignette rated by no one last), a check on the assumed
+#' order.
 #'
-#' \strong{Differences from King et al. (2004).} Their nonparametric
-#' measure compares the self-rating with each vignette in the order
-#' fixed for all respondents and takes values \eqn{1, \dots, 2J + 1}{1,
-#' ..., 2J + 1} for \eqn{J} vignettes, with ties to a vignette as
-#' categories of their own and inconsistent orderings flagged. Here each
-#' respondent's ratings are sorted, so which vignette is which is not
-#' used, order violations are not detected, ties are not separated, and
-#' the scale has \eqn{K} values (0 to \eqn{K - 1}). The scores are a
-#' threshold count, not King et al.'s \eqn{C}. No parametric (compound
-#' hierarchical ordered probit) model is fitted.
+#' \strong{Missing values.} A respondent with a missing self-rating or
+#' any missing vignette rating gets `NA` in `scores`, `cs`, `ce` and
+#' `incons`; drop the vignette columns you do not want first.
+#'
+#' \strong{What is not done.} No allocation of interval values to scalar
+#' ones (omission, uniform, censored ordered probit or minimum entropy,
+#' Wand, King and Lau 2011, section 2) and no parametric model (the
+#' compound hierarchical ordered probit). Before 0.1.0 this function
+#' sorted each respondent's ratings into thresholds and counted those at
+#' or below the self-rating, which is not \eqn{C}: results differ from
+#' 0.0.4 (the components `thresh` and `dif` are gone).
 #'
 #' @param y Each respondent's self-rating, `NA` for missing.
 #' @param V The respondents' ratings of the vignettes (respondents by
-#'   vignettes), `NA` for missing.
-#' @param ncat The number of ordered categories; `ncat` times the ratings
-#'   must be at most 67108864 (2^26).
-#' @return A list of class `anchv`: `scores` (the corrected ratings),
-#'   `thresh` (respondents by thresholds), `dif` (the standard deviation
-#'   of each threshold), `order` (the vignettes by mean rating), `n` and
-#'   `nvig`.
+#'   vignettes, in the assumed order of increasing level), `NA` for
+#'   missing.
+#' @param ncat The number of ordered response categories: every rating
+#'   must be a whole number from 1 to `ncat`.
+#' @return A list of class `anchv`: `scores` (\eqn{C}, `NA` when it is an
+#'   interval), `cs` and `ce` (\eqn{C_s}{Cs} and \eqn{C_e}{Ce}, integers
+#'   from 1 to \eqn{2J + 1}), `incons` (logical), `order` (the vignettes
+#'   by mean rating), `n` (respondents) and `nvig` (\eqn{J}).
 #' @references King, G., Murray, C. J. L., Salomon, J. A. and Tandon, A.
 #'   (2004). Enhancing the validity and cross-cultural comparability of
 #'   measurement in survey research. *American Political Science Review*,
 #'   98(1), 191-207. \doi{10.1017/S000305540400108X}
+#'
+#'   Wand, J., King, G. and Lau, O. (2011). anchors: Software for
+#'   anchoring vignette data. *Journal of Statistical Software*, 42(3),
+#'   1-25. \doi{10.18637/jss.v042.i03}
 #' @examples
 #' set.seed(1)
-#' anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))$dif
+#' a <- anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))
+#' table(a$cs, a$ce)
 #' @family scaling
 #' @export
 anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 
 #' INDSCAL: scaling with individual differences
 #'
-#' The weighted Euclidean model of Carroll and Chang (1970): one stimulus
-#' space shared by every individual, each individual weighting its
-#' dimensions. The configuration starts from classical scaling of the
-#' mean dissimilarities; then the weights of each individual and
-#' dimension (at least 0.01) and the stimulus coordinates are updated in
-#' turn until the configuration changes by a relative `tol`. The stress
-#' is the sum of squared differences between each individual's
-#' dissimilarities and the distances in its weighted space.
+#' The weighted Euclidean model of Carroll and Chang (1970), fitted as
+#' they fit it: the double-centred scalar products of each individual are
+#' decomposed by CANDECOMP (three-way alternating least squares) into a
+#' common stimulus space and one weight per individual and dimension.
+#' The loss of the alternating steps never increases.
 #'
 #' @details
-#' \strong{Model.} The weighted Euclidean model: individual \eqn{k = 1,
-#' \dots, K}{k = 1, ..., K} sees the distance \eqn{d^{(k)}_{ij} = [\sum_s
-#' w_{ks} (x_{is} - x_{js})^2]^{1/2}}{d(k)_ij = sqrt(sum_s w_ks (x_is -
-#' x_js)^2)} between stimuli \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}
-#' with a common configuration \eqn{X} (\eqn{n \times d}{n x d}) and
-#' weights \eqn{w_{ks} \ge 0}{w_ks >= 0}.
+#' \strong{Model.} Individual \eqn{k = 1, \dots, K}{k = 1, ..., K} sees
+#' the distances \eqn{d^{(k)}_{ij} = [\sum_s w_{ks} (x_{is} -
+#' x_{js})^2]^{1/2}}{d(k)_ij = sqrt(sum_s w_ks (x_is - x_js)^2)} between
+#' stimuli \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}, with one
+#' configuration \eqn{X} (\eqn{n \times d}{n x d}, \eqn{d} = `ndim`) and
+#' weights \eqn{w_{ks}}. Then the scalar products \eqn{B_k = -\tfrac12 H
+#' \Delta_k^{(2)} H}{B_k = -(1/2) H D_k^(2) H} (as [dblctr()], \eqn{H =
+#' I - n^{-1}\mathbf{1}\mathbf{1}^\top}{H = I - 11'/n},
+#' \eqn{\Delta_k^{(2)}}{D_k^(2)} the squared dissimilarities) equal \eqn{X W_k
+#' X^\top}{X W_k X'} with
+#' \eqn{W_k = \mathrm{diag}(w_{k1}, \dots, w_{kd})}{W_k = diag(w_k)} for
+#' a centred \eqn{X}.
 #'
-#' \strong{Algorithm as implemented.} \eqn{X^{(0)}} is the classical
-#' scaling ([cmdsf()]) of \eqn{\bar\Delta = K^{-1}\sum_k
-#' \Delta^{(k)}}{the mean dissimilarity matrix}. A sweep first sets, for
-#' each \eqn{k} and \eqn{s}, with \eqn{a_{ijs} = [(x_{is} - x_{js})^2 +
-#' 10^{-12}]^{1/2}}{a_ijs = sqrt((x_is - x_js)^2 + 1e-12)} over all
-#' ordered pairs \eqn{(i, j)},
-#' \deqn{w_{ks} = \max\Big(\frac{\sum_{i,j} \delta^{(k)}_{ij}
-#' a_{ijs}}{\sum_{i,j} a_{ijs}^2 + 10^{-12}},\ 0.01\Big),}{w_ks =
-#' max(sum delta(k)_ij a_ijs / (sum a_ijs^2 + 1e-12), 0.01),}
-#' then, stimulus by stimulus (each update used at once),
-#' \deqn{x_{js} = \frac{\sum_k \sum_{l \ne j} w_{ks}
-#' \delta^{(k)}_{jl} x_{ls}}{\sum_k \sum_{l \ne j} (w_{ks}^2 +
-#' 10^{-12})},}{x_js = sum_k sum_(l != j) w_ks delta(k)_jl x_ls / sum_k
-#' sum_(l != j) (w_ks^2 + 1e-12),}
-#' and stops when \eqn{\lVert X^{(t)} - X^{(t-1)} \rVert_F / (\lVert
-#' X^{(t-1)} \rVert_F + 10^{-12}) <}{|X(t) - X(t-1)|_F / (|X(t-1)|_F +
-#' 1e-12) <} `tol` or after `maxit` sweeps (no convergence flag is
-#' returned; `iter` = `maxit` means the limit was reached or the stop
-#' came at the last sweep). The stress is
-#' \deqn{S = \sum_k \sum_{i,j} \big(\delta^{(k)}_{ij} -
-#' d^{(k)}_{ij}\big)^2}{S = sum_k sum_(i,j) (delta(k)_ij - d(k)_ij)^2}
-#' over all ordered pairs (twice the sum over \eqn{i < j} when the
-#' matrices are symmetric with zero diagonals).
+#' \strong{Fit.} Carroll and Chang (1970) minimise
+#' \deqn{L(X, Y, W) = \sum_k \lVert B_k - X W_k Y^\top \rVert_F^2}{L(X,
+#' Y, W) = sum_k |B_k - X W_k Y'|_F^2}
+#' over \eqn{X}, \eqn{Y} and \eqn{W} in turn, each step a linear least
+#' squares problem: with \eqn{\circ}{*} the elementwise product,
+#' \deqn{X \leftarrow \Big[\sum_k B_k Y W_k\Big] \big[(Y^\top Y) \circ
+#' (W^\top W)\big]^{-1},\quad Y \leftarrow \Big[\sum_k B_k X W_k\Big]
+#' \big[(X^\top X) \circ (W^\top W)\big]^{-1},}{X = [sum_k B_k Y W_k]
+#' [(Y'Y) * (W'W)]^-1, Y = [sum_k B_k X W_k] [(X'X) * (W'W)]^-1,}
+#' \deqn{w_k \leftarrow \big[(X^\top X) \circ (Y^\top Y)\big]^{-1}
+#' \big(x_s^\top B_k y_s\big)_{s=1}^d,}{w_k = [(X'X) * (Y'Y)]^-1 (x_s'
+#' B_k y_s)_s,}
+#' \eqn{x_s}, \eqn{y_s} the columns. Each step minimises \eqn{L} over its
+#' block exactly, so \eqn{L} does not increase; `hist` holds \eqn{L}
+#' after each sweep. Start: \eqn{X = Y} the classical scaling of the mean
+#' scalar products \eqn{\bar B = K^{-1} \sum_k B_k}{B = mean of B_k} (the
+#' leading eigenvectors times the square roots of their eigenvalues),
+#' \eqn{W = 1}. Stop when \eqn{L_{t-1} - L_t \le \mathrm{tol} \cdot
+#' L_{t-1}}{L(t-1) - L(t) <= tol L(t-1)} (\eqn{L_0} at the start) or after
+#' `maxit` sweeps; `conv` is `TRUE` exactly when the criterion stopped it.
 #'
-#' \strong{Caveats.} The weight step is the least-squares slope of
-#' \eqn{\delta^{(k)}} on the one-dimensional distances \eqn{|x_{is} -
-#' x_{js}|}{|x_is - x_js|}, so it treats \eqn{w_{ks}} as a multiplier of
-#' a distance, while the model and the stress use it as a multiplier of a
-#' squared coordinate difference; the coordinate step is not the
-#' minimiser of \eqn{S} either. The scheme is a heuristic: it is not the
-#' CANDECOMP alternating least squares of Carroll and Chang (1970) on
-#' scalar products, \eqn{S} need not decrease, and the results will not
-#' match SINDSCAL or `smacof::smacofIndDiff()`. Rotation is identified
-#' only through the weights, and the scale of \eqn{X} against \eqn{W} is
-#' not normalised.
+#' \strong{Result.} With symmetric \eqn{B_k}, \eqn{X} and \eqn{Y}
+#' usually converge to the same columns up to scale, but this is not
+#' enforced during the sweeps. The configuration returned is \eqn{X},
+#' each column scaled to sum of squares \eqn{n} and signed so that its entry of
+#' largest absolute value
+#' (the first such) is positive (a convention of this function), and the
+#' weights are then refitted by least squares with \eqn{Y = X},
+#' \eqn{w_k = [(X^\top X) \circ (X^\top X)]^{-1} (x_s^\top B_k
+#' x_s)_s}{w_k = [(X'X) * (X'X)]^-1 (x_s' B_k x_s)_s}. `strain` is
+#' \eqn{\sum_k \lVert B_k - X W_k X^\top \rVert_F^2 / \sum_k \lVert B_k
+#' \rVert_F^2}{sum_k |B_k - X W_k X'|^2 / sum_k |B_k|^2} for that final
+#' pair, and `stress` is \eqn{\sum_k \sum_{i,j} (\delta^{(k)}_{ij} -
+#' d^{(k)}_{ij})^2}{sum_k sum_(i,j) (delta(k)_ij - d(k)_ij)^2} over all
+#' ordered pairs with \eqn{d^{(k)}} from \eqn{\max(w_{ks}, 0)}{max(w_ks,
+#' 0)}. Weights are not constrained to be non-negative: a negative weight
+#' says the model does not fit that individual.
 #'
-#' @param D A list of square dissimilarity matrices of one size, one per
-#'   individual (judge, panel, survey wave).
+#' \strong{Assumptions and limits.} The dimensions are identified (up to
+#' order and scale) when the individuals' weight patterns differ; there is
+#' no rotation freedom then. The loss is that of scalar products
+#' (strain), not of distances (stress) as in `smacof::smacofIndDiff()`,
+#' so the two give different solutions. A local minimum may be found. The
+#' matrices must be symmetric, finite and of one size; mean scalar
+#' products with fewer than `ndim` positive eigenvalues, or a step that
+#' meets a singular system, are refused. Each sweep is \eqn{O(K n^2
+#' d)}{O(K n^2 d)}. Before 0.1.0 the function used a heuristic that mixed
+#' weights on distances and on squared coordinates and could diverge:
+#' results differ from 0.0.4.
+#'
+#' @param D A list (or a K by n by n array) of symmetric dissimilarity
+#'   matrices of one size, one per individual (judge, panel, survey
+#'   wave).
 #' @inheritParams ordocl
 #' @inheritParams optcls
-#' @param tol The convergence tolerance on the relative change of the
-#'   configuration.
+#' @param tol The convergence tolerance on the relative decrease of the
+#'   loss.
 #' @return A list of class `indscl`: `config` (stimuli by dimensions),
-#'   `weights` (individuals by dimensions), `stress`, `iter`, `nind` and
-#'   `nstim`.
+#'   `weights` (individuals by dimensions), `strain`, `stress`, `hist`
+#'   (the loss after each sweep), `iter`, `conv`, `nind` and `nstim`.
 #' @references Carroll, J. D. and Chang, J.-J. (1970). Analysis of
 #'   individual differences in multidimensional scaling via an N-way
 #'   generalization of "Eckart-Young" decomposition. *Psychometrika*,
 #'   35(3), 283-319. \doi{10.1007/BF02310791}
 #' @examples
 #' set.seed(1)
-#' D1 <- as.matrix(dist(matrix(rnorm(20), 5)))
-#' D2 <- as.matrix(dist(matrix(rnorm(20), 5)))
-#' indscl(list(D1, D2), maxit = 30)$weights
+#' X <- matrix(rnorm(20), 10)
+#' D1 <- as.matrix(dist(X %*% diag(c(1, 0.5))))
+#' D2 <- as.matrix(dist(X %*% diag(c(0.4, 1.2))))
+#' indscl(list(D1, D2))$weights
 #' @family scaling
 #' @export
 indscl <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {

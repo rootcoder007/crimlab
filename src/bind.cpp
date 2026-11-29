@@ -3039,8 +3039,6 @@ const Thm thms[] = {
     {"spbias", "Nr3", "sbias_far"},
     {"ldasrc", "Nr3", "lda_alt"},
     {"pwranv", "Nr3", "srch_spec"},
-    {"anchv", "Nr3", "fint_inv"},
-    {"anchv", "Nr3", "fint_mono"},
     {"ordocl", "Nr3", "fint_mono"},
     {"ordocl", "Nr3", "share_mem"},
     {"roemer", "Nr3", "roemer_low"},
