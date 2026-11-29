@@ -143,24 +143,6 @@ xpimp <- function(x, f, y, nrep = 10, loss = c("se", "ae", "ce"),
   structure(o, class = "xpimp")
 }
 
-#' xpimp(by =): the same shuffled predictions scored within each group.
-#' @noRd
-.xpby <- function(by, y, v, n, p, nrep, lc, ratio, nm) {
-  lv <- if (is.factor(by)) levels(by) else sort(unique(by), method = "radix")
-  lv <- lv[lv %in% by]
-  blk <- (seq_len(p * nrep) - 1L) * n
-  s <- lapply(lv, function(h) {
-    i <- which(by == h)
-    .Call(C_clab_r_xpimp, y[i], v[i], v[n + as.vector(outer(i, blk, "+"))],
-          p, nrep, lc, ratio)$st
-  })
-  list(byimp = data.frame(grp = rep(as.character(lv), each = p),
-                          term = rep(nm, length(lv)),
-                          imp = unlist(lapply(s, `[`, 1L + seq_len(p))),
-                          sd = unlist(lapply(s, `[`, 1L + p + seq_len(p)))),
-       bybase = stats::setNames(vapply(s, `[`, 0, 1L), as.character(lv)))
-}
-
 #' @rdname xpimp
 #' @export
 print.xpimp <- function(x, ...) {
@@ -526,6 +508,24 @@ print.xpshap <- function(x, ...) {
   print(data.frame(pred = x[["pred"]], x[["phi"]], check.names = FALSE),
         row.names = FALSE)
   invisible(x)
+}
+
+#' xpimp(by =): the same shuffled predictions scored within each group.
+#' @noRd
+.xpby <- function(by, y, v, n, p, nrep, lc, ratio, nm) {
+  lv <- if (is.factor(by)) levels(by) else sort(unique(by), method = "radix")
+  lv <- lv[lv %in% by]
+  blk <- (seq_len(p * nrep) - 1L) * n
+  s <- lapply(lv, function(h) {
+    i <- which(by == h)
+    .Call(C_clab_r_xpimp, y[i], v[i], v[n + as.vector(outer(i, blk, "+"))],
+          p, nrep, lc, ratio)$st
+  })
+  list(byimp = data.frame(grp = rep(as.character(lv), each = p),
+                          term = rep(nm, length(lv)),
+                          imp = unlist(lapply(s, `[`, 1L + seq_len(p))),
+                          sd = unlist(lapply(s, `[`, 1L + p + seq_len(p)))),
+       bybase = stats::setNames(vapply(s, `[`, 0, 1L), as.character(lv)))
 }
 
 # The settings of suplrn() that `lctl` may hold.

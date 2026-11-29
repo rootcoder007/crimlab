@@ -175,6 +175,13 @@ rernkr <- function(y, rel, risk, imp = NULL, rule = NULL,
             class = "rernkr")
 }
 
+#' @export
+print.rernkr <- function(x, ...) {
+  cat("rernkr:", x[["n"]], "cases\n")
+  print(x[["tab"]], row.names = FALSE)
+  invisible(x)
+}
+
 #' The imputed risks as an n by K matrix from 0 to 1 (missing allowed).
 #' @noRd
 .j2imp <- function(imp, y, fn, n) {
@@ -320,11 +327,4 @@ rernkr <- function(y, rel, risk, imp = NULL, rule = NULL,
     tab[["rhi"]] <- ci[m + seq_len(m), 2L]
   }
   tab
-}
-
-#' @export
-print.rernkr <- function(x, ...) {
-  cat("rernkr:", x[["n"]], "cases\n")
-  print(x[["tab"]], row.names = FALSE)
-  invisible(x)
 }

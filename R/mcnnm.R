@@ -1,115 +1,3 @@
-# Soft-thresholding of the singular values of a by s.
-.pqsvt <- function(a, s) {
-  v <- svd(a)
-  d <- pmax(v$d - s, 0)
-  k <- d > 0
-  list(l = v$u[, k, drop = FALSE] %*% (d[k] * t(v$v[, k, drop = FALSE])),
-       rank = sum(k))
-}
-
-# Unit and time effects of r over the observed cells o (N x T logical),
-# one sweep from the time effects dt; a unit or time with no observed
-# cell takes the mean of the others.
-.pqfe <- function(r, o, dt) {
-  fill <- function(v) {
-    v[!is.finite(v)] <- mean(v[is.finite(v)])
-    v
-  }
-  r[!o] <- NA
-  gu <- fill(rowMeans(r - rep(dt, each = nrow(r)), na.rm = TRUE))
-  dt <- fill(colMeans(r - gu, na.rm = TRUE))
-  list(u = gu, t = dt)
-}
-
-# The fit of mcnnm() at penalty lam on the observed cells o, from the
-# start st (a list of L and the effects): block descent, the effects by
-# a sweep of means, L by a soft-impute step.
-.pqmc1 <- function(y, o, lam, st, tol, maxit) {
-  l <- st$l
-  fe <- st$fe
-  s <- lam * sum(o) / 2
-  fit <- l + outer(rep_len(fe$u, nrow(l)), fe$t, "+")
-  it <- 0L
-  conv <- FALSE
-  while (it < maxit) {
-    it <- it + 1L
-    fe <- .pqfe(y - l, o, fe$t)
-    a <- y - outer(fe$u, fe$t, "+")
-    a[!o] <- l[!o]
-    sv <- .pqsvt(a, s)
-    l <- sv$l
-    nf <- l + outer(fe$u, fe$t, "+")
-    ch <- sqrt(sum((nf - fit)^2)) / max(1, sqrt(sum(nf^2)))
-    fit <- nf
-    if (ch < tol) {
-      conv <- TRUE
-      break
-    }
-  }
-  list(l = l, fe = fe, fit = fit, rank = sv$rank, iter = it, conv = conv)
-}
-
-# The panel as an N x T matrix of outcomes and of treatment, with the
-# cells present; refusals in the words of mcnnm().
-.pqpan <- function(fn, y, unit, time, trt) {
-  y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
-  n <- length(y)
-  if (length(unit) != n || length(time) != n) {
-    .ckstop(fn, "`unit` and `time` must have one value per value of `y`")
-  }
-  if (anyNA(unit) || anyNA(time)) {
-    .ckstop(fn, "`unit` and `time` must not be missing")
-  }
-  if (is.logical(trt)) trt <- trt + 0
-  trt <- .pqvec(trt, "trt", fn, n)
-  if (!all(trt %in% c(0, 1))) .ckstop(fn, "`trt` must be 0 or 1")
-  uu <- sort(unique(unit), method = "radix")
-  tt <- sort(unique(time), method = "radix")
-  iu <- match(unit, uu)
-  it <- match(time, tt)
-  if (anyDuplicated(cbind(iu, it))) {
-    .ckstop(fn, "unit `%s` appears twice at time `%s`",
-            unit[anyDuplicated(cbind(iu, it))],
-            time[anyDuplicated(cbind(iu, it))])
-  }
-  dn <- list(as.character(uu), as.character(tt))
-  ym <- matrix(NA_real_, length(uu), length(tt), dimnames = dn)
-  dm <- matrix(NA_real_, length(uu), length(tt), dimnames = dn)
-  ym[cbind(iu, it)] <- y
-  dm[cbind(iu, it)] <- trt
-  o <- !is.na(dm) & dm == 0
-  if (any(rowSums(o) == 0)) {
-    .ckstop(fn, "unit `%s` has no untreated period", dn[[1L]][
-      which(rowSums(o) == 0)[1L]])
-  }
-  if (any(colSums(o) == 0)) {
-    .ckstop(fn, "time `%s` has no untreated unit", dn[[2L]][
-      which(colSums(o) == 0)[1L]])
-  }
-  if (!any(dm == 1, na.rm = TRUE)) .ckstop(fn, "no row is treated")
-  list(y = ym, d = dm, o = o, uu = uu, tt = tt)
-}
-
-# The cross-validated penalty: RMSE on each fold of untreated cells
-# along the path lams, warm-started.
-.pqmccv <- function(p, lams, nfold, seed, tol, maxit) {
-  oc <- which(p$o)
-  fo <- .clseed(seed, sample(rep_len(seq_len(nfold), length(oc))))
-  mse <- matrix(NA_real_, nfold, length(lams))
-  for (k in seq_len(nfold)) {
-    ok <- p$o
-    ok[oc[fo == k]] <- FALSE
-    st <- list(l = 0 * p$o, fe = list(u = 0, t = rep(0, ncol(p$y))))
-    for (j in seq_along(lams)) {
-      f <- .pqmc1(p$y, ok, lams[j], st, tol, maxit)
-      st <- f
-      h <- oc[fo == k]
-      mse[k, j] <- mean((p$y[h] - f$fit[h])^2)
-    }
-  }
-  data.frame(lam = lams, rmse = sqrt(colMeans(mse)))
-}
-
 #' Matrix completion with a nuclear-norm penalty for panel data
 #'
 #' Estimates the effect of a treatment on the treated cells of a panel
@@ -321,4 +209,116 @@ print.mcnnm <- function(x, ...) {
       x[["rank"]], "\n", "effect on the treated cells: ",
       format(x[["att"]], digits = 4), "\n", sep = "")
   invisible(x)
+}
+
+# Soft-thresholding of the singular values of a by s.
+.pqsvt <- function(a, s) {
+  v <- svd(a)
+  d <- pmax(v$d - s, 0)
+  k <- d > 0
+  list(l = v$u[, k, drop = FALSE] %*% (d[k] * t(v$v[, k, drop = FALSE])),
+       rank = sum(k))
+}
+
+# Unit and time effects of r over the observed cells o (N x T logical),
+# one sweep from the time effects dt; a unit or time with no observed
+# cell takes the mean of the others.
+.pqfe <- function(r, o, dt) {
+  fill <- function(v) {
+    v[!is.finite(v)] <- mean(v[is.finite(v)])
+    v
+  }
+  r[!o] <- NA
+  gu <- fill(rowMeans(r - rep(dt, each = nrow(r)), na.rm = TRUE))
+  dt <- fill(colMeans(r - gu, na.rm = TRUE))
+  list(u = gu, t = dt)
+}
+
+# The fit of mcnnm() at penalty lam on the observed cells o, from the
+# start st (a list of L and the effects): block descent, the effects by
+# a sweep of means, L by a soft-impute step.
+.pqmc1 <- function(y, o, lam, st, tol, maxit) {
+  l <- st$l
+  fe <- st$fe
+  s <- lam * sum(o) / 2
+  fit <- l + outer(rep_len(fe$u, nrow(l)), fe$t, "+")
+  it <- 0L
+  conv <- FALSE
+  while (it < maxit) {
+    it <- it + 1L
+    fe <- .pqfe(y - l, o, fe$t)
+    a <- y - outer(fe$u, fe$t, "+")
+    a[!o] <- l[!o]
+    sv <- .pqsvt(a, s)
+    l <- sv$l
+    nf <- l + outer(fe$u, fe$t, "+")
+    ch <- sqrt(sum((nf - fit)^2)) / max(1, sqrt(sum(nf^2)))
+    fit <- nf
+    if (ch < tol) {
+      conv <- TRUE
+      break
+    }
+  }
+  list(l = l, fe = fe, fit = fit, rank = sv$rank, iter = it, conv = conv)
+}
+
+# The panel as an N x T matrix of outcomes and of treatment, with the
+# cells present; refusals in the words of mcnnm().
+.pqpan <- function(fn, y, unit, time, trt) {
+  y <- as.vector(.cknum(y, "y", fn, scalar = FALSE))
+  n <- length(y)
+  if (length(unit) != n || length(time) != n) {
+    .ckstop(fn, "`unit` and `time` must have one value per value of `y`")
+  }
+  if (anyNA(unit) || anyNA(time)) {
+    .ckstop(fn, "`unit` and `time` must not be missing")
+  }
+  if (is.logical(trt)) trt <- trt + 0
+  trt <- .pqvec(trt, "trt", fn, n)
+  if (!all(trt %in% c(0, 1))) .ckstop(fn, "`trt` must be 0 or 1")
+  uu <- sort(unique(unit), method = "radix")
+  tt <- sort(unique(time), method = "radix")
+  iu <- match(unit, uu)
+  it <- match(time, tt)
+  if (anyDuplicated(cbind(iu, it))) {
+    .ckstop(fn, "unit `%s` appears twice at time `%s`",
+            unit[anyDuplicated(cbind(iu, it))],
+            time[anyDuplicated(cbind(iu, it))])
+  }
+  dn <- list(as.character(uu), as.character(tt))
+  ym <- matrix(NA_real_, length(uu), length(tt), dimnames = dn)
+  dm <- matrix(NA_real_, length(uu), length(tt), dimnames = dn)
+  ym[cbind(iu, it)] <- y
+  dm[cbind(iu, it)] <- trt
+  o <- !is.na(dm) & dm == 0
+  if (any(rowSums(o) == 0)) {
+    .ckstop(fn, "unit `%s` has no untreated period", dn[[1L]][
+      which(rowSums(o) == 0)[1L]])
+  }
+  if (any(colSums(o) == 0)) {
+    .ckstop(fn, "time `%s` has no untreated unit", dn[[2L]][
+      which(colSums(o) == 0)[1L]])
+  }
+  if (!any(dm == 1, na.rm = TRUE)) .ckstop(fn, "no row is treated")
+  list(y = ym, d = dm, o = o, uu = uu, tt = tt)
+}
+
+# The cross-validated penalty: RMSE on each fold of untreated cells
+# along the path lams, warm-started.
+.pqmccv <- function(p, lams, nfold, seed, tol, maxit) {
+  oc <- which(p$o)
+  fo <- .clseed(seed, sample(rep_len(seq_len(nfold), length(oc))))
+  mse <- matrix(NA_real_, nfold, length(lams))
+  for (k in seq_len(nfold)) {
+    ok <- p$o
+    ok[oc[fo == k]] <- FALSE
+    st <- list(l = 0 * p$o, fe = list(u = 0, t = rep(0, ncol(p$y))))
+    for (j in seq_along(lams)) {
+      f <- .pqmc1(p$y, ok, lams[j], st, tol, maxit)
+      st <- f
+      h <- oc[fo == k]
+      mse[k, j] <- mean((p$y[h] - f$fit[h])^2)
+    }
+  }
+  data.frame(lam = lams, rmse = sqrt(colMeans(mse)))
 }

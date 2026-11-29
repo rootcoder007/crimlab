@@ -102,6 +102,14 @@ lckbox <- function(n = NULL, clus = NULL, time = NULL, after = NULL,
                  seed = seed), class = "lckbox")
 }
 
+#' @export
+print.lckbox <- function(x, ...) {
+  cat("lckbox:", length(x[["part"]]), "cases;", length(x[["held"]]),
+      "clusters held\n")
+  print(x[["tab"]], row.names = FALSE)
+  invisible(x)
+}
+
 #' The number of cases from n, clus or time.
 #' @noRd
 .j2nn <- function(n, clus, time, fn) {
@@ -177,12 +185,4 @@ lckbox <- function(n = NULL, clus = NULL, time = NULL, after = NULL,
     s[o[seq_len(k)]] <- s[o[seq_len(k)]] + 1
   }
   as.numeric(s)
-}
-
-#' @export
-print.lckbox <- function(x, ...) {
-  cat("lckbox:", length(x[["part"]]), "cases;", length(x[["held"]]),
-      "clusters held\n")
-  print(x[["tab"]], row.names = FALSE)
-  invisible(x)
 }

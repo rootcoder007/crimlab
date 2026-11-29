@@ -139,6 +139,14 @@ jdgbal <- function(idx, len = NULL, strata = NULL, dm = NULL, rel = NULL,
             class = "jdgbal")
 }
 
+#' @export
+print.jdgbal <- function(x, ...) {
+  cat(sprintf("jdgbal: %d cells; Kolmogorov-Smirnov D = %.4g, p = %.4g\n",
+              nrow(x[["cells"]]), x[["ks"]][["d"]], x[["ks"]][["p"]]))
+  cat("p-values by tenth:", x[["hist"]], "\n")
+  invisible(x)
+}
+
 #' The F statistic of x on the groups g (codes; any order).
 #' @noRd
 .j2f <- function(x, g) {
@@ -275,12 +283,4 @@ jdgbal <- function(idx, len = NULL, strata = NULL, dm = NULL, rel = NULL,
   }
   k <- seq_len(100)
   2 * sum((-1)^(k - 1) * exp(-2 * k^2 * t^2))
-}
-
-#' @export
-print.jdgbal <- function(x, ...) {
-  cat(sprintf("jdgbal: %d cells; Kolmogorov-Smirnov D = %.4g, p = %.4g\n",
-              nrow(x[["cells"]]), x[["ks"]][["d"]], x[["ks"]][["p"]]))
-  cat("p-values by tenth:", x[["hist"]], "\n")
-  invisible(x)
 }

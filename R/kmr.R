@@ -134,6 +134,18 @@ kmrec <- function(
   .Call(C_clab_r_kmrec, time, event, grp, unit, end, level)
 }
 
+#' @export
+print.kmrec <- function(x, ...) {
+  cat("kmrec: ", x[["n"]], " durations\n", sep = "")
+  print(x[["med"]], row.names = FALSE)
+  l <- x[["lr"]]
+  if (!is.null(l)) {
+    cat("log-rank chi-square ", format(l[["stat"]]), " on ", l[["df"]],
+        " df, p ", format(l[["p"]]), "\n", sep = "")
+  }
+  invisible(x)
+}
+
 #' The rows repeated by their frequencies w (kmrec(), rptvic()): whole
 #' numbers from 1, one per row; the row of each copy.
 #' @noRd
@@ -148,16 +160,4 @@ kmrec <- function(
     .ckstop(fn, "`w` must add up to at most 2147483647")
   }
   rep.int(seq_len(n), w)
-}
-
-#' @export
-print.kmrec <- function(x, ...) {
-  cat("kmrec: ", x[["n"]], " durations\n", sep = "")
-  print(x[["med"]], row.names = FALSE)
-  l <- x[["lr"]]
-  if (!is.null(l)) {
-    cat("log-rank chi-square ", format(l[["stat"]]), " on ", l[["df"]],
-        " df, p ", format(l[["p"]]), "\n", sep = "")
-  }
-  invisible(x)
 }

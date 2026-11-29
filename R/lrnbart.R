@@ -185,16 +185,6 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial"), w = NULL,
   o
 }
 
-#' Posterior summaries of draws (one row per draw): mean, sd and the
-#' equal-tailed quantiles (type 7) at `level`.
-#' @noRd
-.bartsm <- function(d, level) {
-  a <- (1 - level) / 2
-  data.frame(est = colMeans(d), sd = apply(d, 2L, stats::sd),
-             lo = apply(d, 2L, stats::quantile, a, names = FALSE),
-             hi = apply(d, 2L, stats::quantile, 1 - a, names = FALSE))
-}
-
 #' @rdname bartfx
 #' @export
 print.bartfx <- function(x, digits = 4L, ...) {
@@ -206,4 +196,14 @@ print.bartfx <- function(x, digits = 4L, ...) {
         "\n")
   }
   invisible(x)
+}
+
+#' Posterior summaries of draws (one row per draw): mean, sd and the
+#' equal-tailed quantiles (type 7) at `level`.
+#' @noRd
+.bartsm <- function(d, level) {
+  a <- (1 - level) / 2
+  data.frame(est = colMeans(d), sd = apply(d, 2L, stats::sd),
+             lo = apply(d, 2L, stats::quantile, a, names = FALSE),
+             hi = apply(d, 2L, stats::quantile, 1 - a, names = FALSE))
 }

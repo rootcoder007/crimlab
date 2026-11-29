@@ -245,6 +245,16 @@ cntrct <- function(y, rel, pri, len = NULL, dm = NULL, strata = NULL,
             class = "cntrct")
 }
 
+#' @export
+print.cntrct <- function(x, ...) {
+  cat(sprintf(paste0("cntrct: reference group %s, release %.4g, outcome",
+                     " rate %.4g per case heard\n"),
+              x[["ref"]], x[["rl"]], x[["cl"]]))
+  print(x[["cmp"]][, c("grp", "djail", "dcrime", "rcrime", "xcrime",
+                       "jratio", "cratio")], row.names = FALSE)
+  invisible(x)
+}
+
 #' The followed group of grp (the second label in sorted order among the
 #' cases in leniency groups) as 0/1; NULL without grp.
 #' @noRd
@@ -374,14 +384,4 @@ cntrct <- function(y, rel, pri, len = NULL, dm = NULL, strata = NULL,
              stat = rep(st, each = nrow(cmp)),
              est = as.numeric(as.matrix(cmp[, st, drop = FALSE])),
              lo = ci[, 1L], hi = ci[, 2L])
-}
-
-#' @export
-print.cntrct <- function(x, ...) {
-  cat(sprintf(paste0("cntrct: reference group %s, release %.4g, outcome",
-                     " rate %.4g per case heard\n"),
-              x[["ref"]], x[["rl"]], x[["cl"]]))
-  print(x[["cmp"]][, c("grp", "djail", "dcrime", "rcrime", "xcrime",
-                       "jratio", "cratio")], row.names = FALSE)
-  invisible(x)
 }

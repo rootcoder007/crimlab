@@ -113,14 +113,6 @@ vodtst <- function(day, night = NULL, ref = 1, shift = NULL, level = NULL) {
   r
 }
 
-#' Column day or night of the one-table form of vodtst() (a matrix or a
-#' data frame with the two columns named), as numbers.
-#' @noRd
-.vodcol <- function(x, k) {
-  cn <- if (is.data.frame(x)) names(x) else colnames(x)
-  as.double(if (is.data.frame(x)) x[[match(k, cn)]] else x[, match(k, cn)])
-}
-
 #' Risks behind an odds ratio
 #'
 #' An odds ratio is not a relative risk: it lies further from 1, and by more
@@ -265,4 +257,12 @@ dspbm <- function(pop, contact, force, ref = 1) {
 #' @export
 dyadrt <- function(count, pop) {
   .Call(C_clab_r_dyadrt, count, pop)
+}
+
+#' Column day or night of the one-table form of vodtst() (a matrix or a
+#' data frame with the two columns named), as numbers.
+#' @noRd
+.vodcol <- function(x, k) {
+  cn <- if (is.data.frame(x)) names(x) else colnames(x)
+  as.double(if (is.data.frame(x)) x[[match(k, cn)]] else x[, match(k, cn)])
 }

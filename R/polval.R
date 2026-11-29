@@ -4,183 +4,6 @@
 # interval. .pqsc() is the one place the AIPW scores are formed: a score
 # matrix from dmlx() replaces it by passing `score`.
 
-# The n x 2 matrix of AIPW scores (columns g0, g1) from the outcome, the
-# 0/1 treatment and the nuisances, or the checked `score` matrix.
-.pqsc <- function(fn, y, d, m1, m0, ps, score = NULL, mina = 2L) {
-  score <- .pqdml(fn, score)
-  if (!is.null(score)) {
-    if (!is.matrix(score) || ncol(score) < mina) {
-      .ckstop(fn, "`score` must be a numeric matrix with one row per %s",
-              "observation and one column per action, at least two")
-    }
-    g <- .cknum(score, "score", fn, scalar = FALSE)
-    dimnames(g) <- list(NULL, colnames(score))
-    return(g)
-  }
-  y <- .cknum(y, "y", fn, scalar = FALSE)
-  n <- length(y)
-  d <- .cknum(d, "d", fn, scalar = FALSE)
-  if (length(d) != n) .ckstop(fn, "`d` must have one value per value of `y`")
-  if (!all(d %in% c(0, 1))) .ckstop(fn, "`d` must be 0 or 1")
-  if (is.null(m1) || is.null(m0) || is.null(ps)) {
-    .ckstop(fn, "`m1`, `m0` and `ps` must all be given, or `score`")
-  }
-  m1 <- .pqvec(m1, "m1", fn, n)
-  m0 <- .pqvec(m0, "m0", fn, n)
-  ps <- .pqvec(ps, "ps", fn, n)
-  if (any(ps <= 0 | ps >= 1)) {
-    .ckstop(fn, "`ps` must be above 0 and below 1")
-  }
-  cbind(g0 = m0 + (1 - d) * (y - m0) / (1 - ps),
-        g1 = m1 + d * (y - m1) / ps)
-}
-
-# The result of dmlx(arm = TRUE) given as `score`: its n x 2 scores (g0,
-# g1). Anything else is returned as it is.
-.pqdml <- function(fn, score) {
-  if (!is.list(score) || is.data.frame(score) ||
-      !all(c("psia", "psib") %in% names(score))) {
-    return(score)
-  }
-  if (!is.matrix(score[["score"]])) {
-    .ckstop(fn, "`score` from dmlx() must come from `arm = TRUE` %s %s",
-            "with the average effect",
-            "(\"irm\" with \"ate\", \"aipw\", \"tmle\")")
-  }
-  score[["score"]]
-}
-
-# One number per row, or one number for every row.
-.pqvec <- function(x, what, fn, n) {
-  x <- as.vector(.cknum(x, what, fn, scalar = FALSE))
-  if (length(x) == 1L) x <- rep(x, n)
-  if (length(x) != n) {
-    .ckstop(fn, "`%s` must have one value or one per observation, %d",
-            what, n)
-  }
-  x
-}
-
-# A policy as an n x A matrix of action probabilities.
-.pqpm <- function(fn, pol, n, a, what = "pol") {
-  if (is.logical(pol)) pol <- pol + 0
-  p <- .cknum(pol, what, fn, scalar = FALSE)
-  if (is.matrix(p)) {
-    if (nrow(p) != n || ncol(p) != a) {
-      .ckstop(fn, "`%s` as a matrix must have %d rows and %d columns",
-              what, n, a)
-    }
-    if (any(p < 0) || any(abs(rowSums(p) - 1) > 1e-8)) {
-      .ckstop(fn, "the rows of `%s` must be probabilities summing to 1",
-              what)
-    }
-    return(p)
-  }
-  p <- .pqvec(p, what, fn, n)
-  if (a == 2L) {
-    if (any(p < 0 | p > 1)) {
-      .ckstop(fn, "`%s` must be between 0 and 1", what)
-    }
-    return(cbind(1 - p, p))
-  }
-  if (any(p != round(p)) || any(p < 1 | p > a)) {
-    .ckstop(fn, "`%s` must be an action from 1 to %d, or a matrix", what, a)
-  }
-  m <- matrix(0, n, a)
-  m[cbind(seq_len(n), p)] <- 1
-  m
-}
-
-# The cost of each action at each row, n x A: nothing for the first
-# action of two.
-.pqcs <- function(fn, cost, n, a) {
-  cs <- .cknum(cost, "cost", fn, scalar = FALSE)
-  if (is.matrix(cs)) {
-    if (nrow(cs) != n || ncol(cs) != a) {
-      .ckstop(fn, "`cost` as a matrix must have %d rows and %d columns",
-              n, a)
-    }
-    return(cs)
-  }
-  if (a == 2L) return(cbind(0, .pqvec(cs, "cost", fn, n)))
-  if (length(cs) == 1L) cs <- rep(cs, a)
-  if (length(cs) != a) {
-    .ckstop(fn, "`cost` must be one number, one per action (%d) or a matrix",
-            a)
-  }
-  matrix(cs, n, a, byrow = TRUE)
-}
-
-.pqlv <- function(level, fn) {
-  lv <- .cknum(level, "level", fn)
-  if (lv <= 0 || lv >= 1) .ckstop(fn, "`level` must be above 0 and below 1")
-  lv
-}
-
-# Estimates with normal intervals; z and two-sided p where `test`.
-.pqci <- function(term, est, se, lv, test = rep(FALSE, length(est))) {
-  q <- stats::qnorm(1 - (1 - lv) / 2)
-  z <- ifelse(test, est / se, NA_real_)
-  data.frame(term = term, est = est, se = se, lo = est - q * se,
-             hi = est + q * se, z = z, p = 2 * stats::pnorm(-abs(z)),
-             stringsAsFactors = FALSE)
-}
-
-# The sample-mean estimator in a trial: cells of rows with the same
-# (pol, pol2); pv a list of one or two probability vectors.
-.pqmn <- function(fn, y, d, pv, cs) {
-  n <- length(y)
-  key <- do.call(paste, c(lapply(pv, format, digits = 17), sep = "\r"))
-  cl <- match(key, unique(key))
-  nc <- max(cl)
-  f1 <- factor(cl[d == 1], seq_len(nc))
-  f0 <- factor(cl[d == 0], seq_len(nc))
-  st <- function(v, f) {
-    k <- as.vector(table(f))
-    m <- as.vector(tapply(v, f, mean))
-    s <- as.vector(tapply(v, f, stats::var))
-    list(n = k, m = m, v = s / k)
-  }
-  a1 <- st(y[d == 1], f1)
-  a0 <- st(y[d == 0], f0)
-  sh <- tabulate(cl, nc) / n
-  pc <- lapply(pv, function(p) p[match(seq_len(nc), cl)])
-  cells <- data.frame(share = sh, n1 = a1$n, n0 = a0$n, mean1 = a1$m,
-                      mean0 = a0$m)
-  # a weight c1 on the treated mean and c0 on the control mean per cell
-  lin <- function(c1, c0) {
-    if (any(c1 != 0 & a1$n < 2) || any(c0 != 0 & a0$n < 2)) {
-      .ckstop(fn, "a group of rows with one value of the policy has %s",
-              "fewer than two rows in an arm it needs")
-    }
-    tm <- function(w, a) ifelse(w == 0, 0, w * a$m)
-    tv <- function(w, a) ifelse(w == 0, 0, w^2 * a$v)
-    c(sum(sh * (tm(c1, a1) + tm(c0, a0))),
-      sqrt(sum(sh^2 * (tv(c1, a1) + tv(c0, a0)))))
-  }
-  r <- vapply(pc, function(p) lin(p, 1 - p), c(0, 0))
-  for (k in seq_along(pv)) {
-    r[1L, k] <- r[1L, k] - mean(pv[[k]] * cs)
-    cells[[c("pol", "pol2")[k]]] <- pc[[k]]
-  }
-  if (length(pv) == 2L) {
-    dp <- pc[[1L]] - pc[[2L]]
-    df <- lin(dp, -dp)
-    df[1L] <- df[1L] - mean((pv[[1L]] - pv[[2L]]) * cs)
-    r <- cbind(r, df)
-  }
-  list(r = r, cells = cells)
-}
-
-# The score estimator: g the n x A scores net of cost, pm a list of one
-# or two n x A policy matrices.
-.pqsv <- function(g, pm) {
-  v <- lapply(pm, function(p) rowSums(p * g))
-  if (length(pm) == 2L) v[[3L]] <- v[[1L]] - v[[2L]]
-  n <- nrow(g)
-  vapply(v, function(u) c(mean(u), stats::sd(u) / sqrt(n)), c(0, 0))
-}
-
 #' Value of a treatment policy
 #'
 #' Estimates the mean outcome a treatment policy would give, and the
@@ -367,4 +190,181 @@ print.polval <- function(x, ...) {
   if (all(is.na(e[["z"]]))) e <- e[, 1:5]
   print(e, row.names = FALSE, digits = 4)
   invisible(x)
+}
+
+# The n x 2 matrix of AIPW scores (columns g0, g1) from the outcome, the
+# 0/1 treatment and the nuisances, or the checked `score` matrix.
+.pqsc <- function(fn, y, d, m1, m0, ps, score = NULL, mina = 2L) {
+  score <- .pqdml(fn, score)
+  if (!is.null(score)) {
+    if (!is.matrix(score) || ncol(score) < mina) {
+      .ckstop(fn, "`score` must be a numeric matrix with one row per %s",
+              "observation and one column per action, at least two")
+    }
+    g <- .cknum(score, "score", fn, scalar = FALSE)
+    dimnames(g) <- list(NULL, colnames(score))
+    return(g)
+  }
+  y <- .cknum(y, "y", fn, scalar = FALSE)
+  n <- length(y)
+  d <- .cknum(d, "d", fn, scalar = FALSE)
+  if (length(d) != n) .ckstop(fn, "`d` must have one value per value of `y`")
+  if (!all(d %in% c(0, 1))) .ckstop(fn, "`d` must be 0 or 1")
+  if (is.null(m1) || is.null(m0) || is.null(ps)) {
+    .ckstop(fn, "`m1`, `m0` and `ps` must all be given, or `score`")
+  }
+  m1 <- .pqvec(m1, "m1", fn, n)
+  m0 <- .pqvec(m0, "m0", fn, n)
+  ps <- .pqvec(ps, "ps", fn, n)
+  if (any(ps <= 0 | ps >= 1)) {
+    .ckstop(fn, "`ps` must be above 0 and below 1")
+  }
+  cbind(g0 = m0 + (1 - d) * (y - m0) / (1 - ps),
+        g1 = m1 + d * (y - m1) / ps)
+}
+
+# The result of dmlx(arm = TRUE) given as `score`: its n x 2 scores (g0,
+# g1). Anything else is returned as it is.
+.pqdml <- function(fn, score) {
+  if (!is.list(score) || is.data.frame(score) ||
+      !all(c("psia", "psib") %in% names(score))) {
+    return(score)
+  }
+  if (!is.matrix(score[["score"]])) {
+    .ckstop(fn, "`score` from dmlx() must come from `arm = TRUE` %s %s",
+            "with the average effect",
+            "(\"irm\" with \"ate\", \"aipw\", \"tmle\")")
+  }
+  score[["score"]]
+}
+
+# One number per row, or one number for every row.
+.pqvec <- function(x, what, fn, n) {
+  x <- as.vector(.cknum(x, what, fn, scalar = FALSE))
+  if (length(x) == 1L) x <- rep(x, n)
+  if (length(x) != n) {
+    .ckstop(fn, "`%s` must have one value or one per observation, %d",
+            what, n)
+  }
+  x
+}
+
+# A policy as an n x A matrix of action probabilities.
+.pqpm <- function(fn, pol, n, a, what = "pol") {
+  if (is.logical(pol)) pol <- pol + 0
+  p <- .cknum(pol, what, fn, scalar = FALSE)
+  if (is.matrix(p)) {
+    if (nrow(p) != n || ncol(p) != a) {
+      .ckstop(fn, "`%s` as a matrix must have %d rows and %d columns",
+              what, n, a)
+    }
+    if (any(p < 0) || any(abs(rowSums(p) - 1) > 1e-8)) {
+      .ckstop(fn, "the rows of `%s` must be probabilities summing to 1",
+              what)
+    }
+    return(p)
+  }
+  p <- .pqvec(p, what, fn, n)
+  if (a == 2L) {
+    if (any(p < 0 | p > 1)) {
+      .ckstop(fn, "`%s` must be between 0 and 1", what)
+    }
+    return(cbind(1 - p, p))
+  }
+  if (any(p != round(p)) || any(p < 1 | p > a)) {
+    .ckstop(fn, "`%s` must be an action from 1 to %d, or a matrix", what, a)
+  }
+  m <- matrix(0, n, a)
+  m[cbind(seq_len(n), p)] <- 1
+  m
+}
+
+# The cost of each action at each row, n x A: nothing for the first
+# action of two.
+.pqcs <- function(fn, cost, n, a) {
+  cs <- .cknum(cost, "cost", fn, scalar = FALSE)
+  if (is.matrix(cs)) {
+    if (nrow(cs) != n || ncol(cs) != a) {
+      .ckstop(fn, "`cost` as a matrix must have %d rows and %d columns",
+              n, a)
+    }
+    return(cs)
+  }
+  if (a == 2L) return(cbind(0, .pqvec(cs, "cost", fn, n)))
+  if (length(cs) == 1L) cs <- rep(cs, a)
+  if (length(cs) != a) {
+    .ckstop(fn, "`cost` must be one number, one per action (%d) or a matrix",
+            a)
+  }
+  matrix(cs, n, a, byrow = TRUE)
+}
+
+.pqlv <- function(level, fn) {
+  lv <- .cknum(level, "level", fn)
+  if (lv <= 0 || lv >= 1) .ckstop(fn, "`level` must be above 0 and below 1")
+  lv
+}
+
+# Estimates with normal intervals; z and two-sided p where `test`.
+.pqci <- function(term, est, se, lv, test = rep(FALSE, length(est))) {
+  q <- stats::qnorm(1 - (1 - lv) / 2)
+  z <- ifelse(test, est / se, NA_real_)
+  data.frame(term = term, est = est, se = se, lo = est - q * se,
+             hi = est + q * se, z = z, p = 2 * stats::pnorm(-abs(z)),
+             stringsAsFactors = FALSE)
+}
+
+# The sample-mean estimator in a trial: cells of rows with the same
+# (pol, pol2); pv a list of one or two probability vectors.
+.pqmn <- function(fn, y, d, pv, cs) {
+  n <- length(y)
+  key <- do.call(paste, c(lapply(pv, format, digits = 17), sep = "\r"))
+  cl <- match(key, unique(key))
+  nc <- max(cl)
+  f1 <- factor(cl[d == 1], seq_len(nc))
+  f0 <- factor(cl[d == 0], seq_len(nc))
+  st <- function(v, f) {
+    k <- as.vector(table(f))
+    m <- as.vector(tapply(v, f, mean))
+    s <- as.vector(tapply(v, f, stats::var))
+    list(n = k, m = m, v = s / k)
+  }
+  a1 <- st(y[d == 1], f1)
+  a0 <- st(y[d == 0], f0)
+  sh <- tabulate(cl, nc) / n
+  pc <- lapply(pv, function(p) p[match(seq_len(nc), cl)])
+  cells <- data.frame(share = sh, n1 = a1$n, n0 = a0$n, mean1 = a1$m,
+                      mean0 = a0$m)
+  # a weight c1 on the treated mean and c0 on the control mean per cell
+  lin <- function(c1, c0) {
+    if (any(c1 != 0 & a1$n < 2) || any(c0 != 0 & a0$n < 2)) {
+      .ckstop(fn, "a group of rows with one value of the policy has %s",
+              "fewer than two rows in an arm it needs")
+    }
+    tm <- function(w, a) ifelse(w == 0, 0, w * a$m)
+    tv <- function(w, a) ifelse(w == 0, 0, w^2 * a$v)
+    c(sum(sh * (tm(c1, a1) + tm(c0, a0))),
+      sqrt(sum(sh^2 * (tv(c1, a1) + tv(c0, a0)))))
+  }
+  r <- vapply(pc, function(p) lin(p, 1 - p), c(0, 0))
+  for (k in seq_along(pv)) {
+    r[1L, k] <- r[1L, k] - mean(pv[[k]] * cs)
+    cells[[c("pol", "pol2")[k]]] <- pc[[k]]
+  }
+  if (length(pv) == 2L) {
+    dp <- pc[[1L]] - pc[[2L]]
+    df <- lin(dp, -dp)
+    df[1L] <- df[1L] - mean((pv[[1L]] - pv[[2L]]) * cs)
+    r <- cbind(r, df)
+  }
+  list(r = r, cells = cells)
+}
+
+# The score estimator: g the n x A scores net of cost, pm a list of one
+# or two n x A policy matrices.
+.pqsv <- function(g, pm) {
+  v <- lapply(pm, function(p) rowSums(p * g))
+  if (length(pm) == 2L) v[[3L]] <- v[[1L]] - v[[2L]]
+  n <- nrow(g)
+  vapply(v, function(u) c(mean(u), stats::sd(u) / sqrt(n)), c(0, 0))
 }

@@ -189,26 +189,6 @@ print.gologt <- function(x, ...) {
   invisible(x)
 }
 
-# The printed form of a gologt() or acatlg() result, under the name fn.
-.golprt <- function(x, fn) {
-  f <- x[["fit"]]
-  ac <- identical(x[["fam"]], "acat")
-  cat(fn, ": ", if (ac) "adjacent-category" else "generalised ordered",
-      " logit, ", x[["n"]], " rows, ",
-      length(x[["lev"]]), " levels; log-likelihood ",
-      format(signif(f[["loglik"]], 6)),
-      if (f[["conv"]] != 1) " (not converged)", "\n", sep = "")
-  print(x[["coef"]], row.names = FALSE)
-  l <- x[["lr"]]
-  if (!is.na(l[["stat"]])) {
-    cat(if (ac) "against parallel slopes" else "against proportional odds",
-        ": LR ", format(signif(l[["stat"]], 4)),
-        " on ", l[["df"]], " df, p ", format(signif(l[["p"]], 3)), "\n",
-        sep = "")
-  }
-  invisible(x)
-}
-
 #' The slopes of a generalised ordered logit by threshold
 #'
 #' The coefficients of [gologt()] laid out as a table: one row per
@@ -258,6 +238,26 @@ gocoef <- function(object, v = NULL) {
   w <- w[w[["term"]] %in% v, , drop = FALSE]
   rownames(w) <- NULL
   list(est = tab("est"), se = tab("se"), wald = w)
+}
+
+# The printed form of a gologt() or acatlg() result, under the name fn.
+.golprt <- function(x, fn) {
+  f <- x[["fit"]]
+  ac <- identical(x[["fam"]], "acat")
+  cat(fn, ": ", if (ac) "adjacent-category" else "generalised ordered",
+      " logit, ", x[["n"]], " rows, ",
+      length(x[["lev"]]), " levels; log-likelihood ",
+      format(signif(f[["loglik"]], 6)),
+      if (f[["conv"]] != 1) " (not converged)", "\n", sep = "")
+  print(x[["coef"]], row.names = FALSE)
+  l <- x[["lr"]]
+  if (!is.na(l[["stat"]])) {
+    cat(if (ac) "against parallel slopes" else "against proportional odds",
+        ": LR ", format(signif(l[["stat"]], 4)),
+        " on ", l[["df"]], " df, p ", format(signif(l[["p"]], 3)), "\n",
+        sep = "")
+  }
+  invisible(x)
 }
 
 #' The levels of the ordered outcome v, lowest first: lev, the levels of a

@@ -241,41 +241,6 @@ rndtst <- function(
        nassign = ncol(z), seed = seed, dist = a)
 }
 
-#' rndtst(stat = "ratio"): matched pairs with a 0/1 outcome, the exact
-#' McNemar test and the interval for the ratio of discordant pairs.
-#' @noRd
-.trlrat <- function(y, tr, b, block, alt, level, f) {
-  if (!all(y %in% c(0, 1))) {
-    .ckstop(f, paste("with `stat = \"ratio\"`, `y` must be 0 or 1 (a",
-                     "callback or not)"))
-  }
-  if (is.null(block) || !all(b$m == 2L)) {
-    .ckstop(f, paste("with `stat = \"ratio\"`, `block` must make pairs: two",
-                     "units each, one treated"))
-  }
-  t1 <- y[tr == 1][order(b$c[tr == 1])]
-  t0 <- y[tr == 0][order(b$c[tr == 0])]
-  n10 <- sum(t1 == 1 & t0 == 0)
-  n01 <- sum(t1 == 0 & t0 == 1)
-  nd <- n10 + n01
-  pg <- stats::pbinom(n10 - 1, nd, 0.5, lower.tail = FALSE)
-  pl <- stats::pbinom(n10, nd, 0.5)
-  p <- switch(alt, greater = pg, less = pl, min(1, 2 * min(pg, pl)))
-  a <- if (alt == "two.sided") (1 - level) / 2 else 1 - level
-  lo <- if (alt == "less" || n10 == 0) 0 else stats::qbeta(a, n10, n01 + 1)
-  hi <- if (alt == "greater" || n01 == 0) {
-    1
-  } else {
-    stats::qbeta(1 - a, n10 + 1, n01)
-  }
-  list(tab = data.frame(est = sum(y[tr == 1]) / sum(y[tr == 0]),
-                        stat = n10 / n01, p = p, lo = lo / (1 - lo),
-                        hi = hi / (1 - hi)),
-       design = "paired", stat = "ratio", alt = alt, level = level,
-       exact = TRUE, nassign = 2^length(b$m), seed = NA_real_,
-       dist = stats::dbinom(0:nd, nd, 0.5))
-}
-
 #' Latin and Graeco-Latin squares
 #'
 #' Builds a randomised Latin square, or a Graeco-Latin square, for an
@@ -792,6 +757,41 @@ rctanc <- function(
                     hi = r[, 1L] + z * r[, 2L],
                     p = 2 * stats::pnorm(-abs(r[, 1L] / r[, 2L])))
   list(tab = tab, n1 = n1, n0 = n - n1, fam = fam, level = level)
+}
+
+#' rndtst(stat = "ratio"): matched pairs with a 0/1 outcome, the exact
+#' McNemar test and the interval for the ratio of discordant pairs.
+#' @noRd
+.trlrat <- function(y, tr, b, block, alt, level, f) {
+  if (!all(y %in% c(0, 1))) {
+    .ckstop(f, paste("with `stat = \"ratio\"`, `y` must be 0 or 1 (a",
+                     "callback or not)"))
+  }
+  if (is.null(block) || !all(b$m == 2L)) {
+    .ckstop(f, paste("with `stat = \"ratio\"`, `block` must make pairs: two",
+                     "units each, one treated"))
+  }
+  t1 <- y[tr == 1][order(b$c[tr == 1])]
+  t0 <- y[tr == 0][order(b$c[tr == 0])]
+  n10 <- sum(t1 == 1 & t0 == 0)
+  n01 <- sum(t1 == 0 & t0 == 1)
+  nd <- n10 + n01
+  pg <- stats::pbinom(n10 - 1, nd, 0.5, lower.tail = FALSE)
+  pl <- stats::pbinom(n10, nd, 0.5)
+  p <- switch(alt, greater = pg, less = pl, min(1, 2 * min(pg, pl)))
+  a <- if (alt == "two.sided") (1 - level) / 2 else 1 - level
+  lo <- if (alt == "less" || n10 == 0) 0 else stats::qbeta(a, n10, n01 + 1)
+  hi <- if (alt == "greater" || n01 == 0) {
+    1
+  } else {
+    stats::qbeta(1 - a, n10 + 1, n01)
+  }
+  list(tab = data.frame(est = sum(y[tr == 1]) / sum(y[tr == 0]),
+                        stat = n10 / n01, p = p, lo = lo / (1 - lo),
+                        hi = hi / (1 - hi)),
+       design = "paired", stat = "ratio", alt = alt, level = level,
+       exact = TRUE, nassign = 2^length(b$m), seed = NA_real_,
+       dist = stats::dbinom(0:nd, nd, 0.5))
 }
 
 # 0 or 1 (or FALSE, TRUE) treatments, n of them, as doubles.

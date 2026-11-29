@@ -2,123 +2,6 @@
 # test cases, tuning by cross-validation inside the training cases, nested
 # cross-validation for honest estimates).
 
-#' The built-in learners, by the names suplrn() uses: fit(x, y, w, par)
-#' and pred(m, newx) giving probabilities, size(m) the number of non-zero
-#' coefficients; each fit uses the case weights w.
-#' @noRd
-.rklrnb <- function(nm) {
-  switch(nm,
-    glm = list(
-      fit = function(x, y, w, par) {
-        f <- stats::glm.fit(cbind(1, x), y, weights = w,
-                            family = stats::quasibinomial())
-        b <- f$coefficients
-        b[is.na(b)] <- 0
-        b
-      },
-      pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
-      size = function(m) sum(m[-1L] != 0), grid = NULL
-    ),
-    lasso = list(
-      fit = function(x, y, w, par) {
-        f <- enpath(x, y, fam = "binomial", alpha = 1,
-                    fold = rep_len(seq_len(5L), length(y)), w = w)
-        k <- which(f$lambda == f$lmin)[1L]
-        c(f$a0[k], f$beta[, k])
-      },
-      pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
-      size = function(m) sum(m[-1L] != 0), grid = NULL
-    ),
-    forest = list(
-      fit = function(x, y, w, par) list(x = x, y = y, w = w),
-      pred = function(m, newx) {
-        pmin(1, pmax(0, rfor(m$x, m$y, newx = newx, seed = 1, w = m$w)$pred))
-      },
-      size = function(m) NA_real_, grid = NULL
-    ),
-    NULL
-  )
-}
-
-#' The learners as a named list of lists (fit, pred, size, grid).
-#' @noRd
-.rklrns <- function(lrns, fn) {
-  if (is.character(lrns)) {
-    lrns <- as.list(lrns)
-    names(lrns) <- unlist(lrns)
-  }
-  if (!is.list(lrns) || !length(lrns) || is.null(names(lrns)) ||
-        anyNA(names(lrns)) || !all(nzchar(names(lrns))) ||
-        anyDuplicated(names(lrns))) {
-    .ckstop(fn, "`lrns` must name learners: built-in names or a named list")
-  }
-  out <- lapply(names(lrns), function(k) {
-    l <- lrns[[k]]
-    if (is.character(l)) {
-      b <- if (length(l) == 1L) .rklrnb(l)
-      if (is.null(b)) {
-        .ckstop(fn, "learner %s is not one of \"glm\", \"lasso\", \"forest\"",
-                k)
-      }
-      return(b)
-    }
-    if (!is.list(l) || !is.function(l$fit) || !is.function(l$pred)) {
-      .ckstop(fn, "learner %s must be a list with functions `fit` and `pred`",
-              k)
-    }
-    if (is.null(l$size)) l$size <- function(m) NA_real_
-    l
-  })
-  names(out) <- names(lrns)
-  out
-}
-
-#' Mean weighted 0-1 error of probabilities p at cut c.
-#' @noRd
-.rkwerr <- function(p, y, w, c) {
-  sum(w * ((p > c) != (y == 1L))) / sum(w)
-}
-
-#' Inner cross-validation over the learner's grid on rows (x, y, w):
-#' folds dealt round robin in row order; the grid value of least mean
-#' weighted error, the first on ties. Returns its index (1 without a
-#' grid).
-#' @noRd
-.rktune <- function(l, x, y, w, nfold, cut) {
-  g <- l$grid
-  if (length(g) < 2L) {
-    return(1L)
-  }
-  f <- rep_len(seq_len(nfold), length(y))
-  e <- vapply(seq_along(g), function(j) {
-    p <- numeric(length(y))
-    for (k in seq_len(nfold)) {
-      i <- f == k
-      m <- l$fit(x[!i, , drop = FALSE], y[!i], w[!i], g[[j]])
-      p[i] <- l$pred(m, x[i, , drop = FALSE])
-    }
-    .rkwerr(p, y, w, cut)
-  }, 0)
-  which.min(e)
-}
-
-#' Tune on (x, y, w), refit with the chosen value; returns the model and
-#' the index of the value.
-#' @noRd
-.rktfit <- function(l, x, y, w, nfold, cut) {
-  j <- .rktune(l, x, y, w, nfold, cut)
-  list(m = l$fit(x, y, w, l$grid[[j]]), j = j)
-}
-
-#' tpr, fpr, AUC and unweighted error of probabilities p at cut c.
-#' @noRd
-.rkmet <- function(p, y, c) {
-  f <- p > c
-  c(tpr = mean(f[y == 1L]), fpr = mean(f[y == 0L]),
-    auc = if (length(unique(y)) == 2L) .rkauc(p, y) else NaN,
-    err = mean(f != (y == 1L)))
-}
-
 #' Comparison of learners by held-out cases and nested cross-validation
 #'
 #' The protocol of Zeng, Ustun and Rudin (2017) for comparing classifiers
@@ -277,6 +160,134 @@ lrncmp <- function(x, y, lrns = c("glm", "lasso", "forest"), test = 1 / 3,
   out
 }
 
+#' @param digits The number of significant digits printed.
+#' @param ... Not used.
+#' @rdname lrncmp
+#' @export
+print.lrncmp <- function(x, digits = 4, ...) {
+  cat(sprintf("Learners on %d test cases, tuned inside the training cases\n",
+              length(x$test)))
+  print(x$tab, digits = digits, row.names = FALSE)
+  invisible(x)
+}
+
+#' The built-in learners, by the names suplrn() uses: fit(x, y, w, par)
+#' and pred(m, newx) giving probabilities, size(m) the number of non-zero
+#' coefficients; each fit uses the case weights w.
+#' @noRd
+.rklrnb <- function(nm) {
+  switch(nm,
+    glm = list(
+      fit = function(x, y, w, par) {
+        f <- stats::glm.fit(cbind(1, x), y, weights = w,
+                            family = stats::quasibinomial())
+        b <- f$coefficients
+        b[is.na(b)] <- 0
+        b
+      },
+      pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
+      size = function(m) sum(m[-1L] != 0), grid = NULL
+    ),
+    lasso = list(
+      fit = function(x, y, w, par) {
+        f <- enpath(x, y, fam = "binomial", alpha = 1,
+                    fold = rep_len(seq_len(5L), length(y)), w = w)
+        k <- which(f$lambda == f$lmin)[1L]
+        c(f$a0[k], f$beta[, k])
+      },
+      pred = function(m, newx) stats::plogis(drop(cbind(1, newx) %*% m)),
+      size = function(m) sum(m[-1L] != 0), grid = NULL
+    ),
+    forest = list(
+      fit = function(x, y, w, par) list(x = x, y = y, w = w),
+      pred = function(m, newx) {
+        pmin(1, pmax(0, rfor(m$x, m$y, newx = newx, seed = 1, w = m$w)$pred))
+      },
+      size = function(m) NA_real_, grid = NULL
+    ),
+    NULL
+  )
+}
+
+#' The learners as a named list of lists (fit, pred, size, grid).
+#' @noRd
+.rklrns <- function(lrns, fn) {
+  if (is.character(lrns)) {
+    lrns <- as.list(lrns)
+    names(lrns) <- unlist(lrns)
+  }
+  if (!is.list(lrns) || !length(lrns) || is.null(names(lrns)) ||
+        anyNA(names(lrns)) || !all(nzchar(names(lrns))) ||
+        anyDuplicated(names(lrns))) {
+    .ckstop(fn, "`lrns` must name learners: built-in names or a named list")
+  }
+  out <- lapply(names(lrns), function(k) {
+    l <- lrns[[k]]
+    if (is.character(l)) {
+      b <- if (length(l) == 1L) .rklrnb(l)
+      if (is.null(b)) {
+        .ckstop(fn, "learner %s is not one of \"glm\", \"lasso\", \"forest\"",
+                k)
+      }
+      return(b)
+    }
+    if (!is.list(l) || !is.function(l$fit) || !is.function(l$pred)) {
+      .ckstop(fn, "learner %s must be a list with functions `fit` and `pred`",
+              k)
+    }
+    if (is.null(l$size)) l$size <- function(m) NA_real_
+    l
+  })
+  names(out) <- names(lrns)
+  out
+}
+
+#' Mean weighted 0-1 error of probabilities p at cut c.
+#' @noRd
+.rkwerr <- function(p, y, w, c) {
+  sum(w * ((p > c) != (y == 1L))) / sum(w)
+}
+
+#' Inner cross-validation over the learner's grid on rows (x, y, w):
+#' folds dealt round robin in row order; the grid value of least mean
+#' weighted error, the first on ties. Returns its index (1 without a
+#' grid).
+#' @noRd
+.rktune <- function(l, x, y, w, nfold, cut) {
+  g <- l$grid
+  if (length(g) < 2L) {
+    return(1L)
+  }
+  f <- rep_len(seq_len(nfold), length(y))
+  e <- vapply(seq_along(g), function(j) {
+    p <- numeric(length(y))
+    for (k in seq_len(nfold)) {
+      i <- f == k
+      m <- l$fit(x[!i, , drop = FALSE], y[!i], w[!i], g[[j]])
+      p[i] <- l$pred(m, x[i, , drop = FALSE])
+    }
+    .rkwerr(p, y, w, cut)
+  }, 0)
+  which.min(e)
+}
+
+#' Tune on (x, y, w), refit with the chosen value; returns the model and
+#' the index of the value.
+#' @noRd
+.rktfit <- function(l, x, y, w, nfold, cut) {
+  j <- .rktune(l, x, y, w, nfold, cut)
+  list(m = l$fit(x, y, w, l$grid[[j]]), j = j)
+}
+
+#' tpr, fpr, AUC and unweighted error of probabilities p at cut c.
+#' @noRd
+.rkmet <- function(p, y, c) {
+  f <- p > c
+  c(tpr = mean(f[y == 1L]), fpr = mean(f[y == 0L]),
+    auc = if (length(unique(y)) == 2L) .rkauc(p, y) else NaN,
+    err = mean(f != (y == 1L)))
+}
+
 #' The test split and the outer folds of lrncmp().
 #' @noRd
 .rklsplit <- function(test, fold, n, k, fn) {
@@ -327,15 +338,4 @@ lrncmp <- function(x, y, lrns = c("glm", "lasso", "forest"), test = 1 / 3,
   data.frame(lrn = nm, cw = c, set = rownames(m), m,
              size = as.numeric(l$size(f$m)), par = f$j,
              stringsAsFactors = FALSE, row.names = NULL)
-}
-
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
-#' @rdname lrncmp
-#' @export
-print.lrncmp <- function(x, digits = 4, ...) {
-  cat(sprintf("Learners on %d test cases, tuned inside the training cases\n",
-              length(x$test)))
-  print(x$tab, digits = digits, row.names = FALSE)
-  invisible(x)
 }

@@ -310,6 +310,58 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   o
 }
 
+#' @rdname sgbst
+#' @export
+predict.sgbst <- function(object, newx, type = c("response", "link", "class"),
+                          ntree = NULL, ...) {
+  fn <- "predict.sgbst"
+  type <- .ckmarg("type", fn)
+  newx <- .lrnnew(newx, object$xi, fn)
+  ntree <- if (is.null(ntree)) {
+    object$ntree
+  } else {
+    .cknum(ntree, "ntree", fn, min = 0, max = object$ntree, whole = TRUE)
+  }
+  .bstprd(object, newx, type, ntree)
+}
+
+#' @rdname sgbst
+#' @export
+print.sgbst <- function(x, digits = 4L, ...) {
+  cat("Stochastic gradient boosting, ", x$fam,
+      if (x$fam == "quantile") paste0(" at ", x$alpha), ": ", x$ntree,
+      " trees of ", x$nsplit, " split", if (x$nsplit > 1L) "s",
+      ", shrinkage ", format(x$shr), "\n", sep = "")
+  cat("Mean training loss:", format(x$dev[x$ntree], digits = digits), "\n")
+  if (!is.null(x$cvtab)) {
+    cat("Cross-validated loss by setting (least over the trees):\n")
+    print(x$cvtab, digits = digits, row.names = FALSE)
+  }
+  cat("Relative influence (%):\n")
+  print(round(sort(x$infl, decreasing = TRUE), 2L))
+  invisible(x)
+}
+
+#' @rdname sgbst
+#' @export
+plot.sgbst <- function(x, ...) {
+  .pck(x, "sgbst", "dev")
+  y <- cbind(x$dev)
+  if (!is.null(x$cvpath)) {
+    k <- which(x$cvtab$nsplit == x$nsplit & x$cvtab$shr == x$shr)[1L]
+    cv <- x$cvpath[, k]
+    y <- cbind(c(x$dev, rep(NA, length(cv) - length(x$dev))), cv)
+  }
+  graphics::matplot(seq_len(nrow(y)), y, type = "l", lty = 1:2, col = 1,
+                    xlab = "Trees", ylab = "Mean loss", ...)
+  if (!is.null(x$cvpath)) {
+    graphics::abline(v = x$ntree, lty = 3)
+    graphics::legend("topright", c("training", "cross-validated"),
+                     lty = 1:2, bty = "n")
+  }
+  invisible(x)
+}
+
 #' The tuning arguments of sgbst(), checked: `alpha`, `shr`, `nsplit`,
 #' `bag`, and `ctl` = (ntree, 1, minnode, 10) for the kernel.
 #' @keywords internal
@@ -408,56 +460,4 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   }
   switch(object$fam, binomial = stats::plogis(f), poisson = exp(f),
          adaboost = stats::plogis(2 * f), f)
-}
-
-#' @rdname sgbst
-#' @export
-predict.sgbst <- function(object, newx, type = c("response", "link", "class"),
-                          ntree = NULL, ...) {
-  fn <- "predict.sgbst"
-  type <- .ckmarg("type", fn)
-  newx <- .lrnnew(newx, object$xi, fn)
-  ntree <- if (is.null(ntree)) {
-    object$ntree
-  } else {
-    .cknum(ntree, "ntree", fn, min = 0, max = object$ntree, whole = TRUE)
-  }
-  .bstprd(object, newx, type, ntree)
-}
-
-#' @rdname sgbst
-#' @export
-print.sgbst <- function(x, digits = 4L, ...) {
-  cat("Stochastic gradient boosting, ", x$fam,
-      if (x$fam == "quantile") paste0(" at ", x$alpha), ": ", x$ntree,
-      " trees of ", x$nsplit, " split", if (x$nsplit > 1L) "s",
-      ", shrinkage ", format(x$shr), "\n", sep = "")
-  cat("Mean training loss:", format(x$dev[x$ntree], digits = digits), "\n")
-  if (!is.null(x$cvtab)) {
-    cat("Cross-validated loss by setting (least over the trees):\n")
-    print(x$cvtab, digits = digits, row.names = FALSE)
-  }
-  cat("Relative influence (%):\n")
-  print(round(sort(x$infl, decreasing = TRUE), 2L))
-  invisible(x)
-}
-
-#' @rdname sgbst
-#' @export
-plot.sgbst <- function(x, ...) {
-  .pck(x, "sgbst", "dev")
-  y <- cbind(x$dev)
-  if (!is.null(x$cvpath)) {
-    k <- which(x$cvtab$nsplit == x$nsplit & x$cvtab$shr == x$shr)[1L]
-    cv <- x$cvpath[, k]
-    y <- cbind(c(x$dev, rep(NA, length(cv) - length(x$dev))), cv)
-  }
-  graphics::matplot(seq_len(nrow(y)), y, type = "l", lty = 1:2, col = 1,
-                    xlab = "Trees", ylab = "Mean loss", ...)
-  if (!is.null(x$cvpath)) {
-    graphics::abline(v = x$ntree, lty = 3)
-    graphics::legend("topright", c("training", "cross-validated"),
-                     lty = 1:2, bty = "n")
-  }
-  invisible(x)
 }

@@ -303,6 +303,37 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
   )
 }
 
+#' @export
+print.vodprp <- function(x, ...) {
+  w <- x[["win"]]
+  hm <- function(h) {
+    if (is.na(h)) return("NA")
+    m <- round(h * 60)
+    sprintf("%02d:%02d", m %/% 60, m %% 60)
+  }
+  cat("vodprp: window ", hm(w[["lo"]]), " to ", hm(w[["hi"]]),
+      " local time; ", w[["kept"]], " of ", w[["n"]], " stops kept (",
+      w[["light"]], " daylight, ", w[["dark"]], " dark), ", w[["twil"]],
+      " in twilight, ", w[["outside"]], " outside, ", w[["miss"]],
+      " missing\n", sep = "")
+  if (isTRUE(w[["midn"]] > 0.01)) {
+    cat(format(signif(100 * w[["midn"]], 3)),
+        "% of the times are exactly 0:00\n", sep = "")
+  }
+  o <- x[["or"]]
+  if (is.null(o)) {
+    cat("no stop in the window in daylight or darkness: check `tz`,",
+        "`lat` and `lon`\n")
+    return(invisible(x))
+  }
+  o[-(1:2)] <- lapply(o[-(1:2)], signif, 4)
+  cat("daylight over darkness odds ratio against the reference (adj: by",
+      "clock time):\n")
+  print(o[c("group", "ref", "raw", "rlo", "rhi", "adj", "lo", "hi", "p")],
+        row.names = FALSE)
+  invisible(x)
+}
+
 #' The stops: Julian day at 0 h UTC of the date, clock hours, group,
 #' place and offset from UTC, one of each per stop (missing date, time
 #' and group kept as NA).
@@ -643,35 +674,4 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
         2 * stats::pnorm(-abs(b / se)))
   }
   out
-}
-
-#' @export
-print.vodprp <- function(x, ...) {
-  w <- x[["win"]]
-  hm <- function(h) {
-    if (is.na(h)) return("NA")
-    m <- round(h * 60)
-    sprintf("%02d:%02d", m %/% 60, m %% 60)
-  }
-  cat("vodprp: window ", hm(w[["lo"]]), " to ", hm(w[["hi"]]),
-      " local time; ", w[["kept"]], " of ", w[["n"]], " stops kept (",
-      w[["light"]], " daylight, ", w[["dark"]], " dark), ", w[["twil"]],
-      " in twilight, ", w[["outside"]], " outside, ", w[["miss"]],
-      " missing\n", sep = "")
-  if (isTRUE(w[["midn"]] > 0.01)) {
-    cat(format(signif(100 * w[["midn"]], 3)),
-        "% of the times are exactly 0:00\n", sep = "")
-  }
-  o <- x[["or"]]
-  if (is.null(o)) {
-    cat("no stop in the window in daylight or darkness: check `tz`,",
-        "`lat` and `lon`\n")
-    return(invisible(x))
-  }
-  o[-(1:2)] <- lapply(o[-(1:2)], signif, 4)
-  cat("daylight over darkness odds ratio against the reference (adj: by",
-      "clock time):\n")
-  print(o[c("group", "ref", "raw", "rlo", "rhi", "adj", "lo", "hi", "p")],
-        row.names = FALSE)
-  invisible(x)
 }

@@ -1,55 +1,6 @@
 # Risk-assessment family (rsk): the accuracy-fairness frontier over rules
 # with a cut (and a probability at the cut) for each group.
 
-#' A position as a reference count k, rounded to the nearest whole count
-#' when within rounding error of it.
-#' @noRd
-.rkrk <- function(k, m) {
-  if (abs(k - round(k)) < 1e-9 * max(1, m)) round(k) else k
-}
-
-#' The best rule of one group (path p with vertex costs cv) whose rate
-#' lies in [lo, hi]: the cost FP + ratio FN at the candidate positions (the
-#' first point at rate lo, the vertices after it, the last point at rate
-#' hi), the first least. Returns tau and the cost.
-#' @noRd
-.rkbest <- function(p, lo, hi, ratio) {
-  m <- p$mr
-  ta <- .rktau(p, .rkrk(lo * m, m), TRUE)
-  tb <- .rktau(p, .rkrk(hi * m, m), FALSE)
-  v <- seq_along(p$rr) - 1L
-  iv <- v > ta & v < tb
-  ce <- function(t) {
-    r <- .rkrq(p, t)
-    r[["fp"]] + ratio * (p$np - r[["tp"]])
-  }
-  tau <- c(ta, v[iv], tb)
-  cst <- c(ce(ta), p$cv[iv], ce(tb))
-  k <- which.min(cst)
-  c(tau = tau[k], cost = cst[k])
-}
-
-#' The least total cost over groups when every group's rate lies in
-#' [a, a + d], over the candidate values of a; returns a and each group's
-#' tau.
-#' @noRd
-.rkfr1 <- function(ps, d, ratio) {
-  if (d >= 1) {
-    b <- vapply(ps, .rkbest, numeric(2), lo = 0, hi = 1, ratio = ratio)
-    return(list(a = 0, tau = b[1L, ], cost = sum(b[2L, ])))
-  }
-  rv <- unlist(lapply(ps, function(p) p$rr / p$mr))
-  a <- sort(unique(c(0, 1 - d, rv, rv - d)))
-  a <- a[a >= 0 & a <= 1 - d]
-  f <- vapply(a, function(x) {
-    sum(vapply(ps, function(p) .rkbest(p, x, x + d, ratio)[[2L]], 0))
-  }, 0)
-  k <- which.min(f)
-  b <- vapply(ps, .rkbest, numeric(2), lo = a[k], hi = a[k] + d,
-              ratio = ratio)
-  list(a = a[k], tau = b[1L, ], cost = sum(b[2L, ]))
-}
-
 #' The accuracy and fairness trade-off of cut-offs by group
 #'
 #' For each tolerated gap \eqn{\delta}{d} between groups in a chosen rate
@@ -222,6 +173,71 @@ fairfr <- function(score, y = NULL, grp = NULL,
   out
 }
 
+#' @param x A result of `fairfr()`.
+#' @param digits The number of significant digits printed.
+#' @param ... Not used.
+#' @rdname fairfr
+#' @export
+print.fairfr <- function(x, digits = 4, ...) {
+  cat(sprintf("Least cost (ratio %s) by tolerated gap in %s\n",
+              format(x$ratio, digits = digits), x$crit))
+  print(x$front, digits = digits, row.names = FALSE)
+  if (!is.null(x$tot)) {
+    cat("Policies:\n")
+    print(x$tot, digits = digits, row.names = FALSE)
+  }
+  invisible(x)
+}
+
+#' A position as a reference count k, rounded to the nearest whole count
+#' when within rounding error of it.
+#' @noRd
+.rkrk <- function(k, m) {
+  if (abs(k - round(k)) < 1e-9 * max(1, m)) round(k) else k
+}
+
+#' The best rule of one group (path p with vertex costs cv) whose rate
+#' lies in [lo, hi]: the cost FP + ratio FN at the candidate positions (the
+#' first point at rate lo, the vertices after it, the last point at rate
+#' hi), the first least. Returns tau and the cost.
+#' @noRd
+.rkbest <- function(p, lo, hi, ratio) {
+  m <- p$mr
+  ta <- .rktau(p, .rkrk(lo * m, m), TRUE)
+  tb <- .rktau(p, .rkrk(hi * m, m), FALSE)
+  v <- seq_along(p$rr) - 1L
+  iv <- v > ta & v < tb
+  ce <- function(t) {
+    r <- .rkrq(p, t)
+    r[["fp"]] + ratio * (p$np - r[["tp"]])
+  }
+  tau <- c(ta, v[iv], tb)
+  cst <- c(ce(ta), p$cv[iv], ce(tb))
+  k <- which.min(cst)
+  c(tau = tau[k], cost = cst[k])
+}
+
+#' The least total cost over groups when every group's rate lies in
+#' [a, a + d], over the candidate values of a; returns a and each group's
+#' tau.
+#' @noRd
+.rkfr1 <- function(ps, d, ratio) {
+  if (d >= 1) {
+    b <- vapply(ps, .rkbest, numeric(2), lo = 0, hi = 1, ratio = ratio)
+    return(list(a = 0, tau = b[1L, ], cost = sum(b[2L, ])))
+  }
+  rv <- unlist(lapply(ps, function(p) p$rr / p$mr))
+  a <- sort(unique(c(0, 1 - d, rv, rv - d)))
+  a <- a[a >= 0 & a <= 1 - d]
+  f <- vapply(a, function(x) {
+    sum(vapply(ps, function(p) .rkbest(p, x, x + d, ratio)[[2L]], 0))
+  }, 0)
+  k <- which.min(f)
+  b <- vapply(ps, .rkbest, numeric(2), lo = a[k], hi = a[k] + d,
+              ratio = ratio)
+  list(a = a[k], tau = b[1L, ], cost = sum(b[2L, ]))
+}
+
 #' One row of the frontier and its rule, at gap d.
 #' @noRd
 .rkfrrow <- function(ps, ix, d, ratio, crit, a, g) {
@@ -291,20 +307,4 @@ fairfr <- function(score, y = NULL, grp = NULL,
   list(pol = pol, tot = data.frame(policy = names(ps), loss = unname(ls),
                                    diff = unname(ls - ls[[1L]]),
                                    stringsAsFactors = FALSE))
-}
-
-#' @param x A result of `fairfr()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
-#' @rdname fairfr
-#' @export
-print.fairfr <- function(x, digits = 4, ...) {
-  cat(sprintf("Least cost (ratio %s) by tolerated gap in %s\n",
-              format(x$ratio, digits = digits), x$crit))
-  print(x$front, digits = digits, row.names = FALSE)
-  if (!is.null(x$tot)) {
-    cat("Policies:\n")
-    print(x$tot, digits = digits, row.names = FALSE)
-  }
-  invisible(x)
 }

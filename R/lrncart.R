@@ -288,6 +288,91 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
   .cartobj(r, a, xi[-1L], rule, newx)
 }
 
+#' @rdname cartr
+#' @export
+predict.cartr <- function(object, newx, type = c("class", "prob", "node"),
+                          cp = NULL, ...) {
+  fn <- "predict.cartr"
+  type <- .ckmarg("type", fn)
+  newx <- .lrnnew(newx, .lrxi(object$mdl), fn)
+  cp <- if (is.null(cp)) object$cp else .cknum(cp, "cp", fn, min = 0)
+  .cartprd(object, newx, type, cp)
+}
+
+#' @rdname cartr
+#' @export
+print.cartr <- function(x, digits = 4L, ...) {
+  d <- x$tree
+  reg <- x$type == "reg"
+  cat(if (reg) "Regression" else "Classification", "tree:",
+      sum(d$var == "<leaf>"), "leaves, cp", format(x$cp, digits = digits),
+      "\n")
+  cat("node) split, n, risk, forecast", if (!reg) "(class shares)", "\n")
+  s <- .cartsub(x$mdl, x$cp)
+  k <- which(s$keep)
+  dep <- floor(log2(d$node))
+  lab <- rep("root", nrow(d))
+  pk <- match(s$par[k], k)
+  for (i in seq_along(k)[-1L]) {
+    p <- pk[i]
+    lf <- d$node[i] %% 2 == 0
+    lab[i] <- if (is.na(d$left[p])) {
+      paste(d$var[p], if (lf) "<=" else ">", format(d$cut[p], digits = digits))
+    } else {
+      paste0(d$var[p], if (lf) " in {" else " not in {", d$left[p], "}")
+    }
+  }
+  for (i in seq_along(k)) {
+    sh <- ""
+    if (!reg) {
+      sh <- paste0(" (", paste(format(unlist(d[i, x$mdl$lev]), digits = 3L),
+                               collapse = " "), ")")
+    }
+    cat(strrep("  ", dep[i]), format(d$node[i]), ") ", lab[i], ", ",
+        d$n[i], ", ", format(d$risk[i], digits = digits), ", ",
+        format(d$yval[i], digits = digits), sh,
+        if (d$var[i] == "<leaf>") " *", "\n", sep = "")
+  }
+  invisible(x)
+}
+
+#' @rdname cartr
+#' @export
+plot.cartr <- function(x, digits = 3L, ...) {
+  .pck(x, "cartr", c("tree", "mdl", "cp"))
+  d <- x$tree
+  s <- .cartsub(x$mdl, x$cp)
+  k <- which(s$keep)
+  pk <- match(s$par[k], k)
+  lf <- d$var == "<leaf>"
+  n <- nrow(d)
+  # leaves evenly spaced in their order; a split above the middle of its
+  # children; height by depth
+  xs <- numeric(n)
+  xs[lf] <- seq_len(sum(lf))
+  for (i in rev(seq_len(n))) {
+    if (!lf[i]) xs[i] <- mean(xs[which(pk == i)])
+  }
+  ys <- -floor(log2(d$node))
+  op <- graphics::par(mar = c(1, 1, 2, 1), xpd = NA)
+  on.exit(graphics::par(op), add = TRUE)
+  plot(xs, ys, type = "n", axes = FALSE, xlab = "", ylab = "",
+       xlim = c(0.5, sum(lf) + 0.5), ylim = c(min(ys) - 0.5, 0.3), ...)
+  for (i in seq_len(n)[-1L]) {
+    graphics::segments(xs[pk[i]], ys[pk[i]], xs[i], ys[pk[i]])
+    graphics::segments(xs[i], ys[pk[i]], xs[i], ys[i])
+  }
+  graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
+                 ifelse(is.na(d$left[!lf]),
+                        paste(d$var[!lf], "<=",
+                              format(d$cut[!lf], digits = digits)),
+                        paste0(d$var[!lf], " in {", d$left[!lf], "}")))
+  graphics::text(xs[lf], ys[lf], pos = 1, cex = 0.8,
+                 paste0(format(d$yval[lf], digits = digits), "\nn=",
+                        d$n[lf]))
+  invisible(x)
+}
+
 #' The outcome, weights, priors and losses of cartr(), checked.
 #' @noRd
 .cartck <- function(x, y, w, prior, loss, fn) {
@@ -481,89 +566,4 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
     return(m$prob[at, , drop = FALSE])
   }
   factor(m$lev[m$yval[at] + 1L], levels = m$lev)
-}
-
-#' @rdname cartr
-#' @export
-predict.cartr <- function(object, newx, type = c("class", "prob", "node"),
-                          cp = NULL, ...) {
-  fn <- "predict.cartr"
-  type <- .ckmarg("type", fn)
-  newx <- .lrnnew(newx, .lrxi(object$mdl), fn)
-  cp <- if (is.null(cp)) object$cp else .cknum(cp, "cp", fn, min = 0)
-  .cartprd(object, newx, type, cp)
-}
-
-#' @rdname cartr
-#' @export
-print.cartr <- function(x, digits = 4L, ...) {
-  d <- x$tree
-  reg <- x$type == "reg"
-  cat(if (reg) "Regression" else "Classification", "tree:",
-      sum(d$var == "<leaf>"), "leaves, cp", format(x$cp, digits = digits),
-      "\n")
-  cat("node) split, n, risk, forecast", if (!reg) "(class shares)", "\n")
-  s <- .cartsub(x$mdl, x$cp)
-  k <- which(s$keep)
-  dep <- floor(log2(d$node))
-  lab <- rep("root", nrow(d))
-  pk <- match(s$par[k], k)
-  for (i in seq_along(k)[-1L]) {
-    p <- pk[i]
-    lf <- d$node[i] %% 2 == 0
-    lab[i] <- if (is.na(d$left[p])) {
-      paste(d$var[p], if (lf) "<=" else ">", format(d$cut[p], digits = digits))
-    } else {
-      paste0(d$var[p], if (lf) " in {" else " not in {", d$left[p], "}")
-    }
-  }
-  for (i in seq_along(k)) {
-    sh <- ""
-    if (!reg) {
-      sh <- paste0(" (", paste(format(unlist(d[i, x$mdl$lev]), digits = 3L),
-                               collapse = " "), ")")
-    }
-    cat(strrep("  ", dep[i]), format(d$node[i]), ") ", lab[i], ", ",
-        d$n[i], ", ", format(d$risk[i], digits = digits), ", ",
-        format(d$yval[i], digits = digits), sh,
-        if (d$var[i] == "<leaf>") " *", "\n", sep = "")
-  }
-  invisible(x)
-}
-
-#' @rdname cartr
-#' @export
-plot.cartr <- function(x, digits = 3L, ...) {
-  .pck(x, "cartr", c("tree", "mdl", "cp"))
-  d <- x$tree
-  s <- .cartsub(x$mdl, x$cp)
-  k <- which(s$keep)
-  pk <- match(s$par[k], k)
-  lf <- d$var == "<leaf>"
-  n <- nrow(d)
-  # leaves evenly spaced in their order; a split above the middle of its
-  # children; height by depth
-  xs <- numeric(n)
-  xs[lf] <- seq_len(sum(lf))
-  for (i in rev(seq_len(n))) {
-    if (!lf[i]) xs[i] <- mean(xs[which(pk == i)])
-  }
-  ys <- -floor(log2(d$node))
-  op <- graphics::par(mar = c(1, 1, 2, 1), xpd = NA)
-  on.exit(graphics::par(op), add = TRUE)
-  plot(xs, ys, type = "n", axes = FALSE, xlab = "", ylab = "",
-       xlim = c(0.5, sum(lf) + 0.5), ylim = c(min(ys) - 0.5, 0.3), ...)
-  for (i in seq_len(n)[-1L]) {
-    graphics::segments(xs[pk[i]], ys[pk[i]], xs[i], ys[pk[i]])
-    graphics::segments(xs[i], ys[pk[i]], xs[i], ys[i])
-  }
-  graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
-                 ifelse(is.na(d$left[!lf]),
-                        paste(d$var[!lf], "<=",
-                              format(d$cut[!lf], digits = digits)),
-                        paste0(d$var[!lf], " in {", d$left[!lf], "}")))
-  graphics::text(xs[lf], ys[lf], pos = 1, cex = 0.8,
-                 paste0(format(d$yval[lf], digits = digits), "\nn=",
-                        d$n[lf]))
-  invisible(x)
 }

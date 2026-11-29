@@ -1,69 +1,3 @@
-# The effect score of each row, G1 - G0, from the nuisances, a two-column
-# score matrix or a vector of effect scores.
-.pqdf <- function(fn, y, d, m1, m0, ps, score) {
-  score <- .pqdml(fn, score)
-  if (!is.null(score) && !is.matrix(score)) {
-    return(as.vector(.cknum(score, "score", fn, scalar = FALSE)))
-  }
-  g <- .pqsc(fn, y, d, m1, m0, ps, score)
-  if (ncol(g) != 2L) {
-    .ckstop(fn, "`score` must have two columns (untreated, treated) %s",
-            "or be a vector of effect scores")
-  }
-  g[, 2L] - g[, 1L]
-}
-
-# A numeric design from a matrix or data frame of numeric columns, with
-# column names; n rows.
-.pqx <- function(fn, x, n, what = "x") {
-  if (is.data.frame(x)) {
-    ok <- vapply(x, function(v) is.numeric(v) || is.logical(v), NA)
-    if (!all(ok)) {
-      .ckstop(fn, "column `%s` of `%s` is not numeric: code it as numbers",
-              names(x)[!ok][1L], what)
-    }
-    x <- as.matrix(x)
-  }
-  nm <- colnames(x)
-  if (is.null(dim(x))) x <- matrix(x, ncol = 1L)
-  if (is.logical(x)) x <- x + 0
-  x <- .cknum(x, what, fn, scalar = FALSE)
-  if (!is.na(n) && nrow(x) != n) {
-    .ckstop(fn, "`%s` must have one row per observation, %d", what, n)
-  }
-  if (is.null(nm)) nm <- paste0(what, seq_len(ncol(x)))
-  colnames(x) <- nm
-  x
-}
-
-# Least squares with the HC3 covariance; refuses a rank-deficient design
-# by the name of the first redundant column and a leverage of 1.
-.pqols <- function(fn, x, y) {
-  n <- nrow(x)
-  p <- ncol(x)
-  if (n <= p) {
-    .ckstop(fn, "%d rows cannot fit %d coefficients: more rows are needed",
-            n, p)
-  }
-  q <- qr(x, tol = 1e-10)
-  if (q$rank < p) {
-    .ckstop(fn, "column `%s` is constant or a combination of the others",
-            colnames(x)[q$pivot[q$rank + 1L]])
-  }
-  b <- qr.coef(q, y)
-  u <- y - as.vector(x %*% b)
-  h <- rowSums(qr.Q(q)^2)
-  if (any(h > 1 - 1e-10)) {
-    .ckstop(fn, "row %d alone determines a coefficient (leverage 1): %s",
-            which.max(h), "HC3 is not defined")
-  }
-  xi <- chol2inv(qr.R(q))
-  xw <- x * (u / (1 - h))
-  v <- xi %*% crossprod(xw) %*% xi
-  dimnames(v) <- list(colnames(x), colnames(x))
-  list(coef = b, vcov = v, se = sqrt(diag(v)), res = u, h = h, df = n - p)
-}
-
 #' Best linear projection of the conditional average treatment effect
 #'
 #' Summarises how the effect of a 0/1 treatment varies with chosen
@@ -205,4 +139,70 @@ print.blproj <- function(x, ...) {
       " rows, HC3 standard errors\n", sep = "")
   print(x[["coef"]], row.names = FALSE, digits = 4)
   invisible(x)
+}
+
+# The effect score of each row, G1 - G0, from the nuisances, a two-column
+# score matrix or a vector of effect scores.
+.pqdf <- function(fn, y, d, m1, m0, ps, score) {
+  score <- .pqdml(fn, score)
+  if (!is.null(score) && !is.matrix(score)) {
+    return(as.vector(.cknum(score, "score", fn, scalar = FALSE)))
+  }
+  g <- .pqsc(fn, y, d, m1, m0, ps, score)
+  if (ncol(g) != 2L) {
+    .ckstop(fn, "`score` must have two columns (untreated, treated) %s",
+            "or be a vector of effect scores")
+  }
+  g[, 2L] - g[, 1L]
+}
+
+# A numeric design from a matrix or data frame of numeric columns, with
+# column names; n rows.
+.pqx <- function(fn, x, n, what = "x") {
+  if (is.data.frame(x)) {
+    ok <- vapply(x, function(v) is.numeric(v) || is.logical(v), NA)
+    if (!all(ok)) {
+      .ckstop(fn, "column `%s` of `%s` is not numeric: code it as numbers",
+              names(x)[!ok][1L], what)
+    }
+    x <- as.matrix(x)
+  }
+  nm <- colnames(x)
+  if (is.null(dim(x))) x <- matrix(x, ncol = 1L)
+  if (is.logical(x)) x <- x + 0
+  x <- .cknum(x, what, fn, scalar = FALSE)
+  if (!is.na(n) && nrow(x) != n) {
+    .ckstop(fn, "`%s` must have one row per observation, %d", what, n)
+  }
+  if (is.null(nm)) nm <- paste0(what, seq_len(ncol(x)))
+  colnames(x) <- nm
+  x
+}
+
+# Least squares with the HC3 covariance; refuses a rank-deficient design
+# by the name of the first redundant column and a leverage of 1.
+.pqols <- function(fn, x, y) {
+  n <- nrow(x)
+  p <- ncol(x)
+  if (n <= p) {
+    .ckstop(fn, "%d rows cannot fit %d coefficients: more rows are needed",
+            n, p)
+  }
+  q <- qr(x, tol = 1e-10)
+  if (q$rank < p) {
+    .ckstop(fn, "column `%s` is constant or a combination of the others",
+            colnames(x)[q$pivot[q$rank + 1L]])
+  }
+  b <- qr.coef(q, y)
+  u <- y - as.vector(x %*% b)
+  h <- rowSums(qr.Q(q)^2)
+  if (any(h > 1 - 1e-10)) {
+    .ckstop(fn, "row %d alone determines a coefficient (leverage 1): %s",
+            which.max(h), "HC3 is not defined")
+  }
+  xi <- chol2inv(qr.R(q))
+  xw <- x * (u / (1 - h))
+  v <- xi %*% crossprod(xw) %*% xi
+  dimnames(v) <- list(colnames(x), colnames(x))
+  list(coef = b, vcov = v, se = sqrt(diag(v)), res = u, h = h, df = n - p)
 }

@@ -157,23 +157,6 @@ mlpfit <- function(x, y, size = 2, fam = c("gaussian", "binomial"),
   o
 }
 
-#' The outcome of mlpfit() and bartfx(): 0/1 with the two classes for
-#' "binomial", numbers otherwise.
-#' @noRd
-.mlpy <- function(y, fam, n, fn) {
-  if (fam == "binomial") {
-    cl <- .lrncls(y, n, fn)
-    if (length(cl$lev) != 2L) .ckstop(fn, "`y` must have two classes")
-    return(list(y = as.numeric(cl$k), lev = cl$lev))
-  }
-  if (!is.numeric(y) || is.factor(y)) .ckstop(fn, "`y` must be numbers")
-  y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
-  if (length(y) != n) {
-    .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
-  }
-  list(y = y, lev = NULL)
-}
-
 #' @rdname mlpfit
 #' @export
 predict.mlpfit <- function(object, newx, type = c("response", "class"),
@@ -200,4 +183,21 @@ print.mlpfit <- function(x, digits = 4L, ...) {
       format(x$value, digits = digits), " after ", x$iter, " iterations",
       if (!x$conv) " (no convergence)", "\n", sep = "")
   invisible(x)
+}
+
+#' The outcome of mlpfit() and bartfx(): 0/1 with the two classes for
+#' "binomial", numbers otherwise.
+#' @noRd
+.mlpy <- function(y, fam, n, fn) {
+  if (fam == "binomial") {
+    cl <- .lrncls(y, n, fn)
+    if (length(cl$lev) != 2L) .ckstop(fn, "`y` must have two classes")
+    return(list(y = as.numeric(cl$k), lev = cl$lev))
+  }
+  if (!is.numeric(y) || is.factor(y)) .ckstop(fn, "`y` must be numbers")
+  y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
+  if (length(y) != n) {
+    .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
+  }
+  list(y = y, lev = NULL)
 }

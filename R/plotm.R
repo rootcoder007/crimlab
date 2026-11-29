@@ -1054,120 +1054,6 @@ plot.kscan <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   invisible(k)
 }
 
-#' the event-time estimates of an event study or a staggered design
-#' @noRd
-.pev <- function(x) {
-  d <- if (inherits(x, "stgdid")) x$dynamic else x$est
-  d[, c("evtm", "est", "lo", "hi")]
-}
-
-#' the colours of a treated path and its comparison: the caller's, the
-#' palette asked for, or else both black, told apart by the line type
-#' @noRd
-.ptwo <- function(col, pal) {
-  if (is.null(col) && is.null(pal) && .popt()$palette == "grey") {
-    return(c("#000000", "#000000"))
-  }
-  .pcols(2L, col, pal)
-}
-
-#' where the adoption falls on a path: halfway between the last period
-#' before it and the first after. The periods before are those with a time
-#' weight (synthetic difference in differences) or, for a synthetic control,
-#' those up to the last one fitted; NULL when the result does not say
-#' @noRd
-.padopt <- function(p, timew = NULL) {
-  t <- sort(unique(p$time))
-  pre <- if (is.null(timew)) attr(p, "pre") else timew[[1L]]
-  pre <- suppressWarnings(as.numeric(pre))
-  if (!length(pre) || anyNA(pre)) {
-    return(NULL)
-  }
-  after <- t[t > max(pre)]
-  if (!length(after)) {
-    return(NULL)
-  }
-  (max(pre) + min(after)) / 2
-}
-
-#' paths over the periods with a dotted line at the adoption: plain lines,
-#' or with a point mark on every period when the caller gives type = "o"
-#' @noRd
-.ppaths <- function(t, ys, main, ylab, cl, vref, ..., type = "l") {
-  .pany(type, c("l", "o"), "type")
-  .plines(t, ys, main, "Period", ylab, cl, type = type, vref = vref, ...)
-}
-
-#' the permuted statistics of each outcome, with the observed one
-#' @noRd
-.pperm <- function(r, nul, main, fill, type, ...) {
-  if (!is.matrix(nul) || ncol(nul) != nrow(r)) {
-    stop("plot: this wcbx result holds no permuted statistics.",
-         call. = FALSE)
-  }
-  main <- .pmain(main, "")
-  op <- .ppanels(nrow(r))
-  on.exit(graphics::par(op), add = TRUE)
-  for (j in seq_len(nrow(r))) {
-    z <- nul[, j]
-    ttl <- sprintf("%s (p = %.3g)", r$outcome[j], r$p[j])
-    .phist(z[is.finite(z)], r$stat[j], if (nzchar(main)) main else ttl,
-           "Permuted statistic", type, fill, ...)
-  }
-  invisible(r)
-}
-
-
-#' the Goodman-Bacon panel: each 2 x 2 comparison by its weight, with a line
-#' at the two-way estimate they average to
-#' @noRd
-.pbacon <- function(b, est, col, pal, ...) {
-  g <- factor(b$type, levels = unique(b$type))
-  cl <- .pcols(nlevels(g), col, pal)
-  .ppar()
-  # room on the right for the heaviest comparison, and above the points
-  # for the key, which then covers none of them
-  xr <- .prange(b$weight, 0)
-  yr <- .prange(b$est, est)
-  .pfrm(xr + c(0, 0.06) * diff(xr),
-        yr + c(-0.08, 0.2 * (nlevels(g) + 1L)) * diff(yr),
-        "Bacon decomposition", "Weight",
-        "2 x 2 difference-in-differences estimate", ...)
-  graphics::abline(h = est, lwd = 1.5)
-  graphics::mtext(sprintf("Two-way estimate (line) = %.4g", est),
-                  side = 3, line = 0.2, cex = 0.8)
-  graphics::points(b$weight, b$est, col = cl[g], pch = .ppch(g), cex = 1.3)
-  .pkey("topleft", levels(g), cl, pch = .ppch(seq_len(nlevels(g))))
-  b
-}
-
-#' the estimates with each unit left out, as a histogram with a summary
-#' @noRd
-.ploohist <- function(l, r, main, col, pal, ...) {
-  e <- l$est[is.finite(l$est)]
-  .phist(e, r$est[1L], .pmain(main, "Leave-one-out sensitivity"),
-         "Estimate leaving one unit out", "hist", .pfill(col, pal),
-         note = c(sprintf("N = %d", length(e)),
-                  sprintf("Range: [%.3g, %.3g]", min(e), max(e)),
-                  sprintf("Mean %.3g, SD %.2g", mean(e), stats::sd(e)),
-                  sprintf("Full sample = %.3g", r$est[1L])), ...)
-  list(r[1L, , drop = FALSE], l)
-}
-
-#' the same estimates, each with its interval under the one from all units
-#' @noRd
-.ploodots <- function(l, r, level, main, col, pal, ...) {
-  z <- stats::qnorm(1 - (1 - level) / 2)
-  d <- .pdots(c("all units", paste("without", l$unit)),
-              c(r$est[1L], l$est), c(r$lo[1L], l$est - z * l$se),
-              c(r$hi[1L], l$est + z * l$se),
-              .pmain(main, "Estimate, each unit left out"), "Effect",
-              col, pal, ref = r$est[1L],
-              grp = rep(c("all units", "one left out"), c(1L, nrow(l))),
-              key = FALSE, ...)
-  list(d[1L, , drop = FALSE], d[-1L, , drop = FALSE])
-}
-
 # ---- explanations, paths -----------------------------------------------------
 
 #' @rdname plotm
@@ -1278,6 +1164,119 @@ plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     d$cv <- data.frame(loglambda = ll, cvm = x$cvm, lo = lo, hi = hi)
   }
   invisible(d)
+}
+
+#' the event-time estimates of an event study or a staggered design
+#' @noRd
+.pev <- function(x) {
+  d <- if (inherits(x, "stgdid")) x$dynamic else x$est
+  d[, c("evtm", "est", "lo", "hi")]
+}
+
+#' the colours of a treated path and its comparison: the caller's, the
+#' palette asked for, or else both black, told apart by the line type
+#' @noRd
+.ptwo <- function(col, pal) {
+  if (is.null(col) && is.null(pal) && .popt()$palette == "grey") {
+    return(c("#000000", "#000000"))
+  }
+  .pcols(2L, col, pal)
+}
+
+#' where the adoption falls on a path: halfway between the last period
+#' before it and the first after. The periods before are those with a time
+#' weight (synthetic difference in differences) or, for a synthetic control,
+#' those up to the last one fitted; NULL when the result does not say
+#' @noRd
+.padopt <- function(p, timew = NULL) {
+  t <- sort(unique(p$time))
+  pre <- if (is.null(timew)) attr(p, "pre") else timew[[1L]]
+  pre <- suppressWarnings(as.numeric(pre))
+  if (!length(pre) || anyNA(pre)) {
+    return(NULL)
+  }
+  after <- t[t > max(pre)]
+  if (!length(after)) {
+    return(NULL)
+  }
+  (max(pre) + min(after)) / 2
+}
+
+#' paths over the periods with a dotted line at the adoption: plain lines,
+#' or with a point mark on every period when the caller gives type = "o"
+#' @noRd
+.ppaths <- function(t, ys, main, ylab, cl, vref, ..., type = "l") {
+  .pany(type, c("l", "o"), "type")
+  .plines(t, ys, main, "Period", ylab, cl, type = type, vref = vref, ...)
+}
+
+#' the permuted statistics of each outcome, with the observed one
+#' @noRd
+.pperm <- function(r, nul, main, fill, type, ...) {
+  if (!is.matrix(nul) || ncol(nul) != nrow(r)) {
+    stop("plot: this wcbx result holds no permuted statistics.",
+         call. = FALSE)
+  }
+  main <- .pmain(main, "")
+  op <- .ppanels(nrow(r))
+  on.exit(graphics::par(op), add = TRUE)
+  for (j in seq_len(nrow(r))) {
+    z <- nul[, j]
+    ttl <- sprintf("%s (p = %.3g)", r$outcome[j], r$p[j])
+    .phist(z[is.finite(z)], r$stat[j], if (nzchar(main)) main else ttl,
+           "Permuted statistic", type, fill, ...)
+  }
+  invisible(r)
+}
+
+#' the Goodman-Bacon panel: each 2 x 2 comparison by its weight, with a line
+#' at the two-way estimate they average to
+#' @noRd
+.pbacon <- function(b, est, col, pal, ...) {
+  g <- factor(b$type, levels = unique(b$type))
+  cl <- .pcols(nlevels(g), col, pal)
+  .ppar()
+  # room on the right for the heaviest comparison, and above the points
+  # for the key, which then covers none of them
+  xr <- .prange(b$weight, 0)
+  yr <- .prange(b$est, est)
+  .pfrm(xr + c(0, 0.06) * diff(xr),
+        yr + c(-0.08, 0.2 * (nlevels(g) + 1L)) * diff(yr),
+        "Bacon decomposition", "Weight",
+        "2 x 2 difference-in-differences estimate", ...)
+  graphics::abline(h = est, lwd = 1.5)
+  graphics::mtext(sprintf("Two-way estimate (line) = %.4g", est),
+                  side = 3, line = 0.2, cex = 0.8)
+  graphics::points(b$weight, b$est, col = cl[g], pch = .ppch(g), cex = 1.3)
+  .pkey("topleft", levels(g), cl, pch = .ppch(seq_len(nlevels(g))))
+  b
+}
+
+#' the estimates with each unit left out, as a histogram with a summary
+#' @noRd
+.ploohist <- function(l, r, main, col, pal, ...) {
+  e <- l$est[is.finite(l$est)]
+  .phist(e, r$est[1L], .pmain(main, "Leave-one-out sensitivity"),
+         "Estimate leaving one unit out", "hist", .pfill(col, pal),
+         note = c(sprintf("N = %d", length(e)),
+                  sprintf("Range: [%.3g, %.3g]", min(e), max(e)),
+                  sprintf("Mean %.3g, SD %.2g", mean(e), stats::sd(e)),
+                  sprintf("Full sample = %.3g", r$est[1L])), ...)
+  list(r[1L, , drop = FALSE], l)
+}
+
+#' the same estimates, each with its interval under the one from all units
+#' @noRd
+.ploodots <- function(l, r, level, main, col, pal, ...) {
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  d <- .pdots(c("all units", paste("without", l$unit)),
+              c(r$est[1L], l$est), c(r$lo[1L], l$est - z * l$se),
+              c(r$hi[1L], l$est + z * l$se),
+              .pmain(main, "Estimate, each unit left out"), "Effect",
+              col, pal, ref = r$est[1L],
+              grp = rep(c("all units", "one left out"), c(1L, nrow(l))),
+              key = FALSE, ...)
+  list(d[1L, , drop = FALSE], d[-1L, , drop = FALSE])
 }
 
 #' plot.smdbal(type = "hist"): the covariates (weighted by data$w) and the
