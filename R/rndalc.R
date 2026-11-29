@@ -21,7 +21,7 @@
 #' timestamped before enrolment) is left to other tools.
 #'
 #' @details
-#' \strong{Formally.} With arms \eqn{a = 1, \dots, K}{a = 1, ..., K},
+#' \strong{Notation.} With arms \eqn{a = 1, \dots, K}{a = 1, ..., K},
 #' ratio \eqn{(r_1, \dots, r_K)}{(r_1, ..., r_K)}, \eqn{R = \sum_a
 #' r_a}{R = sum r_a} and block sizes \eqn{B = \{b_1, \dots, b_q\}}{B =
 #' {b_1, ..., b_q}} (each a multiple of \eqn{R}): simple randomisation
@@ -36,6 +36,17 @@
 #' r_a / r_c| <= r_a max(B) / R} (at most one incomplete block). Strata
 #' are filled in the order given, each with its own blocks, all from one
 #' stream of the generator.
+#'
+#' \strong{Algorithm.} One xorshift64* stream from `seed`; a block size
+#' is an unbiased draw from \eqn{\{1, \dots, q\}}{{1, ..., q}}, the
+#' order a Fisher-Yates shuffle of the multiset, simple allocation the
+#' arm whose cumulative share \eqn{\sum_{a' \le a} r_{a'} / R}{sum_(a' <=
+#' a) r_a' / R} first exceeds a uniform draw; \eqn{O(n)}.
+#'
+#' \strong{Assumptions.} The list is valid randomisation only if it is
+#' used in its order, kept from those who enrol, and not regenerated with
+#' another seed after a look at it; the balance bound assumes the strata
+#' are filled as listed.
 #'
 #' \strong{Not done.} No minimisation or other covariate-adaptive
 #' allocation, no response-adaptive allocation, and no concealment: the
