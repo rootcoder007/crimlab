@@ -323,10 +323,11 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' Torgerson scaling: the leading eigenvectors of the double-centred
 #' squared distances ([dblctr()]), each scaled by the square root of its
 #' eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
-#' the kept positive eigenvalues over the sum of all absolute ones; the
-#' stress is the square root of the raw stress normalised by the sum of
-#' the squared positive dissimilarities (see Details). The sign
-#' of each dimension is fixed as described below.
+#' the kept positive eigenvalues over the sum of all absolute ones (the
+#' first `GOF` of [stats::cmdscale()]); the stress is the square root of
+#' the normalised raw stress of Borg and Groenen (2005, section 11.1)
+#' (see Details). The sign of each dimension is fixed as described
+#' below.
 #'
 #' @details
 #' With \eqn{\delta_{ij}}{delta_ij} the entries of `D` (\eqn{n \times n}{n x
@@ -373,6 +374,10 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' @references Torgerson, W. S. (1952). Multidimensional scaling: I.
 #'   Theory and method. *Psychometrika*, 17(4), 401-419.
 #'   \doi{10.1007/BF02288916}
+#'
+#'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
+#'   Scaling: Theory and Applications*, 2nd ed. Springer.
+#'   \doi{10.1007/0-387-28981-X}
 #'
 #'   Mardia, K. V. (1978). Some properties of classical
 #'   multi-dimensional scaling. *Communications in Statistics - Theory and
@@ -1654,9 +1659,14 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' positions ([amscal()]) or Basic Space weights ([bbscal()], first
 #' dimension, of the matrix or of its transpose) by resampling
 #' respondents with replacement (Efron and Tibshirani 1993). Draws come
-#' from `seed`, as [set.seed()] takes it. The sign of a Basic Space
-#' dimension is arbitrary, so its replicates are best compared after
-#' aligning them.
+#' from `seed`, as [set.seed()] takes it. The sign of a scaled dimension
+#' is arbitrary, so each replicate \eqn{\theta^*_b}{theta*_b} is first
+#' aligned to the fit on the full data \eqn{\hat\theta}{theta}: it is
+#' multiplied by the \eqn{s \in \{-1, 1\}}{s in {-1, 1}} that minimises
+#' \eqn{\lVert s \theta^*_b - \hat\theta \rVert^2}{||s theta*_b -
+#' theta||^2} (orthogonal Procrustes in one dimension, reflection
+#' allowed; \eqn{s = 1} at a tie), so that a flipped replicate does not
+#' inflate `se`.
 #'
 #' @details
 #' \strong{Resampling.} With \eqn{n} respondents (rows of `Z`), replicate
