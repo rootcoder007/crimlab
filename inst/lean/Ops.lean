@@ -1,0 +1,212 @@
+/-
+  crimlab: inst/lean/Ops.lean
+
+  Police operations: the queueing formulas of erlq() and erlstf().
+
+    * Erlang B, the loss probability of c servers at offered load a = λ/μ,
+      by the recursion of the code, B(0) = 1,
+      B(k) = a B(k−1) / (k + a B(k−1)), equals the closed form
+      (a^k / k!) / ∑_{j ≤ k} a^j / j! (eb_closed), lies in [0, 1]
+      (eb_mem) and does not increase in the number of servers (eb_anti).
+    * Erlang C, the probability of waiting, computed as
+      C = c B / (c − a (1 − B)), equals the M/M/c waiting probability
+      (a^c / c!) (c / (c − a)) / (∑_{k < c} a^k / k! + (a^c / c!) (c / (c − a)))
+      for 0 ≤ a < c (ec_closed), lies in [0, 1] (ec_mem) and does not
+      increase when a server is added (ec_anti).
+    * With a ≥ c the stationary weights (a / c)^k of the states above c do
+      not sum, so there is no steady state, and c μ − λ ≤ 0 makes the mean
+      wait C / (c μ − λ) meaningless (no_steady, rate_gap).
+    * Erlang A (patience): the Laplace-transform factorisation
+      ∏ r/(r+θ+u) = ∏ r/(r+θ) · ∏ (r+θ)/(r+θ+u) (lt_split).
+    * erlstf(): the upward scan from the first stable c stops at the least
+      number of servers from there that meets the target (scan_least); for
+      a target that holds for all larger c once it holds (as for P(wait) by
+      ec_anti) every larger staffing meets it too (scan_up).
+
+  Not proved here: that the birth-death chain of Erlang A has the
+  stationary law the code computes, and P(T ≤ t, T < τ) = E[e^(−θT) 1(T ≤ t)]
+  for exponential patience τ (a statement about random variables).
+-/
+import Mathlib
+
+set_option linter.style.longLine false
+set_option linter.style.header false
+
+noncomputable section
+open Finset
+
+namespace Crimlab.Ops
+
+/-- Erlang B by the recursion of erl1(): B(0) = 1, B(k+1) = a B(k) / (k + 1 + a B(k)). -/
+def eb (a : ℝ) : ℕ → ℝ
+  | 0 => 1
+  | k + 1 => a * eb a k / ((k + 1 : ℝ) + a * eb a k)
+
+/-- The term a^k / k! of the truncated exponential series. -/
+def et (a : ℝ) (k : ℕ) : ℝ := a ^ k / k.factorial
+
+/-- The truncated exponential series ∑_{j ≤ k} a^j / j!. -/
+def es (a : ℝ) (k : ℕ) : ℝ := ∑ j ∈ range (k + 1), et a j
+
+lemma et_nonneg {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 ≤ et a k := by
+  unfold et; positivity
+
+lemma et_succ (a : ℝ) (k : ℕ) : et a (k + 1) = a * et a k / (k + 1) := by
+  unfold et
+  rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
+  have : (k.factorial : ℝ) ≠ 0 := by positivity
+  push_cast
+  field_simp
+
+lemma es_pos {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 < es a k := by
+  have h0 : et a 0 ≤ es a k :=
+    single_le_sum (f := et a) (fun j _ => et_nonneg ha j) (by simp : 0 ∈ range (k + 1))
+  have : et a 0 = 1 := by simp [et]
+  linarith
+
+lemma es_succ (a : ℝ) (k : ℕ) : es a (k + 1) = es a k + et a (k + 1) := by
+  unfold es; rw [sum_range_succ]
+
+/-- erlq(): the recursion of the code equals the closed form of Erlang B,
+(a^k / k!) / ∑_{j ≤ k} a^j / j!, for a ≥ 0. -/
+theorem eb_closed {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : eb a k = et a k / es a k := by
+  induction k with
+  | zero => simp [eb, et, es]
+  | succ k ih =>
+    have hs := es_pos ha k
+    have ht := et_nonneg ha k
+    rw [eb, ih, es_succ, et_succ]
+    have hk : (0 : ℝ) < k + 1 := by positivity
+    field_simp
+
+/-- erlq(): Erlang B lies in [0, 1] for a ≥ 0. -/
+theorem eb_mem {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : 0 ≤ eb a k ∧ eb a k ≤ 1 := by
+  induction k with
+  | zero => simp [eb]
+  | succ k ih =>
+    obtain ⟨h0, h1⟩ := ih
+    have hy : 0 ≤ a * eb a k := mul_nonneg ha h0
+    have hd : (0 : ℝ) < k + 1 + a * eb a k := by positivity
+    rw [eb]
+    exact ⟨div_nonneg hy hd.le, (div_le_one hd).2 (by linarith)⟩
+
+lemma eb_gap {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : a - (k + 1) ≤ a * eb a k := by
+  induction k with
+  | zero => simp [eb]
+  | succ k ih =>
+    have hb := (eb_mem ha k).1
+    have hy : 0 ≤ a * eb a k := mul_nonneg ha hb
+    have hd : (0 : ℝ) < k + 1 + a * eb a k := by positivity
+    rw [eb, mul_div_assoc', le_div_iff₀ hd]
+    push_cast
+    rcases le_total (a - (k + 2)) 0 with h | h
+    · nlinarith
+    · nlinarith
+
+/-- erlq(), erlstf(): Erlang B does not increase when a server is added,
+B(k + 1) ≤ B(k), for a ≥ 0. -/
+theorem eb_anti {a : ℝ} (ha : 0 ≤ a) (k : ℕ) : eb a (k + 1) ≤ eb a k := by
+  have hb := (eb_mem ha k).1
+  have hg := eb_gap ha k
+  have hd : (0 : ℝ) < k + 1 + a * eb a k := by positivity
+  rw [eb, div_le_iff₀ hd]
+  nlinarith
+
+/-- Erlang C as the code computes it from Erlang B: c B / (c − a (1 − B)). -/
+def ec (a : ℝ) (c : ℕ) : ℝ := c * eb a c / (c - a * (1 - eb a c))
+
+/-- erlq(): for 0 ≤ a < c the code's Erlang C equals the M/M/c waiting
+probability (a^c / c!) (c / (c − a)) / (∑_{k < c} a^k / k! + (a^c / c!) (c / (c − a))). -/
+theorem ec_closed {a : ℝ} (ha : 0 ≤ a) (m : ℕ) (hac : a < m + 1) :
+    ec a (m + 1) = et a (m + 1) * ((m + 1) / (m + 1 - a)) /
+      (es a m + et a (m + 1) * ((m + 1) / (m + 1 - a))) := by
+  have hs := es_pos ha m
+  have ht := et_nonneg ha (m + 1)
+  have hca : (0 : ℝ) < m + 1 - a := by linarith
+  obtain ⟨b0, b1⟩ := eb_mem ha (m + 1)
+  have hd1 : (0 : ℝ) < (m + 1 : ℕ) - a * (1 - eb a (m + 1)) := by push_cast; nlinarith
+  have hd2 : 0 < es a m + et a (m + 1) * ((m + 1) / (m + 1 - a)) := by positivity
+  unfold ec
+  rw [div_eq_div_iff hd1.ne' hd2.ne', eb_closed ha, es_succ]
+  have hs1 : 0 < es a m + et a (m + 1) := by linarith
+  push_cast
+  field_simp
+  ring
+
+/-- erlq(): Erlang C lies in [0, 1] for 0 ≤ a < c. -/
+theorem ec_mem {a : ℝ} (ha : 0 ≤ a) (c : ℕ) (hac : a < c) : 0 ≤ ec a c ∧ ec a c ≤ 1 := by
+  obtain ⟨b0, b1⟩ := eb_mem ha c
+  have hd : 0 < (c : ℝ) - a * (1 - eb a c) := by nlinarith
+  unfold ec
+  refine ⟨div_nonneg (by positivity) hd.le, (div_le_one hd).2 ?_⟩
+  nlinarith
+
+/-- erlq(), erlstf(): adding a server does not raise the probability of
+waiting: C(c + 1) ≤ C(c) for 0 ≤ a < c. -/
+theorem ec_anti {a : ℝ} (ha : 0 ≤ a) (c : ℕ) (hac : a < c) : ec a (c + 1) ≤ ec a c := by
+  obtain ⟨b0, b1⟩ := eb_mem ha c
+  have hc : (0 : ℝ) < c := lt_of_le_of_lt ha hac
+  set B := eb a c with hB
+  have hD : (0 : ℝ) < c + 1 + a * B := by positivity
+  set B' := a * B / (c + 1 + a * B) with hB'
+  have e : B' * (c + 1 + a * B) = a * B := div_mul_cancel₀ _ hD.ne'
+  have b1' : B' ≤ 1 := (div_le_one hD).2 (by linarith)
+  have hd0 : 0 < (c : ℝ) - a * (1 - B) := by nlinarith
+  have hd1 : 0 < (c : ℝ) + 1 - a * (1 - B') := by nlinarith
+  have h1 : ec a (c + 1) = ((c : ℝ) + 1) * B' / ((c : ℝ) + 1 - a * (1 - B')) := by
+    simp only [ec, eb]
+    push_cast
+    rfl
+  rw [h1, ec, div_le_div_iff₀ hd1 hd0]
+  have key : 0 ≤ ((c : ℝ) - a) ^ 2 + c + a * B * (c - a) := by
+    have := mul_nonneg (mul_nonneg ha b0) (sub_nonneg.2 hac.le)
+    positivity
+  refine le_of_mul_le_mul_right ?_ hD
+  have eL : ((c : ℝ) + 1) * B' * (c - a * (1 - B)) * (c + 1 + a * B) =
+      ((c : ℝ) + 1) * (c - a * (1 - B)) * (a * B) := by
+    linear_combination ((c : ℝ) + 1) * (c - a * (1 - B)) * e
+  have eR : (c : ℝ) * B * (c + 1 - a * (1 - B')) * (c + 1 + a * B) =
+      c * B * ((c + 1 - a) * (c + 1 + a * B) + a * (a * B)) := by
+    linear_combination (c : ℝ) * B * a * e
+  rw [eL, eR]
+  nlinarith [mul_nonneg (mul_nonneg b0 (by positivity : (0 : ℝ) ≤ c + 1)) key]
+
+/-- erlq(): with offered load a ≥ c > 0 the weights (a / c)^k of the
+states above c do not sum: the M/M/c queue has no steady state. -/
+theorem no_steady {a c : ℝ} (hc : 0 < c) (h : c ≤ a) : ¬ Summable (fun k : ℕ => (a / c) ^ k) := by
+  rw [summable_geometric_iff_norm_lt_one, Real.norm_eq_abs, not_lt]
+  rw [abs_of_nonneg (div_nonneg (hc.le.trans h) hc.le), le_div_iff₀ hc, one_mul]
+  exact h
+
+/-- erlq(): with λ / μ ≥ c and μ > 0 the service capacity c μ does not
+exceed the arrival rate, so the mean wait C / (c μ − λ) has no meaning. -/
+theorem rate_gap {lam mu c : ℝ} (hmu : 0 < mu) (h : c ≤ lam / mu) : c * mu - lam ≤ 0 := by
+  rw [le_div_iff₀ hmu] at h
+  linarith
+
+/-- erlq() (Erlang A): the Laplace transform of the phase-type wait
+factorises, ∏ r/(r+θ+u) = ∏ r/(r+θ) · ∏ (r+θ)/(r+θ+u), for r + θ ≠ 0. -/
+theorem lt_split {n : ℕ} (r : Fin n → ℝ) (th u : ℝ) (h : ∀ i, r i + th ≠ 0) :
+    ∏ i, r i / (r i + th + u) = (∏ i, r i / (r i + th)) * ∏ i, (r i + th) / (r i + th + u) := by
+  rw [← prod_mul_distrib]
+  exact prod_congr rfl fun i _ => by rw [div_mul_div_comm, mul_comm (r i + th), mul_div_mul_right _ _ (h i)]
+
+/-- erlstf(): the upward scan from s that stops at the first c meeting the
+target returns the least such c from s on. -/
+theorem scan_least (P : ℕ → Prop) (s c : ℕ) (hc : P c)
+    (hmin : ∀ j, s ≤ j → j < c → ¬ P j) : P c ∧ ∀ d, s ≤ d → P d → c ≤ d := by
+  refine ⟨hc, fun d hd hP => ?_⟩
+  by_contra h
+  exact hmin d hd (by omega) hP
+
+/-- erlstf(): when the target holds for c + 1 whenever it holds for c (as
+P(wait) ≤ target does by ec_anti), every staffing above the scan's result
+meets it. -/
+theorem scan_up (P : ℕ → Prop) (hP : ∀ c, P c → P (c + 1)) (c : ℕ) (hc : P c) :
+    ∀ d, c ≤ d → P d := by
+  intro d hd
+  induction d, hd using Nat.le_induction with
+  | base => exact hc
+  | succ d _ ih => exact hP d ih
+
+end Crimlab.Ops
