@@ -28,27 +28,42 @@
 #'   xbar)(y - ybar) / sum w (x - xbar)^2, a = ybar - b xbar, s = sqrt(sum w
 #'   (y - a - b x)^2 / (n - 2)),}
 #' \deqn{R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i -
-#'   \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 s}{|b|}, \qquad
-#'   \mathrm{LOQ} = \frac{k_2 s}{|b|}, \qquad \hat x = \frac{y - a}{b}.}{R2
-#'   = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s / |b|, loq = k2 s /
-#'   |b|, conc = (resp - a) / b.}
+#'   \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 \sigma_0}{|b|}, \qquad
+#'   \mathrm{LOQ} = \frac{k_2 \sigma_0}{|b|}, \qquad \hat x = \frac{y -
+#'   a}{b},}{R2 = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s0 / |b|,
+#'   loq = k2 s0 / |b|, conc = (resp - a) / b,}
+#' \eqn{\sigma_0 = s / \sqrt{w_{i_0}}}{s0 = s / sqrt(w_i0)} with
+#' \eqn{i_0} the lowest calibrator (the first of equal ones).
 #' An unknown is `below_lod` when \eqn{\hat x <}{conc <} LOD, `below_loq`
 #' when below LOQ, and `quantifiable` otherwise.
 #'
-#' Read the limits with care when the line is weighted: \eqn{s} is the
-#' weighted residual standard error, so LOD and LOQ are in units of
-#' concentration only with `w = "none"` (or weights without units). With
-#' `"1/x^2"` the limits do not change when the concentrations are given in
-#' other units, and with `"1/x"` they change by the square root of the
-#' factor; the ICH rule takes \eqn{\sigma}{sigma} as the standard deviation of
-#' the
-#' response. A concentration read off the line is an estimate with its own
+#' With weights, \eqn{s} itself is in units of the response only where
+#' \eqn{w = 1}, which is why the limits use \eqn{\sigma_0}{s0}, the
+#' response standard deviation the weighted model gives at the lowest
+#' calibrator; the limits then scale with the unit of `conc` under every
+#' weighting. They rest on the weighted model's variance function being
+#' right near the low end. A concentration read off the line is an estimate with
+#' its own
 #' error; a flag is a screen to be confirmed by the laboratory.
 #'
 #' Errors: fewer than three calibrators; `conc` not positive, `resp` not
 #' finite or of another length; weights not positive; `k` not two
 #' positive numbers; calibrators that give no line (`conc` constant or a
 #' slope of 0).
+#'
+#' @details
+#' \strong{Notation.} Calibrators \eqn{i = 1, \dots, n}{i = 1, ..., n}
+#' with concentration \eqn{x_i}, response \eqn{y_i} and weight \eqn{w_i}
+#' (\eqn{1 / x_i^2}{1 / x_i^2}, \eqn{1 / x_i}, 1, or as given); unknowns
+#' with response \eqn{y}.
+#'
+#' \strong{Algorithm.} Closed-form weighted least squares; each unknown
+#' is read off by inverting the line.
+#'
+#' \strong{Assumptions.} A straight line over the calibrated range with
+#' independent errors whose variance is proportional to \eqn{1 / w_i};
+#' no interval is attached to a concentration read off the line, and a
+#' value outside the calibrated range is an extrapolation.
 #'
 #' @param conc The concentrations of the calibrators: positive numbers, at
 #'   least three.
@@ -103,6 +118,16 @@ txcal <- function(conc, resp, w = "1/x^2", unk = NULL, k = c(3.3, 10)) {
 #' Errors: `lod` not positive, or neither one value nor one per value; an
 #' unknown `mthd`.
 #'
+#' @details
+#' \strong{Notation.} Values \eqn{x_i} with limits \eqn{L_i}; \eqn{f}
+#' the fraction of `mthd`.
+#'
+#' \strong{Algorithm.} Elementwise substitution; `frac` counts the
+#' censored among the measured.
+#'
+#' \strong{Assumptions.} Substitution assumes little censoring; it biases
+#' the mean and understates the spread as censoring grows.
+#'
 #' @param x The measured values: numbers, `NA` for not measured. A `clpre`
 #'   list from [clprep()] is taken too (the `tox-lodimp` preset): its
 #'   elements fill the arguments by name.
@@ -147,6 +172,12 @@ lodimp <- function(x, lod, mthd = "half") {
 #' Errors: `cen` or `per` not positive; `cut` not two increasing positive
 #' numbers.
 #'
+#' @details
+#' \strong{Notation and algorithm.} As in the display: elementwise.
+#'
+#' \strong{Assumptions.} The two samples are taken at one time and
+#' analysed alike; the cut points are conventions, not tests.
+#'
 #' @param cen,per The central and peripheral blood concentrations: positive
 #'   numbers, one per case.
 #' @param cut The two cut points of the ratio: positive, increasing.
@@ -180,6 +211,14 @@ pmrrat <- function(cen, per, cut = c(1, 2)) {
 #' interpretation rests with the toxicologist.
 #'
 #' Errors: `eth` not a number from 0; `thr` not finite.
+#'
+#' @details
+#' \strong{Notation and algorithm.} As in the rule above: elementwise,
+#' no estimation.
+#'
+#' \strong{Assumptions.} Ethyl glucuronide is not made after death and a
+#' measured 0 means absent; higher alcohols above `thr` come from
+#' microbial production. A screening rule, not a probability.
 #'
 #' @param eth The ethanol concentration: numbers from 0, one per case.
 #' @param prop,but The n-propanol and n-butanol concentrations: numbers or
@@ -222,6 +261,16 @@ etohlr <- function(eth, prop = 0, but = 0, etg = NA, thr = 0) {
 #'
 #' Errors: `base` below 0; `days` or `stage` below 0; `dmax` or `smax`
 #' not positive; `dcap` or `scap` outside 0 to 1.
+#'
+#' @details
+#' \strong{Notation.} Matrices \eqn{m} with base reliability
+#' \eqn{\mathrm{base}_m}{base_m}; \eqn{s}, \eqn{d} as above.
+#'
+#' \strong{Algorithm.} Elementwise, then a stable sort by decreasing
+#' `rel`.
+#'
+#' \strong{Assumptions.} The linear capped losses are an ordering device
+#' chosen by the user, not estimated from data.
 #'
 #' @param base The reliability of each matrix in a fresh body: numbers from
 #'   0, named by matrix.
