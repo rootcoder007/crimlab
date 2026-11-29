@@ -94,6 +94,25 @@
 #' found there speak against the design. For the density of the running
 #' variable at the cutoff see [rddens()].
 #'
+#' Notation and assumptions: rows \eqn{i = 1, \dots, n}{i = 1, ..., n}
+#' with outcome \eqn{y_i}, running variable \eqn{r_i} (less `cut`) and,
+#' fuzzy, treatment \eqn{t_i}; the estimand is \eqn{\tau = \lim_{r
+#' \downarrow 0} E[y \mid r] - \lim_{r \uparrow 0} E[y \mid r]}{tau =
+#' E[y | r = 0+] - E[y | r = 0-]} (sharp) or its ratio to the jump in
+#' \eqn{E[t \mid r]}{E[t | r]} (fuzzy). It is the effect at the cutoff
+#' when the conditional means of the potential outcomes are continuous in
+#' \eqn{r} there (no manipulation, no other rule changing at `cut`); the
+#' fuzzy ratio further needs monotone take-up and exclusion. With
+#' \eqn{X} the weighted design, \eqn{W = \mathrm{diag}\{K(r_i / h)\}}{W =
+#' diag(K(r_i / h))} and \eqn{\hat e_i} the residuals, the `"hc1"`
+#' variance is \eqn{\frac{m}{m - k} [(X^\top W X)^{-1} X^\top W
+#' \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{m / (m - k)
+#' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{m} the rows of
+#' positive weight and \eqn{k} the coefficients, the `ssc` factor as
+#' above. Algorithm: weighted least squares in closed form; the IK
+#' bandwidth is the closed-form sequence of steps above, nothing is
+#' iterated.
+#'
 #' Regression discontinuity as a test of the impact of a decision is row 4 of
 #' Barocas, Hardt and Narayanan (2023, Table 7.1).
 #'
@@ -268,6 +287,15 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #' mass just above the cutoff than just below; a small p-value is
 #' evidence of sorting around the cutoff, not proof of manipulation, and a
 #' large one does not prove its absence.
+#'
+#' Notation and algorithm: \eqn{n} rows, bins \eqn{j} with midpoints
+#' \eqn{X_j} and heights \eqn{Y_j}; on each side the intercept at the
+#' cutoff of the weighted least squares line of \eqn{Y_j} on \eqn{X_j -
+#' c} with weights \eqn{K((X_j - c) / h) = \max(0, 1 - |X_j - c| /
+#' h)}{max(0, 1 - |X_j - c| / h)} gives \eqn{\hat f^\pm}{f+-}; closed form,
+#' no iteration. Assumptions: the density of the running variable is
+#' smooth on each side; the standard error is McCrary's asymptotic one
+#' and treats the rows as independent.
 #'
 #' Regression discontinuity as a test of the impact of a decision is row 4 of
 #' Barocas, Hardt and Narayanan (2023, Table 7.1); this test checks one
