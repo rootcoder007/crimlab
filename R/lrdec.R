@@ -55,6 +55,11 @@
 #' anything but the decision and the truth. No uncertainty in the ratio is
 #' carried: pass several values to see how the decision moves.
 #'
+#' @section Algorithm:
+#' Closed forms, ratio by ratio: the posterior, the expected utility of
+#' each action and the largest; the threshold ratio from the loss ratio
+#' and the prior odds.
+#'
 #' @param lr Likelihood ratios: numbers from 0 (`Inf` allowed).
 #' @param prior The prior probability of the first proposition, strictly
 #'   between 0 and 1: one value or one per ratio.
