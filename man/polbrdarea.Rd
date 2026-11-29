@@ -53,6 +53,16 @@ single population, and the first area that fails stops the call with
 that area's error. Refusals: a column name that is not a single string or
 not in the table, an empty table, and a non-numeric exposure, population
 or rate column. The area labels can be of any type.
+
+In symbols, for area \eqn{a} with exposure \eqn{z_a}, population
+\eqn{N_a} and baseline rate \eqn{y_a},
+\deqn{\mathrm{rr}_a = RR(z_a), \quad \mathrm{paf}_a = 1 -
+\frac{1}{\mathrm{rr}_a}, \quad \mathrm{basecases}_a = y_a N_a, \quad
+\mathrm{attrcases}_a = \mathrm{paf}_a\, y_a N_a,}{rr_a = RR(z_a), paf_a
+= 1 - 1 / rr_a, basecases_a = y_a N_a, attrcases_a = paf_a y_a N_a,}
+\eqn{RR} the concentration-response function of \code{\link{polbrdn}}
+for \code{poll} and \code{y} (the PAF with \eqn{p = 1}). No interval
+is given: the uncertainty of the relative risk is not propagated.
 }
 \examples{
 # simulated areas

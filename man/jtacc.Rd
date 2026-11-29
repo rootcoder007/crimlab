@@ -28,6 +28,25 @@ including the base's cell), in the best and the worst order of ties
 (Rossmo 2000; Canter et al. 2000), and the error distance from the peak
 cell's centre to the base.
 }
+\details{
+The grid has \eqn{N = n_x n_y}{N = nx ny} cells of size \eqn{\Delta_x
+= (x_{\max} - x_{\min})/n_x}{dx = (xmax - xmin) / nx} by
+\eqn{\Delta_y}{dy}; the base \eqn{(h_x, h_y)}{(hx, hy)} lies in cell
+\eqn{(\lfloor (h_x - x_{\min})/\Delta_x \rfloor, \lfloor (h_y -
+y_{\min})/\Delta_y \rfloor)}{(floor((hx - xmin) / dx), floor((hy -
+ymin) / dy))} (a base on the upper or right edge in the last cell).
+With \eqn{p_h} the value of that cell and \eqn{p_c} those of all cells,
+\deqn{\mathrm{hitbest} = \frac{1 + \#\{c : p_c > p_h\}}{N}, \qquad
+\mathrm{hitworst} = \frac{\#\{c : p_c \ge p_h\}}{N},}{hitbest = (1 +
+#{c : p_c > p_h}) / N, hitworst = #{c : p_c >= p_h} / N,}
+the share searched before reaching the base when tied cells are
+searched first or last; \code{err} is the Euclidean distance from the
+centre of the peak cell (the first maximum, numbered down the columns)
+to the base. Smaller hit scores and error distances are better; a
+uniform surface gives \code{hitbest} \eqn{1/N} and \code{hitworst} 1. Only one
+base is scored: average over solved series for a measure of method
+accuracy.
+}
 \examples{
 s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")

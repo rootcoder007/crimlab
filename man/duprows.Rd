@@ -17,8 +17,10 @@ groups, which is otherwise sent through \code{message()}; default
 \code{FALSE}.}
 }
 \value{
-A data frame: the duplicated rows (every occurrence, including the
-first), ordered so each group sits together, with an integer
+A data frame with the columns of \code{data}: the duplicated rows
+(every occurrence, including the first). Groups are ordered by
+\code{sort()} of their key (the text values of \code{cols} joined), and
+rows within a group keep their original order; there is an integer
 \code{dupe_count} column giving each group's size and row names reset.
 Zero rows (with the same columns) when there are none.
 }

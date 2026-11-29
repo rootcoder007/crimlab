@@ -28,6 +28,16 @@ problems. This audit does not measure anything about people; it measures the
 report: the share of its indicators that are deficit-framed, overall and per
 group, so a report can be balanced before it is published. Pair each gap with
 a strength-framed level (\code{\link{welprof}}, \code{\link{dualcont}}).
+
+In symbols, with \eqn{W_g} and \eqn{D_g} the rows of group \eqn{g}
+on the wellness and distress sides (rows with no side are not
+counted),
+\deqn{\mathrm{shrdef}_g = \frac{D_g}{W_g + D_g}, \qquad \mathrm{shrdef}
+= \frac{\sum_g D_g}{\sum_g (W_g + D_g)}, \qquad \mathrm{defonly} = \{g
+: W_g = 0\},}{shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g
++ D_g), defonly = {g : W_g = 0},}
+(\code{NA} for a group with neither). The counts are of indicators, not of
+their values or weights; a group with no rows is not listed.
 }
 \examples{
 # your own table: made-up percentages for two communities, with limits

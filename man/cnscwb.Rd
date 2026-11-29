@@ -7,7 +7,7 @@
 cnscwb(
   x,
   dwell = NULL,
-  groups = c("First Nations", "Métis", "Inuit", "Non-Indigenous"),
+  groups = c("First Nations", "M\\u00e9tis", "Inuit", "Non-Indigenous"),
   bounds = c(2650, 75000),
   resid = "Total - Residence on or off reserve",
   minpop = 250
@@ -70,6 +70,27 @@ differently. Read the result as a CWB-style description of socio-economic
 conditions, close to but not the Department's index, and never as a measure
 of the wellness of First Nations, Metis or Inuit people as they define it
 (see \code{\link{cwbscr}}).
+
+In symbols, for one group in one geography, with \eqn{N_r} the income
+recipients, \eqn{\bar I}{Ibar} their average income, \eqn{P} the
+population in private households, \eqn{(a, b)} = \code{bounds} and all
+other inputs in per cent,
+\deqn{y = \frac{N_r \bar I}{P}, \quad \mathrm{income} = \min\Big(100,
+\max\Big(0, 100\,\frac{\log y - \log a}{\log b - \log a}\Big)\Big),}{y
+= N_r Ibar / P, income = 100 (log y - log a) / (log b - log a) kept in
+[0, 100],}
+\deqn{\mathrm{education} = \tfrac23 h + \tfrac13 u, \quad
+\mathrm{housing} = \tfrac12 q + \tfrac12 c, \quad \mathrm{labour} =
+\tfrac12 \pi + \tfrac12 (100 - \upsilon),}{education = (2/3) h + (1/3)
+u, housing = (1/2) q + (1/2) c, labour = (1/2) part + (1/2) (100 -
+unemp),}
+\eqn{h} = \code{highsch25p}, \eqn{u} = \code{uni25p}, \eqn{q} =
+\code{notcro}, \eqn{c} = \code{nomajrep}, \eqn{\pi}{part} the
+participation and \eqn{\upsilon}{unemp} the unemployment rate, and
+\eqn{\mathrm{cwb}}{cwb} the mean of the four components (\code{NA} if
+any is \code{NA}, or when \eqn{P <} \code{minpop}). No standard error
+is given: the long-form (25 per cent sample) inputs carry sampling and
+rounding error that the score does not show.
 }
 \examples{
 # made-up numbers in the layout of a population profile table, for one

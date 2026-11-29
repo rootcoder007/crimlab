@@ -29,22 +29,25 @@ tabrpt(
 \item{prd}{The column of the periods (numbers: a year, a month index):
 one name.}
 
-\item{by}{\code{NULL}, or the columns of the groups: names.}
+\item{by}{\code{NULL} (default), or the columns of the groups: names.}
 
-\item{pop}{\code{NULL}, or the column of the populations: one name.}
+\item{pop}{\code{NULL} (default), or the column of the populations: one name.}
 
-\item{rnd}{\code{NULL}, or the rounding base of the published counts.}
+\item{rnd}{\code{NULL} (default: the counts are exact), or the rounding base
+of the published counts.}
 
 \item{kind}{\code{"nearest"} or \code{"random"} rounding.}
 
-\item{per}{The rates are given per \code{per} of \code{pop}: one positive number.}
+\item{per}{The rates are given per \code{per} of \code{pop}: one positive number
+(default 1000).}
 
-\item{level}{The confidence level of every interval.}
+\item{level}{The confidence level of every interval (default 0.95).}
 
 \item{adj}{The adjustment of the p-values for the number of
-comparisons, as \code{\link[stats:p.adjust]{stats::p.adjust()}} names it.}
+comparisons, as \code{\link[stats:p.adjust]{stats::p.adjust()}} names it (default \code{"BH"}).}
 
-\item{alpha}{The level at which an adjusted p-value is marked.}
+\item{alpha}{The level at which an adjusted p-value is marked (default
+0.05).}
 
 \item{x}{A \code{tabrpt} result.}
 
@@ -78,6 +81,14 @@ period with \code{pop}). A group is the combination of its \code{by} columns,
 labelled with them joined by \code{" / "}. The refusals and warnings of the
 steps are given under the name \code{tabrpt}. Without \code{by} the trend is
 listed under the name \code{"all"}.
+
+The rate of group \eqn{g} pools its periods: with counts \eqn{x_{gt}}
+and populations \eqn{N_{gt}},
+\deqn{r_g = \mathrm{per} \times \frac{\sum_t x_{gt}}{\sum_t N_{gt}},}{r_g =
+  per * sum_t x_gt / sum_t N_gt,}
+with the intervals and the rate ratios of \code{\link[=grprr]{grprr()}} (see its page);
+without \code{by}, \eqn{g} is the period and \eqn{r_t = \mathrm{per}\, x_t /
+N_t}{r_t = per x_t / N_t}.
 
 The p-values of the changes are adjusted together, over every group and
 period, so that with \code{adj = "BH"} (the default) the expected share of

@@ -7,7 +7,11 @@
 yoywr(x, file, format = "auto", ...)
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
+The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
+\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
+(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
+\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
 
 \item{file}{The file path. A name with no suffix is given the
 format's own (\code{.html}, \code{.pdf}).}
@@ -18,7 +22,10 @@ format's own (\code{.html}, \code{.pdf}).}
 \item{...}{The arguments of the chosen writer.}
 }
 \value{
-The path written, invisibly.
+What the chosen writer returns for a \code{file}: the path written
+(one string, with its suffix), invisibly. The extension is read
+without regard to case; any other extension, with \code{format = "auto"},
+is an error naming the file.
 }
 \description{
 Picks the writer from the extension of \code{file} (\code{.html} or \code{.htm},

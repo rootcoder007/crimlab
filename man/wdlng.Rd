@@ -21,9 +21,11 @@ wdlng(
 
 \item{id}{The name of the column that identifies a person.}
 
-\item{sep}{The text between the item and the prefix of the period.}
+\item{sep}{The text between the item and the prefix of the period
+(default \code{"_"}).}
 
-\item{prefix}{The text before the period's digits (\code{""} for none).}
+\item{prefix}{The text before the period's digits (default \code{"CY"};
+\code{""} for none).}
 
 \item{pos}{\code{"end"} (the period at the end of the name, the default) or
 \code{"start"}.}
@@ -32,7 +34,7 @@ wdlng(
 wide.}
 
 \item{time}{The name of the period column: made in the long result,
-read when \code{long = FALSE}.}
+read when \code{long = FALSE} (default \code{"time"}).}
 
 \item{keep}{\code{NULL} or the names of columns measured once per person,
 repeated on each of the person's rows.}
@@ -45,7 +47,10 @@ columns alike; \code{FALSE} keeps the text everywhere.}
 With \code{long = TRUE}, a data frame of one row per person and
 period, in the order of the persons and then of the periods: \code{id},
 \code{time}, the \code{keep} columns, then one column per item in the order of
-their first column; attribute \code{"unparsed"}, the names left out. With
+their first column; attribute \code{"unparsed"} (character, the names left
+out; empty when none). \code{time} is numeric; a code column is numeric, any
+other item column keeps its type. Persons are in their order in \code{d}.
+With
 \code{long = FALSE}, a data frame of one row per person: \code{id}, \code{keep}, then
 for each item one column per period.
 }

@@ -42,7 +42,9 @@ by cluster: a result of \code{\link[=dbscn]{dbscn()}} or a cluster number per po
 cluster has its own colour and point shape (so the clusters read in
 grey print too) and its number at its centre, the mean of its points;
 noise is drawn as grey crosses. The box and the cluster centres are
-computed by the compiled kernel; R only draws. \code{plot()} of a \code{\link[=dbscn]{dbscn()}}
+computed by the compiled kernel; R only draws. The plot is in the
+coordinates of the points (x horizontal, y vertical, one unit the same
+length on both); no axes are drawn. \code{plot()} of a \code{\link[=dbscn]{dbscn()}}
 result draws it through \code{ptmap()}, given the points it was found in.
 }
 \examples{

@@ -69,8 +69,10 @@ belongs to the process \code{pid} (\code{scope = "process"}), the whole machine
 by the trapezoid rule;
 \item \code{"rated x utilisation"}: an estimate, a rated power times the measured
 utilisation, with the factors \code{flo} and \code{fhi} between which the true
-figure may lie (0.4 and 2.9: the power-from-load model of CodeCarbon
-was off by -60\% to +190\% against RAPL in its own comparison);
+figure may lie (0.4 and 2.9: CodeCarbon's load-times-TDP estimate
+deviated from RAPL by -57\% to +187\% over the load points of the four
+Linux CPUs of its own comparison, machine mode, runs of January
+2025; the factors round that range outward);
 \item \code{"unknown"}, with the reason in \code{why}.
 }
 
@@ -141,6 +143,17 @@ readings, which the row notes); a device that gives only power is
 integrated from the two readings alone. Over \code{dt} the devices are read
 every \code{step} seconds. Nothing is written, nothing runs in the background
 and no network is used.
+
+In symbols, over an interval of length \eqn{\Delta}{dt}: a counter read
+as \eqn{c_0, c_1} with range \eqn{M} gives \eqn{E = c_1 - c_0}{E = c1 -
+c0}, plus \eqn{M} when it wrapped; power samples \eqn{P_0, \dots,
+P_K} at times \eqn{t_k} give \eqn{E = \sum_k \tfrac12 (P_k +
+P_{k+1})(t_{k+1} - t_k)}{E = sum (P_k + P_(k+1)) / 2 (t_(k+1) - t_k)};
+an estimate is \eqn{E = P_{\mathrm{rated}}\, u\, \Delta}{E = rated u
+dt} with \eqn{u} the mean utilisation, within \eqn{[0.4E, 2.9E]}; the
+process's share is \eqn{E\, \tau_{\mathrm{pid}} /
+\tau_{\mathrm{busy}}}{E tau_pid / tau_busy} (CPU times); and \code{watts}
+is \eqn{E / \Delta}{E / dt}.
 }
 \examples{
 r <- hwpwr(0.5)
@@ -159,7 +172,10 @@ NVIDIA. NVML API Reference Guide.
 
 Microsoft. Energy Meter Interface; IOCTL_BATTERY_QUERY_STATUS.
 
-CodeCarbon documentation: Accuracy.
+CodeCarbon documentation. Accuracy and validation: the CPU load/TDP
+fallback, measured.
+\url{https://docs.codecarbon.io/latest/explanation/accuracy/}
+(read 2026-11-29).
 
 Khan, K. N., Hirki, M., Niemi, T., Nurminen, J. K. and Ou, Z. (2018).
 RAPL in action: experiences in using RAPL for power measurements.

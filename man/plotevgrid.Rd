@@ -26,6 +26,9 @@ Invisibly, a data frame of the points drawn: \code{panel}, \code{t}, \code{est},
 Draws the event-study path of each result in a named list, one panel
 each, as \code{plot()} draws one: estimates by time since adoption with their
 intervals, before adoption in open circles and after in filled ones.
+In each panel the horizontal axis is the event time \code{t} (periods
+relative to adoption) and the vertical axis the estimate \code{est} with its
+interval \code{lo} to \code{hi}, all taken from that result's event-study table.
 }
 \examples{
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])

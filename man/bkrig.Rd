@@ -45,6 +45,70 @@ covariance \verb{(sill - nugget) exp(-h / range)}, plus \code{nugget} at distanc
 regular grid of \code{round(sqrt(nq))^2} points, or a matrix of the points
 that discretise it.
 }
+\details{
+\strong{Setting.} Values \eqn{Z(s_1), \dots, Z(s_n)}{Z(s_1), ...,
+Z(s_n)} at points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2} (planar
+coordinates, Euclidean distance \eqn{h}) follow \eqn{Z(s) = \mu +
+\varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu} an unknown constant
+and the isotropic covariance, known and not estimated,
+\deqn{C(h) = c_1 e^{-h/a} + c_0 \mathbf{1}\{h = 0\}, \qquad c_0 =
+\mathrm{nugget},\ c_1 = \mathrm{sill} - \mathrm{nugget},\ a =
+\mathrm{range},}{C(h) = c1 exp(-h / a) + c0 [h = 0], c0 = nugget, c1 =
+sill - nugget, a = range,}
+so \code{sill} is the total variance \eqn{C(0)} and \code{range} a scale (the
+correlation falls to \eqn{e^{-1}}{exp(-1)} at \eqn{h = a}). A block
+\eqn{B} is represented by points \eqn{u_1, \dots, u_M}{u_1, ..., u_M}:
+for a box with corners \eqn{(\ell_1, \ell_2)}{(l1, l2)} and
+\eqn{(r_1, r_2)}, the \eqn{M = k^2}{M = k^2} points of the grid
+\eqn{\ell + (i - \tfrac12)(r - \ell)/k}{l + (i - 1/2)(r - l) / k},
+\eqn{i = 1, \dots, k}{i = 1, ..., k}, on each axis: the centres of
+\eqn{k^2} equal cells (the midpoint rule), \eqn{k} the nearest whole
+number to \eqn{\sqrt{nq}}{sqrt(nq)}; for \eqn{k = 1} the centre of the
+box alone, which makes the result the ordinary kriging of that point.
+(Before 0.1.0 the grid was \code{seq(l, r, length.out = k)}, corners
+included and the lower corner alone for \eqn{k = 1}: results for boxes
+differ from 0.0.4.) The estimand is the discretised
+block mean \eqn{Z(B) = M^{-1} \sum_m Z(u_m)}{Z(B) = (1 / M) sum_m
+Z(u_m)}.
+
+\strong{Predictor.} With \eqn{\mathbf{C} = [C(\lVert s_i - s_j
+\rVert)]_{ij}}{C = [C(|s_i - s_j|)]}, the point-to-block covariances
+\eqn{c_{B,i} = M^{-1} \sum_m C(\lVert s_i - u_m \rVert)}{c_B,i = (1 /
+M) sum_m C(|s_i - u_m|)} and the block-to-block covariance
+\eqn{\bar C_{BB} = M^{-2} \sum_m \sum_l C(\lVert u_m - u_l
+\rVert)}{C_BB = (1 / M^2) sum_m sum_l C(|u_m - u_l|)} (the nugget
+enters it through the \eqn{M} terms \eqn{m = l}, and enters
+\eqn{c_{B,i}}{c_B,i} only where a data point coincides with a grid
+point), the weights \eqn{\lambda} and the Lagrange multiplier
+\eqn{\kappa}{kappa} solve
+\deqn{\begin{pmatrix} \mathbf{C} & \mathbf{1} \\ \mathbf{1}^\top & 0
+\end{pmatrix} \begin{pmatrix} \lambda \\ \kappa \end{pmatrix} =
+\begin{pmatrix} c_B \\ 1 \end{pmatrix},}{[C 1; 1' 0] [lambda; kappa] =
+[c_B; 1],}
+and
+\deqn{\hat Z(B) = \lambda^\top Z, \qquad \sigma^2_B = \bar C_{BB} -
+\lambda^\top c_B - \kappa, \qquad \mathrm{se} = \sqrt{\max(\sigma^2_B,
+0)}.}{Z(B) = lambda' Z, sigma2_B = C_BB - lambda' c_B - kappa, se =
+sqrt(max(sigma2_B, 0)).}
+\eqn{\sigma^2_B}{sigma2_B} is the minimised mean squared prediction
+error \eqn{E[(\hat Z(B) - Z(B))^2]}{E[(Z(B)^ - Z(B))^2]} under the
+model; it leaves out the error of choosing the covariance parameters.
+No interval is formed; under Gaussianity \eqn{\hat Z(B) \pm
+z_{1-\alpha/2}\,\mathrm{se}}{Z(B)^ +- z se} would be one.
+
+\strong{Algorithm.} One LU factorisation with partial pivoting of the
+\eqn{(n + 1) \times (n + 1)}{(n + 1) x (n + 1)} system, solved for all
+blocks at once: \eqn{O(n^3 + n N + \sum_b M_b^2)}{O(n^3 + n N + sum_b
+M_b^2)} operations, \eqn{N} the points of all blocks. A singular
+system (two data points at the same place with \code{nugget = 0}) is
+refused.
+
+\strong{Relation to other software.} With a box discretised by
+\code{nq = 16}, the results equal those of \code{gstat::krige()} with a block
+given as the same \eqn{4 \times 4}{4 x 4} grid of points relative to the
+centre of the box (tested on grids given to both as points) and \code{vgm(psill = sill - nugget, "Exp", range, nugget)};
+gstat's \code{var1.var} is \code{se^2}.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))

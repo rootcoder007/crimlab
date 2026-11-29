@@ -26,8 +26,12 @@ columns are missing together.
 \details{
 A cell is missing when \code{is.na()} is \code{TRUE} (so \code{NaN}
 counts, and an empty string does not). A row is complete when no cell in
-it is missing (\code{stats::complete.cases()}). Percentages are of all
-cells and of all rows. A table with no rows gives zeros. Columns are taken
+it is missing (\code{stats::complete.cases()}). With \eqn{n} rows,
+\eqn{p} columns, \eqn{M} missing cells and \eqn{C} complete rows,
+\deqn{\mathrm{pct\_missing} = 100\,\frac{M}{np}, \qquad
+  \mathrm{pct\_complete\_rows} = 100\,\frac{C}{n}.}{pct_missing =
+  100 M / (n p), pct_complete_rows = 100 C / n.}
+A table with no rows gives zeros. Columns are taken
 by position, so duplicate or empty column names are fine. Errors when
 \code{data} is not a data frame or has no columns.
 }

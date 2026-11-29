@@ -79,6 +79,46 @@ keeps its centre. The result depends on the start: k-means++ seeding
 (Arthur and Vassilvitskii 2007), the centres of the busiest grid cells
 at least a given distance apart, or centres given.
 }
+\details{
+\strong{Objective.} For points \eqn{p_i} (with \code{count}, zone
+centroids repeated \code{count} times) and centres \eqn{c_1, \dots, c_k}{c_1,
+..., c_k}, \code{upd = "mean"} decreases \eqn{\sum_i \min_j \lVert p_i -
+c_j \rVert^2}{sum_i min_j |p_i - c_j|^2} and \code{upd = "weber"} decreases
+\eqn{\sum_i \min_j \lVert p_i - c_j \rVert}{sum_i min_j |p_i - c_j|},
+each to a local minimum.
+
+\strong{Iteration.} Each round assigns
+\eqn{g_i = \arg\min_j \lVert p_i - c_j \rVert^2}{g_i = argmin_j |p_i -
+c_j|^2} (the lowest \eqn{j} on ties); if no \eqn{g_i} changed the run
+has converged (\code{conv = 1}); otherwise, unless \code{maxit} updates have
+been made, every non-empty group's centre becomes
+\deqn{c_j = \frac{1}{n_j}\sum_{g_i = j} p_i \quad\text{or}\quad c_j =
+\arg\min_c \sum_{g_i = j} \lVert p_i - c \rVert,}{c_j = mean of its
+points, or c_j = argmin_c sum over its points of |p_i - c|,}
+the second by \code{\link[=webpt]{webpt()}}'s iteration (tolerance \eqn{10^{-12}}{1e-12}
+relative to the group's root mean squared spread, at most 1000
+steps). \code{iter} counts the updates; \code{maxit = 0} assigns the points to
+the starting centres only.
+
+\strong{Starts.} k-means++: the first centre is a point drawn
+uniformly, each next a point drawn with probability
+\eqn{D(p_i)^2 / \sum_l D(p_l)^2}{D(p_i)^2 / sum_l D(p_l)^2}, \eqn{D}
+the distance to the nearest centre chosen (fewer than \eqn{k} distinct
+points are refused), from the package's own generator seeded by
+\code{seed}. \code{"cells"}: cell \eqn{(a, b)} holds the points with
+\eqn{\lfloor (x - x_{\min})/s \rfloor = a}{floor((x - xmin) / s) = a}
+and \eqn{\lfloor (y - y_{\min})/s \rfloor = b}{floor((y - ymin) / s) =
+b}; cells are taken by decreasing count (then cell number,
+\eqn{x} fastest), a cell's centre becoming a seed when it is at least
+the separation from every earlier seed; fewer than \eqn{k} seeds is
+an error. The summaries \code{ss} and \code{sd} are taken about the final
+centres. With \code{lonlat = TRUE} everything is computed on the
+\code{\link[=eqproj]{eqproj()}} projection and the centres are returned in degrees. The
+result is not compared with \code{stats::kmeans()}, whose Hartigan-Wong
+default moves points one at a time and can reach other optima;
+\code{kmeans(algorithm = "Lloyd")} from the same centres takes the same
+steps.
+}
 \examples{
 set.seed(1)
 x <- c(rnorm(30, 0), rnorm(30, 5))

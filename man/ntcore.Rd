@@ -24,6 +24,19 @@ Zaversnik. The cores are nested: the (k + 1)-core lies inside the
 k-core (\code{proof("ntcore")}). Edges are taken as undirected, without
 weights. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
 }
+\details{
+On the simple undirected graph \eqn{G = (V, E)} that the graph rules
+leave (loops dropped, repeated edges merged, directions and weights
+ignored), the \eqn{k}-core \eqn{H_k} is the largest subgraph in which
+every node has degree at least \eqn{k} within \eqn{H_k}, and
+\deqn{\mathrm{core}(v) = \max\{k \ge 0 : v \in H_k\}.}{core(v) =
+max{k >= 0 : v in H_k}.}
+It is computed by peeling: nodes are bucket-sorted by degree and
+repeatedly the node of least current degree is removed, its coreness
+being its degree at removal and its neighbours' degrees reduced, never
+below that value (Batagelj and Zaversnik 2003). An isolated node has
+core 0; the largest core value is the degeneracy of the graph.
+}
 \examples{
 ntcore(c(1, 1, 1, 2, 2, 3, 4), c(2, 3, 4, 3, 4, 4, 5))
 }

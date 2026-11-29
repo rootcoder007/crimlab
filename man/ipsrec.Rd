@@ -19,6 +19,15 @@ In an unfolding the respondents' coordinates are their ideal points
 (Armstrong et al. 2021, section 4.5): the respondent coordinates as a
 matrix.
 }
+\details{
+No computation is made: \code{ideal} is \code{xr} as a numeric matrix,
+\eqn{\hat x_i = x_i}{x_i^ = x_i}, the respondent rows of an unfolding
+(respondents by dimensions). \code{xs}, if given, must be a numeric matrix
+but is not used. The ideal points inherit the indeterminacy of the
+unfolding they come from (rotation, reflection, translation and, for
+some methods, scale): compare them across fits only after aligning,
+for example with \code{\link[=procrs]{procrs()}}.
+}
 \examples{
 set.seed(1)
 u <- smunf(matrix(runif(12), 3), maxit = 20)

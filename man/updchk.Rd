@@ -7,10 +7,10 @@
 updchk()
 }
 \value{
-Invisibly, a list: \code{current} (the installed version), \code{latest}
-(the latest release, \code{NA} when the page could not be reached) and
-\code{newer} (\code{TRUE} when \code{latest} is above \code{current}). One line is
-printed.
+Invisibly, a list: \code{current} (character, the installed
+version), \code{latest} (character, the latest release, \code{NA} when the page
+could not be reached) and \code{newer} (logical, \code{TRUE} when \code{latest} is
+above \code{current}; \code{FALSE} when \code{latest} is \code{NA}). One line is printed.
 }
 \description{
 Asks the project's release page once, now, for the number of the
@@ -22,6 +22,14 @@ nothing is kept.
 The package never asks on its own: no request is made when it is
 attached unless a notice has been turned on (see the section "Notice
 of a newer release" of \link{crimlab-package}).
+
+The request is one HTTP HEAD of
+\verb{https://github.com/rootcoder007/crimlab/releases/latest}
+(\code{\link[=curlGetHeaders]{curlGetHeaders()}}, redirects not followed, \code{timeout} 2 seconds); the
+version is read from the \code{Location} header (\verb{.../releases/tag/v<x.y.z>})
+and compared with \code{\link[utils:compareVersion]{utils::compareVersion()}}. Any failure (no network,
+a timeout, an answer without that header) gives \code{latest = NA} and no
+error or warning.
 }
 \section{Other languages}{
 

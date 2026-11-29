@@ -46,6 +46,13 @@ group and geography given. Age groups that do not overlap are chosen by
 default (0 to 4, 5 to 9, 10 to 14, 15 to 19, 20 to 24, 25 to 34, 35 to 44, 45
 to 54, 55 to 64, 65 to 74, 75 and over); collapse them to the age groups of
 the rates being standardised.
+
+With \eqn{P_a} the population of age group \eqn{a} for the group and
+geography, \code{weight} is \eqn{w_a = P_a / \sum_{a'} P_{a'}}{w_a =
+P_a / sum P_a'}, the sum over the age groups asked for; the weights of
+direct standardisation, \eqn{\sum_a w_a r_a}{sum_a w_a r_a} for
+age-specific rates \eqn{r_a}. The counts are rounded to multiples of 5
+in the profile, and so are the weights' inputs.
 }
 \examples{
 # made-up population counts by age group for two groups, in the layout of a

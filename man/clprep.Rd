@@ -8,7 +8,7 @@ clprep(data = NULL, preset = NULL)
 }
 \arguments{
 \item{data}{The dataset: a data frame with the columns the preset names.
-\code{NULL} (with \code{preset} \code{NULL}) lists the presets.}
+\code{NULL} (the default, with \code{preset} \code{NULL}) lists the presets.}
 
 \item{preset}{The preset's name, as \code{clprep()} lists them, or a preset
 of one's own: a data frame of rows laid out as those of \code{presets.tsv}
@@ -17,10 +17,15 @@ of one's own: a data frame of rows laid out as those of \code{presets.tsv}
 }
 \value{
 With a preset, an object of class \code{clpre}: a list of the
-generic's arguments, which the generic takes as its first argument,
-with attributes \code{preset}, \code{generic}, \code{source}, \code{units}, \code{note} and
-\code{drop}. Without one, a data frame of the presets: \code{preset}, \code{generic},
-\code{args} and \code{source}.
+generic's arguments, named by argument (a vector, or a data frame
+when several rows give one argument), which the generic takes as its
+first argument, with attributes \code{preset}, \code{generic}, \code{source}, \code{units}
+and \code{note} (character) and \code{drop} (integer, the rows dropped).
+Without one, a data frame of the presets, one row each (140 in this
+release) and four character columns: \code{preset}, \code{generic} (the
+function it feeds: \code{\link[=cntreg]{cntreg()}}, \code{\link[=ctabx]{ctabx()}}, \code{\link[=grprr]{grprr()}}, \code{\link[=fairdf]{fairdf()}} and
+others), \code{args} (the arguments it fills, separated by spaces) and
+\code{source} (the publisher and table it lays out).
 }
 \description{
 A preset says how the columns of one published dataset (an Ontario
@@ -70,6 +75,26 @@ both reach their second quantile, else \code{eligible}; \code{pop} takes
 \verb{count;rate;per} (separated by semicolons, as column names may hold commas)
 and adds \code{pop}, the population \code{count / rate * per} that a published rate
 implies.
+}
+\section{Derived quantities}{
+
+The few numbers a preset computes, exactly: \code{pct} gives \eqn{x / 100};
+\code{pop} gives \eqn{\mathrm{pop} = \mathrm{count} / \mathrm{rate} \times
+\mathrm{per}}{pop = count / rate * per}; \code{pairc} gives
+\eqn{y^c_i = \min(y_i, q_{0.99})}{yc_i = min(y_i, q_0.99)} with
+\eqn{q_{0.99}}{q_0.99} the type-7 sample quantile
+(\code{\link[stats:quantile]{stats::quantile()}}) of the segregation days over the rows kept, a
+day count that is not a number counting as 0; \code{gent}, with
+\eqn{Q_p(v)}{Q_p(v)} the type-7 quantile over all rows (missing values
+left out) and \eqn{(p_1, p_2)}{(p1, p2)} the two quantiles (default
+0.5 and 0.667), calls a row eligible when
+\eqn{\mathrm{inc} \le Q_{p_1}(\mathrm{inc})}{inc <= Q_p1(inc)} and
+\eqn{\mathrm{rent} \le Q_{p_1}(\mathrm{rent})}{rent <= Q_p1(rent)},
+and gentrified when it is eligible and
+\eqn{\mathrm{colg} \ge Q_{p_2}(\mathrm{colg})}{colg >= Q_p2(colg)} and
+\eqn{\mathrm{rentg} \ge Q_{p_2}(\mathrm{rentg})}{rentg >= Q_p2(rentg)}
+(the quantiles are of every row, not of the eligible rows only).
+Every other recode copies, relabels or counts.
 
 Rows with a missing value in any column the preset reads are dropped,
 as the source analyses drop them; their number is the attribute
@@ -92,6 +117,7 @@ not one name, or naming no preset; a preset table without the columns
 \code{data} missing a column the preset or a recipe reads; an unknown
 recipe; a label that a mapping does not cover and no \code{*} row.
 }
+
 \examples{
 head(clprep())
 # a table laid out as the published OTIS c01 table (numbers made up)

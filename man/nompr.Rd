@@ -24,6 +24,24 @@ A list of class \code{nompr} with \code{prob}.
 The probability of a yea of \code{\link[=nomutl]{nomutl()}} for one legislator and one
 vote.
 }
+\details{
+For one legislator with ideal point \eqn{x \in \mathbb{R}^d}{x in
+R^d}, the yea and nay outcomes \eqn{z_y, z_n}{zy, zn}, the weights
+\eqn{w_k} and the signal-to-noise ratio \eqn{\beta}{beta},
+\deqn{P(\mathrm{yea}) = \frac{1}{1 + \exp\{-\beta [e^{-\frac12
+\sum_k w_k^2 (x_k - z_{yk})^2} - e^{-\frac12 \sum_k w_k^2 (x_k -
+z_{nk})^2}]\}},}{P(yea) = 1 / (1 + exp(-beta [exp(-(1/2) sum_k w_k^2
+(x_k - zy_k)^2) - exp(-(1/2) sum_k w_k^2 (x_k - zn_k)^2)])),}
+the logistic function of the utility difference of \code{\link[=nomutl]{nomutl()}} (the
+errors of the two utilities are taken to differ by a standard
+logistic variable). The weights enter squared, so their signs do not
+matter; \eqn{\beta = 0}{beta = 0} or \eqn{z_y = z_n}{zy = zn} gives
+0.5, and \eqn{\beta < 0}{beta < 0} is accepted and reverses the
+model. In the midpoint and spread form of the outcomes, \eqn{z_y = m
+- s}{zy = m - s} and \eqn{z_n = m + s}{zn = m + s} or the reverse,
+depending on the convention. \code{x}, \code{zy}, \code{zn} (and \code{w}) must have one
+value per dimension.
+}
 \examples{
 nompr(0.1, 0.3, -0.3)$prob
 }

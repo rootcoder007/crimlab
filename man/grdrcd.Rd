@@ -18,14 +18,25 @@ relbl(x, map, keep = character())
 \item{map, vlabs}{A named character vector: old label (or code) =
 new label.}
 
-\item{keep}{Values that pass through unchanged.}
+\item{keep}{Values that pass through unchanged (default \code{character()},
+none).}
 
-\item{keepna}{\code{FALSE} refuses missing codes.}
+\item{keepna}{Logical, default \code{TRUE} (missing codes stay \code{NA}); \code{FALSE}
+refuses missing codes.}
 }
 \value{
 \code{grdrcd()} and \code{deccodes()}: a character vector the length of
-\code{x}, \code{NA} where \code{x} is missing, with the attribute \code{recode} (a list:
-\code{mapping}, \code{kept}). \code{relbl()}: a factor with the same attribute.
+\code{x}, \code{NA} where \code{x} is missing, with the attribute \code{recode}, a list of
+\code{mapping} (the named character vector \code{map} or \code{vlabs} as given) and
+\code{kept} (character, the \code{keep} values; empty for \code{deccodes()}).
+\code{relbl()}: a factor with the same attribute.
+
+The rule: each value of \code{x} is compared, as text (\code{as.character()}),
+with the names of the mapping, so a numeric code \code{1} matches the name
+\code{"1"} but not \code{"01"}; a value equal to a name becomes that name's
+label, a value in \code{keep} is copied, \code{NA} stays \code{NA}. Example:
+\code{grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")} is
+\code{c("Male", "X", NA)}.
 }
 \description{
 \code{grdrcd()} recodes a categorical column by an explicit mapping from old

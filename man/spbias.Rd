@@ -25,6 +25,17 @@ last for every larger distance), and \code{ub} for pairs that cannot reach
 each other (distance \code{-1}). A bias inside the softmax keeps distant
 nodes reachable but discouraged.
 }
+\details{
+With \eqn{b = (b_0, \dots, b_{K-1})}{b = (b_0, ..., b_(K-1))} (\code{b[1]}
+is \eqn{b_0}), the result is
+\deqn{B_{ij} = \begin{cases} u_b & d_{ij} = -1 \\ b_{\min(d_{ij}, K -
+1)} & d_{ij} \ge 0, \end{cases}}{B_ij = ub if d_ij = -1, else
+b[min(d_ij, K - 1) + 1],}
+a lookup: no parameter is learned here (in a model the \eqn{b_k} are
+trained with the network). In Graphormer the attention of node
+\eqn{i} to \eqn{j} is \eqn{\mathrm{softmax}_j(q_i^\top k_j / \sqrt{d_k} +
+B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}.
+}
 \examples{
 d <- rbind(c(0, 1, 2), c(1, 0, -1), c(2, -1, 0))
 spbias(d, b = c(1, 0.5, 0.25))

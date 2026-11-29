@@ -10,7 +10,8 @@ ovrpar(x, schema = ovrsch(), html = NA)
 \item{x}{The reports: their pages (HTML) or texts, a character vector.}
 
 \item{schema}{The fields: a data frame with the character columns
-\code{name}, \code{rule}, \code{cue}, \code{alt} and \code{sect}, as \code{\link[=ovrsch]{ovrsch()}} gives them.}
+\code{name}, \code{rule}, \code{cue}, \code{alt} and \code{sect}, as \code{\link[=ovrsch]{ovrsch()}} gives them (default
+\code{ovrsch()}, the SIU preset).}
 
 \item{html}{\code{NA} (the default) to read each element as HTML when it
 holds markup (a \code{<} followed by a letter, \code{/} or \code{!}), \code{TRUE} or

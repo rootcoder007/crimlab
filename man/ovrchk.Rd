@@ -16,9 +16,11 @@ ovrchk(data, schema = ovrsch(), shape = NULL)
 vector.}
 }
 \value{
-A data frame with one row per row of \code{data}: \code{row}, \code{issues}
-(how many cells are flagged) and \code{what} (each flagged column with its
-form, \code{"date_of_incident_iso: date"}, separated by \code{"; "}).
+A data frame with one row per row of \code{data}: \code{row} (integer,
+the row number), \code{issues} (integer, how many cells are flagged) and
+\code{what} (character: each flagged column with its form, \code{date},
+\code{count}, \code{flag} or \code{shape}, as in \code{"date_of_incident_iso: date"},
+separated by \code{"; "}; \code{""} when none).
 }
 \description{
 Flags the cells of a table coded from oversight reports (by

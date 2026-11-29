@@ -7,12 +7,13 @@
 grdbin(x, col)
 }
 \arguments{
-\item{x}{The column.}
+\item{x}{The column: numeric, integer or logical; \code{NA} is allowed.}
 
-\item{col}{Its name, for the message.}
+\item{col}{Its name, for the message (one string, required).}
 }
 \value{
-\code{TRUE}, invisibly; an error otherwise.
+\code{TRUE}, invisibly; an error otherwise. Nothing is converted or
+returned besides: the column is only checked.
 }
 \description{
 Checks that a column meant as a numeric 0/1 indicator (a treatment, an

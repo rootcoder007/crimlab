@@ -30,6 +30,43 @@ shifts by a standardised Wilcoxon rank-sum statistic.
 \details{
 VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
 methods that measure the similarity of two marks from 2D and 3D images.
+
+\strong{Detrending.} Each profile of length \eqn{n} is trimmed to the
+positions \eqn{\mathrm{round}(0.01 n)}{round(0.01 n)} (at least 1) to
+\eqn{\mathrm{round}(0.99 n)}{round(0.99 n)} (R's rounding, halves to
+even), and its residuals from \code{\link[=lwss]{lwss()}} against \eqn{1, \dots, m}{1,
+..., m} (span \code{coarse}, 3 robustness steps, \code{delta} \eqn{0.01(m -
+1)}{0.01 (m - 1)}) are kept: \eqn{y^{(1)}}{y1} and \eqn{y^{(2)}}{y2}.
+
+\strong{Optimisation.} With \eqn{\rho(i, j; w)}{rho(i, j; w)} the
+Pearson correlation of \eqn{y^{(1)}_{i..i+w-1}}{y1[i .. i + w - 1]}
+and \eqn{y^{(2)}_{j..j+w-1}}{y2[j .. j + w - 1]}, the pair
+\eqn{(i^*, j^*) = \arg\max_{i,j} \rho(i, j; w_{opt})}{(i*, j*) =
+argmax rho(i, j; wopt)} is found over all windows (the smallest
+\eqn{i}, then \eqn{j}, among equal values); windows whose spread is at
+the rounding level of the profile are left out.
+
+\strong{Validation.} Windows of \eqn{w_{val}}{wval} points are taken
+in steps of \eqn{w_{val}}{wval} from the best pair: at the same shift
+\eqn{j - i = j^* - i^*}{j - i = j* - i*} (forward from the end of the
+best windows and backward from their start), giving the correlations
+\eqn{s_1, \dots, s_{n_s}}{s_1, ..., s_ns}, and along the anti-diagonal
+through the best pair (one profile moving forward, the other back),
+giving \eqn{d_1, \dots, d_{n_d}}{d_1, ..., d_nd}. With
+\eqn{N = n_s + n_d}{N = ns + nd}, \eqn{R_k} the mid-ranks of
+all \eqn{N} correlations and \eqn{W} the sum of the ranks of the
+\eqn{s}'s,
+\deqn{u = \frac{W - n_s (N + 1)/2}{\sqrt{\frac{n_s n_d}{N(N -
+1)}\sum_k R_k^2 - \frac{n_s n_d (N + 1)^2}{4(N - 1)}}}, \qquad p =
+1 - \Phi(u),}{u = (W - ns (N + 1) / 2) / sqrt(ns nd / (N (N - 1)) sum
+R_k^2 - ns nd (N + 1)^2 / (4 (N - 1))), p = 1 - Phi(u),}
+the Wilcoxon rank-sum statistic standardised with its tie-corrected
+variance, referred to the standard normal (an approximation: the
+correlations of overlapping profiles are not independent, and
+\eqn{n_s}{ns}, \eqn{n_d}{nd} are often small). Large \eqn{u} means the
+same-shift windows agree better than the others, as for marks made by
+one tool. \eqn{u} and \eqn{p} are \code{NaN} when either set is empty.
+Profiles shorter than \code{wopt} after trimming are refused.
 }
 \examples{
 set.seed(1)

@@ -41,6 +41,20 @@ the series. It traces how the centre of a series of incidents moves
 over time. It is a descriptive device of the crime-mapping literature
 with no original paper to cite; the mean centre is that of \code{\link[=cgstat]{cgstat()}}.
 }
+\details{
+With the events sorted by time, \eqn{t_{(1)} \le \dots \le
+t_{(n)}}{t_(1) <= ... <= t_(n)} (ties in input order), \eqn{h =
+(\mathrm{span} - 1)/2}{h = (span - 1) / 2} and \eqn{W_q = \{\max(1, q
+- h), \dots, \min(n, q + h)\}}{W_q = max(1, q - h), ..., min(n, q +
+h)}, the event of rank \eqn{q} gets
+\deqn{(\bar x_q, \bar y_q) = \frac{1}{|W_q|} \sum_{l \in W_q}
+(x_{(l)}, y_{(l)}), \qquad n_q = |W_q|,}{(mx_q, my_q) = (1 / |W_q|)
+sum over W_q of (x_(l), y_(l)), n_q = |W_q|,}
+returned in input order. Windows are counts of events, not spans of
+time: unequal gaps between events are not taken into account. With
+\code{lonlat = TRUE} the means are taken on the \code{\link[=eqproj]{eqproj()}} projection and
+returned in degrees.
+}
 \examples{
 stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)
 }

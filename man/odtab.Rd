@@ -28,10 +28,14 @@ holding \code{manifest.json} and \verb{<db>/<table>.csv.gz}, which may be a
 the project's service when that is not set.}
 }
 \value{
-\code{odls()} a data frame with a row per table: \code{key}, \code{rows},
-\code{bytes} (of the gzip file), \code{sha256} (\code{NA} for a table that cannot be
-checked) and \code{columns}, a list of the column names. \code{odtab()} the
-table as a data frame.
+\code{odls()} a data frame with a row per table: \code{key} (character),
+\code{rows} (numeric, as the manifest lists it), \code{bytes} (numeric, of the
+gzip file; \code{NA} where the manifest does not say), \code{sha256} (character,
+64 lower-case hexadecimal digits; \code{NA} for a table that cannot be
+checked) and \code{columns}, a list of character vectors of the column
+names. \code{odtab()} the table as a data frame, its columns character,
+integer or double as described above, in the file's order (or in the
+order of \code{cols}).
 }
 \description{
 \code{odls()} lists the tables of the project's open data service and
@@ -141,9 +145,46 @@ other), \code{crimlab.dl.retries} (tries after the first, default 5) and
 \code{options(crimlab.dl.chunk = Inf)}.
 }
 
+\section{Requests and licence}{
+
+\code{odls()} makes one GET of \verb{<base>/manifest.json}; \code{odtab()} that one
+and, unless a matching copy is kept, a GET of
+\verb{<base>/<db>/<table>.csv.gz} (\code{db} and \code{table} from the table's entry
+in the manifest), written to a part file in the cache folder and kept
+only when its SHA-256 matches. When the service cannot be reached the
+call stops with an error and returns nothing; a kept copy is not used
+without the manifest. The tables are their publishers', mirrored
+under the licence each publisher states (the manifest's \code{meta} of a
+table names it, as \code{\link[=indtabs]{indtabs()}} shows); read it before redistributing
+a table. The package itself holds no table.
+}
+
 \examples{
+# offline: a mirror of one table in a temporary folder, read through a
+# file:// address, with the cache in the temporary folder too (the
+# guard: a file:// address of a Windows path is not tried here)
+if (.Platform$OS.type != "windows") {
+  m <- file.path(tempdir(), "odmirror")
+  dir.create(file.path(m, "demo"), recursive = TRUE)
+  f <- file.path(m, "demo", "cases.csv.gz")
+  con <- gzfile(f, "w")
+  writeLines(c("id,n", "007,3", "012,5"), con)
+  close(con)
+  sha <- srcget(paste0("file://", f), tempfile())$sha256
+  writeLines(paste0('{"datasets": [{"key": "demo/cases", "db": "demo", ',
+                    '"table": "cases", "rows": 2, "sha256": "', sha,
+                    '", "columns": ["id", "n"]}]}'),
+             file.path(m, "manifest.json"))
+  old <- Sys.getenv("R_USER_CACHE_DIR", NA)
+  Sys.setenv(R_USER_CACHE_DIR = tempdir())
+  odls(paste0("file://", m))
+  x <- odtab("demo/cases", base = paste0("file://", m))
+  str(x) # "007" stays text; n is integer
+  if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else
+    Sys.setenv(R_USER_CACHE_DIR = old)
+}
 \dontrun{
-# needs the internet
+# the project's service: needs the internet
 tabs <- odls()
 head(tabs[, c("key", "rows")])
 x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])

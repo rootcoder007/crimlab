@@ -14,7 +14,8 @@ holds markup (a \code{<} followed by a letter, \code{/} or \code{!}), \code{TRUE
 \code{FALSE} to say.}
 }
 \value{
-A character vector the length of \code{x}, in UTF-8.
+A character vector the length of \code{x}, in UTF-8: the text of
+each element, its lines separated by \code{"\\n"}; \code{NA} where \code{x} is \code{NA}.
 }
 \description{
 Turns the page of a report published by a police oversight body (a

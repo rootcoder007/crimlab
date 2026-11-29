@@ -26,6 +26,21 @@ interactive (a script, a check, a test) never asks.
 notice off again.
 }
 
+\section{Data and the network}{
+
+The package ships no data set beyond fixed reference tables (the
+carbon intensities of \code{\link[=co2int]{co2int()}}, the TRIPOD items, the catalogues of
+\code{\link[=srchfig]{srchfig()}}, \code{\link[=trcind]{trcind()}} and \code{\link[=proof]{proof()}}, the presets of \code{\link[=clprep]{clprep()}}) and
+simulated examples (\code{\link[=polex]{polex()}}, \code{\link[=synfix]{synfix()}}). Requests are made only by
+the functions that say so on their pages, when called: \code{\link[=fbiget]{fbiget()}} and
+\code{\link[=fbiblk]{fbiblk()}} (the Crime Data Explorer), \code{\link[=ckanres]{ckanres()}} and its companions
+(publishers' portals), \code{\link[=odls]{odls()}}, \code{\link[=odtab]{odtab()}}, \code{\link[=indtabs]{indtabs()}} and
+\code{\link[=indiex]{indiex()}} (the project's open data service), \code{\link[=ovrget]{ovrget()}} (one
+oversight report), \code{\link[=otpyr]{otpyr()}} given a key, and \code{\link[=updchk]{updchk()}}. Downloaded
+tables are cached in \code{tools::R_user_dir("crimlab", "cache")}; nothing
+else is written outside the paths the user names.
+}
+
 \seealso{
 Useful links:
 \itemize{

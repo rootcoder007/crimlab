@@ -25,6 +25,18 @@ before the offender's home is reached (Rossmo 2000), the smaller the
 better. Cells scored the same as the home cell are counted both ways:
 \code{hit} searches them after the home, \code{hitt} before it.
 }
+\details{
+With \eqn{N} cells, scores \eqn{s_c} and the home cell \eqn{h},
+\deqn{a_h = \#\{c : s_c > s_h\}, \quad t_h = \#\{c : s_c = s_h\}, \quad
+\mathrm{hit} = 100\,\frac{a_h}{N}, \quad \mathrm{hitt} = 100\,\frac{a_h
++ t_h}{N},}{a_h = #{c : s_c > s_h}, t_h = #{c : s_c = s_h}, hit = 100
+a_h / N, hitt = 100 (a_h + t_h) / N,}
+so \code{hit} counts the cells searched before the home under the most
+favourable order of ties and \code{hitt} includes the home's cell and every
+tie. Compare \code{\link[=jtacc]{jtacc()}}, whose \code{hitbest} is \eqn{(a_h + 1)/N} as a share.
+The score depends only on the ranks of \eqn{s}; cells of unequal area
+are counted equally.
+}
 \examples{
 hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)
 }

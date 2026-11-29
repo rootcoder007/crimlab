@@ -46,6 +46,11 @@ different lengths (a length of 1 is repeated).
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{drinks}: its elements
 fill the arguments.
+
+In symbols, with \eqn{d} the drinks and \eqn{t_s} the threshold of the
+sex (\eqn{t_f} = \code{f}, \eqn{t_m} = \code{m}): \code{hvydrk()} is \eqn{\mathbf{1}\{d
+\ge t_s\}}{[d >= t_s]} and \code{lrdg()} is \eqn{\mathbf{1}\{d >
+t_s\}}{[d > t_s]}.
 }
 \examples{
 d <- c(2, 3, 4, 5, NA)

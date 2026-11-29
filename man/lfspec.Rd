@@ -10,8 +10,10 @@ lfspec(x)
 \item{x}{A \code{\link[=spobj]{spobj()}} object.}
 }
 \value{
-A list: \code{provider}, \code{interactive}, \code{center} (\code{lon}, \code{lat}),
-\code{zoom} and \code{points} (a matrix of \code{lon} and \code{lat}).
+A list: \code{provider} (\code{"OpenStreetMap"}), \code{interactive} (\code{TRUE}),
+\code{center} (a numeric vector named \code{lon}, \code{lat}, in degrees), \code{zoom}
+(integer, 8) and \code{points} (a numeric \eqn{n \times 2}{n x 2} matrix
+with columns \code{lon} and \code{lat}, in degrees).
 }
 \description{
 Describes an interactive map of the points as data, for a mapping
@@ -19,6 +21,21 @@ library to draw: the tile provider, the centre (the mean longitude and
 latitude), a zoom level and the points in longitude and latitude. Web
 Mercator coordinates (EPSG:3857) are taken back to longitude and
 latitude by the inverse of the spherical Mercator projection.
+Nothing is drawn or fetched.
+}
+\details{
+Only EPSG:4326 and EPSG:3857 are accepted (any other code is an error).
+For 3857, with \eqn{R = 6378137} m and \eqn{(x, y)} in metres,
+\deqn{\lambda = \frac{180}{\pi}\,\frac{x}{R}, \qquad
+  \varphi = \frac{180}{\pi}\left(2\arctan e^{y/R} - \frac{\pi}{2}
+  \right)}{lon = (180 / pi) x / R, lat = (180 / pi) (2 atan(exp(y / R))
+  - pi / 2)}
+in degrees; 4326 coordinates are copied. The centre is the arithmetic
+mean of the \eqn{n} longitudes and of the \eqn{n} latitudes,
+\eqn{(\bar\lambda, \bar\varphi)}{(mean lon, mean lat)}, not a geodesic
+centroid (points either side of the antimeridian give a centre far from
+both). The zoom is always 8 and the provider always
+\code{"OpenStreetMap"}: neither is fitted to the points.
 }
 \examples{
 lfspec(spobj(data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7))))

@@ -43,6 +43,40 @@ The method is a heuristic: different orders reach different local
 optima (on Zachary's karate club, modularity from about 0.39 to the
 optimum 0.4198), so run several seeds and keep the best. Graph rules as
 in \code{\link[=ntdeg]{ntdeg()}}; isolated nodes stay alone.
+
+\strong{Objective.} On the undirected weighted graph with merged
+weights \eqn{w_{uv}}, strengths \eqn{k_u = \sum_v w_{uv}}{k_u = sum_v
+w_uv} and \eqn{2m = \sum_u k_u}{2m = sum_u k_u}, the modularity of a
+partition at resolution \eqn{\gamma}{gamma} is that of \code{\link[=ntmod]{ntmod()}}.
+
+\strong{Local moving.} At a level whose nodes (the original nodes, or
+the communities of the level before, with the weight inside a
+community kept as a loop) start in communities of their own, node
+\eqn{i} is taken out of its community \eqn{C_i}{C_i}, and the score of
+joining community \eqn{c} is
+\deqn{g_c = k_{i,c} - \gamma\,\frac{\Sigma_c\, k_i}{2m},}{g_c = k_i,c -
+gamma Sigma_c k_i / (2m),}
+\eqn{k_{i,c}} the weight from \eqn{i} to the nodes of \eqn{c} (its
+loop excluded) and \eqn{\Sigma_c}{Sigma_c} the summed strength of
+\eqn{c} without \eqn{i}; \eqn{g_c} is \eqn{m} times the change in
+modularity of moving \eqn{i} from alone into \eqn{c}. The node goes to
+the neighbouring community of largest \eqn{g_c} provided it exceeds
+\eqn{g_{C_i}}{g_C_i} by more than \eqn{10^{-12} k_i}{1e-12 k_i}; among
+equal scores the first met along the node's ties wins. Passes over the
+nodes, in node order or in a random permutation drawn anew at each
+level from \code{seed}, repeat until a pass moves nothing (at most 1000
+passes). A level that moves nothing ends the run; otherwise its
+communities, renumbered by first node, become the nodes of the next.
+\code{q} is the modularity of the final partition by \code{\link[=ntmod]{ntmod()}}.
+
+\strong{Properties.} Each accepted move raises the modularity, so the
+run ends; the partition is a local optimum for moves of the last
+level's nodes, not a global one (maximising modularity is NP-hard),
+and single original nodes may still gain by moving. No refinement step
+(as in the Leiden method) is made, so a community may be internally
+disconnected. A level costs \eqn{O(|E|)}{O(edges)} per pass.
+\code{igraph::cluster_louvain()} makes the same kind of moves with its own
+order and tie rules, so its partitions can differ from these.
 }
 \examples{
 e <- c(1, 1, 2, 4, 4, 5, 3)

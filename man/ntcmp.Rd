@@ -25,6 +25,19 @@ reach each other along the edges' directions. Undirected, the two
 coincide. Components are numbered 1, 2, ... in the order of their first
 node. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
 }
+\details{
+With \eqn{u \to^* v}{u ->* v} meaning that a directed path leads from
+\eqn{u} to \eqn{v} (every node reaches itself), the strong components
+are the classes of the equivalence \eqn{u \sim v \iff u \to^* v
+\text{ and } v \to^* u}{u ~ v iff u ->* v and v ->* u}, and the weak
+components those of the same relation on the graph with every edge
+made two-way (breadth-first search). With \code{dir = FALSE} every edge is
+two-way and \code{strong} equals \code{weak}. Each numbering is 1, 2, ... in the
+order in which the components' first nodes appear in the node order
+of \code{\link[=ntdeg]{ntdeg()}} (not by size). Both take \eqn{O(|V| + |E|)}{O(nodes +
+edges)} time; Tarjan's algorithm runs with an explicit stack, so long
+paths cannot overflow the C stack.
+}
 \examples{
 ntcmp(c("a", "b", "c", "x"), c("b", "c", "a", "y"), dir = TRUE)
 }

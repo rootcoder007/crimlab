@@ -56,6 +56,56 @@ averaged over: the transfer amount and the distance deterministically
 recovery rates by \code{nsim} Monte Carlo draws (exactly when every rate is
 fixed).
 }
+\details{
+\strong{Model.} The count recovered is \eqn{Y \mid V \sim
+\mathrm{Poisson}(V)}{Y | V ~ Poisson(V)} with
+\deqn{V = M\, R\, \Big[(1 - Q) \prod_{h=1}^{H} (1 - L_h) + Q
+\prod_{h=1}^{H} (1 - S_h)\Big],}{V = M R [(1 - Q) prod_h (1 - L_h) + Q
+prod_h (1 - S_h)],}
+\eqn{M = |X|\, e^{1 - D/d}}{M = |X| exp(1 - D / d)} (or \eqn{M = |X|}
+with \code{deffect = FALSE}), \eqn{X \sim N(\mathrm{lam},
+\mathrm{lsd}^2)}{X ~ N(lam, lsd^2)}, \eqn{D \sim
+\mathrm{Gamma}(\mathrm{shape} = d, \mathrm{rate} = 1)}{D ~ Gamma(shape
+d, rate 1)}, \eqn{R \sim U(l_R, u_R)}{R ~ U(lR, uR)}, \eqn{L_1 \sim
+U(l_0, u_0)}{L_1 ~ U(l0, u0)}, \eqn{L_h \sim U(l_j, u_j)}{L_h ~ U(lj,
+uj)} and \eqn{S_1 \sim U(l_{s0}, u_{s0})}{S_1 ~ U(ls0, us0)},
+\eqn{S_h \sim U(l_{sj}, u_{sj})}{S_h ~ U(lsj, usj)} for \eqn{h \ge
+2}{h >= 2}, all independent, and \eqn{H = \max(T, 1)}{H = max(T, 1)}
+hours of loss, \eqn{T} the time: fixed at \code{lt} when \code{lt == ut} (then a
+whole number); else, with size \eqn{\nu = (l_t + u_t)/2}{nu = (lt +
+ut) / 2}, \eqn{P(T = t) = \binom{t + \nu - 1}{t} r^\nu (1 -
+r)^t}{P(T = t) = choose(t + nu - 1, t) r^nu (1 - r)^t} on \eqn{t = 0,
+1, \dots}{t = 0, 1, ...} (\code{"nb"}, the tail beyond the point where it
+is below \eqn{10^{-16}}{1e-16} left out and reported in \code{cut}), that
+law restricted to \eqn{\lfloor l_t \rfloor, \dots, \lceil u_t
+\rceil}{floor(lt), ..., ceiling(ut)} and renormalised (\code{"nbtrunc"}),
+or uniform on those hours (\code{"unif"}).
+
+\strong{Computation.} \eqn{P(Y = y) = E[e^{-V} V^y / y!]}{P(Y = y) =
+E[exp(-V) V^y / y!]}, \eqn{y = 0, \dots,}{y = 0, ...,} \code{ymax}. The law
+of \eqn{M} is integrated deterministically: \eqn{\log M}{log M} has a
+density tabulated on a grid of step \code{hl} from \eqn{\log 10^{-17}}{log
+1e-17} to \eqn{\log(\mathrm{lam} + 12\,\mathrm{lsd}) + 1}{log(lam + 12
+lsd) + 1} with trapezoid weights, the distance effect entering it by
+a composite 8-point Gauss-Legendre rule with \code{nq} panels in \eqn{w =
+D^d}{w = D^d} on \eqn{[0, (d + 60 + 10\sqrt d)^d]}{[0, (d + 60 + 10
+sqrt(d))^d]} (with \code{lsd = 0} that rule alone gives the nodes); nodes
+below \eqn{10^{-20}}{1e-20} of the total weight are dropped. The law
+of \eqn{H} is summed exactly. The rates \eqn{(R, L_1, S_1, \dots,
+L_{H}, S_{H})}{(R, L_1, S_1, ..., L_H, S_H)} are drawn \code{nsim} times
+from the package's generator (in that order, one set of hourly rates
+shared by every \eqn{H}); with every rate interval degenerate one
+replicate is exact. With \eqn{p^{(b)}_y}{p_y(b)} the probability of
+replicate \eqn{b},
+\deqn{\hat p_y = \frac{1}{B}\sum_b p^{(b)}_y, \qquad
+\mathrm{se}_y = \sqrt{\frac{1}{B(B - 1)}\sum_b (p^{(b)}_y - \hat
+p_y)^2},}{p_y = mean_b p_y(b), se_y = sd_b(p_y(b)) / sqrt(B),}
+\eqn{B} the replicates (\code{se} 0 when \eqn{B = 1}). \code{cut} gives the
+probability of the time law left out and the total weight of the
+intensity nodes (1 up to quadrature error and the mass below the
+grid, which adds only to \eqn{P(Y = 0)}). The probabilities of the
+counts above \code{ymax} are not returned, so \code{p} sums to less than 1.
+}
 \examples{
 par <- c(80, 50, 0.5, 0.05, 0.8, 0.9, 0.1, 0.2, 0.4, 0.6, 0.05, 0.1,
          0.5, 0.7, 1, 1, 0.5)

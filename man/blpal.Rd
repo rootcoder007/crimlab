@@ -23,8 +23,15 @@ wanted: one whole number from 1 to 67108864 (2^26).}
 none, the options in force are returned.}
 }
 \value{
-\code{blpal()}: a character vector of colours. \code{plotopt()}: the named
-list of the six options in force, invisibly when setting.
+\code{blpal()}: a character vector of colours as \code{"#RRGGBB"} hex
+strings, of length \code{n} (or the palette's own 8, 3, 5 or 5). The
+colours: \code{"okabe"} \verb{#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000}; \code{"diverging"} \verb{#2166AC #8C8C8C #D6604D};
+\code{"sequential"} \verb{#C6DBEF #6BAED6 #2171B5 #08306B #041E42}; \code{"grey"}
+\verb{#000000 #636363 #969696 #3D3D3D #B0B0B0}. Interpolation is linear in
+RGB between consecutive anchors (\code{\link[grDevices:colorRampPalette]{grDevices::colorRampPalette()}}), so
+\code{blpal("diverging", 4)} is \verb{#2166AC #687F96 #A47D77 #D6604D}; \code{n = 1}
+gives the first anchor. \code{plotopt()}: the named list of the six options
+in force, invisibly when setting.
 
 \code{yoypals()}: the names of the change-table palettes.
 }

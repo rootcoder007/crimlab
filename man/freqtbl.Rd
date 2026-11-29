@@ -45,11 +45,19 @@ them is how missingness gets hidden: \code{pct} is the share of ALL rows,
 is 40\\% missing those two differ enormously, and only the second describes
 the values that are actually there.
 
+With \eqn{N} values in all, \eqn{N_{NA}} of them missing, and
+\eqn{n_v} occurrences of value \eqn{v},
+\deqn{\mathrm{pct}_v = 100\,\frac{n_v}{N}, \qquad
+  \mathrm{pctvalid}_v = 100\,\frac{n_v}{N - N_{NA}}}{pct_v = 100 n_v / N,
+  pctvalid_v = 100 n_v / (N - N_NA)}
+(\code{pctvalid} is \code{NA} on every row when no value is present).
+
 Values are tabulated as text (\code{as.character()}), so numbers and
 factors are counted by their printed value, and factor levels that do not
-occur get no row. Rows are sorted by descending count (ties in the order
-\code{table()} gives) or kept in sorted value order with
-\code{sort = FALSE}. Beyond \code{maxlvl} distinct values, the rest are
+occur get no row. Rows are sorted by descending count (ties in
+\code{sort()} order of the text values, a stable sort) or kept in
+\code{sort()} order with \code{sort = FALSE}. Beyond \code{maxlvl}
+distinct values, the rest are
 folded into one \code{"(other)"} row so the percentages still sum to 100.
 The missing row, when there is one, comes last, with \code{value}
 \code{NA} and \code{pctvalid} \code{NA}. An empty input gives a table with

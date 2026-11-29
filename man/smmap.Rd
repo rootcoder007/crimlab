@@ -50,7 +50,9 @@ and \code{bbox}, as for \code{\link[=chomap]{chomap()}}.
 with the same class breaks and colours, so that a change between
 periods is a change of shade. The areas, breaks and classes are those
 of \code{\link[=chomap]{chomap()}}, the breaks computed from the values of every period
-together; the legend is drawn in the last panel.
+together; the legend is drawn in the last panel. Each panel is a map in
+the coordinates of \code{polys} (x horizontal, y vertical, at an aspect of
+1), with no axes drawn.
 }
 \examples{
 sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))

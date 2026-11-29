@@ -71,6 +71,37 @@ whose cumulative weight reaches half the total. A unit with no triple
 end triples are not formed. Each of \code{iter} passes starts from the
 previous pass's values.
 }
+\details{
+With \eqn{N(i)} the \code{nn} nearest neighbours of unit \eqn{i}
+(Euclidean, ties to the lower row number, as in \code{\link[=spwt]{spwt()}}; points that
+coincide with \eqn{i} are left out of the triples) and \eqn{\theta} =
+\code{ang}, the triples are
+\deqn{T_i = \Big\{(j, k) : j, k \in N(i),\ \frac{(p_j - p_i)^\top (p_k -
+p_i)}{\lVert p_j - p_i \rVert\, \lVert p_k - p_i \rVert} \le
+\cos\theta + 10^{-12}\Big\},}{T_i = {(j, k) in N(i) : cos of the angle
+at i <= cos(ang) + 1e-12},}
+cut to the \code{ntrip} of smallest \eqn{\lVert p_j - p_i \rVert + \lVert
+p_k - p_i \rVert}{|p_j - p_i| + |p_k - p_i|} (ties in the order of
+the neighbours) when \code{ntrip > 0}. With \eqn{v^{(t)}}{v(t)} the values
+of pass \eqn{t} (\eqn{v^{(0)} = v}{v(0) = v}), one pass sets, for every
+\eqn{i} with \eqn{T_i \ne \emptyset}{T_i non-empty},
+\deqn{L_i = \mathrm{med}_{(j,k) \in T_i} \min(v_j, v_k), \quad H_i =
+\mathrm{med}_{(j,k) \in T_i} \max(v_j, v_k), \quad v^{(t+1)}_i =
+\mathrm{med}(L_i, v^{(t)}_i, H_i),}{L_i = median over T_i of min(v_j,
+v_k), H_i = median of max(v_j, v_k), v_i(t+1) = median(L_i, v_i(t),
+H_i),}
+all from \eqn{v^{(t)}}{v(t)} (a simultaneous, Jacobi-type update). The
+unweighted median of an even number of values is the mean of the two
+middle ones; the weighted one is the smallest value \eqn{u_{(q)}} with
+\eqn{\sum_{l \le q} w_{(l)} \ge \tfrac12 \sum_l w_l}{sum of the sorted
+weights up to q >= half the total}, each low or high value carrying
+the weight of the unit it comes from, so equal weights need not give
+the unweighted result. Since \eqn{L_i \le H_i}{L_i <= H_i}, a value
+inside \eqn{[L_i, H_i]} is unchanged. \code{iter = 0} returns \code{v}. The
+smoother is nonlinear and has no variance or bias formula; it does not
+adjust for the differing precision of rates from small areas except
+through \code{w}. Time \eqn{O(n\, \mathrm{nn}^2)}{O(n nn^2)} per pass.
+}
 \examples{
 g <- expand.grid(x = 1:6, y = 1:6)
 v <- rep(1, 36)

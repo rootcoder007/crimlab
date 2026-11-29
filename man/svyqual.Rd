@@ -46,6 +46,21 @@ Canada's own have changed over the years.
 Errors: \code{cv} not numeric or negative; \code{n} or \code{d} not numeric or
 negative; a threshold that is not one number from 0, or \code{cvlo} above
 \code{cvhi}; arguments of different lengths (a length of 1 is repeated).
+
+With \eqn{c} = \code{cv} (per cent), \eqn{n}, \eqn{d} the unweighted counts
+and the thresholds \eqn{c_\ell}{cvlo}, \eqn{c_h}{cvhi},
+\eqn{n_{\min}}{nmin}, \eqn{d_{\min}}{dmin},
+\deqn{\mathrm{grade} = \begin{cases} \text{unacceptable} & n < n_{\min}
+\text{ or } d < d_{\min} \text{ or } c > c_h \\ \text{marginal} &
+c_\ell < c \le c_h \\ \text{acceptable} & c \le c_\ell \end{cases}}{grade
+= unacceptable if n < nmin or d < dmin or cv > cvhi; else marginal if
+cv > cvlo; else acceptable,}
+the count condition on \eqn{d} applying only when \code{d} is given. The
+rule takes the coefficient of variation as given: it does not compute
+it, and a coefficient from a design-based variance with few degrees of
+freedom is itself uncertain. Missing values: a missing count with
+\eqn{c > c_h}{cv > cvhi} still gives \code{"unacceptable"}; otherwise a
+missing count, or a missing \code{cv} with enough observations, gives \code{NA}.
 }
 \examples{
 svyqual(cv = c(8, 20, 40, 8, 8), n = c(120, 60, 30, 6, 40),

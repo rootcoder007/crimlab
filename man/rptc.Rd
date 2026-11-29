@@ -30,6 +30,18 @@ disqualifies it, whatever other units do that year. Counts over time are
 comparable only on such a constant panel; a trend from all reporters
 mixes change in crime with change in who reports.
 }
+\details{
+With records \eqn{(u_r, t_r, m_r)} (unit, year, months reported), unit
+\eqn{u} is a constant reporter when
+\deqn{\forall t \in \{y_0, \dots, y_1\}\ \exists r : u_r = u,\ t_r =
+t,\ m_r \ge \mathrm{minrep},}{for every year t from y0 to y1 some
+record r of u in year t has m_r >= minrep,}
+so one qualifying record in a year suffices even when another record
+of the same unit and year falls short (records are not summed), and
+records outside \eqn{[y_0, y_1]}{[y0, y1]} are ignored. Units appear
+once each, sorted; no imputation is made for the months not reported
+(Maltz 1999 discusses imputation).
+}
 \examples{
 rptc(unit = c("a", "a", "b", "b", "b"), year = c(2020, 2021, 2020, 2021,
      2021), rep = c(12, 12, 12, 6, 12), y0 = 2020, y1 = 2021)

@@ -70,6 +70,58 @@ between 1 and \code{max(k)} offences.
 }
 
 See \code{proof("dkfig")}.
+
+\strong{Rates.} Let \eqn{\theta} be the true victimisation rate,
+\eqn{v} the survey's rate and \eqn{r} the recorded rate, and assume
+\eqn{r \le \theta}{r <= theta} (recording never exceeds what happened)
+and \eqn{v = \theta(1 - \beta) + (1 - \theta)\alpha}{v = theta (1 -
+beta) + (1 - theta) alpha} with misclassification rates \eqn{0 \le
+\alpha \le \alpha_{\max}}{0 <= alpha <= amax} and \eqn{0 \le \beta \le
+\beta_{\max}}{0 <= beta <= bmax}. Then \eqn{\theta}{theta} lies in
+\deqn{\Big[\max\Big(r, \frac{v - \alpha_{\max}}{1 -
+\alpha_{\max}}\Big),\ \min\Big(1, \frac{v}{1 -
+\beta_{\max}}\Big)\Big],}{[max(r, (v - amax) / (1 - amax)), min(1, v /
+(1 - bmax))],}
+the outer bounds over the error rates allowed (they are attained at
+\eqn{\beta = 0, \alpha = \alpha_{\max}}{beta = 0, alpha = amax} and
+\eqn{\alpha = 0, \beta = \beta_{\max}}{alpha = 0, beta = bmax}), and
+the dark figure \eqn{\theta - r}{theta - r} in \verb{[lo - r, hi - r]};
+\code{ratio} is \code{hi / r} (\code{NA} when \eqn{r = 0}). When the data contradict
+the assumptions (\eqn{r > v / (1 - \beta_{\max})}{r > v / (1 - bmax)})
+the set is empty: \code{lo}, \code{hi}, \code{dlo}, \code{dhi} and \code{ratio} are then \code{NaN}
+for that row and a warning names the rows (before 0.1.0 a point
+\eqn{[lo, lo]} was returned silently). \code{brk} \eqn{= 1 - v/\mathrm{thr}}{= 1 -
+v / thr} is
+the supremum of \eqn{\beta_{\max}}{bmax} for which \eqn{v / (1 -
+\beta_{\max}) < \mathrm{thr}}{v / (1 - bmax) < thr}, so the conclusion
+\eqn{\theta < \mathrm{thr}}{theta < thr} holds for every smaller
+\eqn{\beta_{\max}}{bmax}; it does not involve \eqn{r} or
+\eqn{\alpha_{\max}}{amax}.
+
+\strong{Partial coverage.} With \eqn{V_A} = \code{va} offences of type A in
+the survey (taken as their true number), \eqn{R_A} = \code{ra} of them
+recorded, \eqn{R_B} = \code{rb} recorded offences of type B and B's
+recording rate between \eqn{\kappa = \lambda R_A / V_A}{k = lam ra /
+va} and 1,
+\deqn{\mathrm{tot} \in \big[V_A + R_B,\ V_A + R_B / \kappa\big], \quad
+\mathrm{dark} \in \big[V_A - R_A,\ V_A - R_A + R_B(1/\kappa -
+1)\big],}{tot in [va + rb, va + rb / k], dark in [va - ra, va - ra + rb
+(1 / k - 1)],}
+\code{width} \eqn{= R_B (1 - \kappa)/\kappa}{= rb (1 - k) / k}, \code{rate}
+\eqn{= R_A / V_A}{= ra / va} and \code{rateup} \eqn{= (R_A + R_B)/(V_A +
+R_B)}{= (ra + rb) / (va + rb)}, the overall recording rate when every
+B offence is recorded.
+
+\strong{Hierarchy rule.} With \eqn{k_1, \dots, k_n}{k_1, ..., k_n}
+offences in the \eqn{n} incidents, \code{offen} \eqn{= \sum k_i}{= sum k_i},
+\code{ratio} \eqn{= \bar k}{= mean(k)}, \code{extra} \eqn{= \bar k - 1}{=
+mean(k) - 1}, and \code{lower} \eqn{= n} and \code{upper} \eqn{= n \max_i
+k_i}{= n max k_i}: the bounds on the offences that someone who sees
+only the \eqn{n} counted incidents and the largest \eqn{k} can state.
+
+These are bounds, not estimates: no sampling error of \eqn{v} (a
+survey estimate) is taken into account, and no interval for it is
+formed. Every value is exact arithmetic on the inputs.
 }
 \examples{
 dkfig(v = c(0.12, 0.08), r = 0.03, amax = 0.01, bmax = 0.2, thr = 0.15)

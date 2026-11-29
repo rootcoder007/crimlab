@@ -35,6 +35,20 @@ points). It depends on the orientation of the axes: rotating the points
 does not rotate it. \code{\link[=webpt]{webpt()}} gives the rotation-invariant centre of
 minimum distance.
 }
+\details{
+For points \eqn{(x_i, y_i)}, \eqn{i = 1, \dots, n}{i = 1, ..., n},
+\deqn{\tilde c = \big(\mathrm{med}(x_1, \dots, x_n),\
+\mathrm{med}(y_1, \dots, y_n)\big),}{c = (median(x), median(y)),}
+the median being the middle order statistic for odd \eqn{n} and the
+mean of the two middle ones for even \eqn{n}. It minimises the
+city-block sum \eqn{\sum_i (|x_i - a| + |y_i - b|)}{sum_i (|x_i - a| +
+|y_i - b|)} over \eqn{(a, b)}; for even \eqn{n} every point between
+the middle values minimises it and the midpoint is returned. With
+\code{lonlat = TRUE} the medians are of the coordinates projected by
+\code{\link[=eqproj]{eqproj()}} about the points' centre, and the result is projected back
+by \code{\link[=eqinv]{eqinv()}}, so on the sphere it depends on that projection. There
+are no weights.
+}
 \examples{
 cgmedn(c(1, 2, 3, 10), c(5, 1, 2, 2))
 }

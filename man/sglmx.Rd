@@ -38,6 +38,49 @@ distance, as R's \code{optimize()} runs it; \code{beta} follows by generalised
 least squares. The standard errors use \code{sigma2} estimated with \code{n - p}
 degrees of freedom.
 }
+\details{
+\strong{Model.} \eqn{v \sim N(Z\beta, \sigma^2 R_\phi)}{v ~ N(Z beta,
+sigma2 R_phi)} with \eqn{(R_\phi)_{ij} = \exp(-h_{ij}/\phi) + 10^{-8}
+\mathbf{1}\{i = j\}}{(R_phi)_ij = exp(-h_ij / phi) + 1e-8 [i = j]},
+\eqn{h_{ij}} the Euclidean distance between points \eqn{i} and
+\eqn{j} and \eqn{Z} of rank \eqn{p < n}. The \eqn{10^{-8}}{1e-8} keeps
+\eqn{R_\phi}{R_phi} positive definite; there is no nugget otherwise.
+
+\strong{Estimator.} For fixed \eqn{\phi},
+\deqn{\hat\beta(\phi) = (Z^\top R_\phi^{-1} Z)^{-1} Z^\top R_\phi^{-1}
+v, \quad Q(\phi) = (v - Z\hat\beta)^\top R_\phi^{-1} (v -
+Z\hat\beta),}{beta(phi) = (Z' R^-1 Z)^-1 Z' R^-1 v, Q(phi) = (v - Z
+beta)' R^-1 (v - Z beta),}
+and, with \eqn{\sigma^2} profiled out at \eqn{Q/n}, the negative
+profile log-likelihood
+\deqn{-\ell_p(\phi) = \tfrac{1}{2}\big[n \log(2\pi Q(\phi)/n) + \log
+|R_\phi| + n\big]}{-l(phi) = (1/2) [n log(2 pi Q / n) + log|R_phi| +
+n]}
+is minimised over \eqn{\log\phi \in [\log \max(h_{\max}/100, 10^{-3}),
+\log \max(3 h_{\max}, 1)]}{log phi in [log max(hmax / 100, 0.001), log
+max(3 hmax, 1)]} by Brent's golden-section and parabolic search with
+tolerance \eqn{\epsilon^{1/4}}{eps^(1/4)} on \eqn{\log\phi}{log phi},
+\eqn{\epsilon}{eps} the double precision machine epsilon (the default
+of \code{optimize()}). The search finds a local minimum in that interval;
+a maximum outside it is returned at the end point without warning.
+Each evaluation costs a Cholesky factorisation, \eqn{O(n^3)}.
+
+\strong{Variance.} Returned are \eqn{\hat\phi}{phi}, \eqn{\hat\beta =
+\hat\beta(\hat\phi)}{beta = beta(phi)},
+\deqn{\hat\sigma^2 = \frac{Q(\hat\phi)}{n - p}, \qquad
+\mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2\,[(Z^\top
+R_{\hat\phi}^{-1} Z)^{-1}]_{jj}},}{sigma2 = Q(phi) / (n - p), se_j =
+sqrt(sigma2 [(Z' R^-1 Z)^-1]_jj),}
+so \code{sigma2} is not the maximum likelihood value \eqn{Q/n}; the
+standard errors treat \eqn{\phi} as known. \code{summary()} gives the
+Wald ratio \code{z = est / se}; no p-value or interval is returned
+(\eqn{z} is approximately standard normal for large \eqn{n}).
+
+\strong{Relation to other software.} The estimates of \eqn{\beta} and
+\eqn{\phi} agree with \code{geoR::likfit()} with the nugget fixed at 0 to
+the tolerance of the two optimisers, and its \eqn{\hat\sigma^2}{sigma2}
+is \code{sigma2 * (n - p) / n}. For a nugget, use \code{\link[=smixm]{smixm()}}.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))

@@ -68,6 +68,17 @@ Changing the group column alone holds fixed the inputs the group affects, so
 it is not a counterfactual of a structural causal model, in which the change
 carries over to the group's consequences (Barocas, Hardt and Narayanan 2023,
 ch. 5).
+
+In symbols, with \eqn{\hat f} the prediction function, \eqn{v} the
+column profiled, grid \eqn{z_1, \dots, z_G}{z_1, ..., z_G} and
+\eqn{x_r} a row of \code{newx},
+\deqn{\mathrm{prof}_{rg} = \hat f\big(x_r \text{ with } x_{rv} :=
+z_g\big), \qquad \mathrm{pred}_r = \hat f(x_r),}{prof[r, g] = f(x_r
+with x_rv set to z_g), pred_r = f(x_r),}
+and \eqn{\frac1n \sum_{r} \mathrm{prof}_{rg}}{the mean over the rows
+of x} is the partial dependence at \eqn{z_g}. A profile describes the
+fitted function, not the world: grid values far from a row's other
+inputs are extrapolation.
 }
 \examples{
 set.seed(3)

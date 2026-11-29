@@ -44,6 +44,27 @@ rule sets a day for (a bail review, a segregation review, a hearing).
 \details{
 A stay still open is entered with its length to the day the data end.
 The shares carry exact (Clopper-Pearson) intervals.
+
+With stay lengths \eqn{L_i}, first reviews \eqn{F_i} (\code{NA}: never),
+due day \eqn{\delta}{due} and cuts \eqn{c_1 < \dots < c_q}{c_1 < ... <
+c_q}, stay \eqn{i} is in band \eqn{1 + \#\{l : L_i > c_l\}}{1 + #{l :
+L_i > c_l}} ("up to \eqn{c_1}", "over \eqn{c_l} to \eqn{c_{l+1}}{c_(l+1)}",
+"over \eqn{c_q}"). In each band and group, \code{share} is \eqn{k/n} with
+\eqn{k} the stays never reviewed; in \code{sum}, \code{past} counts \eqn{L_i >
+\delta}{L_i > due}, \code{share} is the share of those never reviewed,
+\code{late} counts \eqn{F_i > \delta}{F_i > due} and \code{med} is the median of
+the \eqn{F_i} observed. Each share of \eqn{k} of \eqn{n} has the
+Clopper-Pearson interval
+\deqn{\Big[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\
+B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
+k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
+\eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
+1 -} \code{level}, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+\eqn{k = n} (\code{NA} for \eqn{n = 0}); exact in coverage at least
+\code{level}, and conservative.
+The median of the review day is over the stays reviewed only: stays
+still open and not yet reviewed are censored, and that median is not a
+Kaplan-Meier estimate of the time to review.
 }
 \examples{
 days <- c(12, 40, 75, 90, 130, 150, 64, 20)

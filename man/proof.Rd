@@ -7,15 +7,27 @@
 proof(fn = NULL)
 }
 \arguments{
-\item{fn}{\code{NULL} for every function, or function names.}
+\item{fn}{\code{NULL} (the default) for every function, or a character
+vector of function names; a name with no recorded proof is an error
+naming it.}
 }
 \value{
-A data frame: \code{fn}, \code{theorem} and \code{file}.
+A data frame of three character columns, one row per theorem,
+in the order of the package's table (not of \code{fn}): \code{fn} (the
+function), \code{theorem} (the theorem's full Lean name, such as
+\code{Crimlab.Veil.share_sign}) and \code{file} (the Lean source, as
+\code{lean/Veil.lean}; \code{system.file(file, package = "crimlab")} gives its
+path).
 }
 \description{
 Names the 'Lean' theorem each function rests on. The theorems ship with
 the package: \code{file} is the path below \code{system.file(package = "crimlab")}, and
 each file compiles against 'Mathlib'.
+}
+\details{
+A function may rest on several theorems, one row each. The table is
+fixed in the package (this release lists 1076 theorems for 529
+functions); nothing is compiled or checked when it is called.
 }
 \examples{
 proof("vodtst")

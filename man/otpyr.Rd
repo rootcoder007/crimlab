@@ -22,14 +22,18 @@ otpyr(
 
 \item{years}{\code{NULL} for every fiscal year in \code{x}, or the years to keep.}
 
-\item{ord}{The order of the records for \code{\link[=plcvol]{plcvol()}}.}
+\item{ord}{The order of the records for \code{\link[=plcvol]{plcvol()}} (default
+\code{"region"}).}
 
-\item{keep}{The alert configurations counted by \code{\link[=alrtcx]{alrtcx()}}.}
+\item{keep}{The alert configurations counted by \code{\link[=alrtcx]{alrtcx()}}: three-digit
+codes of the flags \code{mh}, \code{sr}, \code{sw} in that order, 1 for yes (default
+the six of the release, \code{c("100", "010", "110", "011", "111", "000")}).}
 
 \item{base}{The data service, for a key (see \code{\link[=odtab]{odtab()}}).}
 }
 \value{
-A data frame of class \code{otpyr}, one row per person-year: \code{id}
+A data frame of class \code{otpyr}, one row per person-year, in the
+order \code{\link[=plcvol]{plcvol()}} gives them: \code{id}
 (the identifier of the release), \code{year} (the fiscal year), \code{n} (rows
 of the release), \code{np} (placements, the sum of the column \code{np}),
 \code{within}, \code{across} and \code{vm} (the changes of region within a record,
@@ -71,6 +75,12 @@ shows (\code{keep}), as the published analysis does.
 
 The pooled mean is the count-weighted mean of the yearly means:
 \code{proof("otpyr")}.
+
+The release is the Ontario Ministry of the Solicitor General's, in the
+Ontario Data Catalogue under the Open Government Licence - Ontario (see
+\code{\link[=ckanres]{ckanres()}}); the package holds none of it. With a key, \code{x} is loaded
+by \code{\link[=odtab]{odtab()}} (its requests, checks and errors); with a data frame
+nothing is fetched.
 }
 \examples{
 d <- data.frame(

@@ -10,15 +10,17 @@ qltyrcd(x, suppr = c("F", "x", "..", "..."), caution = "E")
 \item{x}{The flags, one per row.}
 
 \item{suppr}{Flags meaning the value must not be used (it becomes
-\code{"x"}).}
+\code{"x"}); default \code{c("F", "x", "..", "...")}, Statistics
+Canada's.}
 
 \item{caution}{Flags meaning the value may be used with caution (it becomes
-\code{"E"}).}
+\code{"E"}); default \code{"E"}.}
 }
 \value{
-A character vector of \code{"ok"}, \code{"E"} and \code{"x"}; empty
-and missing flags are \code{"ok"}. \code{x} must be character (or a
-factor); a flag in neither \code{suppr} nor \code{caution} (other than
+A character vector the length of \code{x} of \code{"ok"},
+\code{"E"} and \code{"x"}; empty and missing flags are \code{"ok"}.
+\code{x} must be character (or a factor); a flag in neither
+\code{suppr} nor \code{caution} (other than
 \code{"ok"}) becomes \code{"ok"} and is named in a warning.
 }
 \description{
@@ -30,6 +32,14 @@ published) and \code{*} or \code{**} (relative standard error over 25\% or
 50\%), Stats NZ \code{S} (suppressed), the US Census Bureau \code{(X)}. This
 maps them to the package's vocabulary, so suppressed cells are never compared
 and uncertain ones are marked.
+}
+\details{
+The rule, for each flag: spaces around it are removed; then a flag in
+\code{suppr} gives \code{"x"}, one in \code{caution} gives \code{"E"}
+(\code{suppr} wins when a flag is in both), and an empty or missing
+flag, or \code{"ok"}, gives \code{"ok"}. Flags are compared as written:
+\code{"e"} is not \code{"E"}. So \code{qltyrcd(c(" E ", "F", "e"))} is
+\code{c("E", "x", "ok")} with a warning naming \code{"e"}.
 }
 \examples{
 # flags as an Australian table might give them

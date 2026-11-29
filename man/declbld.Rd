@@ -9,11 +9,16 @@ declbld(x, vlabs = NULL)
 \arguments{
 \item{x}{The codes, with or without a \code{labels} attribute.}
 
-\item{vlabs}{\code{NULL}, or a named character vector code = label, used when
-\code{x} has no \code{labels} attribute.}
+\item{vlabs}{\code{NULL} (default), or a named character vector code = label,
+used only when \code{x} has no \code{labels} attribute (a \code{labels} attribute
+always wins).}
 }
 \value{
-A factor.
+A factor the length of \code{x}, \code{NA} where the code is missing, with
+levels the distinct labels ordered by their codes (numerically when the
+code text is a number, else as text; two codes with one label give one
+level) and the attribute \code{recode} as for \code{\link[=grdrcd]{grdrcd()}} (\code{mapping} code =
+label). Codes are matched as text, as in \code{\link[=deccodes]{deccodes()}}.
 }
 \description{
 Decodes a column of codes by the value labels it carries (the \code{labels}

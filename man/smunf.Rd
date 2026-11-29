@@ -7,7 +7,8 @@
 smunf(D, ndim = 2, maxit = 300, tol = 1e-06)
 }
 \arguments{
-\item{D}{A respondent-by-stimulus matrix of dissimilarities.}
+\item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
+missing.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
 must be at most 67108864 (2^26).}
@@ -17,21 +18,70 @@ must be at most 67108864 (2^26).}
 \item{tol}{The convergence tolerance on the change in stress.}
 }
 \value{
-A list of class \code{smunf}: \code{xr}, \code{xs}, \code{stress}, \code{iter} and
-\code{conv}.
+A list of class \code{smunf}: \code{xr} (respondents by dimensions),
+\code{xs} (stimuli by dimensions), \code{stress} (\eqn{\sigma}{sigma}), \code{iter}
+and \code{conv}.
 }
 \description{
-Unfolding by majorisation: respondents and stimuli are embedded in one
-space by SMACOF steps (\code{\link[=smacf]{smacf()}}) on the joint configuration with
-weight 1 between a respondent and a stimulus and 0 within each set
-(Borg and Groenen 2005, chapter 14). The start is normal from seed 42,
-as \code{\link[=set.seed]{set.seed()}} takes it.
+Unfolding by SMACOF (Borg and Groenen 2005, chapter 14): respondents
+and stimuli are embedded in one space by Guttman transforms of the
+joint configuration, with weight 1 between a respondent and a stimulus
+whose dissimilarity is observed and 0 otherwise (within each set and
+for missing cells). The stress never increases. The start is normal
+from seed 42, as \code{\link[=set.seed]{set.seed()}} takes it.
+}
+\details{
+\strong{Notation.} \eqn{\delta_{ij} \ge 0}{delta_ij >= 0} the
+dissimilarity of respondent \eqn{i = 1, \dots, r}{i = 1, ..., r} to
+stimulus \eqn{j = 1, \dots, c}{j = 1, ..., c}, observed on the cells
+\eqn{O}; the joint configuration \eqn{X} stacks the \eqn{r} respondent
+rows \eqn{x_i} over the \eqn{c} stimulus rows \eqn{z_j} (\eqn{N = r +
+c}{N = r + c} points in \eqn{d} = \code{ndim} dimensions); \eqn{W} is the
+symmetric \eqn{N \times N}{N x N} matrix with \eqn{w = 1} for a
+respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}
+holds \eqn{\delta} in those cells, and \eqn{V = \mathrm{diag}(W
+\mathbf{1}) - W}{V = diag(W 1) - W}.
+
+\strong{Objective and step.} The raw stress
+\deqn{\sigma(X) = \sum_{(i,j) \in O} (\delta_{ij} - \lVert x_i - z_j
+\rVert)^2 = \tfrac12 \sum_{k,l} w_{kl} (\Delta_{kl} -
+d_{kl}(X))^2}{sigma(X) = sum over observed (i, j) of (delta_ij - |x_i -
+z_j|)^2 = (1/2) sum_kl w_kl (Delta_kl - d_kl(X))^2}
+is minimised by the Guttman transform of \code{\link[=smacf]{smacf()}},
+\deqn{X^{(t+1)} = V^{+} B(X^{(t)}) X^{(t)}, \quad B_{kl} =
+-\frac{w_{kl} \Delta_{kl}}{d_{kl}(X)}\ (k \ne l,\ d_{kl} > 10^{-12}),
+\quad B_{kk} = -\sum_{l \ne k} B_{kl},}{X(t+1) = V^+ B(X) X, B_kl =
+-w_kl Delta_kl / d_kl(X) (k != l, d_kl > 1e-12), B_kk = -sum_(l != k)
+B_kl,}
+\eqn{V^{+}}{V^+} the Moore-Penrose inverse (singular values below
+\eqn{N \cdot s_{\max} \cdot \epsilon}{N s_max eps} dropped). With
+\eqn{\delta \ge 0}{delta >= 0} this is the majorisation step of de
+Leeuw (1977), so \eqn{\sigma(X^{(t+1)}) \le \sigma(X^{(t)})}{sigma does
+not increase}. The iteration stops when \eqn{\sigma}{sigma} changes by
+less than \code{tol} in absolute value, or after \code{maxit} steps; \code{conv} is
+\code{TRUE} exactly when the criterion stopped it.
+
+\strong{What is not done.} No penalty against degenerate solutions
+(PREFSCAL), no transformation of the data, no row-conditional stress
+and no random restarts; the solution is a local minimum from one start
+and is defined up to rotation, reflection and translation. A
+respondent or stimulus with no observed cell, and a negative or
+infinite \eqn{\delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
+d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
+step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
+instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
+increase the stress, and missing cells were refused: results differ
+from 0.0.4.
 }
 \examples{
 set.seed(1)
 smunf(matrix(runif(12), 3), maxit = 20)$stress
 }
 \references{
+de Leeuw, J. (1977). Applications of convex analysis to
+multidimensional scaling. In J. R. Barra et al. (eds.), \emph{Recent
+Developments in Statistics}, 133-145. North-Holland.
+
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern
 Multidimensional Scaling}, 2nd ed. Springer.
 \doi{10.1007/0-387-28981-X}

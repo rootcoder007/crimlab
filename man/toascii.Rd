@@ -12,7 +12,9 @@ toascii(x)
 }
 \value{
 A character vector the length of \code{x}, holding only printable
-ASCII (bytes 32 to 126).
+ASCII (bytes 32 to 126); names and other attributes of \code{x} are
+dropped. Example: \code{toascii(c("Se\\u00e1n", NA, "a\\tb"))} is
+\code{c("Sean", "", "ab")}.
 }
 \description{
 Converts text to plain 7-bit ASCII: the common Latin accents and

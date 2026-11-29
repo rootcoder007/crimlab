@@ -9,11 +9,15 @@ vrfrcd(orig, recd, decl)
 \arguments{
 \item{orig, recd}{The column before and after the recode.}
 
-\item{decl}{The declared mapping, a named vector old = new.}
+\item{decl}{The declared mapping, a named vector old = new; an original
+label not named in it must be left unchanged.}
 }
 \value{
-The cross-tabulation as a data frame (\code{original}, \code{recoded},
-\code{Freq}), invisibly; an error at the first failed check.
+The cross-tabulation of the non-missing rows as a data frame,
+invisibly: \code{original} and \code{recoded} (factors, levels sorted) and \code{Freq}
+(integer count), one row for every pair of an original and a recoded
+label, pairs that never occur included with \code{Freq} 0. An error at the
+first failed check.
 }
 \description{
 Cross-tabulates the original and the recoded column and checks that the

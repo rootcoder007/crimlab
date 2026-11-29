@@ -13,7 +13,8 @@ wrtxtfb(text, path)
 A name with no suffix is given \code{.txt}.}
 }
 \value{
-The path written, invisibly.
+The path written (one string, \code{path} with \code{.txt} appended when
+it had no suffix), invisibly.
 }
 \description{
 Writes \code{text} to \code{path} as UTF-8, one element per line, for generated
@@ -27,9 +28,8 @@ bytes are written through a binary connection, so the file is UTF-8
 whatever the session locale and its line endings are \code{"\\n"} on every
 platform. An existing file is overwritten. A missing element is written
 as the two letters \code{NA}, and an empty \code{text} writes a file holding a
-single newline. A \code{path} that is not one non-empty string is refused
-before anything is written; a directory that does not exist is an error
-of the write.
+single newline. A \code{path} that is not one non-empty string, or whose
+directory does not exist, is refused before anything is written.
 }
 \examples{
 p <- wrtxtfb(c("line one", "line two"), tempfile(fileext = ".txt"))

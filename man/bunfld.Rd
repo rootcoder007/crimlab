@@ -7,7 +7,8 @@
 bunfld(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42)
 }
 \arguments{
-\item{D}{A respondent-by-stimulus matrix of dissimilarities.}
+\item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
+missing.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
 must be at most 67108864 (2^26).}

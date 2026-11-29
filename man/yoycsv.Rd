@@ -22,26 +22,37 @@ yoymd(x, file = NULL, digits = 1L, align = TRUE, meta = NULL)
 \item{file}{A file path, or \code{NULL} to return the text. A name with no
 suffix is given the format's own (\code{.csv}, \code{.tsv}, \code{.json}, \code{.md}).}
 
-\item{digits}{\code{NULL}, or the decimals of the percentage columns (0 to
-15); in \code{yoymd()} the decimals of the change shown.}
+\item{digits}{\code{NULL} (default of the delimited and JSON writers: every
+digit), or the decimals of the percentage columns (0 to 15); in
+\code{yoymd()} the decimals of the change shown (default 1).}
 
-\item{na}{The text of a missing value.}
+\item{na}{The text of a missing value (default \code{""}).}
 
-\item{meta}{\code{NULL}, or lines that describe the table (its source, its
-settings), written as comments or as the table's caption.}
+\item{meta}{\code{NULL} (default), or lines that describe the table (its
+source, its settings), written as comments, as the \code{meta} member of
+the JSON, or as the table's caption.}
 
-\item{comment}{The comment mark of the \code{meta} line.}
+\item{comment}{The comment mark of the \code{meta} lines (default \code{"#"}).}
 
-\item{pretty}{\code{TRUE} indents the JSON.}
+\item{pretty}{\code{TRUE} (default) indents the JSON.}
 
 \item{lag}{\code{yoyjs()}: the periods per step of the table, for its summary
 (\code{\link[=yoysmry]{yoysmry()}}), as \code{\link[=yoyhtml]{yoyhtml()}} takes it.}
 
-\item{align}{\code{TRUE} pads the Markdown columns to a common width.}
+\item{align}{\code{TRUE} (default) pads the Markdown columns to a common
+width.}
 }
 \value{
-The text when \code{file} is \code{NULL}, otherwise the path written,
-invisibly.
+The text when \code{file} is \code{NULL} (one string, lines separated
+and ended by \code{"\\n"}), otherwise the path written (with its suffix),
+invisibly. The delimited text is the \code{meta} lines, a header of the
+column names, then one line per row. The JSON is an object with the
+members \code{meta} (when given), \code{summary} (the \code{\link[=yoysmry]{yoysmry()}} rows, when \code{x}
+is a change table with rows) and \code{rows} (one object per row, missing
+values as \code{null}). The Markdown table has the columns period (the
+group first when there is one), value, previous, change, change in
+percent (or in points), the interval when the table has one, and
+note (the \code{flag}); missing values are shown as a dash.
 }
 \description{
 \code{yoycsv()} and \code{yoytsv()} write every column of the table, one row per

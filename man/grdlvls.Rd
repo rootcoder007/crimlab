@@ -12,10 +12,14 @@ grdlvls(x, lvls, ref = NULL)
 \item{lvls}{The levels, a non-empty character vector without \code{NA}, the
 reference first.}
 
-\item{ref}{\code{NULL}, or the reference level, which must be \code{lvls[1]}.}
+\item{ref}{\code{NULL} (default, no check), or the reference level, which
+must be \code{lvls[1]}.}
 }
 \value{
-A factor with levels \code{lvls}.
+A factor the length of \code{x} with levels exactly \code{lvls} in that
+order (levels that do not occur are kept), \code{NA} where \code{x} is missing;
+no other attributes. Example: \code{grdlvls(c("b", NA), c("a", "b"))} is a
+factor \verb{b, NA} with levels \verb{a, b}.
 }
 \description{
 Builds a factor whose levels are exactly the ones declared, in the

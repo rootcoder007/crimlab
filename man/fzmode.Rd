@@ -47,6 +47,22 @@ of the crime-mapping literature, a fixed-radius scan centred on each
 incident. Counts of nearby points overlap by design: each point counts
 its own neighbourhood.
 }
+\details{
+With \eqn{d_{ij}} the distance (Euclidean, or \eqn{|\Delta x| +
+|\Delta y|}{|dx| + |dy|} for \code{"manhattan"}, on the \code{\link[=eqproj]{eqproj()}}
+projection when \code{lonlat = TRUE}),
+\deqn{f_i = \sum_{j=1}^n \mathbf{1}\{d_{ij} \le r\}, \qquad
+f_i^{\mathrm{zone}} = \sum_{j=1}^n c_j\, \mathbf{1}\{d_{ij} \le
+r\},}{f_i = #{j : d_ij <= r}, f_i(zone) = sum_j c_j [d_ij <= r],}
+the sums including \eqn{j = i}, so \eqn{f_i \ge 1}{f_i >= 1} for
+points; \eqn{c_j} = \code{count}. The neighbourhoods overlap, so the
+\eqn{f_i} sum to more than \eqn{n} whenever two points are within
+\eqn{r}. The point (or zone) of largest \eqn{f_i} is the fuzzy mode;
+ties are not broken. Points are found through a grid of cells of side
+at least \eqn{r}; the test is \eqn{\Delta x^2 + \Delta y^2 \le
+r^2}{dx^2 + dy^2 <= r^2} in floating point (Euclidean), so a pair at
+distance \eqn{r} up to rounding may fall either way.
+}
 \examples{
 fzmode(c(0, 0, 1, 5), c(0, 0, 0, 5), r = 1)
 }

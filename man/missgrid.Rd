@@ -16,8 +16,11 @@ blocks) in the map.}
 characters in the vertical legend.}
 }
 \value{
-A character vector of the map's lines, invisibly; the map is
-printed with \code{cat()} as a side effect.
+A character vector of the printed lines, invisibly: a title
+rule, the vertical column names, one line per block (a right-aligned
+first row number, then one shade character per column), a blank line,
+the legend and a closing rule. The map is printed with \code{cat()} as
+a side effect.
 }
 \description{
 Draws the missingness of a whole table as a grid, one character per cell
@@ -30,11 +33,22 @@ the shade its missing proportion falls in. Seeing the table at once is the
 point: a diagonal band, a block of rows, or a single ragged column are all
 instantly recognisable shapes that a column of percentages is not.
 
-The rows are split into at most \code{height} consecutive blocks of nearly
-equal size; each map line is one block, labelled with its first row
-number, and each map column is one column of \code{data}. A cell's shade is
-its block's proportion missing rounded to the nearest quarter: blank (0),
-light, medium, dark, full (1). Where the console cannot show Unicode the
+The \eqn{n} rows are split at the cut points
+\code{unique(round(seq(0, n, length.out = b + 1)))} with
+\eqn{b = \min(\mathrm{height}, n)}{b = min(height, n)}, giving
+consecutive blocks of nearly equal size; each map line is one block,
+labelled with its first row number, and each map column is one column of
+\code{data}. A cell's shade is
+\eqn{s = \lceil 4 m / k \rceil}{s = ceiling(4 m / k)} for \eqn{m}
+missing cells among the block's \eqn{k} rows (computed in whole
+numbers): blank (\eqn{s = 0}) only when \eqn{m = 0}; light (1) for a
+share \eqn{m / k} in \eqn{(0, 1/4]}, medium (2) in \eqn{(1/4, 1/2]},
+dark (3) in \eqn{(1/2, 3/4]} and full (4) in \eqn{(3/4, 1]}, as the
+legend line states. So a single missing cell in a block is always
+visible, and a full block need not be all missing. (Before 0.1.0 the
+shade was \code{round(4 * m / k)}, and a block with at most one eighth
+of its cells missing was drawn blank.) Where the console cannot show
+Unicode the
 shades are \code{" .-+#"}. Column names are written vertically above the
 map, cut to \code{width} characters. A table with no rows prints
 \code{"(no rows)"}. Errors: \code{data} not a data frame or without

@@ -59,6 +59,28 @@ than refusal accounts for. These are the tables of Sprott and Doob
 (2021, Tables 6, 7, 14, 17 and 21) on the four hours out of cell and the
 two hours of human contact in Canada's Structured Intervention Units.
 }
+\details{
+With \eqn{m_i} = \code{miss} and cuts \eqn{c_1 < \dots < c_q}{c_1 < ... <
+c_q}, stay \eqn{i} is in band "0" when \eqn{m_i = 0}, "100" when
+\eqn{m_i = 100}, and otherwise in band \eqn{1 + \#\{l : m_i > c_l\}}{1
++ #{l : m_i > c_l}} of "over 0 to \eqn{c_1}", ..., "over \eqn{c_q} to
+under 100". In \code{sum}, \code{share} is the share \eqn{k/n} of stays with
+\eqn{m_i = 100}, with the Clopper-Pearson interval \code{lo}, \code{hi},
+\deqn{\Big[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\
+B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
+k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
+\eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
+1 -} \code{level}, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+\eqn{k = n} (\code{NA} for \eqn{n = 0}); exact in coverage at least
+\code{level}, and conservative.
+\code{half} counts \eqn{m_i \ge 50}{m_i >= 50}, and, with stay lengths
+\eqn{d_i},
+\deqn{\mathrm{dayshr} = \frac{\sum_i m_i d_i}{100 \sum_i d_i},}{dayshr =
+sum m_i d_i / (100 sum d_i),}
+the share of all days of the group's stays on which the entitlement
+was missed (each stay weighted by its length). Stays are taken as
+independent for the intervals; repeated stays of one person are not.
+}
 \examples{
 miss <- c(100, 100, 80, 45, 10, 0, 100, 60)
 entcmp(miss, days = c(20, 35, 16, 40, 18, 5, 62, 30),

@@ -10,7 +10,9 @@ spxy(x)
 \item{x}{A \code{\link[=spobj]{spobj()}} object.}
 }
 \value{
-The two-column matrix of coordinates, named by their columns.
+The numeric two-column matrix of coordinates (\code{x$coords}), in
+the units of \code{x$crs}, its columns named by the coordinate columns, no
+row names; an error when \code{x} is not a \code{spobj}.
 }
 \description{
 The coordinates of a spatial data object

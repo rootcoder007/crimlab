@@ -11,13 +11,19 @@ spobj(data, coords = c("lon", "lat"), crs = 4326)
 attributes.}
 
 \item{coords}{The names of the two coordinate columns: x (or longitude)
-first.}
+first (default \code{c("lon", "lat")}).}
 
-\item{crs}{The EPSG code: one whole number.}
+\item{crs}{The EPSG code: one positive whole number (default 4326). It
+is recorded, not checked against a registry, and nothing is
+reprojected.}
 }
 \value{
-A list of class \code{spobj}: \code{coords} (a two-column matrix), \code{data}
-(the other columns), \code{cnames}, \code{crs}, \code{units} and \code{n}.
+A list of class \code{spobj}: \code{coords} (a numeric two-column matrix,
+columns named by \code{coords}, no row names; every value finite, else an
+error), \code{data} (a data frame of the other columns, in their order),
+\code{cnames} (character, \code{coords}), \code{crs} (the code as given), \code{units}
+(\code{"degrees"} for 4326, \code{"metres"} for every other code) and \code{n}
+(integer, the number of points).
 }
 \description{
 Holds points with their attributes and their coordinate reference

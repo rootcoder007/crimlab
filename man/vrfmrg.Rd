@@ -14,7 +14,7 @@ vrfmrg(x, pub, tol = 0, strict = TRUE)
 \item{tol}{The largest difference counted as agreement, one number from
 0.}
 
-\item{strict}{\code{TRUE} stops at a failure.}
+\item{strict}{\code{TRUE} (default) stops at a failure; \code{FALSE} returns it.}
 }
 \value{
 A list of class \code{vrfmrg} (invisibly when the counts agree):

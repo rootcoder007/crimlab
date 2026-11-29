@@ -19,9 +19,9 @@ holds markup (a \code{<} followed by a letter, \code{/} or \code{!}), \code{TRUE
 }
 \value{
 A data frame with one row per report: a logical column per
-group (\code{TRUE} when the report holds a word of it; \code{NA} for a report
-that is \code{NA}) and \code{terms}, the words found, in the order of \code{vocab},
-separated by \code{"; "}.
+group, named by the group (\code{TRUE} when the report holds a word of it;
+\code{NA} for a report that is \code{NA}) and \code{terms} (character), the words
+found, in the order of \code{vocab}, separated by \code{"; "} (\code{""} when none).
 }
 \description{
 Marks each report that mentions any word of each keyword group: the

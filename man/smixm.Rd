@@ -36,6 +36,59 @@ search is R's Nelder-Mead (\code{optim()}, 400 evaluations, relative
 tolerance \code{1e-6}) on \verb{(log phi, log nu)} from \verb{(log(h / 3), log(0.1))},
 \code{h} the largest distance (at least 1).
 }
+\details{
+\strong{Model.} \eqn{v \sim N(Z\beta, \sigma^2 V_\theta)}{v ~ N(Z
+beta, sigma2 V)}, \eqn{V_\theta = R_\phi + \nu I}{V = R_phi + nu I},
+\eqn{(R_\phi)_{ij} = \exp(-h_{ij}/\phi)}{(R_phi)_ij = exp(-h_ij /
+phi)}, \eqn{h_{ij}} the Euclidean distance, \eqn{\theta = (\phi,
+\nu)}{theta = (phi, nu)}, \eqn{Z} of rank \eqn{p < n}. So the partial
+sill is \eqn{\sigma^2}{sigma2}, the nugget \eqn{\tau^2 = \nu
+\sigma^2}{tau2 = nu sigma2} and the total sill \eqn{\sigma^2 +
+\tau^2}{sigma2 + tau2}; \code{phi} is a scale, as in \code{\link[=sglmx]{sglmx()}}.
+
+\strong{Estimator.} For fixed \eqn{\theta}, \eqn{\hat\beta(\theta) =
+(Z^\top V^{-1} Z)^{-1} Z^\top V^{-1} v}{beta(theta) = (Z' V^-1 Z)^-1 Z'
+V^-1 v}, \eqn{Q(\theta) = (v - Z\hat\beta)^\top V^{-1} (v -
+Z\hat\beta)}{Q = (v - Z beta)' V^-1 (v - Z beta)} and
+\eqn{\hat\sigma^2(\theta) = Q/(n - p)}{sigma2(theta) = Q / (n - p)},
+the restricted (residual) maximum likelihood value. The objective is
+the negative restricted log-likelihood with \eqn{\sigma^2} profiled
+out, up to the constant \eqn{-\tfrac12 \log|Z^\top Z|}{-(1/2)
+log|Z'Z|}:
+\deqn{-\ell_R(\theta) = \tfrac{1}{2}\big[\log|V_\theta| + \log|Z^\top
+V_\theta^{-1} Z| + (n - p)\log(2\pi\hat\sigma^2(\theta)) + (n -
+p)\big].}{-l_R(theta) = (1/2) [log|V| + log|Z' V^-1 Z| + (n - p)
+log(2 pi sigma2(theta)) + (n - p)].}
+It is minimised over \eqn{(\log\phi, \log\nu)}{(log phi, log nu)} by
+the Nelder-Mead simplex of \code{optim()} (reflection 1, contraction 0.5,
+expansion 2; first simplex step \eqn{0.1 \max_j |\theta_j|}{0.1 max
+|theta_j|}) from \eqn{(\log(h_{\max}/3), \log 0.1)}{(log(hmax / 3),
+log 0.1)}, \eqn{h_{\max}}{hmax} the largest distance or 1 if smaller.
+It stops when the spread of the function values over the simplex is at
+most \eqn{10^{-6}(|f_0| + 10^{-6})}{1e-6 (|f0| + 1e-6)}, \eqn{f_0}{f0}
+the value at the start, as \code{optim()} does (\code{conv = TRUE}),
+or after 400 evaluations or a shrink that fails to reduce the simplex
+(\code{conv = FALSE}: the best point found is still returned). A
+\eqn{\theta}{theta} at which \eqn{V} is not numerically positive
+definite, or \eqn{\hat\sigma^2 \le \sqrt{\epsilon}\max(1,
+\lVert L^{-1} v \rVert^2 / n)}{sigma2 <= sqrt(eps) max(1, |L^-1 v|^2 /
+n)} (\eqn{L} the Cholesky factor of \eqn{V}), is given the value
+\eqn{10^{12}}{1e12}. Each evaluation is \eqn{O(n^3)}.
+
+\strong{Variance.} At \eqn{\hat\theta}{theta},
+\deqn{\mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(Z^\top
+V_{\hat\theta}^{-1} Z)^{-1}]_{jj}},}{se_j = sqrt(sigma2 [(Z' V^-1
+Z)^-1]_jj),}
+which treats \eqn{\theta} as known (no Kenward-Roger or similar
+correction). \code{summary()} gives the Wald ratio \code{z = est / se}; no
+p-value, interval, likelihood or standard error of
+\eqn{\hat\theta}{theta} is returned.
+
+\strong{Relation to other software.} The estimates agree with the REML
+fit of \code{geoR::likfit(lik.method = "REML")} with an exponential
+covariance and an estimated nugget to the tolerance of the two
+optimisers (\code{tau2 / sigma2} is geoR's relative nugget).
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))

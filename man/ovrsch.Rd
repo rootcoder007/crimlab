@@ -7,11 +7,15 @@
 ovrsch(preset = "siu")
 }
 \arguments{
-\item{preset}{The name of a preset: \code{"siu"}.}
+\item{preset}{The name of a preset: \code{"siu"} (the default and the only
+one).}
 }
 \value{
-A data frame with one row per field: \code{name}, \code{rule}, \code{cue},
-\code{alt}, \code{sect} and \code{desc} (what the field records).
+A data frame with one row per field and six character columns:
+\code{name}, \code{rule} (one of the rules above), \code{cue} and \code{alt} (phrases
+separated by \code{"|"}, \code{""} for none), \code{sect} (headings separated by
+\code{"|"}, \code{""} for the whole report) and \code{desc} (what the field
+records).
 }
 \description{
 The fields a preset reads from each report, and the rule, cues and
@@ -61,6 +65,18 @@ witness officials, civilian witnesses and subject officials, the age
 and sex of the affected person, whether the director found grounds
 for charges, the director's name, the municipality, the injuries and
 the provisions considered.
+
+The schema is read by \code{\link[=ovrpar]{ovrpar()}} (every column but \code{desc}) and by
+\code{\link[=ovrchk]{ovrchk()}} (\code{name} and \code{rule}); the \code{name} column gives the column
+names of the table \code{\link[=ovrpar]{ovrpar()}} returns. The \code{"siu"} preset has 17
+fields: \code{case_number}, \code{police_service}, \code{date_of_incident_iso},
+\code{date_siu_notified_iso}, \code{date_of_director_decision_iso},
+\code{siu_investigators}, \code{siu_forensics_investigators},
+\code{number_of_witness_officials}, \code{number_of_civilian_witnesses},
+\code{number_of_subject_officials}, \code{age_affected}, \code{sex_gender_affected},
+\code{charges_recommended}, \code{directors_name}, \code{location_of_call},
+\code{specific_injuries} and \code{relevant_legislation}. No report text ships
+with the package; the schema holds only the cue phrases.
 }
 \examples{
 s <- ovrsch()
