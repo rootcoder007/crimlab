@@ -36,6 +36,20 @@
 #'   (the system is singular); `lam` below 0; `nx` or `ny` outside 2 to
 #'   1000.
 #'
+#' \strong{Notation.} As above: \eqn{K_{ij} = \phi(\lVert s_i - s_j
+#' \rVert)}{K_ij = phi(|s_i - s_j|)}, \eqn{T} the \eqn{n \times 3}{n x 3}
+#' matrix of \eqn{(1, x_i, y_i)}, \eqn{\lambda}{lam} = `lam`.
+#'
+#' \strong{Algorithm.} The \eqn{(n + 3) \times (n + 3)}{(n + 3) x (n +
+#' 3)} linear system is solved directly (\eqn{O(n^3)}); the surface is
+#' evaluated at each of the `nx` by `ny` grid points over the box of the
+#' points.
+#'
+#' \strong{Assumptions.} A smooth surface; `lam` is chosen by the user
+#' (no cross-validation), the values are taken as exact when `lam = 0`,
+#' and no standard error of the surface is given; outside the convex hull
+#' of the points the surface extrapolates.
+#'
 #' @param x,y The coordinates of the points. For `print()` and `plot()`,
 #'   `x` is a `tpsurf` result.
 #' @param z The value at each point.
