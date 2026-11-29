@@ -74,6 +74,27 @@
 #' count, `expo` not positive; `clus` with one cluster; `gee = TRUE`
 #' without `clus`; `ref` not a group; `level` not between 0 and 1.
 #'
+#' @section Setting and notation:
+#' Counts \eqn{i = 1, \dots, n}{i = 1, ..., n}, groups \eqn{g}{g} with
+#' reference \eqn{r}{r}, clusters \eqn{h = 1, \dots, G}{h = 1, ..., G};
+#' \eqn{X}{X} the design (intercept, group indicators, adjustment
+#' columns), \eqn{W}{W} the working weights at the fit, \eqn{U_h =
+#' \sum_{i \in h} x_i (y_i - \hat\mu_i) / (1 + \hat\mu_i /
+#' \hat\theta)}{U_h = sum_(i in h) x_i (y_i - mu_i) / (1 + mu_i /
+#' theta)} the cluster scores (\eqn{\hat\theta = \infty}{theta = Inf}
+#' for the Poisson fit); \eqn{\ell_P, \ell_{NB}}{l_P, l_NB} the maximised
+#' log-likelihoods. Model-based standard errors are \eqn{(X^\top W
+#' X)^{-1}}{(X'WX)^-1} (dispersion 1).
+#'
+#' @section Assumptions:
+#' The mean is log-linear in the design with the exposure as an offset of
+#' coefficient 1; the Poisson model-based errors need the variance to
+#' equal the mean, the negative binomial ones the NB2 variance, and both
+#' independent counts. The cluster-robust errors keep only the mean model
+#' and independence across clusters (with few clusters they are too
+#' small). The GEE estimates are population-averaged and need the mean
+#' model alone.
+#'
 #' Swapping the groups inverts the rate ratio and its interval:
 #' `proof("cntreg")` (rr_swap, ci_swap).
 #'
