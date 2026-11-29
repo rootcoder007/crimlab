@@ -154,6 +154,65 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' regular grid of `round(sqrt(nq))^2` points, or a matrix of the points
 #' that discretise it.
 #'
+#' @details
+#' \strong{Setting.} Values \eqn{Z(s_1), \dots, Z(s_n)}{Z(s_1), ...,
+#' Z(s_n)} at points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2} (planar
+#' coordinates, Euclidean distance \eqn{h}) follow \eqn{Z(s) = \mu +
+#' \varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu} an unknown constant
+#' and the isotropic covariance, known and not estimated,
+#' \deqn{C(h) = c_1 e^{-h/a} + c_0 \mathbf{1}\{h = 0\}, \qquad c_0 =
+#' \mathrm{nugget},\ c_1 = \mathrm{sill} - \mathrm{nugget},\ a =
+#' \mathrm{range},}{C(h) = c1 exp(-h / a) + c0 [h = 0], c0 = nugget, c1 =
+#' sill - nugget, a = range,}
+#' so `sill` is the total variance \eqn{C(0)} and `range` a scale (the
+#' correlation falls to \eqn{e^{-1}}{exp(-1)} at \eqn{h = a}). A block
+#' \eqn{B} is represented by points \eqn{u_1, \dots, u_M}{u_1, ..., u_M}:
+#' for a box with corners \eqn{(\ell_1, \ell_2)}{(l1, l2)} and
+#' \eqn{(r_1, r_2)}, the \eqn{M = k^2}{M = k^2} points of the grid
+#' `seq(l, r, length.out = k)` on each axis, \eqn{k} the nearest whole
+#' number to \eqn{\sqrt{nq}}{sqrt(nq)} (the corners included; for
+#' \eqn{k = 1} the lower corner alone). The estimand is the discretised
+#' block mean \eqn{Z(B) = M^{-1} \sum_m Z(u_m)}{Z(B) = (1 / M) sum_m
+#' Z(u_m)}.
+#'
+#' \strong{Predictor.} With \eqn{\mathbf{C} = [C(\lVert s_i - s_j
+#' \rVert)]_{ij}}{C = [C(|s_i - s_j|)]}, the point-to-block covariances
+#' \eqn{c_{B,i} = M^{-1} \sum_m C(\lVert s_i - u_m \rVert)}{c_B,i = (1 /
+#' M) sum_m C(|s_i - u_m|)} and the block-to-block covariance
+#' \eqn{\bar C_{BB} = M^{-2} \sum_m \sum_l C(\lVert u_m - u_l
+#' \rVert)}{C_BB = (1 / M^2) sum_m sum_l C(|u_m - u_l|)} (the nugget
+#' enters it through the \eqn{M} terms \eqn{m = l}, and enters
+#' \eqn{c_{B,i}}{c_B,i} only where a data point coincides with a grid
+#' point), the weights \eqn{\lambda} and the Lagrange multiplier
+#' \eqn{\kappa}{kappa} solve
+#' \deqn{\begin{pmatrix} \mathbf{C} & \mathbf{1} \\ \mathbf{1}^\top & 0
+#' \end{pmatrix} \begin{pmatrix} \lambda \\ \kappa \end{pmatrix} =
+#' \begin{pmatrix} c_B \\ 1 \end{pmatrix},}{[C 1; 1' 0] [lambda; kappa] =
+#' [c_B; 1],}
+#' and
+#' \deqn{\hat Z(B) = \lambda^\top Z, \qquad \sigma^2_B = \bar C_{BB} -
+#' \lambda^\top c_B - \kappa, \qquad \mathrm{se} = \sqrt{\max(\sigma^2_B,
+#' 0)}.}{Z(B) = lambda' Z, sigma2_B = C_BB - lambda' c_B - kappa, se =
+#' sqrt(max(sigma2_B, 0)).}
+#' \eqn{\sigma^2_B}{sigma2_B} is the minimised mean squared prediction
+#' error \eqn{E[(\hat Z(B) - Z(B))^2]}{E[(Z(B)^ - Z(B))^2]} under the
+#' model; it leaves out the error of choosing the covariance parameters.
+#' No interval is formed; under Gaussianity \eqn{\hat Z(B) \pm
+#' z_{1-\alpha/2}\,\mathrm{se}}{Z(B)^ +- z se} would be one.
+#'
+#' \strong{Algorithm.} One LU factorisation with partial pivoting of the
+#' \eqn{(n + 1) \times (n + 1)}{(n + 1) x (n + 1)} system, solved for all
+#' blocks at once: \eqn{O(n^3 + n N + \sum_b M_b^2)}{O(n^3 + n N + sum_b
+#' M_b^2)} operations, \eqn{N} the points of all blocks. A singular
+#' system (two data points at the same place with `nugget = 0`) is
+#' refused.
+#'
+#' \strong{Relation to other software.} With a box discretised by
+#' `nq = 16`, the results equal those of `gstat::krige()` with a block
+#' given as the same \eqn{4 \times 4}{4 x 4} grid relative to the centre
+#' of the box and `vgm(psill = sill - nugget, "Exp", range, nugget)`;
+#' gstat's `var1.var` is `se^2`.
+#'
 #' @inheritParams vgemp
 #' @param blocks A list of blocks: each a 2 x 2 matrix (rows: lower and
 #'   upper corner, columns: x and y), or a matrix of two columns of points.
@@ -199,6 +258,32 @@ bkrig <- function(
 #' Gotway 2005, ch. 4). Comparing it across covariance parameters chooses
 #' among them.
 #'
+#' @details
+#' The model and the covariance \eqn{C(h) = c_1 e^{-h/a} + c_0
+#' \mathbf{1}\{h = 0\}}{C(h) = c1 exp(-h / a) + c0 [h = 0]} are those of
+#' [bkrig()] (\eqn{c_0} = `nugget`, \eqn{c_1} = `sill - nugget`, \eqn{a} =
+#' `range`). For each \eqn{i}, the ordinary kriging weights
+#' \eqn{\lambda^{(-i)}} of the other \eqn{n - 1} points solve
+#' \deqn{\begin{pmatrix} \mathbf{C}_{-i} & \mathbf{1} \\ \mathbf{1}^\top
+#' & 0 \end{pmatrix} \begin{pmatrix} \lambda^{(-i)} \\ m \end{pmatrix} =
+#' \begin{pmatrix} c_{-i}(s_i) \\ 1 \end{pmatrix},}{[C_-i 1; 1' 0]
+#' [lambda; m] = [c_-i(s_i); 1],}
+#' \eqn{\mathbf{C}_{-i}}{C_-i} the covariance matrix of the other points
+#' and \eqn{c_{-i}(s_i)}{c_-i(s_i)} their covariances with \eqn{s_i}
+#' (without the nugget unless a point coincides with \eqn{s_i}). Then
+#' \deqn{r_i = Z(s_i) - \sum_{j \ne i} \lambda^{(-i)}_j Z(s_j), \quad
+#' \mathrm{mspe} = \frac{1}{n}\sum_i r_i^2, \quad \mathrm{rmspe} =
+#' \sqrt{\mathrm{mspe}}, \quad \mathrm{mae} = \frac{1}{n}\sum_i
+#' |r_i|.}{r_i = Z(s_i) - sum_(j != i) lambda_j Z(s_j), mspe = (1 / n)
+#' sum r_i^2, rmspe = sqrt(mspe), mae = (1 / n) sum |r_i|.}
+#' Each of the \eqn{n} systems is solved afresh by LU with partial
+#' pivoting, \eqn{O(n^4)} in all. The kriging variances are not returned,
+#' so standardised residuals are not formed. At least 3 points are
+#' needed; a singular system (two points at the same place with
+#' `nugget = 0`) is refused. The residuals equal `residual` of
+#' `gstat::krige.cv()` with `vgm(psill = sill - nugget, "Exp", range,
+#' nugget)`.
+#'
 #' @inheritParams bkrig
 #' @return A list of class `krigcv`: `mspe`, `rmspe`, `mae` and `resid` (the
 #'   leave-one-out residuals).
@@ -233,6 +318,32 @@ print.krigcv <- function(x, ...) {
 #' `y3`, `x2y`, `xy2` (Schabenberger and Gotway 2005, ch. 2). The large-
 #' scale trend is often removed this way before a variogram is fitted to
 #' the residuals.
+#'
+#' @details
+#' With \eqn{s_i = (x_i, y_i)} the raw coordinates (not centred or
+#' scaled) and \eqn{F} the \eqn{n \times p}{n x p} matrix of the
+#' monomials, \eqn{p = 1, 3, 6, 10} for `order` 0 to 3 (the complete
+#' polynomial of that degree, columns in the order above), the model is
+#' \eqn{v = F\beta + \varepsilon}{v = F beta + e},
+#' \eqn{E\varepsilon = 0}{E e = 0}, \eqn{\mathrm{Var}\,\varepsilon =
+#' \sigma^2 I}{Var e = sigma^2 I}, and
+#' \deqn{\hat\beta = (F^\top F)^{-1} F^\top v, \quad \hat\sigma^2 =
+#' \frac{\lVert v - F\hat\beta \rVert^2}{\max(n - p, 1)}, \quad
+#' \mathrm{se}_j = \sqrt{\hat\sigma^2 [(F^\top F)^{-1}]_{jj}},}{beta =
+#' (F'F)^-1 F'v, sigma2 = |v - F beta|^2 / max(n - p, 1), se_j =
+#' sqrt(sigma2 [(F'F)^-1]_jj),}
+#' \deqn{R^2 = 1 - \frac{\lVert v - F\hat\beta \rVert^2}{\sum_i (v_i -
+#' \bar v)^2}}{R2 = 1 - RSS / sum (v_i - mean(v))^2}
+#' (1 when the values are constant). These are the estimates, standard
+#' errors and R-squared of `lm(v ~ x + y + I(x^2) + I(y^2) + I(x * y))`
+#' for order 2. The standard errors assume independent errors of equal
+#' variance: with spatially correlated residuals they are too small, and
+#' [sglmx()] or [smixm()] model the correlation. No test or interval is
+#' returned (`summary()` gives `est / se` as `z`). With \eqn{n = p} the
+#' fit is exact and the standard errors are 0. Collinear monomials (for
+#' example all points on a line) are refused. High orders on raw
+#' coordinates far from the origin are ill-conditioned: centre the
+#' coordinates first.
 #'
 #' @inheritParams vgemp
 #' @param order The degree: 0, 1, 2 or 3.
@@ -282,6 +393,49 @@ summary.trsurf <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' least squares. The standard errors use `sigma2` estimated with `n - p`
 #' degrees of freedom.
 #'
+#' @details
+#' \strong{Model.} \eqn{v \sim N(Z\beta, \sigma^2 R_\phi)}{v ~ N(Z beta,
+#' sigma2 R_phi)} with \eqn{(R_\phi)_{ij} = \exp(-h_{ij}/\phi) + 10^{-8}
+#' \mathbf{1}\{i = j\}}{(R_phi)_ij = exp(-h_ij / phi) + 1e-8 [i = j]},
+#' \eqn{h_{ij}} the Euclidean distance between points \eqn{i} and
+#' \eqn{j} and \eqn{Z} of rank \eqn{p < n}. The \eqn{10^{-8}}{1e-8} keeps
+#' \eqn{R_\phi}{R_phi} positive definite; there is no nugget otherwise.
+#'
+#' \strong{Estimator.} For fixed \eqn{\phi},
+#' \deqn{\hat\beta(\phi) = (Z^\top R_\phi^{-1} Z)^{-1} Z^\top R_\phi^{-1}
+#' v, \quad Q(\phi) = (v - Z\hat\beta)^\top R_\phi^{-1} (v -
+#' Z\hat\beta),}{beta(phi) = (Z' R^-1 Z)^-1 Z' R^-1 v, Q(phi) = (v - Z
+#' beta)' R^-1 (v - Z beta),}
+#' and, with \eqn{\sigma^2} profiled out at \eqn{Q/n}, the negative
+#' profile log-likelihood
+#' \deqn{-\ell_p(\phi) = \tfrac{1}{2}\big[n \log(2\pi Q(\phi)/n) + \log
+#' |R_\phi| + n\big]}{-l(phi) = (1/2) [n log(2 pi Q / n) + log|R_phi| +
+#' n]}
+#' is minimised over \eqn{\log\phi \in [\log \max(h_{\max}/100, 10^{-3}),
+#' \log \max(3 h_{\max}, 1)]}{log phi in [log max(hmax / 100, 0.001), log
+#' max(3 hmax, 1)]} by Brent's golden-section and parabolic search with
+#' tolerance \eqn{\epsilon^{1/4}}{eps^(1/4)} on \eqn{\log\phi}{log phi},
+#' \eqn{\epsilon}{eps} the double precision machine epsilon (the default
+#' of `optimize()`). The search finds a local minimum in that interval;
+#' a maximum outside it is returned at the end point without warning.
+#' Each evaluation costs a Cholesky factorisation, \eqn{O(n^3)}.
+#'
+#' \strong{Variance.} Returned are \eqn{\hat\phi}{phi}, \eqn{\hat\beta =
+#' \hat\beta(\hat\phi)}{beta = beta(phi)},
+#' \deqn{\hat\sigma^2 = \frac{Q(\hat\phi)}{n - p}, \qquad
+#' \mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2\,[(Z^\top
+#' R_{\hat\phi}^{-1} Z)^{-1}]_{jj}},}{sigma2 = Q(phi) / (n - p), se_j =
+#' sqrt(sigma2 [(Z' R^-1 Z)^-1]_jj),}
+#' so `sigma2` is not the maximum likelihood value \eqn{Q/n}; the
+#' standard errors treat \eqn{\phi} as known. `summary()` gives the
+#' Wald ratio `z = est / se`; no p-value or interval is returned
+#' (\eqn{z} is approximately standard normal for large \eqn{n}).
+#'
+#' \strong{Relation to other software.} The estimates of \eqn{\beta} and
+#' \eqn{\phi} agree with `geoR::likfit()` with the nugget fixed at 0 to
+#' the tolerance of the two optimisers, and its \eqn{\hat\sigma^2}{sigma2}
+#' is `sigma2 * (n - p) / n`. For a nugget, use [smixm()].
+#'
 #' @inheritParams vgemp
 #' @param v The outcome: finite numbers, one per point.
 #' @param z The design: `NULL` for an intercept alone, or a numeric matrix
@@ -328,6 +482,59 @@ summary.sglmx <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' search is R's Nelder-Mead (`optim()`, 400 evaluations, relative
 #' tolerance `1e-6`) on `(log phi, log nu)` from `(log(h / 3), log(0.1))`,
 #' `h` the largest distance (at least 1).
+#'
+#' @details
+#' \strong{Model.} \eqn{v \sim N(Z\beta, \sigma^2 V_\theta)}{v ~ N(Z
+#' beta, sigma2 V)}, \eqn{V_\theta = R_\phi + \nu I}{V = R_phi + nu I},
+#' \eqn{(R_\phi)_{ij} = \exp(-h_{ij}/\phi)}{(R_phi)_ij = exp(-h_ij /
+#' phi)}, \eqn{h_{ij}} the Euclidean distance, \eqn{\theta = (\phi,
+#' \nu)}{theta = (phi, nu)}, \eqn{Z} of rank \eqn{p < n}. So the partial
+#' sill is \eqn{\sigma^2}{sigma2}, the nugget \eqn{\tau^2 = \nu
+#' \sigma^2}{tau2 = nu sigma2} and the total sill \eqn{\sigma^2 +
+#' \tau^2}{sigma2 + tau2}; `phi` is a scale, as in [sglmx()].
+#'
+#' \strong{Estimator.} For fixed \eqn{\theta}, \eqn{\hat\beta(\theta) =
+#' (Z^\top V^{-1} Z)^{-1} Z^\top V^{-1} v}{beta(theta) = (Z' V^-1 Z)^-1 Z'
+#' V^-1 v}, \eqn{Q(\theta) = (v - Z\hat\beta)^\top V^{-1} (v -
+#' Z\hat\beta)}{Q = (v - Z beta)' V^-1 (v - Z beta)} and
+#' \eqn{\hat\sigma^2(\theta) = Q/(n - p)}{sigma2(theta) = Q / (n - p)},
+#' the restricted (residual) maximum likelihood value. The objective is
+#' the negative restricted log-likelihood with \eqn{\sigma^2} profiled
+#' out, up to the constant \eqn{-\tfrac12 \log|Z^\top Z|}{-(1/2)
+#' log|Z'Z|}:
+#' \deqn{-\ell_R(\theta) = \tfrac{1}{2}\big[\log|V_\theta| + \log|Z^\top
+#' V_\theta^{-1} Z| + (n - p)\log(2\pi\hat\sigma^2(\theta)) + (n -
+#' p)\big].}{-l_R(theta) = (1/2) [log|V| + log|Z' V^-1 Z| + (n - p)
+#' log(2 pi sigma2(theta)) + (n - p)].}
+#' It is minimised over \eqn{(\log\phi, \log\nu)}{(log phi, log nu)} by
+#' the Nelder-Mead simplex of `optim()` (reflection 1, contraction 0.5,
+#' expansion 2; first simplex step \eqn{0.1 \max_j |\theta_j|}{0.1 max
+#' |theta_j|}) from \eqn{(\log(h_{\max}/3), \log 0.1)}{(log(hmax / 3),
+#' log 0.1)}, \eqn{h_{\max}}{hmax} the largest distance or 1 if smaller.
+#' It stops when the spread of the function values over the simplex is at
+#' most \eqn{10^{-6}(|f_0| + 10^{-6})}{1e-6 (|f0| + 1e-6)}, \eqn{f_0}{f0}
+#' the value at the start, as `optim()` does (`conv = TRUE`),
+#' or after 400 evaluations or a shrink that fails to reduce the simplex
+#' (`conv = FALSE`: the best point found is still returned). A
+#' \eqn{\theta}{theta} at which \eqn{V} is not numerically positive
+#' definite, or \eqn{\hat\sigma^2 \le \sqrt{\epsilon}\max(1,
+#' \lVert L^{-1} v \rVert^2 / n)}{sigma2 <= sqrt(eps) max(1, |L^-1 v|^2 /
+#' n)} (\eqn{L} the Cholesky factor of \eqn{V}), is given the value
+#' \eqn{10^{12}}{1e12}. Each evaluation is \eqn{O(n^3)}.
+#'
+#' \strong{Variance.} At \eqn{\hat\theta}{theta},
+#' \deqn{\mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(Z^\top
+#' V_{\hat\theta}^{-1} Z)^{-1}]_{jj}},}{se_j = sqrt(sigma2 [(Z' V^-1
+#' Z)^-1]_jj),}
+#' which treats \eqn{\theta} as known (no Kenward-Roger or similar
+#' correction). `summary()` gives the Wald ratio `z = est / se`; no
+#' p-value, interval, likelihood or standard error of
+#' \eqn{\hat\theta}{theta} is returned.
+#'
+#' \strong{Relation to other software.} The estimates agree with the REML
+#' fit of `geoR::likfit(lik.method = "REML")` with an exponential
+#' covariance and an estimated nugget to the tolerance of the two
+#' optimisers (`tau2 / sigma2` is geoR's relative nugget).
 #'
 #' @inheritParams sglmx
 #' @return A list of class `smixm`: `coef`, `se`, `sigma2`, `tau2`, `phi`,
@@ -511,6 +718,30 @@ lfspec <- function(x) {
 #' `sum_j exp(-(d_ij / b)^2)`, `b` the median distance between points
 #' (great-circle distance for EPSG:4326), so that dense areas are sampled
 #' more; otherwise every point is equally likely.
+#'
+#' @details
+#' With \eqn{d_{ij}} the distance between points \eqn{i} and \eqn{j}
+#' (Euclidean in the units of the coordinates; for EPSG:4326 the
+#' haversine distance on a sphere of radius 6371008.8 m) and \eqn{b} the
+#' median of the positive \eqn{d_{ij}}, the density weight and its
+#' normalised form are
+#' \deqn{w_i = \sum_{j=1}^{n} \exp\{-(d_{ij}/b)^2\}, \qquad p_i =
+#' \frac{w_i}{\sum_k w_k},}{w_i = sum_j exp(-(d_ij / b)^2), p_i = w_i /
+#' sum_k w_k,}
+#' the sum including \eqn{j = i} (a term 1); `dens = FALSE` gives
+#' \eqn{p_i = 1/n}{p_i = 1 / n}. The draws are sequential without
+#' replacement: at draw \eqn{r}, unit \eqn{i} not yet drawn is chosen
+#' with probability \eqn{p_i / \sum_{k \in U_r} p_k}{p_i / sum over the
+#' units left of p_k}, \eqn{U_r} the units left (successive sampling).
+#' The attribute `prob` is \eqn{p}, the probability at the first draw
+#' only: the inclusion probabilities of a sample of `size` > 1 are not
+#' proportional to \eqn{p} and are not computed, so the sample is not a
+#' probability-proportional-to-size design with known inclusion
+#' probabilities. The draws come from the package's own generator seeded
+#' by `seed`; they are the same on every platform for the same seed,
+#' and R's random number state is used only to draw a seed when `seed`
+#' is `NULL`. Points that all coincide (no positive distance) are
+#' refused; \eqn{O(n^2)} time and memory.
 #'
 #' @inheritParams spxy
 #' @param size The number of points: one whole number from 0 to the number
