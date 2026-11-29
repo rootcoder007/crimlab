@@ -391,3 +391,27 @@ def fcacc(y: Any, f: Any, ins: Any = None, per: Any = 1, lo: Any = None, hi: Any
     return jcall("fcacc", y=y, f=f, ins=ins, per=per, lo=lo, hi=hi, level=level, q=q, tau=tau)
 
 
+def fcroll(y: Any, per: Any, h: Any = None, mthd: Any = None, n0: Any = None,
+           step: Any = 1) -> Any:
+    r"""Rolling-origin backtest of demand forecasts.
+
+    The arguments and the result are those of R's ``fcroll()``.
+
+    Notes
+    -----
+    Origins :math:`T = n_0, n_0+s, \dots < n`; from each, forecasts
+    :math:`k = 1..\min(h, n-T)` by naive (:math:`y_T`), seasonal naive
+    (:math:`y_{T+k-m\lceil k/m\rceil}`), seasonal mean, drift
+    (:math:`y_T + k(y_T-y_1)/(T-1)`) and additive Holt-Winters (``hwfc``),
+    scored by ME, MAE, RMSE and :math:`\overline{|e|/d_T}` with :math:`d_T`
+    the mean absolute seasonal difference up to :math:`T` (Tashman 2000).
+
+    Examples
+    --------
+    >>> r = fcroll([3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8], per=3, h=2, mthd=["naive"], n0=6, step=2)
+    >>> r["orig"]
+    [6, 8, 10]
+    """
+    return jcall("fcroll", y=y, per=per, h=h, mthd=mthd, n0=n0, step=step)
+
+
