@@ -244,7 +244,7 @@ lrmdl <- function(x, file = NULL) {
       paste(readLines(x, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
     } else {
       x
-    })
+    }, fixed = TRUE)
 }
 
 #' The leaf (from 1) each row of z reaches in the tree of a poltr() or

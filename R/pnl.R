@@ -978,7 +978,7 @@ print.gbtrj <- function(x, ...) {
       s <- -h[i, j]
       for (p in seq_len(j - 1L)) s <- s - L[i, p] * L[j, p]
       if (i == j) {
-        if (!(s > 0)) {
+        if (s <= 0) {
           return(FALSE)
         }
         L[j, j] <- sqrt(s)

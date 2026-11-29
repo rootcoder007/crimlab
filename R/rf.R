@@ -192,7 +192,7 @@ predict.rfor <- function(object, newx, ...) {
     .ckstop(fn, "the forest was not kept: fit it with `keep = TRUE`")
   }
   if (!is.matrix(newx) || !is.numeric(newx) || ncol(newx) != m$p ||
-        nrow(newx) < 1L || any(!is.finite(newx))) {
+        nrow(newx) < 1L || !all(is.finite(newx))) {
     .ckstop(fn, paste("`newx` must be a numeric matrix of finite numbers",
                       "with the %d columns of `x`"), m$p)
   }

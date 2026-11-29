@@ -550,7 +550,7 @@ plot.cartr <- function(x, digits = 3L, ...) {
   }
   ys <- -floor(log2(d$node))
   op <- graphics::par(mar = c(1, 1, 2, 1), xpd = NA)
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   plot(xs, ys, type = "n", axes = FALSE, xlab = "", ylab = "",
        xlim = c(0.5, sum(lf) + 0.5), ylim = c(min(ys) - 0.5, 0.3), ...)
   for (i in seq_len(n)[-1L]) {

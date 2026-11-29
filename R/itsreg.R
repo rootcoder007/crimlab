@@ -594,7 +594,7 @@ itsreg <- function(y, t = NULL, at, expo = NULL, seas = NULL, harm = 0,
   n <- length(r)
   h <- max(1, min(10, n %/% 5))
   ss <- sum(r^2)
-  if (!(ss > 0)) {
+  if (ss <= 0) {
     return(list(chk = c(dw = NA_real_, lb = NA_real_, df = h, p = NA_real_),
                 acf = rep(NA_real_, h)))
   }

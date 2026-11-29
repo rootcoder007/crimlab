@@ -136,7 +136,7 @@ locqt <- function(area, type = NULL, w = NULL, ref = NULL, pop = NULL,
   }
   m <- if (is.null(type)) .lqmat(area, w, fn) else .lqcnt(area, type, w, fn)
   n <- m[["n"]]
-  if (!(sum(n) > 0)) .ckstop(fn, "there are no events")
+  if (sum(n) <= 0) .ckstop(fn, "there are no events")
   b <- .lqbase(n, ref, pop, fn)
   a <- 1 - level
   lq <- n / b[["e"]]

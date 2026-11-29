@@ -356,7 +356,7 @@ predict.rfcls <- function(object, newx, type = c("class", "vote", "clogit"),
 print.rfcls <- function(x, digits = 3L, ...) {
   ok <- !is.na(x$class)
   cat("Classification forest: ", x$ntree, " trees, ", x$mtry,
-      " columns tried at a split; bags of ", paste(x$nbag, collapse = ", "),
+      " columns tried at a split; bags of ", toString(x$nbag),
       " rows", if (length(x$nbag) > 1L) " by class", "\n", sep = "")
   cat("Out of bag (", sum(ok), " of ", length(ok), " rows): error ",
       format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n",

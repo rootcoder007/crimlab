@@ -158,14 +158,14 @@ print.dagcol <- function(x, ...) {
     cat("adjustment set: valid ", x[["valid"]], "\n", sep = "")
     for (p in x[["open"]]) cat("  open: ", p, "\n", sep = "")
     if (length(x[["desc"]])) {
-      cat("  descendants of x: ", paste(x[["desc"]], collapse = ", "), "\n",
+      cat("  descendants of x: ", toString(x[["desc"]]), "\n",
           sep = "")
     }
   }
   if (!is.null(x[["sets"]])) {
     cat("minimal valid sets:", length(x[["sets"]]), "\n")
     for (s in x[["sets"]]) {
-      cat("  {", paste(s, collapse = ", "), "}\n", sep = "")
+      cat("  {", toString(s), "}\n", sep = "")
     }
   }
   invisible(x)

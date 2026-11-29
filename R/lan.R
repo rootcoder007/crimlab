@@ -1520,6 +1520,7 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
 #' @export
 print.acatlg <- function(x, ...) {
   .golprt(x, "acatlg")
+  invisible(x)
 }
 
 #' @export

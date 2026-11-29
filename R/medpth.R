@@ -305,7 +305,7 @@ print.medpth <- function(x, digits = 4, ...) {
   r <- .fmref(ref, levels(a), "ref", fn)
   d <- list(y = y, a = a, r = r, w = w, est = est, ndrop = sum(bad))
   d <- .mdmed(d, m, s, X, k, mval, fn)
-  if (!(sum(d$w) > 0)) .ckstop(fn, "the weights sum to 0")
+  if (sum(d$w) <= 0) .ckstop(fn, "the weights sum to 0")
   d
 }
 
@@ -419,15 +419,15 @@ print.medpth <- function(x, digits = 4, ...) {
   s <- z$s
   th <- vapply(seq_len(S), function(k) {
     p <- pm[h, , k]
-    if (!(Was[h, k] > 0) || !(Was[g, k] > 0)) return(NA_real_)
+    if (Was[h, k] <= 0 || Was[g, k] <= 0) return(NA_real_)
     u <- p > 0
     sum(mu[g, u, k] * p[u])
   }, 0)
   if (anyNA(th) || any(is.nan(th))) {
     for (k in seq_len(S)) {
       p <- pm[h, , k]
-      e <- which((p > 0 | is.nan(p)) & !(W[g, , k] > 0))
-      if (!(Was[h, k] > 0)) e <- seq_len(K)
+      e <- which((p > 0 | is.nan(p)) & W[g, , k] <= 0)
+      if (Was[h, k] <= 0) e <- seq_len(K)
       for (j in e) {
         ms$v <- c(ms$v, sprintf("a = %s, m = %s, x = %s",
                                  levels(d$a)[g], levels(d$m)[j],

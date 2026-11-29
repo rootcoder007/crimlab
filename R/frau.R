@@ -9,7 +9,7 @@
   if (length(x) < 2L) {
     return(x)
   }
-  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+  paste(toString(x[-length(x)]), "and", x[length(x)])
 }
 
 #' A data frame with the columns cols (NULL passes when null is TRUE).

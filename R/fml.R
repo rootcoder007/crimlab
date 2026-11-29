@@ -11,7 +11,7 @@
   if (is.list(x) && !is.data.frame(x)) x <- as.data.frame(x)
   if (is.data.frame(x)) {
     if (!ncol(x)) .ckstop(fn, "`%s` must hold at least one column", what)
-    v <- lapply(x, function(e) .fmlab(e, n, what, fn))
+    v <- lapply(x, .fmlab, n, what, fn)
     return(interaction(v, sep = ":", lex.order = TRUE, drop = TRUE))
   }
   if (is.null(x) || !is.atomic(x) || is.complex(x) || is.raw(x)) {

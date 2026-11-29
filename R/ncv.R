@@ -2987,7 +2987,7 @@ ncvplt <- function(
   }
   vapply(a, function(k) {
     i <- tab[["area"]] %in% k
-    if (!any(i)) NA else any(tab[[col]][i] %in% TRUE)
+    if (any(i)) any(tab[[col]][i] %in% TRUE) else NA
   }, NA, USE.NAMES = FALSE)
 }
 

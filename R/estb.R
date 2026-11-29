@@ -890,12 +890,12 @@ jdgdsp <- function(
   m <- .ebjm(j, s, d)
   st <- .ebcmh(m)
   if (st[["df"]] == 0) {
-    warning(paste0(
+    warning(
       "jdgdsp: the test has 0 degrees of freedom: no stratum holds two ",
       "decision makers who made both decisions (decision makers nested in ",
       "strata, or a decision constant within each stratum), so q, df and p ",
-      "are not computed."
-    ), call. = FALSE)
+      "are not computed.", call. = FALSE
+    )
   }
   pp <- if (nperm > 0) .ebperm(j, s, d, m, st, nperm, seed) else NA_real_
   jt <- .ebjtab(j[["lev"]], m, level)

@@ -436,8 +436,7 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
     m <- 720 - 4 * (lon + sgn * ha) - p[["eq"]]
   }
   m[!is.na(a) & abs(a) > 1] <- NA_real_
-  st <- ifelse(a > 1, 1, 0)
-  st <- ifelse(a < -1, -1, st)
+  st <- ifelse(a < -1, -1, as.numeric(a > 1))
   list(m = m, st = ifelse(is.na(a), NA, st))
 }
 
@@ -452,7 +451,7 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
     twil = sum(lt == "twilight", na.rm = TRUE),
     outside = sum(lt == "outside", na.rm = TRUE), miss = sum(!ok),
     nodusk = sum(cl[["none"]] & ok),
-    midn = if (any(!is.na(tm))) mean(tm == 0, na.rm = TRUE) else
+    midn = if (!all(is.na(tm))) mean(tm == 0, na.rm = TRUE) else
       NA_real_)
 }
 
@@ -486,8 +485,8 @@ vodprp <- function(date, time, grp, lat, lon, tz = 0, ref = NULL,
   # dark past the twilight event, or all day when the sun stays below it
   dk <- ifelse(is.na(tw), s[["st"]] == 1, sg * (tm - tw) >= 0)
   dy <- ifelse(is.na(su), s[["sh"]] == -1, sg * (tm - su) <= 0)
-  lt <- ifelse(dk, "night", ifelse(dy, "day",
-                                   if (drop) "twilight" else "day"))
+  lt <- ifelse(dy, "day", if (drop) "twilight" else "day")
+  lt <- ifelse(dk, "night", lt)
   lt[is.na(lo) | tm < lo | tm > hi] <- "outside"
   list(light = lt, lo = lo, hi = hi, none = is.na(tw))
 }

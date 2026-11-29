@@ -283,7 +283,7 @@ mcnnm <- function(y, unit, time, trt, lam = NULL, nlam = 10, nfold = 5,
     a <- p$y - f0$fit
     a[!p$o] <- 0
     lmx <- 2 * svd(a, 0, 0)$d[1L] / sum(p$o)
-    if (!(lmx > 0)) .ckstop(fn, "the untreated cells leave nothing to fit")
+    if (lmx <= 0) .ckstop(fn, "the untreated cells leave nothing to fit")
     lams <- lmx * 10^seq(0, -2, length.out = nlam)
     cv <- .pqmccv(p, lams, nfold, seed, tol, maxit)
     lam <- lams[which.min(cv$rmse)]

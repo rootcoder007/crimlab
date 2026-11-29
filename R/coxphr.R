@@ -574,7 +574,7 @@ print.coxphr <- function(x, ...) {
       v <- v - sum(v * q[, k]) * q[, k]
     }
     s <- sum(v^2)
-    if (!(s > 1e-12 * tot)) {
+    if (s <= 1e-12 * tot) {
       return(j)
     }
     q[, j] <- v / sqrt(s)
@@ -852,7 +852,7 @@ print.coxphr <- function(x, ...) {
   if (is.null(v)) {
     sing <- TRUE
     conv <- 0L
-    inf <- which(!(diag(f[["I"]]) > 1e-8 * diag(f0[["I"]])))
+    inf <- which(diag(f[["I"]]) <= 1e-8 * diag(f0[["I"]]))
   } else if (conv == 1L) {
     stp <- abs(drop(v %*% f[["U"]]))
     inf <- which(stp > tol & stp > sqrt(tol) * abs(f[["b"]]))
@@ -1004,7 +1004,8 @@ print.coxphr <- function(x, ...) {
 #' positions i, sum(i) gives the totals over positions 1 to i.
 #' @noRd
 .evbit <- function(m) {
-  tr <- numeric(m)
+  e <- new.env()
+  e$tr <- numeric(m)
   add <- function(i, v) {
     while (length(i)) {
       if (anyDuplicated(i)) {
@@ -1012,7 +1013,7 @@ print.coxphr <- function(x, ...) {
         i <- as.integer(rownames(a))
         v <- a[, 1L]
       }
-      tr[i] <<- tr[i] + v
+      e$tr[i] <- e$tr[i] + v
       i <- i + bitwAnd(i, -i)
       ok <- i <= m
       i <- i[ok]
@@ -1023,7 +1024,7 @@ print.coxphr <- function(x, ...) {
     r <- numeric(length(i))
     a <- i > 0L
     while (any(a)) {
-      r[a] <- r[a] + tr[i[a]]
+      r[a] <- r[a] + e$tr[i[a]]
       i[a] <- i[a] - bitwAnd(i[a], -i[a])
       a <- i > 0L
     }
@@ -1126,7 +1127,7 @@ print.coxphr <- function(x, ...) {
   dis <- sum(w * m[, 2L]) / 2
   tie <- sum(w * m[, 3L]) / 2
   np <- con + dis + tie
-  if (!(np > 0)) {
+  if (np <= 0) {
     return(c(c = NA_real_, se = NA_real_, con = 0, dis = 0, tie = 0))
   }
   sd <- (con - dis) / np

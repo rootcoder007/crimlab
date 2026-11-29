@@ -241,7 +241,7 @@ print.gelbd <- function(x, digits = 4, ...) {
   u <- unique(var)
   if (is.null(blocks)) return(factor(var, levels = u))
   if (!is.list(blocks) || is.null(names(blocks)) ||
-        any(!nzchar(names(blocks))) ||
+        !all(nzchar(names(blocks))) ||
         !all(vapply(blocks, is.character, TRUE))) {
     .ckstop(fn, "`blocks` must be a named list of column names of `x`")
   }

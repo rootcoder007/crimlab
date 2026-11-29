@@ -715,7 +715,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' rows' components v, centred at est.
 #' @noRd
 .rvvar <- function(v, est, y, w, m, n) {
-  if (!(m > 1) || !(n > 1)) {
+  if (m <= 1 || n <= 1) {
     return(NA_real_)
   }
   e <- w * (v - est)^2
