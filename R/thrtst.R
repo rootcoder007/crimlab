@@ -122,6 +122,19 @@
 #' tests in Barocas, Hardt and Narayanan (2023, Table 7.1), which notes
 #' infra-marginality as the limit of the first.
 #'
+#' @section Notation, algorithm and assumptions:
+#' Groups \eqn{g} (the reference \eqn{0}), areas, and officer groups;
+#' \eqn{S_g} searches and \eqn{H_g} hits as above. The outcome test is
+#' closed form (two-sample normal statistic of proportions, asymptotic);
+#' the maximum-likelihood threshold fit is a numerical maximisation with
+#' at most `maxit` steps, reported with `conv`; the Bayesian fit is the
+#' sampler described above. The outcome test assumes that officers
+#' search when the chance of a hit passes one threshold and suffers from
+#' infra-marginality (a group's mean hit rate can differ without any
+#' difference in thresholds); the threshold test assumes its signal
+#' distributions are correct, so its answer is model-based; both treat
+#' searches as independent.
+#'
 #' @param stops The stops of each row: numbers from 0.
 #' @param srch The searches among them: numbers from 0, at most `stops`.
 #' @param hits The successful searches: numbers from 0, at most `srch`.
