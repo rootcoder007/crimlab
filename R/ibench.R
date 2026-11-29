@@ -85,6 +85,23 @@
 #' circumstances outside `x` can produce it, and it should lead to a
 #' review of the stops, not to a conclusion.
 #'
+#' @section Setting and notation:
+#' Stops \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i \in
+#' \{0, 1\}}{y_i in {0, 1}}, officer \eqn{k}, circumstances \eqn{x_i}
+#' (`x`); for officer \eqn{k}, \eqn{\hat e(x)}{e(x)} the fitted
+#' probability that a stop is \eqn{k}'s, \eqn{w_i}, \eqn{r_k},
+#' \eqn{b_k}, \eqn{n^*_k}{ess_k}, \eqn{z_k}, \eqn{p_k}, \eqn{q_k} as
+#' above. The estimand is the gap between the officer's rate and the
+#' rate of the other officers in the officer's mix of circumstances
+#' (an effect on the treated, the officer as the treatment).
+#'
+#' @section Assumptions:
+#' No circumstance that differs between officers and affects the outcome
+#' is left out of `x` (the unconfoundedness of the benchmark), overlap of
+#' circumstances, a correctly specified propensity model (or outcome
+#' model, with `dr`), independent stops; the z statistic is
+#' large-sample, and its variance treats the weights as fixed.
+#'
 #' @param y The outcome of each stop: 0 or 1 (or `FALSE` or `TRUE`), such
 #'   as whether the person stopped belongs to the group of interest.
 #' @param off The officer of each stop: labels, two officers at least.
