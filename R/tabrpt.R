@@ -20,6 +20,14 @@
 #' steps are given under the name `tabrpt`. Without `by` the trend is
 #' listed under the name `"all"`.
 #'
+#' The rate of group \eqn{g} pools its periods: with counts \eqn{x_{gt}}
+#' and populations \eqn{N_{gt}},
+#' \deqn{r_g = \mathrm{per} \times \frac{\sum_t x_{gt}}{\sum_t N_{gt}},}{r_g =
+#'   per * sum_t x_gt / sum_t N_gt,}
+#' with the intervals and the rate ratios of [grprr()] (see its page);
+#' without `by`, \eqn{g} is the period and \eqn{r_t = \mathrm{per}\, x_t /
+#' N_t}{r_t = per x_t / N_t}.
+#'
 #' The p-values of the changes are adjusted together, over every group and
 #' period, so that with `adj = "BH"` (the default) the expected share of
 #' false alarms among the changes marked is at most `alpha` (Benjamini and
@@ -41,15 +49,18 @@
 #' @param value The column of the counts: one name.
 #' @param prd The column of the periods (numbers: a year, a month index):
 #'   one name.
-#' @param by `NULL`, or the columns of the groups: names.
-#' @param pop `NULL`, or the column of the populations: one name.
-#' @param rnd `NULL`, or the rounding base of the published counts.
+#' @param by `NULL` (default), or the columns of the groups: names.
+#' @param pop `NULL` (default), or the column of the populations: one name.
+#' @param rnd `NULL` (default: the counts are exact), or the rounding base
+#'   of the published counts.
 #' @inheritParams pbbnd
-#' @param per The rates are given per `per` of `pop`: one positive number.
-#' @param level The confidence level of every interval.
+#' @param per The rates are given per `per` of `pop`: one positive number
+#'   (default 1000).
+#' @param level The confidence level of every interval (default 0.95).
 #' @param adj The adjustment of the p-values for the number of
-#'   comparisons, as [stats::p.adjust()] names it.
-#' @param alpha The level at which an adjusted p-value is marked.
+#'   comparisons, as [stats::p.adjust()] names it (default `"BH"`).
+#' @param alpha The level at which an adjusted p-value is marked (default
+#'   0.05).
 #' @return An object of class `tabrpt`, a list: `check` (the [catchk()]
 #'   result, `NULL` without `by`), `change` (the [yoypx()] table),
 #'   `rates` (the [grprr()] result, `NULL` without `pop`) and `trend` (a
