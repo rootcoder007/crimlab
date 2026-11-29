@@ -59,6 +59,27 @@
 #' Errors: `x` not numeric; no amount of at least `lo`; `lo` not one
 #' number from 0; `top` not one whole number from 1.
 #'
+#' @section Setting and notation:
+#' The amounts \eqn{x_1, \dots, x_n}{x_1, ..., x_n} kept (finite, at
+#' least `lo`); \eqn{D(x)} their first two digits, \eqn{S_d}, \eqn{L(x)},
+#' \eqn{O_l} the count of last-two digits \eqn{l}, \eqn{m} the amounts
+#' from 10 to \eqn{2^{53}}{2^53}, \eqn{p_d} and \eqn{e_d} the observed and
+#' Benford shares of a digit, \eqn{K} the digits of a test (9, 10, 90).
+#'
+#' @section Algorithm:
+#' Counts and closed forms only: one pass for the digits, sums and
+#' last-two digits; the duplicates by a table of the distinct amounts,
+#' ordered by decreasing count then increasing amount. The labels compare
+#' each MAD with its three cut-offs.
+#'
+#' @section Assumptions:
+#' Benford's law is a model of amounts spread over several orders of
+#' magnitude without built-in limits; the chi-square of the last two
+#' digits assumes independent amounts and is large-sample (about 5
+#' amounts per cell at least, \eqn{m \ge 500}{m >= 500}). The MAD labels
+#' have no sampling theory: for large \eqn{n} they flag small departures
+#' less than a test would, for small \eqn{n} more.
+#'
 #' @param x The amounts: numbers; `NA`, infinite values and amounts below
 #'   `lo` are set aside.
 #' @param lo The smallest amount used.
@@ -164,6 +185,20 @@ nigtst <- function(x, lo = 10, top = 10) {
 #'
 #' @param x The amounts: numbers; amounts that are not positive and
 #'   finite, and those whose subset is missing, are set aside.
+#' @section Setting and notation:
+#' Subsets (vendors) \eqn{g}; in each the \eqn{n} positive finite amounts
+#' kept, sorted decreasingly \eqn{x_{(1)} \ge x_{(2)} \ge \dots}{x_(1) >=
+#' x_(2) >= ...}.
+#'
+#' @section Algorithm:
+#' A sort within each subset and the two ratios (closed form); the rows
+#' then ordered by decreasing \eqn{RSF}.
+#'
+#' @section Assumptions:
+#' None beyond the data: the factor describes each subset. Reading a
+#' large factor as unusual assumes the subset's honest amounts are of
+#' similar size.
+#'
 #' @param by The subset of each amount: labels (numbers, text or a factor),
 #'   one per amount.
 #' @param cut `NULL` (the default), or the factor above which a subset is
@@ -269,6 +304,27 @@ rsfac <- function(x, by, cut = NULL) {
 #'
 #' @param x The amounts: numbers; amounts that are not positive and
 #'   finite, and those whose subset is missing, are set aside.
+#' @section Setting and notation:
+#' The \eqn{n} positive finite amounts \eqn{x_i} of a subset (or the
+#' ledger); \eqn{dp} the decimals, \eqn{m} a multiple (`mult`), \eqn{k}
+#' the amounts that are multiples of \eqn{m}, \eqn{p_0} their expected
+#' share; \eqn{L} the limit, \eqn{w} the band, \eqn{n_b}, \eqn{n_a} the
+#' amounts in the bands below and above; \eqn{\theta}{theta} the jump of
+#' the log density of \eqn{\log x}{log x} at \eqn{\log L}{log L}.
+#'
+#' @section Algorithm:
+#' Counts and exact binomial tails (`pbinom`) for the two tests; the
+#' density test is [rddens()] on the logarithms, with its own defaults
+#' (see there for its algorithm); its failure gives `NA`.
+#'
+#' @section Assumptions:
+#' Independent amounts. The round number test assumes the amounts spread
+#' smoothly over many multiples (then each is one with chance
+#' \eqn{p_0}{p_0}); the limit test assumes a density nearly flat across
+#' the two bands, so that an amount in the union falls below with chance
+#' \eqn{1/2}; both fail for honest prices and fees that are round by
+#' design.
+#'
 #' @param by `NULL` (the whole ledger), or the subset of each amount:
 #'   labels, one per amount.
 #' @param lim `NULL`, or the limit for the limit test.
@@ -397,6 +453,21 @@ rndnum <- function(
 #' the classes of \eqn{\kappa_S}{k_S} with at least two rows among which
 #' \eqn{\kappa_D}{k_D} takes at least two values (\eqn{S} = `same`,
 #' \eqn{D} = `diff`). Without `diff`, only the first kind, on \eqn{S}.
+#'
+#' @section Setting and notation:
+#' Rows \eqn{i} of `data`; \eqn{S} the columns of `same`, \eqn{D} those
+#' of `diff`, \eqn{\kappa}{k} the key of a row over a set of columns
+#' (their values as text).
+#'
+#' @section Algorithm:
+#' One key per row over \eqn{S \cup D}{S and D} (then over \eqn{S}),
+#' grouping by equal keys (hashing, \eqn{O(n)}); the groups are numbered
+#' in the order of their first row.
+#'
+#' @section Assumptions:
+#' None: the groups are exact; equality is equality of the text of the
+#' values, so values that differ only in formatting beyond what
+#' `as.character()` normalises are not matched.
 #'
 #' @param data The transactions: a data frame with a row per transaction.
 #' @param same The columns on which the rows of a group are equal.
