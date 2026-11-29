@@ -26,6 +26,33 @@
 #' random give; higher is better. Cells with no risk are never hot, so
 #' fewer than `top` of the cells can be.
 #'
+#' \strong{Setting and notation.} Incidents \eqn{j} at \eqn{s_j} and
+#' times \eqn{t_j}; `win` \eqn{= (x_0, x_1, y_0, y_1)}{= (x0, x1, y0,
+#' y1)}; the grid has \eqn{n_x = \lceil (x_1 - x_0) / \mathrm{cell}
+#' \rceil}{n_x = ceiling((x1 - x0) / cell)} columns and \eqn{n_y} rows
+#' likewise, cell \eqn{(a, b)} the half-open square \eqn{[x_0 + a\,
+#' \mathrm{cell}, x_0 + (a + 1)\mathrm{cell}) \times [y_0 + b\,
+#' \mathrm{cell}, y_0 + (b + 1)\mathrm{cell})}{[x0 + a cell, x0 + (a +
+#' 1) cell) x [y0 + b cell, y0 + (b + 1) cell)} with centre \eqn{u}, so
+#' the last column and row may reach past `win`; \eqn{d_j = \lVert u -
+#' s_j \rVert}{d_j = ||u - s_j||} (Euclidean), \eqn{C = n_x n_y}{C = n_x
+#' n_y}. A test incident counts in \eqn{N} when its time is in
+#' \eqn{[at, at + ahead)} and it lies in a cell of the grid.
+#'
+#' \strong{Algorithm.} Each recent incident adds to the cells within
+#' \eqn{\lceil bw / cell \rceil + 1}{ceiling(bw / cell) + 1} cells of its
+#' own (those with \eqn{d_j \le bw}{d_j <= bw}): \eqn{O(n (bw /
+#' cell)^2)}{O(n (bw / cell)^2)}. The cells are ranked by risk with a
+#' stable sort (ties by position, column-major), the first
+#' \eqn{\lceil top \cdot C \rceil}{ceiling(top C)} with a positive risk
+#' are hot; `hit` is `NaN` when \eqn{N = 0}, `pai` also when no cell is
+#' hot. Nothing is estimated: no standard error.
+#'
+#' \strong{Assumptions.} The near-repeat pattern (risk raised near recent
+#' incidents, decaying with distance and time as the two weights say)
+#' holds in the place and period; the incidents are recorded where and
+#' when they happened.
+#'
 #' The map forecasts where recorded incidents are likely; it says nothing
 #' about any person in a hot cell, and patrols sent to hot cells record
 #' more there, which can make the next forecast look better than it is.
