@@ -28,6 +28,9 @@
 #' the areas, `nperm` times; `between` tests all groups at once by the
 #' between-group sum of squares of the gaps (the gaps sum to 0).
 #'
+#' @section Setting and notation:
+#' Records are rolled up to areas \eqn{j = 1, \dots, m}{j = 1, ..., m};
+#' groups \eqn{h}{h}; \eqn{B}{B} permutations.
 #' With \eqn{R_j} and \eqn{Q_j} the risk and outcome ranks of area
 #' \eqn{j} of \eqn{m}, the gap is \eqn{g_j = Q_j - R_j}, Spearman's
 #' statistic \eqn{S = \sum_j (R_j - Q_j)^2}{S = sum_j (R_j - Q_j)^2},
@@ -41,6 +44,22 @@
 #' and \eqn{G} the permutations whose group sum of gaps is at least the
 #' observed one in absolute value; `between`'s `p` is the same with
 #' \eqn{SS}.
+#'
+#' @section Algorithm:
+#' (1) Roll-up by area as above. (2) Ranks by `rank()` of the negated
+#' values (ties averaged). (3) \eqn{\rho}{rho}, `pex` by AS 89 and `pt`.
+#' (4) The group sums of the gaps; then \eqn{B}{B} times the group labels
+#' of the areas are shuffled (a permutation of the \eqn{m}{m} labels,
+#' drawn at `seed`) and the sums and \eqn{SS}{SS}
+#' recomputed; values within rounding of the observed one count as at
+#' least as large. \eqn{O(B m)}{O(B m)}.
+#'
+#' @section Assumptions:
+#' The permutation test treats the areas' group labels as exchangeable
+#' under the null of no association between group and gap; areas that are
+#' spatially correlated (neighbours alike in group and gap) make it too
+#' liberal. The ranking comparison ignores how much the values differ:
+#' two areas a rank apart may be nearly equal.
 #'
 #' The audit compares the algorithm with the records, not with crime: a
 #' recorded outcome follows where the police looked as well as what
@@ -138,6 +157,30 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #'   (k - 1)] / [1 + 2 (k - 2) Lambda / (k^2 - 1)]}
 #' on \eqn{k - 1} and \eqn{(k^2 - 1) / (3 \Lambda)}{(k^2 - 1) / (3
 #' Lambda)} degrees of freedom, as [stats::oneway.test()] gives it.
+#'
+#' @section Setting and notation:
+#' Cases \eqn{i}{i} with score \eqn{x_i}{x_i} in groups \eqn{h = 1,
+#' \dots, k}{h = 1, ..., k}; the symbols are those above, and
+#' \eqn{t_{n-k}}{t_(n - k)} is the \eqn{(1 + \mathrm{conf}) / 2}{(1 +
+#' conf) / 2} quantile of Student's t on \eqn{n - k}{n - k} degrees of
+#' freedom; `se` is \eqn{s_p \sqrt{1/n_h + 1/n_r}}{s_p sqrt(1/n_h +
+#' 1/n_r)}.
+#'
+#' @section Algorithm:
+#' Group counts, means, medians and standard deviations (divisor \eqn{n_h
+#' - 1}{n_h - 1}); the pooled variance and the gaps; the one-way analysis
+#' of variance \eqn{F = [\sum_h n_h (\bar x_h - \bar x)^2 / (k - 1)] /
+#' s_p^2}{F = [sum_h n_h (xbar_h - xbar)^2 / (k - 1)] / s_p^2} on \eqn{k
+#' - 1}{k - 1} and \eqn{n - k}{n - k} degrees of freedom; Welch's
+#' statistic as above. Closed forms.
+#'
+#' @section Assumptions:
+#' The analysis of variance and the gaps' intervals assume independent
+#' cases with normal scores of equal variance in every group (the
+#' intervals are robust to non-normality in large groups, not to unequal
+#' variances with unequal sizes); Welch's test drops the equal variance.
+#' Scores bounded in [0, 1] and skewed make the normal reference rough in
+#' small groups.
 #'
 #' A gap in mean scores is not by itself a sign of bias: a score built to
 #' predict an outcome differs between groups whose rates of that outcome
