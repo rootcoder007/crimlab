@@ -130,6 +130,50 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' direction that misclassifies fewest of its voters, either side voting
 #' yea, so no vote has more errors than voting with the majority.
 #'
+#' @details
+#' \strong{Notation.} Votes \eqn{y_{ij} \in \{1, 0, \mathrm{NA}\}}{y_ij in
+#' {1, 0, NA}} of legislators \eqn{i = 1, \dots, n}{i = 1, ..., n} on
+#' votes \eqn{j = 1, \dots, m}{j = 1, ..., m}; \eqn{J_i} the votes \eqn{i}
+#' cast, \eqn{Y_j} and \eqn{N_j} the yea and nay voters of vote \eqn{j};
+#' \eqn{s_{ij} = +1}{s_ij = +1} for a yea and \eqn{-1} for a nay. Ideal
+#' points \eqn{x_i \in \mathbb{R}^d}{x_i in R^d} and unit normals
+#' \eqn{n_j}, \eqn{d} = `ndim`.
+#'
+#' \strong{Sweeps.} Each start draws \eqn{X^{(0)}} as `ndim` columns of
+#' \eqn{n} standard normals (R's `rnorm()` after `set.seed(seed)`, the
+#' starts in turn from one stream) and sets every \eqn{n_j = 0}. A sweep
+#' is
+#' \deqn{n_j \leftarrow \frac{\bar x_{Y_j} - \bar x_{N_j}}{\lVert \bar
+#' x_{Y_j} - \bar x_{N_j} \rVert}, \qquad x_i \leftarrow
+#' \frac{1}{|J_i|} \sum_{j \in J_i} s_{ij}\, n_j,}{n_j = (mean of x over
+#' Y_j - mean over N_j) / its length; x_i = (1 / |J_i|) sum over J_i of
+#' s_ij n_j,}
+#' \eqn{\bar x_{Y_j}}{the mean} the mean ideal point of the yea voters.
+#' A vote with no yea or no nay keeps its normal (0 from the start), and
+#' so adds 0 to the sum while counting in \eqn{|J_i|}; a zero difference
+#' of means also keeps the normal. Exactly `maxit` sweeps are made: there
+#' is no convergence test. Each \eqn{x_i} is a mean of unit vectors, so
+#' \eqn{\lVert x_i \rVert \le 1}{|x_i| <= 1}.
+#'
+#' \strong{Classification errors.} For vote \eqn{j}, with projections
+#' \eqn{p_i = x_i^\top n_j}{p_i = x_i' n_j} of its voters sorted, every
+#' split between two distinct consecutive projections is tried with yea
+#' on either side, and also no split (everyone on the majority side);
+#' \eqn{e_j} is the fewest errors found and \eqn{e^0_j = \min(|Y_j|,
+#' |N_j|)}{e0_j = min(|Y_j|, |N_j|)} those of the majority. Then
+#' \deqn{\mathrm{errors} = \sum_j e_j, \quad \mathrm{null} = \sum_j
+#' e^0_j, \quad \mathrm{pre} = \frac{\mathrm{null} -
+#' \mathrm{errors}}{\mathrm{null}}}{errors = sum e_j, null = sum e0_j,
+#' pre = (null - errors) / null}
+#' (`pre` = 0 when `null` = 0). Of the `nstart` starts the first with
+#' the fewest errors is returned. The split points are not returned, and
+#' the sweeps do not minimise the errors directly: this is a heuristic in
+#' the spirit of Poole's method, not his algorithm (which moves each
+#' legislator to the point of fewest errors given the cutting planes).
+#' The sign and rotation of the space are not fixed. Cost
+#' \eqn{O(\mathrm{nstart} \cdot \mathrm{maxit} \cdot n m d)}{O(nstart
+#' maxit n m d)}.
+#'
 #' @param votes A legislator-by-vote matrix: 1 yea, 0 nay, `NA` absent.
 #' @param ndim The number of dimensions; `ndim` times the points scaled
 #'   must be at most 67108864 (2^26).
@@ -183,8 +227,34 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' squared distances ([dblctr()]), each scaled by the square root of its
 #' eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
 #' the kept positive eigenvalues over the sum of all absolute ones; the
-#' stress is Kruskal's stress-1 against the positive distances. The sign
-#' of each dimension is arbitrary.
+#' stress is a stress-1 against the positive dissimilarities. The sign
+#' of each dimension is fixed as described below.
+#'
+#' @details
+#' With \eqn{\delta_{ij}} the entries of `D` (\eqn{n \times n}{n x n}),
+#' \eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
+#' [dblctr()], and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
+#' lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
+#' \lambda_2 \ge \dots}{lambda_1 >= lambda_2 >= ...} and unit
+#' \eqn{u_k}, the coordinates and summaries are
+#' \deqn{X_{ik} = \sqrt{\max(\lambda_k, 0)}\, u_{ik}\ (k \le d), \quad
+#' \mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_{k=1}^n
+#' |\lambda_k|}, \quad \mathrm{stress} = \sqrt{\frac{\sum_{\delta_{ij} >
+#' 0} (\hat d_{ij} - \delta_{ij})^2}{\sum_{\delta_{ij} > 0}
+#' \delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
+#' sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
+#' sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
+#' \eqn{\hat d_{ij}} the Euclidean distances of \eqn{X} and \eqn{d} =
+#' `ndim`. The stress is normalised by the dissimilarities, not by the
+#' fitted distances as in Kruskal's original stress-1; `fit` is 0 when
+#' every eigenvalue is 0. `D` need not be Euclidean: negative eigenvalues
+#' (a non-Euclidean `D`) lower `fit`. The sign of each \eqn{u_k} is fixed
+#' so that its entry of largest absolute value (the first such) is
+#' positive. If \eqn{\delta} is a Euclidean distance matrix of a
+#' configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
+#' rotation and translation and the stress is 0. The coordinates equal
+#' `stats::cmdscale(D, k = ndim)` up to the sign of each column. The
+#' eigen-decomposition is \eqn{O(n^3)}.
 #'
 #' @inheritParams dblctr
 #' @param ndim The number of dimensions.
@@ -249,6 +319,46 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' SMACOF step ([smacf()]) is taken towards the fitted disparities, until
 #' no coordinate moves by `tol`. The stress is Kruskal's stress-1 of the
 #' last step. The start is normal from seed 42, as [set.seed()] takes it.
+#'
+#' @details
+#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}}, \eqn{i < j}, of
+#' \eqn{n} objects (only the upper triangle of `D` is read); the
+#' \eqn{P = n(n - 1)/2}{P = n (n - 1) / 2} pairs ordered by increasing
+#' \eqn{\delta}, ties kept in the order of the pairs (column by column of
+#' the upper triangle); \eqn{X} the \eqn{n \times d}{n x d} configuration
+#' and \eqn{d_{ij}(X)} its Euclidean distances.
+#'
+#' \strong{Step.} With \eqn{X^{(0)}} = `matrix(rnorm(n * ndim), n)` after
+#' `set.seed(42)`, step \eqn{t} computes the disparities
+#' \eqn{\hat d = \mathrm{PAVA}(d(X^{(t)}))}{dhat = PAVA(d(X))}, the least
+#' squares nondecreasing fit to the distances in the order of
+#' \eqn{\delta} (pool-adjacent-violators, equal weights), and one Guttman
+#' transform towards them with unit weights,
+#' \deqn{X^{(t+1)} = \frac{1}{n} B(X^{(t)}) X^{(t)}, \quad
+#' B_{ij} = -\frac{\hat d_{ij}}{d_{ij}(X^{(t)})}\ (i \ne j,\ d_{ij} >
+#' 10^{-12}), \quad B_{ii} = -\sum_{j \ne i} B_{ij}}{X(t+1) = (1/n) B(X)
+#' X, B_ij = -dhat_ij / d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j !=
+#' i) B_ij}
+#' (\eqn{\frac1n}{1/n} times the identity on centred configurations is the
+#' pseudo-inverse of \eqn{V = nI - \mathbf{1}\mathbf{1}^\top}{V = n I -
+#' 11'}, so this is the step of [smacf()]). The stress reported is
+#' Kruskal's stress-1 of the distances before the step,
+#' \deqn{S = \sqrt{\frac{\sum_{i<j} (d_{ij}(X^{(t)}) - \hat
+#' d_{ij})^2}{\sum_{i<j} d_{ij}(X^{(t)})^2}}.}{S = sqrt(sum (d_ij - dhat_ij)^2
+#' / sum d_ij^2).}
+#' The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <} `tol` or
+#' after `maxit` steps; the configuration returned is \eqn{X^{(t+1)}},
+#' one step after the one whose stress is reported. `conv` is `TRUE` when
+#' the stop came before step `maxit` (a stop at step `maxit` itself counts
+#' as not converged).
+#'
+#' \strong{Ties.} Tied dissimilarities are neither free (Kruskal's
+#' primary approach) nor forced equal (the secondary approach): the
+#' monotone fit runs along the fixed order of the tied pairs above. The
+#' solution is a local minimum from one start and is defined up to
+#' rotation, reflection and translation; it is not centred or scaled.
+#' Each step is \eqn{O(n^2 d)}{O(n^2 d)} plus a sort of the \eqn{P}
+#' pairs once.
 #'
 #' @inheritParams smacf
 #' @param tol The convergence tolerance on the largest change of a
@@ -325,6 +435,48 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #' ([unfstr()]) changes by a relative `tol`; of `nstart` normal starts
 #' (seed 42, as [set.seed()] takes it) the lowest stress is kept.
 #'
+#' @details
+#' \strong{Notation.} Dissimilarities \eqn{\delta_{ij}} of respondents
+#' \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimuli \eqn{j = 1, \dots,
+#' c}{j = 1, ..., c}; respondent points \eqn{x_i} and stimulus points
+#' \eqn{z_j} in \eqn{\mathbb{R}^d}{R^d}, \eqn{d_{ij} = \max(\lVert x_i -
+#' z_j \rVert, 10^{-12})}{d_ij = max(|x_i - z_j|, 1e-12)}; the
+#' row-centred targets \eqn{\tilde\delta_{ij} = \delta_{ij} - \bar
+#' \delta_{i\cdot}}{dt_ij = delta_ij - mean_j(delta_ij)}.
+#'
+#' \strong{Steps.} Each start draws \eqn{X} (\eqn{r \times d}{r x d})
+#' then \eqn{Z} (\eqn{c \times d}{c x d}) as standard normals from one
+#' stream seeded 42 (R's `rnorm()` after `set.seed(42)`, the starts in
+#' turn) and centres both column-wise. A sweep is
+#' \deqn{G_X = \frac{1}{c} \Big[\sum_j \frac{2(d_{ij} -
+#' \tilde\delta_{ij})}{d_{ij}} (x_i - z_j)\Big]_i, \quad X \leftarrow X -
+#' \frac{2}{c\,\lambda_{\max}(G_X^\top G_X)} G_X,}{G_X = (1/c) [sum_j
+#' 2 (d_ij - dt_ij) (x_i - z_j) / d_ij]_i, X = X - 2 / (c
+#' lambda_max(G_X' G_X)) G_X,}
+#' then \eqn{X} centred, then the same for \eqn{Z} with \eqn{G_Z} the mean
+#' over respondents (\eqn{\frac1r}{1/r}; the distances are those from
+#' before the sweep, the \eqn{x_i} those just updated) and step
+#' \eqn{2 / (r \lambda_{\max}(G_Z^\top G_Z))}{2 / (r lambda_max(G_Z'
+#' G_Z))}, \eqn{\lambda_{\max}}{lambda_max} at least
+#' \eqn{10^{-10}}{1e-10}. \eqn{G_X} is the gradient of
+#' \eqn{\sum_{ij} (d_{ij} - \tilde\delta_{ij})^2}{sum (d_ij - dt_ij)^2}
+#' divided by \eqn{c}. After each sweep the stress \eqn{S = \sum_{ij}
+#' (\lVert x_i - z_j \rVert - \delta_{ij})^2}{S = sum (|x_i - z_j| -
+#' delta_ij)^2} of [unfstr()] is computed against the uncentred
+#' \eqn{\delta}; the sweeps stop when \eqn{|S_{t-1} - S_t| /
+#' \max(S_{t-1}, 10^{-12}) <}{|S(t-1) - S(t)| / max(S(t-1), 1e-12) <}
+#' `tol`, or after `maxit` sweeps. The start of lowest final \eqn{S} is
+#' returned; `conv` is `TRUE` when it stopped before sweep `maxit`.
+#'
+#' \strong{Caveats.} The steps fit the distances to the row-centred
+#' \eqn{\tilde\delta}{dt} while the stress that stops and selects is
+#' measured against \eqn{\delta}: the objective of the steps and the
+#' reported criterion differ, and \eqn{S} need not decrease. A missing
+#' cell of `D` makes every start fail ("no start reached a finite
+#' stress"): missing dissimilarities are not supported. The solution is
+#' defined up to rotation and reflection. Each sweep is \eqn{O(r c
+#' d)}{O(r c d)}.
+#'
 #' @inheritParams optcls
 #' @inheritParams smunf
 #' @param maxit The most sweeps per start.
@@ -352,11 +504,45 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 
 #' SMACOF unfolding
 #'
-#' Unfolding by majorisation: respondents and stimuli are embedded in one
-#' space by SMACOF steps ([smacf()]) on the joint configuration with
-#' weight 1 between a respondent and a stimulus and 0 within each set
-#' (Borg and Groenen 2005, chapter 14). The start is normal from seed 42,
-#' as [set.seed()] takes it.
+#' Unfolding in the manner of SMACOF: respondents and stimuli are embedded
+#' in one space by steps on the joint configuration with weight 1 between
+#' a respondent and a stimulus and 0 within each set (Borg and Groenen
+#' 2005, chapter 14). The step replaces the pseudo-inverse of SMACOF's
+#' Guttman transform by a diagonal matrix (see Details), so it is not the
+#' step of [smacf()]. The start is normal from seed 42, as [set.seed()]
+#' takes it.
+#'
+#' @details
+#' \strong{Notation.} \eqn{\delta_{ij}} the dissimilarity of respondent
+#' \eqn{i = 1, \dots, r}{i = 1, ..., r} to stimulus \eqn{j = 1, \dots,
+#' c}{j = 1, ..., c}; the joint configuration \eqn{X} stacks the
+#' \eqn{r} respondent rows over the \eqn{c} stimulus rows (\eqn{N = r +
+#' c}{N = r + c} points in \eqn{d} = `ndim` dimensions); \eqn{W} is the
+#' \eqn{N \times N}{N x N} weight matrix with \eqn{w = 1} between a
+#' respondent and a stimulus and 0 otherwise, and \eqn{\Delta} holds
+#' \eqn{\delta} in those cells.
+#'
+#' \strong{Step.} From \eqn{X^{(0)}} (respondents then stimuli, standard
+#' normals after `set.seed(42)`, not centred),
+#' \deqn{X^{(t+1)} = \mathrm{diag}(W\mathbf{1})^{-1} B(X^{(t)}) X^{(t)},
+#' \quad B_{kl} = -\frac{w_{kl} \Delta_{kl}}{d_{kl}(X)}\ (k \ne l,\
+#' d_{kl} > 10^{-12}), \quad B_{kk} = -\sum_{l \ne k} B_{kl},}{X(t+1) =
+#' diag(W 1)^-1 B(X) X, B_kl = -w_kl Delta_kl / d_kl(X) (k != l, d_kl >
+#' 1e-12), B_kk = -sum_(l != k) B_kl,}
+#' so a respondent is divided by \eqn{c} and a stimulus by \eqn{r}. The
+#' raw stress after each step is
+#' \deqn{\sigma(X) = \sum_{i=1}^r \sum_{j=1}^c (\delta_{ij} - \lVert
+#' x_i - z_j \rVert)^2,}{sigma(X) = sum_i sum_j (delta_ij - |x_i -
+#' z_j|)^2,}
+#' and the iteration stops when it changes by less than `tol` in absolute
+#' value, or after `maxit` steps (`conv` is `TRUE` when the stop came
+#' before step `maxit`). SMACOF proper multiplies by the Moore-Penrose
+#' inverse of \eqn{V = \mathrm{diag}(W\mathbf{1}) - W}{V = diag(W 1) -
+#' W}; the diagonal matrix used here is not that inverse, so the
+#' majorisation argument that makes SMACOF's stress decrease does not
+#' apply and \eqn{\sigma} need not decrease. `D` may not have missing
+#' values. The solution is defined up to rotation, reflection and
+#' translation; each step is \eqn{O(N^2 d)}{O(N^2 d)}.
 #'
 #' @param D A respondent-by-stimulus matrix of dissimilarities.
 #' @inheritParams smacf
@@ -379,6 +565,15 @@ smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' In an unfolding the respondents' coordinates are their ideal points
 #' (Armstrong et al. 2021, section 4.5): the respondent coordinates as a
 #' matrix.
+#'
+#' @details
+#' No computation is made: `ideal` is `xr` as a numeric matrix,
+#' \eqn{\hat x_i = x_i}{x_i^ = x_i}, the respondent rows of an unfolding
+#' (respondents by dimensions). `xs`, if given, must be a numeric matrix
+#' but is not used. The ideal points inherit the indeterminacy of the
+#' unfolding they come from (rotation, reflection, translation and, for
+#' some methods, scale): compare them across fits only after aligning,
+#' for example with [procrs()].
 #'
 #' @param xr Respondent coordinates, as [mlsmu()] or [smunf()] give them.
 #' @param xs The stimulus coordinates (not used).
@@ -426,6 +621,24 @@ nomutl <- function(x, zy, zn, beta = 15, w = NULL) {
 #'
 #' The probability of a yea of [nomutl()] for one legislator and one
 #' vote.
+#'
+#' @details
+#' For one legislator with ideal point \eqn{x \in \mathbb{R}^d}{x in
+#' R^d}, the yea and nay outcomes \eqn{z_y, z_n}{zy, zn}, the weights
+#' \eqn{w_k} and the signal-to-noise ratio \eqn{\beta}{beta},
+#' \deqn{P(\mathrm{yea}) = \frac{1}{1 + \exp\{-\beta [e^{-\frac12
+#' \sum_k w_k^2 (x_k - z_{yk})^2} - e^{-\frac12 \sum_k w_k^2 (x_k -
+#' z_{nk})^2}]\}},}{P(yea) = 1 / (1 + exp(-beta [exp(-(1/2) sum_k w_k^2
+#' (x_k - zy_k)^2) - exp(-(1/2) sum_k w_k^2 (x_k - zn_k)^2)])),}
+#' the logistic function of the utility difference of [nomutl()] (the
+#' errors of the two utilities are taken to differ by a standard
+#' logistic variable). The weights enter squared, so their signs do not
+#' matter; \eqn{\beta = 0}{beta = 0} or \eqn{z_y = z_n}{zy = zn} gives
+#' 0.5, and \eqn{\beta < 0}{beta < 0} is accepted and reverses the
+#' model. In the midpoint and spread form of the outcomes, \eqn{z_y = m
+#' - s}{zy = m - s} and \eqn{z_n = m + s}{zn = m + s} or the reverse,
+#' depending on the convention. `x`, `zy`, `zn` (and `w`) must have one
+#' value per dimension.
 #'
 #' @param x The ideal point (one value per dimension).
 #' @param zy The yea outcome.
@@ -528,6 +741,31 @@ irtlik <- function(votes, x, alpha, beta) {
 #' standardised dimension by dimension when `std` is `TRUE` (location and
 #' scale are not identified in IRT models; Jackman 2009).
 #'
+#' @details
+#' With draws \eqn{x^{(s)}_{ik}}{x(s)_ik}, \eqn{s = 1, \dots, S}{s = 1,
+#' ..., S} draws, \eqn{i = 1, \dots, n}{i = 1, ..., n} legislators and
+#' \eqn{k = 1, \dots, d}{k = 1, ..., d} dimensions, `std = TRUE` first
+#' replaces each draw by
+#' \deqn{\tilde x^{(s)}_{ik} = \frac{x^{(s)}_{ik} - \bar
+#' x^{(s)}_{\cdot k}}{s^{(s)}_k}, \quad s^{(s)}_k = \Big[\frac{1}{n - 1}
+#' \sum_i (x^{(s)}_{ik} - \bar x^{(s)}_{\cdot k})^2\Big]^{1/2},}{x~(s)_ik =
+#' (x(s)_ik - mean_i x(s)_ik) / sd_i(x(s)_ik),}
+#' the mean and standard deviation (divisor \eqn{n - 1}) taken over
+#' legislators within the draw and dimension; a standard deviation that
+#' is 0 or undefined (\eqn{n = 1}) is replaced by 1. Then, for each
+#' \eqn{(i, k)} over the \eqn{S} draws, `mean` is the sample mean, `sd`
+#' the standard deviation with divisor \eqn{S - 1} (`NaN` when
+#' \eqn{S = 1}), and `lo`, `hi` the 0.025 and 0.975 quantiles of type 7,
+#' \eqn{Q(p) = (1 - h) x_{(\lfloor u \rfloor)} + h\, x_{(\lceil u
+#' \rceil)}}{Q(p) = (1 - h) x_(floor(u)) + h x_(ceiling(u))}, \eqn{u = 1 +
+#' (S - 1)p}{u = 1 + (S - 1) p}, \eqn{h = u - \lfloor u \rfloor}{h = u -
+#' floor(u)}, as `quantile(type = 7)`. The interval is an equal-tailed
+#' posterior interval only if the draws come from the posterior.
+#' Standardising fixes location and scale but not the sign (reflection)
+#' or, for \eqn{d > 1}, the rotation: a chain that flips between
+#' reflections gives means near 0 and wide intervals. No convergence
+#' diagnostic is computed.
+#'
 #' @param chain An array of draws by legislators by dimensions (a matrix
 #'   for one dimension).
 #' @param std Whether to standardise each draw.
@@ -585,6 +823,37 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #' number of thresholds at or below it. The spread of each threshold
 #' across respondents measures the differential item functioning.
 #'
+#' @details
+#' \strong{As implemented.} For respondent \eqn{i} with \eqn{m_i \ge 2}{m_i
+#' >= 2} non-missing vignette ratings sorted, \eqn{v_{i(1)} \le \dots \le
+#' v_{i(m_i)}}{v_i(1) <= ... <= v_i(m_i)}, and \eqn{K} = `ncat`, the
+#' \eqn{K - 1} thresholds are the order statistics
+#' \deqn{\tau_{ik} = v_{i(q_k)}, \qquad q_k = \min\Big(\Big\lfloor
+#' \frac{(k - 1) m_i}{K - 1} \Big\rfloor + 1,\ m_i\Big), \quad k = 1,
+#' \dots, K - 1;}{tau_ik = v_i(q_k), q_k = min(floor((k - 1) m_i / (K -
+#' 1)) + 1, m_i), k = 1, ..., K - 1;}
+#' with fewer than 2 vignette ratings they are `seq(1, K, length.out = K
+#' - 1)`. The corrected score is the number of thresholds at or below the
+#' self-rating,
+#' \deqn{C_i = \#\{k : \tau_{ik} \le y_i\} \in \{0, \dots, K -
+#' 1\},}{C_i = #{k : tau_ik <= y_i}, from 0 to K - 1,}
+#' `NA` when \eqn{y_i} is missing; `dif` is the standard deviation
+#' (divisor \eqn{n - 1}) of each threshold over all respondents, those
+#' with the default thresholds included; `order` lists the vignettes by
+#' increasing mean rating (missing ratings left out, ties in column
+#' order, a vignette rated by no one last).
+#'
+#' \strong{Differences from King et al. (2004).} Their nonparametric
+#' measure compares the self-rating with each vignette in the order
+#' fixed for all respondents and takes values \eqn{1, \dots, 2J + 1}{1,
+#' ..., 2J + 1} for \eqn{J} vignettes, with ties to a vignette as
+#' categories of their own and inconsistent orderings flagged. Here each
+#' respondent's ratings are sorted, so which vignette is which is not
+#' used, order violations are not detected, ties are not separated, and
+#' the scale has \eqn{K} values (0 to \eqn{K - 1}). The scores are a
+#' threshold count, not King et al.'s \eqn{C}. No parametric (compound
+#' hierarchical ordered probit) model is fitted.
+#'
 #' @param y Each respondent's self-rating, `NA` for missing.
 #' @param V The respondents' ratings of the vignettes (respondents by
 #'   vignettes), `NA` for missing.
@@ -615,6 +884,50 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #' turn until the configuration changes by a relative `tol`. The stress
 #' is the sum of squared differences between each individual's
 #' dissimilarities and the distances in its weighted space.
+#'
+#' @details
+#' \strong{Model.} The weighted Euclidean model: individual \eqn{k = 1,
+#' \dots, K}{k = 1, ..., K} sees the distance \eqn{d^{(k)}_{ij} = [\sum_s
+#' w_{ks} (x_{is} - x_{js})^2]^{1/2}}{d(k)_ij = sqrt(sum_s w_ks (x_is -
+#' x_js)^2)} between stimuli \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}
+#' with a common configuration \eqn{X} (\eqn{n \times d}{n x d}) and
+#' weights \eqn{w_{ks} \ge 0}{w_ks >= 0}.
+#'
+#' \strong{Algorithm as implemented.} \eqn{X^{(0)}} is the classical
+#' scaling ([cmdsf()]) of \eqn{\bar\Delta = K^{-1}\sum_k
+#' \Delta^{(k)}}{the mean dissimilarity matrix}. A sweep first sets, for
+#' each \eqn{k} and \eqn{s}, with \eqn{a_{ijs} = [(x_{is} - x_{js})^2 +
+#' 10^{-12}]^{1/2}}{a_ijs = sqrt((x_is - x_js)^2 + 1e-12)} over all
+#' ordered pairs \eqn{(i, j)},
+#' \deqn{w_{ks} = \max\Big(\frac{\sum_{i,j} \delta^{(k)}_{ij}
+#' a_{ijs}}{\sum_{i,j} a_{ijs}^2 + 10^{-12}},\ 0.01\Big),}{w_ks =
+#' max(sum delta(k)_ij a_ijs / (sum a_ijs^2 + 1e-12), 0.01),}
+#' then, stimulus by stimulus (each update used at once),
+#' \deqn{x_{js} = \frac{\sum_k \sum_{l \ne j} w_{ks}
+#' \delta^{(k)}_{jl} x_{ls}}{\sum_k \sum_{l \ne j} (w_{ks}^2 +
+#' 10^{-12})},}{x_js = sum_k sum_(l != j) w_ks delta(k)_jl x_ls / sum_k
+#' sum_(l != j) (w_ks^2 + 1e-12),}
+#' and stops when \eqn{\lVert X^{(t)} - X^{(t-1)} \rVert_F / (\lVert
+#' X^{(t-1)} \rVert_F + 10^{-12}) <}{|X(t) - X(t-1)|_F / (|X(t-1)|_F +
+#' 1e-12) <} `tol` or after `maxit` sweeps (no convergence flag is
+#' returned; `iter` = `maxit` means the limit was reached or the stop
+#' came at the last sweep). The stress is
+#' \deqn{S = \sum_k \sum_{i,j} \big(\delta^{(k)}_{ij} -
+#' d^{(k)}_{ij}\big)^2}{S = sum_k sum_(i,j) (delta(k)_ij - d(k)_ij)^2}
+#' over all ordered pairs (twice the sum over \eqn{i < j} when the
+#' matrices are symmetric with zero diagonals).
+#'
+#' \strong{Caveats.} The weight step is the least-squares slope of
+#' \eqn{\delta^{(k)}} on the one-dimensional distances \eqn{|x_{is} -
+#' x_{js}|}{|x_is - x_js|}, so it treats \eqn{w_{ks}} as a multiplier of
+#' a distance, while the model and the stress use it as a multiplier of a
+#' squared coordinate difference; the coordinate step is not the
+#' minimiser of \eqn{S} either. The scheme is a heuristic: it is not the
+#' CANDECOMP alternating least squares of Carroll and Chang (1970) on
+#' scalar products, \eqn{S} need not decrease, and the results will not
+#' match SINDSCAL or `smacof::smacofIndDiff()`. Rotation is identified
+#' only through the weights, and the scale of \eqn{X} against \eqn{W} is
+#' not normalised.
 #'
 #' @param D A list of square dissimilarity matrices of one size, one per
 #'   individual (judge, panel, survey wave).
@@ -804,6 +1117,33 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' from `seed`, as [set.seed()] takes it. The sign of a Basic Space
 #' dimension is arbitrary, so its replicates are best compared after
 #' aligning them.
+#'
+#' @details
+#' \strong{Resampling.} With \eqn{n} respondents (rows of `Z`), replicate
+#' \eqn{b = 1, \dots, B}{b = 1, ..., B} (\eqn{B} = `nboot`) draws row
+#' numbers \eqn{r_1, \dots, r_n}{r_1, ..., r_n} independently and
+#' uniformly with replacement, as `sample.int(n, n, replace = TRUE)` does
+#' after `set.seed(seed)` (the replicates in turn from one stream), and
+#' recomputes \eqn{\hat\theta^*_b}{theta*_b}: the stimulus positions
+#' `zhat` of [amscal()] (`"am"`), or the first column of the weights of
+#' [bbscal()] with `ndim = 2` and `minscale = 8` on the resampled matrix
+#' (`"blackbox"`) or on its transpose (`"blackbox_t"`).
+#'
+#' \strong{Summaries.} For each position \eqn{j},
+#' \deqn{\mathrm{se}_j = \Big[\frac{1}{B - 1} \sum_b (\hat\theta^*_{bj} -
+#' \bar\theta^*_j)^2\Big]^{1/2}, \quad \mathrm{mean}_j =
+#' \bar\theta^*_j,}{se_j = sd_b(theta*_bj) (divisor B - 1), mean_j =
+#' mean_b(theta*_bj),}
+#' and `lo`, `hi` the 0.025 and 0.975 quantiles of type 7 of the
+#' \eqn{\hat\theta^*_{bj}}{theta*_bj} (the percentile interval; no bias
+#' correction or acceleration). The bootstrap treats respondents as
+#' independent and identically distributed and is valid to the extent
+#' that the scaling is a smooth function of their empirical distribution.
+#' The estimate on the full data is not returned (compute it with
+#' [amscal()] or [bbscal()]); `mean - estimate` estimates the bias. A
+#' replicate on which the scaling fails stops the whole call. The
+#' replicates are not aligned: a Basic Space dimension whose sign flips
+#' between replicates inflates `se`. `nboot = 1` gives `se` `NaN`.
 #'
 #' @param Z A respondent-by-stimulus (or issue) matrix, `NA` for missing.
 #' @param method `"am"`, `"blackbox"` or `"blackbox_t"`.
