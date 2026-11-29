@@ -117,7 +117,8 @@
 #' answers (`crimlab -r FILE`, the argument `resp`) and from a fetch
 #' function of the caller's. Each sends the User-Agent
 #' `crimlab/<version> (+https://crimlab.dev)` and no other header of its
-#' own (and `X-Api-Key`, the key, sent to api.usa.gov only), verifies certificates and host names, follows redirects only to
+#' own (and `X-Api-Key`, the key, sent to api.usa.gov only), verifies
+#' certificates and host names, follows redirects only to
 #' the same host and never from https to http, and keeps nothing but what
 #' R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS 1.2 its
 #' transport cannot reach the hosts that offer nothing newer (Statistics
