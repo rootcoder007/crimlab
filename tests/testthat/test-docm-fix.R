@@ -58,3 +58,21 @@ test_that("rgnmapalt() names a unit whose region is missing", {
   expect_true(d$known)
 })
 
+test_that("every srchfig() line runs; 5-9 is an approximation", {
+  tab <- srchfig()
+  expect_identical(nrow(tab), 36L)
+  expect_identical(srchfig("5-9")$how, "approximation")
+  expect_identical(as.vector(table(tab$how)[c("model", "schematic",
+                                              "approximation")]),
+                   c(28L, 4L, 4L))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  for (i in seq_len(nrow(tab))) {
+    res <- tryCatch({
+      eval(parse(text = tab$yours[i]), new.env())
+      "runs"
+    }, condition = function(e) conditionMessage(e))
+    expect_identical(paste(tab$fig[i], res), paste(tab$fig[i], "runs"))
+  }
+})
+
