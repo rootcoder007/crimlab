@@ -1314,14 +1314,7 @@ plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     # each arm's density: its weight in a bin over its total weight and
     # the bin's width; the propensity unweighted
     wj <- if (j == ncol(v)) rep(1, n) else w
-    h <- do.call(rbind, lapply(c("treated", "control"), function(a) {
-      s <- arm == a
-      m <- tapply(wj[s], cut(z[s], br, include.lowest = TRUE), sum)
-      m[is.na(m)] <- 0
-      data.frame(var = colnames(v)[j], arm = a, lo = utils::head(br, -1L),
-                 hi = br[-1L],
-                 dens = as.numeric(m) / (sum(wj[s]) * diff(br)))
-    }))
+    h <- .psmhd(z, wj, arm, br, colnames(v)[j])
     e <- h[!duplicated(h$arm, fromLast = TRUE), ]
     e$lo <- e$hi
     st <- rbind(h, e)
@@ -1334,4 +1327,19 @@ plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::mtext(.pmain(main, paste0("Covariates and propensity by arm", wt)),
                   side = 3, line = -1.2, outer = TRUE)
   invisible(do.call(rbind, out))
+}
+
+#' The weighted density of `z` of each arm on the breaks `br` for .psmh():
+#' the weight `wj` of the arm in a bin over its total weight and the width.
+#' @keywords internal
+#' @noRd
+.psmhd <- function(z, wj, arm, br, nm) {
+  do.call(rbind, lapply(c("treated", "control"), function(a) {
+    s <- arm == a
+    m <- tapply(wj[s], cut(z[s], br, include.lowest = TRUE), sum)
+    m[is.na(m)] <- 0
+    data.frame(var = nm, arm = a, lo = utils::head(br, -1L),
+               hi = br[-1L],
+               dens = as.numeric(m) / (sum(wj[s]) * diff(br)))
+  }))
 }

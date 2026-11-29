@@ -74,29 +74,8 @@
     if (nb[j] < 2L) next
     # depth 2: every cut of column j, each side split once on any column
     kk <- seq_len(nb[j] - 1L)
-    side <- function(up) {
-      bs <- list(v = rep(-Inf, length(kk)))
-      for (h in seq_len(p)) {
-        t2 <- .pqtab(bj, bn[[h]]$b[i], nb[j], nb[h], gi)
-        cm <- function(m) {
-          a <- apply(m, 2L, cumsum)
-          if (up) a <- rep(a[nb[j], ], each = nb[j]) - a
-          a[kk, , drop = FALSE]
-        }
-        cn <- cm(t2$cn)
-        tb <- lapply(t2$tb, cm)
-        if (h == 1L) {
-          bs$n <- rowSums(cn)
-          bs$leaf <- do.call(pmax, lapply(tb, rowSums))
-        }
-        s <- .pqspl(tb, cn, mn)
-        w <- s$v > bs$v
-        bs$v[w] <- s$v[w]
-      }
-      bs
-    }
-    lo <- side(FALSE)
-    hi <- side(TRUE)
+    lo <- .pqside(FALSE, bj, bn, i, gi, nb, j, kk, mn)
+    hi <- .pqside(TRUE, bj, bn, i, gi, nb, j, kk, mn)
     v <- pmax(lo$v, lo$leaf) + pmax(hi$v, hi$leaf)
     v[lo$n < mn | hi$n < mn] <- -Inf
     k <- which.max(v)
@@ -109,6 +88,33 @@
   if (a$leaf && b$leaf && a$a == b$a) return(best)
   list(v = a$v + b$v, leaf = FALSE, j = top$j, k = top$k,
        cut = bn[[top$j]]$cut[top$k], n = length(i), lo = a, hi = b)
+}
+
+#' One side of each cut `kk` of column `j` in .pqgrow() (below the cut, or
+#' above it when `up`): its rows `n`, its best leaf value `leaf` and its
+#' best value `v` after one more split on any column.
+#' @keywords internal
+#' @noRd
+.pqside <- function(up, bj, bn, i, gi, nb, j, kk, mn) {
+  bs <- list(v = rep(-Inf, length(kk)))
+  for (h in seq_along(bn)) {
+    t2 <- .pqtab(bj, bn[[h]]$b[i], nb[j], nb[h], gi)
+    cm <- function(m) {
+      a <- apply(m, 2L, cumsum)
+      if (up) a <- rep(a[nb[j], ], each = nb[j]) - a
+      a[kk, , drop = FALSE]
+    }
+    cn <- cm(t2$cn)
+    tb <- lapply(t2$tb, cm)
+    if (h == 1L) {
+      bs$n <- rowSums(cn)
+      bs$leaf <- do.call(pmax, lapply(tb, rowSums))
+    }
+    s <- .pqspl(tb, cn, mn)
+    w <- s$v > bs$v
+    bs$v[w] <- s$v[w]
+  }
+  bs
 }
 
 # The nested tree as a table of nodes, children after their parent.
