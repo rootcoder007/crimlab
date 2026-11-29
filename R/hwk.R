@@ -199,6 +199,45 @@ print.hwkres <- function(x, ...) {
 #' deviation `sigma`) from its parent; offspring outside the window or past
 #' `hor` are not recorded and have no offspring of their own.
 #'
+#' @details
+#' \strong{Process.} The conditional intensity is that of [hwkfit()],
+#' \eqn{\lambda(t) = \nu(t) + \eta \sum_{t_j < t} g(t - t_j)}{lambda(t) =
+#' nu(t) + eta sum_(t_j < t) g(t - t_j)}, with \eqn{g} the exponential,
+#' Weibull or Lomax density there. It is simulated as a cluster process:
+#' \enumerate{
+#' \item immigrants (generation 0): a Poisson process of rate
+#' \eqn{\nu(t)} on \eqn{[0, \mathrm{hor})}{[0, hor)}, drawn as a
+#' homogeneous process of rate \eqn{\bar\nu = e^{a_0 + \max(0, a_1) +
+#' \sqrt{a_2^2 + a_3^2}}}{nubar = exp(a0 + max(0, a1) + sqrt(a2^2 +
+#' a3^2))} (an upper bound of the cyclic baseline; \eqn{e^{a_0}}{exp(a0)}
+#' for a constant one) thinned with probability \eqn{\nu(t)/\bar\nu}{nu(t)
+#' / nubar};
+#' \item every event, in the order made, has \eqn{C \sim
+#' \mathrm{Poisson}(\eta)}{C ~ Poisson(eta)} children at lags \eqn{L =
+#' G^{-1}(U)} drawn by inversion: \eqn{-\log U / \beta}{-log(U) / beta},
+#' \eqn{s(-\log U)^{1/k}}{s (-log U)^(1/k)} and \eqn{s(U^{-1/k} - 1)}{s
+#' (U^(-1/k) - 1)} for the three kernels; a child at or after `hor` (or,
+#' with `win`, outside the rectangle) is discarded with its descendants.
+#' }
+#' With `win`, immigrants are uniform on the rectangle and a child lies
+#' at its parent's position plus \eqn{N_2(0, \sigma^2 I)}{N2(0, sigma^2
+#' I)}, so the space-time intensity is \eqn{\nu + \eta \sum_j g(t - t_j)
+#' \phi_\sigma(s - s_j)}{nu + eta sum_j g(t - t_j) phi_sigma(s - s_j)}
+#' with \eqn{\nu} per unit area. Discarding the children outside the
+#' window is the edge effect of a window cut from a larger process.
+#'
+#' \strong{Properties.} For \eqn{\eta < 1}{eta < 1} the clusters are a.s.
+#' finite; with a constant baseline and the exponential kernel the
+#' expected number of events in \eqn{[0, T]} from an empty start is
+#' \deqn{E\,N(T) = \frac{\nu T}{1 - \eta} - \frac{\nu \eta}{\beta (1 -
+#' \eta)^2}\big(1 - e^{-\beta(1 - \eta) T}\big).}{E N(T) = nu T / (1 -
+#' eta) - nu eta (1 - exp(-beta (1 - eta) T)) / (beta (1 - eta)^2).}
+#' No events before 0 are simulated (no burn-in), so early intensity is
+#' below the stationary \eqn{\nu / (1 - \eta)}{nu / (1 - eta)}. The draws
+#' come from the package's generator seeded by `seed`; a child count is
+#' capped at 100000 and a run exceeding `nmax` events, or with
+#' \eqn{\bar\nu\,\mathrm{hor} > 10^{12}}{nubar hor > 1e12}, is an error.
+#'
 #' @param par A fit from [hwkfit()] or [sthwk()], or parameters as `par` of
 #'   [hwkfit()] (a space-time fit gives `win` and `sigma` too).
 #' @param hor The end of the window: one positive number.
