@@ -2,7 +2,7 @@
 //
 // The R entry points of the published-table family (bandx, pbbnd,
 // yoypx): each checks its arguments, calls the kernels and builds the R
-// result. The band labels and the text cells are read in R; exact
+// result. The band labels are read by clab_blab, the text cells in R; exact
 // binomial tails and beta quantiles come from R's maths library. Nothing
 // calls back into the R evaluator.
 #include <algorithm>
@@ -79,6 +79,46 @@ SEXP C_clab_r_bandx(SEXP lo, SEXP hi, SEXP olo, SEXP oup, SEXP rule, SEXP cap, S
   SEXP out = f.done();
   UNPROTECT(1);
   return out;
+}
+
+// The labels read by clab_blab(): a 4 x n matrix (lower, upper, open
+// below, open above); x is a character vector (NA for a missing label).
+SEXP C_clab_r_blab(SEXP x, SEXP clsup, SEXP intsca) {
+  clab::who = "bandx";
+  const R_xlen_t n = XLENGTH(x);
+  SEXP out = PROTECT(Rf_allocMatrix(REALSXP, 4, static_cast<int>(n)));
+  for (R_xlen_t i = 0; i < n; ++i) {
+    SEXP s = STRING_ELT(x, i);
+    clab_blab(s == NA_STRING ? nullptr : Rf_translateCharUTF8(s), Rf_asLogical(clsup) == 1,
+              Rf_asLogical(intsca) == 1, REAL(out) + 4 * i);
+    for (int k = 0; k < 2; ++k) {
+      if (std::isnan(REAL(out)[4 * i + k])) REAL(out)[4 * i + k] = NA_REAL;
+    }
+  }
+  UNPROTECT(1);
+  return out;
+}
+
+// The edges of lftab()'s band labels by clab_bedge(): a list of lo, hi,
+// and bad (0 read and joined, 1 unreadable, 2 does not join).
+SEXP C_clab_r_bedge(SEXP x) {
+  clab::who = "lftab";
+  const int n = static_cast<int>(XLENGTH(x));
+  std::vector<const char *> s(static_cast<std::size_t>(n));
+  for (int i = 0; i < n; ++i) {
+    SEXP e = STRING_ELT(x, i);
+    s[static_cast<std::size_t>(i)] = e == NA_STRING ? nullptr : Rf_translateCharUTF8(e);
+  }
+  SEXP lo = PROTECT(Rf_allocVector(REALSXP, n)), hi = PROTECT(Rf_allocVector(REALSXP, n));
+  SEXP bad = PROTECT(Rf_allocVector(INTSXP, n));
+  if (n > 0) clab_bedge(s.data(), n, REAL(lo), REAL(hi), INTEGER(bad));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, lo);
+  SET_VECTOR_ELT(out, 1, hi);
+  SET_VECTOR_ELT(out, 2, bad);
+  static const char *const nm[] = {"lo", "hi", "bad"};
+  UNPROTECT(4);
+  return bj::named(out, nm);
 }
 
 SEXP C_clab_r_pbbnd(SEXP val, SEXP st, SEXP lim, SEXP rnd, SEXP kind, SEXP sup, SEXP pval, SEXP pst,

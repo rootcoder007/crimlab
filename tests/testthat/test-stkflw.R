@@ -554,3 +554,46 @@ test_that("dktflw()'s intervals for extreme ratios of counts come quietly", {
   r <- expect_no_warning(dktflw(recv = c(5, 6), disp = c(2^53, 2)))
   expect_true(all(r$flow$lo <= r$flow$clear & r$flow$clear <= r$flow$hi))
 })
+
+test_that("lftab() reads whole-unit band labels as [a, b + 1)", {
+  # the forms of the corrections tables; edges worked out by hand
+  ed <- function(l) {
+    t <- lftab(l, rep(1, length(l)))$tab
+    c(t$lower, t$upper[length(l)])
+  }
+  # singular and plural units, a range with a unit, an open top band
+  expect_identical(ed(c("1 day", "2 days", "3 to 5 days", "6+ days")),
+                   c(1, 2, 3, 6, Inf))
+  expect_identical(ed(c("1 day", "2-7 days", "8+ days")), c(1, 2, 8, Inf))
+  # an open bottom band of whole units: under 1 is [0, 1)
+  expect_identical(ed(c("under 1 year", "1-2 years", "3-5 years",
+                        "6+ years")), c(0, 1, 3, 6, Inf))
+  expect_identical(ed(c("<1", "1–2", "3–5", "Over 5")),
+                   c(0, 1, 3, 6, Inf))
+  expect_identical(ed(c("Less than 1 year", "1 year", "2 years or more")),
+                   c(0, 1, 2, Inf))
+  # a single closed band of one unit
+  expect_identical(ed("1 day"), c(1, 2))
+  # shared ends keep their reading
+  expect_identical(ed(c("0 to 3", "3 to 6", "6 to 12", "Over 12")),
+                   c(0, 3, 6, 12, Inf))
+  # the counts of the reproducer: S = 9/19, 4/19, 1/19, 0 and the median
+  # in the first band, 1 + (1 - 1/2) / (1 - 9/19)
+  r <- lftab(c("1 day", "2 days", "3 to 5 days", "6+ days"), c(10, 5, 3, 1))
+  expect_equal(r$tab$surv, c(9, 4, 1, 0) / 19, tolerance = 1e-14)
+  expect_equal(r$median, 1 + 0.5 / (10 / 19), tolerance = 1e-14)
+  # the same as the numeric edges
+  n <- lftab(c(1, 2, 3, 6, Inf), c(10, 5, 3, 1))
+  expect_identical(r$tab, n$tab)
+})
+
+test_that("lftab() refuses band labels that join in neither way", {
+  m <- "follow the band before them neither with shared ends"
+  expect_error(lftab(c("0-3", "3-6", "7-9"), c(1, 1, 1)), m)
+  expect_error(lftab(c("0-3", "Over 3", "4-6"), c(1, 1, 1)),
+               "open in the middle: Over 3")
+  expect_error(lftab(c("1-3", "5-6"), c(1, 1)), m)
+  expect_error(lftab(c("1.5 days", "2.5 days"), c(1, 1)), m)
+  expect_error(lftab(c("6 months to 1 year", "1-2 years"), c(1, 1)),
+               "cannot be read: 6 months to 1 year")
+})

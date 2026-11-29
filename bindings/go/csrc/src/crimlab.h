@@ -3289,6 +3289,23 @@ int clab_dkmix(const double *x, int nt, int k, const double *sc, double a, doubl
 int clab_lftab(const double *lo, const double *hi, const double *d, const double *w, int k,
                double z, int ci, double *out);
 
+/* One band label read (bandx, lftab): lab UTF-8 text (NULL for a missing
+ * label), normalised (lower case, trimmed, dashes as "-", commas of
+ * thousands dropped). Out r (4): the lower and upper ends (NaN where none
+ * or unreadable) and 1 / 0 for open below and open above. clsup: "60+"
+ * includes 60; intsca: whole numbers, so "over 60" starts at 61 and
+ * "under 10" ends at 9. */
+int clab_blab(const char *lab, int clsup, int intsca, double *r);
+
+/* The life-table edges [lo, hi) of n band labels (lftab): read with
+ * shared ends (each band starting where the last ends, an open bottom
+ * band from 0, an open top band to Inf) or, when they do not join so,
+ * as whole units (each band [a, b] of whole numbers starting at b + 1 of
+ * the last, standing for [a, b + 1)). CLAB_EDOM with bad[i] = 1 where a
+ * label cannot be read, or 2 where a band joins the last in neither way
+ * (or is open other than first below or last above). */
+int clab_bedge(const char *const *lab, int n, double *lo, double *hi, int *bad);
+
 /* Transitions between k states (trnmat): from, to the states of m
  * transitions. Out: cnt and p (k x k), the counts and the row
  * probabilities (rows of 0 for a state never left); pi (k), the

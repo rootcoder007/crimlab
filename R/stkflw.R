@@ -471,6 +471,23 @@ dktflw <- function(
 #' error, so `entering`, `atrisk`, `events`, `cens`, `se`, `lo` and `hi`
 #' are `NA`. `level` and `ci` are still checked.
 #'
+#' Band labels become edges in one of two ways, tried in this order. With
+#' shared ends (`"0 to 3"`, `"3 to 6"`, `"Over 6"`), each band starts where
+#' the last ends: the band is \eqn{[l_j, u_j)}, an open bottom band
+#' (`"under 1"`, `"<1"`) starts at 0 and an open top band ends at
+#' \eqn{\infty}{Inf}. As whole units (`"1 day"`, `"2-7 days"`, `"8+
+#' days"`), the ends are whole numbers and each band starts one after the
+#' last ends: band \eqn{[a_j, b_j]} of whole numbers stands for
+#' \eqn{[a_j, b_j + 1)}, the completed-units convention of life tables (a
+#' stay recorded as 1 day lies in \eqn{[1, 2)}); here `"under 1 year"`
+#' and `"<1"` are \eqn{[0, 1)}, `"over 5"` starts at 6 and `"6+"` at 6.
+#' So `c("1 day", "2-7 days", "8+ days")` gives the edges 1, 2, 8 and
+#' \eqn{\infty}{Inf}. Labels that join in neither way (`"0-3"`, `"3-6"`,
+#' `"7-9"`), or with a band open in the middle, are refused, naming the
+#' bands: give the edges as numbers then (`c(0, 1, 2, 5, Inf)` for the
+#' other convention, a stay of 1 day in \eqn{(0, 1]}). The edges used are
+#' the `lower` and `upper` columns of `tab`.
+#'
 #' \strong{Notation.} Bands \eqn{j = 1, \dots, J}{j = 1, ..., J} as above;
 #' \eqn{n_1} all cases, \eqn{n_{j+1} = n_j - d_j - c_j}{n_(j+1) = n_j -
 #' d_j - c_j}.
@@ -484,13 +501,15 @@ dktflw <- function(
 #' interpolation). The intervals are pointwise and asymptotic.
 #'
 #' Errors: bands not contiguous, not increasing, open other than the last,
-#' or with no case; neither or both of `events` and `q`; `events` or
+#' or with no case; band labels that cannot be read or that join in
+#' neither way above; neither or both of `events` and `q`; `events` or
 #' `cens` below 0 or of the wrong length; `q` not probabilities from 0 to
 #' 1, one per band; `cens` other than 0 with `q`; `level` outside 0 to 1;
 #' an unknown `ci`.
 #'
 #' @param breaks The band edges, increasing (the last may be `Inf`), or
-#'   band labels as [bandx()] reads them (`"0-3"`, `"Over 12"`), contiguous.
+#'   band labels as [bandx()] reads them (`"0-3"`, `"Over 12"`, `"1 day"`,
+#'   `"2-7 days"`, `"8+ days"`, `"under 1 year"`), in order.
 #' @param events The cases ending in each band: numbers from 0; or `NULL`
 #'   with `q`.
 #' @param cens The cases censored in each band: one number or one per band.
@@ -737,25 +756,31 @@ print.trnmat <- function(x, ...) {
   as.numeric(b - a) + 1
 }
 
-#' The lower and upper edges of the bands of lftab(): band labels read by
-#' .bands() (an open lower band from 0, an open upper band to Inf), or the
+#' The lower and upper edges of the bands of lftab(): band labels turned
+#' into edges by clab_bedge() (shared ends, else whole units), or the
 #' numeric edges.
 #' @keywords internal
 #' @noRd
 .lfbrk <- function(breaks) {
   if (is.character(breaks) || is.factor(breaks)) {
-    b <- .clas("lftab", .bands(breaks, TRUE, FALSE))
-    lo <- b$lower
-    lo[b$openlo] <- 0
-    hi <- ifelse(b$openup, Inf, b$upper)
-    if (anyNA(lo) || anyNA(hi)) {
+    lab <- .clas("lftab", .bands(breaks, TRUE, FALSE))$label
+    e <- .Call(C_clab_r_bedge, enc2utf8(lab))
+    if (any(e$bad == 1L)) {
+      stop("lftab: these bands cannot be read: ",
+           toString(lab[e$bad == 1L]), ".", call. = FALSE)
+    }
+    if (any(e$bad == 2L)) {
       stop(
-        "lftab: these bands cannot be read: ",
-        toString(b$label[is.na(lo) | is.na(hi)]),
-        ".",
+        "lftab: these bands follow the band before them neither with ",
+        "shared ends (\"0-3\", \"3-6\") nor as whole units (\"1-3\", ",
+        "\"4-6\"), or are open in the middle: ",
+        toString(lab[e$bad == 2L]),
+        ". Give the edges as numbers.",
         call. = FALSE
       )
     }
+    lo <- e$lo
+    hi <- e$hi
   } else {
     if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks)) {
       stop("lftab: `breaks` must be at least two band edges.", call. = FALSE)
