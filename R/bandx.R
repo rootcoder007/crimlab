@@ -44,6 +44,22 @@
 #' `stat` not a function, given without `cnts` or without an open top
 #' band, or not giving one number; `caps` not numbers.
 #'
+#' @section Setting and notation:
+#' Bands \eqn{j = 1, \dots, J}{j = 1, ..., J} (the labels of `x`), read as
+#' \eqn{[a_j, b_j]}{[a_j, b_j]}; \eqn{v_j}{v_j} the value placed in band
+#' \eqn{j}{j} by `rule`; \eqn{n_j}{n_j} its count (`cnts`); the expanded
+#' values are \eqn{v_j}{v_j} repeated \eqn{\mathrm{round}(n_j)}{round(n_j)}
+#' times, \eqn{N = \sum_j \mathrm{round}(n_j)}{N = sum_j round(n_j)} in
+#' all; \eqn{T}{T} the statistic `stat` and \eqn{c}{c} the caps.
+#'
+#' @section Algorithm:
+#' Each label is parsed by patterns (range, single number, open words),
+#' thousands separators removed; the ends are fixed for open bands as
+#' above; \eqn{v_j}{v_j} computed; with `cnts` the values are expanded;
+#' with `stat` the whole call is repeated at each cap of `caps` (only the
+#' open top band's end changes) and \eqn{T(c)}{T(c)} evaluated on each
+#' expansion. \eqn{O(J + N)}{O(J + N)} per cap.
+#'
 #' @param x The band labels: text or a factor.
 #' @param cnts `NULL`, or the number of units in each band: numbers from 0
 #'   (rounded to whole numbers when the values are expanded).
@@ -156,6 +172,27 @@ bandx <- function(
 #' `suplim`; `pop` or `prepop` not above 0, or not one number or one per
 #' cell; `per` not above 0.
 #'
+#' @section Setting and notation:
+#' Cells \eqn{j}{j}: \eqn{x_j}{x_j} the published value, \eqn{r}{r} the
+#' rounding base, \eqn{k}{k} the suppression limit; \eqn{[L_j,
+#' U_j]}{[L_j, U_j]} the bounds of the true count now and \eqn{[L_{0j},
+#' U_{0j}]}{[L0_j, U0_j]} before; \eqn{P, P_0}{P, P0} the populations and
+#' `per` the rate base.
+#'
+#' @section Algorithm:
+#' Each cell is classified (a number; a `"<k"` cell; a marker with
+#' `suplim`), its bounds set by the formulas above (an unrounded number
+#' without `rnd` is its own bound), and the change and rate bounds formed
+#' by interval arithmetic. No search or iteration: the bounds are exact
+#' for the stated rounding and suppression rules.
+#'
+#' @section Assumptions:
+#' The rounding rule and base and the suppression limit are those the
+#' publisher used; a table with secondary suppression or with controlled
+#' rounding that keeps totals additive has other (narrower, linked)
+#' bounds, which are not computed. Each cell's bounds are taken alone:
+#' published totals that would narrow them are not used.
+#'
 #' @param x The published cells: numbers from 0, or text holding numbers
 #'   (with thousands separators), `"<k"` and suppression markers.
 #' @param rnd `NULL`, or the rounding base: one number above 0.
@@ -263,6 +300,23 @@ pbbnd <- function(
 #' `kind` or `adj` not one of theirs; `rnd` not above 0, or given with
 #' `units` other than `"count"`; a period and the one before adding up to
 #' more than \eqn{2^{53}}{2^53}.
+#'
+#' @section Setting and notation:
+#' Groups \eqn{g}{g} (`by`), periods \eqn{t}{t} (`prd`), the value
+#' \eqn{x_{gt}}{x_gt} (summed for counts, averaged otherwise over rows of
+#' the same group and period), \eqn{x_1 = x_{gt}}{x_1 = x_gt} and \eqn{x_0
+#' = x_{g,t - \ell}}{x_0 = x_g,t-lag} with \eqn{\ell}{lag} = `lag`;
+#' \eqn{\alpha = 1 -}{alpha = 1 -} `level` for the interval and `alpha`
+#' for `signif`.
+#'
+#' @section Algorithm:
+#' Rows are aggregated by group and period, each period matched to the one
+#' exactly `lag` before in its group (none: the row is flagged), the
+#' change and percent change computed, and for counts the Clopper-Pearson
+#' limits by beta quantiles and the two-sided binomial p-value (the sum of
+#' the probabilities of the outcomes no more likely than the observed one,
+#' as `binom.test()`), then `p.adjust()` over all rows with a p-value.
+#' Closed forms; \eqn{O(n \log n)}{O(n log n)} for the grouping.
 #'
 #' @param x The values: counts from 0, or numbers (`units` other than
 #'   `"count"`).
