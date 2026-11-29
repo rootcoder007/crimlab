@@ -71,6 +71,21 @@
 #' `ref` or `pop` not one positive number per type or area, or both given;
 #' `ci` not one of the two; `level` outside (0, 1).
 #'
+#' @section Setting and notation:
+#' Areas \eqn{i}, types \eqn{j}, counts \eqn{n_{ij}}{n_ij} (rows weighted by
+#' `w`), margins \eqn{n_{i\cdot}}{n_i.}, \eqn{n_{\cdot j}}{n_.j}, total
+#' \eqn{n}, reference \eqn{r_j}, denominators \eqn{p_i}, expected
+#' \eqn{E_{ij}}{E_ij}, \eqn{z = z_{(1 + \mathrm{level})/2}}{z = qnorm((1 +
+#' level) / 2)}.
+#'
+#' @section Algorithm:
+#' The table of counts, then closed forms for every cell.
+#'
+#' @section Assumptions:
+#' The delta interval assumes one multinomial sample of events (or
+#' independent samples with `ref` as counts) and is large-sample; events
+#' recorded, not events that happened.
+#'
 #' @param area The area of each event (numbers, text or a factor), or,
 #'   with `type` left out, the table of areas (rows) by types (columns): a
 #'   numeric matrix, a 2-d table or a data frame of numeric columns, with
