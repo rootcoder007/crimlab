@@ -28,6 +28,17 @@
 #' is `NA` from `df2` on. Cohen's conventions are 0.1, 0.25 and 0.4 for a
 #' small, medium and large effect.
 #'
+#' Notation: \eqn{k} groups of \eqn{n} units, \eqn{\alpha}{alpha} =
+#' `alpha`, \eqn{c} the critical value above. Algorithm: \eqn{c} from the
+#' package's central F quantile, the power from its noncentral F upper
+#' tail (the mixture above, summed by the package's kernel, whose work
+#' does not grow with \eqn{\lambda}{ncp}). With `power`, the power at
+#' \eqn{n = 10^7}{n = 1e7} is checked first (`NA` when it falls short or
+#' \eqn{f = 0}); then \eqn{n = 2, 4, 8, \dots}{n = 2, 4, 8, ...} doubles
+#' until the power is reached and the bracket \eqn{(a, b]} is halved on
+#' whole numbers to the smallest \eqn{n} with power at least `power`,
+#' which is exact because the power rises with \eqn{n} for \eqn{f > 0}.
+#'
 #' The calculation assumes equal group sizes, normal outcomes with a
 #' common variance and independent observations; clustered data (cases
 #' within officers or courts) need a design effect first. Cohen's labels
