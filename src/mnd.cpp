@@ -59,18 +59,22 @@ int clab_mndtab(const int *cls, const int *idc, const int *gc, const double *day
     for (int i = 0; i < n;) {
       const int g = pass ? ng : gc[s[i]];
       int j = i;
-      bool any = false, el = false;
+      bool has = false, any = false, el = false;
       kutil::ksum cd;
       while (j < n && idc[s[j]] == idc[s[i]] && (pass || gc[s[j]] == gc[s[i]])) {
-        any = any || cls[s[j]] > 0;
-        el = el || !elig || elig[s[j]];
+        // a row stands for w stays of days each: w = 0 rows stand for none
+        const int q = s[j++];
+        const double wq = w ? w[q] : 1.0;
+        if (!(wq > 0)) continue;
+        has = true;
+        any = any || cls[q] > 0;
+        el = el || !elig || elig[q];
         // the days of the stays that may count: not those with contact
         // meeting the rules (excl), nor those elig leaves out
-        if ((!excl || !excl[s[j]]) && (!elig || elig[s[j]])) cd.add(days[s[j]]);
-        ++j;
+        if ((!excl || !excl[q]) && (!elig || elig[q])) cd.add(days[q] * wq);
       }
       double *r = out + 7 * g;
-      r[4] += 1;
+      r[4] += has;
       r[5] += any;
       r[6] += cd.val() > thr && el;
       i = j;

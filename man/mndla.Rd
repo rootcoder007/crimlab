@@ -91,10 +91,19 @@ their counts as \code{w}; the people denominators then need ids.
 In each group the share is \eqn{k / n}, with \eqn{n} the stays (the
 sum of \code{w}) or the people with a stay in the group, and \eqn{k} those
 that qualify. A person with stays in two groups is counted in each.
-\code{cumul} sums a person's days over all their stays in the group
-(consecutive or not) and counts the person when the sum exceeds \code{thr}
-and at least one of the stays is eligible under \code{elig}; it ignores
-\code{excl} and the alert rule. People are counted once whatever \code{w} says.
+Row \eqn{i} stands for \eqn{w_i} stays (1 without \code{w}) of
+\eqn{d_i} days each. A person is counted once, however many rows or
+stays they have; rows with \eqn{w_i = 0} stand for no stay and are
+left out of the people denominators. \code{people} counts a person with at
+least one qualifying row. \code{cumul} adds up, over the rows \eqn{i} of
+person \eqn{p} in the group (consecutive stays or not),
+\deqn{D_p = \sum_{i \in p,\ w_i > 0,\ e_i = 1,\ x_i = 0} w_i d_i,}{D_p
+= sum of w_i * d_i over the rows i of p with w_i > 0, elig_i TRUE and
+excl_i FALSE,}
+with \eqn{e_i} the \code{elig} value (1 without \code{elig}) and \eqn{x_i} the
+\code{excl} value (0 without \code{excl}), and counts the person when
+\eqn{D_p >} \code{thr}: a row of 6 days with \code{w = 3} adds 18 days, as three
+rows of 6 days do. The alert rule plays no part in \code{cumul}.
 \code{lo} and \code{hi} are the exact (Clopper-Pearson) interval
 \deqn{\mathrm{lo} = B_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} =
 B_{1-\alpha/2}(k + 1, n - k),}{lo = qbeta(alpha / 2, k, n - k + 1), hi
