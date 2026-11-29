@@ -406,6 +406,8 @@ reference:
       - suplrn
       - cartr
       - rfcls
+      - rfprd
+      - lrprd
       - sgbst
       - svmfit
       - mlpfit

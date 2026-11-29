@@ -3,6 +3,9 @@
 # passes when it is within either bound. Read by cli/test.sh and by the
 # Go, npm and Python tests. Measured on arm64 (fused multiply-adds) and
 # with MSVC against the values of the R package on x86-64.
+# A row named function.component (bayord.coef.rhat) bounds that component
+# of the result only, and only in the npm tests (WebAssembly, whose
+# wasi-libc exp() and log() differ from glibc in last digits).
 webpt	1e-12	1e-15	gap is the residual at the stopping point, about 1e-10: its last digits are rounding
 inspg	1e-12	1e-15	drift and dvdt are sums that cancel to about 1e-11 and 1e-19
 enpath	1e-12	1e-15	a coefficient that is zero up to rounding (about 1e-16)
@@ -67,3 +70,10 @@ cntmix	1e-5	1e-5	the BFGS of optim() stops at a relative change of 1e-12 of the 
 cxvol	1e-7	1e-9	the same optimiser in its count model: 3e-9 on the reference cases
 cxsim	1e-4	1e-4	the matched and mixed fits are cntmix()'s BFGS (reltol 1e-12 on a flat likelihood): interval ends agree with R to 2e-5
 optbs	1e-8	1e-10	the built-in logit is lgtreg()'s Newton (1e-10) where R's glm() stops at a deviance change of 1e-8: 2e-10 relative on the reference cases
+bayord.coef.rhat	1e-2	0	WebAssembly: R-hat of the posterior draws, which wasi-libc exp() moves in its last digits (1e-3); the estimates agree to 1e-12
+splfit.gcv	1e-7	0	WebAssembly: effective degrees of freedom near 2 on the GCV path (a nearly linear fit), rounded differently by wasi-libc: 3e-9
+snapln.pts.fx	1e-7	1e-7	WebAssembly: the position along its segment of a point on the segment's end: 0 or 1e-9 by rounding
+mlpfit.fit	1e-7	0	WebAssembly: the perceptron trained by BFGS through wasi-libc exp(): fits agree to 4e-8
+mlpfit.pred	1e-7	0	WebAssembly: as mlpfit.fit
+mlpfit.wts	1e-7	0	WebAssembly: the weights behind mlpfit.fit, to 6e-9
+mlpfit.mdl	1e-7	0	WebAssembly: the weights behind mlpfit.fit, kept as the model

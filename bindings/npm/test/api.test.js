@@ -49,15 +49,18 @@ test('every case of cli/test.tsv, as the R package gives it', () => {
       throw e;
     }
     const w = JSON.parse(want);
-    const near = (x, y) =>
+    // a row of tol.tsv named function.component (bayord.coef.rhat) bounds
+    // that component only, here only (wasi-libc's last digits)
+    const near = (x, y, [rel, abs], p) =>
       typeof x === 'number' && typeof y === 'number'
         ? Math.abs(x - y) <= rel * (y === 0 ? 1 : Math.max(Math.abs(x), Math.abs(y))) || Math.abs(x - y) <= abs
         : Array.isArray(x)
-          ? x.length === y.length && x.every((v, k) => near(v, y[k]))
+          ? x.length === y.length && x.every((v, k) => near(v, y[k], [rel, abs], p))
           : x && typeof x === 'object'
-            ? Object.keys(x).join() === Object.keys(y).join() && Object.keys(x).every((k) => near(x[k], y[k]))
+            ? Object.keys(x).join() === Object.keys(y).join() &&
+              Object.keys(x).every((k) => near(x[k], y[k], tol[`${p}.${k}`] ?? [rel, abs], `${p}.${k}`))
             : x === y;
-    assert.ok(near(got, w), `${f} ${a}`);
+    assert.ok(near(got, w, [rel, abs], f), `${f} ${a}`);
   }
 });
 
@@ -65,7 +68,7 @@ test('methods, errors and the list', () => {
   assert.deepEqual(crimlab.losbnd({ done: [30, 45, 60, 90, 120], open: [100, 150, 200] }),
     { mean: 69, age: 150, lower: 99.375, bias: 30.375 });
   assert.equal(jrun('selftest').nfail, 0);
-  assert.deepEqual(jfns().kinidx, ['g1', 'g2', 'freq', 'rel?']);
+  assert.deepEqual(jfns().kinidx, ['g1', 'g2', 'freq', 'rel?', 'theta?']);
   assert.throws(() => crimlab.orrisk({ or: 2, rate: 1, share: 0.3 }),
     { message: 'orrisk: `rate` must be one number strictly between 0 and 1.' });
   assert.throws(() => jrun('nope'), /no function nope/);
