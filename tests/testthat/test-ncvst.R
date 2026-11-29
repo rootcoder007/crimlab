@@ -247,7 +247,7 @@ test_that("ncvst() codes coverage on the scale of table A.1", {
                                 "2.4 2.5 2.6"))
   # only ratios within 0.90 to 1.1: not flagged
   ok <- ncvst(f$inc, f$pop, "AREA", cov = cv[6:7, ])$est
-  expect_identical(ok$cov[[1L]], FALSE)
+  expect_false(ok$cov[[1L]])
   # poor coverage alone: "caution", collapse then exclude
   x <- flat(as.list(rep(1000, 12)))
   c1 <- ncvst(x$inc, x$pop, "AREA", nmin = 0, cvmax = 1e9,
@@ -287,7 +287,7 @@ test_that("ncvst() gives response rates and the guide's relative bias", {
   expect_identical(b$est$asd[[2L]], "2.2 2.3 2.4 2.5 2.6")
   b <- ncvst(f$inc, f$pop, "AREA", rsp = rs[9:10, ], rbmax = 3.9)
   expect_identical(b$rsp$rbf, c(TRUE, TRUE))
-  expect_identical(b$est$rb[[2L]], TRUE)
+  expect_true(b$est$rb[[2L]])
   # the bound of rrmin: 49 not below 49
   expect_identical(ncvst(f$inc, f$pop, "AREA", rsp = rs,
                          rrmin = 49)$est$rr, c(FALSE, TRUE, NA))

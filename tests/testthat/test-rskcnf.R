@@ -131,7 +131,7 @@ test_that("group differences have Newcombe limits", {
   p <- c(a$p, b$p)
   g <- rep(c("a", "b"), c(70, 80))
   r <- cnftab(y, p, g)
-  expect_identical(names(r$tab), c("a", "b"))
+  expect_named(r$tab, c("a", "b"))
   expect_identical(r$base, "a")
   d <- r$dif
   expect_true(all(d$group == "b"))

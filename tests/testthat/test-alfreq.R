@@ -38,7 +38,7 @@ test_that("alfreq: an unseen allele, coancestry, two markers, the seed", {
   expect_equal(r$locus$mp[1], 2 * (th + (1 - th) * 0.1) * th / d,
                tolerance = 1e-14)
   expect_identical(alfreq(prof, cnt, nsim = 100, seed = 1)$mp, 0)
-  expect_true(r$up > 0)
+  expect_gt(r$up, 0)
   expect_equal(r$locus$mp[2],
                (2 * th + (1 - th) * 0.3) * (3 * th + (1 - th) * 0.3) /
                  ((1 + th) * (1 + 2 * th)), tolerance = 1e-14)

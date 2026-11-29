@@ -52,7 +52,9 @@ test_that("vodprp: sunrise, sunset and dusk agree with the hand values", {
   expect_true(all(is.na(unlist(p[1:4]))))
   # polar night: no sunrise, but the twilight events exist
   p <- vodprp("2018-12-21", 12, "a", 69.65, 18.96, tz = 1)$stops
-  expect_true(is.na(p$rise) && is.na(p$set) && !is.na(p$dusk))
+  expect_true(is.na(p$rise))
+  expect_true(is.na(p$set))
+  expect_false(is.na(p$dusk))
 })
 
 test_that("vodprp: the window and the light of each stop", {
@@ -68,9 +70,9 @@ test_that("vodprp: the window and the light of each stop", {
   h <- c(19, 20 + 1 / 3, 21, 12, 19, 17.5, 12, 0)
   lo <- min(s$dusk)
   hi <- max(s$dusk)
-  want <- ifelse(h < lo | h > hi, "outside",
-                 ifelse(h >= s$dusk, "night",
-                        ifelse(h <= s$set, "day", "twilight")))
+  want <- ifelse(h <= s$set, "day", "twilight")
+  want <- ifelse(h >= s$dusk, "night", want)
+  want <- ifelse(h < lo | h > hi, "outside", want)
   expect_identical(s$light, want)
   expect_identical(s$light, c("day", "twilight", "outside", "outside",
                               "night", "night", "outside", "outside"))
@@ -94,9 +96,9 @@ test_that("vodprp: the window and the light of each stop", {
                                 win = "morning"))
   s <- mo$stops
   hm <- c(4, 5, 6, 12, 6, 7, 5, 8)
-  want <- ifelse(hm < min(s$dawn) | hm > max(s$dawn), "outside",
-                 ifelse(hm <= s$dawn, "night",
-                        ifelse(hm >= s$rise, "day", "twilight")))
+  want <- ifelse(hm >= s$rise, "day", "twilight")
+  want <- ifelse(hm <= s$dawn, "night", want)
+  want <- ifelse(hm < min(s$dawn) | hm > max(s$dawn), "outside", want)
   expect_identical(s$light, want)
 })
 
@@ -206,15 +208,17 @@ test_that("vodprp: separation, Olson zones, factors and errors", {
   dark <- v0$stops$light == "night"
   g[dark & g == "b"] <- "w"
   g[!dark & v0$stops$light == "day"][1] <- "z"
-  w <- character(0)
+  wn <- new.env()
+  wn$w <- character(0)
   v <- withCallingHandlers(
     vodprp(s$d, s$h, g, nash[1], nash[2], tz = s$tz, ref = "w"),
     warning = function(e) {
-      w <<- c(w, conditionMessage(e))
+      wn$w <- c(wn$w, conditionMessage(e))
       invokeRestart("muffleWarning")
     }
   )
-  expect_true(any(grepl("no adjusted ratio for group b", w)))
+  w <- wn$w
+  expect_true(any(grepl("no adjusted ratio for group b", w, fixed = TRUE)))
   expect_true(is.na(v$or$adj[1]))
   # an Olson name gives the offsets with their daylight saving
   a <- vodprp(s$d, s$h, s$g, nash[1], nash[2], tz = "America/Chicago")

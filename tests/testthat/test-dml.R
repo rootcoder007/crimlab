@@ -260,10 +260,10 @@ test_that("dmlx() refuses arm means and missing folds where they are not", {
   # without fold or pred: five folds dealt from seed
   set.seed(5)
   xx <- matrix(rnorm(600), 300)
-  f5 <- crimlab:::.dmlfold(xx, a$y, 1)
+  f5 <- .dmlfold(xx, a$y, 1)
   expect_identical(sort(unique(f5)), 1:5)
   expect_identical(as.vector(table(f5)), rep(60L, 5))
-  expect_false(identical(f5, crimlab:::.dmlfold(xx, a$y, 2)))
+  expect_false(identical(f5, .dmlfold(xx, a$y, 2)))
   expect_identical(dmlx(a$y, a$d, xx, "aipw", lrn = "glm", lrnd = "glm"),
                    dmlx(a$y, a$d, xx, "aipw", f5, lrn = "glm",
                         lrnd = "glm"))

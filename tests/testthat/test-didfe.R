@@ -321,14 +321,15 @@ test_that("two units of a two-way design give no clustered error", {
   t4 <- rep(1:10, 4)
   tr4 <- as.numeric(u4 %in% c("a", "b") & t4 > 5)
   y4 <- 0.5 * tr4 + rnorm(40, sd = 0.2)
-  w <- character()
+  wn <- new.env()
+  wn$w <- character()
   r4 <- withCallingHandlers(
     didfe(y4, u4, t4, tr4, clus = u4),
     warning = function(e) {
-      w <<- c(w, conditionMessage(e))
+      wn$w <- c(wn$w, conditionMessage(e))
       invokeRestart("muffleWarning")
     }
   )
-  expect_false(any(grepl("vanishes", w, fixed = TRUE)))
+  expect_false(any(grepl("vanishes", wn$w, fixed = TRUE)))
   expect_gt(r4$coef$se, 0.01)
 })

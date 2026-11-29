@@ -40,7 +40,8 @@ test_that("flgcmp agrees with the definition, weights and unknowns", {
   # the whole population: every case flagged by both
   r <- flgcmp(a, b, y, top = 1, w = w)$tab
   expect_equal(r$ovl, 1)
-  expect_true(is.nan(r$aonly) && is.nan(r$bonly))
+  expect_true(is.nan(r$aonly))
+  expect_true(is.nan(r$bonly))
 })
 
 test_that("flgcmp: ties, row order, constant scores, obs, narm", {

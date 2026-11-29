@@ -111,7 +111,7 @@ test_that("cntrct forms groups from decision-makers within cells", {
   # ten judges in a cell, q = 5: positions 1..10 -> groups ceiling(p / 2)
   g <- .j2len(rep(1:10, each = 2), rep(c(1, 0), 10),
                          rep(1L, 20), rep(1, 20), 5, 5)
-  expect_true(all(!is.na(g$g)))
+  expect_false(anyNA(g$g))
   # equal rates: ties by label, so groups 1..5 two judges each
   expect_equal(as.numeric(table(g$g)), rep(4, 5))
 })
@@ -172,6 +172,7 @@ test_that("cntrct marg, intervals and refusals", {
                "cntrct: `pri` must be numbers, one per case")
   # the stricter group as reference: the other is not stricter
   s <- cntrct(k$y, k$rel, k$pri, len = k$len, ref = "b")$cmp
-  expect_true(is.na(s$cjail) && is.na(s$jratio))
+  expect_true(is.na(s$cjail))
+  expect_true(is.na(s$jratio))
   expect_output(print(r), "cntrct: reference group a")
 })

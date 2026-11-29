@@ -76,7 +76,7 @@ test_that("no rule on a fine grid does better", {
       rk <- r$rule[r$rule$delta == r$front$delta[kk], ]
       v <- frcost(s, y, g, rk$cut, rk$q, 2, crit)
       expect_equal(v[["loss"]], r$front$loss[kk], tolerance = 1e-12)
-      expect_true(v[["gap"]] <= r$front$delta[kk] + 1e-12)
+      expect_lte(v[["gap"]], r$front$delta[kk] + 1e-12)
       expect_equal(v[["gap"]], r$front$gap[kk], tolerance = 1e-12)
     }
   }

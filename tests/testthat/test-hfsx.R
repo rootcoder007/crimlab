@@ -362,8 +362,8 @@ test_that("lnroc() adds d', DPP and the predictive values", {
   r0 <- lnroc(d$tp, d$pick, d$conf, proc = d$proc)
   expect_identical(r0$roc[, 1:5], ro[, 1:5])
   expect_null(r0$roc$ppv)
-  expect_identical(names(r0$roc),
-                   c("proc", "conf", "hr", "far", "dr", "dprime", "dpp"))
+  expect_named(r0$roc,
+               c("proc", "conf", "hr", "far", "dr", "dprime", "dpp"))
   s <- lnroc(d$tp, d$pick, d$conf)
   expect_equal(s$pauc$dpp, mean(s$roc$dpp), tolerance = 1e-15)
   expect_error(lnroc(d$tp, d$pick, d$conf, prev = 1),

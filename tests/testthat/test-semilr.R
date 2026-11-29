@@ -75,7 +75,7 @@ test_that("semilr refuses bad input", {
   freq <- data.frame(locus = "L", allele = "a", freq = 0.1)
   ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "a")
   e(semilr(alle, freq, ref, "S", 1), "semilr: allele z at marker L is not in")
-  e(semilr(alle[0, ], freq, ref, c("S"), 1, d = 1),
+  e(semilr(alle[0, ], freq, ref, "S", 1, d = 1),
     "semilr: `d` must be below 1.")
   e(semilr(alle[0, ], freq, ref, "S", 0),
     "semilr: `nc` must be between 1 and 5.")

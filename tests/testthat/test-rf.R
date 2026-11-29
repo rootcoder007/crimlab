@@ -165,7 +165,7 @@ test_that("a kept forest forecasts new rows as the fit does, to the bit", {
   k <- rfor(x, yb, ntree = 20, keep = TRUE)
   expect_true(all(predict(k, z) >= 0 & predict(k, z) <= 1))
   expect_null(rfor(x, y, ntree = 2)$mdl)
-  expect_identical(names(rfor(x, y, ntree = 2)), c("pred", "oob"))
+  expect_named(rfor(x, y, ntree = 2), c("pred", "oob"))
   expect_error(predict(rfor(x, y, ntree = 2, keep = TRUE), z[, 1:2]),
                "the 3 columns of `x`")
   expect_error(predict.rfor(rfor(x, y, ntree = 2), z), "keep = TRUE")

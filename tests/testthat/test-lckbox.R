@@ -6,7 +6,7 @@ test_that("lckbox holds whole clusters, later cases and a share", {
   inl <- tapply(r$part == "lock", j, mean)
   expect_equal(sort(as.numeric(inl)), c(rep(0, 8), 1, 1))
   expect_equal(sort(names(inl)[inl == 1]), r$held)
-  expect_equal(length(r$held), 2L)
+  expect_length(r$held, 2L)
   # the rest: 160 cases into 0.4, 0.4, 0.2 exactly
   expect_equal(r$tab$n, c(40, 64, 64, 32))
   # the held clusters are the two of smallest uniform, in sorted order
@@ -47,7 +47,7 @@ test_that("lckbox: sizes by largest remainder, dates, n, refusals", {
   # missing cluster labels: held only by time or at random
   r <- lckbox(clus = c(NA, "a", "a", "b"), hold = c(clus = 0.5, case = 0),
               seed = 2)
-  expect_equal(length(r$held), 1L)
+  expect_length(r$held, 1L)
   expect_false(r$part[1] == "lock")
   expect_output(print(r), "lckbox: 4 cases; 1 clusters held")
 })

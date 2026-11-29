@@ -114,7 +114,7 @@ test_that("gelbd: equal group means, no part; constant within groups", {
 })
 
 test_that("gelbd: order of rows and labels, missing values, bootstrap", {
-  o <- c(10:1)
+  o <- 10:1
   r1 <- gelbd(gy, ga, gx)
   r2 <- gelbd(gy[o], ga[o], gx[o, ])
   expect_equal(r1$parts, r2$parts, tolerance = 1e-12)
@@ -134,7 +134,8 @@ test_that("gelbd: order of rows and labels, missing values, bootstrap", {
   b2 <- gelbd(y, g, a, nboot = 50, seed = 3)
   expect_identical(b1, b2)
   expect_identical(b1$vce, "boot")
-  expect_true(b1$parts$lo < b1$parts$delta && b1$parts$delta < b1$parts$hi)
+  expect_lt(b1$parts$lo, b1$parts$delta)
+  expect_lt(b1$parts$delta, b1$parts$hi)
   expect_equal(b1$parts$delta, gelbd(y, g, a)$parts$delta)
 })
 

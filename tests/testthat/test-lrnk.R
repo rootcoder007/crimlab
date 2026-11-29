@@ -57,7 +57,7 @@ test_that("svmfit: e1071 (hard-coded and live)", {
   # svm(x, y, scale = FALSE, kernel = "radial", gamma = 0.5, cost = 2,
   # tolerance = 1e-8): rho and the number of support vectors
   near(f$rho, -1.640641, 5e-6)
-  expect_identical(length(f$sv), 50L)
+  expect_length(f$sv, 50L)
   skip_if_not_installed("e1071")
   for (cw in list(c(a = 1, b = 1), c(a = 1, b = 4))) {
     e <- e1071::svm(d$x, d$y, scale = FALSE, kernel = "radial", gamma = 0.5,

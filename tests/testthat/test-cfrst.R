@@ -147,7 +147,7 @@ test_that("cfrst: effects, scores and average effect", {
   expect_true(all(r$var > 0))
   q <- qnorm(0.975)
   expect_equal(r$lo, r$tau - q * sqrt(r$var), tolerance = 1e-14)
-  expect_equal(names(r$imp), paste0("x", 1:3))
+  expect_named(r$imp, paste0("x", 1:3))
   expect_identical(which.max(r$imp), c(x2 = 2L))
   expect_equal(sum(r$imp), 1, tolerance = 1e-12)
   # the AIPW scores as written in the help

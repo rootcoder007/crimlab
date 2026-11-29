@@ -462,7 +462,7 @@ test_that("fair(): fnfp, a cut per group and the stratified bootstrap", {
   fp <- tapply(s > 0.5 & y == 0, g, sum)
   expect_equal(r$met$fnfp, as.numeric(fn / fp), tolerance = 1e-15)
   expect_equal(r$rat$fnfp, r$met$fnfp / r$met$fnfp[1], tolerance = 1e-15)
-  expect_identical(names(r), c("cnt", "met", "rat", "lo", "hi"))
+  expect_named(r, c("cnt", "met", "rat", "lo", "hi"))
   # IEEE: Inf with false negatives and no false positive, NaN with neither
   e <- fair(c(0.1, 0.2, 0.9, 0.1), c(1, 0, 1, 0), c("a", "a", "b", "b"))
   expect_identical(e$met$fnfp, c(Inf, NaN))

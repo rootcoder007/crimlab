@@ -8,7 +8,8 @@ test_that("jdgbal reproduces the hand example: F = 8, exact p = 1/3", {
   m <- jdgbal(c(1, 2, 3, 4), len = c("a", "a", "b", "b"), nperm = 5,
               seed = 1)$cells
   expect_false(m$exact)
-  expect_true(m$p >= 1 / 6 && m$p <= 1)
+  expect_gte(m$p, 1 / 6)
+  expect_lte(m$p, 1)
 })
 
 test_that("jdgbal agrees with anova() and literal enumeration", {
@@ -30,7 +31,7 @@ test_that("jdgbal agrees with anova() and literal enumeration", {
   fs <- vapply(pm(g), function(gp) {
     stats::anova(stats::lm(x ~ factor(gp)))[["F value"]][1]
   }, 0)
-  expect_equal(length(fs), 1260L)
+  expect_length(fs, 1260L)
   expect_true(r$exact)
   expect_equal(r$p, mean(fs >= r$f - 1e-9 * (1 + r$f)), tolerance = 1e-15)
 })
@@ -77,7 +78,7 @@ test_that("jdgbal: cells, permutations, KS, groups formed, order", {
     expect_equal(k[["p"]], ks$p.value, tolerance = 1e-10)
   }
   pv <- c(0.01, 0.02, 0.05, 0.1, 0.12, 0.2, 0.3)
-  expect_true(sqrt(7) * .j2ks(pv)[["d"]] > 1)
+  expect_gt(sqrt(7) * .j2ks(pv)[["d"]], 1)
 })
 
 test_that("jdgbal: constant index, Inf, refusals", {

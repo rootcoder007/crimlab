@@ -68,7 +68,8 @@ test_that("ncntst simulates when asked and agrees with the exact p", {
               nsim = 20000, seed = 5)
   expect_identical(r$mthd, "sim")
   expect_lt(abs(r$p - ex$p), 4 * sqrt(ex$p * (1 - ex$p) / 20000))
-  expect_true(r$lo <= r$p && r$p <= r$hi)
+  expect_lte(r$lo, r$p)
+  expect_lte(r$p, r$hi)
   r2 <- ncntst(d$mix, d$freq, d$ref, "S", "V", xp = 1, xd = 2, emax = 1,
                nsim = 20000, seed = 5)
   expect_identical(r, r2)

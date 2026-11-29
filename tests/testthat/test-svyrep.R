@@ -445,8 +445,8 @@ test_that("the documented formulas, computed literally", {
   v <- 0
   for (h in 1:2) {
     for (j in seq_len(nh[h])) {
-      wr <- ifelse(st == h & ps == j, 0,
-                   ifelse(st == h, w * nh[h] / (nh[h] - 1), w))
+      wr <- ifelse(st == h, w * nh[h] / (nh[h] - 1), w)
+      wr <- ifelse(st == h & ps == j, 0, wr)
       v <- v + (nh[h] - 1) / nh[h] *
         (sum(wr * y) / sum(wr) - sum(w * y) / sum(w))^2
     }

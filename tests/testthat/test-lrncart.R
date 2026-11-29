@@ -353,7 +353,7 @@ test_that("cartr: categories split into the best two sets", {
     b <- brute(k, max(k))
     expect_equal(f$tree$gain[1], b[1], tolerance = 1e-10)
     l <- letters[1:5][bitwAnd(b[2], 2^(0:4)) > 0]
-    lf <- strsplit(f$tree$left[1], ",")[[1]]
+    lf <- strsplit(f$tree$left[1], ",", fixed = TRUE)[[1]]
     expect_true(setequal(lf, l) || setequal(lf, setdiff(letters[1:6], l)))
   }
   # regression: the levels ordered by their mean, cut once
@@ -366,7 +366,7 @@ test_that("cartr: categories split into the best two sets", {
     ss(yr) - ss(yr[l]) - ss(yr[!l])
   }, 0)
   expect_equal(f$tree$gain[1], max(gn), tolerance = 1e-10)
-  expect_setequal(strsplit(f$tree$left[1], ",")[[1]],
+  expect_setequal(strsplit(f$tree$left[1], ",", fixed = TRUE)[[1]],
                   names(mu)[1:which.max(gn)])
   # more levels than maxcat: the heuristic never beats the search
   h <- cartr(x[, 1, drop = FALSE], y3, maxdepth = 1, cp = 0, maxcat = 3)

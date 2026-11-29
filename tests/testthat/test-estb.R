@@ -323,7 +323,7 @@ test_that("jdgdsp(q = ) gives the leniency groups of cntrct()", {
   expect_equal(r$loo[k], (sum(d[a]) - d[k]) / (length(a) - 1),
                tolerance = 1e-15)
   # the same groups as the shared rule of cntrct() and the other three
-  h <- crimlab:::.j2len(match(jd, sort(unique(jd), method = "radix")), d,
+  h <- .j2len(match(jd, sort(unique(jd), method = "radix")), d,
                         match(ct, c("c1", "c2")), rep(1, n), 3, 3)
   expect_identical(as.integer(r$len), h$g)
   # a cell with fewer than q judges: no groups
@@ -444,7 +444,8 @@ test_that("kalfl() filters as the exact posterior of a flat start", {
   k <- kalfl(yk, var = c(9, 2), h = 0)$states
   expect_identical(k$filt[[1L]], 52)
   expect_equal(k$fse[[1L]], 3, tolerance = 1e-15)
-  expect_true(is.na(k$pred[[1L]]) && is.na(k$predse[[1L]]))
+  expect_true(is.na(k$pred[[1L]]))
+  expect_true(is.na(k$predse[[1L]]))
   tr <- kalfl(ys3[[2L]], "trend", var = c(9, 1, 0.1), h = 0)$states
   expect_identical(which(is.na(tr$pred)), 1:5)
   expect_identical(which(is.na(tr$filt)), c(1L, 3L, 4L))
@@ -791,6 +792,7 @@ test_that("jdgdsp() warns when decision makers are nested in strata", {
   expect_warning(s <- jdgdsp(judge, d, strata = one),
                  "jdgdsp: the test has 0 degrees of freedom", fixed = TRUE)
   expect_equal(s$test$df, 0)
-  expect_true(is.na(s$test$q) && is.na(s$test$p))
+  expect_true(is.na(s$test$q))
+  expect_true(is.na(s$test$p))
   expect_identical(nrow(s$judges), 4L)
 })

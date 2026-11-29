@@ -224,8 +224,8 @@ test_that("on random scores no grid point does better", {
       approx(h[, 1], h[, 2], f, ties = max)$y
     }))
     cst <- sum(nn) * f + ratio * sum(np) * (1 - uu)
-    expect_true(r$cost$con * 100 <= min(cst) + 1e-9)
-    expect_true(min(cst) - r$cost$con * 100 < 0.01)
+    expect_lte(r$cost$con * 100, min(cst) + 1e-9)
+    expect_lt(min(cst) - r$cost$con * 100, 0.01)
     expect_equal(diff(r$tab$fpr), c(0, 0), tolerance = 1e-12)
     expect_equal(diff(r$tab$tpr), c(0, 0), tolerance = 1e-12)
     r <- eqthr(s, y, g, crit = "opp", ratio = ratio)
@@ -235,8 +235,8 @@ test_that("on random scores no grid point does better", {
     })
     cst <- nn[1] * fs[[1]] + nn[2] * fs[[2]] + nn[3] * fs[[3]] +
       ratio * sum(np) * (1 - t)
-    expect_true(r$cost$con * 100 <= min(cst) + 1e-9)
-    expect_true(min(cst) - r$cost$con * 100 < 0.01)
+    expect_lte(r$cost$con * 100, min(cst) + 1e-9)
+    expect_lt(min(cst) - r$cost$con * 100, 0.01)
     expect_equal(diff(r$tab$tpr), c(0, 0), tolerance = 1e-12)
   }
   expect_error(eqthr(s, y, g, crit = "odds", ratio = -1),

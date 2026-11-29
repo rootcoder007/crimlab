@@ -98,11 +98,12 @@ test_that("the heuristic never beats the optimum and its bound holds", {
     he <- rskslm(x, y, size = sz, cmax = 3, imax = 4, c0 = 0.002,
                  exact = FALSE)
     expect_equal(he$mthd, "heuristic")
-    expect_true(he$obj >= ex$obj - 1e-12)
-    expect_true(he$lower <= ex$obj + 1e-12)
+    expect_gte(he$obj, ex$obj - 1e-12)
+    expect_lte(he$lower, ex$obj + 1e-12)
     expect_equal(he$gap, (he$obj - he$lower) / he$obj, tolerance = 1e-14)
-    expect_true(sum(he$points[-1] != 0) <= sz)
-    expect_true(all(abs(he$points[-1]) <= 3) && abs(he$points[1]) <= 4)
+    expect_lte(sum(he$points[-1] != 0), sz)
+    expect_true(all(abs(he$points[-1]) <= 3))
+    expect_lte(abs(he$points[1]), 4)
   }
   expect_output(print(he), "not certified optimal")
 })
@@ -116,7 +117,7 @@ test_that("the relaxation is the logistic fit when the box is loose", {
   f <- stats::glm(y ~ x, family = stats::binomial())
   expect_equal(r$f, as.numeric(stats::logLik(f)) / -200, tolerance = 1e-9)
   expect_equal(r$be, unname(stats::coef(f)), tolerance = 1e-5)
-  expect_true(r$lower <= r$f)
+  expect_lte(r$lower, r$f)
   expect_equal(r$lower, r$f, tolerance = 1e-8)
 })
 

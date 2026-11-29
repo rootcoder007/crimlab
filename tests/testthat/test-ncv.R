@@ -258,7 +258,7 @@ test_that("ncvrt() gives the log interval by default, and Wald's", {
 test_that("ncvrt() flags by cvmax and the count with series", {
   s <- tiny()
   r <- ncvrt(s$inc, s$pop, "violent")
-  expect_identical(ncvrt(s$inc, s$pop, "violent", cvmax = 50)$flag, TRUE)
+  expect_true(ncvrt(s$inc, s$pop, "violent", cvmax = 50)$flag)
   b <- s$inc[rep(1:3, 4), ]
   b$IDPER <- s$pop$IDPER[rep(c(1, 4, 5), 4)]
   b$V4016 <- 1
@@ -270,7 +270,7 @@ test_that("ncvrt() flags by cvmax and the count with series", {
   expect_true(ncvrt(b, s$pop, "violent", cvmax = f$cv - 1e-9)$flag)
   expect_false(ncvrt(b, s$pop, "violent", cvmax = f$cv)$flag)
   expect_error(ncvrt(s$inc, s$pop, cvmax = 0), "`cvmax` must be positive")
-  expect_identical(r$flag, TRUE)
+  expect_true(r$flag)
 })
 
 test_that("pooled years share their units within a Year Group", {
@@ -692,10 +692,9 @@ test_that("prevalence: one interview in the year, the methods differ", {
   v <- ncvrt(f$inc, pop, est = "prev")
   expect_equal(v$vict, vic, tolerance = 1e-14)
   expect_equal(v$prev, 100 * vic / tot, tolerance = 1e-14)
-  pw <- ifelse(pop$IDPER %in% c("p1", "p4"), pop$WGTPERCY * f1,
-               ifelse(pop$IDPER == "p2", 1545 * f1, ifelse(
-                 grepl("^p", pop$IDPER), pop$WGTPERCY * f1,
-                 pop$WGTPERCY * f2)))
+  pw <- ifelse(grepl("^p", pop$IDPER), pop$WGTPERCY * f1, pop$WGTPERCY * f2)
+  pw <- ifelse(pop$IDPER == "p2", 1545 * f1, pw)
+  pw <- ifelse(pop$IDPER %in% c("p1", "p4"), pop$WGTPERCY * f1, pw)
   expect_equal(sum(pw), tot, tolerance = 1e-14)
   r <- svymx(as.numeric(grepl("^p", pop$IDPER)), pw,
              as.character(pop$V2117), as.character(pop$V2118))
@@ -841,7 +840,7 @@ test_that("prevalence: pools, domains, replication and the test", {
   o <- ncvrt(inc, pop, est = "prev", prev = "old", year = 2021,
              var = "brr", fay = 0.5)
   vi <- as.numeric(grepl("^p", pop$IDPER[s]))
-  se <- crimlab:::.ncvbrr(pop$WGTPERCY[s] * vi, pop$WGTPERCY[s], NULL, "all",
+  se <- .ncvbrr(pop$WGTPERCY[s] * vi, pop$WGTPERCY[s], NULL, "all",
                           o$prev / 100, as.character(pop$V2117[s]),
                           as.character(pop$V2118[s]), 0.5, "x")
   expect_equal(o$se, 100 * se, tolerance = 1e-13)
@@ -1097,7 +1096,7 @@ test_that("a year without design variables has its estimate alone", {
   # 2022 as with every design variable; 2016: 1000 * 2000 / sum of weights
   attr(r, "note") <- NULL
   expect_identical(r[2L, ], f[2L, ])
-  expect_identical(names(r), names(f))
+  expect_named(r, names(f))
   expect_equal(r$rate[[1L]], 1000 * 2000 / sum(1000 + 10 * (1:40)),
                tolerance = 1e-15)
   expect_identical(unlist(r[1L, c("se", "lo", "hi", "cv", "df")],
@@ -1134,7 +1133,7 @@ test_that("a year without design variables has its estimate alone", {
   expect_identical(v[c("prev", "vict", "nvic", "n")],
                    fv[c("prev", "vict", "nvic", "n")])
   expect_identical(is.na(v$sev), c(TRUE, FALSE))
-  expect_identical(names(v), names(fv))
+  expect_named(v, names(fv))
   # a test or a state-level criterion needs the standard error
   expect_error(ncvdf(d$inc, d$per, 2016, 2022, ygrp = c(2016, 2026)),
                paste("ncvdf: V2117 or V2118 is missing in interviews of",
@@ -1179,7 +1178,8 @@ jknv <- function(est, st, ps) {
   for (h in unique(st)) {
     u <- unique(ps[st == h])
     for (j in u) {
-      f <- ifelse(st == h, ifelse(ps == j, 0, length(u) / (length(u) - 1)), 1)
+      f <- ifelse(ps == j, 0, length(u) / (length(u) - 1))
+      f <- ifelse(st == h, f, 1)
       v <- v + (length(u) - 1) / length(u) * (est(f) - th)^2
     }
   }
@@ -1305,8 +1305,8 @@ test_that("ncvpc(val = NULL) gives every code of the column", {
     b <- ncvpc(d$inc, d$per, "V4399", val = v, by = "sex")
     r <- a[a$val == v, -2L]
     row.names(r) <- NULL
-    attributes(b)[c("unmatched")] <- NULL
-    attributes(r)[c("unmatched")] <- NULL
+    attributes(b)["unmatched"] <- NULL
+    attributes(r)["unmatched"] <- NULL
     expect_identical(r, b)
   }
   # 2022, all: weights 2 w + 10 k of the victims, codes 1 2 NA 1 2 1 2 1 1

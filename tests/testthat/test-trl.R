@@ -367,7 +367,7 @@ test_that("fct2k() takes the effects without building the contrasts", {
   e <- fct2k(10, y = y)
   b <- as.matrix(e$design)
   ref <- vapply(e$eff$effect, function(w) {
-    x <- Reduce(`*`, as.data.frame(b[, strsplit(w, "")[[1L]],
+    x <- Reduce(`*`, as.data.frame(b[, strsplit(w, "", fixed = TRUE)[[1L]],
                                      drop = FALSE]))
     2 * sum(rep(x, 2L) * y) / length(y)
   }, 0)

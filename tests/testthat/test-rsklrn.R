@@ -166,5 +166,5 @@ test_that("the three built-in learners run", {
   expect_equal(r$tab$lrn, rep(c("glm", "lasso", "forest"), each = 3))
   expect_true(all(r$tab$auc >= 0 & r$tab$auc <= 1))
   expect_true(is.na(r$tab$size[r$tab$lrn == "forest"][1]))
-  expect_true(r$tab$size[r$tab$lrn == "lasso"][1] <= 3)
+  expect_lte(r$tab$size[r$tab$lrn == "lasso"][1], 3)
 })
