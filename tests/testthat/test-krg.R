@@ -15,6 +15,14 @@ kin <- function() {
   )
 }
 
+# The 4 x 4 grids, corners included, on which the stored rmorie and gstat
+# block results were computed (boxes are now discretised at cell centres,
+# so these references are given the same points explicitly)
+kgrd <- function(b) {
+  as.matrix(expand.grid(seq(b[1, 1], b[2, 1], length.out = 4),
+                        seq(b[1, 2], b[2, 2], length.out = 4)))
+}
+
 # simulated Gaussian processes with an exponential covariance of range 0.2
 gpin <- function() {
   set.seed(43)
@@ -85,7 +93,7 @@ test_that("the semivariogram, the fits and kriging agree with rmorie", {
   # rmorie takes the distances between quadrature points as sqrt(|p|^2 +
   # |q|^2 - 2 p.q), which leaves about 1e-9 where they coincide: its
   # standard errors differ by about 2e-9 relative (gstat's agree to 1e-10)
-  b <- bkrig(k$p, v = k$v, blocks = k$blk, nq = 16, range = 0.3)
+  b <- bkrig(k$p, v = k$v, blocks = lapply(k$blk, kgrd), range = 0.3)
   expect_equal(b$est, ref$bk$estimate, tolerance = 1e-10)
   expect_equal(b$se, ref$bk$se, tolerance = 1e-8)
   cv <- krigcv(k$p, v = k$v, nugget = 0.05, sill = 1.05, range = 0.3)
@@ -123,7 +131,7 @@ test_that("kriging, block kriging and cross-validation agree with gstat", {
   g <- vgemp(k$p, v = k$v, nbins = 10)
   expect_equal(g$gamma, ref$gamma, tolerance = 1e-12)
   expect_equal(g$np, ref$np, tolerance = testthat_tolerance())
-  b <- bkrig(k$p, v = k$v, blocks = k$blk, nq = 16, range = 0.3)
+  b <- bkrig(k$p, v = k$v, blocks = lapply(k$blk, kgrd), range = 0.3)
   expect_equal(b$est, vapply(ref$bk, `[`, 0, 1), tolerance = 1e-10)
   expect_equal(b$se^2, vapply(ref$bk, `[`, 0, 2), tolerance = 1e-10)
   cv <- krigcv(k$p, v = k$v, nugget = 0.05, sill = 1.05, range = 0.3)

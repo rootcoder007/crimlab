@@ -16,8 +16,9 @@ test_that("bkrig() is the covariance-form block kriging of its help", {
   a <- 0.3
   lo <- c(0.1, 0.2)
   hi <- c(0.6, 0.5)
-  g <- expand.grid(seq(lo[1], hi[1], length.out = 3),
-                   seq(lo[2], hi[2], length.out = 3))
+  # the centres of a 3 x 3 grid of equal cells (the midpoint rule)
+  g <- expand.grid(lo[1] + (1:3 - 0.5) * (hi[1] - lo[1]) / 3,
+                   lo[2] + (1:3 - 0.5) * (hi[2] - lo[2]) / 3)
   u <- as.matrix(g)
   n <- nrow(k$p)
   dd <- function(a1, b1) {
@@ -34,12 +35,16 @@ test_that("bkrig() is the covariance-form block kriging of its help", {
              nugget = c0, sill = c0 + c1, range = a)
   expect_equal(b$est, est, tolerance = 1e-10)
   expect_equal(b$se, se, tolerance = 1e-10)
-  # nq = 2 rounds to k = 1: the block is its lower corner
+  # nq = 2 rounds to k = 1: the block is its centre, and the block
+  # kriging of one point is the ordinary kriging of that point
   b1 <- bkrig(k$p, v = k$v, blocks = list(rbind(lo, hi)), nq = 2,
               nugget = c0, sill = c0 + c1, range = a)
-  b2 <- bkrig(k$p, v = k$v, blocks = list(rbind(lo)), nugget = c0,
-              sill = c0 + c1, range = a)
+  b2 <- bkrig(k$p, v = k$v, blocks = list(rbind((lo + hi) / 2)),
+              nugget = c0, sill = c0 + c1, range = a)
   expect_equal(b1, b2, tolerance = 1e-12)
+  s0 <- solve(rbind(cbind(cm, 1), c(rep(1, n), 0)),
+              c(dcov(dd(k$p, rbind((lo + hi) / 2)), c0, c1, a), 1))
+  expect_equal(b1$est, sum(s0[1:n] * k$v), tolerance = 1e-10)
 })
 
 test_that("krigcv() residuals and summaries are those of its help", {
