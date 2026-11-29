@@ -1,0 +1,251 @@
+# Second, independent routes to results the real-data checks could only
+# check in part: each expected value is computed here from the definition
+# (a closed form, a direct implementation, or another package under
+# skip_if_not_installed()), never from the function's own output.
+
+test_that("apcie() is the minimum-norm solution of the fitted predictor", {
+  # the intrinsic estimator is the solution of X b = eta with no
+  # component along the null vector: b = X^+ eta, X^+ the Moore-Penrose
+  # inverse, eta the log rates fitted by any Poisson fit of the design
+  set.seed(3)
+  A <- 4
+  P <- 3
+  C <- A + P - 1
+  ck <- outer(1:A, 1:P, function(i, j) j - i + A)
+  pop <- matrix(round(runif(A * P, 2e4, 6e4)), A)
+  eta <- outer(c(-0.8, 0.3, 0.2, -0.1), c(-0.1, 0, 0.2), "+") +
+    matrix(seq(-0.3, 0.3, length.out = C)[ck], A)
+  y <- matrix(rpois(A * P, pop * exp(-5 + eta)), A)
+  r <- apcie(y, pop)
+  d <- data.frame(y = c(y), e = c(pop), a = factor(row(y)),
+                  p = factor(col(y)), k = factor(c(ck)))
+  ef <- function(f, nl) {
+    m <- matrix(0, length(f), nl - 1)
+    for (i in seq_along(f)) {
+      v <- as.integer(f[i])
+      if (v < nl) m[i, v] <- 1 else m[i, ] <- -1
+    }
+    m
+  }
+  X <- cbind(1, ef(d$a, A), ef(d$p, P), ef(d$k, C))
+  # the design without its last column spans the same space at full rank
+  g <- glm(d$y ~ X[, -ncol(X)] - 1, poisson, offset = log(d$e),
+           control = glm.control(epsilon = 1e-13, maxit = 100))
+  h <- log(fitted(g)) - log(d$e)
+  s <- svd(X)
+  keep <- s$d > 1e-9 * s$d[1]
+  b <- drop(s$v[, keep] %*% (crossprod(s$u[, keep], h) / s$d[keep]))
+  full <- function(v) c(v, -sum(v))
+  est <- c(b[1], full(b[1 + 1:(A - 1)]), full(b[A + 1:(P - 1)]),
+           full(b[A + P - 1 + 1:(C - 1)]))
+  expect_equal(r$coef$est, est, tolerance = 1e-6)
+  # each effect sums to 0, and the estimate has no part along B0
+  b0 <- c(0, 1:(A - 1) - (A + 1) / 2, -(1:(P - 1) - (P + 1) / 2),
+          1:(C - 1) - (C + 1) / 2)
+  expect_lt(abs(sum(b0 * b)), 1e-8)
+})
+
+test_that("mcartst() equals the closed form of a monotone pattern", {
+  # x always seen, y missing on some rows: the ML estimates have the closed
+  # form of Anderson (1957), and Little's d^2 is computed from them
+  set.seed(8)
+  n <- 60
+  x <- rnorm(n)
+  y <- 0.6 * x + rnorm(n)
+  y[sample(n, 18)] <- NA
+  o <- !is.na(y)
+  m <- sum(o)
+  mx <- mean(x)
+  sxx <- mean((x - mx)^2)
+  xc <- x[o]
+  yc <- y[o]
+  bt <- sum((xc - mean(xc)) * (yc - mean(yc))) / sum((xc - mean(xc))^2)
+  a0 <- mean(yc) - bt * mean(xc)
+  s2 <- mean((yc - a0 - bt * xc)^2)
+  mu <- c(mx, a0 + bt * mx)
+  sg <- matrix(c(sxx, bt * sxx, bt * sxx, s2 + bt^2 * sxx), 2)
+  dv <- c(mean(xc), mean(yc)) - mu
+  d2 <- m * drop(dv %*% solve(sg) %*% dv) +
+    (n - m) * (mean(x[!o]) - mu[1])^2 / sg[1, 1]
+  r <- mcartst(data.frame(x = x, y = y), maxit = 10000, tol = 1e-12)
+  expect_equal(unname(r$mu), mu, tolerance = 1e-9)
+  expect_equal(unname(r$sigma), sg, tolerance = 1e-9)
+  expect_equal(r$statistic, d2, tolerance = 1e-8)
+  expect_identical(r$df, 1)
+  expect_equal(r$p_value, pchisq(d2, 1, lower.tail = FALSE),
+               tolerance = 1e-8)
+})
+
+test_that("cxvol()'s count model is the Laplace fit of the matched frame", {
+  # as many complex person-years as others: one-to-one matching without
+  # replacement keeps every row, so the matched frame is the sample, and
+  # the Poisson random-intercept model is fitted here by its own Laplace
+  # likelihood
+  set.seed(21)
+  n <- 240
+  p <- data.frame(
+    year = rep(2025:2026, n / 2),
+    gender = sample(c("Male", "Female"), n, TRUE),
+    age = sample(c("18 to 24", "25 to 49", "50+"), n, TRUE),
+    rc = sample(c("A", "B", "C", "D", "E"), n, TRUE),
+    cx = rep(0:1, each = n / 2)
+  )
+  u <- c(A = -0.3, B = 0, C = 0.2, D = 0.4, E = -0.1)
+  p$vm <- rpois(n, exp(-0.5 + 0.35 * p$cx + u[p$rc]))
+  r <- cxvol(p, fam = "poisson")$res
+  expect_identical(r$nm, as.integer(n))
+  X <- model.matrix(~ cx + age + gender + factor(year), p)
+  cl <- split(seq_len(n), p$rc)
+  ll <- function(th) {
+    b <- th[-length(th)]
+    s2 <- exp(2 * th[length(th)])
+    f <- drop(X %*% b)
+    sum(vapply(cl, function(i) {
+      v <- 0
+      for (it in 1:50) {
+        mu <- exp(f[i] + v)
+        g <- sum(p$vm[i] - mu) - v / s2
+        v <- v + g / (sum(mu) + 1 / s2)
+      }
+      mu <- exp(f[i] + v)
+      sum(p$vm[i] * (f[i] + v) - mu - lgamma(p$vm[i] + 1)) - v^2 / (2 * s2) -
+        0.5 * log(s2) - 0.5 * log(sum(mu) + 1 / s2)
+    }, 0))
+  }
+  g0 <- glm(vm ~ cx + age + gender + factor(year), poisson, p)
+  o <- optim(c(coef(g0), log(0.3)), ll, method = "BFGS",
+             control = list(fnscale = -1, reltol = 1e-14, maxit = 1000))
+  expect_identical(o$convergence, 0L)
+  expect_equal(r$irr, exp(o$par[["cx"]]), tolerance = 1e-5)
+  skip_if_not_installed("lme4")
+  m <- lme4::glmer(vm ~ cx + age + gender + factor(year) + (1 | rc), p,
+                   poisson, nAGQ = 1)
+  expect_equal(r$irr, exp(lme4::fixef(m)[["cx"]]), tolerance = 1e-4)
+})
+
+test_that("stacel() equals a direct search-circle implementation", {
+  set.seed(5)
+  x <- c(rnorm(15, 2, 0.2), rnorm(12, 7, 0.25), runif(30, 0, 10))
+  y <- c(rnorm(15, 2, 0.2), rnorm(12, 6, 0.25), runif(30, 0, 10))
+  win <- c(0, 10, 0, 10)
+  nx <- ny <- 21
+  rr <- 0.6
+  ref <- function(top, minpts) {
+    gx <- win[1] + (win[2] - win[1]) * (0:(nx * ny - 1) %% nx) / (nx - 1)
+    gy <- win[3] + (win[4] - win[3]) * (0:(nx * ny - 1) %/% nx) / (ny - 1)
+    inc <- outer(seq_along(gx), seq_along(x), function(q, i) {
+      (x[i] - gx[q])^2 + (y[i] - gy[q])^2 <= rr^2
+    })
+    cnt <- rowSums(inc)
+    o <- order(-cnt, seq_along(cnt))
+    o <- o[cnt[o] >= 2][seq_len(min(top, sum(cnt >= 2)))]
+    # components of the kept circles, joined through shared points
+    lab <- seq_along(o)
+    repeat {
+      ch <- FALSE
+      for (i in seq_along(x)) {
+        h <- which(inc[o, i])
+        if (length(h) > 1 && length(unique(lab[h])) > 1) {
+          lab[lab %in% lab[h]] <- min(lab[h])
+          ch <- TRUE
+        }
+      }
+      if (!ch) break
+    }
+    pt <- rep(NA_integer_, length(x))
+    for (i in seq_along(x)) {
+      h <- which(inc[o, i])
+      if (length(h)) pt[i] <- lab[h[1]]
+    }
+    tb <- table(pt)
+    big <- as.integer(names(tb)[tb >= minpts])
+    pt[!pt %in% big] <- NA
+    pt
+  }
+  part <- function(v) {
+    s <- split(seq_along(v), v)
+    s[order(vapply(s, min, 0))]
+  }
+  for (tp in c(1, 5, 1000)) {
+    r <- stacel(x, y, win = win, nx = nx, ny = ny, r = rr, top = tp,
+                minpts = 4)
+    e <- ref(tp, 4)
+    expect_identical(unname(part(r$cl)), unname(part(e)))
+    if (any(!is.na(e))) {
+      k <- r$cl[!is.na(r$cl)]
+      expect_equal(r$clusters$mx[sort(unique(k))],
+                   as.vector(tapply(x, r$cl, mean)), tolerance = 1e-12)
+    }
+  }
+})
+
+test_that("nnhclu() at the first order follows its stated rule", {
+  set.seed(9)
+  x <- c(rnorm(8, 0, 0.1), rnorm(6, 3, 0.1), 1.5, 6, 9, rnorm(5, 6, 0.4))
+  y <- c(rnorm(8, 0, 0.1), rnorm(6, 1, 0.1), 4, 0, 9, rnorm(5, 5, 0.4))
+  fd <- 0.5
+  ref <- function(minpts) {
+    lk <- as.matrix(dist(cbind(x, y))) < fd
+    diag(lk) <- FALSE
+    nl <- rowSums(lk)
+    cl <- rep(NA_integer_, length(x))
+    k <- 0L
+    for (i in order(-nl, seq_along(nl))) {
+      if (nl[i] == 0 || !is.na(cl[i])) next
+      m <- c(i, which(lk[i, ] & is.na(cl)))
+      if (length(m) >= minpts) {
+        k <- k + 1L
+        cl[m] <- k
+      } else {
+        cl[m] <- 0L
+      }
+    }
+    cl[cl == 0L] <- NA
+    cl
+  }
+  part <- function(v) {
+    s <- split(seq_along(v), v)
+    unname(s[order(vapply(s, min, 0))])
+  }
+  r <- nnhclu(x, y, fixd = fd, minpts = 3, maxord = 1)
+  expect_identical(part(r$cl[, 1]), part(ref(3)))
+  # the random-expectation threshold of the help, m units in area A
+  a <- 150
+  q <- nnhclu(x, y, area = a, p = 0.1, minpts = 3, maxord = 1)
+  m <- length(x)
+  th <- 0.5 * sqrt(a / m) + qnorm(0.1) * sqrt((4 - pi) * a / (4 * pi)) / m
+  expect_equal(unique(q$clusters$thresh), th, tolerance = 1e-12)
+})
+
+test_that("cmdsf() is cmdscale() with its fit and the normalised stress", {
+  set.seed(2)
+  D <- as.matrix(dist(matrix(rnorm(24), 8))) + 0.3 * (1 - diag(8))
+  r <- cmdsf(D, ndim = 2)
+  s <- cmdscale(D, k = 2, eig = TRUE)
+  expect_equal(abs(r$coords), abs(unname(s$points)), tolerance = 1e-8)
+  expect_equal(r$eigen, s$eig[1:2], tolerance = 1e-8)
+  # Mardia's criterion as cmdscale() gives it (first GOF, eigenvalues
+  # kept positive here)
+  expect_equal(r$fit, s$GOF[1], tolerance = 1e-10)
+  # the square root of normalised raw stress (Borg and Groenen 2005,
+  # section 11.1): sum (dhat - delta)^2 over sum delta^2
+  dh <- as.matrix(dist(s$points))
+  k <- D > 0
+  expect_equal(r$stress, sqrt(sum((dh[k] - D[k])^2) / sum(D[k]^2)),
+               tolerance = 1e-10)
+})
+
+test_that("scboot() aligns each Basic Space replicate's sign", {
+  # one dimension: the replicates must agree in sign with the full-data
+  # weights, so no replicate's weights point against them
+  set.seed(4)
+  z <- outer(rnorm(40), c(-2, -1, 1, 2)) + matrix(rnorm(160, 0, 0.3), 40)
+  w <- bbscal(z, ndim = 2, minscale = 8)$weights[, 1]
+  r <- scboot(z, method = "blackbox", nboot = 30, seed = 3)
+  # an aligned replicate differs from the full fit by sampling error only:
+  # every percentile interval lies on the side of 0 of its full-data
+  # weight; replicates of either sign would straddle 0
+  expect_identical(sign(r$lo), sign(w))
+  expect_identical(sign(r$hi), sign(w))
+  expect_identical(sign(r$mean), sign(w))
+})
