@@ -77,8 +77,9 @@ test_that("stacel() circles, merging and areas are those of its help", {
   a <- (s %*% t(s)) > 0
   for (i in 1:8) a <- (a %*% a) > 0
   grp <- apply(a, 1, which.max)
-  pts <- lapply(unique(grp), function(q) which(colSums(s[grp == q, ,
-                                                         drop = FALSE]) > 0))
+  pts <- lapply(unique(grp), function(q) {
+    which(colSums(s[grp == q, , drop = FALSE]) > 0)
+  })
   pts <- Filter(function(p) length(p) >= 5, pts)
   pts <- pts[order(-lengths(pts))]
   r <- stacel(x, y, win = win, nx = 10, ny = 10, r = 1, top = 8, minpts = 5)

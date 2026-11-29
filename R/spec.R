@@ -423,6 +423,18 @@ skp <- function(x, s2, alpha = 0.05, nsim = 999, seed = NULL) {
 #' comparable only on such a constant panel; a trend from all reporters
 #' mixes change in crime with change in who reports.
 #'
+#' @details
+#' With records \eqn{(u_r, t_r, m_r)} (unit, year, months reported), unit
+#' \eqn{u} is a constant reporter when
+#' \deqn{\forall t \in \{y_0, \dots, y_1\}\ \exists r : u_r = u,\ t_r =
+#' t,\ m_r \ge \mathrm{minrep},}{for every year t from y0 to y1 some
+#' record r of u in year t has m_r >= minrep,}
+#' so one qualifying record in a year suffices even when another record
+#' of the same unit and year falls short (records are not summed), and
+#' records outside \eqn{[y_0, y_1]}{[y0, y1]} are ignored. Units appear
+#' once each, sorted; no imputation is made for the months not reported
+#' (Maltz 1999 discusses imputation).
+#'
 #' @param unit The unit of each record: labels, no missing values.
 #' @param year The year of each record: whole numbers.
 #' @param rep The months reported in each record: whole numbers.
@@ -659,6 +671,56 @@ mvtem <- function(y, x, beta, sig, prob, maxit = 500, tol = 1e-8) {
 #' recovery rates by `nsim` Monte Carlo draws (exactly when every rate is
 #' fixed).
 #'
+#' @details
+#' \strong{Model.} The count recovered is \eqn{Y \mid V \sim
+#' \mathrm{Poisson}(V)}{Y | V ~ Poisson(V)} with
+#' \deqn{V = M\, R\, \Big[(1 - Q) \prod_{h=1}^{H} (1 - L_h) + Q
+#' \prod_{h=1}^{H} (1 - S_h)\Big],}{V = M R [(1 - Q) prod_h (1 - L_h) + Q
+#' prod_h (1 - S_h)],}
+#' \eqn{M = |X|\, e^{1 - D/d}}{M = |X| exp(1 - D / d)} (or \eqn{M = |X|}
+#' with `deffect = FALSE`), \eqn{X \sim N(\mathrm{lam},
+#' \mathrm{lsd}^2)}{X ~ N(lam, lsd^2)}, \eqn{D \sim
+#' \mathrm{Gamma}(\mathrm{shape} = d, \mathrm{rate} = 1)}{D ~ Gamma(shape
+#' d, rate 1)}, \eqn{R \sim U(l_R, u_R)}{R ~ U(lR, uR)}, \eqn{L_1 \sim
+#' U(l_0, u_0)}{L_1 ~ U(l0, u0)}, \eqn{L_h \sim U(l_j, u_j)}{L_h ~ U(lj,
+#' uj)} and \eqn{S_1 \sim U(l_{s0}, u_{s0})}{S_1 ~ U(ls0, us0)},
+#' \eqn{S_h \sim U(l_{sj}, u_{sj})}{S_h ~ U(lsj, usj)} for \eqn{h \ge
+#' 2}{h >= 2}, all independent, and \eqn{H = \max(T, 1)}{H = max(T, 1)}
+#' hours of loss, \eqn{T} the time: fixed at `lt` when `lt == ut` (then a
+#' whole number); else, with size \eqn{\nu = (l_t + u_t)/2}{nu = (lt +
+#' ut) / 2}, \eqn{P(T = t) = \binom{t + \nu - 1}{t} r^\nu (1 -
+#' r)^t}{P(T = t) = choose(t + nu - 1, t) r^nu (1 - r)^t} on \eqn{t = 0,
+#' 1, \dots}{t = 0, 1, ...} (`"nb"`, the tail beyond the point where it
+#' is below \eqn{10^{-16}}{1e-16} left out and reported in `cut`), that
+#' law restricted to \eqn{\lfloor l_t \rfloor, \dots, \lceil u_t
+#' \rceil}{floor(lt), ..., ceiling(ut)} and renormalised (`"nbtrunc"`),
+#' or uniform on those hours (`"unif"`).
+#'
+#' \strong{Computation.} \eqn{P(Y = y) = E[e^{-V} V^y / y!]}{P(Y = y) =
+#' E[exp(-V) V^y / y!]}, \eqn{y = 0, \dots,}{y = 0, ...,} `ymax`. The law
+#' of \eqn{M} is integrated deterministically: \eqn{\log M}{log M} has a
+#' density tabulated on a grid of step `hl` from \eqn{\log 10^{-17}}{log
+#' 1e-17} to \eqn{\log(\mathrm{lam} + 12\,\mathrm{lsd}) + 1}{log(lam + 12
+#' lsd) + 1} with trapezoid weights, the distance effect entering it by
+#' a composite 8-point Gauss-Legendre rule with `nq` panels in \eqn{w =
+#' D^d}{w = D^d} on \eqn{[0, (d + 60 + 10\sqrt d)^d]}{[0, (d + 60 + 10
+#' sqrt(d))^d]} (with `lsd = 0` that rule alone gives the nodes); nodes
+#' below \eqn{10^{-20}}{1e-20} of the total weight are dropped. The law
+#' of \eqn{H} is summed exactly. The rates \eqn{(R, L_1, S_1, \dots,
+#' L_{H}, S_{H})}{(R, L_1, S_1, ..., L_H, S_H)} are drawn `nsim` times
+#' from the package's generator (in that order, one set of hourly rates
+#' shared by every \eqn{H}); with every rate interval degenerate one
+#' replicate is exact. With \eqn{p^{(b)}_y}{p_y(b)} the probability of
+#' replicate \eqn{b},
+#' \deqn{\hat p_y = \frac{1}{B}\sum_b p^{(b)}_y, \qquad
+#' \mathrm{se}_y = \sqrt{\frac{1}{B(B - 1)}\sum_b (p^{(b)}_y - \hat
+#' p_y)^2},}{p_y = mean_b p_y(b), se_y = sd_b(p_y(b)) / sqrt(B),}
+#' \eqn{B} the replicates (`se` 0 when \eqn{B = 1}). `cut` gives the
+#' probability of the time law left out and the total weight of the
+#' intensity nodes (1 up to quadrature error and the mass below the
+#' grid, which adds only to \eqn{P(Y = 0)}). The probabilities of the
+#' counts above `ymax` are not returned, so `p` sums to less than 1.
+#'
 #' @param par The 17 parameters, in order: `lam`, `lsd` (transfer amount
 #'   N(lam, lsd^2), used as its absolute value), `d` (distance scale), `Q`
 #'   (share of high-persistence fragments), `l0`, `u0` (first-hour loss of
@@ -701,6 +763,31 @@ tfrp <- function(par, deffect = TRUE, tdist = "nb", ymax = 20, nsim = 1000,
 #' [stats::lowess()]; the fitted values come back in the order of the
 #' input, not sorted.
 #'
+#' @details
+#' With the points sorted by \eqn{x} and \eqn{q = \max(\min(\lfloor f n +
+#' 10^{-7} \rfloor, n), 2)}{q = max(min(floor(f n + 1e-7), n), 2)}, the
+#' fit at \eqn{x_i} is the weighted least-squares line through the
+#' \eqn{q} nearest points, evaluated at \eqn{x_i}, with tricube weights
+#' \deqn{w_j = \delta_j \Big(1 - \Big(\frac{|x_j - x_i|}{h_i}\Big)^3\Big)^3
+#' \quad (|x_j - x_i| \le 0.999\,h_i;\ w_j = \delta_j \text{ when } |x_j -
+#' x_i| \le 0.001\,h_i),}{w_j = delta_j (1 - (|x_j - x_i| / h_i)^3)^3 for
+#' |x_j - x_i| <= 0.999 h_i (delta_j alone within 0.001 h_i), 0
+#' beyond,}
+#' \eqn{h_i} the distance to the farthest of the \eqn{q} points and
+#' \eqn{\delta_j}{delta_j} the robustness weights (1 in the first pass).
+#' After each pass, with residuals \eqn{e_j} and \eqn{s = 6\,
+#' \mathrm{median}|e_j|}{s = 6 median |e_j|},
+#' \deqn{\delta_j = \big(1 - (e_j / s)^2\big)^2 \quad (|e_j| \le 0.999 s),
+#' \quad 1 \quad (|e_j| \le 0.001 s), \quad 0 \text{ otherwise}}{delta_j
+#' = (1 - (e_j / s)^2)^2 for |e_j| <= 0.999 s, 1 within 0.001 s, 0
+#' beyond,}
+#' and the fit is repeated, `iter` times in all after the first (sooner
+#' when \eqn{s < 10^{-7}}{s < 1e-7} times the mean \eqn{|e_j|}). Points
+#' within `delta` of the last point fitted are not fitted but linearly
+#' interpolated (ties in \eqn{x} share the fit). These are the
+#' conventions of `clowess`, the C code behind [stats::lowess()], whose
+#' fitted values this function reproduces in input order.
+#'
 #' @param x,y The points: finite numbers of equal length.
 #' @param f The share of points in each neighbourhood: positive.
 #' @param iter The number of robustness steps: a whole number from 0.
@@ -729,6 +816,44 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #'
 #' VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
 #' methods that measure the similarity of two marks from 2D and 3D images.
+#'
+#' @details
+#' \strong{Detrending.} Each profile of length \eqn{n} is trimmed to the
+#' positions \eqn{\mathrm{round}(0.01 n)}{round(0.01 n)} (at least 1) to
+#' \eqn{\mathrm{round}(0.99 n)}{round(0.99 n)} (R's rounding, halves to
+#' even), and its residuals from [lwss()] against \eqn{1, \dots, m}{1,
+#' ..., m} (span `coarse`, 3 robustness steps, `delta` \eqn{0.01(m -
+#' 1)}{0.01 (m - 1)}) are kept: \eqn{y^{(1)}}{y1} and \eqn{y^{(2)}}{y2}.
+#'
+#' \strong{Optimisation.} With \eqn{\rho(i, j; w)}{rho(i, j; w)} the
+#' Pearson correlation of \eqn{y^{(1)}_{i..i+w-1}}{y1[i .. i + w - 1]}
+#' and \eqn{y^{(2)}_{j..j+w-1}}{y2[j .. j + w - 1]}, the pair
+#' \eqn{(i^*, j^*) = \arg\max_{i,j} \rho(i, j; w_{opt})}{(i*, j*) =
+#' argmax rho(i, j; wopt)} is found over all windows (the smallest
+#' \eqn{i}, then \eqn{j}, among equal values); windows whose spread is at
+#' the rounding level of the profile are left out.
+#'
+#' \strong{Validation.} Windows of \eqn{w_{val}}{wval} points are taken
+#' in steps of \eqn{w_{val}}{wval} from the best pair: at the same shift
+#' \eqn{j - i = j^* - i^*}{j - i = j* - i*} (forward from the end of the
+#' best windows and backward from their start), giving the correlations
+#' \eqn{s_1, \dots, s_{n_s}}{s_1, ..., s_ns}, and along the anti-diagonal
+#' through the best pair (one profile moving forward, the other back),
+#' giving \eqn{d_1, \dots, d_{n_d}}{d_1, ..., d_nd}. With
+#' \eqn{N = n_s + n_d}{N = ns + nd}, \eqn{R_k} the mid-ranks of
+#' all \eqn{N} correlations and \eqn{W} the sum of the ranks of the
+#' \eqn{s}'s,
+#' \deqn{u = \frac{W - n_s (N + 1)/2}{\sqrt{\frac{n_s n_d}{N(N -
+#' 1)}\sum_k R_k^2 - \frac{n_s n_d (N + 1)^2}{4(N - 1)}}}, \qquad p =
+#' 1 - \Phi(u),}{u = (W - ns (N + 1) / 2) / sqrt(ns nd / (N (N - 1)) sum
+#' R_k^2 - ns nd (N + 1)^2 / (4 (N - 1))), p = 1 - Phi(u),}
+#' the Wilcoxon rank-sum statistic standardised with its tie-corrected
+#' variance, referred to the standard normal (an approximation: the
+#' correlations of overlapping profiles are not independent, and
+#' \eqn{n_s}{ns}, \eqn{n_d}{nd} are often small). Large \eqn{u} means the
+#' same-shift windows agree better than the others, as for marks made by
+#' one tool. \eqn{u} and \eqn{p} are `NaN` when either set is empty.
+#' Profiles shorter than `wopt` after trimming are refused.
 #'
 #' @param a,b The two profiles: finite numbers (heights along the mark).
 #' @param wopt,wval The window lengths of the optimisation and validation
