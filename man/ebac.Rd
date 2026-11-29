@@ -72,7 +72,11 @@ water of a person of that weight and height:
   0.31223 - 0.006446 W + 0.004466 H,}{r(men) = 0.31608 - 0.004821 W +
   0.004632 H, r(women) = 0.31223 - 0.006446 W + 0.004466 H,}
 \eqn{W} in kilograms (a weight in pounds is converted at 0.45359237 kg
-a pound) and \eqn{H} in centimetres.
+a pound) and \eqn{H} in centimetres. These are regressions fitted to
+the body water of the adults Seidl, Jensen and Alt measured, and hold
+only for weights and heights like theirs: outside that sample the
+factor is an extrapolation. The function does not check the range; it
+refuses only a factor that is not positive.
 Give \code{r} to use another. \code{beta} 0.015 is the usual mean; reported
 rates run from 0.010 to 0.025.
 

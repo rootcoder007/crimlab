@@ -31,7 +31,11 @@
 #'   0.31223 - 0.006446 W + 0.004466 H,}{r(men) = 0.31608 - 0.004821 W +
 #'   0.004632 H, r(women) = 0.31223 - 0.006446 W + 0.004466 H,}
 #' \eqn{W} in kilograms (a weight in pounds is converted at 0.45359237 kg
-#' a pound) and \eqn{H} in centimetres.
+#' a pound) and \eqn{H} in centimetres. These are regressions fitted to
+#' the body water of the adults Seidl, Jensen and Alt measured, and hold
+#' only for weights and heights like theirs: outside that sample the
+#' factor is an extrapolation. The function does not check the range; it
+#' refuses only a factor that is not positive.
 #' Give `r` to use another. `beta` 0.015 is the usual mean; reported
 #' rates run from 0.010 to 0.025.
 #'
@@ -287,8 +291,11 @@ stddrk <- function(
 #' 0, 3, 6 for each of the last two), total 0 to 39: 0 to 3 low risk, 4
 #' to 26 moderate, 27 and over high (Humeniuk et al. 2008).
 #'
-#' A respondent with a missing item has missing scores. These are
-#' screens: a score says who to assess, not who has a disorder.
+#' A respondent with a missing item has missing scores. Items the
+#' questionnaire skips are entered as 0, not `NA`: in the AUDIT, items 2
+#' and 3 (and 4 to 8) when item 1 is "never", and items 4 to 8 when
+#' items 2 and 3 add up to 0. These are screens: a score says who to
+#' assess, not who has a disorder.
 #'
 #' Errors: `x` not a matrix or data frame of numbers with the columns of
 #' the questionnaire (`canast()`: six); an answer outside its item's
@@ -523,6 +530,14 @@ canast <- function(x) {
 #' week and no daily limit by sex; the survey variables, and so the
 #' defaults here, are those of 2011.
 #'
+#' The limits are by sex, so `sex` is the respondent's sex (in the Canadian
+#' surveys the sex that routes the drinking items), not gender; a gender
+#' variable gives other rows where the two differ. The United States'
+#' heavy drinking of the Behavioral Risk Factor Surveillance System, more
+#' than 7 drinks a week for women and 14 for men (its variable `_RFDRHV8`,
+#' from the weekly drinks `_DRNKWK2` and the sex `_SEX`), is
+#' `lrdg(drinks, sex, f = 7, m = 14)` with the drinks of a week.
+#'
 #' Errors: `drinks` not numeric or negative; `sex` not `"male"` or
 #' `"female"`; `f` or `m` not one number from 0; `drinks` and `sex` of
 #' different lengths (a length of 1 is repeated).
@@ -700,11 +715,16 @@ lrdg <- function(drinks, sex, f = 2, m = 3) {
     return(ifelse(sex == "male", 0.73, 0.66))
   }
   len <- c(length(sex), length(kg), length(height))
-  if (!all(len %in% c(1L, max(len)))) {
+  n <- max(len)
+  if (!all(len %in% c(1L, n))) {
     .ckstop(fn, "the arguments must have one length, or length 1")
   }
+  # every input to one length first: ifelse() takes the length of its test
+  male <- rep_len(sex, n) == "male"
+  kg <- rep_len(kg, n)
+  height <- rep_len(height, n)
   r <- ifelse(
-    sex == "male",
+    male,
     0.31608 - 0.004821 * kg + 0.004632 * height,
     0.31223 - 0.006446 * kg + 0.004466 * height
   )
