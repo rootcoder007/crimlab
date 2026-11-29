@@ -700,18 +700,48 @@ print.opteffort <- function(x, ...) {
 #' in turn against the distribution as earlier unsuccessful searches left
 #' it.
 #'
-#' @details The search factor \code{f} is the half side of the square in
-#' units of the total probable error of position \code{E} (the radius of the
-#' circle holding half the distribution, \code{E = 1.1774 sigma}). For
-#' relative effort \code{z = Z / E^2} the coverage is \code{C = z / (2 f)^2},
-#' the containment is the circular normal's mass in the square,
-#' \code{(2 Phi(f E / sigma) - 1)^2} for a first search, and the probability
-#' of success \code{POC x POD(C)} with the POD curve of \code{model}
-#' (\code{\link{srchpod}}). The factor is found on a grid of 241 values from
-#' 0.02 to 10 and refined by Brent's method. After a search the density
-#' inside its square is multiplied by \code{1 - POD}; every later search is
-#' optimized against what is left, and its \code{poc} and \code{pos} are
-#' conditional on the earlier searches having failed.
+#' @details
+#' \strong{Setting.} The object lies at \eqn{X \sim N_2(0, \sigma^2
+#' I)}{X ~ N2(0, sigma^2 I)} about the datum; \eqn{E = \sqrt{2 \log
+#' 2}\,\sigma \approx 1.1774\,\sigma}{E = sqrt(2 log 2) sigma = 1.1774
+#' sigma} is the radius of the circle holding half of it. Search \eqn{s}
+#' spreads the effort \eqn{Z_s} (sweep width times track length) evenly
+#' over the square \eqn{Q_s} of half side \eqn{f_s E} centred on the
+#' datum, with relative effort \eqn{z_s = Z_s / E^2}{z_s = Z_s / E^2} and
+#' coverage
+#' \deqn{C_s = \frac{z_s}{(2 f_s)^2}, \qquad \mathrm{POD}(C) =
+#' \begin{cases} 1 - e^{-C} & \text{random} \\ \min(C, 1) &
+#' \text{definite} \\ \operatorname{erf}(\sqrt{\pi}\, C / 2) &
+#' \text{inverse cube} \\ C\ (C < m),\ 1 - (1 - m)^{C/m}\ (C \ge m) &
+#' \text{M-Beta} \end{cases}}{C_s = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C)
+#' (random), min(C, 1) (definite), erf(sqrt(pi) C / 2) (inverse cube), C
+#' for C < m and 1 - (1 - m)^(C / m) beyond (M-Beta).}
+#'
+#' \strong{Optimisation.} With \eqn{g_s(h)} the (unnormalised) mass of
+#' the position density left after searches \eqn{1, \dots, s - 1}{1, ...,
+#' s - 1} inside the centred square of half side \eqn{h},
+#' \deqn{g_1(h) = \big(2\Phi(h/\sigma) - 1\big)^2, \qquad \text{the
+#' density in } Q_r \text{ multiplied by } 1 - \mathrm{POD}(C_r) \text{
+#' after search } r,}{g_1(h) = (2 Phi(h / sigma) - 1)^2, the density
+#' inside Q_r multiplied by 1 - POD(C_r) after search r,}
+#' (computed exactly over the nested shells between the earlier squares),
+#' \eqn{f_s} maximises \eqn{g_s(f E)\, \mathrm{POD}(z_s / (2f)^2)}{g_s(f
+#' E) POD(z_s / (2 f)^2)}: the best of 241 values of \eqn{f} equally
+#' spaced in \eqn{\log f}{log f} on \eqn{[0.02, 10]}, refined by Brent's
+#' minimiser on the two neighbouring grid points (tolerance
+#' \eqn{10^{-10}}{1e-10}); a maximum outside \eqn{[0.02, 10]} is not
+#' found. With \eqn{\ell_{s}}{l_s} the mass not yet found before search
+#' \eqn{s} (\eqn{\ell_1 = 1}{l_1 = 1}),
+#' \deqn{\mathrm{poc}_s = \frac{g_s(f_s E)}{\ell_s}, \quad
+#' \mathrm{pos}_s = \mathrm{poc}_s\, \mathrm{POD}(C_s), \quad \ell_{s+1}
+#' = \ell_s - g_s(f_s E)\,\mathrm{POD}(C_s), \quad \mathrm{cumpos}_s = 1 -
+#' \ell_{s+1},}{poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s), l_(s+1)
+#' = l_s - g_s(f_s E) POD(C_s), cumpos_s = 1 - l_(s+1),}
+#' so `poc` and `pos` are conditional on the earlier searches having
+#' failed and `cumpos` is unconditional. Each search is optimal given the
+#' ones before (a greedy sequence), which need not be optimal for the
+#' total effort; for that, see [opteffort()]. The answer depends on the
+#' effort only through \eqn{z_s}, so `E` scales `side` alone.
 #'
 #' @param effort Positive numeric vector: the effort (sweep width times
 #'   track length) of each search in turn, in the square of the units of
