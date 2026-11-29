@@ -316,3 +316,26 @@ def opswr(file: str) -> str:
     return file
 
 
+def rtpct(x: Any, p: Any = None, tgt: Any = None, grp: Any = None, type: Any = 7,
+          level: Any = 0.95, narm: Any = False) -> Any:
+    r"""Response-time percentiles and the share within a target.
+
+    The arguments and the result are those of R's ``rtpct()``.
+
+    Notes
+    -----
+    Percentile of ``quantile`` type 7 or 1; distribution-free interval
+    :math:`[x_{(l)}, x_{(u)}]`, :math:`l = Q_B(\alpha/2)`,
+    :math:`u = Q_B(1-\alpha/2) + 1`, :math:`B \sim \mathrm{Bin}(n, p)`, exact
+    coverage :math:`F_B(u-1) - F_B(l-1)` (one-sided when :math:`l = 0` or
+    :math:`u > n`); share within ``tgt`` with the Clopper-Pearson interval.
+
+    Examples
+    --------
+    >>> r = rtpct([3, 5, 6, 7, 7.5, 8, 9, 12, 4, 6.5], p=[0.5], tgt=7)
+    >>> r["tgt"]["k"]
+    [6]
+    """
+    return jcall("rtpct", x=x, p=p, tgt=tgt, grp=grp, type=type, level=level, narm=narm)
+
+
