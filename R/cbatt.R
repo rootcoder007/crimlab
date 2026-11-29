@@ -103,6 +103,33 @@
 #' A `clpre` list from [clprep()] may be given as `y`: its elements fill
 #' the arguments by name (the `otis-*-cbatt` presets).
 #'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{n_1}{n1} treated and
+#' \eqn{n_0}{n0} controls; outcome \eqn{y_i}{y_i}, treatment \eqn{d_i}{d_i}
+#' (the \eqn{D_i}{D_i} of the shared notation), covariates \eqn{x_i}{x_i},
+#' propensity \eqn{e_i = e(x_i)}{e_i = e(x_i)}. Estimands: \eqn{\tau =
+#' E[Y(1) - Y(0)]}{tau = E[Y(1) - Y(0)]} (ATE), \eqn{\tau_{ATT} = E[Y(1) -
+#' Y(0) \mid D = 1]}{tau_ATT = E[Y(1) - Y(0) | D = 1]} and the same on the
+#' controls (ATC). \eqn{B}{B} = `reps` bootstrap samples.
+#'
+#' @section Algorithm:
+#' (1) The propensity by the logistic regression of [lgtreg()] (iteratively
+#' reweighted least squares), unless `ps` or `w` gives it. (2) The
+#' estimate: closed forms for `"ipw"`, `"gcomp"` (least squares per arm)
+#' and `"sub"` (cut points the type-7 quantiles of the propensity over the
+#' target units at \eqn{k / }{k /} `nsub`, a unit at a cut point in the
+#' lower subclass; a subclass with target units but an empty arm makes the
+#' estimate `NaN`); greedy matching for `"psm"`; for `"ebal"` the dual of
+#' the entropy problem minimised by Newton's method with step halving (at
+#' most 60 halvings), from \eqn{\lambda = 0}{l = 0}, until the largest
+#' gradient element (weighted mean less treated mean) is below
+#' \eqn{10^{-10}}{1e-10}, at most 200 steps (an error if not reached). (3)
+#' For the standard error, \eqn{B}{B} resamples of the units with
+#' replacement at `seed` with the propensity refitted and step (2) rerun;
+#' the standard deviation of the \eqn{B}{B} estimates (divisor \eqn{B -
+#' 1}{B - 1}) and the interval \eqn{\hat\tau \pm z_{1-\alpha/2}
+#' \mathrm{se}}{tau +- z se}. Cost \eqn{O(B)}{O(B)} fits.
+#'
 #' @param y The outcome: finite numbers, one per unit.
 #' @param d The treatment: 0 or 1 (or `FALSE` or `TRUE`), two units in each
 #'   arm at least.
@@ -242,6 +269,28 @@ print.cbatt <- function(x, ...) {
 #' regression of `d` on `x` unless `ps` gives it.
 #'
 #' @inheritParams cbatt
+#' @section Setting and notation:
+#' Covariates \eqn{x_{ij}}{x_ij}, \eqn{j = 1, \dots, p}{j = 1, ..., p};
+#' arms \eqn{a \in \{0, 1\}}{a in {0, 1}}; weights \eqn{w_i}{w_i};
+#' \eqn{m_a, s_a^2}{m_a, s_a^2} as above; propensity \eqn{e_i}{e_i}. The
+#' common range is \eqn{[\max(\min_1 e, \min_0 e), \min(\max_1 e,
+#' \max_0 e)]}{[max(min1 e, min0 e), min(max1 e, max0 e)]}; `out` the share
+#' of units outside it; `wmax` \eqn{\max_i \{d_i / e_i + (1 - d_i) / (1 -
+#' e_i)\}}{max_i (d_i / e_i + (1 - d_i) / (1 - e_i))}.
+#'
+#' @section Algorithm:
+#' Per covariate and arm: unweighted means and variances, weighted means,
+#' the differences and ratios; the propensity by the logistic regression
+#' of [cbatt()] unless given; then the ranges. Closed forms, \eqn{O(n
+#' p)}{O(n p)}.
+#'
+#' @section Assumptions:
+#' Balance of the means and variances of the covariates given is
+#' necessary, not sufficient, for balance of their joint distribution;
+#' interactions and other functions of the covariates should be checked
+#' too. The 0.1 rule is a convention, not a test; no p-values are given
+#' (they depend on the sample size, balance does not).
+#'
 #' @param x The covariates: a numeric matrix, a data frame or list of
 #'   numeric columns, or one numeric vector, one row per unit.
 #' @param w `NULL` or weights from 0, one per unit (from [cbatt()], say).
@@ -316,6 +365,29 @@ print.smdbal <- function(x, ...) {
 #' al. (2018, sec. I, note 11) point out, the true size of an unmeasured
 #' influence is not known, so a conclusion that holds over the range considered
 #' may fail outside it.
+#'
+#' @section Setting and notation:
+#' \eqn{\theta}{theta} the estimate (`est`) on its scale, \eqn{(L,
+#' U)}{(L, U)} its limits, \eqn{\theta_0}{theta0} = `true`; \eqn{RR}{RR}
+#' the risk ratio it is converted to by `type` (and `rare`), and
+#' \eqn{RR^* = RR / RR_0}{RR* = RR / RR0} against the converted `true`;
+#' \eqn{E(RR) = RR + \sqrt{RR (RR - 1)}}{E(RR) = RR + sqrt(RR (RR - 1))}
+#' for \eqn{RR \ge 1}{RR >= 1} and \eqn{E(1 / RR)}{E(1 / RR)} below 1.
+#'
+#' @section Algorithm:
+#' Convert, divide by the converted `true`, invert below 1, apply
+#' \eqn{E}{E}; for the limits, the one nearer 1 (\eqn{L}{L} when
+#' \eqn{RR^* > 1}{RR* > 1}, \eqn{U}{U} when below) is treated the same way,
+#' and is 1 when the interval contains 1. Closed forms.
+#'
+#' @section Assumptions:
+#' The bound of VanderWeele and Ding holds for any unmeasured confounder
+#' (or set of them), on the risk-ratio scale, without assumptions on its
+#' distribution; the conversions of odds ratios, hazard ratios and mean
+#' differences are approximations (good for a common outcome with
+#' \eqn{\sqrt{OR}}{sqrt(OR)}, for a normal outcome with
+#' \eqn{e^{0.91 d}}{exp(0.91 d)}). Bias from selection or measurement is
+#' not covered.
 #'
 #' @param est The estimate: one positive ratio, or one standardised
 #'   difference.
