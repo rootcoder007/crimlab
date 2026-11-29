@@ -46,6 +46,31 @@
 #' \eqn{((s - 1)L + l)}-th), and \eqn{\hat p}{p} is the share reaching the
 #' observed ratio with a two-sided Clopper-Pearson interval at `level`.
 #'
+#' @section Algorithm:
+#' At each marker the genotypes \eqn{g = (i, j)}, \eqn{i \le j}{i <= j},
+#' over the alleles of \eqn{E_l} are listed with their Hardy-Weinberg
+#' probabilities \eqn{p_i^2} or \eqn{2 p_i p_j}{2 p_i p_j} (the
+#' frequencies of `freq`, not renormalised) and their ratios
+#' \eqn{\mathrm{LR}_l(g)}{LR_l(g)}; only those with a positive ratio are
+#' kept, so a genotype carrying an allele outside \eqn{E_l} (ratio 0)
+#' enters as the remaining probability \eqn{1 - \sum}{1 - sum}. When
+#' \eqn{\mathrm{LR}_{\mathrm{POI}} = 0}{LR_POI = 0}, \eqn{p = 1} with no
+#' computation. Otherwise, when the product of the numbers of kept
+#' genotypes is at most `emax`, the outer products of the ratios and of
+#' the probabilities over markers are formed and
+#' \deqn{p = \sum_{g:\ \mathrm{LR}(g) \ge (1 - 10^{-9})
+#' \mathrm{LR}_{\mathrm{POI}}} \prod_l P(g_l)}{p = sum over g with LR(g)
+#' >= (1 - 1e-9) LR_POI of prod_l P(g_l)}
+#' is summed (memory and time proportional to that product). Else the
+#' simulated share \eqn{\hat p = k / B}{p = k / B} with \eqn{B} = `nsim`
+#' and \eqn{k} the draws reaching \eqn{(1 - 10^{-9})
+#' \mathrm{LR}_{\mathrm{POI}}}{(1 - 1e-9) LR_POI}, and the interval
+#' \eqn{[B_{\alpha/2}(k, B - k + 1), B_{1-\alpha/2}(k + 1, B -
+#' k)]}{[qbeta(alpha / 2, k, B - k + 1), qbeta(1 - alpha / 2, k + 1, B -
+#' k)]}, 0 at \eqn{k = 0} and 1 at \eqn{k = B}, \eqn{B_q(a, b)} the
+#' \eqn{q} quantile of the beta distribution and \eqn{\alpha = 1 -
+#' \mathrm{level}}{alpha = 1 - level}.
+#'
 #' @section Assumptions:
 #' The [mixlr()] model: no drop-out or drop-in, no peak heights, no
 #' coancestry; the alternative contributor is unrelated to the person of
