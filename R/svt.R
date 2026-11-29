@@ -230,7 +230,8 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' squared distances ([dblctr()]), each scaled by the square root of its
 #' eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
 #' the kept positive eigenvalues over the sum of all absolute ones; the
-#' stress is a stress-1 against the positive dissimilarities. The sign
+#' stress is the square root of the raw stress normalised by the sum of
+#' the squared positive dissimilarities (see Details). The sign
 #' of each dimension is fixed as described below.
 #'
 #' @details
