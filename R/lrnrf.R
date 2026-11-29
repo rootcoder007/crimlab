@@ -239,6 +239,55 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
   .rfobj(r, cl, xi[-1L], nb, ctl, newx)
 }
 
+#' @rdname rfcls
+#' @export
+predict.rfcls <- function(object, newx, type = c("class", "vote", "clogit"),
+                          ...) {
+  fn <- "predict.rfcls"
+  type <- .ckmarg("type", fn)
+  m <- object$mdl
+  if (is.null(m)) {
+    .ckstop(fn, "the forest was not kept: fit it with `keep = TRUE`")
+  }
+  newx <- .lrnnew(newx, object$xi, fn)
+  v <- .Call(C_clab_r_rfclp, newx, object$xi$ncat, length(object$lev), m$off,
+             m$var, m$cut, m$cat, m$cs, m$rgt, m$lc)
+  dimnames(v) <- list(NULL, object$lev)
+  if (type == "vote") {
+    return(v)
+  }
+  if (type == "class") {
+    return(.rfmax(v, object$lev))
+  }
+  l <- log(pmax(v, .Machine$double.eps))
+  l - rowMeans(l)
+}
+
+#' @rdname rfcls
+#' @export
+print.rfcls <- function(x, digits = 3L, ...) {
+  ok <- !is.na(x$class)
+  cat("Classification forest: ", x$ntree, " trees, ", x$mtry,
+      " columns tried at a split; bags of ", toString(x$nbag),
+      " rows", if (length(x$nbag) > 1L) " by class", "\n", sep = "")
+  cat("Out of bag (", sum(ok), " of ", length(ok), " rows): error ",
+      format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n",
+      sep = "")
+  print(x$conf)
+  print(x$err, digits = digits, row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname rfcls
+#' @export
+plot.rfcls <- function(x, ...) {
+  .pck(x, "rfcls", "margin")
+  graphics::hist(x$margin, xlim = c(-1, 1), xlab = "Margin",
+                 main = "Out-of-bag vote margins", ...)
+  graphics::abline(v = 0, lty = 2)
+  invisible(x)
+}
+
 #' The bag sizes of rfcls(): one per class (by name when named), or the
 #' number of rows for NULL (one bag from all rows).
 #' @noRd
@@ -325,53 +374,4 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
   k <- max.col(v, ties.method = "first")
   k[is.na(v[, 1L])] <- NA
   factor(lev[k], levels = lev)
-}
-
-#' @rdname rfcls
-#' @export
-predict.rfcls <- function(object, newx, type = c("class", "vote", "clogit"),
-                          ...) {
-  fn <- "predict.rfcls"
-  type <- .ckmarg("type", fn)
-  m <- object$mdl
-  if (is.null(m)) {
-    .ckstop(fn, "the forest was not kept: fit it with `keep = TRUE`")
-  }
-  newx <- .lrnnew(newx, object$xi, fn)
-  v <- .Call(C_clab_r_rfclp, newx, object$xi$ncat, length(object$lev), m$off,
-             m$var, m$cut, m$cat, m$cs, m$rgt, m$lc)
-  dimnames(v) <- list(NULL, object$lev)
-  if (type == "vote") {
-    return(v)
-  }
-  if (type == "class") {
-    return(.rfmax(v, object$lev))
-  }
-  l <- log(pmax(v, .Machine$double.eps))
-  l - rowMeans(l)
-}
-
-#' @rdname rfcls
-#' @export
-print.rfcls <- function(x, digits = 3L, ...) {
-  ok <- !is.na(x$class)
-  cat("Classification forest: ", x$ntree, " trees, ", x$mtry,
-      " columns tried at a split; bags of ", toString(x$nbag),
-      " rows", if (length(x$nbag) > 1L) " by class", "\n", sep = "")
-  cat("Out of bag (", sum(ok), " of ", length(ok), " rows): error ",
-      format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n",
-      sep = "")
-  print(x$conf)
-  print(x$err, digits = digits, row.names = FALSE)
-  invisible(x)
-}
-
-#' @rdname rfcls
-#' @export
-plot.rfcls <- function(x, ...) {
-  .pck(x, "rfcls", "margin")
-  graphics::hist(x$margin, xlim = c(-1, 1), xlab = "Margin",
-                 main = "Out-of-bag vote margins", ...)
-  graphics::abline(v = 0, lty = 2)
-  invisible(x)
 }

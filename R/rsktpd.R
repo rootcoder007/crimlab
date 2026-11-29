@@ -1,84 +1,5 @@
 # Risk-assessment family (rsk): the TRIPOD reporting checklist.
 
-#' The items of the TRIPOD checklist: id, section, short topic (in words
-#' of this package, not the statement's), and the studies it applies to.
-#' @noRd
-.rktpdi <- function() {
-  i <- c(
-    "1", "Title", "development or validation, population, outcome", "DV",
-    "2", "Abstract", "summary of objectives, design, results", "DV",
-    "3a", "Introduction", "medical or other context and rationale", "DV",
-    "3b", "Introduction", "objectives", "DV",
-    "4a", "Methods", "design or source of the data", "DV",
-    "4b", "Methods", "dates of accrual, follow-up", "DV",
-    "5a", "Methods", "setting and number of centres", "DV",
-    "5b", "Methods", "eligibility of participants", "DV",
-    "5c", "Methods", "treatments or interventions received", "DV",
-    "6a", "Methods", "outcome: definition and timing", "DV",
-    "6b", "Methods", "blinding of the outcome assessment", "DV",
-    "7a", "Methods", "predictors: definition and timing", "DV",
-    "7b", "Methods", "blinding of the predictor assessment", "DV",
-    "8", "Methods", "how the sample size was arrived at", "DV",
-    "9", "Methods", "handling of missing data", "DV",
-    "10a", "Methods", "handling of predictors in the analysis", "D",
-    "10b", "Methods", "model type, building, internal validation", "D",
-    "10c", "Methods", "how predictions were computed", "V",
-    "10d", "Methods", "measures of model performance", "DV",
-    "10e", "Methods", "model updating", "V",
-    "11", "Methods", "risk groups", "DV",
-    "12", "Methods", "differences from the development data", "V",
-    "13a", "Results", "flow of participants, outcome events", "DV",
-    "13b", "Results", "characteristics of participants, missing data", "DV",
-    "13c", "Results", "comparison with the development data", "V",
-    "14a", "Results", "participants and events in each analysis", "D",
-    "14b", "Results", "unadjusted associations", "D",
-    "15a", "Results", "the full model", "D",
-    "15b", "Results", "how to use the model", "D",
-    "16", "Results", "model performance with intervals", "DV",
-    "17", "Results", "results of model updating", "V",
-    "18", "Discussion", "limitations", "DV",
-    "19a", "Discussion", "validation results against development", "V",
-    "19b", "Discussion", "overall interpretation", "DV",
-    "20", "Discussion", "implications and use", "DV",
-    "21", "Other information", "supplementary material", "DV",
-    "22", "Other information", "funding", "DV"
-  )
-  m <- matrix(i, ncol = 4L, byrow = TRUE)
-  data.frame(item = m[, 1L], section = m[, 2L], topic = m[, 3L],
-             study = m[, 4L], stringsAsFactors = FALSE)
-}
-
-#' Where each item is reported (NA when not), from `ans` of tripod().
-#' @noRd
-.rktpda <- function(ans, items, fn) {
-  wh <- rep(NA_character_, length(items))
-  if (is.null(ans)) {
-    return(wh)
-  }
-  if (!(is.character(ans) || is.list(ans) || is.logical(ans)) ||
-        is.null(names(ans)) || anyNA(names(ans))) {
-    .ckstop(fn, "`ans` must be named by the item identifiers")
-  }
-  k <- match(tolower(names(ans)), items)
-  if (anyNA(k)) {
-    .ckstop(fn, "`ans` names an item TRIPOD does not have: %s",
-            names(ans)[is.na(k)][1L])
-  }
-  if (anyDuplicated(k)) {
-    .ckstop(fn, "`ans` names item %s twice", items[k[duplicated(k)][1L]])
-  }
-  if (any(lengths(ans) != 1L)) {
-    .ckstop(fn, "`ans` must give one value per item")
-  }
-  v <- vapply(ans, function(a) {
-    if (is.na(a) || isFALSE(a)) return(NA_character_)
-    if (isTRUE(a)) "yes" else as.character(a)
-  }, "")
-  v[!is.na(v) & !nzchar(v)] <- NA_character_
-  wh[k] <- v
-  wh
-}
-
 #' The TRIPOD checklist for a risk tool
 #'
 #' Lists the 37 items of the TRIPOD statement for reporting a
@@ -159,4 +80,83 @@ print.tripod <- function(x, ...) {
               sum(t$done), nrow(t)))
   print(t[, c("item", "section", "topic", "where")], row.names = FALSE)
   invisible(x)
+}
+
+#' The items of the TRIPOD checklist: id, section, short topic (in words
+#' of this package, not the statement's), and the studies it applies to.
+#' @noRd
+.rktpdi <- function() {
+  i <- c(
+    "1", "Title", "development or validation, population, outcome", "DV",
+    "2", "Abstract", "summary of objectives, design, results", "DV",
+    "3a", "Introduction", "medical or other context and rationale", "DV",
+    "3b", "Introduction", "objectives", "DV",
+    "4a", "Methods", "design or source of the data", "DV",
+    "4b", "Methods", "dates of accrual, follow-up", "DV",
+    "5a", "Methods", "setting and number of centres", "DV",
+    "5b", "Methods", "eligibility of participants", "DV",
+    "5c", "Methods", "treatments or interventions received", "DV",
+    "6a", "Methods", "outcome: definition and timing", "DV",
+    "6b", "Methods", "blinding of the outcome assessment", "DV",
+    "7a", "Methods", "predictors: definition and timing", "DV",
+    "7b", "Methods", "blinding of the predictor assessment", "DV",
+    "8", "Methods", "how the sample size was arrived at", "DV",
+    "9", "Methods", "handling of missing data", "DV",
+    "10a", "Methods", "handling of predictors in the analysis", "D",
+    "10b", "Methods", "model type, building, internal validation", "D",
+    "10c", "Methods", "how predictions were computed", "V",
+    "10d", "Methods", "measures of model performance", "DV",
+    "10e", "Methods", "model updating", "V",
+    "11", "Methods", "risk groups", "DV",
+    "12", "Methods", "differences from the development data", "V",
+    "13a", "Results", "flow of participants, outcome events", "DV",
+    "13b", "Results", "characteristics of participants, missing data", "DV",
+    "13c", "Results", "comparison with the development data", "V",
+    "14a", "Results", "participants and events in each analysis", "D",
+    "14b", "Results", "unadjusted associations", "D",
+    "15a", "Results", "the full model", "D",
+    "15b", "Results", "how to use the model", "D",
+    "16", "Results", "model performance with intervals", "DV",
+    "17", "Results", "results of model updating", "V",
+    "18", "Discussion", "limitations", "DV",
+    "19a", "Discussion", "validation results against development", "V",
+    "19b", "Discussion", "overall interpretation", "DV",
+    "20", "Discussion", "implications and use", "DV",
+    "21", "Other information", "supplementary material", "DV",
+    "22", "Other information", "funding", "DV"
+  )
+  m <- matrix(i, ncol = 4L, byrow = TRUE)
+  data.frame(item = m[, 1L], section = m[, 2L], topic = m[, 3L],
+             study = m[, 4L], stringsAsFactors = FALSE)
+}
+
+#' Where each item is reported (NA when not), from `ans` of tripod().
+#' @noRd
+.rktpda <- function(ans, items, fn) {
+  wh <- rep(NA_character_, length(items))
+  if (is.null(ans)) {
+    return(wh)
+  }
+  if (!(is.character(ans) || is.list(ans) || is.logical(ans)) ||
+        is.null(names(ans)) || anyNA(names(ans))) {
+    .ckstop(fn, "`ans` must be named by the item identifiers")
+  }
+  k <- match(tolower(names(ans)), items)
+  if (anyNA(k)) {
+    .ckstop(fn, "`ans` names an item TRIPOD does not have: %s",
+            names(ans)[is.na(k)][1L])
+  }
+  if (anyDuplicated(k)) {
+    .ckstop(fn, "`ans` names item %s twice", items[k[duplicated(k)][1L]])
+  }
+  if (any(lengths(ans) != 1L)) {
+    .ckstop(fn, "`ans` must give one value per item")
+  }
+  v <- vapply(ans, function(a) {
+    if (is.na(a) || isFALSE(a)) return(NA_character_)
+    if (isTRUE(a)) "yes" else as.character(a)
+  }, "")
+  v[!is.na(v) & !nzchar(v)] <- NA_character_
+  wh[k] <- v
+  wh
 }

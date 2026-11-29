@@ -478,43 +478,6 @@ lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
   structure(r, class = "lftab")
 }
 
-#' lftab() from the conditional probabilities q: the bands, level and ci
-#' checked by the compiled table of one case ending in each band.
-#' @noRd
-.lfq <- function(lo, hi, q, cens, level, ci) {
-  k <- length(lo)
-  ok <- is.numeric(q) && length(q) == k && !anyNA(q) && all(q >= 0) &&
-    all(q <= 1)
-  if (!ok) {
-    .ckstop("lftab", "`q` must be probabilities from 0 to 1, one per band, %d",
-            k)
-  }
-  if (!is.numeric(cens) || any(cens != 0)) {
-    .ckstop("lftab", "`cens` is not read with `q`: leave it 0")
-  }
-  r <- .Call(C_clab_r_lftab, lo, hi, rep(1, k), 0, level, ci)
-  q <- as.double(q)
-  s <- cumprod(1 - q)
-  h <- hi - lo
-  na <- rep(NA_real_, k)
-  t <- r[["tab"]]
-  for (v in c("entering", "atrisk", "events", "cens", "se", "lo", "hi")) {
-    t[[v]] <- na
-  }
-  t[["q"]] <- q
-  t[["surv"]] <- s
-  t[["hazard"]] <- ifelse(is.finite(hi), q / (h * (1 - q / 2)), NA_real_)
-  j <- which(s <= 0.5)[1L]
-  s0 <- c(1, s)[j]
-  r[["median"]] <- if (is.na(j) || !is.finite(hi[j])) {
-    Inf
-  } else {
-    lo[j] + h[j] * (s0 - 0.5) / (s0 - s[j])
-  }
-  r[["tab"]] <- t
-  structure(r, class = "lftab")
-}
-
 #' Transition matrix between states
 #'
 #' The moves of people between states (regions, institutions, security
@@ -642,6 +605,43 @@ print.trnmat <- function(x, ...) {
   ))
   print(x[["prob"]])
   invisible(x)
+}
+
+#' lftab() from the conditional probabilities q: the bands, level and ci
+#' checked by the compiled table of one case ending in each band.
+#' @noRd
+.lfq <- function(lo, hi, q, cens, level, ci) {
+  k <- length(lo)
+  ok <- is.numeric(q) && length(q) == k && !anyNA(q) && all(q >= 0) &&
+    all(q <= 1)
+  if (!ok) {
+    .ckstop("lftab", "`q` must be probabilities from 0 to 1, one per band, %d",
+            k)
+  }
+  if (!is.numeric(cens) || any(cens != 0)) {
+    .ckstop("lftab", "`cens` is not read with `q`: leave it 0")
+  }
+  r <- .Call(C_clab_r_lftab, lo, hi, rep(1, k), 0, level, ci)
+  q <- as.double(q)
+  s <- cumprod(1 - q)
+  h <- hi - lo
+  na <- rep(NA_real_, k)
+  t <- r[["tab"]]
+  for (v in c("entering", "atrisk", "events", "cens", "se", "lo", "hi")) {
+    t[[v]] <- na
+  }
+  t[["q"]] <- q
+  t[["surv"]] <- s
+  t[["hazard"]] <- ifelse(is.finite(hi), q / (h * (1 - q / 2)), NA_real_)
+  j <- which(s <= 0.5)[1L]
+  s0 <- c(1, s)[j]
+  r[["median"]] <- if (is.na(j) || !is.finite(hi[j])) {
+    Inf
+  } else {
+    lo[j] + h[j] * (s0 - 0.5) / (s0 - s[j])
+  }
+  r[["tab"]] <- t
+  structure(r, class = "lftab")
 }
 
 #' Days from `from` to `to`, counting both: one per period.

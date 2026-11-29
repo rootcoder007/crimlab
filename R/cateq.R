@@ -1,33 +1,3 @@
-# The group of each row: within each fold, the rows ranked by `tau`
-# (ties share a rank) and cut into q groups of equal size.
-.pqgrp <- function(fn, tau, fold, q) {
-  g <- integer(length(tau))
-  for (k in unique(fold)) {
-    i <- which(fold == k)
-    r <- rank(tau[i], ties.method = "average")
-    g[i] <- as.integer(pmin(q, ceiling(q * r / length(i) - 1e-9)))
-  }
-  if (any(tabulate(g, q) < 2L)) {
-    .ckstop(fn, "group %d has fewer than two rows: `tau` has too few %s",
-            which(tabulate(g, q) < 2L)[1L],
-            "distinct values or rows for `q` groups")
-  }
-  g
-}
-
-# The fold of each row as whole numbers from 1; NULL is one fold.
-.pqfold <- function(fn, fold, n) {
-  if (is.null(fold)) return(rep(1L, n))
-  if (is.factor(fold) || is.character(fold)) {
-    fold <- match(fold, unique(fold))
-  }
-  f <- as.vector(.cknum(fold, "fold", fn, scalar = FALSE))
-  if (length(f) != n) {
-    .ckstop(fn, "`fold` must have one value per observation, %d", n)
-  }
-  as.integer(match(f, sort(unique(f))))
-}
-
 #' Average treatment effects by ranked predicted effect
 #'
 #' Sorts the rows into `q` groups by their predicted treatment effect
@@ -213,4 +183,34 @@ plot.cateq <- function(x, ...) {
   graphics::segments(g$group, g$lo, g$group, g$hi)
   graphics::abline(h = 0, lty = 3)
   invisible(x)
+}
+
+# The group of each row: within each fold, the rows ranked by `tau`
+# (ties share a rank) and cut into q groups of equal size.
+.pqgrp <- function(fn, tau, fold, q) {
+  g <- integer(length(tau))
+  for (k in unique(fold)) {
+    i <- which(fold == k)
+    r <- rank(tau[i], ties.method = "average")
+    g[i] <- as.integer(pmin(q, ceiling(q * r / length(i) - 1e-9)))
+  }
+  if (any(tabulate(g, q) < 2L)) {
+    .ckstop(fn, "group %d has fewer than two rows: `tau` has too few %s",
+            which(tabulate(g, q) < 2L)[1L],
+            "distinct values or rows for `q` groups")
+  }
+  g
+}
+
+# The fold of each row as whole numbers from 1; NULL is one fold.
+.pqfold <- function(fn, fold, n) {
+  if (is.null(fold)) return(rep(1L, n))
+  if (is.factor(fold) || is.character(fold)) {
+    fold <- match(fold, unique(fold))
+  }
+  f <- as.vector(.cknum(fold, "fold", fn, scalar = FALSE))
+  if (length(f) != n) {
+    .ckstop(fn, "`fold` must have one value per observation, %d", n)
+  }
+  as.integer(match(f, sort(unique(f))))
 }

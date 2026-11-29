@@ -1,29 +1,3 @@
-# The area, and the cumulative gain and cost per row at the shares q,
-# of treating in order of priority s: g the effect scores, cs the costs.
-.pqcst <- function(g, cs, s, q) {
-  n <- length(g)
-  o <- order(s, decreasing = TRUE)
-  g <- g[o]
-  cs <- cs[o]
-  s <- s[o]
-  if (anyDuplicated(s)) {
-    len <- rle(s)$lengths
-    id <- rep(seq_along(len), len)
-    g <- rep(as.vector(rowsum(g, id)) / len, len)
-    cs <- rep(as.vector(rowsum(cs, id)) / len, len)
-  }
-  cg <- c(0, cumsum(g))
-  cc <- c(0, cumsum(cs))
-  x <- cc / cc[n + 1L]
-  y <- cg / cg[n + 1L]
-  area <- sum(diff(x) * (y[-1L] + y[-(n + 1L)]) / 2) - 0.5
-  nq <- q * n
-  k <- floor(nq + 1e-9)
-  h <- pmin(k + 1L, n)
-  c(area, (cg[k + 1L] + (nq - k) * g[h]) / n,
-    (cc[k + 1L] + (nq - k) * cs[h]) / n)
-}
-
 #' Budget and cost curves of a treatment rule
 #'
 #' Traces what a rule that treats rows in order of a priority gains as
@@ -225,4 +199,30 @@ plot.cstcrv <- function(x, by = c("cost", "share"), ...) {
   }
   graphics::segments(0, 0, end, tt[["gain"]], lty = 3)
   invisible(x)
+}
+
+# The area, and the cumulative gain and cost per row at the shares q,
+# of treating in order of priority s: g the effect scores, cs the costs.
+.pqcst <- function(g, cs, s, q) {
+  n <- length(g)
+  o <- order(s, decreasing = TRUE)
+  g <- g[o]
+  cs <- cs[o]
+  s <- s[o]
+  if (anyDuplicated(s)) {
+    len <- rle(s)$lengths
+    id <- rep(seq_along(len), len)
+    g <- rep(as.vector(rowsum(g, id)) / len, len)
+    cs <- rep(as.vector(rowsum(cs, id)) / len, len)
+  }
+  cg <- c(0, cumsum(g))
+  cc <- c(0, cumsum(cs))
+  x <- cc / cc[n + 1L]
+  y <- cg / cg[n + 1L]
+  area <- sum(diff(x) * (y[-1L] + y[-(n + 1L)]) / 2) - 0.5
+  nq <- q * n
+  k <- floor(nq + 1e-9)
+  h <- pmin(k + 1L, n)
+  c(area, (cg[k + 1L] + (nq - k) * g[h]) / n,
+    (cc[k + 1L] + (nq - k) * cs[h]) / n)
 }

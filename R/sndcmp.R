@@ -173,6 +173,55 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
   .sdout(y, r, per, start, type, mthd, pr)
 }
 
+#' @export
+print.sndcmp <- function(x, ...) {
+  cat("sndcmp: ", nrow(x[["comp"]]), " periods, period ", x[["per"]], ", ",
+      if (x[["mthd"]] == "stl") "STL" else "classical",
+      if (x[["type"]] == "mult") ", multiplicative" else ", additive",
+      "\nstrength: trend ", format(signif(x[["strength"]][["trend"]], 4)),
+      ", seasonal ", format(signif(x[["strength"]][["seasonal"]], 4)),
+      "\nseasonal figure:\n", sep = "")
+  f <- x[["figure"]]
+  print(stats::setNames(signif(f[["effect"]], 5), f[["season"]]))
+  invisible(x)
+}
+
+#' @rdname sndcmp
+#' @param x A `sndcmp` result.
+#' @param ... Passed to the base-graphics call that draws each panel.
+#' @inheritParams plotlrnz
+#' @details The plot draws four panels, the series, the trend, the
+#'   seasonal part and the remainder, and returns the components drawn.
+#' @export
+plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "sndcmp", "comp")
+  d <- x[["comp"]]
+  cl <- .pcols(1L, col, pal)
+  main <- .pmain(main, if (x[["mthd"]] == "stl") {
+    "Seasonal decomposition (STL)"
+  } else {
+    "Seasonal decomposition"
+  })
+  op <- graphics::par(c("mfrow", "bg", "las", "cex", "mar", "mgp"))
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::par(mfrow = c(4L, 1L))
+  .ppar(mar = c(2.2, 4.6, 1.6, 1))
+  nm <- c("y", "trend", "seasonal", "remainder")
+  lb <- c("Series", "Trend", "Seasonal", "Remainder")
+  for (k in 1:4) {
+    v <- d[[nm[k]]]
+    .pfrm(range(d[["t"]]), .prange(v), if (k == 1L) main else "", "",
+          lb[k], ...)
+    if (k == 4L) {
+      graphics::abline(h = if (x[["type"]] == "mult") 1 else 0, lty = 2,
+                       col = "#636363")
+    }
+    graphics::lines(d[["t"]], v, col = cl, lwd = 1.5,
+                    type = if (k == 4L) "h" else "l")
+  }
+  invisible(d[c("t", nm)])
+}
+
 #' The series: numbers, missing values allowed for the classical method
 #' only, positive for a multiplicative decomposition.
 #' @noRd
@@ -599,53 +648,4 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
     se <- vapply(seq_len(np), function(k) mean(se[pos == k]), 0)[pos]
   }
   list(trend = tr, seasonal = se, rw = rw)
-}
-
-#' @export
-print.sndcmp <- function(x, ...) {
-  cat("sndcmp: ", nrow(x[["comp"]]), " periods, period ", x[["per"]], ", ",
-      if (x[["mthd"]] == "stl") "STL" else "classical",
-      if (x[["type"]] == "mult") ", multiplicative" else ", additive",
-      "\nstrength: trend ", format(signif(x[["strength"]][["trend"]], 4)),
-      ", seasonal ", format(signif(x[["strength"]][["seasonal"]], 4)),
-      "\nseasonal figure:\n", sep = "")
-  f <- x[["figure"]]
-  print(stats::setNames(signif(f[["effect"]], 5), f[["season"]]))
-  invisible(x)
-}
-
-#' @rdname sndcmp
-#' @param x A `sndcmp` result.
-#' @param ... Passed to the base-graphics call that draws each panel.
-#' @inheritParams plotlrnz
-#' @details The plot draws four panels, the series, the trend, the
-#'   seasonal part and the remainder, and returns the components drawn.
-#' @export
-plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "sndcmp", "comp")
-  d <- x[["comp"]]
-  cl <- .pcols(1L, col, pal)
-  main <- .pmain(main, if (x[["mthd"]] == "stl") {
-    "Seasonal decomposition (STL)"
-  } else {
-    "Seasonal decomposition"
-  })
-  op <- graphics::par(c("mfrow", "bg", "las", "cex", "mar", "mgp"))
-  on.exit(graphics::par(op), add = TRUE)
-  graphics::par(mfrow = c(4L, 1L))
-  .ppar(mar = c(2.2, 4.6, 1.6, 1))
-  nm <- c("y", "trend", "seasonal", "remainder")
-  lb <- c("Series", "Trend", "Seasonal", "Remainder")
-  for (k in 1:4) {
-    v <- d[[nm[k]]]
-    .pfrm(range(d[["t"]]), .prange(v), if (k == 1L) main else "", "",
-          lb[k], ...)
-    if (k == 4L) {
-      graphics::abline(h = if (x[["type"]] == "mult") 1 else 0, lty = 2,
-                       col = "#636363")
-    }
-    graphics::lines(d[["t"]], v, col = cl, lwd = 1.5,
-                    type = if (k == 4L) "h" else "l")
-  }
-  invisible(d[c("t", nm)])
 }

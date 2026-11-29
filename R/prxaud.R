@@ -184,6 +184,14 @@ prxaud <- function(x, y, grp, drop = NULL, lrn = "forest", nfold = 5,
             class = "prxaud")
 }
 
+#' @export
+print.prxaud <- function(x, ...) {
+  cat(sprintf("prxaud: %d cases; the predictors recover `grp` with AUC %.4g\n",
+              x[["n"]], x[["auc"]]))
+  print(x[["tab"]], row.names = FALSE)
+  invisible(x)
+}
+
 #' The words naming the prediction of `y` without the columns `s` of the
 #' names `nm`, for the messages of prxaud().
 #' @keywords internal
@@ -328,12 +336,4 @@ prxaud <- function(x, y, grp, drop = NULL, lrn = "forest", nfold = 5,
   data.frame(brier = mean((p - y)^2), auc = .j2auc(p, y),
              gflag = gap(rep(TRUE, length(y))), gfpr = gap(y == 0),
              gfnr = -gap(y == 1))
-}
-
-#' @export
-print.prxaud <- function(x, ...) {
-  cat(sprintf("prxaud: %d cases; the predictors recover `grp` with AUC %.4g\n",
-              x[["n"]], x[["auc"]]))
-  print(x[["tab"]], row.names = FALSE)
-  invisible(x)
 }

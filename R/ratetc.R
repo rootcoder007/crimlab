@@ -1,25 +1,3 @@
-# AUTOC, Qini and the TOC at the shares q, from effect scores g and
-# priorities s; tied priorities share the mean of their scores.
-.pqrate <- function(g, s, q) {
-  n <- length(g)
-  o <- order(s, decreasing = TRUE)
-  g <- g[o]
-  s <- s[o]
-  if (anyDuplicated(s)) {
-    len <- rle(s)$lengths
-    id <- rep(seq_along(len), len)
-    g <- rep(as.vector(rowsum(g, id)) / len, len)
-  }
-  cs <- cumsum(g)
-  i <- seq_len(n)
-  ate <- cs[n] / n
-  toc <- cs / i - ate
-  nq <- q * n
-  k <- floor(nq + 1e-9)
-  num <- c(0, cs)[k + 1L] + (nq - k) * g[pmin(k + 1L, n)]
-  c(mean(toc), sum(i / n * toc) / n, num / nq - ate)
-}
-
 #' Rank-weighted average treatment effects: TOC, AUTOC and Qini
 #'
 #' Measures how well a prioritisation rule ranks the rows by their
@@ -208,4 +186,26 @@ plot.ratetc <- function(x, ...) {
   }
   graphics::abline(h = 0, lty = 3)
   invisible(x)
+}
+
+# AUTOC, Qini and the TOC at the shares q, from effect scores g and
+# priorities s; tied priorities share the mean of their scores.
+.pqrate <- function(g, s, q) {
+  n <- length(g)
+  o <- order(s, decreasing = TRUE)
+  g <- g[o]
+  s <- s[o]
+  if (anyDuplicated(s)) {
+    len <- rle(s)$lengths
+    id <- rep(seq_along(len), len)
+    g <- rep(as.vector(rowsum(g, id)) / len, len)
+  }
+  cs <- cumsum(g)
+  i <- seq_len(n)
+  ate <- cs[n] / n
+  toc <- cs / i - ate
+  nq <- q * n
+  k <- floor(nq + 1e-9)
+  num <- c(0, cs)[k + 1L] + (nq - k) * g[pmin(k + 1L, n)]
+  c(mean(toc), sum(i / n * toc) / n, num / nq - ate)
 }

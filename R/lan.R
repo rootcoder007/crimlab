@@ -524,6 +524,27 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
   structure(r, class = "bayord")
 }
 
+#' @export
+print.acatlg <- function(x, ...) {
+  .golprt(x, "acatlg")
+  invisible(x)
+}
+
+#' @export
+print.bayord <- function(x, ...) {
+  f <- x[["fit"]]
+  cat("bayord: ", if (identical(x[["fam"]], "acat")) {
+    "adjacent-category"
+  } else {
+    "cumulative"
+  }, " logit, ", x[["n"]], " rows, ", length(x[["lev"]]), " levels; ",
+  f[["chains"]], " chains of ", f[["iter"]], " draws after ", f[["warm"]],
+  ", acceptance ", format(signif(f[["acc"]], 3)),
+  if (f[["div"]] > 0) paste0(", ", f[["div"]], " divergent"), "\n", sep = "")
+  print(x[["coef"]], row.names = FALSE)
+  invisible(x)
+}
+
 # The ordered outcome and its covariates, checked as gologt() checks them:
 # x1 the design with a column of 1 first, yc the levels from 1, M their
 # number, pv 1 for a covariate held parallel.
@@ -1365,6 +1386,7 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
 .lanwv <- function(w, v) {
   unname(vapply(split(w[["w"]] * v[w[["j"]]], w[["fi"]]), sum, 0))
 }
+
 .lanwtv <- function(w, v) {
   unname(vapply(split(w[["w"]] * v[w[["i"]]], w[["fj"]]), sum, 0))
 }
@@ -1515,25 +1537,4 @@ bayord <- function(data, y, x, par = NULL, fam = c("acat", "cum"),
     .ckstop(f, "`w$i` and `w$j` must be unit numbers from 1 to %d", n)
   }
   list(i = i, j = j, w = w[["w"]])
-}
-
-#' @export
-print.acatlg <- function(x, ...) {
-  .golprt(x, "acatlg")
-  invisible(x)
-}
-
-#' @export
-print.bayord <- function(x, ...) {
-  f <- x[["fit"]]
-  cat("bayord: ", if (identical(x[["fam"]], "acat")) {
-    "adjacent-category"
-  } else {
-    "cumulative"
-  }, " logit, ", x[["n"]], " rows, ", length(x[["lev"]]), " levels; ",
-  f[["chains"]], " chains of ", f[["iter"]], " draws after ", f[["warm"]],
-  ", acceptance ", format(signif(f[["acc"]], 3)),
-  if (f[["div"]] > 0) paste0(", ", f[["div"]], " divergent"), "\n", sep = "")
-  print(x[["coef"]], row.names = FALSE)
-  invisible(x)
 }

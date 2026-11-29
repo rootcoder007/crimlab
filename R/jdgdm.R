@@ -130,6 +130,15 @@ jdgdm <- function(y, rel, risk, jhat, imp = NULL, cells = 100, alpha = 1,
             class = "jdgdm")
 }
 
+#' @export
+print.jdgdm <- function(x, ...) {
+  cat(sprintf("jdgdm: at release rate %.4g, alpha %g\n", x[["rj"]],
+              x[["alpha"]]))
+  print(x[["c"]])
+  print(x[["share"]])
+  invisible(x)
+}
+
 #' The four outcome rates of jdgdm().
 #' @noRd
 .j2dmc <- function(d, w, v, jh, m, cells, alpha, bins, rmax, rg) {
@@ -169,13 +178,4 @@ jdgdm <- function(y, rel, risk, jhat, imp = NULL, cells = 100, alpha = 1,
   dv <- rowsum(w * (jh - mj[match(b, kk)])^2, b)[, 1L] / sw
   data.frame(bin = kk, n = sw, risk = rowsum(w * m, b)[, 1L] / sw,
              mean = mj, sd = sqrt(dv), row.names = NULL)
-}
-
-#' @export
-print.jdgdm <- function(x, ...) {
-  cat(sprintf("jdgdm: at release rate %.4g, alpha %g\n", x[["rj"]],
-              x[["alpha"]]))
-  print(x[["c"]])
-  print(x[["share"]])
-  invisible(x)
 }

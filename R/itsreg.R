@@ -292,6 +292,57 @@ itsreg <- function(y, t = NULL, at, expo = NULL, seas = NULL, harm = 0,
   )
 }
 
+#' @export
+print.itsreg <- function(x, ...) {
+  cat("itsreg: ", x[["n"]], " periods, ",
+      switch(x[["mthd"]], ols = "least squares, Newey-West",
+             pw = "Prais-Winsten", poisson = "Poisson, Newey-West",
+             quasi = "quasi-Poisson"),
+      if (!is.na(x[["lag"]])) paste0(" (lag ", x[["lag"]], ")"),
+      if (!is.na(x[["rho"]])) paste0(" (rho ", format(x[["rho"]],
+                                                      digits = 3), ")"),
+      "; interruption after ", toString(format(x[["at"]])), "\n", sep = "")
+  d <- x[["coef"]]
+  d[-1L] <- lapply(d[-1L], signif, 5)
+  print(d, row.names = FALSE)
+  e <- x[["eff"]]
+  e[-(1:2)] <- lapply(e[-(1:2)], signif, 5)
+  cat(if (x[["mthd"]] %in% c("poisson", "quasi")) {
+    "rate ratio against the earlier trend, k periods after:\n"
+  } else {
+    "change against the earlier trend, k periods after:\n"
+  })
+  print(e, row.names = FALSE)
+  k <- x[["chk"]]
+  cat("residuals: Durbin-Watson ", format(k[["dw"]], digits = 4),
+      ", Ljung-Box ", format(k[["lb"]], digits = 4), " on ", k[["df"]],
+      " df, p ", format(k[["p"]], digits = 3), "\n", sep = "")
+  invisible(x)
+}
+
+#' @rdname itsreg
+#' @param x An `itsreg` result.
+#' @param ... Passed to the base-graphics call that draws the frame.
+#' @inheritParams plotlrnz
+#' @details The plot draws the series, the fitted values and, after the
+#'   first interruption, the counterfactual with its interval, with a
+#'   vertical line at each interruption, and returns what it drew.
+#' @export
+plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "itsreg", "fit")
+  d <- x[["fit"]]
+  n <- nrow(d)
+  po <- d[["t"]] > x[["at"]][1L]
+  na <- rep(NA_real_, n)
+  cf <- ifelse(po, d[["cf"]], NA_real_)
+  .pgrp(rep(d[["t"]], 3L), c(d[["y"]], d[["fit"]], cf),
+        rep(c("observed", "fitted", "counterfactual"), each = n),
+        .pmain(main, "Interrupted time series"), "Period", "", col, pal,
+        lo = c(na, na, ifelse(po, d[["cflo"]], NA_real_)),
+        hi = c(na, na, ifelse(po, d[["cfhi"]], NA_real_)),
+        vref = x[["at"]], where = "topleft", ...)
+}
+
 #' The series, periods, interruptions and exposures, checked.
 #' @noRd
 .itdat <- function(y, t, at, expo, ctl, cexpo, mthd, fn) {
@@ -606,55 +657,4 @@ itsreg <- function(y, t = NULL, at, expo = NULL, seas = NULL, harm = 0,
   list(chk = c(dw = sum(diff(r)^2) / ss, lb = lb, df = h,
                p = stats::pchisq(lb, h, lower.tail = FALSE)),
        acf = ac)
-}
-
-#' @export
-print.itsreg <- function(x, ...) {
-  cat("itsreg: ", x[["n"]], " periods, ",
-      switch(x[["mthd"]], ols = "least squares, Newey-West",
-             pw = "Prais-Winsten", poisson = "Poisson, Newey-West",
-             quasi = "quasi-Poisson"),
-      if (!is.na(x[["lag"]])) paste0(" (lag ", x[["lag"]], ")"),
-      if (!is.na(x[["rho"]])) paste0(" (rho ", format(x[["rho"]],
-                                                      digits = 3), ")"),
-      "; interruption after ", toString(format(x[["at"]])), "\n", sep = "")
-  d <- x[["coef"]]
-  d[-1L] <- lapply(d[-1L], signif, 5)
-  print(d, row.names = FALSE)
-  e <- x[["eff"]]
-  e[-(1:2)] <- lapply(e[-(1:2)], signif, 5)
-  cat(if (x[["mthd"]] %in% c("poisson", "quasi")) {
-    "rate ratio against the earlier trend, k periods after:\n"
-  } else {
-    "change against the earlier trend, k periods after:\n"
-  })
-  print(e, row.names = FALSE)
-  k <- x[["chk"]]
-  cat("residuals: Durbin-Watson ", format(k[["dw"]], digits = 4),
-      ", Ljung-Box ", format(k[["lb"]], digits = 4), " on ", k[["df"]],
-      " df, p ", format(k[["p"]], digits = 3), "\n", sep = "")
-  invisible(x)
-}
-
-#' @rdname itsreg
-#' @param x An `itsreg` result.
-#' @param ... Passed to the base-graphics call that draws the frame.
-#' @inheritParams plotlrnz
-#' @details The plot draws the series, the fitted values and, after the
-#'   first interruption, the counterfactual with its interval, with a
-#'   vertical line at each interruption, and returns what it drew.
-#' @export
-plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "itsreg", "fit")
-  d <- x[["fit"]]
-  n <- nrow(d)
-  po <- d[["t"]] > x[["at"]][1L]
-  na <- rep(NA_real_, n)
-  cf <- ifelse(po, d[["cf"]], NA_real_)
-  .pgrp(rep(d[["t"]], 3L), c(d[["y"]], d[["fit"]], cf),
-        rep(c("observed", "fitted", "counterfactual"), each = n),
-        .pmain(main, "Interrupted time series"), "Period", "", col, pal,
-        lo = c(na, na, ifelse(po, d[["cflo"]], NA_real_)),
-        hi = c(na, na, ifelse(po, d[["cfhi"]], NA_real_)),
-        vref = x[["at"]], where = "topleft", ...)
 }

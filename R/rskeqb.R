@@ -1,44 +1,5 @@
 # Risk-assessment family (rsk): reweighting to equal base rates.
 
-#' The table of a 0/1 forecast by group for eqbase(): one row per group.
-#' @noRd
-.rkgtab <- function(y, pred, g) {
-  r <- t(vapply(levels(g), function(l) {
-    i <- g == l
-    tp <- sum(i & pred == 1L & y == 1L)
-    fp <- sum(i & pred == 1L & y == 0L)
-    tn <- sum(i & pred == 0L & y == 0L)
-    fn <- sum(i & pred == 0L & y == 1L)
-    c(n = sum(i), base = (tp + fn) / sum(i), use = (tp + fp) / sum(i),
-      tpr = tp / (tp + fn), fpr = fp / (fp + tn), fnr = fn / (tp + fn),
-      ppv = tp / (tp + fp), npv = tn / (tn + fn), fpfn = fp / fn)
-  }, numeric(9)))
-  data.frame(group = levels(g), r, stringsAsFactors = FALSE, row.names = NULL)
-}
-
-#' The target base rate of eqbase(): `target`, the rate of group `ref`,
-#' or the pooled rate ps.
-#' @noRd
-.rkeqt <- function(target, ref, pg, ps, lev, fn) {
-  if (!is.null(target) && !is.null(ref)) {
-    .ckstop(fn, "give `target` or `ref`, not both")
-  }
-  if (!is.null(target)) {
-    ps <- .cknum(target, "target", fn)
-  } else if (!is.null(ref)) {
-    k <- if (length(ref) == 1L) match(as.character(ref), lev) else NA
-    if (is.na(k)) {
-      .ckstop(fn, "`ref` must be the label of one group")
-    }
-    ps <- pg[[k]]
-  }
-  if (ps <= 0 || ps >= 1) {
-    .ckstop(fn, "the target base rate must be strictly between 0 and 1, not %s",
-            format(ps))
-  }
-  ps
-}
-
 #' Case weights that give every group the same base rate
 #'
 #' A remedy applied before fitting (Berk 2019, secs. 6.4 and 7.3): weights
@@ -229,4 +190,43 @@ print.eqbase <- function(x, digits = 4, ...) {
     }
   }
   invisible(x)
+}
+
+#' The table of a 0/1 forecast by group for eqbase(): one row per group.
+#' @noRd
+.rkgtab <- function(y, pred, g) {
+  r <- t(vapply(levels(g), function(l) {
+    i <- g == l
+    tp <- sum(i & pred == 1L & y == 1L)
+    fp <- sum(i & pred == 1L & y == 0L)
+    tn <- sum(i & pred == 0L & y == 0L)
+    fn <- sum(i & pred == 0L & y == 1L)
+    c(n = sum(i), base = (tp + fn) / sum(i), use = (tp + fp) / sum(i),
+      tpr = tp / (tp + fn), fpr = fp / (fp + tn), fnr = fn / (tp + fn),
+      ppv = tp / (tp + fp), npv = tn / (tn + fn), fpfn = fp / fn)
+  }, numeric(9)))
+  data.frame(group = levels(g), r, stringsAsFactors = FALSE, row.names = NULL)
+}
+
+#' The target base rate of eqbase(): `target`, the rate of group `ref`,
+#' or the pooled rate ps.
+#' @noRd
+.rkeqt <- function(target, ref, pg, ps, lev, fn) {
+  if (!is.null(target) && !is.null(ref)) {
+    .ckstop(fn, "give `target` or `ref`, not both")
+  }
+  if (!is.null(target)) {
+    ps <- .cknum(target, "target", fn)
+  } else if (!is.null(ref)) {
+    k <- if (length(ref) == 1L) match(as.character(ref), lev) else NA
+    if (is.na(k)) {
+      .ckstop(fn, "`ref` must be the label of one group")
+    }
+    ps <- pg[[k]]
+  }
+  if (ps <= 0 || ps >= 1) {
+    .ckstop(fn, "the target base rate must be strictly between 0 and 1, not %s",
+            format(ps))
+  }
+  ps
 }

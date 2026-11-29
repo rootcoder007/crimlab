@@ -153,6 +153,26 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
   )
 }
 
+#' @export
+print.snapln <- function(x, ...) {
+  v <- x[["conc"]]
+  cat("snapln: ", v[["n"]], " of ", nrow(x[["pts"]]), " points on ",
+      sum(x[["cnt"]][["n"]] > 0), " of ", v[["segs"]], " lines", sep = "")
+  if (x[["out"]] > 0) cat("; ", x[["out"]], " beyond `maxd`", sep = "")
+  if (x[["miss"]] > 0) cat("; ", x[["miss"]], " missing", sep = "")
+  cat("\n")
+  if (v[["n"]] > 0) {
+    cat("distance: median ",
+        format(stats::median(x[["pts"]][["dist"]], na.rm = TRUE)), ", max ",
+        format(max(x[["pts"]][["dist"]], na.rm = TRUE)), "; ", x[["ties"]],
+        " points tied between lines\n",
+        format(signif(100 * v[["half"]], 3)),
+        "% of the lines hold half of the points; ",
+        format(signif(100 * v[["zero"]], 3)), "% hold none\n", sep = "")
+  }
+  invisible(x)
+}
+
 #' Longitude and latitude of the line vertices `s` and the points `p`
 #' (rows `ok`) projected by eqproj() about the centre of the vertices.
 #' @keywords internal
@@ -474,24 +494,4 @@ snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
   }
   c(segs = length(k), n = tot, half = sh(0.5), quarter = sh(0.25),
     zero = mean(k == 0))
-}
-
-#' @export
-print.snapln <- function(x, ...) {
-  v <- x[["conc"]]
-  cat("snapln: ", v[["n"]], " of ", nrow(x[["pts"]]), " points on ",
-      sum(x[["cnt"]][["n"]] > 0), " of ", v[["segs"]], " lines", sep = "")
-  if (x[["out"]] > 0) cat("; ", x[["out"]], " beyond `maxd`", sep = "")
-  if (x[["miss"]] > 0) cat("; ", x[["miss"]], " missing", sep = "")
-  cat("\n")
-  if (v[["n"]] > 0) {
-    cat("distance: median ",
-        format(stats::median(x[["pts"]][["dist"]], na.rm = TRUE)), ", max ",
-        format(max(x[["pts"]][["dist"]], na.rm = TRUE)), "; ", x[["ties"]],
-        " points tied between lines\n",
-        format(signif(100 * v[["half"]], 3)),
-        "% of the lines hold half of the points; ",
-        format(signif(100 * v[["zero"]], 3)), "% hold none\n", sep = "")
-  }
-  invisible(x)
 }

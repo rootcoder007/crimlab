@@ -162,54 +162,6 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
   .Call(C_clab_r_gtmp, p, q, hom, theta, rel, f)
 }
 
-#' gtmp() for a reference population of subpopulations (`w`): gtmp() of
-#' each column of `p` and `q`, mixed with the weights.
-#' @noRd
-.gtmpw <- function(p, q, hom, theta, rel, f, w) {
-  fn <- "gtmp"
-  ok <- is.numeric(w) && length(w) > 0L && !anyNA(w) && all(w > 0)
-  if (!ok || abs(sum(w) - 1) > 1e-9) {
-    .ckstop(fn, paste("`w` must be positive weights that sum to 1, one per",
-                      "subpopulation"))
-  }
-  th0 <- is.numeric(theta) && length(theta) == 1L && !is.na(theta) &&
-    theta == 0
-  if (!th0 || !is.null(rel)) {
-    .ckstop(fn, "`w` applies only with `theta = 0` and no `rel`")
-  }
-  ns <- length(w)
-  if (!is.matrix(p) || !is.numeric(p) || ncol(p) != ns || !nrow(p)) {
-    .ckstop(fn, paste("`p` must be a numeric matrix with one column per",
-                      "subpopulation (`w`)"))
-  }
-  okq <- is.null(q) || (is.matrix(q) && (is.numeric(q) || all(is.na(q))) &&
-                          identical(dim(q), dim(p)))
-  if (!okq) .ckstop(fn, "`q` must be NULL or a matrix of the shape of `p`")
-  col <- function(m, s) {
-    v <- as.vector(m[, s])
-    names(v) <- rownames(p)
-    v
-  }
-  rs <- lapply(seq_len(ns), function(s) {
-    .Call(C_clab_r_gtmp, col(p, s), if (!is.null(q)) col(q, s), hom, 0,
-          NULL, f)
-  })
-  lg <- vapply(rs, function(r) r[["log10mp"]], 0)
-  mix <- 0
-  for (s in seq_len(ns)) mix <- mix + w[[s]] * rs[[s]][["locus"]][["mp"]]
-  m <- max(lg)
-  e <- w * 10^(lg - m)
-  tot <- if (is.finite(m)) m + log10(sum(e)) else -Inf
-  sn <- names(w)
-  if (is.null(sn)) sn <- colnames(p)
-  if (is.null(sn)) sn <- as.character(seq_len(ns))
-  loc <- rs[[1L]][["locus"]]
-  loc[["mp"]] <- mix
-  list(locus = loc, log10mp = tot, log10lr = -tot,
-       sub = data.frame(sub = sn, w = as.vector(w), log10mp = lg,
-                        post = as.vector(e / sum(e))))
-}
-
 #' Log-likelihood-ratio cost
 #'
 #' Scores a set of likelihood ratios against the truth. Ratios from
@@ -307,4 +259,52 @@ cllr <- function(same, diff) {
 #' @export
 lrpost <- function(lr, prior) {
   .Call(C_clab_r_lrpost, lr, prior)
+}
+
+#' gtmp() for a reference population of subpopulations (`w`): gtmp() of
+#' each column of `p` and `q`, mixed with the weights.
+#' @noRd
+.gtmpw <- function(p, q, hom, theta, rel, f, w) {
+  fn <- "gtmp"
+  ok <- is.numeric(w) && length(w) > 0L && !anyNA(w) && all(w > 0)
+  if (!ok || abs(sum(w) - 1) > 1e-9) {
+    .ckstop(fn, paste("`w` must be positive weights that sum to 1, one per",
+                      "subpopulation"))
+  }
+  th0 <- is.numeric(theta) && length(theta) == 1L && !is.na(theta) &&
+    theta == 0
+  if (!th0 || !is.null(rel)) {
+    .ckstop(fn, "`w` applies only with `theta = 0` and no `rel`")
+  }
+  ns <- length(w)
+  if (!is.matrix(p) || !is.numeric(p) || ncol(p) != ns || !nrow(p)) {
+    .ckstop(fn, paste("`p` must be a numeric matrix with one column per",
+                      "subpopulation (`w`)"))
+  }
+  okq <- is.null(q) || (is.matrix(q) && (is.numeric(q) || all(is.na(q))) &&
+                          identical(dim(q), dim(p)))
+  if (!okq) .ckstop(fn, "`q` must be NULL or a matrix of the shape of `p`")
+  col <- function(m, s) {
+    v <- as.vector(m[, s])
+    names(v) <- rownames(p)
+    v
+  }
+  rs <- lapply(seq_len(ns), function(s) {
+    .Call(C_clab_r_gtmp, col(p, s), if (!is.null(q)) col(q, s), hom, 0,
+          NULL, f)
+  })
+  lg <- vapply(rs, function(r) r[["log10mp"]], 0)
+  mix <- 0
+  for (s in seq_len(ns)) mix <- mix + w[[s]] * rs[[s]][["locus"]][["mp"]]
+  m <- max(lg)
+  e <- w * 10^(lg - m)
+  tot <- if (is.finite(m)) m + log10(sum(e)) else -Inf
+  sn <- names(w)
+  if (is.null(sn)) sn <- colnames(p)
+  if (is.null(sn)) sn <- as.character(seq_len(ns))
+  loc <- rs[[1L]][["locus"]]
+  loc[["mp"]] <- mix
+  list(locus = loc, log10mp = tot, log10lr = -tot,
+       sub = data.frame(sub = sn, w = as.vector(w), log10mp = lg,
+                        post = as.vector(e / sum(e))))
 }

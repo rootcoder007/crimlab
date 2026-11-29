@@ -184,6 +184,13 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
             class = "flgcmp")
 }
 
+#' @export
+print.flgcmp <- function(x, ...) {
+  cat("flgcmp:", x[["n"]], "cases\n")
+  print(x[["tab"]], row.names = FALSE)
+  invisible(x)
+}
+
 #' Further scores as an n by m matrix (m = 0 for NULL).
 #' @noRd
 .j2more <- function(more, fn, n) {
@@ -275,11 +282,4 @@ flgcmp <- function(a, b, y, top = c(0.01, 0.05, 0.1, 0.25), obs = NULL,
     a = rate(fa), b = rate(fb),
     oboth = cnt(fa & fb), oaonly = cnt(fa & !fb), obonly = cnt(fb & !fa)
   )
-}
-
-#' @export
-print.flgcmp <- function(x, ...) {
-  cat("flgcmp:", x[["n"]], "cases\n")
-  print(x[["tab"]], row.names = FALSE)
-  invisible(x)
 }

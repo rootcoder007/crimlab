@@ -171,13 +171,6 @@ svmfit <- function(x, y, cost = 1, gamma = NULL, cw = NULL, w = NULL,
   o
 }
 
-#' The decision values of an svmfit object at the coded rows `z`.
-#' @noRd
-.svmdec <- function(object, z) {
-  m <- object$mdl
-  .Call(C_clab_r_svmp, m$x, seq_len(nrow(m$x)), m$coef, m$rho, m$gamma, z)
-}
-
 #' @rdname svmfit
 #' @export
 predict.svmfit <- function(object, newx, type = c("class", "dec"), ...) {
@@ -198,4 +191,11 @@ print.svmfit <- function(x, digits = 4L, ...) {
       " support vectors\n", sep = "")
   print(x$conf)
   invisible(x)
+}
+
+#' The decision values of an svmfit object at the coded rows `z`.
+#' @noRd
+.svmdec <- function(object, z) {
+  m <- object$mdl
+  .Call(C_clab_r_svmp, m$x, seq_len(nrow(m$x)), m$coef, m$rho, m$gamma, z)
 }

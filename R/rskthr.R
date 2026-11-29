@@ -3,152 +3,6 @@
 # above a cut and those at the cut with a probability, shared with
 # fairfr().
 
-#' The path of the rules "flag when s > t, and with probability q when
-#' s == t" of one group, in order of decreasing cut: vertex j (0 to m)
-#' flags the cases at the j highest distinct scores. Returns the distinct
-#' scores u (decreasing), the counts tp, fp and the reference count rr at
-#' each vertex, and the reference size mr.
-#' @noRd
-.rkgp <- function(s, y, crit) {
-  u <- sort(unique(s), decreasing = TRUE)
-  j <- match(s, u)
-  m <- length(u)
-  pos <- if (is.null(y)) tabulate(j, m) else tabulate(j[y == 1L], m)
-  neg <- if (is.null(y)) integer(m) else tabulate(j[y == 0L], m)
-  tp <- c(0, cumsum(pos))
-  fp <- c(0, cumsum(neg))
-  rr <- switch(crit, fpr = fp, tpr = tp, use = tp + fp)
-  list(u = u, tp = tp, fp = fp, rr = rr, mr = rr[m + 1L],
-       np = sum(pos), nn = sum(neg))
-}
-
-#' The positions tau along a path (vertex j at tau = j, linear between)
-#' where the reference count first and last equals k: lo = TRUE the first,
-#' FALSE the last. The count is non-decreasing in tau.
-#' @noRd
-.rktau <- function(p, k, lo) {
-  r <- p$rr
-  m <- length(r) - 1L
-  if (lo) {
-    j <- which(r >= k)[1L] - 1L
-    if (j == 0L || r[j + 1L] == k) {
-      return(j)
-    }
-    return(j - 1 + (k - r[j]) / (r[j + 1L] - r[j]))
-  }
-  j <- max(which(r <= k)) - 1L
-  if (j == m || r[j + 1L] == k) {
-    return(j)
-  }
-  j + (k - r[j + 1L]) / (r[j + 2L] - r[j + 1L])
-}
-
-#' The rule at position tau: cut t and probability q at the cut, with the
-#' counts tp and fp it gives (expected counts inside a segment).
-#' @noRd
-.rkrq <- function(p, tau) {
-  m <- length(p$u)
-  j <- floor(tau)
-  q <- tau - j
-  lin <- function(v) {
-    if (q == 0) v[j + 1L] else v[j + 1L] + q * (v[j + 2L] - v[j + 1L])
-  }
-  t <- if (j >= m) -Inf else p$u[j + 1L]
-  c(t = t, q = q, tp = lin(p$tp), fp = lin(p$fp))
-}
-
-#' The probability that each case is flagged under cut t, probability q.
-#' @noRd
-.rkprq <- function(s, t, q) {
-  as.numeric(s > t) + q * (s == t)
-}
-
-#' The table by group of a rule that flags case i with probability p_i,
-#' in expected counts.
-#' @noRd
-.rkgtw <- function(y, p, g) {
-  r <- t(vapply(levels(g), function(l) {
-    i <- g == l
-    n <- sum(i)
-    if (is.null(y)) {
-      return(c(n = n, base = NaN, use = sum(p[i]) / n, tpr = NaN, fpr = NaN,
-               fnr = NaN, ppv = NaN, npv = NaN, fpfn = NaN, fnn = NaN,
-               acc = NaN))
-    }
-    tp <- sum(p[i] * y[i])
-    fp <- sum(p[i] * (1 - y[i]))
-    fn <- sum((1 - p[i]) * y[i])
-    tn <- sum((1 - p[i]) * (1 - y[i]))
-    c(n = n, base = (tp + fn) / n, use = (tp + fp) / n, tpr = tp / (tp + fn),
-      fpr = fp / (fp + tn), fnr = fn / (tp + fn), ppv = tp / (tp + fp),
-      npv = tn / (tn + fn), fpfn = fp / fn, fnn = fn / n,
-      acc = (tp + tn) / n)
-  }, numeric(11)))
-  data.frame(group = levels(g), r, stringsAsFactors = FALSE, row.names = NULL)
-}
-
-#' The checked inputs of eqthr() and fairfr(): scores, outcomes (NULL
-#' allowed for crit "use" when ny), groups, and crit.
-#' @noRd
-.rkthra <- function(score, y, grp, crit, fn, ny = TRUE) {
-  s <- .rkscr(score, "score", fn)
-  n <- length(s)
-  if (is.null(y) && !(ny && crit == "use")) {
-    .ckstop(fn, "`y` must be given for crit = \"%s\"", crit)
-  }
-  if (!is.null(y)) {
-    y <- .rkbin(y, "y", fn, n)
-  }
-  if (is.null(grp)) {
-    .ckstop(fn, "`grp` must be a vector of labels, one per case")
-  }
-  g <- .rkgrp(grp, fn, n)
-  if (!is.null(y) && crit != "use") {
-    vs <- switch(crit, fpr = 0L, tpr = , opp = 1L, 0:1)
-    for (v in vs) {
-      hit <- tapply(y == v, g, any)
-      if (!all(hit)) {
-        .ckstop(fn, "group %s has no case with y = %d: its %s is undefined",
-                levels(g)[!hit][1L], v, if (v == 0L) "fpr" else "tpr")
-      }
-    }
-  }
-  list(s = s, y = y, g = g, n = n)
-}
-
-#' The target rate of each group: one number for all, or one per group
-#' (in the order of the groups, or named by them); the default is the rate
-#' of the one rule "score > cut" over all cases.
-#' @noRd
-.rkthrt <- function(target, cut, a, crit, fn) {
-  lev <- levels(a$g)
-  if (is.null(target)) {
-    f <- as.numeric(a$s > cut)
-    target <- switch(crit,
-      fpr = sum(f * (1 - a$y)) / sum(1 - a$y),
-      tpr = sum(f * a$y) / sum(a$y),
-      use = mean(f)
-    )
-  }
-  v <- .cknum(target, "target", fn, scalar = FALSE, min = 0, max = 1)
-  if (length(v) == 1L) {
-    return(rep(v, length(lev)))
-  }
-  if (length(v) != length(lev)) {
-    .ckstop(fn, "`target` must be one rate or one per group (%d), not %d",
-            length(lev), length(v))
-  }
-  nm <- names(target)
-  if (!is.null(nm)) {
-    k <- match(lev, nm)
-    if (anyNA(k)) {
-      .ckstop(fn, "`target` has no rate for group %s", lev[is.na(k)][1L])
-    }
-    v <- v[k]
-  }
-  v
-}
-
 #' Cut-offs by group for a common error rate or stated detention rates
 #'
 #' A remedy applied after fitting: for each group, the rule on a given
@@ -389,29 +243,6 @@ eqthr <- function(score, y = NULL, grp = NULL,
   out
 }
 
-#' The cut and probability of each group for stated rates.
-#' @noRd
-.rkeqr <- function(a, ix, tg, crit) {
-  t(vapply(seq_along(ix), function(k) {
-    i <- ix[[k]]
-    yi <- if (is.null(a$y)) NULL else a$y[i]
-    pt <- .rkgp(a$s[i], yi, crit)
-    v <- .rkrq(pt, .rktau(pt, .rkrk(tg[k] * pt$mr, pt$mr), crit == "tpr"))
-    c(v[["t"]], v[["q"]])
-  }, numeric(2)))
-}
-
-#' The expected cost per case of flag probabilities p (false positives
-#' plus ratio times false negatives), that of the groups' own least-cost
-#' cuts, and the difference.
-#' @noRd
-.rkcost <- function(y, p, rs, ratio) {
-  n <- length(y)
-  con <- (sum(p * (1 - y)) + ratio * sum((1 - p) * y)) / n
-  unc <- .rkunc(rs, ratio) / n
-  data.frame(con = con, unc = unc, price = con - unc)
-}
-
 #' @param x A result of `eqthr()`.
 #' @param digits The number of significant digits printed.
 #' @param ... Not used.
@@ -435,4 +266,173 @@ print.eqthr <- function(x, digits = 4, ...) {
     print(x$cost, digits = digits, row.names = FALSE)
   }
   invisible(x)
+}
+
+#' The path of the rules "flag when s > t, and with probability q when
+#' s == t" of one group, in order of decreasing cut: vertex j (0 to m)
+#' flags the cases at the j highest distinct scores. Returns the distinct
+#' scores u (decreasing), the counts tp, fp and the reference count rr at
+#' each vertex, and the reference size mr.
+#' @noRd
+.rkgp <- function(s, y, crit) {
+  u <- sort(unique(s), decreasing = TRUE)
+  j <- match(s, u)
+  m <- length(u)
+  pos <- if (is.null(y)) tabulate(j, m) else tabulate(j[y == 1L], m)
+  neg <- if (is.null(y)) integer(m) else tabulate(j[y == 0L], m)
+  tp <- c(0, cumsum(pos))
+  fp <- c(0, cumsum(neg))
+  rr <- switch(crit, fpr = fp, tpr = tp, use = tp + fp)
+  list(u = u, tp = tp, fp = fp, rr = rr, mr = rr[m + 1L],
+       np = sum(pos), nn = sum(neg))
+}
+
+#' The positions tau along a path (vertex j at tau = j, linear between)
+#' where the reference count first and last equals k: lo = TRUE the first,
+#' FALSE the last. The count is non-decreasing in tau.
+#' @noRd
+.rktau <- function(p, k, lo) {
+  r <- p$rr
+  m <- length(r) - 1L
+  if (lo) {
+    j <- which(r >= k)[1L] - 1L
+    if (j == 0L || r[j + 1L] == k) {
+      return(j)
+    }
+    return(j - 1 + (k - r[j]) / (r[j + 1L] - r[j]))
+  }
+  j <- max(which(r <= k)) - 1L
+  if (j == m || r[j + 1L] == k) {
+    return(j)
+  }
+  j + (k - r[j + 1L]) / (r[j + 2L] - r[j + 1L])
+}
+
+#' The rule at position tau: cut t and probability q at the cut, with the
+#' counts tp and fp it gives (expected counts inside a segment).
+#' @noRd
+.rkrq <- function(p, tau) {
+  m <- length(p$u)
+  j <- floor(tau)
+  q <- tau - j
+  lin <- function(v) {
+    if (q == 0) v[j + 1L] else v[j + 1L] + q * (v[j + 2L] - v[j + 1L])
+  }
+  t <- if (j >= m) -Inf else p$u[j + 1L]
+  c(t = t, q = q, tp = lin(p$tp), fp = lin(p$fp))
+}
+
+#' The probability that each case is flagged under cut t, probability q.
+#' @noRd
+.rkprq <- function(s, t, q) {
+  as.numeric(s > t) + q * (s == t)
+}
+
+#' The table by group of a rule that flags case i with probability p_i,
+#' in expected counts.
+#' @noRd
+.rkgtw <- function(y, p, g) {
+  r <- t(vapply(levels(g), function(l) {
+    i <- g == l
+    n <- sum(i)
+    if (is.null(y)) {
+      return(c(n = n, base = NaN, use = sum(p[i]) / n, tpr = NaN, fpr = NaN,
+               fnr = NaN, ppv = NaN, npv = NaN, fpfn = NaN, fnn = NaN,
+               acc = NaN))
+    }
+    tp <- sum(p[i] * y[i])
+    fp <- sum(p[i] * (1 - y[i]))
+    fn <- sum((1 - p[i]) * y[i])
+    tn <- sum((1 - p[i]) * (1 - y[i]))
+    c(n = n, base = (tp + fn) / n, use = (tp + fp) / n, tpr = tp / (tp + fn),
+      fpr = fp / (fp + tn), fnr = fn / (tp + fn), ppv = tp / (tp + fp),
+      npv = tn / (tn + fn), fpfn = fp / fn, fnn = fn / n,
+      acc = (tp + tn) / n)
+  }, numeric(11)))
+  data.frame(group = levels(g), r, stringsAsFactors = FALSE, row.names = NULL)
+}
+
+#' The checked inputs of eqthr() and fairfr(): scores, outcomes (NULL
+#' allowed for crit "use" when ny), groups, and crit.
+#' @noRd
+.rkthra <- function(score, y, grp, crit, fn, ny = TRUE) {
+  s <- .rkscr(score, "score", fn)
+  n <- length(s)
+  if (is.null(y) && !(ny && crit == "use")) {
+    .ckstop(fn, "`y` must be given for crit = \"%s\"", crit)
+  }
+  if (!is.null(y)) {
+    y <- .rkbin(y, "y", fn, n)
+  }
+  if (is.null(grp)) {
+    .ckstop(fn, "`grp` must be a vector of labels, one per case")
+  }
+  g <- .rkgrp(grp, fn, n)
+  if (!is.null(y) && crit != "use") {
+    vs <- switch(crit, fpr = 0L, tpr = , opp = 1L, 0:1)
+    for (v in vs) {
+      hit <- tapply(y == v, g, any)
+      if (!all(hit)) {
+        .ckstop(fn, "group %s has no case with y = %d: its %s is undefined",
+                levels(g)[!hit][1L], v, if (v == 0L) "fpr" else "tpr")
+      }
+    }
+  }
+  list(s = s, y = y, g = g, n = n)
+}
+
+#' The target rate of each group: one number for all, or one per group
+#' (in the order of the groups, or named by them); the default is the rate
+#' of the one rule "score > cut" over all cases.
+#' @noRd
+.rkthrt <- function(target, cut, a, crit, fn) {
+  lev <- levels(a$g)
+  if (is.null(target)) {
+    f <- as.numeric(a$s > cut)
+    target <- switch(crit,
+      fpr = sum(f * (1 - a$y)) / sum(1 - a$y),
+      tpr = sum(f * a$y) / sum(a$y),
+      use = mean(f)
+    )
+  }
+  v <- .cknum(target, "target", fn, scalar = FALSE, min = 0, max = 1)
+  if (length(v) == 1L) {
+    return(rep(v, length(lev)))
+  }
+  if (length(v) != length(lev)) {
+    .ckstop(fn, "`target` must be one rate or one per group (%d), not %d",
+            length(lev), length(v))
+  }
+  nm <- names(target)
+  if (!is.null(nm)) {
+    k <- match(lev, nm)
+    if (anyNA(k)) {
+      .ckstop(fn, "`target` has no rate for group %s", lev[is.na(k)][1L])
+    }
+    v <- v[k]
+  }
+  v
+}
+
+#' The cut and probability of each group for stated rates.
+#' @noRd
+.rkeqr <- function(a, ix, tg, crit) {
+  t(vapply(seq_along(ix), function(k) {
+    i <- ix[[k]]
+    yi <- if (is.null(a$y)) NULL else a$y[i]
+    pt <- .rkgp(a$s[i], yi, crit)
+    v <- .rkrq(pt, .rktau(pt, .rkrk(tg[k] * pt$mr, pt$mr), crit == "tpr"))
+    c(v[["t"]], v[["q"]])
+  }, numeric(2)))
+}
+
+#' The expected cost per case of flag probabilities p (false positives
+#' plus ratio times false negatives), that of the groups' own least-cost
+#' cuts, and the difference.
+#' @noRd
+.rkcost <- function(y, p, rs, ratio) {
+  n <- length(y)
+  con <- (sum(p * (1 - y)) + ratio * sum((1 - p) * y)) / n
+  unc <- .rkunc(rs, ratio) / n
+  data.frame(con = con, unc = unc, price = con - unc)
 }

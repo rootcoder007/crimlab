@@ -155,6 +155,17 @@ catcal <- function(y = NULL, d = NULL, tau, m = NULL, ps = NULL,
          y - m, tb, lv)
 }
 
+#' @rdname catcal
+#' @param x A result of `catcal()`.
+#' @param ... Not used.
+#' @export
+print.catcal <- function(x, ...) {
+  cat("catcal: calibration of predicted effects, ", x[["n"]],
+      " rows; one-sided p-values, HC3\n", sep = "")
+  print(x[["coef"]], row.names = FALSE, digits = 4)
+  invisible(x)
+}
+
 # The calibration regression of r on the two columns of z, no intercept.
 .pqcal <- function(fn, z, r, tb, lv) {
   n <- nrow(z)
@@ -169,15 +180,4 @@ catcal <- function(y = NULL, d = NULL, tau, m = NULL, ps = NULL,
                    stringsAsFactors = FALSE, row.names = NULL)
   structure(list(coef = cf, vcov = f$vcov, n = n, df = f$df, tbar = tb,
                  level = lv), class = "catcal")
-}
-
-#' @rdname catcal
-#' @param x A result of `catcal()`.
-#' @param ... Not used.
-#' @export
-print.catcal <- function(x, ...) {
-  cat("catcal: calibration of predicted effects, ", x[["n"]],
-      " rows; one-sided p-values, HC3\n", sep = "")
-  print(x[["coef"]], row.names = FALSE, digits = 4)
-  invisible(x)
 }

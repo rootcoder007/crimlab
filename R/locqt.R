@@ -172,6 +172,44 @@ locqt <- function(area, type = NULL, w = NULL, ref = NULL, pop = NULL,
   )
 }
 
+#' @export
+print.locqt <- function(x, ...) {
+  d <- dim(x[["lq"]])
+  cat("locqt: ", d[1L], " areas by ", d[2L], " types, ",
+      format(sum(x[["n"]])), " events",
+      switch(x[["base"]], ref = "; reference shares from `ref`",
+             pop = "; against the areas' shares of `pop`", ""),
+      "\n", sep = "")
+  if (x[["miss"]] > 0) {
+    cat(format(x[["miss"]]), " events left out for a missing label\n",
+        sep = "")
+  }
+  print(round(x[["lq"]], 3))
+  t <- x[["tab"]]
+  cat(sum(t[["lo"]] > 1, na.rm = TRUE), " cells above 1 and ",
+      sum(t[["hi"]] < 1, na.rm = TRUE), " below at the ",
+      format(100 * x[["level"]]), "% level (", x[["ci"]], " intervals); ",
+      sum(t[["small"]]), " with an expected count below 5\n", sep = "")
+  invisible(x)
+}
+
+#' @rdname locqt
+#' @param x A `locqt` result.
+#' @param ... Passed to [graphics::image()].
+#' @inheritParams plotlrnz
+#' @details The plot is a heat map of the log quotients (areas down, types
+#'   across), each cell labelled with its quotient, and returns what it
+#'   drew.
+#' @export
+plot.locqt <- function(x, ..., main = NULL, pal = NULL) {
+  .pck(x, "locqt", "lq")
+  q <- x[["lq"]]
+  l <- log2(q)
+  l[!is.finite(l)] <- NA_real_
+  .pmat(l, .pmain(main, "Location quotient"), "Type", "", div = TRUE,
+        lab = round(q, 2), pal = pal, ...)
+}
+
 #' The table of areas by types given as a matrix, a 2-d table or a data
 #' frame of numeric columns: counts from 0, with names for both margins.
 #' @noRd
@@ -290,42 +328,4 @@ locqt <- function(area, type = NULL, w = NULL, ref = NULL, pop = NULL,
     r[k] <- stats::qbeta(a, x[k], m[k] - x[k] + 1)
   }
   r
-}
-
-#' @export
-print.locqt <- function(x, ...) {
-  d <- dim(x[["lq"]])
-  cat("locqt: ", d[1L], " areas by ", d[2L], " types, ",
-      format(sum(x[["n"]])), " events",
-      switch(x[["base"]], ref = "; reference shares from `ref`",
-             pop = "; against the areas' shares of `pop`", ""),
-      "\n", sep = "")
-  if (x[["miss"]] > 0) {
-    cat(format(x[["miss"]]), " events left out for a missing label\n",
-        sep = "")
-  }
-  print(round(x[["lq"]], 3))
-  t <- x[["tab"]]
-  cat(sum(t[["lo"]] > 1, na.rm = TRUE), " cells above 1 and ",
-      sum(t[["hi"]] < 1, na.rm = TRUE), " below at the ",
-      format(100 * x[["level"]]), "% level (", x[["ci"]], " intervals); ",
-      sum(t[["small"]]), " with an expected count below 5\n", sep = "")
-  invisible(x)
-}
-
-#' @rdname locqt
-#' @param x A `locqt` result.
-#' @param ... Passed to [graphics::image()].
-#' @inheritParams plotlrnz
-#' @details The plot is a heat map of the log quotients (areas down, types
-#'   across), each cell labelled with its quotient, and returns what it
-#'   drew.
-#' @export
-plot.locqt <- function(x, ..., main = NULL, pal = NULL) {
-  .pck(x, "locqt", "lq")
-  q <- x[["lq"]]
-  l <- log2(q)
-  l[!is.finite(l)] <- NA_real_
-  .pmat(l, .pmain(main, "Location quotient"), "Type", "", div = TRUE,
-        lab = round(q, 2), pal = pal, ...)
 }

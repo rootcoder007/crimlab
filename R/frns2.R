@@ -379,28 +379,6 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
   c(r, pair = .dbpair(m, nv))
 }
 
-#' The chance of a matching pair among n profiles of probability m: the
-#' product exactly up to 1e7 profiles, then three terms of its series.
-#' @noRd
-.dbpair <- function(m, n) {
-  if (n != floor(n)) return(NA_real_)
-  if (n < 2) return(0)
-  if ((n - 1) * m >= 1) return(1)
-  if (n > 1e7) {
-    s1 <- n * (n - 1) / 2
-    s2 <- (n - 1) * n * (2 * n - 1) / 6
-    return(-expm1(-(m * s1 + m^2 * s2 / 2 + m^3 * s1^2 / 3)))
-  }
-  s <- 0
-  k <- 1
-  while (k <= n - 1) {
-    e <- min(n - 1, k + 999999)
-    s <- s + sum(log1p(-m * seq(k, e)))
-    k <- e + 1
-  }
-  -expm1(s)
-}
-
 #' Log-likelihood-ratio cost after recalibration
 #'
 #' Splits the cost of a set of likelihood ratios into `min`, their cost after
@@ -602,4 +580,26 @@ eceplt <- function(same, diff, lo = seq(-2.5, 2.5, by = 0.05), ...) {
   graphics::legend("topleft", c("reported", "calibrated", "always 1"),
                    lty = 1:3, bty = "n")
   invisible(out)
+}
+
+#' The chance of a matching pair among n profiles of probability m: the
+#' product exactly up to 1e7 profiles, then three terms of its series.
+#' @noRd
+.dbpair <- function(m, n) {
+  if (n != floor(n)) return(NA_real_)
+  if (n < 2) return(0)
+  if ((n - 1) * m >= 1) return(1)
+  if (n > 1e7) {
+    s1 <- n * (n - 1) / 2
+    s2 <- (n - 1) * n * (2 * n - 1) / 6
+    return(-expm1(-(m * s1 + m^2 * s2 / 2 + m^3 * s1^2 / 3)))
+  }
+  s <- 0
+  k <- 1
+  while (k <= n - 1) {
+    e <- min(n - 1, k + 999999)
+    s <- s + sum(log1p(-m * seq(k, e)))
+    k <- e + 1
+  }
+  -expm1(s)
 }

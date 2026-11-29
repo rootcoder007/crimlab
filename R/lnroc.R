@@ -189,30 +189,6 @@ lnroc <- function(
   .lnext(r, prev)
 }
 
-#' The columns of Liu, Kafadar, Garrett and Yaffe (2021): d', DPP and, with
-#' prev, the predictive values of each ROC point; the mean DPP per
-#' procedure.
-#' @noRd
-.lnext <- function(r, prev) {
-  d <- r[["roc"]]
-  hr <- d[["hr"]]
-  fa <- d[["far"]]
-  d[["dprime"]] <- stats::qnorm(hr) - stats::qnorm(fa)
-  d[["dpp"]] <- 1 - hr + fa
-  if (!is.null(prev)) {
-    d[["ppv"]] <- hr * prev / (hr * prev + fa * (1 - prev))
-    d[["npv"]] <- (1 - fa) * (1 - prev) /
-      ((1 - hr) * prev + (1 - fa) * (1 - prev))
-  }
-  s <- r[["pauc"]]
-  pr <- if (is.null(d[["proc"]])) rep(1L, nrow(d)) else d[["proc"]]
-  up <- if (is.null(s[["proc"]])) 1L else s[["proc"]]
-  s[["dpp"]] <- vapply(up, function(u) mean(d[["dpp"]][pr == u]), 0)
-  r[["roc"]] <- d
-  r[["pauc"]] <- s
-  r
-}
-
 #' @export
 print.lnroc <- function(x, ...) {
   cat(
@@ -337,4 +313,28 @@ print.lnsize <- function(x, ...) {
   )
   print(s)
   invisible(x)
+}
+
+#' The columns of Liu, Kafadar, Garrett and Yaffe (2021): d', DPP and, with
+#' prev, the predictive values of each ROC point; the mean DPP per
+#' procedure.
+#' @noRd
+.lnext <- function(r, prev) {
+  d <- r[["roc"]]
+  hr <- d[["hr"]]
+  fa <- d[["far"]]
+  d[["dprime"]] <- stats::qnorm(hr) - stats::qnorm(fa)
+  d[["dpp"]] <- 1 - hr + fa
+  if (!is.null(prev)) {
+    d[["ppv"]] <- hr * prev / (hr * prev + fa * (1 - prev))
+    d[["npv"]] <- (1 - fa) * (1 - prev) /
+      ((1 - hr) * prev + (1 - fa) * (1 - prev))
+  }
+  s <- r[["pauc"]]
+  pr <- if (is.null(d[["proc"]])) rep(1L, nrow(d)) else d[["proc"]]
+  up <- if (is.null(s[["proc"]])) 1L else s[["proc"]]
+  s[["dpp"]] <- vapply(up, function(u) mean(d[["dpp"]][pr == u]), 0)
+  r[["roc"]] <- d
+  r[["pauc"]] <- s
+  r
 }

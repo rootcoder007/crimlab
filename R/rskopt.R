@@ -161,6 +161,17 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
   out
 }
 
+#' @param x A result of `optbs()`.
+#' @param digits The number of significant digits printed.
+#' @param ... Not used.
+#' @rdname optbs
+#' @export
+print.optbs <- function(x, digits = 4, ...) {
+  cat(sprintf("Bootstrap optimism, %d of %d resamples\n", x$nok, x$nboot))
+  print(x$perf, digits = digits, row.names = FALSE)
+  invisible(x)
+}
+
 #' The callbacks of optbs(): the fit and the measures on the rows the core
 #' passes (NULL for the data), and `nm()`, the names of the measures.
 #' @keywords internal
@@ -214,15 +225,4 @@ optbs <- function(fit, perf, data, nboot = 200, seed = NULL) {
     names(v) <- if (length(v) == 1L) "perf" else paste0("p", seq_along(v))
   }
   v
-}
-
-#' @param x A result of `optbs()`.
-#' @param digits The number of significant digits printed.
-#' @param ... Not used.
-#' @rdname optbs
-#' @export
-print.optbs <- function(x, digits = 4, ...) {
-  cat(sprintf("Bootstrap optimism, %d of %d resamples\n", x$nok, x$nboot))
-  print(x$perf, digits = digits, row.names = FALSE)
-  invisible(x)
 }

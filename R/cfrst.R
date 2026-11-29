@@ -1,65 +1,3 @@
-# The causal forest of the kernel (src/cfr.cpp) on residuals, or with
-# dr = NULL the regression forest of the effect scores yr; and its
-# effects and variances at new rows.
-.pqcfr <- function(fn, x, yr, dr, par) {
-  f <- .Call(C_clab_r_cfrfit, x, as.numeric(yr),
-             if (is.null(dr)) NULL else as.numeric(dr), as.numeric(par))
-  if (is.null(f)) .ckstop(fn, "the forest could not be grown on %d rows",
-                          nrow(x))
-  f
-}
-
-.pqcfp <- function(fn, f, x) {
-  r <- .Call(C_clab_r_cfrprd, f, x)
-  if (is.null(r)) {
-    .ckstop(fn, "the stored forest does not match the columns of `newx`")
-  }
-  r
-}
-
-# Depth-weighted split frequencies, as the variable importance of 'grf':
-# cnt a 4 x p matrix of split counts at depths 1 to 4.
-.pqimp <- function(cnt) {
-  fr <- cnt / pmax(1, rowSums(cnt))
-  wt <- seq_len(nrow(cnt))^-2
-  as.vector(crossprod(fr, wt)) / sum(wt)
-}
-
-# One fold of cfrst(): nuisances from forests on the training rows (out
-# of bag there, predicted on the held-out rows), then the causal forest;
-# with g (effect scores) the regression forest of g instead.
-.pqcf1 <- function(fn, y, d, x, tr, m, ps, a, k, g) {
-  te <- !tr
-  xt <- x[tr, , drop = FALSE]
-  par <- c(a$ntree, a$mtry, a$minnode, a$frac, a$hon, a$imb,
-           a$seed + 1000 + k)
-  if (!is.null(g)) {
-    f <- .pqcfr(fn, xt, g[tr], NULL, par)
-    return(list(fit = f, te = .pqcfp(fn, f, x[te, , drop = FALSE])))
-  }
-  if (is.null(m)) {
-    nu <- function(v) {
-      r <- rfor(xt, v[tr], newx = x[te, , drop = FALSE], ntree = a$ntree,
-                mtry = a$mtry, seed = a$seed + k)
-      ob <- r$oob
-      ob[!is.finite(ob)] <- mean(v[tr])
-      list(tr = ob, te = r$pred)
-    }
-    fm <- nu(y)
-    fe <- nu(d)
-    clp <- function(e) pmin(pmax(e, a$trim), 1 - a$trim)
-    m <- numeric(length(y))
-    ps <- m
-    m[tr] <- fm$tr
-    m[te] <- fm$te
-    ps[tr] <- clp(fe$tr)
-    ps[te] <- clp(fe$te)
-  }
-  f <- .pqcfr(fn, xt, y[tr] - m[tr], d[tr] - ps[tr], par)
-  list(fit = f, te = .pqcfp(fn, f, x[te, , drop = FALSE]), m = m[te],
-       ps = ps[te])
-}
-
 #' Causal forest with cross-fitted effects
 #'
 #' Estimates the conditional average treatment effect \eqn{\tau(x)}{
@@ -352,6 +290,84 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
   .pqcfo(y, d, tv, pr, nw, cnt, fold, colnames(x), sc, lv)
 }
 
+#' @rdname cfrst
+#' @param ... Not used.
+#' @export
+print.cfrst <- function(x, ...) {
+  cat("cfrst: ", if (x[["mthd"]] == "rlearner") "causal" else
+        "doubly robust regression", " forest, ", length(x[["tau"]]),
+      " rows in ", max(x[["fold"]]), " folds\n", sep = "")
+  cat("effects: ", paste(format(stats::quantile(x[["tau"]],
+                                                c(0, 0.25, 0.5, 0.75, 1),
+                                                na.rm = TRUE),
+                                digits = 4), collapse = " "),
+      " (min, quartiles, max)\n", sep = "")
+  print(x[["ate"]], row.names = FALSE, digits = 4)
+  invisible(x)
+}
+
+# The causal forest of the kernel (src/cfr.cpp) on residuals, or with
+# dr = NULL the regression forest of the effect scores yr; and its
+# effects and variances at new rows.
+.pqcfr <- function(fn, x, yr, dr, par) {
+  f <- .Call(C_clab_r_cfrfit, x, as.numeric(yr),
+             if (is.null(dr)) NULL else as.numeric(dr), as.numeric(par))
+  if (is.null(f)) .ckstop(fn, "the forest could not be grown on %d rows",
+                          nrow(x))
+  f
+}
+
+.pqcfp <- function(fn, f, x) {
+  r <- .Call(C_clab_r_cfrprd, f, x)
+  if (is.null(r)) {
+    .ckstop(fn, "the stored forest does not match the columns of `newx`")
+  }
+  r
+}
+
+# Depth-weighted split frequencies, as the variable importance of 'grf':
+# cnt a 4 x p matrix of split counts at depths 1 to 4.
+.pqimp <- function(cnt) {
+  fr <- cnt / pmax(1, rowSums(cnt))
+  wt <- seq_len(nrow(cnt))^-2
+  as.vector(crossprod(fr, wt)) / sum(wt)
+}
+
+# One fold of cfrst(): nuisances from forests on the training rows (out
+# of bag there, predicted on the held-out rows), then the causal forest;
+# with g (effect scores) the regression forest of g instead.
+.pqcf1 <- function(fn, y, d, x, tr, m, ps, a, k, g) {
+  te <- !tr
+  xt <- x[tr, , drop = FALSE]
+  par <- c(a$ntree, a$mtry, a$minnode, a$frac, a$hon, a$imb,
+           a$seed + 1000 + k)
+  if (!is.null(g)) {
+    f <- .pqcfr(fn, xt, g[tr], NULL, par)
+    return(list(fit = f, te = .pqcfp(fn, f, x[te, , drop = FALSE])))
+  }
+  if (is.null(m)) {
+    nu <- function(v) {
+      r <- rfor(xt, v[tr], newx = x[te, , drop = FALSE], ntree = a$ntree,
+                mtry = a$mtry, seed = a$seed + k)
+      ob <- r$oob
+      ob[!is.finite(ob)] <- mean(v[tr])
+      list(tr = ob, te = r$pred)
+    }
+    fm <- nu(y)
+    fe <- nu(d)
+    clp <- function(e) pmin(pmax(e, a$trim), 1 - a$trim)
+    m <- numeric(length(y))
+    ps <- m
+    m[tr] <- fm$tr
+    m[te] <- fm$te
+    ps[tr] <- clp(fe$tr)
+    ps[te] <- clp(fe$te)
+  }
+  f <- .pqcfr(fn, xt, y[tr] - m[tr], d[tr] - ps[tr], par)
+  list(fit = f, te = .pqcfp(fn, f, x[te, , drop = FALSE]), m = m[te],
+       ps = ps[te])
+}
+
 # The outcome and treatment of cfrst(), or its effect scores g.
 .pqcfy <- function(fn, y, d, score, m, ps) {
   if (!is.null(score)) {
@@ -441,20 +457,4 @@ cfrst <- function(y = NULL, d = NULL, x, fold, m = NULL, ps = NULL,
     out$new <- data.frame(tau = nw[, 1L], var = nw[, 2L])
   }
   structure(out, class = "cfrst")
-}
-
-#' @rdname cfrst
-#' @param ... Not used.
-#' @export
-print.cfrst <- function(x, ...) {
-  cat("cfrst: ", if (x[["mthd"]] == "rlearner") "causal" else
-        "doubly robust regression", " forest, ", length(x[["tau"]]),
-      " rows in ", max(x[["fold"]]), " folds\n", sep = "")
-  cat("effects: ", paste(format(stats::quantile(x[["tau"]],
-                                                c(0, 0.25, 0.5, 0.75, 1),
-                                                na.rm = TRUE),
-                                digits = 4), collapse = " "),
-      " (min, quartiles, max)\n", sep = "")
-  print(x[["ate"]], row.names = FALSE, digits = 4)
-  invisible(x)
 }
