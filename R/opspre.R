@@ -39,11 +39,12 @@
 #' index and the 25 per cent of officers unavailable of McCabe's ICMA
 #' paper). [erlstf()]: `nena15` and `nena20` (90 per cent of 9-1-1 calls
 #' answered within 15 seconds, 95 per cent within 20, of
-#' NENA-STA-020.2-2026, with `t` in hours: rates per hour). No rotation is
-#' shipped: names such as "Pitman", "2-2-3", "4 on 4 off", "DuPont" or
-#' "Panama" are used for different patterns by different agencies, and no
-#' source at hand defines one; [rotcov()] takes the pattern itself and its
-#' help shows common ones as explicit patterns.
+#' NENA-STA-020.2-2026, with `t` in hours: rates per hour). [rotcov()]:
+#' `amd5x8`, `jax10`, `pd7x8`, `pd4x12`, schedules described in Amendola
+#' et al. (2011) (patterns and pages on the [rotcov()] page). Names such as
+#' "Pitman", "2-2-3", "DuPont" or "Panama" are used for different patterns
+#' by different agencies and no source at hand defines them: they are not
+#' shipped, and [rotcov()]'s help shows them as explicit patterns.
 #'
 #' Errors: `generic` not one of the four; the refusals of loading above.
 #'
@@ -63,9 +64,16 @@
 #'   Guide*, version M3.0. National Highway Traffic Safety
 #'   Administration. NCJ 154019.
 #'
-#'   McCabe, J. *An Analysis of Police Department Staffing: How Many
+#'   McCabe, J. (undated; the ICMA file is dated November 2013). *An
+#'   Analysis of Police Department Staffing: How Many
 #'   Officers Do You Really Need?* ICMA Center for Public Safety
 #'   Management white paper.
+#'
+#'   Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,
+#'   M. (2011). *The Impact of Shift Length in Policing on Performance,
+#'   Health, Quality of Life, Sleep, Fatigue, and Extra-Duty Employment*.
+#'   Final report, NIJ award 2005-FS-BX-0057. Police Foundation. NCJ
+#'   237330.
 #'
 #'   National Emergency Number Association (2026). *NENA Standard for 9-1-1
 #'   Call Processing*, NENA-STA-020.2-2026.

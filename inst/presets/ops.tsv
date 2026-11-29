@@ -19,3 +19,11 @@ nena15	erlstf	t	0.0041666666666666666	15 seconds in hours: give lam and mu per h
 nena20	erlstf	by	sl	share answered within t	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
 nena20	erlstf	tgt	0.94999999999999996	95%	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
 nena20	erlstf	t	0.0055555555555555558	20 seconds in hours: give lam and mu per hour	NENA-STA-020.2-2026 (adopting NFPA 1225): 95% of 9-1-1 calls answered within 20 seconds
+amd5x8	rotcov	runs	5,2	five consecutive 8-hour shifts followed by two days off	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. iv
+amd5x8	rotcov	len	8	8-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. iv
+jax10	rotcov	runs	5,4,5,4,6,4	5 on, 4 off; 5 on, 4 off; 6 on, 4 off (Jacksonville, Florida, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 2
+jax10	rotcov	len	10	10-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 2
+pd7x8	rotcov	runs	7,2,7,2,7,3	7 consecutive 8-hour days, 2 off after two cycles, 3 off after the third (Pierce and Dunham 1992, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd7x8	rotcov	len	8	8-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd4x12	rotcov	runs	4,4	4 consecutive 12-hour days on, then 4 off (Pierce and Dunham 1992, as reported)	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29
+pd4x12	rotcov	len	12	12-hour shifts	Amendola, Weisburd, Hamilton, Jones and Slipka (2011), NIJ final report NCJ 237330, p. 29

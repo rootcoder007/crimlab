@@ -32,7 +32,7 @@
 #' max(c_h - r_h, 0)} over the \eqn{24H} hours, divided by \eqn{H/7} to
 #' give staff-hours per week.
 #'
-#' @section Patterns:
+#' @section Patterns and assumptions:
 #' `runs` gives the cycle as alternating runs of days on and off, starting
 #' with a run on: \eqn{r_1} on, \eqn{r_2} off, \eqn{r_3} on, ..., an even
 #' count of whole positive numbers so that the cycle closes after an off
@@ -40,9 +40,19 @@
 #' agencies use for different schedules (check the roster): five on, two
 #' off, `runs = c(5, 2)` (7 days); four on, four off, `c(4, 4)` (8); five
 #' on, three off, `c(5, 3)` (8); the 14-day rotation often called 2-2-3 or
-#' Pitman, `c(2, 2, 3, 2, 2, 3)`. No pattern is
-#' shipped as a named preset because no source at hand defines one (see
-#' [opspre()]); a user's file of named rotations gives `pre` its own. The
+#' Pitman, `c(2, 2, 3, 2, 2, 3)`. These names have no defining source at
+#' hand and are not shipped. Shipped presets (`pre`), each a schedule a
+#' published report describes, as Amendola et al. (2011) report them:
+#' `amd5x8`, `runs = c(5, 2)`, `len = 8` (7-day cycle, 40 hours a week:
+#' "five consecutive, 8-hour shifts, followed by two days off", p. iv);
+#' `jax10`, `c(5, 4, 5, 4, 6, 4)`, `len = 10` (28 days, 40 hours a week:
+#' the 10-hour schedule of Jacksonville, Florida, p. 2); `pd7x8`, `c(7, 2,
+#' 7, 2, 7, 3)`, `len = 8` (28 days, 42 hours a week) and `pd4x12`, `c(4,
+#' 4)`, `len = 12` (8 days, 42 hours a week), the 8- and 12-hour schedules
+#' of Pierce and Dunham (1992) as described on p. 29. Agencies vary: check
+#' the roster. A schedule of 10.75-hour shifts (four on, four off, p. 30)
+#' needs shifts in whole hours here and is not shipped. See [opspre()] for
+#' a user's own named rotations. The
 #' defaults `len = 12` and `start = 7` are plain choices. Arithmetic only:
 #' legal limits on hours, rest between shifts and overtime rules are not
 #' checked.
@@ -77,6 +87,12 @@
 #'   `min`, `mean`, `max`); `how`, the mean cover by hour of week (168
 #'   values); `pat`; `days` (\eqn{H}); `wkh` (\eqn{\bar w}); `nsq`
 #'   (\eqn{n}); with `need`, `short` and `surp` (staff-hours a week).
+#' @references
+#'   Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,
+#'   M. (2011). *The Impact of Shift Length in Policing on Performance,
+#'   Health, Quality of Life, Sleep, Fatigue, and Extra-Duty Employment*.
+#'   Final report, National Institute of Justice award 2005-FS-BX-0057.
+#'   Police Foundation, Washington, DC. NCJ 237330.
 #' @seealso [shmin()] for the fewest shifts covering a curve, [srfac()].
 #' @examples
 #' # the 14-day 2-2-3 rotation, 12-hour shifts: two day and two night squads
