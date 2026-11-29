@@ -190,7 +190,9 @@ struct Curl {
   const char *(*why)(int) = nullptr;
   bool ok = false;
 };
+#if !defined(CLAB_NODL) && !defined(__wasi__)
 template <class F> void sym(F &f, void *p) { std::memcpy(&f, &p, sizeof f); }
+#endif
 const Curl &curl() {
   static const Curl c = [] {
     Curl k;
@@ -715,6 +717,8 @@ extern "C" int clab_wrun(const char *fn, const char *args, const char *const *fr
     } else {
 #ifndef __wasi__
       if (p > 0) std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(p * 1000)));
+#else
+      (void)p;  // note: no sleep in WebAssembly; the host fetch paces itself
 #endif
       if (get != nullptr) {
         std::string qs;
