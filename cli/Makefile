@@ -73,7 +73,7 @@ $(B)/%.o: ../src/%.cpp ../src/*.h | $(B)
 # is added to its flags alone, after the others: packaging/rpm lowers its
 # optimisation and its debug information on riscv64, where the builders
 # are emulated. The kernels keep the flags they are given.
-$(B)/jrun.o: jrun.cpp jrun.h jweb.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ../src/crimlab.h ../DESCRIPTION | $(B)
+$(B)/jrun.o: jrun.cpp jrun.h jweb.h ../src/json.h $(wildcard j*.inc) thm.inc pre.inc ../src/crimlab.h ../src/csvrd.h ../DESCRIPTION | $(B)
 	$(CXX) $(WARN) $(CPPFLAGS) $(CXXFLAGS) $(JOPT) -fPIC -I../src -c $< -o $@
 
 # A statically linked program cannot load a shared library (with glibc it
