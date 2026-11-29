@@ -35,9 +35,9 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     b
         Parameters of the beta prior: positive numbers (1 and 1: the uniform prior).
     loss
-        Two positive numbers: :math:`l_1`, the loss of deciding :math:`\theta \le
-        \theta^*` when it is not, and :math:`l_2`, the loss of deciding :math:`\theta >
-        \theta^*` when it is not.
+        Two positive numbers: :math:`l_1`, the loss of deciding
+        :math:`\theta \le \theta^*` when it is not, and :math:`l_2`, the loss of deciding
+        :math:`\theta > \theta^*` when it is not.
     nc
         ``NULL`` for a large consignment, or the number of units in it: a whole number,
         at least 1 and ``n`` (and at most 1e6).
@@ -49,8 +49,8 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     A list: priorNamed numeric ``h1``, ``h2``: the prior probabilities. postNamed
     numeric ``h1``, ``h2``: the posterior probabilities. el0Named numeric ``d1``,
     ``d2``: the prior expected losses. elNamed numeric ``d1``, ``d2``: the posterior
-    expected losses. dec0, dec``"d1"`` or ``"d2"``: the decision before and after the
-    inspection. evpiThe posterior expected loss of ``dec``. vsi``min(el0) - min(el)``.
+    expected losses. dec0, dec\ ``"d1"`` or ``"d2"``: the decision before and after the
+    inspection. evpiThe posterior expected loss of ``dec``. vsi\ ``min(el0) - min(el)``.
     nreqThe number of all-positive units needed for ``prob`` (see Details); ``NA`` past
     2^31 - 1.
 
@@ -93,9 +93,8 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
 
     **Model**
 
-    Large consignment (``nc = NULL``): :math:`\theta \sim \mathrm{Beta}(\alpha, \beta)`
-    a priori (``a``, ``b``) and :math:`z \mid \theta \sim \mathrm{Bin}(n, \theta)`, so
-    that
+    Large consignment (``nc = NULL``): :math:`\theta \sim \mathrm{Beta}(\alpha, \beta)` a
+    priori (``a``, ``b``) and :math:`z \mid \theta \sim \mathrm{Bin}(n, \theta)`, so that
 
     .. math::
 
@@ -105,17 +104,16 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
 
     Consignment of :math:`N` units (``nc``): :math:`\theta = X / N` with :math:`X` the
     number of positive units. The superpopulation proportion has the beta prior, so
-    that the number :math:`Y` of positive units among the :math:`N - n` not inspected
-    is, given :math:`z`, beta-binomial:
+    that the number :math:`Y` of positive units among the :math:`N - n` not inspected is,
+    given :math:`z`, beta-binomial:
 
     .. math::
 
        P(Y = y \mid z) = \binom{N - n}{y} \frac{B(\alpha + z + y, \beta + n - z + N - n - y)}{B(\alpha + z, \beta + n - z)}, \quad y = 0, \dots, N - n,
 
-    and :math:`P(H_2 \mid z) = P(z + Y > \theta^* N \mid z)`. The prior probabilities
-    are the same expressions with :math:`n = z = 0`. (:math:`\theta^* N` within
-    :math:`10^{-9}` of a whole number is taken as that number, so that 0.95 x 100 is
-    95.)
+    and :math:`P(H_2 \mid z) = P(z + Y > \theta^* N \mid z)`. The prior probabilities are the same
+    expressions with :math:`n = z = 0`. (:math:`\theta^* N` within :math:`10^{-9}` of a
+    whole number is taken as that number, so that 0.95 x 100 is 95.)
 
     **Expected loss and decision**
 
@@ -124,27 +122,28 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
        \mathrm{EL}(d_1) = P(H_2) \, l_1, \quad \mathrm{EL}(d_2) = P(H_1) \, l_2;
 
     the decision with the smaller expected loss is taken, :math:`d_1` exactly when
-    :math:`P(H_2) < l_2 / (l_1 + l_2)` (a tie, :math:`P(H_2) = l_2 / (l_1 + l_2)`, is
-    reported as ``"d1"``). ``el0`` and ``dec0`` use the prior, ``el`` and ``dec`` the
-    posterior. ``evpi`` is the expected loss of the posterior optimal decision,
+    :math:`P(H_2) < l_2 / (l_1 + l_2)` (a tie, :math:`P(H_2) = l_2 / (l_1 + l_2)`, is reported as
+    ``"d1"``). ``el0`` and ``dec0`` use the prior, ``el`` and ``dec`` the posterior.
+    ``evpi`` is the expected loss of the posterior optimal decision,
     :math:`\min_i \mathrm{EL}(d_i)`: what perfect knowledge of :math:`\theta` would
     save, since a correct decision costs 0. ``vsi``, the value of the sample
-    information as Taroni, Bozza and Biedermann define it, is :math:`\min_i
-    \mathrm{EL}_0(d_i) - \min_i \mathrm{EL}(d_i)`; for one realised sample it can be
-    negative (the expected value over samples, EVSI, is not computed).
+    information as Taroni, Bozza and Biedermann define it, is
+    :math:`\min_i \mathrm{EL}_0(d_i) - \min_i \mathrm{EL}(d_i)`; for one realised sample it
+    can be negative (the expected value over samples, EVSI, is not computed).
 
     **Sample size**
 
     ``nreq`` is the smallest :math:`m \ge 0` such that, from the prior (not from ``z``
     and ``n``), the posterior probability of :math:`H_2` after :math:`m` inspected
-    units all found positive is at least ``prob``: :math:`1 - I_{\theta^*}(\alpha + m,
-    \beta) \ge p` for a large consignment, :math:`P(m + Y_m > \theta^* N) \ge p` with
-    :math:`Y_m \sim \mathrm{BetaBin}(N - m, \alpha + m, \beta)` for :math:`N` units.
-    Both probabilities increase with :math:`m`; the search doubles :math:`m` until the
-    level is reached and then bisects, exact in whole numbers. Under the uniform prior
-    and a large consignment it is the smallest :math:`m` with :math:`1 - (\theta^*)^{m + 1} \ge p`: 58 for :math:`\theta^* = p = 0.95`. For a large consignment and
-    :math:`\beta` small the level may need more units than :math:`2^{31}`; ``nreq`` is
-    then ``NA``.
+    units all found positive is at least ``prob``:
+    :math:`1 - I_{\theta^*}(\alpha + m, \beta) \ge p` for a large consignment,
+    :math:`P(m + Y_m > \theta^* N) \ge p` with
+    :math:`Y_m \sim \mathrm{BetaBin}(N - m, \alpha + m, \beta)` for :math:`N` units. Both
+    probabilities increase with :math:`m`; the search doubles :math:`m` until the level
+    is reached and then bisects, exact in whole numbers. Under the uniform prior and a
+    large consignment it is the smallest :math:`m` with :math:`1 - (\theta^*)^{m + 1} \ge p`:
+    58 for :math:`\theta^* = p = 0.95`. For a large consignment and :math:`\beta` small the
+    level may need more units than :math:`2^{31}`; ``nreq`` is then ``NA``.
 
     **Assumptions and what is not done**
 
@@ -157,10 +156,10 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     **Worked example**
 
     Taroni, Bozza and Biedermann (2021, sec. 5.3.2.3): before any inspection, uniform
-    prior, :math:`\theta^* = 0.95`, :math:`l_1 = l_2 = 100000`: :math:`\mathrm{EL}(d_1)
-    = 5000`, :math:`\mathrm{EL}(d_2) = 95000`, :math:`d_1`; with a Beta(3, 0.3) prior
-    :math:`P(H_2) = 0.595` ("approximately 0.6"), 59.5K against 40.5K (printed 60K and
-    40K from the rounded probability), :math:`d_2`.
+    prior, :math:`\theta^* = 0.95`, :math:`l_1 = l_2 = 100000`:
+    :math:`\mathrm{EL}(d_1) = 5000`, :math:`\mathrm{EL}(d_2) = 95000`, :math:`d_1`; with a
+    Beta(3, 0.3) prior :math:`P(H_2) = 0.595` ("approximately 0.6"), 59.5K against 40.5K
+    (printed 60K and 40K from the rounded probability), :math:`d_2`.
 
     **References**
 
@@ -206,15 +205,15 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
     Returns
     -------
-    A list: theta:math:`\hat\theta`, the estimated probability that a lineup holds the
-    culprit. seIts standard error from the observed information (``NA`` at 0 or 1).
+    A list: theta\ :math:`\hat\theta`, the estimated probability that a lineup holds
+    the culprit. seIts standard error from the observed information (``NA`` at 0 or 1).
     ciNamed ``lo``, ``hi``: the likelihood-ratio interval. accEach witness's estimated
-    probability of an accurate decision. loglik:math:`\ell(\hat\theta)`. nWitnesses
+    probability of an accurate decision. loglik\ :math:`\ell(\hat\theta)`. nWitnesses
     used.
 
-    Errors: probabilities outside 0 to 1 or ``p1 + p2`` above 1; lengths other than 1
-    or the number of witnesses; every :math:`b_i = 0` (:math:`\theta` not identified);
-    a choice of probability 0 for every :math:`\theta`.
+    Errors: probabilities outside 0 to 1 or ``p1 + p2`` above 1; lengths other than 1 or
+    the number of witnesses; every :math:`b_i = 0` (:math:`\theta` not identified); a
+    choice of probability 0 for every :math:`\theta`.
 
     .. rdoc end
 
@@ -236,17 +235,17 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
     **Setting and notation**
 
-    Witnesses :math:`i = 1, \dots, n`, each shown one lineup; :math:`T = 1` when the
-    lineup holds the culprit (target present, TP) and :math:`T = 0` when not (TA), with
-    :math:`\theta = P(T = 1)` the same for all, the unknown. :math:`x_i = 1` when
-    witness :math:`i` chose someone (target or filler) and 0 when not; this is always
-    observed, :math:`T` is not. Fixed, known for each witness (in practice from
-    classifiers fitted to experimental data): :math:`p_{1i} = P(\text{choose target}
-    \mid TP)`, :math:`p_{2i} = P(\text{choose filler} \mid TP)` and :math:`a_{1i} =
-    P(\text{no choice} \mid TA)`. (The handbook's eq. 21.29 writes the third TP
-    probability with a factor :math:`P(TP)`; with :math:`p_1 + p_2 + p_3 = 1` it is
-    :math:`P(\text{no choice} \mid TP)`, as used here.) An accurate decision is
-    choosing the target when it is present or choosing no one when it is absent.
+    Witnesses :math:`i = 1, \dots, n`, each shown one lineup; :math:`T = 1` when the lineup
+    holds the culprit (target present, TP) and :math:`T = 0` when not (TA), with
+    :math:`\theta = P(T = 1)` the same for all, the unknown. :math:`x_i = 1` when witness
+    :math:`i` chose someone (target or filler) and 0 when not; this is always observed,
+    :math:`T` is not. Fixed, known for each witness (in practice from classifiers
+    fitted to experimental data): :math:`p_{1i} = P(\text{choose target} \mid TP)`,
+    :math:`p_{2i} = P(\text{choose filler} \mid TP)` and
+    :math:`a_{1i} = P(\text{no choice} \mid TA)`. (The handbook's eq. 21.29 writes the third
+    TP probability with a factor :math:`P(TP)`; with :math:`p_1 + p_2 + p_3 = 1` it is
+    :math:`P(\text{no choice} \mid TP)`, as used here.) An accurate decision is choosing
+    the target when it is present or choosing no one when it is absent.
 
     **Estimator**
 
@@ -258,11 +257,11 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
        \ell(\theta) = \sum_{i} x_i \log(a_i + b_i \theta) + (1 - x_i) \log(1 - a_i - b_i \theta),
 
-    and :math:`\hat\theta = \arg\max_{0 \le \theta \le 1} \ell(\theta)` (eq.
-    21.33-21.36). Each term is the logarithm of a linear function, so :math:`\ell` is
-    concave and the maximum is unique when some :math:`b_i \ne 0`; it is at 0 or 1 when
-    the score :math:`\ell'(\theta) = \sum_i x_i b_i / (a_i + b_i \theta) - (1 - x_i)
-    b_i / (1 - a_i - b_i \theta)` does not change sign on :math:`[0, 1]`. Then
+    and :math:`\hat\theta = \arg\max_{0 \le \theta \le 1} \ell(\theta)` (eq. 21.33-21.36).
+    Each term is the logarithm of a linear function, so :math:`\ell` is concave and the
+    maximum is unique when some :math:`b_i \ne 0`; it is at 0 or 1 when the score
+    :math:`\ell'(\theta) = \sum_i x_i b_i / (a_i + b_i \theta) - (1 - x_i) b_i / (1 - a_i - b_i \theta)`
+    does not change sign on :math:`[0, 1]`. Then
 
     .. math::
 
@@ -273,11 +272,12 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
     **Standard error and interval**
 
     ``se`` is :math:`(-\ell''(\hat\theta))^{-1/2}`, the observed information, with
-    :math:`-\ell''(\theta) = \sum_i b_i^2 [x_i / (a_i + b_i \theta)^2 + (1 - x_i) / (1 - a_i - b_i \theta)^2]`; ``NA`` when :math:`\hat\theta` is 0 or 1. The interval
-    ``ci`` is the likelihood-ratio interval :math:`\{\theta \in [0, 1] :
-    2(\ell(\hat\theta) - \ell(\theta)) \le \chi^2_{1, \mathrm{level}}\}`, its ends
-    found by root finding (tolerance 1e-12), cut at 0 and 1; it is asymptotic (the
-    handbook gives no interval). ``acc`` carries no interval.
+    :math:`-\ell''(\theta) = \sum_i b_i^2 [x_i / (a_i + b_i \theta)^2 + (1 - x_i) / (1 - a_i - b_i \theta)^2]`;
+    ``NA`` when :math:`\hat\theta` is 0 or 1. The interval ``ci`` is the
+    likelihood-ratio interval
+    :math:`\{\theta \in [0, 1] : 2(\ell(\hat\theta) - \ell(\theta)) \le \chi^2_{1, \mathrm{level}}\}`,
+    its ends found by root finding (tolerance 1e-12), cut at 0 and 1; it is asymptotic
+    (the handbook gives no interval). ``acc`` carries no interval.
 
     **Algorithm**
 
@@ -289,11 +289,11 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
     **Assumptions and what is not done**
 
     The witnesses are independent given :math:`\theta`, and share one :math:`\theta`;
-    the :math:`p_{1i}, p_{2i}, a_{1i}` are taken as known, so their own estimation
-    error is not in ``se`` or ``ci``. Fitting the classifiers that give them is left to
-    the user (for example with ``lgtreg()``). Whether the chosen person was the target
-    or a filler is not used, as in the handbook (it is not observed in casework).
-    Missing values: refused, or dropped row-wise with ``narm = TRUE``.
+    the :math:`p_{1i}, p_{2i}, a_{1i}` are taken as known, so their own estimation error
+    is not in ``se`` or ``ci``. Fitting the classifiers that give them is left to the
+    user (for example with ``lgtreg()``). Whether the chosen person was the target or a
+    filler is not used, as in the handbook (it is not observed in casework). Missing
+    values: refused, or dropped row-wise with ``narm = TRUE``.
 
     **References**
 
@@ -343,7 +343,7 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     (recovered mean), ``out`` (outside the interval). For ``"astm"`` the interval is
     the match interval; for ``"t"`` and ``"t2"`` it is the t interval for the
     difference of means (``r`` then holds the recovered mean and ``mean`` the known
-    one). match``TRUE`` when the criterion finds no difference. t2For ``"t2"``: named
+    one). match\ ``TRUE`` when the criterion finds no difference. t2For ``"t2"``: named
     ``stat`` (:math:`T^2`), ``f``, ``df1``, ``df2``, ``p``; otherwise ``NULL``.
     rateWith ``sim``: data frame ``delta``, ``rate``, ``se``; otherwise ``NULL``.
 
@@ -371,13 +371,13 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     **Setting and notation**
 
     :math:`p` elements (columns). The known source gives :math:`m` replicate vectors
-    :math:`x_1, \dots, x_m` (rows of ``k``), the recovered fragment :math:`n`
-    replicates :math:`y_1, \dots, y_n` (rows of ``r``) or only its mean vector. With
-    ``log = TRUE`` every concentration is replaced by its natural logarithm first. For
-    element :math:`j`: :math:`\bar x_j`, :math:`s_j` the mean and the standard
-    deviation (divisor :math:`m - 1`) of the known replicates, :math:`\bar y_j` the
-    recovered mean. The estimand of the tests is :math:`\mu_X - \mu_Y`, the difference
-    of the mean concentration vectors; equal means do not establish a common source.
+    :math:`x_1, \dots, x_m` (rows of ``k``), the recovered fragment :math:`n` replicates
+    :math:`y_1, \dots, y_n` (rows of ``r``) or only its mean vector. With ``log = TRUE``
+    every concentration is replaced by its natural logarithm first. For element
+    :math:`j`: :math:`\bar x_j`, :math:`s_j` the mean and the standard deviation
+    (divisor :math:`m - 1`) of the known replicates, :math:`\bar y_j` the recovered mean.
+    The estimand of the tests is :math:`\mu_X - \mu_Y`, the difference of the mean
+    concentration vectors; equal means do not establish a common source.
 
     **ASTM match interval (mthd = "astm")**
 
@@ -388,8 +388,8 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     with :math:`k` = ``nsd`` (4 for E2330 and E2927, 3 for E2926) and :math:`c` =
     ``rsd`` (0.03: the "minimum SD"; on the log scale a relative SD of 3 percent is an
     absolute 0.03, as in Pan and Kafadar's step 3). The fragments are
-    "indistinguishable" (``match = TRUE``) when :math:`L_j \le \bar y_j \le U_j` for
-    every :math:`j`. The interval uses the SD, not a standard error, and ignores the
+    "indistinguishable" (``match = TRUE``) when :math:`L_j \le \bar y_j \le U_j` for every
+    :math:`j`. The interval uses the SD, not a standard error, and ignores the
     recovered fragment's own variation and the correlation between elements; it has no
     stated error rate.
 
@@ -416,28 +416,28 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
        T^2 = \frac{m n}{m + n} d^\top S_p^{-1} d, \quad F = \frac{m + n - p - 1}{(m + n - 2) p} T^2 \sim F_{p, m + n - p - 1}
 
     under :math:`H_0: \mu_X = \mu_Y`, exactly for normal replicates with a common
-    covariance (Hotelling 1931); ``p`` is the upper tail. ``match`` when :math:`p > 1 -
-    \gamma`. Needs :math:`m + n - 2 \ge p` and :math:`S_p` of full rank, which the
+    covariance (Hotelling 1931); ``p`` is the upper tail. ``match`` when
+    :math:`p > 1 - \gamma`. Needs :math:`m + n - 2 \ge p` and :math:`S_p` of full rank, which the
     handbook's point is that casework rarely has.
 
     **Simulated match rates (sim)**
 
-    ``sim`` gives :math:`V`, a :math:`p \times p` covariance of the log concentrations
-    of one replicate. For each :math:`\delta` and each of ``nsim`` runs (Pan, Chen and
-    Kafadar 2021, sec. 18.4.1, steps 1-6): (2) when ``wdf`` is given, :math:`\hat V_1,
-    \hat V_2` are drawn independently as :math:`W / \nu`, :math:`W \sim
-    \mathrm{Wishart}_p(\nu, V)`, :math:`\nu` = ``wdf``, so that their mean is
-    :math:`V`; otherwise both are :math:`V`; (3) ``nrep`` known replicates from
-    :math:`N_p(0, \hat V_1)`; (5) ``nrep`` recovered replicates from :math:`N_p(\delta
-    \mathbf{1}, \hat V_2)`; (4, 6) the criterion ``mthd``, on the log scale, decides
-    match or not. The rate is the share of matches; its binomial standard error is
-    :math:`\sqrt{r(1 - r)/N}`. With ``tdf`` = :math:`\nu_t` finite, each replicate is
-    multivariate t instead: :math:`Z \sqrt{\nu_t / C}`, :math:`Z \sim N_p(0, \hat V
-    (\nu_t - 2)/\nu_t)`, :math:`C \sim \chi^2_{\nu_t}`, so that its covariance is
-    :math:`\hat V`. The handbook says only that t-distributed data were used; this
-    scaling (and a shared :math:`C` across the elements of one replicate) is this
-    function's choice, so rates under t need not equal the published tables. The rate
-    at :math:`\delta = 0` is one minus the false exclusion rate; at :math:`\delta > 0`
+    ``sim`` gives :math:`V`, a :math:`p \times p` covariance of the log concentrations of
+    one replicate. For each :math:`\delta` and each of ``nsim`` runs (Pan, Chen and
+    Kafadar 2021, sec. 18.4.1, steps 1-6): (2) when ``wdf`` is given,
+    :math:`\hat V_1, \hat V_2` are drawn independently as :math:`W / \nu`,
+    :math:`W \sim \mathrm{Wishart}_p(\nu, V)`, :math:`\nu` = ``wdf``, so that their mean
+    is :math:`V`; otherwise both are :math:`V`; (3) ``nrep`` known replicates from
+    :math:`N_p(0, \hat V_1)`; (5) ``nrep`` recovered replicates from
+    :math:`N_p(\delta \mathbf{1}, \hat V_2)`; (4, 6) the criterion ``mthd``, on the log
+    scale, decides match or not. The rate is the share of matches; its binomial
+    standard error is :math:`\sqrt{r(1 - r)/N}`. With ``tdf`` = :math:`\nu_t` finite,
+    each replicate is multivariate t instead: :math:`Z \sqrt{\nu_t / C}`,
+    :math:`Z \sim N_p(0, \hat V (\nu_t - 2)/\nu_t)`, :math:`C \sim \chi^2_{\nu_t}`, so that its
+    covariance is :math:`\hat V`. The handbook says only that t-distributed data were
+    used; this scaling (and a shared :math:`C` across the elements of one replicate) is
+    this function's choice, so rates under t need not equal the published tables. The
+    rate at :math:`\delta = 0` is one minus the false exclusion rate; at :math:`\delta > 0`
     it is the false inclusion rate for that difference. A relative difference of
     :math:`e^\delta - 1` on the raw scale corresponds to :math:`\delta`.
 
@@ -517,13 +517,12 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     Returns
     -------
     For ``"adh"``, a list: ``adh``, a data frame of ``before`` (hours before
-    collection, :math:`j \Delta`) and ``adh`` (:math:`A_j`); ``start``, the hours
-    before collection at which each ``req`` is reached (``NA`` where never). For
-    ``"curve"``, a list: ``start``, the estimated hatching time in hours before
-    collection (``NA`` when no start is admissible); ``len``, its reconstructed length
-    at collection; ``prof``, a data frame of ``before``, ``len``, ``post`` (falling
-    phase at collection), ``crit`` (:math:`Q`) and ``ok`` (admissible), one row per
-    candidate.
+    collection, :math:`j \Delta`) and ``adh`` (:math:`A_j`); ``start``, the hours before
+    collection at which each ``req`` is reached (``NA`` where never). For ``"curve"``,
+    a list: ``start``, the estimated hatching time in hours before collection (``NA``
+    when no start is admissible); ``len``, its reconstructed length at collection;
+    ``prof``, a data frame of ``before``, ``len``, ``post`` (falling phase at
+    collection), ``crit`` (:math:`Q`) and ``ok`` (admissible), one row per candidate.
 
     Errors: missing or non-finite temperatures; ``udt`` not above ``ldt``; ``curv`` not
     ``length(tg)`` by ``length(tc)``; ``tc`` or ``tg`` not increasing; a temperature
@@ -550,14 +549,15 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
 
     The temperature series :math:`T_1, \dots, T_n` (``temp``), oldest first, each the
     temperature over a step of :math:`\Delta` hours (``dt``), the last step ending at
-    collection. "Hours before collection" of the start of step :math:`i` is :math:`(n -
-    i + 1) \Delta`. The temperature is taken as constant within a step.
+    collection. "Hours before collection" of the start of step :math:`i` is
+    :math:`(n - i + 1) \Delta`. The temperature is taken as constant within a step.
 
     **Accumulated degree hours (method = "adh")**
 
     With lower and upper developmental thresholds :math:`L` (``ldt``) and :math:`U`
-    (``udt``), step :math:`i` contributes :math:`g_i \Delta`, :math:`g_i = \max(0,
-    \min(T_i, U) - L)` (the "horizontal cut-off" at the upper threshold), and
+    (``udt``), step :math:`i` contributes :math:`g_i \Delta`,
+    :math:`g_i = \max(0, \min(T_i, U) - L)` (the "horizontal cut-off" at the upper
+    threshold), and
 
     .. math::
 
@@ -580,9 +580,9 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
 
     The user gives constant-temperature mean growth curves
     :math:`\mathcal{L}_{T^*_k}(u)`, larval length at time :math:`u` after hatching, on
-    a common grid :math:`u_1 < \dots < u_G` (``tg``) for temperatures :math:`T^*_1 <
-    \dots < T^*_K` (``tc``): ``curv[g, k]``. For a temperature :math:`T` between
-    :math:`T^*_k` and :math:`T^*_{k+1}` the curve is interpolated linearly in
+    a common grid :math:`u_1 < \dots < u_G` (``tg``) for temperatures
+    :math:`T^*_1 < \dots < T^*_K` (``tc``): ``curv[g, k]``. For a temperature :math:`T`
+    between :math:`T^*_k` and :math:`T^*_{k+1}` the curve is interpolated linearly in
     temperature at each grid time,
 
     .. math::
@@ -705,9 +705,9 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     Signatures :math:`a_1, \dots, a_{n_a}` and :math:`b_1, \dots, b_{n_b}`: heights at
     equally spaced positions (the same spacing for both), missing values allowed
     (``NA``, typically at the ends). At the shift :math:`\ell` the pairs compared are
-    :math:`(a_i, b_{i - \ell})` for every :math:`i` where both are present;
-    :math:`O_\ell` is that set of indices and :math:`m_\ell = |O_\ell|`. A positive
-    :math:`\ell` moves :math:`b` to the right.
+    :math:`(a_i, b_{i - \ell})` for every :math:`i` where both are present; :math:`O_\ell`
+    is that set of indices and :math:`m_\ell = |O_\ell|`. A positive :math:`\ell` moves
+    :math:`b` to the right.
 
     **Signature features**
 
@@ -745,11 +745,10 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
        \mathrm{SA}(A, k) = \frac{1}{p} \sum_{i=1}^{p} a_{i, ((i - 1 + k) \bmod p) + 1}, \quad k = 0, \dots, p - 1, \qquad \mathrm{SAM}(A) = \max_k \mathrm{SA}(A, k):
 
     the mean score along each of the :math:`p` cyclic land alignments. (The handbook
-    writes the index as :math:`(i + k) \bmod p + 1`, which shifts :math:`k` by one; the
-    set of alignments, and so SAM, is the same.) Hare et al. (2017) declared bullets
-    from the same barrel when the SAM of random-forest scores exceeded 0.5; no
-    threshold is applied here. ``kmax`` is the alignment attaining SAM (the first on
-    ties).
+    writes the index as :math:`(i + k) \bmod p + 1`, which shifts :math:`k` by one; the set
+    of alignments, and so SAM, is the same.) Hare et al. (2017) declared bullets from
+    the same barrel when the SAM of random-forest scores exceeded 0.5; no threshold is
+    applied here. ``kmax`` is the alignment attaining SAM (the first on ties).
 
     **What is not done**
 
@@ -860,8 +859,8 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
 
        \gamma_{gi} = \frac{w_g p_g(x_i)}{\sum_h w_h p_h(x_i)},
 
-    computed on the log scale (log-sum-exp). M step (eq. 20.3-20.5), with :math:`n_g =
-    \sum_i \gamma_{gi}`:
+    computed on the log scale (log-sum-exp). M step (eq. 20.3-20.5), with
+    :math:`n_g = \sum_i \gamma_{gi}`:
 
     .. math::
 
@@ -870,12 +869,12 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     (The handbook's eq. 20.4 omits the square.) Each variance is floored at ``vfl``
     times the overall variance of its dimension, so that a component cannot collapse on
     a point; a component whose :math:`n_g` falls below :math:`10^{-10}` keeps its
-    previous mean and variance. The mean log-likelihood :math:`\bar\ell = N^{-1} \sum_i
-    \log p(x_i)` does not decrease from one iteration to the next (without flooring);
-    iterations stop when it changes by less than ``tol`` times :math:`\max(1,
-    |\bar\ell|)` or after ``maxit`` (``conv`` is then ``FALSE`` and a warning is
-    given). The likelihood has local maxima: another ``seed`` may give another fit.
-    Cost per iteration :math:`O(N G d)`.
+    previous mean and variance. The mean log-likelihood
+    :math:`\bar\ell = N^{-1} \sum_i \log p(x_i)` does not decrease from one iteration to the
+    next (without flooring); iterations stop when it changes by less than ``tol`` times
+    :math:`\max(1, |\bar\ell|)` or after ``maxit`` (``conv`` is then ``FALSE`` and a
+    warning is given). The likelihood has local maxima: another ``seed`` may give
+    another fit. Cost per iteration :math:`O(N G d)`.
 
     **MAP adaptation and score**
 
@@ -984,8 +983,8 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     **Setting and notation**
 
     Studies :math:`i = 1, \dots, m` with :math:`n_{1i} = \mathrm{TP}_i + \mathrm{FN}_i`
-    positive (target present) and :math:`n_{0i} = \mathrm{TN}_i + \mathrm{FP}_i`
-    negative cases. ``logit(p) = log(p / (1 - p))``, ``expit`` its inverse.
+    positive (target present) and :math:`n_{0i} = \mathrm{TN}_i + \mathrm{FP}_i` negative
+    cases. ``logit(p) = log(p / (1 - p))``, ``expit`` its inverse.
 
     **Bivariate random-effects model (method = "ml")**
 
@@ -1004,40 +1003,40 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
 
        \ell = \sum_i \log \int\!\!\int f(\mathrm{TP}_i \mid a) f(\mathrm{TN}_i \mid b) \, \phi_2(a, b; \Sigma) \, da \, db
 
-    is maximised over :math:`(\mu_A, \mu_B, \log\sigma_A, \log\sigma_B,
-    \operatorname{atanh}\rho)` by BFGS (``optim``, relative tolerance 1e-12, at most
-    500 iterations). Each integral is computed by adaptive Gauss-Hermite quadrature:
-    the integrand's log is maximised in :math:`(a, b)` by Newton's method, and the
-    ``nq`` by ``nq`` product rule is centred at that mode and scaled by the Cholesky
-    factor of the inverse negative Hessian there (Pinheiro and Bates 1995); ``nq = 1``
-    is the Laplace approximation. Standard errors come from the inverse of the
-    numerically differentiated Hessian (``optimHess``) on the transformed scale; ``NA``
-    when it is not positive definite (for example a variance at its boundary 0). The
-    summary sensitivity and specificity are :math:`\mathrm{expit}(\hat\mu_A)` and
-    :math:`\mathrm{expit}(\hat\mu_B)`, the medians of the study-level values (not their
-    means), with Wald intervals :math:`\mathrm{expit}(\hat\mu \pm z_{(1 + \gamma)/2} \,
-    \mathrm{se})`. The likelihood ratios are :math:`\mathrm{LR}^+ = \mathrm{Se} / (1 -
-    \mathrm{Sp})` and :math:`\mathrm{LR}^- = (1 - \mathrm{Se}) / \mathrm{Sp}` at the
-    summary point (no interval). The composite likelihood of Chen et al. (eq.
-    21.9-21.10), covariates, prediction regions and summary ROC curves are not
-    provided.
+    is maximised over
+    :math:`(\mu_A, \mu_B, \log\sigma_A, \log\sigma_B, \operatorname{atanh}\rho)` by BFGS
+    (``optim``, relative tolerance 1e-12, at most 500 iterations). Each integral is
+    computed by adaptive Gauss-Hermite quadrature: the integrand's log is maximised in
+    :math:`(a, b)` by Newton's method, and the ``nq`` by ``nq`` product rule is centred
+    at that mode and scaled by the Cholesky factor of the inverse negative Hessian
+    there (Pinheiro and Bates 1995); ``nq = 1`` is the Laplace approximation. Standard
+    errors come from the inverse of the numerically differentiated Hessian
+    (``optimHess``) on the transformed scale; ``NA`` when it is not positive definite
+    (for example a variance at its boundary 0). The summary sensitivity and specificity
+    are :math:`\mathrm{expit}(\hat\mu_A)` and :math:`\mathrm{expit}(\hat\mu_B)`, the
+    medians of the study-level values (not their means), with Wald intervals
+    :math:`\mathrm{expit}(\hat\mu \pm z_{(1 + \gamma)/2} \, \mathrm{se})`. The likelihood
+    ratios are :math:`\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})` and
+    :math:`\mathrm{LR}^- = (1 - \mathrm{Se}) / \mathrm{Sp}` at the summary point (no
+    interval). The composite likelihood of Chen et al. (eq. 21.9-21.10), covariates,
+    prediction regions and summary ROC curves are not provided.
 
     **Nonparametric estimator (method = "np")**
 
-    Pooled proportions (eq. 21.12) :math:`\widehat{\mathrm{Se}} = \mathrm{TP} / n_1`
-    and :math:`\widehat{\mathrm{Sp}} = \mathrm{TN} / n_0` (totals over studies), and
-    (eq. 21.13-21.15)
+    Pooled proportions (eq. 21.12) :math:`\widehat{\mathrm{Se}} = \mathrm{TP} / n_1` and
+    :math:`\widehat{\mathrm{Sp}} = \mathrm{TN} / n_0` (totals over studies), and (eq.
+    21.13-21.15)
 
     .. math::
 
        \hat V = \frac{m^2}{m - 1} \sum_i (Y_i - S_i)(Y_i - S_i)^\top, \quad Y_i = \Big(\frac{\mathrm{TP}_i}{n_1}, \frac{\mathrm{TN}_i}{n_0}\Big), \quad S_i = \Big(\frac{n_{1i}}{n_1^2} \mathrm{TP}, \frac{n_{0i}}{n_0^2} \mathrm{TN}\Big),
 
-    the estimated covariance of :math:`\sqrt{m}(\widehat{\mathrm{Se}} - \mathrm{Se},
-    \widehat{\mathrm{Sp}} - \mathrm{Sp})`. Standard errors are :math:`\sqrt{\hat V_{jj}
-    / m}`, the intervals Wald intervals on the probability scale cut to :math:`[0, 1]`,
-    asymptotic in the number of studies. The estimator assumes one sensitivity and one
-    specificity common to all studies (no heterogeneity); the covariance allows for
-    correlation within studies.
+    the estimated covariance of
+    :math:`\sqrt{m}(\widehat{\mathrm{Se}} - \mathrm{Se}, \widehat{\mathrm{Sp}} - \mathrm{Sp})`.
+    Standard errors are :math:`\sqrt{\hat V_{jj} / m}`, the intervals Wald intervals on
+    the probability scale cut to :math:`[0, 1]`, asymptotic in the number of studies.
+    The estimator assumes one sensitivity and one specificity common to all studies (no
+    heterogeneity); the covariance allows for correlation within studies.
 
     **References**
 

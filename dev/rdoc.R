@@ -227,12 +227,38 @@ wrap <- function(q, w) {
   }
   l
 }
+# reStructuredText: an inline literal or math role is not broken across
+# lines (its spaces held as \004 until the lines are made), and one that
+# touches a letter or digit is set off by an escaped space
+rspan <- function(q) {
+  m <- gregexpr("``[^`]+``|:math:`[^`]+`", q)[[1L]]
+  if (m[1L] < 0) return(q)
+  len <- attr(m, "match.length")
+  out <- ""
+  at <- 1L
+  for (k in seq_along(m)) {
+    a <- m[k]
+    z <- a + len[k] - 1L
+    pre <- substr(q, at, a - 1L)
+    if (grepl("[[:alnum:]]$", pre)) pre <- paste0(pre, "\\ ")
+    sp <- gsub(" ", "\004", substr(q, a, z), fixed = TRUE)
+    nx <- substr(q, z + 1L, z + 1L)
+    if (grepl("[[:alnum:]]", nx)) sp <- paste0(sp, "\\ ")
+    out <- paste0(out, pre, sp)
+    at <- z + 1L
+  }
+  paste0(out, substr(q, at, nchar(q)))
+}
 squash <- function(s) trimws(gsub("[[:space:]\001]+", " ", s))
 # paragraphs: lines joined, blank lines and the \001 marks kept
 para <- function(s, fl) {
   s <- gsub("\n[ \t]*\n", brk, s)
   p <- strsplit(s, brk, fixed = TRUE)[[1L]]
   p <- vapply(p, function(q) {
+    if (startsWith(q, "- ") && fl == "rst") {
+      l <- vapply(strsplit(q, "\n", fixed = TRUE)[[1L]], rspan, "")
+      return(paste(gsub("\004", " ", l, fixed = TRUE), collapse = "\n"))
+    }
     if (startsWith(q, "\002") || startsWith(q, "- ") ||
         q == ".. math::") {
       return(sub("^\002", "   ", q))
@@ -241,7 +267,9 @@ para <- function(s, fl) {
     # a paragraph that would start a list, heading or block
     q <- if (fl == "md") sub("^([-+=]|[0-9]+[.)])", "\\\\\\1", q)
     else sub("^([-+#]|[0-9]+[.)]|\\.\\.)", "\\\\\\1", q)
-    paste(wrap(q, if (fl == "md") 92L else 84L), collapse = "\n")
+    if (fl == "rst") q <- rspan(q)
+    l <- wrap(q, if (fl == "md") 92L else 84L)
+    paste(gsub("\004", " ", l, fixed = TRUE), collapse = "\n")
   }, "", USE.NAMES = FALSE)
   p <- p[nzchar(trimws(p))]
   out <- character()
@@ -475,8 +503,50 @@ files <- function() {
      c(sp, paste("//", made), "import type { Json } from \"./index.js\";",
        "/** Every function as a method, by its R name. */",
        "export interface Fns {", ts, "}"))
+  # the bibliography of the Python manual
+  wr("py/docs/refs.bib", c(paste("%", made), bib()))
   # Python
   py()
+}
+
+# every reference of the pages, once, as a BibTeX entry whose title is
+# the reference as the page writes it (the pages hold no fields to
+# split it into) and whose doi or url is the one the page gives
+bib <- function() {
+  seen <- character()
+  keys <- character()
+  out <- character()
+  for (f in sort(names(db))) {
+    for (e in sec(db[[f]], "\\references")) {
+      for (r in para(mk(e, "rst"), "rst")) {
+        r <- squash(gsub("\\\\([\\\\`*|_])", "\\1", r))
+        r <- gsub("\\*", "", r, fixed = FALSE)
+        if (!nzchar(r) || r %in% seen) next
+        seen <- c(seen, r)
+        u <- regmatches(r, regexpr("https?://[^ ]+[^ .,;)]", r))
+        d <- sub("^https://doi.org/", "", u[startsWith(u, "https://doi.org/")])
+        t <- trimws(sub("https?://[^ ]+$", "", r))
+        k <- tolower(gsub("[^A-Za-z]", "", strsplit(t, "[ ,]")[[1L]][1L]))
+        y <- regmatches(t, regexpr("(1[89]|20)[0-9]{2}", t))
+        k <- paste0(if (nzchar(k)) k else "ref", if (length(y)) y)
+        k0 <- k
+        i <- 1L
+        while (k %in% keys) {
+          k <- paste0(k0, letters[i])
+          i <- i + 1L
+        }
+        keys <- c(keys, k)
+        tb <- gsub("([&%#_$])", "\\\\\\1", t)
+        out <- c(out, paste0("@misc{", k, ","),
+                 paste0("  title = {{", tb, "}},"),
+                 if (length(y)) paste0("  year = {", y, "},"),
+                 if (length(d)) paste0("  doi = {", d[1L], "},")
+                 else if (length(u)) paste0("  url = {", u[1L], "},"),
+                 paste0("  note = {", f, "}"), "}", "")
+      }
+    }
+  }
+  out
 }
 
 # ---- Python: the docstrings of the functions with a help page
@@ -574,8 +644,9 @@ pyone <- function(l, i, n, jpy) {
       for (e in ar) for (it in e[tags(e) == "\\item"]) {
         nm <- trimws(strsplit(flat(it[[1L]]), ",", fixed = TRUE)[[1L]])
         if (ra %in% nm) {
-          pa <- c(pa, a, strwrap(squash(mk(it[[2L]], "rst")), width = 84L,
-                                 indent = 4L, exdent = 4L))
+          w <- strwrap(rspan(squash(mk(it[[2L]], "rst"))), width = 84L,
+                       indent = 4L, exdent = 4L)
+          pa <- c(pa, a, gsub("\004", " ", w, fixed = TRUE))
           break
         }
       }

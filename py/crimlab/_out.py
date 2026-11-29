@@ -160,7 +160,7 @@ class Vector(dict[str, Any]):
     __str__ = __repr__
 
     def json(self) -> str:
-        """JSON text: an object, by the rule of :meth:`Table.json`."""
+        """JSON text: an object, by the rule of ``Table.json()``."""
         return str(_clab.json(self))
 
 
@@ -179,13 +179,13 @@ class Record(dict[str, Any]):
     __str__ = __repr__
 
     def json(self) -> str:
-        """JSON text: an object, by the rule of :meth:`Table.json`."""
+        """JSON text: an object, by the rule of ``Table.json()``."""
         return str(_clab.json(self))
 
 
 class Tip(Record):
     """The data of a Tippett plot (:func:`crimlab.tipplt`), with its
-    picture: :meth:`svg`."""
+    picture: ``svg()``."""
 
     def svg(self, title: str = "Tippett plot") -> str:
         """The plot as a standalone SVG document (text): the share of
@@ -200,7 +200,7 @@ class Tip(Record):
 
 class Ece(Table):
     """The data of an empirical cross-entropy plot (:func:`crimlab.eceplt`),
-    with its picture: :meth:`svg`."""
+    with its picture: ``svg()``."""
 
     def svg(self, title: str = "Empirical cross-entropy") -> str:
         """The plot as a standalone SVG document (text): the reported, the

@@ -190,10 +190,10 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     population :math:`U` by a design that the file describes only through its weights.
     :math:`y_i` (``y``) and :math:`x_i` (``den``) are fixed values; the sample is
     random. :math:`w_i` (``w``) is the full-sample weight and :math:`w_i^{(r)}`,
-    :math:`r = 1, \dots, R`, the replicate weights (the columns of ``rep``): whole
-    weights, each made by the agency by redoing the weighting on a resample of the
-    first-stage units. :math:`D` is a domain (a level of ``by``; the whole population
-    without it), :math:`s_D = s \cap D`. The estimands are the population quantities
+    :math:`r = 1, \dots, R`, the replicate weights (the columns of ``rep``): whole weights,
+    each made by the agency by redoing the weighting on a resample of the first-stage
+    units. :math:`D` is a domain (a level of ``by``; the whole population without it),
+    :math:`s_D = s \cap D`. The estimands are the population quantities
 
     .. math::
 
@@ -229,11 +229,11 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     Without ``rep``, ``strata`` and ``psu`` (either, or both) give the stratified
     delete-one jackknife: with :math:`n_h` first-stage units in stratum :math:`h`,
-    replicate :math:`(h, j)` has the weights :math:`w_i^{(hj)} = 0` for :math:`i` in
-    unit :math:`j` of stratum :math:`h`, :math:`w_i^{(hj)} = w_i\, n_h / (n_h - 1)` for
-    :math:`i` in another unit of stratum :math:`h`, and :math:`w_i^{(hj)} = w_i`
-    otherwise, with the factor :math:`s_{(hj)} = (n_h - 1) / n_h` (Wolter 2007, ch. 4).
-    A first-stage unit label is read within its stratum.
+    replicate :math:`(h, j)` has the weights :math:`w_i^{(hj)} = 0` for :math:`i` in unit
+    :math:`j` of stratum :math:`h`, :math:`w_i^{(hj)} = w_i\, n_h / (n_h - 1)` for :math:`i`
+    in another unit of stratum :math:`h`, and :math:`w_i^{(hj)} = w_i` otherwise, with
+    the factor :math:`s_{(hj)} = (n_h - 1) / n_h` (Wolter 2007, ch. 4). A first-stage unit
+    label is read within its stratum.
 
     **Variance and intervals**
 
@@ -247,8 +247,8 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     :math:`\hat\theta_r` (``ctr = "mean"``), and by ``type``:
 
     ``type`` | :math:`c` | :math:`s_r` ``"boot"`` | :math:`C / R` | 1 ``"brr"`` |
-    :math:`1 / R` | 1 ``"fay"`` | :math:`1 / (R (1 - k)^2)` | 1 ``"jk1"`` | :math:`(R - 1) / R` | 1 ``"jkn"`` | 1 | ``rscales`` ``"other"`` | ``scale`` | ``rscales`` (1
-    without)
+    :math:`1 / R` | 1 ``"fay"`` | :math:`1 / (R (1 - k)^2)` | 1 ``"jk1"`` | :math:`(R - 1) / R` |
+    1 ``"jkn"`` | 1 | ``rscales`` ``"other"`` | ``scale`` | ``rscales`` (1 without)
 
     :math:`C` is ``mean``, the number of bootstrap samples averaged into each replicate
     weight: 1 for an ordinary bootstrap (Rao and Wu 1988; Rao, Wu and Yue 1992) and the
@@ -271,33 +271,34 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     the number :math:`R'` of replicates used for that domain (``nrep``).
 
     The interval is :math:`\hat\theta \pm t_{1 - \alpha / 2, d} \sqrt{\widehat V}`,
-    :math:`1 - \alpha` the ``level`` and :math:`t_{p, d}` Student's quantile on
-    :math:`d` = ``df`` degrees of freedom: by default :math:`R' - 1`, or first-stage
-    units less strata for the jackknife built here. A set of jackknife or balanced
-    replicates carries fewer degrees of freedom than :math:`R - 1` when strata are
-    collapsed into it: give ``df`` from the survey's guide. For a proportion ``ci =
-    "logit"`` gives
+    :math:`1 - \alpha` the ``level`` and :math:`t_{p, d}` Student's quantile on :math:`d`
+    = ``df`` degrees of freedom: by default :math:`R' - 1`, or first-stage units less
+    strata for the jackknife built here. A set of jackknife or balanced replicates
+    carries fewer degrees of freedom than :math:`R - 1` when strata are collapsed into
+    it: give ``df`` from the survey's guide. For a proportion ``ci = "logit"`` gives
 
     .. math::
 
        \operatorname{expit}\!\Big(\operatorname{logit} \hat p \pm t_{1 - \alpha / 2, d} \frac{\sqrt{\widehat V}}{\hat p (1 - \hat p)}\Big),
 
     the ``"logit"`` interval of ``svypci()``, which stays inside 0 to 1 (``NA`` at an
-    estimate of 0 or 1 with a positive standard error). ``cv`` is :math:`100
-    \sqrt{\widehat V} / |\hat\theta|` (``NA`` at an estimate of 0).
+    estimate of 0 or 1 with a positive standard error). ``cv`` is
+    :math:`100 \sqrt{\widehat V} / |\hat\theta|` (``NA`` at an estimate of 0).
 
     **Comparisons of domains**
 
-    For a domain :math:`g` and the reference :math:`a`, :math:`\hat\delta =
-    \hat\theta_g - \hat\theta_a` and :math:`\hat\rho = \hat\theta_g / \hat\theta_a`
-    have the variance above with :math:`\hat\theta_{gr} - \hat\theta_{ar}` and
-    :math:`\hat\theta_{gr} / \hat\theta_{ar}` as their replicate values (over the
-    replicates in which both exist), so the covariance of the two domains counts.
-    ``stat`` is :math:`\hat\delta / \mathrm{se}(\hat\delta)` and ``p`` its two-sided
-    probability under Student's :math:`t` on :math:`d`, for the null hypothesis
+    For a domain :math:`g` and the reference :math:`a`,
+    :math:`\hat\delta = \hat\theta_g - \hat\theta_a` and
+    :math:`\hat\rho = \hat\theta_g / \hat\theta_a` have the variance above with
+    :math:`\hat\theta_{gr} - \hat\theta_{ar}` and :math:`\hat\theta_{gr} / \hat\theta_{ar}`
+    as their replicate values (over the replicates in which both exist), so the
+    covariance of the two domains counts. ``stat`` is
+    :math:`\hat\delta / \mathrm{se}(\hat\delta)` and ``p`` its two-sided probability
+    under Student's :math:`t` on :math:`d`, for the null hypothesis
     :math:`\theta_g = \theta_a`: an approximation. The interval of the ratio is made on
-    the log scale, :math:`\exp(\log \hat\rho \pm t_{1 - \alpha / 2, d}\,
-    \mathrm{se}(\hat\rho) / \hat\rho)` (``NA`` unless :math:`\hat\rho > 0`).
+    the log scale,
+    :math:`\exp(\log \hat\rho \pm t_{1 - \alpha / 2, d}\, \mathrm{se}(\hat\rho) / \hat\rho)`
+    (``NA`` unless :math:`\hat\rho > 0`).
 
     **Release grade**
 
@@ -315,12 +316,13 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     Closed form. The replicate estimates of every domain come from two matrix products
     of ``rep`` with the :math:`n \times G` matrices of :math:`y_i 1(i \in D_g)` and
-    :math:`x_i 1(i \in D_g)` (:math:`G` domains): :math:`O(n R G)` operations, without
-    a copy of ``rep`` per domain or per replicate. ``rep`` is held once as a matrix of
+    :math:`x_i 1(i \in D_g)` (:math:`G` domains): :math:`O(n R G)` operations, without a
+    copy of ``rep`` per domain or per replicate. ``rep`` is held once as a matrix of
     doubles, 8 bytes per respondent and replicate (290 MB for 36,180 respondents and
     1,000 replicates); a data frame, or a table matched by ``id``, is copied into that
-    matrix once. ``"quantile"`` sorts each domain once per replicate, :math:`O(R\, n
-    \log n)`. The jackknife built here holds one column per first-stage unit.
+    matrix once. ``"quantile"`` sorts each domain once per replicate,
+    :math:`O(R\, n \log n)`. The jackknife built here holds one column per first-stage
+    unit.
 
     The replicate weights may sit in their own table: with ``id``, the identifier of
     each respondent, ``rep`` is a data frame holding a column of identifiers (``key``;
@@ -335,8 +337,8 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     (means, ratios). A quantile is not smooth: the delete-one jackknife (``"jk1"``,
     ``"jkn"``) is not consistent for it; it is computed as asked, and should not be
     relied on. The :math:`t` interval treats :math:`\hat\theta` as normal and
-    :math:`d\, \widehat V / V` as chi-square on :math:`d`, an approximation. The
-    estimates describe the population the weights represent, not any respondent.
+    :math:`d\, \widehat V / V` as chi-square on :math:`d`, an approximation. The estimates
+    describe the population the weights represent, not any respondent.
 
     **Edge cases**
 
@@ -364,14 +366,14 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
 
     **Relation to other software**
 
-    The 'survey' package's ``svrepdesign(repweights =, weights =, combined.weights =
-    TRUE)`` gives the same standard errors with: ``mse = TRUE`` for ``ctr = "est"`` and
-    ``mse = FALSE`` for ``ctr = "mean"``; ``type = "BRR"`` for ``"brr"``; ``"Fay"``
-    with ``rho`` = ``fay``; ``"JK1"`` with ``scale = (R - 1) / R``; ``"JKn"`` with
-    ``scale = 1`` and ``rscales``; ``type = "bootstrap"`` with ``scale = C / R`` for
-    ``"boot"`` (its own default for a bootstrap is the centred sum over :math:`R - 1`:
-    here ``type = "other"``, ``scale = 1 / (R - 1)``, ``ctr = "mean"``); its
-    ``as.svrepdesign(type = "JKn")`` is the jackknife built here. ``"quantile"`` is its
+    The 'survey' package's ``svrepdesign(repweights =, weights =, combined.weights = TRUE)``
+    gives the same standard errors with: ``mse = TRUE`` for ``ctr = "est"`` and
+    ``mse = FALSE`` for ``ctr = "mean"``; ``type = "BRR"`` for ``"brr"``; ``"Fay"`` with
+    ``rho`` = ``fay``; ``"JK1"`` with ``scale = (R - 1) / R``; ``"JKn"`` with ``scale = 1`` and
+    ``rscales``; ``type = "bootstrap"`` with ``scale = C / R`` for ``"boot"`` (its own
+    default for a bootstrap is the centred sum over :math:`R - 1`: here ``type = "other"``,
+    ``scale = 1 / (R - 1)``, ``ctr = "mean"``); its ``as.svrepdesign(type = "JKn")`` is the
+    jackknife built here. ``"quantile"`` is its
     ``svyquantile(interval.type = "quantile")`` with the default ``qrule``.
 
     **References**
@@ -584,10 +586,10 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
        \mu_i(\beta) = g^{-1}(x_i^\top \beta + o_i),
 
-    with :math:`g` the identity (``"gaussian"``), the logit :math:`\log(\mu / (1 -
-    \mu))` (``"binomial"``) or the logarithm (``"poisson"``), and the offset :math:`o_i
-    = \log e_i` for an exposure :math:`e_i` (``expo``; 0 without). The estimand is the
-    census parameter :math:`B`, the solution of
+    with :math:`g` the identity (``"gaussian"``), the logit :math:`\log(\mu / (1 - \mu))`
+    (``"binomial"``) or the logarithm (``"poisson"``), and the offset
+    :math:`o_i = \log e_i` for an exposure :math:`e_i` (``expo``; 0 without). The estimand
+    is the census parameter :math:`B`, the solution of
 
     .. math::
 
@@ -612,9 +614,9 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
        \ell(\beta) = -\tfrac12 \sum_i w_i (y_i - \eta_i)^2, \quad \sum_i w_i \big(y_i \eta_i - \log(1 + e^{\eta_i})\big), \quad \sum_i w_i (y_i \eta_i - e^{\eta_i})
 
-    for the three families, :math:`\eta_i = x_i^\top \beta + o_i`. For ``"gaussian"``
-    this is weighted least squares, :math:`\hat\beta = (\sum_i w_i x_i x_i^\top)^{-1}
-    \sum_i w_i x_i y_i`.
+    for the three families, :math:`\eta_i = x_i^\top \beta + o_i`. For ``"gaussian"`` this
+    is weighted least squares,
+    :math:`\hat\beta = (\sum_i w_i x_i x_i^\top)^{-1} \sum_i w_i x_i y_i`.
 
     **Variance by linearisation**
 
@@ -625,7 +627,8 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
        \widehat V(\hat\beta) = A^{-1} B A^{-1}, \qquad A = \sum_{i \in s} w_i v_i x_i x_i^\top,
 
     with :math:`v_i = 1`, :math:`\hat\mu_i (1 - \hat\mu_i)` or :math:`\hat\mu_i`, and
-    :math:`B` the design variance of the total of the scores :math:`u_i = w_i x_i (y_i - \hat\mu_i)`:
+    :math:`B` the design variance of the total of the scores
+    :math:`u_i = w_i x_i (y_i - \hat\mu_i)`:
 
     .. math::
 
@@ -673,21 +676,21 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
     Each coefficient has :math:`t_k = \hat\beta_k / \mathrm{se}_k`,
     :math:`\mathrm{se}_k^2 = \widehat V_{kk}`, referred to Student's :math:`t` on
-    :math:`d` degrees of freedom for the null hypothesis :math:`B_k = 0`, two-sided;
-    the interval is :math:`\hat\beta_k \pm t_{1 - \alpha / 2, d}\, \mathrm{se}_k`.
-    :math:`d` is the first-stage units less the strata, :math:`\sum_h n_h - H`; with
-    replicates the replicates used less 1 (units less strata for the jackknife built
-    here); or ``df``. The reference distribution is an approximation (the unit totals
-    taken as normal). The test of a term with :math:`q` coefficients
-    :math:`\hat\beta_T` and null hypothesis :math:`B_T = 0` is Wald's, with the
-    adjustment for the degrees of freedom of the design (Korn and Graubard 1990):
+    :math:`d` degrees of freedom for the null hypothesis :math:`B_k = 0`, two-sided; the
+    interval is :math:`\hat\beta_k \pm t_{1 - \alpha / 2, d}\, \mathrm{se}_k`. :math:`d` is the
+    first-stage units less the strata, :math:`\sum_h n_h - H`; with replicates the
+    replicates used less 1 (units less strata for the jackknife built here); or ``df``.
+    The reference distribution is an approximation (the unit totals taken as normal).
+    The test of a term with :math:`q` coefficients :math:`\hat\beta_T` and null
+    hypothesis :math:`B_T = 0` is Wald's, with the adjustment for the degrees of freedom
+    of the design (Korn and Graubard 1990):
 
     .. math::
 
        W = \hat\beta_T^\top \widehat V_T^{-1} \hat\beta_T, \qquad F = \frac{d - q + 1}{d\, q} W \sim F_{q,\, d - q + 1},
 
-    upper tail; ``p`` is ``NA`` when :math:`d < q`. For :math:`q = 1`, :math:`F =
-    t_k^2` and the two tests agree.
+    upper tail; ``p`` is ``NA`` when :math:`d < q`. For :math:`q = 1`, :math:`F = t_k^2` and
+    the two tests agree.
 
     **Algorithm**
 
@@ -699,18 +702,20 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
 
        \delta = A(\beta)^{-1} \sum_i w_i x_i (y_i - \mu_i(\beta)),
 
-    halved until :math:`\ell(\beta + \delta) \ge \ell(\beta) - 10^{-10} (|\ell(\beta)| + 1)` (or until :math:`\max_k |\delta_k| < 10^{-14}`). The fit has converged when
+    halved until :math:`\ell(\beta + \delta) \ge \ell(\beta) - 10^{-10} (|\ell(\beta)| + 1)` (or
+    until :math:`\max_k |\delta_k| < 10^{-14}`). The fit has converged when
 
     .. math::
 
        \max_k |\beta_k^{\mathrm{new}} - \beta_k^{\mathrm{old}}| \le \mathtt{tol}\, (1 + \max_k |\beta_k^{\mathrm{new}}|).
 
     :math:`A` is inverted by its Cholesky factor and taken as singular when a pivot is
-    at most :math:`10^{-10}` of its diagonal entry. One iteration costs :math:`O(n p^2 + p^3)`; a replicate fit starts from :math:`\hat\beta`. A logistic fit whose fitted
-    probabilities reach :math:`10^{-6}` of 0 or 1 without converging (separation: a
-    predictor splits the outcomes) is refused with its iteration count; any other fit
-    that has not converged after ``maxit`` iterations is returned as it stands, with a
-    warning and ``conv = FALSE``.
+    at most :math:`10^{-10}` of its diagonal entry. One iteration costs
+    :math:`O(n p^2 + p^3)`; a replicate fit starts from :math:`\hat\beta`. A logistic fit
+    whose fitted probabilities reach :math:`10^{-6}` of 0 or 1 without converging
+    (separation: a predictor splits the outcomes) is refused with its iteration count;
+    any other fit that has not converged after ``maxit`` iterations is returned as it
+    stands, with a warning and ``conv = FALSE``.
 
     **Assumptions**
 
@@ -745,12 +750,13 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
     **Relation to other software**
 
     The coefficients and the linearisation standard errors are those of
-    ``survey::svyglm()`` on ``svydesign(ids = ~psu, strata = ~strata, weights = ~w, fpc
-    = ~fpc)`` with ``family = gaussian()``, ``quasibinomial()`` or ``quasipoisson()``
-    (and ``offset(log(expo))``); with ``rep``, those of ``svyglm()`` on the
-    ``svrepdesign()`` that ``svyrep()`` names. 'survey' refers :math:`t_k` to :math:`d - p + 1` degrees of freedom where this function uses :math:`d`, and its
-    ``regTermTest(method = "Wald")`` reports :math:`W / q` on :math:`(q, d - p + 1)`
-    where this function reports the adjusted :math:`F`: ``chi2`` is the same :math:`W`.
+    ``survey::svyglm()`` on ``svydesign(ids = ~psu, strata = ~strata, weights = ~w, fpc = ~fpc)``
+    with ``family = gaussian()``, ``quasibinomial()`` or ``quasipoisson()`` (and
+    ``offset(log(expo))``); with ``rep``, those of ``svyglm()`` on the
+    ``svrepdesign()`` that ``svyrep()`` names. 'survey' refers :math:`t_k` to
+    :math:`d - p + 1` degrees of freedom where this function uses :math:`d`, and its
+    ``regTermTest(method = "Wald")`` reports :math:`W / q` on :math:`(q, d - p + 1)` where this
+    function reports the adjusted :math:`F`: ``chi2`` is the same :math:`W`.
 
     **References**
 
@@ -924,8 +930,8 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
     design strata :math:`h` (``psu``, ``strata``). :math:`a(i)` is the level of the
     standardising variable ``strat`` and :math:`g(i)` the group ``grp`` of respondent
     :math:`i`; :math:`y_i` the analysis variable and :math:`x_i` the denominator
-    ``den`` (1 without: a mean or a proportion). :math:`s_a \ge 0`, :math:`\sum_a s_a =
-    1`, are the standard shares (``std``, divided by its total): fixed numbers. The
+    ``den`` (1 without: a mean or a proportion). :math:`s_a \ge 0`, :math:`\sum_a s_a = 1`,
+    are the standard shares (``std``, divided by its total): fixed numbers. The
     estimand for group :math:`g` is the rate the group would have with the standard
     distribution of ``strat``,
 
@@ -942,13 +948,13 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
        \hat R_{ag} = \frac{\sum_{i \in ag} w_i y_i}{\sum_{i \in ag} w_i x_i}, \qquad \hat R_g = \sum_a s_a \hat R_{ag},
 
     the sums over the respondents of cell :math:`(a, g)`. Against the reference group
-    :math:`r` (``ref``): the difference :math:`\hat\delta_g = \hat R_g - \hat R_r` and
-    the ratio :math:`\hat\rho_g = \hat R_g / \hat R_r`.
+    :math:`r` (``ref``): the difference :math:`\hat\delta_g = \hat R_g - \hat R_r` and the
+    ratio :math:`\hat\rho_g = \hat R_g / \hat R_r`.
 
-    Without ``std`` the shares are those of the whole weighted sample, :math:`s_a =
-    \sum_{i: a(i) = a} w_i / \sum_i w_i`, taken as fixed: the rates are then comparable
-    between the groups, not with rates standardised elsewhere, and the variance leaves
-    out the sampling error of the shares.
+    Without ``std`` the shares are those of the whole weighted sample,
+    :math:`s_a = \sum_{i: a(i) = a} w_i / \sum_i w_i`, taken as fixed: the rates are then
+    comparable between the groups, not with rates standardised elsewhere, and the
+    variance leaves out the sampling error of the shares.
 
     **Variance by linearisation**
 
@@ -965,12 +971,12 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
 
        \widehat V(\hat R_g) = \sum_h (1 - f_h) \frac{n_h}{n_h - 1} \sum_{j = 1}^{n_h} (Z_{hj} - \bar Z_h)^2, \qquad Z_{hj} = \sum_{i \in (h, j)} z_{gi},
 
-    :math:`n_h` the first-stage units of stratum :math:`h`, :math:`\bar Z_h` the mean
-    of their totals and :math:`f_h = n_h / N_h` with :math:`N_h` from ``fpc`` (0
-    without). The cells are not taken as independent: cells and groups that share
-    first-stage units covary, and the sums over units carry that. This is the delta
-    method on the cell rates with their design covariance matrix (Korn and Graubard
-    1999; Lumley 2010). The difference and the ratio have the influence values
+    :math:`n_h` the first-stage units of stratum :math:`h`, :math:`\bar Z_h` the mean of
+    their totals and :math:`f_h = n_h / N_h` with :math:`N_h` from ``fpc`` (0 without). The
+    cells are not taken as independent: cells and groups that share first-stage units
+    covary, and the sums over units carry that. This is the delta method on the cell
+    rates with their design covariance matrix (Korn and Graubard 1999; Lumley 2010).
+    The difference and the ratio have the influence values
 
     .. math::
 
@@ -983,29 +989,28 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
 
     With ``rep``, the replicate weights of ``svyrep()`` (whose arguments ``type``,
     ``mean``, ``fay``, ``scale``, ``rscales``, ``ctr``, ``id`` and ``key`` pass through
-    ``...``: ``mean = 12`` for mean bootstrap weights of 12 samples), or ``type =
-    "jkn"`` without ``rep``, every :math:`\hat R_g`, :math:`\hat\delta_g` and
-    :math:`\hat\rho_g` is computed again with each replicate (the shares unchanged) and
-    its variance is :math:`c \sum_r s_r (\hat\theta_r - \bar\theta)^2` as in
-    ``svyrep()``; a replicate in which a cell of positive share has no denominator is
-    left out (under ``empty = "renorm"`` the shares are rescaled in that replicate
-    instead).
+    ``...``: ``mean = 12`` for mean bootstrap weights of 12 samples), or ``type = "jkn"``
+    without ``rep``, every :math:`\hat R_g`, :math:`\hat\delta_g` and :math:`\hat\rho_g`
+    is computed again with each replicate (the shares unchanged) and its variance is
+    :math:`c \sum_r s_r (\hat\theta_r - \bar\theta)^2` as in ``svyrep()``; a replicate in
+    which a cell of positive share has no denominator is left out (under
+    ``empty = "renorm"`` the shares are rescaled in that replicate instead).
 
     **Intervals and tests**
 
-    :math:`\hat R_g \pm t_{1 - \alpha / 2, d} \sqrt{\widehat V}` and the same for the
-    difference, with :math:`t_{p, d}` Student's quantile on :math:`d` degrees of
-    freedom: first-stage units less strata; with replicates the replicates used less 1
-    (units less strata for the jackknife built here); or ``df``. The interval of the
-    ratio is made on the log scale,
+    :math:`\hat R_g \pm t_{1 - \alpha / 2, d} \sqrt{\widehat V}` and the same for the difference,
+    with :math:`t_{p, d}` Student's quantile on :math:`d` degrees of freedom:
+    first-stage units less strata; with replicates the replicates used less 1 (units
+    less strata for the jackknife built here); or ``df``. The interval of the ratio is
+    made on the log scale,
 
     .. math::
 
        \exp\!\Big(\log \hat\rho_g \pm t_{1 - \alpha / 2, d} \frac{\mathrm{se}(\hat\rho_g)}{\hat\rho_g}\Big)
 
-    (``NA`` unless :math:`\hat\rho_g > 0`). ``stat`` is :math:`\hat\delta_g /
-    \mathrm{se}(\hat\delta_g)` and ``p`` its two-sided probability under Student's
-    :math:`t` on :math:`d`, for the null hypothesis :math:`R_g = R_r`: an
+    (``NA`` unless :math:`\hat\rho_g > 0`). ``stat`` is
+    :math:`\hat\delta_g / \mathrm{se}(\hat\delta_g)` and ``p`` its two-sided probability
+    under Student's :math:`t` on :math:`d`, for the null hypothesis :math:`R_g = R_r`: an
     approximation. ``cv`` is :math:`100\, \mathrm{se} / |\hat R_g|`.
 
     **Algorithm**
@@ -1017,8 +1022,8 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
 
     The standard shares are known constants. The linearisation is a first-order
     approximation, good when every cell has enough respondents and the design has many
-    first-stage units; a cell with few respondents makes :math:`\hat R_{ag}`, and with
-    a large share the whole rate, unstable. The first-stage units are taken as drawn
+    first-stage units; a cell with few respondents makes :math:`\hat R_{ag}`, and with a
+    large share the whole rate, unstable. The first-stage units are taken as drawn
     independently within design strata. A standardised rate is a summary for
     comparison, not the rate observed in any group; it hides differences between the
     groups that change sign over the levels of ``strat``.
@@ -1027,14 +1032,14 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
 
     A group with no respondents (or no denominator) in a cell of positive share has no
     standardised rate: it is refused, naming the cell, or with ``empty = "renorm"`` its
-    shares are rescaled over the cells it has, :math:`s_a / \sum_{a' \textrm{ present}}
-    s_{a'}`, and ``renorm`` names the groups so treated (their rates are then
-    standardised to another distribution than the others'). A share of 0 needs no
-    respondents. Groups and levels are sorted by their labels as text. Missing values:
-    with ``narm = TRUE`` a row with a missing ``y``, ``den``, ``strat`` or ``grp`` is
-    left out of the rates and keeps its first-stage unit in the variance (counted in
-    ``nna``); otherwise it is refused. ``w``, ``strata``, ``psu``, ``fpc`` and ``rep``
-    must be complete.
+    shares are rescaled over the cells it has,
+    :math:`s_a / \sum_{a' \textrm{ present}} s_{a'}`, and ``renorm`` names the groups so
+    treated (their rates are then standardised to another distribution than the
+    others'). A share of 0 needs no respondents. Groups and levels are sorted by their
+    labels as text. Missing values: with ``narm = TRUE`` a row with a missing ``y``,
+    ``den``, ``strat`` or ``grp`` is left out of the rates and keeps its first-stage
+    unit in the variance (counted in ``nna``); otherwise it is refused. ``w``,
+    ``strata``, ``psu``, ``fpc`` and ``rep`` must be complete.
 
     Errors: ``y`` not numeric; ``w`` not finite numbers from 0; ``strat`` or ``grp``
     not labels; ``std`` not positive numbers named by the levels of ``strat`` (the
@@ -1046,12 +1051,12 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
     **Relation to other software**
 
     The rates and their linearisation standard errors are those of the 'survey'
-    package's ``svyby(~y, ~grp, svystandardize(design, by = ~strat, over = ~grp,
-    population = std), svymean)``, and the difference its ``svycontrast()``. With
-    replicate weights 'survey' takes the ratio's variance by the delta method on the
-    replicate covariance of the two rates; here it is the replicate variance of the
-    ratio itself. ``dastd()`` standardises counts with a Poisson variance and no
-    design.
+    package's
+    ``svyby(~y, ~grp, svystandardize(design, by = ~strat, over = ~grp, population = std), svymean)``,
+    and the difference its ``svycontrast()``. With replicate weights 'survey' takes the
+    ratio's variance by the delta method on the replicate covariance of the two rates;
+    here it is the replicate variance of the ratio itself. ``dastd()`` standardises
+    counts with a Poisson variance and no design.
 
     **References**
 
@@ -1207,26 +1212,27 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
 
     **Setting and notation**
 
-    Persons :math:`i = 1, \dots, n` are the baseline sample: those who respond in the
-    first of the periods :math:`t = 1, \dots, T` (the sorted values of ``time``).
-    :math:`b_i > 0` is the baseline weight (``base``; 1 without) and :math:`x_i` the
-    row of the design matrix of the baseline covariates ``x`` (an intercept, numeric
-    columns, and indicators of each level but the first of a factor, text or logical
-    column), both read on the first period's rows. :math:`r_{it}`, 0 or 1, is response
-    at :math:`t` (``resp``, or ``y`` not missing; a person without a row at :math:`t`
-    did not respond) and :math:`y_{it}` the outcome, seen when :math:`r_{it} = 1`. With
-    ``mono = TRUE`` response is made monotone, :math:`R_{it} = \prod_{s \le t} r_{is}`
-    (a later return is not used), and the set :math:`E_t` of persons eligible at
-    :math:`t` is those with :math:`R_{i, t - 1} = 1`; with ``mono = FALSE``,
-    :math:`R_{it} = r_{it}` and :math:`E_t` is the whole baseline sample. The estimand
-    is the mean of the outcome at :math:`t` over the population the baseline sample
-    represents, :math:`\mu_t = E(b_i y_{it}) / E(b_i)`.
+    Persons :math:`i = 1, \dots, n` are the baseline sample: those who respond in the first
+    of the periods :math:`t = 1, \dots, T` (the sorted values of ``time``). :math:`b_i > 0`
+    is the baseline weight (``base``; 1 without) and :math:`x_i` the row of the design
+    matrix of the baseline covariates ``x`` (an intercept, numeric columns, and
+    indicators of each level but the first of a factor, text or logical column), both
+    read on the first period's rows. :math:`r_{it}`, 0 or 1, is response at :math:`t`
+    (``resp``, or ``y`` not missing; a person without a row at :math:`t` did not
+    respond) and :math:`y_{it}` the outcome, seen when :math:`r_{it} = 1`. With
+    ``mono = TRUE`` response is made monotone, :math:`R_{it} = \prod_{s \le t} r_{is}` (a
+    later return is not used), and the set :math:`E_t` of persons eligible at :math:`t`
+    is those with :math:`R_{i, t - 1} = 1`; with ``mono = FALSE``, :math:`R_{it} = r_{it}` and
+    :math:`E_t` is the whole baseline sample. The estimand is the mean of the outcome
+    at :math:`t` over the population the baseline sample represents,
+    :math:`\mu_t = E(b_i y_{it}) / E(b_i)`.
 
     **Response model and weights**
 
-    For :math:`t \ge 2` and :math:`i \in E_t`, :math:`p_{it}` is the fitted probability
-    of response. ``meth = "logit"``: :math:`p_{it} = \operatorname{expit}(x_i^\top
-    \hat\gamma_t)` with :math:`\hat\gamma_t` the solution of
+    For :math:`t \ge 2` and :math:`i \in E_t`, :math:`p_{it}` is the fitted probability of
+    response. ``meth = "logit"``:
+    :math:`p_{it} = \operatorname{expit}(x_i^\top \hat\gamma_t)` with :math:`\hat\gamma_t`
+    the solution of
 
     .. math::
 
@@ -1248,14 +1254,13 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
 
        A_{it} = \prod_{s = 2}^{t} \frac{\bar r_s}{p_{is}} \quad \textrm{(monotone)}, \qquad A_{it} = \frac{\bar r_t}{p_{it}} \quad \textrm{(otherwise)}, \qquad w_{it} = b_i A_{it},
 
-    :math:`A_{i1} = 1`, with :math:`\bar r_s = \sum_{E_s} b_i R_{is} / \sum_{E_s} b_i`,
-    the weighted response rate among those eligible (``stab = TRUE``, stabilised
-    weights) or :math:`\bar r_s = 1` (Robins, Rotnitzky and Zhao 1995; Fitzgerald,
-    Gottschalk and Moffitt 1998). With ``trim`` = :math:`(q_1, q_2)` the factors
-    reported and used at :math:`t` are :math:`\min(\max(A_{it}, Q_{q_1}), Q_{q_2})`,
-    :math:`Q_q` the quantile (type 7 of ``stats::quantile()``) of the factors of the
-    respondents of :math:`t`; the products run on the factors before the cut. The
-    weighted mean is
+    :math:`A_{i1} = 1`, with :math:`\bar r_s = \sum_{E_s} b_i R_{is} / \sum_{E_s} b_i`, the
+    weighted response rate among those eligible (``stab = TRUE``, stabilised weights) or
+    :math:`\bar r_s = 1` (Robins, Rotnitzky and Zhao 1995; Fitzgerald, Gottschalk and
+    Moffitt 1998). With ``trim`` = :math:`(q_1, q_2)` the factors reported and used at
+    :math:`t` are :math:`\min(\max(A_{it}, Q_{q_1}), Q_{q_2})`, :math:`Q_q` the quantile
+    (type 7 of ``stats::quantile()``) of the factors of the respondents of :math:`t`;
+    the products run on the factors before the cut. The weighted mean is
 
     .. math::
 
@@ -1264,16 +1269,16 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     (``est``); ``raw`` is the same with :math:`b_i` for :math:`w_{it}`.
 
     ``coef`` reports :math:`\hat\gamma_t` with the standard errors of the sandwich
-    :math:`A^{-1} B A^{-1}`, :math:`A = \sum_{E_t} b_i p_{it} (1 - p_{it}) x_i
-    x_i^\top` and :math:`B = \frac{m}{m - 1} \sum_{E_t} (u_i - \bar u)(u_i - \bar
-    u)^\top`, :math:`u_i = b_i x_i (R_{it} - p_{it})`, :math:`m` the persons eligible
-    (each person a first-stage unit: the baseline design is not used).
+    :math:`A^{-1} B A^{-1}`, :math:`A = \sum_{E_t} b_i p_{it} (1 - p_{it}) x_i x_i^\top` and
+    :math:`B = \frac{m}{m - 1} \sum_{E_t} (u_i - \bar u)(u_i - \bar u)^\top`,
+    :math:`u_i = b_i x_i (R_{it} - p_{it})`, :math:`m` the persons eligible (each person a
+    first-stage unit: the baseline design is not used).
 
     **Diagnostics**
 
     ``per`` reports for each period the persons eligible and responding, the weighted
-    response rate ``rate`` :math:`= \bar r_t`, the weighted share ``cum`` :math:`=
-    \sum_i b_i R_{it} / \sum_i b_i` of the baseline sample that responds, and of the
+    response rate ``rate`` :math:`= \bar r_t`, the weighted share ``cum``
+    :math:`= \sum_i b_i R_{it} / \sum_i b_i` of the baseline sample that responds, and of the
     weights :math:`w_{it}` of its :math:`n_t` respondents Kish's (1965) design effect,
     effective size and coefficient of variation:
 
@@ -1281,10 +1286,10 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
 
        \mathrm{deff} = \frac{n_t \sum_i w_{it}^2}{(\sum_i w_{it})^2}, \qquad n_{\mathrm{eff}} = \frac{n_t}{\mathrm{deff}}, \qquad \mathrm{cv} = 100 \sqrt{\mathrm{deff} - 1}
 
-    (``cv`` is 0 when :math:`\mathrm{deff} - 1 < 10^{-12}`: equal weights). ``bal``
-    gives for each period and column :math:`k` of the design matrix the baseline mean
-    :math:`m_{0k} = \sum_i b_i x_{ik} / \sum_i b_i` (``base``), the respondents' means
-    with the weights :math:`b_i` (``raw``) and :math:`w_{it}` (``adj``), and both as
+    (``cv`` is 0 when :math:`\mathrm{deff} - 1 < 10^{-12}`: equal weights). ``bal`` gives
+    for each period and column :math:`k` of the design matrix the baseline mean
+    :math:`m_{0k} = \sum_i b_i x_{ik} / \sum_i b_i` (``base``), the respondents' means with
+    the weights :math:`b_i` (``raw``) and :math:`w_{it}` (``adj``), and both as
     standardised differences
 
     .. math::
@@ -1294,9 +1299,9 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     (``smd0``, ``smd1``; a value within :math:`10^{-12}` of 0 is given as 0; ``NA`` for
     a constant column): ``smd1`` near 0 says the weights restore the baseline
     distribution of that covariate, not that attrition is ignorable. ``rr`` gives
-    :math:`\sum b_i R_{it} / \sum b_i` among those eligible by each level of a text,
-    factor or logical covariate and, for a numeric one, at or below (``"low"``) and
-    above (``"high"``) its baseline median.
+    :math:`\sum b_i R_{it} / \sum b_i` among those eligible by each level of a text, factor
+    or logical covariate and, for a numeric one, at or below (``"low"``) and above
+    (``"high"``) its baseline median.
 
     **Worst-case bounds**
 
@@ -1311,18 +1316,18 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     :math:`c_t` the weighted share of the baseline sample whose outcome is observed at
     :math:`t` and :math:`\bar y_t` their weighted mean (``raw``), weights :math:`b_i`:
     the worst-case bounds of Manski (2003, ch. 1; Horowitz and Manski 2000), of width
-    :math:`(1 - c_t)(y_1 - y_0)`. Each bound is the weighted mean over the baseline
-    sample of :math:`v_i`, the outcome with :math:`y_0` (or :math:`y_1`) in place of a
-    value not observed, and ``blo`` and ``bhi`` are
+    :math:`(1 - c_t)(y_1 - y_0)`. Each bound is the weighted mean over the baseline sample
+    of :math:`v_i`, the outcome with :math:`y_0` (or :math:`y_1`) in place of a value
+    not observed, and ``blo`` and ``bhi`` are
 
     .. math::
 
        \max(L_t - z\, \mathrm{se}(L_t),\, y_0), \quad \min(U_t + z\, \mathrm{se}(U_t),\, y_1), \qquad \mathrm{se}^2 = \frac{n}{n - 1} \frac{\sum_i b_i^2 (v_i - \bar v)^2}{(\sum_i b_i)^2},
 
-    :math:`\bar v` the bound and :math:`z` the normal quantile at :math:`(1 +
-    \mathtt{level}) / 2`: the standard error of a weighted mean of independent persons
-    (the baseline design is not used), and an interval that covers the whole identified
-    range with at least that confidence in large samples.
+    :math:`\bar v` the bound and :math:`z` the normal quantile at
+    :math:`(1 + \mathtt{level}) / 2`: the standard error of a weighted mean of independent
+    persons (the baseline design is not used), and an interval that covers the whole
+    identified range with at least that confidence in large samples.
 
     **Assumptions**
 
@@ -1349,14 +1354,14 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
     two periods; ``resp`` other than 0, 1, ``TRUE``, ``FALSE`` or missing; neither
     ``resp`` nor ``y``; no respondent in the first period; baseline covariates or
     weights missing, weights not positive; a response model that does not converge (a
-    covariate that separates the respondents: use fewer covariates or ``meth =
-    "class"``); ``trim`` not two increasing numbers from 0 to 1; ``rng`` not two
+    covariate that separates the respondents: use fewer covariates or
+    ``meth = "class"``); ``trim`` not two increasing numbers from 0 to 1; ``rng`` not two
     increasing numbers, or not holding every ``y``; ``level`` outside 0 to 1.
 
     **Relation to other software**
 
-    The fitted probabilities are those of ``stats::glm(R ~ x, binomial, weights = b)``
-    among those eligible, period by period, and the weights their inverse products. For
+    The fitted probabilities are those of ``stats::glm(R ~ x, binomial, weights = b)`` among
+    those eligible, period by period, and the weights their inverse products. For
     weights from a propensity already estimated see ``cipw()``.
 
     **References**

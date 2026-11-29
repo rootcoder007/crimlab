@@ -62,9 +62,9 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     unknown, unrelated person is. :math:`R` is the event that the laboratory reports a
     match. :math:`m` is the match probability (the chance that the true source's
     profile is the same as the person of interest's under :math:`H_d`, as ``gtmp()``
-    gives it), :math:`f = P(R \mid \text{profiles differ})` the false positive
-    probability and :math:`f_n = 1 - P(R \mid \text{profiles agree})` the false
-    negative probability. All three are fixed numbers given by the user.
+    gives it), :math:`f = P(R \mid \text{profiles differ})` the false positive probability
+    and :math:`f_n = 1 - P(R \mid \text{profiles agree})` the false negative probability. All
+    three are fixed numbers given by the user.
 
     **Estimator**
 
@@ -77,9 +77,9 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
        \mathrm{LR} = \frac{P(R \mid H_p)}{P(R \mid H_d)} = \frac{1 - f_n}{m (1 - f_n) + f (1 - m)}.
 
-    With :math:`f_n = 0` this is :math:`1 / (m + f(1 - m))` of Thompson, Taroni and
-    Aitken (2003); the ratio never exceeds :math:`(1 - f_n) / (f (1 - m))` and, as
-    :math:`m \to 0`, tends to :math:`(1 - f_n)/f`.
+    With :math:`f_n = 0` this is :math:`1 / (m + f(1 - m))` of Thompson, Taroni and Aitken
+    (2003); the ratio never exceeds :math:`(1 - f_n) / (f (1 - m))` and, as :math:`m \to 0`,
+    tends to :math:`(1 - f_n)/f`.
 
     **Variance and intervals**
 
@@ -201,9 +201,9 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
        \hat\pi_A = B^{-1}(\mathrm{level};\ x + 1,\ n - x),
 
     the quantile of the beta distribution (:math:`1 - (1 - \mathrm{level})^{1/n}` when
-    :math:`x = 0`; 1 when :math:`x = n`). The bound is the largest proportion not
-    rejected by the exact binomial test of one side, so the ratio it gives is a lower
-    bound for the ratio at the population proportion with confidence ``level``.
+    :math:`x = 0`; 1 when :math:`x = n`). The bound is the largest proportion not rejected
+    by the exact binomial test of one side, so the ratio it gives is a lower bound for
+    the ratio at the population proportion with confidence ``level``.
 
     **Variance and intervals**
 
@@ -291,36 +291,36 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
 
     **Setting and notation**
 
-    :math:`\mathrm{LR} = P(E \mid H_1) / P(E \mid H_2)`, the ratio of the probabilities
-    of the findings under the first and the second proposition; :math:`a =
-    |\log_{10}\mathrm{LR}|`. A ratio above 1 supports the first proposition, below 1
-    the second.
+    :math:`\mathrm{LR} = P(E \mid H_1) / P(E \mid H_2)`, the ratio of the probabilities of the
+    findings under the first and the second proposition;
+    :math:`a = |\log_{10}\mathrm{LR}|`. A ratio above 1 supports the first proposition,
+    below 1 the second.
 
     **Scales**
 
     ``"enfsi"`` (as given by Aitken and Taroni 2021, section 1.11, and as ``preslr()``
     bands it): no support at :math:`a = 0`; weak for :math:`0 < a \le 1`; moderate for
-    :math:`1 < a \le 2`; moderately strong to 3; strong to 4; very strong to 6;
-    extremely strong above 6. ``grade`` is 0 to 6, negative when the second proposition
-    is supported.
+    :math:`1 < a \le 2`; moderately strong to 3; strong to 4; very strong to 6; extremely
+    strong above 6. ``grade`` is 0 to 6, negative when the second proposition is
+    supported.
 
-    ``"nordgaard"`` (Table 1.2 of Aitken and Taroni 2021): +4 for :math:`\mathrm{LR}
-    \ge 10^6`, +3 for :math:`6000 \le \mathrm{LR} < 10^6`, +2 for :math:`100 \le
-    \mathrm{LR} < 6000`, +1 for :math:`6 \le \mathrm{LR} < 100`, 0 for :math:`1/6 \le
-    \mathrm{LR} < 6`, :math:`-1` for :math:`1/100 < \mathrm{LR} < 1/6`, :math:`-2` for
-    :math:`1/6000 < \mathrm{LR} \le 1/100`, :math:`-3` for :math:`10^{-6} < \mathrm{LR}
-    \le 1/6000` and :math:`-4` for :math:`\mathrm{LR} \le 10^{-6}`. The printed table
-    puts :math:`\mathrm{LR} = 1/100` in both :math:`-1` and :math:`-2`; it is given
-    :math:`-2` here, the reciprocal of the band of 100.
+    ``"nordgaard"`` (Table 1.2 of Aitken and Taroni 2021): +4 for
+    :math:`\mathrm{LR} \ge 10^6`, +3 for :math:`6000 \le \mathrm{LR} < 10^6`, +2 for
+    :math:`100 \le \mathrm{LR} < 6000`, +1 for :math:`6 \le \mathrm{LR} < 100`, 0 for
+    :math:`1/6 \le \mathrm{LR} < 6`, :math:`-1` for :math:`1/100 < \mathrm{LR} < 1/6`,
+    :math:`-2` for :math:`1/6000 < \mathrm{LR} \le 1/100`, :math:`-3` for
+    :math:`10^{-6} < \mathrm{LR} \le 1/6000` and :math:`-4` for
+    :math:`\mathrm{LR} \le 10^{-6}`. The printed table puts :math:`\mathrm{LR} = 1/100` in
+    both :math:`-1` and :math:`-2`; it is given :math:`-2` here, the reciprocal of the
+    band of 100.
 
     ``"jeffreys"`` (Table 1.1 of Aitken and Taroni 2021, from Jeffreys 1983), with
-    Jeffreys's :math:`K` the ratio for the second proposition, :math:`K =
-    1/\mathrm{LR}`: grade 0 (second proposition supported) for :math:`\mathrm{LR} \le
-    1`; grade :math:`g = 1, \dots, 4` for :math:`10^{(g - 1)/2} < \mathrm{LR} \le
-    10^{g/2}` (not worth more than a bare mention, substantial, strong, very strong);
-    grade 5 (decisive) above 100. The printed table uses strict inequalities and leaves
-    the bounds unassigned; each bound goes to the lower grade here. The scale grades
-    support for the first proposition only.
+    Jeffreys's :math:`K` the ratio for the second proposition, :math:`K = 1/\mathrm{LR}`:
+    grade 0 (second proposition supported) for :math:`\mathrm{LR} \le 1`; grade
+    :math:`g = 1, \dots, 4` for :math:`10^{(g - 1)/2} < \mathrm{LR} \le 10^{g/2}` (not worth more
+    than a bare mention, substantial, strong, very strong); grade 5 (decisive) above 100. The printed table uses strict inequalities and leaves the bounds unassigned;
+    each bound goes to the lower grade here. The scale grades support for the first
+    proposition only.
 
     **Edge cases**
 
@@ -422,12 +422,12 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
 
     Decisions :math:`d_1` identification, :math:`d_2` inconclusive, :math:`d_3`
     exclusion, with the utilities of Table 5.3 of Taroni, Bozza and Biedermann (2021)
-    on a (0, 1) scale: :math:`U(d_1, \theta_1) = U(d_3, \theta_2) = 1`, :math:`U(d_1,
-    \theta_2) = 0`, :math:`U(d_2, \cdot) = 1 - \alpha`, :math:`U(d_3, \theta_1) = 1 -
-    \alpha^*`, where :math:`\alpha` (``alpha``) is the chance of a false identification
-    at which the decision maker is indifferent between that gamble and an inconclusive,
-    and :math:`\alpha^*` (``astar``) the same for a false exclusion; coherence needs
-    :math:`0 < \alpha < \alpha^* < 1`. The expected utilities are
+    on a (0, 1) scale: :math:`U(d_1, \theta_1) = U(d_3, \theta_2) = 1`,
+    :math:`U(d_1, \theta_2) = 0`, :math:`U(d_2, \cdot) = 1 - \alpha`,
+    :math:`U(d_3, \theta_1) = 1 - \alpha^*`, where :math:`\alpha` (``alpha``) is the chance
+    of a false identification at which the decision maker is indifferent between that
+    gamble and an inconclusive, and :math:`\alpha^*` (``astar``) the same for a false
+    exclusion; coherence needs :math:`0 < \alpha < \alpha^* < 1`. The expected utilities are
 
     .. math::
 
@@ -435,17 +435,17 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
 
     and the decision is the one with the largest. The transition points in :math:`p`
     are :math:`\alpha / \alpha^*` (exclusion to inconclusive) and :math:`1 - \alpha`
-    (inconclusive to identification) when :math:`\alpha/\alpha^* \le 1 - \alpha`;
-    otherwise inconclusive is never best and the single transition, exclusion to
-    identification, is at :math:`1/(1 + \alpha^*)`. At a tie the decision is
-    inconclusive, then exclusion: the handbook's :math:`0.25 \le p \le 0.95` for
-    inconclusive at :math:`\alpha = 0.05`, :math:`\alpha^* = 0.2`.
+    (inconclusive to identification) when :math:`\alpha/\alpha^* \le 1 - \alpha`; otherwise
+    inconclusive is never best and the single transition, exclusion to identification,
+    is at :math:`1/(1 + \alpha^*)`. At a tie the decision is inconclusive, then
+    exclusion: the handbook's :math:`0.25 \le p \le 0.95` for inconclusive at
+    :math:`\alpha = 0.05`, :math:`\alpha^* = 0.2`.
 
     **Two decisions and a loss ratio**
 
     With a 0-:math:`l` loss (no loss for a correct decision), identification minimises
-    expected loss iff the posterior odds exceed the loss ratio :math:`r = L(d_1,
-    \theta_2) / L(d_2, \theta_1)` (equations 5.9 to 5.13 there):
+    expected loss iff the posterior odds exceed the loss ratio
+    :math:`r = L(d_1, \theta_2) / L(d_2, \theta_1)` (equations 5.9 to 5.13 there):
 
     .. math::
 
@@ -538,29 +538,30 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
     A trace measurement :math:`e_u`, a vector of :math:`p` features, and :math:`m`
     control measurements :math:`e_{s1}, \dots, e_{sm}` of the known source, with mean
     :math:`\bar e_s`. The model is that of equation 13.2 of Neumann, Hendricks and
-    Ausdemore (2021): under :math:`H_0` (the known source left the trace) :math:`e_u =
-    \mu_d + u` and :math:`e_{sj} = \mu_d + s_j`; under :math:`H_1` (another source did)
-    :math:`e_u = \mu + d + u`, with :math:`d \sim N(0, C)` the between-source
-    variation, :math:`u \sim N(0, U)` the variation of a trace, :math:`s_j \sim N(0,
-    S)` that of a control measurement, all independent; :math:`\mu`, :math:`C`,
-    :math:`U` and :math:`S` are known (estimated from background data, by ``tlvc()``
-    for example) and :math:`\mu_d`, the known source's mean, is not.
+    Ausdemore (2021): under :math:`H_0` (the known source left the trace)
+    :math:`e_u = \mu_d + u` and :math:`e_{sj} = \mu_d + s_j`; under :math:`H_1` (another source
+    did) :math:`e_u = \mu + d + u`, with :math:`d \sim N(0, C)` the between-source variation,
+    :math:`u \sim N(0, U)` the variation of a trace, :math:`s_j \sim N(0, S)` that of a
+    control measurement, all independent; :math:`\mu`, :math:`C`, :math:`U` and
+    :math:`S` are known (estimated from background data, by ``tlvc()`` for example) and
+    :math:`\mu_d`, the known source's mean, is not.
 
     **Estimator**
 
-    Equation 13.4 there, :math:`\mathrm{LR} = f(e_u \mid H_0) / f(e_u \mid H_1)` (the
-    controls have the same density under both and cancel). With a flat prior on
-    :math:`\mu_d`, its posterior given the controls is :math:`N(\bar e_s, S/m)`, so the
-    predictive density of the trace under :math:`H_0` is normal and
+    Equation 13.4 there, :math:`\mathrm{LR} = f(e_u \mid H_0) / f(e_u \mid H_1)` (the controls
+    have the same density under both and cancel). With a flat prior on :math:`\mu_d`,
+    its posterior given the controls is :math:`N(\bar e_s, S/m)`, so the predictive
+    density of the trace under :math:`H_0` is normal and
 
     .. math::
 
        \mathrm{LR} = \frac{\phi_p(e_u;\ \bar e_s,\ U + S/m)}{\phi_p(e_u;\ \mu,\ C + U)},
 
-    with :math:`\phi_p(x; a, V) = (2\pi)^{-p/2} |V|^{-1/2} \exp\{-\tfrac12 (x - a)^\top
-    V^{-1} (x - a)\}`. As :math:`m \to \infty` the numerator tends to the density at a
-    known :math:`\mu_d`. The integration over :math:`\mu_d` is the derivation of this
-    function, not a formula printed in the handbook.
+    with
+    :math:`\phi_p(x; a, V) = (2\pi)^{-p/2} |V|^{-1/2} \exp\{-\tfrac12 (x - a)^\top V^{-1} (x - a)\}`.
+    As :math:`m \to \infty` the numerator tends to the density at a known :math:`\mu_d`.
+    The integration over :math:`\mu_d` is the derivation of this function, not a
+    formula printed in the handbook.
 
     **Variance and intervals**
 
@@ -653,17 +654,17 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
     **Setting and notation**
 
-    Calibration scores :math:`s_1, \dots, s_{N_s}` of same-source pairs and :math:`d_1,
-    \dots, d_{N_d}` of different-source pairs, :math:`N = N_s + N_d`; a case score
-    :math:`x`. The ratio is :math:`\mathrm{LR}(x) = f_s(x) / f_d(x)`, the densities of
-    the score among same-source and different-source pairs; ``llr`` is its natural
+    Calibration scores :math:`s_1, \dots, s_{N_s}` of same-source pairs and
+    :math:`d_1, \dots, d_{N_d}` of different-source pairs, :math:`N = N_s + N_d`; a case
+    score :math:`x`. The ratio is :math:`\mathrm{LR}(x) = f_s(x) / f_d(x)`, the densities
+    of the score among same-source and different-source pairs; ``llr`` is its natural
     logarithm.
 
     **Estimators**
 
     ``"gauss"`` (equations 20.19 to 20.22 of Morrison et al. 2021): the class means
-    :math:`\hat\mu_s, \hat\mu_d` and the pooled variance :math:`\hat\sigma^2 = \{\sum_i
-    (s_i - \hat\mu_s)^2 + \sum_j (d_j - \hat\mu_d)^2\} / (N - 2)` give
+    :math:`\hat\mu_s, \hat\mu_d` and the pooled variance
+    :math:`\hat\sigma^2 = \{\sum_i (s_i - \hat\mu_s)^2 + \sum_j (d_j - \hat\mu_d)^2\} / (N - 2)` give
 
     .. math::
 
@@ -681,18 +682,19 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     different-source pairs, so that the two classes weigh equally (prior odds 1) and
     the fitted log odds :math:`a + b x` is the log ratio.
 
-    ``"kde"`` (section 16.6 of VanderPlas et al. 2021): :math:`\hat f_s(x) = N_s^{-1}
-    \sum_i h_s^{-1} \phi((x - s_i)/h_s)`, likewise :math:`\hat f_d`, with :math:`\phi`
-    the standard normal density and bandwidths ``bw`` (by default ``stats::bw.nrd0()``
-    of each class), and :math:`\mathrm{LR} = \hat f_s / \hat f_d`. It need not be
-    monotone in the score and is unstable in the tails, where one density is estimated
-    from few points.
+    ``"kde"`` (section 16.6 of VanderPlas et al. 2021):
+    :math:`\hat f_s(x) = N_s^{-1} \sum_i h_s^{-1} \phi((x - s_i)/h_s)`, likewise
+    :math:`\hat f_d`, with :math:`\phi` the standard normal density and bandwidths
+    ``bw`` (by default ``stats::bw.nrd0()`` of each class), and
+    :math:`\mathrm{LR} = \hat f_s / \hat f_d`. It need not be monotone in the score and is
+    unstable in the tails, where one density is estimated from few points.
 
     **Variance and intervals**
 
-    The interval is :math:`\exp(\widehat{\log\mathrm{LR}} \pm z_{(1 +
-    \mathrm{level})/2} \widehat{\mathrm{se}})`, normal on the log scale. For
-    ``"gauss"`` the delta method with :math:`\mathrm{Var}(\hat\mu_s) = \sigma^2/N_s`,
+    The interval is
+    :math:`\exp(\widehat{\log\mathrm{LR}} \pm z_{(1 + \mathrm{level})/2} \widehat{\mathrm{se}})`,
+    normal on the log scale. For ``"gauss"`` the delta method with
+    :math:`\mathrm{Var}(\hat\mu_s) = \sigma^2/N_s`,
     :math:`\mathrm{Var}(\hat\mu_d) = \sigma^2/N_d` and
     :math:`\mathrm{Var}(\hat\sigma^2) = 2\sigma^4/(N - 2)`, independent, gives
 
@@ -700,11 +702,11 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
        \widehat{\mathrm{se}}^2 = \frac{(x - \hat\mu_s)^2}{\hat\sigma^2 N_s} + \frac{(x - \hat\mu_d)^2}{\hat\sigma^2 N_d} + \frac{2 (a + b x)^2}{N - 2}.
 
-    For ``"logit"``, :math:`\widehat{\mathrm{se}}^2 = (1, x) V (1, x)^\top` with the
-    sandwich covariance :math:`V = A^{-1} B A^{-1}`, :math:`A = \sum_k w_k p_k (1 -
-    p_k) z_k z_k^\top`, :math:`B = \sum_k w_k^2 (y_k - p_k)^2 z_k z_k^\top`, :math:`z_k
-    = (1, s_k)^\top` (the weights are not frequencies, so the model-based covariance
-    does not apply). ``"kde"`` gives no interval (``lo``, ``hi`` are ``NA``).
+    For ``"logit"``, :math:`\widehat{\mathrm{se}}^2 = (1, x) V (1, x)^\top` with the sandwich
+    covariance :math:`V = A^{-1} B A^{-1}`, :math:`A = \sum_k w_k p_k (1 - p_k) z_k z_k^\top`,
+    :math:`B = \sum_k w_k^2 (y_k - p_k)^2 z_k z_k^\top`, :math:`z_k = (1, s_k)^\top` (the weights
+    are not frequencies, so the model-based covariance does not apply). ``"kde"`` gives
+    no interval (``lo``, ``hi`` are ``NA``).
 
     **Algorithm**
 
@@ -801,8 +803,8 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
 
     :math:`N_s` same-source ratios :math:`\mathrm{LR}_i` and :math:`N_d`
     different-source ratios :math:`\mathrm{LR}_j`; a prior :math:`\pi_0` for the
-    same-source proposition and the posterior :math:`P = \pi_0 \mathrm{LR} / (\pi_0
-    \mathrm{LR} + 1 - \pi_0)`.
+    same-source proposition and the posterior
+    :math:`P = \pi_0 \mathrm{LR} / (\pi_0 \mathrm{LR} + 1 - \pi_0)`.
 
     **Metrics**
 
@@ -816,31 +818,32 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
 
     Rates of misleading evidence (``rme``): :math:`\#\{\mathrm{LR}_i < 1\} / N_s` and
     :math:`\#\{\mathrm{LR}_j > 1\} / N_d`, with two-sided Clopper-Pearson intervals at
-    ``level``. ``auc``: :math:`\hat A = (N_s N_d)^{-1} \sum_{i,j} \psi(\mathrm{LR}_i,
-    \mathrm{LR}_j)`, :math:`\psi` 1 when the first is larger, 1/2 when equal, 0
-    otherwise. ``eer``: on the DET points :math:`(F_t, M_t) = (\#\{\mathrm{LR}_j \ge
-    t\}/N_d, \#\{\mathrm{LR}_i < t\}/N_s)` for every threshold :math:`t`, with
-    :math:`(1, 0)` and :math:`(0, 1)`, the lower convex hull is taken and ``eer`` is
-    the false-alarm rate where the hull meets :math:`F = M`; it equals :math:`\max_\pi
-    \min_t \{\pi M_t + (1 - \pi) F_t\}` (the ROCCH-EER of Brummer and du Preez 2006).
-    ``bound``: for each :math:`k`, the observed :math:`\#\{\mathrm{LR}_j \ge k\}/N_d`
-    and :math:`\#\{\mathrm{LR}_i \le 1/k\}/N_s` beside :math:`1/k`, which bounds both
-    for ratios that are calibrated (Royall's bound, as Kaye 2021 gives it). ``cal``:
-    each ratio and its value after ``lrcal()``.
+    ``level``. ``auc``:
+    :math:`\hat A = (N_s N_d)^{-1} \sum_{i,j} \psi(\mathrm{LR}_i, \mathrm{LR}_j)`,
+    :math:`\psi` 1 when the first is larger, 1/2 when equal, 0 otherwise. ``eer``: on
+    the DET points
+    :math:`(F_t, M_t) = (\#\{\mathrm{LR}_j \ge t\}/N_d, \#\{\mathrm{LR}_i < t\}/N_s)` for every
+    threshold :math:`t`, with :math:`(1, 0)` and :math:`(0, 1)`, the lower convex hull is
+    taken and ``eer`` is the false-alarm rate where the hull meets :math:`F = M`; it
+    equals :math:`\max_\pi \min_t \{\pi M_t + (1 - \pi) F_t\}` (the ROCCH-EER of Brummer and du
+    Preez 2006). ``bound``: for each :math:`k`, the observed
+    :math:`\#\{\mathrm{LR}_j \ge k\}/N_d` and :math:`\#\{\mathrm{LR}_i \le 1/k\}/N_s`
+    beside :math:`1/k`, which bounds both for ratios that are calibrated (Royall's
+    bound, as Kaye 2021 gives it). ``cal``: each ratio and its value after ``lrcal()``.
 
     **Variance and intervals**
 
-    The DeLong variance of :math:`\hat A`: with :math:`V_i = N_d^{-1} \sum_j
-    \psi(\mathrm{LR}_i, \mathrm{LR}_j)` and :math:`W_j = N_s^{-1} \sum_i
-    \psi(\mathrm{LR}_i, \mathrm{LR}_j)`,
+    The DeLong variance of :math:`\hat A`: with
+    :math:`V_i = N_d^{-1} \sum_j \psi(\mathrm{LR}_i, \mathrm{LR}_j)` and
+    :math:`W_j = N_s^{-1} \sum_i \psi(\mathrm{LR}_i, \mathrm{LR}_j)`,
 
     .. math::
 
        \widehat{\mathrm{Var}}(\hat A) = \frac{s_V^2}{N_s} + \frac{s_W^2}{N_d},
 
     :math:`s^2` the sample variances (divisor :math:`n - 1`); the interval is
-    :math:`\hat A \pm z \widehat{\mathrm{se}}`, cut to :math:`[0, 1]`. The other
-    metrics have no interval here.
+    :math:`\hat A \pm z \widehat{\mathrm{se}}`, cut to :math:`[0, 1]`. The other metrics
+    have no interval here.
 
     **Assumptions**
 
@@ -956,9 +959,10 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
     ``inc = "exclude"`` (conclusive responses only, Kaye 2021, Table 2.2):
     :math:`\mathrm{FPR} = f_p / (f_p + t_n)`, :math:`\mathrm{FNR} = f_n / (f_n + t_p)`;
-    ``"include"`` (inconclusives as correct non-errors): :math:`f_p / n_n`, :math:`f_n
-    / n_m`; ``"error"`` (inconclusives as errors): :math:`(f_p + i_n)/n_n`, :math:`(f_n + i_m)/n_m`. Each is :math:`x / n` with :math:`x` and :math:`n` as listed in
-    ``rate``. The likelihood ratios of a positive and of a negative conclusion are
+    ``"include"`` (inconclusives as correct non-errors): :math:`f_p / n_n`,
+    :math:`f_n / n_m`; ``"error"`` (inconclusives as errors): :math:`(f_p + i_n)/n_n`,
+    :math:`(f_n + i_m)/n_m`. Each is :math:`x / n` with :math:`x` and :math:`n` as listed
+    in ``rate``. The likelihood ratios of a positive and of a negative conclusion are
 
     .. math::
 
@@ -970,25 +974,26 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
     **Intervals**
 
-    Rates: two-sided Clopper-Pearson, :math:`[B^{-1}(\alpha/2; x, n - x + 1), B^{-1}(1 - \alpha/2; x + 1, n - x)]`, :math:`\alpha = 1 - \mathrm{level}`; ``up`` is the
-    one-sided bound :math:`B^{-1}(\mathrm{level}; x + 1, n - x)`. Ratios
-    :math:`(a/n_1)/(b/n_0)`: Simel et al. (1991), normal on the log scale with
+    Rates: two-sided Clopper-Pearson,
+    :math:`[B^{-1}(\alpha/2; x, n - x + 1), B^{-1}(1 - \alpha/2; x + 1, n - x)]`,
+    :math:`\alpha = 1 - \mathrm{level}`; ``up`` is the one-sided bound
+    :math:`B^{-1}(\mathrm{level}; x + 1, n - x)`. Ratios :math:`(a/n_1)/(b/n_0)`: Simel et
+    al. (1991), normal on the log scale with
 
     .. math::
 
        \widehat{\mathrm{se}}(\log \mathrm{LR}) = \sqrt{1/a - 1/n_1 + 1/b - 1/n_0},
 
-    (for :math:`\mathrm{LR}^+`, :math:`a = n_1 - x_{\mathrm{FNR}}`, :math:`b =
-    x_{\mathrm{FPR}}`; for :math:`\mathrm{LR}^-`, :math:`a = x_{\mathrm{FNR}}`,
+    (for :math:`\mathrm{LR}^+`, :math:`a = n_1 - x_{\mathrm{FNR}}`,
+    :math:`b = x_{\mathrm{FPR}}`; for :math:`\mathrm{LR}^-`, :math:`a = x_{\mathrm{FNR}}`,
     :math:`b = n_0 - x_{\mathrm{FPR}}`). When :math:`b = 0` (no false positive)
-    :math:`\mathrm{LR}^+ = \infty`: ``lo`` is then :math:`(1 -
-    \mathrm{FNR})/\mathrm{up}` with ``up`` the one-sided bound of the FPR, ``hi`` is
-    ``Inf`` and ``meth`` says ``"bound"``; other zero cells give ``NA`` limits. With
-    ``examiner`` and ``nboot`` above 0, ``blo`` and ``bhi`` are percentile limits
-    (quantiles of type 7) of the rates over ``nboot`` resamples of whole examiners with
-    replacement (draws from ``cunif()`` at ``seed``, so the command line gives the same
-    numbers), which respect the dependence of one examiner's responses that the
-    binomial intervals ignore.
+    :math:`\mathrm{LR}^+ = \infty`: ``lo`` is then :math:`(1 - \mathrm{FNR})/\mathrm{up}`
+    with ``up`` the one-sided bound of the FPR, ``hi`` is ``Inf`` and ``meth`` says
+    ``"bound"``; other zero cells give ``NA`` limits. With ``examiner`` and ``nboot``
+    above 0, ``blo`` and ``bhi`` are percentile limits (quantiles of type 7) of the
+    rates over ``nboot`` resamples of whole examiners with replacement (draws from
+    ``cunif()`` at ``seed``, so the command line gives the same numbers), which respect
+    the dependence of one examiner's responses that the binomial intervals ignore.
 
     **Assumptions**
 
@@ -1075,10 +1080,10 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
 
     **Setting and notation**
 
-    At a marker, :math:`n` people, allele counts :math:`n_1, \dots, n_k` (:math:`\sum
-    n_u = 2n`), genotype counts :math:`n_{uv}` (:math:`u \le v`) and :math:`H = \sum_{u
-    < v} n_{uv}` heterozygotes. Null hypothesis: the :math:`2n` alleles are paired at
-    random.
+    At a marker, :math:`n` people, allele counts :math:`n_1, \dots, n_k`
+    (:math:`\sum n_u = 2n`), genotype counts :math:`n_{uv}` (:math:`u \le v`) and
+    :math:`H = \sum_{u < v} n_{uv}` heterozygotes. Null hypothesis: the :math:`2n` alleles
+    are paired at random.
 
     **Test**
 
@@ -1096,18 +1101,18 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
     exact. For more alleles the alleles are permuted ``nsim`` times (Guo and Thompson
     1992), each permutation the order of :math:`2n` uniforms from ``cunif()`` at a seed
     of its own, :math:`\lfloor 2^{52} u_s \rfloor` with :math:`u_s` the :math:`s`-th of
-    ``cunif(nsim, seed + j - 1)`` for the :math:`j`-th marker (the alleles listed as
-    all first alleles, then all second alleles), paired as (1, 2), (3, 4), ..., and the
+    ``cunif(nsim, seed + j - 1)`` for the :math:`j`-th marker (the alleles listed as all
+    first alleles, then all second alleles), paired as (1, 2), (3, 4), ..., and the
     p-value is the share of permutations whose table is no more probable than the
-    observed; ``se`` is its binomial standard error :math:`\sqrt{p(1 -
-    p)/\mathrm{nsim}}`. The command line draws the same permutations and gives the same
-    p-values.
+    observed; ``se`` is its binomial standard error
+    :math:`\sqrt{p(1 - p)/\mathrm{nsim}}`. The command line draws the same permutations
+    and gives the same p-values.
 
     **Edge cases**
 
     A marker with one allele has p-value 1. Rows with a missing allele are dropped with
-    ``narm = TRUE``. ``ehet`` is :math:`n(1 - \sum_u \hat p_u^2)`, the heterozygotes
-    expected at the sample's allele proportions.
+    ``narm = TRUE``. ``ehet`` is :math:`n(1 - \sum_u \hat p_u^2)`, the heterozygotes expected
+    at the sample's allele proportions.
 
     **Assumptions**
 
@@ -1214,10 +1219,10 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     **Individuals**
 
-    With dosages :math:`X_{jl} \in \{0, 1, 2\}` (copies of one allele of SNP
-    :math:`l`), the matching proportion of individuals :math:`j \ne j'` is
-    :math:`\tilde M_{jj'l} = [1 + (X_{jl} - 1)(X_{j'l} - 1)]/2`, :math:`\tilde M_{Bl}`
-    its average over all pairs :math:`j \ne j'`, and
+    With dosages :math:`X_{jl} \in \{0, 1, 2\}` (copies of one allele of SNP :math:`l`),
+    the matching proportion of individuals :math:`j \ne j'` is
+    :math:`\tilde M_{jj'l} = [1 + (X_{jl} - 1)(X_{j'l} - 1)]/2`, :math:`\tilde M_{Bl}` its
+    average over all pairs :math:`j \ne j'`, and
 
     .. math::
 
@@ -1315,8 +1320,8 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
     At marker :math:`l` the set :math:`E_l` of alleles seen, with summed frequency
     :math:`P_l = \sum_{a \in E_l} p_a`; known contributors :math:`K` with the alleles
     :math:`A_l(K)`; :math:`U_l = E_l \setminus A_l(K)`, the alleles left to explain;
-    :math:`x` unknown contributors, :math:`x = x_0, \dots, x_{\max}`, :math:`x_0 = 0`
-    with known contributors and 1 without; a prior :math:`\pi(x)`, uniform by default.
+    :math:`x` unknown contributors, :math:`x = x_0, \dots, x_{\max}`, :math:`x_0 = 0` with
+    known contributors and 1 without; a prior :math:`\pi(x)`, uniform by default.
 
     **Estimator**
 
@@ -1328,8 +1333,8 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
 
        P_x(U_l) = \sum_{T \subseteq U_l} (-1)^{|T|} \Big(P_l - \sum_{a \in T} p_a\Big)^{2x},
 
-    0 when :math:`A_l(K) \not\subseteq E_l`. The likelihood is :math:`L(x) = \prod_l
-    P_x(U_l)` and the posterior
+    0 when :math:`A_l(K) \not\subseteq E_l`. The likelihood is
+    :math:`L(x) = \prod_l P_x(U_l)` and the posterior
 
     .. math::
 
@@ -1455,19 +1460,19 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
        p = P\{\mathrm{LR}(g) \ge \mathrm{LR}_{\mathrm{POI}}\},
 
     one-sided, ties counted (a relative tolerance of :math:`10^{-9}`). The bound
-    :math:`p \le 1/\mathrm{LR}_{\mathrm{POI}}` holds whenever :math:`E[\mathrm{LR}(g)]
-    \le 1` (Markov's inequality), in particular when :math:`x_d = x_p + 1`, where
-    :math:`E[\mathrm{LR}(g)] = 1` exactly; ``mean`` reports :math:`E[\mathrm{LR}(g)] =
-    \prod_l E[\mathrm{LR}_l]`, exact. Method ``"exact"``: when the product over markers
-    of the numbers of genotypes with a positive ratio is at most ``emax``, every
-    combination is enumerated and :math:`p` is exact (``lo = hi = p``). Method
-    ``"sim"``: ``nsim`` genotypes are drawn, marker by marker by the inverse of the
-    distribution function over the genotypes of positive ratio (alleles in order of
-    first appearance in ``mix``, genotypes :math:`(i, j)`, :math:`i \le j`, by
-    :math:`i` then :math:`j`) and then all others, from the uniforms of ``cunif()`` at
-    ``seed`` (draw :math:`s`, marker :math:`l` uses the :math:`((s - 1)L + l)`-th), and
-    :math:`\hat p` is the share reaching the observed ratio with a two-sided
-    Clopper-Pearson interval at ``level``.
+    :math:`p \le 1/\mathrm{LR}_{\mathrm{POI}}` holds whenever
+    :math:`E[\mathrm{LR}(g)] \le 1` (Markov's inequality), in particular when
+    :math:`x_d = x_p + 1`, where :math:`E[\mathrm{LR}(g)] = 1` exactly; ``mean`` reports
+    :math:`E[\mathrm{LR}(g)] = \prod_l E[\mathrm{LR}_l]`, exact. Method ``"exact"``: when
+    the product over markers of the numbers of genotypes with a positive ratio is at
+    most ``emax``, every combination is enumerated and :math:`p` is exact
+    (``lo = hi = p``). Method ``"sim"``: ``nsim`` genotypes are drawn, marker by marker by
+    the inverse of the distribution function over the genotypes of positive ratio
+    (alleles in order of first appearance in ``mix``, genotypes :math:`(i, j)`,
+    :math:`i \le j`, by :math:`i` then :math:`j`) and then all others, from the uniforms
+    of ``cunif()`` at ``seed`` (draw :math:`s`, marker :math:`l` uses the
+    :math:`((s - 1)L + l)`-th), and :math:`\hat p` is the share reaching the observed ratio
+    with a two-sided Clopper-Pearson interval at ``level``.
 
     **Assumptions**
 
@@ -1566,15 +1571,15 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
 
     **Setting and notation**
 
-    At marker :math:`l`: :math:`E` the set of alleles seen; contributors :math:`k = 1,
-    \dots, n_c`, those of the account's list (``hp`` or ``hd``) with their reference
-    genotypes, the rest unknown people whose genotypes :math:`g` are summed over;
-    :math:`m_a(g)` the number of copies of allele :math:`a` among all contributors.
-    :math:`D` (``d``) is the chance that one copy of an allele drops out, independently
-    of the others (a homozygote drops out with :math:`D^2`); :math:`C` (``pc``) the
-    drop-in chance, :math:`p_a` the frequencies. Alleles not seen are taken together as
-    one allele :math:`Q` of frequency :math:`1 - \sum_{a \in E} p_a`, which is exact:
-    all their copies must drop out whichever they are.
+    At marker :math:`l`: :math:`E` the set of alleles seen; contributors
+    :math:`k = 1, \dots, n_c`, those of the account's list (``hp`` or ``hd``) with their
+    reference genotypes, the rest unknown people whose genotypes :math:`g` are summed
+    over; :math:`m_a(g)` the number of copies of allele :math:`a` among all
+    contributors. :math:`D` (``d``) is the chance that one copy of an allele drops out,
+    independently of the others (a homozygote drops out with :math:`D^2`); :math:`C`
+    (``pc``) the drop-in chance, :math:`p_a` the frequencies. Alleles not seen are
+    taken together as one allele :math:`Q` of frequency :math:`1 - \sum_{a \in E} p_a`,
+    which is exact: all their copies must drop out whichever they are.
 
     **Estimator**
 
@@ -1582,13 +1587,12 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
 
        P(E \mid g) = \Delta(g) \prod_{a \in E,\, m_a > 0} (1 - D^{m_a}) \prod_{a \notin E,\, m_a > 0} D^{m_a},
 
-    with the drop-in factor :math:`\Delta(g) = 1 - C` when every allele seen is carried
-    by a contributor and :math:`\Delta(g) = \prod_{a \in E,\, m_a = 0} C p_a`
-    otherwise: the LRmix convention (Haned 2011): an allele seen that a contributor
-    carries is that contributor's, each allele seen that no contributor carries is a
-    drop-in. The marker's likelihood is :math:`L = \sum_g P(g) P(E \mid g)` with
-    :math:`P(g)` the product, over the unknowns' alleles drawn in turn, of the sampling
-    formula
+    with the drop-in factor :math:`\Delta(g) = 1 - C` when every allele seen is carried by
+    a contributor and :math:`\Delta(g) = \prod_{a \in E,\, m_a = 0} C p_a` otherwise: the LRmix
+    convention (Haned 2011): an allele seen that a contributor carries is that
+    contributor's, each allele seen that no contributor carries is a drop-in. The
+    marker's likelihood is :math:`L = \sum_g P(g) P(E \mid g)` with :math:`P(g)` the product,
+    over the unknowns' alleles drawn in turn, of the sampling formula
 
     .. math::
 
@@ -1702,21 +1706,22 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     not listed is added with count 0). With a symmetric Dirichlet prior of parameter
     :math:`a` on the :math:`K_l` proportions, the posterior is
     :math:`\mathrm{Dirichlet}(n_{lu} + a)`. Only the profile's alleles matter, so the
-    other alleles are merged into one category of parameter :math:`\sum (n_{lu} + a)`
-    over them, which is exact for a Dirichlet. The profile's match probability is
-    :math:`\mathrm{MP} = \prod_l m_l(\pi_l)`, :math:`m_l` the Balding-Nichols formula
-    of ``gtmp()`` at :math:`\theta`.
+    other alleles are merged into one category of parameter :math:`\sum (n_{lu} + a)` over
+    them, which is exact for a Dirichlet. The profile's match probability is
+    :math:`\mathrm{MP} = \prod_l m_l(\pi_l)`, :math:`m_l` the Balding-Nichols formula of
+    ``gtmp()`` at :math:`\theta`.
 
     **Estimators**
 
-    ``mp``: the match probability at the sample proportions :math:`n_{lu} / N_l` (0,
-    and the ratio infinite, for an allele unseen). ``mean`` and ``up``: the mean and
-    the ``q`` quantile (type 7) of :math:`\mathrm{MP}` over ``nsim`` posterior draws;
-    ``log10lr`` is :math:`-\log_{10} \mathrm{mp}` and ``log10lo`` :math:`-\log_{10}
-    \mathrm{up}`, the ratio not exceeded with posterior probability ``q``. For
-    :math:`\theta = 0` the posterior mean is known exactly: :math:`\alpha_u(\alpha_u + 1) / (\alpha_0(\alpha_0 + 1))` for a homozygote and :math:`2\alpha_u\alpha_v /
-    (\alpha_0(\alpha_0 + 1))` for a heterozygote, :math:`\alpha_u = n_u + a`,
-    :math:`\alpha_0 = N + K a`; the Monte Carlo mean estimates it.
+    ``mp``: the match probability at the sample proportions :math:`n_{lu} / N_l` (0, and
+    the ratio infinite, for an allele unseen). ``mean`` and ``up``: the mean and the
+    ``q`` quantile (type 7) of :math:`\mathrm{MP}` over ``nsim`` posterior draws;
+    ``log10lr`` is :math:`-\log_{10} \mathrm{mp}` and ``log10lo``
+    :math:`-\log_{10} \mathrm{up}`, the ratio not exceeded with posterior probability
+    ``q``. For :math:`\theta = 0` the posterior mean is known exactly:
+    :math:`\alpha_u(\alpha_u + 1) / (\alpha_0(\alpha_0 + 1))` for a homozygote and
+    :math:`2\alpha_u\alpha_v / (\alpha_0(\alpha_0 + 1))` for a heterozygote,
+    :math:`\alpha_u = n_u + a`, :math:`\alpha_0 = N + K a`; the Monte Carlo mean estimates it.
 
     **Algorithm**
 

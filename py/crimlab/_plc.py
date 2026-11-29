@@ -139,9 +139,9 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
     **Solar times**
 
     For a date with Julian day :math:`J` at 0 h UTC and an instant :math:`m` minutes
-    after it, :math:`T = (J + m / 1440 - 2451545) / 36525` Julian centuries from
-    J2000.0, the position of the sun is that of the NOAA solar calculator, after Meeus
-    (1998, chapters 25 and 28), angles in degrees:
+    after it, :math:`T = (J + m / 1440 - 2451545) / 36525` Julian centuries from J2000.0, the
+    position of the sun is that of the NOAA solar calculator, after Meeus (1998,
+    chapters 25 and 28), angles in degrees:
 
     .. math::
 
@@ -155,36 +155,36 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
        H = \arccos\Big(\frac{\cos z}{\cos\varphi \cos\delta} - \tan\varphi \tan\delta\Big),
 
-    and the morning and evening events are at :math:`m = 720 - 4 (\ell \pm H) - E`
-    minutes UTC (:math:`+` in the morning). Sunrise and sunset use :math:`z = 90.833`
-    degrees (the upper limb on the horizon with 34 minutes of arc of refraction), the
-    start and end of twilight :math:`z` = ``zen`` (96 for civil twilight, the sun 6
-    degrees below the horizon). Each event is computed three times, from :math:`T` at
-    solar noon and then at the event found, and the local clock time is :math:`m / 60
-    +` ``tz``. The times are within a minute of published tables for latitudes up to
-    about 72 degrees and dates from 1800 to 2100 (the accuracy NOAA states for these
-    equations); observed times vary with the atmosphere by more than that. When the
-    argument of the arc cosine is below :math:`-1` the sun stays above that altitude
-    all day, and above 1 below it: the event does not exist and is ``NA``.
+    and the morning and evening events are at :math:`m = 720 - 4 (\ell \pm H) - E` minutes UTC
+    (:math:`+` in the morning). Sunrise and sunset use :math:`z = 90.833` degrees (the
+    upper limb on the horizon with 34 minutes of arc of refraction), the start and end
+    of twilight :math:`z` = ``zen`` (96 for civil twilight, the sun 6 degrees below the
+    horizon). Each event is computed three times, from :math:`T` at solar noon and then
+    at the event found, and the local clock time is :math:`m / 60 +` ``tz``. The times are
+    within a minute of published tables for latitudes up to about 72 degrees and dates
+    from 1800 to 2100 (the accuracy NOAA states for these equations); observed times
+    vary with the atmosphere by more than that. When the argument of the arc cosine is
+    below :math:`-1` the sun stays above that altitude all day, and above 1 below it:
+    the event does not exist and is ``NA``.
 
     **Window and classification**
 
-    For ``win = "evening"``, with :math:`d_i` the end of twilight (dusk) and
-    :math:`s_i` the sunset on the date and at the place of stop :math:`i`, in local
-    clock hours, and :math:`c_i` the clock time of the stop, the window is
+    For ``win = "evening"``, with :math:`d_i` the end of twilight (dusk) and :math:`s_i`
+    the sunset on the date and at the place of stop :math:`i`, in local clock hours,
+    and :math:`c_i` the clock time of the stop, the window is
     :math:`[\min_i d_i, \max_i d_i]` over the stops with a date (Grogger and Ridgeway
     2006, section 4: the inter-twilight period), cut at 24. A stop in the window is
-    dark when :math:`c_i \ge d_i`, in daylight when :math:`c_i \le s_i`, and in
-    twilight between the two: left out with ``drop = TRUE``, counted as daylight
-    otherwise. For ``"morning"`` the window is that of the dawns, and a stop is dark
-    when :math:`c_i` is at or before dawn and in daylight at or after sunrise. On a
-    date when the sun does not go as low as ``zen`` (high latitudes in summer) there is
-    no dusk: the date sets no bound of the window and none of its stops is dark, those
-    after sunset being twilight; when the sun stays below ``zen`` every stop of the
-    date is dark, and when it does not set every stop is in daylight. The clock times
-    of a shift to or from daylight saving time widen the window by an hour, which is
-    the variation Ridgeway (2009) studies on its own; that separate comparison of the
-    weeks around the shift is not made here.
+    dark when :math:`c_i \ge d_i`, in daylight when :math:`c_i \le s_i`, and in twilight
+    between the two: left out with ``drop = TRUE``, counted as daylight otherwise. For
+    ``"morning"`` the window is that of the dawns, and a stop is dark when :math:`c_i`
+    is at or before dawn and in daylight at or after sunrise. On a date when the sun
+    does not go as low as ``zen`` (high latitudes in summer) there is no dusk: the date
+    sets no bound of the window and none of its stops is dark, those after sunset being
+    twilight; when the sun stays below ``zen`` every stop of the date is dark, and when
+    it does not set every stop is in daylight. The clock times of a shift to or from
+    daylight saving time widen the window by an hour, which is the variation Ridgeway
+    (2009) studies on its own; that separate comparison of the weeks around the shift
+    is not made here.
 
     **Test**
 
@@ -195,28 +195,28 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
        \mathrm{raw}_g = \frac{D_g / D_r}{N_g / N_r}, \qquad se(\log \mathrm{raw}_g) = \sqrt{\frac{1}{D_g} + \frac{1}{D_r} + \frac{1}{N_g} + \frac{1}{N_r}},
 
-    with Woolf's (1955) interval :math:`\mathrm{raw}_g \exp(\pm z\, se)` (``NA`` with
-    an empty cell); ``raw`` is the ``ratio`` of ``vodtst(tab)``. The adjusted test is,
-    for each group :math:`g` other than :math:`r`, the logistic regression on the stops
-    of :math:`g` and :math:`r` in the window,
+    with Woolf's (1955) interval :math:`\mathrm{raw}_g \exp(\pm z\, se)` (``NA`` with an
+    empty cell); ``raw`` is the ``ratio`` of ``vodtst(tab)``. The adjusted test is, for
+    each group :math:`g` other than :math:`r`, the logistic regression on the stops of
+    :math:`g` and :math:`r` in the window,
 
     .. math::
 
        \mathrm{logit}\, P(G_i = g \mid G_i \in \{g, r\}) = \alpha + \beta\, \mathrm{dark}_i + \sum_{j=1}^{k-1} \theta_j B_j(c_i) + x_i' \gamma,
 
-    :math:`B_1(c) = c` and :math:`B_2, \dots, B_{k-1}` the restricted cubic spline
-    terms of ``splfit()`` (Harrell 2015, section 2.4.5) with ``k`` knots :math:`t_1 <
-    \dots < t_k` at the quantiles 0.1, 0.5, 0.9 (:math:`k = 3`), 0.05, 0.35, 0.65, 0.95
-    (4), 0.05, 0.275, 0.5, 0.725, 0.95 (5), 0.05, 0.23, 0.41, 0.59, 0.77, 0.95 (6) or
-    0.025, 0.1833, 0.3417, 0.5, 0.6583, 0.8167, 0.975 (7) (type 7 of
-    ``stats::quantile()``) of the clock times of all stops kept,
+    :math:`B_1(c) = c` and :math:`B_2, \dots, B_{k-1}` the restricted cubic spline terms of
+    ``splfit()`` (Harrell 2015, section 2.4.5) with ``k`` knots :math:`t_1 < \dots < t_k`
+    at the quantiles 0.1, 0.5, 0.9 (:math:`k = 3`), 0.05, 0.35, 0.65, 0.95 (4), 0.05,
+    0.275, 0.5, 0.725, 0.95 (5), 0.05, 0.23, 0.41, 0.59, 0.77, 0.95 (6) or 0.025,
+    0.1833, 0.3417, 0.5, 0.6583, 0.8167, 0.975 (7) (type 7 of ``stats::quantile()``) of
+    the clock times of all stops kept,
 
     .. math::
 
        B_{j+1}(c) = \frac{(c - t_j)_+^3 - (c - t_{k-1})_+^3 \frac{t_k - t_j}{t_k - t_{k-1}} + (c - t_k)_+^3 \frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2}, \quad j = 1, \dots, k - 2,
 
-    :math:`u_+ = \max(u, 0)`: a basis of the natural cubic splines with these knots
-    (cubic between them, linear beyond the outer two), the same space as
+    :math:`u_+ = \max(u, 0)`: a basis of the natural cubic splines with these knots (cubic
+    between them, linear beyond the outer two), the same space as
     ``splines::ns(c, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)])``, so that
     :math:`\hat\beta` equals that of ``glm()`` with that term. When the knots are not
     distinct (few distinct clock times) no adjusted ratio is given, with a warning.
@@ -421,26 +421,28 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
     with :math:`\delta_j` the change in level at :math:`a_j` (``level``),
     :math:`\gamma_j` the change in slope (``slope``), and :math:`s_i` the seasonal
     terms: an indicator for each label of ``seas`` but the first in sorted order, and
-    for ``harm`` :math:`= H` the pairs :math:`\sin(2 \pi h t_i / P)`, :math:`\cos(2 \pi
-    h t_i / P)`, :math:`h = 1, \dots, H`, :math:`P` = ``per``. For ``"ols"`` and
-    ``"pw"``, :math:`E(y_i) = \eta_i`; for ``"poisson"`` and ``"quasi"``, :math:`\log
-    E(y_i) = \log e_i + \eta_i` with :math:`e_i` = ``expo`` (1 without), so that
+    for ``harm`` :math:`= H` the pairs :math:`\sin(2 \pi h t_i / P)`,
+    :math:`\cos(2 \pi h t_i / P)`, :math:`h = 1, \dots, H`, :math:`P` = ``per``. For ``"ols"``
+    and ``"pw"``, :math:`E(y_i) = \eta_i`; for ``"poisson"`` and ``"quasi"``,
+    :math:`\log E(y_i) = \log e_i + \eta_i` with :math:`e_i` = ``expo`` (1 without), so that
     :math:`\exp(\delta_j)` is a rate ratio. The estimand is the difference between the
-    series after :math:`a_j` and the continuation of its earlier trend, :math:`\delta_j + \gamma_j k` at :math:`k` periods after :math:`a_j` (``eff``; on the log scale for
-    counts, where ``eff`` reports the rate ratio :math:`\exp(\delta_j + \gamma_j k)`).
-    The counterfactual ``cf`` is :math:`\eta_i` with every :math:`D_{ij}` set to 0.
+    series after :math:`a_j` and the continuation of its earlier trend,
+    :math:`\delta_j + \gamma_j k` at :math:`k` periods after :math:`a_j` (``eff``; on the
+    log scale for counts, where ``eff`` reports the rate ratio
+    :math:`\exp(\delta_j + \gamma_j k)`). The counterfactual ``cf`` is :math:`\eta_i` with
+    every :math:`D_{ij}` set to 0.
 
-    With a control series :math:`c_i` (``ctl``) the two series are stacked, :math:`G =
-    1` for the series of interest and 0 for the control, and
+    With a control series :math:`c_i` (``ctl``) the two series are stacked, :math:`G = 1`
+    for the series of interest and 0 for the control, and
 
     .. math::
 
        \eta_{iG} = x_i' \beta + G\, x_i' \beta^G + s_i' \theta,
 
-    :math:`x_i = (1, t_i, D_{i1}, (t_i - a_1) D_{i1}, \dots)`: the terms ``grp:level``
-    and ``grp:slope`` are the changes of the series beyond those of the control,
-    ``eff`` reports them, and the counterfactual of the series sets its own :math:`G D`
-    terms to 0, keeping the changes it shares with the control.
+    :math:`x_i = (1, t_i, D_{i1}, (t_i - a_1) D_{i1}, \dots)`: the terms ``grp:level`` and
+    ``grp:slope`` are the changes of the series beyond those of the control, ``eff``
+    reports them, and the counterfactual of the series sets its own :math:`G D` terms to
+    0, keeping the changes it shares with the control.
 
     **Estimation**
 
@@ -454,52 +456,52 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
 
        \hat V = \frac{n}{n - k} (X'X)^{-1} \Big[\sum_{i=1}^n g_i g_i' + \sum_{l=1}^L \Big(1 - \frac{l}{L + 1}\Big) \sum_{i=l+1}^n (g_i g_{i-l}' + g_{i-l} g_i')\Big] (X'X)^{-1},
 
-    :math:`k` the number of coefficients; ``lag = 0`` gives White's estimator. Lags
-    count rows, so the periods should be equally spaced. With ``lag = NULL`` the lag is
-    the automatic one of Newey and West (1994, their equations 2.2 and 3.8 to 3.10 for
-    the Bartlett kernel, without prewhitening): with :math:`h_i` the sum of the
-    elements of :math:`g_i` other than the constant's, :math:`\sigma_j = n^{-1}
-    \sum_{i>j} h_i h_{i-j}`, :math:`q = \lfloor 4 (n / 100)^{2/9} \rfloor`, :math:`s_0
-    = \sigma_0 + 2 \sum_{j=1}^q \sigma_j` and :math:`s_1 = 2 \sum_{j=1}^q j \sigma_j`,
+    :math:`k` the number of coefficients; ``lag = 0`` gives White's estimator. Lags count
+    rows, so the periods should be equally spaced. With ``lag = NULL`` the lag is the
+    automatic one of Newey and West (1994, their equations 2.2 and 3.8 to 3.10 for the
+    Bartlett kernel, without prewhitening): with :math:`h_i` the sum of the elements of
+    :math:`g_i` other than the constant's, :math:`\sigma_j = n^{-1} \sum_{i>j} h_i h_{i-j}`,
+    :math:`q = \lfloor 4 (n / 100)^{2/9} \rfloor`, :math:`s_0 = \sigma_0 + 2 \sum_{j=1}^q \sigma_j`
+    and :math:`s_1 = 2 \sum_{j=1}^q j \sigma_j`,
 
     .. math::
 
        L = \lfloor 1.1447\, \{(s_1 / s_0)^2\}^{1/3}\, n^{1/3} \rfloor.
 
-    This is ``sandwich::NeweyWest(lm(...), prewhite = FALSE, adjust = TRUE)``. With
-    ``ctl`` the scores of the two series at one period are added before the sums
-    (Driscoll and Kraay 1998), so the variance also allows the two series to be
-    correlated at each period; :math:`n` is then the number of rows, twice the periods,
-    in the factor and the number of periods in the lag rule.
+    This is ``sandwich::NeweyWest(lm(...), prewhite = FALSE, adjust = TRUE)``. With ``ctl``
+    the scores of the two series at one period are added before the sums (Driscoll and
+    Kraay 1998), so the variance also allows the two series to be correlated at each
+    period; :math:`n` is then the number of rows, twice the periods, in the factor and
+    the number of periods in the lag rule.
 
     ``"pw"``: Prais and Winsten's (1954) feasible generalised least squares for
-    :math:`u_i = \rho u_{i-1} + \epsilon_i`: the rows are transformed to :math:`\sqrt{1 - \rho^2}\,(y_1, x_1)` and :math:`(y_i - \rho y_{i-1}, x_i - \rho x_{i-1})`, least
-    squares on them gives :math:`\hat\beta`, and :math:`\hat\rho = \sum_{i \ge 2} \hat
-    u_i \hat u_{i-1} / \sum_{i \ge 2} \hat u_{i-1}^2` from the residuals :math:`\hat u
-    = y - X \hat\beta`; the two steps are repeated from the least squares residuals
-    until :math:`\rho` changes by less than :math:`10^{-10}` (at most 200 times;
-    ``conv`` says whether it did). The variance is :math:`\hat\sigma^2 (X^{*\prime}
-    X^*)^{-1}` of the transformed rows, :math:`\hat\sigma^2` their residual sum of
-    squares over :math:`n - k`. The periods must be equally spaced; not available with
-    ``ctl``.
+    :math:`u_i = \rho u_{i-1} + \epsilon_i`: the rows are transformed to
+    :math:`\sqrt{1 - \rho^2}\,(y_1, x_1)` and :math:`(y_i - \rho y_{i-1}, x_i - \rho x_{i-1})`,
+    least squares on them gives :math:`\hat\beta`, and
+    :math:`\hat\rho = \sum_{i \ge 2} \hat u_i \hat u_{i-1} / \sum_{i \ge 2} \hat u_{i-1}^2` from the
+    residuals :math:`\hat u = y - X \hat\beta`; the two steps are repeated from the least
+    squares residuals until :math:`\rho` changes by less than :math:`10^{-10}` (at most
+    200 times; ``conv`` says whether it did). The variance is
+    :math:`\hat\sigma^2 (X^{*\prime} X^*)^{-1}` of the transformed rows,
+    :math:`\hat\sigma^2` their residual sum of squares over :math:`n - k`. The periods
+    must be equally spaced; not available with ``ctl``.
 
     ``"poisson"`` and ``"quasi"``: the Poisson maximum likelihood estimate by
-    iteratively reweighted least squares from :math:`\mu_i = y_i + 0.1`, until the
-    deviance changes by less than :math:`10^{-10}` relative to itself plus 0.1 (at most
-    100 iterations; ``conv``). ``"poisson"`` reports the Newey-West variance above with
-    :math:`g_i = x_i (y_i - \hat\mu_i)` and :math:`(X' \hat W X)^{-1}`, :math:`\hat W =
-    \mathrm{diag} (\hat\mu_i)`, in place of :math:`(X'X)^{-1}`, which is robust to
-    overdispersion and to autocorrelation up to the lag. ``"quasi"`` reports the model
-    variance scaled by the dispersion, :math:`\hat\phi (X' \hat W X)^{-1}`,
+    iteratively reweighted least squares from :math:`\mu_i = y_i + 0.1`, until the deviance
+    changes by less than :math:`10^{-10}` relative to itself plus 0.1 (at most 100
+    iterations; ``conv``). ``"poisson"`` reports the Newey-West variance above with
+    :math:`g_i = x_i (y_i - \hat\mu_i)` and :math:`(X' \hat W X)^{-1}`,
+    :math:`\hat W = \mathrm{diag} (\hat\mu_i)`, in place of :math:`(X'X)^{-1}`, which is
+    robust to overdispersion and to autocorrelation up to the lag. ``"quasi"`` reports
+    the model variance scaled by the dispersion, :math:`\hat\phi (X' \hat W X)^{-1}`,
     :math:`\hat\phi = (n - k)^{-1} \sum_i (y_i - \hat\mu_i)^2 / \hat\mu_i`, as
-    ``glm(family = quasipoisson)``, which allows overdispersion but not
-    autocorrelation.
+    ``glm(family = quasipoisson)``, which allows overdispersion but not autocorrelation.
 
     **Intervals and tests**
 
     Each coefficient has ``stat`` :math:`= \hat\beta / se`, tested against 0 two-sided,
-    and the interval :math:`\hat\beta \pm q\, se`: Student's t on :math:`n - k` degrees
-    of freedom for ``"ols"``, ``"pw"`` and ``"quasi"``, the standard normal for
+    and the interval :math:`\hat\beta \pm q\, se`: Student's t on :math:`n - k` degrees of
+    freedom for ``"ols"``, ``"pw"`` and ``"quasi"``, the standard normal for
     ``"poisson"``. The same holds for a linear combination :math:`c'\hat\beta` with
     standard error :math:`\sqrt{c' \hat V c}`: the effects of ``eff`` (:math:`c` picks
     :math:`\delta_j + k \gamma_j`), the fitted values and the counterfactual of ``fit``
@@ -508,14 +510,15 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
     reference distributions are asymptotic, and poor for short series.
 
     ``chk`` describes the residuals :math:`r_i` (response residuals for ``"ols"``, the
-    transformed rows' residuals for ``"pw"``, Pearson residuals :math:`(y_i -
-    \hat\mu_i) / \sqrt{\hat\mu_i}` for counts; of the series of interest with ``ctl``):
-    the Durbin-Watson statistic :math:`\sum_{i \ge 2} (r_i - r_{i-1})^2 / \sum_i r_i^2`
-    (near 2 without first-order autocorrelation; no p-value is given), and the
-    Ljung-Box statistic :math:`Q = n (n + 2) \sum_{l=1}^h \hat\rho_l^2 / (n - l)`, with
-    :math:`\hat\rho_l = \sum_{i>l} (r_i - \bar r)(r_{i-l} - \bar r) / \sum_i (r_i -
-    \bar r)^2` (``acf``), referred to chi-square on :math:`h = \min(10, \lfloor n / 5
-    \rfloor)` degrees of freedom (at least 1), which is approximate for residuals.
+    transformed rows' residuals for ``"pw"``, Pearson residuals
+    :math:`(y_i - \hat\mu_i) / \sqrt{\hat\mu_i}` for counts; of the series of interest with
+    ``ctl``): the Durbin-Watson statistic
+    :math:`\sum_{i \ge 2} (r_i - r_{i-1})^2 / \sum_i r_i^2` (near 2 without first-order
+    autocorrelation; no p-value is given), and the Ljung-Box statistic
+    :math:`Q = n (n + 2) \sum_{l=1}^h \hat\rho_l^2 / (n - l)`, with
+    :math:`\hat\rho_l = \sum_{i>l} (r_i - \bar r)(r_{i-l} - \bar r) / \sum_i (r_i - \bar r)^2`
+    (``acf``), referred to chi-square on :math:`h = \min(10, \lfloor n / 5 \rfloor)` degrees
+    of freedom (at least 1), which is approximate for residuals.
 
     **Assumptions**
 
@@ -689,11 +692,10 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
 
     **Classical.** With period :math:`p` = ``per``, the trend :math:`T_t` is the
     centred moving average of length :math:`p` (for even :math:`p`, of :math:`p + 1`
-    terms with weights :math:`1 / (2p)` at the two ends and :math:`1 / p` inside),
-    missing for the first and the last :math:`\lfloor p / 2 \rfloor` values. The
-    seasonal figure is the mean of the detrended values :math:`y_t - T_t` of each
-    season, less the mean of the :math:`p` means (for ``type = "mult"``, of :math:`y_t
-    / T_t`, over their mean), and
+    terms with weights :math:`1 / (2p)` at the two ends and :math:`1 / p` inside), missing
+    for the first and the last :math:`\lfloor p / 2 \rfloor` values. The seasonal figure is
+    the mean of the detrended values :math:`y_t - T_t` of each season, less the mean of
+    the :math:`p` means (for ``type = "mult"``, of :math:`y_t / T_t`, over their mean), and
 
     .. math::
 
@@ -702,22 +704,22 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
     **STL.** With the parameters named as in the paper (:math:`n_p` = ``per``,
     :math:`n_s` = ``ns``, :math:`n_t` = ``nt``, :math:`n_l` = ``nl``, :math:`n_i` =
     ``ni``, :math:`n_o` = ``no``), each pass of the inner loop (their section 2.2) (1)
-    detrends, :math:`y - T`; (2) smooths each cycle-subseries (the values of one
-    season) by loess with span :math:`n_s` and degree ``sdeg``, extended one period at
-    each end; (3) passes the result through moving averages of lengths :math:`n_p`,
+    detrends, :math:`y - T`; (2) smooths each cycle-subseries (the values of one season)
+    by loess with span :math:`n_s` and degree ``sdeg``, extended one period at each
+    end; (3) passes the result through moving averages of lengths :math:`n_p`,
     :math:`n_p` and 3 and a loess of span :math:`n_l` and degree ``ldeg``; (4) takes
-    the seasonal part as (2) less (3); (5) deseasonalises, :math:`y - S`; and (6)
-    smooths that by loess with span :math:`n_t` and degree ``tdeg`` for the trend.
-    Loess at :math:`x` over the :math:`q` nearest points :math:`x_j` fits a polynomial
-    of degree 0 or 1 with the tricube weights
+    the seasonal part as (2) less (3); (5) deseasonalises, :math:`y - S`; and (6) smooths
+    that by loess with span :math:`n_t` and degree ``tdeg`` for the trend. Loess at
+    :math:`x` over the :math:`q` nearest points :math:`x_j` fits a polynomial of degree
+    0 or 1 with the tricube weights
 
     .. math::
 
        w_j = \rho_j \Big(1 - \Big(\frac{|x_j - x|}{h}\Big)^3\Big)^3,
 
     :math:`h` the distance to the furthest of the :math:`q` points, increased by
-    :math:`\lfloor (q - n) / 2 \rfloor` when the span :math:`q` exceeds the :math:`n`
-    points. Each pass of the outer loop sets the robustness weights from the remainder
+    :math:`\lfloor (q - n) / 2 \rfloor` when the span :math:`q` exceeds the :math:`n` points.
+    Each pass of the outer loop sets the robustness weights from the remainder
     :math:`R = y - T - S`,
 
     .. math::
@@ -729,9 +731,9 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
     every ``jump``-th point joined by straight lines, the running sums of the moving
     averages), so the components equal those of ``stats::stl()`` to rounding error. As
     there, the defaults are :math:`n_l` the least odd number from :math:`n_p`,
-    :math:`n_t` the least odd number from :math:`1.5 n_p / (1 - 1.5 / n_s)`, :math:`n_i
-    = 2` and :math:`n_o = 0`, or :math:`n_i = 1` and :math:`n_o = 15` with ``robust``,
-    jumps of a tenth of each span, and spans raised to 3 and to the next odd number.
+    :math:`n_t` the least odd number from :math:`1.5 n_p / (1 - 1.5 / n_s)`, :math:`n_i = 2` and
+    :math:`n_o = 0`, or :math:`n_i = 1` and :math:`n_o = 15` with ``robust``, jumps of a
+    tenth of each span, and spans raised to 3 and to the next odd number.
     ``ns = "periodic"`` makes the seasonal part the same in every cycle: the
     cycle-subseries are smoothed with a span of :math:`10 n + 1` and degree 0 and the
     seasonal values of each season replaced by their mean. With ``type = "mult"`` the
@@ -744,8 +746,8 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
 
        F_T = \max\Big(0, 1 - \frac{\mathrm{Var}(R)}{\mathrm{Var}(T + R)}\Big), \qquad F_S = \max\Big(0, 1 - \frac{\mathrm{Var}(R)}{\mathrm{Var}(S + R)}\Big),
 
-    on the logarithms of the parts for ``type = "mult"``; ``NA`` when a denominator is
-    0 (a constant series).
+    on the logarithms of the parts for ``type = "mult"``; ``NA`` when a denominator is 0
+    (a constant series).
 
     Missing values: the classical method keeps them: the trend is missing wherever its
     window holds one, and the seasonal figure averages the detrended values that are
@@ -755,8 +757,8 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
 
     Errors: ``y`` not numbers; ``per`` not a whole number from 2; fewer than two
     periods of values (classical) or not more than two (STL); ``y`` not positive with
-    ``type = "mult"``; a span, a jump or a number of passes that is not a whole number
-    in its range; a degree other than 0 or 1; ``start`` not a season from 1 to ``per``.
+    ``type = "mult"``; a span, a jump or a number of passes that is not a whole number in
+    its range; a degree other than 0 or 1; ``start`` not a season from 1 to ``per``.
 
     The plot draws four panels, the series, the trend, the seasonal part and the
     remainder, and returns the components drawn.
@@ -860,12 +862,12 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
 
        LQ_{ij} = \frac{n_{ij} / n_{i\cdot}}{n_{\cdot j} / n} = \frac{n_{ij}}{E_{ij}}, \qquad E_{ij} = \frac{n_{i\cdot} n_{\cdot j}}{n}.
 
-    With ``ref`` the reference share of type :math:`j` is :math:`r_j / \sum_k r_k`
-    instead of :math:`n_{\cdot j} / n` (the province's mix of offences, say):
-    :math:`E_{ij} = n_{i\cdot} r_j / \sum_k r_k`. With ``pop`` the quotient compares
-    the area's share of a type with its share of a denominator :math:`p_i` (residents,
-    or an ambient population as in Andresen 2007), which is the ratio of the area's
-    rate to the rate of all areas:
+    With ``ref`` the reference share of type :math:`j` is :math:`r_j / \sum_k r_k` instead
+    of :math:`n_{\cdot j} / n` (the province's mix of offences, say):
+    :math:`E_{ij} = n_{i\cdot} r_j / \sum_k r_k`. With ``pop`` the quotient compares the
+    area's share of a type with its share of a denominator :math:`p_i` (residents, or
+    an ambient population as in Andresen 2007), which is the ratio of the area's rate
+    to the rate of all areas:
 
     .. math::
 
@@ -880,24 +882,24 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
        s_{ij}^2 = \frac{1}{n_{ij}} - \frac{1}{n_{i\cdot}} - \frac{1}{n_{\cdot j}} - \frac{1}{n} + \frac{2 n_{ij}}{n_{i\cdot} n_{\cdot j}},
 
     which is 0 for an area that is the whole table, whose quotient is 1 whatever the
-    counts. (The form :math:`1/n_{ij} - 1/n_{i\cdot} + 1/n_{\cdot j} - 1/n` sometimes
-    given is that of two independent samples; it is the one used with ``ref`` given as
-    counts, :math:`1/n_{ij} - 1/n_{i\cdot} + 1/r_j - 1/\sum_k r_k`, and with ``ref``
-    given as shares, taken as known, :math:`s^2 = 1/n_{ij} - 1/n_{i\cdot}`.) With
-    ``pop``, the counts of a type being independent Poisson counts and the denominators
-    known, :math:`s^2 = 1/n_{ij} - 1/n_{\cdot j}`. A cell of 0 has quotient 0, lower
-    limit 0 and the upper limit :math:`-\log(\alpha / 2) / E_{ij}`, the exact Poisson
-    limit for a count of 0 (3.69 over the expected count at 95 per cent).
+    counts. (The form :math:`1/n_{ij} - 1/n_{i\cdot} + 1/n_{\cdot j} - 1/n` sometimes given is
+    that of two independent samples; it is the one used with ``ref`` given as counts,
+    :math:`1/n_{ij} - 1/n_{i\cdot} + 1/r_j - 1/\sum_k r_k`, and with ``ref`` given as shares,
+    taken as known, :math:`s^2 = 1/n_{ij} - 1/n_{i\cdot}`.) With ``pop``, the counts of a
+    type being independent Poisson counts and the denominators known,
+    :math:`s^2 = 1/n_{ij} - 1/n_{\cdot j}`. A cell of 0 has quotient 0, lower limit 0 and
+    the upper limit :math:`-\log(\alpha / 2) / E_{ij}`, the exact Poisson limit for a count
+    of 0 (3.69 over the expected count at 95 per cent).
 
-    ``ci = "exact"`` gives the Clopper-Pearson interval of the binomial share behind
-    the quotient, divided by the reference share taken as known: the share
+    ``ci = "exact"`` gives the Clopper-Pearson interval of the binomial share behind the
+    quotient, divided by the reference share taken as known: the share
     :math:`n_{ij} / n_{i\cdot}` of the area's events, or with ``pop`` the share
-    :math:`n_{ij} / n_{\cdot j}` of the type's events (exact for Poisson counts given
-    the type's total). It holds its level for small counts where the delta interval
-    does not, and without ``pop`` or ``ref`` it ignores the sampling error of the
-    reference share, which matters only for an area that is a large part of the whole.
-    ``small`` marks the cells with an expected count below 5, where the delta interval
-    should not be trusted.
+    :math:`n_{ij} / n_{\cdot j}` of the type's events (exact for Poisson counts given the
+    type's total). It holds its level for small counts where the delta interval does
+    not, and without ``pop`` or ``ref`` it ignores the sampling error of the reference
+    share, which matters only for an area that is a large part of the whole. ``small``
+    marks the cells with an expected count below 5, where the delta interval should not
+    be trusted.
 
     Missing values: an event whose ``area`` or ``type`` is missing is left out and
     counted in ``miss``; a table or a weight with a missing value is refused. An area
@@ -1008,8 +1010,8 @@ def snapln(x: Any, y: Any = None, seg: Any = None, maxd: Any = None,
 
        u = \min\Big(1, \max\Big(0, \frac{(p - a) \cdot (b - a)}{|b - a|^2}\Big)\Big), \qquad q = a + u (b - a), \qquad d = |p - q|,
 
-    (:math:`u = 0` for a piece of no length), and the point goes to the line holding
-    the piece of least :math:`d`; ``pos`` is the length of the line up to the foot
+    (:math:`u = 0` for a piece of no length), and the point goes to the line holding the
+    piece of least :math:`d`; ``pos`` is the length of the line up to the foot
     :math:`q` over the length of the line. Ties: distances within :math:`10^{-9}` of
     the least, relative to it, count as equal, and the point goes to the first of the
     tied lines in the order of ``cnt`` (and to its first tied piece); ``ties`` holds

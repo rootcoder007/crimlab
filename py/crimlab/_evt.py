@@ -165,8 +165,8 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
     Row :math:`i = 1, \dots, n` is under observation on the interval :math:`(s_i, t_i]`
     (``start``, minus infinity when not given, and ``time``), ends in an event when
-    :math:`\delta_i = 1` (``event``) and is censored otherwise, has the covariate
-    vector :math:`x_i \in R^p` (the columns of the design made from ``x``), the weight
+    :math:`\delta_i = 1` (``event``) and is censored otherwise, has the covariate vector
+    :math:`x_i \in R^p` (the columns of the design made from ``x``), the weight
     :math:`w_i > 0` (``w``, 1 when not given), the stratum :math:`h_i` and the cluster
     :math:`c_i`. The times, covariates, strata and weights are taken as fixed; the
     events are random. The model is the hazard
@@ -182,18 +182,18 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     first (reference) level, named by the column followed by the level.
 
     Within a stratum let :math:`t_{(1)} < t_{(2)} < \dots` be the distinct event times,
-    :math:`D_j` the :math:`d_j` rows with an event at :math:`t_{(j)}`, :math:`R_j = \{i
-    : s_i < t_{(j)} \le t_i\}` the risk set, :math:`r_i = \exp(x_i^\top \beta)`,
+    :math:`D_j` the :math:`d_j` rows with an event at :math:`t_{(j)}`,
+    :math:`R_j = \{i : s_i < t_{(j)} \le t_i\}` the risk set, :math:`r_i = \exp(x_i^\top \beta)`,
     :math:`\bar w_j = \sum_{i \in D_j} w_i / d_j`, and for :math:`q = 0, 1, 2`
 
     .. math::
 
        S^{(q)}_j = \sum_{i \in R_j} w_i r_i x_i^{\otimes q}, \qquad T^{(q)}_j = \sum_{i \in D_j} w_i r_i x_i^{\otimes q},
 
-    where :math:`x^{\otimes 0} = 1`, :math:`x^{\otimes 1} = x` and :math:`x^{\otimes 2}
-    = x x^\top`. For A tied time is taken in steps :math:`k = 0, \dots, K_j - 1`: with
-    Efron's ties :math:`K_j = d_j`, :math:`f_{jk} = k / d_j` and step weight
-    :math:`\omega_j = \bar w_j`; with Breslow's one step, :math:`K_j = 1`,
+    where :math:`x^{\otimes 0} = 1`, :math:`x^{\otimes 1} = x` and
+    :math:`x^{\otimes 2} = x x^\top`. For A tied time is taken in steps
+    :math:`k = 0, \dots, K_j - 1`: with Efron's ties :math:`K_j = d_j`, :math:`f_{jk} = k / d_j`
+    and step weight :math:`\omega_j = \bar w_j`; with Breslow's one step, :math:`K_j = 1`,
     :math:`f_{j0} = 0` and :math:`\omega_j = d_j \bar w_j`. For each step
 
     .. math::
@@ -209,10 +209,10 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
        \ell(\beta) = \sum_j \Big[\sum_{i \in D_j} w_i x_i^\top \beta - \omega_j \sum_{k=0}^{K_j - 1} \log \phi_{jk}\Big]
 
-    (Efron 1977; Breslow 1974, for whose ties the bracket is :math:`\sum_{i \in D_j}
-    w_i x_i^\top \beta - d_j \bar w_j \log S^{(0)}_j`). The two agree when no two
-    events of a stratum share a time. The exact (discrete) partial likelihood for ties
-    is not offered. The score and the observed information are
+    (Efron 1977; Breslow 1974, for whose ties the bracket is
+    :math:`\sum_{i \in D_j} w_i x_i^\top \beta - d_j \bar w_j \log S^{(0)}_j`). The two agree when
+    no two events of a stratum share a time. The exact (discrete) partial likelihood
+    for ties is not offered. The score and the observed information are
 
     .. math::
 
@@ -229,39 +229,40 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
        L_i = \delta_i (x_i - \bar m_{j(i)}) - r_i \sum_{j : s_i < t_{(j)} \le t_i} \sum_k a_{ijk} \frac{\omega_j}{\phi_{jk}} (x_i - m_{jk}),
 
     where :math:`j(i)` is the event time of row :math:`i`, :math:`\bar m_j` the mean of
-    the :math:`m_{jk}` over :math:`k`, and :math:`a_{ijk} = 1 - f_{jk}` for :math:`i
-    \in D_j` and 1 otherwise (so that :math:`\sum_i w_i L_i = U`),
+    the :math:`m_{jk}` over :math:`k`, and :math:`a_{ijk} = 1 - f_{jk}` for :math:`i \in D_j`
+    and 1 otherwise (so that :math:`\sum_i w_i L_i = U`),
 
     .. math::
 
        \widehat{\mathrm{var}}(\hat\beta) = \sum_c D_c^\top D_c, \qquad D_c = \Big(\sum_{i : c_i = c} w_i L_i^\top\Big) I(\hat\beta)^{-1},
 
     with no small-sample factor. Without ``clus``, ``var`` is ``nvar``. The standard
-    errors are the square roots of the diagonal of ``var``, ``z`` is :math:`\hat\beta_k
-    / \mathrm{se}_k` with a two-sided normal p-value, and the interval of the hazard
-    ratio is :math:`\exp(\hat\beta_k \pm z_{(1 + level)/2}\, \mathrm{se}_k)`.
+    errors are the square roots of the diagonal of ``var``, ``z`` is
+    :math:`\hat\beta_k / \mathrm{se}_k` with a two-sided normal p-value, and the interval
+    of the hazard ratio is :math:`\exp(\hat\beta_k \pm z_{(1 + level)/2}\, \mathrm{se}_k)`.
 
-    **Weights.** ``w`` multiplies each row's contribution, as ``survival::coxph(weights
-    = )`` does. Alone, the weights are taken as frequencies: a row of weight 3 stands
-    for three identical records (a count of placements), and ``nvar`` is the variance
-    the repeated rows would give (exactly so with Breslow's ties; with Efron's, the
-    ties among the copies of one row are not multiplied). For sampling weights give
-    ``clus`` as well (the sampled unit, or ``seq_along(time)``): the sandwich then
-    treats the weights as sampling weights, as ``coxph(robust = TRUE)`` does. Give the
-    person as ``clus`` when one person has several rows.
+    **Weights.** ``w`` multiplies each row's contribution, as
+    ``survival::coxph(weights = )`` does. Alone, the weights are taken as frequencies: a
+    row of weight 3 stands for three identical records (a count of placements), and
+    ``nvar`` is the variance the repeated rows would give (exactly so with Breslow's
+    ties; with Efron's, the ties among the copies of one row are not multiplied). For
+    sampling weights give ``clus`` as well (the sampled unit, or ``seq_along(time)``):
+    the sandwich then treats the weights as sampling weights, as ``coxph(robust = TRUE)``
+    does. Give the person as ``clus`` when one person has several rows.
 
     **Tests**
 
     That every coefficient is 0: the likelihood-ratio statistic
-    :math:`2\{\ell(\hat\beta) - \ell(0)\}`, the score statistic :math:`U(0)^\top
-    I(0)^{-1} U(0)` and the Wald statistic :math:`\hat\beta^\top
-    \widehat{\mathrm{var}}^{-1} \hat\beta`, each referred to the chi-square
-    distribution on :math:`p` degrees of freedom (asymptotic). Only the Wald test uses
-    ``var``; the other two do not allow for clustering or sampling weights.
+    :math:`2\{\ell(\hat\beta) - \ell(0)\}`, the score statistic
+    :math:`U(0)^\top I(0)^{-1} U(0)` and the Wald statistic
+    :math:`\hat\beta^\top \widehat{\mathrm{var}}^{-1} \hat\beta`, each referred to the
+    chi-square distribution on :math:`p` degrees of freedom (asymptotic). Only the Wald
+    test uses ``var``; the other two do not allow for clustering or sampling weights.
 
     Proportional hazards: with :math:`\hat S_{KM}` the Kaplan-Meier estimate from all
-    rows (unweighted, strata ignored, risk sets by ``(start, time]``), :math:`g(t) = 1 - \hat S_{KM}(t-)` less its mean over the events, the Schoenfeld residual of an
-    event :math:`s_i = x_i - \bar m_{j(i)}`, and
+    rows (unweighted, strata ignored, risk sets by ``(start, time]``),
+    :math:`g(t) = 1 - \hat S_{KM}(t-)` less its mean over the events, the Schoenfeld
+    residual of an event :math:`s_i = x_i - \bar m_{j(i)}`, and
 
     .. math::
 
@@ -270,10 +271,10 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     the statistic of coefficient :math:`k` is :math:`u_k^2` times the last diagonal
     element of the inverse of :math:`M` restricted to the :math:`p` coefficients and
     row :math:`p + k`, on 1 degree of freedom, and the ``GLOBAL`` statistic is
-    :math:`u^\top (M^{-1})_{22}\, u` on :math:`p`, :math:`(M^{-1})_{22}` the lower
-    right block: the score test of adding :math:`x\, g(t)` to the model (Grambsch and
-    Therneau 1994), asymptotically chi-square. A small p-value says the coefficient
-    changes with time; the residuals in ``sch``, smoothed against time, show how.
+    :math:`u^\top (M^{-1})_{22}\, u` on :math:`p`, :math:`(M^{-1})_{22}` the lower right
+    block: the score test of adding :math:`x\, g(t)` to the model (Grambsch and Therneau
+    1994), asymptotically chi-square. A small p-value says the coefficient changes with
+    time; the residuals in ``sch``, smoothed against time, show how.
 
     **Baseline hazard and absolute risk**
 
@@ -284,10 +285,10 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
        \hat H_{0h}(t) = \sum_{t_{(j)} \le t} \sum_k \frac{\omega_j}{\phi_{jk}(\hat\beta)},
 
-    which with Breslow's ties is :math:`\sum_{t_{(j)} \le t} \sum_{i \in D_j} w_i /
-    S^{(0)}_j`. ``base`` gives it at each event time with ``surv``, :math:`\exp(-\hat
-    H_{0h})`. With ``at``, ``risk`` gives the probability of an event by each time of
-    ``at`` for covariates :math:`x`,
+    which with Breslow's ties is :math:`\sum_{t_{(j)} \le t} \sum_{i \in D_j} w_i / S^{(0)}_j`.
+    ``base`` gives it at each event time with ``surv``, :math:`\exp(-\hat H_{0h})`. With
+    ``at``, ``risk`` gives the probability of an event by each time of ``at`` for
+    covariates :math:`x`,
 
     .. math::
 
@@ -303,8 +304,8 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     no tests (``test`` and ``zph`` are ``NULL``); ``loglik``, ``conc``, ``sch`` and
     ``lp`` are computed at it, and ``base`` is Breslow's estimator at it in these data
     (a recalibrated baseline) unless ``base`` is given too, in which case the risks use
-    the baseline given. ``rskval(risk, time = , event = , at = )`` then measures the
-    calibration and discrimination of the published tool at the horizon.
+    the baseline given. ``rskval(risk, time = , event = , at = )`` then measures the calibration
+    and discrimination of the published tool at the horizon.
 
     **Concordance**
 
@@ -327,17 +328,17 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
     **Algorithm**
 
     Newton-Raphson from :math:`\beta = 0` on covariates centred at their means (the
-    likelihood does not depend on the centring): :math:`\beta \leftarrow \beta +
-    I(\beta)^{-1} U(\beta)`, the step halved, up to 30 times, while the likelihood is
-    not finite or falls. The iterations end when :math:`|\ell_{new} - \ell_{old}| \le
-    tol \cdot \max(|\ell_{new}|, 1)` (``conv`` 1), after ``maxit`` steps, or when
-    :math:`I` stops being positive definite (``conv`` 0, with a warning). Risk-set sums
-    come from cumulative sums over the rows sorted by time, so one iteration costs of
-    the order of :math:`(n + E) p^2` operations after a sort, :math:`E` the number of
-    tie steps (the events with Efron's ties, the event times with Breslow's). The
-    concordance takes of the order of :math:`n \log n` operations by a binary indexed
-    tree over the ranks of the linear predictor, and of the order of the events times
-    the rows when ``start`` is given.
+    likelihood does not depend on the centring):
+    :math:`\beta \leftarrow \beta + I(\beta)^{-1} U(\beta)`, the step halved, up to 30
+    times, while the likelihood is not finite or falls. The iterations end when
+    :math:`|\ell_{new} - \ell_{old}| \le tol \cdot \max(|\ell_{new}|, 1)` (``conv`` 1), after
+    ``maxit`` steps, or when :math:`I` stops being positive definite (``conv`` 0, with
+    a warning). Risk-set sums come from cumulative sums over the rows sorted by time,
+    so one iteration costs of the order of :math:`(n + E) p^2` operations after a sort,
+    :math:`E` the number of tie steps (the events with Efron's ties, the event times
+    with Breslow's). The concordance takes of the order of :math:`n \log n` operations by
+    a binary indexed tree over the ranks of the linear predictor, and of the order of
+    the events times the rows when ``start`` is given.
 
     When a covariate orders the events perfectly the likelihood has no maximum: a
     coefficient runs to plus or minus infinity while the likelihood converges (monotone
@@ -370,13 +371,14 @@ def coxphr(time: Any, event: Any, x: Any, strata: Any = None, clus: Any = None,
 
     **Relation to other software**
 
-    The fit is that of ``survival::coxph(Surv(start, time, event) ~ x + strata(),
-    weights, ties, cluster)``: coefficients, ``nvar`` (``naive.var``), ``var``, the
-    log-likelihoods and the score test. ``zph`` is ``survival::cox.zph(fit, transform =
-    "km", terms = FALSE)``, ``conc`` is ``survival::concordance(fit)``, ``sch`` is
-    ``residuals(fit, "schoenfeld")``, and ``base`` is ``survival::basehaz(fit, centered
-    = FALSE)``. ``coxph`` stops at a relative change of 1e-9, ``coxphr()`` at ``tol`` =
-    1e-12, so the last digits differ.
+    The fit is that of
+    ``survival::coxph(Surv(start, time, event) ~ x + strata(), weights, ties, cluster)``:
+    coefficients, ``nvar`` (``naive.var``), ``var``, the log-likelihoods and the score
+    test. ``zph`` is ``survival::cox.zph(fit, transform = "km", terms = FALSE)``, ``conc`` is
+    ``survival::concordance(fit)``, ``sch`` is ``residuals(fit, "schoenfeld")``, and
+    ``base`` is ``survival::basehaz(fit, centered = FALSE)``. ``coxph`` stops at a
+    relative change of 1e-9, ``coxphr()`` at ``tol`` = 1e-12, so the last digits
+    differ.
 
     **References**
 
@@ -540,19 +542,21 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
     **Setting and notation**
 
     Record :math:`i` has the time :math:`t_i` (``time``), the way it ended :math:`k_i`
-    (``cause``; the label ``cens`` when observation stopped first), a count :math:`w_i > 0` (``w``, 1 when not given: the number of identical records the row stands for)
-    and a group. With :math:`T` the time of the ending and :math:`K` its cause, the
-    estimand is the cumulative incidence function of cause :math:`k` in a group,
+    (``cause``; the label ``cens`` when observation stopped first), a count
+    :math:`w_i > 0` (``w``, 1 when not given: the number of identical records the row
+    stands for) and a group. With :math:`T` the time of the ending and :math:`K` its
+    cause, the estimand is the cumulative incidence function of cause :math:`k` in a
+    group,
 
     .. math::
 
        F_k(t) = P(T \le t,\ K = k),
 
-    so that :math:`\sum_k F_k(t) = 1 - S(t)` with :math:`S(t) = P(T > t)`. Within a
-    group let :math:`t_{(1)} < t_{(2)} < \dots` be the distinct times, :math:`n_j =
-    \sum_i w_i 1\{t_i \ge t_{(j)}\}` the number at risk just before :math:`t_{(j)}`,
-    :math:`d_{kj}` the (weighted) number of endings of cause :math:`k` at it and
-    :math:`d_j = \sum_k d_{kj}`.
+    so that :math:`\sum_k F_k(t) = 1 - S(t)` with :math:`S(t) = P(T > t)`. Within a group let
+    :math:`t_{(1)} < t_{(2)} < \dots` be the distinct times,
+    :math:`n_j = \sum_i w_i 1\{t_i \ge t_{(j)}\}` the number at risk just before
+    :math:`t_{(j)}`, :math:`d_{kj}` the (weighted) number of endings of cause :math:`k`
+    at it and :math:`d_j = \sum_k d_{kj}`.
 
     **Estimator**
 
@@ -563,8 +567,8 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
        \hat S(t_{(j)}) = \prod_{l \le j} \Big(1 - \frac{d_l}{n_l}\Big), \qquad \hat F_k(t) = \sum_{t_{(j)} \le t} \hat S(t_{(j-1)})\, \frac{d_{kj}}{n_j},
 
-    with :math:`\hat S(t_{(0)}) = 1`: the all-cause Kaplan-Meier estimate just before
-    each time, times the share ending by cause :math:`k` there. ``cif`` has one row per
+    with :math:`\hat S(t_{(0)}) = 1`: the all-cause Kaplan-Meier estimate just before each
+    time, times the share ending by cause :math:`k` there. ``cif`` has one row per
     distinct time of the group (times at which only censoring happened too) and cause.
 
     **Variance and interval**
@@ -603,10 +607,10 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
        h_g = \frac{n_g}{\hat S_g(t-)}, \quad R_g = h_g \{1 - \hat F_{kg}(t-)\}, \quad D = \sum_g d_{kg}, \quad d\hat F^0 = \frac{D}{\sum_g h_g}, \quad d\hat\Gamma = \frac{d\hat F^0}{1 - \hat F^0(t-)},
 
-    :math:`\hat F^0` the running sum of :math:`d\hat F^0`, the pooled estimate under
-    the null hypothesis (:math:`h_g = 0` once a group has nobody at risk). The score of
-    group :math:`g` is the endings of cause :math:`k` observed less those expected were
-    the subdistribution hazard common,
+    :math:`\hat F^0` the running sum of :math:`d\hat F^0`, the pooled estimate under the
+    null hypothesis (:math:`h_g = 0` once a group has nobody at risk). The score of group
+    :math:`g` is the endings of cause :math:`k` observed less those expected were the
+    subdistribution hazard common,
 
     .. math::
 
@@ -625,8 +629,8 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
        v_{1l}(t) = \frac{d\hat F^0}{h_l}\, \tau_l, \qquad v_{2l}(t) = \frac{\{1 - \hat F^0(t)\}^2\, o_l}{(n_l - d_l)^2} \cdot \frac{n_l - o_l}{\max(n_l - 1, 1)},
 
-    where :math:`d_l = d_{kl} + o_l`, :math:`v_{2l} = 0` when :math:`n_l = d_l`, and
-    the correction for tied endings of cause :math:`k` is :math:`\tau_l = 1` when
+    where :math:`d_l = d_{kl} + o_l`, :math:`v_{2l} = 0` when :math:`n_l = d_l`, and the
+    correction for tied endings of cause :math:`k` is :math:`\tau_l = 1` when
     :math:`D \le 1` and otherwise :math:`\tau_l = \max(m_l - D, 0) / (m_l - 1)` with
     :math:`m_l = \hat S_l(t-) \sum_g h_g` (0 when :math:`m_l \le 1`), the covariance is
 
@@ -634,23 +638,23 @@ def cmprk(time: Any, cause: Any, grp: Any = None, cens: Any = 0, w: Any = None,
 
        V_{gg'} = \sum_l \sum_t \big[(e_{gl} + c_{gl} b_l)(e_{g'l} + c_{g'l} b_l)\, v_{1l} + c_{gl}\, c_{g'l}\, v_{2l}\big].
 
-    The statistic is :math:`z^\top V^{-1} z` over the first :math:`G - 1` groups (it
-    does not depend on which group is left out), referred to the chi-square
-    distribution on :math:`G - 1` degrees of freedom (asymptotic); ``stat`` is ``NA``
-    when :math:`V` is not positive definite. The second term is how the endings from
-    other causes enter: they change who is still counted at risk in the
-    subdistribution. The finite-sample forms of :math:`b_l`, :math:`v_{1l}`,
-    :math:`v_{2l}` and :math:`\tau_l` are those of ``cmprsk::cuminc()``, whose
-    statistic this reproduces with and without tied times; Gray (1988) gives the
-    asymptotic form. Without competing endings or censoring the score is that of the
-    log-rank test. A stratified test and other weights :math:`\rho` are not offered.
+    The statistic is :math:`z^\top V^{-1} z` over the first :math:`G - 1` groups (it does
+    not depend on which group is left out), referred to the chi-square distribution on
+    :math:`G - 1` degrees of freedom (asymptotic); ``stat`` is ``NA`` when :math:`V` is
+    not positive definite. The second term is how the endings from other causes enter:
+    they change who is still counted at risk in the subdistribution. The finite-sample
+    forms of :math:`b_l`, :math:`v_{1l}`, :math:`v_{2l}` and :math:`\tau_l` are those
+    of ``cmprsk::cuminc()``, whose statistic this reproduces with and without tied
+    times; Gray (1988) gives the asymptotic form. Without competing endings or
+    censoring the score is that of the log-rank test. A stratified test and other
+    weights :math:`\rho` are not offered.
 
     **Algorithm**
 
     Closed form: one sort of the times per group, then cumulative sums; the variance of
     the incidence uses the expansion of the squares into running sums, of the order of
-    the number of distinct times per cause. Gray's test takes of the order of :math:`M
-    G^2` operations per cause for :math:`M` distinct times.
+    the number of distinct times per cause. Gray's test takes of the order of
+    :math:`M G^2` operations per cause for :math:`M` distinct times.
 
     **Assumptions**
 
@@ -865,21 +869,21 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
 
     **Setting and notation**
 
-    Case :math:`i = 1, \dots, N` has the score :math:`s_i` (higher means more risk),
-    the outcome :math:`y_i \in \{0, 1\}`, a count :math:`w_i > 0` (``w``, 1 when not
-    given: the number of identical cases the row stands for) and a group. Sums over
-    cases are weighted by :math:`w_i` throughout, so every result is that of the rows
-    repeated :math:`w_i` times; :math:`m = \sum_i w_i y_i` cases have the outcome,
-    :math:`n = \sum_i w_i (1 - y_i)` do not, :math:`N = m + n`. When every score lies
-    in 0 to 1 (or ``prob = TRUE``) it is read as a probability :math:`p_i = s_i` of the
-    outcome. Everything is computed for all cases (``grp`` ``"all"``) and again within
-    each group. The scores are taken as fixed, the outcomes as independent draws.
+    Case :math:`i = 1, \dots, N` has the score :math:`s_i` (higher means more risk), the
+    outcome :math:`y_i \in \{0, 1\}`, a count :math:`w_i > 0` (``w``, 1 when not given: the
+    number of identical cases the row stands for) and a group. Sums over cases are
+    weighted by :math:`w_i` throughout, so every result is that of the rows repeated
+    :math:`w_i` times; :math:`m = \sum_i w_i y_i` cases have the outcome,
+    :math:`n = \sum_i w_i (1 - y_i)` do not, :math:`N = m + n`. When every score lies in 0 to 1
+    (or ``prob = TRUE``) it is read as a probability :math:`p_i = s_i` of the outcome.
+    Everything is computed for all cases (``grp`` ``"all"``) and again within each
+    group. The scores are taken as fixed, the outcomes as independent draws.
 
     **Discrimination**
 
-    The estimand is :math:`A = P(s_i > s_j) + \frac12 P(s_i = s_j)` for a random case
-    :math:`i` with the outcome and :math:`j` without. Its estimate is the Mann-Whitney
-    statistic (Hanley and McNeil 1982)
+    The estimand is :math:`A = P(s_i > s_j) + \frac12 P(s_i = s_j)` for a random case :math:`i`
+    with the outcome and :math:`j` without. Its estimate is the Mann-Whitney statistic
+    (Hanley and McNeil 1982)
 
     .. math::
 
@@ -897,8 +901,7 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
 
        \widehat{\mathrm{var}}(\hat A) = \frac{S_{10}}{m} + \frac{S_{01}}{n}, \quad S_{10} = \frac{\sum_{i : y_i = 1} w_i (V_{10,i} - \hat A)^2}{m - 1}, \quad S_{01} = \frac{\sum_{j : y_j = 0} w_j (V_{01,j} - \hat A)^2}{n - 1}
 
-    (``NA`` unless :math:`m > 1` and :math:`n > 1`). The interval is on the logit
-    scale,
+    (``NA`` unless :math:`m > 1` and :math:`n > 1`). The interval is on the logit scale,
 
     .. math::
 
@@ -908,86 +911,89 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     samples: ``dif`` gives :math:`\hat A_g - \hat A_h` with standard error
     :math:`(\widehat{\mathrm{var}}_g + \widehat{\mathrm{var}}_h)^{1/2}` and a two-sided
     normal test of equal areas. For a second score on the same cases (``score2``),
-    ``pair`` gives :math:`\hat A_1 - \hat A_2` with the variance above computed from
-    the differences :math:`V^{(1)}_{10,i} - V^{(2)}_{10,i}` and :math:`V^{(1)}_{01,j} -
-    V^{(2)}_{01,j}` centred at the difference of the areas, which is DeLong's :math:`L
-    S L^\top` for the contrast :math:`L = (1, -1)`, and the normal test. The sums are
-    taken over the sorted distinct scores with cumulative counts, in order :math:`N
-    \log N` (the midrank identity of Sun and Xu 2014); no matrix of pairs is formed.
-    The area does not depend on the base rate, and it is not a measure of fairness by
-    itself: groups can have equal areas and unequal error rates at any cut.
+    ``pair`` gives :math:`\hat A_1 - \hat A_2` with the variance above computed from the
+    differences :math:`V^{(1)}_{10,i} - V^{(2)}_{10,i}` and
+    :math:`V^{(1)}_{01,j} - V^{(2)}_{01,j}` centred at the difference of the areas, which
+    is DeLong's :math:`L S L^\top` for the contrast :math:`L = (1, -1)`, and the normal
+    test. The sums are taken over the sorted distinct scores with cumulative counts, in
+    order :math:`N \log N` (the midrank identity of Sun and Xu 2014); no matrix of pairs
+    is formed. The area does not depend on the base rate, and it is not a measure of
+    fairness by itself: groups can have equal areas and unequal error rates at any cut.
 
     **Brier score**
 
-    For probabilities, :math:`\mathrm{BS} = \frac1N \sum_i w_i (p_i - y_i)^2` (Brier
-    1950). With the cases in bins :math:`b` of :math:`n_b` cases, mean score
-    :math:`\bar p_b` and outcome rate :math:`\bar o_b`, and :math:`\bar o = m / N`,
-    Murphy (1973) splits it into
+    For probabilities, :math:`\mathrm{BS} = \frac1N \sum_i w_i (p_i - y_i)^2` (Brier 1950).
+    With the cases in bins :math:`b` of :math:`n_b` cases, mean score :math:`\bar p_b`
+    and outcome rate :math:`\bar o_b`, and :math:`\bar o = m / N`, Murphy (1973) splits it
+    into
 
     .. math::
 
        \mathrm{rel} = \frac1N \sum_b n_b (\bar p_b - \bar o_b)^2, \quad \mathrm{res} = \frac1N \sum_b n_b (\bar o_b - \bar o)^2, \quad \mathrm{unc} = \bar o (1 - \bar o),
 
-    and :math:`\mathrm{BS} = \mathrm{rel} - \mathrm{res} + \mathrm{unc}` exactly when
-    every bin holds one value of the score (at most ``bins`` distinct values); with
-    more values the bins pool neighbouring scores and the identity holds for the binned
+    and :math:`\mathrm{BS} = \mathrm{rel} - \mathrm{res} + \mathrm{unc}` exactly when every
+    bin holds one value of the score (at most ``bins`` distinct values); with more
+    values the bins pool neighbouring scores and the identity holds for the binned
     score only. Two reference forecasts stand beside it: ``unc`` is the Brier score of
     the cohort rate :math:`\bar o` given to everyone, and ``zero``, equal to
-    :math:`\bar o`, that of the forecast 0 for everyone. ``scaled`` is :math:`1 -
-    \mathrm{BS} / \mathrm{unc}`, the share of the uncertainty the score removes (0 for
-    the cohort rate, negative for a worse forecast).
+    :math:`\bar o`, that of the forecast 0 for everyone. ``scaled`` is
+    :math:`1 - \mathrm{BS} / \mathrm{unc}`, the share of the uncertainty the score removes
+    (0 for the cohort rate, negative for a worse forecast).
 
     **Calibration**
 
-    The model :math:`\mathrm{logit}\, P(y_i = 1) = a + b\, \mathrm{logit}\, p_i` (Cox 1958) has :math:`a = 0`, :math:`b = 1` for a calibrated score; :math:`b < 1` says
-    the scores are too extreme. ``int`` and ``slope`` are the maximum-likelihood
-    estimates (Newton-Raphson from 0 until every coefficient moves by less than 1e-10,
-    at most 100 steps), with Wald intervals :math:`\hat a \pm z\, \mathrm{se}` from the
-    inverse information :math:`(X^\top W X)^{-1}`, :math:`W = \mathrm{diag}\{w_i
-    \hat\pi_i (1 - \hat\pi_i)\}`. ``citl``, calibration in the large, is :math:`\hat a`
-    with :math:`b` fixed at 1 (an offset). ``oe`` is :math:`\sum_i w_i y_i / \sum_i w_i
-    p_i`, observed over expected. The three regressions are ``NA`` when a score is
-    exactly 0 or 1 or the likelihood has no finite maximum (separation: taken as a
-    coefficient past 30 in absolute value, or an information matrix that is not
-    positive definite). On the bins,
+    The model :math:`\mathrm{logit}\, P(y_i = 1) = a + b\, \mathrm{logit}\, p_i` (Cox 1958) has
+    :math:`a = 0`, :math:`b = 1` for a calibrated score; :math:`b < 1` says the scores are
+    too extreme. ``int`` and ``slope`` are the maximum-likelihood estimates
+    (Newton-Raphson from 0 until every coefficient moves by less than 1e-10, at most
+    100 steps), with Wald intervals :math:`\hat a \pm z\, \mathrm{se}` from the inverse
+    information :math:`(X^\top W X)^{-1}`,
+    :math:`W = \mathrm{diag}\{w_i \hat\pi_i (1 - \hat\pi_i)\}`. ``citl``, calibration in the
+    large, is :math:`\hat a` with :math:`b` fixed at 1 (an offset). ``oe`` is
+    :math:`\sum_i w_i y_i / \sum_i w_i p_i`, observed over expected. The three regressions
+    are ``NA`` when a score is exactly 0 or 1 or the likelihood has no finite maximum
+    (separation: taken as a coefficient past 30 in absolute value, or an information
+    matrix that is not positive definite). On the bins,
 
     .. math::
 
        \mathrm{ece} = \frac1N \sum_b n_b |\bar o_b - \bar p_b|, \qquad \mathrm{mce} = \max_b |\bar o_b - \bar p_b|, \qquad \mathrm{hl} = \sum_b \frac{(O_b - E_b)^2}{E_b (1 - E_b / n_b)},
 
-    with :math:`O_b = n_b \bar o_b` and :math:`E_b = n_b \bar p_b`; with at most
-    ``bins`` distinct scores ``ece`` is the mean over cases of the gap between a score
-    and the outcome rate of the cases that share it. The Hosmer-Lemeshow statistic
-    ``hl`` is referred to the chi-square distribution on the number of bins less 2
-    degrees of freedom (``hldf``; ``hlp`` is ``NA`` below 1); a bin predicted exactly 0
-    or 1 adds 0 when it is right and infinity when not. That reference distribution was
-    derived for a model fitted to the same cases by deciles of risk; the statistic
-    depends on the bins, has little power in small samples and rejects trivial
-    miscalibration in large ones: read it with the slope and the table, not alone.
+    with :math:`O_b = n_b \bar o_b` and :math:`E_b = n_b \bar p_b`; with at most ``bins``
+    distinct scores ``ece`` is the mean over cases of the gap between a score and the
+    outcome rate of the cases that share it. The Hosmer-Lemeshow statistic ``hl`` is
+    referred to the chi-square distribution on the number of bins less 2 degrees of
+    freedom (``hldf``; ``hlp`` is ``NA`` below 1); a bin predicted exactly 0 or 1 adds
+    0 when it is right and infinity when not. That reference distribution was derived
+    for a model fitted to the same cases by deciles of risk; the statistic depends on
+    the bins, has little power in small samples and rejects trivial miscalibration in
+    large ones: read it with the slope and the table, not alone.
 
     **Bins, bands and cuts**
 
     With at most ``bins`` distinct scores every distinct score is a bin (the levels of
-    a tool). Otherwise a case goes to bin :math:`\lceil \mathrm{bins} \cdot c_i / N -
-    10^{-9} \rceil`, :math:`c_i` the number of cases with a score at or below its own,
-    so that the bins hold about equal numbers and equal scores stay together; empty
-    bins are dropped. ``tab`` gives per bin the cases, the outcomes, the mean score and
-    the outcome rate. With ``cuts`` :math:`k_1 < \dots < k_K`, ``band`` gives the same
-    for the risk bands :math:`s \le k_1`, :math:`k_1 < s \le k_2`, ..., :math:`s > k_K`
-    (low, medium, high). The interval of a rate of :math:`x` outcomes in :math:`n`
-    cases is the exact one of Clopper and Pearson (1934),
+    a tool). Otherwise a case goes to bin
+    :math:`\lceil \mathrm{bins} \cdot c_i / N - 10^{-9} \rceil`, :math:`c_i` the number of
+    cases with a score at or below its own, so that the bins hold about equal numbers
+    and equal scores stay together; empty bins are dropped. ``tab`` gives per bin the
+    cases, the outcomes, the mean score and the outcome rate. With ``cuts``
+    :math:`k_1 < \dots < k_K`, ``band`` gives the same for the risk bands :math:`s \le k_1`,
+    :math:`k_1 < s \le k_2`, ..., :math:`s > k_K` (low, medium, high). The interval of a rate
+    of :math:`x` outcomes in :math:`n` cases is the exact one of Clopper and Pearson
+    (1934),
 
     .. math::
 
        \mathrm{lo} = B^{-1}(\alpha / 2;\ x,\ n - x + 1), \qquad \mathrm{hi} = B^{-1}(1 - \alpha / 2;\ x + 1,\ n - x),
 
-    :math:`B^{-1}` the quantile of the beta distribution and :math:`\alpha = 1 - level`
-    (0 at :math:`x = 0`, 1 at :math:`x = n`).
+    :math:`B^{-1}` the quantile of the beta distribution and :math:`\alpha = 1 - level` (0
+    at :math:`x = 0`, 1 at :math:`x = n`).
 
     With ``cut``, a case is predicted to have the outcome when :math:`s_i > k` (as in
     ``fair()``). ``thr`` gives per group and cut the counts :math:`TP, FP, TN, FN`, the
-    sensitivity :math:`TP / (TP + FN)`, the specificity :math:`TN / (TN + FP)`, the
-    positive and negative predictive values :math:`TP / (TP + FP)` and :math:`TN / (TN + FN)`, each with its exact interval, and the cost-weighted error
+    sensitivity :math:`TP / (TP + FN)`, the specificity :math:`TN / (TN + FP)`, the positive
+    and negative predictive values :math:`TP / (TP + FP)` and :math:`TN / (TN + FN)`, each with
+    its exact interval, and the cost-weighted error
 
     .. math::
 
@@ -1003,10 +1009,10 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     **Outcome by a time horizon**
 
     With ``time`` :math:`t_i`, ``event`` :math:`\delta_i` and one horizon ``at``
-    :math:`= \tau` in place of ``y``, the outcome is :math:`y_i = 1` for an event by
-    the horizon (:math:`\delta_i = 1`, :math:`t_i \le \tau`) and :math:`y_i = 0` for a
-    case still followed at the horizon without one (:math:`t_i > \tau`, or :math:`t_i =
-    \tau` and censored). A case censored before the horizon has no known outcome.
+    :math:`= \tau` in place of ``y``, the outcome is :math:`y_i = 1` for an event by the
+    horizon (:math:`\delta_i = 1`, :math:`t_i \le \tau`) and :math:`y_i = 0` for a case still
+    followed at the horizon without one (:math:`t_i > \tau`, or :math:`t_i = \tau` and
+    censored). A case censored before the horizon has no known outcome.
 
     ``cens = "drop"`` leaves those cases out and proceeds as above, as Fazel et al.
     (2016) did. The cases kept are not a random sample: every early event is kept while
@@ -1014,10 +1020,9 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     rate is too high and the calibration measures are biased towards "predicts too
     little"; the area is affected less. The variances are those of the cases kept.
 
-    ``cens = "ipcw"`` (the default) weights each case with a known outcome by the
-    inverse of its probability of not being censored first (Graf et al. 1999; Uno et
-    al. 2007): with the Kaplan-Meier estimate of remaining uncensored just before
-    :math:`u`,
+    ``cens = "ipcw"`` (the default) weights each case with a known outcome by the inverse
+    of its probability of not being censored first (Graf et al. 1999; Uno et al. 2007):
+    with the Kaplan-Meier estimate of remaining uncensored just before :math:`u`,
 
     .. math::
 
@@ -1038,9 +1043,8 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     score and the group. The formulas for standard errors, intervals and tests above do
     not hold for estimated weights, so they are returned as ``NA`` whenever a weight
     differs from 1 (no case censored before an event or the horizon: then the two
-    methods agree and the variances stand); use ``cens = "drop"`` or resampling for
-    them. ``n``, ``n1``, ``n0`` and the counts of the tables are then sums of
-    :math:`w^*`.
+    methods agree and the variances stand); use ``cens = "drop"`` or resampling for them.
+    ``n``, ``n1``, ``n0`` and the counts of the tables are then sums of :math:`w^*`.
 
     **By group**
 
@@ -1063,30 +1067,29 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     (more patrols, more contact), a score can be calibrated for the label in every
     group and not for the target (Obermeyer et al. 2019; Barocas, Hardt and Narayanan
     2023, ch. 2). Two checks follow. (1) Validate the same score against each candidate
-    label in turn, ``rskval(p, y = rearrest, grp = g)`` and ``rskval(p, y =
-    reconviction, grp = g)``, and compare ``cal`` (``oe``, ``citl``) and ``tab`` by
-    group: calibration that holds by group for one label and not for the other says the
-    groups differ in how the two labels relate. (2) Give a measure that is not 0/1 as
-    ``alt``. With the bins :math:`b` of the score for all cases (those of ``tab`` for
-    group ``"all"``) and :math:`a_i` the measure, ``alt`` gives for all cases and for
-    each group :math:`g` in each bin the count :math:`n_{gb} = \sum_{i \in g, b} w_i`,
-    the mean and its standard error
+    label in turn, ``rskval(p, y = rearrest, grp = g)`` and
+    ``rskval(p, y = reconviction, grp = g)``, and compare ``cal`` (``oe``, ``citl``) and
+    ``tab`` by group: calibration that holds by group for one label and not for the
+    other says the groups differ in how the two labels relate. (2) Give a measure that
+    is not 0/1 as ``alt``. With the bins :math:`b` of the score for all cases (those of
+    ``tab`` for group ``"all"``) and :math:`a_i` the measure, ``alt`` gives for all
+    cases and for each group :math:`g` in each bin the count
+    :math:`n_{gb} = \sum_{i \in g, b} w_i`, the mean and its standard error
 
     .. math::
 
        \bar a_{gb} = \frac{1}{n_{gb}} \sum_{i \in g, b} w_i a_i, \qquad \mathrm{se}_{gb} = \Big(\frac{\sum_{i \in g, b} w_i (a_i - \bar a_{gb})^2}{(n_{gb} - 1)\, n_{gb}}\Big)^{1/2}
 
-    (the mean ``NA`` in an empty cell, the standard error ``NA`` unless :math:`n_{gb} >
-    1`) and the normal interval :math:`\bar a_{gb} \pm z\, \mathrm{se}_{gb}`.
-    ``altdif`` gives :math:`\bar a_{gb} - \bar a_{hb}` for each pair of groups in each
-    bin, with standard error :math:`(\mathrm{se}_{gb}^2 + \mathrm{se}_{hb}^2)^{1/2}`
-    and a two-sided normal test (independent groups; one test per bin, no correction
-    for their number). A higher mean of the other measure in one group at the same
-    score is the pattern Obermeyer et al. found: at equal risk scores one group was
-    sicker. The comparison holds the score fixed, not the cases: it does not say why
-    the measures differ, and a measure recorded with the same bias as the label repeats
-    it. With weights from a horizon (``cens = "ipcw"``) the standard errors are ``NA``
-    as above.
+    (the mean ``NA`` in an empty cell, the standard error ``NA`` unless
+    :math:`n_{gb} > 1`) and the normal interval :math:`\bar a_{gb} \pm z\, \mathrm{se}_{gb}`.
+    ``altdif`` gives :math:`\bar a_{gb} - \bar a_{hb}` for each pair of groups in each bin,
+    with standard error :math:`(\mathrm{se}_{gb}^2 + \mathrm{se}_{hb}^2)^{1/2}` and a
+    two-sided normal test (independent groups; one test per bin, no correction for
+    their number). A higher mean of the other measure in one group at the same score is
+    the pattern Obermeyer et al. found: at equal risk scores one group was sicker. The
+    comparison holds the score fixed, not the cases: it does not say why the measures
+    differ, and a measure recorded with the same bias as the label repeats it. With
+    weights from a horizon (``cens = "ipcw"``) the standard errors are ``NA`` as above.
 
     **Assumptions and limits**
 
@@ -1108,9 +1111,9 @@ def rskval(score: Any, y: Any = None, grp: Any = None, w: Any = None, score2: An
     **Relation to other software**
 
     ``auc``, its variance and the tests are those of ``pROC::auc()``,
-    ``pROC::var(method = "delong")`` and ``pROC::roc.test(method = "delong")``, paired
-    and unpaired (pROC's default interval is symmetric, not on the logit scale).
-    ``int``, ``slope`` and ``citl`` are ``stats::glm(y ~ qlogis(p), binomial)`` and
+    ``pROC::var(method = "delong")`` and ``pROC::roc.test(method = "delong")``, paired and
+    unpaired (pROC's default interval is symmetric, not on the logit scale). ``int``,
+    ``slope`` and ``citl`` are ``stats::glm(y ~ qlogis(p), binomial)`` and
     ``glm(y ~ offset(qlogis(p)), binomial)``. The intervals of rates are
     ``stats::binom.test()``'s.
 
@@ -1318,10 +1321,10 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
 
     **Setting and notation**
 
-    Person :math:`i = 1, \dots, n` is seen in periods :math:`t`; :math:`y_{it} \in \{0,
-    1\}` is the outcome, :math:`x_{it}` the covariates (``x``), :math:`y_{i0}` the
-    person's first observed outcome and :math:`T_i` the set of the person's periods
-    that enter (below), :math:`N = \sum_i |T_i|`. The model is
+    Person :math:`i = 1, \dots, n` is seen in periods :math:`t`; :math:`y_{it} \in \{0, 1\}`
+    is the outcome, :math:`x_{it}` the covariates (``x``), :math:`y_{i0}` the person's
+    first observed outcome and :math:`T_i` the set of the person's periods that enter
+    (below), :math:`N = \sum_i |T_i|`. The model is
 
     .. math::
 
@@ -1337,19 +1340,19 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
 
     :math:`\bar x_i` the person's means of the covariates over :math:`T_i` (the periods
     after the first, as Rabe-Hesketh and Skrondal 2013 advise: means that include the
-    first period bias the estimates in short panels). Writing :math:`z_{it} =
-    (y_{i,t-1}, x_{it}, 1, y_{i0}, \bar x_i)` and :math:`\theta = (\gamma, \beta, a_0,
-    a_1, a_2)`, the parameters are :math:`\theta` (rows ``lag``, the covariates,
-    ``(Intercept)``, ``y0``, ``m.<covariate>`` of ``coef``) and :math:`\sigma \ge 0`
-    (row ``sigma``), the standard deviation of the person effect on the scale on which
-    the error has variance 1. The coefficients are on the scale of the latent index
-    given the person effect; dividing by :math:`\sqrt{1 + \sigma^2}` gives the
-    population-averaged scale of a pooled probit.
+    first period bias the estimates in short panels). Writing
+    :math:`z_{it} = (y_{i,t-1}, x_{it}, 1, y_{i0}, \bar x_i)` and
+    :math:`\theta = (\gamma, \beta, a_0, a_1, a_2)`, the parameters are :math:`\theta` (rows
+    ``lag``, the covariates, ``(Intercept)``, ``y0``, ``m.<covariate>`` of ``coef``)
+    and :math:`\sigma \ge 0` (row ``sigma``), the standard deviation of the person effect
+    on the scale on which the error has variance 1. The coefficients are on the scale
+    of the latent index given the person effect; dividing by :math:`\sqrt{1 + \sigma^2}`
+    gives the population-averaged scale of a pooled probit.
 
     **Estimator**
 
-    :math:`(\hat\theta, \hat\sigma)` maximise the log-likelihood :math:`\ell = \sum_i
-    \log L_i`,
+    :math:`(\hat\theta, \hat\sigma)` maximise the log-likelihood
+    :math:`\ell = \sum_i \log L_i`,
 
     .. math::
 
@@ -1358,17 +1361,17 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     :math:`\Phi` and :math:`\phi` the standard normal distribution and density. The
     integral is computed by adaptive Gauss-Hermite quadrature (Liu and Pierce 1994):
     with :math:`\hat u_i` the mode in :math:`u` of the logarithm of the integrand
-    :math:`f_i(u)`, :math:`\hat s_i = \{-\partial^2 \log f_i(\hat u_i) / \partial
-    u^2\}^{-1/2}`, and :math:`(a_k, \omega_k)`, :math:`k = 1, \dots, nq`, the nodes and
-    weights of the Gauss-Hermite rule for the weight :math:`e^{-a^2}`,
+    :math:`f_i(u)`, :math:`\hat s_i = \{-\partial^2 \log f_i(\hat u_i) / \partial u^2\}^{-1/2}`,
+    and :math:`(a_k, \omega_k)`, :math:`k = 1, \dots, nq`, the nodes and weights of the
+    Gauss-Hermite rule for the weight :math:`e^{-a^2}`,
 
     .. math::
 
        L_i \approx \sqrt2\, \hat s_i \sum_{k=1}^{nq} \omega_k\, e^{a_k^2}\, f_i(\hat u_i + \sqrt2\, \hat s_i a_k).
 
     ``loglik`` is this approximation at the estimates. ``pool`` is the probit of
-    :math:`y_{it}` on the same :math:`z_{it}` with :math:`\sigma = 0` (its
-    log-likelihood is ``loglik0``).
+    :math:`y_{it}` on the same :math:`z_{it}` with :math:`\sigma = 0` (its log-likelihood
+    is ``loglik0``).
 
     **Variance and intervals**
 
@@ -1382,16 +1385,16 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
 
     the inverse observed information and the sandwich with the persons as clusters (no
     small-sample factor). ``se`` and ``rse`` are the square roots of their diagonals;
-    ``z``, ``p`` (two-sided normal) and the interval :math:`\hat\theta_k \pm z_{(1 +
-    level)/2}\, \mathrm{se}_k` use ``se``. For ``sigma`` no ``z`` or ``p`` is given
-    (the value 0 is on the boundary; see the test below), and its interval is the Wald
-    interval on the natural scale, not truncated at 0.
+    ``z``, ``p`` (two-sided normal) and the interval
+    :math:`\hat\theta_k \pm z_{(1 + level)/2}\, \mathrm{se}_k` use ``se``. For ``sigma`` no
+    ``z`` or ``p`` is given (the value 0 is on the boundary; see the test below), and
+    its interval is the Wald interval on the natural scale, not truncated at 0.
 
     **Average partial effect and the share of heterogeneity**
 
-    With :math:`m_{it} = z_{it}^\top \hat\theta - \hat\gamma y_{i,t-1}`, the index
-    without the lag, the effect of the lagged outcome on the probability of the
-    outcome, averaged over the person effect and over the rows, is
+    With :math:`m_{it} = z_{it}^\top \hat\theta - \hat\gamma y_{i,t-1}`, the index without
+    the lag, the effect of the lagged outcome on the probability of the outcome,
+    averaged over the person effect and over the rows, is
 
     .. math::
 
@@ -1401,20 +1404,21 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     :math:`\nabla` the gradient of the expression in :math:`(\theta, \sigma)` with the
     covariates taken as fixed and :math:`V` ``var`` (``se``) or ``rvar`` (``rse``); the
     interval is :math:`\pm z\,\mathrm{se}`. ``pool`` of ``ape`` is the same expression
-    at the pooled probit (:math:`\sigma = 0`). ``rho`` is :math:`\hat\sigma^2 / (1 +
-    \hat\sigma^2)`, the share of the variance of :math:`\sigma u_i + e_{it}` that is
-    the person's, equal to the correlation of that composite error between two periods.
+    at the pooled probit (:math:`\sigma = 0`). ``rho`` is
+    :math:`\hat\sigma^2 / (1 + \hat\sigma^2)`, the share of the variance of
+    :math:`\sigma u_i + e_{it}` that is the person's, equal to the correlation of that
+    composite error between two periods.
 
     **Test of no heterogeneity**
 
-    :math:`H_0: \sigma = 0` against :math:`\sigma > 0` by the likelihood-ratio
-    statistic ``lr`` :math:`= 2 (\ell - \ell_0)` (taken as 0 if negative),
-    :math:`\ell_0` the pooled probit's. The null value is on the boundary of the
-    parameter space, so the asymptotic reference distribution is the equal mixture of a
-    point mass at 0 and a chi-square on 1 degree of freedom (Self and Liang 1987):
-    ``plr`` is :math:`\frac12 P(\chi^2_1 > lr)`, and 1 when ``lr`` is 0. A lag
-    coefficient that falls from the pooled probit (``pool``) to this fit is the part of
-    the apparent state dependence that heterogeneity explains.
+    :math:`H_0: \sigma = 0` against :math:`\sigma > 0` by the likelihood-ratio statistic
+    ``lr`` :math:`= 2 (\ell - \ell_0)` (taken as 0 if negative), :math:`\ell_0` the pooled
+    probit's. The null value is on the boundary of the parameter space, so the
+    asymptotic reference distribution is the equal mixture of a point mass at 0 and a
+    chi-square on 1 degree of freedom (Self and Liang 1987): ``plr`` is
+    :math:`\frac12 P(\chi^2_1 > lr)`, and 1 when ``lr`` is 0. A lag coefficient that falls
+    from the pooled probit (``pool``) to this fit is the part of the apparent state
+    dependence that heterogeneity explains.
 
     **Algorithm**
 
@@ -1422,17 +1426,17 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     is maximised by Newton-Raphson from the pooled coefficients times
     :math:`\sqrt{1.25}` and :math:`\sigma = 0.5`, in :math:`\sigma` itself (the
     likelihood is even in it; the absolute value is reported). At each evaluation the
-    modes :math:`\hat u_i` are found by Newton's method (at most 50 steps, to 1e-10)
-    and the score and Hessian are computed analytically with the nodes held fixed. A
-    step is halved, up to 20 times, while it lowers the likelihood, unless its largest
+    modes :math:`\hat u_i` are found by Newton's method (at most 50 steps, to 1e-10) and
+    the score and Hessian are computed analytically with the nodes held fixed. A step
+    is halved, up to 20 times, while it lowers the likelihood, unless its largest
     element is below 0.001, when it is taken whole; where :math:`-H` is not positive
     definite the outer product of the scores replaces it. The iterations end when the
     largest element of a step is below ``tol`` (``conv`` 1), after ``maxit`` steps, or
     when no step raises the likelihood (``conv`` 0, with a warning). One evaluation
-    costs of the order of :math:`N \cdot nq \cdot p^2` operations for :math:`p`
-    parameters. After the fit one Newton step is computed with :math:`2\, nq` points:
-    ``qchk`` is the largest change of an estimate in units of its standard error, and a
-    warning is given when it passes 0.01 (raise ``nq``).
+    costs of the order of :math:`N \cdot nq \cdot p^2` operations for :math:`p` parameters.
+    After the fit one Newton step is computed with :math:`2\, nq` points: ``qchk`` is
+    the largest change of an estimate in units of its standard error, and a warning is
+    given when it passes 0.01 (raise ``nq``).
 
     **Which rows enter**
 
@@ -1468,17 +1472,17 @@ def dynprb(d: Any, id: Any, y: Any, time: Any = "time", x: Any = None, nq: Any =
     ``time``, two rows of a person in one period, and unequal spacing are refused. A
     lagged outcome that is the same in every row, a constant covariate, or a covariate
     that is a linear combination of earlier ones is refused, naming it; so is a pooled
-    probit without a finite maximum (an outcome predicted perfectly). When :math:`\hat
-    \sigma` is 0 or close to it the fit is the pooled probit and the standard error of
-    ``sigma`` means little.
+    probit without a finite maximum (an outcome predicted perfectly). When
+    :math:`\hat \sigma` is 0 or close to it the fit is the pooled probit and the
+    standard error of ``sigma`` means little.
 
     **Relation to other software**
 
     The estimates are those of a random-intercept probit of the outcome on
-    :math:`z_{it}`: ``lme4::glmer(y ~ lag + x + y0 + mx + (1 | id), family =
-    binomial("probit"), nAGQ = nq)`` gives them to the tolerance of its optimiser. It
-    is the model that Stata's ``xtprobit, re`` fits to the same columns (not compared
-    here).
+    :math:`z_{it}`:
+    ``lme4::glmer(y ~ lag + x + y0 + mx + (1 | id), family = binomial("probit"), nAGQ = nq)`` gives them
+    to the tolerance of its optimiser. It is the model that Stata's ``xtprobit, re``
+    fits to the same columns (not compared here).
 
     **References**
 

@@ -96,11 +96,11 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0` (1 when ``w`` is
-    ``NULL``), scores :math:`a_i` and :math:`b_i` (a larger score flags first), an
-    outcome :math:`y_i \in \{0, 1\}` known for the cases with :math:`o_i = 1` (``obs``;
-    by default those with a non-missing ``y``), and :math:`W = \sum_i w_i`. Everything
-    is a description of these :math:`n` cases: no population quantity is estimated.
+    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0` (1 when ``w`` is ``NULL``),
+    scores :math:`a_i` and :math:`b_i` (a larger score flags first), an outcome
+    :math:`y_i \in \{0, 1\}` known for the cases with :math:`o_i = 1` (``obs``; by default
+    those with a non-missing ``y``), and :math:`W = \sum_i w_i`. Everything is a
+    description of these :math:`n` cases: no population quantity is estimated.
 
     **Estimator**
 
@@ -112,26 +112,26 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
        t_a(q) = \max\Big\{t : \sum_{i : a_i \ge t} w_i \ge q W\Big\}, \qquad A_q = \{i : a_i \ge t_a(q)\},
 
     and likewise :math:`B_q` from :math:`b`. With unit weights :math:`t_a(q)` is the
-    :math:`\lceil q n \rceil`-th largest score. For a set :math:`S` write :math:`W(S) =
-    \sum_{i \in S} w_i` and
+    :math:`\lceil q n \rceil`-th largest score. For a set :math:`S` write
+    :math:`W(S) = \sum_{i \in S} w_i` and
 
     .. math::
 
        \bar y(S) = \frac{\sum_{i \in S} o_i w_i y_i}{\sum_{i \in S} o_i w_i}.
 
-    The table gives ``na`` :math:`= W(A_q)`, ``nb`` :math:`= W(B_q)`, ``nab`` :math:`=
-    W(A_q \cap B_q)`, ``ovl`` :math:`= W(A_q \cap B_q) / W(A_q)`, and the rates
-    ``both`` :math:`= \bar y(A_q \cap B_q)`, ``aonly`` :math:`= \bar y(A_q \setminus
-    B_q)`, ``bonly`` :math:`= \bar y(B_q \setminus A_q)`, ``a`` :math:`= \bar y(A_q)`
-    and ``b`` :math:`= \bar y(B_q)`; ``oboth``, ``oaonly`` and ``obonly`` count the
-    cases with a known outcome behind the first three rates.
+    The table gives ``na`` :math:`= W(A_q)`, ``nb`` :math:`= W(B_q)`, ``nab``
+    :math:`= W(A_q \cap B_q)`, ``ovl`` :math:`= W(A_q \cap B_q) / W(A_q)`, and the rates
+    ``both`` :math:`= \bar y(A_q \cap B_q)`, ``aonly`` :math:`= \bar y(A_q \setminus B_q)`,
+    ``bonly`` :math:`= \bar y(B_q \setminus A_q)`, ``a`` :math:`= \bar y(A_q)` and ``b``
+    :math:`= \bar y(B_q)`; ``oboth``, ``oaonly`` and ``obonly`` count the cases with a
+    known outcome behind the first three rates.
 
     **Systemic failure across K systems**
 
-    With the scores :math:`s^{(1)} = a`, :math:`s^{(2)} = b` and the columns of
-    ``more``, :math:`F_k` the set system :math:`k` flags at the top share :math:`q` (as
-    above) and, for a group :math:`g` of ``grp`` (and for all cases), :math:`W_g` its
-    weight, ``sys`` gives
+    With the scores :math:`s^{(1)} = a`, :math:`s^{(2)} = b` and the columns of ``more``,
+    :math:`F_k` the set system :math:`k` flags at the top share :math:`q` (as above)
+    and, for a group :math:`g` of ``grp`` (and for all cases), :math:`W_g` its weight,
+    ``sys`` gives
 
     .. math::
 
@@ -140,15 +140,15 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
     the share flagged by every system and what it would be if the systems flagged
     independently of each other at their own rates in that group. With ``nperm`` above
     0, each system's flags are permuted at random among the cases of each stratum
-    (``strata``), independently across systems, ``nperm`` times, and :math:`p = (1 +
-    \#\{b : \mathrm{all}^{(b)} \ge \mathrm{all}\}) / (1 + \mathrm{nperm})` (ties within
-    :math:`10^{-9}`): the one-sided test of the null hypothesis that, within strata,
-    the systems' flags are independent, exact in size as a randomisation test.
-    Replicate :math:`b` draws ``cunif(K n, s_b)`` (:math:`s_b` from ``cunif(nperm,
-    seed)`` as in ``jdgbal()``); system :math:`k` uses the :math:`k`-th block of
-    :math:`n` uniforms. With unequal weights a permutation also moves weight between
-    flagged and unflagged cases, so the flag rates vary slightly across replicates.
-    Kleinberg and Raghavan's welfare analysis is not done.
+    (``strata``), independently across systems, ``nperm`` times, and
+    :math:`p = (1 + \#\{b : \mathrm{all}^{(b)} \ge \mathrm{all}\}) / (1 + \mathrm{nperm})` (ties
+    within :math:`10^{-9}`): the one-sided test of the null hypothesis that, within
+    strata, the systems' flags are independent, exact in size as a randomisation test.
+    Replicate :math:`b` draws ``cunif(K n, s_b)`` (:math:`s_b` from ``cunif(nperm, seed)``
+    as in ``jdgbal()``); system :math:`k` uses the :math:`k`-th block of :math:`n`
+    uniforms. With unequal weights a permutation also moves weight between flagged and
+    unflagged cases, so the flag rates vary slightly across replicates. Kleinberg and
+    Raghavan's welfare analysis is not done.
 
     **Variance, intervals and tests**
 
@@ -274,7 +274,8 @@ def lckbox(n: Any = None, clus: Any = None, time: Any = None, after: Any = None,
     **Randomness**
 
     One draw ``u = cunif(G + 2 n, seed)``: the clusters, in sorted label order, take
-    ``u[1:G]`` and those with the smallest values are held; case :math:`i` takes ``u[G + i]`` for step 3 (the smallest held) and ``u[G + n + i]`` for step 4 (dealt in
+    ``u[1:G]`` and those with the smallest values are held; case :math:`i` takes
+    ``u[G + i]`` for step 3 (the smallest held) and ``u[G + n + i]`` for step 4 (dealt in
     ascending order). The command line and Python give the same parts for the same
     seed.
 
@@ -371,8 +372,8 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
 
     **Setting and notation**
 
-    Cases :math:`i` in cells :math:`c = 1, \dots, K`; in cell :math:`c`, :math:`n_c`
-    cases with an index :math:`x_i` (``idx``: the prediction of the outcome from
+    Cases :math:`i` in cells :math:`c = 1, \dots, K`; in cell :math:`c`, :math:`n_c` cases
+    with an index :math:`x_i` (``idx``: the prediction of the outcome from
     characteristics alone, so that the covariates are weighted by how much they
     predict) and a leniency group :math:`g_i` taking :math:`G_c \ge 2` values with
     :math:`n_{cg}` cases each. The null hypothesis of a cell is that the group labels
@@ -390,13 +391,13 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
     the :math:`F` statistic of the regression of :math:`x` on the group indicators
     against the constant (Kleinberg et al.'s "F-test statistic for the null hypothesis
     that the judge leniency indicators are jointly zero"). Its reference distribution
-    is the permutation distribution: the p-value is :math:`p_c = \#\{\pi : F_c(\pi) \ge
-    F_c\} / A_c` over all :math:`A_c = n_c! / \prod_g n_{cg}!` distinct arrangements of
-    the labels when :math:`A_c \le` ``nperm`` (exact), and otherwise :math:`p_c = (1 +
-    \#\{b : F_c^{(b)} \ge F_c\}) / (1 + \mathrm{nperm})` over ``nperm`` random
-    permutations (Kleinberg et al. use 1,000), exact in size as a randomisation test.
-    Values within :math:`10^{-9} (1 + F_c)` of :math:`F_c` count as ties. The :math:`F`
-    distribution is not used. Over the cells,
+    is the permutation distribution: the p-value is
+    :math:`p_c = \#\{\pi : F_c(\pi) \ge F_c\} / A_c` over all :math:`A_c = n_c! / \prod_g n_{cg}!`
+    distinct arrangements of the labels when :math:`A_c \le` ``nperm`` (exact), and
+    otherwise :math:`p_c = (1 + \#\{b : F_c^{(b)} \ge F_c\}) / (1 + \mathrm{nperm})` over ``nperm``
+    random permutations (Kleinberg et al. use 1,000), exact in size as a randomisation
+    test. Values within :math:`10^{-9} (1 + F_c)` of :math:`F_c` count as ties. The
+    :math:`F` distribution is not used. Over the cells,
 
     .. math::
 
@@ -411,12 +412,12 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
     **Algorithm**
 
     Random permutation :math:`b` draws ``cunif(n, s_b)`` for the cases of the cells
-    tested (in cell order, then row order), :math:`s_b = \lfloor 2^{52} u_b \rfloor`
-    with :math:`u_b` the :math:`b`-th of ``cunif(nperm, seed)``, and gives the labels
-    of each cell, in row order, to its cases in ascending order of their uniforms, as
+    tested (in cell order, then row order), :math:`s_b = \lfloor 2^{52} u_b \rfloor` with
+    :math:`u_b` the :math:`b`-th of ``cunif(nperm, seed)``, and gives the labels of each
+    cell, in row order, to its cases in ascending order of their uniforms, as
     ``jdgdsp()`` permutes decisions; the command line and Python give the same
-    p-values. Exact arrangements are enumerated in lexicographic order. Cost :math:`O(n
-    \cdot \mathrm{nperm})`.
+    p-values. Exact arrangements are enumerated in lexicographic order. Cost
+    :math:`O(n \cdot \mathrm{nperm})`.
 
     **Assumptions and what is not done**
 
@@ -543,12 +544,12 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0` (1 when ``w`` is
-    ``NULL``), the decision :math:`r_i = 1` for released (``rel``), the outcome
+    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0` (1 when ``w`` is ``NULL``),
+    the decision :math:`r_i = 1` for released (``rel``), the outcome
     :math:`y_i \in \{0, 1\}` (failure: a new arrest, a missed court date) seen when
     :math:`r_i = 1`, a priority :math:`s_i` (``pri``; larger is detained first) and a
-    leniency group :math:`g_i \in \{1, \dots, G\}` (or none). For a group :math:`h`
-    write :math:`N_h = \sum_{g_i = h} w_i` for its cases heard,
+    leniency group :math:`g_i \in \{1, \dots, G\}` (or none). For a group :math:`h` write
+    :math:`N_h = \sum_{g_i = h} w_i` for its cases heard,
 
     .. math::
 
@@ -574,8 +575,8 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
 
     a function that is linear within each block and is given (``curve``) at the block
     ends, :math:`0 \le x \le R_L`; ``random`` is its expectation when the detained are
-    drawn at random from :math:`L`'s released, :math:`C_L (1 - x / R_L)`. For each
-    stricter group :math:`h` (:math:`\Delta_h = R_L - R_h > 0`):
+    drawn at random from :math:`L`'s released, :math:`C_L (1 - x / R_L)`. For each stricter
+    group :math:`h` (:math:`\Delta_h = R_L - R_h > 0`):
 
     .. math::
 
@@ -587,9 +588,8 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
     :math:`h`). Since :math:`C(R_L) = 0`, ``xcrime`` always exists. Misranking (Figure
     VI): with :math:`c_h` the priority of the block at which the contraction reaches
     :math:`\Delta_h` and :math:`T_h = \{i : s_i \ge c_h\}`, ``tail`` is the share
-    :math:`N_L^{-1} \sum_{i \in L \cap T_h} w_i` of :math:`L`'s caseload in that top
-    tail of priority, and ``intail`` the share of :math:`h`'s extra detention that lies
-    in it,
+    :math:`N_L^{-1} \sum_{i \in L \cap T_h} w_i` of :math:`L`'s caseload in that top tail of
+    priority, and ``intail`` the share of :math:`h`'s extra detention that lies in it,
 
     .. math::
 
@@ -601,14 +601,14 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
 
     With ``grp`` (two groups of cases, the second in sorted order, :math:`b_i = 1`, the
     one followed), the judges' extra detention of that group per case heard is
-    :math:`\mathrm{fjail} = N_h^{-1} \sum_{g_i = h} w_i (1 - r_i) b_i - N_L^{-1}
-    \sum_{i \in L} w_i (1 - r_i) b_i`, ``fshare`` :math:`= \mathrm{fjail} / \Delta_h`;
-    the rule's, :math:`B(x)` (the detained of group 2 per case heard of :math:`L`), at
-    the same detention (``frule`` :math:`= B(\Delta_h)`) and at the same outcome rate
-    (``fcrime`` :math:`= B(\mathrm{xcrime})`); and the rule stopped at whichever comes
-    first of the judges' total or group-2 detention (Table VI), ``xcap`` :math:`=
-    \min(\Delta_h, \min\{x : B(x) \ge \mathrm{fjail}\})` and its outcome rate ``ccap``
-    :math:`= C(\mathrm{xcap})`.
+    :math:`\mathrm{fjail} = N_h^{-1} \sum_{g_i = h} w_i (1 - r_i) b_i - N_L^{-1} \sum_{i \in L} w_i (1 - r_i) b_i`,
+    ``fshare`` :math:`= \mathrm{fjail} / \Delta_h`; the rule's, :math:`B(x)` (the detained
+    of group 2 per case heard of :math:`L`), at the same detention (``frule``
+    :math:`= B(\Delta_h)`) and at the same outcome rate (``fcrime``
+    :math:`= B(\mathrm{xcrime})`); and the rule stopped at whichever comes first of the
+    judges' total or group-2 detention (Table VI), ``xcap``
+    :math:`= \min(\Delta_h, \min\{x : B(x) \ge \mathrm{fjail}\})` and its outcome rate
+    ``ccap`` :math:`= C(\mathrm{xcap})`.
 
     **Variance and intervals**
 
@@ -617,12 +617,13 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
     replacement within each cell (``strata``), as many as the cell holds, each case's
     weight multiplied by the times its decision-maker is drawn; the leniency group of
     every case is kept as in the data (the intervals are conditional on the groups).
-    ``ci`` holds the percentile interval (type-7 quantiles at :math:`(1 -
-    \mathrm{level}) / 2` and :math:`(1 + \mathrm{level}) / 2` of the finite replicates)
-    of ``cjail``, ``xcrime``, ``jratio`` and ``cratio``. Replicate :math:`b` draws its
-    units by the uniforms of ``cunif()`` at a seed of its own, :math:`\lfloor 2^{52}
-    u_b \rfloor` with :math:`u_b` the :math:`b`-th of ``cunif(nboot, seed)``, so the
-    command line and Python give the same replicates. No test is made.
+    ``ci`` holds the percentile interval (type-7 quantiles at
+    :math:`(1 - \mathrm{level}) / 2` and :math:`(1 + \mathrm{level}) / 2` of the finite
+    replicates) of ``cjail``, ``xcrime``, ``jratio`` and ``cratio``. Replicate
+    :math:`b` draws its units by the uniforms of ``cunif()`` at a seed of its own,
+    :math:`\lfloor 2^{52} u_b \rfloor` with :math:`u_b` the :math:`b`-th of
+    ``cunif(nboot, seed)``, so the command line and Python give the same replicates. No
+    test is made.
 
     **Algorithm**
 
@@ -635,33 +636,33 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
     The comparison with group :math:`h` is a like-for-like one only if (a) the groups
     hear cases drawn from the same distribution (quasi-random assignment within cells:
     check with ``jdgbal()``) and (b) decision-makers of different leniency select alike
-    on what the data do not show (Kleinberg et al.'s :math:`\bar z_1(x, l) = \bar
-    z_2(x, l)`: check by calibrating a model trained on :math:`L`'s released within
-    each stricter group, as ``rskval()`` can). Neither follows from the result. The
-    groups are pooled over cells as in the paper; groups whose cases are spread over
-    cells unlike :math:`L`'s compare caseloads of a different mix. The outcome of a
-    detained case is taken as 0 (incapacitation), as in the paper.
+    on what the data do not show (Kleinberg et al.'s :math:`\bar z_1(x, l) = \bar z_2(x, l)`:
+    check by calibrating a model trained on :math:`L`'s released within each stricter
+    group, as ``rskval()`` can). Neither follows from the result. The groups are pooled
+    over cells as in the paper; groups whose cases are spread over cells unlike
+    :math:`L`'s compare caseloads of a different mix. The outcome of a detained case is
+    taken as 0 (incapacitation), as in the paper.
 
     **Edge cases and conventions**
 
     Ties in ``pri`` are detained as one block (linear interpolation within it); the
-    result does not depend on the order of the rows. A group with :math:`R_h \ge R_L`
-    is not stricter: its comparisons are ``NA``. A reference group that releases no
-    case gives a curve of one point. Missing ``rel``, ``pri``, ``w``, ``dm``,
-    ``strata`` or ``grp``, or a missing ``y`` of a released case, is refused unless
-    ``narm = TRUE``, which drops those cases (``ndrop``); ``y`` of a detained case is
-    not read. A case with no leniency group (missing ``len``, or in a cell with fewer
-    than ``minj`` decision-makers) takes no part (``nout``).
+    result does not depend on the order of the rows. A group with :math:`R_h \ge R_L` is
+    not stricter: its comparisons are ``NA``. A reference group that releases no case
+    gives a curve of one point. Missing ``rel``, ``pri``, ``w``, ``dm``, ``strata`` or
+    ``grp``, or a missing ``y`` of a released case, is refused unless ``narm = TRUE``,
+    which drops those cases (``ndrop``); ``y`` of a detained case is not read. A case
+    with no leniency group (missing ``len``, or in a cell with fewer than ``minj``
+    decision-makers) takes no part (``nout``).
 
     **Leniency groups**
 
     Without ``len``, the groups are formed from ``dm``, ``rel`` and ``strata``: in each
     cell the :math:`J` decision-makers of positive weight are ordered by weighted
     release rate, largest first (equal rates by label in byte order), and the one in
-    position :math:`p` gets group :math:`\lceil q p / J \rceil` (group 1 the most
-    lenient); a cell with fewer than ``minj`` decision-makers (default ``q``) gets no
-    group (``ncell`` counts them). Kleinberg et al. use within-cell quintiles in cells
-    of five judges or more; their exact construction is not published in the text, and
+    position :math:`p` gets group :math:`\lceil q p / J \rceil` (group 1 the most lenient);
+    a cell with fewer than ``minj`` decision-makers (default ``q``) gets no group
+    (``ncell`` counts them). Kleinberg et al. use within-cell quintiles in cells of
+    five judges or more; their exact construction is not published in the text, and
     this rule (quantile groups of the decision-makers, not of the cases) is this
     package's.
 
@@ -786,17 +787,17 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0`, :math:`W = \sum_i
-    w_i`, the decision :math:`r_i` (1 for released, ``rel``), the outcome :math:`y_i
-    \in \{0, 1\}` seen when :math:`r_i = 1`, the rule's score :math:`m_i` (``risk``;
-    the rule releases the lowest first) and an imputed risk :math:`v_i \in [0, 1]`
-    (``imp``), the prediction of :math:`E[y \mid x, r = 1]` from a model fitted on
-    other cases (Kleinberg et al. fit it on a separate imputation set; ``risk`` itself
-    is used when ``imp`` is ``NULL``, which they report gives similar results). The
-    decision-makers release :math:`R_j = W^{-1} \sum_i w_i r_i` with outcome rate per
-    case heard :math:`C_j = W^{-1} \sum_i w_i r_i y_i`. The estimand is the outcome
-    rate per case heard that the rule would produce on these cases, :math:`W^{-1}
-    \sum_{i \in M} w_i y_i(1)`, with :math:`M` its released set.
+    Cases :math:`i = 1, \dots, n` with weights :math:`w_i \ge 0`, :math:`W = \sum_i w_i`, the
+    decision :math:`r_i` (1 for released, ``rel``), the outcome :math:`y_i \in \{0, 1\}`
+    seen when :math:`r_i = 1`, the rule's score :math:`m_i` (``risk``; the rule releases
+    the lowest first) and an imputed risk :math:`v_i \in [0, 1]` (``imp``), the prediction
+    of :math:`E[y \mid x, r = 1]` from a model fitted on other cases (Kleinberg et al. fit
+    it on a separate imputation set; ``risk`` itself is used when ``imp`` is ``NULL``,
+    which they report gives similar results). The decision-makers release
+    :math:`R_j = W^{-1} \sum_i w_i r_i` with outcome rate per case heard
+    :math:`C_j = W^{-1} \sum_i w_i r_i y_i`. The estimand is the outcome rate per case heard
+    that the rule would produce on these cases, :math:`W^{-1} \sum_{i \in M} w_i y_i(1)`,
+    with :math:`M` its released set.
 
     **Estimator**
 
@@ -805,28 +806,28 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
     the most lenient release rate in the bin (``rmax``: given per bin, or the weighted
     release rate of the reference leniency group (``len``, or groups formed from ``dm``
     as in ``cntrct()``) in the bin, or, with neither, :math:`Q_b / N_b`), and give each
-    bin the budget :math:`B_b = \max(0, \rho_b N_b - Q_b)` of detained weight that may
-    be proxied by :math:`v`. The rule's detained cases are taken in ascending order of
-    :math:`(m_i, v_i)`; a case receives the budget left in its bin, :math:`t_i =
-    \min(w_i, \max(0, B_b - D_i))` with :math:`D_i` the detained weight of the bin
-    taken before it, and contributes
+    bin the budget :math:`B_b = \max(0, \rho_b N_b - Q_b)` of detained weight that may be
+    proxied by :math:`v`. The rule's detained cases are taken in ascending order of
+    :math:`(m_i, v_i)`; a case receives the budget left in its bin,
+    :math:`t_i = \min(w_i, \max(0, B_b - D_i))` with :math:`D_i` the detained weight of the
+    bin taken before it, and contributes
 
     .. math::
 
        c_i = \begin{cases} w_i y_i & r_i = 1, \\ t_i v_i + (w_i - t_i) \min(1, \alpha v_i) & r_i = 0, \end{cases}
 
-    with :math:`\min(1, \infty \cdot v) = 1` for every :math:`v`, the worst case. The
-    rule's outcome rate is :math:`C(M) = W^{-1} \sum_{i \in M} c_i`. Releasing by
-    :math:`m` from the lowest, cases with equal :math:`m` form a block released in
-    equal proportion, so :math:`C` as a function of the release rate :math:`s` is
-    piecewise linear with knots at the block ends; ``crel`` :math:`= C(R_j)`, ``unobs``
-    the detained weight released at :math:`R_j` over :math:`W`, and ``rcrime`` :math:`=
-    \max\{s : C(s) \le C_j\}`, the most the rule can release at the decision-makers'
-    outcome rate. With ``rule``, :math:`M` is that set: ``rrule`` :math:`= W^{-1}
-    \sum_{i \in M} w_i`, ``crule`` :math:`= C(M)`.
+    with :math:`\min(1, \infty \cdot v) = 1` for every :math:`v`, the worst case. The rule's
+    outcome rate is :math:`C(M) = W^{-1} \sum_{i \in M} c_i`. Releasing by :math:`m` from the
+    lowest, cases with equal :math:`m` form a block released in equal proportion, so
+    :math:`C` as a function of the release rate :math:`s` is piecewise linear with
+    knots at the block ends; ``crel`` :math:`= C(R_j)`, ``unobs`` the detained weight
+    released at :math:`R_j` over :math:`W`, and ``rcrime``
+    :math:`= \max\{s : C(s) \le C_j\}`, the most the rule can release at the
+    decision-makers' outcome rate. With ``rule``, :math:`M` is that set: ``rrule``
+    :math:`= W^{-1} \sum_{i \in M} w_i`, ``crule`` :math:`= C(M)`.
 
-    With ``rmax = NULL`` and no groups, :math:`\alpha = \infty` gives the upper end of
-    the assumption-free interval of ``sellab()``, per case heard: ``crule`` equals
+    With ``rmax = NULL`` and no groups, :math:`\alpha = \infty` gives the upper end of the
+    assumption-free interval of ``sellab()``, per case heard: ``crule`` equals
     ``sellab(y, rel, rule)["upper"]`` times ``rrule``.
 
     **Variance and intervals**
@@ -839,8 +840,8 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
 
     **Algorithm**
 
-    One sort by :math:`(m, v)`, :math:`O(n \log n)` per outcome, subset and replicate;
-    the budgets are cumulative sums within bins.
+    One sort by :math:`(m, v)`, :math:`O(n \log n)` per outcome, subset and replicate; the
+    budgets are cumulative sums within bins.
 
     **Assumptions**
 
@@ -856,8 +857,8 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
 
     The result does not depend on the order of the rows. A rule that releases no
     detained case is scored exactly (every :math:`\alpha` gives the same). ``alpha``
-    below 1 is refused. Missing values are refused unless ``narm = TRUE`` (``y`` is
-    read only for released cases). With ``by`` (decision-maker, say) the computation is
+    below 1 is refused. Missing values are refused unless ``narm = TRUE`` (``y`` is read
+    only for released cases). With ``by`` (decision-maker, say) the computation is
     repeated on each subset: its own :math:`R_j`, :math:`C_j`, bins and budgets.
 
     **Relation to other functions**
@@ -976,10 +977,10 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
        \begin{aligned} C_j &= W^{-1} \textstyle\sum_i w_i r_i y_i, & C_J &= C[-\hat J], \\ C_G &= C[\bar m_{k(i)}], & C_d &= C[m], \end{aligned}
 
     where :math:`k(i)` is the cell of case :math:`i` among ``cells`` bins of equal
-    weight of :math:`\hat J` and :math:`\bar m_k` the weighted mean of :math:`m` in
-    cell :math:`k` (Kleinberg et al.'s :math:`E[m(x) \mid \hat J(x)]`): :math:`C_G`
-    keeps the predicted decision-maker's grouping of cases and orders the groups by
-    risk. The shares are
+    weight of :math:`\hat J` and :math:`\bar m_k` the weighted mean of :math:`m` in cell
+    :math:`k` (Kleinberg et al.'s :math:`E[m(x) \mid \hat J(x)]`): :math:`C_G` keeps the
+    predicted decision-maker's grouping of cases and orders the groups by risk. The
+    shares are
 
     .. math::
 
@@ -989,13 +990,13 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
     part removed by ordering the decision-makers' own groups by risk, and the rest,
     which needs a different grouping of cases. Kleinberg et al. report 25.9\\ ``nq``
     bins of equal weight of :math:`m`, the weighted mean and standard deviation
-    :math:`\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}` of :math:`\hat J` (their Figure
-    A.7).
+    :math:`\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}` of :math:`\hat J` (their Figure A.7).
 
     **Variance**
 
     None is computed; ``rernkr()`` gives intervals for each :math:`C` by resampling
-    decision-makers. A share is a ratio of differences and is unstable when :math:`C_j - C_d` is small.
+    decision-makers. A share is a ratio of differences and is unstable when
+    :math:`C_j - C_d` is small.
 
     **Algorithm**
 
@@ -1009,8 +1010,8 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
 
     **Edge cases and conventions**
 
-    Ties in a score are released as a block, in equal proportion. With :math:`C_j =
-    C_d` the shares are ``NaN``. Missing values are refused unless ``narm = TRUE``.
+    Ties in a score are released as a block, in equal proportion. With :math:`C_j = C_d`
+    the shares are ``NaN``. Missing values are refused unless ``narm = TRUE``.
 
     **References**
 
@@ -1100,22 +1101,22 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` with predictors :math:`x_i \in \mathbb{R}^p`, an
-    outcome :math:`y_i \in \{0, 1\}` and a group :math:`a_i \in \{0, 1\}` (``grp``: the
-    second label in sorted order is 1). The cases are cut into :math:`K` folds
-    (``nfold``) of sizes differing by at most one; :math:`\hat f^{(-k)}` is the learner
-    fitted without fold :math:`k`, and :math:`\hat p_i = \hat f^{(-k(i))}(x_i)` the
-    out-of-fold prediction. Learners: ``"logit"``, the logistic regression of
-    ``lgtreg()`` (with an intercept), :math:`\hat p = 1 / (1 + e^{-x^\top \hat\beta})`;
-    ``"forest"``, the regression forest of ``rfor()`` on the 0/1 outcome with ``ntree``
-    trees and its other defaults, seed ``seed``.
+    Cases :math:`i = 1, \dots, n` with predictors :math:`x_i \in \mathbb{R}^p`, an outcome
+    :math:`y_i \in \{0, 1\}` and a group :math:`a_i \in \{0, 1\}` (``grp``: the second label
+    in sorted order is 1). The cases are cut into :math:`K` folds (``nfold``) of sizes
+    differing by at most one; :math:`\hat f^{(-k)}` is the learner fitted without fold
+    :math:`k`, and :math:`\hat p_i = \hat f^{(-k(i))}(x_i)` the out-of-fold prediction.
+    Learners: ``"logit"``, the logistic regression of ``lgtreg()`` (with an intercept),
+    :math:`\hat p = 1 / (1 + e^{-x^\top \hat\beta})`; ``"forest"``, the regression forest of
+    ``rfor()`` on the 0/1 outcome with ``ntree`` trees and its other defaults, seed
+    ``seed``.
 
     **Quantities**
 
     (a) ``auc``: :math:`\mathrm{AUC}(\hat q, a)` with :math:`\hat q` the out-of-fold
     prediction of :math:`a` from all of :math:`x`; 0.5 is no recovery, 1 perfect. (b)
-    For the full model and each set :math:`S` dropped, from :math:`\hat p` fitted on
-    the other columns:
+    For the full model and each set :math:`S` dropped, from :math:`\hat p` fitted on the
+    other columns:
 
     .. math::
 
@@ -1123,10 +1124,10 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
 
     with :math:`\mathrm{rk}` the midranks of :math:`\hat p` (ties count one half), and
     at the cut :math:`t` (``cut``; by default the share of :math:`y = 1`), with
-    :math:`f_i = 1(\hat p_i \ge t)`, the gaps group 1 less group 0 in the flagged
-    share, the false positive rate :math:`P(f = 1 \mid y = 0)` and the false negative
-    rate :math:`P(f = 0 \mid y = 1)` (``gflag``, ``gfpr``, ``gfnr``; the measures of
-    ``fair()`` and ``fairdf()``); the ``d`` columns are each row less the full model's.
+    :math:`f_i = 1(\hat p_i \ge t)`, the gaps group 1 less group 0 in the flagged share, the
+    false positive rate :math:`P(f = 1 \mid y = 0)` and the false negative rate
+    :math:`P(f = 0 \mid y = 1)` (``gflag``, ``gfpr``, ``gfnr``; the measures of ``fair()``
+    and ``fairdf()``); the ``d`` columns are each row less the full model's.
 
     **Test of recovery**
 
@@ -1152,13 +1153,13 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
     No standard errors: a change smaller than the fold-to-fold noise (try another
     ``seed``) is not a finding. The folds come from ``cunif(n, seed)``: the cases in
     ascending order of their uniforms are dealt to folds 1, 2, ..., K, 1, 2, ... in
-    turn, so the command line and Python use the same folds. Cost: :math:`K (2 +
-    \#\mathrm{sets})` fits.
+    turn, so the command line and Python use the same folds. Cost:
+    :math:`K (2 + \#\mathrm{sets})` fits.
 
     **Assumptions**
 
-    Cross-fitting estimates the accuracy of the learner trained on :math:`(K - 1) / K`
-    of the data. A low ``auc`` in (a) means these predictors, with this learner, do not
+    Cross-fitting estimates the accuracy of the learner trained on :math:`(K - 1) / K` of
+    the data. A low ``auc`` in (a) means these predictors, with this learner, do not
     recover the attribute well; it does not mean another learner could not.
 
     **Edge cases**

@@ -49,12 +49,12 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
         the classes or named by them; ``NULL`` for the weighted shares of the classes.
         Classes only.
     loss
-        The loss matrix, ``K`` by ``K``: ``loss[k, j]`` is the loss of forecasting
-        class ``j`` for a row of class ``k``, 0 on the diagonal and positive elsewhere,
-        in the order of the classes or with both dimnames set to them; ``NULL`` for 1
-        off the diagonal. A ratio of ``loss[2, 1]`` to ``loss[1, 2]`` of 5 makes a
-        missed class 2 five times as costly as a false one (Berk 2019, sec. 5.3).
-        Classes only.
+        The loss matrix, ``K`` by ``K``: ``loss[k, j]`` is the loss of forecasting class
+        ``j`` for a row of class ``k``, 0 on the diagonal and positive elsewhere, in
+        the order of the classes or with both dimnames set to them; ``NULL`` for 1 off
+        the diagonal. A ratio of ``loss[2, 1]`` to ``loss[1, 2]`` of 5 makes a missed
+        class 2 five times as costly as a false one (Berk 2019, sec. 5.3). Classes
+        only.
     crit
         The impurity of the splits for classes: ``"gini"`` or ``"entropy"``.
     minsplit
@@ -127,15 +127,14 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     **Notation**
 
-    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, a case weight :math:`w_i
-    \ge 0` (rows of weight 0 are left out) and either a class :math:`c_i \in \{1,
-    \dots, K\}` or a number :math:`y_i`. A node :math:`t` is a set of rows;
-    :math:`N_k(t) = \sum_{i \in t, c_i = k} w_i`, :math:`N_k` is that sum over all rows
-    and :math:`W = \sum_i w_i`. The priors are :math:`\pi_k` (default :math:`N_k / W`)
-    and the loss of forecasting class :math:`j` for a row of class :math:`k` is
-    :math:`L(k, j)` (default 1 for :math:`j \ne k`, 0 for :math:`j = k`). Every row of
-    class :math:`k` carries the factor :math:`f_k = \pi_k W / N_k`, which is 1 under
-    the default priors.
+    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, a case weight :math:`w_i \ge 0`
+    (rows of weight 0 are left out) and either a class :math:`c_i \in \{1, \dots, K\}` or a
+    number :math:`y_i`. A node :math:`t` is a set of rows;
+    :math:`N_k(t) = \sum_{i \in t, c_i = k} w_i`, :math:`N_k` is that sum over all rows and
+    :math:`W = \sum_i w_i`. The priors are :math:`\pi_k` (default :math:`N_k / W`) and the
+    loss of forecasting class :math:`j` for a row of class :math:`k` is :math:`L(k, j)`
+    (default 1 for :math:`j \ne k`, 0 for :math:`j = k`). Every row of class :math:`k`
+    carries the factor :math:`f_k = \pi_k W / N_k`, which is 1 under the default priors.
 
     The class shares of a node, its risk and its forecast are
 
@@ -156,19 +155,19 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     distinct values of that column among its rows; rows with :math:`x_{ij} \le s` go to
     the left child :math:`t_L`, the rest to the right child :math:`t_R`, and each child
     must hold at least ``minbkt`` rows. Splits are judged with altered priors (Breiman
-    et al. 1984, sec. 4.4): with :math:`L_k = \sum_j L(k, j)` and :math:`\tilde\pi_k =
-    \pi_k L_k / \sum_l \pi_l L_l`, a row of class :math:`k` weighs :math:`v_i = w_i
-    \tilde\pi_k W / N_k`, :math:`V_k(t)` is the sum of :math:`v_i` over the rows of
-    :math:`t` in class :math:`k` and :math:`V(t) = \sum_k V_k(t)`. The impurity of a
-    node is
+    et al. 1984, sec. 4.4): with :math:`L_k = \sum_j L(k, j)` and
+    :math:`\tilde\pi_k = \pi_k L_k / \sum_l \pi_l L_l`, a row of class :math:`k` weighs
+    :math:`v_i = w_i \tilde\pi_k W / N_k`, :math:`V_k(t)` is the sum of :math:`v_i` over the
+    rows of :math:`t` in class :math:`k` and :math:`V(t) = \sum_k V_k(t)`. The impurity of
+    a node is
 
     .. math::
 
        I(t) = V(t) - \frac{\sum_k V_k(t)^2}{V(t)} \quad \text{(Gini)}, \qquad I(t) = -\sum_k V_k(t) \log \frac{V_k(t)}{V(t)} \quad \text{(entropy)}, \qquad I(t) = R(t) \quad \text{(numeric)},
 
-    that is, :math:`V(t)` times the Gini index :math:`\sum_k q_k (1 - q_k)` or the
-    entropy :math:`-\sum_k q_k \log q_k` of the shares :math:`q_k = V_k(t) / V(t)`. The
-    split chosen has the largest gain
+    that is, :math:`V(t)` times the Gini index :math:`\sum_k q_k (1 - q_k)` or the entropy
+    :math:`-\sum_k q_k \log q_k` of the shares :math:`q_k = V_k(t) / V(t)`. The split chosen
+    has the largest gain
 
     .. math::
 
@@ -181,28 +180,27 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     forecast.
 
     A categorical column is split into two sets of its levels. For a numeric outcome
-    the levels held by the node are ordered by their mean :math:`\bar y` and each cut
-    of that order is tried, which finds the best of all divisions (Fisher 1958); for
-    two classes they are ordered by the share :math:`V_2 / V` and cut likewise, again
-    the best of all divisions (Breiman et al. 1984). For more than two classes every
-    one of the :math:`2^{m-1} - 1` divisions of the :math:`m` levels held by the node
-    is tried when :math:`m \le maxcat`; with more levels a heuristic is used, which can
-    miss the best division: the levels are ordered by the share of each class in turn
-    and every cut of each order is tried. A level the node does not hold when it is
-    split, and a level of ``newx`` that ``x`` did not have, goes to the child that
-    received more rows (the left one on ties).
+    the levels held by the node are ordered by their mean :math:`\bar y` and each cut of
+    that order is tried, which finds the best of all divisions (Fisher 1958); for two
+    classes they are ordered by the share :math:`V_2 / V` and cut likewise, again the
+    best of all divisions (Breiman et al. 1984). For more than two classes every one of
+    the :math:`2^{m-1} - 1` divisions of the :math:`m` levels held by the node is tried
+    when :math:`m \le maxcat`; with more levels a heuristic is used, which can miss the
+    best division: the levels are ordered by the share of each class in turn and every
+    cut of each order is tried. A level the node does not hold when it is split, and a
+    level of ``newx`` that ``x`` did not have, goes to the child that received more
+    rows (the left one on ties).
 
     A node is left unsplit when it has fewer than ``minsplit`` rows, lies ``maxdepth``
-    splits below the root, has :math:`R(t) \le cp \cdot R(root)`, or has no split as
-    above.
+    splits below the root, has :math:`R(t) \le cp \cdot R(root)`, or has no split as above.
 
     **Pruning**
 
     For a penalty :math:`\alpha \ge 0` the cost-complexity of a tree :math:`T` is
-    :math:`R_\alpha(T) = \sum_{t \in leaves(T)} R(t) + \alpha |T|`, :math:`|T|` its
-    number of splits. Each split node gets a complexity :math:`g(t)`, computed from the
-    leaves upwards as 'rpart' does: with :math:`s_L, s_R` the splits and :math:`r_L,
-    r_R` the summed leaf risks of its two branches,
+    :math:`R_\alpha(T) = \sum_{t \in leaves(T)} R(t) + \alpha |T|`, :math:`|T|` its number of
+    splits. Each split node gets a complexity :math:`g(t)`, computed from the leaves
+    upwards as 'rpart' does: with :math:`s_L, s_R` the splits and :math:`r_L, r_R` the
+    summed leaf risks of its two branches,
 
     .. math::
 
@@ -214,10 +212,10 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     :math:`\alpha = cp \cdot R(root)`, becomes a leaf; afterwards no node keeps a
     complexity above its parent's. The subtree kept at a penalty :math:`\alpha`
     consists of the nodes all of whose ancestors have :math:`g > \alpha`; the subtrees
-    are nested. ``cptab`` lists them: ``cp``, the distinct values :math:`g / R(root)`
-    in decreasing order and ``cp`` itself last; ``nsplit``, the splits of the subtree
-    kept at that value; ``relerr``, its :math:`\sum R(t) / R(root)`. In the
-    weakest-link pruning of Breiman et al. (1984, ch. 3) the threshold of a node is
+    are nested. ``cptab`` lists them: ``cp``, the distinct values :math:`g / R(root)` in
+    decreasing order and ``cp`` itself last; ``nsplit``, the splits of the subtree kept
+    at that value; ``relerr``, its :math:`\sum R(t) / R(root)`. In the weakest-link
+    pruning of Breiman et al. (1984, ch. 3) the threshold of a node is
     :math:`\{R(t) - R(T_t)\} / (|leaves(T_t)| - 1)` over the branch :math:`T_t` still
     standing, recomputed after every pruning. The recursion above gives the same value
     except when a branch holds a sub-branch weaker than its parent and stronger than
@@ -228,12 +226,12 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     **Cross-validation**
 
-    With ``fold``, row :math:`r` of ``cptab`` is judged at the penalty :math:`\beta_r =
-    \sqrt{cp_{r-1} cp_r}` (:math:`\beta_1 = 10\, cp_1`), the geometric mean of the
-    range over which its subtree is the best. For each fold a tree is grown on the
-    other rows, of weight :math:`W_f`, with the factors :math:`f_k` of the whole sample
-    and every penalty multiplied by :math:`W_f / W`; each row :math:`i` of the fold
-    runs down that tree's subtree at :math:`\beta_r` to a forecast and an error
+    With ``fold``, row :math:`r` of ``cptab`` is judged at the penalty
+    :math:`\beta_r = \sqrt{cp_{r-1} cp_r}` (:math:`\beta_1 = 10\, cp_1`), the geometric mean
+    of the range over which its subtree is the best. For each fold a tree is grown on
+    the other rows, of weight :math:`W_f`, with the factors :math:`f_k` of the whole
+    sample and every penalty multiplied by :math:`W_f / W`; each row :math:`i` of the
+    fold runs down that tree's subtree at :math:`\beta_r` to a forecast and an error
     :math:`e_{ir} = f_{c_i} L(c_i, \hat c)` or :math:`(y_i - \bar y)^2`. Then
 
     .. math::
@@ -255,20 +253,20 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
 
     **Relation to rpart**
 
-    With ``maxsurrogate = 0``, ``rpart::rpart()`` with ``method = "class"`` (``parms =
-    list(prior, loss, split)``) or ``"anova"``, the same ``weights``, ``minsplit``,
-    ``minbucket``, ``maxdepth``, ``cp`` and ``xval`` equal to the fold of each row
-    gives the same partitions, cut points, ``cptable``, ``xerror`` and ``xstd``, with
-    factors too (tested). The differences: here the rows with :math:`x \le s` always go
-    left, while 'rpart' puts the child of lower mean first, so its node numbers can be
-    mirrored; of splits with equal gain 'rpart' may keep another; with the entropy and
-    weights that are not whole numbers 'rpart' can pass over a split in which a class
-    is used up on one side; and with a loss matrix that is not symmetric the ``xerror``
-    of 'rpart' 4.1 differs from the :math:`L(c_i, \hat c)` above (it agrees with the
-    transposed matrix).
+    With ``maxsurrogate = 0``, ``rpart::rpart()`` with ``method = "class"``
+    (``parms = list(prior, loss, split)``) or ``"anova"``, the same ``weights``,
+    ``minsplit``, ``minbucket``, ``maxdepth``, ``cp`` and ``xval`` equal to the fold of
+    each row gives the same partitions, cut points, ``cptable``, ``xerror`` and
+    ``xstd``, with factors too (tested). The differences: here the rows with
+    :math:`x \le s` always go left, while 'rpart' puts the child of lower mean first, so
+    its node numbers can be mirrored; of splits with equal gain 'rpart' may keep
+    another; with the entropy and weights that are not whole numbers 'rpart' can pass
+    over a split in which a class is used up on one side; and with a loss matrix that
+    is not symmetric the ``xerror`` of 'rpart' 4.1 differs from the
+    :math:`L(c_i, \hat c)` above (it agrees with the transposed matrix).
 
-    The work is of order :math:`p\, n \log n` for each level of the tree and the memory
-    of order :math:`n p`; with ``fold``, once more for each fold.
+    The work is of order :math:`p\, n \log n` for each level of the tree and the memory of
+    order :math:`n p`; with ``fold``, once more for each fold.
 
     **References**
 
@@ -361,8 +359,8 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     per row of ``x``, one column per class); ``class``, the out-of-bag forecasts (a
     factor); ``margin``, the margins; ``noob``, the number of trees that left each row
     out; ``conf``, the confusion table of ``class`` (true class in rows); ``err``, a
-    data frame (``class``, ``cerr``, ``ferr``); ``imp``, with ``imp = TRUE`` a matrix
-    of importances (one row per column of ``x``, one column per class and ``all``);
+    data frame (``class``, ``cerr``, ``ferr``); ``imp``, with ``imp = TRUE`` a matrix of
+    importances (one row per column of ``x``, one column per class and ``all``);
     ``pred`` and ``pvote``, with ``newx`` its forecasts (a factor) and vote shares;
     ``lev``, the classes; ``nbag``, ``ntree``, ``mtry`` as used; ``xi``, the names and
     levels of the columns; and ``mdl``, with ``keep = TRUE`` the forest. ``predict()``
@@ -395,9 +393,9 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
 
     **Notation and algorithm**
 
-    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i` and a class :math:`c_i \in
-    \{1, \dots, K\}`; :math:`n_k` rows are of class :math:`k`. For each tree :math:`b =
-    1, \dots, B` (``ntree``):
+    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i` and a class
+    :math:`c_i \in \{1, \dots, K\}`; :math:`n_k` rows are of class :math:`k`. For each tree
+    :math:`b = 1, \dots, B` (``ntree``):
 
     - A bag is drawn. With ``nbag = NULL``, :math:`n` rows from all rows (the bootstrap sample of Breiman 2001). With ``nbag``, :math:`m_k` rows from the rows of class :math:`k`, for each class. Draws are with replacement, each row of its stratum equally likely or, with ``w``, with chance :math:`w_i / \sum w` over the stratum; or without replacement (``repl = FALSE``; with ``w`` by the keys :math:`\log(u_i) / w_i`, :math:`u_i` uniform, the largest keys drawn: Efraimidis and Spirakis 2006).
     - A tree is grown on the bag, a row drawn :math:`r` times counting :math:`r` times. A node :math:`t` with class counts :math:`N_k(t)`, :math:`N(t) = \sum_k N_k(t)`, is a leaf when :math:`N(t) \le minnode` or all its rows are of one class. Otherwise ``mtry`` columns are drawn without replacement and the node is split on the column and cut that give the largest decrease of the Gini mass .. math:: \Delta = I(t) - I(t_L) - I(t_R), \qquad I(t) = N(t) - \frac{\sum_k N_k(t)^2}{N(t)} = N(t) \sum_k q_k (1 - q_k), \quad q_k = \frac{N_k(t)}{N(t)}, over the cuts between neighbouring values of a numeric column held by the node (rows with :math:`x \le s` go left) and the divisions of the levels of a categorical column into two sets, as in ``cartr()``. A node none of whose drawn columns has a split with :math:`\Delta > 10^{-10} I(t)` is a leaf. Trees are not pruned.
@@ -426,11 +424,11 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     (columns), :math:`n_{kj}` rows of class :math:`k` forecast as :math:`j`; ``err``
     gives for each class the classification error :math:`1 - n_{kk} / \sum_j n_{kj}`
     (``cerr``, read along a row: how often a true :math:`k` is missed) and the
-    forecasting error :math:`1 - n_{kk} / \sum_j n_{jk}` (``ferr``, read down a column:
-    how often a forecast of :math:`k` is wrong), as Berk (2019, sec. 5.4) reads the
-    table. Because no tree votes on a row it was grown on, the table estimates the
-    errors on new rows from the same population; it carries no interval (see ``fair()``
-    for intervals on a two-class table).
+    forecasting error :math:`1 - n_{kk} / \sum_j n_{jk}` (``ferr``, read down a column: how
+    often a forecast of :math:`k` is wrong), as Berk (2019, sec. 5.4) reads the table.
+    Because no tree votes on a row it was grown on, the table estimates the errors on
+    new rows from the same population; it carries no interval (see ``fair()`` for
+    intervals on a two-class table).
 
     A vote share is not a probability of the class (Berk 2019, sec. 5.5): it measures
     how far the trees agree, and with stratified bags it is shifted by design. Use the
@@ -442,9 +440,9 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     In a bag with :math:`m_k` rows of class :math:`k` the classes have the shares
     :math:`m_k / \sum_l m_l` in place of :math:`n_k / n`. Growing trees under a prior
     :math:`\pi'` with equal costs is, for two classes, growing them under the prior
-    :math:`\pi` with costs :math:`C_k` of missing class :math:`k` such that :math:`C_1
-    \pi_1 : C_2 \pi_2 = \pi'_1 : \pi'_2` (Breiman et al. 1984, sec. 4.4), so the bags
-    imply the relative cost
+    :math:`\pi` with costs :math:`C_k` of missing class :math:`k` such that
+    :math:`C_1 \pi_1 : C_2 \pi_2 = \pi'_1 : \pi'_2` (Breiman et al. 1984, sec. 4.4), so the
+    bags imply the relative cost
 
     .. math::
 
@@ -611,9 +609,9 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
     **Notation and model**
 
-    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, an outcome :math:`y_i`
-    and a case weight :math:`w_i \ge 0` (rows of weight 0 are left out of the fit and
-    still get fitted values). The model is
+    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, an outcome :math:`y_i` and a
+    case weight :math:`w_i \ge 0` (rows of weight 0 are left out of the fit and still get
+    fitted values). The model is
 
     .. math::
 
@@ -624,18 +622,18 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     :math:`\ell(y, F)` of ``fam``, :math:`F` estimates the minimiser over functions of
     :math:`E\{\ell(Y, F(X))\}`:
 
-    ``fam`` | :math:`\ell(y, F)` | :math:`F` estimates ``"gaussian"`` | :math:`(y -
-    F)^2` | :math:`E(Y \mid x)` ``"binomial"`` | :math:`-2\{yF - \log(1 + e^F)\}` |
+    ``fam`` | :math:`\ell(y, F)` | :math:`F` estimates ``"gaussian"`` | :math:`(y - F)^2`
+    | :math:`E(Y \mid x)` ``"binomial"`` | :math:`-2\{yF - \log(1 + e^F)\}` |
     :math:`\mathrm{logit}\, P(Y = 1 \mid x)` ``"poisson"`` | :math:`-2(yF - e^F)` |
-    :math:`\log E(Y \mid x)` ``"laplace"`` | :math:`|y - F|` | the median of :math:`Y`
-    given :math:`x` ``"quantile"`` | :math:`\alpha (y - F)` if :math:`y > F`, else
-    :math:`(1 - \alpha)(F - y)` | the :math:`\alpha`-quantile of :math:`Y` given
-    :math:`x` ``"adaboost"`` | :math:`\exp\{-(2y - 1) F\}` | :math:`\frac12
-    \mathrm{logit}\, P(Y = 1 \mid x)`
+    :math:`\log E(Y \mid x)` ``"laplace"`` | :math:`|y - F|` | the median of :math:`Y` given
+    :math:`x` ``"quantile"`` | :math:`\alpha (y - F)` if :math:`y > F`, else
+    :math:`(1 - \alpha)(F - y)` | the :math:`\alpha`-quantile of :math:`Y` given :math:`x`
+    ``"adaboost"`` | :math:`\exp\{-(2y - 1) F\}` |
+    :math:`\frac12 \mathrm{logit}\, P(Y = 1 \mid x)`
 
-    For ``"binomial"`` and ``"adaboost"`` the second class of ``y`` is :math:`y = 1`.
-    The forecast (``type = "response"``) is :math:`F` for ``"gaussian"``, ``"laplace"``
-    and ``"quantile"``, :math:`1 / (1 + e^{-F})` for ``"binomial"``, :math:`e^F` for
+    For ``"binomial"`` and ``"adaboost"`` the second class of ``y`` is :math:`y = 1`. The
+    forecast (``type = "response"``) is :math:`F` for ``"gaussian"``, ``"laplace"`` and
+    ``"quantile"``, :math:`1 / (1 + e^{-F})` for ``"binomial"``, :math:`e^F` for
     ``"poisson"`` and :math:`1 / (1 + e^{-2F})` for ``"adaboost"``.
 
     **Algorithm**
@@ -648,8 +646,8 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
     The weighted :math:`a`-quantile of values :math:`v` with weights :math:`w` is, for
     ``"quantile"``, the least :math:`v` whose values :math:`\le v` carry more than
-    :math:`a \sum w`; for ``"laplace"`` (:math:`a = 1/2`) the least :math:`v` whose
-    values carry at least half the weight, averaged with the next value when they carry
+    :math:`a \sum w`; for ``"laplace"`` (:math:`a = 1/2`) the least :math:`v` whose values
+    carry at least half the weight, averaged with the next value when they carry
     exactly half (the median of R for equal weights). ``dev[m]`` is the weighted mean
     loss :math:`\sum_i w_i \ell(y_i, F_m(x_i)) / \sum_i w_i` over all rows of positive
     weight, in the bag or not; it falls on the rows used and says nothing of new rows.
@@ -667,39 +665,38 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
        CV(m) = \frac{\sum_k \sum_{i \in k} w_i \ell(y_i, F_m^{(-k)}(x_i))}{\sum_i w_i}
 
-    is recorded for :math:`m = 1, \dots, M`; ``cvtab`` gives for each pair the
-    :math:`m` of least :math:`CV(m)` (the first on ties) and that value, and the pair
-    and :math:`m` of least value overall (the first in ``cvtab`` on ties) are refitted
-    on all rows. The chosen :math:`CV` is biased down as an estimate of the loss on new
-    rows, since it is the least of many; judge the final model on rows not used here.
-    Folds of whole numbers are dealt from ``seed`` as in ``suplrn()``.
+    is recorded for :math:`m = 1, \dots, M`; ``cvtab`` gives for each pair the :math:`m` of
+    least :math:`CV(m)` (the first on ties) and that value, and the pair and :math:`m`
+    of least value overall (the first in ``cvtab`` on ties) are refitted on all rows.
+    The chosen :math:`CV` is biased down as an estimate of the loss on new rows, since
+    it is the least of many; judge the final model on rows not used here. Folds of
+    whole numbers are dealt from ``seed`` as in ``suplrn()``.
 
     **Costs and classes**
 
     For two classes the loss counts both errors alike. Unequal costs (Berk 2019, sec.
     5.3 and 5.6) enter through ``w``: weights :math:`C_1` for the rows of class 1 and
-    :math:`C_0` for those of class 0 make a missed 1 :math:`C_1 / C_0` times as costly
-    in the fit, and the fitted probabilities are then those of a population with the
+    :math:`C_0` for those of class 0 make a missed 1 :math:`C_1 / C_0` times as costly in
+    the fit, and the fitted probabilities are then those of a population with the
     classes reweighted, not of the data. Read the resulting ratio of false negatives to
-    false positives off a table of ``predict(fit, x, "class")`` on rows not used for
-    the fit and change the weights until it is the ratio wanted. ``type = "class"``
-    forecasts class 1 when :math:`F > 0`.
+    false positives off a table of ``predict(fit, x, "class")`` on rows not used for the
+    fit and change the weights until it is the ratio wanted. ``type = "class"`` forecasts
+    class 1 when :math:`F > 0`.
 
     **Relation to gbm**
 
     ``gbm::gbm()`` with ``distribution`` ``"gaussian"``, ``"bernoulli"``,
-    ``"poisson"``, ``"laplace"``, ``list(name = "quantile", alpha =)`` or
-    ``"adaboost"``, ``interaction.depth = nsplit``, ``n.minobsinnode = minnode``,
-    ``shrinkage = shr``, ``bag.fraction = 1`` and the same ``weights`` gives the same
-    :math:`F_0`, trees and fitted values to rounding (tested), as long as no two splits
-    tie and each column has at most 256 distinct values; with ``bag < 1`` the bags
-    differ, since 'gbm' draws them with R's generator. 'gbm' scales the weights to a
-    mean of 1, so for ``"laplace"`` and ``"quantile"`` with weights that are not all
-    equal its test for exactly half of the weight is subject to rounding and its
-    medians can differ from those above. For ``"poisson"``, 'gbm' 2.3.1 gives a leaf
-    without counts the value :math:`-1`, not :math:`-19`, and the fits part from that
-    tree on. The ``train.error`` of 'gbm' is computed on the bag; ``dev`` here on all
-    rows.
+    ``"poisson"``, ``"laplace"``, ``list(name = "quantile", alpha =)`` or ``"adaboost"``,
+    ``interaction.depth = nsplit``, ``n.minobsinnode = minnode``, ``shrinkage = shr``,
+    ``bag.fraction = 1`` and the same ``weights`` gives the same :math:`F_0`, trees and
+    fitted values to rounding (tested), as long as no two splits tie and each column
+    has at most 256 distinct values; with ``bag < 1`` the bags differ, since 'gbm' draws
+    them with R's generator. 'gbm' scales the weights to a mean of 1, so for
+    ``"laplace"`` and ``"quantile"`` with weights that are not all equal its test for
+    exactly half of the weight is subject to rounding and its medians can differ from
+    those above. For ``"poisson"``, 'gbm' 2.3.1 gives a leaf without counts the value
+    :math:`-1`, not :math:`-19`, and the fits part from that tree on. The
+    ``train.error`` of 'gbm' is computed on the bag; ``dev`` here on all rows.
 
     **What is not done**
 
@@ -820,56 +817,55 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
     Rows :math:`i = 1, \dots, n` have predictors :math:`x_i \in R^p` and a class coded
     :math:`y_i = +1` (the second class of ``y``) or :math:`-1` (the first). With the
     kernel :math:`K(u, v) = \exp(-\gamma \lVert u - v \rVert^2)` and the bounds
-    :math:`C_i = cost \cdot cw_{c(i)} \cdot w_i`, the coefficients solve the dual
-    problem
+    :math:`C_i = cost \cdot cw_{c(i)} \cdot w_i`, the coefficients solve the dual problem
 
     .. math::
 
        \min_\alpha \frac12 \sum_{i,j} \alpha_i \alpha_j y_i y_j K(x_i, x_j) - \sum_i \alpha_i \quad \text{subject to} \quad 0 \le \alpha_i \le C_i, \quad \sum_i y_i \alpha_i = 0,
 
-    the dual of minimising :math:`\frac12 \lVert f \rVert^2_K + \sum_i C_i \max(0, 1 -
-    y_i f(x_i))` (the hinge loss). The decision value is
+    the dual of minimising
+    :math:`\frac12 \lVert f \rVert^2_K + \sum_i C_i \max(0, 1 - y_i f(x_i))` (the hinge loss). The
+    decision value is
 
     .. math::
 
        f(x) = \sum_i y_i \alpha_i K(x_i, x) - \rho,
 
-    and the forecast is the second class when :math:`f(x) > 0`. With :math:`G_i = y_i
-    \sum_j y_j \alpha_j K(x_i, x_j) - 1`, :math:`\rho` is the mean of :math:`y_i G_i`
-    over the rows with :math:`0 < \alpha_i < C_i`, or, when there is none, the middle
-    of the interval the other rows allow. ``obj`` is the dual objective at the
-    solution.
+    and the forecast is the second class when :math:`f(x) > 0`. With
+    :math:`G_i = y_i \sum_j y_j \alpha_j K(x_i, x_j) - 1`, :math:`\rho` is the mean of
+    :math:`y_i G_i` over the rows with :math:`0 < \alpha_i < C_i`, or, when there is none,
+    the middle of the interval the other rows allow. ``obj`` is the dual objective at
+    the solution.
 
     **Algorithm**
 
     Sequential minimal optimisation: from :math:`\alpha = 0`, each iteration picks
     :math:`i`, the row of largest :math:`-y_i G_i` among those whose :math:`\alpha_i`
     may move up in :math:`y_i \alpha_i`, and :math:`j`, among those that may move down
-    with :math:`b_{ij} = -y_i G_i + y_j G_j > 0`, the row minimising :math:`-b_{ij}^2 /
-    (2 - 2K(x_i, x_j))` (the second-order choice of Fan, Chen and Lin 2005); the two
-    coefficients are moved to the optimum of the problem in them alone, clipped to the
-    box. It stops when :math:`\max_{up} -y_i G_i + \max_{low} y_j G_j < eps`, the
-    criterion of LIBSVM, or after ``maxit`` iterations (with a warning). Kernel values
-    are recomputed when needed: each iteration costs :math:`O(n p)`. One thread;
+    with :math:`b_{ij} = -y_i G_i + y_j G_j > 0`, the row minimising
+    :math:`-b_{ij}^2 / (2 - 2K(x_i, x_j))` (the second-order choice of Fan, Chen and Lin
+    2005); the two coefficients are moved to the optimum of the problem in them alone,
+    clipped to the box. It stops when :math:`\max_{up} -y_i G_i + \max_{low} y_j G_j < eps`,
+    the criterion of LIBSVM, or after ``maxit`` iterations (with a warning). Kernel
+    values are recomputed when needed: each iteration costs :math:`O(n p)`. One thread;
     nothing random.
 
     **Costs, assumptions and what is not done**
 
-    A larger bound for a class makes its errors dearer in the hinge loss: ``cw = c(none
-    = 1, fail = 5)`` is the usual way to make a missed failure five times as costly.
-    The decision value is not a probability (no Platt scaling here) and its size is not
-    a measure of risk. The columns are not scaled: put them on comparable scales first
-    when they are not (the kernel uses squared distances). Two classes only; numeric
-    columns only; no regression or one-class machines, no other kernels, no kernel
-    cache (memory O(n p), time grows with :math:`n^2` and more).
+    A larger bound for a class makes its errors dearer in the hinge loss:
+    ``cw = c(none = 1, fail = 5)`` is the usual way to make a missed failure five times as
+    costly. The decision value is not a probability (no Platt scaling here) and its
+    size is not a measure of risk. The columns are not scaled: put them on comparable
+    scales first when they are not (the kernel uses squared distances). Two classes
+    only; numeric columns only; no regression or one-class machines, no other kernels,
+    no kernel cache (memory O(n p), time grows with :math:`n^2` and more).
 
     **Relation to e1071**
 
-    ``e1071::svm(x, y, scale = FALSE, kernel = "radial", gamma =, cost =, class.weights
-    = cw, tolerance = eps)`` solves the same problem (LIBSVM); the decision values,
-    ``rho`` and the support vectors agree to about the tolerance (tested at ``eps =
-    1e-8``: :math:`10^{-6}`). 'e1071' scales the columns by default; here they are used
-    as given.
+    ``e1071::svm(x, y, scale = FALSE, kernel = "radial", gamma =, cost =, class.weights = cw, tolerance = eps)``
+    solves the same problem (LIBSVM); the decision values, ``rho`` and the support
+    vectors agree to about the tolerance (tested at ``eps = 1e-8``: :math:`10^{-6}`).
+    'e1071' scales the columns by default; here they are used as given.
 
     **References**
 
@@ -974,20 +970,18 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
 
     **Model**
 
-    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i \in R^p`, an outcome
-    :math:`y_i` (0/1 for two classes: 1 the second class) and a weight :math:`w_i \ge
-    0`. With :math:`h` hidden units (``size``) and :math:`\sigma(a) = 1 / (1 +
-    e^{-a})`,
+    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i \in R^p`, an outcome :math:`y_i`
+    (0/1 for two classes: 1 the second class) and a weight :math:`w_i \ge 0`. With
+    :math:`h` hidden units (``size``) and :math:`\sigma(a) = 1 / (1 + e^{-a})`,
 
     .. math::
 
        z_u(x) = \sigma\Big(b_u + \sum_{j=1}^p a_{uj} x_j\Big), \qquad \eta(x) = c_0 + \sum_{u=1}^h c_u z_u(x),
 
     and the output is :math:`\hat f(x) = \eta(x)` (``"gaussian"``) or
-    :math:`\sigma(\eta(x))` (``"binomial"``, an estimate of :math:`P(y = 1 \mid x)`).
-    The weights :math:`\theta`, :math:`h(p + 2) + 1` of them, are stored as 'nnet'
-    stores them: :math:`b_1, a_{11}, \dots, a_{1p}, b_2, \dots, a_{hp}, c_0, c_1,
-    \dots, c_h`.
+    :math:`\sigma(\eta(x))` (``"binomial"``, an estimate of :math:`P(y = 1 \mid x)`). The
+    weights :math:`\theta`, :math:`h(p + 2) + 1` of them, are stored as 'nnet' stores them:
+    :math:`b_1, a_{11}, \dots, a_{1p}, b_2, \dots, a_{hp}, c_0, c_1, \dots, c_h`.
 
     **Estimator and algorithm**
 
@@ -1005,8 +999,8 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     identity when an update fails. It stops when :math:`E \le` ``abstol``, when the
     change of :math:`E` is at most ``reltol`` :math:`(|E| +```reltol``:math:`)`, or
     after ``maxit`` iterations (``conv = FALSE``, with a warning). The starting weights
-    are ``wts``, or uniform on :math:`[-rang, rang]` from the package's generator
-    seeded by ``seed``.
+    are ``wts``, or uniform on :math:`[-rang, rang]` from the package's generator seeded
+    by ``seed``.
 
     **Assumptions and what is not done**
 
@@ -1018,11 +1012,11 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
 
     **Relation to nnet**
 
-    ``nnet::nnet(x, y, size, Wts = wts, decay, linout = TRUE)`` (or ``entropy = TRUE``
-    for 0/1 ``y``), ``weights = w``, ``maxit``, ``abstol``, ``reltol`` gives the same
-    weights and objective to about :math:`10^{-11}` (tested): the same objective,
-    gradient and minimiser. The default starts differ ('nnet' draws them with R's
-    generator and ``rang = 0.7``).
+    ``nnet::nnet(x, y, size, Wts = wts, decay, linout = TRUE)`` (or ``entropy = TRUE`` for 0/1
+    ``y``), ``weights = w``, ``maxit``, ``abstol``, ``reltol`` gives the same weights and
+    objective to about :math:`10^{-11}` (tested): the same objective, gradient and
+    minimiser. The default starts differ ('nnet' draws them with R's generator and
+    ``rang = 0.7``).
 
     **References**
 
@@ -1084,11 +1078,11 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     nskip
         The iterations kept and dropped first.
     base
-        The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between
-        0 and 1, ``power`` at least 0.
+        The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between 0
+        and 1, ``power`` at least 0.
     power
-        The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between
-        0 and 1, ``power`` at least 0.
+        The split probability :math:`base (1 + d)^{-power}`: ``base`` strictly between 0
+        and 1, ``power`` at least 0.
     k
         The prior scale of the leaf values: one positive number.
     nu
@@ -1143,25 +1137,25 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
 
     **Model and prior**
 
-    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, an outcome :math:`y_i`
-    and a weight :math:`w_i > 0`. Numeric outcome: :math:`y_i = f(x_i) + \epsilon_i`,
-    :math:`\epsilon_i \sim N(0, \sigma^2 / w_i)`; classes: :math:`P(y_i = 1) =
-    \Phi(f(x_i))`, through latent :math:`z_i \sim N(f(x_i), 1 / w_i)` with :math:`y_i =
-    1\{z_i > 0\}` (Albert and Chib 1993). Here :math:`f(x) = c + \sum_{t=1}^m g(x; T_t,
-    M_t)`, :math:`m` = ``ntree`` trees :math:`T_t` with leaf values :math:`M_t`.
-    Numeric outcomes are first mapped to :math:`[-1/2, 1/2]` by :math:`y^* = (y -
-    y_{min}) / (y_{max} - y_{min}) - 1/2` and :math:`c = 0`; for classes :math:`c =
-    \Phi^{-1}(\bar y)`, :math:`\bar y` the weighted share of class 1. Prior: a node at
-    depth :math:`d` splits with probability :math:`base (1 + d)^{-power}` when some cut
-    is open to it (else none); the column is uniform among those with an open cut and
-    the cut uniform among its open cuts (a cut is open when it lies inside the range
-    the ancestors leave); leaf values :math:`\mu \sim N(0, \tau^2)` with :math:`\tau =
-    0.5 / (k \sqrt m)` (numeric, scaled) or :math:`3 / (k \sqrt m)` (classes);
-    :math:`\sigma^2 \sim \nu \lambda / \chi^2_\nu` with :math:`\lambda` such that
-    :math:`P(\sigma < \hat\sigma) = q`, :math:`\hat\sigma` = ``sigest`` (default: the
-    standard deviation of :math:`y`). The cuts of a column are the midpoints of its
-    distinct values when there are at most ``numcut`` + 1 of them, else ``numcut``
-    points evenly spaced over its range; rows with :math:`x \le` cut go left.
+    Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, an outcome :math:`y_i` and a
+    weight :math:`w_i > 0`. Numeric outcome: :math:`y_i = f(x_i) + \epsilon_i`,
+    :math:`\epsilon_i \sim N(0, \sigma^2 / w_i)`; classes: :math:`P(y_i = 1) = \Phi(f(x_i))`,
+    through latent :math:`z_i \sim N(f(x_i), 1 / w_i)` with :math:`y_i = 1\{z_i > 0\}` (Albert
+    and Chib 1993). Here :math:`f(x) = c + \sum_{t=1}^m g(x; T_t, M_t)`, :math:`m` = ``ntree``
+    trees :math:`T_t` with leaf values :math:`M_t`. Numeric outcomes are first mapped
+    to :math:`[-1/2, 1/2]` by :math:`y^* = (y - y_{min}) / (y_{max} - y_{min}) - 1/2` and
+    :math:`c = 0`; for classes :math:`c = \Phi^{-1}(\bar y)`, :math:`\bar y` the weighted
+    share of class 1. Prior: a node at depth :math:`d` splits with probability
+    :math:`base (1 + d)^{-power}` when some cut is open to it (else none); the column is
+    uniform among those with an open cut and the cut uniform among its open cuts (a cut
+    is open when it lies inside the range the ancestors leave); leaf values
+    :math:`\mu \sim N(0, \tau^2)` with :math:`\tau = 0.5 / (k \sqrt m)` (numeric, scaled) or
+    :math:`3 / (k \sqrt m)` (classes); :math:`\sigma^2 \sim \nu \lambda / \chi^2_\nu` with
+    :math:`\lambda` such that :math:`P(\sigma < \hat\sigma) = q`, :math:`\hat\sigma` =
+    ``sigest`` (default: the standard deviation of :math:`y`). The cuts of a column are
+    the midpoints of its distinct values when there are at most ``numcut`` + 1 of them,
+    else ``numcut`` points evenly spaced over its range; rows with :math:`x \le` cut go
+    left.
 
     **Algorithm**
 
@@ -1169,23 +1163,24 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     :math:`y^*_i` (or :math:`z_i - c`) on the other trees, a birth (probability 1 for a
     tree of one leaf, else 1/2, when some leaf can split) or a death at a node whose
     children are both leaves is proposed and accepted by Metropolis-Hastings with the
-    leaf values integrated out: a leaf with :math:`W = \sum w_i` and :math:`S = \sum
-    w_i r_i` contributes
+    leaf values integrated out: a leaf with :math:`W = \sum w_i` and :math:`S = \sum w_i r_i`
+    contributes
 
     .. math::
 
        \frac12 \log \frac{\sigma^2}{\sigma^2 + \tau^2 W} + \frac{\tau^2 S^2}{2 \sigma^2 (\sigma^2 + \tau^2 W)}
 
     to the log likelihood (a birth whose child would hold no row is rejected); then
-    every leaf value is drawn from :math:`N(\frac{S / \sigma^2}{W / \sigma^2 + 1 /
-    \tau^2}, \frac{1}{W / \sigma^2 + 1 / \tau^2})`. Then :math:`\sigma^2` is drawn from
-    its inverse gamma full conditional, shape :math:`(\nu + n) / 2`, rate :math:`(\nu
-    \lambda + \sum w_i (y^*_i - f_i)^2) / 2` (numeric), or the :math:`z_i` from their
-    truncated normal full conditionals (classes; by rejection, Robert 1995). The first
-    ``nskip`` iterations are dropped and the next ``ndpost`` kept; draws come from the
-    package's generator, so the same ``seed`` gives the same chain everywhere. Work: of
-    order :math:`n\, m` per iteration times the depth of the trees; memory for the kept
-    draws, ``ndpost`` by :math:`n` and by the rows of ``newx``.
+    every leaf value is drawn from
+    :math:`N(\frac{S / \sigma^2}{W / \sigma^2 + 1 / \tau^2}, \frac{1}{W / \sigma^2 + 1 / \tau^2})`.
+    Then :math:`\sigma^2` is drawn from its inverse gamma full conditional, shape
+    :math:`(\nu + n) / 2`, rate :math:`(\nu \lambda + \sum w_i (y^*_i - f_i)^2) / 2` (numeric), or
+    the :math:`z_i` from their truncated normal full conditionals (classes; by
+    rejection, Robert 1995). The first ``nskip`` iterations are dropped and the next
+    ``ndpost`` kept; draws come from the package's generator, so the same ``seed``
+    gives the same chain everywhere. Work: of order :math:`n\, m` per iteration times
+    the depth of the trees; memory for the kept draws, ``ndpost`` by :math:`n` and by
+    the rows of ``newx``.
 
     **Summaries, assumptions and what is not done**
 

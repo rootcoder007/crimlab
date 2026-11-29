@@ -87,19 +87,20 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
 
     **Setting and estimand**
 
-    Row :math:`i = 1, \dots, n` has covariates :math:`X_i`, a treatment :math:`D_i \in
-    \{0, 1\}`, potential outcomes :math:`Y_i(0), Y_i(1)` and the outcome :math:`Y_i =
-    Y_i(D_i)` (no interference between rows and one version of each treatment: SUTVA).
-    A policy is :math:`\pi_i \in [0, 1]`, the probability that row :math:`i` is
-    treated, fixed given :math:`X_i`. Its value net of the cost :math:`c_i` of treating
-    row :math:`i` is
+    Row :math:`i = 1, \dots, n` has covariates :math:`X_i`, a treatment
+    :math:`D_i \in \{0, 1\}`, potential outcomes :math:`Y_i(0), Y_i(1)` and the outcome
+    :math:`Y_i = Y_i(D_i)` (no interference between rows and one version of each
+    treatment: SUTVA). A policy is :math:`\pi_i \in [0, 1]`, the probability that row
+    :math:`i` is treated, fixed given :math:`X_i`. Its value net of the cost
+    :math:`c_i` of treating row :math:`i` is
 
     .. math::
 
        V(\pi) = E[\pi_i \{Y_i(1) - c_i\} + (1 - \pi_i) Y_i(0)].
 
     With :math:`A` actions, potential outcomes :math:`Y_i(a)` and a policy matrix
-    :math:`\pi_{ia}` with rows summing to 1, :math:`V(\pi) = E[\sum_a \pi_{ia} \{Y_i(a) - c_{ia}\}]`.
+    :math:`\pi_{ia}` with rows summing to 1,
+    :math:`V(\pi) = E[\sum_a \pi_{ia} \{Y_i(a) - c_{ia}\}]`.
 
     **Sample means in a trial**
 
@@ -137,16 +138,16 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
 
        \Gamma_{i1} = \hat m_1(X_i) + \frac{D_i \{Y_i - \hat m_1(X_i)\}}{ \hat e(X_i)}, \quad \Gamma_{i0} = \hat m_0(X_i) + \frac{(1 - D_i) \{Y_i - \hat m_0(X_i)\}}{1 - \hat e(X_i)},
 
-    or the columns of ``score`` (one per action). With :math:`v_i = \sum_a \pi_{ia}
-    (\Gamma_{ia} - c_{ia})`,
+    or the columns of ``score`` (one per action). With
+    :math:`v_i = \sum_a \pi_{ia} (\Gamma_{ia} - c_{ia})`,
 
     .. math::
 
        \hat V(\pi) = \frac{1}{n} \sum_i v_i, \quad \widehat{se} = \left\{\frac{1}{n (n - 1)} \sum_i (v_i - \hat V)^2\right\}^{1/2},
 
-    and the difference of two policies is the same with :math:`v_i - v'_i`. The
-    estimate is consistent and asymptotically normal when the treatment is unconfounded
-    given :math:`X_i` (:math:`\{Y_i(0), Y_i(1)\}` independent of :math:`D_i` given
+    and the difference of two policies is the same with :math:`v_i - v'_i`. The estimate
+    is consistent and asymptotically normal when the treatment is unconfounded given
+    :math:`X_i` (:math:`\{Y_i(0), Y_i(1)\}` independent of :math:`D_i` given
     :math:`X_i`), the propensity is bounded away from 0 and 1 (overlap), the nuisances
     are cross-fitted and the product of their errors is of smaller order than
     :math:`n^{-1/2}`, and the policy was not chosen on these rows (Athey and Wager
@@ -243,9 +244,9 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
     Rows :math:`i = 1, \dots, n` are independent draws with covariates :math:`X_i`,
     treatment :math:`D_i \in \{0, 1\}`, potential outcomes :math:`Y_i(0), Y_i(1)` and
     :math:`Y_i = Y_i(D_i)` (SUTVA). The conditional average treatment effect is
-    :math:`\tau(x) = E[Y_i(1) - Y_i(0) \mid X_i = x]`. With :math:`A_i = (1, a_{i1},
-    \dots, a_{ik})^\top` the constant and the chosen covariates ``x`` (functions of
-    :math:`X_i`), the estimand is
+    :math:`\tau(x) = E[Y_i(1) - Y_i(0) \mid X_i = x]`. With
+    :math:`A_i = (1, a_{i1}, \dots, a_{ik})^\top` the constant and the chosen covariates
+    ``x`` (functions of :math:`X_i`), the estimand is
 
     .. math::
 
@@ -253,8 +254,8 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
 
     **Estimator**
 
-    The effect score is :math:`\hat\Gamma_i = \Gamma_{i1} - \Gamma_{i0}`, the AIPW
-    scores of ``polval()``:
+    The effect score is :math:`\hat\Gamma_i = \Gamma_{i1} - \Gamma_{i0}`, the AIPW scores
+    of ``polval()``:
 
     .. math::
 
@@ -262,8 +263,8 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
 
     whose expectation given :math:`X_i` is :math:`\tau(X_i)` when the treatment is
     unconfounded given :math:`X_i`, the propensity is strictly between 0 and 1
-    (overlap) and either nuisance is correct. With :math:`A` the :math:`n \times (k +
-    1)` matrix of rows :math:`A_i^\top`,
+    (overlap) and either nuisance is correct. With :math:`A` the :math:`n \times (k + 1)`
+    matrix of rows :math:`A_i^\top`,
 
     .. math::
 
@@ -281,12 +282,12 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
        \hat V = (A^\top A)^{-1} \left\{\sum_i \frac{u_i^2}{(1 - h_i)^2} A_i A_i^\top\right\} (A^\top A)^{-1}.
 
     Standard errors are the roots of its diagonal; ``t`` is the estimate over its
-    standard error, ``p`` its two-sided p-value against Student's t with :math:`n - k -
-    1` degrees of freedom for the hypothesis that the coefficient is 0, and the
-    interval is :math:`\hat\beta_j \pm t_{n - k - 1, 1 - (1 - level)/2}\,
-    \widehat{se}_j`: the reference distribution 'grf' uses; it is asymptotic, and the
-    errors in the nuisances are ignored (valid when they are cross-fitted and converge
-    fast enough: Semenova and Chernozhukov 2021).
+    standard error, ``p`` its two-sided p-value against Student's t with :math:`n - k - 1`
+    degrees of freedom for the hypothesis that the coefficient is 0, and the interval
+    is :math:`\hat\beta_j \pm t_{n - k - 1, 1 - (1 - level)/2}\, \widehat{se}_j`: the reference
+    distribution 'grf' uses; it is asymptotic, and the errors in the nuisances are
+    ignored (valid when they are cross-fitted and converge fast enough: Semenova and
+    Chernozhukov 2021).
 
     **Relation to 'grf'**
 
@@ -298,8 +299,8 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
     **Edge cases**
 
     Missing values are refused. A constant or collinear column is refused by name, as
-    is a row with leverage 1 (HC3 divides by :math:`1 - h_i`). At least :math:`k + 2`
-    rows are needed.
+    is a row with leverage 1 (HC3 divides by :math:`1 - h_i`). At least :math:`k + 2` rows
+    are needed.
 
     **References**
 
@@ -413,27 +414,28 @@ def cateq(tau: Any, fold: Any = None, y: Any = None, d: Any = None, m1: Any = No
        \hat\theta_g = \frac{1}{n_g} \sum_{i: G_i = g} \hat\Gamma_i, \quad \widehat{se}_g^2 = \frac{1}{n_g (n_g - 1)} \sum_{i: G_i = g} (\hat\Gamma_i - \hat\theta_g)^2,
 
     which is the regression of the scores on the group indicators with the HC2
-    covariance, as the tutorial computes it. The interval is :math:`\hat\theta_g \pm
-    z_{1 - (1 - level)/2}\, \widehat{se}_g`. Consistency needs unconfoundedness given
-    :math:`X_i`, overlap and cross-fitted nuisances, as in ``polval()``.
+    covariance, as the tutorial computes it. The interval is
+    :math:`\hat\theta_g \pm z_{1 - (1 - level)/2}\, \widehat{se}_g`. Consistency needs
+    unconfoundedness given :math:`X_i`, overlap and cross-fitted nuisances, as in
+    ``polval()``.
 
     **Tests of differences**
 
-    For :math:`g = 2, \dots, q`, :math:`\hat\delta_g = \hat\theta_g - \hat\theta_1`
-    with :math:`\widehat{se}^2 = \widehat{se}_g^2 + \widehat{se}_1^2` (the groups share
-    no row), :math:`z_g = \hat\delta_g / \widehat{se}` and the two-sided normal p-value
-    ``p`` of :math:`H_0: \theta_g = \theta_1` (asymptotic). The adjusted p-values
-    ``padj`` control the family-wise error rate over the :math:`q - 1` differences by
-    the stepdown of Romano and Wolf (2005) as ``wystep()`` computes it: ``nrep`` draws
-    :math:`\delta^*` from the estimated joint null distribution of the differences,
+    For :math:`g = 2, \dots, q`, :math:`\hat\delta_g = \hat\theta_g - \hat\theta_1` with
+    :math:`\widehat{se}^2 = \widehat{se}_g^2 + \widehat{se}_1^2` (the groups share no row),
+    :math:`z_g = \hat\delta_g / \widehat{se}` and the two-sided normal p-value ``p`` of
+    :math:`H_0: \theta_g = \theta_1` (asymptotic). The adjusted p-values ``padj`` control
+    the family-wise error rate over the :math:`q - 1` differences by the stepdown of
+    Romano and Wolf (2005) as ``wystep()`` computes it: ``nrep`` draws :math:`\delta^*`
+    from the estimated joint null distribution of the differences,
 
     .. math::
 
        \delta^* \sim N(0, \Sigma), \quad \Sigma_{gg} = \widehat{se}_g^2 + \widehat{se}_1^2, \quad \Sigma_{gh} = \widehat{se}_1^2 \; (g \ne h),
 
     each divided by its standard error, are passed as the null statistics with the
-    :math:`z_g` as the observed ones. With ``nrep = 0`` no draws are made and ``padj``
-    is ``NA``.
+    :math:`z_g` as the observed ones. With ``nrep = 0`` no draws are made and ``padj`` is
+    ``NA``.
 
     **Edge cases**
 
@@ -530,13 +532,13 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
 
     **Setting and estimand**
 
-    Row :math:`i` has outcome :math:`Y_i`, treatment :math:`D_i \in \{0, 1\}`,
-    covariates :math:`X_i`, the outcome regression :math:`m(x) = E[Y_i \mid X_i = x]`,
-    the propensity :math:`e(x) = P(D_i = 1 \mid X_i = x)` and the effect
-    :math:`\tau(x)` of ``blproj()``. Under unconfoundedness, :math:`E[Y_i - m(X_i) \mid
-    X_i, D_i] = \tau(X_i) \{D_i - e(X_i)\}`. Given predictions :math:`\hat\tau_i` with
-    mean :math:`\bar\tau = n^{-1} \sum_i \hat\tau_i`, the estimands are the
-    coefficients :math:`(\alpha, \beta)` of the population least-squares fit
+    Row :math:`i` has outcome :math:`Y_i`, treatment :math:`D_i \in \{0, 1\}`, covariates
+    :math:`X_i`, the outcome regression :math:`m(x) = E[Y_i \mid X_i = x]`, the propensity
+    :math:`e(x) = P(D_i = 1 \mid X_i = x)` and the effect :math:`\tau(x)` of ``blproj()``.
+    Under unconfoundedness, :math:`E[Y_i - m(X_i) \mid X_i, D_i] = \tau(X_i) \{D_i - e(X_i)\}`.
+    Given predictions :math:`\hat\tau_i` with mean
+    :math:`\bar\tau = n^{-1} \sum_i \hat\tau_i`, the estimands are the coefficients
+    :math:`(\alpha, \beta)` of the population least-squares fit
 
     .. math::
 
@@ -547,9 +549,9 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
 
     **Estimator, variance and tests**
 
-    With :math:`a_i = \bar\tau (D_i - \hat e_i)`, :math:`b_i = (\hat\tau_i -
-    \bar\tau)(D_i - \hat e_i)`, :math:`Z` the :math:`n \times 2` matrix of rows
-    :math:`(a_i, b_i)` and :math:`r_i = Y_i - \hat m_i`,
+    With :math:`a_i = \bar\tau (D_i - \hat e_i)`,
+    :math:`b_i = (\hat\tau_i - \bar\tau)(D_i - \hat e_i)`, :math:`Z` the :math:`n \times 2`
+    matrix of rows :math:`(a_i, b_i)` and :math:`r_i = Y_i - \hat m_i`,
 
     .. math::
 
@@ -557,17 +559,15 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
 
     (no intercept), with the HC3 covariance of ``blproj()``. ``t`` is the estimate over
     its standard error and ``p`` the one-sided p-value :math:`P(T_{n - 2} > t)` against
-    Student's t with :math:`n - 2` degrees of freedom, for :math:`H_0: \alpha \le 0`
-    and :math:`H_0: \beta \le 0`: the test of 'grf'. The interval is two-sided,
-    :math:`\pm t_{n - 2, 1 - (1 - level)/2}\, \widehat{se}`. When ``m1`` and ``m0`` are
-    given instead of ``m``, :math:`\hat m_i = \hat e_i \hat m_{1i} + (1 - \hat e_i)
-    \hat m_{0i}`.
+    Student's t with :math:`n - 2` degrees of freedom, for :math:`H_0: \alpha \le 0` and
+    :math:`H_0: \beta \le 0`: the test of 'grf'. The interval is two-sided,
+    :math:`\pm t_{n - 2, 1 - (1 - level)/2}\, \widehat{se}`. When ``m1`` and ``m0`` are given
+    instead of ``m``, :math:`\hat m_i = \hat e_i \hat m_{1i} + (1 - \hat e_i) \hat m_{0i}`.
 
     **From doubly robust scores**
 
     Given ``score`` (:math:`\Gamma_i = \Gamma_{i1} - \Gamma_{i0}`, the effect scores of
-    ``polval()``, with :math:`E[\Gamma_i \mid X_i] = \tau(X_i)`), the regression is
-    instead
+    ``polval()``, with :math:`E[\Gamma_i \mid X_i] = \tau(X_i)`), the regression is instead
 
     .. math::
 
@@ -577,8 +577,8 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     :math:`r_i = \Gamma_i`), the doubly robust form of the best linear predictor of
     Chernozhukov et al. (2025) and of the projection of ``blproj()`` on the prediction.
     The estimands, the HC3 covariance, the tests and the intervals are as above;
-    :math:`\alpha = \beta = 1` when :math:`\hat\tau_i = \tau(X_i)`. It does not
-    reproduce ``grf::test_calibration()``, which uses the residual form.
+    :math:`\alpha = \beta = 1` when :math:`\hat\tau_i = \tau(X_i)`. It does not reproduce
+    ``grf::test_calibration()``, which uses the residual form.
 
     **Relation to 'grf'**
 
@@ -718,8 +718,8 @@ def ratetc(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     standard deviation (divisor ``nboot`` - 1) of the replicates, the half-sample
     bootstrap of 'grf' (the spread of estimates on half the rows around the full-sample
     estimate approximates the sampling spread of the full-sample estimate). Intervals
-    are the estimate :math:`\pm z_{1 - (1 - level)/2}\, \widehat{se}`; ``z`` is the
-    estimate over its standard error and ``p`` the two-sided normal p-value of
+    are the estimate :math:`\pm z_{1 - (1 - level)/2}\, \widehat{se}`; ``z`` is the estimate
+    over its standard error and ``p`` the two-sided normal p-value of
     :math:`H_0: RATE = 0`, asymptotic (Yadlowsky et al. 2025, for priorities fixed in
     advance or fitted on other rows, with cross-fitted nuisances, unconfoundedness and
     overlap). With ``nboot = 0`` no standard errors are given. The bootstrap does not
@@ -831,8 +831,8 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     **Setting and objective**
 
     Row :math:`i = 1, \dots, n` has covariates :math:`X_i \in R^p` and scores
-    :math:`\Gamma_{ia}`, :math:`a = 1, \dots, A`, whose expectation given :math:`X_i`
-    is the mean potential outcome :math:`E[Y_i(a) \mid X_i]` (for two actions the AIPW
+    :math:`\Gamma_{ia}`, :math:`a = 1, \dots, A`, whose expectation given :math:`X_i` is
+    the mean potential outcome :math:`E[Y_i(a) \mid X_i]` (for two actions the AIPW
     scores :math:`\Gamma_{i0}, \Gamma_{i1}` of ``polval()``, action 1 untreated and
     action 2 treated; valid under SUTVA, unconfoundedness and overlap with cross-fitted
     nuisances). With costs :math:`c_{ia}` and :math:`\Pi_L` the trees of depth at most
@@ -854,17 +854,17 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     a data value) and the tree is then the best over those cuts only (``exact`` is
     ``FALSE``). A leaf takes the action of largest score sum (the first of equals).
     Depth 1: for each covariate, the score sums by bin and their running sums give the
-    value of every cut, :math:`\max_a \sum_{x_{ij} \le c} \Gamma_{ia} + \max_a
-    \sum_{x_{ij} > c} \Gamma_{ia}`, in :math:`O(n + A B)` with :math:`B` bins. Depth 2:
-    for each pair of covariates :math:`(j, h)` the :math:`B \times B` table of score
-    sums by bin of both gives, by running sums over the bins of :math:`j`, the best
-    split on :math:`h` of each side of every cut of :math:`j`; the root cut maximises
-    the sum of its two sides' best values, each side being a leaf when no split of it
-    does better. Cost :math:`O(p^2 (n + A B^2))`; the search is exhaustive and the
-    optimum global over the cuts considered. A split is made only where it strictly
-    improves the sum; among equal splits the first covariate and smallest cut win; a
-    split whose two leaves take the same action is removed. Each leaf holds at least
-    ``minnode`` rows.
+    value of every cut,
+    :math:`\max_a \sum_{x_{ij} \le c} \Gamma_{ia} + \max_a \sum_{x_{ij} > c} \Gamma_{ia}`, in
+    :math:`O(n + A B)` with :math:`B` bins. Depth 2: for each pair of covariates
+    :math:`(j, h)` the :math:`B \times B` table of score sums by bin of both gives, by
+    running sums over the bins of :math:`j`, the best split on :math:`h` of each side
+    of every cut of :math:`j`; the root cut maximises the sum of its two sides' best
+    values, each side being a leaf when no split of it does better. Cost
+    :math:`O(p^2 (n + A B^2))`; the search is exhaustive and the optimum global over the
+    cuts considered. A split is made only where it strictly improves the sum; among
+    equal splits the first covariate and smallest cut win; a split whose two leaves
+    take the same action is removed. Each leaf holds at least ``minnode`` rows.
 
     **Edge cases**
 
@@ -960,9 +960,9 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     **Setting and estimand**
 
     Row :math:`i` has covariates :math:`X_i`, potential outcomes :math:`Y_i(0), Y_i(1)`
-    (SUTVA), a cost of treatment :math:`C_i \ge 0` and a priority :math:`S_i = S(X_i)`
-    with distribution function :math:`F_S`. Treating the share :math:`u` of highest
-    priority gains and costs, per row of the population,
+    (SUTVA), a cost of treatment :math:`C_i \ge 0` and a priority :math:`S_i = S(X_i)` with
+    distribution function :math:`F_S`. Treating the share :math:`u` of highest priority
+    gains and costs, per row of the population,
 
     .. math::
 
@@ -971,8 +971,8 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     The cost curve is the path :math:`(K(u), G(u))`; a rule is better the higher its
     curve at a given spend. Under a budget :math:`B` the rule treats up to the share
     :math:`u_B` with :math:`K(u_B) = B`; Sun, Du and Wager (2021) show that the ranking
-    :math:`S(x) = \tau(x) / \gamma(x)`, effect over expected cost :math:`\gamma(x) =
-    E[C_i \mid X_i = x]`, maximises the gain for every budget. The area
+    :math:`S(x) = \tau(x) / \gamma(x)`, effect over expected cost
+    :math:`\gamma(x) = E[C_i \mid X_i = x]`, maximises the gain for every budget. The area
 
     .. math::
 
@@ -992,9 +992,9 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
        \hat G(j / n) = \frac{1}{n} \sum_{i \le j} \hat\Gamma_{(i)}, \quad \hat K(j / n) = \frac{1}{n} \sum_{i \le j} c_{(i)},
 
     interpolated within the next row at a share :math:`u` of ``q`` that is not a
-    multiple of :math:`1 / n`, as the TOC of ``ratetc()``. The area is the trapezoid
-    rule over the points :math:`(x_j, y_j) = (\hat K(j / n) / \hat K(1), \hat G(j / n)
-    / \hat G(1))`, :math:`j = 0, \dots, n`:
+    multiple of :math:`1 / n`, as the TOC of ``ratetc()``. The area is the trapezoid rule
+    over the points :math:`(x_j, y_j) = (\hat K(j / n) / \hat K(1), \hat G(j / n) / \hat G(1))`,
+    :math:`j = 0, \dots, n`:
 
     .. math::
 
@@ -1014,10 +1014,10 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
 
     As in ``ratetc()``: ``nboot`` half-samples of :math:`\lfloor n / 2 \rfloor` rows
     without replacement, the standard error the standard deviation of the replicates,
-    normal intervals; for the area, ``z`` and the two-sided normal ``p`` of :math:`H_0:
-    A = 0`. The bands are pointwise, for the gain at a fixed share. Validity needs
-    unconfoundedness, overlap, cross-fitted nuisances and a priority fitted on other
-    rows.
+    normal intervals; for the area, ``z`` and the two-sided normal ``p`` of
+    :math:`H_0: A = 0`. The bands are pointwise, for the gain at a fixed share. Validity
+    needs unconfoundedness, overlap, cross-fitted nuisances and a priority fitted on
+    other rows.
 
     **Edge cases**
 
@@ -1113,8 +1113,8 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
         to ``ps``).
     seed
         A whole number: the seeds of the nuisance forests are ``seed + k`` and of the
-        causal forests ``seed + 1000 + k``. The forests draw from their own generator:
-        R's random state is not used.
+        causal forests ``seed + 1000 + k``. The forests draw from their own generator: R's
+        random state is not used.
     level
         The level of the intervals.
 
@@ -1142,16 +1142,17 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     **Setting and estimand**
 
     Rows :math:`i = 1, \dots, n` are independent draws of :math:`(X_i, D_i, Y_i)`,
-    :math:`X_i \in \mathbb{R}^p`, :math:`D_i \in \{0, 1\}`, :math:`Y_i = Y_i(D_i)`
-    (SUTVA). The estimand is
+    :math:`X_i \in \mathbb{R}^p`, :math:`D_i \in \{0, 1\}`, :math:`Y_i = Y_i(D_i)` (SUTVA).
+    The estimand is
 
     .. math::
 
        \tau(x) = E[Y_i(1) - Y_i(0) \mid X_i = x].
 
     With :math:`m(x) = E[Y_i \mid X_i = x]` and :math:`e(x) = P(D_i = 1 \mid X_i = x)`,
-    unconfoundedness gives Robinson's form :math:`Y_i - m(X_i) = \tau(X_i)\{D_i -
-    e(X_i)\} + \varepsilon_i`, :math:`E[\varepsilon_i \mid X_i, D_i] = 0`.
+    unconfoundedness gives Robinson's form
+    :math:`Y_i - m(X_i) = \tau(X_i)\{D_i - e(X_i)\} + \varepsilon_i`,
+    :math:`E[\varepsilon_i \mid X_i, D_i] = 0`.
 
     **Cross-fitting and nuisances**
 
@@ -1160,29 +1161,29 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     and predicts at the rows of fold :math:`k`; the effect of row :math:`i` therefore
     depends on no outcome of its own fold. Unless ``m`` and ``ps`` are given,
     :math:`\hat m` and :math:`\hat e` are random forests (``rfor()``, ``ntree`` trees,
-    ``mtry`` columns, seed ``seed + k``) of :math:`Y` and of :math:`D` on :math:`X`
-    over :math:`T_k`: out-of-bag predictions at the training rows, ordinary predictions
-    at fold :math:`k`; :math:`\hat e` is clipped to :math:`[t, 1 - t]` with :math:`t` =
+    ``mtry`` columns, seed ``seed + k``) of :math:`Y` and of :math:`D` on :math:`X` over
+    :math:`T_k`: out-of-bag predictions at the training rows, ordinary predictions at
+    fold :math:`k`; :math:`\hat e` is clipped to :math:`[t, 1 - t]` with :math:`t` =
     ``trim``. Given ``m`` and ``ps``, they are used as they are at every row. The
-    residuals are :math:`\tilde Y_i = Y_i - \hat m(X_i)` and :math:`\tilde D_i = D_i -
-    \hat e(X_i)`.
+    residuals are :math:`\tilde Y_i = Y_i - \hat m(X_i)` and
+    :math:`\tilde D_i = D_i - \hat e(X_i)`.
 
     **Trees**
 
     Each forest has :math:`B` trees (``ntree``, rounded up to an even number) in
     :math:`B/2` little bags. A little bag is a draw without replacement of
     :math:`\lfloor N/2 \rfloor` of the :math:`N` training rows; each of its two trees
-    takes :math:`s = \max(2, \min(\lfloor N/2 \rfloor, \lfloor f N \rfloor))` of its
-    rows (:math:`f` = ``frac``). With ``hon = TRUE`` the first :math:`\lceil s/2
-    \rceil` of them place the splits and only the other :math:`\lfloor s/2 \rfloor`
-    (the estimation rows) enter the leaves: no row both chooses a split and estimates
-    an effect in the same tree. With ``hon = FALSE`` all :math:`s` rows do both.
-    Candidate cuts of a column are its distinct values among the :math:`N` rows, or,
-    when there are more than 256, its type-1 sample quantiles at :math:`b/256`,
-    :math:`b = 1, \dots, 256`; a row goes left when :math:`x_{ij} \le c`. At a node
-    :math:`P` with :math:`n_P` splitting rows, means :math:`\bar D_P, \bar Y_P` of the
-    residuals and :math:`\hat\beta_P = \sum_P (\tilde D_i - \bar D_P)(\tilde Y_i - \bar
-    Y_P) / \sum_P (\tilde D_i - \bar D_P)^2`, the pseudo-outcomes are
+    takes :math:`s = \max(2, \min(\lfloor N/2 \rfloor, \lfloor f N \rfloor))` of its rows
+    (:math:`f` = ``frac``). With ``hon = TRUE`` the first :math:`\lceil s/2 \rceil` of them
+    place the splits and only the other :math:`\lfloor s/2 \rfloor` (the estimation rows)
+    enter the leaves: no row both chooses a split and estimates an effect in the same
+    tree. With ``hon = FALSE`` all :math:`s` rows do both. Candidate cuts of a column are
+    its distinct values among the :math:`N` rows, or, when there are more than 256, its
+    type-1 sample quantiles at :math:`b/256`, :math:`b = 1, \dots, 256`; a row goes left
+    when :math:`x_{ij} \le c`. At a node :math:`P` with :math:`n_P` splitting rows, means
+    :math:`\bar D_P, \bar Y_P` of the residuals and
+    :math:`\hat\beta_P = \sum_P (\tilde D_i - \bar D_P)(\tilde Y_i - \bar Y_P) / \sum_P (\tilde D_i - \bar D_P)^2`,
+    the pseudo-outcomes are
 
     .. math::
 
@@ -1196,40 +1197,40 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
        \Delta(L, R) = \frac{(\sum_{i \in L} \rho_i)^2}{n_L} + \frac{(\sum_{i \in R} \rho_i)^2}{n_R}
 
     is taken (the gradient criterion of Athey, Tibshirani and Wager 2019, sect. 2.3),
-    subject to each child holding at least :math:`\lceil a\, n_P \rceil` rows
-    (:math:`a` = ``imb``, at least 1), at least ``minnode`` rows, and at least
-    ``minnode`` rows with :math:`\tilde D_i > \bar D_P` and ``minnode`` with
-    :math:`\tilde D_i \le \bar D_P`. A node with fewer than ``2 * minnode`` splitting
-    rows, no variation in :math:`\tilde D`, or no admissible cut with :math:`\Delta >
-    0` is a leaf. With a score matrix the forest is grown on :math:`\Gamma_i =
-    \Gamma_{i1} - \Gamma_{i0}` alone: :math:`\rho_i = \Gamma_i - \bar\Gamma_P`, and
-    only the counts constrain a cut.
+    subject to each child holding at least :math:`\lceil a\, n_P \rceil` rows (:math:`a` =
+    ``imb``, at least 1), at least ``minnode`` rows, and at least ``minnode`` rows with
+    :math:`\tilde D_i > \bar D_P` and ``minnode`` with :math:`\tilde D_i \le \bar D_P`. A node
+    with fewer than ``2 * minnode`` splitting rows, no variation in :math:`\tilde D`, or
+    no admissible cut with :math:`\Delta > 0` is a leaf. With a score matrix the forest
+    is grown on :math:`\Gamma_i = \Gamma_{i1} - \Gamma_{i0}` alone:
+    :math:`\rho_i = \Gamma_i - \bar\Gamma_P`, and only the counts constrain a cut.
 
     **Estimate**
 
     Let :math:`L_b(x)` be the leaf of tree :math:`b` that :math:`x` falls in (or its
-    deepest ancestor holding estimation rows, when it holds none) and :math:`\bar
-    u_b(x)` the mean over its estimation rows of :math:`u \in \{\tilde D, \tilde Y,
-    \tilde D^2, \tilde D \tilde Y\}`; with :math:`\bar u(x) = B^{-1} \sum_b \bar
-    u_b(x)` (the forest weights :math:`\alpha_i(x) = B^{-1} \sum_b 1\{i \in L_b(x)\} /
-    |L_b(x)|`),
+    deepest ancestor holding estimation rows, when it holds none) and
+    :math:`\bar u_b(x)` the mean over its estimation rows of
+    :math:`u \in \{\tilde D, \tilde Y, \tilde D^2, \tilde D \tilde Y\}`; with
+    :math:`\bar u(x) = B^{-1} \sum_b \bar u_b(x)` (the forest weights
+    :math:`\alpha_i(x) = B^{-1} \sum_b 1\{i \in L_b(x)\} / |L_b(x)|`),
 
     .. math::
 
        \hat\tau(x) = \frac{\overline{\tilde D \tilde Y}(x) - \bar{\tilde D}(x)\, \bar{\tilde Y}(x)}{\overline{\tilde D^2}(x) - \bar{\tilde D}(x)^2} = \frac{\sum_i \alpha_i(x) (\tilde D_i - \bar D_\alpha) (\tilde Y_i - \bar Y_\alpha)}{\sum_i \alpha_i(x) (\tilde D_i - \bar D_\alpha)^2},
 
     ``NA`` when the denominator is below :math:`10^{-12}`. With scores,
-    :math:`\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i`. For a row of fold :math:`k` and
-    for ``newx`` (the mean over the :math:`K` fold forests) the forests of the folds
-    are used as described above.
+    :math:`\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i`. For a row of fold :math:`k` and for
+    ``newx`` (the mean over the :math:`K` fold forests) the forests of the folds are
+    used as described above.
 
     **Variance and interval**
 
     The bootstrap of little bags (Athey, Tibshirani and Wager 2019, sect. 4; Sexton and
-    Laake 2009). For tree :math:`b` let :math:`\psi_b = \{\bar r_b - \bar{\tilde
-    D}(x)\, \bar q_b\} / \{\overline{\tilde D^2}(x) - \bar{\tilde D}(x)^2\}` with
-    :math:`\bar r_b, \bar q_b` the leaf means of :math:`\tilde D_i(\tilde Y_i - \tilde
-    D_i \hat\tau - \hat\mu)` and :math:`\tilde Y_i - \tilde D_i \hat\tau - \hat\mu`,
+    Laake 2009). For tree :math:`b` let
+    :math:`\psi_b = \{\bar r_b - \bar{\tilde D}(x)\, \bar q_b\} / \{\overline{\tilde D^2}(x) - \bar{\tilde D}(x)^2\}`
+    with :math:`\bar r_b, \bar q_b` the leaf means of
+    :math:`\tilde D_i(\tilde Y_i - \tilde D_i \hat\tau - \hat\mu)` and
+    :math:`\tilde Y_i - \tilde D_i \hat\tau - \hat\mu`,
     :math:`\hat\mu = \bar{\tilde Y}(x) - \bar{\tilde D}(x) \hat\tau` (with scores
     :math:`\psi_b = \bar\Gamma_b - \hat\tau`). Over the :math:`G` little bags :math:`g`
     whose two trees both reach :math:`x`, :math:`\bar\psi_g` the mean of their two
@@ -1239,42 +1240,41 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
 
        V_B = G^{-1} \sum_g \bar\psi_g^2, \quad V_W = (2G)^{-1} \sum_b \psi_b^2 - V_B, \quad \hat V = V_B - V_W,
 
-    and the reported variance is the posterior mean of :math:`\hat V` under a flat
-    prior on :math:`[0, \infty)` with a normal error of standard deviation :math:`s =
-    \max(V_B, V_W) \sqrt{2/G}`: :math:`\hat V + s\, \phi(\hat V / s) / \Phi(\hat V /
-    s)` (the debiasing of 'grf'). It is ``NA`` with fewer than two little bags. The
-    nuisances are treated as known. The interval is :math:`\hat\tau \pm z_{1 - (1 -
-    level)/2} \sqrt{\widehat{var}}`; its coverage is asymptotic and in practice below
-    nominal where :math:`\tau` varies sharply (the forest's bias is not in the
-    variance).
+    and the reported variance is the posterior mean of :math:`\hat V` under a flat prior
+    on :math:`[0, \infty)` with a normal error of standard deviation
+    :math:`s = \max(V_B, V_W) \sqrt{2/G}`: :math:`\hat V + s\, \phi(\hat V / s) / \Phi(\hat V / s)`
+    (the debiasing of 'grf'). It is ``NA`` with fewer than two little bags. The
+    nuisances are treated as known. The interval is
+    :math:`\hat\tau \pm z_{1 - (1 - level)/2} \sqrt{\widehat{var}}`; its coverage is
+    asymptotic and in practice below nominal where :math:`\tau` varies sharply (the
+    forest's bias is not in the variance).
 
     **Average effect and scores**
 
-    With nuisances, :math:`\hat m_0 = \hat m - \hat e \hat\tau`, :math:`\hat m_1 = \hat
-    m + (1 - \hat e) \hat\tau` (all out of fold) and the AIPW scores :math:`\Gamma_{i1}
-    = \hat m_1 + D_i (Y_i - \hat m_1)/\hat e`, :math:`\Gamma_{i0} = \hat m_0 + (1 -
-    D_i)(Y_i - \hat m_0)/(1 - \hat e)`; the average effect is :math:`n^{-1} \sum_i
-    (\Gamma_{i1} - \Gamma_{i0})` with standard error :math:`sd(\Gamma_{i1} -
-    \Gamma_{i0}) / \sqrt{n}` and a normal interval. With ``score`` the same is computed
-    from the scores given.
+    With nuisances, :math:`\hat m_0 = \hat m - \hat e \hat\tau`,
+    :math:`\hat m_1 = \hat m + (1 - \hat e) \hat\tau` (all out of fold) and the AIPW scores
+    :math:`\Gamma_{i1} = \hat m_1 + D_i (Y_i - \hat m_1)/\hat e`,
+    :math:`\Gamma_{i0} = \hat m_0 + (1 - D_i)(Y_i - \hat m_0)/(1 - \hat e)`; the average effect is
+    :math:`n^{-1} \sum_i (\Gamma_{i1} - \Gamma_{i0})` with standard error
+    :math:`sd(\Gamma_{i1} - \Gamma_{i0}) / \sqrt{n}` and a normal interval. With ``score``
+    the same is computed from the scores given.
 
     **Assumptions**
 
     Unconfoundedness (:math:`\{Y_i(0), Y_i(1)\}` independent of :math:`D_i` given
     :math:`X_i`), overlap (:math:`e(x)` bounded away from 0 and 1), and for the
     forest's consistency and normality the conditions of Athey, Tibshirani and Wager
-    (2019): honesty, subsamples of size :math:`s \to \infty` with :math:`s/N \to 0`,
-    splits that keep a share of the rows on each side (``imb``) and randomised columns.
-    A forest grown with ``hon = FALSE`` has no such guarantee and its variances are too
+    (2019): honesty, subsamples of size :math:`s \to \infty` with :math:`s/N \to 0`, splits
+    that keep a share of the rows on each side (``imb``) and randomised columns. A
+    forest grown with ``hon = FALSE`` has no such guarantee and its variances are too
     small.
 
     **Variable importance**
 
-    The split counts of every fold's forest at depths :math:`k = 1, \dots, 4`, as
-    shares :math:`f_{kj}` of the splits at depth :math:`k`, weighted by :math:`k^{-2}`:
-    :math:`\sum_k k^{-2} f_{kj} / \sum_k k^{-2}` (as ``grf::variable_importance()``
-    with its defaults). It describes the forest, not the importance of a column for the
-    effect.
+    The split counts of every fold's forest at depths :math:`k = 1, \dots, 4`, as shares
+    :math:`f_{kj}` of the splits at depth :math:`k`, weighted by :math:`k^{-2}`:
+    :math:`\sum_k k^{-2} f_{kj} / \sum_k k^{-2}` (as ``grf::variable_importance()`` with its
+    defaults). It describes the forest, not the importance of a column for the effect.
 
     **References**
 
@@ -1376,28 +1376,27 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     The scores come from the nuisances (``m1``, ``m0``, ``ps``), cross-fitted elsewhere
     (the ``pred`` of ``dmlx()`` or ``cfrst()``), or are given. In a trial with known
     probability :math:`p` of treatment, ``m1 = 0``, ``m0 = 0``, ``ps = p`` gives the
-    transformed outcome :math:`Y_i (D_i - p) / \{p (1 - p)\}` of Athey and Imbens
-    (2016, sect. 3.4). The tree is not pruned by cross-validation as in Athey and
-    Imbens (2016): only ``depth``, ``minnode`` and the variance term of the criterion
-    limit it, and on data without heterogeneity the greedy search still splits (the
-    largest of many cut gains exceeds the variance charge); the honest estimates stay
-    valid, the leaves then showing similar effects. The splits are greedy, one at a
-    time; it is one tree, so its splits are unstable across samples (``cfrst()``
-    averages many). It does not use the within-leaf treated and control variances of
-    the "CT" criterion of 'causalTree': the criterion is that of an honest regression
-    tree on the scores.
+    transformed outcome :math:`Y_i (D_i - p) / \{p (1 - p)\}` of Athey and Imbens (2016, sect.
+    3.4). The tree is not pruned by cross-validation as in Athey and Imbens (2016):
+    only ``depth``, ``minnode`` and the variance term of the criterion limit it, and on
+    data without heterogeneity the greedy search still splits (the largest of many cut
+    gains exceeds the variance charge); the honest estimates stay valid, the leaves
+    then showing similar effects. The splits are greedy, one at a time; it is one tree,
+    so its splits are unstable across samples (``cfrst()`` averages many). It does not
+    use the within-leaf treated and control variances of the "CT" criterion of
+    'causalTree': the criterion is that of an honest regression tree on the scores.
 
     **Setting and estimand**
 
-    Rows :math:`i = 1, \dots, n` carry covariates :math:`X_i \in \mathbb{R}^p` and an
-    effect score :math:`\Gamma_i = \Gamma_{i1} - \Gamma_{i0}` with :math:`E[\Gamma_i
-    \mid X_i] = \tau(X_i)`, the conditional average treatment effect, when the
-    nuisances are right (the scores of ``polval()``: unconfoundedness and overlap). A
-    tree :math:`\Pi` is a partition of the covariate space into leaves :math:`\ell`;
-    its estimand in leaf :math:`\ell` is :math:`\tau_\ell = E[\Gamma_i \mid X_i \in
-    \ell]`, the average effect there. The rows are split into training rows
-    :math:`S^{tr}` (:math:`N^{tr}` of them; ``split``, or a random share ``frac``) and
-    estimation rows :math:`S^{est}` (:math:`N^{est}`).
+    Rows :math:`i = 1, \dots, n` carry covariates :math:`X_i \in \mathbb{R}^p` and an effect
+    score :math:`\Gamma_i = \Gamma_{i1} - \Gamma_{i0}` with
+    :math:`E[\Gamma_i \mid X_i] = \tau(X_i)`, the conditional average treatment effect,
+    when the nuisances are right (the scores of ``polval()``: unconfoundedness and
+    overlap). A tree :math:`\Pi` is a partition of the covariate space into leaves
+    :math:`\ell`; its estimand in leaf :math:`\ell` is
+    :math:`\tau_\ell = E[\Gamma_i \mid X_i \in \ell]`, the average effect there. The rows are
+    split into training rows :math:`S^{tr}` (:math:`N^{tr}` of them; ``split``, or a
+    random share ``frac``) and estimation rows :math:`S^{est}` (:math:`N^{est}`).
 
     **Criterion and algorithm**
 
@@ -1413,12 +1412,12 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     the expected squared error of the honest leaf means as estimates of
     :math:`\tau(X_i)`: the first term rewards leaves whose means differ, the second
     charges the variance of estimating each leaf on the estimation rows. Starting from
-    one leaf, each leaf at depth below ``depth`` is split at the cut :math:`x_{\cdot j}
-    \le c` (:math:`c` a value of column :math:`j` among the leaf's training rows, below
-    its largest) that most increases :math:`Q`, among cuts leaving at least ``minnode``
-    training rows on each side; it is split only when the increase is positive. Ties go
-    to the first column and the smallest cut. The estimation rows play no part. The
-    cost is :math:`O(p\, n \log n)` per level.
+    one leaf, each leaf at depth below ``depth`` is split at the cut
+    :math:`x_{\cdot j} \le c` (:math:`c` a value of column :math:`j` among the leaf's
+    training rows, below its largest) that most increases :math:`Q`, among cuts leaving
+    at least ``minnode`` training rows on each side; it is split only when the increase
+    is positive. Ties go to the first column and the smallest cut. The estimation rows
+    play no part. The cost is :math:`O(p\, n \log n)` per level.
 
     **Estimates, variance and intervals**
 
@@ -1429,13 +1428,12 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
        \hat\tau_\ell = \frac{1}{m_\ell} \sum_{i \in S^{est}, X_i \in \ell} \Gamma_i, \quad \widehat{se}_\ell = \frac{s_\ell}{ \sqrt{m_\ell}},
 
     :math:`s_\ell` their standard deviation (divisor :math:`m_\ell - 1`), and the
-    interval :math:`\hat\tau_\ell \pm z_{1 - (1 - level)/2} \widehat{se}_\ell`.
-    Conditional on the training rows the tree is fixed, so with independent rows the
-    estimate is unbiased for the leaf mean of the scores and the interval is
-    asymptotically valid; the scores' nuisances are treated as known (cross-fitted,
-    they add a term of smaller order). A leaf with no estimation row has ``NA``, with
-    one an ``NA`` standard error. The intervals are not adjusted for the number of
-    leaves.
+    interval :math:`\hat\tau_\ell \pm z_{1 - (1 - level)/2} \widehat{se}_\ell`. Conditional on
+    the training rows the tree is fixed, so with independent rows the estimate is
+    unbiased for the leaf mean of the scores and the interval is asymptotically valid;
+    the scores' nuisances are treated as known (cross-fitted, they add a term of
+    smaller order). A leaf with no estimation row has ``NA``, with one an ``NA``
+    standard error. The intervals are not adjusted for the number of leaves.
 
     **References**
 
@@ -1522,12 +1520,12 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
 
     **Setting and estimand**
 
-    Units :math:`i = 1, \dots, N` (the sorted distinct ``unit``) and times :math:`t =
-    1, \dots, T` (the sorted distinct ``time``; text is sorted byte by byte, as in the
-    C locale) form an :math:`N \times T` matrix with outcome :math:`Y_{it}` and
+    Units :math:`i = 1, \dots, N` (the sorted distinct ``unit``) and times
+    :math:`t = 1, \dots, T` (the sorted distinct ``time``; text is sorted byte by byte, as
+    in the C locale) form an :math:`N \times T` matrix with outcome :math:`Y_{it}` and
     treatment :math:`W_{it} \in \{0, 1\}`; a cell absent from the data is unobserved.
-    :math:`\mathcal{O} = \{(i, t): W_{it} = 0\}` is the set of untreated cells present
-    and :math:`\mathcal{M}` that of treated cells. The model of the untreated potential
+    :math:`\mathcal{O} = \{(i, t): W_{it} = 0\}` is the set of untreated cells present and
+    :math:`\mathcal{M}` that of treated cells. The model of the untreated potential
     outcomes is
 
     .. math::
@@ -1535,8 +1533,8 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
        Y_{it}(0) = L_{it} + \Gamma_i + \Delta_t + \varepsilon_{it}, \quad E[\varepsilon_{it}] = 0,
 
     with :math:`L` of low rank, and the estimand the average effect on the treated
-    cells :math:`\tau = |\mathcal{M}|^{-1} \sum_{(i, t) \in \mathcal{M}} \{Y_{it}(1) -
-    Y_{it}(0)\}`.
+    cells
+    :math:`\tau = |\mathcal{M}|^{-1} \sum_{(i, t) \in \mathcal{M}} \{Y_{it}(1) - Y_{it}(0)\}`.
 
     **Estimator**
 
@@ -1550,57 +1548,57 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
     time effects are not penalised (the paper's estimator without covariates). Then
     :math:`\hat Y_{it}(0) = \hat L_{it} + \hat\Gamma_i + \hat\Delta_t` for every cell,
     :math:`\hat\tau_{it} = Y_{it} - \hat Y_{it}(0)` for the treated cells, and
-    :math:`\hat\tau` their mean. The effects are reported with :math:`\sum_t
-    \hat\Delta_t = 0`.
+    :math:`\hat\tau` their mean. The effects are reported with
+    :math:`\sum_t \hat\Delta_t = 0`.
 
     **Algorithm**
 
-    Block coordinate descent from :math:`L = 0`, :math:`\Gamma = \Delta = 0`. Each
-    iteration (i) updates the effects by one sweep of means over :math:`\mathcal{O}`,
-    :math:`\Gamma_i = \mathrm{mean}_{t: (i, t) \in \mathcal{O}} (Y_{it} - L_{it} -
-    \Delta_t)`, then :math:`\Delta_t` likewise with the new :math:`\Gamma`; (ii)
-    updates :math:`L` by one soft-impute step (Mazumder, Hastie and Tibshirani 2010):
+    Block coordinate descent from :math:`L = 0`, :math:`\Gamma = \Delta = 0`. Each iteration
+    (i) updates the effects by one sweep of means over :math:`\mathcal{O}`,
+    :math:`\Gamma_i = \mathrm{mean}_{t: (i, t) \in \mathcal{O}} (Y_{it} - L_{it} - \Delta_t)`,
+    then :math:`\Delta_t` likewise with the new :math:`\Gamma`; (ii) updates :math:`L`
+    by one soft-impute step (Mazumder, Hastie and Tibshirani 2010):
 
     .. math::
 
        L \leftarrow \mathcal{S}_{\lambda |\mathcal{O}| / 2}\{P_{\mathcal O}(Y - \Gamma 1^\top - 1 \Delta^\top) + P_{\mathcal{O}}^\perp(L)\},
 
     :math:`P_{\mathcal{O}}` keeping the cells of :math:`\mathcal{O}` and zeroing the
-    others, and :math:`\mathcal{S}_s(A) = U \max(\Sigma - s, 0) V^\top` for the
-    singular value decomposition :math:`A = U \Sigma V^\top` (the threshold
-    :math:`\lambda |\mathcal{O}| / 2` because the loss is divided by
-    :math:`|\mathcal{O}|`). Each step does not increase the objective. It stops when
-    the fitted matrix :math:`F = \hat L + \hat\Gamma 1^\top + 1 \hat\Delta^\top`
-    changes by less than ``tol`` relative, :math:`\lVert F_{new} - F_{old} \rVert_F /
-    \max(1, \lVert F_{new} \rVert_F) <` ``tol``, or after ``maxit`` iterations
-    (``conv`` is then ``FALSE``). Each iteration costs one SVD, :math:`O(N T \min(N,
-    T))`.
+    others, and :math:`\mathcal{S}_s(A) = U \max(\Sigma - s, 0) V^\top` for the singular value
+    decomposition :math:`A = U \Sigma V^\top` (the threshold :math:`\lambda |\mathcal{O}| / 2`
+    because the loss is divided by :math:`|\mathcal{O}|`). Each step does not increase
+    the objective. It stops when the fitted matrix
+    :math:`F = \hat L + \hat\Gamma 1^\top + 1 \hat\Delta^\top` changes by less than ``tol``
+    relative, :math:`\lVert F_{new} - F_{old} \rVert_F / \max(1, \lVert F_{new} \rVert_F) <`
+    ``tol``, or after ``maxit`` iterations (``conv`` is then ``FALSE``). Each iteration
+    costs one SVD, :math:`O(N T \min(N, T))`.
 
     **Choice of the penalty**
 
-    Without ``lam``: :math:`\lambda_{max} = 2 \sigma_1\{P_{\mathcal{O}}(Y -
-    \hat\Gamma^0 1^\top - 1 \hat\Delta^{0\top})\} / |\mathcal{O}|`, :math:`\sigma_1`
-    the largest singular value and :math:`\hat\Gamma^0, \hat\Delta^0` the effects
-    fitted with :math:`L = 0`, the smallest penalty at which :math:`L = 0` solves the
-    problem for those effects; the grid is ``nlam`` values from :math:`\lambda_{max}`
-    to :math:`\lambda_{max}/100`, equally spaced on the log scale (a smaller penalty is
-    reached by giving ``lam``; the iterations slow down as it falls). The cells of
-    :math:`\mathcal{O}`, taken time by time and unit by unit within a time (sorted),
-    are dealt at random (seed ``seed``) into ``nfold`` folds; for each fold the
-    estimator is fitted on the other cells along the grid (each fit starting from the
-    previous one) and the mean squared error of :math:`Y_{it} - \hat Y_{it}(0)` on the
-    fold's cells recorded; the penalty with the least root mean of these errors over
-    the folds is refitted on all of :math:`\mathcal{O}`. A unit or time with no cell
-    left in a fold's training cells takes the mean effect of the others in that fit.
+    Without ``lam``:
+    :math:`\lambda_{max} = 2 \sigma_1\{P_{\mathcal{O}}(Y - \hat\Gamma^0 1^\top - 1 \hat\Delta^{0\top})\} / |\mathcal{O}|`,
+    :math:`\sigma_1` the largest singular value and :math:`\hat\Gamma^0, \hat\Delta^0`
+    the effects fitted with :math:`L = 0`, the smallest penalty at which :math:`L = 0`
+    solves the problem for those effects; the grid is ``nlam`` values from
+    :math:`\lambda_{max}` to :math:`\lambda_{max}/100`, equally spaced on the log scale
+    (a smaller penalty is reached by giving ``lam``; the iterations slow down as it
+    falls). The cells of :math:`\mathcal{O}`, taken time by time and unit by unit
+    within a time (sorted), are dealt at random (seed ``seed``) into ``nfold`` folds;
+    for each fold the estimator is fitted on the other cells along the grid (each fit
+    starting from the previous one) and the mean squared error of
+    :math:`Y_{it} - \hat Y_{it}(0)` on the fold's cells recorded; the penalty with the
+    least root mean of these errors over the folds is refitted on all of
+    :math:`\mathcal{O}`. A unit or time with no cell left in a fold's training cells
+    takes the mean effect of the others in that fit.
 
     **Assumptions**
 
     The imputation is unbiased when the untreated outcomes follow the model and the
-    pattern of treatment is unrelated to :math:`\varepsilon` given :math:`L, \Gamma,
-    \Delta` (the treatment may depend on the latent factors in :math:`L`); the paper
-    bounds the error of :math:`\hat L` when the untreated cells are numerous enough and
-    not too concentrated. With few untreated cells in the rows and columns of the
-    treated cells the imputation extrapolates.
+    pattern of treatment is unrelated to :math:`\varepsilon` given
+    :math:`L, \Gamma, \Delta` (the treatment may depend on the latent factors in
+    :math:`L`); the paper bounds the error of :math:`\hat L` when the untreated cells
+    are numerous enough and not too concentrated. With few untreated cells in the rows
+    and columns of the treated cells the imputation extrapolates.
 
     **References**
 

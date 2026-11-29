@@ -126,11 +126,11 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` are taken as independent draws of a pair (actual
-    class :math:`Y`, forecast class :math:`\hat Y`) with values in the classes
-    :math:`1, \dots, K`; the forecasts are fixed functions of the cases (the tool is
-    not refitted). The table is :math:`n_{ab} = \#\{i: Y_i = a, \hat Y_i = b\}`, rows
-    the actual class and columns the forecast, with margins :math:`n_{a\cdot}`,
+    Cases :math:`i = 1, \dots, n` are taken as independent draws of a pair (actual class
+    :math:`Y`, forecast class :math:`\hat Y`) with values in the classes
+    :math:`1, \dots, K`; the forecasts are fixed functions of the cases (the tool is not
+    refitted). The table is :math:`n_{ab} = \#\{i: Y_i = a, \hat Y_i = b\}`, rows the actual
+    class and columns the forecast, with margins :math:`n_{a\cdot}`,
     :math:`n_{\cdot b}`. The estimands and their estimators (sample proportions) are,
     for class :math:`a`,
 
@@ -138,12 +138,12 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
 
        \begin{aligned} \mathrm{base}_a &= \Pr(Y = a), & \widehat{\mathrm{base}}_a &= n_{a\cdot} / n, \\ \mathrm{use}_a &= \Pr(\hat Y = a), & \widehat{\mathrm{use}}_a &= n_{\cdot a} / n, \\ \mathrm{cacc}_a &= \Pr(\hat Y = a \mid Y = a), & \widehat{\mathrm{cacc}}_a &= n_{aa} / n_{a\cdot}, \\ \mathrm{facc}_a &= \Pr(Y = a \mid \hat Y = a), & \widehat{\mathrm{facc}}_a &= n_{aa} / n_{\cdot a}, \end{aligned}
 
-    with :math:`\mathrm{cerr}_a = 1 - \mathrm{cacc}_a` and :math:`\mathrm{ferr}_a = 1 -
-    \mathrm{facc}_a`. With two classes, negative (first) and positive (second),
-    ``cerr`` of the negative class is the false positive rate, ``cerr`` of the positive
-    class the false negative rate, ``cacc`` the specificity and the sensitivity, and
-    ``facc`` the negative and the positive predictive value. Overall,
-    :math:`\mathrm{acc} = \sum_a n_{aa} / n` and ``err`` is its complement.
+    with :math:`\mathrm{cerr}_a = 1 - \mathrm{cacc}_a` and
+    :math:`\mathrm{ferr}_a = 1 - \mathrm{facc}_a`. With two classes, negative (first) and
+    positive (second), ``cerr`` of the negative class is the false positive rate,
+    ``cerr`` of the positive class the false negative rate, ``cacc`` the specificity
+    and the sensitivity, and ``facc`` the negative and the positive predictive value.
+    Overall, :math:`\mathrm{acc} = \sum_a n_{aa} / n` and ``err`` is its complement.
 
     **Error ratios (implied relative costs)**
 
@@ -193,28 +193,28 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
     With two classes it is false positives per true positive. The identity is the
     ceiling Berk and Hyatt (2015) point to: a tool tuned to accept :math:`r` false
     positives for each true positive cannot have a forecasting accuracy of the positive
-    class above :math:`1 / (1 + r)` (one third for :math:`r = 2`), whatever the
-    learner. ``fpt`` is ``Inf`` for a class forecast but never rightly, ``NaN`` for one
-    never forecast.
+    class above :math:`1 / (1 + r)` (one third for :math:`r = 2`), whatever the learner.
+    ``fpt`` is ``Inf`` for a class forecast but never rightly, ``NaN`` for one never
+    forecast.
 
     **Intervals**
 
-    With ``nboot = 0``, each proportion :math:`x / m` above (``base``, ``use``,
-    ``cacc``, ``facc``, ``acc``) has the Wilson (1927) score interval at normal
-    quantile :math:`z = \Phi^{-1}((1 + \mathrm{level}) / 2)`:
+    With ``nboot = 0``, each proportion :math:`x / m` above (``base``, ``use``, ``cacc``,
+    ``facc``, ``acc``) has the Wilson (1927) score interval at normal quantile
+    :math:`z = \Phi^{-1}((1 + \mathrm{level}) / 2)`:
 
     .. math::
 
        \frac{x + z^2 / 2}{m + z^2} \pm \frac{z}{m + z^2} \sqrt{\frac{x (m - x)}{m} + \frac{z^2}{4}},
 
-    the set of :math:`p` with :math:`(x - m p)^2 \le z^2 m p (1 - p)`; for ``cacc`` and
-    ``facc`` it is conditional on the margin :math:`m`. The ratio :math:`r_{ab}` is the
-    odds :math:`\pi / (1 - \pi)` of :math:`\pi = n_{ab} / (n_{ab} + n_{ba})`, a
-    binomial proportion given the number of errors of the pair: its limits are the odds
-    of the Wilson limits of :math:`\pi`. The skills and the loss have no interval
-    (``NaN``). A difference between a group and the base group has Newcombe's (1998)
-    hybrid score interval (his method 10): with :math:`(l_1, u_1)`, :math:`(l_2, u_2)`
-    the Wilson limits of the two proportions :math:`p_1`, :math:`p_2`,
+    the set of :math:`p` with :math:`(x - m p)^2 \le z^2 m p (1 - p)`; for ``cacc`` and ``facc``
+    it is conditional on the margin :math:`m`. The ratio :math:`r_{ab}` is the odds
+    :math:`\pi / (1 - \pi)` of :math:`\pi = n_{ab} / (n_{ab} + n_{ba})`, a binomial proportion
+    given the number of errors of the pair: its limits are the odds of the Wilson
+    limits of :math:`\pi`. The skills and the loss have no interval (``NaN``). A
+    difference between a group and the base group has Newcombe's (1998) hybrid score
+    interval (his method 10): with :math:`(l_1, u_1)`, :math:`(l_2, u_2)` the Wilson
+    limits of the two proportions :math:`p_1`, :math:`p_2`,
 
     .. math::
 
@@ -226,8 +226,8 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
     With ``nboot > 0``, all intervals (the skills and the loss included) are percentile
     bootstrap intervals (Efron and Tibshirani 1993): the cases of each group are
     resampled with replacement ``nboot`` times, separately by group (group sizes
-    fixed), every statistic is recomputed, and the limits are the :math:`(1 -
-    \mathrm{level}) / 2` and :math:`(1 + \mathrm{level}) / 2` quantiles (type 7 of
+    fixed), every statistic is recomputed, and the limits are the
+    :math:`(1 - \mathrm{level}) / 2` and :math:`(1 + \mathrm{level}) / 2` quantiles (type 7 of
     ``stats::quantile()``) of the finite replicates; for a ratio the quantiles are
     taken of :math:`\pi` and turned into odds. Resampling cases is drawing the
     :math:`K^2` cell counts from a multinomial distribution with the observed shares,
@@ -387,14 +387,14 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` are independent draws of a score :math:`S` and an
-    outcome :math:`Y \in \{0, 1\}` (1 the event the tool is meant to forecast). The
-    rule with cut :math:`c` flags :math:`\hat Y_c = 1\{S > c\}`, with counts
-    :math:`TP(c)`, :math:`FP(c)`, :math:`TN(c)`, :math:`FN(c)` and use rate :math:`u(c)
-    = (TP(c) + FP(c)) / n`. Let :math:`R_{fn}` and :math:`R_{fp}` be the costs of a
-    false negative and of a false positive and :math:`r = R_{fn} / R_{fp}` (``ratio``).
-    The candidate cuts are :math:`-\infty` (flag every case) and each distinct score
-    (the largest flags none): every rule of this form on these cases is among them.
+    Cases :math:`i = 1, \dots, n` are independent draws of a score :math:`S` and an outcome
+    :math:`Y \in \{0, 1\}` (1 the event the tool is meant to forecast). The rule with cut
+    :math:`c` flags :math:`\hat Y_c = 1\{S > c\}`, with counts :math:`TP(c)`, :math:`FP(c)`,
+    :math:`TN(c)`, :math:`FN(c)` and use rate :math:`u(c) = (TP(c) + FP(c)) / n`. Let
+    :math:`R_{fn}` and :math:`R_{fp}` be the costs of a false negative and of a false
+    positive and :math:`r = R_{fn} / R_{fp}` (``ratio``). The candidate cuts are
+    :math:`-\infty` (flag every case) and each distinct score (the largest flags none):
+    every rule of this form on these cases is among them.
 
     **The four choices**
 
@@ -406,8 +406,8 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
 
        \hat c = \arg\min_c \left| \log \frac{FP(c)}{FN(c)} - \log r \right|
 
-    over the candidates with :math:`FP(c) > 0` and :math:`FN(c) > 0`. :math:`FP(c) /
-    FN(c)` does not increase with :math:`c`, so the minimum is where the ratio crosses
+    over the candidates with :math:`FP(c) > 0` and :math:`FN(c) > 0`. :math:`FP(c) / FN(c)`
+    does not increase with :math:`c`, so the minimum is where the ratio crosses
     :math:`r`.
 
     ``mthd = "cost"`` takes the cut of least total cost on these cases,
@@ -418,9 +418,9 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
 
     the empirical risk minimiser under the loss :math:`R_{fp} = 1`, :math:`R_{fn} = r`.
 
-    ``mthd = "bayes"`` uses no outcomes: for a calibrated probability :math:`S = \Pr(Y
-    = 1 \mid X)`, flagging costs :math:`(1 - S) R_{fp}` in expectation and not flagging
-    :math:`S R_{fn}`, so the cost-minimising rule flags when
+    ``mthd = "bayes"`` uses no outcomes: for a calibrated probability
+    :math:`S = \Pr(Y = 1 \mid X)`, flagging costs :math:`(1 - S) R_{fp}` in expectation and not
+    flagging :math:`S R_{fn}`, so the cost-minimising rule flags when
 
     .. math::
 
@@ -430,8 +430,8 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     ``"cost"`` cut far from it says the score is not calibrated (see ``rskval()``,
     ``plotcal()``).
 
-    With ``ratio = NULL``, the cut is the lowest one that meets the cap (``mthd`` is
-    then ``"cap"``): :math:`\hat c = \min\{c: u(c) \le \mathrm{cap}\}`.
+    With ``ratio = NULL``, the cut is the lowest one that meets the cap (``mthd`` is then
+    ``"cap"``): :math:`\hat c = \min\{c: u(c) \le \mathrm{cap}\}`.
 
     With both ``ratio`` and ``cap``, the choice is made among the candidates with
     :math:`u(c) \le \mathrm{cap}` (for ``"bayes"``: the lowest such cut at or above
@@ -442,28 +442,28 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     **The table at the cut**
 
     For all cases and for each group, at the one cut :math:`\hat c`: :math:`u`,
-    :math:`tpr = TP / (TP + FN)`, :math:`fpr = FP / (FP + TN)`, :math:`ppv = TP / (TP +
-    FP)`, :math:`npv = TN / (TN + FN)`, :math:`fpfn = FP / FN` (the cost ratio the
-    table implies), :math:`fpt = FP / TP` (false positives per true positive;
-    :math:`ppv = 1 / (1 + fpt)`, the ceiling of Berk and Hyatt 2015) and the cost per
-    case in units of one false positive,
+    :math:`tpr = TP / (TP + FN)`, :math:`fpr = FP / (FP + TN)`, :math:`ppv = TP / (TP + FP)`,
+    :math:`npv = TN / (TN + FN)`, :math:`fpfn = FP / FN` (the cost ratio the table implies),
+    :math:`fpt = FP / TP` (false positives per true positive; :math:`ppv = 1 / (1 + fpt)`, the
+    ceiling of Berk and Hyatt 2015) and the cost per case in units of one false
+    positive,
 
     .. math::
 
        \mathrm{loss} = \frac{FP + r \, FN}{n}
 
-    (:math:`r = 1` when ``ratio`` is ``NULL``). The same cut applies to every group;
-    cuts that differ by group are ``eqthr()``.
+    (:math:`r = 1` when ``ratio`` is ``NULL``). The same cut applies to every group; cuts
+    that differ by group are ``eqthr()``.
 
     **Uncertainty**
 
-    With ``nboot > 0`` the cases are resampled with replacement ``nboot`` times; in
-    each resample the cut is chosen again by the same rule (among the scores of that
+    With ``nboot > 0`` the cases are resampled with replacement ``nboot`` times; in each
+    resample the cut is chosen again by the same rule (among the scores of that
     resample) and its table recomputed, so the intervals include the uncertainty of the
-    choice. Limits are percentile limits (quantile type 7 at :math:`(1 \mp
-    \mathrm{level}) / 2`) of the finite replicates (for the cut itself, which moves
-    over the scores, the order statistics: quantile type 1); ``fpfn`` and ``fpt`` take
-    the limits of the shares :math:`FP / (FP + FN)` and :math:`FP / (FP + TP)`, turned
+    choice. Limits are percentile limits (quantile type 7 at
+    :math:`(1 \mp \mathrm{level}) / 2`) of the finite replicates (for the cut itself, which
+    moves over the scores, the order statistics: quantile type 1); ``fpfn`` and ``fpt``
+    take the limits of the shares :math:`FP / (FP + FN)` and :math:`FP / (FP + TP)`, turned
     into odds. A resample in which no cut qualifies is left out. The percentile
     interval of a cut is a description of its sampling variation: the cut is a
     non-smooth functional (it moves over the observed scores), for which bootstrap
@@ -599,8 +599,8 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
        p_g = \frac{\sum_{i: g_i = g} w_i y_i}{\sum_{i: g_i = g} w_i},
 
     estimating :math:`\Pr(Y = 1 \mid G = g)`. The target :math:`p^*` is the pooled rate
-    :math:`\sum_i w_i y_i / \sum_i w_i` (the default), the rate of the group ``ref``,
-    or the number ``target``.
+    :math:`\sum_i w_i y_i / \sum_i w_i` (the default), the rate of the group ``ref``, or the
+    number ``target``.
 
     **The weights**
 
@@ -618,9 +618,9 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
        \sum_{i: g_i = g} w_i^* = W_g p_g \frac{p^*}{p_g} + W_g (1 - p_g) \frac{1 - p^*}{1 - p_g} = W_g, \qquad \frac{\sum_{i: g_i = g} w_i^* y_i}{\sum_{i: g_i = g} w_i^*} = p^*,
 
     with :math:`W_g` the group's total prior weight. With the pooled target, the factor
-    is :math:`\Pr(G = g) \Pr(Y = y) / \Pr(G = g, Y = y)` in sample shares, the
-    reweighing of Kamiran and Calders (2012). Example: a group with base rate 0.4 moved
-    to 0.2 has factors 0.5 for its positives and 4/3 for its negatives.
+    is :math:`\Pr(G = g) \Pr(Y = y) / \Pr(G = g, Y = y)` in sample shares, the reweighing of
+    Kamiran and Calders (2012). Example: a group with base rate 0.4 moved to 0.2 has
+    factors 0.5 for its positives and 4/3 for its negatives.
 
     Unequal weights cost precision. ``ess`` is Kish's effective sample size of each
     group after weighting,
@@ -782,19 +782,18 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` have a score :math:`s_i` (higher meaning higher
-    risk), a group :math:`g_i` and, unless ``crit = "use"``, an outcome :math:`y_i \in
-    \{0, 1\}`. In group :math:`g` the rule :math:`(t_g, q_g)` flags case :math:`i` with
-    probability
+    Cases :math:`i = 1, \dots, n` have a score :math:`s_i` (higher meaning higher risk), a
+    group :math:`g_i` and, unless ``crit = "use"``, an outcome :math:`y_i \in \{0, 1\}`. In
+    group :math:`g` the rule :math:`(t_g, q_g)` flags case :math:`i` with probability
 
     .. math::
 
        \pi_i = \mathbf{1}\{s_i > t_g\} + q_g\, \mathbf{1}\{s_i = t_g\}, \qquad 0 \le q_g < 1.
 
     Its rates are expectations over that randomisation, computed exactly (no draw is
-    made): with :math:`TP_g = \sum_{i \in g} \pi_i y_i`, :math:`FP_g = \sum_{i \in g}
-    \pi_i (1 - y_i)`, :math:`P_g` and :math:`N_g` the numbers of positive and negative
-    cases and :math:`n_g` the group size,
+    made): with :math:`TP_g = \sum_{i \in g} \pi_i y_i`,
+    :math:`FP_g = \sum_{i \in g} \pi_i (1 - y_i)`, :math:`P_g` and :math:`N_g` the numbers of
+    positive and negative cases and :math:`n_g` the group size,
 
     .. math::
 
@@ -805,9 +804,9 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     Write :math:`R_g` for the reference count of the criterion (:math:`FP_g`,
     :math:`TP_g` or :math:`TP_g + FP_g`) and :math:`M_g` for its denominator
     (:math:`N_g`, :math:`P_g` or :math:`n_g`). With the distinct scores of the group
-    :math:`u_1 > \dots > u_m`, the rules :math:`(u_j, q)`, :math:`q \in [0, 1]`, form a
-    path from "flag nobody" to "flag everybody" along which :math:`TP_g`, :math:`FP_g`
-    and :math:`R_g` are non-decreasing and linear in :math:`q`. For the target rate
+    :math:`u_1 > \dots > u_m`, the rules :math:`(u_j, q)`, :math:`q \in [0, 1]`, form a path
+    from "flag nobody" to "flag everybody" along which :math:`TP_g`, :math:`FP_g` and
+    :math:`R_g` are non-decreasing and linear in :math:`q`. For the target rate
     :math:`\rho_g` the rule chosen is a point of this path with
 
     .. math::
@@ -820,12 +819,11 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     (the fewest false positives at that true positive rate). Among rules that flag by
     the score within a group these maximise :math:`TP_g` at the stated
     :math:`\mathrm{fpr}_g` and minimise :math:`FP_g` at the stated
-    :math:`\mathrm{tpr}_g`. A point at a vertex is reported with :math:`q_g = 0` and
-    the next lower distinct score as cut (:math:`t_g = -\infty` when everybody is
-    flagged). With ``crit = "use"`` and integer quotas :math:`\rho_g n_g` and no tied
-    scores at the boundary, the rule flags exactly the :math:`\rho_g n_g` highest
-    scores of the group, as the constrained reranking of Kleinberg et al. (2018, Table
-    VII) does.
+    :math:`\mathrm{tpr}_g`. A point at a vertex is reported with :math:`q_g = 0` and the
+    next lower distinct score as cut (:math:`t_g = -\infty` when everybody is flagged).
+    With ``crit = "use"`` and integer quotas :math:`\rho_g n_g` and no tied scores at the
+    boundary, the rule flags exactly the :math:`\rho_g n_g` highest scores of the group,
+    as the constrained reranking of Kleinberg et al. (2018, Table VII) does.
 
     The target is one rate for every group or one per group. Left out, it is the rate
     of the common rule :math:`s_i > c` (``cut``) over all cases pooled, so that the new
@@ -834,36 +832,35 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     **Equal opportunity and equalised odds at least cost**
 
     With ``crit = "opp"`` or ``"odds"`` the target is not stated but chosen. In group
-    :math:`g`, the ROC points of the cuts, :math:`(f_{gj}, t_{gj}) = (FP_{gj} / N_g,
-    TP_{gj} / P_g)` for the rules flagging the :math:`j` highest distinct scores
-    (:math:`j = 0` flags nobody, the last everybody), span a convex hull :math:`H_g`; a
-    rule that draws one of these cuts at random with probabilities :math:`w_{gj}`
-    attains every point of :math:`H_g` and nothing else among rules that use the score
-    and the group only through cuts. The expected cost of rates :math:`(f_g, t_g)` in
-    every group is
+    :math:`g`, the ROC points of the cuts,
+    :math:`(f_{gj}, t_{gj}) = (FP_{gj} / N_g, TP_{gj} / P_g)` for the rules flagging the
+    :math:`j` highest distinct scores (:math:`j = 0` flags nobody, the last everybody),
+    span a convex hull :math:`H_g`; a rule that draws one of these cuts at random with
+    probabilities :math:`w_{gj}` attains every point of :math:`H_g` and nothing else
+    among rules that use the score and the group only through cuts. The expected cost
+    of rates :math:`(f_g, t_g)` in every group is
 
     .. math::
 
        C = \sum_g \left[ N_g f_g + \lambda P_g (1 - t_g) \right],
 
-    with :math:`\lambda` = ``ratio``. Equalised odds asks for a common point :math:`(f,
-    t) \in \bigcap_g H_g`, and then :math:`C = N f + \lambda P (1 - t)`: since each
-    hull contains the diagonal and lies between its lower hull :math:`L_g` and upper
-    hull :math:`U_g`, the intersection is :math:`\{(f, t): \max_g L_g(f) \le t \le
-    \min_g U_g(f)\}` for every :math:`f \in [0, 1]`, so the best point is :math:`t =
-    U(f) = \min_g U_g(f)` with :math:`f` minimising :math:`N f - \lambda P U(f)`, a
-    convex piecewise-linear function whose breaks are the abscissae of the hull
-    vertices and of the crossings of two groups' upper hulls: all of them are
-    evaluated, and the result is the exact optimum of the linear programme of Hardt,
-    Price and Srebro (2016) on the empirical hulls, found without a solver. A group
-    whose upper hull passes through the point mixes two adjacent vertices; any other
-    mixes its upper and lower hull at :math:`f` (at most four cuts). Equal opportunity
-    asks only for a common :math:`t`: each group then takes the least :math:`f_g` on
-    its upper hull at :math:`t`, the total :math:`\sum_g N_g f_g(t) + \lambda P (1 -
-    t)` is convex and piecewise linear in :math:`t` with breaks at the ordinates of the
-    upper hull vertices, all of which are evaluated. Ties go to the smallest :math:`f`
-    (odds) or :math:`t` (opp). The mixture reported is one of possibly several that
-    give the same rates.
+    with :math:`\lambda` = ``ratio``. Equalised odds asks for a common point
+    :math:`(f, t) \in \bigcap_g H_g`, and then :math:`C = N f + \lambda P (1 - t)`: since each hull
+    contains the diagonal and lies between its lower hull :math:`L_g` and upper hull
+    :math:`U_g`, the intersection is :math:`\{(f, t): \max_g L_g(f) \le t \le \min_g U_g(f)\}`
+    for every :math:`f \in [0, 1]`, so the best point is :math:`t = U(f) = \min_g U_g(f)` with
+    :math:`f` minimising :math:`N f - \lambda P U(f)`, a convex piecewise-linear function
+    whose breaks are the abscissae of the hull vertices and of the crossings of two
+    groups' upper hulls: all of them are evaluated, and the result is the exact optimum
+    of the linear programme of Hardt, Price and Srebro (2016) on the empirical hulls,
+    found without a solver. A group whose upper hull passes through the point mixes two
+    adjacent vertices; any other mixes its upper and lower hull at :math:`f` (at most
+    four cuts). Equal opportunity asks only for a common :math:`t`: each group then
+    takes the least :math:`f_g` on its upper hull at :math:`t`, the total
+    :math:`\sum_g N_g f_g(t) + \lambda P (1 - t)` is convex and piecewise linear in :math:`t`
+    with breaks at the ordinates of the upper hull vertices, all of which are
+    evaluated. Ties go to the smallest :math:`f` (odds) or :math:`t` (opp). The mixture
+    reported is one of possibly several that give the same rates.
 
     ``cost`` gives, per case, the expected cost of the rule (``con``), the cost of each
     group's own least-cost cut (``unc``, a vertex of its path) and their difference
@@ -871,19 +868,19 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
 
     **The tables**
 
-    ``tab`` (the rule by group) and ``tab0`` (the common cut, :math:`\pi_i =
-    \mathbf{1}\{s_i > c\}`) give for each group, in expected counts: ``n``, ``base``,
-    ``use``, ``tpr``, ``fpr``, ``fnr``, ``ppv``, ``npv``, ``fpfn`` (false positives
-    over false negatives), ``fnn`` (false negatives per case of the group: with
-    flagging meaning detention, the failures among those released per case heard, the
-    "crime rate" of Kleinberg et al. 2018) and ``acc``; with ``crit = "use"`` and no
+    ``tab`` (the rule by group) and ``tab0`` (the common cut,
+    :math:`\pi_i = \mathbf{1}\{s_i > c\}`) give for each group, in expected counts: ``n``,
+    ``base``, ``use``, ``tpr``, ``fpr``, ``fnr``, ``ppv``, ``npv``, ``fpfn`` (false
+    positives over false negatives), ``fnn`` (false negatives per case of the group:
+    with flagging meaning detention, the failures among those released per case heard,
+    the "crime rate" of Kleinberg et al. 2018) and ``acc``; with ``crit = "use"`` and no
     ``y``, only ``n`` and ``use``. These are the measures of ``cnftab()`` and
     ``eqbase()`` for two classes.
 
     **Assumptions and what the rule means**
 
-    The score is taken as given; nothing is refitted. A randomised rule (:math:`q_g >
-    0`) treats cases with the same score differently by chance; Berk (2019, sec. 6.4)
+    The score is taken as given; nothing is refitted. A randomised rule (:math:`q_g > 0`)
+    treats cases with the same score differently by chance; Berk (2019, sec. 6.4)
     cautions that equalising one rate moves others (compare ``tab`` with ``tab0``) and
     that different cuts by group is itself unequal treatment by group. The rates are
     those of the cases given: on training cases they are optimistic; set the cuts on
@@ -1020,14 +1017,14 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` have a score :math:`s_i`, an outcome :math:`y_i \in
-    \{0, 1\}` and a group :math:`g_i \in \{1, \dots, G\}`. A rule gives each group a
-    cut :math:`t_g` and a probability :math:`q_g \in [0, 1)` and flags case :math:`i`
-    with probability :math:`\pi_i = \mathbf{1}\{s_i > t_{g_i}\} + q_{g_i}
-    \mathbf{1}\{s_i = t_{g_i}\}`, as in ``eqthr()``. Its expected counts are :math:`FP
-    = \sum_i \pi_i (1 - y_i)` and :math:`FN = \sum_i (1 - \pi_i) y_i`, and the rate
-    :math:`r_g` of group :math:`g` is its false positive rate, true positive rate or
-    share flagged (``crit``).
+    Cases :math:`i = 1, \dots, n` have a score :math:`s_i`, an outcome
+    :math:`y_i \in \{0, 1\}` and a group :math:`g_i \in \{1, \dots, G\}`. A rule gives each
+    group a cut :math:`t_g` and a probability :math:`q_g \in [0, 1)` and flags case
+    :math:`i` with probability
+    :math:`\pi_i = \mathbf{1}\{s_i > t_{g_i}\} + q_{g_i} \mathbf{1}\{s_i = t_{g_i}\}`, as in
+    ``eqthr()``. Its expected counts are :math:`FP = \sum_i \pi_i (1 - y_i)` and
+    :math:`FN = \sum_i (1 - \pi_i) y_i`, and the rate :math:`r_g` of group :math:`g` is its
+    false positive rate, true positive rate or share flagged (``crit``).
 
     **The frontier**
 
@@ -1039,17 +1036,18 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
        L(\delta) = \min_{(t_g, q_g)_g} \frac{FP + \lambda FN}{n} \quad \text{subject to} \quad \max_g r_g - \min_g r_g \le \delta.
 
     The constraint holds exactly when every :math:`r_g` lies in a common window
-    :math:`[a, a + \delta]`; for fixed :math:`a` the problem separates by group. In
-    each group the rules form a path in order of decreasing cut along which the counts
-    are piecewise linear (linear in :math:`q` between two distinct scores), so the
-    least cost of a group over a window is reached at a vertex of the path inside it or
-    at the first point of rate :math:`a` or the last of rate :math:`a + \delta`.
-    Between two consecutive values of :math:`a` at which some group's vertex rate
-    equals :math:`a` or :math:`a + \delta`, each group's least cost is the minimum of
-    constants and of functions linear in :math:`a`, hence concave, and so is their sum:
-    the minimum over :math:`a` is attained at one of those values (or at 0 or :math:`1 - \delta`), which are all searched. The result is the exact minimum over this class
-    of rules, not an approximation. ``acc`` is :math:`1 - (FP + FN) / n` of the rule
-    found; with :math:`\lambda = 1`, :math:`L(\delta) = 1 - \mathrm{acc}`.
+    :math:`[a, a + \delta]`; for fixed :math:`a` the problem separates by group. In each
+    group the rules form a path in order of decreasing cut along which the counts are
+    piecewise linear (linear in :math:`q` between two distinct scores), so the least
+    cost of a group over a window is reached at a vertex of the path inside it or at
+    the first point of rate :math:`a` or the last of rate :math:`a + \delta`. Between two
+    consecutive values of :math:`a` at which some group's vertex rate equals :math:`a`
+    or :math:`a + \delta`, each group's least cost is the minimum of constants and of
+    functions linear in :math:`a`, hence concave, and so is their sum: the minimum over
+    :math:`a` is attained at one of those values (or at 0 or :math:`1 - \delta`), which
+    are all searched. The result is the exact minimum over this class of rules, not an
+    approximation. ``acc`` is :math:`1 - (FP + FN) / n` of the rule found; with
+    :math:`\lambda = 1`, :math:`L(\delta) = 1 - \mathrm{acc}`.
 
     The grid defaults to 11 equally spaced values from 0 to :math:`\delta_0`, the gap
     of the unconstrained rules (each group's least-cost rule on its own);
@@ -1062,10 +1060,10 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     group's own least-cost cut (a vertex of its path, the first on ties); ``single``,
     the one cut on all cases of least total cost (the cut that flags fewest on ties);
     ``parity``, equal shares flagged at least cost among rules with one cut per group
-    and a probability at the cut (the frontier above at :math:`\delta = 0` with ``crit
-    = "use"``); ``opp`` and ``odds``, the least-cost randomised rules over the groups'
-    ROC hulls of ``eqthr()``. ``diff`` is each policy's cost minus that of ``maxutil``.
-    When a group lacks an outcome, ``pol`` and ``tot`` are ``NULL``.
+    and a probability at the cut (the frontier above at :math:`\delta = 0` with
+    ``crit = "use"``); ``opp`` and ``odds``, the least-cost randomised rules over the
+    groups' ROC hulls of ``eqthr()``. ``diff`` is each policy's cost minus that of
+    ``maxutil``. When a group lacks an outcome, ``pol`` and ``tot`` are ``NULL``.
 
     **Algorithm**
 
@@ -1207,12 +1205,13 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
 
     **Setting and notation**
 
-    Cases :math:`i = 1, \dots, n` have predictors :math:`x_i \in \mathbb{R}^d`
-    (typically 0/1 indicators) and outcome :math:`y_i \in \{0, 1\}`; :math:`m_i = 2 y_i - 1`. A scoring system is an integer intercept :math:`b \in \{-B, \dots, B\}`
-    (``imax``) and integer points :math:`\lambda_j \in \{-C, \dots, C\}` (``cmax``)
-    with :math:`\lVert \lambda \rVert_0 \le k` (``size``); the score of case :math:`i`
-    is :math:`z_i = b + x_i^\top \lambda`. Case weights are :math:`w_i = w_+`
-    (``wpos``) for :math:`y_i = 1` and 1 otherwise.
+    Cases :math:`i = 1, \dots, n` have predictors :math:`x_i \in \mathbb{R}^d` (typically 0/1
+    indicators) and outcome :math:`y_i \in \{0, 1\}`; :math:`m_i = 2 y_i - 1`. A scoring system
+    is an integer intercept :math:`b \in \{-B, \dots, B\}` (``imax``) and integer points
+    :math:`\lambda_j \in \{-C, \dots, C\}` (``cmax``) with
+    :math:`\lVert \lambda \rVert_0 \le k` (``size``); the score of case :math:`i` is
+    :math:`z_i = b + x_i^\top \lambda`. Case weights are :math:`w_i = w_+` (``wpos``) for
+    :math:`y_i = 1` and 1 otherwise.
 
     **The problem**
 
@@ -1220,11 +1219,11 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
 
        \min_{b, \lambda} \; \frac{1}{n} \sum_{i=1}^n w_i\, \ell(m_i z_i) + c_0 \lVert \lambda \rVert_0,
 
-    with :math:`\ell(v) = \log(1 + e^{-v})` for ``loss = "logistic"`` (the predicted
-    risk of a score :math:`z` is then :math:`1 / (1 + e^{-z})`) and :math:`\ell(v) =
-    \mathbf{1}\{v \le 0\}` for ``loss = "01"`` (a score of 0 counts as an error for
-    either outcome, as in SLIM; the forecast is positive when :math:`z_i > 0`). The
-    intercept is not charged. ``loss`` in the result is the first term, ``obj`` the
+    with :math:`\ell(v) = \log(1 + e^{-v})` for ``loss = "logistic"`` (the predicted risk of
+    a score :math:`z` is then :math:`1 / (1 + e^{-z})`) and
+    :math:`\ell(v) = \mathbf{1}\{v \le 0\}` for ``loss = "01"`` (a score of 0 counts as an
+    error for either outcome, as in SLIM; the forecast is positive when :math:`z_i > 0`).
+    The intercept is not charged. ``loss`` in the result is the first term, ``obj`` the
     whole objective.
 
     **Exact search**
@@ -1235,12 +1234,11 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
 
        N = (2B + 1) \sum_{s=0}^{\min(k, d)} \binom{d}{s} (2C)^s
 
-    is at most ``maxenum`` (or ``exact = TRUE``), every candidate is evaluated:
-    supports in increasing size (in the order of ``utils::combn()``), the non-zero
-    values of each, the intercept. The result is a global optimum (``mthd = "enum"``,
-    ``lower = obj``, ``gap = 0``). Ties within a relative :math:`10^{-12}` go to the
-    least :math:`|b| + \sum_j |\lambda_j|`, then to the first enumerated. Time is
-    :math:`O(nN)`.
+    is at most ``maxenum`` (or ``exact = TRUE``), every candidate is evaluated: supports
+    in increasing size (in the order of ``utils::combn()``), the non-zero values of
+    each, the intercept. The result is a global optimum (``mthd = "enum"``,
+    ``lower = obj``, ``gap = 0``). Ties within a relative :math:`10^{-12}` go to the least
+    :math:`|b| + \sum_j |\lambda_j|`, then to the first enumerated. Time is :math:`O(nN)`.
 
     **Heuristic search and its bound**
 
@@ -1263,9 +1261,9 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
     point and :math:`h_j` its box: valid because :math:`f` is convex, whether or not
     the descent converged, and below the optimum of the integer problem since that
     problem is the relaxation with more constraints and a non-negative charge. ``gap``
-    is :math:`(\mathrm{obj} - L) / \mathrm{obj}`. The 0-1 loss has no convex
-    relaxation: its heuristic starts from the logistic one's rounding and has no bound
-    (``lower`` and ``gap`` are ``NaN``).
+    is :math:`(\mathrm{obj} - L) / \mathrm{obj}`. The 0-1 loss has no convex relaxation:
+    its heuristic starts from the logistic one's rounding and has no bound (``lower``
+    and ``gap`` are ``NaN``).
 
     This is not the lattice cutting-plane algorithm of Ustun and Rudin (2019) nor the
     integer program of SLIM, which need a mixed-integer solver; the heuristic results
@@ -1276,10 +1274,10 @@ def rskslm(x: Any, y: Any, size: Any = 5, cmax: Any = 5, imax: Any = 10, c0: Any
     **Score table, AUC and calibration**
 
     ``tab`` has one row per score value taken by the cases: ``score``, ``n``,
-    ``events``, ``obs`` (the observed share of :math:`y = 1`) and, for the logistic
-    loss, ``risk`` :math:`= 1 / (1 + e^{-z})`. ``auc`` is the Mann-Whitney estimate on
-    the scores (ties count one half); ``ece`` the expected calibration error of Ustun
-    and Rudin (2019),
+    ``events``, ``obs`` (the observed share of :math:`y = 1`) and, for the logistic loss,
+    ``risk`` :math:`= 1 / (1 + e^{-z})`. ``auc`` is the Mann-Whitney estimate on the scores
+    (ties count one half); ``ece`` the expected calibration error of Ustun and Rudin
+    (2019),
 
     .. math::
 
@@ -1408,8 +1406,8 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     taken as independent draws from a population. ``fit`` maps a data set to a model
     :math:`M(D)`; ``perf`` maps a model and a data set to one or more measures
     :math:`P(M, D)` (numbers, a named vector for several). The estimand is the expected
-    performance of :math:`M(D)` on new cases from the population, :math:`\theta =
-    E_{\mathrm{new}}[P(M(D), D_{\mathrm{new}})]`.
+    performance of :math:`M(D)` on new cases from the population,
+    :math:`\theta = E_{\mathrm{new}}[P(M(D), D_{\mathrm{new}})]`.
 
     **The estimator**
 
@@ -1445,12 +1443,12 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
     **Algorithm and conventions**
 
     One call of ``fit`` and ``perf`` on the original data, then for each resample one
-    call of ``fit`` and two of ``perf``: :math:`B + 1` fits in all. A replicate in
-    which ``fit`` or ``perf`` fails, or returns a value that is not finite or of
-    another length, is dropped and counted; all failing is refused; a failure on the
-    original data is that error. The resamples are drawn by the package's C++ core as
-    R's ``sample.int(n, n, TRUE)`` draws them (``R_unif_index()``, rejection sampling,
-    on the Mersenne-Twister), from the session's stream (set from ``seed`` and restored
+    call of ``fit`` and two of ``perf``: :math:`B + 1` fits in all. A replicate in which
+    ``fit`` or ``perf`` fails, or returns a value that is not finite or of another
+    length, is dropped and counted; all failing is refused; a failure on the original
+    data is that error. The resamples are drawn by the package's C++ core as R's
+    ``sample.int(n, n, TRUE)`` draws them (``R_unif_index()``, rejection sampling, on the
+    Mersenne-Twister), from the session's stream (set from ``seed`` and restored
     afterwards when ``seed`` is given), which ``fit`` and ``perf`` also draw from
     between the resamples: the draws R's own ``sample.int()`` made. (With ``RNGkind()``
     not the default, the core draws from its own copy of the default generator, seeded
@@ -1459,11 +1457,12 @@ def optbs(fit: Any, perf: Any, data: Any, nboot: int = 200, seed: Any = None) ->
 
     Outside R (the command line, Python, Go, Rust, Java, JavaScript) the same core
     runs, with ``fit`` and ``perf`` functions of that language, given the resampled
-    rows; or, on the command line, the built-in logistic regression ``{"logit": {"y":
-    "<column>", "x": ["<column>", ...]}}`` (``lgtreg()``, R's ``glm(y ~ x, binomial)``)
-    with ``perf`` one or both of ``"brier"`` (the mean of :math:`(y_i - \hat p_i)^2`)
-    and ``"auc"`` (the share of pairs of a 1 and a 0 that the linear predictor orders,
-    ties a half); a seed left out there is drawn from the operating system.
+    rows; or, on the command line, the built-in logistic regression
+    ``{"logit": {"y": "<column>", "x": ["<column>", ...]}}`` (``lgtreg()``, R's
+    ``glm(y ~ x, binomial)``) with ``perf`` one or both of ``"brier"`` (the mean of
+    :math:`(y_i - \hat p_i)^2`) and ``"auc"`` (the share of pairs of a 1 and a 0 that the
+    linear predictor orders, ties a half); a seed left out there is drawn from the
+    operating system.
 
     **What it does not do**
 

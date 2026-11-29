@@ -48,20 +48,20 @@ def clrsmp(clra: Vec, reca: Vec, clrb: Vec, recb: Vec) -> Record:
 
     With :math:`r_{Ak}` and :math:`r_{Bk}` the clearance rates of type :math:`k`
     (cleared over recorded), :math:`w_{Ak}` and :math:`w_{Bk}` its shares of the
-    recorded workload, :math:`R_A` and :math:`R_B` the aggregate rates and :math:`\\bar
-    R = (R_A + R_B) / 2`,
+    recorded workload, :math:`R_A` and :math:`R_B` the aggregate rates and
+    :math:`\\bar R = (R_A + R_B) / 2`,
 
     .. math::
 
        \\mathrm{rateeff}_k = \\frac{w_{Ak} + w_{Bk}}{2} (r_{Bk} - r_{Ak}), \\quad \\mathrm{mixeff}_k = \\Big(\\frac{r_{Ak} + r_{Bk}}{2} - \\bar R\\Big) (w_{Bk} - w_{Ak}),
 
-    and :math:`R_B - R_A = \\sum_k \\mathrm{rateeff}_k + \\sum_k \\mathrm{mixeff}_k`
-    exactly. Each part's mix term is measured from the mean of the two aggregate rates,
-    so a part's term is negative when work moved toward a part that clears below
-    average; the centre changes how the mix effect is shared among the parts, never its
-    total (the shares sum to 1 in each period). ``rateeff`` and ``mixeff`` are
-    Kitagawa's split with midpoint weights, not the natural direct and indirect effects
-    of a causal model: for those, see ``medpth()``.
+    and :math:`R_B - R_A = \\sum_k \\mathrm{rateeff}_k + \\sum_k \\mathrm{mixeff}_k` exactly. Each
+    part's mix term is measured from the mean of the two aggregate rates, so a part's
+    term is negative when work moved toward a part that clears below average; the
+    centre changes how the mix effect is shared among the parts, never its total (the
+    shares sum to 1 in each period). ``rateeff`` and ``mixeff`` are Kitagawa's split
+    with midpoint weights, not the natural direct and indirect effects of a causal
+    model: for those, see ``medpth()``.
 
     A clearance rate counts what the police recorded as cleared; a rise can come from
     changes in recording or charging practice as well as from more cases solved.
