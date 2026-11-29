@@ -73,6 +73,23 @@
 #' number from 2; `seed` not a whole number from 0 below \eqn{2^{53}}; a
 #' covariance that is not positive definite.
 #'
+#' @section Setting and notation:
+#' Levels \eqn{m = 1, \dots, M}{m = 1, ..., M}, thresholds \eqn{j}, a
+#' profile \eqn{x} (a row of `at`), \eqn{\eta_j}{eta_j}, \eqn{p_m} its
+#' probabilities, \eqn{\hat\theta}{theta} the coefficients with covariance
+#' \eqn{V}, \eqn{g} the gradient of a quantity in \eqn{\theta}{theta},
+#' \eqn{z = z_{(1 + \mathrm{level})/2}}{z = qnorm((1 + level) / 2)}.
+#'
+#' @section Algorithm:
+#' Closed forms and analytic gradients (delta method), or `nsim` normal
+#' draws of the coefficients through the Cholesky factor \eqn{L} of
+#' \eqn{V}.
+#'
+#' @section Assumptions:
+#' The fitted model; the delta method and the simulation assume the
+#' coefficients approximately normal with covariance \eqn{V}
+#' (large-sample).
+#'
 #' @param fit A result of [gologt()], [acatlg()], [bayord()] or
 #'   [lgtreg()].
 #' @param at A data frame of covariate profiles, one per row, with a
@@ -197,6 +214,15 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' levels of `y` that the covariates separate).
 #'
 #' @inheritParams gologt
+#' @section Setting and notation:
+#' As in [gologt()] with `fam = "acat"`: rows \eqn{i}, outcome levels
+#' \eqn{1, \dots, M}{1, ..., M}, intercepts \eqn{\alpha_j}{a_j}, slopes
+#' \eqn{\beta_j}{b_j}, \eqn{\ell}{l} the log likelihood.
+#'
+#' @section Assumptions:
+#' Independent rows and the adjacent-category logit with the stated
+#' parallel slopes; Wald and likelihood-ratio inference is large-sample.
+#'
 #' @param maxit The most Newton steps.
 #' @return An object of class `acatlg`, a list laid out as [gologt()]'s:
 #'   `coef` (`term`, `thr`, `est`, `se`, `z`, `p`, `lo`, `hi`), `wald`,
@@ -310,6 +336,22 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' positive weight.
 #'
 #' @inheritParams cbatt
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, outcome \eqn{y}, design
+#' \eqn{X} (\eqn{k} columns), weights \eqn{W}, least squares residuals,
+#' \eqn{\sigma^2}{sigma^2}, \eqn{T}, \eqn{M}, \eqn{d_e}, \eqn{d_l} and
+#' \eqn{nJ} as above.
+#'
+#' @section Algorithm:
+#' One least squares fit; \eqn{T = \mathrm{tr}(W'W + W^2)}{T = tr(W'W +
+#' W^2)} from the weights' pairs; the five statistics in closed form, each
+#' referred to its chi-square.
+#'
+#' @section Assumptions:
+#' The tests are score tests under normal, homoskedastic errors and the
+#' given weights; they are large-sample, and each tests one alternative
+#' (error or lag) of the weights used.
+#'
 #' @param x The covariates: a numeric vector, matrix or data frame, one row
 #'   per unit (no intercept column when `int = TRUE`).
 #' @param w The weights: [spwt()]'s list, an spdep `listw` object, or an
@@ -460,6 +502,17 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' flat prior with a separated level).
 #'
 #' @inheritParams gologt
+#' @section Setting and notation:
+#' As in [gologt()] and [acatlg()]: levels \eqn{1, \dots, M}{1, ..., M},
+#' the coefficients \eqn{\theta = (\alpha, \beta)}{theta = (a, b)} with
+#' independent normal priors of standard deviation `psd`; the estimand is
+#' their posterior distribution given the data.
+#'
+#' @section Assumptions:
+#' The likelihood of the chosen family, independent rows, and the stated
+#' prior; the posterior summaries are Monte Carlo estimates whose
+#' accuracy depends on the chains having mixed.
+#'
 #' @param fam `"acat"` (adjacent-category) or `"cum"` (cumulative).
 #' @param psd The prior standard deviation of every coefficient, or `Inf`.
 #' @param chains The number of chains, 1 to 64.
