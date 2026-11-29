@@ -348,9 +348,9 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' / sum d_ij^2).}
 #' The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <} `tol` or
 #' after `maxit` steps; the configuration returned is \eqn{X^{(t+1)}},
-#' one step after the one whose stress is reported. `conv` is `TRUE` when
-#' the stop came before step `maxit` (a stop at step `maxit` itself counts
-#' as not converged).
+#' one step after the one whose stress is reported. `conv` is `TRUE`
+#' exactly when the criterion stopped the iteration, also at step `maxit`
+#' (before 0.1.0 a stop at step `maxit` counted as not converged).
 #'
 #' \strong{Ties.} Tied dissimilarities are neither free (Kruskal's
 #' primary approach) nor forced equal (the secondary approach): the
