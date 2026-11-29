@@ -49,6 +49,29 @@
 #' not one number per stratum (or named by stratum), `sd` negative or
 #' `cost` not above 0; `seed` not a whole number from 0 to 2147483647.
 #'
+#' @section Setting and notation:
+#' A frame of \eqn{N = \sum_h N_h}{N = sum_h N_h} units in strata
+#' \eqn{h = 1, \dots, H}{h = 1, ..., H} (the sorted labels of `strata`);
+#' \eqn{n} the total sample size, \eqn{n_h} the units drawn in stratum
+#' \eqn{h}, \eqn{x_h} its real allocation, \eqn{a_h} its share as above
+#' and \eqn{n_{min}}{n_min} the argument `nmin`. The quantities are fixed:
+#' the only random element is the draw, from `seed`.
+#'
+#' @section Algorithm:
+#' (1) The shares \eqn{a_h}. (2) Repeat: share the units not yet fixed
+#' among the strata not yet fixed in proportion to \eqn{a_h}; if any
+#' stratum passes \eqn{N_h}, fix all such at \eqn{N_h}; else if any falls
+#' below \eqn{\min(n_{min}, N_h)}{min(n_min, N_h)}, fix all such at that
+#' bound; else stop. At most \eqn{H} passes. (3) Round as above. (4) Draw.
+#'
+#' @section Assumptions:
+#' Neyman and optimal allocation give the least variance of the
+#' stratified mean of one variable when the \eqn{S_h} (and \eqn{c_h}) are
+#' the true ones; with guessed values the allocation is still valid (the
+#' estimates stay unbiased under the design weights) but no longer
+#' optimal. Nothing is assumed of the outcome: the inference is
+#' design-based.
+#'
 #' @param strata The stratum of each unit of the frame: labels, one per
 #'   unit (a column of the frame).
 #' @param n The total sample size: one whole number from 1.
@@ -198,6 +221,29 @@ strsmp <- function(
 #' too large for `"pps"` (its size times `nclus` above the total: it must
 #' be taken with certainty, as a stratum of its own); `rho` not a number
 #' from 0 to 1; `seed` not a whole number from 0 to 2147483647.
+#'
+#' @section Setting and notation:
+#' A frame of units in \eqn{G} clusters \eqn{i = 1, \dots, G}{i = 1, ...,
+#' G} (the sorted labels of `cluster`) of sizes \eqn{M_i}; \eqn{g} the
+#' clusters drawn (`nclus`), \eqn{m_i} the units drawn in cluster \eqn{i},
+#' \eqn{\pi_{1i}}{pi_1i} and \eqn{\pi_{2i}}{pi_2i} the chances of the two
+#' stages, \eqn{\bar m = \sum_i m_i / g}{mbar = sum_i m_i / g} over the
+#' drawn clusters and \eqn{\rho}{rho} the intracluster correlation given.
+#'
+#' @section Algorithm:
+#' \eqn{G + N} uniforms from `seed`. First stage: `"equal"`, the \eqn{g}
+#' clusters with the smallest of the first \eqn{G} uniforms; `"pps"`, the
+#' systematic points from the first uniform alone (a point rounded up to
+#' the total goes to the last cluster). Second stage: in each drawn
+#' cluster the \eqn{m_i} units with the smallest of the remaining
+#' uniforms. Under `"pps"` a cluster may be hit by two points only when
+#' its size passes the interval, which is refused.
+#'
+#' @section Assumptions:
+#' The design effect assumes clusters of equal take and a common
+#' \eqn{\rho}{rho}; the systematic `"pps"` draw has no unbiased variance
+#' estimator of its own, and the with-replacement approximation used by
+#' [svymx()] assumes the order of the labels carries no periodicity.
 #'
 #' @param cluster The cluster of each unit of the frame: labels, one per
 #'   unit.
@@ -453,6 +499,31 @@ clssmp <- function(
 #' above 0; `h` not a whole number from 0 to 100000; `level` outside
 #' (0, 1).
 #'
+#' @section Setting and notation:
+#' Times \eqn{t = 1, \dots, n}{t = 1, ..., n}; \eqn{y_t} the series
+#' (\eqn{m} of its values not missing); the state
+#' \eqn{\alpha_t = (\mu_t, \nu_t)'}{alpha_t = (mu_t, nu_t)'} (level and
+#' slope; the level alone for `"level"`); \eqn{a_t}, \eqn{P_t} its
+#' one-step prediction and variance, \eqn{v_t}, \eqn{F_t} the innovation
+#' and its variance, \eqn{d} the diffuse values and \eqn{h} the forecast
+#' horizon. The disturbance variances are fixed parameters, given or
+#' estimated; the states are random.
+#'
+#' @section Algorithm:
+#' The filter, the smoother and the forecasts are exact recursions, one
+#' pass each over the series (\eqn{O(n)}). Only the variances are found
+#' by search: the grid and compass search above, a fixed number of
+#' likelihood evaluations, with no convergence test beyond the last step
+#' \eqn{10^{-7}} in \eqn{\log_{10}}{log_10} of the ratios.
+#'
+#' @section Assumptions:
+#' Gaussian, mutually independent disturbances with constant variances
+#' and a series missing at random. Without normality the filter is still
+#' the best linear predictor and the likelihood a quasi-likelihood; the
+#' intervals then hold only approximately. A ratio estimated at a bound of
+#' the search (\eqn{10^{-6}}{1e-6} or \eqn{10^3}{1e3}) is a boundary
+#' estimate.
+#'
 #' @param y The series, in time order: numbers, `NA` for a missing one.
 #' @param model `"level"` (the default) or `"trend"`.
 #' @param var `NULL` (estimated), or the variances: for `"level"`
@@ -618,6 +689,29 @@ kalfl <- function(
 #' from 1 to 100; `lambda` not a number from 0; `newx` not finite
 #' numbers, or outside the range of `x` for `"ps"`; `level` outside (0,
 #' 1).
+#'
+#' @section Setting and notation:
+#' Points \eqn{i = 1, \dots, n}{i = 1, ..., n} with response \eqn{y_i}
+#' and predictor \eqn{x_i}; \eqn{B} the \eqn{n} by \eqn{q} basis matrix
+#' (\eqn{q = k} for `"ns"`, `nseg + 3` for `"ps"`), \eqn{D} the second
+#' difference matrix (\eqn{q - 2} by \eqn{q}), \eqn{\lambda}{lambda} the
+#' penalty, \eqn{H} the hat matrix, \eqn{RSS = \lVert y - H y \rVert^2}{RSS
+#' = |y - H y|^2} and \eqn{\hat\sigma}{sigma} the residual scale.
+#'
+#' @section Algorithm:
+#' A closed form: the normal equations solved by a Cholesky factor of
+#' \eqn{B'B + \lambda D'D}{B'B + lambda D'D}, once for `"ns"` or a given
+#' \eqn{\lambda}{lambda}, once per point of the 49-point grid for GCV.
+#' The B-spline knots are \eqn{x_{min} + j\,\Delta}{x_min + j dx},
+#' \eqn{j = -3, \dots, nseg + 3}{j = -3, ..., nseg + 3}, with
+#' \eqn{\Delta = (x_{max} - x_{min}) / nseg}{dx = (x_max - x_min) / nseg}.
+#'
+#' @section Assumptions:
+#' Independent errors of constant variance about a smooth mean; the
+#' intervals assume normal errors. The `"ps"` intervals are Bayesian
+#' (they include the smoothing bias on average), not exact frequentist
+#' pointwise intervals; \eqn{\lambda}{lambda} chosen by GCV is treated as
+#' known.
 #'
 #' @param y The response: finite numbers.
 #' @param x The predictor: finite numbers, one per value of `y`.
@@ -837,6 +931,30 @@ splfit <- function(
 #' within cells of borough, court house, year, month and day of week, after a
 #' permutation test of balance, and use the stricter groups as benchmarks for a
 #' risk tool's release rule.
+#'
+#' @section Setting and notation:
+#' Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with decision
+#' \eqn{d_i \in \{0, 1\}}{d_i in {0, 1}}; judges \eqn{j = 1, \dots,
+#' J}{j = 1, ..., J} (sorted labels); strata \eqn{s} (cells, written
+#' \eqn{c} in `loo`); \eqn{n_{js}}, \eqn{n_s}, \eqn{D_s}, \eqn{p_s = D_s /
+#' n_s}{p_s = D_s / n_s}, \eqn{O_j}, \eqn{E_j} as above; groups
+#' \eqn{g = 1, 2} of defendants for the gap. The estimand of the spread is
+#' \eqn{\tau^2}{tau^2}, the variance across judges of the true effects.
+#'
+#' @section Algorithm:
+#' Counts in one pass; \eqn{V} by strata; a Cholesky factorisation of
+#' \eqn{V} with pivots below \eqn{10^{-10}}{1e-10} times the largest
+#' diagonal passed over (their rows dropped), which gives the rank and
+#' \eqn{u'V^-u}{u' V^- u}; permutations reuse that factor. No iteration.
+#'
+#' @section Assumptions:
+#' Cases assigned to judges at random within strata (the identifying
+#' assumption: then \eqn{E_j} is the expected count under equal treatment
+#' and the test is exact by permutation); independent cases. The method
+#' of moments \eqn{\hat\tau^2}{tau^2} and the shrinkage treat \eqn{v_j}
+#' as known. The gap test treats the judges' gaps as independent normal
+#' estimates (a large-sample approximation, poor when a judge has few
+#' cases of a group).
 #'
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned at random (court by month, say): labels.
