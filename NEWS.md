@@ -1,5 +1,23 @@
 # crimlab 0.1.0
 
+* Corrections that change results from 0.0.4. `indscl()` now fits
+  Carroll and Chang's INDSCAL as they fit it, by CANDECOMP alternating
+  least squares on the double-centred scalar products, and returns the
+  strain, the loss of each sweep and a convergence flag; the old scheme
+  could diverge. `smunf()` takes true SMACOF steps (the Moore-Penrose
+  inverse of V, not a diagonal), so its stress never rises, and accepts
+  missing cells. `mlsmu()` alternates majorisation steps for respondents
+  and stimuli against the stress it reports, no longer centres the two
+  sets apart, and accepts missing cells. `anchv()` returns the
+  nonparametric C of King et al. (2004) with ties and order violations
+  as intervals (`cs`, `ce`), in place of a count of sorted thresholds.
+  `optcls()` leaves votes without a cutting direction out of each
+  legislator's mean. `bkrig()` discretises a box at the centres of equal
+  cells (the midpoint rule), not on a grid that includes its edges.
+  `dkfig()` gives no bounds, with a warning, where the recorded rate
+  exceeds what the survey allows, instead of a point. `smacf()`,
+  `nmdsf()`, `smunf()` and `mlsmu()` report `conv = TRUE` for a stop by
+  the criterion at the last allowed step.
 * Small counts and missing outcomes. `smlci()` gives intervals for small
   counts: for a proportion Wilson's, Clopper and Pearson's exact, Agresti
   and Coull's, the Jeffreys and the mid-p interval; for a count or a rate
