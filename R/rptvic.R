@@ -39,7 +39,16 @@
 #' = N (1 - exp(-lambda) - lambda exp(-lambda))}, and
 #' \eqn{\mathrm{ratio} = \mathrm{rvict} / \mathrm{erep}}{ratio = rvict /
 #' erep}, with \eqn{\mathrm{rvict} = \sum_{k \ge 2} V_k}{rvict = sum of V_k
-#' over k >= 2}. The figures describe how recorded crime is spread over
+#' over k >= 2}. Notation for the times: for a target with incidents at
+#' \eqn{t_{(1)} \le \dots \le t_{(m)}}{t_(1) <= ... <= t_(m)} the gaps
+#' are \eqn{t_{(k)} - t_{(k-1)}}{t_(k) - t_(k-1)}, \eqn{k = 2, \dots,
+#' m}{k = 2, ..., m}, pooled over targets for their number, mean and
+#' median; with `brk` \eqn{= (b_0 < \dots < b_J)}{= (b_0 < ... < b_J)}
+#' each gap is counted in the half-open interval \eqn{[b_{j-1}, b_j)}{[b_(j-1),
+#' b_j)} that holds it, and the shares are over all gaps (a gap outside
+#' every interval is in none). Algorithm: one sort of the gaps and two
+#' binary searches per interval; closed forms, no iteration and no
+#' sampling error. The figures describe how recorded crime is spread over
 #' targets; a high count for one target is a reason for prevention there,
 #' not a judgement of the people at it.
 #'
