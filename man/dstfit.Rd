@@ -74,7 +74,11 @@ estimates are closed form; the negative binomial searches its size alone
 scale by the Nelder-Mead simplex (at most 4000 evaluations, relative
 tolerance 1e-12) and then BFGS (at most 500 iterations, relative
 tolerance 1e-14, central-difference gradients), the algorithms of
-\code{optim()}, in the compiled core.
+\code{optim()}, in the compiled core. For counts whose variance is at
+most their mean the negative binomial likelihood rises with the size
+without bound (the Poisson limit), so the maximum likelihood size is
+infinite and the size reported is a large finite number near the
+upper end of the search, \eqn{e^{15}}{exp(15)} (about 3.3e6).
 
 With \code{fams = NULL} every family the data allow is fitted: for whole
 numbers of 0 or more the count families; otherwise the positive families
