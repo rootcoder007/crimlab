@@ -34,15 +34,17 @@ Description: Statistical methods for courts, corrections, policing,
     road-safety network screening with the empirical Bayes before-after
     method of the Highway Safety Manual of the American Association of
     State Highway and Transportation Officials (AASHTO) (2010, ISBN
-    978-1-56051-477-0). Alcohol and drug screening scores, the blood
-    alcohol concentration estimated by Widmark's formula with the factor
-    of Seidl, Jensen and Alt (2000) <doi:10.1007/s004140000154>, and
-    statistical learning for risk forecasts (random forests, boosting
-    and Bayesian additive regression trees). Some functions download
-    public data (the Federal Bureau of Investigation's Crime Data
-    Explorer, with a key the user supplies, and open data portals); none
-    does so unless called. Where an identity or bound has a
-    machine-checked proof ('Lean'), the package names the theorem.
+    978-1-56051-477-0), as Lord, Qin and Geedipally (2021, ISBN
+    978-0-12-816818-9) set it out. Alcohol and drug screening scores,
+    the blood alcohol concentration estimated by Widmark's formula with
+    the factor of Seidl, Jensen and Alt (2000)
+    <doi:10.1007/s004140000154>, and statistical learning for risk
+    forecasts (random forests, boosting and Bayesian additive regression
+    trees). Some functions download public data (the Federal Bureau of
+    Investigation's Crime Data Explorer, with a key the user supplies,
+    and open data portals); none does so unless called. Where an
+    identity or bound has a machine-checked proof ('Lean'), the package
+    names the theorem.
 License: Apache License (== 2.0)
 Copyright: Vansh Singh Ruhela; the bundled public data: see file
     inst/COPYRIGHTS
