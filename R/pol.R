@@ -28,6 +28,18 @@
 #' midpoint weights, not the natural direct and indirect effects of a
 #' causal model: for those, see [medpth()].
 #'
+#' \strong{Notation and algorithm.} Types \eqn{k = 1, \dots, K}{k = 1,
+#' ..., K} with cleared counts \eqn{c_{Ak}}{c_Ak}, \eqn{c_{Bk}}{c_Bk} and
+#' recorded counts \eqn{n_{Ak}}{n_Ak}, \eqn{n_{Bk}}{n_Bk}: \eqn{r_{Ak} =
+#' c_{Ak} / n_{Ak}}{r_Ak = c_Ak / n_Ak}, \eqn{w_{Ak} = n_{Ak} / \sum_l
+#' n_{Al}}{w_Ak = n_Ak / sum_l n_Al}, \eqn{R_A = \sum_k c_{Ak} / \sum_k
+#' n_{Ak} = \sum_k w_{Ak} r_{Ak}}{R_A = sum_k c_Ak / sum_k n_Ak = sum_k
+#' w_Ak r_Ak}, likewise for B. `up` and `down` count the types with
+#' \eqn{r_{Bk} > r_{Ak}}{r_Bk > r_Ak} and \eqn{r_{Bk} < r_{Ak}}{r_Bk <
+#' r_Ak}. Closed form, one pass; nothing is estimated, so the parts carry
+#' no sampling error. The split assumes the same types in both periods;
+#' a type absent from one cannot enter.
+#'
 #' A clearance rate counts what the police recorded as cleared; a rise
 #' can come from changes in recording or charging practice as well as
 #' from more cases solved.
@@ -98,6 +110,13 @@ clrsmp <- function(clra, reca, clrb, recb) {
 #' nothing about whether the recorded encounters themselves were selected
 #' by bias, the point of Knox, Lowe and Mummolo (2020).
 #'
+#' Notation: groups \eqn{g} with counts \eqn{y_g}, proxies \eqn{m_g} and
+#' unknown true exposures \eqn{e_g} with \eqn{m_g / \gamma \le e_g \le
+#' \gamma m_g}{m_g / gamma <= e_g <= gamma m_g} (the assumption, one
+#' \eqn{\gamma}{gamma} for all groups); \eqn{\mathrm{rate}_g = y_g /
+#' e_g}{rate_g = y_g / e_g}. The bounds are closed forms (the extremes of
+#' a ratio of monotone terms), sharp, and computed in one pass.
+#'
 #' Errors: a count or proxy not above 0, `gamma` below 1, a `ref` that
 #' names no group, inputs that do not match.
 #'
@@ -149,6 +168,18 @@ expbnd <- function(y, m, gamma, ref = 1) {
 #' whatever the outcome; when officers' perception depends on the
 #' encounter (a stop that ends in a search), the bias can go either way.
 #'
+#' Notation: \eqn{G \in \{0, 1\}}{G in {0, 1}} the true group,
+#' \eqn{\tilde G}{G~} the recorded one, \eqn{Y} the outcome; \eqn{p = P(G
+#' = 1)}{p = P(G = 1)}, \eqn{r_g = P(Y = 1 \mid G = g)}{r_g = P(Y = 1 | G
+#' = g)}, \eqn{\mathrm{se} = P(\tilde G = 1 \mid G = 1)}{se = P(G~ = 1 |
+#' G = 1)}, \eqn{\mathrm{sp} = P(\tilde G = 0 \mid G = 0)}{sp = P(G~ = 0
+#' | G = 0)}, and \eqn{m_g = P(Y = 1 \mid \tilde G = g)}{m_g = P(Y = 1 |
+#' G~ = g)}, with \eqn{m_0 = (p (1 - \mathrm{se}) r_1 + (1 - p)
+#' \mathrm{sp}\, r_0) / d_0}{m0 = (p (1 - se) r1 + (1 - p) sp r0) / d0}.
+#' The assumption is nondifferential misclassification: \eqn{\tilde G}{G~}
+#' independent of \eqn{Y} given \eqn{G}. Closed form; `factor` is `NaN`
+#' when `true` is 0.
+#'
 #' Errors: a risk, `se` or `sp` outside 0 to 1, `prev` not strictly
 #' between 0 and 1, rates that leave a recorded group empty.
 #'
@@ -194,6 +225,15 @@ misrd <- function(r1, r0, prev, se, sp) {
 #' the second the selection on the first period applied to the data and
 #' its swapped copy together; `low` and `lowsym` are the same with
 #' \eqn{x < c}. Places exactly at the cut are in neither group.
+#'
+#' Notation: places \eqn{i} with counts \eqn{x_{1i}}{x1_i},
+#' \eqn{x_{2i}}{x2_i} and weights \eqn{w_i} (1 without `w`); `nsel`
+#' \eqn{= \sum_{x_{1i} > c} w_i}{= sum_(x1_i > c) w_i}, `mirror` \eqn{=
+#' \sum_{x_{2i} > c} w_i (x_{1i} - x_{2i}) / \sum_{x_{2i} > c} w_i}{=
+#' sum_(x2_i > c) w_i (x1_i - x2_i) / sum_(x2_i > c) w_i}, `excess` \eqn{=}
+#' `change` \eqn{-} `sym`. The assumption behind "never positive" is
+#' exchangeability of the two periods (no trend, no treatment); the
+#' statistics are closed forms with no variance. One pass.
 #'
 #' Errors: non-finite counts or cut, a negative weight, lengths or names
 #' that do not match, no place with weight above the cut.
