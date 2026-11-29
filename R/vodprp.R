@@ -482,8 +482,7 @@ print.vodprp <- function(x, ...) {
     twil = sum(lt == "twilight", na.rm = TRUE),
     outside = sum(lt == "outside", na.rm = TRUE), miss = sum(!ok),
     nodusk = sum(cl[["none"]] & ok),
-    midn = if (!all(is.na(tm))) mean(tm == 0, na.rm = TRUE) else
-      NA_real_)
+    midn = if (all(is.na(tm))) NA_real_ else mean(tm == 0, na.rm = TRUE))
 }
 
 #' Sunrise, sunset, dawn and dusk in minutes UTC, and whether the sun
