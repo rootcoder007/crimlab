@@ -26,6 +26,14 @@
 #' paired test on the per-case losses) is not implemented. `round()` is
 #' R's (an exact half goes to the even multiple).
 #'
+#' @section Algorithm:
+#' One pass over the submissions, the recursion above.
+#'
+#' @section Assumptions:
+#' The guarantee of Blum and Hardt assumes a holdout set drawn
+#' independently of the submissions and losses bounded in \eqn{[0,
+#' 1]}{[0, 1]}; the mechanism itself needs neither.
+#'
 #' @param loss The submissions' holdout losses, in order: finite numbers.
 #' @param eta The margin: one positive number.
 #' @return An object of class `ladrbd`, a list: `tab`, a data frame with
