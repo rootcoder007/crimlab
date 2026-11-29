@@ -39,6 +39,32 @@
 #' shuffle serves every effect, and
 #' the shuffles come from the package's generator.
 #'
+#' \strong{Setting and notation.} Rows \eqn{i = 1, \dots, n}{i = 1,
+#' ..., n} with outcome \eqn{y_i}, treatment \eqn{d_i} and covariates
+#' \eqn{x_i}; \eqn{q = p + 2} coefficients (\eqn{p} the columns of
+#' `x`); \eqn{\delta}{eff} a planted effect, \eqn{r = 1, \dots, R}{r =
+#' 1, ..., R} the shuffles. The interval of shuffle \eqn{r} covers when
+#' \eqn{|\hat\beta_r - \delta| \le t_{n-q, (1+\mathrm{level})/2}
+#' \sqrt{V_r}}{|b_r - eff| <= t_(n - q, (1 + level) / 2) sqrt(V_r)}, and
+#' rejects 0 when \eqn{|\hat\beta_r| > t_{n-q, (1+\mathrm{level})/2}
+#' \sqrt{V_r}}{|b_r| > t sqrt(V_r)}.
+#'
+#' \strong{Algorithm.} The projection off \eqn{[1, x]} is formed once;
+#' each shuffle is a Fisher-Yates pass over the previous order (a uniform
+#' permutation) with one xorshift64* stream from `seed`, and the residual
+#' of \eqn{y^*} is that of the shuffled \eqn{y} plus \eqn{\delta \tilde
+#' d}{eff d~}, so one projection serves every effect. Since \eqn{\tilde
+#' d} is fixed, \eqn{\hat\beta_r(\delta) = \hat\beta_r(0) + \delta}{b_r(eff)
+#' = b_r(0) + eff} and \eqn{V_r} does not depend on \eqn{\delta}{eff}:
+#' `bias`, `sd`, `rmse` and `cover` are the same for every effect up to
+#' rounding, and only `rej` changes. Means and variances by Welford's
+#' updates; \eqn{O(R n (p + m))}{O(R n (p + m))} for \eqn{m} effects.
+#'
+#' \strong{Assumptions.} The check is valid for the linear analysis
+#' named; the shuffled data satisfy the null of no association by
+#' construction (exchangeable outcomes), so it tests the estimator and its
+#' standard error, not the identifying assumptions of the real analysis.
+#'
 #' The check is a necessary condition, not proof of a sound analysis:
 #' shuffling breaks every link between the outcome and the covariates, so
 #' confounding that lives in those links is absent from the planted data.
