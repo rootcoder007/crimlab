@@ -109,8 +109,10 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' the dark figure \eqn{\theta - r}{theta - r} in `[lo - r, hi - r]`;
 #' `ratio` is `hi / r` (`NA` when \eqn{r = 0}). When the data contradict
 #' the assumptions (\eqn{r > v / (1 - \beta_{\max})}{r > v / (1 - bmax)})
-#' the set is empty, but `hi` is set to `lo` and a point is returned: no
-#' warning is given. `brk` \eqn{= 1 - v/\mathrm{thr}}{= 1 - v / thr} is
+#' the set is empty: `lo`, `hi`, `dlo`, `dhi` and `ratio` are then `NaN`
+#' for that row and a warning names the rows (before 0.1.0 a point
+#' \eqn{[lo, lo]} was returned silently). `brk` \eqn{= 1 - v/\mathrm{thr}}{= 1 -
+#' v / thr} is
 #' the supremum of \eqn{\beta_{\max}}{bmax} for which \eqn{v / (1 -
 #' \beta_{\max}) < \mathrm{thr}}{v / (1 - bmax) < thr}, so the conclusion
 #' \eqn{\theta < \mathrm{thr}}{theta < thr} holds for every smaller
@@ -182,6 +184,15 @@ dkfig <- function(
   k = NULL
 ) {
   o <- .Call(C_clab_r_dkfig, v, r, amax, bmax, thr, va, ra, rb, lam, k)
+  e <- which(is.na(o$bnd$lo))
+  if (length(e)) {
+    warning(
+      "dkfig: `r` exceeds `v / (1 - bmax)` in row(s) ",
+      paste(e, collapse = ", "),
+      ": the assumptions contradict the data, the set is empty (NA bounds).",
+      call. = FALSE
+    )
+  }
   structure(o, class = "dkfig")
 }
 
