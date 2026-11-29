@@ -13,7 +13,9 @@ hwfc(
   beta = NULL,
   gamma = NULL,
   trend = TRUE,
-  level = 0.95
+  level = 0.95,
+  nsim = 2000,
+  seed = 42
 )
 }
 \arguments{
@@ -32,6 +34,12 @@ of the level, trend and season: one number in \link{0, 1} (\code{alpha} above 0)
 \item{trend}{\code{TRUE} (the default) for a trend term, \code{FALSE} without.}
 
 \item{level}{The level of the prediction intervals.}
+
+\item{nsim}{The simulated paths of the multiplicative intervals: one
+whole number from 10 to 1e6.}
+
+\item{seed}{The seed of those paths: one whole number (R's generator;
+the caller's random stream is left as it was).}
 }
 \value{
 A list of class \code{hwfc}: \code{fc}, a data frame (\code{h}, \code{fit}, \code{lo},
@@ -102,15 +110,34 @@ gamma (1 - alpha) 1(j mod m = 0)}, the additive interval is
   psi_j^2),}
 as \code{predict.HoltWinters()} computes it (the variance of the additive
 model in its error-correction form). The multiplicative form has no
-such closed-form variance and its \code{lo} and \code{hi} are \code{NA};
-\code{predict.HoltWinters()} gives an approximation there whose seasonal
-index is off by one place (it divides by the trend coefficient where
-the season wraps), which is not reproduced. The intervals ignore the
-uncertainty of the estimated parameters and start
+such closed form (Hyndman and Athanasopoulos: "for a few ETS models,
+there are no known formulas for prediction intervals", and their
+software "uses simulated future sample paths and computes prediction
+intervals from the percentiles of these simulated future paths"): its
+limits are the
+\eqn{(1 \mp \mathrm{level})/2}{(1 -+ level) / 2} quantiles (type 7) of
+\code{nsim} paths simulated from the fitted recursion itself, each step's
+value \eqn{y_{n+k} = (\ell + b) s + \hat\sigma z_k}{y = (l + b) s +
+sigma z} with \eqn{z_k} independent standard normal (drawn with R's
+generator from \code{seed}, path by path), the states then updated by the
+recursion as for data. \code{predict.HoltWinters()} gives an approximation
+there whose seasonal index is off by one place (it divides by the trend
+coefficient where the season wraps), which is not reproduced. Both
+intervals ignore the uncertainty of the estimated parameters and start
 values and treat the errors as normal: for small counts, prefer
 \code{\link[=nbreg]{nbreg()}} or \code{\link[=sarfc]{sarfc()}}.
+}
 
-Errors: \code{y} not finite numbers, or (multiplicative) with a 0; \code{per} not
+\section{Assumptions}{
+
+The smoothing recursion is taken as the model: one-step errors
+independent, normal, with constant variance (additive form) and the
+season of fixed length \code{per}. Counts of a few events an hour are not
+normal; the intervals then misstate their level. Estimated parameters
+and start values are treated as known.
+
+Errors: \code{nsim} not a whole number from 10 to 1e6; \code{seed} not a whole
+number; \code{y} not finite numbers, or (multiplicative) with a 0; \code{per} not
 a whole number from 2; fewer than \eqn{2m + 2} values; \code{h} not a whole
 number from 1; \code{alpha} not in (0, 1], \code{beta}, \code{gamma} not in \link{0, 1};
 \code{level} outside (0, 1).
@@ -128,6 +155,10 @@ head(f$fc)
 Winters, P. R. (1960). Forecasting sales by exponentially weighted
 moving averages. \emph{Management Science}, 6(3), 324-342.
 \doi{10.1287/mnsc.6.3.324}
+
+Hyndman, R. J. and Athanasopoulos, G. \emph{Forecasting: Principles and
+Practice}, 3rd edition. OTexts. \url{https://otexts.com/fpp3/}, section
+"Forecasting with ETS models".
 
 Holt, C. C. (2004). Forecasting seasonals and trends by exponentially
 weighted moving averages. \emph{International Journal of Forecasting},
