@@ -18,7 +18,7 @@ ncvrt(
   var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
-  ci = c("log", "wald"),
+  ci = c("log", "wald", "bjs"),
   ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
   tis = NULL
@@ -70,7 +70,7 @@ delete-one jackknife).}
 \item{cvmax}{The largest percent relative standard error of an estimate
 not flagged: 30 by default.}
 
-\item{ci}{\code{"log"} (the default) or \code{"wald"}.}
+\item{ci}{\code{"log"} (the default), \code{"wald"} or \code{"bjs"} (BJS's printed limits).}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers, the last \code{Inf} for a group without
@@ -256,14 +256,18 @@ shows it.
 
 The interval: with \eqn{q} the quantile of Student's t at \code{level} on
 the design's degrees of freedom \code{df} (first-stage units less strata;
-BJS and Williams et al. use the normal 1.96),
+BJS and Williams et al. use the normal 1.96, which \code{ci = "bjs"}
+takes),
 \code{ci = "log"} (the default) is the log-transform interval Williams et
 al. (2015, section 4) recommend for rates and totals,
 \deqn{\hat\theta \exp(-q\, s / \hat\theta), \qquad \hat\theta \exp(q\, s
   / \hat\theta),}{theta exp(-q s / theta), theta exp(q s / theta),}
 \eqn{s} the standard error: never below 0, and a point at 0 for an
 estimate of 0. \code{ci = "wald"} is \eqn{\hat\theta \pm q s}{theta +/- q
-s}, which for a rare crime or a small domain can go below 0.
+s}, which for a rare crime or a small domain can go below 0, and
+\code{ci = "bjs"} is \eqn{\hat\theta \pm z s}{theta +/- z s} with \eqn{z}
+the normal quantile (1.96 at the default \code{level}): the limits BJS
+prints, for rates, totals and prevalence alike.
 
 The types of crime are those of BJS, from the type-of-crime code
 \code{V4529} (BJS, "NCVS type of crime" recodes): \code{"violent"} (codes 1 to
@@ -374,8 +378,9 @@ and Tapp 2024, Methodology; Berzofsky, Zimmer and Krebs 2024, table 6).
 With \code{var = "brr"} the weights are built again in each half-sample from
 its person, household and victimisation weights, as BJS builds its
 replicate prevalence weights (Berg and Tapp 2024, Methodology). The
-interval of \code{ci = "log"} is the logit interval of \code{\link[=ncvpc]{ncvpc()}}; \code{ci = "wald"} is that of BJS's report (\eqn{P \pm q s}{P +/- q s}, Berg and
-Tapp 2024, Methodology); \code{rse} and the flag are those of \code{\link[=ncvpc]{ncvpc()}},
+interval of \code{ci = "log"} is the logit interval of \code{\link[=ncvpc]{ncvpc()}}; \code{ci = "wald"} is \eqn{P \pm q s}{P +/- q s} with \eqn{q} from Student's t,
+and \code{ci = "bjs"} that of BJS's report (\eqn{P \pm 1.96 s}{P +/- 1.96
+s}, Berg and Tapp 2024, Methodology); \code{rse} and the flag are those of \code{\link[=ncvpc]{ncvpc()}},
 \code{nvic} there the victims of the sample.
 
 The Taylor standard errors from the public file are the direct method

@@ -1489,9 +1489,9 @@ inline bool ncvpv1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
   if (c.has("level")) lv = num1(c["level"], 0.95);
   for (std::size_t k = 0; k < nd; ++k) {
     const double df = ncvcell(e, "df", k), p = 100 * th[k], sp = 100 * se[k], rs = ncvrse(p, sp);
-    const double q = clab_qt(0.5 + lv / 2, df, 1);
+    const double q = o.ci == 2 ? clab_qnorm(0.5 + lv / 2) : clab_qt(0.5 + lv / 2, df, 1);
     double lo = 0, hi = 0;
-    if (o.ci == 1) {
+    if (o.ci >= 1) {
       ncvci(p, sp, q, true, lo, hi);
     } else {
       ncvlgt(p, sp, q, lo, hi);
@@ -1564,9 +1564,10 @@ inline bool ncvrt1(Ctx &c, const Ncvd &d, const std::vector<std::size_t> &s, con
     }
     r.pn.push_back(static_cast<double>(pn));
     const double df = ncvcell(e, "df", k), es = m * th[k], ss = m * se[k];
-    const double q = clab_qt(0.5 + lv / 2, df, 1);
+    // ci = "bjs": the normal quantile and the Wald form, as BJS prints
+    const double q = o.ci == 2 ? clab_qnorm(0.5 + lv / 2) : clab_qt(0.5 + lv / 2, df, 1);
     double lo = 0, hi = 0;
-    ncvci(es, ss, q, o.ci == 1, lo, hi);
+    ncvci(es, ss, q, o.ci >= 1, lo, hi);
     r.head(u, dom[k]);
     r.est.push_back(es);
     r.se.push_back(ss);
@@ -1822,7 +1823,7 @@ bool ncvrt(Ctx &c, Val &out) {
   CK(ncvopt(c, o));
   CK(ckarg(c, "est", {"rate", "total", "prev", "incident"}, o.kind));
   CK(ckarg(c, "var", {"tsl", "brr", "jkn"}, o.var));
-  CK(ckarg(c, "ci", {"log", "wald"}, o.ci));
+  CK(ckarg(c, "ci", {"log", "wald", "bjs"}, o.ci));
   CK(ckarg(c, "prev", {"ovam", "old", "oiam"}, o.prev));
   return ncvest(c, o, nullptr, nullptr, ncvpo(o.kind, o.prev), out);
 }

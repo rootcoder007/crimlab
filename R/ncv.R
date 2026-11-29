@@ -307,14 +307,18 @@ ncvjn <- function(
 #'
 #' The interval: with \eqn{q} the quantile of Student's t at `level` on
 #' the design's degrees of freedom `df` (first-stage units less strata;
-#' BJS and Williams et al. use the normal 1.96),
+#' BJS and Williams et al. use the normal 1.96, which `ci = "bjs"`
+#' takes),
 #' `ci = "log"` (the default) is the log-transform interval Williams et
 #' al. (2015, section 4) recommend for rates and totals,
 #' \deqn{\hat\theta \exp(-q\, s / \hat\theta), \qquad \hat\theta \exp(q\, s
 #'   / \hat\theta),}{theta exp(-q s / theta), theta exp(q s / theta),}
 #' \eqn{s} the standard error: never below 0, and a point at 0 for an
 #' estimate of 0. `ci = "wald"` is \eqn{\hat\theta \pm q s}{theta +/- q
-#' s}, which for a rare crime or a small domain can go below 0.
+#' s}, which for a rare crime or a small domain can go below 0, and
+#' `ci = "bjs"` is \eqn{\hat\theta \pm z s}{theta +/- z s} with \eqn{z}
+#' the normal quantile (1.96 at the default `level`): the limits BJS
+#' prints, for rates, totals and prevalence alike.
 #'
 #' The types of crime are those of BJS, from the type-of-crime code
 #' `V4529` (BJS, "NCVS type of crime" recodes): `"violent"` (codes 1 to
@@ -425,8 +429,9 @@ ncvjn <- function(
 #' its person, household and victimisation weights, as BJS builds its
 #' replicate prevalence weights (Berg and Tapp 2024, Methodology). The
 #' interval of `ci = "log"` is the logit interval of [ncvpc()]; `ci =
-#' "wald"` is that of BJS's report (\eqn{P \pm q s}{P +/- q s}, Berg and
-#' Tapp 2024, Methodology); `rse` and the flag are those of [ncvpc()],
+#' "wald"` is \eqn{P \pm q s}{P +/- q s} with \eqn{q} from Student's t,
+#' and `ci = "bjs"` that of BJS's report (\eqn{P \pm 1.96 s}{P +/- 1.96
+#' s}, Berg and Tapp 2024, Methodology); `rse` and the flag are those of [ncvpc()],
 #' `nvic` there the victims of the sample.
 #'
 #' The Taylor standard errors from the public file are the direct method
@@ -482,7 +487,7 @@ ncvjn <- function(
 #'   (included, the default) to 1 (excluded).
 #' @param cvmax The largest percent relative standard error of an estimate
 #'   not flagged: 30 by default.
-#' @param ci `"log"` (the default) or `"wald"`.
+#' @param ci `"log"` (the default), `"wald"` or `"bjs"` (BJS's printed limits).
 #' @param ygrp The first year of each Year Group and the year after the
 #'   last: increasing whole numbers, the last `Inf` for a group without
 #'   an end.
@@ -591,7 +596,7 @@ ncvrt <- function(
   var = c("tsl", "brr", "jkn"),
   fay = 0,
   cvmax = 30,
-  ci = c("log", "wald"),
+  ci = c("log", "wald", "bjs"),
   ygrp = c(1993, 1997, 2006, 2016, Inf),
   prev = c("ovam", "old", "oiam"),
   tis = NULL
@@ -2061,8 +2066,8 @@ ncvplt <- function(
   out <- .ncvhd(u, dom, !is.null(g))
   out[["prev"]] <- 100 * e[["est"]]
   out[["se"]] <- 100 * se
-  q <- stats::qt(0.5 + o[["level"]] / 2, e[["df"]])
-  iv <- if (o[["ci"]] == "wald") {
+  q <- .ncvq(o, e[["df"]])
+  iv <- if (o[["ci"]] != "log") {
     .ncvci(out[["prev"]], out[["se"]], q, "wald")
   } else {
     .ncvlgt(out[["prev"]], out[["se"]], q)
@@ -2322,8 +2327,9 @@ ncvplt <- function(
   out <- .ncvhd(u, e[["dom"]], !is.null(g))
   out[[o[["kind"]]]] <- m * e[["est"]]
   out[["se"]] <- m * se
-  q <- stats::qt(0.5 + o[["level"]] / 2, e[["df"]])
-  iv <- .ncvci(out[[o[["kind"]]]], out[["se"]], q, o[["ci"]])
+  q <- .ncvq(o, e[["df"]])
+  iv <- .ncvci(out[[o[["kind"]]]], out[["se"]], q,
+               if (o[["ci"]] == "log") "log" else "wald")
   out[["lo"]] <- iv[["lo"]]
   out[["hi"]] <- iv[["hi"]]
   out[["cv"]] <- cv
@@ -2391,6 +2397,15 @@ ncvplt <- function(
   cv <- 100 * se / abs(e)
   cv[which(e == 0)] <- NA_real_
   cv
+}
+
+# The quantile of the interval: the normal's for ci = "bjs" (BJS's printed
+# limits, P +/- 1.96 se), else Student's t on the design's df.
+.ncvq <- function(o, df) {
+  if (identical(o[["ci"]], "bjs")) {
+    return(stats::qnorm(0.5 + o[["level"]] / 2))
+  }
+  stats::qt(0.5 + o[["level"]] / 2, df)
 }
 
 # The interval of an estimate e >= 0 with standard error se and quantile
