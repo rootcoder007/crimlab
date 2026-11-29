@@ -44,6 +44,13 @@
 #' @section Edge cases:
 #' A ratio of 0 or `Inf` takes the extreme band; `NA` gives `NA`.
 #'
+#' @section Algorithm:
+#' \eqn{a} computed for each ratio and its band looked up in the scale's
+#' table (closed intervals as stated above).
+#'
+#' @section Assumptions:
+#' None: the words are a convention attached to the number.
+#'
 #' @param lr Likelihood ratios: numbers from 0 (`Inf` allowed, `NA` kept).
 #' @param scale `"enfsi"`, `"nordgaard"` or `"jeffreys"`.
 #' @return A data frame, one row per ratio: `lr`, `log10lr`, `grade` (the
