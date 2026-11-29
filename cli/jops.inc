@@ -1585,5 +1585,114 @@ bool hwfc(Ctx &c, Val &out) {
 }
 
 
+// --------------------------------------------------------------- fcacc
+
+inline bool lvlarg(Ctx &c, double &lv) {
+  lv = 0.95;
+  if (!c.has("level")) return true;
+  const Val &o = c["level"];
+  const Val *e = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+  if (e->t != Val::NUM || !std::isfinite(e->n) || e->n <= 0 || e->n >= 1) {
+    return ckstop(c, "`level` must be one number in (0, 1)");
+  }
+  lv = e->n;
+  return true;
+}
+
+bool fcacc(Ctx &c, Val &out) {
+  Nv y, f, pv;
+  CK(cknum(c, c["y"], "y", y, false));
+  CK(cknum(c, c["f"], "f", f, false));
+  const std::size_t n = y.n();
+  if (f.n() != n) return ckstop(c, "`f` must have one value per value of `y`, %d", static_cast<int>(n));
+  CK(cknumd(c, "per", 1, pv, 1, HUGE_VAL, false, true));
+  const std::size_t per = static_cast<std::size_t>(pv[0]);
+  double lv = 0.95;
+  CK(lvlarg(c, lv));
+  std::vector<double> e(n), ae(n), e2(n), pe;
+  double nzero = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    e[i] = y[i] - f[i];
+    ae[i] = std::fabs(e[i]);
+    e2[i] = e[i] * e[i];
+    if (y[i] != 0) {
+      pe.push_back(std::fabs(e[i] / y[i]));
+    } else {
+      nzero += 1;
+    }
+  }
+  double sc = NA;
+  if (c.has("ins")) {
+    Nv in;
+    CK(cknum(c, c["ins"], "ins", in, false));
+    if (in.n() <= per) return ckstop(c, "`ins` must be longer than `per`");
+    std::vector<double> d;
+    for (std::size_t t = per; t < in.n(); ++t) d.push_back(std::fabs(in[t] - in[t - per]));
+    sc = rmean(d);
+    if (sc == 0) return ckstop(c, "`ins` does not change at lag `per`: no scale");
+  }
+  Val acc;
+  auto one = [](double x) { return vnums(&x, 1); };
+  put(acc, "n", one(static_cast<double>(n)));
+  put(acc, "me", one(rmean(e)));
+  put(acc, "mae", one(rmean(ae)));
+  put(acc, "rmse", one(std::sqrt(rmean(e2))));
+  put(acc, "mape", one(pe.empty() ? NA : 100 * rmean(pe)));
+  put(acc, "nzero", one(nzero));
+  put(acc, "mase", one(std::isnan(sc) ? NA : rmean(ae) / sc));
+  put(out, "acc", acc);
+  if (c.has("lo") || c.has("hi")) {
+    if (!c.has("lo") || !c.has("hi")) return ckstop(c, "give both `lo` and `hi`");
+    Nv lo, hi;
+    CK(cknum(c, c["lo"], "lo", lo, false));
+    CK(cknum(c, c["hi"], "hi", hi, false));
+    if (lo.n() != n || hi.n() != n) return ckstop(c, "`lo` and `hi` must have one value per value of `y`, %d", static_cast<int>(n));
+    for (std::size_t i = 0; i < n; ++i) {
+      if (lo[i] > hi[i]) return ckstop(c, "`lo` must not be above `hi`");
+    }
+    const double a = 1 - lv;
+    std::vector<double> s(n), cv(n), wd(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      s[i] = (hi[i] - lo[i]) + 2 / a * (lo[i] - y[i]) * (y[i] < lo[i] ? 1 : 0) + 2 / a * (y[i] - hi[i]) * (y[i] > hi[i] ? 1 : 0);
+      cv[i] = lo[i] <= y[i] && y[i] <= hi[i] ? 1 : 0;
+      wd[i] = hi[i] - lo[i];
+    }
+    Val in;
+    put(in, "level", one(lv));
+    put(in, "cover", one(rmean(cv)));
+    put(in, "width", one(rmean(wd)));
+    put(in, "score", one(rmean(s)));
+    put(out, "int", in);
+  }
+  if (c.has("q")) {
+    Nv tau, q;
+    CK(cknum(c, c["tau"], "tau", tau, false, 0, 1));
+    for (double t : tau.v) {
+      if (t == 0 || t == 1) return ckstop(c, "`tau` must lie in (0, 1)");
+    }
+    CK(cknum(c, c["q"], "q", q, false));
+    if (q.n() != n * tau.n()) {
+      return ckstop(c, "`q` must have a row per value of `y` (%d) and a column per `tau` (%d)", static_cast<int>(n),
+                    static_cast<int>(tau.n()));
+    }
+    std::vector<double> loss;
+    for (std::size_t j = 0; j < tau.n(); ++j) {
+      std::vector<double> l(n);
+      for (std::size_t i = 0; i < n; ++i) {
+        const double d = y[i] - q[j * n + i];
+        l[i] = d * (tau[j] - (d < 0 ? 1 : 0));
+      }
+      loss.push_back(rmean(l));
+    }
+    Val pn;
+    put(pn, "tau", col(tau.v));
+    put(pn, "loss", col(loss));
+    put(out, "pin", pn);
+  }
+  put(out, "scale", vnum(sc));
+  return true;
+}
+
+
 
 }  // namespace op
