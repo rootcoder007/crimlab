@@ -278,6 +278,18 @@ plot.dbscn <- function(x, y = NULL, ..., main = NULL, col = NULL,
 #' differences look smaller on the map than in the numbers; print the
 #' values alongside when they matter.
 #'
+#' @section Setting and notation:
+#' Points \eqn{i} with values \eqn{v_i \ge 0}{v_i >= 0}, \eqn{r_{\max}}{rmax}
+#' the largest radius, \eqn{r_i} the radii.
+#'
+#' @section Algorithm:
+#' The radii in closed form; the drawing order by decreasing radius; the
+#' box of the points widened by \eqn{r_{\max}}{rmax}.
+#'
+#' @section Assumptions:
+#' None: the circles show the values; comparing them assumes the values
+#' are on one scale.
+#'
 #' @inheritParams ptmap
 #' @param x The points: a numeric matrix or data frame of two columns (x
 #'   and y), or the x coordinates with `y`.
