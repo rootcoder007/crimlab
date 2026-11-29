@@ -54,8 +54,38 @@ def tmpaud(pred: Any, grp: Any = None, period: Any = None, city: Any = None,
            base: Any = None) -> Any:
     """Disparity metrics over time and place.
 
-    The arguments and the result are those of R's ``tmpaud()``: see its help
-    page.
+    Parameters
+    ----------
+    pred
+        The tool's decisions: 1 (or ``True``) for a case it flags, 0 (or ``False``)
+        otherwise, one per case. A ``clpre`` list from ``clprep()`` is taken too: its
+        elements fill the arguments by name.
+    grp
+        Group labels: numbers, text or a factor, one per case, no missing values. Groups are
+        ordered as the factor's levels, or sorted.
+    period
+        The period of each case: labels (text, numbers or a factor), sorted as ``fair()``
+        sorts groups; ISO dates as text sort in time order.
+    city
+        ``None`` (one place, labelled ``"all"``), or the city of each case: labels.
+    base
+        The base group: ``None`` for the group with the largest share flagged (the first in
+        order on ties), its label, or its position from 1.
+
+    Returns
+    -------
+    A list: ``cells``, a data frame with one row per city and period that occurs: ``city``,
+    ``period``, ``n``, ``ok`` (``True`` when audited), ``di``, ``dp``, ``gini`` and ``bas``
+    (``NaN`` when skipped); ``cities``, one row per city: ``city``, ``ncell`` (cells
+    audited), ``di``, ``dp``, ``gini``, ``bas`` (their means), ``dimin``, ``dimax``,
+    ``dirng`` and ``ngt1``; ``sum``, ``rng`` (the largest range) and ``spread`` (largest
+    minus smallest mean ratio of the cities; ``NaN`` with fewer than two); ``base``.
+
+    Notes
+    -----
+    di_c = min over g != b of p_gc / p_bc, dp_c = p_g*c - p_bc with g* the group of largest
+    |p_gc - p_bc|, bas_c = dp_c gini_c,
+    gini_c = 2 sum_i i p_(i) / (k sum_i p_(i)) - (k + 1) / k
 
     Examples
     --------
@@ -70,8 +100,31 @@ def tmpaud(pred: Any, grp: Any = None, period: Any = None, city: Any = None,
 def lipaud(h: Any, d: Any = None, pairs: Any = None, lip: Any = 1) -> Any:
     """Individual fairness: a Lipschitz audit.
 
-    The arguments and the result are those of R's ``lipaud()``: see its help
-    page.
+    Parameters
+    ----------
+    h
+        The scores: finite numbers, one per person.
+    d
+        The distances: with ``pairs`` ``None``, a ``stats::dist()`` object or a symmetric
+        matrix between all the people (every pair is audited); with ``pairs``, ``None`` (all
+        1) or one number from 0 per pair.
+    pairs
+        ``None``, or the pairs to audit: a matrix of two columns of person numbers from 1.
+    lip
+        The constant: one number from 0.
+
+    Returns
+    -------
+    A list: ``lreq`` (the smallest constant the scores satisfy on these pairs), ``nviol``
+    and ``rate`` (the pairs breaking the rule at ``lip``, and their share), ``ok`` (``True``
+    when none does), ``maxgap`` (the largest gap), ``worst`` (the first pair with the
+    largest ratio), and ``pairs``, a data frame with one row per pair: ``i``, ``j``, ``d``,
+    ``gap``, ``ratio`` and ``viol``.
+
+    Notes
+    -----
+    gap_k = |h_i - h_j|, ratio_k = gap_k / d_k (d_k > 0), Inf (d_k = 0 < gap_k), 0 (both 0),
+    lreq = max ratio_k, nviol = sum viol_k, rate = nviol / m,
 
     Examples
     --------
@@ -275,8 +328,27 @@ def skp(x: Any, s2: Any, alpha: Any = 0.05, nsim: Any = 999, seed: Any = None) -
 def rptc(unit: Any, year: Any, rep: Any, y0: Any, y1: Any, minrep: Any = 12) -> Any:
     """Constant reporters of a reporting panel.
 
-    The arguments and the result are those of R's ``rptc()``: see its help
-    page.
+    Parameters
+    ----------
+    unit
+        The unit of each record: labels, no missing values.
+    year
+        The year of each record: whole numbers.
+    rep
+        The months reported in each record: whole numbers.
+    y0, y1
+        The first and last years, ``y0 <= y1``, from 0.
+    minrep
+        The fewest months that count as reporting: a whole number from 0.
+
+    Returns
+    -------
+    A data frame with one row per unit (sorted): ``unit`` and ``const`` (``True`` for a
+    constant reporter).
+
+    Notes
+    -----
+    for every year t from y0 to y1 some record r of u in year t has m_r >= minrep,
 
     Examples
     --------
@@ -321,8 +393,27 @@ def rshl(d: Any, gam: Any = 1) -> Any:
 def lwss(x: Any, y: Any, f: Any = None, iter: Any = 3, delta: Any = None) -> Any:
     """Lowess smoothing.
 
-    The arguments and the result are those of R's ``lwss()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: finite numbers of equal length.
+    f
+        The share of points in each neighbourhood: positive.
+    iter
+        The number of robustness steps: a whole number from 0.
+    delta
+        Points within ``delta`` of the last fitted one are interpolated: ``None`` for 1 per
+        cent of the range of ``x``, or a number from 0.
+
+    Returns
+    -------
+    A numeric vector of fitted values, one per point in input order.
+
+    Notes
+    -----
+    w_j = delta_j (1 - (|x_j - x_i| / h_i)^3)^3 for |x_j - x_i| <= 0.999 h_i (delta_j alone
+    within 0.001 h_i), 0 beyond,
+    delta_j = (1 - (e_j / s)^2)^2 for |e_j| <= 0.999 s, 1 within 0.001 s, 0 beyond,
 
     Examples
     --------
@@ -336,8 +427,25 @@ def lwss(x: Any, y: Any, f: Any = None, iter: Any = 3, delta: Any = None) -> Any
 def chmb(a: Any, b: Any, wopt: Any, wval: Any, coarse: Any = 0.25) -> Any:
     """The Chumbley score for two tool-mark profiles.
 
-    The arguments and the result are those of R's ``chmb()``: see its help
-    page.
+    Parameters
+    ----------
+    a, b
+        The two profiles: finite numbers (heights along the mark).
+    wopt, wval
+        The window lengths of the optimisation and validation steps: whole numbers from 2
+        with ``wval <= wopt``.
+    coarse
+        The lowess span of the detrending: positive.
+
+    Returns
+    -------
+    A named numeric vector: ``nsame``, ``ndiff`` (window pairs used), ``u`` (the statistic)
+    and ``p`` (its upper normal tail; ``NaN`` when either set is empty).
+
+    Notes
+    -----
+    u = (W - ns (N + 1) / 2) / sqrt(ns nd / (N (N - 1)) sum R_k^2 - ns nd (N + 1)^2 / (4 (N
+    - 1))), p = 1 - Phi(u),
 
     Examples
     --------
@@ -387,8 +495,43 @@ def tfrp(par: Any, deffect: Any = True, tdist: Any = "nb", ymax: Any = 20, nsim:
          seed: Any = None, hl: Any = 0.02, nq: Any = 256) -> Any:
     """Glass fragments recovered under transfer and persistence.
 
-    The arguments and the result are those of R's ``tfrp()``: see its help
-    page.
+    Parameters
+    ----------
+    par
+        The 17 parameters, in order: ``lam``, ``lsd`` (transfer amount N(lam, lsd^2), used
+        as its absolute value), ``d`` (distance scale), ``Q`` (share of high-persistence
+        fragments), ``l0``, ``u0`` (first-hour loss of the others, uniform), ``ls0``,
+        ``us0`` (of the high-persistence ones), ``lj``, ``uj`` and ``lsj``, ``usj`` (each
+        later hour), ``lR``, ``uR`` (share recovered), ``lt``, ``ut`` (hours since the
+        offence: fixed when equal) and ``r`` (the negative binomial probability of the
+        time).
+    deffect
+        ``True`` for the distance effect, ``False`` without it.
+    tdist
+        The law of the time when ``lt < ut``: ``"nb"`` (negative binomial with size ``(lt +
+        ut) / 2`` and probability ``r``), ``"nbtrunc"`` (that law on ``floor(lt)`` to
+        ``ceiling(ut)``) or ``"unif"`` (uniform on those hours).
+    ymax
+        The largest count reported: a whole number from 0, below 67108864 (2^26).
+    nsim
+        The Monte Carlo draws of the rates: a whole number from 1.
+    seed
+        ``None`` to draw the simulations' seed from R's generator (so ``set.seed()`` fixes
+        them), or one whole number from 0.
+    hl, nq
+        The quadrature's grid step (1e-4 to 1) and panels (1 to 100000); the defaults
+        resolve the model's usual settings.
+
+    Returns
+    -------
+    A list: ``prob``, a data frame of ``y`` (0 to ``ymax``), ``p`` and ``se`` (the Monte
+    Carlo standard error, 0 when exact); ``cut``, the time mass left out and the intensity
+    mass on the grid.
+
+    Notes
+    -----
+    V = M R [(1 - Q) prod_h (1 - L_h) + Q prod_h (1 - S_h)],
+    p_y = mean_b p_y(b), se_y = sd_b(p_y(b)) / sqrt(B),
 
     Examples
     --------
@@ -576,8 +719,22 @@ def ntevc(from_: Any, to: Any, w: Any = None, nodes: Any = None, tol: Any = 1e-1
 def ntcore(from_: Any, to: Any, nodes: Any = None) -> Any:
     """k-core of each node.
 
-    The arguments and the result are those of R's ``ntcore()``: see its help
-    page.
+    Parameters
+    ----------
+    from_, to
+        Labels of the two ends of each edge: vectors of the same length (zero when ``nodes``
+        gives every node) with no missing values.
+    nodes
+        ``None``, or every node's label once: the node order of the results and the way to
+        include isolated nodes.
+
+    Returns
+    -------
+    A data frame: ``node``, ``core``.
+
+    Notes
+    -----
+    core(v) = max{k >= 0 : v in H_k}.
 
     Examples
     --------
@@ -592,8 +749,25 @@ def ntcore(from_: Any, to: Any, nodes: Any = None) -> Any:
 def ntcmp(from_: Any, to: Any, nodes: Any = None, dir: Any = False) -> Any:
     """Connected components.
 
-    The arguments and the result are those of R's ``ntcmp()``: see its help
-    page.
+    Parameters
+    ----------
+    from_, to
+        Labels of the two ends of each edge: vectors of the same length (zero when ``nodes``
+        gives every node) with no missing values.
+    nodes
+        ``None``, or every node's label once: the node order of the results and the way to
+        include isolated nodes.
+    dir
+        ``True`` for a directed graph (``from`` sends a tie to ``to``).
+
+    Returns
+    -------
+    A data frame: ``node``, ``weak``, ``strong``.
+
+    Notes
+    -----
+    u ~ v iff u ->* v and v ->* u (strongly connected components; weakly for undirected
+    reachability), O(nodes + edges)
 
     Examples
     --------
@@ -609,8 +783,31 @@ def ntlvn(from_: Any, to: Any, w: Any = None, nodes: Any = None, res: Any = 1,
           seed: Any = None) -> Any:
     """Communities by the Louvain method.
 
-    The arguments and the result are those of R's ``ntlvn()``: see its help
-    page.
+    Parameters
+    ----------
+    from_, to
+        Labels of the two ends of each edge: vectors of the same length (zero when ``nodes``
+        gives every node) with no missing values.
+    w
+        ``None``, or one positive weight per edge (a tie's strength, such as the number of
+        co-offences).
+    nodes
+        ``None``, or every node's label once: the node order of the results and the way to
+        include isolated nodes.
+    res
+        The resolution: one positive number; above 1 favours smaller communities.
+    seed
+        ``None`` for node order, or one whole number from 0.
+
+    Returns
+    -------
+    A list: ``memb``, a data frame with ``node`` and ``comm`` (communities numbered 1, 2,
+    ... in the order of their first node); ``q``, its modularity; ``levels``, the levels
+    that moved a node.
+
+    Notes
+    -----
+    g_c = k_i,c - gamma Sigma_c k_i / (2m),
 
     Examples
     --------
@@ -641,8 +838,28 @@ def ntmod(from_: Any, to: Any, memb: Any, w: Any = None, nodes: Any = None, res:
 def ntbrk(from_: Any, to: Any, grp: Any, nodes: Any = None, dir: Any = False) -> Any:
     """Brokerage roles.
 
-    The arguments and the result are those of R's ``ntbrk()``: see its help
-    page.
+    Parameters
+    ----------
+    from_, to
+        Labels of the two ends of each edge: vectors of the same length (zero when ``nodes``
+        gives every node) with no missing values.
+    grp
+        The group of each node: labels, named by node or one per node in node order, as
+        ``memb`` in ``ntmod()``.
+    nodes
+        ``None``, or every node's label once: the node order of the results and the way to
+        include isolated nodes.
+    dir
+        ``True`` for a directed graph (``from`` sends a tie to ``to``).
+
+    Returns
+    -------
+    A data frame: ``node``, ``grp`` (as text), ``coord``, ``itin``, ``repr``, ``gate``,
+    ``liais`` and ``total``.
+
+    Notes
+    -----
+    b_r(v) = #{(i, j) : i != j, A_iv = A_vj = 1, A_ij = 0, rho(g_i, g_v, g_j) = r},
 
     Examples
     --------
@@ -782,8 +999,32 @@ def cgstat(x: Any, y: Any = None, w: Any = None, k: Any = 1, lonlat: Any = False
 def cgmedn(x: Any, y: Any = None, lonlat: Any = False) -> Any:
     """Median centre of points.
 
-    The arguments and the result are those of R's ``cgmedn()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A named numeric vector ``c(x, y)``, in degrees when ``lonlat = TRUE`` (the medians are
+    taken of the projected coordinates).
+
+    Notes
+    -----
+    c = (median(x), median(y)),
 
     Examples
     --------
@@ -828,8 +1069,36 @@ def sdell(x: Any, y: Any = None, w: Any = None, k: Any = 1, c: Any = 1, lonlat: 
 def cvhull(x: Any, y: Any = None, lonlat: Any = False) -> Any:
     """Convex hull of points.
 
-    The arguments and the result are those of R's ``cvhull()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A list: ``idx``, the row numbers of the vertices, anticlockwise from the point with the
+    lowest ``x`` (then lowest ``y``); ``area`` and ``perim``, the hull's area and perimeter
+    (in the square and the unit of the coordinates, or square metres and metres when
+    ``lonlat = TRUE``). One distinct point gives one vertex and zeros; collinear points give
+    their two ends, area 0 and twice the segment's length. Each coordinate must be 0 or of
+    magnitude from 1e-140 to 1e150, where the predicate is exact.
+
+    Notes
+    -----
+    area = (1/2) sum_i (x_i y_(i+1) - x_(i+1) y_i), perim = sum_i |v_(i+1) - v_i|
 
     Examples
     --------
@@ -908,8 +1177,42 @@ def fzmode(x: Any, y: Any = None, r: Any = None, count: Any = None, metric: Any 
            lonlat: Any = False) -> Any:
     """Fuzzy mode.
 
-    The arguments and the result are those of R's ``fzmode()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    r
+        The radius: one number from 0, in the unit of the coordinates (metres when ``lonlat
+        = TRUE``). Distances up to and including ``r`` count.
+    count
+        ``None`` for points, or for zones: one whole count from 0 per zone (``x``, ``y`` the
+        zones' centroids); the result is then each zone's total count within ``r`` of it,
+        its own included.
+    metric
+        The distance: ``"euclid"`` or ``"manhattan"`` (|dx| + |dy|), as in ``spwt()`` and
+        ``jtsurf()``.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    An integer vector, one count per point, in input order (with ``count``, a numeric vector
+    of zone totals).
+
+    Notes
+    -----
+    f_i = #{j : d_ij <= r}, f_i(zone) = sum_j c_j [d_ij <= r],
 
     Examples
     --------
@@ -930,8 +1233,58 @@ def kmpart(x: Any, y: Any = None, k: Any = None, init: Any = "pp", cell: Any = N
            lonlat: Any = False) -> Any:
     """K-means partition of points.
 
-    The arguments and the result are those of R's ``kmpart()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    k
+        The number of groups: one whole number from 1 to the number of points.
+    init
+        The start: ``"pp"`` (k-means++, drawn from ``seed``), ``"cells"`` (square cells of
+        side ``cell[1]`` from the lower-left corner of the points' bounding box, taken by
+        decreasing count, a cell's centre becoming a seed when it is at least ``cell[2]``
+        from every earlier one), or the ``k`` starting centres as a matrix or data frame of
+        coordinates (degrees when ``lonlat = TRUE``).
+    cell
+        For ``init = "cells"``: ``c(side, separation)``, the side positive and the
+        separation from 0, in the unit of the coordinates.
+    upd
+        The centre update: ``"mean"`` or ``"weber"``.
+    maxit
+        The largest number of iterations: one whole number from 0.
+    seed
+        ``None`` to draw the simulations' seed from R's generator (so ``set.seed()`` fixes
+        them), or one whole number from 0.
+    count
+        ``None`` for points, or for zones: one whole count from 0 per zone, the points
+        ``x``, ``y`` being the zones' centroids. A zone is taken as ``count`` incidents at
+        its centroid, which these hot-spot rules treat exactly as coincident points. Zones
+        with count 0 get ``None``.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A list. ``cl``, the group of each point (1 to ``k``, input order). ``cen``, a data frame
+    with one row per group: ``x``, ``y`` (its centre, in degrees when ``lonlat = TRUE``),
+    ``n`` (points), ``ss`` (sum of squared distances to the centre) and ``sd`` (sum of
+    distances). ``fit``, a named vector: ``ss`` and ``sd`` (totals), ``iter`` (moves made)
+    and ``conv`` (1 if no point changed group at the end).
+
+    Notes
+    -----
+    c_j = mean of its points, or c_j = argmin_c sum over its points of |p_i - c|,
 
     Examples
     --------
@@ -978,8 +1331,48 @@ def stacel(x: Any, y: Any = None, win: Any = None, nx: Any = 20, ny: Any = 20, r
            top: Any = 25, minpts: Any = 5, k: Any = 1, c: Any = 1, count: Any = None) -> Any:
     """Search-circle hot-spot areas.
 
-    The arguments and the result are those of R's ``stacel()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points in planar coordinates (project longitude and latitude with ``eqproj()``
+        first): ``x`` and ``y`` numeric vectors of equal length, or ``x`` a matrix or data
+        frame with columns named ``x`` and ``y`` (an unnamed two-column matrix is read as
+        ``x`` then ``y``). At least two points, all inside ``win``; no missing values.
+    win
+        The rectangle the grid spans, ``c(xmin, xmax, ymin, ymax)``; points may lie outside
+        it.
+    nx, ny
+        The numbers of grid nodes across and up: whole numbers from 2 to 10000.
+    r
+        The search radius, positive, in the unit of the coordinates.
+    top
+        The number of busiest circles kept: one whole number from 1 (more than the cells of
+        the grid keeps them all).
+    minpts
+        The fewest points a hot-spot area keeps: a whole number from 2.
+    k
+        The divisor offset: 0, 1 or 2; the total weight must exceed it.
+    c
+        The multiplier of each cluster's standard deviational ellipse (see ``sdell()``).
+    count
+        ``None`` for points, or for zones: one whole count from 0 per zone, the points
+        ``x``, ``y`` being the zones' centroids. A zone is taken as ``count`` incidents at
+        its centroid, which these hot-spot rules treat exactly as coincident points. Zones
+        with count 0 get ``None``; the random-expectation threshold counts incidents, not
+        zones.
+
+    Returns
+    -------
+    A list. ``cl``, the hot-spot area of each point (zone) (a row of ``clusters``) or
+    ``None``, in input order. ``clusters``, a data frame with one row per area, by size:
+    ``points``, ``mx``, ``my`` (mean centre), ``wx``, ``wy`` (centre of minimum distance),
+    ``a``, ``b`` and ``angle`` (the standard deviational ellipse of its points).
+
+    Notes
+    -----
+    grid g_ab = (xmin + a (xmax - xmin) / (nx - 1), ymin + b (ymax - ymin) / (ny - 1)), a =
+    0..nx-1, b = 0..ny-1; S_q = {i : |p_i - g_q| <= r}; at most min(top, #{q : |S_q| >= 2})
+    clusters, each drawn as an ellipse of axes c sqrt(lambda1), c sqrt(lambda2)
 
     Examples
     --------
@@ -1025,8 +1418,37 @@ def mantst(x: Any, y: Any = None, t: Any = None, cs: Any = 0, ct: Any = 0, nsim:
 def stmavg(x: Any, y: Any = None, t: Any = None, span: Any = 5, lonlat: Any = False) -> Any:
     """Spatial-temporal moving average.
 
-    The arguments and the result are those of R's ``stmavg()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    t
+        The time of each event: finite numbers (for dates, ``as.numeric()`` of them, in days
+        or seconds).
+    span
+        The window: one odd whole number from 1.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A data frame with one row per event, in input order: ``mx``, ``my`` (the window's mean
+    centre, in degrees when ``lonlat = TRUE``) and ``n`` (events in the window).
+
+    Notes
+    -----
+    (mx_q, my_q) = (1 / |W_q|) sum over W_q of (x_(l), y_(l)), n_q = |W_q|,
 
     Examples
     --------
@@ -1094,8 +1516,25 @@ def jtcal(d: Any, t: Any, h: Any, w: Any = None, kern: Any = "normal", refl: Any
 def jtacc(prob: Any, win: Any, base: Any) -> Any:
     """Accuracy of a journey-to-crime surface on a solved series.
 
-    The arguments and the result are those of R's ``jtacc()``: see its help
-    page.
+    Parameters
+    ----------
+    prob
+        The surface: a matrix of values from 0, ``nx`` rows by ``ny`` columns, as
+        ``jtsurf()`` returns.
+    win
+        The grid's rectangle, as given to ``jtsurf()``.
+    base
+        The known base, ``c(x, y)``, inside ``win``.
+
+    Returns
+    -------
+    A named numeric vector: ``p`` (the value in the base's cell), ``hitbest`` and
+    ``hitworst`` (shares from 0 to 1), ``err`` (the error distance), ``peak`` and ``cell``
+    (the peak's and the base's cell, numbered down the columns).
+
+    Notes
+    -----
+    hitbest = (1 + #{c : p_c > p_h}) / N, hitworst = #{c : p_c >= p_h} / N,
 
     Examples
     --------
@@ -1130,8 +1569,53 @@ def spwt(x: Any = None, y: Any = None, type: Any = "knn", k: Any = 4, d: Any = N
          lonlat: Any = False) -> Any:
     """Spatial weights.
 
-    The arguments and the result are those of R's ``spwt()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    type
+        ``"knn"``, ``"band"`` or ``"contig"``.
+    k
+        For ``"knn"``: the number of neighbours, from 1 to the number of points less 1.
+    d
+        For ``"band"``: the distance, positive, in the unit of the coordinates (metres when
+        ``lonlat = TRUE``).
+    nb
+        For ``"contig"``: a list with one element per unit, each a vector of neighbour
+        numbers (from 1; ``0`` alone for none).
+    idw
+        The power of the inverse distance: 0 (binary weights) or more; above 0 it needs the
+        points.
+    style
+        ``"row"`` or ``"raw"``.
+    metric
+        ``"euclid"`` or ``"manhattan"`` (|dx| + |dy|).
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A list: ``n`` (the number of units), and one element per neighbour pair, in order of
+    unit then neighbour: ``i``, ``j`` (integer unit numbers), ``d`` (their distance,
+    ``None`` for contiguity without points) and ``w`` (the weight). ``x`` may be ``None``
+    for contiguity with binary weights.
+
+    Notes
+    -----
+    N(i) = the k nearest j != i (knn); {j != i : d_ij <= d} (band); nb[[i]] (contig)
+    w0_ij = 1 (alpha = 0) or d_ij^(-alpha) (alpha > 0); w_ij = w0_ij / sum_(k in N(i)) w0_ik
+    (row), w_ij = w0_ij (raw),
 
     Examples
     --------
@@ -1231,8 +1715,46 @@ def hdbang(x: Any, y: Any = None, v: Any = None, w: Any = None, nn: Any = 8, ang
            ntrip: Any = 0, iter: Any = 1, lonlat: Any = False) -> Any:
     """Head-bang smoothing.
 
-    The arguments and the result are those of R's ``hdbang()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    v
+        The values to smooth: finite numbers, one per point.
+    w
+        ``None``, or positive weights, one per point.
+    nn
+        The number of nearest neighbours searched: from 2 to the number of points less 1.
+    ang
+        The smallest angle at ``i`` of a triple, in degrees, from 90 to 180 (135 by
+        convention).
+    ntrip
+        The most triples used per unit, nearest first; 0 for all.
+    iter
+        The number of passes: a whole number from 0.
+    lonlat
+        ``False`` (the default) when ``x`` and ``y`` are planar coordinates in one length
+        unit; ``True`` when they are longitude and latitude in degrees, which are then
+        projected to metres by ``eqproj()`` about their own centre, and centres are returned
+        in degrees. It is never guessed.
+
+    Returns
+    -------
+    A numeric vector of smoothed values, one per point, in input order.
+
+    Notes
+    -----
+    T_i = {(j, k) in N(i) : cos of the angle at i <= cos(ang) + 1e-12},
+    L_i = median over T_i of min(v_j, v_k), H_i = median of max(v_j, v_k), v_i(t+1) =
+    median(L_i, v_i(t), H_i),
 
     Examples
     --------
@@ -1544,8 +2066,35 @@ def dkfig(v: Any = None, r: Any = None, amax: Any = 0, bmax: Any = 0, thr: Any =
           va: Any = None, ra: Any = None, rb: Any = None, lam: Any = 1, k: Any = None) -> Any:
     """The dark figure of crime: bounds instead of a point.
 
-    The arguments and the result are those of R's ``dkfig()``: see its help
-    page.
+    Parameters
+    ----------
+    v
+        ``None``, or survey (true) victimisation rates: numbers from 0 to 1.
+    r
+        The recorded rates: one number or one per ``v``, from 0 to 1.
+    amax, bmax
+        The largest false-positive and false-negative rates of the survey: numbers from 0,
+        with a sum below 1.
+    thr
+        ``None``, or a threshold above every ``v``.
+    va, ra, rb
+        ``None``, or the survey's offences of the covered type, the recorded ones of that
+        type (both above 0, ``ra`` at most ``va``) and the recorded offences of the
+        uncovered type (from 0).
+    lam
+        The least ratio of the uncovered type's recording rate to the covered type's: above
+        0, at most 1.
+    k
+        ``None``, or the number of offences in each incident: whole numbers from 1.
+
+    Returns
+    -------
+    An object of class ``dkfig``, a list: ``bnd`` (with ``v``: ``v``, ``r``, ``lo``, ``hi``,
+    ``dlo``, ``dhi`` the dark figure's bounds, ``ratio`` the upper bound over the recorded
+    rate, and with ``thr`` ``brk``), ``cmp`` (with ``va``: ``rate`` A's recording rate,
+    ``rateup``, the total's bounds ``totlo``, ``tothi``, the dark figure's ``dklo``,
+    ``dkhi`` and ``width``) and ``hier`` (with ``k``: ``incid``, ``offen``, ``ratio``,
+    ``extra``, ``lower``, ``upper``); the parts not asked for are ``None``.
 
     Notes
     -----
@@ -1673,8 +2222,31 @@ def tpbhm(y: Any, x: Any, grp: Any = None, pm: Any = 0, psd: Any = 10, level: An
 def dirsim(n: Any, alpha: Any, total: Any = 1, seed: Any = None) -> Any:
     """Simulated compositions from a Dirichlet distribution.
 
-    The arguments and the result are those of R's ``dirsim()``: see its help
-    page. Outside R a seed is needed.
+    Outside R a seed is needed.
+
+    Parameters
+    ----------
+    n
+        The number of compositions: a whole number from 1 to 2147483647.
+    alpha
+        The concentration of each part: positive finite numbers, at least two; their names
+        name the columns.
+    total
+        What each composition sums to: one positive number (1 for shares, 1e6 for parts per
+        million).
+    seed
+        ``None`` to draw the seed from R's generator, or one whole number from 0.
+
+    Returns
+    -------
+    A numeric matrix of ``n`` rows and one column per part.
+
+    Notes
+    -----
+    X = T (G_1, ..., G_k) / sum G_j, G_j ~ Gamma(alpha_j, 1) independent, X / T ~
+    Dirichlet(alpha),
+    E X_j = T alpha_j / alpha0, Var X_j = T^2 alpha_j (alpha0 - alpha_j) / (alpha0^2 (alpha0
+    + 1)), Cov(X_j, X_l) = -T^2 alpha_j alpha_l / (alpha0^2 (alpha0 + 1)).
 
     Examples
     --------
@@ -1778,8 +2350,26 @@ def crchyp(x: Any, y: Any, home: Any = None) -> Any:
 def hitscr(s: Any, home: Any) -> Any:
     """Hit score of a geographic profile.
 
-    The arguments and the result are those of R's ``hitscr()``: see its help
-    page.
+    Parameters
+    ----------
+    s
+        The scores of the cells: finite numbers, higher searched first (a profile from
+        ``jtsurf()``, say).
+    home
+        The cells holding the home: cell numbers from 1 to ``length(s)``, one or several
+        (several offenders, or candidate homes).
+
+    Returns
+    -------
+    A data frame with one row per home: ``home``, ``above`` (the cells scored higher),
+    ``ties`` (the cells scored the same, the home included), ``rank`` (``above + 1``), and
+    the hit scores in per cent, ``hit`` (``100 * above / length(s)``) and ``hitt`` (``100 *
+    (above + ties) / length(s)``).
+
+    Notes
+    -----
+    a_h = #{c : s_c > s_h}, t_h = #{c : s_c = s_h}, hit = 100 a_h / N, hitt = 100 (a_h +
+    t_h) / N,
 
     Examples
     --------
@@ -1913,8 +2503,25 @@ def jdgiv(z: Any = None, d: Any = None, y: Any = None, w: Any = None, dsh: Any =
 def mmshr(sent: Any, min: Any, grp: Any = None) -> Any:
     """Sentences at, below and above a mandatory minimum.
 
-    The arguments and the result are those of R's ``mmshr()``: see its help
-    page.
+    Parameters
+    ----------
+    sent
+        The sentence of each case: numbers.
+    min
+        The mandatory minimum: one number, or one per case.
+    grp
+        ``None``, or the group of each case: labels.
+
+    Returns
+    -------
+    A data frame of class ``mmshr`` with one row per group and a last row ``"all"``:
+    ``group``, ``n``, ``at``, ``below``, ``above`` (shares) and ``mexcess`` (0 when none is
+    above).
+
+    Notes
+    -----
+    at = #{e_i = 0} / n_g, below = #{e_i < 0} / n_g, above = #{e_i > 0} / n_g, mexcess =
+    mean of the e_i > 0,
 
     Examples
     --------
@@ -1946,8 +2553,33 @@ def hwksim(par: Any, hor: Any, kernel: Any = "exp", base: Any = "const", per: An
            win: Any = None, sigma: Any = None, seed: Any = None, nmax: Any = 1e5) -> Any:
     """Hawkes process: simulation.
 
-    The arguments and the result are those of R's ``hwksim()``: see its help
-    page.
+    Parameters
+    ----------
+    par
+        A fit from ``hwkfit()`` or ``sthwk()``, or parameters as ``par`` of ``hwkfit()`` (a
+        space-time fit gives ``win`` and ``sigma`` too).
+    hor
+        The end of the window: one positive number.
+    kernel, base, per
+        As for ``hwkfit()``; one kernel and one baseline (not read with a fit).
+    win
+        ``None``, or the rectangle ``c(xmin, xmax, ymin, ymax)`` of a space-time process.
+    sigma
+        The spread of offspring in space with ``win``: one positive number.
+    seed
+        ``None`` to draw the seed from R's generator, or one whole number from 0.
+    nmax
+        The most events simulated: one whole number from 1 to 67108864 (2^26; more events
+        than ``nmax`` are an error).
+
+    Returns
+    -------
+    A data frame in time order: ``t``, with ``x`` and ``y`` in space, and ``gen``, the
+    generation (0 for a background event).
+
+    Notes
+    -----
+    E N(T) = nu T / (1 - eta) - nu eta (1 - exp(-beta (1 - eta) T)) / (beta (1 - eta)^2).
 
     Examples
     --------
@@ -3335,13 +3967,40 @@ def yoypx(x: Any, prd: Any, by: Any = None, lag: Any = 1, units: Any = "count", 
 def clprep(data: Any = None, preset: Any = None) -> Any:
     """Presets: a published dataset's columns onto a generic function's arguments.
 
-    The arguments are those of R's ``clprep()``: see its help page. ``data``
-    is a dict of columns; ``preset`` a name, or a preset of one's own as a
-    dict of columns laid out as the preset table. The result holds
-    ``args``, the generic's arguments (a dict to unpack into the generic
-    with ``**``), and the preset's ``preset``, ``generic``, ``source``,
-    ``units``, ``note`` and ``drop`` (the rows dropped), the attributes of
-    the R result. Without arguments, the list of presets.
+    ``data`` is a dict of columns; ``preset`` a name, or a preset of one's own as a dict of
+    columns laid out as the preset table. The result holds ``args``, the generic's arguments
+    (a dict to unpack into the generic with ``**``), and the preset's ``preset``,
+    ``generic``, ``source``, ``units``, ``note`` and ``drop`` (the rows dropped), the
+    attributes of the R result. Without arguments, the list of presets.
+
+    Parameters
+    ----------
+    data
+        The dataset: a data frame with the columns the preset names. ``None`` (the default,
+        with ``preset`` ``None``) lists the presets.
+    preset
+        The preset's name, as ``clprep()`` lists them, or a preset of one's own: a data
+        frame of rows laid out as those of ``presets.tsv`` (``preset``, ``generic`` and
+        ``arg`` needed, the other columns optional); ``None`` for the list.
+
+    Returns
+    -------
+    With a preset, an object of class ``clpre``: a list of the generic's arguments, named by
+    argument (a vector, or a data frame when several rows give one argument), which the
+    generic takes as its first argument, with attributes ``preset``, ``generic``,
+    ``source``, ``units`` and ``note`` (character) and ``drop`` (integer, the rows dropped).
+    Without one, a data frame of the presets, one row each (140 in this release) and four
+    character columns: ``preset``, ``generic`` (the function it feeds: ``cntreg()``,
+    ``ctabx()``, ``grprr()``, ``fairdf()`` and others), ``args`` (the arguments it fills,
+    separated by spaces) and ``source`` (the publisher and table it lays out).
+
+    Notes
+    -----
+    pct: x / 100; pop = count / rate * per; pairc: yc_i = min(y_i, q_0.99), q_0.99 the
+    type-7 99th percentile of the days over the rows kept (text counts as 0)
+    gent: eligible when inc <= Q_p1(inc) and rent <= Q_p1(rent), gentrified when eligible
+    and colg >= Q_p2(colg) and rentg >= Q_p2(rentg), Q_p the type-7 quantile over all rows
+    (p1, p2 = 0.5, 0.667 by default)
 
     Examples
     --------
@@ -3733,8 +4392,34 @@ def opteffort(poc: Any, area: Any = None, W: Any = None, effort: Any = None,
 def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
     """Optimal square searches of a circular normal datum (Frost, chapter 6).
 
-    The arguments and the result are those of R's ``optsqr()``: see its help
-    page.
+    Parameters
+    ----------
+    effort
+        Positive numeric vector: the effort (sweep width times track length) of each search
+        in turn, in the square of the units of ``E``.
+    model
+        ``"invcube"`` (the default; Frost's ideal search conditions), ``"random"`` (poor
+        conditions), ``"definite"`` or ``"mbeta"``.
+    m
+        Number in (0, 1]: the M-Beta height. Default 1.
+    E
+        Positive number: the total probable error of position. Default 1.
+
+    Returns
+    -------
+    A data frame of class ``optsqr`` with one row per search: ``search``, ``effort``,
+    ``releff`` (effort over ``E^2``), ``cumeff`` (cumulative relative effort), ``factor``,
+    ``side`` (``2 f E``), ``poc``, ``coverage``, ``pod``, ``pos`` and ``cumpos`` (the
+    probability that one of the searches so far succeeded).
+
+    Notes
+    -----
+    C_s = z_s / (2 f_s)^2; POD(C) = 1 - exp(-C) (random), min(C, 1) (definite), erf(sqrt(pi)
+    C / 2) (inverse cube), C for C < m and 1 - (1 - m)^(C / m) beyond (M-Beta).
+    g_1(h) = (2 Phi(h / sigma) - 1)^2, the density inside Q_r multiplied by 1 - POD(C_r)
+    after search r,
+    poc_s = g_s(f_s E) / l_s, pos_s = poc_s POD(C_s), l_(s+1) = l_s - g_s(f_s E) POD(C_s),
+    cumpos_s = 1 - l_(s+1),
 
     Examples
     --------
@@ -3747,8 +4432,28 @@ def optsqr(effort: Any, model: Any = None, m: Any = 1, E: Any = 1) -> Any:
 def srchfig(fig: Any = None, num: Any = None) -> Any:
     """The figures of Frost's The Theory of Search, with a line of R for each.
 
-    The arguments and the result are those of R's ``srchfig()``: see its help
-    page.
+    Parameters
+    ----------
+    fig
+        A figure number as text, ``"5-7"``, or the chapter as a number with ``num``;
+        ``None`` (the default) lists every figure.
+    num
+        The figure's number within chapter ``fig``, or ``None``.
+
+    Returns
+    -------
+    A data frame of four character columns, ``fig`` (as ``"3-4"``), ``caption``, ``how``
+    (``"model"``, ``"schematic"`` or ``"approximation"``) and ``yours`` (the line of R
+    behind the figure, with example inputs to replace; for a schematic, the computation it
+    pictures): every figure (36 rows, in the book's order), or the one row asked for. The
+    catalogue is fixed in the package; nothing is drawn, computed or fetched, and the book's
+    text is not reproduced beyond the captions.
+
+    Notes
+    -----
+    no computation: a fixed table of the 36 figures (28 model, 4 schematic, 4
+    approximation); 5-9 is the inverse cube curve W = 0.8 and the same curve convolved with
+    a normal cross-track error of sd 0.3, both of area W
 
     Examples
     --------
@@ -3946,8 +4651,27 @@ def polbrdarea(areatab: Any, areacol: Any = None, expcol: Any = None, popcol: An
                hirate: Any = False) -> Any:
     """Pollution burden by area, worst first.
 
-    The arguments and the result are those of R's ``polbrdarea()``: see its help
-    page.
+    Parameters
+    ----------
+    areatab
+        A data frame with one row per area: a label, the exposure in micrograms per cubic
+        metre, the population in persons and the baseline rate per person-year.
+    areacol, expcol, popcol, basratecol
+        Column names (single strings) of the label, exposure, population and rate; defaults
+        ``"fsa"``, ``"exposure"``, ``"population"`` and ``"brate"``.
+    poll, y, rare, hirate
+        Passed to ``polbrdn`` for every area.
+
+    Returns
+    -------
+    A data frame of class ``polbrdarea`` with one row per area, sorted by ``attrcases``,
+    largest first: the four input columns plus ``rr``, ``paf``, ``attrcases`` and
+    ``basecases``.
+
+    Notes
+    -----
+    rr_a = RR(z_a), paf_a = 1 - 1 / rr_a, basecases_a = y_a N_a, attrcases_a = paf_a y_a
+    N_a,
 
     Examples
     --------
@@ -4166,8 +4890,22 @@ def indgap(data: Any, grp: Any, est: Any, lower: Any, upper: Any, ref: Any = "No
 def genexpo(parent: Any, gparent: Any, partial: Any = "na") -> Any:
     """Generations of residential school attendance in a family.
 
-    The arguments and the result are those of R's ``genexpo()``: see its help
-    page.
+    Parameters
+    ----------
+    parent, gparent
+        Logical vectors: did a parent, did a grandparent attend.
+    partial
+        What a known attendance with the other generation unknown counts as: ``"na"`` (not
+        known, the default) or ``"lowerbnd"`` (1).
+
+    Returns
+    -------
+    An integer vector of 0, 1, 2 or ``None``.
+
+    Notes
+    -----
+    G = p + g when both are known; 1 when one is TRUE and the other NA with partial =
+    "lowerbnd"; NA otherwise,
 
     Examples
     --------
@@ -4225,8 +4963,32 @@ def mhcont(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, hope
            conflvl: Any = 0.95) -> Any:
     """The four directions of the First Nations Mental Wellness Continuum, from published indicators.
 
-    The arguments and the result are those of R's ``mhcont()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        A data frame, one row per group and indicator.
+    grp, ind, est, lower, upper
+        Column names: the group, the indicator, the estimate (percent) and its published
+        limits.
+    hope, belong, meaning, purp
+        The indicators taken as proxies for each direction, or ``None`` where the tables
+        have none.
+    qual
+        Optional column of quality flags: ``"E"`` rows are marked use with caution, and
+        suppressed ones (``"F"``, ``"x"``, ``".."``) get no estimate.
+    conflvl
+        Confidence level of the published intervals (default 0.95).
+
+    Returns
+    -------
+    A data frame with the classes ``mhcont`` and ``welprof``. Its columns are ``group``,
+    ``indicator`` (the direction), ``side`` (``"wellness"``), ``domain`` (the proxies),
+    ``estimate``, ``lower``, ``upper``, ``usewithcau``, ``shared``, ``proxy`` (always
+    ``True``).
+
+    Notes
+    -----
+    m = mean of the p_j, se(m) = sqrt(sum s_j^2) / k, m +/- z se(m),
 
     Examples
     --------
@@ -4316,8 +5078,21 @@ def commidx(data: Any, grp: Any, ind: Any, est: Any, lower: Any, upper: Any, w: 
 def frmaud(x: Any) -> Any:
     """How deficit-framed is a set of results?.
 
-    The arguments and the result are those of R's ``frmaud()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        A ``welprof`` result, whose rows are counted by side.
+
+    Returns
+    -------
+    A list of class ``frmaud``: ``bygrp`` (a data frame of ``group``, ``wellness``,
+    ``distress``, ``shrdef``), ``shrdef`` overall and ``defonly`` (the groups with no
+    wellness indicator).
+
+    Notes
+    -----
+    shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g + D_g), defonly = {g : W_g =
+    0},
 
     Examples
     --------
@@ -4471,8 +5246,27 @@ def cnsstd(x: Any, grp: Any = "Indigenous identity", geo: Any = "Canada", ages: 
            resid: Any = "Total - Residence on or off reserve") -> Any:
     """An Indigenous standard population from the census.
 
-    The arguments and the result are those of R's ``cnsstd()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        A ``cnsprof``.
+    grp
+        The group (default ``"Indigenous identity"``).
+    geo
+        The geography: its name (default ``"Canada"``) or, where names repeat, its DGUID.
+    ages
+        The age groups, as the profile names them.
+    resid
+        On or off reserve, in the tables that split it (default the total).
+
+    Returns
+    -------
+    A data frame: ``age``, ``population``, ``weight`` (shares summing to 1).
+
+    Notes
+    -----
+    std = sum_a w_a r_a with w_a = P_a / sum_a' P_a' (direct standardisation to the standard
+    population P)
 
     Examples
     --------
@@ -4489,8 +5283,34 @@ def cnscwb(x: Any, dwell: Any = None, groups: Any = None, bounds: Any = None,
            resid: Any = "Total - Residence on or off reserve", minpop: Any = 250) -> Any:
     """A Community Well-Being score from the census profile.
 
-    The arguments and the result are those of R's ``cnscwb()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        A ``cnsprof`` of a population table.
+    dwell
+        Optional ``cnsprof`` of the matching household table.
+    groups
+        The groups to score (default First Nations, Metis, Inuit and non-Indigenous people).
+    bounds
+        Income bounds of ``cwbscr``.
+    resid
+        On or off reserve, in the tables that split it (default the total).
+    minpop
+        The smallest population scored (default 250; the Department uses 65).
+
+    Returns
+    -------
+    A data frame of class ``cnscwb``: ``geo``, ``dguid``, ``group``; the components
+    ``income``, ``education``, ``housing``, ``labour`` and the score ``cwb`` (0 to 100,
+    ``None`` where not scored); and the inputs ``incpercap`` (dollars), ``highsch25p``,
+    ``uni25p``, ``population``, ``participation``, ``employment``, ``nomajrep``, ``notcro``
+    (percentages).
+
+    Notes
+    -----
+    y = N_r Ibar / P, income = 100 (log y - log a) / (log b - log a) kept in [0, 100],
+    education = (2/3) h + (1/3) u, housing = (1/2) q + (1/2) c, labour = (1/2) part + (1/2)
+    (100 - unemp),
 
     Examples
     --------
@@ -4536,8 +5356,29 @@ def trchlthgap(health: Any = None, lifeexp: Any = None, infmort: Any = None, sui
 def polex(seed: Any = 20240101) -> Any:
     """A simulated policy panel for the examples.
 
-    The arguments and the result are those of R's ``polex()``: see its help
-    page. The panel is simulated.
+    The panel is simulated.
+
+    Parameters
+    ----------
+    seed
+        The seed, one whole number (default 20240101).
+
+    Returns
+    -------
+    A data frame of 720 rows (20 districts by 36 months, district by district): ``district``
+    (character, ``"D01"`` to ``"D20"``), ``region`` (character, ``"R1"`` to ``"R4"``),
+    ``month`` (integer, 1 to 36), ``refmonth`` (numeric, the month of adoption 13, 19 or 25;
+    ``None`` for never, region R4), ``reformed`` (numeric 0 or 1, r_it), ``population``
+    (numeric, the district's population, constant over months), ``logpop`` (its natural
+    log), ``crimes`` (integer count), ``crmrate`` and ``arrrate`` (numeric, crimes and
+    arrests per 100,000 people).
+
+    Notes
+    -----
+    N_i = round(40000 + 210000 U_i), a_i = 30 + 5 Z_i, m_t = 1.5 Z_t,
+    lambda_it = max(1, a_i + m_t + 0.05 t - 3 r_it),
+    crimes_it ~ Poisson(lambda_it N_i / 1e5), crmrate_it = lambda_it + Z_it, arrrate_it =
+    0.4 lambda_it + 1.2 r_it + 0.8 Z'_it,
 
     Examples
     --------
@@ -4598,8 +5439,34 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
           sill: Any = 1, range: Any = 1) -> Any:
     """Ordinary block kriging.
 
-    The arguments and the result are those of R's ``bkrig()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    v
+        The values: finite numbers, one per point.
+    blocks
+        A list of blocks: each a 2 x 2 matrix (rows: lower and upper corner, columns: x and
+        y), or a matrix of two columns of points.
+    nq
+        The size of the grid of a box: one whole number from 1. A box is averaged over
+        ``round(sqrt(nq))^2`` points (``nq`` rounded to a square: 10 gives 9). The points of
+        all the blocks must be at most 67108864 (2^26).
+    nugget, sill, range
+        The covariance: ``nugget`` from 0, ``sill`` at least ``nugget``, ``range`` positive.
+
+    Returns
+    -------
+    A data frame with one row per block: ``est`` (the kriged mean) and ``se`` (its kriging
+    standard error).
 
     Notes
     -----
@@ -4625,8 +5492,33 @@ def bkrig(x: Any, y: Any = None, v: Any = None, blocks: Any = None, nq: Any = 25
 def krigcv(x: Any, y: Any = None, v: Any = None, nugget: Any = 0, sill: Any = 1, range: Any = 1) -> Any:
     """Leave-one-out cross-validation of ordinary kriging.
 
-    The arguments and the result are those of R's ``krigcv()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    v
+        The values: finite numbers, one per point.
+    nugget, sill, range
+        The covariance: ``nugget`` from 0, ``sill`` at least ``nugget``, ``range`` positive.
+
+    Returns
+    -------
+    A list of class ``krigcv``: ``mspe``, ``rmspe``, ``mae`` and ``resid`` (the
+    leave-one-out residuals).
+
+    Notes
+    -----
+    [C_-i 1; 1' 0] [lambda; m] = [c_-i(s_i); 1],
+    r_i = Z(s_i) - sum_(j != i) lambda_j Z(s_j), mspe = (1 / n) sum r_i^2, rmspe =
+    sqrt(mspe), mae = (1 / n) sum |r_i|.
 
     Examples
     --------
@@ -4640,8 +5532,33 @@ def krigcv(x: Any, y: Any = None, v: Any = None, nugget: Any = 0, sill: Any = 1,
 def trsurf(x: Any, y: Any = None, v: Any = None, order: Any = 2) -> Any:
     """Polynomial trend surface.
 
-    The arguments and the result are those of R's ``trsurf()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    v
+        The values: finite numbers, one per point.
+    order
+        The degree: 0, 1, 2 or 3.
+
+    Returns
+    -------
+    A list of class ``trsurf``: ``coef`` and ``se`` (named by monomial), ``r2``, ``order``
+    and ``n``. ``summary()`` gives the table of coefficients.
+
+    Notes
+    -----
+    beta = (F'F)^-1 F'v, sigma2 = |v - F beta|^2 / max(n - p, 1), se_j = sqrt(sigma2
+    [(F'F)^-1]_jj),
+    R2 = 1 - RSS / sum (v_i - mean(v))^2
 
     Examples
     --------
@@ -4655,8 +5572,34 @@ def trsurf(x: Any, y: Any = None, v: Any = None, order: Any = 2) -> Any:
 def sglmx(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
     """Spatial linear model by profile maximum likelihood.
 
-    The arguments and the result are those of R's ``sglmx()``: see its help
-    page.
+    Parameters
+    ----------
+    v
+        The outcome: finite numbers, one per point.
+    z
+        The design: ``None`` for an intercept alone, or a numeric matrix (or vector, or data
+        frame) with one row per point; an intercept is not added.
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+
+    Returns
+    -------
+    A list of class ``sglmx``: ``coef``, ``se``, ``sigma2``, ``phi``, ``tau2`` (the nugget,
+    0) and ``n``. ``summary()`` gives the table of coefficients.
+
+    Notes
+    -----
+    beta(phi) = (Z' R^-1 Z)^-1 Z' R^-1 v, Q(phi) = (v - Z beta)' R^-1 (v - Z beta),
+    -l(phi) = (1/2) [n log(2 pi Q / n) + log|R_phi| + n]
+    sigma2 = Q(phi) / (n - p), se_j = sqrt(sigma2 [(Z' R^-1 Z)^-1]_jj),
 
     Examples
     --------
@@ -4670,8 +5613,34 @@ def sglmx(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
 def smixm(v: Any, z: Any = None, x: Any = None, y: Any = None) -> Any:
     """Spatial linear mixed model by REML.
 
-    The arguments and the result are those of R's ``smixm()``: see its help
-    page.
+    Parameters
+    ----------
+    v
+        The outcome: finite numbers, one per point.
+    z
+        The design: ``None`` for an intercept alone, or a numeric matrix (or vector, or data
+        frame) with one row per point; an intercept is not added.
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+
+    Returns
+    -------
+    A list of class ``smixm``: ``coef``, ``se``, ``sigma2``, ``tau2``, ``phi``, ``conv`` and
+    ``n``. ``summary()`` gives the table of coefficients.
+
+    Notes
+    -----
+    -l_R(theta) = (1/2) [log|V| + log|Z' V^-1 Z| + (n - p) log(2 pi sigma2(theta)) + (n -
+    p)].
+    se_j = sqrt(sigma2 [(Z' V^-1 Z)^-1]_jj),
 
     Examples
     --------
@@ -4730,8 +5699,20 @@ def crsof(x: Any) -> Any:
 def lfspec(x: Any) -> Any:
     """The specification of a web map.
 
-    The arguments and the result are those of R's ``lfspec()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        A ``spobj()`` object.
+
+    Returns
+    -------
+    A list: ``provider`` (``"OpenStreetMap"``), ``interactive`` (``True``), ``center`` (a
+    numeric vector named ``lon``, ``lat``, in degrees), ``zoom`` (integer, 8) and ``points``
+    (a numeric n x 2 matrix with columns ``lon`` and ``lat``, in degrees).
+
+    Notes
+    -----
+    lon = (180 / pi) x / R, lat = (180 / pi) (2 atan(exp(y / R)) - pi / 2)
 
     Examples
     --------
@@ -4745,8 +5726,26 @@ def lfspec(x: Any) -> Any:
 def spsamp(x: Any, size: Any = None, dens: Any = True, seed: Any = None) -> Any:
     """Sample points, by local density or uniformly.
 
-    The arguments and the result are those of R's ``spsamp()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        A ``spobj()`` object.
+    size
+        The number of points: one whole number from 0 to the number of points.
+    dens
+        ``True`` to sample by local density.
+    seed
+        ``None`` (a seed drawn from R's generator, so that ``set.seed()`` fixes the draws)
+        or one whole number from 0.
+
+    Returns
+    -------
+    An integer vector of row numbers, with the attribute ``prob``, the probability of each
+    point at the first draw.
+
+    Notes
+    -----
+    w_i = sum_j exp(-(d_ij / b)^2), p_i = w_i / sum_k w_k,
 
     Examples
     --------
@@ -4775,8 +5774,35 @@ def bayout(x: Any, freq: Any = 52, b: Any = 0, w: Any = 6, acty: Any = True, alp
 def bufexp(x: Any, y: Any = None, src: Any = None, r: Any = None, w: Any = None, lonlat: Any = False) -> Any:
     """Exposure within a buffer.
 
-    The arguments and the result are those of R's ``bufexp()``: see its help
-    page.
+    Parameters
+    ----------
+    x, y
+        The points: ``x`` and ``y`` numeric vectors of equal length; or ``x`` a matrix or
+        data frame with columns named ``x`` and ``y`` (or ``X`` and ``Y``, as
+        ``sf::st_coordinates()`` names them, or ``lon`` and ``lat`` with ``lonlat = TRUE``)
+        and ``y`` ``None``; or ``x`` an sf or sfc object of POINT geometries, whose
+        coordinate reference system must agree with ``lonlat``. An unnamed two-column matrix
+        is read as ``x`` then ``y``; other columns are never taken by position. Vectors
+        given separately (``x``, ``y``, and ``w`` or ``t`` where a function takes them) are
+        matched by name when every one is named and no name repeats, as elsewhere in the
+        package; otherwise by position. No missing or infinite values.
+    src
+        The sources: a matrix or data frame of two coordinate columns, as ``x``.
+    r
+        The radius: one number from 0, in the unit of the coordinates (metres when ``lonlat
+        = TRUE``).
+    w
+        ``None`` for a weight of 1 per source, or one weight from 0 per source.
+    lonlat
+        ``True`` when the receptors and sources are longitude and latitude in degrees.
+
+    Returns
+    -------
+    A data frame with one row per receptor: ``count``, ``wsum`` and ``near``.
+
+    Notes
+    -----
+    count_i = #{j : d_ij <= r}, wsum_i = sum_j w_j [d_ij <= r], near_i = min_j d_ij,
 
     Examples
     --------
@@ -4851,8 +5877,22 @@ def ecolrg(y: Any, e: Any, x: Any = None, family: Any = "poisson", z: Any = None
 def spbias(d: Any, b: Any, ub: Any = -10) -> Any:
     """The spatial encoding of graph attention.
 
-    The arguments and the result are those of R's ``spbias()``: see its help
-    page.
+    Parameters
+    ----------
+    d
+        The hop distances: a matrix of whole numbers from 0, ``-1`` for an unreachable pair.
+    b
+        The bias table, indexed by distance from 0.
+    ub
+        The bias of an unreachable pair: one number.
+
+    Returns
+    -------
+    A list: ``bias`` (a matrix the shape of ``d``) and ``ub``.
+
+    Notes
+    -----
+    B_ij = ub if d_ij = -1, else b[min(d_ij, K - 1) + 1],
 
     Examples
     --------
@@ -5486,8 +6526,35 @@ def rgnmapcmp(pub: Any, obs: Any, unit: Any, cols: Any = None) -> Any:
 def rgnmapalt(map: Any, unit: Any, reg: Any, route: Any, known: Any = None) -> Any:
     """Check a region map against an independently derived assignment.
 
-    The arguments and the result are those of R's ``rgnmapalt()``: see its help
-    page.
+    Parameters
+    ----------
+    map
+        The region map, a data frame.
+    unit, reg
+        The names of its unit and region columns.
+    route
+        The second method's assignment: a vector named by unit, or a data frame with the
+        columns named by ``unit`` and ``reg`` (the same names as in ``map``). A unit the
+        route names twice takes its first entry.
+    known
+        The units whose disagreement is expected and documented (default ``character()``,
+        none).
+
+    Returns
+    -------
+    A data frame of the disagreements, the unexplained ones first and then by unit in byte
+    order: ``unit``, ``primary`` (the map's region), ``second`` (the route's), all three
+    character with spaces trimmed, and ``known`` (logical). A unit whose region in ``map``
+    is missing (``None`` or blank) but which the route covers is a disagreement: its row
+    names the unit and the route's region, with ``primary`` ``None`` (before 0.1.0 such a
+    unit gave a row of ``None`` that did not name it). ``sum(!x$known)`` unexplained
+    disagreements is the result, zero the pass; ``nrow(x)`` should equal the number of
+    documented cases, as a documented case that stops disagreeing means the route changed.
+
+    Notes
+    -----
+    a disagreement: a unit the route covers with primary != second, or with primary missing
+    (NA or blank: primary NA in the row)
 
     Examples
     --------
@@ -5786,8 +6853,28 @@ def inlhist(x: Any, bins: Any = 10) -> Any:
 def freqtbl(data: Any, col: Any = None, maxlvl: Any = 25, sort: Any = True) -> Any:
     """Frequency table of one column.
 
-    The arguments and the result are those of R's ``freqtbl()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        A data frame, or a vector.
+    col
+        Column name (a string), when ``data`` is a data frame; ignored for a vector.
+    maxlvl
+        Maximum value rows to return, most frequent first (default 25). The remainder are
+        folded into one ``"(other)"`` row so the percentages still sum to 100.
+    sort
+        Logical: sort by descending count (default ``True``); ``False`` keeps the sorted
+        order of the values.
+
+    Returns
+    -------
+    A data frame of class ``c("freqtbl", "data.frame")`` with columns ``value`` (character),
+    ``n`` (integer count), ``pct`` (numeric, percent of all rows) and ``pctvalid`` (numeric,
+    percent of non-missing rows; ``None`` on the missing row).
+
+    Notes
+    -----
+    pct_v = 100 n_v / N, pctvalid_v = 100 n_v / (N - N_NA)
 
     Examples
     --------
@@ -5890,8 +6977,28 @@ def missruns(data: Any, minrun: Any = 2) -> Any:
 def missgrid(data: Any, height: Any = 20, width: Any = 12) -> Any:
     """A text map of where the missing values are.
 
-    The arguments and the result are those of R's ``missgrid()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        A data frame whose missing cells are drawn as a grid.
+    height
+        Whole number, default 20: the maximum number of lines (row blocks) in the map.
+    width
+        Whole number, default 12: column names are cut to this many characters in the
+        vertical legend.
+
+    Returns
+    -------
+    A character vector of the printed lines, invisibly: a title rule, the vertical column
+    names, one line per block (a right-aligned first row number, then one shade character
+    per column), a blank line, the legend and a closing rule. The map is printed with
+    ``cat()`` as a side effect.
+
+    Notes
+    -----
+    blocks cut at unique(round(seq(0, n, length.out = b + 1))), b = min(height, n); shade s
+    = ceiling(4 m / k) for m missing of k rows: 0 only when m = 0, then (0, 1/4], (1/4,
+    1/2], (1/2, 3/4], (3/4, 1]
 
     Examples
     --------
@@ -5916,8 +7023,25 @@ def mcartst(data: Any, maxit: Any = 500, tol: Any = 1e-07) -> Any:
 def misspat(data: Any, maxpat: Any = 20) -> Any:
     """Which columns are missing together.
 
-    The arguments and the result are those of R's ``misspat()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        A data frame whose missingness patterns are counted.
+    maxpat
+        Maximum patterns to return, most frequent first, one positive whole number (default
+        20).
+
+    Returns
+    -------
+    A data frame of class ``c("misspat", "data.frame")``, one row per pattern: ``pattern``
+    (character, ``.`` for present and ``X`` for missing, in column order), ``n_rows``
+    (integer), ``pctrows`` (numeric, percent of all rows), ``n_missing`` (integer, columns
+    missing in that pattern) and ``columns`` (character, their names comma-separated, ``""``
+    for the complete pattern). Carries the column order as the ``"columns"`` attribute.
+
+    Notes
+    -----
+    pctrows_p = 100 n_p / N, n_p the rows with pattern p (X missing, . present), N the rows
 
     Examples
     --------
@@ -5942,8 +7066,21 @@ def duprows(data: Any, cols: Any = None, quiet: Any = False) -> Any:
 def misssmry(data: Any) -> Any:
     """Missingness in one line per question.
 
-    The arguments and the result are those of R's ``misssmry()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        A data frame with at least one column.
+
+    Returns
+    -------
+    A named numeric vector: ``n_rows``, ``n_cols``, ``n_missing`` (missing cells),
+    ``pct_missing`` (percent of cells), ``n_complete_rows``, ``pct_complete_rows`` (percent
+    of rows), ``n_cols_any_missing`` (columns with at least one missing value) and
+    ``n_cols_all_missing`` (columns with no value at all).
+
+    Notes
+    -----
+    pct_missing = 100 M / (n p), pct_complete_rows = 100 C / n.
 
     Examples
     --------
@@ -6047,14 +7184,36 @@ def bbscal(X: Any, ndim: Any = 2, minscale: Any = 8) -> Any:
 
 
 def optcls(votes: Any, ndim: Any = 1, maxit: Any = 500, nstart: Any = 10, seed: Any = 42) -> Any:
-    """Optimal Classification scaling.
+    """Ideal points from binary votes by a classification-error heuristic.
 
-    The arguments and the result are those of R's ``optcls()``: see its help
-    page.
+    Parameters
+    ----------
+    votes
+        A legislator-by-vote matrix: 1 yea, 0 nay, ``None`` absent.
+    ndim
+        The number of dimensions; ``ndim`` times the points scaled must be at most 67108864
+        (2^26).
+    maxit
+        The sweeps per start.
+    nstart
+        The random starts.
+    seed
+        The seed of the starts, as ``set.seed()`` takes it.
+
+    Returns
+    -------
+    A list of class ``optcls``: ``ideal``, ``normals`` (votes by dimensions), ``pre`` (the
+    proportional reduction in error), ``errors``, ``null`` (the errors of voting with the
+    majority on every vote) and ``ndim``.
 
     Notes
     -----
-    A heuristic in the spirit of Poole (2000), not his algorithm. A sweep sets each
+    The criterion is E(X) = sum over votes j of the fewest voters on the wrong side of
+    one plane x' n_j = c_j (either side yea), the criterion of Poole's (2000)
+    unfolding; the search is a heuristic, not his algorithm, with no optimality
+    guarantee: on 100 random 6 x 8 tables (ndim 1, defaults) it reached the minimum
+    found over all orders of the legislators in 23, and was 1, 2, 3 errors above it in
+    41, 32, 4; on error-free one-dimensional tables it found 0. A sweep sets each
     vote's unit normal n_j to the normalised difference of the mean ideal points
     of its yea and nay voters (kept when a side is empty), then each legislator to
     x_i = mean over the votes cast whose normal is not 0 of s_ij n_j (s = +1 yea,
@@ -6099,8 +7258,17 @@ def dblctr(D: Any) -> Any:
 def cmdsf(D: Any, ndim: Any = 2) -> Any:
     """Classical (metric) multidimensional scaling.
 
-    The arguments and the result are those of R's ``cmdsf()``: see its help
-    page.
+    Parameters
+    ----------
+    D
+        A symmetric matrix of distances.
+    ndim
+        The number of dimensions.
+
+    Returns
+    -------
+    A list of class ``cmdsf``: ``coords``, ``eigen`` (the first ``ndim`` eigenvalues),
+    ``stress``, ``fit`` and ``B``.
 
     Notes
     -----
@@ -6165,8 +7333,21 @@ def smacf(
 def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     """Nonmetric multidimensional scaling.
 
-    The arguments and the result are those of R's ``nmdsf()``: see its help
-    page.
+    Parameters
+    ----------
+    D
+        A symmetric matrix of dissimilarities.
+    ndim
+        The number of dimensions; ``ndim`` times the points scaled must be at most 67108864
+        (2^26).
+    maxit
+        The most steps.
+    tol
+        The convergence tolerance on the largest change of a coordinate.
+
+    Returns
+    -------
+    A list of class ``nmdsf``: ``coords``, ``stress``, ``iter`` and ``conv``.
 
     Notes
     -----
@@ -6226,8 +7407,24 @@ def unfstr(xr: Any, xs: Any, D: Any, w: Any = None) -> Any:
 def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any = 5) -> Any:
     """Least-squares metric unfolding.
 
-    The arguments and the result are those of R's ``mlsmu()``: see its help
-    page.
+    Parameters
+    ----------
+    D
+        A respondent-by-stimulus matrix of dissimilarities, ``None`` for missing.
+    ndim
+        The number of dimensions; ``ndim`` times the points scaled must be at most 67108864
+        (2^26).
+    maxit
+        The most sweeps per start.
+    tol
+        The convergence tolerance on the relative decrease in stress.
+    nstart
+        The random starts.
+
+    Returns
+    -------
+    A list of class ``mlsmu``: ``xr`` (respondents by dimensions), ``xs`` (stimuli by
+    dimensions), ``stress`` (S), ``iter`` (the sweeps made) and ``conv``.
 
     Notes
     -----
@@ -6266,8 +7463,22 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
 def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     """SMACOF unfolding.
 
-    The arguments and the result are those of R's ``smunf()``: see its help
-    page.
+    Parameters
+    ----------
+    D
+        A respondent-by-stimulus matrix of dissimilarities, ``None`` for missing.
+    ndim
+        The number of dimensions; ``ndim`` times the points scaled must be at most 67108864
+        (2^26).
+    maxit
+        The most steps.
+    tol
+        The convergence tolerance on the change in stress.
+
+    Returns
+    -------
+    A list of class ``smunf``: ``xr`` (respondents by dimensions), ``xs`` (stimuli by
+    dimensions), ``stress`` (sigma), ``iter`` and ``conv``.
 
     Notes
     -----
@@ -6300,8 +7511,20 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
 def ipsrec(xr: Any, xs: Any = None) -> Any:
     """Ideal points from an unfolding.
 
-    The arguments and the result are those of R's ``ipsrec()``: see its help
-    page.
+    Parameters
+    ----------
+    xr
+        Respondent coordinates, as ``mlsmu()`` or ``smunf()`` give them.
+    xs
+        The stimulus coordinates (not used).
+
+    Returns
+    -------
+    A list of class ``ipsrec`` with the matrix ``ideal``.
+
+    Notes
+    -----
+    ideal_i = x_i: the respondent rows of the unfolding, unchanged (xs is not used)
 
     Examples
     --------
@@ -6330,8 +7553,27 @@ def nomutl(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
 def nompr(x: Any, zy: Any, zn: Any, beta: Any = 15, w: Any = None) -> Any:
     """One NOMINATE vote probability.
 
-    The arguments and the result are those of R's ``nompr()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        The ideal point (one value per dimension).
+    zy
+        The yea outcome.
+    zn
+        The nay outcome.
+    beta
+        The signal-to-noise ratio.
+    w
+        ``None`` for weights of 1, or one weight per dimension.
+
+    Returns
+    -------
+    A list of class ``nompr`` with ``prob``.
+
+    Notes
+    -----
+    P(yea) = 1 / (1 + exp(-beta [exp(-(1/2) sum_k w_k^2 (x_k - zy_k)^2) - exp(-(1/2) sum_k
+    w_k^2 (x_k - zn_k)^2)])),
 
     Examples
     --------
@@ -6395,8 +7637,21 @@ def irtlik(votes: Any, x: Any, alpha: Any, beta: Any) -> Any:
 def irtpst(chain: Any, std: Any = True) -> Any:
     """Posterior summaries of ideal-point draws.
 
-    The arguments and the result are those of R's ``irtpst()``: see its help
-    page.
+    Parameters
+    ----------
+    chain
+        An array of draws by legislators by dimensions (a matrix for one dimension).
+    std
+        Whether to standardise each draw.
+
+    Returns
+    -------
+    A list of class ``irtpst``: ``mean``, ``sd``, ``lo`` and ``hi`` (legislators by
+    dimensions), ``nsamp`` and ``std``.
+
+    Notes
+    -----
+    x~(s)_ik = (x(s)_ik - mean_i x(s)_ik) / sd_i(x(s)_ik),
 
     Examples
     --------
@@ -6430,8 +7685,22 @@ def ordocl(Y: Any, ndim: Any = 2, maxit: Any = 500) -> Any:
 def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
     """Anchoring vignettes.
 
-    The arguments and the result are those of R's ``anchv()``: see its help
-    page.
+    Parameters
+    ----------
+    y
+        Each respondent's self-rating, ``None`` for missing.
+    V
+        The respondents' ratings of the vignettes (respondents by vignettes, in the assumed
+        order of increasing level), ``None`` for missing.
+    ncat
+        The number of ordered response categories: every rating must be a whole number from
+        1 to ``ncat``.
+
+    Returns
+    -------
+    A list of class ``anchv``: ``scores`` (C, ``None`` when it is an interval), ``cs`` and
+    ``ce`` (Cs and Ce, integers from 1 to 2J + 1), ``incons`` (logical), ``order`` (the
+    vignettes by mean rating), ``n`` (respondents) and ``nvig`` (J).
 
     Notes
     -----
@@ -6461,8 +7730,24 @@ def anchv(y: Any, V: Any, ncat: Any = 5) -> Any:
 def indscl(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     """INDSCAL: scaling with individual differences.
 
-    The arguments and the result are those of R's ``indscl()``: see its help
-    page.
+    Parameters
+    ----------
+    D
+        A list (or a K by n by n array) of symmetric dissimilarity matrices of one size, one
+        per individual (judge, panel, survey wave).
+    ndim
+        The number of dimensions; ``ndim`` times the points scaled must be at most 67108864
+        (2^26).
+    maxit
+        The most sweeps.
+    tol
+        The convergence tolerance on the relative decrease of the loss.
+
+    Returns
+    -------
+    A list of class ``indscl``: ``config`` (stimuli by dimensions), ``weights`` (individuals
+    by dimensions), ``strain``, ``stress``, ``hist`` (the loss after each sweep), ``iter``,
+    ``conv``, ``nind`` and ``nstim``.
 
     Notes
     -----
@@ -6603,8 +7888,26 @@ def irtem(
 def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42) -> Any:
     """Bootstrap of scaling positions.
 
-    The arguments and the result are those of R's ``scboot()``: see its help
-    page.
+    Parameters
+    ----------
+    Z
+        A respondent-by-stimulus (or issue) matrix, ``None`` for missing.
+    method
+        ``"am"``, ``"blackbox"`` or ``"blackbox_t"``.
+    nboot
+        The replicates; ``nboot`` times the positions (rows and columns of ``Z``) must be at
+        most 67108864 (2^26).
+    seed
+        The seed.
+
+    Returns
+    -------
+    A list of class ``scboot``: ``se``, ``mean``, ``lo``, ``hi`` (2.5% and 97.5%) and
+    ``nboot``.
+
+    Notes
+    -----
+    se_j = sd_b(theta*_bj) (divisor B - 1), mean_j = mean_b(theta*_bj),
 
     Examples
     --------
@@ -7857,6 +9160,47 @@ def hwpwr(
     reading. ``pid`` left out is the calling process. In WebAssembly ``dt``
     must be 0 (nothing can wait there).
 
+    Parameters
+    ----------
+    dt
+        Seconds to measure over: one number from 0 to 604800 (a week). With 0, one reading
+        (power where a device gives it, for a later ``since``). Not used with ``since``.
+    since
+        ``None``, or an earlier result of ``hwpwr()`` in this session: the interval runs
+        from that reading to now.
+    step
+        Seconds between readings within ``dt``: one number above 0.
+    rated
+        ``None``, or rated powers in watts by kind, ``c(cpu = , gpu = )``: each CPU
+        package's and each GPU's, used for an estimate where a device gives a utilisation
+        but no power.
+    pid
+        The process whose share is reported: a process id, a whole number from 0 to
+        2147483647.
+    skip
+        Sources not to use: any of ``"rapl"``, ``"gpu"``, ``"battery"``, ``"proc"``,
+        ``"nvml"``, ``"smi"``, ``"ioreport"``, ``"ioreg"``, ``"emi"``. ``"gpu"`` leaves out
+        every graphics processor on Linux and Windows (the kernel's cards and both NVIDIA
+        readers); ``"nvml"`` and ``"smi"`` leave out one NVIDIA reader each.
+    paths
+        Locations to read instead of the system's, by name: ``root`` (a folder holding a
+        copy of ``sys`` and ``proc``), ``nvml`` (the NVIDIA library), ``smi`` (the
+        ``nvidia-smi`` program), ``ioreg`` (the ``ioreg`` program); ``""`` turns a program
+        off.
+
+    Returns
+    -------
+    A data frame: ``kind`` (``cpu``, ``memory``, ``gpu``, ``accelerator``, ``meter``,
+    ``machine`` or ``total``), ``vendor``, ``name``, ``scope``, ``watts`` (the mean over the
+    interval), ``joules``, ``util`` (busy share), ``how``, ``flo``, ``fhi`` and ``why``.
+    Attributes: ``dt``, the interval in seconds, and ``snap``, the last reading, for
+    ``since``.
+
+    Notes
+    -----
+    E = sum_k (P_k + P_(k+1)) / 2 (t_(k+1) - t_k) (trapezoid rule over the power readings
+    P_k at times t_k); a process share E tau_pid / tau_busy
+
     Examples
     --------
     >>> src = ["rapl", "gpu", "battery", "proc", "nvml", "smi", "ioreport", "ioreg", "emi"]
@@ -7949,8 +9293,37 @@ def plotevgrid(x: Any) -> Any:
 def rvwtim(days: Any, first: Any, due: Any, by: Any = None, cuts: Any = None, level: Any = None) -> Any:
     """Was the review held, and in time?
 
-    The arguments and the result are those of R's ``rvwtim()``: see its help
-    page. ``first`` is None for a stay never reviewed.
+    ``first`` is None for a stay never reviewed.
+
+    Parameters
+    ----------
+    days
+        The length of each stay in days: numbers from 0.
+    first
+        The day of the stay on which it was first reviewed, ``None`` for a stay never
+        reviewed: numbers from 0.
+    due
+        The day by which a review is due: one number above 0.
+    by
+        ``None``, or the group of each stay: labels.
+    cuts
+        ``None`` (two bands of length, up to ``due`` and over it) or the lengths that part
+        the bands: increasing numbers above 0.
+    level
+        The level of the exact intervals: one number between 0 and 1.
+
+    Returns
+    -------
+    A list: ``cov``, a data frame with one row per group (then ``"all"``) and band of length
+    (``group``, ``band``, ``n``, ``rev`` the stays reviewed, ``never``, ``share`` the share
+    never reviewed, ``lo``, ``hi``); ``sum``, one row per group (``group``, ``n``, ``rev``,
+    ``past`` the stays longer than ``due``, ``pastnever`` those of them never reviewed,
+    ``share``, ``lo``, ``hi``, ``late`` the stays first reviewed after ``due``, ``med`` the
+    median day of the first review); ``due``; and ``level``.
+
+    Notes
+    -----
+    [qbeta(a / 2, k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],
 
     Examples
     --------
@@ -7965,8 +9338,44 @@ def entcmp(miss: Any, days: Any = None, by: Any = None, hours: Any = None, ref: 
            cuts: Any = None, level: Any = None) -> Any:
     """Days on which an entitlement was missed.
 
-    The arguments and the result are those of R's ``entcmp()``: see its help
-    page.
+    Parameters
+    ----------
+    miss
+        The percentage of the days of each stay on which the entitlement was missed: numbers
+        from 0 to 100.
+    days
+        ``None``, or the length of each stay in days (numbers from 0), for the share of all
+        days missed.
+    by
+        ``None``, or the group of each stay: labels.
+    hours
+        ``None``, or the hours received on average on the days the entitlement was missed
+        (numbers from 0; ``None`` where none was missed).
+    ref
+        ``None``, or the percentage of the days of each stay on which the person refused:
+        numbers from 0 to 100.
+    cuts
+        The percentages that part the bands between never and always: increasing numbers
+        above 0 and below 100.
+    level
+        The level of the exact intervals: one number between 0 and 1.
+
+    Returns
+    -------
+    A list: ``tab``, a data frame with one row per group (then ``"all"``) and band
+    (``group``, ``band``, ``n``, ``share``); ``sum``, one row per group (``group``, ``n``,
+    ``none`` the stays that never missed, ``all`` those that missed every day, ``share``
+    their share, ``lo``, ``hi``, ``half`` the stays that missed on half their days or more,
+    ``dayshr`` the share of all days missed, ``None`` without ``days``); ``hrs`` (with
+    ``hours``), the stays that missed by the hours they received (``band``, ``n``,
+    ``share``); ``ref`` (with ``ref``), one row per group (``group``, ``n``, ``most`` the
+    stays that refused on more than half their days, ``net`` those that missed on more days
+    than they refused); and ``level``.
+
+    Notes
+    -----
+    [qbeta(a / 2, k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],
+    dayshr = sum m_i d_i / (100 sum d_i),
 
     Examples
     --------
@@ -8391,8 +9800,43 @@ def tabrpt(data: Any, value: Any, prd: Any, by: Any = None, pop: Any = None, rnd
            alpha: Any = 0.05) -> Any:
     """One call on a published table: check, change, rates and trend.
 
-    The arguments and the result are those of R's ``tabrpt()``: see its help
-    page.
+    Parameters
+    ----------
+    data
+        The table: a data frame in long form.
+    value
+        The column of the counts: one name.
+    prd
+        The column of the periods (numbers: a year, a month index): one name.
+    by
+        ``None`` (default), or the columns of the groups: names.
+    pop
+        ``None`` (default), or the column of the populations: one name.
+    rnd
+        ``None`` (default: the counts are exact), or the rounding base of the published
+        counts.
+    kind
+        ``"nearest"`` or ``"random"`` rounding.
+    per
+        The rates are given per ``per`` of ``pop``: one positive number (default 1000).
+    level
+        The confidence level of every interval (default 0.95).
+    adj
+        The adjustment of the p-values for the number of comparisons, as
+        ``stats::p.adjust()`` names it (default ``"BH"``).
+    alpha
+        The level at which an adjusted p-value is marked (default 0.05).
+
+    Returns
+    -------
+    An object of class ``tabrpt``, a list: ``check`` (the ``catchk()`` result, ``None``
+    without ``by``), ``change`` (the ``yoypx()`` table), ``rates`` (the ``grprr()`` result,
+    ``None`` without ``pop``) and ``trend`` (a list of ``trndrr()`` results named by group,
+    ``None`` for a group too short to test).
+
+    Notes
+    -----
+    r_g = per * sum_t x_gt / sum_t N_gt,
 
     Examples
     --------
@@ -8407,8 +9851,25 @@ def tabrpt(data: Any, value: Any, prd: Any, by: Any = None, pop: Any = None, rnd
 def gocoef(object: Any, v: Any = None) -> Any:
     """The slopes of a generalised ordered logit by threshold.
 
-    The arguments and the result are those of R's ``gocoef()``: see its help
-    page; ``object`` is a result of ``gologt()``.
+    ``object`` is a result of ``gologt()``.
+
+    Parameters
+    ----------
+    object
+        A result of ``gologt()``.
+    v
+        ``None`` for every term, or the names of terms: ``"(Intercept)"`` and the
+        covariates.
+
+    Returns
+    -------
+    A list: ``est`` and ``se``, matrices with one row per threshold (named as ``"low|med"``)
+    and one column per term of ``v``; ``wald``, the rows of the fit's Wald tests for the
+    covariates of ``v``.
+
+    Notes
+    -----
+    est_jk = b_jk, se_jk = sqrt(Var(b_jk)),
 
     Examples
     --------
@@ -8495,8 +9956,44 @@ def xpcp(x: Any, f: Any, v: Any, newx: Any = None, y: Any = None, grid: Any = 20
          gtype: Any = "even", lctl: Any = None) -> Any:
     """Ceteris paribus profiles of single rows.
 
-    The arguments and the result are those of R's ``xpcp()``: see its help
-    page; ``newx`` left out is the first row of ``x``.
+    ``newx`` left out is the first row of ``x``.
+
+    Parameters
+    ----------
+    x
+        The rows at which to predict: a numeric matrix, its column names those ``f`` sees,
+        no missing values.
+    f
+        The prediction function: a function of a numeric matrix returning one finite number
+        per row, or the names of learners of ``suplrn()`` (``"glm"``, ``"lasso"``,
+        ``"ridge"``, ``"enet"``, ``"forest"``).
+    v
+        The input: the name or the number of one column of ``x``.
+    newx
+        The rows to profile: a numeric matrix with the columns of ``x`` (by default its
+        first row).
+    y
+        The outcome at the rows of ``x``, needed only to fit the learners named in ``f``.
+    grid
+        The number of grid points, one whole number from 2, or the values of the grid (at
+        least two).
+    gtype
+        ``"even"`` for points evenly spaced over the column's range, ``"quant"`` for its
+        quantiles.
+    lctl
+        The settings of the learners named in ``f``: a list named by arguments of
+        ``suplrn()`` (``fam``, ``nfold``, ``fold``, ``disc``, ``alpha``, ``nlam``, ``nfin``,
+        ``ntree``, ``mtry``, ``seed``); empty for a function.
+
+    Returns
+    -------
+    An object of class ``xpcp``, a list: ``prof``, the predictions (one row per row of
+    ``newx``, one column per grid value); ``grid``; ``pred``, the prediction at each row of
+    ``newx`` as it is; and ``term``.
+
+    Notes
+    -----
+    prof[r, g] = f(x_r with x_rv set to z_g), pred_r = f(x_r),
 
     Examples
     --------
@@ -8549,9 +10046,39 @@ def rndalc(n: Any = None, arms: Any = None, ratio: Any = None, block: Any = None
            strata: Any = None, seed: Any = None, prefix: Any = "P") -> Any:
     """Randomisation lists for a trial.
 
-    The arguments and the result are those of R's ``rndalc()``: see its help
-    page; ``strata`` is a dictionary from stratum to places, and ``seed`` is
-    needed outside R.
+    ``strata`` is a dictionary from stratum to places, and ``seed`` is needed outside R.
+
+    Parameters
+    ----------
+    n
+        The number of participants: a whole number from 1 to 10000000. With ``strata`` it
+        may be left out (it is their total).
+    arms
+        The names of the arms: two or more, each once.
+    ratio
+        The allocation ratio: one whole number from 1 per arm.
+    block
+        The block sizes drawn from: whole numbers, each a multiple of ``sum(ratio)``; 0 for
+        simple randomisation.
+    strata
+        ``None``, or the strata and their places: a named vector of whole numbers from 0.
+    seed
+        ``None`` (drawn from R's generator, so ``set.seed()`` fixes it) or a whole number
+        from 0 to 2147483647.
+    prefix
+        The start of the participant ids: one string.
+
+    Returns
+    -------
+    An object of class ``rndalc``, a list: ``alloc``, a data frame in enrolment order with
+    ``id``, ``stratum`` (with ``strata``), ``block`` (the block's number within its stratum;
+    ``None`` for simple randomisation) and ``arm``; ``tab``, the participants of each arm by
+    stratum (a matrix, one row ``all`` without strata); and ``seed``, the seed used.
+
+    Notes
+    -----
+    P(A_i = a) = r_a / R with ratios (r_1, ..., r_K), R = sum r_a; permuted blocks of sizes
+    B = {b_1, ..., b_q} keep |N_a - N_c r_a / r_c| <= r_a max(B) / R
 
     Examples
     --------
@@ -9004,8 +10531,24 @@ def stddrk(vol: Any, abv: Any, std: Any = "ca", grams: Any = None) -> Any:
 def hvydrk(drinks: Any, sex: Any, f: Any = 4, m: Any = 5) -> Any:
     """Heavy drinking: four or more drinks for women, five or more for men.
 
-    The arguments and the result are those of R's ``hvydrk()``: see its help
-    page.
+    Parameters
+    ----------
+    drinks
+        The number of standard drinks: on one occasion (``hvydrk()``), in a day
+        (``lrdg()``).
+    sex
+        ``"male"`` or ``"female"``, one or one per value of ``drinks``.
+    f, m
+        The thresholds for women and for men.
+
+    Returns
+    -------
+    A logical vector: ``True`` where the drinking is heavy (``hvydrk()``) or over the limit
+    (``lrdg()``); ``None`` where ``drinks`` is missing.
+
+    Notes
+    -----
+    hvydrk = [d >= t_s], t_f = f, t_m = m (d drinks, s the sex)
 
     Examples
     --------
@@ -9030,8 +10573,30 @@ def lrdg(drinks: Any, sex: Any, f: Any = 2, m: Any = 3) -> Any:
 def auditc(x: Any, sex: Any = None) -> Any:
     """Scores of the AUDIT and the AUDIT-C.
 
-    The arguments and the result are those of R's ``auditc()``: see its help
-    page.
+    Parameters
+    ----------
+    x
+        The answers: a numeric matrix or data frame, a row per respondent and a column per
+        item.
+    sex
+        ``auditc()``: ``"male"`` or ``"female"``, one or one per row, for the AUDIT-C
+        screen; ``None`` (the default) leaves it out.
+
+    Returns
+    -------
+    A data frame with a row per respondent. ``auditc()``: ``total`` (``None`` with three
+    items), ``auditc``, ``zone`` (``"low"``, ``"hazardous"``, ``"harmful"``,
+    ``"dependence"``; ``None`` with three items) and ``cpos``, the AUDIT-C screen (``None``
+    without ``sex``). ``dast10()``: ``total`` and ``level`` (``"none"``, ``"low"``,
+    ``"moderate"``, ``"substantial"``, ``"severe"``). ``cudit()``: ``total`` and ``level``
+    (``"low"``, ``"hazardous"``, ``"disorder"``). ``canast()``: ``total`` and ``level``
+    (``"low"``, ``"moderate"``, ``"high"``).
+
+    Notes
+    -----
+    T_i = sum_j s_j(x_ij), s_j(x) = x for most items and the item table w_j[x + 1] for the
+    others (AUDIT items 9-10, DAST-10 item 3 reversed: s_3(x) = 1 - x); auditc = x_i1 + x_i2
+    + x_i3; zone and level are the published cut points of the total
 
     Examples
     --------
@@ -9100,8 +10665,32 @@ def svyqual(cv: Any, n: Any, d: Any = None, cvlo: Any = 16.6, cvhi: Any = 33.3, 
             dmin: Any = 50) -> Any:
     """Release quality of a survey estimate.
 
-    The arguments and the result are those of R's ``svyqual()``: see its
-    help page.
+    Parameters
+    ----------
+    cv
+        The coefficient of variation of the estimate, in per cent (as ``svymx()`` reports
+        it).
+    n
+        The unweighted number of observations with the characteristic (the numerator of a
+        proportion; for a mean or a total, the observations that contribute).
+    d
+        For a proportion, the unweighted number of observations in the domain (the
+        denominator); ``None`` (the default) for a mean or a total.
+    cvlo, cvhi
+        The coefficients of variation, in per cent, up to which an estimate is acceptable
+        and marginal.
+    nmin, dmin
+        The fewest observations: with the characteristic, and in the domain.
+
+    Returns
+    -------
+    A character vector: ``"acceptable"``, ``"marginal"`` or ``"unacceptable"``; ``None``
+    where the counts suffice and ``cv`` is missing.
+
+    Notes
+    -----
+    grade = unacceptable if n < nmin or d < dmin or cv > cvhi; else marginal if cv > cvlo;
+    else acceptable,
 
     Examples
     --------
@@ -9495,8 +11084,26 @@ def rndnum(x: Any, by: Any = None, lim: Any = None, w: Any = None, dp: Any = 2,
 def ssdup(data: Any, same: Any, diff: Any = None) -> Any:
     """Same-same-same and same-same-different duplicate transactions.
 
-    The arguments and the result are those of R's ``ssdup()``: see its
-    help page.
+    Parameters
+    ----------
+    data
+        The transactions: a data frame with a row per transaction.
+    same
+        The columns on which the rows of a group are equal.
+    diff
+        ``None`` (only the exact duplicates on ``same``), or the columns on which a
+        same-same-different group differs.
+
+    Returns
+    -------
+    A data frame: ``type`` (``"sss"`` or ``"ssd"``), ``grp`` (the group, from 1 within each
+    type in the order of its first row), ``row`` (the row of ``data``), ``n`` (the rows of
+    the group), then the columns of ``data``; the same-same-same groups first, each group's
+    rows together in order. No rows when there is no duplicate.
+
+    Notes
+    -----
+    a duplicate: two rows equal on the columns S and D (text comparison, NA equal to NA)
 
     Examples
     --------
