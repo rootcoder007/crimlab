@@ -25,6 +25,8 @@ _ARGS = {
 
 
 def _presets(fn: str, presets: Any) -> Any:
+    if presets is not None and not isinstance(presets, dict):
+        return presets  # refused by the bridge in R's words
     reg = {k: v[1] for k, v in _REG.items() if v[0] == fn}
     if presets is not None:
         reg.update(presets)
@@ -69,7 +71,8 @@ def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> A
 
 
 def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = None, pat: Any = None,
-           cmax: Any = None, pre: Any = None, pfile: Any = None, presets: Any = None) -> Any:
+           cmax: Any = None, lag: Any = None, plen: Any = None, pre: Any = None, pfile: Any = None,
+           presets: Any = None) -> Any:
     r"""Staff each period needs: period-by-period Erlang staffing.
 
     The arguments and the result are those of R's ``erlstf()``.
@@ -85,15 +88,19 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     :math:`\alpha = [1 + \beta\Phi(\beta)/\phi(\beta)]^{-1}` (Halfin and
     Whitt 1981), for ``by="pw"``. Each period is treated as in steady state
     (SIPP: Green, Kolesar and Soares 2001), which understaffs periods after
-    a fast rise in load (Green, Kolesar and Whitt 2007).
+    a fast rise in load (Green, Kolesar and Whitt 2007). ``lag="mean"``
+    staffs each period at the rate lagged by one mean service time,
+    averaged over the period (``plen`` long); ``lag="inf"`` at the mean
+    infinite-server offered load :math:`m(t)=\int e^{-\mu(t-u)}\lambda(u)du`
+    of the cycle (Green, Kolesar and Whitt 2007, sec. 4).
 
     Examples
     --------
     >>> r = erlstf([100, 400], mu=1, tgt=0.2, by="pw")
     >>> r["tab"]["c"], r["tab"]["csr"]
-    ([111, 422], [111, 422])
+    ([111.0, 422.0], [111.0, 422.0])
     """
-    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax, pre=pre,
+    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax, lag=lag, plen=plen, pre=pre,
                  pfile=pfile, presets=_presets("erlstf", presets))
 
 
@@ -146,7 +153,7 @@ def ptstaf(cfs: Any, tpc: Any = None, bkup: Any = None, plen: Any = None, days: 
     --------
     >>> r = ptstaf([3673, 5280, 2124], tpc=1, days=365, share=0.25, srf=1.8)
     >>> r["tab"]["nint"], r["tot"]
-    ([10, 14, 6], 30)
+    ([10.0, 14.0, 6.0], 30.0)
     """
     return jcall("ptstaf", cfs=cfs, tpc=tpc, bkup=bkup, plen=plen, days=days, share=share,
                  srf=srf, on=on, pre=pre, pfile=pfile, presets=_presets("ptstaf", presets))
@@ -174,7 +181,7 @@ def shmin(dem: Any, len: Any = 8, start: Any = None, srf: Any = None) -> Any:
     >>> d = [6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10, 11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7]
     >>> r = shmin(d, len=8)
     >>> r["tot"], r["lb"]
-    (27, 26)
+    (27.0, 26.0)
     """
     return jcall("shmin", dem=dem, len=len, start=start, srf=srf)
 
@@ -201,7 +208,7 @@ def rotcov(pat: Any = None, len: Any = None, start: Any = None, off: Any = None,
     --------
     >>> r = rotcov(runs=[2, 2, 3, 2, 2, 3], len=12, start=[7, 7, 19, 19], off=[0, 7, 0, 7])
     >>> r["wkh"], r["nsq"], min(r["cov"]), max(r["cov"])
-    (42, 4, 1, 1)
+    (42.0, 4.0, 1.0, 1.0)
     """
     return jcall("rotcov", pat=pat, len=len, start=start, off=off, size=size, need=need,
                  runs=runs, pre=pre, pfile=pfile, presets=_presets("rotcov", presets))
@@ -228,7 +235,7 @@ def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = N
     --------
     >>> r = howprf([1767571260, 1767571320, 1768176030, 1768172405])
     >>> r["weeks"], r["tab"]["n"][0], r["tab"]["mean"][0]
-    (2, 3, 1.5)
+    (2.0, 3.0, 1.5)
     """
     return jcall("howprf", time=time, w=w, tz=tz, from_=from_, to=to, level=level, narm=narm)
 
@@ -268,7 +275,7 @@ def opsreg(name: str, generic: str, note: str = "", source: str = "", **vals: An
     --------
     >>> _ = opsreg("our223", "rotcov", runs=[2, 2, 3, 2, 2, 3], len=12)
     >>> rotcov(pre="our223", start=7)["wkh"]
-    42
+    42.0
     >>> opsdel("our223")
     """
     import re
@@ -334,13 +341,14 @@ def rtpct(x: Any, p: Any = None, tgt: Any = None, grp: Any = None, type: Any = 7
     --------
     >>> r = rtpct([3, 5, 6, 7, 7.5, 8, 9, 12, 4, 6.5], p=[0.5], tgt=7)
     >>> r["tgt"]["k"]
-    [6]
+    [6.0]
     """
     return jcall("rtpct", x=x, p=p, tgt=tgt, grp=grp, type=type, level=level, narm=narm)
 
 
 def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = None,
-         beta: Any = None, gamma: Any = None, trend: Any = True, level: Any = 0.95) -> Any:
+         beta: Any = None, gamma: Any = None, trend: Any = True, level: Any = 0.95,
+         nsim: Any = 2000, seed: Any = 42) -> Any:
     r"""Holt-Winters forecasts of calls and incidents, with intervals.
 
     The arguments and the result are those of R's ``hwfc()``.
@@ -354,8 +362,10 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     ratios), start values as ``stats::HoltWinters``; free parameters by
     Nelder-Mead on the logit scale minimising the one-step SSE; additive
     interval :math:`\pm z\hat\sigma\sqrt{1+\sum_{j<h}\psi_j^2}`,
-    :math:`\psi_j = \alpha(1+j\beta)+\gamma(1-\alpha)1\{j \bmod m = 0\}`; no
-    interval for the multiplicative form.
+    :math:`\psi_j = \alpha(1+j\beta)+\gamma(1-\alpha)1\{j \bmod m = 0\}`;
+    multiplicative intervals: quantiles of ``nsim`` paths simulated from the
+    fitted recursion with normal one-step errors, R's generator from
+    ``seed`` (the same draws as R).
 
     Examples
     --------
@@ -364,7 +374,7 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     [13.9798, 23.9937]
     """
     return jcall("hwfc", y=y, per=per, type=type, h=h, alpha=alpha, beta=beta, gamma=gamma,
-                 trend=trend, level=level)
+                 trend=trend, level=level, nsim=nsim, seed=seed)
 
 
 def fcacc(y: Any, f: Any, ins: Any = None, per: Any = 1, lo: Any = None, hi: Any = None,
@@ -410,7 +420,7 @@ def fcroll(y: Any, per: Any, h: Any = None, mthd: Any = None, n0: Any = None,
     --------
     >>> r = fcroll([3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8], per=3, h=2, mthd=["naive"], n0=6, step=2)
     >>> r["orig"]
-    [6, 8, 10]
+    [6.0, 8.0, 10.0]
     """
     return jcall("fcroll", y=y, per=per, h=h, mthd=mthd, n0=n0, step=step)
 
