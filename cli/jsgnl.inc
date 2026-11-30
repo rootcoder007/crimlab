@@ -74,4 +74,77 @@ bool wavrd(Ctx &c, Val &out) {
   return true;
 }
 
+// spgrm()'s framing: L, H and nfft from the arguments, as R computes them.
+struct Frm {
+  int L = 0, H = 0, K = 0;
+  double rate = 0, pre = 0;
+};
+inline bool frm(Ctx &c, long long n, Frm &f) {
+  double wl, st, nf;
+  CK(nd(c, "rate", NAN, f.rate));
+  if (!(f.rate > 0)) return c.fail("`rate` must be positive");
+  CK(nd(c, "wlen", 0.02, wl));
+  CK(nd(c, "step", 0.01, st));
+  CK(nd(c, "pre", 0, f.pre, 0, 1));
+  if (!(wl > 0)) return c.fail("`wlen` must be positive");
+  if (!(st > 0)) return c.fail("`step` must be positive");
+  if (f.pre >= 1) return c.fail("`pre` must be below 1");
+  f.L = static_cast<int>(std::nearbyint(wl * f.rate));
+  f.H = static_cast<int>(std::nearbyint(st * f.rate));
+  if (f.L < 2) return c.fail("`wlen` must span at least 2 samples");
+  if (f.H < 1) return c.fail("`step` must span at least 1 sample");
+  if (n < f.L) return c.fail("`x` (%lld samples) is shorter than one frame (%d)", n, f.L);
+  if (!c.has("nfft")) {
+    f.K = 1;
+    while (f.K < f.L) f.K *= 2;
+    return true;
+  }
+  CK(nd(c, "nfft", 0, nf, f.L));
+  if (nf != std::floor(nf) || nf > 1073741824.0) {
+    return c.fail("`nfft` must be a power of 2 at least the frame (%d)", f.L);
+  }
+  f.K = static_cast<int>(nf);
+  if (f.K & (f.K - 1)) return c.fail("`nfft` must be a power of 2 at least the frame (%d)", f.L);
+  return true;
+}
+
+// The spectrogram of c["x"] as spgrm() in R returns it.
+inline bool spg(Ctx &c, Frm &f, std::vector<double> &P, long long &nf) {
+  Dv x;
+  CK(num(c, c["x"], "x", x));
+  const long long n = static_cast<long long>(x.n());
+  CK(frm(c, n, f));
+  nf = 1 + (n - f.L) / f.H;
+  P.assign(static_cast<std::size_t>(nf) * (f.K / 2 + 1), 0.0);
+  std::vector<double> w(static_cast<std::size_t>(f.L));
+  if (clab_spgrm(x.p(), n, f.L, f.H, f.K, f.pre, P.data(), w.data()) != CLAB_OK) {
+    return c.fail("the frame sizes are not valid.");
+  }
+  return true;
+}
+
+bool spgrm(Ctx &c, Val &out) {
+  Frm f;
+  std::vector<double> P;
+  long long nf = 0;
+  CK(spg(c, f, P, nf));
+  const int nb = f.K / 2 + 1;
+  std::vector<double> fq(static_cast<std::size_t>(nb)), tm(static_cast<std::size_t>(nf));
+  std::vector<double> w(static_cast<std::size_t>(f.L));
+  for (int k = 0; k < nb; ++k) fq[k] = k * f.rate / f.K;
+  for (long long i = 0; i < nf; ++i) tm[i] = (static_cast<double>(i) * f.H + (f.L - 1) / 2.0) / f.rate;
+  for (int i = 0; i < f.L; ++i) w[i] = 0.54 - 0.46 * std::cos(6.283185307179586476925286766559 * i / (f.L - 1));
+  out = vobj();
+  put(out, "P", vmat(P, static_cast<int>(nf), nb));
+  put(out, "freq", vnums(fq));
+  put(out, "time", vnums(tm));
+  put(out, "win", vnums(w));
+  put(out, "rate", vnum(f.rate));
+  put(out, "len", vnum(f.L));
+  put(out, "hop", vnum(f.H));
+  put(out, "nfft", vnum(f.K));
+  put(out, "pre", vnum(f.pre));
+  return true;
+}
+
 }  // namespace sg

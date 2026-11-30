@@ -168,3 +168,31 @@ int clab_wavrd(const unsigned char *b, long long n, double *x, double *info, int
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_spgrm(const double *x, long long n, int len, int hop, int nfft, double pre, double *P,
+               double *win) CLAB_TRY {
+  if (len < 2 || hop < 1 || n < len || !pow2(nfft) || nfft < len || !std::isfinite(pre)) return CLAB_EARG;
+  for (long long t = 0; t < n; ++t) {
+    if (!std::isfinite(x[t])) return CLAB_EDOM;
+  }
+  const long long nf = 1 + (n - len) / hop;
+  const int nb = nfft / 2 + 1;
+  for (int i = 0; i < len; ++i) win[i] = 0.54 - 0.46 * std::cos(kPi2 * i / (len - 1));
+  std::vector<double> re(static_cast<std::size_t>(nfft)), im(static_cast<std::size_t>(nfft));
+  for (long long f = 0; f < nf; ++f) {
+    const long long s = f * hop;
+    for (int i = 0; i < nfft; ++i) {
+      re[i] = 0;
+      im[i] = 0;
+    }
+    for (int i = 0; i < len; ++i) {
+      const long long t = s + i;
+      const double y = t == 0 ? x[0] : x[t] - pre * x[t - 1];
+      re[i] = y * win[i];
+    }
+    fft(re.data(), im.data(), nfft, false);
+    for (int k = 0; k < nb; ++k) P[f + nf * k] = re[k] * re[k] + im[k] * im[k];
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
