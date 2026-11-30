@@ -55,6 +55,18 @@ print.drftm <- function(x, ...) {
 #' Missing values are dropped. Text, a factor or a list, an infinite
 #' value, or no value left in either sample is refused.
 #'
+#' @section Setting and notation:
+#' Samples \eqn{x_1, \dots, x_{n_x}}{x_1, ..., x_nx} (reference) and
+#' \eqn{y_1, \dots, y_{n_y}}{y_1, ..., y_ny} (new), missing values dropped;
+#' \eqn{H_0}{H0}: one continuous distribution for both.
+#'
+#' @section Assumptions:
+#' Two independent samples of independent values; the p-value is
+#' asymptotic and, with ties (counts, rounded values), conservative. Rows
+#' of a published table are not a random sample of anything: read the p
+#' as a measure of how far the two columns differ, not as a test of a
+#' process.
+#'
 #' @param x,y Numeric vectors, the reference and the new sample; logical
 #'   vectors are read as 0/1.
 #' @return A named numeric vector of class `drftks`: `statistic` (the KS
@@ -121,6 +133,22 @@ drftks <- function(x, y) {
 #' side. Empty bins are floored at `eps` for the index only.
 #'
 #' @inheritParams drftks
+#' @section Setting and notation:
+#' Bins \eqn{i = 1, \dots, B}{i = 1, ..., B} from the reference's
+#' quantiles; \eqn{p_i}{p_i} and \eqn{q_i}{q_i} the shares of the
+#' reference and of the new sample in bin \eqn{i}{i}; \eqn{\epsilon}{eps} the
+#' floor of an empty share (index only); natural logarithms.
+#'
+#' @section Algorithm:
+#' The binning above, the counts of both samples per bin, the shares, then
+#' the two sums. Closed forms, \eqn{O((n_x + n_y) \log B)}{O((nx + ny) log
+#' B)}.
+#'
+#' @section Assumptions:
+#' The index depends on the binning: with quantile bins of the reference
+#' it measures the move of the new sample against the reference's
+#' quantiles. No sampling distribution is used.
+#'
 #' @param bins The number of quantile bins of the reference, one whole
 #'   number from 2 to 1,000,000; fewer are used when quantiles tie.
 #' @param eps The floor of an empty bin in the index, in (0, 1). It is part
@@ -180,6 +208,20 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #' Barocas, Hardt and Narayanan (2023, ch. 9) list as able to carry over to
 #' models; this test compares a sample's group counts with known population
 #' shares.
+#'
+#' @section Setting and notation:
+#' Categories \eqn{j = 1, \dots, k}{j = 1, ..., k} (the union of both
+#' arguments' names), \eqn{O_j}{O_j}, \eqn{e_j}{e_j} (counts or
+#' proportions), \eqn{N = \sum O_j}{N = sum O_j}; \eqn{H_0}{H0}: the new
+#' sample is multinomial with probabilities \eqn{e_j / \sum e}{e_j / sum e}.
+#'
+#' @section Algorithm:
+#' Alignment by name, \eqn{E_j}{E_j}, \eqn{X^2}{X2} and \eqn{P(\chi^2_{k-1}
+#' \ge X^2)}{P(chi2_(k-1) >= X2)}. Closed form.
+#'
+#' @section Assumptions:
+#' Independent observations; the reference taken without error; expected
+#' counts large enough for the chi-square reference.
 #'
 #' @param obs Named counts of the new sample, or a factor or text to be
 #'   tabulated.
@@ -259,6 +301,24 @@ drftchisq <- function(obs, expd) {
 #' carries the uncertainty of both samples, the right test for two
 #' releases of a table. Categories present in only one sample are given
 #' zero counts in the other.
+#'
+#' @section Setting and notation:
+#' Categories \eqn{j = 1, \dots, k}{j = 1, ..., k}, counts \eqn{x_j, y_j}{x_j,
+#' y_j}, totals \eqn{n_x, n_y}{nx, ny}; \eqn{H_0}{H0}: both samples are
+#' multinomial with the same probabilities.
+#'
+#' @section Algorithm:
+#' The 2-by-\eqn{k}{k} table, the expected counts from the pooled shares,
+#' \eqn{X^2}{X2}; then the branch: the upper chi-square tail, or
+#' `chisq.test(simulate.p.value = TRUE, B = 10000)` with `set.seed(seed)`
+#' (the stream restored), whose p-value is \eqn{(1 + \#\{X^{2*} \ge
+#' X^2\}) / (B + 1)}{(1 + #{X2* >= X2}) / (B + 1)} over tables drawn with
+#' both margins fixed.
+#'
+#' @section Assumptions:
+#' Independent observations in each sample and between them; the Monte
+#' Carlo branch conditions on the margins and is exact up to its Monte
+#' Carlo error.
 #'
 #' @param x,y Factors or text (or named count vectors): the reference and
 #'   the new sample.
