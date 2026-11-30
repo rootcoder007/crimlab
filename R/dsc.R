@@ -439,9 +439,12 @@ print.topcors <- function(x, ...) {
 #'
 #' \code{drpempty()} removes all-\code{NA} columns first, then all-\code{NA}
 #' rows among the remaining columns, and resets the row names. An empty
-#' string is a value, not missing. \code{drpconst()} counts the distinct
-#' non-missing values of each column (with \code{naasval = TRUE}, \code{NA}
-#' counts as a value), so an all-\code{NA} column is also dropped by default.
+#' string is a value, not missing. \code{drpconst()} drops column \eqn{j}
+#' when it has at most one distinct value, \eqn{|\{x_{ij}\}| \le 1}{|{x_ij}|
+#' <= 1}, counting the non-missing values (with \code{naasval = TRUE},
+#' \code{NA} counts as a value): an all-\code{NA} column has none (one with
+#' \code{naasval = TRUE}) and is dropped in both cases, as
+#' \code{janitor::remove_constant()} does; it has no variation either.
 #' Neither function modifies anything in place.
 #'
 #' Errors: \code{data} not a data frame (or with missing or duplicated
