@@ -8,3 +8,4 @@
 #include <R_ext/Visibility.h>
 
 #include "rspfit.cpp"
+#include "tsfk.cpp"

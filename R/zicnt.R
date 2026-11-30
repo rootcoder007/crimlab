@@ -70,26 +70,20 @@
 #' \ell + 2q}{= -2 l + 2 q} with \eqn{q} parameters.
 #'
 #' @section Algorithm:
-#' BFGS (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most
-#' `maxit` steps) from \eqn{\beta = (\log\bar y, 0, \dots)}{b = (log
-#' mean(y), 0, ...)} (less the mean log exposure), \eqn{\gamma = 0}{gamma = 0},
-#' \eqn{\log\theta = 0}{logtheta = 0}; the C++ mirror uses the package's BFGS
-#' with the
-#' same start and score, so the two agree to the optimiser's tolerance
-#' (about \eqn{10^{-6}}), not to rounding. `conv` is `FALSE` when the steps
-#' ran out. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
-#' \theta| \ge 230}{|log theta| >= 230} are outside the domain. For \eqn{\theta
-#' > 10^3
-#' \max(y_i, 1)}{theta > 10^3 max(y_i, 1)} the differences \eqn{\log\Gamma(y +
-#' \theta) -
-#' \log\Gamma(\theta)}{logGamma(y + theta) - logGamma(theta)} and \eqn{\psi(y +
-#' \theta) - \psi(\theta)}{psi(y + theta) - psi(theta)} are
-#' taken from \eqn{\sum_{j<y}\log(\theta + j)}{sum_j<y log(theta + j)} and
-#' \eqn{\sum_{j<y}
-#' 1/(\theta + j)}{sum_j<y 1/(theta + j)} expanded in \eqn{j/\theta}{j/theta}
-#' to \eqn{\theta^{-3}}{theta^(-3)}
-#' (error below \eqn{y(y/\theta)^4}{y(y/theta)^4}), as the direct differences
-#' lose
+#' The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+#' Hessian with a backtracking line search; R and the command line run
+#' the same compiled fit, so they agree to rounding), until the largest
+#' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+#' `maxit` steps, from \eqn{\beta = (\log\bar y, 0,
+#' \dots)}{b = (log mean(y), 0, ...)} (less the mean log exposure),
+#' \eqn{\gamma = 0}, \eqn{\log\theta = 0}. `conv` is `FALSE` when the
+#' steps ran out; `iter` counts the steps. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
+#' \theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
+#' \max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
+#' \log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are
+#' taken from \eqn{\sum_{j<y}\log(\theta + j)} and \eqn{\sum_{j<y}
+#' 1/(\theta + j)} expanded in \eqn{j/\theta} to \eqn{\theta^{-3}}
+#' (error below \eqn{y(y/\theta)^4}), as the direct differences lose
 #' their digits there.
 #'
 #' @section Assumptions and cautions:
@@ -179,19 +173,14 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
   nb <- dist == "negbin"
-  px <- ncol(xm)
-  pz <- ncol(zm)
-  q <- px + pz + nb
-  th0 <- c(log(mean(y)) - mean(off), rep(0, q - 1L))
-  f <- function(t) -.zill(t, y, xm, zm, off, nb, type)$l
-  g <- function(t) -.zill(t, y, xm, zm, off, nb, type)$g
-  o <- stats::optim(th0, f, g, method = "BFGS",
-                    control = list(reltol = 1e-12, maxit = maxit))
-  v <- .rshcov(o$par, g)
-  if (is.null(v)) {
+  o <- .Call(C_clab_r_svk, "rszi", list(
+    y = y, x = xm, z = zm, off = off, nb = nb, hu = type == "hurdle",
+    maxit = min(maxit, 2147483647)
+  ))
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
-  .ziout(o, v, y, xm, zm, off, nb, type, lv, x, z, dist)
+  .ziout(o, o$cov, y, xm, zm, off, nb, type, lv, x, z, dist)
 }
 
 #' The zero-part covariates, as .esxm() reads `x`.
@@ -252,60 +241,6 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
        dt0 = th * (lr + mu / (th + mu)), mu = mu)
 }
 
-#' Log-likelihood `l` and score `g` at t = (b, g, log theta).
-#' @noRd
-.zill <- function(t, y, xm, zm, off, nb, type) {
-  px <- ncol(xm)
-  pz <- ncol(zm)
-  eta <- off + drop(xm %*% t[seq_len(px)])
-  ze <- drop(zm %*% t[px + seq_len(pz)])
-  if (nb && !(abs(t[px + pz + 1L]) < 230)) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  cp <- .zicp(y, eta, if (nb) exp(t[px + pz + 1L]))
-  pi <- stats::plogis(ze)
-  lq <- stats::plogis(ze, lower.tail = FALSE, log.p = TRUE)
-  p <- y > 0
-  f0 <- exp(cp$lf0)
-  if (type == "zi") {
-    p0 <- pi + (1 - pi) * f0
-    l <- ifelse(p, lq + cp$lf, log(p0))
-    dz <- ifelse(p, -pi, pi * (1 - pi) * (1 - f0) / p0)
-    de <- ifelse(p, cp$d, (1 - pi) * f0 * cp$d0 / p0)
-    dt <- ifelse(p, cp$dt, (1 - pi) * f0 * cp$dt0 / p0)
-  } else {
-    r <- 1 / expm1(-cp$lf0)
-    l <- ifelse(p, stats::plogis(ze, log.p = TRUE) + cp$lf -
-                  log(-expm1(cp$lf0)), lq)
-    dz <- p - pi
-    de <- ifelse(p, cp$d + r * cp$d0, 0)
-    dt <- ifelse(p, cp$dt + r * cp$dt0, 0)
-  }
-  gr <- c(drop(crossprod(xm, de)), drop(crossprod(zm, dz)))
-  if (nb) gr <- c(gr, sum(dt))
-  if (any(!is.finite(l)) || any(!is.finite(gr))) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  list(l = sum(l), g = gr)
-}
-
-#' The inverse of a central-difference Hessian of the score g (of the
-#' negative log-likelihood) at p; NULL when not positive definite.
-#' @noRd
-.rshcov <- function(p, g) {
-  q <- length(p)
-  h <- matrix(0, q, q)
-  for (j in seq_len(q)) {
-    e <- 1e-5 * max(1, abs(p[j]))
-    h[, j] <- (g(replace(p, j, p[j] + e)) - g(replace(p, j, p[j] - e))) /
-      (2 * e)
-  }
-  h <- (h + t(h)) / 2
-  r <- tryCatch(chol(h), error = function(e) NULL)
-  if (is.null(r) || any(!is.finite(h))) return(NULL)
-  chol2inv(r)
-}
-
 #' The result list of zicnt().
 #' @noRd
 .ziout <- function(o, v, y, xm, zm, off, nb, type, lv, x, z, dist) {
@@ -346,8 +281,7 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
     alpha = 1 / th, cov = v, loglik = ll, aic = -2 * ll + 2 * q,
     npar = q, p0 = p0, mu = mu,
     zeros = c(obs = sum(y == 0), exp = sum(p0)), n = length(y),
-    dist = dist, type = type, conv = o$convergence == 0L,
-    iter = unname(o$counts[2L]), level = lv
+    dist = dist, type = type, conv = o$conv, iter = o$iter, level = lv
   ), class = "zicnt")
 }
 

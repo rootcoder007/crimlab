@@ -60,16 +60,16 @@
 #' unit has \eqn{K - 1 > \mu_i}{K - 1 > mu_i} and its last term below
 #' \eqn{e^{-40}} of
 #' its largest; the terms then decrease with ratios below \eqn{r =
-#' (\mu_i/K)^{\nu_i}}{r = (mu_i/K)^(nu_i)}, so the omitted tail is below
-#' \eqn{e^{-40}/(1 - r)}
-#' of the largest term. More than 131072 terms is refused. BFGS
-#' (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most `maxit`
-#' steps) from \eqn{\beta = (\log\bar y - \overline{\log E}, 0, \dots)}{beta =
-#' (logybar - log Ebar, 0, ...)},
-#' \eqn{\gamma = 0}{gamma = 0} (the Poisson). The C++ mirror uses the package
-#' BFGS
-#' from the same start: agreement to the optimiser's tolerance (about
-#' \eqn{10^{-6}}). `conv` is `FALSE` when the steps ran out.
+#' (\mu_i/K)^{\nu_i}}, so the omitted tail is below \eqn{e^{-40}/(1 - r)}
+#' of the largest term. More than 131072 terms is refused.
+#' The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+#' Hessian with a backtracking line search; R and the command line run
+#' the same compiled fit, so they agree to rounding), until the largest
+#' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+#' `maxit` steps, from \eqn{\beta = (\log\bar y -
+#' \overline{\log E}, 0, \dots)}{b = (log mean(y) - mean(log E), 0,
+#' ...)}, \eqn{\gamma = 0} (the Poisson). `conv` is `FALSE` when the steps
+#' ran out; `iter` counts the steps.
 #'
 #' @section Assumptions:
 #' Independent counts given the covariates. A very small \eqn{\nu}{nu} with a
@@ -139,19 +139,16 @@ cmpreg <- function(y, x = NULL, z = NULL, expo = NULL, level = 0.95,
   }
   px <- ncol(xm)
   pz <- ncol(zm)
-  th0 <- c(log(mean(y)) - mean(off), rep(0, px + pz - 1L))
-  ev <- function(t) .cmpll(t, y, xm, zm, off)
-  o <- stats::optim(th0, function(t) -ev(t)$l, function(t) -ev(t)$g,
-                    method = "BFGS",
-                    control = list(reltol = 1e-12, maxit = maxit))
-  if (!is.finite(o$value)) {
+  o <- .Call(C_clab_r_svk, "rscm", list(
+    y = y, x = xm, z = zm, off = off, maxit = min(maxit, 2147483647)
+  ))
+  if (o$st == 2L) {
     .ckstop(fn, "the normalising sum needs more than 131072 terms")
   }
-  v <- .rshcov(o$par, function(t) -ev(t)$g)
-  if (is.null(v)) {
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
-  e <- ev(o$par)
+  v <- o$cov
   est <- o$par
   se <- sqrt(diag(v))
   zq <- stats::qnorm(1 - (1 - lv) / 2)
@@ -164,53 +161,10 @@ cmpreg <- function(y, x = NULL, z = NULL, expo = NULL, level = 0.95,
   ll <- -o$value
   q <- length(est)
   structure(list(
-    coef = cf, nu = e$nu, mean = e$m1, var = e$vr, cov = v, loglik = ll,
+    coef = cf, nu = o$nu, mean = o$mean, var = o$var, cov = v, loglik = ll,
     aic = -2 * ll + 2 * q, npar = q, n = n,
-    conv = o$convergence == 0L, iter = unname(o$counts[2L]), level = lv
+    conv = o$conv, iter = o$iter, level = lv
   ), class = "cmpreg")
-}
-
-#' log Z and the moments E[Y], E[T(Y)], Var(Y) of every unit: rows of
-#' a matrix (NULL beyond 131072 terms). Terms 0..K-1 with K doubled until
-#' every unit has K - 1 > mu and its last term below e^-40 of its largest.
-#' @noRd
-.cmz <- function(eta, nu) {
-  mu <- exp(eta)
-  kk <- 64
-  repeat {
-    k <- 0:(kk - 1)
-    a <- nu * (outer(eta, k) - rep(lgamma(k + 1), each = length(eta)))
-    am <- a[cbind(seq_along(eta), max.col(a, "first"))]
-    if (all(kk - 1 > mu & a[, kk] < am - 40)) break
-    kk <- 2 * kk
-    if (kk > 131072) return(NULL)
-  }
-  w <- exp(a - am)
-  s <- rowSums(w)
-  p <- w / s
-  e1 <- drop(p %*% k)
-  rbind(lz = am + log(s), e1 = e1,
-        et = eta * e1 - drop(p %*% lgamma(k + 1)),
-        vr = drop(p %*% k^2) - e1^2)
-}
-
-#' Log-likelihood `l`, score `g`, nu and moments at t = (b, g).
-#' @noRd
-.cmpll <- function(t, y, xm, zm, off) {
-  px <- ncol(xm)
-  eta <- off + drop(xm %*% t[seq_len(px)])
-  nu <- exp(drop(zm %*% t[-seq_len(px)]))
-  bad <- list(l = -Inf, g = rep(NaN, length(t)))
-  if (any(!is.finite(eta)) || any(!is.finite(nu)) || any(nu <= 0)) {
-    return(bad)
-  }
-  mz <- .cmz(eta, nu)
-  if (is.null(mz)) return(bad)
-  tt <- y * eta - lgamma(y + 1)
-  l <- sum(nu * tt - mz[1, ])
-  g <- c(drop(crossprod(xm, nu * (y - mz[2, ]))),
-         drop(crossprod(zm, nu * (tt - mz[3, ]))))
-  list(l = l, g = g, nu = nu, m1 = mz[2, ], vr = mz[4, ])
 }
 
 #' @export

@@ -66,15 +66,11 @@
 #' Nelder-Mead on \eqn{(\log\sigma, \xi)}{(logsigma, xi)} or \eqn{(\mu,
 #' \log\sigma, \xi)}{(mu, logsigma, xi)}
 #' (coefficients 1, 2, 0.5, 0.5; initial steps 0.1), from \eqn{\sigma_0 =
-#' \bar y}{sigma_0 = ybar}, \eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GPD) or the Gumbel
-#' moment estimates and
-#' \eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GEV), stopping when the simplex's function
-#' values
-#' agree to \eqn{10^{-12}(1 + |\ell|)}{10^(-12)(1 + |l|)} or after 4000
-#' iterations (`conv`
-#' is then `FALSE`); infeasible points have \eqn{-\ell = \infty}{-l = Inf}. The
-#' same
-#' algorithm runs in every language.
+#' \bar y}, \eqn{\xi_0 = 0.1} (GPD) or the Gumbel moment estimates and
+#' \eqn{\xi_0 = 0.1} (GEV), stopping when the simplex's function values
+#' agree to \eqn{10^{-12}(1 + |\ell|)} or after 4000 iterations (`conv`
+#' is then `FALSE`); infeasible points have \eqn{-\ell = \infty}. The fit
+#' is compiled in the C++ core: R and the command line run the same code.
 #'
 #' @section Assumptions:
 #' Independent, identically distributed exceedances (decluster dependent
@@ -143,10 +139,6 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
       .ckstop(fn, "`rp` must exceed the mean spacing of excesses, %g",
               n / k)
     }
-    f <- function(t) .gpnl(y, exp(t[1]), t[2])
-    o <- .gpnm(f, c(log(mean(y)), 0.1))
-    est <- c(sigma = exp(o$par[1]), xi = o$par[2])
-    g <- function(p) .gpnl(y, p[1], p[2])
   } else {
     y <- x
     k <- n
@@ -154,16 +146,16 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
     if (any(rp <= 1)) .ckstop(fn, "`rp` must be above 1 block")
     s0 <- sqrt(6 * stats::var(y)) / pi
     if (!(s0 > 0)) .ckstop(fn, "`x` is constant")
-    f <- function(t) .gvnl(y, t[1], exp(t[2]), t[3])
-    o <- .gpnm(f, c(mean(y) - 0.57722 * s0, log(s0), 0.1))
-    est <- c(mu = o$par[1], sigma = exp(o$par[2]), xi = o$par[3])
-    g <- function(p) .gvnl(y, p[1], p[2], p[3])
   }
-  h <- .gphess(g, est)
-  v <- tryCatch(solve(h), error = function(e) NULL)
-  if (is.null(v) || any(diag(v) <= 0)) {
+  ty <- as.integer(type == "gev")
+  o <- .Call(C_clab_r_svk, "rsgp", list(y = y, type = ty))
+  if (o$st == 4L) .ckstop(fn, "`x` is constant")
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
+  pn <- if (type == "gpd") c("sigma", "xi") else c("mu", "sigma", "xi")
+  est <- stats::setNames(o$par, pn)
+  v <- o$cov
   dimnames(v) <- list(names(est), names(est))
   z <- stats::qnorm(1 - (1 - level) / 2)
   se <- sqrt(diag(v))
@@ -175,102 +167,6 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
   structure(list(par = par, cov = v, loglik = -o$value, rl = rl, n = n,
                  k = k, zeta = zeta, u = u, type = type, conv = o$conv,
                  iter = o$iter, y = y, level = level), class = "gpdfit")
-}
-
-#' Negative log-likelihoods (Inf outside the support).
-#' @noRd
-.gpnl <- function(y, s, xi) {
-  if (!(s > 0)) return(Inf)
-  if (abs(xi) < 1e-6) return(length(y) * log(s) + sum(y) / s)
-  w <- 1 + xi * y / s
-  if (any(w <= 0)) return(Inf)
-  length(y) * log(s) + (1 + 1 / xi) * sum(log(w))
-}
-
-.gvnl <- function(y, mu, s, xi) {
-  if (!(s > 0)) return(Inf)
-  z <- (y - mu) / s
-  if (abs(xi) < 1e-6) return(length(y) * log(s) + sum(z) + sum(exp(-z)))
-  w <- 1 + xi * z
-  if (any(w <= 0)) return(Inf)
-  length(y) * log(s) + (1 + 1 / xi) * sum(log(w)) + sum(w^(-1 / xi))
-}
-
-#' Nelder-Mead (deterministic; mirrored in cli/jrsf.inc).
-#' @noRd
-.gpnm <- function(f, x0, maxit = 4000L) {
-  p <- length(x0)
-  xs <- rbind(x0, t(x0 + diag(0.1, p)))
-  fv <- apply(xs, 1, f)
-  it <- 0L
-  conv <- FALSE
-  while (it < maxit) {
-    o <- order(fv)
-    xs <- xs[o, , drop = FALSE]
-    fv <- fv[o]
-    if (is.finite(fv[p + 1]) &&
-          fv[p + 1] - fv[1] <= 1e-12 * (1 + abs(fv[1]))) {
-      conv <- TRUE
-      break
-    }
-    it <- it + 1L
-    c0 <- colMeans(xs[1:p, , drop = FALSE])
-    xr <- c0 + (c0 - xs[p + 1, ])
-    fr <- f(xr)
-    if (fr < fv[1]) {
-      xe <- c0 + 2 * (xr - c0)
-      fe <- f(xe)
-      if (fe < fr) {
-        xs[p + 1, ] <- xe
-        fv[p + 1] <- fe
-      } else {
-        xs[p + 1, ] <- xr
-        fv[p + 1] <- fr
-      }
-    } else if (fr < fv[p]) {
-      xs[p + 1, ] <- xr
-      fv[p + 1] <- fr
-    } else {
-      xc <- if (fr < fv[p + 1]) c0 + 0.5 * (xr - c0) else
-        c0 + 0.5 * (xs[p + 1, ] - c0)
-      fc <- f(xc)
-      if (fc < min(fr, fv[p + 1])) {
-        xs[p + 1, ] <- xc
-        fv[p + 1] <- fc
-      } else {
-        for (j in 2:(p + 1)) {
-          xs[j, ] <- xs[1, ] + 0.5 * (xs[j, ] - xs[1, ])
-          fv[j] <- f(xs[j, ])
-        }
-      }
-    }
-  }
-  list(par = unname(xs[1, ]), value = unname(fv[1]), conv = conv, iter = it)
-}
-
-#' Central-difference Hessian of g at p.
-#' @noRd
-.gphess <- function(g, p) {
-  q <- length(p)
-  e <- 1e-4 * pmax(1, abs(p))
-  h <- matrix(0, q, q)
-  for (i in seq_len(q)) {
-    for (j in i:q) {
-      a <- function(si, sj) {
-        z <- p
-        z[i] <- z[i] + si * e[i]
-        z[j] <- z[j] + sj * e[j]
-        g(z)
-      }
-      h[i, j] <- h[j, i] <- if (i == j) {
-        (g(replace(p, i, p[i] + e[i])) - 2 * g(p) +
-           g(replace(p, i, p[i] - e[i]))) / e[i]^2
-      } else {
-        (a(1, 1) - a(1, -1) - a(-1, 1) + a(-1, -1)) / (4 * e[i] * e[j])
-      }
-    }
-  }
-  h
 }
 
 #' Return levels with delta-method standard errors.

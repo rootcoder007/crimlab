@@ -106,8 +106,9 @@ S / (n_a - k)} over the \eqn{n_a} residuals and \eqn{k} parameters.
 
 The covariance of the estimates is the inverse of the numerical
 Hessian of \eqn{\tfrac{n_a}{2}\log(S/n_a)}{n_a / 2 log(S / n_a)}
-(central differences), the large-sample result for conditional least
-squares; \code{z} and \code{p} are the Wald statistics against 0 (normal).
+(central second differences, steps \eqn{10^{-4}\max(1, |z_j|)}{1e-4
+max(1, |z_j|)}; all \code{NA} when it is singular), the large-sample result
+for conditional least squares; \code{z} and \code{p} are the Wald statistics against 0 (normal).
 Forecasts given future inputs \code{xnew} continue the effect recursion
 and the ARIMA noise with future \eqn{a} = 0; their standard errors
 are \eqn{\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}}{s sqrt(sum_(j<h)
@@ -120,11 +121,13 @@ known).
 
 Starting values: \eqn{\omega_{k,0}}{omega_k0} and \eqn{\mu}{mu} from
 least squares of \eqn{\nabla^d y_t}{nabla^d y_t} on the differenced
-delayed inputs, every other parameter 0. The Nelder-Mead search of
+delayed inputs (the normal equations; all 0 when they are singular),
+every other parameter 0. The Nelder-Mead search of
 \code{hwfc()} (tolerance \eqn{10^{-10}}, at most 5000 evaluations)
 minimises \eqn{\tfrac{n_a}{2}\log(S/n_a)}{n_a / 2 log(S / n_a)} over
 the raw parameters; stationarity and invertibility are not imposed
-(check the estimates). \eqn{O(n k)} per evaluation.
+(check the estimates). \eqn{O(n k)} per evaluation. The fit is
+compiled in the C++ core: R and the command line run the same code.
 }
 
 \section{Assumptions}{
