@@ -36,8 +36,8 @@ test_that("rndtst abs with random draws counts the observed once", {
   tr <- rep(0:1, 15)
   r <- rndtst(y, tr, alt = "abs", nperm = 199, seed = 4)
   expect_false(r$exact)
-  expect_equal(r$tab$p, (1 + sum(abs(r$dist) >= abs(r$tab$stat) -
-                                   1e-9 * (abs(r$tab$stat) + max(abs(y))))) / 200,
+  tol <- 1e-9 * (abs(r$tab$stat) + max(abs(y)))
+  expect_equal(r$tab$p, (1 + sum(abs(r$dist) >= abs(r$tab$stat) - tol)) / 200,
                tolerance = 1e-12)
 })
 

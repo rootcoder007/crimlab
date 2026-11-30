@@ -134,8 +134,9 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
             call. = FALSE)
   }
   r <- lam / mu
-  pst <- ifelse(r < c, vapply(seq_along(r), function(i)
-    .w6erc(r[i], c[i]), 0), 1)
+  pst <- ifelse(r < c, vapply(seq_along(r), function(i) {
+    .w6erc(r[i], c[i])
+  }, 0), 1)
   ok <- if (is.null(tgt)) rep(NA, length(pd)) else pd <= tgt
   tab <- data.frame(per = seq_along(lam), lam = lam, c = c, pd = pd,
                     lq = lq, pst = pst, ok = ok)

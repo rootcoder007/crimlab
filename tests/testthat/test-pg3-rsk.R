@@ -23,8 +23,9 @@ test_that("cstcut() cost rule is the argmin of FP + r FN", {
   y <- rbinom(60, 1, s)
   r <- cstcut(s, y, ratio = 3, mthd = "cost")
   cand <- c(-Inf, sort(unique(s)))
-  cost <- sapply(cand, function(c) sum(s > c & y == 0) + 3 * sum(s <= c &
-                                                                  y == 1))
+  cost <- sapply(cand, function(c) {
+    sum(s > c & y == 0) + 3 * sum(s <= c & y == 1)
+  })
   best <- max(cand[cost == min(cost)])
   expect_equal(r$cut, best)
   expect_equal(r$bayes, 1 / 4)

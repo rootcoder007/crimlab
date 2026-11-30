@@ -17,7 +17,10 @@ test_that("ediv finds the best split of the definition", {
     bf <- -Inf
     for (t in 3:19) for (k in (t + 3):22) {
       q <- .qref(x[1:t], x[(t + 1):k], a)
-      if (q > bf) { bf <- q; bt <- t }
+      if (q > bf) {
+        bf <- q
+        bt <- t
+      }
     }
     expect_equal(b, c(bt, bf), tolerance = 1e-10)
   }

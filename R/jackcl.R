@@ -108,8 +108,9 @@ jackcl <- function(rt, mu, c = 1, n) {
     j * lr[i] - la
   }, numeric(n + 1))
   f <- exp(lf - rep(apply(lf, 2, max), each = n + 1))
-  cv <- function(g, h) vapply(j, function(m) sum(g[1:(m + 1)] *
-                                                   h[(m + 1):1]), 0)
+  cv <- function(g, h) {
+    vapply(j, function(m) sum(g[1:(m + 1)] * h[(m + 1):1]), 0)
+  }
   oth <- function(i) {
     g <- c(1, rep(0, n))
     for (m in setdiff(seq_len(k), i)) g <- cv(g, f[, m])

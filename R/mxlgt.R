@@ -186,8 +186,9 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
   st <- list(yi = as.integer(f), xm = xm, nj = nj, jj = jj, rc = rc,
              ln = ds == "ln", z = .mxdraw(n, ndraw, nd), nd = nd)
   qb <- (jj - 1L) * p
-  e0 <- function(t) .nlll(t, list(yi = st$yi, xm = xm, r = r,
-                                   id = seq_len(jj), m = jj), 0L)
+  e0 <- function(t) {
+    .nlll(t, list(yi = st$yi, xm = xm, r = r, id = seq_len(jj), m = jj), 0L)
+  }
   o0 <- stats::optim(rep(0, qb), function(t) -e0(t)$l, function(t) -e0(t)$g,
                      method = "BFGS",
                      control = list(reltol = 1e-12, maxit = maxit))

@@ -28,8 +28,9 @@ test_that("phcorr NCC is the Pearson correlation of circular shifts", {
   a <- matrix(runif(64), 8)
   b <- matrix(runif(64), 8)
   p <- phcorr(a, b, "ncc")
-  sh <- function(m, u, v) m[(seq_len(8) - 1 - u) %% 8 + 1,
-                            (seq_len(8) - 1 - v) %% 8 + 1]
+  sh <- function(m, u, v) {
+    m[(seq_len(8) - 1 - u) %% 8 + 1, (seq_len(8) - 1 - v) %% 8 + 1]
+  }
   ref <- outer(0:7, 0:7, Vectorize(function(u, v) {
     sum((a - mean(a)) * (sh(b, u, v) - mean(b))) /
       (64 * sqrt(mean((a - mean(a))^2)) * sqrt(mean((b - mean(b))^2)))

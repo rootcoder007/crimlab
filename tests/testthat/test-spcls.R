@@ -9,8 +9,10 @@ local({
   test_that("cgstat: class, the printout of before, plot", {
     r <- cgstat(x, y)
     expect_s3_class(r, "cgstat")
-    ref <- c("         w         mx         my         sx         sy        sdd         gx ",
-      "40.0000000  0.4622470  0.4968189  0.2600769  0.3072332  0.4025323  0.3658519 ",
+    ref <- c(paste0("         w         mx         my      ",
+             "   sx         sy        sdd         gx "),
+      paste0("40.0000000  0.4622470  0.4968189  0.26",
+             "00769  0.3072332  0.4025323  0.3658519 "),
       "        gy         hx         hy ", " 0.3767478  0.2125170  0.2516059 "
       )
     expect_identical(capture.output(print(r)), ref)
@@ -34,8 +36,10 @@ local({
   test_that("nnidx: class, the printout of before, plot", {
     r <- nnidx(cbind(x, y), win = w, kmax = 2)
     expect_s3_class(r, "nnidx")
-    ref <- c("$order", "  k       mean        exp     ratio pclu preg         sd",
-      "1 1 0.07525678 0.07905694 0.9519313  NaN  NaN 0.04132490", "2 2 0.11148877 0.11858541 0.9401559  NaN  NaN 0.04304642",
+    ref <- c("$order",
+      "  k       mean        exp     ratio pclu preg         sd",
+      "1 1 0.07525678 0.07905694 0.9519313  NaN  NaN 0.04132490",
+      "2 2 0.11148877 0.11858541 0.9401559  NaN  NaN 0.04304642",
       "", "$ce", "   donnelly       ratio           z          zc ",
       " 0.08484837  0.88695610 -0.58159452 -1.46794189 ", "", "$dist",
       "NULL", "")
@@ -48,7 +52,8 @@ local({
     r <- ripenv(x, y, w, c(0.05, 0.1, 0.2), nsim = 19, seed = 1)
     expect_s3_class(r, "ripenv")
     ref <- c("$env", "     r          obs          lo         hi          mean",
-      "1 0.05  0.003447424 -0.02143115 0.02301175 -0.0001696945", "2 0.10 -0.007539460 -0.02183399 0.02861930 -0.0008749239",
+      "1 0.05  0.003447424 -0.02143115 0.02301175 -0.0001696945",
+      "2 0.10 -0.007539460 -0.02183399 0.02861930 -0.0008749239",
       "3 0.20 -0.005845394 -0.02290216 0.02356482 -0.0002442489", "",
       "$test", "         t          p ", "0.00753946 0.95000000 ",
       "")
@@ -60,10 +65,16 @@ local({
   test_that("kmpart: class, the printout of before, plot", {
     r <- kmpart(x, y, k = 3, seed = 1)
     expect_s3_class(r, "kmpart")
-    ref <- c("$cl", " [1] 1 3 1 2 1 1 1 1 1 3 1 1 3 3 3 3 2 1 1 1 2 1 2 1 2 1 3 3 1 1 2 2 2 3 2 2 1 1",
+    ref <- c("$cl",
+      paste0(" [1] 1 3 1 2 1 1 1 1 1 3 1 1 3 3 3 3 2 1",
+             " 1 1 2 1 2 1 2 1 3 3 1 1 2 2 2 3 2 2 1 1"),
       "[39] 3 2", "", "$cen", "          x         y  n        ss       sd",
-      "1 0.4716731 0.2068959 19 1.5601164 4.874137", "2 0.2507552 0.6970223 11 0.2934707 1.690710",
-      "3 0.6769781 0.8274487 10 0.3797630 1.747078", "", "$fit", "      ss       sd     iter     conv ",
+      "1 0.4716731 0.2068959 19 1.5601164 4.874137",
+      "2 0.2507552 0.6970223 11 0.2934707 1.690710",
+      "3 0.6769781 0.8274487 10 0.3797630 1.747078",
+      "",
+      "$fit",
+      "      ss       sd     iter     conv ",
       "2.233350 8.311926 4.000000 1.000000 ", "")
     expect_identical(capture.output(print(r)), ref)
     grDevices::pdf(NULL)
@@ -74,7 +85,10 @@ local({
   test_that("nnhclu: class, the printout of before, plot", {
     r <- nnhclu(x, y, fixd = 0.15, minpts = 3)
     expect_s3_class(r, "nnhclu")
-    ref <- c("$cl", "      [,1] [,2] [,3]", " [1,]    4   NA   NA", " [2,]    5   NA   NA",
+    ref <- c("$cl",
+      "      [,1] [,2] [,3]",
+      " [1,]    4   NA   NA",
+      " [2,]    5   NA   NA",
       " [3,]   NA   NA   NA", " [4,]    6   NA   NA", " [5,]   NA   NA   NA",
       " [6,]    1   NA   NA", " [7,]    4   NA   NA", " [8,]    4   NA   NA",
       " [9,]    1   NA   NA", "[10,]    2   NA   NA", "[11,]    1   NA   NA",
@@ -110,11 +124,16 @@ local({
   test_that("stacel: class, the printout of before, plot", {
     r <- stacel(x, y, win = w, r = 0.2, top = 5, minpts = 3)
     expect_s3_class(r, "stacel")
-    ref <- c("$cl", " [1] NA NA NA  2  1  1 NA NA  1 NA  1  1 NA NA NA NA NA  1 NA NA  2 NA  2 NA  2",
+    ref <- c("$cl",
+      paste0(" [1] NA NA NA  2  1  1 NA NA  1 NA  1  ",
+             "1 NA NA NA NA NA  1 NA NA  2 NA  2 NA  2"),
       "[26]  1 NA NA  1  1  2  2 NA NA  2  2 NA NA NA  2", "", "$clusters",
-      "  points        mx        my        wx        wy         a          b    angle",
-      "1      9 0.6235677 0.2697129 0.6043941 0.2676222 0.1122915 0.08437419 2.505787",
-      "2      9 0.2751742 0.6991905 0.2562482 0.7381780 0.1240132 0.07553837 1.960592",
+      paste0("  points        mx        my        wx ",
+             "       wy         a          b    angle"),
+      paste0("1      9 0.6235677 0.2697129 0.6043941 ",
+             "0.2676222 0.1122915 0.08437419 2.505787"),
+      paste0("2      9 0.2751742 0.6991905 0.2562482 ",
+             "0.7381780 0.1240132 0.07553837 1.960592"),
       "")
     expect_identical(capture.output(print(r)), ref)
     grDevices::pdf(NULL)

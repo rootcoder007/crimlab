@@ -38,8 +38,14 @@ test_that("jackcl agrees with brute-force enumeration and a cycle", {
   n <- 4
   v <- c(1, 0.6, 1)
   rho <- v / mu
-  ff <- function(i, m) rho[i]^m / if (m < cc[i]) factorial(m) else
-    cc[i]^(m - cc[i]) * factorial(cc[i])
+  ff <- function(i, m) {
+    dv <- if (m < cc[i]) {
+      factorial(m)
+    } else {
+      cc[i]^(m - cc[i]) * factorial(cc[i])
+    }
+    rho[i]^m / dv
+  }
   s <- expand.grid(0:n, 0:n, 0:n)
   s <- s[rowSums(s) == n, ]
   w <- apply(s, 1, function(z) ff(1, z[1]) * ff(2, z[2]) * ff(3, z[3]))

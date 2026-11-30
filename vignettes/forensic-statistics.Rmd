@@ -40,8 +40,9 @@ intervals are options.
 
 ```{r wilson}
 # an allele seen 10 times in 100 sampled chromosomes, at three levels
-do.call(rbind, lapply(c(0.90, 0.95, 0.99), function(g)
-  cbind(level = g, smlci(10, 100, method = "wilson", level = g))))
+do.call(rbind, lapply(c(0.90, 0.95, 0.99), function(g) {
+  cbind(level = g, smlci(10, 100, method = "wilson", level = g))
+}))
 ```
 
 Reproduces Handbook Table 2.1 (0.0607-0.1604, 0.0552-0.1744, 0.0460-0.2038)

@@ -26,8 +26,9 @@ test_that("stpcp() step statistic and Pettitt's K", {
   y <- c(5, 6, 5, 7, 6, 10, 11, 9, 12, 10)
   r <- stpcp(y, nperm = 99, seed = 1)
   n <- 10
-  tk <- sapply(2:8, function(k) k * (n - k) / n *
-                 (mean(y[1:k]) - mean(y[(k + 1):n]))^2)
+  tk <- sapply(2:8, function(k) {
+    k * (n - k) / n * (mean(y[1:k]) - mean(y[(k + 1):n]))^2
+  })
   ut <- sapply(1:9, function(t) {
     sum(sign(outer(y[(t + 1):n], y[1:t], "-")))
   })

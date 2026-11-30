@@ -225,8 +225,9 @@ rcalib <- function(score, y, newscore = NULL,
 #' the Platt or beta map, fitted
 #' @noRd
 .rcfit <- function(s, y, w, method, link, fn) {
-  bad <- function() .ckstop(fn, paste("the logistic fit did not converge",
-                                      "(separated outcomes?)"))
+  bad <- function() {
+    .ckstop(fn, "the logistic fit did not converge (separated outcomes?)")
+  }
   if (method == "platt") {
     h <- if (link == "logit") stats::qlogis(s) else s
     # separated: every 0 on one side of every 1 (no finite maximum)

@@ -5,7 +5,10 @@ test_that("the ETS recursion is simple, Holt and seasonal smoothing", {
   r <- .etsrun(y, 1, "A", "N", "N", c(0.3, NA, NA, NA), 10, 0, 0)
   l <- 10
   f <- numeric(8)
-  for (i in 1:8) { f[i] <- l; l <- l + 0.3 * (y[i] - l) }
+  for (i in 1:8) {
+    f[i] <- l
+    l <- l + 0.3 * (y[i] - l)
+  }
   expect_equal(r$fit, f, tolerance = 1e-12)
   expect_equal(r$l, l, tolerance = 1e-12)
   s2 <- sum((y - f)^2) / 8

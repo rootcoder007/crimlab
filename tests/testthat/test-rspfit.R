@@ -10,8 +10,9 @@ test_that("two predictors, linear pieces: coefficients, se, intervals", {
               newx = cbind(c(20, 50), c(1, 6)))
   sa <- diff(range(a))
   sb <- diff(range(b))
-  za <- function(v) cbind((v - min(a)) / sa, pmax(v - 25, 0) / sa,
-                          pmax(v - 35, 0) / sa)
+  za <- function(v) {
+    cbind((v - min(a)) / sa, pmax(v - 25, 0) / sa, pmax(v - 35, 0) / sa)
+  }
   zb <- function(v) cbind((v - min(b)) / sb, pmax(v - 2.5, 0) / sb)
   X <- cbind(za(a), zb(b))
   m <- lm(y ~ X)

@@ -129,8 +129,8 @@ test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich::vcovCL", {
                sqrt(sandwich::vcovCL(l, cluster = seq_len(m),
                                      type = "HC1")["dd", "dd"]),
                tolerance = 1e-10)
-  expect_equal(fc$coef$se[1],
-               sqrt(sandwich::vcovCL(l, cluster = ~g, type = "HC1")["dd", "dd"]),
+  vc <- sandwich::vcovCL(l, cluster = ~g, type = "HC1")
+  expect_equal(fc$coef$se[1], sqrt(vc["dd", "dd"]),
                tolerance = 1e-10)
 })
 

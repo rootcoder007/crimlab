@@ -4,7 +4,7 @@
 
 test_that("split conformal takes the k-th smallest score", {
   r <- cnfprd(rep(0, 9), 1:9, c(0, 5), level = 0.8)
-  # k = ceiling(10 * 0.8) = 8
+  # k is the ceiling of 10 times 0.8, that is 8
   expect_equal(unname(r$q), 8)
   expect_equal(r$lo, c(-8, -3))
   expect_equal(r$hi, c(8, 13))
