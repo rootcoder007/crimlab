@@ -55,8 +55,8 @@ test_that("plot.fepnl() with and without slopes; print.olsdx() for both", {
   expect_null(r0$slopes)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
-  # an interval of zero length draws no arrow: graphics::arrows() warns
-  expect_no_error(suppressWarnings(plot(r)))
+  # an interval of zero length is drawn as a segment, with no warning
+  expect_no_warning(plot(r))
   expect_no_error(plot(r0))
   set.seed(4)
   w <- data.frame(temp = rnorm(84, 26, 8), hum = runif(84, 10, 60),
