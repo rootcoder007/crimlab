@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 #include <numeric>
 #include <string>
 #include <vector>
@@ -161,7 +162,7 @@ void facets(const View &V, const std::vector<double> &x, const std::vector<doubl
       double n[3] = {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
       const double nn = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
       double c = nn > 0 ? (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nn : 1;
-      f.s = sh ? std::pow((1 + std::fabs(c)) / 2, 0.75) : 1;
+      f.s = sh ? 0.2 + 0.8 * std::fabs(c) : 1;
       out.push_back(f);
     }
   }
@@ -588,6 +589,46 @@ bool k_smxcrv(const Node &a, Node &out, std::string &err) {
   out.add("hg", vec(hg));
   out.add("eps", num(e));
   out.add("gamma", num(g * e));
+  // the labels of the curves with arrows (shaft and two barbs of 25
+  // degrees), placed in units of e: panel, text, its anchor, arrow tip
+  struct Lb {
+    int pan, anc, crv;
+    double tx, ty, at;
+    const char *s;
+  };
+  const Lb lb[6] = {{1, 2, 0, -0.3, 1.0, -0.6, "g[epsilon](t)"}, {1, 0, 1, 0.3, 1.0, 0.6, "h[epsilon](t)"},
+                    {1, 2, 2, -0.55, 0.1, -0.3, "|t|"},          {2, 2, 0, -0.3, 1.0, -0.6, "g[epsilon](t)"},
+                    {2, 0, 3, 0.3, 1.0, 0.6, "h[gamma](t)"},     {2, 2, 2, -0.55, 0.1, -0.3, "|t|"}};
+  Node ls;
+  ls.k = Node::STR;
+  std::vector<double> lp, lx, ly, la, sx, sy;
+  for (const Lb &l : lb) {
+    const double t = l.at * e, av = std::fabs(t);
+    const double v = l.crv == 0 ? (av < e ? t * t * (3 * e - av) / (3 * e * e) + e / 3 : av)
+                     : l.crv == 1 ? smx::hs(t, e) : l.crv == 3 ? smx::hs(t, g * e) : av;
+    ls.s.push_back(l.s);
+    lp.push_back(l.pan);
+    la.push_back(l.anc);
+    lx.push_back(l.tx * e);
+    ly.push_back(l.ty * e);
+    // the shaft starts just off the text, towards the tip
+    const double x0 = l.tx * e + (l.anc == 2 ? 0.03 : -0.03) * e, y0 = l.ty * e - 0.06 * e;
+    const double dx = t - x0, dy = v - y0, d = std::hypot(dx, dy), h = 0.09 * e;
+    sx.insert(sx.end(), {x0, t});
+    sy.insert(sy.end(), {y0, v});
+    for (double sg : {-1.0, 1.0}) {
+      const double c = std::cos(sg * 0.436), sn = std::sin(sg * 0.436);
+      sx.insert(sx.end(), {t, t - h * (c * dx - sn * dy) / d});
+      sy.insert(sy.end(), {v, v - h * (sn * dx + c * dy) / d});
+    }
+  }
+  out.add("ltxt", ls);
+  out.add("lpan", ivec(lp));
+  out.add("lx", vec(lx));
+  out.add("ly", vec(ly));
+  out.add("lanc", ivec(la));
+  out.add("sx", vec(sx));
+  out.add("sy", vec(sy));
   return true;
 }
 
@@ -678,6 +719,108 @@ bool k_shpsrf(const Node &a, Node &out, std::string &err) {
     out.add("x0", vec(x0));
     out.add("L0", num(loss(u0) / n));
   }
+  return true;
+}
+
+namespace smx {
+std::vector<double> avrank(const std::vector<double> &v);
+double pcor(const std::vector<double> &a, const std::vector<double> &b);
+}  // namespace smx
+
+// losgeo(): the line-of-sight geometry of Rabinowitz (1976, Figures 1-3)
+// for ideal points V and objects C in the plane: ratings r_ij = d(V_i, C_j)
+// (Euclidean), for the pair (a, b) the line through C_a and C_b over the
+// box of all points, |r_ia - r_ib| and r_ia + r_ib per individual (equal to
+// d(C_a, C_b) on the line outside and inside the segment), the
+// individuals with the largest difference and the smallest sum, and
+// losord() of the ratings beside the true distances of the pairs.
+bool k_losgeo(const Node &a, Node &out, std::string &err) {
+  Mat V, C;
+  std::vector<double> pr;
+  double ex;
+  if (!getm(a, "V", V, err) || !getm(a, "C", C, err) || !getv(a, "pair", pr, err) ||
+      !getd(a, "expo", ex, err, 0, 100)) {
+    return false;
+  }
+  const int n = V.r, q = C.r;
+  if (V.c != 2 || C.c != 2 || n < 2 || q < 2) {
+    err = "`V` and `C` must have two columns, two rows at least.";
+    return false;
+  }
+  if (pr.size() != 2 || pr[0] == pr[1] || pr[0] < 1 || pr[1] < 1 || pr[0] > q || pr[1] > q ||
+      pr[0] != std::floor(pr[0]) || pr[1] != std::floor(pr[1])) {
+    err = "`pair` must be two different rows of `C`.";
+    return false;
+  }
+  const int ia = static_cast<int>(pr[0]) - 1, ib = static_cast<int>(pr[1]) - 1;
+  Mat R(n, q);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < q; ++j) R(i, j) = std::hypot(V(i, 0) - C(j, 0), V(i, 1) - C(j, 1));
+  }
+  std::vector<double> df(srf::sz(n)), sm(df);
+  int im = 0, is = 0;
+  for (int i = 0; i < n; ++i) {
+    df[srf::sz(i)] = std::fabs(R(i, ia) - R(i, ib));
+    sm[srf::sz(i)] = R(i, ia) + R(i, ib);
+    if (df[srf::sz(i)] > df[srf::sz(im)]) im = i;
+    if (sm[srf::sz(i)] < sm[srf::sz(is)]) is = i;
+  }
+  // the line through C_a and C_b clipped to the box of all points
+  double lo[2] = {HUGE_VAL, HUGE_VAL}, hi[2] = {-HUGE_VAL, -HUGE_VAL};
+  for (const Mat *M : {&V, &C}) {
+    for (int i = 0; i < M->r; ++i) {
+      for (int s = 0; s < 2; ++s) {
+        lo[s] = std::min(lo[s], (*M)(i, s));
+        hi[s] = std::max(hi[s], (*M)(i, s));
+      }
+    }
+  }
+  const double dx = C(ib, 0) - C(ia, 0), dy = C(ib, 1) - C(ia, 1);
+  double t0 = -HUGE_VAL, t1 = HUGE_VAL;
+  const double dd[2] = {dx, dy}, c0[2] = {C(ia, 0), C(ia, 1)};
+  for (int s = 0; s < 2; ++s) {
+    if (dd[s] == 0) continue;
+    const double u = (lo[s] - c0[s]) / dd[s], w = (hi[s] - c0[s]) / dd[s];
+    t0 = std::max(t0, std::min(u, w));
+    t1 = std::min(t1, std::max(u, w));
+  }
+  if (!std::isfinite(t0) || !std::isfinite(t1)) {
+    err = "`C` must not repeat the two objects of `pair`.";
+    return false;
+  }
+  out.add("R", mnode(R));
+  out.add("dif", vec(df));
+  out.add("sum", vec(sm));
+  out.add("dab", num(std::hypot(dx, dy)));
+  out.add("imax", ival(im + 1));
+  out.add("imin", ival(is + 1));
+  out.add("lx", vec({c0[0] + t0 * dx, c0[0] + t1 * dx}));
+  out.add("ly", vec({c0[1] + t0 * dy, c0[1] + t1 * dy}));
+  // the pairs: true distances and losord()'s order of the ratings
+  std::vector<double> td;
+  for (int k = 1; k < q; ++k) {
+    for (int j = 0; j < k; ++j) td.push_back(std::hypot(C(j, 0) - C(k, 0), C(j, 1) - C(k, 1)));
+  }
+  Node la = list(), lr;
+  la.add("R", mnode(R));
+  la.add("expo", num(ex));
+  la.add("rev", lgl(false));
+  if (!run("losord", la, lr, err)) return false;
+  out.add("dtrue", vec(td));
+  // losord()'s diss is the q by q matrix of bhat: its pairs in the same order
+  std::vector<double> bh;
+  const Node *dn = lr.at("diss");
+  if (dn && dn->d.size() == srf::sz(q) * srf::sz(q)) {
+    for (int k = 1; k < q; ++k) {
+      for (int j = 0; j < k; ++j) bh.push_back(dn->d[srf::sz(j) + srf::sz(q) * srf::sz(k)]);
+    }
+  }
+  out.add("diss", vec(bh));
+  out.add("rho", num(lr.at("rho") ? lr.at("rho")->d[0] : std::numeric_limits<double>::quiet_NaN()));
+  // Spearman's correlation of the order found and the true distances
+  const std::vector<double> &ds = out.at("diss")->d;
+  out.add("rtrue", num(ds.size() == td.size() ? smx::pcor(smx::avrank(ds), smx::avrank(td))
+                                              : std::numeric_limits<double>::quiet_NaN()));
   return true;
 }
 

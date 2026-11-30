@@ -63,6 +63,7 @@ struct It {
   double lw = 1.6, op = 1, r = 3.4, cap = 0;
   int lty = 1, pch = 0, anc = 0;
   bool edge = false, hz = false, pm = false;  // pm: txt is SVG markup already
+  double ang = 0;  // TXT: turned anticlockwise by ang degrees
   std::vector<int> pchs;
   ax::Cols cols;
 };
@@ -198,6 +199,7 @@ inline void item(std::string &o, const It &i, const Box &b) {
     if (i.kind == PTS) mark(o, i.pchs.empty() ? i.pch : i.pchs[k % i.pchs.size()], x, y, i.r, col);
     if (i.kind == TXT) {
       o += "<text x=\"" + px(x) + "\" y=\"" + px(y + 4) + "\" font-size=\"12\" fill=\"" + col + "\"" +
+           (i.ang != 0 ? " transform=\"rotate(" + num(-i.ang, 1) + " " + px(x) + " " + px(y) + ")\"" : "") +
            (i.anc == 1 ? " text-anchor=\"middle\"" : i.anc == 2 ? " text-anchor=\"end\"" : "") + ">" + (i.pm ? i.txt : esc(i.txt)) +
            "</text>";
     }
@@ -1187,7 +1189,12 @@ const Plot plots[] = {
     {"srf3d", srf3d, rsrf3d},
     {"smxsrf", smxsrf, rsmxsrf},
     {"smxcrv", smxcrv, rsmxcrv},
-    {"shpsrf", shpsrf, rshpsrf}};
+    {"shpsrf", shpsrf, rshpsrf},
+    {"losgeo", losgeo, rlosgeo},
+    {"smxcmp", smxcmp, rsmxcmp},
+    {"smxsim", smxsim, rsmxsim},
+    {"shpnr", shpnr, rshpnr},
+    {"shpsim", shpsim, rshpsim}};
 
 }  // namespace sv
 

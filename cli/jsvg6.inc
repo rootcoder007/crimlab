@@ -95,7 +95,7 @@ inline Pan pan3d(const Val &g, const std::string &main, const std::string &xl, c
   p.it.push_back(segs(pick(bx, bf, 0), pick(by, bf, 0), "#000000", 1, 0.9));
   p.it.push_back(segs(nv(g, "ux"), nv(g, "uy"), "#000000", 1, 0.8));
   const std::vector<double> mx = nv(g, "mx"), my = nv(g, "my");
-  p.it.push_back(stars(mx, my, 0.014 * wx, 0.014 * wy * 1.4));
+  p.it.push_back(stars(mx, my, 0.009 * wx, 0.009 * wy * 1.4));
   const std::vector<double> fx = nv(g, "fx"), fy = nv(g, "fy"), fs = nv(g, "fs");
   for (std::size_t f = 0; f < fs.size(); ++f) {
     p.it.push_back(poly({fx.begin() + 4 * f, fx.begin() + 4 * f + 4}, {fy.begin() + 4 * f, fy.begin() + 4 * f + 4},
@@ -111,6 +111,7 @@ inline Pan pan3d(const Val &g, const std::string &main, const std::string &xl, c
   p.it.push_back(ptext(tx[0], ty[0], xl, 1));
   p.it.push_back(ptext(tx[1], ty[1], yl, 1));
   p.it.push_back(ptext(tx[2], ty[2], zl, 1));
+  p.it.back().ang = 90;
   return p;
 }
 
@@ -233,12 +234,16 @@ inline bool rsmxsrf(In s) {
   return true;
 }
 
-// Figure 3 of Groenen, Heiser and Meulman (1999): left |t|, g_e and h_e,
-// right |t|, g_e and h_gamma; guides at the knots, curves labelled.
+// Figure 3 of Groenen, Heiser and Meulman (1999): left |t|, g_e (solid)
+// and h_e (dashed), right |t|, g_e (dashed) and h_gamma (solid); guides at
+// the knots; the curves labelled with the arrows the core placed.
 inline bool rsmxcrv(In s) {
   const std::vector<double> t = nv(s.d, "t"), ab = nv(s.d, "abs"), g = nv(s.d, "g"), h = nv(s.d, "h"),
                             hg = nv(s.d, "hg");
   const double e = num1(get(s.d, "eps")), gm = num1(get(s.d, "gamma"));
+  const std::vector<double> lp = nv(s.d, "lpan"), lx = nv(s.d, "lx"), ly = nv(s.d, "ly"), la = nv(s.d, "lanc"),
+                            sx = nv(s.d, "sx"), sy = nv(s.d, "sy");
+  const ax::Cols lt = sv_(s.d, "ltxt");
   auto at = [&](const std::vector<double> &v, double u) {
     std::size_t b = 0;
     for (std::size_t i = 0; i < t.size(); ++i) {
@@ -248,8 +253,8 @@ inline bool rsmxcrv(In s) {
   };
   for (int r = 0; r < 2; ++r) {
     const std::vector<double> &hh = r ? hg : h;
-    Pan p = frame(r ? "h with gamma = .6922 epsilon over g" : "|t|, Pliner's g and Huber's h", "t", "");
-    p.main = r ? "h\xCE\xB3 (\xCE\xB3 = .6922\xCE\xB5) over g\xCE\xB5" : "|t|, g\xCE\xB5 (Pliner) and h\xCE\xB5 (Huber)";
+    Pan p = frame("", "", "");
+    p.main = r ? "h\xCE\xB3 with \xCE\xB3 = .6922\xCE\xB5, and g\xCE\xB5" : "|t|, g\xCE\xB5 (Pliner) and h\xCE\xB5 (Huber)";
     p.x0 = t.front();
     p.x1 = t.back();
     p.y0 = 0;
@@ -266,19 +271,19 @@ inline bool rsmxcrv(In s) {
     p.it.push_back(ref(0, 0, 0, p.y1, 3));
     for (double v : {-e, e}) p.it.push_back(line({v, v}, {0, at(ab, v)}, "#000000", 1, 1));
     if (r) {
-      for (double v : {-gm, gm}) p.it.push_back(line({v, v}, {0, at(hh, v)}, "#636363", 2, 1));
+      for (double v : {-gm, gm}) p.it.push_back(line({v, v}, {0, at(hh, v)}, "#000000", 1, 1));
     }
-    p.it.push_back(line(t, ab, "#000000", 1, 1.4));
-    p.it.push_back(line(t, g, "#000000", 2, 1.8));
-    p.it.push_back(line(t, hh, "#000000", 3, 2.2));
-    // labels with a leader to the curve
-    const double u1 = -0.75 * e, u2 = 0.75 * e, u3 = -0.3 * e;
-    p.it.push_back(line({u1 - 0.15 * e, u1}, {at(g, u1) + 0.3 * e, at(g, u1)}, "#000000", 1, 0.8));
-    p.it.push_back(ptext(u1 - 0.17 * e, at(g, u1) + 0.36 * e, "g[epsilon](t)", 2));
-    p.it.push_back(line({u2 + 0.15 * e, u2}, {at(hh, u2) + 0.3 * e, at(hh, u2)}, "#000000", 1, 0.8));
-    p.it.push_back(ptext(u2 + 0.17 * e, at(hh, u2) + 0.36 * e, r ? "h[gamma](t)" : "h[epsilon](t)", 0));
-    p.it.push_back(line({u3 - 0.2 * e, u3}, {0.08 * e, at(ab, u3)}, "#000000", 1, 0.8));
-    p.it.push_back(ptext(u3 - 0.22 * e, 0.06 * e, "|t|", 2));
+    p.it.push_back(line(t, ab, "#000000", 1, 1.3));
+    p.it.push_back(line(t, g, "#000000", r ? 2 : 1, 1.8));
+    p.it.push_back(line(t, hh, "#000000", r ? 1 : 2, 1.8));
+    std::vector<double> ax2, ay2;
+    for (std::size_t k = 0; k < lp.size(); ++k) {
+      if (sat<int>(lp[k]) != r + 1) continue;
+      p.it.push_back(ptext(lx[k], ly[k], lt[k], sat<int>(la[k])));
+      ax2.insert(ax2.end(), sx.begin() + 6 * k, sx.begin() + 6 * k + 6);
+      ay2.insert(ay2.end(), sy.begin() + 6 * k, sy.begin() + 6 * k + 6);
+    }
+    p.it.push_back(segs(ax2, ay2, "#000000", 1, 1));
     push(s, p);
   }
   return true;
@@ -309,7 +314,7 @@ inline bool rshpsrf(In s) {
   std::vector<double> v2;
   if (Z2.t == Val::ARR) v2 = flat(Z2);
   Val g;
-  CK(geo(s, x, y, v, v2.empty() ? nullptr : &v2, px, py, 0, sf ? 10 : 20, sf, true, true, 40, g));
+  CK(geo(s, x, y, v, v2.empty() ? nullptr : &v2, px, py, 0, sf ? 10 : 20, sf, true, !sf, 40, g));
   if (!sf) {
     Pan p = pan2d(g, x, y, "Variance of the distances", "x1", "x2");
     p.it.push_back(stars(px, py, 0.012 * (x.back() - x.front()), 0.012 * (y.back() - y.front())));
@@ -323,5 +328,188 @@ inline bool rshpsrf(In s) {
 
 inline bool rsrf3d(In s) {
   push(s, pan3d(s.d, "", "x", "y", "z"));
+  return true;
+}
+
+// Rabinowitz (1976), Figures 1-3 on data: ideal points, objects, the line
+// of sight of the pair; and losord()'s order against the true distances.
+inline bool rlosgeo(In s) {
+  const Val &V = get(s.a, "V"), &C = get(s.a, "C");
+  std::vector<double> vx, vy, cx, cy;
+  for (const Val &r : V.a) {
+    vx.push_back(ax::nums(r.a[0])[0]);
+    vy.push_back(ax::nums(r.a[1])[0]);
+  }
+  for (const Val &r : C.a) {
+    cx.push_back(ax::nums(r.a[0])[0]);
+    cy.push_back(ax::nums(r.a[1])[0]);
+  }
+  std::vector<double> pr = ax::nums(get(s.a, "pair"));
+  if (pr.size() != 2) pr = {1, 2};
+  const std::size_t a = sat<std::size_t>(pr[0] - 1), b = sat<std::size_t>(pr[1] - 1);
+  const std::size_t im = sat<std::size_t>(num1(get(s.d, "imax")) - 1), is = sat<std::size_t>(num1(get(s.d, "imin")) - 1);
+  Pan p = frame("", "First dimension", "Second dimension");
+  p.main = "Line of sight of C" + std::to_string(a + 1) + ", C" + std::to_string(b + 1);
+  rng(cat(vx, cx), p.x0, p.x1);
+  rng(cat(vy, cy), p.y0, p.y1);
+  p.it.push_back(pts(vx, vy, "#737373", 0, 1.6));
+  p.it.push_back(line(nv(s.d, "lx"), nv(s.d, "ly"), "#000000", 2, 1.2));
+  p.it.push_back(line({cx[a], cx[b]}, {cy[a], cy[b]}, "#000000", 1, 2.4));
+  p.it.push_back(pts({vx[im], vx[is]}, {vy[im], vy[is]}, "#000000", 0, 4.2));
+  p.it.push_back(pts(cx, cy, "#000000", 2, 11));
+  for (std::size_t j = 0; j < cx.size(); ++j) p.it.push_back(text(cx[j], cy[j], "C" + std::to_string(j + 1), 1));
+  push(s, p);
+  Pan q = frame("", "True distance of the pair", "Line-of-sight b-hat");
+  q.main = "Order of the pairs, Spearman " + num(num1(get(s.d, "rtrue")), 3);
+  const std::vector<double> dt = nv(s.d, "dtrue"), ds = nv(s.d, "diss");
+  rng(dt, q.x0, q.x1);
+  rng(ds, q.y0, q.y1);
+  q.it.push_back(pts(dt, ds, "#000000"));
+  push(s, q);
+  return true;
+}
+
+// Boxes at x = 1, 2, ... from the 5 by k statistics b (column-major): the
+// box from the quartiles, the median, the whiskers, as bxp() draws them.
+inline void boxes(Pan &p, const std::vector<double> &b, const std::vector<std::size_t> &cols) {
+  for (std::size_t k = 0; k < cols.size(); ++k) {
+    const double *v = &b[5 * cols[k]], x = static_cast<double>(k + 1);
+    p.it.push_back(poly({x - 0.3, x + 0.3, x + 0.3, x - 0.3}, {v[1], v[1], v[3], v[3]}, "#FFFFFF", 1, "#000000"));
+    p.it.push_back(line({x - 0.3, x + 0.3}, {v[2], v[2]}, "#000000", 1, 2.6));
+    p.it.push_back(line({x, x}, {v[0], v[1]}, "#000000", 2, 1));
+    p.it.push_back(line({x, x}, {v[3], v[4]}, "#000000", 2, 1));
+    p.it.push_back(line({x - 0.15, x + 0.15}, {v[0], v[0]}, "#000000", 1, 1));
+    p.it.push_back(line({x - 0.15, x + 0.15}, {v[4], v[4]}, "#000000", 1, 1));
+  }
+}
+
+inline std::vector<double> flatm(const Val &m) {
+  // rows of a matrix (5 rows) to column-major
+  std::vector<double> o;
+  if (m.a.empty()) return o;
+  const std::size_t nc = m.a[0].a.size();
+  for (std::size_t j = 0; j < nc; ++j) {
+    for (const Val &r : m.a) o.push_back(ax::nums(r.a[j])[0]);
+  }
+  return o;
+}
+
+inline bool rsmxcmp(In s) {
+  const std::vector<double> b = flatm(get(s.d, "box"));
+  const ax::Cols ms = sv_(s.d, "methods");
+  Pan p = frame("Stress over random starts", "", "Stress");
+  std::vector<std::size_t> cl;
+  std::vector<double> at;
+  for (std::size_t k = 0; k < ms.size(); ++k) {
+    cl.push_back(k);
+    at.push_back(static_cast<double>(k + 1));
+  }
+  p.x0 = 0.4;
+  p.x1 = ms.size() + 0.6;
+  rng(b, p.y0, p.y1);
+  labs(p.ax, ms, at, true);
+  boxes(p, b, cl);
+  push(s, p);
+  return true;
+}
+
+// smxsim: per method a panel of boxes by Minkowski exponent for one ndim
+// (`what`, the first by default), as their Figures 6-8.
+inline bool rsmxsim(In s) {
+  const std::vector<double> b = flatm(get(s.d, "box"));
+  const Val &ce = get(s.d, "cells");
+  const ax::Cols me = sv_(ce, "method");
+  const std::vector<double> nd = nv(ce, "ndim"), pp = nv(ce, "p");
+  double w = nd.empty() ? 1 : nd[0];
+  if (opt(s, "what").t != Val::NUL) w = num1(opt(s, "what"));
+  double y0, y1;
+  rng(b, y0, y1);
+  for (const std::string &m : lvls(me)) {
+    std::vector<std::size_t> cl;
+    std::vector<double> at;
+    ax::Cols lb;
+    for (std::size_t i = 0; i < me.size(); ++i) {
+      if (me[i] != m || nd[i] != w) continue;
+      cl.push_back(i);
+      at.push_back(static_cast<double>(cl.size()));
+      lb.push_back(std::isinf(pp[i]) ? "Inf" : gfmt(pp[i], 6));
+    }
+    Pan p = frame("", "Minkowski parameter", "Stress");
+    p.main = m + ", " + gfmt(w, 3) + " dim";
+    p.x0 = 0.4;
+    p.x1 = cl.size() + 0.6;
+    p.y0 = y0;
+    p.y1 = y1;
+    labs(p.ax, lb, at, true);
+    boxes(p, b, cl);
+    push(s, p);
+  }
+  s.f.nc = sat<int>(s.f.p.size());
+  return true;
+}
+
+// Van Deun and Groenen (2005), Figure 4: the final L / n from each start of
+// the grid, Newton-Raphson above, majorisation below (gaps: failures).
+inline bool rshpnr(In s) {
+  const std::vector<double> x = nv(s.d, "x"), y = nv(s.d, "y"), pz = flatm(get(s.d, "pts"));
+  const std::vector<double> px(pz.begin(), pz.begin() + pz.size() / 2), py(pz.begin() + pz.size() / 2, pz.end());
+  const char *nm[2] = {"znr", "zmaj"}, *tt[2] = {"(a) Newton-Raphson", "(b) Majorisation"};
+  for (int m = 0; m < 2; ++m) {
+    const Val &Z = get(s.d, nm[m]);
+    std::vector<double> v(x.size() * y.size());
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = ax::nums(Z.a[i].a[j])[0];
+    }
+    Val g;
+    CK(geo(s, x, y, v, nullptr, px, py, 0, 10, true, true, false, 40, g));
+    push(s, pan3d(g, tt[m], "x[1]", "x[2]", "Variance"));
+  }
+  s.f.nc = 1;
+  return true;
+}
+
+// Their Figures 5 and 6: per coverage angle a panel of boxes of the
+// distance to the true centre by n (log scale), for one error level
+// (`what`, the first by default).
+inline bool rshpsim(In s) {
+  const std::vector<double> b = flatm(get(s.d, "box"));
+  const Val &ce = get(s.d, "cells");
+  const std::vector<double> en = nv(ce, "err"), an = nv(ce, "angle"), nn = nv(ce, "n");
+  double w = en.empty() ? 0 : en[0];
+  if (opt(s, "what").t != Val::NUL) w = num1(opt(s, "what"));
+  std::vector<double> as;
+  for (double a : an) {
+    if (std::find(as.begin(), as.end(), a) == as.end()) as.push_back(a);
+  }
+  double y0, y1;
+  rng(b, y0, y1);
+  for (double a : as) {
+    std::vector<std::size_t> cl;
+    std::vector<double> at;
+    ax::Cols lb;
+    for (std::size_t i = 0; i < en.size(); ++i) {
+      if (en[i] != w || an[i] != a) continue;
+      cl.push_back(i);
+      at.push_back(static_cast<double>(cl.size()));
+      lb.push_back(gfmt(nn[i], 6));
+    }
+    Pan p = frame("", "Number of points", "Distance to (0,0)");
+    p.main = gfmt(a, 4) + " degrees";
+    p.x0 = 0.4;
+    p.x1 = cl.size() + 0.6;
+    p.y0 = std::floor(y0);
+    p.y1 = std::ceil(y1);
+    labs(p.ax, lb, at, true);
+    std::vector<double> ty;
+    ax::Cols tl;
+    for (double k = p.y0; k <= p.y1; k += 2) {
+      ty.push_back(k);
+      tl.push_back(k == 0 ? "1" : "1e" + gfmt(k, 3));
+    }
+    labs(p.ay, tl, ty, true);
+    boxes(p, b, cl);
+    push(s, p);
+  }
+  s.f.nc = sat<int>(s.f.p.size());
   return true;
 }

@@ -24,7 +24,7 @@
 \method{plot}{shpsrf}(
   x,
   type = c("surface", "contour"),
-  theta = -30,
+  theta = 40,
   phi = 25,
   shade = TRUE,
   ...,

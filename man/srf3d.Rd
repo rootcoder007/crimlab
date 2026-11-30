@@ -21,7 +21,8 @@ srf3d(
   px = NULL,
   py = NULL,
   zlim = NULL,
-  grid = FALSE
+  grid = FALSE,
+  box = TRUE
 )
 }
 \arguments{
@@ -56,6 +57,9 @@ fraction of the range of the values (0: at the lowest value).}
 \item{zlim}{\code{NULL} or the range of heights of the box.}
 
 \item{grid}{\code{TRUE} for dotted grid lines on the back walls and floor.}
+
+\item{box}{\code{TRUE} for the whole box; \code{FALSE} for the floor and the three
+far vertical edges (the look of Groenen, Heiser and Meulman 1999).}
 }
 \value{
 A list of class \code{srf3d}: \code{fx}, \code{fy} (four page corners per facet,
@@ -102,9 +106,9 @@ cells near the crossing.
 
 \strong{Shading.} With \eqn{n}{n} the normal of a cell (the cross product
 of its diagonals) and \eqn{\ell}{l} the unit light vector, the grey level
-is \eqn{((1 + |n^\top\ell|/\lVert n\rVert)/2)^{0.75}}{((1 + |n'l| / |n|)
-/ 2)^0.75} (1 = white): \code{persp(shade = 0.75)}'s rule with the absolute
-cosine, so that both sides of the surface are lit.
+is \eqn{0.2 + 0.8\,|n^\top\ell|/\lVert n\rVert}{0.2 + 0.8 |n'l| / |n|}
+(1 = white; Lambert's cosine law with an ambient fifth; the absolute
+cosine lights both sides of the surface).
 
 \strong{Contours.} Marching squares on each cell: the crossings of a
 level on the four edges by linear interpolation; at a saddle (four
