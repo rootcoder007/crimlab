@@ -840,7 +840,7 @@ const Fn table[] = {
     {"dwnom", "votes ndim=2 maxit=100", k_dwnom},
     {"nombt", "votes x normals cuts nboot=100 seed=42", k_nombt},
     {"irtem", "votes ndim=1 maxit=500 tol=1e-6 xprior=0,1 bprior=0,25 start? conv=cor", k_irtem},
-    {"scboot", "Z method=am nboot=200 seed=42", k_scboot},
+    {"scboot", "Z method=am nboot=200 seed=42 align=TRUE", k_scboot},
     {"wrdfsh", "dtm maxit=100 tol=1e-6", k_wrdfsh},
     {"bamscl", "Z nsamp=1000 burn=200 polarity=1 seed=42", k_bamscl},
     {"bmdsf", "D ndim=2 nsamp=1000 burn=200 sigma=1 seed=42", k_bmdsf},

@@ -2436,7 +2436,7 @@ const Ent ents[] = {
     {"dwnom", "votes ndim? maxit?", dwnom},
     {"nombt", "votes x normals cuts nboot? seed?", nombt},
     {"irtem", "votes ndim? maxit? tol? xprior? bprior? start? conv?", irtem},
-    {"scboot", "Z method? nboot? seed?", scboot},
+    {"scboot", "Z method? nboot? seed? align?", scboot},
     {"wrdfsh", "dtm maxit? tol?", wrdfsh},
     {"bamscl", "Z nsamp? burn? polarity? seed?", bamscl},
     {"bmdsf", "D ndim? nsamp? burn? sigma? seed?", bmdsf},
