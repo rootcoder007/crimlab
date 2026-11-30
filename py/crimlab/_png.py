@@ -68,4 +68,6 @@ def plotpng(plot: Any, args: Any, main: Any = None, xlab: Any = None,
               dpi=dpi, file=file)
     if file is None:
         r["png"] = base64.b64decode(r["png"])
+    for k in ("width", "height", "bytes"):
+        r[k] = int(r[k])
     return r
