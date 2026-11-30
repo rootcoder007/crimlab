@@ -1196,6 +1196,8 @@ const Plot plots[] = {
     {"losgeo", losgeo, rlosgeo},
     {"smxcmp", smxcmp, rsmxcmp},
     {"smxsim", smxsim, rsmxsim},
+    {"lossim", lossim, rlossim},
+    {"losjnt", losjnt, rlosjnt},
     {"shpnr", shpnr, rshpnr},
     {"shpsim", shpsim, rshpsim}};
 

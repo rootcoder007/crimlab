@@ -59802,10 +59802,13 @@ def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, y
 
 def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
            methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20, maxit: Any = 1000,
-           seed: Any = 42, upd: Any = "auto", relax: Any = True, btol: Any = 0.0001) -> Any:
-    """Distance smoothing, SMACOF and steepest descent from the same starts.
+           seed: Any = 42, upd: Any = "auto", relax: Any = True, btol: Any = 0.0001,
+           w: Any = None, init: Any = "random", lambda_: Any = 1 / 3, omega: Any = None,
+           ntun: Any = 10) -> Any:
+    """Distance smoothing, SMACOF, descent and tunnelling from the same starts.
 
-    The arguments and the result are those of R's ``smxcmp()``.
+    The arguments and the result are those of R's ``smxcmp()`` (``lambda_``
+    is R's ``lambda``; ``omega=None`` is n / 2).
 
 
     .. rdoc begin
@@ -59896,15 +59899,23 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     >>> r["methods"]
     ['smooth', 'smacof', 'kyst']
     """
-    return jcall("smxcmp", D=D, ndim=ndim, p=p, nstart=nstart, methods=list(methods), smooth=smooth,
-                 maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol)
+    a = dict(D=D, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
+             nstart=list(nstart) if isinstance(nstart, (list, tuple)) else nstart,
+             methods=list(methods), smooth=smooth, maxit=maxit, seed=seed, upd=upd,
+             relax=relax, btol=btol, init=init, ntun=ntun)
+    a["lambda"] = lambda_
+    a["omega"] = 0 if omega is None else omega
+    if w is not None:
+        a["w"] = w
+    return jcall("smxcmp", **a)
 
 
 def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nstart: Any = 100,
            nrep: Any = 1, methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20,
            maxit: Any = 1000, seed: Any = 42, upd: Any = "auto", relax: Any = True,
-           btol: Any = 0.0001) -> Any:
-    """The simulation design of Groenen, Heiser and Meulman (1999, section 5).
+           btol: Any = 0.0001, init: Any = "random", lambda_: Any = 1 / 3, omega: Any = None,
+           ntun: Any = 10) -> Any:
+    """Simulation design of Groenen, Heiser and Meulman (1999, section 5).
 
     The arguments and the result are those of R's ``smxsim()``.
 
@@ -59994,13 +60005,16 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
 
     Examples
     --------
-    >>> r = smxsim(n=5, p=[2], nstart=2, smooth=2)
-    >>> r["cells"]["method"]
-    ['smooth', 'smacof', 'kyst']
+    >>> s = smxsim(n=5, p=[1, 2], nstart=2, smooth=2, methods=["smacof"])
+    >>> s["aov"]["source"][-1]
+    '(Total)'
     """
-    return jcall("smxsim", n=n, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
-                 err=err, nstart=nstart, nrep=nrep, methods=list(methods), smooth=smooth,
-                 maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol)
+    a = dict(n=n, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
+             err=err, nstart=nstart, nrep=nrep, methods=list(methods), smooth=smooth,
+             maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol, init=init, ntun=ntun)
+    a["lambda"] = lambda_
+    a["omega"] = 0 if omega is None else omega
+    return jcall("smxsim", **a)
 
 
 def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
@@ -60069,6 +60083,64 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
     2
     """
     return jcall("losgeo", V=V, C=C, pair=list(pair), expo=expo)
+
+
+def lossim(nind: Any = 1000, nobj: Any = 12, ndim: Any = 2, expo: Any = 3, shift: Any = 1.5,
+           stretch: Any = 2, seed: Any = 42) -> Any:
+    """Monte Carlo design of the line-of-sight method (Rabinowitz 1976).
+
+    The arguments and the result are those of R's ``lossim()``.
+
+    Notes
+    -----
+    Objects and individuals N(0, I) in the plane; overlapping, shifted
+    (individuals' first coordinate + shift), stretched (objects' first and
+    individuals' second coordinate times stretch); distances or their logs,
+    with or without N(0, s^2) error (s the sd of the set), coded 1..9 from
+    standard scores at -1.75, -1.25, ..., 1.75. ``tab`` per condition: Spearman
+    rho of the pair order with the true distances and the squared Pearson r of
+    the true and nmdsf() distances for line of sight, sums of squared
+    differences and 1 - Pearson r; the difference-sum rho (Tables 2, 3).
+    ``ell`` the ellipses with probability 1/2 (semi-axes sqrt(2 ln 2) sd,
+    Figure 5).
+
+    Examples
+    --------
+    >>> s = lossim(nind=60, nobj=6)
+    >>> len(s["cond"])
+    12
+    """
+    return jcall("lossim", nind=nind, nobj=nobj, ndim=ndim, expo=expo, shift=shift,
+                 stretch=stretch, seed=seed)
+
+
+def losjnt(R: Any, C: Any = None, X: Any = None, vote: Any = None, grp: Any = None,
+           ndim: Any = 2, expo: Any = 3, rev: Any = True) -> Any:
+    """Joint space of individuals and objects from ratings (Rabinowitz 1976).
+
+    The arguments and the result are those of R's ``losjnt()`` (``grp`` as
+    integers from 1).
+
+    Notes
+    -----
+    C = nmdsf() of losord()'s order; X = smunf(xs=C, type="ordinal",
+    cond="row") of max(R) - R (rev); votes: predicted argmin_j ||x - c_j||^2 -
+    k_j, boundaries parallel to the bisectors, offsets k by coordinate ascent
+    on the correct predictions (pcor); groups: mean ideal point and Pearson r
+    of the mean ratings with minus the distances (Table 4).
+
+    Examples
+    --------
+    >>> R = [[90, 50, 10], [80, 60, 20], [20, 60, 90], [10, 40, 80], [50, 90, 50]]
+    >>> j = losjnt(R=R, vote=[1, 1, 3, 3, 2])
+    >>> 0 <= j["pcor"] <= 1
+    True
+    """
+    a = dict(R=R, ndim=ndim, expo=expo, rev=rev)
+    for k, v in (("C", C), ("X", X), ("vote", vote), ("grp", grp)):
+        if v is not None:
+            a[k] = v
+    return jcall("losjnt", **a)
 
 
 def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: Any = 1000,

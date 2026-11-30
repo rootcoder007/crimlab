@@ -339,8 +339,12 @@ inline bool rsrf3d(In s) {
   return true;
 }
 
+inline std::vector<double> flatm(const Val &m);
+
 // Rabinowitz (1976), Figures 1-3 on data: ideal points, objects, the line
 // of sight of the pair; and losord()'s order against the true distances.
+// Options: which (1, 2 or both), vlab (true: V1, ...; or strings), clab,
+// line (false: no line, his Figures 2 and 3). Positions from the core.
 inline bool rlosgeo(In s) {
   const Val &V = get(s.a, "V"), &C = get(s.a, "C");
   std::vector<double> vx, vy, cx, cy;
@@ -356,24 +360,49 @@ inline bool rlosgeo(In s) {
   if (pr.size() != 2) pr = {1, 2};
   const std::size_t a = sat<std::size_t>(pr[0] - 1), b = sat<std::size_t>(pr[1] - 1);
   const std::size_t im = sat<std::size_t>(num1(get(s.d, "imax")) - 1), is = sat<std::size_t>(num1(get(s.d, "imin")) - 1);
-  Pan p = frame("", "First dimension", "Second dimension");
-  p.main = "Line of sight of C" + std::to_string(a + 1) + ", C" + std::to_string(b + 1);
-  rng(cat(vx, cx), p.x0, p.x1);
-  rng(cat(vy, cy), p.y0, p.y1);
-  p.it.push_back(pts(vx, vy, "#737373", 0, 1.6));
-  p.it.push_back(line(nv(s.d, "lx"), nv(s.d, "ly"), "#000000", 2, 1.2));
-  p.it.push_back(line({cx[a], cx[b]}, {cy[a], cy[b]}, "#000000", 1, 2.4));
-  p.it.push_back(pts({vx[im], vx[is]}, {vy[im], vy[is]}, "#000000", 0, 4.2));
-  p.it.push_back(pts(cx, cy, "#000000", 2, 11));
-  for (std::size_t j = 0; j < cx.size(); ++j) p.it.push_back(text(cx[j], cy[j], "C" + std::to_string(j + 1), 1));
-  push(s, p);
-  Pan q = frame("", "True distance of the pair", "Line-of-sight b-hat");
-  q.main = "Order of the pairs, Spearman " + num(num1(get(s.d, "rtrue")), 3);
-  const std::vector<double> dt = nv(s.d, "dtrue"), ds = nv(s.d, "diss");
-  rng(dt, q.x0, q.x1);
-  rng(ds, q.y0, q.y1);
-  q.it.push_back(pts(dt, ds, "#000000"));
-  push(s, q);
+  std::vector<double> wh = {1, 2};
+  if (opt(s, "which").t != Val::NUL) wh = ax::nums(opt(s, "which"));
+  ax::Cols vl, cl;
+  const Val &ov = opt(s, "vlab"), &oc = opt(s, "clab");
+  if (ov.t == Val::BOOL && ov.b) {
+    for (std::size_t i = 0; i < vx.size(); ++i) vl.push_back("V" + std::to_string(i + 1));
+  } else if (ov.t == Val::ARR) {
+    for (const Val &e : ov.a) vl.push_back(e.s);
+  }
+  for (std::size_t j = 0; j < cx.size(); ++j) {
+    cl.push_back(oc.t == Val::ARR && j < oc.a.size() ? oc.a[j].s : "C" + std::to_string(j + 1));
+  }
+  const bool ln = !(opt(s, "line").t == Val::BOOL && !opt(s, "line").b);
+  const std::vector<double> bx = nv(s.d, "box"), lv = flatm(get(s.d, "lv"));
+  if (std::find(wh.begin(), wh.end(), 1.0) != wh.end()) {
+    Pan p = frame("", "First dimension", "Second dimension");
+    p.main = "Line of sight of " + cl[a] + ", " + cl[b];
+    rng({bx[0], bx[1]}, p.x0, p.x1);
+    rng({bx[2], bx[3]}, p.y0, p.y1);
+    p.it.push_back(pts(vx, vy, vl.empty() ? "#737373" : "#000000", 0, vl.empty() ? 1.6 : 3.4));
+    if (ln) {
+      p.it.push_back(line(nv(s.d, "lx"), nv(s.d, "ly"), "#000000", 2, 1.2));
+      p.it.push_back(line({cx[a], cx[b]}, {cy[a], cy[b]}, "#000000", 1, 2.4));
+      p.it.push_back(pts({vx[im], vx[is]}, {vy[im], vy[is]}, "#000000", 0, 4.2));
+    }
+    const std::size_t n = vx.size();
+    for (std::size_t i = 0; i < vl.size() && i < n && lv.size() == 2 * n; ++i) {
+      p.it.push_back(text(lv[i], lv[n + i], vl[i], 0));
+    }
+    p.it.push_back(pts(cx, cy, "#000000", 2, 11));
+    p.it.push_back(pts(cx, cy, "#000000", 0, 2.4));
+    for (std::size_t j = 0; j < cx.size(); ++j) p.it.push_back(text(cx[j], cy[j], "  " + cl[j], 0));
+    push(s, p);
+  }
+  if (std::find(wh.begin(), wh.end(), 2.0) != wh.end()) {
+    Pan q = frame("", "True distance of the pair", "Line-of-sight b-hat");
+    q.main = "Order of the pairs, Spearman " + num(num1(get(s.d, "rtrue")), 3);
+    const std::vector<double> dt = nv(s.d, "dtrue"), ds = nv(s.d, "diss");
+    rng(dt, q.x0, q.x1);
+    rng(ds, q.y0, q.y1);
+    q.it.push_back(pts(dt, ds, "#000000"));
+    push(s, q);
+  }
   return true;
 }
 
@@ -444,7 +473,8 @@ inline bool rsmxsim(In s) {
       lb.push_back(std::isinf(pp[i]) ? "Inf" : gfmt(pp[i], 6));
     }
     Pan p = frame("", "Minkowski parameter", "Stress");
-    p.main = (m == "smooth" ? std::string("Smooth") : m == "smacof" ? std::string("SMACOF") : std::string("KYST")) +
+    p.main = (m == "smooth" ? std::string("Smooth") : m == "smacof" ? std::string("SMACOF")
+              : m == "kyst" ? std::string("KYST") : std::string("Tunnelling")) +
              ", " + gfmt(w, 3) + " dim";
     p.x0 = 0.4;
     p.x1 = cl.size() + 0.6;
@@ -552,5 +582,91 @@ inline bool rshpsim(In s) {
     push(s, p);
   }
   s.f.nc = sat<int>(s.f.p.size());
+  return true;
+}
+
+// lossim: Rabinowitz (1976), Figure 5: the ellipses holding probability .5
+// of the objects and the individuals, one panel per distribution.
+inline bool rlossim(In s) {
+  const Val &e = get(s.d, "ell");
+  const std::vector<double> x = nv(e, "x"), y = nv(e, "y"), pn = nv(e, "panel"), wh = nv(e, "who");
+  const char *ti[3] = {"OVERLAPPING", "SHIFTED", "STRETCHED"};
+  double x0, x1, y0, y1;
+  rng(x, x0, x1);
+  rng(y, y0, y1);
+  for (int k = 1; k <= 3; ++k) {
+    Pan p = frame(ti[k - 1], "", "");
+    p.x0 = x0;
+    p.x1 = x1;
+    p.y0 = y0;
+    p.y1 = y1;
+    for (int w = 0; w < 2; ++w) {
+      std::vector<double> ux, uy;
+      for (std::size_t i = 0; i < x.size(); ++i) {
+        if (pn[i] != k || wh[i] != w) continue;
+        ux.push_back(x[i]);
+        uy.push_back(y[i]);
+      }
+      if (ux.empty()) continue;
+      p.it.push_back(line(ux, uy, "#000000", w == 0 ? 1 : 2, 1.4));
+      // the label above the top of the curve
+      const std::size_t t = static_cast<std::size_t>(std::max_element(uy.begin(), uy.end()) - uy.begin());
+      p.it.push_back(text(ux[t] + (w == 0 ? -0.0 : 0.0), uy[t] + (y1 - y0) * (w == 0 ? 0.03 : 0.08),
+                          k == 1 ? "object and individual" : w == 0 ? "object" : "individual", 1));
+    }
+    push(s, p);
+  }
+  s.f.nc = 3;
+  return true;
+}
+
+// losjnt: Rabinowitz (1976), Figures 7-13. Options: which ("config": the
+// objects, Figure 7; "joint": individuals and objects with the region
+// boundaries, Figures 8-12, sub = one vote's individuals; "groups": the
+// group means, Figure 13), clab, glab (labels), lines (false: none).
+inline bool rlosjnt(In s) {
+  const std::vector<double> C = flatm(get(s.d, "C")), X = flatm(get(s.d, "X")), bx = nv(s.d, "box");
+  const std::size_t q = C.size() / 2, n = X.size() / 2;
+  const std::string wh = opt(s, "which").t == Val::STR ? opt(s, "which").s : "joint";
+  ax::Cols cl;
+  const Val &oc = opt(s, "clab");
+  for (std::size_t j = 0; j < q; ++j) cl.push_back(oc.t == Val::ARR && j < oc.a.size() ? oc.a[j].s : std::to_string(j + 1));
+  Pan p = frame(wh == "config" ? "Configuration of the objects" : wh == "groups" ? "Groups and objects"
+                                                                                 : "Individuals and objects",
+                "First dimension", "Second dimension");
+  rng({bx[0], bx[1]}, p.x0, p.x1);
+  rng({bx[2], bx[3]}, p.y0, p.y1);
+  if (wh == "joint") {
+    const std::vector<double> vt = nv(s.a, "vote");
+    const double sb = opt(s, "sub").t == Val::NUL ? 0 : num1(opt(s, "sub"));
+    std::vector<double> ux, uy;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (sb > 0 && (i >= vt.size() || vt[i] != sb)) continue;
+      ux.push_back(X[i]);
+      uy.push_back(X[n + i]);
+    }
+    p.it.push_back(pts(ux, uy, "#525252", 0, 1.2));
+    const bool ln = !(opt(s, "lines").t == Val::BOOL && !opt(s, "lines").b);
+    const std::vector<double> sg = flatm(get(s.d, "seg"));
+    const std::size_t ns = sg.size() / 6;
+    for (std::size_t r = 0; ln && r < ns; ++r) {
+      p.it.push_back(line({sg[r], sg[2 * ns + r]}, {sg[ns + r], sg[3 * ns + r]}, "#000000", 1, 2.6));
+    }
+  }
+  if (wh == "groups") {
+    const Val &g = get(s.d, "groups");
+    const std::vector<double> gx = flatm(get(g, "x")), gc = nv(g, "grp");
+    const Val &ol = opt(s, "glab");
+    const std::size_t ng = gx.size() / 2;
+    for (std::size_t k = 0; k < ng; ++k) {
+      const std::size_t c = static_cast<std::size_t>(gc[k]);
+      const std::string t = ol.t == Val::ARR && c < ol.a.size() ? ol.a[c].s : c == 0 ? "*" : std::to_string(c);
+      p.it.push_back(text(gx[k], gx[ng + k], t, 1));
+    }
+  }
+  std::vector<double> cx(C.begin(), C.begin() + static_cast<std::ptrdiff_t>(q)), cy(C.begin() + static_cast<std::ptrdiff_t>(q), C.end());
+  p.it.push_back(pts(cx, cy, "#000000", 2, 9));
+  for (std::size_t j = 0; j < q; ++j) p.it.push_back(text(cx[j], cy[j], cl[j], 1));
+  push(s, p);
   return true;
 }
