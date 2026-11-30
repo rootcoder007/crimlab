@@ -72,7 +72,8 @@
 #'   case: one name (another name gives a report whose assumption on the
 #'   pollutant fails; anything but one name is an R error).
 #' @param y Outcome key for the concentration-response function; the
-#'   mortality outcomes count deaths, \code{"chiast"} incident cases.
+#'   mortality outcomes count deaths, \code{"chiast"} incident cases
+#'   (default `"allcause"`).
 #' @param reg,years Labels for the report.
 #' @param demo Use simulated demo data (\code{TRUE} or \code{FALSE}).
 #' @param expcsv Path of a CSV with an \code{exposure} column in micrograms
@@ -90,19 +91,19 @@
 #' @param ref Counterfactual reference concentration; \code{NULL} takes the
 #'   pollutant's default (PM2.5 5.8, NO2 10; see \code{\link{crfpm25}}).
 #' @param brate Baseline outcome rate per 100,000 per year (unlike
-#'   \code{\link{polbrdn}}, which takes a rate per person-year).
+#'   \code{\link{polbrdn}}, which takes a rate per person-year). Default 500.
 #' @param basrateper The denominator \code{brate} is quoted per: 100,000 (the
 #'   default), or 1 for a rate per person-year such as a crude death rate of
 #'   0.012.
-#' @param pop Population at risk (persons).
+#' @param pop Population at risk (persons). Default 1e6.
 #' @param rare \code{TRUE} when the outcome really is rarer than one case per
 #'   100,000 per year. Without it a rate that converts to less than that is an
 #'   assumption failure, because it is also what a rate per person-year passed
 #'   as per 100,000 looks like (0.008 per person-year is 800 per 100,000; as
-#'   0.008 per 100,000 the burden is 100,000 times too small).
+#'   0.008 per 100,000 the burden is 100,000 times too small). Default `FALSE`.
 #' @param hirate \code{TRUE} when the outcome really is more common than
 #'   10,000 per 100,000 a year (no population's all-cause death rate is);
-#'   without it such a rate is an assumption failure.
+#'   without it such a rate is an assumption failure (default `FALSE`).
 #' @param report A result of \code{vrfpol()} (or a list with the same parts);
 #'   anything else is refused with an R error.
 #' @param x A result of \code{vrfpol()}.

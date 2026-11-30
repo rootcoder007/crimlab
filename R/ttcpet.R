@@ -40,8 +40,8 @@
 #'
 #' @param gap The gap \eqn{D_t} at each time step (`NULL` with only PET).
 #' @param vf,vl The speeds of the follower and the leader.
-#' @param dt The time step \eqn{\tau}{tau}.
-#' @param thr The TTC threshold \eqn{T^*}.
+#' @param dt The time step \eqn{\tau}{tau} (default 0.1).
+#' @param thr The TTC threshold \eqn{T^*} (default 1.5).
 #' @param tout,tin `NULL`, or for each event the time the first road user
 #'   left the conflict area and the time the second entered it.
 #' @return A list of class `ttcpet`: `ttc` (per step), `min`, `tet`, `tit`,

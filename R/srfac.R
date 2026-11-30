@@ -65,15 +65,16 @@
 #' (0, 24]; `posts`, `wage`, `otx` or `short` below 0; lengths that do not
 #' recycle; available hours \eqn{A \le 0}{A <= 0} for a scheme (named).
 #'
-#' @param len The shift length in hours: numbers in (0, 24], one per scheme.
+#' @param len The shift length in hours: numbers in (0, 24], one per scheme
+#'   (default 8).
 #' @param off The hours off per officer per year (summed over their
 #'   kinds): numbers from 0, one per scheme.
 #' @param aww `NULL` (Wilson and Weiss: \eqn{A = D L - T}), or the paid
 #'   hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 #'   T}): positive numbers.
-#' @param days The days in the year: one number in \[1, 366\].
+#' @param days The days in the year: one number in \[1, 366\] (default 365).
 #' @param cover The hours a day a post is covered: numbers in (0, 24].
-#' @param posts The posts: numbers from 0.
+#' @param posts The posts: numbers from 0 (default 1).
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
 #' @param otx The overtime premium: numbers from 0 (1.5).
 #' @inheritParams erlstf

@@ -150,15 +150,16 @@
 #'   (or pair) of each unit: labels.
 #' @param stat `"diff"` (the difference in means), `"rank"` (in aligned
 #'   ranks) or `"ratio"` (matched pairs with a 0/1 outcome: the exact
-#'   McNemar test; see below).
+#'   McNemar test; see below). Default `"diff"`.
 #' @param alt The alternative: `"two.sided"` (twice the smaller one-sided
 #'   p-value), `"greater"` (the treated higher), `"less"`, or `"abs"` (the
 #'   share of assignments with \eqn{|T| \ge |T_0|}{|T| >= |T_0|}).
+#'   Default `"two.sided"`.
 #' @inheritParams pwrsim
 #' @param level The level of the interval for a constant effect: one
-#'   number strictly between 0 and 1.
+#'   number strictly between 0 and 1 (default 0.95).
 #' @param nperm The most assignments enumerated, and the number drawn when
-#'   there are more: a whole number from 1 to 1000000.
+#'   there are more: a whole number from 1 to 1000000 (default 2000).
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
 #'   or a whole number from 0 to 2147483647; not used when every
 #'   assignment is enumerated.
@@ -368,9 +369,9 @@ rndtst <- function(
 #' @param row,col,trt The row, the column and the treatment of each value
 #'   of `y`: labels.
 #' @param greek `NULL` or the Greek symbol of each value of `y`: labels.
-#' @param graeco `TRUE` to build a Graeco-Latin square.
+#' @param graeco `TRUE` to build a Graeco-Latin square (default `FALSE`).
 #' @param level The level of Tukey's intervals: one number strictly
-#'   between 0 and 1.
+#'   between 0 and 1 (default 0.95).
 #' @inheritParams rndtst
 #' @return To build: a list with `sq`, the square of treatments (capital
 #'   letters, a matrix), `gk`, the square of Greek symbols (lower-case
@@ -516,7 +517,7 @@ ltnsq <- function(
 #' @param y `NULL`, or the responses: one per run in standard order, then
 #'   one per run for each further replicate.
 #' @param level The level of the margins of error: one number strictly
-#'   between 0 and 1.
+#'   between 0 and 1 (default 0.95).
 #' @return A list: `design`, the runs (a data frame of -1 and +1, one
 #'   column per factor); `gen`, the generators as words; `defrel`, the
 #'   defining relation (`""` for a full factorial); `res`, the resolution
@@ -776,6 +777,7 @@ blndix <- function(x, level = 0.95) {
 #' @param x `NULL` or the baseline covariates: a numeric vector, matrix or
 #'   data frame of numeric columns, one row per participant.
 #' @param fam `"gaussian"` or `"binomial"` (a 0/1 outcome).
+#'   Default `"gaussian"`.
 #' @inheritParams plntfx
 #' @return A list: `tab`, a data frame with rows `lin`, `unadj` (and
 #'   `gcomp` for `"binomial"`): `method`, `est`, `se`, `lo`, `hi` and `p`;

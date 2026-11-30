@@ -151,7 +151,7 @@ fylbl <- function(endyear, sep = "/", short = TRUE) {
 #'
 #' @inheritParams yoylbl
 #' @param lag The periods per step, in the units of the periods: the `lag`
-#'   the table was made with.
+#'   the table was made with (default 1).
 #' @return A data frame of class `yoysmry`: `group` (for a grouped table),
 #'   `from`, `to`, `first`, `last`, `totalpct`, `cagrpct`, `periods`, `up`,
 #'   `down` and `flat`.
@@ -236,7 +236,7 @@ print.yoysmry <- function(x, ...) {
 #' @param align `TRUE` (default) pads the Markdown columns to a common
 #'   width.
 #' @param lag `yoyjs()`: the periods per step of the table, for its summary
-#'   ([yoysmry()]), as [yoyhtml()] takes it.
+#'   ([yoysmry()]), as [yoyhtml()] takes it (default 1).
 #' @return The text when `file` is `NULL` (one string, lines separated
 #'   and ended by `"\n"`), otherwise the path written (with its suffix),
 #'   invisibly. The delimited text is the `meta` lines, a header of the

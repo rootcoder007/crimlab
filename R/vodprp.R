@@ -186,7 +186,7 @@
 #'   one or one per stop; or, in R, one Olson name such as
 #'   `"America/Chicago"`, from which the offset of each stop is taken
 #'   with its daylight saving (the command line and Python take offsets
-#'   only).
+#'   only). Default 0.
 #' @param ref `NULL` (the first group in sorted order) or the label of
 #'   the reference group.
 #' @param win `"evening"` (the default) or `"morning"`.
@@ -194,8 +194,9 @@
 #'   degrees: above 90.833 and at most 108; 96 is civil twilight.
 #' @param drop `TRUE` (the default) leaves out the stops in twilight;
 #'   `FALSE` counts them as daylight.
-#' @param k The knots of the spline in clock time: 3 to 7.
-#' @param dow `TRUE` adds the day of the week to the regression.
+#' @param k The knots of the spline in clock time: 3 to 7 (default 5).
+#' @param dow `TRUE` adds the day of the week to the regression
+#'   (default `FALSE`).
 #' @param by `NULL`, or a stratum of each stop (a precinct): labels.
 #' @param x `NULL`, or further covariates: a numeric vector, matrix or
 #'   data frame with a row per stop and no missing value.
