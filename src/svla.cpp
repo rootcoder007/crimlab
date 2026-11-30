@@ -870,7 +870,7 @@ const Fn table[] = {
     {"asymds", "P model=gower ndim=2 maxit=300 tol=1e-6", k_asymds},
     {"mdsbt", "V diss=rms method=cmds ndim=2 nboot=200 level=0.95 seed=42 maxit=300 tol=1e-6", k_mdsbt},
     {"gproc", "X maxit=100 tol=1e-10 scale=TRUE", k_gproc},
-    {"corran", "F", k_corran},
+    {"corran", "tbl", k_corran},
     {"webip", "X D mass? maxit=1000 tol=1e-10", k_webip},
     {"vecunf", "P ndim=2 ctr=FALSE xs? unit=FALSE maxit=500 tol=1e-10", k_vecunf},
     {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", k_addcst},

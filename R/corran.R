@@ -45,7 +45,7 @@
 #' Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
 #' 10 U.S. states): singular values .195, .143, .123, .086, .014, .002.
 #'
-#' @param F A non-negative numeric matrix (a two-way table).
+#' @param tbl A non-negative numeric matrix (a two-way table).
 #' @return A list of class `corran`: `sv`, `inertia`, `share`, `total`,
 #'   `chisq`, `df`, `rmass`, `cmass`, `rowp`, `rows`, `colp`, `cols`,
 #'   `rin`, `cin`, `rctr`, `rcor`, `cctr` and `ccor`.
@@ -57,18 +57,18 @@
 #'   Analysis*. Academic Press.
 #' @examples
 #' # Borg and Groenen (2005), Table 24.3: seats by country and faction
-#' F <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
-#'             dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
-#'                             c("CD", "Soc", "Other")))
-#' ca <- corran(F)
+#' tbl <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
+#'               dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
+#'                               c("CD", "Soc", "Other")))
+#' ca <- corran(tbl)
 #' ca$share
 #' plot(ca)
 #' @seealso [ctabx()] for the table and its residuals.
 #' @family scaling
 #' @export
-corran <- function(F) {
-  r <- .sv("corran", list(F = F))
-  .svnames(r, F)
+corran <- function(tbl) {
+  r <- .sv("corran", list(tbl = tbl))
+  .svnames(r, tbl)
 }
 
 #' Weighted Euclidean biplot
