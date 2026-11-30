@@ -1173,12 +1173,22 @@ inline Zcp zicp(double y, double eta, double th) {
     r.dt = r.dt0 = 0;
     return r;
   }
-  const double lr = std::log(th / (th + mu));
-  r.lf = std::lgamma(y + th) - std::lgamma(th) - std::lgamma(y + 1) + th * lr + y * (eta - std::log(th + mu));
+  // note: as .zicp(): above 1e3 max(y, 1) the series in j / th
+  const double lr = -std::log1p(mu / th);
+  double sl, si;
+  if (th > 1e3 * std::max(y, 1.0)) {
+    const double s1 = y * (y - 1) / 2, s2 = (y - 1) * y * (2 * y - 1) / 6, s3 = s1 * s1;
+    sl = y * std::log(th) + s1 / th - s2 / (2 * th * th) + s3 / (3 * th * th * th);
+    si = y / th - s1 / (th * th) + s2 / (th * th * th) - s3 / (th * th * th * th);
+  } else {
+    sl = std::lgamma(y + th) - std::lgamma(th);
+    si = kutil::digam(y + th) - kutil::digam(th);
+  }
+  r.lf = sl - std::lgamma(y + 1) + th * lr + y * (eta - std::log(th + mu));
   r.lf0 = th * lr;
   r.d = th * (y - mu) / (th + mu);
   r.d0 = -th * mu / (th + mu);
-  r.dt = th * (kutil::digam(y + th) - kutil::digam(th) + lr + (mu - y) / (th + mu));
+  r.dt = th * (si + lr + (mu - y) / (th + mu));
   r.dt0 = th * (lr + mu / (th + mu));
   return r;
 }
@@ -1203,6 +1213,7 @@ inline double zinll(const double *t, double *g, void *vp) {
   const std::size_t n = y.size(), px = sat<std::size_t>(d.px), pz = sat<std::size_t>(d.pz);
   const std::size_t q = px + pz + (d.nb ? 1 : 0);
   const double th = d.nb ? std::exp(t[q - 1]) : 0;
+  if (d.nb && !(std::fabs(t[q - 1]) < 230)) return HUGE_VAL;
   for (std::size_t j = 0; j < q; ++j) g[j] = 0;
   double l = 0;
   for (std::size_t i = 0; i < n; ++i) {
@@ -1536,6 +1547,9 @@ inline double nmll(const Nmd &d, const double *t, double *g, std::vector<double>
   w.assign(k, 0);
   std::vector<double> a(k, 0.0);
   for (std::size_t j = 0; j < k; ++j) th[j] = std::exp(t[p * k + j]);
+  for (double v : th) {
+    if (!(std::isfinite(v) && v >= 1e-100)) return -HUGE_VAL;
+  }
   for (std::size_t j = 1; j < k; ++j) a[j] = t[p * k + k + j - 1];
   double am = a[0], sw = 0;
   for (double v : a) am = std::max(am, v);
@@ -1613,6 +1627,12 @@ bool nbmix(Ctx &c, Val &out) {
     }
   }
   for (std::size_t i = 0; i < n; ++i) off[i] = std::log(ex[i]);
+  const double ns = c.has("nstart") ? vr::adone(c["nstart"]) : 10;
+  if (!(ns >= 1 && ns <= 1000 && ns == std::floor(ns))) return ckstop(c, "`nstart` must be one whole number from 1 to 1000");
+  const double sd = c.has("seed") ? vr::adone(c["seed"]) : 1;
+  if (!(sd >= 0 && sd <= 2147483647.0 && sd == std::floor(sd))) {
+    return ckstop(c, "`seed` must be one whole number from 0 to 2^31 - 1");
+  }
   double lv = 0.95;
   CK(vr::eslev(c, lv));
   const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 1000;
@@ -1628,14 +1648,37 @@ bool nbmix(Ctx &c, Val &out) {
     sy[gq] += y[ord[r]];
     se[gq] += ex[ord[r]];
   }
-  for (std::size_t j = 0; j < k; ++j) t[j * p] = std::log(std::max(0.1, sy[j] / se[j]));
+  std::vector<double> b0(k);
+  for (std::size_t j = 0; j < k; ++j) b0[j] = std::log(std::max(0.1, sy[j] / se[j]));
+  // starts as nbmix(): normals drawn start by start after set.seed(seed)
+  const std::size_t nst = static_cast<std::size_t>(ns);
+  svk::rng rg(static_cast<int>(sd));
+  std::vector<double> z((nst - 1) * (2 * k - 1));
+  for (double &u : z) u = rg.norm();
   Nmd d{&y, &xm, &off, pi, static_cast<int>(k)};
-  std::vector<double> work(q * q + 5 * q), v(q * q), w3(3 * q);
-  double fv = 0;
-  int it = 0;
-  const int rc = qn::min(sat<int>(q), t.data(), nmnll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(),
-                         static_cast<double>(n * q));
-  if (rc < 0 || qn::hcov(sat<int>(q), t.data(), nmnll, &d, v.data(), w3.data()) != 0) {
+  std::vector<double> work(q * q + 5 * q), v(q * q), w3(3 * q), ls(nst, nan()), tc(q), gtmp(q);
+  double fv = HUGE_VAL;
+  int it = 0, rc = -1;
+  for (std::size_t s0 = 0; s0 < nst; ++s0) {
+    std::fill(tc.begin(), tc.end(), 0.0);
+    for (std::size_t j = 0; j < k; ++j) tc[j * p] = b0[j] + (s0 > 0 ? z[(s0 - 1) * (2 * k - 1) + j] : 0.0);
+    for (std::size_t j = 1; j < k; ++j) tc[p * k + k + j - 1] = s0 > 0 ? 0.5 * z[(s0 - 1) * (2 * k - 1) + k + j - 1] : 0.0;
+    if (!std::isfinite(nmnll(tc.data(), gtmp.data(), &d))) continue;
+    double fs = 0;
+    int is = 0;
+    const int r = qn::min(sat<int>(q), tc.data(), nmnll, &d, sat<int>(mx), 1e-8, &fs, &is, work.data(),
+                          static_cast<double>(n * q));
+    if (r < 0) continue;
+    ls[s0] = -fs;
+    if (fs < fv) {
+      fv = fs;
+      t = tc;
+      it = is;
+      rc = r;
+    }
+  }
+  if (rc < 0) return ckstop(c, "no start gives a finite likelihood");
+  if (qn::hcov(sat<int>(q), t.data(), nmnll, &d, v.data(), w3.data()) != 0) {
     return ckstop(c, "the information matrix is not positive definite at the fit");
   }
   // relabel by increasing intercept; covariance through the linear map
@@ -1742,6 +1785,7 @@ bool nbmix(Ctx &c, Val &out) {
   put(out, "conv", vbool(rc == 1));
   put(out, "iter", vnum(it));
   put(out, "level", vnum(lv));
+  put(out, "starts", col(ls));
   return true;
 }
 
