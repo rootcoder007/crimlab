@@ -1,7 +1,7 @@
 # sgbst(): F_0, trees and leaf values by hand; the training loss, the
 # cross-validated path and case weights from their definitions; fitted
-# values of 'gbm' 2.3.1 on the same data (hard-coded, and live when it is
-# installed).
+# values of 'gbm' 2.3.1 on the same data (hard-coded, and stored in
+# ref/lrnbst.txt).
 
 near <- function(a, b, tol) expect_lt(max(abs(a - b)), tol)
 
@@ -177,19 +177,19 @@ test_that("sgbst: gbm (hard-coded)", {
 # (20 trees: on these data 'gbm' 2.3.1 gives a poisson leaf without
 # counts the value -1 at tree 25, not the -19 of the help, and the
 # fits part there)
-test_that("sgbst: gbm, live", {
-  skip_if_not_installed("gbm")
+test_that("sgbst: gbm's fits", {
+  # gbm() of gbm for the four families, stored in ref/lrnbst.txt by
+  # dev/ref/lrnbst.R
   d <- bdat()
+  gb <- refget("lrnbst")
+  expect_equal(c(sum(d$x$a), sum(d$yg), sum(d$w)), gb$inp,
+               tolerance = 1e-12, info = "inputs changed")
   for (fam in c("gaussian", "bernoulli", "poisson", "adaboost")) {
     y <- switch(fam, poisson = d$yp, gaussian = d$yg, d$yb)
-    g <- gbm::gbm(y ~ ., data = cbind(d$x, y = y), distribution = fam,
-                  weights = d$w, n.trees = 20, interaction.depth = 3,
-                  shrinkage = 0.1, bag.fraction = 1, n.minobsinnode = 4,
-                  verbose = FALSE)
     f <- sgbst(d$x, y, if (fam == "bernoulli") "binomial" else fam,
                w = d$w, ntree = 20, nsplit = 3, bag = 1, minnode = 4)
-    near(f$fit, predict(g, d$x, n.trees = 20), 1e-9)
-    near(f$dev, g$train.error, 1e-9)
+    near(f$fit, gb[[fam]]$fit, 1e-9)
+    near(f$dev, gb[[fam]]$dev, 1e-9)
   }
 })
 

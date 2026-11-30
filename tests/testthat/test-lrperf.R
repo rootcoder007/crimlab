@@ -38,10 +38,8 @@ test_that("lrperf AUC, DeLong interval and misleading-evidence intervals", {
   expect_equal(r[["stat"]][["auc"]], mean(psi))
   expect_equal(r[["stat"]][["auclo"]], mean(psi) - stats::qnorm(0.95) * se,
                tolerance = 1e-13)
-  skip_if_not_installed("pROC")
-  ro <- pROC::roc(rep(1:0, c(6, 7)), c(s, d), levels = c(0, 1),
-                  direction = "<", quiet = TRUE)
-  expect_equal(sqrt(pROC::var(ro, method = "delong")), se, tolerance = 1e-12)
+  # the DeLong error of pROC, stored in ref/lrperf.txt by dev/ref/lrperf.R
+  expect_equal(refget("lrperf")$se, se, tolerance = 1e-12)
 })
 
 test_that("lrperf misleading-evidence intervals are Clopper-Pearson", {
