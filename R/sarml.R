@@ -22,6 +22,17 @@
 #' `spatialreg::stsls()` does, without a likelihood; its standard errors
 #' divide the residual sum of squares by `n` less the coefficients.
 #'
+#' Notation: units \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{X} the
+#' \eqn{n \times p}{n x p} design, \eqn{W} the weights. Algorithm: Brent's
+#' minimiser on \eqn{(-1/m + 10^{-9}, 1/m - 10^{-9})}{(-1/m + 1e-9, 1/m -
+#' 1e-9)} to a tolerance of \eqn{10^{-10}}{1e-10}; the combined model's
+#' simplex stops when its points are within \eqn{10^{-11}}{1e-11} and
+#' their values within \eqn{10^{-12}}{1e-12} relative; a maximum on the
+#' boundary of the interval is not an interior estimate. Assumptions:
+#' normal, homoskedastic errors; \eqn{W} known and exogenous; \eqn{I -
+#' \rho W}{I - rho W} invertible; the model's form correct (a lag and an
+#' error process are hard to tell apart).
+#'
 #' Next to each coefficient is ordinary least squares on the same columns
 #' and its usual standard error: leaving out a real spatial lag biases
 #' those coefficients, leaving out a spatial error leaves them unbiased but
@@ -117,7 +128,10 @@ print.sarml <- function(x, ...) {
 #' W)^-1}. The effects
 #' are those of
 #' `spatialreg::impacts()`, which gives simulated rather than delta-method
-#' standard errors.
+#' standard errors. Notation: \eqn{n} units, \eqn{1} the vector of ones,
+#' covariate \eqn{k}. Algorithm: one dense inverse of \eqn{I - \rho W}{I -
+#' rho W}, \eqn{O(n^3)}{O(n^3)}. Assumptions: those of the fitted model;
+#' the effects are of a change at every unit at once.
 #'
 #' @param fit A [sarml()] fit of a lag or combined model (`"lag"` or
 #'   `"sac"`, with or without `durbin`); or `NULL`, with `w`, `rho`, `b`
@@ -176,6 +190,22 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #' or year, a sweep of a variable across a polygon surface. [lmorn()] gives
 #' the local statistics, which add up to `S0 I` with row-standardised
 #' weights.
+#'
+#' The variances, with \eqn{S_1 = \tfrac12 \sum_{ij} (w_{ij} +
+#' w_{ji})^2}{S1 = sum_ij (w_ij + w_ji)^2 / 2}, \eqn{S_2 = \sum_i (w_{i\cdot}
+#' + w_{\cdot i})^2}{S2 = sum_i (w_i. + w_.i)^2} and \eqn{b_2 = n \sum_i
+#' z_i^4 / (\sum_i z_i^2)^2}{b2 = n sum z^4 / (sum z^2)^2}, are
+#' \deqn{V_N = \frac{n^2 S_1 - n S_2 + 3 S_0^2}{(n^2 - 1) S_0^2} - E^2,}{VN
+#'   = (n^2 S1 - n S2 + 3 S0^2) / ((n^2 - 1) S0^2) - E^2,}
+#' \deqn{V_R = \frac{n\{(n^2 - 3n + 3) S_1 - n S_2 + 3 S_0^2\} - b_2\{(n^2
+#'   - n) S_1 - 2 n S_2 + 6 S_0^2\}}{(n - 1)(n - 2)(n - 3) S_0^2} - E^2,}{VR
+#'   = (n ((n^2 - 3n + 3) S1 - n S2 + 3 S0^2) - b2 ((n^2 - n) S1 - 2 n S2
+#'   + 6 S0^2)) / ((n - 1)(n - 2)(n - 3) S0^2) - E^2,}
+#' \eqn{E = -1/(n-1)}{E = -1 / (n - 1)}, \eqn{z = (I - E) / \sqrt V}{z =
+#' (I - E) / sqrt(V)}, \eqn{p = 1 - \Phi(z)}{p = 1 - Phi(z)}. Algorithm:
+#' sums over the nonzero weights, one shuffle per permutation from
+#' `seed`. Assumptions: under the null the values are
+#' exchangeable over the units (randomisation) or independent normal.
 #'
 #' The expectation, variances and permutations treat `x` as raw values.
 #' Residuals of a regression are not: their null moments depend on the
@@ -238,7 +268,10 @@ gmoran <- function(x, w, nsim = 0, seed = NULL) {
 #' values are shuffled over the units `nsim` times from `seed` while `x`
 #' stays, so under the null its expectation is 0. The statistic mixes the
 #' two variables' correlation at a unit with their spatial association; it
-#' is not a test of spillover from `x` to `y`.
+#' is not a test of spillover from `x` to `y`. Notation as in [gmoran()];
+#' algorithm: \eqn{O(\text{nonzero weights})}{O(nonzero weights)} per
+#' permutation; assumption: under the null `y` is exchangeable over the
+#' units given `x`.
 #'
 #' @param x,y The two variables: finite numbers, one per unit, neither
 #'   constant.
