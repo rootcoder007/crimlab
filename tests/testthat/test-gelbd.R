@@ -1,7 +1,7 @@
 # gelbd(): the worked example of the fairness map (hand values as exact
 # fractions), the delta-method rows written out from their definitions
-# with lm() and solve(), sandwich's HC1 and cluster variances where it is
-# installed, and the refusals.
+# with lm() and solve(), sandwich's HC1 and cluster variances (stored in
+# ref/gelbd.txt), and the refusals.
 
 gy <- c(1, 0, 1, 1, 0, 1, 1, 1, 0, 1)
 ga <- c(0, 0, 0, 0, 0, 1, 1, 1, 1, 1)
@@ -53,7 +53,6 @@ test_that("gelbd: standard errors are the literal delta-method rows", {
 })
 
 test_that("gelbd: sandwich's HC1 and cluster variances", {
-  skip_if_not_installed("sandwich")
   set.seed(4)
   n <- 120
   g <- sample(c("u", "v", "w"), n, TRUE)
@@ -61,13 +60,15 @@ test_that("gelbd: sandwich's HC1 and cluster variances", {
   b <- rbinom(n, 1, 0.4 + 0.2 * (g == "w"))
   y <- 1 + 0.5 * a - b + 0.3 * (g == "v") + rnorm(n)
   cl <- rep(1:30, each = 4)
-  m <- lm(y ~ g + a + b)
+  # the HC1 and cluster HC1 errors of sandwich's vcovHC() and vcovCL() for
+  # lm(y ~ g + a + b), stored in ref/gelbd.txt by dev/ref/gelbd.R
+  s <- refget("gelbd")
+  expect_equal(c(sum(y), sum(a), sum(b)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
   r <- gelbd(y, g, data.frame(a, b))
-  v <- sandwich::vcovHC(m, type = "HC1")
-  expect_equal(r$gap$fullse, unname(sqrt(diag(v))[2:3]), tolerance = 1e-10)
+  expect_equal(r$gap$fullse, s$hc1, tolerance = 1e-10)
   rc <- gelbd(y, g, data.frame(a, b), clus = cl)
-  vc <- sandwich::vcovCL(m, cluster = cl, type = "HC1")
-  expect_equal(rc$gap$fullse, unname(sqrt(diag(vc))[2:3]), tolerance = 1e-10)
+  expect_equal(rc$gap$fullse, s$cl1, tolerance = 1e-10)
   expect_identical(rc$vce, "cluster")
 })
 

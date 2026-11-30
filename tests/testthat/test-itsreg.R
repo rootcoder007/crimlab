@@ -1,6 +1,6 @@
 # itsreg(): segmented regression. References: values of the
 # specification (lm, sandwich::NeweyWest, glm(poisson) computed once), lm()
-# and glm() of stats, sandwich under skip_if_not_installed(), and the
+# and glm() of stats, sandwich's values stored in ref/itsreg.txt, and the
 # formulas of the help page typed out.
 
 its <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
@@ -45,24 +45,22 @@ test_that("itsreg: least squares with the Newey-West variance", {
   expect_equal(itsreg(its, at = 12, lag = 2, level = 0.9)$coef$lo,
                r$coef$est - q * r$coef$se)
   expect_equal(r$coef$p, 2 * pt(-abs(r$coef$est / r$coef$se), 20))
-  skip_if_not_installed("sandwich")
+  # the covariances of sandwich's NeweyWest() (prewhite = FALSE, adjust =
+  # TRUE) and its bandwidth, stored in ref/itsreg.txt by dev/ref/itsreg.R
+  nw <- refget("itsreg")
   for (l in 0:4) {
-    s <- sandwich::NeweyWest(f, lag = l, prewhite = FALSE, adjust = TRUE)
-    expect_equal(itsreg(its, at = 12, lag = l)$vcov, s, ignore_attr = TRUE,
-                 tolerance = 1e-10)
+    expect_equal(itsreg(its, at = 12, lag = l)$vcov, nw$lag[[l + 1]],
+                 ignore_attr = TRUE, tolerance = 1e-10)
   }
-  s <- sandwich::NeweyWest(f, prewhite = FALSE, adjust = TRUE)
-  expect_equal(a$vcov, s, ignore_attr = TRUE, tolerance = 1e-10)
+  expect_equal(a$vcov, nw$auto, ignore_attr = TRUE, tolerance = 1e-10)
   set.seed(3)
   z <- cumsum(rnorm(150)) + 0.1 * (1:150) - 3 * (1:150 > 90)
   tt <- 1:150
   pp <- as.numeric(tt > 90)
-  fz <- lm(z ~ tt + pp + I((tt - 90) * pp))
-  s <- sandwich::NeweyWest(fz, prewhite = FALSE, adjust = TRUE)
-  expect_equal(itsreg(z, at = 90)$vcov, s, ignore_attr = TRUE,
+  expect_equal(sum(z), nw$z$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(itsreg(z, at = 90)$vcov, nw$z$nw, ignore_attr = TRUE,
                tolerance = 1e-10)
-  expect_identical(itsreg(z, at = 90)$lag,
-                   floor(sandwich::bwNeweyWest(fz, prewhite = FALSE)))
+  expect_identical(itsreg(z, at = 90)$lag, nw$z$bw)
 })
 
 test_that("itsreg: effects, fitted values and the counterfactual", {
@@ -122,9 +120,8 @@ test_that("itsreg: Poisson and quasi-Poisson", {
   gl <- crossprod(g[2:24, ], g[1:23, ])
   v <- bi %*% (crossprod(g) + 0.5 * (gl + t(gl))) %*% bi * 24 / 20
   expect_equal(r$vcov, v, ignore_attr = TRUE, tolerance = 1e-8)
-  skip_if_not_installed("sandwich")
-  s <- sandwich::NeweyWest(f, lag = 1, prewhite = FALSE, adjust = TRUE)
-  expect_equal(r$vcov, s, ignore_attr = TRUE, tolerance = 1e-8)
+  expect_equal(r$vcov, refget("itsreg")$pois, ignore_attr = TRUE,
+               tolerance = 1e-8)
 })
 
 test_that("itsreg: Prais-Winsten iterated to convergence", {
@@ -179,9 +176,9 @@ test_that("itsreg: seasons, harmonics and two interruptions", {
   b <- h$coef$est
   expect_equal(h$fit$cf, unname(b[1] + b[2] * t + model.matrix(fh)[, 7:10] %*%
                                   b[7:10])[, 1])
-  skip_if_not_installed("sandwich")
-  s <- sandwich::NeweyWest(fh, lag = 1, prewhite = FALSE, adjust = TRUE)
-  expect_equal(h$vcov, s, ignore_attr = TRUE, tolerance = 1e-9)
+  nw <- refget("itsreg")$harm
+  expect_equal(sum(y), nw$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(h$vcov, nw$nw, ignore_attr = TRUE, tolerance = 1e-9)
 })
 
 test_that("itsreg: a control series", {

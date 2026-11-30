@@ -122,16 +122,14 @@ test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich::vcovCL", {
   expect_equal(f$coef$se[1], sqrt(vh[2, 2]), tolerance = 1e-10)
   expect_equal(fc$coef$se[1], sqrt(vc[2, 2]), tolerance = 1e-10)
   expect_equal(f0$coef$se[1], sqrt(vh[2, 2] * (m - 4) / m), tolerance = 1e-10)
-  skip_if_not_installed("sandwich")
-  dk <- data.frame(y = d$y[k], dd = dd[k], r = d$r[k], g = gk)
-  l <- stats::lm(y ~ dd * r, dk, weights = wk)
-  expect_equal(f$coef$se[1],
-               sqrt(sandwich::vcovCL(l, cluster = seq_len(m),
-                                     type = "HC1")["dd", "dd"]),
-               tolerance = 1e-10)
-  vc <- sandwich::vcovCL(l, cluster = ~g, type = "HC1")
-  expect_equal(fc$coef$se[1], sqrt(vc["dd", "dd"]),
-               tolerance = 1e-10)
+  # the HC1 errors of sandwich's vcovCL() for lm(y ~ dd * r, weights = wk)
+  # with one cluster per row and clusters g, stored in ref/rdloc.txt by
+  # dev/ref/rdloc.R
+  s <- refget("rdloc")
+  expect_equal(c(sum(d$y), sum(d$g)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(f$coef$se[1], s$hc1, tolerance = 1e-10)
+  expect_equal(fc$coef$se[1], s$cr1, tolerance = 1e-10)
 })
 
 test_that("rdloc: placebo cutoffs use one side only; errors", {

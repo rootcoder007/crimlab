@@ -90,3 +90,34 @@ pinv <- function(f, args, rows) {
   set.seed(seed)
   .axdraw1(g, b)
 }
+
+# A natural cubic spline basis without the constant (Hastie, Tibshirani
+# and Friedman 2009, eqs. 5.4-5.5): x and d_k - d_{K-1}, k = 1..K-2, over
+# the K knots c(bk, kn) sorted; linear beyond the boundary knots bk. It
+# spans the columns of the basis of the splines package's ns(), so a fit
+# with a constant gives the same fitted values and coefficients of the
+# other columns.
+nsb <- function(x, kn, bk) {
+  z <- sort(c(bk, kn))
+  m <- length(z)
+  d <- function(k) (pmax(x - z[k], 0)^3 - pmax(x - z[m], 0)^3) / (z[m] - z[k])
+  cbind(x, vapply(seq_len(m - 2), function(k) d(k) - d(m - 1), x))
+}
+
+# The B-spline design matrix of order o on the knots t at x (de Boor's
+# recursion), x within [t[o], t[length(t) - o + 1]], the right end closed:
+# the matrix of the splines package's splineDesign(t, x, o).
+bsd <- function(t, x, o = 4) {
+  m <- length(t)
+  j <- findInterval(x, t[o:(m - o + 1)], rightmost.closed = TRUE) + o - 1
+  b <- matrix(0, length(x), m - 1)
+  b[cbind(seq_along(x), j)] <- 1
+  dv <- function(a, d) if (d > 0) a / d else 0 * a
+  for (k in 2:o) {
+    b <- vapply(seq_len(m - k), function(i) {
+      dv(x - t[i], t[i + k - 1] - t[i]) * b[, i] +
+        dv(t[i + k] - x, t[i + k] - t[i + 1]) * b[, i + 1]
+    }, x)
+  }
+  b
+}
