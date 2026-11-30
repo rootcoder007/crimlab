@@ -405,7 +405,7 @@ lrmdl <- function(x, file = NULL) {
   as.double(v)
 }
 
-#' A field of whole numbers in [lo, hi] of length n.
+#' A field of whole numbers in \[lo, hi\] of length n.
 #' @noRd
 .lrint <- function(m, k, lo, hi, n, fn) {
   v <- .frint(m, k, lo, hi, fn)

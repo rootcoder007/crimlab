@@ -630,7 +630,7 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' The probabilities at the profiles xa: in the average group, and
 #' averaged over the groups, the integral of F(a + s v) phi(v) by the
-#' trapezoid rule on 2001 points of [-9, 9] (the integrand is analytic, so
+#' trapezoid rule on 2001 points of \[-9, 9\] (the integrand is analytic, so
 #' the rule converges geometrically: exact to rounding for sigma below
 #' 50), with the delta-method error of the latter.
 #' @noRd

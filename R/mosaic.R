@@ -3,7 +3,7 @@
 # plot.ctabx(type = "mosaic") in R/plotm.R.
 
 #' The tiles of a mosaic display: the table without empty rows and
-#' columns, its Pearson residuals, and each tile's rectangle in [0, 1]^2.
+#' columns, its Pearson residuals, and each tile's rectangle in \[0, 1\]^2.
 #' Rows split the width in proportion to their totals; within a row's
 #' strip the columns split the height by the row's conditional
 #' proportions, the first column at the top; `gap` between strips and

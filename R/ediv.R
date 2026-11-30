@@ -139,7 +139,7 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
 }
 
 #' The best split over all segments: c(tau, Q), or NA when none fits.
-#' Segments are the pairs (sg[1], sg[2]), (sg[3], sg[4]), ...
+#' Segments are the pairs (sg\[1\], sg\[2\]), (sg\[3\], sg\[4\]), ...
 #' @noRd
 .edbest <- function(d, sg, ms) {
   cs <- rbind(0, apply(d, 2L, cumsum))

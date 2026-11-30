@@ -321,7 +321,7 @@ frmdl <- function(x, file = NULL) {
 #' @noRd
 .frv <- function(v) if (is.list(v)) unlist(v) else v
 
-#' A field of whole numbers in [lo, hi], as integers.
+#' A field of whole numbers in \[lo, hi\], as integers.
 #' @noRd
 .frint <- function(m, k, lo, hi, fn) {
   if (is.list(m[[k]]) && !length(m[[k]])) {

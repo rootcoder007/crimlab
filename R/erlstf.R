@@ -437,7 +437,7 @@ print.erlstf <- function(x, ...) {
 }
 
 #' The Halfin-Whitt beta of a probability of waiting a: bisection of
-#' 1 / (1 + b pnorm(b) / dnorm(b)) = a on [0, 40].
+#' 1 / (1 + b pnorm(b) / dnorm(b)) = a on \[0, 40\].
 #' @noRd
 .erlhw <- function(a) {
   lo <- 0

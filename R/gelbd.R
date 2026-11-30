@@ -203,8 +203,8 @@ print.gelbd <- function(x, digits = 4, ...) {
   invisible(x)
 }
 
-#' Checked inputs of gelbd(): y, g (factor), b (base position), Z = [const,
-#' D, keep], X2, blk (block of each X2 column), w, cl, ndrop.
+#' Checked inputs of gelbd(): y, g (factor), b (base position), Z = \[const,
+#' D, keep\], X2, blk (block of each X2 column), w, cl, ndrop.
 #' @noRd
 .gbin <- function(y, grp, x, keep, blocks, base, w, clus, narm, fn) {
   n <- length(y)

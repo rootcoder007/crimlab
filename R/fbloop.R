@@ -140,7 +140,7 @@ print.fbloop <- function(x, digits = 4, ...) {
   invisible(x)
 }
 
-#' The runs: path[day, run, region] the shares after each day.
+#' The runs: path\[day, run, region\] the shares after each day.
 #' @noRd
 .fbrun <- function(lam, days, prior, fix, nrep) {
   R <- length(lam)
