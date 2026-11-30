@@ -51,7 +51,9 @@
 }
 
 #' The surrogate splits of a kept cartr() model (lrprd), checked: soff
-#' (nn + 1 offsets from 0), svar, scut, sdir (0 or 1), sagr, maj (0 or 1).
+#' (nn + 1 offsets from 0), svar, scut, sdir (0 or 1), sagr, maj (0 or 1),
+#' scat (-1, or the offset in scs of a categorical surrogate's levels) and
+#' scs (-1, 0 or 1 for each level of such a column).
 #' @noRd
 .lrsur <- function(mdl, m, nn, fn) {
   im <- .Machine$integer.max
@@ -66,5 +68,15 @@
   m$sdir <- if (S) .lrint(mdl, "sdir", 0, 1, S, fn) else integer(0)
   m$sagr <- if (S) .lrdbl(mdl, "sagr", S, fn) else numeric(0)
   m$maj <- .lrint(mdl, "maj", 0, 1, nn, fn)
+  m$scs <- if (length(.frv(mdl$scs))) .frint(mdl, "scs", -1, 1, fn) else
+    integer(0)
+  m$scat <- if (S) .lrint(mdl, "scat", -1, length(m$scs), S, fn) else
+    integer(0)
+  L <- m$ncat[m$svar + 1L]
+  bad <- m$scat >= 0L & (L == 0L | m$scat + L > length(m$scs))
+  if (any(bad) || any(m$scat < 0L & L > 0L)) {
+    .ckstop(fn, paste("`mdl$scat` must place a block of levels per",
+                      "categorical surrogate"))
+  }
   m
 }

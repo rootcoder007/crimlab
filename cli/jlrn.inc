@@ -371,6 +371,8 @@ bool cartr(Ctx &c, Val &out) {
     put(mo, "sdir", ivs(o.sdir));
     put(mo, "sagr", vnums(o.sagr));
     put(mo, "maj", ivs(o.maj));
+    put(mo, "scat", ivs(o.scat));
+    put(mo, "scs", ivs(o.scs));
   }
   if (!reg) {
     std::vector<double> pm(sat<std::size_t>(nn) * K);

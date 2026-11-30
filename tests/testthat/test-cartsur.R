@@ -55,3 +55,36 @@ test_that("the kept model sends missing values the same way", {
   expect_error(predict(cartr(sx, sy), z), "missing")
   expect_identical(cartr(sx, sy)$mdl$var, f$mdl$var)
 })
+
+test_that("a categorical surrogate is the best partition of its levels", {
+  a <- 1:24
+  g <- c(rep("u", 8), rep("w", 4), rep("v", 8), "w", "w", "u", "v")
+  d <- data.frame(a = a, g = factor(g))
+  y <- factor(ifelse(a > 12, "hi", "lo"))
+  f <- cartr(d, y, sur = 2, maxdepth = 1, cp = 0)
+  m <- f$mdl
+  expect_identical(m$var[1], 0L)
+  s <- seq(m$soff[1] + 1L, m$soff[2])
+  expect_identical(m$svar[s], 1L)
+  # by hand: u 8 left 1 right, w 4 left 2 right, v 9 right: 21 of 24
+  expect_equal(m$sagr[s], 21 / 24)
+  expect_identical(m$scs[m$scat[s] + 1:3], c(1L, 0L, 1L))
+  z <- data.frame(a = NA_real_, g = factor(c("u", "v", "w"), levels(d$g)))
+  expect_identical(as.character(predict(f, z)), c("lo", "hi", "lo"))
+  expect_identical(lrprd(lrmdl(f), z)$pred, predict(f, z))
+})
+
+test_that("a missing category follows its surrogate", {
+  a <- 1:24
+  b <- replace(a, 12, 30)
+  y <- factor(ifelse(a > 12, "hi", "lo"))
+  d <- data.frame(h = factor(ifelse(a > 12, "q", "p")), b = b)
+  f <- cartr(d, y, sur = 1, maxdepth = 1, cp = 0)
+  m <- f$mdl
+  expect_identical(m$var[1], 0L)
+  expect_identical(m$svar[1], 1L)
+  expect_equal(m$sagr[1], 23 / 24)
+  z <- data.frame(h = factor(c(NA, NA, "q"), c("p", "q")), b = c(1, 20, 1))
+  expect_identical(as.character(predict(f, z)), c("lo", "hi", "hi"))
+  expect_identical(lrprd(lrmdl(f), z)$pred, predict(f, z))
+})
