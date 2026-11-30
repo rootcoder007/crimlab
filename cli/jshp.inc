@@ -41,4 +41,42 @@ bool pnmrd(Ctx &c, Val &out) {
   return true;
 }
 
+bool shprep(Ctx &c, Val &out) {
+  int h = 0, w = 0;
+  std::vector<double> I;
+  CK(img(c, "x", h, w, I));
+  for (double e : I) {
+    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1]");
+  }
+  int inv = -1;
+  if (c.has("inv") && c["inv"].t == Val::BOOL) inv = c["inv"].b ? 1 : 0;
+  std::string m = "local", o = "gl";
+  if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
+  if (c.has("ord")) CK(sg::str1(c, "ord", o));
+  const int mi = m == "none" ? 0 : m == "global" ? 1 : m == "local" ? 2 : -1;
+  if (mi < 0) return c.fail("`mthd` must be one of \"local\", \"global\", \"none\"");
+  if (o != "gl" && o != "lg") return c.fail("`ord` must be one of \"gl\", \"lg\"");
+  double blk, dmin, L, sig, lap;
+  CK(sg::nd(c, "blk", 32, blk, 1, 1e6));
+  if (blk != std::floor(blk)) return c.fail("`blk` must be a whole number");
+  CK(sg::nd(c, "dmin", 0.1, dmin, 0, 1, true));
+  CK(sg::nd(c, "L", blk, L, 0, HUGE_VAL, true));
+  CK(sg::nd(c, "sig", 0, sig, 0, 1e4));
+  CK(sg::nd(c, "lap", 0, lap, 0));
+  const std::size_t N = I.size();
+  std::vector<double> r(N), lo(N), hi(N);
+  int iv = 0;
+  const int rc = clab_shprep(I.data(), h, w, inv, mi, static_cast<int>(blk), dmin, L, sig, lap, o == "lg", r.data(),
+                             lo.data(), hi.data(), &iv);
+  if (rc != CLAB_OK) return c.fail("the image must lie in [0, 1], and `L` must not be tiny against `blk`.");
+  out = vobj();
+  put(out, "img", vmat(r, h, w));
+  put(out, "lo", vmat(lo, h, w));
+  put(out, "hi", vmat(hi, h, w));
+  put(out, "inv", vbool(iv != 0));
+  put(out, "orig", vmat(I, h, w));
+  put(out, "mthd", vstr(m));
+  return true;
+}
+
 }  // namespace sh

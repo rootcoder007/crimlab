@@ -44,4 +44,28 @@ SEXP C_clab_r_pnmrd(SEXP raw) {
   return out;
 }
 
+// shprep(): I a double matrix in [0, 1] and the settings, checked in R.
+SEXP C_clab_r_shprep(SEXP I, SEXP inv, SEXP mthd, SEXP blk, SEXP dmin, SEXP L, SEXP sig, SEXP lap, SEXP ord) {
+  clab::who = "shprep";
+  const int h = Rf_nrows(I), w = Rf_ncols(I);
+  SEXP o = PROTECT(Rf_allocMatrix(REALSXP, h, w));
+  SEXP lo = PROTECT(Rf_allocMatrix(REALSXP, h, w));
+  SEXP hi = PROTECT(Rf_allocMatrix(REALSXP, h, w));
+  int iv = 0;
+  const int rc = clab_shprep(REAL(I), h, w, Rf_asInteger(inv), Rf_asInteger(mthd), Rf_asInteger(blk), Rf_asReal(dmin),
+                             Rf_asReal(L), Rf_asReal(sig), Rf_asReal(lap), Rf_asInteger(ord), REAL(o), REAL(lo),
+                             REAL(hi), &iv);
+  if (rc == CLAB_EDOM) fail("the image must lie in [0, 1], and `L` must not be tiny against `blk`.");
+  if (rc != CLAB_OK) fail("the settings are not valid.");
+  static const char *const nm[] = {"img", "lo", "hi", "inv", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 4));
+  SET_VECTOR_ELT(out, 0, o);
+  SET_VECTOR_ELT(out, 1, lo);
+  SET_VECTOR_ELT(out, 2, hi);
+  SET_VECTOR_ELT(out, 3, Rf_ScalarLogical(iv));
+  out = clab::nlist(out, nm);
+  UNPROTECT(4);
+  return out;
+}
+
 }  // extern "C"
