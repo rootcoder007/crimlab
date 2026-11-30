@@ -89,7 +89,7 @@
 #'   Errors: values out of range; `power` with `n1`, or neither; `delta` of
 #'   0 with `power` (no size reaches it); no size up to 1e7 reaching it.
 #' @references
-#'   Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+#'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2, sections 2.5.1 and 2.6.1, Table 2.7,
 #'   Figure 2.6. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.

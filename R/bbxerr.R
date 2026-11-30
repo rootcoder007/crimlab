@@ -97,16 +97,16 @@
 #'   mated or no non-mated response; missing values without `narm`;
 #'   `nboot` above 0 without `examiner`.
 #' @references
-#'   Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+#'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2, section 2.4, Tables 2.2 and 2.3.
 #'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
 #'
-#'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
+#'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3, equation 10.1.
 #'   \doi{10.1201/9780367527709}
 #'
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In the same
 #'   handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709}
 #'

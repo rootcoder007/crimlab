@@ -148,7 +148,7 @@
 #'   fewer than two known replicates; non-positive values with `log = TRUE`;
 #'   the `t2` conditions above; `sim$v` not a positive-definite p x p matrix.
 #' @references
-#'   Pan, K., Chen, J. and Kafadar, K. (2021). Forensic glass evidence. In
+#'   Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook
 #'   of Forensic Statistics*, 411-442. Chapman and Hall/CRC, Boca Raton.
 #'   Table 18.1 and sections 18.3-18.4.

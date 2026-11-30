@@ -109,7 +109,7 @@
 #'   relatedness analysis: modern data and new challenges. *Nature Reviews
 #'   Genetics*, 7(10), 771-780. \doi{10.1038/nrg1960}
 #'
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #' @seealso [patidx()] for paternity with the mother typed, [gtmp()] for a
@@ -246,11 +246,11 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #'   Statistical Genetics for Forensic Scientists*. Sinauer Associates,
 #'   Sunderland, MA. Chapter 7.
 #'
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
 #'
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #'
@@ -336,7 +336,7 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0,
 #'   *Journal of Forensic Sciences*, 42(2), 213-222.
 #'   \doi{10.1520/JFS14100J}
 #'
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
 #' @examples
@@ -452,7 +452,7 @@ mixlr <- function(p, np, xp, nd, xd) {
 #'   search". *Biometrics*, 57(3), 976-978.
 #'   \doi{10.1111/j.0006-341X.2001.975_3_3.x}
 #'
-#'   Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+#'   Sjerps, M. J. (2020). Probabilistic considerations when interpreting
 #'   data base search and selection effects. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, ch. 14. Chapman and Hall/CRC, Boca Raton.
@@ -526,7 +526,7 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #'   evaluation of speaker detection. *Computer Speech and Language*, 20(2-3),
 #'   230-275. \doi{10.1016/j.csl.2005.08.001}
 #'
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton.
@@ -581,7 +581,7 @@ cllrmin <- function(same, diff) {
 #'   incomplete information. *The Annals of Mathematical Statistics*,
 #'   26(4), 641-647. \doi{10.1214/aoms/1177728423}
 #'
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton.
@@ -635,7 +635,7 @@ lrcal <- function(same, diff) {
 #'   evidence evaluation. *Forensic Science International*, 276, 142-153.
 #'   \doi{10.1016/j.forsciint.2016.03.048}
 #'
-#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
 #'   Chapman and Hall/CRC, Boca Raton.
@@ -707,12 +707,12 @@ tipplt <- function(same, diff, ...) {
 #'   measuring calibration of likelihood ratios. *Forensic Science
 #'   International*, 230(1-3), 156-169. \doi{10.1016/j.forsciint.2013.04.014}
 #'
-#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
 #'   Chapman and Hall/CRC, Boca Raton.
 #'
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In the same handbook,
 #'   chapter 7.
 #' @srrstats {EA5.0a} Text sizes are the device defaults; `cex` and other

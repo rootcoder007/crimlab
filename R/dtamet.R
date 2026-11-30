@@ -86,7 +86,7 @@
 #'   lengths; a study with no positive or no negative cases; fewer than 3
 #'   studies (`"ml"`) or 2 (`"np"`).
 #' @references
-#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.4.

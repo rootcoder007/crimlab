@@ -62,7 +62,7 @@
 #'   Errors: counts that are not whole numbers in range; `x` of 0 with
 #'   `"count"`; `theta` or `level` out of range.
 #' @references
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.3.4, equation 11.4. Chapman and
 #'   Hall/CRC, Boca Raton.

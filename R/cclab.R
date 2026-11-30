@@ -39,7 +39,7 @@
 #'   `col` (centroid, 1-based), `rmin`, `rmax`, `cmin`, `cmax`, `hull`,
 #'   `solid`), `conn`.
 #' @references
-#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 #'   Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section

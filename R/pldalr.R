@@ -66,7 +66,7 @@
 #'   ratios), `lr`, `mu`, `sw`, `sb`, `vq`, `vk`.
 #' @references
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-#'   Lozano-Diez, A. (2021). Statistical models in forensic voice
+#'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Section 20.5.3. Reproduces the example of eq.

@@ -62,14 +62,14 @@
 #'
 #'   Errors: non-finite scores; an empty class.
 #' @references
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021).
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).
 #'   Validation of forensic automatic likelihood ratio methods. In Banks,
 #'   D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 7, section 7.4, Figure 7.3. Chapman and
 #'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #'
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-#'   (2021). An introduction to firearms examination for researchers in
+#'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In the same handbook, chapter 16, section 16.4, Figure
 #'   16.8.
 #'

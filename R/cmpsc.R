@@ -122,7 +122,7 @@
 #'   2332-2356. \doi{10.1214/17-AOAS1080}
 #'
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-#'   (2021). An introduction to firearms examination for researchers in
+#'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
 #'   Raton.

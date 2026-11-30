@@ -161,7 +161,7 @@
 #'   National Cancer Institute. SEER*Stat help: Byar approximate
 #'   confidence limits for the standardized incidence ratio.
 #'
-#'   Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+#'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 2. Chapman and Hall/CRC, Boca Raton.
 #'

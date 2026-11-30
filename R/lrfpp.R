@@ -72,7 +72,7 @@
 #'   probability of a false positive affects the value of DNA evidence.
 #'   *Journal of Forensic Sciences*, 48(1), 47-54. \doi{10.1520/JFS2001171}
 #'
-#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D.
 #'   H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1,
 #'   section 1.8.3. Chapman and Hall/CRC, Boca Raton.

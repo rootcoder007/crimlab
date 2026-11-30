@@ -68,7 +68,7 @@
 #'   genotype at a marker; more than 20 alleles to explain; every
 #'   likelihood 0 (the alleles cannot be explained).
 #' @references
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 8, section 8.6.1. Chapman
 #'   and Hall/CRC, Boca Raton.

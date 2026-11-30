@@ -89,7 +89,7 @@
 #'   directed cycle; evidence naming an unknown node or state; evidence of
 #'   probability 0; a joint table above 1e6 cells.
 #' @references
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 165-200. Chapman and
 #'   Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709}

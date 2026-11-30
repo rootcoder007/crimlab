@@ -84,7 +84,7 @@
 #'   than two populations, or two individuals; a population with fewer than
 #'   two alleles at a locus; dosages not 0, 1 or 2.
 #' @references
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 12,
 #'   sections 12.2.1 and 12.2.3. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9780367527709}

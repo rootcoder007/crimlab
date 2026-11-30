@@ -332,7 +332,7 @@
   permutation test; intervals by resampling decision-makers, which the
   paper does not give, are labelled as such.
 * Fifteen functions from the *Handbook of Forensic Statistics* (Banks,
-  Kafadar, Kaye and Tackett, 2021): `lrfpp()` (a reported match with a
+  Kafadar, Kaye and Tackett, 2020): `lrfpp()` (a reported match with a
   false-positive rate), `hapmp()` (Y-STR and mtDNA haplotypes), `alfreq()`
   (Dirichlet uncertainty of a match probability), `hwex()` (exact and
   permutation Hardy-Weinberg tests), `betaw()` (allele-matching theta and
@@ -346,7 +346,7 @@
   inconclusives), `lrverb()` (ENFSI, Nordgaard and Jeffreys scales) and
   `lrdec()` (decision analysis).
 * Nine methods of the *Handbook of Forensic Statistics* (Banks, Kafadar,
-  Kaye and Tackett, 2021): `cnsamp()` decides on a seized consignment with
+  Kaye and Tackett, 2020): `cnsamp()` decides on a seized consignment with
   a beta prior and losses, and gives the number of units to inspect;
   `glsmch()` compares glass by the ASTM match interval, t intervals or
   Hotelling's T2 and simulates match rates; `blfeat()` gives the

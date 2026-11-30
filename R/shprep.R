@@ -74,7 +74,7 @@
 #'   `orig`, `lo` and `hi` (the maps \eqn{I_-, I_+}{I-, I+}; 0 and 1 for
 #'   `"none"`), `inv` (whether inverted), and the settings.
 #' @references
-#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 #'   Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section

@@ -107,12 +107,12 @@
 #'   Science International: Genetics*, 7(2), 251-263.
 #'   \doi{10.1016/j.fsigen.2012.11.002}
 #'
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
 #'   Raton.
 #'
-#'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
+#'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3.
 #' @seealso [mixlr()], [ncpost()], [semilr()].
 #' @examples

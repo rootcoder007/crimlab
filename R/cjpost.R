@@ -83,7 +83,7 @@
 #'   Errors: counts that are not whole numbers from 0, `x` above `n`,
 #'   non-positive prior parameters, `level` outside (0, 1).
 #' @references
-#'   Banks, D. and Tackett, M. (2021). Bayesian methods and forensic
+#'   Banks, D. and Tackett, M. (2020). Bayesian methods and forensic
 #'   inference. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, chapter 3, sections 3.2.1
 #'   and 3.2.2, Figures 3.1 and 3.2. Chapman and Hall/CRC, Boca Raton.

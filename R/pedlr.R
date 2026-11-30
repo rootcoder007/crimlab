@@ -148,7 +148,7 @@
 #'   *Forensic Science International: Genetics*, 23, 217-225.
 #'   \doi{10.1016/j.fsigen.2016.04.005}
 #'
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
 #' @seealso [kinidx()] and [patidx()] for single relationships, [lrpost()]

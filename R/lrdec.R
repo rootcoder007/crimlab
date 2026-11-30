@@ -80,7 +80,7 @@
 #'
 #'   Errors: values out of range; `alpha` not below `astar`.
 #' @references
-#'   Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In
+#'   Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1,
 #'   Tables 5.3 and 5.4. Chapman and Hall/CRC, Boca Raton.

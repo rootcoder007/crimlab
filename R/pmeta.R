@@ -88,7 +88,7 @@
 #'   `"dl"` with `w`; `mod` not one row per study; a design with no
 #'   residual degree of freedom for `test = "F"`.
 #' @references
-#'   Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+#'   Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
 #'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 21, section 21.8, Tables 21.4 and 21.5. Chapman
