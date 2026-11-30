@@ -54253,7 +54253,8 @@ def webip(X: Any, D: Any, mass: Any = None, maxit: Any = 1000, tol: Any = 1e-10)
     return jcall("webip", X=X, D=D, mass=mass, maxit=maxit, tol=tol)
 
 
-def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None) -> Any:
+def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None, unit: Any = False,
+           maxit: Any = 500, tol: Any = 1e-10) -> Any:
     """Vector model of unfolding.
 
     The arguments and the result are those of R's ``vecunf()``: see its help
@@ -54264,5 +54265,14 @@ def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None) -> Any:
     Minimise ||X Y' - P||^2: P = K Lambda L', X = (K Lambda)_[, 1:ndim], Y =
     L_[, 1:ndim]; with xs given, Y = P'X (X'X)^-1 (Tucker 1960; Borg and Groenen
     2005, section 16.2).
+
+    unit=True: rows y_j of Y of unit length (eq. 16.2). Start: the SVD fit with each
+    row of Y divided by its length (Mdpref, Chang and Carroll 1969; loss rss0);
+    then alternating least squares: X = P Y (Y'Y)^-1, y_j = argmin_(||y|| = 1)
+    ||X y - p_j||^2 = (X'X - mu_j I)^-1 X'p_j with mu_j <= lambda_min(X'X) the
+    root of sum_k g_k^2 / (lambda_k - mu)^2 = 1; stop when the loss falls by at
+    most tol times its value or after maxit steps (iter, conv). With xs only the
+    y_j step (rss0 = the unrestricted external loss).
     """
-    return jcall("vecunf", P=P, ndim=ndim, ctr=ctr, xs=xs)
+    return jcall("vecunf", P=P, ndim=ndim, ctr=ctr, xs=xs, unit=unit,
+                 maxit=maxit, tol=tol)

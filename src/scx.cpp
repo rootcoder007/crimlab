@@ -343,12 +343,96 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
 
 // --- vector model of unfolding --------------------------------------------------------
 
+namespace scx {
+
+// min over ||y|| = 1 of y'My - 2h'y (M = X'X): with M = V diag(l) V' and
+// g = V'h the minimiser is y = (M - mu I)^-1 h, mu <= l_min the root of
+// sum g_k^2 / (l_k - mu)^2 = 1 (bisection on [l_min - ||h||, l_min]); when
+// g has no weight on the smallest eigenvector and the other terms sum to at
+// most 1 at mu = l_min, that eigenvector takes the rest of the unit length.
+std::vector<double> sphls(const Mat &M, const std::vector<double> &h) {
+  const int m = M.r;
+  std::vector<double> l, g(zc(m), 0.0), y(zc(m), 0.0), c(zc(m), 0.0);
+  Mat V;
+  eigsym(M, l, V);
+  double hn = 0;
+  for (int k = 0; k < m; ++k) {
+    for (int i = 0; i < m; ++i) g[zc(k)] += V(i, k) * h[zc(i)];
+    hn += h[zc(k)] * h[zc(k)];
+  }
+  hn = std::sqrt(hn);
+  const double lm = l.back(), sc = std::max(1.0, std::fabs(l[0]));
+  auto f = [&](double mu, bool skip) {
+    double s = 0;
+    for (int k = 0; k < m; ++k) {
+      if (skip && std::fabs(l[zc(k)] - lm) <= 1e-12 * sc) continue;
+      s += g[zc(k)] * g[zc(k)] / ((l[zc(k)] - mu) * (l[zc(k)] - mu));
+    }
+    return s;
+  };
+  double wm = 0;  // the weight of h on the eigenvectors of l_min
+  for (int k = 0; k < m; ++k) {
+    if (std::fabs(l[zc(k)] - lm) <= 1e-12 * sc) wm += g[zc(k)] * g[zc(k)];
+  }
+  if (wm <= 1e-24 * std::max(1.0, hn * hn) && f(lm, true) <= 1) {
+    double s = 0;
+    int kk = m - 1;
+    for (int k = 0; k < m; ++k) {
+      if (std::fabs(l[zc(k)] - lm) <= 1e-12 * sc) {
+        kk = k;
+        continue;
+      }
+      c[zc(k)] = g[zc(k)] / (l[zc(k)] - lm);
+      s += c[zc(k)] * c[zc(k)];
+    }
+    c[zc(kk)] = std::sqrt(std::max(0.0, 1 - s));
+  } else {
+    double lo = lm - std::max(hn, 1e-300), hi = lm;
+    for (int it = 0; it < 300 && hi - lo > 1e-15 * std::max(1.0, std::fabs(lo)); ++it) {
+      const double mu = 0.5 * (lo + hi);
+      (f(mu, false) > 1 ? hi : lo) = mu;
+    }
+    for (int k = 0; k < m; ++k) c[zc(k)] = g[zc(k)] / (l[zc(k)] - lo);
+  }
+  double nn = 0;
+  for (int k = 0; k < m; ++k) {
+    for (int i = 0; i < m; ++i) y[zc(i)] += V(i, k) * c[zc(k)];
+  }
+  for (double e : y) nn += e * e;
+  nn = std::sqrt(nn);
+  for (double &e : y) e = nn > 0 ? e / nn : 0.0;
+  if (!(nn > 0)) y[0] = 1;
+  return y;
+}
+
+// Rows of Y set by sphls() against the columns of P, X fixed.
+void ystep(const Mat &P, const Mat &X, Mat &Y) {
+  const Mat M = tmul(X, X), H = tmul(P, X);  // H(j, .) = (X' p_j)'
+  std::vector<double> h(zc(X.c));
+  for (int j = 0; j < P.c; ++j) {
+    for (int q = 0; q < X.c; ++q) h[zc(q)] = H(j, q);
+    const std::vector<double> y = sphls(M, h);
+    for (int q = 0; q < X.c; ++q) Y(j, q) = y[zc(q)];
+  }
+}
+
+double vrss(const Mat &P, const Mat &X, const Mat &Y) {
+  const Mat F = mult(X, Y);
+  double s = 0;
+  for (std::size_t e = 0; e < F.v.size(); ++e) s += (F.v[e] - P.v[e]) * (F.v[e] - P.v[e]);
+  return s;
+}
+
+}  // namespace scx
+
 bool k_vecunf(const Node &a, Node &out, std::string &err) {
   Mat P, XS;
-  int nd;
-  bool ct;
+  int nd, mi;
+  bool ct, un;
+  double tl;
   if (!getm(a, "P", P, err) || !geti(a, "ndim", nd, err, 1) || !getb(a, "ctr", ct, err) ||
-      !getm(a, "xs", XS, err, false, true)) {
+      !getm(a, "xs", XS, err, false, true) || !getb(a, "unit", un, err) || !geti(a, "maxit", mi, err, 1) ||
+      !getd(a, "tol", tl, err, 0, HUGE_VAL)) {
     return false;
   }
   const int n = P.r, N = P.c;
@@ -403,11 +487,56 @@ bool k_vecunf(const Node &a, Node &out, std::string &err) {
     const Mat H = mult(X, Y);
     for (std::size_t e = 0; e < H.v.size(); ++e) rs += (H.v[e] - P.v[e]) * (H.v[e] - P.v[e]);
   }
+  double rs0 = rs;
+  int it = 0;
+  bool cv = true;
+  if (un && XS.v.empty()) {
+    // Mdpref (Chang and Carroll 1969): the SVD, then rows of Y set to unit
+    // length; then alternating least squares on (16.2)
+    for (int j = 0; j < N; ++j) {
+      double s = 0;
+      for (int q = 0; q < nd; ++q) s += Y(j, q) * Y(j, q);
+      if (!(s > 1e-24)) {
+        err = msg("column %d of `P` has no part in the first %d dimensions: its unit vector is undefined.", j + 1, nd);
+        return false;
+      }
+      for (int q = 0; q < nd; ++q) Y(j, q) /= std::sqrt(s);
+    }
+    rs0 = scx::vrss(P, X, Y);
+    double r = rs0;
+    cv = false;
+    while (it < mi && !cv) {
+      if (kutil::stop(static_cast<double>(n) * N * nd)) {
+        err.clear();
+        return false;
+      }
+      Mat Yi;
+      if (!inv(tmul(Y, Y), Yi)) {
+        err = "the unit vectors span fewer than `ndim` dimensions: lower `ndim`.";
+        return false;
+      }
+      X = mul(mul(P, Y), Yi);
+      scx::ystep(P, X, Y);
+      const double rn = scx::vrss(P, X, Y);
+      cv = r - rn <= tl * std::max(rn, 1e-300);
+      r = rn;
+      ++it;
+    }
+    rs = r;
+  } else if (un) {
+    scx::ystep(P, X, Y);
+    rs = scx::vrss(P, X, Y);
+  }
   out.add("coords", mnode(X));
   out.add("vectors", mnode(Y));
   out.add("sv", vec(sv));
   out.add("rss", num(rs));
   out.add("fit", num(1 - rs / tss));
+  if (un) {
+    out.add("rss0", num(rs0));
+    out.add("iter", ival(it));
+    out.add("conv", lgl(cv));
+  }
   return true;
 }
 

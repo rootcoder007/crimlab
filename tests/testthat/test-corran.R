@@ -145,3 +145,44 @@ test_that("vecunf() is the Eckart-Young fit of X Y'", {
   expect_error(vecunf(P, ndim = 7), "at most 6")
   expect_error(vecunf(P, xs = matrix(1, 3, 1)), "8 rows")
 })
+
+test_that("vecunf(unit = TRUE) fits unit vectors (eq. 16.2)", {
+  set.seed(12)
+  P <- matrix(rnorm(48), 8)
+  # the best unit y for fixed X, by a search over the angle (2-D)
+  ang <- function(X, p) {
+    f <- function(t) sum((X %*% c(cos(t), sin(t)) - p)^2)
+    g <- seq(0, 2 * pi, length.out = 721)
+    t0 <- g[which.min(vapply(g, f, 0))]
+    t1 <- optimize(f, t0 + c(-0.01, 0.01), tol = 1e-12)$minimum
+    c(cos(t1), sin(t1))
+  }
+  u <- vecunf(P, unit = TRUE)
+  expect_true(u$conv)
+  expect_equal(rowSums(u$vectors^2), rep(1, 6), tolerance = 1e-12)
+  for (j in 1:6) {
+    expect_equal(u$vectors[j, ], ang(u$coords, P[, j]), tolerance = 1e-6)
+  }
+  Y <- u$vectors
+  expect_equal(u$coords, P %*% Y %*% solve(crossprod(Y)), tolerance = 1e-4)
+  expect_equal(u$rss, sum((u$coords %*% t(Y) - P)^2), tolerance = 1e-10)
+  # rss0: the SVD fit with the rows of Y scaled to length 1 (Mdpref)
+  s <- svd(P)
+  Y0 <- s$v[, 1:2] / sqrt(rowSums(s$v[, 1:2]^2))
+  r0 <- sum((s$u[, 1:2] %*% diag(s$d[1:2]) %*% t(Y0) - P)^2)
+  expect_equal(u$rss0, r0, tolerance = 1e-10)
+  expect_lt(u$rss, u$rss0)
+  expect_equal(u$fit, 1 - u$rss / sum(P^2), tolerance = 1e-12)
+  # external, one dimension: y_j = sign(x'p_j)
+  x <- matrix(1:8 - 4.5, 8)
+  e <- vecunf(P, xs = x, unit = TRUE)
+  expect_equal(c(e$vectors), sign(c(crossprod(x, P))))
+  expect_equal(e$rss0, vecunf(P, xs = x)$rss, tolerance = 1e-12)
+  # external, two dimensions
+  X2 <- cbind(x, (1:8)^2 / 10)
+  e2 <- vecunf(P, xs = X2, unit = TRUE)
+  for (j in 1:6) {
+    expect_equal(e2$vectors[j, ], ang(X2, P[, j]), tolerance = 1e-6)
+  }
+  expect_null(vecunf(P)$rss0)
+})
