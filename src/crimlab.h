@@ -131,6 +131,15 @@ int clab_kinidx(const int *g1, const int *g2, const double *f, int n,
 int clab_patidx(const int *c, const int *m, const int *af, const double *f,
                 int n, double *idx);
 
+/* The same with mutation where the trio is inconsistent (Buckleton, Bright
+ * and Taylor 2016, ch. 11, pp. 386-390): c, m, af are 2n allele repeat
+ * numbers; mu, mum the paternal and maternal locus rates (n each); st[k-1]
+ * the share of k-step mutations, k = 1..nst, half each way. One mutation
+ * at most is counted; at consistent loci idx is that of clab_patidx(). */
+int clab_patmu(const double *c, const double *m, const double *af,
+               const double *f, int n, const double *mu, const double *mum,
+               const double *st, int nst, double *idx);
+
 /* Mutation matrix of a marker with na alleles: m[i na + j], the chance that
  * a parent's allele i is passed on as allele j. model 0: none (the
  * identity); 1: equal (rate split evenly over the other alleles); 2:
