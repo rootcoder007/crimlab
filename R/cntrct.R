@@ -162,20 +162,22 @@
 #' @param strata `NULL`, or the cell of each case within which cases are
 #'   assigned as if at random: labels.
 #' @param q The number of leniency groups formed in each cell: a whole
-#'   number from 2.
+#'   number from 2. Default `5`.
 #' @param minj The fewest decision-makers a cell needs for groups: `NULL`
 #'   (`q`) or a whole number from 2.
 #' @param ref `NULL` (the most lenient group), or the label of the
 #'   reference group.
 #' @param grp `NULL`, or two groups of cases (race, say): labels; the
 #'   second in sorted order is the one followed.
-#' @param bins The bins of `marg`: a whole number from 1.
+#' @param bins The bins of `marg`: a whole number from 1. Default `20`.
 #' @param w `NULL` for equal weights, or one non-negative weight per case.
-#' @param nboot The bootstrap replicates: a whole number from 0.
+#' @param nboot The bootstrap replicates: a whole number from 0. Default `0`.
 #' @param seed `NULL` (drawn from R's generator) or a whole number from 0:
 #'   the seed of the bootstrap.
 #' @param level The level of the intervals: one number in (0, 1).
+#'   Default `0.95`.
 #' @param narm `FALSE` refuses missing values; `TRUE` drops those cases.
+#'   Default `FALSE`.
 #' @return A list of class `cntrct`: `curve`, a data frame (`jail`
 #'   \eqn{x}, `release`, `crime` \eqn{C(x)}, `random`, and with `grp`
 #'   `fjail` \eqn{B(x)}); `cmp`, a data frame with a row per other group

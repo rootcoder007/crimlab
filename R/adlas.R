@@ -67,17 +67,19 @@
 #'   object (`object` for `coef()` and `predict()`).
 #' @param y The response: one number per row of `x`.
 #' @param gamma The power \eqn{\gamma}{gamma} of the adaptive weights:
-#'   one number from 0 (0: the plain lasso on these scales).
+#'   one number from 0 (0: the plain lasso on these scales). Default `1`.
 #' @param init `NULL` (least squares), or initial estimates, one per
 #'   column.
 #' @param pf `NULL`, or penalty factors, one per column, from 0 (used
 #'   instead of the adaptive weights).
 #' @param lambda `NULL`, or a decreasing path of penalties from 0.
 #' @param nlam,lmr The length of a path chosen here and the ratio of its
-#'   last to its first value (above 0).
+#'   last to its first value (above 0). Defaults `nlam = 100`, `lmr = 0.001`.
 #' @param fold 0, or the folds of cross-validation: from 2 to \eqn{n}.
-#' @param seed The seed of the folds: one whole number from 0.
+#'   Default `10`.
+#' @param seed The seed of the folds: one whole number from 0. Default `1`.
 #' @param tol,maxit The convergence threshold and the most passes.
+#'   Defaults `tol = 1e-10`, `maxit = 1e5`.
 #' @param object An `adlas` object.
 #' @param s The penalty for `coef()` and `predict()`: `"min"` or `"1se"`
 #'   (with cross-validation), or the index of a `lambda` of the path.

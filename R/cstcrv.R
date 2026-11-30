@@ -98,13 +98,13 @@
 #' @inheritParams blproj
 #' @inheritParams polval
 #' @param cost The cost of treating each row, or a score of it: one
-#'   number for every row or one per row, none negative.
+#'   number for every row or one per row, none negative. Default `1`.
 #' @param q The shares treated at which the curve is reported: above 0,
 #'   at most 1.
 #' @param nboot The half-sample replicates: a whole number, 0 for no
-#'   standard errors.
+#'   standard errors. Default `200`.
 #' @param seed The seed of the replicates; the random number state is
-#'   restored afterwards.
+#'   restored afterwards. Default `1`.
 #' @return An object of class `cstcrv`, a list: `curve`, a data frame
 #'   with a row per share: `q`, `cost` (cumulative cost per row of the
 #'   data), `cse` (its standard error), `gain` (cumulative gain per

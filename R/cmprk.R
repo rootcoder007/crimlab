@@ -158,11 +158,11 @@
 #'   ending.
 #' @param grp `NULL`, or the group of each time: labels.
 #' @param cens The label of a censored time in `cause` (`"Pending"`,
-#'   `"open"`): one value.
+#'   `"open"`): one value. Default `0`.
 #' @param w `NULL` or the number of records each row stands for:
 #'   positive numbers.
 #' @param level The confidence level: one number strictly between 0 and
-#'   1.
+#'   1. Default `0.95`.
 #' @return An object of class `cmprk`, a list: `cif`, one row per group,
 #'   cause and distinct time of the group (`grp`, `cause`, `time`,
 #'   `nrisk`, `nevent`, `cif`, `se`, `lo`, `hi`); `tot`, one row per

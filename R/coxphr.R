@@ -103,7 +103,7 @@
 #' \eqn{\exp(\hat\beta_k \pm z_{(1 + level)/2}\,
 #' \mathrm{se}_k)}{exp(beta^_k +/- z se_k)}.
 #'
-#' **Weights.** `w` multiplies each row's contribution, as
+#' Weights. `w` multiplies each row's contribution, as
 #' `survival::coxph(weights = )` does. Alone, the weights are taken as
 #' frequencies: a row of weight 3 stands for three identical records (a
 #' count of placements), and `nvar` is the variance the repeated rows
@@ -281,11 +281,11 @@
 #'   covariates 0 to use for `risk`: a data frame with the columns
 #'   `time` and `haz` (and `strata`), as `base` of a fit.
 #' @param level The confidence level of the intervals: one number
-#'   strictly between 0 and 1.
+#'   strictly between 0 and 1. Default `0.95`.
 #' @param maxit The most Newton-Raphson iterations: a whole number from
 #'   1.
 #' @param tol The relative change of the log-likelihood that ends the
-#'   iterations: one positive number.
+#'   iterations: one positive number. Default `1e-12`.
 #' @return An object of class `coxphr`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `z`, `p`, `hr`, `lo`, `hi`, the
 #'   last three the hazard ratio and its interval); `loglik`, a named

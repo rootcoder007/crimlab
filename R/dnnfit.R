@@ -15,7 +15,7 @@
 #' @param size The units of each hidden layer: whole numbers from 1.
 #' @param fam `"gaussian"`, `"binomial"` or `"multinom"`.
 #' @param act The hidden activation: `"logistic"` or `"relu"`.
-#' @param decay The weight decay \eqn{\lambda}{lambda}: from 0.
+#' @param decay The weight decay \eqn{\lambda}{lambda}: from 0. Default `0`.
 #' @param w `NULL`, or case weights, none negative.
 #' @param wts `NULL` for starting weights drawn uniformly on
 #'   \eqn{[-rang, rang]}{[-rang, rang]} by the core's generator from
@@ -23,8 +23,10 @@
 #'   (layer by layer, each a matrix with
 #'   the bias in the first row, by columns).
 #' @param rang,seed The range and seed of the starting weights.
+#'   Defaults `rang = 0.7`, `seed = 1`.
 #' @param maxit,reltol The iterations and relative tolerance of the BFGS
 #'   of [stats::optim()] (the core's copy of it).
+#'   Defaults `maxit = 200`, `reltol = 1e-8`.
 #' @param newx `NULL`, or rows to forecast, for `dnnfit()`.
 #' @param object A `dnnfit` object (for `predict()`).
 #' @inheritParams cnfprd
