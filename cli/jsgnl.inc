@@ -147,4 +147,51 @@ bool spgrm(Ctx &c, Val &out) {
   return true;
 }
 
+bool mfccx(Ctx &c, Val &out) {
+  Frm f;
+  std::vector<double> P;
+  long long nf = 0;
+  CK(spg(c, f, P, nf));
+  double J, C, o, k;
+  CK(nd(c, "nfilt", 26, J, 2));
+  CK(nd(c, "ncep", 14, C, 1));
+  CK(nd(c, "ord", 2, o, 0, 2));
+  CK(nd(c, "k", 2, k, 1));
+  if (J != std::floor(J) || C != std::floor(C) || o != std::floor(o) || k != std::floor(k) || J > 1e6 || k > 1e6) {
+    return c.fail("`nfilt`, `ncep`, `ord` and `k` must be whole numbers");
+  }
+  if (C >= J) return c.fail("`ncep` must be below `nfilt` (%d)", static_cast<int>(J));
+  double b[2] = {0, f.rate / 2};
+  if (c.has("band")) {
+    Dv bd;
+    CK(num(c, c["band"], "band", bd, 2));
+    b[0] = bd[0];
+    b[1] = bd[1];
+  }
+  if (!(b[0] >= 0) || b[0] >= b[1] || b[1] > f.rate / 2) {
+    return c.fail("`band` must be two increasing frequencies from 0 to %g Hz", f.rate / 2);
+  }
+  const int nb = f.K / 2 + 1, Ji = static_cast<int>(J), Ci = static_cast<int>(C), oi = static_cast<int>(o);
+  const int n = static_cast<int>(nf);
+  std::vector<double> cc(static_cast<std::size_t>(n) * Ci * (1 + oi)), fb(static_cast<std::size_t>(Ji) * nb),
+      lE(static_cast<std::size_t>(n) * Ji);
+  if (clab_mfccx(P.data(), n, nb, f.rate, Ji, b[0], b[1], Ci, static_cast<int>(k), oi, cc.data(), fb.data(),
+                 lE.data()) != CLAB_OK) {
+    return c.fail("the filter bank or the sizes are not valid.");
+  }
+  std::vector<double> fq(static_cast<std::size_t>(nb)), tm(static_cast<std::size_t>(n));
+  for (int q = 0; q < nb; ++q) fq[q] = q * f.rate / f.K;
+  for (int i = 0; i < n; ++i) tm[i] = (static_cast<double>(i) * f.H + (f.L - 1) / 2.0) / f.rate;
+  out = vobj();
+  put(out, "c", vmat(cc, n, Ci * (1 + oi)));
+  put(out, "time", vnums(tm));
+  put(out, "fb", vmat(fb, Ji, nb));
+  put(out, "lE", vmat(lE, n, Ji));
+  put(out, "freq", vnums(fq));
+  put(out, "band", vnums(b, 2));
+  put(out, "ord", vnum(o));
+  put(out, "k", vnum(k));
+  return true;
+}
+
 }  // namespace sg

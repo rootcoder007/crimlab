@@ -48,3 +48,26 @@ def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any
     sec. 20.2.1; Harris (1978).
     """
     return jcall("spgrm", x=x, rate=rate, wlen=wlen, step=step, pre=pre, nfft=nfft)
+
+
+def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any = 14,
+          ord: Any = 2, k: Any = 2, wlen: Any = 0.02, step: Any = 0.01, pre: Any = 0,
+          nfft: Any = None) -> Any:
+    r"""Mel-frequency cepstral coefficients with deltas and double deltas.
+
+    The arguments and the result are those of R's ``mfccx()`` for a
+    numeric signal ``x`` (framing as ``spgrm()``).
+
+    Notes
+    -----
+    Mel scale :math:`m(f) = 2595\log_{10}(1 + f/700)`; ``nfilt``
+    triangular filters :math:`H_j` with edges equally spaced in mel over
+    ``band``; :math:`E_{tj} = \log\max(\sum_k H_j(\varphi_k) P_{tk},
+    10^{-300})`; :math:`c_{tr} = \sqrt{2/J}\sum_j E_{tj}\cos(\pi r (j -
+    1/2)/J)`, :math:`r = 1..R` (:math:`c_0` dropped); deltas
+    :math:`\sum_{i=1}^k i(c_{t+i} - c_{t-i}) / (2\sum_i i^2)` with the end
+    frames repeated. Morrison et al. (2021), sec. 20.2.1-20.2.2; Davis and
+    Mermelstein (1980); Furui (1986).
+    """
+    return jcall("mfccx", x=x, rate=rate, nfilt=nfilt, band=band, ncep=ncep, ord=ord, k=k,
+                 wlen=wlen, step=step, pre=pre, nfft=nfft)

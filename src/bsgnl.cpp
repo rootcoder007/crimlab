@@ -87,4 +87,29 @@ SEXP C_clab_r_spgrm(SEXP x, SEXP len, SEXP hop, SEXP nfft, SEXP pre) {
   return out;
 }
 
+// mfccx(): P a double matrix (frames by bins) checked in R; the rest whole
+// numbers or numbers checked in R.
+SEXP C_clab_r_mfccx(SEXP P, SEXP rate, SEXP nfilt, SEXP band, SEXP ncep, SEXP k, SEXP ord) {
+  clab::who = "mfccx";
+  SEXP dm = Rf_getAttrib(P, R_DimSymbol);
+  if (TYPEOF(P) != REALSXP || TYPEOF(dm) != INTSXP || XLENGTH(dm) != 2) fail("internal: `P` must be a matrix.");
+  const int nf = INTEGER(dm)[0], nb = INTEGER(dm)[1], J = Rf_asInteger(nfilt), C = Rf_asInteger(ncep);
+  const int o = Rf_asInteger(ord);
+  SEXP cc = PROTECT(Rf_allocMatrix(REALSXP, nf, C * (1 + o)));
+  SEXP fb = PROTECT(Rf_allocMatrix(REALSXP, J, nb));
+  SEXP lE = PROTECT(Rf_allocMatrix(REALSXP, nf, J));
+  const int rc = clab_mfccx(REAL(P), nf, nb, Rf_asReal(rate), J, REAL(band)[0], REAL(band)[1], C, Rf_asInteger(k), o,
+                            REAL(cc), REAL(fb), REAL(lE));
+  if (rc == CLAB_EDOM) fail("the power spectra must be finite and not negative.");
+  if (rc != CLAB_OK) fail("the filter bank or the sizes are not valid.");
+  static const char *const nm[] = {"c", "fb", "lE", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, cc);
+  SET_VECTOR_ELT(out, 1, fb);
+  SET_VECTOR_ELT(out, 2, lE);
+  out = clab::nlist(out, nm);
+  UNPROTECT(4);
+  return out;
+}
+
 }  // extern "C"

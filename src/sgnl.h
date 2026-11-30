@@ -36,6 +36,19 @@ int clab_wavrd(const unsigned char *b, long long n, double *x, double *info, int
  * for bad sizes; CLAB_EDOM for a value that is not finite. */
 int clab_spgrm(const double *x, long long n, int len, int hop, int nfft, double pre, double *P, double *win);
 
+/* Mel-frequency cepstral coefficients from framed power spectra P (nf by
+ * nb = nfft / 2 + 1, column major, bin k at k * rate / nfft Hz). nfilt
+ * triangular filters with edges equally spaced on the mel scale
+ * m(f) = 2595 log10(1 + f / 700) from flo to fhi (fb, nfilt by nb, gets
+ * their weights); log filter energies (natural log, energies floored at
+ * 1e-300; lE, nf by nfilt); orthonormal DCT-II, coefficients 1..ncep
+ * (ncep < nfilt; c0 dropped); deltas (ord >= 1) and double deltas
+ * (ord = 2) by the regression slope over +-k frames, the end frames
+ * repeated. out: nf by ncep * (1 + ord). CLAB_EARG for bad sizes or
+ * band; CLAB_EDOM for a power that is negative or not finite. */
+int clab_mfccx(const double *P, int nf, int nb, double rate, int nfilt, double flo, double fhi, int ncep, int k,
+               int ord, double *out, double *fb, double *lE);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus
