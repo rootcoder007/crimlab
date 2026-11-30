@@ -15,6 +15,10 @@
 #' @param scale `TRUE` to standardise each column by the mean and standard
 #'   deviation of `x` before the distances (a constant column is left out).
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of `x`.
+#' @param task `NULL` (the default) to take classes for a factor, text or
+#'   logical `y` and numbers otherwise; `"class"` to take a numeric `y` as
+#'   class labels (as the command line and Python do by default for codes);
+#'   or `"numeric"` (which needs a numeric `y`).
 #' @param object A `knnfit` object.
 #' @param digits Significant digits printed.
 #' @param ... Not used.
@@ -75,27 +79,18 @@
 #' f
 #' predict(f, cbind(a = c(0.9, 0.1), b = 0.5))$prob
 #' @export
-knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL) {
+knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL, task = NULL) {
   fn <- "knnfit"
   xi <- .lrnx(x, fn, cat = FALSE)
   X <- xi$x
   n <- nrow(X)
   k <- .cknum(k, "k", fn, min = 1, max = n - 1, whole = TRUE)
   scale <- .ckflag(scale, "scale", fn)
-  num <- is.numeric(y) && !is.factor(y)
-  if (num) {
-    y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
-    if (length(y) != n) {
-      .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
-    }
-    lev <- character(0)
-    yk <- y
-  } else {
-    cl <- .lrncls(y, n, fn)
-    lev <- cl$lev
-    yk <- cl$k
-    y <- cl$k + 1L
-  }
+  yy <- .knnfity(y, n, task, fn)
+  num <- yy$num
+  y <- yy$y
+  yk <- yy$yk
+  lev <- yy$lev
   nx <- if (!is.null(newx)) .lrnnew(newx, xi, fn)
   r <- .l2k(fn, list(x = X, y = yk, task = if (num) "numeric" else "class",
                      k = k, scale = scale, newx = nx))
@@ -119,6 +114,29 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL) {
     }
   }
   .knnfit2(xi, lev, r, o)
+}
+
+#' knnfit(): the outcome read as classes or numbers by `task`.
+#' @noRd
+.knnfity <- function(y, n, task, fn) {
+  if (!is.null(task) && !identical(task, "class") &&
+        !identical(task, "numeric")) {
+    .ckstop(fn, "`task` must be \"class\" or \"numeric\"")
+  }
+  num <- is.numeric(y) && !is.factor(y)
+  if (identical(task, "numeric") && !num) {
+    .ckstop(fn, "`y` must be numbers for `task` \"numeric\"")
+  }
+  if (identical(task, "class")) num <- FALSE
+  if (num) {
+    y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
+    if (length(y) != n) {
+      .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
+    }
+    return(list(num = TRUE, y = y, yk = y, lev = character(0)))
+  }
+  cl <- .lrncls(y, n, fn)
+  list(num = FALSE, y = cl$k + 1L, yk = cl$k, lev = cl$lev)
 }
 
 #' knnfit() from here on, split off to keep it short.

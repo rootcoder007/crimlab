@@ -6,7 +6,7 @@
 \alias{print.knnfit}
 \title{k-nearest-neighbour classification and regression}
 \usage{
-knnfit(x, y, k = 5, scale = TRUE, newx = NULL)
+knnfit(x, y, k = 5, scale = TRUE, newx = NULL, task = NULL)
 
 \method{predict}{knnfit}(object, newx, ...)
 
@@ -26,6 +26,11 @@ of \code{x} less one.}
 deviation of \code{x} before the distances (a constant column is left out).}
 
 \item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of \code{x}.}
+
+\item{task}{\code{NULL} (the default) to take classes for a factor, text or
+logical \code{y} and numbers otherwise; \code{"class"} to take a numeric \code{y} as
+class labels (as the command line and Python do by default for codes);
+or \code{"numeric"} (which needs a numeric \code{y}).}
 
 \item{object}{A \code{knnfit} object.}
 
