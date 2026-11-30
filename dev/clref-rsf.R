@@ -18,3 +18,8 @@ bad("slwin", pos = 0.5, from = 0, to = 1, meth = "peak")
 # cgba()
 ok("cgba", trt = data.frame(xb = c(10, 4, 0), xa = c(3, 5, 2), pb = c(6, 3, 2), pa = c(2, 1.5, 1)), cmp = data.frame(xb = c(20, 8, 5), xa = c(9, 2, 3), pb = c(10, 4, 3), pa = c(4, 2, 1)), yrs = c(3, 1, 4, 2))
 bad("cgba", trt = data.frame(xb = 1, xa = 1, pb = 1, pa = 1), cmp = data.frame(xb = 1, xa = 1, pb = 1, pa = 1), yrs = 1:3)
+
+# shfpr()
+ok("shfpr", xb = c(9, 3, 2, 6, 1, 2, 12, 3, 1, 3, 1, 3, 4), nb = c(17, 6, 6, 17, 1, 5, 18, 12, 8, 4, 10, 10, 18), xa = c(3, 2, 2, 2, 1, 0, 3, 1, 1, 0, 2, 1, 1), na = c(3, 3, 3, 3, 2, 3, 10, 2, 1, 1, 6, 7, 1))
+ok("shfpr", xb = c(1, 2, 1, 1, 1, 2, 1), nb = rep(10, 7), xa = c(4, 2, 6, 8, 8, 3, 2), na = rep(20, 7))
+bad("shfpr", xb = 1, nb = 2, xa = 1, na = 2)
