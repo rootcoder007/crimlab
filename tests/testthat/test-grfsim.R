@@ -56,7 +56,7 @@ test_that("grfsim: ordinary kriging weights sum to one", {
 test_that("grfsim: without nugget a target at a datum reproduces it", {
   s <- gf_dat()
   s$vg$nugget <- 0
-  s$vg$model <- "gaussian"
+  s$vg$model <- "exponential"
   r <- grfsim(s$p, v = s$v, at = rbind(c(0.3, 0.3)), vgm = s$vg, nsim = 2)
   expect_equal(dim(r$sim), c(1L, 2L))
   expect_error(grfsim(s$p, v = s$v, at = s$p[1:2, ], vgm = s$vg),
