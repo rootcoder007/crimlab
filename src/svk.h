@@ -147,6 +147,10 @@ bool getv(const Node &a, const char *nm, std::vector<double> &v, std::string &er
 bool getd(const Node &a, const char *nm, double &x, std::string &err, double lo, double hi);
 bool geti(const Node &a, const char *nm, int &x, std::string &err, int lo);
 bool getb(const Node &a, const char *nm, bool &x, std::string &err);
+// The choice `nm` among ch as R's .ckarg() takes it: left out, the
+// first; else the one choice it is a unique prefix of (an exact match
+// first); refused in R's words ("must be one of ..., not ...").
+bool getch(const Node &a, const char *nm, const std::vector<std::string> &ch, std::string &v, std::string &err);
 // The column names `nm` (p strings), or x1, ..., xp when not given.
 bool getnms(const Node &a, const char *nm, int p, std::vector<std::string> &v, std::string &err);
 bool has(const Node &a, const char *nm);

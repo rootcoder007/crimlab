@@ -128,11 +128,18 @@ bool k_knnfit(const Node &a, Node &out, std::string &err) {
       return false;
     }
   }
-  if (!geti(a, "k", m.k, err, 1)) return false;
-  if (m.k > n - 1) {
-    err = msg("`k` must be one whole number from 1 to %d.", n - 1);
+  // in the words of R's checks: the range, then wholeness
+  double kd = 0;
+  if (!getd(a, "k", kd, err, -HUGE_VAL, HUGE_VAL)) return false;
+  if (!(kd >= 1 && kd <= n - 1)) {
+    err = msg("`k` must be between 1 and %d.", n - 1);
     return false;
   }
+  if (kd != std::floor(kd)) {
+    err = "`k` must be a whole number.";
+    return false;
+  }
+  m.k = static_cast<int>(kd);
   bool scale = true;
   if (has(a, "scale") && !getb(a, "scale", scale, err)) return false;
   m.ctr.assign(static_cast<std::size_t>(p), 0.0);

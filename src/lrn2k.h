@@ -37,6 +37,11 @@ inline bool ycode(const Node &a, const char *nm, int n, int &K, std::vector<int>
   }
   std::vector<int> nk(static_cast<std::size_t>(K), 0);
   for (int c : y) ++nk[static_cast<std::size_t>(c)];
+  // one class only: the words of R's check
+  if (std::count(nk.begin(), nk.end(), 0) == K - 1) {
+    err = svk::msg("`%s` is constant.", nm);
+    return false;
+  }
   if (K < 2 || *std::min_element(nk.begin(), nk.end()) == 0) {
     err = svk::msg("`%s` must hold two or more classes, each code from 0 to the largest with a row.", nm);
     return false;

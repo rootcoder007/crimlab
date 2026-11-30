@@ -112,7 +112,7 @@ bool k_svmkr(const Node &a, Node &out, std::string &err) {
   if (a.at("gamma") && !getd(a, "gamma", g, err, 1e-300, HUGE_VAL)) return false;
   const int K = static_cast<int>(lev.size()), n = x.r, p = x.c;
   if (K < 2) {
-    err = "`y` must have at least two classes.";
+    err = "`y` is constant.";
     return false;
   }
   Node m = lr2::mhead("svmkr", p, a);

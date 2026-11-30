@@ -162,7 +162,7 @@ bool k_nbfit(const Node &a, Node &out, std::string &err) {
         tab(k, o) = s / static_cast<double>(v.size());
         tab(k, o + 1) = sdv(v.data(), static_cast<int>(v.size()));
         if (!(tab(k, o + 1) > 0)) {
-          err = msg("column %d is constant in class %d.", j + 1, k);
+          err = msg("column `x%d` is constant in class %d.", j + 1, k);
           return false;
         }
       }
