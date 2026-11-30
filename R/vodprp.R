@@ -11,6 +11,12 @@
 #' time by a logistic regression with a natural cubic spline. It does
 #' not guess time zones or daylight saving: `tz` states them.
 #'
+#' @details
+#' \strong{Notation.} Stops \eqn{i} with date, clock time, group \eqn{g}
+#' and place (latitude, longitude); \eqn{D_g}, \eqn{N_g} the stops of
+#' group \eqn{g} in daylight and darkness within the window; the other
+#' symbols as above.
+#'
 #' @section Solar times:
 #' For a date with Julian day \eqn{J} at 0 h UTC and an instant \eqn{m}
 #' minutes after it, \eqn{T = (J + m / 1440 - 2451545) / 36525} Julian
