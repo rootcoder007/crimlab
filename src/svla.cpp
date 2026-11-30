@@ -872,7 +872,7 @@ const Fn table[] = {
     {"gproc", "X maxit=100 tol=1e-10 scale=TRUE", k_gproc},
     {"corran", "F", k_corran},
     {"webip", "X D mass? maxit=1000 tol=1e-10", k_webip},
-    {"vecunf", "P ndim=2 ctr=FALSE xs?", k_vecunf},
+    {"vecunf", "P ndim=2 ctr=FALSE xs? unit=FALSE maxit=500 tol=1e-10", k_vecunf},
     {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", k_addcst},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
