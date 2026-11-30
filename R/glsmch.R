@@ -131,7 +131,8 @@
 #'   optionally `delta` (default `seq(0, 0.3, by = 0.05)`), `nrep` (3),
 #'   `nsim` (10000), `wdf` (`NULL`: no Wishart draw), `tdf` (`Inf`: normal;
 #'   otherwise above 2) and `seed` (`NULL`).
-#' @return A list:
+#' @return A list of class `glsmch` (plot method: the match rates of
+#'   `sim` against `delta`, [plot.glsmch()]):
 #'   \item{tab}{Data frame by element: `elem`, `mean`, `sd`, `lo`, `hi`,
 #'     `r` (recovered mean), `out` (outside the interval). For `"astm"` the
 #'     interval is the match interval; for `"t"` and `"t2"` it is the t
@@ -186,7 +187,7 @@ glsmch <- function(k, r, nsd = 4, rsd = 0.03, mthd = c("astm", "t", "t2"),
     .gmsim(sim, ncol(d$k), mthd, nsd, rsd, level, fn)
   })
   if (mthd == "t2" && is.null(o$t2)) .ckstop(fn, o$why)
-  o[c("tab", "match", "t2", "rate")]
+  structure(o[c("tab", "match", "t2", "rate")], class = "glsmch")
 }
 
 #' The known and recovered data of glsmch() as numeric matrices (logs when

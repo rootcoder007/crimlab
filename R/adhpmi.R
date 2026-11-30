@@ -133,7 +133,8 @@
 #'   post-feeding (see the growth-curve section).
 #' @param nmax `NULL` for every step as a candidate start, or the number of
 #'   most recent steps to consider.
-#' @return For `"adh"`, a list: `adh`, a data frame of `before` (hours
+#' @return A list of class `adhpmi` (plot method [plot.adhpmi()]). For
+#'   `"adh"`: `adh`, a data frame of `before` (hours
 #'   before collection, \eqn{j \Delta}{j dt}) and `adh` (\eqn{A_j}{A_j});
 #'   `start`, the hours before collection at which each `req` is reached
 #'   (`NA` where never). For `"curve"`, a list: `start`, the estimated
@@ -175,7 +176,7 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   temp <- .cknum(temp, "temp", fn, scalar = FALSE)
   dt <- .cknum(dt, "dt", fn, positive = TRUE)
   if (method == "adh") {
-    return(.adh(temp, dt, ldt, udt, req, fn))
+    return(structure(.adh(temp, dt, ldt, udt, req, fn), class = "adhpmi"))
   }
   if (!is.logical(post) || length(post) != 1L) {
     .ckstop(fn, "`post` must be TRUE, FALSE or NA")
@@ -186,7 +187,7 @@ adhpmi <- function(temp, dt = 1, ldt = NULL, udt = Inf, req = NULL,
   }
   g <- .adcck(curv, tc, tg, temp, fn)
   y <- .cknum(y, "y", fn, scalar = FALSE)
-  .adcurve(temp, dt, g, y, post, n)
+  structure(.adcurve(temp, dt, g, y, post, n), class = "adhpmi")
 }
 
 #' Accumulated degree hours backwards from collection and the times at
