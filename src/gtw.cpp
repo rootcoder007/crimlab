@@ -27,7 +27,9 @@ inline size_t z(int i) { return static_cast<size_t>(i); }
 double sdist2(double x0, double y0, double x1, double y1, int ll) {
   if (!ll) return (x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0);
   const double p0 = y0 * rdn, p1 = y1 * rdn;
-  const double a = std::sin((p1 - p0) / 2), c = std::sin((x1 - x0) * rdn / 2);
+  // the latitudes subtracted before scaling: equal ones give 0 whether or
+  // not the compiler fuses y1 * r - y0 * r into one multiply-add
+  const double a = std::sin((y1 - y0) * rdn / 2), c = std::sin((x1 - x0) * rdn / 2);
   const double h = a * a + std::cos(p0) * std::cos(p1) * c * c;
   const double d = 2.0 * 6371.0088 * std::asin(std::sqrt(std::min(1.0, h)));
   return d * d;
