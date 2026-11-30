@@ -69111,6 +69111,167 @@ public final class Fns {
   }
 
   /**
+   * {@code plotpng()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? scale? dpi? file?; ? marks an optional one).
+   *
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String plotpng(String args) {
+    return Crimlab.jrun("plotpng", args);
+  }
+
+  /**
+   * {@code svgpng()} of the R package (arguments: svg scale? dpi? file?; ? marks an optional one).
+   *
+   * Draw an SVG plot as a PNG image.
+   *
+   * <pre>
+   * Description:
+   *
+   * Draws an SVG document of the kind 'plotsvg()' writes (the plots of
+   * the command line, Python and the other bindings) as a PNG image,
+   * with the package's own rasteriser, stroke font and PNG writer: no
+   * graphics device, font or image library is used. It is the picture
+   * crimlab plotpng gives for the same plot. In R the 'plot()' methods
+   * draw on any graphics device, so a PNG of them is had with
+   * 'grDevices::png()'; 'svgpng()' is for an SVG made elsewhere (for
+   * example by crimlab plotsvg) that is wanted as PNG.
+   *
+   * Arguments:
+   *
+   *      svg: An SVG document: one string holding it, or the path of an
+   *           '.svg' file.
+   *
+   *     file: 'NULL' (the default: the image is returned) or the path
+   *           of the PNG file to write.
+   *
+   *    scale: Image pixels per SVG pixel: one number from 0.25 to 16 (2
+   *           by default, so that text and thin lines are sharp).
+   *
+   *      dpi: 'NULL' (96 s) or the dots per inch the image states: one
+   *           number from 1 to 100000.
+   *
+   * Value:
+   *
+   * Without 'file', the PNG file as a raw vector with the attribute
+   * 'size', its width and height in pixels; with 'file', the path,
+   * invisibly, after the file is written.
+   *
+   * Setting and notation:
+   *
+   * The document has width W and height H in SVG pixels (its 'width'
+   * and 'height', else its 'viewBox'). The image has w = round(s W) by
+   * h = round(s H) pixels for the scale s; its pHYs chunk states d dots
+   * per inch (d = 96 s by default, so that the image prints at the
+   * nominal size of the SVG, an SVG pixel being 1/96 inch), stored as
+   * round(d / 0.0254) pixels per metre. Pixel (i, j) is the unit square
+   * [i, i + 1) x [j, j + 1) of the device, rows counted from the top.
+   *
+   * Coverage and compositing:
+   *
+   * A filled shape P covers pixel (i, j) with
+   *
+   *   c_ij = (1/16) sum_k |{x in [i, i + 1) : (x, j + (k + 1/2) / 16) in
+   *   P}|,
+   *
+   * the area of P in the pixel, measured exactly along 16 horizontal
+   * lines. A point is in P when its winding number is not 0
+   * ('fill-rule' nonzero, the default) or is odd (evenodd). Vertices
+   * are first rounded to 1/256 pixel and the sums are integers, so the
+   * image is the same on every platform. With the paint's opacity o,
+   * the source alpha a_s = o c_ij is put over the pixel (the "over"
+   * operator of Porter and Duff, straight alpha):
+   *
+   *   a = a_s + a_d (1 - a_s), C = (C_s a_s + C_d a_d (1 - a_s)) / a,
+   *
+   * for each colour channel C, in 8 bits, rounded. A stroke of width
+   * omega is the fill (non-zero rule) of its outline: a rectangle of
+   * width omega about each segment, a piece at each join (a disc of
+   * radius omega / 2 for round joins; the miter wedge while the miter
+   * length is at most 'stroke-miterlimit' times omega, else the bevel)
+   * and at each end (butt, round or square caps), after a dash pattern
+   * has cut the line. Text is drawn in a stroke font of the package's
+   * own: centre lines of ASCII 32 to 126, Latin-1 (U+00A0 to U+00FF),
+   * Latin Extended-A (U+0100 to U+017F), the Greek alphabet (U+0391 to
+   * U+03C9), spaces, dashes, typographic quotes, bullet, ellipsis, per
+   * mille, euro, arrows, superscript and subscript digits and the
+   * common mathematical signs, stroked with round ends at width 0.08 f
+   * for the font size f (0.13 f bold, each glyph then 0.05 f wider),
+   * cap height 10 f / 14. An accented letter is its base letter with a
+   * mark, at the base's width ("e" with an acute accent sets as wide as
+   * "e"); any other character, and each ill-formed UTF-8 sequence
+   * (Unicode's maximal subparts: overlong forms, surrogates, values
+   * over U+10FFFF, truncated tails), is an open box.
+   *
+   * Algorithm:
+   *
+   * The document is read as XML (comments, processing instructions and
+   * entities handled) and drawn element by element in document order:
+   * the fill, then the stroke. The PNG has 8-bit RGB pixels when every
+   * pixel is opaque, RGBA otherwise; each row takes the filter (None,
+   * Sub, Up, Paeth) of least sum |b| over its filtered bytes read as
+   * signed; the zlib stream is one DEFLATE block of fixed Huffman codes
+   * with greedy LZ77 matches (3 to 258 bytes, up to 32768 back, hash
+   * chains searched 64 deep), closed by its Adler-32; every chunk has
+   * its CRC-32. Cost O(16 h e) for a shape of e edges over h rows, plus
+   * O(64 w h) to compress.
+   *
+   * What is read, and what is not:
+   *
+   * Elements 'svg', 'g', 'a', 'clipPath' (of 'rect's: their bounding
+   * box), 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
+   * 'path' (commands M, L, H, V, Z and their relative forms) and 'text'
+   * (with 'tspan' content), with the attributes 'fill', 'stroke',
+   * 'fill-opacity', 'stroke-opacity', 'opacity', 'fill-rule',
+   * 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset',
+   * 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit',
+   * 'font-size', 'font-weight', 'text-anchor', 'transform',
+   * 'clip-path', also inside 'style'; colours #rgb, #rrggbb, 'none',
+   * 'black', 'white', 'grey'; '&lt;style&gt;' sheets of rules whose selectors
+   * are '*', an element name or '.class' (and lists of them), applied
+   * to the elements after the sheet by CSS specificity (attributes,
+   * '*', names, classes, then 'style'). Not read: curves (C, Q, S, T,
+   * A: the path ends there), gradients, patterns, masks, filters,
+   * images, other CSS selectors and &#64;-rules (a dark-scheme '&#64;media'
+   * block: the light scheme is drawn), fonts (every font family is the
+   * stroke font), group opacity as a layer (it multiplies the opacity
+   * of each element), kerning. The result is therefore close to, not
+   * identical with, what a browser draws with its fonts: lines, areas,
+   * points and colours match; text has the same place, anchor, size and
+   * rotation in another typeface. An unreadable attribute is left at
+   * its default, as SVG asks.
+   *
+   * References:
+   *
+   * Porter, T. and Duff, T. (1984). Compositing digital images.
+   * _Computer Graphics_ 18(3), 253-259.
+   *
+   * Deutsch, P. and Gailly, J.-L. (1996). _ZLIB Compressed Data Format
+   * Specification version 3.3_. RFC 1950.
+   * &lt;https://doi.org/10.17487/RFC1950&gt;
+   *
+   * Deutsch, P. (1996). _DEFLATE Compressed Data Format Specification
+   * version 1.3_. RFC 1951. &lt;https://doi.org/10.17487/RFC1951&gt;
+   *
+   * Boutell, T. et al. (1997). _PNG (Portable Network Graphics)
+   * Specification, Version 1.0_. RFC 2083.
+   * &lt;https://doi.org/10.17487/RFC2083&gt;
+   *
+   * See Also:
+   *
+   * 'pngrd()' reads the image back; 'grDevices::png()' for the plots R
+   * draws.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String svgpng(String args) {
+    return Crimlab.jrun("svgpng", args);
+  }
+
+  /**
    * {@code rvwtim()} of the R package (arguments: days first due by? cuts? level?; ? marks an optional one).
    *
    * Was the review held, and in time?.
