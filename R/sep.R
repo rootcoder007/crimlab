@@ -388,10 +388,12 @@ spbias <- function(d, b, ub = -10) {
 #'   [lerprc()].
 #' @param pop `NULL` for 1000 per patch, or the populations (positive, at
 #'   least `i0`).
-#' @param beta,gamma The transmission and recovery rates: numbers from 0.
+#' @param beta,gamma The transmission and recovery rates: numbers from 0
+#'   (defaults 0.5 and 0.2).
 #' @param kappa The share of the pressure from neighbours: from 0 to 1
 #'   (default 0.1).
-#' @param tmax,dt The horizon and the step: positive; at most 1e6 steps.
+#' @param tmax,dt The horizon and the step: positive; at most 1e6 steps
+#'   (defaults 100 and 0.1).
 #' @return A list of class `spsir`: `attack` (the final attack rate, `sum
 #'   R / sum N`), `r0` (`beta / gamma`), `t` (the times) and `S`, `I`, `R`
 #'   (matrices: a row per time, a column per patch).

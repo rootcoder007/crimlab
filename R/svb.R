@@ -462,10 +462,13 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @param thin Keep every `thin`-th sweep (default 1).
 #' @param tau2 The evolution variance (its start when estimated). Default 1.
 #' @param c0,d0 The inverse-gamma prior of \eqn{\tau^2}{tau^2}, held at `tau2`
-#'   unless both are positive.
-#' @param e0,E0 The prior mean and variance of the first ideal point.
-#' @param a0,A0 The prior mean and precision of \eqn{\alpha}{alpha}.
-#' @param b0,B0 The prior mean and precision of \eqn{\beta}{beta}.
+#'   unless both are positive (default -1 each).
+#' @param e0,E0 The prior mean and variance of the first ideal point
+#'   (defaults 0 and 1).
+#' @param a0,A0 The prior mean and precision of \eqn{\alpha}{alpha}
+#'   (defaults 0 and 0.1).
+#' @param b0,B0 The prior mean and precision of \eqn{\beta}{beta}
+#'   (defaults 0 and 0.1).
 #' @param anchor `NULL` (the largest first principal component score) or
 #'   the row kept on the positive side.
 #' @details
