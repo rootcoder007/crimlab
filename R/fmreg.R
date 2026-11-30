@@ -156,6 +156,7 @@ print.fmreg <- function(x, ...) {
 #' @rdname fmreg
 #' @export
 plot.fmreg <- function(x, ...) {
+  .pck(x, "fmreg", "a")
   op <- graphics::par(mfrow = c(1, 3), mar = c(1, 1, 2, 1))
   on.exit(graphics::par(op))
   .shimg(x$a, main = "a", ...)

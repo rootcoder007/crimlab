@@ -112,6 +112,7 @@ print.phcorr <- function(x, ...) {
 #' @rdname phcorr
 #' @export
 plot.phcorr <- function(x, ...) {
+  .pck(x, "phcorr", "dim")
   H <- x$dim[1]
   W <- x$dim[2]
   ri <- c((H / 2 + 1):H, 1:(H / 2))

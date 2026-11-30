@@ -80,6 +80,7 @@ print.pnmrd <- function(x, ...) {
 #' @rdname pnmrd
 #' @export
 plot.pnmrd <- function(x, ...) {
+  .pck(x, "pnmrd", "img")
   .shimg(x$img, ...)
   invisible(x)
 }

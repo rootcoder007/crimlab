@@ -115,6 +115,7 @@ print.cepnm <- function(x, ...) {
 #' @param dim The dimension (column) to draw.
 #' @export
 plot.cepnm <- function(x, dim = 1, ...) {
+  .pck(x, "cepnm", "x")
   dim <- .cknum(dim, "dim", "plot.cepnm", whole = TRUE, min = 1,
                 max = ncol(x$x))
   op <- graphics::par(mfrow = c(1, 2))

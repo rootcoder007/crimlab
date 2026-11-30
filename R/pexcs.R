@@ -198,6 +198,7 @@ print.pexcs <- function(x, ...) {
 
 #' @export
 plot.pexcs <- function(x, ...) {
+  .pck(x, "pexcs", "tab")
   t <- x$tab[!is.na(x$tab$prob), ]
   t <- t[order(t$prob), ]
   op <- graphics::par(mar = c(4, 6, 2, 1))

@@ -125,6 +125,7 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
 
 #' @export
 plot.safbc <- function(x, ...) {
+  .pck(x, "safbc", "cost")
   o <- order(x$cost)
   graphics::plot(x$cost[o], x$pvb[o], type = "b", log = "xy",
                  xlab = "present cost", ylab = "present value of benefits",

@@ -123,6 +123,7 @@ print.cldfr <- function(x, ...) {
 #' @rdname cldfr
 #' @export
 plot.cldfr <- function(x, ...) {
+  .pck(x, "cldfr", "spk")
   g <- as.integer(factor(x$spk))
   if (ncol(x$z) < 2L) {
     graphics::plot(x$z[, 1], g, pch = g, xlab = "function 1",

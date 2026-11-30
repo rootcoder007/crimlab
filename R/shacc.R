@@ -127,6 +127,7 @@ print.shacc <- function(x, ...) {
 #' @rdname shacc
 #' @export
 plot.shacc <- function(x, ...) {
+  .pck(x, "shacc", "lab")
   z <- (x$lab > 0) + 0
   if (nrow(x$acc)) {
     t <- match(x$acc$type, c("missing", "excess"))

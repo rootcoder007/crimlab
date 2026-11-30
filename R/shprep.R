@@ -132,6 +132,7 @@ print.shprep <- function(x, ...) {
 #' @rdname shprep
 #' @export
 plot.shprep <- function(x, ...) {
+  .pck(x, "shprep", "orig")
   op <- graphics::par(mfrow = c(1, 2), mar = c(1, 1, 2, 1))
   on.exit(graphics::par(op))
   .shimg(x$orig, main = "original", ...)

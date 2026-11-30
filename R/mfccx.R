@@ -140,6 +140,7 @@ print.mfccx <- function(x, ...) {
 #' @rdname mfccx
 #' @export
 plot.mfccx <- function(x, ...) {
+  .pck(x, "mfccx", "c")
   nc <- ncol(x$c)
   graphics::image(x$time, seq_len(nc), x$c, xlab = "time (s)",
                   ylab = "coefficient", yaxt = "n", ...)

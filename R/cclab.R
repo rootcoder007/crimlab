@@ -96,6 +96,7 @@ print.cclab <- function(x, ...) {
 #' @rdname cclab
 #' @export
 plot.cclab <- function(x, ...) {
+  .pck(x, "cclab", "reg")
   k <- nrow(x$reg)
   .shimg(x$lab, col = c("black", grDevices::hcl.colors(max(k, 1L))), ...)
   if (k) {

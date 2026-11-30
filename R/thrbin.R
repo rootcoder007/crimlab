@@ -92,6 +92,7 @@ print.thrbin <- function(x, ...) {
 #' @rdname thrbin
 #' @export
 plot.thrbin <- function(x, ...) {
+  .pck(x, "thrbin", "img")
   op <- graphics::par(mfrow = c(1, 2))
   on.exit(graphics::par(op))
   .shimg(x$img + 0, col = c("black", "white"), ...)
