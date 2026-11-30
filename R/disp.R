@@ -43,6 +43,17 @@
 #' restriction to the inter-twilight window (Grogger and Ridgeway 2006)
 #' are not done here: they come before the counts (see [vodprp()]).
 #'
+#' @section Setting and notation:
+#' Groups \eqn{g}{g} with stops \eqn{D_g}{D_g} (daylight) and
+#' \eqn{N_g}{N_g} (darkness), reference \eqn{r}{r}, exposure shifts
+#' \eqn{\sigma_g}{sigma_g}; \eqn{\alpha = 1 -}{alpha = 1 -} `level`.
+#'
+#' @section Algorithm:
+#' Closed forms per group: the ratio, `adj`, the shares, and with `level`
+#' Woolf's standard error, the interval
+#' \eqn{\exp(\log \mathrm{ratio}_g \pm z_{1-\alpha/2}
+#' \widehat{\mathrm{se}}_g)}{exp(log ratio_g +- z se_g)} and the Wald p.
+#'
 #' @param day Stops by group in daylight: non-negative numbers, as a numeric
 #'   vector, a 1-d table, a list of single numbers or a one-row data frame.
 #'   With `night` left out, one table of groups by stops: a matrix, 2-d table
@@ -128,6 +139,23 @@ vodtst <- function(day, night = NULL, ref = 1, shift = NULL, level = NULL) {
 #'   OR,}{s a + (1 - s) b = q,  (a / (1 - a)) / (b / (1 - b)) = OR,}
 #' and `rr` is \eqn{a / b}.
 #'
+#' @section Setting and notation:
+#' \eqn{OR}{OR}, \eqn{q}{q}, \eqn{s}{s}, \eqn{a}{a}, \eqn{b}{b} as above;
+#' \eqn{c = OR - 1}{c = OR - 1}, \eqn{t = 1 - s}{t = 1 - s}.
+#'
+#' @section Algorithm:
+#' With \eqn{a = OR\, b / (1 + c b)}{a = OR b / (1 + c b)}, the rate
+#' equation becomes the quadratic \eqn{t c b^2 + (1 + s c - q c) b - q =
+#' 0}{t c b^2 + (1 + s c - q c) b - q = 0}, negative at 0 and positive at
+#' 1, so it has one root in (0, 1), taken in a form free of cancellation;
+#' an \eqn{OR < 1}{OR < 1} is solved as \eqn{1 / OR}{1 / OR} with the groups
+#' exchanged. Closed form.
+#'
+#' @section Assumptions:
+#' The odds ratio is the marginal (unadjusted) one of this population and
+#' the rate and share are exact; an odds ratio adjusted for covariates
+#' converts only approximately.
+#'
 #' @param or The odds ratio: one positive number.
 #' @param rate The overall rate of the outcome, strictly between 0 and 1.
 #' @param share The exposed share of the population, strictly between 0 and 1.
@@ -157,6 +185,19 @@ orrisk <- function(or, rate, share) {
 #' The outcome test and the threshold test are rows 7 and 8 of the summary of
 #' tests in Barocas, Hardt and Narayanan (2023, Table 7.1), which notes
 #' infra-marginality as the limit of the first.
+#'
+#' @section Setting and notation:
+#' Members \eqn{i}{i} of one group with chance of guilt \eqn{q_i}{q_i},
+#' weight \eqn{w_i}{w_i} (1 by default), threshold \eqn{t}{t}.
+#'
+#' @section Algorithm:
+#' Weighted sums over \eqn{q_i > t}{q_i > t}; closed form (`hit` is `NaN`
+#' when nobody is searched).
+#'
+#' @section Assumptions:
+#' Officers search exactly when the chance of guilt exceeds \eqn{t}{t}
+#' and the chances are known: the function shows what follows from that
+#' model, it estimates nothing.
 #'
 #' @param q The chances of guilt in the group: numbers in the interval 0 to 1.
 #' @param t The search threshold: one number.
@@ -201,6 +242,19 @@ outtst <- function(q, t, w = NULL) {
 #' Which benchmark (residents, contacts) is right is a question the
 #' arithmetic does not settle.
 #'
+#' @section Setting and notation:
+#' Groups \eqn{g}{g}, reference \eqn{r}{r}, \eqn{P_g, C_g, F_g}{P_g, C_g,
+#' F_g} as above.
+#'
+#' @section Algorithm:
+#' Three ratios per group, each against the reference; the product
+#' identity holds exactly. Closed forms.
+#'
+#' @section Assumptions:
+#' The contact benchmark is itself the outcome of policing: a disparity
+#' in contacts may be the disparity of interest, so the force-per-contact
+#' ratio can understate it.
+#'
 #' @param pop Residents by group: positive numbers, as a numeric vector, a
 #'   1-d table, a list of single numbers or a one-row data frame.
 #' @param contact Police contacts by group: positive numbers, in the forms of
@@ -236,6 +290,21 @@ dspbm <- function(pop, contact, force, ref = 1) {
 #' \eqn{y_{ab} / P_a}{y_ab / P_a} per offender and \eqn{y_{ab} /
 #' E_{ab}}{y_ab / E_ab} per pair, and `ratio` is the rate per pair over the
 #' pooled \eqn{\sum y / \sum E}{sum y / sum E}.
+#'
+#' @section Setting and notation:
+#' Groups \eqn{a, b}{a, b}, \eqn{y_{ab}}{y_ab}, \eqn{P_a}{P_a},
+#' \eqn{E_{ab}}{E_ab} as above; `nulloff` is \eqn{(\sum y / \sum E)
+#' P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random
+#' mixing.
+#'
+#' @section Algorithm:
+#' Closed forms over the \eqn{K^2}{K^2} dyads, rows matched to `pop` by
+#' name when named.
+#'
+#' @section Assumptions:
+#' Random mixing (every offender-victim pair equally likely to meet) is
+#' the null; real contact follows residence and routine, so a ratio above
+#' 1 measures departure from random mixing, not preference.
 #'
 #' @param count A square matrix (or 2-d table) of offence counts, offending
 #'   group in rows and victim group in columns: non-negative numbers. When
