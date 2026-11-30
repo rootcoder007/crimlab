@@ -658,7 +658,7 @@ test_that("dynprb: the fit is glmer's random-intercept probit", {
   expect_s3_class(r, "dynprb")
   expect_identical(r$coef$term,
                    c("lag", "x", "(Intercept)", "y0", "m.x", "sigma"))
-  # lme4::glmer(y ~ lag + x + y0 + mx + (1 | id), binomial("probit"),
+  # lme4's glmer(y ~ lag + x + y0 + mx + (1 | id), binomial("probit"),
   # nAGQ = 12), three optimisers agreeing to 2e-5
   expect_equal(r$coef$est, c(0.433307060486581, -0.498546203890615,
                              -0.824921498502049, 0.766082877860971,
@@ -1112,7 +1112,7 @@ test_that("coxphr: score residuals, sandwich and the test of PH by hand", {
 
 test_that("coxphr: absolute risk at given times and covariates", {
   r <- coxphr(cxt, cxe, cxx, at = c(5, 8), newx = data.frame(x = 1, a = 30))
-  # survival::basehaz(centered = FALSE) and 1 - survfit(newdata)$surv
+  # survival's basehaz(centered = FALSE) and 1 - survfit(newdata)$surv
   expect_equal(r$base$haz[c(3, 5)], c(612.203537927987, 4122.63272456315),
                tolerance = 1e-9)
   expect_equal(r$risk$risk, c(0.1699526506, 0.7147461210),

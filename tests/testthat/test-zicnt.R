@@ -10,7 +10,7 @@ zidat <- function() {
 
 test_that("zicnt reproduces pscl fits (values from pscl 1.5)", {
   d <- zidat()
-  # pscl::zeroinfl / hurdle(y ~ x1 | z1, dist = ...), coef then SEs
+  # pscl's zeroinfl / hurdle(y ~ x1 | z1, dist = ...), coef then SEs
   ref <- list(
     poisson.zi = c(0.510747, 0.634611, -0.152390, 1.259900,
                    0.178827, 0.277707, 0.305120, 0.563996, -253.952854),

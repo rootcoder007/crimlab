@@ -46,7 +46,7 @@ test_that("policing results agree with rmorie", {
   ref <- refget("pol")
   y <- c(A = 300, B = 100, C = 50)
   m <- c(A = 1000, B = 1000, C = 400)
-  # rmorie::morie_disparity_exposure_bounds(y, m, gamma = 1.5,
+  # rmorie's morie_disparity_exposure_bounds(y, m, gamma = 1.5,
   #   reference = "B")
   o <- ref$exb
   d <- expbnd(y, m, 1.5, ref = "B")
@@ -57,7 +57,7 @@ test_that("policing results agree with rmorie", {
   expect_equal(d[["rhi"]], o$rhi, tolerance = 1e-14)
   expect_identical(d[["sign"]] != 0, o$dir)
 
-  # from rmorie::morie_misclassified_rd(0.3, 0.1, 0.4, 0.8, 0.9)
+  # from rmorie's morie_misclassified_rd(0.3, 0.1, 0.4, 0.8, 0.9)
   d <- misrd(0.3, 0.1, 0.4, 0.8, 0.9)
   expect_equal(d[["measured"]], ref$mis$measured, tolerance = 1e-14)
   expect_equal(d[["factor"]], ref$mis$factor, tolerance = 1e-14)
@@ -67,7 +67,7 @@ test_that("policing results agree with rmorie", {
   x1 <- rpois(300, mu)
   x2 <- rpois(300, mu)
   cut <- quantile(x1, 0.8, names = FALSE)
-  # from rmorie::morie_regression_to_mean(x1, x2, cut)
+  # from rmorie's morie_regression_to_mean(x1, x2, cut)
   o <- ref$rtm
   expect_equal(c(sum(mu), sum(x1), sum(x2)), o$inp, tolerance = 1e-12,
                info = "inputs changed")

@@ -1,12 +1,12 @@
 # DBSCAN. The kernel is checked by hand in src/t_hot.cpp; here the binding
-# against dbscan::dbscan(), stored.
+# against dbscan's dbscan(), stored.
 
 test_that("clusters are those of dbscan's dbscan()", {
   set.seed(62)
   q <- rbind(cbind(rnorm(15, 0, 0.3), rnorm(15, 0, 0.3)),
              cbind(rnorm(15, 2, 0.3), rnorm(15, 1, 0.3)),
              cbind(runif(10, -1, 3), runif(10, -1, 2)))
-  # dbscan 1.2.5: dbscan::dbscan(q, eps = 0.4, minPts = 4)$cluster and
+  # dbscan 1.2.5: dbscan's dbscan(q, eps = 0.4, minPts = 4)$cluster and
   # with borderPoints = FALSE
   ref <- c(1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L,
            2L, 2L, 2L, 0L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 0L,

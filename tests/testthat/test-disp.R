@@ -130,12 +130,12 @@ test_that("results agree with rmorie", {
   ref <- refget("disp")
   day <- c(w = 600, b = 400)
   night <- c(w = 700, b = 300)
-  # from rmorie::morie_veil_of_darkness(day, night)
+  # from rmorie's morie_veil_of_darkness(day, night)
   v <- vodtst(day, night)
   expect_equal(v[["ratio"]], ref$vod$ratio, tolerance = 1e-14)
   expect_equal(v[["shday"]], ref$vod$shday, tolerance = 1e-14)
 
-  # from rmorie::morie_relative_risk_from_or(3, 0.4, 0.5)[["risks"]]
+  # from rmorie's morie_relative_risk_from_or(3, 0.4, 0.5)[["risks"]]
   r <- orrisk(3, 0.4, 0.5)
   # rmorie finds the root numerically; the closed form here is the reference
   expect_equal(unname(r[c("exposed", "unexposed", "rr")]), ref$orr,
@@ -143,7 +143,7 @@ test_that("results agree with rmorie", {
 
   g <- list(A = list(q = c(0.3, 0.9), w = c(1, 1), t = 0.5),
             B = list(q = 0.9, w = 1, t = 0.2))
-  # from rmorie::morie_outcome_test(g)
+  # from rmorie's morie_outcome_test(g)
   m <- ref$out
   for (k in seq_along(g)) {
     o <- outtst(g[[k]][["q"]], g[[k]][["t"]], g[[k]][["w"]])
@@ -154,14 +154,14 @@ test_that("results agree with rmorie", {
   pop <- c(a = 9000, b = 1000)
   con <- c(a = 900, b = 300)
   frc <- c(a = 9, b = 6)
-  # from rmorie::morie_disparity_benchmark(pop, con, frc, reference = "a")
+  # from rmorie's morie_disparity_benchmark(pop, con, frc, reference = "a")
   d <- dspbm(pop, con, frc)
   expect_equal(d[["cd"]], ref$bm$cd, tolerance = 1e-14)
   expect_equal(d[["fd"]], ref$bm$fd, tolerance = 1e-14)
   expect_equal(d[["rd"]], ref$bm$rd, tolerance = 1e-14)
 
   pop <- c(A = 80000, B = 20000)
-  # rmorie::morie_interracial_rates(c(A_on_A = 900, B_on_A = 200,
+  # rmorie's morie_interracial_rates(c(A_on_A = 900, B_on_A = 200,
   #   A_on_B = 120, B_on_B = 300), pop)
   m <- ref$dy
   d <- dyadrt(matrix(c(900, 200, 120, 300), 2), pop)

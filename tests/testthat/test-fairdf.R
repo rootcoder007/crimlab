@@ -101,7 +101,7 @@ test_that("the values agree with the earlier package's", {
   expect_equal(r$sum[["eo"]], ref$eo$value, tolerance = 1e-14)
   expect_equal(t$aod, unname(ref$aod$aod[t$group]), tolerance = 1e-14)
   expect_equal(r$sum[["aod"]], ref$aod$value, tolerance = 1e-14)
-  # the ratios of rmorie::morie_fairness_disparate_impact(d$p, d$g,
+  # the ratios of rmorie's morie_fairness_disparate_impact(d$p, d$g,
   # privileged = "A"), stored in ref/fairdf.txt by dev/ref/fairdf.R
   di <- refget("fairdf")
   expect_equal(c(sum(d$y), sum(d$p)), di$inp, tolerance = 1e-12,

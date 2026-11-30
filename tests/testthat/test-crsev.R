@@ -32,7 +32,7 @@ test_that("crsev() sums weighted counts per unit and period", {
 })
 
 test_that("crsev() reproduces the worked example and its options", {
-  # rmorie::CrimeSeverityIndex(rbind(c(10, 2), c(8, 3)), c(1, 50),
+  # rmorie's CrimeSeverityIndex(rbind(c(10, 2), c(8, 3)), c(1, 50),
   # c(1000, 1000))$index is 100 and 143.6364 (158 / 110 * 100)
   r <- crsev(
     c(10, 2, 8, 3),

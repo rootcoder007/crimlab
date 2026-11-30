@@ -1,4 +1,4 @@
-# The reference values are those of survey::svychisq() (survey 4.5) on
+# The reference values are those of survey's svychisq() (survey 4.5) on
 # these data: its "Chisq" p-value, which divides Pearson's statistic by
 # the mean design effect, and its "F" statistic and degrees of freedom,
 # with chisq.test() on svytable(Ntotal = 60) for Pearson's statistic.

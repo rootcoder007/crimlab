@@ -303,7 +303,7 @@ test_that("distance functions refuse what they cannot use", {
 #' @srrstats {SP2.3} Points written to a GeoPackage and read back by sf
 #'   are taken as input (the objects sf made are stored with the tests).
 #' @srrstats {SP2.2b} Results go back to sf: projected points become sf
-#'   points with sf::st_as_sf() (its coordinates stored).
+#'   points with sf's st_as_sf() (its coordinates stored).
 #' @noRd
 test_that("sf points go in, with their CRS checked against lonlat", {
   set.seed(10)
