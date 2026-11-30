@@ -5,9 +5,9 @@
 #' shoeprint preprocessing of Wiesner, Kaplan-Damary, Eltzner and
 #' Huckemann (2021, sec. 17.7.1), which starts by converting the image to
 #' grey scale. The file is read on this machine only; nothing is sent
-#' anywhere. PNG, JPEG and TIFF are not decoded (crimlab has no decoder for
-#' them and takes no dependency): convert such images to PGM with any
-#' image tool, or pass a numeric matrix to [shprep()] directly.
+#' anywhere. PNG files are read by [pngrd()]; JPEG and TIFF are not
+#' decoded (crimlab takes no dependency): convert them to PNG or PGM with
+#' any image tool, or pass a numeric matrix to [shprep()] directly.
 #'
 #' @section Setting and notation:
 #' A file of width \eqn{w}{w}, height \eqn{h}{h} and maximum value
@@ -43,7 +43,7 @@
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section
 #'   17.7.1.
-#' @seealso [shprep()], [thrbin()]
+#' @seealso [pngrd()], [shprep()], [thrbin()]
 #' @examples
 #' f <- tempfile(fileext = ".pgm")
 #' m <- outer(1:20, 1:30, function(i, j) 255 * ((i + j) %% 7 < 3))
