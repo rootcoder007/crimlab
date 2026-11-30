@@ -986,10 +986,23 @@ inline Vec split(const Vec &x, std::size_t n, std::size_t m, std::size_t &n2) {
   return o;
 }
 // Rank-normalised values (.lanzs()).
+// Values within 1e-12 of the largest magnitude of one another share their
+// average rank (.lanzs()): the folded draws of the two middle draws are
+// equal in exact arithmetic and differ by rounding.
 inline Vec zs(const Vec &x) {
   const std::size_t N = x.size();
   Vec r(N);
-  clab_midrk(x.data(), sat<int>(N), r.data());
+  std::vector<std::size_t> o(N);
+  for (std::size_t q = 0; q < N; ++q) o[q] = q;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return x[a] < x[b]; });
+  double mx = 0;
+  for (double e : x) mx = std::fmax(mx, std::fabs(e));
+  for (std::size_t a = 0; a < N;) {
+    std::size_t b = a + 1;
+    while (b < N && x[o[b]] - x[o[b - 1]] <= 1e-12 * mx) ++b;
+    for (std::size_t q = a; q < b; ++q) r[o[q]] = (static_cast<double>(a + b) + 1) / 2;
+    a = b;
+  }
   for (std::size_t q = 0; q < N; ++q) r[q] = clab_qnorm((r[q] - 3.0 / 8) / (static_cast<double>(N) - 2 * 3.0 / 8 + 1));
   return r;
 }
