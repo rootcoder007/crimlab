@@ -12,7 +12,17 @@
 #'   prob = n / (n + 1)),}
 #' as [stats::qnbinom()] names its parameters; its \eqn{1 - \alpha}{1 -
 #' alpha} quantile is the upper bound `ub`, and a count above it raises an
-#' alarm. An alarm says the count is unusual against its own past, a
+#' alarm (\eqn{x_t > \mathrm{ub}}{x_t > ub}, strict). Notation: counts
+#' \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{f} = `freq`; the reference
+#' set of \eqn{t} is \eqn{\{t - w, \dots, t - 1\}}{{t - w, ..., t - 1}}
+#' (with `acty`) and \eqn{\{t - i f - w, \dots, t - i f + w\}}{{t - i f
+#' - w, ..., t - i f + w}}, \eqn{i = 1, \dots, b}{i = 1, ..., b}.
+#' Algorithm: one sum per time and the negative binomial quantile, no
+#' iteration; a time whose reference set is empty or runs before the
+#' series is refused. Assumptions: the reference counts are Poisson with
+#' the same mean as \eqn{x_t} (no trend, no outbreak in the past
+#' windows); a trend or a past outbreak raises the bound.
+#' An alarm says the count is unusual against its own past, a
 #' reason to look at the records, not evidence of a cause. The same series
 #' may be
 #' calls for service, emergency visits or reported crimes of one kind.
@@ -74,6 +84,10 @@ bayout <- function(
 #' source at exactly \eqn{r} counts. This is a crude exposure measure: it
 #' ignores the distance within the buffer (see the kernel measures of the
 #' same family) and the time spent at the receptor. \eqn{O(nm)}{O(n m)}.
+#' Notation: receptors \eqn{i = 1, \dots, n}{i = 1, ..., n}, sources
+#' \eqn{j}. Algorithm: every pair once, no index, no iteration.
+#' Assumptions: exposure is where the receptor is, and every source
+#' within \eqn{r} acts alike.
 #'
 #' @inheritParams cgstat
 #' @param src The sources: a matrix or data frame of two coordinate
@@ -110,7 +124,10 @@ bufexp <- function(x, y = NULL, src, r, w = NULL, lonlat = FALSE) {
 #' normal kernel \eqn{K(u) = e^{-u^2/2} / (2\pi)}{K(u) = exp(-u^2 / 2) / (2
 #' pi)} or the quartic kernel \eqn{K(u) = \frac{3}{\pi} (1 -
 #' u^2)^2}{K(u) = 3 / pi (1 - u^2)^2} for \eqn{u < 1}, 0 beyond (Bailey
-#' and Gatrell 1995). Planar coordinates.
+#' and Gatrell 1995). Planar coordinates. Notation as in [bufexp()];
+#' algorithm: every pair once, \eqn{O(n m)}{O(n m)}, closed form;
+#' assumptions: exposure falls off with distance as the kernel says, the
+#' same in every direction. No DOI is known for the book.
 #'
 #' @inheritParams bufexp
 #' @param h The bandwidth: one positive number.
@@ -135,7 +152,12 @@ kerexp <- function(x, y = NULL, src, h, w = NULL, kern = "gaussian") {
 #'   (rho Q + (1 - rho) I), Q = D - W,}
 #' with \eqn{W} the neighbour weights, \eqn{D} the diagonal of their row
 #' sums and \eqn{Q} the Laplacian: independent effects at `rho = 0`,
-#' the intrinsic conditional autoregression at `rho = 1`.
+#' the intrinsic conditional autoregression at `rho = 1`. Notation:
+#' areas \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}, \eqn{W = (w_{ij})},
+#' \eqn{D = \mathrm{diag}(\sum_j w_{ij})}{D = diag(rowSums(W))}.
+#' Algorithm: the dense matrix written out, \eqn{O(n^2)}{O(n^2)}.
+#' Assumptions: symmetric weights (the Laplacian is then positive
+#' semi-definite and the precision positive definite for `rho < 1`).
 #'
 #' @param w The neighbours: [spwt()]'s list, an spdep `listw` or an
 #'   `n x n` matrix of weights from 0 (its non-zero entries off the
@@ -169,7 +191,14 @@ lerprc <- function(w, rho, tau = 1) {
 #' of the area effects
 #' \deqn{\frac{1}{\tau}\left((1 - \phi) I + \phi \frac{G}{s}\right).}{((1 -
 #'   phi) I + phi G / s) / tau.} The graph must be
-#' connected and every area must have a neighbour.
+#' connected and every area must have a neighbour. Notation as in
+#' [lerprc()]. Algorithm: the eigen decomposition of \eqn{Q} by Jacobi
+#' rotations, \eqn{G = \sum_{k: \lambda_k > \mathrm{tol}\,\lambda_{\max}}
+#' \lambda_k^{-1} v_k v_k^\top}{G = sum over the eigenvalues above tol
+#' times the largest of v_k v_k' / lambda_k}, \eqn{O(n^3)}{O(n^3)}.
+#' Assumptions: symmetric weights of a connected graph (one zero
+#' eigenvalue), for which the scaling makes priors comparable across
+#' graphs.
 #'
 #' @inheritParams lerprc
 #' @param phi The share of the variance that is structured: one number from
@@ -217,6 +246,14 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #' \gamma}{logit pi_i = z_i' gamma} (`zcoef`). The coefficients describe
 #' areas, not the people in them: reading them as effects on individuals
 #' is the ecological fallacy.
+#'
+#' Notation: areas \eqn{i = 1, \dots, n}{i = 1, ..., n}, counts \eqn{y_i}.
+#' Algorithm: as above, stopped when the change of \eqn{\theta}{theta}
+#' or of the zero-inflated log-likelihood is below `tol` (relative), or
+#' after `maxit` rounds. Assumptions: the counts are independent given
+#' the covariates (no spatial dependence; [bym2sc()] and [lerprc()] give
+#' the structures that model it), the expected counts known, the log
+#' link correct.
 #'
 #' @param y The counts: numbers from 0.
 #' @param e The expected counts: positive numbers, one per count.
@@ -296,7 +333,11 @@ print.ecolrg <- function(x, ...) {
 #' a lookup: no parameter is learned here (in a model the \eqn{b_k} are
 #' trained with the network). In Graphormer the attention of node
 #' \eqn{i} to \eqn{j} is \eqn{\mathrm{softmax}_j(q_i^\top k_j / \sqrt{d_k} +
-#' B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}.
+#' B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}. Notation: nodes
+#' \eqn{i, j}, \eqn{d_{ij}}{d_ij} the hop distance, \eqn{K} the length of
+#' `b`, \eqn{u_b} = `ub`. Algorithm: one lookup per entry, \eqn{O(n^2)}.
+#' Assumptions: none; the distances are taken as given (the table is a
+#' learned quantity in a model, not estimated here).
 #'
 #' @param d The hop distances: a matrix of whole numbers from 0, `-1` for
 #'   an unreachable pair.
@@ -332,7 +373,14 @@ spbias <- function(d, b, ub = -10) {
 #' neighbours; \eqn{R_0 = \beta / \gamma}{R0 = beta / gamma}. Integrated
 #' by the classical fourth-order Runge-Kutta method in steps of `dt`. The
 #' same equations describe the spread of an outbreak of violence between
-#' neighbourhoods in contagion models.
+#' neighbourhoods in contagion models. Notation: patches \eqn{i, j},
+#' times \eqn{t = 0, \delta t, \dots}{t = 0, dt, ...} up to `tmax`.
+#' Algorithm: \eqn{\lceil t_{\max} / \delta t \rceil}{ceiling(tmax / dt)}
+#' fixed Runge-Kutta steps, no step control, \eqn{O(\text{steps} \cdot
+#' n^2)}{O(steps n^2)}; `attack` is taken at the last time. Assumptions:
+#' closed, well-mixed patches of constant size, homogeneous rates, the
+#' coupling as above; a deterministic model, with no chance extinction
+#' of a small outbreak.
 #'
 #' @param i0 The infected at time 0, one number from 0 per patch.
 #' @param w `NULL` for isolated patches, or the neighbours, as in
@@ -419,6 +467,15 @@ print.spsir <- function(x, ...) {
 #' differences, the step halved while the objective falls, until a step is below
 #' `tol` (200 iterations at most). The standard errors come from the last
 #' Hessian; the first is that of the log shape.
+#'
+#' Notation: subjects \eqn{i} with times \eqn{t_i}, events \eqn{d_i},
+#' covariates \eqn{x_i}; areas \eqn{a = 1, \dots, A}{a = 1, ..., A} with
+#' effects \eqn{u_a}; \eqn{\tau}{tau} fixed, not estimated. Assumptions:
+#' independent censoring given the covariates and the area; the Weibull
+#' (or promotion-time) form correct; the area effects smooth over
+#' neighbours as the intrinsic prior says. The standard errors are those
+#' of the penalised fit (a Laplace-type approximation), conditional on
+#' \eqn{\tau}{tau}; the model is not fitted by MCMC.
 #'
 #' @param time The times: positive numbers.
 #' @param event The events: 1 (or `TRUE`) for a failure, 0 for a censored
@@ -543,6 +600,16 @@ summary.sfcure <- function(object, ...) {
 #' it is below `tol`; `"aic"` and `"press"` (the leave-one-out prediction
 #' error) while they fall; `"r2"` while R-squared rises by `tol` or more.
 #' At least two residual degrees of freedom are kept.
+#'
+#' Notation: areas \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{H} the
+#' \eqn{n \times (n - 1)}{n x (n - 1)} Helmert basis orthogonal to
+#' \eqn{\mathbf{1}}{1}, \eqn{e_k = H v_k}{e_k = H v_k} with \eqn{v_k} an
+#' eigenvector of \eqn{H^\top \{(W + W^\top)/2\} H}{H' ((W + W') / 2)
+#' H}. Algorithm: one symmetric eigen decomposition (\eqn{O(n^3)}), then
+#' greedy forward selection, each step refitting least squares on every
+#' remaining candidate. Assumptions: a linear model with independent
+#' errors once the filter is in; the selected vectors are treated as
+#' fixed, so the standard errors after selection are optimistic.
 #'
 #' @param v The outcome: finite numbers, one per area, not all the same.
 #' @param w The neighbours, as in [lerprc()], for as many areas as `v`.
