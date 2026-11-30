@@ -133,6 +133,7 @@ int rfcls(const RfIn &in, RfOut &o) {
     // order of the draws
     std::sort(idx.begin(), idx.end());
     for (int i : idx) wt[i] = ct[i];
+    if (in.keep) o.inb.insert(o.inb.end(), ct.begin(), ct.begin() + n);
     // grow, depth first: a node is a range of idx
     one = RfMdl();
     std::fill(used.begin(), used.end(), 0);

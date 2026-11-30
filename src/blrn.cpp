@@ -175,8 +175,9 @@ SEXP C_clab_r_rfcls(SEXP x, SEXP ncat, SEXP y, SEXP K, SEXP w, SEXP strat, SEXP 
                         static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), dp(xt), nt};
   lrx::RfOut *o = held<lrx::RfOut>(&np);
   clab::kchk(lrx::rfcls(in, *o), nullptr);
-  static const char *const nm[] = {"vote", "noob", "pvote", "imp", "mdl"};
-  SEXP r = lst(5, nm, &np);
+  static const char *const nm[] = {"vote", "noob", "pvote", "imp", "mdl", "inb"};
+  SEXP r = lst(6, nm, &np);
+  if (c[6]) SET_VECTOR_ELT(r, 5, iv(o->inb, 0, &np));
   SET_VECTOR_ELT(r, 0, dm(o->vote, n, k, &np));
   SET_VECTOR_ELT(r, 1, iv(o->noob, 0, &np));
   SET_VECTOR_ELT(r, 2, dm(o->pvote, nt, k, &np));
