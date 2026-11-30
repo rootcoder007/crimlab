@@ -160,6 +160,9 @@ test_that("trajectory models agree with the likelihood written out", {
   expect_gte(f$ll, zgll(y, x, par = b + 0.2, prob = c(0.5, 0.5))$ll)
   expect_equal(f$ll, zgll(y, x, par = f$par, prob = f$prob)$ll,
                tolerance = 1e-10)
+  # post: the posteriors at the returned par and prob
+  expect_equal(f$post, zgll(y, x, par = f$par, prob = f$prob)$post,
+               tolerance = 1e-12)
   expect_lt(max(abs(f$par - b)), 0.5)
   zi <- zgll(y, x, z = matrix(1, 5, 1), par = rbind(b, -20), prob = pr,
              off = matrix(0, 60, 5))

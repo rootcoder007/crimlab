@@ -706,8 +706,14 @@ rshl <- function(d, gam = 1) {
 #' pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k}{pi_k} to the mean
 #' posterior and raises each group's expected log-likelihood by up to four
 #' damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
-#' |LL|)}. Group membership is a summary of the data, not a label for a
-#' person: a unit's posterior can be spread over several groups.
+#' |LL|)}. The returned `par` and `prob` are those of the last M-step and
+#' `ll` and `post` are evaluated at them (the E-step that follows it), so
+#' `zgll(y, x, z, f$par, f$prob)` reproduces `f$ll` and `f$post`;
+#' `colMeans(post)` is the share the next M-step would set and differs from
+#' `prob` by no more than the convergence allows (Dempster, Laird and Rubin
+#' 1977, the E- and M-steps). Group membership is a summary of the data,
+#' not a label for a person: a unit's posterior can be spread over several
+#' groups.
 #'
 #' @details
 #' \strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, periods
@@ -754,7 +760,12 @@ rshl <- function(d, gam = 1) {
 #' @return `zgll()`: a list of `ll` and `post` (a matrix of posterior
 #'   memberships, one row per unit). `zgem()`: a list of the fitted `par`,
 #'   `prob`, `post`, `ll` and `iter` (iterations made).
-#' @references Nagin, D. S. (1999). Analyzing developmental trajectories: a
+#' @references Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977).
+#'   Maximum likelihood from incomplete data via the EM algorithm. *Journal
+#'   of the Royal Statistical Society, Series B*, 39(1), 1-38.
+#'   \doi{10.1111/j.2517-6161.1977.tb01600.x}
+#'
+#'   Nagin, D. S. (1999). Analyzing developmental trajectories: a
 #'   semiparametric, group-based approach. *Psychological Methods*, 4(2),
 #'   139-157. \doi{10.1037/1082-989X.4.2.139}
 #'
