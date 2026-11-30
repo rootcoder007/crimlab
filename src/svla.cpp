@@ -862,6 +862,7 @@ const Fn table[] = {
     {"kdsurf2", "x y x2 y2 w? w2? h? win? nx=100 ny? op=ratio rel=FALSE edge=none", k_kdsurf2},
     {"lnnidx", "x y sx? sy? sid? len? dist=network", k_lnnidx},
     {"grvty", "o d cost? par? fun=negexp imp? cons=both lam=1 tau=1 tol=1e-10 maxit=1000", k_grvty},
+    {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
