@@ -247,6 +247,9 @@ bool runout(const qds::Cfg &c, double lev, Node &out, std::string &err,
   meas(tot, c, o, pc);
   Node cv;
   if (!curve(c, o, cv, err)) return false;
+  // tables: arrays even at one row, as R writes a data frame
+  per.df = tot.df = true;
+  cv.df = cv.k == Node::LIST;
   out.add("per", per);
   out.add("tot", tot);
   out.add("curve", cv);
@@ -333,6 +336,7 @@ bool k_qdesv(const Node &a, Node &out, std::string &err) {
     tab.add(cols[0].nm[k].c_str(), vec(col));
   }
   tab.add("pk", vec(pk));
+  tab.df = true;
   out.add("tab", tab);
   out.add("law", str(law));
   out.add("mu", num(x.mu));
@@ -383,6 +387,7 @@ bool cyc(const Node &a, const ecy::In &x, const std::vector<std::string> &rl,
     cat(sp, *o.at("per"), rl[i]);
     cat(sc, *o.at("curve"), rl[i]);
   }
+  s1.df = sp.df = sc.df = true;
   out.add("sim", s1);
   out.add("simper", sp);
   out.add("simcurve", sc);
@@ -480,6 +485,7 @@ bool isa(const Node &a, const ecy::In &x, int maxit, int tol, Node &out,
   Node p = list();
   p.add("t0", vec(t0));
   p.add("cp", ivec(cp));
+  p.df = true;
   out.add("per", p);
   out.add("it", ival(conv ? it : maxit));
   out.add("conv", lgl(conv));

@@ -18,6 +18,7 @@
 #include <utility>
 
 #include "kutil.h"
+#include "smx.h"
 #include "svk.h"
 
 namespace svk {
@@ -76,7 +77,7 @@ double sdist(const Mat &x, int i, int j, double p, double e) {
 }
 
 // Raw stress over i < j: sum w (delta - d)^2.
-double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm = 0) {
+double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm) {
   double s = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
@@ -105,13 +106,7 @@ Mat rnormm(rng &g, int r, int c) {
   return m;
 }
 
-struct Fit {
-  Mat X, C;
-  double stress = 0;
-  int it = 0;
-  bool conv = false;
-  bool stop = false;
-};
+// (struct Fit: smx.h)
 
 // The majorising coefficients of one pair at the coordinate differences u
 // of the current Z, for p > 2, p = Inf or a smoothing e > 0 (Groenen,
@@ -187,7 +182,7 @@ void pcoef(const std::vector<double> &u, double p, double e, double del, double 
 // supporting hyperplane). With E (centred, q columns) X = E C and c_s =
 // (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
 bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps,
-           double sm = 0, int up = 0) {
+           double sm, int up) {
   const int n = Z.r, m = Z.c;
   // p > 2, p = Inf or smoothing: the coefficients of pcoef(), per pair
   const bool gen = p > 2 || sm > 0;
@@ -312,8 +307,8 @@ Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
 // may let one step rise).
 // up: the update of mstep(); rx: the relaxed update 2 X+ - X (De Leeuw and
 // Heiser 1980), taken when its stress is the lower.
-Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0,
-        int up = 0, bool rx = false) {
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm,
+        int up, bool rx) {
   Fit f;
   if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
   const bool gen = p > 2 || sm > 0;
@@ -574,7 +569,7 @@ double lpn(const std::vector<double> &u, double p);
 // Kruskal's stress-1 at the optimal dilation b of X: sqrt(1 - (sum delta
 // d)^2 / (sum d^2 sum delta^2)) over i < j (their sigma, p. 238).
 // With weights W the sums run over w_ij > 0, each term times w_ij.
-double kst1(const Mat &X, const Mat &D, double p, const Mat *W = nullptr) {
+double kst1(const Mat &X, const Mat &D, double p, const Mat *W) {
   double a = 0, b = 0, c = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
@@ -680,13 +675,7 @@ double e0of(const Mat &D, double p, int nd, const Mat *W = nullptr) {
 // the local minimum after it, its SMACOF iterations, success 1/0); y0 and
 // xo the start and end of the first tunnelling step, x1 the first local
 // minimum (input scale).
-struct Tun {
-  double lam = 1.0 / 3, om = 0;
-  int nt = 100, tmax = 1000, np = 10;
-  rng *g = nullptr;
-  std::vector<double> *tr = nullptr;
-  Mat *y0 = nullptr, *xo = nullptr, *x1 = nullptr;
-};
+// (struct Tun: smx.h)
 
 // The n x n Minkowski distances of X.
 Mat dmat(const Mat &X, double p) {
@@ -717,32 +706,40 @@ double tscale(const Mat &D, const Mat &W, double &sw) {
 // sum_{i<j} w_ij (d_ij(X*_k) - d_ij(X))^2 (Dk[k] the distances of X*_k)
 // and lt = log tau = lam log|s - ss| + (1/r) sum_k log(1 + om / P_k):
 // -Inf at a zero, +Inf on a pole (some P_k = 0).
-struct Tv {
-  double s = 0, lt = 0;
-  std::vector<double> P;
-};
+// (struct Tv: smx.h)
 
 Tv tauv(const Mat &X, const Mat &D, const Mat &W, double p, const std::vector<Mat> &Dk, double ss, double lam,
         double om) {
   Tv v;
   double sw = 0;
   v.P.assign(Dk.size(), 0.0);
+  std::vector<double> dn(Dk.size(), 0.0);
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
       if (W(i, j) == 0) continue;
       const double d = mdist(X, i, j, p), w = W(i, j);
       sw += w;
       v.s += w * (D(i, j) - d) * (D(i, j) - d);
-      for (std::size_t k = 0; k < Dk.size(); ++k) v.P[k] += w * (Dk[k](i, j) - d) * (Dk[k](i, j) - d);
+      for (std::size_t k = 0; k < Dk.size(); ++k) {
+        v.P[k] += w * (Dk[k](i, j) - d) * (Dk[k](i, j) - d);
+        dn[k] += w * Dk[k](i, j) * Dk[k](i, j);
+      }
     }
   }
   v.s /= sw;
   const double r = static_cast<double>(Dk.size());
   double lp = 0;
   bool pole = false;
-  for (double q : v.P) {
-    pole = pole || !(q > 0);
-    if (q > 0) lp += std::log1p(om / q) / r;
+  // X is on pole k when its distances are those of X*_k up to rounding:
+  // P_k <= 1e-26 sum w d_ij(X*_k)^2 (a relative error of about 400
+  // machine epsilons in each distance), as at a rotation of X*_k
+  for (std::size_t k = 0; k < Dk.size(); ++k) {
+    const double q = v.P[k];
+    if (!(q > 1e-26 * dn[k])) {
+      pole = true;
+    } else {
+      lp += std::log1p(om / q) / r;
+    }
   }
   v.lt = pole ? HUGE_VAL : lam * std::log(std::fabs(v.s - ss)) + lp;
   return v;
@@ -904,15 +901,17 @@ Mat tunnel(const Mat &D0, const Mat &W, const Mat &X0, double p, int mi, double 
     Mat Y;
     int it, np;
     const int ok = tstep(D, W, Xs, ss, p, eps, t2, Y, it, np);
-    if (ok < 0) {
-      stop = ok == -1;
+    if (ok == -1) {
+      stop = true;
       return Mat();
     }
     if (t == 1 && tn.y0) {
       for (double &e : tn.y0->v) e /= c;
     }
     const double sy = rstress(Y, D, W, p) / sw;
-    if (ok == 0) {
+    // note: a singular majorization system (-2) ends the step as failed,
+    // as at an X* that no point of lower stress can be tunnelled to
+    if (ok <= 0) {
       row(t, it, np, sy, std::numeric_limits<double>::quiet_NaN(), 0, 0);
       break;
     }

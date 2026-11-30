@@ -297,6 +297,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   tab.add("pab", vec(pab));
   tab.add("cycles", ivec(cy));
   tab.add("ptop", vec(ptop));
+  tab.df = true;
   out.add("tab", tab);
   Node st = list();
   st.add("rule", svec(sr));
@@ -304,6 +305,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   st.add("t0", vec(t0));
   st.add("leff", vec(le));
   st.add("s", ivec(sv));
+  st.df = true;
   out.add("stf", st);
   Node cv = list();
   cv.add("rule", svec(cr));
@@ -311,6 +313,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   cv.add("pd", vec(cpd));
   cv.add("lq", vec(clq));
   cv.add("en", vec(cen));
+  cv.df = true;
   out.add("curve", cv);
   // the rate at the record points and, for steps, the nearest sinusoid
   std::vector<double> rt, rv, rf;
@@ -332,6 +335,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   ra.add("t", vec(rt));
   ra.add("lam", vec(rv));
   ra.add("fit", vec(rf));
+  ra.df = true;
   out.add("rate", ra);
   out.add("win", ival(win(rs)));
   out.add("kind", str(x.r.kind == 0 ? "sin" : "grid"));
@@ -528,6 +532,7 @@ bool k_erlrel(const Node &a, Node &out, std::string &err) {
   tab.add("pmax", vec(p5));
   tab.add("pimax", vec(pi));
   tab.add("shrs", vec(sh));
+  tab.df = true;
   out.add("tab", tab);
   Node w = list();
   for (int q = 0; q < 5; ++q) w.add(pn[q], vec(wcol[q]));

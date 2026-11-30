@@ -7,14 +7,15 @@
 // pole strengths and widths, Figure 3), smxtau() (the tunnelling function,
 // its majorizer and update at given configurations), smxloc() (local
 // minima of random starts, Figures 4-6), smxlsm() (their simulation,
-// Tables 2-3) and smxgrv() (the gravity model, eqs. 29-30). Included
-// after smx.cpp, whose tunnel(), tstep(), tauv(), tuw() and fit() it uses.
+// Tables 2-3) and smxgrv() (the gravity model, eqs. 29-30). It uses
+// tunnel(), tstep(), tauv(), tuw() and fit() of smx.cpp (smx.h).
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <vector>
 
 #include "kutil.h"
+#include "smx.h"
 #include "svk.h"
 
 namespace svk {
@@ -182,6 +183,14 @@ namespace tnl {
 
 double fin(double x) { return std::isfinite(x) ? x : std::numeric_limits<double>::quiet_NaN(); }
 
+// The elements as a list e1, e2, ... (in R a named vector, in JSON an
+// object, as R writes the named vector).
+Node nmd(const std::vector<double> &v) {
+  Node o = list();
+  for (std::size_t i = 0; i < v.size(); ++i) o.add(("e" + std::to_string(i + 1)).c_str(), num(v[i]));
+  return o;
+}
+
 // The elements of their Table 1 at X for the pole X* (first) and the
 // poles Pk, on the scale of tscale(): s - ss, |s - ss|, |s - ss| / P,
 // P, |s - ss|^lam / P, |s - ss|^lam (1 + 1/P), |s - ss|^lam (1 + om/P)
@@ -296,7 +305,7 @@ bool k_smxtnl(const Node &a, Node &out, std::string &err) {
     double t0, t1;
     out.add("y0", mnode(y0));
     if (!xo.v.empty()) out.add("xo", mnode(xo));
-    out.add("elements", vec(tnl::elem(Yc, {smx::dmat(Xc, p)}, Ds, W, p, ss, tn.lam, tn.om)));
+    out.add("elements", tnl::nmd(tnl::elem(Yc, {smx::dmat(Xc, p)}, Ds, W, p, ss, tn.lam, tn.om)));
     out.add("slice", mnode(tnl::slice(Xc, Oc, Ds, W, p, ss, tn.lam, tn.om, sw, 1e-10 * c * sc, t0, t1)));
     out.add("tsup", vec({t0, t1}));
   }
@@ -404,14 +413,16 @@ bool k_smxtau(const Node &a, Node &out, std::string &err) {
   for (double &e : Xs.v) e *= c;
   for (double &e : Y.v) e *= c;
   std::vector<Mat> Dk;
+  Mat X1;
   for (int k = 0; k < Xs.r / n; ++k) {
     Mat B(n, m);
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < m; ++j) B(i, j) = Xs(k * n + i, j);
     }
     Dk.push_back(smx::dmat(B, p));
-    if (k == 0) Xs = B;
+    if (k == 0) X1 = B;
   }
+  Xs = X1;
   const double ss = smx::rstress(Xs, D, W, p) / sw;
   const smx::Tv v = smx::tauv(X, D, W, p, Dk, ss, lam, om);
   out.add("s", num(v.s));
@@ -419,7 +430,7 @@ bool k_smxtau(const Node &a, Node &out, std::string &err) {
   out.add("P", vec(v.P));
   out.add("ltau", num(tnl::fin(v.lt)));
   out.add("tau", num(tnl::fin(std::exp(v.lt))));
-  out.add("elements", vec(tnl::elem(X, Dk, D, W, p, ss, lam, om)));
+  out.add("elements", tnl::nmd(tnl::elem(X, Dk, D, W, p, ss, lam, om)));
   if (Y.v.empty()) return true;
   const smx::Tv u = smx::tauv(Y, D, W, p, Dk, ss, lam, om);
   bool okp = u.s > ss;
@@ -506,6 +517,10 @@ bool k_smxloc(const Node &a, Node &out, std::string &err) {
   out.add("conf", mnode(C));
   out.add("nmin", num(nm));
   out.add("nbest", num(nc.empty() ? 0 : nc[0]));
+  // the object labels 1, ..., n (R replaces them by the row names of D)
+  std::vector<std::string> lb;
+  for (int i = 0; i < D.r; ++i) lb.push_back(std::to_string(i + 1));
+  out.add("lab", strs(lb));
   return true;
 }
 
@@ -562,12 +577,15 @@ bool k_smxlsm(const Node &a, Node &out, std::string &err) {
       }
     }
   }
-  out.add("ndim", ivec(cd));
-  out.add("n", ivec(cn));
-  out.add("err", vec(ce));
-  out.add("nmin", ivec(cm));
-  out.add("nbest", ivec(cb));
-  out.add("best", vec(cs));
+  Node cl = list();
+  cl.add("ndim", ivec(cd));
+  cl.add("n", ivec(cn));
+  cl.add("err", vec(ce));
+  cl.add("nmin", ivec(cm));
+  cl.add("nbest", ivec(cb));
+  cl.add("best", vec(cs));
+  cl.df = true;
+  out.add("cells", cl);
   out.add("p", num(p));
   return true;
 }
