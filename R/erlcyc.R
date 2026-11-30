@@ -29,7 +29,12 @@
 #' \eqn{n_g}{ng} equal cells over the cycle, \eqn{\lambda(t) =
 #' \lambda_j}{lam(t) = lam_j} on \eqn{[jT/n_g, (j+1)T/n_g)}{[j T / ng,
 #' (j + 1) T / ng)}, so that rates given per planning period are the
-#' special case \eqn{n_g = T/\ell}{ng = T / plen}. The cycle is cut into
+#' special case \eqn{n_g = T/\ell}{ng = T / plen}; with `interp =
+#' "linear"` the values are taken at the cell starts and joined by straight
+#' lines, \eqn{\lambda(t_j + u) = \lambda_j + (\lambda_{j+1} -
+#' \lambda_j)u/\Delta}{lam(t_j + u) = lam_j + (lam_{j+1} - lam_j) u / D}
+#' (\eqn{\lambda_{n_g} = \lambda_0}{lam_ng = lam_0}), a smooth reading of
+#' counts by half-hour. The cycle is cut into
 #' \eqn{J = T/\ell}{J = T / plen} planning periods \eqn{I_i = [(i-1)\ell,
 #' i\ell)}{I_i = [(i - 1) plen, i plen)} (`plen` must divide `cyc`), each
 #' staffed with \eqn{s_i}{s_i} servers. The paper's \eqn{\tau}{tau}, the
@@ -46,7 +51,8 @@
 #' (from 1 with `pat`) as the paper's "iterative version of the Erlang
 #' delay equation" (with `pat`, a number \eqn{s}{s} with \eqn{s\mu <
 #' \lambda}{s mu < lam} whose queue would need more than \eqn{10^6}{1e6}
-#' states to settle is taken as always busy). With \eqn{W_i = I_i}{W_i = I_i} (no lag) or
+#' states to settle is taken as always busy). With \eqn{W_i = I_i}{W_i =
+#' I_i} (no lag) or
 #' \eqn{W_i = I_i - L}{W_i = I_i - L} (lagged):
 #' \describe{
 #'   \item{`"savg"`, `"lavg"`}{SIPP Avg and Lag Avg: \eqn{\tilde\lambda_i
@@ -151,7 +157,10 @@
 #' \eqn{2\times 10^5}{2e5} states.
 #'
 #' @param lam `NULL` or the arrival rate on equal cells of the cycle: rates
-#'   from 0 (a step function).
+#'   from 0 (a step function, or with `interp = "linear"` the rates at the
+#'   cell starts).
+#' @param interp `"step"` (the default: `lam` constant on each cell) or
+#'   `"linear"` (`lam` joined by straight lines, periodic).
 #' @param lbar,ra With `lam` `NULL`: the mean rate (above 0) and the
 #'   relative amplitude (from 0 to 1) of the sinusoid.
 #' @param mu The service rate: one number above 0 (per unit of `cyc`).
@@ -194,6 +203,15 @@
 #'   Eick, S. G., Massey, W. A. and Whitt, W. (1993). \eqn{M_t/G/\infty}{
 #'   Mt/G/infinity} queues with sinusoidal arrival rates. *Management
 #'   Science*, 39(2), 241-252. \doi{10.1287/mnsc.39.2.241}
+#'
+#'   Green, L. V. and Kolesar, P. J. (1998). A note on approximating peak
+#'   congestion in \eqn{M_t/G/\infty}{Mt/G/infinity} queues with
+#'   sinusoidal arrivals. *Management Science*, 44(11, part 2), S137-S144.
+#'   \doi{10.1287/mnsc.44.11.s137} (the lag \eqn{1/\mu}{1 / mu}).
+#'
+#'   Green, L., Kolesar, P. and Svoronos, A. (1991). Some effects of
+#'   nonstationarity on multiserver Markovian queueing systems.
+#'   *Operations Research*, 39(3), 502-511. \doi{10.1287/opre.39.3.502}
 #' @seealso [erlinf()] for the infinite-server load, [erlrel()] for the
 #'   paper's grids of scenarios, [erlisa()] for iterative staffing,
 #'   [erlstf()] for rates constant within periods.
@@ -207,10 +225,12 @@
 #' plot(e, rule = "savg")
 #' par(op)
 #' @export
-erlcyc <- function(lam = NULL, lbar = NULL, ra = NULL, mu, tgt = 0.2,
+erlcyc <- function(lam = NULL, interp = "step", lbar = NULL,
+                   ra = NULL, mu, tgt = 0.2,
                    plen = 1, rules = NULL, lag = "emw", mx = "grid",
                    pat = NULL, cyc = 24, ph = 0, nrec = 288, nint = 48) {
-  r <- .sv("erlcyc", list(lam = lam, lbar = lbar, ra = ra, mu = mu,
+  r <- .sv("erlcyc", list(lam = lam, interp = interp,
+                          lbar = lbar, ra = ra, mu = mu,
                           tgt = tgt, plen = plen, rules = rules, lag = lag,
                           mx = mx, pat = pat, cyc = cyc, ph = ph,
                           nrec = nrec, nint = nint))
@@ -285,7 +305,11 @@ print.erlcyc <- function(x, ...) {
 #' \eqn{\lambda_j}{lam_j} on cells of length \eqn{\Delta}{D}, within cell
 #' \eqn{j}{j} \eqn{m(t_j + u) = \lambda_j/\mu + (m_j -
 #' \lambda_j/\mu)e^{-\mu u}}{m(t_j + u) = lam_j / mu + (m_j - lam_j / mu)
-#' exp(-mu u)}, and the periodic \eqn{m_0 = M/(1 - e^{-\mu T})}{m_0 = M /
+#' exp(-mu u)} (for linear cells of slope \eqn{b_j}{b_j}: \eqn{m(t_j + u)
+#' = A_j + B_j u + (m_j - A_j)e^{-\mu u}}{m = A + B u + (m_j - A) exp(-mu
+#' u)}, \eqn{B_j = b_j/\mu}{B = b / mu}, \eqn{A_j = (\lambda_j -
+#' B_j)/\mu}{A = (lam_j - B) / mu}), and the periodic \eqn{m_0 = M/(1 -
+#' e^{-\mu T})}{m_0 = M /
 #' (1 - exp(-mu T))}, \eqn{M}{M} the value after one cycle from 0. `tpk`
 #' and `mpk` are the time and value of the peak of \eqn{m}{m} (exact for
 #' the sinusoid, on the `n` points for steps). Not done: general service
@@ -312,9 +336,11 @@ print.erlcyc <- function(x, ...) {
 #' c(lag = i$lag, damp = i$damp)
 #' plot(i)
 #' @export
-erlinf <- function(lam = NULL, lbar = NULL, ra = NULL, mu, cyc = 24,
+erlinf <- function(lam = NULL, interp = "step", lbar = NULL,
+                   ra = NULL, mu, cyc = 24,
                    ph = 0, n = 288) {
-  r <- .sv("erlinf", list(lam = lam, lbar = lbar, ra = ra, mu = mu,
+  r <- .sv("erlinf", list(lam = lam, interp = interp,
+                          lbar = lbar, ra = ra, mu = mu,
                           cyc = cyc, ph = ph, n = n))
   r$curve <- as.data.frame(r$curve)
   class(r) <- "erlinf"
@@ -529,10 +555,12 @@ summary.erlrel <- function(object, ...) {
 #' c(it = s$it, staffhours = s$shrs, worst = s$pmax)
 #' plot(s)
 #' @export
-erlisa <- function(lam = NULL, lbar = NULL, ra = NULL, mu, tgt = 0.2,
+erlisa <- function(lam = NULL, interp = "step", lbar = NULL,
+                   ra = NULL, mu, tgt = 0.2,
                    plen = 1, pat = NULL, cyc = 24, ph = 0, nrec = 288,
                    nint = 48, maxit = 50, tol = 0) {
-  r <- .sv("erlisa", list(lam = lam, lbar = lbar, ra = ra, mu = mu,
+  r <- .sv("erlisa", list(lam = lam, interp = interp,
+                          lbar = lbar, ra = ra, mu = mu,
                           tgt = tgt, plen = plen, pat = pat, cyc = cyc,
                           ph = ph, nrec = nrec, nint = nint, maxit = maxit,
                           tol = tol))

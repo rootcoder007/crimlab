@@ -14,7 +14,7 @@ inline std::string cycnum(double v) {
 // the scenario line of the paper's figures
 inline std::string cyctl(const Val &d, const std::string &lab) {
   const bool sn = str(get(d, "kind")) == "sin";
-  return (sn ? "RA = " + cycnum(num1(get(d, "ra"))) + ", " : std::string("Step rate, ")) + "PP = " +
+  return (sn ? "RA = " + cycnum(num1(get(d, "ra"))) + ", " : std::string("Grid rate, ")) + "PP = " +
          cycnum(num1(get(d, "plen"))) + ", T = " + cycnum(num1(get(d, "tgt"))) + ", Lam = " +
          cycnum(num1(get(d, "lbar"))) + ", Mu = " + cycnum(num1(get(d, "mu"))) + ", Method = " + lab;
 }
@@ -45,6 +45,7 @@ inline bool rerlcyc(In s) {
   }
   if (k == rules.size()) return s.c.fail("`what` must be one of the rules of the result.");
   const double cyc = num1(get(s.d, "cyc")), tgt = num1(get(s.d, "tgt"));
+  s.f.grid = true;  // the paper's dotted lines
   const ax::Cols cl = cols(s.f, 2);
   if (ty == "pd") {
     const Val &cv = get(s.d, "curve");
@@ -54,6 +55,10 @@ inline bool rerlcyc(In s) {
       d.x.push_back(t[i]);
       d.y.push_back(pd[i]);
     }
+    if (!d.y.empty()) {  // the cycle closed
+      d.x.push_back(cyc);
+      d.y.push_back(d.y.front());
+    }
     d.g.assign(d.x.size(), "P(delay)");
     d.type = 'l';
     d.ref = tgt;
@@ -61,7 +66,25 @@ inline bool rerlcyc(In s) {
     Pan p = grp(s.f, d);
     p.y0 = 0;
     p.y1 = std::max(p.y1, 1.25 * tgt);
-    p.it.push_back(text(0.06 * cyc, tgt * 1.06, "Target pD = " + cycnum(tgt), 0, "#000000"));
+    // the label where the curve leaves most room (.erlcyl() of R)
+    double bx = 0, bm = HUGE_VAL;
+    for (int k = 0; k < 39; ++k) {
+      const double z = 0.8 * cyc * k / 38;
+      double m = -HUGE_VAL;
+      for (std::size_t i = 0; i < d.x.size(); ++i) {
+        if (d.x[i] >= z && d.x[i] <= z + 0.22 * cyc) m = std::max(m, d.y[i]);
+      }
+      if (bm >= tgt && m < bm) {  // the first window below the target, or the lowest
+        bm = m;
+        bx = z;
+      }
+    }
+    const double ly = std::min(0.95 * p.y1, std::max(tgt + 0.05 * p.y1, bm + 0.07 * p.y1));
+    p.it.push_back(text(bx, ly, "Target pD = " + cycnum(tgt), 0, "#000000"));
+    if (ly > tgt + 0.09 * p.y1) {  // an arrow to the line, as R draws it
+      It ar = line({bx + 0.1 * cyc, bx + 0.12 * cyc}, {ly - 0.03 * p.y1, tgt}, "#000000", 1, 1);
+      p.it.push_back(ar);
+    }
     push(s, p);
     return true;
   }

@@ -55,7 +55,7 @@ NULL
   paste0(if (x$kind == "sin") {
     paste0("RA = ", format(x$ra), ", ")
   } else {
-    "Step rate, "
+    "Grid rate, "
   }, "PP = ", format(x$plen), ", T = ", format(x$tgt), ", Lam = ",
   format(signif(x$lbar, 6)), ", Mu = ", format(x$mu), ", Method = ", lab)
 }
@@ -64,7 +64,10 @@ NULL
 #' @noRd
 .erlcyx <- function(cyc) {
   at <- if (cyc <= 48) seq(0, cyc - 1) else pretty(c(0, cyc))
-  graphics::axis(1, at = at, cex.axis = if (cyc > 24) 0.7 else 0.8)
+  graphics::axis(1, at = at, cex.axis = if (cyc > 24) 0.6 else 0.75,
+                 gap.axis = -1)
+  # the paper's dotted lines at the value ticks
+  graphics::abline(h = graphics::axTicks(2), lty = 3, col = "#BDBDBD")
 }
 
 #' @rdname erlcycp
@@ -85,14 +88,25 @@ plot.erlcyc <- function(x, type = c("pd", "rate"), rule = NULL, ...,
   ttl <- .pmain(main, .erlcyt(x, lab))
   if (type == "pd") {
     d <- x$curve[x$curve$rule == rl, c("t", "pd")]
+    # the cycle closed: the value at its end is the one at its start
+    d <- rbind(d, data.frame(t = x$cyc, pd = d$pd[1L]))
     yl <- c(0, max(pretty(c(0, d$pd, 1.25 * x$tgt))))
     .pfrm(c(0, x$cyc), yl, ttl, "Time (Hour)", "Probability of Delay",
           xaxt = "n", ...)
     .erlcyx(x$cyc)
-    graphics::abline(h = x$tgt, col = cl[2L], lwd = 1.5)
+    graphics::abline(h = x$tgt, col = cl[2L], lwd = 2.5)
     graphics::lines(d$t, d$pd, col = cl[1L], lwd = 1.5)
-    graphics::text(0.06 * x$cyc, x$tgt, paste("Target pD =",
-                   format(x$tgt)), pos = 3, cex = 0.8)
+    # the label over the stretch where the curve stays lowest; an arrow
+    # to the target line when it has to sit high (the paper's figure 2)
+    w <- .erlcyl(d$t, d$pd, x$cyc, x$tgt)
+    h <- yl[2L]
+    y0 <- min(0.95 * h, max(x$tgt + 0.05 * h, w[2L] + 0.07 * h))
+    graphics::text(w[1L], y0, paste("Target pD =", format(x$tgt)), pos = 4,
+                   cex = 0.8, font = 2)
+    if (y0 > x$tgt + 0.09 * h) {
+      graphics::arrows(w[1L] + 0.1 * x$cyc, y0 - 0.03 * h,
+                       w[1L] + 0.12 * x$cyc, x$tgt, length = 0.06)
+    }
     return(invisible(d))
   }
   r <- x$rate
@@ -155,4 +169,16 @@ plot.erlisa <- function(x, ..., main = NULL, pal = NULL) {
              "Probability of delay under the staffing", "Time",
              "Probability of Delay", pal = pal, type = "l", ref = x$tgt)
   invisible(list(staff = a, delay = b))
+}
+
+#' where a label of the target fits: the start, among 39 places in the
+#' first 80 per cent of the cycle, of the window of 22 per cent of the
+#' cycle whose largest value is least (the first that stays below the
+#' target `tg` when one does), and that value
+#' @noRd
+.erlcyl <- function(t, y, cyc, tg) {
+  a <- seq(0, 0.8 * cyc, length.out = 39L)
+  m <- vapply(a, function(z) max(y[t >= z & t <= z + 0.22 * cyc]), 0)
+  k <- if (any(m < tg)) which(m < tg)[1L] else which.min(m)
+  c(a[k], m[k])
 }

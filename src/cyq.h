@@ -23,8 +23,10 @@ inline bool (*halt)(double) = nullptr;
 
 // A periodic rate on [0, T): kind 0 the sinusoid lbar (1 + ra sin(w (t -
 // ph))), w = 2 pi / T; kind 1 a step function with g.size() equal cells;
-// kind 2 mu times the infinite-server mean of a kind-1 rate (m0[j] the
-// mean at the start of cell j, exponential in between).
+// kind 3 the values g at the cell starts joined linearly (periodic); kinds
+// 2 and 4 are mu times the infinite-server mean of a kind 1 or 3 rate (m0[j]
+// the mean at the start of cell j; within a cell exponential, plus linear
+// for kind 4).
 struct Rate {
   int kind = 0;
   double lbar = 0, ra = 0, T = 24, ph = 0, mu = 1;
@@ -41,13 +43,34 @@ struct Rate {
     s = t - (u - j * d);
     return j;
   }
+  // the slope of a linear cell, and the coefficients of the mean in cell j:
+  // m(u) = A + B u + (m0 - A) exp(-mu u)
+  double slope(int j) const { return (g[(j + 1) % g.size()] - g[j]) / dt(); }
+  void coef(int j, double &A, double &B) const {
+    const double b = kind == 4 ? slope(j) : 0;
+    B = b / mu;
+    A = (g[j] - B) / mu;
+  }
+  // value in cell j at offset u (kinds 1 to 4)
+  double inc(int j, double u) const {
+    if (kind == 1) return g[j];
+    if (kind == 3) return g[j] + slope(j) * u;
+    double A, B;
+    coef(j, A, B);
+    return mu * (A + B * u + (m0[j] - A) * std::exp(-mu * u));
+  }
+  double dinc(int j, double u) const {  // derivative in u
+    if (kind == 1) return 0;
+    if (kind == 3) return slope(j);
+    double A, B;
+    coef(j, A, B);
+    return mu * (B - mu * (m0[j] - A) * std::exp(-mu * u));
+  }
   double at(double t) const {
     if (kind == 0) return lbar * (1 + ra * std::sin(w() * (t - ph)));
     double s;
     const int j = cell(t, s);
-    if (kind == 1) return g[j];
-    const double a = g[j] / mu;
-    return mu * (a + (m0[j] - a) * std::exp(-mu * (t - s)));
+    return inc(j, t - s);
   }
   // the cells met by [a, b): f(j, u0, u1) with u0 < u1 offsets in cell j
   template <class F> void pieces(double a, double b, F f) const {
@@ -62,12 +85,6 @@ struct Rate {
       t = e;
     }
   }
-  // value in cell j at offset u (kind 1, 2)
-  double inc(int j, double u) const {
-    if (kind == 1) return g[j];
-    const double a = g[j] / mu;
-    return mu * (a + (m0[j] - a) * std::exp(-mu * u));
-  }
   double integ(double a, double b) const {
     if (kind == 0) {
       const double v = w();
@@ -77,9 +94,13 @@ struct Rate {
     pieces(a, b, [&](int j, double u0, double u1) {
       if (kind == 1) {
         r += g[j] * (u1 - u0);
+      } else if (kind == 3) {
+        r += g[j] * (u1 - u0) + slope(j) * (u1 * u1 - u0 * u0) / 2;
       } else {
-        const double A = g[j] / mu;
-        r += mu * A * (u1 - u0) + (m0[j] - A) * (std::exp(-mu * u0) - std::exp(-mu * u1));
+        double A, B;
+        coef(j, A, B);
+        r += mu * (A * (u1 - u0) + B * (u1 * u1 - u0 * u0) / 2) +
+             (m0[j] - A) * (std::exp(-mu * u0) - std::exp(-mu * u1));
       }
     });
     return r;
@@ -92,7 +113,18 @@ struct Rate {
       return std::max(at(a), at(b));
     }
     double m = -HUGE_VAL;
-    pieces(a, b, [&](int j, double u0, double u1) { m = std::max({m, inc(j, u0), inc(j, u1)}); });
+    pieces(a, b, [&](int j, double u0, double u1) {
+      m = std::max({m, inc(j, u0), inc(j, u1)});
+      if (kind == 2 || kind == 4) {  // an inner maximum where m' = 0
+        double A, B;
+        coef(j, A, B);
+        const double z = mu * (m0[j] - A);
+        if (B != 0 && z / B > 0) {
+          const double u = std::log(z / B) / mu;
+          if (u > u0 && u < u1) m = std::max(m, inc(j, u));
+        }
+      }
+    });
     return m;
   }
   // strictly increasing over [a, b]
@@ -114,11 +146,12 @@ struct Rate {
         up = up && g[j] > last;
         last = g[j];
       } else {
-        up = up && inc(j, u1) > inc(j, u0) && inc(j, u0) >= last;
+        // the derivative is monotone within a cell: positive at both ends
+        up = up && dinc(j, u0) > 0 && dinc(j, u1) > 0 && inc(j, u0) >= last;
         last = inc(j, u1);
       }
     });
-    return up && (kind == 2 || n > 1);
+    return up && (kind != 1 || n > 1);
   }
   double mean() const { return kind == 0 ? lbar : integ(0, T) / T; }
   double top() const {
@@ -143,15 +176,21 @@ inline Rate mol(const Rate &r, double mu) {
     return o;
   }
   const std::size_t n = r.g.size();
-  const double e = std::exp(-mu * r.dt());
-  double m = 0;
-  for (std::size_t j = 0; j < n; ++j) m = r.g[j] / mu + (m - r.g[j] / mu) * e;
-  m /= 1 - std::exp(-mu * r.T);
-  o.kind = 2;
+  const double e = std::exp(-mu * r.dt()), d = r.dt();
+  o.kind = r.kind == 3 ? 4 : 2;
   o.m0.assign(n, 0);
+  // the mean at the end of cell j from m at its start
+  auto step = [&](std::size_t j, double m) {
+    double A, B;
+    o.coef(static_cast<int>(j), A, B);
+    return A + B * d + (m - A) * e;
+  };
+  double m = 0;
+  for (std::size_t j = 0; j < n; ++j) m = step(j, m);
+  m /= 1 - std::exp(-mu * r.T);
   for (std::size_t j = 0; j < n; ++j) {
     o.m0[j] = m;
-    m = r.g[j] / mu + (m - r.g[j] / mu) * e;
+    m = step(j, m);
   }
   return o;
 }
@@ -292,8 +331,8 @@ inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, i
       }
       for (int u = 0; u < m; ++u) {
         const double t = t0 + u * h;
-        const double la = r.kind == 0 ? r.at(t) : r.at(md), lb = r.kind == 0 ? r.at(t + h / 2) : la,
-                     lc = r.kind == 0 ? r.at(t + h) : la;
+        const bool cst = r.kind == 1;  // steps: constant between breakpoints
+        const double la = cst ? r.at(md) : r.at(t), lb = cst ? la : r.at(t + h / 2), lc = cst ? la : r.at(t + h);
         f(p, la, c, k1);
         for (int k = 0; k < K; ++k) q[k] = p[k] + h / 2 * k1[k];
         f(q, lb, c, k2);

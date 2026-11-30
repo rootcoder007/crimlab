@@ -311,7 +311,8 @@ test_that("print and plot draw the paper's layouts and figures", {
   d <- plot(e, type = "rate", rule = "smax")
   expect_equal(d$s, e$stf$s[e$stf$rule == "smax"])
   d <- plot(e, rule = "lmax")
-  expect_equal(d$pd, e$curve$pd[e$curve$rule == "lmax"])
+  p <- e$curve$pd[e$curve$rule == "lmax"]
+  expect_equal(d$pd, c(p, p[1]))
   d <- plot(g, type = "rate")
   expect_equal(nrow(d), 48L)
   expect_silent(plot(g))
@@ -320,4 +321,34 @@ test_that("print and plot draw the paper's layouts and figures", {
   expect_equal(unique(i$series), c("PSA", "lagged PSA", "Exact = MOL"))
   s <- erlisa(lbar = 10, ra = 0.5, mu = 2, tgt = 0.2, nrec = 48)
   expect_named(plot(s), c("staff", "delay"))
+})
+
+test_that("linear interpolation of a grid: rule rates and the exact load", {
+  g <- c(4, 10, 16, 8, 2, 1)
+  e <- erlcyc(lam = g, interp = "linear", mu = 1, tgt = 0.2, plen = 2,
+              cyc = 12, rules = c("savg", "smax", "smix"), mx = "exact",
+              nrec = 24, nint = 6)
+  lam <- function(t) approx(c(0, 2 * 1:6), c(g, g[1]), t %% 12)$y
+  st <- split(e$stf$leff, e$stf$rule)
+  # trapezoids: the period [2i, 2i + 2] is one linear cell
+  expect_equal(st$savg, (g + c(g[-1], g[1])) / 2, tolerance = 1e-12)
+  expect_equal(st$smax, pmax(g, c(g[-1], g[1])), tolerance = 1e-12)
+  expect_equal(st$smix, ifelse(c(g[-1], g[1]) > g, st$savg, st$smax))
+  # the infinite-server mean against Runge-Kutta in plain R
+  i <- erlinf(lam = g, interp = "linear", mu = 0.8, cyc = 12, n = 12)
+  h <- 0.005
+  m <- mean(g) / 0.8
+  rec <- numeric(12)
+  for (t in seq(0, 60 - h, by = h)) {
+    if (t >= 48 - h / 2 && abs((t - 48) - round(t - 48)) < h / 2) {
+      rec[round(t - 48) + 1] <- m
+    }
+    f <- function(t, m) lam(t) - 0.8 * m
+    k1 <- f(t, m)
+    k2 <- f(t + h / 2, m + h / 2 * k1)
+    k3 <- f(t + h / 2, m + h / 2 * k2)
+    k4 <- f(t + h, m + h * k3)
+    m <- m + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+  }
+  expect_equal(i$curve$m, rec, tolerance = 1e-8)
 })

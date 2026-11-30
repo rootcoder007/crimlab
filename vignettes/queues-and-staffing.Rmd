@@ -152,25 +152,28 @@ volumes. The paper draws them but does not print them, so the curve below
 is built to its description (low near 30 an hour at 1 a.m., a peak near
 2,100 at 8:30, a plateau near 1,900, a second peak at 1 p.m., a smooth
 fall to midnight, a daily mean of 948); its numbers are not the
-company's. Six-minute calls (`mu = 10`), one-hour blocks, target 0.2.
-Figure 4: the half-hourly rates and the sinusoid nearest them.
+company's. The half-hourly rates are joined by straight lines
+(`interp = "linear"`; `"step"` would hold each constant for its half-hour).
+Six-minute calls (`mu = 10`), one-hour blocks, target 0.2. Figure 4: the
+half-hourly rates and the sinusoid nearest them.
 
 ```{r gks4, eval = ops, fig.height = 4.5}
-t <- seq(0.25, 23.75, by = 0.5)
+t <- seq(0, 23.5, by = 0.5)
 up <- 1 / (1 + exp(-(t - 6.2) / 0.55))
 dn <- pmin(1, pmax(0, 1 - (t - 13.6) / 9.2))^1.4
 g <- function(m) exp(-(t - m)^2 / 0.72)
 f <- 30 + 1850 * up * dn + 250 * (g(8.5) + g(13))
 lam <- f * 948 / mean(f)
-fc <- erlcyc(lam = lam, mu = 10, tgt = 0.2, rules = c("savg", "lmax"))
+fc <- erlcyc(lam = lam, interp = "linear", mu = 10, tgt = 0.2,
+             rules = c("savg", "lmax"))
 fc
 plot(fc, type = "rate")
 ```
 
 Figure 5: SIPP on that curve misses the target badly after the morning
 rise and through the afternoon. Figure 6: Lag Max (staff each block for
-the busiest moment one lag earlier) keeps under it, for about 9 per cent
-more staff-hours, as the paper found.
+the busiest moment one lag earlier) keeps under it, for about a tenth
+more staff-hours (the paper: 9 per cent).
 
 ```{r gks5, eval = ops, fig.height = 4}
 plot(fc, rule = "savg")
