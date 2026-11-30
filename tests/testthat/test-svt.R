@@ -589,7 +589,8 @@ test_that("scboot() equals the reference bootstrap", {
   Z <- t(vapply(1:12, function(i) {
     4 + rnorm(1, 0, 0.3) + runif(1, 0.6, 1.4) * tr + rnorm(5, 0, 0.3)
   }, numeric(5)))
-  r <- scboot(Z, nboot = 5, seed = 5)
+  # the replicates as they come (align = FALSE), as rmorie summarises them
+  r <- scboot(Z, nboot = 5, seed = 5, align = FALSE)
   # rmorie 1.5.0: R$morie_spatial_voting_nonparametric_bootstrap(),
   # the same input, its values printed with 17 significant digits
   ref <- c(0.055653564556787959, 0.12997557285678746, 0.092370380124841625,

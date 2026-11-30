@@ -34063,7 +34063,7 @@ def irtem(
     )
 
 
-def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42) -> Any:
+def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42, align: Any = True) -> Any:
     """Bootstrap of scaling positions.
 
     Parameters
@@ -34131,9 +34131,9 @@ def scboot(Z: Any, method: Any = 'am', nboot: Any = 200, seed: Any = 42) -> Any:
     >>> r = scboot(Z=[[1, 3, 5, 6], [2, 3, 4, 7], [1, 2, 6, 6], [3, 4, 5, 7], [2, 4, 4, 6], [1, 3,
     ... 6, 7]], nboot=3)
     >>> list(r)
-    ['se', 'mean', 'lo', 'hi', 'nboot']
+    ['se', 'mean', 'lo', 'hi', 'est', 'elo', 'ehi', 'reps', 'nboot']
     """
-    return jcall("scboot", Z=Z, method=method, nboot=nboot, seed=seed)
+    return jcall("scboot", Z=Z, method=method, nboot=nboot, seed=seed, align=align)
 
 
 def wrdfsh(dtm: Any, maxit: Any = 100, tol: Any = 1e-06) -> Any:

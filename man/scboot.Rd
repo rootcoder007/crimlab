@@ -4,7 +4,7 @@
 \alias{scboot}
 \title{Bootstrap of scaling positions}
 \usage{
-scboot(Z, method = "am", nboot = 200, seed = 42)
+scboot(Z, method = "am", nboot = 200, seed = 42, align = TRUE)
 }
 \arguments{
 \item{Z}{A respondent-by-stimulus (or issue) matrix, \code{NA} for missing.}
@@ -15,6 +15,11 @@ scboot(Z, method = "am", nboot = 200, seed = 42)
 columns of \code{Z}) must be at most 67108864 (2^26).}
 
 \item{seed}{The seed.}
+
+\item{align}{\code{TRUE} (the default) to align each replicate as above;
+\code{FALSE} summarises the replicates as they come, as before 0.1.0 and as
+rmorie's nonparametric bootstrap does (a dimension whose sign or scale
+changes between replicates then inflates \code{se}).}
 }
 \value{
 A list of class \code{scboot}: \code{se}, \code{mean}, \code{lo}, \code{hi} (2.5\% and
