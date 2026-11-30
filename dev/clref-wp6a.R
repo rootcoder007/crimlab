@@ -64,3 +64,8 @@ ok("prepri", lam = c(5 / 3, 10 / 3), mu = c(12, 24 / 5))
 ok("prepri", lam = c(0.2, 0.3), mu = c(1, 2), cs2 = c(1 / 3, 0.5))
 ok("prepri", lam = c(0.5, 0), mu = 1)
 bad("prepri", lam = c(0.6, 0.5), mu = 1)
+
+# jackcl()
+ok("jackcl", rt = rbind(c(0, 3 / 4, 1 / 4), c(2 / 3, 0, 1 / 3), c(1, 0, 0)), mu = c(2, 1, 3), c = c(2, 1, 1), n = 2)
+ok("jackcl", rt = rbind(c(0, 0.5, 0.5), c(0.5, 0, 0.5), c(1, 0, 0)), mu = c(1, 5, 5), c = c(5, 2, 2), n = 8)
+bad("jackcl", rt = diag(2), mu = 1, n = 2)
