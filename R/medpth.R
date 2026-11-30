@@ -169,11 +169,12 @@
 #'   position.
 #' @param mval `NULL` or mediator values for the controlled direct
 #'   effects: by default every level for `"plug"`, none for `"reg"`.
-#' @param est `"plug"` (mediation formula on cells) or `"reg"` (linear
-#'   regressions).
+#' @param est `"plug"` (mediation formula on cells, the default) or
+#'   `"reg"` (linear regressions).
 #' @param w `NULL`, or frequency weights: numbers from 0.
-#' @param level The confidence level, between 0 and 1.
-#' @param nboot 0 for the delta method, or the bootstrap replicates.
+#' @param level The confidence level, between 0 and 1. Default 0.95.
+#' @param nboot 0 (the default) for the delta method, or the bootstrap
+#'   replicates.
 #' @inheritParams fbloop
 #' @param narm `TRUE` to drop cases with a missing value.
 #' @return An object of class `medpth`, a list: `eff`, one row per
@@ -198,7 +199,7 @@
 #'
 #'   Jackson, J. W. and VanderWeele, T. J. (2018). Decomposition analysis
 #'   to identify intervention targets for reducing disparities.
-#'   *Epidemiology*, 29(6), 825-835.
+#'   *Epidemiology*, 29(6), 825-835. \doi{10.1097/ede.0000000000000901}
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.

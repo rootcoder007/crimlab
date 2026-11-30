@@ -179,17 +179,18 @@
 #' @param y `NULL` or the name of a numeric outcome column.
 #' @param base `NULL` or the name of the column holding the baseline
 #'   weight: positive numbers.
-#' @param meth `"logit"`, the logistic response model, or `"class"`,
-#'   weighting classes.
-#' @param mono `TRUE` for monotone attrition (cumulative weights),
-#'   `FALSE` for a model of each period on its own.
+#' @param meth `"logit"` (the default), the logistic response model, or
+#'   `"class"`, weighting classes.
+#' @param mono `TRUE` (the default) for monotone attrition (cumulative
+#'   weights), `FALSE` for a model of each period on its own.
 #' @param trim The two quantiles at which the factors are cut: two
 #'   increasing numbers from 0 to 1; `NULL` or `c(0, 1)` for no cut.
-#' @param stab `TRUE` for stabilised weights.
+#'   Default `c(0.01, 0.99)`.
+#' @param stab `TRUE` (the default) for stabilised weights.
 #' @param rng `NULL` or the two limits between which `y` must lie, for
 #'   the bounds: two increasing numbers.
 #' @param level The confidence level of `blo` and `bhi`: one number
-#'   strictly between 0 and 1.
+#'   strictly between 0 and 1. Default 0.95.
 #' @return An object of class `panatt`, a list: `per`, one row per period
 #'   (`time`, `elig`, `resp`, `rate`, `cum`, `effn`, `deff`, `cv`, and
 #'   with `y`: `ny` the outcomes observed, `raw`, `est`, `lo`, `hi`,

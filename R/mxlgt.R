@@ -110,12 +110,14 @@
 #'   the reference): names of columns of `x` (`"x1"`, ... when unnamed) or
 #'   `"(Intercept)"`.
 #' @param dist The distribution of each `rand` term: `"n"` (normal) or
-#'   `"ln"` (lognormal), recycled.
-#' @param ref The reference category: a label or a position.
+#'   `"ln"` (lognormal), recycled. Default `"n"`.
+#' @param ref The reference category: a label or a position; `NULL` (the
+#'   default) for the first level.
 #' @param ndraw The Halton draws per unit \eqn{R}: a whole number from 10
-#'   to 10000.
+#'   to 10000. Default 100.
 #' @inheritParams cmpreg
 #' @param maxit The most BFGS steps of each fit: a whole number from 1.
+#'   Default 1000.
 #' @return A list of class `mxlgt`: `coef` (`cat`, `term`, `type`
 #'   `"fixed"`, `"mean"` or `"sd"`, `dist`, `est`, `se`, `z`, `p`, `lo`,
 #'   `hi`; for lognormal terms `mean` and `sd` are \eqn{\mu, \sigma}{mu, sigma}

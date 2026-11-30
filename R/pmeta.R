@@ -71,9 +71,10 @@
 #'   positive numbers.
 #' @param mod `NULL`, or a data frame of moderators, one row per study:
 #'   factors, character or numeric columns.
-#' @param ord With `mod`: 1 (main effects) or 2 (and two-way
+#' @param ord With `mod`: 1 (main effects, the default) or 2 (and two-way
 #'   interactions).
-#' @param method `"fixed"` or `"dl"` (random effects; needs `se`).
+#' @param method `"fixed"` (the default) or `"dl"` (random effects; needs
+#'   `se`).
 #' @inheritParams cmpreg
 #' @param lab `NULL`, or a label per study for the plot.
 #' @return A list of class `pmeta`: `pool`, a data frame of one row: `est`,

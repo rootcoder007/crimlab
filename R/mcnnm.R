@@ -115,11 +115,12 @@
 #'   Every unit and every period needs an untreated row.
 #' @param lam `NULL` (cross-validation) or the penalty \eqn{\lambda}{
 #'   lambda}, a positive number.
-#' @param nlam The number of penalties tried, at least 2.
-#' @param nfold The folds of the cross-validation, at least 2.
+#' @param nlam The number of penalties tried, at least 2. Default 10.
+#' @param nfold The folds of the cross-validation, at least 2. Default 5.
 #' @param tol The relative change of the fit that stops the iterations.
-#' @param maxit The most iterations of one fit.
-#' @param seed The seed of the folds; R's random state is restored.
+#'   Default `1e-6`.
+#' @param maxit The most iterations of one fit. Default 5000.
+#' @param seed The seed of the folds; R's random state is restored. Default 1.
 #' @return An object of class `mcnnm`, a list: `att`, the mean effect on
 #'   the treated cells; `eff`, a data frame of the treated cells (`unit`,
 #'   `time`, `y`, `y0` the imputed untreated outcome, `eff`); `y0`, the

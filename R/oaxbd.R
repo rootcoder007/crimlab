@@ -106,7 +106,7 @@
 #'   with more cases than coefficients.
 #' @param ref Group B, whose coefficients price the explained part of the
 #'   first decomposition: its label, or its position from 1 among the two
-#'   (in the order of `grp`); the other is group A.
+#'   (in the order of `grp`); the other is group A. Default 1.
 #' @inheritParams fair
 #' @return A list: `groups`, the labels of `a` and `b`; `means`, a data
 #'   frame with one row per term (`const` first): `term`, `a`, `b`; `coef`:

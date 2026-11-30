@@ -42,7 +42,7 @@
 #' `"hc2"` for a
 #' continuous outcome analysed by regression, as regulators describe it
 #' (FDA 2023), and `"if"` for the standardised risk difference of a 0/1
-#' outcome. The default `"none"` leaves the row without one, as before.
+#' outcome. The default `"none"` leaves the row without one.
 #'
 #' \strong{Setting and notation.} Participants \eqn{i = 1, \dots, n}{i =
 #' 1, ..., n} with outcome \eqn{y_i}, treatment \eqn{d_i \in \{0,
@@ -98,10 +98,11 @@
 #' @param g `NULL` (the share treated) or the known chance of treatment:
 #'   one number strictly between 0 and 1.
 #' @param gx `TRUE` to fit the chance of treatment on `x`.
-#' @param gbound The bound of `g`, from 0 to below 0.5.
+#' @param gbound The bound of `g`, from 0 to below 0.5. Default 0.01.
 #' @param bounds `NULL` (the range of `y`) or two numbers, below and above
 #'   every outcome, that put a continuous outcome on `[0, 1]`.
 #' @param qbound The bound of the scaled `Q`, above 0 and below 0.5.
+#'   Default 0.005.
 #' @param se The standard error of the `gcomp` row: `"none"`, `"hc2"`
 #'   (`fam = "gaussian"` only) or `"if"`.
 #' @return An object of class `rcttml`, a list: `tab`, a data frame with
