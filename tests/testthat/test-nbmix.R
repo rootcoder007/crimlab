@@ -95,5 +95,5 @@ test_that("nbmix stops at the Poisson boundary", {
   set.seed(3)
   y <- c(rpois(200, 3), rpois(200, 15))
   expect_error(nbmix(y, k = 2),
-               "a component reaches the Poisson boundary \\(theta > 1e6\\)")
+               "a component reaches the Poisson boundary \\(mu / theta < 1e-4\\)")
 })
