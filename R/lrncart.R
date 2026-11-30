@@ -222,11 +222,23 @@
 #'   4294967295. The same seed and data give the same folds on every
 #'   platform.
 #' @param sur The most surrogate splits kept per split (0: none, the
-#'   default). With `sur > 0` each split keeps, among the other columns,
+#'   default; `TRUE` for 5, `FALSE` for 0). With `sur > 0` `x` may have
+#'   missing values (`NA`) and rows with a missing `y` are dropped with a
+#'   message. The split of a node on a column is then searched on the rows
+#'   that column observes, and its decrease of impurity is that of those
+#'   rows times the share of the node's weight they hold (rpart's rule,
+#'   Therneau and Atkinson, "An Introduction to Recursive Partitioning
+#'   Using the RPART Routines", sec. 5; `minbkt` counts the rows
+#'   observed); the rows missing the chosen column are then sent down by
+#'   its first surrogate they have, else the majority way (rpart's
+#'   `usesurrogate = 2`), and count in the children. Each split keeps,
+#'   among the other columns,
 #'   the splits that best mimic it (CART's surrogate splits: a cut of a
 #'   numeric column, or the best two-way partition of a categorical
 #'   column's levels, each level to the side the split sends most of its
-#'   weight), when they agree more than the majority rule, and
+#'   weight), computed on the rows observed on both columns and kept when
+#'   they agree more than the majority rule on those rows, ranked by the
+#'   agreeing weight over the weight observed on the primary column, and
 #'   rows with missing values (`NA`) are accepted by `predict()`, `newx`
 #'   and [lrprd()]: a row missing the split's column follows the first
 #'   surrogate whose column it has, else the majority of the node.
@@ -291,8 +303,21 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
                   maxcat = 10, fold = NULL, rule = c("min", "1se"),
                   newx = NULL, seed = 1, sur = 0) {
   fn <- "cartr"
-  xi <- .lrnx(x, fn)
+  if (is.logical(sur) && length(sur) == 1L && !is.na(sur)) {
+    sur <- if (sur) 5 else 0
+  }
+  sur <- .cknum(sur, "sur", fn, min = 0, max = 100, whole = TRUE)
+  xi <- .lrnx(x, fn, na = sur > 0)
   x <- xi$x
+  if (sur > 0 && length(y) == nrow(x) && anyNA(y)) {
+    # rows with a missing response are dropped (CART, rpart's na.rpart)
+    k <- !is.na(y)
+    message(sprintf("cartr: %d row(s) with a missing `y` dropped", sum(!k)))
+    x <- x[k, , drop = FALSE]
+    y <- y[k]
+    if (length(w) == length(k)) w <- w[k]
+    if (length(fold) == length(k)) fold <- fold[k]
+  }
   a <- .cartck(x, y, w, prior, loss, fn)
   crit <- .ckmarg("crit", fn)
   rule <- .ckmarg("rule", fn)
@@ -300,10 +325,10 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
            .cknum(minbkt, "minbkt", fn, min = 1, whole = TRUE),
            .cknum(maxdepth, "maxdepth", fn, min = 0, max = 30, whole = TRUE),
            .cknum(maxcat, "maxcat", fn, min = 2, max = 15, whole = TRUE),
-           .cknum(sur, "sur", fn, min = 0, max = 100, whole = TRUE))
+           sur)
   cp <- .cknum(cp, "cp", fn, min = 0)
   seed <- .lrnseed(seed, fn)
-  newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn, na = ctl[5L] > 0)
+  newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn, na = sur > 0)
   ok <- a$w > 0
   fd <- list(fold = NULL, nf = 0L)
   if (!is.null(fold)) fd <- .lrnfold(fold, nrow(x), seed, ok, fn)
