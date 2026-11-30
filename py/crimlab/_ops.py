@@ -477,7 +477,7 @@ def srfac(len: Any = None, off: Any = None, aww: Any = None, days: Any = None, c
         ``NULL`` (Wilson and Weiss: :math:`A = D L - T`), or the paid hours of the average
         week (Police Allocation Manual: :math:`A = D W/7 - T`): positive numbers.
     days
-        The days in the year: one number in 1, 366.
+        The days in the year: one number in [1, 366].
     cover
         The hours a day a post is covered: numbers in (0, 24].
     posts
@@ -577,7 +577,7 @@ def srfac(len: Any = None, off: Any = None, aww: Any = None, days: Any = None, c
     ``pam93``: see ``opspre()``) or a user's own.
 
     Errors: an argument not numeric or not finite; ``len`` not in (0, 24]; ``off``
-    below 0; ``aww`` not positive; ``days`` not in 1, 366; ``cover`` not in (0, 24];
+    below 0; ``aww`` not positive; ``days`` not in [1, 366]; ``cover`` not in (0, 24];
     ``posts``, ``wage``, ``otx`` or ``short`` below 0; lengths that do not recycle;
     available hours :math:`A \le 0` for a scheme (named).
 
@@ -1092,7 +1092,7 @@ def howprf(time: Any, w: Any = None, tz: Any = 0, from_: Any = None, to: Any = N
     observed in full. Daylight-saving changes are not followed (one fixed offset).
 
     Errors: ``time`` not date-times or numbers; a missing time without ``narm``; ``w``
-    not one count from 0 per time; ``tz`` not one number in -24, 24; ``from`` not
+    not one count from 0 per time; ``tz`` not one number in [-24, 24]; ``from`` not
     before ``to``, or events outside the window; ``level`` outside (0, 1).
 
     **References**
@@ -1534,13 +1534,13 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
         The steps to forecast: one whole number from 1.
     alpha
         ``NULL`` (estimated) or the smoothing parameter of the level, trend and season:
-        one number in 0, 1 (``alpha`` above 0).
+        one number in [0, 1] (``alpha`` above 0).
     beta
         ``NULL`` (estimated) or the smoothing parameter of the level, trend and season:
-        one number in 0, 1 (``alpha`` above 0).
+        one number in [0, 1] (``alpha`` above 0).
     gamma
         ``NULL`` (estimated) or the smoothing parameter of the level, trend and season:
-        one number in 0, 1 (``alpha`` above 0).
+        one number in [0, 1] (``alpha`` above 0).
     trend
         ``TRUE`` (the default) for a trend term, ``FALSE`` without.
     level
@@ -1601,7 +1601,7 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
 
     **Estimation**
 
-    Parameters given as numbers in 0, 1 are fixed; those left ``NULL`` are found by
+    Parameters given as numbers in [0, 1] are fixed; those left ``NULL`` are found by
     minimising the SSE over :math:`(0, 1)` on the logit scale with the Nelder-Mead
     simplex (reflection 1, expansion 2, contraction 1/2, shrink 1/2; start at
     :math:`(0.3, 0.1, 0.1)`, initial steps of 1 on the logit scale; stop when the SSE
@@ -1648,7 +1648,7 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     Errors: ``nsim`` not a whole number from 10 to 1e6; ``seed`` not a whole number;
     ``y`` not finite numbers, or (multiplicative) with a 0; ``per`` not a whole number
     from 2; fewer than :math:`2m + 2` values; ``h`` not a whole number from 1; ``alpha``
-    not in (0, 1], ``beta``, ``gamma`` not in 0, 1; ``level`` outside (0, 1).
+    not in (0, 1], ``beta``, ``gamma`` not in [0, 1]; ``level`` outside (0, 1).
 
     **References**
 
@@ -2004,7 +2004,7 @@ def trfx(aadt: Any = None, len: Any = None, year: Any = None, days: Any = 365, d
 
     Errors: an argument not numeric or below 0 (missing values are allowed and
     propagate, as ``N/A`` in the MTO file does); neither ``aadt`` with ``len`` nor
-    ``tev``, or both; lengths that differ; ``days`` not in 1, 366; ``yrs`` not
+    ``tev``, or both; lengths that differ; ``days`` not in [1, 366]; ``yrs`` not
     positive; ``year`` not whole numbers.
 
     **References**

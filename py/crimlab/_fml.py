@@ -1186,6 +1186,16 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
     sizes fixed) and ``boot`` gives the replicates' standard deviation and percentile
     intervals of ``iop`` and ``value``.
 
+    **Algorithm**
+
+    Within each type the values are ordered (``order()``), their weights cumulated and
+    divided by the type's total, and :math:`Q(\pi)` is the first ordered value whose
+    cumulative share reaches :math:`\pi - 10^{-12}`; :math:`O(n \log n)`, no iteration. A
+    bootstrap replicate draws, within each type, as many people as it has uniformly
+    with replacement by R's ``sample.int()`` (the weights travel with the people drawn;
+    they do not change the draw), from R's generator at ``seed``, restored afterwards
+    as in ``gelbd()``.
+
     **Assumptions and what is not done**
 
     The split into types (circumstances) and effort is a normative choice the data

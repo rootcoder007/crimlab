@@ -99,6 +99,8 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
 
     From the R help page:
 
+    **Setting and notation**
+
     Person-year :math:`i` falls in cluster :math:`c(i)`, drawn uniformly from the
     ``ncl``, with intercept :math:`u_c \sim N(0, \sigma^2)`, :math:`\sigma` = ``sdcl``;
     its age group is 18 to 24, 25 to 49 or 50+ with chances 0.15, 0.74 and 0.11, it is
@@ -130,6 +132,18 @@ def cxsim(reps: Any = 200, n: Any = 2000, beta: Any = 0.26236426446749106, ncl: 
     :math:`\mathrm{bias} = \bar{\hat\beta} - \beta`, ``sd`` the standard deviation of the
     :math:`\hat\beta_r` (divisor :math:`R - 1`) and
     :math:`\mathrm{rmse} = \sqrt{R^{-1} \sum_r (\hat\beta_r - \beta)^2}`.
+
+    **Algorithm**
+
+    For :math:`r = 1, \dots, R` (``reps``): draw a table as above (the draws of the section
+    Random draws), fit the three estimators, record :math:`\hat\beta_r` and whether the
+    interval holds :math:`\beta`; a replicate whose fit fails is skipped and counted.
+    Then the summaries above over the fitted replicates. Cost :math:`R` times three
+    fits of ``cntmix()`` (the matched one on the smaller frame). The Monte Carlo
+    standard error of ``bias`` is about ``sd / sqrt(R)`` and of ``cover`` about
+    ``sqrt(cover (1 - cover) / R)``.
+
+    **Assumptions**
 
     The results hold for this model only. They show how the estimators behave when the
     model is true (or, with ``conf``, wrong in one known way); they do not show that

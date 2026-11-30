@@ -53,8 +53,18 @@ def plcvol(ra: Any, rb: Any, id: Any, ord: Any = "region") -> Any:  # noqa: A002
     possible; ``v = 0`` when every record stays in one region; the count is unchanged by
     an injective relabelling of the regions and can fall when two regions are merged.
 
-    Rows missing ``id``, ``ra`` or ``rb`` are dropped. The work is one ordering of the
-    rows, ``O(n log n)`` for ``n`` rows, then one pass.
+    **Setting and notation.** Records :math:`r = 1, \dots, R` of one person-year,
+    :math:`A_r` = ``ra`` and :math:`B_r` = ``rb`` compared as text; :math:`1(\cdot)`
+    the indicator. Under ``ord = "region"`` the records are sorted by :math:`A_r` (radix
+    order, bytewise, ties in the order given), so :math:`\mathrm{across} = |\{A_r\}| - 1`;
+    under ``"given"`` they stay in input order.
+
+    **Algorithm.** Rows missing ``id``, ``ra`` or ``rb`` are dropped. The work is one
+    ordering of the rows, :math:`O(n \log n)` for :math:`n` rows, then one pass; nothing
+    is estimated.
+
+    **Assumptions.** The person-year key names one person; under ``"given"`` the input
+    order is the order of placement.
 
     The count describes how records move a person between regions; a high value can
     come from transfers made for the person's safety, from bed capacity, or from how
@@ -114,7 +124,20 @@ def alrtcx(flags: Any, id: Any, keep: Any = None) -> Any:  # noqa: A002
     counts the six seen in the release and ignores any other). The work is
     ``O(n log n)``. Records with ``id`` or any flag missing, or with a flag in none of
     the accepted forms, are dropped; ``anyal`` looks at every configuration, counted or
-    not.
+    not: :math:`\mathrm{anyal} = 1(\max_r \sum_j f_{rj} > 0)`.
+
+    **Setting and notation.** Records :math:`r = 1, \dots, R` of one person-year with flags
+    :math:`f_{rj} \in \{0, 1\}`, :math:`j = 1, \dots, J` (the columns of ``flags``), and
+    :math:`c_r` the code :math:`f_{r1} f_{r2} \cdots f_{rJ}` written as text. Accepted
+    forms: 0 and 1 (exactly), ``TRUE`` and ``FALSE``, and text yes, y, true, 1, no, n,
+    false, 0 (case and spaces ignored).
+
+    **Algorithm.** The codes are pasted, those outside ``keep`` set aside, and the
+    distinct codes counted per person-year (one factor split); nothing is estimated or
+    iterated.
+
+    **Assumptions.** The person-year key names one person; the flags record the alerts
+    that held at each placement.
 
     Errors: ``flags`` not columns of one length, ``id`` not one label per record, no
     record with ``id`` and every flag present, ``keep`` not codes with one digit per
@@ -201,7 +224,35 @@ def otpyr(x: Any, cols: Any = None, years: Any = None, ord: Any = "region",
     counts the six configurations the release shows (``keep``), as the published
     analysis does.
 
-    The pooled mean is the count-weighted mean of the yearly means: ``proof("otpyr")``.
+    **Setting and notation.** A release row :math:`r` carries a person-year
+    :math:`(i, t)` (identifier and fiscal year), the regions :math:`A_r` at placement
+    and :math:`B_r` of the most recent placement, the flags
+    :math:`(f_{r1}, f_{r2}, f_{r3})` of ``mh``, ``sr``, ``sw`` and the placement count
+    :math:`N_r` (``np``). For the rows :math:`R_{it}` of person-year :math:`(i, t)`,
+    :math:`n = |R_{it}|`, :math:`\mathrm{np} = \sum_{r \in R_{it}} N_r`, ``within``,
+    ``across``, ``vm`` are :math:`v` of ``plcvol()`` and ``ac``, ``cx``, ``anyal``
+    those of ``alrtcx()`` on the same rows, and
+
+    .. math::
+
+       \mathrm{rc} = \mathrm{join}\big(\mathrm{sort}\{A_r, B_r : r \in R_{it}\}, \text{" + "}\big)
+
+    (the distinct regions, sorted bytewise); ``gender`` and ``age`` are those of the
+    first row of the person-year. The printed yearly means are
+    :math:`\bar{\mathrm{cx}}_t` and :math:`\bar v_t` over the person-years of year
+    :math:`t`; the pooled mean over years is :math:`\sum_t m_t \bar v_t / \sum_t m_t`,
+    :math:`m_t` the person-years of year :math:`t`, that is the mean over all
+    person-years: ``proof("otpyr")``.
+
+    **Algorithm.** The columns are matched, the rows with any used column missing (or a
+    flag in none of the accepted forms) dropped, so both counts see the same rows;
+    ``plcvol()`` and ``alrtcx()`` run on the kept rows with the key (identifier, year),
+    and their person-years must agree. One ordering of the rows, :math:`O(n \log n)`;
+    nothing is estimated, so there is no variance.
+
+    **Assumptions.** An identifier names one person within a fiscal year only (the
+    release reassigns them); rows of the release are complete records of placements.
+    The release has no dates, so ``across`` rests on the order ``ord`` imposes.
 
     The release is the Ontario Ministry of the Solicitor General's, in the Ontario Data
     Catalogue under the Open Government Licence - Ontario (see ``ckanres()``); the
@@ -265,6 +316,22 @@ def cxyoy(x: Any, level: Any = 0.95, **kw: Any) -> Any:
     The two rates can disagree in direction: placements per person-year move too, and
     the placement denominator absorbs their growth.
 
+    **Setting and notation**
+
+    Fiscal years :math:`t`, changes :math:`n_t`, placements and person-years
+    :math:`E_t`, :math:`\alpha` as above; the share of a year is :math:`n_t / \sum_s n_s`.
+
+    **Algorithm**
+
+    Sums by year, the rates, the gamma quantiles (``qgamma()``) for the limits, and the
+    percent changes from the year before in the table's order. Closed forms.
+
+    **Assumptions**
+
+    The interval treats the year's changes as a Poisson count with the denominator
+    fixed; changes cluster in people (one person moved many times), which makes the
+    counts overdispersed and the intervals too narrow.
+
     ``proof("cxyoy")`` names the machine-checked theorems behind this measure.
 
     **References**
@@ -310,9 +377,10 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
 
     Returns
     -------
-    A list: margA named list, one named numeric vector per node: its distribution given
-    the evidence (the prior marginal without evidence). pev\ :math:`P(E)`, the
-    probability of the evidence (1 without evidence).
+    A list of class ``bnet`` (plot method: the marginals as bars, ``plot.bnet()``):
+    margA named list, one named numeric vector per node: its distribution given the
+    evidence (the prior marginal without evidence). pev\ :math:`P(E)`, the probability
+    of the evidence (1 without evidence).
 
     Errors: tables that are not probabilities or do not sum to 1 over the node's states
     (to within 1e-9) for each parent configuration; a parent that is not a node; parent
@@ -363,6 +431,24 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     and divide the two ``pev``, or, as Dawid and Mortera do, put a uniform prior on
     :math:`h` and take the posterior odds.
 
+    **Algorithm**
+
+    The tables are checked (probabilities from 0 summing to 1 within :math:`10^{-9}`
+    over the node's states for each parent configuration; parents' states matched by
+    name; no directed cycle). Every configuration of the :math:`\prod_v K_v` cells
+    (:math:`K_v` the states of node :math:`v`) is listed, its probability formed as the
+    product of one entry of each table, the configurations inconsistent with the
+    evidence set aside, and the sums above taken. Cost :math:`O(V \prod_v K_v)` in time
+    and memory; no approximation.
+
+    **Assumptions**
+
+    The graph and its tables are the model: each node independent of its
+    non-descendants given its parents. The answers are exact for that model; whether
+    the tables (the witness's accuracy, the frequency of a trait) are right for the
+    case is outside the computation. Evidence of probability 0 under the model is
+    refused rather than conditioned on.
+
     **Worked example**
 
     Hit-and-run cab (Tables 8.1-8.6): prior P(cab blue) 0.38, witness right 80 percent
@@ -382,6 +468,7 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
     Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, 165-200. Chapman and Hall/CRC, Boca Raton. Section 8.3.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations with
     probabilities on graphical structures and their application to expert systems.
@@ -575,6 +662,11 @@ def ncvjn(inc: Any, per: Any = None, hh: Any = None, unit: Any = "incident",
     Coded variables may be numbers or the labelled text of the ICPSR exports
     (``"(1) 1-5 incidents (not a \"series\")"``): the number in brackets is the code.
 
+    Notation, algorithm and assumptions: records :math:`l` of ``inc`` matched to
+    interviews by (``IDHH``, ``IDPER``, ``YEARQ``) or (``IDHH``, ``YEARQ``); one keyed
+    merge, nothing estimated. It assumes the keys identify interviews as the codebook
+    says and that the series rule above is BJS's for the years joined.
+
     Errors: a table that is not a data frame; a key or weight column missing; ``per``
     missing for ``unit = "person"``, ``hh`` for ``unit = "household"``; ``cap`` not a whole
     number from 6.
@@ -714,6 +806,26 @@ def cntmix(y: Any, x: Any, grp: Any, fam: Any = "nb", w: Any = None, level: Any 
     ``exp(beta)`` is a ratio of rates with the other terms and the cluster held fixed,
     and the negative binomial variance exceeds the Poisson one: ``proof("cntmix")``.
 
+    **Setting and notation**
+
+    Clusters :math:`j = 1, \dots, J` (``grp``), rows :math:`i` within them; count
+    :math:`y_{ij}`, covariates :math:`x_{ij}` (with an intercept), weight
+    :math:`w_{ij}`, exposure :math:`t_{ij}`; random intercepts :math:`u_j` with
+    standard deviation :math:`\sigma`; :math:`\theta` the negative binomial size (NB2:
+    variance :math:`\mu + \mu^2 / \theta`, :math:`\alpha = 1 / \theta` in the other
+    parameterisation). The optimisation is over :math:`(\beta, \log\sigma, \log\theta)`;
+    standard errors of :math:`\sigma` and :math:`\theta` are on the log scale.
+    :math:`z` is :math:`z_{(1 + \mathrm{level})/2}`.
+
+    **Assumptions**
+
+    The random intercepts are normal, independent of the covariates and of each other;
+    given them the counts are independent Poisson or NB2. The coefficients are
+    conditional (cluster-specific) effects, not population-averaged ones. The Laplace
+    approximation is accurate when clusters carry enough counts; with small counts per
+    cluster it can bias :math:`\sigma` downwards. Wald intervals for :math:`\sigma`
+    near 0 are poor (the boundary).
+
     **References**
 
     Breslow, N. E. and Clayton, D. G. (1993). Approximate inference in generalized
@@ -820,6 +932,23 @@ def cxvol(x: Any, by: Any = "pool", yterm: Any = True, fam: Any = "nb", **kw: An
     ``yterm = TRUE`` is refused; ``by = "year"`` drops the term in each year and says so. A
     sample with no complex person-year, or none without, is refused, naming it.
 
+    **Setting and notation**
+
+    Person-years :math:`i` in regional clusters :math:`j`, with
+    :math:`cx_{ij} \in \{0, 1\}` (the treatment :math:`D`), the count of regional changes
+    :math:`v_{ij}` (``vm``), and covariates :math:`w_{ij}`; the matched frame of ``nm``
+    rows; the symbols above. The target of the count model is :math:`\beta`, the log
+    rate ratio of complex alerts given the covariates and the cluster.
+
+    **Algorithm**
+
+    For the pooled sample or each year: (1) the group means and the crude ratio; (2)
+    the propensity of ``cx`` on the covariates by the logistic regression of
+    ``cbatt()`` and greedy one-to-one matching without replacement (no caliper),
+    treated units in decreasing propensity; (3) ``cntmix()`` on the matched frame
+    (Laplace approximation, BFGS); (4) the bounds of ``mtrbnd()`` from the matched
+    means, shares and largest count. Each step's own convergence rules apply.
+
     ``proof("cxvol")`` names the machine-checked theorems behind this measure.
 
     **References**
@@ -901,6 +1030,28 @@ def cxdml(x: Any, by: Any = "pool", yterm: Any = True, lrn: Any = "forest", ntre
     person-year (additive), not ratios as in ``cxvol()``. They rest on the covariates
     holding every common cause of alerts and changes, which records of this kind do not
     guarantee.
+
+    **Setting and notation**
+
+    Person-years with outcome :math:`Y` (``vm``), treatment :math:`D` (``cx``) and
+    covariates :math:`X` (gender, age group, cluster and the year); estimands
+    :math:`\theta_{ATE} = E[Y(1) - Y(0)]` and :math:`\theta_{ATTE} = E[Y(1) - Y(0) \mid D = 1]`;
+    :math:`\hat g_d` and :math:`\hat m` the cross-fitted nuisances.
+
+    **Algorithm**
+
+    ``dmlx()`` with the interactive model: ``nfold`` folds drawn at ``seed``, the
+    learners fitted on each fold's complement and predicted on the fold, propensities
+    clipped to :math:`[trim, 1 - trim]`, then the two scores' means (the ATTE as the ratio
+    of the summed score of the treated to the treated share) and their standard errors
+    from the scores' variance.
+
+    **Assumptions**
+
+    Unconfoundedness given :math:`X`, overlap (the trimming hides its failure rather
+    than curing it), independent person-years (a person over several years is not
+    independent: the standard errors are then too small), and learners whose errors
+    shrink fast enough.
 
     ``proof("cxdml")`` names the machine-checked theorems behind this measure.
 

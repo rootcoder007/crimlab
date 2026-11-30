@@ -70,9 +70,13 @@ def lrprd(mdl: Any, newx: Any, type: Any = None) -> Any:  # noqa: A002
     - ``mlpfit()``: one hidden layer of :math:`H` = ``size`` logistic units, the weights ``wts`` in the order of ``mlpfit()``'s help (:math:`H (p + 2) + 1` values); the output is linear (gaussian) or logistic (binomial, the second class where it exceeds 0.5 with ``type = "class"``).
     - ``poltr()``, ``ctrhon()``: a tree, node :math:`k` (from 0) sending a row left when :math:`x_{j_k} \le c_k`, its children ``lft`` and ``rgt`` (-1 at a leaf); the forecast is the action of the leaf (``act``, from 1) or its estimated effect (``est``, ``NA`` for a leaf without estimation rows).
 
-    The forecasts are computed by the kernels ``predict()`` calls, on the same numbers,
-    so they agree to the last bit with ``predict()`` on the fitted object, in R and in
-    every other language.
+    The kept models of ``ldafit()``, ``knnfit()``, ``nbfit()``, ``qrfor()`` and
+    ``gamfit()`` (their ``mdl``, the fit itself, or JSON of either from ``lrmdl()``)
+    are forecast by their own kernels: classes and probabilities (``pred``, ``prob``,
+    ``lev``), quantiles (``pred``, ``mean``), or responses (``pred``); their fields are
+    listed on their help pages. The forecasts are computed by the kernels ``predict()``
+    calls, on the same numbers, so they agree to the last bit with ``predict()`` on the
+    fitted object, in R and in every other language.
 
     **The portable form (format "crimlab model", version 1)**
 
