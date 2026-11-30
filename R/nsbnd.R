@@ -39,6 +39,12 @@
 #' \eqn{b_{lo}}{blo} (the cap keeps the boxes admissible). The
 #' boxes are the analyst's claim about how the records were made; the
 #' bounds are only as good as that claim. See `proof("nsbnd")`.
+#' Notation: groups \eqn{g} with recorded rates \eqn{p_{obs,g}}{pobs_g};
+#' \eqn{a}, \eqn{b} the same for every group. Algorithm: closed forms at
+#' the box corners, every pair compared once. Assumptions: the noise is
+#' nondifferential (the same boxes for every group) and does not depend
+#' on anything else about the case; the recorded rates are taken as
+#' exact (no sampling error).
 #'
 #' Errors: a recorded rate outside 0 to 1 or missing, a box with an end
 #' below 0 or its ends reversed, upper ends of `a` and `b` adding to 1 or
@@ -94,7 +100,10 @@ nsbnd <- function(pobs, a, b) {
 #' must have different false positive rates: no score, however it is
 #' built, can equalise all three. The identity is arithmetic, true of any
 #' tool on any data; it says which equalities cannot hold together, not
-#' which one should give way. See `proof("impfpr")`.
+#' which one should give way. See `proof("impfpr")`. Notation as above,
+#' one triple \eqn{(p, \mathrm{ppv}, \mathrm{fnr})}{(p, ppv, fnr)} per
+#' group. Algorithm: the closed form. Assumptions: none beyond the
+#' definitions of the rates (population or sample values alike).
 #'
 #' Errors: a base rate not strictly between 0 and 1, a `ppv` not above 0
 #' or above 1, an `fnr` below 0 or not below 1, lengths that do not
@@ -149,6 +158,9 @@ impfpr <- function(p, ppv, fnr) {
 #' error. Two 95 per cent confidence intervals that overlap do not by themselves
 #' mean the two estimates differ by chance: for that question test the
 #' difference, which has a narrower interval than the two together.
+#' Notation: units \eqn{i, j}. Algorithm: every pair once,
+#' \eqn{O(n^2)}{O(n^2)}. Assumption: the true values lie in their
+#' intervals (the half-widths as hard bounds).
 #'
 #' Errors: fewer than two estimates, a non-finite estimate, a negative
 #' half-width, `hw` of another length.
