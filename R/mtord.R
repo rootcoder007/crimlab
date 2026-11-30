@@ -109,7 +109,7 @@ mtord <- function(file, keep9999 = FALSE, text = NULL) {
     if (!is.raw(text)) {
       .ckstop(fn, "`text` must be the file's text, its lines or its bytes")
     }
-    # ponytail: through a temporary file, so text and file read alike
+    # through a temporary file, so text and file read alike
     file <- tempfile(fileext = ".csv")
     on.exit(unlink(file), add = TRUE)
     writeBin(text, file)

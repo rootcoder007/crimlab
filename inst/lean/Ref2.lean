@@ -4,7 +4,7 @@
   Functions of the refs2 branch: smacf(smooth =) (Groenen, Heiser and
   Meulman 1999), shpfit() (Van Deun and Groenen 2005), losord()
   (Rabinowitz 1976), patidx(mu =) (Buckleton, Bright and Taylor 2016),
-  as coded in ~/tmp/rev4/wrefs2 (src/smx.cpp, src/core.cpp, R/losord.R).
+  as coded in the package (src/smx.cpp, src/core.cpp, R/losord.R).
 
     * h_e (hs): |t| ≤ h_e(t) ≤ |t| + e/2 (he_bounds); the tangent line at u
       minorises it, −h_e(t) ≤ −h_e(u) − h_e'(u)(t − u), touching at t = u
