@@ -221,6 +221,12 @@
 #' @param seed The seed of the folds: one whole number from 0 to
 #'   4294967295. The same seed and data give the same folds on every
 #'   platform.
+#' @param sur The most surrogate splits kept per split (0: none, the
+#'   default). With `sur > 0` each split keeps, among the other numeric
+#'   columns, the cuts that best mimic it (CART's surrogate splits), and
+#'   rows with missing values (`NA`) are accepted by `predict()`, `newx`
+#'   and [lrprd()]: a row missing the split's column follows the first
+#'   surrogate whose column it has, else the majority of the node.
 #' @param object A `cartr` object.
 #' @param type For `predict()`: `"class"`, the forecast class (a factor;
 #'   for a numeric outcome the node mean, whatever `type`); `"prob"`, the
@@ -280,7 +286,7 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
                   crit = c("gini", "entropy"), minsplit = 20,
                   minbkt = round(minsplit / 3), maxdepth = 30, cp = 0.01,
                   maxcat = 10, fold = NULL, rule = c("min", "1se"),
-                  newx = NULL, seed = 1) {
+                  newx = NULL, seed = 1, sur = 0) {
   fn <- "cartr"
   xi <- .lrnx(x, fn)
   x <- xi$x
@@ -290,10 +296,11 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
   ctl <- c(.cknum(minsplit, "minsplit", fn, min = 1, whole = TRUE),
            .cknum(minbkt, "minbkt", fn, min = 1, whole = TRUE),
            .cknum(maxdepth, "maxdepth", fn, min = 0, max = 30, whole = TRUE),
-           .cknum(maxcat, "maxcat", fn, min = 2, max = 15, whole = TRUE))
+           .cknum(maxcat, "maxcat", fn, min = 2, max = 15, whole = TRUE),
+           .cknum(sur, "sur", fn, min = 0, max = 100, whole = TRUE))
   cp <- .cknum(cp, "cp", fn, min = 0)
   seed <- .lrnseed(seed, fn)
-  newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn)
+  newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn, na = ctl[5L] > 0)
   ok <- a$w > 0
   fd <- list(fold = NULL, nf = 0L)
   if (!is.null(fold)) fd <- .lrnfold(fold, nrow(x), seed, ok, fn)
@@ -310,7 +317,8 @@ predict.cartr <- function(object, newx, type = c("class", "prob", "node"),
                           cp = NULL, ...) {
   fn <- "predict.cartr"
   type <- .ckmarg("type", fn)
-  newx <- .lrnnew(newx, .lrxi(object$mdl), fn)
+  newx <- .lrnnew(newx, .lrxi(object$mdl), fn,
+                  na = !is.null(object$mdl$soff))
   cp <- if (is.null(cp)) object$cp else .cknum(cp, "cp", fn, min = 0)
   .cartprd(object, newx, type, cp)
 }
@@ -509,6 +517,10 @@ plot.cartr <- function(x, digits = 3L, ...) {
               cat = r$cat - 1L, cs = r$cs, rgt = r$rgt - 1L,
               cmpl = r$cmpl, yval = r$yval, n = r$n, wt = r$wt,
               risk = r$risk, gain = ifelse(sp, r$gain, 0)))
+  if (!is.null(r$soff)) {
+    m[c("soff", "svar", "scut", "sdir", "sagr", "maj")] <-
+      r[c("soff", "svar", "scut", "sdir", "sagr", "maj")]
+  }
   if (!a$reg) {
     pr <- sweep(r$cnt, 2L, a$prior / r$cnt[1L, ], `*`)
     m$prob <- pr / rowSums(pr)
@@ -576,8 +588,15 @@ plot.cartr <- function(x, digits = 3L, ...) {
 #' @noRd
 .cartprd <- function(object, newx, type, cp) {
   m <- object$mdl
-  at <- .Call(C_clab_r_cartp, newx, m$ncat, m$var + 1L, m$cut, m$cat + 1L,
-              m$cs, m$rgt + 1L, m$cmpl, cp)
+  at <- if (is.null(m$soff)) {
+    .Call(C_clab_r_cartp, newx, m$ncat, m$var + 1L, m$cut, m$cat + 1L,
+          m$cs, m$rgt + 1L, m$cmpl, cp)
+  } else {
+    .Call(C_clab_r_cartps, newx, m$ncat, m$var + 1L, m$cut, m$cat + 1L,
+          m$cs, m$rgt + 1L, m$cmpl, cp,
+          list(as.integer(m$soff), as.integer(m$svar), as.double(m$scut),
+               as.integer(m$sdir), as.integer(m$maj)))
+  }
   if (type == "node") {
     return(m$id[at])
   }

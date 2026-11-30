@@ -87,14 +87,16 @@ SEXP C_clab_r_cartr(SEXP x, SEXP ncat, SEXP reg, SEXP y, SEXP K, SEXP w, SEXP pr
   int np = 0;
   const int rg = i1(reg);
   const int *c = INTEGER_RO(ctl);
-  const lrx::CartIn in = {REAL_RO(x), nr(x), nc(x), INTEGER_RO(ncat), rg, i1(K), rg ? nullptr : INTEGER_RO(y),
-                          rg ? REAL_RO(y) : nullptr, REAL_RO(w), dp(prior), dp(loss), i1(crit), c[0], c[1], c[2], c[3],
-                          d1(cp), i1(nf), ip(fold)};
+  lrx::CartIn in = {REAL_RO(x), nr(x), nc(x), INTEGER_RO(ncat), rg, i1(K), rg ? nullptr : INTEGER_RO(y),
+                    rg ? REAL_RO(y) : nullptr, REAL_RO(w), dp(prior), dp(loss), i1(crit), c[0], c[1], c[2], c[3],
+                    d1(cp), i1(nf), ip(fold)};
+  if (Rf_length(ctl) >= 5) in.sur = c[4];  // ctl[4]: the surrogates per split
   lrx::CartOut *o = held<lrx::CartOut>(&np);
   clab::kchk(lrx::cart(in, *o), nullptr);
   static const char *const nm[] = {"id", "var", "cut", "rgt", "n", "wt", "risk", "cmpl", "gain", "yval", "cnt",
-                                   "cp", "nsplit", "rel", "xerr", "xstd", "cat", "cs"};
-  SEXP r = lst(18, nm, &np);
+                                   "cp", "nsplit", "rel", "xerr", "xstd", "cat", "cs",
+                                   "soff", "svar", "scut", "sdir", "sagr", "maj"};
+  SEXP r = lst(in.sur > 0 ? 24 : 18, nm, &np);
   const int nn = static_cast<int>(o->id.size()), S = rg ? 3 : in.K;
   // cnt: one row per node (the kernel keeps the sums of a node together)
   std::vector<double> ct(o->cnt.size());
@@ -119,6 +121,15 @@ SEXP C_clab_r_cartr(SEXP x, SEXP ncat, SEXP reg, SEXP y, SEXP K, SEXP w, SEXP pr
   SET_VECTOR_ELT(r, 15, dv(o->xstd, &np));
   SET_VECTOR_ELT(r, 16, iv(o->cat, 1, &np));
   SET_VECTOR_ELT(r, 17, iv(o->cs, 0, &np));
+  if (in.sur > 0) {
+    // surrogates as the kernel keeps them: indices from 0
+    SET_VECTOR_ELT(r, 18, iv(o->soff, 0, &np));
+    SET_VECTOR_ELT(r, 19, iv(o->svar, 0, &np));
+    SET_VECTOR_ELT(r, 20, dv(o->scut, &np));
+    SET_VECTOR_ELT(r, 21, iv(o->sdir, 0, &np));
+    SET_VECTOR_ELT(r, 22, dv(o->sagr, &np));
+    SET_VECTOR_ELT(r, 23, iv(o->maj, 0, &np));
+  }
   UNPROTECT(np);
   return r;
 }
@@ -132,6 +143,22 @@ SEXP C_clab_r_cartp(SEXP x, SEXP ncat, SEXP var, SEXP cut, SEXP cat, SEXP cs, SE
   std::vector<int> at(static_cast<std::size_t>(n));
   lrx::cartrun(REAL_RO(x), n, INTEGER_RO(ncat), nn, v.data(), REAL_RO(cut), c.data(), INTEGER_RO(cs), r.data(),
                REAL_RO(cmpl), Rf_asReal(cp), at.data());
+  int np = 0;
+  SEXP o = blrn::iv(at, 1, &np);
+  UNPROTECT(np);
+  return o;
+}
+
+// cartrun() with surrogates for missing values: s a list of soff, svar,
+// scut, sdir, maj (indices from 0)
+SEXP C_clab_r_cartps(SEXP x, SEXP ncat, SEXP var, SEXP cut, SEXP cat, SEXP cs, SEXP rgt, SEXP cmpl, SEXP cp, SEXP s) {
+  clab::who = "cartr";
+  const int n = Rf_nrows(x), nn = static_cast<int>(XLENGTH(var));
+  const std::vector<int> v = blrn::z0(var), r = blrn::z0(rgt), c = blrn::z0(cat);
+  std::vector<int> at(static_cast<std::size_t>(n));
+  lrx::cartruns(REAL_RO(x), n, INTEGER_RO(ncat), nn, v.data(), REAL_RO(cut), c.data(), INTEGER_RO(cs), r.data(),
+                REAL_RO(cmpl), Rf_asReal(cp), INTEGER_RO(VECTOR_ELT(s, 0)), INTEGER_RO(VECTOR_ELT(s, 1)),
+                REAL_RO(VECTOR_ELT(s, 2)), INTEGER_RO(VECTOR_ELT(s, 3)), INTEGER_RO(VECTOR_ELT(s, 4)), at.data());
   int np = 0;
   SEXP o = blrn::iv(at, 1, &np);
   UNPROTECT(np);

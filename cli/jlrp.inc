@@ -107,7 +107,8 @@ struct Mdl {
   std::vector<int> ncat;
   std::vector<std::vector<std::string>> xlev;
   double cp = 0.0, f0 = 0.0, gamma = 0.0, rho = 0.0;
-  std::vector<int> var, cat, cs, rgt, lft, off, n, act;
+  std::vector<int> var, cat, cs, rgt, lft, off, n, act, soff, svar, sdir, maj;
+  std::vector<double> scut;
   std::vector<double> id, cut, cmpl, yval, wt, risk, gain, prob, val, coef, x, wts, est;
 };
 
@@ -180,6 +181,20 @@ inline bool cart(Ctx &c, const Val &m, Mdl &d) {
   CK(dbl(c, m, "wt", nn, d.wt));
   CK(dbl(c, m, "risk", nn, d.risk));
   CK(dbl(c, m, "gain", nn, d.gain));
+  if (col(m, "soff").t != Val::NUL) {
+    // surrogate splits (R's .lrsur())
+    CK(intn(c, m, "soff", 0, im, nn + 1, d.soff));
+    const std::size_t S = sat<std::size_t>(d.soff.back());
+    for (std::size_t q = 0; q < nn; ++q) {
+      if (d.soff[0] != 0 || d.soff[q + 1] < d.soff[q]) return c.fail("`mdl$soff` must rise from 0.");
+    }
+    if (S > 0) {
+      CK(intn(c, m, "svar", 0, d.p - 1, S, d.svar));
+      CK(dbl(c, m, "scut", S, d.scut));
+      CK(intn(c, m, "sdir", 0, 1, S, d.sdir));
+    }
+    CK(intn(c, m, "maj", 0, 1, nn, d.maj));
+  }
   if (d.K) CK(mat(c, m, "prob", sat<int>(nn), d.K, d.prob));
   return nodes(c, d, {0, sat<int>(nn)}, true);
 }
@@ -370,7 +385,7 @@ inline bool rows(Ctx &c, const Mdl &d, std::vector<double> &xv, int &nt) {
       } else {
         z = e->t == Val::NUL ? NaN : e->t == Val::NUM ? e->n : x;
       }
-      if (!std::isfinite(z)) {
+      if (!std::isfinite(z) && !(std::isnan(z) && !d.soff.empty())) {
         return c.fail("`newx` must have no missing or infinite value (column `%s` has some).", d.nm[sj].c_str());
       }
     }
@@ -451,8 +466,14 @@ bool lrprd(Ctx &c, Val &out) {
     case 0: {
       // .cartprd(): the node reached in the subtree at cp
       std::vector<int> at(N);
-      lrx::cartrun(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
-                   d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, at.data());
+      if (d.soff.empty()) {
+        lrx::cartrun(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
+                     d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, at.data());
+      } else {
+        lrx::cartruns(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
+                      d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, d.soff.data(), d.svar.data(), d.scut.data(),
+                      d.sdir.data(), d.maj.data(), at.data());
+      }
       for (std::size_t i = 0; i < N; ++i) {
         f[i] = tk == 2 ? d.id[sat<std::size_t>(at[i])] : d.yval[sat<std::size_t>(at[i])];
         k[i] = sat<int>(f[i]);

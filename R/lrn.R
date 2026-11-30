@@ -64,9 +64,10 @@
 #' The rows to predict, coded as the columns `xi` of the training rows
 #' (the result of .lrnx()): a matrix when no column is categorical, or a
 #' data frame with the same columns in the same order. A level that the
-#' training rows did not have is coded -1.
+#' training rows did not have is coded -1. na: TRUE to accept missing
+#' values (NA; a model with surrogate splits sends them on).
 #' @noRd
-.lrnnew <- function(newx, xi, fn) {
+.lrnnew <- function(newx, xi, fn, na = FALSE) {
   p <- length(xi$nm)
   df <- is.data.frame(newx)
   ok <- (df || (is.matrix(newx) && is.numeric(newx))) && ncol(newx) == p &&
@@ -102,8 +103,8 @@
   } else {
     m <- newx
   }
-  if (!all(is.finite(m))) {
-    j <- which(colSums(!is.finite(m)) > 0)[1L]
+  if (!all(is.finite(m) | (na & is.na(m)))) {
+    j <- which(colSums(!is.finite(m) & !(na & is.na(m))) > 0)[1L]
     .ckstop(fn, paste("`newx` must have no missing or infinite value",
                       "(column `%s` has some)"), xi$nm[j])
   }
