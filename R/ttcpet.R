@@ -115,7 +115,6 @@ print.ttcpet <- function(x, ...) {
 #' @export
 plot.ttcpet <- function(x, ...) {
   .pck(x, "ttcpet", "ttc")
-  if (is.null(x$ttc)) .ckstop("plot.ttcpet", "no TTC profile to draw")
   t <- (seq_along(x$ttc) - 1) * x$dt
   y <- ifelse(is.finite(x$ttc), x$ttc, NA)
   graphics::plot(t, y, type = "l", xlab = "time", ylab = "TTC",

@@ -82,8 +82,8 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   pen <- if (is.null(pen)) 2 * log(n) else .cknum(pen, "pen", fn, min = 0)
   if (is.null(s2)) {
     s2 <- (stats::mad(diff(y)) / sqrt(2))^2
-    if (!(s2 > 0)) s2 <- stats::var(y)
-    if (!(s2 > 0)) s2 <- 1
+    if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
+    if (is.na(s2) || s2 <= 0) s2 <- 1
   } else {
     s2 <- .cknum(s2, "s2", fn, positive = TRUE)
   }
@@ -108,28 +108,8 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
     keep <- (t - r < minseg) | (c(f[r + 1] + cst(r, t)) <= f[t + 1])
     r <- c(r[keep], if (t <= n - minseg) t)
   }
-  if (!is.finite(f[n + 1])) .ckstop(fn, "no segmentation with `minseg`")
   cp <- integer(0)
   .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
-}
-
-#' cpelt() from here on, split off to keep it short.
-#' @noRd
-.pelt2 <- function(y, pen, s2, minseg, n, f, last, i, cp) {
-  t <- n
-  while (t > 0) {
-    s <- last[t + 1]
-    if (s > 0) cp <- c(s, cp)
-    t <- s
-  }
-  st <- c(1L, cp + 1L)
-  en <- c(cp, n)
-  mn <- vapply(seq_along(st), function(i) mean(y[st[i]:en[i]]), 0)
-  structure(list(cpts = cp, seg = data.frame(start = st, end = en,
-                                             n = en - st + 1L, mean = mn),
-                 cost = f[n + 1], pen = pen, s2 = s2, minseg = minseg,
-                 y = y),
-            class = "cpelt")
 }
 
 #' @export
@@ -166,4 +146,23 @@ plot.cpelt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Changes in mean (PELT)", fn),
                   font.main = 2, cex.main = 1.05)
   invisible(s)
+}
+
+#' cpelt() from here on, split off to keep it short.
+#' @noRd
+.pelt2 <- function(y, pen, s2, minseg, n, f, last, i, cp) {
+  t <- n
+  while (t > 0) {
+    s <- last[t + 1]
+    if (s > 0) cp <- c(s, cp)
+    t <- s
+  }
+  st <- c(1L, cp + 1L)
+  en <- c(cp, n)
+  mn <- vapply(seq_along(st), function(i) mean(y[st[i]:en[i]]), 0)
+  structure(list(cpts = cp, seg = data.frame(start = st, end = en,
+                                             n = en - st + 1L, mean = mn),
+                 cost = f[n + 1], pen = pen, s2 = s2, minseg = minseg,
+                 y = y),
+            class = "cpelt")
 }

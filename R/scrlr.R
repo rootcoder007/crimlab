@@ -100,7 +100,7 @@
 #' of the features themselves. There is no option for the scenario: the
 #' estimator is the same, and an option would only label the data.
 #'
-#' @param x The case scores: finite numbers.
+#' @param x The case scores: finite numbers, for `scrlr()`.
 #' @param same,diff Calibration scores of same-source and different-source
 #'   pairs: finite numbers, at least two each.
 #' @param mthd `"logit"`, `"gauss"` or `"kde"`.
@@ -228,7 +228,6 @@ scrlr <- function(x, same, diff, mthd = c("logit", "gauss", "kde"),
     if (!length(bw) %in% 1:2) .ckstop(fn, "`bw` must be one or two numbers")
     bw <- rep_len(bw, 2L)
   }
-  if (any(bw <= 0)) .ckstop(fn, "a class's scores do not vary: give `bw`")
   dk <- function(v, h) {
     vapply(x, function(u) mean(stats::dnorm((u - v) / h)) / h, 0)
   }

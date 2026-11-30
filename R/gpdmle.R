@@ -98,7 +98,7 @@
 #' @param u The threshold (GPD).
 #' @param type `"gpd"` or `"gev"`.
 #' @param rp Return periods: observations (GPD) or blocks (GEV).
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @return A list of class `gpdmle`: `par` (a data frame of `est`, `se`,
 #'   `lo`, `hi` by parameter), `cov`, `loglik`, `rl` (return levels with
 #'   `se`, `lo`, `hi`), `n`, `k` (excesses), `zeta`, `u`, `type`, `conv`,
@@ -149,17 +149,47 @@ gpdmle <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
     if (n < 5L) .ckstop(fn, "fewer than 5 maxima")
     if (any(rp <= 1)) .ckstop(fn, "`rp` must be above 1 block")
     s0 <- sqrt(6 * stats::var(y)) / pi
-    if (!(s0 > 0)) .ckstop(fn, "`x` is constant")
+    if (is.na(s0) || s0 <= 0) .ckstop(fn, "`x` is constant")
   }
   ty <- as.integer(type == "gev")
   o <- .Call(C_clab_r_svk, "rsgp", list(y = y, type = ty))
-  if (o$st == 4L) .ckstop(fn, "`x` is constant")
   if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
   pn <- if (type == "gpd") c("sigma", "xi") else c("mu", "sigma", "xi")
   est <- stats::setNames(o$par, pn)
   .gpdfit2(u, type, rp, level, n, y, k, o, est)
+}
+
+#' @export
+print.gpdmle <- function(x, ...) {
+  cat("gpdmle:", toupper(x$type), "fit to", x$k, "values",
+      if (x$type == "gpd") paste0("above u = ", format(x$u)) else "",
+      "; log-likelihood", format(x$loglik, digits = 6), "\n")
+  print(format(x$par, digits = 4))
+  cat("return levels:\n")
+  print(format(x$rl, digits = 4), row.names = FALSE)
+  if (!x$conv) cat("note: the optimiser did not converge\n")
+  invisible(x)
+}
+
+#' @export
+plot.gpdmle <- function(x, ...) {
+  .pck(x, "gpdmle", "y")
+  y <- sort(x$y)
+  m <- length(y)
+  p <- (seq_len(m) - 0.5) / m
+  e <- x$par$est
+  q <- if (x$type == "gpd") {
+    if (abs(e[2]) < 1e-6) -e[1] * log(1 - p) else
+      e[1] / e[2] * ((1 - p)^(-e[2]) - 1)
+  } else {
+    if (abs(e[3]) < 1e-6) e[1] - e[2] * log(-log(p)) else
+      e[1] - e[2] / e[3] * (1 - (-log(p))^(-e[3]))
+  }
+  graphics::plot(q, y, xlab = "model quantile", ylab = "empirical", ...)
+  graphics::abline(0, 1)
+  invisible(x)
 }
 
 #' gpdmle() from here on, split off to keep it short.
@@ -208,35 +238,4 @@ gpdmle <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
     }, 1)
   }
   data.frame(rp = rp, est = r, se = se)
-}
-
-#' @export
-print.gpdmle <- function(x, ...) {
-  cat("gpdmle:", toupper(x$type), "fit to", x$k, "values",
-      if (x$type == "gpd") paste0("above u = ", format(x$u)) else "",
-      "; log-likelihood", format(x$loglik, digits = 6), "\n")
-  print(format(x$par, digits = 4))
-  cat("return levels:\n")
-  print(format(x$rl, digits = 4), row.names = FALSE)
-  if (!x$conv) cat("note: the optimiser did not converge\n")
-  invisible(x)
-}
-
-#' @export
-plot.gpdmle <- function(x, ...) {
-  .pck(x, "gpdmle", "y")
-  y <- sort(x$y)
-  m <- length(y)
-  p <- (seq_len(m) - 0.5) / m
-  e <- x$par$est
-  q <- if (x$type == "gpd") {
-    if (abs(e[2]) < 1e-6) -e[1] * log(1 - p) else
-      e[1] / e[2] * ((1 - p)^(-e[2]) - 1)
-  } else {
-    if (abs(e[3]) < 1e-6) e[1] - e[2] * log(-log(p)) else
-      e[1] - e[2] / e[3] * (1 - (-log(p))^(-e[3]))
-  }
-  graphics::plot(q, y, xlab = "model quantile", ylab = "empirical", ...)
-  graphics::abline(0, 1)
-  invisible(x)
 }
