@@ -90,7 +90,8 @@
 #'   data set, returning one number or a named numeric vector of the same
 #'   length every time.
 #' @param data The cases: a data frame or matrix, one row per case.
-#' @param nboot The number of resamples: one whole number, at least 1.
+#' @param nboot The number of resamples: one whole number, at least 1
+#'   (default 200).
 #' @param seed `NULL` to draw from R's generator as it stands, or a seed:
 #'   one whole number.
 #' @return A list of class `"optbs"`:

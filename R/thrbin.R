@@ -42,7 +42,7 @@
 #' @param x A grey image: a numeric matrix in \eqn{[0, 1]}{[0, 1]}, or a
 #'   [pnmrd()] or [shprep()] result.
 #' @param mthd `"li"` (minimum cross entropy, the chapter's choice) or
-#'   `"otsu"`.
+#'   `"otsu"` (default `"li"`).
 #' @return An object of class `"thrbin"`: `img` (logical matrix, `TRUE`
 #'   white), `thr`, `crit` (the criterion for \eqn{t = 2, \dots, 256}{t =
 #'   2, ..., 256}, `NaN` where a class is empty), `mthd`.

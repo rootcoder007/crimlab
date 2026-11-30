@@ -148,13 +148,14 @@
 #'   groups or for all of them at once.
 #' @param fit `"ml"` or `"bayes"`: the threshold model by maximum likelihood
 #'   or by Bayesian inference.
-#' @param chains The chains of the Bayesian fit: one whole number from 2.
+#' @param chains The chains of the Bayesian fit: one whole number from 2
+#'   (default 4).
 #' @param iter The steps of each chain, half of them warm-up: one whole
-#'   number from 20.
+#'   number from 20 (default 1000).
 #' @param seed The seed of the Bayesian fit: `NULL` to draw it from R's
 #'   generator, or one whole number from 0.
 #' @param maxit The quasi-Newton steps of each of the three starts of each
-#'   fit: one whole number from 1.
+#'   fit: one whole number from 1 (default 2000).
 #' @inheritParams cntreg
 #' @inheritParams kmrec
 #' @return An object of class `thrtst`, a list: `hit`, one row per group

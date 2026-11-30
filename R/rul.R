@@ -261,9 +261,9 @@ print.valrules <- function(x, ...) {
 #' @param set The allowed values.
 #' @param lo,hi The bounds, both included.
 #' @param pat A regular expression.
-#' @param strict `TRUE` for strictly increasing.
+#' @param strict `TRUE` for strictly increasing (default `FALSE`).
 #' @param n `rulemad()`: the number of median absolute deviations allowed.
-#'   `rulecolcnt()`: the number of columns.
+#'   `rulecolcnt()`: the number of columns (default 3).
 #' @param cols The columns over which rows must be distinct, or `NULL`
 #'   (all of them).
 #' @param napass `TRUE` (the default) lets a missing value pass.

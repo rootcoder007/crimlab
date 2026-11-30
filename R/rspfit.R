@@ -53,12 +53,12 @@
 #' @inheritParams adlas
 #' @param deg The degree: 1 (piecewise linear) or 3 (cubic).
 #' @param k The number of knots of each column at its quantiles, from 0
-#'   (a global polynomial), when `knots` is `NULL`.
+#'   (a global polynomial), when `knots` is `NULL` (default 3).
 #' @param knots `NULL`, or a list of one vector of knots per column (a
 #'   vector for one predictor).
 #' @param newx `NULL`, or points at which to predict, with the columns of
 #'   `x`.
-#' @param level The level of the intervals, between 0 and 1.
+#' @param level The level of the intervals, between 0 and 1 (default 0.95).
 #' @param main,col,pal For `plot()`: title, colour of the fit, palette.
 #' @return An object of class `rspfit`, a list: `coef` and `se`;
 #'   `fit`, a data frame (`fit`, `se`, `lo`, `hi`) for the rows; `pred`,

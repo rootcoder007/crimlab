@@ -122,17 +122,21 @@
 #' @inheritParams eqbase
 #' @inheritParams cstcut
 #' @inheritParams ctrhon
-#' @param size The most non-zero points: one whole number, at least 0.
-#' @param cmax The largest absolute point: one whole number, at least 1.
+#' @param size The most non-zero points: one whole number, at least 0
+#'   (default 5).
+#' @param cmax The largest absolute point: one whole number, at least 1
+#'   (default 5).
 #' @param imax The largest absolute intercept: one whole number, at least
-#'   0.
-#' @param c0 The charge for each non-zero point: one number, at least 0.
-#' @param loss `"logistic"` (RiskSLIM) or `"01"` (SLIM).
+#'   0 (default 10).
+#' @param c0 The charge for each non-zero point: one number, at least 0
+#'   (default 1e-6).
+#' @param loss `"logistic"` (RiskSLIM) or `"01"` (SLIM). Default `"logistic"`.
 #' @param wpos The weight of a case with \eqn{y = 1} (that of
 #'   \eqn{y = 0} is 1): one positive number.
 #' @param exact `NULL` to enumerate when there are at most `maxenum`
 #'   candidates, `TRUE` to enumerate, `FALSE` for the heuristic.
-#' @param maxenum The most candidates enumerated when `exact` is `NULL`.
+#' @param maxenum The most candidates enumerated when `exact` is `NULL`
+#'   (default 2e5).
 #' @param fold `NULL`, or the fold of each case for cross-validation:
 #'   whole numbers from 1 to the number of folds, each used, at least two.
 #' @return A list of class `"rskslm"`:

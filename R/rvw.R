@@ -159,7 +159,7 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #' @param ref `NULL`, or the percentage of the days of each stay on which
 #'   the person refused: numbers from 0 to 100.
 #' @param cuts The percentages that part the bands between never and
-#'   always: increasing numbers above 0 and below 100.
+#'   always: increasing numbers above 0 and below 100 (default `c(20, 50)`).
 #' @inheritParams rvwtim
 #' @return A list: `tab`, a data frame with one row per group (then
 #'   `"all"`) and band (`group`, `band`, `n`, `share`); `sum`, one row per
@@ -260,7 +260,7 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
 #' @param out The decision whose rate is compared: one of the labels of
 #'   `dec`.
 #' @param nmin The cases below which a decision maker is left out of the
-#'   second test: a whole number from 1.
+#'   second test: a whole number from 1 (default 5).
 #' @inheritParams rvwtim
 #' @return A list: `tab`, a data frame with one row per decision maker
 #'   (`dm`, `n`, `k` the decisions that were `out`, `rate`, `lo`, `hi`,

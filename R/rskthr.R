@@ -152,13 +152,14 @@
 #'   be `NULL` with `crit = "use"`.
 #' @param crit The rate made equal to the target: `"fpr"`, `"tpr"` or
 #'   `"use"` (the share flagged); or `"opp"` (equal opportunity) or
-#'   `"odds"` (equalised odds) at least cost, where `target` is not used.
+#'   `"odds"` (equalised odds) at least cost, where `target` is not used
+#'   (default `"fpr"`).
 #' @param target `NULL`, one rate in \[0, 1\] for all groups, or one per
 #'   group (in the order of the groups, or named by them).
 #' @param cut The common cut whose pooled rate is the default target and
 #'   whose table is `tab0`.
 #' @param ratio The cost of a false negative relative to a false positive,
-#'   \eqn{\lambda}{l}: a positive number.
+#'   \eqn{\lambda}{l}: a positive number (default 1).
 #' @return A list of class `"eqthr"`:
 #'   \item{rule}{A data frame with one row per group: `group`, `target`,
 #'     `cut` (\eqn{t_g}), `q` (\eqn{q_g}); `NULL` for `"opp"` and
