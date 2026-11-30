@@ -126,3 +126,19 @@ def curepl(y: Any, mu: Any, x: Any = None, z: Any = 2, adj: Any = False) -> Any:
     R's ``curepl()``.
     """
     return jcall("curepl", y=y, mu=mu, x=x, z=z, adj=adj)
+
+
+def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: Any = 1.5, tout: Any = None,
+           tin: Any = None) -> Any:
+    r"""Time to collision and post-encroachment time.
+
+    Notes
+    -----
+    :math:`\mathrm{TTC}_t = D_t/(V_t - V^l_t)` when the follower is faster
+    (else infinite); :math:`\mathrm{TET} = \tau\sum_t \delta_t`,
+    :math:`\mathrm{TIT} = \tau\sum_t \delta_t (T^* - \mathrm{TTC}_t)`,
+    :math:`\delta_t = 1\{\mathrm{TTC}_t \le T^*\}`;
+    :math:`\mathrm{PET} = t_{in} - t_{out}` (Lord, Qin and Geedipally 2021,
+    eq. 11.1-11.3). The arguments and result are those of R's ``ttcpet()``.
+    """
+    return jcall("ttcpet", gap=gap, vf=vf, vl=vl, dt=dt, thr=thr, tout=tout, tin=tin)

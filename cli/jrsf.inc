@@ -742,6 +742,53 @@ bool curepl(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- ttcpet
+
+bool ttcpet(Ctx &c, Val &out) {
+  if (!c.has("gap") && !c.has("tout")) return ckstop(c, "give `gap`, `vf` and `vl`, or `tout` and `tin`");
+  if (c.has("gap")) {
+    Nv d, f, l, dt, th;
+    CK(numv(c, "gap", d, 0));
+    const std::size_t n = d.n();
+    CK(numv(c, "vf", f));
+    CK(numv(c, "vl", l));
+    if (f.n() != n || l.n() != n) {
+      return ckstop(c, "`vf` and `vl` must have one value per value of `gap`, %d", static_cast<int>(n));
+    }
+    CK(cknumd(c, "dt", 0.1, dt, -HUGE_VAL, HUGE_VAL, true));
+    CK(cknumd(c, "thr", 1.5, th, -HUGE_VAL, HUGE_VAL, true));
+    std::vector<double> tt(n);
+    double mn = HUGE_VAL, nb = 0, si = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      tt[i] = f[i] > l[i] ? d[i] / (f[i] - l[i]) : HUGE_VAL;
+      mn = std::min(mn, tt[i]);
+      if (tt[i] <= th[0]) {
+        nb += 1;
+        si += th[0] - tt[i];
+      }
+    }
+    put(out, "ttc", col(tt));
+    put(out, "min", vnum(mn));
+    put(out, "tet", vnum(nb * dt[0]));
+    put(out, "tit", vnum(si * dt[0]));
+    put(out, "thr", vnum(th[0]));
+    put(out, "dt", vnum(dt[0]));
+  }
+  if (c.has("tout") || c.has("tin")) {
+    Nv a, e;
+    CK(numv(c, "tout", a));
+    CK(numv(c, "tin", e));
+    if (a.n() != e.n()) return ckstop(c, "`tin` must have one value per value of `tout`, %d", static_cast<int>(a.n()));
+    std::vector<double> p(a.n());
+    for (std::size_t i = 0; i < a.n(); ++i) {
+      if (e[i] < a[i]) return ckstop(c, "`tin` before `tout`: the road users overlap (no PET)");
+      p[i] = e[i] - a[i];
+    }
+    put(out, "pet", col(p));
+  }
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs
