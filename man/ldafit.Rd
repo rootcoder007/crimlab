@@ -65,8 +65,8 @@ canonical (Fisher) discriminant variates for LDA, and forecasts at new
 rows. A baseline to compare forests and boosting with (James et al.
 2021, ch. 4).
 }
-\details{
 \section{Model and estimator}{
+
 Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} in classes \eqn{k = 1, \dots,
 K}{k = 1, ..., K} with \eqn{n_k} rows; \eqn{X \mid Y = k \sim
 N_p(\mu_k, \Sigma_k)}{X | Y = k ~ N_p(mu_k, Sigma_k)} and \eqn{P(Y = k) =
@@ -87,7 +87,9 @@ e^{\delta_l(x)}}{P(Y = k | x) = exp(delta_k(x)) / sum_l
 exp(delta_l(x))}, computed after subtracting the largest score. The
 forecast class is the one of largest posterior (the first among ties).
 }
+
 \section{Canonical variates (LDA)}{
+
 With \eqn{\hat\Sigma_B = \sum_k n_k (\hat\mu_k - \bar x)(\hat\mu_k -
 \bar x)^\top / (K - 1)}{Sigma_B = sum_k n_k (mu_k - xbar)(mu_k -
 xbar)' / (K - 1)}, the discriminant directions \eqn{a_1, a_2, \dots}{a_1,
@@ -99,7 +101,9 @@ a_j}{(x_i - xbar)' a_j}. Their signs are arbitrary (here the first
 nonzero element of each is positive) and \code{MASS::lda()} scales the same
 way.
 }
+
 \section{Algorithm, assumptions and failure cases}{
+
 Covariances by cross-products, inverses and determinants by the
 Cholesky factor (\eqn{O(n p^2 + K p^3)}{O(n p^2 + K p^3)}). A
 covariance matrix that is not positive definite (collinear or constant
@@ -111,7 +115,7 @@ an assumption: the posterior probabilities are only as good as it is;
 the forecasts on the rows of \code{x} are in-sample (resubstitution), so
 their error is optimistic.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(a = rnorm(150), b = rnorm(150))

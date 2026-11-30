@@ -81,8 +81,8 @@ gradients by back-propagation. It extends \code{\link[=mlpfit]{mlpfit()}} (one h
 layer, compiled) for comparison with deeper networks (Berk 2016, ch.
 8; James et al. 2021, ch. 10).
 }
-\details{
 \section{Model and estimator}{
+
 With \eqn{a^{(0)} = x}, hidden layers \eqn{a^{(l)} = \sigma(W_l^\top
 [1, a^{(l-1)}])}{a_l = s(W_l' [1, a_(l-1)])} for \eqn{l = 1, \dots,
 L}{l = 1, ..., L} (\eqn{\sigma}{s} the logistic function or
@@ -102,7 +102,9 @@ minimum searched by the BFGS of \code{optim(method = "BFGS")} (vmmin, in the
 compiled core, shared with \code{\link[=mlpfit]{mlpfit()}}) from the starting
 weights; \code{conv} is \code{FALSE} when it stops at \code{maxit}.
 }
+
 \section{Assumptions and what is not done}{
+
 The objective has many local minima: the result depends on \code{wts}
 (\code{seed}); fit several seeds and compare. No dropout, no stochastic
 gradient or minibatches, no early stopping, no convolutional or
@@ -110,7 +112,7 @@ recurrent layers: a small dense network for tabular risk data. With
 one hidden layer and logistic activation the model is that of
 \code{\link[=mlpfit]{mlpfit()}}; the weights are laid out by layers here.
 }
-}
+
 \examples{
 set.seed(1)
 x <- scale(cbind(a = runif(200), b = runif(200)))

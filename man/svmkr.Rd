@@ -67,8 +67,8 @@ machine per pair of classes and a vote, as LIBSVM does). It extends
 \code{\link[=svmfit]{svmfit()}}, which is compiled but has the radial kernel and two
 classes only (James et al. 2021, ch. 9; Hastie et al. 2009, ch. 12).
 }
-\details{
 \section{Kernels and estimator}{
+
 \eqn{K(u, v)} is \eqn{u^\top v}{u'v} (linear), \eqn{(\gamma u^\top v +
 c_0)^d}{(gamma u'v + coef0)^degree} (polynomial), \eqn{\exp(-\gamma
 \lVert u - v \rVert^2)}{exp(-gamma ||u - v||^2)} (radial) or
@@ -85,7 +85,9 @@ and the decision value is \eqn{f(x) = \sum_i \alpha_i y_i K(x_i, x) -
 class. Each row's class is that of most pairwise wins, the first in
 level order among ties (LIBSVM's rule).
 }
+
 \section{Algorithm, assumptions and what is not done}{
+
 Sequential minimal optimisation with the second-order working-set
 selection of Fan, Chen and Lin (2005): the pair \eqn{(i, j)} of
 largest violation and largest second-order decrease is updated in
@@ -101,7 +103,7 @@ the decision values), no class weights, no regression (SVR), no
 scaling of \code{x}: standardise it first. With \code{kernel = "radial"} and two
 classes it solves the problem \code{\link[=svmfit]{svmfit()}} solves.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(a = rnorm(120), b = rnorm(120))

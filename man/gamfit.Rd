@@ -81,8 +81,8 @@ their standard errors, and plots the smooths with their bands (Berk
 2016, sec. 2.6.2; Hastie et al. 2009, ch. 9; James et al. 2021, sec.
 7.7).
 }
-\details{
 \section{Model and penalty}{
+
 Column \eqn{j} has the cubic B-spline basis \eqn{B_j} on \code{nseg} equal
 segments of its range (as \code{\link[=splfit]{splfit()}} with \code{type = "ps"}), and the
 second-order difference penalty \eqn{\beta_j^\top D^\top D
@@ -103,7 +103,9 @@ squares: \eqn{\beta = (X^\top W X + S_\lambda)^{-1} X^\top W z}{b =
 \eqn{z} of the family, until the penalised deviance changes by less
 than \eqn{10^{-10}}{1e-10} relative (at most 100 steps).
 }
+
 \section{Smoothness, degrees of freedom and bands}{
+
 With \eqn{F = (X^\top W X + S_\lambda)^{-1} X^\top W X}{F = (X'WX +
 S)^-1 X'WX} at convergence, the effective degrees of freedom are
 \eqn{\tau = \mathrm{tr}(F)}{tau = tr(F)}, of smooth \eqn{j} the sum of
@@ -128,7 +130,9 @@ otherwise (Wahba 1983; Wood 2017, sec. 6.10); the band of smooth
 \sqrt{b^\top V_j b}}{f_j(x) +- z sqrt(b' V_j b)}, \eqn{b} the row of
 \eqn{X_j} at \eqn{x}, ignoring the uncertainty of \eqn{\lambda}{lambda}.
 }
+
 \section{Assumptions, failure cases and what is not done}{
+
 Additivity: no interactions unless built into the columns. The bands
 are pointwise, conditional on \eqn{\lambda}{lambda}, and Bayesian (their
 frequentist coverage is close to nominal on average over \eqn{x}, not
@@ -141,7 +145,7 @@ families, shrinkage of whole smooths to zero. \code{mgcv::gam(y ~ s(x1, bs = "ps
 its optimiser and its centring differ, so smooths agree closely, not
 exactly.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(age = runif(300, 18, 60), prior = runif(300, 0, 10))

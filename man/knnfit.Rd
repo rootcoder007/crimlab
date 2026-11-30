@@ -54,8 +54,8 @@ shares of the classes among them, or their mean outcome. The rows of
 neighbourhood. A baseline for forests and boosting (James et al. 2021,
 sec. 2.2.3 and 4.7.6).
 }
-\details{
 \section{Estimator}{
+
 With \eqn{d(u, v) = \lVert u - v \rVert_2}{d(u, v) = ||u - v||} on the
 (standardised) columns and \eqn{N_k(u)} the rows of \code{x} whose distance
 to \eqn{u} is at most the \eqn{k}-th smallest distance (so every row
@@ -70,7 +70,9 @@ among ties: \code{class::knn()} breaks them at random) and
 for numbers. For a row of \code{x}, the row itself is left out of the
 candidates (leave-one-out forecasts).
 }
+
 \section{Algorithm, assumptions and what is not done}{
+
 All distances are computed: \eqn{O(n m p)}{O(n m p)} time for \eqn{m}
 rows forecast, one row at a time. Squared distances within
 \eqn{10^{-12}}{1e-12} (relative, for squares above 1) of the
@@ -80,7 +82,7 @@ the scale used; with many columns the nearest rows are not near (the
 curse of dimensionality, Hastie et al. 2009, sec. 2.5). No weighting
 of neighbours by distance, no categorical predictors, no search tree.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(a = runif(200), b = runif(200))
