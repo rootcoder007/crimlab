@@ -161,7 +161,8 @@ s^*}{s(X) <= s*} (their step 3b). When \eqn{|F(q, X)| <
 stationary point of \eqn{\tau}{tau} that is not a zero) a pole is added
 there and the step goes on from it plus a new perturbation (their
 Table 1 item 8; the threshold is Groenen 1993, p. 79). It fails after
-\code{tmax} iterations or when more than \code{npole} poles would be needed. (3)
+\code{tmax} iterations, when more than \code{npole} poles would be needed or when
+the majorization system of an update is singular. (3)
 After a success, SMACOF from the step's end gives the next
 \eqn{X^*}{X*}, whose stress is not higher. (4) The method stops at the
 first failed step (the last \eqn{X^*}{X*} is the candidate global

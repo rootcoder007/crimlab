@@ -926,10 +926,18 @@ const Fn table[] = {
     {"srf3d", "x y z z2? theta=-30 phi=25 shade=TRUE ltheta=-60 lphi=20 expand=0.6 levels? nlev=10 floor=0.5 px? py? zlim? grid=FALSE box=TRUE", k_srf3d},
     {"smxsrf", "X D k=1 j? eps=0 p=2 xlim? ylim? ngrid=41 full=FALSE root=FALSE", k_smxsrf},
     {"smxcrv", "eps=1 gamma=0.692258 n=401 lim=1.6", k_smxcrv},
-    {"shpsrf", "z p=2 T? w? xlim? ylim? ngrid=41 x0?", k_shpsrf},
-    {"smxcmp", "D ndim=2 p=2 nstart=100 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001", k_smxcmp},
-    {"smxsim", "n=10 ndim=2 p=1,2,Inf err=0 nstart=100 nrep=1 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001", k_smxsim},
+    {"shpsrf", "z p=2 rot? w? xlim? ylim? ngrid=41 x0?", k_shpsrf},
+    {"smxcmp", "D w? ndim=2 p=2 nstart=100 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=100", k_smxcmp},
+    {"smxsim", "n=10 ndim=2 p=1,2,Inf err=0 nstart=100 nrep=1 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=100", k_smxsim},
+    {"smxtnl", "D w? X? ndim=2 p=2 init=random lambda=0.3333333333333333 omega=0 ntun=100 maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtnl},
+    {"smxtun", "D w? X p=2 lambda omega maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtun},
+    {"smxtau", "D w? p=2 X Xs Y? lambda=0.3333333333333333 omega=0", k_smxtau},
+    {"smxloc", "D w? ndim=2 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07 anchor?", k_smxloc},
+    {"smxlsm", "n=5,10,20,40 ndim=1,2,3,5,10 err=0,50,100,250 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07", k_smxlsm},
+    {"smxgrv", "N", k_smxgrv},
     {"losgeo", "V C pair=1,2 expo=3", k_losgeo},
+    {"lossim", "nind=1000 nobj=12 ndim=2 expo=3 shift=1.5 stretch=2 seed=42", k_lossim},
+    {"losjnt", "R C? X? vote? grp? ndim=2 expo=3 rev=TRUE", k_losjnt},
     {"shpnr", "z lim=-20,20 step=2 tol=1e-5 maxit=1000 nstart=1000 rad=1 seed=42", k_shpnr},
     {"shpsim", "n=3,4,6,10,20 err=0,0.05 angle=90,180,360 nrep=100 tol=1e-5 maxit=10000 seed=42", k_shpsim},
     {"mdsbt", "V diss=rms method=cmds ndim=2 nboot=200 level=0.95 seed=42 maxit=300 tol=1e-6", k_mdsbt},
@@ -969,10 +977,9 @@ const Fn table[] = {
     {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", k_marsfit},
     {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", k_gastep},
     {"gasel", "x y lrn=ols fold=5 popsize=50 maxgen=100 stall=20 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1 type=binary seed=1", k_gasel},
-    {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48", k_erlcyc},
+    {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48 eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlcyc},
     {"erlinf", "lam? interp=step lbar? ra? mu cyc=24 ph=0 n=288", k_erlinf},
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
-    {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol=0", k_erlisa},
     // the fits of the road-safety models (rsfk.h)
     {"rszi", "y x z off nb hu maxit", k_rszi},
     {"rscm", "y x z off maxit", k_rscm},
@@ -985,6 +992,9 @@ const Fn table[] = {
     // the fits of gform() and ebwt() (gfk.h)
     {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
     {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
+    {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol? eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlisa},
+    {"qdes", "lam? interp=step lbar? ra? mu s svc? pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42 trace=FALSE", k_qdes},
+    {"qdesv", "lam? interp=step lbar? ra? mu s cv2=0,0.5,1,2,4 law=gamma pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_qdesv},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

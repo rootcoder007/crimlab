@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "cyq.h"
+#include "qdes.h"
 #include "kutil.h"
 #include "svk.h"
 
@@ -236,6 +237,8 @@ void fit1(const cyq::Rate &r, double &ra, double &ph) {
 
 }  // namespace ecy
 
+#include "erlsim.h"
+
 bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   using namespace ecy;
   In x;
@@ -294,6 +297,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   tab.add("pab", vec(pab));
   tab.add("cycles", ivec(cy));
   tab.add("ptop", vec(ptop));
+  tab.df = true;
   out.add("tab", tab);
   Node st = list();
   st.add("rule", svec(sr));
@@ -301,6 +305,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   st.add("t0", vec(t0));
   st.add("leff", vec(le));
   st.add("s", ivec(sv));
+  st.df = true;
   out.add("stf", st);
   Node cv = list();
   cv.add("rule", svec(cr));
@@ -308,6 +313,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   cv.add("pd", vec(cpd));
   cv.add("lq", vec(clq));
   cv.add("en", vec(cen));
+  cv.df = true;
   out.add("curve", cv);
   // the rate at the record points and, for steps, the nearest sinusoid
   std::vector<double> rt, rv, rf;
@@ -329,6 +335,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   ra.add("t", vec(rt));
   ra.add("lam", vec(rv));
   ra.add("fit", vec(rf));
+  ra.df = true;
   out.add("rate", ra);
   out.add("win", ival(win(rs)));
   out.add("kind", str(x.r.kind == 0 ? "sin" : "grid"));
@@ -347,6 +354,11 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   out.add("mx", str(x.mx));
   out.add("nrec", ival(x.nrec));
   out.add("nint", ival(x.nint));
+  if (qdk::qdwant(a)) {
+    std::vector<std::vector<int>> st;
+    for (const Res &r : rs) st.push_back(r.s);
+    if (!qdk::cyc(a, x, rl, st, out, err)) return false;
+  }
   return true;
 }
 
@@ -399,9 +411,10 @@ bool k_erlisa(const Node &a, Node &out, std::string &err) {
   using namespace ecy;
   In x;
   if (!rdrate(a, x, err) || !rdstf(a, x, err)) return false;
-  int maxit = 50, tol = 0;
+  int maxit = 50, tol = qdk::qdwant(a) ? 1 : 0;  // sim: GKW 2007 4.4
   if (has(a, "maxit") && !geti(a, "maxit", maxit, err, 1)) return false;
   if (has(a, "tol") && !geti(a, "tol", tol, err, 0)) return false;
+  if (qdk::qdwant(a)) return qdk::isa(a, x, maxit, tol, out, err);
   cyq::halt = kutil::stop;
   const int N = cyq::topn(x.r, x.mu, 0);
   if (!cap(static_cast<double>(N), 2e5, "the states of the evaluation", err)) return false;
@@ -519,6 +532,7 @@ bool k_erlrel(const Node &a, Node &out, std::string &err) {
   tab.add("pmax", vec(p5));
   tab.add("pimax", vec(pi));
   tab.add("shrs", vec(sh));
+  tab.df = true;
   out.add("tab", tab);
   Node w = list();
   for (int q = 0; q < 5; ++q) w.add(pn[q], vec(wcol[q]));

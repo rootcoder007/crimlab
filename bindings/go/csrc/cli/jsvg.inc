@@ -1044,6 +1044,8 @@ inline bool bsdid(In s) {
 #include "jsvgops.inc"
 #include "jsvgcyc.inc"
 #include "jsvg6.inc"
+#include "jsvgqds.inc"
+#include "jsvg7.inc"
 
 // The plots: the function that makes the rows and the one that draws them.
 struct Plot {
@@ -1178,6 +1180,8 @@ const Plot plots[] = {
     {"erlcyc", ::erlcyc, rerlcyc},
     {"erlinf", ::erlinf, rerlinf},
     {"erlisa", ::erlisa, rerlisa},
+    {"qdes", ::qdes, rqdes},
+    {"qdesv", ::qdesv, rqdesv},
     {"rotcov", op::rotcov, rrotcov},
     {"shmin", op::shmin, rshmin},
     {"howprf", op::howprf, rhowprf},
@@ -1193,6 +1197,11 @@ const Plot plots[] = {
     {"losgeo", losgeo, rlosgeo},
     {"smxcmp", smxcmp, rsmxcmp},
     {"smxsim", smxsim, rsmxsim},
+    {"smxtnl", smxtnl, rsmxtnl},
+    {"smxtun", smxtun, rsmxtun},
+    {"smxloc", smxloc, rsmxloc},
+    {"lossim", lossim, rlossim},
+    {"losjnt", losjnt, rlosjnt},
     {"shpnr", shpnr, rshpnr},
     {"shpsim", shpsim, rshpsim}};
 
