@@ -81,3 +81,19 @@ def shfpr(xb: Any, nb: Any, xa: Any, na: Any, level: Any = 0.9) -> Any:
     arguments and result are those of R's ``shfpr()``.
     """
     return jcall("shfpr", xb=xb, nb=nb, xa=xa, na=na, level=level)
+
+
+def safbc(ben: Any, cost: Any, i: Any = None, y: Any = None, red: Any = None, proj: Any = None) -> Any:
+    r"""Economic appraisal and priority of safety projects.
+
+    Notes
+    -----
+    :math:`\mathrm{PV} = B((1+i)^y-1)/(i(1+i)^y)` for an annual benefit
+    (HSM eq. 7-2), :math:`\mathrm{NPV} = \mathrm{PV} - K`,
+    :math:`\mathrm{BCR} = \mathrm{PV}/K`, cost-effectiveness
+    :math:`K/\Delta N`; incremental ranking of projects with BCR above 1 by
+    :math:`(\mathrm{PV}_h - \mathrm{PV}_c)/(K_h - K_c) > 1` (eq. 8-3).
+    Highway Safety Manual (2010), chapters 7-8. The arguments and result
+    are those of R's ``safbc()``.
+    """
+    return jcall("safbc", ben=ben, cost=cost, i=i, y=y, red=red, proj=proj)
