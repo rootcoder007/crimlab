@@ -501,7 +501,12 @@ double ocrit(const Uf &u, const std::vector<double> &g, const std::vector<std::v
   }
   nur.assign(gr.size(), 0.0);
   if (!(s > 0) || !(q > 0) || !(dd > 0)) return HUGE_VAL;
-  sn = std::max(0.0, 1.0 - s * s / (q * dd));
+  // sigma_n = sum (b g - d)^2 / sum (b g)^2 with b = d'd / g'd, which
+  // equals 1 - (g'd)^2 / (g'g d'd) without its cancellation near 0
+  const double bb = dd / s;
+  double e2 = 0;
+  for (std::size_t k = 0; k < K; ++k) e2 += (bb * g[k] - u.dis[k]) * (bb * g[k] - u.dis[k]);
+  sn = e2 / (bb * bb * q);
   std::vector<double> dp(K, 0.0);
   double pb = 1;
   if (u.pen) pb = 0;

@@ -113,7 +113,7 @@ test_that("smunf(type = \"ordinal\", cond = \"row\") is PREFSCAL-type", {
   zt <- matrix(rnorm(12), 6)
   xt <- matrix(rnorm(10), 5)
   dt <- sqrt(outer(rowSums(xt^2), rowSums(zt^2), "+") - 2 * xt %*% t(zt))
-  D <- exp(dt) * (1:5)  # a different monotone transformation per row
+  D <- exp(dt + matrix(rnorm(30, sd = 0.3), 5)) * (1:5)  # noisy, per row
   D[2, 3] <- D[2, 4]     # a tie in row 2
   # independent: the criterion of eq. 15.6 from the returned parts
   crit <- function(u, lam, om, rows) {
