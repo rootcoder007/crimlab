@@ -99,6 +99,8 @@ test_that("gproc() loss is its definition and falls", {
   C0 <- lapply(X, scale, scale = FALSE)
   m0 <- Reduce(`+`, C0) / 3
   expect_lt(g$rss, sum(vapply(C0, function(m) sum((m - m0)^2), 0)))
+  A <- array(unlist(X), c(10, 3, 3))
+  expect_equal(gproc(A)$gpa, g$gpa, tolerance = 1e-12)
   g1 <- gproc(X, scale = FALSE)
   expect_equal(g1$scale, rep(1, 3))
   expect_error(gproc(X[1]), "two configurations")
