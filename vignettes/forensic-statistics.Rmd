@@ -159,8 +159,8 @@ bnet(list(cab = cab, witness = wit, paint = pf),
 ```
 
 Reproduces Example 8.1: 68.21% blue after the witness (Figure 8.3) and
-95.08% after the witness and the paint flake (Figure 8.6). A drawing of the
-network is not yet a plot method (GAPS2 row 13).
+95.08% after the witness and the paint flake (Figure 8.6). `plot()` draws
+the marginals as bars, not the network.
 
 ## Match probabilities and kinship (chapters 11 and 12)
 

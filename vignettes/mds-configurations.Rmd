@@ -30,8 +30,8 @@ differences and bootstrap uncertainty, following Borg and Groenen (2005,
 and Greenacre, eds., *Visualization and Verbalization of Data*, CRC),
 Jacoby and Armstrong (2014, *American Journal of Political Science* 58(1),
 264-278) and Greenacre and Groenen (2016, *Journal of Classification* 33,
-442-459). Configurations are drawn with `ptmap()`; dedicated plot methods
-(Shepard diagram, stress per point) are listed in GAPS2 row 14.
+442-459). Configurations are drawn with `ptmap()`; `plot()` of a fit also
+draws the Shepard diagram and the stress per point (`?plotmds`).
 
 ## Classical scaling (Borg and Groenen chapter 12)
 
@@ -115,15 +115,15 @@ b
 
 Jacoby and Armstrong draw a confidence region around each stimulus of a
 two-dimensional MDS solution; `scboot()` gives the one-dimensional intervals
-of Aldrich-McKelvey positions; resampling a full MDS solution with
-Procrustes alignment is GAPS2 row 15.
+of Aldrich-McKelvey positions; `mdsbt()` resamples a full MDS solution with
+Procrustes alignment.
 
 ## Weighted Euclidean distances (Greenacre and Groenen 2016)
 
 A weighted Euclidean distance d_ij = sqrt(sum_k w_k (x_ik - x_jk)^2) with
 fixed weights, scaled by classical scaling. Greenacre and Groenen estimate
 the weights w_k by majorization so the distances fit given dissimilarities,
-and draw a biplot; neither step is in crimlab yet (GAPS2 row 38).
+and draw a biplot; `webip()` estimates the weights and draws the biplot.
 
 ```{r wdist, fig.height = 4}
 set.seed(2)

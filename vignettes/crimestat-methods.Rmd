@@ -150,6 +150,8 @@ s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30, ny = 30,
 s$peak
 ```
 
-Not yet in crimlab from the manual: correlograms (GAPS2 row 22), dual
-kernel ratios (24), conditional logit of location choice (25), crime travel
-demand (26), the linear nearest-neighbour index (27).
+Other routines of the manual have functions of their own (see their help
+pages): correlograms (`spcorr()`), dual kernel ratios (`kdsurf2()`), the
+conditional logit of location choice (`clgt()`), the trip distribution step
+of crime travel demand (`grvty()`) and the linear nearest-neighbour index
+(`lnnidx()`).

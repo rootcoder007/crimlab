@@ -97,8 +97,7 @@ f <- nbreg(y, x = cbind(laadt = log(aadt)), expo = len)
 f
 ```
 
-A cumulative-residual (CURE) plot of this fit is not yet available
-(GAPS2 row 19).
+`curepl()` draws the cumulative-residual (CURE) plot of such a fit.
 
 ## Regression to the mean at selected sites (HSM part A; Lord et al. chapter 7)
 
@@ -133,7 +132,7 @@ b
 plot(b)
 ```
 
-The operations branch tests `ebsafe()` on the HSM's own sample problem
+The package's tests check `ebsafe()` on the HSM's own sample problem
 (section 9.10); this vignette uses three synthetic sites.
 
 ## Shrinking site counts for ranking (Lord et al. chapter 8)

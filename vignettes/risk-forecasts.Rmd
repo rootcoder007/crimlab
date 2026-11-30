@@ -117,7 +117,7 @@ plot(pd)
 `rskval()`: discrimination (AUC), the Brier score and its decomposition, the
 calibration intercept and slope, and the calibration curve by bins. Forecasts
 from case-weighted boosting are deliberately too high for the rare class:
-the calibration plot shows it. (Recalibrating them is GAPS2 row 2.)
+the calibration plot shows it. `rcalib()` recalibrates them.
 
 ```{r rskval, fig.height = 4.5}
 ph <- fp(x[te, ])
