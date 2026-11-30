@@ -32,6 +32,20 @@ bool locqt(Ctx &c, Val &out);
 bool sndcmp(Ctx &c, Val &out);
 }  // namespace pl
 
+namespace op {
+bool erlq(Ctx &c, Val &out);
+bool erlstf(Ctx &c, Val &out);
+bool erlcmp(Ctx &c, Val &out);
+bool rotcov(Ctx &c, Val &out);
+bool shmin(Ctx &c, Val &out);
+bool howprf(Ctx &c, Val &out);
+bool hwfc(Ctx &c, Val &out);
+bool fcroll(Ctx &c, Val &out);
+bool trfgr(Ctx &c, Val &out);
+bool crtrt(Ctx &c, Val &out);
+bool ebsafe(Ctx &c, Val &out);
+}  // namespace op
+
 namespace sv {
 
 enum Kind { LINE, STEP, POLY, PTS, SEG, TXT };
@@ -1024,6 +1038,7 @@ inline bool bsdid(In s) {
 #include "jncvp.inc"
 #include "jsvg4.inc"
 #include "jsvg5.inc"
+#include "jsvgops.inc"
 
 // The plots: the function that makes the rows and the one that draws them.
 struct Plot {
@@ -1151,7 +1166,18 @@ const Plot plots[] = {
     {"rfcls", rfcls, rrfcls},
     {"rskval", ev::rskval, rrskval},
     {"sgbst", sgbst, rsgbst},
-    {"sndcmp", pl::sndcmp, rsndcmp}};
+    {"sndcmp", pl::sndcmp, rsndcmp},
+    {"erlq", op::erlq, rerlq},
+    {"erlstf", op::erlstf, rerlstf},
+    {"erlcmp", op::erlcmp, rerlcmp},
+    {"rotcov", op::rotcov, rrotcov},
+    {"shmin", op::shmin, rshmin},
+    {"howprf", op::howprf, rhowprf},
+    {"hwfc", op::hwfc, rhwfc},
+    {"fcroll", op::fcroll, rfcroll},
+    {"trfgr", op::trfgr, rtrfgr},
+    {"crtrt", op::crtrt, rcrtrt},
+    {"ebsafe", op::ebsafe, rebsafe}};
 
 }  // namespace sv
 
