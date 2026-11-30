@@ -61,6 +61,6 @@ test_that("three classes, early stop, refusals", {
   expect_equal(f$err, 0)
   expect_identical(f$class, y)
   expect_output(print(f), "AdaBoost.M1")
-  expect_error(sgbst(x, rep("a", 90), fam = "adam1"), "class")
+  expect_error(sgbst(x, rep("a", 90), fam = "adam1"), "constant")
   expect_error(sgbst(x, y, fam = "adam1", nsplit = 0), "depth")
 })
