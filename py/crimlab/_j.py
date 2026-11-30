@@ -32458,7 +32458,8 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
     Returns
     -------
     A list of class ``cmdsf``: ``coords``, ``eigen`` (the first ``ndim`` eigenvalues),
-    ``stress``, ``fit`` and ``B``.
+    ``stress``, ``fit``, ``B`` and ``ev`` (every eigenvalue of B, decreasing; negative
+    ones show non-Euclidean D).
 
     Notes
     -----
@@ -32517,7 +32518,7 @@ def cmdsf(D: Any, ndim: Any = 2) -> Any:
     ... 3.1622776601683795, 2.23606797749979, 0, 2.23606797749979], [4.47213595499958,
     ... 2.23606797749979, 3.1622776601683795, 2.23606797749979, 0]])
     >>> list(r)
-    ['coords', 'eigen', 'stress', 'fit', 'B']
+    ['coords', 'eigen', 'stress', 'fit', 'B', 'ev']
     """
     return jcall("cmdsf", D=D, ndim=ndim)
 
@@ -32529,6 +32530,10 @@ def smacf(
     tol: Any = 1e-06,
     w: Any = None,
     init: Any = None,
+    cons: Any = None,
+    nstart: Any = 1,
+    p: Any = 2,
+    seed: Any = 42,
 ) -> Any:
     """SMACOF stress minimisation.
 
@@ -32563,6 +32568,16 @@ def smacf(
 
     Notes
     -----
+    Guttman transform X <- V^+ B(X) X with V = diag(W 1) - W, B_ij = -w_ij delta_ij /
+    d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j != i) B_ij, until the raw stress
+    (1/2) sum w_ij (d_ij - delta_ij)^2 changes by less than tol or maxit steps;
+    conv says whether the criterion stopped it. Start: normal (seed 42) or init.
+    With cons (X = E C, E centred), p in [1, 2] (Minkowski) or nstart > 1: per
+    dimension s, x_s = (A_s + 11'/n)^-1 g_s (or c_s = (E'A_s E)^+ E'g_s), A_s the
+    Laplacian of w_ij |z_is - z_js|^(p-2) d_ij^(2-p), g_is = sum_j w_ij delta_ij
+    sign(z_is - z_js) |z_is - z_js|^(p-1) / d_ij^(p-1) (De Leeuw and Heiser 1980;
+    Groenen, Mathar and Heiser 1995); the best of nstart normal starts from seed;
+    extra parts p, C, lackfit, lackcon, starts, nlocal, nexp.
 
     .. rdoc begin
 
@@ -32604,7 +32619,8 @@ def smacf(
     >>> list(r)
     ['coords', 'stress', 'iter', 'conv']
     """
-    return jcall("smacf", D=D, ndim=ndim, maxit=maxit, tol=tol, w=w, init=init)
+    return jcall("smacf", D=D, ndim=ndim, maxit=maxit, tol=tol, w=w, init=init, cons=cons,
+                 nstart=nstart, p=p, seed=seed)
 
 
 def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
@@ -32912,8 +32928,16 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
     return jcall("mlsmu", D=D, ndim=ndim, maxit=maxit, tol=tol, nstart=nstart)
 
 
-def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
+def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any = "ratio",
+          pen: Any = None, xs: Any = None) -> Any:
     """SMACOF unfolding.
+
+    With type="interval", pen=[lambda, omega] or xs (fixed stimuli), a block
+    relaxation: one Guttman transform for the d-hats dhat = b (delta + t), then t
+    on a grid and golden section minimising sigma_p = sigma_n^lambda (1 + omega /
+    nu^2), sigma_n = 1 - (sum g d)^2 / (sum g^2 sum d^2), g = delta + t, nu the
+    variation coefficient of the d-hats (Busing, Groenen and Heiser 2005); extra
+    parts nstress, pstress, dhat, int, slope, nu.
 
     Parameters
     ----------
@@ -32999,7 +33023,7 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
     >>> list(r)
     ['xr', 'xs', 'stress', 'iter', 'conv']
     """
-    return jcall("smunf", D=D, ndim=ndim, maxit=maxit, tol=tol)
+    return jcall("smunf", D=D, ndim=ndim, maxit=maxit, tol=tol, type=type, pen=pen, xs=xs)
 
 
 def ipsrec(xr: Any, xs: Any = None) -> Any:
@@ -54085,3 +54109,144 @@ def bayord(data: Any, y: Any, x: Any, par: Any = None, fam: Any = "acat", lev: A
     """
     return jcall("bayord", data=data, y=y, x=x, par=par, fam=fam, lev=lev, psd=psd,
                  chains=chains, iter=iter, warm=warm, seed=seed, level=level, keep=keep)
+
+
+def udscl(D: Any, w: Any = None, nstart: Any = 10, seed: Any = 42, exact: Any = False) -> Any:
+    """Unidimensional scaling.
+
+    The arguments and the result are those of R's ``udscl()``: see its help
+    page.
+
+    Notes
+    -----
+    sigma_r(x) = sum_(i<j) w_ij (delta_ij - |x_i - x_j|)^2 = eta^2 + x'Vx - 2 x's(psi),
+    s_i(psi) = sum_j w_ij delta_ij sign(psi_i - psi_j); for an order psi the
+    minimum is x = V^+ s and the order maximising t(psi) = s'V^+ s gives the
+    global minimum (Borg and Groenen 2005, section 13.5; Defays 1978). Local
+    pairwise interchange from the classical-scaling order and nstart random
+    orders (seed); exact=True tries every order (n <= 10).
+    """
+    return jcall("udscl", D=D, w=w, nstart=nstart, seed=seed, exact=exact)
+
+
+def asymds(P: Any, model: Any = "gower", ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
+    """Models of asymmetric proximities.
+
+    The arguments and the result are those of R's ``asymds()``: see its help
+    page.
+
+    Notes
+    -----
+    gower: P = M + N, M = (P + P')/2, N = (P - P')/2; bimension k from the left
+    singular vector u (2k - 1) of N and v = -N u / phi_k, coordinates sqrt(phi_k)
+    (u, v), so n_ij ~ x_i1 x_j2 - x_i2 x_j1 (Gower 1977). slide: d_ij = ||x_i + z -
+    x_j||, SMACOF unfolding under [X; Y] = E [X; z'], E = [I 0; I -1] (Zielman
+    and Heiser 1993; Borg and Groenen 2005, chapter 23).
+    """
+    return jcall("asymds", P=P, model=model, ndim=ndim, maxit=maxit, tol=tol)
+
+
+def addcst(D: Any) -> Any:
+    """Additive constant for Euclidean dissimilarities.
+
+    The arguments and the result are those of R's ``addcst()``: see its help
+    page.
+
+    Notes
+    -----
+    The smallest c with B*(c) = -(1/2) J (Delta + c)^(2) J positive semidefinite
+    (Cailliez 1983; Borg and Groenen 2005, section 19.3), found by bisection on
+    the smallest eigenvalue; Table 19.1 of the book gives c = 1.291.
+
+    Examples
+    --------
+    >>> import math
+    >>> p = math.pi
+    >>> r = addcst(D=[[0, p, p / 4, p / 2], [p, 0, 3 * p / 4, p / 2],
+    ...               [p / 4, 3 * p / 4, 0, 3 * p / 4], [p / 2, p / 2, 3 * p / 4, 0]])
+    >>> round(r["c"], 3)
+    1.291
+    """
+    return jcall("addcst", D=D)
+
+
+def mdsbt(V: Any, diss: Any = "rms", method: Any = "cmds", ndim: Any = 2, nboot: Any = 200,
+          level: Any = 0.95, seed: Any = 42, maxit: Any = 300, tol: Any = 1e-06) -> Any:
+    """Bootstrap confidence regions for an MDS solution.
+
+    The arguments and the result are those of R's ``mdsbt()``: see its help
+    page.
+
+    Notes
+    -----
+    Respondents (rows of V) resampled as sample.int(n, n, TRUE) after
+    set.seed(seed); dissimilarities and MDS remade; each replicate aligned by
+    Y* = s Y~ T + 1 xbar' (X~'Y~ = A Phi C', T = C A', s = tr(X~'Y~T)/tr(Y~'Y~));
+    region (z - x_i)' S_i^-1 (z - x_i) <= qchisq(level, m) (Jacoby and Armstrong
+    2014; Schonemann and Carroll 1970).
+    """
+    return jcall("mdsbt", V=V, diss=diss, method=method, ndim=ndim, nboot=nboot, level=level,
+                 seed=seed, maxit=maxit, tol=tol)
+
+
+def gproc(X: Any, maxit: Any = 100, tol: Any = 1e-10, scale: Any = True) -> Any:
+    """Generalised Procrustes analysis.
+
+    The arguments and the result are those of R's ``gproc()``: see its help
+    page.
+
+    Notes
+    -----
+    Minimise sum_(k<l) ||s_k X_k T_k - s_l X_l T_l||^2 over rotations T_k and
+    scales s_k with sum s_k^2 ||X_k||^2 = sum ||X_k||^2 (centred X_k): rotation
+    of each onto the mean of the others, s_k = sqrt(sum a / a_k) q_k, q the leading
+    eigenvector of tr(X_k T_k)'(X_l T_l) / sqrt(a_k a_l) (Gower 1975; Ten Berge
+    1977; Borg and Groenen 2005, section 21.3).
+    """
+    return jcall("gproc", X=X, maxit=maxit, tol=tol, scale=scale)
+
+
+def corran(F: Any) -> Any:
+    """Correspondence analysis.
+
+    The arguments and the result are those of R's ``corran()``: see its help
+    page.
+
+    Notes
+    -----
+    Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'; rows principal Dr^-1/2 U Phi, standard
+    Dr^-1/2 U, columns likewise; inertias phi^2 sum to chisq / n; contributions
+    r_i f_ik^2 / phi_k^2, cos^2 f_ik^2 / d_i^2 (Borg and Groenen 2005, section 24.2).
+    """
+    return jcall("corran", F=F)
+
+
+def webip(X: Any, D: Any, mass: Any = None, maxit: Any = 1000, tol: Any = 1e-10) -> Any:
+    """Weighted Euclidean biplot.
+
+    The arguments and the result are those of R's ``webip()``: see its help
+    page.
+
+    Notes
+    -----
+    Weights w minimise sum_(i<j) r_i r_j (delta_ij - d_ij(w))^2 / sum r_i r_j
+    delta_ij^2, d_ij(w)^2 = sum_k w_k^2 (x_ik - x_jk)^2, by the majorisation
+    w_k <- w_k sum r r (delta/d) (x_ik - x_jk)^2 / sum r r (x_ik - x_jk)^2; then the
+    SVD of Dr^1/2 (I - 1r') X diag(w) (Greenacre and Groenen 2016).
+    """
+    return jcall("webip", X=X, D=D, mass=mass, maxit=maxit, tol=tol)
+
+
+def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None) -> Any:
+    """Vector model of unfolding.
+
+    The arguments and the result are those of R's ``vecunf()``: see its help
+    page.
+
+    Notes
+    -----
+    Minimise ||X Y' - P||^2: P = K Lambda L', X = (K Lambda)_[, 1:ndim], Y =
+    L_[, 1:ndim]; with xs given, Y = P'X (X'X)^-1 (Tucker 1960; Borg and Groenen
+    2005, section 16.2).
+    """
+    return jcall("vecunf", P=P, ndim=ndim, ctr=ctr, xs=xs)
