@@ -40,9 +40,10 @@ test_that("a zero-length subpath draws only with a round or square cap", {
   expect_lt(min(g), 1)
   expect_equal(g, g[, 10:1], tolerance = 1e-12)
   expect_equal(g, g[10:1, ], tolerance = 0.02)  # rows sampled at 1/16
-  # a square cap draws ink at the point
+  # a square cap: the 2r by 2r square centred on the point
   s <- grey(doc(paste0(z, ' stroke-linecap="square"/>')))
-  expect_lt(min(s), 1)
+  expect_equal(s, grey(doc('<rect x="4" y="4" width="2" height="2"/>')),
+               tolerance = 0)
 })
 
 test_that("a bevel join covers less than a miter join", {
