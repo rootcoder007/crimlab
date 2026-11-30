@@ -141,30 +141,30 @@
   households, or the number of victimisations (`est`), by year and
   domain, with Taylor standard errors on the pseudo-strata (`V2117`) and
   first-stage units (`V2118`), as BJS's guide to direct variance
-  estimation sets out; pools years,
-  with the strata of the Year Groups so that years of one group are
-  correlated (`pool`, `ygrp`, the years from 2016 on one further group by
-  default); gives standard errors by balanced repeated
-  replication with Fay's coefficient or by the stratified delete-one
-  jackknife, which takes the strata of three first-stage units of the
-  files from 2017 on (`var`, `fay`); returns the estimated population
-  `N`; gives the estimate of a year without design variables (2016, part
-  of 1993) alone, with a warning; flags by a bound on
-  the relative standard error (`cvmax`, 30 as the evaluation recommends,
-  50 for the rule of the bulletins); and gives the log-transform interval,
-  which stays above 0, by default (`ci = "log"`; `ci = "wald"` gives the
-  symmetric interval). `ncvpc()` gives the percentage of victimisations
-  with a characteristic, with the logit interval and the flag on the
-  relative standard error of its log; every code of the characteristic
-  in one call (`val = NULL`); with the victimisations without a code in
-  the denominator, as in the bulletins, or left out, as in the guide's
-  worked examples (`na`); a percentage of 0 is marked (`zero`), not
-  flagged. `ncvdf()` tests the difference
+  estimation sets out; pools years, with the strata of the Year Groups
+  so that years of one group are correlated (`pool`, `ygrp`, the years
+  from 2016 on one further group by default); gives standard errors by
+  balanced repeated replication with Fay's coefficient or by the
+  stratified delete-one jackknife, which takes the strata of three
+  first-stage units of the files from 2017 on (`var`, `fay`); returns
+  the estimated population `N`; gives the estimate of a year without
+  design variables (2016, part of 1993) alone, with a warning; flags by
+  a bound on the relative standard error (`cvmax`, 30 as the evaluation
+  recommends, 50 for the rule of the bulletins); and gives the
+  log-transform interval, which stays above 0, by default (`ci = "log"`;
+  `ci = "wald"` gives the symmetric interval). `ncvpc()` gives the
+  percentage of victimisations with a characteristic, with the logit
+  interval and the flag on the relative standard error of its log; every
+  code of the characteristic in one call (`val = NULL`); with the
+  victimisations without a code in the denominator, as in the bulletins,
+  or left out, as in the guide's worked examples (`na`); a percentage of
+  0 is marked (`zero`), not flagged. `ncvdf()` tests the difference
   between two years, two poolings or two groups, with the covariance the
   design gives them, for rates, totals, prevalences, incidents and
-  percentages (`est = "pc"`), by linearisation or the jackknife. `ncvgvf()` gives standard errors, intervals and tests
-  from the published generalised variance functions, single-year or
-  pooled. `ncvplt()` draws the trend figure of the bulletins and the
+  percentages (`est = "pc"`), by linearisation or the jackknife.
+  `ncvgvf()` gives standard errors, intervals and tests from the
+  published generalised variance functions, single-year or pooled.
+  `ncvplt()` draws the trend figure of the bulletins and the
   evaluation's comparison of two methods against the line of equality.
 * `ncvrt(est = "prev")` gives the prevalence, the percentage and number of
   persons or households victimised at least once in the year, by the
@@ -537,7 +537,8 @@
   (`rulemad()`), complete rows (`rulecmpl()`), distinct rows (`ruledstn()`)
   and a number of columns (`rulecolcnt()`). A ready-made rule is data, so
   the same rules run from the command line and in Python, Go, Rust, Java
-  and JavaScript. `rul()` declares a rule from any R function, in R.
+  and JavaScript. `rul()` declares a rule from any R function in R, and
+  from a function of the calling language in the bindings.
 * Drift of a whole table. `drfttab()` compares two releases of a table
   column by column (Kolmogorov-Smirnov and the population stability index
   for numbers, the chi-square test of homogeneity for labels) and flags
@@ -573,7 +574,8 @@
 * `cramerv()`: Cramer's V of a two-way table of counts, bias-corrected
   (Bergsma 2013) or not, with its interval, the chi-square test and the
   smallest expected count.
-* Data from its publisher, in R. `ckanres()` and `ckanls()` list the files
+* Data from its publisher, in R, on the command line and in every
+  binding. `ckanres()` and `ckanls()` list the files
   of a dataset and search a CKAN portal, `socres()` describes a Socrata
   dataset, `arcres()` an ArcGIS layer, and `scres()` gives the address of
   a Statistics Canada table. `srcls()` lists sources of police, court and
@@ -701,8 +703,8 @@
   `cnfprd()` (conformal prediction intervals and sets for risk
   forecasts), `dnnfit()` (feed-forward neural network with several
   hidden layers), `gamfit()` (generalised additive model with a
-  penalised spline for every column), `gaopt()` (genetic algorithm: a
-  general maximiser and predictor selection), `knnfit()`
+  penalised spline for every column), `gaopt()` and `gasel()` (genetic
+  algorithm: a general maximiser, and predictor selection), `knnfit()`
   (k-nearest-neighbour classification and regression), `knnsm()`
   (nearest-neighbour smoother), `krrfit()` (kernelised regression with
   radial and ANOVA kernels), `ldafit()` (linear and quadratic
