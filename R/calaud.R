@@ -37,7 +37,7 @@
 #' \eqn{\rho}{rho} the Pearson
 #' correlation of the ranks (equal to \eqn{1 - 6 S / (m^3 - m)} without
 #' ties; with ties, mid-ranks, \eqn{S} still the sum of squared gaps and
-#' \eqn{\rho} the tie-corrected form, so `stats::cor.test(method =
+#' \eqn{\rho}{rho} the tie-corrected form, so `stats::cor.test(method =
 #' "spearman")`, which reports \eqn{(m^3 - m)(1 - \rho) / 6}{(m^3 - m)(1 -
 #' rho) / 6} as its S, differs there) and \eqn{t = \rho \sqrt{(m - 2) / (1 - \rho^2)}}{t = rho sqrt((m
 #' - 2) / (1 - rho^2))} on \eqn{m - 2} degrees of freedom. With \eqn{m_h}
