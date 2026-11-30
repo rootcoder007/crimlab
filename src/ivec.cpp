@@ -193,3 +193,92 @@ int clab_cldfr(const double *x, int n, int p, const int *grp, int S, int k, doub
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_pldafit(const double *x, int n, int p, const int *grp, int S, double *mu, double *Sw, double *Sb) CLAB_TRY {
+  if (n < 1 || p < 1 || S < 2 || n <= S) return CLAB_EARG;
+  std::vector<double> ns(S, 0.0);
+  svk::Mat gm(S, p);
+  for (int i = 0; i < n; ++i) {
+    if (grp[i] < 0 || grp[i] >= S) return CLAB_EARG;
+    ns[grp[i]] += 1;
+    for (int j = 0; j < p; ++j) {
+      const double e = x[i + static_cast<long long>(n) * j];
+      if (!std::isfinite(e)) return CLAB_EDOM;
+      gm(grp[i], j) += e;
+    }
+  }
+  for (int s = 0; s < S; ++s) {
+    if (ns[s] < 1) return CLAB_EARG;
+    for (int j = 0; j < p; ++j) gm(s, j) /= ns[s];
+  }
+  for (int j = 0; j < p; ++j) {
+    double t = 0;
+    for (int s = 0; s < S; ++s) t += gm(s, j);
+    mu[j] = t / S;
+  }
+  for (int a = 0; a < p; ++a) {
+    for (int b = 0; b < p; ++b) {
+      double t = 0, u = 0;
+      for (int i = 0; i < n; ++i) {
+        t += (x[i + static_cast<long long>(n) * a] - gm(grp[i], a)) * (x[i + static_cast<long long>(n) * b] - gm(grp[i], b));
+      }
+      for (int s = 0; s < S; ++s) u += (gm(s, a) - mu[a]) * (gm(s, b) - mu[b]);
+      Sw[a + p * b] = t / (n - S);
+      Sb[a + p * b] = u / (S - 1);
+    }
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+// log N(y; 0, C) with C = r'r (upper Cholesky r) of size d.
+double ldn(const svk::Mat &r, const std::vector<double> &y) {
+  const int d = r.r;
+  std::vector<double> z(d);
+  double q = 0, ld = 0;
+  for (int i = 0; i < d; ++i) {  // solve r' z = y (r' lower)
+    double s = y[i];
+    for (int k = 0; k < i; ++k) s -= r(k, i) * z[k];
+    z[i] = s / r(i, i);
+    q += z[i] * z[i];
+    ld += std::log(r(i, i));
+  }
+  return -0.5 * d * kLog2Pi - ld - 0.5 * q;
+}
+
+}  // namespace
+
+int clab_pldalr(const double *mu, const double *Sw, const double *Sb, int p, const double *vq, const double *vk,
+                int m, double *llr) CLAB_TRY {
+  if (p < 1 || m < 1) return CLAB_EARG;
+  svk::Mat T(p, p), J(2 * p, 2 * p);
+  for (int a = 0; a < p; ++a) {
+    if (!std::isfinite(mu[a])) return CLAB_EDOM;
+    for (int b = 0; b < p; ++b) {
+      const double w = Sw[a + p * b], s = Sb[a + p * b];
+      if (!std::isfinite(w) || !std::isfinite(s)) return CLAB_EDOM;
+      T(a, b) = w + s;
+      J(a, b) = w + s;
+      J(a + p, b + p) = w + s;
+      J(a, b + p) = s;
+      J(a + p, b) = s;
+    }
+  }
+  svk::Mat rt, rj;
+  if (!svk::chol(T, rt) || !svk::chol(J, rj)) return CLAB_EDOM;
+  std::vector<double> yq(p), yk(p), yj(2 * p);
+  for (int i = 0; i < m; ++i) {
+    for (int a = 0; a < p; ++a) {
+      yq[a] = vq[i + static_cast<long long>(m) * a] - mu[a];
+      yk[a] = vk[i + static_cast<long long>(m) * a] - mu[a];
+      if (!std::isfinite(yq[a]) || !std::isfinite(yk[a])) return CLAB_EDOM;
+      yj[a] = yq[a];
+      yj[a + p] = yk[a];
+    }
+    llr[i] = ldn(rj, yj) - ldn(rt, yq) - ldn(rt, yk);
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

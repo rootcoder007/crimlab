@@ -90,6 +90,19 @@ int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M,
  * finite or Sw not positive definite. */
 int clab_cldfr(const double *x, int n, int p, const int *grp, int S, int k, double *W, double *ev, double *ctr);
 
+/* Two-covariance PLDA. clab_pldafit: from x (n by p, column major) of S
+ * speakers (grp 0..S-1, every speaker with a row, n > S): mu = mean of
+ * the speaker means, Sw = pooled within-speaker covariance (divisor
+ * n - S), Sb = covariance of the speaker means (divisor S - 1).
+ * clab_pldalr: for m pairs (rows of vq, vk; m by p) the natural log
+ * likelihood ratio log N([vq; vk]; [mu; mu], [[Sw+Sb, Sb], [Sb, Sw+Sb]])
+ * - log N(vq; mu, Sw+Sb) - log N(vk; mu, Sw+Sb) (Handbook of Forensic
+ * Statistics eq. 20.17). CLAB_EARG for bad sizes; CLAB_EDOM for values
+ * not finite or covariances not positive definite. */
+int clab_pldafit(const double *x, int n, int p, const int *grp, int S, double *mu, double *Sw, double *Sb);
+int clab_pldalr(const double *mu, const double *Sw, const double *Sb, int p, const double *vq, const double *vk,
+                int m, double *llr);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

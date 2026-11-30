@@ -195,4 +195,36 @@ SEXP C_clab_r_cldfr(SEXP x, SEXP g, SEXP S, SEXP k) {
   return out;
 }
 
+// pldalr(): training x and codes g (or NULL with mu, Sw, Sb given), pairs
+// vq, vk (m by p), all checked in R.
+SEXP C_clab_r_pldalr(SEXP x, SEXP g, SEXP S, SEXP mu, SEXP Sw, SEXP Sb, SEXP vq, SEXP vk) {
+  clab::who = "pldalr";
+  const int p = Rf_ncols(vq), m = Rf_nrows(vq);
+  SEXP pm = PROTECT(Rf_allocVector(REALSXP, p));
+  SEXP pw = PROTECT(Rf_allocMatrix(REALSXP, p, p));
+  SEXP pb = PROTECT(Rf_allocMatrix(REALSXP, p, p));
+  if (!Rf_isNull(x)) {
+    if (clab_pldafit(REAL(x), Rf_nrows(x), p, INTEGER(g), Rf_asInteger(S), REAL(pm), REAL(pw), REAL(pb)) != CLAB_OK) {
+      fail("the training vectors are not valid.");
+    }
+  } else {
+    std::copy(REAL(mu), REAL(mu) + p, REAL(pm));
+    std::copy(REAL(Sw), REAL(Sw) + p * p, REAL(pw));
+    std::copy(REAL(Sb), REAL(Sb) + p * p, REAL(pb));
+  }
+  SEXP l = PROTECT(Rf_allocVector(REALSXP, m));
+  if (clab_pldalr(REAL(pm), REAL(pw), REAL(pb), p, REAL(vq), REAL(vk), m, REAL(l)) != CLAB_OK) {
+    fail("the covariances are not positive definite: more speakers or recordings, or fewer dimensions.");
+  }
+  static const char *const nm[] = {"llr", "mu", "sw", "sb", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 4));
+  SET_VECTOR_ELT(out, 0, l);
+  SET_VECTOR_ELT(out, 1, pm);
+  SET_VECTOR_ELT(out, 2, pw);
+  SET_VECTOR_ELT(out, 3, pb);
+  out = clab::nlist(out, nm);
+  UNPROTECT(5);
+  return out;
+}
+
 }  // extern "C"

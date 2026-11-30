@@ -432,4 +432,72 @@ bool cldfr(Ctx &c, Val &out) {
   return true;
 }
 
+bool pldalr(Ctx &c, Val &out) {
+  int m = 0, p = 0, m2 = 0, p2 = 0;
+  std::vector<double> vq, vk;
+  auto rows = [&](const char *nm, int &nr, int &nc, std::vector<double> &v) -> bool {
+    const Val &o = c[nm];
+    if (o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR) return nmat(c, o, nm, nr, nc, v);
+    Dv d;
+    CK(num(c, o, nm, d));
+    v = d.v;
+    nr = 1;
+    nc = static_cast<int>(d.n());
+    return true;
+  };
+  CK(rows("vq", m, p, vq));
+  CK(rows("vk", m2, p2, vk));
+  if (m != m2 || p != p2) return c.fail("`vq` and `vk` must have the same size");
+  if (c.has("x") == c.has("par")) return c.fail("give `x` and `spk`, or `par`");
+  std::vector<double> mu(p), sw(static_cast<std::size_t>(p) * p), sb(static_cast<std::size_t>(p) * p);
+  if (c.has("x")) {
+    int n = 0, px = 0, S = 0;
+    std::vector<double> x;
+    CK(rows("x", n, px, x));
+    if (px != p) return c.fail("`x` must have %d columns", p);
+    std::vector<int> g;
+    CK(grpcodes(c, "spk", static_cast<std::size_t>(n), g, S));
+    if (S < 2 || n <= S) return c.fail("need at least two speakers and a speaker with two rows");
+    if (clab_pldafit(x.data(), n, p, g.data(), S, mu.data(), sw.data(), sb.data()) != CLAB_OK) {
+      return c.fail("the training vectors are not valid.");
+    }
+  } else {
+    const Val &o = c["par"];
+    if (o.t != Val::OBJ) return c.fail("`par` must be a list of `mu`, `sw` and `sb`");
+    const char *const nm[] = {"mu", "sw", "sb"};
+    std::vector<double> *dst[] = {&mu, &sw, &sb};
+    for (int q = 0; q < 3; ++q) {
+      bool got = false;
+      for (std::size_t k = 0; k < o.k.size(); ++k) {
+        if (o.k[k] != nm[q]) continue;
+        std::vector<double> v;
+        if (o.a[k].t == Val::ARR && !o.a[k].a.empty() && o.a[k].a[0].t == Val::ARR) {
+          int a = 0, b = 0;
+          CK(nmat(c, o.a[k], nm[q], a, b, v));
+        } else {
+          Dv d;
+          CK(num(c, o.a[k], nm[q], d));
+          v = d.v;
+        }
+        if (v.size() != dst[q]->size()) return c.fail("`par$%s` has the wrong size", nm[q]);
+        *dst[q] = v;
+        got = true;
+      }
+      if (!got) return c.fail("`par` must be a list of `mu`, `sw` and `sb`");
+    }
+  }
+  std::vector<double> l(m), lr(m);
+  if (clab_pldalr(mu.data(), sw.data(), sb.data(), p, vq.data(), vk.data(), m, l.data()) != CLAB_OK) {
+    return c.fail("the covariances are not positive definite: more speakers or recordings, or fewer dimensions.");
+  }
+  for (int i = 0; i < m; ++i) lr[i] = std::exp(l[i]);
+  out = vobj();
+  put(out, "llr", vnums(l));
+  put(out, "lr", vnums(lr));
+  put(out, "mu", vnums(mu));
+  put(out, "sw", vmat(sw, p, p));
+  put(out, "sb", vmat(sb, p, p));
+  return true;
+}
+
 }  // namespace sg
