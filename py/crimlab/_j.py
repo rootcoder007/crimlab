@@ -60543,14 +60543,14 @@ def smxtnl(D: Any, ndim: Any = 2, p: Any = 2, X: Any = None, init: Any = "random
     :math:`s(X) \\le s^*` (their step 3b). When :math:`|F(q, X)| < 10^{-7}` with
     :math:`s(X) > s^*` (a stationary point of :math:`\\tau` that is not a zero) a pole is
     added there and the step goes on from it plus a new perturbation (their Table 1
-    item 8; the threshold is Groenen 1993, p. 79). It fails after ``tmax`` iterations
-    or when more than ``npole`` poles would be needed. (3) After a success, SMACOF from
-    the step's end gives the next :math:`X^*`, whose stress is not higher. (4) The
-    method stops at the first failed step (the last :math:`X^*` is the candidate global
-    minimum), at zero stress or after ``ntun`` steps. Each update costs
-    :math:`O(n^2 r\\,` ``ndim``:math:`)` plus a linear system of order :math:`n` per
-    dimension. The acceleration of Groenen (1993, section 3.2.5) is not part of the
-    paper and is not used.
+    item 8; the threshold is Groenen 1993, p. 79). It fails after ``tmax`` iterations,
+    when more than ``npole`` poles would be needed or when the majorization system of
+    an update is singular. (3) After a success, SMACOF from the step's end gives the
+    next :math:`X^*`, whose stress is not higher. (4) The method stops at the first
+    failed step (the last :math:`X^*` is the candidate global minimum), at zero stress
+    or after ``ntun`` steps. Each update costs :math:`O(n^2 r\\,` ``ndim``:math:`)` plus
+    a linear system of order :math:`n` per dimension. The acceleration of Groenen
+    (1993, section 3.2.5) is not part of the paper and is not used.
 
     **Assumptions and limits.** Metric scaling, :math:`1 \\le q \\le 2`, an irreducible
     weight matrix. The result is a local minimum not above the first; it is not

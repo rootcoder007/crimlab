@@ -34727,13 +34727,13 @@ choice), and iterates the update. It succeeds as soon as \\\(s\(X\) \\le s\^\*\\
 step 3b). When \\\(\|F\(q\, X\)\| \< 10\^\{\-7\}\\\) with \\\(s\(X\) \> s\^\*\\\) (a
 stationary point of \\\(\\tau\\\) that is not a zero) a pole is added there and the step
 goes on from it plus a new perturbation (their Table 1 item 8; the threshold is Groenen
-1993, p. 79). It fails after `tmax` iterations or when more than `npole` poles would be
-needed. (3) After a success, SMACOF from the step's end gives the next \\\(X\^\*\\\), whose
-stress is not higher. (4) The method stops at the first failed step (the last \\\(X\^\*\\\)
-is the candidate global minimum), at zero stress or after `ntun` steps. Each update costs
-\\\(O\(n\^2 r\\\,\\\) `ndim`\\\(\)\\\) plus a linear system of order \\\(n\\\) per
-dimension. The acceleration of Groenen (1993, section 3.2.5) is not part of the paper and
-is not used.
+1993, p. 79). It fails after `tmax` iterations, when more than `npole` poles would be
+needed or when the majorization system of an update is singular. (3) After a success,
+SMACOF from the step's end gives the next \\\(X\^\*\\\), whose stress is not higher. (4)
+The method stops at the first failed step (the last \\\(X\^\*\\\) is the candidate global
+minimum), at zero stress or after `ntun` steps. Each update costs \\\(O\(n\^2 r\\\,\\\)
+`ndim`\\\(\)\\\) plus a linear system of order \\\(n\\\) per dimension. The acceleration of
+Groenen (1993, section 3.2.5) is not part of the paper and is not used.
 
 **Assumptions and limits.** Metric scaling, \\\(1 \\le q \\le 2\\\), an irreducible weight
 matrix. The result is a local minimum not above the first; it is not guaranteed to be
@@ -35367,6 +35367,10 @@ or other non-negative numbers: the rows and columns as points whose distances ar
 chi-square distances between profiles, with the inertia of each axis and the contributions
 of each point (Borg and Groenen 2005, section 24.2; Greenacre 1984). `plot()` draws the
 map.
+
+### Arguments
+
+- `tbl`: A non-negative numeric matrix (a two-way table).
 
 ### Value
 

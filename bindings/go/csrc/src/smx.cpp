@@ -18,6 +18,7 @@
 #include <utility>
 
 #include "kutil.h"
+#include "smx.h"
 #include "svk.h"
 
 namespace svk {
@@ -76,7 +77,7 @@ double sdist(const Mat &x, int i, int j, double p, double e) {
 }
 
 // Raw stress over i < j: sum w (delta - d)^2.
-double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm = 0) {
+double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm) {
   double s = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
@@ -105,13 +106,7 @@ Mat rnormm(rng &g, int r, int c) {
   return m;
 }
 
-struct Fit {
-  Mat X, C;
-  double stress = 0;
-  int it = 0;
-  bool conv = false;
-  bool stop = false;
-};
+// (struct Fit: smx.h)
 
 // The majorising coefficients of one pair at the coordinate differences u
 // of the current Z, for p > 2, p = Inf or a smoothing e > 0 (Groenen,
@@ -187,7 +182,7 @@ void pcoef(const std::vector<double> &u, double p, double e, double del, double 
 // supporting hyperplane). With E (centred, q columns) X = E C and c_s =
 // (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
 bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps,
-           double sm = 0, int up = 0) {
+           double sm, int up) {
   const int n = Z.r, m = Z.c;
   // p > 2, p = Inf or smoothing: the coefficients of pcoef(), per pair
   const bool gen = p > 2 || sm > 0;
@@ -312,8 +307,8 @@ Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
 // may let one step rise).
 // up: the update of mstep(); rx: the relaxed update 2 X+ - X (De Leeuw and
 // Heiser 1980), taken when its stress is the lower.
-Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0,
-        int up = 0, bool rx = false) {
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm,
+        int up, bool rx) {
   Fit f;
   if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
   const bool gen = p > 2 || sm > 0;
@@ -573,14 +568,17 @@ double lpn(const std::vector<double> &u, double p);
 
 // Kruskal's stress-1 at the optimal dilation b of X: sqrt(1 - (sum delta
 // d)^2 / (sum d^2 sum delta^2)) over i < j (their sigma, p. 238).
-double kst1(const Mat &X, const Mat &D, double p) {
+// With weights W the sums run over w_ij > 0, each term times w_ij.
+double kst1(const Mat &X, const Mat &D, double p, const Mat *W) {
   double a = 0, b = 0, c = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
+      const double w = W ? (*W)(i, j) : 1.0;
+      if (w == 0) continue;
       const double d = mdist(X, i, j, p);
-      a += D(i, j) * d;
-      b += d * d;
-      c += D(i, j) * D(i, j);
+      a += w * D(i, j) * d;
+      b += w * d * d;
+      c += w * D(i, j) * D(i, j);
     }
   }
   return b > 0 && c > 0 ? std::sqrt(std::max(0.0, 1 - a * a / (b * c))) : 1.0;
@@ -650,29 +648,328 @@ namespace smx {
 
 // e0 of section 2 (as smacx()): .6922 sqrt(p) max_i mean_j delta_ij, at
 // most e_max = 2 m^(-1/p) max delta; e_max for p = Inf.
-double e0of(const Mat &D, double p, int nd) {
+double e0of(const Mat &D, double p, int nd, const Mat *W = nullptr) {
   double e0 = 0, sc = 0;
   for (int i = 0; i < D.r; ++i) {
-    double sd = 0;
+    double sd = 0, nj = 0;
     for (int j = 0; j < D.r; ++j) {
-      sd += i == j ? 0 : D(i, j);
+      // the mean over the observed pairs (w_ij > 0) of row i
+      if (i == j || (W && (*W)(i, j) == 0)) continue;
+      sd += D(i, j);
+      nj += 1;
       sc = std::max(sc, D(i, j));
     }
-    e0 = std::max(e0, sd / (D.r - 1));
+    if (nj > 0) e0 = std::max(e0, sd / nj);
   }
   const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
   return std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
 }
 
-// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent): Kruskal's
+// The tunnelling method of Groenen and Heiser (1996) for Minkowski
+// exponents 1 <= p <= 2 (their q). lam the pole strength lambda, om the
+// pole width omega (0: n / 4, their section 5), nt the most tunnelling
+// steps, tmax the most iterations of one step (1000, their section 5), np
+// the most poles of one step (10, Groenen 1993, p. 79), g the generator
+// of the start perturbations. When set: tr receives a row per local
+// search (step, iterations, poles, stress where the step ended, stress of
+// the local minimum after it, its SMACOF iterations, success 1/0); y0 and
+// xo the start and end of the first tunnelling step, x1 the first local
+// minimum (input scale).
+// (struct Tun: smx.h)
+
+// The n x n Minkowski distances of X.
+Mat dmat(const Mat &X, double p) {
+  Mat E(X.r, X.r);
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) E(i, j) = E(j, i) = mdist(X, i, j, p);
+  }
+  return E;
+}
+
+// The factor c that scales D to eta_delta^2 = sum_{i<j} w_ij delta_ij^2
+// = sum_{i<j} w_ij (Groenen 1993, p. 79: n (n - 1) / 2 for unit weights);
+// sw = sum_{i<j} w_ij.
+double tscale(const Mat &D, const Mat &W, double &sw) {
+  double e2 = 0;
+  sw = 0;
+  for (int j = 1; j < D.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      sw += W(i, j);
+      e2 += W(i, j) * D(i, j) * D(i, j);
+    }
+  }
+  return e2 > 0 && sw > 0 ? std::sqrt(sw / e2) : 1.0;
+}
+
+// The tunnelling function with r poles X*_k (their eq. 12; Table 1, item
+// 8) at X, D scaled by tscale(): s = sigma(X) / eta_delta^2, P[k] =
+// sum_{i<j} w_ij (d_ij(X*_k) - d_ij(X))^2 (Dk[k] the distances of X*_k)
+// and lt = log tau = lam log|s - ss| + (1/r) sum_k log(1 + om / P_k):
+// -Inf at a zero, +Inf on a pole (some P_k = 0).
+// (struct Tv: smx.h)
+
+Tv tauv(const Mat &X, const Mat &D, const Mat &W, double p, const std::vector<Mat> &Dk, double ss, double lam,
+        double om) {
+  Tv v;
+  double sw = 0;
+  v.P.assign(Dk.size(), 0.0);
+  std::vector<double> dn(Dk.size(), 0.0);
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double d = mdist(X, i, j, p), w = W(i, j);
+      sw += w;
+      v.s += w * (D(i, j) - d) * (D(i, j) - d);
+      for (std::size_t k = 0; k < Dk.size(); ++k) {
+        v.P[k] += w * (Dk[k](i, j) - d) * (Dk[k](i, j) - d);
+        dn[k] += w * Dk[k](i, j) * Dk[k](i, j);
+      }
+    }
+  }
+  v.s /= sw;
+  const double r = static_cast<double>(Dk.size());
+  double lp = 0;
+  bool pole = false;
+  // X is on pole k when its distances are those of X*_k up to rounding:
+  // P_k <= 1e-26 sum w d_ij(X*_k)^2 (a relative error of about 400
+  // machine epsilons in each distance), as at a rotation of X*_k
+  for (std::size_t k = 0; k < Dk.size(); ++k) {
+    const double q = v.P[k];
+    if (!(q > 1e-26 * dn[k])) {
+      pole = true;
+    } else {
+      lp += std::log1p(om / q) / r;
+    }
+  }
+  v.lt = pole ? HUGE_VAL : lam * std::log(std::fabs(v.s - ss)) + lp;
+  return v;
+}
+
+// The weights w_ij t_ij and dissimilarities u_ij / t_ij whose SMACOF
+// matrices (their eq. 5, as mstep() builds them) are A_s(T, Y) and
+// B_s(U, Y) of their eq. 25: t_ij = alpha + sum_k [beta_k + phi_k +
+// phi~_k d_ij(X*_k) / d_ij(Y)], u_ij = alpha delta_ij + sum_k [(beta_k +
+// phi_k) d_ij(X*_k) + phi~_k d_ij(Y)], alpha = lam / ((s(Y) - ss)
+// eta_delta^2), beta_k = 1 / (r (om + P_k(Y))), phi_k = 2 (1 - 1/r) /
+// P_k(Y), phi~_k = (2 - 1/r) / P_k(Y); d_ij(Y) = 0 is replaced by 1e-8 in
+// t_ij (Heiser 1991, as the paper says). Needs s(Y) > ss and P_k(Y) > 0.
+void tuw(const Mat &D, const Mat &W, const Mat &Y, double p, const std::vector<Mat> &Dk, const Tv &v, double ss,
+         double lam, double om, Mat &W2, Mat &D2) {
+  const int n = Y.r;
+  const double r = static_cast<double>(Dk.size());
+  double sw = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) sw += W(i, j);
+  }
+  const double al = lam / ((v.s - ss) * sw);
+  W2 = Mat(n, n);
+  D2 = Mat(n, n);
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double dy = mdist(Y, i, j, p), de = std::max(dy, 1e-8);
+      double t = al, u = al * D(i, j);
+      for (std::size_t k = 0; k < Dk.size(); ++k) {
+        const double q = v.P[k], be = 1 / (r * (om + q)), ph = 2 * (1 - 1 / r) / q, pt = (2 - 1 / r) / q;
+        t += be + ph + pt * Dk[k](i, j) / de;
+        u += (be + ph) * Dk[k](i, j) + pt * dy;
+      }
+      W2(i, j) = W2(j, i) = W(i, j) * t;
+      D2(i, j) = D2(j, i) = u / t;
+    }
+  }
+}
+
+// The part of the SMACOF majorizer at Y (their eq. 4) that depends on X,
+// with the coefficients of mstep() (1 <= p <= 2): sum_{i<j} w_ij sum_s
+// [a_ijs (x_is - x_js)^2 - 2 delta_ij g_ijs (x_is - x_js)], a_ijs =
+// |y_is - y_js|^(p-2) / d_ij(Y)^(p-2) (1 for p = 2), g_ijs = sign(y_is -
+// y_js) |y_is - y_js|^(p-1) / d_ij(Y)^(p-1) (0 when d_ij(Y) = 0). With
+// the weights and dissimilarities of tuw() it is the quadratic of their
+// eq. 25; a majorizer at Y is f(Y) + mjq(X) - mjq(Y).
+double mjq(const Mat &X, const Mat &Y, const Mat &D, const Mat &W, double p, double eps) {
+  const int n = Y.r, m = Y.c;
+  const double fl = std::pow(static_cast<double>(m), 2.0 / p - 1.0);
+  double q = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double d = mdist(Y, i, j, p);
+      double dh = 0;
+      for (int k = 0; k < m && p != 2.0; ++k) dh += std::pow(std::max(std::fabs(Y(i, k) - Y(j, k)), eps), p);
+      dh = std::pow(dh, 1.0 / p);
+      for (int s = 0; s < m; ++s) {
+        const double e = Y(i, s) - Y(j, s), x = X(i, s) - X(j, s), ae = std::fabs(e);
+        double a = 1, g = 0;
+        if (p != 2.0) a = d > 0 ? std::pow(std::max(ae, eps), p - 2.0) * std::pow(dh, 2.0 - p) : fl;
+        if (d > 0) g = (e > 0 ? 1.0 : e < 0 ? -1.0 : 0.0) * (p == 2.0 ? ae / d : std::pow(ae / d, p - 1.0));
+        q += W(i, j) * (a * x * x - 2 * D(i, j) * g * x);
+      }
+    }
+  }
+  return q;
+}
+
+// The start of a tunnelling step from B: B plus independent N(0, h^2)
+// noise, h one tenth of the root mean square coordinate of B (neither
+// source gives the size of the perturbation: this implementation's
+// choice).
+Mat tpert(const Mat &B, rng &g) {
+  double h = 0;
+  for (double e : B.v) h += e * e / static_cast<double>(B.v.size());
+  h = 0.1 * std::sqrt(h);
+  Mat Z = B;
+  for (double &e : Z.v) e += h * g.norm();
+  return Z;
+}
+
+// One tunnelling step from the local minimum Xs (stress ss = sigma /
+// eta_delta^2), D scaled by tscale(): from Y = tpert(Xs) the update of
+// their eq. 27 (A_s(T, Y)^- B_s(U, Y) y_s by mstep() with tuw()) is
+// iterated. Ends: s(Y) <= ss, a configuration with the stress of Xs or
+// lower (success, 1); |F(q, Y)| < 1e-7 with s(Y) > ss, F(q, X) = H(X)^(1/2)
+// (tau(X)^(1/2) - tau(Y_prev)^(1/2)), H = prod_k P_k^(1/r) (their eq. 14
+// for tau^(1/2)): a stationary point of tau, where a pole is added and the
+// step goes on from tpert() of it (Table 1, item 8; Groenen 1993, p. 79);
+// failure (0) after tmax iterations or when more than np poles are needed;
+// -1 when interrupted, -2 when a system fails. it, npo: iterations and
+// poles used; Y the end.
+int tstep(const Mat &D, const Mat &W, const Mat &Xs, double ss, double p, double eps, const Tun &tn, Mat &Y,
+          int &it, int &npo) {
+  std::vector<Mat> Dk{dmat(Xs, p)};
+  Y = tpert(Xs, *tn.g);
+  if (tn.y0 && tn.y0->v.empty()) *tn.y0 = Y;
+  Tv v = tauv(Y, D, W, p, Dk, ss, tn.lam, tn.om);
+  it = 0;
+  npo = 1;
+  while (v.s > ss) {
+    if (it >= tn.tmax) return 0;
+    if (kutil::stop(static_cast<double>(Y.r) * Y.r * Y.c * static_cast<double>(npo))) return -1;
+    Mat W2, D2, X, C;
+    tuw(D, W, Y, p, Dk, v, ss, tn.lam, tn.om, W2, D2);
+    if (!mstep(D2, W2, Y, p, Mat(), X, C, eps)) return -2;
+    ++it;
+    const Tv u = tauv(X, D, W, p, Dk, ss, tn.lam, tn.om);
+    double lh = 0;
+    for (double q : u.P) lh += std::log(q) / static_cast<double>(u.P.size());
+    const double F = std::exp(lh / 2) * (std::exp(u.lt / 2) - std::exp(v.lt / 2));
+    Y = X;
+    v = u;
+    if (v.s > ss && std::fabs(F) < 1e-7) {
+      if (npo >= tn.np) return 0;
+      Dk.push_back(dmat(Y, p));
+      ++npo;
+      Y = tpert(Y, *tn.g);
+      v = tauv(Y, D, W, p, Dk, ss, tn.lam, tn.om);
+    }
+  }
+  return 1;
+}
+
+// The tunnelling method (Groenen and Heiser 1996, sections 3-4): D scaled
+// by tscale() (sigma / eta_delta^2 does not change; omega is the pole
+// width on this scale), SMACOF (fit(), tolerance 1e-8 on sigma /
+// eta_delta^2) from X0 gives the local minimum X*; then tunnelling steps
+// (tstep()), each success followed by SMACOF from its end, which gives the
+// next X* (not higher: majorization does not raise the stress); stops at
+// the first failed step (X* is the candidate global minimum), at zero
+// stress or after nt steps. Returns X* on the input scale (empty when an
+// iteration fails; stop when interrupted).
+Mat tunnel(const Mat &D0, const Mat &W, const Mat &X0, double p, int mi, double eps0, int up, bool rx,
+           const Tun &tn, bool &stop) {
+  double sw;
+  const double c = tscale(D0, W, sw), eps = eps0 * c;
+  Mat D = D0, Xc = X0;
+  for (double &e : D.v) e *= c;
+  for (double &e : Xc.v) e *= c;
+  Tun t2 = tn;
+  if (!(t2.om > 0)) t2.om = X0.r / 4.0;
+  auto row = [&](double st, double a, double b, double s1, double s2, double li, double ok) {
+    if (tn.tr) tn.tr->insert(tn.tr->end(), {st, a, b, s1, s2, li, ok});
+  };
+  Fit f = fit(D, W, Xc, p, Mat(), mi, 1e-8 * sw, eps, 0, up, rx);
+  stop = f.stop;
+  if (f.stop || f.it < 0) return Mat();
+  Mat Xs = f.X;
+  double ss = rstress(Xs, D, W, p) / sw;
+  if (tn.x1) {
+    *tn.x1 = Xs;
+    for (double &e : tn.x1->v) e /= c;
+  }
+  row(0, 0, 0, std::numeric_limits<double>::quiet_NaN(), ss, f.it, 1);
+  for (int t = 1; t <= t2.nt && ss > 1e-14; ++t) {
+    Mat Y;
+    int it, np;
+    const int ok = tstep(D, W, Xs, ss, p, eps, t2, Y, it, np);
+    if (ok == -1) {
+      stop = true;
+      return Mat();
+    }
+    if (t == 1 && tn.y0) {
+      for (double &e : tn.y0->v) e /= c;
+    }
+    const double sy = rstress(Y, D, W, p) / sw;
+    // note: a singular majorization system (-2) ends the step as failed,
+    // as at an X* that no point of lower stress can be tunnelled to
+    if (ok <= 0) {
+      row(t, it, np, sy, std::numeric_limits<double>::quiet_NaN(), 0, 0);
+      break;
+    }
+    if (tn.xo && tn.xo->v.empty()) {
+      *tn.xo = Y;
+      for (double &e : tn.xo->v) e /= c;
+    }
+    Fit f2 = fit(D, W, Y, p, Mat(), mi, 1e-8 * sw, eps, 0, up, rx);
+    stop = f2.stop;
+    if (f2.stop || f2.it < 0) return Mat();
+    const double s2 = rstress(f2.X, D, W, p) / sw;
+    row(t, it, np, sy, s2, f2.it, 1);
+    if (s2 <= ss) {
+      Xs = f2.X;
+      ss = s2;
+    }
+  }
+  for (double &e : Xs.v) e /= c;
+  return Xs;
+}
+
+// Classical scaling (Torgerson 1958; Gower 1966) in nd dimensions: the
+// top eigenvectors of B = -J Delta^2 J / 2 times the square roots of the
+// eigenvalues (0 for a negative one). D complete.
+Mat cstart(const Mat &D, int nd) {
+  const int n = D.r;
+  std::vector<double> rm(z(n)), ev;
+  double gm = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) rm[z(i)] += D(i, j) * D(i, j) / n;
+    gm += rm[z(i)] / n;
+  }
+  Mat B(n, n), V;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (D(i, j) * D(i, j) - rm[z(i)] - rm[z(j)] + gm);
+  }
+  eigsym(B, ev, V);
+  Mat X(n, nd);
+  for (int k = 0; k < nd; ++k) {
+    const double l = k < n ? std::sqrt(std::max(ev[z(k)], 0.0)) : 0.0;
+    for (int i = 0; i < n; ++i) X(i, k) = k < n ? V(i, k) * l : 0.0;
+  }
+  return X;
+}
+
+// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent, 3 tunnelling): Kruskal's
 // stress-1; their stopping rules (p. 238), the tolerances on sigma^2 /
 // eta_delta^2. -1 when the iteration fails.
 double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, double e0, int mi, int up, bool rx,
-            double eta, double eps, bool &stop) {
+            double eta, double eps, bool &stop, Tun &tn) {
   stop = false;
   Mat X = X0;
   Fit f;
   if (k == 2) return kst1(kdesc(D, X0, std::isinf(p) ? 21.0 : p, mi), D, p);
+  if (k == 3) {
+    const Mat T = tunnel(D, W, X0, p, mi, eps, up, rx, tn, stop);
+    return stop || T.v.empty() ? -1 : kst1(T, D, p, &W);
+  }
   for (int r = 1; k == 0 && r <= sr; ++r) {
     f = fit(D, W, X, p, Mat(), mi, 1e-6 * eta, eps, e0 * (sr - r + 1) / sr, up, rx);
     if (f.stop || f.it < 0) {
@@ -683,7 +980,7 @@ double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, 
   }
   f = fit(D, W, X, p, Mat(), mi, (k == 0 ? 1e-6 : 1e-8) * eta, eps, 0, up, rx);
   stop = f.stop;
-  return f.it < 0 || f.stop ? -1 : kst1(f.X, D, p);
+  return f.it < 0 || f.stop ? -1 : kst1(f.X, D, p, &W);
 }
 
 // The methods named in a (a string vector), as 0, 1, 2.
@@ -701,9 +998,9 @@ bool meths(const Node &a, std::vector<int> &k, std::string &err) {
     }
   }
   for (const std::string &s : ms) {
-    const int v = s == "smooth" ? 0 : s == "smacof" ? 1 : s == "kyst" ? 2 : -1;
+    const int v = s == "smooth" ? 0 : s == "smacof" ? 1 : s == "kyst" ? 2 : s == "tunnel" ? 3 : -1;
     if (v < 0 || std::find(k.begin(), k.end(), v) != k.end()) {
-      err = "`methods` must be distinct names among smooth, smacof, kyst.";
+      err = "`methods` must be distinct names among smooth, smacof, kyst, tunnel.";
       return false;
     }
     k.push_back(v);
@@ -733,28 +1030,38 @@ void summ(const std::vector<double> &v, double best, double btol, double &mu, do
 namespace smx {
 
 // The stress-1 of each start (rows) by each method (columns).
-bool cmps(const Mat &D, int nd, double p, int ns, const std::vector<int> &mk, int sr, int mi, int up, bool rx, rng &g,
-          Mat &S, double &e0, std::string &err) {
+// The options of a comparison: smoothing steps, iterations, update rule,
+// relaxation, the classical start (one start, cls) and the tunnelling.
+struct Cmo {
+  int sr = 20, mi = 1000, up = 0;
+  bool rx = true, cls = false;
+  Tun tn;
+};
+
+// The stress-1 of each start (rows) by each method (columns); method k
+// uses the first ns[k] starts (NaN below); W the weights (0: missing).
+bool cmps(const Mat &D, const Mat &W, int nd, double p, const std::vector<int> &ns, const std::vector<int> &mk,
+          Cmo &o, rng &g, Mat &S, double &e0, std::string &err) {
   const int n = D.r, nm = static_cast<int>(mk.size());
-  if (!cap(static_cast<double>(n) * n * nd * ns * nm, kutil::maxcell, "points^2 times `ndim`, `nstart` and methods",
+  const int nx = o.cls ? 1 : *std::max_element(ns.begin(), ns.end());
+  if (!cap(static_cast<double>(n) * n * nd * nx * nm, kutil::maxcell, "points^2 times `ndim`, `nstart` and methods",
            err)) {
     return false;
   }
-  Mat W(n, n, 1.0);
   double eta = 0, sc = 0;
   for (int i = 0; i < n; ++i) {
-    W(i, i) = 0;
-    for (int j = i + 1; j < n; ++j) eta += D(i, j) * D(i, j);
+    for (int j = i + 1; j < n; ++j) eta += W(i, j) * D(i, j) * D(i, j);
   }
   for (double e : D.v) sc = std::max(sc, e);
   const double eps = 1e-10 * std::max(sc, 1e-300);
-  e0 = e0of(D, p, nd);
-  S = Mat(ns, nm);
-  for (int s = 0; s < ns; ++s) {
-    const Mat X0 = rnormm(g, n, nd);
+  e0 = e0of(D, p, nd, &W);
+  S = Mat(nx, nm, std::numeric_limits<double>::quiet_NaN());
+  for (int s = 0; s < nx; ++s) {
+    const Mat X0 = o.cls ? cstart(D, nd) : rnormm(g, n, nd);
     for (int k = 0; k < nm; ++k) {
+      if (!o.cls && s >= ns[z(k)]) continue;
       bool stop;
-      S(s, k) = run1(mk[z(k)], D, W, X0, p, sr, e0, mi, up, rx, eta, eps, stop);
+      S(s, k) = run1(mk[z(k)], D, W, X0, p, o.sr, e0, o.mi, o.up, o.rx, eta, eps, stop, o.tn);
       if (stop) return intr(err, 0);
       if (S(s, k) < 0) {
         err = "an iteration failed (a singular system).";
@@ -763,6 +1070,23 @@ bool cmps(const Mat &D, int nd, double p, int ns, const std::vector<int> &mk, in
     }
   }
   return true;
+}
+
+// Column k of S without the unused (NaN) rows.
+std::vector<double> scol(const Mat &S, int k) {
+  std::vector<double> v;
+  for (int s = 0; s < S.r; ++s) {
+    if (!std::isnan(S(s, k))) v.push_back(S(s, k));
+  }
+  return v;
+}
+
+// The quantile of type 7 (R's default) of the sorted v at probability q.
+double qt7(const std::vector<double> &v, double q) {
+  const double h = (static_cast<double>(v.size()) - 1) * q;
+  const std::size_t lo = static_cast<std::size_t>(std::floor(h));
+  const std::size_t hi = std::min(lo + 1, v.size() - 1);
+  return v[lo] + (h - std::floor(h)) * (v[hi] - v[lo]);
 }
 
 // The box of v as boxplot() draws it (boxplot.stats()): Tukey's hinges and
@@ -784,47 +1108,141 @@ void box5(std::vector<double> v, double *b) {
   }
 }
 
+const char *mname(double k) { return k == 0 ? "smooth" : k == 1 ? "smacof" : k == 2 ? "kyst" : "tunnel"; }
+
 Node mnames(const std::vector<int> &mk) {
   Node nmz;
   nmz.k = Node::STR;
-  for (int k : mk) nmz.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  for (int k : mk) nmz.s.push_back(mname(k));
   return nmz;
 }
 
 }  // namespace smx
 
-// smxcmp(): each method from the same nstart random starts.
+namespace smx {
+
+// The options shared by smxcmp() and smxsim(); up is set per data set.
+bool cmopt(const Node &a, Cmo &o, std::string &us, std::string &err) {
+  std::string in;
+  double nt;
+  if (!geti(a, "smooth", o.sr, err, 1) || !geti(a, "maxit", o.mi, err, 1) ||
+      !getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", o.rx, err) ||
+      !getstr(a, "init", in, {"random", "classical"}, err) || !getd(a, "lambda", o.tn.lam, err, 1e-6, 1) ||
+      !getd(a, "omega", o.tn.om, err, 0, HUGE_VAL) || !getd(a, "ntun", nt, err, 0, 1e4)) {
+    return false;
+  }
+  o.cls = in == "classical";
+  o.tn.nt = static_cast<int>(nt);
+  return true;
+}
+
+// p as given (Inf allowed), each at least 1.
+bool getp(const Node &a, std::vector<double> &pv, std::string &err) {
+  const Node *pn = a.at("p");
+  pv.clear();
+  if (pn && (pn->k == Node::NUM || pn->k == Node::INT)) pv = pn->d;
+  for (double v : pv) {
+    if (!(v >= 1)) pv.clear();
+  }
+  if (pv.empty()) err = "`p` must be numbers of at least 1 (Inf allowed).";
+  return !pv.empty();
+}
+
+}  // namespace smx
+
+// smxcmp(): each method from the same random starts (or the classical
+// start); several p: the best stress per p and method (ptab), the other
+// results for p[1]; quantiles of the stress per method (qtab).
 bool k_smxcmp(const Node &a, Node &out, std::string &err) {
-  Mat D;
-  int nd, ns, sr, mi, seed;
-  double p, btol;
-  bool rx;
+  Mat D, Wi;
+  int nd, seed;
+  double btol;
   std::string us;
   std::vector<int> mk;
-  if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
-      !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "nstart", ns, err, 1) || !smx::meths(a, mk, err) ||
-      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
-      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+  std::vector<double> pv, nv;
+  smx::Cmo o;
+  if (!getm(a, "D", D, err, true) || !getm(a, "w", Wi, err, false, true) || !geti(a, "ndim", nd, err, 1) ||
+      !smx::getp(a, pv, err) || !getv(a, "nstart", nv, err) || !smx::meths(a, mk, err) ||
+      !smx::cmopt(a, o, us, err) || !geti(a, "seed", seed, err, -2147483647) ||
       !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
     return false;
   }
-  const int nm = static_cast<int>(mk.size());
-  rng g(seed);
-  Mat S;
-  double e0;
-  if (!smx::cmps(D, nd, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && D.r > 50), rx, g, S, e0, err)) {
+  const int n = D.r, nm = static_cast<int>(mk.size());
+  if (D.r != D.c || (!Wi.v.empty() && (Wi.r != n || Wi.c != n))) {
+    err = "`D` must be square and `w` of its size.";
     return false;
   }
+  Mat W(n, n, 1.0);
+  bool miss = false;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      if (!Wi.v.empty()) W(i, j) = Wi(i, j);
+      if (std::isnan(D(i, j)) || std::isnan(D(j, i))) W(i, j) = 0;
+      if (i == j || W(i, j) == 0) D(i, j) = 0;
+      if (i == j) W(i, j) = 0;
+      miss = miss || (i != j && W(i, j) == 0);
+      if (!(W(i, j) >= 0 && std::isfinite(W(i, j)))) {
+        err = "`w` must hold finite non-negative weights.";
+        return false;
+      }
+    }
+  }
+  if (!smx::square(D, "D", err)) return false;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < i; ++j) {
+      if (W(i, j) != W(j, i) || D(i, j) != D(j, i)) {
+        err = "`D` and `w` must be symmetric.";
+        return false;
+      }
+    }
+  }
+  std::vector<int> ns;
+  bool okn = !nv.empty();
+  for (double v : nv) {
+    okn = okn && v >= 1 && v == std::floor(v) && v <= 1e6;
+    ns.push_back(okn ? static_cast<int>(v) : 1);
+  }
+  if (nv.size() == 1) ns.assign(smx::z(nm), ns[0]);
+  if (!okn || static_cast<int>(ns.size()) != nm) {
+    err = "`nstart` must be one whole number >= 1, or one per method.";
+    return false;
+  }
+  for (int k : mk) {
+    if ((k == 2 && miss) || (k == 3 && *std::max_element(pv.begin(), pv.end()) > 2) || (o.cls && miss)) {
+      err = k == 2 || o.cls ? "`D` must be complete for the kyst method and the classical start."
+                            : "the tunnel method needs 1 <= `p` <= 2.";
+      return false;
+    }
+  }
+  o.up = us == "bound" || (us == "auto" && n > 50);
+  rng tg(seed + 7919);
+  o.tn.g = &tg;
+  Mat S, P(static_cast<int>(pv.size()), nm);
+  double e0 = 0;
+  for (std::size_t h = pv.size(); h-- > 0;) {
+    // the same starts for every p
+    rng g(seed);
+    if (!smx::cmps(D, W, nd, pv[h], ns, mk, o, g, S, e0, err)) return false;
+    for (int k = 0; k < nm; ++k) {
+      const std::vector<double> v = smx::scol(S, k);
+      P(static_cast<int>(h), k) = *std::min_element(v.begin(), v.end());
+    }
+  }
   double best = HUGE_VAL;
-  for (double e : S.v) best = std::min(best, e);
+  for (double e : S.v) best = std::isnan(e) ? best : std::min(best, e);
   std::vector<double> mu(smx::z(nm)), sd(mu), mn(mu), nb(mu), bx;
+  Mat Q(9, nm);
   for (int k = 0; k < nm; ++k) {
-    std::vector<double> v(S.v.begin() + static_cast<std::ptrdiff_t>(k) * ns,
-                          S.v.begin() + static_cast<std::ptrdiff_t>(k + 1) * ns);
+    std::vector<double> v = smx::scol(S, k);
     smx::summ(v, best, btol, mu[smx::z(k)], sd[smx::z(k)], mn[smx::z(k)], nb[smx::z(k)]);
     double b[5];
     smx::box5(v, b);
     bx.insert(bx.end(), b, b + 5);
+    std::sort(v.begin(), v.end());
+    const double pr[7] = {1, .9, .75, .5, .25, .1, 0};
+    for (int r = 0; r < 7; ++r) Q(r, k) = smx::qt7(v, pr[r]);
+    Q(7, k) = mu[smx::z(k)];
+    Q(8, k) = sd[smx::z(k)];
   }
   out.add("methods", smx::mnames(mk));
   out.add("stress", mnode(S));
@@ -837,8 +1255,94 @@ bool k_smxcmp(const Node &a, Node &out, std::string &err) {
   out.add("box", mnode(B));
   out.add("best", num(best));
   out.add("eps0", num(e0));
+  out.add("p", vec(pv));
+  out.add("ptab", mnode(P));
+  out.add("qtab", mnode(Q));
   return true;
 }
+
+namespace smx {
+
+// Position of x in v (exact match; -1 if absent).
+int pos(const std::vector<double> &v, double x) {
+  for (std::size_t k = 0; k < v.size(); ++k) {
+    if (v[k] == x) return static_cast<int>(k);
+  }
+  return -1;
+}
+
+// The analysis of variance of the stress of all starts (their Table 2):
+// fa[f][o] the level of factor f of observation o, L[f] its levels; terms
+// the main effects and the pairs in tm; SS of a main effect sum_l N_l
+// (ybar_l - ybar)^2, of a pair sum_lm N_lm (ybar_lm - ybar_l - ybar_m +
+// ybar)^2 (orthogonal in the balanced crossed design); a term with no
+// degrees of freedom is left out.
+Node aovt(const std::vector<std::vector<int>> &fa, const std::vector<int> &L, const std::vector<std::string> &fn,
+          const std::vector<std::pair<int, int>> &tm, const std::vector<double> &y) {
+  const double N = static_cast<double>(y.size());
+  double G = 0, tot = 0, mss = 0, mdf = 0;
+  for (double e : y) G += e / N;
+  for (double e : y) tot += (e - G) * (e - G);
+  auto means = [&](const std::vector<int> &c, int nl, std::vector<double> &m, std::vector<double> &k) {
+    m.assign(z(nl), 0);
+    k.assign(z(nl), 0);
+    for (std::size_t o = 0; o < y.size(); ++o) {
+      m[z(c[o])] += y[o];
+      k[z(c[o])] += 1;
+    }
+    for (int l = 0; l < nl; ++l) m[z(l)] = k[z(l)] > 0 ? m[z(l)] / k[z(l)] : G;
+  };
+  std::vector<std::string> src;
+  std::vector<double> ss, df;
+  for (const std::pair<int, int> &t : tm) {
+    const int f1 = t.first, f2 = t.second;
+    std::vector<double> m1, k1, m2, k2, m, k;
+    means(fa[z(f1)], L[z(f1)], m1, k1);
+    const double d1 = L[z(f1)] - 1;
+    double s = 0, d = d1;
+    if (f2 < 0) {
+      for (int l = 0; l < L[z(f1)]; ++l) s += k1[z(l)] * (m1[z(l)] - G) * (m1[z(l)] - G);
+    } else {
+      means(fa[z(f2)], L[z(f2)], m2, k2);
+      std::vector<int> c(y.size());
+      for (std::size_t o = 0; o < y.size(); ++o) c[o] = fa[z(f1)][o] * L[z(f2)] + fa[z(f2)][o];
+      means(c, L[z(f1)] * L[z(f2)], m, k);
+      for (int l = 0; l < L[z(f1)]; ++l) {
+        for (int h = 0; h < L[z(f2)]; ++h) {
+          const int q = l * L[z(f2)] + h;
+          if (k[z(q)] > 0) s += k[z(q)] * std::pow(m[z(q)] - m1[z(l)] - m2[z(h)] + G, 2);
+        }
+      }
+      d = d1 * (L[z(f2)] - 1);
+    }
+    if (!(d > 0)) continue;
+    src.push_back(f2 < 0 ? fn[z(f1)] : fn[z(f1)] + ":" + fn[z(f2)]);
+    ss.push_back(s);
+    df.push_back(d);
+    mss += s;
+    mdf += d;
+  }
+  const double rdf = N - 1 - mdf, rms = rdf > 0 ? (tot - mss) / rdf : std::numeric_limits<double>::quiet_NaN();
+  src.insert(src.end(), {"(Model)", "Residual", "(Total)"});
+  ss.insert(ss.end(), {mss, tot - mss, tot});
+  df.insert(df.end(), {mdf, rdf, N - 1});
+  std::vector<double> ms, F;
+  for (std::size_t r = 0; r < ss.size(); ++r) {
+    ms.push_back(df[r] > 0 ? ss[r] / df[r] : std::numeric_limits<double>::quiet_NaN());
+    F.push_back(r + 2 < ss.size() ? ms[r] / rms : std::numeric_limits<double>::quiet_NaN());
+  }
+  Node o = list(), sn;
+  sn.k = Node::STR;
+  sn.s = src;
+  o.add("source", sn);
+  o.add("ss", vec(ss));
+  o.add("df", ivec(df));
+  o.add("ms", vec(ms));
+  o.add("F", vec(F));
+  return o;
+}
+
+}  // namespace smx
 
 // smxsim(): the design of their section 5 over every n, ndim, p and err
 // given, nrep configurations each. err = 0 (5.1): coordinates uniform on
@@ -847,11 +1351,11 @@ bool k_smxcmp(const Node &a, Node &out, std::string &err) {
 // e, f independent N(0, err) for each i, j, s (their eq. 15).
 bool k_smxsim(const Node &a, Node &out, std::string &err) {
   std::vector<double> nv, dv, pv, ev;
-  int ns, nr, sr, mi, seed;
+  int ns, nr, seed;
   double btol;
-  bool rx;
   std::string us;
   std::vector<int> mk;
+  smx::Cmo o;
   // p may hold Inf (the dominance metric): read as it is, checked below
   const Node *pn = a.at("p");
   if (pn && (pn->k == Node::NUM || pn->k == Node::INT)) pv = pn->d;
@@ -861,11 +1365,21 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   }
   if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "err", ev, err) ||
       !geti(a, "nstart", ns, err, 1) || !geti(a, "nrep", nr, err, 1) || !smx::meths(a, mk, err) ||
-      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
-      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+      !smx::cmopt(a, o, us, err) || !geti(a, "seed", seed, err, -2147483647) ||
       !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
     return false;
   }
+  for (int k : mk) {
+    for (double v : pv) {
+      if (k == 3 && v > 2) {
+        err = "the tunnel method needs 1 <= `p` <= 2.";
+        return false;
+      }
+    }
+  }
+  if (o.cls) ns = 1;
+  rng tg(seed + 7919);
+  o.tn.g = &tg;
   for (double v : nv) {
     if (!(v >= 3 && v <= 500 && v == std::floor(v))) { err = "`n` must be whole numbers from 3 to 500."; return false; }
   }
@@ -906,7 +1420,10 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
     }
     Mat S;
     double e0;
-    if (!smx::cmps(D, di, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && ni > 50), rx, g, S, e0, err)) {
+    Mat W(ni, ni, 1.0);
+    for (int i = 0; i < ni; ++i) W(i, i) = 0;
+    o.up = us == "bound" || (us == "auto" && ni > 50);
+    if (!smx::cmps(D, W, di, p, std::vector<int>(mk.size(), ns), mk, o, g, S, e0, err)) {
       return false;
     }
     double best = HUGE_VAL;
@@ -935,7 +1452,7 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   cs.add("n", ivec(cn)); cs.add("ndim", ivec(cd)); cs.add("p", vec(cp)); cs.add("err", vec(ce)); cs.add("rep", ivec(cr));
   Node ms;
   ms.k = Node::STR;
-  for (double k : cm) ms.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  for (double k : cm) ms.s.push_back(smx::mname(k));
   cs.add("method", ms);
   cs.add("mean", vec(mu)); cs.add("sd", vec(sd)); cs.add("min", vec(mn)); cs.add("nbest", ivec(nb));
   Mat B(5, static_cast<int>(cn.size()));
@@ -948,6 +1465,55 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   st.add("cell", ivec(sc));
   st.add("stress", vec(sv));
   out.add("starts", st);
+  // Table 2: the analysis of variance of all starts; factors n, err,
+  // method, p, ndim; pairs method:p and ndim:p (their Method by q, p by q)
+  std::vector<std::vector<int>> fa(5);
+  std::vector<double> mkd(mk.begin(), mk.end());
+  for (double c : sc) {
+    const std::size_t i = static_cast<std::size_t>(c) - 1;
+    fa[0].push_back(smx::pos(nv, cn[i]));
+    fa[1].push_back(smx::pos(ev, ce[i]));
+    fa[2].push_back(smx::pos(mkd, cm[i]));
+    fa[3].push_back(smx::pos(pv, cp[i]));
+    fa[4].push_back(smx::pos(dv, cd[i]));
+  }
+  const std::vector<int> L = {static_cast<int>(nv.size()), static_cast<int>(ev.size()), nm,
+                              static_cast<int>(pv.size()), static_cast<int>(dv.size())};
+  out.add("aov", smx::aovt(fa, L, {"n", "err", "method", "p", "ndim"},
+                           {{0, -1}, {1, -1}, {2, -1}, {3, -1}, {4, -1}, {2, 3}, {4, 3}}, sv));
+  // Tables 1, 3 and 4 in the papers' layout: rows ndim, n, err; columns
+  // p, method; mean, sd and minimum over all starts (and replications)
+  const int nrw = static_cast<int>(dv.size() * nv.size() * ev.size()), ncl = static_cast<int>(pv.size()) * nm;
+  Mat Wm(nrw, ncl), Ws(nrw, ncl), Wn(nrw, ncl, HUGE_VAL), Wk(nrw, ncl);
+  std::vector<double> rd, rn, re, kp, km;
+  for (double d : dv) for (double n : nv) for (double e : ev) { rd.push_back(d); rn.push_back(n); re.push_back(e); }
+  for (double p : pv) for (int k : mk) { kp.push_back(p); km.push_back(k); }
+  auto cell = [&](std::size_t o, int &r, int &c) {
+    r = (fa[4][o] * static_cast<int>(nv.size()) + fa[0][o]) * static_cast<int>(ev.size()) + fa[1][o];
+    c = fa[3][o] * nm + fa[2][o];
+  };
+  for (int pass = 0; pass < 2; ++pass) {
+    for (std::size_t o = 0; o < sv.size(); ++o) {
+      int r, c;
+      cell(o, r, c);
+      if (pass == 0) {
+        Wm(r, c) += sv[o];
+        Wk(r, c) += 1;
+        Wn(r, c) = std::min(Wn(r, c), sv[o]);
+      } else if (Wk(r, c) > 1) {
+        Ws(r, c) += std::pow(sv[o] - Wm(r, c), 2) / (Wk(r, c) - 1);
+      }
+    }
+    for (std::size_t e = 0; pass == 0 && e < Wm.v.size(); ++e) Wm.v[e] /= Wk.v[e];
+  }
+  for (double &e : Ws.v) e = std::sqrt(e);
+  Node wd = list(), wm;
+  wd.add("ndim", ivec(rd)); wd.add("n", ivec(rn)); wd.add("err", vec(re)); wd.add("p", vec(kp));
+  wm.k = Node::STR;
+  for (double k : km) wm.s.push_back(smx::mname(k));
+  wd.add("method", wm);
+  wd.add("mean", mnode(Wm)); wd.add("sd", mnode(Ws)); wd.add("min", mnode(Wn));
+  out.add("wide", wd);
   return true;
 }
 

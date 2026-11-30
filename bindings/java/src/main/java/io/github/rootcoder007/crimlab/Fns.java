@@ -52740,7 +52740,7 @@ public final class Fns {
   }
 
   /**
-   * {@code shpsrf()} of the R package (arguments: z p? T? w? xlim? ylim? ngrid? x0?; ? marks an optional one).
+   * {@code shpsrf()} of the R package (arguments: z p? rot? w? xlim? ylim? ngrid? x0?; ? marks an optional one).
    *
    * Variance of l_p distances over the centre, and its majoriser.
    *
@@ -53196,14 +53196,15 @@ public final class Fns {
    * s(X) &gt; s* (a stationary point of tau that is not a zero) a pole is
    * added there and the step goes on from it plus a new perturbation
    * (their Table 1 item 8; the threshold is Groenen 1993, p. 79). It
-   * fails after 'tmax' iterations or when more than 'npole' poles would
-   * be needed. (3) After a success, SMACOF from the step's end gives
-   * the next X*, whose stress is not higher. (4) The method stops at
-   * the first failed step (the last X* is the candidate global
-   * minimum), at zero stress or after 'ntun' steps. Each update costs
-   * O(n^2 r 'ndim') plus a linear system of order n per dimension. The
-   * acceleration of Groenen (1993, section 3.2.5) is not part of the
-   * paper and is not used.
+   * fails after 'tmax' iterations, when more than 'npole' poles would
+   * be needed or when the majorization system of an update is singular.
+   * (3) After a success, SMACOF from the step's end gives the next X*,
+   * whose stress is not higher. (4) The method stops at the first
+   * failed step (the last X* is the candidate global minimum), at zero
+   * stress or after 'ntun' steps. Each update costs O(n^2 r 'ndim')
+   * plus a linear system of order n per dimension. The acceleration of
+   * Groenen (1993, section 3.2.5) is not part of the paper and is not
+   * used.
    *
    * *Assumptions and limits.* Metric scaling, 1 &lt;= q &lt;= 2, an
    * irreducible weight matrix. The result is a local minimum not above
@@ -54239,7 +54240,7 @@ public final class Fns {
   }
 
   /**
-   * {@code corran()} of the R package (arguments: F; ? marks an optional one).
+   * {@code corran()} of the R package (arguments: tbl; ? marks an optional one).
    *
    * Correspondence analysis.
    *
@@ -54252,6 +54253,10 @@ public final class Fns {
    * profiles, with the inertia of each axis and the contributions of
    * each point (Borg and Groenen 2005, section 24.2; Greenacre 1984).
    * 'plot()' draws the map.
+   *
+   * Arguments:
+   *
+   *      tbl: A non-negative numeric matrix (a two-way table).
    *
    * Details:
    *
@@ -71040,17 +71045,6 @@ public final class Fns {
   }
 
   /**
-   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?; ? marks an optional one).
-   *
-   *
-   * @param args the named arguments, a JSON object
-   * @return the result as JSON
-   */
-  public static String plotsvg(String args) {
-    return Crimlab.jrun("plotsvg", args);
-  }
-
-  /**
    * {@code plotpng()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? scale? dpi? file?; ? marks an optional one).
    *
    *
@@ -71212,7 +71206,7 @@ public final class Fns {
   }
 
   /**
-   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?; ? marks an optional one).
+   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? zlim?; ? marks an optional one).
    *
    *
    * @param args the named arguments, a JSON object
