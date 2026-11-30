@@ -134,7 +134,7 @@ test_that("coxphr: agrees with survival on synthetic data", {
   X <- data.frame(z1, z2, g)
   # coxph() of survival (eps 1e-13) with cox.zph(), concordance(), the
   # Schoenfeld residuals and basehaz(), stored in ref/evt.txt by
-  # dev/ref/evt.R
+  # the generator dev/ref/evt.R
   ref <- refget("evt")$cox
   expect_equal(c(sum(z1), sum(tm), sum(ww)), ref$inp, tolerance = 1e-12,
                info = "inputs changed")

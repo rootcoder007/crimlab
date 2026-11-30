@@ -121,7 +121,7 @@ test_that("qntreg() equals rq() of quantreg on data without ties", {
   w <- runif(n, 0.5, 2)
   tau <- c(0.11, 0.42, 0.5, 0.83)
   # rq() and summary.rq() of quantreg, stored in ref/qntreg.txt by
-  # dev/ref/qntreg.R
+  # the generator dev/ref/qntreg.R
   f <- refget("qntreg")
   expect_equal(c(sum(y), sum(w)), f$inp, tolerance = 1e-12,
                info = "inputs changed")

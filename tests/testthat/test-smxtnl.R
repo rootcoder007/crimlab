@@ -37,10 +37,12 @@ test_that("the tunnelling function is the stress-based definition", {
   X <- Xs + matrix(rnorm(14, sd = .2), 7)
   X2 <- Xs + matrix(rnorm(14, sd = .2), 7)
   cc <- sqrt(length(lt(D)) / sum(lt(D)^2))
-  s <- function(Y) sum((cc * lt(D) - lt(as.matrix(dist(cc * Y))))^2) /
-    length(lt(D))
-  P <- function(Y, Z) sum((lt(as.matrix(dist(cc * Z))) -
-                             lt(as.matrix(dist(cc * Y))))^2)
+  s <- function(Y) {
+    sum((cc * lt(D) - lt(as.matrix(dist(cc * Y))))^2) / length(lt(D))
+  }
+  P <- function(Y, Z) {
+    sum((lt(as.matrix(dist(cc * Z))) - lt(as.matrix(dist(cc * Y))))^2)
+  }
   lam <- 1 / 3
   om <- 7 / 4
   r <- smxtau(D, X, Xs)

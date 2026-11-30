@@ -52,7 +52,7 @@ test_that("pmeta fixed and DerSimonian-Laird pooling by hand", {
   expect_equal(c(r$pool$lo, r$pool$hi), r$pool$est + c(-z, z) * r$pool$se,
                tolerance = 1e-14)
   # rma(method = "DL") of metafor, stored in ref/pmeta.txt by
-  # dev/ref/pmeta.R
+  # the generator dev/ref/pmeta.R
   mr <- refget("pmeta")
   expect_equal(r$pool$est, mr$est, tolerance = 1e-10)
   expect_equal(r$het$tau2, mr$tau2, tolerance = 1e-10)

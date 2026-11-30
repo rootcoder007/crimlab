@@ -68,7 +68,7 @@ test_that("clgt: agrees with clogit() of survival", {
   r <- clgt(d, "y", c("dist", "tg"), "case")
   # the call clogit() builds, coxph(method = "exact") with strata(case):
   # an exact conditional likelihood; stored in ref/clgt.txt by
-  # dev/ref/clgt.R
+  # the generator dev/ref/clgt.R
   s <- refget("clgt")
   expect_equal(c(sum(d$dist), sum(d$tg), sum(d$y)), s$inp,
                tolerance = 1e-12, info = "inputs changed")

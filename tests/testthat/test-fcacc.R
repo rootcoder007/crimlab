@@ -23,7 +23,7 @@ test_that("MASE as the forecast package computes it", {
   te <- as.vector(window(x, start = c(5, 1)))
   f <- rep(mean(tr), 12)
   # RMSE and MAE of accuracy() of forecast, stored in ref/fcacc.txt by
-  # dev/ref/fcacc.R
+  # the generator dev/ref/fcacc.R
   a <- refget("fcacc")
   expect_equal(sum(x), a$inp, tolerance = 1e-12, info = "inputs changed")
   r <- fcacc(te, f, ins = as.vector(tr), per = 12)
