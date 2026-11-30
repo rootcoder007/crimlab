@@ -13,8 +13,6 @@ print.cgstat <- function(x, ...) {
 }
 
 #' @rdname cgstat
-#' @param ... Passed to [ptmap()].
-#' @param ... Passed to [ptmap()].
 #' @param main,col,pal Title, colours and palette as in [plotm].
 #' @param ... Passed to [ptmap()].
 #' @param pts `NULL`, or the points the result was computed from, drawn

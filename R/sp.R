@@ -149,7 +149,8 @@ eqinv <- function(x, y = NULL, lon0, lat0, r = 6371008.8) {
 #'   package; otherwise by position. No missing or infinite values.
 #' @param w `NULL` for equal weights, or one non-negative weight per point
 #'   (counts at a location, say), with a positive sum.
-#' @param k The divisor offset: 0, 1 or 2; the total weight must exceed it.
+#' @param k The divisor offset: 0, 1 or 2; the total weight must exceed it
+#'   (default 1).
 #' @param lonlat `FALSE` (the default) when `x` and `y` are planar
 #'   coordinates in one length unit; `TRUE` when they are longitude and
 #'   latitude in degrees, which are then projected to metres by [eqproj()]
@@ -416,9 +417,9 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   of the coordinates. The intensity is the number of points over its
 #'   area.
 #' @param kmax The highest neighbour order: one whole number from 1 to the
-#'   number of points less 1.
+#'   number of points less 1 (default 1).
 #' @param nsim The number of simulated patterns for the Monte Carlo test:
-#'   one whole number from 0 (no test).
+#'   one whole number from 0 (no test). Default 0.
 #' @param seed `NULL` to draw the simulations' seed from R's generator (so
 #'   [set.seed()] fixes them), or one whole number from 0.
 #' @param dist `TRUE` to return every point's neighbour distances
@@ -430,7 +431,8 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   `sqrt(pi / 2)` times the Euclidean expectation and `E R_k^2 = k / (2
 #'   lambda)`; no edge-corrected (Donnelly) expectation is published for it,
 #'   so `ce` holds `NaN` except `z`, about the uncorrected expectation with
-#'   `Var R_1 = (4 - pi) / (8 lambda)`. The Monte Carlo test is unchanged.
+#'   `Var R_1 = (4 - pi) / (8 lambda)`. The Monte Carlo test is unchanged
+#'   (default `"euclid"`).
 #' @return A list. `order`, a data frame with one row per order `k`:
 #'   `mean` (the mean k-th neighbour distance), `exp` (its expectation under
 #'   CSR without edge effects, `c_k / sqrt(lambda)`), `ratio`, `pclu` and
@@ -504,7 +506,7 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #' @param r The radii: non-negative numbers in strictly increasing order,
 #'   in the unit of the coordinates.
 #' @param corr The edge correction: `"iso"`, `"border"`, `"modif"` or
-#'   `"none"`.
+#'   `"none"` (default `"iso"`).
 #' @param metric The distance: `"euclid"` or `"manhattan"` (`|dx| + |dy|`,
 #'   a street grid aligned with the axes), as in [spwt()] and [jtsurf()].
 #'   Under Manhattan distance `K(r) = 2 r^2` and `L = sqrt(K / 2)` under
@@ -512,7 +514,7 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #'   corrections carry over (a Manhattan ball of radius `r` lies in the
 #'   rectangle exactly when its centre is at least `r` from every edge),
 #'   while the isotropic correction, the share of a circle, has no
-#'   Manhattan form and is refused.
+#'   Manhattan form and is refused (default `"euclid"`).
 #' @return A data frame with one row per radius: `r`, `k` (in the square of
 #'   the coordinates' unit) and `l` (`sqrt(k / pi)`, or `sqrt(k / 2)` under
 #'   Manhattan distance).
@@ -614,7 +616,7 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #'   per zone (`x`, `y` the zones' centroids); the result is then each
 #'   zone's total count within `r` of it, its own included.
 #' @param metric The distance: `"euclid"` or `"manhattan"` (`|dx| + |dy|`),
-#'   as in [spwt()] and [jtsurf()].
+#'   as in [spwt()] and [jtsurf()] (default `"euclid"`).
 #' @return An integer vector, one count per point, in input order (with
 #'   `count`, a numeric vector of zone totals).
 #' @references Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and
@@ -693,10 +695,10 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   points' bounding box, taken by decreasing count, a cell's centre
 #'   becoming a seed when it is at least `cell[2]` from every earlier one),
 #'   or the `k` starting centres as a matrix or data frame of coordinates
-#'   (degrees when `lonlat = TRUE`).
+#'   (degrees when `lonlat = TRUE`). Default `"pp"`.
 #' @param cell For `init = "cells"`: `c(side, separation)`, the side
 #'   positive and the separation from 0, in the unit of the coordinates.
-#' @param upd The centre update: `"mean"` or `"weber"`.
+#' @param upd The centre update: `"mean"` or `"weber"` (default `"mean"`).
 #' @param maxit The largest number of iterations: one whole number from 0
 #'   (default 100).
 #' @param count `NULL` for points, or for zones: one whole count from 0
@@ -945,7 +947,8 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #'   (default 999).
 #' @inheritParams nnidx
 #' @param metric The spatial distance: `"euclid"` or `"manhattan"`; the
-#'   test permutes times and needs no expectation, so both are exact.
+#'   test permutes times and needs no expectation, so both are exact
+#'   (default `"euclid"`).
 #' @return A named numeric vector: `r` (the correlation), `pairs`, and the
 #'   permutation p-values `pup` (`(1 + #{r_perm >= r}) / (nsim + 1)`, large
 #'   r: events close in space are close in time when both are raw
@@ -1103,8 +1106,8 @@ jtdecay <- function(d, type, par, tab = NULL) {
 #'   with at most 1e9 cells.
 #' @inheritParams jtdecay
 #' @param metric `"euclid"` (straight-line distance) or `"manhattan"`
-#'   (`|dx| + |dy|`, a street grid aligned with the axes).
-#' @param mode `"sum"` or `"lik"`.
+#'   (`|dx| + |dy|`, a street grid aligned with the axes). Default `"euclid"`.
+#' @param mode `"sum"` or `"lik"` (default `"sum"`).
 #' @return A list. `raw` and `prob`, matrices of `nx` rows (across) and
 #'   `ny` columns (up), cell `[i, j]` centred at `(xmin + (i - 1/2) dx, ymin +`
 #'   `(j - 1/2) dy)`: the surface and its normalised version (summing
@@ -1151,8 +1154,8 @@ jtsurf <- function(x, y = NULL, win, nx, ny, type, par, tab = NULL,
 #' @param w `NULL` for equal weights, or one weight from 0 per trip, with a
 #'   positive sum.
 #' @param kern The kernel: `"normal"`, `"quartic"`, `"triangular"`,
-#'   `"uniform"` or `"laplace"` (double exponential).
-#' @param refl `TRUE` to reflect at 0.
+#'   `"uniform"` or `"laplace"` (double exponential). Default `"normal"`.
+#' @param refl `TRUE` to reflect at 0 (default `TRUE`).
 #' @return A numeric vector of densities, one per value of `t`.
 #' @references Silverman, B. W. (1986). *Density Estimation for Statistics
 #'   and Data Analysis*. Chapman and Hall; reissued 2018 by Routledge.

@@ -56,8 +56,8 @@
 #' @param tx,ty The coordinates of the targets.
 #' @param p The power of the distance, from 0 (default 2).
 #' @param k The number of nearest monitors used, a whole number from 0
-#'   (0: all within `rad`).
-#' @param rad The radius: a positive number or `Inf`.
+#'   (0: all within `rad`). Default 0.
+#' @param rad The radius: a positive number or `Inf` (default `Inf`).
 #' @param lonlat `TRUE` for longitude and latitude in degrees (distances
 #'   in kilometres on the sphere); else planar (default `FALSE`).
 #' @param zone `NULL` or the zone of each target (labels).
@@ -185,10 +185,11 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' @param t `NULL` or the time of each observation (numbers).
 #' @param h The bandwidths tried: positive numbers.
 #' @param tau The ratios of the time to the space scale tried: numbers
-#'   from 0.
-#' @param crit `"cv"` or `"aicc"`: how `h` and `tau` are chosen.
+#'   from 0 (default 0).
+#' @param crit `"cv"` or `"aicc"`: how `h` and `tau` are chosen
+#'   (default `"cv"`).
 #' @param lonlat `TRUE` for longitude and latitude in degrees (default `FALSE`).
-#' @param cons `TRUE` for a local constant.
+#' @param cons `TRUE` for a local constant (default `TRUE`).
 #' @return An object of class `gtwreg`, a list: `coef` and `se`, matrices
 #'   of the local coefficients and their standard errors (one row per
 #'   observation); `fit`, `resid`, `hat` and `loo` (the leave-one-out
@@ -301,7 +302,8 @@ print.gtwreg <- function(x, ...) {
 #' @param x,y The two variables: factors (their levels, in order) or
 #'   vectors (their sorted values), one value per observation, no `NA`.
 #' @param minsup,minconf The least support and confidence, from 0 to 1.
-#' @param empty `TRUE` to keep the rules with an empty left-hand side.
+#' @param empty `TRUE` to keep the rules with an empty left-hand side
+#'   (default `TRUE`).
 #' @param nm The names of the two variables in the items
 #'   (default `c("x", "y")`).
 #' @return A data frame, one row per rule: `lhs`, `rhs` (items `"name=level"`,

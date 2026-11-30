@@ -53,7 +53,7 @@
 #' @param x,y The coordinates of the points. For `print()` and `plot()`,
 #'   `x` is a `tpsurf` result.
 #' @param z The value at each point.
-#' @param lam The smoothing: one number from 0 (0 interpolates).
+#' @param lam The smoothing: one number from 0 (0 interpolates). Default 0.
 #' @param nx,ny The size of the grid: whole numbers from 2 to 1000.
 #' @param ... Not used by `print()`; for `plot()`, passed to
 #'   [graphics::image()].

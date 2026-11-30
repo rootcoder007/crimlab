@@ -48,7 +48,7 @@
 #' style, so a choice made after seeing the results is not neutral.
 #'
 #' @inheritParams cgstat
-#' @param type `"knn"`, `"band"` or `"contig"`.
+#' @param type `"knn"`, `"band"` or `"contig"` (default `"knn"`).
 #' @param k For `"knn"`: the number of neighbours, from 1 to the number of
 #'   points less 1 (default 4).
 #' @param d For `"band"`: the distance, positive, in the unit of the
@@ -56,9 +56,10 @@
 #' @param nb For `"contig"`: a list with one element per unit, each a vector
 #'   of neighbour numbers (from 1; `0` alone for none).
 #' @param idw The power of the inverse distance: 0 (binary weights) or more;
-#'   above 0 it needs the points.
-#' @param style `"row"` or `"raw"`.
+#'   above 0 it needs the points (default 0).
+#' @param style `"row"` or `"raw"` (default `"row"`).
 #' @param metric `"euclid"` or `"manhattan"` (`|dx| + |dy|`).
+#'   Default `"euclid"`.
 #' @return A list: `n` (the number of units), and one element per
 #'   neighbour pair, in order of unit then neighbour: `i`, `j` (integer unit
 #'   numbers), `d` (their distance, `NA` for contiguity without points) and
@@ -330,7 +331,7 @@ lmorn <- function(x, w, nsim = 0, seed = NULL) {
 #' the values are not strongly skewed; G of a unit whose neighbours are
 #' all its reference values is undefined (`NaN`).
 #'
-#' @param star `TRUE` for G*, `FALSE` for G.
+#' @param star `TRUE` for G*, `FALSE` for G (default `TRUE`).
 #' @return A numeric vector of z values, one per unit; `NaN` for a unit
 #'   without neighbours and, for G, for a unit whose value is the only one
 #'   unlike the rest (the others, its reference, then do not vary). A

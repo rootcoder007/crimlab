@@ -43,10 +43,10 @@
 #' @param x The covariates: a numeric vector, matrix or data frame with
 #'   one row per unit (no intercept column when `int = TRUE`).
 #' @inheritParams gmoran
-#' @param model `"lag"`, `"error"` or `"sac"`.
+#' @param model `"lag"`, `"error"` or `"sac"` (default `"lag"`).
 #' @param durbin `TRUE` to add the lagged covariates (default `FALSE`).
-#' @param method `"ml"` or `"2sls"` (the lag model only).
-#' @param int `TRUE` to add an intercept.
+#' @param method `"ml"` or `"2sls"` (the lag model only). Default `"ml"`.
+#' @param int `TRUE` to add an intercept (default `TRUE`).
 #' @return A list of class `sarml`: `coef`, a data frame of `term` (the
 #'   covariates, `lag.` before a lagged one, then `rho` and/or `lambda`),
 #'   `est`, `se`, `z`, `p` (two-sided normal), `ols` and `olsse`; `fit`,

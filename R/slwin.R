@@ -65,7 +65,7 @@
 #' @param from,to The start and end of the route.
 #' @param win The window length (the base length of peak searching).
 #'   Default 0.1.
-#' @param step The increment of the sliding window.
+#' @param step The increment of the sliding window (default `win`).
 #' @param w `NULL`, or a weight per collision (a cost).
 #' @param meth `"slide"` or `"peak"` (default `"slide"`).
 #' @param spf `NULL`, or the SPF's collisions per unit length over the
