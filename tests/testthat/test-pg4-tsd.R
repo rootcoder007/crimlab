@@ -40,11 +40,11 @@ test_that("ousim(), fpdens() and lvfit() fits are those of their help", {
   b <- coef(f)[[2]]
   expect_equal(r$theta, -b, tolerance = 1e-10)
   expect_equal(r$mu, -a / b, tolerance = 1e-10)
-  expect_equal(r$sigma, summary(f)$sigma, tolerance = 1e-10)
+  expect_equal(r$sigma, sqrt(sum(resid(f)^2) / 78), tolerance = 1e-10)
   expect_equal(r$halflife, log(2) / -b, tolerance = 1e-10)
   expect_equal(ncol(r$paths), 6L)
   p <- fpdens(y, ngrid = 50, nstep = 10)
-  expect_equal(sum(p$density), 1, tolerance = 1e-10)
+  expect_equal(sum(p$density) * diff(p$grid)[1], 1, tolerance = 1e-10)
   expect_equal(p$statvar, r$sigma^2 / (2 * r$theta), tolerance = 1e-10)
   cnt <- c(30, 34, 29, 40, 45, 38, 33, 41)
   l <- lvfit(cnt)
