@@ -571,6 +571,7 @@ from ._j import (
     tabrpt,
 )
 from ._frns import cllr, cllrmin, dbsrch, eceplt, gtmp, kinidx, lrcal, lrpost, mixlr, patidx, tipplt
+from ._png import plotpng
 from ._svyr import panatt, svyglr, svyrep, svystd
 from ._mdl import mlvlgt, mnlogt, qntreg
 from ._evt import cmprk, coxphr, dynprb, rskval
@@ -1287,6 +1288,7 @@ __all__ = [
     "rvwtim",
     "plotevgrid",
     "plotopt",
+    "plotpng",
     "plotsvg",
     "prechk",
     "yoyhtml",
