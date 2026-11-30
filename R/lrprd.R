@@ -8,7 +8,10 @@
 #' a JSON file. The command line, Python and the other bindings have the
 #' same function on the same model (`crimlab lrprd`), and the forecasts
 #' are those of [predict()] on the fitted object, to the last bit. A kept
-#' forest of [rfor()] or [rfcls()] is passed on to [rfprd()]. `lrmdl()`
+#' forest of [rfor()] or [rfcls()] is passed on to [rfprd()]. The `port`
+#' of an [rsfor()], [xgbst()], [dnnfit()] or [svmkr()] result (kinds of
+#' the same name) is read and forecast by the compiled core alone, the
+#' path their [predict()] methods take. `lrmdl()`
 #' writes the model as JSON (to `file`, when given) and reads JSON back
 #' into a result that [predict()] and `lrprd()` take.
 #'
@@ -123,7 +126,9 @@
 #'   `"node"`; for [sgbst()] `"response"`, `"link"` or `"class"`; for
 #'   [svmfit()] `"class"` or `"dec"`; for [mlpfit()] `"response"` or
 #'   `"class"`; none for [poltr()] and [ctrhon()]; for a forest as in
-#'   [rfprd()].
+#'   [rfprd()]; for [rsfor()] `"surv"`, `"chf"` or `"mort"`; for [xgbst()]
+#'   `"response"`, `"link"` or `"class"`; for [dnnfit()] `"response"` or
+#'   `"class"`; for [svmkr()] `"class"` or `"dec"`.
 #' @param x For `lrmdl()`: a kept model (a result or its `mdl`) to write,
 #'   or JSON text or a file path to read.
 #' @param file For `lrmdl()` writing: `NULL` (return the text) or a file
@@ -152,6 +157,9 @@
 #' @export
 lrprd <- function(mdl, newx, type = NULL) {
   fn <- "lrprd"
+  if (!is.null(m2 <- .lr2get(mdl))) {
+    return(.lr2prd(m2, newx, type, fn))
+  }
   if (.lrisfr(mdl)) {
     return(if (is.null(type)) rfprd(mdl, newx) else rfprd(mdl, newx, type))
   }
@@ -175,23 +183,18 @@ lrmdl <- function(x, file = NULL) {
   if (.lrisfr(x)) {
     return(frmdl(x, file))
   }
-  m2 <- .l2is(x)
-  if (!is.null(m2)) {
-    if (is.character(x)) {
-      return(m2)
-    }
-    txt <- .frjs(m2)
-    if (is.null(file)) {
-      return(txt)
-    }
-    writeLines(txt, file, useBytes = TRUE)
-    return(invisible(file))
-  }
-  if (is.character(x)) {
+  m <- .lr2get(x)
+  if (is.null(m)) m <- .l2is(x)
+  if (is.character(x) && is.null(m)) {
     return(.lrobj(x, fn))
   }
-  m <- if (inherits(x, names(.lrtys))) x$mdl else x
-  .lrobj(m, fn)
+  if (is.character(x)) {
+    return(m)
+  }
+  if (is.null(m)) {
+    m <- if (inherits(x, names(.lrtys))) x$mdl else x
+    .lrobj(m, fn)
+  }
   txt <- .frjs(m)
   if (is.null(file)) {
     return(txt)

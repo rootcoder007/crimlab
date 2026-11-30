@@ -406,6 +406,23 @@ bool lrprd(Ctx &c, Val &out) {
     out = toval(r);
     return true;
   }
+  // the kinds of the learners of src/lrn2.h: the core's lrpk reads and forecasts them
+  if (m.t == Val::OBJ && col(m, "kind").t == Val::STR) {
+    const std::string &kd = col(m, "kind").s;
+    if (kd == "rsfor" || kd == "xgbst" || kd == "dnnfit" || kd == "svmkr") {
+      svk::Node a = svk::list(), r;
+      for (const char *k : {"mdl", "newx", "type"}) {
+        svk::Node n;
+        if (!c.has(k)) continue;
+        if (!tonode(c[k], n)) return c.fail("`%s` must be numbers, strings or a list of them.", k);
+        a.add(k, std::move(n));
+      }
+      std::string err;
+      if (!svk::run("lrpk", a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+      out = toval(r);
+      return true;
+    }
+  }
   Mdl d;
   CK(read(c, m, d));
   // type: the choices of the learner's predict(), its default first

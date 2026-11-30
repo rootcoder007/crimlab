@@ -45,9 +45,11 @@
 #' closed form, a non-positive curvature replaced by \eqn{10^{-12}}{1e-12},
 #' until the maximal violation is below `eps`; \eqn{\rho}{rho} is the mean
 #' of \eqn{y_i \nabla_i}{y_i grad_i} over the free coefficients (the
-#' midpoint of the bounds when none is free). Written in R: each machine
-#' holds its kernel matrix (\eqn{n_{kl}^2}{n^2} numbers), so it suits a
-#' few thousand rows. No probabilities (Platt scaling: use [rcalib()] on
+#' midpoint of the bounds when none is free). The machines are fitted in
+#' the compiled core (the solver of [svmfit()], kernel columns computed when
+#' needed: \eqn{O(np)}{O(n p)} work per iteration, no kernel matrix held),
+#' so R, the command line and Python give the same machines. No
+#' probabilities (Platt scaling: use [rcalib()] on
 #' the decision values), no class weights, no regression (SVR), no
 #' scaling of `x`: standardise it first. With `kernel = "radial"` and two
 #' classes it solves the problem [svmfit()] solves.
@@ -56,7 +58,9 @@
 #'   rows of `x`), `conf`, `pairs` (a data frame of the pairs of classes
 #'   and, for each, `nsv`, `rho`, `iter` and `conv`), `mdl` (per pair the
 #'   support vectors and their \eqn{\alpha_i y_i}{a_i y_i}), `kernel`,
-#'   `cost`, `gamma`, `coef0`, `degree`, `lev`; with `newx`, `pred`.
+#'   `cost`, `gamma`, `coef0`, `degree`, `lev`, `port` (the kept model,
+#'   "crimlab model" kind `"svmkr"`, for [lrmdl()] and [lrprd()]); with
+#'   `newx`, `pred`.
 #'   `predict()` returns the classes or decision values at `newx`;
 #'   `print()` returns the object invisibly.
 #' @references
@@ -100,156 +104,33 @@ svmkr <- function(x, y, kernel = c("radial", "linear", "polynomial",
   cost <- .cknum(cost, "cost", fn, positive = TRUE)
   eps <- .cknum(eps, "eps", fn, positive = TRUE)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
+  nx <- if (!is.null(newx)) .lrnnew(newx, xi, fn)
+  r <- .Call(C_clab_r_svk, fn, c(list(x = X, y = cl$lev[cl$k + 1L]), kp,
+                                 list(cost = cost, eps = eps, maxit = maxit,
+                                      lev = cl$lev, nm = xi$nm, newx = nx)))
   K <- length(cl$lev)
   pr <- utils::combn(K, 2L)
-  mdl <- vector("list", ncol(pr))
-  for (q in seq_len(ncol(pr))) {
-    i <- which((cl$k + 1L) %in% pr[, q])
-    yy <- ifelse(cl$k[i] + 1L == pr[2L, q], 1, -1)
-    mdl[[q]] <- .svsmo(X[i, , drop = FALSE], yy, cost, kp, eps, maxit)
-  }
-  if (!all(vapply(mdl, `[[`, NA, "conv"))) {
+  at <- c(0L, cumsum(r$nsv))
+  mdl <- lapply(seq_len(ncol(pr)), function(q) {
+    s <- at[q] + seq_len(r$nsv[q])
+    list(sv = X[r$svrow[s], , drop = FALSE], ay = r$ay[s], rho = r$rho[q],
+         iter = r$iter[q], conv = r$conv[q])
+  })
+  if (!all(r$conv)) {
     warning("svmkr: a machine did not converge in ", maxit, " iterations",
             call. = FALSE)
   }
-  o <- c(kp, list(cost = cost, lev = cl$lev, pr = pr, mdl = mdl, xi = xi))
+  o <- c(kp, list(cost = cost, lev = cl$lev, pr = pr, mdl = mdl, xi = xi,
+                  port = r$port))
   o$pairs <- data.frame(first = cl$lev[pr[1L, ]], second = cl$lev[pr[2L, ]],
-                        nsv = vapply(mdl, function(m) nrow(m$sv), 0),
-                        rho = vapply(mdl, `[[`, 0, "rho"),
-                        iter = vapply(mdl, `[[`, 0, "iter"),
-                        conv = vapply(mdl, `[[`, NA, "conv"))
+                        nsv = as.numeric(r$nsv), rho = r$rho,
+                        iter = as.numeric(r$iter), conv = r$conv)
   class(o) <- "svmkr"
-  o$class <- predict.svmkr(o, X)
+  o$class <- factor(r$class, cl$lev)
   o$conf <- table(actual = factor(cl$lev[cl$k + 1L], cl$lev),
                   forecast = o$class)
-  if (!is.null(newx)) o$pred <- predict.svmkr(o, newx)
+  if (!is.null(nx)) o$pred <- factor(r$pred, cl$lev)
   o
-}
-
-#' the kernel between the rows of A and of B
-#' @noRd
-.svk <- function(A, B, kp) {
-  if (kp$kernel == "radial") {
-    # squared distances summed directly, not by norm expansion
-    D <- apply(B, 1L, function(b) colSums((t(A) - b)^2))
-    return(exp(-kp$gamma * matrix(D, nrow(A))))
-  }
-  G <- tcrossprod(A, B)
-  switch(kp$kernel, linear = G,
-         polynomial = (kp$gamma * G + kp$coef0)^kp$degree,
-         sigmoid = tanh(kp$gamma * G + kp$coef0))
-}
-
-#' one machine by SMO with second-order working-set selection
-#' @noRd
-.svsmo <- function(X, y, C, kp, eps, maxit) {
-  n <- length(y)
-  Kx <- .svk(X, X, kp)
-  Q <- Kx * outer(y, y)
-  a <- numeric(n)
-  G <- rep(-1, n)
-  it <- 0L
-  conv <- FALSE
-  while (it < maxit) {
-    up <- (y > 0 & a < C) | (y < 0 & a > 0)
-    lo <- (y > 0 & a > 0) | (y < 0 & a < C)
-    v <- -y * G
-    if (!any(up) || !any(lo)) {
-      conv <- TRUE
-      break
-    }
-    i <- which(up)[which.max(v[up])]
-    if (v[i] - min(v[lo]) < eps) {
-      conv <- TRUE
-      break
-    }
-    cand <- which(lo & v < v[i])
-    b <- v[i] - v[cand]
-    ai <- Kx[i, i] + diag(Kx)[cand] - 2 * Kx[i, cand]
-    ai[ai <= 0] <- 1e-12
-    j <- cand[which.min(-b^2 / ai)]
-    it <- it + 1L
-    a <- .svstep(a, G, Q, y, i, j, C)
-    G <- G + Q[, c(i, j)] %*% (a[c(i, j)] - attr(a, "old"))
-    G <- drop(G)
-    attr(a, "old") <- NULL
-  }
-  # rho as LIBSVM computes it: the mean over free coefficients, else the
-  # midpoint of the bounds the others give
-  v <- y * G
-  fr <- a > 0 & a < C
-  ub <- c((a >= C & y < 0) | (a <= 0 & y > 0))
-  lb <- c((a >= C & y > 0) | (a <= 0 & y < 0))
-  rho <- if (any(fr)) mean(v[fr]) else {
-    (min(c(v[ub], Inf)) + max(c(v[lb], -Inf))) / 2
-  }
-  sv <- a > 0
-  list(sv = X[sv, , drop = FALSE], ay = (a * y)[sv], rho = rho, iter = it,
-       conv = conv)
-}
-
-#' the analytic update of the pair (i, j) (LIBSVM's), with the old values
-#' in the attribute "old"
-#' @noRd
-.svstep <- function(a, G, Q, y, i, j, C) {
-  old <- a[c(i, j)]
-  ai <- a[i]
-  aj <- a[j]
-  if (y[i] != y[j]) {
-    qd <- Q[i, i] + Q[j, j] + 2 * Q[i, j]
-    if (qd <= 0) qd <- 1e-12
-    d <- (-G[i] - G[j]) / qd
-    df <- ai - aj
-    ai <- ai + d
-    aj <- aj + d
-    if (df > 0) {
-      if (aj < 0) {
-        aj <- 0
-        ai <- df
-      }
-    } else if (ai < 0) {
-      ai <- 0
-      aj <- -df
-    }
-    if (df > 0) {
-      if (ai > C) {
-        ai <- C
-        aj <- C - df
-      }
-    } else if (aj > C) {
-      aj <- C
-      ai <- C + df
-    }
-  } else {
-    qd <- Q[i, i] + Q[j, j] - 2 * Q[i, j]
-    if (qd <= 0) qd <- 1e-12
-    d <- (G[i] - G[j]) / qd
-    sm <- ai + aj
-    ai <- ai - d
-    aj <- aj + d
-    if (sm > C) {
-      if (ai > C) {
-        ai <- C
-        aj <- sm - C
-      }
-    } else if (aj < 0) {
-      aj <- 0
-      ai <- sm
-    }
-    if (sm > C) {
-      if (aj > C) {
-        aj <- C
-        ai <- sm - C
-      }
-    } else if (ai < 0) {
-      ai <- 0
-      aj <- sm
-    }
-  }
-  a[i] <- ai
-  a[j] <- aj
-  attr(a, "old") <- old
-  a
 }
 
 #' @rdname svmkr
@@ -257,23 +138,13 @@ svmkr <- function(x, y, kernel = c("radial", "linear", "polynomial",
 predict.svmkr <- function(object, newx, type = c("class", "dec"), ...) {
   fn <- "predict.svmkr"
   type <- .ckmarg("type", fn)
-  Z <- .lrnnew(newx, object$xi, fn)
-  D <- vapply(object$mdl, function(m) {
-    drop(.svk(Z, m$sv, object) %*% m$ay) - m$rho
-  }, numeric(nrow(Z)))
-  D <- matrix(D, nrow(Z))
-  colnames(D) <- paste(object$lev[object$pr[2L, ]], object$lev[object$pr[1L, ]],
-                       sep = ":")
+  D <- .lr2p(object$port, .lrnnew(newx, object$xi, fn), type)
   if (type == "dec") {
-    return(D)
+    D <- matrix(D, ncol = ncol(object$pr))
+    colnames(D) <- paste(object$lev[object$pr[2L, ]],
+                         object$lev[object$pr[1L, ]], sep = ":")
   }
-  K <- length(object$lev)
-  win <- matrix(0, nrow(Z), K)
-  for (q in seq_len(ncol(D))) {
-    k <- ifelse(D[, q] > 0, object$pr[2L, q], object$pr[1L, q])
-    win[cbind(seq_len(nrow(Z)), k)] <- win[cbind(seq_len(nrow(Z)), k)] + 1
-  }
-  factor(object$lev[max.col(win, "first")], object$lev)
+  D
 }
 
 #' @rdname svmkr

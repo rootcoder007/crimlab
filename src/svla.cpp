@@ -881,6 +881,16 @@ const Fn table[] = {
      "x? y? newx? tau=0.1,0.5,0.9 ntree=500 seed=1 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 w? mdl?",
      k_qrfor},
     {"gamfit", "x? y? fam=gaussian nseg=20 lambda? w? newx? mdl?", k_gamfit},
+    // the learners of lrn2.h
+    {"rsfor", "time event x ntree=200 mtry? minnode=15 nsplit=10 imp=FALSE nm? newx? seed=1", k_rsfor},
+    {"xgbst",
+     "x y fam=gaussian ntree=100 eta=0.3 depth=6 lambda=1 alpha=0 gamma=0 minchild=1 subsample=1 colsample=1 lev? "
+     "nm? newx? seed=1",
+     k_xgbst},
+    {"dnnfit", "x y size=5,5 fam=gaussian act=logistic decay=0 w? wts? rang=0.7 maxit=200 reltol=1e-8 lev? nm? newx? seed=1",
+     k_dnnfit},
+    {"svmkr", "x y kernel=radial cost=1 gamma? coef0=0 degree=3 eps=0.001 maxit=100000 lev? nm? newx?", k_svmkr},
+    {"lrpk", "mdl newx type?", k_lrpk},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
