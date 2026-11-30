@@ -64,13 +64,16 @@ section 4.2.2.
 \section{Windows}{
 
 Route \eqn{[a, b]}, window length \eqn{L}, increment \eqn{s}. Windows
-start at \eqn{a, a + s, a + 2s, \dots} while their end is before
+start at \eqn{a, a + s, a + 2s, \dots}{a, a + s, a + 2s, ...} while their
+end is before
 \eqn{b}; the last window is \eqn{[b - L, b]} (the HSM shortens the last
 increment so that the last window ends at the end of the route). A
 route no longer than \eqn{L} is one window. A collision at position
-\eqn{x} is in window \eqn{[l, h]} when \eqn{l \le x \le h}, so one on a
+\eqn{x} is in window \eqn{[l, h]} when \eqn{l \le x \le h}{l <= x <= h}, so
+one on a
 boundary counts in both windows. Peak searching (\code{meth = "peak"}) uses
-windows of length \eqn{L, 2L, 3L, \dots} placed with increment
+windows of length \eqn{L, 2L, 3L, \dots}{L, 2L, 3L, ...} placed with
+increment
 \eqn{L} (the HSM's 0.1-mile windows, then 0.2-mile windows stepping
 0.1, ...), the last length being the route's; the first length at
 which some window's coefficient of variation is at most \code{cv} decides,
@@ -79,21 +82,23 @@ and the window chosen is the one with the largest measure among those.
 
 \section{Measures}{
 
-In each window: \eqn{n} collisions, \eqn{S = \sum w_j} of their
+In each window: \eqn{n} collisions, \eqn{S = \sum w_j}{S = sum w_j} of their
 weights (\code{w}, e.g. relative severity index costs, HSM table 4-17),
-\eqn{\bar w = S/n} (HSM eq. 4-47, the average RSI cost). With a safety
+\eqn{\bar w = S/n}{wbar = S/n} (HSM eq. 4-47, the average RSI cost). With a
+safety
 performance function giving \code{spf} collisions per unit length over the
 study period and overdispersion \code{k}, the predicted \eqn{P = }
-\code{spf}\eqn{\times \ell}{ x len} for a window of length \eqn{\ell}, the
+\code{spf}\eqn{\times \ell}{ x len} for a window of length \eqn{\ell}{l}, the
 empirical Bayes expected count and its variance
 \deqn{v = \frac{1}{1 + kP},\quad E = vP + (1 - v)n,\quad
   \mathrm{Var}(E) = (1 - v)E,}{v = 1 / (1 + k P), E = v P + (1 - v) n,
   Var(E) = (1 - v) E,}
 (HSM eq. 4-26, C-8, C-9), the excess \eqn{E - P} and its coefficient of
-variation \eqn{\mathrm{CV} = \sqrt{\mathrm{Var}(E)}/(E - P)} (eq. 4-1;
+variation \eqn{\mathrm{CV} = \sqrt{\mathrm{Var}(E)}/(E - P)}{CV =
+sqrt(Var(E))/(E - P)} (eq. 4-1;
 \code{NA} when the excess is not positive; the variance of \eqn{P} is
 ignored, as in the HSM's measure). When \eqn{k} of the SPF is per unit
-length (\eqn{k = k_0/\ell}, as in HSM eq. 10-7), give \code{kper = TRUE}.
+length (\eqn{k = k_0/\ell}{k = k_0/l}, as in HSM eq. 10-7), give \code{kper = TRUE}.
 \code{stat} names the measure that ranks the windows.
 }
 

@@ -60,8 +60,10 @@ comparison.
 }
 \section{Setting and procedure}{
 
-Rows \eqn{i = 1, \dots, n}, predictors \eqn{x_{ij}}, \eqn{j = 1, \dots,
-p}, response \eqn{y_i}. A random set \eqn{A} of \eqn{n_A = \lfloor
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_{ij}}, \eqn{j =
+1, \dots,
+p}{j = 1, ..., p}, response \eqn{y_i}. A random set \eqn{A} of \eqn{n_A =
+\lfloor
 frac \cdot n + 1/2 \rfloor}{n_A = floor(frac n + 1/2)} rows (the first
 \eqn{n_A} of the order \code{sample.int(n)} draws after \code{set.seed(seed)},
 R's default generator; \code{\link[=tvtspl]{tvtspl()}} draws the same) selects, the other

@@ -34,54 +34,73 @@ the largest daily counts of calls or collisions, or response delays.
 \section{Models}{
 
 GPD (Coles 2001, section 4.3, eq. 4.10): \eqn{k} excesses \eqn{y_i =
-x_i - u} of the \eqn{x_i > u}, scale \eqn{\sigma > 0}, shape \eqn{\xi},
+x_i - u} of the \eqn{x_i > u}, scale \eqn{\sigma > 0}{sigma > 0}, shape
+\eqn{\xi}{xi},
 \deqn{\ell(\sigma,\xi) = -k\log\sigma - (1 + 1/\xi)\sum_i \log(1 + \xi
   y_i/\sigma),}{l = -k log(sigma) - (1 + 1 / xi) sum log(1 + xi y /
   sigma),}
-with \eqn{1 + \xi y_i/\sigma > 0}; at \eqn{\xi = 0} the exponential
-\eqn{-k\log\sigma - \sum y_i/\sigma}. GEV (Coles 2001, section 3.3.2,
-eq. 3.7, 3.9): \eqn{m} maxima, \eqn{z_i = (x_i - \mu)/\sigma},
+with \eqn{1 + \xi y_i/\sigma > 0}{1 + xi y_i/sigma > 0}; at \eqn{\xi = 0}{xi
+= 0} the exponential
+\eqn{-k\log\sigma - \sum y_i/\sigma}{-k logsigma - sum y_i/sigma}. GEV
+(Coles 2001, section 3.3.2,
+eq. 3.7, 3.9): \eqn{m} maxima, \eqn{z_i = (x_i - \mu)/\sigma}{z_i = (x_i -
+mu)/sigma},
 \deqn{\ell = -m\log\sigma - (1 + 1/\xi)\sum_i\log(1 + \xi z_i) -
   \sum_i (1 + \xi z_i)^{-1/\xi},}{l = -m log(sigma) - (1 + 1 / xi) sum
   log(1 + xi z) - sum (1 + xi z)^(-1 / xi),}
-and at \eqn{\xi = 0} the Gumbel \eqn{-m\log\sigma - \sum z_i - \sum
-e^{-z_i}}. The code uses the \eqn{\xi = 0} forms when
-\eqn{|\xi| < 10^{-6}}.
+and at \eqn{\xi = 0}{xi = 0} the Gumbel \eqn{-m\log\sigma - \sum z_i - \sum
+e^{-z_i}}{-m logsigma - sum z_i - sum e^(-z_i)}. The code uses the \eqn{\xi
+= 0}{xi = 0} forms when
+\eqn{|\xi| < 10^{-6}}{|xi| < 10^(-6)}.
 }
 
 \section{Return levels and variances}{
 
 GEV: the level exceeded with probability \eqn{p = 1/T} per block,
-\eqn{z_p = \mu - \frac{\sigma}{\xi}[1 - y_p^{-\xi}]}, \eqn{y_p =
--\log(1 - p)} (\eqn{\mu - \sigma\log y_p} at \eqn{\xi = 0}; eq. 3.10).
+\eqn{z_p = \mu - \frac{\sigma}{\xi}[1 - y_p^{-\xi}]}{z_p = mu - (sigma) /
+(xi)[1 - y_p^(-xi)]}, \eqn{y_p =
+-\log(1 - p)}{y_p = -log(1 - p)} (\eqn{\mu - \sigma\log y_p}{mu - sigma log
+y_p} at \eqn{\xi = 0}{xi = 0}; eq. 3.10).
 GPD: the level exceeded once in \eqn{T} observations, \eqn{x_T = u +
-\frac{\sigma}{\xi}[(T\zeta_u)^\xi - 1]} with \eqn{\zeta_u = k/n}
-(eq. 4.13; \eqn{u + \sigma\log(T\zeta_u)} at \eqn{\xi = 0}, eq.
+\frac{\sigma}{\xi}[(T\zeta_u)^\xi - 1]}{x_T = u + (sigma) /
+(xi)[(Tzeta_u)^xi - 1]} with \eqn{\zeta_u = k/n}{zeta_u = k/n}
+(eq. 4.13; \eqn{u + \sigma\log(T\zeta_u)}{u + sigma log(Tzeta_u)} at
+\eqn{\xi = 0}{xi = 0}, eq.
 4.14), with \eqn{\mathrm{Var}(\hat\zeta_u) = \hat\zeta_u(1 -
-\hat\zeta_u)/n} added as an independent component (section 4.3.3).
+\hat\zeta_u)/n}{Var(zeta_hat_u) = zeta_hat_u(1 - zeta_hat_u)/n} added as an
+independent component (section 4.3.3).
 Variances: the inverse of
 the observed information, a central-difference Hessian of
-\eqn{-\ell} at the estimate (steps \eqn{10^{-4}\max(1, |\theta_j|)}),
-on the scale \eqn{(\mu, \sigma, \xi)}; return-level standard errors by
+\eqn{-\ell}{-l} at the estimate (steps \eqn{10^{-4}\max(1,
+|\theta_j|)}{10^(-4)max(1, |theta_j|)}),
+on the scale \eqn{(\mu, \sigma, \xi)}{(mu, sigma, xi)}; return-level
+standard errors by
 the delta method \eqn{\mathrm{Var}(\hat z) \approx \nabla z^\top V
 \nabla z}{Var(z) = grad' V grad} (eq. 3.11 and 4.15) with the analytic
-gradient printed there; at \eqn{\xi = 0} its \eqn{\xi} component is
+gradient printed there; at \eqn{\xi = 0}{xi = 0} its \eqn{\xi}{xi} component
+is
 the limit \eqn{\sigma(\log y_p)^2/2}{sigma log(yp)^2 / 2} (GEV) or
 \eqn{\sigma\log^2(T\zeta_u)/2}{sigma log(T zeta)^2 / 2} (GPD), not
-zero, so \eqn{\mathrm{Var}(\hat\xi)} still enters. Intervals are
+zero, so \eqn{\mathrm{Var}(\hat\xi)}{Var(xi_hat)} still enters. Intervals are
 estimate
-\eqn{\pm z_{1-\alpha/2}} SE (normal; profile-likelihood intervals,
+\eqn{\pm z_{1-\alpha/2}}{+/- z_1-alpha/2} SE (normal; profile-likelihood
+intervals,
 better for return levels, are not computed).
 }
 
 \section{Algorithm}{
 
-Nelder-Mead on \eqn{(\log\sigma, \xi)} or \eqn{(\mu, \log\sigma, \xi)}
+Nelder-Mead on \eqn{(\log\sigma, \xi)}{(logsigma, xi)} or \eqn{(\mu,
+\log\sigma, \xi)}{(mu, logsigma, xi)}
 (coefficients 1, 2, 0.5, 0.5; initial steps 0.1), from \eqn{\sigma_0 =
-\bar y}, \eqn{\xi_0 = 0.1} (GPD) or the Gumbel moment estimates and
-\eqn{\xi_0 = 0.1} (GEV), stopping when the simplex's function values
-agree to \eqn{10^{-12}(1 + |\ell|)} or after 4000 iterations (\code{conv}
-is then \code{FALSE}); infeasible points have \eqn{-\ell = \infty}. The same
+\bar y}{sigma_0 = ybar}, \eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GPD) or the Gumbel
+moment estimates and
+\eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GEV), stopping when the simplex's function
+values
+agree to \eqn{10^{-12}(1 + |\ell|)}{10^(-12)(1 + |l|)} or after 4000
+iterations (\code{conv}
+is then \code{FALSE}); infeasible points have \eqn{-\ell = \infty}{-l = Inf}. The
+same
 algorithm runs in every language.
 }
 
@@ -89,15 +108,19 @@ algorithm runs in every language.
 
 Independent, identically distributed exceedances (decluster dependent
 peaks first) or block maxima of long enough blocks; the threshold high
-enough that the GPD holds (check the stability of \eqn{\xi} over
+enough that the GPD holds (check the stability of \eqn{\xi}{xi} over
 thresholds). Coles (2001, section 3.3.1) reports from Smith (1985): for
-\eqn{\xi > -0.5} the maximum likelihood estimators are regular (the
-usual asymptotic normality); for \eqn{-1 < \xi < -0.5} they are
-obtainable but not asymptotically standard; for \eqn{\xi < -1} they
+\eqn{\xi > -0.5}{xi > -0.5} the maximum likelihood estimators are regular
+(the
+usual asymptotic normality); for \eqn{-1 < \xi < -0.5}{-1 < xi < -0.5} they
+are
+obtainable but not asymptotically standard; for \eqn{\xi < -1}{xi < -1} they
 are unlikely to be obtainable. The statement is made for the GEV; the
-GPD has the same kind of finite upper end point \eqn{u - \sigma/\xi}
-when \eqn{\xi < 0}. The standard errors and intervals returned are
-not valid when \eqn{\hat\xi \le -0.5}; such fits are not refused.
+GPD has the same kind of finite upper end point \eqn{u - \sigma/\xi}{u -
+sigma/xi}
+when \eqn{\xi < 0}{xi < 0}. The standard errors and intervals returned are
+not valid when \eqn{\hat\xi \le -0.5}{xi_hat <= -0.5}; such fits are not
+refused.
 Fewer than 5 excesses or maxima are refused.
 }
 
@@ -120,7 +143,7 @@ Section 11.6 (extreme value theory of traffic conflicts).
 
 Smith, R. L. (1985). Maximum likelihood estimation in a class of
 nonregular cases. \emph{Biometrika}, 72(1), 67-90.
-doi:10.1093/biomet/72.1.67. (The regularity conditions on \eqn{\xi},
+doi:10.1093/biomet/72.1.67. (The regularity conditions on \eqn{\xi}{xi},
 as reported by Coles 2001, section 3.3.1.)
 }
 \seealso{

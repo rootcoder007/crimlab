@@ -42,7 +42,7 @@ speed \eqn{S} (miles or km per hour), and the share \eqn{f_u} of each
 unit's time on uncommitted patrol (minutes per hour \eqn{m_u/60}),
 \deqn{\mathrm{PI} = \frac{M}{N S f_u}}{PI = M / (N S f_u)}
 hours (Appendix D.2, formula D.2.1: the time all units together take to
-drive every road once). For a target \eqn{\mathrm{PI}} with cover of
+drive every road once). For a target \eqn{\mathrm{PI}}{PI} with cover of
 \eqn{W} hours a week (168 for round the clock), the units needed are
 \eqn{N = M W / (S f_u \mathrm{PI}\, 168)}{N = M W / (S f_u PI 168)}
 (D.2.10 and D.2.12) and the on-duty officers per day with shifts of

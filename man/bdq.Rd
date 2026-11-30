@@ -54,7 +54,7 @@ source and \eqn{\lambda_n = (M - n)\lambda}{lam_n = (M - n) lam} for a
 finite one, \eqn{n < N}; death rates
 \eqn{\mu_n = \min(n, c)\,\mu^{(n)}}{mu_n = min(n, c) mu(n)} with
 \eqn{\mu^{(n)} = \mu_0}{mu(n) = mu0} for \eqn{n < k_s}{n < ks} and
-\eqn{\mu} otherwise.
+\eqn{\mu}{mu} otherwise.
 }
 
 \section{Estimator}{
@@ -78,7 +78,8 @@ p_K}{lam p_K} per unit time). Shortle et al. (2018) equations
 
 Logarithms of the products summed term by term and normalised by the
 largest (no overflow for large \code{c}, \code{k} or \code{src}). With no limit
-(\eqn{N = \infty}), above \eqn{N_0 = \max(c, k_s)}{N0 = max(c, ks)} the
+(\eqn{N = \infty}{N = Inf}), above \eqn{N_0 = \max(c, k_s)}{N0 = max(c, ks)}
+the
 law is geometric with ratio \eqn{\rho = \lambda/(c\mu)}{rho = lam/(c
 mu)}, so the sums are finished in closed form:
 \eqn{\sum_{j \ge 1}\rho^j = \rho/(1-\rho)}{sum rho^j = rho/(1-rho)},
@@ -91,7 +92,7 @@ rest. \eqn{O(N)} or \eqn{O(N_0)}.
 
 Poisson arrivals (each working unit fails at rate \code{lam} for a finite
 source), exponential service, first-come first-served, blocked arrivals
-lost. With no limit the queue is stable only when \eqn{\rho < 1}
+lost. With no limit the queue is stable only when \eqn{\rho < 1}{rho < 1}
 (refused otherwise); with a limit every rate is allowed.
 }
 

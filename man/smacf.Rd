@@ -104,7 +104,7 @@ largest dissimilarity enter \eqn{a_{ijs}} as that bound (the bound stays
 valid). With \code{cons}, \eqn{E} is column-centred (a constant column is
 refused: it moves no point) and each step takes \eqn{c_s = (E^\top A_s
 E)^{+} E^\top g_s}{c_s = (E' A_s E)^+ E' g_s}, \eqn{x_s = E c_s}: the
-minimum of \eqn{\tau} over \eqn{X = E C} (Borg and Groenen 2005, eq.
+minimum of \eqn{\tau}{tau} over \eqn{X = E C} (Borg and Groenen 2005, eq.
 10.3), the start projected onto \eqn{X = E C}. Stress never increases.
 At \eqn{p = 2} the result splits the raw stress (eq. 10.2) into
 \code{lackfit} \eqn{= \eta_\delta^2 - \mathrm{tr}\,\bar X^\top V \bar X}{=

@@ -55,7 +55,7 @@ named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 A list of class \code{ptstaf}: \code{tab}, a data frame with a row per
 period: \code{per} (the names of \code{cfs}, or the period numbers), \code{work}
 (\eqn{W}), \code{busy} (\eqn{B}), \code{duty} (\eqn{N}), \code{asgn} (\eqn{N \cdot
-  \mathrm{SRF}}), \code{nint} (it rounded up) and with \code{on} also \code{on} and
+  \mathrm{SRF}}{N * SRF}), \code{nint} (it rounded up) and with \code{on} also \code{on} and
 \code{si}; \code{tot}, the sum of \code{nint}.
 }
 \description{

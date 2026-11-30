@@ -68,7 +68,7 @@ regression to the mean makes sites flagged on a high year look better
 afterwards whatever is done: confirm with \code{\link[=ebsafe]{ebsafe()}}.
 
 The critical rate is an upper control limit: \eqn{R_{c,i} > R_a} needs
-\eqn{P \ge 0}, so \code{level} must be above 0.5 (usual values 0.90, 0.95
+\eqn{P \ge 0}{P >= 0}, so \code{level} must be above 0.5 (usual values 0.90, 0.95
 and 0.99, with \eqn{P} = 1.282, 1.645 and 2.326).
 
 Errors: \code{n} or \code{expo} not numbers from 0 (\code{expo} positive), of

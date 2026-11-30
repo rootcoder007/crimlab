@@ -82,7 +82,7 @@ The analysis of variance and the gaps' intervals assume independent
 cases with normal scores of equal variance in every group (the
 intervals are robust to non-normality in large groups, not to unequal
 variances with unequal sizes); Welch's test drops the equal variance.
-Scores bounded in \link{0, 1} and skewed make the normal reference rough in
+Scores bounded in [0, 1] and skewed make the normal reference rough in
 small groups.
 
 A gap in mean scores is not by itself a sign of bias: a score built to

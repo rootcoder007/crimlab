@@ -54,12 +54,13 @@ intervals.
 }
 \section{Model and estimator}{
 
-Rows \eqn{i = 1, \dots, n}, predictors \eqn{x_{ij}}, \eqn{j = 1, \dots,
-p}, with minimum \eqn{a_j} and range \eqn{s_j}; scaled values
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_{ij}}, \eqn{j =
+1, \dots,
+p}{j = 1, ..., p}, with minimum \eqn{a_j} and range \eqn{s_j}; scaled values
 \eqn{z_{ij} = (x_{ij} - a_j)/s_j}{z_ij = (x_ij - a_j)/s_j} and knots
 \eqn{\kappa_{j1} < \dots < \kappa_{jK_j}}{kappa_j1 < ... < kappa_jK_j}
 strictly inside the range (default: the quantiles \eqn{q/(k+1)},
-\eqn{q = 1, \dots, k}, type 7). The model is
+\eqn{q = 1, \dots, k}{q = 1, ..., k}, type 7). The model is
 \deqn{E[y_i] = \beta_0 + \sum_{j=1}^p \Big( \sum_{d=1}^{D} \beta_{jd}
   z_{ij}^d + \sum_{l=1}^{K_j} \theta_{jl} \big( (x_{ij} -
   \kappa_{jl})/s_j \big)_+^D \Big),}{E[y_i] = b0 + sum_j ( sum_{d=1..D}

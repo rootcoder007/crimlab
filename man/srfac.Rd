@@ -29,7 +29,7 @@ kinds): numbers from 0, one per scheme.}
 hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 T}): positive numbers.}
 
-\item{days}{The days in the year: one number in \link{1, 366}.}
+\item{days}{The days in the year: one number in [1, 366].}
 
 \item{cover}{The hours a day a post is covered: numbers in (0, 24].}
 
@@ -124,7 +124,7 @@ The hours off are the agency's own; \code{pre} names a sourced example
 (\code{ww8}, \code{ww10}, \code{ww12}, \code{pam93}: see \code{\link[=opspre]{opspre()}}) or a user's own.
 
 Errors: an argument not numeric or not finite; \code{len} not in (0, 24];
-\code{off} below 0; \code{aww} not positive; \code{days} not in \link{1, 366}; \code{cover} not in
+\code{off} below 0; \code{aww} not positive; \code{days} not in [1, 366]; \code{cover} not in
 (0, 24]; \code{posts}, \code{wage}, \code{otx} or \code{short} below 0; lengths that do not
 recycle; available hours \eqn{A \le 0}{A <= 0} for a scheme (named).
 }

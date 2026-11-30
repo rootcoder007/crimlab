@@ -42,25 +42,26 @@ one kind of collision is unusually common.
 
 Sites \eqn{i} of one reference population, target crashes \eqn{x_i}
 out of \eqn{n_i} crashes, observed proportion \eqn{p_i = x_i / n_i}
-(HSM equation 4-18). Only sites with \eqn{x_i \ge 2} enter the
+(HSM equation 4-18). Only sites with \eqn{x_i \ge 2}{x_i >= 2} enter the
 estimates below and receive a probability (the HSM's rule, eq. 4-20,
-4-21; such a site also has \eqn{n_i \ge 2}); \code{m} is their number.
+4-21; such a site also has \eqn{n_i \ge 2}{n_i >= 2}); \code{m} is their number.
 The threshold proportion (eq. 4-19) is, unless given in \code{pstar},
 \deqn{p^* = \sum_i x_i \big/ \sum_i n_i}{p* = sum(x) / sum(n)}
-over all sites of the population. With the sites \eqn{x_i \ge 2},
+over all sites of the population. With the sites \eqn{x_i \ge 2}{x_i >= 2},
 \deqn{s^2 = \frac{1}{m-1}\left[\sum_i \frac{x_i^2 - x_i}{n_i^2 - n_i}
   - \frac{1}{m}\Big(\sum_i p_i\Big)^2\right], \qquad \bar p =
   \frac{1}{m}\sum_i p_i,}{s2 = [sum((x^2 - x) / (n^2 - n)) - (sum p)^2
   / m] / (m - 1), pbar = mean(p),}
 (eq. 4-20, 4-21; \eqn{(x^2-x)/(n^2-n)} is the unbiased estimate of
-\eqn{\pi_i^2} under binomial sampling, so \eqn{s^2} estimates the
-between-site variance of the true proportions \eqn{\pi_i}), and the
+\eqn{\pi_i^2}{pi_i^2} under binomial sampling, so \eqn{s^2} estimates the
+between-site variance of the true proportions \eqn{\pi_i}{pi_i}), and the
 beta prior by moments (eq. 4-22, 4-23)
 \deqn{\alpha = \frac{\bar p^2 - \bar p^3 - s^2 \bar p}{s^2}, \qquad
   \beta = \frac{\alpha}{\bar p} - \alpha.}{alpha = (pbar^2 - pbar^3 -
   s2 pbar) / s2, beta = alpha / pbar - alpha.}
-The posterior of \eqn{\pi_i} is \eqn{\mathrm{Beta}(\alpha + x_i,
-\beta + n_i - x_i)} and the reported probability (eq. 4-24) is
+The posterior of \eqn{\pi_i}{pi_i} is \eqn{\mathrm{Beta}(\alpha + x_i,
+\beta + n_i - x_i)}{Beta(alpha + x_i, beta + n_i - x_i)} and the reported
+probability (eq. 4-24) is
 \deqn{P(\pi_i > p^* \mid x_i, n_i) = 1 - I_{p^*}(\alpha + x_i, \beta +
   n_i - x_i),}{prob = 1 - pbeta(p*, alpha + x, beta + n - x),}
 \eqn{I} the regularised incomplete beta function. The excess
@@ -75,11 +76,12 @@ Closed form; the beta distribution function is that of R
 (\code{stats::pbeta}, the C++ of the other languages uses the same
 algorithm, TOMS 708). Assumptions: within a population the true
 proportions are exchangeable draws from one beta law, and given
-\eqn{\pi_i} the target crashes are binomial; volume is not used. A
+\eqn{\pi_i}{pi_i} the target crashes are binomial; volume is not used. A
 population whose estimated between-site variance is not positive, or
-whose \eqn{\alpha} or \eqn{\beta} is not positive (sites more alike
+whose \eqn{\alpha}{alpha} or \eqn{\beta}{beta} is not positive (sites more
+alike
 than binomial sampling allows), is refused in words: no beta prior
-exists. Fewer than two sites with \eqn{x_i \ge 2} are refused.
+exists. Fewer than two sites with \eqn{x_i \ge 2}{x_i >= 2} are refused.
 A site with fewer than two target crashes gets \code{NA} (as in the HSM).
 
 Reproduces Highway Safety Manual (2010) section 4.4.2.9 sample problem
@@ -88,13 +90,14 @@ and 0.34, \eqn{s^2} = 0.037 for the two-way stop-controlled sites,
 probability 0.13 at intersection 7, and the ranking table) and the
 excess proportions of section 4.4.2.10 (0.38, 0.27, 0.12, 0.10 at a
 limit of 0.6). The manual's table of step 4 prints \eqn{s^2} 0.034,
-\eqn{\alpha} 0.91, \eqn{\beta} 3.2, its worked line 0.037, 0.80, 2.84:
+\eqn{\alpha}{alpha} 0.91, \eqn{\beta}{beta} 3.2, its worked line 0.037,
+0.80, 2.84:
 the latter agree with equation 4-20 and are what is computed. The
 manual's probabilities of the two-way stop-controlled sites are
 reproduced; those of its signalised sites (0.99, 0.81, 0.71, ... at
 intersections 11, 9, 12) are not obtained from equations 4-20 to 4-24
 with the data of Table 4-5 under any reading tried (sample or
-population variance, \eqn{\bar p} or \eqn{p^*} in eq. 4-22): this
+population variance, \eqn{\bar p}{pbar} or \eqn{p^*} in eq. 4-22): this
 function gives 0.96, 0.72, 0.62 there, with the same ranking of the top
 four sites. The manual's excess proportions subtract proportions already
 rounded to two decimals (0.61 - 0.34 = 0.27 for 0.262).

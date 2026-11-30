@@ -16,7 +16,7 @@ erlpri(lam, mu, c)
 \value{
 A list of class \code{erlpri}: \code{tab}, a data frame with a row per
 class (\code{cls}, the names of \code{lam} or the class numbers; \code{lam}; \code{sig},
-\eqn{\sigma_k}; \code{wq}); \code{pw}, the Erlang C probability of waiting;
+\eqn{\sigma_k}{sigma_k}; \code{wq}); \code{pw}, the Erlang C probability of waiting;
 \code{wfcfs}, the first-come first-served mean wait.
 }
 \description{
@@ -28,10 +28,12 @@ form of Cobham (1954).
 }
 \section{Formulas}{
 
-Classes \eqn{k = 1, \dots, K} in order of priority (1 first), Poisson
-arrivals \eqn{\lambda_k}{lam_k}, one exponential service rate \eqn{\mu}
+Classes \eqn{k = 1, \dots, K}{k = 1, ..., K} in order of priority (1 first),
+Poisson
+arrivals \eqn{\lambda_k}{lam_k}, one exponential service rate \eqn{\mu}{mu}
 for all, \eqn{c} servers, \eqn{\sigma_k = \sum_{j \le k} \lambda_j /
-(c\mu)}{s_k = sum_{j<=k} lam_j / (c mu)} (\eqn{\sigma_0 = 0}), and
+(c\mu)}{s_k = sum_{j<=k} lam_j / (c mu)} (\eqn{\sigma_0 = 0}{sigma_0 = 0}),
+and
 \eqn{C} the Erlang C probability of waiting at the total load \eqn{a =
 \sum_k \lambda_k/\mu}{a = sum lam / mu} (\code{\link[=erlq]{erlq()}}):
 \deqn{W_k = \frac{C}{c\mu\,(1 - \sigma_{k-1})(1 - \sigma_k)},}{W_k = C /

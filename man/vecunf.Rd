@@ -68,7 +68,7 @@ alternating least squares, each step lowering \eqn{L}: \eqn{X = P Y
 (Y^\top Y)^{-1}}{X = P Y (Y'Y)^-1}, then for every \eqn{j}
 \deqn{y_j = \arg\min_{\lVert y \rVert = 1} \lVert X y - p_j
 \rVert^2 = (X^\top X - \mu_j I)^{-1} X^\top p_j,}{y_j = argmin_(||y||
-= 1) ||X y - p_j||^2 = (X'X - mu_j I)^-1 X'p_j,} \eqn{\mu_j} below or
+= 1) ||X y - p_j||^2 = (X'X - mu_j I)^-1 X'p_j,} \eqn{\mu_j}{mu_j} below or
 at the smallest eigenvalue \eqn{\lambda_{\min}}{lambda_min} of
 \eqn{X^\top X}{X'X}, the root of \eqn{\sum_k g_k^2 / (\lambda_k -
 \mu)^2 = 1}{sum_k g_k^2 / (lambda_k - mu)^2 = 1}, \eqn{g = V^\top

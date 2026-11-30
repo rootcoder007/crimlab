@@ -28,7 +28,7 @@ names), e.g. \code{list(noinj = c("PDO", "C"), inj = c("B", "A", "K"))}.}
 \item{ref}{The reference category: a label or a position; the first
 level by default.}
 
-\item{common}{\code{TRUE} for one \eqn{\lambda} shared by all nests of two
+\item{common}{\code{TRUE} for one \eqn{\lambda}{lambda} shared by all nests of two
 or more categories.}
 
 \item{level}{The level of the intervals.}
@@ -51,20 +51,26 @@ share unobserved factors, which relaxes, between nests, the
 independence of irrelevant alternatives of the multinomial logit
 (\code{\link[=mnlogt]{mnlogt()}}) (Lord, Qin and Geedipally 2021, section 4.4.2). Reported
 are the coefficients, each nest's parameter with its test against 1 and
-the check \eqn{0 < \lambda \le 1}, the likelihood-ratio test against the
+the check \eqn{0 < \lambda \le 1}{0 < lambda <= 1}, the likelihood-ratio
+test against the
 multinomial logit, and the fitted probabilities.
 }
 \section{Notation and model}{
 
-Units \eqn{i = 1, \dots, n}, outcome \eqn{y_i} among categories
-\eqn{1, \dots, J} (the levels of \code{y}; the reference \code{ref} has
-\eqn{\beta_{ref} = 0}), covariates \eqn{x_i} with an intercept,
-\eqn{V_{ij} = x_i^\top\beta_j}, nests \eqn{B_1, \dots, B_M}
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, outcome \eqn{y_i} among
+categories
+\eqn{1, \dots, J}{1, ..., J} (the levels of \code{y}; the reference \code{ref} has
+\eqn{\beta_{ref} = 0}{beta_ref = 0}), covariates \eqn{x_i} with an intercept,
+\eqn{V_{ij} = x_i^\top\beta_j}{V_ij = x_i^(')beta_j}, nests \eqn{B_1, \dots,
+B_M}{B_1, ..., B_M}
 partitioning the categories (\code{nest}; a category named in no nest is a
-nest of its own, with \eqn{\lambda = 1}, where \eqn{\lambda} is not
-identified), nest parameters \eqn{\lambda_m > 0}. With \eqn{S_{im} =
-\sum_{l \in B_m} e^{V_{il}/\lambda_m}} and the inclusive value (logsum)
-\eqn{I_{im} = \log S_{im}},
+nest of its own, with \eqn{\lambda = 1}{lambda = 1}, where
+\eqn{\lambda}{lambda} is not
+identified), nest parameters \eqn{\lambda_m > 0}{lambda_m > 0}. With
+\eqn{S_{im} =
+\sum_{l \in B_m} e^{V_{il}/\lambda_m}}{S_im = sum_(l in B_m)
+e^(V_il/lambda_m)} and the inclusive value (logsum)
+\eqn{I_{im} = \log S_{im}}{I_im = log S_im},
 \deqn{P_{ij} = P_i(B_m)\,P_i(j \mid B_m),\quad P_i(j \mid B_m) =
   \frac{e^{V_{ij}/\lambda_m}}{S_{im}},\quad P_i(B_m) =
   \frac{e^{\lambda_m I_{im}}}{\sum_{h=1}^M e^{\lambda_h I_{ih}}},\
@@ -72,25 +78,34 @@ identified), nest parameters \eqn{\lambda_m > 0}. With \eqn{S_{im} =
   lambda_m) / S_m, P(B_m) = exp(lambda_m I_m) / sum_h exp(lambda_h
   I_h).}
 This is Lord et al. (2021, eq. 4.8a-4.8c) with the lower-level
-coefficients written as \eqn{\beta_{j \mid m} = \beta_j/\lambda_m} and
-the nest terms absorbed in the \eqn{\beta_j} (the same model and
+coefficients written as \eqn{\beta_{j \mid m} = \beta_j/\lambda_m}{beta_(j |
+m) = beta_j/lambda_m} and
+the nest terms absorbed in the \eqn{\beta_j}{beta_j} (the same model and
 likelihood; it is the form \code{mlogit::mlogit(nests =)} fits, which Lord
-et al. use in their exercise 4.2). All \eqn{\lambda_m = 1} is the
-multinomial logit; \eqn{\lambda_m < 1} means correlated unobserved
+et al. use in their exercise 4.2). All \eqn{\lambda_m = 1}{lambda_m = 1} is
+the
+multinomial logit; \eqn{\lambda_m < 1}{lambda_m < 1} means correlated
+unobserved
 factors within nest \eqn{m}. Consistency with utility maximisation
-needs \eqn{0 < \lambda_m \le 1} (Lord et al. 2021, section 4.4.2, after
+needs \eqn{0 < \lambda_m \le 1}{0 < lambda_m <= 1} (Lord et al. 2021,
+section 4.4.2, after
 McFadden 1981): the estimate is not constrained, and \code{lambda$rum} is
-\code{FALSE} for an estimate above 1. With \code{common = TRUE} one \eqn{\lambda}
+\code{FALSE} for an estimate above 1. With \code{common = TRUE} one
+\eqn{\lambda}{lambda}
 is shared by every nest of two or more categories.
 }
 
 \section{Estimator and variance}{
 
-\eqn{\vartheta = (\beta_j\ (j \ne ref), \log\lambda_m)} maximises
-\eqn{\ell = \sum_i\log P_{iy_i}} (full information; the sequential
+\eqn{\vartheta = (\beta_j\ (j \ne ref), \log\lambda_m)}{vartheta = (beta_j
+(j != ref), loglambda_m)} maximises
+\eqn{\ell = \sum_i\log P_{iy_i}}{l = sum_i log P_iy_i} (full information;
+the sequential
 estimator understates the standard errors, Lord et al. 2021). For
-\eqn{y_i = k \in B_m} and \eqn{j \in B_l}, with \eqn{\bar V_{ih} =
-\sum_{l \in B_h} P_i(l \mid B_h)V_{il}},
+\eqn{y_i = k \in B_m}{y_i = k in B_m} and \eqn{j \in B_l}{j in B_l}, with
+\eqn{\bar V_{ih} =
+\sum_{l \in B_h} P_i(l \mid B_h)V_{il}}{Vbar_ih = sum_(l in B_h) P_i(l |
+B_h)V_il},
 \deqn{\frac{\partial\log P_{ik}}{\partial V_{ij}} = \frac{1(j =
   k)}{\lambda_m} + 1(l = m)\frac{\lambda_m - 1}{\lambda_m}P_i(j \mid
   B_m) - P_{ij},}{d log P_ik / d V_ij = 1(j = k) / lambda_m + 1(l = m)
@@ -102,24 +117,34 @@ estimator understates the standard errors, Lord et al. 2021). For
   (lambda_m - 1) Vbar_m) / lambda_m^2) - P(B_h) (I_h - Vbar_h /
   lambda_h)}
 (derived from the formulas above), and \eqn{\partial/\partial\log
-\lambda = \lambda\,\partial/\partial\lambda}. The covariance is the
+\lambda = \lambda\,\partial/\partial\lambda}{d/d log lambda = lambda
+d/dlambda}. The covariance is the
 inverse of a central-difference Hessian of this score (steps
-\eqn{10^{-5}\max(1, |\vartheta_j|)}); \eqn{\mathrm{se}(\hat\lambda) =
-\hat\lambda\,\mathrm{se}(\log\hat\lambda)}; Wald intervals (for
-\eqn{\lambda} on the log scale). \code{lambda$t} \eqn{= (\hat\lambda -
-1)/\mathrm{se}(\hat\lambda)} and \code{lambda$p} \eqn{= \Phi(t)}, the
-one-sided test of \eqn{\lambda = 1} against \eqn{\lambda < 1} (Lord et
-al. 2021, section 4.4.2). \code{lr} \eqn{= 2(\ell_{NL} - \ell_{MNL})} with
+\eqn{10^{-5}\max(1, |\vartheta_j|)}{10^(-5)max(1, |vartheta_j|)});
+\eqn{\mathrm{se}(\hat\lambda) =
+\hat\lambda\,\mathrm{se}(\log\hat\lambda)}{se(lambda_hat) = lambda_hat
+se(loglambda_hat)}; Wald intervals (for
+\eqn{\lambda}{lambda} on the log scale). \code{lambda$t} \eqn{= (\hat\lambda -
+1)/\mathrm{se}(\hat\lambda)}{= (lambda_hat - 1)/se(lambda_hat)} and
+\code{lambda$p} \eqn{= \Phi(t)}{= Phi(t)}, the
+one-sided test of \eqn{\lambda = 1}{lambda = 1} against \eqn{\lambda <
+1}{lambda < 1} (Lord et
+al. 2021, section 4.4.2). \code{lr} \eqn{= 2(\ell_{NL} - \ell_{MNL})}{= 2(l_NL -
+l_MNL)} with
 the multinomial logit fitted by the same code (every \eqn{\lambda =
-1}), referred to \eqn{\chi^2} on \code{df} = the number of \eqn{\lambda}s.
+1}{lambda = 1}), referred to \eqn{\chi^2}{chi^2} on \code{df} = the number of
+\eqn{\lambda}{lambda}s.
 }
 
 \section{Algorithm}{
 
 BFGS (\code{stats::optim()}, relative tolerance \eqn{10^{-12}}, at most
-\code{maxit} steps): the multinomial logit from \eqn{\beta = 0}, then the
-nested model from its estimate and \eqn{\lambda = 1}. Inclusive values
-and \eqn{\log\sum_h e^{\lambda_h I_{ih}}} as log-sum-exp. The C++
+\code{maxit} steps): the multinomial logit from \eqn{\beta = 0}{beta = 0}, then
+the
+nested model from its estimate and \eqn{\lambda = 1}{lambda = 1}. Inclusive
+values
+and \eqn{\log\sum_h e^{\lambda_h I_{ih}}}{log sum_h e^(lambda_h I_ih)} as
+log-sum-exp. The C++
 mirror uses the package BFGS from the same starts: agreement to the
 optimiser's tolerance. \code{conv} is \code{FALSE} when the steps ran out.
 }
@@ -129,8 +154,9 @@ optimiser's tolerance. \code{conv} is \code{FALSE} when the steps ran out.
 Independent units; the nesting structure fixed in advance (it is not
 searched); the independence of irrelevant alternatives still holds
 within each nest. A nest of all categories does not identify its
-\eqn{\lambda} and is refused; with only one-category nests the fit is
-the multinomial logit (\code{lr} is then \code{NA}). A \eqn{\lambda} running to 0
+\eqn{\lambda}{lambda} and is refused; with only one-category nests the fit is
+the multinomial logit (\code{lr} is then \code{NA}). A \eqn{\lambda}{lambda} running
+to 0
 or a category with no units makes the information singular: refused.
 
 Errors: \code{y} with missing values, fewer than 3 categories or a category

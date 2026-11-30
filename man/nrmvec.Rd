@@ -24,7 +24,7 @@ direction along which the measure rises, with its angle and the
 }
 \details{
 \strong{Notation.} Units \eqn{i} with coordinates \eqn{x_i \in
-\mathbb{R}^d}{x_i in R^d} and the measure \eqn{y_i}; \eqn{\hat b} the
+\mathbb{R}^d}{x_i in R^d} and the measure \eqn{y_i}; \eqn{\hat b}{b_hat} the
 slopes of the least-squares fit \eqn{y_i = a + b^\top x_i + e_i}{y_i =
 a + b' x_i + e_i} over the units with \eqn{y_i} observed.
 

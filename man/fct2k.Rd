@@ -74,7 +74,7 @@ first \eqn{k - p} factors, at most \eqn{k - 2} of them, or one naming
 the wrong added factor; \code{y} not finite numbers whose count is a
 multiple of the runs; \code{level} not strictly between 0 and 1.
 
-\strong{Notation.} Factors \eqn{A, B, \dots}, runs \eqn{R = 2^{k -
+\strong{Notation.} Factors \eqn{A, B, \dots}{A, B, ...}, runs \eqn{R = 2^{k -
 p}}{R = 2^(k - p)}, replicates \eqn{r}, \eqn{N = R r}{N = R r}
 observations, effects \eqn{\hat\theta_j}{theta_j}.
 

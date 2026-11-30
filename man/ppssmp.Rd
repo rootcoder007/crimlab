@@ -53,9 +53,9 @@ the columns of \code{x}. The weights \eqn{1/\pi_k}{1 / pi_k} go to
 
 With sizes \eqn{a_k \ge 0}{a_k >= 0}, \eqn{\pi_k = n a_k / \sum_j
 a_j}{pi_k = n a_k / sum a}; a unit with \eqn{\pi_k \ge 1}{pi_k >= 1} is
-taken with certainty (\eqn{\pi_k = 1}) and the rest recomputed as
+taken with certainty (\eqn{\pi_k = 1}{pi_k = 1}) and the rest recomputed as
 \eqn{\pi_k = (n - n_c) a_k / \sum_{j \notin C} a_j}{pi_k = (n - n_c) a_k
-/ sum over the others of a}, until no \eqn{\pi_k} exceeds 1 (as
+/ sum over the others of a}, until no \eqn{\pi_k}{pi_k} exceeds 1 (as
 \code{sampling::inclusionprobabilities()}); \eqn{\sum_k \pi_k = n}{sum pi =
 n}. Units of size 0 are never drawn.
 }
@@ -81,7 +81,7 @@ with \eqn{s = \pi_a + \pi_b}{s = pi_a + pi_b} and the next uniform
 \eqn{(0, s)}; if \eqn{s \ge 1}{s >= 1}, \eqn{(1, s - 1)} when \eqn{u <
     (1 - \pi_b)/(2 - s)}{u < (1 - pi_b) / (2 - s)}, else \eqn{(s - 1, 1)}.
 The unit left fractional meets the next. Each duel keeps
-\eqn{E[\pi]} and the sum, so the inclusion probabilities are kept
+\eqn{E[\pi]}{E[pi]} and the sum, so the inclusion probabilities are kept
 and the size is \eqn{n}.}
 \item{\code{"lpm"}}{the local pivotal method 2 (Grafström, Lundström and
 Schelin 2012): while two or more units are undecided, \eqn{a} is the
@@ -98,7 +98,8 @@ landing by suppression of variables. With \eqn{z_k = (\pi_k, x_k) /
 first the sample size), each step takes the first \eqn{q + 1}
 undecided units \eqn{S} in frame order (\eqn{q = p}, or the number
 undecided less one when that is smaller, the last columns of \code{x}
-dropped first), a vector \eqn{v \ne 0} with \eqn{\sum_{k \in S} v_k
+dropped first), a vector \eqn{v \ne 0}{v != 0} with \eqn{\sum_{k \in S}
+    v_k
     z_{kl} = 0}{sum_S v_k z_kl = 0} for the \eqn{q} constraints kept (the
 null space by Gaussian elimination with partial pivoting; the first
 free column set to 1), \eqn{\lambda_1 = \max\{\lambda: 0 \le \pi +
@@ -120,7 +121,7 @@ when the next uniform is below its value.
 
 \section{Assumptions}{
 
-Each design is a probability sample with the \eqn{\pi_k} above, so the
+Each design is a probability sample with the \eqn{\pi_k}{pi_k} above, so the
 Horvitz-Thompson estimator \eqn{\sum_{k \in s} y_k / \pi_k}{sum over the
 sample of y / pi} is unbiased for the total of any variable. Variance
 estimation for these designs needs joint inclusion probabilities, which
