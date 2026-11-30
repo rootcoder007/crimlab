@@ -888,7 +888,8 @@ struct Ou {
 
 // Least squares of the first differences on the lagged values:
 // dx = a + b x, theta = -b (at least 1e-6), mu = -a / b, sigma the
-// standard deviation of the residuals.
+// residual standard error of that regression: n pairs, two coefficients,
+// so RSS / (n - 2), as lm() (0 with two pairs, an exact fit).
 Ou oufit(const std::vector<double> &x) {
   const int n = static_cast<int>(x.size()) - 1;
   std::vector<double> dx(z(n)), xl(z(n));
@@ -908,7 +909,9 @@ Ou oufit(const std::vector<double> &x) {
   o.mu = !std::isnan(b) && b != 0 ? -a0 / b : mean(x);
   std::vector<double> r(z(n));
   for (int i = 0; i < n; ++i) r[z(i)] = dx[z(i)] - (a0 + (std::isnan(b) ? 0.0 : b) * xl[z(i)]);
-  o.sigma = sdv(r.data(), n);
+  double rss = 0.0;
+  for (int i = 0; i < n; ++i) rss += r[z(i)] * r[z(i)];
+  o.sigma = n > 2 ? std::sqrt(rss / (n - 2)) : 0.0;
   if (!std::isfinite(o.sigma)) o.sigma = 0.0;
   return o;
 }

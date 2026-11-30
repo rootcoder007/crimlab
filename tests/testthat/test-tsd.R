@@ -60,29 +60,27 @@ test_that("ousim() equals the reference simulation", {
   expect_equal(unname(c(r$theta)), c(ref), tolerance = 1e-10)
   ref <- 58.252367038686891
   expect_equal(unname(c(r$mu)), c(ref), tolerance = 1e-10)
-  ref <- 7.6830239230095758
+  # rmorie divided the residual sum of squares by n - 2 = 38; the
+  # regression has n - 1 = 39 pairs and two coefficients, so 0.1.0
+  # divides by 37 (lm()'s residual standard error)
+  ref <- 7.6830239230095758 * sqrt(38 / 37)
   expect_equal(unname(c(r$sigma)), c(ref), tolerance = 1e-10)
-  ref <- c(64, 64, 64, 71.057121146829701, 56.185425039833866,
-        63.313938871379015, 68.175512122477343, 60.541448943603505,
-        59.437504200552091, 73.787369613033491, 58.429817439330357,
-        74.228368662438015, 63.910460795110154, 68.347845857168778,
-        82.13494284052824, 49.817975862714327, 60.100480960996258,
-        66.667210442703308, 59.804849202005464, 56.798878512623624,
-        41.168570546455072, 40.115791627890154, 67.820364507831911,
-        49.14439503218388, 37.398379622692133, 60.71309914362768,
-        63.984981259954637, 64.571023885118294, 55.917622084439763,
-        58.541471893188607)
-  # rmorie stopped one step short of `days`: its ten columns are the first
-  # ten here, and the eleventh is day 10 (the next three draws, by the same
-  # Euler-Maruyama steps written out in base R with set.seed(42))
+  # the paths: the Euler-Maruyama steps written out in base R from the
+  # last count, the normal draws of set.seed(42) taken step by step,
+  # path by path within a step
+  th <- 0.60476815820474661
+  mu <- 58.252367038686891
+  set.seed(42)
+  z <- matrix(rnorm(3 * 10), 3)
+  pa <- matrix(64, 3, 11)
+  for (k in 2:11) {
+    pa[, k] <- pa[, k - 1] + th * (mu - pa[, k - 1]) + ref * z[, k - 1]
+  }
   expect_identical(dim(r$paths), c(3L, 11L))
-  expect_equal(unname(c(r$paths[, 1:10])), c(ref), tolerance = 1e-10)
-  ref <- c(47.203277258055316, 60.86454047437973, 53.449534540198428)
-  expect_equal(unname(r$paths[, 11]), ref, tolerance = 1e-10)
-  # rmorie's q, read at day 9: 56.180007065314648, 58.541471893188607,
-  # 63.968068685925324
-  ref <- c(47.827902986269635, 53.449534540198428, 60.123039880961599)
-  expect_equal(unname(c(r$q)), c(ref), tolerance = 1e-10)
+  expect_equal(unname(r$paths), pa, tolerance = 1e-10)
+  expect_equal(unname(c(r$q)),
+               unname(quantile(pa[, 11], c(0.05, 0.5, 0.95))),
+               tolerance = 1e-10)
 })
 
 
@@ -99,18 +97,31 @@ test_that("fpdens() equals the reference density", {
         77.666666666666671, 85.433333333333337, 93.200000000000003,
         100.96666666666667, 108.73333333333333, 116.5)
   expect_equal(unname(c(r$grid)), c(ref), tolerance = 1e-10)
-  # the conservative scheme with no flux through the edges (rmorie 1.5.0
-  # took the drift outside the derivative and copied the edges, which
-  # gave 0, 0, 0, 0, 0, 0, 0.00507..., 0.0343..., 0.0570..., 0.0311...,
-  # 0.00127..., 0, ...): the same steps written out in base R
-  ref <- c(0, 0, 0, 0, 0, 0, 0.0072627837611983388, 0.033796566704361292,
-        0.052493962125909253, 0.031145740476928217, 0.0040563117384698416,
-        0, 0, 0, 0, 0)
-  expect_equal(unname(c(r$density)), c(ref), tolerance = 1e-10)
-  ref <- 62.133333333333333
-  expect_equal(unname(c(r$peak)), c(ref), tolerance = 1e-10)
-  ref <- 48.802880740914446
-  expect_equal(unname(c(r$statvar)), c(ref), tolerance = 1e-10)
+  # the conservative scheme of the help written out in base R, with the
+  # fit of rmorie 1.5.0 (theta, mu) and sigma on 37 degrees of freedom
+  # (rmorie's on 38)
+  th <- 0.60476815820474661
+  mu <- 58.252367038686891
+  sg <- 7.6830239230095758 * sqrt(38 / 37)
+  gr <- seq(0, 1.5 * max(y) + 1, length.out = 16)
+  dx <- gr[2] - gr[1]
+  pd <- exp(-(gr - 64)^2 / (2 * (sg + 1)^2))
+  pd <- pd / (sum(pd) * dx)
+  v <- th * (mu - (gr[-16] + gr[-1]) / 2)
+  dc <- sg^2 / 2
+  m <- max(1, ceiling(max(dc * 0.05 / dx^2, max(abs(v)) * 0.05 / dx) / 0.4))
+  h <- 0.05 / m
+  for (st in seq_len(20 * m)) {
+    fl <- v * (pd[-16] + pd[-1]) / 2 - dc * diff(pd) / dx
+    pd <- pd - h / dx * (c(fl, 0) - c(0, fl))
+    pd <- pmax(pd, 0)
+    pd <- pd / (sum(pd) * dx)
+  }
+  expect_equal(unname(c(r$density)), pd, tolerance = 1e-10)
+  expect_equal(unname(c(r$peak)), gr[which.max(pd)], tolerance = 1e-10)
+  # the stationary variance sigma^2 / (2 theta): rmorie's 48.80... on 38
+  expect_equal(unname(c(r$statvar)), 48.802880740914446 * 38 / 37,
+               tolerance = 1e-10)
 })
 
 
