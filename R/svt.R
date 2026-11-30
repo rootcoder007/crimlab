@@ -552,7 +552,13 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' dominance metric on a five-object example in the tests, 100 smoothed
 #' starts end at stress 0.304 (100 plain starts: 0.379) while the global
 #' minimum, 0.098, which the iteration keeps once near it, has a narrow
-#' basin.
+#' basin. The paper reports the same for this metric (section 5.2: with
+#' the dominance distance smoothing did worse than KYST, which approximates
+#' it by \eqn{p = 21}{p = 21}); here no \eqn{\varepsilon_0}{e0} from 0.08
+#' to 1 times \eqn{\varepsilon_{\max}}{e_max} (`eps0`) changes it, while
+#' smoothing with `p = 21` and refining with `p = Inf` from that solution
+#' (`init`) reaches 0.098: a remedy in the spirit of their remark, not a
+#' method of the paper.
 #' @section Faster updates:
 #' `upd = "bound"` replaces the solve of \eqn{x_s = (A_s +
 #' 11^\top/n)^{-1} g_s}{x_s = (A_s + 11'/n)^-1 g_s} by one more

@@ -56,8 +56,8 @@ test_that("smacf p = 3 reaches the brute-force minimum with smoothing", {
 
 test_that("smacf p = Inf: the global minimum is a fixed point; smoothing helps", {
   # brute force (Nelder-Mead, 40 starts) finds 0.0981818; the majorisation
-  # returns to it from a perturbed start, but 100 smoothed random starts do
-  # not reach its narrow basin on these data (best 0.30375)
+  # returns to it from a perturbed start, but smoothed random starts do not
+  # reach its narrow basin on these data (best 0.30375)
   set.seed(7)
   b <- Inf
   for (r in 1:40) {
@@ -79,6 +79,17 @@ test_that("smacf p = Inf: the global minimum is a fixed point; smoothing helps",
              tol = 1e-12)
   u <- smacf(Dn, p = Inf, nstart = 10, maxit = 3000, tol = 1e-12)
   expect_lt(s$stress, u$stress)
+  # what is not guaranteed (the paper's own caveat, section 5.2): smoothed
+  # dominance starts miss the narrow basin, whatever e0
+  for (f in c(0.25, 1)) {
+    e <- smacf(Dn, p = Inf, nstart = 10, smooth = 20, maxit = 3000,
+               tol = 1e-12, eps0 = f * 2 * max(Dn))
+    expect_gt(e$stress, b + 0.1)
+  }
+  # smoothing with q = 21 (their KYST approximation), then q = Inf from it
+  q <- smacf(Dn, p = 21, nstart = 100, smooth = 20, maxit = 3000, tol = 1e-12)
+  r2 <- smacf(Dn, p = Inf, init = q$coords, maxit = 5000, tol = 1e-12)
+  expect_equal(r2$stress, b, tolerance = 1e-6)
 })
 
 test_that("each start of smacf p > 2 is a descent from its start", {

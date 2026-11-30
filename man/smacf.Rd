@@ -15,7 +15,10 @@ smacf(
   nstart = 1,
   p = 2,
   seed = 42,
-  smooth = 0
+  smooth = 0,
+  eps0 = NULL,
+  upd = "exact",
+  relax = FALSE
 )
 }
 \arguments{
@@ -48,10 +51,19 @@ from seed 42 as before.}
 \item{smooth}{The number \eqn{R} of distance-smoothing stages run
 before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
 for none, 20 as in their experiments.}
+
+\item{eps0}{\code{NULL} or the first smoothing value \eqn{\varepsilon_0}{e0}
+(with \code{smooth}).}
+
+\item{upd}{\code{"exact"}, \code{"bound"} (their eq. 22) or \code{"auto"} (eq. 22 when
+\eqn{n > 50}{n > 50}).}
+
+\item{relax}{\code{TRUE} to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}.}
 }
 \value{
 A list of class \code{smacf}: \code{coords}, \code{stress} (raw stress), \code{iter}
-and \code{conv}; with the options also \code{p} (and \code{smooth} when above 0), with \code{cons} \code{C} (and at
+and \code{conv}; with the options also \code{p} (and \code{smooth} and the
+\eqn{\varepsilon_0}{e0} used, \code{eps0}, when above 0), with \code{cons} \code{C} (and at
 \eqn{p = 2} \code{lackfit} and \code{lackcon}), with \code{nstart > 1} \code{starts},
 \code{nlocal} and \code{nexp}.
 }
@@ -185,14 +197,36 @@ h_e'(u) + c} (convexity); for \eqn{p = \infty}{p = Inf} the gap repair
 uses \eqn{g = \varepsilon}{g = e} (Appendix C). The constants are the
 tight ones (\eqn{p - 1}{p - 1} and 2; the paper writes \eqn{\lambda}{lambda}
 and \eqn{\kappa}{kappa}, twice as large, in Appendix C), which give the
-same fixed points with larger steps. The relaxed update and the
-\eqn{n > 50}{n > 50} shortcut (eq. 22) are not used. \code{stress} and
+same fixed points with larger steps. \code{stress} and
 \code{iter} are those of the final, unsmoothed fit. Smoothing raises the
 chance of the global minimum; it does not guarantee it: for the
 dominance metric on a five-object example in the tests, 100 smoothed
 starts end at stress 0.304 (100 plain starts: 0.379) while the global
 minimum, 0.098, which the iteration keeps once near it, has a narrow
-basin.
+basin. The paper reports the same for this metric (section 5.2: with
+the dominance distance smoothing did worse than KYST, which approximates
+it by \eqn{p = 21}{p = 21}); here no \eqn{\varepsilon_0}{e0} from 0.08
+to 1 times \eqn{\varepsilon_{\max}}{e_max} (\code{eps0}) changes it, while
+smoothing with \code{p = 21} and refining with \code{p = Inf} from that solution
+(\code{init}) reaches 0.098: a remedy in the spirit of their remark, not a
+method of the paper.
+}
+
+\section{Faster updates}{
+
+\code{upd = "bound"} replaces the solve of \eqn{x_s = (A_s +
+11^\top/n)^{-1} g_s}{x_s = (A_s + 11'/n)^-1 g_s} by one more
+majorisation (their Appendix B, eqs. 19-22): with \eqn{\lambda = 2
+\max_i a_{ii}}{lambda = 2 max_i a_ii}, an upper bound of the largest
+eigenvalue of \eqn{A_s}{A_s} by Gerschgorin's theorem, \deqn{x_s =
+\lambda^{-1}\big(g_s + (\lambda I - A_s) y_s\big),}{x_s = (g_s +
+(lambda I - A_s) y_s) / lambda,} \eqn{y_s}{y_s} the current coordinates:
+no linear system, more iterations, stress still non-increasing. \code{"auto"}
+takes it when \eqn{n > 50}{n > 50}, as their algorithm does. \code{relax = TRUE} tries the relaxed update \eqn{2X^+ - Y}{2 X+ - Y} (De Leeuw and
+Heiser 1980) at each step and keeps it when its stress is the lower (so
+the descent property is kept). Neither applies with \code{cons}. \code{eps0} sets
+\eqn{\varepsilon_0}{e0} of the smoothing schedule in place of the rule
+above.
 }
 
 \examples{
