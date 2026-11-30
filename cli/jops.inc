@@ -559,6 +559,87 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
   return true;
 }
 
+// .erltv(): P(delay) over one cycle of the M_t/M/c_t queue, RK4.
+struct Tv {
+  std::vector<double> t, pd, pmax, pavg;
+};
+inline bool erltv(Ctx &c, const std::vector<double> &lam, const std::vector<double> &mus, const std::vector<double> &cs,
+                  Tv &out) {
+  for (double m : mus) {
+    if (m != mus[0]) return ckstop(c, "`tv` needs one service rate `mu` for all periods");
+  }
+  Nv pl, ns;
+  CK(cknumd(c, "plen", 1, pl, -HUGE_VAL, HUGE_VAL, true));
+  CK(cknumd(c, "nstep", 60, ns, 4, 1e4, false, true));
+  const double plen = pl[0], mu = mus[0];
+  const int nstep = static_cast<int>(ns[0]);
+  const std::size_t n = lam.size();
+  double mc = 0, ml = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    mc = std::max(mc, cs[i]);
+    ml = std::max(ml, lam[i]);
+  }
+  const std::size_t top = static_cast<std::size_t>(std::ceil(mc + ml / mu + 10 * std::sqrt(ml / mu + 1) + 20));
+  const std::size_t K = top + 1;
+  const double sub = std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep));
+  const double h = plen / nstep / sub;
+  auto f = [&](const std::vector<double> &p, double l, double cc, std::vector<double> &q) {
+    std::vector<double> d(K), b(K);
+    for (std::size_t k = 0; k < K; ++k) {
+      d[k] = std::min(static_cast<double>(k), cc) * mu * p[k];
+      b[k] = l * p[k];
+    }
+    b[top] = 0;
+    for (std::size_t k = 0; k < K; ++k) q[k] = -b[k] - d[k];
+    for (std::size_t k = 1; k < K; ++k) q[k] = q[k] + b[k - 1];
+    for (std::size_t k = 0; k + 1 < K; ++k) q[k] = q[k] + d[k + 1];
+  };
+  std::vector<double> k1(K), k2(K), k3(K), k4(K), tmp(K);
+  auto run = [&](std::vector<double> &p, bool rec) {
+    for (std::size_t i = 0; i < n; ++i) {
+      double mx = -HUGE_VAL, sm = 0;
+      for (int j = 0; j < nstep; ++j) {
+        if (rec) {
+          double pd = 0;
+          for (std::size_t k = 0; k < K; ++k) {
+            if (static_cast<double>(k) >= cs[i]) pd += p[k];
+          }
+          out.t.push_back(static_cast<double>(i) * plen + j * plen / nstep);
+          out.pd.push_back(pd);
+          mx = std::max(mx, pd);
+          sm += pd;
+        }
+        for (double u = 0; u < sub; u += 1) {
+          f(p, lam[i], cs[i], k1);
+          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h / 2 * k1[k];
+          f(tmp, lam[i], cs[i], k2);
+          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h / 2 * k2[k];
+          f(tmp, lam[i], cs[i], k3);
+          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h * k3[k];
+          f(tmp, lam[i], cs[i], k4);
+          for (std::size_t k = 0; k < K; ++k) p[k] = p[k] + h / 6 * (k1[k] + 2 * k2[k] + 2 * k3[k] + k4[k]);
+        }
+      }
+      if (rec) {
+        out.pmax.push_back(mx);
+        out.pavg.push_back(sm / nstep);
+      }
+    }
+  };
+  std::vector<double> p(K, 0.0);
+  p[0] = 1;
+  for (int cy = 0; cy < 200; ++cy) {
+    std::vector<double> p1 = p;
+    run(p1, false);
+    double dm = 0;
+    for (std::size_t k = 0; k < K; ++k) dm = std::max(dm, std::fabs(p1[k] - p[k]));
+    p = p1;
+    if (dm < 1e-10) break;
+  }
+  run(p, true);
+  return true;
+}
+
 bool erlstf(Ctx &c, Val &out) {
   Val pm;
   CK(opsset(c, "erlstf", pm));
@@ -631,6 +712,19 @@ bool erlstf(Ctx &c, Val &out) {
   }
   put(tab, "beta", col(be));
   put(tab, "csr", col(cs));
+  bool tv = false;
+  if (c.has("tv")) {
+    const Val &o = c["tv"];
+    const Val *e2 = o.t == Val::ARR && o.a.size() == 1 ? &o.a[0] : &o;
+    if (e2->t != Val::BOOL) return ckstop(c, "`tv` must be TRUE or FALSE");
+    tv = e2->b;
+  }
+  Tv tvr;
+  if (tv) {
+    CK(erltv(c, lam0, e.mu, e.c, tvr));
+    put(tab, "pdmax", col(tvr.pmax));
+    put(tab, "pdavg", col(tvr.pavg));
+  }
   put(out, "tab", tab);
   put(out, "tgt", vnum(tgt));
   const char *bys[] = {"sl", "pw", "wq", "pab"};
@@ -641,6 +735,131 @@ bool erlstf(Ctx &c, Val &out) {
   put(out, "pat", e.haspat ? unbox(vnums(e.pat0)) : Val());
   put(out, "model", vstr(e.haspat ? "A" : "C"));
   put(out, "need", vnum(need));
+  if (tv) {
+    Val cv;
+    put(cv, "t", col(tvr.t));
+    put(cv, "pd", col(tvr.pd));
+    put(out, "tv", cv);
+    Nv pl;
+    CK(cknumd(c, "plen", 1, pl, -HUGE_VAL, HUGE_VAL, true));
+    put(out, "plen", vnum(pl[0]));
+  }
+  return true;
+}
+
+// -------------------------------------------------------------- erlcmp
+
+bool erlcmp(Ctx &c, Val &out) {
+  const char *ok[] = {"none", "mean", "max", "mix", "inf"};
+  bool want[5] = {true, true, true, true, true};
+  if (c.has("rules")) {
+    const Val &o = c["rules"];
+    std::vector<const Val *> e;
+    if (o.t == Val::ARR) {
+      for (const Val &x : o.a) e.push_back(&x);
+    } else {
+      e.push_back(&o);
+    }
+    bool good = !e.empty();
+    for (bool &w : want) w = false;
+    for (const Val *x : e) {
+      int hit = -1;
+      for (int i = 0; i < 5; ++i) {
+        if (x->t == Val::STR && x->s == ok[i]) hit = i;
+      }
+      if (hit < 0) good = false;
+      else want[hit] = true;
+    }
+    if (!good) return ckstop(c, "`rules` must be among \"none\", \"mean\", \"max\", \"mix\", \"inf\"");
+  }
+  Nv tg, pl;
+  CK(cknumd(c, "tgt", 0.2, tg));
+  if (tg[0] <= 0 || tg[0] >= 1) return ckstop(c, "`tgt` must be a share in (0, 1)");
+  CK(cknumd(c, "plen", 1, pl, -HUGE_VAL, HUGE_VAL, true));
+  std::vector<std::string> rn, sr, sp, cr;
+  std::vector<double> shrs, nov, pmx, pav, sc, ct, cp, lam;
+  for (int r = 0; r < 5; ++r) {
+    if (!want[r]) continue;
+    Val in;
+    put(in, "lam", c["lam"]);
+    put(in, "mu", c["mu"]);
+    put(in, "tgt", vnum(tg[0]));
+    put(in, "by", vstr("pw"));
+    put(in, "lag", vstr(ok[r]));
+    put(in, "plen", vnum(pl[0]));
+    put(in, "tv", vbool(true));
+    if (c.has("nstep")) put(in, "nstep", c["nstep"]);
+    Ctx c2 = c;
+    c2.in = &in;
+    Val o2;
+    if (!erlstf(c2, o2)) {
+      c.err = c2.err;
+      std::size_t at = c.err.find(": ");
+      c.err = std::string("erlcmp") + (at == std::string::npos ? ": " + c.err : c.err.substr(at));
+      return false;
+    }
+    const Val &t = o2.a[0];
+    auto colv = [&](const Val &tb, const char *k) {
+      for (std::size_t i = 0; i < tb.k.size(); ++i) {
+        if (tb.k[i] == k) {
+          Dv d;
+          readd(tb.a[i], d);
+          return d.v;
+        }
+      }
+      return std::vector<double>();
+    };
+    std::vector<std::string> per;
+    for (std::size_t i = 0; i < t.k.size(); ++i) {
+      if (t.k[i] == "per") {
+        for (const Val &x : t.a[i].a) per.push_back(x.s);
+      }
+    }
+    const std::vector<double> cc = colv(t, "c"), pm = colv(t, "pdmax"), l0 = colv(t, "lam");
+    Val tvv;
+    for (std::size_t i = 0; i < o2.k.size(); ++i) {
+      if (o2.k[i] == "tv") tvv = o2.a[i];
+    }
+    const std::vector<double> tt = colv(tvv, "t"), pd = colv(tvv, "pd");
+    if (lam.empty()) lam = l0;
+    double sh = 0, no = 0, mx = -HUGE_VAL;
+    for (std::size_t i = 0; i < cc.size(); ++i) {
+      sh += cc[i];
+      no += pm[i] > 1.1 * tg[0] ? 1 : 0;
+      mx = std::max(mx, pm[i]);
+      sr.push_back(ok[r]);
+      sp.push_back(per[i]);
+      sc.push_back(cc[i]);
+    }
+    rn.push_back(ok[r]);
+    shrs.push_back(sh * pl[0]);
+    nov.push_back(no);
+    pmx.push_back(mx);
+    pav.push_back(rmean(pd));
+    for (std::size_t i = 0; i < tt.size(); ++i) {
+      cr.push_back(ok[r]);
+      ct.push_back(tt[i]);
+      cp.push_back(pd[i]);
+    }
+  }
+  Val tab, stf, cur;
+  put(tab, "rule", vstrs(rn));
+  put(tab, "shrs", col(shrs));
+  put(tab, "nover", col(nov));
+  put(tab, "pdmax", col(pmx));
+  put(tab, "pdavg", col(pav));
+  put(stf, "rule", vstrs(sr));
+  put(stf, "per", vstrs(sp));
+  put(stf, "c", col(sc));
+  put(cur, "rule", vstrs(cr));
+  put(cur, "t", col(ct));
+  put(cur, "pd", col(cp));
+  put(out, "tab", tab);
+  put(out, "stf", stf);
+  put(out, "curve", cur);
+  put(out, "lam", unbox(col(lam)));
+  put(out, "tgt", vnum(tg[0]));
+  put(out, "plen", vnum(pl[0]));
   return true;
 }
 
@@ -1677,6 +1896,7 @@ bool hwfc(Ctx &c, Val &out) {
   put(fc, "lo", col(lo));
   put(fc, "hi", col(hi));
   put(out, "fc", fc);
+  put(out, "y", col(y));
   put(out, "fit", col(r.fit));
   put(out, "res", col(r.res));
   Val cf;
@@ -2121,7 +2341,7 @@ bool crtrt(Ctx &c, Val &out) {
   }
   std::vector<std::string> g(m, "all");
   if (c.has("grp")) CK(labsof(c, "grp", m, g));
-  std::vector<double> ra(m), rc(m), r(m), ratio(m);
+  std::vector<double> ra(m), rc(m), r(m), ratio(m), rel(m);
   std::vector<std::string> gg = g;
   Val fl = varr();
   for (std::size_t i = 0; i < m; ++i) {
@@ -2136,6 +2356,7 @@ bool crtrt(Ctx &c, Val &out) {
     rc[i] = ra[i] + pp * std::sqrt(ra[i] / ex[i]) + 1 / (2 * ex[i]);
     r[i] = n[i] / ex[i];
     ratio[i] = r[i] / rc[i];
+    rel[i] = r[i] / ra[i];
     fl.a.push_back(vbool(r[i] > rc[i]));
   }
   put(out, "grp", vstrs(gg));
@@ -2146,6 +2367,7 @@ bool crtrt(Ctx &c, Val &out) {
   put(out, "rc", col(rc));
   put(out, "flag", fl);
   put(out, "ratio", col(ratio));
+  put(out, "rel", col(rel));
   return true;
 }
 
@@ -2372,6 +2594,11 @@ bool trfgr(Ctx &c, Val &out) {
   put(tab, "cagr", col(cagr));
   put(tab, "miss", col(miss));
   put(out, "tab", tab);
+  Val dat;
+  put(dat, "grp", vstrs(g));
+  put(dat, "year", col(y.v));
+  put(dat, "aadt", col(a));
+  put(out, "dat", dat);
   if (hh) {
     Val fc;
     put(fc, "grp", vstrs(fg));

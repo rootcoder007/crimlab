@@ -71,8 +71,8 @@ def erlq(lam: Any, mu: Any = 1, c: Any = None, t: Any = 0, pat: Any = None) -> A
 
 
 def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = None, pat: Any = None,
-           cmax: Any = None, lag: Any = None, plen: Any = None, pre: Any = None, pfile: Any = None,
-           presets: Any = None) -> Any:
+           cmax: Any = None, lag: Any = None, plen: Any = None, tv: Any = None, nstep: Any = None,
+           pre: Any = None, pfile: Any = None, presets: Any = None) -> Any:
     r"""Staff each period needs: period-by-period Erlang staffing.
 
     The arguments and the result are those of R's ``erlstf()``.
@@ -92,7 +92,12 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     staffs each period at the rate lagged by one mean service time,
     averaged over the period (``plen`` long); ``lag="inf"`` at the mean
     infinite-server offered load :math:`m(t)=\int e^{-\mu(t-u)}\lambda(u)du`
-    of the cycle (Green, Kolesar and Whitt 2007, sec. 4).
+    of the cycle (Green, Kolesar and Whitt 2007, sec. 4); ``"max"`` and
+    ``"mix"`` are Lag Max and Lag Mix (Green, Kolesar and Soares 2001).
+    ``tv=True`` evaluates the staffing on the time-varying queue: the
+    Kolmogorov forward equations by fourth-order Runge-Kutta (``nstep``
+    steps a period), periodic regime; ``pdmax``, ``pdavg`` per period and
+    the curve ``tv``.
 
     Examples
     --------
@@ -100,7 +105,7 @@ def erlstf(lam: Any, mu: Any = None, tgt: Any = None, t: Any = None, by: Any = N
     >>> r["tab"]["c"], r["tab"]["csr"]
     ([111.0, 422.0], [111.0, 422.0])
     """
-    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax, lag=lag, plen=plen, pre=pre,
+    return jcall("erlstf", lam=lam, mu=mu, tgt=tgt, t=t, by=by, pat=pat, cmax=cmax, lag=lag, plen=plen, tv=tv, nstep=nstep, pre=pre,
                  pfile=pfile, presets=_presets("erlstf", presets))
 
 
@@ -519,3 +524,17 @@ def mtord(file: Any, keep9999: Any = False) -> Any:
     ``mtord()``.
     """
     return jcall("mtord", file=file, keep9999=keep9999)
+
+
+def erlcmp(lam: Any, mu: Any, tgt: Any = 0.2, rules: Any = None, plen: Any = 1, nstep: Any = 60) -> Any:
+    r"""Staffing rules for cyclic demand compared on the time-varying queue.
+
+    The arguments and the result are those of R's ``erlcmp()``: for each
+    rule (``"none"``, ``"mean"``, ``"max"``, ``"mix"``, ``"inf"``) the
+    staffing of ``erlstf(by="pw", lag=rule)`` evaluated on the
+    :math:`M_t/M/c_t` queue; ``shrs`` the staff-hours, ``nover`` the periods
+    whose :math:`\max p_D > 1.1\,` ``tgt``, ``pdmax`` and ``pdavg`` over
+    the cycle (Green, Kolesar and Soares 2001). ``plotsvg("erlcmp", ...)``
+    draws it.
+    """
+    return jcall("erlcmp", lam=lam, mu=mu, tgt=tgt, rules=rules, plen=plen, nstep=nstep)

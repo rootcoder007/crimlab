@@ -133,3 +133,51 @@ test_that("lagged SIPP meets the target where plain SIPP fails", {
   expect_gt(sum(w0 > 0.25), sum(w1 > 0.25))
   expect_lt(max(w1), max(w0))
 })
+
+test_that("tv: the time-varying delay by its Kolmogorov equations", {
+  lam <- c(10, 30, 20, 5)
+  s <- erlstf(lam, mu = 2, tgt = 0.3, by = "pw", tv = TRUE, nstep = 40)
+  cs <- s$tab$c
+  # an independent Euler solution with a much finer step, periodic regime
+  k <- 0:80
+  p <- c(1, rep(0, 80))
+  dt <- 0.0005
+  mx <- numeric(4)
+  for (cy in 1:15) {
+    for (i in 1:4) {
+      m <- 0
+      for (st in seq_len(1 / dt)) {
+        d <- pmin(k, cs[i]) * 2 * p
+        b <- lam[i] * p
+        b[81] <- 0
+        q <- -b - d
+        q[-1] <- q[-1] + b[-81]
+        q[-81] <- q[-81] + d[-1]
+        p <- p + dt * q
+        m <- max(m, sum(p[k >= cs[i]]))
+      }
+      if (cy == 15) mx[i] <- m
+    }
+  }
+  expect_equal(s$tab$pdmax, mx, tolerance = 2e-3)
+  expect_equal(nrow(s$tv), 160L)
+  expect_error(erlstf(lam, mu = 1:4, tv = TRUE), "one service rate")
+  expect_error(erlstf(lam, mu = 2, tv = NA), "`tv` must be TRUE or FALSE")
+})
+
+test_that("erlcmp tabulates the rules as the paper does", {
+  lam <- 20 + 15 * sin(2 * pi * (0:11) / 12)
+  r <- erlcmp(lam, mu = 0.5, tgt = 0.2, rules = c("none", "inf"),
+              nstep = 10)
+  for (u in c("none", "inf")) {
+    s <- erlstf(lam, 0.5, tgt = 0.2, by = "pw", lag = u, tv = TRUE,
+                nstep = 10)
+    w <- r$tab$rule == u
+    expect_equal(r$tab$shrs[w], sum(s$tab$c))
+    expect_equal(r$tab$nover[w], sum(s$tab$pdmax > 0.22))
+    expect_equal(r$tab$pdmax[w], max(s$tv$pd))
+    expect_equal(r$curve$pd[r$curve$rule == u], s$tv$pd)
+  }
+  expect_error(erlcmp(lam, 0.5, rules = "x"), "`rules` must be among")
+  expect_error(erlcmp(lam, 0.5, tgt = 2), "erlcmp: `tgt` must be a share")
+})

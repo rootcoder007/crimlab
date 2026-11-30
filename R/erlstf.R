@@ -94,6 +94,31 @@
 #' example and show the lagged staffing meets the target in periods where
 #' plain SIPP does not.
 #'
+#' @section Time-varying evaluation:
+#' With `tv = TRUE` the staffing found is evaluated on the queue whose
+#' arrival rate changes from period to period (\eqn{M_t/M/c_t}{Mt/M/ct}),
+#' as Green, Kolesar and Soares (2001) evaluate SIPP: the probabilities
+#' \eqn{p_k(t)} of \eqn{k} in the system follow the Kolmogorov forward
+#' equations \eqn{p_k' = \lambda p_{k-1} + \mu_{k+1} p_{k+1} - (\lambda +
+#' \mu_k) p_k}{p_k' = lam p_{k-1} + mu_{k+1} p_{k+1} - (lam + mu_k) p_k},
+#' \eqn{\mu_k = \min(k, c(t))\mu}{mu_k = min(k, c(t)) mu}, on states 0 to
+#' \eqn{N = \lceil \max c + \max\lambda/\mu + 10\sqrt{\max\lambda/\mu +
+#' 1} + 20\rceil}{N = ceiling(max c + max lam / mu + 10 sqrt(max lam / mu +
+#' 1) + 20)} (no arrival at \eqn{N}), solved by the classical fourth-order
+#' Runge-Kutta method (`nstep` recorded steps a period, each split into
+#' \eqn{\lceil 2(\max\lambda + \max c\,\mu) L /
+#' \mathrm{nstep}\rceil}{ceiling(2 (max lam + max c mu) L / nstep)} equal
+#' sub-steps so that the
+#' step times twice the largest rate is at most 1), cycle after cycle from
+#' an empty system until the state at the start of a cycle moves by less
+#' than \eqn{10^{-10}} (at most 200 cycles); one more cycle is recorded.
+#' The probability of delay is \eqn{p_D(t) = \sum_{k \ge c(t)}
+#' p_k(t)}{pD(t) = sum_{k >= c(t)} p_k(t)} (arrivals see time averages);
+#' `pdmax` and `pdavg` are its largest and mean value at the starts of the
+#' `nstep` steps of each period (the first at the period's start, just
+#' after the staffing changes), the paper's measures. [erlcmp()]
+#' compares the rules so.
+#'
 #' Errors: those of [erlq()]; `by` not one of the four; `tgt` outside (0,
 #' 1) for `"sl"`, `"pw"`, `"pab"` or not positive for `"wq"`; `by = "pab"`
 #' without `pat`; `cmax` below 1; no number of servers up to `cmax` meeting
@@ -113,6 +138,10 @@
 #'   rule) or `"inf"` (infinite-server offered load): see the section.
 #' @param plen The length of each period in the unit of time of `lam`
 #'   (with `lag`): one positive number.
+#' @param tv `TRUE` to evaluate the staffing on the time-varying queue
+#'   (see the section; needs one `mu`).
+#' @param nstep The Runge-Kutta steps per period of that evaluation: one
+#'   whole number from 4 to 1e4.
 #' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
 #'   list of values: the values are used for the arguments the call does
 #'   not give.
@@ -123,7 +152,9 @@
 #'   50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 #'   the most servers to try: one whole number from 1.
 #' @return A list of class `erlstf`: `tab`, the [erlq()] table at the
-#'   chosen numbers (`c` is \eqn{c^*}) with `beta` and `csr`; `tgt`, `by`,
+#'   chosen numbers (`c` is \eqn{c^*}) with `beta` and `csr` (and with
+#'   `tv`, `pdmax` and `pdavg`); with `tv` also `tv`, the curve (`t`,
+#'   `pd`) and `plen`; `tgt`, `by`,
 #'   `t`, `pat`, `model` and `need`, the sum of \eqn{c^*} over the periods
 #'   (staff-periods).
 #' @references
@@ -159,7 +190,8 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
                    by = c("sl", "pw", "wq", "pab"), pat = NULL,
                    cmax = NULL,
                    lag = c("none", "mean", "max", "mix", "inf"), plen = 1,
-                   pre = NULL, pfile = NULL, presets = NULL) {
+                   tv = FALSE, nstep = 60, pre = NULL, pfile = NULL,
+                   presets = NULL) {
   fn <- "erlstf"
   .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
           environment(), presets)
@@ -191,10 +223,19 @@ erlstf <- function(lam, mu = 1, tgt = 0.8, t = 0,
                     beta = ifelse(ld > 0, (cs - ld) / sqrt(ld), NA_real_),
                     csr = ceiling(ld + b * sqrt(ld)),
                     stringsAsFactors = FALSE)
-  structure(list(tab = tab, tgt = tgt, by = by, lag = lag, t = a$t,
-                 pat = pat,
-                 model = if (is.null(pat)) "C" else "A", need = sum(cs)),
-            class = "erlstf")
+  out <- list(tab = tab, tgt = tgt, by = by, lag = lag, t = a$t, pat = pat,
+              model = if (is.null(pat)) "C" else "A", need = sum(cs))
+  if (!is.logical(tv) || length(tv) != 1L || is.na(tv)) {
+    .ckstop(fn, "`tv` must be TRUE or FALSE")
+  }
+  if (tv) {
+    v <- .erltv(lam0, a$mu, cs, plen, nstep, fn)
+    out$tab$pdmax <- v$pmax
+    out$tab$pdavg <- v$pavg
+    out$tv <- v$curve
+    out$plen <- plen
+  }
+  structure(out, class = "erlstf")
 }
 
 #' @export
@@ -263,6 +304,66 @@ print.erlstf <- function(x, ...) {
     m <- l[i] / mu + (m - l[i] / mu) * e
   }
   out
+}
+
+#' The probability of delay over one cycle of the M_t/M/c_t queue: the
+#' Kolmogorov forward equations of the number in system (states 0..N, no
+#' arrivals at N) by fourth-order Runge-Kutta, nstep steps a period,
+#' cycles repeated from an empty system until the state at the start of
+#' a cycle changes by less than 1e-10 (at most 200), then one cycle
+#' recorded. Returns the curve and each period's maximum and mean.
+#' @noRd
+.erltv <- function(lam, mu, cs, plen, nstep, fn) {
+  if (length(unique(mu)) != 1L) {
+    .ckstop(fn, "`tv` needs one service rate `mu` for all periods")
+  }
+  plen <- .cknum(plen, "plen", fn, positive = TRUE)
+  nstep <- .cknum(nstep, "nstep", fn, min = 4, max = 1e4, whole = TRUE)
+  mu <- mu[1L]
+  n <- length(lam)
+  top <- ceiling(max(cs) + max(lam) / mu + 10 * sqrt(max(lam) / mu + 1) + 20)
+  k <- 0:top
+  # sub-steps keep h times twice the largest rate of the chain at most 1,
+  # inside the stability region of the method
+  sub <- max(1, ceiling(2 * (max(lam) + max(cs) * mu) * plen / nstep))
+  h <- plen / nstep / sub
+  f <- function(p, l, c) {
+    d <- pmin(k, c) * mu * p
+    b <- l * p
+    b[top + 1L] <- 0
+    q <- -b - d
+    q[-1L] <- q[-1L] + b[-(top + 1L)]
+    q[-(top + 1L)] <- q[-(top + 1L)] + d[-1L]
+    q
+  }
+  run <- function(p, rec) {
+    pd <- matrix(NA_real_, nstep, n)
+    for (i in seq_len(n)) {
+      for (j in seq_len(nstep)) {
+        if (rec) pd[j, i] <- sum(p[k >= cs[i]])
+        for (u in seq_len(sub)) {
+          k1 <- f(p, lam[i], cs[i])
+          k2 <- f(p + h / 2 * k1, lam[i], cs[i])
+          k3 <- f(p + h / 2 * k2, lam[i], cs[i])
+          k4 <- f(p + h * k3, lam[i], cs[i])
+          p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        }
+      }
+    }
+    list(p = p, pd = pd)
+  }
+  p <- c(1, rep(0, top))
+  for (cy in seq_len(200)) {
+    p1 <- run(p, FALSE)$p
+    done <- max(abs(p1 - p)) < 1e-10
+    p <- p1
+    if (done) break
+  }
+  r <- run(p, TRUE)
+  tt <- rep((seq_len(n) - 1) * plen, each = nstep) +
+    rep(seq_len(nstep) - 1, n) * plen / nstep
+  list(curve = data.frame(t = tt, pd = as.vector(r$pd)),
+       pmax = apply(r$pd, 2, max), pavg = colMeans(r$pd))
 }
 
 #' The target checked for its measure.

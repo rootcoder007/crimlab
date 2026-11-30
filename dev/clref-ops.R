@@ -186,3 +186,8 @@ ok("ebsafe", obs = c(16, 6, 4, 16, 1, 5, 17, 12, 8, 3, 9, 9, 16, 2, 2, 2, 1, 1, 
             5.26, 5.25, 2.86, 3.41, 1.57, 1.67, 3.30, 1.92, 2.36, 1.93, 2.09, 2.98, 2.47),
    k = rep(c(0.212, 0.268, 0.493, 0.236, 0.514, 0.472, 0.239, 0.332, 0.268, 0.328, 0.303, 0.213, 0.257), 2),
    site = rep(1:13, 2), after = rep(c(FALSE, TRUE), each = 13))
+
+# erlstf(tv = TRUE), erlcmp()
+ok("erlstf", lam = c(10, 30, 20, 5), mu = 2, tgt = 0.3, by = "pw", tv = TRUE, nstep = 8)
+ok("erlcmp", lam = c(10, 30, 20, 5), mu = 2, tgt = 0.3, rules = c("none", "mean", "inf"), nstep = 8)
+bad("erlcmp", lam = c(10, 30), mu = 2, rules = "x")
