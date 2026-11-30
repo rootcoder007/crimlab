@@ -14,3 +14,7 @@ ok("slwin", pos = c(0.02, 0.05, 0.06, 0.08, 0.31, 0.33, 0.9), from = 0, to = 1, 
 ok("slwin", pos = c(1.25, 1.5, 1.66, 1.9), from = 1.2, to = 2, win = 0.3, step = 0.1, w = c(1, 5, 2, 9))
 bad("slwin", pos = 3, from = 0, to = 1)
 bad("slwin", pos = 0.5, from = 0, to = 1, meth = "peak")
+
+# cgba()
+ok("cgba", trt = data.frame(xb = c(10, 4, 0), xa = c(3, 5, 2), pb = c(6, 3, 2), pa = c(2, 1.5, 1)), cmp = data.frame(xb = c(20, 8, 5), xa = c(9, 2, 3), pb = c(10, 4, 3), pa = c(4, 2, 1)), yrs = c(3, 1, 4, 2))
+bad("cgba", trt = data.frame(xb = 1, xa = 1, pb = 1, pa = 1), cmp = data.frame(xb = 1, xa = 1, pb = 1, pa = 1), yrs = 1:3)
