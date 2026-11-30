@@ -14,7 +14,8 @@
 #' \eqn{K}: radial \eqn{\exp(-\gamma \lVert u - v \rVert^2)}{exp(-gamma |u
 #' - v|^2)}, linear \eqn{u'v}, polynomial \eqn{(\gamma u'v + c_0)^d}{(gamma
 #' u'v + c0)^d}. The primal problem (Vapnik 1995; Smola and Schoelkopf
-#' 2004) is \eqn{\min \frac12 \lVert w \rVert^2 + C \sum_i |y_i - f(x_i)|_\epsilon}{min
+#' 2004) is \eqn{\min \frac12 \lVert w \rVert^2 + C \sum_i |y_i -
+#' f(x_i)|_\epsilon}{min
 #' |w|^2 / 2 + C sum_i |y_i - f(x_i)|_eps} with \eqn{|r|_\epsilon =
 #' \max(0, |r| - \epsilon)}{|r|_eps = max(0, |r| - eps)}; its dual is
 #' \deqn{\min_{\alpha, \alpha^*} \frac12 (\alpha - \alpha^*)' K (\alpha -
