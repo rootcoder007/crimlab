@@ -5485,6 +5485,13 @@ bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6))
 bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(2, 4, 6, 8, 10, 12)))
 bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), mom = 4)
 bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), q = c(1, 2, 3, 4, 5))
+# nbmix(): a mixture of two Poisson counts reaches the Poisson boundary
+# (last, as it sets the seed)
+nbp <- local({
+  set.seed(3)
+  c(rpois(200, 3), rpois(200, 15))
+})
+bad("nbmix", y = nbp, k = 2)
 out <- file.path("cli", "test.tsv")
 old <- readLines(out, encoding = "UTF-8")
 mark <- grep("^# made by dev/clref.R", old)
