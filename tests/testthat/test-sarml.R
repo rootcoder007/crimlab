@@ -17,7 +17,7 @@ sdat <- function() {
   list(p = p, w = w, v = v, u = u, W = W, x = cbind(x1, x2), y = y)
 }
 
-test_that("global Moran's I agrees with spdep::moran.test()", {
+test_that("global Moran's I agrees with spdep's moran.test()", {
   d <- sdat()
   g <- gmoran(d$v, d$w)
   # spdep 1.4.2: moran.test(v, nb2listw(knn2nb(knearneigh(p, k = 4)))),
@@ -46,7 +46,7 @@ test_that("global Moran's I agrees with spdep::moran.test()", {
   expect_identical(gmoran(cbind(d$u, d$v), d$w)$var, c("x1", "x2"))
 })
 
-test_that("bivariate Moran agrees with spdep::moran_bv() and with Moran", {
+test_that("bivariate Moran agrees with spdep's moran_bv() and with Moran", {
   d <- sdat()
   b <- bvmor(d$u, d$v, d$w, nsim = 199, seed = 2)
   # spdep 1.4.2: moran_bv(u, v, lw, nsim = 9)$t0
@@ -120,7 +120,7 @@ test_that("maximum likelihood agrees with spatialreg", {
   expect_output(print(s), "lag Durbin model")
 })
 
-test_that("two-stage least squares agrees with spatialreg::stsls()", {
+test_that("two-stage least squares agrees with spatialreg's stsls()", {
   d <- sdat()
   t2 <- sarml(d$y, data.frame(d$x), d$w, method = "2sls")
   # spatialreg 1.4.3: stsls(y ~ x1 + x2): coefficients, standard errors
@@ -139,7 +139,7 @@ test_that("two-stage least squares agrees with spatialreg::stsls()", {
                    c("(Intercept)", "x", "rho"))
 })
 
-test_that("effects agree with spatialreg::impacts() and the delta method", {
+test_that("effects agree with spatialreg's impacts() and the delta method", {
   d <- sdat()
   s <- sarml(d$y, d$x, d$w, durbin = TRUE)
   e <- spill(s)

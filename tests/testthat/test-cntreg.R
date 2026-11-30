@@ -38,7 +38,7 @@ test_that("the Poisson fit is glm()'s", {
   expect_identical(r$coef$term[1:4], c("intercept", "1", "f=b", "f=c"))
 })
 
-test_that("the negative binomial fit is MASS::glm.nb()'s", {
+test_that("the negative binomial fit is MASS's glm.nb()'s", {
   r <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e)
   # the fit of MASS::glm.nb(y ~ factor(x) + f + offset(log(e)), data = cn)
   nb <- ref$nb
@@ -50,7 +50,7 @@ test_that("the negative binomial fit is MASS::glm.nb()'s", {
   expect_equal(r$fit$loglik[2], nb$loglik, tolerance = 1e-8)
 })
 
-test_that("the cluster sandwich is sandwich::vcovCL()'s", {
+test_that("the cluster sandwich is sandwich's vcovCL()'s", {
   r <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e, clus = cn$id)
   # sandwich::vcovCL(fit, cluster = cn$id) of the glm() Poisson fit and of
   # the MASS::glm.nb() fit
