@@ -126,6 +126,17 @@ int clab_pnmrd(const unsigned char *b, long long n, double *img, double *info, i
 int clab_shprep(const double *I, int h, int w, int inv, int mthd, int blk, double dmin, double L, double sig,
                 double lap, int ord, double *out, double *lo, double *hi, int *invd);
 
+/* Global threshold of a grey image I (N values in [0, 1]) on the grey
+ * levels i = floor(255 I) + 1 (1..256): mthd 0 minimum cross entropy (Li
+ * and Lee 1993): t minimising -sum_(i<t) i h_i log mu1(t) - sum_(i>=t)
+ * i h_i log mu2(t), mu1, mu2 the mean levels below and from t; mthd 1
+ * Otsu (1979): t maximising w1 w2 (mu1 - mu2)^2. t in 2..256 with both
+ * classes non-empty, the smallest on ties; crit (255 values, t = 2..256)
+ * the criterion (NaN where a class is empty); bin[k] = level >= t;
+ * *thr = (t - 1) / 255. CLAB_EARG for bad sizes; CLAB_EDOM for a value
+ * outside [0, 1] or an image of one grey level. */
+int clab_thrbin(const double *I, long long N, int mthd, int *bin, double *crit, double *thr);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

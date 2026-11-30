@@ -68,4 +68,24 @@ SEXP C_clab_r_shprep(SEXP I, SEXP inv, SEXP mthd, SEXP blk, SEXP dmin, SEXP L, S
   return out;
 }
 
+// thrbin(): I a double matrix in [0, 1], checked in R.
+SEXP C_clab_r_thrbin(SEXP I, SEXP mthd) {
+  clab::who = "thrbin";
+  const int h = Rf_nrows(I), w = Rf_ncols(I);
+  SEXP b = PROTECT(Rf_allocMatrix(LGLSXP, h, w));
+  SEXP cr = PROTECT(Rf_allocVector(REALSXP, 255));
+  double t = 0;
+  const int rc = clab_thrbin(REAL(I), XLENGTH(I), Rf_asInteger(mthd), LOGICAL(b), REAL(cr), &t);
+  if (rc == CLAB_EDOM) fail("the image has a single grey level: there is nothing to threshold.");
+  if (rc != CLAB_OK) fail("the image is empty.");
+  static const char *const nm[] = {"img", "crit", "thr", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, b);
+  SET_VECTOR_ELT(out, 1, cr);
+  SET_VECTOR_ELT(out, 2, Rf_ScalarReal(t));
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"
