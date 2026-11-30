@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// libcrimlab, learning: rfijv(), the variance of a regression forest's
+// prediction by the infinitesimal jackknife (Wager, Hastie and Efron
+// 2014; Berk 2016, sec. 5.12), the kernel of rfor(ijv = TRUE). The forest
+// is clab_rfork()'s (same arguments, same trees); the in-bag counts N_bi
+// are replayed from its bag draws (kutil::rng seeded by seed * 1000003 +
+// b, as src/rf.cpp draws them: replayed, not new draws). With t_b(z) the
+// tree's prediction and B trees,
+//   C_i = (1/B) sum_b (N_bi - mean_b N_bi)(t_b(z) - mean_b t_b(z)),
+//   repl (bootstrap of n): V = sum_i C_i^2 - (n / B^2) sum_b (t_b - tbar)^2
+//   (the bias-corrected V_IJ-U of their eq. (7)),
+//   without (subsamples of s rows): V = (n - 1)/n (n / (n - s))^2 sum C_i^2
+//   (Wager and Athey 2018, eq. (8)), no correction.
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "crimlab.h"
+#include "kutil.h"
+#include "svk.h"
+
+namespace svk {
+
+namespace {
+inline std::size_t z(int i) { return static_cast<std::size_t>(i); }
+}  // namespace
+
+bool k_rfijv(const Node &a, Node &out, std::string &err) {
+  Mat x, nx;
+  std::vector<double> y;
+  int nt = 0, mtry = 0, mn = 0;
+  double fr = 0, imb = 0, sd = 0;
+  bool repl = true, hon = false;
+  if (!getm(a, "x", x, err) || !getv(a, "y", y, err) || !getm(a, "newx", nx, err) || !geti(a, "ntree", nt, err, 2) ||
+      !geti(a, "minnode", mn, err, 1) || !getd(a, "frac", fr, err, 0.0, 1.0) || !getb(a, "repl", repl, err) ||
+      !getb(a, "hon", hon, err) || !getd(a, "imb", imb, err, 0.0, 0.5) || !getd(a, "seed", sd, err, 0.0, 4294967295.0)) {
+    return false;
+  }
+  const int n = x.r, p = x.c, ne = nx.r;
+  const unsigned int seed = static_cast<unsigned int>(sd);
+  if (sd != std::floor(sd)) {
+    err = "`seed` must be one whole number from 0 to 4294967295.";
+    return false;
+  }
+  mtry = std::min(static_cast<int>(std::ceil(std::sqrt(static_cast<double>(p)) + 20.0)), p);
+  if (has(a, "mtry") && !geti(a, "mtry", mtry, err, 1)) return false;
+  if (static_cast<int>(y.size()) != n || n < 2 || nx.c != p || mtry > p) {
+    err = msg("`y` must have one value per row of `x` (at least 2), `newx` its %d columns, `mtry` at most %d.", p, p);
+    return false;
+  }
+  const int m = static_cast<int>(std::lround(fr * n));
+  if (m < (hon ? 2 : 1) || (!repl && m >= n)) {
+    err = "`frac` leaves too few rows in a bag (or, without replacement, all of them).";
+    return false;
+  }
+  const std::int64_t room = static_cast<std::int64_t>(nt) * (2 * m + 1);
+  if (!cap(static_cast<double>(room), 2e8, "the nodes of the forest", err)) return false;
+  std::vector<double> work(z(p) * 255 + 4 * z(n) + 768 + z(ne) + 5 * (2 * z(n) + 1)), pred(z(ne));
+  std::vector<int> iwork((static_cast<std::size_t>(n + ne) * z(p) + 3) / 4 + 4 * z(n) + z(ne) + z(p) + 1);
+  std::vector<int> off(z(nt) + 1), var(static_cast<std::size_t>(room)), lft(var.size()), rgt(var.size());
+  std::vector<double> cut(var.size()), val(var.size());
+  const int rc = clab_rfork(x.v.data(), n, p, y.data(), nullptr, nx.v.data(), ne, nt, mtry, mn, fr, repl, hon, imb,
+                            seed, pred.data(), nullptr, work.data(), iwork.data(),
+                            off.data(), var.data(), lft.data(), rgt.data(), cut.data(), val.data());
+  if (rc != CLAB_OK) {
+    err = rc == CLAB_EINTR ? "" : msg("%s", clab_strerror(rc));
+    return false;
+  }
+  // the in-bag counts, replayed as src/rf.cpp draws the bags (all rows train)
+  std::vector<double> N(z(n) * z(nt), 0.0);
+  std::vector<int> stk(z(n));
+  for (int b = 0; b < nt; ++b) {
+    kutil::rng g(static_cast<std::uint64_t>(seed) * 1000003ULL + b);
+    double *cb = &N[z(b) * z(n)];
+    if (repl) {
+      for (int k = 0; k < m; ++k) cb[g.below(n)] += 1;
+    } else {
+      for (int k = 0; k < n; ++k) stk[z(k)] = k;
+      for (int k = 0; k < m; ++k) {
+        const int r = k + g.below(n - k);
+        std::swap(stk[z(k)], stk[z(r)]);
+        cb[stk[z(k)]] += 1;
+      }
+    }
+  }
+  std::vector<double> tb(z(ne) * z(nt)), se(z(ne)), vr(z(ne)), nb(z(n), 0.0);
+  for (int b = 0; b < nt; ++b) {
+    for (int k = 0; k < ne; ++k) {
+      int nd = off[z(b)];
+      while (var[z(nd)] >= 0) nd = nx(k, var[z(nd)]) <= cut[z(nd)] ? lft[z(nd)] : rgt[z(nd)];
+      tb[z(b) * z(ne) + z(k)] = val[z(nd)];
+    }
+    for (int i = 0; i < n; ++i) nb[z(i)] += N[z(b) * z(n) + z(i)] / nt;
+  }
+  for (int k = 0; k < ne; ++k) {
+    double tm = 0, vb = 0, s = 0;
+    for (int b = 0; b < nt; ++b) tm += tb[z(b) * z(ne) + z(k)] / nt;
+    for (int b = 0; b < nt; ++b) vb += (tb[z(b) * z(ne) + z(k)] - tm) * (tb[z(b) * z(ne) + z(k)] - tm);
+    for (int i = 0; i < n; ++i) {
+      double c = 0;
+      for (int b = 0; b < nt; ++b) c += (N[z(b) * z(n) + z(i)] - nb[z(i)]) * (tb[z(b) * z(ne) + z(k)] - tm);
+      c /= nt;
+      s += c * c;
+    }
+    vr[z(k)] = repl ? s - static_cast<double>(n) * vb / (static_cast<double>(nt) * nt)
+                    : (n - 1.0) / n * (static_cast<double>(n) / (n - m)) * (static_cast<double>(n) / (n - m)) * s;
+    se[z(k)] = std::sqrt(std::max(vr[z(k)], 0.0));
+  }
+  Node tm = vec(tb);
+  tm.dim = {ne, nt};
+  out.add("pred", vec(pred));
+  out.add("var", vec(vr));
+  out.add("se", vec(se));
+  out.add("trees", tm);
+  Node nm = vec(N);
+  nm.dim = {n, nt};
+  out.add("inbag", ivec(nm.d));
+  return true;
+}
+
+}  // namespace svk
