@@ -10,6 +10,9 @@
 #' Sander 2013), which makes the result independent of the order. These
 #' are the clusters of `dbscan::dbscan()`, numbered the same way.
 #'
+#' @section Setting and notation:
+#' Points \eqn{p}{p} with distance \eqn{d}{d} (Euclidean in the plane of
+#' the coordinates); \eqn{\varepsilon}{eps} = `eps`.
 #' In symbols, with \eqn{N_\varepsilon(p) = \{q : d(p, q) \le
 #' \varepsilon\}}{N_eps(p) = {q : d(p, q) <= eps}} (the point itself
 #' included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{
@@ -18,6 +21,16 @@
 #' with (when `border = TRUE`) the non-core points within
 #' \eqn{\varepsilon}{eps} of one of them.
 #'
+#' @section Algorithm:
+#' The neighbourhoods of all points (the pairs within
+#' \eqn{\varepsilon}{eps}), the core flags, then clusters grown by a graph
+#' search from each core
+#' point not yet in a cluster, in input order, through core points;
+#' border points (when kept) join the first cluster that reaches them.
+#' Clusters are numbered in the order they are started. \eqn{O(n +
+#' P)}{O(n + P)} for \eqn{P}{P} pairs within \eqn{\varepsilon}{eps}.
+#'
+#' @section Assumptions:
 #' A cluster is a region of dense points under the chosen `eps` and
 #' `minpts`; other values give other clusters. It is a description of
 #' where incidents bunch, not evidence that they are linked.
