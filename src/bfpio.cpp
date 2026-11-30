@@ -126,6 +126,11 @@ SEXP C_clab_r_memgb(void) {
   return Rf_ScalarReal(std::isnan(g) ? NA_REAL : g);
 }
 
+SEXP C_clab_r_ncores(void) {
+  const int k = clab_ncores();
+  return Rf_ScalarInteger(k > 0 ? k : NA_INTEGER);
+}
+
 SEXP C_clab_r_fpnote(SEXP flags, SEXP machine) {
   const int fl = Rf_asInteger(flags), mc = Rf_asLogical(machine) == TRUE ? 1 : 0;
   int n = 0;

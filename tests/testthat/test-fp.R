@@ -382,8 +382,7 @@ test_that("unknown cores and memory are assumed and said so", {
               mthd = "model")
   expect_identical(fp$memgb, 8)
   expect_identical(fp$assumptions, "memory size unknown: 8 GB assumed")
-  local_mocked_bindings(detectCores = function(...) NA_integer_,
-                        .package = "parallel")
+  local_mocked_bindings(.ncores = function() NA_integer_)
   fp <- co2fp(1, loc = 30, cpupwrw = 45, memgb = 4, usage = 0.5,
               mthd = "model")
   expect_identical(fp$cores, 1L)
