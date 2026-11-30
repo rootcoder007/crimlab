@@ -75,8 +75,8 @@ test_that("a stratified cluster design: linearisation by hand", {
                            data = d)
   sr <- survey::svyratio(~y, ~x, des)
   pr <- predict(sr, total = 9000)
-  expect_equal(unname(pr$total), r$est$est[2], tolerance = 1e-10)
-  expect_equal(unname(pr$se), r$est$se[2], tolerance = 1e-8)
+  expect_equal(as.vector(pr$total), r$est$est[2], tolerance = 1e-10)
+  expect_equal(as.vector(pr$se), r$est$se[2], tolerance = 1e-8)
 })
 
 test_that("two-phase ratio estimator: eq. 12.9 and 12.11", {
