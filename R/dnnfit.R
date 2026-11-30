@@ -9,7 +9,7 @@
 #'
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns), no missing values. Standardise them first: the network is
-#'   not scale-invariant.
+#'   not scale-invariant. For the methods, a `dnnfit` object.
 #' @param y The outcome: numbers (`"gaussian"`), two classes
 #'   (`"binomial"`) or classes (`"multinom"`).
 #' @param size The units of each hidden layer: whole numbers from 1.
@@ -26,7 +26,7 @@
 #' @param maxit,reltol The iterations and relative tolerance of the BFGS
 #'   of [stats::optim()] (the core's copy of it).
 #' @param newx `NULL`, or rows to forecast.
-#' @param object,x A `dnnfit` object (for the methods).
+#' @param object A `dnnfit` object (for `predict()`).
 #' @param digits Significant digits printed.
 #' @param ... Not used.
 #' @section Model and estimator:

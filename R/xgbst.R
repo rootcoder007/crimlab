@@ -28,7 +28,8 @@
 #' @param seed The seed of the subsamples: the core's generator draws them
 #'   as R's `sample.int()` draws after `set.seed(seed)`, so R, the command
 #'   line and Python give the same trees (R's own stream is not touched).
-#' @param object,x A `xgbst` object (for the methods).
+#' @param object A `xgbst` object (for `predict()`; `x` of `print()` and
+#'   `plot()` is one too).
 #' @param type For `predict()`: `"response"` (means, probabilities;
 #'   for classes a matrix) or `"link"`.
 #' @param digits Significant digits printed.

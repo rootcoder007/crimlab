@@ -11,7 +11,7 @@
 #'
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns) of at least two rows, no missing values; every column gets
-#'   a smooth.
+#'   a smooth. For the methods, a `gamfit` object.
 #' @param y The outcome: numbers (`"gaussian"`), 0/1 (`"binomial"`) or
 #'   counts (`"poisson"`).
 #' @param fam `"gaussian"` (identity link), `"binomial"` (logit) or
@@ -23,7 +23,7 @@
 #' @param w `NULL`, or prior weights, positive.
 #' @param newx `NULL`, or rows to forecast, inside the range of `x`.
 #' @param level The probability of the pointwise bands.
-#' @param object,x A `gamfit` object (for the methods).
+#' @param object A `gamfit` object (for `predict()`).
 #' @param type For `predict()`: `"response"` or `"link"`.
 #' @param digits Significant digits printed.
 #' @param main,col,pal Title, colours and palette of the plot.
