@@ -23,7 +23,8 @@ test_that("plotcal() weeks, shades and plotbump() ranks follow the help", {
   expect_equal(r$week, (0:13 + u1 - 1) %/% 7)
   b <- plotbump(c(3, 3, 1, 2, 5, 4), c(1, 1, 1, 2, 2, 2),
                 c("a", "b", "c", "a", "b", "c"))
-  expect_equal(b$rank, c(1, 1, 3, 3, 1, 2))
+  ex <- c(a1 = 1, b1 = 1, c1 = 3, a2 = 3, b2 = 1, c2 = 2)
+  expect_equal(b$rank, unname(ex[paste0(b$grp, b$prd)]))
   h <- plothrz(c(1, 2, 9, 4, 4, 4), c(1, 2, 3, 1, 2, 3),
                rep(c("a", "b"), each = 3), bands = 3)
   dv <- c(1, 2, 9) - 2

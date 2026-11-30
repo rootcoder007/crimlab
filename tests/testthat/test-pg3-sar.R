@@ -3,12 +3,15 @@
 test_that("lateral range, POD, optimal circle and the figure list", {
   W <- 1.3
   x <- c(0.4, 1, 2)
-  expect_equal(unclass(ltrlrng(x, W = W))$p, 1 - exp(-W^2 / (4 * pi * x^2)),
+  expect_equal(as.vector(unclass(ltrlrng(x, W = W))),
+               1 - exp(-W^2 / (4 * pi * x^2)),
                tolerance = 1e-14, ignore_attr = TRUE)
   C <- c(0.5, 1, 2)
-  expect_equal(srchpod(C), 1 - exp(-C), tolerance = 1e-14)
+  expect_equal(srchpod(C), 1 - exp(-C), tolerance = 1e-14,
+               ignore_attr = TRUE)
   expect_equal(srchpod(C, model = "invcube"),
-               2 * pnorm(sqrt(2) * sqrt(pi) * C / 2) - 1, tolerance = 1e-12)
+               2 * pnorm(sqrt(2) * sqrt(pi) * C / 2) - 1, tolerance = 1e-12,
+               ignore_attr = TRUE)
   o <- optcrcsrch(sigma = 2, W = 1, effort = 30)
   R <- (4 * 4 * 30 / pi)^(1 / 4)
   u <- R^2 / 8
