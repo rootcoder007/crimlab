@@ -32,6 +32,21 @@
 #' `"sum"` or `"dist"` the table holds values, not counts, and the
 #' statistics are `NA`.
 #'
+#' @section Setting and notation:
+#' Records \eqn{l}{l} with row label \eqn{a_l}{a_l} and column label
+#' \eqn{b_l}{b_l}; the \eqn{r \times c}{r x c} table \eqn{n_{ij}}{n_ij}
+#' (rows counted, a count column summed, or distinct ids counted per
+#' cell), margins \eqn{n_{i+}, n_{+j}}{n_i+, n_+j}, total \eqn{n}{n}; the
+#' symbols above. \eqn{H_0}{H0}: rows and columns independent (or the
+#' rows' distributions equal).
+#'
+#' @section Assumptions:
+#' Each record is one independent observation in one cell; the chi-square
+#' and \eqn{G^2}{G2} references are asymptotic (expected counts of about 5
+#' or more), the exact test conditions on both margins. Counts of distinct
+#' ids or summed aggregates are taken as such counts, which is right only
+#' when each unit is counted once.
+#'
 #' A test says whether rows and columns are associated in these records,
 #' and V how strongly; neither says why, and records of police or court
 #' activity count what was recorded, not all that happened.
