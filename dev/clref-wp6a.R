@@ -40,3 +40,8 @@ bad("qsamp", at = c(1, 0), st = c(1, 1))
 ok("erlcost", lam = 12, mu = 4, cs = 30, cw = 40)
 ok("erlcost", lam = 12, mu = 4, cs = 30, cw = 40, on = "lq", cmax = 9)
 bad("erlcost", lam = 5, mu = 1, cs = 1, cw = 1, cmax = 4)
+
+# qmle()
+ok("qmle", na = 60, nc = 60, t = 400, tb = 300)
+ok("qmle", na = 25, nc = 22, t = 50, tb = 30, level = 0.9)
+bad("qmle", na = 1, nc = 1, t = 1, tb = 2)

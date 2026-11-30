@@ -434,4 +434,37 @@ bool erlcost(Ctx &c, Val &out) {
   return true;
 }
 
+bool qmle(Ctx &c, Val &out) {
+  double na, nc, t, tb, lv;
+  CK(one(c, "na", 0, true, na, 1, false, true));
+  CK(one(c, "nc", 0, true, nc, 1, false, true));
+  CK(one(c, "t", 0, true, t, -HUGE_VAL, true));
+  CK(one(c, "tb", 0, true, tb, -HUGE_VAL, true));
+  {
+    Nv d;
+    CK(cknumd(c, "level", 0.95, d, -HUGE_VAL, 1, true));
+    lv = d[0];
+  }
+  if (lv >= 1) return ckstop(c, "`level` must be below 1");
+  if (tb > t) return ckstop(c, "`tb` must not exceed `t`");
+  const double a = 1 - lv, lam = na / t, mu = nc / tb, rho = lam / mu;
+  const double l0 = clab_qchisq(a / 2, 2 * na, 1) / (2 * t), l1 = clab_qchisq(1 - a / 2, 2 * na, 1) / (2 * t);
+  const double m0 = clab_qchisq(a / 2, 2 * nc, 1) / (2 * tb), m1 = clab_qchisq(1 - a / 2, 2 * nc, 1) / (2 * tb);
+  const double r0 = nc * rho / (na * clab_qf(1 - a / 2, 2 * nc, 2 * na, 1));
+  const double r1 = nc * rho / (na * clab_qf(a / 2, 2 * nc, 2 * na, 1));
+  Frame fr;
+  fr.str("par", {"lam", "mu", "rho"});
+  fr.num("est", std::vector<double>{lam, mu, rho});
+  fr.num("lo", std::vector<double>{l0, m0, r0});
+  fr.num("hi", std::vector<double>{l1, m1, r1});
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "na", vnum(na));
+  put(out, "nc", vnum(nc));
+  put(out, "t", vnum(t));
+  put(out, "tb", vnum(tb));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 }  // namespace w6a

@@ -131,3 +131,22 @@ def erlcost(lam: float, mu: float, cs: float, cw: float, on: str = "l", cmax: An
     al. 2018, section 7.6.1).
     """
     return jcall("erlcost", lam=lam, mu=mu, cs=cs, cw=cw, on=on, cmax=cmax)
+
+
+def qmle(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
+    r"""Maximum-likelihood rates of an observed M/M/1 queue.
+
+    The arguments and the result are those of R's ``qmle()``: ``na``
+    arrivals and ``nc`` completions in time ``t``, server busy ``tb``.
+    The result has ``tab`` (rows ``lam``, ``mu``, ``rho``: ``est``,
+    ``lo``, ``hi``).
+
+    Notes
+    -----
+    :math:`\hat\lambda=n_a/t`, :math:`\hat\mu=n_c/t_b` (Shortle et al.
+    2018, eq. 7.33); :math:`2\lambda t\sim\chi^2_{2n_a}`,
+    :math:`2\mu t_b\sim\chi^2_{2n_c}`;
+    :math:`\rho_u=n_c\hat\rho/(n_aF_{2n_c,2n_a}(\alpha/2))`,
+    :math:`\rho_l=n_c\hat\rho/(n_aF_{2n_c,2n_a}(1-\alpha/2))`.
+    """
+    return jcall("qmle", na=na, nc=nc, t=t, tb=tb, level=level)
