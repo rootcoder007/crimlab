@@ -196,3 +196,75 @@ int clab_spgrm(const double *x, long long n, int len, int hop, int nfft, double 
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+// Regression slope over +-k frames of column j of a (nf rows), into column
+// jo of o; frames past the ends repeat the end frames.
+void delta(const double *a, int nf, int k, double *o) {
+  double den = 0;
+  for (int i = 1; i <= k; ++i) den += 2.0 * i * i;
+  for (int t = 0; t < nf; ++t) {
+    double s = 0;
+    for (int i = 1; i <= k; ++i) {
+      const int up = t + i < nf ? t + i : nf - 1, dn = t - i >= 0 ? t - i : 0;
+      s += i * (a[up] - a[dn]);
+    }
+    o[t] = s / den;
+  }
+}
+
+double mel(double f) { return 2595.0 * std::log10(1.0 + f / 700.0); }
+double imel(double m) { return 700.0 * (std::pow(10.0, m / 2595.0) - 1.0); }
+
+}  // namespace
+
+int clab_mfccx(const double *P, int nf, int nb, double rate, int nfilt, double flo, double fhi, int ncep, int k,
+               int ord, double *out, double *fb, double *lE) CLAB_TRY {
+  if (nf < 1 || nb < 2 || nfilt < 2 || ncep < 1 || ncep >= nfilt || k < 1 || ord < 0 || ord > 2) return CLAB_EARG;
+  if (!(rate > 0) || !(flo >= 0) || !(fhi > flo) || fhi > rate / 2) return CLAB_EARG;
+  const long long np = static_cast<long long>(nf) * nb;
+  for (long long i = 0; i < np; ++i) {
+    if (!std::isfinite(P[i]) || P[i] < 0) return CLAB_EDOM;
+  }
+  const int nfft = 2 * (nb - 1);
+  std::vector<double> e(static_cast<std::size_t>(nfilt) + 2);
+  const double m0 = mel(flo), m1 = mel(fhi);
+  for (int j = 0; j < nfilt + 2; ++j) e[j] = imel(m0 + j * (m1 - m0) / (nfilt + 1));
+  for (int j = 0; j < nfilt; ++j) {
+    const double a = e[j], b = e[j + 1], c = e[j + 2];
+    for (int q = 0; q < nb; ++q) {
+      const double f = q * rate / nfft;
+      double w = 0;
+      if (f >= a && f <= b) {
+        w = (f - a) / (b - a);
+      } else if (f > b && f <= c) {
+        w = (c - f) / (c - b);
+      }
+      fb[j + static_cast<long long>(nfilt) * q] = w;
+    }
+  }
+  for (int t = 0; t < nf; ++t) {
+    for (int j = 0; j < nfilt; ++j) {
+      double s = 0;
+      for (int q = 0; q < nb; ++q) s += fb[j + static_cast<long long>(nfilt) * q] * P[t + static_cast<long long>(nf) * q];
+      lE[t + static_cast<long long>(nf) * j] = std::log(s > 1e-300 ? s : 1e-300);
+    }
+  }
+  const double sc = std::sqrt(2.0 / nfilt), pi = kPi2 / 2;
+  for (int t = 0; t < nf; ++t) {
+    for (int r = 1; r <= ncep; ++r) {
+      double s = 0;
+      for (int j = 0; j < nfilt; ++j) s += lE[t + static_cast<long long>(nf) * j] * std::cos(pi * r * (j + 0.5) / nfilt);
+      out[t + static_cast<long long>(nf) * (r - 1)] = sc * s;
+    }
+  }
+  for (int o = 1; o <= ord; ++o) {
+    for (int r = 0; r < ncep; ++r) {
+      delta(out + static_cast<long long>(nf) * (r + (o - 1) * ncep), nf, k,
+            out + static_cast<long long>(nf) * (r + o * ncep));
+    }
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
