@@ -8,3 +8,4 @@
 #include <R_ext/Visibility.h>
 
 #include "kreg.cpp"
+#include "erlcyc.cpp"
