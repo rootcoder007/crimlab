@@ -69,7 +69,7 @@
 #' EuroForMix's at given parameters, which agree to 1e-6 (EuroForMix keeps
 #' its genotype weights in single precision), and the fitted maxima.
 #'
-#' Limits, plainly. The result is only as good as the model: the number of
+#' The result is only as good as the model: the number of
 #' contributors is the user's assumption, not estimated; forward and
 #' double stutter, locus-specific amplification efficiencies, peak
 #' height variance that differs by marker, and relatives among the
@@ -138,6 +138,7 @@
 #'   heights above `at`: above 0. Default `0.01`.
 #' @inheritParams alfreq
 #' @param stut,deg `TRUE` to model backward stutter and degradation.
+#'   Default `FALSE` for both.
 #' @param par `NULL` to fit, or the parameters for both accounts: named
 #'   numbers `mu`, `omega`, `beta` (with `deg`), `xi` (with `stut`) and
 #'   `m1`, ..., `m<nc>` summing to 1.

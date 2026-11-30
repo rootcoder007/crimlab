@@ -52,7 +52,7 @@
 #'   since 1970-01-01 00:00 UTC.
 #' @param w `NULL`, or the count of each time: numbers from 0.
 #' @param tz The offset of local time from UTC in hours: one number (-5
-#'   for Eastern Standard Time).
+#'   for Eastern Standard Time). Default `0` (UTC).
 #' @param from,to `NULL`, or the start and end of the window: date-times or
 #'   seconds (the end excluded).
 #' @inheritParams cmpreg

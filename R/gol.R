@@ -124,7 +124,7 @@
 #'   `lr`, the test against proportional odds (`stat`, `df`, `p`; `NA` when
 #'   every slope is parallel); `fit` (`loglik`, `aic`, `iter`, `conv`, 1
 #'   when converged); `vcov`; `lev`; `n`; and, for `fam = "acat"` only,
-#'   `fam`, `"acat"` (the cumulative fit has no `fam`, as before).
+#'   `fam`, `"acat"` (the cumulative fit has no `fam` element).
 #' @references
 #'   Peterson, B. and Harrell, F. E. (1990). Partial proportional odds
 #'   models for ordinal response variables. *Journal of the Royal

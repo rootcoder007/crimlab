@@ -34,7 +34,7 @@
 #' on each side, `nx` by `ny` equally spaced nodes; with `win` it spans
 #' `win`. The bandwidth `h` (one or two standard deviations) is used for
 #' both surfaces; `NULL` takes the normal reference bandwidth of
-#' [kdsurf()] computed on the FIRST set, \eqn{1.06 \min(s, IQR/1.34)
+#' [kdsurf()] computed on the first set, \eqn{1.06 \min(s, IQR/1.34)
 #' n_1^{-1/5}}{1.06 min(sd, IQR / 1.34) n1^(-1/5)} on each axis. Each
 #' surface costs \eqn{O((n_x + n_y) n + n_x n_y n)}{O((nx + ny) n + nx ny
 #' n)}.
@@ -63,6 +63,7 @@
 #' @inheritParams kdsurf
 #' @param op `"ratio"`, `"logratio"`, `"diff"` or `"sum"`. Default `"ratio"`.
 #' @param rel `TRUE` to divide each surface by its total weight first.
+#'   Default `FALSE`.
 #' @param edge `"none"`, `"uniform"` or `"diggle"`, as in [kdsurf()].
 #'   Default `"none"`.
 #' @return A list of class `kdsurf2`: `x`, `y` (the grid), `z` (the
