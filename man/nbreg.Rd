@@ -50,7 +50,7 @@ ratios between groups and cluster-robust errors.
 \strong{Setting and notation.} Counts \eqn{y_i}, \eqn{i = 1, \dots,
 n}{i = 1, ..., n}, independent given the covariate row \eqn{x_i}
 (with a leading 1 for the intercept) and the exposure \eqn{E_i}
-(1 without \code{expo}), both fixed; \eqn{\beta} the log rate ratios,
+(1 without \code{expo}), both fixed; \eqn{\beta}{beta} the log rate ratios,
 \eqn{\alpha \ge 0}{alpha >= 0} the NB2 dispersion.
 
 The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
@@ -103,9 +103,9 @@ returned with \code{conv = FALSE}.
 
 \strong{Assumptions.} The log-linear mean is right, the counts are
 independent (no clustering; see \code{\link[=cntreg]{cntreg()}} for it), and the variance
-is quadratic in the mean with one \eqn{\alpha} for all counts. Excess
+is quadratic in the mean with one \eqn{\alpha}{alpha} for all counts. Excess
 zeros beyond those of the negative binomial are not modelled. The
-standard errors of \eqn{\beta} are model-based, not robust.
+standard errors of \eqn{\beta}{beta} are model-based, not robust.
 
 Rate ratios describe associations in the data; a count regression is
 not by itself a causal model.

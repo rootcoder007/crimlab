@@ -39,9 +39,10 @@ expected frequency and the calibration factor of a calibration sample.
 }
 \section{Notation and estimator}{
 
-Sites \eqn{i}: \eqn{N_{\mathrm{spf},i}} (\code{nspf}, base-condition
+Sites \eqn{i}: \eqn{N_{\mathrm{spf},i}}{N_(spf,i)} (\code{nspf}, base-condition
 prediction for the period), CMFs \eqn{\mathrm{CMF}_{1i}, \dots,
-\mathrm{CMF}_{yi}} (\code{cmf}: one value per site, a vector of factors
+\mathrm{CMF}_{yi}}{CMF_1i, ..., CMF_yi} (\code{cmf}: one value per site, a vector
+of factors
 common to all sites when there is one site, or a matrix with a row per
 site), calibration factor \eqn{C} (\code{cal}). HSM eq. C-1 / 10-1:
 \deqn{N_{\mathrm{pred},i} = N_{\mathrm{spf},i} \Big(\prod_{l}
@@ -75,7 +76,7 @@ for the project-level estimate (the HSM gives none).
 With \code{proj = TRUE}, \code{obs} is the observed total of the project (its
 sites' crashes not assigned to sites) and the HSM Part C appendix
 A.2.5 combination is computed (eq. A-8 to A-14), with \eqn{N_p =
-\sum_i N_{\mathrm{pred},i}}:
+\sum_i N_{\mathrm{pred},i}}{N_p = sum_i N_(pred,i)}:
 \deqn{N_{w0} = \sum_i k_iN_{\mathrm{pred},i}^2,\quad N_{w1} = \sum_i
   \sqrt{k_iN_{\mathrm{pred},i}},\quad w_0 = \frac{1}{1 + N_{w0}/N_p},
   \quad w_1 = \frac{1}{1 + N_{w1}/N_p},}{Nw0 = sum k Npred^2, Nw1 =
@@ -85,12 +86,13 @@ A.2.5 combination is computed (eq. A-8 to A-14), with \eqn{N_p =
   + (1 - w1) X, Nexp = (N0 + N1) / 2,}
 \eqn{w_0} treating the sites' crash frequencies as independent,
 \eqn{w_1} as perfectly correlated, and the estimate the mean of the
-two. A severity share of \eqn{N_{\mathrm{exp}}} is
-\eqn{N_{\mathrm{exp}}} times that severity's share of \eqn{N_p}
+two. A severity share of \eqn{N_{\mathrm{exp}}}{N_exp} is
+\eqn{N_{\mathrm{exp}}}{N_exp} times that severity's share of \eqn{N_p}
 (worksheet SP6B): multiply \code{proj$nexp} by it.
 
 Reproduces Highway Safety Manual (2010) section 10.12.1 sample problem
-1 (rural two-lane tangent, 1.5 mi, 10,000 veh/day: \eqn{N_{\mathrm{spf}}}
+1 (rural two-lane tangent, 1.5 mi, 10,000 veh/day:
+\eqn{N_{\mathrm{spf}}}{N_spf}
 4.008, CMFs 1.17, 1.09, 1.01, 1.07, \eqn{C = 1.10}: 6.1 crashes a year).
 Reproduces sample problem 6 of chapter 10 (project-level EB, worksheet
 SP6A, pp. 10-63 to 10-65: \eqn{N_p} 9.466, 15 observed, \eqn{w_0}

@@ -98,7 +98,7 @@ sum_q s_q}; \eqn{h} the kernel bandwidth; \eqn{z = \Phi^{-1}(p)}{z =
 qnorm(p)} for the argument \code{p} (so the default 0.5 gives \eqn{z = 0},
 the threshold at the expected mean distance).
 
-\strong{Algorithm.} (1) \eqn{\lambda_i} by the kernel sum above for
+\strong{Algorithm.} (1) \eqn{\lambda_i}{lambda_i} by the kernel sum above for
 every incident, and \code{thr} \eqn{= f / \sqrt{\lambda_i}}{= f /
 sqrt(lambda_i)} (\code{Inf} when \eqn{\lambda_i = 0}{lambda_i = 0}).
 (2) Each unit's number of links, by a scan of all
@@ -114,7 +114,7 @@ for \eqn{m} baseline units.
 
 \strong{Assumptions.} The threshold is calibrated to the
 nearest-neighbour distance of a Poisson process of intensity
-\eqn{\lambda_i} without edge correction (Clark and Evans 1954); the
+\eqn{\lambda_i}{lambda_i} without edge correction (Clark and Evans 1954); the
 baseline must be in the same coordinates as \code{x}, and the result depends
 on \code{h} as much as on the incidents. No significance is attached to a
 cluster. \code{bw} with a zero sum, a negative size, a non-positive \code{h}, and

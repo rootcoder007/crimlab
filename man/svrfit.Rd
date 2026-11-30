@@ -68,7 +68,8 @@ squares for counts of calls, days in custody, response times.
 }
 \section{Model and estimator}{
 
-Rows \eqn{i = 1, \dots, n}, \eqn{x_i \in R^p}, \eqn{y_i}; kernel
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{x_i \in R^p}{x_i in R^p},
+\eqn{y_i}; kernel
 \eqn{K}: radial \eqn{\exp(-\gamma \lVert u - v \rVert^2)}{exp(-gamma |u
 - v|^2)}, linear \eqn{u'v}, polynomial \eqn{(\gamma u'v + c_0)^d}{(gamma
 u'v + c0)^d}. The primal problem (Vapnik 1995; Smola and Schoelkopf

@@ -72,10 +72,11 @@ would ever fail.
 follow-up \eqn{t_i > 0}{t_i > 0} and failure indicator
 \eqn{d_i \in \{0, 1\}}{d_i in {0, 1}} (\code{event}); \eqn{x_i} the row
 of \code{x} with an intercept first, the same \eqn{p + 1} columns in both
-parts; \eqn{\gamma} the \code{"fail"} and \eqn{\beta} the \code{"time"}
+parts; \eqn{\gamma}{gamma} the \code{"fail"} and \eqn{\beta}{beta} the \code{"time"}
 coefficients, \eqn{\eta_i = x_i^\top \beta}{eta_i = x_i' beta}. The
 parameter vector is \eqn{\theta = (\gamma, \beta, \log k)}{theta =
-(gamma, beta, log k)} (Weibull), \eqn{(\gamma, \beta)} (exponential,
+(gamma, beta, log k)} (Weibull), \eqn{(\gamma, \beta)}{(gamma, beta)}
+(exponential,
 \eqn{k = 1}) or \eqn{(\gamma, \beta, \log\sigma)}{(gamma, beta,
 log sigma)} (lognormal). The Weibull densities are
 \eqn{\log f_i(t) = \log k - k\eta_i + (k - 1)\log t - (t /
@@ -88,9 +89,9 @@ the lognormal is \code{dlnorm(t, eta_i, sigma)}.
 gradient and a backtracking (Armijo, constant \eqn{10^{-4}}{1e-4},
 halving, at most 60 halvings) line search, from
 \eqn{\gamma_0 = \operatorname{logit}(\min(0.95, \bar d + 0.05))}{gamma_0
-= logit(min(0.95, dbar + 0.05))} with \eqn{\bar d} the share failing,
-\eqn{\beta_0} the mean log time of the failures, the slopes 0, and
-\eqn{\log k = 0} (Weibull) or \eqn{\log\sigma}{log sigma} the log
+= logit(min(0.95, dbar + 0.05))} with \eqn{\bar d}{dbar} the share failing,
+\eqn{\beta_0}{beta_0} the mean log time of the failures, the slopes 0, and
+\eqn{\log k = 0}{log k = 0} (Weibull) or \eqn{\log\sigma}{log sigma} the log
 standard deviation (divisor the number of failures, at least
 \eqn{10^{-2}}{0.01}) of the failures' log times (lognormal). It stops
 when the largest gradient element is at most \eqn{10^{-8} (1 +
@@ -118,7 +119,7 @@ number of parameters; \code{pfail} \eqn{= n^{-1} \sum_i
 same covariates in both parts. The share who never fail is identified
 only by the plateau of the follow-up; with short follow-up the model
 is weakly identified, and the Wald intervals (especially for
-\eqn{\gamma}) can be far from their nominal coverage. Times must be
+\eqn{\gamma}{gamma}) can be far from their nominal coverage. Times must be
 positive, \code{event} must contain both failures and censored times, and
 the model is refused when the likelihood is not finite at the start.
 }

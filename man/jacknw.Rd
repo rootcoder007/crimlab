@@ -31,8 +31,8 @@ independent M/M/c queue (Jackson's theorem).
 }
 \section{Setting and notation}{
 
-\eqn{k} nodes; node \eqn{i} has \eqn{c_i} servers of rate \eqn{\mu_i}
-and receives external Poisson arrivals at rate \eqn{\gamma_i}; a
+\eqn{k} nodes; node \eqn{i} has \eqn{c_i} servers of rate \eqn{\mu_i}{mu_i}
+and receives external Poisson arrivals at rate \eqn{\gamma_i}{gamma_i}; a
 customer leaving node \eqn{i} goes to node \eqn{j} with probability
 \eqn{r_{ij}} and leaves with \eqn{1 - \sum_j r_{ij}}{1 - sum_j r_ij}.
 }
@@ -57,7 +57,8 @@ M/M/\eqn{c_i} queue:
 
 One linear solve of \eqn{(I - R)^\top \lambda = \gamma}{t(I - R) lam =
 gam} (LU, \code{solve()}), then the Erlang C probability \eqn{C(c, r)} of
-each node from the Erlang B recursion. \eqn{O(k^3 + \sum c_i)}.
+each node from the Erlang B recursion. \eqn{O(k^3 + \sum c_i)}{O(k^3 + sum
+c_i)}.
 }
 
 \section{Assumptions}{

@@ -69,9 +69,10 @@ anyone, and a series with few events gives a rough walk.
 \code{lonlat = TRUE} projected to metres as in \code{\link[=cgstat]{cgstat()}}); steps
 \eqn{l_t = \lVert p_{t+1} - p_t \rVert}{l_t = ||p_(t+1) - p_t||} and
 headings \eqn{\phi_t = \operatorname{atan2}(y_{t+1} - y_t, x_{t+1} -
-x_t)}{phi_t = atan2(y_(t+1) - y_t, x_(t+1) - x_t)}, \eqn{t \le n - 1};
+x_t)}{phi_t = atan2(y_(t+1) - y_t, x_(t+1) - x_t)}, \eqn{t \le n - 1}{t <= n
+- 1};
 turns \eqn{\tau_t = \phi_{t+1} - \phi_t}{tau_t = phi_(t+1) - phi_t}
-wrapped to \eqn{(-\pi, \pi]}{(-pi, pi]}, \eqn{t \le n - 2}.
+wrapped to \eqn{(-\pi, \pi]}{(-pi, pi]}, \eqn{t \le n - 2}{t <= n - 2}.
 
 \strong{Fit.} The components of \code{fit} are
 \deqn{\mathrm{ml} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t, \quad
@@ -93,7 +94,7 @@ and \eqn{k\, \mathrm{ml2} + \mathrm{ml}^2 k (k - 1)}{k ml2 + ml^2 k
 \eqn{p_n} with heading \eqn{\phi_{n-1}}{phi_(n-1)}; move
 \eqn{k = 1, \dots, h}{k = 1,
 ..., h} adds a turn drawn uniformly from the \eqn{n - 2} observed
-\eqn{\tau_t} to the heading and then moves a step drawn uniformly
+\eqn{\tau_t}{tau_t} to the heading and then moves a step drawn uniformly
 from the \eqn{n - 1} observed \eqn{l_t}, with replacement and
 independently. The draws use the package's own generator seeded by
 \code{seed} (from R's generator when \code{seed = NULL}), so they do not match
@@ -102,7 +103,8 @@ positions at move \eqn{k}, \code{sdx} and \code{sdy} their standard deviations
 with divisor \code{nsim} - 1 (\code{NA} when \code{nsim = 1}).
 
 \strong{Assumptions.} The expectation \code{exp} holds for independent,
-identically distributed steps and turns with \eqn{E \sin\tau = 0};
+identically distributed steps and turns with \eqn{E \sin\tau = 0}{E sintau =
+0};
 a series that turns mostly one way (\code{s} far from 0), or whose steps
 and turns are related (long steps straight, short ones turning), is not
 described by it. The observed windows overlap, so \code{obs} for large

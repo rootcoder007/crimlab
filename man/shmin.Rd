@@ -25,7 +25,8 @@ A list of class \code{shmin}: \code{x}, the shifts starting at each hour
 (named by hour from 0); \code{cov} and \code{dem}, the cover and the demand (as
 rounded up) of each hour; \code{surp}, the cover above demand; \code{tot}
 (\eqn{S}); \code{lb}, the lower bound \eqn{\max(\max d, \lceil \sum d / L
-  \rceil)}; \code{len}; with \code{srf} also \code{ros}, \eqn{S} times \code{srf}.
+  \rceil)}{max(max d, ceiling( sum d / L ))}; \code{len}; with \code{srf} also \code{ros},
+\eqn{S} times \code{srf}.
 }
 \description{
 The least number of shifts of one length, and when each starts, so that
@@ -53,10 +54,13 @@ default), \eqn{x_j} shifts starting at hour \eqn{j}:
 
 With partial sums \eqn{y_t = \sum_{j \le t} x_j}{y_t = sum_{j<=t} x_j}
 (\eqn{y_{-1} = 0}, \eqn{y_{T-1} = S} the total) the cover of hour
-\eqn{h} is \eqn{y_h - y_{h-L}} for \eqn{h \ge L - 1} and \eqn{y_h + S -
+\eqn{h} is \eqn{y_h - y_{h-L}} for \eqn{h \ge L - 1}{h >= L - 1} and
+\eqn{y_h + S -
 y_{h-L+T}}{y_h + S - y_{h-L+T}} for \eqn{h < L - 1}, so for a fixed
-\eqn{S} the constraints, with \eqn{y_t - y_{t-1} \ge 0}, \eqn{y_j -
-y_{j-1} \le 0} for \eqn{j \notin J} and \eqn{y_{T-1} - y_{-1} = S}, are
+\eqn{S} the constraints, with \eqn{y_t - y_{t-1} \ge 0}{y_t - y_t-1 >= 0},
+\eqn{y_j -
+y_{j-1} \le 0}{y_j - y_j-1 <= 0} for \eqn{j \notin J}{j not in J} and
+\eqn{y_{T-1} - y_{-1} = S}, are
 all of the form \eqn{y_a - y_b \ge w}{y_a - y_b >= w}: a system of
 difference constraints, feasible exactly when its constraint graph has
 no negative cycle, and then the shortest-path distances from a source

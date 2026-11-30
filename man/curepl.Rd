@@ -19,7 +19,8 @@ curepl(y, mu, x = NULL, z = 2, adj = FALSE)
 }
 \value{
 A data frame of class \code{curepl}, sorted by \code{x}: \code{x}, \code{res},
-\code{cum}, \code{s2} (cumulative squared residuals), \code{sd} (\eqn{\sigma^*}),
+\code{cum}, \code{s2} (cumulative squared residuals), \code{sd}
+(\eqn{\sigma^*}{sigma^(*)}),
 \code{lo}, \code{hi}, \code{out} (\code{cum} outside the limits).
 }
 \description{
@@ -31,17 +32,19 @@ band or drifts steadily, the model's form in that variable is wrong.
 }
 \section{Notation and estimator}{
 
-Observations \eqn{i}, observed \eqn{y_i}, fitted \eqn{\hat\mu_i}, and
+Observations \eqn{i}, observed \eqn{y_i}, fitted \eqn{\hat\mu_i}{mu_hat_i},
+and
 the variable \eqn{x_i} (\code{x}; by default the fitted values). Sort by
 \eqn{x} (ties kept in input order) and let \eqn{r_{(j)} = y_{(j)} -
-\hat\mu_{(j)}}. Then
+\hat\mu_{(j)}}{r_(j) = y_(j) - mu_hat_(j)}. Then
 \deqn{S_j = \sum_{l \le j} r_{(l)},\quad \sigma^2_j = \sum_{l \le j}
   r_{(l)}^2,\quad \sigma^{*2}_j = \sigma^2_j\big(1 - \sigma^2_j /
   \sigma^2_n\big),}{S_j = cumsum(r), s2_j = cumsum(r^2), s2*_j = s2_j (1
   - s2_j / s2_n),}
 and the limits are \eqn{\pm z\,\sigma^*_j}{+- z s*_j} with \eqn{z = 2}
 by default (Lord et al. 2021, eq. 2.25-2.26, after Hauer and Bamfo
-1997): \eqn{\sigma^{*2}_j} is the variance of the cumulative residual
+1997): \eqn{\sigma^{*2}_j}{sigma^(*2)_j} is the variance of the cumulative
+residual
 at \eqn{j} given its value at \eqn{n} (a random walk conditioned to end
 at \eqn{S_n}), estimated with each residual's square as its variance.
 With \code{adj = TRUE} the curve is the cumulative residual less the straight

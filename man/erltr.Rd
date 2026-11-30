@@ -109,7 +109,7 @@ day that repeats.
 
 \section{Relation to other software}{
 
-With constant \eqn{\lambda} and \eqn{s} the result converges to the
+With constant \eqn{\lambda}{lambda} and \eqn{s} the result converges to the
 Erlang C probability of \code{erlq()}. See \code{\link[=erlmap]{erlmap()}} for reliability over
 a grid of sinusoidal arrival patterns.
 }

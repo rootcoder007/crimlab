@@ -49,8 +49,9 @@ one positive number.}
 \value{
 An object of class \code{krrfit}, a list: \code{fit}, \code{pred} (at
 \code{newx}, or \code{NULL}), \code{alpha}, \code{b}, \code{lambda}, \code{df}, \code{rss}, \code{sigma}
-(\eqn{\sqrt{RSS/(n - df)}}), \code{gcv}, \code{grid} (the GCV grid, or \code{NULL}),
-\code{kern}, \code{ksig} (the kernel's \eqn{\sigma}), \code{degree}, \code{x}, \code{y}.
+(\eqn{\sqrt{RSS/(n - df)}}{sqrt(RSS/(n - df))}), \code{gcv}, \code{grid} (the GCV
+grid, or \code{NULL}),
+\code{kern}, \code{ksig} (the kernel's \eqn{\sigma}{sigma}), \code{degree}, \code{x}, \code{y}.
 \code{predict()} returns \eqn{\hat f}{f} at \code{newx}; \code{print()} its
 argument invisibly.
 }
@@ -64,7 +65,8 @@ allows any smooth surface; the linear kernel gives ridge regression.
 }
 \section{Model and estimator}{
 
-Rows \eqn{i = 1, \dots, n}, predictors \eqn{x_i \in R^p}, response
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_i \in R^p}{x_i
+in R^p}, response
 \eqn{y_i}; kernel \eqn{k}: radial \eqn{k(u, v) = \exp(-\sigma \lVert u
 - v \rVert^2)}{k(u, v) = exp(-sigma |u - v|^2)}; ANOVA \eqn{k(u, v) =
 (\sum_{j=1}^p \exp(-\sigma (u_j - v_j)^2))^D}{k(u, v) = (sum_j

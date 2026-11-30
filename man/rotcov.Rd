@@ -49,7 +49,7 @@ named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 A list of class \code{rotcov}: \code{cov}, the officers on duty in each
 of the \eqn{24H} hours; \code{hod}, a data frame by hour of day (\code{hour},
 \code{min}, \code{mean}, \code{max}); \code{how}, the mean cover by hour of week (168
-values); \code{pat}; \code{days} (\eqn{H}); \code{wkh} (\eqn{\bar w}); \code{nsq}
+values); \code{pat}; \code{days} (\eqn{H}); \code{wkh} (\eqn{\bar w}{wbar}); \code{nsq}
 (\eqn{n}); with \code{need}, \code{short} and \code{surp} (staff-hours a week).
 }
 \description{

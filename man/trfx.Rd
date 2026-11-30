@@ -66,7 +66,8 @@ days in the year (366 in a leap year when \code{year} is given, else
   \mathrm{VKT}_i / 10^6,}{VKT = A L D, MVKM = VKT / 1e6,}
 as the MTO metadata defines the exposure of its collision rate
 (collisions per MVKM). The design hour volume is \eqn{\mathrm{DHV} = K
-A} with \eqn{K} the DHV percentage over 100 (the 30th highest hourly
+A}{DHV = K A} with \eqn{K} the DHV percentage over 100 (the 30th highest
+hourly
 volume of the year as a share of AADT), the directional design hour
 volume \eqn{\mathrm{DDHV} = K D A}{DDHV = K D A} with \eqn{D} the
 design-hour directional split over 100 (the peak direction's share of
@@ -75,10 +76,10 @@ the design hour; MTO: "must not be applied to AADT"), the truck volume
 truck percentage, and the seasonal ratios SADT/AADT, SAWDT/AADT and
 WADT/AADT. With \eqn{n_i} collisions over \eqn{y} years (\code{yrs}), the
 rate is \eqn{n_i / (y\,\mathrm{MVKM}_i)}{n / (y MVKM)}. For an
-intersection with total entering vehicles per day \eqn{\mathrm{TEV}_i}
+intersection with total entering vehicles per day \eqn{\mathrm{TEV}_i}{TEV_i}
 (\code{tev}, in place of \code{aadt} and \code{len}), \eqn{\mathrm{MEV}_i =
 \mathrm{TEV}_i\, y\, 365 / 10^6}{MEV = TEV y 365 / 1e6} and the rate
-is \eqn{n_i / \mathrm{MEV}_i} (Highway Safety Manual, chapter 4,
+is \eqn{n_i / \mathrm{MEV}_i}{n_i / MEV_i} (Highway Safety Manual, chapter 4,
 equations 4-2 and 4-3, where the 365 days are fixed).
 }
 
@@ -95,7 +96,7 @@ collisions and the exposure \code{mvkm} (times \code{yrs}).
 
 Errors: an argument not numeric or below 0 (missing values are allowed
 and propagate, as \code{N/A} in the MTO file does); neither \code{aadt} with \code{len}
-nor \code{tev}, or both; lengths that differ; \code{days} not in \link{1, 366}; \code{yrs}
+nor \code{tev}, or both; lengths that differ; \code{days} not in [1, 366]; \code{yrs}
 not positive; \code{year} not whole numbers.
 }
 

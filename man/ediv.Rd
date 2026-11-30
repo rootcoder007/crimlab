@@ -53,7 +53,7 @@ segments.
 \section{Setting and notation}{
 
 Observations \eqn{Z_1, \dots, Z_T}{Z_1..Z_T} in time order (numbers,
-or rows of a matrix), \eqn{|\cdot|} the Euclidean distance, an index
+or rows of a matrix), \eqn{|\cdot|}{|*|} the Euclidean distance, an index
 \eqn{\alpha \in (0, 2)}{alpha in (0, 2)}. For samples \eqn{X} of size
 \eqn{n} and \eqn{Y} of size \eqn{m}
 \deqn{\hat E(X, Y; \alpha) = \frac{2}{nm}\sum_{i,j}|X_i - Y_j|^\alpha -
@@ -62,20 +62,22 @@ or rows of a matrix), \eqn{|\cdot|} the Euclidean distance, an index
   sum_(i<k) |X_i - X_k|^a / choose(n, 2) - sum_(j<k) |Y_j - Y_k|^a /
   choose(m, 2),}
 an estimate of the energy distance, which is 0 exactly when the two
-laws agree (for \eqn{\alpha < 2}), and \eqn{\hat Q = \frac{nm}{n+m}
+laws agree (for \eqn{\alpha < 2}{alpha < 2}), and \eqn{\hat Q =
+\frac{nm}{n+m}
 \hat E}{Q = n m / (n + m) E}.
 }
 
 \section{Estimator}{
 
-In a segment \eqn{a..b} the best split maximises \eqn{\hat Q} of
+In a segment \eqn{a..b} the best split maximises \eqn{\hat Q}{Q_hat} of
 \eqn{X = Z_{a..\tau}}{X = Z_(a..tau)} and \eqn{Y = Z_{\tau+1..\kappa}}{Y
 = Z_(tau+1..kappa)} over \eqn{\tau}{tau} and \eqn{\kappa \le b}{kappa
 <= b}, both segments at least \code{minseg} long. Among the current
-segments the one with the largest \eqn{\hat Q} is split at its
+segments the one with the largest \eqn{\hat Q}{Q_hat} is split at its
 \eqn{\hat\tau}{tau}, provided the permutation p-value
 \eqn{\hat p = (1 + \#\{r : \hat Q^{(r)} \ge \hat Q\})/(R + 1)}{p = (1 +
-#(Q_r >= Q)) / (R + 1)} is at most \code{sig}, where \eqn{\hat Q^{(r)}} is
+#(Q_r >= Q)) / (R + 1)} is at most \code{sig}, where \eqn{\hat
+Q^{(r)}}{Q_hat^((r))} is
 the same maximum (over all segments) after the observations are
 permuted within each current segment. The search stops at the first
 split that is not significant.
@@ -84,8 +86,8 @@ split that is not significant.
 \section{Algorithm}{
 
 The distance matrix once (\eqn{O(T^2)} memory), its column cumulative
-sums for each permutation, and for each \eqn{\tau} the sums over
-\eqn{\kappa} as cumulative sums, so one best split costs
+sums for each permutation, and for each \eqn{\tau}{tau} the sums over
+\eqn{\kappa}{kappa} as cumulative sums, so one best split costs
 \eqn{O(T^2)}; \eqn{O(kRT^2)} in all for \eqn{k} changes. Permutations
 come from the package generator (\code{\link[=cunif]{cunif()}}, from \code{seed}): the same
 seed gives the same result in every language.
@@ -94,7 +96,7 @@ seed gives the same result in every language.
 \section{Assumptions}{
 
 Independent observations within segments (serial dependence inflates
-the statistic and the number of changes); finite \eqn{\alpha}-th
+the statistic and the number of changes); finite \eqn{\alpha}{alpha}-th
 moments. Change places are point estimates; the p-values are those
 of the sequential tests.
 }

@@ -46,7 +46,7 @@ unit are such counts. Every argument is vectorised.
 \strong{Setting and notation.} For a proportion, \eqn{x} is the
 observed value of \eqn{X \sim \mathrm{Bin}(n, p)}{X ~ Bin(n, p)} with
 \eqn{n} fixed and \eqn{p} the estimand; for a count, of
-\eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}
+\eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}{mu}
 the estimand, and with an exposure \eqn{E} (\code{expo}) the rate
 \eqn{\lambda = \mu / E}{lambda = mu / E}, \eqn{E} fixed. The estimate
 \code{est} is \eqn{\hat p \cdot}{p_hat *} \code{per}, \eqn{x}, or
@@ -126,7 +126,7 @@ computed by the same code as those of \code{\link[=svypci]{svypci()}}, at the sa
 proportional to the exposure; the exposure is known without error.
 With overdispersion (clustered events, a rate that varies over the
 exposure) every interval here is too narrow; a count in a period
-chosen because it was high is not a sample from \eqn{\mu} at all.
+chosen because it was high is not a sample from \eqn{\mu}{mu} at all.
 
 An interval describes the uncertainty of a count as a sample of a
 process; it says nothing about why the events happened.

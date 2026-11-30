@@ -29,7 +29,7 @@ hours in a week, 52 for weeks in a year): one whole number from 2.}
 \item{h}{The steps to forecast: one whole number from 1.}
 
 \item{alpha, beta, gamma}{\code{NULL} (estimated) or the smoothing parameter
-of the level, trend and season: one number in \link{0, 1} (\code{alpha} above 0).}
+of the level, trend and season: one number in [0, 1] (\code{alpha} above 0).}
 
 \item{trend}{\code{TRUE} (the default) for a trend term, \code{FALSE} without.}
 
@@ -45,7 +45,8 @@ the caller's random stream is left as it was).}
 A list of class \code{hwfc}: \code{fc}, a data frame (\code{h}, \code{fit}, \code{lo},
 \code{hi}); \code{y}, the series; \code{fit} and \code{res}, the one-step forecasts and
 errors for \eqn{t =
-  m + 1, \dots, n}; \code{coef} (\code{a}, \code{b}, then the seasonal values \code{s1} to
+  m + 1, \dots, n}{t = m + 1, ..., n}; \code{coef} (\code{a}, \code{b}, then the seasonal
+values \code{s1} to
 \code{sm});
 \code{par} (\code{alpha}, \code{beta}, \code{gamma}); \code{sse}; \code{sigma2}; \code{conv}; \code{type},
 \code{per}, \code{level}.
@@ -74,12 +75,13 @@ Additive form, for \eqn{t > m}:
   s_{t-m};}
 multiplicative form: \eqn{\hat y_t = (\ell_{t-1} + b_{t-1}) s_{t-m}}{
 yhat_t = (l_{t-1} + b_{t-1}) s_{t-m}}, with \eqn{y_t / s_{t-m}} and
-\eqn{y_t / \ell_t} in place of the differences. Without a trend
+\eqn{y_t / \ell_t}{y_t / l_t} in place of the differences. Without a trend
 (\code{trend = FALSE}) \eqn{b \equiv 0}{b = 0}. Start values as
 \code{\link[stats:HoltWinters]{stats::HoltWinters()}} takes them: the classical decomposition
 (\code{\link[stats:decompose]{stats::decompose()}}) of the first two periods gives the seasonal
 figure \eqn{s_1, \dots, s_m}{s_1..s_m} and a centred moving-average
-trend, whose least-squares line on \eqn{1, 2, \dots} gives \eqn{\ell_m}
+trend, whose least-squares line on \eqn{1, 2, \dots}{1, 2, ...} gives
+\eqn{\ell_m}{l_m}
 (intercept) and \eqn{b_m} (slope); the recursion runs from \eqn{t = m +
 1}. The criterion is \eqn{\mathrm{SSE} = \sum_{t>m} (y_t - \hat
 y_t)^2}{SSE = sum_{t>m} (y_t - yhat_t)^2}.
@@ -87,7 +89,7 @@ y_t)^2}{SSE = sum_{t>m} (y_t - yhat_t)^2}.
 
 \section{Estimation}{
 
-Parameters given as numbers in \link{0, 1} are fixed; those left \code{NULL} are
+Parameters given as numbers in [0, 1] are fixed; those left \code{NULL} are
 found by minimising the SSE over \eqn{(0, 1)}{(0, 1)} on the logit scale
 with the Nelder-Mead simplex (reflection 1, expansion 2, contraction
 1/2, shrink 1/2; start at \eqn{(0.3, 0.1, 0.1)}, initial steps of 1 on
@@ -140,7 +142,7 @@ and start values are treated as known.
 Errors: \code{nsim} not a whole number from 10 to 1e6; \code{seed} not a whole
 number; \code{y} not finite numbers, or (multiplicative) with a 0; \code{per} not
 a whole number from 2; fewer than \eqn{2m + 2} values; \code{h} not a whole
-number from 1; \code{alpha} not in (0, 1], \code{beta}, \code{gamma} not in \link{0, 1};
+number from 1; \code{alpha} not in (0, 1], \code{beta}, \code{gamma} not in [0, 1];
 \code{level} outside (0, 1).
 }
 

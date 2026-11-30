@@ -48,7 +48,8 @@ the result as the plain list it was before it had a class.
 \details{
 \describe{
 \item{\code{plot.glsmch}}{The simulated match rate against the relative
-change of the means \eqn{\delta}{delta}, with a band of \eqn{\pm 2}
+change of the means \eqn{\delta}{delta}, with a band of \eqn{\pm 2}{+/-
+    2}
 simulation standard errors (\code{rate}, \code{se} of \code{glsmch(sim = )}): the
 type of Figures 18.6-18.10 (Pan et al. 2021). The rate at
 \eqn{\delta = 0}{delta = 0} is the true match rate, elsewhere the

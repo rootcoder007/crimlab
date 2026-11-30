@@ -121,7 +121,8 @@ generations; the best chromosome met (the first of equals) is
 returned. Every draw is from the compiled generator (R's
 Mersenne-Twister, Inversion and Rejection, seeded): the first
 population from \code{seed}, the step after generation \eqn{g = 1, 2,
-\dots} from \code{seed} \eqn{+ g}; R's own random state is not used, so a
+\dots}{g = 1, 2, ...} from \code{seed} \eqn{+ g}; R's own random state is not
+used, so a
 seed gives the same run here and from the command line and every
 binding. \code{gaopt()} calls the step kernel \code{gastep}, which the other
 bindings call the same way.

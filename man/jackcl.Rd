@@ -62,7 +62,7 @@ c_i) p_i(n)}, \eqn{L_i = \sum_n n p_i(n)}{L_i = sum_n n p_i(n)},
 
 Buzen's recursion \eqn{g_m(n) = \sum_{j=0}^{n} f_m(j)\, g_{m-1}(n -
 j)}{g_m(n) = sum_(j = 0..n) f_m(j) g_(m-1)(n - j)}, once over all
-nodes and once leaving out each node in turn; the \eqn{\rho_i} are
+nodes and once leaving out each node in turn; the \eqn{\rho_i}{rho_i} are
 scaled by their largest (which leaves every probability unchanged) and
 the \eqn{f_i} computed in logarithms, so large \eqn{N} does not
 overflow. \eqn{O(k^2 N^2)}.

@@ -93,7 +93,7 @@ rest of its row, and a warning. Sen's interval needs enough periods:
 
 \strong{Notation.} Periods \eqn{t = 1, \dots, n}{t = 1, ..., n} with
 counts \eqn{y_t}, times \eqn{x_t} (1, 2, ... by default) and exposures
-\eqn{e_t}; \eqn{\mu_t} the fitted mean.
+\eqn{e_t}; \eqn{\mu_t}{mu_t} the fitted mean.
 
 \strong{Algorithm.} The Poisson fit by iteratively reweighted least
 squares, the steps and convergence rule of \code{\link[stats:glm]{stats::glm()}}; the exact

@@ -45,7 +45,8 @@ Y_{AC}} (\code{yrs}). For each pair (HSM eq. 9A.2-1 to 9A.2-8)
   a_ijB = (P_iB / P_jB)(Y_BT / Y_BC), a_ijA = (P_iA / P_jA)(Y_AT / Y_AC),
   C_iB = sum_j X_jB a_ijB, C_iA = sum_j X_jA a_ijA,}
 the comparison ratio \eqn{r_i = C_{iA}/C_{iB}}, the expected after
-collisions without treatment \eqn{\hat X_{iA} = X_{iB} r_i}, and
+collisions without treatment \eqn{\hat X_{iA} = X_{iB} r_i}{X_hat_iA = X_iB
+r_i}, and
 (eq. 9A.2-9 to 9A.2-17)
 \deqn{\mathrm{OR}_i = X_{iA}/\hat X_{iA},\quad R_i = \ln \mathrm{OR}_i,
   \quad s_i^2 = \frac{1}{X_{iB}} + \frac{1}{X_{iA}} + \frac{1}{C_{iB}} +
@@ -54,11 +55,14 @@ collisions without treatment \eqn{\hat X_{iA} = X_{iB} r_i}, and
 \deqn{R = \frac{\sum_i w_i R_i}{\sum_i w_i},\quad \mathrm{OR} = e^R,\quad
   \mathrm{SE} = 100\,\frac{\mathrm{OR}}{\sqrt{\sum_i w_i}},}{R = sum(w R)
   / sum(w), OR = exp(R), SE = 100 OR / sqrt(sum w),}
-and the safety effectiveness \eqn{100(1 - \mathrm{OR})} per cent (the
+and the safety effectiveness \eqn{100(1 - \mathrm{OR})}{100(1 - OR)} per
+cent (the
 manual's eq. 9A.2-16 prints \eqn{1 - R}; its sample problem computes
-\eqn{1 - \mathrm{OR}}, as here). SE is the delta-method standard error
+\eqn{1 - \mathrm{OR}}{1 - OR}, as here). SE is the delta-method standard
+error
 of \eqn{100\,e^R}{100 exp(R)}. \code{z} is effectiveness / SE; the manual
-calls \eqn{|z| \ge 1.7} significant at about 90 per cent and \eqn{\ge 2}
+calls \eqn{|z| \ge 1.7}{|z| >= 1.7} significant at about 90 per cent and
+\eqn{\ge 2}{>= 2}
 at about 95 per cent. The interval of OR is \eqn{\exp(R \pm
 z_{1-\alpha/2} / \sqrt{\sum w_i})}{exp(R +- z / sqrt(sum w))} (normal on
 the log scale; not in the manual).

@@ -29,7 +29,7 @@ numbers from 0.}
 
 \item{order}{The ARIMA orders \code{c(p, d, q)} of the noise.}
 
-\item{mean}{\code{TRUE} to fit \eqn{\mu} (default when \code{d} is 0).}
+\item{mean}{\code{TRUE} to fit \eqn{\mu}{mu} (default when \code{d} is 0).}
 
 \item{xnew}{\code{NULL}, or the inputs of the periods to forecast (a row
 per period; with no inputs, \code{matrix(0, h, 0)} for \code{h} periods).}
@@ -88,7 +88,7 @@ delta_1 B - ... - delta_r B^r} (Box, Jenkins and Reinsel 2008,
 Chapters 11-13), \eqn{\phi(B) = 1 - \phi_1 B - \dots}{phi(B) = 1 -
 phi_1 B - ...}, \eqn{\theta(B) = 1 + \theta_1 B + \dots}{theta(B) = 1 +
 theta_1 B + ...} (the sign of \code{\link[stats:arima]{stats::arima()}}), \eqn{a_t} white noise
-of variance \eqn{\sigma^2}{s2}, and \eqn{\mu} present only when
+of variance \eqn{\sigma^2}{s2}, and \eqn{\mu}{mu} present only when
 \eqn{d = 0}. The effect of input \eqn{k},
 \eqn{u_{k,t} = \sum_i \delta_{k,i} u_{k,t-i} + \omega_{k,0} x_{k,t-b}
 - \sum_j \omega_{k,j} x_{k,t-b-j}}{u_kt = sum_i delta_ki u_k(t-i) +
@@ -111,14 +111,14 @@ squares; \code{z} and \code{p} are the Wald statistics against 0 (normal).
 Forecasts given future inputs \code{xnew} continue the effect recursion
 and the ARIMA noise with future \eqn{a} = 0; their standard errors
 are \eqn{\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}}{s sqrt(sum_(j<h)
-psi_j^2)} with \eqn{\psi} the weights of \eqn{\theta(B)/(\phi(B)
+psi_j^2)} with \eqn{\psi}{psi} the weights of \eqn{\theta(B)/(\phi(B)
 \nabla^d)}{theta(B) / (phi(B) nabla^d)} (input coefficients taken as
 known).
 }
 
 \section{Algorithm}{
 
-Starting values: \eqn{\omega_{k,0}}{omega_k0} and \eqn{\mu} from
+Starting values: \eqn{\omega_{k,0}}{omega_k0} and \eqn{\mu}{mu} from
 least squares of \eqn{\nabla^d y_t}{nabla^d y_t} on the differenced
 delayed inputs, every other parameter 0. The Nelder-Mead search of
 \code{hwfc()} (tolerance \eqn{10^{-10}}, at most 5000 evaluations)
