@@ -87,8 +87,9 @@ while IFS="$tab" read -r f j w; do
 done < "$here/testf.tsv"
 # mtord: the file's text in place of its path (the WebAssembly build has no
 # file system) gives what the path gives
-t=$(awk 'BEGIN { printf "\"" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\r/, "\\r");
-  printf "%s%s", (NR > 1 ? "\\n" : ""), $0 } END { printf "\\n\"" }' vp/mtosamp.csv)
+# (the escapes by sed: the awk of busybox takes "\\\"" in gsub() for a bare quote)
+t=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e "s/$cr/\\\\r/g" vp/mtosamp.csv |
+  awk 'BEGIN { printf "\"" } { printf "%s%s", (NR > 1 ? "\\n" : ""), $0 } END { printf "\\n\"" }')
 eq "mtord text" "$(printf '{"text":%s}' "$t" | "$cf" mtord -j -f -)" "$("$cf" mtord -j --file vp/mtosamp.csv)"
 cd "$od" || exit 2
 # cartr: a row with a missing y is dropped, and the result says so
