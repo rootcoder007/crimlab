@@ -76,7 +76,7 @@
 #'   0 otherwise.
 #' @param x The names of the numeric attribute columns.
 #' @param case The name of the column identifying the case.
-#' @param level The confidence level of the intervals.
+#' @inheritParams ppmlfe
 #' @param tol,maxit The convergence tolerance and the most Newton steps.
 #' @return A list of class `clgt`: `coef` (a data frame: `term`, `est`,
 #'   `se`, `z`, `p`, `or`, `lo`, `hi`), `vcov`, `ll`, `ll0`, `rho2`,
@@ -122,6 +122,15 @@ clgt <- function(data, y, x, case, level = 0.95, tol = 1e-10, maxit = 100) {
   .clgt2(data, y, x, case, level, tol, maxit, f)
 }
 
+#' @export
+print.clgt <- function(x, ...) {
+  cat("Conditional logit: ", x$ncase, " cases, ", x$nobs,
+      " alternatives; log likelihood ", format(x$ll, digits = 6),
+      ", rho2 ", format(x$rho2, digits = 4), "\n", sep = "")
+  print(x$coef, row.names = FALSE, digits = 4)
+  invisible(x)
+}
+
 #' clgt() from here on, split off to keep it short.
 #' @noRd
 .clgt2 <- function(data, y, x, case, level, tol, maxit, f) {
@@ -143,13 +152,4 @@ clgt <- function(data, y, x, case, level = 0.95, tol = 1e-10, maxit = 100) {
     warning("clgt: no convergence in ", r$iter, " steps.", call. = FALSE)
   }
   r
-}
-
-#' @export
-print.clgt <- function(x, ...) {
-  cat("Conditional logit: ", x$ncase, " cases, ", x$nobs,
-      " alternatives; log likelihood ", format(x$ll, digits = 6),
-      ", rho2 ", format(x$rho2, digits = 4), "\n", sep = "")
-  print(x$coef, row.names = FALSE, digits = 4)
-  invisible(x)
 }

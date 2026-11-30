@@ -89,6 +89,47 @@ fluidq <- function(tb, lam, mu) {
   .fluidq2(tb, lam, mu, m, tt, qq, q, tot, clr)
 }
 
+#' @export
+print.fluidq <- function(x, ...) {
+  cat("fluidq: ", x$n, " arrivals; total delay ", format(x$tot, digits = 6),
+      ", mean ", format(x$mean, digits = 4), "; longest queue ",
+      format(x$qmax, digits = 4), " at ", format(x$tmax, digits = 4),
+      "; clears at ", if (is.na(x$clear)) "-" else
+        format(x$clear, digits = 4), "\n", sep = "")
+  invisible(x)
+}
+
+#' @rdname fluidq
+#' @param pal A palette name for the colours, for `plot.fluidq()`.
+#' @param main The title (default a description), for `plot.fluidq()`.
+#' @param ... Graphical parameters passed to `plot()`, for `plot.fluidq()`.
+#' @param x A `fluidq` result.
+#' @param col Two colours: arrivals and departures.
+#' @details `plot()` draws the cumulative arrival curve \eqn{A(t)} and
+#'   departure curve \eqn{D(t)} against time with the queue between them
+#'   shaded (the area is the total delay), as in Shortle et al. (2018)
+#'   Figures 8.8 and 8.9; it returns the path it drew.
+#' @export
+plot.fluidq <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "fluidq", "path")
+  fn <- "fluidq"
+  p <- x[["path"]]
+  cl <- .pcols(2L, col, pal, fn)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::plot(range(p$t), range(0, p$a), type = "n", xlab = "Time",
+                 ylab = "Cumulative number", ...)
+  graphics::polygon(c(p$t, rev(p$t)), c(p$a, rev(p$d)), border = NA,
+                    col = grDevices::adjustcolor(cl[1], alpha.f = 0.2))
+  graphics::lines(p$t, p$a, col = cl[1], lwd = 2)
+  graphics::lines(p$t, p$d, col = cl[2], lwd = 2, lty = 2)
+  graphics::legend("topleft", c("A(t) arrivals", "D(t) departures"),
+                   col = cl, lwd = 2, lty = 1:2, bty = "n")
+  graphics::title(main = .pmain(main, "Fluid queue", fn), font.main = 2,
+                  cex.main = 1.05)
+  invisible(p)
+}
+
 #' fluidq() from here on, split off to keep it short.
 #' @noRd
 .fluidq2 <- function(tb, lam, mu, m, tt, qq, q, tot, clr) {
@@ -121,45 +162,4 @@ fluidq <- function(tb, lam, mu) {
                  qmax = qq[i], tmax = tt[i], clear = clr, qend = q,
                  n = n),
             class = "fluidq")
-}
-
-#' @export
-print.fluidq <- function(x, ...) {
-  cat("fluidq: ", x$n, " arrivals; total delay ", format(x$tot, digits = 6),
-      ", mean ", format(x$mean, digits = 4), "; longest queue ",
-      format(x$qmax, digits = 4), " at ", format(x$tmax, digits = 4),
-      "; clears at ", if (is.na(x$clear)) "-" else
-        format(x$clear, digits = 4), "\n", sep = "")
-  invisible(x)
-}
-
-#' @rdname fluidq
-#' @param x A `fluidq` result.
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
-#' @param col Two colours: arrivals and departures.
-#' @param pal A palette name for the colours.
-#' @details `plot()` draws the cumulative arrival curve \eqn{A(t)} and
-#'   departure curve \eqn{D(t)} against time with the queue between them
-#'   shaded (the area is the total delay), as in Shortle et al. (2018)
-#'   Figures 8.8 and 8.9; it returns the path it drew.
-#' @export
-plot.fluidq <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "fluidq", "path")
-  fn <- "fluidq"
-  p <- x[["path"]]
-  cl <- .pcols(2L, col, pal, fn)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  graphics::plot(range(p$t), range(0, p$a), type = "n", xlab = "Time",
-                 ylab = "Cumulative number", ...)
-  graphics::polygon(c(p$t, rev(p$t)), c(p$a, rev(p$d)), border = NA,
-                    col = grDevices::adjustcolor(cl[1], alpha.f = 0.2))
-  graphics::lines(p$t, p$a, col = cl[1], lwd = 2)
-  graphics::lines(p$t, p$d, col = cl[2], lwd = 2, lty = 2)
-  graphics::legend("topleft", c("A(t) arrivals", "D(t) departures"),
-                   col = cl, lwd = 2, lty = 1:2, bty = "n")
-  graphics::title(main = .pmain(main, "Fluid queue", fn), font.main = 2,
-                  cex.main = 1.05)
-  invisible(p)
 }

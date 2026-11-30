@@ -25,9 +25,9 @@
 #' @param level The probability of the pointwise bands.
 #' @param object A `gamfit` object (for `predict()`).
 #' @param type For `predict()`: `"response"` or `"link"`.
-#' @param digits Significant digits printed.
+#' @inheritParams cnfprd
 #' @param main,col,pal Title, colours and palette of the plot.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @section Model and penalty:
 #' Column \eqn{j} has the cubic B-spline basis \eqn{B_j} on `nseg` equal
 #' segments of its range (as [splfit()] with `type = "ps"`), and the
@@ -138,6 +138,56 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
   .gamfit2(x, y, fam, nseg, lambda, w, newx, level, fn)
 }
 
+#' @rdname gamfit
+#' @export
+predict.gamfit <- function(object, newx, type = c("response", "link"),
+                           ...) {
+  fn <- "predict.gamfit"
+  type <- .ckmarg("type", fn)
+  rg <- rbind(vapply(object$bs, `[[`, 0, "lo"),
+              vapply(object$bs, `[[`, 0, "hi"))
+  Z <- .gamchk(object$xi, newx, rg, fn)
+  r <- .l2k("gamfit", list(mdl = object$mdl, newx = Z))
+  if (type == "link") r$eta else r$pred
+}
+
+
+#' @rdname gamfit
+#' @export
+print.gamfit <- function(x, digits = 4L, ...) {
+  cat("Additive model (", x$fam, "), P-splines; GCV ",
+      format(x$gcv, digits = digits), ", deviance ",
+      format(x$dev, digits = digits), "\n", sep = "")
+  print(data.frame(edf = x$edf[-1L], lambda = x$lambda), digits = digits)
+  invisible(x)
+}
+
+#' @rdname gamfit
+#' @export
+plot.gamfit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
+  .pck(x, "gamfit", c("bs", "coef", "V"))
+  cl <- .pcols(1L, col, pal)
+  p <- length(x$bs)
+  op <- if (p > 1L) .ppanels(p) else .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  z <- stats::qnorm((1 + x$level) / 2)
+  for (j in seq_len(p)) {
+    b <- x$bs[[j]]
+    g <- seq(b$lo, b$hi, length.out = 101L)
+    D <- .ebbsp(g, b$lo, b$hi, b$nseg) %*% b$Z
+    i <- x$ix[[j]]
+    fj <- drop(D %*% x$coef[i])
+    se <- sqrt(pmax(rowSums((D %*% x$V[i, i]) * D), 0))
+    .pfrm(range(g), .prange(fj - z * se, fj + z * se),
+          .pmain(main, x$xi$nm[j]), x$xi$nm[j], paste0("f(", x$xi$nm[j], ")"))
+    graphics::lines(g, fj + z * se, lty = 2, col = cl)
+    graphics::lines(g, fj - z * se, lty = 2, col = cl)
+    graphics::lines(g, fj, lwd = 2)
+    graphics::rug(b$v)
+  }
+  invisible(x)
+}
+
 #' gamfit() from here on, split off to keep it short.
 #' @noRd
 .gamfit2 <- function(x, y, fam, nseg, lambda, w, newx, level, fn) {
@@ -145,16 +195,7 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
   X0 <- xi$x
   n <- nrow(X0)
   p <- ncol(X0)
-  y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
-  if (length(y) != n) {
-    .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
-  }
-  if (fam == "binomial" && !all(y %in% c(0, 1))) {
-    .ckstop(fn, "`y` must be 0 or 1")
-  }
-  if (fam == "poisson" && any(y < 0 | y != round(y))) {
-    .ckstop(fn, "`y` must be counts, whole numbers from 0")
-  }
+  y <- .gamy(y, fam, n, fn)
   w <- if (is.null(w)) {
     rep(1, n)
   } else {
@@ -214,52 +255,19 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
   Z
 }
 
-#' @rdname gamfit
-#' @export
-predict.gamfit <- function(object, newx, type = c("response", "link"),
-                           ...) {
-  fn <- "predict.gamfit"
-  type <- .ckmarg("type", fn)
-  rg <- rbind(vapply(object$bs, `[[`, 0, "lo"),
-              vapply(object$bs, `[[`, 0, "hi"))
-  Z <- .gamchk(object$xi, newx, rg, fn)
-  r <- .l2k("gamfit", list(mdl = object$mdl, newx = Z))
-  if (type == "link") r$eta else r$pred
-}
-
-
-#' @rdname gamfit
-#' @export
-print.gamfit <- function(x, digits = 4L, ...) {
-  cat("Additive model (", x$fam, "), P-splines; GCV ",
-      format(x$gcv, digits = digits), ", deviance ",
-      format(x$dev, digits = digits), "\n", sep = "")
-  print(data.frame(edf = x$edf[-1L], lambda = x$lambda), digits = digits)
-  invisible(x)
-}
-
-#' @rdname gamfit
-#' @export
-plot.gamfit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
-  .pck(x, "gamfit", c("bs", "coef", "V"))
-  cl <- .pcols(1L, col, pal)
-  p <- length(x$bs)
-  op <- if (p > 1L) .ppanels(p) else .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  z <- stats::qnorm((1 + x$level) / 2)
-  for (j in seq_len(p)) {
-    b <- x$bs[[j]]
-    g <- seq(b$lo, b$hi, length.out = 101L)
-    D <- .ebbsp(g, b$lo, b$hi, b$nseg) %*% b$Z
-    i <- x$ix[[j]]
-    fj <- drop(D %*% x$coef[i])
-    se <- sqrt(pmax(rowSums((D %*% x$V[i, i]) * D), 0))
-    .pfrm(range(g), .prange(fj - z * se, fj + z * se),
-          .pmain(main, x$xi$nm[j]), x$xi$nm[j], paste0("f(", x$xi$nm[j], ")"))
-    graphics::lines(g, fj + z * se, lty = 2, col = cl)
-    graphics::lines(g, fj - z * se, lty = 2, col = cl)
-    graphics::lines(g, fj, lwd = 2)
-    graphics::rug(b$v)
+#' The outcome of gamfit(): n numbers, 0 or 1 for binomial, counts for
+#' Poisson.
+#' @noRd
+.gamy <- function(y, fam, n, fn) {
+  y <- as.numeric(.cknum(y, "y", fn, scalar = FALSE))
+  if (length(y) != n) {
+    .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
   }
-  invisible(x)
+  if (fam == "binomial" && !all(y %in% c(0, 1))) {
+    .ckstop(fn, "`y` must be 0 or 1")
+  }
+  if (fam == "poisson" && any(y < 0 | y != round(y))) {
+    .ckstop(fn, "`y` must be counts, whole numbers from 0")
+  }
+  y
 }

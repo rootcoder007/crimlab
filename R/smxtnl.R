@@ -30,8 +30,7 @@
 #'   paper, section 5).
 #' @param npole The most poles of one tunnelling step (10: Groenen 1993,
 #'   p. 79).
-#' @param w `NULL`, or a symmetric matrix of non-negative weights
-#'   \eqn{w_{ij}}{w_ij} (0: missing).
+#' @inheritParams smxcmp
 #' @details
 #' \strong{Notation.} Objects \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n};
 #' \eqn{X}{X} an \eqn{n \times}{n x} `ndim` configuration;
@@ -226,8 +225,8 @@ print.smxtnl <- function(x, ...) {
 #'
 #' @param x A [smxtnl()] result with at least one tunnelling step.
 #' @param which `"slice"` or `"major"`.
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
 #' @examples
 #' D <- matrix(1 / sqrt(6), 4, 4)
@@ -390,8 +389,8 @@ smxtun <- function(D, X, lambda = 1 / seq(1.5, 10, by = 0.5),
 #'
 #' @param x A [smxtun()] result.
 #' @param theta,phi Viewing angles of [graphics::persp()].
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
 #' @examples
 #' g <- as.matrix(expand.grid(1:3, 1:3))
@@ -405,9 +404,13 @@ plot.smxtun <- function(x, theta = 40, phi = 25, ..., main = NULL) {
   op <- .ppar(mar = c(0.5, 0.5, 2.5, 0.5))
   on.exit(graphics::par(op), add = TRUE)
   o <- order(x$x)
+  # persp() refuses a flat surface: every cell the same count of iterations
+  zl <- range(x$z, finite = TRUE)
+  if (zl[1] == zl[2]) zl <- zl + c(-1, 1)
   graphics::persp(x$x[o], x$y, x$z[o, , drop = FALSE], theta = theta,
-                  phi = phi, xlab = "pole strength", ylab = "pole width",
-                  zlab = "iterations", ticktype = "detailed",
+                  phi = phi, zlim = zl, xlab = "pole strength",
+                  ylab = "pole width", zlab = "iterations",
+                  ticktype = "detailed",
                   main = .pmain(main, "Iterations of the tunnelling step"))
   invisible(x)
 }

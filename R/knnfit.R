@@ -20,8 +20,8 @@
 #'   class labels (as the command line and Python do by default for codes);
 #'   or `"numeric"` (which needs a numeric `y`).
 #' @param object A `knnfit` object.
-#' @param digits Significant digits printed.
-#' @param ... Not used.
+#' @inheritParams cnfprd
+#' @inheritParams adlas
 #' @section Estimator:
 #' With \eqn{d(u, v) = \lVert u - v \rVert_2}{d(u, v) = ||u - v||} on the
 #' (standardised) columns and \eqn{N_k(u)} the rows of `x` whose distance
@@ -116,6 +116,34 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL, task = NULL) {
   .knnfit2(xi, lev, r, o)
 }
 
+#' @rdname knnfit
+#' @export
+predict.knnfit <- function(object, newx, ...) {
+  Z <- .lrnnew(newx, object$xi, "predict.knnfit")
+  r <- .l2k("knnfit", list(mdl = object$mdl, newx = Z))
+  if (!length(object$lev)) {
+    return(r$pred)
+  }
+  list(class = .l2fac(r$class, object$lev),
+       prob = .l2pm(r$prob, object$lev))
+}
+
+
+#' @rdname knnfit
+#' @export
+print.knnfit <- function(x, digits = 4L, ...) {
+  cat("Nearest neighbours: k =", x$k, "of", nrow(x$x), "rows\n")
+  if (x$task == "numeric") {
+    cat("Leave-one-out mean squared error:", format(x$mse, digits = digits),
+        "\n")
+  } else {
+    cat("Leave-one-out error:",
+        format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n")
+    print(x$conf)
+  }
+  invisible(x)
+}
+
 #' knnfit(): the outcome read as classes or numbers by `task`.
 #' @noRd
 .knnfity <- function(y, n, task, fn) {
@@ -145,32 +173,4 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL, task = NULL) {
   o$mdl <- .l2nm(r$mdl, xi$nm, lev)
   class(o) <- "knnfit"
   o
-}
-
-#' @rdname knnfit
-#' @export
-predict.knnfit <- function(object, newx, ...) {
-  Z <- .lrnnew(newx, object$xi, "predict.knnfit")
-  r <- .l2k("knnfit", list(mdl = object$mdl, newx = Z))
-  if (!length(object$lev)) {
-    return(r$pred)
-  }
-  list(class = .l2fac(r$class, object$lev),
-       prob = .l2pm(r$prob, object$lev))
-}
-
-
-#' @rdname knnfit
-#' @export
-print.knnfit <- function(x, digits = 4L, ...) {
-  cat("Nearest neighbours: k =", x$k, "of", nrow(x$x), "rows\n")
-  if (x$task == "numeric") {
-    cat("Leave-one-out mean squared error:", format(x$mse, digits = digits),
-        "\n")
-  } else {
-    cat("Leave-one-out error:",
-        format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n")
-    print(x$conf)
-  }
-  invisible(x)
 }

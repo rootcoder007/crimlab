@@ -74,7 +74,7 @@
 #' @param ord With `mod`: 1 (main effects) or 2 (and two-way
 #'   interactions).
 #' @param method `"fixed"` or `"dl"` (random effects; needs `se`).
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @param lab `NULL`, or a label per study for the plot.
 #' @return A list of class `pmeta`: `pool`, a data frame of one row: `est`,
 #'   `se`, `lo`, `hi`, `stat`, `p` (the pooled mean without moderators);
@@ -145,6 +145,38 @@ pmeta <- function(y, se = NULL, w = NULL, mod = NULL, ord = 1,
   ord <- .cknum(ord, "ord", fn, min = 1, max = 2, whole = TRUE)
   d <- .pmdes(mod, ord, k, fn)
   .pmeta2(y, se, method, level, lab, fn, k, v, d)
+}
+
+#' @rdname pmeta
+#' @param main,col,pal The title, colours and palette, as for the package's
+#'   other plots, for `plot.pmeta()`.
+#' @param ... Further graphical arguments, for `plot.pmeta()`.
+#' @param x A `pmeta` result.
+#' @export
+plot.pmeta <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "pmeta", c("pool", "y", "w"))
+  k <- length(x$y)
+  lb <- if (is.null(x$lab)) as.character(seq_len(k)) else as.character(x$lab)
+  z <- stats::qnorm((1 + x$level) / 2)
+  lo <- if (is.null(x$se)) x$y else x$y - z * x$se
+  hi <- if (is.null(x$se)) x$y else x$y + z * x$se
+  pl <- x$pool
+  cl <- .pcols(2L, col, pal)
+  op <- .ppar(mar = c(4.2, .plmar(c(lb, "Pooled")), 3, 1))
+  on.exit(graphics::par(op), add = TRUE)
+  yy <- c(rev(seq_len(k)) + 1, 0)
+  .pfrm(.prange(lo, hi, pl$lo, pl$hi), c(-0.6, k + 1.6),
+        .pmain(main, "Forest plot"), "Estimate", "", yaxt = "n", ...)
+  graphics::axis(2, at = yy, labels = c(lb, "Pooled"), tick = FALSE, las = 1)
+  graphics::abline(v = pl$est, lty = 3, col = "#636363")
+  graphics::segments(lo, yy[seq_len(k)], hi, yy[seq_len(k)], col = cl[1L])
+  cx <- sqrt(x$w / max(x$w)) * 1.6
+  graphics::points(x$y, yy[seq_len(k)], pch = 15, cex = cx, col = cl[1L])
+  graphics::polygon(c(pl$lo, pl$est, pl$hi, pl$est), c(0, 0.3, 0, -0.3),
+                    col = cl[2L], border = NA)
+  invisible(data.frame(label = c(lb, "Pooled"), est = c(x$y, pl$est),
+                       lo = c(lo, pl$lo), hi = c(hi, pl$hi),
+                       stringsAsFactors = FALSE))
 }
 
 #' pmeta() from here on, split off to keep it short.
@@ -281,36 +313,4 @@ pmeta <- function(y, se = NULL, w = NULL, mod = NULL, ord = 1,
                              ms = s2, stat = NA_real_, p = NA_real_))
   }
   a
-}
-
-#' @rdname pmeta
-#' @param x A `pmeta` result.
-#' @param ... Further graphical arguments.
-#' @param main,col,pal The title, colours and palette, as for the package's
-#'   other plots.
-#' @export
-plot.pmeta <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "pmeta", c("pool", "y", "w"))
-  k <- length(x$y)
-  lb <- if (is.null(x$lab)) as.character(seq_len(k)) else as.character(x$lab)
-  z <- stats::qnorm((1 + x$level) / 2)
-  lo <- if (is.null(x$se)) x$y else x$y - z * x$se
-  hi <- if (is.null(x$se)) x$y else x$y + z * x$se
-  pl <- x$pool
-  cl <- .pcols(2L, col, pal)
-  op <- .ppar(mar = c(4.2, .plmar(c(lb, "Pooled")), 3, 1))
-  on.exit(graphics::par(op), add = TRUE)
-  yy <- c(rev(seq_len(k)) + 1, 0)
-  .pfrm(.prange(lo, hi, pl$lo, pl$hi), c(-0.6, k + 1.6),
-        .pmain(main, "Forest plot"), "Estimate", "", yaxt = "n", ...)
-  graphics::axis(2, at = yy, labels = c(lb, "Pooled"), tick = FALSE, las = 1)
-  graphics::abline(v = pl$est, lty = 3, col = "#636363")
-  graphics::segments(lo, yy[seq_len(k)], hi, yy[seq_len(k)], col = cl[1L])
-  cx <- sqrt(x$w / max(x$w)) * 1.6
-  graphics::points(x$y, yy[seq_len(k)], pch = 15, cex = cx, col = cl[1L])
-  graphics::polygon(c(pl$lo, pl$est, pl$hi, pl$est), c(0, 0.3, 0, -0.3),
-                    col = cl[2L], border = NA)
-  invisible(data.frame(label = c(lb, "Pooled"), est = c(x$y, pl$est),
-                       lo = c(lo, pl$lo), hi = c(hi, pl$hi),
-                       stringsAsFactors = FALSE))
 }

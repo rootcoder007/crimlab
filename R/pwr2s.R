@@ -152,6 +152,31 @@ pwr2s <- function(delta, sd, n1 = NULL, n2 = n1, alpha = 0.05, power = NULL,
   structure(r, class = c("pwr2s", "data.frame"), alt = alt, test = test)
 }
 
+#' @rdname pwr2s
+#' @param main,col,pal The title, colours and palette, as for the package's
+#'   other plots, for `plot.pwr2s()`.
+#' @param ... Further graphical arguments, for `plot.pwr2s()`.
+#' @param x A `pwr2s` result.
+#' @export
+plot.pwr2s <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "pwr2s", c("delta", "alpha", "power"))
+  alt <- attr(x, "alt")
+  test <- attr(x, "test")
+  se <- x$se[1L]
+  m <- max(4 * se, 1.2 * abs(x$delta))
+  dg <- seq(if (alt == "greater") 0 else -m, if (alt == "less") 0 else m,
+            length.out = 201L)
+  av <- unique(x$alpha)
+  ys <- lapply(av, function(a) {
+    .p2pw(dg, x$sd[1L], x$n1[1L], x$n2[1L], a, alt, test)$pw
+  })
+  names(ys) <- paste("alpha =", format(av))
+  d <- .plines(dg, ys, .pmain(main, "Power against the true difference"),
+               "True difference", "Power", col, pal, type = "l",
+               where = "bottomright", vref = unique(x$delta), ...)
+  invisible(d)
+}
+
 #' Power of the z or t test at delta: se, critical value, power.
 #' @noRd
 .p2pw <- function(d, sd, n1, n2, a, alt, test) {
@@ -190,29 +215,4 @@ pwr2s <- function(delta, sd, n1 = NULL, n2 = n1, alpha = 0.05, power = NULL,
     if (f(m)) hi <- m else lo <- m
   }
   c(hi, max(1, ceiling(r * hi)))
-}
-
-#' @rdname pwr2s
-#' @param x A `pwr2s` result.
-#' @param ... Further graphical arguments.
-#' @param main,col,pal The title, colours and palette, as for the package's
-#'   other plots.
-#' @export
-plot.pwr2s <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "pwr2s", c("delta", "alpha", "power"))
-  alt <- attr(x, "alt")
-  test <- attr(x, "test")
-  se <- x$se[1L]
-  m <- max(4 * se, 1.2 * abs(x$delta))
-  dg <- seq(if (alt == "greater") 0 else -m, if (alt == "less") 0 else m,
-            length.out = 201L)
-  av <- unique(x$alpha)
-  ys <- lapply(av, function(a) {
-    .p2pw(dg, x$sd[1L], x$n1[1L], x$n2[1L], a, alt, test)$pw
-  })
-  names(ys) <- paste("alpha =", format(av))
-  d <- .plines(dg, ys, .pmain(main, "Power against the true difference"),
-               "True difference", "Power", col, pal, type = "l",
-               where = "bottomright", vref = unique(x$delta), ...)
-  invisible(d)
 }

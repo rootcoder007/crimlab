@@ -44,7 +44,7 @@
 #' @param grp `NULL` (one station), or the station of each row: labels
 #'   (the `key` of [mtord()]).
 #' @param h `NULL`, or the years to forecast: numbers.
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @return A list of class `trfgr`: `tab`, a data frame with a row per
 #'   station (`grp`, `n`, `y0`, `y1`, `b`, `se`, `gr`, `lo`, `hi`, `cagr`,
 #'   `miss`); `dat`, the data used (`grp`, `year`, `aadt`); with `h`, `fc`
@@ -75,6 +75,13 @@ trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {
   .trfgr2(h, level, fn, a, y, g, lev, rows, fc)
 }
 
+#' @export
+print.trfgr <- function(x, ...) {
+  cat("trfgr: growth of", nrow(x[["tab"]]), "stations\n")
+  print(format(x[["tab"]], digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
 #' trfgr() from here on, split off to keep it short.
 #' @noRd
 .trfgr2 <- function(h, level, fn, a, y, g, lev, rows, fc) {
@@ -89,33 +96,9 @@ trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {
                     hi = NA_real_, cagr = NA_real_, miss = length(i) - n,
                     stringsAsFactors = FALSE)
     if (n >= 2) {
-      t <- y[ok]
-      z <- log(a[ok])
-      tb <- mean(t)
-      stt <- sum((t - tb)^2)
-      b <- sum((t - tb) * (z - mean(z))) / stt
-      a0 <- mean(z) - b * tb
-      r$y0 <- t[1L]
-      r$y1 <- t[n]
-      r$b <- b
-      r$gr <- exp(b) - 1
-      r$cagr <- (a[ok[n]] / a[ok[1L]])^(1 / (t[n] - t[1L])) - 1
-      s <- NA_real_
-      q <- NA_real_
-      if (n >= 3) {
-        s <- sqrt(sum((z - a0 - b * t)^2) / (n - 2))
-        q <- stats::qt(1 - (1 - level) / 2, n - 2)
-        r$se <- s / sqrt(stt)
-        r$lo <- exp(b - q * r$se) - 1
-        r$hi <- exp(b + q * r$se) - 1
-      }
-      if (!is.null(h)) {
-        f <- a0 + b * h
-        e <- q * s * sqrt(1 + 1 / n + (h - tb)^2 / stt)
-        fc[[u]] <- data.frame(grp = u, year = h, fit = exp(f),
-                              lo = exp(f - e), hi = exp(f + e),
-                              stringsAsFactors = FALSE)
-      }
+      f <- .trfgr1(r, a, y, ok, h, level, u)
+      r <- f$r
+      if (!is.null(f$fc)) fc[[u]] <- f$fc
     }
     rows[[u]] <- r
   }
@@ -131,9 +114,37 @@ trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {
   structure(out, class = "trfgr")
 }
 
-#' @export
-print.trfgr <- function(x, ...) {
-  cat("trfgr: growth of", nrow(x[["tab"]]), "stations\n")
-  print(format(x[["tab"]], digits = 4), row.names = FALSE)
-  invisible(x)
+#' .trfgr2() for one station of n >= 2 years: the log-linear growth, its
+#' interval (n >= 3) and the forecasts at h.
+#' @noRd
+.trfgr1 <- function(r, a, y, ok, h, level, u) {
+  n <- length(ok)
+  t <- y[ok]
+  z <- log(a[ok])
+  tb <- mean(t)
+  stt <- sum((t - tb)^2)
+  b <- sum((t - tb) * (z - mean(z))) / stt
+  a0 <- mean(z) - b * tb
+  r$y0 <- t[1L]
+  r$y1 <- t[n]
+  r$b <- b
+  r$gr <- exp(b) - 1
+  r$cagr <- (a[ok[n]] / a[ok[1L]])^(1 / (t[n] - t[1L])) - 1
+  s <- NA_real_
+  q <- NA_real_
+  if (n >= 3) {
+    s <- sqrt(sum((z - a0 - b * t)^2) / (n - 2))
+    q <- stats::qt(1 - (1 - level) / 2, n - 2)
+    r$se <- s / sqrt(stt)
+    r$lo <- exp(b - q * r$se) - 1
+    r$hi <- exp(b + q * r$se) - 1
+  }
+  fc <- NULL
+  if (!is.null(h)) {
+    f <- a0 + b * h
+    e <- q * s * sqrt(1 + 1 / n + (h - tb)^2 / stt)
+    fc <- data.frame(grp = u, year = h, fit = exp(f), lo = exp(f - e),
+                     hi = exp(f + e), stringsAsFactors = FALSE)
+  }
+  list(r = r, fc = fc)
 }

@@ -166,7 +166,7 @@
 #' @param lbar,ra With `lam` `NULL`: the mean rate (above 0) and the
 #'   relative amplitude (from 0 to 1) of the sinusoid.
 #' @param mu The service rate: one number above 0 (per unit of `cyc`).
-#' @param tgt The target probability of delay: one number in (0, 1).
+#' @param tgt The target probability that a call waits: one number in (0, 1).
 #' @param plen The planning period: one number dividing `cyc`.
 #' @param rules `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`,
 #'   `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`,
@@ -449,28 +449,11 @@ erlrel <- function(mu, rho, ra = 1, plen = 1, tgt = 0.2, rules = NULL,
   r
 }
 
-#' A value of the grid laid out as the paper's tables: rows RA, PP,
-#' target; columns rho then mu.
-#' @noRd
-.erlrly <- function(d, v) {
-  rk <- paste(d$ra, d$plen, d$tgt)
-  ck <- paste(d$rho, d$mu)
-  ur <- unique(rk)
-  uc <- unique(ck[order(d$rho, d$mu)])
-  m <- matrix("", length(ur), length(uc))
-  m[cbind(match(rk, ur), match(ck, uc))] <- as.character(v)
-  s <- strsplit(uc, " ", fixed = TRUE)
-  dimnames(m) <- list(
-    paste0("RA ", d$ra, ", PP ", d$plen, ", T ", d$tgt)[match(ur, rk)],
-    vapply(s, function(z) paste0("rho ", z[1L], " mu ", z[2L]), ""))
-  noquote(m)
-}
-
 #' @param x A result of [erlrel()].
 #' @param what `"n110"` (the default), `"win"` or `"meas"`.
 #' @param rule The rule shown by `"n110"` and `"meas"`: `NULL` (the first)
 #'   or its name.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @rdname erlrel
 #' @export
 print.erlrel <- function(x, what = c("n110", "win", "meas"), rule = NULL,
@@ -645,4 +628,21 @@ print.erlisa <- function(x, ...) {
       sprintf("%.3f", x$avg), ", largest ", sprintf("%.3f", x$pmax),
       "; target ", format(x$tgt), "\n", sep = "")
   invisible(x)
+}
+
+#' A value of the grid laid out as the paper's tables: rows RA, PP,
+#' target; columns rho then mu.
+#' @noRd
+.erlrly <- function(d, v) {
+  rk <- paste(d$ra, d$plen, d$tgt)
+  ck <- paste(d$rho, d$mu)
+  ur <- unique(rk)
+  uc <- unique(ck[order(d$rho, d$mu)])
+  m <- matrix("", length(ur), length(uc))
+  m[cbind(match(rk, ur), match(ck, uc))] <- as.character(v)
+  s <- strsplit(uc, " ", fixed = TRUE)
+  dimnames(m) <- list(
+    paste0("RA ", d$ra, ", PP ", d$plen, ", T ", d$tgt)[match(ur, rk)],
+    vapply(s, function(z) paste0("rho ", z[1L], " mu ", z[2L]), ""))
+  noquote(m)
 }

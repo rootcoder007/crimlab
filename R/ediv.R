@@ -126,6 +126,45 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
   .ediv2(x, sig, nperm, minseg, alpha, seed, tt, found, cp)
 }
 
+#' @export
+print.ediv <- function(x, ...) {
+  cat("ediv: ", length(x$cpts), " change", if (length(x$cpts) != 1) "s",
+      " in distribution (alpha = ", format(x$alpha), ", ", x$nperm,
+      " permutations, level ", format(x$sig), ", seed ", x$seed, ")\n",
+      sep = "")
+  print(format(x$seg, digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname ediv
+#' @param pal A palette name for the colours, for `plot.ediv()`.
+#' @param main The title (default a description), for `plot.ediv()`.
+#' @param ... Graphical parameters passed to `plot()`, for `plot.ediv()`.
+#' @param col One colour per segment.
+#' @details `plot()` draws the series (the first column of a matrix)
+#'   coloured by segment with the changes as dotted lines; it returns the
+#'   segments.
+#' @export
+plot.ediv <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "ediv", "seg")
+  fn <- "ediv"
+  s <- x[["seg"]]
+  y <- if (is.matrix(x$x)) x$x[, 1] else x$x
+  cl <- .pcols(nrow(s), col, pal, fn)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::plot(seq_along(y), y, type = "n", xlab = "Time",
+                 ylab = "Value", ...)
+  for (i in seq_len(nrow(s))) {
+    j <- s$start[i]:s$end[i]
+    graphics::points(j, y[j], col = cl[i], pch = 19, cex = 0.6)
+  }
+  if (length(x$cpts)) graphics::abline(v = x$cpts + 0.5, lty = 3)
+  graphics::title(main = .pmain(main, "Changes in distribution (e-divisive)",
+                                fn), font.main = 2, cex.main = 1.05)
+  invisible(s)
+}
+
 #' ediv() from here on, split off to keep it short.
 #' @noRd
 .ediv2 <- function(x, sig, nperm, minseg, alpha, seed, tt, found, cp) {
@@ -176,43 +215,4 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
     pm[i] <- i[order(u[i])]
   }
   pm
-}
-
-#' @export
-print.ediv <- function(x, ...) {
-  cat("ediv: ", length(x$cpts), " change", if (length(x$cpts) != 1) "s",
-      " in distribution (alpha = ", format(x$alpha), ", ", x$nperm,
-      " permutations, level ", format(x$sig), ", seed ", x$seed, ")\n",
-      sep = "")
-  print(format(x$seg, digits = 4), row.names = FALSE)
-  invisible(x)
-}
-
-#' @rdname ediv
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
-#' @param col One colour per segment.
-#' @param pal A palette name for the colours.
-#' @details `plot()` draws the series (the first column of a matrix)
-#'   coloured by segment with the changes as dotted lines; it returns the
-#'   segments.
-#' @export
-plot.ediv <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "ediv", "seg")
-  fn <- "ediv"
-  s <- x[["seg"]]
-  y <- if (is.matrix(x$x)) x$x[, 1] else x$x
-  cl <- .pcols(nrow(s), col, pal, fn)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  graphics::plot(seq_along(y), y, type = "n", xlab = "Time",
-                 ylab = "Value", ...)
-  for (i in seq_len(nrow(s))) {
-    j <- s$start[i]:s$end[i]
-    graphics::points(j, y[j], col = cl[i], pch = 19, cex = 0.6)
-  }
-  if (length(x$cpts)) graphics::abline(v = x$cpts + 0.5, lty = 3)
-  graphics::title(main = .pmain(main, "Changes in distribution (e-divisive)",
-                                fn), font.main = 2, cex.main = 1.05)
-  invisible(s)
 }

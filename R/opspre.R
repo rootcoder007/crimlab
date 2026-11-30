@@ -102,6 +102,93 @@ opspre <- function(generic = NULL, pfile = NULL) {
   d
 }
 
+# the presets registered in this session by opsreg()
+.opsenv <- new.env(parent = emptyenv())
+
+#' Register, remove and write presets of the operations functions in code
+#'
+#' `opsreg()` registers a named preset for this R session: the values it
+#' sets for one of [srfac()], [ptstaf()], [erlstf()] or [rotcov()], used
+#' afterwards by name (`pre = "name"`) exactly as a preset of a file;
+#' `opsdel()` removes one; `opswr()` writes the session's presets to a
+#' file of the layout [opspre()] reads, so that a team can share them
+#' (`pfile =`, the option `crimlab.opsfile` or the environment variable
+#' `CRIMLAB_OPSFILE`). The values are checked as a file's rows are (see
+#' [opspre()]). A session preset with the name of a shipped or file preset
+#' takes its place, with a message. Nothing is written outside the file
+#' named, and the registry lives only in the package's session state.
+#'
+#' The same preset can be given four ways with the same result: by its
+#' values in the call (the arguments themselves, or `pre =` a named list
+#' of them); for one call by `presets =` (a named list of such lists) and
+#' `pre =` its name; registered by `opsreg()`; or in a file. In the
+#' command line and the other languages, `pre` takes the name or the
+#' object of values, `presets` an object of named objects and `pfile` a
+#' file (Python keeps a registry of its own, `crimlab.opsreg()`, passed on
+#' as `presets`).
+#'
+#' Errors: `name` not one word; `generic` not one of the four; no values,
+#' or a value the generic does not take or that is not numbers (or a word
+#' where the argument takes text); `runs` not an even count of whole
+#' positive numbers; for `opsdel()`, a name that is not registered; for
+#' `opswr()`, nothing registered.
+#'
+#' @param name The name of the preset: one word.
+#' @param generic The function it is for: `"srfac"`, `"ptstaf"`,
+#'   `"erlstf"` or `"rotcov"`.
+#' @param ... The values, named by argument (`runs = c(2, 2, 3, 2, 2, 3)`,
+#'   `len = 12`).
+#' @param note,source Free text kept with the preset (one line each).
+#' @param file The file to write.
+#' @return `opsreg()` and `opsdel()`: the session's presets as
+#'   [opspre()] lists them, invisibly; `opswr()`: the file, invisibly.
+#' @seealso [opspre()] to list every preset with its values and sources.
+#' @examples
+#' opsreg("our223", "rotcov", runs = c(2, 2, 3, 2, 2, 3), len = 12,
+#'        start = 7, note = "the 14-day rotation", source = "our roster")
+#' rotcov(pre = "our223")$wkh
+#' f <- opswr(tempfile(fileext = ".tsv"))
+#' rotcov(pre = "our223", pfile = f)$wkh
+#' opsdel("our223")
+#' @export
+opsreg <- function(name, generic, ..., note = "", source = "") {
+  fn <- "opsreg"
+  .opsregck(name, generic, note, source, fn)
+  d <- .opslist(name, generic, list(...), note, source, fn, "session")
+  old <- .opstab(NULL, fn)
+  if (name %in% old$preset) {
+    message(fn, ": the session's preset ", name, " replaces the ",
+            old$from[match(name, old$preset)], " one")
+  }
+  r <- .opsenv$rows
+  .opsenv$rows <- rbind(r[!r$preset %in% name, , drop = FALSE], d)
+  invisible(.opsenv$rows)
+}
+
+#' @rdname opsreg
+#' @export
+opsdel <- function(name) {
+  r <- .opsenv$rows
+  if (!is.character(name) || length(name) != 1L || is.null(r) ||
+        !name %in% r$preset) {
+    .ckstop("opsdel", "no preset %s is registered in this session",
+            paste(name))
+  }
+  .opsenv$rows <- r[r$preset != name, , drop = FALSE]
+  invisible(.opsenv$rows)
+}
+
+#' @rdname opsreg
+#' @export
+opswr <- function(file) {
+  r <- .opsenv$rows
+  if (is.null(r) || !nrow(r)) .ckstop("opswr", "no preset is registered")
+  writeLines(c("preset\tgeneric\targ\tvalue\tnote\tsource",
+               paste(r$preset, r$generic, r$arg, r$value, r$note, r$source,
+                     sep = "\t")), file)
+  invisible(file)
+}
+
 #' The arguments a preset may set, by function; TRUE for those that take
 #' text.
 #' @noRd
@@ -224,7 +311,7 @@ opspre <- function(generic = NULL, pfile = NULL) {
     du <- .opsread(u, fn, "user")
     rep <- intersect(unique(du$preset), d$preset)
     if (length(rep)) {
-      message(fn, ": the user's preset ", paste(rep, collapse = ", "),
+      message(fn, ": the user's preset ", toString(rep),
               " replaces the shipped one")
     }
     d <- rbind(d[!d$preset %in% du$preset, , drop = FALSE], du)
@@ -236,14 +323,11 @@ opspre <- function(generic = NULL, pfile = NULL) {
   d
 }
 
-# the presets registered in this session by opsreg()
-.opsenv <- new.env(parent = emptyenv())
-
 #' Rows of a preset given in code: a named list of values for generic g.
 #' @noRd
 .opslist <- function(name, g, v, note, source, fn, who) {
   if (!is.list(v) || !length(v) || is.null(names(v)) ||
-        any(!nzchar(names(v)))) {
+        !all(nzchar(names(v)))) {
     .ckstop(fn, "preset %s must be a named list of values", name)
   }
   rows <- lapply(names(v), function(k) {
@@ -301,66 +385,6 @@ opspre <- function(generic = NULL, pfile = NULL) {
   invisible(NULL)
 }
 
-#' Register, remove and write presets of the operations functions in code
-#'
-#' `opsreg()` registers a named preset for this R session: the values it
-#' sets for one of [srfac()], [ptstaf()], [erlstf()] or [rotcov()], used
-#' afterwards by name (`pre = "name"`) exactly as a preset of a file;
-#' `opsdel()` removes one; `opswr()` writes the session's presets to a
-#' file of the layout [opspre()] reads, so that a team can share them
-#' (`pfile =`, the option `crimlab.opsfile` or the environment variable
-#' `CRIMLAB_OPSFILE`). The values are checked as a file's rows are (see
-#' [opspre()]). A session preset with the name of a shipped or file preset
-#' takes its place, with a message. Nothing is written outside the file
-#' named, and the registry lives only in the package's session state.
-#'
-#' The same preset can be given four ways with the same result: by its
-#' values in the call (the arguments themselves, or `pre =` a named list
-#' of them); for one call by `presets =` (a named list of such lists) and
-#' `pre =` its name; registered by `opsreg()`; or in a file. In the
-#' command line and the other languages, `pre` takes the name or the
-#' object of values, `presets` an object of named objects and `pfile` a
-#' file (Python keeps a registry of its own, `crimlab.opsreg()`, passed on
-#' as `presets`).
-#'
-#' Errors: `name` not one word; `generic` not one of the four; no values,
-#' or a value the generic does not take or that is not numbers (or a word
-#' where the argument takes text); `runs` not an even count of whole
-#' positive numbers; for `opsdel()`, a name that is not registered; for
-#' `opswr()`, nothing registered.
-#'
-#' @param name The name of the preset: one word.
-#' @param generic The function it is for: `"srfac"`, `"ptstaf"`,
-#'   `"erlstf"` or `"rotcov"`.
-#' @param ... The values, named by argument (`runs = c(2, 2, 3, 2, 2, 3)`,
-#'   `len = 12`).
-#' @param note,source Free text kept with the preset (one line each).
-#' @param file The file to write.
-#' @return `opsreg()` and `opsdel()`: the session's presets as
-#'   [opspre()] lists them, invisibly; `opswr()`: the file, invisibly.
-#' @seealso [opspre()] to list every preset with its values and sources.
-#' @examples
-#' opsreg("our223", "rotcov", runs = c(2, 2, 3, 2, 2, 3), len = 12,
-#'        start = 7, note = "the 14-day rotation", source = "our roster")
-#' rotcov(pre = "our223")$wkh
-#' f <- opswr(tempfile(fileext = ".tsv"))
-#' rotcov(pre = "our223", pfile = f)$wkh
-#' opsdel("our223")
-#' @export
-opsreg <- function(name, generic, ..., note = "", source = "") {
-  fn <- "opsreg"
-  .opsregck(name, generic, note, source, fn)
-  d <- .opslist(name, generic, list(...), note, source, fn, "session")
-  old <- .opstab(NULL, fn)
-  if (name %in% old$preset) {
-    message(fn, ": the session's preset ", name, " replaces the ",
-            old$from[match(name, old$preset)], " one")
-  }
-  r <- .opsenv$rows
-  .opsenv$rows <- rbind(r[!r$preset %in% name, , drop = FALSE], d)
-  invisible(.opsenv$rows)
-}
-
 #' The name, generic, note and source of opsreg() checked.
 #' @noRd
 .opsregck <- function(name, generic, note, source, fn) {
@@ -382,28 +406,4 @@ opsreg <- function(name, generic, ..., note = "", source = "") {
   one(note, "note")
   one(source, "source")
   invisible(NULL)
-}
-
-#' @rdname opsreg
-#' @export
-opsdel <- function(name) {
-  r <- .opsenv$rows
-  if (!is.character(name) || length(name) != 1L || is.null(r) ||
-        !name %in% r$preset) {
-    .ckstop("opsdel", "no preset %s is registered in this session",
-            paste(name))
-  }
-  .opsenv$rows <- r[r$preset != name, , drop = FALSE]
-  invisible(.opsenv$rows)
-}
-
-#' @rdname opsreg
-#' @export
-opswr <- function(file) {
-  r <- .opsenv$rows
-  if (is.null(r) || !nrow(r)) .ckstop("opswr", "no preset is registered")
-  writeLines(c("preset\tgeneric\targ\tvalue\tnote\tsource",
-               paste(r$preset, r$generic, r$arg, r$value, r$note, r$source,
-                     sep = "\t")), file)
-  invisible(file)
 }

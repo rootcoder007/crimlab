@@ -17,8 +17,8 @@
 #'   class, positive and summing to 1.
 #' @param newx `NULL`, or rows to forecast, with the columns of `x`.
 #' @param object A `nbfit` object.
-#' @param digits Significant digits printed.
-#' @param ... Not used.
+#' @inheritParams cnfprd
+#' @inheritParams adlas
 #' @section Estimator:
 #' For classes \eqn{k} with \eqn{n_k} rows and prior \eqn{\pi_k}{pi_k}:
 #' \deqn{\log P(Y = k \mid x) = \mathrm{const} + \log \pi_k + \sum_j \log
@@ -109,6 +109,28 @@ nbfit <- function(x, y, laplace = 0, prior = NULL, newx = NULL) {
   o
 }
 
+#' @rdname nbfit
+#' @export
+predict.nbfit <- function(object, newx, ...) {
+  Z <- .nbnew(object$xi, newx, "predict.nbfit")
+  r <- .l2k("nbfit", list(mdl = object$mdl, newx = Z))
+  list(class = .l2fac(r$class, object$lev),
+       post = .l2pm(r$post, object$lev))
+}
+
+
+#' @rdname nbfit
+#' @export
+print.nbfit <- function(x, digits = 4L, ...) {
+  cat("Naive Bayes:", length(x$lev), "classes,", length(x$tab),
+      "columns\nPriors:\n")
+  print(x$prior, digits = digits)
+  cat("In-sample error:",
+      format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n")
+  print(x$conf)
+  invisible(x)
+}
+
 #' the kernel's table (classes by the columns' blocks) as one matrix per
 #' column of x
 #' @noRd
@@ -135,26 +157,4 @@ nbfit <- function(x, y, laplace = 0, prior = NULL, newx = NULL) {
             xi$nm[bad[1L]])
   }
   Z
-}
-
-#' @rdname nbfit
-#' @export
-predict.nbfit <- function(object, newx, ...) {
-  Z <- .nbnew(object$xi, newx, "predict.nbfit")
-  r <- .l2k("nbfit", list(mdl = object$mdl, newx = Z))
-  list(class = .l2fac(r$class, object$lev),
-       post = .l2pm(r$post, object$lev))
-}
-
-
-#' @rdname nbfit
-#' @export
-print.nbfit <- function(x, digits = 4L, ...) {
-  cat("Naive Bayes:", length(x$lev), "classes,", length(x$tab),
-      "columns\nPriors:\n")
-  print(x$prior, digits = digits)
-  cat("In-sample error:",
-      format(1 - sum(diag(x$conf)) / sum(x$conf), digits = digits), "\n")
-  print(x$conf)
-  invisible(x)
 }

@@ -56,7 +56,7 @@
 #' Erlang C probability of `erlq()`. See [erlmap()] for reliability over
 #' a grid of sinusoidal arrival patterns.
 #'
-#' @param lam The arrival rate of each period: numbers from 0.
+#' @inheritParams erlstf
 #' @param mu The service rate: one number above 0.
 #' @param c The servers of each period: whole numbers from 1 (recycled).
 #' @param plen The length of a period in the time unit of `lam`: one
@@ -109,6 +109,52 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   .erltr2(lam, mu, c, plen, tgt, days, nmax, np, m, h)
 }
 
+#' @export
+print.erltr <- function(x, ...) {
+  cat("erltr: ", nrow(x$tab), " periods; P(delay) max ",
+      format(x$pdmax, digits = 4), ", arrival-weighted ",
+      format(x$pdavg, digits = 4),
+      if (!is.null(x$tgt)) paste0("; reliability ", format(x$rel,
+                                                             digits = 4),
+                                  " at target ", format(x$tgt)),
+      "\n", sep = "")
+  print(format(x$tab, digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname erltr
+#' @param pal A palette name for the colours, for `plot.erltr()`.
+#' @param main The title (default a description), for `plot.erltr()`.
+#' @param ... Graphical parameters passed to `plot()`, for `plot.erltr()`.
+#' @param x An `erltr` result.
+#' @param col Two colours: transient and stationary probability.
+#' @details `plot()` draws the probability of delay through the day, the
+#'   stationary value of each period as steps beside it and the target
+#'   as a dashed line (the comparison of Green, Kolesar and Soares 2001);
+#'   it returns the path.
+#' @export
+plot.erltr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "erltr", c("tab", "path"))
+  fn <- "erltr"
+  p <- x[["path"]]
+  d <- x[["tab"]]
+  cl <- .pcols(2L, col, pal, fn)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  stp <- max(p$t) / nrow(d)
+  graphics::plot(range(0, p$t), c(0, 1), type = "n", xlab = "Time",
+                 ylab = "P(delay)", ...)
+  graphics::lines(p$t, p$pd, col = cl[1], lwd = 2)
+  graphics::segments((d$per - 1) * stp, d$pst, d$per * stp, d$pst,
+                     col = cl[2], lwd = 2, lty = 2)
+  if (!is.null(x$tgt)) graphics::abline(h = x$tgt, lty = 3)
+  graphics::legend("topleft", c("time-dependent", "stationary"),
+                   col = cl, lwd = 2, lty = 1:2, bty = "n")
+  graphics::title(main = .pmain(main, "Delay through the day", fn),
+                  font.main = 2, cex.main = 1.05)
+  invisible(p)
+}
+
 #' erltr() from here on, split off to keep it short.
 #' @noRd
 .erltr2 <- function(lam, mu, c, plen, tgt, days, nmax, np, m, h) {
@@ -152,50 +198,4 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
                  path = data.frame(t = pt, pd = pp, lq = pl),
                  tgt = tgt),
             class = "erltr")
-}
-
-#' @export
-print.erltr <- function(x, ...) {
-  cat("erltr: ", nrow(x$tab), " periods; P(delay) max ",
-      format(x$pdmax, digits = 4), ", arrival-weighted ",
-      format(x$pdavg, digits = 4),
-      if (!is.null(x$tgt)) paste0("; reliability ", format(x$rel,
-                                                             digits = 4),
-                                  " at target ", format(x$tgt)),
-      "\n", sep = "")
-  print(format(x$tab, digits = 4), row.names = FALSE)
-  invisible(x)
-}
-
-#' @rdname erltr
-#' @param x An `erltr` result.
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
-#' @param col Two colours: transient and stationary probability.
-#' @param pal A palette name for the colours.
-#' @details `plot()` draws the probability of delay through the day, the
-#'   stationary value of each period as steps beside it and the target
-#'   as a dashed line (the comparison of Green, Kolesar and Soares 2001);
-#'   it returns the path.
-#' @export
-plot.erltr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "erltr", c("tab", "path"))
-  fn <- "erltr"
-  p <- x[["path"]]
-  d <- x[["tab"]]
-  cl <- .pcols(2L, col, pal, fn)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  stp <- max(p$t) / nrow(d)
-  graphics::plot(range(0, p$t), c(0, 1), type = "n", xlab = "Time",
-                 ylab = "P(delay)", ...)
-  graphics::lines(p$t, p$pd, col = cl[1], lwd = 2)
-  graphics::segments((d$per - 1) * stp, d$pst, d$per * stp, d$pst,
-                     col = cl[2], lwd = 2, lty = 2)
-  if (!is.null(x$tgt)) graphics::abline(h = x$tgt, lty = 3)
-  graphics::legend("topleft", c("time-dependent", "stationary"),
-                   col = cl, lwd = 2, lty = 1:2, bty = "n")
-  graphics::title(main = .pmain(main, "Delay through the day", fn),
-                  font.main = 2, cex.main = 1.05)
-  invisible(p)
 }

@@ -57,7 +57,7 @@
 #' @param tgt `NULL`, or the target time: one number from 0.
 #' @param grp `NULL` (one group), or the group of each time: labels.
 #' @param type The quantile type of [stats::quantile()]: 7 or 1.
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @param narm `TRUE` to drop missing times (and their groups' labels).
 #' @return A list of class `rtpct`: `tab`, a data frame with a row per
 #'   group and percentile (`grp`, `p`, `n`, `q`, `lo`, `hi`, `l` and `u`
@@ -121,14 +121,6 @@ rtpct <- function(x, p = c(0.5, 0.9), tgt = NULL, grp = NULL, type = 7,
   .rtpct2(level, bad, r)
 }
 
-#' rtpct() from here on, split off to keep it short.
-#' @noRd
-.rtpct2 <- function(level, bad, r) {
-  r$level <- level
-  r$miss <- sum(bad)
-  structure(r, class = "rtpct")
-}
-
 #' @export
 print.rtpct <- function(x, ...) {
   cat("rtpct: percentiles with distribution-free ",
@@ -183,4 +175,12 @@ print.rtpct <- function(x, ...) {
     .ckstop(fn, "`%s` must be finite numbers from 0", what)
   }
   x
+}
+
+#' rtpct() from here on, split off to keep it short.
+#' @noRd
+.rtpct2 <- function(level, bad, r) {
+  r$level <- level
+  r$miss <- sum(bad)
+  structure(r, class = "rtpct")
 }

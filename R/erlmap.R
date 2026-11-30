@@ -38,7 +38,7 @@
 #' @param lbar The daily mean arrival rate: one number above 0.
 #' @param ra The relative amplitudes: numbers in \[0, 1\].
 #' @param mu The service rates: numbers above 0.
-#' @param tgt The target probability of delay: one number in (0, 1).
+#' @inheritParams erlcmp
 #' @param np The periods of the day: one whole number from 2.
 #' @param plen The period length: one number above 0.
 #' @param days The repeats of the day: one whole number from 1.
@@ -83,14 +83,6 @@ erlmap <- function(lbar, ra, mu, tgt, np = 24, plen = 1, days = 2) {
   structure(list(tab = tab, tgt = tgt, lbar = lbar), class = "erlmap")
 }
 
-#' The smallest stable servers with Erlang C at most tgt (SIPP on delay).
-#' @noRd
-.w6sipp <- function(r, tgt) {
-  s <- max(1, floor(r) + 1)
-  while (.w6erc(r, s) > tgt) s <- s + 1
-  s
-}
-
 #' @export
 print.erlmap <- function(x, ...) {
   cat("erlmap: reliability of stationary staffing, mean rate ",
@@ -102,8 +94,7 @@ print.erlmap <- function(x, ...) {
 
 #' @rdname erlmap
 #' @param x An `erlmap` result.
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
+#' @inheritParams plot.cpelt
 #' @param col One colour for the curves.
 #' @param pal A palette name for the colours (one per service rate).
 #' @details `plot()` draws the reliability against the relative amplitude,
@@ -130,4 +121,12 @@ plot.erlmap <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Reliability of SIPP staffing", fn),
                   font.main = 2, cex.main = 1.05)
   invisible(d)
+}
+
+#' The smallest stable servers with Erlang C at most tgt (SIPP on delay).
+#' @noRd
+.w6sipp <- function(r, tgt) {
+  s <- max(1, floor(r) + 1)
+  while (.w6erc(r, s) > tgt) s <- s + 1
+  s
 }

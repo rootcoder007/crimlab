@@ -37,7 +37,7 @@
 #' @param digits Significant digits printed.
 #' @param main,col,pal Title, colours and palette of the plot, as in the
 #'   package's other plots.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @section Notation:
 #' Calibration rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome
 #' \eqn{Y_i} and forecast \eqn{\hat\mu(X_i)}{mu(X_i)} (numeric) or class
@@ -167,6 +167,65 @@ cnfprd <- function(pcal, ycal, pnew, level = 0.9, grp = NULL, newgrp = NULL,
                    fold = NULL, bycls = FALSE, ynew = NULL) {
   fn <- "cnfprd"
   .cnfprd2(pcal, ycal, pnew, level, grp, newgrp, fold, bycls, ynew, fn)
+}
+
+#' @rdname cnfprd
+#' @export
+print.cnfprd <- function(x, digits = 4L, ...) {
+  cat(if (x$type == "split") "Split" else "CV+", " conformal ",
+      if (x$task == "numeric") "intervals" else "sets of classes",
+      " at level ", format(x$level), "; ", length(x$grp), " new rows\n",
+      sep = "")
+  cat("Calibration rows by group:\n")
+  print(x$ncal)
+  if (!is.null(x$q)) {
+    cat("Score thresholds:\n")
+    print(x$q, digits = digits)
+  }
+  if (x$task == "class") {
+    cat("Mean set size:", format(mean(x$size), digits = digits), "\n")
+  } else {
+    w <- x$hi - x$lo
+    cat("Median width:", format(stats::median(w), digits = digits), "\n")
+  }
+  if (!is.null(x$cover)) {
+    cat("Coverage of the new rows:\n")
+    print(x$cover, digits = digits, row.names = FALSE)
+  }
+  invisible(x)
+}
+
+#' @rdname cnfprd
+#' @export
+plot.cnfprd <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
+  .pck(x, "cnfprd", c("task", "grp"))
+  if (x$task == "class") {
+    tb <- table(factor(x$size, 0:ncol(x$set)))
+    .pbars(as.numeric(tb), names(tb),
+           .pmain(main, "Sizes of the conformal sets"), "New rows",
+           col = col, pal = pal)
+    return(invisible(x))
+  }
+  cl <- .pcols(2L, col, pal)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  o <- order(x$fit)
+  k <- seq_along(o)
+  fin <- is.finite(c(x$lo, x$hi))
+  yl <- .prange(c(x$lo, x$hi)[fin], x$fit, x$ynew)
+  .pfrm(range(k), yl, .pmain(main, "Conformal intervals of the new rows"),
+        "New rows, ordered by forecast", "Outcome")
+  graphics::segments(k, pmax(x$lo[o], yl[1L]), k, pmin(x$hi[o], yl[2L]),
+                     col = cl[1L])
+  graphics::points(k, x$fit[o], pch = 19, cex = 0.5)
+  if (!is.null(x$ynew)) {
+    # the outcomes outside their interval in the second colour
+    graphics::points(k, x$ynew[o], pch = 4, cex = 0.6,
+                     col = ifelse(x$hit[o], "#636363", cl[2L]))
+    .pkey("topleft", c("forecast", "outcome", "outcome outside"),
+          c("black", "#636363", cl[2L]), pch = c(19, 4, 4))
+  }
+  invisible(x)
 }
 
 #' cnfprd() from here on, split off to keep it short.
@@ -372,63 +431,4 @@ cnfprd <- function(pcal, ycal, pnew, level = 0.9, grp = NULL, newgrp = NULL,
   r$cover <- data.frame(group = gs, n = nn, cover = unname(cv),
                         stringsAsFactors = FALSE)
   r
-}
-
-#' @rdname cnfprd
-#' @export
-print.cnfprd <- function(x, digits = 4L, ...) {
-  cat(if (x$type == "split") "Split" else "CV+", " conformal ",
-      if (x$task == "numeric") "intervals" else "sets of classes",
-      " at level ", format(x$level), "; ", length(x$grp), " new rows\n",
-      sep = "")
-  cat("Calibration rows by group:\n")
-  print(x$ncal)
-  if (!is.null(x$q)) {
-    cat("Score thresholds:\n")
-    print(x$q, digits = digits)
-  }
-  if (x$task == "class") {
-    cat("Mean set size:", format(mean(x$size), digits = digits), "\n")
-  } else {
-    w <- x$hi - x$lo
-    cat("Median width:", format(stats::median(w), digits = digits), "\n")
-  }
-  if (!is.null(x$cover)) {
-    cat("Coverage of the new rows:\n")
-    print(x$cover, digits = digits, row.names = FALSE)
-  }
-  invisible(x)
-}
-
-#' @rdname cnfprd
-#' @export
-plot.cnfprd <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
-  .pck(x, "cnfprd", c("task", "grp"))
-  if (x$task == "class") {
-    tb <- table(factor(x$size, 0:ncol(x$set)))
-    .pbars(as.numeric(tb), names(tb),
-           .pmain(main, "Sizes of the conformal sets"), "New rows",
-           col = col, pal = pal)
-    return(invisible(x))
-  }
-  cl <- .pcols(2L, col, pal)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  o <- order(x$fit)
-  k <- seq_along(o)
-  fin <- is.finite(c(x$lo, x$hi))
-  yl <- .prange(c(x$lo, x$hi)[fin], x$fit, x$ynew)
-  .pfrm(range(k), yl, .pmain(main, "Conformal intervals of the new rows"),
-        "New rows, ordered by forecast", "Outcome")
-  graphics::segments(k, pmax(x$lo[o], yl[1L]), k, pmin(x$hi[o], yl[2L]),
-                     col = cl[1L])
-  graphics::points(k, x$fit[o], pch = 19, cex = 0.5)
-  if (!is.null(x$ynew)) {
-    # the outcomes outside their interval in the second colour
-    graphics::points(k, x$ynew[o], pch = 4, cex = 0.6,
-                     col = ifelse(x$hit[o], "#636363", cl[2L]))
-    .pkey("topleft", c("forecast", "outcome", "outcome outside"),
-          c("black", "#636363", cl[2L]), pch = c(19, 4, 4))
-  }
-  invisible(x)
 }

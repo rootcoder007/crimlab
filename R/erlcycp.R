@@ -49,27 +49,6 @@
 #' @name erlcycp
 NULL
 
-#' the title line of a scenario, as the paper prints it
-#' @noRd
-.erlcyt <- function(x, lab) {
-  paste0(if (x$kind == "sin") {
-    paste0("RA = ", format(x$ra), ", ")
-  } else {
-    "Grid rate, "
-  }, "PP = ", format(x$plen), ", T = ", format(x$tgt), ", Lam = ",
-  format(signif(x$lbar, 6)), ", Mu = ", format(x$mu), ", Method = ", lab)
-}
-
-#' an hour axis 0 .. cyc - 1 when the cycle is short enough, else pretty
-#' @noRd
-.erlcyx <- function(cyc) {
-  at <- if (cyc <= 48) seq(0, cyc - 1) else pretty(c(0, cyc))
-  graphics::axis(1, at = at, cex.axis = if (cyc > 24) 0.6 else 0.75,
-                 gap.axis = -1)
-  # the paper's dotted lines at the value ticks
-  graphics::abline(h = graphics::axTicks(2), lty = 3, col = "#BDBDBD")
-}
-
 #' @rdname erlcycp
 #' @export
 plot.erlcyc <- function(x, type = c("pd", "rate"), rule = NULL, ...,
@@ -86,44 +65,9 @@ plot.erlcyc <- function(x, type = c("pd", "rate"), rule = NULL, ...,
   op <- .ppar(mar = c(4.2, 4.6, 3, if (type == "rate") 4.6 else 1))
   on.exit(graphics::par(op), add = TRUE)
   ttl <- .pmain(main, .erlcyt(x, lab))
-  if (type == "pd") {
-    d <- x$curve[x$curve$rule == rl, c("t", "pd")]
-    # the cycle closed: the value at its end is the one at its start
-    d <- rbind(d, data.frame(t = x$cyc, pd = d$pd[1L]))
-    yl <- c(0, max(pretty(c(0, d$pd, 1.25 * x$tgt))))
-    .pfrm(c(0, x$cyc), yl, ttl, "Time (Hour)", "Probability of Delay",
-          xaxt = "n", ...)
-    .erlcyx(x$cyc)
-    graphics::abline(h = x$tgt, col = cl[2L], lwd = 2.5)
-    graphics::lines(d$t, d$pd, col = cl[1L], lwd = 1.5)
-    # the label over the stretch where the curve stays lowest; an arrow
-    # to the target line when it has to sit high (the paper's figure 2)
-    w <- .erlcyl(d$t, d$pd, x$cyc, x$tgt)
-    h <- yl[2L]
-    y0 <- min(0.95 * h, max(x$tgt + 0.05 * h, w[2L] + 0.07 * h))
-    graphics::text(w[1L], y0, paste("Target pD =", format(x$tgt)), pos = 4,
-                   cex = 0.8, font = 2)
-    if (y0 > x$tgt + 0.09 * h) {
-      graphics::arrows(w[1L] + 0.1 * x$cyc, y0 - 0.03 * h,
-                       w[1L] + 0.12 * x$cyc, x$tgt, length = 0.06)
-    }
-    return(invisible(d))
-  }
+  if (type == "pd") return(invisible(.erlcpd(x, rl, cl, ttl, ...)))
   r <- x$rate
-  if (x$kind == "grid") {
-    yl <- c(0, max(pretty(c(0, r$lam, r$fit))))
-    .pfrm(c(0, x$cyc), yl, .pmain(main, ""), "Hour of Day",
-          "Calls per Hour", xaxt = "n", ...)
-    .erlcyx(x$cyc)
-    graphics::lines(r$t, r$fit, col = cl[2L], lwd = 1.5, lty = 1)
-    tc <- (seq_len(x$ncell) - 1) * x$cyc / x$ncell
-    k <- findInterval(tc + 1e-9 * x$cyc, r$t)
-    graphics::lines(r$t[k], r$lam[k], type = "o", pch = 15, cex = 0.6,
-                    col = cl[1L], lwd = 1.2)
-    .pkey("topleft", c("Actual", "Sinusoidal Model"), cl, lty = c(1, 1),
-          pch = c(15, NA))
-    return(invisible(r[k, ]))
-  }
+  if (x$kind == "grid") return(invisible(.erlcgr(x, r, cl, main, ...)))
   s <- x$stf[x$stf$rule == rl, ]
   yl <- c(0, max(pretty(c(0, r$lam * 1.15))))
   f <- max(r$lam) / max(s$s)
@@ -182,4 +126,70 @@ plot.erlisa <- function(x, ..., main = NULL, pal = NULL) {
   m <- vapply(a, function(z) max(y[t >= z & t <= z + 0.22 * cyc]), 0)
   k <- if (any(m < tg)) which(m < tg)[1L] else which.min(m)
   c(a[k], m[k])
+}
+
+#' the title line of a scenario, as the paper prints it
+#' @noRd
+.erlcyt <- function(x, lab) {
+  paste0(if (x$kind == "sin") {
+    paste0("RA = ", format(x$ra), ", ")
+  } else {
+    "Grid rate, "
+  }, "PP = ", format(x$plen), ", T = ", format(x$tgt), ", Lam = ",
+  format(signif(x$lbar, 6)), ", Mu = ", format(x$mu), ", Method = ", lab)
+}
+
+#' an hour axis 0 .. cyc - 1 when the cycle is short enough, else pretty
+#' @noRd
+.erlcyx <- function(cyc) {
+  at <- if (cyc <= 48) seq(0, cyc - 1) else pretty(c(0, cyc))
+  graphics::axis(1, at = at, cex.axis = if (cyc > 24) 0.6 else 0.75,
+                 gap.axis = -1)
+  # the paper's dotted lines at the value ticks
+  graphics::abline(h = graphics::axTicks(2), lty = 3, col = "#BDBDBD")
+}
+
+#' plot.erlcyc(type = "pd"): the probability of delay over the cycle of
+#' rule rl, the target and its label; the curve drawn (t, pd).
+#' @noRd
+.erlcpd <- function(x, rl, cl, ttl, ...) {
+  d <- x$curve[x$curve$rule == rl, c("t", "pd")]
+  # the cycle closed: the value at its end is the one at its start
+  d <- rbind(d, data.frame(t = x$cyc, pd = d$pd[1L]))
+  yl <- c(0, max(pretty(c(0, d$pd, 1.25 * x$tgt))))
+  .pfrm(c(0, x$cyc), yl, ttl, "Time (Hour)", "Probability of Delay",
+        xaxt = "n", ...)
+  .erlcyx(x$cyc)
+  graphics::abline(h = x$tgt, col = cl[2L], lwd = 2.5)
+  graphics::lines(d$t, d$pd, col = cl[1L], lwd = 1.5)
+  # the label over the stretch where the curve stays lowest; an arrow
+  # to the target line when it has to sit high (the paper's figure 2)
+  w <- .erlcyl(d$t, d$pd, x$cyc, x$tgt)
+  h <- yl[2L]
+  y0 <- min(0.95 * h, max(x$tgt + 0.05 * h, w[2L] + 0.07 * h))
+  graphics::text(w[1L], y0, paste("Target pD =", format(x$tgt)), pos = 4,
+                 cex = 0.8, font = 2)
+  if (y0 > x$tgt + 0.09 * h) {
+    graphics::arrows(w[1L] + 0.1 * x$cyc, y0 - 0.03 * h,
+                     w[1L] + 0.12 * x$cyc, x$tgt, length = 0.06)
+  }
+  d
+}
+
+#' plot.erlcyc(type = "rate") of a fitted grid: the cells' rates and the
+#' sinusoid; the rows drawn.
+#' @noRd
+.erlcgr <- function(x, r, cl, main, ...) {
+  yl <- c(0, max(pretty(c(0, r$lam, r$fit))))
+  .pfrm(c(0, x$cyc), yl, .pmain(main, ""), "Hour of Day",
+        "Calls per Hour", xaxt = "n", ...)
+  .erlcyx(x$cyc)
+  graphics::lines(r$t, r$fit, col = cl[2L], lwd = 1.5, lty = 1)
+  tc <- (seq_len(x$ncell) - 1) * x$cyc / x$ncell
+  k <- findInterval(tc + 1e-9 * x$cyc, r$t)
+  graphics::lines(r$t[k], r$lam[k], type = "o", pch = 15, cex = 0.6,
+                  col = cl[1L], lwd = 1.2)
+  .pkey("topleft", c("Actual", "Sinusoidal Model"), cl, lty = c(1, 1),
+        pch = c(15, NA))
+  r[k, ]
 }
