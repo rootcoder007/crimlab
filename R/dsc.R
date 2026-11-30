@@ -75,7 +75,7 @@ inlhist <- function(x, bins = 10L) {
 #' Two percentage columns, because both questions get asked and conflating
 #' them is how missingness gets hidden: \code{pct} is the share of ALL rows,
 #' \code{pctvalid} the share of rows where the value is present. When a column
-#' is 40\% missing those two differ enormously, and only the second describes
+#' is 40% missing those two differ enormously, and only the second describes
 #' the values that are actually there.
 #'
 #' With \eqn{N} values in all, \eqn{N_{NA}} of them missing, and
@@ -579,14 +579,14 @@ drpconst <- function(data, naasval = FALSE, quiet = FALSE) {
 #'
 #' @details
 #' Open-data extracts arrive with names like \code{"Total Population
-#' (2021)"} and \code{"\% change"}, which need backticks everywhere and break
-#' silently when a re-release renames \code{"\% change"} to \code{"\%
+#' (2021)"} and \code{"% change"}, which need backticks everywhere and break
+#' silently when a re-release renames \code{"% change"} to \code{"%
 #' Change"} or adds a trailing space. Normalising once at ingestion makes the
 #' schema stable against that.
 #'
 #' The steps, in order: transliterate to ASCII with [toascii()], which
 #' gives the same letters on every system; replace
-#' \code{\%} by \code{pct}, \code{&} by \code{and} and \code{#} by \code{n} as
+#' \code{%} by \code{pct}, \code{&} by \code{and} and \code{#} by \code{n} as
 #' words; split camelCase at a lower-to-upper boundary; turn every run of
 #' other characters into one word break; an empty name becomes \code{x}; join
 #' the words in the chosen case; prefix \code{x} to a name starting with a
@@ -1162,8 +1162,8 @@ print.mcartst <- function(x, ...) {
 #' choice depends on whether columns are missing together.
 #'
 #' @details
-#' The distinction decides what to do about the gaps. Two columns each 30\%
-#' missing at random need different handling from two columns 30\% missing in
+#' The distinction decides what to do about the gaps. Two columns each 30%
+#' missing at random need different handling from two columns 30% missing in
 #' THE SAME rows -- the second is one structural gap (a join that failed, a
 #' form section nobody filled in) and often means those rows should be
 #' dropped or modelled separately, while the first does not. A per-column

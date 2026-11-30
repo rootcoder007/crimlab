@@ -59,7 +59,7 @@
 #' `indscl`: `"weights"`, the individuals' dimension weights as points
 #' with a line from the origin (the subject space of section 22.1), or
 #' `"config"`, the group stimulus space. `scboot`: each position with its
-#' 95\% region (`elo`, `ehi`) or percentile interval (`lo`, `hi`) as a dot
+#' 95% region (`elo`, `ehi`) or percentile interval (`lo`, `hi`) as a dot
 #' chart. `mdsbt`: the configuration with the confidence ellipse of each
 #' stimulus (Jacoby and Armstrong 2014, Figure 2), drawn from the
 #' covariance of its replicates around its full-data point; `reps = TRUE`

@@ -71,7 +71,7 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' radial error with standard deviation `err` is assumed.
 #'
 #' @param n,err,angle The design factors (theirs: 3, 4, 6, 10, 20; 0 and
-#'   5\%; 90, 180 and 360 degrees).
+#'   5%; 90, 180 and 360 degrees).
 #' @param nrep Replications per cell (theirs: 100).
 #' @param tol,maxit The stopping rule (theirs: the centre moves less than
 #'   \eqn{10^{-5}}{1e-5}).

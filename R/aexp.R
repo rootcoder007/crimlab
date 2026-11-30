@@ -47,7 +47,7 @@
 #' built-in estimator the rows of a resample with a missing value are then
 #' left out (so resamples differ in size), and a resample with fewer than
 #' ten complete rows is skipped. The interval
-#' is the 2.5\% and 97.5\% type-7 quantiles of the replicate estimates, and
+#' is the 2.5% and 97.5% type-7 quantiles of the replicate estimates, and
 #' \code{seboot} their standard deviation. Resampling uses R's generator
 #' seeded with \code{rstate} and restores R's own random stream afterwards.
 #' The cost is \code{nboot + 1} estimator calls; the built-in estimator runs
@@ -150,7 +150,7 @@
 #' @return A list of class \code{exprspplr} with \code{ate} (the
 #'   full-sample estimate), \code{seana} (the estimator's standard error),
 #'   \code{seboot} (the standard deviation of the replicates), \code{cilobs}
-#'   and \code{ciupbs} (the 95\% percentile interval), \code{nboot} (the
+#'   and \code{ciupbs} (the 95% percentile interval), \code{nboot} (the
 #'   number of successful resamples) and \code{method} (the estimator's
 #'   method with \code{" + percentile bootstrap"}).
 #' @references Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction
