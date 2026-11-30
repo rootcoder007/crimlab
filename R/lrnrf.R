@@ -119,9 +119,32 @@
 #' column given the others; correlated columns share their importance,
 #' and it is not a causal effect.
 #'
+#' @section Proximities and Gini importance:
+#' With \eqn{\ell_b(i)}{l_b(i)} the leaf of tree \eqn{b} that row \eqn{i}
+#' of `x` reaches, the proximity of rows \eqn{i} and \eqn{j} is
+#' \deqn{P_{ij} = \frac{1}{B} \sum_{b=1}^{B} 1\{\ell_b(i) =
+#' \ell_b(j)\}}{P_ij = (1 / B) sum_b 1(l_b(i) = l_b(j))}
+#' over all rows (Breiman 2001; Berk 2016, sec. 5.8), not only those out
+#' of bag (the bags are not kept). Gini importance: for a split node
+#' \eqn{t} with children \eqn{t_L, t_R}{tL, tR}, \eqn{W_t} the weight of
+#' the rows of `x` that reach it and \eqn{G_t = 1 - \sum_c
+#' p_{tc}^2}{G_t = 1 - sum_c p_tc^2} the Gini index of their weighted
+#' class shares,
+#' \deqn{I_j = \frac{1}{B\,W} \sum_b \sum_{t \text{ splits on } j}
+#' (W_t G_t - W_{t_L} G_{t_L} - W_{t_R} G_{t_R})}{I_j = (1 / (B W)) sum_b
+#' sum_(t splits on j) (W_t G_t - W_tL G_tL - W_tR G_tR)}
+#' with \eqn{W} the total weight. The rows dropped down the trees are all
+#' rows of `x`, not each tree's bag as in Breiman's software (the bags
+#' are not kept), so the values differ from `randomForest`'s
+#' `MeanDecreaseGini` (which is also unscaled by \eqn{W}); the ranking
+#' of columns is usually the same. Gini importance favours columns with
+#' many distinct values (Strobl et al. 2007); the permutation importance
+#' (`imp = TRUE`) does not. Proximities take \eqn{O(n^2 B)}{O(n^2 B)}
+#' time and \eqn{n^2} numbers of memory.
+#'
 #' @section What is not done:
-#' Missing values are refused. No regression forest (see [rfor()]), no
-#' proximities, no Gini importance, no class weights inside the Gini
+#' Missing values are refused (see [rfimp()]). No regression forest (see
+#' [rfor()]), no class weights inside the Gini
 #' index: costs enter through `nbag`, or through `w`. The result depends
 #' on the order of the rows (the draws go by position) unless every row
 #' is in every bag. One thread; the work is of order `ntree` times
@@ -160,6 +183,8 @@
 #'   (see [cartr()]): one whole number from 2 to 15.
 #' @param imp `TRUE` to compute the importance of each column.
 #' @param keep `TRUE` to keep the forest in the result, for `predict()`.
+#' @param prox `TRUE` for the proximities of the rows of `x`.
+#' @param gini `TRUE` for the Gini importance of each column.
 #' @param newx `NULL`, or rows to forecast now: a numeric matrix with the
 #'   columns of `x` (a data frame when some are categories).
 #' @param seed The seed of the draws: one whole number from 0 to
@@ -186,7 +211,9 @@
 #'   `lev`, the classes; `nbag`, `ntree`, `mtry` as used; `xi`, the names
 #'   and levels of the columns; and `mdl`, with `keep = TRUE` the forest
 #'   in the portable form of [rfprd()] (which also forecasts from it
-#'   outside R; [frmdl()] writes it as JSON).
+#'   outside R; [frmdl()] writes it as JSON); with `prox = TRUE`,
+#'   `prox`, the \eqn{n \times n}{n x n} proximities; with `gini = TRUE`,
+#'   `gini`, the Gini importance of each column (named).
 #'   `predict()` returns the forecasts of a kept forest at `newx`;
 #'   `print()` shows the out-of-bag table and `plot()` the histogram of
 #'   the margins, both returning the object invisibly.
@@ -199,6 +226,15 @@
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
 #'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+#'
+#'   Strobl, C., Boulesteix, A.-L., Zeileis, A. and Hothorn, T. (2007).
+#'   Bias in random forest variable importance measures: illustrations,
+#'   sources and a solution. *BMC Bioinformatics*, 8, 25.
+#'   \doi{10.1186/1471-2105-8-25}
+#'
+#'   Berk, R. A. (2016). *Statistical Learning from a Regression
+#'   Perspective*, 2nd ed. Springer, Cham, sec. 5.8.
+#'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random
 #'   sampling with a reservoir. *Information Processing Letters*, 97(5),
@@ -222,7 +258,8 @@
 #' @export
 rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
                   mtry = NULL, minnode = 1, maxcat = 10, imp = FALSE,
-                  keep = FALSE, newx = NULL, seed = 1) {
+                  keep = FALSE, newx = NULL, seed = 1, prox = FALSE,
+                  gini = FALSE) {
   fn <- "rfcls"
   xi <- .lrnx(x, fn)
   x <- xi$x
@@ -239,11 +276,22 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
            .cknum(minnode, "minnode", fn, min = 1, whole = TRUE),
            .cknum(maxcat, "maxcat", fn, min = 2, max = 15, whole = TRUE),
            .ckflag(imp, "imp", fn), .ckflag(keep, "keep", fn))
+  # proximities and Gini importance are computed from the forest's trees
+  px <- c(.ckflag(prox, "prox", fn), .ckflag(gini, "gini", fn))
+  if (any(px)) ctl[7L] <- 1L
   seed <- .lrnseed(seed, fn)
   if (!is.null(newx)) newx <- .lrnnew(newx, xi, fn)
   r <- .Call(C_clab_r_rfcls, x, xi$ncat, cl$k, K, w, !is.null(nbag),
              as.integer(nb), as.integer(ctl), seed, newx)
-  .rfobj(r, cl, xi[-1L], nb, ctl, newx)
+  o <- .rfobj(r, cl, xi[-1L], nb, ctl, newx)
+  if (any(px)) {
+    wk <- .rfwalk(o$mdl, x, xi$ncat, cl$k, if (is.null(w)) rep(1, n) else w,
+                  K)
+    if (px[1L]) o$prox <- .rfprx(wk$node)
+    if (px[2L]) o$gini <- stats::setNames(.rfgini(o$mdl, wk$cnt, p), xi$nm)
+    if (!keep) o$mdl <- NULL
+  }
+  o
 }
 
 #' @rdname rfcls
