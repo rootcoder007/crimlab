@@ -21,12 +21,12 @@
 #' unnamed vector with one label per distinct period, in their order of
 #' appearance.
 #'
-#' @param x A change table ([yoypx()]).
 #' The rule of `fylbl()`: a fiscal year ending in year \eqn{y} is named
 #' `paste0(y - 1, sep, y %% 100)` with the second year as two digits
 #' (`short = TRUE`), or `paste0(y - 1, sep, y)`; so `fylbl(2023)` is
 #' `"2022/23"` and `fylbl(2000)` is `"1999/00"`.
 #'
+#' @param x A change table ([yoypx()]).
 #' @param labels A function of the period column returning one label per
 #'   row, a named vector or one label per distinct period.
 #' @param endyear The year each fiscal year ends, positive whole numbers

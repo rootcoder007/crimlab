@@ -103,7 +103,8 @@
 #'   loop (from 1) and of the outer, robustness loop (from 0).
 #' @param robust `TRUE` for the robust fit: sets the defaults of `ni` and
 #'   `no`.
-#' @param sdeg,tdeg,ldeg The degrees of the three loess fits: 0 or 1.
+#' @param sdeg,tdeg,ldeg The degrees of the three loess fits: 0 or 1
+#'   (`ldeg` defaults to `tdeg`).
 #' @param sjump,tjump,ljump `NULL` (a tenth of the span, rounded up), or
 #'   the three loess fits are computed at every that many points and
 #'   joined by straight lines: whole numbers from 1 (1 fits every point).
