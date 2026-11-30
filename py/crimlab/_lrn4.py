@@ -157,3 +157,27 @@ def krrfit(x: Any, y: Any, kern: Any = "radial", sigma: Any = None, degree: Any 
         sigma = 1.0 / p
     return jcall("krrfit", x=x, y=y, kern=kern, sigma=sigma, degree=degree, lambda_=lambda_, df=df,
                  newx=newx)
+
+
+def ssinf(x: Any, y: Any, frac: Any = 0.5, crit: Any = "aic", maxp: Any = None, level: Any = 0.95,
+          seed: Any = 1) -> Any:
+    r"""Inference after model selection by sample splitting (Berk 2016, sec. 2.8).
+
+    Returns ``sel`` (columns from 1, in order of entry), ``crit``,
+    ``split`` and ``naive`` (each ``est``, ``se``, ``t``, ``p``, ``lo``,
+    ``hi``, ``df``) and ``rowsa``.
+
+    Notes
+    -----
+    Rows split as R's ``sample.int(n)`` after ``set.seed(seed)``: the first
+    :math:`n_A = \lfloor frac\,n + 1/2 \rfloor` select by forward
+    least squares, adding while :math:`n_A \log(RSS_A/n_A) + k|M|` falls
+    (:math:`k = 2` or :math:`\log n_A`); the rest refit the chosen model
+    with t intervals on :math:`n_B - q` degrees of freedom.
+
+    References
+    ----------
+    Berk (2016), sec. 2.8; Berk, Brown, Buja, Zhang and Zhao (2013), Ann.
+    Statist. 41(2), 802-837, doi:10.1214/12-AOS1077.
+    """
+    return jcall("ssinf", x=x, y=y, frac=frac, crit=crit, maxp=maxp, level=level, seed=seed)
