@@ -86,8 +86,9 @@
 #' Independent units; a fixed, known \eqn{K} (choose it by BIC); each
 #' component identified (enough units in each). Components whose weight
 #' runs to 0 give huge standard errors or a refused information matrix;
-#' a fit with a \eqn{\theta_k > 10^6}{theta_k > 1e6} (the Poisson
-#' boundary, no overdispersion left in that component) is refused. Lord
+#' a fit where \eqn{\mu_{ki} / \theta_k < 10^{-4}}{mu_ki / theta_k < 1e-4}
+#' for every unit (the Poisson boundary, no overdispersion left in that
+#' component) is refused. Lord
 #' et al. (2021) note that a zero-inflated model is the special case with
 #' a component of mean 0.
 #'
@@ -186,12 +187,14 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
     if (is.null(o) || -os$value > -o$value) o <- os
   }
   if (is.null(o)) .ckstop(fn, "no start gives a finite likelihood")
-  # a theta past 1e6 is the Poisson boundary: that component has no
-  # overdispersion left and its log(theta) is not identified
-  th <- exp(o$par[k * p + seq_len(k)])
-  if (any(th > 1e6)) {
-    .ckstop(fn, paste("a component reaches the Poisson boundary (theta",
-                      "> 1e6): its counts show no overdispersion; fit",
+  # the Poisson boundary: a component whose extra variance mu / theta is
+  # below 1e-4 of its mean for every unit has no overdispersion left, and
+  # its log(theta) is not identified (the optimisers wander along a flat
+  # likelihood)
+  e0 <- ev(o$par)
+  if (any(apply(e0$mu, 2L, max) / e0$th < 1e-4)) {
+    .ckstop(fn, paste("a component reaches the Poisson boundary (mu / theta",
+                      "< 1e-4): its counts show no overdispersion; fit",
                       "fewer components or a Poisson model for it"))
   }
   v <- .rshcov(o$par, function(t) -ev(t)$g)
