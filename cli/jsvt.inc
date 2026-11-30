@@ -156,6 +156,12 @@ Val toval(const svk::Node &n) {
     }
     return o;
   }
+  if (!n.nm.empty() && n.nm.size() == n.d.size()) {
+    // a named vector: an object of values, as the JSON of R writes one
+    Val o = vobj();
+    for (std::size_t i = 0; i < n.d.size(); ++i) put(o, n.nm[i].c_str(), svone(n, n.d[i]));
+    return o;
+  }
   if (n.d.size() == 1) return svone(n, n.d[0]);
   Val o = varr();
   for (double x : n.d) o.a.push_back(svone(n, x));

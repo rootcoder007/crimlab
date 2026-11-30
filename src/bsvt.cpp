@@ -126,6 +126,12 @@ SEXP tor(const Node &n) {
     for (std::size_t i = 0; i < n.dim.size(); ++i) INTEGER(dm)[i] = n.dim[i];
     Rf_setAttrib(o, R_DimSymbol, dm);
     UNPROTECT(1);
+  } else if (!n.nm.empty() && n.nm.size() == n.d.size() + n.s.size()) {
+    // a named vector (as the stat of lnnidx)
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, static_cast<R_xlen_t>(n.nm.size())));
+    for (std::size_t i = 0; i < n.nm.size(); ++i) SET_STRING_ELT(nm, static_cast<R_xlen_t>(i), Rf_mkChar(n.nm[i].c_str()));
+    Rf_setAttrib(o, R_NamesSymbol, nm);
+    UNPROTECT(1);
   }
   UNPROTECT(1);
   return o;
