@@ -211,3 +211,32 @@ def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: 
     ['aicc', 'bw', 'coef']
     """
     return jcall("mgwreg", y=y, x=x, u=u, v=v, bw=bw, nmin=nmin, tol=tol, maxit=maxit)
+
+
+def plncar(y: Any, x: Any, w: Any, e: Any = None, nsamp: Any = 2000, burn: Any = 1000, thin: Any = 1,
+           seed: Any = 42, a0: Any = 1, b0: Any = 0.01, level: Any = 0.95) -> Any:
+    r"""Poisson-lognormal regression with an intrinsic CAR area effect by MCMC.
+
+    The arguments are those of R's ``plncar()``, except that ``x`` must
+    include the intercept column (all 1) first and ``w`` is the symmetric
+    binary neighbour matrix.
+
+    Notes
+    -----
+    :math:`y_i \sim \mathrm{Poisson}(E_i\mu_i)`,
+    :math:`\log\mu_i = x_i^\top\beta + \phi_i + \varepsilon_i`,
+    :math:`\varepsilon_i \sim N(0, 1/\tau_\varepsilon)`, :math:`\phi` intrinsic
+    CAR with precision :math:`\tau_\phi`; Metropolis steps for
+    :math:`\beta, \varepsilon, \phi`, conjugate gamma draws for the
+    precisions. References: Besag, York and Mollie (1991); Levine (2015),
+    CrimeStat IV, ch. 17-19.
+
+    Examples
+    --------
+    >>> r = plncar(y=[3, 5, 4, 8], x=[[1], [1], [1], [1]],
+    ...            w=[[0, 1, 0, 0], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]], nsamp=20, burn=20)
+    >>> sorted(r)[:3]
+    ['acc', 'coef', 'dic']
+    """
+    return jcall("plncar", y=y, x=x, w=w, e=e, nsamp=nsamp, burn=burn, thin=thin, seed=seed, a0=a0,
+                 b0=b0, level=level)

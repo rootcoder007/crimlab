@@ -865,6 +865,7 @@ const Fn table[] = {
     {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig=ordinary mean? nsim=1 seed=42", k_grfsim},
     {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200", k_mgwreg},
+    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95", k_plncar},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

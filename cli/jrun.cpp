@@ -2474,6 +2474,7 @@ const Ent ents[] = {
     {"clgt", "y x case level? tol? maxit? xn?", clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
     {"mgwreg", "y x u v bw? nmin? tol? maxit?", mgwreg},
+    {"plncar", "y x e? w nsamp? burn? thin? seed? a0? b0? level?", plncar},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
