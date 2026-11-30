@@ -49,6 +49,21 @@
 #' for each outcome class, and stresses that it measures a contribution to
 #' classification accuracy, not causal importance.
 #'
+#' @details
+#' \strong{Notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, inputs
+#' \eqn{j}, outcome \eqn{y_i}, predictions \eqn{\hat f(x_i)}{f(x_i)},
+#' shuffles \eqn{r = 1, \dots, nrep}{r = 1, ..., nrep}; \eqn{L_0} the loss
+#' before shuffling.
+#'
+#' \strong{Algorithm.} For each input and shuffle, the column is permuted
+#' (the compiled core's generator from `seed`), `f` predicts, and the
+#' loss is recomputed: \eqn{p \cdot nrep}{p nrep} calls of `f`.
+#'
+#' \strong{Assumptions.} The explanation describes the prediction
+#' function `f` on these rows, not the world: it is not causal, and where
+#' inputs are correlated, setting one while holding the others makes rows
+#' the data never contain.
+#'
 #' @inheritParams cemtch
 #' @param x The rows at which to predict: a numeric matrix, its column
 #'   names those `f` sees, no missing values.
@@ -183,6 +198,19 @@ print.xpimp <- function(x, ...) {
 #' \sum_l \log p_l}{f_k = log p_k - mean over l of log p_l}, and warns that with
 #' no model there is no causal reading.
 #'
+#' @details
+#' \strong{Notation.} Input \eqn{v}, grid values \eqn{g}, the other
+#' inputs \eqn{x_{i,-v}}{x_i,-v} of row \eqn{i}.
+#'
+#' \strong{Algorithm.} One call of `f` on the \eqn{n} rows with
+#' \eqn{x_v = g}{x_v = g}, for each grid value; the mean of the
+#' predictions (on the centred-logit scale with `"clogit"`).
+#'
+#' \strong{Assumptions.} The explanation describes the prediction
+#' function `f` on these rows, not the world: it is not causal, and where
+#' inputs are correlated, setting one while holding the others makes rows
+#' the data never contain.
+#'
 #' @inheritParams xpimp
 #' @param v The input: the name or the number of one column of `x`.
 #' @param y The outcome at the rows of `x`, needed only to fit the learners
@@ -274,6 +302,17 @@ print.xppdp <- function(x, ...) {
 #' fitted function, not the world: grid values far from a row's other
 #' inputs are extrapolation.
 #'
+#' @details
+#' \strong{Notation.} As in the display above.
+#'
+#' \strong{Algorithm.} One call of `f` per grid value on the rows of
+#' `newx`.
+#'
+#' \strong{Assumptions.} The explanation describes the prediction
+#' function `f` on these rows, not the world: it is not causal, and where
+#' inputs are correlated, setting one while holding the others makes rows
+#' the data never contain.
+#'
 #' @inheritParams xppdp
 #' @param newx The rows to profile: a numeric matrix with the columns of
 #'   `x` (by default its first row).
@@ -363,6 +402,17 @@ print.xpcp <- function(x, ...) {
 #' (A_{l-1} + A_l) / 2}{A_k - sum_l |N_l| (A_(l-1) + A_l) / 2 / n}; an
 #' empty interval has \eqn{eff = 0}.
 #'
+#' @details
+#' \strong{Notation.} As above: edges \eqn{z_k}, bins \eqn{N_k}.
+#'
+#' \strong{Algorithm.} Two calls of `f` per bin (the rows of the bin set
+#' to each edge), the mean differences accumulated and centred.
+#'
+#' \strong{Assumptions.} The explanation describes the prediction
+#' function `f` on these rows, not the world: it is not causal, and where
+#' inputs are correlated, setting one while holding the others makes rows
+#' the data never contain.
+#'
 #' @inheritParams xppdp
 #' @param nbin The intervals asked for: one whole number from 1 to
 #'   67108864.
@@ -448,6 +498,19 @@ print.xpale <- function(x, ...) {
 #'
 #' The orders and rows are drawn in the compiled core from `seed`, the same
 #' on every platform; `f` is called once on all the rows.
+#'
+#' @details
+#' \strong{Notation.} As above: \eqn{M} sampled orders and background
+#' rows, \eqn{b_1}, \eqn{b_2} the two hybrid rows of each draw.
+#'
+#' \strong{Algorithm.} Monte Carlo over random input orders and rows of
+#' `x` (the compiled core's generator from `seed`), two calls of `f` per
+#' draw and input; the standard error is that of the Monte Carlo mean.
+#'
+#' \strong{Assumptions.} The explanation describes the prediction
+#' function `f` on these rows, not the world: it is not causal, and where
+#' inputs are correlated, setting one while holding the others makes rows
+#' the data never contain.
 #'
 #' @inheritParams xpcp
 #' @param x The reference data: a numeric matrix, its column names those
