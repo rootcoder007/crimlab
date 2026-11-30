@@ -269,7 +269,7 @@ bool k_qrfor(const Node &a, Node &out, std::string &err) {
   out.add("inb", mnode(inb));
   out.add("lx", mnode(lx));
   put(f, z, lx, inb, y, tau, out);
-  Node m = lrn2k::mhead("qrfor", p);
+  Node m = lrn2k::mhead("qrfor", p, a, "V");
   m.add("tau", vec(tau));
   for (const char *k : {"off", "var", "cut", "lft", "rgt", "val"}) m.add(k, *fm.at(k));
   m.add("y", vec(y));

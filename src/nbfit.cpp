@@ -172,10 +172,11 @@ bool k_nbfit(const Node &a, Node &out, std::string &err) {
   out.add("tab", mnode(tab));
   if (!nbk::fore(X, ncat, tab, pr, out, "post", "class", err) || !lrn2k::newx(a, p, z, err)) return false;
   if (z.r > 0 && !nbk::fore(z, ncat, tab, pr, out, "ppost", "pred", err)) return false;
-  Node m = lrn2k::mhead("nbfit", p);
+  Node m = lrn2k::mhead("nbfit", p, a);
   m.add("ncat", ivec(ncat));
   m.add("prior", vec(pr));
   m.add("tab", mnode(tab));
+  lrn2k::mlev(m, a, K);
   out.add("mdl", m);
   return true;
 }

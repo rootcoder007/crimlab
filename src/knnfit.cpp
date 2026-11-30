@@ -169,13 +169,14 @@ bool k_knnfit(const Node &a, Node &out, std::string &err) {
   }
   if (!lrn2k::newx(a, p, z, err)) return false;
   if (z.r > 0) fore(m, z, false, out, m.K ? "pprob" : "pred", "pred");
-  Node md = lrn2k::mhead("knnfit", p);
+  Node md = lrn2k::mhead("knnfit", p, a);
   md.add("k", ival(m.k));
   md.add("K", ival(m.K));
   md.add("ctr", vec(m.ctr));
   md.add("scl", vec(m.scl));
   md.add("x", mnode(m.x));
   md.add("y", vec(m.y));
+  if (m.K) lrn2k::mlev(md, a, m.K);
   out.add("mdl", md);
   return true;
 }

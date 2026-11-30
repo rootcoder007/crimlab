@@ -230,11 +230,12 @@ bool k_ldafit(const Node &a, Node &out, std::string &err) {
   if (lda) canon(X, mu, nk, ch, out);
   if (!lrn2k::newx(a, p, z, err)) return false;
   if (z.r > 0) fore(z, mu, ch, pr, out, "ppost", "pred");
-  Node m = lrn2k::mhead("ldafit", p);
+  Node m = lrn2k::mhead("ldafit", p, a);
   m.add("type", str(type));
   m.add("prior", vec(pr));
   m.add("means", mnode(mu));
   m.add("ch", mnode(ch));
+  lrn2k::mlev(m, a, K);
   out.add("mdl", m);
   return true;
 }

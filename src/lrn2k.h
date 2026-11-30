@@ -49,14 +49,40 @@ inline bool ycode(const Node &a, const char *nm, int n, int &K, std::vector<int>
   return true;
 }
 
-// The head of a kept model; the R wrapper adds the column names `nm`.
-inline Node mhead(const char *kind, int p) {
+// The head of a kept model and its column names `nm`: the argument `nm`
+// when it names the p columns, else pre1, pre2, ... as R names the columns
+// of a matrix without names (R passes its own names in place of these).
+inline Node mhead(const char *kind, int p, const Node &a, const char *pre = "x") {
   Node m = svk::list();
   m.add("fmt", svk::str("crimlab model"));
   m.add("ver", svk::ival(1));
   m.add("kind", svk::str(kind));
   m.add("p", svk::ival(p));
+  Node nm;
+  nm.k = Node::STR;
+  const Node *g = a.at("nm");
+  if (g && g->k == Node::STR && static_cast<int>(g->s.size()) == p) {
+    nm.s = g->s;
+  } else {
+    for (int j = 1; j <= p; ++j) nm.s.push_back(pre + std::to_string(j));
+  }
+  m.add("nm", nm);
   return m;
+}
+
+// The class labels `lev` at the end of a kept model: the argument `lev`
+// when it names the K classes, else the codes 0 to K - 1 as text (R's
+// labels of classes given as those codes).
+inline void mlev(Node &m, const Node &a, int K) {
+  Node lv;
+  lv.k = Node::STR;
+  const Node *g = a.at("lev");
+  if (g && g->k == Node::STR && static_cast<int>(g->s.size()) == K) {
+    lv.s = g->s;
+  } else {
+    for (int j = 0; j < K; ++j) lv.s.push_back(std::to_string(j));
+  }
+  m.add("lev", lv);
 }
 
 // A string argument, or def when it is absent.
