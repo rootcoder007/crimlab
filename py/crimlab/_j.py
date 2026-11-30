@@ -35071,6 +35071,7 @@ def smacf(
     nstart: Any = 1,
     p: Any = 2,
     seed: Any = 42,
+    smooth: Any = 0,
 ) -> Any:
     """SMACOF stress minimisation.
 
@@ -35206,7 +35207,7 @@ def smacf(
     ['coords', 'stress', 'iter', 'conv']
     """
     return jcall("smacf", D=D, ndim=ndim, maxit=maxit, tol=tol, w=w, init=init, cons=cons,
-                 nstart=nstart, p=p, seed=seed)
+                 nstart=nstart, p=p, seed=seed, smooth=smooth)
 
 
 def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:

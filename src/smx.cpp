@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, scaling: SMACOF with linear constraints on the configuration
-// (De Leeuw and Heiser 1980), Minkowski distances for 1 <= p <= 2
-// (Groenen, Mathar and Heiser 1995) and several random starts (smacf()
+// (De Leeuw and Heiser 1980), Minkowski distances for p >= 1 with distance
+// smoothing (Groenen, Mathar and Heiser 1995; Groenen, Heiser and Meulman
+// 1999) and several random starts (smacf()
 // with cons, p or nstart); unfolding with an interval transformation, the
 // PREFSCAL penalty of Busing, Groenen and Heiser (2005) and fixed stimuli
 // (smunf() with type, pen or xs); unidimensional scaling by local pairwise
@@ -38,17 +39,48 @@ double mdist(const Mat &x, int i, int j, double p) {
     return std::sqrt(s);
   }
   double s = 0;
+  if (std::isinf(p)) {
+    for (int k = 0; k < x.c; ++k) s = std::max(s, std::fabs(x(i, k) - x(j, k)));
+    return s;
+  }
   for (int k = 0; k < x.c; ++k) s += std::pow(std::fabs(x(i, k) - x(j, k)), p);
   return std::pow(s, 1.0 / p);
 }
 
+// The smoother of |t| of Groenen, Heiser and Meulman (1999, eq. 5),
+// h_e(t) = t^2 / (2e) + e/2 for |t| < e and |t| otherwise, and its slope.
+double hs(double t, double e) {
+  const double a = std::fabs(t);
+  return e > 0 && a < e ? 0.5 * t * t / e + 0.5 * e : a;
+}
+
+double hd(double t, double e) {
+  if (e > 0 && std::fabs(t) < e) return t / e;
+  return t > 0 ? 1.0 : (t < 0 ? -1.0 : 0.0);
+}
+
+// The Minkowski norm (p = Inf: the largest) of the h_e of the vector u.
+double snorm(const std::vector<double> &u, double p, double e) {
+  double s = 0;
+  for (double t : u) s = std::isinf(p) ? std::max(s, hs(t, e)) : s + std::pow(hs(t, e), p);
+  return std::isinf(p) ? s : std::pow(s, 1.0 / p);
+}
+
+// Distance of rows i and j: Minkowski, or smoothed (eq. 7) when e > 0.
+double sdist(const Mat &x, int i, int j, double p, double e) {
+  if (!(e > 0)) return mdist(x, i, j, p);
+  std::vector<double> u(static_cast<std::size_t>(x.c));
+  for (int k = 0; k < x.c; ++k) u[static_cast<std::size_t>(k)] = x(i, k) - x(j, k);
+  return snorm(u, p, e);
+}
+
 // Raw stress over i < j: sum w (delta - d)^2.
-double rstress(const Mat &X, const Mat &D, const Mat &W, double p) {
+double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm = 0) {
   double s = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
       if (W(i, j) == 0) continue;
-      const double e = D(i, j) - mdist(X, i, j, p);
+      const double e = D(i, j) - sdist(X, i, j, p, sm);
       s += W(i, j) * e * e;
     }
   }
@@ -80,14 +112,105 @@ struct Fit {
   bool stop = false;
 };
 
+// The majorising coefficients of one pair at the coordinate differences u
+// of the current Z, for p > 2, p = Inf or a smoothing e > 0 (Groenen,
+// Heiser and Meulman 1999, sections 3.2 and 4, Appendices B and C, with
+// the tight constants a = p - 1 and 2 for h_e^2): q[s] multiplies
+// (x_is - x_js)^2 and l[s] gives the term -2 l[s] (x_is - x_js) of the
+// bound of w (delta - d)^2 less its constant; del is delta. With v_s =
+// h_e(u_s) (|u_s| when e = 0) and dv its norm, d^2 <= sum al_s v_s^2 - 2
+// sum be_s v_s + c (Hoelder for p <= 2; the Hessian bound 2(p - 1) for
+// p > 2; the two-point touch for Inf, the gap of the two largest v kept
+// at gap at least) and -d <= -sum ga_s v_s; then h_e^2(t) <= 2 t^2 - 2 t
+// (2 u - h_e(u) h_e'(u)) + c and -h_e(t) <= -t h_e'(u) + c (h_e convex).
+void pcoef(const std::vector<double> &u, double p, double e, double del, double gap, std::vector<double> &q,
+           std::vector<double> &l) {
+  const std::size_t m = u.size();
+  std::vector<double> v(m), hp(m), al(m), be(m, 0.0), ga(m, 0.0);
+  for (std::size_t s = 0; s < m; ++s) {
+    v[s] = hs(u[s], e);
+    hp[s] = hd(u[s], e);
+  }
+  const double dv = snorm(u, p, e);
+  if (!(dv > 0)) {
+    // all differences zero (e = 0 only): d^2 <= sum_s t_s^2 for p >= 2
+    for (std::size_t s = 0; s < m; ++s) {
+      q[s] = 1.0;
+      l[s] = 0.0;
+    }
+    return;
+  }
+  if (std::isinf(p)) {
+    std::size_t k = 0;
+    for (std::size_t s = 1; s < m; ++s) {
+      if (v[s] > v[k]) k = s;
+    }
+    double v2 = 0;
+    for (std::size_t s = 0; s < m; ++s) {
+      if (s != k) v2 = std::max(v2, v[s]);
+    }
+    const double v1 = std::max(v[k], v2 + gap);
+    const double a = v1 / (v1 - v2);
+    for (std::size_t s = 0; s < m; ++s) {
+      al[s] = a;
+      be[s] = s == k ? a * v2 : a * v[s];
+    }
+    ga[k] = 1.0;
+  } else {
+    for (std::size_t s = 0; s < m; ++s) {
+      const double r = v[s] / dv;
+      ga[s] = std::pow(r, p - 1.0);
+      if (p <= 2) {
+        al[s] = std::pow(r, p - 2.0);
+      } else {
+        al[s] = p - 1.0;
+        be[s] = (p - 1.0 - std::pow(r, p - 2.0)) * v[s];
+      }
+    }
+  }
+  for (std::size_t s = 0; s < m; ++s) {
+    if (e > 0) {
+      q[s] = 2.0 * al[s];
+      l[s] = al[s] * (2.0 * u[s] - v[s] * hp[s]) + (be[s] + del * ga[s]) * hp[s];
+    } else {
+      q[s] = al[s];
+      l[s] = (be[s] + del * ga[s]) * hp[s];
+    }
+  }
+}
+
 // One majorisation step of weighted Minkowski stress (1 <= p <= 2), per
 // dimension s: x_s minimises x' A_s x - 2 x' g_s, the upper bound
 // d(x)^2 <= dz^(2-p) sum_s |z_s|^(p-2) x_s^2 (Hoelder) and the lower bound
 // d(x) >= sum_s x_s sign(z_s) |z_s|^(p-1) / d(z)^(p-1) (the norm's
 // supporting hyperplane). With E (centred, q columns) X = E C and c_s =
 // (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
-bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps) {
+bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps,
+           double sm = 0) {
   const int n = Z.r, m = Z.c;
+  // p > 2, p = Inf or smoothing: the coefficients of pcoef(), per pair
+  const bool gen = p > 2 || sm > 0;
+  std::vector<double> qq, ll;
+  if (gen) {
+    qq.assign(z(n) * z(n) * z(m), 0.0);
+    ll.assign(z(n) * z(n) * z(m), 0.0);
+    std::vector<double> u(z(m)), q(z(m)), l(z(m));
+    for (int j = 0; j < n; ++j) {
+      for (int i = 0; i < n; ++i) {
+        if (i == j || W(i, j) == 0) continue;
+        double um = 0;
+        for (int k = 0; k < m; ++k) {
+          u[z(k)] = Z(i, k) - Z(j, k);
+          um = std::max(um, std::fabs(u[z(k)]));
+        }
+        pcoef(u, p, sm, D(i, j), sm > 0 ? sm : 1e-3 * um + eps, q, l);
+        for (int k = 0; k < m; ++k) {
+          qq[(z(i) + z(n) * z(j)) * z(m) + z(k)] = q[z(k)];
+          ll[(z(i) + z(n) * z(j)) * z(m) + z(k)] = l[z(k)];
+        }
+      }
+    }
+  }
   std::vector<double> dz(z(n) * z(n));
   for (int j = 0; j < n; ++j) {
     for (int i = 0; i < n; ++i) dz[z(i) + z(n) * z(j)] = i == j ? 0.0 : mdist(Z, i, j, p);
@@ -101,6 +224,13 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < n; ++j) {
         if (i == j || W(i, j) == 0) continue;
+        if (gen) {
+          const double a = qq[(z(i) + z(n) * z(j)) * z(m) + z(s)];
+          A(i, j) -= W(i, j) * a;
+          A(i, i) += W(i, j) * a;
+          g[z(i)] += W(i, j) * ll[(z(i) + z(n) * z(j)) * z(m) + z(s)];
+          continue;
+        }
         const double d = dz[z(i) + z(n) * z(j)];
         const double e = Z(i, s) - Z(j, s);
         double a = 1.0;
@@ -165,10 +295,16 @@ Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
   return mul(E, C);
 }
 
-Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps) {
+// sm > 0: the stress of the distances smoothed by h_sm (eq. 8). With p > 2,
+// p = Inf or sm > 0 the lowest stress met is kept (a gap repair for Inf
+// may let one step rise).
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0) {
   Fit f;
   if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
-  double st = rstress(X, D, W, p);
+  const bool gen = p > 2 || sm > 0;
+  double st = rstress(X, D, W, p, sm);
+  Mat bx = X, bc = f.C;
+  double bs = st;
   int it = 0;
   for (it = 1; it <= mi; ++it) {
     if (kutil::stop(static_cast<double>(X.r) * X.r * X.c)) {
@@ -176,18 +312,28 @@ Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, doubl
       return f;
     }
     Mat Xn, Cn;
-    if (!mstep(D, W, X, p, E, Xn, Cn, eps)) {
+    if (!mstep(D, W, X, p, E, Xn, Cn, eps, sm)) {
       f.it = -1;
       return f;
     }
-    const double sn = rstress(Xn, D, W, p);
+    const double sn = rstress(Xn, D, W, p, sm);
     const bool done = std::fabs(st - sn) < tol;
     X = Xn;
     if (!E.v.empty()) f.C = Cn;
     st = sn;
+    if (gen && sn < bs) {
+      bs = sn;
+      bx = X;
+      bc = f.C;
+    }
     if (done) break;
   }
   if (it > mi) it = mi;
+  if (gen && bs < st) {
+    X = bx;
+    f.C = bc;
+    st = bs;
+  }
   f.X = X;
   f.stress = st;
   f.it = it;
@@ -243,8 +389,9 @@ using smx::z;
 // --- smacf(cons =, p =, nstart =) ------------------------------------------------
 
 bool smxwant(const Node &a) {
-  const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p");
-  return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2));
+  const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p"), *sm = a.at("smooth");
+  return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2)) ||
+         (sm && !(sm->d.size() == 1 && sm->d[0] == 0));
 }
 
 bool smacx(const Node &a, Node &out, std::string &err) {
@@ -257,12 +404,8 @@ bool smacx(const Node &a, Node &out, std::string &err) {
       !geti(a, "nstart", ns, err, 1) || !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "seed", seed, err, -2147483647)) {
     return false;
   }
-  if (p > 2) {
-    // note: Borg and Groenen (2005) give the majorisation for 1 <= p <= 2
-    // only and cite Groenen, Heiser and Meulman (1999) for p > 2.
-    err = "`p` above 2 (and the dominance metric, p -> Inf) is not supported: the majorisation used holds for 1 <= p <= 2.";
-    return false;
-  }
+  int sr = 0;
+  if (has(a, "smooth") && !geti(a, "smooth", sr, err, 0)) return false;
   const int n = D.r;
   if (W.v.empty()) {
     W = Mat(n, n, 1.0);
@@ -293,15 +436,45 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   if (!cap(static_cast<double>(n) * nd * ns, kutil::maxcell, "`ndim` times the points times `nstart`", err)) {
     return false;
   }
+  if ((p > 2 || sr > 0) &&
+      !cap(static_cast<double>(n) * n * nd, kutil::maxcell, "`ndim` times the squared number of points", err)) {
+    return false;
+  }
   double sc = 0;
   for (double e : D.v) sc = std::max(sc, e);
   const double eps = 1e-10 * std::max(sc, 1e-300);
+  // e0 = sqrt(p) .6922 max_i sum_j w_ij delta_ij / sum_j w_ij, at most
+  // e_max = 2 ndim^(-1/p) max delta (section 2: above it X = 0 is optimal)
+  double e0 = 0;
+  if (sr > 0) {
+    for (int i = 0; i < n; ++i) {
+      double sw = 0, sd = 0;
+      for (int j = 0; j < n; ++j) {
+        sw += W(i, j);
+        sd += W(i, j) * D(i, j);
+      }
+      if (sw > 0) e0 = std::max(e0, sd / sw);
+    }
+    const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
+    e0 = std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
+  }
   rng g(seed);
   smx::Fit best;
   std::vector<double> st;
   for (int s = 0; s < ns; ++s) {
     const Mat Xs = (s == 0 && !X0.v.empty()) ? X0 : smx::rnormm(g, n, nd);
-    smx::Fit f = smx::fit(D, W, Xs, p, E, mi, tol, eps);
+    smx::Fit f;
+    Mat Xr = Xs;
+    // distance smoothing (Groenen, Heiser and Meulman 1999, section 2):
+    // e_r = e0 (R - r + 1) / R, r = 1..R, each fit started from the last,
+    // then the unsmoothed fit
+    for (int r = 1; r <= sr; ++r) {
+      f = smx::fit(D, W, Xr, p, E, mi, tol, eps, e0 * (sr - r + 1) / sr);
+      if (f.stop) return smx::intr(err, 0);
+      if (f.it < 0) break;
+      Xr = f.X;
+    }
+    if (f.it >= 0) f = smx::fit(D, W, Xr, p, E, mi, tol, eps);
     if (f.stop) return smx::intr(err, 0);
     if (f.it < 0) {
       err = "`w` must connect all the objects (a zero weight pattern splits them).";
@@ -315,6 +488,7 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   out.add("iter", ival(best.it));
   out.add("conv", lgl(best.conv));
   out.add("p", num(p));
+  if (sr > 0) out.add("smooth", ival(sr));
   if (!E.v.empty()) {
     out.add("C", mnode(best.C));
     if (p == 2.0) {
