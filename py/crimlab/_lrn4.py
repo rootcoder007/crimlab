@@ -311,3 +311,43 @@ def marsfit(x: Any, y: Any, degree: Any = 1, nk: Any = None, nknot: Any = 50, th
         nk = min(200, max(20, 2 * p)) + 1
     return jcall("marsfit", x=x, y=y, degree=degree, nk=nk, nknot=nknot, thresh=thresh, penalty=penalty,
                  newx=newx)
+
+
+def gastep(nv: Any, pop: Any = None, fit: Any = None, gen: Any = 0, seed: Any = 1, type: Any = "binary",
+           lo: Any = None, hi: Any = None, popsize: Any = 50, pc: Any = 0.8, pm: Any = None, elite: Any = 2,
+           tour: Any = 3, xover: Any = "uniform", sigma: Any = 0.1) -> Any:
+    r"""One generation of the genetic algorithm of R's ``gaopt()`` (Berk 2016, sec. 8.3).
+
+    Without ``pop``: the first population from ``seed``. With ``pop`` and
+    its ``fit`` (larger better): the next population, drawn from
+    ``seed + 1 + gen``. A Python loop that computes ``fit`` between calls,
+    with ``gen`` = 0, 1, ..., runs the search R's ``gaopt()`` runs.
+
+    Notes
+    -----
+    Elitism (``elite`` kept), tournament selection of size ``tour``,
+    uniform or one-point crossover with probability ``pc``, mutation per
+    gene with probability ``pm`` (default :math:`1/q`): a flip, or
+    :math:`c_j + \sigma (hi_j - lo_j) Z` clipped.
+    """
+    return jcall("gastep", nv=nv, pop=pop, fit=fit, gen=gen, seed=seed, type=type, lo=lo, hi=hi,
+                 popsize=popsize, pc=pc, pm=pm, elite=elite, tour=tour, xover=xover, sigma=sigma)
+
+
+def gasel(x: Any, y: Any, lrn: Any = "ols", fold: Any = 5, popsize: Any = 50, maxgen: Any = 100,
+          stall: Any = 20, pc: Any = 0.8, pm: Any = None, elite: Any = 2, tour: Any = 3,
+          xover: Any = "uniform", seed: Any = 1) -> Any:
+    r"""Predictor selection by the genetic algorithm and cross-validated loss (Berk 2016, sec. 8.3).
+
+    Returns ``sel`` (columns from 1), ``loss``, ``hist``, ``ngen``,
+    ``nfit``, ``pop`` and ``fold``.
+
+    Notes
+    -----
+    Fitness: minus the K-fold cross-validated loss (squared error for
+    ``"ols"``, deviance for ``"logit"``) pooled over held-out rows and
+    divided by :math:`n`; folds from R's ``sample.int(n)`` after
+    ``set.seed(seed)``.
+    """
+    return jcall("gasel", x=x, y=y, lrn=lrn, fold=fold, popsize=popsize, maxgen=maxgen, stall=stall, pc=pc,
+                 pm=pm, elite=elite, tour=tour, xover=xover, sigma=0.1, type="binary", seed=seed)
