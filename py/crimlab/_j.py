@@ -59696,7 +59696,7 @@ def smxsrf(X: Any, D: Any, k: Any = 1, j: Any = None, eps: Any = 0, p: Any = 2, 
 
 
 def smxcrv(eps: Any = 1, gamma: Any = 0.692258, n: Any = 401, lim: Any = 1.6) -> Any:
-    """The smoothers of |t| (Groenen, Heiser and Meulman 1999, Figure 3).
+    """The smoothers of the absolute value (Groenen, Heiser and Meulman 1999, Figure 3).
 
     The arguments and the result are those of R's ``smxcrv()``.
 
