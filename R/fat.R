@@ -12,8 +12,8 @@
 #' reason to look, not a finding of fraud, and many honest ledgers (fixed
 #' prices, fees, instalments) depart.
 #'
-#' The amounts used are the finite ones of at least `lo` (10 by default,
-#' as Nigrini 2012 drops amounts below 10 from the first-two digits
+#' The amounts used are the finite positive ones of at least `lo` (10 by
+#' default, as Nigrini 2012 drops amounts below 10 from the first-two digits
 #' tests); \eqn{n} is their number. With \eqn{D(x)} the first two digits
 #' of \eqn{x} ([bdig()] with `nd = 2`):
 #'
@@ -56,7 +56,7 @@
 #' them from Nigrini's table; the second digit ones against secondary
 #' sources only (see the package notes).
 #'
-#' Errors: `x` not numeric; no amount of at least `lo`; `lo` not one
+#' Errors: `x` not numeric; no positive amount of at least `lo`; `lo` not one
 #' number from 0; `top` not one whole number from 1.
 #'
 #' @section Setting and notation:
@@ -80,8 +80,8 @@
 #' have no sampling theory: for large \eqn{n} they flag small departures
 #' less than a test would, for small \eqn{n} more.
 #'
-#' @param x The amounts: numbers; `NA`, infinite values and amounts below
-#'   `lo` are set aside.
+#' @param x The amounts: numbers; `NA`, infinite values, amounts not above 0
+#'   and amounts below `lo` are set aside.
 #' @param lo The smallest amount used. Default `10`.
 #' @param top The most duplicated amounts to return. Default `10`.
 #' @return A list: `conf`, a data frame of `test` (`"first"`, `"second"`,
@@ -162,7 +162,7 @@ nigtst <- function(x, lo = 10, top = 10) {
 #'
 #' For each vendor, payee or employee, the largest amount divided by the
 #' next largest: the relative size factor of Nigrini (2011). An amount
-#' many times the subset's usual size is an error of entry (a misplaced
+#' many times the subset's usual size can be an error of entry (a misplaced
 #' decimal point), a payment to the wrong account, or a fraud slipped in
 #' among honest ones; a vendor with one large invoice among small ones
 #' stands out here although its invoice is small beside the ledger's

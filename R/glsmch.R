@@ -60,8 +60,8 @@
 #' under \eqn{H_0: \mu_X = \mu_Y}{H0: mu_X = mu_Y}, exactly for normal
 #' replicates with a common covariance (Hotelling 1931); `p` is the upper
 #' tail. `match` when \eqn{p > 1 - \gamma}{p > 1 - level}. Needs \eqn{m + n
-#' - 2 \ge p}{m + n - 2 >= p} and \eqn{S_p}{S_p} of full rank, which the
-#' handbook's point is that casework rarely has.
+#' - 2 \ge p}{m + n - 2 >= p} and \eqn{S_p}{S_p} of full rank; the
+#' handbook's point is that casework rarely has them.
 #'
 #' @section Simulated match rates (sim):
 #' `sim` gives \eqn{V}{V}, a \eqn{p \times p}{p x p} covariance of the log
@@ -126,12 +126,13 @@
 #' @param level Level of the `"t"` intervals and of the `"t2"` test: one
 #'   number strictly between 0 and 1. Default `0.95`.
 #' @param log `TRUE` to compare natural logarithms (all concentrations then
-#'   positive).
+#'   positive). Default `FALSE`.
 #' @param sim `NULL`, or a list with `v` (the covariance matrix of the log
 #'   concentrations, \eqn{p \times p}{p x p}, positive definite) and
 #'   optionally `delta` (default `seq(0, 0.3, by = 0.05)`), `nrep` (3),
 #'   `nsim` (10000), `wdf` (`NULL`: no Wishart draw), `tdf` (`Inf`: normal;
-#'   otherwise above 2) and `seed` (`NULL`).
+#'   otherwise above 2) and `seed` (`NULL`: R's generator in its current
+#'   state).
 #' @return A list of class `glsmch` (plot method: the match rates of
 #'   `sim` against `delta`, [plot.glsmch()]):
 #'   \item{tab}{Data frame by element: `elem`, `mean`, `sd`, `lo`, `hi`,

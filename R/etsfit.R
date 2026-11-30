@@ -52,7 +52,8 @@
 #' first two seasons that `hwfc()` uses (the seasonal starts are kept
 #' fixed, normalised to sum 0 or average 1); without, the level and trend
 #' of a least-squares line through the first \eqn{\min(10, n)}{min(10,
-#' n)} values. The smoothing parameters are mapped to the usual region
+#' n)} values (the level their mean without a trend). The smoothing
+#' parameters are mapped to the usual region
 #' \eqn{0 < \alpha < 1}{0 < alpha < 1}, \eqn{0 < \beta < \alpha}{0 < beta
 #' < alpha}, \eqn{0 < \gamma < 1 - \alpha}{0 < gamma < 1 - alpha},
 #' \eqn{0.8 \le \phi \le 0.98}{0.8 <= phi <= 0.98} by logistic
@@ -106,7 +107,7 @@
 #'   the one-step forecasts and innovations; `sigma2`; `loglik`, `aic`,
 #'   `aicc`, `bic`, `k`; `tab` the criteria of every candidate fitted;
 #'   `fc`, a data frame (`h`, `mean`, `lo`, `hi`); `y`, `per`, `level`,
-#'   `seed`.
+#'   `seed`, `ic`.
 #' @references
 #' Hyndman, R. J. and Khandakar, Y. (2008). Automatic time series
 #' forecasting: the forecast package for R. *Journal of Statistical

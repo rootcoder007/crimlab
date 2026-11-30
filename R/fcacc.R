@@ -57,9 +57,11 @@
 #' @param level The nominal level of the intervals. Default `0.95`.
 #' @param q `NULL`, or quantile forecasts: a matrix with a row per value of
 #'   `y` and a column per `tau` (a vector for one `tau`).
-#' @param tau The probabilities of the columns of `q`.
+#' @param tau The probabilities of the columns of `q`: numbers in (0, 1),
+#'   required with `q`. `NULL`, the default, is read only without `q`.
 #' @return A list of class `fcacc`: `acc`, a one-row data frame (`n`,
-#'   `me`, `mae`, `rmse`, `mape`, `nzero`, `mase`); with intervals `int`
+#'   `me`, `mae`, `rmse`, `mape`, `nzero`, `mase`, `NA` without `ins`);
+#'   with intervals `int`
 #'   (`level`, `cover`, `width`, `score`); with quantiles `pin` (`tau`,
 #'   `loss`); `scale`, the MASE denominator (`NA` without `ins`).
 #' @references

@@ -63,7 +63,9 @@
 #'   numeric vector) returning one number, larger better.
 #' @param nv The genes of a chromosome: one whole number from 1.
 #' @param type `"binary"` or `"real"`. Default `"binary"`.
-#' @param lo,hi For `"real"`: the bounds of each gene, `nv` numbers each.
+#' @param lo,hi For `"real"`: the bounds of each gene, `nv` numbers each,
+#'   `lo` below `hi`; required there. `NULL` (the default) suits
+#'   `"binary"`, which does not read them.
 #' @param x,y For `gasel()`: the predictors (a numeric matrix, no missing
 #'   values) and the response (0/1 for `"logit"`).
 #' @param lrn For `gasel()`: `"ols"` or `"logit"`.
