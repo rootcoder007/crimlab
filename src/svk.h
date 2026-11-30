@@ -171,7 +171,9 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(anchv) X(indscl) X(nrmvec) X(cutlns) X(dwnom) X(nombt) X(irtem) X(scboot) X(wrdfsh) X(bamscl)       \
   X(bmdsf) X(bunfld) X(cjrirt) X(anomin) X(ordirt) X(dynirt) X(arimfc) X(sarfc) X(catcor) X(ousim)      \
   X(fpdens) X(lvfit) X(spcorr) X(kdsurf2) X(lnnidx) X(grvty) X(clgt) X(grfsim) X(mgwreg) X(plncar)       \
-  X(udscl) X(asymds) X(mdsbt) X(gproc) X(corran) X(webip) X(vecunf) X(addcst)
+  X(udscl) X(asymds) X(mdsbt) X(gproc) X(corran) X(webip) X(vecunf) X(addcst)                            \
+   \
+  X(ldafit)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

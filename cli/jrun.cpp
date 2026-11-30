@@ -2484,6 +2484,7 @@ const Ent ents[] = {
     {"webip", "X D mass? maxit? tol?", webip},
     {"vecunf", "P ndim? ctr? xs? unit? maxit? tol?", vecunf},
     {"addcst", "D type? ndim? c0? maxit? tol?", addcst},
+    {"ldafit", "x? y? type? prior? newx? mdl?", ldafit},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},

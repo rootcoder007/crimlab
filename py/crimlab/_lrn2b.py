@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Baseline learners of crimlab 0.1.0 on the portable core (work package 2).
+
+Each wrapper calls the kernel R's function calls, so the numbers agree in
+every language. Classes are codes 0, 1, ..., K - 1; a fit returns its kept
+model ``mdl`` (format "crimlab model"), which the same function, given
+``mdl`` and ``newx``, or :func:`crimlab.lrprd` forecasts from.
+"""
+
+from typing import Any
+
+from ._j import jcall
+
+
+def ldafit(x: Any = None, y: Any = None, type: Any = "lda", prior: Any = None,  # noqa: A002
+           newx: Any = None, mdl: Any = None) -> Any:
+    r"""Linear and quadratic discriminant analysis.
+
+    The arguments and the result are those of R's ``ldafit()`` (see its
+    help page), with ``y`` the class codes from 0. Given ``mdl`` (the
+    ``mdl`` of a fit) and ``newx`` it forecasts without a refit: ``post``
+    and ``class``.
+
+    Notes
+    -----
+    With class means :math:`\mu_k`, priors :math:`\pi_k` and covariance
+    :math:`\Sigma` (pooled, denominator :math:`n - K`; QDA: one per class,
+    :math:`n_k - 1`) with upper Cholesky factor :math:`R`, the log score is
+    :math:`\log \pi_k - \sum_j \log R_{jj} - \tfrac12 \lVert R^{-\top}(x -
+    \mu_k) \rVert^2` and the posterior its softmax over :math:`k`.
+
+    Examples
+    --------
+    >>> import crimlab
+    >>> x = [[1, 2], [2, 1], [3, 3], [6, 5], [7, 7], [8, 6]]
+    >>> f = crimlab.ldafit(x, [0, 0, 0, 1, 1, 1])
+    >>> [int(v) for v in crimlab.ldafit(newx=x, mdl=f["mdl"])["class"]]
+    [0, 0, 0, 1, 1, 1]
+    """
+    return jcall("ldafit", x=x, y=y, type=type, prior=prior, newx=newx, mdl=mdl)
