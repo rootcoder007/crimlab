@@ -380,3 +380,15 @@ test_that("kmpart(init = \"cells\") follows CrimeStat's seeding", {
   expect_identical(part(r$cl), part(cl))
   expect_equal(sort(r$cen$x), sort(sx), tolerance = 1e-6)
 })
+
+test_that("ousim() takes sigma as lm()'s residual standard error", {
+  set.seed(9)
+  y <- 20 + as.numeric(arima.sim(list(ar = 0.7), 80, sd = 2))
+  r <- ousim(y, npath = 2, days = 1)
+  f <- lm(diff(y) ~ head(y, -1))
+  expect_equal(r$sigma, summary(f)$sigma, tolerance = 1e-12)
+  expect_equal(r$theta, -unname(coef(f)[2]), tolerance = 1e-12)
+  expect_equal(r$mu, -unname(coef(f)[1] / coef(f)[2]), tolerance = 1e-12)
+  # by hand: n = 80 values, 79 pairs, RSS / (79 - 2)
+  expect_equal(r$sigma, sqrt(sum(resid(f)^2) / 77), tolerance = 1e-12)
+})
