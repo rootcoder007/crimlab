@@ -1,5 +1,16 @@
 # crimlab 0.1.0
 
+* Scaling from three papers: `smacf()` fits Minkowski distances for p
+  above 2 and the dominance metric, with the distance smoothing, the bound
+  update and the relaxed update of Groenen, Heiser and Meulman (1999), and
+  `smxsrf()`, `smxcrv()`, `smxsim()`, `smxcmp()` reproduce its surfaces,
+  curves, simulations and comparisons; `shpfit()` fits circles, ellipses,
+  squares, rectangles and rhombi to points (Van Deun and Groenen 2005),
+  with `shpsrf()`, `shpnr()` and `shpsim()`; `losord()` and `losgeo()`
+  order object pairs by the line of sight of Rabinowitz (1976); `srf3d()`
+  draws their perspective surfaces in R, on the command line (`plotsvg`,
+  `plotpng`) and in Python; `patidx(mu = )` allows one mutation at an
+  inconsistent trio locus.
 * Corrections that change results from 0.0.4. `indscl()` now fits
   Carroll and Chang's INDSCAL as they fit it, by CANDECOMP alternating
   least squares on the double-centred scalar products, and returns the
