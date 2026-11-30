@@ -61,8 +61,8 @@
 #'   values. For `print()`, an `ssinf` object.
 #' @inheritParams adlas
 #' @param frac The share of the rows that selects: from 0 to 1, leaving at
-#'   least 3 rows on each side.
-#' @param crit `"aic"` or `"bic"`.
+#'   least 3 rows on each side (default 0.5).
+#' @param crit `"aic"` or `"bic"` (default `"aic"`).
 #' @param maxp `NULL`, or the most predictors to choose: one whole number
 #'   from 0.
 #' @inheritParams rspfit

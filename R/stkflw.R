@@ -60,7 +60,7 @@
 #'   (positive). A `clpre` list from [clprep()] is taken too (as `people`):
 #'   its elements fill the arguments by name.
 #' @param t The length of each period in days: one positive number or one
-#'   per period.
+#'   per period (default 365).
 #' @param prd `NULL` (1, 2, ...) or the label of each period.
 #' @param from,to `NULL`, or the first and last day of each period (dates
 #'   or date strings); then `t` is the days from one to the other,
@@ -192,7 +192,7 @@ stkflw <- function(
 #' @param thr `NULL`, or thresholds: numbers from 0.
 #' @param flag `NULL`, or `TRUE`/`FALSE` for each stay.
 #' @param level The level of the interval of the mean: one number between
-#'   0 and 1.
+#'   0 and 1 (default 0.95).
 #' @return An object of class `lostay`, a list: `stay`, a named vector
 #'   (`n`, `days`, `mean`, `sd`, `median`, `q1`, `q3`, `max`, `se`, `lo`,
 #'   `hi`); `bands` (with `breaks`: `lo`, `hi`, `n`, `share` of all stays,
@@ -372,8 +372,9 @@ bklog <- function(arrive, dispose, horizon = NULL, target = NULL) {
 #' @param pend `NULL`, or the cases pending at the end of each period
 #'   (at most 2^53).
 #' @inheritParams stkflw
-#' @param win The rolling window in periods: a whole number from 1.
-#' @param level The level of the intervals: one number between 0 and 1.
+#' @param win The rolling window in periods: a whole number from 1 (default 12).
+#' @param level The level of the intervals: one number between 0 and 1
+#'   (default 0.95).
 #' @param span `NULL`, or the days in each period (one number or one per
 #'   period); needs `pend`.
 #' @param mtime `NULL`, or the published mean days to disposition of each
@@ -512,7 +513,8 @@ dktflw <- function(
 #'   `"2-7 days"`, `"8+ days"`, `"under 1 year"`), in order.
 #' @param events The cases ending in each band: numbers from 0; or `NULL`
 #'   with `q`.
-#' @param cens The cases censored in each band: one number or one per band.
+#' @param cens The cases censored in each band: one number or one per band
+#'   (default 0).
 #' @inheritParams dktflw
 #' @param ci `"log-log"`, `"log"` or `"plain"`.
 #' @param q `NULL`, or in place of `events` the conditional probability of

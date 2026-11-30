@@ -193,18 +193,19 @@
 #' @param fpc `NULL` or the number of first-stage units in the population
 #'   of each respondent's stratum (constant within strata).
 #' @param fam `"gaussian"` (linear), `"binomial"` (logistic) or
-#'   `"poisson"` (log-linear).
+#'   `"poisson"` (log-linear). Default `"gaussian"`.
 #' @param lonely What a stratum with one first-stage unit does to the
-#'   variance by linearisation: `"fail"`, `"certainty"` or `"adjust"`.
+#'   variance by linearisation: `"fail"`, `"certainty"` or `"adjust"`
+#'   (default `"fail"`).
 #' @param expo For `"poisson"`: `NULL` or the exposure of each
 #'   respondent, positive numbers; its logarithm is the offset.
 #' @param df `NULL` or the degrees of freedom of the tests and intervals:
 #'   one number from 1.
 #' @param tol The convergence tolerance on the coefficients: one positive
-#'   number.
-#' @param maxit The most iterations: one whole number from 1.
+#'   number (default 1e-10).
+#' @param maxit The most iterations: one whole number from 1 (default 50).
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `x` or
-#'   `expo`.
+#'   `expo` (default `FALSE`).
 #' @return An object of class `svyglr`, a list: `coef`, one row per
 #'   coefficient (`term`, `est`, `se`, `t`, `p`, `lo`, `hi`, and `or`, the
 #'   odds ratio, for `"binomial"` or `irr`, the rate ratio, for

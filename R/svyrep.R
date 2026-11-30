@@ -218,13 +218,14 @@
 #' @param rep `NULL` or the replicate weights: a numeric matrix or data
 #'   frame, one row per respondent and one column per replicate, holding
 #'   whole weights (not factors of `w`).
-#' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"quantile"`.
+#' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"quantile"`
+#'   (default `"mean"`).
 #' @param den For `"ratio"`, the denominator variable.
 #' @param by `NULL` or the domain of each respondent: labels.
 #' @param ref The reference domain of the comparisons: a label or a
 #'   position; the first by default.
 #' @param type How `rep` was made: `"boot"` (bootstrap or mean bootstrap),
-#'   `"brr"`, `"fay"`, `"jk1"`, `"jkn"` or `"other"`.
+#'   `"brr"`, `"fay"`, `"jk1"`, `"jkn"` or `"other"` (default `"boot"`).
 #' @param mean For `"boot"`, the number of bootstrap samples averaged into
 #'   each replicate weight: one number from 1.
 #' @param fay For `"fay"`, Fay's coefficient: one number from 0, below 1.
@@ -240,14 +241,16 @@
 #' @param key With `id`: the name of the identifier column of `rep`; its
 #'   first column by default.
 #' @param ctr The centre of the squares: `"est"`, the estimate, or
-#'   `"mean"`, the mean of the replicate estimates.
+#'   `"mean"`, the mean of the replicate estimates (default `"est"`).
 #' @param q For `"quantile"`, the share: one number strictly between 0 and
-#'   1.
+#'   1 (default 0.5).
 #' @param ci The interval: `"t"`, or `"logit"` (for `"prop"` only).
+#'   Default `"t"`.
 #' @param df `NULL` or the degrees of freedom: one number from 1.
 #' @param level The confidence level of the intervals: one number strictly
-#'   between 0 and 1.
-#' @param narm `TRUE` to drop the rows with a missing `y`, `den` or `by`.
+#'   between 0 and 1 (default 0.95).
+#' @param narm `TRUE` to drop the rows with a missing `y`, `den` or `by`
+#'   (default `FALSE`).
 #' @param cvlo,cvhi,nmin,dmin The thresholds of `qual`, as in [svyqual()]:
 #'   the coefficients of variation (percent) up to which an estimate is
 #'   acceptable and marginal, and the fewest unweighted observations in

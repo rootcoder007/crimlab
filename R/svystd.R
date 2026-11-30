@@ -162,14 +162,14 @@
 #' @param ref The reference group of the comparisons: a label or a
 #'   position; the first by default.
 #' @param empty `"stop"` to refuse a group with an empty cell, `"renorm"`
-#'   to rescale its shares over the cells it has.
+#'   to rescale its shares over the cells it has (default `"stop"`).
 #' @param lonely What a design stratum with one first-stage unit does to
 #'   the variance by linearisation: `"fail"`, `"certainty"` (no variance
 #'   from it) or `"adjust"` (its total centred at the mean of all units'
-#'   totals), as in [svyglr()].
+#'   totals), as in [svyglr()] (default `"fail"`).
 #' @inheritParams svyrep
 #' @param narm `TRUE` to leave out the rows with a missing `y`, `den`,
-#'   `strat` or `grp`.
+#'   `strat` or `grp` (default `FALSE`).
 #' @param ... With `rep` (or for `type = "jkn"`): `type`, `mean`, `fay`,
 #'   `scale`, `rscales`, `ctr`, `id` and `key` of [svyrep()].
 #' @return An object of class `svystd`, a list: `est`, one row per group

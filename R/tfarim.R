@@ -90,12 +90,13 @@
 #' @param tf The orders of each input: `NULL` (all (0, 0, 0)), or a
 #'   matrix (or one vector) with a row `c(r, s, b)` per input, whole
 #'   numbers from 0.
-#' @param order The ARIMA orders `c(p, d, q)` of the noise.
+#' @param order The ARIMA orders `c(p, d, q)` of the noise
+#'   (default `c(0, 0, 0)`).
 #' @param mean `TRUE` to fit \eqn{\mu}{mu} (default when `d` is 0).
 #' @param xnew `NULL`, or the inputs of the periods to forecast (a row
 #'   per period; with no inputs, `matrix(0, h, 0)` for `h` periods).
 #' @param level The level of the forecast intervals: one number in (0,
-#'   1).
+#'   1). Default 0.95.
 #' @return A list of class `tfarim`: `coef`, a data frame (`term`, `est`,
 #'   `se`, `z`, `p`); `vcov`; `sigma2`; `sse`; `n` the residuals used;
 #'   `res`; `fit` (\eqn{y_t - a_t}{y_t - a_t}, `NA` before the residuals

@@ -91,7 +91,7 @@
 #'   numbers with one row per row of `y`; only the rows before adoption
 #'   are read.
 #' @param v The weight of each standardised predictor: one positive
-#'   number, or one per column of `x`.
+#'   number, or one per column of `x` (default 1).
 #' @return An object of class `synthc`, a list: `weights` (`unit`, `w`);
 #'   `path` (`time`, `treated`, `synth`, `gap`); `fit`, one row:
 #'   `rmspepre`, `rmspepost`, their `ratio` and the placebo `p` (`NA`
@@ -231,7 +231,7 @@ print.synthc <- function(x, ...) {
 #' @inheritParams synthc
 #' @param first The period each row's unit is first treated, one period for
 #'   every treated unit; `NA`, 0 or `Inf` for the comparison units.
-#' @param reps The placebo draws: a whole number, at least 2.
+#' @param reps The placebo draws: a whole number, at least 2 (default 200).
 #' @param seed The seed of the placebo draws: `NULL` to draw it from R's
 #'   generator, or a whole number from 0.
 #' @inheritParams cbatt

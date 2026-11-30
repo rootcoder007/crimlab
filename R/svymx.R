@@ -110,7 +110,8 @@
 #' @param w `NULL` or the sampling weights: positive numbers.
 #' @param stat `"mean"`, `"total"`, `"prop"`, `"ratio"` or `"var"`.
 #' @param lonely What a stratum with one first-stage unit does to the
-#'   variance: `"fail"` (refused), `"certainty"` or `"adjust"`.
+#'   variance: `"fail"` (refused), `"certainty"` or `"adjust"`
+#'   (default `"fail"`).
 #' @inheritParams ppmlfe
 #' @inheritParams svyglr
 #' @inheritParams svyrep
