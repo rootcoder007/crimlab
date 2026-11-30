@@ -79,8 +79,8 @@
 #' @param z The sentence of each person: labels in their order of severity
 #'   (a factor's levels, or the sorted values), two at least.
 #' @param ylo,yhi The least and the greatest possible outcome: one number
-#'   each, `ylo` below `yhi`.
-#' @param assume `"none"`, `"mtr"`, `"mts"` or `"both"`.
+#'   each, `ylo` below `yhi`; 0 and 1 by default.
+#' @param assume `"none"`, `"mtr"`, `"mts"` or `"both"` (the default).
 #' @param w `NULL` for equal weights, or one weight from 0 per person.
 #' @return An object of class `mtrbnd`, a list: `bnd`, one row per sentence
 #'   (`z`, `share`, `mean`, `lower` and `upper` of the mean outcome under

@@ -69,6 +69,7 @@
 #' @param type The types: labels, or a list of label vectors.
 #' @param effort `NULL`, or a measure of effort: numbers.
 #' @param probs The effort quantiles: numbers in (0, 1].
+#'   Default `seq(0.1, 0.9, 0.1)`.
 #' @param w `NULL`, or weights: numbers from 0.
 #' @inheritParams cfair
 #' @return An object of class `roemer`, a list: `q`, a data frame with one

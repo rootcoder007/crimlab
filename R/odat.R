@@ -87,8 +87,8 @@
 #' again as R tries it.
 #' @section Large files and poor connections:
 #' Downloads made by `odtab()`, [srcget()], [ovrget()] and the other
-#' functions that fetch data take care of themselves. A request that
-#' times out, loses its connection or meets a busy server (429 or 5xx)
+#' functions that fetch data are retried and resumed as follows. A request
+#' that times out, loses its connection or meets a busy server (429 or 5xx)
 #' is tried again, after a pause that doubles each time, with some
 #' randomness, up to a minute (longer if the server asks for it with
 #' Retry-After); a request the server refuses outright (400, 401, 403,
