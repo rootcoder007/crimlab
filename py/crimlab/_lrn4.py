@@ -236,3 +236,27 @@ def svrfit(x: Any, y: Any, kern: Any = "radial", cost: Any = 1, epsilon: Any = 0
         gamma = 1.0 / p
     return jcall("svrfit", x=x, y=y, kern=kern, cost=cost, epsilon=epsilon, gamma=gamma, coef0=coef0,
                  degree=degree, eps=eps, maxit=maxit, newx=newx)
+
+
+def adbm1(x: Any, y: Any, w: Any = None, ntree: Any = 100, depth: Any = 1, minnode: Any = 10,
+          newx: Any = None) -> Any:
+    r"""Discrete AdaBoost.M1, the kernel of R's ``sgbst(fam = "adam1")``.
+
+    ``y``: class codes 0, 1, ... Returns ``alpha``, ``err``, ``votes`` and
+    ``pvotes`` (rows by classes) and the trees (``off``, ``var``, ``cut``,
+    ``lft``, ``rgt``, ``cls``, indices from 0).
+
+    Notes
+    -----
+    :math:`err_m = \sum_i v_i I(y_i \ne G_m(x_i))`,
+    :math:`\alpha_m = \log((1 - err_m)/err_m)`,
+    :math:`v_i \leftarrow v_i e^{\alpha_m I(y_i \ne G_m(x_i))}` renormalised;
+    forecast :math:`\arg\max_k \sum_m \alpha_m I(G_m(x) = k)`; stop at
+    :math:`err_m \ge 1/2` (tree dropped) or :math:`err_m = 0`.
+
+    References
+    ----------
+    Freund and Schapire (1997), J. Comput. System Sci. 55(1), 119-139,
+    doi:10.1006/jcss.1997.1504; Berk (2016), sec. 6.2.
+    """
+    return jcall("adbm1", x=x, y=y, w=w, ntree=ntree, depth=depth, minnode=minnode, newx=newx)

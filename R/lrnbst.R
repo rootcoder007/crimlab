@@ -143,6 +143,32 @@
 #' on rows not used for the fit and change the weights until it is the
 #' ratio wanted. `type = "class"` forecasts class 1 when \eqn{F > 0}.
 #'
+#' @section Discrete AdaBoost.M1 (fam = "adam1"):
+#' The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016,
+#' sec. 6.2; Hastie, Tibshirani and Friedman 2009, Algorithm 10.1), not
+#' its exponential-loss gradient form above. With \eqn{K \ge 2}{K >= 2}
+#' classes, weights \eqn{v_i = w_i / \sum w}{v_i = w_i / sum w}; for
+#' \eqn{m = 1, \dots, M} (`ntree`): grow a classification tree
+#' \eqn{G_m} on the weights \eqn{v} (weighted Gini, depth at most
+#' `nsplit`, at least `minnode` rows in a leaf, the leaf forecasting its
+#' class of largest weight), \eqn{err_m = \sum_i v_i I(y_i \ne
+#' G_m(x_i))}{err_m = sum_i v_i I(y_i != G_m(x_i))}, \eqn{\alpha_m =
+#' \log((1 - err_m)/err_m)}{alpha_m = log((1 - err_m) / err_m)}, then
+#' \eqn{v_i \leftarrow v_i e^{\alpha_m I(y_i \ne G_m(x_i))}}{v_i <- v_i
+#' exp(alpha_m I(y_i != G_m(x_i)))}, renormalised. The forecast is
+#' \eqn{\arg\max_k \sum_m \alpha_m I(G_m(x) = k)}{argmax_k sum_m alpha_m
+#' I(G_m(x) = k)} (ties: the first class). Boosting stops early when
+#' \eqn{err_m \ge 1/2}{err_m >= 1/2} (that tree is dropped; for
+#' \eqn{K > 2} M1 needs each tree better than one half) or
+#' \eqn{err_m = 0}{err_m = 0} (that tree is kept with \eqn{err =
+#' 10^{-10}}{err = 1e-10}). No shrinkage, bagging, folds or `alpha`;
+#' numeric columns only. The result has class `adbm1`: `alpha`, `err`,
+#' `votes` (the sum of \eqn{\alpha}{alpha} for each class at each row),
+#' `class`, `conf` (on the rows fitted: optimistic), `pred`, `ntree`,
+#' `depth`, `lev`, `xi`, `trees`; `predict()` gives the classes or
+#' (`type = "votes"`) the votes at `newx`. A test reproduces the
+#' algorithm with stumps written independently in R.
+#'
 #' @section Relation to gbm:
 #' `gbm::gbm()` with `distribution` `"gaussian"`, `"bernoulli"`,
 #' `"poisson"`, `"laplace"`, `list(name = "quantile", alpha =)` or
@@ -193,7 +219,8 @@
 #'   \eqn{-\log p_{y}}{-log p_y}; `fit` and the `"link"` forecasts are then
 #'   matrices of the \eqn{F_k}{F_k}, `"response"` of the probabilities,
 #'   `"class"` the largest; its kept model holds the \eqn{K}{K} tree
-#'   sequences one after another, for [lrprd()]).
+#'   sequences one after another, for [lrprd()]); or `"adam1"`, discrete
+#'   AdaBoost.M1 (see its section).
 #' @param alpha For `"quantile"`, the quantile: one number strictly
 #'   between 0 and 1.
 #' @param w Case weights: `NULL` for 1, or one number per row, none
@@ -216,10 +243,10 @@
 #'   `x`, or a matrix or data frame with the columns of `x`.
 #' @param seed The seed of the bags and folds: one whole number from 0 to
 #'   4294967295.
-#' @param object An `sgbst` object.
+#' @param object An `sgbst` (or `adbm1`) object.
 #' @param type For `predict()`: `"response"` (the forecast on the scale of
 #'   \eqn{y}), `"link"` (\eqn{F}) or `"class"` (two classes only: a
-#'   factor).
+#'   factor); for an `adbm1` object `"class"` or `"votes"`.
 #' @inheritParams mlpfit
 #' @param ... For `plot()`, passed to [graphics::matplot()]; otherwise
 #'   not used.
@@ -238,6 +265,15 @@
 #'   `plot()` (the loss against the number of trees) return the object
 #'   invisibly.
 #' @references
+#'   Freund, Y. and Schapire, R. E. (1997). A decision-theoretic
+#'   generalization of on-line learning and an application to boosting.
+#'   *Journal of Computer and System Sciences*, 55(1), 119-139.
+#'   \doi{10.1006/jcss.1997.1504}
+#'
+#'   Berk, R. A. (2016). *Statistical Learning from a Regression
+#'   Perspective*, 2nd ed. Springer, Cham, sec. 6.2.
+#'   \doi{10.1007/978-3-319-44048-4}
+#'
 #'   Friedman, J. H. (2001). Greedy function approximation: a gradient
 #'   boosting machine. *The Annals of Statistics*, 29(5), 1189-1232.
 #'   \doi{10.1214/aos/1013203451}
@@ -277,12 +313,15 @@
 #' @export
 sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
                                 "laplace", "quantile", "adaboost",
-                                "multinom"),
+                                "multinom", "adam1"),
                   alpha = 0.5, w = NULL, ntree = 100, shr = 0.1, nsplit = 1,
                   bag = 0.5, minnode = 10, fold = NULL,
                   newx = NULL, seed = 1) {
   fn <- "sgbst"
   fam <- .ckmarg("fam", fn)
+  if (fam == "adam1") {
+    return(.adbm1(x, y, w, ntree, nsplit, minnode, newx, fn))
+  }
   xi <- .lrnx(x, fn)
   x <- xi$x
   n <- nrow(x)
