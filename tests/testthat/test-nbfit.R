@@ -1,4 +1,5 @@
-# nbfit(): naive Bayes against Bayes' rule written out, and e1071.
+# nbfit(): naive Bayes against Bayes' rule written out, and e1071's
+# posteriors (stored in ref/nbfit.txt).
 
 set.seed(14)
 nx <- data.frame(a = rnorm(60), g = factor(sample(c("u", "v", "w"), 60,
@@ -22,11 +23,11 @@ test_that("posteriors follow Bayes' rule with independent columns", {
 })
 
 test_that("nbfit agrees with e1071 away from its density floor", {
-  skip_if_not_installed("e1071")
-  m <- e1071::naiveBayes(nx, ny)
+  # naiveBayes() of e1071, stored in ref/nbfit.txt by dev/ref/nbfit.R
+  m <- refget("nbfit")
+  expect_equal(sum(nx$a), m$inp, tolerance = 1e-12, info = "inputs changed")
   f <- nbfit(nx, ny)
-  expect_equal(unname(f$post), unname(predict(m, nx, type = "raw")),
-               tolerance = 1e-6)
+  expect_equal(unname(f$post), m$post, tolerance = 1e-6)
 })
 
 test_that("nbfit refuses impossible input", {

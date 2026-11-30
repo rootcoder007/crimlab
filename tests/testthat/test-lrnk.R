@@ -1,5 +1,5 @@
 # svmfit(), mlpfit(), bartfx(): hand cases, definitions computed from the
-# results, 'e1071' 1.7 and 'nnet' 7.3 (hard-coded and live), and the exact
+# results, 'e1071' 1.7 and 'nnet' 7.3 (hard-coded and stored), and the exact
 # posteriors of conjugate special cases for the sampler.
 
 near <- function(a, b, tol) expect_lt(max(abs(a - b)), tol)
@@ -51,22 +51,25 @@ test_that("svmfit: the optimality conditions and the decision values", {
   near(predict(f, d$x[1:5, ], "dec"), f$dec[1:5], 1e-12)
 })
 
-test_that("svmfit: e1071 (hard-coded and live)", {
+test_that("svmfit: e1071 (hard-coded and stored)", {
   d <- kdat()
   f <- svmfit(d$x, d$y, cost = 2, gamma = 0.5, eps = 1e-8)
   # svm(x, y, scale = FALSE, kernel = "radial", gamma = 0.5, cost = 2,
   # tolerance = 1e-8): rho and the number of support vectors
   near(f$rho, -1.640641, 5e-6)
   expect_length(f$sv, 50L)
-  skip_if_not_installed("e1071")
-  for (cw in list(c(a = 1, b = 1), c(a = 1, b = 4))) {
-    e <- e1071::svm(d$x, d$y, scale = FALSE, kernel = "radial", gamma = 0.5,
-                    cost = 2, tolerance = 1e-8, class.weights = cw)
-    f <- svmfit(d$x, d$y, cost = 2, gamma = 0.5, cw = cw, eps = 1e-8)
-    de <- attr(predict(e, d$x, decision.values = TRUE), "decision.values")
-    near(f$dec, de[, 1], 1e-5)
+  # svm() of e1071 with both class weightings: decision values, rho and
+  # the support vectors, stored in ref/lrnk.txt by dev/ref/lrnk.R
+  rk <- refget("lrnk")
+  expect_equal(sum(d$x), rk$inp[1], tolerance = 1e-12,
+               info = "inputs changed")
+  cws <- list(c(a = 1, b = 1), c(a = 1, b = 4))
+  for (k in 1:2) {
+    e <- rk$svm[[k]]
+    f <- svmfit(d$x, d$y, cost = 2, gamma = 0.5, cw = cws[[k]], eps = 1e-8)
+    near(f$dec, e$dec, 1e-5)
     near(f$rho, e$rho, 1e-5)
-    expect_identical(sort(f$sv), sort(as.integer(e$index)))
+    expect_identical(sort(f$sv), e$sv)
   }
 })
 
@@ -109,18 +112,17 @@ test_that("mlpfit: the objective, its gradient and nnet", {
               maxit = 200)
   near(a$value, 66.92989, 5e-5)
   near(predict(a, x), a$fit, 1e-14)
-  skip_if_not_installed("nnet")
-  for (s in 1:2) {
-    w0 <- runif(16, -0.5, 0.5)
-    e <- nnet::nnet(x, yb, size = 3, Wts = w0, decay = 0.05, entropy = TRUE,
-                    trace = FALSE, weights = W, maxit = 200)
-    a <- mlpfit(x, yb, 3, "binomial", decay = 0.05, w = W, wts = w0,
+  # nnet() of nnet from two more starts (stored with them in ref/lrnk.txt
+  # by dev/ref/lrnk.R)
+  rk <- refget("lrnk")
+  expect_equal(c(sum(x), sum(yb)), rk$inp[2:3], tolerance = 1e-12,
+               info = "inputs changed")
+  for (e in rk$mlp) {
+    a <- mlpfit(x, yb, 3, "binomial", decay = 0.05, w = W, wts = e$w0,
                 maxit = 200)
     near(a$wts, e$wts, 1e-8)
-    near(a$fit, drop(fitted(e)), 1e-9)
-    e <- nnet::nnet(x, yc, size = 3, Wts = w0, decay = 0.05, linout = TRUE,
-                    trace = FALSE, maxit = 200)
-    b <- mlpfit(x, yc, 3, wts = w0, decay = 0.05, maxit = 200)
+    near(a$fit, e$fit, 1e-9)
+    b <- mlpfit(x, yc, 3, wts = e$w0, decay = 0.05, maxit = 200)
     near(b$value, e$value, 1e-8)
   }
 })

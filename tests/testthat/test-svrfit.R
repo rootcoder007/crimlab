@@ -1,4 +1,5 @@
-# svrfit(): the dual optimality conditions, a hand case and e1071.
+# svrfit(): the dual optimality conditions, a hand case and e1071's fits
+# (stored in ref/svrfit.txt).
 
 test_that("the dual solution meets its conditions", {
   set.seed(1)
@@ -23,21 +24,23 @@ test_that("linear kernel by hand and e1071", {
               eps = 1e-10)
   # the flattest line within 0.5 of both points: slope 1, intercept 0.5
   expect_equal(f$fit, c(0.5, 1.5), tolerance = 1e-8)
-  skip_if_not_installed("e1071")
   set.seed(1)
   x <- cbind(runif(40), runif(40))
   y <- sin(4 * x[, 1]) + x[, 2] + rnorm(40, sd = 0.1)
+  # svm(type = "eps-regression") of e1071, stored in ref/svrfit.txt by
+  # dev/ref/svrfit.R
+  e <- refget("svrfit")
+  expect_equal(c(sum(x), sum(y)), e$inp, tolerance = 1e-12,
+               info = "inputs changed")
   for (k in c("radial", "polynomial")) {
     f <- svrfit(x, y, k, cost = 2, gamma = 0.5, coef0 = 1, degree = 2,
                 eps = 1e-8)
-    m <- e1071::svm(x, y, type = "eps-regression", kernel = k,
-                    gamma = 0.5, coef0 = 1, degree = 2, cost = 2,
-                    epsilon = 0.1, scale = FALSE, tolerance = 1e-8)
-    expect_equal(f$fit, unname(fitted(m)), tolerance = 1e-6)
+    m <- e[[k]]
+    expect_equal(f$fit, m$fit, tolerance = 1e-6)
     # libsvm keeps its kernel cache in single precision (Qfloat): its rho
     # is good to about 1e-6 relative
     expect_equal(f$b, -m$rho, tolerance = 1e-5)
-    expect_equal(sort(f$sv), sort(m$index))
+    expect_equal(sort(f$sv), m$sv)
   }
 })
 
