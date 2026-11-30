@@ -16,7 +16,8 @@
 #' = p_{iA} - p_{iB}} (HSM eq. 9A.3-1 to 9A.3-3) the average shift is
 #' \deqn{\bar d = \frac{1}{n}\sum_i d_i.}{dbar = mean(d).}
 #' (eq. 9A.3-4). The test (eq. 9A.3-5 to 9A.3-7) ranks \eqn{|d_i|} of the
-#' \eqn{n^*} sites with \eqn{d_i \ne 0}, ties at their average rank, and
+#' \eqn{n^*} sites with \eqn{d_i \ne 0}{d_i != 0}, ties at their average rank,
+#' and
 #' sums the ranks of the positive differences,
 #' \deqn{T^+ = \sum_{d_i > 0} \mathrm{rank}(|d_i|).}{T+ = sum of the ranks
 #'   of the positive d.}
@@ -24,11 +25,12 @@
 #' each sign is + or - with probability 1/2 independently given the
 #' ranks; the exact law of \eqn{T^+} given the (tied) ranks is computed by
 #' convolution over the doubled ranks (whole numbers), and the two-sided
-#' p-value is \eqn{\min\{1, 2\min[P(T^+ \ge t), P(T^+ \le t)]\}}. This is
+#' p-value is \eqn{\min\{1, 2\min[P(T^+ \ge t), P(T^+ \le t)]\}}{min(1, 2
+#' min[P(T^(+) >= t), P(T^(+) <= t)])}. This is
 #' exact with or without ties (conditional on the ranks), and equals
 #' `stats::wilcox.test(d, exact = TRUE)` when there are no ties or zeros.
 #' The manual's rule, significant when \eqn{T^+} is outside its two
-#' tabled critical values, is replaced by \eqn{p \le 1 - }`level`.
+#' tabled critical values, is replaced by \eqn{p \le 1 - }{p <= 1 -}`level`.
 #'
 #' @section Assumptions and failure:
 #' Sites independent; the change in proportion is measured against no

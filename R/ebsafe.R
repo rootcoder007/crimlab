@@ -11,11 +11,13 @@
 #' enforcement campaign, a redesign) over the treated sites.
 #'
 #' @section Expected collisions:
-#' Site \eqn{i}, years \eqn{t = 1, \dots, Y}, observed \eqn{X_{it}},
+#' Site \eqn{i}, years \eqn{t = 1, \dots, Y}{t = 1, ..., Y}, observed
+#' \eqn{X_{it}},
 #' predicted \eqn{P_{it}} (from a safety performance function, SPF, with
 #' overdispersion parameter \eqn{k} of its negative binomial model: \eqn{
 #' \mathrm{Var} = \mu + k\mu^2}{Var = mu + k mu^2}). With \eqn{P_i =
-#' \sum_t P_{it}} and \eqn{X_i = \sum_t X_{it}},
+#' \sum_t P_{it}}{P_i = sum_t P_it} and \eqn{X_i = \sum_t X_{it}}{X_i = sum_t
+#' X_it},
 #' \deqn{w_i = \frac{1}{1 + k P_i}, \qquad N_i = w_i P_i + (1 - w_i) X_i,
 #'   \qquad \mathrm{Var}(N_i) = (1 - w_i) N_i,}{w = 1 / (1 + k P), N = w P
 #'   + (1 - w) X, Var(N) = (1 - w) N,}
@@ -24,9 +26,11 @@
 #' 2021, section 7.4.1, equations 7.20 to 7.22). The final-year
 #' estimate follows the HSM's yearly form
 #' (equations 4-25 to 4-32): \eqn{C_t = P_{it}/P_{i1}}, \eqn{N_{i1} = w_i
-#' P_{i1} + (1 - w_i) X_i / \sum_t C_t}, \eqn{N_{iY} = N_{i1} C_Y}, with
+#' P_{i1} + (1 - w_i) X_i / \sum_t C_t}{N_i1 = w_i P_i1 + (1 - w_i) X_i / sum_t
+#' C_t}, \eqn{N_{iY} = N_{i1} C_Y}, with
 #' \eqn{\mathrm{Var}(N_{iY}) = N_{iY} (1 - w_i) C_Y / \sum_t C_t}{Var =
-#' N_Y (1 - w) C_Y / sum C}; note \eqn{N_{i1}\sum_t C_t = N_i}. The excess
+#' N_Y (1 - w) C_Y / sum C}; note \eqn{N_{i1}\sum_t C_t = N_i}{N_i1 sum_t C_t =
+#' N_i}. The excess
 #' \eqn{N_i - P_i} ranks sites by how far they are above sites like them.
 #'
 #' @section Before-after evaluation:
@@ -37,23 +41,26 @@
 #' \lambda_i) = r_i^2 (1 - w_i) N_{iB} = \lambda_i r_i (1 - w_i)}{Var =
 #' lambda r (1 - w)}, the collisions expected after had nothing been done;
 #' \eqn{\pi = \sum_i X_{iA}}{pi = sum X_A} is what was observed. With
-#' \eqn{\lambda = \sum_i \lambda_i} and \eqn{V = \sum_i
-#' \mathrm{Var}(\lambda_i)},
+#' \eqn{\lambda = \sum_i \lambda_i}{lambda = sum_i lambda_i} and \eqn{V = \sum_i
+#' \mathrm{Var}(\lambda_i)}{V = sum_i Var(lambda_i)},
 #' \deqn{\hat\theta = \frac{\pi / \lambda}{1 + V/\lambda^2}, \qquad
 #'   \mathrm{Var}(\hat\theta) = \frac{(\pi/\lambda)^2 (1/\pi +
 #'   V/\lambda^2)}{(1 + V/\lambda^2)^2},}{theta = (pi / lambda) / (1 + V /
 #'   lambda^2), Var(theta) = (pi / lambda)^2 (1 / pi + V / lambda^2) / (1 +
 #'   V / lambda^2)^2,}
 #' the index of effectiveness (an odds ratio; below 1: fewer collisions
-#' than expected) and its variance with \eqn{\mathrm{Var}(\pi)} estimated
-#' by \eqn{\pi} (Poisson), as the Highway Safety Manual's EB before/after
+#' than expected) and its variance with \eqn{\mathrm{Var}(\pi)}{Var(pi)}
+#' estimated
+#' by \eqn{\pi}{pi} (Poisson), as the Highway Safety Manual's EB before/after
 #' procedure computes them (chapter 9 and appendix 9A: equations 9A.1-1 to
-#' 9A.1-13; the variance carries the unadjusted ratio \eqn{\pi/\lambda},
+#' 9A.1-13; the variance carries the unadjusted ratio
+#' \eqn{\pi/\lambda}{pi/lambda},
 #' its \eqn{OR'}). `sd` is its square root, the interval \eqn{\hat\theta
 #' \pm z\,\mathrm{SD}}{theta +- z SD} (normal approximation), and `chg`
 #' is \eqn{100(1 - \hat\theta)}{100 (1 - theta)} per cent fewer collisions
 #' (the manual's "safety effectiveness"). The manual's sample problem
-#' (section 9.10, 13 passing-lane sites: \eqn{\hat\theta = 0.695},
+#' (section 9.10, 13 passing-lane sites: \eqn{\hat\theta = 0.695}{theta_hat =
+#' 0.695},
 #' SE 0.138, 30.5 per cent) is reproduced in the tests.
 #'
 #' @section Assumptions:
@@ -68,7 +75,7 @@
 #' length; `k` not numbers from 0, one or one per row and constant within
 #' a site; `site` not one label per row; `year` not numbers, or repeated
 #' within a site and period; `after` not logical; a treated site without
-#' before or after rows; no after collisions observed (\eqn{\pi = 0});
+#' before or after rows; no after collisions observed (\eqn{\pi = 0}{pi = 0});
 #' `level` outside (0, 1).
 #'
 #' @param obs The observed collisions of each row (a site and year).
@@ -79,7 +86,7 @@
 #' @param year `NULL` (rows in time order within a site), or the year of
 #'   each row.
 #' @param after `NULL`, or `TRUE` for the rows of the after period.
-#' @param level The level of the interval of \eqn{\theta}.
+#' @param level The level of the interval of \eqn{\theta}{theta}.
 #' @return A list of class `ebsafe`: `tab`, a data frame with a row per
 #'   site (`site`, `pred`, `obs`, `w`, `eb`, `var`, `last`, `vlast`,
 #'   `excess`, of the before period when `after` is given, and then

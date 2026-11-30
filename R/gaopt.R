@@ -30,7 +30,8 @@
 #' returned. Every draw is from the compiled generator (R's
 #' Mersenne-Twister, Inversion and Rejection, seeded): the first
 #' population from `seed`, the step after generation \eqn{g = 1, 2,
-#' \dots} from `seed` \eqn{+ g}; R's own random state is not used, so a
+#' \dots}{g = 1, 2, ...} from `seed` \eqn{+ g}; R's own random state is not
+#' used, so a
 #' seed gives the same run here and from the command line and every
 #' binding. `gaopt()` calls the step kernel `gastep`, which the other
 #' bindings call the same way.

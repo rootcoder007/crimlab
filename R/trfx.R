@@ -19,7 +19,8 @@
 #'   \mathrm{VKT}_i / 10^6,}{VKT = A L D, MVKM = VKT / 1e6,}
 #' as the MTO metadata defines the exposure of its collision rate
 #' (collisions per MVKM). The design hour volume is \eqn{\mathrm{DHV} = K
-#' A} with \eqn{K} the DHV percentage over 100 (the 30th highest hourly
+#' A}{DHV = K A} with \eqn{K} the DHV percentage over 100 (the 30th highest
+#' hourly
 #' volume of the year as a share of AADT), the directional design hour
 #' volume \eqn{\mathrm{DDHV} = K D A}{DDHV = K D A} with \eqn{D} the
 #' design-hour directional split over 100 (the peak direction's share of
@@ -28,10 +29,10 @@
 #' truck percentage, and the seasonal ratios SADT/AADT, SAWDT/AADT and
 #' WADT/AADT. With \eqn{n_i} collisions over \eqn{y} years (`yrs`), the
 #' rate is \eqn{n_i / (y\,\mathrm{MVKM}_i)}{n / (y MVKM)}. For an
-#' intersection with total entering vehicles per day \eqn{\mathrm{TEV}_i}
+#' intersection with total entering vehicles per day \eqn{\mathrm{TEV}_i}{TEV_i}
 #' (`tev`, in place of `aadt` and `len`), \eqn{\mathrm{MEV}_i =
 #' \mathrm{TEV}_i\, y\, 365 / 10^6}{MEV = TEV y 365 / 1e6} and the rate
-#' is \eqn{n_i / \mathrm{MEV}_i} (Highway Safety Manual, chapter 4,
+#' is \eqn{n_i / \mathrm{MEV}_i}{n_i / MEV_i} (Highway Safety Manual, chapter 4,
 #' equations 4-2 and 4-3, where the 365 days are fixed).
 #'
 #' @section Assumptions:

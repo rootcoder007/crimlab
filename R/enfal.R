@@ -10,7 +10,8 @@
 #' for every site.
 #'
 #' @section Method:
-#' Weights \eqn{w_i \ge 0}, total \eqn{H}, floors \eqn{f_i} (`min`). The
+#' Weights \eqn{w_i \ge 0}{w_i >= 0}, total \eqn{H}, floors \eqn{f_i} (`min`).
+#' The
 #' exact allocation is \eqn{q_i = f_i + (H - \sum f)\, w_i / \sum w}{q_i =
 #' f_i + (H - sum f) w_i / sum w}. Whole units: each site gets \eqn{f_i +
 #' \lfloor (H - \sum f) w_i / \sum w \rfloor}{f_i + floor(quota)} and the

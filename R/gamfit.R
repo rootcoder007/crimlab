@@ -62,9 +62,10 @@
 #' with \eqn{D} the deviance (residual sum of squares for `"gaussian"`),
 #' by quasi-Newton (BFGS with a backtracking line search) on central
 #' differences of step \eqn{10^{-3}}{1e-3} in \eqn{\log \lambda}{log
-#' lambda}, from \eqn{\lambda_j = 1}, in the portable core (so R, the
+#' lambda}, from \eqn{\lambda_j = 1}{lambda_j = 1}, in the portable core (so R,
+#' the
 #' command line and Python agree), the
-#' fit at each \eqn{\lambda} run to convergence (Craven and Wahba 1979;
+#' fit at each \eqn{\lambda}{lambda} run to convergence (Craven and Wahba 1979;
 #' for the other families Wood 2017, sec. 6.2, "outer" GCV). The
 #' covariance of the coefficients is the Bayesian
 #' \eqn{V = (X^\top W X + S_\lambda)^{-1} \phi}{V = (X'WX + S)^-1 phi},
@@ -72,16 +73,16 @@
 #' otherwise (Wahba 1983; Wood 2017, sec. 6.10); the band of smooth
 #' \eqn{j} at \eqn{x} is \eqn{\hat f_j(x) \pm z_{(1 + level)/2}
 #' \sqrt{b^\top V_j b}}{f_j(x) +- z sqrt(b' V_j b)}, \eqn{b} the row of
-#' \eqn{X_j} at \eqn{x}, ignoring the uncertainty of \eqn{\lambda}.
+#' \eqn{X_j} at \eqn{x}, ignoring the uncertainty of \eqn{\lambda}{lambda}.
 #' }
 #' \section{Assumptions, failure cases and what is not done}{
 #' Additivity: no interactions unless built into the columns. The bands
-#' are pointwise, conditional on \eqn{\lambda}, and Bayesian (their
+#' are pointwise, conditional on \eqn{\lambda}{lambda}, and Bayesian (their
 #' frequentist coverage is close to nominal on average over \eqn{x}, not
 #' at each \eqn{x}). New rows outside the range of `x` are refused (the
 #' basis is not extrapolated). Columns with fewer than four distinct
 #' values, a binary outcome separated by the smooths, and singular
-#' systems are refused or end at the bounds of \eqn{\lambda}. Not done:
+#' systems are refused or end at the bounds of \eqn{\lambda}{lambda}. Not done:
 #' linear or categorical terms, tensor-product smooths, REML, other
 #' families, shrinkage of whole smooths to zero. `mgcv::gam(y ~ s(x1, bs
 #' = "ps", k = nseg + 3) + ..., method = "GCV.Cp")` fits the same model;

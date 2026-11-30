@@ -148,7 +148,7 @@
 #' sec. 6.2; Hastie, Tibshirani and Friedman 2009, Algorithm 10.1), not
 #' its exponential-loss gradient form above. With \eqn{K \ge 2}{K >= 2}
 #' classes, weights \eqn{v_i = w_i / \sum w}{v_i = w_i / sum w}; for
-#' \eqn{m = 1, \dots, M} (`ntree`): grow a classification tree
+#' \eqn{m = 1, \dots, M}{m = 1, ..., M} (`ntree`): grow a classification tree
 #' \eqn{G_m} on the weights \eqn{v} (weighted Gini, depth at most
 #' `nsplit`, at least `minnode` rows in a leaf, the leaf forecasting its
 #' class of largest weight), \eqn{err_m = \sum_i v_i I(y_i \ne

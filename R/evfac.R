@@ -39,9 +39,9 @@
 #'   & w \le \tau^k \\ \tau^k & w > \tau^k \end{cases}}{P(W <= w) =
 #'   sum_k C(K, k) (1 - tau)^(K - k) [w sum_{s < k} (k log(tau) - log(w))^s
 #'   / s! if w <= tau^k, else tau^k]}
-#' and 1 when no \eqn{p_k \le \tau}{p_k <= tau}. At \eqn{\tau = 1} only
+#' and 1 when no \eqn{p_k \le \tau}{p_k <= tau}. At \eqn{\tau = 1}{tau = 1} only
 #' \eqn{k = K} remains: Fisher's \eqn{w \sum_{s < K} (-\log w)^s / s!}{w
-#' sum_{s < K} (-log w)^s / s!}, the tail of \eqn{-2 \log W} on
+#' sum_{s < K} (-log w)^s / s!}, the tail of \eqn{-2 \log W}{-2 log W} on
 #' \eqn{\chi^2_{2K}}{chi-square on 2K df}. Each term is formed as
 #' \eqn{\exp(\log w + s \log q - \log s!)}{exp(log w + s log q - lgamma(s +
 #' 1))}, so a tiny \eqn{w} does not underflow; a \eqn{p_k = 0} gives 0.

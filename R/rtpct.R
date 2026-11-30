@@ -13,7 +13,7 @@
 #' In a group, \eqn{n} times \eqn{x_1, \dots, x_n}{x_1..x_n}, taken as a
 #' sample from a distribution \eqn{F}, with order statistics \eqn{x_{(1)}
 #' \le \dots \le x_{(n)}}{x_(1) <= ... <= x_(n)}. The estimate of the
-#' \eqn{p} quantile \eqn{\xi_p} is R's `quantile()` of `type` 7 (the
+#' \eqn{p} quantile \eqn{\xi_p}{xi_p} is R's `quantile()` of `type` 7 (the
 #' default: \eqn{(1 - g) x_{(j)} + g\, x_{(j+1)}}{(1 - g) x_(j) + g
 #' x_(j+1)} with \eqn{j + g = 1 + (n - 1)p}) or 1 (the nearest rank
 #' \eqn{x_{(\lceil np \rceil)}}{x_(ceiling(n p))}, the usual "90th
@@ -21,7 +21,7 @@
 #'
 #' @section Interval:
 #' For a continuous \eqn{F}, the number \eqn{B} of observations below
-#' \eqn{\xi_p} is binomial \eqn{(n, p)}, so \eqn{P(x_{(l)} \le \xi_p \le
+#' \eqn{\xi_p}{xi_p} is binomial \eqn{(n, p)}, so \eqn{P(x_{(l)} \le \xi_p \le
 #' x_{(u)}) = P(l \le B \le u - 1)}{P(x_(l) <= xi_p <= x_(u)) = P(l <= B
 #' <= u - 1)}. With \eqn{l = Q_B(\alpha/2)}{l = qbinom(a/2, n, p)} and
 #' \eqn{u = Q_B(1 - \alpha/2) + 1}{u = qbinom(1 - a/2, n, p) + 1} (binomial

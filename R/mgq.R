@@ -29,7 +29,8 @@
 #'   C(c,r) / (c (1-rho)) / mu,}
 #' with \eqn{C(c, r)} the Erlang C probability that an arrival waits in
 #' the M/M/c queue of the same means; for \eqn{c = 1},
-#' \eqn{C(1, r) = \rho} and this is Kingman's (Marchal's) G/G/1 form. Then
+#' \eqn{C(1, r) = \rho}{C(1, r) = rho} and this is Kingman's (Marchal's) G/G/1
+#' form. Then
 #' \eqn{W = W_q + 1/\mu}{W = Wq + 1/mu}, \eqn{L_q = \lambda W_q}{Lq = lam
 #' Wq} and \eqn{L = \lambda W}{L = lam W} (Little's law).
 #' No variance is returned: the formulas give means only.
@@ -41,7 +42,8 @@
 #' rho (1 - B_c))}: no factorials, no overflow; \eqn{O(c)}.
 #'
 #' @section Assumptions:
-#' Stationarity (\eqn{\rho < 1}, refused otherwise), first-come first-served,
+#' Stationarity (\eqn{\rho < 1}{rho < 1}, refused otherwise), first-come
+#' first-served,
 #' independent interarrival and service times. The M/G/1 result is exact;
 #' the G/G/c result is an approximation, good in heavy traffic and exact
 #' for M/M/c (\eqn{C_A^2 = C_B^2 = 1}); with \eqn{C_A^2 \ne 1}{ca2 != 1} it

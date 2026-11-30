@@ -10,20 +10,22 @@
 #' to evaluate a site or an enforcement measure by counts.
 #'
 #' @section Definitions:
-#' At time steps \eqn{t = 1..T} of length \eqn{\tau} (`dt`), the gap
+#' At time steps \eqn{t = 1..T} of length \eqn{\tau}{tau} (`dt`), the gap
 #' \eqn{D_t} between the front of the follower and the rear of the leader
 #' and their speeds \eqn{V_t} (follower) and \eqn{V_{t}^{l}} (leader):
 #' \deqn{\mathrm{TTC}_t = \frac{D_t}{V_t - V_t^{l}}\quad (V_t > V_t^{l}),}{
 #'   TTC = D / (V - Vl) when V > Vl,}
 #' and `Inf` when the follower is not faster (no collision course; Lord et
 #' al. 2021, eq. 11.1, after Hayward 1971). With threshold \eqn{T^*}
-#' (`thr`) and \eqn{\delta_t = 1\{0 \le \mathrm{TTC}_t \le T^*\}}
+#' (`thr`) and \eqn{\delta_t = 1\{0 \le \mathrm{TTC}_t \le T^*\}}{delta_t = 1(0
+#' <= TTC_t <= T^(*))}
 #' (eq. 11.2, 11.3, sums for the integral):
 #' \deqn{\mathrm{TET} = \sum_t \delta_t \tau,\qquad \mathrm{TIT} = \sum_t
 #'   \delta_t (T^* - \mathrm{TTC}_t)\tau.}{TET = sum(delta) dt, TIT =
 #'   sum(delta (T* - TTC)) dt.}
 #' Post-encroachment time of an event: \eqn{\mathrm{PET} = t_{\mathrm{in}}
-#' - t_{\mathrm{out}}}, the time the second road user enters the conflict
+#' - t_{\mathrm{out}}}{PET = t_in - t_out}, the time the second road user
+#' enters the conflict
 #' area less the time the first left it (Lord et al. 2021, section
 #' 11.5.2); negative values (both inside together) are refused.
 #'
@@ -38,7 +40,7 @@
 #'
 #' @param gap The gap \eqn{D_t} at each time step (`NULL` with only PET).
 #' @param vf,vl The speeds of the follower and the leader.
-#' @param dt The time step \eqn{\tau}.
+#' @param dt The time step \eqn{\tau}{tau}.
 #' @param thr The TTC threshold \eqn{T^*}.
 #' @param tout,tin `NULL`, or for each event the time the first road user
 #'   left the conflict area and the time the second entered it.

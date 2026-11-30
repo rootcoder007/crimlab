@@ -16,21 +16,27 @@
 #' \deqn{\mathrm{PV}_j = B_j \frac{(1+i)^y - 1}{i(1+i)^y}}{PV = B ((1 + i)^y
 #'   - 1) / (i (1 + i)^y)}
 #' (\eqn{y B_j} when \eqn{i = 0}); without `i`, `ben` is already a present
-#' value. Then \eqn{\mathrm{NPV}_j = \mathrm{PV}_j - K_j} (eq. 7-3, 8-2),
-#' \eqn{\mathrm{BCR}_j = \mathrm{PV}_j / K_j} (eq. 7-4) and, with the
-#' collisions avoided \eqn{\Delta N_j} (`red`), the cost-effectiveness
-#' \eqn{K_j / \Delta N_j} (eq. 8-1).
+#' value. Then \eqn{\mathrm{NPV}_j = \mathrm{PV}_j - K_j}{NPV_j = PV_j - K_j}
+#' (eq. 7-3, 8-2),
+#' \eqn{\mathrm{BCR}_j = \mathrm{PV}_j / K_j}{BCR_j = PV_j / K_j} (eq. 7-4)
+#' and, with the
+#' collisions avoided \eqn{\Delta N_j}{Delta N_j} (`red`), the
+#' cost-effectiveness
+#' \eqn{K_j / \Delta N_j}{K_j / Delta N_j} (eq. 8-1).
 #'
 #' @section Incremental benefit-cost ranking:
-#' The projects with \eqn{\mathrm{BCR} > 1} are ordered by cost (ties by
+#' The projects with \eqn{\mathrm{BCR} > 1}{BCR > 1} are ordered by cost (ties
+#' by
 #' their order in the input). Starting from the cheapest, the current
 #' choice \eqn{c} is compared with each next project \eqn{h} in turn by
-#' \eqn{(\mathrm{PV}_h - \mathrm{PV}_c)/(K_h - K_c)} (eq. 8-3): above 1 the
+#' \eqn{(\mathrm{PV}_h - \mathrm{PV}_c)/(K_h - K_c)}{(PV_h - PV_c)/(K_h - K_c)}
+#' (eq. 8-3): above 1 the
 #' dearer project becomes the choice; at equal cost the one with the
 #' larger benefit does (HSM section 8.4.3). The last choice gets the
 #' highest priority; the procedure is repeated without it until every
 #' project is ranked (HSM chapter 8). Projects with \eqn{\mathrm{BCR}
-#' \le 1} are not ranked (`NA`). No budget constraint is imposed; for one,
+#' \le 1}{BCR <= 1} are not ranked (`NA`). No budget constraint is imposed; for
+#' one,
 #' choose by integer programming (not done here).
 #'
 #' @section Assumptions:

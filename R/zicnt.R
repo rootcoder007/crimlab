@@ -10,67 +10,86 @@
 #' counts with many zeros, and use with the cautions below.
 #'
 #' @section Notation and models:
-#' Units \eqn{i = 1, \dots, n}, counts \eqn{y_i}, count covariates
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, counts \eqn{y_i}, count
+#' covariates
 #' \eqn{x_i} (`x`, an intercept added), zero covariates \eqn{z_i} (`z`, an
 #' intercept added; intercept only by default), exposure \eqn{E_i}
 #' (`expo`, 1 by default). Count part: \eqn{\log\mu_i = \log E_i +
-#' x_i^\top\beta}{log mu = log E + x'b}, with \eqn{f(y; \mu)} the Poisson
-#' \eqn{e^{-\mu}\mu^y/y!} or the NB2 \eqn{\frac{\Gamma(y + \theta)}{
+#' x_i^\top\beta}{log mu = log E + x'b}, with \eqn{f(y; \mu)}{f(y; mu)} the
+#' Poisson
+#' \eqn{e^{-\mu}\mu^y/y!}{e^(-mu)mu^y/y!} or the NB2 \eqn{\frac{\Gamma(y +
+#' \theta)}{
 #' \Gamma(\theta) y!}\big(\frac{\theta}{\theta + \mu}\big)^\theta
 #' \big(\frac{\mu}{\theta + \mu}\big)^y}{Gamma(y + theta) / (Gamma(theta)
 #' y!) (theta / (theta + mu))^theta (mu / (theta + mu))^y} (Lord et al.
 #' 2021, eq. 3.6, with \eqn{\theta = 1/\alpha}{theta = 1 / alpha}, variance
-#' \eqn{\mu + \mu^2/\theta}{mu + mu^2 / theta}), \eqn{f_0 = f(0; \mu)}.
+#' \eqn{\mu + \mu^2/\theta}{mu + mu^2 / theta}), \eqn{f_0 = f(0; \mu)}{f_0 =
+#' f(0; mu)}.
 #' Zero part: \eqn{\pi_i = \mathrm{logit}^{-1}(z_i^\top\gamma)}{pi =
 #' plogis(z'g)}.
 #'
-#' Zero-inflated (`type = "zi"`; Lambert 1992): \eqn{\pi_i} is the
+#' Zero-inflated (`type = "zi"`; Lambert 1992): \eqn{\pi_i}{pi_i} is the
 #' probability of the zero state,
 #' \deqn{P(y_i = 0) = \pi_i + (1 - \pi_i) f_0,\quad P(y_i = y) = (1 -
 #'   \pi_i) f(y; \mu_i),\ y > 0;}{P(0) = pi + (1 - pi) f0, P(y) = (1 - pi)
 #'   f(y), y > 0;}
-#' mean \eqn{(1 - \pi_i)\mu_i}.
-#' Hurdle (`type = "hurdle"`; Mullahy 1986): \eqn{\pi_i} is the
+#' mean \eqn{(1 - \pi_i)\mu_i}{(1 - pi_i)mu_i}.
+#' Hurdle (`type = "hurdle"`; Mullahy 1986): \eqn{\pi_i}{pi_i} is the
 #' probability of a positive count,
 #' \deqn{P(y_i = 0) = 1 - \pi_i,\quad P(y_i = y) = \pi_i \frac{f(y;
 #'   \mu_i)}{1 - f_0},\ y > 0;}{P(0) = 1 - pi, P(y) = pi f(y) / (1 - f0),
 #'   y > 0;}
-#' mean \eqn{\pi_i\mu_i/(1 - f_0)}. These are the parameterisations of
+#' mean \eqn{\pi_i\mu_i/(1 - f_0)}{pi_imu_i/(1 - f_0)}. These are the
+#' parameterisations of
 #' `pscl::zeroinfl()` and `pscl::hurdle()` (binomial logit zero part), so
 #' the coefficients compare directly.
 #'
 #' @section Estimator and variance:
 #' \eqn{\hat\vartheta = (\hat\beta, \hat\gamma, \log\hat\theta)}{theta =
-#' (b, g, log theta)} maximises \eqn{\ell = \sum_i \log P(y_i)}. The
-#' score is analytic: with \eqn{\eta_i = \log\mu_i}, \eqn{\partial\log f(y)
-#' /\partial\eta = y - \mu} (Poisson) or \eqn{\theta(y - \mu)/(\theta +
-#' \mu)} (NB2), \eqn{\partial\log f(y)/\partial\log\theta = \theta[\psi(y +
+#' (b, g, log theta)} maximises \eqn{\ell = \sum_i \log P(y_i)}{l = sum_i log
+#' P(y_i)}. The
+#' score is analytic: with \eqn{\eta_i = \log\mu_i}{eta_i = logmu_i},
+#' \eqn{\partial\log f(y)
+#' /\partial\eta = y - \mu}{d log f(y) /deta = y - mu} (Poisson) or
+#' \eqn{\theta(y - \mu)/(\theta +
+#' \mu)}{theta(y - mu)/(theta + mu)} (NB2), \eqn{\partial\log
+#' f(y)/\partial\log\theta = \theta[\psi(y +
 #' \theta) - \psi(\theta) + \log\frac{\theta}{\theta + \mu} + \frac{\mu -
 #' y}{\theta + \mu}]}{d log f / d log theta = theta (digamma(y + theta) -
 #' digamma(theta) + log(theta / (theta + mu)) + (mu - y) / (theta + mu))},
 #' and the chain rule through the two formulas above. The covariance is
 #' the inverse of the observed information, a Hessian by central
 #' differences of the analytic score (steps \eqn{10^{-5}\max(1,
-#' |\vartheta_j|)}, symmetrised); intervals are Wald, estimate \eqn{\pm
-#' z_{1-\alpha/2}}{+- z} SE; \eqn{\theta}'s on the log scale, transformed.
+#' |\vartheta_j|)}{10^(-5)max(1, |vartheta_j|)}, symmetrised); intervals are
+#' Wald, estimate \eqn{\pm
+#' z_{1-\alpha/2}}{+- z} SE; \eqn{\theta}{theta}'s on the log scale,
+#' transformed.
 #' `p0` is the fitted \eqn{P(y_i = 0)}, `mu` the fitted mean; `zeros`
-#' compares \eqn{\sum_i P(y_i = 0)} with the zeros observed. AIC \eqn{= -2
+#' compares \eqn{\sum_i P(y_i = 0)}{sum_i P(y_i = 0)} with the zeros observed.
+#' AIC \eqn{= -2
 #' \ell + 2q}{= -2 l + 2 q} with \eqn{q} parameters.
 #'
 #' @section Algorithm:
 #' BFGS (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most
 #' `maxit` steps) from \eqn{\beta = (\log\bar y, 0, \dots)}{b = (log
-#' mean(y), 0, ...)} (less the mean log exposure), \eqn{\gamma = 0},
-#' \eqn{\log\theta = 0}; the C++ mirror uses the package's BFGS with the
+#' mean(y), 0, ...)} (less the mean log exposure), \eqn{\gamma = 0}{gamma = 0},
+#' \eqn{\log\theta = 0}{logtheta = 0}; the C++ mirror uses the package's BFGS
+#' with the
 #' same start and score, so the two agree to the optimiser's tolerance
 #' (about \eqn{10^{-6}}), not to rounding. `conv` is `FALSE` when the steps
 #' ran out. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
-#' \theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
-#' \max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
-#' \log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are
-#' taken from \eqn{\sum_{j<y}\log(\theta + j)} and \eqn{\sum_{j<y}
-#' 1/(\theta + j)} expanded in \eqn{j/\theta} to \eqn{\theta^{-3}}
-#' (error below \eqn{y(y/\theta)^4}), as the direct differences lose
+#' \theta| \ge 230}{|log theta| >= 230} are outside the domain. For \eqn{\theta
+#' > 10^3
+#' \max(y_i, 1)}{theta > 10^3 max(y_i, 1)} the differences \eqn{\log\Gamma(y +
+#' \theta) -
+#' \log\Gamma(\theta)}{logGamma(y + theta) - logGamma(theta)} and \eqn{\psi(y +
+#' \theta) - \psi(\theta)}{psi(y + theta) - psi(theta)} are
+#' taken from \eqn{\sum_{j<y}\log(\theta + j)}{sum_j<y log(theta + j)} and
+#' \eqn{\sum_{j<y}
+#' 1/(\theta + j)}{sum_j<y 1/(theta + j)} expanded in \eqn{j/\theta}{j/theta}
+#' to \eqn{\theta^{-3}}{theta^(-3)}
+#' (error below \eqn{y(y/\theta)^4}{y(y/theta)^4}), as the direct differences
+#' lose
 #' their digits there.
 #'
 #' @section Assumptions and cautions:
@@ -82,7 +101,7 @@
 #' short periods or low exposure are better handled by the exposure and an
 #' overdispersed model ([nbreg()]). No Vuong test is computed (its use for
 #' choosing these models has been criticised; Wilson 2015). A zero part
-#' whose fitted \eqn{\pi} runs to 0 or 1 (perfect separation) gives huge
+#' whose fitted \eqn{\pi}{pi} runs to 0 or 1 (perfect separation) gives huge
 #' standard errors: read `conv` and the `se`.
 #'
 #' Errors: `y` not whole numbers from 0 or with no zeros and no positive
@@ -107,8 +126,9 @@
 #' @return A list of class `zicnt`: `coef`, a data frame with a row per
 #'   coefficient (`part` `"count"` or `"zero"`, `term`, `est`, `se`, `z`,
 #'   `p`, `lo`, `hi`); `theta`, `setheta`, `thlo`, `thhi` (NB2; `NA` for
-#'   Poisson) and `alpha` \eqn{= 1/\theta}; `cov`, the covariance of
-#'   \eqn{(\beta, \gamma, \log\theta)}; `loglik`, `aic`, `npar`; `p0` and
+#'   Poisson) and `alpha` \eqn{= 1/\theta}{= 1/theta}; `cov`, the covariance of
+#'   \eqn{(\beta, \gamma, \log\theta)}{(beta, gamma, logtheta)}; `loglik`,
+#'   `aic`, `npar`; `p0` and
 #'   `mu`, fitted zero probabilities and means per unit; `zeros`, observed
 #'   and expected numbers of zeros; `n`, `dist`, `type`, `conv`, `iter`,
 #'   `level`.

@@ -497,7 +497,7 @@ ltnsq <- function(
 #' multiple of the runs; `level` not strictly between 0 and 1.
 #'
 #' @details
-#' \strong{Notation.} Factors \eqn{A, B, \dots}, runs \eqn{R = 2^{k -
+#' \strong{Notation.} Factors \eqn{A, B, \dots}{A, B, ...}, runs \eqn{R = 2^{k -
 #' p}}{R = 2^(k - p)}, replicates \eqn{r}, \eqn{N = R r}{N = R r}
 #' observations, effects \eqn{\hat\theta_j}{theta_j}.
 #'

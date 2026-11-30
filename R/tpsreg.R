@@ -10,7 +10,8 @@
 #' cubic smoothing spline of [splfit()] (`type = "ss"`).
 #'
 #' @section Model and estimator:
-#' Points \eqn{t_i = (x_{i1}, x_{i2})}, \eqn{i = 1, \dots, n}, response
+#' Points \eqn{t_i = (x_{i1}, x_{i2})}, \eqn{i = 1, \dots, n}{i = 1, ..., n},
+#' response
 #' \eqn{y_i}. The estimate minimises
 #' \deqn{\sum_i (y_i - f(t_i))^2 + \lambda J(f), \quad J(f) = \iint
 #'   f_{11}^2 + 2 f_{12}^2 + f_{22}^2 \, dt_1 \, dt_2,}{sum_i (y_i -
@@ -40,19 +41,21 @@
 #' \deqn{df = tr H = n - \lambda \, tr (B + \lambda I)^{-1}.}{df = tr H =
 #'   n - lambda tr (B + lambda I)^-1.}
 #' \eqn{B} is reduced once to tridiagonal form by Householder reflections
-#' (\eqn{O(n^3)}); each \eqn{\lambda} then costs \eqn{O(n)}: an
+#' (\eqn{O(n^3)}); each \eqn{\lambda}{lambda} then costs \eqn{O(n)}: an
 #' \eqn{LDL'} solve and the diagonal of the inverse by the recursion of
 #' Takahashi. `lambda` given: that value; `df` given: bisection on
 #' \eqn{\log \lambda}{log lambda}; neither: GCV, \eqn{n\,RSS/(n -
 #' df)^2}{n RSS / (n - df)^2} (Craven and Wahba 1978), on the grid
 #' \eqn{\lambda = \bar b \, 10^t}{lambda = mean(diag B) 10^t}, \eqn{t =
-#' -10, -9.75, \dots, 2}, refined by golden section to \eqn{10^{-6}} in
+#' -10, -9.75, \dots, 2}{t = -10, -9.75, ..., 2}, refined by golden section to
+#' \eqn{10^{-6}} in
 #' \eqn{t}. Memory \eqn{O(n^2)}: at most 3000 points.
 #'
 #' @section Assumptions and what is not done:
 #' The two predictors enter on their own scales and the penalty is
 #' rotation invariant: put them on comparable scales unless they are
-#' coordinates. No standard errors (\eqn{\hat\sigma^2 = RSS/(n - df)} is
+#' coordinates. No standard errors (\eqn{\hat\sigma^2 = RSS/(n -
+#' df)}{sigma_hat^2 = RSS/(n - df)} is
 #' returned as `sigma`); no more than two predictors (see [gamfit()] for
 #' additive smooths of many); duplicated points are allowed only with
 #' \eqn{\lambda > 0}{lambda > 0}; no weights, no missing values.
@@ -71,7 +74,8 @@
 #' @param ngrid For `plot()`: the grid points on each axis.
 #' @param main,pal For `plot()`: title and palette.
 #' @param ... Not used.
-#' @return An object of class `tpsreg`, a list: `fit`, \eqn{\hat f(t_i)};
+#' @return An object of class `tpsreg`, a list: `fit`, \eqn{\hat
+#'   f(t_i)}{f_hat(t_i)};
 #'   `pred` (at `newx`, or `NULL`); `delta` and `a`; `lambda`; `df`;
 #'   `rss`; `sigma`; `gcv`; `grid`, the GCV grid (a data frame, or `NULL`
 #'   when `lambda` or `df` was given); `x`, `y`. `print()` and `plot()`

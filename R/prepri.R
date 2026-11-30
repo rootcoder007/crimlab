@@ -15,7 +15,7 @@
 #' S_i^2 = (1 + cs2_i) / mu_i^2} (Erlang-\eqn{k}: \eqn{C^2 = 1/k}{cs2 =
 #' 1/k}); \eqn{\rho_i = \lambda_i/\mu_i}{rho_i = lam_i / mu_i},
 #' \eqn{\sigma_i = \sum_{j \le i}\rho_j}{sigma_i = sum_(j <= i) rho_j},
-#' \eqn{\sigma_0 = 0}.
+#' \eqn{\sigma_0 = 0}{sigma_0 = 0}.
 #'
 #' @section Estimator:
 #' (Shortle et al. 2018, section 4.4.3; Avi-Itzhak and Naor 1963)

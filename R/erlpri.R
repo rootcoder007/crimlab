@@ -9,10 +9,12 @@
 #' form of Cobham (1954).
 #'
 #' @section Formulas:
-#' Classes \eqn{k = 1, \dots, K} in order of priority (1 first), Poisson
-#' arrivals \eqn{\lambda_k}{lam_k}, one exponential service rate \eqn{\mu}
+#' Classes \eqn{k = 1, \dots, K}{k = 1, ..., K} in order of priority (1 first),
+#' Poisson
+#' arrivals \eqn{\lambda_k}{lam_k}, one exponential service rate \eqn{\mu}{mu}
 #' for all, \eqn{c} servers, \eqn{\sigma_k = \sum_{j \le k} \lambda_j /
-#' (c\mu)}{s_k = sum_{j<=k} lam_j / (c mu)} (\eqn{\sigma_0 = 0}), and
+#' (c\mu)}{s_k = sum_{j<=k} lam_j / (c mu)} (\eqn{\sigma_0 = 0}{sigma_0 = 0}),
+#' and
 #' \eqn{C} the Erlang C probability of waiting at the total load \eqn{a =
 #' \sum_k \lambda_k/\mu}{a = sum lam / mu} ([erlq()]):
 #' \deqn{W_k = \frac{C}{c\mu\,(1 - \sigma_{k-1})(1 - \sigma_k)},}{W_k = C /
@@ -37,7 +39,7 @@
 #' @param c The servers.
 #' @return A list of class `erlpri`: `tab`, a data frame with a row per
 #'   class (`cls`, the names of `lam` or the class numbers; `lam`; `sig`,
-#'   \eqn{\sigma_k}; `wq`); `pw`, the Erlang C probability of waiting;
+#'   \eqn{\sigma_k}{sigma_k}; `wq`); `pw`, the Erlang C probability of waiting;
 #'   `wfcfs`, the first-come first-served mean wait.
 #' @references
 #'   Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

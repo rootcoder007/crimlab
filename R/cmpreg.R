@@ -10,7 +10,8 @@
 #' 2021, section 3.6.1).
 #'
 #' @section Notation and model:
-#' Units \eqn{i = 1, \dots, n}, counts \eqn{y_i}, covariates \eqn{x_i}
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, counts \eqn{y_i}, covariates
+#' \eqn{x_i}
 #' (`x`) and \eqn{z_i} (`z`), each with an intercept added, exposure
 #' \eqn{E_i}. Lord et al. (2021, eq. 3.9a-3.9d):
 #' \deqn{P(y_i = y) = \frac{1}{Z(\mu_i, \nu_i)}\Big(\frac{\mu_i^y}{y!}
@@ -18,20 +19,27 @@
 #'   \frac{\mu^m}{m!}\Big)^{\nu},}{P(y) = (mu^y / y!)^nu / Z(mu, nu), Z =
 #'   sum_m (mu^m / m!)^nu,}
 #' \eqn{\log\mu_i = \log E_i + x_i^\top\beta}{log mu = log E + x'b},
-#' \eqn{\log\nu_i = z_i^\top\gamma}{log nu = z'g}. \eqn{\nu = 1} is the
-#' Poisson; \eqn{\nu < 1} over-dispersion, \eqn{\nu > 1}
-#' under-dispersion. In the original form (eq. 3.7a) \eqn{\lambda = \mu^\nu}
-#' and \eqn{Z = \sum_m \lambda^m/(m!)^\nu}: the printed eq. 3.7b (with
-#' \eqn{\lambda^\nu} in the numerator) and the sentence that \eqn{\nu < 0}
+#' \eqn{\log\nu_i = z_i^\top\gamma}{log nu = z'g}. \eqn{\nu = 1}{nu = 1} is the
+#' Poisson; \eqn{\nu < 1}{nu < 1} over-dispersion, \eqn{\nu > 1}{nu > 1}
+#' under-dispersion. In the original form (eq. 3.7a) \eqn{\lambda =
+#' \mu^\nu}{lambda = mu^nu}
+#' and \eqn{Z = \sum_m \lambda^m/(m!)^\nu}{Z = sum_m lambda^m/(m!)^nu}: the
+#' printed eq. 3.7b (with
+#' \eqn{\lambda^\nu}{lambda^nu} in the numerator) and the sentence that
+#' \eqn{\nu < 0}{nu < 0}
 #' gives over-dispersion do not match Shmueli et al. (2005), whose form
-#' (\eqn{\nu \ge 0}, over-dispersion for \eqn{\nu < 1}) is used here.
-#' \eqn{\mu} is a centring parameter, close to the mean, not the mean
-#' (eq. 3.8a: \eqn{E(y) \approx \mu + 1/(2\nu) - 1/2}); `mean` and `var`
+#' (\eqn{\nu \ge 0}{nu >= 0}, over-dispersion for \eqn{\nu < 1}{nu < 1}) is
+#' used here.
+#' \eqn{\mu}{mu} is a centring parameter, close to the mean, not the mean
+#' (eq. 3.8a: \eqn{E(y) \approx \mu + 1/(2\nu) - 1/2}{E(y) ~ mu + 1/(2nu) -
+#' 1/2}); `mean` and `var`
 #' give the exact moments of the fitted distribution.
 #'
 #' @section Estimator and variance:
-#' \eqn{(\hat\beta, \hat\gamma)} maximise \eqn{\ell = \sum_i [\nu_i(y_i
-#' \log\mu_i - \log y_i!) - \log Z(\mu_i, \nu_i)]}. With \eqn{T_i = y_i
+#' \eqn{(\hat\beta, \hat\gamma)}{(beta_hat, gamma_hat)} maximise \eqn{\ell =
+#' \sum_i [\nu_i(y_i
+#' \log\mu_i - \log y_i!) - \log Z(\mu_i, \nu_i)]}{l = sum_i [nu_i(y_i logmu_i
+#' - log y_i!) - log Z(mu_i, nu_i)]}. With \eqn{T_i = y_i
 #' \log\mu_i - \log y_i!}{T = y log mu - log y!} and expectations under
 #' the fitted distribution of unit \eqn{i}, the score is
 #' \deqn{\frac{\partial\ell_i}{\partial\log\mu_i} = \nu_i(y_i -
@@ -39,26 +47,33 @@
 #'   E[T(Y_i)]).}{d l / d log mu = nu (y - E Y), d l / d log nu = nu (T -
 #'   E T(Y)).}
 #' The covariance is the inverse of a central-difference Hessian of this
-#' score (steps \eqn{10^{-5}\max(1, |\vartheta_j|)}, symmetrised); Wald
+#' score (steps \eqn{10^{-5}\max(1, |\vartheta_j|)}{10^(-5)max(1,
+#' |vartheta_j|)}, symmetrised); Wald
 #' intervals, estimate \eqn{\pm z_{1-\alpha/2}}{+- z} SE. AIC \eqn{= -2\ell
-#' + 2q}.
+#' + 2q}{= -2 l + 2q}.
 #'
 #' @section Algorithm:
-#' \eqn{\log Z} is summed in the log domain over \eqn{m = 0, \dots, K-1}
-#' for every unit, \eqn{K = 64 \cdot 2^j} the smallest such that every
-#' unit has \eqn{K - 1 > \mu_i} and its last term below \eqn{e^{-40}} of
+#' \eqn{\log Z}{log Z} is summed in the log domain over \eqn{m = 0, \dots,
+#' K-1}{m = 0, ..., K-1}
+#' for every unit, \eqn{K = 64 \cdot 2^j}{K = 64 * 2^j} the smallest such that
+#' every
+#' unit has \eqn{K - 1 > \mu_i}{K - 1 > mu_i} and its last term below
+#' \eqn{e^{-40}} of
 #' its largest; the terms then decrease with ratios below \eqn{r =
-#' (\mu_i/K)^{\nu_i}}, so the omitted tail is below \eqn{e^{-40}/(1 - r)}
+#' (\mu_i/K)^{\nu_i}}{r = (mu_i/K)^(nu_i)}, so the omitted tail is below
+#' \eqn{e^{-40}/(1 - r)}
 #' of the largest term. More than 131072 terms is refused. BFGS
 #' (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most `maxit`
-#' steps) from \eqn{\beta = (\log\bar y - \overline{\log E}, 0, \dots)},
-#' \eqn{\gamma = 0} (the Poisson). The C++ mirror uses the package BFGS
+#' steps) from \eqn{\beta = (\log\bar y - \overline{\log E}, 0, \dots)}{beta =
+#' (logybar - log Ebar, 0, ...)},
+#' \eqn{\gamma = 0}{gamma = 0} (the Poisson). The C++ mirror uses the package
+#' BFGS
 #' from the same start: agreement to the optimiser's tolerance (about
 #' \eqn{10^{-6}}). `conv` is `FALSE` when the steps ran out.
 #'
 #' @section Assumptions:
-#' Independent counts given the covariates. A very small \eqn{\nu} with a
-#' large \eqn{\mu} needs many terms of \eqn{Z}: such fits are refused
+#' Independent counts given the covariates. A very small \eqn{\nu}{nu} with a
+#' large \eqn{\mu}{mu} needs many terms of \eqn{Z}: such fits are refused
 #' rather than truncated. Lord et al. (2021) note the model's use for
 #' under-dispersed crash data (their exercise 3.3, data not printed).
 #'
@@ -68,17 +83,17 @@
 #' information matrix that is not positive definite at the fit.
 #'
 #' @param y The counts: whole numbers from 0, not all 0.
-#' @param x `NULL` (an intercept only) or the covariates of \eqn{\mu}: a
+#' @param x `NULL` (an intercept only) or the covariates of \eqn{\mu}{mu}: a
 #'   numeric vector, matrix or data frame, one row per count.
 #' @param z `NULL` (an intercept only, one shape) or the covariates of
-#'   \eqn{\nu}, as `x`.
+#'   \eqn{\nu}{nu}, as `x`.
 #' @param expo `NULL` or positive exposures; their logarithm is the
-#'   offset of \eqn{\log\mu}.
+#'   offset of \eqn{\log\mu}{logmu}.
 #' @param level The level of the intervals.
 #' @param maxit The most BFGS steps: a whole number from 1.
 #' @return A list of class `cmpreg`: `coef` (`part` `"mu"` or `"nu"`,
 #'   `term`, `est`, `se`, `z`, `p`, `lo`, `hi`), `nu` (the fitted
-#'   \eqn{\nu_i}), `mean` and `var` (exact fitted moments per unit),
+#'   \eqn{\nu_i}{nu_i}), `mean` and `var` (exact fitted moments per unit),
 #'   `cov`, `loglik`, `aic`, `npar`, `n`, `conv`, `iter`, `level`.
 #' @references
 #'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
