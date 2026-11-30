@@ -894,7 +894,10 @@ Rust, Java and JavaScript packages under `bindings/` call it, and so do
 most functions of the Python package. It holds every exported function
 of the R package but those that are in R only: `frmdl()` and `lrmdl()`.
 `plot()` of a result is R's as well; the other plot
-functions return the data they draw in every language. `crimlab -l` lists the functions it holds and
+functions return the data they draw in every language. `plotsvg` draws
+them as SVG and `plotpng` as PNG (`scale`, `dpi`, `file`), in the
+package's own rasteriser and stroke font; `svgpng` turns SVG text of
+these plots into PNG. `crimlab -l` lists the functions it holds and
 their arguments, and `cli/test.tsv` holds the values the R package gives
 for them (`dev/clref.R`), which every front end is tested against. A
 warning R would give is returned in the result as `warnings`, an array of
