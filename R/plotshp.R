@@ -2,80 +2,6 @@
 # fits (Van Deun and Groenen 2005) and the line-of-sight ordering
 # (Rabinowitz 1976).
 
-# h_e(t) (their eq. 5) and Pliner's g_e(t) (eq. 3); e = 0 gives |t|
-.hsm <- function(t, e) {
-  if (e <= 0) return(abs(t))
-  ifelse(abs(t) < e, t^2 / (2 * e) + e / 2, abs(t))
-}
-
-.gsm <- function(t, e) {
-  ifelse(abs(t) < e, t^2 * (3 * e - abs(t)) / (3 * e^2) + e / 3, abs(t))
-}
-
-# smoothed Minkowski distances (eq. 7) of the rows of X
-.sdm <- function(X, p, e) {
-  n <- nrow(X)
-  D <- matrix(0, n, n)
-  for (i in seq_len(n)) for (j in seq_len(n)) {
-    h <- .hsm(X[i, ] - X[j, ], e)
-    D[i, j] <- if (is.infinite(p)) max(h) else sum(h^p)^(1 / p)
-  }
-  D
-}
-
-# The smoothed stress as point k moves over a grid (their Figures 1, 4, 5).
-.smxsurf <- function(x, D, k, eps, ngrid, main, col, pal, ...) {
-  X <- x$coords
-  if (is.null(D) || !all(dim(as.matrix(D)) == nrow(X))) {
-    stop("plot: `D` must be the dissimilarities of the fit.", call. = FALSE)
-  }
-  if (ncol(X) != 2L) stop("plot: the surface needs two dimensions.",
-                          call. = FALSE)
-  D <- as.matrix(D)
-  p <- if (is.null(x$p)) 2 else x$p
-  r <- range(X)
-  g <- seq(r[1] - diff(r) / 2, r[2] + diff(r) / 2, length.out = ngrid)
-  ne <- length(eps)
-  op <- .ppar(mfrow = c(1L, ne))
-  on.exit(graphics::par(op), add = TRUE)
-  out <- vector("list", ne)
-  for (m in seq_len(ne)) {
-    S <- matrix(0, ngrid, ngrid)
-    for (a in seq_len(ngrid)) for (b in seq_len(ngrid)) {
-      Y <- X
-      Y[k, ] <- c(g[a], g[b])
-      E <- .sdm(Y, p, eps[m])
-      S[a, b] <- sum(((D - E)^2)[upper.tri(D)])
-    }
-    .pfrm(range(g), range(g),
-          .pmain(main, sprintf("Stress, point %d moved (e = %g)", k, eps[m])),
-          sprintf("x[%d,1]", k), sprintf("x[%d,2]", k), ...)
-    graphics::contour(g, g, S, nlevels = 15, add = TRUE,
-                      col = .pcols(1L, col, pal), drawlabels = FALSE)
-    graphics::points(X[-k, , drop = FALSE], pch = 8)
-    graphics::points(X[k, 1], X[k, 2], pch = 19)
-    out[[m]] <- S
-  }
-  invisible(list(grid = g, stress = out, eps = eps))
-}
-
-# |t| and the two smoothers (their Figure 3, left panel).
-.smxcurv <- function(eps, main, col, pal, ...) {
-  t <- seq(-2 * eps, 2 * eps, length.out = 401)
-  cl <- .pcols(3L, col, pal)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  .pfrm(range(t), c(0, 2 * eps), .pmain(main, "Smoothers of |t|"), "t",
-        "", ...)
-  graphics::lines(t, abs(t), col = cl[1], lty = 2)
-  graphics::lines(t, .gsm(t, eps), col = cl[2], lty = 3, lwd = 2)
-  graphics::lines(t, .hsm(t, eps), col = cl[3], lwd = 2)
-  graphics::legend("top", c("|t|", "g (Pliner)", "h (Huber)"), col = cl,
-                   lty = c(2, 3, 1), lwd = c(1, 2, 2), bty = "n")
-  invisible(data.frame(t = t, abs = abs(t), g = .gsm(t, eps),
-                       h = .hsm(t, eps)))
-}
-
 # The stress of each start (their Figures 6-8 summarise these by box plot).
 .smxstarts <- function(x, main, col, pal, ...) {
   if (is.null(x$starts)) {
@@ -104,26 +30,32 @@
 #'
 #' `which = "fit"` draws the points with the fitted circle, ellipse, square,
 #' rectangle or rhombus and its centre (as in Figures 7 and 8 of Van Deun
-#' and Groenen 2005); `"surface"` draws the contours of the variance of the
+#' and Groenen 2005); `"contour"` draws the contours of the variance of the
 #' distances, \eqn{L(x)/n}{L(x) / n}, over the centre with the weights and
-#' rotation held at the fit (their Figure 2, as contours).
+#' rotation held at the fit; `"surface"` the same as a shaded perspective
+#' surface with the contours on the floor and the points as stars (their
+#' Figure 2), and with `x0` also the quadratic majoriser at `x0` (their
+#' Figure 3); both through [shpsrf()].
 #'
 #' @param x A [shpfit()] result.
 #' @param z The points the shape was fitted to.
-#' @param which `"fit"` or `"surface"`.
-#' @param ngrid Grid points per axis for `"surface"`.
+#' @param which `"fit"`, `"contour"` or `"surface"`.
+#' @param ngrid Grid points per axis for `"contour"` and `"surface"`.
+#' @param x0 `NULL` or a supporting point: `"surface"` adds the majoriser.
+#' @param xlim,ylim `NULL` or the range of the grid of centres.
 #' @param ... Passed to the plotting frame.
 #' @param main Title, or `NULL` for the default.
 #' @param col,pal Colours, as for the package's other plots.
 #' @return Invisibly, the shape outline (`"fit"`) or the grid and values
-#'   (`"surface"`).
+#'   (the [srf3d()] geometry for `"contour"` and `"surface"`).
 #' @examples
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' plot(shpfit(z), z)
 #' @export
-plot.shpfit <- function(x, z, which = c("fit", "surface"), ngrid = 61,
-                        ..., main = NULL, col = NULL, pal = NULL) {
+plot.shpfit <- function(x, z, which = c("fit", "contour", "surface"),
+                        ngrid = 61, ..., main = NULL, col = NULL, pal = NULL,
+                        x0 = NULL, xlim = NULL, ylim = NULL) {
   .pck(x, "shpfit", c("x", "T", "w", "radius", "p"))
   which <- match.arg(which)
   z <- as.matrix(z)
@@ -144,21 +76,14 @@ plot.shpfit <- function(x, z, which = c("fit", "surface"), ngrid = 61,
     graphics::points(x$center[1], x$center[2], pch = 3, col = cl[1])
     return(invisible(B))
   }
-  r <- .prange(z)
-  g <- seq(r[1] - diff(r) / 4, r[2] + diff(r) / 4, length.out = ngrid)
-  V <- sweep(z %*% x$T, 2, x$w, "*")
-  L <- outer(g, g, Vectorize(function(a, b) {
-    U <- abs(sweep(-V, 2, solve(x$T %*% diag(1 / x$w), c(a, b)), "+"))
-    d <- if (is.infinite(x$p)) apply(U, 1, max) else
-      rowSums(U^x$p)^(1 / x$p)
-    mean((d - mean(d))^2)
-  }))
-  .pfrm(range(g), range(g), .pmain(main, "Variance of the distances"),
-        "x1", "x2", asp = 1, ...)
-  graphics::contour(g, g, L, nlevels = 20, add = TRUE, col = cl[1])
-  graphics::points(z, pch = 8)
-  graphics::points(x$center[1], x$center[2], pch = 3, col = cl[2])
-  invisible(list(grid = g, var = L))
+  graphics::par(op)
+  s <- shpsrf(z, p = x$p, T = x$T, w = x$w, xlim = xlim, ylim = ylim,
+              ngrid = ngrid, x0 = x0)
+  g <- plot(s, type = which, main = main, col = col, pal = pal)
+  if (which == "contour") {
+    graphics::points(x$center[1], x$center[2], pch = 3, col = cl[2])
+  }
+  invisible(g)
 }
 
 #' Plot a line-of-sight ordering
