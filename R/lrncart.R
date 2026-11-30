@@ -378,11 +378,17 @@ plot.cartr <- function(x, digits = 3L, ...) {
     graphics::segments(xs[pk[i]], ys[pk[i]], xs[i], ys[pk[i]])
     graphics::segments(xs[i], ys[pk[i]], xs[i], ys[i])
   }
-  graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
-                 ifelse(is.na(d$left[!lf]),
-                        paste(d$var[!lf], "<=",
-                              format(d$cut[!lf], digits = digits)),
-                        paste0(d$var[!lf], " in {", d$left[!lf], "}")))
+  # a tree of one leaf (no split improved the criterion) has no split to
+  # label: text() refuses zero labels
+  if (any(!lf)) {
+    graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
+                   ifelse(is.na(d$left[!lf]),
+                          paste(d$var[!lf], "<=",
+                                format(d$cut[!lf], digits = digits)),
+                          paste0(d$var[!lf], " in {", d$left[!lf], "}")))
+  } else {
+    graphics::text(xs, ys, "root (no split)", pos = 3, cex = 0.8)
+  }
   graphics::text(xs[lf], ys[lf], pos = 1, cex = 0.8,
                  paste0(format(d$yval[lf], digits = digits), "\nn=",
                         d$n[lf]))
