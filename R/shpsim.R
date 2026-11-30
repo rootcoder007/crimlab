@@ -26,8 +26,11 @@
 #' - \frac{2}{n}(a a^\top + S Q),}{grad L = 2 sum u_i - (2 / n) S a, Hess L
 #' = 2 n I - (2 / n) (a a' + S Q),}
 #' and \eqn{x \leftarrow x - (\nabla^2 L)^{-1} \nabla L}{x <- x - Hess^-1
-#' grad}, full steps, no safeguard: a singular Hessian or a non-finite
-#' value gives `NA` (the gaps of their figure). Drezner, Steiner and
+#' grad}, full steps, no safeguard: a singular Hessian, a non-finite
+#' value or an iterate farther from the centroid than 1000 times the spread
+#' of the points and the start (where \eqn{L}{L} flattens towards its limit
+#' and the stop by `tol` would fall where rounding puts it) gives `NA` (the
+#' gaps of their figure). Drezner, Steiner and
 #' Wesolowsky (2002) apply Newton's method to the same criterion; the
 #' paper does not give their safeguards, so this is the plain iteration.
 #'

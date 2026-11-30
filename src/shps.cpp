@@ -67,8 +67,20 @@ double lgh(const Mat &Z, const double *x, double *g, double *H) {
 
 // Newton-Raphson from x: x <- x - H^-1 g until the centre moves less than
 // tol (cr = 0) or L changes less than tol (cr = 1); NaN when H is singular
-// or the iterate leaves the finite numbers. it: the iterations.
+// or the iterate leaves the finite numbers or walks off (below). it: the
+// iterations.
 double newton(const Mat &Z, double *x, double tol, int mi, int cr, int &it) {
+  // far from the points L flattens towards its limit at infinity, and an
+  // iterate walking off stopped where |dL| < tol, at a place rounding fixed
+  // (machines differed): leaving 1000 spreads of the points is failure
+  const int n = Z.r;
+  double c0 = 0, c1 = 0, sp = 0;
+  for (int i = 0; i < n; ++i) {
+    c0 += Z(i, 0) / n;
+    c1 += Z(i, 1) / n;
+  }
+  for (int i = 0; i < n; ++i) sp = std::max(sp, std::hypot(Z(i, 0) - c0, Z(i, 1) - c1));
+  const double far = 1000 * (sp + std::hypot(x[0] - c0, x[1] - c1));
   double L = lgh(Z, x, nullptr, nullptr);
   for (it = 1; it <= mi; ++it) {
     double g[2], H[4];
@@ -79,7 +91,7 @@ double newton(const Mat &Z, double *x, double tol, int mi, int cr, int &it) {
     x[0] -= s0;
     x[1] -= s1;
     const double Ln = lgh(Z, x, nullptr, nullptr);
-    if (!std::isfinite(Ln)) return NA;
+    if (!std::isfinite(Ln) || !(std::hypot(x[0] - c0, x[1] - c1) <= far)) return NA;
     const bool done = cr == 0 ? std::hypot(s0, s1) < tol : std::fabs(Ln - L) < tol;
     L = Ln;
     if (done) return L;
@@ -89,7 +101,7 @@ double newton(const Mat &Z, double *x, double tol, int mi, int cr, int &it) {
 }
 
 // The majorisation of shpfit() (p = 2) from x, the same stopping rules.
-double major(const Mat &Z, double *x, double tol, int mi, int cr, int &it) {
+double mjrz(const Mat &Z, double *x, double tol, int mi, int cr, int &it) {
   const int n = Z.r;
   double L = lgh(Z, x, nullptr, nullptr);
   for (it = 1; it <= mi; ++it) {
@@ -157,7 +169,7 @@ bool k_shpnr(const Node &a, Node &out, std::string &err) {
       double x[2] = {g[sz(i)], g[sz(j)]}, y[2] = {g[sz(i)], g[sz(j)]};
       int it;
       Fn(i, j) = newton(Z, x, tol, mi, 1, it) / n;
-      Fm(i, j) = major(Z, y, tol, mi, 1, it) / n;
+      Fm(i, j) = mjrz(Z, y, tol, mi, 1, it) / n;
     }
   }
   out.add("x", vec(g));
@@ -171,7 +183,7 @@ bool k_shpnr(const Node &a, Node &out, std::string &err) {
     c[1] += Z(i, 1) / n;
   }
   int it;
-  major(Z, c, 1e-13, 100000, 0, it);
+  mjrz(Z, c, 1e-13, 100000, 0, it);
   rng r(seed);
   double lo[2] = {HUGE_VAL, HUGE_VAL}, hi[2] = {-HUGE_VAL, -HUGE_VAL}, imn[2] = {HUGE_VAL, HUGE_VAL},
          imx[2] = {0, 0};
@@ -179,7 +191,7 @@ bool k_shpnr(const Node &a, Node &out, std::string &err) {
     const double ang = 2 * 3.14159265358979323846 * r.unif(), rr = rad * std::sqrt(r.unif());
     for (int m = 0; m < 2; ++m) {
       double x[2] = {c[0] + rr * std::cos(ang), c[1] + rr * std::sin(ang)};
-      const double L = (m == 0 ? newton(Z, x, tol, mi, 0, it) : major(Z, x, tol, mi, 0, it)) / n;
+      const double L = (m == 0 ? newton(Z, x, tol, mi, 0, it) : mjrz(Z, x, tol, mi, 0, it)) / n;
       if (!std::isfinite(L)) continue;
       lo[m] = std::min(lo[m], L);
       hi[m] = std::max(hi[m], L);
@@ -306,7 +318,7 @@ bool k_shpsim(const Node &a, Node &out, std::string &err) {
       const double ang = 2 * 3.14159265358979323846 * g.unif(), rs = std::sqrt(g.unif());
       double x[2] = {rs * std::cos(ang), rs * std::sin(ang)};
       int it;
-      major(Z, x, tol, mi, 0, it);
+      mjrz(Z, x, tol, mi, 0, it);
       const double d = std::max(std::hypot(x[0], x[1]), 1e-300);
       cn.push_back(n); ce.push_back(ev[sz(ie)]); ca.push_back(av[sz(ia)]); cd.push_back(d);
       y.push_back(std::log(d));
