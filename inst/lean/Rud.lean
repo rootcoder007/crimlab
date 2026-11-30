@@ -92,7 +92,7 @@ theorem ud_var3 : eval 1 (derivative (derivative (G 1))) + eval 1 (derivative (G
 
 /-- The coefficients of nx follow .rtud(): for r ≥ 2,
 p_j(r) = (r p(r) + 2 p(r − 1) + (j − r) p(r − 2)) / j. -/
-lemma nx_coeff (j : ℚ) (g : ℚ[X]) (r : ℕ) :
+theorem nx_coeff (j : ℚ) (g : ℚ[X]) (r : ℕ) :
     (nx j g).coeff (r + 2) = (((r : ℚ) + 2) * g.coeff (r + 2) + 2 * g.coeff (r + 1) +
       (j - ((r : ℚ) + 2)) * g.coeff r) / j := by
   rcases r with _ | r
