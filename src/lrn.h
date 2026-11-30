@@ -127,6 +127,7 @@ struct CartIn {
   double cp;
   int nf;               // folds (0: no cross-validation)
   const int *fold;      // the fold of each row, 0..nf-1
+  int sur = 0;          // the most surrogate splits kept per split (0: none)
 };
 struct CartOut {
   // the nodes in depth-first order, the left child of node i at i + 1
@@ -135,8 +136,19 @@ struct CartOut {
   // the table of nested subtrees
   std::vector<double> cp, rel, xerr, xstd;
   std::vector<int> nsplit;
+  // with sur > 0: the surrogate splits of node i at soff[i]..soff[i + 1)
+  // (numeric columns: x <= scut goes left when sdir is 1, x > scut when 0),
+  // best agreement first (sagr: the share of the node's weight sent as the
+  // primary split sends it); maj 1 when the left child holds at least half
+  std::vector<int> soff, svar, sdir, maj;
+  std::vector<double> scut, sagr;
 };
 int cart(const CartIn &in, CartOut &o);
+// cartrun() where a missing value (NaN) of a split's column sends the row
+// by the first surrogate whose column is not missing, else the majority way
+void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, const double *cut, const int *cat,
+              const int *cs, const int *rgt, const double *cmpl, double cp, const int *soff, const int *svar,
+              const double *scut, const int *sdir, const int *maj, int *node);
 // The node each row of x (n rows) reaches in the subtree kept at
 // complexity cp (a node is split further while its cmpl > cp).
 void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,

@@ -216,6 +216,9 @@ bool cartr(Ctx &c, Val &out) {
   if (md > 30) return c.fail("`maxdepth` must be between 0 and 30.");
   CK(wholed(c, "maxcat", 10, 2, mc));
   if (mc > 15) return c.fail("`maxcat` must be between 2 and 15.");
+  int sur = 0;
+  CK(wholed(c, "sur", 0, 0, sur));
+  if (sur > 100) return c.fail("`sur` must be at most 100.");
   Dv cp;
   Val z;
   CK(num(c, arg(c, "cp", z, 0.01), "cp", cp, 1, 0.0));
@@ -242,9 +245,10 @@ bool cartr(Ctx &c, Val &out) {
     if (nf) f1.push_back(fd[i]);
   }
   std::vector<int> nc(sat<std::size_t>(p), 0);
-  const lrx::CartIn in = {x1.data(), m, p, nc.data(), reg ? 1 : 0, K, reg ? nullptr : k1.data(),
-                          reg ? y1.data() : nullptr, w1.data(), reg ? nullptr : prior.data(),
-                          reg ? nullptr : loss.data(), crit, ms, mb, md, mc, cp[0], nf, nf ? f1.data() : nullptr};
+  lrx::CartIn in = {x1.data(), m, p, nc.data(), reg ? 1 : 0, K, reg ? nullptr : k1.data(),
+                    reg ? y1.data() : nullptr, w1.data(), reg ? nullptr : prior.data(),
+                    reg ? nullptr : loss.data(), crit, ms, mb, md, mc, cp[0], nf, nf ? f1.data() : nullptr};
+  in.sur = sur;
   lrx::CartOut o;
   CK(kchk(c, lrx::cart(in, o)));
   // the subtree chosen: the last row of the table, or by xerr
@@ -358,6 +362,16 @@ bool cartr(Ctx &c, Val &out) {
   put(mo, "wt", vauto(o.wt));
   put(mo, "risk", vauto(o.risk));
   put(mo, "gain", vauto(gz));
+  if (sur > 0) {
+    // the surrogate splits (src/lrn.h, CartOut), indices from 0
+    auto ivs = [](const std::vector<int> &v) { return vnums(std::vector<double>(v.begin(), v.end())); };
+    put(mo, "soff", ivs(o.soff));
+    put(mo, "svar", ivs(o.svar));
+    put(mo, "scut", vnums(o.scut));
+    put(mo, "sdir", ivs(o.sdir));
+    put(mo, "sagr", vnums(o.sagr));
+    put(mo, "maj", ivs(o.maj));
+  }
   if (!reg) {
     std::vector<double> pm(sat<std::size_t>(nn) * K);
     for (int i = 0; i < nn; ++i) {

@@ -170,7 +170,7 @@ lrprd <- function(mdl, newx, type = NULL) {
   o <- .lrobj(mdl, fn)
   m <- o$mdl
   type <- .lrtype(type, m, fn)
-  z <- .lrnnew(newx, .lrxi(m), fn)
+  z <- .lrnnew(newx, .lrxi(m), fn, na = !is.null(m$soff))
   out <- list(pred = .lrpred(o, m, z, type))
   if (length(m$lev)) out$lev <- m$lev
   out
@@ -517,6 +517,7 @@ lrmdl <- function(x, file = NULL) {
   }
   m$n <- .lrint(mdl, "n", 0, im, nn, fn)
   for (f in c("wt", "risk", "gain")) m[[f]] <- .lrdbl(mdl, f, nn, fn)
+  if (!is.null(mdl$soff)) m <- .lrsur(mdl, m, nn, fn)
   if (K) m$prob <- .lrmat(mdl, "prob", nn, K, fn)
   .lrnodes(c(0L, nn), var, seq_len(nn), m$rgt, m$cat, m$cs, m$ncat, fn)
   if (K) dimnames(m$prob) <- list(NULL, m$lev)

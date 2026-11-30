@@ -432,6 +432,72 @@ struct Fit {
   }
 };
 
+// The surrogate splits of each split of f (Breiman, Friedman, Olshen and
+// Stone 1984, sec. 5.3; rpart's rule): for each other numeric column the
+// cut and direction that send the most weight of the node's rows the way
+// the primary split sends them, kept when that agreement beats the
+// majority rule; at most in.sur per node, best first.
+void surr(const CartIn &in, const Fit &f, CartOut &o) {
+  const int nn = static_cast<int>(f.nd.size());
+  std::vector<char> lf(static_cast<std::size_t>(in.n), 0);
+  struct Sg {
+    int j, dir;
+    double c, a;
+  };
+  o.soff.assign(1, 0);
+  for (int me = 0; me < nn; ++me) {
+    const Nd &z = f.nd[me];
+    std::vector<Sg> sg;
+    double wl = 0.0, W = 0.0;
+    if (z.var >= 0) {
+      const int mid = f.nd[me + 1].hi;
+      for (int q = z.lo; q < z.hi; ++q) {
+        const int i = f.idx[q];
+        lf[i] = q < mid;
+        W += in.w[i];
+        wl += lf[i] ? in.w[i] : 0.0;
+      }
+      const double base = std::fmax(wl, W - wl);
+      std::vector<int> r(f.idx.begin() + z.lo, f.idx.begin() + z.hi);
+      for (int j = 0; j < in.p; ++j) {
+        if (j == z.var || in.ncat[j] > 0) continue;
+        const double *xj = in.x + static_cast<std::int64_t>(j) * in.n;
+        std::stable_sort(r.begin(), r.end(), [&](int u, int v) { return xj[u] < xj[v]; });
+        double al = 0.0, best = base;  // al: the agreement of "x <= c goes left"
+        Sg b = {-1, 1, 0.0, 0.0};
+        double wlo = 0.0, wll = 0.0;
+        for (std::size_t q = 0; q + 1 < r.size(); ++q) {
+          wlo += in.w[r[q]];
+          wll += lf[r[q]] ? in.w[r[q]] : 0.0;
+          if (!(xj[r[q]] < xj[r[q + 1]])) continue;
+          // x <= c left: wll + (right weight above c); x > c left: the rest
+          al = wll + ((W - wl) - (wlo - wll));
+          const double a2 = W - al;
+          if (al > best || a2 > best) {
+            const bool d = al >= a2;
+            best = d ? al : a2;
+            b = {j, d ? 1 : 0, xj[r[q]] + 0.5 * (xj[r[q + 1]] - xj[r[q]]), 0.0};
+          }
+        }
+        if (b.j >= 0) {
+          b.a = best / W;
+          sg.push_back(b);
+        }
+      }
+      std::stable_sort(sg.begin(), sg.end(), [](const Sg &u, const Sg &v) { return u.a > v.a; });
+      if (static_cast<int>(sg.size()) > in.sur) sg.resize(static_cast<std::size_t>(in.sur));
+    }
+    for (const Sg &e : sg) {
+      o.svar.push_back(e.j);
+      o.sdir.push_back(e.dir);
+      o.scut.push_back(e.c);
+      o.sagr.push_back(e.a);
+    }
+    o.soff.push_back(static_cast<int>(o.svar.size()));
+    o.maj.push_back(wl >= W - wl ? 1 : 0);
+  }
+}
+
 }  // namespace
 
 int cart(const CartIn &in, CartOut &o) {
@@ -501,6 +567,7 @@ int cart(const CartIn &in, CartOut &o) {
     o.nsplit.push_back(ns);
     o.rel.push_back(rk / sc);
   }
+  if (in.sur > 0) surr(in, f, o);
   if (in.nf < 2) return CLAB_OK;
   // cross-validation: each fold's rows run down the tree of the others at
   // the geometric means of neighbouring complexities
@@ -559,6 +626,31 @@ void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,
     while (at < nn && var[at] >= 0 && cmpl[at] > cp) {
       const int j = var[at];
       at = goleft(x[static_cast<std::int64_t>(j) * n + i], cut[at], cat[at], cs, ncat[j]) ? at + 1 : rgt[at];
+    }
+    node[i] = at;
+  }
+}
+
+void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, const double *cut, const int *cat,
+              const int *cs, const int *rgt, const double *cmpl, double cp, const int *soff, const int *svar,
+              const double *scut, const int *sdir, const int *maj, int *node) {
+  for (int i = 0; i < n; ++i) {
+    int at = 0;
+    while (at < nn && var[at] >= 0 && cmpl[at] > cp) {
+      const int j = var[at];
+      const double v = x[static_cast<std::int64_t>(j) * n + i];
+      bool l = maj[at] == 1;
+      if (!std::isnan(v)) {
+        l = goleft(v, cut[at], cat[at], cs, ncat[j]);
+      } else {
+        for (int q = soff[at]; q < soff[at + 1]; ++q) {
+          const double u = x[static_cast<std::int64_t>(svar[q]) * n + i];
+          if (std::isnan(u)) continue;
+          l = (u <= scut[q]) == (sdir[q] == 1);
+          break;
+        }
+      }
+      at = l ? at + 1 : rgt[at];
     }
     node[i] = at;
   }

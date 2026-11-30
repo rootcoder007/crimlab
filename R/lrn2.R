@@ -49,3 +49,22 @@
   if (is.character(r$pred)) r$pred <- factor(r$pred, r$lev)
   r
 }
+
+#' The surrogate splits of a kept cartr() model (lrprd), checked: soff
+#' (nn + 1 offsets from 0), svar, scut, sdir (0 or 1), sagr, maj (0 or 1).
+#' @noRd
+.lrsur <- function(mdl, m, nn, fn) {
+  im <- .Machine$integer.max
+  so <- .lrint(mdl, "soff", 0, im, nn + 1L, fn)
+  S <- so[nn + 1L]
+  if (so[1L] != 0L || any(diff(so) < 0L)) {
+    .ckstop(fn, "`mdl$soff` must rise from 0")
+  }
+  m$soff <- so
+  m$svar <- if (S) .lrint(mdl, "svar", 0, m$p - 1, S, fn) else integer(0)
+  m$scut <- if (S) .lrdbl(mdl, "scut", S, fn) else numeric(0)
+  m$sdir <- if (S) .lrint(mdl, "sdir", 0, 1, S, fn) else integer(0)
+  m$sagr <- if (S) .lrdbl(mdl, "sagr", S, fn) else numeric(0)
+  m$maj <- .lrint(mdl, "maj", 0, 1, nn, fn)
+  m
+}
