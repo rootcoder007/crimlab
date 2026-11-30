@@ -194,7 +194,8 @@
 #'   \code{datumpmap} (its cells' areas are used). For \code{srchpod()}, the
 #'   areas searched, or a map from \code{datumpmap()} whose cell areas are
 #'   taken; default \code{NULL}.
-#' @param tol Positive number: the bisection tolerance on log lambda.
+#' @param tol Positive number: the bisection tolerance on log lambda
+#'   (default 1e-14).
 #' @param wts For \code{datum = "general"}: a non-negative matrix of cell
 #'   weights, one row per \code{y} cell and one column per \code{x} cell.
 #' @inheritParams freqtbl

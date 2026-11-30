@@ -54,12 +54,12 @@
 #' @param mx,my The coordinates of the monitors.
 #' @param mv The value of each monitor (`NA` allowed).
 #' @param tx,ty The coordinates of the targets.
-#' @param p The power of the distance, from 0.
+#' @param p The power of the distance, from 0 (default 2).
 #' @param k The number of nearest monitors used, a whole number from 0
 #'   (0: all within `rad`).
 #' @param rad The radius: a positive number or `Inf`.
 #' @param lonlat `TRUE` for longitude and latitude in degrees (distances
-#'   in kilometres on the sphere); else planar.
+#'   in kilometres on the sphere); else planar (default `FALSE`).
 #' @param zone `NULL` or the zone of each target (labels).
 #' @return Without `zone`, a data frame, one row per target: `val` and
 #'   `used`, the monitors used. With `zone`, one row per zone (sorted):
@@ -187,7 +187,7 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' @param tau The ratios of the time to the space scale tried: numbers
 #'   from 0.
 #' @param crit `"cv"` or `"aicc"`: how `h` and `tau` are chosen.
-#' @param lonlat `TRUE` for longitude and latitude in degrees.
+#' @param lonlat `TRUE` for longitude and latitude in degrees (default `FALSE`).
 #' @param cons `TRUE` for a local constant.
 #' @return An object of class `gtwreg`, a list: `coef` and `se`, matrices
 #'   of the local coefficients and their standard errors (one row per
@@ -302,7 +302,8 @@ print.gtwreg <- function(x, ...) {
 #'   vectors (their sorted values), one value per observation, no `NA`.
 #' @param minsup,minconf The least support and confidence, from 0 to 1.
 #' @param empty `TRUE` to keep the rules with an empty left-hand side.
-#' @param nm The names of the two variables in the items.
+#' @param nm The names of the two variables in the items
+#'   (default `c("x", "y")`).
 #' @return A data frame, one row per rule: `lhs`, `rhs` (items `"name=level"`,
 #'   `""` for the empty set), `support`, `confidence`, `coverage`, `lift`
 #'   and `count`.

@@ -84,14 +84,17 @@
 #' @inheritParams vgemp
 #' @param breaks `NULL` or increasing band limits from 0 (at least two).
 #' @param nb The number of equal bands up to the largest distance when
-#'   `breaks` is `NULL`.
+#'   `breaks` is `NULL` (default 10).
 #' @param stat `"moran"`, `"geary"` or `"getis"`.
 #' @param wt `"binary"` or `"inverse"` (distance) weights within a band.
-#' @param dmin Distances below `dmin` count as `dmin` in inverse weights.
+#' @param dmin Distances below `dmin` count as `dmin` in inverse weights
+#'   (default 0).
 #' @param cum `TRUE` for cumulative bands (all pairs up to each limit).
+#'   Default `FALSE`.
 #' @param nsim The number of permutations for the envelope (0 for none).
-#' @param seed The seed of the permutations.
-#' @param level The coverage of the pointwise envelope.
+#'   Default 99.
+#' @param seed The seed of the permutations (default 42).
+#' @param level The coverage of the pointwise envelope (default 0.95).
 #' @return A list of class `spcorr`: `tab`, a data frame with one row per
 #'   band: `lo`, `hi` (its limits), `npair` (unordered pairs in it),
 #'   `stat`, `e` (its expectation), `z`, `envlo`, `envhi`, `min`, `max`,

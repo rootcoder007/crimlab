@@ -44,7 +44,7 @@
 #'   shares sum to 100), one non-negative number, or (for a data frame) the
 #'   name of a column whose sum is the total, for when some of it is not in
 #'   the table.
-#' @param conflvl The level of the interval, in (0, 1).
+#' @param conflvl The level of the interval, in (0, 1). Default 0.95.
 #' @param ... Unused; anything given is an error.
 #' @return A data frame of class `shrs`: the `by` columns (or `label`),
 #'   `count`, `total`, `share`, `lower` and `upper` (percent), with an

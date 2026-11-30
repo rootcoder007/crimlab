@@ -169,7 +169,7 @@ print.onlsmry <- function(x, ...) {
 #' @param k Sample size, one non-negative number. Values above the stream's
 #'   length return the whole stream.
 #' @param seed Seed for the generator, a whole number from 0 to below
-#'   \eqn{2^{53}}.
+#'   \eqn{2^{53}} (default `42L`).
 #' @return \code{rsvidx()} a sorted numeric vector of positions (from 1);
 #'   \code{rsvsmp()} the elements of \code{x} at them.
 #' @references Vitter, J. S. (1985). Random sampling with a reservoir. ACM

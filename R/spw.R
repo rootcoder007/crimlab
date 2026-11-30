@@ -50,7 +50,7 @@
 #' @inheritParams cgstat
 #' @param type `"knn"`, `"band"` or `"contig"`.
 #' @param k For `"knn"`: the number of neighbours, from 1 to the number of
-#'   points less 1.
+#'   points less 1 (default 4).
 #' @param d For `"band"`: the distance, positive, in the unit of the
 #'   coordinates (metres when `lonlat = TRUE`).
 #' @param nb For `"contig"`: a list with one element per unit, each a vector
@@ -385,7 +385,7 @@ locgi <- function(x, w, star = TRUE) {
 #'
 #' @inheritParams cgstat
 #' @param origin For points: the origin `c(x, y)` (in degrees when
-#'   `lonlat = TRUE`); no point may lie on it.
+#'   `lonlat = TRUE`); no point may lie on it (default `c(0, 0)`).
 #' @param w `NULL`, or one weight from 0 per direction, positive sum.
 #' @param angle Instead of points: angles in radians, anticlockwise from
 #'   east (the x axis).

@@ -69,11 +69,11 @@
 #' @param v The values to smooth: finite numbers, one per point.
 #' @param w `NULL`, or positive weights, one per point.
 #' @param nn The number of nearest neighbours searched: from 2 to the
-#'   number of points less 1.
+#'   number of points less 1 (default 8).
 #' @param ang The smallest angle at `i` of a triple, in degrees, from 90 to
 #'   180 (135 by convention).
 #' @param ntrip The most triples used per unit, nearest first; 0 for all.
-#' @param iter The number of passes: a whole number from 0.
+#' @param iter The number of passes: a whole number from 0 (default 1).
 #' @param grid `NULL`, or the interpolated head-bang of CrimeStat IV
 #'   (Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
 #'   [kdsurf()] (`h`, `win`, `nx`, `ny`, `edge`) for a kernel surface of
@@ -195,7 +195,8 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #'
 #' @inheritParams cgstat
 #' @param h The number of steps ahead: a whole number from 1.
-#' @param nsim The number of simulated continuations: a whole number from 1.
+#' @param nsim The number of simulated continuations: a whole number from 1
+#'   (default 999).
 #' @inheritParams nnidx
 #' @return A list. `fit`, a named vector: `steps`, `ml` (mean step), `ml2`
 #'   (mean squared step), `c` and `s` (mean cosine and sine of the turning
@@ -291,7 +292,8 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #'   numbers from 0 with a positive sum.
 #' @param h The bandwidth of the baseline's normal kernel, positive, in the
 #'   unit of the coordinates (metres when `lonlat = TRUE`).
-#' @param minpts The fewest points a cluster keeps: a whole number from 2.
+#' @param minpts The fewest points a cluster keeps: a whole number from 2
+#'   (default 10).
 #' @inheritParams nnhclu
 #' @return A list: `cl`, each point's cluster (a row of `clusters`) or `NA`;
 #'   `clusters`, a data frame of `points`, `mx`, `my`, `wx`, `wy`, `a`, `b`
