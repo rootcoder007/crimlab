@@ -5,9 +5,9 @@ sc70 <- function(X, Y) {
   Xc <- scale(X, scale = FALSE)
   Yc <- scale(Y, scale = FALSE)
   s <- svd(crossprod(Xc, Yc))
-  T <- s$v %*% t(s$u)
-  d <- sum(diag(crossprod(Xc, Yc %*% T))) / sum(Yc^2)
-  sweep(d * Yc %*% T, 2, colMeans(X), "+")
+  tr <- s$v %*% t(s$u)
+  d <- sum(diag(crossprod(Xc, Yc %*% tr))) / sum(Yc^2)
+  sweep(d * Yc %*% tr, 2, colMeans(X), "+")
 }
 
 rmsd <- function(V) {
@@ -81,17 +81,17 @@ test_that("gproc() loss is its definition and falls", {
   Z <- matrix(rnorm(30), 10)
   X <- lapply(1:3, function(k) Z + matrix(rnorm(30, sd = 0.3), 10))
   g <- gproc(X)
-  F <- g$fitted
+  fm <- g$fitted
   pairs <- 0
-  for (k in 1:2) for (l in (k + 1):3) pairs <- pairs + sum((F[, , k] -
-                                                             F[, , l])^2)
+  for (k in 1:2) for (l in (k + 1):3) pairs <- pairs + sum((fm[, , k] -
+                                                             fm[, , l])^2)
   expect_equal(g$gpa, pairs, tolerance = 1e-10)
   expect_equal(g$gpa, 3 * g$rss, tolerance = 1e-12)
   expect_equal(sum(g$rssk), g$rss, tolerance = 1e-12)
   # fitted = s_k X_k T_k after centring
   for (k in 1:3) {
     Xc <- scale(X[[k]], scale = FALSE)
-    expect_equal(F[, , k], g$scale[k] * Xc %*% g$rotation[, , k],
+    expect_equal(fm[, , k], g$scale[k] * Xc %*% g$rotation[, , k],
                  tolerance = 1e-10, ignore_attr = TRUE)
     expect_equal(crossprod(g$rotation[, , k]), diag(3), tolerance = 1e-10)
   }

@@ -350,8 +350,8 @@ plot.gproc <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
                        col = NULL, pal = NULL) {
   .pck(x, "gproc", c("fitted", "centroid"))
   Z <- x$centroid
-  F <- x$fitted
-  K <- dim(F)[3L]
+  fm <- x$fitted
+  K <- dim(fm)[3L]
   if (ncol(Z) < 2L) dims <- c(1L, 1L)
   a <- dims[1L]
   b <- dims[2L]
@@ -359,19 +359,19 @@ plot.gproc <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
   lab <- .mdslab(labels, Z)
   op <- .ppar()
   on.exit(graphics::par(op), add = TRUE)
-  .pfrm(.prange(F[, a, ]), .prange(F[, b, ]),
+  .pfrm(.prange(fm[, a, ]), .prange(fm[, b, ]),
         .pmain(main, "Centroid and fitted configurations"),
         paste("Dimension", a), paste("Dimension", b), asp = 1, ...)
   for (k in seq_len(K)) {
-    graphics::segments(Z[, a], Z[, b], F[, a, k], F[, b, k], col = cl[k])
-    graphics::points(F[, a, k], F[, b, k], pch = .ppch(k), col = cl[k],
+    graphics::segments(Z[, a], Z[, b], fm[, a, k], fm[, b, k], col = cl[k])
+    graphics::points(fm[, a, k], fm[, b, k], pch = .ppch(k), col = cl[k],
                      cex = 0.7)
   }
   graphics::points(Z[, a], Z[, b], pch = 19, cex = 1.2)
   graphics::text(Z[, a], Z[, b], lab, pos = 3, cex = 0.8, xpd = NA)
   invisible(data.frame(label = rep(lab, K), set = rep(seq_len(K), each =
-                         nrow(Z)), x = as.vector(F[, a, ]),
-                       y = as.vector(F[, b, ]), stringsAsFactors = FALSE))
+                         nrow(Z)), x = as.vector(fm[, a, ]),
+                       y = as.vector(fm[, b, ]), stringsAsFactors = FALSE))
 }
 
 # ---- bootstrap ------------------------------------------------------------------

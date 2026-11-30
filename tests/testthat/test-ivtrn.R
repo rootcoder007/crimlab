@@ -15,13 +15,13 @@ wp7iv <- function(ubm, rec, R, it, md, seed) {
     }))
   })
   set.seed(seed)
-  T <- matrix(rnorm(G * M * R), G * M, R)
+  tm <- matrix(rnorm(G * M * R), G * M, R)
   blk <- function(g) (g - 1) * M + seq_len(M)
-  pst <- function(T, s) {
+  pst <- function(tm, s) {
     L <- diag(R)
     b <- numeric(R)
     for (g in seq_len(G)) {
-      Tg <- T[blk(g), , drop = FALSE]
+      Tg <- tm[blk(g), , drop = FALSE]
       Si <- diag(1 / ubm$var[g, ], M)
       L <- L + s$n[g] * t(Tg) %*% Si %*% Tg
       b <- b + t(Tg) %*% Si %*% s$f[[g]]
@@ -30,16 +30,16 @@ wp7iv <- function(ubm, rec, R, it, md, seed) {
     list(Li = Li, ph = drop(Li %*% b))
   }
   for (k in seq_len(it)) {
-    ps <- lapply(st, pst, T = T)
+    ps <- lapply(st, pst, tm = tm)
     E <- lapply(ps, function(p) p$Li + tcrossprod(p$ph))
     for (g in seq_len(G)) {
       A <- Reduce(`+`, Map(function(s, e) s$n[g] * e, st, E))
       C <- Reduce(`+`, Map(function(s, p) tcrossprod(s$f[[g]], p$ph), st, ps))
-      T[blk(g), ] <- C %*% solve(A)
+      tm[blk(g), ] <- C %*% solve(A)
     }
-    if (md) T <- T %*% t(chol(Reduce(`+`, E) / length(E)))
+    if (md) tm <- tm %*% t(chol(Reduce(`+`, E) / length(E)))
   }
-  list(T = T, iv = t(sapply(st, function(s) pst(T, s)$ph)))
+  list(T = tm, iv = t(sapply(st, function(s) pst(tm, s)$ph)))
 }
 
 test_that("ivtrn follows appendix 20A computed in plain R", {
