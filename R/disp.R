@@ -64,7 +64,7 @@
 #'   group named in one and not the other. Unnamed inputs are matched by
 #'   position: only names protect against a mismatch.
 #' @param ref The reference group, by name (matched exactly, case included;
-#'   a factor by its label) or by position in `day` as given.
+#'   a factor by its label) or by position in `day` as given. Default `1`.
 #' @param shift `NULL`, or one positive number per group: daylight exposure
 #'   over darkness exposure, in the forms of `day`, matched by name.
 #' @param level `NULL` (the default: no interval), or the confidence level
@@ -263,7 +263,7 @@ outtst <- function(q, t, w = NULL) {
 #' @param force Uses of force by group: positive numbers, in the forms of
 #'   `pop`, matched by name.
 #' @param ref The reference group, by name (matched exactly, case included;
-#'   a factor by its label) or by position in `pop` as given.
+#'   a factor by its label) or by position in `pop` as given. Default `1`.
 #' @return A data frame with one row per group, in the order of `pop`:
 #'   `group`, `ref` (`TRUE` for the reference group), `cd` (contact per
 #'   resident), `fd` (force per contact) and `rd` (force per resident), each

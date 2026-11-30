@@ -95,11 +95,12 @@
 #' @param b The reference signature, the same way.
 #' @param len The length of a basis segment in points: one whole number
 #'   from 2, at most the points of `a` from its first value to its last.
+#'   Default `50`.
 #' @param npeaks The number of peaks at each segment length: one to eight
 #'   whole numbers from 1 (`c(5, 3, 1)`, Chen et al.'s choice).
-#' @param tx The tolerance in points: one whole number from 0.
+#' @param tx The tolerance in points: one whole number from 0. Default `25`.
 #' @param full `FALSE` for the overlaps of cmpsR; `TRUE` for lags that keep
-#'   a widened segment wholly inside `b`.
+#'   a widened segment wholly inside `b`. Default `FALSE`.
 #' @return An object of class `cmpsc`, a list: `score`, the number of
 #'   congruent matching profile segments; `nseg`, the number of basis
 #'   segments (the highest score possible); `scaled`, `score / nseg`;

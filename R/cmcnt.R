@@ -64,10 +64,12 @@
 #'   one grid, with `NA` for missing pixels.
 #' @param cell The cell side in pixels: a whole number from 3.
 #' @param ang The rotation angles of `b` to try, in degrees.
-#' @param maxs The largest shift in pixels: a whole number from 0.
+#' @param maxs The largest shift in pixels: a whole number from 0. Default `10`.
 #' @param tccf,tang,ttr The thresholds \eqn{T_\rho, T_\theta, T_x}{T_rho,
 #'   T_theta, T_x}: correlation, degrees, pixels.
+#'   Defaults `tccf = 0.5`, `tang = 6`, `ttr = 5`.
 #' @param minv The smallest share of valid pixels of a cell: in (0, 1].
+#'   Default `0.5`.
 #' @return A list of class `cmcnt`: `cells`, a data frame with one row per
 #'   cell: `row`, `col` (the cell's position in the tiling), `ccf`, `ang`,
 #'   `dx`, `dy`, `cmc`; `n`, the number of CMCs; `ncell`, the cells with a

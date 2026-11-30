@@ -74,8 +74,9 @@
 #'   study, every study with some positive and some negative cases.
 #' @param method `"ml"` or `"np"`.
 #' @param level Level of the intervals: strictly between 0 and 1.
+#'   Default `0.95`.
 #' @param nq Quadrature nodes per dimension (`"ml"`): a whole number from 1
-#'   to 50.
+#'   to 50. Default `11`.
 #' @return A list: `se` and `sp`, each a named vector `est`, `lo`, `hi`,
 #'   `sterr` (the standard error of the logit for `"ml"`, of the proportion
 #'   for `"np"`); `lrpos`, `lrneg`; `m`. For `"ml"` also `coef` (named

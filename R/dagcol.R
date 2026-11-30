@@ -92,8 +92,9 @@
 #' @param adj `NULL`, or the adjustment set to check: labels of nodes
 #'   other than `x` and `y` (`character(0)` for the empty set).
 #' @param find `TRUE` to list the minimal valid adjustment sets.
+#'   Default `FALSE`.
 #' @param maxk The largest set tried by `find`: a whole number from 0 to
-#'   10.
+#'   10. Default `4`.
 #' @inheritParams cemtch
 #' @return An object of class `dagcol`, a list: `col`, a data frame with one
 #'   row per collider (`a`, `c`, `b` and `shielded`, whether `a` and `b`

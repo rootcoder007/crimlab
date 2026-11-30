@@ -43,8 +43,9 @@
 #' @param y Observed counts.
 #' @param mu Fitted means, one per count.
 #' @param x `NULL` (the fitted values), or the variable to order by.
-#' @param z The multiplier of the limits.
+#' @param z The multiplier of the limits. Default `2`.
 #' @param adj `TRUE` for the curve adjusted to start and end at 0.
+#'   Default `FALSE`.
 #' @return A data frame of class `curepl`, sorted by `x`: `x`, `res`,
 #'   `cum`, `s2` (cumulative squared residuals), `sd`
 #'   (\eqn{\sigma^*}{sigma^(*)}),

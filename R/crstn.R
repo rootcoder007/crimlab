@@ -54,7 +54,7 @@
 #' @param b The smoothing constant of the TSB probability: one number in
 #'   (0, 1] (default `a`).
 #' @param type `"croston"` (default), `"sba"` or `"tsb"`.
-#' @param h The periods ahead to forecast: one whole number from 1.
+#' @param h The periods ahead to forecast: one whole number from 1. Default `1`.
 #' @return A list of class `crstn`: `fc` the forecast of the next `h`
 #'   periods (flat); `fit` the in-sample one-step forecasts; `z` the last
 #'   smoothed size, `p` the last smoothed interval (Croston, SBA) or `d`
