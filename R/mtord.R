@@ -97,22 +97,15 @@
 #'   tapply(x$vkt, m$tab$year, sum, na.rm = TRUE)
 #' }
 #' @export
-mtord <- function(file, keep9999 = FALSE, text = NULL) {
+mtord <- function(file = NULL, keep9999 = FALSE, text = NULL) {
   fn <- "mtord"
-  if (missing(file) == is.null(text)) {
+  if (is.null(file) == is.null(text)) {
     .ckstop(fn, "give exactly one of `file` and `text`")
   }
   if (!is.null(text)) {
-    if (is.character(text) && length(text) && !anyNA(text)) {
-      text <- charToRaw(enc2utf8(paste(text, collapse = "\n")))
-    }
-    if (!is.raw(text)) {
-      .ckstop(fn, "`text` must be the file's text, its lines or its bytes")
-    }
     # through a temporary file, so text and file read alike
-    file <- tempfile(fileext = ".csv")
+    file <- .mtotxt(text, fn)
     on.exit(unlink(file), add = TRUE)
-    writeBin(text, file)
   }
   if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
     .ckstop(fn, "`file` must be the path of a file that exists")
@@ -168,7 +161,7 @@ print.mtord <- function(x, ...) {
   nd <- sum(dup)
   if (nd) {
     bad <- out$key %in% unique(out$key[dup])
-    out$key[bad] <- paste0(out$key[bad], "/", out$stn[bad])
+    out$key[bad] <- sprintf("%s/%s", out$key[bad], out$stn[bad])
     k <- paste(out$key, out$year)
     for (u in unique(k[duplicated(k)])) {
       i <- which(k == u)
@@ -218,4 +211,22 @@ print.mtord <- function(x, ...) {
   }
   x[na] <- NA_real_
   x
+}
+
+#' mtord(text = ): the file's text, its lines (a final newline added, as a
+#' file has: read.csv() warned of its absence) or its bytes, written to a
+#' temporary file whose path is returned.
+#' @noRd
+.mtotxt <- function(text, fn) {
+  if (is.character(text) && length(text) && !anyNA(text)) {
+    text <- paste(text, collapse = "\n")
+    if (!endsWith(text, "\n")) text <- paste0(text, "\n")
+    text <- charToRaw(enc2utf8(text))
+  }
+  if (!is.raw(text)) {
+    .ckstop(fn, "`text` must be the file's text, its lines or its bytes")
+  }
+  file <- tempfile(fileext = ".csv")
+  writeBin(text, file)
+  file
 }
