@@ -33,7 +33,8 @@ theorem cheb (dx s : ℕ → ℝ) (i N : ℕ) (hi : i ≤ N) (hd : ∀ j < N, 0 
     refine sum_nonneg fun b hb => ?_
     have hab : a ≤ b := by
       have := mem_range.1 ha; have := (mem_Ico.1 hb).1; omega
-    nlinarith [hs a b hab (mem_Ico.1 hb).2, mul_nonneg (hd a (by have := mem_range.1 ha; omega)) (hd b (mem_Ico.1 hb).2)]
+    have ha' : 0 ≤ dx a := hd a (by have := mem_range.1 ha; omega)
+    nlinarith [hs a b hab (mem_Ico.1 hb).2, mul_nonneg ha' (hd b (mem_Ico.1 hb).2)]
   nlinarith [key]
 
 /-- The chain's strict left turns at every interior vertex make the edge
