@@ -76,7 +76,7 @@
 #'   Springer, New York, ch. 10. \doi{10.1007/978-1-0716-1418-1}
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, ch. 8.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [mlpfit()].
 #' @examples

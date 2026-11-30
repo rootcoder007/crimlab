@@ -71,7 +71,7 @@
 #' @references
 #' Matteson, D. S. and James, N. A. (2014). A nonparametric approach for
 #' multiple change point analysis of multivariate data. *Journal of the
-#' American Statistical Association* 109, 334-345.
+#' American Statistical Association* 109(505), 334-345.
 #' \doi{10.1080/01621459.2013.849605}
 #'
 #' Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via

@@ -6,8 +6,8 @@
 #' chosen by generalised cross-validation, for a numeric, binary or count
 #' outcome. Returns the effective degrees of freedom of each smooth and
 #' their standard errors, and plots the smooths with their bands (Berk
-#' 2016, sec. 2.6.2; Hastie et al. 2009, ch. 9; James et al. 2021, sec.
-#' 7.7).
+#' 2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch.
+#' 7).
 #'
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns) of at least two rows, no missing values; every column gets
@@ -115,7 +115,7 @@
 #'   \doi{10.1201/9781315370279}
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 2.6.2.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of

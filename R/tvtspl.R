@@ -5,7 +5,7 @@
 #' Deals \eqn{n} rows at random into three disjoint sets: training data to
 #' fit a learner, evaluation data to tune it (choose its complexity), and
 #' test data, used once, to estimate the error of the forecasts of the
-#' tuned learner (Berk 2016, sec. 1.6.2). Within strata when `strata` is
+#' tuned learner (Berk 2016, ch. 1). Within strata when `strata` is
 #' given, so that each stratum (for example the outcome class, or the
 #' court) is split in the same shares.
 #'
@@ -58,11 +58,11 @@
 #'   argument invisibly.
 #' @references
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 1.6.2.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 1, pp. 1-53.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of
-#'   Statistical Learning*, 2nd ed. Springer, New York, sec. 7.2.
+#'   Statistical Learning*, 2nd ed. Springer, New York, ch. 7.
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [lrncmp()] for nested cross-validation, [strsmp()].
 #' @examples

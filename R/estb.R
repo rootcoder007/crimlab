@@ -682,7 +682,7 @@ kalfl <- function(
 #' Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined
 #' outside the range of `x`; a natural spline goes on as a straight line.
 #'
-#' `"ss"`: the exact cubic smoothing spline (Berk 2016, sec. 2.4; Reinsch
+#' `"ss"`: the exact cubic smoothing spline (Berk 2016, ch. 2; Reinsch
 #' 1967; Green and Silverman 1994, chs. 2-3), the minimiser over all twice
 #' differentiable \eqn{f} of
 #' \deqn{\sum_i (y_i - f(x_i))^2 + \lambda \int f''(t)^2 \, dt,}{sum_i
@@ -794,17 +794,18 @@ kalfl <- function(
 #'   with R*, 2nd ed. Chapman and Hall/CRC. \doi{10.1201/9781315370279}
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, secs. 2.2-2.4.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische
-#'   Mathematik*, 10, 177-183.
+#'   Mathematik*, 10(3), 177-183. \doi{10.1007/BF02162161}
 #'
 #'   Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression
 #'   and Generalized Linear Models*. Chapman and Hall, London.
 #'
 #'   Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with
-#'   spline functions. *Numerische Mathematik*, 47, 99-106.
+#'   spline functions. *Numerische Mathematik*, 47(1), 99-106.
+#'   \doi{10.1007/BF01389878}
 #'
 #'   Wahba, G. (1983). Bayesian "confidence intervals" for the
 #'   cross-validated smoothing spline. *Journal of the Royal Statistical

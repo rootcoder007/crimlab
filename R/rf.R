@@ -151,7 +151,7 @@
 #'   NULL`; see its section).
 #' @section Variance of a prediction (ijv = TRUE):
 #' The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk
-#' (2016, sec. 5.12) presents inference for forests. With \eqn{N_{bi}} the
+#' (2016, ch. 5) presents inference for forests. With \eqn{N_{bi}} the
 #' times row \eqn{i} is in the bag of tree \eqn{b} (replayed from the
 #' forest's own draws), \eqn{t_b(x)} the tree's prediction and \eqn{B} =
 #' `ntree`,
@@ -209,7 +209,7 @@
 #'   *Journal of Machine Learning Research*, 15, 1625-1651.
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 5.12.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
