@@ -467,4 +467,56 @@ bool qmle(Ctx &c, Val &out) {
   return true;
 }
 
+bool crstn(Ctx &c, Val &out) {
+  Nv y;
+  double a, b, h;
+  CK(vec(c, "y", y, 0));
+  {
+    Nv d;
+    CK(cknumd(c, "a", 0.1, d, -HUGE_VAL, 1, true));
+    a = d[0];
+  }
+  {
+    Nv d;
+    CK(cknumd(c, "b", a, d, -HUGE_VAL, 1, true));
+    b = d[0];
+  }
+  int type = 0;
+  CK(ckarg(c, "type", {"croston", "sba", "tsb"}, type));
+  CK(one(c, "h", 1, false, h, 1, false, true));
+  const std::size_t n = y.n();
+  std::size_t k = 0;
+  while (k < n && !(y[k] > 0)) ++k;
+  if (k == n) return ckstop(c, "`y` must have at least one count above 0");
+  double z = y[k], p = static_cast<double>(k + 1), d = 1 / p, q = 0;
+  auto fq = [&]() { return type == 2 ? d * z : (type == 1 ? 1 - a / 2 : 1.0) * z / p; };
+  std::vector<double> fit(n, NAN);
+  long double se = 0;
+  std::size_t ne = 0;
+  for (std::size_t t = k + 1; t < n; ++t) {
+    fit[t] = fq();
+    se += (y[t] - fit[t]) * (y[t] - fit[t]);
+    ++ne;
+    q += 1;
+    if (type == 2) d = d + b * ((y[t] > 0 ? 1.0 : 0.0) - d);
+    if (y[t] > 0) {
+      z = z + a * (y[t] - z);
+      if (type != 2) p = p + a * (q - p);
+      q = 0;
+    }
+  }
+  static const char *tn[] = {"croston", "sba", "tsb"};
+  out = vobj();
+  put(out, "fc", vnums(std::vector<double>(static_cast<std::size_t>(h), fq())));
+  put(out, "fit", vnums(fit));
+  put(out, "z", vnum(z));
+  put(out, "p", type != 2 ? vnum(p) : Val());
+  put(out, "d", type == 2 ? vnum(d) : Val());
+  put(out, "mse", numna(ne ? static_cast<double>(se / ne) : NAN));
+  put(out, "type", vstr(tn[type]));
+  put(out, "a", vnum(a));
+  put(out, "b", vnum(b));
+  return true;
+}
+
 }  // namespace w6a
