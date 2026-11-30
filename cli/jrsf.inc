@@ -688,6 +688,60 @@ bool spfprd(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- curepl
+
+bool curepl(Ctx &c, Val &out) {
+  Nv y, mu, xv, zz;
+  CK(numv(c, "y", y));
+  const std::size_t n = y.n();
+  CK(numv(c, "mu", mu));
+  if (mu.n() != n) return ckstop(c, "`mu` must have one value per value of `y`, %d", static_cast<int>(n));
+  std::vector<double> x = mu.v;
+  if (c.has("x")) {
+    CK(numv(c, "x", xv));
+    x = xv.v;
+  }
+  if (x.size() != n) return ckstop(c, "`x` must have one value per value of `y`, %d", static_cast<int>(n));
+  CK(cknumd(c, "z", 2, zz, -HUGE_VAL, HUGE_VAL, true));
+  const bool adj = c["adj"].t == Val::BOOL && c["adj"].b;
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return x[a] < x[b]; });
+  std::vector<double> xs(n), r(n), s(n), s2(n), sd(n), lo(n), hi(n);
+  double cs = 0, cq = 0;
+  for (std::size_t j = 0; j < n; ++j) {
+    xs[j] = x[o[j]];
+    r[j] = y[o[j]] - mu[o[j]];
+    cs += r[j];
+    cq += r[j] * r[j];
+    s[j] = cs;
+    s2[j] = cq;
+  }
+  if (s2[n - 1] == 0) return ckstop(c, "every residual is zero: no band");
+  for (std::size_t j = 0; j < n; ++j) sd[j] = std::sqrt(std::max(s2[j] * (1 - s2[j] / s2[n - 1]), 0.0));
+  if (adj) {
+    const double s1 = s[0], sn = s[n - 1];
+    for (std::size_t j = 0; j < n; ++j) {
+      s[j] = xs[n - 1] > xs[0] ? s[j] - (s1 + (sn - s1) * (xs[j] - xs[0]) / (xs[n - 1] - xs[0])) : s[j] - s1;
+    }
+  }
+  Val ou = varr();
+  for (std::size_t j = 0; j < n; ++j) {
+    lo[j] = -zz[0] * sd[j];
+    hi[j] = zz[0] * sd[j];
+    ou.a.push_back(vbool(s[j] < lo[j] || s[j] > hi[j]));
+  }
+  put(out, "x", col(xs));
+  put(out, "res", col(r));
+  put(out, "cum", col(s));
+  put(out, "s2", col(s2));
+  put(out, "sd", col(sd));
+  put(out, "lo", col(lo));
+  put(out, "hi", col(hi));
+  put(out, "out", ou);
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

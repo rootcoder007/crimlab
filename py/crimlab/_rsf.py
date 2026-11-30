@@ -112,3 +112,17 @@ def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = N
     The arguments and result are those of R's ``spfprd()``.
     """
     return jcall("spfprd", nspf=nspf, cmf=cmf, cal=cal, obs=obs, k=k)
+
+
+def curepl(y: Any, mu: Any, x: Any = None, z: Any = 2, adj: Any = False) -> Any:
+    r"""Cumulative residual (CURE) table of a count model.
+
+    Notes
+    -----
+    Sorted by ``x``: :math:`S_j = \sum_{l\le j} r_l`, :math:`r = y - \mu`,
+    :math:`\sigma^2_j = \sum_{l\le j} r_l^2`, limits :math:`\pm z
+    \sqrt{\sigma^2_j(1 - \sigma^2_j/\sigma^2_n)}` (Lord, Qin and
+    Geedipally 2021, eq. 2.25-2.26). The arguments and result are those of
+    R's ``curepl()``.
+    """
+    return jcall("curepl", y=y, mu=mu, x=x, z=z, adj=adj)
