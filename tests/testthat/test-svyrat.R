@@ -69,14 +69,13 @@ test_that("a stratified cluster design: linearisation by hand", {
                sum(d$w * d$y) + b1 * (9000 - sum(d$w * d$x)),
                tolerance = 1e-12)
   expect_equal(g$est$est[1], b1, tolerance = 1e-12)
-  skip_if_not_installed("survey")
-  d$f <- rep(c(40, 50, 60), each = 8)
-  des <- survey::svydesign(ids = ~j, strata = ~h, weights = ~w, fpc = ~f,
-                           data = d)
-  sr <- survey::svyratio(~y, ~x, des)
-  pr <- predict(sr, total = 9000)
-  expect_equal(as.vector(pr$total), r$est$est[2], tolerance = 1e-10)
-  expect_equal(as.vector(pr$se), r$est$se[2], tolerance = 1e-8)
+  # predict(svyratio(~y, ~x, des), total = 9000) of the survey package on
+  # this design, stored in ref/svyrat.txt by dev/ref/svyrat.R
+  s <- refget("svyrat")
+  expect_equal(c(sum(d$x), sum(d$y)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(s$total, r$est$est[2], tolerance = 1e-10)
+  expect_equal(s$se, r$est$se[2], tolerance = 1e-8)
 })
 
 test_that("two-phase ratio estimator: eq. 12.9 and 12.11", {

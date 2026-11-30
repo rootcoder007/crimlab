@@ -34,11 +34,11 @@ test_that("rscchi() Pearson statistic is the weighted formula", {
   expect_equal(r$dbar, mean(d), tolerance = 1e-12)
   expect_equal(r$test$stat[r$test$test == "rs1"], x2 / mean(d),
                tolerance = 1e-10)
-  skip("doubt (doubts-3.md): rs1 differs from survey::svychisq(Chisq) here")
-  skip_if_not_installed("survey")
-  ds <- survey::svydesign(ids = ~1, weights = ~w,
-                          data = data.frame(x = factor(x), y = factor(y), w))
-  s <- survey::svychisq(~ x + y, ds, statistic = "Chisq")
-  expect_equal(r$test$stat[r$test$test == "rs1"], unname(s$statistic),
-               tolerance = 1e-6)
+  # svychisq(statistic = "Chisq") of the survey package on this table,
+  # stored in ref/pg3-rpt.txt by dev/ref/pg3-rpt.R
+  s <- refget("pg3-rpt")
+  expect_equal(c(sum(x), sum(y), sum(w)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  skip("doubt (doubts-3.md): rs1 differs from svychisq(Chisq) here")
+  expect_equal(r$test$stat[r$test$test == "rs1"], s$rs1, tolerance = 1e-6)
 })

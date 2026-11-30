@@ -87,43 +87,31 @@ test_that("every type agrees with the stored values of survey", {
                tolerance = 1e-12)
 })
 
-test_that("each type agrees with survey::svrepdesign", {
-  skip_if_not_installed("survey")
-  mk <- function(type, ...) {
-    suppressWarnings(survey::svrepdesign(
-      data = d, weights = ~w, repweights = RW, type = type,
-      combined.weights = TRUE, ...
-    ))
-  }
+test_that("each type agrees with svrepdesign() of survey", {
+  # the errors of svymean(), svytotal(), svyratio(), svyby() and
+  # svycontrast() on the six replicate designs of the survey package
+  # (BRR, Fay 0.4, JK1, JKn with rs, other with scale 5/30, bootstrap),
+  # stored in ref/svyrep.txt by dev/ref/svyrep.R
+  ref <- refget("svyrep")
+  expect_equal(c(sum(d$y), sum(d$v), sum(RW)), ref$inp, tolerance = 1e-12,
+               info = "inputs changed")
   des <- list(
-    list(mk("BRR", mse = TRUE), list(type = "brr")),
-    list(mk("Fay", rho = 0.4, mse = TRUE), list(type = "fay", fay = 0.4)),
-    list(mk("JK1", scale = 29 / 30, mse = TRUE), list(type = "jk1")),
-    list(mk("JKn", scale = 1, rscales = rs, mse = TRUE),
-         list(type = "jkn", rscales = rs)),
-    list(mk("other", scale = 5 / 30, rscales = rep(1, 30), mse = TRUE),
-         list(mean = 5)),
-    list(mk("bootstrap", mse = FALSE),
-         list(type = "other", scale = 1 / 29, ctr = "mean"))
+    brr = list(type = "brr"), fay = list(type = "fay", fay = 0.4),
+    jk1 = list(type = "jk1"), jkn = list(type = "jkn", rscales = rs),
+    oth = list(mean = 5),
+    boot = list(type = "other", scale = 1 / 29, ctr = "mean")
   )
-  for (k in des) {
-    s <- k[[1]]
-    f <- function(...) do.call(svyrep, c(list(...), k[[2]]))
-    expect_equal(f(d$y, d$w, RW)$est$se,
-                 as.numeric(survey::SE(survey::svymean(~y, s))),
-                 tolerance = 1e-10)
-    expect_equal(f(d$y, d$w, RW, stat = "total")$est$se,
-                 as.numeric(survey::SE(survey::svytotal(~y, s))),
+  for (k in names(des)) {
+    s <- ref[[k]]
+    f <- function(...) do.call(svyrep, c(list(...), des[[k]]))
+    expect_equal(f(d$y, d$w, RW)$est$se, s$mean, tolerance = 1e-10)
+    expect_equal(f(d$y, d$w, RW, stat = "total")$est$se, s$total,
                  tolerance = 1e-10)
     expect_equal(f(d$y, d$w, RW, stat = "ratio", den = d$x)$est$se,
-                 as.numeric(survey::SE(survey::svyratio(~y, ~x, s))),
-                 tolerance = 1e-10)
-    b <- survey::svyby(~v, ~region, s, survey::svymean, covmat = TRUE)
+                 s$ratio, tolerance = 1e-10)
     m <- f(d$v, d$w, RW, stat = "prop", by = d$region, ref = "n")
-    expect_equal(m$est$se, as.numeric(survey::SE(b)), tolerance = 1e-10)
-    kk <- survey::svycontrast(b, c(1, -1, 0))
-    expect_equal(c(m$cmp$diff[1], m$cmp$se[1]),
-                 as.numeric(c(coef(kk), survey::SE(kk))), tolerance = 1e-10)
+    expect_equal(m$est$se, s$prop, tolerance = 1e-10)
+    expect_equal(c(m$cmp$diff[1], m$cmp$se[1]), s$cmp, tolerance = 1e-10)
   }
 })
 
@@ -279,19 +267,11 @@ test_that("mean bootstrap weights need their factor, and the result says", {
   expect_equal(svyrep(d$v, d$w, RW, type = "fay", fay = 0.3)$des$scale,
                1 / (30 * 0.49), tolerance = 1e-14)
   expect_identical(svyrep(d$v, d$w, RW, type = "jk1")$note, character(0))
-  skip_if_not_installed("survey")
-  mk <- function(...) {
-    suppressWarnings(survey::svrepdesign(
-      data = d, weights = ~w, repweights = RW, combined.weights = TRUE,
-      mse = TRUE, ...
-    ))
-  }
-  # Statistics Canada's mean bootstrap of 12: Fay's 0.7113248654
-  f <- survey::SE(survey::svymean(~v, mk(type = "Fay", rho = 0.7113248654)))
-  expect_equal(r12$est$se, as.numeric(f), tolerance = 1e-9)
-  b <- survey::SE(survey::svymean(~v, mk(type = "bootstrap",
-                                         scale = 12 / 30)))
-  expect_equal(r12$est$se, as.numeric(b), tolerance = 1e-12)
+  # Statistics Canada's mean bootstrap of 12: Fay's 0.7113248654, and the
+  # bootstrap scaled 12/30, of svrepdesign() (ref/svyrep.txt)
+  m12 <- refget("svyrep")$m12
+  expect_equal(r12$est$se, m12$fay, tolerance = 1e-9)
+  expect_equal(r12$est$se, m12$boot, tolerance = 1e-12)
 })
 
 test_that("replicate weights in a table of their own are matched by id", {
