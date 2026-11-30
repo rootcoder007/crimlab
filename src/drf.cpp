@@ -127,7 +127,8 @@ int clab_psibin(const double *x, int nx, const double *y, int ny, int bins, doub
   for (int j = 0; j < k; ++j) px[j] = py[j] = 0;
   auto bin = [&e, k](double v) {
     for (int j = 0; j < k; ++j) {
-      if (v > e[static_cast<std::size_t>(j)] && v <= e[static_cast<std::size_t>(j) + 1]) return j;
+      // the first bin is closed below: -Inf belongs to it, not to the last
+      if ((j == 0 || v > e[static_cast<std::size_t>(j)]) && v <= e[static_cast<std::size_t>(j) + 1]) return j;
     }
     return k - 1;
   };
