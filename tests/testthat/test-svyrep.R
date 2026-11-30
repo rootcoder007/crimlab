@@ -1,6 +1,6 @@
 # svyrep(): the worked example of the replicate types by hand; every
 # type, statistic, domain and contrast against stored values of survey
-# 4.5 (dev/ref-svyr.R) and against survey itself when installed; the
+# 4.5 (dev/ref-svyr.R) and its values in ref/svyrep.txt; the
 # jackknife built from strata and units; quantiles; missing values, the
 # edge cases and the refusals.
 

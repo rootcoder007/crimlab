@@ -1,5 +1,5 @@
 # catcal(): the calibration regression by hand on four rows, the
-# formulas written out, 'grf' where installed, and the refusals.
+# formulas written out, grf's values (ref/catcal.txt), and the refusals.
 
 test_that("catcal: four rows by hand", {
   # d - e = (.5, -.5, .5, -.5); tau = (1, 1, 3, 3), mean 2: a = (1, -1,
@@ -58,19 +58,21 @@ test_that("catcal: the formulas written out and grf", {
   o <- sample(n)
   expect_equal(catcal(y[o], d[o], tau[o], m = m[o], ps = ps[o],
                       level = 0.9)$coef, r$coef, tolerance = 1e-10)
-  skip_if_not_installed("grf")
-  cf <- grf::causal_forest(x, y, d, num.trees = 200, seed = 1,
-                           num.threads = 1)
-  tc <- grf::test_calibration(cf)
-  rg <- catcal(y, d, predict(cf)$predictions, m = cf$Y.hat, ps = cf$W.hat)
-  expect_equal(rg$coef$est, unname(tc[, 1]), tolerance = 1e-9)
-  expect_equal(rg$coef$se, unname(tc[, 2]), tolerance = 1e-9)
-  expect_equal(rg$coef$p, unname(tc[, 4]), tolerance = 1e-9)
-  bl <- grf::best_linear_projection(cf, x[, 1:2])
-  rb <- blproj(x[, 1:2], score = grf::get_scores(cf))
-  expect_equal(rb$coef$est, unname(bl[, 1]), tolerance = 1e-9)
-  expect_equal(rb$coef$se, unname(bl[, 2]), tolerance = 1e-9)
-  expect_equal(rb$coef$p, unname(bl[, 4]), tolerance = 1e-9)
+  # a causal_forest() of grf (200 trees, seed 1) with its
+  # test_calibration() and best_linear_projection(), stored in
+  # ref/catcal.txt by dev/ref/catcal.R
+  cf <- refget("catcal")
+  expect_equal(c(sum(x), sum(y), sum(d)), cf$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  f <- cf$fit
+  rg <- catcal(y, d, f$tau, m = f$m, ps = f$ps)
+  expect_equal(rg$coef$est, cf$tc[, 1], tolerance = 1e-9)
+  expect_equal(rg$coef$se, cf$tc[, 2], tolerance = 1e-9)
+  expect_equal(rg$coef$p, cf$tc[, 3], tolerance = 1e-9)
+  rb <- blproj(x[, 1:2], score = f$score)
+  expect_equal(rb$coef$est, cf$bl[, 1], tolerance = 1e-9)
+  expect_equal(rb$coef$se, cf$bl[, 2], tolerance = 1e-9)
+  expect_equal(rb$coef$p, cf$bl[, 3], tolerance = 1e-9)
 })
 
 test_that("catcal: refusals", {
