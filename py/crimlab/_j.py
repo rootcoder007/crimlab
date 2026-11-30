@@ -58819,7 +58819,7 @@ def gproc(X: Any, maxit: Any = 100, tol: Any = 1e-10, scale: Any = True) -> Any:
     return jcall("gproc", X=X, maxit=maxit, tol=tol, scale=scale)
 
 
-def corran(F: Any) -> Any:
+def corran(tbl: Any) -> Any:
     """Correspondence analysis.
 
     The arguments and the result are those of R's ``corran()``: see its help
@@ -58830,7 +58830,7 @@ def corran(F: Any) -> Any:
 
     Parameters
     ----------
-    F
+    tbl
         A non-negative numeric matrix (a two-way table).
 
     Returns
@@ -58893,7 +58893,7 @@ def corran(F: Any) -> Any:
     .. rdoc end
 
     """
-    return jcall("corran", F=F)
+    return jcall("corran", tbl=tbl)
 
 
 def webip(X: Any, D: Any, mass: Any = None, maxit: Any = 1000, tol: Any = 1e-10) -> Any:

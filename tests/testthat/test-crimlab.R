@@ -296,7 +296,7 @@ test_that("every exported function answers one valid call in its shape", {
     list(quote(gproc(X = list(sv_d[, 1:2], sv_d[, 2:3]))),
          c("fitted", "centroid", "scale", "rotation", "gpa", "rss", "rssk",
            "iter", "conv")),
-    list(quote(corran(F = sv_z)),
+    list(quote(corran(tbl = sv_z)),
          c("sv", "inertia", "share", "total", "chisq", "df", "rmass",
            "cmass", "rowp", "rows", "colp", "cols", "rin", "cin", "rctr",
            "rcor", "cctr", "ccor")),
