@@ -45,9 +45,12 @@ lemma pw_mod {ω : ℂ} {n : ℕ} (h : ω ^ n = 1) (m : ℕ) : ω ^ (m % n) = ω
 
 /-- A sum over ZMod n of f(k.val) is the sum over range n. -/
 lemma sum_zmod {n : ℕ} [NeZero n] (f : ℕ → ℂ) : ∑ k : ZMod n, f k.val = ∑ m ∈ range n, f m := by
-  refine Finset.sum_nbij' (fun k => k.val) (fun m => (m : ZMod n)) ?_ ?_ ?_ ?_ ?_ <;>
-    simp [ZMod.val_lt]
-  intro m hm; exact Nat.mod_eq_of_lt hm
+  refine Finset.sum_nbij' (fun k => k.val) (fun m => (m : ZMod n)) ?_ ?_ ?_ ?_ ?_
+  · intro k _; exact mem_range.2 (ZMod.val_lt k)
+  · intro m _; exact mem_univ _
+  · intro k _; exact ZMod.natCast_zmod_val k
+  · intro m hm; rw [ZMod.val_natCast]; exact Nat.mod_eq_of_lt (mem_range.1 hm)
+  · intro k _; rfl
 
 /-- The 1-D kernel of the code: e(j, k) = ω^(jk mod n). -/
 def k1 (ω : ℂ) {n : ℕ} (j k : ZMod n) : ℂ := ω ^ (j * k).val
