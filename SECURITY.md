@@ -1,9 +1,12 @@
 # Security policy
 
-crimlab is a statistical library: it reads the data a caller passes, and
-opens no network connection except in the documented readers of open data
-(`odtab()`, `odls()`). It implements no cryptography. It has not had an
-external security review.
+crimlab is a statistical library: it reads the data a caller passes. It
+opens a network connection only in its network clients, the readers of
+open data and the release check (`ckanres()`, `ckanls()`, `socres()`,
+`arcres()`, `scres()`, `srcurl()`, `srcget()`, `ovrget()`, `odls()`,
+`odtab()`, `indtabs()`, `indiex()`, `fbiget()`, `fbiblk()`, `updchk()`),
+and in `crimlab --update`. It implements no cryptography. It has not had
+an external security review.
 
 Please report a vulnerability privately through GitHub's "Report a
 vulnerability" button on this repository (Security tab,
