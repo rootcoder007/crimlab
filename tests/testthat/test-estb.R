@@ -594,7 +594,7 @@ test_that("kalfl() refuses what it cannot filter", {
 xs <- c(1:20, 22, 25, 30)
 ys <- sin(xs / 4) + ((xs * 7) %% 5) / 10
 
-test_that("splfit() gives the fit of lm() on splines::ns()", {
+test_that("splfit() gives the fit of lm() on splines' ns()", {
   s <- splfit(ys, xs, newx = c(0, 17.5, 40))
   # splines 4.6.1, R 4.6.1: the knots, then fitted values 1, 5, 12, 23
   expect_equal(s$knots, c(2.1, 7.05, 12, 16.95, 24.7), tolerance = 1e-12)

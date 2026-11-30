@@ -868,7 +868,7 @@ test_that("DW-NOMINATE fit, bootstrap and EM ideal points", {
   expect_error(irtem(v, start = list(1)), "`start` must")
 })
 
-test_that("irtem() reproduces the EM fit of emIRT::binIRT", {
+test_that("irtem() reproduces the EM fit of emIRT's binIRT", {
   V <- em_votes()
   r <- irtem(V)
   # emIRT::binIRT with the same starts, priors and control: 83 iterations

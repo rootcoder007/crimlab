@@ -96,7 +96,7 @@ test_that("rdloc: the IK bandwidth, the two fits and their errors", {
   expect_identical(summary(f), f$coef)
 })
 
-test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich::vcovCL", {
+test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich's vcovCL", {
   d <- simrd()
   h <- 0.3
   w <- pmax(1 - abs(d$r / h), 0)
