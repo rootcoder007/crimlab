@@ -99,7 +99,7 @@ observed information, with \eqn{-\ell''(\theta) = \sum_i b_i^2 [x_i /
 theta)^2]}; \code{NA} when \eqn{\hat\theta}{theta^} is 0 or 1. The interval
 \code{ci} is the likelihood-ratio interval \eqn{\{\theta \in [0, 1] :
 2(\ell(\hat\theta) - \ell(\theta)) \le \chi^2_{1, \mathrm{level}}\}}{{theta
-in [0, 1]: 2 (l(theta^) - l(theta)) <= qchisq(level, 1)}}, its ends found
+in \[0, 1\]: 2 (l(theta^) - l(theta)) <= qchisq(level, 1)}}, its ends found
 by root finding (tolerance 1e-12), cut at 0 and 1; it is asymptotic
 (the handbook gives no interval). \code{acc} carries no interval.
 }
