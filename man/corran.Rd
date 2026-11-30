@@ -4,10 +4,10 @@
 \alias{corran}
 \title{Correspondence analysis}
 \usage{
-corran(F)
+corran(tbl)
 }
 \arguments{
-\item{F}{A non-negative numeric matrix (a two-way table).}
+\item{tbl}{A non-negative numeric matrix (a two-way table).}
 }
 \value{
 A list of class \code{corran}: \code{sv}, \code{inertia}, \code{share}, \code{total},
@@ -59,10 +59,10 @@ Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
 }
 \examples{
 # Borg and Groenen (2005), Table 24.3: seats by country and faction
-F <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
-            dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
-                            c("CD", "Soc", "Other")))
-ca <- corran(F)
+tbl <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
+              dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
+                              c("CD", "Soc", "Other")))
+ca <- corran(tbl)
 ca$share
 plot(ca)
 }

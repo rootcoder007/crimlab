@@ -75,7 +75,8 @@ Notation: \eqn{O_g}, \eqn{E_g}, \eqn{n_{gs}}{n_gs} and
 rates and the expected counts, closed forms for the moment estimates,
 gamma and Poisson quantiles for the intervals and limits; no
 iteration. Assumptions: \eqn{O_g} Poisson with mean \eqn{\theta_g
-E_g}{theta_g E_g}, the \eqn{\theta_g}{theta_g} drawn from one gamma distribution
+E_g}{theta_g E_g}, the \eqn{\theta_g}{theta_g} drawn from one gamma
+distribution
 (exchangeable groups), the stratum rates taken as known (pooled rates
 are estimated from the same data, which the intervals ignore).
 

@@ -123,26 +123,21 @@ AIC \eqn{= -2
 
 \section{Algorithm}{
 
-BFGS (\code{stats::optim()}, relative tolerance \eqn{10^{-12}}, at most
-\code{maxit} steps) from \eqn{\beta = (\log\bar y, 0, \dots)}{b = (log
-mean(y), 0, ...)} (less the mean log exposure), \eqn{\gamma = 0}{gamma = 0},
-\eqn{\log\theta = 0}{logtheta = 0}; the C++ mirror uses the package's BFGS
-with the
-same start and score, so the two agree to the optimiser's tolerance
-(about \eqn{10^{-6}}), not to rounding. \code{conv} is \code{FALSE} when the steps
-ran out. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
-\theta| \ge 230}{|log theta| >= 230} are outside the domain. For \eqn{\theta
-> 10^3
-\max(y_i, 1)}{theta > 10^3 max(y_i, 1)} the differences \eqn{\log\Gamma(y +
-\theta) -
-\log\Gamma(\theta)}{logGamma(y + theta) - logGamma(theta)} and \eqn{\psi(y +
-\theta) - \psi(\theta)}{psi(y + theta) - psi(theta)} are
-taken from \eqn{\sum_{j<y}\log(\theta + j)}{sum_j<y log(theta + j)} and
-\eqn{\sum_{j<y}
-1/(\theta + j)}{sum_j<y 1/(theta + j)} expanded in \eqn{j/\theta}{j/theta}
-to \eqn{\theta^{-3}}{theta^(-3)}
-(error below \eqn{y(y/\theta)^4}{y(y/theta)^4}), as the direct differences
-lose
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+Hessian with a backtracking line search; R and the command line run
+the same compiled fit, so they agree to rounding), until the largest
+score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+\code{maxit} steps, from \eqn{\beta = (\log\bar y, 0,
+\dots)}{b = (log mean(y), 0, ...)} (less the mean log exposure),
+\eqn{\gamma = 0}, \eqn{\log\theta = 0}. \code{conv} is \code{FALSE} when the
+steps ran out; \code{iter} counts the steps. Cost \eqn{O(n q)} per evaluation.
+Points with \eqn{|\log
+\theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
+\max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
+\log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are
+taken from \eqn{\sum_{j<y}\log(\theta + j)} and \eqn{\sum_{j<y}
+1/(\theta + j)} expanded in \eqn{j/\theta} to \eqn{\theta^{-3}}
+(error below \eqn{y(y/\theta)^4}), as the direct differences lose
 their digits there.
 }
 

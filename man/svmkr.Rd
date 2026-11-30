@@ -54,7 +54,10 @@ An object of class \code{svmkr}, a list: \code{class} (forecasts at the
 rows of \code{x}), \code{conf}, \code{pairs} (a data frame of the pairs of classes
 and, for each, \code{nsv}, \code{rho}, \code{iter} and \code{conv}), \code{mdl} (per pair the
 support vectors and their \eqn{\alpha_i y_i}{a_i y_i}), \code{kernel},
-\code{cost}, \code{gamma}, \code{coef0}, \code{degree}, \code{lev}, \code{port} (the kept model,
+\code{cost}, \code{gamma}, \code{coef0}, \code{degree}, \code{lev}, \code{nsv}, \code{svrow}, \code{ay},
+\code{rho}, \code{iter}, \code{conv} (per pair the support vectors' count and rows,
+their \eqn{\alpha_i y_i}{a_i y_i}, as the command line gives them),
+\code{port} (the kept model,
 "crimlab model" kind \code{"svmkr"}, for \code{\link[=lrmdl]{lrmdl()}} and \code{\link[=lrprd]{lrprd()}}); with
 \code{newx}, \code{pred}.
 \code{predict()} returns the classes or decision values at \code{newx};

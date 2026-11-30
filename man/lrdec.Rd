@@ -21,7 +21,8 @@ alpha* < 1}.}
 }
 \value{
 A list of class \code{lrdec} (plot method: expected utilities
-against the posterior, \code{\link[=plot.lrdec]{plot.lrdec()}}): \code{tab}, a data frame with one row per ratio: \code{lr},
+against the posterior, \code{\link[=plot.lrdec]{plot.lrdec()}}): \code{tab}, a data frame with one row
+per ratio: \code{lr},
 \code{prior}, \code{post}, \code{eu1}, \code{eu2}, \code{eu3} (expected utilities of
 identification, inconclusive, exclusion) and \code{dec} (\code{"id"}, \code{"inc"},
 \code{"excl"}), and, with \code{rl}, \code{lrmin} and \code{act} (\code{TRUE} where

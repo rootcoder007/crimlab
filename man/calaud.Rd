@@ -88,7 +88,8 @@ statistic \eqn{S = \sum_j (R_j - Q_j)^2}{S = sum_j (R_j - Q_j)^2},
 correlation of the ranks (equal to \eqn{1 - 6 S / (m^3 - m)} without
 ties; with ties, mid-ranks, \eqn{S} still the sum of squared gaps and
 \eqn{\rho}{rho} the tie-corrected form, so \code{stats::cor.test(method = "spearman")}, which reports \eqn{(m^3 - m)(1 - \rho) / 6}{(m^3 - m)(1 -
-rho) / 6} as its S, differs there) and \eqn{t = \rho \sqrt{(m - 2) / (1 - \rho^2)}}{t = rho sqrt((m
+rho) / 6} as its S, differs there) and \eqn{t = \rho \sqrt{(m - 2) / (1 -
+\rho^2)}}{t = rho sqrt((m
 - 2) / (1 - rho^2))} on \eqn{m - 2} degrees of freedom. With \eqn{m_h}
 the areas of group \eqn{h} and \eqn{\bar g_h}{gbar_h} their mean gap,
 \code{between} is \eqn{SS = \sum_h m_h \bar g_h^2}{SS = sum_h m_h

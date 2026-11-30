@@ -153,7 +153,7 @@ axes), points labelled by the row names of \code{D} or 1 to n.
 \item \code{"shepard"}: the Shepard diagram (Borg and Groenen 2005, section
 3.3): each pair \eqn{i < j} at (\eqn{\delta_{ij}}{delta_ij},
 \eqn{d_{ij}}{d_ij}), with the d-hats as the line: \eqn{\hat d =
-\delta}{dhat
+  \delta}{dhat
   = delta} for metric fits, the monotone (pool-adjacent-violators)
 regression of \eqn{d} on \eqn{\delta}{delta} as a step line for
 \code{nmdsf}.
