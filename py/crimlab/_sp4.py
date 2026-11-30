@@ -451,7 +451,7 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
     --------
     >>> r = lnnidx(x=[1, 2, 4, 7], y=[0, 0, 0, 0], sx=[0, 10], sy=[0, 0], sid=[1, 1])
     >>> list(r)
-    ['stat', 'nnd', 'nn', 'snap', 'dist']
+    ['stat', 'nnd', 'nn', 'snap', 'dist', 'x', 'y', 'seg']
     """
     return jcall("lnnidx", x=x, y=y, sx=sx, sy=sy, sid=sid, len=len, dist=dist)
 
@@ -859,7 +859,7 @@ def grfsim(x: Any, y: Any, v: Any, ax: Any, ay: Any, model: Any, nugget: Any, ps
     >>> r = grfsim(x=[0, 1, 0, 1], y=[0, 0, 1, 1], v=[1, 2, 2, 3], ax=[0.5], ay=[0.5],
     ...            model="exponential", nugget=0.1, psill=1, range=1, nsim=2)
     >>> list(r)
-    ['sim', 'pred', 'var', 'krig', 'nsim']
+    ['sim', 'pred', 'var', 'krig', 'nsim', 'at']
     """
     return jcall("grfsim", x=x, y=y, v=v, ax=ax, ay=ay, model=model, nugget=nugget, psill=psill,
                  range=range, krig=krig, mean=mean, nsim=nsim, seed=seed)

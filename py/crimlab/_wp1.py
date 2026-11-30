@@ -1003,7 +1003,7 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
     --------
     >>> m = [[float((i * 7 + j * 3) % 5) for j in range(6)] for i in range(6)]
     >>> cmcnt(a=m, b=m, cell=3, ang=0, maxs=0)['n']
-    4
+    4.0
     """
     return jcall("cmcnt", a=a, b=b, cell=cell, ang=ang, maxs=maxs, tccf=tccf, tang=tang, ttr=ttr,
                  minv=minv)

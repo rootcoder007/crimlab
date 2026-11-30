@@ -35,7 +35,7 @@ def _split2(day: Any) -> tuple[Any, Any]:
 
 def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
            shift: Vec | None = None, level: float | None = None) -> Table:
-    """Veil-of-darkness test.
+    r"""Veil-of-darkness test.
 
     Compares each group's share of stops made in daylight, when a driver's
     race can be seen, with its share in darkness, when it cannot. The ratio
