@@ -106,6 +106,17 @@ reference:
       - dtamet
       - bnet
       - abcbf
+      - bbxbay
+      - cjpost
+      - cmcnt
+      - detcrv
+      - fmreg
+      - frstat
+      - phcorr
+      - pmeta
+      - pwr2s
+      - runtst
+      - snpkin
   - title: Forensic accounting
     desc: Scores of financial statements (Altman's Z and Beneish's M) and
       tests of the digits and amounts in ledgers and invoices; the first
@@ -139,6 +150,31 @@ reference:
       - tpbhm
       - clrilr
       - dirsim
+  - title: Shoeprints and images
+    desc: Reading PNG, PGM and PPM images, preprocessing and thresholding a
+      shoeprint, its connected and clustered regions, and the candidates for
+      accidentals and wear.
+    contents:
+      - pngrd
+      - pnmrd
+      - shprep
+      - thrbin
+      - cclab
+      - rgsl
+      - shacc
+  - title: Voice comparison
+    desc: Reading a WAV recording, voice activity, spectrograms, mel-frequency
+      cepstra and their normalisation, i-vectors, discriminant functions and
+      the PLDA likelihood ratio of a pair.
+    contents:
+      - wavrd
+      - vadrm
+      - spgrm
+      - mfccx
+      - cepnm
+      - ivtrn
+      - cldfr
+      - pldalr
   - title: Policing
     desc: Clearance rates, exposure proxies, misrecorded groups and
       regression to the mean.
@@ -258,6 +294,7 @@ reference:
       - fdrep
       - ladrbd
       - fbloop
+      - gpdfit
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of
@@ -414,6 +451,28 @@ reference:
       - bartfx
       - lrncmp
       - optbs
+      - adlas
+      - cnfprd
+      - dnnfit
+      - gamfit
+      - gaopt
+      - knnfit
+      - knnsm
+      - krrfit
+      - ldafit
+      - marsfit
+      - nbfit
+      - qrfor
+      - rcalib
+      - rfimp
+      - rsfor
+      - rspfit
+      - ssinf
+      - svmkr
+      - svrfit
+      - tpsreg
+      - tvtspl
+      - xgbst
   - title: Causal estimates
     desc: Double machine learning by cross-fitting, with the learners above;
       augmented inverse probability weighting and targeted maximum
@@ -445,6 +504,9 @@ reference:
       - blproj
       - cfrst
       - ctrhon
+      - ebwt
+      - evfac
+      - gform
   - title: Indigenous health and wellbeing
     desc: First Nations, Metis and Inuit health, mental health and wellbeing
       from Statistics Canada's published tables, read as published and
@@ -541,6 +603,11 @@ reference:
       - cmprk
       - itsreg
       - sndcmp
+      - crstn
+      - ediv
+      - etsfit
+      - pelt
+      - tfarim
   - title: Deterrence
     desc: Offending under the certainty and severity of sanction, what a
       design identifies, the inspection game and its phases, and the
@@ -580,6 +647,8 @@ reference:
       - svyglr
       - svystd
       - panatt
+      - ppssmp
+      - svyrat
   - title: Proofs
     contents:
       - proof
@@ -627,6 +696,12 @@ reference:
       - tpsurf
       - locqt
       - snapln
+      - clgt
+      - grvty
+      - kdsurf2
+      - lnnidx
+      - mgwreg
+      - spcorr
   - title: Search and rescue
     desc: Koopman's search theory as search and rescue planning uses it -
       lateral range curves and sweep width, the probability of detection
@@ -750,6 +825,7 @@ reference:
       - crsof
       - lfspec
       - spsamp
+      - grfsim
   - title: Spatial epidemiology
     desc: Outbreak detection, exposure assessment, area structures,
       ecological regression, eigenvector filtering, the metapopulation SIR
@@ -766,6 +842,7 @@ reference:
       - spsir
       - sfrail
       - spbias
+      - plncar
   - title: Summary statistics
     desc: Means, spreads, quantiles, ranks, weights and draws computed by the compiled core, the same in R and in every other front end.
     contents:
@@ -925,6 +1002,14 @@ reference:
       - nrmvec
       - cutlns
       - wrdfsh
+      - addcst
+      - asymds
+      - corran
+      - gproc
+      - mdsbt
+      - udscl
+      - vecunf
+      - webip
   - title: Counts over time and across categories
     desc: General methods for counts over time and across categories, usable
       on the data of any agency - ARIMA and seasonal ARIMA forecasts, the
@@ -987,6 +1072,36 @@ reference:
       - erlpri
       - enfal
       - mtord
+      - bdq
+      - erlcost
+      - erlmap
+      - erltr
+      - fluidq
+      - jackcl
+      - jacknw
+      - mgq
+      - prepri
+      - qmle
+      - qsamp
+  - title: Road safety and crash models
+    desc: Crash-frequency models (Conway-Maxwell-Poisson, zero-inflated and
+      hurdle, negative binomial mixtures), severity logits, the predictive
+      method, network screening, before-after evaluation with a comparison
+      group, CURE plots, economic appraisal and surrogate safety measures.
+    contents:
+      - cmpreg
+      - zicnt
+      - nbmix
+      - nstlgt
+      - mxlgt
+      - spfprd
+      - slwin
+      - pexcs
+      - shfpr
+      - cgba
+      - curepl
+      - safbc
+      - ttcpet
   - title: Placement volatility and alert complexity
     desc: Counts of regional changes and of alert configurations per
       person-year of a restrictive confinement release, the person-year table
