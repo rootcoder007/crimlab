@@ -224,3 +224,41 @@ def jackcl(rt: Any, mu: Any, c: Any = 1, n: int = 1) -> Any:
     \min(n,c_i)p_i(n)` (Shortle et al. 2018, section 5.3; Buzen 1973).
     """
     return jcall("jackcl", rt=rt, mu=mu, c=c, n=n)
+
+
+def erltr(lam: Any, mu: float, c: Any, plen: float = 1, tgt: Any = None, days: int = 2,
+          nmax: Any = None) -> Any:
+    r"""Transient M(t)/M/s(t) queue: the delay a staffing plan achieves.
+
+    The arguments and the result are those of R's ``erltr()``: ``lam``
+    and ``c`` per period, ``plen`` the period length, ``tgt`` the target
+    probability of delay. The result has ``tab`` (``pd``, ``lq``, ``pst``,
+    ``ok`` per period), ``rel``, ``pdmax``, ``pdavg`` and ``path``.
+
+    Notes
+    -----
+    Forward equations :math:`p_n'=\lambda_jp_{n-1}-(\lambda_j+\min(n,s_j)\mu)
+    p_n+\min(n+1,s_j)\mu p_{n+1}` by fourth-order Runge-Kutta over
+    ``days`` repeats; :math:`\bar P_j` the period mean of
+    :math:`P(N(t)\ge s_j)` (PASTA); reliability the share of periods with
+    :math:`\bar P_j\le\alpha` (Green, Kolesar and Soares 2001).
+    """
+    return jcall("erltr", lam=lam, mu=mu, c=c, plen=plen, tgt=tgt, days=days, nmax=nmax)
+
+
+def erlmap(lbar: float, ra: Any, mu: Any, tgt: float, np: int = 24, plen: float = 1,
+           days: int = 2) -> Any:
+    r"""Reliability of stationary (SIPP) staffing over a grid of
+    sinusoidal demands.
+
+    The arguments and the result are those of R's ``erlmap()``. The
+    result has ``tab`` (``ra``, ``mu``, ``rel``, ``pdmax``, ``pdavg``,
+    ``need``).
+
+    Notes
+    -----
+    :math:`\lambda_j=\bar\lambda(1+R_A\frac{J}{2\pi}[\cos\frac{2\pi(j-1)}{J}-
+    \cos\frac{2\pi j}{J}])`; :math:`s_j` the least :math:`s` with Erlang C
+    :math:`\le\alpha`; then ``erltr``.
+    """
+    return jcall("erlmap", lbar=lbar, ra=ra, mu=mu, tgt=tgt, np=np, plen=plen, days=days)

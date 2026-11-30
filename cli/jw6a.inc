@@ -780,4 +780,231 @@ bool jackcl(Ctx &c, Val &out) {
   return true;
 }
 
+// The transient core of erltr(): period means of P(N >= s) and Lq on the
+// last of `days` repeats, the path of that day, the largest P(N = nmax).
+inline void trcore(const std::vector<double> &lam, double mu, const std::vector<double> &c, double plen,
+                   std::size_t days, std::size_t nmax, std::vector<double> &pd, std::vector<double> &lq,
+                   double &big, std::vector<double> &pt, std::vector<double> &pp, std::vector<double> &pl) {
+  const std::size_t np = lam.size(), N = nmax + 1;
+  const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(c.begin(), c.end());
+  const std::size_t m = static_cast<std::size_t>(std::max(1.0, std::ceil(4 * plen * (ml + mc * mu))));
+  const double h = plen / static_cast<double>(m);
+  std::vector<double> p(N, 0.0), lp(N, 0.0);
+  if (lam[0] > 0) {
+    for (std::size_t n = 1; n < N; ++n) {
+      lp[n] = lp[n - 1] + (std::log(lam[0]) - std::log(std::min(static_cast<double>(n), c[0]) * mu));
+    }
+    const double mx = *std::max_element(lp.begin(), lp.end());
+    long double s = 0;
+    for (std::size_t n = 0; n < N; ++n) s += p[n] = std::exp(lp[n] - mx);
+    for (double &e : p) e = static_cast<double>(e / s);
+  } else {
+    p[0] = 1;
+  }
+  pd.assign(np, 0.0);
+  lq.assign(np, 0.0);
+  big = 0;
+  pt.clear();
+  pp.clear();
+  pl.clear();
+  std::vector<double> dr(N), k1(N), k2(N), k3(N), k4(N), q(N);
+  for (std::size_t d = 1; d <= days; ++d) {
+    for (std::size_t j = 0; j < np; ++j) {
+      for (std::size_t n = 0; n < N; ++n) dr[n] = std::min(static_cast<double>(n), c[j]) * mu;
+      const double br = lam[j];
+      auto rhs = [&](const std::vector<double> &x, std::vector<double> &o) {
+        for (std::size_t n = 0; n < N; ++n) {
+          const double b = n < nmax ? br : 0;
+          double v = -(b + dr[n]) * x[n];
+          if (n > 0) v += br * x[n - 1];
+          if (n + 1 < N) v += dr[n + 1] * x[n + 1];
+          o[n] = v;
+        }
+      };
+      auto fw = [&](const std::vector<double> &x, double &a, double &b) {
+        long double s = 0, t = 0;
+        for (std::size_t n = 0; n < N; ++n) {
+          if (static_cast<double>(n) >= c[j]) s += x[n];
+          t += std::max(static_cast<double>(n) - c[j], 0.0) * x[n];
+        }
+        a = static_cast<double>(s);
+        b = static_cast<double>(t);
+      };
+      double a, b;
+      fw(p, a, b);
+      double aa = a / 2, ab = b / 2;
+      for (std::size_t s = 1; s <= m; ++s) {
+        rhs(p, k1);
+        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h / 2 * k1[n];
+        rhs(q, k2);
+        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h / 2 * k2[n];
+        rhs(q, k3);
+        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h * k3[n];
+        rhs(q, k4);
+        for (std::size_t n = 0; n < N; ++n) {
+          p[n] = std::max(p[n] + h / 6 * (k1[n] + 2 * k2[n] + 2 * k3[n] + k4[n]), 0.0);
+        }
+        big = std::max(big, p[nmax]);
+        fw(p, a, b);
+        aa += s < m ? a : a / 2;
+        ab += s < m ? b : b / 2;
+        if (d == days) {
+          pt.push_back(static_cast<double>(j * m + s) * h);
+          pp.push_back(a);
+          pl.push_back(b);
+        }
+      }
+      pd[j] = aa / static_cast<double>(m);
+      lq[j] = ab / static_cast<double>(m);
+    }
+  }
+}
+
+// The result of erltr() (.erltrout).
+inline void trout(Ctx &c, const std::vector<double> &lam, double mu, const std::vector<double> &cc,
+                  const std::vector<double> &pd, const std::vector<double> &lq, bool hast, double tgt, double big,
+                  const std::vector<double> &pt, const std::vector<double> &pp, const std::vector<double> &pl,
+                  Val &out) {
+  if (big > 1e-8) {
+    char b[160];
+    std::snprintf(b, sizeof b, "erltr: the truncation `nmax` holds probability %.3g: give a larger `nmax`", big);
+    c.warn.push_back(b);
+  }
+  const std::size_t np = lam.size();
+  std::vector<double> per(np), pst(np);
+  std::vector<int> ok(np);
+  long double sl = 0, sw = 0;
+  double pmx = -HUGE_VAL, nok = 0;
+  for (std::size_t j = 0; j < np; ++j) {
+    per[j] = static_cast<double>(j + 1);
+    const double r = lam[j] / mu;
+    pst[j] = r < cc[j] ? erc(r, cc[j]) : 1;
+    ok[j] = hast ? (pd[j] <= tgt ? 1 : 0) : INT_MIN;
+    nok += hast && pd[j] <= tgt;
+    sl += lam[j];
+    sw += lam[j] * pd[j];
+    pmx = std::max(pmx, pd[j]);
+  }
+  Frame fr, ph;
+  fr.num("per", per);
+  fr.num("lam", lam);
+  fr.num("c", cc);
+  fr.num("pd", pd);
+  fr.num("lq", lq);
+  fr.num("pst", pst);
+  fr.lgl("ok", ok.data(), np);
+  ph.num("t", pt);
+  ph.num("pd", pp);
+  ph.num("lq", pl);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "rel", hast ? vnum(nok / static_cast<double>(np)) : Val());
+  put(out, "pdmax", vnum(pmx));
+  put(out, "pdavg", vnum(sl > 0 ? static_cast<double>(sw / sl) : 0));
+  put(out, "path", ph.o);
+  put(out, "tgt", hast ? vnum(tgt) : Val());
+}
+
+bool erltr(Ctx &c, Val &out) {
+  Nv lv, cv;
+  double mu, plen, tgt = NAN, days, nmax;
+  CK(vec(c, "lam", lv, 0));
+  CK(one(c, "mu", 0, true, mu, -HUGE_VAL, true));
+  const std::size_t np = lv.n();
+  CK(vec(c, "c", cv, 1, false, true));
+  CK(one(c, "plen", 1, false, plen, -HUGE_VAL, true));
+  const bool hast = c.has("tgt");
+  if (hast) {
+    Nv d;
+    CK(cknum(c, c["tgt"], "tgt", d, true, -HUGE_VAL, 1, true));
+    tgt = d[0];
+  }
+  CK(one(c, "days", 2, false, days, 1, false, true));
+  std::vector<double> cc(np);
+  for (std::size_t j = 0; j < np; ++j) cc[j] = cv[j % cv.n()];
+  const double ml = *std::max_element(lv.v.begin(), lv.v.end()), mc = *std::max_element(cc.begin(), cc.end());
+  if (c.has("nmax")) {
+    CK(one(c, "nmax", 0, true, nmax, mc, false, true));
+  } else {
+    nmax = mc + std::ceil(10 * std::sqrt(ml / mu)) + 60;
+  }
+  std::vector<double> pd, lq, pt, pp, pl;
+  double big;
+  trcore(lv.v, mu, cc, plen, static_cast<std::size_t>(days), static_cast<std::size_t>(nmax), pd, lq, big, pt, pp, pl);
+  trout(c, lv.v, mu, cc, pd, lq, hast, tgt, big, pt, pp, pl, out);
+  return true;
+}
+
+bool erlmap(Ctx &c, Val &out) {
+  Nv rv, mv;
+  double lbar, tgt, np, plen, days;
+  CK(one(c, "lbar", 0, true, lbar, -HUGE_VAL, true));
+  CK(cknum(c, c["ra"], "ra", rv, false, 0, 1));
+  CK(vec(c, "mu", mv, -HUGE_VAL, true));
+  {
+    Nv d;
+    CK(cknum(c, c["tgt"], "tgt", d, true, -HUGE_VAL, 1, true));
+    tgt = d[0];
+  }
+  if (tgt >= 1) return ckstop(c, "`tgt` must be below 1");
+  CK(one(c, "np", 24, false, np, 2, false, true));
+  CK(one(c, "plen", 1, false, plen, -HUGE_VAL, true));
+  CK(one(c, "days", 2, false, days, 1, false, true));
+  const std::size_t J = static_cast<std::size_t>(np);
+  std::vector<double> sh(J);
+  const double pi = 3.14159265358979323846;
+  for (std::size_t j = 0; j < J; ++j) {
+    const double dj = static_cast<double>(j + 1);
+    sh[j] = np / (2 * pi) * (std::cos(2 * pi * (dj - 1) / np) - std::cos(2 * pi * dj / np));
+  }
+  std::vector<double> gra, gmu, rel, pmx, pav, need;
+  for (double mu : mv.v) {
+    for (double ra : rv.v) {
+      std::vector<double> lam(J), s(J);
+      long double ns = 0;
+      for (std::size_t j = 0; j < J; ++j) {
+        lam[j] = lbar * (1 + ra * sh[j]);
+        const double r = lam[j] / mu;
+        double k = std::max(1.0, std::floor(r) + 1);
+        while (erc(r, k) > tgt) k += 1;
+        s[j] = k;
+        ns += k;
+      }
+      const double ml = *std::max_element(lam.begin(), lam.end()), mc = *std::max_element(s.begin(), s.end());
+      const std::size_t nmax = static_cast<std::size_t>(mc + std::ceil(10 * std::sqrt(ml / mu)) + 60);
+      std::vector<double> pd, lq, pt, pp, pl;
+      double big;
+      trcore(lam, mu, s, plen, static_cast<std::size_t>(days), nmax, pd, lq, big, pt, pp, pl);
+      Val e;
+      trout(c, lam, mu, s, pd, lq, true, tgt, big, pt, pp, pl, e);
+      double nok = 0, mx = -HUGE_VAL;
+      long double sl = 0, sw = 0;
+      for (std::size_t j = 0; j < J; ++j) {
+        nok += pd[j] <= tgt;
+        mx = std::max(mx, pd[j]);
+        sl += lam[j];
+        sw += lam[j] * pd[j];
+      }
+      gra.push_back(ra);
+      gmu.push_back(mu);
+      rel.push_back(nok / np);
+      pmx.push_back(mx);
+      pav.push_back(sl > 0 ? static_cast<double>(sw / sl) : 0);
+      need.push_back(static_cast<double>(ns));
+    }
+  }
+  Frame fr;
+  fr.num("ra", gra);
+  fr.num("mu", gmu);
+  fr.num("rel", rel);
+  fr.num("pdmax", pmx);
+  fr.num("pdavg", pav);
+  fr.num("need", need);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "tgt", vnum(tgt));
+  put(out, "lbar", vnum(lbar));
+  return true;
+}
+
 }  // namespace w6a
