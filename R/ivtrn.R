@@ -185,6 +185,7 @@ print.ivtrn <- function(x, ...) {
 #' @rdname ivtrn
 #' @export
 plot.ivtrn <- function(x, ...) {
+  .pck(x, "ivtrn", "r")
   if (x$r < 2L) {
     graphics::stripchart(x$iv[, 1], xlab = "i-vector", ...)
     return(invisible(x))

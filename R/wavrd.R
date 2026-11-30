@@ -105,6 +105,7 @@ print.wavrd <- function(x, ...) {
 #' @rdname wavrd
 #' @export
 plot.wavrd <- function(x, ...) {
+  .pck(x, "wavrd", "x")
   t <- (seq_along(x$x) - 1) / x$rate
   graphics::plot(t, x$x, type = "l", xlab = "time (s)", ylab = "amplitude",
                  ...)

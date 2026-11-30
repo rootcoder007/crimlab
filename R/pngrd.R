@@ -91,6 +91,7 @@ print.pngrd <- function(x, ...) {
 #' @rdname pngrd
 #' @export
 plot.pngrd <- function(x, ...) {
+  .pck(x, "pngrd", "img")
   .shimg(x$img, ...)
   invisible(x)
 }

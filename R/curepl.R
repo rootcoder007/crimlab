@@ -101,6 +101,7 @@ curepl <- function(y, mu, x = NULL, z = 2, adj = FALSE) {
 
 #' @export
 plot.curepl <- function(x, ...) {
+  .pck(x, "curepl", "x")
   graphics::plot(x$x, x$cum, type = "s", ylim = range(c(x$cum, x$lo, x$hi)),
                  xlab = "x", ylab = "cumulative residual", ...)
   graphics::lines(x$x, x$hi, lty = 2)

@@ -145,6 +145,7 @@ print.pldalr <- function(x, ...) {
 #' @rdname pldalr
 #' @export
 plot.pldalr <- function(x, ...) {
+  .pck(x, "pldalr", "mu")
   m <- x$mu[1]
   t2 <- x$sw[1] + x$sb[1]
   s <- sqrt(t2)

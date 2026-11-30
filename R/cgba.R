@@ -155,6 +155,7 @@ print.cgba <- function(x, ...) {
 
 #' @export
 plot.cgba <- function(x, ...) {
+  .pck(x, "cgba", "tab")
   t <- x$tab
   i <- which(!is.na(t$lor))
   se <- sqrt(t$s2[i])

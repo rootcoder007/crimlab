@@ -99,6 +99,7 @@ print.rgsl <- function(x, ...) {
 #' @rdname rgsl
 #' @export
 plot.rgsl <- function(x, ...) {
+  .pck(x, "rgsl", "mst")
   op <- graphics::par(mfrow = c(1, 2))
   on.exit(graphics::par(op))
   d <- sort(x$mst$dist)

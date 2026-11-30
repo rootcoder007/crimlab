@@ -202,6 +202,7 @@ print.slwin <- function(x, ...) {
 
 #' @export
 plot.slwin <- function(x, ...) {
+  .pck(x, "slwin", "tab")
   t <- x$tab
   y <- t[[x$stat]]
   graphics::plot(NA, xlim = c(x$from, x$to), ylim = range(c(0, y),

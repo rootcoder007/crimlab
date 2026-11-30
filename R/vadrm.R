@@ -99,6 +99,7 @@ print.vadrm <- function(x, ...) {
 #' @rdname vadrm
 #' @export
 plot.vadrm <- function(x, ...) {
+  .pck(x, "vadrm", "db")
   y <- pmax(x$db, min(x$db[is.finite(x$db)], x$thr) - 10)
   graphics::plot(x$time, y, type = "s", xlab = "time (s)",
                  ylab = "level (dB below the loudest frame)", ...)

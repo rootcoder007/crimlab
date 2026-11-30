@@ -130,6 +130,7 @@ print.spgrm <- function(x, ...) {
 #' @param db Floor of the plot in decibels below the largest power.
 #' @export
 plot.spgrm <- function(x, db = 80, ...) {
+  .pck(x, "spgrm", "P")
   z <- 10 * log10(pmax(x$P, max(x$P) * 10^(-db / 10)))
   graphics::image(x$time, x$freq, z, xlab = "time (s)",
                   ylab = "frequency (Hz)",

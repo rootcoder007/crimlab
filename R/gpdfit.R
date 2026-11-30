@@ -318,6 +318,7 @@ print.gpdfit <- function(x, ...) {
 
 #' @export
 plot.gpdfit <- function(x, ...) {
+  .pck(x, "gpdfit", "y")
   y <- sort(x$y)
   m <- length(y)
   p <- (seq_len(m) - 0.5) / m
