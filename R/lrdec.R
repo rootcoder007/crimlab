@@ -88,6 +88,7 @@
 #'   Biedermann, A., Bozza, S. and Taroni, F. (2008). Decision theoretic
 #'   properties of forensic identification: underlying logic and argumentative
 #'   implications. *Forensic Science International*, 177, 120-132.
+#'   \doi{10.1016/j.forsciint.2007.11.008}
 #' @seealso [lrpost()], [lrverb()].
 #' @examples
 #' lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)

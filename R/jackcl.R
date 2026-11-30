@@ -66,10 +66,11 @@
 #'
 #' Buzen, J. P. (1973). Computational algorithms for closed queueing
 #' networks with exponential servers. *Communications of the ACM* 16,
-#' 527-531.
+#' 527-531. \doi{10.1145/362342.362345}
 #'
 #' Gordon, W. J. and Newell, G. F. (1967). Closed queuing systems with
 #' exponential servers. *Operations Research* 15, 254-265.
+#' \doi{10.1287/opre.15.2.254}
 #' @seealso [jacknw()] for the open network.
 #' @examples
 #' # Example 5.4: two machines, local and specialist repair

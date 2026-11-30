@@ -109,7 +109,7 @@
 #'
 #'   Wahba, G. (1983). Bayesian "confidence intervals" for the
 #'   cross-validated smoothing spline. *Journal of the Royal Statistical
-#'   Society B*, 45(1), 133-150.
+#'   Society B*, 45(1), 133-150. \doi{10.1111/j.2517-6161.1983.tb01239.x}
 #'
 #'   Wood, S. N. (2017). *Generalized Additive Models: An Introduction
 #'   with R*, 2nd ed. Chapman and Hall/CRC, Boca Raton.

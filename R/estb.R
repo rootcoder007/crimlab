@@ -810,6 +810,7 @@ kalfl <- function(
 #'   Wahba, G. (1983). Bayesian "confidence intervals" for the
 #'   cross-validated smoothing spline. *Journal of the Royal Statistical
 #'   Society, Series B*, 45(1), 133-150.
+#'   \doi{10.1111/j.2517-6161.1983.tb01239.x}
 #' @seealso [jntx()] for the tensor product of two restricted cubic
 #'   splines in a count model.
 #' @examples
@@ -1072,7 +1073,7 @@ splfit <- function(
 #'   Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial
 #'   association in three-way contingency tables: a review and discussion
 #'   of alternative tests. *International Statistical Review*, 46(3),
-#'   237-254.
+#'   237-254. \doi{10.2307/1402373}
 #'
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of

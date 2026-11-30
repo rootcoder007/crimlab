@@ -75,10 +75,12 @@
 #' Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
 #' approach for staffing service systems that have cyclic demands.
 #' *Operations Research* 49, 549-564. Sections 3-5.
+#' \doi{10.1287/opre.49.4.549.11228}
 #'
 #' Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 #' time-varying demand when setting staffing requirements for a service
 #' system. *Production and Operations Management* 16, 13-39. Section 4.
+#' \doi{10.1111/j.1937-5956.2007.tb00164.x}
 #' @seealso [erlmap()], [erlstf()], [bdq()].
 #' @examples
 #' lam <- 10 * (1 + 0.5 * sin(2 * pi * (1:24 - 0.5) / 24))
