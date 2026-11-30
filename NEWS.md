@@ -276,6 +276,11 @@
   `xpshap`, `enpath` and `smdbal(type = "hist")`, and of `cartr`,
   `cateq`, `cmprk`, `crcar`, `cstcrv`, `gbtrj`, `itsreg`, `locqt`,
   `mlvlgt`, `qntreg`, `ratetc`, `rfcls`, `rskval`, `sgbst` and `sndcmp`.
+* New `plotpng` and `svgpng` in the command line and every binding,
+  `svgpng()` in R, and `Tip.png()` / `Ece.png()` in Python: the plots
+  as PNG images, drawn by the package's own rasteriser, stroke font
+  (Latin-1, Latin Extended-A, Greek and the common signs; other
+  characters an open box) and PNG writer, with no new dependency.
 * Risk tools: `cnftab()` reads a K-class confusion table by row and
   column with skill, cost ratios and intervals; `cstcut()` finds the cut
   for a cost ratio or a cap; `eqbase()` reweights to equal base rates;

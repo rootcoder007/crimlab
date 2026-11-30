@@ -156,6 +156,7 @@ reference:
       accidentals and wear.
     contents:
       - pngrd
+      - svgpng
       - pnmrd
       - shprep
       - thrbin
