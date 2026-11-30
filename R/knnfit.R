@@ -11,9 +11,10 @@
 #' @param y The outcome: numbers (regression) or classes (a factor, text
 #'   or logical values).
 #' @param k The number of neighbours: one whole number from 1 to the rows
-#'   of `x` less one.
+#'   of `x` less one. Default `5`.
 #' @param scale `TRUE` to standardise each column by the mean and standard
 #'   deviation of `x` before the distances (a constant column is left out).
+#'   Default `TRUE`.
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of `x`.
 #' @param task `NULL` (the default) to take classes for a factor, text or
 #'   logical `y` and numbers otherwise; `"class"` to take a numeric `y` as

@@ -173,16 +173,17 @@
 #'   weight), drawn from all rows; or the rows to draw from each class,
 #'   whole numbers in the order of the classes or named by them.
 #' @param repl `TRUE` to draw with replacement, `FALSE` without (a
-#'   stratum then needs as many rows as are drawn from it).
+#'   stratum then needs as many rows as are drawn from it). Default `TRUE`.
 #' @param ntree The number of trees: one whole number, at least 1.
+#'   Default `500`.
 #' @param mtry The columns tried at each split: `NULL` for the whole part
 #'   of \eqn{\sqrt{p}}{sqrt(p)}, \eqn{p} the number of columns, or one
 #'   whole number from 1 to \eqn{p}.
 #' @param minnode A node with at most this many bagged rows is not split:
-#'   one whole number, at least 1.
+#'   one whole number, at least 1. Default `1`.
 #' @param maxcat With more than two classes, the most levels of a
 #'   categorical column for which every division into two sets is tried
-#'   (see [cartr()]): one whole number from 2 to 15.
+#'   (see [cartr()]): one whole number from 2 to 15. Default `10`.
 #' @param imp `TRUE` to compute the importance of each column.
 #' @param keep `TRUE` to keep the forest in the result, for `predict()`.
 #' @param prox `TRUE` for the proximities of the rows of `x`.
@@ -191,7 +192,7 @@
 #'   columns of `x` (a data frame when some are categories).
 #' @param seed The seed of the draws: one whole number from 0 to
 #'   4294967295. The same seed and data give the same forest on every
-#'   platform.
+#'   platform. Default `1`.
 #' @param object An `rfcls` object.
 #' @param type For `predict()`: `"class"`, the class of most votes (a
 #'   factor); `"vote"`, the vote shares, one column per class;

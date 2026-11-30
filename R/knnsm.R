@@ -55,7 +55,7 @@
 #' @param k `NULL`, or the number of neighbours: one whole number from 1
 #'   to \eqn{n}.
 #' @param span Used when `k` is `NULL`: the share of the rows in each
-#'   neighbourhood, from 0 to 1.
+#'   neighbourhood, from 0 to 1. Default `0.25`.
 #' @param newx `NULL`, or points at which to smooth: a vector (one
 #'   predictor) or a matrix with the columns of `x`.
 #' @param main,col,pal For `plot()`: title, colour of the smooth, palette.

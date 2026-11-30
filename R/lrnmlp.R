@@ -69,17 +69,20 @@
 #'   `"binomial"` (a factor, its second level the class 1; or values,
 #'   sorted).
 #' @param size The hidden units \eqn{h}: one whole number from 1 to 1000.
-#' @param fam `"gaussian"` or `"binomial"`.
-#' @param decay The decay \eqn{\lambda \ge 0}{lambda >= 0}.
+#'   Default `2`.
+#' @param fam `"gaussian"` or `"binomial"`. Default `"gaussian"`.
+#' @param decay The decay \eqn{\lambda \ge 0}{lambda >= 0}. Default `0`.
 #' @param w `NULL` for 1, or one weight per row, none negative.
 #' @param wts `NULL`, or the \eqn{h(p + 2) + 1} starting weights.
-#' @param rang The half-width of the uniform starting weights.
+#' @param rang The half-width of the uniform starting weights. Default `0.7`.
 #' @param maxit The most iterations of BFGS: one whole number (0: none).
+#'   Default `100`.
 #' @param abstol,reltol The stopping tolerances, as in `optim()`.
+#'   Defaults `abstol = 1e-04`, `reltol = 1e-08`.
 #' @param newx The rows to forecast in `pred`: `NULL` for the rows of `x`,
 #'   or a matrix with the columns of `x`.
 #' @param seed The seed of the starting weights: one whole number from 0
-#'   to 4294967295.
+#'   to 4294967295. Default `1`.
 #' @param object An `mlpfit` object.
 #' @param type For `predict()`: `"response"` (\eqn{\hat f}{f}) or
 #'   `"class"` (two classes: the second when \eqn{\hat f > 1/2}{f > 1/2}).

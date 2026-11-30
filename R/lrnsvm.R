@@ -73,15 +73,15 @@
 #'   `svmfit` object.
 #' @param y The class of each row, two classes: a factor (its levels in
 #'   order), or text, logical or numeric values (sorted).
-#' @param cost The bound \eqn{C}: one positive number.
+#' @param cost The bound \eqn{C}: one positive number. Default `1`.
 #' @param gamma The kernel's \eqn{\gamma}{gamma}: `NULL` for \eqn{1/p}, or
 #'   one positive number.
 #' @param cw `NULL` for 1, or one positive weight per class (named by the
 #'   classes or in their order), multiplying the bound of its rows.
 #' @param w `NULL`, or one weight per row, none negative, multiplying the
 #'   bound of the row; rows of weight 0 are left out.
-#' @param eps The stopping tolerance: one positive number.
-#' @param maxit The most iterations: one whole number.
+#' @param eps The stopping tolerance: one positive number. Default `0.001`.
+#' @param maxit The most iterations: one whole number. Default `1e6`.
 #' @param object An `svmfit` object.
 #' @param type For `predict()`: `"class"` (a factor) or `"dec"`, the
 #'   decision values.

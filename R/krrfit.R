@@ -54,9 +54,11 @@
 #'   values. For `print()` and `predict()`, a `krrfit` object.
 #' @inheritParams adlas
 #' @param kern The kernel: `"radial"`, `"anova"` or `"linear"`.
+#'   Default `"radial"`.
 #' @param sigma `NULL` (\eqn{1/p}), or the kernel's \eqn{\sigma}{sigma}:
 #'   one positive number.
 #' @param degree The ANOVA kernel's \eqn{D}: one whole number from 1.
+#'   Default `1`.
 #' @param lambda `NULL`, or the penalty: one positive number.
 #' @param df `NULL`, or the degrees of freedom to fit, above 1 and below
 #'   \eqn{n} (instead of `lambda`).
