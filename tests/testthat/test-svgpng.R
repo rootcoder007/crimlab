@@ -142,3 +142,129 @@ test_that("bytes are the same every time; files and refusals", {
   expect_error(svgpng(c("<svg/>", "<svg/>")), "one string")
   expect_error(svgpng("nosuchfile.svg"), "neither")
 })
+
+# one line of text at font size 14 (1 font unit = 1 pixel), baseline 20
+txt <- function(s, bold = FALSE, anc = "start", x = 5, w = 40) {
+  grey(doc(paste0('<text x="', x, '" y="20" font-size="14" text-anchor="',
+                  anc, '"', if (bold) ' font-weight="bold"', ">", s,
+                  "</text>"), w, 26))
+}
+hx <- function(u) paste0("&#x", sprintf("%X", u), ";", collapse = "")
+# the code points the stroke font covers beyond ASCII (spaces apart)
+fcov <- c(0xA1:0x17F, setdiff(0x391:0x3C9, 0x3A2), 0x2010:0x2015,
+          0x2018:0x201A, 0x201C:0x201E, 0x2020:0x2022, 0x2026, 0x2030,
+          0x2032, 0x2033, 0x2039, 0x203A, 0x2070, 0x2071, 0x2074:0x207F,
+          0x2080:0x208E, 0x20AC, 0x2190:0x2194, 0x2202, 0x2206:0x2208,
+          0x220F, 0x2211, 0x2212, 0x2215, 0x2217, 0x2219, 0x221A, 0x221E,
+          0x222B, 0x2248, 0x2260, 0x2261, 0x2264, 0x2265, 0x22C5)
+
+test_that("every covered code point has its own glyph in the em box", {
+  box <- txt(hx(0xFFFF))
+  for (b in c(FALSE, TRUE)) {
+    for (u in fcov) {
+      g <- txt(hx(u), bold = b)
+      ink <- which(g < 0.9, arr.ind = TRUE)
+      expect_true(nrow(ink) > 0, label = sprintf("U+%04X ink", u))
+      expect_false(identical(g, box), label = sprintf("U+%04X box", u))
+      # rows: cap accents reach 14.5 units over the baseline, tails 3.6
+      expect_true(all(ink[, 1] >= 20 - 15 & ink[, 1] <= 20 + 4),
+                  label = sprintf("U+%04X rows", u))
+    }
+  }
+})
+
+# letters with a mark above (base -> composed) and below
+above <- list(
+  A = c(0xC0:0xC5, 0x100, 0x102), a = c(0xE0:0xE5, 0x101, 0x103),
+  C = c(0x106, 0x108, 0x10A, 0x10C), c = c(0x107, 0x109, 0x10B, 0x10D),
+  D = 0x10E, E = c(0xC8:0xCB, 0x112, 0x114, 0x116, 0x11A),
+  e = c(0xE8:0xEB, 0x113, 0x115, 0x117, 0x11B),
+  G = c(0x11C, 0x11E, 0x120), g = c(0x11D, 0x11F, 0x121, 0x123),
+  H = 0x124, h = 0x125, I = c(0xCC:0xCF, 0x128, 0x12A, 0x12C, 0x130),
+  J = 0x134, L = 0x139, l = 0x13A, N = c(0xD1, 0x143, 0x147),
+  n = c(0xF1, 0x144, 0x148), O = c(0xD2:0xD6, 0x14C, 0x14E, 0x150),
+  o = c(0xF2:0xF6, 0x14D, 0x14F, 0x151), R = c(0x154, 0x158),
+  r = c(0x155, 0x159), S = c(0x15A, 0x15C, 0x160),
+  s = c(0x15B, 0x15D, 0x161), T = 0x164,
+  U = c(0xD9:0xDC, 0x168, 0x16A, 0x16C, 0x16E, 0x170),
+  u = c(0xF9:0xFC, 0x169, 0x16B, 0x16D, 0x16F, 0x171), W = 0x174,
+  w = 0x175, Y = c(0xDD, 0x176, 0x178), y = c(0xFD, 0xFF, 0x177),
+  Z = c(0x179, 0x17B, 0x17D), z = c(0x17A, 0x17C, 0x17E))
+below <- list(C = 0xC7, c = 0xE7, S = 0x15E, s = 0x15F, T = 0x162,
+              t = 0x163, A = 0x104, a = 0x105, E = 0x118, e = 0x119,
+              I = 0x12E, i = 0x12F, U = 0x172, u = 0x173, G = 0x122,
+              K = 0x136, k = 0x137, L = 0x13B, l = 0x13C, N = 0x145,
+              n = 0x146, R = 0x156, r = 0x157)
+# rows 1..k of a and b differ somewhere, rows past k are the same
+split <- function(a, b, k, lab) {
+  expect_false(identical(a[1:k, ], b[1:k, ]), label = paste(lab, "mark"))
+  expect_identical(a[-(1:k), ], b[-(1:k), ], label = paste(lab, "base"))
+}
+
+test_that("marks sit clear of the letter: only rows above it change", {
+  for (b in c(FALSE, TRUE)) {
+    for (l in names(above)) {
+      tall <- grepl("[A-Zbdhklt]", l)
+      # caps: ink to 10.9 units, marks from 11.3; small: 7.9 and 8.3
+      k <- if (tall) 20 - 11 else 20 - 8
+      for (u in above[[l]]) split(txt(hx(u), b), txt(l, b), k,
+                                  sprintf("U+%04X", u))
+    }
+    for (l in names(below)) {
+      for (u in below[[l]]) {
+        g <- txt(hx(u), b)
+        e <- txt(l, b)
+        expect_identical(g[1:18, ], e[1:18, ], label = sprintf("U+%04X", u))
+        expect_false(identical(g, e), label = sprintf("U+%04X", u))
+      }
+    }
+  }
+  # dotless i and j carry the marks of i and j
+  split(txt(hx(0xED)), txt(hx(0x131)), 12, "U+00ED")
+  split(txt(hx(0x135)), txt(hx(0x237)), 12, "U+0135")
+})
+
+test_that("e and é differ only above the x-height; widths agree", {
+  split(txt(hx(0xE9)), txt("e"), 12, "e acute")
+  m <- paste0("M", hx(0xE9), "tis")
+  for (b in c(FALSE, TRUE)) {
+    # set from the right end: same advance, same pixels below the marks
+    split(txt(m, b, "end", 70, 80), txt("Metis", b, "end", 70, 80), 12,
+          "Metis")
+    split(txt(m, b, "middle", 40, 80), txt("Metis", b, "middle", 40, 80),
+          12, "Metis")
+  }
+})
+
+test_that("ill-formed UTF-8 draws one box per maximal bad part", {
+  raw <- function(...) rawToChar(as.raw(c(...)))
+  bx <- function(k) txt(paste0("a", strrep(hx(0xFFFD), k), "b"), w = 80)
+  cases <- list(
+    list(c(0xC0, 0xAF), 2),             # overlong: C0 never starts
+    list(c(0xE0, 0x80, 0xAF), 3),       # overlong 3-byte form
+    list(c(0xED, 0xA0, 0x80), 3),       # a surrogate
+    list(c(0xF4, 0x90, 0x80, 0x80), 4), # over 10FFFF
+    list(c(0xF5, 0x80), 2),             # F5 never starts
+    list(c(0x80), 1),                   # stray continuation
+    list(c(0xE2, 0x82), 1),             # truncated tail
+    list(c(0xF0, 0x9F, 0x98), 1),       # truncated tail
+    list(c(0xE2, 0x82, 0x41), 1))       # tail cut by an ASCII byte
+  for (k in cases) {
+    s <- paste0("a", raw(k[[1]]), "b")
+    want <- if (k[[1]][length(k[[1]])] == 0x41) {
+      txt(paste0("a", hx(0xFFFD), "Ab"), w = 80)
+    } else {
+      bx(k[[2]])
+    }
+    expect_identical(txt(s, w = 80), want,
+                     label = paste(as.character(as.raw(k[[1]])),
+                                   collapse = " "))
+  }
+  # a truncated tail at the very end of the text reads no further
+  expect_identical(txt(raw(0x61, 0xF0, 0x9F), w = 80),
+                   txt(paste0("a", hx(0xFFFD)), w = 80))
+  # well formed: the same as the entity
+  expect_identical(txt(raw(0xE2, 0x82, 0xAC)), txt(hx(0x20AC)))
+  # an entity for a surrogate is a box too
+  expect_identical(txt(hx(0xD800)), txt(hx(0xFFFD)))
+})

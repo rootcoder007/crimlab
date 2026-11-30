@@ -392,7 +392,9 @@ Path pathd(const std::string &v) {
 }
 
 void utf8(std::string &o, std::uint32_t u) {
-  if (u == 0 || u > 0x10FFFF) u = 0xFFFD;
+  if (u == 0 || u > 0x10FFFF || (u >= 0xD800 && u <= 0xDFFF)) {
+    u = 0xFFFD;  // a surrogate is no character
+  }
   if (u < 0x80) {
     o += static_cast<char>(u);
   } else if (u < 0x800) {
