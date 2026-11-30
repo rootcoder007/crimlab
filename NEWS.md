@@ -660,6 +660,9 @@
   evaluated exactly on the Mt/M/st(+M) queue with rates varying within
   periods; the six figures and tables 2-9 of Green, Kolesar and Soares
   (2001).
+* `qdes()` and `qdesv()` simulate the G_t/GI/s_t + GI queue; `erlcyc()`
+  and `erlisa()` take `eval = "sim"` for non-exponential service and
+  patience.
 * Forensic statistics: `bbxbay()` (Bayesian population rates of a
   black-box study with examiner effects), `cjpost()` (conjugate
   posterior of a proportion or a rate), `cmcnt()` (congruent matching

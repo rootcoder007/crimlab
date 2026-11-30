@@ -1066,6 +1066,9 @@ reference:
       - erlinf
       - erlrel
       - erlisa
+      - qdes
+      - qdesv
+      - qdesp
       - erlstf
       - srfac
       - ptstaf
