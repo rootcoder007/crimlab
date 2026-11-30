@@ -1,0 +1,87 @@
+# smacf(p > 2, p = Inf, smooth =): Groenen, Heiser and Meulman (1999).
+
+.mkd <- function(X, p) {
+  n <- nrow(X)
+  D <- matrix(0, n, n)
+  for (i in seq_len(n)) for (j in seq_len(n)) {
+    a <- abs(X[i, ] - X[j, ])
+    D[i, j] <- if (is.infinite(p)) max(a) else sum(a^p)^(1 / p)
+  }
+  D
+}
+
+.rst <- function(X, D, p) {
+  E <- .mkd(X, p)
+  sum((D - E)[upper.tri(D)]^2)
+}
+
+# brute force: the lowest stress over many Nelder-Mead runs, plain R
+.bf <- function(D, p, m = 2, k = 40) {
+  n <- nrow(D)
+  set.seed(7)
+  b <- Inf
+  for (r in seq_len(k)) {
+    o <- stats::optim(rnorm(n * m), function(v) .rst(matrix(v, n), D, p),
+                      control = list(maxit = 4000, reltol = 1e-14))
+    o <- stats::optim(o$par, function(v) .rst(matrix(v, n), D, p),
+                      control = list(maxit = 4000, reltol = 1e-14))
+    b <- min(b, o$value)
+  }
+  b
+}
+
+X0 <- cbind(c(0, 1, 3, 0.5, 2), c(0, 2, 1, -1, 3))
+Dn <- matrix(c(0, 2.1, 3.3, 1.2, 3.9,
+               2.1, 0, 2.6, 2.7, 1.8,
+               3.3, 2.6, 0, 2.4, 1.9,
+               1.2, 2.7, 2.4, 0, 3.6,
+               3.9, 1.8, 1.9, 3.6, 0), 5)
+
+test_that("smacf recovers error-free Minkowski p = 3 and dominance data", {
+  for (p in c(3, 5, Inf)) {
+    D <- .mkd(X0, p)
+    r <- smacf(D, p = p, nstart = 10, smooth = 20, maxit = 2000, tol = 1e-12)
+    expect_lt(r$stress, 1e-5)
+    expect_equal(r$stress, .rst(r$coords, D, p), tolerance = 1e-8)
+    expect_identical(r$p, p)
+    expect_identical(r$smooth, 20L)
+  }
+})
+
+test_that("smacf p = 3 and p = Inf reach the brute-force minimum", {
+  for (p in c(3, Inf)) {
+    r <- smacf(Dn, p = p, nstart = 10, smooth = 20, maxit = 3000,
+               tol = 1e-12)
+    expect_equal(r$stress, .rst(r$coords, Dn, p), tolerance = 1e-8)
+    expect_lt(r$stress, .bf(Dn, p) + 1e-4)
+  }
+})
+
+test_that("each start of smacf p > 2 is a descent from its start", {
+  set.seed(3)
+  S <- matrix(rnorm(10), 5)
+  for (p in c(2.5, 4, Inf)) {
+    r <- smacf(Dn, p = p, init = S, maxit = 500)
+    expect_lte(r$stress, .rst(S, Dn, p) + 1e-12)
+  }
+})
+
+test_that("distance smoothing with p <= 2 gives a consistent fit", {
+  for (p in c(1, 1.5, 2)) {
+    r <- smacf(Dn, p = p, smooth = 10, maxit = 1000, tol = 1e-12)
+    expect_equal(r$stress, .rst(r$coords, Dn, p), tolerance = 1e-8)
+    expect_lt(r$stress, .bf(Dn, p, k = 10) + 0.05)
+  }
+})
+
+test_that("smacf refuses p below 1 and a negative smooth", {
+  expect_error(smacf(Dn, p = 0.5), "p")
+  expect_error(smacf(Dn, smooth = -1), "smooth")
+  expect_error(smacf(Dn, smooth = 1.5), "smooth")
+})
+
+test_that("smacf with p = 2 and smooth = 0 is unchanged", {
+  a <- smacf(Dn)
+  b <- smacf(Dn, smooth = 0)
+  expect_identical(a, b)
+})
