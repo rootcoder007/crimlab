@@ -40,7 +40,8 @@ test_that("ousim(), fpdens() and lvfit() fits are those of their help", {
   b <- coef(f)[[2]]
   expect_equal(r$theta, -b, tolerance = 1e-10)
   expect_equal(r$mu, -a / b, tolerance = 1e-10)
-  expect_equal(r$sigma, sqrt(sum(resid(f)^2) / 78), tolerance = 1e-10)
+  expect_equal(r$sigma, sqrt(sum(resid(f)^2) / df.residual(f)),
+               tolerance = 1e-10)
   expect_equal(r$halflife, log(2) / -b, tolerance = 1e-10)
   expect_equal(ncol(r$paths), 6L)
   p <- fpdens(y, ngrid = 50, nstep = 10)
