@@ -69,7 +69,7 @@
 #'   least three.
 #' @param resp The response of each calibrator: finite numbers.
 #' @param w The weights: `"1/x^2"`, `"1/x"`, `"none"`, or positive numbers,
-#'   one per calibrator.
+#'   one per calibrator (default `"1/x^2"`).
 #' @param unk `NULL`, or the responses of unknown samples: numbers or `NA`.
 #' @param k The multipliers of the limits of detection and quantitation:
 #'   two positive numbers (default `c(3.3, 10)`).
@@ -133,7 +133,7 @@ txcal <- function(conc, resp, w = "1/x^2", unk = NULL, k = c(3.3, 10)) {
 #'   elements fill the arguments by name.
 #' @param lod The limit of detection: one positive number, or one per value
 #'   (each sample's own limit).
-#' @param mthd `"half"`, `"sqrt2"` or `"lod"`.
+#' @param mthd `"half"`, `"sqrt2"` or `"lod"` (default `"half"`).
 #' @return A list: `tab`, a data frame with one row per value (`x`, `lod`,
 #'   `imp` the value after substitution, `cens` whether it was below the
 #'   limit); `frac`, the share of the measured values below the limit
@@ -226,7 +226,8 @@ pmrrat <- function(cen, per, cut = c(1, 2)) {
 #'   `NA` (not measured), one per case or one for all.
 #' @param etg The ethyl glucuronide concentration: numbers or `NA` (not
 #'   measured), one per case or one for all.
-#' @param thr The level a higher alcohol must exceed: one number from 0.
+#' @param thr The level a higher alcohol must exceed: one number from 0
+#'   (default 0).
 #' @return A data frame with one row per case: `eth`, `prop`, `but`, `etg`,
 #'   `higher` (the larger higher alcohol, `NA` when neither was measured)
 #'   and `verdict`, a factor (`antemortem`, `postmortem`,
@@ -277,8 +278,9 @@ etohlr <- function(eth, prop = 0, but = 0, etg = NA, thr = 0) {
 #'   0, named by matrix.
 #' @param dil Whether water dilutes each matrix: `TRUE` or `FALSE`, one per
 #'   matrix.
-#' @param days The days the body was submerged: one number from 0.
-#' @param stage The decomposition stage (0 fresh): one number from 0.
+#' @param days The days the body was submerged: one number from 0 (default 0).
+#' @param stage The decomposition stage (0 fresh): one number from 0
+#'   (default 0).
 #' @param dmax,smax The days and the stage at which the loss reaches its
 #'   rate's full scale: positive numbers.
 #' @param dcap,scap The largest losses to dilution and to decomposition:

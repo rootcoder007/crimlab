@@ -107,10 +107,11 @@
 #' @param cut The cut: one number, or one number per group in the order of
 #'   the groups (default 0.5).
 #' @param base The group the ratios are taken against: its label, or its
-#'   position from 1.
+#'   position from 1 (default 1).
 #' @param conf The confidence level of the intervals, strictly between 0
 #'   and 1 (default 0.95).
 #' @param nboot The bootstrap replicates: a whole number from 0 (none).
+#'   Default 0.
 #' @param seed `NULL` to draw the seed of the bootstrap from R's generator,
 #'   so that [set.seed()] fixes it, or one whole number from 0.
 #' @return A list of data frames, one row per group with its label in
@@ -414,12 +415,14 @@ aorwt <- function(from, to, bw = 3600, nb = 168, origin = 259200, off = 0,
 #'   the excluded sign and values outside the exact range are set aside and
 #'   counted.
 #' @param nd The number of leading digits: from 1 to 9 for `bdig()`, 1 to
-#'   6 for `bnft()`.
-#' @param dp `-1`, or the number of decimals the data were recorded to.
+#'   6 for `bnft()` (default 1).
+#' @param dp `-1`, or the number of decimals the data were recorded to
+#'   (default -1).
 #' @param sgn Which values to keep: `"pos"`, `"neg"` or `"both"` (by
-#'   absolute value).
+#'   absolute value). Default `"pos"`.
 #' @param dig Digits as `bdig()` returns them (0 is skipped).
-#' @param nsim The number of Monte Carlo samples: a whole number from 0.
+#' @param nsim The number of Monte Carlo samples: a whole number from 0
+#'   (default 0).
 #' @inheritParams nnidx
 #' @return `bdig()`: a list of `dig` (an integer per value, 0 when set
 #'   aside) and `cnt` (zeros, non-finite, excluded sign, out of range).
@@ -648,7 +651,7 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #'
 #' @param d The treated-minus-control differences: finite numbers, one per
 #'   pair.
-#' @param gam Values of Gamma: numbers from 1.
+#' @param gam Values of Gamma: numbers from 1 (default 1).
 #' @param alpha The level for the critical Gamma, strictly between 0 and
 #'   0.5 (default 0.05).
 #' @return `rswp()`: a list of `p` (a data frame of `gam`, `plo`, `pup`),
@@ -957,11 +960,12 @@ mvtem <- function(y, x, beta, sig, prob, maxit = 500, tol = 1e-8) {
 #'   `lj`, `uj` and `lsj`, `usj` (each later hour), `lR`, `uR` (share
 #'   recovered), `lt`, `ut` (hours since the offence: fixed when equal) and
 #'   `r` (the negative binomial probability of the time).
-#' @param deffect `TRUE` for the distance effect, `FALSE` without it.
+#' @param deffect `TRUE` for the distance effect, `FALSE` without it
+#'   (default `TRUE`).
 #' @param tdist The law of the time when `lt < ut`: `"nb"` (negative
 #'   binomial with size `(lt + ut) / 2` and probability `r`), `"nbtrunc"`
 #'   (that law on `floor(lt)` to `ceiling(ut)`) or `"unif"` (uniform on those
-#'   hours).
+#'   hours). Default `"nb"`.
 #' @param ymax The largest count reported: a whole number from 0, below
 #'   67108864 (2^26). Default 20.
 #' @param nsim The Monte Carlo draws of the rates: a whole number from 1
@@ -1216,6 +1220,7 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #'   cell outside (its results are `NaN`).
 #' @param rad The neighbourhood radius in cell widths, from 0 to 1000 (1:
 #'   the cell and its four rook neighbours; 1.5: the queen neighbourhood).
+#'   Default 1.5.
 #' @param nsim The number of permutations: a whole number from 0.
 #' @inheritParams nnidx
 #' @return A data frame with one row per cell (down the columns of `cnt`):
@@ -1300,6 +1305,7 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' @param alpha The level of each unit's test, strictly between 0 and 1
 #'   (default 0.05).
 #' @param scale The multiplier of the differences (100: percentage points).
+#'   Default 100.
 #' @return A list: `units`, a data frame with one row per unit of `diff`, `p`
 #'   and `flag` (the sign of a significant difference, 0 otherwise; `NaN`
 #'   without a p-value); `glob`, a named vector: units `left` out, `empty` in

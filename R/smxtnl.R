@@ -11,13 +11,13 @@
 #' @param D An \eqn{n \times n}{n x n} symmetric matrix of dissimilarities
 #'   \eqn{\delta_{ij}}{delta_ij}; `NA` for a missing one (weight 0).
 #' @param ndim The dimensionality (their \eqn{p}{p}). Default 2.
-#' @param p The Minkowski exponent (their \eqn{q}{q}), from 1 to 2.
+#' @param p The Minkowski exponent (their \eqn{q}{q}), from 1 to 2 (default 2).
 #' @param X `NULL`, or a start configuration (\eqn{n}{n} rows; its
 #'   columns fix the dimensionality).
 #' @param init Without `X`: `"random"` (standard normal coordinates) or
-#'   `"classical"` (classical scaling of `D`).
+#'   `"classical"` (classical scaling of `D`). Default `"random"`.
 #' @param lambda The pole strength \eqn{\lambda}{lambda}, in (0, 1]; 1/3
-#'   as the paper recommends.
+#'   as the paper recommends (default `1/3`).
 #' @param omega The pole width \eqn{\omega}{omega} on the normalised scale
 #'   below; `NULL` for \eqn{n/4}{n/4}, as the paper recommends.
 #' @param ntun The most tunnelling steps (a safeguard: the method stops at
@@ -27,9 +27,9 @@
 #' @param relax The relaxed SMACOF update (De Leeuw and Heiser 1980) when
 #'   it gives the lower stress (default `TRUE`).
 #' @param tmax The most iterations of one tunnelling step (1000 in the
-#'   paper, section 5).
+#'   paper, section 5). Default 1000.
 #' @param npole The most poles of one tunnelling step (10: Groenen 1993,
-#'   p. 79).
+#'   p. 79). Default 10.
 #' @inheritParams smxcmp
 #' @details
 #' \strong{Notation.} Objects \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n};

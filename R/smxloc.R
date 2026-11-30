@@ -134,7 +134,7 @@ plot.smxloc <- function(x, which = c("hist", "minima", "config"),
 #'   Default `c(1, 2, 3, 5, 10)`.
 #' @param err Error levels \eqn{a}{a} in percent (the paper: 0, 50, 100,
 #'   250). Default `c(0, 50, 100, 250)`.
-#' @param p 2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.
+#' @param p 2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2 (default 2).
 #' @param nstart,maxit,seed,tol As for [smxloc()] (100 starts in the
 #'   paper).
 #' @details A gauge: coordinates uniform on \eqn{[0, 1)}{[0, 1)} (\eqn{n
