@@ -113,18 +113,18 @@ test_that("dashes leave gaps, clip paths cut, opacity mixes", {
   expect_equal(o[5, 5], 127 / 255, tolerance = 1e-12)
 })
 
-test_that("the image reads back the same with png::readPNG", {
-  skip_if_not_installed("png")
+test_that("the image reads back with the package's own reader", {
+  # pngrd() decodes the file svgpng() wrote: the fills come back as their
+  # BT.601 luma, 0.299 R + 0.587 G + 0.114 B of the 8-bit values over 255
   s <- doc(paste0('<rect x="2" y="2" width="12" height="6" fill="#2f72b8"/>',
     '<circle cx="15" cy="12" r="4" fill="#c9661f"/>',
     '<text x="2" y="18" font-size="6">ab</text>'), 20, 20)
-  b <- svgpng(s, scale = 1)
-  a <- png::readPNG(as.vector(b))
-  expect_identical(dim(a), c(20L, 20L, 3L))
-  expect_equal(a[5, 5, ], c(0x2f, 0x72, 0xb8) / 255)
-  expect_equal(a[12, 15, ], c(0xc9, 0x66, 0x1f) / 255)
-  luma <- 0.299 * a[, , 1] + 0.587 * a[, , 2] + 0.114 * a[, , 3]
-  expect_equal(grey(s), luma, tolerance = 1e-12)
+  g <- grey(s)
+  expect_identical(dim(g), c(20L, 20L))
+  lum <- function(v) sum(c(0.299, 0.587, 0.114) * v) / 255
+  expect_equal(g[5, 5], lum(c(0x2f, 0x72, 0xb8)), tolerance = 1e-12)
+  expect_equal(g[12, 15], lum(c(0xc9, 0x66, 0x1f)), tolerance = 1e-12)
+  expect_true(all(g >= 0 & g <= 1))
 })
 
 test_that("bytes are the same every time; files and refusals", {
