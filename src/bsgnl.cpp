@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// The R entry points of the voice signal family (wavrd, spgrm, mfccx,
+// vadrm, cepnm, and the FFT for the tests): the R functions check the
+// arguments in their own words and pass plain doubles; these call the
+// kernels of sgnl.cpp and build the results. Nothing calls back into R.
+#include <cmath>
+#include <vector>
+
+#include "bcol.h"
+#include "rchk.h"
+#include "sgnl.h"
+
+using clab::fail;
+
+extern "C" {
+
+// fft() of the kernel: complex in, complex out (internal, for the tests).
+SEXP C_clab_r_fft(SEXP z, SEXP inv) {
+  clab::who = "fft";
+  const R_xlen_t n = XLENGTH(z);
+  if (TYPEOF(z) != CPLXSXP || n < 1 || n > (1 << 30)) fail("`z` must be a complex vector.");
+  std::vector<double> re(static_cast<std::size_t>(n)), im(static_cast<std::size_t>(n));
+  for (R_xlen_t i = 0; i < n; ++i) {
+    re[i] = COMPLEX(z)[i].r;
+    im[i] = COMPLEX(z)[i].i;
+  }
+  if (clab_fft(re.data(), im.data(), static_cast<int>(n), Rf_asLogical(inv) == 1) != CLAB_OK) {
+    fail("the length of `z` must be a power of 2.");
+  }
+  SEXP out = PROTECT(Rf_allocVector(CPLXSXP, n));
+  for (R_xlen_t i = 0; i < n; ++i) {
+    COMPLEX(out)[i].r = re[i];
+    COMPLEX(out)[i].i = im[i];
+  }
+  UNPROTECT(1);
+  return out;
+}
+
+SEXP C_clab_r_wavrd(SEXP raw) {
+  clab::who = "wavrd";
+  static const char *const why[] = {
+      "",
+      "the file is not a RIFF/WAVE file.",
+      "the file has no fmt chunk.",
+      "the file is not PCM or IEEE float (compressed audio: convert it to PCM WAV first).",
+      "the bits per sample must be 8, 16, 24 or 32 (PCM) or 32 or 64 (float).",
+      "the file has no data chunk.",
+      "the file is truncated: a chunk runs past its end.",
+      "the file states no channels or no sampling rate."};
+  if (TYPEOF(raw) != RAWSXP) fail("internal: the bytes must be raw.");
+  double info[5];
+  int w = 0;
+  const unsigned char *b = RAW(raw);
+  if (clab_wavrd(b, XLENGTH(raw), nullptr, info, &w) != CLAB_OK) fail("%s", why[w]);
+  if (info[4] > 4503599627370496.0 || info[4] > R_XLEN_T_MAX) fail("the file is too long.");
+  SEXP x = PROTECT(Rf_allocVector(REALSXP, static_cast<R_xlen_t>(info[4])));
+  clab_wavrd(b, XLENGTH(raw), REAL(x), info, &w);
+  static const char *const nm[] = {"x", "rate", "chan", "bits", "enc", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 5));
+  SET_VECTOR_ELT(out, 0, x);
+  for (int k = 0; k < 3; ++k) SET_VECTOR_ELT(out, k + 1, Rf_ScalarReal(info[k]));
+  SET_VECTOR_ELT(out, 4, Rf_mkString(info[3] == 3 ? "float" : "pcm"));
+  out = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return out;
+}
+
+}  // extern "C"
