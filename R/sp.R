@@ -164,7 +164,7 @@ eqinv <- function(x, y = NULL, lon0, lat0, r = 6371008.8) {
 #' cgstat(p, k = 0)  # dispersions over n, not n - 1
 #' @export
 cgstat <- function(x, y = NULL, w = NULL, k = 1, lonlat = FALSE) {
-  .Call(C_clab_r_cgstat, x, y, w, k, lonlat)
+  .spc(.Call(C_clab_r_cgstat, x, y, w, k, lonlat), "cgstat")
 }
 
 #' Median centre of points
@@ -291,7 +291,7 @@ webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
 #' sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
 #' @export
 sdell <- function(x, y = NULL, w = NULL, k = 1, c = 1, lonlat = FALSE) {
-  .Call(C_clab_r_sdell, x, y, w, k, c, lonlat)
+  .spc(.Call(C_clab_r_sdell, x, y, w, k, c, lonlat), "sdell")
 }
 
 #' Convex hull of points
@@ -429,7 +429,8 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #' @export
 nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
                   dist = FALSE, metric = "euclid") {
-  .Call(C_clab_r_nnidx, x, y, win, kmax, nsim, seed, dist, metric)
+  .spc(.Call(C_clab_r_nnidx, x, y, win, kmax, nsim, seed, dist, metric),
+       "nnidx")
 }
 
 #' Ripley's K function
@@ -530,7 +531,7 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
 #' @export
 ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
                    seed = NULL) {
-  .Call(C_clab_r_ripenv, x, y, win, r, corr, nsim, seed)
+  .spc(.Call(C_clab_r_ripenv, x, y, win, r, corr, nsim, seed), "ripenv")
 }
 
 #' Fuzzy mode
@@ -672,8 +673,8 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #' @export
 kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
                    maxit = 100, seed = NULL, count = NULL, lonlat = FALSE) {
-  .Call(C_clab_r_kmpart, x, y, k, init, cell, upd, maxit, seed, count,
-        lonlat)
+  .spc(.Call(C_clab_r_kmpart, x, y, k, init, cell, upd, maxit, seed,
+             count, lonlat), "kmpart")
 }
 
 #' Nearest-neighbour hierarchical clustering
@@ -738,8 +739,8 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
                    minpts = 10, minhi = minpts, maxord = 3, k = 1, c = 1,
                    count = NULL, lonlat = FALSE) {
-  .Call(C_clab_r_nnhclu, x, y, area, fixd, p, minpts, minhi, maxord, k, c,
-        count, lonlat)
+  .spc(.Call(C_clab_r_nnhclu, x, y, area, fixd, p, minpts, minhi, maxord,
+             k, c, count, lonlat), "nnhclu")
 }
 
 #' Search-circle hot-spot areas
@@ -807,7 +808,8 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #' @export
 stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
                    minpts = 5, k = 1, c = 1, count = NULL) {
-  .Call(C_clab_r_stacel, x, y, win, nx, ny, r, top, minpts, k, c, count)
+  .spc(.Call(C_clab_r_stacel, x, y, win, nx, ny, r, top, minpts, k, c,
+             count), "stacel")
 }
 
 #' Mantel's space-time test
