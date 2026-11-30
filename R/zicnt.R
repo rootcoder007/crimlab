@@ -76,15 +76,22 @@
 #' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
 #' `maxit` steps, from \eqn{\beta = (\log\bar y, 0,
 #' \dots)}{b = (log mean(y), 0, ...)} (less the mean log exposure),
-#' \eqn{\gamma = 0}, \eqn{\log\theta = 0}. `conv` is `FALSE` when the
+#' \eqn{\gamma = 0}{gamma = 0}, \eqn{\log\theta = 0}{log theta = 0}. `conv` is
+#' `FALSE` when the
 #' steps ran out; `iter` counts the steps. Cost \eqn{O(n q)} per evaluation.
 #' Points with \eqn{|\log
-#' \theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
-#' \max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
-#' \log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are
-#' taken from \eqn{\sum_{j<y}\log(\theta + j)} and \eqn{\sum_{j<y}
-#' 1/(\theta + j)} expanded in \eqn{j/\theta} to \eqn{\theta^{-3}}
-#' (error below \eqn{y(y/\theta)^4}), as the direct differences lose
+#' \theta| \ge 230}{|log theta| >= 230} are outside the domain. For \eqn{\theta
+#' > 10^3
+#' \max(y_i, 1)}{theta > 10^3 max(y_i, 1)} the differences \eqn{\log\Gamma(y +
+#' \theta) -
+#' \log\Gamma(\theta)}{lgamma(y + theta) - lgamma(theta)} and \eqn{\psi(y +
+#' \theta) - \psi(\theta)}{psi(y + theta) - psi(theta)} are
+#' taken from \eqn{\sum_{j<y}\log(\theta + j)}{sum_j<y log(theta + j)} and
+#' \eqn{\sum_{j<y}
+#' 1/(\theta + j)}{sum_j<y 1/(theta + j)} expanded in \eqn{j/\theta}{j/theta}
+#' to \eqn{\theta^{-3}}{theta^(-3)}
+#' (error below \eqn{y(y/\theta)^4}{y(y/theta)^4}), as the direct differences
+#' lose
 #' their digits there.
 #'
 #' @section Assumptions and cautions:

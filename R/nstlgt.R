@@ -96,11 +96,13 @@
 #' the same compiled fit, so they agree to rounding), until the largest
 #' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
 #' `maxit` steps: the multinomial logit from
-#' \eqn{\beta = 0}, then the
-#' nested model from its estimate and \eqn{\lambda = 1}. Inclusive values
-#' and \eqn{\log\sum_h e^{\lambda_h I_{ih}}} as log-sum-exp. `conv` is
+#' \eqn{\beta = 0}{beta = 0}, then the
+#' nested model from its estimate and \eqn{\lambda = 1}{lambda = 1}. Inclusive
+#' values
+#' and \eqn{\log\sum_h e^{\lambda_h I_{ih}}}{log sum_h e^(lambda_h I_ih)} as
+#' log-sum-exp. `conv` is
 #' `FALSE` when the steps ran out; `iter` counts the steps of the second
-#' fit (of the first when there is no free \eqn{\lambda}).
+#' fit (of the first when there is no free \eqn{\lambda}{lambda}).
 #'
 #' @section Assumptions:
 #' Independent units; the nesting structure fixed in advance (it is not
