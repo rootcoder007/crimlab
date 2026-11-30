@@ -398,7 +398,13 @@ yoypals <- function() names(.YOY_PALETTES)
 #' @noRd
 .pint <- function(x0, y0, x1, y1, col, lwd) {
   col <- rep_len(col, length(x0))
-  z <- x0 == x1 & y0 == y1
+  # no length on the device: arrows() skips those below 1/1000 inch with
+  # a warning
+  dx <- graphics::grconvertX(x1, to = "inches") -
+    graphics::grconvertX(x0, to = "inches")
+  dy <- graphics::grconvertY(y1, to = "inches") -
+    graphics::grconvertY(y0, to = "inches")
+  z <- sqrt(dx^2 + dy^2) < 0.001
   graphics::segments(x0[z], y0[z], x1[z], y1[z], col = col[z], lwd = lwd)
   if (!all(z)) {
     graphics::arrows(x0[!z], y0[!z], x1[!z], y1[!z], length = 0.03,
