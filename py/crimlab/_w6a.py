@@ -307,3 +307,24 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
     """
     return jcall("etsfit", y=y, per=per, model=model, damped=damped, ic=ic, h=h, level=level,
                  nsim=nsim, seed=seed)
+
+
+def tfarim(y: Any, x: Any = None, tf: Any = None, order: Any = (0, 0, 0), mean: Any = None,
+           xnew: Any = None, level: float = 0.95) -> Any:
+    r"""Transfer-function and intervention ARIMA models (Box-Jenkins).
+
+    The arguments and the result are those of R's ``tfarim()``: ``x`` the
+    inputs (a row per time), ``tf`` a row ``(r, s, b)`` per input,
+    ``order`` the ARIMA orders of the noise, ``xnew`` future inputs. The
+    result has ``coef`` (``term``, ``est``, ``se``, ``z``, ``p``),
+    ``vcov``, ``sigma2``, ``sse``, ``res``, ``fit``, ``eff`` and ``fc``.
+
+    Notes
+    -----
+    :math:`y_t=\mu+\sum_k\frac{\omega_k(B)}{\delta_k(B)}B^{b_k}x_{k,t}+N_t`,
+    :math:`\phi(B)\nabla^dN_t=\theta(B)a_t`, fitted by conditional least
+    squares; covariance from the numerical Hessian of
+    :math:`\frac{n_a}{2}\log(S/n_a)`; forecast errors
+    :math:`\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}`.
+    """
+    return jcall("tfarim", y=y, x=x, tf=tf, order=list(order), mean=mean, xnew=xnew, level=level)
