@@ -216,7 +216,8 @@ NULL
   d <- .mdsfrm(X, dims, .mdslab(labels, X, D),
                .pmain(main, "Fit per point"), col, pal, ..., cex = 0.6)
   graphics::symbols(d$x, d$y, circles = r * 0.06 * diff(range(d$x, d$y)),
-                    inches = FALSE, add = TRUE, fg = .pcols(1L, col, pal))
+                    inches = FALSE, add = TRUE, fg = .pcols(1L, col, pal),
+                    xpd = NA)
   d$spp <- s
   d$fpp <- fp
   invisible(d)

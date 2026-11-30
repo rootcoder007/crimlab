@@ -102,7 +102,9 @@ test_that("addcst() reproduces Borg and Groenen section 19.3", {
   cs <- max(Re(e[abs(Im(e)) < 1e-9]))
   expect_equal(a$c, cs, tolerance = 1e-7)
   expect_gt(min(a$ev), -1e-8)
-  expect_equal(round(a$ev0, 2), c(5.61, 2.22, 0, -1.21))
+  # the book prints 5.61, 2.22, 0.00 and -1.21; the last is -1.204 to the
+  # four decimals of Table 19.1, so the print rounds it up
+  expect_equal(round(a$ev0, 2), c(5.61, 2.22, 0, -1.20))
   expect_equal(a$D, (D + a$c) * (1 - diag(n)))
   expect_false(a$floor)
   expect_error(addcst(D[1:2, 1:2]), "three rows")

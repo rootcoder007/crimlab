@@ -17,13 +17,13 @@ namespace svk {
 
 namespace scx {
 
-std::size_t z(int i) { return static_cast<std::size_t>(i); }
+std::size_t zc(int i) { return static_cast<std::size_t>(i); }
 
 // sum over k < dims of the squared columns of m, row by row
 std::vector<double> rss(const Mat &m, int dims) {
-  std::vector<double> r(z(m.r));
+  std::vector<double> r(zc(m.r));
   for (int k = 0; k < dims; ++k) {
-    for (int i = 0; i < m.r; ++i) r[z(i)] += m(i, k) * m(i, k);
+    for (int i = 0; i < m.r; ++i) r[zc(i)] += m(i, k) * m(i, k);
   }
   return r;
 }
@@ -33,7 +33,7 @@ std::vector<double> rss(const Mat &m, int dims) {
 int tsvd(const Mat &a, int kmax, Mat &u, std::vector<double> &d, Mat &v) {
   svd(a, u, d, v);
   int K = 0;
-  while (K < static_cast<int>(d.size()) && K < kmax && d[z(K)] > 1e-12 * std::max(d[0], 1e-300)) ++K;
+  while (K < static_cast<int>(d.size()) && K < kmax && d[zc(K)] > 1e-12 * std::max(d[0], 1e-300)) ++K;
   return K;
 }
 
@@ -47,7 +47,7 @@ Mat keep(const Mat &m, int K) {
 
 }  // namespace scx
 
-using scx::z;
+using scx::zc;
 
 // --- correspondence analysis ------------------------------------------------------
 
@@ -67,21 +67,21 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
     }
     n += e;
   }
-  std::vector<double> r(z(I)), c(z(J));
+  std::vector<double> r(zc(I)), c(zc(J));
   for (int j = 0; j < J; ++j) {
     for (int i = 0; i < I; ++i) {
-      r[z(i)] += F(i, j) / n;
-      c[z(j)] += F(i, j) / n;
+      r[zc(i)] += F(i, j) / n;
+      c[zc(j)] += F(i, j) / n;
     }
   }
   for (int i = 0; i < I; ++i) {
-    if (!(r[z(i)] > 0)) {
+    if (!(r[zc(i)] > 0)) {
       err = msg("`F` row %d is all zero: it has no profile.", i + 1);
       return false;
     }
   }
   for (int j = 0; j < J; ++j) {
-    if (!(c[z(j)] > 0)) {
+    if (!(c[zc(j)] > 0)) {
       err = msg("`F` column %d is all zero: it has no profile.", j + 1);
       return false;
     }
@@ -89,7 +89,7 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
   // S = Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'
   Mat S(I, J);
   for (int j = 0; j < J; ++j) {
-    for (int i = 0; i < I; ++i) S(i, j) = (F(i, j) / n - r[z(i)] * c[z(j)]) / std::sqrt(r[z(i)] * c[z(j)]);
+    for (int i = 0; i < I; ++i) S(i, j) = (F(i, j) / n - r[zc(i)] * c[zc(j)]) / std::sqrt(r[zc(i)] * c[zc(j)]);
   }
   Mat U, V;
   std::vector<double> ph;
@@ -100,37 +100,37 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
   }
   Mat rp(I, K), rs(I, K), cp(J, K), cs(J, K);
   double ti = 0;
-  std::vector<double> in(z(K)), sh(z(K));
+  std::vector<double> in(zc(K)), sh(zc(K));
   for (int k = 0; k < K; ++k) {
-    in[z(k)] = ph[z(k)] * ph[z(k)];
-    ti += in[z(k)];
+    in[zc(k)] = ph[zc(k)] * ph[zc(k)];
+    ti += in[zc(k)];
     for (int i = 0; i < I; ++i) {
-      rs(i, k) = U(i, k) / std::sqrt(r[z(i)]);
-      rp(i, k) = rs(i, k) * ph[z(k)];
+      rs(i, k) = U(i, k) / std::sqrt(r[zc(i)]);
+      rp(i, k) = rs(i, k) * ph[zc(k)];
     }
     for (int j = 0; j < J; ++j) {
-      cs(j, k) = V(j, k) / std::sqrt(c[z(j)]);
-      cp(j, k) = cs(j, k) * ph[z(k)];
+      cs(j, k) = V(j, k) / std::sqrt(c[zc(j)]);
+      cp(j, k) = cs(j, k) * ph[zc(k)];
     }
   }
-  for (int k = 0; k < K; ++k) sh[z(k)] = in[z(k)] / ti;
+  for (int k = 0; k < K; ++k) sh[zc(k)] = in[zc(k)] / ti;
   // inertia of a point (mass times squared chi-square distance to the
   // centroid), its contributions to the axes and the axes' to it
   const std::vector<double> rd = scx::rss(rp, K), cd = scx::rss(cp, K);
   Mat rct(I, K), rco(I, K), cct(J, K), cco(J, K);
-  std::vector<double> rin(z(I)), cin(z(J));
+  std::vector<double> rin(zc(I)), cin(zc(J));
   for (int i = 0; i < I; ++i) {
-    rin[z(i)] = r[z(i)] * rd[z(i)];
+    rin[zc(i)] = r[zc(i)] * rd[zc(i)];
     for (int k = 0; k < K; ++k) {
-      rct(i, k) = r[z(i)] * rp(i, k) * rp(i, k) / in[z(k)];
-      rco(i, k) = rd[z(i)] > 0 ? rp(i, k) * rp(i, k) / rd[z(i)] : 0.0;
+      rct(i, k) = r[zc(i)] * rp(i, k) * rp(i, k) / in[zc(k)];
+      rco(i, k) = rd[zc(i)] > 0 ? rp(i, k) * rp(i, k) / rd[zc(i)] : 0.0;
     }
   }
   for (int j = 0; j < J; ++j) {
-    cin[z(j)] = c[z(j)] * cd[z(j)];
+    cin[zc(j)] = c[zc(j)] * cd[zc(j)];
     for (int k = 0; k < K; ++k) {
-      cct(j, k) = c[z(j)] * cp(j, k) * cp(j, k) / in[z(k)];
-      cco(j, k) = cd[z(j)] > 0 ? cp(j, k) * cp(j, k) / cd[z(j)] : 0.0;
+      cct(j, k) = c[zc(j)] * cp(j, k) * cp(j, k) / in[zc(k)];
+      cco(j, k) = cd[zc(j)] > 0 ? cp(j, k) * cp(j, k) / cd[zc(j)] : 0.0;
     }
   }
   out.add("sv", vec(std::vector<double>(ph.begin(), ph.begin() + K)));
@@ -180,7 +180,7 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
       return false;
     }
   }
-  if (r.empty()) r.assign(z(n), 1.0 / n);
+  if (r.empty()) r.assign(zc(n), 1.0 / n);
   if (static_cast<int>(r.size()) != n) {
     err = msg("`mass` must be NULL or %d non-negative numbers, one per row of `X`.", n);
     return false;
@@ -201,17 +201,17 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
   // a_k = sum_{i<j} r_i r_j (x_ik - x_jk)^2; the update w_k <- b_k(s) / a_k
   // with b_k(s) = s_k sum_{i<j} r_i r_j c_ij (x_ik - x_jk)^2, c_ij = delta /
   // d_ij(s) (0 when d_ij(s) = 0): Greenacre and Groenen (2016, Appendix 1).
-  std::vector<double> ak(z(m));
+  std::vector<double> ak(zc(m));
   double ed = 0;
   for (int j = 1; j < n; ++j) {
     for (int i = 0; i < j; ++i) {
-      const double rr = r[z(i)] * r[z(j)];
+      const double rr = r[zc(i)] * r[zc(j)];
       ed += rr * D(i, j) * D(i, j);
-      for (int k = 0; k < m; ++k) ak[z(k)] += rr * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+      for (int k = 0; k < m; ++k) ak[zc(k)] += rr * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
     }
   }
   for (int k = 0; k < m; ++k) {
-    if (!(ak[z(k)] > 0)) {
+    if (!(ak[zc(k)] > 0)) {
       err = msg("`X` column %d is constant (over the rows with mass): it gets no weight.", k + 1);
       return false;
     }
@@ -220,10 +220,10 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
     err = "`D` must not be all zero.";
     return false;
   }
-  std::vector<double> w(z(m), 1.0);
+  std::vector<double> w(zc(m), 1.0);
   auto dist = [&](const std::vector<double> &s, int i, int j) {
     double v = 0;
-    for (int k = 0; k < m; ++k) v += s[z(k)] * s[z(k)] * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+    for (int k = 0; k < m; ++k) v += s[zc(k)] * s[zc(k)] * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
     return std::sqrt(v);
   };
   auto stress = [&](const std::vector<double> &s) {
@@ -231,7 +231,7 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
     for (int j = 1; j < n; ++j) {
       for (int i = 0; i < j; ++i) {
         const double e = D(i, j) - dist(s, i, j);
-        v += r[z(i)] * r[z(j)] * e * e;
+        v += r[zc(i)] * r[zc(j)] * e * e;
       }
     }
     return v / ed;
@@ -243,17 +243,17 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
       err.clear();
       return false;
     }
-    std::vector<double> b(z(m));
+    std::vector<double> b(zc(m));
     for (int j = 1; j < n; ++j) {
       for (int i = 0; i < j; ++i) {
         const double d = dist(w, i, j);
         if (!(d > 0)) continue;
-        const double cc = r[z(i)] * r[z(j)] * D(i, j) / d;
-        for (int k = 0; k < m; ++k) b[z(k)] += cc * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+        const double cc = r[zc(i)] * r[zc(j)] * D(i, j) / d;
+        for (int k = 0; k < m; ++k) b[zc(k)] += cc * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
       }
     }
-    std::vector<double> wn(z(m));
-    for (int k = 0; k < m; ++k) wn[z(k)] = w[z(k)] * b[z(k)] / ak[z(k)];
+    std::vector<double> wn(zc(m));
+    for (int k = 0; k < m; ++k) wn[zc(k)] = w[zc(k)] * b[zc(k)] / ak[zc(k)];
     const double sn = stress(wn);
     const bool done = std::fabs(st - sn) <= tol * std::max(st, 1e-300);
     w = wn;
@@ -268,58 +268,58 @@ bool k_webip(const Node &a, Node &out, std::string &err) {
   }
   for (int j = 1; j < n; ++j) {
     for (int i = 0; i < j; ++i) {
-      sdl += r[z(i)] * r[z(j)] * D(i, j) * Dw(i, j);
-      sdd += r[z(i)] * r[z(j)] * Dw(i, j) * Dw(i, j);
+      sdl += r[zc(i)] * r[zc(j)] * D(i, j) * Dw(i, j);
+      sdd += r[zc(i)] * r[zc(j)] * Dw(i, j) * Dw(i, j);
     }
   }
   // the biplot: Y = (I - 1 r')X, S = Dr^1/2 Y Dw^1/2 = U Dalpha V', with
   // Dw = diag(w^2); F = Dr^-1/2 U Dalpha, A = Dw^-1/2 V, Gamma = Dw^1/2 V,
   // Gamma* = V (Greenacre and Groenen 2016, eqs. 4-9)
-  std::vector<double> xm(z(m));
+  std::vector<double> xm(zc(m));
   for (int k = 0; k < m; ++k) {
-    for (int i = 0; i < n; ++i) xm[z(k)] += r[z(i)] * X(i, k);
+    for (int i = 0; i < n; ++i) xm[zc(k)] += r[zc(i)] * X(i, k);
   }
   Mat S(n, m);
   for (int k = 0; k < m; ++k) {
-    for (int i = 0; i < n; ++i) S(i, k) = std::sqrt(r[z(i)]) * (X(i, k) - xm[z(k)]) * w[z(k)];
+    for (int i = 0; i < n; ++i) S(i, k) = std::sqrt(r[zc(i)]) * (X(i, k) - xm[zc(k)]) * w[zc(k)];
   }
   Mat U, V;
   std::vector<double> al;
   const int K = scx::tsvd(S, std::min(n - 1, m), U, al, V);
   Mat Fr(n, K), A(m, K), G(m, K), Gs(m, K), rct(n, K), rco(n, K), cct(m, K), cco(m, K);
-  std::vector<double> in(z(K));
+  std::vector<double> in(zc(K));
   double ti = 0;
   for (int k = 0; k < K; ++k) {
-    in[z(k)] = al[z(k)] * al[z(k)];
-    ti += in[z(k)];
+    in[zc(k)] = al[zc(k)] * al[zc(k)];
+    ti += in[zc(k)];
   }
   for (int k = 0; k < K; ++k) {
-    for (int i = 0; i < n; ++i) Fr(i, k) = r[z(i)] > 0 ? U(i, k) * al[z(k)] / std::sqrt(r[z(i)]) : 0.0;
+    for (int i = 0; i < n; ++i) Fr(i, k) = r[zc(i)] > 0 ? U(i, k) * al[zc(k)] / std::sqrt(r[zc(i)]) : 0.0;
     for (int j = 0; j < m; ++j) {
       Gs(j, k) = V(j, k);
-      G(j, k) = w[z(j)] * V(j, k);
-      A(j, k) = w[z(j)] > 0 ? V(j, k) / w[z(j)] : std::numeric_limits<double>::quiet_NaN();
+      G(j, k) = w[zc(j)] * V(j, k);
+      A(j, k) = w[zc(j)] > 0 ? V(j, k) / w[zc(j)] : std::numeric_limits<double>::quiet_NaN();
     }
   }
   for (int i = 0; i < n; ++i) {
     double t = 0;
-    for (int k = 0; k < K; ++k) t += r[z(i)] * Fr(i, k) * Fr(i, k);
+    for (int k = 0; k < K; ++k) t += r[zc(i)] * Fr(i, k) * Fr(i, k);
     for (int k = 0; k < K; ++k) {
-      const double e = r[z(i)] * Fr(i, k) * Fr(i, k);
-      rct(i, k) = e / in[z(k)];
+      const double e = r[zc(i)] * Fr(i, k) * Fr(i, k);
+      rct(i, k) = e / in[zc(k)];
       rco(i, k) = t > 0 ? e / t : 0.0;
     }
   }
   for (int j = 0; j < m; ++j) {
     double t = 0;
-    for (int k = 0; k < K; ++k) t += in[z(k)] * V(j, k) * V(j, k);
+    for (int k = 0; k < K; ++k) t += in[zc(k)] * V(j, k) * V(j, k);
     for (int k = 0; k < K; ++k) {
       cct(j, k) = V(j, k) * V(j, k);
-      cco(j, k) = t > 0 ? in[z(k)] * V(j, k) * V(j, k) / t : 0.0;
+      cco(j, k) = t > 0 ? in[zc(k)] * V(j, k) * V(j, k) / t : 0.0;
     }
   }
-  std::vector<double> sh(z(K));
-  for (int k = 0; k < K; ++k) sh[z(k)] = in[z(k)] / ti;
+  std::vector<double> sh(zc(K));
+  for (int k = 0; k < K; ++k) sh[zc(k)] = in[zc(k)] / ti;
   out.add("w", vec(w));
   out.add("stress", num(st));
   out.add("tucker", num(sdd > 0 ? sdl * sdl / (ed * sdd) : 0.0));
@@ -383,10 +383,10 @@ bool k_vecunf(const Node &a, Node &out, std::string &err) {
     X = Mat(n, nd);
     Y = Mat(N, nd);
     for (int q = 0; q < nd; ++q) {
-      for (int i = 0; i < n; ++i) X(i, q) = K(i, q) * sv[z(q)];
+      for (int i = 0; i < n; ++i) X(i, q) = K(i, q) * sv[zc(q)];
       for (int j = 0; j < N; ++j) Y(j, q) = L(j, q);
     }
-    for (std::size_t q = z(nd); q < sv.size(); ++q) rs += sv[q] * sv[q];
+    for (std::size_t q = zc(nd); q < sv.size(); ++q) rs += sv[q] * sv[q];
   } else {
     // external: Y = P' X (X'X)^-1, least squares for the given objects
     if (XS.r != n) {
@@ -423,15 +423,15 @@ double lmin(const Mat &D, double c, std::vector<double> &ev) {
   for (int i = 0; i < n; ++i) {
     for (int j = 0; j < n; ++j) A(i, j) = i == j ? 0.0 : (D(i, j) + c) * (D(i, j) + c);
   }
-  std::vector<double> rm(z(n));
+  std::vector<double> rm(zc(n));
   double gm = 0;
   for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < n; ++j) rm[z(i)] += A(i, j) / n;
-    gm += rm[z(i)] / n;
+    for (int j = 0; j < n; ++j) rm[zc(i)] += A(i, j) / n;
+    gm += rm[zc(i)] / n;
   }
   Mat B(n, n);
   for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[z(i)] - rm[z(j)] + gm);
+    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[zc(i)] - rm[zc(j)] + gm);
   }
   Mat vc;
   eigsym(B, ev, vc);
