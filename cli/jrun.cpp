@@ -2492,6 +2492,7 @@ const Ent ents[] = {
     {"udscl", "D w? nstart? seed? exact?", udscl},
     {"asymds", "P model? ndim? maxit? tol?", asymds},
     {"shpfit", "z p? weight? rotate? wmin? init? maxit? tol?", shpfit},
+    {"losord", "R expo? rev?", losord},
     {"mdsbt", "V diss? method? ndim? nboot? level? seed? maxit? tol?", mdsbt},
     {"gproc", "X maxit? tol? scale?", gproc},
     {"corran", "F", corran},

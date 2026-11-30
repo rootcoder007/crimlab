@@ -58513,6 +58513,32 @@ def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: A
                  maxit=maxit, tol=tol)
 
 
+def losord(R: Any, expo: Any = 3, rev: Any = False) -> Any:
+    """Line-of-sight ordering of object pairs from preference ratings.
+
+    The arguments and the result are those of R's ``losord()``: see its help
+    page. The result is an ordering of the pairs, not distances.
+
+    Notes
+    -----
+    s*_im = r_ij + r_ik, d*_im = |r_ij - r_ik| (individual i, pair m = (j, k));
+    S sorts each column of S* up, D each column of D* down; Bhat = cumulative
+    sums of B = S + D over levels. Row g maximising ADEQU = DISCRIM * DENSE^expo,
+    DISCRIM = (distinct bhat_g - 1) / (pairs - 1), DENSE = (p - g) / (p - 1), the
+    search stopping after max(4, p / 150) rows without increase, orders the pairs
+    (rank, ties averaged). rho = Spearman(shat_g, dhat_g). Rabinowitz (1976),
+    Psychometrika 41(3), 349-373, doi:10.1007/BF02293560.
+
+    Examples
+    --------
+    >>> r = losord(R=[[20, 40, 20], [70, 50, 60], [70, 30, 60], [10, 60, 60],
+    ... [30, 20, 20]])
+    >>> r["bhat"]
+    [100.0, 90.0, 70.0]
+    """
+    return jcall("losord", R=R, expo=expo, rev=rev)
+
+
 def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
            maxit: Any = 100, tol: Any = 1e-10) -> Any:
     """Additive constant for Euclidean dissimilarities.

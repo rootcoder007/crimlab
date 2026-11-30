@@ -120,7 +120,7 @@
 #'
 #'   Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 #'   optimization in least-squares multidimensional scaling by distance
-#'   smoothing. *Journal of Classification*, 16, 225-254.
+#'   smoothing. *Journal of Classification*, 16(2), 225-254.
 #'   \doi{10.1007/s003579900055}
 #'
 #'   Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of
