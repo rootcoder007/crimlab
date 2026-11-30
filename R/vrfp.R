@@ -59,6 +59,15 @@
 #' scale of Toronto NO2 or PM2.5 levels and five income groups, drawn from R's
 #' generator with a fixed seed (R's own random stream is restored).
 #'
+#' \strong{Notation.} The exposure \eqn{x_i} of unit \eqn{i} (or the
+#' given mean), the reference level, the baseline rate and the population;
+#' the symbols of the stages are those of their pages ([crfpm25()],
+#' [crfno2()] and the burden functions).
+#'
+#' \strong{Algorithm.} The stages run in the fixed order above, each a
+#' closed form; the assumption log is built before them, and a failed
+#' assumption stops the report with `status` `"assumption_failure"`.
+#'
 #' @param poll \code{"no2"} or \code{"pm25"} (also \code{"PM2.5"}), in either
 #'   case: one name (another name gives a report whose assumption on the
 #'   pollutant fails; anything but one name is an R error).
