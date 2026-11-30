@@ -55,7 +55,32 @@ def knnsm(x: Any, y: Any, k: Any = None, span: Any = 0.25, newx: Any = None) -> 
 
     References
     ----------
-    Berk (2016), sec. 2.5.1; Craven and Wahba (1979), Numer. Math. 31,
+    Berk (2016), sec. 2.5.1; Craven and Wahba (1978), Numer. Math. 31(4),
     377-403, doi:10.1007/BF01404567.
     """
     return jcall("knnsm", x=x, y=y, k=k, span=span, newx=newx)
+
+
+def splss(x: Any, y: Any, w: Any = None, lambda_: Any = None, df: Any = None, newx: Any = None) -> Any:
+    r"""The exact cubic smoothing spline, the kernel of R's ``splfit(type = "ss")``.
+
+    Returns ``fit`` and ``lev`` (each row's fitted value and leverage),
+    ``pred`` (at ``newx``), ``knots``, ``f`` and ``f2`` (values and second
+    derivatives at the knots), ``lambda``, ``df``, ``rss``, ``gcv`` and
+    ``grid`` (the GCV grid when neither ``lambda_`` nor ``df`` is given).
+
+    Notes
+    -----
+    Minimises :math:`\sum_i w_i (y_i - f(x_i))^2 + \lambda \int f''^2`:
+    :math:`(R + \lambda Q^\top W^{-1} Q)\gamma = Q^\top \bar y`,
+    :math:`f = \bar y - \lambda W^{-1} Q \gamma` (Reinsch 1967; Green and
+    Silverman 1994), :math:`df = \operatorname{tr} H` by Hutchinson and
+    de Hoog (1985), :math:`GCV = n\,RSS/(n - df)^2` on
+    :math:`\lambda = \bar w \bar h^3 10^t`, :math:`t = -6, -5.75, \dots, 6`,
+    refined by golden section.
+
+    References
+    ----------
+    Berk (2016), sec. 2.4, doi:10.1007/978-3-319-44048-4.
+    """
+    return jcall("splss", x=x, y=y, w=w, lambda_=lambda_, df=df, newx=newx)
