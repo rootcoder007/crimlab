@@ -93,3 +93,31 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     return jcall("dnnfit", x=x, y=y, size=list(size) if isinstance(size, tuple) else size, fam=fam, act=act,
                  decay=decay, w=w, wts=wts, rang=rang, maxit=maxit, reltol=reltol, lev=lev, nm=nm, newx=newx,
                  seed=seed)
+
+
+def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, minnode: Any = 15, nsplit: Any = 10,
+          imp: Any = False, nm: Any = None, newx: Any = None, seed: Any = 1) -> Any:
+    r"""Random survival forests with log-rank splits.
+
+    The arguments and the result are those of R's ``rsfor()`` (see its help
+    page): the out-of-bag cumulative hazard ``chf`` and survival ``surv``
+    of the rows (rows by the event times ``times``), ``mort``, ``cindex``,
+    ``err``, ``imp`` with ``imp=True``, and with ``newx`` ``pchf``,
+    ``psurv``, ``pmort``; ``port`` is the kept forest for ``lrprd()``.
+
+    Notes
+    -----
+    A split maximises the absolute log-rank statistic
+    :math:`\sum_s (d_{Ls} - Y_{Ls} d_s / Y_s) / \sqrt{\sum_s v_s}`; a leaf
+    holds the Nelson-Aalen hazard :math:`\hat H(t) = \sum_{s \le t} d_s /
+    Y_s` (Ishwaran et al. 2008). The bootstrap samples, columns and cuts
+    are drawn as R's ``sample.int()`` after ``set.seed(seed)``.
+
+    Examples
+    --------
+    >>> r = rsfor(time=[1, 2, 3, 4, 5, 6], event=[1, 1, 0, 1, 1, 0], x=[[1], [2], [3], [4], [5], [6]], ntree=3)
+    >>> r["times"]
+    [1, 2, 4, 5]
+    """
+    return jcall("rsfor", time=time, event=event, x=x, ntree=ntree, mtry=mtry, minnode=minnode, nsplit=nsplit,
+                 imp=imp, nm=nm, newx=newx, seed=seed)

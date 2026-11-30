@@ -1,6 +1,57 @@
 # rsfor(): random survival forests; log-rank, Nelson-Aalen and Harrell's
 # concordance against hand computations and survival.
 
+# the log-rank statistic, Nelson-Aalen hazard and concordance in plain R:
+# independent references for the core's
+.tlr <- function(t, d, g) {
+  o <- order(t)
+  t <- t[o]
+  d <- d[o]
+  g <- g[o]
+  m <- length(t)
+  first <- !duplicated(t)
+  # at risk at each distinct time: rows with time >= t
+  Y <- (m:1)[first]
+  YL <- rev(cumsum(rev(g)))[first]
+  dt <- rowsum(d, t)[, 1L]
+  dL <- rowsum(d * g, t)[, 1L]
+  e <- dt > 0
+  Y <- Y[e]
+  YL <- YL[e]
+  dt <- dt[e]
+  dL <- dL[e]
+  r <- YL / Y
+  v <- ifelse(Y > 1, r * (1 - r) * (Y - dt) / (Y - 1) * dt, 0)
+  V <- sum(v)
+  if (V <= 0) {
+    return(0)
+  }
+  sum(dL - YL * dt / Y) / sqrt(V)
+}
+
+.tna <- function(t, d, grid) {
+  ev <- sort(unique(t[d == 1]))
+  if (!length(ev)) {
+    return(numeric(length(grid)))
+  }
+  h <- vapply(ev, function(s) sum(d[t == s]) / sum(t >= s), 0)
+  c(0, cumsum(h))[findInterval(grid, ev) + 1L]
+}
+
+.tcon <- function(t, d, m) {
+  ok <- is.finite(m)
+  t <- t[ok]
+  d <- d[ok]
+  m <- m[ok]
+  num <- den <- 0
+  for (i in which(d == 1)) {
+    j <- t > t[i]
+    den <- den + sum(j)
+    num <- num + sum(m[i] > m[j]) + 0.5 * sum(m[i] == m[j])
+  }
+  if (den == 0) NA_real_ else num / den
+}
+
 test_that("the log-rank statistic matches its definition and survdiff", {
   t <- c(2, 3, 3, 5, 7, 8, 9, 12)
   d <- c(1, 1, 0, 1, 1, 0, 1, 1)
@@ -14,16 +65,16 @@ test_that("the log-rank statistic matches its definition and survdiff", {
     u <- u + dL - YL * dt / Y
     if (Y > 1) v <- v + YL / Y * (1 - YL / Y) * (Y - dt) / (Y - 1) * dt
   }
-  expect_equal(.rslr(t, d, g), u / sqrt(v))
+  expect_equal(.tlr(t, d, g), u / sqrt(v))
   skip_if_not_installed("survival")
   sd <- survival::survdiff(survival::Surv(t, d) ~ g)
-  expect_equal(.rslr(t, d, g)^2, sd$chisq, tolerance = 1e-10)
+  expect_equal(.tlr(t, d, g)^2, sd$chisq, tolerance = 1e-10)
 })
 
 test_that("leaves hold the Nelson-Aalen hazard", {
   t <- c(1, 2, 2, 4, 5)
   d <- c(1, 1, 1, 0, 1)
-  h <- .rsna(t, d, c(0.5, 1, 2, 3, 5))
+  h <- .tna(t, d, c(0.5, 1, 2, 3, 5))
   expect_equal(h, c(0, 1 / 5, 1 / 5 + 2 / 4, 1 / 5 + 2 / 4, 0.7 + 1))
 })
 
@@ -32,8 +83,8 @@ test_that("Harrell's concordance counts usable pairs", {
   d <- c(1, 0, 1, 1)
   m <- c(4, 3, 3, 1)
   # usable: (1,2) (1,3) (1,4) (3,4): concordant 1, 1, 1, 1
-  expect_equal(.rscon(t, d, m), 1)
-  expect_equal(.rscon(t, d, c(1, 1, 1, 1)), 0.5)
+  expect_equal(.tcon(t, d, m), 1)
+  expect_equal(.tcon(t, d, c(1, 1, 1, 1)), 0.5)
 })
 
 test_that("a forest of root leaves is the hazard of the bootstrap samples", {
@@ -47,7 +98,7 @@ test_that("a forest of root leaves is the hazard of the bootstrap samples", {
   s1 <- sample.int(40, 40, replace = TRUE)
   s2 <- sample.int(40, 40, replace = TRUE)
   g <- sort(unique(t[d == 1]))
-  h <- (.rsna(t[s1], d[s1], g) + .rsna(t[s2], d[s2], g)) / 2
+  h <- (.tna(t[s1], d[s1], g) + .tna(t[s2], d[s2], g)) / 2
   expect_equal(drop(f$pchf), h)
   expect_equal(f$times, g)
   expect_equal(f$pmort, sum(h))
@@ -73,4 +124,41 @@ test_that("rsfor ranks risk and refuses impossible input", {
     unlink(pf)
   })
   expect_identical(plot(f), f)
+})
+
+test_that("the root split has the largest log-rank statistic", {
+  set.seed(25)
+  x <- cbind(a = runif(30))
+  t <- rexp(30, exp(x[, 1]))
+  d <- rbinom(30, 1, 0.7)
+  f <- rsfor(t, d, x, ntree = 1, nsplit = 0, minnode = 5, seed = 7)
+  set.seed(7)
+  s <- sample.int(30, 30, replace = TRUE)
+  xs <- x[s, 1]
+  best <- 0
+  for (c in sort(unique(xs))[-length(unique(xs))]) {
+    g <- xs <= c
+    if (sum(g) < 5 || sum(!g) < 5) next
+    v <- abs(.tlr(t[s], d[s], g))
+    if (v > best) {
+      best <- v
+      cb <- c
+    }
+  }
+  expect_identical(f$port$var[1], 0L)
+  expect_equal(f$port$cut[1], cb)
+  expect_equal(f$cindex, .tcon(t, d, f$mort))
+})
+
+test_that("the kept model forecasts as predict() does, from JSON too", {
+  set.seed(26)
+  x <- cbind(a = runif(60), b = runif(60))
+  t <- rexp(60, exp(x[, 1]))
+  d <- rbinom(60, 1, 0.8)
+  f <- rsfor(t, d, x, ntree = 5, minnode = 8, newx = x[1:3, ])
+  expect_identical(lrprd(lrmdl(f), x[1:3, ], "chf")$pred, f$pchf)
+  expect_equal(lrprd(f, x[1:3, ])$pred, predict(f, x[1:3, ])$surv)
+  expect_equal(predict(f, x[1:3, ])$mort, f$pmort)
+  g <- rsfor(t, d, x, ntree = 5, minnode = 8, newx = x[1:3, ])
+  expect_identical(g$pchf, f$pchf)
 })
