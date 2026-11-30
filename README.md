@@ -137,7 +137,8 @@ person, case, incident, transaction or interview):
   and road-section exposure, growth, critical rates and empirical Bayes
   safety evaluation (`trfx()`, `trfgr()`, `crtrt()`, `ebsafe()`), with a
   reader for the Ontario Ministry of Transportation's traffic volumes
-  (`mtord()`).
+  (`mtord()`). `erlcyc()` reproduces Green, Kolesar and Soares (2001) on
+  cyclic demand.
 * Hot spots: the Short-D'Orsogna-Brantingham model of repeat burglary,
   simulated as agents or as its continuum limit (`sdbsim()`), and the
   threshold at which hot spots form (`sdbthr()`).
