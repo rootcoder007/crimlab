@@ -168,8 +168,8 @@ print.sdbsim <- function(x, ...) {
 #' algorithm: closed forms and the eigenvalues of a 2 by 2 matrix (its
 #' trace and determinant); assumptions: the linearisation holds for
 #' small disturbances of the uniform state only. `z` places the
-#' lattice's neighbour count on both diffusion terms, as [sdbsim()] does (`z = 1` is the
-#' continuum form).
+#' lattice's neighbour count on both diffusion terms, as [sdbsim()]
+#' does (`z = 1` is the continuum form).
 #'
 #' @param a0,omega,eps,dif,gam,eta,z The model's constants, as for
 #'   [sdbsim()]: one number each, `eps` and `eta` from 0, the others
