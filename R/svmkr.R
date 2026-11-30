@@ -55,7 +55,10 @@
 #'   rows of `x`), `conf`, `pairs` (a data frame of the pairs of classes
 #'   and, for each, `nsv`, `rho`, `iter` and `conv`), `mdl` (per pair the
 #'   support vectors and their \eqn{\alpha_i y_i}{a_i y_i}), `kernel`,
-#'   `cost`, `gamma`, `coef0`, `degree`, `lev`, `port` (the kept model,
+#'   `cost`, `gamma`, `coef0`, `degree`, `lev`, `nsv`, `svrow`, `ay`,
+#'   `rho`, `iter`, `conv` (per pair the support vectors' count and rows,
+#'   their \eqn{\alpha_i y_i}{a_i y_i}, as the command line gives them),
+#'   `port` (the kept model,
 #'   "crimlab model" kind `"svmkr"`, for [lrmdl()] and [lrprd()]); with
 #'   `newx`, `pred`.
 #'   `predict()` returns the classes or decision values at `newx`;
@@ -117,8 +120,10 @@ svmkr <- function(x, y, kernel = c("radial", "linear", "polynomial",
     warning("svmkr: a machine did not converge in ", maxit, " iterations",
             call. = FALSE)
   }
-  o <- c(kp, list(cost = cost, lev = cl$lev, pr = pr, mdl = mdl, xi = xi,
-                  port = r$port))
+  # the kernel's parts as the command line gives them, then R's own
+  o <- c(kp, list(cost = cost, lev = cl$lev), r[c("nsv", "svrow", "ay", "rho",
+                                                  "iter", "conv")],
+         list(pr = pr, mdl = mdl, xi = xi, port = r$port))
   o$pairs <- data.frame(first = cl$lev[pr[1L, ]], second = cl$lev[pr[2L, ]],
                         nsv = as.numeric(r$nsv), rho = r$rho,
                         iter = as.numeric(r$iter), conv = r$conv)

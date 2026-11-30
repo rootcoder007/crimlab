@@ -126,7 +126,7 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
     if (length(args$wts) != nw) .ckstop(fn, "`wts` must have %d values", nw)
   }
   r <- .Call(C_clab_r_svk, fn, args)
-  o <- list(wts = .dnunpk(r$wts, dims), value = r$value, iter = r$iter,
+  o <- list(wts = r$wts, value = r$value, iter = r$iter,
             conv = r$conv, size = size, fam = fam, act = act,
             decay = args$decay, lev = args$lev, xi = xi, dims = dims,
             grad = r$grad, port = r$port)
@@ -150,19 +150,6 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
 .dnnm <- function(P, lev) {
   if (is.matrix(P)) dimnames(P) <- list(NULL, lev)
   P
-}
-
-#' the weight vector as matrices, layer by layer
-#' @noRd
-.dnunpk <- function(t, dims) {
-  out <- vector("list", length(dims) - 1L)
-  at <- 0L
-  for (l in seq_along(out)) {
-    k <- (dims[l] + 1L) * dims[l + 1L]
-    out[[l]] <- matrix(t[at + seq_len(k)], dims[l] + 1L, dims[l + 1L])
-    at <- at + k
-  }
-  out
 }
 
 #' @rdname dnnfit
