@@ -35,3 +35,8 @@ ok("qsamp", at = c(0, 2, 3, 6, 7, 8, 12, 14, 19, 20, 24, 26), st = c(1, 3, 6, 2,
 ok("qsamp", at = c(0, 1, 1, 2, 5), st = c(3, 2, 2, 1, 1), c = 2)
 ok("qsamp", at = 5, st = 2)
 bad("qsamp", at = c(1, 0), st = c(1, 1))
+
+# erlcost()
+ok("erlcost", lam = 12, mu = 4, cs = 30, cw = 40)
+ok("erlcost", lam = 12, mu = 4, cs = 30, cw = 40, on = "lq", cmax = 9)
+bad("erlcost", lam = 5, mu = 1, cs = 1, cw = 1, cmax = 4)
