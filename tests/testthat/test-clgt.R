@@ -67,7 +67,10 @@ test_that("clgt: agrees with survival::clogit", {
   skip_if_not_installed("survival")
   d <- cg_dat()
   r <- clgt(d, "y", c("dist", "tg"), "case")
-  s <- survival::clogit(y ~ dist + tg + survival::strata(case), data = d)
+  # the call clogit() builds (it evaluates coxph() unqualified, so it
+  # needs survival attached): an exact conditional likelihood
+  s <- survival::coxph(survival::Surv(rep(1, nrow(d)), y) ~ dist + tg +
+                         survival::strata(case), data = d, method = "exact")
   expect_equal(r$coef$est, unname(coef(s)), tolerance = 1e-6)
   expect_equal(r$coef$se, unname(sqrt(diag(vcov(s)))), tolerance = 1e-5)
 })
