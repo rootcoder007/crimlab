@@ -27,7 +27,7 @@ gamfit(
 \arguments{
 \item{x}{The predictors: a numeric matrix (or data frame of numeric
 columns) of at least two rows, no missing values; every column gets
-a smooth.}
+a smooth. For the methods, a \code{gamfit} object.}
 
 \item{y}{The outcome: numbers (\code{"gaussian"}), 0/1 (\code{"binomial"}) or
 counts (\code{"poisson"}).}
@@ -47,7 +47,7 @@ counts (\code{"poisson"}).}
 
 \item{level}{The probability of the pointwise bands.}
 
-\item{object, x}{A \code{gamfit} object (for the methods).}
+\item{object}{A \code{gamfit} object (for \code{predict()}).}
 
 \item{type}{For \code{predict()}: \code{"response"} or \code{"link"}.}
 

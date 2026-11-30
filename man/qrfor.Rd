@@ -25,7 +25,8 @@ for \code{\link[=rfor]{rfor()}}.}
 \item{ntree, seed, ...}{The trees, the seed and further arguments of
 \code{\link[=rfor]{rfor()}} (\code{mtry}, \code{minnode}, \code{frac}, \code{repl}, \code{hon}, \code{imb}, \code{w}).}
 
-\item{object, x}{A \code{qrfor} object (for the methods).}
+\item{object}{A \code{qrfor} object (for \code{predict()}; \code{x} of \code{print()} and
+\code{plot()} is one too).}
 
 \item{main, col, pal}{Title, colours and palette of the plot.}
 }

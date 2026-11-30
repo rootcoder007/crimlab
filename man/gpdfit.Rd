@@ -93,10 +93,14 @@ better for return levels, are not computed).
 Nelder-Mead on \eqn{(\log\sigma, \xi)}{(logsigma, xi)} or \eqn{(\mu,
 \log\sigma, \xi)}{(mu, logsigma, xi)}
 (coefficients 1, 2, 0.5, 0.5; initial steps 0.1), from \eqn{\sigma_0 =
-\bar y}, \eqn{\xi_0 = 0.1} (GPD) or the Gumbel moment estimates and
-\eqn{\xi_0 = 0.1} (GEV), stopping when the simplex's function values
-agree to \eqn{10^{-12}(1 + |\ell|)} or after 4000 iterations (\code{conv}
-is then \code{FALSE}); infeasible points have \eqn{-\ell = \infty}. The fit
+\bar y}{sigma_0 = ybar}, \eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GPD) or the Gumbel
+moment estimates and
+\eqn{\xi_0 = 0.1}{xi_0 = 0.1} (GEV), stopping when the simplex's function
+values
+agree to \eqn{10^{-12}(1 + |\ell|)}{10^(-12)(1 + |l|)} or after 4000
+iterations (\code{conv}
+is then \code{FALSE}); infeasible points have \eqn{-\ell = \infty}{-l = Inf}. The
+fit
 is compiled in the C++ core: R and the command line run the same code.
 }
 

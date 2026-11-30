@@ -197,7 +197,7 @@ configuration (filled), each point joined to its target (section 20.3).
 \code{indscl}: \code{"weights"}, the individuals' dimension weights as points
 with a line from the origin (the subject space of section 22.1), or
 \code{"config"}, the group stimulus space. \code{scboot}: each position with its
-95\\% region (\code{elo}, \code{ehi}) or percentile interval (\code{lo}, \code{hi}) as a dot
+95\% region (\code{elo}, \code{ehi}) or percentile interval (\code{lo}, \code{hi}) as a dot
 chart. \code{mdsbt}: the configuration with the confidence ellipse of each
 stimulus (Jacoby and Armstrong 2014, Figure 2), drawn from the
 covariance of its replicates around its full-data point; \code{reps = TRUE}

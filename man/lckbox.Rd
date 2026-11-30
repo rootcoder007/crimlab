@@ -42,8 +42,8 @@ A list of class \code{lckbox}: \code{part}, the part of each case
 Kleinberg et al. (2018, II.B, Figure I) kept a "lock-box" of cases that
 no analysis touched until the final draft: every case of a random set
 of judges, a random set of the other cases, and every case of the last
-six months; the rest was split at random into training (40\\%),
-imputation (40\\%) and test (20\\%) sets. \code{lckbox()} gives each case its
+six months; the rest was split at random into training (40\%),
+imputation (40\%) and test (20\%) sets. \code{lckbox()} gives each case its
 part by the same scheme, reproducibly from a seed; the clusters can be
 any decision-makers, courts or areas.
 }

@@ -119,7 +119,7 @@ risk. The shares are
 which sum to 1: the part of the gap removed by acting consistently,
 the further part removed by ordering the decision-makers' own groups
 by risk, and the rest, which needs a different grouping of cases.
-Kleinberg et al. report 25.9\\%, 10.5\\% and 63.6\\%. \code{spread} gives, in
+Kleinberg et al. report 25.9\%, 10.5\% and 63.6\%. \code{spread} gives, in
 \code{nq} bins of equal weight of \eqn{m}, the weighted mean and standard
 deviation \eqn{\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}}{sqrt(sum w
 (J - Jbar)^2 / sum w)} of \eqn{\hat J}{J} (their Figure A.7).

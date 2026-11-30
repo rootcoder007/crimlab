@@ -54,7 +54,8 @@ cuts: the core's generator draws them as R's \code{sample.int()} draws
 after \code{set.seed(seed)}, so R, the command line and Python grow the
 same forest (R's own stream is not touched).}
 
-\item{object, x}{A \code{rsfor} object (for the methods).}
+\item{object}{A \code{rsfor} object (for \code{predict()}; \code{x} of \code{print()} and
+\code{plot()} is one too).}
 
 \item{...}{Not used.}
 
@@ -154,7 +155,7 @@ Segal, M. R. (1988). Regression trees for censored data.
 
 LeBlanc, M. and Crowley, J. (1993). Survival trees by goodness of
 split. \emph{Journal of the American Statistical Association}, 88(422),
-457-467. \doi{10.1080/01621459.1993.10594332}
+457-467. \doi{10.1080/01621459.1993.10476296}
 
 Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati,
 R. A. (1982). Evaluating the yield of medical tests. \emph{JAMA},

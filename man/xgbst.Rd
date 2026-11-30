@@ -62,7 +62,8 @@ replacement for each tree) and of columns (for each tree): in (0, 1].}
 as R's \code{sample.int()} draws after \code{set.seed(seed)}, so R, the command
 line and Python give the same trees (R's own stream is not touched).}
 
-\item{object, x}{A \code{xgbst} object (for the methods).}
+\item{object}{A \code{xgbst} object (for \code{predict()}; \code{x} of \code{print()} and
+\code{plot()} is one too).}
 
 \item{type}{For \code{predict()}: \code{"response"} (means, probabilities;
 for classes a matrix) or \code{"link"}.}
