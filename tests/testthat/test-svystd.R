@@ -1,6 +1,6 @@
 # svystd(): the worked example and a hand computation; rates,
 # differences and ratios against stored values of survey 4.5
-# (svystandardize(), dev/ref-svyr.R) and survey itself when installed;
+# (svystandardize(), dev/ref-svyr.R and dev/ref/svystd.R);
 # replicates; empty cells, missing values and the refusals.
 
 s <- data.frame(
@@ -81,21 +81,16 @@ test_that("rates and comparisons agree with the stored values of survey", {
                       use.names = FALSE), tolerance = 1e-13)
 })
 
-test_that("the estimates agree with survey::svystandardize", {
-  skip_if_not_installed("survey")
-  ds <- survey::svydesign(ids = ~block, strata = ~region, weights = ~w,
-                          data = d)
-  b <- survey::svyby(
-    ~yb, ~region,
-    survey::svystandardize(ds, by = ~age, over = ~region, population = pop),
-    survey::svymean, covmat = TRUE
-  )
+test_that("the estimates agree with svystandardize() of survey", {
+  # svyby(svystandardize()) and svycontrast() of the survey package,
+  # stored in ref/svystd.txt by dev/ref/svystd.R
+  s <- refget("svystd")
+  expect_equal(c(sum(d$yb), sum(d$w)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
   r <- svystd(d$yb, d$w, d$age, d$region, pop, d$region, d$block)
-  expect_equal(r$est$est, unname(coef(b)), tolerance = 1e-10)
-  expect_equal(r$est$se, unname(survey::SE(b)), tolerance = 1e-10)
-  k <- survey::svycontrast(b, c(-1, 0, 1))
-  expect_equal(c(r$cmp$diff[2], r$cmp$se[2]),
-               as.numeric(c(coef(k), survey::SE(k))), tolerance = 1e-10)
+  expect_equal(r$est$est, s$est, tolerance = 1e-10)
+  expect_equal(r$est$se, s$se, tolerance = 1e-10)
+  expect_equal(c(r$cmp$diff[2], r$cmp$se[2]), s$cmp, tolerance = 1e-10)
 })
 
 test_that("the sample's own shares, empty cells and missing values", {

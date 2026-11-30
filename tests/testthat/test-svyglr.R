@@ -1,7 +1,7 @@
 # svyglr(): the worked example; the three families, the finite
 # population correction, the jackknife and bootstrap replicates and a
 # sample without a design against stored values of survey 4.5
-# (dev/ref-svyr.R) and survey::svyglm() when installed; Wald tests;
+# (dev/ref-svyr.R) and of svyglm() (ref/svyglr.txt); Wald tests;
 # missing values, zero weights, separation and the refusals.
 
 s <- data.frame(
@@ -105,28 +105,23 @@ test_that("replicate weights give the replicate variance", {
                "`fpc` is not used with replicates")
 })
 
-test_that("the fits agree with survey::svyglm", {
-  skip_if_not_installed("survey")
-  ds <- survey::svydesign(ids = ~block, strata = ~region, weights = ~w,
-                          data = d)
+test_that("the fits agree with svyglm() of the survey package", {
+  # svyglm() on the design, the Fay replicates and with one-unit strata,
+  # stored in ref/svyglr.txt by dev/ref/svyglr.R
+  s <- refget("svyglr")
+  expect_equal(c(sum(d$yg), sum(d$a), sum(RW)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
   ck <- function(m, r, tol = 1e-8) {
-    expect_equal(r$coef$est, unname(coef(m)), tolerance = tol)
-    expect_equal(r$coef$se, unname(survey::SE(m)), tolerance = tol)
+    expect_equal(r$coef$est, m$est, tolerance = tol)
+    expect_equal(r$coef$se, m$se, tolerance = tol)
   }
-  ck(survey::svyglm(yg ~ a + age + sex, ds),
-     svyglr(d$yg, d[c("a", "age", "sex")], d$w, d$region, d$block))
-  ck(survey::svyglm(yb ~ a + sex, ds, family = quasibinomial(),
-                    epsilon = 1e-14, maxit = 100),
+  ck(s$gau, svyglr(d$yg, d[c("a", "age", "sex")], d$w, d$region, d$block))
+  ck(s$bin,
      svyglr(d$yb, d[c("a", "sex")], d$w, d$region, d$block, fam = "b"))
-  ck(survey::svyglm(yc ~ a + age + offset(log(e)), ds,
-                    family = quasipoisson(), epsilon = 1e-14, maxit = 100),
+  ck(s$poi,
      svyglr(d$yc, d[c("a", "age")], d$w, d$region, d$block, fam = "p",
             expo = d$e))
-  dr <- survey::svrepdesign(data = d, weights = ~w, repweights = RW,
-                            type = "Fay", rho = 0.2, mse = TRUE,
-                            combined.weights = TRUE)
-  ck(survey::svyglm(yb ~ a, dr, family = quasibinomial(), epsilon = 1e-14,
-                    maxit = 100),
+  ck(s$fay,
      svyglr(d$yb, d["a"], d$w, rep = RW, fam = "b", type = "fay",
             fay = 0.2))
 })
@@ -236,17 +231,10 @@ test_that("strata of one unit: fail, certainty, adjust as in survey", {
   expect_error(f(lonely = "average"), "`lonely` must be one of")
   expect_error(f(lonely = "adjust", type = "jkn"),
                "`lonely` is for the variance by linearisation")
-  skip_if_not_installed("survey")
-  op <- options(survey.lonely.psu = "adjust")
-  on.exit(options(op))
-  dd <- cbind(d, st = st)
-  ds <- survey::svydesign(ids = ~block, strata = ~st, weights = ~w,
-                          data = dd)
-  g <- survey::svyglm(yb ~ a + sex, ds, family = quasibinomial(),
-                      epsilon = 1e-14, maxit = 100)
+  # svyglm() with options(survey.lonely.psu = "adjust"), ref/svyglr.txt
   r <- svyglr(d$yb, d[c("a", "sex")], d$w, st, d$block, fam = "binomial",
               lonely = "adjust")
-  expect_equal(r$coef$se, unname(survey::SE(g)), tolerance = 1e-8)
+  expect_equal(r$coef$se, refget("svyglr")$lone, tolerance = 1e-8)
 })
 
 test_that("mean bootstrap weights and a keyed table pass through", {
