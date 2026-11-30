@@ -108,3 +108,152 @@ int clab_pnmrd(const unsigned char *b, long long n, double *img, double *info, i
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+double at(const std::vector<double> &a, int h, int w, int r, int c) {
+  r = r < 0 ? 0 : (r >= h ? h - 1 : r);
+  c = c < 0 ? 0 : (c >= w ? w - 1 : c);
+  return a[r + static_cast<std::size_t>(h) * c];
+}
+
+// Separable Gaussian smoothing (radius ceil(3 sig), weights summing to 1,
+// edges replicated).
+void gsm(std::vector<double> &a, int h, int w, double sig) {
+  const int R = static_cast<int>(std::ceil(3 * sig));
+  std::vector<double> k(2 * R + 1);
+  double s = 0;
+  for (int i = -R; i <= R; ++i) s += k[i + R] = std::exp(-0.5 * i * i / (sig * sig));
+  for (double &e : k) e /= s;
+  std::vector<double> t(a.size());
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      double v = 0;
+      for (int i = -R; i <= R; ++i) v += k[i + R] * at(a, h, w, r + i, c);
+      t[r + static_cast<std::size_t>(h) * c] = v;
+    }
+  }
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      double v = 0;
+      for (int i = -R; i <= R; ++i) v += k[i + R] * at(t, h, w, r, c + i);
+      a[r + static_cast<std::size_t>(h) * c] = v;
+    }
+  }
+}
+
+// Laplacian sharpening a - m * (4-neighbour Laplacian), edges replicated.
+void lsh(std::vector<double> &a, int h, int w, double m) {
+  std::vector<double> t(a);
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      const double v = t[r + static_cast<std::size_t>(h) * c];
+      const double l = at(t, h, w, r - 1, c) + at(t, h, w, r + 1, c) + at(t, h, w, r, c - 1) + at(t, h, w, r, c + 1) - 4 * v;
+      a[r + static_cast<std::size_t>(h) * c] = v - m * l;
+    }
+  }
+}
+
+// The brightness limits of one block (the d_min rule and the range [0, 1]).
+void blim(double mn, double mx, double me, double dmin, double &lo, double &hi) {
+  hi = std::min(mx, 2 * me - mn);
+  lo = mn;
+  if (hi - lo >= dmin) return;
+  const double p = (hi + mn + dmin) / 2, q = (hi + mn - dmin) / 2;
+  hi = p;
+  lo = q;
+  if (hi > 1) {
+    hi = 1;
+    lo = 1 - dmin;
+  } else if (lo < 0) {
+    lo = 0;
+    hi = dmin;
+  }
+}
+
+}  // namespace
+
+int clab_shprep(const double *I, int h, int w, int inv, int mthd, int blk, double dmin, double L, double sig,
+                double lap, int ord, double *out, double *lo, double *hi, int *invd) CLAB_TRY {
+  if (h < 1 || w < 1 || inv < -1 || inv > 1 || mthd < 0 || mthd > 2 || blk < 1 || !(dmin > 0) || dmin > 1 ||
+      !(L > 0) || !(sig >= 0) || !(lap >= 0) || ord < 0 || ord > 1) {
+    return CLAB_EARG;
+  }
+  const std::size_t N = static_cast<std::size_t>(h) * w;
+  std::vector<double> a(I, I + N);
+  for (double e : a) {
+    if (!(e >= 0 && e <= 1)) return CLAB_EDOM;
+  }
+  if (inv < 0) {  // background = the majority: invert when the median is above mid-range
+    std::vector<double> s(a);
+    std::nth_element(s.begin(), s.begin() + N / 2, s.end());
+    const double md = s[N / 2];
+    const auto mm = std::minmax_element(a.begin(), a.end());
+    inv = md > (*mm.first + *mm.second) / 2;
+  }
+  *invd = inv;
+  if (inv) {
+    for (double &e : a) e = 1 - e;
+  }
+  for (std::size_t k = 0; k < N; ++k) {
+    lo[k] = 0;
+    hi[k] = 1;
+  }
+  if (mthd > 0) {
+    const int bs = mthd == 1 ? std::max(h, w) : blk;
+    const int nr = (h + bs - 1) / bs, nc = (w + bs - 1) / bs;
+    std::vector<double> bl, bh, br, bc;
+    for (int i = 0; i < nr; ++i) {
+      for (int j = 0; j < nc; ++j) {
+        const int r0 = i * bs, r1 = std::min(h, r0 + bs) - 1, c0 = j * bs, c1 = std::min(w, c0 + bs) - 1;
+        double mn = HUGE_VAL, mx = -HUGE_VAL, sm = 0;
+        for (int c = c0; c <= c1; ++c) {
+          for (int r = r0; r <= r1; ++r) {
+            const double v = a[r + static_cast<std::size_t>(h) * c];
+            mn = std::min(mn, v);
+            mx = std::max(mx, v);
+            sm += v;
+          }
+        }
+        double l, u;
+        blim(mn, mx, sm / ((r1 - r0 + 1.0) * (c1 - c0 + 1.0)), dmin, l, u);
+        bl.push_back(l);
+        bh.push_back(u);
+        br.push_back((r0 + r1) / 2.0);
+        bc.push_back((c0 + c1) / 2.0);
+      }
+    }
+    for (int c = 0; c < w; ++c) {
+      for (int r = 0; r < h; ++r) {
+        const std::size_t k = r + static_cast<std::size_t>(h) * c;
+        if (bl.size() == 1) {
+          lo[k] = bl[0];
+          hi[k] = bh[0];
+          continue;
+        }
+        double sw = 0, sl = 0, su = 0;
+        for (std::size_t b = 0; b < bl.size(); ++b) {
+          const double d2 = (r - br[b]) * (r - br[b]) + (c - bc[b]) * (c - bc[b]);
+          const double e = std::exp(-d2 / (2 * L * L));
+          sw += e;
+          sl += e * bl[b];
+          su += e * bh[b];
+        }
+        if (!(sw > 0)) return CLAB_EDOM;  // L far too small for the block size
+        lo[k] = sl / sw;
+        hi[k] = su / sw;
+      }
+    }
+    for (std::size_t k = 0; k < N; ++k) a[k] = (a[k] - lo[k]) / (hi[k] - lo[k]);
+  }
+  for (int s = 0; s < 2; ++s) {
+    if ((s == 0) == (ord == 0)) {
+      if (sig > 0) gsm(a, h, w, sig);
+    } else if (lap > 0) {
+      lsh(a, h, w, lap);
+    }
+  }
+  for (std::size_t k = 0; k < N; ++k) out[k] = std::min(1.0, std::max(0.0, a[k]));
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

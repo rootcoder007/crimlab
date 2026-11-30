@@ -113,6 +113,19 @@ int clab_pldalr(const double *mu, const double *Sw, const double *Sb, int p, con
  * bad header, 4 too few values (truncated), 5 a value above maxval. */
 int clab_pnmrd(const unsigned char *b, long long n, double *img, double *info, int *why);
 
+/* Shoeprint preprocessing (Handbook of Forensic Statistics sec. 17.7.1)
+ * of a grey image I (h by w, values in [0, 1]): inversion (inv 1, 0, or
+ * -1: when the median is above the mid-range), contrast (mthd 0 none, 1
+ * global: one block, 2 local: blocks of blk pixels, Gaussian
+ * interpolation of the block limits with length L), then the Gaussian
+ * filter (sig > 0) and Laplacian sharpening I - lap * Lap(I) in the order
+ * ord (0 Gaussian first, 1 Laplacian first); out clipped to [0, 1]; lo
+ * and hi the brightness maps I- and I+; invd whether inverted. CLAB_EARG
+ * for bad settings; CLAB_EDOM for a value outside [0, 1] or L too small
+ * for the blocks. */
+int clab_shprep(const double *I, int h, int w, int inv, int mthd, int blk, double dmin, double L, double sig,
+                double lap, int ord, double *out, double *lo, double *hi, int *invd);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

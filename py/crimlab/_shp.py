@@ -26,3 +26,23 @@ def pnmrd(file: Any) -> Any:
     17.7.1.
     """
     return jcall("pnmrd", file=file)
+
+
+def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: Any = 0.1,
+           L: Any = None, sig: Any = 0, lap: Any = 0, ord: Any = "gl") -> Any:
+    r"""Shoeprint preprocessing: inversion, contrast maps, filters.
+
+    The arguments and the result are those of R's ``shprep()``; ``inv``
+    None decides by the median against the mid-range.
+
+    Notes
+    -----
+    Per block: :math:`B_+ = \min(B_{max}, 2B_{mean} - B_{min})`,
+    :math:`B_- = B_{min}`, widened to :math:`d_{min}` when narrower;
+    local maps :math:`I_\pm(a,b)` the Gaussian (length :math:`L`)
+    weighted means of the block values; :math:`\tilde I = (I - I_-)/(I_+
+    - I_-)`; Gaussian smoothing and :math:`I - \lambda\nabla^2 I`; clipped
+    to [0, 1]. Wiesner et al. (2021), sec. 17.7.1.
+    """
+    return jcall("shprep", x=x, inv=inv, mthd=mthd, blk=blk, dmin=dmin, L=L, sig=sig, lap=lap,
+                 ord=ord)
