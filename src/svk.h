@@ -179,7 +179,9 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
    \
   X(nbfit)                                                                                               \
    \
-  X(qrfor)
+  X(qrfor)                                                                                               \
+   \
+  X(gamfit)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

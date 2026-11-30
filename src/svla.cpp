@@ -880,6 +880,7 @@ const Fn table[] = {
     {"qrfor",
      "x? y? newx? tau=0.1,0.5,0.9 ntree=500 seed=1 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 w? mdl?",
      k_qrfor},
+    {"gamfit", "x? y? fam=gaussian nseg=20 lambda? w? newx? mdl?", k_gamfit},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -120,5 +120,33 @@ def qrfor(x: Any = None, y: Any = None, newx: Any = None, tau: Any = (0.1, 0.5, 
     >>> all(a <= b <= c for a, b, c in f["q"])
     True
     """
-    return jcall("qrfor", x=x, y=y, newx=newx, tau=list(tau), ntree=ntree, seed=seed, mtry=mtry,
+    return jcall("qrfor", x=x, y=y, newx=newx, tau=list(tau) if isinstance(tau, tuple) else tau, ntree=ntree, seed=seed, mtry=mtry,
                  minnode=minnode, frac=frac, repl=repl, hon=hon, imb=imb, w=w, mdl=mdl)
+
+
+def gamfit(x: Any = None, y: Any = None, fam: Any = "gaussian", nseg: Any = 20, lambda_: Any = None,
+           w: Any = None, newx: Any = None, mdl: Any = None) -> Any:
+    r"""Generalised additive models of P-splines, penalties by GCV.
+
+    The arguments and the result are those of R's ``gamfit()`` (see its
+    help page; ``lambda_`` is R's ``lambda``). Given ``mdl`` and ``newx``
+    it forecasts without a refit: ``eta`` (link) and ``pred`` (response).
+
+    Notes
+    -----
+    Each column enters as :math:`B_j Z_j \beta_j`, :math:`B_j` the cubic
+    B-splines on ``nseg`` segments of its range and :math:`Z_j` the
+    Householder centring; the fit minimises the deviance plus
+    :math:`\sum_j \lambda_j \beta_j^\top Z_j^\top D^\top D Z_j \beta_j` by
+    penalised IRLS, and unset penalties minimise
+    :math:`\mathrm{GCV} = n D / (n - \operatorname{tr} F)^2`.
+
+    Examples
+    --------
+    >>> import crimlab
+    >>> x = [[i / 40] for i in range(41)]
+    >>> f = crimlab.gamfit(x, [(i / 40) ** 2 for i in range(41)], nseg=4, lambda_=1)
+    >>> abs(f["fitted"][20] - 0.25) < 0.05
+    True
+    """
+    return jcall("gamfit", x=x, y=y, fam=fam, nseg=nseg, lambda_=lambda_, w=w, newx=newx, mdl=mdl)

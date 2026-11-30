@@ -2488,6 +2488,7 @@ const Ent ents[] = {
     {"knnfit", "x? y? task? k? scale? newx? mdl?", knnfit},
     {"nbfit", "x? ncat? y? laplace? prior? newx? mdl?", nbfit},
     {"qrfor", "x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?", qrfor},
+    {"gamfit", "x? y? fam? nseg? lambda? w? newx? mdl?", gamfit},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
