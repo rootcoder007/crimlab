@@ -47,7 +47,8 @@
 #' @param level The level of the intervals.
 #' @return A list of class `trfgr`: `tab`, a data frame with a row per
 #'   station (`grp`, `n`, `y0`, `y1`, `b`, `se`, `gr`, `lo`, `hi`, `cagr`,
-#'   `miss`); with `h`, `fc` (`grp`, `year`, `fit`, `lo`, `hi`); `level`.
+#'   `miss`); `dat`, the data used (`grp`, `year`, `aadt`); with `h`, `fc`
+#'   (`grp`, `year`, `fit`, `lo`, `hi`); `level`.
 #' @seealso [mtord()], [trfx()], [trndrr()] for trend tests of counts.
 #' @examples
 #' trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
@@ -112,7 +113,9 @@ trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {
     }
     rows[[u]] <- r
   }
-  out <- list(tab = do.call(rbind, unname(rows)))
+  out <- list(tab = do.call(rbind, unname(rows)),
+              dat = data.frame(grp = g, year = y, aadt = a,
+                               stringsAsFactors = FALSE))
   if (!is.null(h)) {
     out$fc <- if (length(fc)) do.call(rbind, unname(fc)) else
       data.frame(grp = character(0), year = numeric(0), fit = numeric(0),

@@ -43,7 +43,8 @@ the caller's random stream is left as it was).}
 }
 \value{
 A list of class \code{hwfc}: \code{fc}, a data frame (\code{h}, \code{fit}, \code{lo},
-\code{hi}); \code{fit} and \code{res}, the one-step forecasts and errors for \eqn{t =
+\code{hi}); \code{y}, the series; \code{fit} and \code{res}, the one-step forecasts and
+errors for \eqn{t =
   m + 1, \dots, n}; \code{coef} (\code{a}, \code{b}, then the seasonal values \code{s1} to
 \code{sm});
 \code{par} (\code{alpha}, \code{beta}, \code{gamma}); \code{sse}; \code{sigma2}; \code{conv}; \code{type},
