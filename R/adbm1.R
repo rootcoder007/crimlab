@@ -1,5 +1,25 @@
 # sgbst(fam = "adam1"): discrete AdaBoost.M1 (src/adbm1.cpp).
 
+#' @rdname sgbst
+#' @export
+predict.adbm1 <- function(object, newx, type = c("class", "votes"), ...) {
+  fn <- "predict.adbm1"
+  type <- .ckmarg("type", fn)
+  v <- .adbvot(object, .lrnnew(newx, object$xi, fn))
+  if (type == "votes") return(v)
+  factor(object$lev[max.col(v, "first")], levels = object$lev)
+}
+
+#' @rdname sgbst
+#' @export
+print.adbm1 <- function(x, ...) {
+  cat("AdaBoost.M1: ", x$ntree, " trees of depth ", x$depth,
+      "; weighted errors from ", format(min(x$err), digits = 3), " to ",
+      format(max(x$err), digits = 3), "\n", sep = "")
+  print(x$conf)
+  invisible(x)
+}
+
 #' sgbst() for fam "adam1": the kernel's ensemble as an `adbm1` object.
 #' @noRd
 .adbm1 <- function(x, y, w, ntree, depth, minnode, newx, fn) {
@@ -46,24 +66,4 @@
   }
   colnames(v) <- object$lev
   v
-}
-
-#' @rdname sgbst
-#' @export
-predict.adbm1 <- function(object, newx, type = c("class", "votes"), ...) {
-  fn <- "predict.adbm1"
-  type <- .ckmarg("type", fn)
-  v <- .adbvot(object, .lrnnew(newx, object$xi, fn))
-  if (type == "votes") return(v)
-  factor(object$lev[max.col(v, "first")], levels = object$lev)
-}
-
-#' @rdname sgbst
-#' @export
-print.adbm1 <- function(x, ...) {
-  cat("AdaBoost.M1: ", x$ntree, " trees of depth ", x$depth,
-      "; weighted errors from ", format(min(x$err), digits = 3), " to ",
-      format(max(x$err), digits = 3), "\n", sep = "")
-  print(x$conf)
-  invisible(x)
 }

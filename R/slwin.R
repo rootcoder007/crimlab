@@ -131,6 +131,37 @@ slwin <- function(pos, from, to, win = 0.1, step = win, w = NULL,
   .slwin2(from, to, win, step, w, meth, spf, k, kper, cv, stat, fn, x)
 }
 
+#' @export
+print.slwin <- function(x, ...) {
+  cat("slwin:", if (x$meth == "slide") "sliding window" else
+    "peak searching", "from", x$from, "to", x$to, "\n")
+  print(format(x$tab, digits = 4), row.names = FALSE)
+  if (is.na(x$best)) {
+    cat("no window qualifies\n")
+  } else {
+    cat("route represented by window ", format(x$tab$lo[x$best]), "-",
+        format(x$tab$hi[x$best]), ": ", x$stat, " = ",
+        format(x$value, digits = 4), "\n", sep = "")
+  }
+  invisible(x)
+}
+
+#' @export
+plot.slwin <- function(x, ...) {
+  .pck(x, "slwin", "tab")
+  t <- x$tab
+  y <- t[[x$stat]]
+  graphics::plot(NA, xlim = c(x$from, x$to), ylim = range(c(0, y),
+                 na.rm = TRUE), xlab = "position", ylab = x$stat, ...)
+  graphics::segments(t$lo, y, t$hi, y, col = ifelse(t$ok, "grey20",
+                                                    "grey70"), lwd = 2)
+  if (!is.na(x$best)) {
+    graphics::segments(t$lo[x$best], y[x$best], t$hi[x$best], y[x$best],
+                       col = "red", lwd = 4)
+  }
+  invisible(x)
+}
+
 #' slwin() from here on, split off to keep it short.
 #' @noRd
 .slwin2 <- function(from, to, win, step, w, meth, spf, k, kper, cv, stat, fn,
@@ -190,35 +221,4 @@ slwin <- function(pos, from, to, win = 0.1, step = win, w = NULL,
   }
   data.frame(len = len, lo = lo, hi = hi, n = n, sum = sm, mean = mn,
              pred = p, eb = eb, excess = ex, cv = cvv)
-}
-
-#' @export
-print.slwin <- function(x, ...) {
-  cat("slwin:", if (x$meth == "slide") "sliding window" else
-    "peak searching", "from", x$from, "to", x$to, "\n")
-  print(format(x$tab, digits = 4), row.names = FALSE)
-  if (is.na(x$best)) {
-    cat("no window qualifies\n")
-  } else {
-    cat("route represented by window ", format(x$tab$lo[x$best]), "-",
-        format(x$tab$hi[x$best]), ": ", x$stat, " = ",
-        format(x$value, digits = 4), "\n", sep = "")
-  }
-  invisible(x)
-}
-
-#' @export
-plot.slwin <- function(x, ...) {
-  .pck(x, "slwin", "tab")
-  t <- x$tab
-  y <- t[[x$stat]]
-  graphics::plot(NA, xlim = c(x$from, x$to), ylim = range(c(0, y),
-                 na.rm = TRUE), xlab = "position", ylab = x$stat, ...)
-  graphics::segments(t$lo, y, t$hi, y, col = ifelse(t$ok, "grey20",
-                                                    "grey70"), lwd = 2)
-  if (!is.na(x$best)) {
-    graphics::segments(t$lo[x$best], y[x$best], t$hi[x$best], y[x$best],
-                       col = "red", lwd = 4)
-  }
-  invisible(x)
 }

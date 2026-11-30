@@ -105,6 +105,18 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
   .safbc2(b, k, ce, r, p, npv, bcr, rn, ri)
 }
 
+#' @export
+plot.safbc <- function(x, ...) {
+  .pck(x, "safbc", "cost")
+  o <- order(x$cost)
+  graphics::plot(x$cost[o], x$pvb[o], type = "b", log = "xy",
+                 xlab = "present cost", ylab = "present value of benefits",
+                 pch = ifelse(is.na(x$rinc[o]), 1, 16), ...)
+  graphics::abline(0, 1, lty = 2, untf = TRUE)
+  graphics::text(x$cost[o], x$pvb[o], x$proj[o], pos = 4, cex = 0.8)
+  invisible(x)
+}
+
 #' safbc() from here on, split off to keep it short.
 #' @noRd
 .safbc2 <- function(b, k, ce, r, p, npv, bcr, rn, ri) {
@@ -129,16 +141,4 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
                        ceff = ce, rnpv = rn, rinc = ri,
                        stringsAsFactors = FALSE),
             class = c("safbc", "data.frame"))
-}
-
-#' @export
-plot.safbc <- function(x, ...) {
-  .pck(x, "safbc", "cost")
-  o <- order(x$cost)
-  graphics::plot(x$cost[o], x$pvb[o], type = "b", log = "xy",
-                 xlab = "present cost", ylab = "present value of benefits",
-                 pch = ifelse(is.na(x$rinc[o]), 1, 16), ...)
-  graphics::abline(0, 1, lty = 2, untf = TRUE)
-  graphics::text(x$cost[o], x$pvb[o], x$proj[o], pos = 4, cex = 0.8)
-  invisible(x)
 }

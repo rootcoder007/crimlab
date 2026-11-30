@@ -69,20 +69,6 @@ cclab <- function(x, conn = 8) {
   structure(list(lab = r$lab, reg = reg, conn = conn), class = "cclab")
 }
 
-#' A binary image as a logical matrix: logical or 0/1 numbers, or the img
-#' of a thrbin() result.
-#' @noRd
-.shbin <- function(x, what, fn) {
-  if (is.list(x) && !is.null(x$img)) x <- x$img
-  ok <- is.matrix(x) && length(x) > 0L &&
-    (is.logical(x) || (is.numeric(x) && all(x %in% c(0, 1))))
-  if (!ok || anyNA(x)) {
-    .ckstop(fn, "`%s` must be a binary image: a logical or 0/1 matrix", what)
-  }
-  storage.mode(x) <- "logical"
-  x
-}
-
 #' @rdname cclab
 #' @param ... Ignored (print) or passed to [graphics::image()] (plot).
 #' @export
@@ -104,4 +90,18 @@ plot.cclab <- function(x, ...) {
                    cex = 0.6, col = "white")
   }
   invisible(x)
+}
+
+#' A binary image as a logical matrix: logical or 0/1 numbers, or the img
+#' of a thrbin() result.
+#' @noRd
+.shbin <- function(x, what, fn) {
+  if (is.list(x) && !is.null(x$img)) x <- x$img
+  ok <- is.matrix(x) && length(x) > 0L &&
+    (is.logical(x) || (is.numeric(x) && all(x %in% c(0, 1))))
+  if (!ok || anyNA(x)) {
+    .ckstop(fn, "`%s` must be a binary image: a logical or 0/1 matrix", what)
+  }
+  storage.mode(x) <- "logical"
+  x
 }

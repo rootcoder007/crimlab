@@ -187,43 +187,6 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
   .svyrat2(y, x, tx, w, type, N, level, lonely, fn, d, n)
 }
 
-#' svyrat() from here on, split off to keep it short.
-#' @noRd
-.svyrat2 <- function(y, x, tx, w, type, N, level, lonely, fn, d, n) {
-  wy <- sum(d$w * d$y)
-  wx <- sum(d$w * d$x)
-  nh <- sum(d$w)
-  nk <- if (is.null(N)) nh else N
-  if (type == "ratio") {
-    if (wx == 0) .ckstop(fn, "`x` sums to 0: no ratio")
-    b <- wy / wx
-    e <- d$y - b * d$x
-    tot <- b * tx
-    u1 <- d$w * e / wx
-    u2 <- d$w * e * tx / wx
-    cf <- c(b0 = 0, b1 = b)
-  } else {
-    xw <- wx / nh
-    yw <- wy / nh
-    sxx <- sum(d$w * (d$x - xw)^2)
-    if (sxx == 0) .ckstop(fn, "`x` is constant: no regression")
-    b1 <- sum(d$w * (d$x - xw) * (d$y - yw)) / sxx
-    b0 <- yw - b1 * xw
-    tot <- wy + b0 * (nk - nh) + b1 * (tx - wx)
-    e <- d$y - b0 - b1 * d$x
-    u1 <- d$w * (d$x - xw) * e / sxx
-    u2 <- d$w * e
-    cf <- c(b0 = b0, b1 = b1)
-  }
-  v1 <- .sratv(u1, d, lonely, fn)
-  v2 <- .sratv(u2, d, lonely, fn)
-  df <- v2$df
-  est <- c(cf[["b1"]], tot, if (is.null(N)) NA else tot / N)
-  se <- sqrt(c(v1$v, v2$v, if (is.null(N)) NA else v2$v / N^2))
-  .srout(est, se, df, level, type, 1, cf, wx / nh, wy / nh,
-         if (is.null(N)) NA_real_ else tx / N, n, d)
-}
-
 #' @export
 print.svyrat <- function(x, ...) {
   cat("svyrat: ", if (x$type == "ratio") "ratio" else "regression",
@@ -392,4 +355,41 @@ plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     }
   }
   list(v = v, df = length(ut) - length(unique(hh)))
+}
+
+#' svyrat() from here on, split off to keep it short.
+#' @noRd
+.svyrat2 <- function(y, x, tx, w, type, N, level, lonely, fn, d, n) {
+  wy <- sum(d$w * d$y)
+  wx <- sum(d$w * d$x)
+  nh <- sum(d$w)
+  nk <- if (is.null(N)) nh else N
+  if (type == "ratio") {
+    if (wx == 0) .ckstop(fn, "`x` sums to 0: no ratio")
+    b <- wy / wx
+    e <- d$y - b * d$x
+    tot <- b * tx
+    u1 <- d$w * e / wx
+    u2 <- d$w * e * tx / wx
+    cf <- c(b0 = 0, b1 = b)
+  } else {
+    xw <- wx / nh
+    yw <- wy / nh
+    sxx <- sum(d$w * (d$x - xw)^2)
+    if (sxx == 0) .ckstop(fn, "`x` is constant: no regression")
+    b1 <- sum(d$w * (d$x - xw) * (d$y - yw)) / sxx
+    b0 <- yw - b1 * xw
+    tot <- wy + b0 * (nk - nh) + b1 * (tx - wx)
+    e <- d$y - b0 - b1 * d$x
+    u1 <- d$w * (d$x - xw) * e / sxx
+    u2 <- d$w * e
+    cf <- c(b0 = b0, b1 = b1)
+  }
+  v1 <- .sratv(u1, d, lonely, fn)
+  v2 <- .sratv(u2, d, lonely, fn)
+  df <- v2$df
+  est <- c(cf[["b1"]], tot, if (is.null(N)) NA else tot / N)
+  se <- sqrt(c(v1$v, v2$v, if (is.null(N)) NA else v2$v / N^2))
+  .srout(est, se, df, level, type, 1, cf, wx / nh, wy / nh,
+         if (is.null(N)) NA_real_ else tx / N, n, d)
 }

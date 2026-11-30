@@ -131,17 +131,6 @@ adlas <- function(x, y, gamma = 1, init = NULL, pf = NULL, lambda = NULL,
   r
 }
 
-#' the column of the path that `s` names
-#' @noRd
-.adls <- function(object, s, fn) {
-  if (is.character(s)) {
-    s <- match.arg(s, c("min", "1se"))
-    if (!length(object$best)) .ckstop(fn, "`s` = \"%s\" needs `fold`", s)
-    return(object$best[if (s == "min") 1L else 2L])
-  }
-  .cknum(s, "s", fn, min = 1, max = length(object$lambda), whole = TRUE)
-}
-
 #' @rdname adlas
 #' @export
 coef.adlas <- function(object, s = "min", ...) {
@@ -190,4 +179,15 @@ plot.adlas <- function(x, ...) {
   graphics::abline(h = 0, lty = 3)
   if (length(x$best)) graphics::abline(v = ll[x$best], lty = 2)
   invisible(x)
+}
+
+#' the column of the path that `s` names
+#' @noRd
+.adls <- function(object, s, fn) {
+  if (is.character(s)) {
+    s <- match.arg(s, c("min", "1se"))
+    if (!length(object$best)) .ckstop(fn, "`s` = \"%s\" needs `fold`", s)
+    return(object$best[if (s == "min") 1L else 2L])
+  }
+  .cknum(s, "s", fn, min = 1, max = length(object$lambda), whole = TRUE)
 }

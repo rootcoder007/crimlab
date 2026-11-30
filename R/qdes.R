@@ -267,14 +267,6 @@ qdes <- function(lam = NULL, interp = "step", lbar = NULL, ra = NULL,
   r
 }
 
-#' the law as printed: name, mean and cv2
-#' @noRd
-.qdlaw <- function(l) {
-  if (identical(l$d, "none")) return("none")
-  paste0(l$d, " (mean ", format(signif(l$m, 4)), ", cv2 ",
-         format(signif(l$cv2, 3)), ")")
-}
-
 #' @export
 print.qdes <- function(x, ...) {
   cat("qdes: service ", .qdlaw(x$svc), ", patience ", .qdlaw(x$pat),
@@ -369,4 +361,12 @@ print.qdesv <- function(x, ...) {
                   pk = ifelse(is.na(t$pk), "", sprintf("%.4f", t$pk)))
   print(d, row.names = FALSE)
   invisible(x)
+}
+
+#' the law as printed: name, mean and cv2
+#' @noRd
+.qdlaw <- function(l) {
+  if (identical(l$d, "none")) return("none")
+  paste0(l$d, " (mean ", format(signif(l$m, 4)), ", cv2 ",
+         format(signif(l$cv2, 3)), ")")
 }

@@ -125,22 +125,6 @@ cgba <- function(trt, cmp, yrs, level = 0.95) {
                  level = level), class = "cgba")
 }
 
-#' A data frame of sites with xb, xa, pb, pa.
-#' @noRd
-.cgdf <- function(d, what, fn) {
-  if (!is.data.frame(d) || !all(c("xb", "xa", "pb", "pa") %in% names(d))) {
-    .ckstop(fn, "`%s` must be a data frame with columns xb, xa, pb, pa", what)
-  }
-  if (!nrow(d)) .ckstop(fn, "`%s` must have at least one site", what)
-  for (v in c("xb", "xa")) {
-    .cknum(d[[v]], paste0(what, "$", v), fn, scalar = FALSE, min = 0)
-  }
-  for (v in c("pb", "pa")) {
-    .cknum(d[[v]], paste0(what, "$", v), fn, scalar = FALSE, positive = TRUE)
-  }
-  lapply(d[c("xb", "xa", "pb", "pa")], as.numeric)
-}
-
 #' @export
 print.cgba <- function(x, ...) {
   cat("cgba: comparison-group before-after,", x$used, "of", nrow(x$tab),
@@ -168,4 +152,20 @@ plot.cgba <- function(x, ...) {
   graphics::segments(lo, seq_along(i), hi, seq_along(i))
   graphics::abline(v = c(0, x$lor), lty = c(1, 2))
   invisible(x)
+}
+
+#' A data frame of sites with xb, xa, pb, pa.
+#' @noRd
+.cgdf <- function(d, what, fn) {
+  if (!is.data.frame(d) || !all(c("xb", "xa", "pb", "pa") %in% names(d))) {
+    .ckstop(fn, "`%s` must be a data frame with columns xb, xa, pb, pa", what)
+  }
+  if (!nrow(d)) .ckstop(fn, "`%s` must have at least one site", what)
+  for (v in c("xb", "xa")) {
+    .cknum(d[[v]], paste0(what, "$", v), fn, scalar = FALSE, min = 0)
+  }
+  for (v in c("pb", "pa")) {
+    .cknum(d[[v]], paste0(what, "$", v), fn, scalar = FALSE, positive = TRUE)
+  }
+  lapply(d[c("xb", "xa", "pb", "pa")], as.numeric)
 }

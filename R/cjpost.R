@@ -116,6 +116,44 @@ cjpost <- function(x, n, fam = c("binom", "pois"), a = 1, b = 1,
   .cjpost2(x, n, fam, a, b, level, thr, fn, q)
 }
 
+#' @rdname cjpost
+#' @param ... Further graphical arguments.
+#' @param main,col,pal The title, colours and palette, as for the package's
+#'   other plots.
+#' @export
+plot.cjpost <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "cjpost", c("fam", "prior", "post", "tab"))
+  pr <- x$prior
+  po <- x$post
+  if (x$fam == "binom") {
+    g <- seq(0.0005, 0.9995, length.out = 400L)
+    dn <- function(p) stats::dbeta(g, p[["a"]], p[["b"]])
+    xl <- "Proportion"
+  } else {
+    hi <- max(stats::qgamma(0.999, pr[["a"]], pr[["b"]]),
+              stats::qgamma(0.999, po[["a"]], po[["b"]]))
+    g <- seq(0, hi, length.out = 400L)
+    dn <- function(p) stats::dgamma(g, p[["a"]], p[["b"]])
+    xl <- "Rate"
+  }
+  d <- .plines(g, list(prior = dn(pr), posterior = dn(po)),
+               .pmain(main, "Prior and posterior densities"), xl, "Density",
+               col, pal, type = "l", vref = c(x$tab$lo, x$tab$hi), ...)
+  invisible(d)
+}
+
+#' @rdname cjpost
+#' @export
+print.cjpost <- function(x, ...) {
+  cat(sprintf("%s posterior: a = %s, b = %s (prior a = %s, b = %s)\n",
+              if (x$fam == "binom") "Beta" else "Gamma",
+              format(x$post[["a"]]), format(x$post[["b"]]),
+              format(x$prior[["a"]]), format(x$prior[["b"]])))
+  print(x$tab, ...)
+  if (!is.null(x$thr)) print(x$thr, ...)
+  invisible(x)
+}
+
 #' cjpost() from here on, split off to keep it short.
 #' @noRd
 .cjpost2 <- function(x, n, fam, a, b, level, thr, fn, q) {
@@ -154,42 +192,4 @@ cjpost <- function(x, n, fam = c("binom", "pois"), a = 1, b = 1,
                     lo = qf(q), hi = qf(1 - q), wt = wt, ptail = pt)
   structure(list(fam = fam, prior = c(a = a, b = b), post = c(a = pa, b = pb),
                  tab = tab, thr = tb, level = level), class = "cjpost")
-}
-
-#' @rdname cjpost
-#' @param ... Further graphical arguments.
-#' @param main,col,pal The title, colours and palette, as for the package's
-#'   other plots.
-#' @export
-plot.cjpost <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "cjpost", c("fam", "prior", "post", "tab"))
-  pr <- x$prior
-  po <- x$post
-  if (x$fam == "binom") {
-    g <- seq(0.0005, 0.9995, length.out = 400L)
-    dn <- function(p) stats::dbeta(g, p[["a"]], p[["b"]])
-    xl <- "Proportion"
-  } else {
-    hi <- max(stats::qgamma(0.999, pr[["a"]], pr[["b"]]),
-              stats::qgamma(0.999, po[["a"]], po[["b"]]))
-    g <- seq(0, hi, length.out = 400L)
-    dn <- function(p) stats::dgamma(g, p[["a"]], p[["b"]])
-    xl <- "Rate"
-  }
-  d <- .plines(g, list(prior = dn(pr), posterior = dn(po)),
-               .pmain(main, "Prior and posterior densities"), xl, "Density",
-               col, pal, type = "l", vref = c(x$tab$lo, x$tab$hi), ...)
-  invisible(d)
-}
-
-#' @rdname cjpost
-#' @export
-print.cjpost <- function(x, ...) {
-  cat(sprintf("%s posterior: a = %s, b = %s (prior a = %s, b = %s)\n",
-              if (x$fam == "binom") "Beta" else "Gamma",
-              format(x$post[["a"]]), format(x$post[["b"]]),
-              format(x$prior[["a"]]), format(x$prior[["b"]])))
-  print(x$tab, ...)
-  if (!is.null(x$thr)) print(x$thr, ...)
-  invisible(x)
 }

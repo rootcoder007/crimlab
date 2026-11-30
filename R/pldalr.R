@@ -108,34 +108,6 @@ pldalr <- function(vq, vk, x = NULL, spk = NULL, par = NULL) {
   .pldalr2(vq, vk, x, spk, par, fn, pr, p)
 }
 
-#' pldalr() from here on, split off to keep it short.
-#' @noRd
-.pldalr2 <- function(vq, vk, x, spk, par, fn, pr, p) {
-  if (!is.null(x)) {
-    x <- pr(x, "x")
-    if (ncol(x) != p) .ckstop(fn, "`x` must have %d columns", p)
-    if (!is.atomic(spk) || length(spk) != nrow(x) || anyNA(spk)) {
-      .ckstop(fn, "`spk` must give the speaker of each row of `x`")
-    }
-    f <- factor(spk)
-    if (nlevels(f) < 2L || nrow(x) <= nlevels(f)) {
-      .ckstop(fn, "need at least two speakers and a speaker with two rows")
-    }
-    r <- .Call(C_clab_r_pldalr, x, as.integer(f) - 1L, nlevels(f), NULL,
-               NULL, NULL, vq, vk)
-  } else {
-    pm <- function(v, d, what) {
-      v <- .cknum(v, what, fn, scalar = FALSE)
-      if (length(v) != prod(d)) .ckstop(fn, "`par$%s` has the wrong size", what)
-      v
-    }
-    r <- .Call(C_clab_r_pldalr, NULL, NULL, NULL, pm(par$mu, p, "mu"),
-               pm(par$sw, c(p, p), "sw"), pm(par$sb, c(p, p), "sb"), vq, vk)
-  }
-  structure(list(llr = r$llr, lr = exp(r$llr), mu = r$mu, sw = r$sw,
-                 sb = r$sb, vq = vq, vk = vk), class = "pldalr")
-}
-
 #' @rdname pldalr
 #' @param ... Ignored (print) or passed to [graphics::contour()] (plot).
 #' @export
@@ -167,4 +139,32 @@ plot.pldalr <- function(x, ...) {
   graphics::contour(g, g, den, add = TRUE, lty = 2)
   graphics::points(x$vq[, 1], x$vk[, 1], pch = 19)
   invisible(x)
+}
+
+#' pldalr() from here on, split off to keep it short.
+#' @noRd
+.pldalr2 <- function(vq, vk, x, spk, par, fn, pr, p) {
+  if (!is.null(x)) {
+    x <- pr(x, "x")
+    if (ncol(x) != p) .ckstop(fn, "`x` must have %d columns", p)
+    if (!is.atomic(spk) || length(spk) != nrow(x) || anyNA(spk)) {
+      .ckstop(fn, "`spk` must give the speaker of each row of `x`")
+    }
+    f <- factor(spk)
+    if (nlevels(f) < 2L || nrow(x) <= nlevels(f)) {
+      .ckstop(fn, "need at least two speakers and a speaker with two rows")
+    }
+    r <- .Call(C_clab_r_pldalr, x, as.integer(f) - 1L, nlevels(f), NULL,
+               NULL, NULL, vq, vk)
+  } else {
+    pm <- function(v, d, what) {
+      v <- .cknum(v, what, fn, scalar = FALSE)
+      if (length(v) != prod(d)) .ckstop(fn, "`par$%s` has the wrong size", what)
+      v
+    }
+    r <- .Call(C_clab_r_pldalr, NULL, NULL, NULL, pm(par$mu, p, "mu"),
+               pm(par$sw, c(p, p), "sw"), pm(par$sb, c(p, p), "sb"), vq, vk)
+  }
+  structure(list(llr = r$llr, lr = exp(r$llr), mu = r$mu, sw = r$sw,
+                 sb = r$sb, vq = vq, vk = vk), class = "pldalr")
 }
