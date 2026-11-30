@@ -27,16 +27,14 @@
 #' @param bins The number of equal-count bins of the reliability diagram.
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @param ... Not used.
-#' @details
-#' \section{Notation}{
+#' @section Notation:
 #' Calibration rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with score
 #' \eqn{s_i}, outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}} and weight
 #' \eqn{w_i} (1 by default). The map \eqn{\hat g}{g_hat} gives the recalibrated
 #' probability \eqn{\hat g(s)}{g_hat(s)}; it estimates \eqn{g(s) = P(Y = 1 \mid
 #' S =
 #' s)}{g(s) = P(Y = 1 | S = s)}.
-#' }
-#' \section{Logistic (Platt) scaling}{
+#' @section Logistic (Platt) scaling:
 #' \deqn{\hat g(s) = \frac{1}{1 + \exp\{-(a + b\, h(s))\}}}{g(s) = 1 /
 #' (1 + exp(-(a + b h(s))))}
 #' with \eqn{h(s) = \log\{s/(1 - s)\}}{h(s) = log(s / (1 - s))} (`link =
@@ -44,8 +42,7 @@
 #' likelihood estimates of the logistic regression of \eqn{y} on
 #' \eqn{h(s)} (Platt 1999). Platt's adjustment of the 0/1 targets is not
 #' applied.
-#' }
-#' \section{Beta calibration}{
+#' @section Beta calibration:
 #' \deqn{\hat g(s) = \frac{1}{1 + \exp\{-(c + a \log s - b \log(1 -
 #' s))\}}}{g(s) = 1 / (1 + exp(-(c + a log s - b log(1 - s))))}
 #' fitted by weighted maximum likelihood (Kull, Silva Filho and Flach
@@ -54,8 +51,7 @@
 #' without \eqn{\log s}{log s} (\eqn{a = 0}); then, when \eqn{b < 0},
 #' without \eqn{\log(1 - s)}{log(1 - s)} (\eqn{b = 0}). With \eqn{a = b}
 #' it is logistic scaling on the logit.
-#' }
-#' \section{Isotonic regression}{
+#' @section Isotonic regression:
 #' \eqn{\hat g}{g_hat} is the non-decreasing step function minimising
 #' \eqn{\sum_i w_i \{y_i - g(s_i)\}^2}{sum_i w_i (y_i - g(s_i))^2}
 #' (Zadrozny and Elkan 2002), computed by pool adjacent violators over
@@ -67,8 +63,7 @@
 #' largest calibration score at or below it, and that of the first block
 #' below the smallest (a step function, not an interpolation; scikit-learn
 #' interpolates linearly between blocks).
-#' }
-#' \section{Measures of calibration}{
+#' @section Measures of calibration:
 #' With forecast \eqn{p_i}: Brier score \eqn{\sum_i w_i (y_i - p_i)^2 /
 #' \sum_i w_i}{sum w_i (y_i - p_i)^2 / sum w_i}; log loss \eqn{-\sum_i
 #' w_i \{y_i \log p_i + (1 - y_i) \log(1 - p_i)\} / \sum_i w_i}{-sum w_i
@@ -82,8 +77,7 @@
 #' rows the values after
 #' recalibration are optimistic (the map was fitted to them); those on
 #' new rows (`ynew`) are not.
-#' }
-#' \section{Algorithm}{
+#' @section Algorithm:
 #' Logistic and beta: iteratively reweighted least squares
 #' ([stats::glm.fit()], tolerance \eqn{10^{-10}}{1e-10}, at most 100
 #' steps); a fit that does not converge, or separated outcomes (for
@@ -91,8 +85,7 @@
 #' linear predictor beyond 30 in absolute value),
 #' is refused. Isotonic: one pass with a stack of blocks, \eqn{O(n \log
 #' n)}{O(n log n)} for the sort.
-#' }
-#' \section{Assumptions and failure cases}{
+#' @section Assumptions and failure cases:
 #' The calibration rows come from the population where the probabilities
 #' will be used; a map fitted in one period or place need not hold in
 #' another. Logistic scaling assumes the logit of the true probability is
@@ -103,7 +96,6 @@
 #' ranks cases (the AUC) except through ties made by isotonic steps. It
 #' is not done by group: fit one map per group to calibrate within
 #' groups.
-#' }
 #' @return An object of class `rcalib`, a list: `method`, `link`; `coef`
 #'   (`a`, `b` for Platt; `c`, `a`, `b` for beta; for isotonic `NULL`);
 #'   `knots`, for isotonic a data frame of the blocks (`lo`, the smallest

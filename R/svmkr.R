@@ -20,8 +20,7 @@
 #' @param type For `predict()`: `"class"` or `"dec"` (the decision values,
 #'   one column per pair).
 #' @param ... Not used.
-#' @details
-#' \section{Kernels and estimator}{
+#' @section Kernels and estimator:
 #' \eqn{K(u, v)} is \eqn{u^\top v}{u'v} (linear), \eqn{(\gamma u^\top v +
 #' c_0)^d}{(gamma u'v + coef0)^degree} (polynomial), \eqn{\exp(-\gamma
 #' \lVert u - v \rVert^2)}{exp(-gamma ||u - v||^2)} (radial) or
@@ -37,8 +36,7 @@
 #' \rho}{f(x) = sum_i a_i y_i K(x_i, x) - rho}: positive for the later
 #' class. Each row's class is that of most pairwise wins, the first in
 #' level order among ties (LIBSVM's rule).
-#' }
-#' \section{Algorithm, assumptions and what is not done}{
+#' @section Algorithm, assumptions and what is not done:
 #' Sequential minimal optimisation with the second-order working-set
 #' selection of Fan, Chen and Lin (2005): the pair \eqn{(i, j)} of
 #' largest violation and largest second-order decrease is updated in
@@ -53,7 +51,6 @@
 #' the decision values), no class weights, no regression (SVR), no
 #' scaling of `x`: standardise it first. With `kernel = "radial"` and two
 #' classes it solves the problem [svmfit()] solves.
-#' }
 #' @return An object of class `svmkr`, a list: `class` (forecasts at the
 #'   rows of `x`), `conf`, `pairs` (a data frame of the pairs of classes
 #'   and, for each, `nsv`, `rho`, `iter` and `conv`), `mdl` (per pair the

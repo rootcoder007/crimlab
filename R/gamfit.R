@@ -28,8 +28,7 @@
 #' @param digits Significant digits printed.
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @param ... Not used.
-#' @details
-#' \section{Model and penalty}{
+#' @section Model and penalty:
 #' Column \eqn{j} has the cubic B-spline basis \eqn{B_j} on `nseg` equal
 #' segments of its range (as [splfit()] with `type = "ps"`), and the
 #' second-order difference penalty \eqn{\beta_j^\top D^\top D
@@ -49,8 +48,7 @@
 #' (X'WX + S)^-1 X'Wz} with the working weights \eqn{W} and response
 #' \eqn{z} of the family, until the penalised deviance changes by less
 #' than \eqn{10^{-10}}{1e-10} relative (at most 100 steps).
-#' }
-#' \section{Smoothness, degrees of freedom and bands}{
+#' @section Smoothness, degrees of freedom and bands:
 #' With \eqn{F = (X^\top W X + S_\lambda)^{-1} X^\top W X}{F = (X'WX +
 #' S)^-1 X'WX} at convergence, the effective degrees of freedom are
 #' \eqn{\tau = \mathrm{tr}(F)}{tau = tr(F)}, of smooth \eqn{j} the sum of
@@ -74,8 +72,7 @@
 #' \eqn{j} at \eqn{x} is \eqn{\hat f_j(x) \pm z_{(1 + level)/2}
 #' \sqrt{b^\top V_j b}}{f_j(x) +- z sqrt(b' V_j b)}, \eqn{b} the row of
 #' \eqn{X_j} at \eqn{x}, ignoring the uncertainty of \eqn{\lambda}{lambda}.
-#' }
-#' \section{Assumptions, failure cases and what is not done}{
+#' @section Assumptions, failure cases and what is not done:
 #' Additivity: no interactions unless built into the columns. The bands
 #' are pointwise, conditional on \eqn{\lambda}{lambda}, and Bayesian (their
 #' frequentist coverage is close to nominal on average over \eqn{x}, not
@@ -88,7 +85,6 @@
 #' = "ps", k = nseg + 3) + ..., method = "GCV.Cp")` fits the same model;
 #' its optimiser and its centring differ, so smooths agree closely, not
 #' exactly.
-#' }
 #' @return An object of class `gamfit`, a list: `coef`; `fitted` and
 #'   `eta` (response and link scales); `edf`, the degrees of freedom of
 #'   the intercept and each smooth; `lambda`; `gcv`; `dev`; `phi`;

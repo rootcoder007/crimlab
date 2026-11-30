@@ -29,8 +29,7 @@
 #' @param object,x A `dnnfit` object (for the methods).
 #' @param digits Significant digits printed.
 #' @param ... Not used.
-#' @details
-#' \section{Model and estimator}{
+#' @section Model and estimator:
 #' With \eqn{a^{(0)} = x}, hidden layers \eqn{a^{(l)} = \sigma(W_l^\top
 #' [1, a^{(l-1)}])}{a_l = s(W_l' [1, a_(l-1)])} for \eqn{l = 1, \dots,
 #' L}{l = 1, ..., L} (\eqn{\sigma}{s} the logistic function or
@@ -49,15 +48,13 @@
 #' minimum searched by the BFGS of `optim(method = "BFGS")` (vmmin, in the
 #' compiled core, shared with [mlpfit()]) from the starting
 #' weights; `conv` is `FALSE` when it stops at `maxit`.
-#' }
-#' \section{Assumptions and what is not done}{
+#' @section Assumptions and what is not done:
 #' The objective has many local minima: the result depends on `wts`
 #' (`seed`); fit several seeds and compare. No dropout, no stochastic
 #' gradient or minibatches, no early stopping, no convolutional or
 #' recurrent layers: a small dense network for tabular risk data. With
 #' one hidden layer and logistic activation the model is that of
 #' [mlpfit()]; the weights are laid out by layers here.
-#' }
 #' @return An object of class `dnnfit`, a list: `fit` (forecasts at the
 #'   rows of `x`: a vector, or for `"multinom"` a matrix of
 #'   probabilities), `class` for classes, `wts` (a list of weight
