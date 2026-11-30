@@ -131,3 +131,28 @@ def grvty(o: Any, d: Any, cost: Any = None, par: Any = None, fun: Any = "negexp"
     """
     return jcall("grvty", o=o, d=d, cost=cost, par=par, fun=fun, imp=imp, cons=cons, lam=lam,
                  tau=tau, tol=tol, maxit=maxit)
+
+
+def clgt(y: Any, x: Any, case: Any, level: Any = 0.95, tol: Any = 1e-10, maxit: Any = 100,
+         xn: Any = None) -> Any:
+    r"""Conditional logit of crime location choice.
+
+    The arguments are those of R's ``clgt()`` in long form: ``y`` (1 for the
+    chosen alternative), ``x`` (rows of attributes, one per case and
+    alternative), ``case`` (numeric case codes) and optional names ``xn``.
+
+    Notes
+    -----
+    :math:`P(y_{nj}=1) = \exp(x_{nj}^\top\beta)/\sum_{k\in C_n}\exp(x_{nk}^\top\beta)`,
+    fitted by Newton-Raphson with step halving; model-based standard errors
+    from :math:`\mathcal I = \sum_n\sum_k P_{nk}(x_{nk}-\bar x_n)(x_{nk}-\bar x_n)^\top`.
+    Reference: McFadden (1974); Train (2009) ch. 3; Levine (2015),
+    CrimeStat IV, ch. 21-22.
+
+    Examples
+    --------
+    >>> r = clgt(y=[1, 0, 0, 1, 0, 1], x=[[1], [2], [2], [1], [3], [2]], case=[1, 1, 2, 2, 3, 3])
+    >>> r["conv"]
+    True
+    """
+    return jcall("clgt", y=y, x=x, case=case, level=level, tol=tol, maxit=maxit, xn=xn)

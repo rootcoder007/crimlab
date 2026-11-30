@@ -2471,6 +2471,7 @@ const Ent ents[] = {
     {"kdsurf2", "x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?", kdsurf2},
     {"lnnidx", "x y sx? sy? sid? len? dist?", lnnidx},
     {"grvty", "o d cost? par? fun? imp? cons? lam? tau? tol? maxit?", grvty},
+    {"clgt", "y x case level? tol? maxit? xn?", clgt},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
