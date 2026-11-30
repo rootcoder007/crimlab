@@ -20,7 +20,7 @@ Documentation, guides and every function: <https://crimlab.dev/>.
 
 Statistical Toolkit for Criminology and Sociolegal Research: the Python package binds the same
 compiled kernels as the R package crimlab (`../src`), with the same
-function names (but those in R only), the same argument names and the
+function names (but four in R only), the same argument names and the
 same results. Every number in the parity tests (`tests/data/ref.json`, written by
 `dev/pyref.R` from the R package) is bit-for-bit what R returns; the
 functions that reach the kernels through `clab_jrun()`, the JSON entry of
@@ -30,18 +30,19 @@ the command-line program, are checked against `../cli/test.tsv`
 The package imports nothing outside Python's standard library: no
 runtime dependencies, no optional ones. Results are dicts of its own that
 print as R prints them, export themselves as CSV or JSON, and (tables)
-sort, filter and join; the two plots draw themselves as SVG, by the same
-compiled code every binding can use.
+sort, filter and join. Plots are drawn as SVG or PNG by the same compiled
+code every binding uses.
 
 ## Install
 
-From a clone of the repository (a C++17 compiler is needed):
+From PyPI, or from a clone of the repository (a C++17 compiler is
+needed):
 
+    pip install crimlab
     pip install ./py
 
-The CI workflow (`.github/workflows/py.yml`) also builds wheels (one per
-platform, stable ABI, Python 3.10 and later) and an sdist as workflow
-artifacts. The package is not published on PyPI.
+The CI workflow (`.github/workflows/py.yml`) builds the wheels (one per
+platform, stable ABI, Python 3.10 and later) and the sdist.
 
 ## Examples
 
@@ -192,7 +193,9 @@ The other plots of the package are drawn by `plotsvg()`: it takes the name
 of a plot function and a dict of that function's arguments, runs it, and
 returns the picture (`svg`) with the rows drawn (`data`). The look is that
 of the R plots: black and grey on white, a black frame, a bold title;
-`palette="okabe"` gives colours and `grid=True` a grid. It draws
+`palette="okabe"` gives colours and `grid=True` a grid. `plotpng()` takes
+the same arguments and draws a PNG image (`scale`, `dpi`, `file`), and
+`svgpng()` turns the SVG text of these plots into PNG. `plotsvg()` draws
 `plotlrnz`, `plotgain`, `plotcdfs`, `plotrdg`, `plotvln`, `plothex`,
 `plotfnl`, `plotcal`, `plotmult`, `plotbump`, `plothrz`, `plotevgrid` and
 `plotcoh`, and every result R draws with `plot()`: `evtst`, `stgdid`,
@@ -375,8 +378,8 @@ argument of the wrong kind. A failed allocation is a `MemoryError`.
     returned in the result as ``warnings``, a list of its messages, not
     raised; attributes R sets beside a result (a class, a centre) are not
     returned, nor the row and column names of a matrix.
-17. The functions that are in R only (see the R-only list in the
-    repository's README.md) have no Python counterpart.
+17. Four functions are in R only and have no Python counterpart:
+    `frmdl()`, `lrmdl()`, `gaopt()` and `rfimp()`.
 18. Where R takes a function (``abcbf()``'s ``sim0``, ``sim1`` and
     ``dist``, ``optbs()``'s ``fit`` and ``perf``, ``rul()``'s ``expr``), a
     Python function is given; the library's core calls it back with plain
@@ -416,5 +419,5 @@ The docstrings follow the numpydoc layout, so Sphinx with `numpydoc` or
 > Ruhela, V. S. (2026). *crimlab: Statistical Toolkit for Criminology and
 > Sociolegal Research.* <https://github.com/rootcoder007/crimlab>
 
-`CITATION.cff` in the repository holds the same reference for reference
-managers; in R, `citation("crimlab")` prints it.
+`CITATION.cff` gives the same reference; in R, `citation("crimlab")`
+prints it.
