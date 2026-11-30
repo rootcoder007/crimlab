@@ -455,3 +455,27 @@ test_that("the pedigree binding refuses columns, alt and mut it cannot use", {
   ef(pedlr(ok, geno, fr, mut = NA_character_),
      "pedlr: `mut` must be one of none, equal, step.")
 })
+
+test_that("pedlr() adds the rest of the frequencies as one more allele", {
+  ped <- data.frame(id = c("AF", "M", "C"), fid = c(NA, NA, "AF"),
+                    mid = c(NA, NA, "M"))
+  alt <- data.frame(id = c("AF", "M", "C", "X"), fid = c(NA, NA, "X", NA),
+                    mid = c(NA, NA, "M", NA))
+  ge <- data.frame(id = c("AF", "M", "C"), locus = "D3", a1 = c(14, 15, 15),
+                   a2 = c(16, 15, 14))
+  fq <- function(a, f) data.frame(locus = "D3", allele = a, freq = f)
+  e <- function(f) pedlr(ped, ge, f, alt, mut = "equal", rate = 0.01)$locus
+  # 1 - 3e-8: a rest allele of 3e-8, as if it were listed
+  expect_equal(e(fq(14:16, c(0.4, 0.3, 0.3 - 3e-8))),
+               e(fq(c(14:16, 99), c(0.4, 0.3, 0.3 - 3e-8, 3e-8))),
+               tolerance = 1e-12)
+  # within 1e-9 of 1: divided by the sum
+  expect_equal(e(fq(14:16, c(0.4, 0.3, 0.3 - 5e-10))),
+               e(fq(14:16, c(0.4, 0.3, 0.3 - 5e-10) / (1 - 5e-10))),
+               tolerance = 1e-12)
+  st <- function(f) pedlr(ped, ge, f, alt, mut = "step", rate = 0.01)$locus
+  expect_equal(st(fq(14:16, c(0.4, 0.3, 0.3 - 5e-7))),
+               st(fq(14:16, c(0.4, 0.3, 0.3 - 5e-7) / (1 - 5e-7))),
+               tolerance = 1e-12)
+  expect_error(st(fq(14:16, c(0.4, 0.3, 0.29))), "sum to 1")
+})
